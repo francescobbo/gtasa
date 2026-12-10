@@ -201,43 +201,42 @@ void Func_499910() {
     CVector* pfVar1;
     CVector* pfVar2;
     uintptr_t uVar3;
-    tScriptSearchlight* rec;
     CPlaceable* pvVar5;
     CVector local_20;
     CVector local_14;
     int local_8;
 
     uVar3 = 0x216;
-    rec = ScriptSearchLightArray; // the original's pointer is biased to +0x44 (0xb0c704)
     local_8 = 8;
+    int i = 0;
     do {
-        if (rec->m_bUsed != '\0') {
-            pvVar5 = rec->m_AttachedEntity;
-            if ((pvVar5 == 0) && (pvVar5 = rec->m_Bulb, pvVar5 == 0)) {
-                Func_6fa220(uVar3, rec->m_Origin, rec->m_Target, rec->m_fTargetRadius, 1.0f, rec->m_bClipIfColliding, rec->m_bEnableShadow, &rec->m_TargetSpot, &rec->vf64, &rec->vf70, 1, rec->m_fBaseRadius, 0.0f, 0.0f, 1.0f);
+        if (ScriptSearchLightArray[i].m_bUsed != '\0') {
+            pvVar5 = ScriptSearchLightArray[i].m_AttachedEntity;
+            if ((pvVar5 == 0) && (pvVar5 = ScriptSearchLightArray[i].m_Bulb, pvVar5 == 0)) {
+                Func_6fa220(uVar3, ScriptSearchLightArray[i].m_Origin, ScriptSearchLightArray[i].m_Target, ScriptSearchLightArray[i].m_fTargetRadius, 1.0f, ScriptSearchLightArray[i].m_bClipIfColliding, ScriptSearchLightArray[i].m_bEnableShadow, &ScriptSearchLightArray[i].m_TargetSpot, &ScriptSearchLightArray[i].vf64, &ScriptSearchLightArray[i].vf70, 1, ScriptSearchLightArray[i].m_fBaseRadius, 0.0f, 0.0f, 1.0f);
             } else {
-                local_14.x = rec->m_Origin.x;
-                local_14.y = rec->m_Origin.y;
-                local_14.z = rec->m_Origin.z;
+                local_14 = ScriptSearchLightArray[i].m_Origin;
                 if (pvVar5->m_matrix == 0) {
                     pvVar5->AllocateMatrix();
                     pvVar5->m_placement.UpdateMatrix(pvVar5->m_matrix);
                 }
-                pfVar1 = Multiply3x3_MV(&local_20, pvVar5->m_matrix, &local_14);
-                if (pvVar5->m_matrix == 0) {
-                    pfVar2 = pvVar5->m_placement.GetPos();
-                } else {
+                CVector* pl = &local_14;
+                CMatrix* mm = pvVar5->m_matrix;
+                local_14 = *Multiply3x3_MV(&local_20, mm, pl);
+                if (pvVar5->m_matrix != 0) {
                     pfVar2 = &pvVar5->m_matrix->pos;
+                } else {
+                    pfVar2 = pvVar5->m_placement.GetPos();
                 }
-                local_14.x = pfVar2->x + pfVar1->x;
-                local_14.y = pfVar2->y + pfVar1->y;
-                local_14.z = pfVar2->z + pfVar1->z;
-                Func_6fa220(uVar3, local_14, rec->m_Target, rec->m_fTargetRadius, 1.0f, rec->m_bClipIfColliding, rec->m_bEnableShadow, &rec->m_TargetSpot, &rec->vf64, &rec->vf70, 1, rec->m_fBaseRadius, 0.0f, 0.0f, 1.0f);
+                local_14.x = pfVar2->x + local_14.x;
+                local_14.y = pfVar2->y + local_14.y;
+                local_14.z = pfVar2->z + local_14.z;
+                Func_6fa220(uVar3, local_14, ScriptSearchLightArray[i].m_Target, ScriptSearchLightArray[i].m_fTargetRadius, 1.0f, ScriptSearchLightArray[i].m_bClipIfColliding, ScriptSearchLightArray[i].m_bEnableShadow, &ScriptSearchLightArray[i].m_TargetSpot, &ScriptSearchLightArray[i].vf64, &ScriptSearchLightArray[i].vf70, 1, ScriptSearchLightArray[i].m_fBaseRadius, 0.0f, 0.0f, 1.0f);
             }
         }
-        rec = rec + 1;
+        i++;
         uVar3 = uVar3 + 1;
         local_8 = local_8 + -1;
-    } while (local_8 != 0);
+    } while (i < 8);
     return;
 }

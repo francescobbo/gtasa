@@ -121,7 +121,7 @@ extern char gDraft_DAT_00bfc0aa;            // 0xbfc0aa
 extern char gDraft_DAT_00bfc0ab;            // 0xbfc0ab
 extern char gDraft_DAT_00bfc0ac;            // 0xbfc0ac
 extern CVector g_bfc438;                    // 0xbfc438: the target of the last call (0xbfc438..0xbfc440)
-extern unsigned int gDraft_DAT_00bfd354;    // 0xbfd354
+extern unsigned char gDraft_DAT_00bfd354;   // 0xbfd354
 extern char gDraft_DAT_00bfd36c;            // 0xbfd36c
 extern unsigned int gDraft_DAT_00bfd378;    // 0xbfd378
 extern unsigned int gDraft_DAT_00bfd394;    // 0xbfd394
@@ -252,7 +252,7 @@ extern float gDraft__DAT_0093f4d0;          // 0x93f4d0
 extern float gDraft__DAT_0093f4d4;          // 0x93f4d4
 extern float gDraft__DAT_0093f4d8;          // 0x93f4d8
 extern float gDraft__DAT_0093f4e4;          // 0x93f4e4
-extern float gDraft__DAT_0093f4e8;          // 0x93f4e8
+extern int gDraft__DAT_0093f4e8;            // 0x93f4e8 (read with fild: an int)
 extern float gDraft__DAT_0093f4ec;          // 0x93f4ec
 extern float gDraft__DAT_0093f4f0;          // 0x93f4f0
 extern float gDraft__DAT_0093f4f4;          // 0x93f4f4
@@ -261,7 +261,7 @@ extern float gDraft__DAT_0093f4fc;          // 0x93f4fc
 extern float gDraft__DAT_0093f500;          // 0x93f500
 extern float gDraft__DAT_0093f504;          // 0x93f504
 extern float gDraft__DAT_0093f50c;          // 0x93f50c
-extern float gDraft__DAT_0093f510;          // 0x93f510
+extern int gDraft__DAT_0093f510;            // 0x93f510 (read with fild: an int)
 extern float gDraft__DAT_0093f514;          // 0x93f514
 extern float gDraft__DAT_0093f518;          // 0x93f518
 extern float gDraft__DAT_0093f51c;          // 0x93f51c

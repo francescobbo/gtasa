@@ -227,6 +227,14 @@ CMatrixLink* CPlaceable::GetMatrix() {
 
 
 // 0x4102e0 target: ??K@YA?AUCVector@@ABU0@M@Z
+CVector operator/(const CVector& v, float f) {
+    f = 1.0f / f;
+    CVector r;
+    r.x = f * v.x;
+    r.y = f * v.y;
+    r.z = f * v.z;
+    return r;
+}
 
 // compressed vector (shorts, 1/128 units) to floats
 // 0x4101a0

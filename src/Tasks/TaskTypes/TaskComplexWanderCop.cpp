@@ -263,7 +263,7 @@ bool Func_465b80(CVehicle* param_1, int param_2, int param_3) {
                 local_11 = '\x01';
                 break;
         }
-    } else if ((unsigned int)(param_3 - 7) < 10) {
+    } else if ((unsigned int)(param_3 - 7) <= 9) {
         int k = 0;
         do {
             if (gCurrentZoneInfo->GangStrength[k] != '\0') {
@@ -293,16 +293,16 @@ LAB_00465da0:
                 CMatrixLink* uVar5;
                 if (local_11 == '\0') {
                     pfVar15 = local_58;
-                    local_58[0] = local_ac[local_30 / 4] * local_40;
-                    local_58[1] = local_ac[local_30 / 4 + 1] * local_40;
-                    local_58[2] = local_40 * local_ac[local_30 / 4 + 2];
+                    local_58[0] = *(float*)((char*)local_ac + local_30) * local_40;
+                    local_58[1] = *(float*)((char*)local_ac + local_30 + 4) * local_40;
+                    local_58[2] = local_40 * *(float*)((char*)local_ac + local_30 + 8);
                     uVar5 = veh->m_matrix;
                     puVar12 = &local_124;
                 } else {
                     pfVar15 = local_64;
-                    local_64[0] = local_f4[local_30 / 4] * local_40;
-                    local_64[1] = local_f4[local_30 / 4 + 1] * local_40;
-                    local_64[2] = local_40 * local_f4[local_30 / 4 + 2];
+                    local_64[0] = *(float*)((char*)local_f4 + local_30) * local_40;
+                    local_64[1] = *(float*)((char*)local_f4 + local_30 + 4) * local_40;
+                    local_64[2] = local_40 * *(float*)((char*)local_f4 + local_30 + 8);
                     uVar5 = veh->m_matrix;
                     puVar12 = &local_118;
                 }
@@ -323,34 +323,32 @@ LAB_00465da0:
                     obj->SetCurrentWeapon(0x16);
                 }
                 Func_624a40(&pos);
-                if (obj->m_matrix == 0) {
-                    obj->m_placement.x = pos.x;
-                    obj->m_placement.y = pos.y;
-                    obj->m_placement.z = pos.z;
-                } else {
+                float py = pos.y;
+                float pz = pos.z;
+                if (obj->m_matrix != 0) {
                     obj->m_matrix->pos.x = pos.x;
-                    obj->m_matrix->pos.y = pos.y;
-                    obj->m_matrix->pos.z = pos.z;
+                    obj->m_matrix->pos.y = py;
+                    obj->m_matrix->pos.z = pz;
+                } else {
+                    obj->m_placement.x = pos.x;
+                    obj->m_placement.y = py;
+                    obj->m_placement.z = pz;
                 }
                 CMatrix* iVar8 = obj->m_matrix;
-                if (iVar8 == 0) {
-                    obj->m_placement.heading = -1.5707964f;
-                } else {
-                    float local_4c = iVar8->pos.x;
-                    float local_48 = iVar8->pos.y;
-                    float local_44 = iVar8->pos.z;
+                if (iVar8 != 0) {
+                    CVector saved = iVar8->pos;
                     iVar8->SetRotateXYZ(0.0f, 0.0f, -1.5707964f);
                     iVar8 = obj->m_matrix;
-                    iVar8->pos.x = local_4c + iVar8->pos.x;
-                    iVar8->pos.y = local_48 + iVar8->pos.y;
-                    iVar8->pos.z = iVar8->pos.z + local_44;
+                    iVar8->pos.x = saved.x + iVar8->pos.x;
+                    iVar8->pos.y = saved.y + iVar8->pos.y;
+                    iVar8->pos.z = iVar8->pos.z + saved.z;
+                } else {
+                    obj->m_placement.heading = -1.5707964f;
                 }
                 if (param_3 == 6) {
                     ((CCopPed*)obj)->m_bDontPursuit = 1; // the original stores the low byte only
-                    unsigned short uVar2 = rand() & 0xffff;
-                    float f1 = (float)uVar2 * 0.000030517578125;
-                    unsigned char dir = (unsigned char)(int)(f1 * 8.0);
-                    CTaskComplexWanderCop* task = new CTaskComplexWanderCop(1, dir);
+                    // rand() sits inside the new-expression: operator new runs first in the original
+                    CTaskComplexWanderCop* task = new CTaskComplexWanderCop(1, (unsigned char)(int)((float)((float)(rand() & 0xffff) * 0.000030517578125) * 8.0));
                     obj->m_intelligence->m_TaskMgr.SetTask((CTask*)task, 3, 0);
                 }
                 CTaskSimpleStandStill* pvVar5 = new CTaskSimpleStandStill(0, true, false, 8.0f);

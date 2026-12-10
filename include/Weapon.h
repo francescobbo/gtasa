@@ -77,7 +77,7 @@ public:
     void Func_443dc0(CWeapon* p0);                                                                                       // 0x443dc0 copies type..field_10 (the five dwords before field_14)
     CWeapon* Func_444b70(CWeapon* p0);                                                                                   // 0x444b70 the same, returns this
     void Func_443e00(char a0);                                                                                           // 0x443e00 field_14b = a0
-    CWeapon(int type, int ammo);                                                                                         // 0x76df20
+    CWeapon(int type, int ammo) throw();                                                                                         // 0x76df20
     bool FireInstantHit(CEntity* owner, CVector* a, CVector* b, CEntity* target, CVector* c, CVector* d, bool p6, bool p7); // 0x772e30 (fires)
     void FireAreaEffect_76e050(CVehicle* owner, void* origin, void* dir, float a);                                                  // 0x76e050
     unsigned char FireProjectile(CEntity* owner, CVector* pos, CEntity* target, CVector* p4, float force);                                    // 0x774610 (from WeaponProjectiles.cpp)

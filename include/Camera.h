@@ -68,7 +68,7 @@ public:
     void ProcessMusicFade();                                                       // 0x517e30: sound fade step
     __declspec(noinline) void RestoreWithJumpCut(char a, char b, char c);     // 0x518690  (from GangWars.cpp)
     double Find3rdPersonQuickAimPitch();                                                     // 0x517410 (gta-reversed, by behaviour)
-    unsigned int Func_52adc0(float a, float b);                               // 0x52adc0
+    bool Func_52adc0(int a, int b);                           // 0x52adc0
     void Func_520e50(float* a, float* b, float* c, float d);                  // 0x520e50
     void Func_5d99d0();                                                       // 0x5d99d0
     void TakeControlWithSpline(short a);                                                // 0x519280 (gta-reversed, by behaviour)

@@ -1124,8 +1124,8 @@ void Func_594f60(const char* text, int number, unsigned char a, char quick) {
 void Func_5952f0(int player, int x, int y) {
     if (gFlashItem == 10 && !(gFrameCounter & 8))
         return;
-    double breath = gPlayerInfos[player].m_ped->m_playerData->m_fBreath; // ped's player data, breath
-    float f = (float)(breath / GetStatModifier(8));
+    CPlayerPedData* pd = gPlayerInfos[player].m_ped->m_playerData; // ped's player data
+    float f = (float)(pd->m_fBreath / GetStatModifier(8)); // breath
     {
         CRGBA cbuf; // the original passes the out buffer uninitialised
         DrawBarChart((float)x, (float)y, (unsigned short)(int)(gScreenW / 640.0 * 62.0),
@@ -1154,12 +1154,15 @@ void Func_596520() {
     Font_736e60(1);
     Font_736db0(CRGBA(0, 0, 0, 0xff));
     Font_736d30(2);
-    CRGBA cbuf;
-    FontSetColor(*gHudColours.GetRGBA(&cbuf, 4));
-    double yy = gScreenH / 448.0;
+    {
+        CRGBA cbuf;
+        FontSetColor(*gHudColours.GetRGBA(&cbuf, 4));
+    }
+    double sh = gScreenH;
+    double yy = sh / 448.0;
     double xx = gScreenW / 640.0;
     char* s = gText.Get("FEC_TSK");
-    PrintString(xx * 64.0 * 0.5 + xx * 54.0, (gScreenH - 104.0 * yy - yy * 85.0 + 64.0 * yy) - (yy + yy), s);
+    PrintString(xx * 64.0 * 0.5 + xx * 54.0, (sh - 104.0 * yy - yy * 85.0 + 64.0 * yy) - 2.0 * yy, s);
 }
 
 // the fade of a HUD item (0 weapon, 1 health/armour/breath, 2 money, 3 wanted): state (0 off, 1 shown,

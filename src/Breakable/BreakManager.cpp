@@ -429,7 +429,7 @@ RwStream* Func_5b38e0(RwStream* param_1, RwInt32 param_2, const void* param_3, R
     return param_1;
 }
 
-float gBranchDraft_943534 = 0.8f; // 0x943534
+extern const float gBranchDraft_943534; // 0x943534
 float gBranchDraft_943538 = 0.05f; // 0x943538
 float gBranchDraft_94353c = 0.85f; // 0x94353c
 
@@ -689,7 +689,7 @@ void CBreakObject::Func_5b48c0(CBreakPiece* piece, float param_3, CVector* norma
     ref.y = fVar1 * ref.y;
     ref.z = fVar1 * ref.z;
     piece->speed.x = gBranchDraft_943534 * ref.x;
-    piece->speed.y = gBranchDraft_943534 * ref.y;
+    piece->speed.y = ref.y * gBranchDraft_943534;
     piece->speed.z = gBranchDraft_943534 * ref.z;
     piece->pos.z = piece->height + param_5;
     param_2->spin = 0; // a zero dword (0.0f); the original stores it as an integer (score 26.6 -> 24.8)
@@ -889,3 +889,5 @@ bool CBreakManager::Func_5b58a0(CObject* o, CVector* v, float f, int a) {
     } while (i < 0x40);
     return false;
 }
+
+const float gBranchDraft_943534 = 0.8f; // 0x943534

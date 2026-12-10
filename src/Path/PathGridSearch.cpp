@@ -86,30 +86,30 @@ void Func_456e00(SearchGridCell* n, short idx, SearchGridCell* table); // 0x456e
 
 // 0x456e70
 void Func_456e70(CEntity* param_1, char* param_2, float* param_3) {
-    CVector local_44;
-    float local_1c = param_1->GetColModel()->m_vecMax.y + (float)0.30000001192092896;
+    CVector vv[3]; // [0] bound centre scratch, [1] up, [2] right: one block in the original's frame
+    float local_1c =param_1->GetColModel()->m_vecMax.y + (float)0.30000001192092896;
     float local_20 = param_1->GetColModel()->m_vecMin.y - (float)0.30000001192092896;
     float local_93f578 = param_1->GetColModel()->m_vecMax.x + (float)0.30000001192092896;
     if ((intptr_t)param_1->m_matrix == 0) {
         ((CPlaceable*)(intptr_t)param_1)->AllocateMatrix();
         ((CPlaceable*)(intptr_t)param_1)->m_placement.UpdateMatrix(((CPlaceable*)(intptr_t)param_1)->m_matrix);
     }
-    float local_38 = param_1->m_matrix->up.x;
+    vv[1].x = param_1->m_matrix->up.x;
     if (param_1->m_matrix == 0) {
         param_1->AllocateMatrix();
         param_1->m_placement.UpdateMatrix(param_1->m_matrix);
     }
-    float local_34 = param_1->m_matrix->up.y;
+    vv[1].y = param_1->m_matrix->up.y;
     if (param_1->m_matrix == 0) {
         param_1->AllocateMatrix();
         param_1->m_placement.UpdateMatrix(param_1->m_matrix);
     }
-    float local_2c = param_1->m_matrix->right.x;
+    vv[2].x = param_1->m_matrix->right.x;
     if (param_1->m_matrix == 0) {
         param_1->AllocateMatrix();
         param_1->m_placement.UpdateMatrix(param_1->m_matrix);
     }
-    float local_28 = param_1->m_matrix->right.y;
+    vv[2].y = param_1->m_matrix->right.y;
     if (param_1->m_matrix == 0) {
         param_1->AllocateMatrix();
         param_1->m_placement.UpdateMatrix(param_1->m_matrix);
@@ -121,31 +121,42 @@ void Func_456e70(CEntity* param_1, char* param_2, float* param_3) {
     }
     float local_10 = param_3[1] - param_1->m_matrix->pos.y;
     float fVar1 = gModelInfos[param_1->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
-    CVector* pfVar6 = param_1->GetBoundCentre(&local_44);
-    if ((pfVar6->x + fVar1 >= *param_3) &&
+    CVector* pfVar6 = param_1->GetBoundCentre(&vv[0]);
+    if ((!(pfVar6->x + fVar1 < *param_3)) &&
         (fVar1 = gModelInfos[param_1->m_modelIndex]->m_pColModel->m_boundSphere.m_radius,
-         param_1->GetBoundCentre(&local_44)->y + fVar1 >= param_3[1]) &&
+         !(param_1->GetBoundCentre(&vv[0])->y + fVar1 < param_3[1])) &&
         (fVar1 = gModelInfos[param_1->m_modelIndex]->m_pColModel->m_boundSphere.m_radius,
-         !(param_1->GetBoundCentre(&local_44)->x - fVar1 > *param_3 + (float)28.0)) &&
+         !(param_1->GetBoundCentre(&vv[0])->x - fVar1 > *param_3 + (float)28.0)) &&
         (fVar1 = gModelInfos[param_1->m_modelIndex]->m_pColModel->m_boundSphere.m_radius,
-         !(param_1->GetBoundCentre(&local_44)->y - fVar1 > param_3[1] + (float)28.0))) {
+         !(param_1->GetBoundCentre(&vv[0])->y - fVar1 > param_3[1] + (float)28.0))) {
         float step = (float)0.699999988079071;
-        for (int ix = 0; ix < 0x28; ix++) {
-            for (int iy = 0; iy < 0x28; iy++) {
-                if (*param_2 == '\0') {
+        int ix = 0;
+        int outer = 0x28;
+        do {
+            int iy = 0;
+            int inner = 0x28;
+            do {
+                char c = *param_2;
+                if (c == '\0') {
                     float fVar3 = (float)ix * step + local_c;
                     float fVar4 = (float)iy * step + local_10;
-                    float fVar2 = fabsf(fVar3 * local_2c + fVar4 * local_28);
+                    float fVar2 = fVar3 * vv[2].x + fVar4 * vv[2].y;
+                    if (fVar2 < 0.0f)
+                        fVar2 = -fVar2;
                     if (fVar2 < local_93f578) {
-                        fVar2 = fVar3 * local_38 + local_34 * fVar4;
+                        fVar2 = fVar3 * vv[1].x + vv[1].y * fVar4;
                         if ((fVar2 < local_1c) && (local_20 < fVar2)) {
-                            *param_2 = '\x01';
+                            *param_2 = c | 1;
                         }
                     }
                 }
-                param_2 = param_2 + 0x10;
-            }
-        }
+                iy++;
+                param_2 += 0x10;
+                inner--;
+            } while (inner != 0);
+            ix++;
+            outer--;
+        } while (outer != 0);
     }
 }
 
@@ -207,8 +218,10 @@ void Func_457140(CPtrListDouble* param_1, SearchGridCell* param_2, float* param_
 // the body of the 0x457140 loop for one entity (param_1); starting from the entity's own col model
 // 0x457450
 void Func_457450(CEntity* param_1, char* param_2, float* param_3) {
-    float local_3c, local_38, local_30, local_2c, local_24, local_20, local_1c, local_93f584, local_10;
-    CVector local_48;
+    CVector vv[3]; // [0] bound centre scratch, [1] up, [2] right: one block in the original's frame
+    float local_24, local_20, local_1c, fVar3, local_93f584, local_10, fVar4;
+    int ix, iy, outer, inner;
+    float fVar2;
     if ((param_1->m_typeStatus & 7) == 1) {
         local_20 = param_1->GetColModel()->m_vecMax.y + 0.30000001192092896;
         local_24 = param_1->GetColModel()->m_vecMin.y - 0.30000001192092896;
@@ -217,22 +230,22 @@ void Func_457450(CEntity* param_1, char* param_2, float* param_3) {
             param_1->AllocateMatrix();
             param_1->m_placement.UpdateMatrix(param_1->m_matrix);
         }
-        local_3c = param_1->m_matrix->up.x;
+        vv[1].x = param_1->m_matrix->up.x;
         if (param_1->m_matrix == 0) {
             param_1->AllocateMatrix();
             param_1->m_placement.UpdateMatrix(param_1->m_matrix);
         }
-        local_38 = param_1->m_matrix->up.y;
+        vv[1].y = param_1->m_matrix->up.y;
         if (param_1->m_matrix == 0) {
             param_1->AllocateMatrix();
             param_1->m_placement.UpdateMatrix(param_1->m_matrix);
         }
-        local_30 = param_1->m_matrix->right.x;
+        vv[2].x = param_1->m_matrix->right.x;
         if (param_1->m_matrix == 0) {
             param_1->AllocateMatrix();
             param_1->m_placement.UpdateMatrix(param_1->m_matrix);
         }
-        local_2c = param_1->m_matrix->right.y;
+        vv[2].y = param_1->m_matrix->right.y;
         if (param_1->m_matrix == 0) {
             param_1->AllocateMatrix();
             param_1->m_placement.UpdateMatrix(param_1->m_matrix);
@@ -244,30 +257,31 @@ void Func_457450(CEntity* param_1, char* param_2, float* param_3) {
         }
         local_93f584 = param_3[1] - param_1->m_matrix->pos.y;
         float fVar1 = gModelInfos[param_1->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
-        CVector* pfVar6 = param_1->GetBoundCentre(&local_48);
-        if ((pfVar6->x + fVar1 >= *param_3) &&
+        CVector* pfVar6 = param_1->GetBoundCentre(&vv[0]);
+        if ((!(pfVar6->x + fVar1 < *param_3)) &&
             (fVar1 = gModelInfos[param_1->m_modelIndex]->m_pColModel->m_boundSphere.m_radius,
-             param_1->GetBoundCentre(&local_48)->y + fVar1 >= param_3[1]) &&
+             !(param_1->GetBoundCentre(&vv[0])->y + fVar1 < param_3[1])) &&
             (fVar1 = gModelInfos[param_1->m_modelIndex]->m_pColModel->m_boundSphere.m_radius,
-             !(param_1->GetBoundCentre(&local_48)->x - fVar1 > *param_3 + 28.0)) &&
+             !(param_1->GetBoundCentre(&vv[0])->x - fVar1 > *param_3 + 28.0)) &&
             (fVar1 = gModelInfos[param_1->m_modelIndex]->m_pColModel->m_boundSphere.m_radius,
-             !(param_1->GetBoundCentre(&local_48)->y - fVar1 > param_3[1] + 28.0))) {
+             !(param_1->GetBoundCentre(&vv[0])->y - fVar1 > param_3[1] + 28.0))) {
             float step = (float)0.699999988079071;
-            int ix = 0;
-            int outer = 0x28;
+            ix = 0;
+            outer = 0x28;
             do {
-                int iy = 0;
-                int inner = 0x28;
+                iy = 0;
+                inner = 0x28;
                 do {
-                    if (*param_2 == '\0') {
-                        float fVar3 = (float)ix * step + local_10;
-                        float fVar4 = (float)iy * step + local_93f584;
-                        float fVar2 = fVar3 * local_30 + fVar4 * local_2c;
+                    char c = *param_2;
+                    if (c == '\0') {
+                        fVar3 = (float)ix * step + local_10;
+                        fVar4 = (float)iy * step + local_93f584;
+                        fVar2 = fVar3 * vv[2].x + fVar4 * vv[2].y;
                         if (fVar2 < 0.0f)
                             fVar2 = -fVar2;
-                        if ((fVar2 < local_1c) && ((fVar2 = fVar3 * local_3c + local_38 * fVar4), fVar2 < local_20) &&
+                        if ((fVar2 < local_1c) && ((fVar2 = fVar3 * vv[1].x + vv[1].y * fVar4), fVar2 < local_20) &&
                             (local_24 < fVar2)) {
-                            *param_2 = '\x01';
+                            *param_2 = c | 1;
                         }
                     }
                     iy++;

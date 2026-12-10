@@ -175,13 +175,16 @@ bool CTrailer::Vfunc66(int* param_2) {
     return bVar3;
 }
 
+// speed along the up vector of the matrix (inlined; the original re-evaluates it in each arm, one stored temp per call)
+static float TrailerUpDotSpeed(CMatrix* mtx, CVector* v) {
+    return v->y * mtx->up.y + mtx->up.x * v->x + v->z * mtx->up.z;
+}
+
 // 0x704c30
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CTrailer::PreRender() {
     bool bVar2;
-    float local_24;
-    float local_20;
-    float local_1c;
+    CVector pos; // Ghidra had local_24 / local_20 / local_1c
     float local_93f578;
     float local_93f584;
 
@@ -196,20 +199,19 @@ void CTrailer::PreRender() {
           (this->m_restFrames == 0))) {
         local_6c.Attach(&this->m_aCarNodes[20]->modelling, false);
         local_93f584 = (this->field_9e4 + this->field_9e0) * (float)0.5;
-        local_24 = local_6c.pos.x;
-        local_20 = local_6c.pos.y;
-        if (this->field_9ec < local_93f584) {
+        pos = local_6c.pos;
+        if (local_93f584 > this->field_9ec) {
             local_93f584 = this->field_9ec;
         }
         CColLine* lines = colData->m_pLines; // the suspension line records; lines[4] is at +0x80
         local_93f578 = local_6c.pos.y / lines[4].start.y;
         local_93f584 = (lines[4].end.z - lines[4].start.z) * local_93f584 +
                    lines[4].start.z;
-        local_1c = local_93f578 * local_93f584 - (1.0 - local_93f578) * this->m_fFrontHeightAboveRoad;
-        if (this->field_9e8 < local_1c) {
-            local_1c = this->field_9e8;
+        pos.z = local_93f584 * local_93f578 - (1.0 - local_93f578) * this->m_fFrontHeightAboveRoad;
+        if (pos.z > this->field_9e8) {
+            pos.z = this->field_9e8;
         }
-        local_6c.SetTranslate(local_6c.pos.x, local_6c.pos.y, local_1c);
+        local_6c.SetTranslate(pos.x, pos.y, pos.z);
         local_6c.UpdateRW();
     }
     if (this->m_modelIndex == 0x262) {
@@ -217,28 +219,11 @@ void CTrailer::PreRender() {
             this->m_fPropRotate = this->m_fPropRotate - (float)TWO_PI;
         }
         CMatrix* mtx = this->m_matrix;
-        if (mtx->up.z * this->m_vecMoveSpeed.z +
-                this->m_vecMoveSpeed.x * mtx->up.x +
-                mtx->up.y * this->m_vecMoveSpeed.y <=
-            (float)0.10000000149011612) {
-            local_93f584 = mtx->up.z * this->m_vecMoveSpeed.z +
-                       this->m_vecMoveSpeed.x * mtx->up.x +
-                       mtx->up.y * this->m_vecMoveSpeed.y;
-        } else {
-            local_93f584 = 0.1f;
-        }
-        bVar2 = (float)0.0 <= local_93f584;
-        local_93f584 = 0.0;
-        if (bVar2 &&
-            (local_93f584 = 0.1f,
-             mtx->up.z * this->m_vecMoveSpeed.z +
-                     mtx->up.x * this->m_vecMoveSpeed.x +
-                     mtx->up.y * this->m_vecMoveSpeed.y <=
-                 (float)0.10000000149011612)) {
-            local_93f584 = mtx->up.z * this->m_vecMoveSpeed.z +
-                       this->m_vecMoveSpeed.x * mtx->up.x +
-                       mtx->up.y * this->m_vecMoveSpeed.y;
-        }
+        // clamp of the speed along up to [0, 0.1], written as the original's nested conditionals (the dot product is re-evaluated in each arm)
+#define TRAILER_UPDOT TrailerUpDotSpeed(mtx, &this->m_vecMoveSpeed)
+        local_93f584 = (0.10000000149011612 < TRAILER_UPDOT) ? 0.1f : TRAILER_UPDOT;
+        local_93f584 = (local_93f584 < 0.0) ? 0.0f : ((0.1f < TRAILER_UPDOT) ? 0.1f : TRAILER_UPDOT);
+#undef TRAILER_UPDOT
         local_93f578 = this->m_fPropRotate - local_93f584 * gTimeStep;
         this->m_fPropRotate = local_93f578;
         this->SetComponentRotation(this->m_aCarNodes[21], 0, local_93f578, true);

@@ -2851,14 +2851,13 @@ void CFx::AddBlood(CVector* pos, CVector* dir, int param_4, float param_5) {
     float* param_2 = &pos->x;
     float* param_3 = &dir->x;
     CFx* param_1 = this;
-    float fVar1;
+    double fVar1;
     bool bVar2;
     float* pfVar3;
     int iVar4;
     unsigned int uVar5;
-    float local_2c;
-    CVector local_20;
     CVector local_14; // x/y/z: the three float slots of one vector (was local_14/local_10/local_c)
+    CVector local_20;
     CFx* local_8;
 
     local_8 = param_1;
@@ -2881,44 +2880,38 @@ void CFx::AddBlood(CVector* pos, CVector* dir, int param_4, float param_5) {
             CFxPrtMult local_3c(0.5f, 0.0f, 0.0f, 1.0f, 0.8f, 0.0f, 0.8f);
             if (0 < param_4) {
                 do {
-                    local_2c = (float)(rand() % 10000) * (float)9.999999747378752e-05 * (float)0.30000001192092896 +
-                               (float)0.699999988079071;
-                    local_20.z = (float)1.5;
-                    local_20.x = *param_3 * local_20.z;
-                    local_20.y = param_3[1] * local_20.z;
-                    local_20.z = local_20.z * param_3[2];
-                    iVar4 = rand();
-                    fVar1 = (float)(iVar4 % 10000) * (float)9.999999747378752e-05;
-                    local_20.x = ((fVar1 + fVar1) - (float)1.0) + local_20.x;
-                    iVar4 = rand();
-                    fVar1 = (float)(iVar4 % 10000) * (float)9.999999747378752e-05;
-                    local_20.y = ((fVar1 + fVar1) - (float)1.0) + local_20.y;
-                    iVar4 = rand();
-                    fVar1 = (float)(iVar4 % 10000) * (float)9.999999747378752e-05;
-                    local_20.z = ((fVar1 + fVar1) - (float)1.0) + local_20.z;
-                    gFx.prt_blood->AddParticle((CVector*)param_2, &local_20, (float)0.0, &local_3c, (-1.0f), param_5, 0.6f, false);
+                    local_3c.m_mult[4] = (float)((double)(rand() % 10000) * 9.999999747378752e-05 * 0.30000001192092896 +
+                                                 0.699999988079071); // the size
+                    local_20.x = (float)(*param_3 * 1.5);
+                    local_20.y = (float)(param_3[1] * 1.5);
+                    local_20.z = (float)(1.5 * param_3[2]);
+                    fVar1 = (rand() % 10000) * 9.999999747378752e-05;
+                    local_20.x = ((fVar1 + fVar1) - 1.0) + local_20.x;
+                    fVar1 = (rand() % 10000) * 9.999999747378752e-05;
+                    local_20.y = ((fVar1 + fVar1) - 1.0) + local_20.y;
+                    fVar1 = (rand() % 10000) * 9.999999747378752e-05;
+                    local_20.z = ((fVar1 + fVar1) - 1.0) + local_20.z;
+                    gFx.prt_blood->AddParticle((CVector*)param_2, &local_20, 0.0f, &local_3c, (-1.0f), param_5, 0.6f, false);
                     param_4 = param_4 + -1;
                     param_1 = local_8;
                 } while (param_4 != 0);
             }
-            local_20.z = (float)0.5;
-            local_20.x = *param_3 * local_20.z;
-            local_20.y = param_3[1] * local_20.z;
-            local_20.z = local_20.z * param_3[2];
+            local_20.x = (float)(*param_3 * 0.5);
+            local_20.y = (float)(param_3[1] * 0.5);
+            local_20.z = (float)(0.5 * param_3[2]);
             local_14.x = *param_2 + local_20.x;
             local_14.y = param_2[1] + local_20.y;
             local_14.z = param_2[2] + local_20.z;
-            iVar4 = rand();
-            local_14.x = ((float)(iVar4 % 10000) * (float)9.999999747378752e-05 * (float)0.20000000298023224 -
-                        (float)0.10000000149011612) +
-                       local_14.x;
-            iVar4 = rand();
+            local_14.x = ((float)(rand() % 10000) * 9.999999747378752e-05 * 0.20000000298023224 -
+                          0.10000000149011612) +
+                         local_14.x;
+            iVar4 = rand() % 10000;
             param_1->field_50 = param_1->field_50 + 1;
             uVar5 = (unsigned int)param_1->field_50 & 7;
-            local_14.y = ((float)(iVar4 % 10000) * (float)9.999999747378752e-05 * (float)0.20000000298023224 -
-                        (float)0.10000000149011612) +
-                       local_14.y;
-            local_14.z = local_14.z + (float)1.0;
+            local_14.y = ((float)iVar4 * 9.999999747378752e-05 * 0.20000000298023224 -
+                          0.10000000149011612) +
+                         local_14.y;
+            local_14.z = local_14.z + 1.0;
             if (uVar5 == 5) {
                 uVar5 = rand();
                 AddPermanentShadow_746680(1, gShadowTextures_cdb2f0[8], &local_14, 0.1f, 0.0f, 0.0f, -0.1f, 0xff, 0xc8, 0, 0, 4.0f, (uVar5 & 0xfff) + 0x7d0, 1.0f);

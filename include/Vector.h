@@ -127,13 +127,6 @@ inline CVector operator*(const CVector& v, float f) { // 0x4102b0
     r.z = v.z * f;
     return r;
 }
-inline CVector operator/(const CVector& v, float f) { // 0x4102e0
-    f = 1.0f / f;
-    CVector r;
-    r.x = f * v.x;
-    r.y = f * v.y;
-    r.z = f * v.z;
-    return r;
-}
+CVector operator/(const CVector& v, float f); // 0x4102e0 (out of line in the original: the callers call it)
 
 CVector CrossProduct(const CVector& a, const CVector& b); // 0x5b3220

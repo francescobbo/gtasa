@@ -534,11 +534,6 @@ CTaskSimpleDuck::~CTaskSimpleDuck() {
 // 0x6c03e0
 bool CTaskSimpleDuck::MakeAbortable(CPed* a, int b, CEvent* c) {
     CPed* ped = a;
-    auto finish = [&]() -> bool {
-        ped->m_nPedFlags &= 0xfbffffffu;
-        field_18[2] = 1;
-        return true;
-    };
     if (b == 2) {
         if (m_DuckAnim) {
             CAnimBlendAssociation* p = m_DuckAnim;
@@ -554,11 +549,16 @@ bool CTaskSimpleDuck::MakeAbortable(CPed* a, int b, CEvent* c) {
             m_MoveAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
             m_MoveAnim = 0;
         }
-        return finish();
+        ped->m_nPedFlags &= 0xfbffffffu;
+        field_18[2] = 1;
+        return true;
     }
     if (b == 1 && m_ShotWhizzingCounter > -1 && c != nullptr && c->GetEventType() == 0x31 &&
-        ((CEventEditableResponse*)c)->field_e == 0x137 && c->GetSourceEntity() != 0)
-        return finish();
+        ((CEventEditableResponse*)c)->field_e == 0x137 && c->GetSourceEntity() != 0) {
+        ped->m_nPedFlags &= 0xfbffffffu;
+        field_18[2] = 1;
+        return true;
+    }
     short taskType14 = m_MoveAnim ? m_MoveAnim->animId : 0;
     if (((intptr_t)m_MoveAnim) == 0 || (taskType14 != 0x39 && taskType14 != 0x3b)) {
         float speed = (b == 1) ? -8.0f : -4.0f;
@@ -591,7 +591,9 @@ bool CTaskSimpleDuck::MakeAbortable(CPed* a, int b, CEvent* c) {
             ((CTaskSimpleUseGun*)ped->GetIntelligence()->GetTaskUseGun())->ClearAnim(ped);
         if (b == 1) {
             field_18[0] = 1;
-            return finish();
+            ped->m_nPedFlags &= 0xfbffffffu;
+            field_18[2] = 1;
+            return true;
         }
         field_18[1] = 1;
     }
