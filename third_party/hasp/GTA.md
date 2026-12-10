@@ -23,7 +23,7 @@ relocations; `tools/masmgen.py` also compared the 68,226 bytes of `_TEXT_HA`).
 | `0x401000–0x401fba` | MD5 (`MD5Init`, `MD5Update`, `MD5Final`, static `Transform`): **`md5.c`** | Visual C++ 2.0 `/Od`, through a listing |
 | `0x401fbb–0x403601` | API tables (GetProcAddress), OS wrappers, driver access, first-call setup, `_HaspCall` | hand-written |
 | `0x403602–0x403637` | 54 data bytes in the code segment (purpose unknown: no code refers to them by address) | data |
-| `0x403638–0x403b02` | cipher (12 rounds, RC5-shaped), CBC encode / decode | VC5/VC6 `/O2`, through a listing (still in `hasp.asm`) |
+| `0x403638–0x403b02` | cipher (12 rounds, RC5-shaped), CBC encode / decode: **`cipher.c`** | VC5/VC6 `/O2`, through a listing |
 | `0x403b03–0x403d5e` | service checks, `_HaspCoreBlock`, `hasp` | hand-written |
 | `0xd2a000–0xd2a9ce` | variables, strings, the pointer tables | data |
 | `0xd2a9cf–0xd3aa81` | `_HaspCore`: the part that talks to the dongle, entered at its first byte (`jmp`) | **not examined** |
@@ -39,7 +39,9 @@ RenderWare's).
 ## The C parts and their compilers
 
 `tools/match.py` (`THIRD_PARTY_LISTING`) builds a `.c` of this folder the way the original was built:
-`./cl2 /nologo /c /Od /w /Fa` writes a listing, `./ml6` assembles it. The compiler's own `.obj` does not
+the compiler writes a listing (`/Fa`; `./cl2 /Od` for `md5.c` and `empty.c`, `./cl6 /O2` for `cipher.c`),
+`./ml6` assembles it. Where C left `hasp.asm`, a `_HaspGap_<addr>` block of filler bytes keeps its place:
+the assembly's routines call each other with relative calls that the assembler resolves. The compiler's own `.obj` does not
 match: the assembler picks the short jumps and the operand encodings.
 
 | Part | Compiler | Proof |
@@ -76,7 +78,7 @@ at the top and 1 before `Transform` in place of the headers we do not have (`Has
 ## Next steps
 
 1. Read `_HaspAsm_402b5c`, `_HaspAsm_402c1f` (requests to the driver) and name them.
-2. Recover the C of `_HaspCipherEncrypt` (`0x403638`: one stack slot off with VC6), `_HaspEncodeData`
-   (`0x40374c`), `_HaspDecodeData` (`0x403902`); then move them and the
-   decrypt function out of `hasp.asm` into a `.c` (needs a VC5/VC6 listing rule next to the VC 2.0 one).
+2. Finish `cipher.c`: `_HaspCipherEncrypt` (`0x403638`), `_HaspEncodeData` (`0x40374c`) and
+   `_HaspDecodeData` (`0x403902`) are drafts, not byte-identical yet. Known about encrypt: the rotate macro
+   shifts right first; the loop counter of the original sits in the stack slot of the first argument.
 3. `_HaspCore`: find the decode step, then disassemble it into the same file.

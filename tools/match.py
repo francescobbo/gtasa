@@ -33,8 +33,10 @@ _VC6 = ("cl6", "/nologo /c /O2 /Ob2")  # MSVC 6.0 SP5 + Processor Pack, see thir
 _MASM615 = ("ml6", "/nologo /c /coff /Cp")  # /Cp: the section names are lower case in the exe  # MASM 6.15.8803 (Processor Pack), see third_party/rw-asm/GTA.md
 THIRD_PARTY_CC = {"zlib-1.1.3": _VC6, "libpng-1.0.12": _VC6, "rw-asm": _MASM615, "hasp": _MASM615}
 # C that reached the original as an assembly listing: cl /Fa, then the assembler (which picks short jumps and
-# its own operand encodings; the compiler's own .obj differs). Folder -> (compiler, flags, include dir of listing.inc)
-THIRD_PARTY_LISTING = {"hasp": ("cl2", "/nologo /c /Od /w", "msvc-2.0/include")}  # Visual C++ 2.0, see third_party/hasp/GTA.md
+# its own operand encodings; the compiler's own .obj differs). Folder -> {file name or "*": (compiler, flags,
+# include dir of listing.inc)}; see third_party/hasp/GTA.md
+THIRD_PARTY_LISTING = {"hasp": {"*": ("cl2", "/nologo /c /Od /w", "msvc-2.0/include"),  # Visual C++ 2.0: MD5, the empty callback
+                                "cipher.c": ("cl6", "/nologo /c /O2 /w", "msvc-2.0/include")}}  # VC5/VC6 /O2: the cipher and codec
 SRC_EXTS = (".cpp", ".c", ".asm")
 
 
@@ -206,7 +208,8 @@ def compile_unit(src, flags, obj=None):
                     os.replace(tmp, out)
             flags += " /I" + win(incdir)
     if rel[0] in THIRD_PARTY_LISTING and src.endswith(".c"):
-        lcc, lflags, linc = THIRD_PARTY_LISTING[rel[0]]
+        rules = THIRD_PARTY_LISTING[rel[0]]
+        lcc, lflags, linc = rules.get(os.path.basename(src), rules["*"])
         lst = os.path.splitext(obj)[0] + ".lst.asm"
         r = run([os.path.join(ROOT, lcc), *lflags.split(), "/Fa" + win(lst), "/Fo" + win(os.path.splitext(obj)[0] + ".cl.obj"), win(src)])
         if os.path.exists(lst):

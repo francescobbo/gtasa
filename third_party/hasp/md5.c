@@ -39,8 +39,7 @@ void MD5Final ();
 /* forward declaration */
 static void Transform ();
 
-// 0xd2a068
-extern unsigned char PADDING[64];
+extern unsigned char PADDING[64]; /* hasp.asm, 0xd2a068 */
 
 /* F, G, H and I are basic MD5 functions */
 #define F(x, y, z) (((x) & (y)) | ((~x) & (z)))
