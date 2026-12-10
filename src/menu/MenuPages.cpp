@@ -763,7 +763,7 @@ void DrawVitalStats();
 // name: Android CHud::DrawRadar (entry/exit state check, radar flash)
 // 0x5966f0
 void DrawRadar() {
-    if (gEntryExitState == 1 || gEntryExitState == 2 || gMenu.field_24 == 2 || (gFlashItem == 8 && !(CTimer::m_FrameCounter & 8)))
+    if (gEntryExitState == 1 || gEntryExitState == 2 || gMenu.field_24 == 2 || (gFlashItem == 8 && !(gFlashFrame & 8)))
         return;
     RwRenderStateSet(9, 2);
     RwRenderStateSet(7, 1);
@@ -1096,7 +1096,7 @@ void Func_597560() {
         }
         CRGBA c;
         FontSetColor(*gHudColours.GetRGBA(&c, 4));
-        if ((CTimer::m_FrameCounter & 4) || !gClockFlashFrames) {
+        if ((gFlashFrame & 4) || !gClockFlashFrames) {
             GxtStrcpy(t->m_Clock.m_szDisplayedText, (char*)buf);
             PrintString((float)(SW - SW / 640.0 * 32.0), timerY, (const char*)buf);
             if (t->m_Clock.m_szDescriptionTextKey[0])
@@ -1121,7 +1121,7 @@ void Func_597560() {
             if (gCounterFlashFrames[i] > 50)
                 gCounterFlashFrames[i] = 0;
         }
-        if (!(CTimer::m_FrameCounter & 4) && gCounterFlashFrames[i])
+        if (!(gFlashFrame & 4) && gCounterFlashFrames[i])
             continue;
         CRGBA col;
         FontSetColor(*gHudColours.GetRGBA(&col, c->m_nColourId));
@@ -1777,7 +1777,7 @@ void DrawWanted() {
         FontSetDropColor(CRGBA(0, 0, 0, a));
         FontSetScale((float)(SW / 640.0 * 0.6050000190734863), (float)(SH / 448.0 * 1.2100000381469727));
         if (i < level) {
-            if (gTimeMs > FindPlayerWanted(-1)->m_LastTimeWantedLevelChanged + 2000 || (CTimer::m_FrameCounter & 4)) {
+            if (gTimeMs > FindPlayerWanted(-1)->m_LastTimeWantedLevelChanged + 2000 || (gFlashFrame & 4)) {
                 CRGBA c;
                 FontSetColor(*gHudColours.GetRGB(&c, 6, a));
                 double hh = SH / 448.0;
@@ -1786,7 +1786,7 @@ void DrawWanted() {
                     y = (float)(y - hh * 12.0);
                 PrintString(x, y, (const char*)buf);
             }
-        } else if (i < chaos && (CTimer::m_FrameCounter & 4)) {
+        } else if (i < chaos && (gFlashFrame & 4)) {
             const unsigned char* gold = (const unsigned char*)&gHudColours.m_colours[6];
             FontSetColor(CRGBA((unsigned char)(int)(gold[0] * 0.800000011920929),
                                (unsigned char)(int)(gold[1] * 0.800000011920929),
