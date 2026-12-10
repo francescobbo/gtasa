@@ -9,3 +9,18 @@
 extern "C" void port_CEventD1(CEvent* e) __asm__(PORT_ASM_NAME("_ZN6CEventD1Ev"));
 void port_CEventD1(CEvent* e) { e->CEvent::~CEvent(); }
 #endif
+
+// Same gap for the other out-of-line ctors/dtors the original calls by address (ELF emits no weak inline copy).
+#ifndef __APPLE__
+#include "EventEditableResponse.h"
+#include "tasks/TaskComplexClasses.h"
+extern "C" void port_CEventC1(CEvent* e) __asm__(PORT_ASM_NAME("_ZN6CEventC2Ev"));
+void port_CEventC1(CEvent* e) { e->field_4 = 0; e->field_8 = false; }  // the vtable store is the derived ctor's next step
+extern "C" void port_CEERD1(CEventEditableResponse* e) __asm__(PORT_ASM_NAME("_ZN22CEventEditableResponseD2Ev"));
+void port_CEERD1(CEventEditableResponse* e) { e->CEventEditableResponse::~CEventEditableResponse(); }
+extern "C" void port_CTCJD1(CTaskComplexJump* e) __asm__(PORT_ASM_NAME("_ZN16CTaskComplexJumpD2Ev"));
+void port_CTCJD1(CTaskComplexJump* e) { e->CTaskComplexJump::~CTaskComplexJump(); }
+extern "C" void port_CTCUCFSAD1(CTaskComplexUseClosestFreeScriptedAttractor* e)
+    __asm__(PORT_ASM_NAME("_ZN43CTaskComplexUseClosestFreeScriptedAttractorD2Ev"));
+void port_CTCUCFSAD1(CTaskComplexUseClosestFreeScriptedAttractor* e) { e->CTaskComplexUseClosestFreeScriptedAttractor::~CTaskComplexUseClosestFreeScriptedAttractor(); }
+#endif
