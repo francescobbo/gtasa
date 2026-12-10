@@ -3024,7 +3024,7 @@ CVehicle::~CVehicle() {
     }
     this->RemoveAllUpgrades();
     ((CEntity*)this)->CEntity::DeleteRwObject(); // 0x543910
-    int idx = (char (*)[0xa18])v - (char (*)[0xa18])gVehiclePool->objects;
+    int idx = ((char*)v - (char*)gVehiclePool->objects) / (int)sizeof(CVehiclePoolSlot); // was a 0xa18-stride pointer difference (32-bit slot size)
     ClearBlip(1, gVehiclePool->GetFlagsByte(idx) + (idx << 8));
     CPed* drv = this->m_driver;
     if (drv)
