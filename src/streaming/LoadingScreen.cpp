@@ -162,6 +162,9 @@ const char* gSplashTextureNames[4] = {0, "splash1", "splash2", "splash3"}; // 0x
 void RenderScreenEffects();                  // 0x74d9f0
 unsigned gLastFrameTime; // 0xbfff48 last frame time
 unsigned gMinFrameTime = 10; // 0x93fd78 minimum frame time
+#ifdef GTA_PORT
+int PortFrameRate(); // port/posix/game/debugstart.cpp
+#endif
 void RenderMirror();                     // 0x7538c0
 
 // 0x54e240
@@ -442,7 +445,15 @@ template void CLinkList<CPed*>::RemoveAll();
 void Idle(void* arg) {
     TimerRead();
     TimerFreq();
+#ifdef GTA_PORT
+    // the original's 10 ms minimum caps the game at 100 fps: follow the port's frame rate when it is higher
+    unsigned minFrameTime = 1000 / PortFrameRate();
+    if (minFrameTime > gMinFrameTime)
+        minFrameTime = gMinFrameTime;
+    while (TimerRead() / TimerFreq() - gLastFrameTime < minFrameTime);
+#else
     while (TimerRead() / TimerFreq() - gLastFrameTime < gMinFrameTime);
+#endif
     gLastFrameTime = TimerRead() / TimerFreq();
     StreamingEnableTimer();
 #ifdef GTA_PORT

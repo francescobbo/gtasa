@@ -498,7 +498,7 @@ void ResetWastedText() {
 
 // 0x5951d0
 void DrawArmourBar(int player, int x, int y) {
-    if ((gFlashItem != 3 || (CTimer::m_FrameCounter & 8)) &&
+    if ((gFlashItem != 3 || (gFlashFrame & 8)) &&
         gPlayerInfos[player].m_ped->m_fArmour > 1.0f) {
         CRGBA c;
         DrawBarChart((float)x, (float)y, (unsigned short)(SW / 640.0 * 62.0), (unsigned char)(SH / 448.0 * 9.0),
@@ -513,7 +513,7 @@ void DrawArmourBar(int player, int x, int y) {
 
 // 0x595410
 void DrawHealthBar(int player, int x, int y) {
-    unsigned char frame = (unsigned char)CTimer::m_FrameCounter;
+    unsigned char frame = (unsigned char)gFlashFrame;
     if (gFlashItem != 4 || (frame & 8)) {
         if ((short)gPlayerInfos[player].m_ped->m_fHealth >= 10 || (frame & 8)) {
             unsigned short w = (unsigned short)(SW / 640.0 * 109.0 * gPlayerInfos[player].m_nMaxHealth /
@@ -634,7 +634,7 @@ void SetHelpMessageWithNumber(const char* text, int number, unsigned char quick,
 
 // 0x5952f0
 void DrawBreathBar(int player, int x, int y) {
-    if (gFlashItem == 10 && !(CTimer::m_FrameCounter & 8))
+    if (gFlashItem == 10 && !(gFlashFrame & 8))
         return;
     CPlayerPedData* pd = gPlayerInfos[player].m_ped->m_playerData; // ped's player data
     float f = pd->m_fBreath / GetStatModifier(8); // breath
