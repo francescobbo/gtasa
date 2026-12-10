@@ -2545,7 +2545,6 @@ void ToggleCheat(int a);        // 0x43a770
 extern char g_9e2306;           // 0x9e2306
 float g_94b9ec = 0.003f; // 0x94b9ec
 float g_94b9f0_a45 = 0.003f; // 0x94b9f0
-extern char gField_c33931;      // 0xc33931 (menu unit's flag)
 int g_b0caac = 0;               // 0xb0caac (counter, incremented by 0xa50)
 
 // 0x47f470
@@ -2882,7 +2881,7 @@ char CRunningScript::ProcessCommands2600To2699(int command) {
             UpdateCompareFlag(0);
             return 0;
         case 0xa4c: // condition: byte 0xc33931 != 0
-            UpdateCompareFlag(gField_c33931 != 0);
+            UpdateCompareFlag(gMouseSettings.invert[1] != 0);
             return 0;
         case 0xa50: // counter 0xb0caac++
             ++g_b0caac;

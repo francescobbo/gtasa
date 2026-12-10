@@ -371,7 +371,7 @@ MenuPage gMenuPages[44] = { // 0x940a28: pages of 0xe2 bytes (title, previous sc
 unsigned char g_bffbe0; // 0xbffbe0
 extern CText gText;                 // 0x949960
 float g_bfc05c; // 0xbfc05c
-char gField_c33931; // 0xc33931
+// 0xc33931 is gMouseSettings.invert[1] (MouseState.h): one name for the byte (the menu's toggle used a second variable that the mouse look never read)
 extern char g_cb92d2; // 0xcb92d2
 float g_940130 = 1.2f; // 0x940130
 float Func_737a70(const char* s, bool a, bool b); // 0x737a70: string width
@@ -1429,7 +1429,7 @@ void CMenuMgr::Func_587770(char page) {
             field_cc = 0;
             g_bfc05c = 0.0025f;
             g_bfc063 = 1;
-            gField_c33931 = 0;
+            gMouseSettings.invert[1] = 0;
             g_cb92d2 = 1;
             g_cb92d3 = 1;
             m_onOffOptions[0] = 0;
@@ -3018,7 +3018,7 @@ void CMenuMgr::SaveSettings() {
         FileWrite(f, &gSettingsVersion_8b0308, 4);
         gControls.Func_53b370(f);
         FileWrite(f, &g_bfc05c, 4);
-        FileWrite(f, &gField_c33931, 1);
+        FileWrite(f, &gMouseSettings.invert[1], 1);
         FileWrite(f, &g_cb92d2, 1);
         FileWrite(f, &g_cb92d3, 1);
         FileWrite(f, &m_nSfxVolume, 1);
@@ -3078,7 +3078,7 @@ void CMenuMgr::LoadSettings() {
     bool loaded = false;
     if (f) {
         prevLang = field_84;
-        gField_c33931 = 1;
+        gMouseSettings.invert[1] = 1;
         version = 0;
         FileRead(f, header, 0x1d);
         if (strncmp(header, "THIS FILE IS NOT VALID YET", 0x1a) != 0) {
@@ -3086,7 +3086,7 @@ void CMenuMgr::LoadSettings() {
             FileRead(f, &version, 4);
             if (version >= 7 && gControls.Func_53ebf0(f)) {
                 FileRead(f, &g_bfc05c, 4);
-                FileRead(f, &gField_c33931, 1);
+                FileRead(f, &gMouseSettings.invert[1], 1);
                 FileRead(f, &g_cb92d2, 1);
                 FileRead(f, &g_cb92d3, 1);
                 FileRead(f, &m_nSfxVolume, 1);
@@ -3462,7 +3462,7 @@ bool CMenuMgr::Func_590b70(char lr, char enter) {
             this->m_pKeyPressedCode = &this->m_KeyPressedCode;
             return true;
         case 0x2e:
-            gField_c33931 = !gField_c33931;
+            gMouseSettings.invert[1] = !gMouseSettings.invert[1];
             SaveSettings();
             return true;
         case 0x2f:
