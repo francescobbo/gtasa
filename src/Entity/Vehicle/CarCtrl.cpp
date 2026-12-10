@@ -828,9 +828,9 @@ bool Func_425750(CVehicle* p0, int* p1) {
     }
     if ((p0->m_vehicleFlagBytes[0] & 8)) {
         *p1 = 3;
-    } else {
-        *p1 = 1;
+        return true;
     }
+    *p1 = 1;
     return true;
 }
 
@@ -1116,9 +1116,9 @@ void Update_4256d0() {
     CVector t;
     if (!(FindPlayerCoors_560ce0(&t, -1)->z < 950.0))
         return;
-    if (g_9e0bc4[0] && gKeptCarTimes_4255[0] + 180000 < gTimeMs)
+    if (g_9e0bc4[0] && gTimeMs > gKeptCarTimes_4255[0] + 180000)
         g_9e0bc4[0] = 0;
-    if (g_9e0bc4[1] && gKeptCarTimes_4255[1] + 180000 < gTimeMs)
+    if (g_9e0bc4[1] && gTimeMs > gKeptCarTimes_4255[1] + 180000)
         g_9e0bc4[1] = 0;
 }
 
@@ -1189,13 +1189,20 @@ bool Func_4258f0(float x, float y) { return false; } // the callers push two flo
 // a factor per value: -1 0.5, 0 0.65, 2 2.3, else 1
 // 0x425920
 float GetFactor(char v) {
-    if (v == -1)
-        return 0.5f;
-    if (v == 0)
-        return 0.65f;
-    if (v != 2)
-        return 1.0f;
-    return 2.3f;
+    float result;
+    if (v != -1) {
+        if (v != 0) {
+            if (v != 2)
+                result = 1.0f;
+            else
+                result = 2.3f;
+        } else {
+            result = 0.65f;
+        }
+    } else {
+        result = 0.5f;
+    }
+    return result;
 }
 
 // 0x4259a0

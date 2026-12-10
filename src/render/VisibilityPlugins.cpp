@@ -126,10 +126,10 @@ void SetAtomicModelId(RpAtomic* atomic, short id) {
 // the atomic's model info (plugin 0x253f200 model index), 0 without one
 // 0x7668f0
 CBaseModelInfo* GetAtomicModelInfo(RpAtomic* atomic) {
-    unsigned short id = RWPLUGINOFFSET(AtomicVisibilityData, atomic, gPlugin_94d87c)->modelId;
-    if (id == 0xffff)
+    short id = RWPLUGINOFFSET(AtomicVisibilityData, atomic, gPlugin_94d87c)->modelId;
+    if (id == -1)
         return 0;
-    return gModelInfos[(short)id];
+    return gModelInfos[id];
 }
 
 // sets atomic flags
@@ -148,18 +148,18 @@ extern float gEvictBigScale; // 0x940134 (distance scale for entities with flag 
 int GetObjectFadeAlpha_766bb0(CBaseModelInfo* mi, CEntity* e, float dist) {
     float fade = 20.0f;
     float lod = gCamera.field_f0 * mi->m_fDrawDistance;
-    float r = mi->m_pColModel->m_boundSphere.m_radius + gStreamRange;
-    float d = r > lod ? lod : r;
+    float r = gStreamRange + mi->m_pColModel->m_boundSphere.m_radius;
+    float d = lod < r ? lod : r;
     if (!e->m_lod) {
         float raw = mi->m_fDrawDistance;
-        float m = d > raw ? raw : d;
+        float m = raw < d ? raw : d;
         if (m > 150.0f)
             fade = (float)(m / 15.0 + 10.0);
         if (e->m_flags & 0x100)
             d = d * gEvictBigScale;
     }
     float f = (float)((d + 20.0 - dist) / fade);
-    if (1.0f < f)
+    if (f > 1.0f)
         f = 1.0f;
     return (int)((unsigned char)(char)mi->m_nAlpha * f);
 }
@@ -331,18 +331,17 @@ void SetAtomicRenderCB(RpAtomic* atomic, RpAtomicCallBackRender cb) {
 // camera for the visibility checks and the squared LOD distances
 // 0x766fe0
 void Func_766fe0(RwCamera* cam) {
-    float a = gCamera.field_f0, b = gCamera.field_f4;
     gPtr = cam;
     gCameraPosition = &cam->object.object.parent->modelling.pos;
-    g_d14034 = (float)((a * 20.0) * (a * 20.0));
-    g_d14030 = (float)((a * 50.0) * (a * 50.0));
-    g_d1404c = (float)((b * 45.0) * (b * 45.0));
-    g_d14048 = (float)((b * 70.0) * (b * 70.0));
-    float v = (float)((b * 150.0) * (b * 150.0));
+    g_d14034 = (float)((gCamera.field_f0 * 20.0) * (gCamera.field_f0 * 20.0));
+    g_d14030 = (float)((gCamera.field_f0 * 50.0) * (gCamera.field_f0 * 50.0));
+    g_d1404c = (float)((gCamera.field_f4 * 45.0) * (gCamera.field_f4 * 45.0));
+    g_d14048 = (float)((gCamera.field_f4 * 70.0) * (gCamera.field_f4 * 70.0));
+    float v = (float)((gCamera.field_f4 * 150.0) * (gCamera.field_f4 * 150.0));
     g_d14044 = v;
     g_d14040 = v;
-    g_d1403c = (float)((a * 60.0) * (a * 60.0));
-    g_d14038 = (float)((a * 70.0) * (a * 70.0));
+    g_d1403c = (float)((gCamera.field_f0 * 60.0) * (gCamera.field_f0 * 60.0));
+    g_d14038 = (float)((gCamera.field_f0 * 70.0) * (gCamera.field_f0 * 70.0));
 }
 // 0x7671b0
 RwBool VehicleRenderCB(RpClump* clump) { return TestClumpVisibility(clump); }
@@ -436,7 +435,7 @@ RpAtomic* VehicleAtomicRenderCB_766a70(RpAtomic* atomic) {
 
 // 0x766f30
 RpAtomic* RenderVehicleLoDetail_766f30(RpAtomic* atomic) {
-    if (g_d14040 <= gVehicleCameraDistanceSquared_d1402c)
+    if (gVehicleCameraDistanceSquared_d1402c >= g_d14040)
         AtomicDefaultRenderCallBack(atomic);
     return atomic;
 }
@@ -575,12 +574,14 @@ RpAtomic* RenderVehicleBigHiAlpha_7688c0(RpAtomic* atomic) {
 // 0x767db0
 RpAtomic* Fn_lit_767db0(RpAtomic* atomic) {
     RpClump* clump = atomic->clump;
-    const RwV3d* position = &RwFrameGetLTM(clump->object.parent)->pos;
+    RwFrame* frame = clump->object.parent;
+    const RwV3d* position = &RwFrameGetLTM(frame)->pos;
     const CVector* camera = gCameraPosition;
-    float x = position->x - camera->x;
-    float y = position->y - camera->y;
-    float z = position->z - camera->z;
-    float distanceSquared = (x * x + y * y) + z * z;
+    CVector offset;
+    offset.x = position->x - camera->x;
+    offset.y = position->y - camera->y;
+    offset.z = position->z - camera->z;
+    float distanceSquared = offset.MagnitudeSqr();
     if (distanceSquared < g_d1403c) {
         int alpha = RWPLUGINOFFSET(ClumpVisibilityData, clump, gPlugin_94d884)->alpha;
         if (alpha == 255)
@@ -609,11 +610,9 @@ RpAtomic* RenderWeaponCB(RpAtomic* atomic) {
     CBaseModelInfo* model = RWPLUGINOFFSET(FrameHierarchyData, frame, gPlugin_94d880)->modelInfo;
     const RwV3d* position = &RwFrameGetLTM(frame)->pos;
     const CVector* camera = gCameraPosition;
-    float x = position->x - camera->x;
-    float y = position->y - camera->y;
-    float z = position->z - camera->z;
+    CVector offset(position->x - camera->x, position->y - camera->y, position->z - camera->z);
     float range = model->m_fDrawDistance * gCamera.field_f0;
-    float distanceSquared = (x * x + y * y) + z * z;
+    float distanceSquared = offset.MagnitudeSqr();
     if (distanceSquared < range * range)
         AtomicDefaultRenderCallBack(atomic);
     return atomic;
@@ -836,9 +835,14 @@ bool AddToRenderList(CEntity* e, float dist) {
         if (gAlphaReallyDrawLastList.InsertSorted(&d4))
             return true;
     }
-    if (e->m_flags & 0x100000)
-        return gAlphaUnderwaterEntityList.InsertSorted(&d) != 0;
-    return gAlphaEntityList.InsertSorted(&d) != 0;
+    if (e->m_flags & 0x100000) {
+        if (gAlphaUnderwaterEntityList.InsertSorted(&d))
+            return true;
+        return false;
+    }
+    if (gAlphaEntityList.InsertSorted(&d))
+        return true;
+    return false;
 }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
@@ -872,11 +876,9 @@ int Func_767080(RpAtomic* obj) {
     if (atomic->flags & 2)
         _rpAtomicResyncInterpolatedSphere(obj);
     RwSphere s;
-    s.center.y = atomic->boundingSphereCentre.y;
-    s.center.x = atomic->boundingSphereCentre.x;
-    s.center.z = atomic->boundingSphereCentre.z;
+    // The native copy preserves the sphere's four dwords without x87 loads/stores.
+    memcpy(&s, &atomic->boundingSphereCentre, sizeof(s));
     RwMatrix* m = &atomic->parent->modelling;
-    s.radius = atomic->radius;
     RwV3dTransformPoints(&s.center, &s.center, 1, m);
     return RwCameraFrustumTestSphere(gPtr, &s) != 0;
 }
@@ -960,8 +962,9 @@ template void CLinkList<AlphaObjectInfo>::Remove(CLinkNode<AlphaObjectInfo>* n);
 // 0x7683b0
 bool Func_7683b0(void* a, float key) {
     AlphaObjectInfo d = {a, RenderQueuedVehicleAtomic_767240, key};
-    void* r = gAlphaList.InsertSorted(&d);
-    return r != 0;
+    if (gAlphaList.InsertSorted(&d))
+        return true;
+    return false;
 }
 
 // Inserts {a, RenderQueuedVehicleAtomic_767240, key} into the second sorted list (0xd140c0).

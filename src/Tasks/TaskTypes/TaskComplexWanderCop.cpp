@@ -180,7 +180,6 @@ void SetCurrentWeapon(int);                                                     
 void SetTask(void*, int, int);                                                                            // 0x6add10
 void SetClumpPluginInt(void*, int);                                                                         // 0x767200
 void SetPendingWeapon(int, int);                                                                                   // 0x604eb0
-void SetCurrentWeaponSlot(unsigned int);                                                                               // 0x6025c0
 void WorldAdd(CEntity* e);                                                                              // 0x57c410
 
 // 0x465b80

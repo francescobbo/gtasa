@@ -129,29 +129,32 @@ void CQuadTreeNode::Func_5684b0(float* pos, void (*cb)(float*, void*)) {
         cb(pos, l->item);
     for (int i = 0; i < 4; i++) {
         CQuadTreeNode* ch = children[i];
-        if (!ch || depth == 0)
+        if (!ch)
             continue;
-        // a, b, c, d = rect's left, bottom, right, top halved towards child i (quadrant-specific)
-        float a = rect.left, b = rect.bottom, c = rect.right, d = rect.top;
+        CRect q = rect;
+        if (depth == 0)
+            continue;
+        // q is the child sector's half of rect. Preserve the retail x87 operand order.
         switch (i) {
             case 0:
-                c = (a + c) * 0.5;
-                d = (d + b) * 0.5;
+                q.right = (q.right + q.left) * 0.5;
+                q.top = (q.bottom + q.top) * 0.5;
                 break;
             case 1:
-                a = (a + c) * 0.5;
-                d = (d + b) * 0.5;
+                q.left = (q.right + q.left) * 0.5;
+                q.top = (q.bottom + q.top) * 0.5;
                 break;
             case 2:
-                c = (a + c) * 0.5;
-                b = (d + b) * 0.5;
+                q.right = (q.right + q.left) * 0.5;
+                q.bottom = (q.bottom + q.top) * 0.5;
                 break;
             case 3:
-                a = (a + c) * 0.5;
-                b = (d + b) * 0.5;
+                q.left = (q.right + q.left) * 0.5;
+                q.bottom = (q.bottom + q.top) * 0.5;
                 break;
         }
-        if (pos[2] >= a && c >= pos[0] && pos[1] >= d && b >= pos[3])
+        // sic: inverted strict tests let unordered x87 comparisons through, as retail does.
+        if (!(q.left > pos[2]) && !(q.right < pos[0]) && !(q.top > pos[1]) && !(q.bottom < pos[3]))
             ch->Func_5684b0(pos, cb);
     }
 }
@@ -165,7 +168,13 @@ void CQuadTreeNode::ForAllMatching(float* pos, void (*cb)(float*, void*)) {
         for (CPtrNode* l = n->items.head; l; l = l->next)
             cb(pos, l->item);
         s = n->FindSector(pos);
-    } while (s != -1 && (n = n->children[s]) != 0);
+        if (s == -1)
+            break;
+        CQuadTreeNode* child = n->children[s];
+        if (!child)
+            break;
+        n = child;
+    } while (true);
 }
 
 // removes item from this node's list (first hit) and from every child

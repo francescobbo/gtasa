@@ -67,7 +67,7 @@ public:
     CVector* Func_4701d0();                                                               // 0x4701d0 the same body: the second out-of-line copy of GetPosition (made in the unit 0x46f3a0; 0x404b30 is the other)
     CMatrixLink* GetMatrix();                                                             // 0x410120 allocated (from the placement) on first use the matrix's position, else the placement's
     CMatrixLink* Func_41cc30();                                                           // 0x41cc30 the raw m_matrix field, no allocation (out-of-line copy used by 0x6d2c90)
-    CVector* GetUp(CVector* out);                                                         // 0x51adb0 reads the matrix at +0x14 (from Tasks/TaskTypes/TaskComplexKillPedOnFoot.cpp; defined in Camera.cpp)
+    CVector GetUp();                                                                      // 0x51adb0 returns matrix at +0x20, or world up
     __declspec(noinline) float GetHeading();                                                                // 0x444b40 from the matrix (atan2(-up.x, up.y)) or the placement
     float Func_421ca0();                                                                  // 0x421ca0 pitch of the matrix (0 without one)
     CVector GetRight();                                                                   // 0x41db90 matrix right, or (cos, sin, 0) of the heading

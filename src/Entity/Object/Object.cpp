@@ -943,7 +943,7 @@ void CObject::TakeDamage(float damage, void* colPoint, void* normal, CEntity* by
             return;
     }
     CFxSystem* fx;
-    if (d->fxOffset[0] < -500.0) {
+    if (d->fxOffset.x < -500.0) {
         if (!colPoint)
             return;
         RwMatrix_fx m;
@@ -952,10 +952,7 @@ void CObject::TakeDamage(float damage, void* colPoint, void* normal, CEntity* by
     } else {
         CMatrix* mm = m_matrix;
         CMatrix m(*mm);
-        CVector off;
-        off.x = m_objectData->fxOffset[0];
-        off.y = m_objectData->fxOffset[1];
-        off.z = m_objectData->fxOffset[2];
+        CVector off = m_objectData->fxOffset;
         CVector t;
         CVector* rp = Multiply3x3_MV(&t, &m, &off);
         CVector r = *rp;
@@ -998,10 +995,7 @@ void CObject::Explode() {
     if (m_objectData->fxType == 2) {
         CMatrix* mm = m_matrix;
         CMatrix m(*mm);
-        CVector off;
-        off.x = m_objectData->fxOffset[0];
-        off.y = m_objectData->fxOffset[1];
-        off.z = m_objectData->fxOffset[2];
+        CVector off = m_objectData->fxOffset;
         CVector t;
         CVector* rp = Multiply3x3_MV(&t, &m, &off);
         CVector r = *rp;

@@ -125,7 +125,7 @@ void CWeaponModelInfo::SetClump(RpClump* clumpArg) {
 HRESULT CreateIndexBuffer_764880(int n, int unused, IDirect3DIndexBuffer9** out); // 0x764880 (D3DResourceSystem.cpp)
 // a 16-bit index buffer for n indices (from the pool)
 // 0x4d3d10
-bool Func_4d3d10(int n, void** out) { return CreateIndexBuffer_764880(n, 0x65, (IDirect3DIndexBuffer9**)out) >= 0; }
+int Func_4d3d10(int n, void** out) { return CreateIndexBuffer_764880(n, 0x65, (IDirect3DIndexBuffer9**)out) >= 0; }
 
 void ReleaseIndexBuffer(IDirect3DIndexBuffer9* ib);               // 0x764fd0 (D3DResourceSystem.cpp)
 // resource entry destroy callback (instanced mesh): the owner (geometry, or an atomic's geometry)
@@ -1512,9 +1512,12 @@ int CreateCubeTexture_4d40f0(RwRaster* r, D3DFORMAT fmt, int levels) {
     CRasterExt* ext = RWPLUGINOFFSET(CRasterExt, r, gRasterExtOffset);
     ext->cube = (ext->cube & 0xf1) | 1;
     ext->d3dFormat = fmt;
-    if (!(gCubeTextureCaps & 0x30000))
-        levels = 1;
-    if (FAILED(gDevice->CreateCubeTexture(r->width, levels, 0, fmt, D3DPOOL_MANAGED, (IDirect3DCubeTexture9**)&ext->texture, NULL)))
+    int mipLevels;
+    if (gCubeTextureCaps & 0x30000)
+        mipLevels = levels;
+    else
+        mipLevels = 1;
+    if (FAILED(gDevice->CreateCubeTexture(r->width, mipLevels, 0, fmt, D3DPOOL_MANAGED, (IDirect3DCubeTexture9**)&ext->texture, NULL)))
         return 0;
     r->flags &= 0x7f;
     return 1;

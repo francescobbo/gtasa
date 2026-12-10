@@ -38,6 +38,7 @@
 #include <stdio.h>
 #include "Pool.h"
 #include "StreamingInfo_407.h"
+extern float g_8a1f30; // 0x8a1f30 (the original's 50.0f return operand)
 #include "ColModel.h"
 #include "Task.h"
 #include "events/EventClasses.h"
@@ -126,9 +127,10 @@ long double Func_41ce10(CVehicle* param_1) {
 long double Func_41ce30(CVehicle* param_1) {
     CVehicle* cv = (CVehicle*)(intptr_t)param_1;
     if ((cv->m_vehicleFlagBytes[0] & 1) != 0) {
-        return (long double)50.0f;
+        return g_8a1f30;
     }
-    return (long double)((float)cv->m_autoPilot.m_nStraightLineDistance + (float)5.0);
+    float distance = (float)cv->m_autoPilot.m_nStraightLineDistance + (float)5.0;
+    return distance;
 }
 
 // 0x41ce70
@@ -342,8 +344,7 @@ void Func_41d740(CVehicle* cv, CVehicle* ref) {
     else
         cv->m_vehicleFlagBytes[0] &= 0xef;
     unsigned char b = cv->m_autoPilot.m_nCruiseSpeed;
-    if (b < 7) b = 6;
-    cv->m_autoPilot.m_nCruiseSpeed = b;
+    cv->m_autoPilot.m_nCruiseSpeed = b > 6 ? b : 6;
 }
 
 // 0x41d7a0
@@ -358,8 +359,7 @@ void Func_41d7a0(CVehicle* cv, CVehicle* ref) {
     else
         cv->m_vehicleFlagBytes[0] &= 0xef;
     unsigned char b = cv->m_autoPilot.m_nCruiseSpeed;
-    if (b <= 6) b = 6;
-    cv->m_autoPilot.m_nCruiseSpeed = b;
+    cv->m_autoPilot.m_nCruiseSpeed = b > 6 ? b : 6;
 }
 
 // 0x41d800
@@ -374,8 +374,7 @@ void Func_41d800(CVehicle* cv, CVehicle* ref, float f) {
     else
         cv->m_vehicleFlagBytes[0] &= 0xef;
     unsigned char b = cv->m_autoPilot.m_nCruiseSpeed;
-    if (b <= 6) b = 6;
-    cv->m_autoPilot.m_nCruiseSpeed = b;
+    cv->m_autoPilot.m_nCruiseSpeed = b > 6 ? b : 6;
     cv->m_autoPilot.m_ucCarFollowDist = (unsigned char)(int)f;
 }
 
@@ -533,9 +532,7 @@ CVector* CPlaceable::GetForward(CVector* out) {
     CPlaceable* p = this;
     if (p->m_matrix) {
         CMatrix* m = p->m_matrix;
-        out->x = m->up.x;
-        out->y = m->up.y;
-        out->z = m->up.z;
+        *out = m->up;
         return out;
     }
     out->x = -sin(p->m_placement.heading);

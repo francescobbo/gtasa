@@ -70,9 +70,10 @@ int CNetworkPC::Receive(int s, void* data, int n) {
     while (n > 0) {
         r = recv(s, (char*)data, n, 0);
         if (r < 0) return r;
-        if (r == 0) return 0;
-        n -= r;
-        data = (char*)data + r;
+        if (r) {
+            n -= r;
+            data = (char*)data + r;
+        } else break;
     }
     return r;
 }

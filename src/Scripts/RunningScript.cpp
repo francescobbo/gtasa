@@ -802,8 +802,6 @@ CRunningScript* StartNewScriptAtIndex_469d10(char* ip, unsigned short index) {
             if (s == target)
                 break;
             s = s->next;
-            if (!s)
-                return s;
         } while (s);
     }
     if (!s)

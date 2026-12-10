@@ -414,10 +414,11 @@ void CMissionCleanup::Process() {
     if (gFadeInAfterMission) {
         char s = gPlayerInfos[0].m_nPlayerState;
         gFadeInAfterMission = zero.v;
-        if (s != 2 && s != 1)
+        if (s != 2 && s != 1) {
             gCamera.Fade(0.5f, 1);
+            CPad::GetPad(zero.v)->field_10e &= 0xffdf;
+        }
     }
-    CPad::GetPad(zero.v)->field_10e &= 0xffdf;
     Func_706060(zero.v);
     Func_706e20();
     Func_701af0(1);

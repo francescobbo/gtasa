@@ -218,7 +218,8 @@ bool CDoor::Process(CAutomobile* automobile, CVector* previousMove, CVector* pre
         maxSpeed = 0.02f;
     else if (flags & 0x100)
         maxSpeed = 0.05f;
-    if (!(speed <= maxSpeed))
+    // Retail's ordered compare leaves NaN angular speeds alone; negating `speed <= maxSpeed` would clamp them.
+    if (speed > maxSpeed)
         speed = maxSpeed;
     else if (speed < -maxSpeed)
         speed = -maxSpeed;
@@ -329,15 +330,15 @@ bool CDoor::IsFullyOpen() { return fabs(m_angle) >= fabs(m_openAngle) - 0.5 ? tr
 // 0x6f6360
 bool CDoor::Func_6f6360() {
     float d = fabs(m_prevAngle - m_angle);
-    m_prevAngle = m_angle;
-    return d > 0.002f;
+    // Keep retail's strict threshold and compare before storing the previous angle.
+    return d > 0.002f ? (m_prevAngle = m_angle, true) : (m_prevAngle = m_angle, false);
 }
 
 // 0x6f63a0
 float CDoor::Func_6f63a0() {
     float a = fabs(m_closedAngle);
     float b = fabs(m_openAngle);
-    if (b < a) return m_openAngle;
+    if (a > b) return m_openAngle;
     return m_closedAngle;
 }
 
@@ -345,20 +346,28 @@ float CDoor::Func_6f63a0() {
 float CDoor::Func_6f63d0() {
     float a = fabs(m_closedAngle);
     float b = fabs(m_openAngle);
-    if (b < a) return m_closedAngle;
+    if (a > b) return m_closedAngle;
     return m_openAngle;
 }
 
 // 0x6f6400
 void CDoor::Func_6f6400(float ratio) {
     m_prevAngle = m_angle;
-    float m = fabs(m_closedAngle) <= fabs(m_openAngle) ? m_openAngle : m_closedAngle;
+    // Retail's unordered compare selects the open angle here.
+    float closed = fabs(m_closedAngle);
+    float open = fabs(m_openAngle);
+    float m = closed > open ? m_closedAngle : m_openAngle;
     if (ratio < 1.0f) {
         m_angle = m * ratio;
         return;
     }
     m_dirn = (m_dirn & 0xff) | 0x100; // sic: the high byte of m_dirn (pad_9) set to 1 when the ratio reaches 1
     m_angle = m;
+}
+
+// 0x6f6460
+void CPanel::Func_6f6460() {
+    field_0 = -1;
 }
 
 // 0x6f6470
@@ -460,14 +469,24 @@ void CPanel::Func_6f64d0(CAutomobile* a2, struct RwFrame* a3, CVector va, CVecto
 // 0x6f6a90
 bool CDoor::Func_6f6a90() {
     float c = m_angle;
-    float m = fabs(m_openAngle) < fabs(m_closedAngle) ? m_closedAngle : m_openAngle;
-    return m == c;
+    float closed = fabs(m_closedAngle);
+    float open = fabs(m_openAngle);
+    // Retail selects the closed angle when the comparison is unordered.
+    float m = closed > open ? m_openAngle : m_closedAngle;
+    if (c == m)
+        return true;
+    return false;
 }
 
 
 // 0x6f6ae0
 bool CDoor::Func_6f6ae0() {
-    float a = fabs(m_angle);
-    float m = fabs(m_closedAngle) <= fabs(m_openAngle) ? m_openAngle : m_closedAngle;
-    return fabs(m) - 1.0 <= a;
+    float angle = fabs(m_angle);
+    float closed = fabs(m_closedAngle);
+    float open = fabs(m_openAngle);
+    float m = closed > open ? m_closedAngle : m_openAngle;
+    // Retail compares against the double 0.5 at 0x8a1dd0.
+    if (angle >= fabs(m) - 0.5)
+        return true;
+    return false;
 }

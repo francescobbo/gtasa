@@ -45,22 +45,16 @@ void CPlayerPed::UpdatePlayerInfo() {
 
 // 0x626b30
 void CPed::SetWantedLevel(int param_2) {
-    if (this->m_playerData != 0) {
-        this->m_playerData->m_pWanted->Func_57b580(param_2);
-        return;
-    }
-    ((CWanted*)((unsigned int*)0x0))->Func_57b580(param_2);
-    return;
+    // sic: retail makes this call with null this when player data is absent; the target dereferences it.
+    CWanted* wanted = m_playerData ? m_playerData->m_pWanted : 0;
+    wanted->Func_57b580(param_2);
 }
 
 // 0x626b60
 void CPed::RaiseWantedLevel(int param_2) {
-    if (this->m_playerData != 0) {
-        this->m_playerData->m_pWanted->SetWantedLevelNoDrop(param_2);
-        return;
-    }
-    ((CWanted*)((void*)0x0))->SetWantedLevelNoDrop(param_2);
-    return;
+    // sic: retail makes this call with null this when player data is absent; the target dereferences it.
+    CWanted* wanted = m_playerData ? m_playerData->m_pWanted : 0;
+    wanted->SetWantedLevelNoDrop(param_2);
 }
 
 extern float gTimeStep;                                                    // 0xc0fd50

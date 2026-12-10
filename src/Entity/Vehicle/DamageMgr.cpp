@@ -182,28 +182,34 @@ void CDamageManager::Reset() {
 
 // 0x6f53f0
 void CDamageManager::SetLightStatus(char param_2, int param_3) {
-    this->m_nLightsStatus =
-        ~(3 << (param_2 * '\x02' & 0x1fU)) & this->m_nLightsStatus |
-        param_3 << (param_2 * '\x02' & 0x1fU);
+    unsigned char shift = (unsigned char)param_2;
+    shift += shift;
+    this->m_nLightsStatus = ~(3u << shift) & this->m_nLightsStatus | param_3 << shift;
     return;
 }
 
 // 0x6f5420
 int CDamageManager::GetLightStatus(int lamp) {
-    return (m_nLightsStatus >> ((lamp & 15) * 2)) & 3;
+    unsigned char shift = (unsigned char)lamp;
+    shift += shift;
+    return (m_nLightsStatus >> shift) & 3;
 }
 
 // 0x6f5440
 void CDamageManager::SetPanelStatus(char param_2, int param_3) {
-    this->m_nPanelsStatus =
-        ~(0xf << (param_2 * '\x04' & 0x1fU)) & this->m_nPanelsStatus |
-        param_3 << (param_2 * '\x04' & 0x1fU);
+    unsigned char shift = (unsigned char)param_2;
+    shift += shift;
+    shift += shift;
+    this->m_nPanelsStatus = ~(0xfu << shift) & this->m_nPanelsStatus | param_3 << shift;
     return;
 }
 
 // 0x6f5470
 unsigned CDamageManager::GetPanelStatus(int part) {
-    return (m_nPanelsStatus >> ((part & 7) * 4)) & 0xf;
+    unsigned char shift = (unsigned char)part;
+    shift += shift;
+    shift += shift;
+    return (m_nPanelsStatus >> shift) & 0xf;
 }
 
 // 0x6f5490
@@ -262,17 +268,18 @@ extern float gTimeStep;              // 0xc0fd50
 
 // 0x6f55d0
 void CDamageManager::SetAeroplaneCompStatus(char param_2, int param_3) {
-    unsigned char bVar1;
-
-    bVar1 = (param_2 + -0xc) * '\x02';
-    this->m_nPanelsStatus =
-        ~(3 << (bVar1 & 0x1f)) & this->m_nPanelsStatus | param_3 << (bVar1 & 0x1f);
+    unsigned char shift = (unsigned char)(param_2 - 0xc);
+    shift += shift;
+    this->m_nPanelsStatus = ~(3u << shift) & this->m_nPanelsStatus | param_3 << shift;
     return;
 }
 
 // 0x6f5600
 unsigned int CDamageManager::GetAeroplaneCompStatus(char param_2) {
-    return this->m_nPanelsStatus >> ((param_2 + -0xc) * '\x02' & 0x1fU) & 3;
+    unsigned char shift = (unsigned char)param_2;
+    shift -= 0xc;
+    shift += shift;
+    return this->m_nPanelsStatus >> shift & 3;
 }
 
 // 0x6f5620
@@ -355,7 +362,8 @@ unsigned int CDamageManager::ApplyDamage(CAutomobile* vehicle, int comp, float p
     float dmg = gDamageGroupFactor[group] * param_4;
     if (part == 0xf)
         dmg = (float)(dmg * 0.6000000238418579);
-    if (150.0f >= dmg)
+    // Retail's unordered compare also rejects NaN damage; `150 >= dmg` alone does not.
+    if (!(dmg > 150.0f))
         return 0;
     switch (group) {
         case 1:

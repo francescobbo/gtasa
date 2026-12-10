@@ -82,8 +82,10 @@ CAccidentManager* gAccidentManager; // 0xbfc040
 // 0x515a10
 void CAccidentManager::ReportAccident(CPed* ped) {
     if (ped->m_createdBy != 2 && (ped->m_nPedFlags & 0x80000000)) {
-        int freeSlot = -1;
-        for (int i = 0; i < 16; i++) {
+        int freeSlot;
+        int i = 0;
+        freeSlot = -1;
+        for (; i < 16; i++) {
             if (m_Accidents[i].m_pPed == ped)
                 return;
             if (!m_Accidents[i].m_pPed && freeSlot == -1)

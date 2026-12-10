@@ -76,7 +76,7 @@ float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2)
 CVector* Pos_4c1(CPlaceable* p);
 void Look_4c1(CPed* me, CPed* other, int time);
 void Func_4c23f0(CPed* victim, CEntity* by, int c, int d);
-char Func_4c5610(CEvent* e);
+int Func_4c5610(CEvent* e);
 bool Func_4c5680(CPed* p, CEntity* other, CEvent* e);
 float g_9484d4 = 1.0f; // 0x9484d4
 static CVector* Pos_4c1(CPlaceable* p) {
@@ -1173,7 +1173,7 @@ void CEventHandler::ComputeDangerResponse(CEvent* ev, CTask* active, CTask* simp
 
 // event types after which a temporary event (0x4c5770) is stored separately
 // 0x4c5610
-char Func_4c5610(CEvent* e) {
+int Func_4c5610(CEvent* e) {
     int t = e->GetEventType();
     if (t == 1 || t == 2 || t == 3 || t == 4 || t == 5 || t == 6 || t == 0x21 || t == 0x38 || t == 0x3c || t == 0x2c || t == 0xd || t == 0x2e || t == 0x43 || t == 0x5d || t == 0xc || t == 0x4a || t == 0x3b)
         return 1;
@@ -1227,7 +1227,7 @@ float CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>::Func_4c5760() { 
 void CEventHistory::RecordResponse(CPed* unused, CEvent* e) {
     if (e->GetEventType() == 0x20)
         return;
-    if (!Func_4c5610(e)) {
+    if (!(char)Func_4c5610(e)) {
         delete current;
         current = e->Clone();
         delete stored;
@@ -1264,7 +1264,7 @@ bool CEventHistory::IsPriorityOverRecorded(CEvent* e) {
         return e->TakesPriorityOver(current);
     if (!temp)
         return true;
-    if (Func_4c5610(e))
+    if ((char)Func_4c5610(e))
         return e->TakesPriorityOver(temp);
     if (!e->TakesPriorityOver(temp))
         return false;
@@ -1282,7 +1282,7 @@ void CEventHandler::StartResponse(CEvent* ev) {
     if (m_PhysicalResponseTask)
         intel->AddTaskPhysResponse(m_PhysicalResponseTask, 1);
     if (m_EventResponseTask) {
-        if (Func_4c5610(e))
+        if ((char)Func_4c5610(e))
             intel->AddTaskEventResponseTemp(m_EventResponseTask, 0);
         else {
             intel->AddTaskEventResponseTemp(0, 0);

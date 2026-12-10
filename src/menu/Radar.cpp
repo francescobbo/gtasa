@@ -325,7 +325,10 @@ unsigned GetRadarTraceColour_5a19e0(int colour, char bright, char friendly) {
             if (bright)
                 return gHudColours.GetIntColour(11);
             return gHudColours.GetIntColour(6);
-        case 7: return gHudColours.GetIntColour(friendly ? 13 : 0);
+        case 7:
+            if (friendly)
+                return gHudColours.GetIntColour(13);
+            return gHudColours.GetIntColour(0);
         case 8: return gHudColours.GetIntColour(11);
     }
     return colour; // the original returns eax, still the colour
@@ -336,7 +339,20 @@ void RequestModel_408b00(int id, int flags);  // 0x408b00
 
 // 0x5a1e20
 void Func_5a1e20(int x, int y) {
-    if ((unsigned)x >= 12 || (unsigned)y >= 12)
+    // The original clamps x and carries an invalid flag through the y checks before it indexes.
+    unsigned char outside = 0;
+    if (x < 0) {
+        x = 0;
+        goto invalid_x;
+    }
+    if (x > 11)
+        x = 11;
+    else
+        goto valid_x;
+invalid_x:
+    outside = 1;
+valid_x:
+    if (y < 0 || y > 11 || outside)
         return;
     const int id = gRadarTxds_c365f8[x + y * 12];
     if (id != -1)
@@ -345,7 +361,7 @@ void Func_5a1e20(int x, int y) {
 
 // 0x5a1e70
 void Func_5a1e70(int x, int y) {
-    if ((unsigned)x >= 12 || (unsigned)y >= 12)
+    if ((unsigned)x > 11 || (unsigned)y > 11)
         return;
     const int id = gRadarTxds_c365f8[x + y * 12];
     if (id != -1)
@@ -764,10 +780,12 @@ void RadarTileCorners_5a2040(int x, int y, RadarPoint* out) {
     int west = (x - 6) * 500;
     int south = (5 - y) * 500;
     out[0].x = (float)west;
-    out[0].y = (float)south;
-    out[1].x = out[2].x = (float)(west + 500);
+    x = south;
+    out[0].y = (float)x;
+    out[2].x = out[1].x = (float)(west + 500);
     out[1].y = out[0].y;
-    out[2].y = out[3].y = (float)(south + 500);
+    x += 500;
+    out[3].y = out[2].y = (float)x;
     out[3].x = out[0].x;
 }
 
@@ -1443,9 +1461,13 @@ void AddRadarLegendMarker_5a2d10(char marker, int index) {
     }
     short legend = id;
     bool found = false;
-    for (int i = 0; i < 175; i++)
-        if (legend == gRadarLegendSprites_5a3[i])
+    short* entry = gRadarLegendSprites_5a3;
+    int remaining = 175;
+    do {
+        if (legend == *entry)
             found = true;
+        entry++;
+    } while (--remaining);
     if (found)
         return;
     gRadarLegendSprites_5a3[gRadarLegendCount_5a3++] = legend;

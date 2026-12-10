@@ -1108,8 +1108,8 @@ void RenderLowFog() {
     }
     if (gLowFogFade_94c400 == 0.0f)
         return;
-    CVector up, right;
-    gCamera.GetUp(&up);
+    CVector up = gCamera.GetUp();
+    CVector right;
     right = gCamera.GetRight();
     SaveRenderStates();
     SetRenderStates();

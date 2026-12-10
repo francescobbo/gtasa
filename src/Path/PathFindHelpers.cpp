@@ -195,8 +195,8 @@ void CPlaceable::SetPosn(float x, float y, float z) {
 void* RwV3dTransformPoints(CVector* out, const CVector* in, int n, const void* m); // 0x8225a0 (RenderWare)
 
 // 0x421d50
-long double Func_421d50() {
-    return (long double)(gTimeStep / (float)50.0);
+float Func_421d50() {
+    return gTimeStep / 50.0;
 }
 
 // the sphere (centre in world, transformed by the rw matrix into view space) is inside the view

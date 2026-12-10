@@ -36,7 +36,7 @@ int gFlag_d1379c; // 0xd1379c
 
 // Draft: the original takes the stream in ebx and the array in edi, returns the array or 0.
 // 0x760c90
-IntArrayDraft* Func_760c90(IntArrayDraft* arr, RwStream* stream) {
+static IntArrayDraft* Func_760c90(IntArrayDraft* arr, RwStream* stream) {
     int a, b, n;
     gIndex_94d810 = 0;
     if (RwStreamFindChunk(stream, 1, (RwUInt32 *)(&a), (RwUInt32 *)(&b)) == 0)
@@ -66,11 +66,11 @@ IntArrayDraft* Func_760c90(IntArrayDraft* arr, RwStream* stream) {
 }
 
 // 0x760d60
-IntArrayDraft* Func_760d60(IntArrayDraft* arr, RwStream* stream) {
+static IntArrayDraft* Func_760d60(IntArrayDraft* arr, RwStream* stream) {
     int i = gIndex_94d810;
     if (i < arr->count) {
         do {
-            int found = 0;
+            int found;
             if (RwStreamFindChunk(stream, 0xf, 0, (RwUInt32 *)(&found)) == 0)
                 return nullptr;
             RpGeometry* v = RpGeometryStreamRead(stream);
@@ -83,8 +83,9 @@ IntArrayDraft* Func_760d60(IntArrayDraft* arr, RwStream* stream) {
     return arr;
 }
 
+// Internal helper: its only calls are in this unit; internal linkage lets MSVC use the original ESI argument.
 // 0x760e90
-IntArrayDraft* Func_760e90(IntArrayDraft* arr) {
+static IntArrayDraft* Func_760e90(IntArrayDraft* arr) {
     if (arr->count != 0) {
         for (int i = 0; i < arr->count; i++) {
             if (arr->data[i] != 0)
@@ -100,13 +101,14 @@ unsigned gStreamHeader[3]; // 0xd1378c 12-byte header read by Func_761070
 unsigned gStreamValue; // 0xd137a0 set from the stream by Func_761070
 
 // Draft: the original takes the stream in eax, the frame array in ebx and the geometry array as its stack argument.
+// Internal helper: only called in this unit, with the original stream/frame register arguments.
 // 0x760db0
-RpAtomic* Func_760db0(RwStream* stream, rwFrameList* frames, IntArrayDraft* geoms) {
+static RpAtomic* Func_760db0(RwStream* stream, rwFrameList* frames, IntArrayDraft* geoms) {
     int size, version;
     int buf[4];
     if (RwStreamFindChunk(stream, 1, (RwUInt32 *)(&size), (RwUInt32 *)(&version)) == 0)
         return nullptr;
-    if (RwStreamRead(stream, buf, size) != size)
+    if (size != RwStreamRead(stream, buf, size))
         return nullptr;
     RpAtomic* atomic = RpAtomicCreate();
     if (atomic == nullptr)
@@ -118,14 +120,15 @@ RpAtomic* Func_760db0(RwStream* stream, rwFrameList* frames, IntArrayDraft* geom
         RpAtomicSetGeometry(atomic, (RpGeometry *)geoms->data[buf[1]], 0);
         return atomic;
     }
-    if (RwStreamFindChunk(stream, 0xf, 0, (RwUInt32 *)(&version)) != 0) {
-        RpGeometry* geom = RpGeometryStreamRead(stream);
-        if (geom != 0) {
-            RpAtomicSetGeometry(atomic, geom, 0);
-            RpGeometryDestroy(geom);
-            return atomic;
-        }
-    }
+    if (RwStreamFindChunk(stream, 0xf, 0, (RwUInt32 *)(&version)) == 0)
+        goto fail;
+    RpGeometry* geom = RpGeometryStreamRead(stream);
+    if (geom == 0)
+        goto fail;
+    RpAtomicSetGeometry(atomic, geom, 0);
+    RpGeometryDestroy(geom);
+    return atomic;
+fail:
     RpAtomicDestroy(atomic);
     return nullptr;
 }
@@ -225,8 +228,12 @@ void* Func_761120(void* stream) {
         if (RwStreamFindChunk((RwStream *)stream, 0x14, 0, (RwUInt32 *)(&sz)) == 0)
             goto fail;
         RpAtomic* atomic = Func_760db0((RwStream *)stream, lock, &gIntArr_d137a4);
-        if (atomic == nullptr)
-            goto fail;
+        if (atomic == nullptr) {
+            Func_760e90(&gIntArr_d137a4);
+            _rwFrameListDeinitialize(lock);
+            RpClumpDestroy(clump);
+            return nullptr;
+        }
         RpClumpAddAtomic(clump, atomic);
     }
     Func_760e90(&gIntArr_d137a4);

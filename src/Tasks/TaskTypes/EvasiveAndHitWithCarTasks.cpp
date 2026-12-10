@@ -356,7 +356,7 @@ int FindAttachedEntitySide_67e(CPed* ped, CPhysical* entity); // 0x60fa40
 // 0x67a1a0
 CVector* Func_67a1a0(CVector* out, CPed* ped, CEntity* vehicle) {
     CEntity* entity = vehicle;
-    switch (FindAttachedEntitySide_67e(ped, (CPhysical*)entity)) { // 0x60fa40 (the original passes the ped itself)
+    switch (FindAttachedEntitySide_67e(ped, (CPhysical*)entity)) { // 0x60fa40
         case 0:
             *out = entity->m_matrix->up;
             return out;
@@ -501,7 +501,7 @@ void GetObjectOutlinePlanes(float z, CEntity* entity, CVector* normals, float* d
 unsigned char BuildObjectDetour(CPed* ped, CEntity* obstacle, void* to, void* route, int direction); // 0x611710
 
 // 0x67a8c0
-void CTaskComplexWalkRoundCar::SetCar(CVehicle* car, unsigned char side) {
+void CTaskComplexWalkRoundCar::SetCar(CVehicle* car, int side) {
     if (m_Veh)
         m_Veh->CleanUpOldReference((CEntity**)&m_Veh);
     m_Veh = car;
@@ -637,8 +637,8 @@ void CTaskComplexWalkRoundBuildingAttempt::Func_67b1c0(CPed* ped, CVector* out) 
     out->Normalise();
 }
 
-// 0x67ad30 target: ??0CTaskComplexWalkRoundBuildingAttempt@@QAE@DPAUCVector@@00_N@Z
-CTaskComplexWalkRoundBuildingAttempt::CTaskComplexWalkRoundBuildingAttempt(char moveState, CVector* target, CVector* a,
+// 0x67ad30 target: ??0CTaskComplexWalkRoundBuildingAttempt@@QAE@HPAUCVector@@00_N@Z
+CTaskComplexWalkRoundBuildingAttempt::CTaskComplexWalkRoundBuildingAttempt(int moveState, CVector* target, CVector* a,
                                                                            CVector* b, bool headOn) {
     m_targetPos = *target;
     m_pos = *a;
@@ -1010,7 +1010,7 @@ CTask* CTaskComplexWalkRoundCar::Clone() {
 
 // 0x67c430
 CTask* CTaskComplexWalkRoundBuildingAttempt::Clone() {
-    return new CTaskComplexWalkRoundBuildingAttempt(m_moveState, &m_targetPos, &m_pos, &m_normal, m_bIsHeadOnCollision);
+    return new CTaskComplexWalkRoundBuildingAttempt((int)(signed char)m_moveState, &m_targetPos, &m_pos, &m_normal, m_bIsHeadOnCollision);
 }
 
 // 0x67c4b0

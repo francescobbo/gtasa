@@ -66,11 +66,11 @@ unsigned int Func_4993c0(unsigned int param_1, CPed* param_2) {
     CVector local_10;
 
     iVar2 = GetActualScriptThingIndex(param_1, (unsigned char)2);
-    if (-1 < iVar2) {
-        if ((intptr_t)param_2->m_matrix == 0) {
-            puVar3 = param_2->m_placement.GetPos();
-        } else {
+    if (iVar2 >= 0) {
+        if (param_2->m_matrix) {
             puVar3 = &param_2->m_matrix->pos;
+        } else {
+            puVar3 = param_2->m_placement.GetPos();
         }
         local_10 = *puVar3;
         cVar1 = IsPointWithinSearchLight(&local_10, iVar2);
@@ -88,7 +88,7 @@ char IsEntityWithinAnySearchLight(CPlaceable* a0, int* out) {
     *out = 0xffffffff;
     CVector* src = a0->m_matrix ? &a0->m_matrix->pos : a0->m_placement.GetPos();
     CVector p = *src;
-    for (int i = 0; i < 16; i++) {
+    for (int i = 0; i < 8; i++) {
         if (ScriptSearchLightArray[i].m_bUsed && IsPointWithinSearchLight(&p, i)) {
             unsigned v = (unsigned)ScriptSearchLightArray[i].m_nId << 16;
             *out = v | i;

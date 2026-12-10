@@ -151,7 +151,10 @@ void StreamingDisableTimer() {
 
 // time scale below 1 (slow motion)
 // 0x57a8e0
-bool IsSlowMotionActive() { return gTimeScale < 1.0f; }
+bool IsSlowMotionActive() {
+    if (gTimeScale < 1.0f) return true;
+    return false;
+}
 
 // 0x57a900
 void Func_57a900() { gUserPause = 1; }
@@ -165,7 +168,7 @@ void StreamingEnableTimer() {
     if (!g_pfnReadCounter)
         return;
     g_counterSuspendEnabled = true;
-    gF_c0fd44 = (float)(1000.0 / (unsigned)(g_c0fd70 - g_c0fd5c));
+    gF_c0fd44 = (float)(1000.0 / (float)(unsigned)(g_c0fd70 - g_c0fd5c));
     gPrevTimeInMs_c0fd60 = g_c0fd64;
     g_c0fd64 = g_c0fd68;
     g_c0fd68 = gPrevTimeInMs;
@@ -176,7 +179,7 @@ void StreamingEnableTimer() {
     if (!gUserPause && !gCodePause)
         delta = gTimeScale * delta;
     gCounterStart = now;
-    gTime2 = (int)(unsigned)((double)delta / gCounterPerMs + gTime2);
+    gTime2 = (int)(unsigned)((double)delta / (float)gCounterPerMs + gTime2);
     if (gUserPause || gCodePause)
         delta = 0.0f;
     Func_57a6a0(delta);
@@ -219,11 +222,8 @@ void CPlaceName::ClearZone() { m_pZone = 0; }
 __int64 Func_57a590() { return Func_637260(); }
 
 // gCounterPerMs as unsigned (wraps negative values by 2^32), times 20, truncated to int.
-// shortcut: original adds the 2^32 constant as float on the x87 stack; ours is double (62.5%), same value.
+// Float conversion selects retail's DWORD 2^32 correction; the unsigned cast uses its inline FISTP truncation.
 // 0x57a850
 int Func_57a850() {
-    double v = (double)gCounterPerMs;
-    if (gCounterPerMs < 0)
-        v = v + (double)4294967296.0f;
-    return (int)(__int64)(v * 20.0);
+    return (int)(unsigned)((float)gCounterPerMs * 20.0);
 }

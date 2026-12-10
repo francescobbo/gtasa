@@ -740,7 +740,7 @@ CTask* CTaskComplexFleeAnyMeans::Clone() {
 CTask* CTaskComplexFleePoint::CreateFirstSubTask(CPed* p0) {
     CPed* ped = p0;
     if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle)
-        return new CTaskComplexLeaveAnyCar(0, false, true);
+        return new CTaskComplexLeaveAnyCar(0, true, false);
     this->ComputeTargetPoint((CEntity*)p0); // 0x683400 (same unit, above) (gta-reversed, by behaviour)
     return (CTask*)new CTaskSimpleGoToPoint(7, (CVector*)flee_to_pos, 0.5f, false, false);
 }

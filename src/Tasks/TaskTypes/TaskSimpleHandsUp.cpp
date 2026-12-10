@@ -43,7 +43,8 @@ CTaskSimpleUseAtm* CTaskSimpleUseAtm::Func_494240(unsigned char param_2) {
 
 // 0x4942c0
 bool CTaskSimpleHandsUp::Func_4942c0(int arg0) {
-    return ((CEntity*)this)->CEntity::TestCollision(arg0);
+    (void)arg0;
+    return false;
 }
 
 // 0x4942e0

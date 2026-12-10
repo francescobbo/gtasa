@@ -309,27 +309,21 @@ RpGeometry* Func_54c190(RpGeometry* param_1) {
 
 // 0x54c6f0
 void CPtrVec::Func_54c6f0(void** param_2, void* param_3, void* param_4) {
-    void* _Dst = param_3;
+    void* result = param_3;
     int _Size;
 
-    if (_Dst != param_4) {
+    if (result != param_4) {
         _Size = (int)(((char*)last - (char*)param_4) >> 2) * 4;
-        memmove(_Dst, param_4, _Size);
-        last = (char*)_Dst + _Size;
+        result = memmove(result, param_4, _Size);
+        last = (char*)result + _Size;
     }
-    *param_2 = _Dst;
+    *param_2 = result;
 }
 
 // 0x54c750
 void CPtrVec::Func_54c750() {
-    void* _Dst;
-
-    _Dst = first;
-    if (_Dst != last) {
-        memmove(_Dst, (const void*)last, (size_t)0);
-        last = _Dst;
-    }
-    return;
+    std::vector<void*>* values = (std::vector<void*>*)this;
+    values->erase(values->begin(), values->end());
 }
 
 extern float gTimeStep;        // 0xc0fd50
@@ -453,6 +447,12 @@ void Draft_54c4d0() {
     AudioEngine.SetRadioAutoRetuneOnOff(gMenu.m_bRadioAutoSelect);
     AudioEngine.InitialiseRadioStationID((unsigned char)gMenu.m_nRadioStation);
     Func_764d40(1);
+}
+
+// 0x54c780
+// Out-of-line clear path for the attractor-task vector.
+void Func_54c780() {
+    gAttractorTasks.erase(gAttractorTasks.begin(), gAttractorTasks.end());
 }
 
 // 0x54c7c0

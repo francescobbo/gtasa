@@ -56,16 +56,20 @@ unsigned HashKeyUpper(const char* s); // 0x54d090
 // clothes description fields (CClothes below): +0 the 10 model keys, +0x28 the 18 texture keys
 // 0x5bb660
 void CClothes::Func_5bb660(const char* name, int i) {
-    if (name) {
-        field_0[i] = HashKeyUpper(name);
-        return;
-    }
-    field_0[i] = 0;
+    int key = 0;
+    if (name)
+        key = HashKeyUpper(name);
+    field_0[i] = key;
 }
 
 // model slot 9 is the balaclava
 // 0x5bb690
-bool CClothes::Func_5bb690() { return field_0[9] == (int)HashKeyUpper("balaclava"); }
+bool CClothes::Func_5bb690() {
+    int model = field_0[9];
+    if (model == (int)HashKeyUpper("balaclava"))
+        return true;
+    return false;
+}
 
 // 0x5bb6b0
 // model slot 9 is the balaclava, texture slot 1 the head (or afro when a == 1): whether this
@@ -177,13 +181,14 @@ int Func_5bbd20(int slot) {
     switch (slot) {
         case 0: return 0;
         case 1: return 1;
+        // Retail emits the slot 17 body before slots 2 and 3.
+        case 0x11: return 9;
         case 2: return 3;
         case 3: return 4;
         case 0xd: return 5;
         case 0xe: return 6;
         case 0xf: return 7;
         case 0x10: return 8;
-        case 0x11: return 9;
         default: return 10;
     }
 }

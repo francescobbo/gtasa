@@ -26,8 +26,8 @@ public:
     short Func_550650();                                                                // 0x550650  (from PoolInstances.cpp)
     bool ExitVehicleJustDown();                                                                 // 0x550b30  (from PoolInstances.cpp) (gta-reversed, by behaviour)
     bool GetTarget();                                                                 // 0x5510a0  (from PoolInstances.cpp) (gta-reversed, by behaviour)
-    unsigned short Func_551810(CPed* ped);                                              // 0x551810
-    unsigned short GetPedWalkUpDown(CPed* ped);                                              // 0x551860 (gta-reversed, by behaviour)
+    unsigned int Func_551810(CPed* ped);                                              // 0x551810
+    unsigned int GetPedWalkUpDown(CPed* ped);                                              // 0x551860 (gta-reversed, by behaviour)
     short GetCarGunUpDown();                                                                // 0x5505d0  (from Entity/Vehicle/AutomobileHydraulics.cpp)
     short GetCarGunLeftRight();                                                                // 0x550610  (from Entity/Vehicle/AutomobileHydraulics.cpp)
     bool HornJustDown();                                                                 // 0x550910  (from Entity/Vehicle/AutomobileHydraulics.cpp) (gta-reversed, by behaviour)

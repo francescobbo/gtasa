@@ -557,7 +557,7 @@ void CWanted::RemoveExcessPursuitCops() {
     CPed* iVar2;
     int iVar3;
 
-    if (this->m_MaxCopsInPursuit < this->m_NumCopsInPursuit) {
+    if (this->m_NumCopsInPursuit > this->m_MaxCopsInPursuit) {
         iVar1 = this->m_CopsInPursuit;
         do {
             iVar2 = Func_57bce0(0, iVar1);
@@ -570,7 +570,7 @@ void CWanted::RemoveExcessPursuitCops() {
                 }
                 iVar3 = iVar3 + 1;
             } while (iVar3 < 10);
-        } while (this->m_MaxCopsInPursuit < this->m_NumCopsInPursuit);
+        } while (this->m_NumCopsInPursuit > this->m_MaxCopsInPursuit);
     }
     return;
 }

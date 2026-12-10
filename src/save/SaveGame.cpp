@@ -494,7 +494,7 @@ bool Func_5effe0();
 void Func_5f0d00();
 bool Func_5ee890();
 bool Func_5f0790();
-bool Func_5eeff0();
+void Func_5eeff0();
 bool Func_5eee30();
 bool Func_5ef0a0();
 bool Func_5ef200();
@@ -1390,12 +1390,11 @@ bool Func_5eee30() {
 void SetObjectLod(int a, int b); // 0x476250
 
 // 0x5eeff0
-bool Func_5eeff0() {
+void Func_5eeff0() {
     for (unsigned i = 0; i < 10; i++) {
         if (ScriptConnectLodsObjects[i].a != -1 && ScriptConnectLodsObjects[i].b != -1)
             SetObjectLod(ScriptConnectLodsObjects[i].a, ScriptConnectLodsObjects[i].b);
     }
-    return true;
 }
 
 extern int g_9e230c; // 0x9e230c restart count
@@ -1943,8 +1942,8 @@ void Func_632470(CEntity* obj);                  // 0x632470 the object turned b
 // 0x5f0570
 bool Func_5f0570() {
     int count = 0;
-    int size = gVehiclePool->size;
-    for (int i = 0; i < size; i++) {
+    unsigned int size = gVehiclePool->size;
+    for (unsigned int i = 0; i < size; i++) {
         if (gVehiclePool->flags[i].free)
             continue;
         CVehicle* v = &gVehiclePool->objects[i];
@@ -1959,7 +1958,7 @@ bool Func_5f0570() {
         }
     }
     Func_5eccb0(&count, 4);
-    for (int i = 0; i < size; i++) {
+    for (unsigned int i = 0; i < size; i++) {
         if (gVehiclePool->flags[i].free)
             continue;
         CVehicle* v = &gVehiclePool->objects[i];

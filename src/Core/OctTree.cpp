@@ -363,7 +363,7 @@ void COctTree::ReduceTree() {
         local_c = 8;
         do {
             sVar1 = *psVar4;
-            if (-1 < sVar1) {
+            if (sVar1 >= 0) {
                 iVar2 = iVar2 + 1;
                 node = gOctTreePool.GetAt(sVar1);
                 node->ReduceTree(); // sic: a null node (a free slot) is dereferenced
@@ -372,7 +372,7 @@ void COctTree::ReduceTree() {
             psVar4 = psVar4 + 1;
             local_c = local_c + -1;
         } while (local_c != 0);
-        if ((1 < iVar2) && (local_8 < gMergeMinColours || (gMergeCandidate == 0))) {
+        if ((iVar2 >= 2) && (local_8 < gMergeMinColours || (gMergeCandidate == 0))) {
             gMergeMinColours = local_8;
             gMergeCandidate = (COctTreeBase*)this;
         }
@@ -383,15 +383,12 @@ void COctTree::ReduceTree() {
 
 // 0x5c0020
 void COctTreeBase::FillPalette(unsigned char* palette) {
-    bool bVar1;
-
-    bVar1 = this->m_bHasTransparentPixels != 0;
-    if (bVar1) {
+    gInsertDepth = 0;
+    if (m_bHasTransparentPixels) {
         *(unsigned int*)palette = 0; // entry 0 (RGBA) cleared for the transparent pixels
+        gInsertDepth = 1;
     }
-    gInsertDepth = (unsigned int)bVar1;
     COctTree::FillPalette(palette);
-    return;
 }
 
 // 0x5bfd30

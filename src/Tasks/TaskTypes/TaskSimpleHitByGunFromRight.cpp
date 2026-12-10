@@ -9,6 +9,6 @@ CTask* CTaskSimpleHitByGunFromRight::Clone() { return new CTaskSimpleHitByGunFro
 
 // 0x651340
 bool CTaskSimpleHitByGunFromRight::Func_651340(int arg0) {
-    // The original instruction stream and referenced addresses are the same at 0x403e70.
-    return ((CEntity*)this)->CEntity::TestCollision(arg0);
+    (void)arg0;
+    return false;
 }

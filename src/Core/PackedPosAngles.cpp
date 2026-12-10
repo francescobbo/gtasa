@@ -122,14 +122,10 @@ int Func_73b7d0() { return 1; }
 // the camera shake strength, clamped to 0..1
 // 0x73b7e0
 void Func_73b7e0(float s) {
-    if (s >= 1.0) {
-        gShakeStrength = 1.0f;
-        return;
-    }
-    if (s <= 0.0) {
-        gShakeStrength = 0.0f;
-        return;
-    }
+    if (!(s < 1.0))
+        s = 1.0f;
+    else if (!(s > 0.0))
+        s = 0.0f;
     gShakeStrength = s;
 }
 

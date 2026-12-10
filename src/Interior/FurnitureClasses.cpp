@@ -325,9 +325,9 @@ FurnitureManager_c::FurnitureManager_c() {}
 
 // 0x5a6630
 void FurnitureManager_c::Exit() {
+    m_freeList.Func_4b03c0();
     FurnitureGroup_c* param_1 = m_groups;
     int iVar2 = 9;
-    m_freeList.Func_4b03c0();
     do {
         for (FurnitureSubGroup_c* iVar1 = (FurnitureSubGroup_c*)param_1->m_list.head; iVar1 != 0; iVar1 = (FurnitureSubGroup_c*)iVar1->m_pair.next) {
             iVar1->m_list.Func_4b03c0();

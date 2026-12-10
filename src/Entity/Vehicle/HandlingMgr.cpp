@@ -144,12 +144,15 @@ CHandlingMgr gHandlingMgr; // 0xcaca10
 // 0x6f8470
 int CHandlingMgr::Func_6f8470(const char* word, const char* names, int len, int count) {
     char buf[20];
-    for (int i = 0; i < count; i++, names += len) {
+    int i = 0;
+    do {
         int n = strlen(names);
         strncpy(buf, names, n);
         if (!strncmp(word, buf, n))
             return i;
-    }
+        names += len;
+        i++;
+    } while (i < count);
     return count;
 }
 
@@ -160,12 +163,12 @@ tHandlingData::tHandlingData() {}
 
 // index of the handling name (210 if not found)
 // 0x6f8500
-short CHandlingMgr::GetHandlingId(const char* name) {
+int CHandlingMgr::GetHandlingId(const char* name) {
     int i;
     for (i = 0; i < 210; i++)
         if (!strncmp(name, gVehicleNames + i * 0xe, 0xe))
             break;
-    return (short)i;
+    return i;
 }
 
 // 0x6f8540

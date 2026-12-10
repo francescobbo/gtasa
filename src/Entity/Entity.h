@@ -76,7 +76,7 @@ public:
     virtual void ProcessCollision();                                                 // 0x403e50 (name from behaviour)
     virtual void ProcessShift();                                                     // 0x403e60 (name from behaviour)
     virtual bool TestCollision(int a0);                                              // 0x403e70 (name from behaviour)
-    bool Func_650ec0(int a0);                                                        // 0x650ec0 TestCollision called directly (CEntity::)
+    bool Func_650ec0(int a0);                                                        // 0x650ec0 always returns false (original: xor al,al; ret 4)
     virtual void Teleport(CVector pos, char a3);                       // 0x403e80 (name from behaviour)
     virtual void GetCollisionFlags(CEntity* a0, bool a1, char* a2, char* a3, char* a4, char* a5);  // 0x403e90 (name from behaviour)
     virtual unsigned char GetCollisionSubSteps(char* a0, char* a1);                      // 0x403ea0 collision sub-steps for this frame (a count, 1 by default) (name from behaviour)

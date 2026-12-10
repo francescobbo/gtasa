@@ -1584,7 +1584,7 @@ void RestoreFrame_45e0c0(CVehicle* v, CVehicleStateEachFrame* frame, bool stop) 
         ((CBike*)v)->m_bikeFlags &= ~0x18;
 }
 
-CMatrix* AddMatrices_5b26e0(CMatrix* out, const CMatrix* left, const CMatrix* right); // 0x5b26e0
+CMatrix AddMatrices_5b26e0(const CMatrix& left, const CMatrix& right); // 0x5b26e0
 
 // 0x45e1b0
 void InterpolateFrame_45e1b0(CVehicle* v, CVehicleStateEachFrame* bytes, float t) {
@@ -1617,12 +1617,11 @@ void InterpolateFrame_45e1b0(CVehicle* v, CVehicleStateEachFrame* bytes, float t
     from.pos.x *= complement;
     from.pos.y *= complement;
     from.pos.z *= complement;
-    CMatrix sum;
-    AddMatrices_5b26e0(&sum, &to, &from);
+    CMatrix sum = AddMatrices_5b26e0(to, from);
     v->m_matrix->CMatrix::operator=(sum);
     float* velocity = &v->m_vecMoveSpeed.x;
     for (int i = 0; i < 3; ++i)
-        velocity[i] = t * ((float)frame->velocity[i] / 16383.0f) + velocity[i] * complement;
+        velocity[i] = t * ((double)frame->velocity[i] / 16383.5) + velocity[i] * complement;
 }
 
 bool Func_54d7d0();                                            // 0x54d7d0

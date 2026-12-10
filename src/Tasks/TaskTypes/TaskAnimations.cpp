@@ -82,8 +82,8 @@ void Func_639f60(CAnimBlendAssociation* a0, void* p1) {
 // 0x639f80 target: ??0CTaskSimpleRunAnim@@QAE@HHMD@Z
 CTaskSimpleRunAnim::CTaskSimpleRunAnim(int group, int id, float blend, char flag) : CTaskSimpleAnim(flag) {
     m_fBlendDelta = blend;
-    m_nAnimId = id;
     m_nAnimGroup = group;
+    m_nAnimId = id;
     m_nTaskType = 0x190;
 }
 
@@ -91,8 +91,8 @@ CTaskSimpleRunAnim::CTaskSimpleRunAnim(int group, int id, float blend, char flag
 // 0x639fd0 target: ??0CTaskSimpleRunAnim@@QAE@HHMFPBDD@Z
 CTaskSimpleRunAnim::CTaskSimpleRunAnim(int group, int id, float blend, short type, const char* name, char flag) : CTaskSimpleAnim(flag) {
     m_fBlendDelta = blend;
-    m_nAnimId = id;
     m_nAnimGroup = group;
+    m_nAnimId = id;
     m_nTaskType = type;
 }
 

@@ -31,8 +31,9 @@ void CTaskComplexUsePairedAttractor::ClearPartnership() {
         m_Partner->CleanUpOldReference((CEntity**)&m_Partner);
         m_Partner = 0;
     }
-    field_18 = 0;
+    // Keep retail's byte-then-dword store order.
     we_lead = 0;
+    field_18 = 0;
 }
 
 // deleting dtor: annotated here because this unit emits the class's vtable

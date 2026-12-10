@@ -36,11 +36,11 @@ int Align4_419d70(int n) { return (n + 3) & ~3; }
 
 // 0x419d90
 CColData::CColData() {
-    field_7 &= 0xf8;
     m_nNumSpheres = 0;
     m_nNumBoxes = 0;
     m_nNumTriangles = 0;
     field_6 = 0;
+    field_7 &= 0xf8;
     m_pSpheres = 0;
     m_pBoxes = 0;
     m_pLines = 0;
@@ -257,16 +257,9 @@ void CColModel::MakeMultipleAlloc() {
 // box and sphere, then a deep copy of the data (0x419e70) when this model has data
 // 0x41a540 target: ??4CColModel@@QAEAAV0@ABV0@@Z
 CColModel& CColModel::operator=(const CColModel& m) {
-    m_boundSphere.m_center.x = m.m_boundSphere.m_center.x;
-    m_boundSphere.m_center.y = m.m_boundSphere.m_center.y;
-    m_boundSphere.m_center.z = m.m_boundSphere.m_center.z;
-    m_boundSphere.m_radius = m.m_boundSphere.m_radius;
-    m_vecMin.x = m.m_vecMin.x;
-    m_vecMin.y = m.m_vecMin.y;
-    m_vecMin.z = m.m_vecMin.z;
-    m_vecMax.x = m.m_vecMax.x;
-    m_vecMax.y = m.m_vecMax.y;
-    m_vecMax.z = m.m_vecMax.z;
+    m_boundSphere = m.m_boundSphere;
+    m_vecMin = m.m_vecMin;
+    m_vecMax = m.m_vecMax;
     if (m_pColData)
         m_pColData->Copy(m.m_pColData);
     return *this;
@@ -352,24 +345,16 @@ template void ObjectPool<CColModel>::SetIdAt(int i, unsigned char id);
 
 // 0x41a870
 CBoundingBox::CBoundingBox() {
-    min.x = 1.0f;
-    min.y = 1.0f;
-    max.x = -1.0f;
-    min.z = 1.0f;
-    max.y = -1.0f;
-    max.z = -1.0f;
+    min = CVector(1.0f, 1.0f, 1.0f);
+    max = CVector(-1.0f, -1.0f, -1.0f);
 }
 
 // 0x41a8c0
 CColModel::CColModel() {
-    m_vecMin.x = 1.0f;
-    m_vecMin.y = 1.0f;
-    m_vecMin.z = 1.0f;
-    m_vecMax.x = -1.0f;
-    m_vecMax.y = -1.0f;
+    m_vecMin = CVector(1.0f, 1.0f, 1.0f);
+    m_vecMax = CVector(-1.0f, -1.0f, -1.0f);
     m_colSlot = 0;
     m_pColData = 0;
-    m_vecMax.z = -1.0f;
     m_flags = (m_flags & 0xfc) | 4;
 }
 
@@ -394,17 +379,11 @@ void CColModel::operator delete(void* p) { gColModelPool_c018bc->Delete((CColMod
 // col point copy: position, normal, surface / piece / light of both sides, depth
 // 0x41aa00
 CColPoint* CColPoint::Assign(const CColPoint* o) {
-    point.x = o->point.x;
-    point.y = o->point.y;
-    point.z = o->point.z;
-    normal.x = o->normal.x;
-    normal.y = o->normal.y;
-    normal.z = o->normal.z;
-    surfaceA = o->surfaceA;   // surfaceA, field_21 (the original copies both bytes as one short)
-    field_21 = o->field_21;
+    point = o->point;
+    normal = o->normal;
+    *(unsigned short*)&surfaceA = *(const unsigned short*)&o->surfaceA; // sic: copied as one word
     field_22 = o->field_22;
-    surfaceB = o->surfaceB;       // surfaceB, field_24[0] (the original copies both bytes as one short)
-    field_24[0] = o->field_24[0];
+    *(unsigned short*)&surfaceB = *(const unsigned short*)&o->surfaceB; // sic: copied as one word
     field_24[1] = o->field_24[1];
     field_28 = o->field_28;
     return this;

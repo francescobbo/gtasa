@@ -293,7 +293,8 @@ extern int gScreenH;                                             // 0xca3db4
 extern CAudioEngine AudioEngine;                          // 0x93c998
 // loading screen: texts (when given) and one step
 // 0x54d990
-bool Draft_54d990(RwCamera* param_1, const char* param_2) {
+// Keep the full-EAX 0/1 result; the native null-image path returns 0.
+int Draft_54d990(RwCamera* param_1, const char* param_2) {
     char buf[256];
     RwImage* txd = Func_637980(param_1);
     int ok = 1;
@@ -302,8 +303,9 @@ bool Draft_54d990(RwCamera* param_1, const char* param_2) {
         if (RtBMPImageWrite(txd, buf) == 0)
             ok = 0;
         RwImageDestroy(txd);
+        return ok;
     }
-    return ok;
+    return 0;
 }
 
 // 0x54dcd0

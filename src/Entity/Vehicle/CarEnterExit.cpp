@@ -84,7 +84,11 @@ CTask* CTaskComplexGoToBoatSteeringWheel::ControlSubTask(CPed* p0) {
 }
 
 // 0x674cd0
-char Func_674cd0(int a0) { return gVehicleAnimGroups[a0].flags >> 5 & 1; }
+char Func_674cd0(int a0) {
+    unsigned char flags = gVehicleAnimGroups[a0].flags >> 5;
+    flags &= 1;
+    return flags;
+}
 
 // 0x674d20
 // A one-byte store: bits 0..7 of CEntity::m_flags (the byte at +0x1c). Name from behaviour only.
@@ -280,9 +284,7 @@ bool Func_6754f0(CVehicle* veh, int door) { return !veh->IsDoorMissingU32(door) 
 // the door is usable: neither 0x94 nor 0x8c (vehicle slots 37 / 35) says otherwise
 // 0x675530
 bool Func_675530(CVehicle* veh, int door) {
-    if (veh->IsDoorMissingU32(door) || veh->IsDoorClosedU32(door))
-        return false;
-    return true;
+    return !veh->IsDoorMissingU32(door) && !veh->IsDoorClosedU32(door);
 }
 
 // 0x675570
@@ -345,13 +347,13 @@ bool Func_675680(CVehicle* veh, int door, CPed* unused) { // every caller pushes
     return false;
 }
 
-// the ped in the seat behind the door (same mapping as 0x675680)
+// Returns the driver for door 10, passenger slot 1 for door 11, and null otherwise.
 // 0x675750
-void Func_675750(CLineUp* p0, int a1) {
-    if ((a1 - 10)) {
-        return;
-    } else {
-        return;
+CPed* Func_675750(CVehicle* veh, int door) {
+    switch (door) {
+        case 10: return veh->m_driver;
+        case 11: return veh->m_passengers[1];
+        default: return 0;
     }
 }
 

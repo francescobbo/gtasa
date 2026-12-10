@@ -640,8 +640,8 @@ static __forceinline bool SameObjectData_5cf(const CObjectInfo& a, const CObject
            a.elasticity == b.elasticity && a.buoyancy == b.buoyancy && a.uprootLimit == b.uprootLimit &&
            a.colDamageMultiplier == b.colDamageMultiplier && a.colDamageEffect == b.colDamageEffect &&
            a.specialColResponse == b.specialColResponse && a.cameraAvoid == b.cameraAvoid &&
-           a.causesExplosion == b.causesExplosion && a.fxType == b.fxType && a.fxOffset[0] == b.fxOffset[0] &&
-           a.fxOffset[1] == b.fxOffset[1] && a.fxOffset[2] == b.fxOffset[2] &&
+           a.causesExplosion == b.causesExplosion && a.fxType == b.fxType && a.fxOffset.x == b.fxOffset.x &&
+           a.fxOffset.y == b.fxOffset.y && a.fxOffset.z == b.fxOffset.z &&
            a.fxSystem == b.fxSystem && a.smashMultiplier == b.smashMultiplier &&
            a.breakVelocity[0] == b.breakVelocity[0] && a.breakVelocity[1] == b.breakVelocity[1] &&
            a.breakVelocity[2] == b.breakVelocity[2] && a.breakVelocityRand == b.breakVelocityRand &&
@@ -790,8 +790,8 @@ void LoadObjectData_5cfa50(const char* file, int) {
         int b1c, b1d, b1e, b1f, fxType;
         sscanf(l, "%s %f %f %f %f %f %f %f %d %d %d %d %d %f %f %f %s %f %f %f %f %f %d %d", name, &dst->mass,
                &dst->turnMass, &dst->airResistance, &dst->elasticity, &percentSubmerged, &dst->uprootLimit,
-               &dst->colDamageMultiplier, &b1c, &b1d, &b1e, &b1f, &fxType, &dst->fxOffset[0], &dst->fxOffset[1],
-               &dst->fxOffset[2], fx, &dst->smashMultiplier, &dst->breakVelocity[0], &dst->breakVelocity[1],
+               &dst->colDamageMultiplier, &b1c, &b1d, &b1e, &b1f, &fxType, &dst->fxOffset.x, &dst->fxOffset.y,
+               &dst->fxOffset.z, fx, &dst->smashMultiplier, &dst->breakVelocity[0], &dst->breakVelocity[1],
                &dst->breakVelocity[2], &dst->breakVelocityRand, &dst->gunBreakMode, &dst->sparksOnImpact);
         dst->fxSystem = 0;
         dst->fxType = (unsigned char)fxType;

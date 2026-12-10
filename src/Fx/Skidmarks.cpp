@@ -482,7 +482,8 @@ float Func_74d290(float x) { return sin(x); }
 
 // 0x74d2b0
 bool CCamera::Func_74d2b0(CVector* c, float r) {
-    return IsSphereVisibleM(c, r, &field_a4c) != 0;
+    if (IsSphereVisibleM(c, r, &field_a4c) != 0) return true;
+    return false;
 }
 
 // Separate retail leaf entries return incoming ECX without accessing storage.

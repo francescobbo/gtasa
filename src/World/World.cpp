@@ -282,7 +282,8 @@ extern unsigned char g_93eb11;     // 0x93eb11 (placeholder: compared with 10)
 // by the model's (+0x160) byte +0x1e: 0 always, 1 when >= 10, 2 never, 3 when < 10; false when 0x44bae0
 // 0x57d140
 bool IsObjectIgnored(CEntity* e) {
-    if (IsModelGarageDoor(e->m_modelIndex))
+    int modelIndex = e->m_modelIndex;
+    if (IsModelGarageDoor(modelIndex))
         return false;
     bool lt = g_93eb11 < 10;
     switch (((CObject*)e)->m_objectData->cameraAvoid) {
@@ -2626,16 +2627,16 @@ CPed* Func_580060(float x, float y, float z, float tx, float ty, float tz) {
         int type = p->m_pedType;
         if (!((type >= 7 && type <= 16) || type == 4))
             continue;
-        CTask* t = (&p->m_intelligence->m_TaskMgr)->Func_6ad8d0();
+        CTask* t = p->m_intelligence->GetTaskManager()->Func_6ad8d0();
         if (t && t->GetTaskType() == 0x390)
             continue;
         CMatrixLink* m = p->m_matrix;
         CVector* pos = Pos_57e(p);
         CVector to;
-        float dv[2];
-        dv[0] = x - pos->x;
-        dv[1] = y - pos->y;
-        float d = sqrt(dv[0] * dv[0] + dv[1] * dv[1]);
+        CVector dv; // only x and y are used by the original 2D distance
+        dv.x = x - pos->x;
+        dv.y = y - pos->y;
+        float d = sqrt(dv.x * dv.x + dv.y * dv.y);
         if (d < best) {
             pos = Pos_57e(p);
             to.x = tx - pos->x;

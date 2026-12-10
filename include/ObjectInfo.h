@@ -1,4 +1,5 @@
 #pragma once
+#include "Vector.h"
 // The object data records at 0xc41b18 (0x50 bytes each, index from the model info's +0x10; record 0 is
 // the default): mass, turn mass, three more physics floats, then bytes +0x1c (into CObject +0x144) and
 // +0x1d (the kind: 6 swinging, 7 swinging with flag 0x4000, 8 flag 0x40, 9 flag 0x80).
@@ -17,7 +18,7 @@ struct CObjectInfo {
     unsigned char causesExplosion;      // +0x1f
     unsigned char fxType;               // +0x20
     char pad_21[3];
-    float fxOffset[3];            // +0x24
+    CVector fxOffset;              // +0x24 object effect offset
     void* fxSystem;               // +0x30
     float smashMultiplier;        // +0x34
     float breakVelocity[3];       // +0x38

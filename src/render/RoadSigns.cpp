@@ -332,8 +332,10 @@ RpMaterial* Func_732f80(RpMaterial* material, void* texture) {
 
 // 0x732fa0
 RpMaterial* SetRoadSignAlpha_732fa0(RpMaterial* material, void* alpha) {
-    uintptr_t value = (uintptr_t)alpha; // the callback data is the alpha byte passed as a value
-    material->color.alpha = (unsigned char)value;
+    // Retail copies the whole colour, changes its alpha byte, then stores it back.
+    RwRGBA color = material->color;
+    color.alpha = (unsigned char)(uintptr_t)alpha; // callback data carries the alpha byte as a value
+    material->color = color;
     return material;
 }
 

@@ -977,21 +977,19 @@ void LoadStatMessages_56ffc0() {
     FILE* f = FileOpen("DATA\\STATDISP.DAT", "rb");
     gNumStatMessages_c0c6f8 = 0;
     int n = 0;
-    CStatDisplayEntry* m = gStatMessages_c0b428;
     for (char* l = LoadLine(f); l; l = LoadLine(f)) {
         if (*l == '#' || !*l)
             continue;
         sscanf(l, "%d %s %s %f %s", &id, name, cmp, &v, key);
-        m->stat = (unsigned short)id;
-        m->shown = 0;
+        gStatMessages_c0b428[n].stat = (unsigned short)id;
+        gStatMessages_c0b428[n].shown = 0;
         if (!strcmp(cmp, "lessthan"))
-            m->moreThan = 0;
+            gStatMessages_c0b428[n].moreThan = 0;
         else if (!strcmp(cmp, "morethan"))
-            m->moreThan = 1;
-        m->threshold = v;
-        strcpy(m->key, key);
+            gStatMessages_c0b428[n].moreThan = 1;
+        gStatMessages_c0b428[n].threshold = v;
+        strcpy(gStatMessages_c0b428[n].key, key);
         n++;
-        m++;
     }
     gNumStatMessages_c0c6f8 = n;
     FileClose(f);
@@ -1150,10 +1148,10 @@ float GetStatModifier(int which) {
 // a stat lowered by v > 0 (not below 0); int stat 165 below 0 takes 23 from stat 21
 
 // 0x570810
-void DecrementStat(int stat, float v) {
+void DecrementStat(unsigned short stat, float v) {
     if (!(v > 0.0f))
         return;
-    unsigned short s = (unsigned short)stat;
+    unsigned short s = stat;
     if (s < 0x52) {
         float f = g_c0c5a8[s] - v;
         g_c0c5a8[s] = f;
@@ -1718,31 +1716,30 @@ int Func_56f630() {
 int Func_56f6a0() {
     int best = 1;
     int min = gRadioStats[1];
-    int* a = &gRadioStats[1];
     int i = 1;
     do {
-        if (a[i + -1] < min) {
-            min = a[i + -1];
-            best = i + 0;
+        if (gRadioStats[i] < min) {
+            min = gRadioStats[i];
+            best = i;
         }
-        if (a[i + 0] < min) {
-            min = a[i + 0];
+        if (gRadioStats[i + 1] < min) {
+            min = gRadioStats[i + 1];
             best = i + 1;
         }
-        if (a[i + 1] < min) {
-            min = a[i + 1];
+        if (gRadioStats[i + 2] < min) {
+            min = gRadioStats[i + 2];
             best = i + 2;
         }
-        if (a[i + 2] < min) {
-            min = a[i + 2];
+        if (gRadioStats[i + 3] < min) {
+            min = gRadioStats[i + 3];
             best = i + 3;
         }
-        if (a[i + 3] < min) {
-            min = a[i + 3];
+        if (gRadioStats[i + 4] < min) {
+            min = gRadioStats[i + 4];
             best = i + 4;
         }
-        if (a[i + 4] < min) {
-            min = a[i + 4];
+        if (gRadioStats[i + 5] < min) {
+            min = gRadioStats[i + 5];
             best = i + 5;
         }
         i += 6;

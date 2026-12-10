@@ -154,7 +154,11 @@ void CTaskComplexPartner::Func_6ae300(CPed* ped, CVector* out1, CVector* out2) {
 // the partner's state (+0x59) in its own partner task, 0 when it has none
 // 0x6ae610
 int CTaskComplexPartner::GetPartnerState() {
-    CTask* t = (&m_partner->m_intelligence->m_TaskMgr)->FindActiveTaskByType(m_taskId);
+    // Keep retail's read order: partner, its intelligence, then this task's ID.
+    CPed* partner = m_partner;
+    CPedIntelligence* intelligence = partner->m_intelligence;
+    int taskId = m_taskId;
+    CTask* t = (&intelligence->m_TaskMgr)->FindActiveTaskByType(taskId);
     return t ? ((CTaskComplexPartner*)t)->m_partnerState : 0;
 }
 
@@ -429,7 +433,10 @@ CTaskComplexWalkAlongsidePed::~CTaskComplexWalkAlongsidePed() {
 }
 
 // 0x6af7b0
-bool CTaskComplexWalkAlongsidePed::MakeAbortable(CPed* a, int b, CEvent* c) { return m_pSubTask->MakeAbortable(a, b, c) != 0; }
+bool CTaskComplexWalkAlongsidePed::MakeAbortable(CPed* a, int b, CEvent* c) {
+    if (m_pSubTask->MakeAbortable(a, b, c) != 0) return true;
+    return false;
+}
 
 // 0x6af7e0
 CTaskComplexWaitForPed::CTaskComplexWaitForPed(CPed* ped, float r, int time, char a) {
@@ -786,7 +793,7 @@ CTaskComplexPartnerGreet::CTaskComplexPartnerGreet(const char* name, CPed* partn
 CTaskComplexPartnerGreet::~CTaskComplexPartnerGreet() {}
 
 // 0x6b08c0
-CTaskComplexPartnerChat::CTaskComplexPartnerChat(const char* name, CPed* partner, bool b58, float f3c, char b5b, bool b74, bool b75, CVector pt)
+CTaskComplexPartnerChat::CTaskComplexPartnerChat(const char* name, CPed* partner, bool b58, float f3c, int b5b, bool b74, bool b75, CVector pt)
     : CTaskComplexPartner(name, partner, b58, f3c, false, b5b, pt) {
     m_taskId = 0x4b4;
     m_pedConversationLoaded = 0;
@@ -981,7 +988,8 @@ CTask* CTaskComplexPartnerGreet::Clone() {
 
 // 0x6b1800
 CTask* CTaskComplexPartnerChat::Clone() {
-    return new CTaskComplexPartnerChat(field_14, m_partner, m_leadSpeaker, m_distanceMultiplier, m_updateDirectionCount, m_conversationEnabled, field_75, m_point);
+    // Retail sign-extends the stored byte before forwarding it to the constructor.
+    return new CTaskComplexPartnerChat(field_14, m_partner, m_leadSpeaker, m_distanceMultiplier, (int)(signed char)m_updateDirectionCount, m_conversationEnabled, field_75, m_point);
 }
 
 // 0x6b18a0

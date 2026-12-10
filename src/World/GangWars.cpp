@@ -1075,11 +1075,10 @@ bool AttackWaveOvercome() {
                     CVector* pPos = PosOf_445(ped);
                     CVector playerPos;
                     CVector* pp = FindPlayerCoors_560ce0(&playerPos, -1);
-                    float dist, dx, dy;
-                    dx = pPos->x - pp->x;
-                    dy = pPos->y - pp->y;
-                    dist = dx * dx + dy * dy;
-                    dist = sqrt(dist);
+                    CVector delta; // only x and y contribute to the original 2D distance
+                    delta.x = pPos->x - pp->x;
+                    delta.y = pPos->y - pp->y;
+                    float dist = sqrt(delta.x * delta.x + delta.y * delta.y);
                     if (dist < 45.0f) {
                         nearCount++;
                     }
@@ -1271,10 +1270,10 @@ void DoStuffWhenPlayerVictorious() {
     IncrementStat_572cd0(0x44, 45.0f);
     Func_585ee0(0);
     float nextTime = g_9e25e8 - (float)240000.0;
-    if (nextTime <= (float)30000.0) {
-        nextTime = 3e+04f;
-    }
-    g_9e25e8 = nextTime;
+    if (nextTime > (float)30000.0)
+        g_9e25e8 = nextTime;
+    else
+        g_9e25e8 = 3e+04f;
 }
 // ends the 0x9e25ec state: an active one stores 0x446c80 as a float and gives gang 0x9e2624
 // three times the cleared count; then the war peds / vehicles are released (0x448b40, 0x448d10)

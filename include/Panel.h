@@ -5,6 +5,7 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CPanel {
 public:
+    void Func_6f6460();                                                                                                     // 0x6f6460: sets the short at +0 to -1
     void Func_6f6470(unsigned short param_2, unsigned short param_3, float param_4);                                      // 0x6f6470
     void Func_6f64d0(CAutomobile* a2, struct RwFrame* a3, CVector va, CVector vv, float a8, float a9); // 0x6f64d0
     short field_0;                                                                                                        // +0x0

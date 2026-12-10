@@ -1610,23 +1610,15 @@ void Func_706170(CTrain* param_1) {
 
 // 0x706190
 CTrain* Func_706190(CTrain* param_1, unsigned char param_2) {
-    unsigned char bVar1;
-
-    bVar1 = 0;
-    if (param_2 != 0) {
-        while (true) {
-            param_1 = param_1->m_pNextCarriage;
-            if (param_1 == 0) break;
-            bVar1 = bVar1 + 1;
-            if (param_2 <= bVar1) {
-                return param_1;
-            }
-        }
-        param_1 = 0;
-    }
+    unsigned char bVar1 = 0;
+    if (param_2 == 0) return param_1;
+    do {
+        param_1 = param_1->m_pNextCarriage;
+        if (param_1 == 0) return 0;
+        bVar1++;
+    } while (bVar1 < param_2);
     return param_1;
 }
-
 
 // 0x705c80
 void Func_705c80(float param_1, unsigned short* param_2, float* param_3) {

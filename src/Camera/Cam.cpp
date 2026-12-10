@@ -103,9 +103,9 @@ void Func_515c50(float a0) { gFarClip = a0; }
 // 0x515c80
 float Func_515c80(float x, float* intPart) {
     double i;
-    float r = (float)modf(x, &i);
+    double r = modf(x, &i);
     *intPart = (float)i;
-    return r;
+    return (float)r;
 }
 
 // 0x515cb0
@@ -219,7 +219,7 @@ void CCam::GetVectorsReadyForRW() {
 
 // a ped target's current weapon's +0x14 byte
 // 0x516350
-bool CCam::Func_516350() {
+char CCam::Func_516350() {
     CEntity* t = m_pCamTargetEntity;
     if (t && t->m_type == 3) {
         CPed* ped = (CPed*)t;
@@ -419,11 +419,11 @@ bool CCam::RotCamIfInFrontCar(CVector* pos, float heading) {
     CMatrix* m = t->m_matrix;
     bool forward = false;
     float fwd = ph->m_vecMoveSpeed.y * m->up.y + m->up.x * ph->m_vecMoveSpeed.x + ph->m_vecMoveSpeed.z * m->up.z;
-    if (fwd > 0.1)
+    if (fwd > (double)0.1f)
         forward = true;
     float sx = ph->m_vecMoveSpeed.x, sy = ph->m_vecMoveSpeed.y;
     float sp = sy * sy + sx * sx + 0.0f * 0.0f;
-    if (sp > 0.0036)
+    if (sp > (double)0.0036f)
         heading = (atan2(-sx, sy) - HALF_PI);
     float dx = m_vecSource.x - pos->x, dy = m_vecSource.y - pos->y;
     float dist = sqrt(dy * dy + dx * dx);

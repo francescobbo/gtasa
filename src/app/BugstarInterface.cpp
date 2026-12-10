@@ -273,7 +273,7 @@ void CBugstarInterface::Func_5158e0() {
             int i = 0;
             char c;
             do {
-                c = (char)getc(f);
+                c = (char)fgetc(f);  // 0x856ba5 is fgetc: fgetc.obj holds fgetc, then getc (same bytes), and 0x856c99 follows it (libscan.py "order")
                 line[i++] = c;
             } while (c != '\n');
             line[i] = 0;

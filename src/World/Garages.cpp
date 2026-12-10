@@ -1665,10 +1665,10 @@ void CGarage::TidyUpGarage() {
         CMatrix* m = v->m_matrix;
         if (!IsPointInside(*(m ? &m->pos : (CVector*)&v->m_placement)))
             continue;
-        if (((char)v->m_typeStatus & 0xf8) != 0x28 && !(0.5f > m->at.z))
-            continue;
-        WorldRemove((CEntity*)v);
-        delete v;
+        if (((char)v->m_typeStatus & 0xf8) == 0x28 || m->at.z < 0.5f) {
+            WorldRemove((CEntity*)v);
+            delete v;
+        }
     }
 }
 

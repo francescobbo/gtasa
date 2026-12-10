@@ -1085,6 +1085,7 @@ void ScanLines_742220() {
     int y = 0;
     int h = (int)(gScreenH / 448.0 + gScreenH / 448.0); // band height: 2 lines at 448
     int n = gScreenH / (h * 2);
+    int step = h * 2;
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERNEAREST);
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
@@ -1095,10 +1096,12 @@ void ScanLines_742220() {
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
     SaveRenderStates();
     SetRenderStates();
-    for (; n > 0; n--) {
-        DrawQuad(0.0f, (float)y, (float)gScreenW, (float)h, gScanlineCol_94d22c & 0xff,
-                 gScanlineCol_94d22c >> 8 & 0xff, gScanlineCol_94d22c >> 16 & 0xff, 0xff, g_cdb208);
-        y += h * 2;
+    if (n > 0) {
+        do {
+            DrawQuad(0.0f, (float)y, (float)gScreenW, (float)h, gScanlineCol_94d22c & 0xff,
+                     gScanlineCol_94d22c >> 8 & 0xff, gScanlineCol_94d22c >> 16 & 0xff, 0xff, g_cdb208);
+            y += step;
+        } while (--n != 0);
     }
     RestoreRenderStates();
 }

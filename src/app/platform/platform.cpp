@@ -61,6 +61,15 @@ int SetInputHandler(int device, InputHandler h) {
     return 0;
 }
 
+int Func_637a10(int msg, void* arg);
+
+// Internal event-1 adapter; the native copy takes its argument in EAX.
+// 0x637360
+static int Func_637360(void* arg) {
+    Func_637a10(2, arg);
+    return 1;
+}
+
 // Command-line option "-vms": clears 0x946604. Argument in eax (file-local convention).
 // 0x637380
 static int Func_637380(const char* arg) {
@@ -211,7 +220,7 @@ int Func_637a10(int msg, void* arg) {
         return r;
     switch (msg) {
         case 0x17: return SelectVideoDevice() != 0;
-        case 0x01: Func_637a10(2, arg); return 1;
+        case 0x01: return Func_637360(arg);
         case 0x03:
         case 0x0a: return 1;
         case 0x25: return Func_637380((const char*)arg) != 0;
@@ -288,7 +297,7 @@ extern InputHandler gPadHandler; // 0xca3de4
 // 0x89dd30 target: ??__FgList@@YAXXZ
 CPtrListDouble gList; // 0xca3e04 (Entity/Ped/PedSlots.cpp: the entities near the player, refreshed every 8 frames)
 
-unsigned int gGlobalDraft_946600 = 0xffffffff; // 0x946600
+int gGlobalDraft_946600 = -1; // 0x946600
 int g_ca3dec; // 0xca3dec
 CViewPreset* gViewPresets; // 0xca3de8
 extern float gVec_9465d0[3];                                                         // 0x9465d0 (rotation axis)
@@ -318,12 +327,12 @@ unsigned int GlobalBulkCall_637600(RwCamera* param_1, int param_2) {
 }
 
 // 0x6376d0
-bool Func_6376d0(RwCamera* param_1) {
+int Func_6376d0(RwCamera* param_1) {
     unsigned int uVar1;
 
     if ((param_1 != 0) && (g_ca3dec != 0)) {
         gGlobalDraft_946600 = gGlobalDraft_946600 + 1;
-        if (g_ca3dec <= gGlobalDraft_946600) {
+        if (gGlobalDraft_946600 >= g_ca3dec) {
             gGlobalDraft_946600 = 0;
         }
         uVar1 = GlobalBulkCall_637600(param_1, (int)gGlobalDraft_946600);
@@ -333,7 +342,7 @@ bool Func_6376d0(RwCamera* param_1) {
 }
 
 // 0x637710
-bool Func_637710(RwCamera* param_1) {
+int Func_637710(RwCamera* param_1) {
     unsigned int uVar1;
 
     if ((param_1 != 0) && (g_ca3dec != 0)) {
@@ -396,7 +405,7 @@ void Func_6379d0(const char* text) {
 // Draft: the original's interface slots 0xf0..0x130 are taken as CRT sprintf/strlen/strcpy/strcat/sscanf.
 bool Func_637c00() {
     Func_637750();
-    gGlobalDraft_946600 = 0xffffffff;
+    gGlobalDraft_946600 = -1;
     RwFileFunctions* iface = RwOsGetFileInterface();
     if (!iface)
         return g_ca3dec != 0;

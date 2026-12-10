@@ -16,11 +16,11 @@
 // 0x4936b0
 CTask* CTaskSimpleCower::Clone() { return new CTaskSimpleCower(); }
 
-// 0x493720 (CTaskSimpleCower slot), 0x4937e0, 0x4938a0, 0x4942c0: the same code as CEntity::TestCollision 0x403e70,
-// called directly (qualified call, not the virtual slot).
+// Retail returns false in these task slots; they are not CEntity::TestCollision, despite the matching signatures.
 // 0x493720
 bool CTaskSimpleCower::Func_493720(int arg0) {
-    return ((CEntity*)this)->CEntity::TestCollision(arg0);
+    (void)arg0;
+    return false;
 }
 
 // 0x493770
@@ -28,7 +28,8 @@ CTask* CTaskSimpleScratchHead::Clone() { return new CTaskSimpleScratchHead(); }
 
 // 0x4937e0
 bool CTaskSimpleScratchHead::Func_4937e0(int arg0) {
-    return ((CEntity*)this)->CEntity::TestCollision(arg0);
+    (void)arg0;
+    return false;
 }
 
 // 0x493830
@@ -38,7 +39,8 @@ CTask* CTaskSimpleUseAtm::Clone() { return new CTaskSimpleUseAtm(); }
 // Script dispatch also calls this out-of-line entry.
 // 0x4938a0
 bool CTaskSimpleUseAtm::Func_4938a0(int arg0) {
-    return ((CEntity*)this)->CEntity::TestCollision(arg0);
+    (void)arg0;
+    return false;
 }
 
 // 0x4938d0 target: ??0CTaskSimpleLookAbout@@QAE@H@Z
@@ -53,16 +55,15 @@ typedef char CTaskSimpleLookAbout_size_check[sizeof(CTaskSimpleLookAbout) == 0x3
 // 0x4939b0
 bool CTaskSimpleLookAbout::IsInterruptable(void*) { return false; }
 
-// Runs the base ctor 0x4b3c50, sets vtable 0x8a3a44, stores the vehicle and registers the slot
-// with it when it is not null.
 // 0x4939e0
-// Appends a point when the route has room (count < 8). The original also returns
-// bool (true when added); the header declares void and callers ignore the result.
-void CPointRoute::Add_4939e0(const CVector* p) {
+// Appends a point when the route has room (count < 8).
+bool CPointRoute::Add_4939e0(const CVector* p) {
     if (count < 8) {
         points[count] = *p;
         count++;
+        return true;
     }
+    return false;
 }
 
 // 0x494210 target: ??_GCTaskSimpleScratchHead@@UAEPAXI@Z

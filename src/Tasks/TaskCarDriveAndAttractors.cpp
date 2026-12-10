@@ -1,6 +1,7 @@
 // Boundary: unproven (objmap low confidence). Class runs 0x4c12b0-0x4c1d1f: CEventLeaderExitedCarAsDriver, CTaskSimpleStandStill/OnEscalator, CTaskComplexUseClosestFreeScriptedAttractor*, CTaskComplexCarDriveMission*, with CEventHandler/CEventHistory/CPedIntelligence inline pieces in the same run. Named by content. 0x651740 (CTaskSimpleOnEscalator, outside this unit's range) is kept here.
 #define CTASK_PLAYERONFIRE_INLINE // the original inlines the CTaskSimplePlayerOnFire ctor (out-of-line copy 0x6559b0)
 #define TASK_DTOR_EXTERN // ~CTaskComplexJump / ~CTaskComplexUseClosestFreeScriptedAttractor are called, not inlined, here
+#define CEVENT_EDITABLE_DTOR_OUT_OF_LINE // the original deleting dtor calls CEventEditableResponse::~CEventEditableResponse at 0x4b3c80
 #include "Common.h"
 #include <stdlib.h>
 #include "DataGlobals.h"
@@ -96,6 +97,9 @@ CEvent* CEventLeaderExitedCarAsDriver::CloneEditable() { return new CEventLeader
 bool CEventLeaderExitedCarAsDriver::AffectsPed(void* p) { return false; }
 
 
+// Inline body used by the deleting destructor at 0x4c1360.
+CEventLeaderExitedCarAsDriver::~CEventLeaderExitedCarAsDriver() {}
+
 // 0x4c1360 target: ??_GCEventLeaderExitedCarAsDriver@@UAEPAXI@Z
 
 
@@ -161,6 +165,8 @@ CTask* CTaskSimpleOnEscalator::Clone() { return new CTaskSimpleOnEscalator; }
 // 0x4c1710
 int CTaskSimpleOnEscalator::GetTaskType() { return 1308; }
 
+// Inline body used by the deleting destructor at 0x4c1720.
+CTaskSimpleOnEscalator::~CTaskSimpleOnEscalator() {}
 
 // 0x4c1720 target: ??_GCTaskSimpleOnEscalator@@UAEPAXI@Z
 
@@ -198,10 +204,15 @@ CTask* CTaskComplexCarDriveMissionFleeScene::Clone() { return new CTaskComplexCa
 // 0x4c19e0
 int CTaskComplexCarDriveMissionFleeScene::GetTaskType() { return 726; }
 
+// Inline body used by the deleting destructor at 0x4c19f0.
+CTaskComplexCarDriveMissionFleeScene::~CTaskComplexCarDriveMissionFleeScene() {}
+
 // 0x4c19f0 target: ??_GCTaskComplexCarDriveMissionFleeScene@@UAEPAXI@Z
 
 // 0x4c1a20 target: ??0CTaskComplexCarDriveMissionKillPed@@QAE@PAVCVehicle@@PAVCEntity@@@Z
 
+// 0x4c1a50 target: ??1CTaskComplexCarDriveMissionKillPed@@UAE@XZ
+CTaskComplexCarDriveMissionKillPed::~CTaskComplexCarDriveMissionKillPed() {}
 
 // 0x4c1a60
 CTask* CTaskComplexCarDriveMissionKillPed::Clone() { return new CTaskComplexCarDriveMissionKillPed(m_Veh, m_pTargetVehicle); }

@@ -264,8 +264,8 @@ bool CTrailer::GetTowBarPos(CVector* a0, bool param_3, CVehicle*) {
     }
     a0->x = 0.0f;
     // the original stores these as floats (the draft's dword stores converted them to integers)
-    a0->y = gModelInfos[m_modelIndex]->m_pColModel->m_vecMin.y - (float)-0.05000000074505806; // colmodel +0x4
-    a0->z = (float)0.5 - m_fFrontHeightAboveRoad;
+    a0->y = gModelInfos[m_modelIndex]->m_pColModel->m_vecMin.y - -0.05000000074505806; // colmodel +0x4
+    a0->z = 0.5 - m_fFrontHeightAboveRoad;
     puVar1 = MultiplyMatrixWithVector(&local_10, m_matrix, a0);
     *a0 = *puVar1;
     return 1;

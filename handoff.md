@@ -1,5 +1,42 @@
 # Handoff
 
+## STOPPED 2026-12-10: matching round closed at 10,222
+
+User requested the swarm stop safely, retain verified behavioral improvements even
+where similarity decreased, then check, commit and push. All eleven workers stopped;
+unfinished trials were reverted. Do not resume the old +1,000 campaign automatically.
+The target was not reached: final full comparison is **10,222/14,726, +221/-0** from
+10,001. All baseline MATCHes and annotations remain. Gains: 209 existing implementations,
+8 newly recovered routines, 4 exact-prefix boundary confirmations. Matches are not bug counts.
+
+Final frozen snapshot and logs: build/match1000-2026-12-10/final/. Relocations:
+41,768 automatic OK, 0 mismatches, 348 automatic unknowns. Fourteen unknown sites in
+eight gains have separate manual evidence: ten sites retained from checkpoint1 plus
+four COFF WeakExternal deleting-destructor aliases (68a7a0/68a860/6c3df0/6c3e60).
+Declcheck: 0 dangerous; vtcheck: 0 wrong/purecall; abicheck: 0 fatal, 729 warnings;
+aliascheck: 0 write conflicts. Sizecheck: 0 too-small structures (843 sized; cached mode plus fresh changed-layout probes).
+Final report: docs/bringup/match1000-final-2026-12-10.md.
+
+Retained behavior repairs include the 70bf30 boolean ABI/body (4,956 native-vs-ours
+executions, zero AL differences), signed camera countdown, single-add Ped method,
+unsigned hour window, script cleanup/searchlight guards, FleePoint task flags, retail
+float-rounded constants, image-write null result, animation/model initialization,
+and collision output alias ordering. Real value APIs replace fake output parameters
+for GetUp and AddMatrices. Drive-by 772010 remains unmatched; no gameplay fix is claimed.
+The recovered 5a6a20 dispatcher was corrected during final review: unknown effect types
+return without furnishing, as native 5a6a52 -> 5a6a30 proves.
+
+Rejected trials include Clothes selector remapping, Radar flag zeroing, MirrorZone
+unordered guards, IdleCam store removal, GetBoundCentre value API and RwV3d base changes.
+Read the complete native extent: unordered x87 AH=0x45; equal AH=0x40. Tool evidence and
+checkpoint1 report retain the audit history. No game run was requested or performed.
+
+Unrelated concurrent library/assembler changes in tools/, AGENTS.md, other docs,
+third_party/rw-asm, third_party/d3dx-asm, ml6/ml614, and the CRT/library unit-map hunks
+are outside this commit. Do not discard them or stage them with the campaign changes.
+The final snapshot uses HEAD match/relocs/exe tools and tracked third-party inputs;
+all source/header bytes equal the live campaign tree. Compiler flags were unchanged.
+
 ## COMPLETED 2026-12-10: 10,001 MATCHes, partial-path cleanup, commit/push
 
 - Full comparison reaches 10000/14718, +48/-0 from 9952; all starting matches

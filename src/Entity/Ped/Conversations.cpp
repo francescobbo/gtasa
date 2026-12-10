@@ -359,7 +359,7 @@ bool CPed::CanTalkToPlayer(char checkWanted) {
     if (m_createdBy != 2) {
         if (this->m_intelligence->Func_61d280(0x4b4))
             return false;
-        if (this->m_intelligence->GetEventGroup()->GetEventOfType(0x13))
+        if (m_intelligence->m_eventGroup.GetEventOfType(0x13))
             return false;
     }
     return true;
@@ -917,8 +917,8 @@ float Func_43ee00(const float* q, const float* p, float ax, float ay, float dx, 
         return 0.33333331f;
     if (dot > 0.7f) {
         float off = DistToLine2D(p[0], p[1], dx, dy, q[0], q[1]);
-        float ex = q[0] - p[0], ey = q[1] - p[1];
-        float len = sqrt(ey * ey + ex * ex);
+        CVector delta(q[0] - p[0], q[1] - p[1], 0.0f);
+        float len = sqrt(delta.y * delta.y + delta.x * delta.x);
         float r = off / len;
         return r * 0.3333333134651184;
     }

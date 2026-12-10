@@ -50,8 +50,8 @@ void Func_5ccb00(int model, RwObject* clump) {
             gCsCarHashes[i] = HashKeyUpper(gCsCarNames[i]);
     }
     unsigned key = gModelInfos[model]->m_nKey;
-    for (unsigned* h = gCsCarHashes; h < gCsCarHashes + 6; h++)
-        if (key == *h) {
+    for (int i = 0; i < 6; i++)
+        if (key == gCsCarHashes[i]) {
             RpClumpForAllAtomics((RpClump *)clump, Func_5ccae0, 0);
             return;
         }

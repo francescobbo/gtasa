@@ -6,7 +6,7 @@
 #include "Ped.h"
 #include "PedIntelligence.h"
 #include "tasks/TaskComplexClasses.h"
-char Func_4c5610(CEvent*); // 0x4c5610
+int Func_4c5610(CEvent*); // 0x4c5610
 
 // 0x4b9b80
 CEventAreaCodes::CEventAreaCodes(CPed* ped) : field_c(ped) {
@@ -66,7 +66,7 @@ bool CEventAreaCodes::AffectsPed(void* p) {
 
 // 0x4b9d40
 bool CEventAreaCodes::TakesPriorityOver(CEvent* p0) {
-    if (Func_4c5610(p0)) {
+    if ((char)Func_4c5610(p0)) {
         return true;
     }
     int r0 = p0->GetEventPriority();

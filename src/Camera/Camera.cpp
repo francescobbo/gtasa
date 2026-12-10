@@ -195,7 +195,7 @@ float gDraft__DAT_0093f45c = -1.0f; // 0x93f45c
 float gDraft__DAT_0093f460 = 0.03f; // 0x93f460
 float gDraft__DAT_0093f464 = 0.3f; // 0x93f464
 float gDraft__DAT_0093f468 = 0.5f; // 0x93f468
-unsigned int gDraft_DAT_0093f46c = 100; // 0x93f46c
+int gDraft_DAT_0093f46c = 100; // 0x93f46c
 float gDraft__DAT_0093f470 = 15.0f; // 0x93f470
 float gDraft__DAT_0093f474 = 0.2f; // 0x93f474
 float gDraft__DAT_0093f478 = 8.0f; // 0x93f478
@@ -2599,16 +2599,10 @@ void CCam::Func_51ad90(CVector* p0) {
 }
 
 // 0x51adb0
-CVector* CPlaceable::GetUp(CVector* param_2) {
-    CMatrixLink* iVar1 = m_matrix;
-    if (iVar1 != 0) {
-        *param_2 = iVar1->at;
-        return param_2;
-    }
-    param_2->x = 0.0f;
-    param_2->y = 0.0f;
-    param_2->z = 1.0f;
-    return param_2;
+CVector CPlaceable::GetUp() {
+    if (m_matrix)
+        return m_matrix->at;
+    return CVector(0.0f, 0.0f, 1.0f);
 }
 
 // 0x51adf0 target: ??0CamTweak@@QAE@XZ

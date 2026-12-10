@@ -2219,7 +2219,8 @@ extern CEntity* gIgnoredEntity;           // 0xc100b0 skipped by the line-of-sig
 // 0x76fb50
 // the bullet's shot: the weapon's type decides the gunshot flag, the event and the light go to the owner (or the
 // vehicle), then the line from start to end is probed and the hit (a ped, a vehicle, ...) is handled by DoBulletImpact
-void __fastcall Func_76fb50(CWeapon* self, int, CVector start, CVector end, CVehicle* ped, CPed* owner460) { // thiscall, ret 0x20; this = the weapon
+void CWeapon::Func_76fb50(CVector start, CVector end, CVehicle* ped, CPed* owner460) { // thiscall, ret 0x20
+    CWeapon* self = this;
     GetWeaponInfo_7771e0(self->type, 1); // the original calls it and drops the result
     CEntity* hitEnt = 0;
     ReportCrime(1, FindPlayerPed(-1), FindPlayerPed(-1));
@@ -2729,16 +2730,17 @@ bool GetProjectilePos_48df(unsigned char i, CVector* out) {
 }
 
 // weapon aim offset records (gWeaponEffects_d162e8, WeaponEffectRecord.h), indexed by m_nAimOffsetIndex
+// Both helpers zero-extend the record word into full EAX in retail (not only AX).
 
 // 0x76d590
-unsigned short CWeaponInfo::Func_76d590(unsigned char a) {
+unsigned int CWeaponInfo::Func_76d590(unsigned char a) {
     if (a != 0)
         return gWeaponEffects_d162e8[m_nAimOffsetIndex].field_14;
     return gWeaponEffects_d162e8[m_nAimOffsetIndex].field_10;
 }
 
 // 0x76d5c0
-unsigned short CWeaponInfo::Func_76d5c0(unsigned char a) {
+unsigned int CWeaponInfo::Func_76d5c0(unsigned char a) {
     if (a != 0)
         return gWeaponEffects_d162e8[m_nAimOffsetIndex].field_16;
     return gWeaponEffects_d162e8[m_nAimOffsetIndex].field_12;
@@ -2945,7 +2947,9 @@ bool CWeapon::HasWeaponAmmoToBeUsed() {
         case 0x2e:
             return true;
         default:
-            return total != 0;
+            if (total != 0)
+                return true;
+            return false;
     }
 }
 
@@ -2966,13 +2970,16 @@ CWeapon::CWeapon(int t, int ammo) {
     if (total > 99999)
         total = 99999;
     inClip = 0;
+    if (total != 0) {
+        CWeaponInfo* info = GetWeaponInfo_7771e0(t, 1);
+        if ((unsigned)total < (unsigned)(int)info->clipSize)
+            inClip = total;
+        else
+            inClip = info->clipSize;
+    }
     field_10 = 0;
     field_14 = 0;
     m_pFxSystem = 0;
-    if (total != 0) {
-        CWeaponInfo* info = GetWeaponInfo_7771e0(t, 1);
-        inClip = total < info->clipSize ? total : info->clipSize;
-    }
 }
 
 // 0x771290
@@ -3286,14 +3293,11 @@ bool CWeapon::Func_772010(CVehicle* vehicle, bool left, bool right) {
     CVector l30;
     CVector l24;
     CVector l18;
-    CMatrix* m = ped->m_matrix;
 
     if (ped->m_nVehicleType == 9) {
         if (ped->m_driver) {
             // Type 9 with a driver uses the unscaled offset (a second copy in retail).
-            l18.x = info->m_vecFireOffset.x;
-            l18.y = info->m_vecFireOffset.y;
-            l18.z = info->m_vecFireOffset.z;
+            l18 = info->m_vecFireOffset;
             void* u6 = GetAnimHierarchyFromSkinClump(ped->m_driver->m_rwObject);
             int i7 = RpHAnimIDGetIndex((RpHAnimHierarchy *)u6, ped->m_driver->m_apBones[6]->nodeId);
             RwMatrix* i8 = RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)u6);
@@ -3338,7 +3342,7 @@ bool CWeapon::Func_772010(CVehicle* vehicle, bool left, bool right) {
                 l3c.y = e->m_vecMax.y + bone->y + 0.20000000298023224;
                 l3c.z = bone->z + 0.550000011920929;
                 l3c.x = (float)r * 0.0010000000474974513 - 0.4000000059604645;
-                CVector* pf = MultiplyMatrixWithVector(&l30, m, &l3c);
+                CVector* pf = MultiplyMatrixWithVector(&l30, ped->m_matrix, &l3c);
                 l18 = *pf;
                 l18 += ped->m_vecMoveSpeed * gTimeStep;
                 l3c.x = 0.0f;
@@ -3350,7 +3354,7 @@ bool CWeapon::Func_772010(CVehicle* vehicle, bool left, bool right) {
                 l3c.y = (bone->y - 0.18000000715255737) + (float)r * 0.0010000000474974513;
                 l3c.z = bone->z + 0.5199999809265137;
                 l3c.x = e->m_vecMax.x + 0.25;
-                CVector* pf = MultiplyMatrixWithVector(&l30, m, &l3c);
+                CVector* pf = MultiplyMatrixWithVector(&l30, ped->m_matrix, &l3c);
                 l18 = *pf;
                 l18 += ped->m_vecMoveSpeed * gTimeStep;
                 l3c.x = info->range;
@@ -3362,14 +3366,14 @@ bool CWeapon::Func_772010(CVehicle* vehicle, bool left, bool right) {
                 l3c.y = (bone->y - 0.05000000074505806) + (float)r * 0.0010000000474974513;
                 l3c.z = bone->z + 0.6299999952316284;
                 l3c.x = -e->m_vecMax.x - 0.25;
-                CVector* pf = MultiplyMatrixWithVector(&l30, m, &l3c);
+                CVector* pf = MultiplyMatrixWithVector(&l30, ped->m_matrix, &l3c);
                 l18 = *pf;
                 l18 += ped->m_vecMoveSpeed * gTimeStep;
                 l3c.y = bone->y;
                 l3c.z = bone->z + 0.6000000238418579;
                 l3c.x = -info->range;
             }
-            CVector* out = MultiplyMatrixWithVector(&l30, m, &l3c);
+            CVector* out = MultiplyMatrixWithVector(&l30, ped->m_matrix, &l3c);
             l24 = *out;
         }
     } else {
@@ -3381,9 +3385,7 @@ bool CWeapon::Func_772010(CVehicle* vehicle, bool left, bool right) {
             l18.z = k * info->m_vecFireOffset.z;
             l18.z -= 0.10000000149011612;
         } else {
-            l18.x = info->m_vecFireOffset.x;
-            l18.y = info->m_vecFireOffset.y;
-            l18.z = info->m_vecFireOffset.z;
+            l18 = info->m_vecFireOffset;
         }
         void* u6 = GetAnimHierarchyFromSkinClump(ped->m_driver->m_rwObject);
         int i7 = RpHAnimIDGetIndex((RpHAnimHierarchy *)u6, ped->m_driver->m_apBones[6]->nodeId);
@@ -3429,7 +3431,7 @@ bool CWeapon::Func_772010(CVehicle* vehicle, bool left, bool right) {
                    (float)b2 * 0.009999999776482582 - 1.2799999713897705);
     l24 += jitter;
     DoDriveByAutoAiming(FindPlayerPed(-1), ped, &l18.x, &l24.x, 0);
-    Func_76fb50(this, 0, l18, l24, ped, ped->m_driver);
+    Func_76fb50(l18, l24, ped, ped->m_driver);
     return true;
 }
 

@@ -582,7 +582,7 @@ void ColModelGetTrianglePlanes(class CColModel* col); // 0x417100
 // a vehicle's windscreen breaks: the first two glass triangles of its col model, measured along two
 // directions in the plane of the first one; pieces from the corner nearest both, with its speed
 // 0x739f50
-void Func_739f50(CPhysical* veh) {
+void Func_739f50(CPhysical* veh, int) {
     CColModel* col = veh->GetColModel();
     CColData* data = col->m_pColData;
     CColTriangle* first = 0;

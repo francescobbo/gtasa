@@ -523,11 +523,10 @@ bool InteriorManager_c::GetBoundingBox(CEntity* e, CVector* corners) {
     InteriorGroup_c* node = (InteriorGroup_c*)self->m_InteriorGroupList.head;
     while (node != 0) {
         for (int i = 0; i < 8; i++) {
-            Interior_c** slot = &node->m_interiors[i];
-            if (*slot != 0) {
-                FurnitureItem* r = (*slot)->GetFurnitureEntity(e);
+            if (node->m_interiors[i] != 0) {
+                FurnitureItem* r = node->m_interiors[i]->GetFurnitureEntity(e);
                 if (r != 0) {
-                    return (*slot)->GetBoundingBox(r, corners);
+                    return node->m_interiors[i]->GetBoundingBox(r, corners);
                 }
             }
         }

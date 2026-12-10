@@ -87,7 +87,7 @@ extern float gDraft_DAT_0093f248[18];      // 0x93f248: two tables of 9 floats, 
 extern unsigned int gDraft_DAT_0093f384;    // 0x93f384
 extern unsigned int gDraft_DAT_0093f388;    // 0x93f388
 extern unsigned int gDraft_DAT_0093f38c;    // 0x93f38c
-extern unsigned int gDraft_DAT_0093f46c;    // 0x93f46c
+extern int gDraft_DAT_0093f46c;    // 0x93f46c
 extern unsigned int gDraft_DAT_0093f4a0;    // 0x93f4a0
 extern unsigned int gDraft_DAT_0093f4bc;    // 0x93f4bc
 extern unsigned int gDraft_DAT_0093f4c0;    // 0x93f4c0

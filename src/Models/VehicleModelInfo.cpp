@@ -131,42 +131,44 @@ RpAtomic* RenderVehicleBigHiAlpha_7688c0(RpAtomic* atomic);                     
 RpAtomic* RenderBoatLo(RpAtomic* atomic);                                                                   // 0x767ce0
 RpAtomic* RenderBoatHiAlpha(RpAtomic* atomic);                                                       // 0x768b30
 RpAtomic* RenderBoatHi_767d40(RpAtomic* atomic);                                                            // 0x767d40
-static bool HasAlpha_4d1(RpAtomic* atomic) {
+static bool HasAlpha_4d1(RpGeometry* geometry) {
     bool a = false;
-    RpGeometryForAllMaterials(atomic->geometry, HasAlphaMaterialCB_4d1a40, &a);
+    RpGeometryForAllMaterials(geometry, HasAlphaMaterialCB_4d1a40, &a);
     return a;
 }
 // car atomics: "_vlo" low detail, else alpha or windscreen ones the alpha pipeline
 // 0x4d1a60
 RpAtomic* SetCarRenderCB_4d1a60(RpAtomic* atomic, void*) {
-    const char* n = GetFrameNodeName(atomic->parent);
-    RpAtomicCallBackRender cb;
+    RwFrame* parent = atomic->parent;
+    const char* n = GetFrameNodeName(parent);
     if (strstr(n, "_vlo"))
-        cb = RenderVehicleLoDetailAlpha_767980;
-    else if (HasAlpha_4d1(atomic) || !strncmp(n, "windscreen", 10))
-        cb = RenderVehicleHiDetailAlpha_7685e0;
+        SetAtomicRenderCB(atomic, RenderVehicleLoDetailAlpha_767980);
+    else if (HasAlpha_4d1(atomic->geometry))
+        SetAtomicRenderCB(atomic, RenderVehicleHiDetailAlpha_7685e0);
+    else if (!strncmp(n, "windscreen", 10))
+        SetAtomicRenderCB(atomic, RenderVehicleHiDetailAlpha_7685e0);
     else
-        cb = RenderVehicleHiDetail_7679e0;
-    SetAtomicRenderCB(atomic, cb);
+        SetAtomicRenderCB(atomic, RenderVehicleHiDetail_7679e0);
     SetDamageFlagsCB_4d19a0(atomic, 0);
     return atomic;
 }
 // helicopters: rotors, then as cars
 // 0x4d1af0
 RpAtomic* SetHeliRenderCB_4d1af0(RpAtomic* atomic, void*) {
-    const char* n = GetFrameNodeName(atomic->parent);
-    RpAtomicCallBackRender cb;
+    RwFrame* parent = atomic->parent;
+    const char* n = GetFrameNodeName(parent);
     if (!strcmp(n, "moving_rotor"))
-        cb = Func_768720;
+        SetAtomicRenderCB(atomic, Func_768720);
     else if (!strcmp(n, "moving_rotor2"))
-        cb = Func_7687e0;
+        SetAtomicRenderCB(atomic, Func_7687e0);
     else if (strstr(n, "_vlo"))
-        cb = RenderVehicleLoDetailAlpha_767980;
-    else if (HasAlpha_4d1(atomic) || !strncmp(n, "windscreen", 10))
-        cb = RenderVehicleHiDetailAlpha_7685e0;
+        SetAtomicRenderCB(atomic, RenderVehicleLoDetailAlpha_767980);
+    else if (HasAlpha_4d1(atomic->geometry))
+        SetAtomicRenderCB(atomic, RenderVehicleHiDetailAlpha_7685e0);
+    else if (!strncmp(n, "windscreen", 10))
+        SetAtomicRenderCB(atomic, RenderVehicleHiDetailAlpha_7685e0);
     else
-        cb = RenderVehicleHiDetail_7679e0;
-    SetAtomicRenderCB(atomic, cb);
+        SetAtomicRenderCB(atomic, RenderVehicleHiDetail_7679e0);
     SetDamageFlagsCB_4d19a0(atomic, 0);
     return atomic;
 }
@@ -177,7 +179,7 @@ RpAtomic* SetTrainRenderCB_4d1c00(RpAtomic* atomic, void*) {
     if (strstr(GetFrameNodeName(atomic->parent), "_vlo"))
         cb = RenderVehicleLoDetail_766f30;
     else
-        cb = HasAlpha_4d1(atomic) ? RenderVehicleTrainHiAlpha_7689f0 : RenderVehicleTrainHi_767c00;
+        cb = HasAlpha_4d1(atomic->geometry) ? RenderVehicleTrainHiAlpha_7689f0 : RenderVehicleTrainHi_767c00;
     SetAtomicRenderCB(atomic, cb);
     SetDamageFlagsCB_4d19a0(atomic, 0);
     return atomic;
@@ -186,7 +188,7 @@ RpAtomic* SetTrainRenderCB_4d1c00(RpAtomic* atomic, void*) {
 // 0x4d1c70
 RpAtomic* SetBoatRenderCB_4d1c70(RpAtomic* atomic, void*) {
     const char* n = GetFrameNodeName(atomic->parent);
-    bool alpha = HasAlpha_4d1(atomic);
+    bool alpha = HasAlpha_4d1(atomic->geometry);
     RpAtomicCallBackRender cb = RenderBoatHi_767d40;
     if (strcmp(n, "boat_hi")) {
         if (strstr(n, "_vlo"))
@@ -205,7 +207,7 @@ RpAtomic* SetBigRenderCB_4d1da0(RpAtomic* atomic, void*) {
     if (strstr(GetFrameNodeName(atomic->parent), "_vlo"))
         cb = RenderVehicleLoDetail_766f30;
     else
-        cb = HasAlpha_4d1(atomic) ? RenderVehicleBigHiAlpha_7688c0 : RenderVehicleBigHi_767af0;
+        cb = HasAlpha_4d1(atomic->geometry) ? RenderVehicleBigHiAlpha_7688c0 : RenderVehicleBigHi_767af0;
     SetAtomicRenderCB(atomic, cb);
     SetDamageFlagsCB_4d19a0(atomic, 0);
     return atomic;
@@ -276,7 +278,7 @@ short gWheelUpgrades_bc5b38[4][15]; // 0xbc5b38
 // atomic flags of a vehicle component from its frame-table flags (and the handling model flags)
 // 0x4d1f10
 void CVehicleModelInfo::SetComponentFlags_4d1f10(void* frame, unsigned f) {
-    unsigned hf = gHandlingMgr.m_aVehicleHandling[(unsigned char)m_nHandlingId].m_nModelFlags;
+    tHandlingData* handling = &gHandlingMgr.m_aVehicleHandling[(unsigned char)m_nHandlingId];
     if (f & 0x1000)
         RwFrameForAllObjects((RwFrame *)frame, Func_4d1e90, (void *)(intptr_t)0x80);
     if (f & 0x400000)
@@ -285,13 +287,13 @@ void CVehicleModelInfo::SetComponentFlags_4d1f10(void* frame, unsigned f) {
         RwFrameForAllObjects((RwFrame *)frame, Func_4d1e90, (void *)(intptr_t)0x2000);
     if ((signed char)f < 0)
         RwFrameForAllObjects((RwFrame *)frame, Func_4d1e90, (void *)(intptr_t)0x10);
-    else if ((f & 0x100) && ((hf & 1) || !(f & 0x60)))
+    else if ((f & 0x100) && ((handling->m_nModelFlags & 1) || !(f & 0x60)))
         RwFrameForAllObjects((RwFrame *)frame, Func_4d1e90, (void *)(intptr_t)0x20);
     else if (f & 0x20)
         RwFrameForAllObjects((RwFrame *)frame, Func_4d1e90, (void *)(intptr_t)4);
     else if (f & 0x40)
         RwFrameForAllObjects((RwFrame *)frame, Func_4d1e90, (void *)(intptr_t)8);
-    if ((f & 0x8000) && ((hf & 0x80000000) || (f & 0x6000)))
+    if ((f & 0x8000) && ((handling->m_nModelFlags & 0x80000000) || (f & 0x6000)))
         RwFrameForAllObjects((RwFrame *)frame, Func_4d1e90, (void *)(intptr_t)0x8000);
     if (f & 0x2000)
         RwFrameForAllObjects((RwFrame *)frame, Func_4d1e90, (void *)(intptr_t)0x100);
@@ -313,9 +315,8 @@ void CVehicleModelInfo::GetWheelPosn(int i, CVector* out, bool local) {
         memcpy(m, &frame->modelling, 0x40);
         for (RwFrame* p = (RwFrame*)frame->object[1]; p; p = (RwFrame*)p->object[1])
             RwMatrixTransform(m, &p->modelling, (RwOpCombineType)2);
-        out->x = m->pos.x;
-        out->y = m->pos.y;
-        out->z = m->pos.z;
+        CVector position = m->pos;
+        *out = position;
         RwMatrixDestroy(m);
         return;
     }
@@ -341,16 +342,19 @@ int CountVehicleExtraSlots_4d22a0(int extras) {
 
 // 0x4d22d0
 int Func_4d22d0(unsigned rule, unsigned extras) {
+    int extraBits = (int)extras;
     switch (rule) {
         case 1:
         case 2: {
             int index = RandomRange(0, CountVehicleExtraSlots_4d22a0(extras));
-            return (extras >> ((index & 7) * 4)) & 0xf;
+            // sic: the inclusive slot count can produce an x86 shift count of 32.
+            return (extraBits >> (index * 4)) & 0xf;
         }
         case 3: {
             int index = RandomRange(-1, CountVehicleExtraSlots_4d22a0(extras));
             if (index != -1)
-                return (extras >> ((index & 7) * 4)) & 0xf;
+                // sic: the inclusive slot count can produce an x86 shift count of 32.
+                return (extraBits >> (index * 4)) & 0xf;
             return -1;
         }
         case 4:

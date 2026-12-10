@@ -234,17 +234,18 @@ bool CTaskSimpleCarJumpOut::SetPedPosition(void* p) {
 // 0x66c770
 void CTaskSimpleCarJumpOut::ComputeAnimID(int* group, int* anim) {
     switch (m_door) {
-        case 8:
-        case 9:
-            *anim = 0x181;
-            break;
         case 10:
         case 11:
             *anim = 0x180;
             break;
+        case 8:
+        case 9:
+            *anim = 0x181;
+            break;
     }
+    int animID = *anim;
     unsigned char g = field_10->m_pHandling->m_nAnimGroup;
-    *group = gVehicleAnimGroups[g].Func_71e250(*anim);
+    *group = gVehicleAnimGroups[g].Func_71e250(animID);
 }
 
 // 0x66c7e0
@@ -965,13 +966,13 @@ void CTaskSimpleCarJumpOut::StartJumpOutAnim(CPed* p) {
     CPed* ped = p;
     int anim; // sic: no value for another door (the original reads whatever is there)
     switch (m_door) {
-        case 8:
-        case 9:
-            anim = 0x181;
-            break;
         case 10:
         case 11:
             anim = 0x180;
+            break;
+        case 8:
+        case 9:
+            anim = 0x181;
             break;
         default:
             break;
@@ -1172,10 +1173,10 @@ void CTaskSimplePickUpBike::StartAnim_6706d0(CPed* ped) {
 void CTaskSimpleCarGetIn::StartAnim_670c80(CPed* ped) {
     int anim; // sic: no value for another door (the original reads whatever is there)
     switch (m_door) {
-        case 8: anim = 0x168; break;
-        case 9: anim = 0x16a; break;
         case 10: anim = 0x167; break;
         case 0xb: anim = 0x169; break;
+        case 8: anim = 0x168; break;
+        case 9: anim = 0x16a; break;
         case 0x12: anim = 0x16b; break;
         default: break;
     }
@@ -2519,9 +2520,10 @@ void CTaskSimpleCarSlowBeDraggedOut::StartAnim_672040(CPed* ped) {
 CTaskComplexCarSlowBeDraggedOut::~CTaskComplexCarSlowBeDraggedOut() {
     if (m_Vehicle)
         m_Vehicle->CleanUpOldReference((CEntity**)&m_Vehicle);
-    if (field_18) {
-        field_18->~CDriveTarget();
-        ::operator delete(field_18); // global delete (0x8534bd), not CTask::operator delete
+    CDriveTarget* driveTarget = field_18;
+    if (driveTarget) {
+        driveTarget->~CDriveTarget();
+        ::operator delete(driveTarget); // global delete (0x8534bd), not CTask::operator delete
     }
 }
 
@@ -2600,7 +2602,10 @@ CTaskSimpleCreateCarAndGetIn::~CTaskSimpleCreateCarAndGetIn() {
         CleanUpThisVehicle(m_CreatedVeh);
         int idx = (CVehiclePoolSlot*)m_CreatedVeh - gVehiclePool->objects;
         // the whole flag byte, not .id: the asm loads it unmasked
-        MissionCleanUp.Remove(gVehiclePool->flags[idx].byte + idx * 256, 1);
+        int flags = gVehiclePool->flags[idx].byte;
+        int cleanupIndex = flags;
+        cleanupIndex += idx * 256;
+        MissionCleanUp.Remove(cleanupIndex, 1);
     }
 }
 

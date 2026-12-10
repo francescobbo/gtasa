@@ -162,11 +162,7 @@ CPtrNode* PtrNodeSingleAlloc(size_t) { return gPtrNodeSinglePool->New(); }
 // single-linked list node free (operator delete in the original)
 // 0x567e40
 void PtrNodeSingleFree(CPtrNode* p) {
-    ObjectPool<CPtrNode>* pool = gPtrNodeSinglePool;
-    int i = (int)(p - pool->objects);
-    pool->flags[i].byte |= 0x80;
-    if (i < pool->firstFree)
-        pool->firstFree = i;
+    gPtrNodeSinglePool->Delete(p);
 }
 
 // double-linked list node allocation (operator new in the original)
@@ -176,11 +172,7 @@ CPtrNodeDouble* PtrNodeDoubleAlloc(size_t) { return gPtrNodeDoublePool->New(); }
 // double-linked list node free (operator delete in the original)
 // 0x567e80
 void PtrNodeDoubleFree(CPtrNodeDouble* p) {
-    ObjectPool<CPtrNodeDouble>* pool = gPtrNodeDoublePool;
-    int i = (int)(p - pool->objects);
-    pool->flags[i].byte |= 0x80;
-    if (i < pool->firstFree)
-        pool->firstFree = i;
+    gPtrNodeDoublePool->Delete(p);
 }
 
 // unlinks and frees every node
@@ -196,11 +188,7 @@ void CPtrList::Flush() {
                     p->next = next;
                     break;
                 }
-        ObjectPool<CPtrNode>* pool = gPtrNodeSinglePool;
-        int i = (int)(n - pool->objects);
-        pool->flags[i].byte |= 0x80;
-        if (i < pool->firstFree)
-            pool->firstFree = i;
+        gPtrNodeSinglePool->Delete(n);
         n = next;
     }
 }
@@ -217,11 +205,7 @@ void CPtrListDouble::Flush() {
             n->prev->next = n->next;
         if (n->next)
             n->next->prev = n->prev;
-        ObjectPool<CPtrNodeDouble>* pool = gPtrNodeDoublePool;
-        int i = (int)(n - pool->objects);
-        pool->flags[i].byte |= 0x80;
-        if (i < pool->firstFree)
-            pool->firstFree = i;
+        gPtrNodeDoublePool->Delete(n);
         n = next;
     }
 }
@@ -243,20 +227,19 @@ float g_c018e0 = g_9400fc * 10.0; // 0xc018e0
 
 // 0x567c30
 void CPtrNode::Func_567c30(CPtrNode** head) {
-    CPtrNode* n = *head;
-    if (n == this) {
-        *head = next;
+    if (*head == this) {
+        *head = this->next;
         return;
     }
-    if (n != 0) {
-        while (n->next != this) {
-            n = n->next;
-            if (n == 0) {
-                return;
-            }
-        }
-        n->next = next;
+    CPtrNode* n = *head;
+    while (n) {
+        CPtrNode* following = n->next;
+        if (following == this)
+            break;
+        n = following;
     }
+    if (n)
+        n->next = next;
 }
 
 // the 8-byte pool's slot free (CUntypedPool, see PS2Keyboard.h)

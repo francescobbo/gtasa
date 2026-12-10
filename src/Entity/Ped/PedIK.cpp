@@ -1001,16 +1001,12 @@ char CPlacer_6196d0::Func_6196d0(int a0, int a1, CVector* a2, int type) {
 
 // 0x619750
 float CWeaponInfo::Func_619750(bool duck) {
-    if (duck)
-        return gWeaponEffects_d162e8[m_nAimOffsetIndex].field_8;
-    return gWeaponEffects_d162e8[m_nAimOffsetIndex].field_0;
+    return duck ? gWeaponEffects_d162e8[m_nAimOffsetIndex].field_8 : gWeaponEffects_d162e8[m_nAimOffsetIndex].field_0;
 }
 
 // 0x619790
 float CWeaponInfo::Func_619790(bool duck) {
-    if (duck)
-        return gWeaponEffects_d162e8[m_nAimOffsetIndex].field_c;
-    return gWeaponEffects_d162e8[m_nAimOffsetIndex].field_4;
+    return duck ? gWeaponEffects_d162e8[m_nAimOffsetIndex].field_c : gWeaponEffects_d162e8[m_nAimOffsetIndex].field_4;
 }
 
 // 0x6197d0

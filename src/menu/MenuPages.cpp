@@ -1158,7 +1158,7 @@ void Func_597560() {
 void Func_597b40() {
     if (!gArr_c358c8[0]) {
         gHelpState = 0;
-        return;
+        goto empty;
     }
     float kx = (float)(SW / 640.0);
     if (!GxtStrncmp(gArr_c358c8, gArr_c35738, 0x190)) {
@@ -1317,6 +1317,9 @@ void Func_597b40() {
     }
 done:
     Func_736da0(255.0f);
+    return;
+empty:
+    return;
 }
 // the script's text lines (0x60 of 0x44 bytes at 0xb08d40, CTheScripts' intro texts) of this pass (before /
 // after the fade): scale +0, colour +8, justify +0xc, centre +0xd, background +0xe, wrap +0x10, centre size
@@ -1482,7 +1485,6 @@ void Func_598c10() {
 
 // 0x599020
 void Func_599020() {
-    unsigned int c; // CRGBA without a constructor call: GetRGB fills it
     if (g_c35de8[2][0]) {
         static float y = (float)(gScreenH / 2) - (float)gScreenH / 448.0 * 30.0;
         if (gArr_c3550c[2] == 0.0f) {
@@ -1500,18 +1502,21 @@ void Func_599020() {
             y = (float)(gScreenH / 2) - (float)gScreenH / 448.0 * 30.0;
             return;
         }
-        g_c354dc_599 += (float)(unsigned)(gTimeStep / 50.0 * 1000.0) * 0.4;
+        g_c354dc_599 += (float)(unsigned)(gTimeStep / 50.0 * 1000.0) * (double)0.4f;
         if (g_c354dc_599 > 255.0)
             g_c354dc_599 = 255.0f;
         Font_736e90(0, 0);
-        FontSetScale((float)(SW / 640.0 * 2.1), (float)(gScreenH / 448.0 * 2.1));
+        FontSetScale((float)(SW / 640.0 * 2.1f), (float)(gScreenH / 448.0 * 2.1f));
         Font_736e80(1);
         FontSetBackground(0);
         Font_736ef0(0);
         Font_736d30(0);
         Font_736e60(3);
         Font_736db0(CRGBA(0, 0, 0, (unsigned char)g_c354dc_599));
-        FontSetColor(*gHudColours.GetRGB((CRGBA*)&c, 4, (unsigned char)g_c354dc_599));
+        {
+            unsigned int c; // GetRGB fills the four colour bytes
+            FontSetColor(*gHudColours.GetRGB((CRGBA*)&c, 4, (unsigned char)g_c354dc_599));
+        }
         PrintStringFromBottom_738290((float)(SW / 2), y, g_c35de8[2]);
         return;
     }

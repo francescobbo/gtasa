@@ -151,7 +151,7 @@ CTask* CTaskComplexEnterAnyCarAsDriver::CreateFirstSubTask(CPed* p) {
 CTask* CTaskComplexShuffleSeats::CreateFirstSubTask(CPed* p) {
     if (m_Veh) {
         if (Func_6755e0(m_Veh)) {
-            if (Func_675600(p)) {
+            if ((unsigned char)Func_675600(p)) {
                 Func_661020(p);
                 return new CTaskSimpleCarShuffle(m_Veh, ped_door, (CLineUp*)(intptr_t)field_24);
             }

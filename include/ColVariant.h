@@ -11,7 +11,6 @@ public:
     void Func_4104f0(char a0);
     void Func_410500(char a0);
     void Func_410510(float a0);
-    int Func_410320(int a0);
     bool Func_410530(int a0);
     bool Func_410590(short a0);
     int Func_410380(int a0);

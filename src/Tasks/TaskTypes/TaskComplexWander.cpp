@@ -2497,7 +2497,8 @@ CTask* CTaskComplexWanderCop::CreateFirstSubTask(CPed* p) {
     if (ped->m_pedType == 6) {
         if ((char)((CCopPed*)ped)->m_bDontPursuit) // the byte at +0x79c
             return new CTaskSimpleStandStill(100000, 1, 0, 8.0f);
-        if (ShouldPursuePlayer(ped))
+        // Retail consumes only AL from the status helper here.
+        if ((char)ShouldPursuePlayer(ped))
             return new CTaskComplexPolicePursuit();
         if (m_pGoToPointAndStandStillTask)
             return m_pGoToPointAndStandStillTask->Clone();

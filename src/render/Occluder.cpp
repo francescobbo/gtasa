@@ -128,11 +128,12 @@ bool Func_73c1e0(float a0, float a1, float a2, float a3, float a4, float a5, flo
 bool COccluder::IsNearCamera() {
     float l = length * 0.25f;
     float w = width * 0.25f;
-    float r = w < l ? l : w;
-    float cx = x * 0.25f, cy = y * 0.25f, cz = z * 0.25f;
+    float r = l > w ? l : w;
+    CVector centre(x * 0.25f, y * 0.25f, z * 0.25f);
     CVector* cam = (gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());
-    float dx = cam->x - cx, dy = cam->y - cy, dz = cam->z - cz;
-    return sqrtf(dx * dx + dy * dy + dz * dz) - r * 0.5 < 250.0;
+    CVector d(cam->x - centre.x, cam->y - centre.y, cam->z - centre.z);
+    float distanceSquared = (d.y * d.y + d.x * d.x) + d.z * d.z;
+    return sqrtf(distanceSquared) - r * 0.5 < 250.0;
 }
 
 char gCornerOnScreen_cd4290[8]; // 0xcd4290

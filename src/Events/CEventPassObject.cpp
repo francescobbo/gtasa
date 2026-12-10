@@ -58,7 +58,7 @@ extern const int g_8b764c;                                      // 0x8b764c
 #define TASKMGR(p) (&INTEL(p)->m_TaskMgr)
 #define ALIVE(p) (((CPed*)(p))->IsAlive())
 extern float g_d0d074;     // 0xd0d074
-char Func_4c5610(CEvent*); // 0x4c5610
+int Func_4c5610(CEvent*); // 0x4c5610
 void Func_4b3a70();        // 0x4b3a70
 void Func_4b3c00();        // 0x4b3c00
 
@@ -68,9 +68,10 @@ void Func_4b3c00();
 
 // 0x4b9020
 bool CEventPassObject::IsValid(CPed* p) {
-    if (p)
-        return p->IsAlive();
-    if (!field_8 && GetLifeTime() < field_4)
-        return 0;
-    return 1;
+    if (!p) {
+        if (!field_8 && field_4 > GetLifeTime())
+            return 0;
+        return 1;
+    }
+    return p->IsAlive();
 }

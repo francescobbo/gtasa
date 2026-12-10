@@ -1264,12 +1264,12 @@ void CHeli::ProcessControl() {
                 vel[2] = ((CPhysical*)edi)->m_vecMoveSpeed.z;
             } else {
                 // no target: the point 10 ahead of and 30 below the heli (asm 0x6fbab1)
-                CVector tmpUp, tmpFwd;
-                CVector* up = self->GetUp(&tmpUp);
+                CVector tmpFwd;
+                CVector up = self->GetUp();
                 CVector a;
-                a.x = (float)(up->x * -30.0);
-                a.y = (float)(up->y * -30.0);
-                a.z = (float)(up->z * -30.0);
+                a.x = (float)(up.x * -30.0);
+                a.y = (float)(up.y * -30.0);
+                a.z = (float)(up.z * -30.0);
                 CVector* fwd = self->GetForward(&tmpFwd);
                 CVector b;
                 b.x = (float)(fwd->x * 10.0);

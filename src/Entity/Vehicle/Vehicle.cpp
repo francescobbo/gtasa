@@ -639,7 +639,7 @@ bool CVehicle::IsUpsideDown() {
 // 0x70be70
 bool CVehicle::IsOnItsSide() {
     CVector r = *(CVector*)this->m_matrix;
-    if (!(r.z < 0.8) || r.z <= -0.8)
+    if (r.z >= 0.800000011920928955078125 || r.z <= -0.800000011920928955078125)
         return true;
     return false;
 }
@@ -1411,8 +1411,8 @@ void CVehicle::SetRopeType(unsigned char value) {
 void CVehicle::PreRenderOccupants() {
     if (m_driver && m_driver->m_pedState == 0x32)
         m_driver->DoPreRender();
-    CPed** occupant = m_passengers;
-    for (int count = 8; count; --count, ++occupant) {
+    CPed** occupant = &m_passengers[0];
+    for (int count = 0; count < 8; ++count, ++occupant) {
         if (*occupant && (*occupant)->m_pedState == 0x32)
             (*occupant)->DoPreRender();
     }
@@ -2476,8 +2476,6 @@ void CVehicle::UpdateComponentTilt(RwFrame* frame, float heightA, float heightB,
         return;
 
     CMatrix matrix;
-    matrix.m_attached = 0;
-    matrix.m_ownsAttached = 0;
     matrix.Attach(&frame->modelling, false);
     CVector position = matrix.pos;
     float middleHeight = (float)((heightA + heightB) * 0.5);
@@ -3939,10 +3937,12 @@ float CPosWithFixedPoint::Func_71fc00() {
 long double CVehicle::GetFiringRateMultiplier() {
     CVehicle* param_1 = this;
     if (param_1->m_nVehicleSubType == 4) {
-        return (long double)((float)*(&((CPlane*)param_1)->m_nFiringMultiplier) * (float)0.0625);
+        float result = (float)*(&((CPlane*)param_1)->m_nFiringMultiplier) * (float)0.0625;
+        return (long double)result;
     }
     if (param_1->m_nVehicleSubType == 3) {
-        return (long double)((float)*(&((CHeli*)param_1)->m_nFiringMultiplier) * (float)0.0625);
+        float result = (float)*(&((CHeli*)param_1)->m_nFiringMultiplier) * (float)0.0625;
+        return (long double)result;
     }
     return (long double)1;
 }
@@ -4883,49 +4883,23 @@ bool CVehicle::Func_70b3a0(CPed* ped) {
     return 0;
 }
 
+// Retail returns a boolean in AL. The stored FCOM status bits in the old draft were not a float result.
 // 0x70bf30
-float CVehicle::Func_70bf30() {
-    CVehicle* param_1 = this; // the draft's `this`
-    float fVar1;
-    float fVar2;
-    float fVar3;
-    unsigned short uVar5;
-    unsigned short uVar4;
+bool CVehicle::Func_70bf30() {
+    CVector at = m_matrix->at;
+    if (m_nVehicleType != 9) {
+        if (at.z <= (double)0.1f && at.z >= (double)-0.1f)
+            return false;
+    }
 
-    fVar1 = param_1->m_matrix->at.z;
-    fVar3 = fVar1;
-    if (param_1->m_nVehicleType != 9) {
-        uVar4 = (unsigned short)((unsigned int)fVar1 >> 0x10);
-        fVar3 = (float)((unsigned int)uVar4 << 0x10);
-        if (fVar1 < (float)0.10000000149011612 != (fVar1 == (float)0.10000000149011612)) {
-            fVar2 = (float)-0.10000000149011612;
-            fVar3 = (float)CONCAT22(uVar4, (unsigned short)(fVar1 < fVar2) << 8 |
-                                               (unsigned short)(fVar1 != fVar1 || fVar2 != fVar2) << 10 |
-                                               (unsigned short)(fVar1 == fVar2) << 0xe);
-            if (fVar1 >= fVar2) {
-                return fVar3;
-            }
-        }
-    }
-    fVar1 = param_1->m_vecMoveSpeed.z * param_1->m_vecMoveSpeed.z +
-            param_1->m_vecMoveSpeed.x * param_1->m_vecMoveSpeed.x +
-            param_1->m_vecMoveSpeed.y * param_1->m_vecMoveSpeed.y;
-    uVar5 = (unsigned short)((unsigned int)fVar3 >> 0x10);
-    if (0.040000003f >= fVar1) {
-        fVar1 = param_1->m_vecTurnSpeed.z * param_1->m_vecTurnSpeed.z +
-                param_1->m_vecTurnSpeed.x * param_1->m_vecTurnSpeed.x +
-                param_1->m_vecTurnSpeed.y * param_1->m_vecTurnSpeed.y;
-        fVar3 = (float)CONCAT22(uVar5, (unsigned short)(0.040000003f < fVar1) << 8 |
-                                           (unsigned short)(0.040000003f != 0.040000003f || fVar1 != fVar1) << 10 |
-                                           (unsigned short)(0.040000003f == fVar1) << 0xe);
-        if (0.040000003f < fVar1) {
-            return fVar3;
-        }
-        return (float)CONCAT31((int)((unsigned int)fVar3 >> 8), 1);
-    }
-    return (float)CONCAT22(uVar5, (unsigned short)(0.040000003f < fVar1) << 8 |
-                                      (unsigned short)(0.040000003f != 0.040000003f || fVar1 != fVar1) << 10 |
-                                      (unsigned short)(0.040000003f == fVar1) << 0xe);
+    float moveSpeedSquared = m_vecMoveSpeed.MagnitudeSqr();
+    if (moveSpeedSquared > 0.040000003f)
+        return false;
+
+    float turnSpeedSquared = m_vecTurnSpeed.MagnitudeSqr();
+    if (turnSpeedSquared > 0.040000003f)
+        return false;
+    return true;
 }
 
 // 0x70c3a0
@@ -5111,9 +5085,12 @@ void __fastcall DraftFunc_70ad60_70ddb0(CVehicle* param_1) {
             local_c = (float)((ba - gChains[iVar2].segLength * n) + local_c);
             uVar3 = (unsigned int)t;
         }
-        float tmp[3] = {0.0f, 0.0f, local_c};
+        CVector tmp;
+        tmp.x = 0.0f;
+        tmp.y = 0.0f;
+        tmp.z = local_c;
         CVector out;
-        MultiplyMatrixWithVector((&out), (CMatrix*)((uintptr_t)param_1->m_matrix), (CVector*)tmp);
+        MultiplyMatrixWithVector((&out), (CMatrix*)((uintptr_t)param_1->m_matrix), &tmp);
         SetupChain((intptr_t)param_1 + 0x1d, param_1->m_bombFlags >> 5 & 3, out, 0, uVar3, 1, param_1, 20000); // matches only as a by-value triple; callee is SetupChain (0x56d120)
     }
     return;
@@ -6927,13 +6904,13 @@ bool CVehicle::BladeColSectorList(CPtrList* sectorList, CColModel* bladeCol, CMa
 
 // thiscall (ecx is the vehicle, unused here), 4 stack arguments, ret 0x10: the callers load ecx
 // 0x715b80
-void CVehicle::SetComponentRotation(void* frame, int axis, float angle, bool keepPos) {
+void CVehicle::SetComponentRotation(RwFrame* frame, int axis, float angle, bool keepPos) {
     if (frame != 0) {
         CVector old;
         CMatrix m;
         m.m_attached = 0;
         m.m_ownsAttached = 0;
-        m.Attach(&((RwFrame*)frame)->modelling, false);
+        m.Attach(&frame->modelling, false);
         old = m.pos;
         if (keepPos) {
             if (axis == 2) m.SetRotateZ(angle);

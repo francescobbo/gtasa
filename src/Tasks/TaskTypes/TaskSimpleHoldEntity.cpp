@@ -1640,8 +1640,8 @@ void CTaskSimpleDuck::AbortBecauseOfOtherDuck(CPed* unused0) {
         this->m_MoveAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
         this->m_MoveAnim = 0;
     }
-    this->field_18[2] = 1; // +0x1a
     this->field_18[0] = 1;
+    this->field_18[2] = 1; // +0x1a
     return;
 }
 

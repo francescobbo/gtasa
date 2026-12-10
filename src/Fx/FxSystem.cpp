@@ -176,7 +176,7 @@ void CFxSystem::AddParticle(CVector* pos, CVector* vel, float time, CFxPrtMult* 
     if (gFx.GetFxQuality() == 1 && pct < 25)
         return;
     float b = 1.0f;
-    if (maxBrightness > brightness)
+    if (brightness < maxBrightness)
         b = brightness + (1.0f - maxBrightness);
     for (int i = 0; i < m_bp->m_numPrims; i++)
         if (m_prims[i]->m_enabled)

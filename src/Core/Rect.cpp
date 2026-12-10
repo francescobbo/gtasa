@@ -49,7 +49,9 @@ bool CRect::Func_404290(const float* p0) {
 
 // 0x4042e0
 bool CRect::IsPointInside(float* p, float margin) {
-    return left - margin <= p[0] && p[0] <= right + margin && top - margin <= p[1] && p[1] <= bottom + margin;
+    bool inside = !(p[0] < left - margin) && !(p[0] > right + margin) && !(p[1] < top - margin) &&
+                  !(p[1] > bottom + margin);
+    return inside;
 }
 
 // Small out-of-line accessors recovered from retail; original owning type is unestablished.

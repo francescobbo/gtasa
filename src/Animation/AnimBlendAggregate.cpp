@@ -220,14 +220,17 @@ const char* CAnimManager::GetAnimBlockName(int a0) { return gAnimAssocDefinition
 AnimAssocDefinition* NewAnimBlockDesc_4ddd20(const char* group, const char* block, int modelType, unsigned count,
                                              void* defs) {
     int i = g_bc6120;
-    while (gAnimAssocDefinitions[i].GroupName[0])
-        i++;
-    g_bc6120 = i;
+    if (gAnimAssocDefinitions[i].GroupName[0]) {
+        do {
+            i++;
+        } while (gAnimAssocDefinitions[i].GroupName[0]);
+        g_bc6120 = i;
+    }
     AnimAssocDefinition& d = gAnimAssocDefinitions[i];
     strcpy(d.GroupName, group);
     strcpy(d.BlockName, block);
-    d.AnimDescr = (AnimDescriptor*)defs;
     d.ModelIndex = modelType;
+    d.AnimDescr = (AnimDescriptor*)defs;
     d.NumAnims = count;
     d.AnimNames = new char*[count];
     char* s = (char*)operator new(count * ANIM_NAME_SIZE); // scalar operator new in the original

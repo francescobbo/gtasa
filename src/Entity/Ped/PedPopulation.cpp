@@ -792,7 +792,9 @@ float Func_62f090() {
 // 0x62f140
 bool Func_62f140(int model) {
     int t = ((CPedModelInfo*)gModelInfos[model])->m_nStatType;
-    return t == 0x26 || t == 0x27;
+    if (t == 0x26 || t == 0x27)
+        return true;
+    return false;
 }
 
 // 0x62f1c0
@@ -868,7 +870,11 @@ void ReleaseVehiclePedModels(int vehModel) {
 }
 
 // 0x62f560
-float Func_62f560() { return gPlayerNearBigRoad ? 1.7f : 1.0f; }
+float Func_62f560() {
+    if (gPlayerNearBigRoad)
+        return 1.7f;
+    return 1.0f;
+}
 
 // 0x62f590
 void CIdList::Clear() {
@@ -2850,7 +2856,9 @@ bool Func_62f520(C2dEffectAttractor* param_1) {
     if ((((cVar1 != '\0') && (cVar1 != '\x01')) && (cVar1 != '\x02')) && (cVar1 != '\b')) {
         return true;
     }
-    return gClockHours - 9 < 0xb;
+    // Retail zero-extends the hour before subtracting, so hours before 9 wrap out of this window.
+    unsigned int hoursAfterNine = (unsigned int)gClockHours - 9;
+    return hoursAfterNine <= 10;
 }
 
 
@@ -2867,12 +2875,16 @@ bool Func_62ee60(int param_1) {
 
 // 0x62f180
 bool Func_62f180(int param_1) {
-    return ((CPedModelInfo*)gModelInfos[param_1])->m_nPedType == 0x16;
+    if (((CPedModelInfo*)gModelInfos[param_1])->m_nPedType == 0x16)
+        return true;
+    return false;
 }
 
 // 0x62f1a0
 bool Func_62f1a0(int param_1) {
-    return ((CPedModelInfo*)gModelInfos[param_1])->m_nPedType == 4;
+    if (((CPedModelInfo*)gModelInfos[param_1])->m_nPedType == 4)
+        return true;
+    return false;
 }
 
 // 0x62f910
@@ -2922,8 +2934,8 @@ unsigned short CBitFlagSetters::Func_62e6e0(unsigned char param_2) {
 }
 
 // 0x62ddc0
-unsigned char Func_62ddc0(int param_1) {
-    return gPedGroupChances[(g_c98fdc + ((unsigned int)g_c98fe0 + g_c98fe4 * 2) * 0x14) * 0x12 + param_1];
+int Func_62ddc0(int param_1) {
+    return gPedGroupChances[(g_c98fdc + (g_c98fe4 * 2 + (unsigned int)g_c98fe0) * 0x14) * 0x12 + param_1];
 }
 
 // 0x62de70
@@ -2936,14 +2948,22 @@ void Func_62de70() {
 
 // 0x62eaa0
 bool Func_62eaa0(int param_1) {
-    unsigned t = (unsigned)((CPedModelInfo*)gModelInfos[param_1])->m_nPedType - 0x11;
-    return 5u < t;
+    CPedModelInfo* info = (CPedModelInfo*)gModelInfos[param_1];
+    int type = info->m_nPedType;
+    unsigned int t = (unsigned)type - 0x11;
+    if (t > 5)
+        return true;
+    return false;
 }
 
 // 0x62ee20
 bool Func_62ee20(int param_1) {
-    int t = ((CPedModelInfo*)gModelInfos[param_1])->m_nPedType - 6;
-    return (unsigned)t > 0x10u;
+    CPedModelInfo* info = (CPedModelInfo*)gModelInfos[param_1];
+    int type = info->m_nPedType;
+    unsigned int t = (unsigned)type - 6;
+    if (t > 0x10)
+        return true;
+    return false;
 }
 
 extern int g_945cb8;      // 0x945cb8 (int)

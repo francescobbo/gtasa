@@ -92,10 +92,12 @@ CAnimBlendStaticAssociation* CAnimBlendAssocGroup::GetAnimation(int id) { return
 // 0x4d81b0
 CAnimBlendAssociation* CAnimBlendAssocGroup::CopyAnimationByName(const char* name) {
     CAnimBlendStaticAssociation* s = GetAnimation(name);
-    if (!s)
-        return 0;
-    CAnimManager::UncompressAnimation(s->hier);
-    return new CAnimBlendAssociation(*s);
+    if (s) {
+        CAnimBlendHierarchy* hierarchy = s->hier;
+        CAnimManager::UncompressAnimation(hierarchy);
+        return new CAnimBlendAssociation(*s);
+    }
+    return 0;
 }
 
 
@@ -106,7 +108,8 @@ CAnimBlendAssociation* CAnimBlendAssocGroup::CopyAnimation(int id) {
     CAnimBlendStaticAssociation* s = &assocs[id - idOffset];
     if (!s)
         return 0;
-    CAnimManager::UncompressAnimation(s->hier);
+    CAnimBlendHierarchy* hierarchy = s->hier;
+    CAnimManager::UncompressAnimation(hierarchy);
     return new CAnimBlendAssociation(*s);
 }
 
@@ -115,9 +118,9 @@ CAnimBlendAssociation* CAnimBlendAssocGroup::CopyAnimation(int id) {
 // 0x4d82e0
 int CAnimBlendAssocGroup::GetAnimationId(const char* name) {
     CAnimBlendStaticAssociation* s = GetAnimation(name);
-    if (!s)
-        return -1;
-    return s->animId;
+    if (s)
+        return s->animId;
+    return -1;
 }
 
 
@@ -133,7 +136,14 @@ void CAnimBlendAssocGroup::CreateAssociations_4d8380(const char* blockName) {
         CAnimBlendHierarchy* h = &gAnimations[block->firstAnimIdx + i];
         CBaseModelInfo* mi = GetModelInfoByKey(h->hash, 0);
         if (mi) {
-            InitFromModel_4d8(&assocs[i], mi, h);
+            RwObject* clump = mi->CreateInstance();
+            InitClumpAnimData(clump);
+            assocs[i].Init(clump, h);
+            RpAtomic* at = (RpAtomic*)GetFirstAtomic((void*)clump);
+            bool hasSkin = at ? RpSkinGeometryGetSkin(at->geometry) != 0 : false;
+            if (hasSkin)
+                RpClumpForAllAtomics((RpClump*)clump, AtomicRemoveAnimFromSkin, 0);
+            RpClumpDestroy((RpClump*)clump);
             assocs[i].animId = (short)(idOffset + i);
             assocs[i].groupId = (short)groupId;
         }
@@ -185,6 +195,7 @@ void CAnimBlendAssocGroup::Func_4d8720(const char* blockName, RwObject* clump) {
     }
     block = CAnimManager::GetAnimationBlock(blockName);
     assocs = new CAnimBlendStaticAssociation[block->numAnims];
+    numAssocs = 0;
     for (int i = 0; i < block->numAnims; i++) {
         assocs[i].Init(clump, &gAnimations[block->firstAnimIdx + i]);
         assocs[i].animId = (short)(idOffset + i);

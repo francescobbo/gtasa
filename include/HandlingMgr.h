@@ -9,7 +9,7 @@ public:
     CHandlingMgr() { memset(this, 0, sizeof(*this)); } // inlined into the static initializer 0x89c730: the records' CTransmission constructors first, then this
     bool HasFrontWheelDrive(unsigned char id);                                // 0x6cde50 drive type != 'R' (name: gta-reversed cHandlingDataMgr, same test)
     bool HasRearWheelDrive(unsigned char id);                                 // 0x6cde70 drive type != 'F' (name: gta-reversed cHandlingDataMgr, same test)
-    short GetHandlingId(const char* name);                                    // 0x6f8500  (from FileLoader.cpp)
+    int GetHandlingId(const char* name);                                    // 0x6f8500  (from FileLoader.cpp)
     tHandlingData* Func_449ea0(unsigned char id);                             // 0x449ea0 &m_aVehicleHandling[id]
     tFlyingHandlingData* Func_6f88f0(unsigned char id);                       // 0x6f88f0 flying row of vehicle id 0xba..0xd1, else the first (gta-reversed GetFlyingPointer)
     tBoatHandlingData* Func_6f8920(int index);                                // 0x6f8920 boat row of vehicle id 0xaf..0xba, else the first (gta-reversed GetBoatPointer)

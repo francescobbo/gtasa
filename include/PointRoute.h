@@ -10,7 +10,7 @@ struct CPointRoute {
     CVector* Func_60d0f0(int a0);                            // 0x60d0f0 &points[a0] (count +0, points +4, 12-byte CVector)
     static void* operator new(size_t size);                  // 0x4680e0 from the pool at 0xc018c8
     CPointRoute() { count = 0; }                             // inline in the task constructors
-    void Add_4939e0(const CVector* p);                       // 0x4939e0 appends a point (when not full)
+    bool Add_4939e0(const CVector* p);                       // 0x4939e0 appends a point; false when full
     void Remove_60d120(int i);                               // 0x60d120 removes point i, moving the later ones down
     bool Equals_690d20(const CPointRoute* o);                // 0x690d20 same count and points
     bool Func_690d90(const CPointRoute* o);                  // 0x690d90 not equal (Equals_690d20, negated)

@@ -779,23 +779,21 @@ CMatrix operator*(const CMatrix& a, const CMatrix& b) {
 }
 
 // 0x5b26e0
-CMatrix* AddMatrices_5b26e0(CMatrix* out, const CMatrix* left, const CMatrix* right) {
-    volatile int zero = 0; // unused 4-byte zero the original stores to its frame (only the store is kept)
-    out->m_attached = 0;
-    out->m_ownsAttached = 0;
-    out->right.x = left->right.x + right->right.x;
-    out->right.y = left->right.y + right->right.y;
-    out->right.z = left->right.z + right->right.z;
-    out->up.x = left->up.x + right->up.x;
-    out->up.y = left->up.y + right->up.y;
-    out->up.z = left->up.z + right->up.z;
-    out->at.x = left->at.x + right->at.x;
-    out->at.y = left->at.y + right->at.y;
-    out->at.z = left->at.z + right->at.z;
-    out->pos.x = left->pos.x + right->pos.x;
-    out->pos.y = left->pos.y + right->pos.y;
-    out->pos.z = left->pos.z + right->pos.z;
-    return out;
+CMatrix AddMatrices_5b26e0(const CMatrix& left, const CMatrix& right) {
+    CMatrix result;
+    result.right.x = left.right.x + right.right.x;
+    result.right.y = left.right.y + right.right.y;
+    result.right.z = left.right.z + right.right.z;
+    result.up.x = left.up.x + right.up.x;
+    result.up.y = left.up.y + right.up.y;
+    result.up.z = left.up.z + right.up.z;
+    result.at.x = left.at.x + right.at.x;
+    result.at.y = left.at.y + right.at.y;
+    result.at.z = left.at.z + right.at.z;
+    result.pos.x = left.pos.x + right.pos.x;
+    result.pos.y = left.pos.y + right.pos.y;
+    result.pos.z = left.pos.z + right.pos.z;
+    return result;
 }
 
 // 0x5b2770 target: ??0CMatrix@@QAE@PAURwMatrix@@_N@Z

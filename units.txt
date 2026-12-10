@@ -244,7 +244,7 @@
 0059f8b0 005a6240     65  wip   menu/Radar.cpp  radar map, tiles, masks, coordinate blips; pause-map streaming wrappers, tile drawing, and legend drawing implemented; start: low objmap boundary (behaviour agrees); trace: 33 hit, not ours; slice3 bring-up (mostly behavioural); 5a44b0 5a2c80 5a2d10 5a1240 5a04b0 5a1bf0 written behaviourally; not written: 5a16b0 (and 757890 outside); 5a16b0 moved out (row below)
 005a16b0 005a1bf0      1 wip   menu/RadarBlipMarker.cpp  Func_5a16b0 (radar marker helper, 80%: the draft body (four calls to 0x48b350) is not the original's, which has an FPU prologue); unproven boundary: 0x5a4220 and 0x5a44b0 call it, our build inlined it (inlining trial)
 005a6240 005a67e0     26  wip   src/Interior/FurnitureClasses.cpp  furniture classes FurnitureGroup_c, FurnitureItem, FurnitureSubGroup_c, Furniture_c, FurnitureManager_c; 23/26 match
-005a67e0 005a6b10      5  wip   src/Interior/Interior.cpp  Interior_c (Interior.h): placement and goto points, 0x5a67e0-0x5a6b10; 0x5a6b10-0x5a6c70 is InteriorTiles.cpp
+005a67e0 005a6b10      6  wip   src/Interior/Interior.cpp  Interior_c (Interior.h): placement and goto points, plus Furnish dispatch 0x5a6a20 recovered from its effect-type branches; 0x5a6b10-0x5a6c70 is InteriorTiles.cpp
 005a6b10 005a6c70      2  wip   src/Interior/InteriorTiles.cpp  Interior_c::CheckTilesEmpty (0x5a6b10), Interior_c::SetTilesStatus (0x5a6ba0); boundary unproven (inlining trial: the original calls them from 0x5a70f0 and 0x5a9920); own object
 005a6c70 005a82c0     15  wip   src/Interior/Interior.cpp  Interior_c (Interior.h): tiles, AddPickups, Exit, IsVisible; furniture helper separated below
 005a82c0 005a8890      1  wip   src/Interior/InteriorFurniture.cpp  Interior_c::Func_5a82c0 places furniture (name inferred); boundary inferred: 5a8890/5a8aa0/5a9920 retain calls in original, inline it when co-located; splitting removes 54 calldiff findings, preserves all 5 prior MATCHes and callee bytes/52 relocations
@@ -575,7 +575,7 @@
 006f0fc0 006f3e47     41  class CVehicle  CBoat,CVehicle
 006f3e60 006f5330     26  wip   Entity/Vehicle/CarGenerator.cpp  car generators (accessors, Process), special plate handler functions (in this run), CTrainNode accessors (20/26 match)
 006f5330 006f5ab0     24  wip   Entity/Vehicle/DamageMgr.cpp  CDamageManager: light, panel, wheel, door, engine and aeroplane status, ApplyDamage (13/24 match)
-006f5ab0 006f6b60     14  wip   Entity/Vehicle/Door.cpp  CDoor and CPanel: door process, open and angle; clamp helper 0x6f64d0 (4/14 match)
+006f5ab0 006f6b60     15  wip   Entity/Vehicle/Door.cpp  CDoor and CPanel: door process, open and angle; clamp helper 0x6f64d0 (11/15 match; 0x6f6460 recovered)
 006f6b60 006f8470     18  wip   Entity/Vehicle/Buoyancy.cpp  CBuoyancy: water level, buoyancy force, splashes; gBuoyancy and its dyn-init data (11/18 match)
 006f8470 006f8a10     12  wip   Entity/Vehicle/HandlingMgr.cpp  CHandlingMgr lookups and handling data, CAutomobile::Func_6f8990; gHandlingMgr (7/12 match)
 006f8a10 006fc28b     24  class CHeli  CHeli

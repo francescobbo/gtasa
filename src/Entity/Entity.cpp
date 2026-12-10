@@ -517,7 +517,7 @@ void CEntity::Process2dEffects() {
                                        (float)(GetHeading() * 180.0 / PI + fx->u.t6.f[0]),
                                        fx->u.t6.f[1], fx->u.t6.f[2], 0.0f, p.x, p.y, p.z,
                                        (float)(GetHeading() * 180.0 / PI + fx->u.t6.f[6]),
-                                       fx->u.t6.w2c, ((unsigned char)fx->u.t6.b3a << 8) + (unsigned char)fx->u.t6.b2e, (unsigned char)fx->u.t6.b2f, (unsigned char)fx->u.t6.b38,
+                                       fx->u.t6.w2c, (unsigned char)fx->u.t6.b2e + ((unsigned char)fx->u.t6.b3a << 8), (unsigned char)fx->u.t6.b2f, (unsigned char)fx->u.t6.b38,
                                        (unsigned char)fx->u.t6.b39, 0, fx->u.t6.name);
                 if (idx != -1) {
                     CEntryExit* e = (gEntryExits->flags[idx].free ? 0 : (gEntryExits->objects + idx));

@@ -7887,8 +7887,10 @@ float gTimeStepMin; // 0xc0fd48
 // 0x48b730
 bool IsVehicleStopped(CVehicle* veh) {
     float s = ((CPhysical*)veh)->m_movedDistance;
-    *(float*)&veh = gTimeStepMin < gTimeStep ? gTimeStepMin : gTimeStep; // the original reuses the parameter's slot
-    return s <= *(float*)&veh * 0.009999999776482582;
+    *(float*)&veh = gTimeStep < gTimeStepMin ? gTimeStep : gTimeStepMin; // sic: x87 unordered comparison selects the second operand
+    if (s <= *(float*)&veh * 0.009999999776482582)
+        return true;
+    return false;
 }
 
 // a script ped deleted: the car it drives handed to the traffic (or it leaves the one it rides in)

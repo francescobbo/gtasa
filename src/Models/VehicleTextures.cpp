@@ -34,13 +34,13 @@ void CUpgradeLinks::Add(short a0, short a1) {
 }
 
 // 0x4d1700
-short CUpgradeLinks::FindOtherUpgrade(int id) {
+short CUpgradeLinks::FindOtherUpgrade(short id) {
     int i = field_78;
     while (i) {
         --i;
-        if (field_0[i] == (short)id)
+        if (field_0[i] == id)
             return field_3c[i];
-        if (field_3c[i] == (short)id)
+        if (field_3c[i] == id)
             return field_0[i];
     }
     return -1;

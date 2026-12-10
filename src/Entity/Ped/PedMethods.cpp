@@ -94,8 +94,9 @@ void CPed::Func_5fabf0(float a0) { m_vecTurnSpeed.y = a0; }
 
 // 0x5fac00
 float CPed::Func_5fac00(float a0) {
-    m_vecTurnSpeed.y = (a0 + m_vecTurnSpeed.y);
-    return (a0 + m_vecTurnSpeed.y);
+    a0 += m_vecTurnSpeed.y;
+    m_vecTurnSpeed.y = a0;
+    return a0;
 }
 
 // 0x5fac50
@@ -134,9 +135,11 @@ CAnimBlendAssociation* GetNextAnim(CAnimBlendAssociation* p0); // 0x4e09e0
 // clears flag 1 (+0x2e) of the clump's anims that lack flag 0x10
 // 0x5fadb0
 void CPed::StopNonPartialAnims() {
-    for (CAnimBlendAssociation* a = (CAnimBlendAssociation*)GetAnimHierarchy(m_rwObject); a; a = GetNextAnim(a))
-        if (!(a->flags >> 4 & 1))
+    for (CAnimBlendAssociation* a = (CAnimBlendAssociation*)GetAnimHierarchy(m_rwObject); a; a = GetNextAnim(a)) {
+        unsigned char flag = a->flags >> 4;
+        if (!(flag & 1))
             a->flags &= 0xfffe;
+    }
 }
 
 // 0x5fadf0
@@ -144,7 +147,8 @@ void CPed::Func_5fadf0() {
     CPed* ped = this;
     for (CAnimBlendAssociation* anim = (CAnimBlendAssociation*)GetAnimHierarchy(ped->m_rwObject); anim; anim = GetNextAnim(anim)) {
         unsigned short& flags = anim->flags;
-        if (!(flags & 0x10))
+        unsigned char flag = flags >> 4;
+        if (!(flag & 1))
             flags |= 1;
     }
 }
@@ -220,16 +224,16 @@ RpAtomic* AtomicRemoveAnimFromSkin(RpAtomic* a, void* d);                       
 // destroys the clump at +0x4fc (model ref dropped, skin anims removed) and clears the byte at *+0x500
 // 0x5fb220
 bool CPed::CanBeDeleted() {
-    unsigned char created = m_createdBy;
-    if ((created - 1)) {
-        if ((created - 1 - 1)) {
-            if (!(created - 1 - 1 - 1)) {
-                return false;
-            }
-            return true;
-        }
+    // sic: retail decrements the zero-extended creation-source byte through its cases.
+    unsigned int created = (unsigned char)m_createdBy;
+    if (--created == 0)
+        goto return_true;
+    if (--created == 0)
         return false;
-    }
+    if (--created != 0)
+        goto return_true;
+    return false;
+return_true:
     return true;
 }
 
@@ -454,8 +458,7 @@ void CPed::ReleaseHeldEntity(int remove) {
 // 0x5fc1b0
 void CPed::StopHandSignalAnim() {
     CPed* ped = reinterpret_cast<CPed*>(this);
-    CTaskManager* tasks = ped->m_intelligence->GetTaskManager();
-    CTask* task = static_cast<CTask*>(tasks->FindActiveTaskByType(0x1aa));
+    CTask* task = ped->m_intelligence->m_TaskMgr.FindActiveTaskByType(0x1aa);
     if (task)
         task->MakeAbortable(ped, 1, 0);
 }
@@ -509,7 +512,8 @@ CEvent* CEventSoundQuiet::CloneEditable() { return new CEventSoundQuiet(m_entity
 // 0x5fc190
 bool CPed::IsPlayingHandSignalAnim() {
     CPed* ped = this;
-    return (&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x1aa) != 0;
+    CTask* task = (&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x1aa);
+    return task ? true : false;
 }
 
 // 0x5fc280 target: ?SetUsedAt@?$ObjectPool@VCPed@@@@QAEXH@Z
@@ -626,7 +630,7 @@ void Func_5fb9c0(RwObject* param_1, const char* param_2) {
     pbVar2 = CAnimManager::GetAnimationBlock(param_2);
     for (iVar3 = (CAnimBlendAssociation*)GetAnimHierarchy(param_1); iVar3 != 0; iVar3 = GetNextAnim(iVar3)) {
         iVar1 = (int)(iVar3->hier - gAnimations);
-        if ((pbVar2->firstAnimIdx <= iVar1) &&
+        if ((iVar1 >= pbVar2->firstAnimIdx) &&
             (iVar1 < pbVar2->numAnims + pbVar2->firstAnimIdx)) {
             // sic: the original stores the bits of -1000.0f (blendDelta is a float)
             iVar3->blendDelta = -1e+03f;
@@ -683,10 +687,11 @@ void CPed::Func_5faf80(CEntity* param_2) {
 // Returns whether slot GetWeaponInfo_7771e0(param_2, 1)->slot names param_2 in the table at +0x5a0 (stride 28).
 bool CPed::Func_5fb3e0(int param_2) {
     int idx = GetWeaponInfo_7771e0(param_2, 1)->slot;
-    if (idx == -1) {
-        return false;
+    if (idx != -1) {
+        if (m_weapons[idx].type == param_2)
+            return true;
     }
-    return m_weapons[idx].type == param_2;
+    return false;
 }
 
 // 0x5fb420 target: ?Func_5fb420@CPed@@QAE_NHD@Z
@@ -842,10 +847,9 @@ void CPed::GetTransformedBonePosition(CVector* pos, int bone, bool b) {
 // this: the ped. Held-entity task lookups (0x133, 0x134, 0x135 in order) through the task manager at +0x47c+4.
 // 0x5fbfc0
 void CPed::Func_5fbfc0() {
-    CPed* ped = this;
-    if (!(&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x133))
-        if (!(&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x134))
-            (&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x135);
+    if (!m_intelligence->m_TaskMgr.FindActiveTaskByType(0x133))
+        if (!m_intelligence->m_TaskMgr.FindActiveTaskByType(0x134))
+            m_intelligence->m_TaskMgr.FindActiveTaskByType(0x135);
 }
 
 // 0x5fc130

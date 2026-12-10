@@ -944,7 +944,8 @@ void CBoat::GetComponentWorldPosition(int param_2, CVector* out) {
     RwMatrix* iVar3;
 
     iVar3 = RwFrameGetLTM(param_1->m_BoatNodes[param_2]);
-    *out = iVar3->pos; // the matrix's pos (+0x30): the three dwords copied as they are
+    CVector position = iVar3->pos; // the matrix's pos (+0x30)
+    *out = position;
     return;
 }
 

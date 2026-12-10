@@ -62,17 +62,17 @@ void CBox::Set(const CVector& mn, const CVector& mx) {
 // min / max swapped per axis where inverted
 // 0x40ffd0
 void CBox::Recalc() {
-    if (max.x < min.x) {
+    if (min.x > max.x) {
         float t = min.x;
         min.x = max.x;
         max.x = t;
     }
-    if (max.y < min.y) {
+    if (min.y > max.y) {
         float t = min.y;
         min.y = max.y;
         max.y = t;
     }
-    if (max.z < min.z) {
+    if (min.z > max.z) {
         float t = min.z;
         min.z = max.z;
         max.z = t;
@@ -106,8 +106,12 @@ float Func_410180(short a0) { return (float)(a0 * 0.0078125); }
 // 0x4101e0
 float Func_4101e0(short a0) { return (float)(a0 * 0.000244140625); }
 
+// the count at +0 is sign-extended by the original getter
+// 0x410310
+int CColData::GetNumSpheres() { return (short)m_nNumSpheres; }
+
 // 0x410320
-int CColVariant::Func_410320(int a0) { return field_8 + (a0 + a0 * 4) * 4; }
+CColSphere* CColData::GetSphere(int i) { return m_pSpheres + i; }
 
 // 0x410380
 int CColVariant::Func_410380(int a0) { return field_18 - (a0 * 8 - a0 + (a0 * 8 - a0) + (a0 * 8 - a0 + (a0 * 8 - a0))) - 32; }
@@ -931,27 +935,24 @@ void ClearTempEntities() {
 // 0x413bf0
 bool TestSphereSweepBox_413bf0(const float* s, const CVector& p, const CColBox* box) {
     float r = s[3];
-    float b[7];
-    memcpy(b, box, sizeof(b));
-    b[0] -= r;
-    b[1] -= r;
-    b[2] -= r;
-    b[3] += r;
-    b[4] += r;
-    b[5] += r;
+    CColBox b = *box;
+    b.m_min.x -= r;
+    b.m_min.y -= r;
+    b.m_min.z -= r;
+    b.m_max.x += r;
+    b.m_max.y += r;
+    b.m_max.z += r;
     CColLine line(*(const CVector*)s, p);
-    return TestLineBox(&line.start.x, b) != 0;
+    return TestLineBox(&line.start.x, &b.m_min.x) != 0;
 }
 
 // Project onto the plane that drops the normal's dominant coordinate.
 // 0x413d40
 int DominantNormalPlane_413d40(const CVector& normal) {
-    float x = fabsf(normal.x);
-    float y = fabsf(normal.y);
-    float z = fabsf(normal.z);
-    if (y < x && z < x)
+    CVector absoluteNormal(fabsf(normal.x), fabsf(normal.y), fabsf(normal.z));
+    if (absoluteNormal.x > absoluteNormal.y && absoluteNormal.x > absoluteNormal.z)
         return 0;
-    if (z < y)
+    if (absoluteNormal.z < absoluteNormal.y)
         return 2;
     return 4;
 }
@@ -2647,23 +2648,22 @@ CVector& EmitVectorAddAssign_410350(CVector& a, const CVector& b) { return a += 
 // the surface triplets (type, piece, light) of the two sides, copied as 3 bytes
 // 0x410460
 void CColPoint::GetSurfaceA_410460(unsigned char* out) {
-    out[0] = surfaceA;
-    out[1] = field_21;
-    out[2] = field_22;
+    unsigned char light = field_22;
+    memcpy(out, &surfaceA, sizeof(unsigned short)); // sic: the original copies the first two bytes as one word
+    out[2] = light;
 }
 
 // 0x4104a0
 void CColPoint::SetSurfaceB_4104a0(const unsigned char* in) {
-    surfaceB = in[0];
-    field_24[0] = in[1];
+    memcpy(&surfaceB, in, sizeof(unsigned short)); // sic: the original copies the first two bytes as one word
     field_24[1] = in[2];
 }
 
 // 0x4104c0
 void CColPoint::GetSurfaceB_4104c0(unsigned char* out) {
-    out[0] = surfaceB;
-    out[1] = field_24[0];
-    out[2] = field_24[1];
+    unsigned char light = field_24[1];
+    memcpy(out, &surfaceB, sizeof(unsigned short)); // sic: the original copies the first two bytes as one word
+    out[2] = light;
 }
 
 // 0x4105d0 target: ??XCMatrix@@QAEAAV0@ABV0@@Z
@@ -3015,13 +3015,13 @@ bool TestSphereEntity_418ff0(const float* unused, CEntity* ent) {
     return false;
 }
 
+// 0x4103d0
+CVector* CColLine::GetStart() { return &start; }
+
 // Retail leaf entries return incoming ECX without accessing storage. The owning
 // types are unestablished; fastcall adapters preserve the observed x86 ABI.
 // 0x410270
 void* __fastcall Func_410270(void* self) { return self; }
-
-// 0x4103d0
-void* __fastcall Func_4103d0(void* self) { return self; }
 
 // 0x410720
 void* __fastcall Func_410720(void* self) { return self; }

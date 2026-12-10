@@ -167,7 +167,8 @@ bool Func_77af50(int* key, int vk, unsigned char down) {
 // 0x77afc0
 unsigned char Func_77afc0(unsigned flags) {
     unsigned char b = flags >> 24;
-    return b & 1;
+    b &= 1;
+    return b;
 }
 
 // 0x77afd0

@@ -227,11 +227,12 @@ inline CTaskSimpleWaitForBus::CTaskSimpleWaitForBus() { m_bus = 0; }
 
 // This unit inlines the ctor (0x655250 is its out-of-line copy, in another unit): it saw an inline definition.
 inline CTaskComplexBeInGroup::CTaskComplexBeInGroup(int a0, char a1) {
+    // This unit inlines the ctor; retail stores the leader byte before the pointer fields.
+    m_bIsLeader = a1;
     m_nGroupId = a0;
     m_Ped = nullptr;
     m_MainTask = nullptr;
     m_SecondaryTask = nullptr;
-    m_bIsLeader = a1;
     m_nMainTaskId = 200;
     m_nSecondaryTaskSlot = -1;
 }
@@ -1131,8 +1132,9 @@ CTask* CTaskSimpleDrownInCar::Clone() { return new CTaskSimpleDrownInCar(); }
 
 // 0x658610
 CTask* CTaskComplexDie::Clone() {
-    return new CTaskComplexDie(m_nWeaponType, m_nAnimGroup, m_nAnimID, m_fBlendDelta, m_fAnimSpeed, m_nFlags & 1, (m_nFlags >> 1) & 1,
-                               m_nFallToDeathDir, (m_nFlags >> 2) & 1);
+    // Retail extracts these bit flags with logical right shifts.
+    return new CTaskComplexDie(m_nWeaponType, m_nAnimGroup, m_nAnimID, m_fBlendDelta, m_fAnimSpeed, m_nFlags & 1, ((unsigned)m_nFlags >> 1) & 1,
+                               m_nFallToDeathDir, ((unsigned)m_nFlags >> 2) & 1);
 }
 
 // 0x6586f0

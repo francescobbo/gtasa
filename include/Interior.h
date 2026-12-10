@@ -31,6 +31,7 @@ public:
     Interior_c();                                                                                                                                            // 0x5a7770
     ~Interior_c();                                                                                                                                           // 0x5a67e0
     void GetTileCentre(float param_2, float param_3, float* param_4);                                                                                          // 0x5a7080 tile -> world position
+    void Furnish();                                                                                                                                              // 0x5a6a20 dispatches by the interior effect type
     void CalcMatrix(CVector* translation);                                                                                                                  // 0x5a6970 builds the matrix
     void AddGotoPt(int param_2, int param_3, float param_4, float param_5);                                                                                // 0x5a71b0 adds info on a tile
     void Init(C2dEffectInterior* p);                                                                                                                      // 0x5a93b0

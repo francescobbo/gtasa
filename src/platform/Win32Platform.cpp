@@ -502,7 +502,9 @@ void Func_779cc0(int mode) {
 bool Func_779d00() {
     RwVideoMode vm;
     RwEngineGetVideoModeInfo(&vm, gVideoMode);
-    return (vm.flags & 1) != 0;
+    unsigned char flags = vm.flags;
+    flags &= 1;
+    return flags;
 }
 
 // Device selection dialog init (WM_INITDIALOG). Dialog handle in eax. Fills the subsystem combo (1000)
@@ -535,11 +537,17 @@ void Func_779d30() {
 }
 
 // 0x77a0f0
-bool IsForegroundApp() { return gWindowActive != 0; }
+bool IsForegroundApp() {
+    if (gWindowActive != 0) return true;
+    return false;
+}
 
 int gAppActive_d1dc4c; // 0xd1dc4c
 // 0x77a100
-bool IsAppActive() { return gAppActive_d1dc4c != 0; }
+bool IsAppActive() {
+    if (gAppActive_d1dc4c != 0) return true;
+    return false;
+}
 
 // Lowest refresh rate >= 60 Hz the current adapter offers for w x h at the depth's format
 // (32: X8R8G8B8, 24: R8G8B8, else R5G6B5); 0 if one reports 0 Hz, -1 if none.

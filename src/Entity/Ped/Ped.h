@@ -110,11 +110,11 @@ public:
     void SetCharCreatedBy(char by);                                                                          // 0x600a80
     void AddWeaponModel(int model);                                                                          // 0x602290 (name from behaviour)
     int GiveWeapon(int type, int ammo, int unused);                                                          // 0x602450 returns the weapon slot
-    int SetCurrentWeaponSlot(int a0);                                                                        // 0x6025c0 (name from behaviour)
+    void SetCurrentWeaponSlot(int a0);                                                                        // 0x6025c0 (name from behaviour)
     void SetCurrentWeapon(int type);                                                                         // 0x602660 makes the weapon type's slot current (name from behaviour)
     void RemoveAllWeapons();                                                                                 // 0x602710 all weapons removed (name from behaviour)
     void DoPreRender();                                                                                      // 0x602990 per-frame pre-render (slot 17's body) (name from behaviour)
-    int SaveWeaponAndSelectUnarmed();                                                                        // 0x602910 (name from behaviour)
+    void SaveWeaponAndSelectUnarmed();                                                                        // 0x602910 (name from behaviour)
     unsigned char GetCurrentWeaponSkill();                                                                   // 0x602970 the current weapon's skill (name from behaviour)
     float GetAimingRotation();                                                                            // 0x6909d0 returns +0x55c
     void Func_6909e0(float v);                                                                               // 0x6909e0 sets field_560 (unreferenced)

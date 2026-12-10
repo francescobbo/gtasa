@@ -85,8 +85,13 @@ int gColRequestArea_9e0550; // 0x9e0550
 // copies the three floats of a position into gColExtraPos_9e0568
 // 0x41b0f0
 void Func_41b0f0(CVector* param_1) {
-    gColExtraPos_9e0568 = *param_1;
+    // Keep retail's dword copy order: read z before setting the flag, then store z after it.
+    memcpy(&gColExtraPos_9e0568.x, &param_1->x, sizeof(float));
+    memcpy(&gColExtraPos_9e0568.y, &param_1->y, sizeof(float));
+    unsigned int z;
+    memcpy(&z, &param_1->z, sizeof(z));
     g_9e0554 = 1;
+    memcpy(&gColExtraPos_9e0568.z, &z, sizeof(z));
     return;
 }
 

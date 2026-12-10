@@ -366,7 +366,8 @@ bool CTaskSimpleCarDrive::MakeAbortable(CPed* p, int prio, CEvent* ev) {
     if (prio == 2) {
         CPed* ped = p;
         if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle) {
-            CTaskSimpleCarSetPedOut t(m_pVehicle, Func_675820(ped->m_pVehicle, ped), 0);
+            int lineUp = Func_675820(ped->m_pVehicle, ped);
+            CTaskSimpleCarSetPedOut t(m_pVehicle, lineUp, 0);
             if (ped->m_pVehicle->m_nVehicleType == 9 && ev)
                 t.field_12 = 1;
             t.ProcessPed(ped);
@@ -383,7 +384,7 @@ bool CTaskSimpleCarDrive::MakeAbortable(CPed* p, int prio, CEvent* ev) {
 bool CTaskSimpleCarDrive::SetPedPosition(void* p) {
     CPed* ped = (CPed*)p;
     if (field_5c & 8) {
-        CTaskSimpleCarDrive* o = (CTaskSimpleCarDrive*)(&ped->m_intelligence->m_TaskMgr)->FindTaskByTypeInSlot(4, 0x2c5);
+        CTaskSimpleCarDrive* o = (CTaskSimpleCarDrive*)ped->m_intelligence->m_TaskMgr.FindTaskByTypeInSlot(4, 0x2c5);
         if (o && o != this && o->m_pTaskUtilityLineUpPedWithCar) {
             m_pTaskUtilityLineUpPedWithCar = o->m_pTaskUtilityLineUpPedWithCar;
             o->m_pTaskUtilityLineUpPedWithCar = 0;
@@ -392,8 +393,8 @@ bool CTaskSimpleCarDrive::SetPedPosition(void* p) {
     }
     if (m_pTaskUtilityLineUpPedWithCar) {
         CAnimBlendAssociation* a = 0;
-        for (int* id = gCarDriveAnims_947560; id < gCarDriveAnims_947560 + 12; id++) {
-            a = GetAssociation(ped->m_rwObject, *id);
+        for (int i = 0; i < 12; ++i) {
+            a = GetAssociation(ped->m_rwObject, gCarDriveAnims_947560[i]);
             if (a)
                 break;
         }
@@ -652,7 +653,7 @@ CTask* CTaskComplexEnterAnyCarAsDriver::Clone() { return new CTaskComplexEnterAn
 
 // ---- the slots and ctors written in the bulk pass (address order)
 class CEvent;
-char Func_4c5610(CEvent* e);                  // 0x4c5610 event types that are stored separately (temporary)
+int Func_4c5610(CEvent* e);                   // 0x4c5610 event types that are stored separately (temporary)
 extern float g_9484cc;                        // 0x9484cc
 extern const int g_8ba79c;                          // 0x8ba79c
 
@@ -674,7 +675,7 @@ CTaskComplexEnterCarAsDriverTimed::CTaskComplexEnterCarAsDriverTimed(CVehicle* v
 // 0x65e6d0
 bool CTaskComplexEnterCarAsDriverTimed::MakeAbortable(CPed* a, int b, CEvent* c) {
     bool r = m_pSubTask->MakeAbortable(a, b, c);
-    if (r && (b == 1 || b == 2) && (!c || !Func_4c5610(c)) && field_18.set) {
+    if (r && (b == 1 || b == 2) && (!c || !(char)Func_4c5610(c)) && field_18.set) {
         field_18.reset = true;
         field_18.length -= gTimeMs - field_18.start;
     }
@@ -705,7 +706,7 @@ CTask* CTaskComplexEnterCarAsDriverTimed::ControlSubTask(CPed* p) {
 
 // 0x65e840
 void CTaskComplexEnterCarAsDriverTimed::StopTimer(CEvent* p) {
-    if (!Func_4c5610(p) && field_18.set) {
+    if (!(char)Func_4c5610(p) && field_18.set) {
         field_18.reset = true;
         field_18.length -= gTimeMs - field_18.start;
     }
@@ -729,7 +730,7 @@ CTaskComplexEnterCarAsPassengerTimed::CTaskComplexEnterCarAsPassengerTimed(CVehi
 // 0x65e960
 bool CTaskComplexEnterCarAsPassengerTimed::MakeAbortable(CPed* a, int b, CEvent* c) {
     bool r = m_pSubTask->MakeAbortable(a, b, c);
-    if (r && (b == 1 || b == 2) && (!c || !Func_4c5610(c)) && m_Timer.set) {
+    if (r && (b == 1 || b == 2) && (!c || !(char)Func_4c5610(c)) && m_Timer.set) {
         m_Timer.reset = true;
         m_Timer.length -= gTimeMs - m_Timer.start;
     }
@@ -762,7 +763,7 @@ CTask* CTaskComplexEnterCarAsPassengerTimed::ControlSubTask(CPed* p) {
 
 // 0x65eb10
 void CTaskComplexEnterCarAsPassengerTimed::StopTimer(CEvent* p) {
-    if (!Func_4c5610(p) && m_Timer.set) {
+    if (!(char)Func_4c5610(p) && m_Timer.set) {
         m_Timer.reset = true;
         m_Timer.length -= gTimeMs - m_Timer.start;
     }

@@ -410,8 +410,8 @@ void CPedModelInfo::IncrementVoice() {
     if (lo >= 0) {
         short hi = m_nLastVoice;
         if (hi >= 0) {
-            short i = ++cur;
-            if (i > hi || i < lo)
+            ++cur;
+            if (cur > hi || cur < lo)
                 cur = lo;
             return;
         }
@@ -1045,12 +1045,19 @@ RpClump* CDamageAtomicModelInfo::CreateInstanceMat(RwMatrix* matrix) {
 
 // 0x4ce910
 RwObject* CDamageAtomicModelInfo::CreateInstance() {
-    if (!gCreatingDamaged)
-        return CAtomicModelInfo::CreateInstance();
-    if (!m_pDamagedAtomic)
+    if (gCreatingDamaged) {
+        if (!m_pDamagedAtomic)
+            return 0;
+        RpAtomic* a = RpAtomicClone(m_pDamagedAtomic);
+        RpAtomicSetFrame(a, RwFrameCreate());
+        return (RwObject*)a;
+    }
+    if (!m_pRwObject)
         return 0;
-    RpAtomic* a = RpAtomicClone(m_pDamagedAtomic);
+    AddRef();
+    RpAtomic* a = RpAtomicClone((RpAtomic*)m_pRwObject);
     RpAtomicSetFrame(a, RwFrameCreate());
+    RemoveRef();
     return (RwObject*)a;
 }
 
@@ -1119,11 +1126,13 @@ void C2dEffect::Shutdown_4cf830() {
 CBaseModelInfo* GetModelInfoByKey(unsigned key, int* id) {
     int i;
     CBaseModelInfo* m;
-    for (i = 0;; i++) {
+    i = 0;
+    for (;;) {
         m = gModelInfos[i];
         if (m && m->m_nKey == key)
             break;
-        if (i + 1 >= 20000)
+        ++i;
+        if (i >= 20000)
             return 0;
     }
     if (id)
@@ -1291,7 +1300,11 @@ void* SwapAtomicCB_4d0f40(RpAtomic* atomic, char*** data) {
 // 0x4d0fa0
 RwFrame* FindFrameByNameCB_4d0fa0(RwFrame* frame, void* d) {
     void** data = (void**)d;
-    if (_stricmp((const char*)data[0] + 1, GetFrameNodeName(frame) + 1) == 0) {
+    const char* frameName = GetFrameNodeName(frame);
+    const char* targetName = (const char*)data[0];
+    const char* frameKey = frameName + 1;
+    const char* targetKey = targetName + 1;
+    if (_stricmp(targetKey, frameKey) == 0) {
         data[1] = frame;
         return 0;
     }

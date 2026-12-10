@@ -3,7 +3,7 @@
 
 // 0x6b2350
 int CWeaponInfo::GetCrouchReloadAnimationID() {
-    if ((flags >> 13) & 1 && (flags >> 12) & 1)
+    if ((unsigned char)(flags >> 13) & 1 && (unsigned char)(flags >> 12) & 1)
         return 0xe3;
     return 0;
 }

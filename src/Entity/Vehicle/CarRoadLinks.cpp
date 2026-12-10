@@ -715,9 +715,9 @@ char Draft_42e580(CVehicle* veh_, int a2) {
 }
 
 // 0x42ea20
-bool Draft_42ea20(float maxDist) {
+bool Draft_42ea20(int maxDist) {
     ObjectPool<CVehiclePoolSlot>* pool = gVehiclePool;
-    for (int i = pool->size; i > 0;) {
+    for (int i = pool->size; i != 0;) {
         --i;
         if (pool->flags[i].free)
             continue;
@@ -739,11 +739,12 @@ bool Draft_42ea20(float maxDist) {
             case 0x2c:
             case 0x3b:
             case 0x40: {
-                float* vp = EntityPos_427520(v);
+                CVector* vp = (CVector*)EntityPos_427520(v);
                 CVector ppos;
                 CVector* pp = FindPlayerCoors_560ce0(&ppos, -1);
-                float dx = pp->x - vp[0], dy = pp->y - vp[1], dz = pp->z - vp[2];
-                if (sqrt(dx * dx + dy * dy + dz * dz) <= maxDist)
+                CVector diff = *pp - *vp;
+                float distance = diff.Magnitude();
+                if (distance <= maxDist)
                     return true;
                 break;
             }

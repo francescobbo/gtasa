@@ -315,6 +315,17 @@ void Interior_c::CalcMatrix(CVector* translation) {
     RwMatrixMultiply(puVar1, puVar1, (const RwMatrix*)frame); // sic: frame is null here
 }
 
+// 0x5a6a20
+void Interior_c::Furnish() {
+    unsigned int type = m_box->m_type;
+    if (type == 0) return FurnishShop(type);
+    if (type == 1) return FurnishOffice();
+    if (type == 2) return FurnishLounge();
+    if (type == 3) return FurnishBedroom();
+    if (type == 4) return FurnishKitchen();
+    // Other effect types return without furnishing (5a6a52 -> 5a6a30).
+}
+
 // 0x5a7080
 void Interior_c::GetTileCentre(float param_2, float param_3, float* param_4) {
     Interior_c* param_1 = this;

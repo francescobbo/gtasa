@@ -20,7 +20,7 @@ public:
 // CEntitySeekPosCalculatorXYOffset (RTTI, vtable 0x8baa50): an offset from the entity
 class CPed;
 class CEntity;
-class CEntitySeekPosCalculatorXYOffset {
+class CEntitySeekPosCalculatorXYOffset : public CEntitySeekPosCalculator {
 public:
     CEntitySeekPosCalculatorXYOffset() {} // the implicit default constructor, inlined by the callers
     CEntitySeekPosCalculatorXYOffset(const CVector* v); // 0x686480 (vtable store, then the offset copied from *v)

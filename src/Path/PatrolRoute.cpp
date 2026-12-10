@@ -34,7 +34,7 @@ char* CPatrolRoute::PointInfo::GetName() { return name; }
 char* CPatrolRoute::PointInfo::GetName2() { return name2; }
 
 // 0x690a80
-bool CPatrolRoute::PointInfo::Func_690a80(const PointInfo* a0) { return Equals(a0) == 0; }
+bool CPatrolRoute::PointInfo::Func_690a80(const PointInfo* a0) { return (unsigned char)Equals(a0) == 0; }
 
 // 0x690b40
 char CPairRecord_690941::Func_690b40() { return field_1c_b0; }
@@ -94,7 +94,7 @@ void CPed::Func_6909e0(float v) { m_fHeadingChangeRate = v; }
 float CPed::GetHeadingChangeRate() { return m_fHeadingChangeRate; }
 
 // 0x690a00
-bool CPatrolRoute::PointInfo::Equals(const PointInfo* o) {
+int CPatrolRoute::PointInfo::Equals(const PointInfo* o) {
     if (strcmp(name, o->name) == 0 && strcmp(name2, o->name2) == 0)
         return true;
     return false;
@@ -106,7 +106,7 @@ bool CPatrolRoute::PointInfo::IsEmpty() { return strcmp(name, "") == 0; }
 // same as the ctor's check (0x691f50): a new target unless unchanged and not forced
 // 0x690be0
 void CTaskComplexGoToPointAiming::SetTarget(CVector* p, float r, float r2, bool force) {
-    if (force || p->x != m_movePos.x || p->y != m_movePos.y || p->z != m_movePos.z || r != m_moveTargetRadius || r2 != m_slowDownDistance) {
+    if (force || m_movePos.x != p->x || m_movePos.y != p->y || m_movePos.z != p->z || m_moveTargetRadius != r || m_slowDownDistance != r2) {
         m_movePos = *p;
         m_moveTargetRadius = r;
         m_newTargetSet |= 1;
@@ -117,7 +117,7 @@ void CTaskComplexGoToPointAiming::SetTarget(CVector* p, float r, float r2, bool 
 // 0x690c70
 void CTaskComplexGoToPointAndStandStillAndAchieveHeading::SetTarget(CVector* p, float radius, float heading,
                                                                     float a, float b, bool force) {
-    if (force || p->x != m_TargetPos.x || p->y != m_TargetPos.y || p->z != m_TargetPos.z || radius != m_Radius || heading != m_Angle || a != m_ChangeRateMult || b != m_MaxHeading) {
+    if (force || m_TargetPos.x != p->x || m_TargetPos.y != p->y || m_TargetPos.z != p->z || m_Radius != radius || m_Angle != heading || m_ChangeRateMult != a || m_MaxHeading != b) {
         m_TargetPos = *p;
         m_Radius = radius;
         m_HasNewTarget |= 1;

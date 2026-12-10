@@ -64,7 +64,8 @@ CTask* CTaskComplexBeInGroup::CreateFirstSubTask(CPed* p) {
     CPed* ped = p;
     m_Ped = ped;
     ped->RegisterReference((CEntity**)&m_Ped);
-    CTask* t = gPedGroups[m_nGroupId].intel.GetTaskMain(ped);
+    CPedGroupIntelligence* intelligence = &gPedGroups[m_nGroupId].intel;
+    CTask* t = intelligence->GetTaskMain(ped);
     if (t) {
         m_MainTask = t;
         m_nMainTaskId = t->GetTaskType();

@@ -160,6 +160,8 @@ bool CTaskSimpleAbseil::IsInterruptable(int a0) { return false; }
 
 // 0x67f9a0 target: ??0CTaskComplexWanderMedic@@QAE@HEE@Z
 
+// 0x67f9d0 target: ??1CTaskComplexWanderMedic@@UAE@XZ
+
 // 0x67f9e0
 CTask* CTaskComplexWanderMedic::Clone() { return new CTaskComplexWanderMedic(m_nMoveState, m_nDir, m_nFlags & 1); }
 

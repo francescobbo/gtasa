@@ -1373,28 +1373,28 @@ class CTaskSimpleHitByGunFromFront : public CTaskSimpleRunAnim { // vtable 0x8b8
 public:
     CTaskSimpleHitByGunFromFront() : CTaskSimpleRunAnim(0, 28, 4.0f, 408, "HitByGunFromFront", 0) {} // inline: rebuilt from the copy in Vfunc1
     CTask* Clone();
-    bool Func_651100(int a0); // 0x651100 last vtable slot of this class (vtable 0x8b8ac4): CEntity::TestCollision on this
+    bool Func_651100(int a0); // 0x651100 last vtable slot; retail implementation returns false
 };
 
 class CTaskSimpleHitByGunFromLeft : public CTaskSimpleRunAnim { // vtable 0x8b8b44
 public:
     CTaskSimpleHitByGunFromLeft() : CTaskSimpleRunAnim(0, 29, 4.0f, 409, "HitByGunFromLeft", 0) {} // inline: rebuilt from the copy in Vfunc1
     CTask* Clone();
-    bool Func_651280(int arg0); // 0x651280 (a vtable slot; the same code as CEntity::TestCollision 0x403e70)
+    bool Func_651280(int arg0); // 0x651280 vtable slot; retail implementation returns false
 };
 
 class CTaskSimpleHitByGunFromRear : public CTaskSimpleRunAnim { // vtable 0x8b8b04
 public:
     CTaskSimpleHitByGunFromRear() : CTaskSimpleRunAnim(0, 30, 4.0f, 407, "HitByGunFromRear", 0) {} // inline: rebuilt from the copy in Vfunc1
     CTask* Clone();
-    bool Func_6511c0(int arg0); // 0x6511c0 (a vtable slot; the same code as CEntity::TestCollision 0x403e70)
+    bool Func_6511c0(int arg0); // 0x6511c0 vtable slot; retail implementation returns false
 };
 
 class CTaskSimpleHitByGunFromRight : public CTaskSimpleRunAnim { // vtable 0x8b8b84
 public:
     CTaskSimpleHitByGunFromRight() : CTaskSimpleRunAnim(0, 31, 4.0f, 410, "HitByGunFromRight", 0) {} // inline: rebuilt from the copy in Vfunc1
     CTask* Clone();
-    bool Func_651340(int arg0); // 0x651340 (a vtable slot; the same code as CEntity::TestCollision 0x403e70)
+    bool Func_651340(int arg0); // 0x651340 vtable slot; retail implementation returns false
 };
 
 class CTaskSimpleHitFromBack : public CTaskSimpleRunAnim { // vtable 0x8b8a18
@@ -1428,7 +1428,7 @@ class CTaskSimpleHitFromRight : public CTaskSimpleRunAnim { // vtable 0x8b8a88
 public:
     CTaskSimpleHitFromRight() : CTaskSimpleRunAnim(0, 35, 4.0f, 406, "HitFromRight", 0) {} // inline: rebuilt from the copy in Vfunc1
     CTask* Clone();
-    bool Func_651040(int arg0); // 0x651040 a vtable slot; the same code as CEntity::TestCollision 0x403e70
+    bool Func_651040(int arg0); // 0x651040 vtable slot; retail implementation returns false
 };
 
 class CTaskSimpleHitHead : public CTaskSimple { // vtable 0x8ba2bc
@@ -2065,6 +2065,7 @@ class CTaskSimpleOnEscalator : public CTaskSimpleStandStill { // vtable 0x8a5434
 public:
     bool ProcessPed(CPed* ped);                                               // 0x651740
     CTaskSimpleOnEscalator() : CTaskSimpleStandStill(0, true, false, 8.0f) {} // inline (Clone 0x4c16b0, 0x4c5380)
+    ~CTaskSimpleOnEscalator(); // deleting dtor body inlines this destructor
     CTask* Clone();                                                           // 0x4c16b0
     int GetTaskType();
 };

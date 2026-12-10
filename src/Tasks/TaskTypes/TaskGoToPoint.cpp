@@ -24,7 +24,7 @@ extern float gTimeStep;                               // 0xc0fd50 time step
 float LimitAngle(float a);                            // 0x54ca40
 float DotProduct(const CVector& a, const CVector& b); // 0x410150
 // shortcut: placement stand-ins for ctors of classes still abstract in the task headers; use `new X` once they declare their slots
-char Func_4c5610(CEvent* e); // 0x4c5610 event types that are stored separately (temporary)
+int Func_4c5610(CEvent* e); // 0x4c5610 event types that are stored separately (temporary)
 void Func_468190(CNodeRoute*); // 0x468190
 
 // 0x6914d0
@@ -227,7 +227,7 @@ CTask* CTaskComplexGoToPointAndStandStill::ControlSubTask(CPed* ped) {
 // 0x691e10
 bool CTaskComplexGoToPointAndStandStillTimed::MakeAbortable(CPed* a, int b, CEvent* c) {
     bool r = m_pSubTask->MakeAbortable(a, b, c);
-    if (r && b == 1 && (!c || !Func_4c5610(c)) && timerSet) {
+    if (r && b == 1 && (!c || !(char)Func_4c5610(c)) && timerSet) {
         timerReset = true;
         timerLength -= gTimeMs - timerStart;
     }
@@ -236,7 +236,7 @@ bool CTaskComplexGoToPointAndStandStillTimed::MakeAbortable(CPed* a, int b, CEve
 
 // 0x691e70
 void CTaskComplexGoToPointAndStandStillTimed::StopTimer(CEvent* ev) {
-    if (!Func_4c5610(ev) && timerSet) {
+    if (!(char)Func_4c5610(ev) && timerSet) {
         timerReset = true;
         timerLength -= gTimeMs - timerStart;
     }
@@ -399,7 +399,7 @@ CNodeRoute* CNodeRoute::Func_692d60(char a0) {
 // a temporary event pauses the time limit
 // 0x692d80
 void CTaskComplexFollowNodeRoute::StopTimer(CEvent* ev) {
-    if (!Func_4c5610(ev) && timerSet) {
+    if (!(char)Func_4c5610(ev) && timerSet) {
         timerReset = true;
         timerLength -= gTimeMs - timerStart;
     }

@@ -101,7 +101,10 @@ unsigned int CParamBlock_5fa438::Func_5fa860(unsigned int a0) {
 }
 
 // 0x5fa870
-bool CFlagParamBlock_5fa438::Func_5fa870(int a0) { return (field_1c & a0) != 0; }
+bool CFlagParamBlock_5fa438::Func_5fa870(int a0) { return field_1c & a0; }
+
+// 0x5fa880
+float CFlagParamBlock_5fa438::Func_5fa880() { return field_c; }
 
 // 0x5fa890
 void CFlagParamBlock_5fa438::Func_5fa890(float a0) { field_c = a0; }
@@ -142,8 +145,8 @@ bool CPed::Func_5fa440(CEntity* e) {
     if (v) {
         CVector* a = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
         CVector* b = v->m_matrix ? &v->m_matrix->pos : (CVector*)&v->m_placement;
-        float dx = b->x - a->x, dy = b->y - a->y, dz = b->z - a->z;
-        if (sqrtf(dx * dx + dy * dy + dz * dz) > 30.0)
+        CVector delta(b->x - a->x, b->y - a->y, b->z - a->z);
+        if (delta.Magnitude() > 30.0f)
             return false;
     }
     return true;

@@ -203,9 +203,10 @@ int CPedAttractor::Func_606bd0(CPed* ped) {
 
 // 0x606c10
 CPed* CPedAttractor::GetHeadOfQueue() {
-    if ((unsigned)(field_20 - field_1c) < 1)
+    std::vector<CPed*>& queue = Vec_1c(this);
+    if (queue.size() == 0)
         return 0;
-    return field_1c[0];
+    return queue[0];
 }
 
 // 0x606c50

@@ -1004,13 +1004,15 @@ void Func_595410(int player, int x, int y) {
     unsigned char frame = (unsigned char)gFrameCounter;
     if (gFlashItem != 4 || (frame & 8)) {
         if ((short)gPlayerInfos[player].m_ped->m_fHealth >= 10 || (frame & 8)) {
-            CRGBA c;
             unsigned short w = (unsigned short)(SW / 640.0 * 109.0 * gPlayerInfos[player].m_nMaxHealth /
                                                 GetStatModifier(10));
             float progress = gPlayerInfos[player].m_ped->m_fHealth * 100.0 /
                              gPlayerInfos[player].m_nMaxHealth;
-            DrawBarChart(SW / 640.0 * 109.0 - w + x, (float)y, w, (unsigned char)(SH / 448.0 * 9.0), progress, 0, 0,
+            {
+                CRGBA c;
+                DrawBarChart(SW / 640.0 * 109.0 - w + x, (float)y, w, (unsigned char)(SH / 448.0 * 9.0), progress, 0, 0,
                              1, *gHudColours.GetRGBA(&c, 0), CRGBA(0, 0, 0, 0));
+            }
         }
     }
 }
@@ -1102,12 +1104,12 @@ void Func_594f60(const char* text, int number, unsigned char a, char quick) {
     GxtStrncpy(gArr_c358c8, buf, 400);
     ExpandKeyTokens(gArr_c358c8);
     memset(gArr_c35738, 0, 400);
-    if (!quick) {
-        gHelpState = 0;
-    } else {
+    if (quick) {
         gHelpState = 1;
         GxtStrncpy(gArr_c355a8, gArr_c358c8, 400);
         GxtStrncpy(gArr_c35738, gArr_c358c8, 400);
+    } else {
+        gHelpState = 0;
     }
     g_c35590 = 0.0f;
     gField_c3552b = quick;
@@ -1122,12 +1124,14 @@ void Func_594f60(const char* text, int number, unsigned char a, char quick) {
 void Func_5952f0(int player, int x, int y) {
     if (gFlashItem == 10 && !(gFrameCounter & 8))
         return;
-    unsigned char cbuf[4];                                                                     // the original passes the out buffer uninitialised
     double breath = gPlayerInfos[player].m_ped->m_playerData->m_fBreath; // ped's player data, breath
     float f = (float)(breath / GetStatModifier(8));
-    DrawBarChart((float)x, (float)y, (unsigned short)(int)(gScreenW / 640.0 * 62.0),
+    {
+        unsigned char cbuf[4]; // the original passes the out buffer uninitialised
+        DrawBarChart((float)x, (float)y, (unsigned short)(int)(gScreenW / 640.0 * 62.0),
                      (unsigned char)(int)(gScreenH / 448.0 * 9.0), f * 100.0, 0, 0, 1,
                      *gHudColours.GetRGBA((CRGBA*)cbuf, 3), CRGBA(0, 0, 0, 0));
+    }
 }
 
 // the "FEC_TSK" box at the bottom left

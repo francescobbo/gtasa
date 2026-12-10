@@ -8,7 +8,7 @@
 class CUpgradeLinks {
 public:
     void Add(short a0, short a1);   // 0x4d16d0 appends a pair
-    short FindOtherUpgrade(int id); // 0x4d1700 the partner of id in any pair, -1 none
+    short FindOtherUpgrade(short id); // 0x4d1700 reads a word argument; partner in any pair, -1 none
     short field_0[30];              // +0x0
     short field_3c[30];             // +0x3c
     int field_78;                   // +0x78 number of pairs

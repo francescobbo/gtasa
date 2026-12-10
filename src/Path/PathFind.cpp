@@ -1857,11 +1857,10 @@ CVector* CPathFind::Func_4542d0(CVector* param_2, unsigned int param_3, unsigned
 // priority; areas no longer needed are removed
 // 0x4544d0
 void CPathFind::UnloadAll() {
-    void** nodes = (void**)m_pPathNodes;
     for (int x = 0; x < 8; ++x) {
         for (int y = 0; y < 8; ++y) {
             int area = y * 8 + x;
-            if (nodes[area])
+            if (m_pPathNodes[area])
                 RemoveModel_408cd0(0x63a7 + area);
         }
     }

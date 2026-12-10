@@ -18,10 +18,9 @@ int CTaskSimpleIKManager::GetTaskType() { return 265; }
 // deletes the four chain tasks (the dtor; raw like the ctor)
 // 0x655c60
 CTaskSimpleIKManager::~CTaskSimpleIKManager() {
-    CTaskSimpleIKChain** t = m_IKChainTasks;
-    for (int i = 4; i; i--, t++) {
-        if (*t)
-            delete *t;
+    for (int i = 0; i < 4; ++i) {
+        if (m_IKChainTasks[i])
+            delete m_IKChainTasks[i];
     }
 }
 
@@ -41,7 +40,9 @@ bool CTaskSimpleIKManager::ProcessPed(CPed* ped) {
         } else
             all = false;
     }
-    return all;
+    if (all)
+        return true;
+    return false;
 }
 
 // with event 2 releases the four chain tasks and succeeds; any other event just flags the task done

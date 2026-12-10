@@ -150,6 +150,7 @@ public:
     void Func_5fa820(int a0);
     void Func_5fa890(float a0);
     bool Func_5fa870(int a0);
+    float Func_5fa880(); // 0x5fa880 returns the float at +0xc
     char pad_0[0x8];
     int field_8;   // +0x8
     float field_c; // +0xc

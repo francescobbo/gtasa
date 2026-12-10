@@ -711,7 +711,9 @@ void C3dMarker::Render() {
 // the ground z was fixed at this (x, y)
 // 0x74eaa0
 bool C3dMarker::IsZCoordinateUpToDate() {
-    return groundX == (short)(int)mat.pos.x && groundY == (short)(int)mat.pos.y;
+    if (groundX == (short)(int)mat.pos.x && groundY == (short)(int)mat.pos.y)
+        return true;
+    return false;
 }
 
 CBaseModelInfo* GetAtomicModelInfo(RpAtomic* atomic); // 0x7668f0 the atomic's model info

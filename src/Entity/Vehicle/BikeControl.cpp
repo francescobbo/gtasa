@@ -329,17 +329,16 @@ void CBike::PlayCarHorn() {
     unsigned char r = (unsigned char)((rand() & 0x7f) - 0x6a);
     m_nCarHornTimer = r;
     unsigned low = r & 7;
-    CPed* driver = this->m_driver;
     if (low < 2) {
     } else if (low < 4) {
-        if (!driver || !(m_autoPilot.m_nCarCtrlFlags & 1)) {
+        if (!this->m_driver || !(m_autoPilot.m_nCarCtrlFlags & 1)) {
             this->m_hornTimer = 0x2d;
             return;
         }
-        driver->Say(0x16, 0, 1.0f, 0, 0, 0);
+        this->m_driver->Say(0x16, 0, 1.0f, 0, 0, 0);
     } else {
-        if (driver)
-            driver->Say(0x16, 0, 1.0f, 0, 0, 0);
+        if (this->m_driver)
+            this->m_driver->Say(0x16, 0, 1.0f, 0, 0, 0);
         return;
     }
     this->m_hornTimer = 0x2d;

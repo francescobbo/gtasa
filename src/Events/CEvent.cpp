@@ -58,7 +58,7 @@ extern const int g_8b764c;                                      // 0x8b764c
 #define TASKMGR(p) (&INTEL(p)->m_TaskMgr)
 #define ALIVE(p) (((CPed*)(p))->IsAlive())
 extern float g_d0d074;     // 0xd0d074
-char Func_4c5610(CEvent*); // 0x4c5610
+int Func_4c5610(CEvent*); // 0x4c5610
 void Func_4b3a70();        // 0x4b3a70
 void Func_4b3c00();        // 0x4b3c00
 
@@ -454,9 +454,12 @@ CEntity* CEventGunShot::GetSourceEntity() { return m_firedBy; }
 
 // 0x4b3ef0
 float CEventGunShot::GetLocalSoundLevel() {
+    float level;
     if (m_bHasNoSound)
-        return 0.0f;
-    return 160.0f;
+        level = 0.0f;
+    else
+        level = 160.0f;
+    return level;
 }
 
 // 0x4b3f20
@@ -548,7 +551,7 @@ CEventPedCollisionWithPed::~CEventPedCollisionWithPed() {
 
 // 0x4b4300
 bool CEventPedCollisionWithPed::TakesPriorityOver(CEvent* p0) {
-    if (Func_4c5610(p0)) {
+    if ((char)Func_4c5610(p0)) {
         return true;
     }
     int r0 = p0->GetEventPriority();
@@ -1067,7 +1070,7 @@ bool CEventGroupEvent::AffectsPed(void* p) { return false; }
 
 // 0x4b5910
 bool CEventGroupEvent::AffectsPedGroup(CPedGroup* group) {
-    return group->membership.IsMember(field_c) != 0;
+    return (char)group->membership.IsMember(field_c);
 }
 
 // 0x4b5930
@@ -1286,7 +1289,7 @@ bool CEventPotentialWalkIntoPed::AffectsPed(void* ped) {
 
 // 0x4b61a0
 bool CEventPotentialWalkIntoPed::TakesPriorityOver(CEvent* p0) {
-    if (Func_4c5610(p0)) {
+    if ((char)Func_4c5610(p0)) {
         return true;
     }
     int r0 = p0->GetEventPriority();
@@ -1669,7 +1672,7 @@ bool CEventAcquaintancePed::AffectsPedGroup(CPedGroup* group) {
     if (!m_AcquaintancePed)
         return false;
     CPedGroupMembership* m = &group->membership;
-    if (m->IsMember(m_AcquaintancePed))
+    if ((char)m->IsMember(m_AcquaintancePed))
         return false;
     if ((GetEventType() == 0x27 || GetEventType() == 0x26) && m_AcquaintancePed == *(CPed**)group)
         return false;
@@ -1677,7 +1680,8 @@ bool CEventAcquaintancePed::AffectsPedGroup(CPedGroup* group) {
         if (m->GetLeader() && m->GetLeader()->IsPlayer())
             return false;
         int idx = FindPlayerPed(-1)->m_playerData->m_nPlayerGroup;
-        if (gPedGroups[idx].membership.IsMember(m_AcquaintancePed))
+        CPedGroupMembership* playerGroup = &gPedGroups[idx].membership;
+        if ((char)playerGroup->IsMember(m_AcquaintancePed))
             return false;
     }
     return true;
@@ -2041,9 +2045,12 @@ CTask* CEventScriptCommand::CloneScriptTask() {
 
 // 0x4b8390
 bool CEventScriptCommand::IsValid(CPed* ped) {
-    if (ped)
-        return ped->IsAlive();
-    return field_8 || field_4 <= GetLifeTime();
+    if (!ped) {
+        if (field_8 || field_4 <= GetLifeTime())
+            return true;
+        return false;
+    }
+    return ped->IsAlive();
 }
 
 // 0x4b83d0
@@ -2229,7 +2236,7 @@ bool CEventInWater::AffectsPed(void* p) {
     CTask* t = ped->GetIntelligence()->GetTaskManager()->Func_6ad8d0();
     if (!ped->IsPlayer() && t && t->GetTaskType() == 0x10c)
         return false;
-    return ped->IsAlive();
+    return ped->IsAlive() ? true : false;
 }
 
 // 0x4b8d40
@@ -2294,11 +2301,12 @@ int CEventStuckInAir::GetEventPriority() {
 
 // 0x4b8fa0
 int CEvent::Func_4b8fa0(CPed* p) {
-    if (p)
-        return p->IsAlive();
-    if (!field_8 && GetLifeTime() < field_4)
-        return 0;
-    return 1;
+    if (!p) {
+        if (!field_8 && field_4 > GetLifeTime())
+            return 0;
+        return 1;
+    }
+    return p->IsAlive();
 }
 
 // 0x4b9060
@@ -2474,7 +2482,7 @@ bool CEventCarUpsideDown::AffectsPed(void* p) {
     if (!ped->IsPlayer() && (ped->m_nFourthPedFlags & 0x20000) && (ped->m_nPedFlags & 0x100) && (ped->m_createdBy != 2 || (ped->m_pVehicle && ped->m_pVehicle->m_nVehicleType != 5))) {
         int type = ped->m_pVehicle->m_nVehicleType;
         if (type != 9 && type != 2)
-            return ped->IsAlive();
+            return ped->IsAlive() ? true : false;
     }
     return false;
 }
@@ -2661,7 +2669,8 @@ bool CEventEditableResponse::InformRespectedFriends(void* ped) {
     int acquaintances = ((CPed*)ped)->m_acquaintance.GetAcquaintances(0);
     int i = 0;
     CEntity** nearbyPeds = INTEL(ped)->m_pedScanner.m_apEntities;
-    for (; i < 16 && queued < limit; ++i) {
+    // Matching: the retail loop compares the fixed bound before the index at 0x4ba6b0.
+    for (; 16 > i && queued < limit; ++i) {
         CPed* other = (CPed*)nearbyPeds[i];
         if (!other)
             continue;
@@ -2678,7 +2687,8 @@ bool CEventEditableResponse::InformRespectedFriends(void* ped) {
                 int otherAcquaintances = other->m_acquaintance.GetAcquaintances(0);
                 pass = GetPedTypeBit(((CPed*)ped)->m_pedType) & otherAcquaintances;
             } else {
-                pass = GetPedTypeBit(other->m_pedType) & acquaintances;
+                auto otherType = other->m_pedType;
+                pass = GetPedTypeBit(otherType) & acquaintances;
             }
             if (!pass)
                 continue;
@@ -2690,7 +2700,7 @@ bool CEventEditableResponse::InformRespectedFriends(void* ped) {
         d.x = origin.x - position.x;
         d.y = origin.y - position.y;
         d.z = origin.z - position.z;
-        float distanceSquared = d.x * d.x + d.y * d.y + d.z * d.z;
+        float distanceSquared = d.MagnitudeSqr();
         float radiusSquared = radius * radius;
         if (!(distanceSquared < radiusSquared))
             continue;
@@ -3722,8 +3732,11 @@ bool CEventSeenPanickedPed::AffectsPed(void* p) {
     CVector* a = m1 ? &m1->pos : m_ped->m_placement.GetPos();
     CMatrix* m2 = ped->m_matrix;
     CVector* b = m2 ? &m2->pos : ped->m_placement.GetPos();
-    float dx = b->x - a->x, dy = b->y - a->y, dz = b->z - a->z;
-    float d2 = dz * dz + dy * dy + dx * dx;
+    CVector delta;
+    delta.x = b->x - a->x;
+    delta.y = b->y - a->y;
+    delta.z = b->z - a->z;
+    float d2 = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
     return d2 < 100.0;
 }
 
@@ -4123,7 +4136,8 @@ bool InformGroupEventQueueAdd(CPed* ped, CPedGroup* group, CEventEditableRespons
     if (ev->GetEventType() == 36 || ev->GetEventType() == 37) {
         ev->ComputeResponseTaskTypeForGroup(group);
         int idx = FindPlayerPed(-1)->m_playerData->m_nPlayerGroup;
-        if (!gPedGroups[idx].membership.IsMember(ped) && ped->m_createdBy != 2 &&(((CEventAcquaintancePed*)ev)->m_AcquaintancePed->m_nPedFlags & 0x100)) {
+        CPedGroupMembership* playerGroup = &gPedGroups[idx].membership;
+        if (!(char)playerGroup->IsMember(ped) && ped->m_createdBy != 2 && (((CEventAcquaintancePed*)ev)->m_AcquaintancePed->m_nPedFlags & 0x100)) {
             delay = 5000;
             if (200 == ev->field_e)
                 delay = 0;
@@ -4135,8 +4149,9 @@ bool InformGroupEventQueueAdd(CPed* ped, CPedGroup* group, CEventEditableRespons
     if (ped)
         ((CEntity*)ped)->RegisterReference((CEntity**)&e->field_0);
     e->field_8 = ev;
-    e->field_c = gTimeMs + delay;
+    // Matching: this source order yields the retail deadline-then-group stores.
     e->field_4 = group;
+    e->field_c = gTimeMs + delay;
     return true;
 }
 

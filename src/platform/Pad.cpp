@@ -1279,8 +1279,8 @@ bool CPad::Func_551180() {
 }
 
 // 0x551810
-unsigned short CPad::Func_551810(CPed* ped) {
-    unsigned short uVar1;
+unsigned int CPad::Func_551810(CPed* ped) {
+    unsigned int uVar1;
 
     uVar1 = 0;
     if ((field_10e == 0) && (gDraft_c007a3 != '\0' || (g_bfc063 != '\0'))) {
@@ -1296,8 +1296,8 @@ unsigned short CPad::Func_551810(CPed* ped) {
 }
 
 // 0x551860
-unsigned short CPad::GetPedWalkUpDown(CPed* ped) {
-    unsigned short uVar1;
+unsigned int CPad::GetPedWalkUpDown(CPed* ped) {
+    unsigned int uVar1;
 
     uVar1 = 0;
     if ((this->field_10e == 0) && (gDraft_c007a3 != '\0' || (g_bfc063 != '\0'))) {

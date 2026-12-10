@@ -219,13 +219,12 @@ void CPed::Func_60bf60(int slot, float f) {
 // the head bone (frame 2) is above the ped's position raised by a
 // 0x60bfd0
 char CPed::Func_60bfd0(float a) {
-    CVector v;
-    v.x = v.y = v.z = 0.0f;
+    CVector v(0.0f, 0.0f, 0.0f);
     void* h = GetAnimHierarchyFromSkinClump(m_rwObject);
     int i = RpHAnimIDGetIndex((RpHAnimHierarchy *)h, m_apBones[2]->nodeId);
     RwV3dTransformPoints(&v, &v, 1, RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)h) + i);
     CVector* pos = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
-    return pos->z + a < v.z;
+    return v.z > pos->z + a;
 }
 
 bool Func_54d7b0();                                        // 0x54d7b0
@@ -599,15 +598,9 @@ void Func_60d3c0(float z, CVector* corners, CVector* out) {
 void Func_60d430(float z, CVector* corners, CVector* normals, float* dists) {
     CVector prev = corners[3];
     for (int i = 0; i < 4; i++) {
-        CVector dir;
-        dir.x = corners[i].x - prev.x;
-        dir.y = corners[i].y - prev.y;
-        dir.z = corners[i].z - prev.z;
+        CVector dir(corners[i].x - prev.x, corners[i].y - prev.y, corners[i].z - prev.z);
         dir.Normalise();
-        CVector n;
-        n.x = dir.y;
-        n.y = -dir.x;
-        n.z = 0.0f;
+        CVector n(dir.y, -dir.x, 0.0f);
         normals[i] = n;
         float d = normals[i].y * prev.y + normals[i].x * prev.x + normals[i].z * prev.z;
         dists[i] = -d;
@@ -1308,11 +1301,8 @@ void Func_60fad0(CEntity* ped, CEntity* e, CColSphere* out) {
     c.y = 0.25 * c.y;
     float best = 0.0f;
     for (int i = 0; i < 4; i++) {
-        CVector d;
-        d.x = a[i].x - c.x;
-        d.y = a[i].y - c.y;
-        d.z = a[i].z - c.z;
-        float d2 = d.x * d.x + d.y * d.y + d.z * d.z;
+        CVector d(a[i].x - c.x, a[i].y - c.y, a[i].z - c.z);
+        float d2 = d.MagnitudeSqr();
         if (d2 > best)
             best = d2;
     }

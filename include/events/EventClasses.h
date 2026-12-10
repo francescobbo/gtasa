@@ -546,7 +546,7 @@ public:
     CEntity* field_30;                                                                  // +0x30
     unsigned char field_34;                                                                 // +0x34
     unsigned char field_35_b0 : 1, field_35_b1 : 1;                                         // +0x35
-    unsigned char field_36;                                                                 // +0x36
+    signed char field_36;                                                                   // +0x36
     unsigned char field_37;                                                                 // +0x37
     CEntity* field_38;                                                                  // +0x38
 };
@@ -585,6 +585,7 @@ public:
 class CEventLeaderExitedCarAsDriver : public CEventEditableResponse { // vtable 0x8a53ec
 public:
     CEventLeaderExitedCarAsDriver() {} // 0x4c12b0
+    ~CEventLeaderExitedCarAsDriver(); // the original deleting dtor stores this vtable and calls the base dtor
     CEvent* CloneEditable();           // 0x4c1300
     bool AffectsPedGroup(CPedGroup* p);     // 0x4b8880
     int GetEventType();

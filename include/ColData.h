@@ -11,6 +11,8 @@ public:
     CColData();                           // 0x419d90 (everything cleared, flags bits 0-2 too)
     unsigned CountShadowVertices();       // 0x5475b0 largest index in the shadow faces plus one (from Models/ModelFileLoad.cpp)
     int GetLineCount();              // 0x552e30
+    int GetNumSpheres();                    // 0x410310 sign-extended count at +0
+    class CColSphere* GetSphere(int i);    // 0x410320 sphere at +8 + i * 0x14
     void RemoveVolumes();                // 0x419dc0  (from Collision/ColModel.cpp)
     // The triangle planes (+0x1c) are one block with room for a pointer to the link of gColDataPlanesList
     // after them; the list keeps the most recently used 50 blocks (names from gta-reversed's CCollisionData).

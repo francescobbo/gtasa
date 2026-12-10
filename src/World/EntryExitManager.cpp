@@ -661,11 +661,13 @@ void Func_441770() {
 
 // 0x441810
 void Func_441810() {
-    while (g_9e22b4 != 0) {
+    if (g_9e22b4 != 0) {
+        do {
         g_9e22b4 = g_9e22b4 + -1;
         g_9e2218[g_9e22b4]->m_areaCode = (unsigned char)gGlobalDraft_9e2214;
+        } while (g_9e22b4 != 0);
     }
-    g_9e22b4 = 0xffffffff;
+    g_9e22b4--;
     return;
 }
 

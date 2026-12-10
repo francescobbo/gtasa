@@ -178,9 +178,9 @@ bool CGameTimeStamp::Func_636b10(CGameTimeStamp* p) {
 
 // 0x636b70
 bool CGameTimeStamp::Func_636b70(CGameTimeStamp* p) {
-    if (p->field_14 > field_14)
+    if (field_14 < p->field_14)
         return true;
-    if (p->field_14 == field_14 && (p->field_10 > field_10 || (p->field_10 == field_10 && (p->field_c > field_c || (p->field_c == field_c && (p->field_8 > field_8 || (p->field_8 == field_8 && (p->field_4 > field_4 || (p->field_4 == field_4 && (p->field_0 > field_0))))))))))
+    if (field_14 == p->field_14 && (field_10 < p->field_10 || (field_10 == p->field_10 && (field_c < p->field_c || (field_c == p->field_c && (field_8 < p->field_8 || (field_8 == p->field_8 && (field_4 < p->field_4 || (field_4 == p->field_4 && (field_0 < p->field_0))))))))))
         return true;
     return false;
 }

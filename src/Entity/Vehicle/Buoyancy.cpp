@@ -74,6 +74,8 @@ int RandomRange(int lo, int hi);
 void SetClumpPluginInt(void* clump, int a);
 extern char g_bd6f3e;
 extern float gTimeStep;
+extern double g_8a2270; // 0x8a2270: widened float threshold used by CalcBuoyancyForce
+extern double g_8a1dd8; // 0x8a1dd8: zero compare used by CalcBuoyancyForce
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal);
 extern char gVehicleNames[2940];
 extern float gWakeLifetime;
@@ -151,13 +153,13 @@ bool CBuoyancy::CalcBuoyancyForce(CPhysical* entity, CVector* force, CVector* to
         *force = *m;
         torque->x = 0;
         torque->y = 0;
-        float fVar1 = (gTimeStep < 0.699999988079071) ? 0.7f : gTimeStep;
+        float fVar1 = (gTimeStep < g_8a2270) ? 0.7f : gTimeStep;
         fVar1 = this->m_fEntityWaterImmersion * this->m_fBuoyancy * fVar1;
         torque->z = fVar1;
         float fVar2 = entity->m_mass * entity->m_vecMoveSpeed.z;
-        if (fVar1 * 4.0 < fVar2) {
+        if (fVar2 > fVar1 * 4.0) {
             fVar1 = fVar1 - fVar2;
-            if (fVar1 < 0.0) {
+            if (fVar1 < g_8a1dd8) {
                 torque->z = 0.0f;
                 return true;
             }

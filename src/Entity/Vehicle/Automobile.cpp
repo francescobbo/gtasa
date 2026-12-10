@@ -258,9 +258,7 @@ void CAutomobile::ProcessControlCollisionCheck(int a0) {
     if ((char)a0) {
         ApplyMoveSpeed();
         ApplyTurnSpeed();
-        for (unsigned short i = 0; ProcessCollisionSectors();) {
-            if (i++ >= 5)
-                break;
+        for (unsigned short i = 0; ProcessCollisionSectors() && i++ < 5;) {
             m_matrix->CMatrix::operator=(saved);
             ApplyMoveSpeed();
             ApplyTurnSpeed();
@@ -445,7 +443,7 @@ void CAutomobile::SetBusDoorTimer(int a0, char a1) {
     unsigned d = a0;
     if (d < 1000)
         d = 1000;
-    int t = a1 ? gTimeMs + -500 : gTimeMs;
+    unsigned t = a1 ? gTimeMs - 500 : gTimeMs;
     m_nBusDoorTimerStart = t;
     m_nBusDoorTimerEnd = d + t;
 }
@@ -987,9 +985,11 @@ bool CAutomobile::IsInAir() {
         return false;
     if (this->m_fWheelsSuspensionCompression[0] < 1.0f || this->m_fWheelsSuspensionCompression[1] < 1.0f || this->m_fWheelsSuspensionCompression[2] < 1.0f || this->m_fWheelsSuspensionCompression[3] < 1.0f)
         return false;
-    if (m_vecMoveSpeed.x != 0.0f || m_vecMoveSpeed.y != 0.0f || m_vecMoveSpeed.z != 0.0f)
+    if (m_vecMoveSpeed.x != 0.0f || m_vecMoveSpeed.y != 0.0f)
         return true;
-    return false;
+    if (m_vecMoveSpeed.z == 0.0f)
+        return false;
+    return true;
 }
 
 // the effects at +0x57c, +0x978, +0x97c killed, the audio entity destroyed, then ~CVehicle
@@ -3094,7 +3094,8 @@ void CAutomobile::ScanForCrimes() {
     d.x = pp->x - me->x;
     d.y = pp->y - me->y;
     d.z = pp->z - me->z;
-    if (d.y * d.y + d.x * d.x + d.z * d.z < 400.0)
+    float distanceSquared = d.y * d.y + d.x * d.x + d.z * d.z;
+    if (distanceSquared < 400.0)
         gPlayerInfos[gPlayerIndex].m_ped->RaiseWantedLevel(1);
 }
 
@@ -4692,7 +4693,7 @@ void CAutomobile::PopPanel(int param_2, unsigned int param_3, char param_4) {
     unsigned int uVar1;
     int iVar2;
 
-    uVar1 = (&param_1->m_damageManager)->GetPanelStatus(((char)param_3));
+    uVar1 = (&param_1->m_damageManager)->GetPanelStatus((int)param_3);
     if ((char)uVar1 != '\x03') {
         if (param_4 != '\0') {
             if ((param_2 < 5) || (6 < param_2)) {
@@ -4702,7 +4703,7 @@ void CAutomobile::PopPanel(int param_2, unsigned int param_3, char param_4) {
             }
             param_1->SpawnFlyingComponent(param_2, iVar2);
         }
-        (&param_1->m_damageManager)->SetPanelStatus(((char)param_3), 3);
+        (&param_1->m_damageManager)->SetPanelStatus((char)param_3, 3);
         ((CVehicle*)param_1)->SetComponentVisibility((void*)((intptr_t)param_1->m_aCarNodes[param_2]), 0);
     }
     return;
@@ -4850,16 +4851,14 @@ void CAutomobile::TellPlaneToGoToCoors(float param_2, float param_3, float param
 
 // 0x6dd8f0
 bool CAutomobile::GetTowHitchPos(CVector* param_2, bool param_3, CVehicle*) {
-    CVector local;
     if (param_3 != '\0') {
         param_2->x = 0.0f;
         CColModel* p = gModelInfos[this->m_modelIndex]->m_pColModel;
         param_2->y = p->m_vecMax.y - 0.5;
         param_2->z = 0.5 - this->m_fFrontHeightAboveRoad;
+        CVector local;
         CVector* r = MultiplyMatrixWithVector(&local, m_matrix, param_2);
-        param_2->x = r->x;
-        param_2->y = r->y;
-        param_2->z = r->z;
+        *param_2 = *r;
         return true;
     }
     return false;
@@ -4893,7 +4892,7 @@ void ReportCrime(int a, CEntity* b, CPed* c);                    // 0x541920
 extern CFireMgr gFireManager;                                   // 0xbff250 (StartFire 0x549da0 is called on it)
 void IncrementStat_572cd0(unsigned short stat, float v);        // 0x572cd0
 void* Func_5b90b0(unsigned int size);                                                                                   // 0x5b90b0
-void Func_739f50(CPhysical* veh);                                                                                                                                   // 0x739f50
+void Func_739f50(CPhysical* veh, int unused);                                                                                                                                   // 0x739f50
 void d6c_766980(RwObject* clump, int flags);                                                                                                                            // 0x766980
 void Func_7701d0(CEntity* e, CPed* ped, float* from, float* to); // 0x7701d0 (WeaponProjectiles.cpp)
 
@@ -5089,7 +5088,7 @@ void CAutomobile::Func_6d0bd0() {
         this->m_mass = h->m_fMass;
         this->m_turnMass = h->m_fTurnMass;
         this->m_buoyancyConstant = h->m_fBuoyancyConstant;
-        if (0.01f < h->m_fDragMult) {
+        if (h->m_fDragMult > 0.01f) {
             this->m_airResistance = (float)(h->m_fDragMult * 0.5 / 1000.0);
         } else {
             this->m_airResistance = h->m_fDragMult;
@@ -5429,11 +5428,12 @@ void CAutomobile::Vfunc69() {
 // 0x6d41c0
 float CAutomobile::GetDooorAngleOpenRatioU32(int a0) {
     float r = 0.0f;
-    switch (a0) {
-        case 8: r = GetDooorAngleOpenRatio(3); break;
-        case 9: r = GetDooorAngleOpenRatio(5); break;
-        case 10: r = GetDooorAngleOpenRatio(2); break;
-        case 11: r = GetDooorAngleOpenRatio(4); break;
+    switch (a0 - 8) {
+        case 2: r = GetDooorAngleOpenRatio(2); break;
+        case 0: r = GetDooorAngleOpenRatio(3); break;
+        case 3: r = GetDooorAngleOpenRatio(4); break;
+        case 1: r = GetDooorAngleOpenRatio(5); break;
+        case 10: r = 0.0f; break;
     }
     return r;
 }
@@ -6282,7 +6282,7 @@ void CAutomobile::SetPanelDamage(int param_2, char param_3) {
                 if (param_3 == 0) {
                     SpawnFlyingComponent(node, 5);
                 } else if (param_2 == 4) {
-                    Func_739f50(this);
+                    Func_739f50(this, 0);
                 }
                 SetComponentVisibility(this->m_aCarNodes[node], 0);
             }

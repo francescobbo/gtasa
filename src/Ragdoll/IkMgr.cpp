@@ -263,7 +263,9 @@ bool CIkMgr::Func_635f30(CPed* ped) {
     CTaskSimpleIKManager* t = (CTaskSimpleIKManager*)ped->GetIntelligence()->GetTaskManager()->GetTaskSecondary(5);
     if (!t)
         return false;
-    return t->GetTaskAtSlot(0) != 0;
+    if (t->GetTaskAtSlot(0))
+        return true;
+    return false;
 }
 
 // 0x635f70
@@ -294,7 +296,9 @@ bool CIkMgr::HasChain(int chain, CPed* ped) {
     CTaskSimpleIKManager* t = (CTaskSimpleIKManager*)ped->GetIntelligence()->GetTaskManager()->GetTaskSecondary(5);
     if (!t)
         return false;
-    return t->GetTaskAtSlot(chain + 1) != 0;
+    if (t->GetTaskAtSlot(chain + 1))
+        return true;
+    return false;
 }
 
 // a chain for the ped (skinned, flag 0x20000000) from bone a4 to v1-.. (0x635a20); false when the

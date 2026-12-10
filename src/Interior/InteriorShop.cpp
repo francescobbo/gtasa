@@ -147,7 +147,7 @@ void Interior_c::FurnishShop(unsigned char param_2) {
 
     param_1->m_furnitureGroupId = param_2; // +0x790
     iVar1 = (int)param_1->m_box->m_door;
-    if ((5 < iVar1 + -1) || (5 < (int)((unsigned int)param_1->m_box->m_width - iVar1))) {
+    if ((iVar1 + -1 >= 6) || ((int)((unsigned int)param_1->m_box->m_width - iVar1) >= 6)) {
         ((Interior_c*)(intptr_t)param_1)->SetTilesStatus(0, 0, 1, 1, 2, '\0');
         ((Interior_c*)(intptr_t)param_1)->SetTilesStatus(0, (param_1->m_box->m_depth - 1), 1, 1, 2, '\0');
         ((Interior_c*)(intptr_t)param_1)->SetTilesStatus((param_1->m_box->m_width - 1), 0, 1, 1, 2, '\0');

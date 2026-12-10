@@ -550,7 +550,7 @@ void CTaskComplexKillPedOnFootMelee::Func_640ff0(CPed* ped) {
 }
 
 // 0x641080
-CTaskComplexKillPedOnFootArmed::CTaskComplexKillPedOnFootArmed(CPed* target, int a, int b, int c, char d) {
+CTaskComplexKillPedOnFootArmed::CTaskComplexKillPedOnFootArmed(CPed* target, int a, int b, int c, int d) {
     m_target = target;
     m_duckingConditions = a;
     m_lengthOfDuck = b;
@@ -994,7 +994,7 @@ CPed* CTaskComplexKillPedGroupOnFoot::ComputeNearestLivingGroupPed(CPed* ped, ch
         if (!m || m == leaderTarget || !m->IsAlive() || !(0.0f < m->m_fHealth) || m == ped || PedsInSameGroup(m, ped))
             continue;
         CVector* mp = EntityPos(m);
-        CVector* pp = EntityPos(ped);
+        CVector* pp = ped->Func_4701d0();
         CVector d;
         d.x = mp->x - pp->x;
         d.y = mp->y - pp->y;
@@ -1469,8 +1469,8 @@ bool CTaskSimpleUseGun::ProcessPed(CPed* p) {
                         ang = (ang + TWO_PI);
                     if ((float)(2.0071287f - (double)(int)lowTarget * 0.6981317f) < ang || ang < (float)((double)(int)lowTarget * 0.6981317f - 2.268928f))
                         field_e = 1;
-                    CVector upTmp;
-                    float dot = DotProduct(v, *((CPlaceable*)ped)->GetUp(&upTmp));
+                    CVector up = ((CPlaceable*)ped)->GetUp();
+                    float dot = DotProduct(v, up);
                     if (lowTarget && dot < -0.8f)
                         field_e = 1;
                 }
@@ -1890,7 +1890,7 @@ CTask* CTaskComplexKillPedOnFootMelee::Clone() { return new CTaskComplexKillPedO
 
 // 0x643570
 CTask* CTaskComplexKillPedOnFootArmed::Clone() {
-    CTaskComplexKillPedOnFootArmed* t = new CTaskComplexKillPedOnFootArmed(m_target, m_duckingConditions, m_lengthOfDuck, m_duckChancePerc, m_competence);
+    CTaskComplexKillPedOnFootArmed* t = new CTaskComplexKillPedOnFootArmed(m_target, m_duckingConditions, m_lengthOfDuck, m_duckChancePerc, (int)(signed char)m_competence);
     t->m_aimImmediate = m_aimImmediate;
     return t;
 }

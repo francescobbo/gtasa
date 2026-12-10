@@ -8,8 +8,8 @@ CTask* CTaskSimpleHitByGunFromLeft::Clone() { return new CTaskSimpleHitByGunFrom
 
 // 0x651280
 bool CTaskSimpleHitByGunFromLeft::Func_651280(int arg0) {
-    // The original instruction stream and referenced addresses are the same at 0x403e70 (CEntity::TestCollision, called directly).
-    return ((CEntity*)this)->CEntity::TestCollision(arg0);
+    (void)arg0;
+    return false;
 }
 
 // deleting dtor: annotated here because this unit emits the class's vtable

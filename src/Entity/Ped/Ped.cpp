@@ -1578,17 +1578,19 @@ void CPed::AddWeaponModel(int model) {
 // makes slot current: the old weapon's clump dropped, the new one's created; the player data's +0x20
 // follows (the original returns no value; callers ignore it)
 // 0x6025c0
-int CPed::SetCurrentWeaponSlot(int slot) {
+void CPed::SetCurrentWeaponSlot(int slot) {
     if (slot == -1)
-        return 0;
+        return;
     if (m_weapons[m_currentWeaponSlot].type)
         RemoveWeaponModel(GetWeaponInfo_7771e0(m_weapons[m_currentWeaponSlot].type, 1)->model);
     m_currentWeaponSlot = (char)slot;
     if (m_playerData)
         m_playerData->m_nChosenWeapon = (char)slot;
-    if (m_weapons[slot].type)
-        AddWeaponModel(GetWeaponInfo_7771e0(m_weapons[m_currentWeaponSlot].type, 1)->model);
-    return 0;
+    if (m_weapons[slot].type) {
+        int currentWeapon = m_weapons[m_currentWeaponSlot].type;
+        CWeaponInfo* info = GetWeaponInfo_7771e0(currentWeapon, 1);
+        AddWeaponModel(info->model);
+    }
 }
 
 // 0x6023d0
@@ -1707,7 +1709,8 @@ void CPed::SelectWeaponForVehicle(int a0) {
 give:
     if (m_nSavedWeapon == 0x37)
         m_nSavedWeapon = m_weapons[m_currentWeaponSlot].type;
-    SetCurrentWeaponSlot(GetWeaponInfo_7771e0(m_weapons[slot].type, 1)->slot);
+    int currentSlot = GetWeaponInfo_7771e0(m_weapons[slot].type, 1)->slot;
+    SetCurrentWeaponSlot(currentSlot);
 }
 
 // 0x602890
@@ -1728,9 +1731,9 @@ void CPed::RestoreSavedWeapon() {
 }
 
 // 0x602910
-int CPed::SaveWeaponAndSelectUnarmed() {
+void CPed::SaveWeaponAndSelectUnarmed() {
     m_nSavedWeapon = m_weapons[m_currentWeaponSlot].type;
-    return SetCurrentWeaponSlot(0);
+    SetCurrentWeaponSlot(0);
 }
 
 // 0x602940
@@ -2710,7 +2713,9 @@ bool CPed::CanWeRunAndFireWithWeapon() {
     unsigned char skill = GetWeaponSkill(type);
     int type2 = m_weapons[(int)m_currentWeaponSlot].type;
     CWeaponInfo* info = GetWeaponInfo_7771e0(type2, (char)skill);
-    return ((info->flags >> 1) & 1) != 0;
+    unsigned char result = (info->flags >> 1);
+    result &= 1;
+    return result;
 }
 
 void RequestModel_408b00(int id, int flags);   // 0x408b00

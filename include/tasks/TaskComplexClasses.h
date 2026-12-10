@@ -314,6 +314,7 @@ typedef char CTaskComplexCarDriveMission_size_check[sizeof(CTaskComplexCarDriveM
 class CTaskComplexCarDriveMissionFleeScene : public CTaskComplexCarDriveMission { // vtable 0x8a54c0
 public:
     CTaskComplexCarDriveMissionFleeScene(CVehicle* a0) : CTaskComplexCarDriveMission(a0, 0, 1, 2, 40.0f) {} // inline: rebuilt from the copy in Vfunc1
+    ~CTaskComplexCarDriveMissionFleeScene(); // deleting dtor body inlines this destructor
     int GetTaskType();
     CTask* Clone();
 };
@@ -321,6 +322,7 @@ public:
 class CTaskComplexCarDriveMissionKillPed : public CTaskComplexCarDriveMission { // vtable 0x8a54fc
 public:
     CTaskComplexCarDriveMissionKillPed(CVehicle* a0, CEntity* a1) : CTaskComplexCarDriveMission(a0, a1, 54, 3, 40.0f) {} // inline: rebuilt from the copy in Vfunc1
+    ~CTaskComplexCarDriveMissionKillPed(); // 0x4c1a50
     int GetTaskType();
     CTask* Clone();
 };
@@ -1772,7 +1774,7 @@ public:
     CTask* Clone();                              // 0x643570
     ~CTaskComplexKillPedOnFootArmed();
     int GetTaskType();
-    CTaskComplexKillPedOnFootArmed(CPed* target, int a, int b, int c, char d); // 0x641080
+    CTaskComplexKillPedOnFootArmed(CPed* target, int a, int b, int c, int d); // 0x641080; reads byte at +0x18
     bool IsPedInLeaderFiringLine(CPed* ped);                                                      // 0x641200 the ped is in its group leader's (a player's) line of fire (gta-reversed, by behaviour)
     bool LineOfSightClearForAttack(CPed* ped);                                                      // 0x641460 line of sight to the target (rechecked on a timer) (gta-reversed, by behaviour)
     CTask* CreateSubTask(int type, CPed* ped);                                          // 0x647ae0 builds the sub task of a type
@@ -2094,7 +2096,7 @@ void EndConversation(); // 0x4f0270 ends the conversation, see 0x4f00a0 (AEPedSp
 class CTaskComplexPartnerChat : public CTaskComplexPartner { // vtable 0x8bba78
 public:
     int GetTaskType();
-    CTaskComplexPartnerChat(const char* name, CPed* partner, bool b58, float f3c, char b5b, bool b74, bool b75, CVector pt); // 0x6b08c0
+    CTaskComplexPartnerChat(const char* name, CPed* partner, bool b58, float f3c, int b5b, bool b74, bool b75, CVector pt); // 0x6b08c0; reads byte at +0x18
     ~CTaskComplexPartnerChat();                                                                                                     // 0x6b0980 (deleting: 0x6b19c0)
     CTask* Clone();                                                                                                                 // 0x6b1800
     bool MakeAbortable(CPed* a, int b, CEvent* c);                                                                                    // 0x6af070
@@ -2918,7 +2920,7 @@ public:
     CTask* CreateNextSubTask(CPed* p);                                                                           // 0x67dd40
     bool MakeAbortable(CPed* a, int b, CEvent* c);                                                                // 0x67afb0
     CTask* Clone();                                                                                             // 0x67c430
-    CTaskComplexWalkRoundBuildingAttempt(char moveState, CVector* target, CVector* a, CVector* b, bool headOn); // 0x67ad30
+    CTaskComplexWalkRoundBuildingAttempt(int moveState, CVector* target, CVector* a, CVector* b, bool headOn); // 0x67ad30; stores byte at +0x48
     CTaskComplexWalkRoundBuildingAttempt(char moveState, CEntity* entity, CVector* offset, CVector* a, CVector* b,
                                          bool headOn); // 0x67ae30
     ~CTaskComplexWalkRoundBuildingAttempt();
@@ -2950,7 +2952,7 @@ class CTaskComplexWalkRoundCar : public CTaskComplex { // vtable 0x8ba414
 public:
     CTaskComplexWalkRoundCar(char moveState, CVector* target, CVehicle* car,
                              bool adjustTarget, unsigned char side); // 0x67a7e0
-    void SetCar(CVehicle* car, unsigned char side);                  // 0x67a8c0
+    void SetCar(CVehicle* car, int side);                            // 0x67a8c0; reads only the low byte
     CTask* FollowRoute(CPed* ped);                                   // 0x67a900
     float BuildRoute(CPed* ped);                                     // 0x67ab70
     float BuildUprightRoute(CPed* ped);                              // 0x67d9f0

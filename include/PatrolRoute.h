@@ -16,7 +16,7 @@ public:
         void Func_6966f0(char* source);       // 0x6966f0 both names copied (another out-of-line copy of CopyFrom)
         char* GetName();                         // 0x690ae0 returns name
         char* GetName2();                        // 0x690af0 returns name2
-        bool Equals(const PointInfo* o); // 0x690a00 both names equal
+        int Equals(const PointInfo* o); // 0x690a00 both names equal (full EAX result)
         bool IsEmpty();                      // 0x690aa0 no anim name
         bool Func_690a80(const PointInfo* o); // 0x690a80 not equal (Equals, negated)
         char name[0x18];                     // +0x0

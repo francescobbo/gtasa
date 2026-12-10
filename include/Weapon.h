@@ -22,8 +22,8 @@ struct CWeaponInfo {
     float Func_625970(bool duck);                // 0x625970 duck ? +0x4c : +0x40
     float Func_6259a0(bool duck);                // 0x6259a0 duck ? +0x50 : +0x44 (CWeaponInfoView_625970 in Tasks/TaskTypes/TaskComplexKillPedOnFoot.cpp calls it on a weapon info)
     int GetCrouchReloadAnimationID();                           // 0x6b2350 anim 0xe3 when flags 0x1000 and 0x2000 are set, else 0 (gta-reversed, by behaviour)
-    unsigned short Func_76d590(unsigned char a); // 0x76d590 reload sound time 1 (ms)  (from WeaponProjectiles.cpp)
-    unsigned short Func_76d5c0(unsigned char a); // 0x76d5c0 reload sound time 2  (from WeaponProjectiles.cpp)
+    unsigned int Func_76d590(unsigned char a); // 0x76d590 reload sound time 1 (ms)  (from WeaponProjectiles.cpp)
+    unsigned int Func_76d5c0(unsigned char a); // 0x76d5c0 reload sound time 2  (from WeaponProjectiles.cpp)
     void Func_76d5f0(char v);                    // 0x76d5f0 bit 4 of the byte at +0x25 (byte 1 of m_vecFireOffset.x) set from v (no caller)
     int GetWeaponReloadTime();                           // 0x777310 reload time  (from WeaponProjectiles.cpp) (gta-reversed, by behaviour)
     float Func_619750(bool duck);                // 0x619750 the aim offset record's (+0x6c, 0xd162e8) x: +0x8 ducking, else +0x0
@@ -86,6 +86,7 @@ public:
     bool TakePhotograph(CPed* owner, CVector* ent);                                                                             // 0x76f190 (from WeaponProjectiles.cpp; ret 8, `this` unused)
     char FireM16_1stPerson(CEntity* owner);                                                                                        // 0x774e80 (from WeaponProjectiles.cpp; ret 4)
     void DoBulletImpact(CEntity* owner, CEntity* victim, CVector* start, CVector* end, CColPoint* cp, int incremental); // 0x76e1d0 (ret 0x18; re3 name, by behaviour: damage, blood, sparks, sounds of one hit)
+    void Func_76fb50(CVector start, CVector end, CVehicle* vehicle, CPed* owner); // 0x76fb50 weapon in ECX, ret 0x20
     void Shutdown();                                                                                              // 0x76d690 drops the weapon: model refs released, slot cleared
     void Reload(CPed* ped);                                                                                              // 0x76dc60 fills the clip from the total (clip size at the ped's skill)
     bool Func_76dcb0();                                                                                                  // 0x76dcb0 the weapon info (skill 1) +0 is 0

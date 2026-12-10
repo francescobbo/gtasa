@@ -47,13 +47,17 @@ void SetupTagAtomic(RpAtomic* atomic); // 0x4a3290
 void CAtomicModelInfo::SetAtomic(RpAtomic* atomicArg) {
     RwObject*& atomic = m_pRwObject;
     if (atomic) {
-        int* fx = *RWPLUGINOFFSET(int*, ((RpAtomic*)atomic)->geometry, gC2dEffectPluginOffset);
-        m_n2dfxCount -= fx ? (char)*fx : 0;
+        RpGeometry* geometry = ((RpAtomic*)atomic)->geometry;
+        m_n2dfxCount -= *RWPLUGINOFFSET(int*, geometry, gC2dEffectPluginOffset)
+                            ? **RWPLUGINOFFSET(int*, geometry, gC2dEffectPluginOffset)
+                            : 0;
     }
     RpAtomic* a = atomicArg;
     atomic = &a->object;
-    int* fx = *RWPLUGINOFFSET(int*, (a)->geometry, gC2dEffectPluginOffset);
-    m_n2dfxCount += fx ? (char)*fx : 0;
+    RpGeometry* geometry = a->geometry;
+    m_n2dfxCount += *RWPLUGINOFFSET(int*, geometry, gC2dEffectPluginOffset)
+                        ? **RWPLUGINOFFSET(int*, geometry, gC2dEffectPluginOffset)
+                        : 0;
     AddTexDictionaryRef();
     if (GetAnimFileIndex() != -1)
         CAnimManager::AddAnimBlockRef(GetAnimFileIndex());
@@ -63,10 +67,9 @@ void CAtomicModelInfo::SetAtomic(RpAtomic* atomicArg) {
         SetupMatFxAtomic(a, 0);
 
     unsigned short f = m_nFlags;
-    if (!(f & 0x8000) && (f & 0x7800) == 0x3000) {
+    if (!(f & 0x8000) && (f & 0x7800) == 0x3000)
         SetupTagAtomic(a);
-        m_nFlags |= 1;
-    }
+    m_nFlags |= 1;
 }
 
 // 0x4ce3d0 target: ?Init@CAtomicModelInfo@@UAEXXZ
