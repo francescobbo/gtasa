@@ -4418,6 +4418,14 @@ LAB_0051ee24:
     return;
 }
 
+#ifdef GTA_PORT
+// 0x5b3220 under its by-pointer view (the exe build resolves it by address; the port needs a definition)
+CVector* CrossProductPtr(CVector* out, const CVector* a, const CVector* b) {
+    *out = CrossProduct(*a, *b);
+    return out;
+}
+#endif
+
 // 0x51ee50
 unsigned int CCam::Process_WheelCam(CVector*, float, float, float) {
     CCam* param_1 = this;
