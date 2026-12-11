@@ -63,7 +63,6 @@ extern float gFlatTyreRollOff;                           // 0x93c08c
 extern float gSkidVolumeOffset;                          // 0xbfaf94
 extern float gRoadNoiseGrassVolumeOffset;                // 0xbfaf98
 extern float gHornDopplerFactor;                         // 0x93c230
-extern float gSirenDopplerFactor;                        // 0x93c234
 extern float gHornVolumeReduction;                       // 0x93c238
 extern float gDummyIdleToRevGasThreshold;                // 0x93bf4c
 extern float gDummyRevToIdleGasThreshold;                // 0x93bf50

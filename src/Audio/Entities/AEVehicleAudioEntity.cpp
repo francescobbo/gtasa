@@ -1,3 +1,6 @@
+#include "AEAudioEntity.h"
+#include "AEVehicleAudioParams.h"
+#include "AEVehicleAudioSettings.h"
 #include "AEAudioUtility.h"
 #include "AEAudioGameState.h"
 #include "AEAudioData.h"
@@ -7,10 +10,10 @@
 #include "AEVehicleAudioConfig.h"
 #include <windows.h>
 #include "SurfaceInfos.h"
+// Legacy SurfaceInfos int predicates are narrowed to native AL tests; its Func_577270 name denotes water (0x577270).
 #include "Pad.h"
 #include <string.h>
 #include <math.h>
-#include "AEAudioEntity.h"
 #include "AEVehicleAudioState.h"
 #include "AESound.h"
 #include "Vehicle.h"
@@ -30,6 +33,8 @@
 #include "Matrix.h"
 #include "CullZones.h"
 #include "Timer.h"
+// No outside users observed; internal linkage retains the native alias scheduling.
+static float gSirenDopplerFactor = 0.25f; // 0x93c234
 float gPlayerBicyclePreviousCrankAngle; // 0xbfb074
 // Vehicle audio entity and its emitted inline helpers.
 // Shared v3.0 layouts; original object ownership of inline helpers remains provisional.
@@ -95,12 +100,12 @@ short CAEVehicleAudioEntity::RequestBankSlot(short bank) {
             break;
         }
     }
-    int slot = freeSlot + 7;
-    AESoundManager.CancelSoundsInBankSlot(slot, 1);
-    AEAudioHardware.LoadSoundBank(bank, slot);
-    gVehicleAudioBankSlots[freeSlot].BankID = bank;
-    gVehicleAudioBankSlots[freeSlot].RefCount = 1;
-    return freeSlot + 7;
+
+    AESoundManager.CancelSoundsInBankSlot((short)freeSlot + 7, 1);
+    AEAudioHardware.LoadSoundBank(bank, (short)freeSlot + 7);
+    gVehicleAudioBankSlots[(short)freeSlot].BankID = bank;
+    gVehicleAudioBankSlots[(short)freeSlot].RefCount = 1;
+    return (short)freeSlot + 7;
 }
 
 // 0x500700
@@ -621,13 +626,15 @@ void CAEVehicleAudioEntity::PlaySkidSound(short sfx, float speed, float vol) {
     CAESound unused;
     vol = m_EventVolume + vol;
     if (m_SurfaceSoundType == sfx) {
-        sfx = -1;
-        if (m_SurfaceSoundType != sfx) {
-            CVector* p = GetVehicleAudioPosition(m_Entity);
-            m_twinLoop.UpdateTwinLoopSound(*p, vol, speed);
-        }
+        if (m_SurfaceSoundType == -1)
+            return;
+        CVector* p = GetVehicleAudioPosition(m_Entity);
+        m_twinLoop.UpdateTwinLoopSound(*p, vol, speed);
+        return;
     } else {
-        if (m_twinLoop.m_IsInUse)
+        // Keep the native halfword load distinct from the comparison.
+        short active = m_twinLoop.m_IsInUse;
+        if (active)
             m_twinLoop.StopSoundAndForget();
         m_SurfaceSoundType = sfx;
         if (sfx != -1) {
@@ -639,15 +646,21 @@ void CAEVehicleAudioEntity::PlaySkidSound(short sfx, float speed, float vol) {
 }
 
 // a looped bank 0x13 sound kept in slot/sound (+0x15c/+0x160, +0x164/+0x168): restarted on a new sfx
-__forceinline void UpdateVehicleLoopSound(CAEVehicleAudioEntity* self, short& soundType, CAESound*& cur, short sfx, float speed,
+__forceinline void UpdateVehicleLoopSound(CAEVehicleAudioEntity* self, short& soundType, CAESound*& cur, short sfx,
+    float speed,
                                           float vol, const float& a18) {
     CAESound s;
     vol = self->m_EventVolume + vol;
     if (soundType == sfx) {
-        if (-1 != soundType && cur) {
-            cur->m_Speed = speed;
-            cur->m_Volume = vol;
-        }
+        if (soundType == -1)
+            return;
+        CAESound* playing = cur;
+        if (!playing)
+            return;
+        playing->m_Speed = speed;
+        playing = cur;
+        playing->m_Volume = vol;
+        return;
     } else {
         if (cur) {
             cur->SetFlags(4, 0);
@@ -655,7 +668,9 @@ __forceinline void UpdateVehicleLoopSound(CAEVehicleAudioEntity* self, short& so
             cur = 0;
         }
         soundType = sfx;
-        if (-1 != sfx) {
+        if (sfx == -1)
+            return;
+        {
             CVector* p = GetVehicleAudioPosition(self->m_Entity);
             s.Initialise(0x13, sfx, self, *p, 0.0f, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
             s.m_Volume = vol;
@@ -671,38 +686,49 @@ void CAEVehicleAudioEntity::PlayRoadNoiseSound(short sfx, float speed, float vol
 // 0x504310
 void CAEVehicleAudioEntity::PlayFlatTyreSound(short sfx, float speed, float vol) { UpdateVehicleLoopSound(this, m_FlatTireSoundType, m_FlatTireSound, sfx, speed, vol, gFlatTyreRollOff); }
 
-// skid / wheel spin on wet or soft ground: sfx 0x15 / 0x16 by the surface under the vehicle (+0xba)
+// Road-contact loop: the surface selects sfx 0x15 / 0x16; camera separation controls pitch.
 // 0x504770
 void CAEVehicleAudioEntity::ProcessVehicleRoadNoise(tVehicleAudioParams* params) {
     float vol = -100.0f, speed = 1.0f;
     short sfx = -1;
-    CVehicle* v = params->Vehicle;
     char on;
-    if (params->BaseVehicleType == 0)
-        on = (char)((CAutomobile*)v)->m_nNumContactWheels;
-    else if (params->BaseVehicleType == 9)
-        on = (char)((CBike*)v)->m_nNoOfContactWheels;
-    else
-        on = 4;
-    short model = v->m_modelIndex;
-    bool always = model == 0x1b3 || model == 0x1c2 || model == 0x248 || model == 0x24f;
+    switch (params->BaseVehicleType) {
+    case 0: on = (char)((CAutomobile*)params->Vehicle)->m_nNumContactWheels; break;
+    case 9: on = (char)((CBike*)params->Vehicle)->m_nNoOfContactWheels; break;
+    default: on = 4; break;
+    }
+    CVehicle* v = params->Vehicle;
+    bool always;
+    switch (v->m_modelIndex) {
+    case 0x1b3:
+    case 0x1c2:
+    case 0x248:
+    case 0x24f:
+        always = true;
+        break;
+    default:
+        always = false;
+        break;
+    }
     if ((always || params->Transmission) && on) {
         float f = fabsf(params->Speed);
-        if (0.0f < f) {
-            f = f + f;
-            if (1.0f < f)
-                f = 1.0f;
-            float r = sqrtf(f) / gRoadNoiseSpeedDivisor;
-            if (r < 1.0f)
-                r = 1.0f;
-            speed = (float)(r * 0.5 + 0.75);
+        if (f > 0.0f) {
+            float volumeRatio = 1.0f < f + f ? 1.0f : f + f;
+            CVector* cameraPosition = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
+            const CVector& separation = *GetVehicleAudioPosition(m_Entity) - *cameraPosition;
+            float range = separation.Magnitude();
+            float halfRange = (range / gRoadNoiseSpeedDivisor < 1.0f ? 1.0f : range / gRoadNoiseSpeedDivisor) * 0.5;
+            speed = (float)(halfRange + 0.75);
             unsigned char surf = (unsigned char)(char)v->m_nContactSurface;
             float base;
-            if (gSurfaceInfos.IsAudioGrass(surf) || gSurfaceInfos.IsAudioLongGrass((unsigned char)(char)params->Vehicle->m_nContactSurface)) {
+            if ((char)gSurfaceInfos.IsAudioGrass(surf) || (char)gSurfaceInfos.IsAudioLongGrass(params->Vehicle->m_nContactSurface))
+                {
                 speed = gRoadNoiseGrassSpeedFactor * speed;
-                base = gRoadNoiseGrassVolumeOffset + gRoadNoiseBaseVolume;
+                base = gRoadNoiseBaseVolume + gRoadNoiseGrassVolumeOffset;
                 sfx = 0x15;
-            } else if (gSurfaceInfos.IsAudioGravel((unsigned char)(char)params->Vehicle->m_nContactSurface) || gSurfaceInfos.IsAudioSand((unsigned char)(char)params->Vehicle->m_nContactSurface) || gSurfaceInfos.Func_577270((unsigned char)(char)params->Vehicle->m_nContactSurface)) {
+            } else if ((char)gSurfaceInfos.IsAudioGravel(params->Vehicle->m_nContactSurface) ||
+                (char)gSurfaceInfos.IsAudioSand(params->Vehicle->m_nContactSurface) ||
+                (char)gSurfaceInfos.Func_577270(params->Vehicle->m_nContactSurface)) {
                 sfx = 0x16;
                 speed = gRoadNoiseWetSpeedFactor * speed;
                 base = gRoadNoiseWetVolumeOffset + gRoadNoiseBaseVolume;
@@ -710,8 +736,8 @@ void CAEVehicleAudioEntity::ProcessVehicleRoadNoise(tVehicleAudioParams* params)
                 base = gRoadNoiseBaseVolume;
                 sfx = 0x15;
             }
-            if (8.0e-5f < f)
-                vol = (float)(AudioLog10(f) * 20.0 + base);
+            if (volumeRatio > 8.0e-5f)
+                vol = (float)(AudioLog10(volumeRatio) * 20.0 + base);
         }
     }
     PlayRoadNoiseSound(sfx, speed, vol);
@@ -721,51 +747,46 @@ void CAEVehicleAudioEntity::ProcessVehicleRoadNoise(tVehicleAudioParams* params)
 // 0x5045c0
 void CAEVehicleAudioEntity::ProcessVehicleFlatTyre(tVehicleAudioParams* params) {
     float vol = -100.0f;
-    bool hit = false;
+    float speed;
+    short sfx;
+    // Shared success and playback tails retain the original loop layout for matching.
     switch (m_AuSettings.VehicleAudioType) {
-        case 0:
-            for (unsigned char w = 0; w < 4; w++)
-                if (((CAutomobile*)params->Vehicle)->m_damageManager.GetWheelStatus(w) == 1 && !(((CAutomobile*)params->Vehicle)->m_WheelCounts[w] <= 0.0f)) {
-                    hit = true;
-                    break;
-                }
+    case 9:
+        if (params->Vehicle->m_modelIndex != 0x1c9)
             break;
-        case 1:
-        case 2:
-            for (unsigned char w = 0; w < 2; w++)
-                if (((CBike*)params->Vehicle)->m_wheelStatus[w] == 1 && 0.0f < ((CBike*)params->Vehicle)->m_contactTime[w]) {
-                    hit = true;
-                    break;
-                }
-            break;
-        case 3:
-        case 4:
-        case 5:
-        case 6:
-        case 7:
-        case 8:
-            break;
-        case 9:
-            if (params->Vehicle->m_modelIndex == 0x1c9)
-                for (unsigned char w = 0; w < 4; w++)
-                    if (((CAutomobile*)params->Vehicle)->m_damageManager.GetWheelStatus(w) == 1 && ((CAutomobile*)params->Vehicle)->m_WheelCounts[w] > 0.0f) {
-                        hit = true;
-                        break;
-                    }
-            break;
+        for (unsigned char w = 0; w < 4; w++)
+            if (((CAutomobile*)params->Vehicle)->m_damageManager.GetWheelStatus(w) == 1 &&
+                ((CAutomobile*)params->Vehicle)->m_WheelCounts[w] > 0.0f)
+                goto flatTyre;
+        break;
+    case 0:
+        for (unsigned char w = 0; w < 4; w++)
+            if (((CAutomobile*)params->Vehicle)->m_damageManager.GetWheelStatus(w) == 1 &&
+                ((CAutomobile*)params->Vehicle)->m_WheelCounts[w] > 0.0f)
+                goto flatTyre;
+        break;
+    case 1:
+    case 2:
+        for (unsigned char w = 0; w < 2; w++)
+            if (((CBike*)params->Vehicle)->m_wheelStatus[w] == 1 &&
+                ((CBike*)params->Vehicle)->m_contactTime[w] > 0.0f)
+                goto flatTyre;
+        break;
     }
-    // one PlayFlatTyreSound call for both cases (the original has one call site): no hit = sfx -1, silent
-    short sfx = -1;
-    float speed = 1.0f;
-    if (hit) {
-        sfx = 4;
-        float f = (float)(fabsf(params->Speed) / (params->Transmission->m_MaxVelocity * 0.30000001192092896));
-        if (1.0f < f)
-            f = 1.0f;
+    vol = -100.0f;
+    sfx = -1;
+    speed = 1.0f;
+    goto play;
+flatTyre:
+    {
+        double ratio = fabsf(params->Speed) / (params->Transmission->m_MaxVelocity * (double)0.3f);
+        float f = 1.0f < ratio ? 1.0f : ratio;
         speed = f * gFlatTyreSpeedFactor + 1.0f;
-        if (0.0f < f)
+        sfx = 4;
+        if (f > 0.0f)
             vol = (float)(AudioLog10(f) * 20.0 + gFlatTyreBaseVolume);
     }
+play:
     PlayFlatTyreSound(sfx, speed, vol);
 }
 
@@ -843,12 +864,12 @@ void CAEVehicleAudioEntity::ProcessVehicleSkidding(tVehicleAudioParams* params) 
                 speedOut = gSkidBmxSpeedFactor * sum + gSkidBmxBaseSpeed;
                 base = gSkidBmxBaseVolume;
             } else {
-                unsigned char surf = (unsigned char)(char)params->Vehicle->m_nContactSurface;
-                if (gSurfaceInfos.IsAudioGrass(surf) || gSurfaceInfos.IsAudioLongGrass((unsigned char)(char)params->Vehicle->m_nContactSurface)) {
+                unsigned char surf = params->Vehicle->m_nContactSurface;
+                if ((char)gSurfaceInfos.IsAudioGrass(surf) || (char)gSurfaceInfos.IsAudioLongGrass(params->Vehicle->m_nContactSurface)) {
                     sfx = 6;
                     speedOut = gSkidGrassBaseSpeed + sum * gSkidGrassSpeedFactor;
                     base = -12.0f;
-                } else if (gSurfaceInfos.IsAudioGravel((unsigned char)(char)params->Vehicle->m_nContactSurface) || gSurfaceInfos.IsAudioSand((unsigned char)(char)params->Vehicle->m_nContactSurface) || gSurfaceInfos.Func_577270((unsigned char)(char)params->Vehicle->m_nContactSurface)) {
+                } else if ((char)gSurfaceInfos.IsAudioGravel(params->Vehicle->m_nContactSurface) || (char)gSurfaceInfos.IsAudioSand(params->Vehicle->m_nContactSurface) || (char)gSurfaceInfos.Func_577270(params->Vehicle->m_nContactSurface)) {
                     sfx = 8;
                     speedOut = gSkidWetBaseSpeed + sum * gSkidWetSpeedFactor;
                     base = -9.0f;
@@ -902,34 +923,25 @@ static inline void StopVehicleLoopSound(CAESound*& s) {
         s = 0;
     }
 }
-static __forceinline float GetVehicleAccelerationRatio(tVehicleAudioParams* params) {
-    if (!params->Transmission)
-        return 0.0f;
-    float f = fabsf(params->Speed / params->Transmission->m_MaxVelocity);
-    float c = f;
-    if (1.0f < f)
-        c = 1.0f;
-    if (c < 0.0)
-        return 0.0f;
-    if (1.0f < f)
-        f = 1.0f;
-    return f;
-}
-
 // the engine damage sounds by the health (+0x4c0) and the flag +0x42b bit 6: slot 9 (bank 0x8f) and
 // slot 10 (bank 0x8a)
 // 0x506a50
 void CAEVehicleAudioEntity::ProcessEngineDamage(tVehicleAudioParams* params) {
-    float h = params->Vehicle->m_fHealth;
     bool a, b;
-    if (h < 250.0) {
+    if (params->Vehicle->m_fHealth < 250.0) {
         a = true;
         b = true;
-    } else if (h < 390.0f) {
+    } else if (params->Vehicle->m_fHealth < 390.0f) {
         a = true;
         b = true;
+    } else if (params->Vehicle->m_fHealth < 460.0) {
+        a = true;
+        b = false;
+    } else if (params->Vehicle->m_fHealth < 650.0f) {
+        a = true;
+        b = false;
     } else {
-        a = h < 460.0 ? true : h < 650.0f;
+        a = false;
         b = false;
     }
     if (((CVehicle*)m_Entity)->m_vehicleFlagBytes[3] & 0x40) {
@@ -938,17 +950,24 @@ void CAEVehicleAudioEntity::ProcessEngineDamage(tVehicleAudioParams* params) {
     }
     if (m_AuSettings.VehicleAudioType)
         b = false;
-    float f = GetVehicleAccelerationRatio(params);
-    bool skip = false;
-    if (!m_IsWreckedVehicle) {
-        if (a) {
-            UpdateGenericVehicleSound(9, 5, 0x8f, 0x1c, f * gEngineDamagePrimarySpeedRange + gEngineDamagePrimaryBaseSpeed, gEngineDamagePrimaryVolumeRange * f + gEngineDamagePrimaryBaseVolume, gEngineDamagePrimaryRollOff);
-            skip = true;
-        }
+    float f;
+    if (params->Transmission) {
+        float quotient = params->Speed / params->Transmission->m_MaxVelocity;
+        float absolute = (float)fabs((double)quotient);
+        float min = 1.0f < absolute ? 1.0f : absolute;
+        f = 0.0 > min ? 0.0f : (1.0f < absolute ? 1.0f : absolute);
     } else
+        f = 0.0f;
+    // Keep the shared stop/secondary tail in the native branch order for matching.
+    if (m_IsWreckedVehicle)
         b = false;
-    if (!skip)
-        StopVehicleLoopSound(m_EngineSounds[9].Sound);
+    else if (a) {
+        UpdateGenericVehicleSound(9, 5, 0x8f, 0x1c, f * gEngineDamagePrimarySpeedRange + gEngineDamagePrimaryBaseSpeed,
+            gEngineDamagePrimaryVolumeRange * f + gEngineDamagePrimaryBaseVolume, gEngineDamagePrimaryRollOff);
+        goto secondaryDamage;
+    }
+    StopVehicleLoopSound(m_EngineSounds[9].Sound);
+secondaryDamage:
     if (b && (params->Vehicle->m_vehicleFlagBytes[0] & 0x10)) {
         float vol = gEngineDamageSecondaryVolumeRange * f + gEngineDamageSecondaryBaseVolume;
         float speed = f * gEngineDamageSecondarySpeedRange + gEngineDamageSecondaryBaseSpeed;
@@ -966,37 +985,47 @@ void CAEVehicleAudioEntity::ProcessEngineDamage(tVehicleAudioParams* params) {
 // 0x506cb0
 void CAEVehicleAudioEntity::ProcessNitro(tVehicleAudioParams* params) {
     CVehicle* v = params->Vehicle;
-    if (!(v->m_nHandlingFlags & 0x80000) || !(((CAutomobile*)v)->m_fTireTemperature < 0.0f) || !(v->m_vehicleFlagBytes[0] & 0x10) || (v->m_vehicleFlagBytes[3] & 0x40)) {
-        if (m_NitroOnLastFrame) {
-            StopVehicleLoopSound(m_EngineSounds[7].Sound);
-            StopVehicleLoopSound(m_EngineSounds[8].Sound);
+    if (!(v->m_nHandlingFlags & 0x80000) || !(((CAutomobile*)v)->m_fTireTemperature < 0.0f) ||
+        !(v->m_vehicleFlagBytes[0] & 0x10) || (v->m_vehicleFlagBytes[3] & 0x40)) {
+        // Aggregate initialization keeps the native EBX zero across both cancellation calls.
+        struct { CAESound* sound; int enabled; char nitroOn; } cleared = {};
+        if (m_NitroOnLastFrame != cleared.nitroOn) {
+            if (m_EngineSounds[7].Sound != cleared.sound) {
+                m_EngineSounds[7].Sound->SetFlags(4, cleared.enabled);
+                m_EngineSounds[7].Sound->StopSound();
+                m_EngineSounds[7].Sound = cleared.sound;
+            }
+            if (m_EngineSounds[8].Sound != cleared.sound) {
+                m_EngineSounds[8].Sound->SetFlags(4, cleared.enabled);
+                m_EngineSounds[8].Sound->StopSound();
+                m_EngineSounds[8].Sound = cleared.sound;
+            }
         }
-        m_NitroOnLastFrame = 0;
+        m_NitroOnLastFrame = cleared.nitroOn;
         m_CurrentNitroRatio = -1.0f;
         return;
     }
     if (!m_NitroOnLastFrame)
         AddAudioEvent(0x66, 0.0f);
     float t = (float)(params->ThisAccel / 255.0);
-    float cur = m_CurrentNitroRatio;
-    if (cur < 0.0f) {
+    if (m_CurrentNitroRatio < 0.0f)
         m_CurrentNitroRatio = t;
-        cur = t;
-    }
-    float n;
-    if (!(cur < t)) {
-        n = cur - gNitroRatioFallStep;
-        if (!(t <= n))
+    double n;
+    if (m_CurrentNitroRatio <= t) {
+        n = m_CurrentNitroRatio + gNitroRatioRiseStep;
+        if (n > t)
             n = t;
     } else {
-        n = cur + gNitroRatioRiseStep;
-        if (!(n <= t))
+        n = m_CurrentNitroRatio - gNitroRatioFallStep;
+        if (n < t)
             n = t;
     }
-    m_CurrentNitroRatio = n;
-    float v2 = gNitroSecondarySpeedRange * n + gNitroSecondaryBaseSpeed;
-    float s2 = gNitroSecondaryVolumeRange * n + gNitroSecondaryBaseVolume;
-    UpdateGenericVehicleSound(7, 5, 0x8f, 10, n * gNitroPrimarySpeedRange + gNitroPrimaryBaseSpeed, gNitroPrimaryVolumeRange * n + gNitroPrimaryBaseVolume, 3.0f);
+    float ratio = (float)n;
+    m_CurrentNitroRatio = ratio;
+    float v2 = gNitroSecondarySpeedRange * ratio + gNitroSecondaryBaseSpeed;
+    float s2 = gNitroSecondaryVolumeRange * ratio + gNitroSecondaryBaseVolume;
+    UpdateGenericVehicleSound(7, 5, 0x8f, 10, ratio * gNitroPrimarySpeedRange + gNitroPrimaryBaseSpeed,
+        gNitroPrimaryVolumeRange * ratio + gNitroPrimaryBaseVolume, 3.0f);
     UpdateGenericVehicleSound(8, 0x13, 0x8a, 0x1a, v2, s2, 3.0f);
     m_NitroOnLastFrame = 1;
 }
@@ -1020,84 +1049,87 @@ void CAEVehicleAudioEntity::ProcessMovingParts(tVehicleAudioParams* params) {
     if (m != 0x1bb && m != 0x1e6 && m != 0x196 && m != 0x20c && m != 0x250 && m != 0x212)
         return;
     float d = (float)((int)((CAutomobile*)v)->m_wMiscComponentAngle - (int)((CAutomobile*)v)->m_wMiscComponentAnglePrev) / gMovingPartAngleDivisor;
-    float a = GetAbsoluteAudioValue(d);
-    if (m_MovingPartSmoothedSpeed < a)
+    float a = fabsf(d);
+    // Keep the first min separate and mutate its input to preserve native float staging.
+    float minimum = 1.0f < a ? 1.0f : a;
+    if (0.0 > minimum)
+        a = 0.0f;
+    else
+        a = 1.0f < a ? 1.0f : a;
+    if (a > m_MovingPartSmoothedSpeed)
         m_MovingPartSmoothedSpeed = m_MovingPartSmoothedSpeed + gMovingPartSpeedRiseStep > a ? a : m_MovingPartSmoothedSpeed + gMovingPartSpeedRiseStep;
     else
         m_MovingPartSmoothedSpeed = m_MovingPartSmoothedSpeed - gMovingPartSpeedFallStep < a ? a : m_MovingPartSmoothedSpeed - gMovingPartSpeedFallStep;
     short slot, bank, sfx;
-    double db;
     float vol, speed;
     switch (params->Vehicle->m_modelIndex) {
-        case 0x196:
-            slot = 0x13;
-            bank = 0x8a;
-            sfx = 0xf;
-            if (0.0f < d) {
-                speed = gDumperMovingPartPositiveSpeed;
-                db = AudioLog10(m_MovingPartSmoothedSpeed) * 20.0 + gDumperMovingPartPositiveVolume;
-            } else {
-                speed = gDumperMovingPartNegativeSpeed;
-                db = AudioLog10(m_MovingPartSmoothedSpeed) * 20.0 + gDumperMovingPartNegativeVolume;
-            }
-            break;
         case 0x1bb:
             slot = 0x13;
             bank = 0x8a;
             sfx = 0xf;
-            if (0.0f < d) {
+            if (d > 0.0f) {
                 speed = gPackerMovingPartPositiveSpeed;
-                db = AudioLog10(m_MovingPartSmoothedSpeed) * 20.0 + gPackerMovingPartPositiveVolume;
+                vol = AudioLog10(m_MovingPartSmoothedSpeed) * 20.0 + gPackerMovingPartPositiveVolume;
             } else {
                 speed = gPackerMovingPartNegativeSpeed;
-                db = AudioLog10(m_MovingPartSmoothedSpeed) * 20.0 + gPackerMovingPartNegativeVolume;
+                vol = AudioLog10(m_MovingPartSmoothedSpeed) * 20.0 + gPackerMovingPartNegativeVolume;
             }
             break;
         case 0x1e6:
             slot = 0x13;
             bank = 0x8a;
             sfx = 0xf;
-            if (0.0f < d) {
+            if (d > 0.0f) {
                 speed = gDozerMovingPartPositiveSpeed;
-                db = AudioLog10(m_MovingPartSmoothedSpeed) * 20.0 + gDozerMovingPartPositiveVolume;
+                vol = AudioLog10(m_MovingPartSmoothedSpeed) * 20.0 + gDozerMovingPartPositiveVolume;
             } else {
                 speed = gDozerMovingPartNegativeSpeed;
-                db = AudioLog10(m_MovingPartSmoothedSpeed) * 20.0 + gDozerMovingPartNegativeVolume;
+                vol = AudioLog10(m_MovingPartSmoothedSpeed) * 20.0 + gDozerMovingPartNegativeVolume;
             }
             break;
-        case 0x212:
-            slot = m_DummySlot;
-            bank = 0x39;
-            sfx = 2;
-            if (0.0f < d) {
-                speed = gForkliftMovingPartPositiveSpeed;
-                db = AudioLog10(m_MovingPartSmoothedSpeed) * 20.0 + gForkliftMovingPartPositiveVolume;
+        case 0x196:
+            slot = 0x13;
+            bank = 0x8a;
+            sfx = 0xf;
+            if (d > 0.0f) {
+                speed = gDumperMovingPartPositiveSpeed;
+                vol = AudioLog10(m_MovingPartSmoothedSpeed) * 20.0 + gDumperMovingPartPositiveVolume;
             } else {
-                speed = gForkliftMovingPartNegativeSpeed;
-                db = AudioLog10(m_MovingPartSmoothedSpeed) * 20.0 + gForkliftMovingPartNegativeVolume;
+                speed = gDumperMovingPartNegativeSpeed;
+                vol = AudioLog10(m_MovingPartSmoothedSpeed) * 20.0 + gDumperMovingPartNegativeVolume;
             }
             break;
         case 0x250:
             slot = 0x13;
             bank = 0x8a;
             sfx = 0xf;
-            if (0.0f < d) {
+            if (d > 0.0f) {
                 speed = gAndromadaMovingPartPositiveSpeed;
-                db = AudioLog10(m_MovingPartSmoothedSpeed) * 20.0 + gAndromadaMovingPartPositiveVolume;
+                vol = AudioLog10(m_MovingPartSmoothedSpeed) * 20.0 + gAndromadaMovingPartPositiveVolume;
             } else {
                 speed = gAndromadaMovingPartNegativeSpeed;
-                db = AudioLog10(m_MovingPartSmoothedSpeed) * 20.0 + gAndromadaMovingPartNegativeVolume;
+                vol = AudioLog10(m_MovingPartSmoothedSpeed) * 20.0 + gAndromadaMovingPartNegativeVolume;
+            }
+            break;
+        case 0x212:
+            slot = m_DummySlot;
+            bank = 0x39;
+            sfx = 2;
+            if (d > 0.0f) {
+                speed = gForkliftMovingPartPositiveSpeed;
+                vol = AudioLog10(m_MovingPartSmoothedSpeed) * 20.0 + gForkliftMovingPartPositiveVolume;
+            } else {
+                speed = gForkliftMovingPartNegativeSpeed;
+                vol = AudioLog10(m_MovingPartSmoothedSpeed) * 20.0 + gForkliftMovingPartNegativeVolume;
             }
             break;
         default:
             return; // 0x20c too (sic: let through by the first test, no case)
     }
-    vol = (float)db;
-    if (vol <= -100.0) {
+    if (vol > -100.0)
+        UpdateGenericVehicleSound(0xb, slot, bank, sfx, speed, vol, 1.5f);
+    else
         StopVehicleLoopSound(m_EngineSounds[11].Sound);
-        return;
-    }
-    UpdateGenericVehicleSound(0xb, slot, bank, sfx, speed, vol, 1.5f);
 }
 
 // the engine twin loop of bank 0x28 slot +0xde (when loaded), as 0x504060
@@ -1125,21 +1157,9 @@ void CAEVehicleAudioEntity::PlayTrainBrakeSound(int sfx, float speed, float vol)
     }
 }
 
-static inline float ClampAudioRatio(float f) {
-    if (1.0f <= f)
-        return 1.0f;
-    if (0.0f <= f)
-        return f;
-    return 0.0f;
-}
-static inline float AdjustEngineVolumeForPedState(CAEVehicleAudioEntity* self, float v) {
-    CVehicle* veh = (CVehicle*)self->m_Entity;
-    if (veh->m_vehicleFlagBytes[3] & 0x40)
-        v = v - gEngineUnderwaterVolumeReduction;
-    if (veh->m_pVehicleBeingTowed)
-        v = gEngineTowedVolumeOffset + v;
-    return v;
-}
+// Preserve repeated min/max expressions: storing the ratio first changes x87 comparisons.
+#define CLAMP_DUMMY_ENGINE_RATIO(value) \
+    (((value) < 1.0 ? (value) : 1.0) < 0.0 ? 0.0 : ((value) < 1.0 ? (value) : 1.0))
 
 // the gas-off engine loop's volume / speed (0x500d00) for the gas pedal a and the fade b
 // 0x500be0
@@ -1148,60 +1168,87 @@ float CAEVehicleAudioEntity::GetVolumeForDummyIdle(float a, float b) {
         b = (float)(gDummyIdleMinVolume - 30.0);
         return b;
     }
-    double x = a / gDummyIdleToRevGasThreshold;
-    a = x < 1.0 ? (x < 0.0 ? 0.0 : x) : 1.0;
+    a = CLAMP_DUMMY_ENGINE_RATIO(a / gDummyIdleToRevGasThreshold);
     a = a * gDummyIdleVolumeRange + gDummyIdleMinVolume;
+    float fade = b;
+    // Keep the result in the original parameter slot for matching.
+    float& result = b;
     if (m_State == VEHICLE_ENGINE_DUMMY_CRUISE) {
-        b = GetPiecewiseLinear(b, 5, gDummyIdleVolumeCurve);
-        b = AudioLog10(b) * 20.0;
-    } else if (0.99 < b)
-        b = 0.0f;
+        fade = GetPiecewiseLinear(fade, 5, gDummyIdleVolumeCurve);
+        fade = AudioLog10(fade) * 20.0;
+    } else if ((double)0.99f < fade)
+        fade = 0.0f;
     else
-        b = AudioLog10(b) * 10.0;
-    a = AdjustEngineVolumeForPedState(this, a);
-    return b + a + m_AuSettings.EngineVolumeOffset;
+        fade = AudioLog10(fade) * 10.0;
+    if (((CVehicle*)m_Entity)->m_vehicleFlagBytes[3] & 0x40)
+        a -= gEngineUnderwaterVolumeReduction;
+    if (((CVehicle*)m_Entity)->m_pVehicleBeingTowed)
+        a = gEngineTowedVolumeOffset + a;
+    result = fade + a + m_AuSettings.EngineVolumeOffset;
+    return result;
 }
 
 // 0x500d00
 float CAEVehicleAudioEntity::GetFrequencyForDummyIdle(float a, float b) {
     if (m_Entity->m_modelIndex == 0x1c9)
         return 1.0f;
-    double x = a / gDummyIdleToRevGasThreshold;
-    a = x < 1.0 ? (x < 0.0 ? 0.0 : x) : 1.0;
+    a = CLAMP_DUMMY_ENGINE_RATIO(a / gDummyIdleToRevGasThreshold);
     a = a * gDummyIdleFrequencyRange + gDummyIdleMinFrequency;
+    float fade = b;
     if (m_State == VEHICLE_ENGINE_DUMMY_CRUISE)
-        b = GetPiecewiseLinear(b, 5, gDummyIdleFrequencyCurve);
+        fade = GetPiecewiseLinear(fade, 5, gDummyIdleFrequencyCurve);
     else
-        b = 1.0f;
+        fade = 1.0f;
     if (((CVehicle*)m_Entity)->m_vehicleFlagBytes[3] & 0x40)
         a = gEngineUnderwaterSpeedFactor * a;
-    return a * b;
+    return a * fade;
 }
 
 // the gas-on engine loop's volume / speed (0x500ed0)
 // 0x500dc0
 float CAEVehicleAudioEntity::GetVolumeForDummyRev(float a, float b) {
-    float v = ClampAudioRatio((a - gDummyRevToIdleGasThreshold) / (1.0f - gDummyRevToIdleGasThreshold)) * gDummyRevVolumeRange + gDummyRevMinVolume;
-    double d;
+    a = CLAMP_DUMMY_ENGINE_RATIO((a - gDummyRevToIdleGasThreshold) / (1.0f - gDummyRevToIdleGasThreshold));
+    a = a * gDummyRevVolumeRange + gDummyRevMinVolume;
+    float fade = b;
+    // Keep the result in the original parameter slot for matching.
+    float& result = b;
     if (m_State == VEHICLE_ENGINE_DUMMY_CRUISE) {
-        if (0.99 < b)
-            d = 0.0;
-        else
-            d = AudioLog10(GetPiecewiseLinear(b, 5, gDummyRevVolumeCurve)) * 20.0;
-    } else
-        d = AudioLog10(1.0f - b) * 10.0;
-    v = AdjustEngineVolumeForPedState(this, v);
-    return (float)d + v + m_AuSettings.EngineVolumeOffset;
+        if (0.99 < fade)
+            fade = 0.0f;
+        else {
+            fade = GetPiecewiseLinear(fade, 5, gDummyRevVolumeCurve);
+            fade = AudioLog10(fade) * 20.0;
+        }
+    } else {
+        fade = 1.0f - fade;
+        fade = AudioLog10(fade) * 10.0;
+    }
+    if (((CVehicle*)m_Entity)->m_vehicleFlagBytes[3] & 0x40)
+        a -= gEngineUnderwaterVolumeReduction;
+    if (((CVehicle*)m_Entity)->m_pVehicleBeingTowed)
+        a = gEngineTowedVolumeOffset + a;
+    result = fade + a + m_AuSettings.EngineVolumeOffset;
+    return result;
 }
 
 // 0x500ed0
 float CAEVehicleAudioEntity::GetFrequencyForDummyRev(float a, float b) {
-    float v = ClampAudioRatio((a - gDummyRevToIdleGasThreshold) / (1.0f - gDummyRevToIdleGasThreshold)) * gDummyRevFrequencyRange + gDummyRevMinFrequency;
-    float k = (m_State != VEHICLE_ENGINE_DUMMY_CRUISE || 0.99 < b) ? 1.0f : GetPiecewiseLinear(b, 5, gDummyRevFrequencyCurve);
+    a = CLAMP_DUMMY_ENGINE_RATIO((a - gDummyRevToIdleGasThreshold) / (1.0f - gDummyRevToIdleGasThreshold));
+    float v = a * gDummyRevFrequencyRange + gDummyRevMinFrequency;
+    float frequencyScale;
+    if (m_State == VEHICLE_ENGINE_DUMMY_CRUISE) {
+        if (0.99 < b)
+            frequencyScale = 1.0f;
+        else
+            frequencyScale = GetPiecewiseLinear(b, 5, gDummyRevFrequencyCurve);
+    } else
+        frequencyScale = 1.0f;
     if (((CVehicle*)m_Entity)->m_vehicleFlagBytes[3] & 0x40)
         v = gEngineUnderwaterSpeedFactor * v;
-    return k * v;
+    return frequencyScale * v;
 }
+
+#undef CLAMP_DUMMY_ENGINE_RATIO
 
 // stops engine sound slot a (0..11); for slot 4 keeps where it was (+0x14e: % of the length)
 // 0x500fa0
@@ -1221,10 +1268,11 @@ void CAEVehicleAudioEntity::CancelVehicleEngineSound(unsigned short a) {
     m_ACPlayPositionLastFrame = -1;
     if (len > 0) {
         float r = (float)m_ACPlayPositionWhenStopped / (float)len;
-        float one = 1.0f;
-        float* pr = &r;
-        *pr = one > *pr ? *pr : one;
-        *pr = one < *pr ? one : (*pr < 0.0 ? 0.0f : *pr);
+        float min = r < 1.0f ? r : 1.0f;
+        if (0.0 > min)
+            r = 0.0f;
+        else
+            r = r < 1.0f ? r : 1.0f;
         m_ACPlayPercentWhenStopped = (short)(int)(r * 100.0);
         return;
     }
@@ -1245,32 +1293,29 @@ void CAEVehicleAudioEntity::UpdateVehicleEngineSound(short slot, float speed, fl
 // 0x503b00
 void CAEVehicleAudioEntity::StartVehicleEngineSound(short slot, float speed, float vol) {
     CAESound snd;
-    float sum = m_EventVolume + vol;
     int s = slot;
-    CAESound*& cur = m_EngineSounds[s].Sound;
+    CAESound* cur = m_EngineSounds[s].Sound;
     if (cur) {
+        float updateVol = m_EventVolume + vol;
         cur->m_Speed = speed;
-        cur->m_Volume = sum;
+        cur->m_Volume = updateVol;
         return;
     }
-    vol = sum;
+    vol = m_EventVolume + vol;
     short sfx;
     float a18;
-    if (s == 1) {
-        sfx = 0;
-        a18 = gEngineIdleRollOff;
-    } else if (s == 2) {
-        sfx = 1;
-        a18 = gEngineRevRollOff;
-    } else
-        return;
+    switch (s) {
+    case 1: sfx = 0; a18 = gEngineIdleRollOff; break;
+    case 2: sfx = 1; a18 = gEngineRevRollOff; break;
+    default: return;
+    }
     CVector* p = GetVehicleAudioPosition(m_Entity);
     snd.Initialise(m_DummySlot, sfx, this, *p, 0.0f, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
-    snd.m_Speed = speed;
-    snd.m_Flags = 4;
     snd.m_Volume = vol;
+    snd.m_Flags = 4;
+    snd.m_Speed = speed;
     snd.m_RollOffFactor = a18;
-    cur = AESoundManager.RequestNewSound(&snd);
+    m_EngineSounds[s].Sound = AESoundManager.RequestNewSound(&snd);
 }
 
 // 0x501c80
@@ -1302,106 +1347,99 @@ void CAEVehicleAudioEntity::GetHornState(char* out, tVehicleAudioParams* params)
 // the horn (+0x178), siren (+0x17c, +0x180 for the second tone) loops on and off
 // 0x505640
 void CAEVehicleAudioEntity::PlayHornOrSiren(char horn, char siren, char siren2, tVehicleAudioParams* params) {
-    char hornVol = gFrontendVolumes[0x60];
-    char sirenVol = gFrontendVolumes[0x61];
+    float hornVolume = (float)gFrontendVolumes[0x5f];
+    float trainHornVolume = (float)gFrontendVolumes[0x60];
+    float sirenVolume = (float)gFrontendVolumes[0x61];
     char hornSfx = m_AuSettings.HornType;
-    CAESound*& hornS = m_HornSound;
-    CAESound*& sirenS = m_SirenSound;
-    CAESound*& siren2S = m_FastSirenSound;
-    bool start = false;
-    float spd = 1.0f;
+    CVector* hornPosition;
     if (!hornSfx) {
-        if (!horn || m_IsHornOn) {
-            float v = m_HornVolume - gHornVolumeReduction;
-            if (v <= -100.0f)
-                v = -100.0f;
-            m_HornVolume = v;
-            if (hornS) {
-                if (v <= -100.0f) {
-                    hornS->StopSoundAndForget();
-                    hornS = 0;
-                } else
-                    hornS->m_Volume = v;
+        if (horn && !m_IsHornOn) {
+            if (m_HornSound) {
+                m_HornSound->StopSoundAndForget();
+                m_HornSound = 0;
             }
-        } else {
-            if (hornS) {
-                hornS->StopSoundAndForget();
-                hornS = 0;
-            }
-            m_HornVolume = (float)hornVol;
+            m_HornVolume = trainHornVolume;
             if (!AEAudioHardware.IsSoundBankLoaded(0x4a, 0x11) && !AEAudioHardware.IsSoundBankLoaded(0x8a, 0x13))
                 return;
-            CVector* p = GetVehicleAudioPosition(m_Entity);
-            m_Sound.Initialise(0x11, (short)m_AuSettings.HornType, this, *p, m_HornVolume, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
-            start = true;
-            spd = 1.0f;
+            hornPosition = GetVehicleAudioPosition(m_Entity);
+            m_Sound.Initialise(0x11, (unsigned short)(short)m_AuSettings.HornType, this, *hornPosition, m_HornVolume,
+                               1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+            m_Sound.m_Speed = 1.0f;
+            goto hornCreated; // The two horn creation paths share their property/request tail.
+        } else {
+            float volume = -100.0 < m_HornVolume - gHornVolumeReduction ? m_HornVolume - gHornVolumeReduction : -100.0;
+            m_HornVolume = volume;
+            if (m_HornSound) {
+                if (volume > -100.0) {
+                    m_HornSound->m_Volume = volume;
+                } else {
+                    m_HornSound->StopSoundAndForget();
+                    m_HornSound = 0;
+                }
+            }
         }
-    } else if (!horn) {
-        if (m_IsHornOn && hornS) {
-            hornS->StopSoundAndForget();
-            hornS = 0;
+    } else if (horn) {
+        if (!m_IsHornOn) {
+            // Preserve the two signed native tests instead of a merged unsigned range.
+            if (hornSfx <= 0 || m_AuSettings.HornType > 9)
+                return;
+            m_HornVolume = m_AuSettings.EngineVolumeOffset + hornVolume;
+            if (!AEAudioHardware.IsSoundBankLoaded(0x4a, 0x11) && !AEAudioHardware.IsSoundBankLoaded(0x8a, 0x13))
+                return;
+            if (m_HornSound)
+                return;
+            hornPosition = GetVehicleAudioPosition(m_Entity);
+            m_Sound.Initialise(0x11, (unsigned short)(short)m_AuSettings.HornType, this, *hornPosition, m_HornVolume,
+                               1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+            m_Sound.m_Speed = m_AuSettings.HornPitch;
+        hornCreated:
+            m_Sound.m_Flags = 4;
+            m_Sound.m_RollOffFactor = 2.5f;
+            m_Sound.m_Doppler = gHornDopplerFactor;
+            m_HornSound = AESoundManager.RequestNewSound(&m_Sound);
         }
-    } else if (!m_IsHornOn) {
-        if (hornSfx < 1 || hornSfx > 9)
-            return;
-        m_HornVolume = m_AuSettings.EngineVolumeOffset + (float)gFrontendVolumes[0x5f];
-        if (!AEAudioHardware.IsSoundBankLoaded(0x4a, 0x11) && !AEAudioHardware.IsSoundBankLoaded(0x8a, 0x13))
-            return;
-        if (hornS)
-            return;
-        CVector* p = GetVehicleAudioPosition(m_Entity);
-        m_Sound.Initialise(0x11, (short)m_AuSettings.HornType, this, *p, m_HornVolume, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
-        start = true;
-        spd = m_AuSettings.HornPitch;
-    }
-    if (start) {
-        m_Sound.m_Speed = spd;
-        m_Sound.m_Flags = 4;
-        m_Sound.m_RollOffFactor = 2.5f;
-        m_Sound.m_Doppler = gHornDopplerFactor;
-        hornS = AESoundManager.RequestNewSound(&m_Sound);
+    } else if (m_IsHornOn && m_HornSound) {
+        m_HornSound->StopSoundAndForget();
+        m_HornSound = 0;
     }
     bool on1 = siren && !siren2;
     bool was1 = m_IsSirenOn && !m_IsFastSirenOn;
     if (on1) {
         if (!was1) {
-            if (!AEAudioHardware.IsSoundBankLoaded(0x4a, 0x11) || sirenS)
+            if (!AEAudioHardware.IsSoundBankLoaded(0x4a, 0x11) || m_SirenSound)
                 return;
-            short bank, sfx;
             if (params->Vehicle->m_modelIndex == 0x1a7) {
                 if (!AEAudioHardware.IsSoundBankLoaded(0x4f, 0x28))
                     return;
-                bank = 0x28;
-                sfx = 3;
+                CVector* p = GetVehicleAudioPosition(m_Entity);
+                m_Sound.Initialise(0x28, 3, this, *p, sirenVolume, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
             } else {
-                bank = 0x11;
-                sfx = 10;
+                CVector* p = GetVehicleAudioPosition(m_Entity);
+                m_Sound.Initialise(0x11, 10, this, *p, sirenVolume, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
             }
-            CVector* p = GetVehicleAudioPosition(m_Entity);
-            m_Sound.Initialise(bank, sfx, this, *p, (float)sirenVol, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
             m_Sound.m_Speed = 1.0f;
             m_Sound.m_RollOffFactor = 3.0f;
             m_Sound.m_Flags = 4;
             m_Sound.m_Doppler = gSirenDopplerFactor;
-            sirenS = AESoundManager.RequestNewSound(&m_Sound);
+            m_SirenSound = AESoundManager.RequestNewSound(&m_Sound);
         }
-    } else if (was1 && sirenS) {
-        sirenS->StopSoundAndForget();
-        sirenS = 0;
+    } else if (was1 && m_SirenSound) {
+        m_SirenSound->StopSoundAndForget();
+        m_SirenSound = 0;
     }
-    if (!siren2) {
-        if (m_IsFastSirenOn && siren2S) {
-            siren2S->StopSoundAndForget();
-            siren2S = 0;
+    if (siren2) {
+        if (!m_IsFastSirenOn && AEAudioHardware.IsSoundBankLoaded(0x4a, 0x11) && !m_FastSirenSound) {
+            CVector* p = GetVehicleAudioPosition(m_Entity);
+            m_Sound.Initialise(0x11, 0xb, this, *p, sirenVolume, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+            m_Sound.m_Speed = 1.0f;
+            m_Sound.m_RollOffFactor = 3.0f;
+            m_Sound.m_Flags = 4;
+            m_Sound.m_Doppler = gSirenDopplerFactor;
+            m_FastSirenSound = AESoundManager.RequestNewSound(&m_Sound);
         }
-    } else if (!m_IsFastSirenOn && AEAudioHardware.IsSoundBankLoaded(0x4a, 0x11) && !siren2S) {
-        CVector* p = GetVehicleAudioPosition(m_Entity);
-        m_Sound.Initialise(0x11, 0xb, this, *p, (float)sirenVol, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
-        m_Sound.m_Speed = 1.0f;
-        m_Sound.m_RollOffFactor = 3.0f;
-        m_Sound.m_Flags = 4;
-        m_Sound.m_Doppler = gSirenDopplerFactor;
-        siren2S = AESoundManager.RequestNewSound(&m_Sound);
+    } else if (m_IsFastSirenOn && m_FastSirenSound) {
+        m_FastSirenSound->StopSoundAndForget();
+        m_FastSirenSound = 0;
     }
 }
 
@@ -1501,27 +1539,31 @@ __declspec(noinline)
 void CAEVehicleAudioEntity::PlayReverseSound(short sfx, float speed, float vol) {
     CAESound s;
     vol = m_EventVolume + vol;
-    CAESound*& cur = m_ReverseGearSound;
     if (m_ReverseGearSoundType == sfx) {
-        if (-1 != m_ReverseGearSoundType && cur) {
-            cur->m_Speed = speed;
-            cur->m_Volume = vol;
-        }
+        if (m_ReverseGearSoundType == -1)
+            return;
+        CAESound* cur = m_ReverseGearSound;
+        if (!cur)
+            return;
+        cur->m_Speed = speed;
+        cur = m_ReverseGearSound;
+        cur->m_Volume = vol;
+        return;
     } else {
-        if (cur) {
-            cur->SetFlags(4, 0);
-            cur->StopSound();
-            cur = 0;
+        if (m_ReverseGearSound) {
+            m_ReverseGearSound->SetFlags(4, 0);
+            m_ReverseGearSound->StopSound();
+            m_ReverseGearSound = 0;
         }
         m_ReverseGearSoundType = sfx;
-        if (sfx != -1) {
-            CVector* p = GetVehicleAudioPosition(m_Entity);
-            s.Initialise(0x13, sfx, this, *p, 0.0f, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
-            s.m_Volume = vol;
-            s.m_Speed = speed;
-            s.m_Flags = 4;
-            cur = AESoundManager.RequestNewSound(&s);
-        }
+        if (sfx == -1)
+            return;
+        CVector* p = GetVehicleAudioPosition(m_Entity);
+        s.Initialise(0x13, sfx, this, *p, 0.0f, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+        s.m_Volume = vol;
+        s.m_Speed = speed;
+        s.m_Flags = 4;
+        m_ReverseGearSound = AESoundManager.RequestNewSound(&s);
     }
 }
 
@@ -1558,43 +1600,46 @@ void CAEVehicleAudioEntity::ProcessReverseGear(tVehicleAudioParams* params) {
 // started when its bank is loaded, else updated
 // 0x505b20
 void CAEVehicleAudioEntity::UpdateBoatSound(short idx, short bankSlot, short sfx, float speed, float vol) {
-    if (m_AuSettings.VehicleAudioType == 6 || idx == 6 || m_DummySlot != -1) {
-        vol = m_EventVolume + vol;
-        CAESound*& cur = m_EngineSounds[idx].Sound;
-        if (cur) {
-            cur->m_Volume = vol;
-            cur->m_Speed = speed;
-        } else {
-            float a6 = 0.0f;
-            bool ok = true;
-            switch (idx) {
-                case 6:
-                    ok = AEAudioHardware.IsSoundBankLoaded(0x27, 2);
-                    a6 = gBoatWaterRollOff;
-                    break;
-                case 3:
-                    ok = AEAudioHardware.IsSoundBankLoaded(0x8a, 0x13);
-                    a6 = gBoatSecondaryRollOff;
-                    break;
-                case 2:
-                    ok = AEAudioHardware.IsSoundBankLoaded(m_DummyEngineBank, m_DummySlot);
-                    a6 = gBoatEngineRollOff;
-                    break;
-                default:
-                    ok = false;
-                    break;
-            }
-            if (ok) {
+    if (m_AuSettings.VehicleAudioType != 6 && idx != 6 && m_DummySlot == -1)
+        return;
+    vol = m_EventVolume + vol;
+    if (!m_EngineSounds[idx].Sound) {
+        // Read each roll-off after its bank-specific initializer.
+        switch (idx) {
+            case 6: {
+                if (!AEAudioHardware.IsSoundBankLoaded(0x27, 2))
+                    return;
                 CVector* p = GetVehicleAudioPosition(m_Entity);
                 m_Sound.Initialise(bankSlot, sfx, this, *p, vol, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
-                m_Sound.m_RollOffFactor = a6;
-                m_Sound.m_Flags = 4;
-                m_Sound.m_Volume = vol;
-                m_Sound.m_Speed = speed;
-                cur = AESoundManager.RequestNewSound(&m_Sound);
+                m_Sound.m_RollOffFactor = gBoatWaterRollOff;
+                break;
             }
+            case 3: {
+                if (!AEAudioHardware.IsSoundBankLoaded(0x8a, 0x13))
+                    return;
+                CVector* p = GetVehicleAudioPosition(m_Entity);
+                m_Sound.Initialise(bankSlot, sfx, this, *p, vol, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+                m_Sound.m_RollOffFactor = gBoatSecondaryRollOff;
+                break;
+            }
+            case 2: {
+                if (!AEAudioHardware.IsSoundBankLoaded(m_DummyEngineBank, m_DummySlot))
+                    return;
+                CVector* p = GetVehicleAudioPosition(m_Entity);
+                m_Sound.Initialise(bankSlot, sfx, this, *p, vol, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+                m_Sound.m_RollOffFactor = gBoatEngineRollOff;
+                break;
+            }
+            default: return;
         }
+        m_Sound.m_Flags = 4;
+        m_Sound.m_Volume = vol;
+        m_Sound.m_Speed = speed;
+        m_EngineSounds[idx].Sound = AESoundManager.RequestNewSound(&m_Sound);
+        return;
     }
+    m_EngineSounds[idx].Sound->m_Volume = vol;
+    m_EngineSounds[idx].Sound->m_Speed = speed;
 }
 
 // the slot 6 loop (bank slot 2, sfx 3) by the speed, while +0x5ac bit 0; louder / slower in the rain
@@ -1602,18 +1647,28 @@ void CAEVehicleAudioEntity::UpdateBoatSound(short idx, short bankSlot, short sfx
 void CAEVehicleAudioEntity::ProcessBoatMovingOverWater(tVehicleAudioParams* params) {
     CVehicle* v = params->Vehicle;
     float f = fabsf(params->Speed);
-    f = f < 0.75f ? f : 0.75f;
-    float r = (float)(f / 0.75);
+    float limited = f < 0.75f ? f : 0.75f;
+    float r = limited / 0.75;
     float vol;
-    if ((((CBoat*)v)->m_nBoatFlags & 1) && 1.0e-5f < r) {
+    // The shared silent tail and double log result retain the native branch/call layout.
+    if (!(((CBoat*)v)->m_nBoatFlags & 1))
+        goto silent;
+    if (r < 1.0e-5f)
+        goto silent;
+    {
+        double logged;
         if (m_AuSettings.VehicleAudioType == 6)
-            vol = (float)(AudioLog10(r) * 20.0 + gBoatWaterSpecialBaseVolume);
+            logged = AudioLog10(r) * 20.0 + gBoatWaterSpecialBaseVolume;
         else
-            vol = (float)(AudioLog10(r) * 20.0 + gBoatWaterBaseVolume);
-    } else
-        vol = -100.0f;
-    float speed = (float)(r * 0.19999998807907104 + 0.800000011920929);
-    if (!(0.5f > gUnderWaterness)) {
+            logged = AudioLog10(r) * 20.0 + gBoatWaterBaseVolume;
+        vol = logged;
+    }
+    goto ready;
+silent:
+    vol = -100.0f;
+ready:
+    float speed = r * (double)(1.0f - 0.8f) + (double)0.8f;
+    if (gUnderWaterness >= 0.5f) {
         speed = gBoatWaterUnderwaterSpeedFactor * speed;
         vol = gBoatWaterUnderwaterVolumeOffset + vol;
     }
@@ -1623,42 +1678,50 @@ void CAEVehicleAudioEntity::ProcessBoatMovingOverWater(tVehicleAudioParams* para
 // a looped sound in engine slot idx 1 / 2 (the vehicle's bank, needs it loaded) or 3; bank 0x85 has its own +0x18
 // 0x505e50
 void CAEVehicleAudioEntity::UpdateTrainSound(short idx, short bankSlot, short sfx, float speed, float vol) {
-    if (m_DummySlot != -1) {
-        vol = m_EventVolume + vol;
-        CAESound*& cur = m_EngineSounds[idx].Sound;
-        if (cur) {
-            cur->m_Volume = vol;
-            cur->m_Speed = speed;
-        } else {
-            float a6 = 0.0f;
-            bool ok = true;
-            switch (idx) {
-                case 3:
-                    a6 = gTrainBrakeRollOff;
-                    break;
-                case 2:
-                    ok = AEAudioHardware.IsSoundBankLoaded(m_DummyEngineBank, m_DummySlot);
-                    a6 = m_DummyEngineBank == 0x85 ? gTrainSpecialTrackRollOff : gTrainTrackRollOff;
-                    break;
-                case 1:
-                    ok = AEAudioHardware.IsSoundBankLoaded(m_DummyEngineBank, m_DummySlot);
-                    a6 = m_DummyEngineBank == 0x85 ? gTrainSpecialEngineRollOff : gTrainEngineRollOff;
-                    break;
-                default:
-                    ok = false;
-                    break;
-            }
-            if (ok) {
+    if (m_DummySlot == -1)
+        return;
+    vol = m_EventVolume + vol;
+    if (!m_EngineSounds[idx].Sound) {
+        // Read each roll-off after its bank-specific initializer.
+        switch (idx) {
+            case 3: {
                 CVector* p = GetVehicleAudioPosition(m_Entity);
                 m_Sound.Initialise(bankSlot, sfx, this, *p, vol, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
-                m_Sound.m_RollOffFactor = a6;
-                m_Sound.m_Flags = 4;
-                m_Sound.m_Volume = vol;
-                m_Sound.m_Speed = speed;
-                cur = AESoundManager.RequestNewSound(&m_Sound);
+                m_Sound.m_RollOffFactor = gTrainBrakeRollOff;
+                break;
             }
+            case 2: {
+                if (!AEAudioHardware.IsSoundBankLoaded(m_DummyEngineBank, m_DummySlot))
+                    return;
+                CVector* p = GetVehicleAudioPosition(m_Entity);
+                m_Sound.Initialise(bankSlot, sfx, this, *p, vol, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+                if (m_DummyEngineBank == 0x85)
+                    m_Sound.m_RollOffFactor = gTrainSpecialTrackRollOff;
+                else
+                    m_Sound.m_RollOffFactor = gTrainTrackRollOff;
+                break;
+            }
+            case 1: {
+                if (!AEAudioHardware.IsSoundBankLoaded(m_DummyEngineBank, m_DummySlot))
+                    return;
+                CVector* p = GetVehicleAudioPosition(m_Entity);
+                m_Sound.Initialise(bankSlot, sfx, this, *p, vol, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+                if (m_DummyEngineBank == 0x85)
+                    m_Sound.m_RollOffFactor = gTrainSpecialEngineRollOff;
+                else
+                    m_Sound.m_RollOffFactor = gTrainEngineRollOff;
+                break;
+            }
+            default: return;
         }
+        m_Sound.m_Flags = 4;
+        m_Sound.m_Volume = vol;
+        m_Sound.m_Speed = speed;
+        m_EngineSounds[idx].Sound = AESoundManager.RequestNewSound(&m_Sound);
+        return;
     }
+    m_EngineSounds[idx].Sound->m_Volume = vol;
+    m_EngineSounds[idx].Sound->m_Speed = speed;
 }
 
 // the train engine loop (slot 2, sfx 2 of the vehicle's bank) by the speed (+0x5a4) and the carriage count
@@ -1666,14 +1729,12 @@ void CAEVehicleAudioEntity::UpdateTrainSound(short idx, short bankSlot, short sf
 // 0x506080
 void CAEVehicleAudioEntity::ProcessTrainTrackSound(tVehicleAudioParams* params) {
     if (m_DummySlot == -1) {
-        short s = RequestBankSlot(m_DummyEngineBank);
-        m_DummySlot = s;
-        if (s == -1)
+        m_DummySlot = RequestBankSlot(m_DummyEngineBank);
+        if (m_DummySlot == -1)
             return;
     }
     if (!AEAudioHardware.IsSoundBankLoaded(m_DummyEngineBank, m_DummySlot)) {
-        unsigned short i = m_DummySlot - 7;
-        if (i < 10 && gVehicleAudioBankSlots[(short)i].BankID == m_DummyEngineBank)
+        if (VehicleBankSlotHasBank(m_DummySlot, m_DummyEngineBank))
             return;
         m_DummySlot = RequestBankSlot(m_DummyEngineBank);
         return;
@@ -1689,20 +1750,29 @@ void CAEVehicleAudioEntity::ProcessTrainTrackSound(tVehicleAudioParams* params) 
         speedMul = gTrainSpeedRange;
     }
     CVehicle* v = params->Vehicle;
-    float f, vol;
-    if (((CTrain*)v)->trainFlags.bNotOnARailRoad)
-        f = 0.0f;
-    else {
-        f = fabsf(((CTrain*)v)->m_fTrainSpeed);
-        if (1.0f < f)
-            f = 1.0f;
-        if (f < 0.0)
-            f = 0.0f;
-    }
-    if (1.0e-5f <= f)
-        vol = (float)(AudioLog10(f) * 20.0 + volBase);
-    else
+    // The min/max expansion repeats the signed-speed read and rounds each absolute value.
+    float f = !(((CTrain*)v)->field_5b9 & 1) ?
+        (0.0 > (1.0f < (((CTrain*)v)->m_fTrainSpeed < 0.0f ?
+        -((CTrain*)v)->m_fTrainSpeed :
+        ((CTrain*)v)->m_fTrainSpeed) ?
+        1.0f :
+        (((CTrain*)v)->m_fTrainSpeed < 0.0f ?
+        -((CTrain*)v)->m_fTrainSpeed :
+        ((CTrain*)v)->m_fTrainSpeed)) ?
+        0.0f :
+        (1.0f < (((CTrain*)v)->m_fTrainSpeed < 0.0f ?
+        -((CTrain*)v)->m_fTrainSpeed :
+        ((CTrain*)v)->m_fTrainSpeed) ?
+        1.0f :
+        (((CTrain*)v)->m_fTrainSpeed < 0.0f ?
+        -((CTrain*)v)->m_fTrainSpeed :
+        ((CTrain*)v)->m_fTrainSpeed))) :
+        0.0f;
+    float vol;
+    if (f < 1.0e-5f)
         vol = -100.0f;
+    else
+        vol = (float)(AudioLog10(f) * 20.0 + volBase);
     short n = 0;
     CTrain* c = (CTrain*)v;
     do {
@@ -1736,16 +1806,16 @@ void CAEVehicleAudioEntity::PlayBicycleSound(short idx, short bankSlot, short sf
     if (m_DummySlot == -1)
         return;
     switch (idx) {
-        case 1:
-            if (!AEAudioHardware.IsSoundBankLoaded(m_DummyEngineBank, m_DummySlot))
+        case 3:
+            if (!AEAudioHardware.IsSoundBankLoaded(0x27, 2))
                 return;
             break;
         case 2:
             if (!AEAudioHardware.IsSoundBankLoaded(m_PlayerEngineBank, 0x28))
                 return;
             break;
-        case 3:
-            if (!AEAudioHardware.IsSoundBankLoaded(0x27, 2))
+        case 1:
+            if (!AEAudioHardware.IsSoundBankLoaded(m_DummyEngineBank, m_DummySlot))
                 return;
             break;
     }
@@ -1753,35 +1823,44 @@ void CAEVehicleAudioEntity::PlayBicycleSound(short idx, short bankSlot, short sf
         if (m_EngineSounds[3].Sound)
             return;
         short r = (short)(unsigned short)RandomTrackIndex(0, 3);
+        short oneShot = gBicycleOneShotSounds[r].sfx;
+        short playTime = gBicycleOneShotSounds[r].playTime;
         CVector* p = GetVehicleAudioPosition(m_Entity);
-        s.Initialise(2, gBicycleOneShotSounds[r].sfx, this, *p, vol, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+        s.Initialise(2, oneShot, this, *p, vol, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
         s.m_Volume = vol;
         s.m_Speed = speed;
         s.m_Flags = 0x24;
-        s.m_PlayTime = gBicycleOneShotSounds[r].playTime;
+        s.m_PlayTime = playTime;
         m_EngineSounds[3].Sound = AESoundManager.RequestNewSound(&s);
         return;
     }
-    CAESound*& cur = m_EngineSounds[idx].Sound;
-    if (cur) {
+    int i = idx;
+    CAESound* cur = m_EngineSounds[i].Sound;
+    if (!cur) {
+        switch (i) {
+        case 2: {
+            CVector* p = GetVehicleAudioPosition(m_Entity);
+            s.Initialise(bankSlot, sfx, this, *p, 0.0f, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+            s.m_RollOffFactor = 1.5f;
+            break;
+        }
+        case 1: {
+            CVector* p = GetVehicleAudioPosition(m_Entity);
+            s.Initialise(bankSlot, sfx, this, *p, 0.0f, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+            s.m_RollOffFactor = 2.5f;
+            break;
+        }
+        default: return;
+        }
+        s.m_Volume = vol;
+        s.m_Flags = 4;
+        s.m_Speed = speed;
+        m_EngineSounds[i].Sound = AESoundManager.RequestNewSound(&s);
+    } else {
         cur->m_Volume = vol;
+        cur = m_EngineSounds[i].Sound;
         cur->m_Speed = speed;
-        return;
     }
-    float a18;
-    if (idx == 1)
-        a18 = 2.5f;
-    else if (idx == 2)
-        a18 = 1.5f;
-    else
-        return;
-    CVector* p = GetVehicleAudioPosition(m_Entity);
-    s.Initialise(bankSlot, sfx, this, *p, 0.0f, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
-    s.m_RollOffFactor = a18;
-    s.m_Volume = vol;
-    s.m_Flags = 4;
-    s.m_Speed = speed;
-    cur = AESoundManager.RequestNewSound(&s);
 }
 
 // the bike engine slots 1-3 shared by 0x50b990 / 0x50bc10 (inlined in both); last: the previous call's curve flag
@@ -1911,67 +1990,60 @@ void CAEVehicleAudioEntity::ProcessDummyTrainEngine(tVehicleAudioParams* params)
             return;
     }
     if (!AEAudioHardware.IsSoundBankLoaded(m_DummyEngineBank, m_DummySlot)) {
-        unsigned short i = m_DummySlot - 7;
-        bool same = i <= 9 && gVehicleAudioBankSlots[(short)i].BankID == m_DummyEngineBank;
-        if (same)
+        if (VehicleBankSlotHasBank(m_DummySlot, m_DummyEngineBank))
             return;
         m_DummySlot = RequestBankSlot(m_DummyEngineBank);
         return;
     }
-    float vol, speedBase, speedMul, k;
+    float baseVolume, speedBase, speedMul, tiltFactor;
     if (m_DummyEngineBank == 0x85) {
-        vol = gTrainSpecialEngineBaseVolume;
+        baseVolume = gTrainSpecialEngineBaseVolume;
         speedBase = gTrainSpecialEngineBaseSpeed;
         speedMul = gTrainSpecialEngineSpeedRange;
-        k = gTrainSpecialEngineTiltFactor;
+        tiltFactor = gTrainSpecialEngineTiltFactor;
     } else {
-        vol = gTrainEngineBaseVolume;
+        baseVolume = gTrainEngineBaseVolume;
         speedBase = gTrainBaseSpeed;
         speedMul = gTrainSpeedRange;
-        k = gTrainEngineTiltFactor;
+        tiltFactor = gTrainEngineTiltFactor;
     }
-    CVehicle* v = params->Vehicle;
-    unsigned char fl = ((CTrain*)v)->m_nTrainFlags & 0xff;
+    CTrain* v = (CTrain*)params->Vehicle;
+    unsigned char fl = v->field_5b8;
     if (!(fl & 8)) {
         StopVehicleLoopSound(m_EngineSounds[1].Sound);
         return;
     }
-    float d = v->m_matrix->up.z;
-    if (d < -0.3)
-        d = (float)-0.3;
-    else if (0.3 <= d)
-        d = (float)0.3;
-    float tilt = d * k;
-    char stopped = ((CTrain*)v)->trainFlags.bNotOnARailRoad;
-    float sp = stopped ? 0.0f : ((CTrain*)v)->m_fTrainSpeed;
+    CVector up(0.0f, 0.0f, 1.0f);
+    float alignment = DotProduct(v->m_matrix->up, up);
+    float tilt = (0.3 > (-0.3 < alignment ? alignment : -0.3) ?
+        (-0.3 < alignment ? alignment : -0.3) : 0.3) * tiltFactor;
+    char stopped = v->field_5b9 & 1;
+    float trainSpeed = !stopped ? v->m_fTrainSpeed : 0.0f;
     if (!(fl & 0x40))
-        sp = -sp;
-    float f;
-    if (stopped)
-        f = 0.0f;
-    else {
-        f = fabsf(sp);
-        if (1.0f <= f)
-            f = 1.0f;
-        if (f < 0.0f)
-            f = 0.0f;
-    }
-    if (m_DummyEngineBank == 0x85)
-        vol = (float)(AudioLog10(f) * 20.0 + vol);
+        trainSpeed = -trainSpeed;
+    // The original repeats the rounded absolute value and min expressions.
+    float ratio = !stopped ?
+        (0.0 > (1.0f < (trainSpeed < 0.0f ? -trainSpeed : trainSpeed) ?
+            1.0f : (trainSpeed < 0.0f ? -trainSpeed : trainSpeed)) ?
+            0.0f : (1.0f < (trainSpeed < 0.0f ? -trainSpeed : trainSpeed) ?
+                1.0f : (trainSpeed < 0.0f ? -trainSpeed : trainSpeed))) :
+        0.0f;
+    float volume = m_DummyEngineBank == 0x85 ?
+        (float)(AudioLog10(ratio) * 20.0 + baseVolume) : baseVolume;
     if ((v->m_typeStatus & 0xf8) == 0) {
-        float a = fabsf(sp);
-        float g;
-        if (0.001f > a)
-            g = (float)(pad->GetAccelerate() - pad->GetBrake());
-        else if (0.0f < sp)
-            g = (float)pad->GetAccelerate();
+        float a = trainSpeed < 0.0f ? -trainSpeed : trainSpeed;
+        float pedal;
+        if (a < 0.001f)
+            pedal = (float)(pad->GetAccelerate() - pad->GetBrake());
+        else if (trainSpeed > 0.0f)
+            pedal = (float)pad->GetAccelerate();
         else
-            g = (float)-pad->GetBrake();
-        vol = (float)(g / 255.0 * gTrainPedalVolumeFactor + vol);
+            pedal = (float)-pad->GetBrake();
+        volume = (float)(pedal / 255.0 * gTrainPedalVolumeFactor + volume);
     }
-    float speed = f * speedMul + speedBase;
+    float speed = ratio * speedMul + speedBase;
     speed = (float)(speed * (tilt + 1.0));
-    UpdateTrainSound(1, m_DummySlot, 0, speed, vol);
+    UpdateTrainSound(1, m_DummySlot, 0, speed, volume);
 }
 
 // the combine harvester's (model 0x214 = 532, COMBINE in vehicles.ide) extra loop (slot 11, bank 0x45 in bank slot 0x28, sfx 3) by the speed while +0x428 bit 4
@@ -1982,13 +2054,11 @@ void CAEVehicleAudioEntity::ProcessPlayerCombine(tVehicleAudioParams* params) {
     if (params->Vehicle->m_vehicleFlagBytes[0] & 0x10) {
         float f = params->Speed / gCombineFullVolumeSpeed;
         float r = 1.0f < f ? 1.0f : f;
-        if (r < 0.0)
-            r = 0.0f;
-        else if (!(1.0f > f))
-            r = 1.0f;
+        if (0.0 > r)
+            f = 0.0f;
         else
-            r = f;
-        float vol = (float)(AudioLog10(r) * 20.0 + gCombineBaseVolume);
+            f = 1.0f < f ? 1.0f : f;
+        float vol = (float)(AudioLog10(f) * 20.0 + gCombineBaseVolume);
         UpdateGenericVehicleSound(0xb, 0x28, 0x45, 3, 1.0f, vol, 2.0f);
     } else {
         StopVehicleLoopSound(m_EngineSounds[11].Sound);
@@ -2132,19 +2202,27 @@ void CAEVehicleAudioEntity::JustWreckedVehicle() {
     }
     PlaySkidSound(-1, 1.0f, -100.0f);
     if (m_SurfaceSound) {
-        StopVehicleLoopSound(m_SurfaceSound);
+        m_SurfaceSound->SetFlags(4, 0);
+        m_SurfaceSound->StopSound();
+        m_SurfaceSound = 0;
         m_SurfaceSoundType = -1;
     }
     if (m_RoadNoiseSound) {
-        StopVehicleLoopSound(m_RoadNoiseSound);
+        m_RoadNoiseSound->SetFlags(4, 0);
+        m_RoadNoiseSound->StopSound();
+        m_RoadNoiseSound = 0;
         m_RoadNoiseSoundType = -1;
     }
     if (m_FlatTireSound) {
-        StopVehicleLoopSound(m_FlatTireSound);
+        m_FlatTireSound->SetFlags(4, 0);
+        m_FlatTireSound->StopSound();
+        m_FlatTireSound = 0;
         m_FlatTireSoundType = -1;
     }
     if (m_ReverseGearSound) {
-        StopVehicleLoopSound(m_ReverseGearSound);
+        m_ReverseGearSound->SetFlags(4, 0);
+        m_ReverseGearSound->StopSound();
+        m_ReverseGearSound = 0;
         m_ReverseGearSoundType = -1;
     }
     StopVehicleLoopSound(m_HornSound);
@@ -2202,34 +2280,7 @@ short CAEVehicleAudioEntity::DemandBankSlot(short bank) {
             break;
         }
     gVehicleAudioBankSlots[pick].RefCount = 0;
-    // RequestBankSlot's body, inlined in the original
-    int freeSlot = -1;
-    for (short i = 0; i < 10; i++) {
-        if (gVehicleAudioBankSlots[i].BankID == bank) {
-            gVehicleAudioBankSlots[i].RefCount++;
-            return i + 7;
-        }
-        if (gVehicleAudioBankSlots[i].RefCount <= 0)
-            freeSlot = (unsigned short)i;
-    }
-    if ((short)freeSlot == -1)
-        return -1;
-    for (short k = 0; k < 10; k++) {
-        unsigned short j = (k + gNextVehicleAudioBankSlot) % 10;
-        short js = (short)j;
-        if (gVehicleAudioBankSlots[js].RefCount <= 0) {
-            gVehicleAudioBankSlots[js].RefCount++;
-            gNextVehicleAudioBankSlot = (short)((js + 1) % 10);
-            freeSlot = j;
-            break;
-        }
-    }
-    int slot = freeSlot + 7;
-    AESoundManager.CancelSoundsInBankSlot(slot, 1);
-    AEAudioHardware.LoadSoundBank(bank, slot);
-    gVehicleAudioBankSlots[freeSlot].BankID = bank;
-    gVehicleAudioBankSlots[freeSlot].RefCount = 1;
-    return freeSlot + 7;
+    return RequestBankSlot(bank);
 }
 
 static inline void StopSoundsInPlayerEngineBankSlot() {
@@ -2321,7 +2372,7 @@ void CAEVehicleAudioEntity::ProcessPlayerBicycle(tVehicleAudioParams* params) {
     CVehicle* v = params->Vehicle;
     if (((CBmx*)v)->m_fControlPedaling > 5.0f && ((CBmx*)v)->m_fCrankAngle * gPlayerBicyclePreviousCrankAngle < 0.0f && gPlayerBicyclePedalImpulse == 0.0f)
         gPlayerBicyclePedalImpulse = 6.0f;
-    float c = (float)(gPlayerBicyclePedalImpulse - 0.699999988079071);
+    float c = (float)(gPlayerBicyclePedalImpulse - 0.7);
     gPlayerBicyclePedalImpulse = c < 0.0f ? 0.0f : c;
     ProcessBicycleEngineSounds(this, params, &gPlayerBicycleWasFreewheeling);
     gPlayerBicyclePreviousCrankAngle = ((CBmx*)params->Vehicle)->m_fCrankAngle;
@@ -2337,8 +2388,7 @@ void CAEVehicleAudioEntity::ProcessBoatEngine(tVehicleAudioParams* params) {
             return;
     }
     if (!AEAudioHardware.IsSoundBankLoaded(m_DummyEngineBank, m_DummySlot)) {
-        unsigned short i = m_DummySlot - 7;
-        if (i <= 9 && gVehicleAudioBankSlots[(short)i].BankID == m_DummyEngineBank)
+        if (VehicleBankSlotHasBank(m_DummySlot, m_DummyEngineBank))
             return;
         m_DummySlot = RequestBankSlot(m_DummyEngineBank);
         return;
@@ -2351,46 +2401,39 @@ void CAEVehicleAudioEntity::ProcessBoatEngine(tVehicleAudioParams* params) {
     }
     if (gVehicleAudioPlayerDriver && m_IsPlayerDriver)
         GetAccelAndBrake(params);
-    float d = params->Vehicle->m_matrix->at.z;
-    float e = 1.0f - d;
-    if (!(1.0f > e))
-        e = 1.0f;
-    float sp = (float)(((CBoat*)v)->m_EngineSpeed * 3.0);
-    float t;
-    if (1.0f < sp)
-        t = 1.0f;
-    else if (sp < 0.0f)
-        t = 0.0f;
-    else
-        t = sp;
+    CVector up(0.0f, 0.0f, 1.0f);
+    float d = DotProduct(params->Vehicle->m_matrix->at, up);
+    d = 1.0f > 1.0f - d ? 1.0f - d : 1.0f;
+
+    // Keep the repeated unrounded product in the original min/max expression.
+    float t = 0.0 > (1.0 < ((CBoat*)v)->m_EngineSpeed * 3.0 ? 1.0 : ((CBoat*)v)->m_EngineSpeed * 3.0) ?
+        0.0f : (1.0 < ((CBoat*)v)->m_EngineSpeed * 3.0 ? 1.0 : ((CBoat*)v)->m_EngineSpeed * 3.0);
     float speed;
     if (((CBoat*)v)->m_nBoatFlags & 2)
-        speed = (float)(t * 0.3999999761581421 + 0.6000000238418579);
+        speed = (float)(t * (double)(1.0f - 0.6f) + 0.6000000238418579);
     else
         speed = (float)(gBoatEngineSpeedRange * t + 0.6000000238418579);
-    speed = gBoatPitchSpeedFactor * e + speed;
+    speed = gBoatPitchSpeedFactor * d + speed;
     float vol = (float)(t * 3.0 - 3.0);
     if (m_CurrentDummyEngineFrequency < 0.0f)
         m_CurrentDummyEngineFrequency = speed;
     if (m_CurrentDummyEngineVolume < 0.0f)
         m_CurrentDummyEngineVolume = vol;
-    float cur = m_CurrentDummyEngineFrequency;
-    if (cur < speed) {
-        float n = (float)(cur + 0.019999999552965164);
-        speed = n <= speed ? n : speed;
+    if (m_CurrentDummyEngineFrequency < speed) {
+        double n = m_CurrentDummyEngineFrequency + (double)0.02f;
+        speed = speed < n ? speed : n;
     } else {
-        float n = (float)(cur - 0.019999999552965164);
-        speed = n > speed ? n : speed;
+        double n = m_CurrentDummyEngineFrequency - (double)0.02f;
+        speed = n < speed ? speed : n;
     }
-    cur = m_CurrentDummyEngineVolume;
-    if (cur < vol) {
-        float n = cur + 3.0f;
-        vol = vol > n ? n : vol;
+    if (m_CurrentDummyEngineVolume < vol) {
+        double n = m_CurrentDummyEngineVolume + 3.0;
+        vol = vol < n ? vol : n;
     } else {
-        float n = cur - 3.0f;
-        vol = vol <= n ? n : vol;
+        double n = m_CurrentDummyEngineVolume - 3.0;
+        vol = n < vol ? vol : n;
     }
-    if (!(0.5f > gUnderWaterness)) {
+    if (gUnderWaterness >= 0.5f) {
         UpdateBoatSound(2, m_DummySlot, 0, 1.0f, -100.0f);
         UpdateBoatSound(3, 0x13, 0x1c, speed, (float)(vol + 6.0));
     } else {
@@ -2403,25 +2446,36 @@ void CAEVehicleAudioEntity::ProcessBoatEngine(tVehicleAudioParams* params) {
 
 // the player's train brakes (engine twin loop, bank 0x28 sfx 0): by the pad's brake (accelerate when reversing)
 // while moving, while +0x5b8 bit 3 and not +0x5b9 bit 0
+// Repeating the absolute value and min expressions preserves the native clamp's rounding.
+#define TRAIN_SPEED_ABS(value) ((value) < 0.0f ? -(value) : (value))
+#define TRAIN_SPEED_MIN_ONE(value) (1.0f < (value) ? 1.0f : (value))
+
 // 0x50c650
 void CAEVehicleAudioEntity::ProcessPlayerTrainBrakes(tVehicleAudioParams* params) {
     CPad* pad = CPad::GetPad(0);
     CVehicle* v = params->Vehicle;
-    float sp = ((CTrain*)v)->trainFlags.bNotOnARailRoad ? 0.0f : ((CTrain*)v)->m_fTrainSpeed;
-    if (!((CTrain*)v)->trainFlags.bClockwiseDirection)
+    float sp;
+    // Byte flag views keep the native tests separate; the word bitfields combine their loads.
+    if (!(((CTrain*)v)->field_5b9 & 1))
+        sp = ((CTrain*)v)->m_fTrainSpeed;
+    else
+        sp = 0.0f;
+    if (!(((CTrain*)v)->field_5b8 & 0x40))
         sp = -sp;
-    float f = sp < 0.0f ? -sp : sp;
-    if (1.0f < f)
-        f = 1.0f;
-    if (f < 0.0)
+    float min = TRAIN_SPEED_MIN_ONE(TRAIN_SPEED_ABS(sp));
+    float f;
+    if (0.0 > min)
         f = 0.0f;
+    else
+        f = TRAIN_SPEED_MIN_ONE(TRAIN_SPEED_ABS(sp));
     float g; // sic: left unset in the original when the vehicle's status (+0x36) is not 0
     if ((v->m_typeStatus & 0xf8) == 0) {
-        if (0.001f > fabsf(sp)) {
+        float absSpeed = TRAIN_SPEED_ABS(sp);
+        if (absSpeed < 0.001f) {
             g = 0.0f;
             pad->GetAccelerate();
             pad->GetBrake();
-        } else if (0.0f < sp) {
+        } else if (sp > 0.0f) {
             g = (float)pad->GetBrake();
             pad->GetAccelerate();
         } else {
@@ -2429,7 +2483,11 @@ void CAEVehicleAudioEntity::ProcessPlayerTrainBrakes(tVehicleAudioParams* params
             g = (float)pad->GetAccelerate();
         }
     }
-    if (((CTrain*)v)->trainFlags.bNotOnARailRoad || !((CTrain*)v)->trainFlags.bIsFrontCarriage) {
+    if (((CTrain*)v)->field_5b9 & 1) {
+        PlayTrainBrakeSound(-1, 1.0f, -100.0f);
+        return;
+    }
+    if (!(((CTrain*)v)->field_5b8 & 8)) {
         PlayTrainBrakeSound(-1, 1.0f, -100.0f);
         return;
     }
@@ -2442,6 +2500,9 @@ void CAEVehicleAudioEntity::ProcessPlayerTrainBrakes(tVehicleAudioParams* params
     }
     PlayTrainBrakeSound(0, speed, (float)(AudioLog10(x) * 20.0 + gPlayerTrainBrakeBaseVolume));
 }
+
+#undef TRAIN_SPEED_MIN_ONE
+#undef TRAIN_SPEED_ABS
 
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
@@ -2564,16 +2625,10 @@ bool CAEVehicleAudioEntity::IsAccInhibited(tVehicleAudioParams* params) {
 void CAEVehicleAudioEntity::GetAccelAndBrake(tVehicleAudioParams* params) {
     if (gReplayMode == 1) {
         CVehicle* v = params->Vehicle;
-        float f = v->m_gasPedal;
-        if (1.0f < f)
-            f = 1.0f;
-        if (0.0f > f)
-            f = 0.0f;
-        params->ThisAccel = (short)(f * 255.0);
-        f = v->m_brakePedal > 1.0f ? 1.0f : v->m_brakePedal;
-        if (f < 0.0f)
-            f = 0.0f;
-        params->ThisBrake = (short)(f * 255.0);
+        params->ThisAccel = (short)((0.0f > (1.0f < v->m_gasPedal ? 1.0f : v->m_gasPedal) ? 0.0f : (1.0f <
+            v->m_gasPedal ? 1.0f : v->m_gasPedal)) * 255.0);
+        params->ThisBrake = (short)((0.0f > (1.0f < v->m_brakePedal ? 1.0f : v->m_brakePedal) ? 0.0f : (1.0f <
+            v->m_brakePedal ? 1.0f : v->m_brakePedal)) * 255.0);
         return;
     }
     CPed* player = gVehicleAudioPlayerDriver;
@@ -2665,17 +2720,19 @@ bool CAEVehicleAudioEntity::JustFinishedAccelerationLoop() {
 // a volume from the entity's turn speed (+0x50), capped
 // 0x501be0
 float CAEVehicleAudioEntity::GetFlyingMetalVolume(CPhysical* component) {
-    const CVector& angularVelocity = component->m_vecTurnSpeed;
-    float sq = angularVelocity.x * angularVelocity.x + angularVelocity.y * angularVelocity.y + angularVelocity.z * angularVelocity.z;
-    float v;
-    if (0.5625f > sq)
-        v = angularVelocity.x * angularVelocity.x + angularVelocity.y * angularVelocity.y + angularVelocity.z * angularVelocity.z;
-    else
-        v = 0.5625f;
-    v = (float)(v / 0.5625);
-    if (v >= 1e-10)
-        return (float)(AudioLog10(v) * 10.0);
-    return -100.0f;
+    float norm = component->m_vecTurnSpeed.MagnitudeSqr();
+    float result;
+    if (norm < 0.5625f) {
+        // Preserve the original separate float rounding of the selected squared magnitude.
+        double sampled = component->m_vecTurnSpeed.MagnitudeSqr();
+        norm = (float)sampled;
+        result = norm;
+    } else
+        result = 0.5625f;
+    result = (float)(result / 0.5625);
+    if (result < (double)(1e-5f * 1e-5f))
+        return -100.0f;
+    return (float)(AudioLog10(result) * 10.0);
 }
 
 // event 0x5d (a flying component, obj): sfx 0xc of bank slot 0x13
@@ -2879,64 +2936,45 @@ void CAEVehicleAudioEntity::PlayAircraftSound(short idx, short bankSlot, short s
     CVector up = CVector(0.0f, 1.0f, 0.0f);
     int i = idx;
     CAESound* cur = m_EngineSounds[i].Sound;
-    if (cur) {
+    if (!cur) {
+        CVector* p;
+        switch (i) {
+            case 2:
+            case 4:
+                p = GetVehicleAudioPosition(m_Entity);
+                s.Initialise(bankSlot, sfx, this, *p, 0.0f, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+                s.m_RollOffFactor = 4.0f;
+                break;
+            case 3:
+                p = GetVehicleAudioPosition(m_Entity);
+                s.Initialise(bankSlot, sfx, this, *p, 0.0f, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+                s.m_RollOffFactor = 1.0f;
+                s.m_Doppler = 0.4f;
+                break;
+            case 1:
+                p = GetVehicleAudioPosition(m_Entity);
+                s.Initialise(bankSlot, sfx, this, *p, 0.0f, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+                s.m_RollOffFactor = 6.0f;
+                break;
+            case 5:
+                p = GetVehicleAudioPosition(m_Entity);
+                s.Initialise(bankSlot, sfx, this, *p, 0.0f, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+                s.m_RollOffFactor = 4.5f;
+                break;
+            case 7:
+                s.Initialise(bankSlot, sfx, this, up, 0.0f, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+                s.m_RollOffFactor = 50.0f;
+                break;
+        }
+        s.m_Volume = vol;
+        s.m_Flags = 4;
+        s.m_Speed = speed;
+        m_EngineSounds[i].Sound = AESoundManager.RequestNewSound(&s);
+    } else {
         cur->m_Volume = vol;
-        m_EngineSounds[i].Sound->m_Speed = speed;
-        return;
+        cur = m_EngineSounds[i].Sound;
+        cur->m_Speed = speed;
     }
-    CVector* p;
-    switch (i) {
-        case 1:
-            p = GetVehicleAudioPosition(m_Entity);
-            s.Initialise(bankSlot, sfx, this, *p, 0.0f, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
-            s.m_RollOffFactor = 6.0f;
-            break;
-        case 2:
-        case 4:
-            p = GetVehicleAudioPosition(m_Entity);
-            s.Initialise(bankSlot, sfx, this, *p, 0.0f, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
-            s.m_RollOffFactor = 4.0f;
-            break;
-        case 3:
-            p = GetVehicleAudioPosition(m_Entity);
-            s.Initialise(bankSlot, sfx, this, *p, 0.0f, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
-            s.m_RollOffFactor = 1.0f;
-            s.m_Doppler = 0.4f;
-            break;
-        case 5:
-            p = GetVehicleAudioPosition(m_Entity);
-            s.Initialise(bankSlot, sfx, this, *p, 0.0f, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
-            s.m_RollOffFactor = 4.5f;
-            break;
-        case 7:
-            s.Initialise(bankSlot, sfx, this, up, 0.0f, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
-            s.m_RollOffFactor = 50.0f;
-            break;
-    }
-    s.m_Volume = vol;
-    s.m_Flags = 4;
-    s.m_Speed = speed;
-    m_EngineSounds[i].Sound = AESoundManager.RequestNewSound(&s);
-}
-
-// the vehicle's bank (+0xdc) in its slot (+0xe0): false (and a new slot asked for) when not loaded
-// unless the slot still holds it; shared by the two per-frame engines below
-static bool IsRcEngineBankReady(CAEVehicleAudioEntity* self) {
-    short& slot = self->m_DummySlot;
-    unsigned short bank = (unsigned short&)self->m_DummyEngineBank;
-    if (slot == -1) {
-        slot = CAEVehicleAudioEntity::RequestBankSlot(bank);
-        if (slot == -1)
-            return false;
-    }
-    if (AEAudioHardware.IsSoundBankLoaded(self->m_DummyEngineBank, slot))
-        return true;
-    unsigned short i = (unsigned short)(slot - 7);
-    if (i <= 9 && gVehicleAudioBankSlots[(short)i].BankID == self->m_DummyEngineBank)
-        return false;
-    slot = CAEVehicleAudioEntity::RequestBankSlot((unsigned short&)self->m_DummyEngineBank);
-    self->m_State = VEHICLE_ENGINE_OFF;
-    return false;
 }
 
 // a helicopter-like engine (type +0x80 = 4..6?): one loop in slot 2, its volume from the rotor speed
@@ -2944,14 +2982,24 @@ static bool IsRcEngineBankReady(CAEVehicleAudioEntity* self) {
 // 0x506430
 void CAEVehicleAudioEntity::ProcessDummyRCPlane(tVehicleAudioParams* params) {
     float pedal = 0.0f;
-    if (!IsRcEngineBankReady(this))
+    if (m_DummySlot == -1) {
+        m_DummySlot = RequestBankSlot((unsigned short&)m_DummyEngineBank);
+        if (m_DummySlot == -1)
+            return;
+    }
+    if (!AEAudioHardware.IsSoundBankLoaded(m_DummyEngineBank, m_DummySlot)) {
+        if (VehicleBankSlotHasBank(m_DummySlot, m_DummyEngineBank))
+            return;
+        m_DummySlot = RequestBankSlot((unsigned short&)m_DummyEngineBank);
+        m_State = VEHICLE_ENGINE_OFF;
         return;
+    }
     if (m_IsWreckedVehicle) {
         for (short i = 0; i < 12; i++)
             CancelVehicleEngineSound(i);
         return;
     }
-    float rotor = ((CPlane*)params->Vehicle)->m_fPropSpeed / 0.3400000035762787;
+    float rotor = ((CPlane*)params->Vehicle)->m_fPropSpeed / (double)0.34f;
     if (gVehicleAudioPlayerDriver && m_IsPlayerDriver)
         GetAccelAndBrake(params);
     else {
@@ -2962,28 +3010,34 @@ void CAEVehicleAudioEntity::ProcessDummyRCPlane(tVehicleAudioParams* params) {
         pedal = 0.1f;
     if (params->ThisBrake > 0)
         pedal = -0.05f;
-    float fz = -params->Vehicle->m_matrix->up.z;
-    float rz = params->Vehicle->m_matrix->right.z;
+    CVector up(0.0f, 0.0f, 1.0f);
+    float upAlignment = DotProduct(params->Vehicle->m_matrix->up, up);
+    float fz = (float)(upAlignment * -1.0);
+    float rz = DotProduct(params->Vehicle->m_matrix->right, up);
     if (rz < 0.0f)
         rz = rz * -1.0;
-    if (rotor > 1.0f)
-        rotor = 1.0f;
-    float g = rotor >= 0.2000000029802322 ? (float)((rotor - 0.2000000029802322) / 0.800000011920929) : 0.0f;
+    rotor = rotor > 1.0f ? 1.0f : rotor;
+    float g;
+    if (rotor < (double)0.2f)
+        g = 0.0f;
+    else
+        g = (float)((rotor - (double)0.2f) / (double)0.8f);
     g = 0.2 < g ? g : 0.2;
     float vol = (float)(AudioLog10(g) * 20.0 + gPlayerPropellerBaseVolume);
-    float speed = (float)(fz * 0.15000000596046448 + 1.0 + rz * 0.1000000014901161 + pedal);
-    if (0.0f > m_CurrentRotorFrequency)
+    float speed = (float)(fz * (double)0.15f + 1.0 + rz * (double)0.1f + pedal);
+    if (m_CurrentRotorFrequency < 0.0f)
         m_CurrentRotorFrequency = speed;
-    float lim;
-    if (m_CurrentRotorFrequency > speed) {
-        lim = (float)(m_CurrentRotorFrequency - 0.005333332344889641);
+    double lim;
+    if (m_CurrentRotorFrequency <= speed) {
+        lim = m_CurrentRotorFrequency + 0.005333332344889641;
         if (lim > speed)
-            speed = lim;
+            lim = speed;
     } else {
-        lim = (float)(m_CurrentRotorFrequency + 0.005333332344889641);
+        lim = m_CurrentRotorFrequency - 0.005333332344889641;
         if (lim < speed)
-            speed = lim;
+            lim = speed;
     }
+    speed = (float)lim;
     m_CurrentRotorFrequency = speed;
     PlayAircraftSound(2, m_DummySlot, 0, vol, speed);
 }
@@ -2992,14 +3046,24 @@ void CAEVehicleAudioEntity::ProcessDummyRCPlane(tVehicleAudioParams* params) {
 // 0x5066d0
 void CAEVehicleAudioEntity::ProcessDummyRCHeli(tVehicleAudioParams* params) {
     float pedal = 0.0f;
-    if (!IsRcEngineBankReady(this))
+    if (m_DummySlot == -1) {
+        m_DummySlot = RequestBankSlot((unsigned short&)m_DummyEngineBank);
+        if (m_DummySlot == -1)
+            return;
+    }
+    if (!AEAudioHardware.IsSoundBankLoaded(m_DummyEngineBank, m_DummySlot)) {
+        if (VehicleBankSlotHasBank(m_DummySlot, m_DummyEngineBank))
+            return;
+        m_DummySlot = RequestBankSlot((unsigned short&)m_DummyEngineBank);
+        m_State = VEHICLE_ENGINE_OFF;
         return;
+    }
     if (m_IsWreckedVehicle) {
         for (short i = 0; i < 12; i++)
             CancelVehicleEngineSound(i);
         return;
     }
-    float rotor = ((CAutomobile*)params->Vehicle)->m_wheelSpeed[1] / 0.2199999988079071;
+    float rotor = ((CAutomobile*)params->Vehicle)->m_wheelSpeed[1] / (double)0.22f;
     if (gVehicleAudioPlayerDriver && m_IsPlayerDriver)
         GetAccelAndBrake(params);
     else {
@@ -3010,28 +3074,33 @@ void CAEVehicleAudioEntity::ProcessDummyRCHeli(tVehicleAudioParams* params) {
         pedal = 0.1f;
     if (params->ThisBrake > 0)
         pedal = -0.05f;
-    float az = params->Vehicle->m_matrix->at.z;
-    float tilt = (float)((1.0f - az) * 0.5) / gRotorTiltDivisor;
-    if (!(tilt < 1.0f))
-        tilt = 1.0f;
-    if (rotor > 1.0f)
-        rotor = 1.0f;
-    float g = rotor >= 0.2000000029802322 ? (float)((rotor - 0.2000000029802322) / 0.800000011920929) : 0.0f;
+    CVector up(0.0f, 0.0f, 1.0f);
+    float az = DotProduct(params->Vehicle->m_matrix->at, up);
+    float tilt = (float)((1.0f - az) * 0.5);
+    // Keep the divide inside the min expression to preserve the original x87 rounding.
+    tilt = tilt / gRotorTiltDivisor < 1.0f ? tilt / gRotorTiltDivisor : 1.0f;
+    rotor = rotor > 1.0f ? 1.0f : rotor;
+    float g;
+    if (rotor < (double)0.2f)
+        g = 0.0f;
+    else
+        g = (float)((rotor - (double)0.2f) / (double)0.8f);
     g = 0.2 < g ? g : 0.2;
     float vol = (float)(AudioLog10(g) * 20.0 + gRotorBaseVolume);
-    float speed = (float)(g * 0.19999998807907104 + 0.800000011920929 + tilt * 0.2000000029802322 + pedal);
-    if (0.0f > m_CurrentRotorFrequency)
+    float speed = (float)(g * (double)(1.0f - 0.8f) + (double)0.8f + tilt * (double)0.2f + pedal);
+    if (m_CurrentRotorFrequency < 0.0f)
         m_CurrentRotorFrequency = speed;
-    float lim;
-    if (m_CurrentRotorFrequency > speed) {
-        lim = (float)(m_CurrentRotorFrequency - 0.005333332344889641);
+    double lim;
+    if (m_CurrentRotorFrequency <= speed) {
+        lim = m_CurrentRotorFrequency + 0.005333332344889641;
         if (lim > speed)
-            speed = lim;
+            lim = speed;
     } else {
-        lim = (float)(m_CurrentRotorFrequency + 0.005333332344889641);
+        lim = m_CurrentRotorFrequency - 0.005333332344889641;
         if (lim < speed)
-            speed = lim;
+            lim = speed;
     }
+    speed = (float)lim;
     m_CurrentRotorFrequency = speed;
     PlayAircraftSound(2, m_DummySlot, 0, vol, speed);
 }
@@ -3055,19 +3124,27 @@ void CAEVehicleAudioEntity::Terminate() {
     PlaySkidSound(-1, 1.0f, -100.0f);
     PlayTrainBrakeSound(-1, 1.0f, -100.0f);
     if (m_SurfaceSound) {
-        StopAndClearVehicleSound(m_SurfaceSound);
+        m_SurfaceSound->SetFlags(4, 0);
+        m_SurfaceSound->StopSound();
+        m_SurfaceSound = 0;
         m_SurfaceSoundType = -1;
     }
     if (m_RoadNoiseSound) {
-        StopAndClearVehicleSound(m_RoadNoiseSound);
+        m_RoadNoiseSound->SetFlags(4, 0);
+        m_RoadNoiseSound->StopSound();
+        m_RoadNoiseSound = 0;
         m_RoadNoiseSoundType = -1;
     }
     if (m_FlatTireSound) {
-        StopAndClearVehicleSound(m_FlatTireSound);
+        m_FlatTireSound->SetFlags(4, 0);
+        m_FlatTireSound->StopSound();
+        m_FlatTireSound = 0;
         m_FlatTireSoundType = -1;
     }
     if (m_ReverseGearSound) {
-        StopAndClearVehicleSound(m_ReverseGearSound);
+        m_ReverseGearSound->SetFlags(4, 0);
+        m_ReverseGearSound->StopSound();
+        m_ReverseGearSound = 0;
         m_ReverseGearSoundType = -1;
     }
     if (m_HornSound) {
@@ -3082,14 +3159,20 @@ void CAEVehicleAudioEntity::Terminate() {
         m_FastSirenSound->StopSoundAndForget();
         m_FastSirenSound = 0;
     }
-    if (m_IsPlayerDriver && (m_AuSettings.RadioType == 0 || m_AuSettings.RadioType == 2 || m_AuSettings.RadioType == 3))
-        AudioEngine.StopRadio(&m_AuSettings, 0);
-    if (m_DummySlot != -1) {
-        unsigned short i = m_DummySlot - 7;
-        if (i < 10 && gVehicleAudioBankSlots[(short)i].BankID == m_DummyEngineBank) {
-            short u = gVehicleAudioBankSlots[(short)i].RefCount;
-            gVehicleAudioBankSlots[(short)i].RefCount = u < 1 ? 0 : u - 1;
+    if (m_IsPlayerDriver) {
+        switch (m_AuSettings.RadioType) {
+            case 0:
+            case 2:
+                AudioEngine.StopRadio(&m_AuSettings, 0);
+                break;
+            case 3:
+                AudioEngine.StopRadio(&m_AuSettings, 0);
+                break;
         }
+    }
+    if (m_DummySlot != -1) {
+        if (VehicleBankSlotHasBank(m_DummySlot, m_DummyEngineBank))
+            ReleaseVehicleBankSlot(m_DummySlot);
         m_DummySlot = -1;
     }
     m_Entity = 0;
@@ -3250,14 +3333,12 @@ void CAEVehicleAudioEntity::ProcessVehicleSirenAlarmHorn(tVehicleAudioParams* pa
 // 0x50d070
 void CAEVehicleAudioEntity::ProcessDummyVehicleEngine(tVehicleAudioParams* params) {
     if (m_DummySlot == -1) {
-        short s = RequestBankSlot(m_DummyEngineBank);
-        m_DummySlot = s;
-        if (s == -1)
+        m_DummySlot = RequestBankSlot(m_DummyEngineBank);
+        if (m_DummySlot == -1)
             return;
     }
     if (!AEAudioHardware.IsSoundBankLoaded(m_DummyEngineBank, m_DummySlot)) {
-        unsigned short i = m_DummySlot - 7;
-        if (i < 10 && gVehicleAudioBankSlots[(short)i].BankID == m_DummyEngineBank)
+        if (VehicleBankSlotHasBank(m_DummySlot, m_DummyEngineBank))
             return;
         m_DummySlot = RequestBankSlot(m_DummyEngineBank);
         m_State = VEHICLE_ENGINE_OFF;
@@ -3265,99 +3346,99 @@ void CAEVehicleAudioEntity::ProcessDummyVehicleEngine(tVehicleAudioParams* param
     }
     float gas;
     short state;
-    if (!(params->Vehicle->m_vehicleFlagBytes[0] & 0x10)) {
-        gas = 0.0f;
-        state = 0;
-    } else {
-        if (!params->Transmission)
-            gas = 0.0f;
-        else {
-            float f = fabsf(params->Speed / params->Transmission->m_MaxVelocity);
-            gas = f;
-            if (1.0f < f)
-                gas = 1.0f;
-            if (gas < 0.0)
+    if (params->Vehicle->m_vehicleFlagBytes[0] & 0x10) {
+        if (params->Transmission) {
+            float ratio = params->Speed / params->Transmission->m_MaxVelocity;
+            float magnitude = (float)fabs((double)ratio);
+            float minimum = 1.0f < magnitude ? 1.0f : magnitude;
+            if (0.0 > minimum)
                 gas = 0.0f;
-            else {
-                gas = f;
-                if (1.0f < f)
-                    gas = 1.0f;
-            }
-        }
+            else
+                gas = 1.0f < magnitude ? 1.0f : magnitude;
+        } else
+            gas = 0.0f;
         if ((((CVehicle*)m_Entity)->m_typeStatus & 0xf8) == 0x20)
             gas = 0.0f;
-        float lim;
         switch (m_State) {
             case VEHICLE_ENGINE_OFF:
             case VEHICLE_ENGINE_DUMMY_IDLE:
             case VEHICLE_ENGINE_RESTART_AFTER_EXIT:
-                lim = gDummyIdleToRevGasThreshold;
+                if (gas < gDummyIdleToRevGasThreshold)
+                    state = 1;
+                else
+                    state = 2;
                 break;
             case VEHICLE_ENGINE_DUMMY_CRUISE:
-                lim = gDummyRevToIdleGasThreshold;
+                if (gas < gDummyRevToIdleGasThreshold)
+                    state = 1;
+                else
+                    state = 2;
                 break;
             default:
                 state = 0;
-                goto out;
+                break;
         }
-        state = lim <= gas ? 2 : 1;
+    } else {
+        gas = 0.0f;
+        state = 0;
     }
-out:
     ProcessDummyStateTransition(state, gas, params);
 }
 
 // builds the per-frame params block and runs the sounds of the vehicle's audio type (+0x80)
 // 0x50da40
 void CAEVehicleAudioEntity::ProcessVehicle(CVehicle* veh) {
-    tVehicleAudioParams params; // Preserve the original partial initialisation below.
+    tVehicleAudioParams params;
+    // sic: retail leaves ZOverSpeed, NumGears, the contact-wheel counts and WheelState uninitialized.
     CVehicle* v = veh;
-    params.AbsSpeed = 0;
-    params.SpeedRatio = 0;
-    params.PrevSpeed = 0.0f;
-    params.RealRevsRatio = 0;
-    params.WheelSpin = 0;
-    params.DistSq = 0;
+    params.SpecificVehicleType = -1;
+    params.BaseVehicleType = -1;
     params.IsDistCalculated = 0;
-    params.ZOverSpeed = 0;
+    params.DistSq = 0.0f;
+    params.Transmission = 0;
+    params.ModelIndexMinusOffset = 0;
+    params.Speed = 0.0f;
+    params.ThisAccel = 0;
+    params.ThisBrake = 0;
+    params.AbsSpeed = 0.0f;
+    params.SpeedRatio = 0.0f;
     params.GasPedalAudioRevs = 0;
+    params.PrevSpeed = 0.0f;
     params.RealGear = 0;
     params.IsHandbrakeOn = 0;
+    params.RealRevsRatio = 0.0f;
+    params.WheelSpin = 0.0f;
     params.Vehicle = veh;
-    params.Transmission = veh->m_pHandling ? &veh->m_pHandling->m_transmissionData : 0;
+    if (veh->m_pHandling)
+        params.Transmission = &veh->m_pHandling->m_transmissionData;
+    else
+        params.Transmission = 0;
     params.ModelIndexMinusOffset = v->m_modelIndex - 400;
     if ((v->m_typeStatus & 0xf8) == 0x10)
         params.Speed = (float)(v->m_autoPilot.m_speed / 50.0);
     else {
         CMatrix* m = v->m_matrix;
-        params.Speed = v->m_vecMoveSpeed.z * m->up.z + v->m_vecMoveSpeed.x * m->up.x + v->m_vecMoveSpeed.y * m->up.y;
+        params.Speed = DotProduct(v->m_vecMoveSpeed, m->up);
     }
     params.BaseVehicleType = v->m_nVehicleType;
     params.SpecificVehicleType = v->m_nVehicleSubType;
     switch (m_AuSettings.VehicleAudioType) {
-        case 0:
-            UpdateGasPedalAudio(v, params.BaseVehicleType);
-            if (m_IsWreckedVehicle != 1) {
-                ProcessVehicleRoadNoise(&params);
-                if (m_IsPlayerDriver)
-                    ProcessReverseGear(&params);
-                if (((params.Vehicle->m_typeStatus & 0xf8) != 0x10))
-                    ProcessVehicleSkidding(&params);
-                if (((params.Vehicle->m_typeStatus & 0xf8) != 0x10))
-                    ProcessVehicleFlatTyre(&params);
-                ProcessVehicleSirenAlarmHorn(&params);
-                if (!m_IsPlayerDriver)
-                    ProcessDummyVehicleEngine(&params);
-                else
-                    ProcessPlayerVehicleEngine(&params);
-                if (((params.Vehicle->m_typeStatus & 0xf8) != 0x10))
-                    ProcessEngineDamage(&params);
-                ProcessRainOnVehicle(&params);
-                if (params.Vehicle->m_nVehicleType == 0)
-                    ProcessNitro(&params);
-                ProcessMovingParts(&params);
-                if (params.Vehicle->m_modelIndex == 0x214)
-                    ProcessPlayerCombine(&params);
-                ((CAutomobile*)v)->m_PrevSpeed = params.Speed;
+        case 9:
+            ProcessSpecialVehicle(&params);
+            break;
+        case 3:
+            ProcessBoatEngine(&params);
+            ProcessRainOnVehicle(&params);
+            ProcessBoatMovingOverWater(&params);
+            break;
+        case 8:
+            ProcessTrainTrackSound(&params);
+            // The driver predicate precedes both train-engine callback paths.
+            if (m_IsPlayerDriver) {
+                ProcessDummyTrainEngine(&params);
+                ProcessPlayerTrainBrakes(&params);
+            } else {
+                ProcessDummyTrainEngine(&params);
             }
             break;
         case 1:
@@ -3367,10 +3448,10 @@ void CAEVehicleAudioEntity::ProcessVehicle(CVehicle* veh) {
                 if (((params.Vehicle->m_typeStatus & 0xf8) != 0x10))
                     ProcessVehicleSkidding(&params);
                 ProcessVehicleSirenAlarmHorn(&params);
-                if (!m_IsPlayerDriver)
-                    ProcessDummyVehicleEngine(&params);
-                else
+                if (m_IsPlayerDriver)
                     ProcessPlayerVehicleEngine(&params);
+                else
+                    ProcessDummyVehicleEngine(&params);
                 if (((params.Vehicle->m_typeStatus & 0xf8) != 0x10))
                     ProcessEngineDamage(&params);
                 if (((params.Vehicle->m_typeStatus & 0xf8) != 0x10))
@@ -3384,22 +3465,16 @@ void CAEVehicleAudioEntity::ProcessVehicle(CVehicle* veh) {
                 UpdateGasPedalAudio(v, params.BaseVehicleType);
                 ProcessVehicleSkidding(&params);
                 ProcessVehicleSirenAlarmHorn(&params);
-                if (m_IsPlayerDriver)
+                if (m_IsPlayerDriver) {
                     ProcessPlayerBicycle(&params);
-                else
+                    ((CBike*)v)->m_PrevSpeed = params.Speed;
+                    return;
+                } else {
                     ProcessDummyBicycle(&params);
-                ((CBike*)v)->m_PrevSpeed = params.Speed;
+                    ((CBike*)v)->m_PrevSpeed = params.Speed;
+                    return;
+                }
             }
-            break;
-        case 3:
-            ProcessBoatEngine(&params);
-            ProcessRainOnVehicle(&params);
-            ProcessBoatMovingOverWater(&params);
-            break;
-        case 4:
-            UpdateGasPedalAudio(v, params.BaseVehicleType);
-            ProcessAircraft(&params);
-            ProcessRainOnVehicle(&params);
             break;
         case 5:
             UpdateGasPedalAudio(v, params.BaseVehicleType);
@@ -3407,20 +3482,43 @@ void CAEVehicleAudioEntity::ProcessVehicle(CVehicle* veh) {
             ProcessRainOnVehicle(&params);
             ProcessMovingParts(&params);
             break;
+        case 4:
+            UpdateGasPedalAudio(v, params.BaseVehicleType);
+            ProcessAircraft(&params);
+            ProcessRainOnVehicle(&params);
+            break;
         case 6:
             ProcessAircraft(&params);
             ProcessRainOnVehicle(&params);
             ProcessBoatMovingOverWater(&params);
             break;
-        case 8:
-            ProcessTrainTrackSound(&params);
-            ProcessDummyTrainEngine(&params);
-            if (m_IsPlayerDriver)
-                ProcessPlayerTrainBrakes(&params);
+        case 0:
+            UpdateGasPedalAudio(v, params.BaseVehicleType);
+            if (m_IsWreckedVehicle != 1) {
+                ProcessVehicleRoadNoise(&params);
+                if (m_IsPlayerDriver)
+                    ProcessReverseGear(&params);
+                if (((params.Vehicle->m_typeStatus & 0xf8) != 0x10))
+                    ProcessVehicleSkidding(&params);
+                if (((params.Vehicle->m_typeStatus & 0xf8) != 0x10))
+                    ProcessVehicleFlatTyre(&params);
+                ProcessVehicleSirenAlarmHorn(&params);
+                if (m_IsPlayerDriver)
+                    ProcessPlayerVehicleEngine(&params);
+                else
+                    ProcessDummyVehicleEngine(&params);
+                if (((params.Vehicle->m_typeStatus & 0xf8) != 0x10))
+                    ProcessEngineDamage(&params);
+                ProcessRainOnVehicle(&params);
+                if (params.Vehicle->m_nVehicleType == 0)
+                    ProcessNitro(&params);
+                ProcessMovingParts(&params);
+                if (params.Vehicle->m_modelIndex == 0x214)
+                    ProcessPlayerCombine(&params);
+                ((CAutomobile*)v)->m_PrevSpeed = params.Speed;
+            }
             break;
-        case 9:
-            ProcessSpecialVehicle(&params);
-            break;
+
     }
 }
 
@@ -3431,31 +3529,31 @@ void CAEVehicleAudioEntity::Service() {
     if (!m_IsInitialised)
         return;
     CVehicle* vehicle = (CVehicle*)m_Entity;
-    if (m_IsPlayerDriver && gVehicleAudioPlayerDriver && !m_IsPlayerDriverAboutToExit && (gVehicleAudioPlayerDriver->m_pedState == 0x3f || !gVehicleAudioPlayerDriver->IsAlive()))
+    if (m_IsPlayerDriver && gVehicleAudioPlayerDriver && !m_IsPlayerDriverAboutToExit &&
+        (gVehicleAudioPlayerDriver->m_pedState == 0x3f || !gVehicleAudioPlayerDriver->IsAlive()))
         PlayerAboutToExitVehicleAsDriver();
     bool isWrecked = (((CVehicle*)m_Entity)->m_typeStatus & 0xf8) == 0x28;
     if (isWrecked && !m_IsWreckedVehicle)
         JustWreckedVehicle();
     m_IsWreckedVehicle = isWrecked;
-    bool isPlayerDriver = false;
+    bool isPlayerDriver;
     if (vehicle->m_driver && vehicle->m_driver->IsPlayer())
         isPlayerDriver = true;
-    bool isOtherVehicle = FindVehicleOfPlayer() != m_Entity;
-    bool isPlayerPassenger = !isOtherVehicle && !isPlayerDriver;
+    else
+        isPlayerDriver = false;
+    bool isPlayerVehicle = FindVehicleOfPlayer() == m_Entity;
+    bool isPlayerPassenger = isPlayerVehicle && !isPlayerDriver;
     if (isPlayerDriver) {
-        if (!m_IsPlayerDriver) {
+        if (!m_IsPlayerDriver)
             JustGotInVehicleAsDriver();
-            if (!m_IsPlayerPassenger)
-                TurnOnRadioForVehicle();
-        }
-    } else {
-        if (m_IsPlayerDriver)
-            JustGotOutOfVehicleAsDriver();
-        if (isPlayerPassenger && !m_IsPlayerPassenger && !m_IsPlayerDriver)
-            TurnOnRadioForVehicle();
-        else if (isOtherVehicle && (m_IsPlayerDriver || m_IsPlayerPassenger))
-            TurnOffRadioForVehicle();
     }
+    if (!isPlayerDriver && m_IsPlayerDriver)
+        JustGotOutOfVehicleAsDriver();
+    if ((isPlayerPassenger && !m_IsPlayerPassenger && !m_IsPlayerDriver) ||
+        (isPlayerDriver && !m_IsPlayerDriver && !m_IsPlayerPassenger))
+        TurnOnRadioForVehicle();
+    if (!isPlayerDriver && !isPlayerVehicle && (m_IsPlayerDriver || m_IsPlayerPassenger))
+        TurnOffRadioForVehicle();
     m_IsPlayerDriver = isPlayerDriver;
     m_IsPlayerPassenger = isPlayerPassenger;
     ProcessVehicle((CVehicle*)m_Entity);
@@ -3472,12 +3570,16 @@ void CAEVehicleAudioEntity::ProcessDummySeaPlane(tVehicleAudioParams* params) {
         for (short i = 0; i < 12; i++)
             CancelVehicleEngineSound(i);
     } else if (AEAudioHardware.IsSoundBankLoaded(0x8a, 0x13)) {
-        float f = ((CBoat*)params->Vehicle)->m_EngineSpeed / 0.2199999988079071;
-        if (f > 1.0f)
-            f = 1.0f;
-        f = f >= 0.2000000029802322 ? (float)((f - 0.2000000029802322) / 0.800000011920929) : 0.0f;
+        CBoat* boat = (CBoat*)params->Vehicle;
+        float f = boat->m_EngineSpeed / (double)0.22f;
+        f = f > 1.0f ? 1.0f : f;
+        if (f < (double)0.2f)
+            f = 0.0f;
+        else
+            f = (float)((f - (double)0.2f) / (double)0.8f);
         f = 0.2 < f ? f : 0.2;
-        PlayAircraftSound(3, 0x13, 0x11, (float)(AudioLog10(f) * 20.0 + 8.0), 1.0f);
+        float volume = (float)(AudioLog10(f) * 20.0 + 8.0);
+        PlayAircraftSound(3, 0x13, 0x11, volume, 1.0f);
     }
 }
 
@@ -3511,9 +3613,7 @@ void CAEVehicleAudioEntity::ProcessDummyRCCar(tVehicleAudioParams* params) {
             return;
     }
     if (!AEAudioHardware.IsSoundBankLoaded(m_DummyEngineBank, m_DummySlot)) {
-        unsigned short i = m_DummySlot - 7;
-        bool same = i <= 9 && gVehicleAudioBankSlots[(short)i].BankID == m_DummyEngineBank;
-        if (same)
+        if (VehicleBankSlotHasBank(m_DummySlot, m_DummyEngineBank))
             return;
         m_DummySlot = RequestBankSlot((unsigned short&)m_DummyEngineBank);
         m_State = VEHICLE_ENGINE_OFF;
@@ -3524,11 +3624,12 @@ void CAEVehicleAudioEntity::ProcessDummyRCCar(tVehicleAudioParams* params) {
             CancelVehicleEngineSound(i);
         return;
     }
-    float x = fabs(params->Speed / params->Transmission->m_MaxVelocity);
+    float quotient = params->Speed / params->Transmission->m_MaxVelocity;
+    float x = fabs((double)quotient);
     float c = 1.0f < x ? 1.0f : x;
-    x = c >= 0.0 ? c : 0.0f;
-    float vol = GetPiecewiseLinear(x, 4, gDummyRCCarVolumeCurve);
-    float speed = GetPiecewiseLinear(x, 4, gDummyRCCarSpeedCurve);
+    float clamped = 0.0 > c ? 0.0f : (1.0f < x ? 1.0f : x);
+    float vol = GetPiecewiseLinear(clamped, 4, gDummyRCCarVolumeCurve);
+    float speed = GetPiecewiseLinear(clamped, 4, gDummyRCCarSpeedCurve);
     UpdateGenericVehicleSound(2, m_DummySlot, m_DummyEngineBank, 0, speed, vol, 1.0f);
 }
 
@@ -3571,10 +3672,9 @@ void CAEVehicleAudioEntity::ProcessGenericJet(bool on, tVehicleAudioParams* para
             base3 = gAndromadaJetRevVolume;
             vol4 = gAndromadaJetExtraVolume;
             break;
-        default: goto stop;
+        default: on = false; break;
     }
     if (!on) {
-    stop:
         for (short i = 0; i < 12; i++)
             CancelVehicleEngineSound(i);
         return;
@@ -3583,35 +3683,48 @@ void CAEVehicleAudioEntity::ProcessGenericJet(bool on, tVehicleAudioParams* para
     {
         CVector* cp = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
         CVector* vp = GetAircraftAudioPosition(m_Entity);
-        float dx = vp->x - cp->x, dy = vp->y - cp->y, dz = vp->z - cp->z;
-        CVector d = CVector(dx, dy, dz);
+        float dx = vp->x - cp->x;
+        float dy = vp->y - cp->y;
+        float dz = vp->z - cp->z;
+        // Assignment keeps the original intermediate vector and float rounding stages.
+        CVector d;
+        d = CVector(dx, dy, dz);
         d.Normalise();
+        // The early initialization retains the retail x87 operand order.
+        float rearFacing = 0.0f;
         CMatrix* matrix = params->Vehicle->m_matrix;
         float side = matrix->up.x * d.x + matrix->up.y * d.y + matrix->up.z * d.z;
-        float fz = (float)(matrix->up.z * -1.0);
-        float rz = matrix->right.z;
+        CVector up(0.0f, 0.0f, 1.0f);
+        float upAlignment = DotProduct(matrix->up, up);
+        float fz = (float)(upAlignment * -1.0);
+        float rz = DotProduct(matrix->right, up);
         if (rz < 0.0f)
             rz = (float)(rz * -1.0);
-        float back = (float)((side + 1.0f) * 0.5);
-        float pedals = (float)(gas * 0.1000000014901161 + 0.0f);
-        pedals = (float)(pedals - brake * 0.05000000074505806);
-        float v1 = (float)(AudioLog10((1.0f - gAircraftRearVolumeFactor * back) * rev) * 20.0 + base1);
-        float v2 = (float)(AudioLog10((float)((back * 0.5 + 0.5) * rev)) * 20.0 + base2);
-        m_CurrentDummyEngineVolume = 0.0f < gas ? base3 : (float)(m_CurrentDummyEngineVolume - 1.0);
+        rearFacing = (float)((side + 1.0f) * 0.5);
+        float pedals = (float)(gas * (double)0.1f + 0.0f);
+        pedals = (float)(pedals - brake * (double)0.05f);
+        float v1 = (float)(AudioLog10((1.0f - gAircraftRearVolumeFactor * rearFacing) * rev) * 20.0 + base1);
+        float v2 = (float)(AudioLog10((float)((rearFacing * 0.5 + 0.5) * rev)) * 20.0 + base2);
+        if (gas > 0.0f)
+            m_CurrentDummyEngineVolume = base3;
+        else
+            m_CurrentDummyEngineVolume = m_CurrentDummyEngineVolume - 1.0;
         float v3 = (float)(AudioLog10(rev) * 20.0 + m_CurrentDummyEngineVolume);
-        float speed = (float)(fz * 0.15000000596046448 + 1.0 + rz * 0.1000000014901161 + pedals) * speedMul;
-        if (0.0f > m_CurrentRotorFrequency)
+        float speed = (float)(fz * (double)0.15f + 1.0 + rz * (double)0.1f + pedals);
+        speed = speed * speedMul;
+        if (m_CurrentRotorFrequency < 0.0f)
             m_CurrentRotorFrequency = speed;
-        float lim;
-        if (m_CurrentRotorFrequency > speed) {
-            lim = (float)(m_CurrentRotorFrequency - 0.005333332344889641);
+        double lim;
+        if (m_CurrentRotorFrequency <= speed) {
+            lim = m_CurrentRotorFrequency + 0.005333332344889641;
             if (lim > speed)
-                speed = lim;
+                lim = speed;
         } else {
-            lim = (float)(m_CurrentRotorFrequency + 0.005333332344889641);
+            lim = m_CurrentRotorFrequency - 0.005333332344889641;
             if (lim < speed)
-                speed = lim;
+                lim = speed;
         }
+        speed = (float)lim;
         m_CurrentRotorFrequency = speed;
         PlayAircraftSound(2, 0x13, 10, v1, speed);
         PlayAircraftSound(4, 0x13, 0xb, v2, speed);
@@ -3649,9 +3762,7 @@ void CAEVehicleAudioEntity::ProcessDummyGolfCart(tVehicleAudioParams* params) {
             return;
     }
     if (!AEAudioHardware.IsSoundBankLoaded(m_DummyEngineBank, m_DummySlot)) {
-        unsigned short i = m_DummySlot - 7;
-        bool same = i <= 9 && gVehicleAudioBankSlots[(short)i].BankID == m_DummyEngineBank;
-        if (same)
+        if (VehicleBankSlotHasBank(m_DummySlot, m_DummyEngineBank))
             return;
         m_DummySlot = RequestBankSlot((unsigned short&)m_DummyEngineBank);
         m_State = VEHICLE_ENGINE_OFF;
@@ -3662,16 +3773,21 @@ void CAEVehicleAudioEntity::ProcessDummyGolfCart(tVehicleAudioParams* params) {
             CancelVehicleEngineSound(i);
         return;
     }
-    float x = 0.0f;
+    float speedRatio;
     if (params->Transmission) {
-        float a = fabs(params->Speed / params->Transmission->m_MaxVelocity);
-        float c = 1.0f < a ? 1.0f : a;
-        if (c >= 0.0)
-            x = 1.0f < a ? 1.0f : a;
-    }
+        float ratio = params->Speed / params->Transmission->m_MaxVelocity;
+        // Keep the quotient and the absolute-value result rounded separately.
+        float magnitude = (float)fabs((double)ratio);
+        float cappedMagnitude = 1.0f < magnitude ? 1.0f : magnitude;
+        if (0.0 > cappedMagnitude)
+            speedRatio = 0.0f;
+        else
+            speedRatio = 1.0f < magnitude ? 1.0f : magnitude;
+    } else
+        speedRatio = 0.0f;
     if ((m_Entity->m_typeStatus & 0xf8) == 0x20)
-        x = 0.0f;
-    if (x < 0.05) {
+        speedRatio = 0.0f;
+    if (speedRatio < 0.05) {
         CAESound*& s = m_EngineSounds[1].Sound; // StopAndClearVehicleSound, inlined as in the original
         if (s) {
             s->SetFlags(4, 0);
@@ -3680,15 +3796,13 @@ void CAEVehicleAudioEntity::ProcessDummyGolfCart(tVehicleAudioParams* params) {
         }
         return;
     }
-    float v = AudioLog10(GetPiecewiseLinear(x, 4, gDummyGolfCartVolumeCurve));
-    float vol = (float)(v * 20.0 + gDummyGolfCartMaxVolume);
-    float speed = gDummyGolfCartSpeedRange * x + gDummyGolfCartMinSpeed;
+    float volumeRatio = GetPiecewiseLinear(speedRatio, 4, gDummyGolfCartVolumeCurve);
+    float vol = (float)(AudioLog10(volumeRatio) * 20.0 + gDummyGolfCartMaxVolume);
+    float speed = gDummyGolfCartSpeedRange * speedRatio + gDummyGolfCartMinSpeed;
     UpdateGenericVehicleSound(1, m_DummySlot, m_DummyEngineBank, 0, speed, vol, 2.0f);
 }
 
 // float min / max helpers (inlined arguments are stored through temporaries, as in the original)
-static inline float HoverMin(float a, float b) { return a > b ? b : a; }
-static inline float HoverMax(float a, float b) { return a > b ? a : b; }
 
 // a rotor engine (slot 1): volume from the rotor speed (+0x9c4), pitch also from the blade turn
 // (+0x988) and pad 0's pedals when the player drives, eased by 0.00533 a frame (+0x22c)
@@ -3719,7 +3833,8 @@ void CAEVehicleAudioEntity::ProcessDummyHovercraft(tVehicleAudioParams* params) 
     float turn = (float)(0.0 > TURN_MIN ? 0.0 : TURN_MIN);
 #undef TURN_MIN
 #undef TURN_ABS
-    float pedal; // sic: uninitialised in the original when neither pedal is pressed (it shares the dead vehicle pointer's slot)
+    float pedal; // sic: uninitialised in the original when neither pedal is pressed (it shares the dead vehicle
+    // pointer's slot)
     short gas, brake;
     if ((v->m_typeStatus & 0xf8) == 0) {
         if (params->Speed < 0.001f) {
@@ -3738,21 +3853,23 @@ void CAEVehicleAudioEntity::ProcessDummyHovercraft(tVehicleAudioParams* params) 
     if (brake > 0)
         pedal = -0.05f;
     float r = (float)(((CPlane*)v)->m_fPropSpeed / 0.3400000035762787);
-    r = HoverMax(HoverMin(1.0f, r), 0.0f);
+    r = 0.0f > (1.0f < r ? 1.0f : r) ? 0.0f : (1.0f < r ? 1.0f : r);
     float vol = gHovercraftVolumeRange * r + gHovercraftBaseVolume;
     float speed = r * gHovercraftSpeedRange + gHovercraftBaseSpeed + gHovercraftTurnSpeedFactor * turn + pedal;
-    if (0.0f > m_CurrentRotorFrequency)
+    if (m_CurrentRotorFrequency < 0.0f)
         m_CurrentRotorFrequency = speed;
-    float lim;
-    if (m_CurrentRotorFrequency > speed) {
-        lim = (float)(m_CurrentRotorFrequency - 0.005333332344889641);
+    // Match the original rounding point: ease in double precision, then store the final float.
+    double lim;
+    if (m_CurrentRotorFrequency <= speed) {
+        lim = m_CurrentRotorFrequency + 0.005333332344889641;
         if (lim > speed)
-            speed = lim;
+            lim = speed;
     } else {
-        lim = (float)(m_CurrentRotorFrequency + 0.005333332344889641);
+        lim = m_CurrentRotorFrequency - 0.005333332344889641;
         if (lim < speed)
-            speed = lim;
+            lim = speed;
     }
+    speed = (float)lim;
     m_CurrentRotorFrequency = speed;
     UpdateGenericVehicleSound(1, m_DummySlot, m_DummyEngineBank, 0, speed, vol, 3.5f);
 }
@@ -3934,7 +4051,7 @@ void CAEVehicleAudioEntity::ProcessPlayerProp(tVehicleAudioParams* params) {
     off:
         extraVol = 0.0f;
     }
-    float speed = (float)(fz * 0.15000000596046448 + 1.0 + rz * 0.1000000014901161 + ((float)(gas / 255.0) * 0.1000000014901161 + 0.0f - (float)(brake / 255.0) * 0.05000000074505806)) * speedMul;
+    float speed = (float)(fz * 0.15 + 1.0 + rz * 0.1 + ((float)(gas / 255.0) * 0.1 + 0.0f - (float)(brake / 255.0) * 0.05)) * speedMul;
     if (0.0f > m_CurrentRotorFrequency)
         m_CurrentRotorFrequency = speed;
     float lim;
@@ -4044,9 +4161,9 @@ void CAEVehicleAudioEntity::ProcessAIProp(tVehicleAudioParams* params) {
         rz = (float)(rz * -1.0);
     float back = (float)((side + 1.0f) * 0.5);
     if (params->ThisAccel > 0)
-        pedal = (float)(0.1000000014901161 + 0.0f);
+        pedal = (float)(0.1 + 0.0f);
     if (params->ThisBrake > 0)
-        pedal = (float)(pedal - 0.05000000074505806);
+        pedal = (float)(pedal - 0.05);
     float v1 = (float)(AudioLog10((1.0f - gAircraftRearVolumeFactor * back) * rev) * 20.0 + 8.0);
     float v2 = (float)(AudioLog10((float)((back * 0.5 + 0.5) * rev)) * 20.0 + 8.0);
     float v3 = (float)(AudioLog10(rev) * 20.0 + 8.0);
@@ -4083,7 +4200,7 @@ void CAEVehicleAudioEntity::ProcessAIProp(tVehicleAudioParams* params) {
         extraVol = 0.0f;
     }
     float speed = EaseEngineFrequency(m_CurrentRotorFrequency,
-                                      (float)(fz * 0.15000000596046448 + 1.0 + rz * 0.1000000014901161 + pedal) * speedMul);
+                                      (float)(fz * 0.15 + 1.0 + rz * 0.1 + pedal) * speedMul);
     PlayAircraftSound(2, 0x28, 0, extraVol + v1, speed);
     PlayAircraftSound(4, 0x28, 1, extraVol + v2, speed);
     PlayAircraftSound(3, 0x13, 0x11, extraVol + v3, 1.0f);
@@ -4127,7 +4244,7 @@ void CAEVehicleAudioEntity::ProcessDummyProp(tVehicleAudioParams* params) {
     if (rz < 0.0f)
         rz = (float)(rz * -1.0);
     float v1 = (float)(AudioLog10(rev) * 20.0 + 8.0);
-    float speed = EaseEngineFrequency(m_CurrentRotorFrequency, (float)(rz * 0.1000000014901161 + (matrix->up.z + matrix->up.x * 0.0f + matrix->up.y * 0.0f) * -1.0 * 0.15000000596046448 + 1.0));
+    float speed = EaseEngineFrequency(m_CurrentRotorFrequency, (float)(rz * 0.1 + (matrix->up.z + matrix->up.x * 0.0f + matrix->up.y * 0.0f) * -1.0 * 0.15 + 1.0));
     float dist = GetVehicleDistanceFromCamera(m_Entity);
     float v4;
     if (dist >= 128.0f)
@@ -4149,7 +4266,7 @@ void CAEVehicleAudioEntity::ProcessPlayerHeli(tVehicleAudioParams* params) {
     CMatrix cam;
     if (!AEAudioHardware.IsSoundBankLoaded(m_PlayerEngineBank, 0x28) || !AEAudioHardware.IsSoundBankLoaded(0x8a, 0x13))
         return;
-    float r = (float)(((CAutomobile*)params->Vehicle)->m_wheelSpeed[1] / 0.2199999988079071);
+    float r = (float)(((CAutomobile*)params->Vehicle)->m_wheelSpeed[1] / 0.22);
     float c = 1.0f < r ? 1.0f : r;
     r = c >= 0.0 ? (1.0f < r ? 1.0f : r) : 0.0f;
     float rev = GetPiecewiseLinear(r, 5, gHelicopterRevCurve);
@@ -4169,7 +4286,7 @@ void CAEVehicleAudioEntity::ProcessPlayerHeli(tVehicleAudioParams* params) {
     float v1 = (float)(AudioLog10((1.0f - gAircraftRearVolumeFactor * back) * rev) * 20.0 + 8.0);
     float v2 = (float)(AudioLog10((float)((back * 0.5 + 0.5) * rev)) * 20.0 + 8.0);
     float v3 = (float)(AudioLog10(rev) * 20.0 + 2.0);
-    float speed = (float)(((float)(gas / 255.0) * 0.1000000014901161 + 0.0f - (float)(brake / 255.0) * 0.05000000074505806) + 1.0f) * pitch * (float)((1.0f - (matrix->at.z + matrix->at.x * 0.0f + matrix->at.y * 0.0f)) * 0.5 * 0.2000000029802322 + 1.0);
+    float speed = (float)(((float)(gas / 255.0) * 0.1 + 0.0f - (float)(brake / 255.0) * 0.05) + 1.0f) * pitch * (float)((1.0f - (matrix->at.z + matrix->at.x * 0.0f + matrix->at.y * 0.0f)) * 0.5 * 0.2000000029802322 + 1.0);
     if (params->Vehicle->m_fHealth < 390.0f)
         speed = (RandomFloatInRange((float)(gDummyHelicopterSpeedVariance * -1.0), gDummyHelicopterSpeedVariance) + gDummyHelicopterBaseSpeedFactor) * speed;
     if (0.0f > m_CurrentRotorFrequency)
@@ -4349,13 +4466,13 @@ void CAEVehicleAudioEntity::ProcessPlayerSeaPlane(tVehicleAudioParams* params) {
         t = 0.2f;
     float rev = 0.2 < g ? g : 0.2f;
     if (params->ThisAccel > 0)
-        pedal = (float)(0.1000000014901161 + 0.0f);
+        pedal = (float)(0.1 + 0.0f);
     if (params->ThisBrake > 0)
-        pedal = (float)(pedal - 0.05000000074505806);
+        pedal = (float)(pedal - 0.05);
     float v1 = (float)(AudioLog10((1.0f - back) * rev) * 20.0 + 8.0);
     float v2 = (float)(AudioLog10((float)((back * 0.5 + 0.5) * rev)) * 20.0 + 8.0);
     float v3 = (float)(AudioLog10(rev) * 20.0 + 8.0);
-    float speed = EaseEngineFrequency(m_CurrentRotorFrequency, (float)(rz * 0.1000000014901161 + (matrix->up.z + matrix->up.x * 0.0f + matrix->up.y * 0.0f) * -1.0 * 0.15000000596046448 + 1.0 + pedal));
+    float speed = EaseEngineFrequency(m_CurrentRotorFrequency, (float)(rz * 0.1 + (matrix->up.z + matrix->up.x * 0.0f + matrix->up.y * 0.0f) * -1.0 * 0.15 + 1.0 + pedal));
     float dist = sqrt(dx * dx + dy * dy + dz * dz);
     float v4;
     if (dist >= 128.0f)
@@ -4710,21 +4827,22 @@ void CAEVehicleAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
     if (!s)
         return;
     int ev = s->m_Event;
-    if (ev == 0x5d) {
-        CPhysical* component = (CPhysical*)s->m_PhysicalEntity;
-        if (component) {
-            float base = (float)(int)gFrontendVolumes[0x5d];
-            s->m_Volume = GetFlyingMetalVolume(component) + base;
-        }
-        return;
-    }
-    if (ev == 0x63) {
-        if (playPos == -1)
+    switch (ev) {
+        case 0x63:
+            if (playPos == -1)
+                return;
+            s->SetPosition(*GetSoundEntityPosition(m_Entity));
+            if (gUnderWaterness >= 0.5f)
+                s->StopSound();
+            break;
+        case 0x5d: {
+            CPhysical* component = (CPhysical*)s->m_PhysicalEntity;
+            if (component) {
+                float base = (float)(int)gFrontendVolumes[0x5d];
+                s->m_Volume = GetFlyingMetalVolume(component) + base;
+            }
             return;
-        CVector* vp = GetSoundEntityPosition(m_Entity);
-        s->SetPosition(*vp);
-        if (0.5f <= gUnderWaterness)
-            s->StopSound();
+        }
     }
     short pos = playPos;
     if (pos == -1) {
@@ -4744,7 +4862,7 @@ void CAEVehicleAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
             m_FastSirenSound = 0;
         else
             for (short i = 0; i < 12; i++)
-                if (m_EngineSounds[i].Sound == s) {
+                if (s == m_EngineSounds[i].Sound) {
                     m_EngineSounds[i].Sound = 0;
                     break;
                 }

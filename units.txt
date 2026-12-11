@@ -159,7 +159,7 @@
 004fe3e2 004fef00     21  wip   Audio/AEStreamThread.cpp  (7 annotated, 4 MATCH; CStreamThread + CStreamXorTransform key); stream-thread shutdown; bulk: 2 written, compiles
 004fef00 004ff2d9      6  wip   Audio/Entities/AETwinLoopSoundEntity.cpp  CAETwinLoopSoundEntity; bulk: 1 written, compiles
 004ff2d9 005004c0     45  wip   Audio/AEUserTracks.cpp  user-track scan/load/selection and pointer-width entry vector; scan file routing, record writes and ownership restored; provisional end
-005004c0 0050dfa0    107  wip   Audio/Entities/AEVehicleAudioEntity.cpp  named playback/events/service and config; typed audio/vehicle/transmission/damage and aircraft/train views; original object ownership unresolved
+005004c0 0050dfa0    107  wip   Audio/Entities/AEVehicleAudioEntity.cpp  132/155 annotated MATCH (+41/-0 campaign); scoped relocations clean; faithful train/controller repairs remain non-MATCH; original object ownership unresolved
 0050dfa0 0050e040      4  wip   Audio/AudioMemoryHooks.cpp  zeroing RenderWare-backed allocation callbacks; host library unidentified
 0050e040 0050e3c5     15  done  Audio/Loaders/AEVorbisDecoder.cpp  CAEVorbisDecoder  (15/15; Initialise via zero aggregate); relocations audited (2026-12-04; SDK/CRT targets checked separately)
 0050e3c5 0050e3e0      1  ?     unit_50e3c5  (0x50e3d0 `ret 8` unreferenced = bytes of CAEAudioEntity virtual 0x4e2100; probably next unit)
