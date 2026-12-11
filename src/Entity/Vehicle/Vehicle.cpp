@@ -62,7 +62,6 @@
 #include "PlayerPed.h"
 #include "PlayerInfo.h"
 #include "VehicleModelInfo.h"
-#include "AEAudioEntity.h"
 #include "Quaternion.h"
 #include "Physical.h"
 #include "EventGroup.h"
@@ -1490,7 +1489,7 @@ float CVehicle::GetDooorAngleOpenRatio(int a0) { return 0.0f; }
 extern unsigned char gClockHours;             // 0xbfd4c7
 extern unsigned char gClockMinutes;           // 0xbfd4c6
 extern float gWeatherA;                       // 0xd0d050
-extern float g_d0d058; // 0xd0d058
+extern float gWetRoads; // 0xd0d058
 extern char g_c98fcc;                         // 0xc98fcc
 bool WheelEffectsInterior();                  // 0x7608d0
 
@@ -1502,7 +1501,7 @@ bool CVehicle::Func_70f900() {
         gClockHours < 6 ||
         (gClockHours < 7 && gClockMinutes < (this->m_randomSeed & 63)) ||
         this->m_randomSeed / 50000.0 < gWeatherA ||
-        this->m_randomSeed / 50000.0 < g_d0d058)
+        this->m_randomSeed / 50000.0 < gWetRoads)
         lights = true;
     if (this->m_fContactSurfaceBrightness < (double)0.05f && WheelEffectsInterior())
         lights = true;
@@ -2151,7 +2150,7 @@ void CVehicle::ProcessWheel(CVector* fwd, CVector* right, CVector* speed, CVecto
                 else if (this->m_nVehicleSubType == 4)
                     brake = 0.0f;
                 else if (handling->m_fMass < 500.0)
-                    brake = (float)(gHandlingMgr.field_0[1] * 0.10000000149011612 / handling->m_fMass);
+                    brake = (float)(gHandlingMgr.field_0[1] * 0.12 / handling->m_fMass);
                 else {
                     double b = gHandlingMgr.field_0[1];
                     if (this->m_modelIndex == 0x1b9)
@@ -2358,7 +2357,7 @@ void CVehicle::ProcessBikeWheel(CVector* fwd, CVector* right, CVector* speed, CV
     float adhesionSquared = adhesion * adhesion;
     if (!(forceSquared <= adhesionSquared)) {
         if (*state != 3)
-            *state = gBikeWheelDriving_711 && forwardSpeed < 0.10000000149011612 ? 1 : 2;
+            *state = gBikeWheelDriving_711 && forwardSpeed < 0.12 ? 1 : 2;
         float skidGrip = gBikeWheelSkidding_711 ? 1.0f : handling->m_fTractionLoss;
         float scale = (float)((double)adhesion / sqrtf(forceSquared) * skidGrip);
         forward *= scale;
@@ -2529,7 +2528,7 @@ bool CVehicle::GetSpecialColModel() {
 
 extern CSurfaceInfos gSurfaceInfos;                                                       // 0xc0c750
 extern float g_d0d074;                                                                    // 0xd0d074
-extern float g_d0d058;                                                                    // 0xd0d058
+extern float gWetRoads;                                                                    // 0xd0d058
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 float RandomFloat(float lo, float hi);                                                    // 0x41cc40
 bool WheelEffectsInterior();                                                              // 0x7608d0
@@ -2659,20 +2658,20 @@ void CVehicle::Func_718490() {
 // 0x70cd90
 void CVehicle::UpdateDirt(void* point) {
     float& dirt = this->m_fDirtLevel;
-    if ((unsigned char)gSurfaceInfos.Func_576eb0(((unsigned char*)point)[0x23]) || g_d0d074 >= (double)0.2f) {
+    if (gSurfaceInfos.IsWater(((unsigned char*)point)[0x23]) || g_d0d074 >= (double)0.2f) {
         if (dirt > 1.0f)
             dirt = (float)(dirt - gTimeStep * (double)0.01f);
         return;
     }
     CVector& speed = *(CVector*)(&this->m_vecMoveSpeed.x);
-    if ((unsigned char)gSurfaceInfos.Func_577070(((unsigned char*)point)[0x23])) {
+    if (gSurfaceInfos.MakesCarDirty(((unsigned char*)point)[0x23])) {
         // Magnitude2D inlined in the original (float sum, then sqrt rounded to float)
         float s2 = speed.x * speed.x + speed.y * speed.y;
         if (sqrt(s2) > (double)0.06f) {
             double increased = dirt + gTimeStep * (double)0.003f;
             dirt = (float)(increased > 15.0 ? 15.0 : increased);
         }
-    } else if ((unsigned char)gSurfaceInfos.Func_577090(((unsigned char*)point)[0x23]) && sqrt(speed.x * speed.x + speed.y * speed.y) > 0.04f && dirt > 4.0f) {
+    } else if (gSurfaceInfos.MakesCarClean(((unsigned char*)point)[0x23]) && sqrt(speed.x * speed.x + speed.y * speed.y) > 0.04f && dirt > 4.0f) {
         double decreased = dirt - gTimeStep * (double)0.02f;
         dirt = (float)(decreased < 4.0 ? 4.0 : decreased);
     }
@@ -2681,7 +2680,7 @@ void CVehicle::UpdateDirt(void* point) {
 // 0x70cf00
 int CVehicle::AddSurfaceParticles(void* point, int slow, int force, bool wet) {
     CVehicle* vehicle = this;
-    if (!slow && !gSurfaceInfos.Func_576e90(((unsigned char*)point)[0x23]))
+    if (!slow && !gSurfaceInfos.IsSand(((unsigned char*)point)[0x23]))
         return 0;
     CVector& position = *(CVector*)point;
     float brightness = this->m_fContactSurfaceBrightness;
@@ -2689,29 +2688,29 @@ int CVehicle::AddSurfaceParticles(void* point, int slow, int force, bool wet) {
         gFx.AddWater(vehicle, position, force, true, brightness);
         return 0;
     }
-    if (gSurfaceInfos.Func_5770b0(((unsigned char*)point)[0x23])) {
+    if (gSurfaceInfos.CreatesWheelGrass(((unsigned char*)point)[0x23])) {
         gFx.Func_4a6600(vehicle, position, force, brightness);
         return 0;
     }
-    if (gSurfaceInfos.Func_5770d0(((unsigned char*)point)[0x23])) {
+    if (gSurfaceInfos.CreatesWheelGravel(((unsigned char*)point)[0x23])) {
         gFx.Func_4a68a0(vehicle, position, force, brightness);
         return 1;
     }
-    if (gSurfaceInfos.Func_5770f0(((unsigned char*)point)[0x23])) {
+    if (gSurfaceInfos.CreatesWheelMud(((unsigned char*)point)[0x23])) {
         gFx.Func_4a6b30(vehicle, position, force, brightness);
         return 0;
     }
-    if (gSurfaceInfos.Func_577110(((unsigned char*)point)[0x23])) {
-        if (!(g_d0d058 > 0.0f && RandomFloat(0.0f, 1.01f) > 0.5f))
+    if (gSurfaceInfos.CreatesWheelDust(((unsigned char*)point)[0x23])) {
+        if (!(gWetRoads > 0.0f && RandomFloat(0.0f, 1.01f) > 0.5f))
             gFx.Func_4a71a0(vehicle, position, force, brightness);
         return 0;
     }
-    if (gSurfaceInfos.Func_577130(((unsigned char*)point)[0x23])) {
-        if (!(g_d0d058 > 0.0f && RandomFloat(0.0f, 1.01f) > 0.5f))
+    if (gSurfaceInfos.CreatesWheelSand(((unsigned char*)point)[0x23])) {
+        if (!(gWetRoads > 0.0f && RandomFloat(0.0f, 1.01f) > 0.5f))
             gFx.Func_4a6dd0(vehicle, position, force, brightness);
         return 0;
     }
-    if (gSurfaceInfos.Func_577150(((unsigned char*)point)[0x23]) && g_d0d058 > (double)0.4f &&
+    if (gSurfaceInfos.CreatesWheelSpray(((unsigned char*)point)[0x23]) && gWetRoads > (double)0.4f &&
         !WheelEffectsInterior()) {
         gFx.AddWater(vehicle, position, force, false, brightness);
         return 0;
@@ -2743,7 +2742,7 @@ int CVehicle::Func_718b30(int surface, int damage, float contact, float speed, v
         return 0;
 
     const unsigned char* collision = (unsigned char*)point;
-    bool wet = gSurfaceInfos.Func_576eb0(collision[0x23]) != 0;
+    bool wet = gSurfaceInfos.IsWater(collision[0x23]);
     if (!wet && (vehicle->m_physicalFlags & 0x8000000)) {
         float waterZ;
         if (GetWaterLevel(position->x, position->y, position->z, &waterZ, true, 0) &&
@@ -2754,7 +2753,7 @@ int CVehicle::Func_718b30(int surface, int damage, float contact, float speed, v
     CVector& velocity = bytes->m_vecMoveSpeed;
     float traction = vehicle->m_gasPedal;
     if (damage == 1 && (speed > (double)0.1f || surface == 1) &&
-        gSurfaceInfos.Func_576df0(collision[0x23]) == 1) {
+        gSurfaceInfos.GetFrictionEffect(collision[0x23]) == CSurfaceEntry::FRICTION_SPARKS) {
         CVector sparkDirection = CVector(-50.0f * velocity.x, -50.0f * velocity.y, -50.0f * velocity.z);
         float count = speed * 32.0f;
         if (surface == 1 && speed < (double)0.2f) {
@@ -4828,7 +4827,7 @@ bool CVehicle::Func_70b3a0(CPed* ped) {
 
     if (this->m_nVehicleType == 9) {
         CMatrix* mtx = this->m_matrix;
-        fVar8 = (float)-0.10000000149011612;
+        fVar8 = (float)-0.12;
         fVar6 = mtx->up.x * fVar8;
         fVar7 = mtx->up.y * fVar8;
         fVar8 = fVar8 * mtx->up.z;
@@ -5992,7 +5991,7 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
                 }
             }
             dVar4 = 0.30000001192092896;
-            if ((param_2 == 4) || (dVar4 = 0.10000000149011612, param_2 == 5)) {
+            if ((param_2 == 4) || (dVar4 = 0.12, param_2 == 5)) {
                 param_6 = param_6 * (float)dVar4;
             }
             fVar16 = param_6;
@@ -6975,7 +6974,7 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData* boat, float* param_3, bool 
         goto LAB_007172e2;
     }
     if (local_64.z <=
-        this->m_mass * (float)0.10000000149011612 * (float)0.00800000037997961 * gTimeStep) {
+        this->m_mass * (float)0.12 * (float)0.00800000037997961 * gTimeStep) {
         this->m_physicalFlags = this->m_physicalFlags & 0xfffffeff;
         local_29 = 0;
     LAB_00716032:
@@ -7325,7 +7324,7 @@ LAB_00716d69:
         local_1c.x = local_1c.x + -local_1c.y * fVar18;
         local_1c.y = local_1c.y + fVar17;
         local_1c.z = local_1c.z + fVar18 * 0.0;
-        local_28.z = -(this->m_pHandling->m_fSuspensionBiasBetweenFrontAndRear * (float)0.10000000149011612 *
+        local_28.z = -(this->m_pHandling->m_fSuspensionBiasBetweenFrontAndRear * (float)0.12 *
                      this->m_mass * local_68 * (fVar16 + fVar2 + fVar3) * gTimeStep);
         local_28.x = local_28.z * local_1c.x;
         local_28.y = local_28.z * local_1c.y;
@@ -7338,7 +7337,7 @@ LAB_00716d69:
                 matx->up.x * this->m_vecMoveSpeed.x +
                 this->m_vecMoveSpeed.y * matx->up.y;
         if (0.0 < fVar2) {
-            local_28.z = -this->m_pHandling->m_fSuspensionLowerLimit * fVar2 * (float)0.10000000149011612 *
+            local_28.z = -this->m_pHandling->m_fSuspensionLowerLimit * fVar2 * (float)0.12 *
                        this->m_mass * local_68 * gTimeStep;
             local_28.x = local_28.z * matx->up.x;
             local_28.y = matx->up.y * local_28.z;
@@ -7522,8 +7521,8 @@ void CVehicle::DoBoatSplashes(float param_2) {
                 if (1.0 <= (float)bVar6 / (float)255.0) {
                     mult.m_mult[3] = 1.0f;
                 }
-                mult.m_mult[4] = local_20 * (float)0.10000000149011612;
-                if (1.0 <= local_20 * (float)0.10000000149011612) {
+                mult.m_mult[4] = local_20 * (float)0.12;
+                if (1.0 <= local_20 * (float)0.12) {
                     mult.m_mult[4] = 1.0f;
                 }
                 if (local_18 * (float)0.20000000298023224 < 1.0) {
@@ -8140,7 +8139,7 @@ void CVehicle::UpdateTractorLink(char param_2, char param_3) {
                         if (gTimeStep < 1.0) {
                             fVar2 = 1.0;
                         }
-                        local_64.z = (float)0.10000000149011612;
+                        local_64.z = (float)0.12;
                         local_64.x = local_34.x * local_64.z;
                         local_64.y = local_34.y * local_64.z;
                         local_64.z = local_64.z * local_34.z;
@@ -9092,7 +9091,7 @@ void WaterCreature_c::Update(float param_2) {
             local_c = 0.0;
         }
         local_8 = (float)(int)this->m_ucTargetSwimSpeed;
-        local_10 = local_10 + local_10 * (float)(int)local_8 * (float)0.10000000149011612 * local_c;
+        local_10 = local_10 + local_10 * (float)(int)local_8 * (float)0.12 * local_c;
         if (this->m_wSpeedChangeTotalTime <= this->m_wSpeedChangeCurTime) {
             this->m_ucTargetSwimSpeed = 0;
         }

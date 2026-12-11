@@ -1,3 +1,4 @@
+#include "AEPoliceScannerAudioEntity.h"
 #include "Common.h"
 #include "AEAudioUtility.h"
 #include "AEAudioPlatform.h"
@@ -9,16 +10,33 @@
 #include "AEVehicleAudioState.h"
 #include "AEPoliceScannerState.h"
 // Police scanner dialogue loading, playback and report scheduling.
-#include "AEAudioEntity.h"
 
 #include "Ped.h"
 #include "Wanted.h"
 #include "PedIntelligence.h"
-#include "AEAudioEntity.h"
 #include "AESound.h"
 #include "Vehicle.h"
 #include "Weapon.h"
 #include "Timer.h"
+// A dialogue entry is a bank/sound pair. Per-entry construction retains the native WORD stores.
+struct ScannerReportSound {
+    short Bank, Sound;
+    ScannerReportSound() { Bank = -1; Sound = -1; }
+};
+
+// Availability test recovered from the original unit; name describes behavior, class ownership unresolved.
+// 0x4f1e80
+bool IsPoliceScannerAvailable() {
+    if (g_bf1358)
+        return false;
+    if (gTimeMs < g_bf135c)
+        return false;
+    if (gCamera.field_3d)
+        return false;
+    bool enabled = !g_bf1309;
+    return enabled;
+}
+
 // audio4S: what the ped says (event 0x34 only)
 // resets the scripted speech (the pain voice state): front-end event 0x30, timers, the 5 records
 // 0x4f1eb0
@@ -36,10 +54,10 @@ void Func_4f1eb0() {
     int i = 0;
     int n = 5;
     do {
-        gScannerReports.IDs[i + 11] = -1;
-        gScannerReports.IDs[i + 10] = -1;
-        gScannerReports.IDs[i + 1] = -1;
-        gScannerReports.IDs[i] = -1;
+        gScannerReportIntro.IDs[i + 1] = -1;
+        gScannerReportIntro.IDs[i] = -1;
+        gScannerReportTail.IDs[i + 1] = -1;
+        gScannerReportTail.IDs[i] = -1;
         i += 2;
     } while (--n);
 }
@@ -51,25 +69,32 @@ void Func_4f1f50() {
     bool done = true;
     if (!gScannerCurrentReport)
         return;
-    short* state = gScannerSlotStateWords.state;
-    for (int i = 0; i < 5; i++) {
-        short* r = gScannerCurrentReport + i * 2;
-        if (state[i] == 0) {
-            if (r[0] < 0 || r[1] < 0)
-                state[i] = 1;
+    int bankSlot = 0x21;
+    int i = 0;
+    for (short n = 0; n < 5; n++) {
+        switch (gScannerSlotStateWords.state[n]) {
+        case 0:
+            if (gScannerCurrentReport[i] < 0 || gScannerCurrentReport[i + 1] < 0)
+                gScannerSlotStateWords.state[n] = 1;
             else {
-                if (!IsVeryBusy()) {
-                    AEAudioHardware.LoadSound(r[0], r[1], i + 0x21);
-                    state[i] = 2;
+                if (!(char)IsVeryBusy()) {
+                    AEAudioHardware.LoadSound((unsigned short)gScannerCurrentReport[i],
+                                               (unsigned short)gScannerCurrentReport[i + 1], bankSlot);
+                    gScannerSlotStateWords.state[n] = 2;
                 }
                 done = false;
             }
-        } else if (state[i] == 2) {
-            if (AEAudioHardware.IsSoundLoaded(r[0], r[1], i + 0x21))
-                state[i] = 3;
+            break;
+        case 2:
+            if (AEAudioHardware.IsSoundLoaded((unsigned short)gScannerCurrentReport[i],
+                                               (unsigned short)gScannerCurrentReport[i + 1], bankSlot))
+                gScannerSlotStateWords.state[n] = 3;
             else
                 done = false;
+            break;
         }
+        bankSlot++;
+        i += 2;
     }
     if (done)
         g_bf1358 = 4;
@@ -121,8 +146,8 @@ void CAEPoliceScannerAudioEntity::PlayNextDialogueSound() {
     AudioEngine.ReportFrontendAudioEvent(0x30, 0.0f, 1.0f);
     if (g_bf1310 == 0) {
         g_bf1310 = 1;
-        gScannerCurrentReport = gScannerReports.IDs;
-        short* ids = (short*)gScannerReports.IDs;
+        gScannerCurrentReport = gScannerReportTail.IDs;
+        short* ids = gScannerReportTail.IDs;
         unsigned n = 5;
         do {
             *state++ = ids[0] < 0 || ids[1] < 0 ? 1 : 0;
@@ -159,23 +184,27 @@ float g_bf1300 = g_938380 * 10.0; // 0xbf1300
 void PopulateScannerDialogueLists(int* a, int* b) {
     if (g_bf1358)
         return;
-    for (int i = 0; i < 5; i++) {
-        (&gScannerReports.Pairs[5])[i] = a[i];
-        ((int*)gScannerReports.IDs)[i] = b[i];
+    for (short i = 0; i < 5; i++) {
+        gScannerReportIntro.Pairs[i] = a[i];
+        gScannerReportTail.Pairs[i] = b[i];
     }
 }
 
 // the states of the current list's sounds: 1 none, 0 to load
 // 0x4f1e40
 void CAEPoliceScannerAudioEntity::PrepSlots() {
-    short* state = gScannerSlotStateWords.state;
-    short* r = gScannerCurrentReport;
-    if (!r)
+    short* report = gScannerCurrentReport;
+    if (!report)
         return;
+    short* state = gScannerSlotStateWords.state;
     unsigned n = 5;
     do {
-        *state++ = r[0] < 0 || r[1] < 0 ? 1 : 0;
-        r += 2;
+        if (report[0] < 0 || report[1] < 0)
+            *state = 1;
+        else
+            *state = 0;
+        report += 2;
+        state++;
     } while (--n);
 }
 
@@ -217,7 +246,7 @@ void CAEPoliceScannerAudioEntity::PlayPoliceScannerDialogue(short* a, short* b) 
         return;
     PopulateScannerDialogueLists((int*)a, (int*)b);
     g_bf1310 = 0;
-    gScannerCurrentReport = gScannerReports.IDs + 10; // the same bytes as &Pairs[5]
+    gScannerCurrentReport = gScannerReportIntro.IDs;
     g_bf1354 = this;
     PrepSlots(); // the original's call: this in ecx
     g_bf1358 = 2;
@@ -230,25 +259,24 @@ struct CZone* FindSmallestZone(float* pos, char skipFlagged); // 0x585d70 (TheZo
 // big ones), then the suspect: on foot / in a vehicle of a kind and colour
 // 0x4f2460
 void CAEPoliceScannerAudioEntity::AddAudioEvent_4f2460(int ev, int crime, CVector* pos) {
-    short a[5][2], b[5][2];
-    for (int i = 0; i < 5; i++)
-        a[i][0] = a[i][1] = b[i][0] = b[i][1] = -1;
-    bool northSouth = false;
     CPed* ped = 0;
+    ScannerReportSound a[5], b[5];
+    bool northSouth = false;
     if (ev != 0xa4 || (unsigned)(crime - 2) > 0x14)
         return;
-    a[0][0] = 0x96;
-    a[0][1] = gScannerRand_9383a8[RandomTrackIndex(0, 3)];
-    a[1][0] = 0x97;
-    a[1][1] = gScannerCrime_9383b0[crime];
+    a[0].Bank = 0x96;
+    a[0].Sound = gScannerRand_9383a8[RandomTrackIndex(0, 3)];
+    a[1].Bank = 0x97;
+    a[1].Sound = gScannerCrime_9383b0[crime];
     CZone* z = FindSmallestZone(&pos->x, 1);
     if (!z)
         return;
-    int* label = (int*)z->label;
+    int labelFirst = ((int*)z->label)[0];
+    int labelSecond = ((int*)z->label)[1];
     short* box = &z->x1;
     int i;
-    for (i = 0; label[0] != gScannerZoneLabels_9383e0[i][0] || label[1] != gScannerZoneLabels_9383e0[i][1] || gScannerZoneSfx_9389f0[i] < 0;) {
-        if (++i > 0xc1)
+    for (i = 0; labelFirst != gScannerZoneLabels_9383e0[i][0] || labelSecond != gScannerZoneLabels_9383e0[i][1] || gScannerZoneSfx_9389f0[i] < 0;) {
+        if (++i >= 0xc2)
             return;
     }
     if (gScannerZoneDir_938b78[i]) {
@@ -256,74 +284,72 @@ void CAEPoliceScannerAudioEntity::AddAudioEvent_4f2460(int ev, int crime, CVecto
         float h = (float)(box[4] - box[1]);
         float cx = (float)(box[0] + w * 0.5);
         float cy = (float)(box[1] + h * 0.5);
-        w = (float)(w * 0.25);
-        h = (float)(h * 0.25);
-        if (pos->y > cy + h) {
-            a[2][0] = 0x95;
-            a[2][1] = 2;
+        float quarterWidth = (float)(w * 0.25);
+        float quarterHeight = (float)(h * 0.25);
+        if (pos->y > (float)(quarterHeight + cy)) {
+            a[2].Bank = 0x95;
+            a[2].Sound = 2;
             northSouth = true;
-        } else if (pos->y < cy - h) {
-            a[2][0] = 0x95;
-            a[2][1] = 3;
+        } else if (pos->y < (float)(cy - quarterHeight)) {
+            a[2].Bank = 0x95;
+            a[2].Sound = 3;
             northSouth = true;
         }
-        if (pos->x > cx + w) {
-            a[3][0] = 0x95;
-            a[3][1] = 1;
-        } else if (pos->x < cx - w) {
-            a[3][0] = 0x95;
-            a[3][1] = 4;
+        if (pos->x > (float)(cx + quarterWidth)) {
+            a[3].Bank = 0x95;
+            a[3].Sound = 1;
+        } else if (pos->x < (float)(cx - quarterWidth)) {
+            a[3].Bank = 0x95;
+            a[3].Sound = 4;
         } else if (!northSouth) {
-            a[3][0] = 0x95;
-            a[3][1] = 0;
+            a[3].Bank = 0x95;
+            a[3].Sound = 0;
         }
     }
-    a[4][1] = gScannerZoneSfx_9389f0[i];
-    a[4][0] = 0x93;
+    a[4].Bank = 0x93;
+    a[4].Sound = gScannerZoneSfx_9389f0[i];
     for (int p = 0; p < 2; p++)
         if (&FindPlayerWanted(p)->m_policeScanner == this)
             ped = (CPed*)FindPlayerPed(p);
     if (ped) {
-        if (!(ped->m_nPedFlags & 0x100)) {
-            CPedIntelligence* in = ped->m_intelligence;
-            if (in->GetTaskSwim()) {
-                b[4][0] = 0x96;
-                b[4][1] = 2;
-            } else {
-                if (in->GetTaskJetPack())
-                    goto report;
-                b[4][0] = 0x96;
-                b[4][1] = 4;
-            }
-            b[0][0] = 0x96;
-            b[0][1] = 7;
-        } else {
+        if (ped->m_nPedFlags & 0x100) {
             CVehicle* v = ped->m_pVehicle;
             unsigned k;
-            if (v && (k = (unsigned)v->m_vehicleAudio.m_AuSettings.VehicleAudioTypeForName) < 0x2e && gScannerVehSfx_938c40[k] >= 0) {
-                b[0][0] = 0x96;
-                b[0][1] = 7;
-                b[1][0] = 0x96;
-                b[1][1] = k == 0x19 || k == 0x1d || k == 0x1e || k == 0x25 || k == 0x29 || k == 0x22 ? 3 : 1;
+            if (v && (k = (unsigned)v->m_vehicleAudio.m_AuSettings.VehicleAudioTypeForName) <= 0x2d && gScannerVehSfx_938c40[k] >= 0) {
+                b[0].Bank = 0x96;
+                b[0].Sound = 7;
+                b[1].Bank = 0x96;
+                b[1].Sound = k == 0x19 || k == 0x1d || k == 0x1e || k == 0x25 || k == 0x29 || k == 0x22 ? 3 : 1;
                 if (gScannerVehColoured_938c9c[k]) {
-                    if (v->GetRemapIndex() == -1) {
+                    if (v->GetRemapIndex() != -1) {
+                        b[3].Bank = 0x94;
+                        b[3].Sound = 4;
+                    } else {
                         unsigned char c = v->m_nPrimaryColor;
                         if (c && c < 0x7f && gScannerColourSfx_938cd0[c] >= 0) {
-                            b[3][0] = 0x94;
-                            b[3][1] = gScannerColourSfx_938cd0[c];
+                            b[3].Bank = 0x94;
+                            b[3].Sound = gScannerColourSfx_938cd0[c];
                         }
-                    } else {
-                        b[3][0] = 0x94;
-                        b[3][1] = 4;
                     }
                 }
-                b[4][0] = 0x98;
-                b[4][1] = gScannerVehSfx_938c40[k];
+                b[4].Bank = 0x98;
+                b[4].Sound = gScannerVehSfx_938c40[k];
+            }
+        } else {
+if (ped->m_intelligence->GetTaskSwim()) {
+                b[4].Bank = 0x96;
+                b[4].Sound = 2;
+                b[0].Bank = 0x96;
+                b[0].Sound = 7;
+            } else if (!ped->m_intelligence->GetTaskJetPack()) {
+                b[4].Bank = 0x96;
+                b[4].Sound = 4;
+                b[0].Bank = 0x96;
+                b[0].Sound = 7;
             }
         }
     }
-report:
-    PlayPoliceScannerDialogue(&a[0][0], &b[0][0]);
+    PlayPoliceScannerDialogue(&a[0].Bank, &b[0].Bank);
 }
 
 // units.txt row 0x4f28bf-0x4f2a20 (follows CAEPoliceScannerAudioEntity; its static state at 0xbf1300..).
@@ -335,6 +361,9 @@ report:
 void CAEPoliceScannerAudioEntity::Service() {
     if (gCamera.field_3d && g_bf1358)
         g_bf1308 = 1;
+    // Matching: bind the delay early, but retain its native load after the frontend callbacks.
+    const unsigned& startDelay = g_93839c;
+    char abortRequested = g_bf1308;
     switch (g_bf1358) {
         case 0:
             return;
@@ -351,27 +380,28 @@ void CAEPoliceScannerAudioEntity::Service() {
                 Func_4f1eb0();
                 return;
             }
-            if (g_bf1308) {
+            if (abortRequested) {
                 Func_4f1eb0();
                 return;
             }
             Func_4f1f50();
             return;
-        case 4:
-            if (g_bf1308) {
+        case 4: {
+            if (abortRequested) {
                 Func_4f1eb0();
                 return;
             }
             if (gTimeMs < g_bf1318)
                 return;
-            g_bf1304 = gVehicleAudioRadioDriver ? 0.0f : -8.0f;
+            g_bf1304 = gVehicleAudioRadioDriver ? 0.0f : g_9383a4;
             AudioEngine.ReportFrontendAudioEvent(0x31, g_bf1360 + g_bf1304, 1.0f);
-            AudioEngine.ReportFrontendAudioEvent(0x2f, -6.0f + g_bf1304, 1.0f);
-            g_bf1318 = gTimeMs + g_93839c;
+            AudioEngine.ReportFrontendAudioEvent(0x2f, g_9383a0 + g_bf1304, 1.0f);
+            g_bf1318 = gTimeMs + startDelay;
             g_bf1358 = 5;
             return;
+        }
         case 5:
-            if (g_bf1308) {
+            if (abortRequested) {
                 Func_4f1eb0();
                 return;
             }

@@ -3,7 +3,6 @@
 #include <stdlib.h>
 #include "RdataConsts.h"
 #include "StreamingInfo_407.h"
-#include "DraftArg.h"
 #include "EventGroup.h"
 #include "events/EventClasses.h"
 #include <math.h>

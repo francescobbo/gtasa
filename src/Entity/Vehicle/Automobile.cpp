@@ -9,14 +9,11 @@
 #include "rw_min.h"
 #include "RpMaterial.h"
 #include "RpAtomic.h"
-#include "RwD3D9Raster.h"
 #include "Darkel.h"
 #include "DataGlobals.h"
-#include "RdataConsts.h"
 #include "Heli.h"
 #include "Plane.h"
 #include "HandlingMgr.h"
-#include "Speech.h"
 #include "TaskManager.h"
 #include "Bike.h"
 #include "SurfaceInfos.h"
@@ -29,7 +26,6 @@
 #include "Fx.h"
 #include "DamageCalc.h"
 #include "FxManager.h"
-#include "AEAudioEntity.h"
 #include "Transmission.h"
 #include "Buoyancy.h"
 #include "ColPoint.h"
@@ -37,7 +33,6 @@
 #include "Door.h"
 #include "Object.h"
 #include "Pool.h"
-#include "ObjectPoolSlot.h"
 #include "World.h"
 #include <stdlib.h>
 #include <string.h>
@@ -116,7 +111,7 @@ CMatrix* InvertMatrix(CMatrix* m, CMatrix* out);             // 0x5b1b70 (the in
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b3320 m * v with the translation
 bool TestSphereBox(const float* sphere, const float* box);      // 0x4109f0
 extern char gUseCarAI[16];                                         // 0x9f50c0 (indexed by the signed byte at vehicle +0x424)
-extern float g_d0d058;                                          // 0xd0d058
+extern float gWetRoads;                                          // 0xd0d058
 float g_94a3f0 = 0.08f; // 0x94a3f0
 extern float g_94b9ec;                                          // 0x94b9ec
 extern unsigned char gPlayerIndex;                              // 0xc100bc
@@ -690,14 +685,14 @@ void CAutomobile::DoBurstAndSoftGroundRatios() {
                 if (*comp > 1.0f)
                     *comp = 1.0f;
             }
-        } else if (*comp < 1.0f && gSurfaceInfos.GetAdhesionGroup(this->m_wheelColPoint[i].surfaceB) == 4 && m_modelIndex != 0x1b0) {
+        } else if (*comp < 1.0f && gSurfaceInfos.GetAdhesionGroup(this->m_wheelColPoint[i].surfaceB) == CSurfaceEntry::ADHESION_SAND && m_modelIndex != 0x1b0) {
             float k = 0.3f;
             unsigned f = this->m_nHandlingFlags;
             if (f & 0x200000)
                 k = 0.15f;
             else if (f & 0x100000)
                 k = 0.2f;
-            float b = 1.0 - speed * 0.699999988079071 / 0.30000001192092896 - g_d0d058 * 0.699999988079071;
+            float b = 1.0 - speed * 0.699999988079071 / 0.30000001192092896 - gWetRoads * 0.699999988079071;
             if (b < 0.4000000059604645)
                 b = 0.4000000059604645;
             *comp = (this->m_aSuspensionLineLength[i] - this->m_aSuspensionSpringLength[i]) * (k * b) / this->m_aSuspensionLineLength[i] + *comp;
@@ -728,7 +723,19 @@ void CAutomobile::DoBurstAndSoftGroundRatios() {
 // 0x6d2890
 void CAutomobile::DoSoftGroundResistance(int* flags) {
     // the original unrolls the four wheel checks (surfaces 0x747, 0x773, 0x79f, 0x7cb)
-    bool soft = (this->m_fWheelsSuspensionCompression[0] < 1.0f && gSurfaceInfos.GetAdhesionGroup(this->m_wheelColPoint[0].surfaceB) == 4) || (this->m_fWheelsSuspensionCompression[1] < 1.0f && gSurfaceInfos.GetAdhesionGroup(this->m_wheelColPoint[1].surfaceB) == 4) || (this->m_fWheelsSuspensionCompression[2] < 1.0f && gSurfaceInfos.GetAdhesionGroup(this->m_wheelColPoint[2].surfaceB) == 4) || (this->m_fWheelsSuspensionCompression[3] < 1.0f && gSurfaceInfos.GetAdhesionGroup(this->m_wheelColPoint[3].surfaceB) == 4);
+    bool soft = (
+        this->m_fWheelsSuspensionCompression[0] < 1.0f && \
+        gSurfaceInfos.GetAdhesionGroup(this->m_wheelColPoint[0].surfaceB) == CSurfaceEntry::ADHESION_SAND) || \
+        (
+            this->m_fWheelsSuspensionCompression[1] < 1.0f && \
+            gSurfaceInfos.GetAdhesionGroup(this->m_wheelColPoint[1].surfaceB) == CSurfaceEntry::ADHESION_SAND
+        ) || (
+            this->m_fWheelsSuspensionCompression[2] < 1.0f && \
+            gSurfaceInfos.GetAdhesionGroup(this->m_wheelColPoint[2].surfaceB) == CSurfaceEntry::ADHESION_SAND
+        ) || (
+            this->m_fWheelsSuspensionCompression[3] < 1.0f && \
+            gSurfaceInfos.GetAdhesionGroup(this->m_wheelColPoint[3].surfaceB) == CSurfaceEntry::ADHESION_SAND
+        );
     short m = m_modelIndex;
     if (soft) {
         if (m == 0x1b9 || m == 0x1b0)
@@ -757,8 +764,8 @@ void CAutomobile::DoSoftGroundResistance(int* flags) {
             k = 0.3 * k;
         else if (this->m_nHandlingFlags & 0x100000)
             k = k * 0.6000000238418579;
-        if (0.2 < g_d0d058)
-            k = (1.2000000476837158 - g_d0d058) * k;
+        if (0.2 < gWetRoads)
+            k = (1.2000000476837158 - gWetRoads) * k;
         k = m_mass * -k * gTimeStep;
         CVector f;
         f.x = h.x * k;
@@ -868,9 +875,9 @@ void CAutomobile::ProcessCarWheelPair(int w1, int w2, float steer, CVector* spee
                 adh = gSurfaceInfos.GetWetMultiplier(sb) * adh;
                 float c = (1.0f - this->m_fWheelsSuspensionCompression[w]) * 4.0 * this->m_pHandling->m_fSuspensionForceLevel * bias;
                 adh = Min(c, 2.0f) * adh;
-                if ((this->m_nHandlingFlags & 0x200000) && gSurfaceInfos.GetAdhesionGroup(sb) > 2)
+                if ((this->m_nHandlingFlags & 0x200000) && gSurfaceInfos.GetAdhesionGroup(sb) > CSurfaceEntry::ADHESION_ROAD)
                     adh = adh * 1.399999976158142;
-                else if ((this->m_nHandlingFlags & 0x100000) && gSurfaceInfos.GetAdhesionGroup(sb) > 2)
+                else if ((this->m_nHandlingFlags & 0x100000) && gSurfaceInfos.GetAdhesionGroup(sb) > CSurfaceEntry::ADHESION_ROAD)
                     adh = adh * 1.149999976158142;
             }
             int state = this->m_WheelStates[w];
@@ -909,7 +916,7 @@ void CAutomobile::ProcessCarWheelPair(int w1, int w2, float steer, CVector* spee
                 if (-1.0 < *spin)
                     *spin = *spin + 0.05000000074505806;
             } else if (*spin < 1.0) {
-                *spin = *spin - 0.10000000149011612;
+                *spin = *spin - 0.12;
             }
             this->m_wheelRotation[w] = gTimeStep * *spin + this->m_wheelRotation[w];
         }
@@ -2011,7 +2018,7 @@ void CAutomobile::ProcessBuoyancy() {
     m_physicalFlags &= 0xf7fffeff;
     m_buoyancyConstant = this->m_pHandling->m_fBuoyancyConstant;
     for (int i = 0; i < 4; i++) {
-        if (this->m_fWheelsSuspensionCompression[i] < 1.0f && gSurfaceInfos.Func_576eb0(this->m_wheelColPoint[i].surfaceB)) {
+        if (this->m_fWheelsSuspensionCompression[i] < 1.0f && gSurfaceInfos.IsWater(this->m_wheelColPoint[i].surfaceB)) {
             CMatrix* m = m_matrix;
             CVector* cp = &this->m_wheelColPoint[i].point;
             CVector up, p, tmp;
@@ -2072,7 +2079,7 @@ void CAutomobile::ProcessSwingingDoor(int node, int door) {
         if (door == 0 && (this->m_doors[0].m_dirn & 0xf) == 1) {
             float a = this->m_doors[0].m_angle;
             float s = sin(a);
-            float k = (s + 0.10000000149011612) * g_94a4f8;
+            float k = (s + 0.12) * g_94a4f8;
             CMatrixLink* m = m_matrix;
             float ux = k * m->up.x;
             float uy = m->up.y * k;
@@ -2107,13 +2114,13 @@ void CAutomobile::ProcessSwingingDoor(int node, int door) {
                     CMatrixLink* mm = m_matrix;
                     CVector v;
                     if (rand() & 1) {
-                        v.x = (float)(m_vecMoveSpeed.x * 0.4000000059604645) + (float)(mm->right.x * 0.10000000149011612);
-                        v.y = (float)(m_vecMoveSpeed.y * 0.4000000059604645) + (float)(mm->right.y * 0.10000000149011612);
-                        v.z = (float)(m_vecMoveSpeed.z * 0.4000000059604645) + (float)(mm->right.z * 0.10000000149011612);
+                        v.x = (float)(m_vecMoveSpeed.x * 0.4000000059604645) + (float)(mm->right.x * 0.12);
+                        v.y = (float)(m_vecMoveSpeed.y * 0.4000000059604645) + (float)(mm->right.y * 0.12);
+                        v.z = (float)(m_vecMoveSpeed.z * 0.4000000059604645) + (float)(mm->right.z * 0.12);
                     } else {
-                        v.x = (float)(m_vecMoveSpeed.x * 0.4000000059604645) - (float)(mm->right.x * 0.10000000149011612);
-                        v.y = (float)(m_vecMoveSpeed.y * 0.4000000059604645) - (float)(mm->right.y * 0.10000000149011612);
-                        v.z = (float)(m_vecMoveSpeed.z * 0.4000000059604645) - (float)(mm->right.z * 0.10000000149011612);
+                        v.x = (float)(m_vecMoveSpeed.x * 0.4000000059604645) - (float)(mm->right.x * 0.12);
+                        v.y = (float)(m_vecMoveSpeed.y * 0.4000000059604645) - (float)(mm->right.y * 0.12);
+                        v.z = (float)(m_vecMoveSpeed.z * 0.4000000059604645) - (float)(mm->right.z * 0.12);
                     }
                     v.x = v.x + (float)(mm->at.x * 0.5);
                     v.y = v.y + (float)(mm->at.y * 0.5);
@@ -2317,14 +2324,14 @@ steered:
             v.y = b.y + a.y;
             v.z = b.z + a.z;
             unsigned char surf = this->m_wheelColPoint[w].surfaceB;
-            if (gSurfaceInfos.Func_576eb0(surf)) {
+            if (gSurfaceInfos.IsWater(surf)) {
                 if ((gFrameCounter - 1) & 1) {
                     v.z = v.z + 2.0;
                     gFx.prt_watersplash->AddParticle(&cp, &v, 0.0f, &mult, -1.0f, 1.2f, 0.6f, 0);
                 } else {
                     gFx.prt_smoke_huge->AddParticle(&cp, &v, 0.0f, &mult, -1.0f, 1.2f, 0.6f, 0);
                 }
-            } else if (gSurfaceInfos.Func_576e90(surf)) {
+            } else if (gSurfaceInfos.IsSand(surf)) {
                 CFxPrtMult mult2(0.81f, 0.67f, 0.57f, 0.35f, 0.5f, 0.0f, 0.05f);
                 gFx.prt_sand->AddParticle(&cp, &v, 0.0f, &mult2, -1.0f, 1.2f, 0.6f, 0);
             }
@@ -2831,7 +2838,7 @@ void CAutomobile::PreRender() {
                 this->m_fPropRotate = (this->m_fPropRotate - TWO_PI);
             CMatrixLink* cm = m_matrix;
             float fs = cm->up.y * m_vecMoveSpeed.y + cm->up.x * m_vecMoveSpeed.x + cm->up.z * m_vecMoveSpeed.z;
-            float w = fs > 0.10000000149011612 ? 0.1f : fs;
+            float w = fs > 0.12 ? 0.1f : fs;
             if (w < 0.0)
                 w = 0.0f;
             this->m_fPropRotate = this->m_fPropRotate - w * gTimeStep;
@@ -3023,7 +3030,7 @@ int CAutomobile::ProcessEntityCollision(CEntity* other, CColPoint* cps) {
                 continue;
             if (m_damageManager.GetWheelStatus(i))
                 continue;
-            if (gSurfaceInfos.GetAdhesionGroup(this->m_wheelColPoint[i].surfaceB) == 4)
+            if (gSurfaceInfos.GetAdhesionGroup(this->m_wheelColPoint[i].surfaceB) == CSurfaceEntry::ADHESION_SAND)
                 continue;
             if (this->m_wheelColPoint[i].surfaceB == 0xb2)
                 continue;
@@ -3840,9 +3847,9 @@ void CAutomobile::ProcessControl() {
         for (int i = 0; i < 4; i++) {
             if (m_fWheelsSuspensionCompression[i] < 1.0f) {
                 m_wheelSkidmarkMuddy[i] = 0;
-                int s = gSurfaceInfos.GetSkidmarkType(m_wheelColPoint[i].surfaceB);
+                CSurfaceEntry::SkidmarkType s = gSurfaceInfos.GetSkidmarkType(m_wheelColPoint[i].surfaceB);
                 m_wheelSkidmarkType[i] = s;
-                if (s == 2)
+                if (s == CSurfaceEntry::SKIDMARK_SANDY)
                     m_wheelSkidmarkMuddy[i] = 1;
                 CVector* pos = GetPosition();
                 CVector* cp = &m_wheelColPoint[i].point;
@@ -3945,11 +3952,7 @@ void CAutomobile::ProcessControl() {
         if (g_94a540 > 0.0f) {
             float factor;
             if (fwdSpeed > 0.01f && (m_WheelCounts[0] > 0.0f || m_WheelCounts[1] > 0.0f) && (m_typeStatus & 0xf8) == 0) {
-                struct {
-                    char pad[0x20];
-                    unsigned char surfaceA, pieceA, lightA, surfaceB;
-                    char pad2[8];
-                } cp;
+                CColPoint cp;
                 cp.surfaceA = 0x3c;
                 cp.surfaceB = 1;
                 float sideSpeed = m_matrix->right.y * m_vecMoveSpeed.y + m_vecMoveSpeed.x * m_matrix->right.x + m_matrix->right.z * m_vecMoveSpeed.z;
@@ -4550,17 +4553,17 @@ flagsDone:
                 this->m_gasPedal = 0.0f;
                 this->m_brakePedal = 1.0f;
             }
-            if ((this->m_fWheelsSuspensionCompression[0] < 1.0f && gSurfaceInfos.GetAdhesionGroup(this->m_wheelColPoint[0].surfaceB) == 4) ||
-                (this->m_fWheelsSuspensionCompression[1] < 1.0f && gSurfaceInfos.GetAdhesionGroup(this->m_wheelColPoint[1].surfaceB) == 4) ||
-                (this->m_fWheelsSuspensionCompression[2] < 1.0f && gSurfaceInfos.GetAdhesionGroup(this->m_wheelColPoint[2].surfaceB) == 4) ||
-                (this->m_fWheelsSuspensionCompression[3] < 1.0f && gSurfaceInfos.GetAdhesionGroup(this->m_wheelColPoint[3].surfaceB) == 4)) {
+            if ((this->m_fWheelsSuspensionCompression[0] < 1.0f && gSurfaceInfos.GetAdhesionGroup(this->m_wheelColPoint[0].surfaceB) == CSurfaceEntry::ADHESION_SAND) ||
+                (this->m_fWheelsSuspensionCompression[1] < 1.0f && gSurfaceInfos.GetAdhesionGroup(this->m_wheelColPoint[1].surfaceB) == CSurfaceEntry::ADHESION_SAND) ||
+                (this->m_fWheelsSuspensionCompression[2] < 1.0f && gSurfaceInfos.GetAdhesionGroup(this->m_wheelColPoint[2].surfaceB) == CSurfaceEntry::ADHESION_SAND) ||
+                (this->m_fWheelsSuspensionCompression[3] < 1.0f && gSurfaceInfos.GetAdhesionGroup(this->m_wheelColPoint[3].surfaceB) == CSurfaceEntry::ADHESION_SAND)) {
                 short m = m_modelIndex;
                 if (m == 0x1b9 || m == 0x1ef || m == 0x1a8)
                     return false;
                 this->m_autoFlags |= 0x40;
                 float k;
-                if (0.0f < g_d0d058)
-                    k = (1.0f - g_d0d058) * -0.004999999888241291 * m_mass * gTimeStep;
+                if (0.0f < gWetRoads)
+                    k = (1.0f - gWetRoads) * -0.004999999888241291 * m_mass * gTimeStep;
                 else
                     k = m_mass * -0.004999999888241291 * gTimeStep;
                 CVector f;
@@ -5526,10 +5529,10 @@ void CAutomobile::ProcessHarvester() {
         off.z = 1.5f;
         CVector pos;
         MultiplyMatrixWithVector(&pos, m, &off);
-        float s = (float)-0.10000000149011612;
+        float s = (float)-0.12;
         CVector vel;
-        vel.x = m->up.x * s +((float)rand() / (float)32767.0) * (float)0.10000000149011612 - (float)0.05000000074505806;
-        vel.y = m->up.y * s +((float)rand() / (float)32767.0) * (float)0.10000000149011612 - (float)0.05000000074505806;
+        vel.x = m->up.x * s +((float)rand() / (float)32767.0) * (float)0.12 - (float)0.05000000074505806;
+        vel.y = m->up.y * s +((float)rand() / (float)32767.0) * (float)0.12 - (float)0.05000000074505806;
         vel.z = m->up.z * s;
         int modelId = -1;
         switch (this->m_harvesterParticleCounter) {
@@ -6027,7 +6030,7 @@ void CAutomobile::TankControl() {
         rel.x = muzzle.x - mypos[0];
         rel.y = muzzle.y - mypos[1];
         rel.z = muzzle.z - mypos[2];
-        float recoil = this->m_mass * (float)-0.10000000149011612;
+        float recoil = this->m_mass * (float)-0.12;
         CVector recoilForce;
         recoilForce.x = recoil * dir.x;
         recoilForce.y = recoil * dir.y;
@@ -6063,7 +6066,7 @@ void CAutomobile::TankControl() {
 // 0x6dd820
 void CAutomobile::BlowUpCarsInPath() {
     float spd = sqrt(this->m_vecMoveSpeed.x * this->m_vecMoveSpeed.x + this->m_vecMoveSpeed.y * this->m_vecMoveSpeed.y + this->m_vecMoveSpeed.z * this->m_vecMoveSpeed.z);
-    if (spd > 0.10000000149011612 && (this->m_autoFlags & 0x20) != 0) {
+    if (spd > 0.12 && (this->m_autoFlags & 0x20) != 0) {
         for (int i = 0; i < (int)this->m_numCollidedEntities; ++i) {
             if (m_collidedEntities[i] != 0 && (m_collidedEntities[i]->m_typeStatus & 7) == 2 &&
                 m_collidedEntities[i]->m_modelIndex != 0x1b0 && (((CPhysical*)m_collidedEntities[i])->m_physicalFlags & 0x20000000) == 0) {
@@ -6177,7 +6180,7 @@ void CAutomobile::DoHeliDustEffect(float param_2, float param_3) {
     CEntity* hitEnt = 0;
     ProcessVerticalLine((CVector*)pos, -1000.0f, &colPt, &hitEnt, 1, 0, 0, 0, 0, 0, 0);
     float groundZ = colPt.point.z;
-    char isSand = gSurfaceInfos.Func_576e90(colPt.surfaceB);
+    char isSand = gSurfaceInfos.IsSand(colPt.surfaceB);
     bool overWater = false;
     pos = m_matrix ? &m_matrix->pos.x : &m_placement.x;
     if (GetWaterLevel(pos[0], pos[1], pos[2], &waterZ, false, 0) != 0 && groundZ < waterZ) {

@@ -24,7 +24,6 @@
 #include "ControllerCameraDrafts.h"
 #include "rw_api.h"
 #include "DataGlobals.h"
-#include "DraftArg.h"
 #include "Entity.h"
 #include "Pickups.h"
 #include "PedPopulation.h"

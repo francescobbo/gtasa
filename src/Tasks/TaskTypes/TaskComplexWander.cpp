@@ -11,7 +11,6 @@
 #include "DataGlobals.h"
 #include "RdataConsts.h"
 #include "PointRoute.h"
-#include "DraftArg.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/CFollowNodeRouteTarget.h"
 #include "IkMgr.h"
@@ -891,7 +890,7 @@ bool CTaskSimpleSlideToCoord::ProcessPed(CPed* p) {
     ped->m_fAnimMovingShiftLocalY = v;
     if (m_EndTime < gTimeMs)
         return true;
-    if (animOk && 0.0025000000745058065 > dist2 && fabsf(LimitAngle(ped->m_fCurrentRotation - ped->m_fAimingRotation)) < 0.10000000149011612)
+    if (animOk && 0.0025000000745058065 > dist2 && fabsf(LimitAngle(ped->m_fCurrentRotation - ped->m_fAimingRotation)) < 0.12)
         return true;
     return false;
 }
@@ -1093,7 +1092,7 @@ bool CTaskSimpleGoToPoint::ProcessPed(CPed* p) {
                         CTask* t = intel->GetTaskHold(0);
                         if (!t || !((CTaskSimpleHoldEntity*)intel->GetTaskHold(0))->m_pAnimBlendAssociation) {
                             CAnimBlendAssocGroup* g = &gAnimAssocGroups[ped->m_animGroup];
-                            if (!ped->m_playerData->m_bPlayerSprintDisabled &&!gSurfaceInfos.Func_577010(ped->m_nContactSurface)) {
+                            if (!ped->m_playerData->m_bPlayerSprintDisabled &&!gSurfaceInfos.CantSprintOn(ped->m_nContactSurface)) {
                                 CAnimBlendHierarchy* a = g->GetAnimation(1)->hier;
                                 if (a != g->GetAnimation(2)->hier &&!(pl->Func_6272f0(0) < 1.0f)) {
                                     ped->SetMoveState(7);
@@ -1607,7 +1606,7 @@ void CTaskComplexWanderGang::ScanForStuff(CPed* ped) {}
 
 // 0x699d60
 bool CTaskComplexWanderStandard::LookForChatPartners(CPed* ped) {
-    if (!gSurfaceInfos.Func_576f90(ped->m_nContactSurface) || m_nMoveState > 4)
+    if (!gSurfaceInfos.IsPavement(ped->m_nContactSurface) || m_nMoveState > 4)
         return false;
     CPed* pl = (CPed*)gPlayerInfos[gPlayerIndex].m_ped;
     CVehicle* veh = pl->m_pVehicle;
@@ -1626,7 +1625,7 @@ bool CTaskComplexWanderStandard::LookForChatPartners(CPed* ped) {
     for (int i = 0; i < 16;) {
         CPed* o = (CPed*)in->m_pedScanner.m_apEntities[i];
         i++;
-        if (!o || !gSurfaceInfos.Func_576f90(o->m_nContactSurface))
+        if (!o || !gSurfaceInfos.IsPavement(o->m_nContactSurface))
             continue;
         CTaskManager* otm = &o->m_intelligence->m_TaskMgr;
         if (!otm->Func_6ad8d0())

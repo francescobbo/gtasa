@@ -3,7 +3,6 @@
 #include <new>
 #include "Task.h"
 #include "RdataConsts.h"
-#include "DraftArg.h"
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "Ped.h"

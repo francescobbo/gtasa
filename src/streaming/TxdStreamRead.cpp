@@ -23,7 +23,6 @@
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
-#include "DraftArg.h"
 #include "FxManager.h"
 #include "Array32.h"
 #include "Directory.h"

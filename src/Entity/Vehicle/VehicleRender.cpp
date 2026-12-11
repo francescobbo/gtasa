@@ -1,3 +1,4 @@
+#include "AEVehicleAudioEntity.h"
 // Boundary: unproven: objmap low confidence (run 0x70a21d-0x70ad60). CVehicle render, lighting and remap functions
 // (dominant class), with four fragments the objmap places in this run: CTrailer::Func_70a950, the CRideAnimData
 // and CAEVehicleAudioEntity destructors, and the free functions Func_70a810, Func_70a930, Func_70a9a0.
@@ -20,7 +21,6 @@
 #include "RwGlobals.h"
 #include "BaseModelInfo.h"
 #include "AESound.h"
-#include "AEAudioEntity.h"
 #include "DataGlobalsC.h"
 #include "VehicleAnimGroup.h"
 #include "DataGlobals.h"

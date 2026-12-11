@@ -6,7 +6,6 @@
 #include <new>
 #include "DataGlobals.h"
 #include "RdataConsts.h"
-#include "DraftArg.h"
 #include <string.h>
 #include "Event.h"
 #include "Object.h"

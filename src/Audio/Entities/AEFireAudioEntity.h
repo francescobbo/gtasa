@@ -1,4 +1,5 @@
 #pragma once
+#include "AESound.h"
 #include "AEAudioEntity.h"
 class CFxSystem;
 // RTTI identifies the class; v1.0 names agree with the v3.0 methods and +0x7c/+0x80/+0x84 layout.

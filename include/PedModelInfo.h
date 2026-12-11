@@ -12,6 +12,8 @@ public:
     char GetModelType();   // 0x4cf820 (RTTI slot, defined in Models/ModelInfoClasses.cpp)
     void SetClump(RpClump*);    // 0x4d1550
     void DeleteRwObject(); // 0x4d0ef0
+    short GetAudioPedType() { return m_nAudioPedType; } // 0x4ee310: audio-type field getter
+    short GetNextVoice() { return m_nNextVoice; }       // 0x4ee320: voice field getter
     // fields (gta-reversed CPedModelInfo, paired by offset; CClumpModelInfo ends at +0x24): only what code here reads
     int m_nAnimType; // +0x24 (setter 0x5cdcb0; gta-reversed name, paired by offset)
     int m_nPedType; // +0x28 (4 / 5: civilian male / female, scripts 0x376)

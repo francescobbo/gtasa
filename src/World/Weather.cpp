@@ -1,3 +1,5 @@
+#include "AEWaterCannonAudioEntity.h"
+#include "AEWeatherAudioEntity.h"
 // Boundary: one original object, proven by the dynamic initialisers. Their thunks run in the order 0x89ce20
 // (g_d0bbb4), 0x89ce40 (gStencilShadowObjects), 0x89ce70 (g_d0c494), 0x89ce90 (gScriptSounds_d0c498),
 // 0x89cec0 (g_d0d094), 0x89cee0 (gWeatherAudio_94d6c8): one translation unit defines all of them, so the
@@ -20,9 +22,7 @@
 #include "Task.h"
 #include "TaskManager.h"
 #include "Camera.h"
-#include "DraftArg.h"
 #include "FxQuality.h"
-#include "AEAudioEntity.h"
 #include <stddef.h>
 #include "Cam.h"
 #include "Bike.h"
@@ -81,7 +81,7 @@ float gWeatherC_d0d048; // 0xd0d048
 float gLowFog; // 0xd0d04c
 float gWeatherA; // 0xd0d050
 float gWeatherB; // 0xd0d054
-float g_d0d058; // 0xd0d058
+float gWetRoads; // 0xd0d058 road wetness, interpolated between rainy weather types
 short gOldWeather; // 0xd0d070 (the record keeps the low bytes)
 float gUnderWaterness; // 0xd0d07c
 float gCamWaterDepth; // 0xd0d080 camera depth under water
@@ -1059,10 +1059,10 @@ void CWaterCannon::Func_75ba00() {
                     ped->m_nPedFlags &= ~3;
                     CVector force = CVector(0.0f, 0.0f, gTimeStep);
                     ped->ApplyMoveForce(force);
-                    float dx = (speed->x * 0.10000000149011612 - ped->m_vecMoveSpeed.x) * 0.10000000149011612;
+                    float dx = (speed->x * 0.12 - ped->m_vecMoveSpeed.x) * 0.12;
                     if (0.0f < dx * speed->x)
                         ped->m_vecMoveSpeed.x += dx;
-                    float dy = (speed->y * 0.10000000149011612 - ped->m_vecMoveSpeed.y) * 0.10000000149011612;
+                    float dy = (speed->y * 0.12 - ped->m_vecMoveSpeed.y) * 0.12;
                     if (dy * speed->y > 0.0f)
                         ped->m_vecMoveSpeed.y += dy;
                     CVector pos = *ped->GetPosition();
@@ -1393,7 +1393,7 @@ unsigned gLightningStartTime_d0d010; // 0xd0d010
 unsigned gLightningFlashLength; // 0xd0d018 (int view)
 unsigned gLightningStartFrame_d0d01c; // 0xd0d01c
 extern float g_d0cffc, gWetRoads_72f, gHeatHazeTcAmount_d0d028, gHeatHazeTc_d0d02c, gSunGlare, gRainbow_d0d034, gWaterWobble, gWind_d0d03c, gWind; // see below
-extern float g_d0d044, gWeatherC_d0d048, gLowFog, gWeatherA, gWeatherB, g_d0d058, g_d0d074, gUnderWaterness, g_d0d084;
+extern float g_d0d044, gWeatherC_d0d048, gLowFog, gWeatherA, gWeatherB, gWetRoads, g_d0d074, gUnderWaterness, g_d0d084;
 extern float gWaterFogDensity_d0d088;
 float g_d0d0c8; // 0xd0d0c8
 char g_d0d0f8;  // 0xd0d0f8
@@ -1636,7 +1636,7 @@ void RenderRainStreaks() {
             gStreakZ_d0d0d0[i] = (int)(b + r);
             gStreakA_d0d0cc[i] = (unsigned char)(int)(gNumRainStreaks * 0.6000000238418579);
         }
-        float f = (i & 1) ? (float)(gWind * 0.10000000149011612) : (float)(g_d0d074 * 0.10000000149011612 * gWind);
+        float f = (i & 1) ? (float)(gWind * 0.12) : (float)(g_d0d074 * 0.12 * gWind);
         float bx = (float)gStreakX_d0d0d8[i] - gWindDir.x * f;
         float by = (float)gStreakY_d0d0d4[i] - gWindDir.y * f;
         float bz = (float)gStreakZ_d0d0d0[i] - f * gWindDir.z;
@@ -1645,7 +1645,7 @@ void RenderRainStreaks() {
         gTempIndices[gNumTempIndices + 1] = (unsigned short)(gNumTempVerts + 1);
         float jx = (float)(Rnd_75d() * 0.4000000059604645 - 0.20000000298023224);
         float jy = (float)(Rnd_75d() * 0.4000000059604645 - 0.20000000298023224);
-        float jz = (float)(Rnd_75d() * 0.20000000298023224 - 0.10000000149011612);
+        float jz = (float)(Rnd_75d() * 0.20000000298023224 - 0.12);
         CIm3DVertex* v = &gTempVerts[gNumTempVerts];
         v[0].color = gStreakA_d0d0cc[i] << 24 | 0xd2d2e6;
         v[0].pos.x = (float)gStreakX_d0d0d8[i] + jx;
@@ -1656,7 +1656,7 @@ void RenderRainStreaks() {
         gNumTempVerts += 2;
         v[1].pos.x = jx + bx;
         v[1].pos.y = jy + by;
-        float t = (float)(r0 * 0.3999999985098839 + 0.10000000149011612);
+        float t = (float)(r0 * 0.3999999985098839 + 0.12);
         v[1].pos.z = t + bz + jz;
         float drop = (float)(Rnd_75d() * 0.09000000171363354 + 0.009999999776482582);
         gStreakZ_d0d0d0[i] = (int)((float)gStreakZ_d0d0d0[i] - drop);
@@ -1821,9 +1821,9 @@ void UpdateWeather_75df20() {
 
     // rain (8, 16) and the 0x13 type, moved towards with a frame-rate step
     if (IsType_75d(oldT, 16, 8))
-        g_d0d058 = IsType_75d(newT, 16, 8) ? 1.0f : 1.0f - interp;
+        gWetRoads = IsType_75d(newT, 16, 8) ? 1.0f : 1.0f - interp;
     else
-        g_d0d058 = IsType_75d(newT, 16, 8) ? interp : 0.0f;
+        gWetRoads = IsType_75d(newT, 16, 8) ? interp : 0.0f;
     float t = 0.0f;
     if (IsType_75d(newT, 16, 8))
         t = interp;
@@ -2018,8 +2018,8 @@ heatDone:
         else
             gWetRoads_72f = g_d0d074 < gWeatherA ? gWeatherA : g_d0d074;
     }
-    if (!(g_d0d058 < g_d0cffc))
-        g_d0cffc = g_d0d058;
+    if (!(gWetRoads < g_d0cffc))
+        g_d0cffc = gWetRoads;
     if (!(gWeatherA < g_d0cffc))
         g_d0cffc = gWeatherA;
     if (!(g_d0d074 < g_d0cffc))

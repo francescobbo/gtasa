@@ -13,7 +13,6 @@
 #include "C2dEffect.h"
 #include "LinkList.h"
 #include "EntryExit.h"
-#include "DraftArg.h"
 #include "AudioZones.h"
 #include "HandlingMgr.h"
 #include "Fx.h"

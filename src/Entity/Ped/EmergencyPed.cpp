@@ -1,7 +1,6 @@
 // units.txt row 0x5fa300-0x5fa438: CEmergencyPed (RTTI, vtable 0x8b6de4).
 #include "EmergencyPed.h"
 #include "Weapon.h"
-#include "AEAudioEntity.h"
 
 // 0x5fa300
 CEmergencyPed::CEmergencyPed(int pedType, int model) : CPed(pedType) {

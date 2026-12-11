@@ -3,7 +3,7 @@
 #include "ColSphere.h"
 #include "ColBox.h"
 #include "ColTriangle.h"
-#include "AECollision.h"
+#include "AECollisionAudioEntity.h"
 #include <math.h>
 #include "ColModel.h"
 #include "BaseModelInfo.h"
@@ -81,16 +81,16 @@ unsigned short gModelC = 65535; // 0x93ff7c
 
 // a random sound of the range for kind k (0x91da18), not the one played last (+0x7c)
 // 0x4e51d0
-unsigned short CAECollisionAudioEntity::GetRandomCollisionSound(unsigned char k) {
-    int lo = gCollisionSurfaceSounds[k].FirstSound;
-    if (lo != gCollisionSurfaceSounds[k].LastSound) {
-        short v;
-        do
-            v = (short)RandomTrackIndex(gCollisionSurfaceSounds[k].FirstSound, gCollisionSurfaceSounds[k].LastSound);
-        while (v == m_aLastCollisionSoundIds[k]);
-        return (unsigned short)v;
-    }
-    return (unsigned short)lo;
+unsigned int CAECollisionAudioEntity::GetRandomCollisionSound(unsigned char k) {
+    if (gCollisionSurfaceSounds[k].FirstSound == gCollisionSurfaceSounds[k].LastSound)
+        return (unsigned short)gCollisionSurfaceSounds[k].FirstSound;
+    
+    unsigned short v;
+    do {
+        v = RandomTrackIndex(gCollisionSurfaceSounds[k].FirstSound, gCollisionSurfaceSounds[k].LastSound);
+    } while ((short)v == m_aLastCollisionSoundIds[k]);
+
+    return v;
 }
 
 // 0x4e5230
@@ -108,41 +108,43 @@ void CAECollisionAudioEntity::ReportCollision(CEntity* a, CEntity* b, unsigned c
     for (int i = 0; i < 2; i++) {
         CEntity* e = i == 0 ? a : b;
         CEntity* o = i == 0 ? b : a;
-// a's result lands in sB and b's in sA (sic, original).
 #define SET_SIDE(v)           \
     do {                      \
-        if (i == 0) sB = (v); \
-        else sA = (v);        \
+        if (i == 0) sA = (v); \
+        else sB = (v);        \
     } while (0)
         if ((e->m_typeStatus & 7) == 2) {
             if (o && (o->m_typeStatus & 7) == 1 && n) {
                 CMatrix* m = e->m_matrix;
-                if (m->at.y * n->y + n->x * m->at.x + m->at.z * n->z > 0.6f && ((CVehicle*)e)->m_nVehicleSubType != 10) {
-                    if (gSurfaceInfos.Func_576df0(i == 0 ? sB : sA) != 1) {
-                        SET_SIDE(0x43);
-                        continue;
+                if (DotProduct(m->at, *n) > 0.6f && ((CVehicle*)e)->m_nVehicleSubType != 10) {
+                    if (i == 0) {
+                        if (gSurfaceInfos.GetFrictionEffect(sB) != CSurfaceEntry::FRICTION_SPARKS) { sA = 0x43; continue; }
+                    } else if (i == 1) {
+                        if (gSurfaceInfos.GetFrictionEffect(sA) != CSurfaceEntry::FRICTION_SPARKS) { sB = 0x43; continue; }
                     }
                 }
             }
-            SET_SIDE(((CVehicle*)e)->m_nVehicleSubType == 10 ? 0xbc : 0x3f);
+            if (((CVehicle*)e)->m_nVehicleSubType != 10) { SET_SIDE(0x3f); }
+            else { SET_SIDE(0xbc); }
             continue;
         }
-        short m = e->m_modelIndex;
+        unsigned short m = e->m_modelIndex;
         if (m == 0x158)
             SET_SIDE(0x2d);
         else if (m == 0x16b)
             SET_SIDE(0xbe);
         else if (m == 0x156 || m == 0x16c || m == 0x157)
             SET_SIDE(0xbf);
-        else if ((int)m == gModelA)
+        else if ((int)(short)m == gModelA)
             SET_SIDE(0xc1);
-        else if ((int)m == gModelB)
+        else if ((int)(short)m == gModelB)
             SET_SIDE(0xc2);
-        else if ((int)m == gModelC)
+        else if ((int)(short)m == gModelC)
             SET_SIDE(0xaf);
-        else if ((int)m == gModelD)
+        else if ((int)(short)m == gModelD)
             SET_SIDE(0x2b);
-        else if (e->IsPhysical() && (((CPhysical*)e)->m_physicalFlags & 0x80))
+        // Matching: this caller tests only the low byte of the 0/1 predicate.
+        else if ((unsigned char)e->IsPhysical() && (((CPhysical*)e)->m_physicalFlags & 0x80))
             SET_SIDE(0xc0);
     }
 #undef SET_SIDE
@@ -151,21 +153,33 @@ void CAECollisionAudioEntity::ReportCollision(CEntity* a, CEntity* b, unsigned c
         return;
     }
     int slot;
-    char r = GetCollisionSoundStatus(a, b, sA, sB, &slot);
-    // one PlayLooping call site (the original shares it): not y -> r == 1, y -> r != 2 (y is false in the first case)
-    if (y ? r != 2 : r == 1) {
-        PlayLoopingCollisionSound(a, b, sA, sB, impulse, cp, y);
-        return;
+    if (y) {
+        if (GetCollisionSoundStatus(a, b, sA, sB, &slot) == 2) {
+            m_CollisionSoundList[slot].LoopStopTimeMs = gTimeMs + 100;
+            if (m_CollisionSoundList[slot].Sound)
+                UpdateLoopingCollisionSound(m_CollisionSoundList[slot].Sound, m_CollisionSoundList[slot].EntityA,
+                    m_CollisionSoundList[slot].EntityB, m_CollisionSoundList[slot].SurfaceA,
+                    m_CollisionSoundList[slot].SurfaceB, impulse, cp, y);
+        } else {
+            PlayLoopingCollisionSound(a, b, sA, sB, impulse, cp, y);
+        }
+    } else {
+        switch (GetCollisionSoundStatus(a, b, sA, sB, &slot)) {
+        case 1:
+            PlayLoopingCollisionSound(a, b, sA, sB, impulse, cp, false);
+            break;
+        case 2:
+            m_CollisionSoundList[slot].LoopStopTimeMs = gTimeMs + 100;
+            if (m_CollisionSoundList[slot].Sound)
+                UpdateLoopingCollisionSound(m_CollisionSoundList[slot].Sound, m_CollisionSoundList[slot].EntityA,
+                    m_CollisionSoundList[slot].EntityB, m_CollisionSoundList[slot].SurfaceA,
+                    m_CollisionSoundList[slot].SurfaceB, impulse, cp, false);
+            break;
+        default:
+            PlayOneShotCollisionSound(a, b, sA, sB, impulse, cp);
+            break;
+        }
     }
-    if (!y && r != 2) {
-        PlayOneShotCollisionSound(a, b, sA, sB, impulse, cp);
-        return;
-    }
-    tCollisionSound& active = m_CollisionSoundList[slot];
-    active.LoopStopTimeMs = gTimeMs + 100;
-    if (active.Sound)
-        UpdateLoopingCollisionSound(active.Sound, active.EntityA, active.EntityB, active.SurfaceA,
-                                    active.SurfaceB, impulse, cp, y);
 }
 
 // (row 0x4e4ae0, CAECollisionAudioEntity's own) events 2, 3 and 0x80 change speed once their start time
@@ -177,6 +191,10 @@ void CAECollisionAudioEntity::UpdateParameters(CAESound* soundAddress, short pla
     switch (ev) {
         case 1:
             return;
+        case 0x80:
+            if (playPos >= 0 && gTimeMs >= (unsigned)s->m_ClientVariable)
+                s->m_Speed = 0.56f;
+            return;
         case 2:
             if (playPos >= 0 && gTimeMs >= (unsigned)s->m_ClientVariable)
                 s->m_Speed = 1.26f;
@@ -185,22 +203,17 @@ void CAECollisionAudioEntity::UpdateParameters(CAESound* soundAddress, short pla
             if (playPos >= 0 && gTimeMs >= (unsigned)s->m_ClientVariable)
                 s->m_Speed = 0.94f;
             return;
-        case 0x80:
-            if (playPos >= 0 && gTimeMs >= (unsigned)s->m_ClientVariable)
-                s->m_Speed = 0.56f;
-            return;
         default:
             if (playPos != -1)
                 return;
             for (int i = 0; i < 300; i++) {
-                tCollisionSound& entry = m_CollisionSoundList[i];
-                if (entry.Sound == s) {
-                    entry.EntityA = 0;
-                    entry.EntityB = 0;
-                    entry.SurfaceA = tCollisionSound::UNUSED_SURFACE;
-                    entry.SurfaceB = tCollisionSound::UNUSED_SURFACE;
-                    entry.Sound = 0;
-                    entry.Status = 0;
+                if (m_CollisionSoundList[i].Sound == s) {
+                    m_CollisionSoundList[i].EntityA = 0;
+                    m_CollisionSoundList[i].EntityB = 0;
+                    m_CollisionSoundList[i].SurfaceA = tCollisionSound::UNUSED_SURFACE;
+                    m_CollisionSoundList[i].SurfaceB = tCollisionSound::UNUSED_SURFACE;
+                    m_CollisionSoundList[i].Sound = 0;
+                    m_CollisionSoundList[i].Status = 0;
                     --m_NumActiveCollisionSounds;
                     return;
                 }
@@ -209,64 +222,46 @@ void CAECollisionAudioEntity::UpdateParameters(CAESound* soundAddress, short pla
     }
 }
 
-// the speed of a scrape: vehicle against vehicle (0x3f) the relative movement, one vehicle against
-// anything but 0x3e a's own, else 0; the larger of the linear and the turn speed
-static float GetCollisionScrapeSpeed(CPhysical* a, CPhysical* b, unsigned char sA, unsigned char sB) {
-    float mv[3], tn[3];
-    if (sA == 0x3f && sB == 0x3f) {
-        for (int i = 0; i < 3; i++) {
-            mv[i] = (&a->m_vecMoveSpeed.x)[i] - (&b->m_vecMoveSpeed.x)[i];
-            tn[i] = (&a->m_vecTurnSpeed.x)[i] - (&b->m_vecTurnSpeed.x)[i];
-        }
-    } else if (sA == 0x3f && sB != 0x3e || sB == 0x3f && sA != 0x3e) {
-        for (int i = 0; i < 3; i++) {
-            mv[i] = (&a->m_vecMoveSpeed.x)[i];
-            tn[i] = (&a->m_vecTurnSpeed.x)[i];
-        }
-    } else
-        return 0.0f;
-    float m = mv[0] * mv[0] + mv[1] * mv[1] + mv[2] * mv[2];
-    float t = tn[0] * tn[0] + tn[1] * tn[1] + tn[2] * tn[2];
-    return sqrtf(t >= m ? t : m);
-}
-
 // a continuing scrape: volume and speed of its sound eased toward the new ones (1 dB, 0.1 a frame);
 // the impulse is not used
 // 0x4e4d10
 void CAECollisionAudioEntity::UpdateLoopingCollisionSound(CAESound* sound, CEntity* other, CEntity* c, unsigned char d, unsigned char e, float impulse,
                                                           void* cp, bool y) {
-    float s = GetCollisionScrapeSpeed((CPhysical*)other, (CPhysical*)c, d, e);
-    float x = (float)((float)(gCollisionSurfaceSounds[d].Hardness * gCollisionSurfaceSounds[e].Hardness) / 10000.0 * s);
-    x = (float)(x * 3.0);
-    if (!(1.0f > x))
-        x = 1.0f;
+    float s;
+// Matching: retail min/max expressions evaluate the selected operand again.
+#define COLLISION_SCRAPE_MAX(a, b) ((a) > (b) ? (a) : (b))
+    if (d == 0x3f && e == 0x3f) {
+        s = sqrtf(COLLISION_SCRAPE_MAX((((CPhysical*)other)->m_vecMoveSpeed - ((CPhysical*)c)->m_vecMoveSpeed).MagnitudeSqr(),
+                                      (((CPhysical*)other)->m_vecTurnSpeed - ((CPhysical*)c)->m_vecTurnSpeed).MagnitudeSqr()));
+    } else if (d == 0x3f && e != 0x3e || e == 0x3f && d != 0x3e) {
+        s = sqrtf(COLLISION_SCRAPE_MAX(((CPhysical*)other)->m_vecMoveSpeed.MagnitudeSqr(), ((CPhysical*)other)->m_vecTurnSpeed.MagnitudeSqr()));
+    } else {
+        s = 0.0f;
+    }
+#undef COLLISION_SCRAPE_MAX
+#define COLLISION_MIN(a, b) ((a) < (b) ? (a) : (b))
+#define COLLISION_MAX(a, b) ((a) > (b) ? (a) : (b))
+    s = (float)(((double)gCollisionSurfaceSounds[d].Hardness * gCollisionSurfaceSounds[e].Hardness) / 10000.0 * s);
+    float x = (float)COLLISION_MIN(s * 3.0, 1.0f);
     if (y)
         x = (float)(x / 6.0);
-    float f = (float)(x / 0.75);
-    if (f >= 1.0f)
-        f = 1.0f;
-    float vol = (float)(log10f(f) * 20.0 + gFrontendVolumes[0x74]);
-    float speed = (float)((x > 0.75f ? x : 0.75f) * 0.8);
-    float* sv = &sound->m_Volume;
-    float cur = *sv;
-    if (cur < vol) {
-        float n = (float)(cur + 1.0);
-        *sv = n >= vol ? vol : n;
-    } else if (cur > vol) {
-        float n = (float)(cur - 1.0);
-        *sv = n <= vol ? vol : n;
+    float vol = (float)(log10f((float)COLLISION_MIN(x / 0.75, 1.0f)) * 20.0 + gFrontendVolumes[0x74]);
+    float speed = (float)(COLLISION_MAX(x, 0.75f) * (double)0.8f);
+    float cur = sound->m_Volume;
+    if (vol > cur) {
+        sound->m_Volume = COLLISION_MIN(cur + 1.0, vol);
+    } else if (vol < cur) {
+        sound->m_Volume = COLLISION_MAX(cur - 1.0, vol);
     }
-    float* ss = &sound->m_Speed;
-    cur = *ss;
-    if (cur < speed) {
-        float n = (float)(cur + 0.1);
-        *ss = n < speed ? n : speed;
-    } else if (cur > speed) {
-        float n = (float)(cur - 0.1);
-        *ss = n <= speed ? speed : n;
+    float curSpeed = sound->m_Speed;
+    if (speed > curSpeed) {
+        sound->m_Speed = COLLISION_MIN(curSpeed + (double)0.1f, speed);
+    } else if (speed < curSpeed) {
+        sound->m_Speed = COLLISION_MAX(curSpeed - (double)0.1f, speed);
     }
-    CVector* p = (CVector*)cp;
-    sound->SetPosition(p->x, p->y, p->z);
+    sound->SetPosition(*(CVector*)cp);
+#undef COLLISION_MAX
+#undef COLLISION_MIN
 }
 
 // the slot (of 300 at +0x208, 0x14 each: the two entities, the sound, a time, a state byte +0x10) for the
@@ -290,25 +285,22 @@ char CAECollisionAudioEntity::GetCollisionSoundStatus(CEntity* a, CEntity* b, un
 // a new entry in the first free slot; a scrape (c 2) times out 100 ms from now
 // 0x4e5250
 void CAECollisionAudioEntity::AddCollisionSound(CEntity* a, CEntity* b, unsigned char sA, unsigned char sB, CAESound* sound, int c) {
-    int i;
-    for (i = 0; i < 300; i++) {
-        if (!m_CollisionSoundList[i].Sound)
-            break;
+    for (int i = 0; i < 300; i++) {
+        if (!m_CollisionSoundList[i].Sound) {
+            m_CollisionSoundList[i].EntityA = a;
+            m_CollisionSoundList[i].EntityB = b;
+            m_CollisionSoundList[i].SurfaceA = sA;
+            m_CollisionSoundList[i].SurfaceB = sB;
+            m_CollisionSoundList[i].Sound = sound;
+            m_CollisionSoundList[i].Status = (char)c;
+            if (c == 2)
+                m_CollisionSoundList[i].LoopStopTimeMs = gTimeMs + 100;
+            else
+                m_CollisionSoundList[i].LoopStopTimeMs = 0;
+            ++m_NumActiveCollisionSounds;
+            return;
+        }
     }
-    if (i >= 300)
-        return;
-    tCollisionSound& entry = m_CollisionSoundList[i];
-    entry.EntityA = a;
-    entry.EntityB = b;
-    entry.SurfaceA = sA;
-    entry.SurfaceB = sB;
-    entry.Sound = sound;
-    entry.Status = (char)c;
-    if (c == 2)
-        entry.LoopStopTimeMs = gTimeMs + 100;
-    else
-        entry.LoopStopTimeMs = 0;
-    ++m_NumActiveCollisionSounds;
 }
 
 // a one-shot collision sound for each side of the pair (bank slot 2, or 0x1d for the special classes
@@ -327,8 +319,8 @@ void CAECollisionAudioEntity::PlayOneShotCollisionSound(CEntity* a, CEntity* b, 
             me = sA;
             other = sB;
         } else {
-            second = a;
             first = b;
+            second = a;
             me = sB;
             other = sA;
         }
@@ -344,35 +336,35 @@ void CAECollisionAudioEntity::PlayOneShotCollisionSound(CEntity* a, CEntity* b, 
         } else {
             if (other == 0xc0)
                 break;
-            if (me == 0xc1 || me == 0xc2) {
+            if (me == 0xc1) {
                 slotBank = 0x1d;
-                if (!AEAudioHardware.IsSoundBankLoaded(me == 0xc1 ? 0xa0 : 0xe2, 0x1d))
-                    break;
+                if (!AEAudioHardware.IsSoundBankLoaded(0xa0, 0x1d)) break;
+            } else if (me == 0xc2) {
+                slotBank = 0x1d;
+                if (!AEAudioHardware.IsSoundBankLoaded(0xe2, 0x1d)) break;
             }
         }
         unsigned short sfx = GetRandomCollisionSound(me);
-        if (sfx == 0xffff)
+        if ((short)sfx == -1)
             continue;
         float v = (float)(gCollisionSurfaceSounds[other].Hardness * impulse / 100.0);
         if (me == 0xbc && other == 0x3e)
             v = (float)(v * 10.0);
-        short k = (short)(int)floor((double)(float)(v * 500.0));
-        if (k > 100)
-            k = 100;
-        unsigned short t = (unsigned short)(100 - k);
+        int k = (int)floor((double)(float)(v * 500.0));
+        int capped = 100 < (short)k ? 100 : (short)k;
+        unsigned short t = (unsigned short)(100 - capped);
         if ((short)t >= 100)
             continue;
         float vol = (float)((float)gFrontendVolumes[0x74] - 3.0);
-        int maxT = gCollisionSurfaceSounds[me].MaxPlayTime;
-        if ((short)t > maxT) {
-            float f = (float)(100 - (short)t) / (float)(100 - maxT);
+        if ((short)t > gCollisionSurfaceSounds[me].MaxPlayTime) {
+            float f = (float)(100 - (short)t) / (float)(100 - gCollisionSurfaceSounds[me].MaxPlayTime);
             vol = (float)(log10f(f) * 20.0 + vol);
-            t = (unsigned short)maxT;
+            t = (unsigned short)gCollisionSurfaceSounds[me].MaxPlayTime;
         }
-        if (!(vol > -100.0))
+        if (vol <= -100.0)
             continue;
         CVector* p = (CVector*)cp;
-        s.Initialise((short)slotBank, sfx, this, p->x, p->y, p->z, vol, 2.0f, 1.0f, 1.0f, 0, 0x424, 0.02f, t);
+        s.Initialise((short)slotBank, sfx, this, *p, vol, 2.0f, 1.0f, 1.0f, 0, 0x424, 0.02f, t);
         CAESound* r = AESoundManager.RequestNewSound(&s);
         m_aLastCollisionSoundIds[me] = sfx;
         if (r)
@@ -380,41 +372,58 @@ void CAECollisionAudioEntity::PlayOneShotCollisionSound(CEntity* a, CEntity* b, 
     }
 }
 
+// Construct each difference directly to preserve the original component rounding and stack slots.
+static inline CVector CollisionDifference(const CVector& a, const CVector& b) {
+    return CVector(a.x - b.x, a.y - b.y, a.z - b.z);
+}
+
 // a new scrape / roll sound (bank slot 2; sfx by surface: 0 for 0x5771f0, 3 for 0x577270, 2 for 0x577290,
 // else 1), entered as a scrape (0x4e5250 state 2); the impulse is not used
 // 0x4e5c00
 void CAECollisionAudioEntity::PlayLoopingCollisionSound(CEntity* a, CEntity* b, unsigned char sA, unsigned char sB, float impulse, void* cp,
                                                         bool y) {
-    CAESound snd;
     float vol = -100.0f;
+    CAESound snd;
     float fac;
-    float s = GetCollisionScrapeSpeed((CPhysical*)a, (CPhysical*)b, sA, sB);
-    if (s != 0.0f) {
-        float x = (float)((float)(gCollisionSurfaceSounds[sA].Hardness * gCollisionSurfaceSounds[sB].Hardness) / 10000.0 * s);
-        x = (float)(sqrtf(x) * 3.0);
-        if (!(0.3 > x))
-            x = (float)0.3;
+    float s;
+#define COLLISION_SCRAPE_MAX(a, b) ((a) > (b) ? (a) : (b))
+    if (sA == 0x3f && sB == 0x3f) {
+        s = sqrtf(COLLISION_SCRAPE_MAX(CollisionDifference(((CPhysical*)a)->m_vecMoveSpeed, ((CPhysical*)b)->m_vecMoveSpeed).MagnitudeSqr(),
+                                      CollisionDifference(((CPhysical*)a)->m_vecTurnSpeed, ((CPhysical*)b)->m_vecTurnSpeed).MagnitudeSqr()));
+    } else if (sA == 0x3f && sB != 0x3e || sB == 0x3f && sA != 0x3e) {
+        s = sqrtf(COLLISION_SCRAPE_MAX(((CPhysical*)a)->m_vecMoveSpeed.MagnitudeSqr(), ((CPhysical*)a)->m_vecTurnSpeed.MagnitudeSqr()));
+    } else {
+        s = 0.0f;
+    }
+#undef COLLISION_SCRAPE_MAX
+#define COLLISION_MIN(a, b) ((a) < (b) ? (a) : (b))
+    float x;
+    // The zero-speed and clamped-speed paths share the native minimum-speed tail.
+    if (s == 0.0f) goto minimum_speed;
+    {
+        x = (float)(((double)gCollisionSurfaceSounds[sA].Hardness * gCollisionSurfaceSounds[sB].Hardness) / 10000.0 * s);
+        x = (float)COLLISION_MIN(sqrtf(x) * 3.0, (double)0.3f);
         if (y)
             x = (float)(x / 6.0);
-        float f = (float)(x / 0.75);
-        if (!(1.0f > f))
-            f = 1.0f;
-        vol = (float)(log10f(f) * 20.0 + gFrontendVolumes[0x74]);
-        fac = x > 0.75f ? x : 0.75f;
-    } else
-        fac = 0.75f;
-    fac = (float)(fac * 0.8);
+        vol = (float)(log10f((float)COLLISION_MIN(x / 0.75, 1.0f)) * 20.0 + gFrontendVolumes[0x74]);
+        if (x > 0.75f) { fac = x; goto speed_ready; }
+    }
+minimum_speed:
+    fac = 0.75f;
+speed_ready:
+    fac = (float)(fac * (double)0.8f);
+#undef COLLISION_MIN
     int sfx;
     if (gSurfaceInfos.IsAudioGrass(sA) || gSurfaceInfos.IsAudioGrass(sB))
         sfx = 0;
-    else if (gSurfaceInfos.Func_577270(sA) || gSurfaceInfos.Func_577270(sB))
+    else if (gSurfaceInfos.IsAudioWater(sA) || gSurfaceInfos.IsAudioWater(sB))
         sfx = 3;
-    else if (gSurfaceInfos.IsAudioWood(sA) || gSurfaceInfos.IsAudioWood(sB))
+    else if (gSurfaceInfos.IsAudioMetal(sA) || gSurfaceInfos.IsAudioMetal(sB))
         sfx = 2;
     else
         sfx = 1;
     CVector* p = (CVector*)cp;
-    snd.Initialise(2, (short)sfx, this, p->x, p->y, p->z, vol, 2.0f, fac, 1.0f, false, 4, 0.0f, 0);
+    snd.Initialise(2, (short)sfx, this, *p, vol, 2.0f, fac, 1.0f, false, 4, 0.0f, 0);
     CAESound* r = AESoundManager.RequestNewSound(&snd);
     if (r)
         AddCollisionSound(a, b, sA, sB, r, 2);
@@ -493,8 +502,6 @@ void CAECollisionAudioEntity::ReportObjectDestruction(CObject* o) {
         case 0xad:
         case 0xae:
             sfx = RandomTrackIndex(0x29, 0x2c);
-            if (sfx < 0)
-                return;
             break;
         case 0x2d:
             sfx = 0xb;
@@ -502,6 +509,7 @@ void CAECollisionAudioEntity::ReportObjectDestruction(CObject* o) {
         default:
             return;
     }
+    if (sfx < 0) return;
     float vol = (float)gFrontendVolumes[0x74];
     CVector* p = EntityPos_4e5(e);
     m_Sound.Initialise(2, sfx, this, *p, vol, 2.0f, 1.0f, 1.0f, false, 0,
@@ -514,7 +522,7 @@ void CAECollisionAudioEntity::ReportObjectDestruction(CObject* o) {
 // 0x4e5600
 void CAECollisionAudioEntity::ReportWaterSplash(CEntity* e, float vol, char force) {
     CPhysical* ph = (CPhysical*)e;
-    if (ph->m_vecMoveSpeed.z > -0.1 && vol == -100.0) {
+    if (ph->m_vecMoveSpeed.z > (double)-0.1f && vol == -100.0) {
         if (!force)
             return;
     } else if (!force) {
@@ -550,23 +558,20 @@ void CAECollisionAudioEntity::ReportWaterSplash(CEntity* e, float vol, char forc
         time += 0xa6;
         ev = 2;
     }
-    if (vol <= -100.0) {
-        CVector* mv = (CVector*)(&ph->m_vecMoveSpeed.x);
-        float m = mv->Magnitude();
-        if (!(m < 0.6f))
-            m = 0.6f;
-        vol = (float)(sqrtf((float)(m / (double)0.6f)) * 20.0);
-        if (!(-18.0 < vol))
-            vol = -18.0f;
-    }
-    vol += base;
+// Matching: the original min/max expressions repeat their operands, including the magnitude/log calls.
+#define COLLISION_MIN(a, b) ((a) < (b) ? (a) : (b))
+#define COLLISION_MAX(a, b) ((a) < (b) ? (b) : (a))
+    base += vol > -100.0 ? vol : COLLISION_MAX(
+        -18.0, log10f((float)(COLLISION_MIN(ph->m_vecMoveSpeed.Magnitude(), 0.6f) / (double)0.6f)) * 20.0);
+#undef COLLISION_MAX
+#undef COLLISION_MIN
     CVector* p = EntityPos_4e5(e);
-    m_Sound.Initialise(2, 0x43, this, *p, vol, 2.5f, speed, 1.0f, false, 0x84, 0.0f, 0);
+    m_Sound.Initialise(2, 0x43, this, *p, base, 2.5f, speed, 1.0f, false, 0x84, 0.0f, 0);
     m_Sound.RegisterWithPhysicalEntity(e);
     m_Sound.m_Event = 1;
     AESoundManager.RequestNewSound(&m_Sound);
     p = EntityPos_4e5(e);
-    m_Sound.Initialise(2, 0x42, this, *p, vol, 2.5f, 0.0f, 1.0f, false, 0x84, 0.0f, 0);
+    m_Sound.Initialise(2, 0x42, this, *p, base, 2.5f, 0.0f, 1.0f, false, 0x84, 0.0f, 0);
     m_Sound.RegisterWithPhysicalEntity(e);
     m_Sound.m_Event = ev;
     m_Sound.m_ClientVariable = (float)time;
@@ -586,17 +591,17 @@ void CAECollisionAudioEntity::PlayBulletHitSound(unsigned char s, CVector* pos, 
             do
                 sfx = RandomTrackIndex(7, 9);
             while (sfx == m_LastBulletHitSoundID);
-        } else if ((unsigned char)gSurfaceInfos.Func_577270(s)) {
+        } else if (gSurfaceInfos.IsAudioWater(s)) {
             do
                 sfx = RandomTrackIndex(0x10, 0x12);
             while (sfx == m_LastBulletHitSoundID);
             vol = (float)(vol + 6.0);
             a6 = 2.0f;
-        } else if ((unsigned char)gSurfaceInfos.IsAudioWater(s)) {
+        } else if (gSurfaceInfos.IsAudioWood(s)) {
             do
                 sfx = RandomTrackIndex(0x13, 0x15);
             while (sfx == m_LastBulletHitSoundID);
-        } else if ((unsigned char)gSurfaceInfos.IsAudioWood(s)) {
+        } else if (gSurfaceInfos.IsAudioMetal(s)) {
             if (RandomBool((float)((90.0 - angle) / 180.0))) {
                 do
                     sfx = RandomTrackIndex(10, 0xc);
@@ -606,7 +611,7 @@ void CAECollisionAudioEntity::PlayBulletHitSound(unsigned char s, CVector* pos, 
                     sfx = RandomTrackIndex(4, 6);
                 while (sfx == m_LastBulletHitSoundID);
             }
-        } else if ((unsigned char)gSurfaceInfos.IsAudioConcrete(s) || (unsigned char)gSurfaceInfos.IsAudioGravel(s) || (unsigned char)gSurfaceInfos.IsAudioTile(s)) {
+        } else if (gSurfaceInfos.IsAudioConcrete(s) || gSurfaceInfos.IsAudioGravel(s) || gSurfaceInfos.IsAudioTile(s)) {
             do
                 sfx = RandomTrackIndex(0xd, 0xf);
             while (sfx == m_LastBulletHitSoundID);

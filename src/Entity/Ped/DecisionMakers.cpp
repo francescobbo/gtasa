@@ -38,7 +38,6 @@
 #include "Pad.h"
 #include "ScriptParam.h"
 #include "RunningScript.h"
-#include "DraftArg.h"
 #include "UpsideDownCarCheck.h"
 #include "StuckCarCheck.h"
 #include "StaticObjects.h"

@@ -6,7 +6,6 @@
 #include "Maths.h"
 // CPed movement helpers (move speed from the wanted one, buoyancy).
 // Placeholder names wherever no evidence names them; fields by offset.
-#include "DraftArg.h"
 #include "RdataConsts.h"
 #include <math.h>
 #include "SurfaceInfos.h"
@@ -68,7 +67,7 @@ void CPed::UpdateMoveSpeed() {
     CVector2D d;
     CPhysical* on = (CPhysical*)m_standingOnEntity;
     if (!on) {
-        if (!gSurfaceInfos.Func_576f10(this->m_nContactSurface) || (m_surfaceNormal.x == 0.0f && m_surfaceNormal.y == 0.0f)) {
+        if (!gSurfaceInfos.IsSteepSlope(this->m_nContactSurface) || (m_surfaceNormal.x == 0.0f && m_surfaceNormal.y == 0.0f)) {
             d.x = m_fAnimMovingShiftX - m_vecMoveSpeed.x;
             d.y = m_fAnimMovingShiftY - m_vecMoveSpeed.y;
         } else {

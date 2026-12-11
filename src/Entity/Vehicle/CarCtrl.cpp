@@ -6,7 +6,6 @@
 #include "DataGlobals.h"
 #include "RdataConsts.h"
 #include "StreamingInfo_407.h"
-#include "DraftArg.h"
 #include "PathNode.h"
 #include "DamageMgr.h"
 #include "IdList.h"
@@ -384,7 +383,7 @@ void Func_423fc0(CPhysical* p1, unsigned* out0, float* out1, float* out2, char* 
         pe->AllocateMatrix();
         pe->m_placement.UpdateMatrix(pe->m_matrix);
     }
-    float k = (float)0.10000000149011612;
+    float k = (float)0.12;
     vx = pe->m_matrix->up.x * k + vx;
     vy = vy + pe->m_matrix->up.y * k;
     float ax = p1->m_matrix->right.x;
@@ -415,16 +414,16 @@ void Func_423fc0(CPhysical* p1, unsigned* out0, float* out1, float* out2, char* 
         t = ((cp->y - pp[1]) * by + (cp->x - pp[0]) * bx + (cp->z - pp[2]) * bz + t * (bz * (float)0.0 + bx * vx + by * vy)) - fv * t;
         if (t <= 0.0f) {
             if (fv <= 0.0f) {
-                if (t * (float)0.10000000149011612 < 0.949999988079071) {
+                if (t * (float)0.12 < 0.949999988079071) {
                     *out1 = 0.949999988079071;
                     *out2 = 0.0f;
                     return;
                 }
-                *out1 = t * (float)0.10000000149011612;
+                *out1 = t * (float)0.12;
                 *out2 = 0.0f;
             } else {
                 *out1 = 0.0f;
-                t = -t * (float)0.10000000149011612;
+                t = -t * (float)0.12;
                 if (t > 1.0f)
                     t = 1.0f;
                 *out2 = t;
@@ -433,8 +432,8 @@ void Func_423fc0(CPhysical* p1, unsigned* out0, float* out1, float* out2, char* 
             }
             return;
         }
-        if (t * (float)0.10000000149011612 <= 1.0f) {
-            *out1 = t * (float)0.10000000149011612;
+        if (t * (float)0.12 <= 1.0f) {
+            *out1 = t * (float)0.12;
             *out2 = 0.0f;
             return;
         }
@@ -639,7 +638,7 @@ void Func_424610(CVehicle* obj) {
         p1 = -(-0.7f);
         fVar4 = -0.7f;
     }
-    if ((float)0.10000000149011612 <= p1) {
+    if ((float)0.12 <= p1) {
         v->m_fLeftRightSkid = fVar4;
         p1 = -fVar4;
     } else {

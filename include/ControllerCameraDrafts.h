@@ -1,10 +1,10 @@
 #pragma once
+class CPhysical;
 #include "Common.h"
 #include "Vector.h"
 #include "ColPoint.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
-#include "DraftArg.h"
 #include <math.h>
 #include <stdio.h>
 #include <string.h>

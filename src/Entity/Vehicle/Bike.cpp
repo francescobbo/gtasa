@@ -11,7 +11,6 @@
 #include "Darkel.h"
 #include "RdataConsts.h"
 #include "events/EventClasses.h"
-#include "DraftArg.h"
 #include "ColPoint.h"
 #include "Bike.h"
 #include "RideAnimData.h"
@@ -21,7 +20,6 @@
 #include "PlayerPed.h"
 
 #include "Pad.h"
-#include "AEAudioEntity.h"
 #include "HandlingMgr.h"
 #include "Transmission.h"
 #include "Camera.h"

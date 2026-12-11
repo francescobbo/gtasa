@@ -1,7 +1,6 @@
 #include "VisibilityPlugins.h"
 #include "Entity.h"
 #include "DataGlobals.h"
-#include "DraftArg.h"
 #include "FxQuality.h"
 #include "ColData.h"
 #include "ColModel.h"
@@ -2258,8 +2257,8 @@ void Func_5f86e0(CPlantColEntEntry* r, CVector* cam, int a2, int first, int last
               DistSqr_5f7(&m20, 0, 0, 0) < 10000.0f))
             continue;
         unsigned char surface = tri->m_nMaterial;
-        unsigned char plants = (unsigned char)gSurfaceInfos.IsProcObjSurface1(surface);
-        unsigned char objects = (unsigned char)gSurfaceInfos.IsProcObjSurface2(surface);
+        unsigned char plants = gSurfaceInfos.CreatesPlants(surface);
+        unsigned char objects = gSurfaceInfos.CreatesObjects(surface);
         CPlantLocTri* t = gPlantFree54_c908d4;
         if (!plants && !objects)
             continue;

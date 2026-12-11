@@ -363,7 +363,7 @@ CProcObjectListItem* CProcSurfaceInfo::Func_5ba580(float x, float y, float z, fl
         gBuildingPool->creating = 0;
     }
     CObject* o = node->m_Obj;
-    if (gSurfaceInfos.Func_576eb0(surface))
+    if (gSurfaceInfos.IsWater(surface))
         o->m_flags |= 0x100000;
     o->m_flags |= 0x4000000;
 

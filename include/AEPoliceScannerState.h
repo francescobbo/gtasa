@@ -3,8 +3,8 @@
 class CAEPoliceScannerAudioEntity;
 struct CAESound;
 union tScannerReportBuffer {
-    short IDs[20];
-    int Pairs[10];
+    short IDs[10];
+    int Pairs[5];
 };
 
 extern short gScannerRand_9383a8[4];          // 0x9383a8
@@ -29,7 +29,8 @@ union tScannerSlotStates {
     int words[3];
 };
 extern tScannerSlotStates gScannerSlotStateWords; // 0xbf1320
-extern tScannerReportBuffer gScannerReports;  // 0xbf132c
+extern tScannerReportBuffer gScannerReportTail; // 0xbf132c
+extern tScannerReportBuffer gScannerReportIntro; // 0xbf1340
 extern CAEPoliceScannerAudioEntity* g_bf1354; // 0xbf1354
 extern short g_bf1358;                        // 0xbf1358
 extern unsigned g_bf135c;                     // 0xbf135c
@@ -41,3 +42,5 @@ extern unsigned g_938390;                     // 0x938390
 extern short g_938394;                        // 0x938394
 extern float g_938398;                        // 0x938398
 extern unsigned g_93839c;                     // 0x93839c
+extern float g_9383a0;                        // 0x9383a0
+extern float g_9383a4;                        // 0x9383a4

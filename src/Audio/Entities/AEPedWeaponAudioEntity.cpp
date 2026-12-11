@@ -1,5 +1,6 @@
+#include "AEWeaponAudioEntity.h"
+#include "AEPedWeaponAudioEntity.h"
 // Ped-owned weapon sounds; RTTI and the +0xa0/+0xa4 layout identify the subclass.
-#include "AEAudioEntity.h"
 #include "Ped.h"
 #include "Weapon.h"
 #include "PedIntelligence.h"

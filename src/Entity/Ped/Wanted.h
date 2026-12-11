@@ -1,5 +1,5 @@
 #pragma once
-#include "AEAudioEntity.h"
+#include "AEPoliceScannerAudioEntity.h"
 class CPed;
 // CWanted: shared class of the units' copies CWanted_40c6, CWanted_422, CWanted_44d, CWanted_541, CWanted_5cb, CWanted_654, CWanted_694, CWanted_6ba, CWanted_6be, CWanted_6fc, CWanted_9d4 (tools/promote.py).
 // Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name

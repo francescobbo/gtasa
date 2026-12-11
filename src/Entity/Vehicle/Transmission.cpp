@@ -19,7 +19,6 @@
 #include "RwGlobals.h"
 #include "BaseModelInfo.h"
 #include "AESound.h"
-#include "AEAudioEntity.h"
 #include "DataGlobalsC.h"
 #include "VehicleAnimGroup.h"
 #include "DataGlobals.h"

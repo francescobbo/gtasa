@@ -2440,9 +2440,9 @@ int CTaskSimpleFightingControl::CalcMoveCommand(CPed* ped) {
     if (target->m_type == 3) {
         bool rare = (rand() & 0xf) == 0;
         float x = dist - m_maxAttackRange;
-        if (0.10000000149011612 < x)
+        if (0.12 < x)
             return 3;
-        if (x > -0.10000000149011612)
+        if (x > -0.12)
             return rare ? 7 : -1;
         if (x < 0.800000011920929)
             return rare ? 9 : -1;

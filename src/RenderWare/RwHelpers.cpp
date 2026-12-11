@@ -4,7 +4,6 @@
 
 #include "Placeable.h"
 #include "ColourSet_577.h"
-#include "DraftArg.h"
 #include "IntArrayDraft.h"
 #include "Vector.h"
 #include "RpAtomic.h"

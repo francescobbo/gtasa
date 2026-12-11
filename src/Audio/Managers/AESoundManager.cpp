@@ -1,3 +1,4 @@
+#include "AEScriptAudioEntity.h"
 #include "AEAudioUtility.h"
 #include "AEAudioPlatform.h"
 #include "AEAudioGameState.h"

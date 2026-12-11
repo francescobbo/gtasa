@@ -1,3 +1,7 @@
+#include "AEPedSpeechAudioEntity.h"
+#include "AEFrontendAudioEntity.h"
+#include "AEScriptAudioEntity.h"
+#include "AECollisionAudioEntity.h"
 #include "RadioStats.h"
 #include "AEAudioUtility.h"
 #include "AEAudioPlatform.h"

@@ -32,7 +32,6 @@ public:
     // [0] was field_0, [1] field_1, [2] field_2, [3] m_bWMAAvailable (CAEWMADecoder library loaded, 0x512720),
     // [4] m_bQTAvailable (QuickTime started, 0x4f2fb0)
     unsigned char m_decoderOk[5];
-    char pad_5[0x3];
     DWORD m_scanThreadId;   // +0x8 (0x500470 CreateThread)
     void* m_hScanThread;    // +0xc
     int m_scanState;        // +0x10 0 idle, 1 scanning, 2 done, 3 failed (0x5002f0)

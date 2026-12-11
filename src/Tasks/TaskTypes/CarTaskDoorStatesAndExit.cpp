@@ -28,7 +28,6 @@
 #include "Camera.h"
 #include "MissionCleanup.h"
 #include "Pool.h"
-#include "AEAudioEntity.h"
 #include "Matrix.h"
 #include "BaseModelInfo.h"
 #include "Timer.h"

@@ -1,3 +1,4 @@
+#include "AEExplosionAudioEntity.h"
 // Boundary: one original object, proven by the dynamic initialisers: the thunks 0x89cf50, 0x89cf70, 0x89cf90,
 // 0x89cfa0, 0x89cfc0, 0x89cfe0, 0x89d000 and 0x89e0f0 / 0x89e110 define g_d14250, g_d143d0, gExplosionAudio_76a,
 // g_d14c18, g_d150f0, g_d1622c and gColModel_d16230 in one sequence. Named by its largest part (projectiles,
@@ -49,7 +50,6 @@
 #include <d3d9.h>
 #include "Pool.h"
 #include "PlayerInfo.h"
-#include "AEAudioEntity.h"
 #include "Camera.h"
 #include "VehicleModelInfo.h"
 #include "rw_min.h"
@@ -2083,8 +2083,8 @@ bool CWeapon::TakePhotograph(CPed* param_1, CVector* ent) { // thiscall in the o
         float sw, sh;
         if (!CalcScreenCoors(&ray, &sc, &sw, &sh, false, true))
             continue;
-        if (!(gScreenW * 0.10000000149011612 < sc.x && sc.x < gScreenW * 0.8999999761581421 &&
-              gScreenH * 0.10000000149011612 < sc.y && sc.y < gScreenH * 0.8999999761581421))
+        if (!(gScreenW * 0.12 < sc.x && sc.x < gScreenW * 0.8999999761581421 &&
+              gScreenH * 0.12 < sc.y && sc.y < gScreenH * 0.8999999761581421))
             continue;
         cam = CamPos_76f190();
         CVector dir = CVector(cam->x - ray.x, cam->y - ray.y, cam->z - ray.z);
@@ -2115,8 +2115,8 @@ bool CWeapon::TakePhotograph(CPed* param_1, CVector* ent) { // thiscall in the o
         float sw, sh;
         if (!CalcScreenCoors(&ep, &sc, &sw, &sh, false, true))
             continue;
-        if (!(gScreenW * 0.10000000149011612 < sc.x && sc.x < gScreenW * 0.8999999761581421 &&
-              gScreenH * 0.10000000149011612 < sc.y && sc.y < gScreenH * 0.8999999761581421))
+        if (!(gScreenW * 0.12 < sc.x && sc.x < gScreenW * 0.8999999761581421 &&
+              gScreenH * 0.12 < sc.y && sc.y < gScreenH * 0.8999999761581421))
             continue;
         CVector from = CamOffset_76f190();
         if (ClearOrSelf_76f190(from, ep, rec, cp))
@@ -3383,7 +3383,7 @@ bool CWeapon::Func_772010(CVehicle* vehicle, bool left, bool right) {
             l18.x = info->m_vecFireOffset.x * k;
             l18.y = info->m_vecFireOffset.y * k;
             l18.z = k * info->m_vecFireOffset.z;
-            l18.z -= 0.10000000149011612;
+            l18.z -= 0.12;
         } else {
             l18 = info->m_vecFireOffset;
         }
@@ -3446,7 +3446,7 @@ void CVehicle::FireVehicleWeapon() {
         float dx = ent->up.x;
         float dy = ent->up.y;
         float len = sqrt(dx * dx + dy * dy);
-        if (len < 0.10000000149011612)
+        if (len < 0.12)
             len = 0.1f;
         this->m_nGunFiringTime = now;
         dx = dx / len;
@@ -3555,7 +3555,7 @@ void CheckForShootingVehicleOccupant_768(CEntity** hit, CColPoint* cp, int weapo
             int bone = RpHAnimIDGetIndex((RpHAnimHierarchy *)hier, vh->m_driver->m_apBones[2]->nodeId);
             CVector p = CVector(0.0f, 0.0f, 0.0f);
             RwV3dTransformPoints(&p, &p, 1, &RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier)[bone]);
-            CVector c = CVector(p.x, p.y, p.z + 0.10000000149011612);
+            CVector c = CVector(p.x, p.y, p.z + 0.12);
             CColSphere sphere;
             sphere.Set_41aa80(0.2f, c, 0, 9, 0xff);
             if (ProcessLineSphere(&line.start.x, &sphere.m_center.x, cp, &minT)) {
@@ -3572,7 +3572,7 @@ void CheckForShootingVehicleOccupant_768(CEntity** hit, CColPoint* cp, int weapo
         int bone = RpHAnimIDGetIndex((RpHAnimHierarchy *)hier, (*pp)->m_apBones[2]->nodeId);
         CVector p = CVector(0.0f, 0.0f, 0.0f);
         RwV3dTransformPoints(&p, &p, 1, &RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier)[bone]);
-        CVector c = CVector(p.x, p.y, p.z + 0.10000000149011612);
+        CVector c = CVector(p.x, p.y, p.z + 0.12);
         CColSphere sphere;
         sphere.Set_41aa80(0.2f, c, 0, 9, 0xff); // one call (0x7729d6), as the original
         if (ProcessLineSphere(&line.start.x, &sphere.m_center.x, cp, &minT)) {
@@ -3602,7 +3602,7 @@ void CheckForShootingVehicleOccupant_768(CEntity** hit, CColPoint* cp, int weapo
                     line.end = *MultiplyMatrixWithVector(&t2, &inv, &line.end);
                     ColModelGetTrianglePlanes(col);
                     for (short i = 0; i < (short)data->m_nNumTriangles; i++) {
-                        if (gSurfaceInfos.Func_576f30(data->m_pTriangles[i].m_nMaterial) &&
+                        if (gSurfaceInfos.IsGlass(data->m_pTriangles[i].m_nMaterial) &&
                             TestLineTriangle_412580(&line.start.x, (const CCompressedVector*)data->m_pVertices,
                                                     &data->m_pTriangles[i], (char*)data->m_pTrianglePlanes + i * 10)) {
                             CAutomobile* car = (CAutomobile*)vh;
@@ -3961,7 +3961,7 @@ bool CWeapon::FireInstantHit(CEntity* owner, CVector* from, CVector* to, CEntity
             float f3 = (float)(rand() / 32767.0);
             t34.x = (float)(f3 * 0.4000000059604645 - 0.20000000298023224);
             t34.y = (float)(0.4000000059604645 * f2 - 0.20000000298023224);
-            t34.z = (float)(0.20000000298023224 * f1 - 0.10000000149011612);
+            t34.z = (float)(0.20000000298023224 * f1 - 0.12);
             end += Mul_e30(t34, v);
             end.Normalise(); // 0x5b3380
             float r2 = Range_e30(info);
@@ -4602,7 +4602,7 @@ char CWeapon::Fire(CPed* arg2, CVector* arg3, CVector* arg4, CEntity* arg5, CVec
             v.x = arg6->x - p->x;
             v.y = arg6->y - p->y;
             v.z = arg6->z - p->z;
-            float t = (float)((v.Magnitude() - 10.0) * 0.10000000149011612);
+            float t = (float)((v.Magnitude() - 10.0) * 0.12);
             if (t < 0.2)
                 t = 0.2f;
             else if (t > 1.0)

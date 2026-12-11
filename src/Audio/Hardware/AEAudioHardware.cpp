@@ -15,7 +15,7 @@
 // and collision-audio methods. Keep these emissions together pending firmer object boundaries.
 #include <windows.h>
 #include "App.h"
-#include "AECollision.h"
+#include "AECollisionAudioEntity.h"
 #include <mmsystem.h>
 #include <dsound.h>
 #include <objbase.h>
@@ -572,7 +572,7 @@ void CAEAudioHardware::GetVirtualChannelSoundLengths(void* out) { memcpy(out, m_
 void CAEAudioHardware::GetVirtualChannelSoundLoopStartTimes(void* out) { memcpy(out, m_aVirtualChannelLoopTimes, 0x96 * 4); }
 
 // 0x4e3340
-void CAEAudioHardware::LoadSound(int bank, int soundId, int bankSlot) {
+void CAEAudioHardware::LoadSound(unsigned short bank, unsigned short soundId, short bankSlot) {
     if (!m_bDisableEffectsLoading) {
         m_pMP3BankLoader->LoadSound(bank, soundId, bankSlot);
         return;
@@ -580,7 +580,7 @@ void CAEAudioHardware::LoadSound(int bank, int soundId, int bankSlot) {
 }
 
 // 0x4e3360
-bool CAEAudioHardware::IsSoundLoaded(int bank, int soundId, int bankSlot) { return m_pMP3BankLoader->IsSoundLoaded(bank, soundId, bankSlot); }
+bool CAEAudioHardware::IsSoundLoaded(unsigned short bank, unsigned short soundId, short bankSlot) { return m_pMP3BankLoader->IsSoundLoaded(bank, soundId, bankSlot); }
 
 // 0x4e3370
 bool CAEAudioHardware::GetSoundLoadingStatus(int bank, int soundId, int bankSlot) { return m_pMP3BankLoader->GetSoundLoadingStatus(bank, soundId, bankSlot); }

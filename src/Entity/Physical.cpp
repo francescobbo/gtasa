@@ -12,7 +12,6 @@
 #include "Object.h"
 #include "Ped.h"
 #include "Vehicle.h"
-#include "StaticObjects.h"
 #include "BaseModelInfo.h"
 #include "Rect.h"
 #include "Matrix.h"
@@ -1413,7 +1412,7 @@ bool CPhysical::ApplyFriction(float maxImpulse, CColPoint* colPoint) {
         if (imp < maxImpulse)
             imp = maxImpulse;
         ApplyFrictionForce(Mul_556(imp, dir), rel);
-        if (0.1 < speed && gSurfaceInfos.Func_576df0(cp->surfaceB) && (gSurfaceInfos.Func_576df0(cp->surfaceA) == 1 || m_type == 2)) {
+        if (0.1 < speed && gSurfaceInfos.GetFrictionEffect(cp->surfaceB) != CSurfaceEntry::FRICTION_NONE && (gSurfaceInfos.GetFrictionEffect(cp->surfaceA) == CSurfaceEntry::FRICTION_SPARKS || m_type == 2)) {
             if (m_type == 2 && ((CVehicle*)this)->m_nVehicleSubType == 10 && ((CVehicle*)this)->m_driver && fabs(DotProduct(*n, *(CVector*)m_matrix)) < 0.8666999936103821)
                 return true;
             CVector vel = dir;
@@ -3145,7 +3144,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                                         else if (((CVehicle*)this)->m_nVehicleType == 5) {
                                             if (!(0.6f < cp->normal.z))
                                                 f = 0.0f;
-                                            else if (gSurfaceInfos.GetAdhesionGroup(cp->surfaceB) == 3 || gSurfaceInfos.GetAdhesionGroup(cp->surfaceB) == 4)
+                                            else if (gSurfaceInfos.GetAdhesionGroup(cp->surfaceB) == CSurfaceEntry::ADHESION_LOOSE || gSurfaceInfos.GetAdhesionGroup(cp->surfaceB) == CSurfaceEntry::ADHESION_SAND)
                                                 f = f * 3.0f;
                                         } else if (((CVehicle*)this)->m_nVehicleSubType != 6) {
                                             unsigned char st = m_status;

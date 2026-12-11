@@ -35,12 +35,10 @@ public:
     bool m_bNextIsUserTrack;                  // +0x14
     bool m_bPreparingStream;                  // +0x15 nothing could be opened
     bool m_bStopRequest;                      // +0x16
-    char pad_17;
     int m_iTrackId;             // +0x18
     int m_nStartMs;             // +0x1c (gta-reversed: field_1C)
     int m_iNextTrackId;         // +0x20 -1 = none
     unsigned char m_TrackFlags; // +0x24 passed to PrepareStream
-    char pad_25[3];
     int m_nPlayTime;                    // +0x28 cached channel status
     int m_nTrackLengthMs;               // +0x2c
     int m_nActiveTrackId;               // +0x30

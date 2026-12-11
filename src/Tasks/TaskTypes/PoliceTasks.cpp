@@ -14,7 +14,6 @@
 #include "PlayerInfo.h"
 #include "Task.h"
 #include "AnimManager.h"
-#include "DraftArg.h"
 #include "Ped.h"
 #include "CopPed.h"
 #include "PlayerPed.h"

@@ -1,9 +1,9 @@
+#include "AEWaterCannonAudioEntity.h"
 #include "AEAudioData.h"
 #include "AEAudioHardware.h"
 #include "AESoundManager.h"
 
 #include <stddef.h> // intptr_t
-#include "AEAudioEntity.h"
 #include "AESound.h"
 #include "WaterCannon.h"
 float gWaterCannon_93c5cc[9] = {6.0f, 1.78f, 2.0f, -9.0f, 0.5f, 2.0f, -3.0f, 1.0f, 2.0f}; // 0x93c5cc

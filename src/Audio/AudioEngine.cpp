@@ -1,3 +1,8 @@
+#include "AEPedSpeechAudioEntity.h"
+#include "AEWeatherAudioEntity.h"
+#include "AEPoliceScannerAudioEntity.h"
+#include "AEScriptAudioEntity.h"
+#include "AEVehicleAudioSettings.h"
 #include "Common.h"
 #include "AEAudioPlatform.h"
 #include "AEAudioGameState.h"
@@ -11,7 +16,6 @@
 // The audio engine (CAudioEngine, gta-reversed's name), units.txt row 0x512af7-0x514370: the engine's
 // members' inline destructors, its wrappers onto the member entities and the audio managers, the service and
 // start/stop, plus its dynamic initializer (0x89a800).
-#include "AEAudioEntity.h"
 #include "AEGlobalWeaponAudioEntity.h"
 #include "AEAmbienceTrackManager.h"
 #include "AECutsceneTrackManager.h"

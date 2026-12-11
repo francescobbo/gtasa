@@ -1,5 +1,135 @@
 # Handoff
 
+## STOPPED: Audio Entities matching campaign (2026-12-11)
+
+User stopped the campaign and requested verification and a vehicle-only commit.
+All agents were interrupted. Do not resume the campaign automatically. Vehicle
+work is committed as `76db9271` (132/155 MATCH, +41/-0); other campaign/header
+changes remain uncommitted. No game run or push. Preserve unrelated dirty work.
+
+Initial baseline: 247/398 entity annotations MATCH, global 10484/14807.
+Recovered full checkpoint: **355/413 entities, global 10592/14822**, eliminating
+**93 of the original 151 mismatches**, plus 15 separately counted recovered
+entries. Exact address-set comparison finds **zero global prior MATCH losses**.
+58 original mismatches remained at that checkpoint; workers have continued.
+Final global relocation/declaration/vtable/ABI/size/alias checks are still due.
+
+Durable brief, ownership and current task state:
+`build/audio-entities-campaign/RECOVERY.md`. Initial source/objects:
+`baseline/Entities`, `baseline/objects`; recovered source/header/object snapshot:
+`recovery-before/`. Logs: `recovered-full-match.log`,
+`recovered-full-match.delta.json`, `recovered-entity-match.log`.
+Workers must save their reports and verified function-only patches in their
+own scratch folders. Old full-unit candidates often predate later gains.
+
+Root alone updates shared docs/unit map and runs the final frozen checks.
+`scoped-relocs.py SOURCE.cpp [...]` is the safe focused audit: stock
+`relocs.py ADDR` still prepares every unit before selecting one address.
+Private c2 tracing is restored without modifying the external toolchain;
+the recovery brief documents the wrapper and private-output requirements.
+
+## Audio entity headers and readable speech tables (2026-12-11)
+
+Split the 14 derived classes out of include/AEAudioEntity.h into their class
+headers beside src/Audio/Entities units. The base-only header stays in include/
+(its methods still span other units; no new object boundary was invented).
+Expanded the existing AEPedSpeechAudioEntity.h (retaining SetCJMood), and gave
+pedless speech its own header while keeping its methods in the speech unit.
+Renamed include/AECollision.h to Entities/AECollisionAudioEntity.h. Moved all
+existing size checks with their classes, deduplicated the twin-loop check, and
+added Weapon 0xa0 / PoliceScanner 0x7c checks. All 18 entity headers compile alone.
+Ped, Vehicle, Wanted, Garage, WaterCannon and AudioEngine now include their member
+types explicitly. Placeable no longer includes the audio family. Camera, Garage,
+ControllerCameraDrafts and AudioEngine have the forward declarations they used
+to obtain accidentally from the combined header. Class and inline bodies unchanged.
+
+User also requested readable AEPedSpeechAudioEntity.cpp: moved its remaining
+large lookup/configuration tables into AEPedSpeechAudioEntityData.inc, at the same
+position/order in the preprocessed unit, and reflowed the source/data at 120
+columns. The expanded C++ token stream is identical; all 97 speech function
+bodies and all 370 COFF code/data sections are identical. CPP 209168->61060 bytes;
+maximum line length 49295->122 (the data include is at most 120). These tables
+are speech sound-ID ranges, bank IDs, voice/model names and context timing;
+they are not encoded audio samples.
+
+Full match before/after: 10484/14807, exact MATCH set unchanged, no compile failures.
+Speech focused check 64/97 (unchanged); declcheck 0 dangerous; vtcheck 0 fatal.
+Global relocs 43812 OK, the same 2 unrelated HudMessages 596520 constants, 349
+unknown. Diff check clean. Evidence: build/audio-header-split/ (delta.json,
+header-check.log, final-match.log, declcheck.log, vtcheck.log, relocs.log,
+speech-object-proof.json, speech-reflow-proof.json and before-src/).
+No commit or game run. Preserve unrelated dirty work.
+
+## Surface parser names and symbolic caller categories (2026-12-10)
+
+Named the 29 surface attributes and nine audio columns parsed by the loaders,
+plus their file/string/grip locals. Named packed-word masks/shifts and documented
+why the loaders retain reverse-order packing rather than individual field stores.
+Renamed GetFxKind to GetBulletFx. Replaced 36 numeric category references in
+callers: adhesion comparisons/thresholds/switch cases, friction NONE/SPARKS,
+and saved skidmark SANDY results. Kept nonzero friction as != FRICTION_NONE
+(not == SPARKS), preserving other possible bit patterns. Grip/roughness scaling
+constants remain numeric quantities.
+
+Eight edited units: all 751 function instruction bodies byte-identical to their
+fresh baseline, including both named-input loaders. All source string literals
+unchanged. Full ./match 10484/14807, exact MATCH set unchanged; SurfaceInfos
+52/52. Declcheck 0 dangerous. Global relocs 43812 OK, the same 2 unrelated
+HudMessages.cpp 596520 constant mismatches, 349 unknown. Diff check clean.
+Evidence: build/surface-polish/{baseline.json,after.json,focused.log,full-match.log,
+delta.json,declcheck.log,relocs.log,task.diff,before-src/}. No commit/game run.
+
+## Surface header relocation and enum-returning API (2026-12-10)
+
+SurfaceInfos.h now sits beside src/Collision/SurfaceInfos.cpp; basename includes
+still resolve. Replaced Automobile::ProcessControl's anonymous padded collision
+point with CColPoint, required by the already-typed GetAdhesiveLimit argument.
+The user's enum-typed category bitfields exposed MSVC signed-bitfield extraction:
+3-bit adhesion 4/5 read as -4/-3 and five functions stopped matching. Fixed all
+four enums with explicit unsigned int underlying types, then made GetAdhesionGroup,
+GetSkidmarkType, GetFrictionEffect and GetFxKind return their respective enums.
+CFx's nested BulletFx type/constants are qualified through CSurfaceEntry.
+
+Surface unit now 52/52 MATCH (including the other session's two loader matches).
+Full pass plus recompiled repaired caller units: 10484/14807, no exact matches
+lost from 10482. Declcheck 0 dangerous. Scoped relocs across 37 header users:
+1504 matched functions, 6218 OK, 0 mismatch, 44 unknown; three pre-existing
+unextractable annotations recorded separately (4102b0, 410410, 60d090).
+Global pre-fix relocation scan had the two unrelated HudMessages constant
+mismatches described below. Evidence: build/surface-fields/enum-return-{match,
+combined,declcheck-final,relocs}.log and header-move-* logs. No game run/commit.
+
+## Surface grip field types and implicit padding (2026-12-10)
+
+Both CSurfaceEntry grip bytes are signed (native MOVSX); wetGrip includes
+negative data-file adjustments. Changed both to signed char, removed all getter
+casts, and replaced double write casts with direct signed-char conversions.
+The loader now calls _ftol2_sse twice as retail does, rather than inlining FISTP;
+its overall unmatched similarity changes 13.1->11.3%, size 1092->1044. Both
+getters remain byte-exact; full match set remains 10482/14807 with no gain/loss.
+Declcheck 0 dangerous; surface relocs 198 OK, 0 mismatch/unknown. Removed explicit
+pad_2: MSVC offset assertions prove grip +0, wetGrip +1, flags +4, flags2 +8,
+sizeof 12 with implicit padding. Evidence: build/surface-grip/. No game run.
+
+## SurfaceInfos naming and bool cleanup (2026-12-10)
+
+Named all defined placeholders in SurfaceInfos.cpp: 32 surface methods renamed,
+17 integer predicates changed to bool, caller result casts removed. Names follow
+the shipped surfinfo.dat/surfaud.dat descriptions and native loader bit packing.
+Corrected the old audio names at 577250/577270/577290 to wood/water/metal, updating
+all callers without changing their targets. The two free leaves have behavioural
+names only; their original owners remain unknown. Removed unused combined-unit
+declarations/includes from SurfaceInfos.cpp. Existing dirty edits were retained.
+
+Full before/after: 10482/14807 MATCH, exact address sets identical. Surface unit:
+50/52 annotated MATCH; only the two loaders remain unmatched. Declcheck: 0
+dangerous. Relocs in changed units: 4490 OK, 0 mismatch, 18 unknown. Global relocs:
+43774 OK, 2 mismatches in untouched HudMessages.cpp 596520 (double 0.7/0.3 versus
+float-rounded original values), 349 unknown. Unmatched caller scores: 4e5c00
+28.9->28.4%, 62ee90 83.5->87.4%, 699d60 22.4->22.5%, 718b30 18.8->19.3%.
+Evidence: build/surface-cleanup/{before.log,after.log,delta.json,relocs.log,
+declcheck.log,surface-final.log,native-calls.tsv,before-src/}. No commit or game run.
+
 ## STOPPED 2026-12-10: matching round closed at 10,222
 
 User requested the swarm stop safely, retain verified behavioral improvements even

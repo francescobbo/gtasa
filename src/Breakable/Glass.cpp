@@ -590,7 +590,7 @@ void Func_739f50(CPhysical* veh, int) {
         return;
     int firstIdx = -1;
     for (int i = 0; i < data->m_nNumTriangles; i++) {
-        if (!gSurfaceInfos.Func_576f30(data->m_pTriangles[i].m_nMaterial))
+        if (!gSurfaceInfos.IsGlass(data->m_pTriangles[i].m_nMaterial))
             continue;
         if (!first) {
             first = &data->m_pTriangles[i];

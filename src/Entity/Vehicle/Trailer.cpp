@@ -10,8 +10,6 @@
 #include "rw_api.h"
 #include "RdataConsts.h"
 #include "Trailer.h"
-#include "DraftArg.h"
-#include "AEAudioEntity.h"
 #include <math.h>
 #include "BaseModelInfo.h"
 #include "VehicleModelInfo.h"
@@ -97,7 +95,7 @@ void CTrailer::ProcessControl() {
         if (this->m_pTowingVehicle != 0) goto LAB_00703ef1;
     }
     if (this->field_9ec < 1.0) {
-        if (this->field_9ec <= (float)0.10000000149011612) {
+        if (this->field_9ec <= (float)0.12) {
             this->m_restFrames = 0;
             this->field_9ec = fVar1 * (float)0.0005000000237487257 + this->field_9ec;
         } else {
@@ -221,7 +219,7 @@ void CTrailer::PreRender() {
         CMatrix* mtx = this->m_matrix;
         // clamp of the speed along up to [0, 0.1], written as the original's nested conditionals (the dot product is re-evaluated in each arm)
 #define TRAILER_UPDOT TrailerUpDotSpeed(mtx, &this->m_vecMoveSpeed)
-        local_93f584 = (0.10000000149011612 < TRAILER_UPDOT) ? 0.1f : TRAILER_UPDOT;
+        local_93f584 = (0.12 < TRAILER_UPDOT) ? 0.1f : TRAILER_UPDOT;
         local_93f584 = (local_93f584 < 0.0) ? 0.0f : ((0.1f < TRAILER_UPDOT) ? 0.1f : TRAILER_UPDOT);
 #undef TRAILER_UPDOT
         local_93f578 = this->m_fPropRotate - local_93f584 * gTimeStep;

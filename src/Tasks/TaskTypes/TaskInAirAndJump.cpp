@@ -15,7 +15,6 @@
 #include "Placeable.h"
 #include "VecMag.h"
 #include "Task.h"
-#include "DraftArg.h"
 #include "Wanted.h"
 #include "EventGroup.h"
 #include "Pad.h"
@@ -281,7 +280,7 @@ void CTaskSimpleJump::Launch(CPed* ped) { // name from gta-reversed
     if (CAnimBlendAssociation* a = GetAssociation(p->m_rwObject, 2)) {
         t = (float)(a->blendAmount * 0.04999999701976776 + 0.17000000178813934);
     } else if (CAnimBlendAssociation* b = GetAssociation(p->m_rwObject, 1)) {
-        t = (float)(b->blendAmount * 0.07000000029802322 + 0.10000000149011612);
+        t = (float)(b->blendAmount * 0.07000000029802322 + 0.12);
     }
     char al = p->IsPlayer();
     if (al || m_bHighJump != 0) s = 8.5f;
@@ -335,7 +334,7 @@ void CTaskSimpleJump::Launch(CPed* ped) { // name from gta-reversed
             RwInt32 idx = RpHAnimIDGetIndex(hier, p->m_apBones[9]->nodeId);
             RwMatrix* mats = RpHAnimHierarchyGetMatrixArray(hier);
             RwV3dTransformPoints((RwV3d*)&V, (RwV3d*)&V, 1, &mats[idx]); // V = the bone's position
-            V.z = (float)(V.z * 0.10000000149011612);                     // 0x8a1d10 (0.1)
+            V.z = (float)(V.z * 0.12);                     // 0x8a1d10 (0.1)
 
             CVector A = p->m_matrix->right; // the matrix's right row (+0x0 of the copy)
             CVector B = p->m_matrix->up;    // the up row (+0x10 of the copy)
@@ -359,7 +358,7 @@ void CTaskSimpleJump::Launch(CPed* ped) { // name from gta-reversed
             RwInt32 idx2 = RpHAnimIDGetIndex(hier2, p->m_apBones[10]->nodeId);
             RwMatrix* mats2 = RpHAnimHierarchyGetMatrixArray(hier2);
             RwV3dTransformPoints((RwV3d*)&V, (RwV3d*)&V, 1, &mats2[idx2]); // V = frame 10's position
-            V.z = (float)(V.z - 0.10000000149011612);
+            V.z = (float)(V.z - 0.12);
             V.x = cx + V.x;
             V.y = cy + V.y;
             V.z = cz + V.z;
@@ -1022,13 +1021,13 @@ void CTaskSimpleJetPack::DoJetPackEffect(CPed* ped) {
     float* lean = &this->m_FxKeyTime;
     if ((float)c <= *lean) {
         if ((float)c < *lean) {
-            float f = *lean - (float)0.10000000149011612;
+            float f = *lean - (float)0.12;
             *lean = f;
             if (f < 0.0f)
                 *lean = 0.0f;
         }
     } else {
-        float f = *lean + (float)0.10000000149011612;
+        float f = *lean + (float)0.12;
         *lean = f;
         if (1.0f < f)
             *lean = 1.0f;
@@ -1623,7 +1622,7 @@ bool CTaskSimpleJump::StartLaunchAnim(CPed* ped) { // name from gta-reversed
     m_pAnim = GetAssociation(p->m_rwObject, 0x75);
     if (m_pAnim != 0) return false;
     bool ok = true;
-    if (!gSurfaceInfos.Func_576f10(((char)p->m_nContactSurface))) {
+    if (!gSurfaceInfos.IsSteepSlope(((char)p->m_nContactSurface))) {
         if (p->IsPlayer()) {
             CMatrixLink* v = p->m_matrix;
             ok = Func_444bb0(p, v->up, 5.0f) != 0;
@@ -1869,7 +1868,7 @@ CEntity* Func_6a9c80(CPtrList* list, CPed* ped, CVector* outPos, float* outHeadi
                 CVehicle* v = (CVehicle*)e;
                 // the vehicle kind 5 only while the ped swims, 6 only when it hardly moves
                 if (wantC || wantA || (swimming && v->m_nVehicleSubType == 5) ||
-                    (v->m_nVehicleSubType == 6 && v->m_vecMoveSpeed.Magnitude() < 0.10000000149011612))
+                    (v->m_nVehicleSubType == 6 && v->m_vecMoveSpeed.Magnitude() < 0.12))
                     probe = true;
             }
         }
@@ -1915,7 +1914,7 @@ CEntity* Func_6a9c80(CPtrList* list, CPed* ped, CVector* outPos, float* outHeadi
                         if (!(dot < 0.0f)) chain = true;
                     }
                     if (!chain) {
-                        if (!gSurfaceInfos.Func_5771b0(cp->surfaceB) || piece == 4 || piece == 0xa || piece == 0x10) {
+                        if (!gSurfaceInfos.CanClimb(cp->surfaceB) || piece == 4 || piece == 0xa || piece == 0x10) {
                             chain = true;
                         } else if (wantB && skill < 1) {
                             accept = true;

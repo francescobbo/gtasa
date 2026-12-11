@@ -12,7 +12,6 @@
 #include "RdataConsts.h"
 #include "StreamingInfo_407.h"
 #include "Heli.h"
-#include "DraftArg.h"
 #include "PathNode.h"
 #include "PathFind.h"
 #include "AutoPilot.h"
@@ -538,7 +537,7 @@ unsigned short Draft_429af0(CBmx* veh, unsigned short link1, unsigned short link
         ex = cx;
         ey = cy;
     }
-    if (fabs(dx1 - dx2) < 0.10000000149011612 && fabs(dy1 - dy2) != 0.0) {
+    if (fabs(dx1 - dx2) < 0.12 && fabs(dy1 - dy2) != 0.0) {
         outCorner[0] = innerX;
         outCorner[1] = innerY;
     } else {

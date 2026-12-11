@@ -95,7 +95,7 @@ void CAEGlobalWeaponAudioEntity::ProjectileFire(int type, CEntity* entity, int e
                 return;
             }
             CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
-            CAESound_4fb* sound = &m_Sound;
+            CAESound* sound = &m_Sound;
             sound->Initialise(5, 0x44, this, *p, (float)(vol - 8.0), 3.0f, gSpeeds_91e754[i], 1.0f, false,
                               0x80, 0.02f, 0);
             sound->RegisterWithPhysicalEntity((CEntity*)e);
@@ -119,7 +119,7 @@ void CAEGlobalWeaponAudioEntity::Service() {
         gStatic_bf09d0 |= 1;
         gLastTime_bf09cc = gTimeMs;
     }
-    CAESound_4fb s;
+    CAESound s;
     if (!(gStatic_bf09d0 & 2)) {
         gPt_bf09c0.x = -2683.0f;
         gPt_bf09c0.y = 1445.0f;

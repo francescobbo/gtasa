@@ -225,7 +225,7 @@
 0056a060 0056bf00     15  wip   src/render/RenderList.cpp  unproven: entity visibility, model requests and sector render lists; 4/15 match
 0056bf00 0056f430     15  wip   src/Core/Chain.cpp  CChain (Chain.h): rope and chain records, SetupChain; 8/15 match
 0056f430 00573f40     52  wip   src/Core/Stats.cpp  unproven: stat table, stat messages and stat update functions (Stats.h declares the 3 functions other units call); 27/52 match
-00573f40 00577c00     51  wip   src/Collision/SurfaceInfos.cpp  CSurfaceInfos (SurfaceInfos.h): surface flag getters, adhesion table; 49/51 match
+00573f40 00577c00     52  wip   src/Collision/SurfaceInfos.cpp  CSurfaceInfos (SurfaceInfos.h): named surface predicates/loaders; 52/52 annotated match; 577bd0/577be0 owner unknown
 00577c00 00578960     21  wip   src/render/ColourSet.cpp  CColourSet (clock and weather colour sets, interpolation) plus static initialisers 0x89ace0-0x89d720; 21/21 match
 00578960 0057a570     17  wip   World/TimeCycle.cpp  (16 annotated) time cycle boxes; start: low objmap boundary (behaviour agrees); trace: 4 hit, not ours; slice3 bring-up (mostly behavioural): 0x578e80 colours for a point
 0057a570 0057abf0     17  wip   platform/Timer.cpp  (18 annotated) timer and pause-map zone label; 0x57aba0 ClearZone reconstructed, confirming 0x57ab70; start: high objmap boundary; trace: 1 hit, not ours

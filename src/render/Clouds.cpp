@@ -122,7 +122,6 @@ extern int gNumCoronas;
 extern CRegisteredCorona gCoronas_ccdfd8[64];
 extern float gLightMult;
 extern float gSunGlare;
-extern float g_d0d058;
 extern float g_d0d074;
 bool IsPlayerInSpecialArea();
 unsigned char Func_41cae0();

@@ -6,7 +6,6 @@
 #include "RunningScript.h"
 #include "Matrix.h"
 #include "RdataConsts.h"
-#include "DraftArg.h"
 #include "UpsideDownCarCheck.h"
 #include "StuckCarCheck.h"
 #include "StaticObjects.h"

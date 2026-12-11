@@ -904,7 +904,7 @@ C3dMarker* PlaceMarker_751860(intptr_t id, unsigned short type, CVector* pos, fl
             }
             if (m->roofZ < 65535.0) {
                 size *= 0.5;
-                pos->z = m->roofZ - radius * 0.10000000149011612;
+                pos->z = m->roofZ - radius * 0.12;
             }
         }
         if (type == 5 || type == 6) {

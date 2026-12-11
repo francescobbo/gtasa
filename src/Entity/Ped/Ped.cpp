@@ -1,3 +1,4 @@
+#include "AEPedAudioEntity.h"
 #include "VisibilityPlugins.h"
 #include "Common.h"
 #include "ColourSet_577.h"
@@ -230,7 +231,7 @@ int CPed::ProcessEntityCollision(CEntity* a0, CColPoint* a1) {
             }
             this->m_surfaceNormal = *(CVector*)nrm;
             m_nContactSurface = lineCp[0].surfaceB;
-            if (gSurfaceInfos.Func_576f10(lineCp[0].surfaceB))
+            if (gSurfaceInfos.IsSteepSlope(lineCp[0].surfaceB))
                 m_nSecondPedFlags |= 0x20;
         }
         // falling onto / being run into by a moving entity: the original makes collision events here
@@ -257,7 +258,7 @@ int CPed::ProcessEntityCollision(CEntity* a0, CColPoint* a1) {
         if (hitHard) {
             // run into by a moving entity: a damage event (weapon 0x36, piece 3) scaled by the speeds
             float sA = 0.25f, sB = -0.25f;
-            if (gSurfaceInfos.Func_576e30(lineCp[0].surfaceB)) {
+            if (gSurfaceInfos.IsSoftLanding(lineCp[0].surfaceB)) {
                 sA = 0.375f;
                 sB = -0.375f;
             }
@@ -360,7 +361,7 @@ points:
             }
             v.Normalise();
             cp->normal = v;
-            if (gSurfaceInfos.Func_576f10(cp->surfaceB))
+            if (gSurfaceInfos.IsSteepSlope(cp->surfaceB))
                 m_nSecondPedFlags |= 0x20;
         }
     }
@@ -1176,7 +1177,7 @@ void CPed::UpdateHeadingAndLean() {
     if ((this->m_pedIK.m_flags >> 3) & 1) {
         float k = 0.0f;
         if (m_pedState != 0x36 && !(m_nThirdPedFlags & 0x100000)) {
-            if (m_nMoveState < 4 || gSurfaceInfos.Func_576f50(this->m_nContactSurface) || (m_nFourthPedFlags & 0x4000)) {
+            if (m_nMoveState < 4 || gSurfaceInfos.IsStairs(this->m_nContactSurface) || (m_nFourthPedFlags & 0x4000)) {
                 if (lean518 != 0.0f || lean520 != 0.0f)
                     k = pow(0.9f, gTimeStep);
                 if (fabsf(lean518) <= 0.01f)
@@ -1272,7 +1273,7 @@ static void Func_5ff490(CPed* p, CVector* foot, int count) {
     if (!NearCamera_5ff(p, foot))
         return;
     CFxPrtMult mult(1.0f, 1.0f, 1.0f, 0.1f, 0.15f, 0.0f, 0.15f);
-    if (!gSurfaceInfos.Func_577050(p->m_nContactSurface))
+    if (!gSurfaceInfos.ProducesFootDust(p->m_nContactSurface))
         return;
     for (; count > 0; count--) {
         CVector pos = *foot;
@@ -1323,7 +1324,7 @@ void CPed::AddFootstepEffects(int foot, int moving) {
         } else
             m_nDeathTimeMS -= 0x14;
     }
-    if (gSurfaceInfos.Func_577030(this->m_nContactSurface)) {
+    if (gSurfaceInfos.LeavesFootsteps(this->m_nContactSurface)) {
         CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
         CPlaceable* cam = &gCamera;
         CVector* c = cam->m_matrix ? &cam->m_matrix->pos : (CVector*)&cam->m_placement;
@@ -1346,7 +1347,7 @@ void CPed::AddFootstepEffects(int foot, int moving) {
     CVector* target;
     CVector q;
     if (!(m_physicalFlags & 0x100)) {
-        if (!gSurfaceInfos.Func_576ed0(this->m_nContactSurface))
+        if (!gSurfaceInfos.IsShallowWater(this->m_nContactSurface))
             return;
         q.x = pos.x;
         q.y = pos.y;
@@ -1420,21 +1421,21 @@ void CPed::ProcessFootsteps() {
             float thr = walk->animId == 0 ? 0.53333336f : 0.33333334f;
             float k;
             switch (gSurfaceInfos.GetAdhesionGroup(this->m_nContactSurface)) {
-                case 3:
+                case CSurfaceEntry::ADHESION_LOOSE:
                     if (rand() & 0x7f) {
                         m_fAnimMovingShiftLocalX = (float)(m_fAnimMovingShiftLocalX * 0.5);
                         m_fAnimMovingShiftLocalY = (float)(0.5 * m_fAnimMovingShiftLocalY);
                     }
                     k = 0.5f;
                     break;
-                case 4:
+                case CSurfaceEntry::ADHESION_SAND:
                     if (rand() & 0x3f) {
                         m_fAnimMovingShiftLocalX = (float)(m_fAnimMovingShiftLocalX * 0.2000000029802);
                         m_fAnimMovingShiftLocalY = (float)(0.2000000029802 * m_fAnimMovingShiftLocalY);
                     }
                     k = 0.2f;
                     break;
-                case 5:
+                case CSurfaceEntry::ADHESION_WET:
                     m_fAnimMovingShiftLocalX = (float)(m_fAnimMovingShiftLocalX * 0.3000000119209);
                     m_fAnimMovingShiftLocalY = (float)(0.3000000119209 * m_fAnimMovingShiftLocalY);
                     k = 0.2f;

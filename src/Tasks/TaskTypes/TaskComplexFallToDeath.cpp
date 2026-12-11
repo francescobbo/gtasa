@@ -3,7 +3,6 @@
 #include "Task.h"
 #include "AnimManager.h"
 #include "RdataConsts.h"
-#include "DraftArg.h"
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "Timer.h"

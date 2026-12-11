@@ -4,7 +4,6 @@
 #include "Pickups.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
-#include "DraftArg.h"
 #include "PedModelInfo.h"
 #include "GroupMembers.h"
 #include "PedIntelligence.h"

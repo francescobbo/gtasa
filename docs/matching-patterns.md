@@ -1334,3 +1334,39 @@ The redundant inherited-field pattern also affected CTxdPool: a derived
 `ownsArrays` restores the allocation at 0x766560 and keeps the ownership flag at
 the offset read by the base destructor. Check all allocation callers after
 changing a shared pool layout.
+
+For a bool getter of an unsigned word's top bit, MSVC 2010 emits an extra
+`and al,1` for `return flags >> 31;`. At CSurfaceInfos::MakesCarDirty (0x577070),
+`return (flags & 0x80000000u) != 0;` emits just the original `shr eax,31`.
+This keeps the bool ABI and the exact getter bytes without a caller-side cast.
+
+An intermediate cast can change float-to-byte instruction selection. In the
+surface loader, `(signed char)(value * 10.0)` calls _ftol2_sse then stores AL,
+as retail does. `(unsigned char)(int)(value * 10.0)` inlines a control-word
+change and FISTP instead. Check the original conversion sequence before adding
+an integer cast to a byte assignment. These surface bytes are signed (MOVSX in
+both getters), and the wet-grip column includes negative values.
+
+MSVC treats bitfields declared with an ordinary enum as signed. A 3-bit
+`AdhesionGroup` whose constants are 0..5 therefore reads 4 and 5 as -4 and -3;
+GetAdhesionGroup emits SHL/SAR instead of AND, and GetAdhesiveLimit indexes
+before the adhesion table. Use `enum AdhesionGroup : unsigned int` (and the same
+for the skidmark, friction and bullet-effect categories) before using these enums
+as bitfield types. Returning these unsigned enum types directly from the four
+surface getters preserves all retail instructions (52/52 unit matches).
+
+### Audio entity source shape (2026-12-11)
+
+- **Constructor initializer lists and body stores are not interchangeable for matching.**
+  The speech constructor at `0x4efed0` and its inlined copy in the pedless
+  constructor at `0x4f1230` match with only `m_PedAudioType(0)` in the base
+  constructor's initializer list and the remaining stores in its body.
+  Initializing every field in the list removes retail's redundant short-constant
+  ORs. Search plausible initializer/body groupings before introducing storage puns.
+- **A cached field across callbacks can change the whole function's register allocation.**
+  Frontend `AddAudioEvent` (`0x4e8030`) rereads its loading-tune seed after hardware
+  and sound-manager calls. Caching that byte in a local kept EBX live across the
+  calls and introduced zero-hoisting in unrelated event cases. Restoring the
+  repeated member reads, and narrowing the doubled sound IDs to unsigned short,
+  recovers all 6242 bytes. Establish the native reloads before tuning registers
+  or stack slots elsewhere in a large dispatcher.

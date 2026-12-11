@@ -8,8 +8,6 @@
 #include "DataGlobals.h"
 #include "RdataConsts.h"
 #include "Plane.h"
-#include "DraftArg.h"
-#include "AEAudioEntity.h"
 #include "Fx.h"
 #include "FxManager.h"
 #include "Pad.h"
@@ -674,7 +672,7 @@ afterSurfaces:
         unsigned char alpha = (unsigned char)(int)alphaF;
         CVector A = mi->m_pVehicleStruct->m_avDummyPos[12]; // +0x90
         CVector B;
-        B.x = (float)(A.x - 0.10000000149011612);
+        B.x = (float)(A.x - 0.12);
         B.y = A.y;
         B.z = A.z;
         CVector r1;
@@ -894,8 +892,8 @@ LAB_6ffe80:
     }
     s->m_fLeftRightSkid = fVar1;
     fVar1 = 1.0f - fVar2;
-    if (fVar1 < 0.10000000149011612)
-        fVar1 = 0.10000000149011612;
+    if (fVar1 < 0.12)
+        fVar1 = 0.12;
     s->m_steerAngle = -s->m_fLeftRightSkid *
                     ((((CPlane*)(intptr_t)s->m_pHandlingData)->m_buoyancyConstant * 3.1415927410125732) / 180.0) * fVar1;
     if (s->m_modelIndex == 0x21b) {
@@ -974,7 +972,7 @@ LAB_6ffe80:
         }
     }
     // the speed length (0x700452..0x70047e: the sum of squares through __CIsqrt, then < 0.1)
-    if (sqrtf(s->m_vecMoveSpeed.x * s->m_vecMoveSpeed.x + s->m_vecMoveSpeed.y * s->m_vecMoveSpeed.y + s->m_vecMoveSpeed.z * s->m_vecMoveSpeed.z) < 0.10000000149011612) {
+    if (sqrtf(s->m_vecMoveSpeed.x * s->m_vecMoveSpeed.x + s->m_vecMoveSpeed.y * s->m_vecMoveSpeed.y + s->m_vecMoveSpeed.z * s->m_vecMoveSpeed.z) < 0.12) {
         s7 = CPad::GetPad(p2)->GetBrake();
         if (s7 < 10) {
             s7 = CPad::GetPad(p2)->GetAccelerate();

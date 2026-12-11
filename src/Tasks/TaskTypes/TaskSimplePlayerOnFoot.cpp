@@ -4,7 +4,6 @@
 #include "Clock.h"
 #include "Task.h"
 #include "RdataConsts.h"
-#include "DraftArg.h"
 #include "IkMgr.h"
 #include "SurfaceInfos.h"
 #include "Camera.h"
@@ -973,7 +972,7 @@ weapon:
             CPedIntelligence* in = ped->GetIntelligence();
             if (!in->GetTaskHold(0) || !((CTaskSimpleHoldEntity*)in->GetTaskHold(0))->m_pAnimBlendAssociation) {
                 CAnimBlendAssocGroup* g = &gAnimAssocGroups[ped->m_animGroup];
-                if (!ped->m_playerData->m_bPlayerSprintDisabled && !gSurfaceInfos.Func_577010(ped->m_nContactSurface) && g->GetAnimation(1)->hier != g->GetAnimation(2)->hier) {
+                if (!ped->m_playerData->m_bPlayerSprintDisabled && !gSurfaceInfos.CantSprintOn(ped->m_nContactSurface) && g->GetAnimation(1)->hier != g->GetAnimation(2)->hier) {
                     if (((CPlayerPed*)ped)->Func_6272f0(0) >= 1.0f)
                         ped->m_nMoveState = 7;
                 } else if (pad->GetSprint()) {

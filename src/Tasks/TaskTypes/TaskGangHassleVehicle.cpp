@@ -205,7 +205,7 @@ CTask* CTaskGangHassleVehicle::ControlSubTask(CPed* p) {
             field_31 = 0;
         float heading = GetTargetHeading(ped);
         float diff = fabs(ped->GetHeading() - heading);
-        if (diff >= 0.10000000149011612)
+        if (diff >= 0.12)
             field_31 = 1;
         int say = RandomRange(0, 3);
         if (say == 0)

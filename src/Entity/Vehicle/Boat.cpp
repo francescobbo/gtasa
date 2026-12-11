@@ -7,13 +7,11 @@
 #include "RdataConsts.h"
 #include "Boat.h"
 #include "Darkel.h"
-#include "DraftArg.h"
 #include "RwGlobals.h"
 #include "Pool.h"
 #include <math.h>
 #include "Pad.h"
 #include "Camera.h"
-#include "AEAudioEntity.h"
 #include "AEAudioGameState.h"
 #include "Object.h"
 #include "HandlingMgr.h"
@@ -501,7 +499,7 @@ void CBoat::ProcessControlInputs(int a0) {
         m_PadNum = 3;
     }
     short sVar4 = CPad::GetPad(param_2)->GetBrake();
-    float fVal = (float)(((double)sVar4 / 255.0 - (double)m_brakePedal) * 0.10000000149011612 +
+    float fVal = (float)(((double)sVar4 / 255.0 - (double)m_brakePedal) * 0.12 +
                          (double)m_brakePedal);
     m_brakePedal = fVal;
     if (fVal <= 0.0f) {

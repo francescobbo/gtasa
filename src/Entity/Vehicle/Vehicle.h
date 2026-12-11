@@ -1,4 +1,5 @@
 #pragma once
+#include "AEVehicleAudioEntity.h"
 #include <stddef.h>
 // CVehicle (split out of Placeable.h). Conventions: see Placeable.h.
 // Method names from gta-reversed where behaviour and neighbours agree (the door/window flag setters, upgrades,
@@ -8,7 +9,6 @@
 #include "AutoPilot.h"
 #include "StoredCollPoly.h"
 #include "VehicleModelInfo.h" // CVehicleStructure::Upgrade (CreateUpgradeAtomic)
-#include "AEAudioEntity.h" // CAEVehicleAudioEntity is a member (+0x138)
 void VehicleDelete_71d2e0(void* p); // 0x71d2e0 (the vehicle pool's delete)
 
 class CAutomobile;

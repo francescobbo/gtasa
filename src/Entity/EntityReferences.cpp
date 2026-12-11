@@ -7,7 +7,6 @@
 #include "RdataConsts.h"
 #include "StreamingInfo_407.h"
 #include "Vector.h"
-#include "DraftArg.h"
 #include "VecMag.h"
 #include "AudioEngine.h"
 #include "RadioStats.h"
@@ -509,7 +508,6 @@ static const char* const sSurfaceNames_574070[179] = {
     "HAY_BALE",
     "GORE",
     "RAILTRACK"};
-extern float g_d0d058; // 0xd0d058
 extern unsigned char gTimeCyc_c0f5d8[8][23]; // 0xc0f5d8
 extern unsigned char gTimeCyc_c0f520[8][23]; // 0xc0f520
 extern unsigned char gTimeCyc_c0f468[8][23]; // 0xc0f468

@@ -8,10 +8,7 @@
 #include "AnimManager.h"
 #include "rw_min.h"
 #include "DataGlobals.h"
-#include "RdataConsts.h"
-#include "DraftArg.h"
 #include "AudioEngine.h"
-#include "VecMag.h"
 #include "TaskManager.h"
 #include "Text.h"
 #include "Camera.h"
@@ -37,7 +34,6 @@
 #include "ShadowLights.h"
 #include "FxManager.h"
 #include "RwGlobals.h"
-#include "StaticObjects.h"
 #include "List_4b0300.h"
 #include "DamageMgr.h"
 #include "CopPed.h"
@@ -63,6 +59,7 @@
 #include "World.h"
 #include "Task.h"
 #include "PathFind.h"
+#include "SurfaceInfos.h"
 extern char gCheatActive[0x5c]; // 0x9e0c58
 extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0
 tTagDesc gTagDesc[150]; // 0xb120d8
@@ -1653,15 +1650,15 @@ void CFx::AddTyreBurst(CVector* pos, CVector* normal) {
 // 0x4a59c0
 // Impact effect by surface kind (0: none, 1: sparks and smoke, 2/4: sand puffs, 3: particle burst).
 void CFx::AddBulletImpact(CVector* pos, CVector* normal, int surface, int n, float light) {
-    int kind = gSurfaceInfos.GetFxKind(surface);
+    CSurfaceEntry::BulletFx kind = gSurfaceInfos.GetBulletFx(surface);
     CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     CVector rel = cam - *pos;
-    if (kind == 0)
+    if (kind == CSurfaceEntry::BULLET_NONE)
         return;
     float distSq = rel.x * rel.x + rel.y * rel.y + rel.z * rel.z;
     if (!(distSq <= 22500.0f))
         return;
-    if (kind == 1) {
+    if (kind == CSurfaceEntry::BULLET_SPARKS) {
         CVector zero = CVector(0.0f, 0.0f, 0.0f);
         AddSparks(pos, normal, 3.0f, n, zero, kind, 0.4f, 1.0f);
         CFxPrtMult mult(1.0f, 1.0f, 1.0f, 0.15f, 0.4f, 0.0f, 0.075f);
@@ -1674,9 +1671,9 @@ void CFx::AddBulletImpact(CVector* pos, CVector* normal, int surface, int n, flo
             gFx.prt_smokeII_3_expand->AddParticle(pos, normal, (float)(i * 0.05000000074505806 + 0.0), &mult, -1.0f, light, 0.6f, false); // the normal is the velocity
         return;
     }
-    if (kind == 2 || kind == 4) {
+    if (kind == CSurfaceEntry::BULLET_SAND || kind == CSurfaceEntry::BULLET_DUST) {
         CFxPrtMult mult(0.81f, 0.67f, 0.57f, 0.15f, 0.4f, 0.0f, 0.3f);
-        if (kind == 4) {
+        if (kind == CSurfaceEntry::BULLET_DUST) {
             mult.m_mult[2] = 0.6f;
             mult.m_mult[1] = 0.6f;
             mult.m_mult[0] = 0.6f;
@@ -1695,7 +1692,7 @@ void CFx::AddBulletImpact(CVector* pos, CVector* normal, int surface, int n, flo
         }
         return;
     }
-    if (kind == 3)
+    if (kind == CSurfaceEntry::BULLET_WOOD)
         Func_4a53f0(pos, normal, (int)(n * 0.5), 1.0f);
 }
 
@@ -1743,7 +1740,7 @@ void CFx::Func_4a5de0(CVector* pos, unsigned char* rgba, float size, int n) {
         t = (float)(t * 0.5 - 0.25);
         vel.y = (float)(t * 20.0);
         t = (float)((double)rand() / 32767.0);
-        t = (float)(t * 0.14999999850988388 + 0.10000000149011612);
+        t = (float)(t * 0.14999999850988388 + 0.12);
         vel.z = (float)(t * 20.0);
         gFx.prt_cardebris->Func_4b1c50(0, 0);
         gFx.prt_cardebris->Func_4b1c50(1, 0);
@@ -1781,7 +1778,7 @@ void CFx::Func_4a6020(CVector* pos, unsigned* color, float size, int n) {
         t = (float)(t * 0.5 - 0.25);
         vel.y = (float)(t * 20.0);
         t = (float)((double)rand() / 32767.0);
-        t = (float)(t * 0.14999999850988388 + 0.10000000149011612);
+        t = (float)(t * 0.14999999850988388 + 0.12);
         vel.z = (float)(t * 20.0);
         gFx.prt_glass->AddParticle(pos, &vel, 0.0f, &mult, -1.0f, 1.2f, 0.6f, false);
     }
@@ -1852,7 +1849,7 @@ near_camera:
         particlePosition.y = point.y - vel.y * fraction * gTimeStep;
         particlePosition.z = (float)(point.z - vel.z * fraction * gTimeStep + 0.25);
         float verticalRandom = (float)((double)rand() / 32767.0 + 1.0);
-        particleVelocity.z = (float)(particleVelocity.z + verticalRandom * speedScale);
+        particleVelocity.z = particleVelocity.z + verticalRandom * speedScale;
         gFx.prt_wheeldirt->AddParticle(&particlePosition, &particleVelocity, 0.0f, &emitter,
                                         -1.0f, brightness, 0.6f, false);
     }
@@ -2903,13 +2900,13 @@ void CFx::AddBlood(CVector* pos, CVector* dir, int param_4, float param_5) {
             local_14.y = param_2[1] + local_20.y;
             local_14.z = param_2[2] + local_20.z;
             local_14.x = ((float)(rand() % 10000) * 9.999999747378752e-05 * 0.20000000298023224 -
-                          0.10000000149011612) +
+                          0.12) +
                          local_14.x;
             iVar4 = rand() % 10000;
             param_1->field_50 = param_1->field_50 + 1;
             uVar5 = (unsigned int)param_1->field_50 & 7;
             local_14.y = ((float)iVar4 * 9.999999747378752e-05 * 0.20000000298023224 -
-                          0.10000000149011612) +
+                          0.12) +
                          local_14.y;
             local_14.z = local_14.z + 1.0;
             if (uVar5 == 5) {
@@ -2977,7 +2974,7 @@ float AudioFloatAbs(float); // 0x4e1ac0
 
 // 0x4a7bd0
 float Func_4a7bd0(float arg0) {
-    return (float)fabs(arg0);
+    return fabs(arg0);
 }
 
 float g_91521c_tbl[7] = {1.0f, 1.0f, 1.0f, 1.2f, 0.0003125f, 0.02f, 27.777779f}; // 0x91521c

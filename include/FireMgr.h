@@ -1,7 +1,6 @@
 #pragma once
 #include "Vector.h"
 #include "Fire.h"
-#include "DraftArg.h"
 
 class CPhysical;
 // CFireMgr: the global fire manager at 0xbff250 (gFireManager in Pad.cpp). The units' copies

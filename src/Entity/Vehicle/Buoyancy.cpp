@@ -4,7 +4,6 @@
 #include "RdataConsts.h"
 #include "StreamingInfo_407.h"
 #include "DamageMgr.h"
-#include "DraftArg.h"
 #include "Panel.h"
 #include <string.h>
 #include "Bmx.h"

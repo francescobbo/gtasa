@@ -14,7 +14,6 @@
 #include "RdataConsts.h"
 #include "Fire.h"
 #include <windows.h>
-#include "DraftArg.h"
 #include "PlayerData.h"
 #include "Membership.h"
 #include "TaskManager.h"

@@ -2,7 +2,6 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "Task.h"
 #include "RdataConsts.h"
-#include "DraftArg.h"
 #include "Vector.h"
 #include "Entity.h"
 #include "Matrix.h"
@@ -279,7 +278,7 @@ bool CTaskSimpleClimb::ProcessPed(CPed* p) {
 
     if (targetType == 2) {
         if (((CVehicle*)target)->m_nVehicleSubType == 6 &&
-            ((CPhysical*)target)->m_vecMoveSpeed.Magnitude() > 0.10000000149011612) {
+            ((CPhysical*)target)->m_vecMoveSpeed.Magnitude() > 0.12) {
             MakeAbortable(p, 1, 0);
             return true;
         }
@@ -379,7 +378,7 @@ bool CTaskSimpleClimb::ProcessPed(CPed* p) {
         }
 
         ped->m_nPedFlags &= ~1u;
-        if (distSq >= 0.10000000149011612) {
+        if (distSq >= 0.12) {
             CVector scaled;
             scaled.x = diff.x * 0.25;
             scaled.y = diff.y * 0.25;
@@ -403,7 +402,7 @@ bool CTaskSimpleClimb::ProcessPed(CPed* p) {
                 if (timer > 1000 || (anim->animId == 0x81 && timer > 500)) {
                     field_c = 1;
                     MakeAbortable(p, 1, 0);
-                    float f = ped->m_mass * -0.10000000149011612;
+                    float f = ped->m_mass * -0.12;
                     CVector impulse;
                     impulse.x = ped->m_matrix->up.x * f;
                     impulse.y = ped->m_matrix->up.y * f;

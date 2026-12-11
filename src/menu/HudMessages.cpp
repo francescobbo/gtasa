@@ -1,19 +1,15 @@
 // Boundary: unproven: objmap low confidence; help and big-message text, sprite release and the ped/HUD helpers of 0x594860-0x5966f0 (SetHelpMessage and SetBigMessage are declared in HudMessages.h)
 
 #include "Common.h"
-#include "Maths.h"
 #include "Vector.h"
 #include "Darkel.h"
 #include "DataGlobals.h"
-#include "RdataConsts.h"
 #include "PedIntelligence.h"
-#include "GroupMembers.h"
 #include "Membership.h"
 #include "PedGroup.h"
 #include "FxQuality.h"
 #include "AudioEngine.h"
 #include "Text.h"
-#include "AEAudioPlatform.h"
 #include "Camera.h"
 #include "AEUserTracks.h"
 #include "Weapon.h"
@@ -23,48 +19,31 @@
 #include "Ped.h"
 #include "Pool.h"
 #include <stdio.h>
-#include <new>
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
-#include "PS2Keyboard.h"
 #include "PlaceName.h"
-#include "StaticObjects.h"
-#include "RGBAEmptyDtor.h"
 #include "RwGlobals.h"
 #include "RwCamera.h"
-#include "PcSave.h"
-#include "BaseModelInfo.h"
-#include "Vector2D.h"
 #include <time.h>
 #include "HudColours.h"
 #include "FxManager.h"
 #include "Timer.h"
 #include "Zone.h"
-#include "TxdPool.h"
 #include "MenuMgr.h"
-#include "ZoneInfo.h"
 #include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
 #include "Sprite2d.h"
 #include "MouseState.h"
-#include "TheScriptsData.h"
 #include "RGBA.h"
-#include "PsGlobal.h"
 #include "PlayerInfo.h"
-#include "ControllerConfig.h"
 #include "Rect.h"
 #include "GammaControl.h"
-#include "KeyboardState.h"
-#include "OnscreenTimer.h"
 #include "PlayerPed.h"
 #include "tasks/TaskSimpleClasses.h"
-#include "Vehicle.h"
 #include "Wanted.h"
 #include "MenuPanel.h"
-#include "SpriteDraw.h"
 #include "rw_api.h"
-#include "Stats.h"
 #include "Font.h"
 extern int gSaveSlotState [8];
 extern char gGxtBuf [552];
@@ -1125,7 +1104,7 @@ void Func_5952f0(int player, int x, int y) {
     if (gFlashItem == 10 && !(gFrameCounter & 8))
         return;
     CPlayerPedData* pd = gPlayerInfos[player].m_ped->m_playerData; // ped's player data
-    float f = (float)(pd->m_fBreath / GetStatModifier(8)); // breath
+    float f = pd->m_fBreath / GetStatModifier(8); // breath
     {
         CRGBA cbuf; // the original passes the out buffer uninitialised
         DrawBarChart((float)x, (float)y, (unsigned short)(int)(gScreenW / 640.0 * 62.0),

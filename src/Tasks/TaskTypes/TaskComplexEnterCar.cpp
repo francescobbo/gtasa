@@ -36,7 +36,6 @@
 #include "DataGlobals.h"
 #include "AudioEngine.h"
 #include "AnimManager.h"
-#include "DraftArg.h"
 #include "Sequence.h"
 #include "Timer.h"
 #include "Event.h"

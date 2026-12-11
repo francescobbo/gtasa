@@ -12,7 +12,6 @@
 #include "RdataConsts.h"
 #include "StreamingInfo_407.h"
 #include "Heli.h"
-#include "DraftArg.h"
 #include "PathNode.h"
 #include "PathFind.h"
 #include "AutoPilot.h"

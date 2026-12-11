@@ -16,7 +16,6 @@ struct tStuckCar {
     unsigned char m_WarpIfFlipped; // +0x1f
     unsigned char m_WarpIfInWater; // +0x20
     signed char m_NumberOfNodesToCheck; // +0x21 (negative: warp to the car's own path node)
-    char pad_22[2];
 };
 typedef char tStuckCar_size_check[sizeof(tStuckCar) == 0x24 || sizeof(void*) != 4 ? 1 : -1];
 

@@ -1,10 +1,10 @@
+#include "AEPoliceScannerAudioEntity.h"
 // Boundary: unproven: objmap low; CPlayerPedData and CWanted::Func_562650 at 0x562610-0x5647f0 and 0x564830
 #include "Vector.h"
 #include "Darkel.h"
 #include "Wanted.h"
 #include "Object.h"
 #include "Clothes.h"
-#include "AEAudioEntity.h"
 #include "PlayerData.h"
 #include "PlayerPedData.h"
 #include "PathFind.h"

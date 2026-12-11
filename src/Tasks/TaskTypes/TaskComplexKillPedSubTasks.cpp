@@ -6,7 +6,6 @@
 #include "tasks/TaskComplexClasses.h"
 #include "Maths.h"
 #include "RdataConsts.h"
-#include "DraftArg.h"
 #include "ColModel.h"
 #include "ColData.h"
 #include "Task.h"
@@ -608,7 +607,7 @@ CTask* CTaskComplexKillPedOnFoot::ControlSubTask(CPed* p) {
                 CVector2D v;
                 v.x = veh->m_vecMoveSpeed.x;
                 v.y = veh->m_vecMoveSpeed.y;
-                if (v.Magnitude() > 0.10000000149011612) {
+                if (v.Magnitude() > 0.12) {
                     next = 0x3eb;
                     break;
                 }
@@ -657,7 +656,7 @@ CTask* CTaskComplexKillPedOnFoot::ControlSubTask(CPed* p) {
                 }
                 if (veh->m_nVehicleType == 9 || veh->m_nVehicleType == 5 || (ped->m_nPedFlags & 0x200000))
                     break;
-                if (!(v.Magnitude() <= 0.10000000149011612) || !veh->CanPedOpenLocks(ped))
+                if (!(v.Magnitude() <= 0.12) || !veh->CanPedOpenLocks(ped))
                     break;
                 t = m_PedToKill;
                 {
@@ -688,7 +687,7 @@ CTask* CTaskComplexKillPedOnFoot::ControlSubTask(CPed* p) {
                     break;
                 if (ped->m_nPedFlags & 0x200000)
                     break;
-                if (!(v.Magnitude() <= 0.10000000149011612) || !veh->CanPedOpenLocks(ped))
+                if (!(v.Magnitude() <= 0.12) || !veh->CanPedOpenLocks(ped))
                     break;
                 if (field_c & 4) {
                     next = 0x2bf;
@@ -1872,7 +1871,7 @@ CTask* CTaskComplexKillPedOnFoot::CreateFirstSubTask(CPed* p) {
                 bool destroy = false;
                 if (ped->m_nPedFlags & 0x200000) {
                     destroy = true;
-                } else if (!(spd.Magnitude() > 0.10000000149011612 /* 0x8a1d10 */)) {
+                } else if (!(spd.Magnitude() > 0.12 /* 0x8a1d10 */)) {
                     destroy = true;
                 } else if (!veh->CanPedOpenLocks(ped)) {
                     destroy = true;

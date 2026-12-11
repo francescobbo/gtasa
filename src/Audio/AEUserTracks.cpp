@@ -23,7 +23,6 @@
 #include "AEVorbisDecoder.h"
 #include "AEWaveDecoder.h"
 #include "AEWMADecoder.h"
-#include "AEAudioEntity.h"
 #include "AESound.h"
 #include "Vehicle.h"
 #include "UserTrackVector.h"

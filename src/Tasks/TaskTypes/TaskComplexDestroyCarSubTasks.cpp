@@ -4,7 +4,6 @@
 #include "Task.h"
 #include "RdataConsts.h"
 #include <new>
-#include "DraftArg.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskComplexSeekEntity.h"

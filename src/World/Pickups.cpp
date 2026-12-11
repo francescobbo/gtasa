@@ -9,7 +9,6 @@
 #include "RdataConsts.h"
 #include "StreamingInfo_407.h"
 #include "Weapon.h"
-#include "DraftArg.h"
 #include "Ped.h"
 #include "PlayerPed.h"
 #include "AudioEngine.h"

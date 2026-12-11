@@ -3,7 +3,7 @@
 #include "Ped.h"
 
 // 0x60bd00
-int CPed::Say(short a0, int a1, float a2, char a3, char a4, char a5) {
+short CPed::Say(short a0, int a1, float a2, char a3, char a4, char a5) {
     if (a0)
         return m_speechAudio.AddSayEvent(0x34, a0, a1, a2, a3, a4, a5);
     return -1;

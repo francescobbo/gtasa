@@ -7,7 +7,6 @@
 #include "RdataConsts.h"
 #include "PedIntelligence.h"
 #include "AnimBlendAssoc.h"
-#include "DraftArg.h"
 #include "EventGroup.h"
 #include "Pad.h"
 #include "Entity.h"
@@ -616,7 +615,7 @@ bool CTaskSimpleDuck::ControlDuckMove(float a, float b) {
         } else {
             field_20 += limit;
         }
-        if (fabs(b) < 0.10000000149011612) {
+        if (fabs(b) < 0.12) {
             if (fabs(a) > 0.8999999761581421) {
                 field_20 = 0.0f;
                 field_1c = (0.0f < a) ? 1.0f : -1.0f;

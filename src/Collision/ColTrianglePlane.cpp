@@ -13,7 +13,6 @@
 #include "Placeable.h"
 #include "TrainNode.h"
 #include "tasks/TaskSimpleClasses.h"
-#include "DraftArg.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Ped.h"
 #include "PlayerPed.h"

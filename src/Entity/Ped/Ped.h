@@ -1,4 +1,7 @@
 #pragma once
+#include "AEPedSpeechAudioEntity.h"
+#include "AEPedWeaponAudioEntity.h"
+#include "AEPedAudioEntity.h"
 #include <stddef.h>
 #include "Physical.h"
 #include "PlayerPedData.h"
@@ -131,7 +134,7 @@ public:
     void Func_603eb0(CEntity* param_2);                                                                  // 0x603eb0
     void Func_604ce0(float param_2);                                                                         // 0x604ce0
     void Func_604fc0();                                                                                      // 0x604fc0
-    int Say(short a0, int a1, float a2, char a3, char a4, char a5);                                          // 0x60bd00 0x4f1760(0x34, ...) on m_speechAudio (name from behaviour)
+    short Say(short a0, int a1, float a2, char a3, char a4, char a5);                                        // 0x60bd00 0x4f1760(0x34, ...) on m_speechAudio (name from behaviour)
     void DisableAllSpeech(int a);                                                                            // 0x60bca0  (from TheScripts.cpp) (name from behaviour)
     void EnableAllSpeech();                                                                                  // 0x60bcb0  (from TheScripts.cpp) (name from behaviour)
     void AddWeaponAmmo(int type, int ammo);                                                                  // 0x5fb2f0  (from PlacedSlotParams.cpp) (name from behaviour)

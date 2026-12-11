@@ -1,7 +1,7 @@
 #pragma once
+#include "AEWaterCannonAudioEntity.h"
 #include <stddef.h>
 #include "Vector.h"
-#include "AEAudioEntity.h"
 class CAutomobile;
 // CWaterCannon: one of the three water cannons at 0xd0c498 (0x3cc bytes each). Name from gta-reversed
 // (CWaterCannon, 3 of them, 0x3cc bytes) and from the audio entity it holds (CAEWaterCannonAudioEntity, RTTI)

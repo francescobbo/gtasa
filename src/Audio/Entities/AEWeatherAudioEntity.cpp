@@ -1,3 +1,5 @@
+#include "AEWeatherAudioEntity.h"
+#include "AETwinLoopSoundEntity.h"
 #include "Common.h"
 #include "ColPoint.h"
 #include "AEAudioUtility.h"
@@ -11,7 +13,6 @@
 #include "AudioEngine.h"
 // Grouped by class ownership/behaviour; original object boundaries remain provisional.
 // units.txt row 0x511fb8-0x512320: CAEWeatherAudioEntity's thunder.
-#include "AEAudioEntity.h"
 #include "AESound.h"
 #include "Physical.h"
 #include "PlayerPed.h"
@@ -49,20 +50,18 @@ void CAEWeatherAudioEntity::Func_511fc0(int ev) {
             float vol = (float)(t + gFrontendVolumes[0x8d]);
             m_nThunderFrequencyVariationCounter = (char)((m_nThunderFrequencyVariationCounter + 1) % 3);
             int i = m_nThunderFrequencyVariationCounter;
-            sound.Initialise(4, 4, this, a, -100.0f, 1.0f, (float)(g_93c68c[i] * 0.4 * 0.8909), 1.0f,
+            sound.Initialise(4, 4, this, a, -100.0f, 1.0f, (float)(g_93c68c[i] * (double)0.4f * (double)0.8909f), 1.0f,
                              0, 7, 0.0f, 0);
             sound.m_Event = 1;
             AESoundManager.RequestNewSound(&sound);
-            sound.Initialise(4, 4, this, b, -100.0f, 1.0f, (float)(g_93c68c[i] * 0.4), 1.0f, 0, 7, 0.0f,
+            sound.Initialise(4, 4, this, b, -100.0f, 1.0f, (float)(g_93c68c[i] * (double)0.4f), 1.0f, 0, 7, 0.0f,
                              0);
             sound.m_Event = 1;
             AESoundManager.RequestNewSound(&sound);
-            float sp = (float)(g_93c68c[i] * 0.4 * 0.8909);
-            sound.Initialise(4, 1, this, a, 0.0f <= vol ? 0.0f : vol, 1.0f, sp, 1.0f, 0, 0x407, 0.0f, 0);
+            sound.Initialise(4, 1, this, a, vol < 0.0f ? vol : 0.0f, 1.0f, (float)(g_93c68c[i] * (double)0.4f * (double)0.8909f), 1.0f, 0, 0x407, 0.0f, 0);
             sound.m_Event = 2;
             AESoundManager.RequestNewSound(&sound);
-            sp = (float)(g_93c68c[i] * 0.4);
-            sound.Initialise(4, 1, this, b, 0.0f <= vol ? 0.0f : vol, 1.0f, sp, 1.0f, 0, 0x407, 0.0f, 0);
+            sound.Initialise(4, 1, this, b, vol < 0.0f ? vol : 0.0f, 1.0f, (float)(g_93c68c[i] * (double)0.4f), 1.0f, 0, 0x407, 0.0f, 0);
             sound.m_Event = 2;
             AESoundManager.RequestNewSound(&sound);
         }
@@ -81,13 +80,23 @@ void CAEWeatherAudioEntity::StaticReset() {
     }
 }
 
+// Keep the early return shape for the retail x87 comparison/selection order.
+// Unordered inputs select zero, as the original does.
+static inline double NonnegativeRainInput(double value) {
+    if (0.0 < value)
+        return value;
+    return 0.0;
+}
+
 // weather sounds: the outdoor ambience banks (events 3 / 4 / 5 of bank 0x3b when not playing), then the
 // rain loops (two twin-loop entities in bank 0x69 slot 6) at a volume ramping 0.5 per call towards the
 // rain level, with a random one-shot from the bank whenever a loop switches
 // 0x510a00
 void CAEWeatherAudioEntity::Func_510a00() {
-    CVector a = CVector(-0.906f, 0.423f, 0.0f), b = CVector(0.906f, 0.423f, 0.0f);
-    CVector c = CVector(-0.906f, -0.423f, 0.0f), d = CVector(0.906f, -0.423f, 0.0f);
+    CVector a(-0.906f, 0.423f, 0.0f);
+    CVector c(-0.906f, -0.423f, 0.0f);
+    CVector b(0.906f, 0.423f, 0.0f);
+    CVector d(0.906f, -0.423f, 0.0f);
     CAESound sound;
     if (gCurrArea == 0) {
         if (!AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(3, this)) {
@@ -119,25 +128,24 @@ void CAEWeatherAudioEntity::Func_510a00() {
         }
     }
     float level;
-    if (0.0f < g_d0d074 && !PlayerNoRain() && !WheelEffectsInterior() && gCurrArea == 0) {
-        if (gRainAudioVolume <= -50.0)
+    if (!(g_d0d074 <= 0.0f) && !PlayerNoRain() && !WheelEffectsInterior() && gCurrArea == 0) {
+        if (!(gRainAudioVolume > -50.0))
             gRainAudioVolume = -50.0f;
-        double r = g_d0d074 - 0.2;
-        if (!(0.0 < r))
-            r = 0.0;
-        float v = (float)(r / 0.8);
-        level = (float)(log10f(v) * 20.0 + (int)gFrontendVolumes[0x8f]);
+        double r = NonnegativeRainInput(g_d0d074 - (double)0.2f);
+        float v = (float)(r / (double)0.8f);
+        float l = log10f(v);
+        double t = l * 20.0;
+        level = (float)(t + (int)gFrontendVolumes[0x8f]);
     } else
         level = -100.0f;
     if (level < gRainAudioVolume) {
-        float t = (float)(gRainAudioVolume - 0.5);
-        gRainAudioVolume = t <= level ? level : t;
-    } else if (!(level <= gRainAudioVolume)) {
-        float t = (float)(gRainAudioVolume + 0.5);
+        double t = gRainAudioVolume - 0.5;
+        gRainAudioVolume = t > level ? t : level;
+    } else if (level > gRainAudioVolume) {
+        double t = gRainAudioVolume + 0.5;
         gRainAudioVolume = t < level ? t : level;
     }
-    float cur = gRainAudioVolume;
-    if (level == -100.0 && cur <= -50.0) {
+    if (level == -100.0 && gRainAudioVolume <= -50.0) {
         gRainAudioVolume = -100.0f;
         if (g_93c6b8.m_IsInUse)
             g_93c6b8.StopSoundAndForget();
@@ -153,14 +161,15 @@ void CAEWeatherAudioEntity::Func_510a00() {
         g_93c6b8.Initialise(6, 1, 0, this, 0x41, 0x15e, 0, 0);
         g_93c6b8.PlayTwinLoopSound(a, gRainAudioVolume, 1.0f, 1.0f, 1.0f, 0x23);
     } else {
-        g_93c6b8.UpdateTwinLoopSound(a, cur, 1.0f);
+        g_93c6b8.UpdateTwinLoopSound(a, gRainAudioVolume, 1.0f);
         if (g_93c6b8.DoSoundsSwitchThisFrame()) {
             short idx = (short)(g_93c69c + 1);
             if (idx > 11)
                 idx = 2;
-            float vol = (float)(gRainAudioVolume - 15.0 + RandomFloatInRange(-6.0f, 6.0f));
-            CVector p = RandomBool(0.5f) ? a : c;
-            sound.Initialise(6, idx, this, p, vol, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+            level = (float)(gRainAudioVolume - 15.0 + RandomFloatInRange(-6.0f, 6.0f));
+            CVector p;
+            if (RandomBool(0.5f)) p = a; else p = c;
+            sound.Initialise(6, idx, this, p, level, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
             sound.m_Flags = 3;
             AESoundManager.RequestNewSound(&sound);
             g_93c69c = idx;
@@ -180,9 +189,10 @@ void CAEWeatherAudioEntity::Func_510a00() {
         short idx = (short)(g_93c69c + 1);
         if (idx > 11)
             idx = 2;
-        float vol = (float)(gRainAudioVolume - 15.0 + RandomFloatInRange(-6.0f, 6.0f));
-        CVector p = RandomBool(0.5f) ? b : d;
-        sound.Initialise(6, idx, this, p, vol, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+        level = (float)(gRainAudioVolume - 15.0 + RandomFloatInRange(-6.0f, 6.0f));
+        CVector p;
+        if (RandomBool(0.5f)) p = b; else p = d;
+        sound.Initialise(6, idx, this, p, level, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
         sound.m_Flags = 3;
         AESoundManager.RequestNewSound(&sound);
         g_93c69c = idx;
@@ -200,69 +210,31 @@ static inline CVector* EntPos_511(CPlayerPed* e) {
     return e->m_matrix ? &e->m_matrix->pos : e->m_placement.GetPos();
 }
 
-// the wind past an obstacle on one side (a line from the camera point sideways): louder and faster with the
-// relative speed of the player's vehicle (type 10) and the obstacle across the view
-static __forceinline void WindSide_511(CAESound* snd, float base, CVector P, CVector F, float side, CEntity** lastHit, float* lastAdd, CPed* ped) {
-    float add = 0.0f, speed = 1.0f;
-    CEntity* hit = 0;
-    CVector start = CVector(P.x + F.x * side, P.y + F.y * side, P.z + F.z * side);
-    CVector end = CVector(P.x + F.x * 4.0f * side, P.y + F.y * 4.0f * side, P.z + F.z * 4.0f * side);
-    CColPoint colPoint;
-    ProcessLineOfSight(&start, &end, &colPoint, &hit, 1, 1, 0, 1, 1, 0, 0, 0);
-    if (hit && hit != *lastHit && fabsf(CamPos_511()->z - P.z) < 6.0f) {
-        CVector v1 = CVector(0.0f, 0.0f, 0.0f), v2 = CVector(0.0f, 0.0f, 0.0f);
-        CVehicle* veh;
-        if (ped && (ped->m_nPedFlags & 0x100) && (veh = ped->m_pVehicle) != 0 && veh->m_nVehicleType == 10)
-            v1 = veh->m_vecMoveSpeed;
-        if (hit->IsPhysical())
-            v2 = ((CPhysical*)hit)->m_vecMoveSpeed;
-        CVector R;
-        gCamera.GetForward(&R);
-        R.Normalise();
-        float d2 = R.z * v2.z + R.x * v2.x + R.y * v2.y;
-        float d1 = v1.y * R.y + v1.x * R.x + v1.z * R.z;
-        CVector D = CVector(d1 * R.x - d2 * R.x, d1 * R.y - d2 * R.y, R.z * d1 - d2 * R.z);
-        float m = (&D)->Magnitude();
-        if (0.35f < m) {
-            float k = (float)((m - 0.35) / 0.95);
-            CVector Q = CVector(F.x + P.x, P.y + F.y, F.z + P.z); // sic: P + F on both sides
-            CVector diff = CVector(Q.x - colPoint.point.x, Q.y - colPoint.point.y, Q.z - colPoint.point.z);
-            float s = (float)(1.0 - (&diff)->Magnitude() / 6.0) * k;
-            add = (float)(log10f(s) * 20.0 + 30.0);
-            speed = (float)(k * 1.75 + 1.75);
-        }
-    }
-    float v = snd->m_Volume, target = base + add;
-    *lastHit = hit;
-    if (v < target) {
-        float x = (float)(v + 0.3) + add;
-        snd->m_Volume = x < target ? x : target;
-        *lastAdd = add;
-    } else if (!(v <= target)) {
-        float w = (float)(v - 0.3);
-        if (0.0f < *lastAdd) {
-            float c = *lastAdd <= 1.3 ? *lastAdd : 1.3f;
-            snd->m_Volume = w - c <= base - c ? base - c : w - c;
-            *lastAdd = 1.3 < *lastAdd ? *lastAdd - 1.3f : *lastAdd - *lastAdd;
-        } else
-            snd->m_Volume = base < w ? w : base;
-    }
-    snd->m_Speed = speed;
-}
+// Keep both wind sides expanded: the original has distinct vector temporaries, projection
+// operand orders and four out-of-line Magnitude calls. The small shared helper changed those
+// rounding boundaries and let the compiler inline the magnitude calculations.
+// These selection forms preserve the original comparison operand order and NaN choices.
+#define WEATHER_MIN(a, b) ((a) < (b) ? (a) : (b))
+#define WEATHER_CLAMP_MAX(a, b) ((a) < (b) ? (b) : (a))
+#define WEATHER_VOLUME_MAX(a, b) ((b) > (a) ? (b) : (a))
 
-// the update of the weather sounds, by the event id at sound +0xc: 1 thunder (volume falling with the
-// thunder age 0xd0d018), 3 the wind on both sides of the camera, 4 / 5 the high-up ambience (height and
-// wind tables), each fading out (and stopping) outside area 0
+// Weather callbacks: thunder, obstacle wind on both camera sides, and altitude/wind ambience.
+// Behaviour reconstructed from the native code; still non-MATCH (stack slots and instruction ordering remain).
 // 0x511160
 void CAEWeatherAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
     CAESound* snd = sound;
     short pos = playPos;
+    float add = 0.0f, speed = 1.0f;
+    CVector a(-0.906f, 0.423f, 0.0f);
+    CVector v1(0.0f, 0.0f, 0.0f), v2(0.0f, 0.0f, 0.0f);
+    CColPoint colPoint;
+    CEntity* hit;
     if (pos <= 0)
         return;
     int ev = snd->m_Event;
     if (ev == 1) {
         unsigned t = gLightningFlashLength;
-        float base = (float)(log10f((float)((double)t * 0.75 / 20.0 + 0.25)) * 20.0 + (int)gFrontendVolumes[0x8d]);
+        float base = (float)(log10f((float)((float)t * 0.75 / 20.0 + 0.25)) * 20.0 + (int)gFrontendVolumes[0x8d]);
         unsigned end = 600 - (t / 20) * 500;
         if ((unsigned)(int)pos <= end) {
             snd->m_Volume = (float)(log10f((float)(int)pos / (float)end) * 20.0 + base);
@@ -277,17 +249,136 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
         snd->m_Volume = base < 0.0f ? base : 0.0f;
         return;
     }
+    if (ev == 3) {
+        if (gCurrArea != 0)
+            goto fade;
+        {
+            float base = (float)(int)gFrontendVolumes[0x90];
+            CVector P = *CamPos_511();
+            CPlayerPed* ped = FindPlayerPed(-1);
+            if (ped)
+                P.z = EntPos_511(ped)->z;
+            CVector F = gCamera.CPlaceable::GetRight();
+            F.Normalise();
+            CVector scaledF((float)(F.x * 4.0), (float)(F.y * 4.0), (float)(F.z * 4.0));
+            hit = 0;
+            if ((char)Func_46fd30(&snd->m_CurrPos, &a)) {
+
+                a.Set(P.x + scaledF.x, P.y + scaledF.y, P.z + scaledF.z);
+                CVector start(P.x + F.x, P.y + F.y, P.z + F.z);
+                ProcessLineOfSight(&start, &a, &colPoint, &hit, 1, 1, 0, 1, 1, 0, 0, 0);
+                if (hit && hit != gWindHitA_bfb094 && fabsf(CamPos_511()->z - P.z) < 6.0f) {
+                    CVehicle* veh;
+                    if (ped && (ped->m_nPedFlags & 0x100) && (veh = ped->m_pVehicle) != 0 && veh->m_nVehicleType == 10)
+                        v1 = veh->m_vecMoveSpeed;
+                    if ((char)hit->IsPhysical())
+                        v2 = ((CPhysical*)hit)->m_vecMoveSpeed;
+                    gCamera.GetForward(&a);
+                    a.Normalise();
+                    v2 = (a.y * v2.y + a.x * v2.x + a.z * v2.z) * a;
+                    scaledF = (v1.y * a.y + v1.x * a.x + v1.z * a.z) * a;
+                    v1 = scaledF - v2;
+                    scaledF = v1;
+                    float m = scaledF.Magnitude();
+                    if (0.35f < m) {
+                        float k = (float)((m - (double)0.35f) / (double)(1.3f - 0.35f));
+                        scaledF = F + P; // sic: P + F on both sides
+                        a.Set(scaledF.x - colPoint.point.x, scaledF.y - colPoint.point.y, scaledF.z - colPoint.point.z);
+                        float distanceScale = (float)(1.0 - a.Magnitude() / 6.0);
+                        float s = distanceScale * k;
+                        add = (float)(log10f(s) * 20.0 + 30.0);
+                        speed = (float)(k * 1.75 + 1.75);
+                    }
+                }
+                float v = snd->m_Volume;
+                if (base + add > v) {
+                    snd->m_Volume = WEATHER_MIN(v + (double)0.3f + add, base + add);
+                    gWindHitA_bfb094 = hit;
+                    gWindAddA_bfb090 = add;
+                    snd->m_Speed = speed;
+                    return;
+                } else if (v > base + add) {
+                    if (gWindAddA_bfb090 > 0.0f) {
+                        snd->m_Volume = WEATHER_VOLUME_MAX(
+                            base - (((double)1.3f < gWindAddA_bfb090) ? 1.3f : gWindAddA_bfb090),
+                            v - (double)0.3f - (((double)1.3f < gWindAddA_bfb090) ? 1.3f : gWindAddA_bfb090));
+                        gWindHitA_bfb094 = hit;
+                        gWindAddA_bfb090 -= (((double)1.3f < gWindAddA_bfb090) ? 1.3f : gWindAddA_bfb090);
+                        snd->m_Speed = speed;
+                        return;
+                    } else {
+                        snd->m_Volume = WEATHER_VOLUME_MAX(base, v - (double)0.3f);
+                        gWindHitA_bfb094 = hit;
+                        snd->m_Speed = speed;
+                        return;
+                    }
+                }
+                gWindHitA_bfb094 = hit;
+                snd->m_Speed = speed;
+            } else {
+
+                a.Set(F.x * -1.0, F.y * -1.0, F.z * -1.0);
+                scaledF.Set(scaledF.x * -1.0, scaledF.y * -1.0, scaledF.z * -1.0);
+                scaledF.Set(P.x + scaledF.x, P.y + scaledF.y, P.z + scaledF.z);
+                CVector start(P.x + a.x, P.y + a.y, P.z + a.z);
+                ProcessLineOfSight(&start, &scaledF, &colPoint, &hit, 1, 1, 0, 1, 1, 0, 0, 0);
+                if (hit && hit != gWindHitB_bfb08c && fabsf(CamPos_511()->z - P.z) < 6.0f) {
+                    CVehicle* veh;
+                    if (ped && (ped->m_nPedFlags & 0x100) && (veh = ped->m_pVehicle) != 0 && veh->m_nVehicleType == 10)
+                        v1 = veh->m_vecMoveSpeed;
+                    if ((char)hit->IsPhysical())
+                        v2 = ((CPhysical*)hit)->m_vecMoveSpeed;
+                    gCamera.GetForward(&a);
+                    a.Normalise();
+                    v2 = (a.x * v2.x + a.y * v2.y + a.z * v2.z) * a;
+                    scaledF = (v1.x * a.x + v1.y * a.y + v1.z * a.z) * a;
+                    v1 = scaledF - v2;
+                    scaledF = v1;
+                    float m = scaledF.Magnitude();
+                    if (0.35f < m) {
+                        float k = (float)((m - (double)0.35f) / (double)(1.3f - 0.35f));
+                        scaledF = F + P; // sic: P + F on both sides
+                        a.Set(scaledF.x - colPoint.point.x, scaledF.y - colPoint.point.y, scaledF.z - colPoint.point.z);
+                        float distanceScale = (float)(1.0 - a.Magnitude() / 6.0);
+                        float s = distanceScale * k;
+                        add = (float)(log10f(s) * 20.0 + 30.0);
+                        speed = (float)(k * 1.75 + 1.75);
+                    }
+                }
+                float v = snd->m_Volume;
+                if (base + add > v) {
+                    snd->m_Volume = WEATHER_MIN(v + (double)0.3f + add, base + add);
+                    gWindHitB_bfb08c = hit;
+                    gWindAddB_bfb088 = add;
+                    snd->m_Speed = speed;
+                    return;
+                } else if (v > base + add) {
+                    if (gWindAddB_bfb088 > 0.0f) {
+                        snd->m_Volume = WEATHER_VOLUME_MAX(
+                            base - (((double)1.3f < gWindAddB_bfb088) ? 1.3f : gWindAddB_bfb088),
+                            v - (double)0.3f - (((double)1.3f < gWindAddB_bfb088) ? 1.3f : gWindAddB_bfb088));
+                        gWindHitB_bfb08c = hit;
+                        gWindAddB_bfb088 -= (((double)1.3f < gWindAddB_bfb088) ? 1.3f : gWindAddB_bfb088);
+                        snd->m_Speed = speed;
+                        return;
+                    } else {
+                        snd->m_Volume = WEATHER_VOLUME_MAX(base, v - (double)0.3f);
+                        gWindHitB_bfb08c = hit;
+                        snd->m_Speed = speed;
+                        return;
+                    }
+                }
+                gWindHitB_bfb08c = hit;
+                snd->m_Speed = speed;
+            }
+            return;
+        }
+    }
     if (ev == 4 || ev == 5) {
-        float h = CamPos_511()->z / 500.0f;
-        if (h > 1.0f)
-            h = 1.0f;
-        else if (!(0.0f <= h))
-            h = 0.0f;
+        float h = (float)WEATHER_CLAMP_MAX(WEATHER_MIN(1.0, CamPos_511()->z / 500.0), 0.0);
         float lo = GetPiecewiseLinear(h, 3, gAmbTableLow_93c65c);
         float hi = GetPiecewiseLinear(h, 3, gAmbTableHigh_93c674);
-        float w = gWind_d0d03c <= 1.0f ? gWind_d0d03c : 1.0f;
-        if (!(0.0 <= w))
-            w = 0.0f;
+        float w = (float)WEATHER_CLAMP_MAX(WEATHER_MIN(1.0f, gWind_d0d03c), 0.0);
         float f = lo + w * (hi - lo);
         if (RandomBool(gAmbFlip_93c658))
             gAmbOn_93c64c = gAmbOn_93c64c == 0;
@@ -299,13 +390,13 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
         float target = gAmb_93c630 + gAmbVol_bfb080;
         float v = snd->m_Volume;
         if (v < target)
-            snd->m_Volume = target <= v + gAmb_93c634 ? target : v + gAmb_93c634;
+            snd->m_Volume = target > v + gAmb_93c634 ? v + gAmb_93c634 : target;
         else if (target < v)
-            snd->m_Volume = v - gAmb_93c638 <= target ? target : v - gAmb_93c638;
+            snd->m_Volume = target < v - gAmb_93c638 ? v - gAmb_93c638 : target;
         float s = gAmbSpeed_93c650;
         if (s < gAmbSpeed_bfb07c) {
             float x = s + gAmb_93c644;
-            gAmbSpeed_93c650 = gAmbSpeed_bfb07c <= x ? gAmbSpeed_bfb07c : x;
+            gAmbSpeed_93c650 = gAmbSpeed_bfb07c > x ? x : gAmbSpeed_bfb07c;
         } else if (gAmbSpeed_bfb07c < s) {
             float x = s - gAmb_93c648;
             gAmbSpeed_93c650 = 1.0f < x ? x : 1.0f; // sic: decreases towards 1, not the target
@@ -313,26 +404,8 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
         snd->m_Speed = gAmbSpeed_93c650;
         return;
     }
-    if (ev != 3)
-        return;
-    if (gCurrArea != 0)
-        goto fade;
-    {
-        float base = (float)(int)gFrontendVolumes[0x90];
-        CVector P = *CamPos_511();
-        CPlayerPed* ped = FindPlayerPed(-1);
-        if (ped)
-            P.z = EntPos_511(ped)->z;
-        CVector F;
-        F = gCamera.CPlaceable::GetRight();
-        F.Normalise();
-        CVector a = CVector(-0.906f, 0.423f, 0.0f);
-        if (Func_46fd30(&snd->m_CurrPos, &a))
-            WindSide_511(snd, base, P, F, 1.0f, &gWindHitA_bfb094, &gWindAddA_bfb090, ped);
-        else
-            WindSide_511(snd, base, P, F, -1.0f, &gWindHitB_bfb08c, &gWindAddB_bfb088, ped);
-        return;
-    }
+
+    return;
 fade:
     {
         float v = snd->m_Volume;
@@ -343,6 +416,9 @@ fade:
         snd->m_Volume = -50.0 < v - gAmb_93c638 ? v - gAmb_93c638 : -50.0f;
     }
 }
+#undef WEATHER_MIN
+#undef WEATHER_CLAMP_MAX
+#undef WEATHER_VOLUME_MAX
 
 // the weapon fire sounds by weapon type (0x16-0x2d); +0x84 / +0x88 / +0x8c: the time a looped one was last fed
 

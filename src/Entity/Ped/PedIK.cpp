@@ -7,7 +7,6 @@
 #include "PlayerPed.h"
 #include "PlayerPedData.h"
 #include "AnimBlendClumpData.h"
-#include "DraftArg.h"
 #include "Camera.h"
 #include "PedGroup.h"
 #include "Placer_6196d0.h"

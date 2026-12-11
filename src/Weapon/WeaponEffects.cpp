@@ -237,7 +237,7 @@ void RenderWeaponEffects() {
                 float hc2 = (float)(c2 * L * 0.5);
                 DrawTriangle(x, y, hs + bx, by - hc2, bx - hs, hc2 + by, 2.5f, 0, 0, 0, 0xff, 1.0f, 0xff);
                 x = (float)(x + c2 * 0.1 * L);
-                y = (float)(y + s2 * L * 0.10000000149011612);
+                y = (float)(y + s2 * L * 0.12);
                 float fs = (float)(s2 * L * 0.5);
                 float fc = L * c2;
                 float gc = (float)(c2 * L * 0.5);

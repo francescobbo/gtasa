@@ -1,7 +1,6 @@
 // Boundary: unproven: objmap medium confidence; kept whole (CPedSlots, CPedSlot, CCoverPoint and the Func_638xxx helpers)
 #include <windows.h>
 #include "RdataConsts.h"
-#include "DraftArg.h"
 #include "TaskManager.h"
 #include <string.h>
 #include <stdio.h>

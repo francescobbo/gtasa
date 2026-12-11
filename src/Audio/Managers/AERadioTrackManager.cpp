@@ -1,3 +1,4 @@
+#include "AEVehicleAudioSettings.h"
 #include "RadioStats.h"
 #include "AEAudioUtility.h"
 #include "AEAudioPlatform.h"
@@ -11,7 +12,6 @@
 #include "AudioEngine.h"
 #include "AERadioData.h"
 #include "AEVehicleAudioState.h"
-#include "AEAudioEntity.h"
 #include "AESound.h"
 #include "Text.h"
 #include "AEUserTracks.h"

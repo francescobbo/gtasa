@@ -1,3 +1,4 @@
+#include "AEPedSpeechAudioEntity.h"
 #include <stdlib.h>
 #include <float.h>
 #include "Common.h"
@@ -1088,7 +1089,7 @@ bool Func_60f140(CEntity* ped, CEntity* building, CVector* n, CVector* b) {
     CVector dir = ped->m_matrix->up;
     if (building->m_flags & 0x400000)
         return false;
-    if ((char)gSurfaceInfos.Func_576ed0(((CPhysical*)ped)->m_nContactSurface))
+    if (gSurfaceInfos.IsShallowWater(((CPhysical*)ped)->m_nContactSurface))
         return true;
     if (0.17f < n->z) {
         if (n->z > 0.9)

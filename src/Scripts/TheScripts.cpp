@@ -8,7 +8,6 @@
 #include "DataGlobals.h"
 #include "RdataConsts.h"
 #include "StreamingInfo_407.h"
-#include "DraftArg.h"
 #include "AudioZones.h"
 #include "CarGenerator.h"
 #include "SpecialPlateHandler.h"
@@ -64,7 +63,6 @@
 #include "Vector2D.h"
 #include "StuckCarCheck.h"
 #include "UpsideDownCarCheck.h"
-#include "AEAudioEntity.h"
 #include "CivilianPed.h"
 #include "EmergencyPed.h"
 #include "CopPed.h"
@@ -5877,7 +5875,7 @@ char CRunningScript::ProcessCommands700To799(int command) {
                 if (v->m_physicalFlags & 0x100)
                     r = 1;
                 else if (v->m_modelIndex == 0x21b && 1.0f > ((CAutomobile*)v)->m_fWheelsSuspensionCompression[0] && // model 0x21b: a car
-                         (char)gSurfaceInfos.Func_576ed0(((CAutomobile*)v)->m_wheelColPoint[0].surfaceB))
+                         gSurfaceInfos.IsShallowWater(((CAutomobile*)v)->m_wheelColPoint[0].surfaceB))
                     r = 1;
             }
             UpdateCompareFlag(r);

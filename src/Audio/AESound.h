@@ -6,7 +6,7 @@
 class CAEAudioEntity;
 class CEntity;
 
-struct CAESound {                                // gta-reversed name (was CAESound_4fb)
+struct CAESound {
     CAESound() { m_PhysicalEntity = 0; }         // the inlined ctor only clears +8
     ~CAESound();                                 // 0x4fb500
     float GetVolume();                           // 0x4e46e0
@@ -121,7 +121,6 @@ struct CAESound {                                // gta-reversed name (was CAESo
     float m_PrevCamDist;        // +0x4c
     float m_Doppler;            // +0x50
     unsigned char m_FrameDelay; // +0x54
-    char pad_55;
     union {
         short m_Flags;
         short field_56;
@@ -136,8 +135,6 @@ struct CAESound {                                // gta-reversed name (was CAESo
     short field_6a;               // +0x6a
     float m_Headroom;             // +0x6c
     short m_Length;               // +0x70
-    char pad_72[2];
 };
-typedef CAESound CAESound_4fb; // the old placeholder name, still used by src/Audio/unit_4e9ad7.cpp
-typedef char CAESound_4fb_size_check[sizeof(CAESound) == 0x74 || sizeof(void*) != 4 ? 1 : -1];
+typedef char CAESound_size_check[sizeof(CAESound) == 0x74 || sizeof(void*) != 4 ? 1 : -1];
 

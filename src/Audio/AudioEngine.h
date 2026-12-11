@@ -1,9 +1,15 @@
 #pragma once
-#include "AECollision.h" // the engine's member entities (AEAudioEntity.h)
+#include "AEPedlessSpeechAudioEntity.h"
+#include "AEFrontendAudioEntity.h"
+#include "AEDoorAudioEntity.h"
+#include "AEScriptAudioEntity.h"
+#include "AECollisionAudioEntity.h"
 struct CVector;
 class CPed;
 class CEntity;
 class CObject;
+class CVehicle;
+class CPhysical;
 class CAEGlobalWeaponAudioEntity;
 struct tVehicleAudioSettings;
 class CCutsceneObject;

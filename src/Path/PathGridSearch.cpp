@@ -12,7 +12,6 @@
 #include "DataGlobals.h"
 #include "RdataConsts.h"
 #include "StreamingInfo_407.h"
-#include "DraftArg.h"
 #include "PathNode.h"
 #include "NodeAddress.h"
 #include "PathIntersectionInfo.h"
@@ -56,7 +55,6 @@
 #include <string.h>
 #include <stdio.h>
 #include "HashSlotAccessors.h"
-#include "AEAudioEntity.h"
 #include "RGBA.h"
 #include "DamageMgr.h"
 #include "Entity.h"

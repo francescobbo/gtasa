@@ -1,3 +1,4 @@
+#include "AEVehicleAudioEntity.h"
 #include "Common.h"
 #include "Maths.h"
 #include "Door.h"
@@ -5,7 +6,6 @@
 #include "DataGlobals.h"
 #include "RdataConsts.h"
 #include "StreamingInfo_407.h"
-#include "DraftArg.h"
 #include "Vector.h"
 #include "PedIntelligence.h"
 #include "Matrix.h"
@@ -1134,7 +1134,7 @@ static __forceinline void ControlPlayerTrain_708(CTrain* train, CTrainNode* node
     if ((0.0f <= speed ? speed : -speed) > gDerailSpeedScale * 0.949999988079071) {
         CPad::GetPad(0)->StartShake(300, 70, 0);
         CVector* p = &place->GetPosition()[0];
-        gCamera.CamShake(0.10000000149011612f, p->x, p->y, p->z);
+        gCamera.CamShake(0.12f, p->x, p->y, p->z);
     }
     if ((0.0f <= speed ? speed : -speed) > gDerailSpeedScale) {
         int nodeIndex = train->m_nNodeIndex;

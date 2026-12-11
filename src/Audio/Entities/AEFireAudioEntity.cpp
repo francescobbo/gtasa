@@ -6,7 +6,6 @@
 #include "AudioEngine.h"
 // Grouped by class ownership/behaviour; original object boundaries remain provisional.
 #include "AEFireAudioEntity.h"
-#include "AEAudioEntity.h"
 #include "AESound.h"
 #include "Fx.h"
 #include <math.h>

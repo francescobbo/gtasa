@@ -13,7 +13,6 @@
 #include "Placeable.h"
 #include "TrainNode.h"
 #include "tasks/TaskSimpleClasses.h"
-#include "DraftArg.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Ped.h"
 #include "PlayerPed.h"
@@ -780,7 +779,7 @@ tail:
 void Func_41e650(CVehicle* veh) {
     CVehicle* v = veh;
     float speed = sqrtf(veh->m_vecMoveSpeed.x * veh->m_vecMoveSpeed.x + veh->m_vecMoveSpeed.y * veh->m_vecMoveSpeed.y);
-    if (speed < (float)0.10000000149011612) return;
+    if (speed < (float)0.12) return;
     float dirX = veh->m_vecMoveSpeed.x / speed;
     float dirY = veh->m_vecMoveSpeed.y / speed;
     unsigned now = gTimeMs;

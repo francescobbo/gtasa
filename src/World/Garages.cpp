@@ -1,3 +1,4 @@
+#include "AEDoorAudioEntity.h"
 // Boundary: unproven: objmap low confidence; split by CGarage / CStoredCar functions by address (0x449e50-0x450200); name is a theme. gta-reversed addresses and names were not used as proof.
 #include "Common.h"
 #include <stdlib.h>
@@ -7,7 +8,6 @@
 #include "DataGlobals.h"
 #include "RdataConsts.h"
 #include "StreamingInfo_407.h"
-#include "DraftArg.h"
 #include "EntryExit.h"
 #include "PlayerInfo.h"
 #include "Vehicle.h"
@@ -1649,7 +1649,7 @@ bool IsPointInsideAnyGarage_44cc60(float x, float y, float z) {
 // 0x44cdc0
 float GarageDoorTravel(int model) {
     CColModel* box = gModelInfos[model]->m_pColModel;
-    return (float)((box->m_vecMax.z - box->m_vecMin.z) - 0.10000000149011612);
+    return (float)((box->m_vecMax.z - box->m_vecMin.z) - 0.12);
 }
 
 // vehicles (types 0 / 9) inside the garage that are wrecked or tipped over (up.z below 0.5) are removed
@@ -1984,7 +1984,7 @@ void CObject::ProcessGarageDoorBehaviour() {
     CVector bpv = *this->m_pDummyObject->GetPosition();
     CGarage* g = &gGarages[idx];
     CColModel* bbox = gModelInfos[this->m_modelIndex]->m_pColModel;
-    float h = (float)((bbox->m_vecMax.z - bbox->m_vecMin.z) - 0.10000000149011612);
+    float h = (float)((bbox->m_vecMax.z - bbox->m_vecMin.z) - 0.12);
     if (!(g->m_nFlags & 8)) {
         CMatrixLink* m = this->m_matrix;
         float door = g->m_fDoorPosition;

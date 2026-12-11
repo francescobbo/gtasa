@@ -1,3 +1,4 @@
+#include "AEExplosionAudioEntity.h"
 #include "AEAudioUtility.h"
 #include "AEAudioGameState.h"
 #include "AEAudioData.h"
@@ -5,7 +6,6 @@
 #include "AESoundManager.h"
 #include "AudioEngine.h"
 // units.txt row 0x4e7670-0x4e76bc: CAEExplosionAudioEntity's sound callback.
-#include "AEAudioEntity.h"
 #include "AESound.h"
 
 #define SEMITONES_3 1.18921f
@@ -48,7 +48,9 @@ void CAEExplosionAudioEntity::AddAudioEvent_4e76c0(int ev, CVector* pos, float v
     CVector rel;
     GetPositionRelativeToCamera(&rel, pos);
     float speedR, speedL;
-    v = GetDistanceAttenuation(sqrtf(rel.x * rel.x + rel.y * rel.y + rel.z * rel.z) / 12.0f) + vv;
+    float x = rel.x, y = rel.y, z = rel.z;
+    float distance = sqrtf(x*x+y*y+z*z);
+    v = GetDistanceAttenuation(distance / 12.0f) + vv;
     if (RandomBool(0.5f)) {
         speedL = gExplosionSpeeds_91e734[i] * SEMITONES_3;
         speedR = gExplosionSpeeds_91e734[i];
@@ -56,9 +58,9 @@ void CAEExplosionAudioEntity::AddAudioEvent_4e76c0(int ev, CVector* pos, float v
         speedL = gExplosionSpeeds_91e734[i];
         speedR = gExplosionSpeeds_91e734[i] * SEMITONES_3;
     }
-    v = v - 3.0;
-    sound.Initialise(4, 1, this, left, v, 12.0f, speedL, 1.0f, false, 0x1405, 0.0f, 0);
+    float finalVolume = v - 3.0;
+    sound.Initialise(4, 1, this, left, finalVolume, 12.0f, speedL, 1.0f, false, 0x1405, 0.0f, 0);
     AESoundManager.RequestNewSound(&sound);
-    sound.Initialise(4, 1, this, right, v, 12.0f, speedR, 1.0f, false, 0x1405, 0.0f, 0);
+    sound.Initialise(4, 1, this, right, finalVolume, 12.0f, speedR, 1.0f, false, 0x1405, 0.0f, 0);
     AESoundManager.RequestNewSound(&sound);
 }

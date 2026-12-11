@@ -586,8 +586,8 @@ unsigned char CObject::GetCollisionSubSteps(char* a0, char* a1) {
             a = -m;
         float t = fabsf(m_vecTurnSpeed.z * a);
         float d = t;
-        if (d > 0.10000000149011612)
-            steps = (unsigned char)ceil((float)(d / 0.10000000149011612));
+        if (d > 0.12)
+            steps = (unsigned char)ceil((float)(d / 0.12));
     } else if (f & 0x40) {
         CVector r, t;
         Multiply3x3_MV(&r, m_matrix, (CVector*)GetColModel());
@@ -732,7 +732,7 @@ void CObject::ProcessSamSite() {
     if (dist < 120.0) {
         if (diff < 0.0f)
             diff = -diff;
-        if (diff < 0.10000000149011612 && gTimeMs / 4000 != gPrevTimeInMs / 4000) {
+        if (diff < 0.12 && gTimeMs / 4000 != gPrevTimeInMs / 4000) {
             CMatrix* m = m_matrix;
             float y = m->at.y + m->up.y;
             float z = m->at.z + m->up.z;

@@ -1,8 +1,8 @@
+#include "AEDoorAudioEntity.h"
 #include "AEAudioGameState.h"
 #include "AEAudioHardware.h"
 #include "AESoundManager.h"
 #include "AudioEngine.h"
-#include "AEAudioEntity.h"
 #include "AESound.h"
 #include "Placeable.h"
 #include "Timer.h"
@@ -13,6 +13,10 @@ void CAEDoorAudioEntity::Reset() {
     AESoundManager.CancelSoundsOwnedByAudioEntity(this, 1);
 }
 
+// Reference operands and vector temporaries retain the retail inline comparison shape.
+static inline bool DoorVectorsEqual(const CVector& a, const CVector& b) {
+    return a.x == b.x && a.y == b.y && a.z == b.z;
+}
 // a door sound (bank 0x33, slot 0x1f); the position (-1000, -1000, -1000) or 0 makes it a frontend sound
 // 0x4e7170
 void CAEDoorAudioEntity::Func_4e7170(short sfx, int ev, CVector* pos, float vol, float speed) {
@@ -23,18 +27,14 @@ void CAEDoorAudioEntity::Func_4e7170(short sfx, int ev, CVector* pos, float vol,
         return;
     }
     vol = gFrontendVolumes[ev] + vol;
-    float x, y, z;
-    if (pos->x == -1000.0 && pos->y == -1000.0 && pos->z == -1000.0 || pos->x == 0.0f && pos->y == 0.0f && pos->z == 0.0f) {
+    CVector position;
+    if (DoorVectorsEqual(*pos, CVector(-1000.0f, -1000.0f, -1000.0f)) || DoorVectorsEqual(*pos, CVector(0.0f, 0.0f, 0.0f))) {
         frontend = true;
-        x = 0.0f;
-        y = 1.0f;
-        z = 0.0f;
+        position = CVector(0.0f, 1.0f, 0.0f);
     } else {
-        x = pos->x;
-        y = pos->y;
-        z = pos->z;
+        position = *pos;
     }
-    sound.Initialise(0x1f, sfx, this, x, y, z, vol, 2.0f, speed, 1.0f, false, 4, 0.0f, 0);
+    sound.Initialise(0x1f, sfx, this, position, vol, 2.0f, speed, 1.0f, false, 4, 0.0f, 0);
     sound.SetFlags(1, frontend);
     sound.m_Event = ev;
     AESoundManager.RequestNewSound(&sound);
@@ -53,8 +53,7 @@ void CAEDoorAudioEntity::AddAudioEvent_4e7310(int ev, CVector* pos, float vol, f
             if (now > m_nTime + 300u)
                 Func_4e7170(2, ev, pos, vol, 0.79f);
             Func_4e7170(0, ev, pos, vol, speed);
-            m_nTime = now;
-            return;
+            break;
         case 0xa0:
             if (!AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(ev, this) && AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(0x9f, this)) {
                 AESoundManager.CancelSoundsOwnedByAudioEntity(this, true);
@@ -67,8 +66,7 @@ void CAEDoorAudioEntity::AddAudioEvent_4e7310(int ev, CVector* pos, float vol, f
             if (now > m_nTime + 300u)
                 Func_4e7170(2, ev, pos, vol, 1.0f);
             Func_4e7170(0, ev, pos, vol, speed);
-            m_nTime = now;
-            return;
+            break;
         case 0xa2:
             if (!AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(ev, this) && AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(0xa1, this)) {
                 AESoundManager.CancelSoundsOwnedByAudioEntity(this, true);
@@ -96,37 +94,21 @@ void CAEDoorAudioEntity::AddAudioEvent(int ev, CEntity* e) {
 // a door sound playing: the opening sounds 0x9f / 0xa1 are followed (once 10 s passed) by their closing
 // sounds 0xa0 / 0xa2 when only the opening one plays; a playing closing sound stops the opening one
 // 0x4e7520
-void CAEDoorAudioEntity::UpdateParameters(CAESound* s, short playPos) {
-    CAESound* sound = s;
+void CAEDoorAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
     unsigned now = gTimeMs;
     if (playPos <= 0)
         return;
-    short next;
     if (sound->m_Event == 0x9f) {
-        next = 0xa0;
-        if (m_nTime + 10000u < now) {
-            if (!AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(0xa0, this) && AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(0x9f, this)) {
-                AESoundManager.CancelSoundsOwnedByAudioEntity(this, true);
-                Func_4e7170(2, 0xa0, &sound->m_CurrPos, 0.0f, 1.0f);
-            }
-            m_nTime = now;
+        if (now > m_nTime + 10000u) {
+            AddAudioEvent_4e7310(0xa0, &sound->m_CurrPos, 0.0f, 1.0f);
             sound->StopSoundAndForget();
-            return;
-        }
-    } else {
-        if (sound->m_Event != 0xa1)
-            return;
-        next = 0xa2;
-        if (m_nTime + 10000u < now) {
-            if (!AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(0xa2, this) && AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(0xa1, this)) {
-                AESoundManager.CancelSoundsOwnedByAudioEntity(this, true);
-                Func_4e7170(2, 0xa2, &sound->m_CurrPos, 0.0f, 0.79f);
-            }
-            m_nTime = now;
+        } else if (AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(0xa0, this))
             sound->StopSoundAndForget();
-            return;
-        }
+    } else if (sound->m_Event == 0xa1) {
+        if (now > m_nTime + 10000u) {
+            AddAudioEvent_4e7310(0xa2, &sound->m_CurrPos, 0.0f, 0.79f);
+            sound->StopSoundAndForget();
+        } else if (AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(0xa2, this))
+            sound->StopSoundAndForget();
     }
-    if (AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(next, this))
-        sound->StopSoundAndForget();
 }

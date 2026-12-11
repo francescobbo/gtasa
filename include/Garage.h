@@ -1,10 +1,11 @@
 #pragma once
+#include "AEDoorAudioEntity.h"
 #include "Vector.h"
 #include "Vector2D.h"
-#include "AEAudioEntity.h"
 class CEntity;
 class CPlaceable;
 class CObject;
+class CPhysical;
 struct CStoredCar;
 // CGarage: one garage (0xd8 bytes, 50 at 0x9e3ac0, count at 0x9e3ab4). Name from the code's own strings
 // (garage names "+0x44") and behaviour. Field and method names from gta-reversed (Garage.h), whose layout

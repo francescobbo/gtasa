@@ -15,7 +15,6 @@
 #include "Automobile.h"
 #include "EventGroup.h"
 #include "events/EventClasses.h"
-#include "AEAudioEntity.h"
 #include "ColModel.h"
 #include <math.h>
 #include "PointRoute.h"
@@ -409,7 +408,7 @@ void CTaskSimpleKillPedWithCar::ApplyWheelDetachImpulse(CPed* ped) {
 
     float random = (float)(rand() / 32767.0);
     const CMatrix& matrix = *((CEntity*)m_Car)->m_matrix;
-    float lateral = (float)0.10000000149011612;
+    float lateral = (float)0.12;
     if (random <= 0.5f)
         lateral = -lateral;
     float upward = (float)0.5;
@@ -1235,7 +1234,7 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(CPed* p) {
             if (damageDirection == 1 || damageDirection == 3)
                 damageDirection = 0;
         }
-    } else if (above > 0.10000000149011612) {
+    } else if (above > 0.12) {
         weapon = 0x31; // sic: stored again here
         impact = 4;
         vehicle = m_Car;
@@ -1248,7 +1247,7 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(CPed* p) {
             height += offset;
             top = origin->z + height;
             travel = forwardSpeed > 0.0f ? front - rear : -rear;
-        } else if (launchMatrix.up.z > 0.10000000149011612) {
+        } else if (launchMatrix.up.z > 0.12) {
             float offset = launchMatrix.up.z * front;
             float height = launchMatrix.at.z * roof;
             height += offset;

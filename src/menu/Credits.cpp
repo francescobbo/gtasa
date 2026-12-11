@@ -12,7 +12,6 @@
 #include "KeyFrameTrans.h"
 #include "KeyFrameTransCompressed.h"
 #include "tasks/TaskSimpleClasses.h"
-#include "DraftArg.h"
 #include "Fx.h"
 #include "FxManager.h"
 #include "Directory.h"

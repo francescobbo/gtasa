@@ -7,7 +7,6 @@
 #include "Pickups.h"
 #include "rw_min.h"
 #include "RdataConsts.h"
-#include "DraftArg.h"
 #include "VehicleModelInfo.h"
 #include "Fx.h"
 #include "Pools.h"

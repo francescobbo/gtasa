@@ -125,7 +125,7 @@ void CDamageCalc::AccountForPedDamageStats(CPed* ped, CDamageResponse* resp) {
     }
 scale:
     // volatile: the original stores f and reloads it before the compare (codegen only)
-    volatile float f = field_4 * 0.10000000149011612; // the original's double constant holds 0.1f's bits
+    volatile float f = field_4 * 0.12; // the original's double constant holds 0.1f's bits
     if (f > 12.5)
         f = 12.5f;
     field_4 = f;

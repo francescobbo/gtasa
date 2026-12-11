@@ -104,7 +104,7 @@ extern int gNumCoronas;
 extern CRegisteredCorona gCoronas_ccdfd8[64];
 extern float gLightMult;
 extern float gSunGlare;
-extern float g_d0d058;
+extern float gWetRoads;
 extern float g_d0d074;
 bool IsPlayerInSpecialArea();
 unsigned char Func_41cae0();
@@ -678,7 +678,7 @@ void RenderCoronas() {
 // fading with the height above the ground and the screen depth
 // 0x730110
 void RenderCoronaReflections() {
-    if (!(0.0f < g_d0d058)) {
+    if (!(0.0f < gWetRoads)) {
         for (int i = 0; i < 64; i++)
             gCoronas_ccdfd8[i].flags36 &= ~4;
         return;
@@ -747,7 +747,7 @@ void RenderCoronaReflections() {
             if (f < 0.0)
                 f = 0.0f;
         }
-        f = g_d0d058 * f;
+        f = gWetRoads * f;
         int in16 = (short)(int)(f * 230.0 * (20.0 - h) / 20.0);
         float rhw = 1.0f / gRwCamera->nearPlane;
         Sprite_755310(sc.x, sc.y, gRwEngineInstance->dOpenDevice.zBufferNear, (float)(c->size * w * 0.75), (c->size + c->size) * hh,
@@ -1054,14 +1054,14 @@ void Func_731140() {
 
 // light 2d effect (type 0 at +0xc; type 4: sun glare), fields as used here
 extern float gSunGlare;                     // 0xd0d030
-extern float g_d0d058;                      // 0xd0d058
+extern float gWetRoads;                      // 0xd0d058
 extern float g_d0d074;                      // 0xd0d074
 bool IsPlayerInSpecialArea();               // 0x4449a0
 unsigned char Func_41cae0();            // 0x41cae0 (returns false)
 bool StoreStaticShadow(uintptr_t id, unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx,
                        float sy, short intensity, unsigned char r, unsigned char g, unsigned char b,
                        float zDist, float scale, float drawDist, char temporary, float upDist); // 0x74b1d0
-extern float g_d0d058;                                                              // 0xd0d058
+extern float gWetRoads;                                                              // 0xd0d058
 // the entity's light 2d effects: coronas (with flashing patterns, day/night flags), point lights and
 // static light shadows; sun-glare effects (type 4) add a sun-coloured corona when facing the sun
 // 0x731390
@@ -1141,7 +1141,7 @@ void CEntity::ProcessLightsForEntity() {
             active = true;
         }
         unsigned char fk = fx->flash;
-        if ((fk == 2 && 0.5f < g_d0d058) || active) {
+        if ((fk == 2 && 0.5f < gWetRoads) || active) {
             unsigned k;
             switch (fk) {
                 case 0:

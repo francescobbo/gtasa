@@ -12,7 +12,6 @@
 #include "RdataConsts.h"
 #include "StreamingInfo_407.h"
 #include "Heli.h"
-#include "DraftArg.h"
 #include "PathNode.h"
 #include "PathFind.h"
 #include "AutoPilot.h"
@@ -757,7 +756,7 @@ void Draft_4359f0(CVehicle* veh, CPhysical* target, float offX, float offY,
         if (dist >= (float)15.0) {
             wantSpd = 3e+02f;
         } else {
-            float extra = (fwdDist - (float)0.5) - (float)0.10000000149011612;
+            float extra = (fwdDist - (float)0.5) - (float)0.12;
             if (extra > (float)4.0) extra = (float)4.0;
             wantSpd = dist * (float)3.5;
             if (wantSpd < tSpd + extra)
@@ -1089,7 +1088,7 @@ void Func_436c40(CVehicle* v_) {
             (&v->m_autoPilot)->ModifySpeed(s < want ? s : want);
         }
     } else if (v->m_autoPilot.m_speed != 0.0f) {
-        if (0.10000000149011612 <= v->m_autoPilot.m_speed) {
+        if (0.12 <= v->m_autoPilot.m_speed) {
             float s = (float)(v->m_autoPilot.m_speed - gTimeStep * 0.699999988079071);
             (&v->m_autoPilot)->ModifySpeed(want < s ? s : want);
         } else if (v->m_autoPilot.m_speed != 0.0f)

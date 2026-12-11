@@ -6,7 +6,6 @@
 #include "FleeRandom.h"
 #include "RdataConsts.h"
 #include <new>
-#include "DraftArg.h"
 #include "WanderView.h"
 #include "EventGroup.h"
 #include <stdlib.h>

@@ -1,6 +1,5 @@
 #include "Placeable.h"
 #include "RdataConsts.h"
-#include "DraftArg.h"
 #include "Vector.h"
 #include <windows.h>
 #include <mmsystem.h>

@@ -7,6 +7,7 @@
 #include "Cam.h"
 struct RwCamera; // RW SDK, only used by pointer (RwCamera.h)
 class CGarage; // Garage.h
+class CPhysical;
 
 // 4-byte element of the camera's array at +0x960 (cleared by its ctor 0x515d10). Name and member from
 // gta-reversed (CCamPathSplines::m_pArrPathData): 0x5ca030 reads the cutscene splines into a new[] block here.

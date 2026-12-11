@@ -8,55 +8,25 @@
 #include "VisibilityPlugins.h"
 #include "Entity.h"
 #include "DataGlobals.h"
-#include "DraftArg.h"
 #include "FxQuality.h"
 #include "ColData.h"
 #include "ColModel.h"
 #include "ColTriangle.h"
-#include "ColFaceGroup.h"
 #include "SurfaceInfos.h"
 #include "Camera.h"
 #include "Vector.h"
-#include "Box.h"
 #include <windows.h>
 #include <math.h>
-#include <stdio.h>
-#include <string.h>
-#include "Pool.h"
 #include <stdlib.h>
-#include "CustomCarEnvMapPipeline.h"
-#include "PipeObjectKind.h"
-#include "RxD3D9ResEntryHeader.h"
-#include "RwResEntry.h"
-#include "RpAtomic.h"
-#include "RpTriangle.h"
-#include "RpLight.h"
-#include "RxPipeline.h"
-#include "RwRaster.h"
-#include "RwTexture.h"
-#include "RpMaterial.h"
-#include "MaterialPipeParam.h"
 #include "RGBAEmptyDtor.h"
-#include "Sphere.h"
 #include "PlantLocTri.h"
 #include "PlantColEntEntry.h"
-#include "PPTriPlantBuffer.h"
-#include "d3d9_min.h"
 #include "BaseModelInfo.h"
-#include "VehicleModelInfo.h"
-#include "RGBA.h"
-#include "StaticObjects.h"
 #include "ProcObjMan.h"
 #include "Timer.h"
-#include "Sector.h"
-#include "Zone.h"
-#include "FxManager.h"
-#include "RwGlobals.h"
 #include "DataGlobalsC.h"
-#include "GeometryExtraColours.h"
 #include "rw_api.h"
 #include "WaterLevel.h"
-#include "RwHelpers.h"
 
 extern class CPlantColEntEntry* g_c908e8_5f; // 0xc908e8
 extern class CPlantColEntEntry* g_c908ec_5f; // 0xc908ec
@@ -217,12 +187,11 @@ bool SetProcObjFlag(CBaseModelInfo* mi) {
         return false;
     for (int i = 0; i < n; i++) {
         CColTriangle* face = data->m_pTriangles + i;
-        // the calls return bool in al (header declares int): test the low byte
-        if ((unsigned char)gSurfaceInfos.IsProcObjSurface1(face->m_nMaterial)) {
+        if (gSurfaceInfos.CreatesPlants(face->m_nMaterial)) {
             mi->m_nFlags |= 0x200;
             return true;
         }
-        if ((unsigned char)gSurfaceInfos.IsProcObjSurface2(face->m_nMaterial)) {
+        if (gSurfaceInfos.CreatesObjects(face->m_nMaterial)) {
             mi->m_nFlags |= 0x200;
             return true;
         }

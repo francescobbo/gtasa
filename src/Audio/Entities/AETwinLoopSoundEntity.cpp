@@ -1,3 +1,4 @@
+#include "AETwinLoopSoundEntity.h"
 #include "AEAudioUtility.h"
 #include "AEAudioGameState.h"
 #include "AEAudioData.h"

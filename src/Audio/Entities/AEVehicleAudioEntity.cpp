@@ -1,4 +1,4 @@
-#include "AEAudioEntity.h"
+#include "AEVehicleAudioEntity.h"
 #include "AEVehicleAudioParams.h"
 #include "AEVehicleAudioSettings.h"
 #include "AEAudioUtility.h"
@@ -10,7 +10,6 @@
 #include "AEVehicleAudioConfig.h"
 #include <windows.h>
 #include "SurfaceInfos.h"
-// Legacy SurfaceInfos int predicates are narrowed to native AL tests; its Func_577270 name denotes water (0x577270).
 #include "Pad.h"
 #include <string.h>
 #include <math.h>
@@ -721,14 +720,14 @@ void CAEVehicleAudioEntity::ProcessVehicleRoadNoise(tVehicleAudioParams* params)
             speed = (float)(halfRange + 0.75);
             unsigned char surf = (unsigned char)(char)v->m_nContactSurface;
             float base;
-            if ((char)gSurfaceInfos.IsAudioGrass(surf) || (char)gSurfaceInfos.IsAudioLongGrass(params->Vehicle->m_nContactSurface))
+            if (gSurfaceInfos.IsAudioGrass(surf) || gSurfaceInfos.IsAudioLongGrass(params->Vehicle->m_nContactSurface))
                 {
                 speed = gRoadNoiseGrassSpeedFactor * speed;
                 base = gRoadNoiseBaseVolume + gRoadNoiseGrassVolumeOffset;
                 sfx = 0x15;
-            } else if ((char)gSurfaceInfos.IsAudioGravel(params->Vehicle->m_nContactSurface) ||
-                (char)gSurfaceInfos.IsAudioSand(params->Vehicle->m_nContactSurface) ||
-                (char)gSurfaceInfos.Func_577270(params->Vehicle->m_nContactSurface)) {
+            } else if (gSurfaceInfos.IsAudioGravel(params->Vehicle->m_nContactSurface) ||
+                gSurfaceInfos.IsAudioSand(params->Vehicle->m_nContactSurface) ||
+                gSurfaceInfos.IsAudioWater(params->Vehicle->m_nContactSurface)) {
                 sfx = 0x16;
                 speed = gRoadNoiseWetSpeedFactor * speed;
                 base = gRoadNoiseWetVolumeOffset + gRoadNoiseBaseVolume;
@@ -865,11 +864,11 @@ void CAEVehicleAudioEntity::ProcessVehicleSkidding(tVehicleAudioParams* params) 
                 base = gSkidBmxBaseVolume;
             } else {
                 unsigned char surf = params->Vehicle->m_nContactSurface;
-                if ((char)gSurfaceInfos.IsAudioGrass(surf) || (char)gSurfaceInfos.IsAudioLongGrass(params->Vehicle->m_nContactSurface)) {
+                if (gSurfaceInfos.IsAudioGrass(surf) || gSurfaceInfos.IsAudioLongGrass(params->Vehicle->m_nContactSurface)) {
                     sfx = 6;
                     speedOut = gSkidGrassBaseSpeed + sum * gSkidGrassSpeedFactor;
                     base = -12.0f;
-                } else if ((char)gSurfaceInfos.IsAudioGravel(params->Vehicle->m_nContactSurface) || (char)gSurfaceInfos.IsAudioSand(params->Vehicle->m_nContactSurface) || (char)gSurfaceInfos.Func_577270(params->Vehicle->m_nContactSurface)) {
+                } else if (gSurfaceInfos.IsAudioGravel(params->Vehicle->m_nContactSurface) || gSurfaceInfos.IsAudioSand(params->Vehicle->m_nContactSurface) || gSurfaceInfos.IsAudioWater(params->Vehicle->m_nContactSurface)) {
                     sfx = 8;
                     speedOut = gSkidWetBaseSpeed + sum * gSkidWetSpeedFactor;
                     base = -9.0f;

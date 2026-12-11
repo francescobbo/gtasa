@@ -1,7 +1,8 @@
 #pragma once
+#include "AESound.h"
 // gta-reversed's CAEGlobalWeaponAudioEntity (Audio/Entities/AEGlobalWeaponAudioEntity.h): the weapon sounds without a ped
-// (the audio engine +0x1e34). Its own header: the inline dtor deletes a CPhysical (Physical.h includes AEAudioEntity.h).
-#include "AEAudioEntity.h"
+// (the audio engine +0x1e34). Its own header: the inline dtor deletes a CPhysical (Physical.h is required for its inline new/delete).
+#include "AEWeaponAudioEntity.h"
 #include "Physical.h"
 
 class CAEGlobalWeaponAudioEntity : public CAEWeaponAudioEntity { // vtable 0x8ad824
@@ -21,6 +22,5 @@ public:
     }
     class CPhysical* m_Physical; // +0xa0 (gta-reversed name and type; deleted by the destructor through its virtual dtor; its position used by 0x4e9d60)
     char field_a4;               // +0xa4 (0 in the ctor)
-    char pad_a5[3];
 };
 typedef char CAEGlobalWeaponAudioEntity_size_check[sizeof(CAEGlobalWeaponAudioEntity) == 0xa8 || sizeof(void*) != 4 ? 1 : -1];

@@ -2,7 +2,6 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 #include <math.h>
 #include "RdataConsts.h"
-#include "DraftArg.h"
 #include "MonsterTruck.h"
 #include "BaseModelInfo.h"
 #include "VehicleModelInfo.h"

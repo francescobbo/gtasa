@@ -19,7 +19,6 @@
 #include "Pad.h"
 #include "TaskManager.h"
 #include "Automobile.h"
-#include "AEAudioEntity.h"
 #include "SurfaceInfos.h"
 #include "BikeVectorC.h"
 #include "PlayerPed.h"
@@ -647,7 +646,7 @@ CVector gBikeAngularDamping_94a578 = CVector(0.9995f, 0.9f, 0.95f); // 0x94a578
 float GetStatModifier(int kind);             // 0x570260
 bool Func_4258f0(float x, float y);          // 0x4258f0
 extern CSurfaceInfos gSurfaceInfos;         // 0xc0c750
-extern float g_d0d058;                      // 0xd0d058
+extern float gWetRoads;                      // 0xd0d058
 
 // 0x6e5090
 void CBike::DoBurstAndSoftGroundRatios() {
@@ -705,7 +704,7 @@ void CBike::DoBurstAndSoftGroundRatios() {
 
     for (int i = 0; i < 4; ++i) {
         if (!checkSurface[i] || !(ratio[i] < 1.0f) ||
-            gSurfaceInfos.GetAdhesionGroup(contactSurface[i * 0x2c]) != 4 || m_modelIndex == 0x1b0)
+            gSurfaceInfos.GetAdhesionGroup(contactSurface[i * 0x2c]) != CSurfaceEntry::ADHESION_SAND || m_modelIndex == 0x1b0)
             continue;
         float compressionRate = 0.25f;
         unsigned handling = this->m_nHandlingFlags;
@@ -713,7 +712,7 @@ void CBike::DoBurstAndSoftGroundRatios() {
             compressionRate = 0.1f;
         else if (handling & 0x100000)
             compressionRate = 0.15f;
-        double strength = 1.0 - speed * (double)0.7f / (double)0.3f - g_d0d058 * (double)0.7f;
+        double strength = 1.0 - speed * (double)0.7f / (double)0.3f - gWetRoads * (double)0.7f;
         if (strength < (double)0.4f)
             strength = (double)0.4f;
         ratio[i] = (float)((rayLengths[i] - springs[i]) * compressionRate * strength / rayLengths[i] + ratio[i]);
@@ -1074,9 +1073,9 @@ void CBike::ProcessControl() {
                     ApplySpringForce(handling->m_fSuspensionForceLevel, &axis[i], &points[i], m_suspensionCompression[i], bias, &springForce[i]);
                 const float& kq9 = m_turnMass; // matching only: dead reference, keeps the keys after it where they were
                 wheel = i >= 2;
-                int surface = gSurfaceInfos.GetSkidmarkType(m_wheelColPoints[i].surfaceB);
+                CSurfaceEntry::SkidmarkType surface = gSurfaceInfos.GetSkidmarkType(m_wheelColPoints[i].surfaceB);
                 m_wheelSurface[wheel] = surface;
-                if (surface == 2)
+                if (surface == CSurfaceEntry::SKIDMARK_SANDY)
                     m_bMoreSkidMarks[wheel] = 1;
             } else {
                 CColLine* line = lines + i;
@@ -1237,7 +1236,7 @@ void CBike::ProcessControl() {
                 trialPoint.surfaceA = 0x3c;
                 trialPoint.surfaceB = 1;
                 steeringScale = (float)(m_BikeHandling->m_fSpeedSteer * 4.0 * grip * gSurfaceInfos.GetAdhesiveLimit(&trialPoint));
-                if (gSurfaceInfos.GetAdhesionGroup(m_wheelColPoints[rearLine].surfaceB) == 3 || gSurfaceInfos.GetAdhesionGroup(m_wheelColPoints[rearLine].surfaceB) == 4)
+                if (gSurfaceInfos.GetAdhesionGroup(m_wheelColPoints[rearLine].surfaceB) == CSurfaceEntry::ADHESION_LOOSE || gSurfaceInfos.GetAdhesionGroup(m_wheelColPoints[rearLine].surfaceB) == CSurfaceEntry::ADHESION_SAND)
                     steeringScale *= m_BikeHandling->m_fSlipSteer;
                 // Compare the quotient in x87 precision before rounding the argument to asin.
                 float angle = asin(1.0f < steeringScale / (forwardSpeed * forwardSpeed)
@@ -1291,11 +1290,11 @@ void CBike::ProcessControl() {
                     float sideGrip = 1.0f;
                     if (m_fBrakingSlide > 0.0f) {
                         switch (gSurfaceInfos.GetAdhesionGroup(m_wheelColPoints[frontLine].surfaceB)) {
-                            case 1:
-                            case 3:
+                            case CSurfaceEntry::ADHESION_HARD:
+                            case CSurfaceEntry::ADHESION_LOOSE:
                                 sideGrip = 0.9f;
                                 break;
-                            case 2:
+                            case CSurfaceEntry::ADHESION_ROAD:
                                 sideGrip = 0.7f;
                                 break;
                         }
@@ -1365,11 +1364,11 @@ void CBike::ProcessControl() {
                 float sideGrip = 1.0f;
                 if (m_fBrakingSlide > 0.0f) {
                     switch (gSurfaceInfos.GetAdhesionGroup(m_wheelColPoints[rearLine].surfaceB)) {
-                        case 1:
-                        case 3:
+                        case CSurfaceEntry::ADHESION_HARD:
+                        case CSurfaceEntry::ADHESION_LOOSE:
                             sideGrip = 0.9f;
                             break;
-                        case 2:
+                        case CSurfaceEntry::ADHESION_ROAD:
                             sideGrip = 0.7f;
                             break;
                     }
@@ -1433,11 +1432,11 @@ void CBike::ProcessControl() {
                     float sideGrip = 1.0f;
                     if (m_fBrakingSlide > 0.0f) {
                         switch (gSurfaceInfos.GetAdhesionGroup(m_wheelColPoints[frontLine].surfaceB)) {
-                            case 1:
-                            case 3:
+                            case CSurfaceEntry::ADHESION_HARD:
+                            case CSurfaceEntry::ADHESION_LOOSE:
                                 sideGrip = 0.9f;
                                 break;
-                            case 2:
+                            case CSurfaceEntry::ADHESION_ROAD:
                                 sideGrip = 0.7f;
                                 break;
                         }
@@ -1732,7 +1731,7 @@ void CBike::DoSoftGroundResistance(int* flags) {
     CVector& moveSpeed = *(CVector*)(&m_vecMoveSpeed.x);
     bool loose = false;
     for (int i = 0; i < 4 && !loose; ++i)
-        loose = suspension[i] < 1.0f && gSurfaceInfos.GetAdhesionGroup(surface[i * 0x2c]) == 4;
+        loose = suspension[i] < 1.0f && gSurfaceInfos.GetAdhesionGroup(surface[i * 0x2c]) == CSurfaceEntry::ADHESION_SAND;
     if (loose) {
         CVector& at = m_matrix->at;
         float along = at.y * moveSpeed.y + moveSpeed.x * at.x + at.z * moveSpeed.z;

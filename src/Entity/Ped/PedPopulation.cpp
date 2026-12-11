@@ -15,7 +15,6 @@
 #include "Automobile.h"
 #include "Automobile.h"
 #include <windows.h>
-#include "DraftArg.h"
 #include "CivilianPed.h"
 #include "EmergencyPed.h"
 #include "CopPed.h"
@@ -719,7 +718,7 @@ bool Func_62ee90(CVector* p) {
     CEntity* hit = 0;
     ProcessVerticalLine(&probe, zStop, &cp, &hit, 1, 0, 0, 0, 0, 0, 0);
     if (hit)
-        return gSurfaceInfos.Func_576f70(cp.surfaceB) != 0;
+        return gSurfaceInfos.IsSkateable(cp.surfaceB);
     return false;
 }
 
@@ -1889,7 +1888,7 @@ void Func_6319b0(CVector* param_1) {
             int type = ((CPedModelInfo*)d)->m_nPedType;
             // area 0: the 0x62e100 result decides; otherwise only the type range counts
             bool test = (gCurrArea == 0) ? Func_62e100(s) : ((unsigned)(type - 6) > 0x10u);
-            if (test && (g_d0d074 < 0.10000000149011612 || (type != 0x26 && type != 0x27))) {
+            if (test && (g_d0d074 < 0.12 || (type != 0x26 && type != 0x27))) {
                 slot = s;
                 found = true;
             }
@@ -2330,7 +2329,7 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
             ProcessVerticalLine(&probe, zStop, &cp, &hit, 1, 0, 0, 0, 0, 0, 0);
             if (hit) {
                 unsigned char surf = cp.surfaceB;
-                bool sand = gSurfaceInfos.Func_576ef0(surf) || surf == 0x22 || surf == 0xa0 || gCheatActive[41];
+                bool sand = gSurfaceInfos.IsBeach(surf) || surf == 0x22 || surf == 0xa0 || gCheatActive[41];
                 if (sand && (IsSunbathingWeather() || gCheatActive[41])) {
                     bool clear = true;
                     CEntity* near_[2] = {0, 0};

@@ -5,7 +5,6 @@
 #include "WaterLevel.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
-#include "DraftArg.h"
 #include "Camera.h"
 #include "Vehicle.h"
 #include "Ped.h"
@@ -877,7 +876,7 @@ void Func_722df0(float p1, int p2, float p3, float p4, float p5, int p6, float p
                 CIm3DVertex* v = &gTempVerts[vi];
                 v->pos.x = gWaterRandU + gWaterRandWobble * cellXBase;
                 v->pos.y = gWaterRandWobble * (float)baseYi + gWaterRandV;
-                v->pos.z = wx + (float)0.10000000149011612;
+                v->pos.z = wx + (float)0.12;
                 unsigned c = (unsigned)(int)(gFarLayerColourScale * wz) & 0xff;
                 v->color = ((c | 0xffffff00u) << 8 | c) << 8 | c;
             }

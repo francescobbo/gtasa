@@ -11,7 +11,6 @@ struct tVolumeFade {            // 0x20 bytes
     float delta;                // +0xc
     float current;              // +0x10
     unsigned char stopAtEnd;    // +0x14
-    char pad_15;
     unsigned short duration; // +0x16 ms
     int state;               // +0x18: 0 free, 1 running, 2 cancelled
     unsigned startTime;      // +0x1c

@@ -7,7 +7,6 @@
 #include "tasks/TaskComplexSeekEntityXYOffset.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
-#include "DraftArg.h"
 #include "IkMgr.h"
 #include "TaskManager.h"
 #include "EventGroup.h"

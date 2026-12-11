@@ -1,3 +1,4 @@
+#include "AETwinLoopSoundEntity.h"
 #include "AEAudioUtility.h"
 #include "AEUserTracks.h"
 // Unit row 0x4fe3e2-0x4fef00 (no RTTI; after CAEStreamingDecoder): the streaming thread object and the

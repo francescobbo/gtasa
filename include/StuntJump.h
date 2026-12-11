@@ -12,7 +12,6 @@ struct CStuntJump {
     int reward;       // +0x3c
     bool done;        // +0x40
     bool found;       // +0x41
-    char pad_42[2];
 };
 typedef char CStuntJump_size_check[sizeof(CStuntJump) == 0x44 || sizeof(void*) != 4 ? 1 : -1];
 

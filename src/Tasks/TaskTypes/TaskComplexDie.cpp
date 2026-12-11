@@ -8,7 +8,6 @@
 #include "PedIntelligence.h"
 #include "PlayerPed.h"
 #include "PlayerInfo.h"
-#include "AEAudioEntity.h"
 #include "AEAudioPlatform.h"
 
 // This unit inlines the ctor (0x652200 is its out-of-line copy, in another unit): it saw an inline definition.
