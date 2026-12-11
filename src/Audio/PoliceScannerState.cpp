@@ -1,4 +1,5 @@
-// Boundary: unproven: the original calls 0x5d4b30 from 0x5d4b60 (CAudioEngine::Initialise); it is a separate object from AudioInitialise.cpp (found by inlining trial).
+// Original ownership is unresolved. Keep separate from AudioInitialise.cpp:
+// combining them inlines this helper and removes the native call at 0x5d4d1d.
 #include "AEPoliceScannerState.h"
 
 // 0x5d4b30

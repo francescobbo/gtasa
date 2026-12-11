@@ -2094,7 +2094,7 @@ void CCamera::Func_5197b0(CEntity* p, CVector* a, CVector* b, bool noBlend) {
     }
     if (!noBlend) {
         float diff = target - this->m_fDuckCamMotionFactor;
-        float ts = (float)(gTimeStep * 0.12);
+        float ts = (float)(gTimeStep * (double)0.1f);
         this->m_fDuckCamMotionFactor += diff * ts;
     }
     if (a)

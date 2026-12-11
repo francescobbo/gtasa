@@ -2330,6 +2330,11 @@ void CPed::DetachFromEntity() {
     return;
 }
 
+// Inline audio member destructors: this unit emits their out-of-line copies for
+// CPed's lifetime/exception cleanup, while normal member teardown is inlined.
+// 0x5fa920 target: ??1CAEPedAudioEntity@@QAE@XZ
+// 0x5fa9e0 target: ??1CAEPedWeaponAudioEntity@@QAE@XZ
+
 // 0x6044a0
 CPed::CPed(int pedType) : m_fAnimMovingShiftLocalX(0.0f), m_fAnimMovingShiftLocalY(0.0f), m_acquaintance(), m_pedIK(this), m_fHealth(100.0f), m_fMaxHealth(100.0f), m_fArmour(0.0f), m_pedType(pedType) {
     m_physicalFlags |= 0x10000010;
@@ -2454,7 +2459,7 @@ float g_9450a0 = 0.0004f; // 0x9450a0
 // 0x89ba70 target: ??__Eg_c96710@@YAXXZ
 float g_c96710 = g_9450a0 * 10.0; // 0xc96710
 
-// the members (weapons, audio entities) have no dtors of their own here; their teardown is written out
+// The compiler inlines the audio member destructors into this teardown.
 // 0x604a80
 CPed::~CPed() {
     RecordPedDeleted(this);

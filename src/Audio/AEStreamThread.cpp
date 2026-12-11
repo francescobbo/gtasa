@@ -1,8 +1,6 @@
-#include "AETwinLoopSoundEntity.h"
 #include "AEAudioUtility.h"
 #include "AEUserTracks.h"
-// Unit row 0x4fe3e2-0x4fef00 (no RTTI; after CAEStreamingDecoder): the streaming thread object and the
-// stream XOR key (CStreamXorTransform).
+// Streaming thread run 0x4fe3f0-0x4fec30 (no RTTI; after CAEStreamingDecoder).
 #include <windows.h>
 #include "App.h"
 #include <mmsystem.h>
@@ -10,7 +8,6 @@
 #include "AEAudioChannel.h"
 #include "AEStreamingDecoder.h"
 #include "AEVorbisDecoder.h"
-#include "StreamXorTransform.h"
 #include "AEAudioEntity.h"
 #include "AESound.h"
 #include "AEStreamThread.h"
@@ -215,87 +212,4 @@ bool CAEStreamThread::Initialise(CAEStreamingChannel* ch) {
     m_pMp3TrackLoader = new CAEMP3TrackLoader;
     m_pMp3TrackLoader->Initialise();
     return m_bActive;
-}
-
-// Key = a fixed 16-byte table, byte i XORed with i.
-// 0x4fec30
-void CStreamXorTransform::InitKey() {
-    unsigned char key[16] = {0xea, 0x3b, 0xc6, 0xa2, 0x9e, 0xad, 0x12, 0xf4,
-                             0x40, 0xb9, 0xdd, 0x28, 0x91, 0xe5, 0xf1, 0xfe};
-    for (int i = 0; i < 16; i++)
-        m_key[i] = key[i] ^ i;
-}
-
-// buf[i] ^= key[(pos + i) % 16].
-// 0x4fec80
-void CStreamXorTransform::Apply(void* buf, unsigned size, unsigned pos) {
-    unsigned char* p = (unsigned char*)buf;
-    for (unsigned i = 0; i < size; i++)
-        p[i] ^= m_key[(pos + i) % 16];
-}
-
-// 0x4fecb0
-void CAETwinLoopSoundEntity::Initialise(short bank, short soundA, short soundB, CAEAudioEntity* parent,
-                                        unsigned short swapTimeMin, unsigned short swapTimeMax, short playPercentageA,
-                                        short playPercentageB) {
-    m_BankSlot = bank;
-    m_SoundIDs[0] = soundA;
-    m_SoundIDs[1] = soundB;
-    m_AudioEntity = parent;
-    m_SwapTimeMin = swapTimeMin;
-    m_SwapTimeMax = swapTimeMax;
-    m_SoundsLengths[0] = -1;
-    m_SoundsLengths[1] = -1;
-    m_Sounds[0] = 0;
-    m_Sounds[1] = 0;
-    m_SoundPlayPercentages[0] = playPercentageA;
-    m_IsPlayingFirstSound = true;
-    m_SoundPlayPercentages[1] = playPercentageB;
-    m_IsInUse = 1;
-}
-
-// 0x4fed40
-void CAETwinLoopSoundEntity::StopSound() {
-    if (m_Sounds[0])
-        m_Sounds[0]->StopSound();
-    if (m_Sounds[1])
-        m_Sounds[1]->StopSound();
-}
-
-// 0x4fed70
-void CAETwinLoopSoundEntity::StopSoundAndForget() {
-    if (m_Sounds[0]) {
-        m_Sounds[0]->StopSoundAndForget();
-        m_Sounds[0] = 0;
-    }
-    if (m_Sounds[1]) {
-        m_Sounds[1]->StopSoundAndForget();
-        m_Sounds[1] = 0;
-    }
-    m_IsInUse = 0;
-}
-
-// the position of both sounds, the volume of the one playing, the speed of both
-// 0x4fedc0
-void CAETwinLoopSoundEntity::UpdateTwinLoopSound(CVector pos, float volume, float speed) {
-    if (m_Sounds[0]) {
-        m_Sounds[0]->SetPosition(pos);
-        if (m_IsPlayingFirstSound)
-            m_Sounds[0]->m_Volume = volume;
-        m_Sounds[0]->m_Speed = speed;
-    }
-    if (m_Sounds[1]) {
-        m_Sounds[1]->SetPosition(pos);
-        if (!m_IsPlayingFirstSound)
-            m_Sounds[1]->m_Volume = volume;
-        m_Sounds[1]->m_Speed = speed;
-    }
-}
-
-// 0x4fee60
-void CAETwinLoopSoundEntity::SetEmittedVolume(float volume) {
-    if (m_Sounds[0] && m_IsPlayingFirstSound)
-        m_Sounds[0]->m_Volume = volume;
-    if (m_Sounds[1] && !m_IsPlayingFirstSound)
-        m_Sounds[1]->m_Volume = volume;
 }

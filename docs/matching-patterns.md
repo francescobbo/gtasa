@@ -21,6 +21,11 @@ pattern was proven.
   original (e.g. `CTaskSimpleNone` 0x468440: callers call the base ctor 0x639a10 and store the
   vtable), define it inline in the header and annotate the out-of-line copy with `target:`.
   That one change raised ~25 functions (3 to MATCH).
+- **Inline member destructors can need out-of-line EH copies**: empty inline bodies for
+  `CAEPedAudioEntity` and `CAEPedWeaponAudioEntity` naturally make Ped.cpp emit the 91-byte
+  0x5fa920 and 14-byte 0x5fa9e0 copies. The constructor/destructor unwind funclets reference
+  them even though normal CPed teardown inlines the member destruction. Put `target:`
+  annotations in the emitting unit; a separate helper `.cpp` or forced call is unnecessary.
 - **Float-widened double constants**: a QWORD constant whose bytes end like `000000a09999c93f` is a
   float value widened to double: write `(double)0.2f`, not `0.2` (`0x501a40`, `0x70be30`).
   relocs.py reports these as `constant ... differ`.
@@ -298,6 +303,27 @@ pattern was proven.
 - **Branch layout:** `if (ok) {...} else {...}` vs early return changes block order; nested
   success-ifs merge all failure returns into one block (`0x512720`, `0x512870`).
 - Equivalent `if`/ternary/early-return spellings can each give different layouts – script variants.
+- **Two identical cold return blocks with their register pairs swapped = a scratch-cursor rotation.**
+  `GetReverbEnvironmentAndDepth` (`0x4e2320`) had the pause tails at `edx/eax` and `ecx/edx` exchanged:
+  `c2.py regmap` named it (`swap: t173 <-> t175`, both `scratch pick 10..13`) and `c2scope scratch --phase`
+  showed block 14 at phase -1 and block 15 at +1 with block order fully aligned. The goto-based
+  `else goto none;` with an unset `audioZone` and `if (audioZone != -1) goto found;` was the cause.
+  Writing it gotoless with `short audioZone = -1;`, a plain `if (audioZone == -1)`, and one table tail
+  (`0x4e2320`: MATCH) put the scratch picks back in phase. Shape/block order can match while this is wrong.
+- **Write the guard in the direction that makes the short `return` the fall-through.** `GetDirectionalMikeAttenuation`
+  (`0x4e2280`): `if (rearLimit < forward) { compute; return x; } return max;` put the compute block in the
+  fall-through and jumped to `max` (`test ah,5; jp`). `if (rearLimit >= forward) return max; <compute>;`
+  emits `test ah,1; jne compute` with `max` fall-through, as the original. The compute path also rounds its
+  ratio through a named `float` (`float ratio = (a-b)/(a-c); return ratio * scale;`), giving the original's
+  `fstp [var]; fld [var]` between the divide and the multiply; inline division keeps x87 precision.
+- **A ternary materialises a clamped value on both paths; an `if` keeps it in `st(0)`.**
+  `GetDopplerRelativeFrequency` (`0x4e2110`) was 99.2% (only the two branch-displacement bytes differed):
+  the no-clamp arm of `if (35.0 < rs) rs = 35.0f; return 340.0/(rs+340.0);` jumped past the
+  `fstp [var]; fld [var]` store/reload that the clamp arm used, because `rs` stayed live in `st(0)`.
+  Writing it as `float clamped = 35.0 < rs ? 35.0f : rs; return 340.0/(clamped+340.0);` forces the value
+  through memory on both paths, so both arms merge at the store. Same for the negative arm. When the two
+  arms' code is identical and only a `jcc` target differs by 5–6 bytes, suspect a value kept in x87 on one
+  arm and stored on the other.
 - **A jump table that lands inside another case's code is the compiler sharing identical tails, not a
   shared source block.** `CVehicle::ProcessOpenDoor` (`0x70fa00`, 14% -> MATCH): each case was written out
   in full (load the two timings, test, compute, call), and cases that end in the same instructions jump
@@ -444,6 +470,13 @@ pattern was proven.
   `delete[] p` / `operator delete[](p)` to `??3` (0x8534bd); the original's `delete[]` calls the
   `??_V` thunk 0x8533b5. Pool.h includes `<new>` for this; a few pools use scalar delete
   (`PoolFreesScalar<T>`).
+- **Generated COMDAT copies can differ in relocation targets despite identical bytes**:
+  CAESoundChannelSlot's 81-byte vector deleting destructor uses scalar delete in
+  AESoundManager.cpp but array delete in AudioInitialise.cpp, depending on `<new>`
+  visibility. Verify the final map's selected object as well as the annotated
+  owner's MATCH/relocs. Strong duplicate localization does not cover select-any
+  copies; the executable builder now explicitly selects uniquely annotated owners
+  and verifies their linked bodies and map ownership.
 - **A call result spilled to a temp before the other arguments** (`fstp [ebp-x]`, constant loads, then
   `fld [ebp-x]`): pass it through an inline pass-through function (`AngleArg_679`, `0x679a30`).
 - **Switch return-block order:** In `0x70e070`, listing the cases in the order of their original

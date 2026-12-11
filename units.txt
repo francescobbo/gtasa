@@ -131,15 +131,19 @@
 004ddd20 004e0e80     92  wip   Animation/AnimBlendAggregate.cpp  see the first row
 004e0e80 004e1ae0     11  wip   Audio/Managers/AEAmbienceTrackManager.cpp  shared 0x2c layout; ambience state machine; 0x4e1ad0 hardware helper remains in AEAudioHardware.cpp
 004e1ae0 004e20f2     17  wip   Audio/Hardware/AEAudioChannel.cpp  CAEAudioChannel (14/17; SDK interfaces, current/original frequency, shared 0x60 layout; Steam virtual SetVolume slot 8)
-004e20f2 004e4ae0     97  wip   Audio/Hardware/AEAudioHardware.cpp  hardware/environment/utility/collision emissions; 79/106 incl 9 outside-range emissions; shared 0x1014 hardware layout, 10 previously unannotated helpers named
-004e4ae0 004e66e0     14  wip   Audio/Entities/AECollisionAudioEntity.cpp  named collision slots, surface table and collision-model fields; shared 0x1978 layout; provisional end
+004e20f2 004e2110      1  wip   Audio/Entities/AEAudioEntity.cpp  base audio callback at 4e2100 MATCH; inferred object boundary
+004e2110 004e2710      6  wip   Audio/AEAudioEnvironment.cpp  doppler, attenuation, reverb and listener-space positions; 5/6 MATCH; inferred object boundary
+004e2710 004e4240     63  wip   Audio/Hardware/AEAudioHardware.cpp  hardware and inline helper emissions; 75/82 annotations MATCH including out-of-range emissions; shared 0x1014 layout; provisional bounds
+004e4240 004e46e0     12  wip   Audio/AEAudioUtility.cpp  random/interpolation/time/format conversion helpers; 12/12 MATCH; duplicate conversions retained; inferred object boundary
+004e46e0 004e4790     10  wip   Audio/Hardware/AEAudioHardware.cpp  sound/entity accessor emission fragment; original emitting unit unresolved
+004e4790 004e66e0     19  wip   Audio/Entities/AECollisionAudioEntity.cpp  19 main functions + 5 initializer/shutdown emissions MATCH, relocations verified; named collision slots, surface table and collision-model fields; shared 0x1978 layout; provisional end
 004e66e0 004e6b10     10  wip   Audio/Managers/AECutsceneTrackManager.cpp  cutscene/beat track playback; shared 0x30 layout; provisional boundary
 004e6b10 004e7140     31  done  Audio/Loaders/AEDataStream.cpp  CAEDataStream; all 33 annotated emissions MATCH; setter copies at 0x4eb6a0-0x4eb6c0 belong to AEMP3TrackLoader.cpp; relocations audited (2026-12-04; SDK/CRT targets checked separately)
 004e7140 004e7670      5  wip   Audio/Entities/AEDoorAudioEntity.cpp  door events and callback; 0x4e7140 unreferenced lea helper unwritten, owner unresolved
 004e7670 004e7a40      2  wip   Audio/Entities/AEExplosionAudioEntity.cpp  explosion callback and event; exact double pitch multiplier restored; provisional boundary
-004e7a40 004e7fd0      7  wip   Audio/Entities/AEFireAudioEntity.cpp  fire/water sounds; emitted CAESound setter 0x4e7a40 lives in AESound.cpp; provisional start
-004e7fd0 004e9a90      7  wip   Audio/Entities/AEFrontendAudioEntity.cpp  frontend events/state/callback and inline sound/entity helpers; provisional start
-004e9a90 004ea760      5  wip   Audio/Entities/AEGlobalWeaponAudioEntity.cpp  ambient gunfire and global weapon events; RTTI + reference class
+004e7a40 004e7fd0      7  wip   Audio/Entities/AEFireAudioEntity.cpp  fire/water sounds; inline CAESound::SetSpeedVariance copy emitted here; provisional start
+004e7fd0 004e9a60      5  wip   Audio/Entities/AEFrontendAudioEntity.cpp  frontend events/state/callback; also holds the CEntity::SetType copy at 4e9a70 pending provenance; provisional start
+004e9a60 004ea760      7  wip   Audio/Entities/AEGlobalWeaponAudioEntity.cpp  ambient gunfire and global weapon events; inline sound setter at 4e9a60; CEntity::SetType copy 4e9a70 remains in frontend pending provenance; provisional start
 004ea760 004eb6a0     21  wip   Audio/Loaders/AEMP3BankLoader.cpp  typed bank/slot/sample/request records and buffer pointer; real lifecycle; CAEBankLoader base methods emitted here
 004eb6a0 004ebb80     11  wip   Audio/Loaders/AEMP3TrackLoader.cpp  typed track/pack records and stream construction; real lifecycle; 7/11 MATCH incl 3 out-of-line CAEDataStream setters at start
 004ebb80 004ee150     18  wip   Audio/Entities/AEPedAudioEntity.cpp  ped audio, callback, jetpack and loops; typed ped and sound pointers; provisional end
@@ -156,10 +160,11 @@
 004fd1c0 004fe331     25  wip   Audio/Hardware/AEStreamingChannel.cpp  CAEStreamingChannel (13/25; named decoder/EQ/state fields in AEAudioChannel.h; SDK parametric EQ, PAUSED/READY states)
 004fe331 004fe340      0  ?     unit_4fe331
 004fe340 004fe3e2      3  done  Audio/Loaders/AEStreamingDecoder.cpp  CAEStreamingDecoder  (3/3 matched; file name inferred; slot 8 0x4f2a70 lives elsewhere); relocations audited (2026-12-04; SDK/CRT targets checked separately)
-004fe3e2 004fef00     21  wip   Audio/AEStreamThread.cpp  (7 annotated, 4 MATCH; CStreamThread + CStreamXorTransform key); stream-thread shutdown; bulk: 2 written, compiles
-004fef00 004ff2d9      6  wip   Audio/Entities/AETwinLoopSoundEntity.cpp  CAETwinLoopSoundEntity; bulk: 1 written, compiles
+004fe3e2 004fec30     15  wip   Audio/AEStreamThread.cpp  streaming thread; 13/15 MATCH; XOR and twin-loop runs extracted; provisional boundary
+004fec30 004fecb0      2  wip   Audio/Loaders/StreamXorTransform.cpp  16-byte XOR transform; 2/2 MATCH; name and object boundary inferred; ctor/dtor emissions remain in AEDataStream.cpp
+004fecb0 004ff2d9     11  wip   Audio/Entities/AETwinLoopSoundEntity.cpp  CAETwinLoopSoundEntity; 11/11 MATCH; five preceding methods regrouped with the existing run; provisional start
 004ff2d9 005004c0     45  wip   Audio/AEUserTracks.cpp  user-track scan/load/selection and pointer-width entry vector; scan file routing, record writes and ownership restored; provisional end
-005004c0 0050dfa0    107  wip   Audio/Entities/AEVehicleAudioEntity.cpp  132/155 annotated MATCH (+41/-0 campaign); scoped relocations clean; faithful train/controller repairs remain non-MATCH; original object ownership unresolved
+005004c0 0050dfa0    107  wip   Audio/Entities/AEVehicleAudioEntity.cpp  135/155 annotated MATCH; scoped relocations clean; vehicle event, train and controller reconstruction updated; original object ownership unresolved
 0050dfa0 0050e040      4  wip   Audio/AudioMemoryHooks.cpp  zeroing RenderWare-backed allocation callbacks; host library unidentified
 0050e040 0050e3c5     15  done  Audio/Loaders/AEVorbisDecoder.cpp  CAEVorbisDecoder  (15/15; Initialise via zero aggregate); relocations audited (2026-12-04; SDK/CRT targets checked separately)
 0050e3c5 0050e3e0      1  ?     unit_50e3c5  (0x50e3d0 `ret 8` unreferenced = bytes of CAEAudioEntity virtual 0x4e2100; probably next unit)
@@ -278,9 +283,9 @@
 005cd100 005cddb0     56  wip   Collision/ColAccel.cpp  (42 annotated) col accel cache + trivial functions; start: low objmap boundary; trace: 0 hit, not ours
 005cddb0 005d4090     53  wip   FileLoader [src/streaming/FileLoader.cpp]  (36 annotated; unproven: the data-file loaders) data file loading; start: low objmap boundary (behaviour agrees); trace: 0 hit, not ours
 005d4090 005d46e0      7  wip   Audio/AudioInitialise.cpp  audio startup and emitted initializers; class owners named; high start, provisional end
-005d46e0 005d4700      1  wip   Audio/PedAudioBanks.cpp  LoadPedAudioBanks (MATCH); boundary: the original calls it from CAudioEngine::Initialise 0x5d4b60, a separate object (inlining trial)
+005d46e0 005d4700      1  wip   Audio/PedAudioBanks.cpp  LoadPedAudioBanks (MATCH); combining with startup removes native call at 5d4cd6; original object ownership unresolved
 005d4700 005d4b30      5  wip   Audio/AudioInitialise.cpp  audio startup (continued): InitialisePedSpeechState, vehicle audio, frontend, mission and collision initialisers
-005d4b30 005d4b60      1  wip   Audio/PoliceScannerState.cpp  InitialisePoliceScannerState (MATCH); boundary: the original calls it from CAudioEngine::Initialise 0x5d4b60, a separate object (inlining trial)
+005d4b30 005d4b60      1  wip   Audio/PoliceScannerState.cpp  InitialisePoliceScannerState (MATCH); combining with startup removes native call at 5d4d1d; original object ownership unresolved
 005d4b60 005d4d60      1  wip   Audio/AudioInitialise.cpp  CAudioEngine::Initialise (continued from the row above; provisional end)
 005d4d60 005d7270     11  wip   Fx/FxProjectLoading.cpp  FX project/text curve loading extracted from the audio aggregate; provisional boundary
 005d7270 005d7360      2  done  Models/VehicleAnimGroup.cpp  CVehicleAnimGroup::CopyAnimGroup, InitAnimGroup. Boundary proved: operator= (0x5dab00) calls CopyAnimGroup and reloads `this`
@@ -304,7 +309,7 @@
 005fa2e7 005fa300      0  ?     unit_5fa2e7
 005fa300 005fa438      3  done  Entity/Ped/EmergencyPed.cpp  CEmergencyPed (RTTI); all 3 MATCH, ProcessControl 120 bytes; 17 targeted relocations verified
 005fa440 005fa8c0     22  wip   GangInfo [src/Entity/Ped/GangInfo.cpp]  (unproven: named by the dominant class CGangInfo; CPed::Func_5fa440 and the CParamBlock_5fa438 functions share the run); gang weapons, gang ped models, dynamic init of gGangs; slice3 bring-up (mostly behavioural)
-005fa920 005fa9e0      2  class CAEPedAudioEntity  AEPedAudioDtors [src/Audio/Entities/AEPedAudioDtors.cpp]  destructors of CAEPedAudioEntity and CAEPedWeaponAudioEntity
+005fa8d0 005fa9f0      5  wip   Entity/Ped/Ped.cpp  inline-header emission fragment, not a separate object: audio member destructor copies 5fa920/5fa9e0 emitted by CPed cleanup (both MATCH); constructor/getter entries remain unannotated
 005faa00 005fc40e     69  wip   Entity/Ped/PedMethods.cpp  (46 annotated) CEventSoundQuiet and walk animation speed; slice3 bring-up (mostly behavioural)
 005fc40e 005fe210     10  wip   PedMovement [src/Entity/Ped/PedMovement.cpp]  (3 annotated); slice3 bring-up (mostly behavioural)
 005fe210 00605a20     69  class CPed  CPed [src/Entity/Ped/Ped.cpp]  (36 annotated); slice3 bring-up (mostly behavioural): 0x5ff2b0/0x5ff490 static (foot position in esi in the original); five additional pedestrian methods match; weapon slots and head-clump attachment helpers match; CPed 47 fields renamed from corroborated reference/behaviour, affected code/data unchanged; base79c and derived cop/player tails separated; pool keeps raw cop-sized storage

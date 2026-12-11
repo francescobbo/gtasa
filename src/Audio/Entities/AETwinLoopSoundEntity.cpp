@@ -3,11 +3,77 @@
 #include "AEAudioGameState.h"
 #include "AEAudioData.h"
 #include "AESoundManager.h"
-// units.txt row 0x4fef00-0x4ff2d9: CAETwinLoopSoundEntity (RTTI) - two looped sounds of one bank slot
-// that alternate at random times. Fields by offset (include/AEAudioEntity.h).
+// CAETwinLoopSoundEntity (RTTI): two looped sounds of one bank slot
+// that alternate at random times. Layout in AETwinLoopSoundEntity.h.
 #include "AEAudioEntity.h"
 #include "AESound.h"
 #include "Timer.h"
+
+// 0x4fecb0
+void CAETwinLoopSoundEntity::Initialise(short bank, short soundA, short soundB, CAEAudioEntity* parent,
+                                        unsigned short swapTimeMin, unsigned short swapTimeMax, short playPercentageA,
+                                        short playPercentageB) {
+    m_BankSlot = bank;
+    m_SoundIDs[0] = soundA;
+    m_SoundIDs[1] = soundB;
+    m_AudioEntity = parent;
+    m_SwapTimeMin = swapTimeMin;
+    m_SwapTimeMax = swapTimeMax;
+    m_SoundsLengths[0] = -1;
+    m_SoundsLengths[1] = -1;
+    m_Sounds[0] = 0;
+    m_Sounds[1] = 0;
+    m_SoundPlayPercentages[0] = playPercentageA;
+    m_IsPlayingFirstSound = true;
+    m_SoundPlayPercentages[1] = playPercentageB;
+    m_IsInUse = 1;
+}
+
+// 0x4fed40
+void CAETwinLoopSoundEntity::StopSound() {
+    if (m_Sounds[0])
+        m_Sounds[0]->StopSound();
+    if (m_Sounds[1])
+        m_Sounds[1]->StopSound();
+}
+
+// 0x4fed70
+void CAETwinLoopSoundEntity::StopSoundAndForget() {
+    if (m_Sounds[0]) {
+        m_Sounds[0]->StopSoundAndForget();
+        m_Sounds[0] = 0;
+    }
+    if (m_Sounds[1]) {
+        m_Sounds[1]->StopSoundAndForget();
+        m_Sounds[1] = 0;
+    }
+    m_IsInUse = 0;
+}
+
+// the position of both sounds, the volume of the one playing, the speed of both
+// 0x4fedc0
+void CAETwinLoopSoundEntity::UpdateTwinLoopSound(CVector pos, float volume, float speed) {
+    if (m_Sounds[0]) {
+        m_Sounds[0]->SetPosition(pos);
+        if (m_IsPlayingFirstSound)
+            m_Sounds[0]->m_Volume = volume;
+        m_Sounds[0]->m_Speed = speed;
+    }
+    if (m_Sounds[1]) {
+        m_Sounds[1]->SetPosition(pos);
+        if (!m_IsPlayingFirstSound)
+            m_Sounds[1]->m_Volume = volume;
+        m_Sounds[1]->m_Speed = speed;
+    }
+}
+
+// 0x4fee60
+void CAETwinLoopSoundEntity::SetEmittedVolume(float volume) {
+    if (m_Sounds[0] && m_IsPlayingFirstSound)
+        m_Sounds[0]->m_Volume = volume;
+    if (m_Sounds[1] && !m_IsPlayingFirstSound)
+        m_Sounds[1]->m_Volume = volume;
+}
 
 // 0x4fef00
 CAETwinLoopSoundEntity::CAETwinLoopSoundEntity(short bank, short soundA, short soundB, CAEAudioEntity* parent,

@@ -893,10 +893,6 @@ void CAEPedAudioEntity::Func_4edce0() {
 // 0x899f10 target: ??__Eg_bf09d4@@YAXXZ
 float g_bf09d4 = g_91e7b8 * 10.0; // 0xbf09d4
 
-// a speech slot reset (+0xc, +0xe, +0x14, +0x16 to -1, the rest cleared)
-
-// 0x4ee160
-CAEPedSpeechSlot::~CAEPedSpeechSlot() {}
 
 // the base audio entity's destructor body (vtable, then its sound at +0x8); unreferenced copy
 

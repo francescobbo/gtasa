@@ -1638,6 +1638,9 @@ void CAEPedSpeechAudioEntity::Initialise(CPed* ped) {
 // 0x4f1c60
 bool CAEPedSpeechAudioEntity::CanPedHoldConversation() { return CanPedSayGlobalContext(0xa9); }
 
+// 0x4ee160
+CAEPedSpeechSlot::~CAEPedSpeechSlot() {}
+
 // 0x4ee170
 void CAEPedSpeechSlot::Reset() {
     Status = 0;

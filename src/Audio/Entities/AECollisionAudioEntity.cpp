@@ -182,6 +182,107 @@ void CAECollisionAudioEntity::ReportCollision(CEntity* a, CEntity* b, unsigned c
     }
 }
 
+// 0x4e4790
+void CAECollisionAudioEntity::InitialisePostLoading() {
+    AEAudioHardware.LoadSoundBank(0x27, 2);
+    AEAudioHardware.LoadSoundBank(0x1b, 3);
+}
+
+// 0x4e47b0
+void CAECollisionAudioEntity::ReportGlassCollisionEvent(int ev, CVector* pos, int time) {
+    float speed = 1.0f;
+    short sfx;
+    switch (ev) {
+        case 0x7b:
+            sfx = 0x33;
+            break;
+        case 0x7c:
+            sfx = 0x44;
+            break;
+        case 0x7d:
+            sfx = 0x38;
+            speed = 0.75f;
+            break;
+        case 0x7e:
+            sfx = 0x38;
+            break;
+        case 0x7f:
+            sfx = RandomTrackIndex(15, 18);
+            break;
+        case 0x80:
+            sfx = RandomTrackIndex(15, 18);
+            speed = 0.56f;
+            break;
+        default:
+            return;
+    }
+    m_Sound.Initialise(2, sfx, this, *pos, (float)gFrontendVolumes[ev], 1.5f, speed, 1.0f,
+                       false, 0, 0.0f, 0);
+    if (time) {
+        m_Sound.m_Speed = 0.0f;
+        m_Sound.m_ClientVariable = (float)(gTimeMs + time);
+        m_Sound.m_Event = ev;
+        m_Sound.m_Flags = 4;
+    }
+    AESoundManager.RequestNewSound(&m_Sound);
+}
+
+// 0x4e48e0
+void CAECollisionAudioEntity::ReportWaterSplashAtPosition(CVector pos, float vol) {
+    if (!AEAudioHardware.IsSoundBankLoaded(0x27, 2)) {
+        if (!AudioEngine.IsLoadingTuneActive())
+            AEAudioHardware.LoadSoundBank(0x27, 2);
+        return;
+    }
+    vol = gFrontendVolumes[0x76] + vol;
+    m_Sound.Initialise(2, 0x43, this, pos, vol, 2.5f, 1.26f, 1.0f, false, 4, 0.0f, 0);
+    m_Sound.m_Event = 1;
+    AESoundManager.RequestNewSound(&m_Sound);
+    m_Sound.Initialise(2, 0x42, this, pos, vol, 2.5f, 0.0f, 1.0f, false, 4, 0.0f, 0);
+    m_Sound.m_Event = 2;
+    m_Sound.m_ClientVariable = (float)(gTimeMs + 166);
+    AESoundManager.RequestNewSound(&m_Sound);
+}
+
+// the collision sound slots (300 of 0x14 at +0x208, count at +0x204): finished ones (state 2) past
+// their time are freed (the sound stopped through 0x4fb700)
+// 0x4e4a20
+void CAECollisionAudioEntity::Service() {
+    unsigned now = gTimeMs;
+    tCollisionSound* entry = m_CollisionSoundList;
+    int n = 300;
+    do {
+        if (entry->Status == COLLISION_SOUND_LOOPING && now >= entry->LoopStopTimeMs) {
+            if (entry->Sound)
+                entry->Sound->StopSoundAndForget();
+            entry->EntityA = 0;
+            entry->EntityB = 0;
+            entry->SurfaceA = entry->SurfaceB = tCollisionSound::UNUSED_SURFACE;
+            entry->Sound = 0;
+            entry->Status = COLLISION_SOUND_INACTIVE;
+            m_NumActiveCollisionSounds--;
+        }
+        entry++;
+    } while (--n);
+}
+
+// every slot in state 2 is freed
+// 0x4e4a90
+void CAECollisionAudioEntity::Reset() {
+    for (int i = 0; i < 300; i++) {
+        if (m_CollisionSoundList[i].Status == COLLISION_SOUND_LOOPING) {
+            if (m_CollisionSoundList[i].Sound)
+                m_CollisionSoundList[i].Sound->StopSoundAndForget();
+            m_CollisionSoundList[i].EntityA = 0;
+            m_CollisionSoundList[i].EntityB = 0;
+            m_CollisionSoundList[i].SurfaceA = m_CollisionSoundList[i].SurfaceB = tCollisionSound::UNUSED_SURFACE;
+            m_CollisionSoundList[i].Sound = 0;
+            m_CollisionSoundList[i].Status = COLLISION_SOUND_INACTIVE;
+            m_NumActiveCollisionSounds--;
+        }
+    }
+}
+
 // (row 0x4e4ae0, CAECollisionAudioEntity's own) events 2, 3 and 0x80 change speed once their start time
 // (+0x10) has passed; any other but 1 frees its slot when it ends
 // 0x4e4ae0

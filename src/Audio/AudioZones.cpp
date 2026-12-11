@@ -116,7 +116,7 @@ void CAudioZones::Update(bool force, float x, float y, float z) {
 }
 
 tAudioZoneSphere gAudioSpheres_bfbfe0[3] = {}; // 0xbfbfe0
-tAudioZoneBox gAudioBoxes_bfb110[158] = {};    // 0xbfb110
+tAudioZoneBox gAudioBoxes_bfb110[158];         // 0xbfb110 (zero-initialized storage)
 int gNumAudioSpheres = 0;                      // 0xbfb108
 int gNumAudioBoxes = 0;                        // 0xbfb104
 int gActiveAudioSphereIndices[10] = {};        // 0xbfb0d4

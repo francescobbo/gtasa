@@ -79,7 +79,6 @@
 extern char gCheatActive[0x5c]; // 0x9e0c58
 extern char g_abbe21[6]; // 0xabbe21
 extern int gScrMisc_abf01c; // 0xabf01c
-C_PcSave gPcSave; // 0xca3da0
 unsigned short gNumLevelZones_c2eb08; // 0xc2eb08
 extern unsigned char g_ca8971; // 0xca8971
 extern unsigned char gGeneratorsForced; // 0xca8970

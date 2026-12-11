@@ -6,7 +6,7 @@ public:
     CStreamXorTransform() { InitKey(); }
     // 0x4e6bc0 target: ??1CStreamXorTransform@@QAE@XZ
     ~CStreamXorTransform() {}
-    void InitKey();                                     // 0x4fec30 (unit_4fe3e2)
-    void Apply(void* buf, unsigned size, unsigned pos); // 0x4fec80 (unit_4fe3e2)
+    void InitKey();                                     // 0x4fec30 (StreamXorTransform.cpp)
+    void Apply(void* buf, unsigned size, unsigned pos); // 0x4fec80 (StreamXorTransform.cpp)
     unsigned char m_key[16];
 };

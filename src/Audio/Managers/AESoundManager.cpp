@@ -52,8 +52,8 @@ static inline void GetSoundChannelPosition(CAESound* s, CVector* v) {
         *v = s->m_CurrPos;
 }
 
-// 0x4fae50
-CAESoundChannelSlot::~CAESoundChannelSlot() {}
+// Inline channel-slot destructor copy used by the vector deleting destructor.
+// 0x4fae50 target: ??1CAESoundChannelSlot@@QAE@XZ
 
 // 0x4fb2e0 target: ??_ECAESoundChannelSlot@@QAEPAXI@Z
 

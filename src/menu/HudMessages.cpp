@@ -1126,7 +1126,7 @@ void Func_596520() {
         gFistSprite[5].Func_757ee0(r, CRGBA(0xff, 0xff, 0xff, 0xff));
     }
     Font_736e90(0, 0);
-    FontSetScale(gScreenW / 640.0 * 0.3, gScreenH / 448.0 * 0.7);
+    FontSetScale(gScreenW / 640.0 * (double)0.3f, gScreenH / 448.0 * (double)0.7f);
     Font_736ef0(0);
     Font_736d80((float)gScreenW);
     Font_736e80(1);

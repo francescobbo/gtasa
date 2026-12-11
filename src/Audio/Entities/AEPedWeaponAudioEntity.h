@@ -12,7 +12,7 @@ public:
     // +0xa0 / +0xa4 are this class's: CAEGlobalWeaponAudioEntity keeps an entity pointer at +0xa0
     char m_bInitialised; // +0xa0
     CPed* m_ped;                // +0xa4 (set by 0x4f1d20)
-    ~CAEPedWeaponAudioEntity(); // 0x5fa9e0 (the CPed ctor's unwind calls it; its body is the base's)
+    ~CAEPedWeaponAudioEntity() {} // inline; CPed's cleanup emits the copy at 0x5fa9e0
     CAEPedWeaponAudioEntity() {
         m_bInitialised = 0;
         m_ped = 0;

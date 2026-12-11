@@ -76,6 +76,8 @@ bool Func_636de0() { return false; }
 // 0x636df0
 C_PcSave::C_PcSave() : error(0) {}
 
+C_PcSave gPcSave; // 0xca3da0
+
 // 0x636e00
 int* Func_636e00(int a0) { return &gSaveSlotState[a0]; }
 

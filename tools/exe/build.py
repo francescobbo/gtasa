@@ -7,12 +7,13 @@ Outputs in build/exe/: obj/*.obj, data.obj, stubs.obj, runtime.obj, gta.res, *.l
 gta-sa-decomp.exe/.map, symbols.tsv (stub records for ./next), build.log (warnings).
 """
 import bisect
-import collections, glob, os, re, shutil, struct, subprocess, sys
+import collections, glob, json, os, re, shutil, struct, subprocess, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import match, relocs  # noqa: E402
 from build_path import executable_build_dir  # noqa: E402
+from object_selection import select_comdats, order_initializers, verify_linked_layout, LNK_REMOVE  # noqa: E402
 
 ROOT = match.ROOT
 B = executable_build_dir(ROOT)
@@ -268,7 +269,8 @@ def compile_units(verbose):
 
 
 def obj_info(path):
-    data = open(path, "rb").read()
+    with open(path, "rb") as f:
+        data = f.read()
     secs, _ = match.coff(data)
     syms = relocs.obj_symbols(data)
     return data, secs, syms
@@ -479,7 +481,7 @@ def write_res(orig, path):
 # ---------------------------------------------------------------- symbol resolution
 
 
-def pin_data(objs, info, address_of, orig, defined, undefined):
+def pin_data(objs, info, address_of, orig):
     """Our data definitions with a known original address live at that address: a patched copy of the
     object turns each into an undefined external, which resolves to the label in the data blob like
     any other extern. So every unit (whatever name or type it uses for the address) and every blob
@@ -506,8 +508,6 @@ def pin_data(objs, info, address_of, orig, defined, undefined):
         for i in hits:
             struct.pack_into("<Ih", buf, symptr + i * 18 + 8, 0, 0)  # value 0, section UNDEF
             name = syms[i]["name"]
-            defined.discard(name)
-            undefined[name].add(obj)
             pinned.add(name)
         p = os.path.join(B, "pinned", os.path.basename(obj))
         open(p, "wb").write(buf)
@@ -635,16 +635,34 @@ def localize_duplicates(objs, info):
     return out
 
 
-def our_initializers(objs, info):
-    """original addresses of annotated compiler-generated initializers (??__E, static symbols): they
-    run from our objects' own .CRT$XCU, so the re-emitted table leaves their slot out."""
-    out = set()
-    for addr, src, target, prefix in annotations():
-        obj = dict(objs).get(src)
-        if obj and target and target.startswith("??__E") and any(
-                s["name"] == target and s["func"] and s["sec"] > 0 for s in info[obj][2].values()):
-            out.add(addr)
-    return out
+def symbol_usage(objects, info):
+    """Live definitions/references after section selection, including pinned externs."""
+    defined, undefined, rel32_used = set(), collections.defaultdict(set), set()
+    for obj in objects:
+        data, secs, syms = info[obj]
+        flags = relocs.sec_flags(data)
+        for sym in syms.values():
+            if sym["cls"] == 2 and sym["sec"] > 0 and not flags[sym["sec"] - 1] & LNK_REMOVE:
+                defined.add(sym["name"])
+            elif sym["cls"] == 2 and sym["sec"] == 0:
+                if sym["value"]:
+                    defined.add(sym["name"])  # COFF common definition
+                else:
+                    # LINK resolves even unreferenced UNDEF records. Pinning
+                    # creates these for globals with no code relocation too.
+                    undefined[sym["name"]].add(obj)
+        for sec, flag in zip(secs, flags):
+            if flag & LNK_REMOVE:
+                continue
+            for _, index, typ in sec["rels"]:
+                sym = syms[index]
+                if sym["cls"] == 2 and sym["sec"] == 0:
+                    undefined[sym["name"]].add(obj)
+                    if typ == REL32:
+                        rel32_used.add(sym["name"])
+    for name in defined:
+        undefined.pop(name, None)
+    return defined, undefined, rel32_used
 
 
 def our_functions(objs, info):
@@ -754,22 +772,6 @@ def main():
     orig = Orig()
     info = {obj: obj_info(obj) for _, obj in objs}
     info[rt_obj] = obj_info(rt_obj)
-    defined, undefined, rel32_used = set(), collections.defaultdict(set), set()
-    for obj, (data, secs, syms) in info.items():
-        for s in syms.values():
-            if s["cls"] == 2 and s["sec"] > 0:
-                defined.add(s["name"])
-        for sec in secs:
-            for va, si, typ in sec["rels"]:
-                s = syms[si]
-                if s["cls"] == 2 and s["sec"] == 0:
-                    undefined[s["name"]].add(obj)
-                    if typ == REL32:
-                        rel32_used.add(s["name"])
-    for name in list(undefined):
-        if name in defined:
-            del undefined[name]
-
     libs = {}
     for l in ["libcmt", "libcpmt", "oldnames"] + ORIG_LIBS + SDK_LIBS:
         p = find_lib(l)
@@ -780,11 +782,21 @@ def main():
     libsyms = set().union(*libs.values())
 
     ours, ours_by_name = our_functions(objs, info)
-    our_inits = our_initializers(objs, info)
     address_of = resolver(objs, info, orig)
-    objs, pinned = pin_data(objs, info, address_of, orig, defined, undefined)
+    objs, pinned = pin_data(objs, info, address_of, orig)
     objs = force_shims(objs, info, ours)
+    annotation_list = list(annotations())
+    objs, comdat_report = select_comdats(objs, info, annotation_list, os.path.join(B, "selected"), obj_info, warn)
     objs = localize_duplicates(objs, info)
+    native_inits = [orig.u32(a) for a in range(0x8a03b0, 0x8a0ad0, 4)]
+    objs, init_exports = order_initializers(objs, info, annotation_list, native_inits,
+                                          os.path.join(B, "initializers"), obj_info)
+    ours.update(init_exports)
+    ours_by_name.update((name, addr) for addr, name in init_exports.items())
+    defined, undefined, rel32_used = symbol_usage([o for _, o in objs] + [rt_obj], info)
+    with open(os.path.join(B, "comdat-selection.json"), "w") as f:
+        json.dump(comdat_report, f, indent=2)
+        f.write("\n")
     libcmt_hits = relocs.load_libcmt()
 
     # imports our code needs that no SDK lib has -> generated import libs
@@ -1031,20 +1043,21 @@ def main():
             co.reloc(n, off, ("sec", tn), DIR32)
             nrel["data -> data"] += 1
 
-    # original C++ initializers -> .CRT$XCU. Compiler-generated ones of ours (??__E) are already in
-    # our objects' .CRT$XCU; a hand-written initializer function of ours goes into the table itself.
+    # One game initializer table, in original order. Generated static functions have
+    # been exported and their object-local table entries removed above.
     inits, xcu_names = [], []
-    for a in range(0x8a03b0, 0x8a0ad0, 4):
-        f = orig.u32(a)
+    init_order = []
+    for f in native_inits:
         if not f or CRT[0] <= f < CRT[1]:
-            continue
-        if f in our_inits:
             continue
         if f not in ours:
             inits.append(f)
             xcu_names.append(f"Init_{f:x}")
-        elif not ours[f].startswith("??__E"):
+        else:
             xcu_names.append(ours[f])
+        init_order.append((f, xcu_names[-1]))
+    with open(os.path.join(B, "initializer-order.tsv"), "w") as f:
+        f.write("".join(f"{addr:08x}\t{name}\n" for addr, name in init_order))
     xcu = co.section(".CRT$XCU", bytes(4 * len(xcu_names)), 0x40300040)
     for i, nm in enumerate(xcu_names):
         co.reloc(xcu, 4 * i, nm, DIR32)
@@ -1231,6 +1244,11 @@ def main():
         print(f"  ({len(WARN) - len(shown)} more in build/exe/build.log)")
     if (r.returncode and not forced) or not os.path.exists(out):
         sys.exit("link failed")
+    verification = verify_linked_layout(out, os.path.splitext(out)[0] + ".map", comdat_report, init_order)
+    with open(os.path.join(B, "layout-verification.json"), "w") as f:
+        json.dump(verification, f, indent=2)
+        f.write("\n")
+    print(f"verified {verification['canonical_comdats']} COMDAT owners and {verification['initializer_entries']} initializer entries")
     print("ok", out)
 
 

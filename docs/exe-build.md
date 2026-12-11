@@ -261,18 +261,31 @@ the blob (the original's), not from our source.
 | `0x8a03ac–0x8a0b10` | `.CRT$XC*`/`XI*`/`XP*`/`XT*` tables | libcmt has its own; the game's C++ initializers are re-emitted (below) |
 | `0x9128ec–0x913ce0` | import directory, ILTs, hint/name table, DLL names | linker-made |
 
+### Function COMDAT selection
+
+Select-any function COMDATs with one annotated owner keep that owner's definition.
+The builder discards other copies and their associated sections, changing their
+external definitions to references to the retained copy. Ambiguous owners are
+reported and left unchanged. Strong duplicate definitions still use the existing
+localization path. `comdat-selection.json` records selections; after linking, the
+builder checks the map's owner and the retained body against its object code
+(relocation fields excluded). This prevents a matching annotated destructor from
+being replaced by a different generated wrapper at link time.
+
 ### Static initializers
 
 The original `.CRT$XCU` table (`0x8a03b0–0x8a0ad0`, 456 entries, all in
 `0x898fa0–0x89d130`, i.e. `.text$yc` after the EH funclets) is re-emitted as `.CRT$XCU` in `data.obj`, so libcmt's `_cinit`
 runs them in the original order. Entries we haven't implemented point to `Init_<addr>` stubs
 that log `SKIPINIT` and **return** (they are `void f(void)`), so the run reaches `WinMain`.
-Our own units' initializers (compiler-generated `??__E…`, static symbols) run from our objects'
-`.CRT$XCU`, before the original ones (link order), and stop at missing functions like any other
-code; an annotated `??__E` takes its slot out of the re-emitted table (no `Init_` stub, not counted
-as skipped). An initializer written by
-hand as a plain annotated function (not `??__E…`, e.g. the HUD colours `0x89b1a0`) is put into the
-re-emitted table at its original slot (it used to be dropped and never ran).
+Compiler-generated `??__E…` functions are exported as `GtaInit_<addr>` in patched
+objects. Their object-local `.CRT$XCU` contributions are removed, and each function
+is placed in the reconstructed table at its original slot. Hand-written annotated
+initializers use the same table. Unmapped generated initializers fail the build:
+they must be identified or eliminated at source rather than run at an arbitrary
+early position. `initializer-order.tsv` records the ordered original addresses and
+linked symbols. Post-link verification checks every pointer, table size and order;
+`layout-verification.json` records the result. No game execution is needed for this check.
 
 ### Compile failures
 
@@ -296,7 +309,6 @@ not start the game.
   data (relocation analysis of libcmt objects against the CRT functions in libcmt_hits.txt).
 - **Skipped initializers leave globals zero** (vtable pointers of global objects included). A
   later crash on such a global means: implement its initializer (`grep SKIPINIT` in the log).
-- Order of our initializers vs. the original ones differs (ours run first).
 - EBP walk: frame-less (FPO) functions on the stack (CRT `_initterm`, platform layer) are
   skipped or shown wrong.
 - A stdcall function imported by name from a generated import lib would keep its `@N`

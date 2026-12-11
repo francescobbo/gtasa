@@ -1,5 +1,46 @@
 # What we know about gta-sa.exe (and how we know it)
 
+## Widened coefficients verified before Audio commit (2026-12-11)
+
+The double at 8a1d10 is widened 0.1f (0.10000000149011612), used by garage-door
+travel, camera duck blending, and tank collision speed checks. Their draft 0.12
+constants were wrong despite matching masked code. HUD scaling reads widened
+0.3f at 8a2248 and 0.7f at 8a2270, not exact double literals. Correcting these
+five uses preserves all MATCHes and reduces global relocation mismatches to zero.
+Evidence: build/precommit-audio/relocs-before.log and relocs.log.
+
+## Audio generated-helper selection (2026-12-11)
+
+Native CAEDataStream deleting destructor 4e6fc0 is 93 bytes; other Audio objects
+emit a 33-byte wrapper with the same symbol. Native CAESoundChannelSlot vector
+deleting destructor 4fb2e0 is 81 bytes and calls scalar delete at 8534bd, not
+array delete at 8533b5. Our last linked map selected AEUserTracks and AudioInitialise
+copies respectively instead of the annotated native-copy owners. Both symbols
+are select-any COMDATs, which build.py's strong-duplicate localization excludes.
+Thus per-function MATCH/relocs do not validate the linked copy. Evidence and
+remaining work: docs/bringup/audio-object-contributions-2026-12-11.md and
+build/audio-object-audit/{different-comdats,channel-slot-emission}.json.
+
+The subsequent builder fix selects uniquely annotated COMDAT owners and verifies
+them after linking. An isolated executable in build/binary-order-fix/exe selects
+the two native copies, with their 9 linked relocations verified. Its 456-entry
+initializer table also follows original order (449 exported generated functions
+and 7 hand-written ones). See docs/exe-build.md and layout-verification.json there.
+
+## Ped audio destructor emission (2026-12-11)
+
+Making CAEPedAudioEntity and CAEPedWeaponAudioEntity destructors empty inline
+class definitions makes Ped.cpp emit exact copies at 0x5fa920 (91 bytes) and
+0x5fa9e0 (14 bytes), without wrappers or emission-forcing attributes. Its EH
+funclets for both CPed::CPed and ~CPed reference these symbols. The corresponding
+native EH jumps are 0x88a811 and 0x88a891 -> 0x5fa920, and 0x88a82d and
+0x88a8ad -> 0x5fa9e0. Native normal CPed teardown calls the sound/twin-loop
+member destructors directly (0x604c67/0x604c80/0x604cb0 -> 0x4fb500,
+0x604c9e -> 0x4fefa0), consistent with inline audio-member destruction and
+separate EH copies. This removes the need for the artificial AEPedAudioDtors.cpp;
+it is not proof of an original source filename or of ownership of every
+neighbouring unannotated leaf.
+
 ## CPed subclass/storage correction completed (2026-12-09)
 
 CPed is now 0x79c, CPlayerPed 0x7a4, CCopPed 0x7c4. Player mouse-target storage

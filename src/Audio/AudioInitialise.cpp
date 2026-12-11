@@ -16,7 +16,7 @@
 #include "AEPoliceScannerState.h"
 #include "AEVehicleAudioState.h"
 #include "AEUserTracks.h"
-// Grouped by class ownership/behaviour; original object boundaries remain provisional.
+// Audio startup; original object ownership remains provisional.
 #include "Vector.h"
 #include <windows.h>
 #include <math.h>
@@ -38,10 +38,12 @@ float g_bd87b8[48][2]; // 0xbd87b8
 
 // Audio initialisation helpers and engine startup (0x5d4090-0x5d4d60).
 
-// Hardware channel allocation and audio subsystem startup.
+// Engine startup includes expanded forms of the small initialization routines.
+// Replacing them with header-defined calls changes the current engine body;
+// the original inline definitions and emitting unit still need reconstruction.
 
-// 0x5d4090
-CAESoundChannelSlot::CAESoundChannelSlot() {}
+// Inline channel-slot constructor copy used by the array constructor iterator.
+// 0x5d4090 target: ??0CAESoundChannelSlot@@QAE@XZ
 
 // 0x5d40a0
 int CAEAudioHardware::AllocateChannels(unsigned short n) {

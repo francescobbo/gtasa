@@ -1649,7 +1649,7 @@ bool IsPointInsideAnyGarage_44cc60(float x, float y, float z) {
 // 0x44cdc0
 float GarageDoorTravel(int model) {
     CColModel* box = gModelInfos[model]->m_pColModel;
-    return (float)((box->m_vecMax.z - box->m_vecMin.z) - 0.12);
+    return (float)((box->m_vecMax.z - box->m_vecMin.z) - (double)0.1f);
 }
 
 // vehicles (types 0 / 9) inside the garage that are wrecked or tipped over (up.z below 0.5) are removed

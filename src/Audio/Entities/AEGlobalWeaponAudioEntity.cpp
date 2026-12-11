@@ -24,6 +24,9 @@ int gCount_bf0980; // 0xbf0980
 int gType_bf0984; // 0xbf0984
 int gDelay_bf0988; // 0xbf0988
 int gState_bf098c; // 0xbf098c
+// Inline sound setter emitted by Service.
+// 0x4e9a60 target: ?SetRollOffFactor@CAESound@@QAEXM@Z
+
 // units.txt row 0x4e9a90 (class CAEGlobalWeaponAudioEntity, RTTI; vtable 0x8ad824): its sound callback.
 // a finished sound (pos -1) is dropped from the four tracked sounds
 // 0x4e9a90
@@ -174,17 +177,17 @@ void CAEGlobalWeaponAudioEntity::Service() {
                 if (Dist2_4e9(CamPos_4e9(), &gPt_bf099c) < gPlane_91e798 && AEAudioHardware.IsSoundBankLoaded(0x27, 2) && !gPlaneSounds[0] && !gPlaneSounds[1] && !gPlaneSounds[2]) {
                     s.Initialise(2, 3, this, gPt_bf09a8, gPlane_91e794, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
                     (&s)->m_Speed = gPlane_91e790;
-                    (&s)->m_RollOffFactor = gPlane_91e78c;
+                    s.SetRollOffFactor(gPlane_91e78c);
                     s.field_56 = 4;
                     gPlaneSounds[0] = AESoundManager.RequestNewSound(&s);
                     s.Initialise(2, 3, this, gPt_bf099c, gPlane_91e794, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
                     (&s)->m_Speed = gPlane_91e788 + gPlane_91e790;
-                    (&s)->m_RollOffFactor = gPlane_91e78c;
+                    s.SetRollOffFactor(gPlane_91e78c);
                     s.field_56 = 4;
                     gPlaneSounds[1] = AESoundManager.RequestNewSound(&s);
                     s.Initialise(2, 3, this, gPt_bf0990, gPlane_91e794, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
                     (&s)->m_Speed = gPlane_91e790 - gPlane_91e788;
-                    (&s)->m_RollOffFactor = gPlane_91e78c;
+                    s.SetRollOffFactor(gPlane_91e78c);
                     s.field_56 = 4;
                     gPlaneSounds[2] = AESoundManager.RequestNewSound(&s);
                     gState_bf098c = 5;
@@ -193,7 +196,7 @@ void CAEGlobalWeaponAudioEntity::Service() {
                 if (Dist2_4e9(CamPos_4e9(), &gPt_bf09c0) < gGate_91e7a8 && AEAudioHardware.IsSoundBankLoaded(0x3b, 0) && !gGateSound) {
                     s.Initialise(0x11, 0xd, this, gPt_bf09c0, gGate_91e7a4, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
                     (&s)->m_Speed = gGate_91e7a0;
-                    (&s)->m_RollOffFactor = gGate_91e79c;
+                    s.SetRollOffFactor(gGate_91e79c);
                     s.field_56 = 4;
                     gGateSound = AESoundManager.RequestNewSound(&s);
                     gLastTime_bf09cc = gTimeMs;
@@ -241,7 +244,7 @@ void CAEGlobalWeaponAudioEntity::Service() {
             if (gTime_91e778 + gLastTime_bf09cc < gTimeMs && AEAudioHardware.IsSoundBankLoaded(0x3b, 0) && !gGateSound) {
                 s.Initialise(0x11, 0xd, this, gPt_bf09b4, gGate_91e7a4, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
                 (&s)->m_Speed = gGate_91e774;
-                (&s)->m_RollOffFactor = gGate_91e79c;
+                s.SetRollOffFactor(gGate_91e79c);
                 s.field_56 = 4;
                 gGateSound = AESoundManager.RequestNewSound(&s);
                 gLastTime_bf09cc = gTimeMs;

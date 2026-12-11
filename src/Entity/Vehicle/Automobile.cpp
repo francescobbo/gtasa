@@ -6066,7 +6066,7 @@ void CAutomobile::TankControl() {
 // 0x6dd820
 void CAutomobile::BlowUpCarsInPath() {
     float spd = sqrt(this->m_vecMoveSpeed.x * this->m_vecMoveSpeed.x + this->m_vecMoveSpeed.y * this->m_vecMoveSpeed.y + this->m_vecMoveSpeed.z * this->m_vecMoveSpeed.z);
-    if (spd > 0.12 && (this->m_autoFlags & 0x20) != 0) {
+    if (spd > (double)0.1f && (this->m_autoFlags & 0x20) != 0) {
         for (int i = 0; i < (int)this->m_numCollidedEntities; ++i) {
             if (m_collidedEntities[i] != 0 && (m_collidedEntities[i]->m_typeStatus & 7) == 2 &&
                 m_collidedEntities[i]->m_modelIndex != 0x1b0 && (((CPhysical*)m_collidedEntities[i])->m_physicalFlags & 0x20000000) == 0) {

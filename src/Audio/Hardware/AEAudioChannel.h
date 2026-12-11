@@ -163,8 +163,8 @@ static_assert(sizeof(CAEStaticChannel) == 0x90 || sizeof(void*) != 4, "CAEStatic
 
 // Two-byte channel-to-sound mapping used by the sound manager's counted array.
 struct CAESoundChannelSlot {
-    CAESoundChannelSlot();
-    ~CAESoundChannelSlot(); // 0x4fae50
+    CAESoundChannelSlot() {}
+    ~CAESoundChannelSlot() {}
     short m_nSoundIndex;    // channel -> sound-manager entry
 };
 

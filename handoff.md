@@ -1,5 +1,140 @@
 # Handoff
 
+## Whole-workspace pre-commit verification (2026-12-11)
+
+User requested all current files committed after required checks. Logs:
+`build/precommit-audio/`. Full comparison: 10618/14822 MATCH, zero prior losses.
+Directory mode `./match src/Audio`: 939/1048, all statuses agree with full run;
+includes the latest concurrent hardware changes. Source hashes stayed stable.
+Relocs: 46502 verified, 0 mismatches, 349 unknown. Fixed the five old constant
+mismatches from original bytes: widened 0.1f in garage travel, duck-camera blend,
+and tank collision threshold; widened 0.3f/0.7f HUD scaling. Declcheck0 dangerous;
+vtcheck0 fatal; ABI0 fatal (696 warnings); size0 too-small/member/new; alias WRITE0.
+Four linker regression tests pass. Isolated final exe links and automatically
+verifies 486 canonical owners and 456 original-order initializer pointers.
+An initial alias run raced the compiler cache; rerun after compilation passed.
+No game run or push. Commit includes Audio regrouping/emission, current vehicle
+work, the directory matcher, builder selection/order fixes, and constant repairs.
+
+## COMDAT selection and initializer order fixed (2026-12-11)
+
+User authorized fixing both blockers found below. tools/exe/object_selection.py
+now selects uniquely annotated select-any function owners, discards non-owner and
+associated sections, and redirects references to the retained definitions. It also
+exports 449 generated initializer functions and removes their per-object .CRT$XCU
+entries. One original-order table contains all 456 entries (449 exported + 7
+hand-written). Unmapped generated initializers fail with source/symbol details.
+Build.py rescans live symbol usage after patching, including unreferenced pinned
+UNDEF records; it verifies selected bodies/owners and all initializer pointers in
+the actual linked image and writes layout-verification.json. Ambiguous annotations
+are explicitly warned and left unchanged (3 current cases).
+
+Removed two unwanted source initializers: redundant ={} on the audio box array;
+gPcSave moved from SaveGame.cpp to SaveFiles.cpp beside its constructor, allowing
+static initialization. No addressed function bodies changed for these fixes.
+
+Isolated build linked successfully; no game run or commit. Output:
+`build/binary-order-fix/exe/gta-sa-decomp.exe`. Integrated verification: 486 COMDAT
+owners (1698 extra copies discarded), 456 pointers in native order. Map selects
+AEDataStream's 93-byte deleting dtor and AESoundManager's 81-byte slot helper;
+all 9 linked relocations in those two functions independently checked. Artifacts:
+comdat-selection.json, initializer-order.tsv, layout-verification.json,
+audio-helper-relocations.json. GTA_EXE_BUILD_DIR kept default build/exe untouched.
+
+4 regression tests pass (real links, associated-section cleanup, original-order
+table and rejected reversed order, unmapped initializer rejection, unreferenced
+pinned-symbol handling). Full MATCH snapshot10618 vs prior10616: zero losses;
+gains4e2280/4e2320 are concurrent work, not attributed here. Declcheck0 dangerous;
+relocs same five unrelated constant mismatches. Logs: build/binary-order-fix/.
+No need to resume the stopped matching campaign. Preserve all unrelated changes.
+
+## Audio object-contribution audit (2026-12-11)
+
+Completed focused audit of startup, sound/manager emission, displaced setters,
+selected static data and builder selection. Report:
+`docs/bringup/audio-object-contributions-2026-12-11.md`; evidence/trials:
+`build/audio-object-audit/`. No game run, executable relink or commit.
+
+Retained source changes: empty CAESoundChannelSlot ctor/dtor inline in the shared
+header, target annotations in startup/manager; SetSpeedVariance and SetRollOffFactor
+inline in AESound.h, with natural uses/emission annotations in Fire/GlobalWeapon.
+Combining bank/scanner startup helpers removes native calls; keep separate and
+state original ownership is unresolved. Putting three small startup methods in
+headers and calling them from engine changed the existing engine body (501/78.4%
+to 496/53.8%); rejected and saved trial. Sound/manager merge trial changes no prior
+match status or key call multisets, so it proves neither separate nor shared ownership.
+
+**Confirmed whole-binary blocker:** select-any COMDATs bypass build.py's strong
+duplicate localization. Last linked map selects AEUserTracks's 33-byte DataStream
+deleting dtor, while annotated/native 4e6fc0 is AEDataStream's 93-byte copy. It also
+selects startup's channel-slot deleting dtor instead of manager's native 4fb2e0.
+After the header fix both slot copies are 81 bytes, but startup calls array delete
+8533b5 while manager/native call scalar delete 8534bd. See different-comdats.json
+and channel-slot-emission.json. Need annotation-aware COMDAT selection/discard
+(including associated EH), verified in final map. Do not solve this by simply
+localizing all select-any copies. Original .CRT$XCU ordering is another remaining
+builder obligation. Neither builder change was made during this audit.
+
+Full-match snapshot 10616/14822 vs prior10614: no losses; gains 4e2110/50b990 are
+not attributed to this source pass. Startup engine restored to 501 bytes /78.4%.
+Setters/slot lifetime copies and canonical helper MATCH, relocations verified.
+Declcheck 0 dangerous; vtcheck 0 fatal; sizecheck 0 too-small/member/new; alias WRITE0.
+Relocs (later concurrent snapshot10617) has the same five unrelated constant
+mismatches. Sampled bank/attenuation/collision tables match 9400 original data bytes.
+ABI audit: 0 fatal, 696 global warnings (log in the evidence directory).
+Preserve other sessions' changes; do not resume the stopped matching campaign.
+
+## Audio regrouping pass verified (2026-12-11)
+
+User authorized broad source moves, checks deferred until the end. Moved 27
+unchanged bodies: five twin-loop methods out of AEStreamThread.cpp, two XOR
+methods to Loaders/StreamXorTransform.cpp, speech-slot dtor to the speech unit,
+base callback to Entities/AEAudioEntity.cpp, six environment functions to
+AEAudioEnvironment.cpp and twelve utilities to AEAudioUtility.cpp. Related data
+definitions moved with environment/utility functions. Their headers now sit
+beside the units; utility includes the new environment header for existing callers.
+Removed the hardware AudioLog10 noinline redeclaration: the definition is now in
+another unit. Static initializers and uncertain startup/helper groups stayed put.
+
+Final full match: 10614/14822, zero losses versus previous 10613 checkpoint;
+the gain at 50da40 is separate vehicle work, not attributed to this move.
+Moved bodies: 23/27 MATCH, four pre-existing environment mismatches unchanged
+in percentage and size. Twin-loop 11/11, XOR 2/2, utility 12/12, base callback 1/1.
+Declcheck 0 dangerous; vtcheck 0 fatal; ABI 0 fatal (695 global warnings);
+sizecheck 0 too-small/member/new; aliascheck WRITE 0. Relocs: same five unrelated
+constant mismatches (Garages, Camera, HudMessages, Automobile), no new mismatches.
+Logs and body/address comparisons: `build/audio-unit-regroup/`.
+Audit: `docs/bringup/audio-source-ownership-2026-12-11.md`. No commit or game run.
+Other sessions' vehicle changes remain untouched. Do not resume stopped campaign.
+
+## Collision unit regrouped (2026-12-11)
+
+Moved InitialisePostLoading, ReportGlassCollisionEvent, ReportWaterSplashAtPosition,
+Service and Reset from AEAudioHardware.cpp to AECollisionAudioEntity.cpp in address
+order, bodies unchanged. Removed unused collision include and updated unit ranges.
+Static initializer blocks stayed in their existing units; noinline left unchanged.
+Collision: 24/24 MATCH, moved methods' 43 relocations verified. Full tree:
+10613/14822 MATCH, no losses versus the previous 10612 snapshot (unrelated gain
+at 5010f0). Declcheck: 0 dangerous. Relocs: same five unrelated constant mismatches.
+Logs: `build/collision-unit-move/*-verified.log`, `collision.log`, `delta.json`.
+Initial sandboxed runs were unsuccessful; verification rerun outside sandbox.
+No commit or game run.
+
+## Ped audio destructor emission verified (2026-12-11)
+
+Targeted user-requested experiment, separate from the stopped campaign below:
+removed `AEPedAudioDtors.cpp`. Empty inline destructors in the two audio headers
+make `Ped.cpp` naturally emit both out-of-line EH copies; their target annotations
+now live there. Both MATCH (5fa920: 91 bytes; 5fa9e0: 14 bytes), with all 14
+relocations verified. CPed ctor/dtor unwind references agree with the original's
+four EH jumps. This supports inline emission, not an original source filename.
+
+Full before/after: 10612/14822 MATCH, zero lost or gained. Declcheck: 0 dangerous;
+vtcheck: 0 fatal. Global relocs reports five constant mismatches in unrelated
+Garages/Camera/HudMessages/Automobile code. Abicheck could not finish: missing
+`build/match/src_audio_entities_aevehicleaudioentity.obj`. Evidence and logs:
+`build/ped-audio-inline-dtors/`. No game run or commit. Preserve other dirty work.
+
 ## STOPPED: Audio Entities matching campaign (2026-12-11)
 
 User stopped the campaign and requested verification and a vehicle-only commit.

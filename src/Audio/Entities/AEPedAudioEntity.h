@@ -18,7 +18,7 @@ public:
         m_JetPackSound2 = 0;
     }
     int Initialise(CPed* ped);                                     // 0x4ebb80 (sets m_ped at +0x94)
-    ~CAEPedAudioEntity();                                          // 0x5fa920 (the twin loop at +0xa8, then the base's)
+    ~CAEPedAudioEntity() {} // inline; CPed's cleanup emits the copy at 0x5fa920
     void UpdateJetPack(float a, float angle);                        // 0x4ebbe0 the three loops (+0x9c..+0xa4) eased up (a > 0.5) or down (gta-reversed, by behaviour)
     void StopJetPackSound();                                            // 0x4ebe40 stops and forgets the three loops (gta-reversed, by behaviour)
     void TurnOnJetPack();                                            // 0x4ed690 starts the three loops (gta-reversed, by behaviour)

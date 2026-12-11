@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Byte-compare reconstructed functions against gta-sa.exe.
 
-Usage: match.py [<addr>] [--flags "/O2 /Oy- /Gy"]
+Usage: match.py [<addr>|<dir>] [--file <src>] [--flags "/O2 /Oy- /Gy"]
   <addr>   match one function (prints a diff on mismatch)
-  no addr  match every annotated function in src/ and third_party/ and print a summary
+  <dir>    match every annotated function under a directory, recursively, grouped by file
+  --file   match every annotated function of one source file
+  no arg   match every annotated function in src/ and third_party/ and print a summary
 
 A function is annotated by a comment on the line above its definition:
     // 0x4b2380
@@ -358,6 +360,30 @@ def main():
                 ok, line = compare(*x, flags, exe, verbose=False)
                 n_ok += ok; n += 1
                 print(line)
+        print(f"\n{n_ok}/{n} functions match")
+        sys.exit(0 if n_ok == n else 1)
+    if args and os.path.isdir(args[0]):  # every function under a directory tree, grouped by file
+        root = os.path.abspath(args[0]).rstrip(os.sep) + os.sep
+        by_file = {}
+        for x in found:
+            p = os.path.abspath(x[1])
+            if p.startswith(root):
+                by_file.setdefault(p, []).append(x)
+        files = sorted(by_file)
+        jobs = int(os.environ.get("MATCH_JOBS", os.cpu_count() or 1))
+        if jobs > 1:  # compile each unit once, in parallel
+            from concurrent.futures import ThreadPoolExecutor
+            with ThreadPoolExecutor(jobs) as pool:
+                list(pool.map(lambda s: compile_unit(s, flags), files))
+        n_ok = n = 0
+        for p in files:
+            print(f"\n== {os.path.relpath(p)} ==")
+            f_ok = 0
+            for x in by_file[p]:
+                ok, line = compare(*x, flags, exe, verbose=False)
+                f_ok += ok; n_ok += ok; n += 1
+                print(line)
+            print(f"{f_ok}/{len(by_file[p])} functions match")
         print(f"\n{n_ok}/{n} functions match")
         sys.exit(0 if n_ok == n else 1)
     if args:
