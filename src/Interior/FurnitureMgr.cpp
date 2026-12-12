@@ -289,12 +289,12 @@ bool FurnitureSubGroup_c::AddFurniture(unsigned short modelId, short id, unsigne
     }
     int n = (int)w;
     char c = (char)n;
-    if (w - n >= 0.02)
+    if (w - n >= 0.02f)
         c++;
     it->m_nWidthX = c;
     n = (int)d;
     c = (char)n;
-    if (d - n >= 0.02)
+    if (d - n >= 0.02f)
         c++;
     it->m_nWidthY = c;
     it->m_nWealthMax = wealthMax;

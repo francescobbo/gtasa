@@ -115,7 +115,7 @@ bool CTaskSimpleDead::ProcessPed(CPed* p) {
         if (dt < 2000)
             t = 0.0f;
         else if (dt > 7000)
-            t = 0.75000012f;
+            t = 0.75000006f;
         else
             t = (float)((dt - 2000) * 0.0001500000071246177);
         CEntity** peds = ped->m_intelligence->m_pedScanner.m_apEntities;
@@ -157,7 +157,7 @@ bool CTaskSimpleDead::ProcessPed(CPed* p) {
                     StoreStaticShadow((uintptr_t)this + 0x11, 1, gShadowTextures_cdb2f0[8], &pos, (float)(v * 0.0001500000071246177), 0.0f,
                                       0.0f, (float)(v * -0.0001500000071246177), 0xff, 0xc8, 0, 0, 4.0f, 1.0f, 40.0f, 0, 0.0f);
                 } else {
-                    AddPermanentShadow_746680(1, gShadowTextures_cdb2f0[8], &pos, 0.75000012f, 0.0f, 0.0f, -0.75000012f, 0xff, 0xc8, 0, 0, 4.0f, 40000, 1.0f);
+                    AddPermanentShadow_746680(1, gShadowTextures_cdb2f0[8], &pos, 0.75000006f, 0.0f, 0.0f, -0.75000006f, 0xff, 0xc8, 0, 0, 4.0f, 40000, 1.0f);
                     field_c |= 4;
                 }
             }

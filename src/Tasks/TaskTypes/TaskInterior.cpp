@@ -184,7 +184,7 @@ CTask* CTaskInteriorGoToInfo::CreateNextSubTask(CPed* ped) {
     float dx = p->x - tuple.x;
     float dy = p->y - tuple.y;
     float dist2 = dx * dx + dy * dy;
-    if (dist2 <= 0.04f) {
+    if (dist2 <= 0.040000003f) {
         float heading = LimitAngle(GetRadianAngleBetweenPoints_54cae0(m_IntInfo->dir.x, m_IntInfo->dir.y, 0.0f, 0.0f));
         return new CTaskSimpleAchieveHeading(heading, 0.5f, 0.2f);
     }

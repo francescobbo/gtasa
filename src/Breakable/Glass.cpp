@@ -68,15 +68,15 @@ void CFallingGlassPane::Update() {
         return;
     CMatrix& m = m_Matrix;
     if (slow) {
-        m.pos.x = m.pos.x + speed[0] * gTimeStep * 0.35;
-        m.pos.y = speed[1] * gTimeStep * 0.35 + m.pos.y;
-        m.pos.z = speed[2] * gTimeStep * 0.35 + m.pos.z;
-        speed[2] = speed[2] - gTimeStep * 0.01;
+        m.pos.x = m.pos.x + speed[0] * gTimeStep * 0.35f;
+        m.pos.y = speed[1] * gTimeStep * 0.35f + m.pos.y;
+        m.pos.z = speed[2] * gTimeStep * 0.35f + m.pos.z;
+        speed[2] = speed[2] - gTimeStep * 0.01f;
     } else {
         m.pos.x = speed[0] * gTimeStep + m.pos.x;
         m.pos.y = speed[1] * gTimeStep + m.pos.y;
         m.pos.z = speed[2] * gTimeStep + m.pos.z;
-        speed[2] = speed[2] - gTimeStep * 0.02;
+        speed[2] = speed[2] - gTimeStep * 0.02f;
     }
     CVector* s = (CVector*)spin;
     CVector t;
@@ -102,7 +102,7 @@ void CFallingGlassPane::Update() {
         if (!slow) {
             unsigned color = 0x20ffffff;
             for (int k = 0; k < 4; k++) {
-                float size = (float)(rand() / 32767.0 * 0.04 + 0.02);
+                float size = (float)(rand() / 32767.0 * 0.04f + 0.02f);
                 gFx.Func_4a6020(&at, &color, size, 1);
             }
         }
@@ -138,7 +138,7 @@ unsigned char Func_738760(const CVector* n) {
     r.x = c.x - n->x * d;
     r.y = c.y - n->y * d;
     r.z = c.z - d * n->z;
-    float v = r.y * 0.57 + r.x * 0.57 - 0.57 * r.z;
+    float v = r.y * 0.57f + r.x * 0.57f - 0.57f * r.z;
     return (unsigned char)(int)(v * v * v * v * v * v * 235.0 + 20.0);
 }
 
@@ -190,15 +190,15 @@ void UpdatePieces() {
             continue;
         float ts = gTimeStep;
         if (pane.slow) {
-            pane.m_Matrix.pos.x = ts * pane.speed[0] * 0.35 + pane.m_Matrix.pos.x;
-            pane.m_Matrix.pos.y = pane.speed[1] * ts * 0.35 + pane.m_Matrix.pos.y;
-            pane.m_Matrix.pos.z = pane.m_Matrix.pos.z + pane.speed[2] * ts * 0.35;
-            pane.speed[2] = pane.speed[2] - ts * 0.01;
+            pane.m_Matrix.pos.x = ts * pane.speed[0] * 0.35f + pane.m_Matrix.pos.x;
+            pane.m_Matrix.pos.y = pane.speed[1] * ts * 0.35f + pane.m_Matrix.pos.y;
+            pane.m_Matrix.pos.z = pane.m_Matrix.pos.z + pane.speed[2] * ts * 0.35f;
+            pane.speed[2] = pane.speed[2] - ts * 0.01f;
         } else {
             pane.m_Matrix.pos.x = ts * pane.speed[0] + pane.m_Matrix.pos.x;
             pane.m_Matrix.pos.y = pane.speed[1] * ts + pane.m_Matrix.pos.y;
             pane.m_Matrix.pos.z = pane.speed[2] * ts + pane.m_Matrix.pos.z;
-            pane.speed[2] = pane.speed[2] - ts * 0.02;
+            pane.speed[2] = pane.speed[2] - ts * 0.02f;
         }
         CVector* spin = (CVector*)pane.spin;
         CVector* rows[3] = {&pane.m_Matrix.right, &pane.m_Matrix.up, &pane.m_Matrix.at};
@@ -229,7 +229,7 @@ void UpdatePieces() {
 #define GLASS_SPRAY()                                          \
     {                                                          \
         float size = (float)(rand() / 32767.0);                \
-        size = (float)(size * 0.04 + 0.02);                    \
+        size = (float)(size * 0.04f + 0.02f);                    \
         gFx.Func_4a6020(&at, &color, size, 1);                 \
     }
                 GLASS_SPRAY()
@@ -406,8 +406,8 @@ void Func_739380(int mode, CVector pos, CVector s1, CVector s2, CVector speed, C
                 m.pos.z = s1.z / len1 * (cy * step1 + o1) + pos.z + s2.z / len2 * (cx * step2 + o2);
                 int r0 = rand();
                 int r1 = rand();
-                p->speed[0] = ((r1 & 0x7f) - 0x40) * 0.0015 + speed.x;
-                p->speed[1] = speed.y + 0.0015 * ((r0 & 0x7f) - 0x40);
+                p->speed[0] = ((r1 & 0x7f) - 0x40) * 0.0015f + speed.x;
+                p->speed[1] = speed.y + 0.0015f * ((r0 & 0x7f) - 0x40);
                 p->speed[2] = speed.z + 0.0;
                 if (push != 0.0f) {
                     CVector d;
@@ -564,7 +564,7 @@ void Func_739e30(CObject* o, CVector pos) {
     d.z = p->z - pos.z;
     float dist = sqrt(d.y * d.y + d.x * d.x + d.z * d.z);
     if (dist < 10.0f) {
-        float f = 0.3 / dist;
+        float f = 0.3f / dist;
         CVector* c = m ? &m->pos : (CVector*)&o->m_placement;
         CVector v;
         v.x = f * d.x;

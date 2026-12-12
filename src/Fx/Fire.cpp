@@ -452,7 +452,7 @@ bool CFireMgr::Extinguish(CVector p, float r, float a) {
                 gFx.prt_smokeII_3_expand->AddParticle(&local_1c, &local_28, (float)0.0, &prt, (-1.0f), 1.2f, 0.6f, false);
                 gFx.prt_smokeII_3_expand->AddParticle(&local_1c, &local_34, (float)0.0, &prt, (-1.0f), 1.2f, 0.6f, false);
                 rec->field_0 = rec->field_0 | 8;
-                if (0.0 <= rec->field_1c) {
+                if (rec->field_1c >= 0.0) {
                     iVar4 = (int)local_c; // _ftol of the float at [ebp-0xc]
                     iVar5 = (int)rec->field_1c; // _ftol of [esi]
                     if (iVar4 != iVar5) {

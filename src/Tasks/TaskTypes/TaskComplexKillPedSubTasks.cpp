@@ -228,7 +228,7 @@ bool CTaskSimpleGunControl::ProcessPed(CPed* p) {
     if (!skipUg) {
         if (anim) {
             CAnimBlendAssociation* a = GetAssociation(ped->m_rwObject, 0xbe);
-            if (!a || (!(1.0f <= a->blendAmount) && !(0.0f < a->blendDelta)))
+            if (!a || (!(1.0f <= a->blendAmount) && !(a->blendDelta > 0.0f)))
                 CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0xbe, 4.0f);
         }
         if (ug) {
@@ -553,7 +553,7 @@ CTask* CTaskComplexKillPedOnFoot::ControlSubTask(CPed* p) {
             goto check;
         }
         if (!(field_c & 8)) {
-            if (!(0.0f < target->m_fHealth)) {
+            if (!(target->m_fHealth > 0.0f)) {
                 if (m_pSubTask->MakeAbortable(ped, 1, 0)) {
                     field_c |= 8;
                     if (m_pSubTask->GetTaskType() == 0x4ba)
@@ -607,7 +607,7 @@ CTask* CTaskComplexKillPedOnFoot::ControlSubTask(CPed* p) {
                 CVector2D v;
                 v.x = veh->m_vecMoveSpeed.x;
                 v.y = veh->m_vecMoveSpeed.y;
-                if (v.Magnitude() > 0.12) {
+                if (v.Magnitude() > 0.1f) {
                     next = 0x3eb;
                     break;
                 }
@@ -656,7 +656,7 @@ CTask* CTaskComplexKillPedOnFoot::ControlSubTask(CPed* p) {
                 }
                 if (veh->m_nVehicleType == 9 || veh->m_nVehicleType == 5 || (ped->m_nPedFlags & 0x200000))
                     break;
-                if (!(v.Magnitude() <= 0.12) || !veh->CanPedOpenLocks(ped))
+                if (!(v.Magnitude() <= 0.1f) || !veh->CanPedOpenLocks(ped))
                     break;
                 t = m_PedToKill;
                 {
@@ -687,7 +687,7 @@ CTask* CTaskComplexKillPedOnFoot::ControlSubTask(CPed* p) {
                     break;
                 if (ped->m_nPedFlags & 0x200000)
                     break;
-                if (!(v.Magnitude() <= 0.12) || !veh->CanPedOpenLocks(ped))
+                if (!(v.Magnitude() <= 0.1f) || !veh->CanPedOpenLocks(ped))
                     break;
                 if (field_c & 4) {
                     next = 0x2bf;
@@ -767,7 +767,7 @@ CTask* CTaskComplexKillPedOnFootMelee::ControlSubTask(CPed* p) {
     if (m_bNewTarget)
         return CreateFirstSubTask(ped);
     CPed* target = m_target;
-    if (!target || !(0.0f < target->m_fHealth))
+    if (!target || !(target->m_fHealth > 0.0f))
         return 0;
     switch (m_pSubTask->GetTaskType()) {
         case 0xcb:
@@ -1184,9 +1184,9 @@ void CTaskSimpleGangDriveBy::Func_648900(CPed* ped) {
         vm = ped->m_pVehicle->m_matrix;
         d = vm->right.y * aim.y + vm->right.x * aim.x + vm->right.z * aim.z;
         d = -d;
-        if (d > 0.1) {
+        if (d > 0.1f) {
             float S = vm->right.y * dir.y + vm->right.x * dir.x + vm->right.z * dir.z;
-            float X = (float)(box->m_vecMin.x - S - 0.2);
+            float X = (float)(box->m_vecMin.x - S - 0.2f);
             float f = X / d;
             aimPoint.x = aim.x * f + muzzle.x;
             aimPoint.y = aim.y * f + muzzle.y;
@@ -1196,9 +1196,9 @@ void CTaskSimpleGangDriveBy::Func_648900(CPed* ped) {
         // left side: the plane x = max.x + 0.2
         vm = ped->m_pVehicle->m_matrix;
         d = vm->right.y * aim.y + vm->right.x * aim.x + vm->right.z * aim.z;
-        if (d > 0.1) {
+        if (d > 0.1f) {
             float S = vm->right.y * dir.y + vm->right.x * dir.x + vm->right.z * dir.z;
-            float X = (float)(box->m_vecMax.x - S + 0.2);
+            float X = (float)(box->m_vecMax.x - S + 0.2f);
             float f = X / d;
             aimPoint.x = aim.x * f + muzzle.x;
             aimPoint.y = aim.y * f + muzzle.y;
@@ -1209,9 +1209,9 @@ void CTaskSimpleGangDriveBy::Func_648900(CPed* ped) {
         vm = ped->m_pVehicle->m_matrix;
         d = vm->up.y * aim.y + vm->up.x * aim.x + vm->up.z * aim.z;
         d = -d;
-        if (d > 0.1) {
+        if (d > 0.1f) {
             float S = vm->up.y * dir.y + vm->up.x * dir.x + vm->up.z * dir.z;
-            float X = (float)(box->m_vecMin.y - S - 0.2);
+            float X = (float)(box->m_vecMin.y - S - 0.2f);
             float f = X / d;
             aimPoint.x = aim.x * f + muzzle.x;
             aimPoint.y = aim.y * f + muzzle.y;
@@ -1221,8 +1221,8 @@ void CTaskSimpleGangDriveBy::Func_648900(CPed* ped) {
         // front: the plane y = max.y + 0.2
         vm = ped->m_pVehicle->m_matrix;
         d = DotProduct(aim, vm->up);
-        if (d > 0.1) {
-            float X = (float)((double)box->m_vecMax.y - DotProduct(dir, vm->up) + 0.2);
+        if (d > 0.1f) {
+            float X = (float)((double)box->m_vecMax.y - DotProduct(dir, vm->up) + 0.2f);
             float f = X / d;
             aimPoint.x = aim.x * f + muzzle.x;
             aimPoint.y = aim.y * f + muzzle.y;
@@ -1356,7 +1356,7 @@ CTask* CTaskComplexDestroyCar::CreateSubTask(int type, CPed* ped) {
 CTask* CTaskComplexDestroyCar::ControlSubTask(CPed* p) {
     CPed* ped = p;
     // the vehicle's float at +0x4c0 must be positive
-    if (!m_VehicleToDestroy || !(0.0f < m_VehicleToDestroy->m_fHealth)) // DestroyCar: field_10 is the vehicle
+    if (!m_VehicleToDestroy || !(m_VehicleToDestroy->m_fHealth > 0.0f)) // DestroyCar: field_10 is the vehicle
         return 0;
     if (field_c)
         return CreateFirstSubTask(p);
@@ -1871,7 +1871,7 @@ CTask* CTaskComplexKillPedOnFoot::CreateFirstSubTask(CPed* p) {
                 bool destroy = false;
                 if (ped->m_nPedFlags & 0x200000) {
                     destroy = true;
-                } else if (!(spd.Magnitude() > 0.12 /* 0x8a1d10 */)) {
+                } else if (!(spd.Magnitude() > 0.1f /* 0x8a1d10 */)) {
                     destroy = true;
                 } else if (!veh->CanPedOpenLocks(ped)) {
                     destroy = true;

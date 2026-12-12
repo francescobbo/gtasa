@@ -82,7 +82,7 @@ void CTaskSimpleAchieveHeading::SetUpIK(CPed* p) {
     pt.x = sn + sn + q->x;
     float cs = cosf(m_DesiredHeadingRad);
     pt.y = cs + cs + q->y;
-    pt.z = (float)(q->z + 0.61);
+    pt.z = (float)(q->z + 0.61f);
     gIkMgr.LookAt("TaskAchvHeading", ped, 0, 5000, -1, &pt, 0, 0.25f, 500, 3, 0);
     field_14 |= 1;
 }

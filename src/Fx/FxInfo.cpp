@@ -388,7 +388,7 @@ void FxInfoAttractPt_c::GetValue(float time, float sysTime, float dt, float life
     d.y = v[1] - m->m_pos.y;
     d.z = v[2] - m->m_pos.z;
     float len = RwV3dLength(&d);
-    if (0.0f < len)
+    if (len > 0.0f)
         RwV3dNormalize(&d, &d);
     if (len > 0.1f) {
         float s = v[0] * dt; // sic: the strength is curve 0 (the point's x), not curve 3
@@ -432,7 +432,7 @@ void FxInfoAttractLine_c::GetValue(float time, float sysTime, float dt, float li
     d.y = p.y - m->m_pos.y;
     d.z = p.z - m->m_pos.z;
     float len = RwV3dLength(&d);
-    if (0.0f < len)
+    if (len > 0.0f)
         RwV3dNormalize(&d, &d);
     if (len > 0.1f) {
         float s = v[6] * dt;

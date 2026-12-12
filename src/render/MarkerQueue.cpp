@@ -462,7 +462,7 @@ void RenderQueuedMarkers() {
         CQueuedMarker* m = &gQueuedMarkers_ce9920[i];
         if ((gNumTempIndices > 0xfd8 || gNumTempVerts > 0x7d8) && gNumTempIndices)
             FlushMarkerBatch_750();
-        float rf = (float)((rand() & 0xff) * 0.2);
+        float rf = (float)((rand() & 0xff) * 0.2f);
         unsigned char r = 0, g = 0, b = 0, a;
         switch (m->type) {
             case 1:
@@ -884,7 +884,7 @@ C3dMarker* PlaceMarker_751860(intptr_t id, unsigned short type, CVector* pos, fl
             float radius = m->atomic->radius; // the atomic's bounding sphere radius
             float lenSq = m->roofTestPos.x * m->roofTestPos.x + m->roofTestPos.y * m->roofTestPos.y +
                           m->roofTestPos.z * m->roofTestPos.z;
-            if (lenSq < 0.0001 || gTimeMs - m->roofTestTime >= 2000) {
+            if (lenSq < 0.0001f || gTimeMs - m->roofTestTime >= 2000) {
                 m->roofTestTime = gTimeMs;
                 if (pos->x != m->roofTestPos.x || pos->y != m->roofTestPos.y || pos->z != m->roofTestPos.z) {
                     m->roofTestPos = *pos;
@@ -904,7 +904,7 @@ C3dMarker* PlaceMarker_751860(intptr_t id, unsigned short type, CVector* pos, fl
             }
             if (m->roofZ < 65535.0) {
                 size *= 0.5;
-                pos->z = m->roofZ - radius * 0.12;
+                pos->z = m->roofZ - radius * 0.1f;
             }
         }
         if (type == 5 || type == 6) {
@@ -1026,7 +1026,7 @@ void CCheckpoint::Render() {
             PlaceMarker_751860(m->m_ID, 2, &m->m_Pos, m->m_Size * 1.5, (unsigned char)(int)r, (unsigned char)g, (unsigned char)b,
                                0x80, m->m_PulsePeriod, m->m_PulseFraction, 1, 0.0f, 0.0f, 0.0f, zCheck);
             if (arrow && m->m_Type == 0)
-                Func_74d500(m->m_Pos.x, m->m_Pos.y, m->m_Pos.z, m->m_Size / 1.6, 0xff, 0x40, 0x40, 0xff, -m->m_Fwd.x, -m->m_Fwd.y,
+                Func_74d500(m->m_Pos.x, m->m_Pos.y, m->m_Pos.z, m->m_Size / 1.6f, 0xff, 0x40, 0x40, 0xff, -m->m_Fwd.x, -m->m_Fwd.y,
                             -m->m_Fwd.z);
             break;
         }
@@ -1158,10 +1158,10 @@ void Func_752dd0(CMatrix* m) {
         case 1:
         case 2:
         case 3:
-            Func_74f530(m, ((float)ms / 1000.0 + (float)s) * 6.0 - 1249.3, -224.5f, 1064.2f, -1265.4f, -207.5f, 1053.2f);
+            Func_74f530(m, ((float)ms / 1000.0 + (float)s) * 6.0 - 1249.3f, -224.5f, 1064.2f, -1265.4f, -207.5f, 1053.2f);
             return;
         default:
-            m->SetRotateZOnly((float)(gTimeMs & 0x3fff) * 0.00038349519697141029);
+            m->SetRotateZOnly((float)(gTimeMs & 0x3fff) * 0.00038349519697141029f);
             m->SetTranslateOnly(-1397.0f, -219.0f, 1054.0f);
             return;
         case 10:
@@ -1181,7 +1181,7 @@ void Func_752dd0(CMatrix* m) {
         case 0x19:
             qx = -1428.0f;
             qy = -256.7f;
-            qz = ((float)ms / 1000.0 + (float)(int)(s - 0x16)) * 3.0 + 1057.3;
+            qz = ((float)ms / 1000.0 + (float)(int)(s - 0x16)) * 3.0 + 1057.3f;
             px = -1479.0f;
             py = -290.5f;
             pz = 1099.54f;

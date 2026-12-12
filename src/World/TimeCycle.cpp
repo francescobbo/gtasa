@@ -345,9 +345,9 @@ void CalcColoursForPoint(CVector pos, CColourSet* out) {
         float t = (float)(gClockHours * 60 + gClockMinutes) + (float)(gClockSeconds / 60.0);
         t = (float)(t * 0.004363323096185923);
         float* sun = gSunDirs[gTimeCycleIndex];
-        sun[0] = (float)(sinf(t) + 0.7);
+        sun[0] = (float)(sinf(t) + 0.7f);
         sun[1] = -0.7f;
-        sun[2] = (float)(0.2 - cosf(t));
+        sun[2] = (float)(0.2f - cosf(t));
         ((CVector*)sun)->Normalise();
     }
 
@@ -469,7 +469,7 @@ void CalcColoursForPoint(CVector pos, CColourSet* out) {
         Func_746e20(gSunDirs[i][0], gSunDirs[i][1], gSunDirs[i][2], &gTc[i], &gTc_c0d168[i],
                     &gTc_c0d128[i], &gTc_c0d0e8[i], &gTc_c0d0a8[i], &gTc_c0d068[i]);
     }
-    if (!(gCamera.field_974.up.z < -0.9) && (g_d0d000 || (!PlayerNoRain() && !WheelEffectsInterior() && !g_bd6f3d))) {
+    if (!(gCamera.field_974.up.z < -0.9f) && (g_d0d000 || (!PlayerNoRain() && !WheelEffectsInterior() && !g_bd6f3d))) {
         int v = g_c0d060 - 1;
         g_c0d060 = v <= 0 ? 0 : v;
     } else if (++g_c0d060 >= 0x40)
@@ -501,7 +501,7 @@ void CalcColoursForPoint(CVector pos, CColourSet* out) {
         float g = (float)gMenu.field_3c;
         float t;
         if (g < 256.0f) {
-            t = (float)(g * 0.00390625 * 0.8 + 0.2);
+            t = (float)(g * 0.00390625 * 0.8f + 0.2f);
             out->m_fAmbientRed *= t;
             out->m_fAmbientGreen *= t;
             out->m_fAmbientBlue *= t;
@@ -518,7 +518,7 @@ void CalcColoursForPoint(CVector pos, CColourSet* out) {
             out->m_fAmbientBlue += add;
         }
         if (1.0f < t) {
-            float lim = (float)((t - one) * 0.12 * 0.5);
+            float lim = (float)((t - one) * 0.12f * 0.5);
             float m = out->m_fAmbientRed;
             if (m < out->m_fAmbientGreen)
                 m = out->m_fAmbientGreen;

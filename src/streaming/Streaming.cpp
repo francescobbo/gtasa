@@ -2581,7 +2581,7 @@ bool RemoveDistantStreamingObject_409ba0(bool requireOnScreen, unsigned char fla
         float distance = sqrt(delta.MagnitudeSqr());
         unsigned char area = entity->m_areaCode;
         if (!gLoadingScene_9dd099 && (!requireOnScreen || entity->IsOnScreen()) &&
-            (area == gCurrArea || area == 0xd) && distance <= lodRange + 50.0 &&
+            (area == gCurrArea || area == 0xd) && distance <= lodRange + 20.0 &&
             distance <= model->m_pColModel->m_boundSphere.m_radius + farClip)
             continue;
         CStreamingInfo& info = gStreamingInfo[id];

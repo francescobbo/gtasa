@@ -192,7 +192,7 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::ControlSubTask(CPed* p) {
         d.x = m_TargetPt.x - door.x;
         d.y = m_TargetPt.y - door.y;
         d.z = m_TargetPt.z - door.z;
-        if (d.MagnitudeSqr() > 0.01f) {
+        if (d.MagnitudeSqr() > 0.010000001f) {
             m_TargetPt = door;
             return CreateFirstSubTask(ped);
         }

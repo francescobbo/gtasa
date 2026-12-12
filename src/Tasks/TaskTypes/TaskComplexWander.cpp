@@ -404,7 +404,7 @@ void CTaskComplexAvoidOtherPedWhileWandering::Func_693bd0(CColSphere* sphere, CP
         }
     }
     float r = sqrtf(best);
-    r = r + 1.05;
+    r = r + 1.05f;
     out->Set_41aa80(r, c, 0, 0, 0xff);
 }
 
@@ -663,7 +663,7 @@ void CTaskComplexWanderCriminal::LookForCarsToSteal(CPed* ped) {
         return;
     min_next_scan_time = gTimeMs + 30000;
     float r = (float)((float)rand() / 32767.0 * 1.0 + 0.0);
-    if (r < 0.2000000029802322) {
+    if (r < 0.2000000029802322f) {
         CEventVehicleToSteal ev((CVehicle*)found);
         ped->m_intelligence->GetEventGroup()->Add(&ev, 0);
     }
@@ -890,7 +890,7 @@ bool CTaskSimpleSlideToCoord::ProcessPed(CPed* p) {
     ped->m_fAnimMovingShiftLocalY = v;
     if (m_EndTime < gTimeMs)
         return true;
-    if (animOk && 0.0025000000745058065 > dist2 && fabsf(LimitAngle(ped->m_fCurrentRotation - ped->m_fAimingRotation)) < 0.12)
+    if (animOk && 0.0025000000745058065 > dist2 && fabsf(LimitAngle(ped->m_fCurrentRotation - ped->m_fAimingRotation)) < 0.1f)
         return true;
     return false;
 }
@@ -2032,7 +2032,7 @@ CTask* CTaskComplexFollowNodeRoute::ControlSubTask(CPed* p) {
         return m_pSubTask;
     if ((fl & 0x20) && m_pSubTask->GetTaskType() == 0x39e) {
         float f = CalcBlendRatio(p, 1);
-        if (0.0f > f)
+        if (f < 0.0f)
             f = GetMoveSpeed(this->m_MoveState);
         ((CTaskSimpleGoToPointFine*)m_pSubTask)->SetMoveSpeed(f);
     } else if ((fl & 0x40) && m_pSubTask->GetTaskType() == 0x39e) {
@@ -2048,7 +2048,7 @@ CTask* CTaskComplexFollowNodeRoute::ControlSubTask(CPed* p) {
     fl = this->field_4c;
     if ((fl & 0x10) && !(fl & 0x20) && m_pSubTask->GetTaskType() != 0x387) {
         float f = CalcBlendRatio(p, 1);
-        if (!(0.0f <= f))
+        if (!(f >= 0.0f))
             return m_pSubTask;
         this->field_4c = (this->field_4c & ~0x50u) | 0x20;
         if (m_pSubTask->GetTaskType() == 0x39e) {

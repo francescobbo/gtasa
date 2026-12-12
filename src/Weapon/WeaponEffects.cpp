@@ -175,32 +175,32 @@ void RenderWeaponEffects() {
                 RwRenderStateSet(1, ((RwTexture*)gLockonTex_d16268)->raster);
                 float sc2[2] = {0.95f, 1.05f};
                 for (int k = 0; k < 2; k++) {
-                    float hh = (float)(Min(20.0f, h) * 1.8 * sc2[k]);
-                    float ww = (float)(Min(28.0f, w) * 1.8 * sc2[k]);
+                    float hh = (float)(Min(20.0f, h) * 1.8f * sc2[k]);
+                    float ww = (float)(Min(28.0f, w) * 1.8f * sc2[k]);
                     DrawSpriteRotated(sc.x, sc.y, sc.z, ww, hh, 0, 0, 0, 0xff, 0.01f, 0.0f, 0xff);
                 }
                 float hc = h > 20.0 ? 20.0f : h;
                 float wc = w > 28.0 ? 28.0f : w;
-                DrawSpriteRotated(sc.x, sc.y, sc.z, (float)(1.8 * wc), (float)(hc * 1.8), t->m_Color.r, t->m_Color.g, t->m_Color.b, 0xff,
+                DrawSpriteRotated(sc.x, sc.y, sc.z, (float)(1.8f * wc), (float)(hc * 1.8f), t->m_Color.r, t->m_Color.g, t->m_Color.b, 0xff,
                                   0.01f, 0.0f, t->m_Color.a);
                 RwRenderStateSet(1, ((RwTexture*)gLockonFireTex_d1626c)->raster);
                 float ang = (float)((gTimeMs & 0x3ff) * 0.006135923322290182);
                 t->m_LockOnDist = (float)(t->m_LockOnDist - 20.0 * ang);
-                if (0.0f > t->m_LockOnDist)
+                if (t->m_LockOnDist < 0.0f)
                     t->m_LockOnDist = 0.0f;
                 t->m_IsLockedOn = t->m_LockOnDist == 0.0f ? 1.0f : 0.0f;
                 gLockonOffX_d162dc = sinf(ang) * t->m_LockOnDist;
                 gLockonOffY_d162d8 = cosf(ang) * t->m_LockOnDist;
                 for (int k = 0; k < 2; k++) {
-                    float hh = (float)(Min(20.0f, h) * 0.8 * sc2[k]);
-                    float ww = (float)(Min(28.0f, w) * 0.8 * sc2[k]);
+                    float hh = (float)(Min(20.0f, h) * 0.8f * sc2[k]);
+                    float ww = (float)(Min(28.0f, w) * 0.8f * sc2[k]);
                     DrawSpriteRotated(sc.x - gLockonOffX_d162dc, sc.y - gLockonOffY_d162d8, sc.z, ww, hh, 0, 0, 0,
                                       0xff, 0.01f, ang, 0xff);
                 }
                 hc = h > 20.0 ? 20.0f : h;
                 wc = w > 28.0 ? 28.0f : w;
-                DrawSpriteRotated(sc.x - gLockonOffX_d162dc, sc.y - gLockonOffY_d162d8, sc.z, (float)(0.8 * wc),
-                                  (float)(hc * 0.8), t->m_Color.r, t->m_Color.g, t->m_Color.b, t->m_Color.a, 0.01f, ang, 0xff);
+                DrawSpriteRotated(sc.x - gLockonOffX_d162dc, sc.y - gLockonOffY_d162d8, sc.z, (float)(0.8f * wc),
+                                  (float)(hc * 0.8f), t->m_Color.r, t->m_Color.g, t->m_Color.b, t->m_Color.a, 0.01f, ang, 0xff);
             }
             RwRenderStateSet(8, 1);
             RwRenderStateSet(6, 1);
@@ -237,13 +237,13 @@ void RenderWeaponEffects() {
                 float hc2 = (float)(c2 * L * 0.5);
                 DrawTriangle(x, y, hs + bx, by - hc2, bx - hs, hc2 + by, 2.5f, 0, 0, 0, 0xff, 1.0f, 0xff);
                 x = (float)(x + c2 * 0.1 * L);
-                y = (float)(y + s2 * L * 0.12);
+                y = (float)(y + s2 * L * 0.1f);
                 float fs = (float)(s2 * L * 0.5);
                 float fc = L * c2;
                 float gc = (float)(c2 * L * 0.5);
                 float gs = L * s2;
-                DrawTriangle(x, y, (float)(x + (fc + fs) * 0.8), (float)(y + (gs - gc) * 0.8),
-                                 (float)(x + (fc - fs) * 0.8), (float)(y + (gc + gs) * 0.8), 2.5f, t->m_Color.r, t->m_Color.g, t->m_Color.b,
+                DrawTriangle(x, y, (float)(x + (fc + fs) * 0.8f), (float)(y + (gs - gc) * 0.8f),
+                                 (float)(x + (fc - fs) * 0.8f), (float)(y + (gc + gs) * 0.8f), 2.5f, t->m_Color.r, t->m_Color.g, t->m_Color.b,
                                  0xff, 1.0f, 0xff);
             }
         } else {
@@ -295,7 +295,7 @@ void RenderWeaponEffects() {
             if (t->m_TimeWhenToDeactivate && t->m_TimeWhenToDeactivate != 0xffffffff) {
                 t->m_Rotation = (float)(t->m_Rotation + 0.75);
                 gCrosshairExtra_d162e0[i] = (float)(gCrosshairExtra_d162e0[i] + 2.0);
-                t->m_Size = (float)(t->m_Size * 0.9);
+                t->m_Size = (float)(t->m_Size * 0.9f);
             } else
                 t->m_Rotation = (float)(t->m_Rotation + 0.05000000074505806);
             if (t->m_Rotation > TWO_PI)

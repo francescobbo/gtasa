@@ -117,24 +117,24 @@ void CPed::UpdateMoveSpeed() {
         if (!(m_nThirdPedFlags & 0x100000) || on)
             goto apply;
         mag = d.Magnitude();
-        lim = (float)(gTimeStep * 0.01);
+        lim = (float)(gTimeStep * 0.01f);
         if (mag <= lim)
             goto apply;
     } else {
         mag = d.Magnitude();
         if ((on->m_typeStatus & 7) == 2) {
             if (m_pedState == 0x36)
-                lim = (float)(gTimeStep * 0.002);
+                lim = (float)(gTimeStep * 0.002f);
             else {
                 int vt = ((CVehicle*)on)->m_nVehicleType;
                 lim = mag;
                 if (vt == 9 && 0.04f < ((CVector*)(&on->m_vecMoveSpeed.x))->MagnitudeSqr())
-                    lim = (float)(gTimeStep * 0.0002);
+                    lim = (float)(gTimeStep * (double)0.00020000001f);
                 else if (vt == 0)
-                    lim = (float)(gTimeStep * 0.01);
+                    lim = (float)(gTimeStep * 0.01f);
             }
         } else
-            lim = (float)(gTimeStep * 0.01);
+            lim = (float)(gTimeStep * 0.01f);
         if (mag <= lim)
             goto apply;
     }
@@ -159,7 +159,7 @@ void CPed::ProcessBuoyancy() {
         return;
     if (m_pedState == 0x37 || m_pedState == 0x36)
         k = 1.8f;
-    k = (float)(m_mass * 0.008 * k);
+    k = (float)(m_mass * 0.008f * k);
     CVector centre, force;
     if (!gBuoyancy.ProcessBuoyancy(this, k, &centre, &force)) {
         m_physicalFlags &= ~0x8000000u;
@@ -210,7 +210,7 @@ void CPed::ProcessBuoyancy() {
     }
     m_physicalFlags |= 0x8000100;
     ApplyMoveForce(force);
-    if (!(gTimeStep * 0.008 < force.z / m_mass) && !(PosOf_5fd(this)->z + 0.6 < gBuoyancy.m_fWaterLevel)) {
+    if (!(gTimeStep * 0.008f < force.z / m_mass) && !(PosOf_5fd(this)->z + 0.6f < gBuoyancy.m_fWaterLevel)) {
         if ((m_nPedFlags & 1) && Intel_5fd(this)->GetTaskSwim()) {
             float ts = gTimeStep;
             CTaskSimpleSwim* t = (CTaskSimpleSwim*)Tasks_5fd(this)->GetSimplestActiveTask();
@@ -239,7 +239,7 @@ void CPed::ProcessBuoyancy() {
         } else if (Tasks_5fd(this)->GetSimplestActiveTask() && Tasks_5fd(this)->GetSimplestActiveTask()->GetTaskType() == 0xfe)
             stop = true;
         else {
-            CEventInWater ev((float)(force.z / (m_mass * 0.008 * gTimeStep)));
+            CEventInWater ev((float)(force.z / (m_mass * 0.008f * gTimeStep)));
             m_intelligence->GetEventGroup()->Add(&ev, false);
         }
         m_nPedFlags &= ~1u;
@@ -455,8 +455,8 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
         if (!b)
             return false;
         // fallback: the nearer of the closest car node and ped node to the vehicle
-        CNodeAddress carNode = gPaths.FindNodeClosestToCoors(vehPos, 1, 1000000.0f, 0, 0, 0, 0, 0);
-        CNodeAddress pedNode = gPaths.FindNodeClosestToCoors(vehPos, 0, 1000000.0f, 0, 0, 0, 0, 0);
+        CNodeAddress carNode = gPaths.FindNodeClosestToCoors(vehPos, 1, 999999.9f, 0, 0, 0, 0, 0);
+        CNodeAddress pedNode = gPaths.FindNodeClosestToCoors(vehPos, 0, 999999.9f, 0, 0, 0, 0, 0);
         bool haveCar = false;
         if (carNode.m_wAreaId != 0xffff) {
             haveCar = true;

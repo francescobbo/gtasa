@@ -353,7 +353,7 @@ void Func_6bf930(CAnimBlendAssociation* assoc, void* data) {
         t->m_pAnimBlendAssociation = 0;
         return;
     }
-    if (t->GetTaskType() == 0x134 && 0.0f < assoc->blendAmount) {
+    if (t->GetTaskType() == 0x134 && assoc->blendAmount > 0.0f) {
         if (t->m_pEntityToHold) {
             t->m_pEntityToHold->CleanUpOldReference((CEntity**)&t->m_pEntityToHold);
             t->m_pEntityToHold = 0;
@@ -615,7 +615,7 @@ bool CTaskSimpleDuck::ControlDuckMove(float a, float b) {
         } else {
             field_20 += limit;
         }
-        if (fabs(b) < 0.12) {
+        if (fabs(b) < 0.1f) {
             if (fabs(a) > 0.8999999761581421) {
                 field_20 = 0.0f;
                 field_1c = (0.0f < a) ? 1.0f : -1.0f;
@@ -974,13 +974,13 @@ void CTaskSimpleHoldEntity::DropEntity(CPed* ped, bool a) {
                 *vel = ped->m_vecMoveSpeed;
                 CMatrixLink* m = ped->m_matrix;
                 float r = (float)(rand() / 32767.0);
-                r = (float)(r * 0.03 + 0.03);
+                r = (float)(r * 0.03f + 0.03f);
                 vel->x += m->up.x * r;
                 vel->y += m->up.y * r;
                 vel->z += m->up.z * r;
                 m = ped->m_matrix;
                 r = (float)(rand() / 32767.0);
-                r = (float)(r * 0.06 - 0.03);
+                r = (float)(r * 0.06f - 0.03f);
                 vel->x += m->right.x * r;
                 vel->y += m->right.y * r;
                 vel->z += m->right.z * r;

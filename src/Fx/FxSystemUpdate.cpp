@@ -43,7 +43,7 @@ bool CFxSystem::Update(RwCamera_fx* cam, float dt) {
     float prevDist = m_camDist;
     RwFrame* frame = cam->parent;
     gFxManager.FxRwMatrixDestroy(m); // sic: m is still read below
-    CVector* pos = &m->pos;
+    RwV3d* pos = &m->pos;
     CVector d;
     d.x = frame->modelling.pos.x - pos->x;
     d.y = frame->modelling.pos.y - pos->y;

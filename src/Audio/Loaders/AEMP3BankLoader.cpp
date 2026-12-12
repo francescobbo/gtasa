@@ -209,7 +209,9 @@ bool CAEMP3BankLoader::IsSoundBankLoaded(unsigned short bank, short slot) {
 
 // 0x4eaf00
 bool CAEMP3BankLoader::GetSoundBankLoadingStatus(unsigned short bank, short slot) {
-    return IsSoundBankLoaded(bank, slot);
+    if (!m_IsInitialised)
+        return false;
+    return IsSoundBankLoaded(bank, slot) ? true : false;
 }
 
 // the sound's data in the slot (its size in *size, its sample rate in *rate), 0 when not loaded

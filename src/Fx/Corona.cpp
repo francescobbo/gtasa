@@ -504,9 +504,9 @@ void CRegisteredCorona::Update() {
                 fadeAlpha = target;
         }
         if (id == 2) {
-            gLightMult = gLightMult - gTimeStep * 0.06;
-            if (0.6 > gLightMult)
-                gLightMult = 0.6;
+            gLightMult = gLightMult - gTimeStep * 0.06f;
+            if (0.6f > gLightMult)
+                gLightMult = 0.6f;
         }
     }
     if (fadeAlpha == 0 && !justCreated) {
@@ -521,7 +521,7 @@ void CRegisteredCorona::Update() {
 // coronas jump to their alpha for 3 frames; every used corona updated
 // 0x72f7f0
 void UpdateCoronas() {
-    float f = gTimeStep * 0.03 + gLightMult;
+    float f = gTimeStep * 0.03f + gLightMult;
     if (1.0f < f)
         f = 1.0f;
     gLightMult = f;
@@ -605,7 +605,7 @@ void RenderCoronas() {
             float z = sc.z < 40.0f ? sc.z : 40.0f;
             float fog = (float)(z * gWeatherA / 40.0 + 1.0);
             if (c->id == 1)
-                sc.z = (float)(gRwCamera->farPlane * 0.95);
+                sc.z = (float)(gRwCamera->farPlane * 0.95f);
             gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)1);
             gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, ((RwTexture*)c->texture)->raster);
             CVector p = pos;
@@ -631,7 +631,7 @@ void RenderCoronas() {
         else if (c->flare == 2)
             fl = gSunFlares_94c940;
         gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)0);
-        float k = (float)(c->fadeAlpha * ((float)(rand() / 32767.0) * 0.3 + 0.7) * 1.52587890625e-05);
+        float k = (float)(c->fadeAlpha * ((float)(rand() / 32767.0) * 0.3f + 0.7f) * 1.52587890625e-05);
         gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, ((RwTexture*)gCoronaTextures[0])->raster);
         for (; fl->tex; fl++) {
             unsigned char col[4];
@@ -656,15 +656,15 @@ void RenderCoronas() {
                 col[1] = 0;
                 col[2] = 0;
                 col[3] = 0xff;
-                RenderBufferedSprite2D((float)cx + (sc.x - (float)cx) * (float)(f->pos + 0.05),
-                                       (sc.y - (float)cy) * (float)(f->pos + 0.05) + (float)cy, f->size, f->size, col,
+                RenderBufferedSprite2D((float)cx + (sc.x - (float)cx) * (float)(f->pos + 0.05f),
+                                       (sc.y - (float)cy) * (float)(f->pos + 0.05f) + (float)cy, f->size, f->size, col,
                                        f->intensity * (short)in >> 8, 0xff);
                 col[0] = 0;
                 col[1] = 0;
                 col[2] = (unsigned char)(int)((float)(c->b * f->b) * gWetRoads_72f * 0.00390625);
                 col[3] = 0xff;
-                RenderBufferedSprite2D((float)cx + (sc.x - (float)cx) * (float)(f->pos - 0.05),
-                                       (sc.y - (float)cy) * (float)(f->pos - 0.05) + (float)cy, f->size, f->size, col,
+                RenderBufferedSprite2D((float)cx + (sc.x - (float)cx) * (float)(f->pos - 0.05f),
+                                       (sc.y - (float)cy) * (float)(f->pos - 0.05f) + (float)cy, f->size, f->size, col,
                                        f->intensity * (short)in >> 8, 0xff);
                 fl = f + 1;
                 if (!f[1].tex)
@@ -785,12 +785,12 @@ void RegisterCorona_730ca0(uintptr_t id, CVehicle* entity, unsigned char r, unsi
 // 0x7305b0
 void RenderSunReflection() {
     float* sun = gSunDirs[gTimeCycleIndex];
-    if (!(sun[2] > -0.05))
+    if (!(sun[2] > -0.05f))
         return;
     double d = sun[2] - 0.25;
     if (!(0.0 <= d))
         d = -d;
-    float f = (float)((0.3 - d) * 3.3329999446868896);
+    float f = (float)((0.3f - d) * 3.3329999446868896);
     f = (1.0f - gWeatherB) * f;
     f = f * (1.0f - gWeatherA);
     f = (1.0f - gWind) * f;
@@ -812,7 +812,7 @@ void RenderSunReflection() {
     dir.x = sun[0];
     dir.y = sun[1];
     dir.z = 0.0f;
-    float z = (float)(gWind * 0.5 + 0.1);
+    float z = (float)(gWind * 0.5 + 0.1f);
     dir.Normalise();
     unsigned col = (((unsigned)r | 0xffffff00) << 8 | g) << 8 | b;
     CIm3DVertex* v = gTempVerts;
@@ -1020,7 +1020,7 @@ bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFa
 // (1e6 when off screen)
 // 0x731140
 void Func_731140() {
-    float d = gFarClip * 0.95;
+    float d = gFarClip * 0.95f;
     CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     float* sun = gSunDirs[gTimeCycleIndex];
     CVector p;
@@ -1029,7 +1029,7 @@ void Func_731140() {
     p.z = c->z + d * sun[2];
     if (!Func_54c250())
         return;
-    if (-0.1 < gSunDirs[gTimeCycleIndex][2]) {
+    if (-0.1f < gSunDirs[gTimeCycleIndex][2]) {
         float size = (float)(gCurColours_c0f6a0.m_fSunSize / 10.0 * 27.334999084472656);
         RegisterCorona_730ca0(1, 0, (unsigned char)gCurColours_c0f6a0.m_nSunCoreRed, (unsigned char)gCurColours_c0f6a0.m_nSunCoreGreen,
                               (unsigned char)gCurColours_c0f6a0.m_nSunCoreBlue, 0xff, &p, size, 999999.9f, gCoronaTextures[0], 0, 0,
@@ -1075,7 +1075,7 @@ void CEntity::ProcessLightsForEntity() {
     if (!(f1c & 0x80))
         return;
     unsigned char et = (char)eb->m_typeStatus & 7;
-    if (et != 2 && e->m_matrix && e->m_matrix->at.z < 0.96)
+    if (et != 2 && e->m_matrix && e->m_matrix->at.z < 0.96f)
         return;
     if (et == 2 && (((CPhysical*)this)->m_physicalFlags & 0x20000000))
         return;
@@ -1198,7 +1198,7 @@ void CEntity::ProcessLightsForEntity() {
                         on = true;
                     break;
                 case 10:
-                    if (g_d0d074 > 0.0001) {
+                    if (g_d0d074 > 0.0001f) {
                         intensity = g_d0d074;
                         on = true;
                     }
@@ -1264,7 +1264,7 @@ void CEntity::ProcessLightsForEntity() {
         }
         {
             if (fl & 0x80)
-                intensity = (float)((1.0 - (rand() & 0x1f) * 0.012) * intensity);
+                intensity = (float)((1.0 - (rand() & 0x1f) * 0.012f) * intensity);
             if ((fl & 0x200) && ((key + gFrameCounter) & 3))
                 intensity = 0.0f;
             if (fl & 0x1000) {
@@ -1278,7 +1278,7 @@ void CEntity::ProcessLightsForEntity() {
             }
             float sizeMul = 1.0f;
             if (this->m_modelIndex == 0x1d0) {
-                intensity = (float)(intensity * 1.9);
+                intensity = (float)(intensity * 1.9f);
                 sizeMul = 2.0f;
             }
             float lm = (float)(gCurColours_c0f6a0.m_fSpriteBrightness / 10.0);

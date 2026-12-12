@@ -2073,7 +2073,7 @@ void CCamera::ResetDuckingSystem(CEntity* p) {
     if (t && (((CPed*)ped)->m_nPedFlags & 0x4000000) && !t->field_18[1]) {
         float* v = &((CPed*)ped)->m_vecMoveSpeed.x;
         float s2 = v[1] * v[1] + v[0] * v[0] + v[2] * v[2];
-        bool moving = !(1e-6f >= s2);
+        bool moving = !(1.0000001e-06f >= s2);
         this->m_fDuckCamMotionFactor = moving ? g_93f214_519 - 0.5 : g_93f210_519 - 1.0;
         this->m_fDuckAimCamMotionFactor = -0.35f;
     }
@@ -3202,9 +3202,9 @@ LAB_0051be3e:
                 gDraft__DAT_00bfd35c = 0.0;
                 goto LAB_0051c075;
             }
-            gDraft__DAT_00bfd35c = gDraft__DAT_00bfd35c - (float)0.12;
+            gDraft__DAT_00bfd35c = gDraft__DAT_00bfd35c - (float)0.1f;
         } else {
-            gDraft__DAT_00bfd35c = gDraft__DAT_00bfd35c + (float)0.12;
+            gDraft__DAT_00bfd35c = gDraft__DAT_00bfd35c + (float)0.1f;
         }
     } else {
         this->m_fVerticalAngle = -1.5620697f;
@@ -3440,8 +3440,8 @@ LAB_0051c075:
     param_1->m_fHorizontalAngle = fVar2;
 LAB_0051c752:
     if (fVar3 <= (float)0.7853981852531433 + 0.0) {
-        if (fVar3 < 0.0 - (float)1.5620696544647217) {
-            param_1->m_fVerticalAngle = 0.0 - (float)1.5620696544647217;
+        if (fVar3 < 0.0 - (float)PI) {
+            param_1->m_fVerticalAngle = 0.0 - (float)PI;
         }
     } else {
         param_1->m_fVerticalAngle = (float)0.7853981852531433 + 0.0;
@@ -3550,7 +3550,7 @@ LAB_0051c752:
         if (local_34 < param_3) {
             local_14.z = local_34;
         }
-        if ((float)0.12 <= local_14.z) {
+        if ((float)0.1f <= local_14.z) {
             if (local_34 < param_3) {
                 param_3 = local_34;
             }
@@ -3560,7 +3560,7 @@ LAB_0051c752:
         if (param_3 < local_34) {
             RwCameraSetNearClipPlane(gRwCamera, param_3);
         }
-        if ((float)0.12 == param_3) {
+        if ((float)0.1f == param_3) {
             CVector toTarget = local_24 - param_1->m_vecSource;
             param_1->m_vecSource = toTarget * (float)0.30000001192092896 + param_1->m_vecSource;
         }
@@ -3586,7 +3586,7 @@ LAB_0051c752:
         }
         fVar2 = fVar2 - gDraft__DAT_0093ea1c;
         if (fVar2 < gRwCamera->nearPlane) {
-            if (fVar2 <= (float)0.12) {
+            if (fVar2 <= (float)0.1f) {
                 fVar2 = 0.1f;
             }
             RwCameraSetNearClipPlane(gRwCamera, fVar2);
@@ -3781,7 +3781,7 @@ LAB_0051c752:
         param_1->m_fFOV = 70.0f;
     }
     pfVar11 = &param_1->m_fFOV;
-    if ((cVar7 != '\0') && (0.0 < g_abbe18)) {
+    if ((cVar7 != '\0') && (g_abbe18 > 0.0)) {
         fVar2 = param_1->m_fHorizontalAngle - g_abbe1c;
         if (fVar2 < 0.0) {
             fVar2 = fVar2 + (float)6.2831854820251465;
@@ -3919,7 +3919,7 @@ LAB_0051c752:
         *pfVar11 = local_38.x;
         param_1->m_vecSource.y = local_38.y;
         param_1->m_vecSource.z = local_38.z;
-        param_1->m_vecSource.z = param_1->m_vecSource.z + (float)0.12;
+        param_1->m_vecSource.z = param_1->m_vecSource.z + (float)0.1f;
         if ((ped->m_nPedFlags & 0x4000000) == 0) {
             if (ped->m_matrix == 0) {
                 ped->AllocateMatrix();
@@ -4145,8 +4145,8 @@ LAB_0051c752:
                 if (local_14 + fTmp2 < local_10) {
                     fTmp2 = local_10 - local_14;
                 }
-                if ((heli != 0) && (0.0 < heli->m_fForcedOrientation)) {
-                    local_24 = heli->m_fForcedOrientation - local_c * (float)0.12 * gTimeStep;
+                if ((heli != 0) && (heli->m_fForcedOrientation > 0.0)) {
+                    local_24 = heli->m_fForcedOrientation - local_c * (float)0.1f * gTimeStep;
                     heli->SetHeliOrientation(local_24);
                 }
                 goto LAB_0051dff6;
@@ -4158,8 +4158,8 @@ LAB_0051c752:
             if (local_14 + fTmp2 < local_10) {
                 fTmp2 = local_10 - local_14;
             }
-            if ((heli != 0) && (0.0 < heli->m_fForcedOrientation)) {
-                local_24 = heli->m_fForcedOrientation - local_c * (float)0.12 * gTimeStep;
+            if ((heli != 0) && (heli->m_fForcedOrientation > 0.0)) {
+                local_24 = heli->m_fForcedOrientation - local_c * (float)0.1f * gTimeStep;
                 heli->SetHeliOrientation(local_24);
             }
         LAB_0051dff6:
@@ -4362,7 +4362,7 @@ LAB_0051e7a1:
     this->m_vecSource.x = local_34.x;
     this->m_vecSource.y = local_34.y;
     this->m_vecSource.z = local_34.z;
-    param_1->m_vecSource.z = param_1->m_vecSource.z + (float)0.12;
+    param_1->m_vecSource.z = param_1->m_vecSource.z + (float)0.1f;
     CPad::GetPad(0);
     local_1c = gMouseCur.x;
     local_18 = gMouseCur.y;
@@ -4409,8 +4409,8 @@ LAB_0051e7a1:
         param_1->m_fHorizontalAngle = fVar4;
     }
     if (local_18 <= (float)1.0471975803375244 + 0.0) {
-        if (local_18 < 0.0 - (float)1.5620696544647217) {
-            param_1->m_fVerticalAngle = 0.0 - (float)1.5620696544647217;
+        if (local_18 < 0.0 - (float)PI) {
+            param_1->m_fVerticalAngle = 0.0 - (float)PI;
         }
     } else {
         param_1->m_fVerticalAngle = (float)1.0471975803375244 + 0.0;
@@ -5120,7 +5120,7 @@ void CCam::Func_520050(float param_1, float* param_2, float* param_3, float* par
     param_2[0] = qx;
     param_2[1] = qy;
     param_2[2] = qz;
-    param_2[2] = (float)(r * 0.12 + param_2[2]);
+    param_2[2] = (float)(r * 0.1f + param_2[2]);
 }
 
 // 0x5202c0
@@ -5692,7 +5692,7 @@ CPed* CCam::Func_520c10(CVector* param_2_v) {
         if (0.5f <
             mtx->up.z * v18.z +
                 mtx->up.x * v18.x + mtx->up.y * v18.y) {
-            if (0.0 < param_1->m_fAvoidTheGeometryProbsTimer) {
+            if (param_1->m_fAvoidTheGeometryProbsTimer > 0.5f) {
                 this->m_fAvoidTheGeometryProbsTimer = 0;
             }
             fVar1 = param_1->m_fAvoidTheGeometryProbsTimer - gTimeStep;
@@ -5862,7 +5862,7 @@ float CCamera::CalculateGroundHeight(int which) {
 // 0x521d00
 void CCamera::CalculateFrustumPlanes(bool second) {
     CCamera* this_ = this;
-    float a = (float)(gFov * 0.017452778 * 0.5);
+    float a = (float)(gFov * 0.017452778f * 0.5);
     float c = cos(a);
     float s = sin(a);
     CVector p0 = CVector(c, -s, 0.0f);
@@ -8149,7 +8149,7 @@ LAB_00525971:
             local_38.z = local_28 * g_93ebc4_532 * pMatrix->at.z + local_38.z;
         } else {
             fVar1 = g_93ec88_532[0][0] * local_28 - g_93ec88_532[0][2];
-            if (0.0 < fVar1) {
+            if (fVar1 > 0.0) {
                 local_38.z = local_38.z + fVar1;
                 local_24 = fVar1 + local_24;
                 local_58 = (fVar1 * gDraft__DAT_0093f464) / local_24 - (float)0.3490658700466156;
@@ -8318,7 +8318,7 @@ LAB_00525971:
             if (local_28 < 0.0) {
                 local_28 = local_28 + fVar1;
             }
-            int quadrant = (int)(local_28 / 1.5707963267948966); // 0x853e30 (_ftol); the aim quadrant, stored into the task's +0x14 after the ctor
+            int quadrant = (int)(local_28 / 1.5707963267948966f); // 0x853e30 (_ftol); the aim quadrant, stored into the task's +0x14 after the ctor
             CTaskSimpleGangDriveBy driveBy((CEntity*)0, (CVector*)0, 100.0f, 100, 8, driveByFlag); // ctor at 0x641740, dtor 0x641820
             unsigned int wtype = (unsigned int)iVar14->m_weapons[iVar14->m_currentWeaponSlot].type;
             unsigned char wskill = ((CPed*)((intptr_t)iVar14))->GetCurrentWeaponSkill();
@@ -11059,7 +11059,7 @@ bool CCamera::Func_52d7c0(CVector* a, CVector* b) {
                 CVector e = CVector(b->x - pos->x, b->y - pos->y, b->z - pos->z);
                 s = m->at.y * e.y + m->at.x * e.x + m->at.z * e.z;
                 s = s - g_bfd464_52d;
-                if (s < 0.2)
+                if (s < 0.2f)
                     s = 0.2f;
             } else {
                 CColModel* bb = gModelInfos[v->m_modelIndex]->m_pColModel; // col model: min, max
@@ -11660,11 +11660,11 @@ LAB_0052e64a:
         _param_2 = param_1->m_vecTargetCoorsForFudgeInter.z;
     }
     fVar3 = local_14;
-    if (_param_2 + (float)0.12 <= local_14) {
+    if (_param_2 + (float)0.1f <= local_14) {
         if (local_20.z < param_1->m_vecTargetCoorsForFudgeInter.z) {
             local_20.z = param_1->m_vecTargetCoorsForFudgeInter.z;
         }
-        fVar3 = (float)0.12 + local_20.z;
+        fVar3 = (float)0.1f + local_20.z;
     }
     if (fVar3 <= param_1->m_vecSource.z) {
         fVar3 = param_1->m_vecSource.z;
@@ -12008,7 +12008,7 @@ LAB_0052e64a:
         if ((float)1.0 < fVar15) {
             fVar15 = 1.0;
         }
-        local_64.z = fVar15 * (float)0.12 + local_64.z;
+        local_64.z = fVar15 * (float)0.1f + local_64.z;
     }
     local_4c.z = local_64.z;
     local_10 = local_64.z - local_10;
@@ -12027,7 +12027,7 @@ LAB_0052e64a:
             if ((float)1.0 < fVar1) {
                 fVar1 = 1.0;
             }
-            fAimVal = fVar1 * (float)0.12 + (float)0.20000000298023224;
+            fAimVal = fVar1 * (float)0.1f + (float)0.20000000298023224;
         }
     }
     if (gDraft_DAT_0093f5ac == '\0') {
@@ -12935,7 +12935,7 @@ void CCam::Process_FollowPed_SA(CVector* target, float a2, float a3, float a4, b
             d = (d - TWO_PI);
         else if (d < -PI)
             d = (d + TWO_PI);
-        if (fabs(d) < gTimeStep * 0.12)
+        if (fabs(d) < gTimeStep * 0.1f)
             ped->m_fAimingRotation = (HALF_PI + m_fHorizontalAngle);
     }
     gCamera.Func_5197b0((CEntity*)ped, src, &tgt, false);
@@ -13543,7 +13543,7 @@ void CCam::Process_FollowCar_SA(CVector* t, float h, float a, float s, bool f) {
     local_8 = (local_8 - param_1->m_fHorizontalAngle) * (float)0.20000000298023224;
     {
         float fVar2 = 0.1f;
-        if (((float)0.12 < local_8) || (fVar2 = -0.1f, local_8 < (float)-0.12)) {
+        if (((float)0.1f < local_8) || (fVar2 = -0.1f, local_8 < (float)-0.1f)) {
             local_8 = fVar2;
         }
     }

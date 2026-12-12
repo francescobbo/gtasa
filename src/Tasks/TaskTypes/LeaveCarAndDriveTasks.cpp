@@ -220,10 +220,10 @@ void CTaskSimpleCarDrive::PlayInCarIdleAnims(CPed* ped, bool a, float distSq) {
                 return;
             CVehicleAnimGroup* rec = &gVehicleAnimGroups[veh->m_pHandling->m_nAnimGroup];
             if ((rec->flags >> 3) & 1) {
-                if (h < 0.4 || h > 0.44)
+                if (h < 0.4f || h > 0.44f)
                     return;
             } else {
-                if (h < 0.39f || h > 0.46)
+                if (h < 0.39f || h > 0.46f)
                     return;
             }
             if (!ok)

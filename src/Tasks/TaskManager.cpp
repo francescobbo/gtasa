@@ -278,7 +278,7 @@ bool CTaskSimpleClimb::ProcessPed(CPed* p) {
 
     if (targetType == 2) {
         if (((CVehicle*)target)->m_nVehicleSubType == 6 &&
-            ((CPhysical*)target)->m_vecMoveSpeed.Magnitude() > 0.12) {
+            ((CPhysical*)target)->m_vecMoveSpeed.Magnitude() > 0.1f) {
             MakeAbortable(p, 1, 0);
             return true;
         }
@@ -378,7 +378,7 @@ bool CTaskSimpleClimb::ProcessPed(CPed* p) {
         }
 
         ped->m_nPedFlags &= ~1u;
-        if (distSq >= 0.12) {
+        if (distSq >= 0.1f) {
             CVector scaled;
             scaled.x = diff.x * 0.25;
             scaled.y = diff.y * 0.25;
@@ -402,7 +402,7 @@ bool CTaskSimpleClimb::ProcessPed(CPed* p) {
                 if (timer > 1000 || (anim->animId == 0x81 && timer > 500)) {
                     field_c = 1;
                     MakeAbortable(p, 1, 0);
-                    float f = ped->m_mass * -0.12;
+                    float f = ped->m_mass * -0.1f;
                     CVector impulse;
                     impulse.x = ped->m_matrix->up.x * f;
                     impulse.y = ped->m_matrix->up.y * f;

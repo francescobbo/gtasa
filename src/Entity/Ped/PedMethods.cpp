@@ -117,15 +117,15 @@ void CPed::SetMoveState(int a0) { m_nMoveState = a0; }
 // 0x5facb0
 void CPed::SetMoveAnimSpeed(CAnimBlendAssociation* out) {
     float v = this->m_pedIK.m_fSlopePitch;
-    float c = v <= 0.3 ? v : 0.3f;
-    if (c >= -0.3)
-        c = v <= 0.3 ? v : 0.3f;
+    float c = v <= 0.3f ? v : 0.3f;
+    if (c >= -0.3f)
+        c = v <= 0.3f ? v : 0.3f;
     else
         c = -0.3f;
     if (m_createdBy == 2)
         out->speed = c + 1.0;
     else
-        out->speed = c + 1.2 - m_randomSeed * 0.4 / 32767.0;
+        out->speed = c + 1.2f - m_randomSeed * 0.4f / 32767.0;
 }
 
 void* GetAnimHierarchy(void* clump); // 0x4dbc50

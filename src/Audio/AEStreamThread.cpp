@@ -86,7 +86,7 @@ __forceinline void CAEStreamThread::Service() { // also inlined into MainLoop, a
     unsigned startMs = m_nStartMs;
     int next = m_iNextTrackId;
     *(unsigned char*)&m_bNeedsService = (unsigned char)zero.v;
-    CAEStreamingDecoder* nextDec = 0;
+    CAEStreamingDecoder* nextDec = (CAEStreamingDecoder*)zero.v;
     if (next != -1) {
         nextDec = OpenTrack(next, nextUser);
         if (nextDec && !nextDec->Initialise()) {
@@ -107,7 +107,10 @@ __forceinline void CAEStreamThread::Service() { // also inlined into MainLoop, a
         if (dec) {
             if (dec->Initialise()) {
                 dec->SetCursor(startMs % dec->GetStreamLengthMs());
-                m_pStreamingChannel->SetNextStream(nextDec ? nextDec : 0);
+                if (nextDec)
+                    m_pStreamingChannel->SetNextStream(nextDec);
+                else
+                    m_pStreamingChannel->SetNextStream(0);
                 m_pStreamingChannel->PrepareStream(dec, flag, 1);
                 m_bPreparingStream = false;
                 goto status;

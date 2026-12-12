@@ -3,9 +3,7 @@
 #define RWPLUGINOFFSET(_type, _base, _offset) ((_type*)((unsigned char*)(_base) + (_offset)))
 // RenderWare's frame (RW SDK layout and names); only the members our code reads, the size is open.
 #include "Vector.h"
-// RwV3d: in the SDK a struct of 3 float, and the game's CVector derives from it. Here it is the same type as
-// CVector (which must stay an aggregate, so it cannot have a base class): a CVector* goes to the RW API with no cast.
-typedef CVector RwV3d;
+// RwV3d: the SDK struct of 3 floats; the game's CVector derives from it (see Vector.h).
 struct RwMatrix { // RW SDK: right/up/at/pos with flags and padding words
     RwV3d right;
     unsigned int flags;

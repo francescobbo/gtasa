@@ -981,7 +981,7 @@ void Func_56acc0(int x, int y) {
         int r = Func_56a7b0(e, &d);
         switch (r) {
             case 1:
-                Func_5694f0(e, (float)(d + 0.01));
+                Func_5694f0(e, (float)(d + 0.01f));
                 e->m_flags &= ~0x20000u;
                 break;
             case 3:
@@ -1029,7 +1029,7 @@ void Func_56b1d0() {
     }
     CVector* cp = CamPos_56b1();
     float dx = cp->x - gPrevCamPos_c09ac4.x, dy = cp->y - gPrevCamPos_c09ac4.y, dz = cp->z - gPrevCamPos_c09ac4.z;
-    if (dx * dx + dy * dy + dz * dz < 16.0f && gCamera.field_974.up.y * gPrevCamFwd_c09ab8.y + gCamera.field_974.up.x * gPrevCamFwd_c09ab8.x + gCamera.field_974.up.z * gPrevCamFwd_c09ab8.z > 0.98)
+    if (dx * dx + dy * dy + dz * dz < 16.0f && gCamera.field_974.up.y * gPrevCamFwd_c09ab8.y + gCamera.field_974.up.x * gPrevCamFwd_c09ab8.x + gCamera.field_974.up.z * gPrevCamFwd_c09ab8.z > 0.98f)
         g_c07782 = 1;
     else
         g_c07782 = 0;
@@ -1044,8 +1044,8 @@ void Func_56b1d0() {
         n[1] = inv * b;
         n[2] = inv * c;
         float* w = v[narrow[k]];
-        w[0] = (float)(n[0] * 0.2);
-        w[1] = (float)(n[1] * 0.2);
+        w[0] = (float)(n[0] * 0.2f);
+        w[1] = (float)(n[1] * 0.2f);
         w[2] = n[2];
     }
     RwV3dTransformPoints((RwV3d *)v[0], (const RwV3d *)v[0], 13, &frame->modelling);
@@ -1194,7 +1194,7 @@ void Func_56bb20(RwMatrix* m, int flags) {
     gStreamFlags_c07784 = flags;
     float* a;
     float* b;
-    if (0.0f < m->at.z) {
+    if (m->at.z > 0.0f) {
         a = v[4];
         b = v[3];
     } else {

@@ -1253,7 +1253,7 @@ static inline int StopAtLink_4a3(CVehicle* v, unsigned short addr, CAutoPilotNod
         return 2;
     CPlaceable* e = (CPlaceable*)v;
     CVector* pos = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
-    float d = (pos->y - (float)(link->y * 0.125)) * (link->dirY * 0.01) + (pos->x - (float)(link->x * 0.125)) * (link->dirX * 0.01);
+    float d = (pos->y - (float)(link->y * 0.125)) * (link->dirY * 0.01f) + (pos->x - (float)(link->x * 0.125)) * (link->dirX * 0.01f);
     if (*dirAt == -1) {
         if (d > 0.0f && d < limit)
             return 1;
@@ -1338,7 +1338,7 @@ void Func_4a4050(CPlaceable* e) {
     unsigned char markerBase = 1;
     CEntity* ent = (CEntity*)e; // the traffic light object
     CMatrix* m = GetMatrix_4a3(e);
-    if (m->at.z < 0.96 || (ent->m_flags & 0x200))
+    if (m->at.z < 0.96f || (ent->m_flags & 0x200))
         return;
     int model = ent->m_modelIndex;
     if (model == g_93fd90 || model == g_93fd94 || model == g_93fd98 || model == g_93fd9c || model == g_93fd84)
@@ -1363,7 +1363,7 @@ void Func_4a4050(CPlaceable* e) {
         unsigned c = fx->u.light.r > 200 ? (fx->u.light.g > 100 ? 1 : 2) : 0;
         if ((0.0f < fx->pos.y) == facing || c != state)
             continue;
-        float k = (float)(gCurColours_c0f6a0.m_fSpriteBrightness / 10.0) * 0.7;
+        float k = (float)(gCurColours_c0f6a0.m_fSpriteBrightness / 10.0) * 0.7f;
         RegisterCorona((uintptr_t)e + i, 0, (unsigned char)(int)(gLightR_91526c[c] * k), (unsigned char)(int)(gLightG_915270[c] * k),
                        (unsigned char)(int)(gLightB_b12598[c] * k), 0xff, &lp, (float)((float)(gCurColours_c0f6a0.m_fSpriteSize / 10.0) * 1.75), 50.0f, 0, 0,
                        1, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 0);
@@ -1388,7 +1388,7 @@ void Func_4a4050(CPlaceable* e) {
                 AddLight(0, sum, dir, 14.0f, (0.0015686275f * r),
                          (0.0015686275f * g), (0.0015686275f * b), 1, 1, 0);
             }
-            if (g_d0cffc > 0.05) {
+            if (g_d0cffc > 0.05f) {
                 float k = (float)(gCurColours_c0f6a0.m_fLightsOnGroundBrightness / 10.0);
                 StoreStaticShadow((uintptr_t)e, 2, gShadowTextures_cdb2f0[5], &sum, 8.0f, 0.0f, 0.0f, -8.0f, 0x80,
                                   (unsigned char)(int)(gLightR_91526c[state] * g_d0cffc * k * 0.125),
@@ -1740,7 +1740,7 @@ void CFx::Func_4a5de0(CVector* pos, unsigned char* rgba, float size, int n) {
         t = (float)(t * 0.5 - 0.25);
         vel.y = (float)(t * 20.0);
         t = (float)((double)rand() / 32767.0);
-        t = (float)(t * 0.14999999850988388 + 0.12);
+        t = (float)(t * 0.14999999850988388 + 0.1f);
         vel.z = (float)(t * 20.0);
         gFx.prt_cardebris->Func_4b1c50(0, 0);
         gFx.prt_cardebris->Func_4b1c50(1, 0);
@@ -1778,7 +1778,7 @@ void CFx::Func_4a6020(CVector* pos, unsigned* color, float size, int n) {
         t = (float)(t * 0.5 - 0.25);
         vel.y = (float)(t * 20.0);
         t = (float)((double)rand() / 32767.0);
-        t = (float)(t * 0.14999999850988388 + 0.12);
+        t = (float)(t * 0.14999999850988388 + 0.1f);
         vel.z = (float)(t * 20.0);
         gFx.prt_glass->AddParticle(pos, &vel, 0.0f, &mult, -1.0f, 1.2f, 0.6f, false);
     }
@@ -2900,13 +2900,13 @@ void CFx::AddBlood(CVector* pos, CVector* dir, int param_4, float param_5) {
             local_14.y = param_2[1] + local_20.y;
             local_14.z = param_2[2] + local_20.z;
             local_14.x = ((float)(rand() % 10000) * 9.999999747378752e-05 * 0.20000000298023224 -
-                          0.12) +
+                          0.1f) +
                          local_14.x;
             iVar4 = rand() % 10000;
             param_1->field_50 = param_1->field_50 + 1;
             uVar5 = (unsigned int)param_1->field_50 & 7;
             local_14.y = ((float)iVar4 * 9.999999747378752e-05 * 0.20000000298023224 -
-                          0.12) +
+                          0.1f) +
                          local_14.y;
             local_14.z = local_14.z + 1.0;
             if (uVar5 == 5) {
@@ -3203,7 +3203,7 @@ void CFx::Func_4a7b60() {
 // 0x4a7c00
 // sin of an angle in table units (256 steps per turn), truncated like the original fistp
 float Func_4a7c00(float x) {
-    return gSinTable_c40ef0[(long long)((double)x * 256.0 / 6.283185005187988) & 0xff];
+    return gSinTable_c40ef0[(long long)((double)x * 256.0 / 6.2831855f) & 0xff];
 }
 
 extern float gSinTable_c40ef0[256]; // 0xc40ef0: sin(i * 2pi / 256)

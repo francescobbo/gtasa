@@ -137,26 +137,26 @@ void CTaskSimpleSwim::Func_6b57f0(CPed* ped) {
             turn = Clamp1(d * 10.0);
             float p = (asin(v.z) - m_fRotationX) * 10.0; // 0x8545b0 _CIasin
             pitch = Clamp1(p);
-            m_fTurningRotationY += 0.04 * turn * gTimeStep;
-            m_fAimingRotation += 0.08 * turn * gTimeStep;
+            m_fTurningRotationY += 0.04f * turn * gTimeStep;
+            m_fAimingRotation += 0.08f * turn * gTimeStep;
         } else if (len > 0.0f) {
             float inv = 1.0f / len;
             turn = lx * inv;
             pitch = ly * inv;
-            float r = ped->m_fAimingRotation - 0.03 * turn * gTimeStep;
+            float r = ped->m_fAimingRotation - 0.03f * turn * gTimeStep;
             ped->m_fAimingRotation = r;
             ped->m_fAimingRotation = WrapPi(r);
-            m_fTurningRotationY += 0.04 * turn * gTimeStep;
-            m_fAimingRotation += 0.08 * turn * gTimeStep;
+            m_fTurningRotationY += 0.04f * turn * gTimeStep;
+            m_fAimingRotation += 0.08f * turn * gTimeStep;
         }
         if (g_bfc063 || len > 0.0f) {
             if (m_fStateChanger == 0.0f || pitch > 0.0f)
-                m_fRotationX += 0.02 * pitch * gTimeStep;
+                m_fRotationX += 0.02f * pitch * gTimeStep;
             float q = Clamp1(2.0f * m_fTurningRotationY);
-            float z = Clamp1(pitch - q * (0.08 * turn));
-            m_fUpperTorsoRotationX -= z * 0.08 * gTimeStep;
+            float z = Clamp1(pitch - q * (0.08f * turn));
+            m_fUpperTorsoRotationX -= z * 0.08f * gTimeStep;
         }
-        m_fRotationX += gTimeStep * 0.001;
+        m_fRotationX += gTimeStep * 0.001f;
         {
             float c = m_fRotationX;
             if (c > 1.3962634f) c = 1.3962634f;
@@ -185,7 +185,7 @@ void CTaskSimpleSwim::Func_6b57f0(CPed* ped) {
                     a = a + 6.2831855f;
                 float diff = a - cur;
                 diff = Clamp1(diff);
-                float nr = cur + diff * 0.08 * gTimeStep;
+                float nr = cur + diff * 0.08f * gTimeStep;
                 ped->m_fAimingRotation = nr;
                 ped->m_fAimingRotation = WrapPi(nr);
                 if (Func_444bb0(ped, dir, 0.0f)) {
@@ -206,7 +206,7 @@ void CTaskSimpleSwim::Func_6b57f0(CPed* ped) {
                 ped->m_fAimingRotation = WrapPi(ped->m_fAimingRotation + 3.1415927f - 0.0f) ; // PI turned: the asm adds PI, then removes 2PI above PI
             float want = -pitch;
             CPlayerPedData* m = ped->m_playerData;
-            float lim = gTimeStep * 0.07;
+            float lim = gTimeStep * 0.07f;
             if (lim > want - m->m_fMoveBlendRatio)
                 m->m_fMoveBlendRatio = want;
             else
@@ -216,7 +216,7 @@ void CTaskSimpleSwim::Func_6b57f0(CPed* ped) {
             turn = Clamp1(d * 10.0);
         } else if (len > 0.0f) {
             if (!other) {
-                float r = ped->m_fAimingRotation - turn * 0.03 * gTimeStep;
+                float r = ped->m_fAimingRotation - turn * 0.03f * gTimeStep;
                 ped->m_fAimingRotation = r;
                 ped->m_fAimingRotation = WrapPi(r);
             }
@@ -228,7 +228,7 @@ void CTaskSimpleSwim::Func_6b57f0(CPed* ped) {
             if (!(len > 0.0f))
                 len = 0.0f;
             CPlayerPedData* m = ped->m_playerData;
-            float lim = gTimeStep * 0.07;
+            float lim = gTimeStep * 0.07f;
             if (lim > len - m->m_fMoveBlendRatio)
                 m->m_fMoveBlendRatio = len;
             else
@@ -236,15 +236,15 @@ void CTaskSimpleSwim::Func_6b57f0(CPed* ped) {
         } else {
             CPlayerPedData* m = ped->m_playerData;
             if (!(0.0f > m->m_fMoveBlendRatio)) {
-                float v = m->m_fMoveBlendRatio - gTimeStep * 0.05;
+                float v = m->m_fMoveBlendRatio - gTimeStep * 0.05f;
                 m->m_fMoveBlendRatio = v > 0.0f ? v : 0.0f;
             }
         }
-        m_fAimingRotation += 0.08 * turn * gTimeStep;
+        m_fAimingRotation += 0.08f * turn * gTimeStep;
         if (state == 2)
-            m_fTurningRotationY += turn * 0.04 * gTimeStep;
+            m_fTurningRotationY += turn * 0.04f * gTimeStep;
         else if (state == 1)
-            m_fUpperTorsoRotationX += fabsf(turn) * 0.04 * gTimeStep;
+            m_fUpperTorsoRotationX += fabsf(turn) * 0.04f * gTimeStep;
         if (state == 2) {
             // the water levels ahead of and behind the ped decide the pitch
             CMatrix* m = ped->m_matrix;
@@ -271,12 +271,12 @@ void CTaskSimpleSwim::Func_6b57f0(CPed* ped) {
     // damping (0x6b630b)
     short st = state;
     if (m_fTurningRotationY > 0.01f || m_fTurningRotationY < -0.01f)
-        m_fTurningRotationY *= (float)pow(0.95, (double)gTimeStep);
+        m_fTurningRotationY *= (float)pow((double)0.95f, (double)gTimeStep);
     else
         m_fTurningRotationY = 0.0f;
     if (st != 4 && st != 2) {
         if (m_fRotationX > 0.01f || m_fRotationX < -0.01f)
-            m_fRotationX *= (float)pow(0.95, (double)gTimeStep);
+            m_fRotationX *= (float)pow((double)0.95f, (double)gTimeStep);
         else
             m_fRotationX = 0.0f;
     }
@@ -495,7 +495,7 @@ void CTaskSimpleSwim::Func_6b6900(CPed* ped) {
                     if (c->currentTime == c->hier->totalTime) {
                         c->Start(0.0f);
                         float f = ((CPlayerPed*)p)->GetButtonSprintResults(3);
-                        if (f < 0.7)
+                        if (f < 0.7f)
                             f = 0.7f;
                         c->speed = f;
                     }
@@ -522,7 +522,7 @@ void CTaskSimpleSwim::Func_6b6900(CPed* ped) {
             }
             if (0.0f <= m_fStateChanger)
                 break;
-            if (c->blendAmount < 0.99)
+            if (c->blendAmount < 0.99f)
                 break;
             if (-2.0f < m_fStateChanger)
                 m_fRotationX = (float)(g_949228 * 3.1415927410125732 / 180.0);
@@ -544,7 +544,7 @@ void CTaskSimpleSwim::Func_6b6900(CPed* ped) {
             }
             if (p->IsPlayer())
                 c->speed = p->m_playerData->m_fMoveBlendRatio;
-            else if (0.0f < field_10 && field_10 <= 1.0f)
+            else if (field_10 > 0.0f && field_10 <= 1.0f)
                 c->speed = field_10;
             break;
         }
@@ -656,7 +656,7 @@ void CTaskSimpleSwim::Func_6b7190(CPed* ped) {
             vz = sy * m->up.z + sx * m->right.z;
             CAnimBlendAssociation* a = GetAssociation(p->m_rwObject,0x139);
             if (a)
-                vz = (a->currentTime * (float)-0.12) / a->hier->totalTime;
+                vz = (a->currentTime * (float)-0.1f) / a->hier->totalTime;
             break;
         }
         case 4: {
@@ -739,10 +739,10 @@ void CTaskSimpleSwim::Func_6b7190(CPed* ped) {
         }
         if (0.0f < k) {
             float f = (surface - (k + pos[2])) / gTimeStep;
-            if ((float)0.12 * gTimeStep < f)
-                f = (float)0.12 * gTimeStep;
-            if (f < (float)-0.12 * gTimeStep)
-                f = (float)-0.12 * gTimeStep;
+            if ((float)0.1f * gTimeStep < f)
+                f = (float)0.1f * gTimeStep;
+            if (f < (float)-0.1f * gTimeStep)
+                f = (float)-0.1f * gTimeStep;
             f = f - p->m_vecMoveSpeed.z;
             if ((float)0.019999999552965164 * gTimeStep < f)
                 f = (float)0.019999999552965164 * gTimeStep;
@@ -850,10 +850,10 @@ void CTaskSimpleSwim::Func_6b7ae0(CPed* ped) {
         if (state != 2)
             return;
         RpHAnimHierarchy* root = (RpHAnimHierarchy*)GetAnimHierarchyFromSkinClump(p->m_rwObject);
-        CVector* b18 = &RpHAnimHierarchyGetMatrixArray(root)[RpHAnimIDGetIndex(root, 0x18)].pos;
-        CVector* b22 = &RpHAnimHierarchyGetMatrixArray(root)[RpHAnimIDGetIndex(root, 0x22)].pos;
-        CVector* b35 = &RpHAnimHierarchyGetMatrixArray(root)[RpHAnimIDGetIndex(root, 0x35)].pos;
-        CVector* b2b = &RpHAnimHierarchyGetMatrixArray(root)[RpHAnimIDGetIndex(root, 0x2b)].pos;
+        CVector* b18 = (CVector*)&RpHAnimHierarchyGetMatrixArray(root)[RpHAnimIDGetIndex(root, 0x18)].pos;
+        CVector* b22 = (CVector*)&RpHAnimHierarchyGetMatrixArray(root)[RpHAnimIDGetIndex(root, 0x22)].pos;
+        CVector* b35 = (CVector*)&RpHAnimHierarchyGetMatrixArray(root)[RpHAnimIDGetIndex(root, 0x35)].pos;
+        CVector* b2b = (CVector*)&RpHAnimHierarchyGetMatrixArray(root)[RpHAnimIDGetIndex(root, 0x2b)].pos;
         float* wpos = p->m_matrix ? &p->m_matrix->pos.x : &p->m_placement.x;
         float wz = wpos[2];
         // The original checks the four bones one after the other (unrolled).

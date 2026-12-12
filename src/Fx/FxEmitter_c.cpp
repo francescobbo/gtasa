@@ -274,7 +274,7 @@ CFxParticle* FxEmitter_c::CreateParticle(CFxEmitterValues* ev, RwMatrix_fx* mat,
     p->m_local = local;
     p->m_mult[5] = (unsigned char)(255.0f * mult->m_mult[5]);
     for (int i = 0; i < 3; i++)
-        p->m_rand[i] = (unsigned char)((rand() % 10000) * 0.0001 * 255.0 + 0.0);
+        p->m_rand[i] = (unsigned char)((rand() % 10000) * 0.0001f * 255.0 + 0.0);
     p->m_brightness = (unsigned char)(brightness * 100.0f);
     p->m_fixedRot = 0xff;
     p->m_rotation = (ev->m_rotMax - ev->m_rotMin) * Rand01_4a8() + ev->m_rotMin;

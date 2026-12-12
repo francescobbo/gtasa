@@ -163,7 +163,7 @@ void CBike::ApplyBuoyancy() {
     vehicle->m_physicalFlags |= 0x8000000;
     vehicle->ApplyMoveForce(force);
     vehicle->ApplyTurnForce(force, point);
-    float step = gTimeStep < 0.01 ? 0.01f : gTimeStep;
+    float step = gTimeStep < 0.01f ? 0.01f : gTimeStep;
     float weight = (float)(vehicle->m_mass * 0.00800000037997961);
     float buoyancy = force.z / (step * weight);
     float handlingForce = vehicle->m_buoyancyConstant;
@@ -2030,7 +2030,7 @@ CVector gBikeGripBone_94a5b4 = CVector(-0.075f, -0.03f, 0.0f); // 0x94a5b4 (in b
 // (0x20 and 0x12e 0.4); the grip from the model info (+0x5c, +0x78) or the per-model defaults
 static void MoveBone_6e6(void* hier, int id, const CVector& delta, float scale) {
     RwMatrix* mat = RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier) + RpHAnimIDGetIndex((RpHAnimHierarchy *)hier, id);
-    CVector& pos = mat->pos;
+    RwV3d& pos = mat->pos;
     pos.x = delta.x * scale + pos.x;
     pos.y = pos.y + delta.y * scale;
     pos.z = pos.z + delta.z * scale;
@@ -2041,7 +2041,7 @@ static void MoveArm_6e6(void* hier, CMatrix* handlebar, CVector grip, const int*
     CVector target;
     target = *MultiplyMatrixWithVector(&target, handlebar, &grip);
     RwMatrix* handMat = RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier) + RpHAnimIDGetIndex((RpHAnimHierarchy *)hier, bones[0]);
-    CVector& hand = handMat->pos;
+    RwV3d& hand = handMat->pos;
     CVector delta = CVector(target.x - hand.x, target.y - hand.y, target.z - hand.z);
     MoveBone_6e6(hier, bones[0], delta, 1.0f);
     MoveBone_6e6(hier, bones[1], delta, 1.0f);

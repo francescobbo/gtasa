@@ -353,9 +353,9 @@ void CHeli::ProcessControlInputs(int a0) {
                 this->field_990 = gMouseCur.y * 0.0024999999441206455 + this->field_990;
             }
             if (Abs_6f8(this->field_994) < 0.5f)
-                this->field_994 = (float)pow(0.98, (double)gTimeStep) * this->field_994;
+                this->field_994 = (float)pow((double)0.98f, (double)gTimeStep) * this->field_994;
             if (Abs_6f8(this->field_990) < 0.5f)
-                this->field_990 = (float)pow(0.98, (double)gTimeStep) * this->field_990;
+                this->field_990 = (float)pow((double)0.98f, (double)gTimeStep) * this->field_990;
             goto LAB_6f93e2;
         }
         if (((0.0f < Abs_6f8(this->field_994)) || (0.0f < Abs_6f8(this->field_990))) && d6c_cb92d4 == 2) {
@@ -503,7 +503,7 @@ LAB_6f9915:
             local_93f578 = obj->radius;
         }
         fv = local_93f578;
-        if (0.12 < local_93f578) {
+        if (0.1f < local_93f578) {
             short ty = this->m_modelIndex;
             local_93f578 = 1.0f;
             f4 = 0.9f;
@@ -825,7 +825,7 @@ void Func_6fa220(uintptr_t id, CVector origin, CVector target, float targetRadiu
         gTempVerts[gNumTempVerts + 1].pos.x = q.x;
         gTempVerts[gNumTempVerts + 1].pos.y = q.y;
         gTempVerts[gNumTempVerts + 1].pos.z = q.z;
-        float bright = gFlt_943ff0 * 0.15000000596046448 + 0.12;
+        float bright = gFlt_943ff0 * 0.15000000596046448 + 0.1f;
         CVector rel = CVector(p.x - origin.x, p.y - origin.y, p.z - origin.z);
         rel.Normalise();
         float f = rel.x * toCam.x + rel.y * toCam.y + rel.z * toCam.z;
@@ -1002,7 +1002,7 @@ unsigned char Func_6fb110(float* from, float* to) {
         }
         int r = rand();
         int lt = (r < 0x3fff) ? 1 : 0;
-        h->m_fRotationBalance = (float)((double)lt * 0.12 - 0.05000000074505806);
+        h->m_fRotationBalance = (float)((double)lt * 0.1f - 0.05000000074505806);
         CPlayerPed* res = FindPlayerPed(-1);
         h->BlowUpCar(res, false); // vtable slot 0xa4: pushes 0, -1; FindPlayerPed pops -1
         h->field_9b9 = 0;
@@ -1041,7 +1041,7 @@ unsigned char __fastcall Func_6fb260(CHeli* self) {
     float dz = src[2] - tgt[2];
     float dist = sqrt(dx * dx + dy * dy + dz * dz);
     if (!((double)dist > 50.0)) return 0;
-    if (!((double)((CVector*)(&self->m_vecMoveSpeed.x))->Magnitude() > 0.12)) return 0;
+    if (!((double)((CVector*)(&self->m_vecMoveSpeed.x))->Magnitude() > 0.1f)) return 0;
 
     char mat[0x48];
     new (mat) CMatrix(*hp);

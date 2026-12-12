@@ -314,7 +314,7 @@ bool IKChain_c::Func_636130(const char* name, int a2, CPed* a3, int a4, CVector 
         return false;
     void* h = GetAnimHierarchyFromSkinClump(((void*)clump));
     int k = RpHAnimIDGetIndex((RpHAnimHierarchy *)h, a4);
-    CVector* off = &((RwFrame*)skin[k].frame)->modelling.right;
+    RwV3d* off = &((RwFrame*)skin[k].frame)->modelling.right;
     if (off->x == 0.0f && off->y == 0.0f && off->z == 0.0f)
         return false;
     this->m_Ped->RegisterReference((CEntity**)&m_Ped);

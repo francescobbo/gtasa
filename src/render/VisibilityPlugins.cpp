@@ -332,7 +332,7 @@ void SetAtomicRenderCB(RpAtomic* atomic, RpAtomicCallBackRender cb) {
 // 0x766fe0
 void Func_766fe0(RwCamera* cam) {
     gPtr = cam;
-    gCameraPosition = &cam->object.object.parent->modelling.pos;
+    gCameraPosition = (CVector*)&cam->object.object.parent->modelling.pos;
     g_d14034 = (float)((gCamera.field_f0 * 20.0) * (gCamera.field_f0 * 20.0));
     g_d14030 = (float)((gCamera.field_f0 * 50.0) * (gCamera.field_f0 * 50.0));
     g_d1404c = (float)((gCamera.field_f4 * 45.0) * (gCamera.field_f4 * 45.0));
@@ -502,7 +502,7 @@ static __forceinline RpAtomic* RenderVehicleHiDetailOpaque_767(RpAtomic* atomic,
     RwFrame* clumpFrame = clump->object.parent;
     if (g_d14034 < distance && !(flags & 0x400) && gVehicleElevationAngle_d14028 < 0.20000000298023224) {
         float depth = VehicleAtomicSortDepth_767(atomic, clumpFrame, flags);
-        if (0.0f < depth && ((flags & 0x80) || gVehicleCameraDistanceSquared_d1402c * 0.12 < depth * depth))
+        if (0.0f < depth && ((flags & 0x80) || gVehicleCameraDistanceSquared_d1402c * 0.1f < depth * depth))
             return atomic;
     }
     AtomicDefaultRenderCallBack(atomic);
@@ -531,7 +531,7 @@ static __forceinline RpAtomic* RenderVehicleHiDetailAlpha_768(RpAtomic* atomic, 
     RpClump* clump = atomic->clump;
     float depth = VehicleAtomicSortDepth_767(atomic, clump->object.parent, flags);
     float distance = gVehicleCameraDistanceSquared_d1402c;
-    if (distance <= g_d14034 || (flags & 0x400) || 0.20000000298023224 <= gVehicleElevationAngle_d14028 || depth <= 0.0f || (!(flags & 0x80) && depth * depth <= distance * 0.12)) {
+    if (distance <= g_d14034 || (flags & 0x400) || 0.20000000298023224 <= gVehicleElevationAngle_d14028 || depth <= 0.0f || (!(flags & 0x80) && depth * depth <= distance * 0.1f)) {
         AlphaObjectInfo data;
         data.obj = atomic;
         data.callback = RenderQueuedVehicleAtomic_767240;
@@ -1060,7 +1060,7 @@ RpAtomic* RenderVehicleTrainHiAlpha_7689f0(RpAtomic* atomic) {
     float depth = VehicleAtomicSortDepth_767(atomic, clump->object.parent, flags);
     float distance = gVehicleCameraDistanceSquared_d1402c;
     bool queue = distance <= g_d14030 || (flags & 0x400) || !(gVehicleElevationAngle_d14028 < 0.20000000298023224) || depth <= 0.0f;
-    if (!queue && ((flags & 0x80) || distance * 0.12 < depth * depth))
+    if (!queue && ((flags & 0x80) || distance * 0.1f < depth * depth))
         return atomic;
     float key = (flags & 0x40) ? (float)(distance - 0.00009999999747378752) : depth + distance;
     AlphaObjectInfo d = {atomic, RenderQueuedVehicleAtomic_767240, key};

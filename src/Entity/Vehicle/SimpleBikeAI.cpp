@@ -560,12 +560,12 @@ char Func_41dc50_41e(CPhysical* e, CVehicle* v) {
         fwd.z = 0.0f;
     }
     float dot = fwd.x * d.x + fwd.y * d.y + fwd.z * d.z;
-    if (dot > 0.0f)
+    if (dot > -0.8f)
         return 0;
     CVector fv;
     ((CPlaceable*)v)->GetForward(&fv);
     float dot2 = fv.x * d.x + fv.y * d.y + fv.z * d.z;
-    return dot2 >= 0.0f; // thresholds at 0x8a1f68 / 0x8a1f60 assumed 0.0
+    return dot2 >= 0.8f; // 0x8a1f68 / 0x8a1f60
 }
 
 // Update the destination-assignment mission and return the horizontal distance to the target.
@@ -779,7 +779,7 @@ tail:
 void Func_41e650(CVehicle* veh) {
     CVehicle* v = veh;
     float speed = sqrtf(veh->m_vecMoveSpeed.x * veh->m_vecMoveSpeed.x + veh->m_vecMoveSpeed.y * veh->m_vecMoveSpeed.y);
-    if (speed < (float)0.12) return;
+    if (speed < (float)0.1f) return;
     float dirX = veh->m_vecMoveSpeed.x / speed;
     float dirY = veh->m_vecMoveSpeed.y / speed;
     unsigned now = gTimeMs;
@@ -891,7 +891,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                 case 3:
                 case 5: {
                     bool five = veh->m_autoPilot.m_nCarMission == 5;
-                    double slow = five ? 0.04f : 0.05;
+                    double slow = five ? 0.04f : 0.05f;
                     d = PlayerDist2D_41e(v);
                     if ((float)Func_41ce30(v) < d) {
                         if (!Func_4317b0_41e((CEntity*)v, FindPlayerCoors_560ce0(&t, -1), 1, 0)) {
@@ -903,10 +903,10 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                         if (!five && FindPlayerVehicle(-1, false) && v->HasCollidedWith((CEntity*)FindPlayerVehicle(-1, false)) && veh->m_autoPilot.m_nTempAction != 7 && veh->m_autoPilot.m_nTempAction != 8) {
                             float sp = SpeedMag_41e(FindPlayerVehicle(-1, false));
                             veh->m_autoPilot.m_nTempAction = 3;
-                            veh->m_autoPilot.m_nTempActionTime = sp < 0.05 ? gTimeMs + 800 : gTimeMs + 50;
+                            veh->m_autoPilot.m_nTempActionTime = sp < 0.05f ? gTimeMs + 800 : gTimeMs + 50;
                         }
                         if (FindPlayerVehicle(-1, false) && SpeedMag_41e(FindPlayerVehicle(-1, false)) < slow)
-                            veh->m_nCopsInCarTimer = (unsigned short)(int)(veh->m_nCopsInCarTimer + gTimeStep * 16.666666);
+                            veh->m_nCopsInCarTimer = (unsigned short)(int)(veh->m_nCopsInCarTimer + gTimeStep * 16.666666f);
                         else
                             veh->m_nCopsInCarTimer = 0;
                         pv = FindPlayerVehicle(-1, false);
@@ -1040,9 +1040,9 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                     float dx = FindPlayerCoors_560ce0(&t, -1)->x - p->x;
                     float dy = FindPlayerCoors_560ce0(&t, -1)->y - Pos_41e((CEntity*)v)->y;
                     float l = sqrt(dy * dy + dx * dx);
-                    if (l < 0.001)
+                    if (l < 0.001f)
                         l = 0.001f;
-                    if (!FindPlayerVehicle(-1, false) || 0.05 < dx / l * FindPlayerSpeed(-1)->x + FindPlayerSpeed(-1)->y * (dy / l))
+                    if (!FindPlayerVehicle(-1, false) || 0.05f < dx / l * FindPlayerSpeed(-1)->x + FindPlayerSpeed(-1)->y * (dy / l))
                         veh->m_autoPilot.m_nCarMission = 5;
                     Func_41ce70(v);
                     break;
@@ -1072,7 +1072,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                             veh->m_hornTimer = 0;
                         }
                     } else {
-                        if (FindPlayerVehicle(-1, false) && SpeedMag_41e(FindPlayerVehicle(-1, false)) < 0.05)
+                        if (FindPlayerVehicle(-1, false) && SpeedMag_41e(FindPlayerVehicle(-1, false)) < 0.05f)
                             veh->m_nCopsInCarTimer += (unsigned short)Func_41cbe0();
                         else
                             veh->m_nCopsInCarTimer = 0;
@@ -1181,7 +1181,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
 common:
     {
         float sp2 = veh->m_vecMoveSpeed.x * veh->m_vecMoveSpeed.x + veh->m_vecMoveSpeed.y * veh->m_vecMoveSpeed.y;
-        if (sp2 > 0.0025f) {
+        if (sp2 > 0.0025000002f) {
             veh->m_autoPilot.m_nTimeSwitchedToRealPhysics = gTimeMs;
             veh->m_autoPilot.m_nTimeToStartMission = gTimeMs;
         }
@@ -1265,7 +1265,7 @@ common:
                 vf.z = 0.0f;
                 vf.Normalise();
                 CMatrix* vm = veh->m_matrix;
-                if (FindPlayerSpeed(-1)->Magnitude() > SpeedMag_41e(v) && FindPlayerSpeed(-1)->Magnitude() > 0.1 && (*(CMatrix **)&FindPlayerVehicle(-1, false)->m_matrix)->up.y * vm->up.y + vm->up.x * pm->up.x > 0.0) {
+                if (FindPlayerSpeed(-1)->Magnitude() > SpeedMag_41e(v) && FindPlayerSpeed(-1)->Magnitude() > 0.1f && (*(CMatrix **)&FindPlayerVehicle(-1, false)->m_matrix)->up.y * vm->up.y + vm->up.x * pm->up.x > 0.0) {
                     CVector* p = Pos_41e((CEntity*)v);
                     double px = p->x;
                     float dx = (float)(px - FindPlayerCoors_560ce0(&t, -1)->x);
@@ -1291,7 +1291,7 @@ common:
                         diff.x = c->x - q->x;
                         diff.y = c->y - q->y;
                         diff.z = c->z - q->z;
-                        if (diff.Magnitude() < 20.0f && vf.x * pf.x + pf.y * vf.y + vf.z * pf.z > 0.8 && FindPlayerSpeed(-1)->Magnitude() > 0.6f && FindPlayerSpeed(-1)->Magnitude() - 0.2 > SpeedMag_41e(v)) {
+                        if (diff.Magnitude() < 20.0f && vf.x * pf.x + pf.y * vf.y + vf.z * pf.z > 0.8f && FindPlayerSpeed(-1)->Magnitude() > 0.6f && FindPlayerSpeed(-1)->Magnitude() - 0.2f > SpeedMag_41e(v)) {
                             veh->m_autoPilot.m_nTempAction = 0x17;
                             veh->m_autoPilot.m_nTempActionTime = gTimeMs + 250;
                             CVector* s = FindPlayerSpeed(-1);
@@ -1314,7 +1314,7 @@ common:
                         }
                     }
                 }
-                if (vf.x * pf.x + pf.y * vf.y + vf.z * pf.z < -0.8 && FindPlayerSpeed(-1)->Magnitude() > 0.3f) {
+                if (vf.x * pf.x + pf.y * vf.y + vf.z * pf.z < -0.8f && FindPlayerSpeed(-1)->Magnitude() > 0.3f) {
                     CVector* q = Pos_41e((CEntity*)v);
                     CVector* c = FindPlayerCoors_560ce0(&t, -1);
                     CVector diff;
@@ -1344,7 +1344,7 @@ common:
     float target = 1.0f;
     if (veh->m_autoPilot.m_nCarMission == 1)
         target = GetFactor((unsigned char)veh->m_autoPilot.field_41);
-    float step = gTimeStep * 0.01;
+    float step = gTimeStep * 0.01f;
     float diff = veh->m_autoPilot.m_SpeedMult - target;
     if (diff < 0.0f)
         diff = -diff;

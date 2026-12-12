@@ -164,7 +164,7 @@ void CCutsceneObject::PreRender() {
     CColPoint cp;
     CEntity* hit;
     if (ProcessVerticalLine(&pos, zStop, &cp, &hit, true, false, false, false, false, false, false)) {
-        float k = (float)(gTimeStep * 0.1);
+        float k = (float)(gTimeStep * 0.1f);
         m_fContactSurfaceBrightness = (1.0f - k) * m_fContactSurfaceBrightness + k * Func_5b5f80(cp.field_24[1], 0.5f);
     }
 }

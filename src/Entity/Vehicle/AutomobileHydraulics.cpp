@@ -133,7 +133,7 @@ void CAutomobile::HydraulicControl() {
         H[4] = (float)(up - len * 0.15000000596046448);
         H[5] = (float)(len * 0.15000000596046448 + lo);
         maxD = maxD + wr;
-        double lim = maxD - 0.12;
+        double lim = maxD - 0.1f;
         if (!(H[5] <= lim)) {
             float d = (float)(H[5] - lim);
             H[4] = H[4] - d;
@@ -334,7 +334,7 @@ void CAutomobile::HydraulicControl() {
                 v = 0.0f;
             else if (!(v <= 1.0f))
                 v = 1.0f;
-            if (v < 0.4 || 0.6f < v)
+            if (v < 0.4f || 0.6f < v)
                 bounce = 1;
             if (v < 0.5 - gTimeStep * g_94a4b0)
                 lowerSound = true;

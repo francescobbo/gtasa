@@ -420,8 +420,8 @@ bool CBike::ProcessAI(int* flags) {
                     this->m_vecCentreOfMass.y = bikeHandling->m_fLeanBakCOM * lean + this->m_pHandling->m_vecCentreOfMass.y;
                     if ((brake == 0.0f && !(input & 0x20)) || !this->m_nNoOfContactWheels) {
                         float mag = m_vecMoveSpeed.Magnitude();
-                        float limit = mag > 0.1 ? 0.1f : mag;
-                                                float t = (Max((float)(limit / 0.1), gas) * 0.5 + gas * 0.5) * (m_turnMass * lean * bikeHandling->m_fLeanBakForce * limit);
+                        float limit = mag > 0.1f ? 0.1f : mag;
+                                                float t = (Max((float)(limit / 0.1f), gas) * 0.5 + gas * 0.5) * (m_turnMass * lean * bikeHandling->m_fLeanBakForce * limit);
                         float force = GetStatModifier(11) * t;
                         CVector point = CVector(m_matrix->up.x + this->m_vecCentreOfMass.x, this->m_vecCentreOfMass.y + m_matrix->up.y, this->m_vecCentreOfMass.z + m_matrix->up.z);
                         force = -force * gTimeStep;
@@ -432,8 +432,8 @@ bool CBike::ProcessAI(int* flags) {
                     this->m_vecCentreOfMass.y = bikeHandling->m_fLeanFwdCOM * lean + this->m_pHandling->m_vecCentreOfMass.y;
                     if (brake < 0.0f || !this->m_nNoOfContactWheels) {
                         float mag = m_vecMoveSpeed.Magnitude();
-                        float limit = mag > 0.1 ? 0.1f : mag;
-                                                float t = (Max((float)(limit / 0.1), brake) * 0.5 + brake * 0.5) * (m_turnMass * lean * bikeHandling->m_fLeanFwdForce * limit);
+                        float limit = mag > 0.1f ? 0.1f : mag;
+                                                float t = (Max((float)(limit / 0.1f), brake) * 0.5 + brake * 0.5) * (m_turnMass * lean * bikeHandling->m_fLeanFwdForce * limit);
                         float force = GetStatModifier(11) * t;
                         CVector point = CVector(m_matrix->up.x + this->m_vecCentreOfMass.x, this->m_vecCentreOfMass.y + m_matrix->up.y, this->m_vecCentreOfMass.z + m_matrix->up.z);
                         force = -force * gTimeStep;

@@ -414,10 +414,10 @@ void CUserTrackEntryVector::ReserveForAppend(unsigned int count) {
     unsigned int size = (unsigned int)(last - first);
     if (0x3fffffff - count < size) {
         std::_Xlength_error("vector<T> too long");
-    }
-    size += count;
-    unsigned int cap = (unsigned int)(end - first);
-    if (size > cap) {
+    } else if ((size += count) <= (unsigned int)(end - first)) {
+        ;
+    } else {
+        unsigned int cap = (unsigned int)(end - first);
         unsigned int half = cap >> 1;
         cap = (0x3fffffff - half < cap) ? 0 : cap + half;
         if (cap < size) {

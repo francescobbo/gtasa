@@ -1,5 +1,124 @@
 # Handoff
 
+## Audio tuning globals named (2026-12-11)
+
+Renamed all 21 floats from the user's list, definitions/declarations/callers,
+using tools/rename.py. Names/evidence comments are at the top of
+AEPedSpeechAudioEntity.cpp; declarations in AEAudioData.h/AEPedSpeechState.h.
+Jetpack sound 0/1 speed start/end; vehicle/on-foot wind-rush speed min/max and
+normalized on-foot threshold; player speech volume boost; frontend/forced speech
+default volume; speech roll-off with/without gVehicleAudioRadioDriver; Pedless
+speech roll-off and volume. Four initializer-only endpoints are explicitly
+gUnusedPedAudioRange1/2Start/End: intended sounds unknown, no guessed wind mode.
+Two unidentified 0.0004 inputs are gSpeechInitScaleBase1/2 (startup multiplies
+each by 10.0); no physical meaning assigned. All storage/types/values preserved.
+Evidence: original relocation references, UpdateJetPack, wind updater 4edce0,
+speech playback; ../gta-reversed corroborates jetpack/speech behavior but has NOP
+PlayWindRush. Artifact map/xrefs: build/audio-global-names/renames.txt and
+native-refs.json (manual annotations included to avoid mislabelling initializers
+as the preceding Ghidra function).
+
+Checks in build/audio-global-names/: all 14822 function status/size/percentage
+results identical to the immediately preceding full audit (10625 MATCH), delta
+{}. Relocs 46555 verified, 0 mismatch, 349 unknown; declcheck 0 dangerous;
+vtcheck 0 fatal, no compile failures (14 differing classes); ABI 0 fatal,
+695 warnings; sizecheck --cached TOO SMALL/member/new 0; aliascheck WRITE 0.
+Runtime audits rerun after full object refresh to close initial partial-cache
+compile gaps. Source inputs remained stable, git diff --check clean. No commit.
+
+## Five trivial Pedless overrides moved to header (2026-12-11)
+
+Applied the successful small-inline trial: AddScriptSayEvent, GetAllocatedVoice,
+WillPedChatAboutTopic, GetPedType and IsPedFemaleForAudio now have inline bodies
+in AEPedlessSpeechAudioEntity.h. Kept their five native address annotations in
+AEPedSpeechAudioEntity.cpp as explicit mangled targets, emitted with the unchanged
+out-of-line Pedless constructor. No constructor/body visibility changes otherwise.
+Logs: build/pedless-header-checks/. Full MATCH 10625/14822; all five still MATCH.
+Versus earlier committed audit: nine gains, two pre-existing losses (4ee250 and
+4f00a0, both already nonmatching in this task's frozen baseline); no losses from
+this move. Relocs 46555 verified, 0 mismatch, 349 unknown. Declcheck 0 dangerous;
+vtcheck 0 fatal (14 differing classes); ABI 0 fatal (695 warnings); sizecheck
+--cached TOO SMALL/member/new 0; aliascheck WRITE 0. Sources stayed stable during
+checks; git diff --check clean. No commit requested or made.
+
+## Speech header trials (2026-12-11)
+
+Checked ../gta-reversed: five trivial Pedless overrides and default ctor live in
+its header; base ctors and shared templates stay in base cpp (explicit Pedless
+instantiations; CPed include cycle documented there). Tested frozen current
+src/include, no live inputs changed, 13 private compiler runs all succeeded.
+Five trivial inline overrides preserve code AND symbolic relocations for all
+283 checked annotations in Speech/AudioEngine/Ped, including all 242 matches.
+Also inlining Pedless ctor loses ctor/engine-ctor/engine-initializer matches.
+Base-header ctor plus separate Pedless cpp retains Pedless ctor match but loses
+AddSayEvent; CPed ctor grows 1489->1585, inlining a native required base call
+(CPed ctor already nonmatching, so not counted as lost MATCH). Some inline
+definitions merely move objects, not actual byte losses. No production C++ or
+headers changed by this experiment. Prior ownership conclusion was too strong:
+failed declaration-only split proves no unique original ownership. Details in
+docs/pedless-source-ownership.md; build/pedless-evidence/headers/report.json and
+emissions-summary.json. Five trivial overrides are a safe candidate; constructor
+header moves as tested are not a matching solution.
+
+## Pedless source ownership evidence (2026-12-11)
+
+Investigated whether Pedless methods should leave AEPedSpeechAudioEntity.cpp.
+Full native speech-range disassembly and three private compiler probes support
+keeping them together: combined constructor 101 bytes MATCH; separate with
+current header 18 bytes, calls base; base-definition-visible probe 101 MATCH.
+CPed ctor calls the base at 604530, while Pedless ctor inlines it; engine calls
+Pedless at 513931. Interleaved method islands corroborate shared ownership.
+Header-visible implementation remains a possible alternative, so this is strong
+evidence rather than proof of original boundaries. No C++ sources moved.
+Details: docs/pedless-source-ownership.md; artifacts: build/pedless-evidence/.
+
+## EAX source GUID corrected (2026-12-11)
+
+Corrected gEaxSourcePropertySet's final four bytes in AEAudioChannel.cpp to
+ce 54 42 27, matching native 0x8a8b44. Focused contribcheck completed with a
+stable snapshot, all four declared data objects MATCH, and exit 0. Report:
+build/contribcheck/channel-guid-fix/summary.md. Other sessions' source edits
+were preserved; no commit or whole-tree checks for this data-only correction.
+
+## Audio source-data/contribution checker added (2026-12-11)
+
+User requested a tool for progress beyond function MATCH. Added read-only
+`tools/contribcheck.py` and 17 tests in `tools/tests/test_contribcheck.py`; guide:
+`docs/audio-contributions.md`. Compiles private objects, uses actual i686 libclang
+type extents/alignment, compares initialized and zero-storage bytes including
+padding, checks pointer identities/relocation presence, inventories code/EH/RTTI/
+vtables/strings/constants and tests atomic compiler-data candidates. It avoids
+next-symbol size guesses, parent-function suffixes mistaken for EH addresses,
+and initializer-code suffixes mistaken for variable storage. Unknown placement
+and equivalent pointed contents are explicitly separate from data MATCH.
+
+17 tests and py_compile pass. Current working-tree Audio runs correctly detected
+concurrent source/header changes and returned incomplete snapshots; reports are
+under `build/contribcheck/audio/`. Do not treat those aggregate counts as a frozen
+current-tree audit. Other sessions are actively editing Audio; their files and
+untracked micro*.obj artifacts were left untouched. No source fixes or commit.
+
+Repeatable integration baseline: exported committed revision 87086e66 into
+`build/contribcheck/committed/`, using existing compiler/SDK and native metadata;
+copied the new checker there. This is a git archive, not a worktree or game run.
+Report: `build/contribcheck/audio-committed/summary.md` / report.json; revision/tool
+hash in `build/contribcheck/committed-baseline.json`. Snapshot stable, 46 units,
+no compiler or type-parse failures and no annotation-selection issues.
+633 project data rows: MATCH628, UNKNOWN3, EQUIVALENT1, MISMATCH1. Examined 149005
+initialized bytes and 53402 zero-storage bytes; matching byte totals 148965/53399.
+4164 contribution sections; 420 unannotated functions; 426 atomic compiler-data
+checks: MATCH374, UNKNOWN48, EQUIVALENT4. Unmapped/unselected contributions are
+investigation items, not automatically extra original code. Untyped SDK globals
+and registration symbols remain listed separately (1186 emitted symbols).
+
+Confirmed source-data bug: gEaxSourcePropertySet, AEAudioChannel.cpp, native8a8b44,
+16 bytes; source offsets12..15 are 27 42 54 ce, original ce 54 42 27. The original
+data blob masked this error. No correction made because this task was the checker
+and that file is actively owned by another session. Three lifetime anchors lack
+proven storage addresses; gPedVoiceTypes strings match contents but not identity.
+The checker returns1 for this stable baseline's data difference,2 for incomplete
+audits,0 only for no confirmed differences with some resolved data coverage.
+
 ## Whole-workspace pre-commit verification (2026-12-11)
 
 User requested all current files committed after required checks. Logs:

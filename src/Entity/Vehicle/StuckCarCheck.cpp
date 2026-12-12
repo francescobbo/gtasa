@@ -279,7 +279,7 @@ void CUpsideDownCarCheck::UpdateTimers() {
         else if (type == 9)
             wheels = ((CBike*)v)->m_nNoOfContactWheels; // type 9: bike
         float upZ = v->m_matrix->at.z; // +0x28: at.z, as the original reads it
-        if (((0.3f <= upZ || wheels >= 4) && 0.0f <= upZ) || !v->CanPedStepOutCar(0))
+        if (((0.3f <= upZ || wheels >= 4) && upZ >= 0.0f) || !v->CanPedStepOutCar(0))
             e->m_nTime = 0;
         else
             e->m_nTime += ms;

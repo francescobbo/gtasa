@@ -93,8 +93,8 @@ CAEAudioHardware::CAEAudioHardware() {
     m_nReverbEnvironment = (char)0xff;
     m_fStreamFaderScalingFactor = 1.0f;
     m_nReverbDepth = -10000;
-    // Matching: the original clears these adjacent bytes with one word store.
-    *(short*)&m_bInitialised = 0;
+    m_bInitialised = 0;
+    m_bDisableEffectsLoading = 0;
 }
 
 // 0x4e2860
@@ -154,7 +154,7 @@ void CAEAudioHardware::PlaySound(short channel, unsigned short channelSlot, int 
     if (channel < 0 || channelSlot >= m_aNumChannelsInSlot[channelInt])
         return;
     // Matching: retain the original four-byte local; the loader writes its low word.
-    int sampleRate = bankSlot;
+    int sampleRate;
     buffer = m_pMP3BankLoader->GetSoundBuffer(soundId, bankSlot, &bufferSize, (short*)&sampleRate);
     if (!buffer)
         return;
@@ -165,17 +165,23 @@ void CAEAudioHardware::PlaySound(short channel, unsigned short channelSlot, int 
     CAEAudioChannel** audioChannel = m_aChannels + channelIndex;
     if (!((CAEStaticChannel*)*audioChannel)->SetAudioBuffer(buffer, bufferSize, soundId, bankSlotCopy, loopOffset, sampleRate))
         return;
-    short startPosition = playPosition;
-    if (startPosition < 0)
-        startPosition = 0;
+    if (playPosition < 0)
+        playPosition = 0;
     int length = (*audioChannel)->GetLength();
-    if ((flags & 8) && startPosition > 0)
-        startPosition = (short)(int)floor((float)((float)startPosition / 100.0 * (float)length));
-    if (length < startPosition)
-        startPosition = (short)length;
-    if (m_n3dEffectsQueryResult)
-        (*audioChannel)->SetNotInRoom(!(flags & 0x200));
-    (*audioChannel)->Play(startPosition, flags, speed);
+    if ((flags & 8) && playPosition > 0) {
+        float offset = (float)playPosition / 100.0f * (float)length;
+        playPosition = (short)floor(offset);
+    }
+    if (playPosition > length)
+        playPosition = (short)length;
+    if (m_n3dEffectsQueryResult) {
+        bool notInRoom = true;
+        if (flags & 0x200)
+            notInRoom = false;
+        (*audioChannel)->SetNotInRoom(notInRoom);
+    }
+    // Matching: the original reads the already-normalised slot as a 32-bit int for Play(), so no movsx.
+    (*audioChannel)->Play(*(int*)&playPosition, flags, speed);
     m_aChannelFlags[channelSlot + channel] = (short)flags;
     (*audioChannel)->m_nFlags = (short)flags;
 }
@@ -281,7 +287,7 @@ void CAEAudioHardware::RescaleChannelVolumes() {
     float* previousSecondaryVolume = &m_fPrevMaxSecondaryVolume;
     if (maxGlobalVolume < *previousGlobalVolume) {
         if (!m_bPrevGlobalSlowFadeout) {
-            float f = (float)(*previousGlobalVolume - 1.2);
+            float f = (float)(*previousGlobalVolume - 1.2f);
             if (maxGlobalVolume < f)
                 maxGlobalVolume = f;
         } else {
@@ -294,7 +300,7 @@ void CAEAudioHardware::RescaleChannelVolumes() {
     }
     if (maxSecondaryVolume < *previousSecondaryVolume) {
         if (!m_bPrevSecondarySlowFadeout) {
-            float f = (float)(*previousSecondaryVolume - 1.2);
+            float f = (float)(*previousSecondaryVolume - 1.2f);
             if (maxSecondaryVolume < f)
                 maxSecondaryVolume = f;
         } else {
@@ -339,7 +345,7 @@ void CAEAudioHardware::RescaleChannelVolumes() {
     m_bPrevSecondarySlowFadeout = secondarySlowFadeout;
     float maxAmplitude = 16383.0f;
     if (duckableGainSum != 0.0f)
-        duckingScale = (float)((6.4 - unduckableGainSum * 0.8) * maxAmplitude) / duckableGainSum;
+        duckingScale = (float)((6.4f - unduckableGainSum * 0.8f) * maxAmplitude) / duckableGainSum;
     if (maxAmplitude < duckingScale)
         duckingScale = 16383.0f;
     for (i = 0; i < m_nNumChannels; i++) {

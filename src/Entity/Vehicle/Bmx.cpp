@@ -608,9 +608,9 @@ bool CBmx::ProcessAI(int* flags) {
                 if (lean < 0.0f) {
                     com.y = bikeHandling->m_fLeanBakCOM * lean + handling->m_vecCentreOfMass.y;
                     if ((brake == 0.0f && !(input & 0x20)) || !this->m_nNoOfContactWheels) {
-                        float limit = speed.Magnitude() > 0.1 ? 0.1f : speed.Magnitude();
+                        float limit = speed.Magnitude() > 0.1f ? 0.1f : speed.Magnitude();
                         float force = this->m_modelIndex == 468
-                                          ? (float)((gas * 0.7 + 0.3) * lean * m_turnMass * bikeHandling->m_fLeanBakForce * limit)
+                                          ? (float)((gas * 0.7f + 0.3f) * lean * m_turnMass * bikeHandling->m_fLeanBakForce * limit)
                                           : (float)((gas * 0.5 + 0.5) * lean * m_turnMass * bikeHandling->m_fLeanBakForce * limit);
                         CVector point = CVector(com.x + m_matrix->up.x, com.y + m_matrix->up.y, com.z + m_matrix->up.z);
                         force = -force * gTimeStep;
@@ -620,7 +620,7 @@ bool CBmx::ProcessAI(int* flags) {
                 } else {
                     com.y = bikeHandling->m_fLeanFwdCOM * lean + handling->m_vecCentreOfMass.y;
                     if (brake < 0.0f || !this->m_nNoOfContactWheels) {
-                        float limit = speed.Magnitude() > 0.1 ? 0.1f : speed.Magnitude();
+                        float limit = speed.Magnitude() > 0.1f ? 0.1f : speed.Magnitude();
                         CVector point = CVector(com.x + m_matrix->up.x, m_matrix->up.y + com.y, m_matrix->up.z + com.z);
                         float force = m_turnMass * lean * bikeHandling->m_fLeanFwdForce * limit;
                         force = -force * gTimeStep;

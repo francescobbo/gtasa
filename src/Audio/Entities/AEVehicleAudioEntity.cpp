@@ -952,7 +952,7 @@ void CAEVehicleAudioEntity::ProcessVehicleSkidding(tVehicleAudioParams* params) 
                 sum += one;
             }
         }
-        if (0.0f < sum) {
+        if (sum > 0.0f) {
             if (m_AuSettings.VehicleAudioType == 2) {
                 sfx = 0;
                 speedOut = gSkidBmxSpeedFactor * sum + gSkidBmxBaseSpeed;
@@ -2484,7 +2484,7 @@ void CAEVehicleAudioEntity::ProcessPlayerBicycle(tVehicleAudioParams* params) {
     CVehicle* v = params->Vehicle;
     if (((CBmx*)v)->m_fControlPedaling > 5.0f && ((CBmx*)v)->m_fCrankAngle * gPlayerBicyclePreviousCrankAngle < 0.0f && gPlayerBicyclePedalImpulse == 0.0f)
         gPlayerBicyclePedalImpulse = 6.0f;
-    double impulse = gPlayerBicyclePedalImpulse - 0.7;
+    double impulse = gPlayerBicyclePedalImpulse - 0.7f;
     if (impulse < 0.0)
         impulse = 0.0;
     gPlayerBicyclePedalImpulse = (float)impulse;
@@ -4459,7 +4459,7 @@ void CAEVehicleAudioEntity::ProcessPlayerHeli(tVehicleAudioParams* params) {
     CMatrix cam;
     if (!AEAudioHardware.IsSoundBankLoaded(m_PlayerEngineBank, 0x28) || !AEAudioHardware.IsSoundBankLoaded(0x8a, 0x13))
         return;
-    float r = (float)(((CAutomobile*)params->Vehicle)->m_wheelSpeed[1] / 0.22);
+    float r = (float)(((CAutomobile*)params->Vehicle)->m_wheelSpeed[1] / 0.22f);
     float min = 1.0f < r ? 1.0f : r;
     r = 0.0 > min ? 0.0f : (1.0f < r ? 1.0f : r);
     float rev = GetPiecewiseLinear(r, 5, gHelicopterRevCurve);

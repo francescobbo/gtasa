@@ -639,8 +639,8 @@ void GetShadowColour_746fc0(char type, unsigned char light, unsigned char r, uns
     if (type == 2)
         f = 1.0f;
     else {
-        float cap = (float)((1.0f - gFlt_943ff0) * 0.6 + 0.4);
-        f = (float)(Func_5b5f80(light, 0.5f) * 0.7 + 0.3);
+        float cap = (float)((1.0f - gFlt_943ff0) * 0.6f + 0.4f);
+        f = (float)(Func_5b5f80(light, 0.5f) * 0.7f + 0.3f);
         if (!(f < cap))
             f = cap;
     }
@@ -825,8 +825,8 @@ void StoreCarLightShadows() {
         CVector* vp = pv->m_matrix ? &pv->m_matrix->pos : pv->m_placement.GetPos();
         CVector pos;
         pos.z = vp->z;
-        pos.x = vp->x - d.x * 1.2;
-        pos.y = vp->y - d.y * 1.2;
+        pos.x = vp->x - d.x * 1.2f;
+        pos.y = vp->y - d.y * 1.2f;
         float len2 = v->GetColModel()->m_vecMax.y - v->GetColModel()->m_vecMin.y;
         float wid = v->GetColModel()->m_vecMax.x - v->GetColModel()->m_vecMin.x;
         float half = len2 * 0.5f;
@@ -1034,7 +1034,7 @@ void CastShadowOnEntity_747e70(CEntity* e, float minX, float minY, float maxX, f
         }
         for (int ti = t0; ti < t1; ti++) {
             CColTrianglePlane* pl = (CColTrianglePlane*)col->m_pTrianglePlanes + ti;
-            if (!(fabsf(pl->normalZ * 0.000244140625f) > 0.1))
+            if (!(fabsf(pl->normalZ * 0.000244140625f) > 0.1f))
                 continue;
             CColTriangle* tri = col->m_pTriangles + ti;
             CVector a, b2, c;
@@ -1262,7 +1262,7 @@ void RenderStoredShadows() {
                     float dx = (float)(x + ox[k]) - s->pos.x;
                     float dy = (float)(y + oy[k]) - s->pos.y;
                     float dz = 0.0f - s->pos.z;
-                    unsigned char a = (unsigned char)(int)(s->intensity * 0.6);
+                    unsigned char a = (unsigned char)(int)(s->intensity * 0.6f);
                     v->color = (((unsigned)a << 8 | s->r) << 8 | s->g) << 8 | s->b;
                     v->u = (float)((dz * 0.0f + dy * s->sy + dx * s->sx) * 0.5 / lenS + 0.5);
                     v->v = (float)(0.5 - (dx * s->fx + dy * s->fy + dz * 0.0f) * 0.5 / lenF);
@@ -1352,7 +1352,7 @@ bool StoreStaticShadow(uintptr_t id, unsigned char type, void* tex, CVector* pos
         if (s->id != id || !s->polys)
             continue;
         if ((fabsf(pos->x - s->pos.x) < upDist && fabsf(pos->y - s->pos.y) < upDist) ||
-            (fabsf(pos->x - s->pos.x) < 0.05 && fabsf(pos->y - s->pos.y) < 0.05 && fabsf(pos->z - s->pos.z) < 2.0f &&
+            (fabsf(pos->x - s->pos.x) < 0.05f && fabsf(pos->y - s->pos.y) < 0.05f && fabsf(pos->z - s->pos.z) < 2.0f &&
              s->fx == fx && s->fy == fy && s->sx == sx && s->sy == sy)) {
             s->zDist = zDist;
             s->type = type;

@@ -97,7 +97,7 @@ CFxSphere* CFxSystemBP::GetBoundingSphere() { return m_sphere; }
 
 // 0x4b1820
 void CFxSystemBP::SetBoundingSphere(CVector* centre, float radius) {
-    if (!m_sphere && 0.0f < radius) {
+    if (!m_sphere && radius > 0.0f) {
         CFxSphere* s = (CFxSphere*)gFxManager.m_pool.GetMem(0x14, sizeof(void*));
         if (s)
             s->m_plane = 0;

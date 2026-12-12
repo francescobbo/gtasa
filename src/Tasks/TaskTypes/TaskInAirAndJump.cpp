@@ -280,7 +280,7 @@ void CTaskSimpleJump::Launch(CPed* ped) { // name from gta-reversed
     if (CAnimBlendAssociation* a = GetAssociation(p->m_rwObject, 2)) {
         t = (float)(a->blendAmount * 0.04999999701976776 + 0.17000000178813934);
     } else if (CAnimBlendAssociation* b = GetAssociation(p->m_rwObject, 1)) {
-        t = (float)(b->blendAmount * 0.07000000029802322 + 0.12);
+        t = (float)(b->blendAmount * 0.07000000029802322 + 0.1f);
     }
     char al = p->IsPlayer();
     if (al || m_bHighJump != 0) s = 8.5f;
@@ -334,7 +334,7 @@ void CTaskSimpleJump::Launch(CPed* ped) { // name from gta-reversed
             RwInt32 idx = RpHAnimIDGetIndex(hier, p->m_apBones[9]->nodeId);
             RwMatrix* mats = RpHAnimHierarchyGetMatrixArray(hier);
             RwV3dTransformPoints((RwV3d*)&V, (RwV3d*)&V, 1, &mats[idx]); // V = the bone's position
-            V.z = (float)(V.z * 0.12);                     // 0x8a1d10 (0.1)
+            V.z = (float)(V.z * 0.1f);                     // 0x8a1d10 (0.1)
 
             CVector A = p->m_matrix->right; // the matrix's right row (+0x0 of the copy)
             CVector B = p->m_matrix->up;    // the up row (+0x10 of the copy)
@@ -358,7 +358,7 @@ void CTaskSimpleJump::Launch(CPed* ped) { // name from gta-reversed
             RwInt32 idx2 = RpHAnimIDGetIndex(hier2, p->m_apBones[10]->nodeId);
             RwMatrix* mats2 = RpHAnimHierarchyGetMatrixArray(hier2);
             RwV3dTransformPoints((RwV3d*)&V, (RwV3d*)&V, 1, &mats2[idx2]); // V = frame 10's position
-            V.z = (float)(V.z - 0.12);
+            V.z = (float)(V.z - 0.1f);
             V.x = cx + V.x;
             V.y = cy + V.y;
             V.z = cz + V.z;
@@ -1021,13 +1021,13 @@ void CTaskSimpleJetPack::DoJetPackEffect(CPed* ped) {
     float* lean = &this->m_FxKeyTime;
     if ((float)c <= *lean) {
         if ((float)c < *lean) {
-            float f = *lean - (float)0.12;
+            float f = *lean - (float)0.1f;
             *lean = f;
             if (f < 0.0f)
                 *lean = 0.0f;
         }
     } else {
-        float f = *lean + (float)0.12;
+        float f = *lean + (float)0.1f;
         *lean = f;
         if (1.0f < f)
             *lean = 1.0f;
@@ -1273,7 +1273,7 @@ bool CTaskSimpleGetUp::StartGetUpAnim(CPed* p) {
         float dmg;
         if (ped->IsPlayer()) {
             dmg = gTimeStep;
-            if (!(0.0f < dmg))
+            if (!(dmg > 0.0f))
                 return false;
         } else {
             if (!(*(short*)&CPad::GetPad(0)->field_10e))
@@ -1868,7 +1868,7 @@ CEntity* Func_6a9c80(CPtrList* list, CPed* ped, CVector* outPos, float* outHeadi
                 CVehicle* v = (CVehicle*)e;
                 // the vehicle kind 5 only while the ped swims, 6 only when it hardly moves
                 if (wantC || wantA || (swimming && v->m_nVehicleSubType == 5) ||
-                    (v->m_nVehicleSubType == 6 && v->m_vecMoveSpeed.Magnitude() < 0.12))
+                    (v->m_nVehicleSubType == 6 && v->m_vecMoveSpeed.Magnitude() < 0.1f))
                     probe = true;
             }
         }
@@ -2088,19 +2088,19 @@ void CTaskSimpleJetPack::Func_6aa5a0(CPed* ped) {
         float k = (float)pow((double)0.9f, (double)gTimeStep);
         this->field_14 = (1.0f - k) * ly * g_948e30 + this->field_14 * k;
         if (lx < 0.0f) {
-            float v2 = this->m_ThrustStrafe - gTimeStep * 0.1;
+            float v2 = this->m_ThrustStrafe - gTimeStep * 0.1f;
             if (v2 < -1.0) v2 = -1.0f;
             this->m_ThrustStrafe = v2;
         } else if (lx > 0.0f) {
-            float v2 = gTimeStep * 0.1 + this->m_ThrustStrafe;
+            float v2 = gTimeStep * 0.1f + this->m_ThrustStrafe;
             if (v2 > 1.0) v2 = 1.0f;
             this->m_ThrustStrafe = v2;
         } else if (this->m_ThrustStrafe > 0.0f) {
-            float v2 = this->m_ThrustStrafe - gTimeStep * 0.05;
+            float v2 = this->m_ThrustStrafe - gTimeStep * 0.05f;
             if (v2 < 0.0) v2 = 0.0f;
             this->m_ThrustStrafe = v2;
         } else if (this->m_ThrustStrafe < 0.0f) {
-            float v2 = gTimeStep * 0.05 + this->m_ThrustStrafe;
+            float v2 = gTimeStep * 0.05f + this->m_ThrustStrafe;
             if (v2 > 0.0) v2 = 0.0f;
             this->m_ThrustStrafe = v2;
         }
@@ -2137,11 +2137,11 @@ void CTaskSimpleJetPack::Func_6aa5a0(CPed* ped) {
         d.x = pp->x - tp->x;
         d.y = pp->y - tp->y;
         d.z = pp->z - tp->z;
-        float h = fabsf(d.z) * 0.2 + 3.0;
+        float h = fabsf(d.z) * 0.2f + 3.0;
         float dist = sqrtf(d.x * d.x + d.y * d.y);
         if (h > dist) {
             float c = dist;
-            if (!(dist >= 0.1)) c = 0.1f;
+            if (!(dist >= 0.1f)) c = 0.1f;
             float inv = 1.0f / c;
             d.x = d.x * inv;
             d.y = d.y * inv;
@@ -2190,12 +2190,12 @@ void CTaskSimpleJetPack::Func_6aa5a0(CPed* ped) {
         else
             this->m_ThrustFwd = pad->GetSprint() != 0;
         if (pad->GetLookLeft() && !pad->GetTarget()) {
-            float v = this->m_ThrustStrafe - gTimeStep * 0.1;
+            float v = this->m_ThrustStrafe - gTimeStep * 0.1f;
             if (v < -1.0) v = -1.0f;
             this->m_ThrustStrafe = v;
             strafe_decay = false;
         } else if (pad->GetLookRight() && !pad->GetTarget()) {
-            float v = gTimeStep * 0.1 + this->m_ThrustStrafe;
+            float v = gTimeStep * 0.1f + this->m_ThrustStrafe;
             if (v > 1.0) v = 1.0f;
             this->m_ThrustStrafe = v;
             strafe_decay = false;
@@ -2203,11 +2203,11 @@ void CTaskSimpleJetPack::Func_6aa5a0(CPed* ped) {
     }
     if (strafe_decay) {
         if (this->m_ThrustStrafe > 0.0f) {
-            float v = this->m_ThrustStrafe - gTimeStep * 0.05;
+            float v = this->m_ThrustStrafe - gTimeStep * 0.05f;
             if (v < 0.0) v = 0.0f;
             this->m_ThrustStrafe = v;
         } else if (this->m_ThrustStrafe < 0.0f) {
-            float v = gTimeStep * 0.05 + this->m_ThrustStrafe;
+            float v = gTimeStep * 0.05f + this->m_ThrustStrafe;
             if (v > 0.0) v = 0.0f;
             this->m_ThrustStrafe = v;
         }
@@ -2658,7 +2658,7 @@ bool CTaskSimpleJetPack::ProcessPed(CPed* p) {
             Func_6aa5a0(ped);
         }
         Func_6aadd0(ped);
-        if (t->m_ThrustFwd > 0 || fabs(t->m_ThrustStrafe) > 0.1)
+        if (t->m_ThrustFwd > 0 || fabs(t->m_ThrustStrafe) > 0.1f)
             ped->m_nPedFlags &= ~1u;
     }
     return false;

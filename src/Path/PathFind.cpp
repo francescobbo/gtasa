@@ -592,9 +592,9 @@ void CPathFind::AddLaneOffset(unsigned a, unsigned b, short lanes, float* x, flo
     CPathNode* na = *sa + (a >> 16);
     CPathNode* nb = *sb + (b >> 16);
     unsigned char w = na->field_16 < nb->field_16 ? na->field_16 : nb->field_16;
-    *x = *x + (((lanes & 0xf) - 7) * w) * 0.00775;
+    *x = *x + (((lanes & 0xf) - 7) * w) * 0.00775f;
     w = na->field_16 < nb->field_16 ? na->field_16 : nb->field_16;
-    *y = 0.00775 * ((((lanes >> 4) & 0xf) - 7) * w) + *y;
+    *y = 0.00775f * ((((lanes >> 4) & 0xf) - 7) * w) + *y;
 }
 
 // a car path link's lane width from its lane counts (+0xb bits 0-2 / 3-5) or its width byte (+0xa)
@@ -1322,10 +1322,10 @@ void CPathFind::FindNodeClosestInArea(unsigned short* out, unsigned short area, 
         float dy = fabs((float)(n->field_a * 0.125) - pos.y);
         float dx = fabs((float)(n->field_8 * 0.125) - pos.x);
         float dz = fabs((float)(n->field_c * 0.125) - pos.z);
-        float s = (float)((dy + dx + dz * 3.0) * 0.3);
+        float s = (float)((dy + dx + dz * 3.0) * 0.3f);
         if (!(*best > s))
             continue;
-        float t = (float)(DistToNodeLinks(n, pos) * 0.2 + s);
+        float t = (float)(DistToNodeLinks(n, pos) * 0.2f + s);
         if (*best > t) {
             *best = t;
             out[0] = area;

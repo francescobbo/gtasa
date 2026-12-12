@@ -147,7 +147,7 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* p) {
                     CMatrixLink* lm = ((CEntity*)field_10)->m_matrix;
                     float s = -DotProduct(target, lm->up);
                     s = DotProduct(*Pos_687(ped), lm->up) + s;
-                    if (0.0f > s) {
+                    if (s < 0.0f) {
                         float rm = rel.MagnitudeSqr();
                         float r = ((CTaskSimpleGoToPoint*)go)->field_18;
                         if (!((r + 1.0f) * (r + 1.0f) < rm)) {
@@ -155,8 +155,8 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* p) {
                             target.y = lm->up.y * 2.0 + target.y;
                             target.z = lm->up.z * 2.0 + target.z;
                             if (walk) {
-                                float sp = (float)(walk->speed - 0.0125);
-                                if (sp < 0.85)
+                                float sp = (float)(walk->speed - 0.0125f);
+                                if (sp < 0.85f)
                                     sp = 0.85f;
                                 walk->speed = sp;
                                 sync = true;
@@ -167,9 +167,9 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* p) {
                             float want = walk->speed;
                             if (!AreAudioFloatsEqual(sp, want, 0.013f)) {
                                 if (want < sp)
-                                    sp = (float)(sp - 0.0125);
+                                    sp = (float)(sp - 0.0125f);
                                 else
-                                    sp = (float)(sp + 0.0125);
+                                    sp = (float)(sp + 0.0125f);
                             }
                             walk->speed = sp;
                             sync = true;

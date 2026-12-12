@@ -194,7 +194,7 @@ void CPedPotentialCollisionScanner::Func_622b40(CPed* ped, CEntity* a) {
     CTask* ot = (&closest->m_intelligence->m_TaskMgr)->GetSimplestActiveTask();
     if (ot && Func_6399d0(ot)) {
         float dot = DotProduct(ped->m_matrix->up, closest->m_matrix->up);
-        if (!(dot < 0.923)) {
+        if (!(dot < 0.923f)) {
             CVector va, vb;
             va.x = ped->m_vecMoveSpeed.x * 50.0;
             va.y = ped->m_vecMoveSpeed.y * 50.0;

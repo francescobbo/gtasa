@@ -191,7 +191,7 @@ CVector* Func_674f20(CVector* result, CVehicle* vehicle, int door) {
         out.z = seat.z - off.z;
         int sub = vehicle->m_nVehicleSubType;
         if (sub == 1 || ((veh->m_pHandling->m_nModelFlags & 8) && sub != 4))
-            out.z = (float)(0.95 - ((CVehicle*)veh)->GetHeightAboveRoad());
+            out.z = (float)(0.95f - ((CVehicle*)veh)->GetHeightAboveRoad());
         CVector r;
         out = *Multiply3x3_MV(&r, vehicle->m_matrix, &out);
         CVector pos = *PosOf_6749((CPlaceable*)veh);
@@ -979,12 +979,12 @@ bool Func_676ba0(CVehicle* veh, int door, CVector* offset) {
     float dy = doorPos.y - seatWorld.y;
     CVector target;
     if (veh->m_nVehicleType == 9) {
-        doorPos.z = (float)(doorPos.z + 0.2);
+        doorPos.z = (float)(doorPos.z + 0.2f);
         target = doorPos;
-        doorPos.z = (float)(doorPos.z + 0.35);
+        doorPos.z = (float)(doorPos.z + 0.35f);
     } else {
         float len = sqrt(dx * dx + dy * dy + 0.0f * 0.0f);
-        float k = (float)((0.35 + len) / len); // past the door by 0.35 m
+        float k = (float)((0.35f + len) / len); // past the door by 0.35 m
         target.x = seatWorld.x + (dx * k);
         target.y = seatWorld.y + (dy * k);
         target.z = doorPos.z;
@@ -997,7 +997,7 @@ bool Func_676ba0(CVehicle* veh, int door, CVector* offset) {
         return false;
     bool r = ProcessVerticalLine(&doorPos, 1000.0f, &colPoint, &hit, true, false, false, true, false, false, 0);
     float up = colPoint.point.z; // ground above (colPoint.z, 0 when nothing was hit)
-    if (r && doorPos.z < up && !(doorPos.z + 0.6 <= up))
+    if (r && doorPos.z < up && !(doorPos.z + 0.6f <= up))
         return false;
     float down;
     short model = veh->m_modelIndex;
@@ -1202,7 +1202,7 @@ void CLineUp::Func_677940(CPed* ped, CVehicle* vehicle, void* assocArg) {
     }
     CMatrix* vm = vehicle->m_matrix;
     float vh;
-    if (!(vm->at.z > -0.8)) {
+    if (!(vm->at.z > -0.8f)) {
         upsideDown = true;
         vh = vm ? atan2f(-vm->up.x, vm->up.y) : vehicle->m_placement.heading;
         if (door == 8 || door == 9)
@@ -1401,7 +1401,7 @@ void CLineUp::Func_677940(CPed* ped, CVehicle* vehicle, void* assocArg) {
             return;
         }
     }
-    if (progress > 0.2 || upsideDown || vehicle->m_nVehicleType == 9 || vehicle->m_nVehicleSubType == 2) {
+    if (progress > 0.2f || upsideDown || vehicle->m_nVehicleType == 9 || vehicle->m_nVehicleSubType == 2) {
         ((CPlaceable*)ped)->SetPosnV(&pos);
         ((CPlaceable*)ped)->SetOrientation(0.0f, 0.0f, ped->m_fCurrentRotation);
     } else {
@@ -1434,7 +1434,7 @@ bool Func_678d90(CPed* ped, CVehicle* vehicle, CVector* outPos, int* outDoor) {
         driverSeat = 0;
         passengerSeat = 0;
         CTask* active = ped->m_intelligence->GetTaskManager()->Func_6ad8d0();
-        if (active->GetTaskType() != 0x2bc && fabsf(vehicle->m_matrix->right.z) < 0.1) {
+        if (active->GetTaskType() != 0x2bc && fabsf(vehicle->m_matrix->right.z) < 0.1f) {
             CVector* vp = PosOf_6749((CPlaceable*)veh);
             CVector* pp = PosOf_6749((CPlaceable*)p);
             float dx = pp->x - vp->x;

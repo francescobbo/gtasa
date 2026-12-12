@@ -355,7 +355,7 @@ void CreateBirds_72a1f0(CVector p, CVector target, int n, int type, bool checkLi
                 bird.colours[3] = bird.colours[4] = bird.colours[5] = bottom;
                 float sizeVariation = static_cast<float>(rand()) / 32767.0f;
                 if (type == 0) {
-                    bird.size = 0.8f + sizeVariation * 0.4f;
+                    bird.size = 0.8f + sizeVariation * 0.40000004f;
                 } else {
                     bird.wingPeriod = 500 - variation * 6;
                     bird.size = 0.5f + sizeVariation * 0.1f;
@@ -498,7 +498,7 @@ void RenderBirds() {
         unsigned period = (unsigned)b->wingPeriod;
         float size = b->size;
         if (b->flag == 1 || b->flag == 2) {
-            float ph = (float)(6.28 / (float)period) * (float)((gTimeMs + toff) % period);
+            float ph = (float)(6.28f / (float)period) * (float)((gTimeMs + toff) % period);
             m.pos.z = sinf(ph) * 0.1f + m.pos.z;
         }
         CVector sc;
@@ -522,7 +522,7 @@ void RenderBirds() {
             gTempIndices[gNumTempIndices + k] = v;
             gTempIndices[gNumTempIndices + 30 + k] = v + 8;
         }
-        float step = (float)(6.28 / (float)period);
+        float step = (float)(6.28f / (float)period);
         float w1 = -sinf((float)((period / 6 + toff + gTimeMs) % period) * step);
         float w2 = sinf((float)((gTimeMs + toff) % period) * step);
         w1 = w1 / (size >= 1.0f ? size : 1.0f);
@@ -533,10 +533,10 @@ void RenderBirds() {
         float dx = b->pos.x - cp->x, dz = b->pos.z - cp->z, dy = b->pos.y - cp->y;
         float d = sqrtf(dz * dz + dx * dx + dy * dy);
         unsigned alpha;
-        if (d <= b->radius * 0.7)
+        if (d <= b->radius * 0.7f)
             alpha = 0xff00;
         else {
-            float f = (float)(1.0 - (d - b->radius * 0.7) / (b->radius * 0.3));
+            float f = (float)(1.0 - (d - b->radius * 0.7f) / (b->radius * 0.3f));
             if (f < 0.0)
                 f = 0.0f;
             alpha = (unsigned)(int)(f * 255.0) << 8;

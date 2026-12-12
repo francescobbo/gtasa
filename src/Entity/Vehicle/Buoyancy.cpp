@@ -594,7 +594,7 @@ void CBuoyancy::AddSplashParticles(CPhysical* entity, CVector argA, CVector argB
             fwd.y = (float)cos((double)p->m_placement.heading);  // 0x854350
             fwd.z = 0.0f;
         }
-        float ox = (float)(fwd.x * 0.4), oy = (float)(fwd.y * 0.4), oz = (float)(fwd.z * 0.4);
+        float ox = (float)(fwd.x * 0.4f), oy = (float)(fwd.y * 0.4f), oz = (float)(fwd.z * 0.4f);
         CVector* base = m2 ? &m2->pos : (CVector*)&p->m_placement.x;
         float py = base->y + oy;
         float pz = base->z + oz;

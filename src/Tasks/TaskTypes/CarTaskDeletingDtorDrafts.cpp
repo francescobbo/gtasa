@@ -91,9 +91,9 @@ CTask* CTaskComplexEnterCarAsPassengerWait::ControlSubTask(CPed* p) {
         float dz = pt.z - tgt->z;
         float d = dy * dy + dx * dx + dz * dz;
         if (hit) {
-            if (d > 0.025)
+            if (d > 0.025f)
                 go->SetTarget(&pt, 1.5f, 2.0f, 0);
-        } else if (d > 0.025) {
+        } else if (d > 0.025f) {
             CEntity* veh = (CEntity*)m_Car;
             float r = gModelInfos[veh->m_modelIndex]->m_pColModel->m_boundSphere.m_radius + 1.5;
             CVector* pos = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement;

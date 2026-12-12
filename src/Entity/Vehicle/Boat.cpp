@@ -499,7 +499,7 @@ void CBoat::ProcessControlInputs(int a0) {
         m_PadNum = 3;
     }
     short sVar4 = CPad::GetPad(param_2)->GetBrake();
-    float fVal = (float)(((double)sVar4 / 255.0 - (double)m_brakePedal) * 0.12 +
+    float fVal = (float)(((double)sVar4 / 255.0 - (double)m_brakePedal) * 0.1f +
                          (double)m_brakePedal);
     m_brakePedal = fVal;
     if (fVal <= 0.0f) {
@@ -523,7 +523,7 @@ void CBoat::ProcessControlInputs(int a0) {
         sVar4 = CPad::GetPad(bVar3)->GetSteeringLeftRight();
     } else {
         if (gMouseCur.x == 0.0f) {
-            if (0.0f < fabsf(m_fRawSteerAngle) && (*(unsigned int*)&d6c_cb92d4) == 2) {
+            if (0.0f > fabsf(m_fRawSteerAngle) && (*(unsigned int*)&d6c_cb92d4) == 2) {
                 if (CPad::GetPad(bVar3)->GetSteeringLeftRight() == 0) {
                     goto LAB_stick_zero;
                 }
@@ -541,7 +541,7 @@ void CBoat::ProcessControlInputs(int a0) {
             }
             (*(unsigned int*)&d6c_cb92d4) = 2;
             if (fabsf(m_fRawSteerAngle) < 0.5f || CPad::GetPad(bVar3)->field_2c != 0) {
-                m_fRawSteerAngle = (float)pow(0.985, (double)gTimeStep) * m_fRawSteerAngle;
+                m_fRawSteerAngle = (float)pow((double)0.985f, (double)gTimeStep) * m_fRawSteerAngle;
             }
             goto LAB_6f1c65;
         }
@@ -1000,8 +1000,8 @@ void CBoat::ProcessControl() {
     ((CVehicle*)this)->ProcessDelayedExplosion();
 
     if (this->m_physicalFlags & 0x20000000) {
-        if (this->m_mass * 0.008 * 100.0 / 125.0 < this->m_buoyancyConstant)
-            this->m_buoyancyConstant = (float)(this->m_buoyancyConstant - this->m_mass * 0.001 * 0.008);
+        if (this->m_mass * 0.008f * 100.0 / 125.0 < this->m_buoyancyConstant)
+            this->m_buoyancyConstant = (float)(this->m_buoyancyConstant - this->m_mass * 0.001f * 0.008f);
     }
 
     // a wanted player's skimmer: the police boat crews talk now and then
@@ -1083,7 +1083,7 @@ void CBoat::ProcessControl() {
             target = (gPropSpeedIdle - gPropSpeedMin) * this->m_gasPedal + gPropSpeedIdle;
         this->m_EngineSpeed = (target - this->m_EngineSpeed) * rate * gTimeStep + this->m_EngineSpeed;
     } else if (0.0f < this->m_EngineSpeed) {
-        this->m_EngineSpeed = (float)(this->m_EngineSpeed * 0.95);
+        this->m_EngineSpeed = (float)(this->m_EngineSpeed * 0.95f);
     }
 
     // collision damage
@@ -1163,7 +1163,7 @@ void CBoat::ProcessControl() {
 
     bool inWater = (this->m_flags >> 12 & 1) != 0;
     bool hit = false;
-    if (0.0f < this->m_collisionImpulse && 0.1 < this->m_vecLastCollisionImpactVelocity.z)
+    if (0.0f < this->m_collisionImpulse && 0.1f < this->m_vecLastCollisionImpactVelocity.z)
         hit = true;
     this->CPhysical::ProcessControl();
     this->ProcessBoatControl(this->m_BoatHandling, &this->m_PrevVolume, inWater, hit);

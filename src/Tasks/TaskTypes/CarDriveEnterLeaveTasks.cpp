@@ -566,7 +566,7 @@ void CTaskComplexDriveToPoint::SetUpCar() {
     field_1e = (char)v->m_autoPilot.m_nCarMission;
     field_1f = (char)v->m_autoPilot.m_nCruiseSpeed;
     m_bIsCarSetUp = 1;
-    if (0.0f < m_CruiseSpeed)
+    if (m_CruiseSpeed > 0.0f)
         v->m_autoPilot.m_nCruiseSpeed = (char)(int)m_CruiseSpeed;
     m_Veh->m_autoPilot.m_nCarDrivingStyle = (unsigned char)m_CarDrivingStyle;
     m_Veh->m_autoPilot.m_nTimeToStartMission = gTimeMs; // +0x3ac

@@ -182,8 +182,8 @@ void CEventHandler::ComputePedCollisionWithPedResponse(CEvent* ev, CTask* active
                     if (walk)
                         ((CTaskComplexAvoidOtherPedWhileWandering*)walk)->field_5c |= 2;
                     if (tx)
-                        ((CTaskSimpleGoToPoint*)tx)->field_18 = (float)(dist + 0.1);
-                    ((CTaskComplexSeekEntityStandard*)ty)->Func_4c5720((float)(dist + 0.1));
+                        ((CTaskSimpleGoToPoint*)tx)->field_18 = (float)(dist + 0.1f);
+                    ((CTaskComplexSeekEntityStandard*)ty)->Func_4c5720((float)(dist + 0.1f));
                     if (dist < 8.0f)
                         ((CTaskComplexGangFollower*)follow)->field_20 = dl;
                     goto done;
@@ -1997,7 +1997,7 @@ void CEventHandler::ComputeDamageResponse(CEvent* ev, CTask* active, CTask* simp
                     }
                 } else if (simplest && simplest->GetTaskType() == 0xcd) {
                     CAnimBlendAssociation* anim = ((CTaskSimpleGetUp*)simplest)->field_c;
-                    if (anim && anim->currentTime / anim->hier->totalTime < 0.0) {
+                    if (anim && anim->currentTime / anim->hier->totalTime < 0.5) {
                         short id = anim->animId;
                         e->m_fAnimBlend = 4.0f;
                         e->m_nAnimGroup = 0;

@@ -327,7 +327,7 @@ void Func_74eda0(int id, float heading) {
     for (int i = 0; i < 32; i++) {
         CCheckpoint* m = &gCheckPtArray[i];
         if (m->m_ID == id) {
-            float a = (float)(heading * M_PI / 180.0);
+            float a = (float)(heading * PI / 180.0);
             m->m_Fwd.x = cos(a);
             m->m_Fwd.y = sin(a);
             m->m_Fwd.Normalise();
@@ -359,7 +359,7 @@ void UpdateMovingMarkers_74ee20() {
                 m->m_RotFlag = 0;
             if (0.0f > m->m_MultiSize && !m->m_RotFlag)
                 m->m_RotFlag = 1;
-            m->m_MultiSize = m->m_RotFlag ? m->m_MultiSize + 0.01 : m->m_MultiSize - 0.01;
+            m->m_MultiSize = m->m_RotFlag ? m->m_MultiSize + 0.01f : m->m_MultiSize - 0.01f;
             if (0.0f > m->m_MultiSize)
                 m->m_Type = 0x101;
         }
@@ -371,11 +371,11 @@ void UpdateMovingMarkers_74ee20() {
             if (dy < 0.0f)
                 dy = dy * -1.0;
             if (m->m_Size * m->m_Size < dx * dx + dy * dy) {
-                if (m->m_MultiSize > 0.2 && m->m_RotFlag)
+                if (m->m_MultiSize > 0.2f && m->m_RotFlag)
                     m->m_RotFlag = 0;
-                if (m->m_MultiSize < -0.2 && !m->m_RotFlag)
+                if (m->m_MultiSize < -0.2f && !m->m_RotFlag)
                     m->m_RotFlag = 1;
-                m->m_MultiSize = m->m_RotFlag ? m->m_MultiSize + 0.02 : m->m_MultiSize - 0.02;
+                m->m_MultiSize = m->m_RotFlag ? m->m_MultiSize + 0.02f : m->m_MultiSize - 0.02f;
                 m->m_Pos.z = m->m_MultiSize + m->m_Pos.z;
             } else {
                 m->m_MultiSize = -0.1f;

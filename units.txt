@@ -133,7 +133,7 @@
 004e1ae0 004e20f2     17  wip   Audio/Hardware/AEAudioChannel.cpp  CAEAudioChannel (14/17; SDK interfaces, current/original frequency, shared 0x60 layout; Steam virtual SetVolume slot 8)
 004e20f2 004e2110      1  wip   Audio/Entities/AEAudioEntity.cpp  base audio callback at 4e2100 MATCH; inferred object boundary
 004e2110 004e2710      6  wip   Audio/AEAudioEnvironment.cpp  doppler, attenuation, reverb and listener-space positions; 5/6 MATCH; inferred object boundary
-004e2710 004e4240     63  wip   Audio/Hardware/AEAudioHardware.cpp  hardware and inline helper emissions; 75/82 annotations MATCH including out-of-range emissions; shared 0x1014 layout; provisional bounds
+004e2710 004e4240     63  wip   Audio/Hardware/AEAudioHardware.cpp  hardware and inline helper emissions; 77/82 annotations MATCH including out-of-range emissions; remaining big ones are phase 3/4 register/order work; shared 0x1014 layout; provisional bounds
 004e4240 004e46e0     12  wip   Audio/AEAudioUtility.cpp  random/interpolation/time/format conversion helpers; 12/12 MATCH; duplicate conversions retained; inferred object boundary
 004e46e0 004e4790     10  wip   Audio/Hardware/AEAudioHardware.cpp  sound/entity accessor emission fragment; original emitting unit unresolved
 004e4790 004e66e0     19  wip   Audio/Entities/AECollisionAudioEntity.cpp  19 main functions + 5 initializer/shutdown emissions MATCH, relocations verified; named collision slots, surface table and collision-model fields; shared 0x1978 layout; provisional end

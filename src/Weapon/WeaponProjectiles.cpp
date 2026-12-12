@@ -339,7 +339,7 @@ void UpdateBullets_768e40() {
                                 o->TakeDamage(dt == 1 ? 151.0f : (float)(info->smashMultiplier * 151.0), &cp.point,
                                               &cp.normal, r->owner, r->weapon);
                         } else if (!(o->m_physicalFlags & 4) && !(99.9f <= info->colDamageMultiplier)) {
-                            if (o->IsStaticOrWaitingForCollision() && !(0.0f < info->uprootLimit)) {
+                            if (o->IsStaticOrWaitingForCollision() && !(info->uprootLimit > 0.0f)) {
                                 o->SetIsStatic(0);
                                 o->AddToMovingList();
                             }
@@ -516,7 +516,7 @@ bool AddExplosion(CEntity* victim, CEntity* creator, int type, CVector at, int t
         if (k == 0 || rand() < 0x3fff) {
             e->fuelDir[k].x = (float)rand() / 32767.0f * 2.0f - 1.0f;
             e->fuelDir[k].y = (float)rand() / 32767.0f * 2.0f - 1.0f;
-            e->fuelDir[k].z = (float)rand() / 32767.0f * 0.8 + 0.2;
+            e->fuelDir[k].z = (float)rand() / 32767.0f * 0.8f + 0.2f;
             e->fuelOffset[k] = (float)rand() / 32767.0f * 1.5 + 0.5;
             e->fuelSpeed[k] = (float)rand() / 32767.0f * 10.0 + 20.0;
         } else {
@@ -685,7 +685,7 @@ bool AddExplosion(CEntity* victim, CEntity* creator, int type, CVector at, int t
             bool found;
             p.z = GroundZ(p.x, p.y, p.z + 3.0, &found, 0);
             if (found && fabsf(p.z - e->pos.z) < 10.0f) {
-                int t = (int)(((float)rand() / 32767.0f * 0.4000000357627869 + 0.800000011920929) * 7000.0);
+                int t = (int)(((float)rand() / 32767.0f * 0.4000000357627869f + 0.800000011920929) * 7000.0);
                 gFireManager.StartFireAt(p, 0.8f, k != 0, e->creator, t, 3, 1);
             }
         }
@@ -787,7 +787,7 @@ bool AddProjectile_76aeb0(CEntity* creator, int type, CVector pos, float force, 
     switch (type) {
         case 0x11: {
             time = gTimeMs + 20000;
-            speed = force == 0.0f ? 0.0f : (float)(force * 0.22 + 0.15);
+            speed = force == 0.0f ? 0.0f : (float)(force * 0.22f + 0.15f);
             heading = creator->GetHeading();
             m.SetTranslate(0.0f, 0.0f, 0.0f);
             m.RotateZ(heading);
@@ -797,14 +797,14 @@ bool AddProjectile_76aeb0(CEntity* creator, int type, CVector pos, float force, 
             float c = cos((double)heading);
             float s = sin((double)heading);
             objectData = 5;
-            vel = V3_76aeb0((float)(-1.0 * speed * s), c * speed, (float)((force * 0.4 + 0.4) * speed));
+            vel = V3_76aeb0((float)(-1.0 * speed * s), c * speed, (float)((force * 0.4f + 0.4f) * speed));
             elasticity = 0.5f;
             break;
         }
         case 0x10:
         case 0x27: {
             time = gTimeMs + 2000;
-            speed = force == 0.0f ? 0.0f : (float)(force * 0.22 + 0.15);
+            speed = force == 0.0f ? 0.0f : (float)(force * 0.22f + 0.15f);
             if (type == 0x27)
                 speed = (float)(speed * 0.5);
             if (creator->m_matrix)
@@ -820,7 +820,7 @@ bool AddProjectile_76aeb0(CEntity* creator, int type, CVector pos, float force, 
             m.pos.z = pos.z + m.pos.z;
             float c = cos((double)heading);
             float s = sin((double)heading);
-            vel = V3_76aeb0((float)(-1.0 * speed * s), c * speed, (float)((force * 0.4 + 0.4) * speed));
+            vel = V3_76aeb0((float)(-1.0 * speed * s), c * speed, (float)((force * 0.4f + 0.4f) * speed));
             if (creator->m_modelIndex == 0x195)
                 vel += ((CPhysical*)creator)->m_vecMoveSpeed;
             elasticity = 0.5f;
@@ -831,8 +831,8 @@ bool AddProjectile_76aeb0(CEntity* creator, int type, CVector pos, float force, 
         }
         case 0x12: {
             time = gTimeMs + 2000;
-            speed = (float)(force * 0.22 + 0.15);
-            if (speed < 0.2)
+            speed = (float)(force * 0.22f + 0.15f);
+            if (speed < 0.2f)
                 speed = 0.2f;
             heading = creator->GetHeading();
             m.SetTranslate(0.0f, 0.0f, 0.0f);
@@ -842,7 +842,7 @@ bool AddProjectile_76aeb0(CEntity* creator, int type, CVector pos, float force, 
             m.pos.z = pos.z + m.pos.z;
             float c = cos((double)heading);
             float s = sin((double)heading);
-            vel = V3_76aeb0((float)(-1.0 * speed * s), c * speed, (float)((force * 0.2 + 0.4) * speed));
+            vel = V3_76aeb0((float)(-1.0 * speed * s), c * speed, (float)((force * 0.2f + 0.4f) * speed));
             break;
         }
         case 0x13:
@@ -1273,7 +1273,7 @@ void UpdateProjectiles_76bc90() {
         float* mv = &obj->m_vecMoveSpeed.x; // move speed
         int t = r->type;
         if (t == 0x27 || t == 0x10 || t == 0x11) {
-            if (obj->m_elasticity > 0.1 && fabsf(mv[0]) < 0.05 && fabsf(mv[1]) < 0.05 && fabsf(mv[2]) < 0.05)
+            if (obj->m_elasticity > 0.1f && fabsf(mv[0]) < 0.05f && fabsf(mv[1]) < 0.05f && fabsf(mv[2]) < 0.05f)
                 obj->m_elasticity = 0.03f;
             if (r->type == 0x11 && gTimeMs > r->endTime - 0x445c &&
                 (int)((rand() & 0xffff) * 3.0517578125e-05 * 100.0) < 10) {
@@ -1293,7 +1293,7 @@ void UpdateProjectiles_76bc90() {
             for (int k = 0; k < n; k++) {
                 float g = (float)(rand() / 32767.0 * 0.25 + 0.25);
                 prt.m_mult[0] = prt.m_mult[1] = prt.m_mult[2] = g;
-                prt.m_life =(float)(rand() / 32767.0 * 0.04 + 0.08);
+                prt.m_life =(float)(rand() / 32767.0 * 0.04f + 0.08f);
                 float f = 1.0f - (float)k / (float)n;
                 CVector* op = ((CPlaceable*)obj)->GetPosition();
                 CVector pos;
@@ -1444,8 +1444,8 @@ void UpdateProjectiles_76bc90() {
                 float damp = 1.0f;
                 if (r->owner == FindPlayerPed(-1) || r->owner == FindPlayerVehicle(-1, false))
                     turn = 0.011699999f;
-                if (sqrtf(tv[1] * tv[1] + tv[0] * tv[0] + tv[2] * tv[2]) > 0.8)
-                    turn = (float)(turn * 1.2);
+                if (sqrtf(tv[1] * tv[1] + tv[0] * tv[0] + tv[2] * tv[2]) > 0.8f)
+                    turn = (float)(turn * 1.2f);
                 if (lockedVeh) {
                     turn = 0.15f;
                     damp = pow(gHeatSeekDamp_94d988, gTimeStep);
@@ -1486,7 +1486,7 @@ void UpdateProjectiles_76bc90() {
                     goto store;
             }
             goto blow;
-        } else if (t == 0x27 && 0.0f < obj->m_collisionImpulse && obj->m_collisionEntity && !obj->m_attachedTo) {
+        } else if (t == 0x27 && obj->m_collisionImpulse > 0.0f && obj->m_collisionEntity && !obj->m_attachedTo) {
             obj->AttachToEntityKeeping((CPhysical*)obj->m_collisionEntity, 0, 0);
             obj->m_flags &= ~1u;
         }
@@ -1756,9 +1756,9 @@ void CWeapon::DoBulletImpact(CEntity* owner, CEntity* victim, CVector* start, CV
             d.x = cp->point.x - start->x;
             d.y = cp->point.y - start->y;
             d.z = cp->point.z - start->z;
-            d.x = (float)(d.x * 0.4);
-            d.y = (float)(d.y * 0.4);
-            d.z = (float)(0.4 * d.z);
+            d.x = (float)(d.x * 0.4f);
+            d.y = (float)(d.y * 0.4f);
+            d.z = (float)(0.4f * d.z);
             d.x = start->x + d.x;
             d.y = start->y + d.y;
             d.z = d.z + start->z;
@@ -1840,7 +1840,7 @@ void CWeapon::DoBulletImpact(CEntity* owner, CEntity* victim, CVector* start, CV
                 unsigned char n = incremental ? 4 : 8;
                 if (cp->field_24[0] == 9) {
                     n = 0x10;
-                    if (0.0f > ped->m_fHealth)
+                    if (ped->m_fHealth < 0.0f)
                         n = 0x20;
                 }
                 gFx.AddBlood(&cp->point, &cp->normal, n, ((CPhysical*)victim)->m_fContactSurfaceBrightness);
@@ -1865,7 +1865,7 @@ void CWeapon::DoBulletImpact(CEntity* owner, CEntity* victim, CVector* start, CV
                         }
                     } else if (!(o->m_physicalFlags & 4) && !(99.9f <= o->m_objectData->colDamageMultiplier)) {
                         CObjectInfo* oi = o->m_objectData;
-                        if (o->IsStaticOrWaitingForCollision() && !(0.0f < oi->uprootLimit)) {
+                        if (o->IsStaticOrWaitingForCollision() && !(oi->uprootLimit > 0.0f)) {
                             o->SetIsStatic(0);
                             o->AddToMovingList();
                         }
@@ -1874,7 +1874,7 @@ void CWeapon::DoBulletImpact(CEntity* owner, CEntity* victim, CVector* start, CV
                             if (o->m_physicalFlags & 0xa0)
                                 f = -0.2f;
                             if (incremental)
-                                f = (float)(f * 0.2);
+                                f = (float)(f * 0.2f);
                             CVector* op = EntPos_76d(o);
                             CVector at;
                             at.x = cp->point.x - op->x;
@@ -2083,8 +2083,8 @@ bool CWeapon::TakePhotograph(CPed* param_1, CVector* ent) { // thiscall in the o
         float sw, sh;
         if (!CalcScreenCoors(&ray, &sc, &sw, &sh, false, true))
             continue;
-        if (!(gScreenW * 0.12 < sc.x && sc.x < gScreenW * 0.8999999761581421 &&
-              gScreenH * 0.12 < sc.y && sc.y < gScreenH * 0.8999999761581421))
+        if (!(gScreenW * 0.1f < sc.x && sc.x < gScreenW * 0.8999999761581421 &&
+              gScreenH * 0.1f < sc.y && sc.y < gScreenH * 0.8999999761581421))
             continue;
         cam = CamPos_76f190();
         CVector dir = CVector(cam->x - ray.x, cam->y - ray.y, cam->z - ray.z);
@@ -2115,8 +2115,8 @@ bool CWeapon::TakePhotograph(CPed* param_1, CVector* ent) { // thiscall in the o
         float sw, sh;
         if (!CalcScreenCoors(&ep, &sc, &sw, &sh, false, true))
             continue;
-        if (!(gScreenW * 0.12 < sc.x && sc.x < gScreenW * 0.8999999761581421 &&
-              gScreenH * 0.12 < sc.y && sc.y < gScreenH * 0.8999999761581421))
+        if (!(gScreenW * 0.1f < sc.x && sc.x < gScreenW * 0.8999999761581421 &&
+              gScreenH * 0.1f < sc.y && sc.y < gScreenH * 0.8999999761581421))
             continue;
         CVector from = CamOffset_76f190();
         if (ClearOrSelf_76f190(from, ep, rec, cp))
@@ -2492,7 +2492,7 @@ float EvaluateTargetForHeatSeekingMissile_76b(CEntity* e, CVector* pos, CVector*
     end.z = (float)(dir->z * 250.0) + pos->z;
     CVector tp = *ep;
     float ld = DistToLine(pos, &end, &tp);
-    float score = (float)(sqrtf(dist) * 0.1 + ld / dist);
+    float score = (float)(sqrtf(dist) * 0.1f + ld / dist);
     if (!(ld * maxRatio < dist))
         return -1.0f;
     if (favourAir && (e->m_typeStatus & 7) == 2) {
@@ -2658,7 +2658,7 @@ void CVehicle::DoDriveByShootings() {
             id = -1;
         if (id >= 0) {
             CAnimBlendAssociation* anim = GetAssociation(ped->m_rwObject, id);
-            if (!anim || !(0.0f <= anim->blendDelta))
+            if (!anim || !(anim->blendDelta >= 0.0f))
                 anim = CAnimManager::BlendAnimation(ped->m_rwObject, group, id, 16.0f);
             if (anim && ((anim->flags & 1) || !(anim->blendAmount > 0.9900000095367432)))
                 return;
@@ -2849,7 +2849,7 @@ L98e:
     }
     evt.m_bStealthMode = bl;
     if (ped->m_nPedFlags & 0x100) {
-        if (!(0.0f < ped->m_fHealth)) goto La22;
+        if (!(ped->m_fHealth > 0.0f)) goto La22;
         {
             CTaskManager* intel = ped->m_intelligence->GetTaskManager();
             if (!intel->Func_6ad8d0()) goto La22;
@@ -3383,7 +3383,7 @@ bool CWeapon::Func_772010(CVehicle* vehicle, bool left, bool right) {
             l18.x = info->m_vecFireOffset.x * k;
             l18.y = info->m_vecFireOffset.y * k;
             l18.z = k * info->m_vecFireOffset.z;
-            l18.z -= 0.12;
+            l18.z -= 0.1f;
         } else {
             l18 = info->m_vecFireOffset;
         }
@@ -3446,7 +3446,7 @@ void CVehicle::FireVehicleWeapon() {
         float dx = ent->up.x;
         float dy = ent->up.y;
         float len = sqrt(dx * dx + dy * dy);
-        if (len < 0.12)
+        if (len < 0.1f)
             len = 0.1f;
         this->m_nGunFiringTime = now;
         dx = dx / len;
@@ -3555,7 +3555,7 @@ void CheckForShootingVehicleOccupant_768(CEntity** hit, CColPoint* cp, int weapo
             int bone = RpHAnimIDGetIndex((RpHAnimHierarchy *)hier, vh->m_driver->m_apBones[2]->nodeId);
             CVector p = CVector(0.0f, 0.0f, 0.0f);
             RwV3dTransformPoints(&p, &p, 1, &RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier)[bone]);
-            CVector c = CVector(p.x, p.y, p.z + 0.12);
+            CVector c = CVector(p.x, p.y, p.z + 0.1f);
             CColSphere sphere;
             sphere.Set_41aa80(0.2f, c, 0, 9, 0xff);
             if (ProcessLineSphere(&line.start.x, &sphere.m_center.x, cp, &minT)) {
@@ -3572,7 +3572,7 @@ void CheckForShootingVehicleOccupant_768(CEntity** hit, CColPoint* cp, int weapo
         int bone = RpHAnimIDGetIndex((RpHAnimHierarchy *)hier, (*pp)->m_apBones[2]->nodeId);
         CVector p = CVector(0.0f, 0.0f, 0.0f);
         RwV3dTransformPoints(&p, &p, 1, &RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier)[bone]);
-        CVector c = CVector(p.x, p.y, p.z + 0.12);
+        CVector c = CVector(p.x, p.y, p.z + 0.1f);
         CColSphere sphere;
         sphere.Set_41aa80(0.2f, c, 0, 9, 0xff); // one call (0x7729d6), as the original
         if (ProcessLineSphere(&line.start.x, &sphere.m_center.x, cp, &minT)) {
@@ -3961,7 +3961,7 @@ bool CWeapon::FireInstantHit(CEntity* owner, CVector* from, CVector* to, CEntity
             float f3 = (float)(rand() / 32767.0);
             t34.x = (float)(f3 * 0.4000000059604645 - 0.20000000298023224);
             t34.y = (float)(0.4000000059604645 * f2 - 0.20000000298023224);
-            t34.z = (float)(0.20000000298023224 * f1 - 0.12);
+            t34.z = (float)(0.20000000298023224 * f1 - 0.1f);
             end += Mul_e30(t34, v);
             end.Normalise(); // 0x5b3380
             float r2 = Range_e30(info);
@@ -4602,8 +4602,8 @@ char CWeapon::Fire(CPed* arg2, CVector* arg3, CVector* arg4, CEntity* arg5, CVec
             v.x = arg6->x - p->x;
             v.y = arg6->y - p->y;
             v.z = arg6->z - p->z;
-            float t = (float)((v.Magnitude() - 10.0) * 0.12);
-            if (t < 0.2)
+            float t = (float)((v.Magnitude() - 10.0) * 0.1f);
+            if (t < 0.2f)
                 t = 0.2f;
             else if (t > 1.0)
                 t = 1.0f;

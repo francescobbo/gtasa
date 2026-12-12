@@ -1225,7 +1225,8 @@ void Func_5a04b0(float* x, float* y) {
 unsigned char RadarBlipAlpha_5a0580(float distance) {
     if (gMenu.m_bDrawingMap)
         return 255;
-    float alpha = (float)(unsigned)(255 - (int)(distance / 6.0 * 255.0));
+    float blipT = distance / 6.0 * 255.0;
+    float alpha = (float)(unsigned)(255 - (int)blipT);
     if (alpha < 70.0)
         alpha = 70.0f;
     return (unsigned char)(int)alpha;
@@ -1439,7 +1440,7 @@ static inline void CopyRGBA_5a2c80(CRGBAOutOfLine& dst, const CRGBA& src) {
 void Func_5a2c80() {
     Func_5a0810();
     gRadarCentreY = gRadarCentreX = 0.0f;
-    gRadarRange = 3000.0f;
+    gRadarRange = 2990.0f;
     for (int i = 0; i < 175; ++i)
         gRadarLegendSprites_5a3[i] = 0;
     gRadarLegendCount_5a3 = 0;

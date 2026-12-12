@@ -78,7 +78,7 @@ void CAEAmbienceTrackManager::CheckForPause() {
 class CAudioEngine; // Audio.h
 int Func_56f630();  // 0x56f630
 
-static inline CVector* CamPos_4e1() { return gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos(); }
+static __forceinline CVector* CamPos_4e1() { return gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos(); }
 static inline float CamZ_4e1() { return gCamera.m_matrix ? gCamera.m_matrix->pos.z : gCamera.m_placement.z; }
 
 // picks the track (script, ambient level, audio zone, or the sea / altitude one 0xae) and fades
@@ -233,19 +233,25 @@ chosen:
             m_FreqFactor = 1.0f;
             return;
         }
-        if (m_RequestedSettings.TrackID == track) {
-            m_Volume = m_Volume + 1.0 < vol ? (float)(m_Volume + 1.0) : vol;
+        if (m_RequestedSettings.TrackID != track) {
+            if (m_Volume > -40.0f)
+                m_Volume = (float)(m_Volume - 0.4f);
+            else
+                StopAmbienceTrack();
             return;
         }
-        if (m_Volume > -40.0f)
-            m_Volume = (float)(m_Volume - 0.4);
+        if (m_Volume + 1.0 < vol)
+            m_Volume = (float)(m_Volume + 1.0);
         else
-            StopAmbienceTrack();
+            m_Volume = vol;
         return;
     }
-    if (gUnderWaterness < 0.5f) {
-        float dz = CamZ_4e1() - gCamera.m_fWavyWaterLevel;
-        float dist = (float)(sqrtf(dz * dz + gCamera.m_fDistToWavyWater * gCamera.m_fDistToWavyWater) / 1.75);
+    if (gUnderWaterness >= 0.5f) {
+        vol = 14.0f;
+        speed = 0.0625f;
+    } else {
+        float dz = CamPos_4e1()->z - gCamera.m_fWavyWaterLevel;
+        float dist = (float)(sqrtf(gCamera.m_fDistToWavyWater * gCamera.m_fDistToWavyWater + dz * dz) / 1.75);
         vol = (float)(GetDistanceAttenuation(dist) - 12.0);
         speed = 1.0f;
         if (vol <= -34.0f) {
@@ -260,12 +266,14 @@ chosen:
                     return;
                 }
                 if (level && m_Volume > -40.0f) {
-                    m_Volume = (float)(m_Volume - 0.4);
+                    m_Volume = (float)(m_Volume - 0.4f);
                     m_FreqFactor = 1.0f;
                     return;
                 }
                 StopAmbienceTrack();
-                if (m_LastAmbienceOverrodeRadio || AudioEngine.IsVehicleRadioActive())
+                if (m_LastAmbienceOverrodeRadio)
+                    AudioEngine.StartRadio_5140c0(AudioEngine.GetCurrentRadioStationID(), 0);
+                else if (AudioEngine.IsVehicleRadioActive())
                     AudioEngine.StartRadio_5140c0(AudioEngine.GetCurrentRadioStationID(), 0);
                 m_FreqFactor = 1.0f;
                 return;
@@ -278,19 +286,18 @@ chosen:
                 return;
             }
             if (m_RequestedSettings.TrackID == 0xa6) {
-                vol = -12.0f;
-                m_Volume = m_Volume + 1.0 < vol ? (float)(m_Volume + 1.0) : vol;
+                if (m_Volume + 1.0 < -12.0)
+                    m_Volume = (float)(m_Volume + 1.0);
+                else
+                    m_Volume = -12.0f;
                 return;
             }
             if (m_Volume > -40.0f)
-                m_Volume = (float)(m_Volume - 0.4);
+                m_Volume = (float)(m_Volume - 0.4f);
             else
                 StopAmbienceTrack();
             return;
         }
-    } else {
-        vol = 14.0f;
-        speed = 0.0625f;
     }
     if (m_AmbienceStatus == 8) {
         m_RequestedSettings.TrackID = 0xae;
@@ -299,22 +306,30 @@ chosen:
         m_FreqFactor = gUnderWaterness < 0.5f ? 1.0f : 0.0625f;
     } else if (m_RequestedSettings.TrackID == 0xae) {
         if (m_Volume < vol) {
-            float f = (float)(m_Volume + 1.0);
-            m_Volume = vol <= f ? vol : f;
+            if (m_Volume + 1.0 < vol)
+                m_Volume = (float)(m_Volume + 1.0);
+            else
+                m_Volume = vol;
         } else if (m_Volume > vol) {
-            float f = (float)(m_Volume - 1.0);
-            m_Volume = f <= vol ? vol : f;
+            if (m_Volume - 1.0 > vol)
+                m_Volume = (float)(m_Volume - 1.0);
+            else
+                m_Volume = vol;
         }
     } else if (m_Volume <= -40.0f)
         StopAmbienceTrack();
     else
-        m_Volume = (float)(m_Volume - 0.4);
+        m_Volume = (float)(m_Volume - 0.4f);
     if (m_FreqFactor < speed) {
-        float f = (float)(m_FreqFactor + 0.25);
-        m_FreqFactor = speed <= f ? speed : f;
+        if (m_FreqFactor + 0.25 < speed)
+            m_FreqFactor = (float)(m_FreqFactor + 0.25);
+        else
+            m_FreqFactor = speed;
     } else if (m_FreqFactor > speed) {
-        float f = (float)(m_FreqFactor - 0.25);
-        m_FreqFactor = f <= speed ? speed : f;
+        if (m_FreqFactor - 0.25 > speed)
+            m_FreqFactor = (float)(m_FreqFactor - 0.25);
+        else
+            m_FreqFactor = speed;
     }
 }
 

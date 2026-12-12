@@ -32,27 +32,34 @@
 #include "SpecialPedVoice.h"
 #include "AEPedSpeechAudioEntityData.inc"
 
-float g_91e7c8 = 0.56f;                    // 0x91e7c8
-float g_91e7cc = 0.56f;                    // 0x91e7cc
-float g_91e7d8 = 1.0f;                     // 0x91e7d8
-float g_91e7dc = 0.93f;                    // 0x91e7dc
-float g_91e828 = 0.8f;                     // 0x91e828
-float g_91e82c = 1.2f;                     // 0x91e82c
-float g_91e838 = 0.8f;                     // 0x91e838
-float g_91e83c = 1.6f;                     // 0x91e83c
-float g_91e84c = 0.8f;                     // 0x91e84c
-float g_91e850 = 1.2f;                     // 0x91e850
-float g_91e85c = 1.0f;                     // 0x91e85c
-float g_91e860 = 1.6f;                     // 0x91e860
-float g_91e86c = 0.5f;                     // 0x91e86c
-float g_91e884 = 0.0004f;                  // 0x91e884
-float gSpeech_9382b8 = 3.0f;               // 0x9382b8
-float gSpeech_9382bc = 3.0f;               // 0x9382bc
-float gSpeech_9382c0 = 3.0f;               // 0x9382c0
-float gSpeech_9382c4 = 2.0f;               // 0x9382c4
-float gSpeech_938304 = 3.5f;               // 0x938304
-float gSpeechVolPositioned_938308 = 12.0f; // 0x938308
-float g_938318 = 0.0004f;                  // 0x938318
+// Names inferred from UpdateJetPack: sound 0 uses |sin(angle)|; sound 1 stays fixed.
+// Start/end are not numeric min/max: sound 0's end value is lower than its start.
+float gJetPackSound1SpeedStart = 0.56f;       // 0x91e7c8
+float gJetPackSound1SpeedEnd = 0.56f;         // 0x91e7cc
+float gJetPackSound0SpeedStart = 1.0f;        // 0x91e7d8
+float gJetPackSound0SpeedEnd = 0.93f;         // 0x91e7dc
+// Names inferred from the wind-rush updater at 0x4edce0; these scale playback speed.
+float gWindRushVehicleSpeedMin = 0.8f;       // 0x91e828
+float gWindRushVehicleSpeedMax = 1.2f;       // 0x91e82c
+float gWindRushOnFootSpeedMin = 0.8f;        // 0x91e838
+float gWindRushOnFootSpeedMax = 1.6f;        // 0x91e83c
+// Only startup end-minus-start calculations reference these pairs; their intended sounds are unknown.
+float gUnusedPedAudioRange1Start = 0.8f;     // 0x91e84c
+float gUnusedPedAudioRange1End = 1.2f;       // 0x91e850
+float gUnusedPedAudioRange2Start = 1.0f;     // 0x91e85c
+float gUnusedPedAudioRange2End = 1.6f;       // 0x91e860
+// Threshold after normalizing the ped's movement speed by 0.7 (0x4edce0).
+float gWindRushOnFootSpeedThreshold = 0.5f;  // 0x91e86c
+// Unidentified repeated per-unit initializer inputs, each multiplied by 10.0 at startup.
+float gSpeechInitScaleBase1 = 0.0004f;       // 0x91e884
+// Names inferred from speech playback: player volume boost, frontend/forced volume, and roll-off.
+float gPlayerSpeechVolumeBoost = 3.0f;      // 0x9382b8
+float gSpeechDefaultVolume = 3.0f;          // 0x9382bc
+float gSpeechRollOffWithRadioDriver = 3.0f; // 0x9382c0
+float gSpeechRollOffWithoutRadioDriver = 2.0f; // 0x9382c4
+float gPedlessSpeechRollOffFactor = 3.5f;    // 0x938304
+float gPedlessSpeechVolume = 12.0f;         // 0x938308
+float gSpeechInitScaleBase2 = 0.0004f;       // 0x938318
 
 // ---- merged from the exe bring-up (build/exe/pending) ----
 
@@ -542,7 +549,7 @@ bool Func_4f00a0(CPed *a, CPed *b) {
     if (g_bf0a17)
         return false;
     // Integer views retain the native virtual-call and halfword-comparison order.
-    if ((int)a->m_speechAudio.GetAllocatedVoice() == (int)b->m_speechAudio.GetAllocatedVoice())
+    if ((int)b->m_speechAudio.GetAllocatedVoice() == (int)a->m_speechAudio.GetAllocatedVoice())
         return false;
     if (!a->CanPedHoldConversation_60bcc0())
         return false;
@@ -683,20 +690,12 @@ bool CAEPedSpeechAudioEntity::CanPedSayGlobalContext(short s) {
 // 0x4f1230
 CAEPedlessSpeechAudioEntity::CAEPedlessSpeechAudioEntity() {}
 
-// 0x4f12a0
-void CAEPedlessSpeechAudioEntity::AddScriptSayEvent(int a0, int a1, int a2, int a3, int a4) {}
-
-// 0x4f12b0
-short CAEPedlessSpeechAudioEntity::GetAllocatedVoice() { return -1; }
-
-// 0x4f12c0
-bool CAEPedlessSpeechAudioEntity::WillPedChatAboutTopic(int a0) { return false; }
-
-// 0x4f12d0
-short CAEPedlessSpeechAudioEntity::GetPedType() { return -1; }
-
-// 0x4f12e0
-bool CAEPedlessSpeechAudioEntity::IsPedFemaleForAudio() { return false; }
+// Header-defined overrides emitted with the Pedless constructor.
+// 0x4f12a0 target: ?AddScriptSayEvent@CAEPedlessSpeechAudioEntity@@UAEXHHHHH@Z
+// 0x4f12b0 target: ?GetAllocatedVoice@CAEPedlessSpeechAudioEntity@@UAEFXZ
+// 0x4f12c0 target: ?WillPedChatAboutTopic@CAEPedlessSpeechAudioEntity@@UAE_NH@Z
+// 0x4f12d0 target: ?GetPedType@CAEPedlessSpeechAudioEntity@@UAEFXZ
+// 0x4f12e0 target: ?IsPedFemaleForAudio@CAEPedlessSpeechAudioEntity@@UAE_NXZ
 
 // the speech stopped and its voice cleared, the entity reference dropped (vtable slot 2)
 // 0x4f14f0
@@ -735,17 +734,17 @@ void CAEPedlessSpeechAudioEntity::PlayLoadedSound() {
         CVector *at = EntityPos_4ef(e);
         CAESound *snd = &this->m_Sound;
         if (this->m_IsFrontend) {
-            snd->Initialise(this->m_speechSlot + 0x14, this->m_SoundID, this, front, gSpeech_9382bc, 1.0f, 1.0f, 1.0f,
+            snd->Initialise(this->m_speechSlot + 0x14, this->m_SoundID, this, front, gSpeechDefaultVolume, 1.0f, 1.0f, 1.0f,
                             false, 0, 0.0f, 0);
             this->m_Sound.m_Flags = 0x387;
         } else {
-            snd->Initialise(this->m_speechSlot + 0x14, this->m_SoundID, this, *at, gSpeechVolPositioned_938308, 1.0f,
+            snd->Initialise(this->m_speechSlot + 0x14, this->m_SoundID, this, *at, gPedlessSpeechVolume, 1.0f,
                             1.0f, 1.0f, false, 0, 0.0f, 0);
-            this->m_Sound.m_RollOffFactor = gSpeech_938304;
+            this->m_Sound.m_RollOffFactor = gPedlessSpeechRollOffFactor;
             this->m_Sound.m_Flags = 0x86;
         }
         if (this->m_IsForcedAudible)
-            this->m_Sound.m_Volume = gSpeech_9382bc;
+            this->m_Sound.m_Volume = gSpeechDefaultVolume;
         if (this->m_AttachedTo) {
             snd->RegisterWithPhysicalEntity(this->m_AttachedTo);
             this->m_AttachedTo->CleanUpOldReference((CEntity **)&this->m_AttachedTo);
@@ -771,31 +770,31 @@ void CAEPedlessSpeechAudioEntity::PlayLoadedSound() {
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
 // 0x899f30 target: ??__Eg_bf09e0@@YAXXZ
-float g_bf09e0 = g_91e884 * 10.0; // 0xbf09e0
+float g_bf09e0 = gSpeechInitScaleBase1 * 10.0; // 0xbf09e0
 // 0x899f50 target: ??__Eg_bf09e4@@YAXXZ
 float g_bf09e4 = g_91e7c4 - g_91e7c0; // 0xbf09e4
 // 0x899f70 target: ??__Eg_bf09e8@@YAXXZ
-float g_bf09e8 = g_91e7cc - g_91e7c8; // 0xbf09e8
+float g_bf09e8 = gJetPackSound1SpeedEnd - gJetPackSound1SpeedStart; // 0xbf09e8
 // 0x899f90 target: ??__Eg_bf09ec@@YAXXZ
 float g_bf09ec = g_91e7d4 - g_91e7d0; // 0xbf09ec
 // 0x899fb0 target: ??__Eg_bf09f0@@YAXXZ
-float g_bf09f0 = g_91e7dc - g_91e7d8; // 0xbf09f0
+float g_bf09f0 = gJetPackSound0SpeedEnd - gJetPackSound0SpeedStart; // 0xbf09f0
 // 0x899fd0 target: ??__Eg_bf09f4@@YAXXZ
 float g_bf09f4 = g_91e7e4 - g_91e7e0; // 0xbf09f4
 // 0x89a000 target: ??__Eg_bf09f8@@YAXXZ
 float g_bf09f8 = g_91e7ec - g_91e7e8; // 0xbf09f8
 // 0x89a020 target: ??__Eg_bf09fc@@YAXXZ
-float g_bf09fc = g_91e82c - g_91e828; // 0xbf09fc
+float g_bf09fc = gWindRushVehicleSpeedMax - gWindRushVehicleSpeedMin; // 0xbf09fc
 // 0x89a040 target: ??__Eg_bf0a00@@YAXXZ
-float g_bf0a00 = g_91e83c - g_91e838; // 0xbf0a00
+float g_bf0a00 = gWindRushOnFootSpeedMax - gWindRushOnFootSpeedMin; // 0xbf0a00
 // 0x89a060 target: ??__Eg_bf0a04@@YAXXZ
-float g_bf0a04 = g_91e850 - g_91e84c; // 0xbf0a04
+float g_bf0a04 = gUnusedPedAudioRange1End - gUnusedPedAudioRange1Start; // 0xbf0a04
 // 0x89a080 target: ??__Eg_bf0a08@@YAXXZ
-float g_bf0a08 = g_91e860 - g_91e85c; // 0xbf0a08
+float g_bf0a08 = gUnusedPedAudioRange2End - gUnusedPedAudioRange2Start; // 0xbf0a08
 // 0x89a0a0 target: ??__Eg_bf0a0c@@YAXXZ
-float g_bf0a0c = 1.0f - g_91e86c; // 0xbf0a0c
+float g_bf0a0c = 1.0f - gWindRushOnFootSpeedThreshold; // 0xbf0a0c
 // 0x89a0c0 target: ??__Eg_bf1254@@YAXXZ
-float g_bf1254 = g_938318 * 10.0; // 0xbf1254
+float g_bf1254 = gSpeechInitScaleBase2 * 10.0; // 0xbf1254
 
 // 0x4ee150
 CAEPedSpeechSlot::CAEPedSpeechSlot() {}
@@ -1077,9 +1076,11 @@ short __fastcall CanWePlayScriptedSpeech(CAEPedSpeechAudioEntity* self) {
 // 0x4ef8c0
 int CAEPedSpeechAudioEntity::GetNumSlotsPlayingContext(short s) {
     int n = 0;
-    CAEPedSpeechSlot* p = gSpeechSlots;
-    for (int i = 5; i != 0; i--, p++)
-        if (p->Status != 0 && p->GetGlobalContext() == s) n++;
+    // the original biases the record cursor to each slot's GlobalContext (+0x14),
+    // so Status is read at -0x14
+    short* p = &gSpeechSlots[0].GlobalContext;
+    for (int i = 5; i != 0; i--, p += 0x1c / 2)
+        if (((CAEPedSpeechSlot*)((char*)p - 0x14))->Status != 0 && *p == s) n++;
     return n;
 }
 
@@ -1160,7 +1161,7 @@ void CAEPedSpeechAudioEntity::AddScriptSayEvent(int ev, int id, int force, int f
     if (((CEntity*)((CPed*)m_Entity)->m_pVehicle) && (((CPed*)m_Entity)->m_nPedFlags & 0x100) &&
         ((CEntity*)((CPed*)m_Entity)->m_pVehicle) == FindVehicleOfPlayer())
         this->m_IsFrontend = 1;
-    if (this->m_PedAudioType == 2) this->m_EventVolume += gSpeech_9382b8;
+    if (this->m_PedAudioType == 2) this->m_EventVolume += gPlayerSpeechVolumeBoost;
     this->m_speechSlot = slot;
     this->m_IsPlayingSpeech = 1;
     if (this->m_PedAudioType == 2) g_bf0a13 = 1;
@@ -1391,17 +1392,17 @@ void CAEPedSpeechAudioEntity::PlayLoadedSound() {
     if (ped) {
         CVector *pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector *)&ped->m_placement;
         if (this->m_IsFrontend) {
-            sound.Initialise(this->m_speechSlot + 0x14, this->m_SoundID, this, front, gSpeech_9382bc, 1.0f, 1.0f, 1.0f,
+            sound.Initialise(this->m_speechSlot + 0x14, this->m_SoundID, this, front, gSpeechDefaultVolume, 1.0f, 1.0f, 1.0f,
                              false, 0, 0.0f, 0);
             sound.m_Flags = 0x307;
         } else {
             sound.Initialise(this->m_speechSlot + 0x14, this->m_SoundID, this, *pos, this->m_EventVolume, 1.0f, 1.0f,
                              1.0f, false, 0, 0.0f, 0);
             sound.m_Flags = 6;
-            sound.m_RollOffFactor = gVehicleAudioRadioDriver ? gSpeech_9382c0 : gSpeech_9382c4;
+            sound.m_RollOffFactor = gVehicleAudioRadioDriver ? gSpeechRollOffWithRadioDriver : gSpeechRollOffWithoutRadioDriver;
         }
         if (this->m_IsForcedAudible)
-            sound.m_Volume = gSpeech_9382bc;
+            sound.m_Volume = gSpeechDefaultVolume;
         CAESound *s = AESoundManager.RequestNewSound(&sound);
         this->field_a0 = s;
         if (s) {
@@ -1608,7 +1609,7 @@ short CAEPedSpeechAudioEntity::AddSayEvent(int a0, short a1, int a2, float a3, c
     if (ped->m_pVehicle && (ped->m_nPedFlags & 0x100) &&
         FindVehicleOfPlayer() == (void*)((CPed*)this->m_Entity)->m_pVehicle && a1 != 0x151)
         this->m_IsFrontend = 1;
-    if (this->m_PedAudioType == 2) this->m_EventVolume = this->m_EventVolume + gSpeech_9382b8;
+    if (this->m_PedAudioType == 2) this->m_EventVolume = this->m_EventVolume + gPlayerSpeechVolumeBoost;
     this->m_speechSlot = slot;
     this->m_IsPlayingSpeech = 1;
     if (this->m_PedAudioType == 2) g_bf0a13 = 1;

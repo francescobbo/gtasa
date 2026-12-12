@@ -116,12 +116,7 @@ void CAERadioTrackManager::Reset() {
     m_RetuneJustStarted = 0;
     m_RadioDuckedVolume = 0.0f;
     m_RadioDuckFadeRate = 0.0f;
-    gRadioStatistics.CitiesPassed = 0;
-    gRadioStatistics.LastGameClockDays = -1;
-    gRadioStatistics.LastGameClockHours = -1;
-    gRadioStatistics.TimeoutHours = -1;
-    for (int i = 0x15; i >= 0; i--)
-        gRadioStatistics.MissionStats[i] = 0;
+    ResetStatistics();
 }
 
 // the same reset as the end of 0x4f33b0

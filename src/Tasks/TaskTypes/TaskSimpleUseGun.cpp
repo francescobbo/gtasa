@@ -285,7 +285,7 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed* ped) {
         local_c = sqrt(field_14 * field_14 + field_18 * field_18);
     }
     float fVar3 = local_93f578;
-    if ((float)0.12 <= local_93f578) {
+    if ((float)0.1f <= local_93f578) {
         if ((this->weapon_info->flags >> 1 & 1) == 0) {
             // ground-contact branch: weighted steering of the h31..h35 nodes
             if (h31) {

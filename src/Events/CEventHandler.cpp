@@ -109,7 +109,7 @@ void CEventHandler::ComputePlayerCollisionWithPedResponse(CEvent* ev, CTask* act
     bool inFront = dotMe >= 0.0f;
     m = other->m_matrix;
     float dotOther = d.y * m->up.y + d.x * m->up.x + d.z * m->up.z;
-    bool otherAway = !(0.0f < dotOther);
+    bool otherAway = !(dotOther > 0.0f);
     int mine = e->m_movestate;
     int theirs = e->m_victimMoveState;
     CTask* task24 = 0;
@@ -563,12 +563,12 @@ void CEventHandler::ComputeKnockOffBikeResponse(CEvent* ev, CTask* active, CTask
         ped->m_nPedFlags |= 0x200;
         ped->m_physicalFlags |= 0x100;
         ped->m_physicalFlags |= 0x8000000;
-        if (0.0f < ped->m_fHealth) {
+        if (ped->m_fHealth > 0.0f) {
             m_EventResponseTask = new CTaskComplexInAirAndLand(0, 0);
         } else {
             m_EventResponseTask = new CTaskComplexDie((signed char)kob->field_36, 0, anim, 4.0f, 0.0f, 0, 0, 0, 0);
         }
-    } else if (!(0.0f < ped->m_fHealth)) {
+    } else if (!(ped->m_fHealth > 0.0f)) {
         if (anim == 0xbf) {
             switch ((signed char)kob->field_34) {
                 case 0:
@@ -773,13 +773,13 @@ void CEventHandler::ComputeWaterCannonResponse(CEvent* ev, CTask* active, CTask*
     CVector f = CVector(0.0f, 0.0f, gTimeStep + gTimeStep);
     ped->ApplyMoveForce(f);
     me = ped;
-    me->m_vecMoveSpeed.x = (float)((me->m_vecMoveSpeed.x + dir->x * 0.6) * 0.5);
+    me->m_vecMoveSpeed.x = (float)((me->m_vecMoveSpeed.x + dir->x * 0.6f) * 0.5);
     me = ped;
-    me->m_vecMoveSpeed.y = (float)((0.6 * dir->y + me->m_vecMoveSpeed.y) * 0.5);
+    me->m_vecMoveSpeed.y = (float)((0.6f * dir->y + me->m_vecMoveSpeed.y) * 0.5);
     me = ped;
     float len = sqrt(me->m_vecMoveSpeed.x * me->m_vecMoveSpeed.x + me->m_vecMoveSpeed.y * me->m_vecMoveSpeed.y);
-    if (0.2 < len) {
-        float s = (float)(0.2 / len);
+    if (0.2f < len) {
+        float s = (float)(0.2f / len);
         me->m_vecMoveSpeed.x *= s;
         ped->m_vecMoveSpeed.y *= s;
     }

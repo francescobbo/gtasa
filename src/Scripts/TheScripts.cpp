@@ -11290,8 +11290,8 @@ void ScriptDebugCircle2D(float x, float y, float rx, float ry, unsigned int colo
 
     unsigned int verts[14];
     for (int i = 0; i < 16; i++) {
-        float a0 = (float)((double)i * (M_PI / 8));
-        float a1 = (float)((double)(i + 1) * (M_PI / 8));
+        float a0 = (float)((double)i * (PI / 8));
+        float a1 = (float)((double)(i + 1) * (PI / 8));
         *(float*)&verts[0] = sin(a0) * rx + x;
         *(float*)&verts[1] = cos(a0) * ry + y;
         *(float*)&verts[7] = sin(a1) * rx + x;

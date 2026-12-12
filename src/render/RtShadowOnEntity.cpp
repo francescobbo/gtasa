@@ -153,9 +153,9 @@ void CastRtShadowOnEntity_749840(CEntity* e, CVector* pos, float fx, float fy, f
     RwMatrixInvert(&info.proj, (const RwMatrix *)camM);
     float vw = cam->camera->viewWindow.x;
     CVector sc;
-    sc.x = (float)(-0.5 / (0.9 * vw));
+    sc.x = (float)(-0.5 / (0.9f * vw));
     sc.y = sc.x;
-    sc.z = (float)(1.0 / (vw * 0.8 + 0.0));
+    sc.z = (float)(1.0 / (vw * 0.8f + 0.0));
     RwMatrixScale(&info.proj, &sc, (RwOpCombineType)2);
     CVector tr;
     tr.x = 0.5f;
@@ -172,8 +172,8 @@ void CastRtShadowOnEntity_749840(CEntity* e, CVector* pos, float fx, float fy, f
     ent->m_matrix->CopyToRwMatrix(&rw);
     RwMatrixInvert(&inv, &rw);
     CVector c = rts->worldCentre;
-    c.x += -fx * 1.1;
-    c.y += -fy * 1.1;
+    c.x += -fx * 1.1f;
+    c.y += -fy * 1.1f;
     c.z = (float)(c.z - 0.5);
     CVector lc;
     RwV3dTransformPoints(&lc, &c, 1, &inv);
@@ -195,7 +195,7 @@ void CastRtShadowOnEntity_749840(CEntity* e, CVector* pos, float fx, float fy, f
         n.x = plane->normalX * 0.000244140625f;
         n.y = plane->normalY * 0.000244140625f;
         n.z = plane->normalZ * 0.000244140625f;
-        float ox = (float)(n.x * 0.028), oy = (float)(n.y * 0.028), oz = (float)(n.z * 0.028);
+        float ox = (float)(n.x * 0.028f), oy = (float)(n.y * 0.028f), oz = (float)(n.z * 0.028f);
         for (int k = 0; k < 3; k++) {
             v[k].x += ox;
             v[k].y += oy;

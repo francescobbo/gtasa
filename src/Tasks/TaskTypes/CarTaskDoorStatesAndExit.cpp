@@ -332,20 +332,20 @@ void Func_66ca90(CPed* ped, CVehicle* veh, int door) {
         if (ped->TestCollision(0)) {
             CMatrixLink* m = ped->m_matrix;
             if (veh->m_vehicleFlagBytes[3] & 0x40) {
-                m->pos.z -= 0.3;
+                m->pos.z -= 0.3f;
                 if (!ped->TestCollision(0))
                     return;
-                ped->m_matrix->pos.z += 0.3;
+                ped->m_matrix->pos.z += 0.3f;
                 ped->PlaceClearOfVehicle(door, veh, true);
                 return;
             }
-            float x = m->up.x * 0.3, y = m->up.y * 0.3, z = m->up.z * 0.3;
+            float x = m->up.x * 0.3f, y = m->up.y * 0.3f, z = m->up.z * 0.3f;
             m->pos.x -= x;
             m->pos.y -= y;
             m->pos.z -= z;
             if (ped->TestCollision(0)) {
                 m = ped->m_matrix;
-                x = m->up.x * 0.3, y = m->up.y * 0.3, z = m->up.z * 0.3;
+                x = m->up.x * 0.3f, y = m->up.y * 0.3f, z = m->up.z * 0.3f;
                 m->pos.x += x;
                 m->pos.y += y;
                 m->pos.z += z;
@@ -353,11 +353,11 @@ void Func_66ca90(CPed* ped, CVehicle* veh, int door) {
                 return;
             }
         }
-        ped->m_vecMoveSpeed.x = veh->m_vecMoveSpeed.x * 0.9;
-        ped->m_vecMoveSpeed.y = veh->m_vecMoveSpeed.y * 0.9;
-        ped->m_vecMoveSpeed.z = veh->m_vecMoveSpeed.z * 0.9;
+        ped->m_vecMoveSpeed.x = veh->m_vecMoveSpeed.x * 0.9f;
+        ped->m_vecMoveSpeed.y = veh->m_vecMoveSpeed.y * 0.9f;
+        ped->m_vecMoveSpeed.z = veh->m_vecMoveSpeed.z * 0.9f;
         ped->m_nPedFlags |= 1;
-        ped->m_vecMoveSpeed.z -= 0.1;
+        ped->m_vecMoveSpeed.z -= 0.1f;
         if (!ped->m_standingOnEntity) {
             ped->m_standingOnEntity = veh;
             veh->RegisterReference((CEntity**)&ped->m_standingOnEntity);
@@ -367,12 +367,12 @@ void Func_66ca90(CPed* ped, CVehicle* veh, int door) {
     gIgnoredEntity = (CEntity*)veh;
     bool blocked = false;
     CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-    CVector q = CVector(p->x - 0.0f, p->y - 0.0f, (float)(p->z - 0.2));
+    CVector q = CVector(p->x - 0.0f, p->y - 0.0f, (float)(p->z - 0.2f));
     CEntity* e = TestSphereAgainstWorld(q, 0.4f, veh, true, true, false, false, false, false);
     if (e && e != veh->m_attachedTo)
         blocked = true;
     p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-    CVector r = CVector(p->x + 0.0f, p->y + 0.0f, (float)(p->z + 0.2));
+    CVector r = CVector(p->x + 0.0f, p->y + 0.0f, (float)(p->z + 0.2f));
     e = TestSphereAgainstWorld(r, 0.4f, veh, true, true, false, false, false, false);
     if (e && e != veh->m_attachedTo)
         blocked = true;
@@ -1154,7 +1154,7 @@ void CTaskSimplePickUpBike::StartAnim_6706d0(CPed* ped) {
     if (m_targetDoor == 10 || m_targetDoor == 0xb)
         anim = 0.0f < rz ? 0x15f : 0x161;
     else
-        anim = 0.0f <= rz ? 0x162 : 0x160;
+        anim = rz >= 0.0f ? 0x162 : 0x160;
     int group = AnimGroup_66e(veh, anim);
     CAnimBlendAssociation* a = CAnimManager::BlendAnimation(ped->m_rwObject, group, anim, 8.0f);
     m_anim = a;
@@ -1228,7 +1228,7 @@ bool CTaskSimplePickUpBike::ProcessPed(CPed* p) {
     if (!a)
         return false;
     short id = a->animId;
-    if ((id == 0x15f || id == 0x160 || id == 0x161 || id == 0x162) && a->currentTime > 0.4667)
+    if ((id == 0x15f || id == 0x160 || id == 0x161 || id == 0x162) && a->currentTime > 0.4667f)
         ((CBike*)m_veh)->m_bikeFlags |= 8;
     return false;
 }
@@ -1625,7 +1625,7 @@ CTask* CTaskComplexCarSlowBeDraggedOutAndStandUp::CreateNextSubTask(CPed* p) {
         case 0x330:
             return 0;
         case 0x337:
-            if (ped->IsAlive() && 0.0f < ped->m_fHealth)
+            if (ped->IsAlive() && ped->m_fHealth > 0.0f)
                 return new CTaskComplexGetUpAndStandStill;
             {
                 CEventDeath ev(false);

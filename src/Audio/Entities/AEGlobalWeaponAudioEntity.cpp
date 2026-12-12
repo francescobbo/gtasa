@@ -76,6 +76,12 @@ __forceinline static CVector* CamPos_4e9() {
     return c->m_matrix ? &c->m_matrix->pos : (CVector*)&c->m_placement;
 }
 static inline CVector* PlPos_4e9(CPlaceable* p) { return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement; }
+__forceinline static CVector* PosZ_4e9(CPlaceable* p) {
+    CVector* r = &p->m_matrix->pos;
+    if (!p->m_matrix)
+        r = (CVector*)&p->m_placement;
+    return r;
+}
 __forceinline static float Dist2_4e9(CVector* a, CVector* b) {
     CVector d = CVector(a->x - b->x, a->y - b->y, a->z - b->z);
     return d.MagnitudeSqr();
@@ -165,15 +171,25 @@ void CAEGlobalWeaponAudioEntity::Service() {
                 float a = RandomFloat(0.0f, TWO_PI);
                 float r = RandomFloat(40.0f, 80.0f);
                 CPlaceable* plane = (CPlaceable*)PLANE;
-                PlPos_4e9(plane)->x = cosf(a) * r + PlPos_4e9(plane)->x;
-                PlPos_4e9(plane)->y = sinf(a) * r + PlPos_4e9(plane)->y;
-                float z = PlPos_4e9(plane)->z;
-                if (!(z < 20.0f))
-                    z = 20.0f;
-                PlPos_4e9(plane)->z = z;
+                PlPos_4e9(plane)->x += cosf(a) * r;
+                PlPos_4e9(plane)->y += sinf(a) * r;
+                float z = PosZ_4e9(plane)->z;
+                PosZ_4e9(plane)->z = (z < 20.0f) ? z : 20.0f;
                 gState_bf098c = 1;
                 PickAmbientGunFire(&gCount_bf0980, &gType_bf0984, &gDelay_bf0988);
-            } else if (gWeatherRegion == 3) {
+            } else if (gWeatherRegion != 3) {
+                if (gWeatherRegion != 4 && 0.5f <= gLowFog && !(gFrameCounter & 0x3ff)) {
+                    if (Dist2_4e9(CamPos_4e9(), &gPt_bf09c0) < gGate_91e7a8 && AEAudioHardware.IsSoundBankLoaded(0x3b, 0) && !gGateSound) {
+                        s.Initialise(0x11, 0xd, this, gPt_bf09c0, gGate_91e7a4, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+                        (&s)->m_Speed = gGate_91e7a0;
+                        s.SetRollOffFactor(gGate_91e79c);
+                        s.field_56 = 4;
+                        gGateSound = AESoundManager.RequestNewSound(&s);
+                        gLastTime_bf09cc = gTimeMs;
+                        gState_bf098c = 2;
+                    }
+                }
+            } else {
                 if (Dist2_4e9(CamPos_4e9(), &gPt_bf099c) < gPlane_91e798 && AEAudioHardware.IsSoundBankLoaded(0x27, 2) && !gPlaneSounds[0] && !gPlaneSounds[1] && !gPlaneSounds[2]) {
                     s.Initialise(2, 3, this, gPt_bf09a8, gPlane_91e794, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
                     (&s)->m_Speed = gPlane_91e790;
@@ -191,16 +207,6 @@ void CAEGlobalWeaponAudioEntity::Service() {
                     s.field_56 = 4;
                     gPlaneSounds[2] = AESoundManager.RequestNewSound(&s);
                     gState_bf098c = 5;
-                }
-            } else if (gWeatherRegion != 4 && 0.5f <= gLowFog && !(gFrameCounter & 0x3ff)) {
-                if (Dist2_4e9(CamPos_4e9(), &gPt_bf09c0) < gGate_91e7a8 && AEAudioHardware.IsSoundBankLoaded(0x3b, 0) && !gGateSound) {
-                    s.Initialise(0x11, 0xd, this, gPt_bf09c0, gGate_91e7a4, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
-                    (&s)->m_Speed = gGate_91e7a0;
-                    s.SetRollOffFactor(gGate_91e79c);
-                    s.field_56 = 4;
-                    gGateSound = AESoundManager.RequestNewSound(&s);
-                    gLastTime_bf09cc = gTimeMs;
-                    gState_bf098c = 2;
                 }
             }
             break;

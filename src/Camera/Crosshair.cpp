@@ -139,21 +139,21 @@ void CCrosshair::Func_561a10(int player, CPad* pad) {
         double old = y;
         y = (float)(old - pad->Func_550590() * step / 3000.0);
     }
-    if (0.9 < x)
+    if (0.9f < x)
         x = 0.9f;
-    if (x < -0.9)
+    if (x < -0.9f)
         x = -0.9f;
-    if (0.9 < y)
+    if (0.9f < y)
         y = 0.9f;
-    if (y < -0.9)
+    if (y < -0.9f)
         y = -0.9f;
     if (!pad->Func_5509a0())
         return;
     Func_517000(&gCamera, 0.2f);
-    float t = tanf((float)(gCamera.FindCamFOV() * 0.0174532924 * 0.5));
+    float t = tanf((float)(gCamera.FindCamFOV() * 0.0174532924f * 0.5));
     float s = t * y / g_ccef30;
     CVector up = CVector(s * gCamera.field_974.at.x, gCamera.field_974.at.y * s, s * gCamera.field_974.at.z);
-    t = tanf((float)(gCamera.FindCamFOV() * 0.0174532924 * 0.5));
+    t = tanf((float)(gCamera.FindCamFOV() * 0.0174532924f * 0.5));
     float xx = x;
     CVector r = CVector(xx * gCamera.field_974.right.x, gCamera.field_974.right.y * xx, xx * gCamera.field_974.right.z);
     CVector r2 = CVector(r.x * t, r.y * t, t * r.z);

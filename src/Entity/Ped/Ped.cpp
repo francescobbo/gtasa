@@ -175,7 +175,7 @@ int CPed::ProcessEntityCollision(CEntity* a0, CColPoint* a1) {
         if (!standing || m_matrix->pos.z < lp[2] + 1.0 || (boat && m_matrix->pos.z < lp[2] + 3.0)) {
             char steep = 0;
             for (int i = 0; i < n; i++)
-                if (cps[i].normal.z < -0.867)
+                if (cps[i].normal.z < -0.867f)
                     steep = 1;
             if (m_pedType == 0 || m_pedType == 1) {
                 float k = gTimeStep * gF_945084_5fe;
@@ -283,7 +283,7 @@ int CPed::ProcessEntityCollision(CEntity* a0, CColPoint* a1) {
                 calc.ComputeDamageResponse(this, &ev.response, true);
                 m_intelligence->GetEventGroup()->Add((CEvent*)&ev, false);
             }
-        } else if (!ducking && fall && rel.z < gTimeStep * -0.016 && ((CPhysical*)m_pVehicle) != e) {
+        } else if (!ducking && fall && rel.z < gTimeStep * -0.016f && ((CPhysical*)m_pVehicle) != e) {
             // falling onto an entity (fall anim 0x78 playing): a damage event of 15
             CEventDamage ev(e, gTimeMs, 0x36, 3, 2, false, false);
             if (ev.AffectsPed(this)) {
@@ -294,7 +294,7 @@ int CPed::ProcessEntityCollision(CEntity* a0, CColPoint* a1) {
         }
         m_nPedFlags |= 1;
         m_vecMoveSpeed.z = 0.0f;
-        if (oldZ + 0.1 < m_matrix->pos.z && colData->field_6 == 0 && (m_pedType == 0 || m_pedType == 1)) {
+        if (oldZ + 0.1f < m_matrix->pos.z && colData->field_6 == 0 && (m_pedType == 0 || m_pedType == 1)) {
             if (!e->m_matrix) {
                 e->AllocateMatrix();
                 e->m_placement.UpdateMatrix(e->m_matrix);
@@ -345,12 +345,12 @@ points:
         for (int i = 0; i < n; i++) {
             CColPoint* cp = &cps[i];
             CVector v = cp->normal;
-            if (v.z < -0.99 && cp->field_21 == 2 && IsPlayer()) {
+            if (v.z < -0.99f && cp->field_21 == 2 && IsPlayer()) {
                 float sp = sqrtf(m_vecMoveSpeed.x * m_vecMoveSpeed.x + m_vecMoveSpeed.y * m_vecMoveSpeed.y);
                 float d = sp < 0.001f ? 0.001f : sp;
                 v.x = -m_vecMoveSpeed.x / d;
                 v.y = -m_vecMoveSpeed.y / d;
-                m_matrix->pos.z = (float)(m_matrix->pos.z - 0.05);
+                m_matrix->pos.z = (float)(m_matrix->pos.z - 0.05f);
                 m_nSecondPedFlags |= 0x200020;
             } else {
                 float l = sqrtf(v.x * v.x + v.y * v.y);
@@ -372,7 +372,7 @@ points:
         nv->y = slide.y;
         nv->z = 0.0f;
         nv->Normalise();
-        CVector o = CVector((float)(nv->x * 0.35), (float)(nv->y * 0.35), (float)(0.35 * nv->z));
+        CVector o = CVector((float)(nv->x * 0.35f), (float)(nv->y * 0.35f), (float)(0.35f * nv->z));
         CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
         cp->point.x = p->x - o.x;
         cp->point.y = p->y - o.y;
@@ -629,7 +629,7 @@ unsigned char CPed::GetCollisionSubSteps(char*, char*) {
     CVector* v = (CVector*)(&m_vecMoveSpeed.x);
     if (!m_playerData) {
         float m2 = v->x * v->x + v->y * v->y + v->z * v->z;
-        if (m2 * gTimeStep * gTimeStep < 0.09)
+        if (m2 * gTimeStep * gTimeStep < 0.09f)
             return 1;
     }
     float d = sqrtf(v->x * v->x + v->y * v->y + v->z * v->z);
@@ -824,7 +824,7 @@ void CPed::SetPositionInVehicle() {
             off.x = -off.x;
         if (v->m_nVehicleSubType == 10) {
             float a = fabsf(((CBmx*)v)->m_fControlJump);
-            off.z = (float)(off.z - a * 0.001);
+            off.z = (float)(off.z - a * 0.001f);
         }
     } else if (self == v->m_passengers[0]) {
         if (v->m_nVehicleType == 9 || v->m_nVehicleSubType == 2)
@@ -1145,20 +1145,20 @@ void CPed::UpdateHeadingAndLean() {
         float a = fabsf(m_fHeadingChangeBlend);
         if (d > rate * a) {
             m_fCurrentRotation = a * rate + m_fCurrentRotation;
-            m_fHeadingChangeBlend = (float)(gTimeStep * 0.1 + m_fHeadingChangeBlend);
+            m_fHeadingChangeBlend = (float)(gTimeStep * 0.1f + m_fHeadingChangeBlend);
             if (m_fHeadingChangeBlend > 1.0f)
                 m_fHeadingChangeBlend = 1.0f;
             turned = true;
         } else if (d < (float)(a * -1.0) * rate) {
             m_fCurrentRotation = m_fCurrentRotation - a * rate;
-            m_fHeadingChangeBlend = (float)(m_fHeadingChangeBlend - gTimeStep * 0.1);
+            m_fHeadingChangeBlend = (float)(m_fHeadingChangeBlend - gTimeStep * 0.1f);
             if (m_fHeadingChangeBlend < -1.0f)
                 m_fHeadingChangeBlend = -1.0f;
             turned = true;
-        } else if (player || fabsf(d) <= (float)(rate * 0.1)) {
+        } else if (player || fabsf(d) <= (float)(rate * 0.1f)) {
             m_fCurrentRotation = m_fCurrentRotation + d;
             float k = fabsf(d) / rate;
-            if (k < 0.1)
+            if (k < 0.1f)
                 k = 0.1f;
             m_fHeadingChangeBlend = k;
         } else {
@@ -1221,8 +1221,8 @@ vel:
             m_fAnimMovingShiftX = m_fAnimMovingShiftX * f;
             m_fAnimMovingShiftY = f * m_fAnimMovingShiftY;
         } else {
-            m_fAnimMovingShiftX = (float)(m_fAnimMovingShiftX * 0.01);
-            m_fAnimMovingShiftY = (float)(0.01 * m_fAnimMovingShiftY);
+            m_fAnimMovingShiftX = (float)(m_fAnimMovingShiftX * 0.01f);
+            m_fAnimMovingShiftY = (float)(0.01f * m_fAnimMovingShiftY);
         }
     }
 }
@@ -1257,8 +1257,8 @@ static void Func_5ff2b0(CPed* p, CVector* foot, int count) {
     CFxPrtMult mult(1.0f, 1.0f, 1.0f, 0.1f, 0.15f, 0.0f, 0.15f);
     if (count > 0) do {
             CVector pos = *foot;
-            pos.x = Jitter_5ff(0.2, 0.1) + pos.x;
-            pos.y = Jitter_5ff(0.2, 0.1) + pos.y;
+            pos.x = Jitter_5ff(0.2f, 0.1f) + pos.x;
+            pos.y = Jitter_5ff(0.2f, 0.1f) + pos.y;
             CVector still = CVector(0.0f, 0.0f, 0.0f);
             CMatrix* m = p->m_matrix;
             CVector up = CVector((float)(m->up.x * 1.5), (float)(m->up.y * 1.5), (float)(m->up.z * 1.5));
@@ -1277,11 +1277,11 @@ static void Func_5ff490(CPed* p, CVector* foot, int count) {
         return;
     for (; count > 0; count--) {
         CVector pos = *foot;
-        pos.x = Jitter_5ff(0.2, 0.1) + pos.x;
-        pos.y = Jitter_5ff(0.2, 0.1) + pos.y;
+        pos.x = Jitter_5ff(0.2f, 0.1f) + pos.x;
+        pos.y = Jitter_5ff(0.2f, 0.1f) + pos.y;
         CVector vel;
-        vel.x = Jitter_5ff(0.3, 0.15);
-        vel.y = Jitter_5ff(0.3, 0.15);
+        vel.x = Jitter_5ff(0.3f, 0.15f);
+        vel.y = Jitter_5ff(0.3f, 0.15f);
         vel.z = 0.0f;
         if (!gNoFootstepParticles)
             gFx.prt_smokeII_3_expand->AddParticle(&pos, &vel, 0.0f, (&mult), -1.0f, 1.2f, 0.6f, 0);
@@ -1310,14 +1310,14 @@ void CPed::AddFootstepEffects(int foot, int moving) {
         GetBonePosition_600510(&pos, 0x35, false);
     CMatrix* m = m_matrix;
     CVector up = m->up, right = m->right;
-    pos.z = (float)(pos.z - 0.1);
-    CVector o = CVector((float)(up.x * 0.2), (float)(up.y * 0.2), (float)(0.2 * up.z));
+    pos.z = (float)(pos.z - 0.1f);
+    CVector o = CVector((float)(up.x * 0.2f), (float)(up.y * 0.2f), (float)(0.2f * up.z));
     pos.x = o.x + pos.x;
     pos.y = pos.y + o.y;
     pos.z = o.z + pos.z;
     if ((m_nPedFlags & 0x10000000) && BloodOn()) {
-        AddPermanentShadow_746680(1, gShadowTextures_cdb2f0[8], &pos, (float)(0.26 * up.x), (float)(up.y * 0.26),
-                        (float)(0.14 * right.x), (float)(right.y * 0.14), 0xff, 200, 0, 0, 4.0f, 3000, 1.0f);
+        AddPermanentShadow_746680(1, gShadowTextures_cdb2f0[8], &pos, (float)(0.26f * up.x), (float)(up.y * 0.26f),
+                        (float)(0.14f * right.x), (float)(right.y * 0.14f), 0xff, 200, 0, 0, 4.0f, 3000, 1.0f);
         if ((unsigned)m_nDeathTimeMS < 0x15) {
             m_nPedFlags &= ~0x10000000u;
             m_nDeathTimeMS = 0;
@@ -1331,18 +1331,18 @@ void CPed::AddFootstepEffects(int foot, int moving) {
         float dx = c->x - p->x, dy = c->y - p->y;
         if (sqrtf(dy * dy + dx * dx) < 10.0f) {
             bool player = m_pedType == 0 || m_pedType == 1;
-            AddPermanentShadow_746680(1, gShadowTextures_cdb2f0[1], &pos, (float)(-0.26 * up.x), (float)(up.y * -0.26),
-                            (float)(-0.1 * right.x), (float)(right.y * -0.1), 0x78, 0xfa, 0xfa, 0x32, 4.0f,
+            AddPermanentShadow_746680(1, gShadowTextures_cdb2f0[1], &pos, (float)(-0.26f * up.x), (float)(up.y * -0.26f),
+                            (float)(-0.1f * right.x), (float)(right.y * -0.1f), 0x78, 0xfa, 0xfa, 0x32, 4.0f,
                             (player ? 3000 : 0) + 2000, 1.0f);
         }
     }
-    if (0.1 < g_d0d074 && !WheelEffectsInterior() && !PlayerNoRain() && !gCurrArea && !Func_440df0())
+    if (0.1f < g_d0d074 && !WheelEffectsInterior() && !PlayerNoRain() && !gCurrArea && !Func_440df0())
         Func_5ff2b0(this, &pos, 4);
     Func_5ff490(this, &pos, 4);
     if (moving) {
         m_Wobble = TWO_PI;
         this->m_WobbleSpeed =
-            (float)((m_fAnimMovingShiftX * m_fAnimMovingShiftX + m_fAnimMovingShiftY * m_fAnimMovingShiftY) * 20.0 + 0.4);
+            (float)((m_fAnimMovingShiftX * m_fAnimMovingShiftX + m_fAnimMovingShiftY * m_fAnimMovingShiftY) * 20.0 + 0.4f);
     }
     CVector* target;
     CVector q;
@@ -1368,7 +1368,7 @@ void CPed::AddFootstepEffects(int foot, int moving) {
         q.x = (float)(dx * 2.0) + p.x;
         q.y = (float)(2.0 * dy) + p.y;
         q.z = wl;
-        if (p.z - 0.4 <= wl)
+        if (p.z - 0.4f <= wl)
             return;
         target = &q;
     }
@@ -1409,12 +1409,12 @@ void CPed::ProcessFootsteps() {
         goto land;
     {
         float len = walk->hier->totalTime;
-        float t1 = (float)(len * 0.0666666701436);
+        float t1 = (float)(len * 0.0666666701436f);
         float t2 = (float)(len * 0.5 + t1);
         unsigned crouch = (m_nPedFlags >> 26) & 1;
         if (crouch) {
-            t1 = (float)(t1 + 0.2000000029802);
-            t2 = (float)(0.2000000029802 + t2);
+            t1 = (float)(t1 + 0.2000000029802f);
+            t2 = (float)(0.2000000029802f + t2);
         }
         float cur = walk->currentTime, step = walk->timeStep;
         if (fat) {
@@ -1430,20 +1430,20 @@ void CPed::ProcessFootsteps() {
                     break;
                 case CSurfaceEntry::ADHESION_SAND:
                     if (rand() & 0x3f) {
-                        m_fAnimMovingShiftLocalX = (float)(m_fAnimMovingShiftLocalX * 0.2000000029802);
-                        m_fAnimMovingShiftLocalY = (float)(0.2000000029802 * m_fAnimMovingShiftLocalY);
+                        m_fAnimMovingShiftLocalX = (float)(m_fAnimMovingShiftLocalX * 0.2000000029802f);
+                        m_fAnimMovingShiftLocalY = (float)(0.2000000029802f * m_fAnimMovingShiftLocalY);
                     }
                     k = 0.2f;
                     break;
                 case CSurfaceEntry::ADHESION_WET:
-                    m_fAnimMovingShiftLocalX = (float)(m_fAnimMovingShiftLocalX * 0.3000000119209);
-                    m_fAnimMovingShiftLocalY = (float)(0.3000000119209 * m_fAnimMovingShiftLocalY);
+                    m_fAnimMovingShiftLocalX = (float)(m_fAnimMovingShiftLocalX * 0.3000000119209f);
+                    m_fAnimMovingShiftLocalY = (float)(0.3000000119209f * m_fAnimMovingShiftLocalY);
                     k = 0.2f;
                     break;
                 default:
                     k = 1.0f;
             }
-            if (!(0.2000000029802 < k))
+            if (!(0.2000000029802f < k))
                 goto land;
             // the event body is written out per branch: the original repeats it for 0x38 and 0x39
             if (0.0f < cur && !(cur - step > 0.0)) {
@@ -1516,7 +1516,7 @@ void CPed::ProcessFootsteps() {
             }
             if (m_animGroup == 0x45) {
                 s1 = (float)(s1 - 6.0);
-                s2 = (float)(s2 - 0.1000000014901);
+                s2 = (float)(s2 - 0.1000000014901f);
             }
         }
         // written out per foot: the original repeats the event and the effect for 0x36 and 0x37
@@ -1953,7 +1953,7 @@ void CPed::DoPreRender() {
         ScaleBone_6029(hier, 7, &z0);
     }
     CVector axisZ = CVector(0.0f, 0.0f, 1.0f);
-    if (0.0f < m_Wobble) {
+    if (m_Wobble > 0.0f) {
         float a = -sin(m_Wobble) * gF_945090_6029;
         m_Wobble = m_Wobble - this->m_WobbleSpeed * gTimeStep;
         if (this->m_pedType != 0 && this->m_pedType != 1) {
@@ -1962,7 +1962,7 @@ void CPed::DoPreRender() {
         }
         RotateBone_6029(hier, 0xc9, &axisZ, a, 1);
     }
-    if (0.0f < g_d0d090) {
+    if (g_d0d090 > 0.0f) {
         float lo = -g_d0d090, hi = g_d0d090;
         float r = (float)(rand() / 32767.0);
         float a = (float)(((hi - lo) * r + lo) * 0.0024999999441206455);
@@ -2659,12 +2659,12 @@ void CPed::ProcessControl() {
             CVector d = CVector(p->x - c->x, p->y - c->y, p->z - c->z);
             if (d.MagnitudeSqr() < 2500.0f) {
                 int r = rand() & 0x7f;
-                float size = (float)(r * 0.0015 + 0.15);
+                float size = (float)(r * 0.0015f + 0.15f);
                 r = (rand() & 0x7f) - 0x40;
                 CVector q;
-                q.x = (float)(r * 0.007 + m_matrix->pos.x);
+                q.x = (float)(r * 0.007f + m_matrix->pos.x);
                 r = (rand() & 0x7f) - 0x40;
-                q.y = (float)(r * 0.007 + m_matrix->pos.y);
+                q.y = (float)(r * 0.007f + m_matrix->pos.y);
                 q.z = (float)(m_matrix->pos.z + 1.0);
                 AddPermanentShadow_746680(1, gShadowTextures_cdb2f0[8], &q, size, 0.0f, 0.0f, -size, 0xff, 200, 0, 0, 4.0f,
                                 (rand() & 0xfff) + 2000, 1.0f);

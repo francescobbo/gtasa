@@ -106,11 +106,11 @@ float Func_5f70c0() {
         unsigned k = (u >> 12 & 0xf) + 1;
         float f = (float)((u & 0xfff) * (1.0 / 4096));
         float w = (1.0f - f) * gWindTable_93f6f8[k - 1] + 1.0f + f * gWindTable_93f6f8[k & 0xf];
-        return w * 0.015 * gWind;
+        return w * 0.015f * gWind;
     }
-    if (gWind >= 0.2)
-        return sin((float)((gTimeMs & 0xfff) * 0.0015332)) * 0.008;
-    return sin((float)((gTimeMs & 0xfff) * 0.0015332)) * 0.005;
+    if (gWind >= 0.2f)
+        return sin((float)((gTimeMs & 0xfff) * (double)0.0015332032f)) * 0.008f;
+    return sin((float)((gTimeMs & 0xfff) * (double)0.0015332032f)) * 0.005f;
 }
 
 // 0x5f72d0

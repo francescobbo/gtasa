@@ -303,26 +303,26 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
         bool slide = false; // the 0.9 carry without a throw
         bool sound = true;
         if (veh->m_nVehicleSubType == 6) {
-            ms.x = (float)(vs.x * 0.9);
-            ms.y = (float)(vs.y * 0.9);
-            ms.z = (float)(vs.z * 0.9);
+            ms.x = (float)(vs.x * 0.9f);
+            ms.y = (float)(vs.y * 0.9f);
+            ms.z = (float)(vs.z * 0.9f);
             hitKind = 2;
             slide = true;
         } else if (DotProduct(vs, veh->m_matrix->up) >= 0.0f) {
             float a = side < 0.0f ? -side : side;
-            if (a > halfWidth * 0.99) {
+            if (a > halfWidth * 0.99f) {
                 hitKind = side > 0.0f ? 4 : 3;
                 float fwd = fabs(DotProduct(d, veh->m_matrix->up));
-                if (fwd < veh->GetColModel()->m_vecMax.y * 0.85) {
-                    ms.x = (float)(vs.x * 0.9);
-                    ms.y = (float)(vs.y * 0.9);
-                    ms.z = (float)(vs.z * 0.9);
+                if (fwd < veh->GetColModel()->m_vecMax.y * 0.85f) {
+                    ms.x = (float)(vs.x * 0.9f);
+                    ms.y = (float)(vs.y * 0.9f);
+                    ms.z = (float)(vs.z * 0.9f);
                     slide = true;
                 }
-            } else if (r != 0 && (up <= 0.1 || r <= 1) || (veh->m_pHandlingData[0xcc] & 8)) {
-                ms.x = (float)(vs.x * 0.9);
-                ms.y = (float)(vs.y * 0.9);
-                ms.z = (float)(vs.z * 0.9);
+            } else if (r != 0 && (up <= 0.1f || r <= 1) || (veh->m_pHandlingData[0xcc] & 8)) {
+                ms.x = (float)(vs.x * 0.9f);
+                ms.y = (float)(vs.y * 0.9f);
+                ms.z = (float)(vs.z * 0.9f);
                 hitKind = 2;
                 slide = true;
             } else { // thrown up over the bonnet
@@ -332,13 +332,13 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
                 float maxZ = veh->GetColModel()->m_vecMax.z;
                 CMatrix* m = veh->m_matrix;
                 float z, len;
-                if (m->up.z < -0.2) {
+                if (m->up.z < -0.2f) {
                     float t1 = m->up.z * minY;
                     float t2 = m->at.z * maxZ;
                     z = Pos_60c(veh)->z + t2;
                     z = z + t1;
                     len = maxY - minY;
-                } else if (m->up.z > 0.1) {
+                } else if (m->up.z > 0.1f) {
                     float t1 = m->up.z * maxY;
                     float t2 = m->at.z * maxZ;
                     z = Pos_60c(veh)->z + t2;
@@ -358,7 +358,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
                 lift = (float)(((rand() & 0xff) * 0.002 + 1.5) * lift);
                 CVector n = vs;
                 n.Normalise();
-                float k = (float)(0.2 * lift);
+                float k = (float)(0.2f * lift);
                 ms.x = n.x * k;
                 ms.y = n.y * k;
                 ms.z = n.z * k + lift;
@@ -371,13 +371,13 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
                         CMatrix* vm = veh->m_matrix;
                         CVector v;
                         if (rand() & 1) {
-                            v.x = (float)(ms.x + vm->right.x * 0.1) + (float)(vm->at.x * 0.5);
-                            v.y = (float)(ms.y + vm->right.y * 0.1) + (float)(vm->at.y * 0.5);
-                            v.z = (float)(ms.z + vm->right.z * 0.1) + (float)(vm->at.z * 0.5);
+                            v.x = (float)(ms.x + vm->right.x * 0.1f) + (float)(vm->at.x * 0.5);
+                            v.y = (float)(ms.y + vm->right.y * 0.1f) + (float)(vm->at.y * 0.5);
+                            v.z = (float)(ms.z + vm->right.z * 0.1f) + (float)(vm->at.z * 0.5);
                         } else {
-                            v.x = (float)(ms.x - vm->right.x * 0.1) + (float)(vm->at.x * 0.5);
-                            v.y = (float)(ms.y - vm->right.y * 0.1) + (float)(vm->at.y * 0.5);
-                            v.z = (float)(ms.z - vm->right.z * 0.1) + (float)(vm->at.z * 0.5);
+                            v.x = (float)(ms.x - vm->right.x * 0.1f) + (float)(vm->at.x * 0.5);
+                            v.y = (float)(ms.y - vm->right.y * 0.1f) + (float)(vm->at.y * 0.5);
+                            v.z = (float)(ms.z - vm->right.z * 0.1f) + (float)(vm->at.z * 0.5);
                         }
                         *(CVector*)(&bonnet->m_vecMoveSpeed.x) = v;
                         CVector f;
@@ -466,7 +466,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
         }
         Say(0x156, 0, 1.0f, 0, 0, 0);
     } else {
-        if ((m_vecLastCollisionImpactVelocity.z >= -0.8 || impulse <= 3.0f) && (impulse <= 6.0f || IsPlayer() && impulse <= 10.0f))
+        if ((m_vecLastCollisionImpactVelocity.z >= -0.8f || impulse <= 3.0f) && (impulse <= 6.0f || IsPlayer() && impulse <= 10.0f))
             return;
         m_nPedFlags &= ~1u;
         float dir[2];
@@ -490,7 +490,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
                 ev.m_bAnimAdded = 1;
             }
             GetIntelligence()->GetEventGroup()->Add(&ev, false);
-            if (!IsPlayer() || (m_flags & 0x1000) || veh->m_nVehicleSubType == 6 || m_vecLastCollisionImpactVelocity.z < -0.8)
+            if (!IsPlayer() || (m_flags & 0x1000) || veh->m_nVehicleSubType == 6 || m_vecLastCollisionImpactVelocity.z < -0.8f)
                 m_ignoredCollisionEntity = (CEntity*)((intptr_t)veh);
             m_intelligence->m_collisionScanner.busy = 1;
         }
@@ -505,9 +505,9 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
                 ms.x -= n.x * k;
                 ms.y -= n.y * k;
                 ms.z -= n.z * k;
-                ms.x += (float)(vs.x * 0.3);
-                ms.y += (float)(vs.y * 0.3);
-                ms.z += (float)(vs.z * 0.3);
+                ms.x += (float)(vs.x * 0.3f);
+                ms.y += (float)(vs.y * 0.3f);
+                ms.z += (float)(vs.z * 0.3f);
             }
         } else if (!(m_flags & 0x1000)) {
             ms.x = (float)(vs.x * 0.75);
@@ -529,7 +529,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
     n.Normalise();
     float f = DotProduct(vs, n);
     if (!(m_nSecondPedFlags & 0x10))
-        n.z = (float)(n.z - 0.2);
+        n.z = (float)(n.z - 0.2f);
     f *= veh->m_nVehicleType == 9 ? gBikeImpulseScale : gCarImpulseScale;
     CVector point;
     point.x = gKnockBackOffsetShare * d.x;
@@ -1092,7 +1092,7 @@ bool Func_60f140(CEntity* ped, CEntity* building, CVector* n, CVector* b) {
     if (gSurfaceInfos.IsShallowWater(((CPhysical*)ped)->m_nContactSurface))
         return true;
     if (0.17f < n->z) {
-        if (n->z > 0.9)
+        if (n->z > 0.9f)
             return false;
         CColData* data = gModelInfos[ped->m_modelIndex]->m_pColModel->m_pColData;
         CColSphere* sphere = data->m_pSpheres;
@@ -1122,7 +1122,7 @@ bool Func_60f140(CEntity* ped, CEntity* building, CVector* n, CVector* b) {
             dir.z += u.z;
         }
     } else if (!IsInPedGroup((CPed*)ped)) {
-        pos.z -= 0.15;
+        pos.z -= 0.15f;
     }
     CVector end = CVector(pos.x + dir.x, pos.y + dir.y, pos.z + dir.z);
     if (!IsLineOfSightClear(&pos, &end, 1, 0, 0, 1, 0, 0, 0))
@@ -1387,7 +1387,7 @@ bool Func_60ea20(const CVector* point, const CVector* corners, CVector* closest)
         edge.z *= reciprocal;
         const CVector delta = *point - origin;
         const float projection = delta.y * edge.y + delta.x * edge.x + delta.z * edge.z;
-        if (0.0f <= projection && projection <= length) {
+        if (projection >= 0.0f && projection <= length) {
             const CVector offset = projection * edge;
             const CVector projected = origin + offset;
             const CVector d = *point - projected;

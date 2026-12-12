@@ -91,10 +91,10 @@ void CQuadBike::ProcessControl() {
                 if (this->m_matrix->up.z < 0.0f) {
                     local_c = AbsF(this->m_BikeHandling->m_fStoppieAng -
                                    this->m_matrix->up.z);
-                    if ((double)local_c * 0.30000001192092896 <= 0.12)
+                    if ((double)local_c * 0.30000001192092896 <= 0.1f)
                         fVar2 = (float)(((double)local_c * 0.30000001192092896 + 0.8999999761581421) * (double)local_93f578);
                     else
-                        fVar2 = (float)((0.12 + 0.8999999761581421) * (double)local_93f578);
+                        fVar2 = (float)((0.1f + 0.8999999761581421) * (double)local_93f578);
                 }
             }
         }
@@ -191,7 +191,7 @@ void CQuadBike::ProcessControlInputs(int param_2) {
             iVar3 = CPad::GetPad(uVar4);
             if (iVar3->field_2c == 0) goto LAB_0070314a;
         }
-        fVar5 = pow(0.98, (double)gTimeStep);
+        fVar5 = pow((double)0.98f, (double)gTimeStep);
         fVar1 = (float)fVar5 * this->m_RideAnimData.leanFwd;
     }
     this->m_RideAnimData.leanFwd = fVar1;
@@ -303,7 +303,7 @@ bool CQuadBike::Vfunc66(int* flags) {
                             param_2 = this->m_turnMass * this->m_RideAnimData.leanFwd * 0.001500000013038516;
                         else if (0.0f < this->m_brakePedal) {
                             double t = m_vecMoveSpeed.Magnitude();
-                            t = (t <= 0.12) ? m_vecMoveSpeed.Magnitude() : (double)0.1f;
+                            t = (t <= 0.1f) ? m_vecMoveSpeed.Magnitude() : (double)0.1f;
                             param_2 = this->m_turnMass * this->m_RideAnimData.leanFwd * drv->m_fLeanFwdForce * (float)t;
                         }
                         float fVar3 = -param_2 * gTimeStep;
@@ -319,7 +319,7 @@ bool CQuadBike::Vfunc66(int* flags) {
                         param_2 = this->m_turnMass * this->m_RideAnimData.leanFwd * 0.001500000013038516;
                     else if (this->m_brakePedal == 0.0f && (this->m_vehicleFlagBytes[0] & 0x20) == 0) {
                         double t = m_vecMoveSpeed.Magnitude();
-                        t = (t <= 0.12) ? m_vecMoveSpeed.Magnitude() : (double)0.1f;
+                        t = (t <= 0.1f) ? m_vecMoveSpeed.Magnitude() : (double)0.1f;
                         param_2 = this->m_turnMass * this->m_RideAnimData.leanFwd * drv->m_fLeanBakForce * (float)t;
                     }
                     float fVar3 = -param_2 * gTimeStep;

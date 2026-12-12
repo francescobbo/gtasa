@@ -99,7 +99,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
                 break;
             CVector* ms = &((CVehicle*)e)->m_vecMoveSpeed;
             float vm2 = ms->MagnitudeSqr();
-            if (((CVehicle*)e)->m_nVehicleSubType == 6 && (((CVehicle*)e)->m_physicalFlags & 4) && ((ped->m_flags >> 4) & 1) && (ped->m_nPedFlags & 1) && !ped->m_standingOnEntity && vm2 > 0.0001)
+            if (((CVehicle*)e)->m_nVehicleSubType == 6 && (((CVehicle*)e)->m_physicalFlags & 4) && ((ped->m_flags >> 4) & 1) && (ped->m_nPedFlags & 1) && !ped->m_standingOnEntity && vm2 > 0.0001f)
                 ped->HandleHitByVehicle(e, 15.0f, 0);
             CEntity* fc = ped->m_attachedTo;
             if (0.0025f < vm2) {
@@ -153,7 +153,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
                     } else {
                         dot = DotProduct(e->m_matrix->right, *ms);
                     }
-                    if (!(dot > 0.1))
+                    if (!(dot > 0.1f))
                         break;
                     ped->HandleHitByVehicle(e, imp, 0);
                     break;

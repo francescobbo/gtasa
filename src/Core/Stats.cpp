@@ -1360,13 +1360,13 @@ void Func_572980() {
                 case 1:
                 case 5:
                 case 7:
-                case 11: veh = veh * 0.1; break;
+                case 11: veh = veh * 0.1f; break;
                 case 2:
                 case 3:
                 case 9: break;
                 case 4:
                 case 6:
-                case 10: veh = veh * 0.3; break;
+                case 10: veh = veh * 0.3f; break;
                 default: veh = veh * 0.5; break;
             }
         }
@@ -1568,9 +1568,9 @@ void UpdateCyclingStats(bool sprinting, CVehicle* vehicle) {
     }
     CVector& speed = *(CVector*)(&vehicle->m_vecMoveSpeed.x);
     float scale;
-    if (((CBike*)vehicle)->m_nNoOfContactWheels < 2 /* caller: CBmx::ProcessAI */ && speed.MagnitudeSqr() > 0.0025f)
+    if (((CBike*)vehicle)->m_nNoOfContactWheels < 2 /* caller: CBmx::ProcessAI */ && speed.MagnitudeSqr() > 0.0025000002f)
         scale = 3.0f;
-    else if (speed.MagnitudeSqr() > 0.04f)
+    else if (speed.MagnitudeSqr() > 0.040000003f)
         scale = sprinting ? 1.5f : 1.0f;
     else
         return;

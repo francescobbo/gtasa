@@ -227,8 +227,8 @@ void CPlane::ProcessControl() {
         vel[1] = -b->m_vecMoveSpeed.y * local_93f578;
         vel[2] = local_93f578 * -b->m_vecMoveSpeed.z;
         CFxPrtMult mult(0, 0, 0, 0.2f, 1.0f, 1.0f, 0.1f);
-        gFx.prt_smoke_huge->AddParticle(&local_78.pos, (CVector*)vel, 0,&mult, -1.0f, 1.2f, 0.6f, false);
-        gFx.prt_smoke_huge->AddParticle(&local_78.pos, (CVector*)vel, 0.05f,&mult, -1.0f, 1.2f, 0.6f, false);
+        gFx.prt_smoke_huge->AddParticle((CVector*)&local_78.pos, (CVector*)vel, 0,&mult, -1.0f, 1.2f, 0.6f, false);
+        gFx.prt_smoke_huge->AddParticle((CVector*)&local_78.pos, (CVector*)vel, 0.05f,&mult, -1.0f, 1.2f, 0.6f, false);
         if (b->field_9fc < 1 || (b->m_vehicleFlagBytes[3] & 0x40) != 0) {
             ((CFxSystem*)(intptr_t)b->m_pSmokeParticle)->Kill();
             b->m_pSmokeParticle = 0;
@@ -672,7 +672,7 @@ afterSurfaces:
         unsigned char alpha = (unsigned char)(int)alphaF;
         CVector A = mi->m_pVehicleStruct->m_avDummyPos[12]; // +0x90
         CVector B;
-        B.x = (float)(A.x - 0.12);
+        B.x = (float)(A.x - 0.1f);
         B.y = A.y;
         B.z = A.z;
         CVector r1;
@@ -854,9 +854,9 @@ LAB_6ffd16:
         }
     }
     if (fabsf(s->field_990) < 0.15f)
-        s->field_990 = (float)pow(0.99, (double)gTimeStep) * s->field_990;
+        s->field_990 = (float)pow((double)0.99f, (double)gTimeStep) * s->field_990;
     if (fabsf(s->field_98c) < 0.15f) {
-        fVar1 = (float)pow(0.99, (double)gTimeStep) * s->field_98c;
+        fVar1 = (float)pow((double)0.99f, (double)gTimeStep) * s->field_98c;
         s->field_98c = fVar1;
     }
 LAB_6ffe80:
@@ -892,8 +892,8 @@ LAB_6ffe80:
     }
     s->m_fLeftRightSkid = fVar1;
     fVar1 = 1.0f - fVar2;
-    if (fVar1 < 0.12)
-        fVar1 = 0.12;
+    if (fVar1 < 0.1f)
+        fVar1 = 0.1f;
     s->m_steerAngle = -s->m_fLeftRightSkid *
                     ((((CPlane*)(intptr_t)s->m_pHandlingData)->m_buoyancyConstant * 3.1415927410125732) / 180.0) * fVar1;
     if (s->m_modelIndex == 0x21b) {
@@ -958,7 +958,7 @@ LAB_6ffe80:
     }
     s->m_vehicleFlagBytes[0] = s->m_vehicleFlagBytes[0] & 0xdf;
     s->m_gasPedal = 0;
-    if (0.0f < fVar2) {
+    if (fVar2 > 0.0f) {
         s7 = CPad::GetPad(p2)->GetBrake();
         if (s7 != 0) {
             if (fVar2 <= 0.35f) {
@@ -972,7 +972,7 @@ LAB_6ffe80:
         }
     }
     // the speed length (0x700452..0x70047e: the sum of squares through __CIsqrt, then < 0.1)
-    if (sqrtf(s->m_vecMoveSpeed.x * s->m_vecMoveSpeed.x + s->m_vecMoveSpeed.y * s->m_vecMoveSpeed.y + s->m_vecMoveSpeed.z * s->m_vecMoveSpeed.z) < 0.12) {
+    if (sqrtf(s->m_vecMoveSpeed.x * s->m_vecMoveSpeed.x + s->m_vecMoveSpeed.y * s->m_vecMoveSpeed.y + s->m_vecMoveSpeed.z * s->m_vecMoveSpeed.z) < 0.1f) {
         s7 = CPad::GetPad(p2)->GetBrake();
         if (s7 < 10) {
             s7 = CPad::GetPad(p2)->GetAccelerate();
@@ -1362,7 +1362,7 @@ void CPlane::VehicleDamage(float p2, unsigned short p3, CEntity* damager, CVecto
                 RwFrame* f = s->m_aCarNodes[i];
                 if (f == 0)
                     continue;
-                CVector* ep = &f->modelling.pos; // frame position (LTM translation, read by the original at +0x40..+0x48)
+                RwV3d* ep = &f->modelling.pos; // frame position (LTM translation, read by the original at +0x40..+0x48)
                 CVector d;                                 // ebp-0x40
                 d.x = ep->x - diff.x;
                 d.y = ep->y - diff.y;

@@ -1984,7 +1984,7 @@ void CObject::ProcessGarageDoorBehaviour() {
     CVector bpv = *this->m_pDummyObject->GetPosition();
     CGarage* g = &gGarages[idx];
     CColModel* bbox = gModelInfos[this->m_modelIndex]->m_pColModel;
-    float h = (float)((bbox->m_vecMax.z - bbox->m_vecMin.z) - 0.12);
+    float h = (float)((bbox->m_vecMax.z - bbox->m_vecMin.z) - 0.1f);
     if (!(g->m_nFlags & 8)) {
         CMatrixLink* m = this->m_matrix;
         float door = g->m_fDoorPosition;
@@ -2085,7 +2085,7 @@ bool CGarage::IsStaticPlayerCarEntirelyInside() {
     float sz = fabs(sp[2]);
     if (sz > 0.01f)
         return false;
-    if (!(sx * sx + sy * sy + sz * sz <= 0.0001))
+    if (!(sx * sx + sy * sy + sz * sz <= 0.0001f))
         return false;
     return IsEntityEntirelyInside3D(v, 0.0f);
 }
@@ -2162,7 +2162,7 @@ void CGarage::Update(int index) {
     if ((flags & 2) && state == 0)
         return;
     if (flags & 8) {
-        if ((state == 3 && m_fDoorPosition > 0.4) || state == 1)
+        if ((state == 3 && m_fDoorPosition > 0.4f) || state == 1)
             flags &= 0xbf;
         else
             flags |= 0x40;

@@ -226,9 +226,9 @@ void CEscalator::AddThisOne(const CVector& a, const CVector& b, const CVector& c
     p[1].z -= h;
     p[2].z -= h;
     p[3].z -= h;
-    count[0] = (int)(Dist_734(p[1], p[2]) / 0.4 + 1.0);
-    count[1] = 1 - (int)(Dist_734(p[0], p[1]) / -3.2);
-    count[2] = 1 - (int)(Dist_734(p[2], p[3]) / -3.2);
+    count[0] = (int)(Dist_734(p[1], p[2]) / 0.4f + 1.0);
+    count[1] = 1 - (int)(Dist_734(p[0], p[1]) / -3.2f);
+    count[2] = 1 - (int)(Dist_734(p[2], p[3]) / -3.2f);
     CVector dir;
     dir.x = a.x - b.x;
     dir.y = a.y - b.y;
@@ -337,7 +337,7 @@ void CEscalator::Update() {
         if (!created)
             return;
     }
-    float step = gTimeStep * 0.04;
+    float step = gTimeStep * 0.04f;
     if (flag) {
         float v = phase - step + 1.0;
         phase = v - (int)v;
@@ -352,7 +352,7 @@ void CEscalator::Update() {
         dir.y = p[2].y - p[1].y;
         dir.z = p[2].z - p[1].z;
         dir.Normalise();
-        float sx = dir.x * 0.016, sy = dir.y * 0.016, sz = dir.z * 0.016;
+        float sx = dir.x * 0.016f, sy = dir.y * 0.016f, sz = dir.z * 0.016f;
         if (flag) {
             sx = -sx;
             sy = -sy;
@@ -360,7 +360,7 @@ void CEscalator::Update() {
         }
         CObject* o = objects[i];
         if (o) {
-            float t = ((i - phase) + 1.0) * 0.4;
+            float t = ((i - phase) + 1.0) * 0.4f;
             CVector pos;
             pos.x = p[2].x - t * dir.x;
             pos.y = p[2].y - t * dir.y;
@@ -381,14 +381,14 @@ void CEscalator::Update() {
         dir.y = p[1].y - p[0].y;
         dir.z = p[1].z - p[0].z;
         dir.Normalise();
-        float sx = dir.x * 0.016, sy = dir.y * 0.016, sz = dir.z * 0.016;
+        float sx = dir.x * 0.016f, sy = dir.y * 0.016f, sz = dir.z * 0.016f;
         if (flag) {
             sx = -sx;
             sy = -sy;
             sz = -sz;
         }
         if (objects[n]) {
-            float t = k * 0.4 + 0.4 * phase;
+            float t = k * 0.4f + 0.4f * phase;
             CVector pos;
             pos.x = t * dir.x + p[0].x;
             pos.y = t * dir.y + p[0].y;
@@ -410,14 +410,14 @@ void CEscalator::Update() {
         dir.y = p[3].y - p[2].y;
         dir.z = p[3].z - p[2].z;
         dir.Normalise();
-        float sx = dir.x * 0.016, sy = dir.y * 0.016, sz = dir.z * 0.016;
+        float sx = dir.x * 0.016f, sy = dir.y * 0.016f, sz = dir.z * 0.016f;
         if (flag) {
             sx = -sx;
             sy = -sy;
             sz = -sz;
         }
         if (objects[n]) {
-            float t = k * 0.4 + 0.4 * phase;
+            float t = k * 0.4f + 0.4f * phase;
             CVector pos;
             pos.x = t * dir.x + p[2].x;
             pos.y = t * dir.y + p[2].y;

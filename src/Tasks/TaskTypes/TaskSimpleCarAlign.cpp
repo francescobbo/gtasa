@@ -95,7 +95,7 @@ void CTaskSimpleCarAlign::TurnPed_66ac30(CPed* ped) {
     CVector f;
     CVector* fw = ((CPlaceable*)ped)->GetForward(&f);
     float d = fw->y * r.y + fw->x * r.x + fw->z * r.z;
-    if (!(d > 0.0f) || !(d < 0.1))
+    if (!(d > 0.0f) || !(d < 0.1f))
         return;
     fw = ((CPlaceable*)ped)->GetForward(&f);
     d = fw->y * r.y + fw->x * r.x + fw->z * r.z;

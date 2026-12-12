@@ -77,12 +77,11 @@ bool CAEStaticChannel::SetAudioBuffer(void* sampleData, unsigned dataSize, short
         m_nTotalLoops = loopCount;
         m_nTotalBufferSize = bufferDesc.dwBufferBytes = loopCount * loopLength;
     }
-    bufferDesc.dwSize = sizeof(bufferDesc);
+    bufferDesc.dwReserved = 0;
     // Matching: select LOCHARDWARE (4) or LOCSOFTWARE (8) arithmetically.
     bufferDesc.dwFlags = (m_bHardwareMixAvailable == 0) * DSBCAPS_LOCHARDWARE + (DSBCAPS_LOCHARDWARE | DSBCAPS_GLOBALFOCUS | DSBCAPS_CTRL3D | DSBCAPS_CTRLFREQUENCY | DSBCAPS_CTRLVOLUME);
-    bufferDesc.dwReserved = 0;
-    bufferDesc.lpwfxFormat = &m_format;
     bufferDesc.guid3DAlgorithm = gGuidNull;
+    bufferDesc.lpwfxFormat = &m_format;
     m_format.cbSize = 0;
     m_format.nChannels = 1;
     m_format.wBitsPerSample = 16;
@@ -92,6 +91,7 @@ bool CAEStaticChannel::SetAudioBuffer(void* sampleData, unsigned dataSize, short
     m_format.wFormatTag = WAVE_FORMAT_PCM;
     m_nOriginalFrequency = sampleRate;
     m_nFrequency = sampleRate;
+    bufferDesc.dwSize = sizeof(bufferDesc);
     if (((IDirectSound*)m_pDirectSound)->CreateSoundBuffer(&bufferDesc, &m_pBuffer, 0) < 0)
         return false;
     gNumSoundChannelsUsed++;
@@ -110,14 +110,13 @@ bool CAEStaticChannel::SetAudioBuffer(void* sampleData, unsigned dataSize, short
     } else {
         startOffset = m_nTotalBufferSize - introLength;
         memcpy((char*)lockedData + startOffset, m_pSampleData, introLength);
-        unsigned short numLoopsCoverIntro = (unsigned short)(m_nLoopStartOffset / m_nLoopLengthBytes) + 1;
-        m_nNumLoopsCoverIntro = numLoopsCoverIntro;
-        m_nIntroOverwriteOffset = m_nTotalBufferSize - numLoopsCoverIntro * m_nLoopLengthBytes;
-        if (m_nTotalLoops != numLoopsCoverIntro) {
-            unsigned loopIndex = 0;
+        m_nNumLoopsCoverIntro = (unsigned short)(m_nLoopStartOffset / m_nLoopLengthBytes) + 1;
+        m_nIntroOverwriteOffset = m_nTotalBufferSize - m_nNumLoopsCoverIntro * m_nLoopLengthBytes;
+        unsigned short loopIndex = 0;
+        if (m_nTotalLoops - m_nNumLoopsCoverIntro) {
             do {
                 memcpy((char*)lockedData + loopIndex * m_nLoopLengthBytes, (char*)m_pSampleData + m_nLoopStartOffset, m_nLoopLengthBytes);
-                loopIndex = (loopIndex + 1) & 0xffff;
+                loopIndex++;
             } while (loopIndex < m_nTotalLoops - m_nNumLoopsCoverIntro);
         }
         m_nIntroLengthMs = (short)ConvertFromBytesToMS(m_nLoopStartOffset);

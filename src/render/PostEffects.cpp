@@ -1506,7 +1506,7 @@ void Func_743490() {
     float h = (float)(gScreenH / 1.5);
     CVector* v = FindPlayerSpeed(-1);
     float speed = sqrtf(v->x * v->x + v->y * v->y + v->z * v->z);
-    if (!(speed > 0.06)) {
+    if (!(speed > 0.06f)) {
         gSpeedFxRadius_cdb214 = (float)(gSpeedFxRadius_cdb214 - gTimeStep * 0.25);
         if (0.0f > gSpeedFxRadius_cdb214)
             gSpeedFxRadius_cdb214 = 0.0f;
@@ -1524,8 +1524,8 @@ void Func_743490() {
     }
     for (int i = 0; i < 10; i++) {
         float a = (float)(-(gSpeedFxAngle_cdb20c + (float)(i * 36.0)) * PI / 180.0);
-        float y = (float)(sin(a) * (float)(gSpeedFxRadius_cdb214 + hh * 0.7) + hh - h * 0.5);
-        float x = (float)(cos(a) * (float)(gSpeedFxRadius_cdb214 + hw * 0.7) + hw - w * 0.5);
+        float y = (float)(sin(a) * (float)(gSpeedFxRadius_cdb214 + hh * 0.7f) + hh - h * 0.5);
+        float x = (float)(cos(a) * (float)(gSpeedFxRadius_cdb214 + hw * 0.7f) + hw - w * 0.5);
         DrawQuad(x, y, w, h, r, g, b, 0xb, raster);
     }
     gSpeedFxAngle_cdb20c = (float)(gTimeStep / 6.0 + gSpeedFxAngle_cdb20c);
@@ -1729,7 +1729,7 @@ void RenderPostEffects() {
                 ok = false;
             else if (cls == 0 && (v->m_nHandlingFlags & 0x80000) && ((CAutomobile*)v)->m_fTireTemperature < 0.0f) {
                 float d = DotProduct(v->m_vecMoveSpeed, v->m_matrix->up);
-                if (d > 0.2) {
+                if (d > 0.2f) {
                     float f = (float)((d + d) * (v->m_gasPedal + 1.0));
                     // two call sites in the original (f < 1 -> f, else 1.0), not a select
                     if (f <= 1.0f)

@@ -3,11 +3,17 @@
 
 class CMatrix;
 
-struct CVector {
+// RenderWare's 3-float vector. The game's CVector derives from it (as in the SDK), so a CVector*
+// goes to RwV3d* with no cast and a bare RwV3d (e.g. RwMatrix::pos) needs a real copy to become a
+// CVector (that conversion is what some callers' argument-copy scheduling depends on).
+struct RwV3d {
     float x, y, z;
+};
 
+struct CVector : public RwV3d {
     CVector() {} // 0x404370: components intentionally uninitialized
-    CVector(float x, float y, float z) : x(x), y(y), z(z) {} // 0x406ea0
+    CVector(float x, float y, float z) { this->x = x; this->y = y; this->z = z; } // 0x406ea0
+    CVector(const RwV3d& v) { RwV3d::operator=(v); } // SDK-style V3d -> game vector copy
 
     void Set(float x, float y, float z) {
         this->x = x;

@@ -240,13 +240,43 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
             snd->m_Volume = (float)(log10f((float)(int)pos / (float)end) * 20.0 + base);
             return;
         }
-        if ((unsigned)(int)pos <= end + 200 && 0.0f < base) {
+        if ((unsigned)(int)pos <= end + 200 && base > 0.0f) {
             float f = powf(10.0f, base / 20.0f);
             float v = (float)((1.0f - f) * (float)((int)pos - end) / 200.0 + f);
             snd->m_Volume = (float)(log10f(v) * 20.0);
             return;
         }
         snd->m_Volume = base < 0.0f ? base : 0.0f;
+        return;
+    }
+    if (ev == 4 || ev == 5) {
+        float h = (float)WEATHER_CLAMP_MAX(WEATHER_MIN(1.0, CamPos_511()->z / 500.0), 0.0);
+        float lo = GetPiecewiseLinear(h, 3, gAmbTableLow_93c65c);
+        float hi = GetPiecewiseLinear(h, 3, gAmbTableHigh_93c674);
+        float w = (float)WEATHER_CLAMP_MAX(WEATHER_MIN(1.0f, gWind_d0d03c), 0.0);
+        float f = lo + w * (hi - lo);
+        if (RandomBool(gAmbFlip_93c658))
+            gAmbOn_93c64c = gAmbOn_93c64c == 0;
+        float on = (float)(unsigned char)gAmbOn_93c64c;
+        gAmbVol_bfb080 = f * gAmb_93c63c * on;
+        gAmbSpeed_bfb07c = f * gAmb_93c640 * on;
+        if (gCurrArea != 0)
+            goto fade;
+        float target = gAmb_93c630 + gAmbVol_bfb080;
+        float v = snd->m_Volume;
+        if (v < target)
+            snd->m_Volume = target > v + gAmb_93c634 ? v + gAmb_93c634 : target;
+        else if (target < v)
+            snd->m_Volume = target < v - gAmb_93c638 ? v - gAmb_93c638 : target;
+        float s = gAmbSpeed_93c650;
+        if (s < gAmbSpeed_bfb07c) {
+            float x = s + gAmb_93c644;
+            gAmbSpeed_93c650 = gAmbSpeed_bfb07c > x ? x : gAmbSpeed_bfb07c;
+        } else if (gAmbSpeed_bfb07c < s) {
+            float x = s - gAmb_93c648;
+            gAmbSpeed_93c650 = 1.0f < x ? x : 1.0f; // sic: decreases towards 1, not the target
+        }
+        snd->m_Speed = gAmbSpeed_93c650;
         return;
     }
     if (ev == 3) {
@@ -373,36 +403,6 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
             }
             return;
         }
-    }
-    if (ev == 4 || ev == 5) {
-        float h = (float)WEATHER_CLAMP_MAX(WEATHER_MIN(1.0, CamPos_511()->z / 500.0), 0.0);
-        float lo = GetPiecewiseLinear(h, 3, gAmbTableLow_93c65c);
-        float hi = GetPiecewiseLinear(h, 3, gAmbTableHigh_93c674);
-        float w = (float)WEATHER_CLAMP_MAX(WEATHER_MIN(1.0f, gWind_d0d03c), 0.0);
-        float f = lo + w * (hi - lo);
-        if (RandomBool(gAmbFlip_93c658))
-            gAmbOn_93c64c = gAmbOn_93c64c == 0;
-        float on = (float)(unsigned char)gAmbOn_93c64c;
-        gAmbVol_bfb080 = f * gAmb_93c63c * on;
-        gAmbSpeed_bfb07c = f * gAmb_93c640 * on;
-        if (gCurrArea != 0)
-            goto fade;
-        float target = gAmb_93c630 + gAmbVol_bfb080;
-        float v = snd->m_Volume;
-        if (v < target)
-            snd->m_Volume = target > v + gAmb_93c634 ? v + gAmb_93c634 : target;
-        else if (target < v)
-            snd->m_Volume = target < v - gAmb_93c638 ? v - gAmb_93c638 : target;
-        float s = gAmbSpeed_93c650;
-        if (s < gAmbSpeed_bfb07c) {
-            float x = s + gAmb_93c644;
-            gAmbSpeed_93c650 = gAmbSpeed_bfb07c > x ? x : gAmbSpeed_bfb07c;
-        } else if (gAmbSpeed_bfb07c < s) {
-            float x = s - gAmb_93c648;
-            gAmbSpeed_93c650 = 1.0f < x ? x : 1.0f; // sic: decreases towards 1, not the target
-        }
-        snd->m_Speed = gAmbSpeed_93c650;
-        return;
     }
 
     return;

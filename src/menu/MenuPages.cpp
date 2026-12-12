@@ -1852,7 +1852,7 @@ void Func_59a7f0() {
         float x = SW * g_bfc054;
         float y = SH * g_bfc050;
         float f = ((CPed*)ped)->GetCrosshairScale();
-        if (f == 0.2) {
+        if (f == 0.2f) {
             Set_59a(rc, x - 1.0f, y - 1.0f, x + 1.0f, y + 1.0f);
             DrawRect(rc, CRGBA(0xff, 0xff, 0xff, 0xff));
         }

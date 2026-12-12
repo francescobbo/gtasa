@@ -944,7 +944,7 @@ bool Func_5801d0(CPtrNode** list, CColLine* line, CColPoint* colPoint, float* di
                 *hit = e;
                 gLineTests += gNumLineSphereTests;
             }
-            if (0.0f < grow)
+            if (grow > 0.0f)
                 GrowCol_580(col, -grow);
         }
         if (wheels && ((CVehicle*)e)->SetUpWheelColModel(&tmpModel)) {
@@ -964,7 +964,7 @@ bool Func_5801d0(CPtrNode** list, CColLine* line, CColPoint* colPoint, float* di
                     CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
                     m = e->m_matrix;
                     float b = (cp.point.x - p->x) * m->right.x + (cp.point.y - p->y) * m->right.y + (cp.point.z - p->z) * m->right.z;
-                    if ((a < 0.0f && 0.0f < b) || (0.0f < a && b < 0.0f)) {
+                    if ((a < 0.0f && b > 0.0f) || (a > 0.0f && b < 0.0f)) {
                         double fa = fabsf(a);
                         float lx = line->end.x - line->start.x, ly = line->end.y - line->start.y, lz = line->end.z - line->start.z;
                         float len = sqrtf(lx * lx + ly * ly + lz * lz);
@@ -1952,7 +1952,7 @@ bool Func_57c8b0(CPtrNode** list, CColLine* line, void* point, bool flags, int* 
         } else {
             again = false;
         }
-        l[2] = dir * 0.1 + l[2];
+        l[2] = dir * 0.1f + l[2];
     }
 }
 
@@ -2938,6 +2938,6 @@ done:
         CColModel* col = ColOf_582(e);
         EnsureMatrix_582(e);
         hh = col->m_vecMax.z - col->m_vecMin.z;
-        e->m_matrix->pos.z = (6.0 - 0.5 * hh) + hh * 0.2; // sic: the hit is not used
+        e->m_matrix->pos.z = (6.0 - 0.5 * hh) + hh * 0.2f; // sic: the hit is not used
     }
 }

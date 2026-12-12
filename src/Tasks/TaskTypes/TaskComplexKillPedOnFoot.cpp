@@ -994,7 +994,7 @@ CPed* CTaskComplexKillPedGroupOnFoot::ComputeNearestLivingGroupPed(CPed* ped, ch
     CPed* nearest = 0;
     for (int i = 0; i < 8; i++) {
         CPed* m = members->GetMember(i);
-        if (!m || m == leaderTarget || !m->IsAlive() || !(0.0f < m->m_fHealth) || m == ped || PedsInSameGroup(m, ped))
+        if (!m || m == leaderTarget || !m->IsAlive() || !(m->m_fHealth > 0.0f) || m == ped || PedsInSameGroup(m, ped))
             continue;
         CVector* mp = EntityPos(m);
         CVector* pp = ped->Func_4701d0();
@@ -1182,7 +1182,7 @@ bool CTaskSimpleFight::ProcessPed(CPed* p) {
                                 StartMove(ped, 3);
                         } else if (mv == 4) {
                             if (m_nComboSet == 0xc && ped->IsPlayer()) {
-                                attack_anim->SetCurrentTime((float)(cb->rangeA[combo_move] - 0.01));
+                                attack_anim->SetCurrentTime((float)(cb->rangeA[combo_move] - 0.01f));
                             } else {
                                 m_nComboSet = PickCombo(ped, (unsigned char)field_26);
                                 if (ped->IsPlayer())
@@ -1470,7 +1470,7 @@ bool CTaskSimpleUseGun::ProcessPed(CPed* p) {
                         ang = (ang - TWO_PI);
                     else if (ang < -PI)
                         ang = (ang + TWO_PI);
-                    if ((float)(2.0071287f - (double)(int)lowTarget * 0.6981317f) < ang || ang < (float)((double)(int)lowTarget * 0.6981317f - 2.268928f))
+                    if ((float)(2.0071287f - (double)(int)lowTarget * 0.69813174f) < ang || ang < (float)((double)(int)lowTarget * 0.69813174f - 2.268928f))
                         field_e = 1;
                     CVector up = ((CPlaceable*)ped)->GetUp();
                     float dot = DotProduct(v, up);
@@ -1617,7 +1617,7 @@ bool CTaskSimpleGangDriveBy::ProcessPed(CPed* p) {
     }
     if (m_nLastCommand != 0 && m_nLastCommand < 4 && m_pAnimAssoc) {
         CAnimBlendAssociation* an = m_pAnimAssoc;
-        if (0.5f < an->blendAmount || (0.0f < an->blendDelta && !(an->flags & 1)))
+        if (0.5f < an->blendAmount || (an->blendDelta > 0.0f && !(an->flags & 1)))
             Func_648fd0(ped);
     }
     unsigned short t = m_nAttackTimer;
@@ -1688,7 +1688,7 @@ bool CTaskSimpleStealthKill::ProcessPed(CPed* p) {
         float dist = sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
         dist = (float)(dist - 1.0);
         if (fabsf(dist) > 0.02f) {
-            float lim = (float)(gTimeStep * 0.05);
+            float lim = (float)(gTimeStep * 0.05f);
             ped->m_fAnimMovingShiftLocalX = 0.0f;
             ped->m_fAnimMovingShiftLocalY = dist <= lim ? dist : lim;
         }
@@ -2062,7 +2062,7 @@ void CTaskSimpleFight::StartMove(CPed* ped, char move) {
             if (!stance_anim) {
                 stance_anim = CAnimManager::BlendAnimation(ped->m_rwObject, ((int(*)[0x22])&gMeleeCombos)[c - 4][0], 0xdf, 8.0f);
                 stance_anim->SetDeleteCallback(Func_63d4c0, this);
-            } else if (!(1.0f <= stance_anim->blendAmount) && !(0.0f < stance_anim->blendDelta)) {
+            } else if (!(1.0f <= stance_anim->blendAmount) && !(stance_anim->blendDelta > 0.0f)) {
                 stance_anim = CAnimManager::BlendAnimation(ped->m_rwObject, ((int(*)[0x22])&gMeleeCombos)[c - 4][0], 0xdf, 8.0f);
             }
             if (ped->IsPlayer()) {
@@ -2440,9 +2440,9 @@ int CTaskSimpleFightingControl::CalcMoveCommand(CPed* ped) {
     if (target->m_type == 3) {
         bool rare = (rand() & 0xf) == 0;
         float x = dist - m_maxAttackRange;
-        if (0.12 < x)
+        if (0.1f < x)
             return 3;
-        if (x > -0.12)
+        if (x > -0.1f)
             return rare ? 7 : -1;
         if (x < 0.800000011920929)
             return rare ? 9 : -1;

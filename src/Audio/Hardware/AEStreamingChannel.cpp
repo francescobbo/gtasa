@@ -413,17 +413,16 @@ int CAEStreamingChannel::PrepareStream(CAEStreamingDecoder* decoder, unsigned ch
     m_bLoopTrack = trackFlags & 1;
     m_pDecoder = decoder;
     void* lockedData;
-    DWORD lockedBytes;
-    if (m_pBuffer->Lock(0, 0, &lockedData, &lockedBytes, 0, 0, DSBLOCK_ENTIREBUFFER) >= 0) {
-        unsigned bytesRead = FillBuffer(lockedData, lockedBytes);
-        if (bytesRead != lockedBytes) {
-            memset((char*)lockedData + bytesRead, 0, lockedBytes - bytesRead);
+    if (m_pBuffer->Lock(0, 0, &lockedData, (DWORD*)&stopCurrent, 0, 0, DSBLOCK_ENTIREBUFFER) >= 0) {
+        unsigned bytesRead = FillBuffer(lockedData, (unsigned)stopCurrent);
+        if (bytesRead != (unsigned)stopCurrent) {
+            memset((char*)lockedData + bytesRead, 0, (unsigned)stopCurrent - bytesRead);
             m_bNeedToFinish = 1;
         } else
             m_bNeedToFinish = 0;
-        for (unsigned wordIndex = 0; wordIndex < lockedBytes >> 2; wordIndex++)
+        for (unsigned wordIndex = 0; wordIndex < (unsigned)stopCurrent >> 2; wordIndex++)
             ((unsigned*)lockedData)[wordIndex] |= 0x10001;
-        m_pBuffer->Unlock(lockedData, lockedBytes, 0, 0);
+        m_pBuffer->Unlock(lockedData, (unsigned)stopCurrent, 0, 0);
     }
     if (m_nState != STREAM_STATE_PLAYING && m_nState != STREAM_STATE_PLAY_REQUESTED)
         m_nState = STREAM_STATE_READY;

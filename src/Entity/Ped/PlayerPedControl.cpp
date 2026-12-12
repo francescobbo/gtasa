@@ -161,12 +161,12 @@ void CPlayerPed::Func_627780() {
         }
         if (moveState == 7 && a5)
             moveState = 1;
-        if (sprint && !(moveState == 7 && pd->m_fMoveBlendRatio >= 0.4)) {
+        if (sprint && !(moveState == 7 && pd->m_fMoveBlendRatio >= 0.4f)) {
             if (sprint->blendAmount == 1.0f) {
                 sprint->flags |= 4;
                 sprint->blendDelta = -1000.0f;
-            } else if (sprint->blendDelta >= 1.0f || sprint->blendAmount >= 0.8) {
-                if (pd->m_fMoveBlendRatio < 0.4) {
+            } else if (sprint->blendDelta >= 1.0f || sprint->blendAmount >= 0.8f) {
+                if (pd->m_fMoveBlendRatio < 0.4f) {
                     // sprint stops: the stop anim 6 (first half of the sprint cycle) or 7
                     int stopId = sprint->currentTime / sprint->hier->totalTime < 0.5 ? 6 : 7;
                     CAnimBlendAssociation* stop = CAnimManager::AddAnimation(clump, 0, stopId);
@@ -1099,9 +1099,9 @@ void CPlayerPed::ProcessControl() {
         if (in->GetTaskUseGun())
             fire = ((CTaskSimpleUseGun*)in->GetTaskUseGun())->field_2c;
         if (fire && fire->currentTime - fire->timeStep < info->m_fAnimLoopEnd) {
-            if (m_playerData->m_fGunSpinSpeed < 0.45) {
-                m_playerData->m_fGunSpinSpeed = (float)(gTimeStep * 0.025 + m_playerData->m_fGunSpinSpeed);
-                if (m_playerData->m_fGunSpinSpeed > 0.45)
+            if (m_playerData->m_fGunSpinSpeed < 0.45f) {
+                m_playerData->m_fGunSpinSpeed = (float)(gTimeStep * 0.025f + m_playerData->m_fGunSpinSpeed);
+                if (m_playerData->m_fGunSpinSpeed > 0.45f)
                     m_playerData->m_fGunSpinSpeed = 0.45f;
             }
             if (pad->GetWeapon(this) && m_weapons[m_currentWeaponSlot].total > 0 &&
@@ -1110,7 +1110,7 @@ void CPlayerPed::ProcessControl() {
             else
                 m_weaponAudio.Func_4f1c70(0x97);
         } else if (m_playerData->m_fGunSpinSpeed > 0.0f) {
-            m_playerData->m_fGunSpinSpeed = (float)(m_playerData->m_fGunSpinSpeed - gTimeStep * 0.003);
+            m_playerData->m_fGunSpinSpeed = (float)(m_playerData->m_fGunSpinSpeed - gTimeStep * 0.003f);
             if (m_playerData->m_fGunSpinSpeed < 0.0f)
                 m_playerData->m_fGunSpinSpeed = 0.0f;
         }
@@ -1302,7 +1302,7 @@ void CPlayerPed::ProcessControl() {
         float my = this->m_vecMoveSpeed.y;
         float sp = sqrtf(mx * mx + my * my);
         pd = m_playerData;
-        if (sp < 0.1) {
+        if (sp < 0.1f) {
             unsigned t = pd->m_nStandStillTimer;
             if (!t)
                 pd->m_nStandStillTimer = gTimeMs + 500;
@@ -1373,7 +1373,7 @@ void CPlayerPed::ProcessControl() {
             }
         }
     }
-    if (!(m_nPedFlags & 0x100) && self->GetTotalLighting() <= 0.05 && !Func_440df0())
+    if (!(m_nPedFlags & 0x100) && self->GetTotalLighting() <= 0.05f && !Func_440df0())
         Say(0x152, 0, 1.0f, 0, 0, 0);
 }
 

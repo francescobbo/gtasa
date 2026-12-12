@@ -189,9 +189,9 @@ CTask* CTaskComplexEnterCar::CreateSubTask(int type, CPed* ped) {
                 }
             }
             if (ped->IsPlayer() && !(ped->m_nPedFlags & 0x100) && m_Car && (intptr_t)m_Car->m_driver && !flag_10_1) {
-                if (0.0f <= m_CruiseSpeed)
+                if (m_CruiseSpeed >= 0.0f)
                     m_Car->m_autoPilot.m_nCruiseSpeed = (char)(int)m_CruiseSpeed;
-            } else if (!ped->IsPlayer() && (ped->m_nPedFlags & 0x100) && m_Car && 0.0f <= m_CruiseSpeed)
+            } else if (!ped->IsPlayer() && (ped->m_nPedFlags & 0x100) && m_Car && m_CruiseSpeed >= 0.0f)
                 m_Car->m_autoPilot.m_nCruiseSpeed = (char)(int)m_CruiseSpeed;
             break;
         }
@@ -327,7 +327,7 @@ CTask* CTaskComplexEnterCar::CreateNextSubTask(CPed* p) {
                 return CreateNextSubTask_AfterSimpleCarAlign(ped);
             return CreateSubTask(0x321, ped);
         case 0x323:
-            if (m_Car && 0.0f <= m_CruiseSpeed)
+            if (m_Car && m_CruiseSpeed >= 0.0f)
                 m_Car->m_autoPilot.m_nCruiseSpeed = (char)(int)m_CruiseSpeed;
             return CreateSubTask(0xcb, ped);
         case 0x331:
@@ -466,7 +466,7 @@ CTask* CTaskComplexEnterCar::CreateNextSubTask(CPed* p) {
                     Events_6627(m_Car->m_driver)->Add(&ev, 1);
                     CTask* t;
                     CPed* d = m_Car->m_driver;
-                    if (d->IsAlive() && 0.0f < m_Car->m_driver->m_fHealth)
+                    if (d->IsAlive() && m_Car->m_driver->m_fHealth > 0.0f)
                         t = new CTaskComplexLeaveCar(m_Car,
                                                      Func_675820(m_Car, m_Car->m_driver),
                                                      0, 0, 1);
@@ -640,7 +640,7 @@ CTask* CTaskComplexEnterCar::CreateNextSubTask_AfterSimpleCarAlign(CPed* p) {
     veh = m_Car;
     if ((veh->m_typeStatus & 0xf8) == 0x20 && veh->m_nVehicleType == 9) {
         CMatrix* m = veh->m_matrix;
-        if (m->right.z < 0.5f && -0.5f < m->right.z && 0.0f < m->at.z) {
+        if (m->right.z < 0.5f && -0.5f < m->right.z && m->at.z > 0.0f) {
             res = CreateSubTask(0x327, ped);
             ((CBike*)m_Car)->m_bikeFlags |= 8;
         } else

@@ -998,7 +998,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             pos[2] = gScriptParams[3].fParam;
             float heading = (float)(gScriptParams[4].fParam * 3.1415927410125732 / 180.0);
             float speed = gScriptParams[5].fParam;
-            if (!(0.0f <= speed))
+            if (!(speed >= 0.0f))
                 speed = 0.1f;
             CTaskComplexSequence* seq = new CTaskComplexSequence();
             seq->AddTask(new CTaskComplexGoToPointAndStandStill(4, (CVector*)pos, 0.5f, 2.0f, 0, 0));

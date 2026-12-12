@@ -611,7 +611,7 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed* p) {
             CVector* speed = &(*veh)->m_vecMoveSpeed;
             if (speed->Magnitude2D() > 0.7f)
                 ped->Say(0x20, 0, 1.0f, 0, 0, 0);
-            if (speed->Magnitude2D() < 0.1)
+            if (speed->Magnitude2D() < 0.1f)
                 ped->Say(0x27, 0, 1.0f, 0, 0, 0);
             ped->Say(0x29, 0, 1.0f, 0, 0, 0);
         }

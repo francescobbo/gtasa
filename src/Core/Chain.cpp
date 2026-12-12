@@ -1224,7 +1224,7 @@ bool GetRopePoint(intptr_t id, float t, CVector* outPos, CVector* outSpeed) {
         if (gChains[idx].type && gChains[idx].id == id) {
             if (0.0 > t)
                 t = 0.0f;
-            if (t > 0.999)
+            if (t > 0.999f)
                 t = 0.999f;
             float tmp = t * 31.0;
             int seg = (int)tmp;

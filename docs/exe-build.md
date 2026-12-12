@@ -253,6 +253,11 @@ every blob pointer then sees one object in the original layout, and our dynamic 
 the original storage (`pinned_data` in the build stats). The object's static initial value comes from
 the blob (the original's), not from our source.
 
+`python3 -I tools/contribcheck.py src/Audio` audits raw source-data definitions and
+compiler contributions before this replacement. It checks declared type extents,
+padding and pointer relocations, and inventories unmapped generated artifacts.
+See [audio-contributions.md](audio-contributions.md) for coverage limits and reports.
+
 ### Excluded data ranges (zeroed in the blob, their relocations dropped)
 
 | Range | What | Why |

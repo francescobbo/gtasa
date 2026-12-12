@@ -23,10 +23,7 @@ bool BloodOn();        // 0x54d750
 // event 0x68, +0x8c a mode, +0x110 the loop's entity
 // 0x4f86d0
 void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, CEntity* entity, float vol, float speed) {
-    unsigned id = (unsigned short)ev;
-    int sfx, slot, check;
-    // Retail supplies 2.0f on every mission-bank path without an override below.
-    float vol2, a7 = 2.0f, a8;
+    int id = (unsigned short)ev;
     if (id <= 1000) {
         if (id == 1000) {
             DisableHelicoptors();
@@ -45,199 +42,14 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, CEntity*
         case 0x3e9:
             EnableHelicoptors();
             return;
-        case 0x3ea:
-            Func_4f7f30(2, 0x27, 0x40, (unsigned short)ev, pos, entity, 0.0f, 0.79f, 0x23, 1.0f);
-            return;
-        default:
-            return;
-        case 0x3ed:
-        case 0x406:
-        case 0x47f:
-            PlayMissionBankSound(ev, pos, entity, 1, 2, 0, 0.0f, 2.0f, 1.0f);
-            return;
-        case 0x3ee:
-            AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(0x3ed, this);
-            return;
-        case 0x3ef:
-            a8 = 1.0f;
-            slot = 2;
-            sfx = 0;
-            goto play2;
-        case 0x3f0:
-            AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(0x3ef, this);
-            return;
-        case 0x3f1:
-        case 0x474:
-        case 0x47c:
-            Func_4f7f30(2, 0x27, RandomTrackIndex(0x14, 0x1c), (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 1.0f);
-            return;
-        case 0x3f2:
-            PlayMissionBankSound(ev, pos, entity, RandomTrackIndex(0, 2), 3, 0, 0.0f, 2.0f, 1.0f);
-            return;
-        case 0x3f3:
-        case 0x43f:
-            PlayMissionBankSound(ev, pos, entity, 3, 3, 0, 0.0f, 2.0f, 1.0f);
-            return;
-        case 0x3f4:
-            if (AESoundManager.AreSoundsOfThisEventPlayingForThisEntity((short)ev, this))
-                return;
-        case 0x416:
-        case 0x42f:
-            a8 = 1.0f;
-            vol2 = 0.0f;
-            check = 0;
-            slot = 3;
-            sfx = 4;
-            a7 = 2.0f;
-            break;
-        case 0x3f6:
-            a8 = 1.0f;
-            slot = 3;
-            sfx = 10;
-            goto play2;
-        case 0x3f8:
-            PlayMissionBankSound(ev, pos, entity, 8, 3, 0, 0.0f, 2.0f, 1.0f);
-            return;
-        case 0x3f9:
-            a8 = 1.0f;
-            vol2 = 0.0f;
-            check = 0;
-            slot = 3;
-            sfx = RandomTrackIndex(3, 5);
-            break;
-        case 0x3fa:
-        case 0x45d:
-            a8 = 1.0f;
-            slot = 3;
-            sfx = 7;
-            goto play2;
-        case 0x3fb:
-            if (!AEAudioHardware.IsSoundBankLoaded(0x2c, 0x28)) {
-                if (AESoundManager.AreSoundsPlayingInBankSlot(0x28))
-                    AESoundManager.CancelSoundsInBankSlot(0x28, 0);
-                AEAudioHardware.LoadSoundBank(0x2c, 0x28);
-            }
-            this->m_Crane = (void*)entity;
-            field_7d = 1;
-            return;
-        case 0x3fc:
-            if (!field_7d ||AESoundManager.AreSoundsOfThisEventPlayingForThisEntityAndPhysical((short)ev, this, entity))
-                return;
-            Func_4f7f30(0x28, 0x2c, 1, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 2.5f);
-            return;
-        case 0x3fd:
-            if (!field_7d)
-                return;
-            if (!entity)
-                AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(0x3fc, this);
-            else
-                AESoundManager.CancelSoundsOfThisEventPlayingForThisEntityAndPhysical(0x3fc, this, entity);
-            Func_4f7f30(0x28, 0x2c, 2, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 2.5f);
-            return;
-        case 0x3fe:
-            if (!field_7d)
-                return;
-            AESoundManager.CancelSoundsInBankSlot(0x28, 1);
-            Func_4f7f30(0x28, 0x2c, 3, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 2.5f);
-            this->m_Crane = 0;
-            field_7d = 0;
-            return;
-        case 0x401:
-            a8 = 1.0f;
-            slot = 3;
-            sfx = 1;
-            goto play2;
-        case 0x402:
-        case 0x441:
-            a8 = 1.0f;
-            vol2 = 0.0f;
-            check = 0;
-            slot = 3;
-            sfx = 0;
-            break;
-        case 0x403:
-            Func_4f7f30(2, 0x27, 0x13, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0x46, 1.0f);
-            return;
-        case 0x404:
-            if (!AEAudioHardware.IsSoundBankLoaded(0xf2, 0x1c)) {
-                if (!AEAudioHardware.IsSoundBankLoaded(0x159, 0x1c))
-                    return;
-                PlayMissionBankSound(ev, pos, entity, 3, 2, 0, 0.0f, 2.0f, 1.0f);
-                return;
-            }
-        case 0x44e:
-        case 0x456:
-        case 0x465:
-        case 0x480:
-            a8 = 1.0f;
-            vol2 = 0.0f;
-            check = 0;
-            slot = 2;
-            sfx = 0;
-            a7 = 2.0f;
-            break;
-        case 0x407:
-            PlayMissionBankSound(ev, pos, entity, RandomTrackIndex(2, 6), 3, 0, 0.0f, 2.0f, 1.0f);
-            return;
-        case 0x408:
-        case 0x42a:
-        case 0x432:
-        case 0x442:
-        case 0x461:
-            a8 = 1.0f;
-            vol2 = 0.0f;
-            check = 0;
-            slot = 3;
-            sfx = 1;
-            break;
-        case 0x409:
-        case 0x490:
-            a8 = 1.0f;
-            slot = 3;
-            sfx = 0;
-            goto play2;
-        case 0x40a:
-            if (!entity)
-                AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(0x409, this);
-            else
-                AESoundManager.CancelSoundsOfThisEventPlayingForThisEntityAndPhysical(0x409, this, entity);
-            return;
-        case 0x40b:
-        case 0x481:
-            a8 = 1.0f;
-            if (entity)
-                pos = entity->m_matrix ? &entity->m_matrix->pos.x : &entity->m_placement.x;
-            goto door;
-        case 0x40c:
-        case 0x482:
-            if (!entity) {
-                m_door.AddAudioEvent_4e7310(0xa0, (CVector*)pos, 0.0f, 1.0f);
-                return;
-            }
-            goto doorEntity;
-        case 0x40f:
-            a8 = 1.0f;
-            check = 0;
-            a7 = 1.0f;
-            vol2 = 0.0f;
-            sfx = 0x41;
-            goto play5;
-        case 0x411:
-            a8 = 1.0f;
-            vol2 = 0.0f;
-            check = 0;
-            slot = 3;
-            sfx = 8;
-            break;
         case 0x412:
         case 0x48f:
             PlayMissionBankSound(ev, pos, entity, 0, 3, 1, 0.0f, 2.0f, 1.0f);
             this->m_LastMiniGameLoopTriggerTimeMs = gTimeMs;
             return;
         case 0x413:
-            check = 1;
-            slot = 3;
-            goto play1;
+            PlayMissionBankSound(ev, pos, entity, 2, 3, 1, 0.0f, 2.0f, 1.0f);
+            return;
         case 0x414:
             PlayMissionBankSound(ev, pos, entity, 1, 3, 1, 0.0f, 2.0f, 1.0f);
             return;
@@ -252,55 +64,19 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, CEntity*
             PlayMissionBankSound(ev, pos, entity, 7, 3, 1, 0.0f, 2.0f, 1.0f);
             return;
         case 0x419:
-            a8 = 1.0f;
-            vol2 = 0.0f;
-            check = 1;
-            slot = 3;
-            sfx = 6;
-            break;
+            PlayMissionBankSound(ev, pos, entity, 6, 3, 1, 0.0f, 2.0f, 1.0f);
+            return;
         case 0x41a:
             PlayMissionBankSound(ev, pos, entity, 9, 3, 1, 0.0f, 2.0f, 1.0f);
             return;
         case 0x41b:
             PlayMissionBankSound(ev, pos, entity, 10, 3, 1, 0.0f, 2.0f, 1.0f);
             return;
-        case 0x41c:
-        case 0x41e:
-            AudioEngine.ReportFrontendAudioEvent(0x28, 0.0f, 1.0f);
+        case 0x411:
+            PlayMissionBankSound(ev, pos, entity, 8, 3, 0, 0.0f, 2.0f, 1.0f);
             return;
-        case 0x41d:
-        case 0x41f:
-            AudioEngine.ReportFrontendAudioEvent(0xe, 0.0f, 1.0f);
-            return;
-        case 0x420:
-            AudioEngine.ReportFrontendAudioEvent(0x2c, 0.0f, 1.0f);
-            return;
-        case 0x421:
-            AudioEngine.ReportFrontendAudioEvent(0x2d, 0.0f, 1.0f);
-            return;
-        case 0x422:
-        case 0x472:
-        case 0x47d:
-            a8 = 1.0f;
-            goto frontend2b;
-        case 0x423:
-            a8 = 1.0f;
-            goto play3;
-        case 0x424:
-        case 0x45b:
-        case 0x494:
-            PlayMissionBankSound(ev, pos, entity, 2, 3, 0, 0.0f, 2.0f, 1.0f);
-            return;
-        case 0x425:
-        case 0x45c:
-            a8 = 1.0f;
-            vol2 = 0.0f;
-            check = 0;
-            slot = 3;
-            sfx = 3;
-            break;
-        case 0x426:
-            AEAmbienceTrackManager.PlaySpecialMissionAmbienceTrack(0x99);
+        case 0x42c:
+            AEAmbienceTrackManager.PlaySpecialMissionAmbienceTrack(0x96);
             return;
         case 0x427:
         case 0x42d:
@@ -313,6 +89,18 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, CEntity*
         case 0x4a4:
             AEAmbienceTrackManager.StopSpecialMissionAmbienceTrack();
             return;
+        case 0x423:
+            PlayMissionBankSound(ev, pos, entity, 5, 3, 0, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x424:
+        case 0x45b:
+        case 0x494:
+            PlayMissionBankSound(ev, pos, entity, 2, 3, 0, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x425:
+        case 0x45c:
+            PlayMissionBankSound(ev, pos, entity, 3, 3, 0, 0.0f, 2.0f, 1.0f);
+            return;
         case 0x428:
             PlayMissionBankSound(ev, pos, entity, 6, 3, 0, 0.0f, 2.0f, 1.0f);
             return;
@@ -320,11 +108,34 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, CEntity*
         case 0x460:
             PlayMissionBankSound(ev, pos, entity, 0, 3, 0, 0.0f, 2.0f, 1.0f);
             return;
+        case 0x408:
+        case 0x42a:
+        case 0x432:
+        case 0x442:
+        case 0x461:
+            PlayMissionBankSound(ev, pos, entity, 1, 3, 0, 0.0f, 2.0f, 1.0f);
+            return;
         case 0x42b:
             PlayMissionBankSound(ev, pos, entity, 4, 3, 1, 0.0f, 2.0f, 1.0f);
             return;
-        case 0x42c:
-            AEAmbienceTrackManager.PlaySpecialMissionAmbienceTrack(0x96);
+        case 0x426:
+            AEAmbienceTrackManager.PlaySpecialMissionAmbienceTrack(0x99);
+            return;
+        case 0x462:
+            PlayMissionBankSound(ev, pos, entity, 2, 3, 1, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x463:
+        case 0x49b:
+            PlayMissionBankSound(ev, pos, entity, 4, 3, 0, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x464:
+            PlayMissionBankSound(ev, pos, entity, 5, 3, 1, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x486:
+            PlayMissionBankSound(ev, pos, entity, 3, 3, 0, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x476:
+            AEAmbienceTrackManager.PlaySpecialMissionAmbienceTrack(0xa0);
             return;
         case 0x42e:
             PlayMissionBankSound(ev, pos, entity, 6, 3, 0, 0.0f, 2.0f, 1.0f);
@@ -337,60 +148,77 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, CEntity*
             PlayMissionBankSound(ev, pos, entity, 5, 3, 0, 0.0f, 2.0f, 1.0f);
             return;
         case 0x433:
-            a8 = 0.79f;
-            goto play4;
-        case 0x434:
-            AEAmbienceTrackManager.PlaySpecialMissionAmbienceTrack(0x8d);
+            PlayMissionBankSound(ev, pos, entity, 1, 3, 0, 0.0f, 2.0f, 0.79f);
             return;
         case 0x436:
             PlayMissionBankSound(ev, pos, entity, 3, 3, 1, 0.0f, 2.0f, 1.0f);
             return;
-        case 0x437:
-            check = 1;
-            slot = 2;
-            a7 = 3.0f;
-        play1:
-            a8 = 1.0f;
-            vol2 = 0.0f;
-            sfx = 2;
-            break;
-        case 0x438:
-            PlayMissionBankSound(ev, pos, entity, 1, 2, 1, 0.0f, 3.0f, 1.0f);
+        case 0x434:
+            AEAmbienceTrackManager.PlaySpecialMissionAmbienceTrack(0x8d);
             return;
-        case 0x439:
-            PlayMissionBankSound(ev, pos, entity, 3, 2, 1, 0.0f, 3.0f, 1.0f);
-            a7 = 3.0f;
-            goto pair2;
-        case 0x43a:
-            AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(0x439, this);
-            PlayMissionBankSound(ev, pos, entity, 4, 2, 1, 0.0f, 3.0f, 1.0f);
+        case 0x492:
+            PlayMissionBankSound(ev, pos, entity, 6, 3, 0, 0.0f, 2.0f, 1.0f);
             return;
-        case 0x43b:
-            AudioEngine.ReportFrontendAudioEvent(1, 0.0f, 1.0f);
+        case 0x493:
+            PlayMissionBankSound(ev, pos, entity, 1, 3, 0, 0.0f, 2.0f, 1.0f);
             return;
-        case 0x43c:
-            AudioEngine.ReportFrontendAudioEvent(2, 0.0f, 1.0f);
+        case 0x495:
+            PlayMissionBankSound(ev, pos, entity, 5, 3, 0, 0.0f, 2.0f, 0.67f);
             return;
-        case 0x43d:
-            AudioEngine.ReportFrontendAudioEvent(4, 0.0f, 1.0f);
+        case 0x496:
+            PlayMissionBankSound(ev, pos, entity, 5, 3, 0, 0.0f, 2.0f, 0.79f);
             return;
-        case 0x43e:
-            PlayMissionBankSound(ev, pos, entity, 0, 3, 0, 0.0f, 2.0f, 1.0f);
+        case 0x498:
+            PlayMissionBankSound(ev, pos, entity, 8, 3, 1, 0.0f, 2.0f, 0.38f);
+            return;
+        case 0x499:
+            PlayMissionBankSound(ev, pos, entity, 0, 3, 1, 0.0f, 2.0f, 1.0f);
             this->m_LastMiniGameLoopTriggerTimeMs = gTimeMs;
-            field_7c = 0;
             return;
-        case 0x440:
+        case 0x49c:
+            PlayMissionBankSound(ev, pos, entity, 7, 3, 0, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x49d:
+            AEAmbienceTrackManager.PlaySpecialMissionAmbienceTrack(0xac);
+            return;
+        case 0x40b:
+        case 0x481:
+            if (entity)
+                pos = entity->m_matrix ? &entity->m_matrix->pos.x : &entity->m_placement.x;
+            m_door.AddAudioEvent_4e7310(0x9f, (CVector*)pos, 0.0f, 1.0f);
+            return;
+        case 0x40c:
+        case 0x482:
+            if (!entity) {
+                m_door.AddAudioEvent_4e7310(0xa0, (CVector*)pos, 0.0f, 1.0f);
+                return;
+            }
+            m_door.AddAudioEvent_4e7310(0xa0, (entity->m_matrix ? &entity->m_matrix->pos : (CVector*)&entity->m_placement), 0.0f, 1.0f);
+            return;
+        case 0x485:
             if (!entity)
-                AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(0x441, this);
-            else
-                AESoundManager.CancelSoundsOfThisEventPlayingForThisEntityAndPhysical(0x441, this, entity);
-            PlayMissionBankSound(ev, pos, entity, 2, 3, 0, 0.0f, 2.0f, 1.0f);
+                return;
+            AudioEngine.ReportWeaponEvent(0x91, 0x1f, entity);
             return;
-        case 0x447:
-            Func_4f7f30(2, 0x27, 0x41, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0x10, 1.0f);
+        case 0x46c:
+            if (entity) {
+                AudioEngine.ReportWeaponEvent(0x91, 0x2b, entity);
+                return;
+            }
+            entity = 0;
+            Func_4f7f30(5, 0x8f, 0x2d, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 1.0f);
             return;
-        case 0x449:
-            AEAmbienceTrackManager.PlaySpecialMissionAmbienceTrack(0x91);
+        case 0x487:
+            if (entity)
+                pos = entity->m_matrix ? &entity->m_matrix->pos.x : &entity->m_placement.x;
+            m_explosion.AddAudioEvent_4e76c0(0x81, (CVector*)pos, 0.0f);
+            return;
+        case 0x46b:
+            Func_4f7f30(2, 0x27, 0x21, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 1.0f);
+            Func_4f7f30(2, 0x27, 0x32, (unsigned short)ev, pos, entity, 0.0f, 0.79f, 0x16, 1.0f);
+            return;
+        case 0x479:
+            Func_4f7f30(2, 0x27, 0x13, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0x41, 1.0f);
             return;
         case 0x44c:
             if (!this->field_7e)
@@ -406,24 +234,92 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, CEntity*
                 Func_4f7f30(2, 0x27, 0x45, (unsigned short)ev, pos, entity, 0.0f, 0.94f, 0x21, 1.0f);
             this->field_7e = (char)((this->field_7e + 1) % 2);
             return;
+        case 0x46a:
+            Func_4f7f30(5, 0x8f, 0x3a, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 1.0f);
+            Func_4f7f30(5, 0x8f, 0x28, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 1.0f);
+            return;
+        case 0x46f:
+            Func_4f7f30(5, 0x8f, 0x22, (unsigned short)ev, pos, entity, 5.0f, 1.0f, 0, 1.0f);
+            Func_4f7f30(5, 0x8f, 0x28, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 1.0f);
+            return;
+        case 0x470:
+            Func_4f7f30(5, 0x8f, 0x52, (unsigned short)ev, pos, entity, -3.0f, 1.0f, 0, 1.0f);
+            return;
+        case 0x3f1:
+        case 0x474:
+        case 0x47c:
+            Func_4f7f30(2, 0x27, RandomTrackIndex(0x14, 0x1c), (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 1.0f);
+            return;
+        case 0x4a5:
+            if (!BloodOn() || !entity || (entity->m_typeStatus & 7) != 3)
+                return;
+            ((CPed*)entity)->m_audio.Func_4ed9e0(0x77, 0.0f, 1.0f, entity, 0, 0, 0);
+            return;
+        case 0x468:
+            PlayMissionBankSound(ev, pos, entity, 2, 2, 0, 0.0f, 2.0f, 1.0f);
+            PlayMissionBankSound(ev, pos, entity, 0, 2, 0, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x469:
+            if (!entity)
+                AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(0x468, this);
+            else
+                AESoundManager.CancelSoundsOfThisEventPlayingForThisEntityAndPhysical(0x468, this, entity);
+            PlayMissionBankSound(ev, pos, entity, 3, 2, 0, 0.0f, 2.0f, 1.0f);
+            return;
         case 0x44f:
         case 0x450:
         case 0x457:
         case 0x489:
-            a8 = 1.0f;
-            slot = 2;
-            sfx = 1;
-            goto play2;
-        case 0x453:
-            if (!AEAudioHardware.IsSoundBankLoaded(0xa7, 0x1c)) {
-                if (!AEAudioHardware.IsSoundBankLoaded(0x159, 0x1c))
-                    return;
-                PlayMissionBankSound(ev, pos, entity, 4, 2, 0, 0.0f, 2.0f, 1.0f);
-                return;
-            }
-            sfx = 3;
-            a7 = 2.0f;
-            goto pair3;
+            PlayMissionBankSound(ev, pos, entity, 1, 2, 0, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x48a:
+            if (!entity)
+                AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(0x489, this);
+            else
+                AESoundManager.CancelSoundsOfThisEventPlayingForThisEntityAndPhysical(0x489, this, entity);
+            return;
+        case 0x3f3:
+        case 0x43f:
+            PlayMissionBankSound(ev, pos, entity, 3, 3, 0, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x402:
+        case 0x441:
+            PlayMissionBankSound(ev, pos, entity, 0, 3, 0, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x440:
+            if (!entity)
+                AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(0x441, this);
+            else
+                AESoundManager.CancelSoundsOfThisEventPlayingForThisEntityAndPhysical(0x441, this, entity);
+            PlayMissionBankSound(ev, pos, entity, 2, 3, 0, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x43b:
+            AudioEngine.ReportFrontendAudioEvent(1, 0.0f, 1.0f);
+            return;
+        case 0x43c:
+            AudioEngine.ReportFrontendAudioEvent(2, 0.0f, 1.0f);
+            return;
+        case 0x43d:
+            AudioEngine.ReportFrontendAudioEvent(4, 0.0f, 1.0f);
+            return;
+        case 0x43e:
+            PlayMissionBankSound(ev, pos, entity, 0, 3, 0, 0.0f, 2.0f, 1.0f);
+            this->m_LastMiniGameLoopTriggerTimeMs = gTimeMs;
+            field_7c = 0;
+            return;
+        case 0x3f6:
+            PlayMissionBankSound(ev, pos, entity, 10, 3, 0, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x3f8:
+            PlayMissionBankSound(ev, pos, entity, 8, 3, 0, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x3f9:
+            PlayMissionBankSound(ev, pos, entity, RandomTrackIndex(3, 5), 3, 0, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x3fa:
+        case 0x45d:
+            PlayMissionBankSound(ev, pos, entity, 7, 3, 0, 0.0f, 2.0f, 1.0f);
+            return;
         case 0x454:
             PlayMissionBankSound(ev, pos, entity, 1, 2, 0, 0.0f, 2.0f, 1.0f);
             PlayMissionBankSound(ev, pos, entity, 0, 2, 0, 0.0f, 2.0f, 1.0f);
@@ -432,10 +328,104 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, CEntity*
             AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(0x454, this);
         case 0x405:
         case 0x451:
-            check = 0;
-            slot = 2;
-            a7 = 2.0f;
-            goto play1;
+            PlayMissionBankSound(ev, pos, entity, 2, 2, 0, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x3f2:
+            PlayMissionBankSound(ev, pos, entity, RandomTrackIndex(0, 2), 3, 0, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x3f4:
+            if (AESoundManager.AreSoundsOfThisEventPlayingForThisEntity((short)ev, this))
+                return;
+        case 0x416:
+        case 0x42f:
+            PlayMissionBankSound(ev, pos, entity, 4, 3, 0, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x3ef:
+            PlayMissionBankSound(ev, pos, entity, 0, 2, 0, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x3f0:
+            AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(0x3ef, this);
+            return;
+        case 0x3ed:
+        case 0x406:
+        case 0x47f:
+            PlayMissionBankSound(ev, pos, entity, 1, 2, 0, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x3ee:
+            AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(0x3ed, this);
+            return;
+        case 0x453:
+            if (!AEAudioHardware.IsSoundBankLoaded(0xa7, 0x1c)) {
+                if (!AEAudioHardware.IsSoundBankLoaded(0x159, 0x1c))
+                    return;
+                PlayMissionBankSound(ev, pos, entity, 4, 2, 0, 0.0f, 2.0f, 1.0f);
+                return;
+            }
+            PlayMissionBankSound(ev, pos, entity, 3, 2, 0, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x40f:
+            Func_4f7f30(5, 0x8f, 0x41, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 1.0f);
+            return;
+        case 0x48c: {
+            CVector v;
+            v = CVector(-1.0f, 0.0f, 0.0f);
+            PlayMissionBankSound(ev, &v.x, 0, 0, 3, 0, 0.0f, 2.0f, 1.0f);
+            v = CVector(1.0f, 0.0f, 0.0f);
+            PlayMissionBankSound(ev, &v.x, 0, 1, 3, 0, 0.0f, 2.0f, 1.0f);
+            return;
+        }
+        case 0x48d:
+            if (entity)
+                pos = entity->m_matrix ? &entity->m_matrix->pos.x : &entity->m_placement.x;
+            m_door.AddAudioEvent_4e7310(0x9f, (CVector*)pos, 0.0f, 0.79f);
+            return;
+        case 0x48e:
+            if (!entity) {
+                m_door.AddAudioEvent_4e7310(0xa0, (CVector*)pos, 0.0f, 1.0f);
+                return;
+            }
+            m_door.AddAudioEvent_4e7310(0xa0, (entity->m_matrix ? &entity->m_matrix->pos : (CVector*)&entity->m_placement), 0.0f, 1.0f);
+            return;
+        case 0x48b:
+            Func_4f7f30(0x29, 0, 0, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 1.0f);
+            return;
+        case 0x447:
+            Func_4f7f30(2, 0x27, 0x41, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0x10, 1.0f);
+            return;
+        case 0x3fb:
+            if (!AEAudioHardware.IsSoundBankLoaded(0x2c, 0x28)) {
+                if (AESoundManager.AreSoundsPlayingInBankSlot(0x28))
+                    AESoundManager.CancelSoundsInBankSlot(0x28, 0);
+                AEAudioHardware.LoadSoundBank(0x2c, 0x28);
+            }
+            this->m_Crane = (void*)entity;
+            field_7d = 1;
+            return;
+        case 0x3fe:
+            if (!field_7d)
+                return;
+            AESoundManager.CancelSoundsInBankSlot(0x28, 1);
+            Func_4f7f30(0x28, 0x2c, 3, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 2.5f);
+            this->m_Crane = 0;
+            field_7d = 0;
+            return;
+        case 0x3fc:
+            if (!field_7d ||AESoundManager.AreSoundsOfThisEventPlayingForThisEntityAndPhysical((short)ev, this, entity))
+                return;
+            Func_4f7f30(0x28, 0x2c, 1, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 2.5f);
+            return;
+        case 0x3fd:
+            if (!field_7d)
+                return;
+            if (!entity)
+                AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(0x3fc, this);
+            else
+                AESoundManager.CancelSoundsOfThisEventPlayingForThisEntityAndPhysical(0x3fc, this, entity);
+            Func_4f7f30(0x28, 0x2c, 2, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 2.5f);
+            return;
+        case 0x403:
+            Func_4f7f30(2, 0x27, 0x13, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0x46, 1.0f);
+            return;
         case 0x459:
             PlayMissionBankSound(ev, pos, entity, 0, 3, 1, -18.0f, 2.0f, 1.0f);
             this->field_8c = 1.0f;
@@ -448,108 +438,75 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, CEntity*
             PlayMissionBankSound(ev, pos, entity, 1, 3, 1, -18.0f, 2.0f, 1.0f);
             this->field_8c = 1.0f;
             return;
-        case 0x462:
-            PlayMissionBankSound(ev, pos, entity, 2, 3, 1, 0.0f, 2.0f, 1.0f);
-            return;
-        case 0x463:
-        case 0x49b:
-            PlayMissionBankSound(ev, pos, entity, 4, 3, 0, 0.0f, 2.0f, 1.0f);
-            return;
-        case 0x464:
-            a8 = 1.0f;
-            vol2 = 0.0f;
-            check = 1;
-            slot = 3;
-            sfx = 5;
-            break;
-        case 0x466:
-            sfx = 1;
-            goto pair1;
-        case 0x467:
-            AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(0x466, this);
-            PlayMissionBankSound(ev, pos, entity, 2, 2, 0, 0.0f, 2.0f, 1.0f);
-            return;
-        case 0x468:
-            sfx = 2;
-        pair1:
-            PlayMissionBankSound(ev, pos, entity, sfx, 2, 0, 0.0f, 2.0f, 1.0f);
-            a7 = 2.0f;
-        pair2:
-            sfx = 0;
-        pair3:
-            PlayMissionBankSound(ev, pos, entity, sfx, 2, 0, 0.0f, a7, 1.0f);
-            return;
-        case 0x469:
-            if (!entity)
-                AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(0x468, this);
-            else
-                AESoundManager.CancelSoundsOfThisEventPlayingForThisEntityAndPhysical(0x468, this, entity);
-            vol2 = 0.0f;
-            check = 0;
-            slot = 2;
-            sfx = 3;
-            a7 = 2.0f;
-            a8 = 1.0f;
-            break;
-        case 0x46a:
-            Func_4f7f30(5, 0x8f, 0x3a, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 1.0f);
-            a8 = 1.0f;
-            check = 0;
-            a7 = 1.0f;
-            vol2 = 0.0f;
-            sfx = 0x28;
-            goto play5;
-        case 0x46b:
-            Func_4f7f30(2, 0x27, 0x21, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 1.0f);
-            Func_4f7f30(2, 0x27, 0x32, (unsigned short)ev, pos, entity, 0.0f, 0.79f, 0x16, 1.0f);
-            return;
-        case 0x46c:
-            if (entity) {
-                AudioEngine.ReportWeaponEvent(0x91, 0x2b, entity);
+        case 0x404:
+            if (!AEAudioHardware.IsSoundBankLoaded(0xf2, 0x1c)) {
+                if (!AEAudioHardware.IsSoundBankLoaded(0x159, 0x1c))
+                    return;
+                PlayMissionBankSound(ev, pos, entity, 3, 2, 0, 0.0f, 2.0f, 1.0f);
                 return;
             }
-            a8 = 1.0f;
-            check = 0;
-            a7 = 1.0f;
-            vol2 = 0.0f;
-            entity = 0;
-            sfx = 0x2d;
-            goto play5;
-        case 0x46d:
-            AudioEngine.ReportFrontendAudioEvent(0x2e, 0.0f, 1.0f);
-            return;
-        case 0x46e:
-            AudioEngine.ReportFrontendAudioEvent(0x10, 0.0f, 1.0f);
-            return;
-        case 0x46f:
-            Func_4f7f30(5, 0x8f, 0x22, (unsigned short)ev, pos, entity, 5.0f, 1.0f, 0, 1.0f);
-            a8 = 1.0f;
-            check = 0;
-            a7 = 1.0f;
-            vol2 = 0.0f;
-            sfx = 0x28;
-            goto play5;
-        case 0x470:
-            a8 = 1.0f;
-            check = 0;
-            a7 = 1.0f;
-            sfx = 0x52;
-            vol2 = -3.0f;
-            goto play5;
-        case 0x471:
-            a8 = 1.12f;
-            goto frontend2b;
-        case 0x473:
-            a8 = 1.26f;
-        frontend2b:
-            AudioEngine.ReportFrontendAudioEvent(0x2b, 0.0f, a8);
+        case 0x44e:
+        case 0x456:
+        case 0x465:
+        case 0x480:
+            PlayMissionBankSound(ev, pos, entity, 0, 2, 0, 0.0f, 2.0f, 1.0f);
             return;
         case 0x475:
             Func_4f7f30(2, 0x27, RandomTrackIndex(0x14, 0x1c), (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 1.0f);
             Func_4f7f30(2, 0x27, 0x41, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 1.0f);
             return;
-        case 0x476:
-            AEAmbienceTrackManager.PlaySpecialMissionAmbienceTrack(0xa0);
+        case 0x3ea:
+            Func_4f7f30(2, 0x27, 0x40, (unsigned short)ev, pos, entity, 0.0f, 0.79f, 0x23, 1.0f);
+            return;
+        case 0x483:
+            PlayMissionBankSound(ev, pos, entity, 0, 2, 0, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x484:
+            PlayMissionBankSound(ev, pos, entity, 1, 2, 0, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x466:
+            PlayMissionBankSound(ev, pos, entity, 1, 2, 0, 0.0f, 2.0f, 1.0f);
+            PlayMissionBankSound(ev, pos, entity, 0, 2, 0, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x467:
+            AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(0x466, this);
+            PlayMissionBankSound(ev, pos, entity, 2, 2, 0, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x409:
+        case 0x490:
+            PlayMissionBankSound(ev, pos, entity, 0, 3, 0, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x40a:
+            if (!entity)
+                AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(0x409, this);
+            else
+                AESoundManager.CancelSoundsOfThisEventPlayingForThisEntityAndPhysical(0x409, this, entity);
+            return;
+        case 0x407:
+            PlayMissionBankSound(ev, pos, entity, RandomTrackIndex(2, 6), 3, 0, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x47b:
+            if (AESoundManager.AreSoundsOfThisEventPlayingForThisEntity((short)ev, this))
+                return;
+            Func_4f7f30(0x11, 0x4a, 7, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 1.0f);
+            this->m_LastMiniGameLoopTriggerTimeMs = gTimeMs;
+            return;
+        case 0x438:
+            PlayMissionBankSound(ev, pos, entity, 1, 2, 1, 0.0f, 3.0f, 1.0f);
+            return;
+        case 0x437:
+            PlayMissionBankSound(ev, pos, entity, 2, 2, 1, 0.0f, 3.0f, 1.0f);
+            return;
+        case 0x439:
+            PlayMissionBankSound(ev, pos, entity, 3, 2, 1, 0.0f, 3.0f, 1.0f);
+            PlayMissionBankSound(ev, pos, entity, 0, 2, 0, 0.0f, 3.0f, 1.0f);
+            return;
+        case 0x43a:
+            AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(0x439, this);
+            PlayMissionBankSound(ev, pos, entity, 4, 2, 1, 0.0f, 3.0f, 1.0f);
+            return;
+        case 0x401:
+            PlayMissionBankSound(ev, pos, entity, 1, 3, 0, 0.0f, 2.0f, 1.0f);
             return;
         case 0x478:
             if (!entity) {
@@ -558,127 +515,11 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, CEntity*
             }
             AudioEngine.ReportWaterSplash((CPed*)entity, -6.0f, 0);
             return;
-        case 0x479:
-            Func_4f7f30(2, 0x27, 0x13, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0x41, 1.0f);
-            return;
-        case 0x47b:
-            if (AESoundManager.AreSoundsOfThisEventPlayingForThisEntity((short)ev, this))
-                return;
-            Func_4f7f30(0x11, 0x4a, 7, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 1.0f);
-            this->m_LastMiniGameLoopTriggerTimeMs = gTimeMs;
-            return;
-        case 0x47e:
-            AudioEngine.ReportFrontendAudioEvent(7, 0.0f, 1.0f);
-            return;
-        case 0x483:
-            PlayMissionBankSound(ev, pos, entity, 0, 2, 0, 0.0f, 2.0f, 1.0f);
-            return;
-        case 0x484:
-            a8 = 1.0f;
-            vol2 = 0.0f;
-            check = 0;
-            slot = 2;
-            sfx = 1;
-            break;
-        case 0x485:
-            if (!entity)
-                return;
-            AudioEngine.ReportWeaponEvent(0x91, 0x1f, entity);
-            return;
-        case 0x486:
-            PlayMissionBankSound(ev, pos, entity, 3, 3, 0, 0.0f, 2.0f, 1.0f);
-            return;
-        case 0x487:
-            if (entity)
-                pos = entity->m_matrix ? &entity->m_matrix->pos.x : &entity->m_placement.x;
-            m_explosion.AddAudioEvent_4e76c0(0x81, (CVector*)pos, 0.0f);
-            return;
-        case 0x48a:
-            if (!entity)
-                AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(0x489, this);
-            else
-                AESoundManager.CancelSoundsOfThisEventPlayingForThisEntityAndPhysical(0x489, this, entity);
-            return;
-        case 0x48b:
-            Func_4f7f30(0x29, 0, 0, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 1.0f);
-            return;
-        case 0x48c: {
-            CVector v;
-            v.x = -1.0f;
-            v.z = 0.0f;
-            v.y = 0.0f;
-            PlayMissionBankSound(ev, &v.x, 0, 0, 3, 0, 0.0f, 2.0f, 1.0f);
-            v.x = 1.0f;
-            v.y = 0.0f;
-            v.z = 0.0f;
-            PlayMissionBankSound(ev, &v.x, 0, 1, 3, 0, 0.0f, 2.0f, 1.0f);
-            return;
-        }
-        case 0x48d:
-            a8 = 0.79f;
-            if (entity)
-                pos = entity->m_matrix ? &entity->m_matrix->pos.x : &entity->m_placement.x;
-        door:
-            m_door.AddAudioEvent_4e7310(0x9f, (CVector*)pos, 0.0f, a8);
-            return;
-        case 0x48e:
-            if (!entity) {
-                m_door.AddAudioEvent_4e7310(0xa0, (CVector*)pos, 0.0f, 1.0f);
-                return;
-            }
-        doorEntity:
-            m_door.AddAudioEvent_4e7310(0xa0, (entity->m_matrix ? &entity->m_matrix->pos : (CVector*)&entity->m_placement), 0.0f, 1.0f);
-            return;
         case 0x491:
             PlayMissionBankSound(ev, pos, entity, 1, 3, 0, 0.0f, 2.0f, 1.0f);
             return;
-        case 0x492:
-            a8 = 1.0f;
-            vol2 = 0.0f;
-            check = 0;
-            slot = 3;
-            sfx = 6;
-            break;
-        case 0x493:
-            a8 = 1.0f;
-        play4:
-            PlayMissionBankSound(ev, pos, entity, 1, 3, 0, 0.0f, 2.0f, a8);
-            return;
-        case 0x495:
-            vol2 = 0.0f;
-            check = 0;
-            slot = 3;
-            sfx = 5;
-            a8 = 0.67f;
-            break;
-        case 0x496:
-            a8 = 0.79f;
-        play3:
-            slot = 3;
-            sfx = 5;
-        play2:
-            PlayMissionBankSound(ev, pos, entity, sfx, slot, 0, 0.0f, 2.0f, a8);
-            return;
-        case 0x498:
-            vol2 = 0.0f;
-            check = 1;
-            slot = 3;
-            sfx = 8;
-            a8 = 0.38f;
-            break;
-        case 0x499:
-            PlayMissionBankSound(ev, pos, entity, 0, 3, 1, 0.0f, 2.0f, 1.0f);
-            this->m_LastMiniGameLoopTriggerTimeMs = gTimeMs;
-            return;
-        case 0x49c:
-            vol2 = 0.0f;
-            check = 0;
-            slot = 3;
-            sfx = 7;
-            a8 = 1.0f;
-            break;
-        case 0x49d:
-            AEAmbienceTrackManager.PlaySpecialMissionAmbienceTrack(0xac);
+        case 0x449:
+            AEAmbienceTrackManager.PlaySpecialMissionAmbienceTrack(0x91);
             return;
         case 0x49f:
             AEAmbienceTrackManager.PlaySpecialMissionAmbienceTrack(0x95);
@@ -689,23 +530,46 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, CEntity*
         case 0x4a3:
             AEAmbienceTrackManager.PlaySpecialMissionAmbienceTrack(0xa1);
             return;
-        case 0x4a5:
-            if (!BloodOn() || !entity || (entity->m_typeStatus & 7) != 3)
-                return;
-            ((CPed*)entity)->m_audio.Func_4ed9e0(0x77, 0.0f, 1.0f, entity, 0, 0, 0);
+        case 0x422:
+        case 0x472:
+        case 0x47d:
+            AudioEngine.ReportFrontendAudioEvent(0x2b, 0.0f, 1.0f);
+            return;
+        case 0x471:
+            AudioEngine.ReportFrontendAudioEvent(0x2b, 0.0f, 1.12f);
+            return;
+        case 0x473:
+            AudioEngine.ReportFrontendAudioEvent(0x2b, 0.0f, 1.26f);
+            return;
+        case 0x41c:
+        case 0x41e:
+            AudioEngine.ReportFrontendAudioEvent(0x28, 0.0f, 1.0f);
+            return;
+        case 0x41d:
+        case 0x41f:
+            AudioEngine.ReportFrontendAudioEvent(0xe, 0.0f, 1.0f);
+            return;
+        case 0x46d:
+            AudioEngine.ReportFrontendAudioEvent(0x2e, 0.0f, 1.0f);
+            return;
+        case 0x46e:
+            AudioEngine.ReportFrontendAudioEvent(0x10, 0.0f, 1.0f);
+            return;
+        case 0x420:
+            AudioEngine.ReportFrontendAudioEvent(0x2c, 0.0f, 1.0f);
+            return;
+        case 0x421:
+            AudioEngine.ReportFrontendAudioEvent(0x2d, 0.0f, 1.0f);
+            return;
+        case 0x47e:
+            AudioEngine.ReportFrontendAudioEvent(7, 0.0f, 1.0f);
             return;
         case 0x4a6:
-            a8 = 1.0f;
-            check = 0;
-            a7 = 1.0f;
-            vol2 = 0.0f;
-            sfx = RandomTrackIndex(0x4e, 0x50);
-        play5:
-            // here a7 / vol2 / check / a8 are the 0x4f7f30 arguments a7 / a6 / a8 / a9
-            Func_4f7f30(5, 0x8f, sfx, (unsigned short)ev, pos, entity, vol2, a7, check, a8);
+            Func_4f7f30(5, 0x8f, RandomTrackIndex(0x4e, 0x50), (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 1.0f);
+            return;
+        default:
             return;
     }
-    PlayMissionBankSound(ev, pos, entity, sfx, slot, check, vol2, a7, a8);
 }
 
 // 0x4fa4e0

@@ -126,14 +126,13 @@ void CAECutsceneTrackManager::PreloadCutsceneTrack(int track, int wait) {
     this->m_nStatus = 0;
     if (!(char)wait)
         return;
-    int& st = this->m_nStatus;
     do {
         int streamState = AEAudioHardware.GetTrackPlayTime();
         g_91e6c0 = this->m_nTrackPlayTime;
         this->m_nTrackPlayTime = streamState;
         this->m_nTrackLengthMs = AEAudioHardware.GetTrackLengthMs();
         this->m_nPlayingTrackId = AEAudioHardware.GetPlayingTrackID();
-        switch (st) {
+        switch (this->m_nStatus) {
             case 0:
                 AEAudioHardware.PlayTrack(this->m_nTrackId, -1, this->m_nStartPosition, this->m_bIsUserTrack, 0, 0);
                 this->m_nStatus = 1;
@@ -150,9 +149,12 @@ void CAECutsceneTrackManager::PreloadCutsceneTrack(int track, int wait) {
                 }
                 break;
             case 4:
+                AEAudioHardware.StopTrack();
+                this->m_nStatus = 7;
+                break;
             case 6:
                 AEAudioHardware.StopTrack();
-                st = 7;
+                this->m_nStatus = 7;
                 break;
             case 5:
                 AEAudioHardware.StopSound((short)this->m_nAudioChannel, 0);
@@ -167,7 +169,10 @@ void CAECutsceneTrackManager::PreloadCutsceneTrack(int track, int wait) {
                 this->m_nStatus = 8;
                 break;
             case 3:
-                CheckForPause();
+                // The inlined CheckForPause temp is coloured into the dead `wait` slot;
+                // reusing `wait` as the float storage reproduces that stack layout.
+                *(float*)&wait = (!gUserPause && !gCodePause && !this->m_bPaused) ? 1.0f : 0.0f;
+                AEAudioHardware.SetChannelFrequencyScalingFactor((short)this->m_nAudioChannel, 0, *(float*)&wait);
                 if (this->m_nTrackPlayTime == -6)
                     this->m_nStatus = 8;
                 break;
@@ -175,7 +180,7 @@ void CAECutsceneTrackManager::PreloadCutsceneTrack(int track, int wait) {
                 break;
         }
         AEAudioHardware.Service();
-    } while (st != 2);
+    } while (this->m_nStatus != 2);
 }
 
 // 0x4e6af0

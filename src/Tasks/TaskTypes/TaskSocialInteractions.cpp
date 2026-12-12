@@ -1117,7 +1117,7 @@ CVector CTaskGoToVehicleAndLean::CalcTargetPos(CPed* p) {
         r.z = 0.0f;
     }
     float dot = r.y * d.y + r.x * d.x + r.z * d.z;
-    if (0.0f < dot) {
+    if (dot > 0.0f) {
         field_15 = 1;
         off.x = bmax[0] + 0.5;
     } else {

@@ -351,6 +351,14 @@ callers inside located libcmt functions (2026-11 harvest3; also in `tools/lowhan
 
 ## Object boundaries
 
+Ped/Pedless speech investigation (2026-12-11): a plain Pedless split changes its
+matching constructor from 101 to 18 bytes. Five trivial overrides can move into
+the header without changing the checked code. Moving either constructor into a
+public header changes native calls/emissions in the tested arrangements; this
+constrains a split but does not prove original unit ownership. See
+`docs/pedless-source-ownership.md` for the frozen-input compiler trials, native
+addresses, and remaining alternatives.
+
 `python3 -I tools/objmap.py [--eval] [--alpha]` (3 s) → `build/objmap.tsv` (one row per proposed object:
 start, end, nfuncs, confidence of its start, evidence, RTTI class rows inside) and `build/units_proposed.txt`
 (anonymous `?`/`unit_` rows of `units.txt` split at medium/high boundaries, units.txt format; nfuncs there

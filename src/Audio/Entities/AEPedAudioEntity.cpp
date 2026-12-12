@@ -135,15 +135,17 @@ void CAEPedAudioEntity::HandleFootstepEvent(int ev, float vol, float speed, unsi
             AEAudioHardware.LoadSoundBank(0, 0x29);
             return;
         }
+        slot = 0x29;
+        sfx = (unsigned short)RandomTrackIndex(1, 5);
     } else {
         if (!AEAudioHardware.IsSoundBankLoaded(0, 0x29)) {
             AEAudioHardware.LoadSoundBank(0, 0x29);
             return;
         }
         volume = volume - 3.0;
+        slot = 0x29;
+        sfx = (unsigned short)RandomTrackIndex(1, 5);
     }
-    slot = 0x29;
-    sfx = (unsigned short)RandomTrackIndex(1, 5);
 play:
     CVector* pos = PedPos_4ec(PED);
     m_Sound.Initialise(slot, (unsigned short)sfx, this, *pos, volume, 1.0f, speed, 1.0f, false,
@@ -1021,12 +1023,12 @@ void CAEPedAudioEntity::UpdateJetPack(float a, float angle) {
         m_JetPackSoundSpeedMult = g_91e7e8 < m_JetPackSoundSpeedMult - g_91e800 ? m_JetPackSoundSpeedMult - g_91e800 : g_91e7e8;
     }
     float sn = (float)sin((double)angle);
-    float speed = (sn < 0.0f ? -sn : sn) * g_bf09f0 + g_91e7d8;
+    float speed = (sn < 0.0f ? -sn : sn) * g_bf09f0 + gJetPackSound0SpeedStart;
     double absoluteSine = sn < 0.0f ? -sn : sn;
     s0->m_Volume = m_fVolume1 + g_bf09d8;
     m_JetPackSound0->m_Speed = speed;
     m_JetPackSound1->m_Volume = g_bf09d8 + m_fVolume2;
-    m_JetPackSound1->m_Speed = g_91e7c8;
+    m_JetPackSound1->m_Speed = gJetPackSound1SpeedStart;
     m_JetPackSound2->m_Volume = g_bf09d8 + volume3;
     // Round the scaled modulation before adding the double-precision unity term.
     absoluteSine = (float)(absoluteSine * g_91e7f0);

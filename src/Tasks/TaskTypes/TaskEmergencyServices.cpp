@@ -192,7 +192,7 @@ void CTaskSimpleGiveCPR::ReviveDeadPed(CPed* ped) {
 bool CTaskSimpleGiveCPR::MakeAbortable(CPed* a, int b, CEvent* c) {
     CPed* ped = a;
     CEvent* ev = c;
-    if (b == 2 || ev->GetEventType() == 10 || ev->GetEventType() == 0x34 || ev->GetEventType() == 0x3a || ev->GetEventType() == 0x42 || ev->GetEventType() == 0x40 || ev->GetEventType() == 0x29 || ev->GetEventType() == 0x49 || (ev->GetEventType() == 9 && (!(10.0f < ped->m_fHealth) || !(m_fInitialHealth - ped->m_fHealth < 40.0))) || !(0.0f < ped->m_fHealth)) {
+    if (b == 2 || ev->GetEventType() == 10 || ev->GetEventType() == 0x34 || ev->GetEventType() == 0x3a || ev->GetEventType() == 0x42 || ev->GetEventType() == 0x40 || ev->GetEventType() == 0x29 || ev->GetEventType() == 0x49 || (ev->GetEventType() == 9 && (!(10.0f < ped->m_fHealth) || !(m_fInitialHealth - ped->m_fHealth < 40.0))) || !(ped->m_fHealth > 0.0f)) {
         if (m_pAnim) {
             m_pAnim->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
             m_pAnim->blendDelta = -1000.0f;
@@ -560,7 +560,7 @@ CTask* CTaskComplexUseSwatRope::ControlSubTask(CPed* p) {
     CPed* ped = p;
     if ((m_bIsOnHeli & 1)) {
         CVehicle* heli = m_pHeli;
-        if ((!heli || heli->m_autoPilot.m_nCarMission == 0x3a || !(0.0f < heli->m_fHealth)) && m_pSubTask->MakeAbortable(ped, 1, 0)) {
+        if ((!heli || heli->m_autoPilot.m_nCarMission == 0x3a || !(heli->m_fHealth > 0.0f)) && m_pSubTask->MakeAbortable(ped, 1, 0)) {
             ped->m_flags |= 1;
             ped->m_nPedFlags &= ~1;
             ped->m_vecMoveSpeed.x = 0.0f;
@@ -580,11 +580,11 @@ CTask* CTaskComplexUseSwatRope::ControlSubTask(CPed* p) {
             return new CTaskSimpleNone();
         return sub;
     }
-    m_fCoorAlongRope = gTimeStep * 0.003 + m_fCoorAlongRope;
+    m_fCoorAlongRope = gTimeStep * 0.003f + m_fCoorAlongRope;
     CVector point;
     if (GetRopePoint(m_nRopeId, m_fCoorAlongRope, &point, 0)) {
         ped->SetPosnV(&point);
-        ped->m_fAimingRotation = ped->m_fCurrentRotation - gTimeStep * 0.05;
+        ped->m_fAimingRotation = ped->m_fCurrentRotation - gTimeStep * 0.05f;
         ped->m_vecMoveSpeed.z = -0.03f;
         ped->Say(0xb1, 0, 1.0f, 0, 0, 0);
         return sub;

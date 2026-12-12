@@ -537,7 +537,7 @@ unsigned short Draft_429af0(CBmx* veh, unsigned short link1, unsigned short link
         ex = cx;
         ey = cy;
     }
-    if (fabs(dx1 - dx2) < 0.12 && fabs(dy1 - dy2) != 0.0) {
+    if (fabs(dx1 - dx2) < 0.1f && fabs(dy1 - dy2) != 0.0) {
         outCorner[0] = innerX;
         outCorner[1] = innerY;
     } else {

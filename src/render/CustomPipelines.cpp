@@ -737,7 +737,7 @@ static bool Func_5f40a0(RpAtomic* atomic, float* out, CustomEnvMapPipeAtomicData
         state->PrevPosY = py;
     }
     float v = m->at.y + m->at.x;
-    if (!(v < 0.1))
+    if (!(v < 0.1f))
         v = 0.1f;
     if (!(0.0f < v))
         v = 0.0f;

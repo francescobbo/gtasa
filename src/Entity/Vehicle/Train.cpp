@@ -652,7 +652,7 @@ bool CTrain::Func_705e30(float* maxSpeed) {
             distance += length;
         if (!forward)
             distance = -distance;
-        if (0.0f < distance && distance < nearest)
+        if (distance > 0.0f && distance < nearest)
             nearest = distance;
     }
     *maxSpeed = nearest < 500.0f ? (float)((1.0 - (500.0f - nearest) / 500.0f) * 50.0) : 100000.0f;
@@ -1134,7 +1134,7 @@ static __forceinline void ControlPlayerTrain_708(CTrain* train, CTrainNode* node
     if ((0.0f <= speed ? speed : -speed) > gDerailSpeedScale * 0.949999988079071) {
         CPad::GetPad(0)->StartShake(300, 70, 0);
         CVector* p = &place->GetPosition()[0];
-        gCamera.CamShake(0.12f, p->x, p->y, p->z);
+        gCamera.CamShake(0.1f, p->x, p->y, p->z);
     }
     if ((0.0f <= speed ? speed : -speed) > gDerailSpeedScale) {
         int nodeIndex = train->m_nNodeIndex;
@@ -1419,8 +1419,8 @@ void CTrain::ProcessControl() {
             CVector point, force;
             if (gBuoyancy.ProcessBuoyancy(this, m_buoyancyConstant, &point, &force)) {
                 m_physicalFlags |= 0x8000000;
-                float s = gTimeStep < 0.01 ? 0.01f : gTimeStep;
-                float q = (float)(1.0 - (force.z / (m_mass * 0.008f * s)) * 0.05);
+                float s = gTimeStep < 0.01f ? 0.01f : gTimeStep;
+                float q = (float)(1.0 - (force.z / (m_mass * 0.008f * s)) * 0.05f);
                 float k = (float)pow((double)q, (double)gTimeStep);
                 m_vecMoveSpeed.x *= k;
                 m_vecMoveSpeed.y *= k;

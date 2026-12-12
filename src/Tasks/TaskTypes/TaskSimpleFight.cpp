@@ -50,7 +50,7 @@ void CTaskSimpleFight::Func_63cd20(CPed* ped, CEntity* obj, CVector* pos, CVecto
     if (((CObject*)o)->m_damageEffect < 200 && !(((CPhysical*)o)->m_physicalFlags & 4) && !(99.9f <= ((CObject*)obj)->m_objectData->colDamageMultiplier)) {
         unsigned flags = obj->m_flags;
         CObjectInfo* ci = ((CObject*)obj)->m_objectData;
-        if (((flags & 4) || (flags & 0x40000)) && !(0.0f < ci->uprootLimit)) {
+        if (((flags & 4) || (flags & 0x40000)) && !(ci->uprootLimit > 0.0f)) {
             obj->SetIsStatic(0);
             Func_5537f0(obj);
         }

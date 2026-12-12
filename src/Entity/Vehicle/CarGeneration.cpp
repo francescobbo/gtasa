@@ -781,7 +781,7 @@ void GenerateOneRandomCar_431fb0() {
     // spawn direction (dx, dy), the cone (angle) and whether behind counts (flag)
     float dx, dy, angle;
     int flag = 0;
-    if (gCamera.field_974.up.z < -0.9) {
+    if (gCamera.field_974.up.z < -0.9f) {
         lookingDown = 1;
         dx = dy = 0.707f;
         angle = -1.0f;
@@ -794,7 +794,7 @@ void GenerateOneRandomCar_431fb0() {
             sy = v->m_vecMoveSpeed.y;
             len = sqrt(sy * sy + sx * sx);
         }
-        if (v && len > 0.4) {
+        if (v && len > 0.4f) {
             dx = sx / len;
             dy = sy / len;
             switch (gFrameCounter & 3) {
@@ -812,7 +812,7 @@ void GenerateOneRandomCar_431fb0() {
                     flag = 0;
                     break;
             }
-        } else if (v && len > 0.1) {
+        } else if (v && len > 0.1f) {
             dx = sx / len;
             dy = sy / len;
             switch (gFrameCounter & 3) {
@@ -1108,8 +1108,8 @@ void GenerateOneRandomCar_431fb0() {
     B.x = (float)(cNew->x * 0.125) + laneNew * nyNew;
     B.y = (float)(cNew->y * 0.125) - laneNew * nxNew;
     B.z = 0.0f;
-    float curve = PathLengthEstimate(&B.x, &A.x, (float)((char)cNew->dirX * 0.01 * v->m_autoPilot.field_25), (float)((char)cNew->dirY * 0.01 * v->m_autoPilot.field_25),
-                                  (float)((char)cOld->dirX * 0.01 * v->m_autoPilot.field_26), (float)((char)cOld->dirY * 0.01 * v->m_autoPilot.field_26));
+    float curve = PathLengthEstimate(&B.x, &A.x, (float)((char)cNew->dirX * 0.01f * v->m_autoPilot.field_25), (float)((char)cNew->dirY * 0.01f * v->m_autoPilot.field_25),
+                                  (float)((char)cOld->dirX * 0.01f * v->m_autoPilot.field_26), (float)((char)cOld->dirY * 0.01f * v->m_autoPilot.field_26));
     int time = (int)(1000.0 / v->m_autoPilot.m_speed * curve);
     v->m_autoPilot.field_10 = time;
     int start = (int)((float)gTimeMs - p * (float)time);

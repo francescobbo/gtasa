@@ -1889,8 +1889,8 @@ int CEventKnockOffBike::CalcForcesAndAnims(CPed* ped) {
         }
         case 0x35: {
             anim = 0x78;
-            float x = (float)(veh->m_vecMoveSpeed.x * 0.2);
-            float y = (float)(veh->m_vecMoveSpeed.y * 0.2);
+            float x = (float)(veh->m_vecMoveSpeed.x * 0.2f);
+            float y = (float)(veh->m_vecMoveSpeed.y * 0.2f);
             ped->m_vecMoveSpeed.x = x;
             ped->m_vecMoveSpeed.y = y;
             ped->m_vecMoveSpeed.z = 0.0f;
@@ -1901,7 +1901,7 @@ int CEventKnockOffBike::CalcForcesAndAnims(CPed* ped) {
             ped->m_vecMoveSpeed.x = field_c.x;
             ped->m_vecMoveSpeed.y = field_c.y;
             ped->m_vecMoveSpeed.z = field_c.z;
-            double f = massRatio * -0.3 * field_24;
+            double f = massRatio * -0.3f * field_24;
             float z = RandomFloat(3.0f, 5.0f);
             ped->ApplyMoveForceXYZ((float)(f * field_18.x), (float)(field_18.y * f), z);
             ped->m_ignoredCollisionEntity = (CEntity*)((intptr_t)field_38);
@@ -3449,8 +3449,8 @@ bool CEventPotentialWalkIntoObject::AffectsPed(void* ped) {
         (object->m_physicalFlags & 0x20))
         return false;
     CColModel* bounds = gModelInfos[object->m_modelIndex]->m_pColModel; // the col model's bounding box (min, max)
-    if (!(0.01 <= bounds->m_vecMax.x - bounds->m_vecMin.x && 0.01 <= bounds->m_vecMax.y - bounds->m_vecMin.y &&
-          0.01 <= bounds->m_vecMax.z - bounds->m_vecMin.z))
+    if (!(0.01f <= bounds->m_vecMax.x - bounds->m_vecMin.x && 0.01f <= bounds->m_vecMax.y - bounds->m_vecMin.y &&
+          0.01f <= bounds->m_vecMax.z - bounds->m_vecMin.z))
         return false;
     CTask* task = INTEL(ped)->m_TaskMgr.Func_6ad8d0();
     if (!task)
@@ -3541,7 +3541,7 @@ bool CEventKnockOffBike::SetPedSafePosition(CPed* ped) {
         ped->SetPosnV(&s);
     }
     bool result = true;
-    bool b = !(0.0f < p->m_fHealth && field_30 == 0);
+    bool b = !(p->m_fHealth > 0.0f && field_30 == 0);
     gIgnoredEntity = bike; // the bike while this runs
     p->m_ignoredCollisionEntity = bike;
     float* pedPos = PosOf_4bc((CEntity*)p);

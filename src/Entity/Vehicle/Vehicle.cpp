@@ -221,7 +221,7 @@ unsigned char CVehicle::GetCollisionSubSteps(char* a0, char* a1) {
                     n = (unsigned char)ceil(d / 0.15000000596046448);
                 else
                     n = (unsigned char)ceil(d / 0.20000000298023224);
-            } else if (s2 <= 0.32f)
+            } else if (s2 <= 0.32000002f)
                 n = (unsigned char)ceil(d / 0.4000000059604645);
             else
                 n = (unsigned char)ceil(d / 0.30000001192092896);
@@ -370,9 +370,9 @@ bool CVehicle::Func_70b4e0(CPed* pedp, unsigned char seat) {
     if (this->m_nVehicleType == 9) {
         CMatrix* m = this->m_matrix;
         CVector p;
-        p.x = m->up.x * -0.1;
-        p.y = m->up.y * -0.1;
-        p.z = -0.1 * m->up.z;
+        p.x = m->up.x * -0.1f;
+        p.y = m->up.y * -0.1f;
+        p.z = -0.1f * m->up.z;
         float k = (float)(pedp->m_mass * -0.019999999552965164);
         CVector f;
         f.x = m->at.x * k;
@@ -2150,7 +2150,7 @@ void CVehicle::ProcessWheel(CVector* fwd, CVector* right, CVector* speed, CVecto
                 else if (this->m_nVehicleSubType == 4)
                     brake = 0.0f;
                 else if (handling->m_fMass < 500.0)
-                    brake = (float)(gHandlingMgr.field_0[1] * 0.12 / handling->m_fMass);
+                    brake = (float)(gHandlingMgr.field_0[1] * 0.1f / handling->m_fMass);
                 else {
                     double b = gHandlingMgr.field_0[1];
                     if (this->m_modelIndex == 0x1b9)
@@ -2357,7 +2357,7 @@ void CVehicle::ProcessBikeWheel(CVector* fwd, CVector* right, CVector* speed, CV
     float adhesionSquared = adhesion * adhesion;
     if (!(forceSquared <= adhesionSquared)) {
         if (*state != 3)
-            *state = gBikeWheelDriving_711 && forwardSpeed < 0.12 ? 1 : 2;
+            *state = gBikeWheelDriving_711 && forwardSpeed < 0.1f ? 1 : 2;
         float skidGrip = gBikeWheelSkidding_711 ? 1.0f : handling->m_fTractionLoss;
         float scale = (float)((double)adhesion / sqrtf(forceSquared) * skidGrip);
         forward *= scale;
@@ -4827,7 +4827,7 @@ bool CVehicle::Func_70b3a0(CPed* ped) {
 
     if (this->m_nVehicleType == 9) {
         CMatrix* mtx = this->m_matrix;
-        fVar8 = (float)-0.12;
+        fVar8 = (float)-0.1f;
         fVar6 = mtx->up.x * fVar8;
         fVar7 = mtx->up.y * fVar8;
         fVar8 = fVar8 * mtx->up.z;
@@ -4957,12 +4957,12 @@ void __fastcall DraftFunc_70ad60_70c8b0(CPhysical* param_1, int /*edx*/, tBoatHa
 
     pfVar1 = &param_1->m_vecMoveSpeed;
     // the drag of the boat's movement resistance: base = resistance / |1 + (v.up^2 + 0.05) * k|, exponent = dt / 2
-    float drag = (float)((double)((CVehicle*)param_1)->m_pHandling->m_fSuspensionForceLevel * 0.001 * b * b * param_1->m_mass);
+    float drag = (float)((double)((CVehicle*)param_1)->m_pHandling->m_fSuspensionForceLevel * 0.001f * b * b * param_1->m_mass);
     if (param_1->m_modelIndex == 0x1cc)
         drag = (float)(drag * 30.0);
     float dotUp = param_1->m_vecMoveSpeed.y * param_1->m_matrix->up.y + param_1->m_vecMoveSpeed.x * param_1->m_matrix->up.x +
                   param_1->m_vecMoveSpeed.z * param_1->m_matrix->up.z;
-    float dragK = (float)(((double)dotUp * dotUp + 0.05) * drag);
+    float dragK = (float)(((double)dotUp * dotUp + 0.05f) * drag);
     double kPlus1 = (double)dragK + 1.0;
     float invK = (float)(1.0 / (0.0 <= kPlus1 ? kPlus1 : -kPlus1));
     local_8 = (float)(gTimeStep * 0.5);
@@ -4992,7 +4992,7 @@ void __fastcall DraftFunc_70ad60_70c8b0(CPhysical* param_1, int /*edx*/, tBoatHa
     local_2c.y = iVar2->up.y * local_2c.z;
     local_2c.z = local_2c.z * iVar2->up.z;
     param_1->ApplyTurnForce(MakeVector(local_2c.x, local_2c.y, local_2c.z), MakeVector(local_20, local_1c, local_18));
-    if (0.0 < param_1->m_vecMoveSpeed.z) {
+    if (param_1->m_vecMoveSpeed.z > 0.0) {
         param_1->m_vecMoveSpeed.z = param_1->m_vecMoveSpeed.z * local_c;
         return;
     }
@@ -5991,7 +5991,7 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
                 }
             }
             dVar4 = 0.30000001192092896;
-            if ((param_2 == 4) || (dVar4 = 0.12, param_2 == 5)) {
+            if ((param_2 == 4) || (dVar4 = 0.1f, param_2 == 5)) {
                 param_6 = param_6 * (float)dVar4;
             }
             fVar16 = param_6;
@@ -6974,7 +6974,7 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData* boat, float* param_3, bool 
         goto LAB_007172e2;
     }
     if (local_64.z <=
-        this->m_mass * (float)0.12 * (float)0.00800000037997961 * gTimeStep) {
+        this->m_mass * (float)0.1f * (float)0.00800000037997961 * gTimeStep) {
         this->m_physicalFlags = this->m_physicalFlags & 0xfffffeff;
         local_29 = 0;
     LAB_00716032:
@@ -7324,7 +7324,7 @@ LAB_00716d69:
         local_1c.x = local_1c.x + -local_1c.y * fVar18;
         local_1c.y = local_1c.y + fVar17;
         local_1c.z = local_1c.z + fVar18 * 0.0;
-        local_28.z = -(this->m_pHandling->m_fSuspensionBiasBetweenFrontAndRear * (float)0.12 *
+        local_28.z = -(this->m_pHandling->m_fSuspensionBiasBetweenFrontAndRear * (float)0.1f *
                      this->m_mass * local_68 * (fVar16 + fVar2 + fVar3) * gTimeStep);
         local_28.x = local_28.z * local_1c.x;
         local_28.y = local_28.z * local_1c.y;
@@ -7337,7 +7337,7 @@ LAB_00716d69:
                 matx->up.x * this->m_vecMoveSpeed.x +
                 this->m_vecMoveSpeed.y * matx->up.y;
         if (0.0 < fVar2) {
-            local_28.z = -this->m_pHandling->m_fSuspensionLowerLimit * fVar2 * (float)0.12 *
+            local_28.z = -this->m_pHandling->m_fSuspensionLowerLimit * fVar2 * (float)0.1f *
                        this->m_mass * local_68 * gTimeStep;
             local_28.x = local_28.z * matx->up.x;
             local_28.y = matx->up.y * local_28.z;
@@ -7521,8 +7521,8 @@ void CVehicle::DoBoatSplashes(float param_2) {
                 if (1.0 <= (float)bVar6 / (float)255.0) {
                     mult.m_mult[3] = 1.0f;
                 }
-                mult.m_mult[4] = local_20 * (float)0.12;
-                if (1.0 <= local_20 * (float)0.12) {
+                mult.m_mult[4] = local_20 * (float)0.1f;
+                if (1.0 <= local_20 * (float)0.1f) {
                     mult.m_mult[4] = 1.0f;
                 }
                 if (local_18 * (float)0.20000000298023224 < 1.0) {
@@ -8139,7 +8139,7 @@ void CVehicle::UpdateTractorLink(char param_2, char param_3) {
                         if (gTimeStep < 1.0) {
                             fVar2 = 1.0;
                         }
-                        local_64.z = (float)0.12;
+                        local_64.z = (float)0.1f;
                         local_64.x = local_34.x * local_64.z;
                         local_64.y = local_34.y * local_64.z;
                         local_64.z = local_64.z * local_34.z;
@@ -9091,7 +9091,7 @@ void WaterCreature_c::Update(float param_2) {
             local_c = 0.0;
         }
         local_8 = (float)(int)this->m_ucTargetSwimSpeed;
-        local_10 = local_10 + local_10 * (float)(int)local_8 * (float)0.12 * local_c;
+        local_10 = local_10 + local_10 * (float)(int)local_8 * (float)0.1f * local_c;
         if (this->m_wSpeedChangeTotalTime <= this->m_wSpeedChangeCurTime) {
             this->m_ucTargetSwimSpeed = 0;
         }

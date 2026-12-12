@@ -68,7 +68,7 @@ void CPedIntelligence::ProcessFirst() {
     if (!m_pedStuckChecker.TestPedStuck(m_pPed, GetEventGroup()))
         m_collisionScanner.ScanForCollisionEvents(m_pPed, GetEventGroup());
     CPed* ped = m_pPed;
-    if (0.0f < ped->m_collisionImpulse) {
+    if (ped->m_collisionImpulse > 0.0f) {
         CEntity* e = ped->m_collisionEntity;
         if (e && ((char)e->m_typeStatus & 7) != 3) {
             CMatrixLink* m = ped->m_matrix;
@@ -164,7 +164,7 @@ int CPedAcquaintanceScanner::Func_623b80(CPed* ped, int type, int prev, CPed* ot
                 return type;
             if (*found) {
                 bool r = Func_623150(ped, i, *found);
-                int interval = *idx == 4 && 0.0f > f ? g_945724_623 : g_945720_623;
+                int interval = *idx == 4 && f < 0.0f ? g_945724_623 : g_945720_623;
                 m_timer.set = 1;
                 m_timer.length = interval;
                 m_timer.start = gTimeMs;
@@ -392,7 +392,7 @@ void CEventScanner::ScanForEvents(CPed* pped) {
             pped->m_intelligence->GetEventGroup()->Add(&ev, 0);
         }
     }
-    if (0.0f >= pped->m_fHealth && ped->IsAlive() && gTimeMs > (unsigned)g_c97e80) {
+    if (pped->m_fHealth <= 0.0f && ped->IsAlive() && gTimeMs > (unsigned)g_c97e80) {
         CEventDamage ev(0, 0, 0x37, 3, 0, false, false);
         if (!pped->m_intelligence->GetEventGroup()->Func_4b2d00(&ev)) {
             GenerateDamageEvent(pped, 0, 0x36, 10, 3, 0);
@@ -450,8 +450,8 @@ bool Func_624a40(CVector* pos) {
     start.z = (float)(pos->z + 0.5);
     if (ProcessVerticalLine(&start, (float)(pos->z - 100.0), &cp, &hit, true, true, false, false, true, false, 0))
         z1 = cp.point.z;
-    start.x = (float)(start.x + 0.1);
-    start.y = (float)(0.1 + start.y);
+    start.x = (float)(start.x + 0.1f);
+    start.y = (float)(0.1f + start.y);
     if (ProcessVerticalLine(&start, (float)(pos->z - 100.0), &cp, &hit, true, true, false, false, true, false, 0))
         z2 = cp.point.z;
     float z = z2 < z1 ? z1 : z2;

@@ -912,7 +912,7 @@ CTask* CTaskComplexDestroyCarMelee::ControlSubTask(CPed* p) {
         return CreateFirstSubTask(p);
     }
     CVehicle* veh = this->m_VehToDestroy;
-    if (!(0.0f < veh->m_fHealth)) {
+    if (!(veh->m_fHealth > 0.0f)) {
         return 0;
     }
     int r = holder->GetTaskType();

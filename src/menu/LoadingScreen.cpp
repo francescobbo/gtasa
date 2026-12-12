@@ -1132,7 +1132,7 @@ void Func_59ced0() {
             if (a - gLoadingStartTime > 5.5)
                 Func_59cdb0();
         } else {
-            if (gLoadingProgress > gLoadingScreenIndex * 16.666666)
+            if (gLoadingProgress > gLoadingScreenIndex * 16.666666f)
                 Func_59cdb0();
         }
         if (gField_c36431_59c) {
@@ -1412,7 +1412,7 @@ void Func_59de10(unsigned char menu, char active) {
         gMenu.DrawWindow_587b40(&r, gMenus_c36470[menu]->m_szTitle, fade, CRGBA(0, 0, 0, 0xbe), 0, true);
     }
     Font_736d30(1);
-    FontSetScale(gScreenW / 640.0 * 0.52, gScreenH / 448.0);
+    FontSetScale(gScreenW / 640.0 * 0.52f, gScreenH / 448.0);
     Func_736e40(2);
     Font_736db0(CRGBA(0, 0, 0, 0xff));
     Font_736ef0(0);
@@ -1468,9 +1468,9 @@ void Func_59de10(unsigned char menu, char active) {
                 Font_736ef0(gMenus_c36470[menu]->m_anColumnAlignment[col]);
                 ExpandKeyTokens(buf);
                 float scale = 0.52f;
-                FontSetScale(gScreenW / 640.0 * 0.52, gScreenH / 448.0);
+                FontSetScale(gScreenW / 640.0 * 0.52f, gScreenH / 448.0);
                 while (gMenus_c36470[menu]->m_afColumnWidth[col] < Func_737a70(buf, true, false)) {
-                    scale -= 0.05;
+                    scale -= 0.05f;
                     FontSetScale(gScreenW / 640.0 * scale, gScreenH / 448.0);
                 }
                 unsigned short xoff = 0;

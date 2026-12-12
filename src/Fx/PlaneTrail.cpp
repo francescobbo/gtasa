@@ -275,7 +275,7 @@ void RenderPlaneTrails() {
     float s = (float)(m * 0.00390625);
     if (!(s > f2))
         f2 = s;
-    if (!(f2 > 0.0001))
+    if (!(f2 > 0.0001f))
         return;
     for (int i = 0; i < 3; i++)
         gPlaneTrails_cd1950[i].Render(f2);

@@ -114,7 +114,7 @@ bool CTaskSimpleFightingControl::ProcessPed(CPed* p) {
             if (ped->m_weapons[ped->m_currentWeaponSlot].type == 0)
                 move = 0xc;
         }
-    } else if (m_target->m_type == 3 && field_20 == 0 && RandomFloat(0.0f, 100.0f) < (float)(2.0f * skill / 50.0)) {
+    } else if (m_target->m_type == 3 && field_20 == 0 && RandomFloat(0.0f, 100.0f) < (float)(2.0f * skill / 40.0)) {
         field_20 = RandomRange(500, 2000);
         move = 2;
     } else if (field_20) {
@@ -132,7 +132,7 @@ bool CTaskSimpleFightingControl::ProcessPed(CPed* p) {
     m_maxAttackRange = *(float*)&((int(*)[0x22])&gMeleeCombos)[combo][1];
     if (field_1c == 0) {
         field_1c = 2000;
-        float t = (float)((float)rand() / 32767.0 + 0.25) / (float)((field_18 * skill / 50.0) * (double)0.7f + (double)0.3f);
+        float t = (float)((float)rand() / 32767.0 + 0.25) / (float)((field_18 * skill / 40.0) * (double)0.7f + (double)0.3f);
         field_1c = (int)(t * (float)(unsigned)field_1c) + gTimeMs;
     }
     if (fight->m_nComboSet <= 1) {

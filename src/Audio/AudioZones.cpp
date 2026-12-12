@@ -51,10 +51,10 @@ void CAudioZones::RegisterAudioSphere(const char* name, short id, bool on, float
     gAudioSpheres_bfbfe0[gNumAudioSpheres].m_nAudioZone = id;
     gAudioSpheres_bfbfe0[gNumAudioSpheres].m_Flags = (on & 1) | (gAudioSpheres_bfbfe0[gNumAudioSpheres].m_Flags & 0xfffe);
     gAudioSpheres_bfbfe0[gNumAudioSpheres].m_Centre.x = x;
+    gAudioSpheres_bfbfe0[gNumAudioSpheres].m_Centre.y = y;
+    gAudioSpheres_bfbfe0[gNumAudioSpheres].m_Centre.z = z;
+    gAudioSpheres_bfbfe0[gNumAudioSpheres].m_fRadius = r;
     gNumAudioSpheres++;
-    gAudioSpheres_bfbfe0[gNumAudioSpheres - 1].m_Centre.y = y;
-    gAudioSpheres_bfbfe0[gNumAudioSpheres - 1].m_Centre.z = z;
-    gAudioSpheres_bfbfe0[gNumAudioSpheres - 1].m_fRadius = r;
 }
 
 // 0x514570

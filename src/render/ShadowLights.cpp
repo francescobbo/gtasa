@@ -644,7 +644,7 @@ void RenderFogEffect_73f370() {
                     CEntity* hit;
                     if (!ProcessVerticalLine(&fc, (float)(fc.z - 20.0), &colPoint, &hit, 1, 0, 0, 0, 1, 0, 0))
                         continue;
-                    fc.z = (float)(colPoint.point.z + 1.3);
+                    fc.z = (float)(colPoint.point.z + 1.3f);
                     dx = fx - l.pos.x;
                     dy = fy - l.pos.y;
                     float dz = fc.z - l.pos.z;
@@ -698,13 +698,13 @@ void RenderFogEffect_73f370() {
                     CVector fc;
                     fc.x = fx;
                     fc.y = fy;
-                    fc.z = (float)(ground + 1.6);
+                    fc.z = (float)(ground + 1.6f);
                     if (!CalcScreenCoors(&fc, &sc, &sw, &sh, true, true))
                         continue;
                     int si = (short)r >> 1;
                     float rot = (float)(((unsigned)(si * 0x8fc) + gTimeMs & 0x7fff) * 0.000191650390625);
                     float size = gFogSizes_94d190[si];
-                    RenderOneXLUSprite_Rotate_Aspect(sc.x, sc.y, sc.z, sw * size, (float)(size * sh * 0.7),
+                    RenderOneXLUSprite_Rotate_Aspect(sc.x, sc.y, sc.z, sw * size, (float)(size * sh * 0.7f),
                                                          (unsigned char)(int)(l.r * in), (unsigned char)(int)(l.g * in),
                                                          (unsigned char)(int)(l.b * in), (short)(int)in,
                                                          1.0f / sc.z, rot, 0xff);

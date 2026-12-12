@@ -1059,10 +1059,10 @@ void CWaterCannon::Func_75ba00() {
                     ped->m_nPedFlags &= ~3;
                     CVector force = CVector(0.0f, 0.0f, gTimeStep);
                     ped->ApplyMoveForce(force);
-                    float dx = (speed->x * 0.12 - ped->m_vecMoveSpeed.x) * 0.12;
+                    float dx = (speed->x * 0.1f - ped->m_vecMoveSpeed.x) * 0.1f;
                     if (0.0f < dx * speed->x)
                         ped->m_vecMoveSpeed.x += dx;
-                    float dy = (speed->y * 0.12 - ped->m_vecMoveSpeed.y) * 0.12;
+                    float dy = (speed->y * 0.1f - ped->m_vecMoveSpeed.y) * 0.1f;
                     if (dy * speed->y > 0.0f)
                         ped->m_vecMoveSpeed.y += dy;
                     CVector pos = *ped->GetPosition();
@@ -1298,7 +1298,7 @@ void Func_75c8c0() {
                 continue;
             CVector* pos = &r->m_sectionPoint[k];
             CVector* vel = &r->m_sectionMoveSpeed[k];
-            vel->z = vel->z - ts * 0.004;
+            vel->z = vel->z - ts * 0.004f;
             float dx = vel->x * ts, dy = vel->y * ts, dz = vel->z * ts;
             pos->x = pos->x + dx;
             pos->y = pos->y + dy;
@@ -1497,7 +1497,7 @@ void Func_75d000() {
     }
     if (1.01f < gWind && !WheelEffectsInterior() && !PlayerNoRain() && !(0.0f < gUnderWaterness))
         Func_75ce50();
-    if (!(g_d0d074 > 0.1) && g_d0d0c8 == 0.0f)
+    if (!(g_d0d074 > 0.1f) && g_d0d0c8 == 0.0f)
         return;
     float rain = g_d0d074;
     int n = (int)(rain * 5.0);
@@ -1528,7 +1528,7 @@ void Func_75d000() {
             CEntity* hit;
             if (!ProcessVerticalLine(&pt, -40.0f, &cp, &hit, true, false, false, false, true, false, 0))
                 continue;
-            float z = (float)(cp.point.z + 0.1);
+            float z = (float)(cp.point.z + 0.1f);
             for (int k = per; k > 0; k--) {
                 CVector p;
                 p.x = x;
@@ -1545,7 +1545,7 @@ void Func_75d000() {
             }
         }
     }
-    float target = (float)(rain * 0.2);
+    float target = (float)(rain * 0.2f);
     if (target > g_d0d0c8)
         g_d0d0c8 = (float)(g_d0d0c8 + 0.0024999999441206455);
     if (target < g_d0d0c8)
@@ -1636,7 +1636,7 @@ void RenderRainStreaks() {
             gStreakZ_d0d0d0[i] = (int)(b + r);
             gStreakA_d0d0cc[i] = (unsigned char)(int)(gNumRainStreaks * 0.6000000238418579);
         }
-        float f = (i & 1) ? (float)(gWind * 0.12) : (float)(g_d0d074 * 0.12 * gWind);
+        float f = (i & 1) ? (float)(gWind * 0.1f) : (float)(g_d0d074 * 0.1f * gWind);
         float bx = (float)gStreakX_d0d0d8[i] - gWindDir.x * f;
         float by = (float)gStreakY_d0d0d4[i] - gWindDir.y * f;
         float bz = (float)gStreakZ_d0d0d0[i] - f * gWindDir.z;
@@ -1645,7 +1645,7 @@ void RenderRainStreaks() {
         gTempIndices[gNumTempIndices + 1] = (unsigned short)(gNumTempVerts + 1);
         float jx = (float)(Rnd_75d() * 0.4000000059604645 - 0.20000000298023224);
         float jy = (float)(Rnd_75d() * 0.4000000059604645 - 0.20000000298023224);
-        float jz = (float)(Rnd_75d() * 0.20000000298023224 - 0.12);
+        float jz = (float)(Rnd_75d() * 0.20000000298023224 - 0.1f);
         CIm3DVertex* v = &gTempVerts[gNumTempVerts];
         v[0].color = gStreakA_d0d0cc[i] << 24 | 0xd2d2e6;
         v[0].pos.x = (float)gStreakX_d0d0d8[i] + jx;
@@ -1656,7 +1656,7 @@ void RenderRainStreaks() {
         gNumTempVerts += 2;
         v[1].pos.x = jx + bx;
         v[1].pos.y = jy + by;
-        float t = (float)(r0 * 0.3999999985098839 + 0.12);
+        float t = (float)(r0 * 0.3999999985098839 + 0.1f);
         v[1].pos.z = t + bz + jz;
         float drop = (float)(Rnd_75d() * 0.09000000171363354 + 0.009999999776482582);
         gStreakZ_d0d0d0[i] = (int)((float)gStreakZ_d0d0d0[i] - drop);
@@ -1733,7 +1733,7 @@ void Func_75dcf0() {
             target = f;
     }
     float diff = target - g_d0d084;
-    float step = gTimeStep * 0.01;
+    float step = gTimeStep * 0.01f;
     if (step > fabsf(diff))
         g_d0d084 = target;
     else if (0.0f < diff)
@@ -1829,9 +1829,9 @@ void UpdateWeather_75df20() {
         t = interp;
     if (IsType_75d(oldT, 16, 8))
         t = 1.0f - interp + t;
-    float wobble = (float)((gTimeMs >> 13 & 3) * 0.1 + 0.7);
+    float wobble = (float)((gTimeMs >> 13 & 3) * 0.1f + 0.7f);
     t = t * wobble;
-    float step = (float)(gTimeStep * 0.005);
+    float step = (float)(gTimeStep * 0.005f);
     g_d0d074 = MoveTowards_75d(g_d0d074, t, step);
     t = 0.0f;
     if (newT == 0x13)
@@ -1876,7 +1876,7 @@ void UpdateWeather_75df20() {
         else if (gSunGlare < 0.0f)
             gSunGlare = 0.0f;
         if (!g_ce94eb)
-            gSunGlare = gSunGlare * (1.0f - (rand() & 0x1f) * 0.007);
+            gSunGlare = gSunGlare * (1.0f - (rand() & 0x1f) * 0.007f);
     }
 
     // sandstorm (types 18 17 11 0) fading in during the configured hours
@@ -1943,7 +1943,7 @@ void UpdateWeather_75df20() {
         g_d0d0f8 = 0;
 heatDone:
     {
-        float h = g_d0d0fc * 1.4;
+        float h = g_d0d0fc * 1.4f;
         if (0.0f <= h) {
             gWaterFogDensity_d0d088 = h;
             if (1.0f < h)
@@ -1957,7 +1957,7 @@ heatDone:
     if (1.0f < gWind)
         gWind_d0d03c = 1.0f;
     unsigned time = gTimeMs;
-    gWindDir.x = (float)(gWind_d0d03c * 0.7);
+    gWindDir.x = (float)(gWind_d0d03c * 0.7f);
     gWindDir.y = gWindDir.x;
     {
         unsigned i = time >> 10 & 0xf;
@@ -1966,11 +1966,11 @@ heatDone:
         float c = cosf(x);
         float f = (float)(0.5 - c * 0.5);
         float g = 1.0f - f;
-        float s = (float)(gWind_d0d03c * 0.4);
+        float s = (float)(gWind_d0d03c * 0.4f);
         gWindDir.x = (gWindTable_94d7b0[i] * g + gWindTable_94d7b0[(i + 1) & 0xf] * f) * s + gWindDir.x;
         gWindDir.y = gWindDir.y + (gWindTable_94d7b0[(i + 3) & 0xf] * g + gWindTable_94d7b0[(i + 4) & 0xf] * f) * s;
-        gWindDir.z = (float)(0.2 * gWind_d0d03c * (gWindTable_94d7b0[(i + 7) & 0xf] * f + gWindTable_94d7b0[(i + 6) & 0xf] * g) + 0.0);
-        float strong = (float)(0.4 * (gWind_d0d03c - 0.5));
+        gWindDir.z = (float)(0.2f * gWind_d0d03c * (gWindTable_94d7b0[(i + 7) & 0xf] * f + gWindTable_94d7b0[(i + 6) & 0xf] * g) + 0.0);
+        float strong = (float)(0.4f * (gWind_d0d03c - 0.5));
         if (0.0f < strong) {
             unsigned j = time >> 8 & 0xf;
             float a = (float)((time & 0xff) * 0.00390625);
@@ -1989,7 +1989,7 @@ heatDone:
         gWindDir.y = m * gWindDir.y;
         gWindDir.z = m * gWindDir.z;
     }
-    gWaterWobble = (float)(gWind_d0d03c + 0.3);
+    gWaterWobble = (float)(gWind_d0d03c + 0.3f);
     if (1.0f < gWaterWobble)
         gWaterWobble = 1.0f;
     {
@@ -2064,7 +2064,7 @@ bool Func_75efd0(CVector pos, float* dx, float* dy) {
         float fall = 20.0f > dist ? 1.0f : (float)(1.0 - (dist - 20.0) / 30.0);
         found = true;
         float sv = w->strength * fall;
-        float k = (float)(f1 * 0.2 * sv);
+        float k = (float)(f1 * 0.2f * sv);
         ox = k * ddx / dist;
         oy = k * ddy / dist;
     }
@@ -2185,7 +2185,7 @@ void ScanPolygon(float* pts, int n, void (*cb)(int, int)) {
     if (y != yEnd) {
         if (0.0f > dL && xMin > Fl_75f(xL))
             xMin = Fl_75f(xL);
-        if (0.0f <= dR && xMax < Fl_75f(xR))
+        if (dR >= 0.0f && xMax < Fl_75f(xR))
             xMax = Fl_75f(xR);
     }
     for (; y <= yEnd;) {

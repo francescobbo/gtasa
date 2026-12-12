@@ -1056,7 +1056,7 @@ void CPedIK::Func_619840(RwMatrix* m, float* a, float* b) {
     else if (1.0f < d)
         d = 1.0f;
     *b = acos(d);
-    if (0.0f < m->up.z)
+    if (m->up.z > 0.0f)
         *b = -*b;
 }
 
@@ -1252,7 +1252,7 @@ void CPedIK::PitchForSlope() {
         float k = 1.0f;
         if (ped->m_nMoveState == 4)
             k = 0.85f;
-        k = m_fSlopePitchLimitMult * 0.9 + k * 0.1;
+        k = m_fSlopePitchLimitMult * 0.9f + k * 0.1;
         m_fSlopePitchLimitMult = k;
         if (m_fSlopePitch > k * (double)(PI / 6.0f))
             m_fSlopePitch = (double)(PI / 6.0f) * k;

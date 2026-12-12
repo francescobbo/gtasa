@@ -524,7 +524,7 @@ void RenderSky() {
                 RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, ((RwTexture*)gCoronaTextures[2])->raster);
                 float size = (float)((float)(unsigned)gMoonSize * 2 + 4.0);
-                DrawSprite(sc.x, sc.y, z, w * size, h * size, a, a, (unsigned char)(int)(a * 0.85), 0xff,
+                DrawSprite(sc.x, sc.y, z, w * size, h * size, a, a, (unsigned char)(int)(a * 0.85f), 0xff,
                            1.0f / z, 0xff, 0, 0);
                 RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDONE);
                 RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDONE);
@@ -557,8 +557,8 @@ void RenderSky() {
                 in.z = (float)(gStarZ_94c1e4[k] * 80.0 + (float)(c->z + 10.0));
                 if (CalcScreenCoors(&in, &sc, &w, &h, false, true)) {
                     float rhw = 1.0f / sc.z;
-                    int sb = (int)((1.0 - (rand() & 0x1f) * 0.015) * b);
-                    float sz = (float)(gStarSize_94c29c[k] * 0.8);
+                    int sb = (int)((1.0 - (rand() & 0x1f) * 0.015f) * b);
+                    float sz = (float)(gStarSize_94c29c[k] * 0.8f);
                     Sprite_755310(sc.x, sc.y, sc.z, sz * w, h * sz, sb, sb, sb, 0xff, rhw, 0xff);
                 }
             }
@@ -568,7 +568,7 @@ void RenderSky() {
             in.z = (float)(c->z + 10.0);
             in.y = (float)(in.y - 90.0);
             in.z = (float)(in.z + 0.0);
-            int bb = (int)(((rand() & 0x7f) * 0.0015625 + 0.5) * b);
+            int bb = (int)(((rand() & 0x7f) * 0.0015625f + 0.5) * b);
             if (CalcScreenCoors(&in, &sc, &w, &h, false, true))
                 DrawSprite(sc.x, sc.y, sc.z, (float)(w * 5.0), (float)(h * 5.0), bb, bb, bb, 0xff, 1.0f / sc.z, 0xff,
                            0, 0);
@@ -629,8 +629,8 @@ clouds:
         if (t < 800) {
             CVector pos = *CamPos_72b();
             CVector dir;
-            dir.x = (float)((k % 7 - 3) * 0.1);
-            dir.y = (float)(0.1 * (k % 8 - 4));
+            dir.x = (float)((k % 7 - 3) * 0.1f);
+            dir.y = (float)(0.1f * (k % 8 - 4));
             dir.z = 1.0f;
             dir.Normalise();
             CVector off;
@@ -698,7 +698,7 @@ void RenderSkyBackdrop() {
     RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
     gNumTempIndices = 0;
     gNumTempVerts = 0;
-    float R[3] = {(float)(rx * 1.4), (float)(ry * 1.4), 0.0f};
+    float R[3] = {(float)(rx * 1.4f), (float)(ry * 1.4f), 0.0f};
     // corners: forward -/+ right, at heights +0.5, 0, -0.1, -0.3
     float l5[3] = {f.x - R[0], f.y - R[1], 0.5f}, r5[3] = {f.x + R[0], f.y + R[1], 0.5f};
     float l0[3] = {f.x - R[0], f.y - R[1], 0.0f}, r0[3] = {f.x + R[0], f.y + R[1], 0.0f};
@@ -752,7 +752,7 @@ void RenderCloudBottoms() {
     if (-90.0f > cp->z)
         return;
     float lo = 160.0f, hi = 190.0f;
-    float k = (float)((cp->z - 190.0 - 10.0) * 0.3);
+    float k = (float)((cp->z - 190.0 - 10.0) * 0.3f);
     if (k > 0.0f) {
         lo = (float)(160.0 + k);
         hi = (float)(k + 190.0);
@@ -862,7 +862,7 @@ void RenderCloudBottoms() {
                 a = (int)((1.0 - (m - 0.75) * 4.0) * a);
             if (!(m > 0.05f))
                 continue;
-            if (m < 0.1)
+            if (m < 0.1f)
                 a = (int)((m - 0.05f) * 20.0 * a);
             CVector sc;
             float sw, sh;

@@ -779,7 +779,7 @@ float Func_62f090() {
         float* c = &FindPlayerVehicle(-1, false)->m_vecMoveSpeed.x;
         float* d = &FindPlayerVehicle(-1, false)->m_vecMoveSpeed.x;
         float s = sqrt(d[1] * c[1] + b[0] * a[0]);
-        float r = s - 0.1 + 1.0f;
+        float r = s - 0.1f + 1.0f;
         if (r < 1.0f)
             r = 1.0f;
         if (r > 1.5)
@@ -1704,7 +1704,7 @@ CPed* Func_631570(CVehicle* vehicle, bool driver, int pedType, int seat, bool co
                         continue;
                     if (gCurrArea && (unsigned)(mi->m_nPedType - 6) <= 0x10)
                         continue;
-                    if (!(g_d0d074 < 0.1) && (mi->m_nStatType == 0x26 || mi->m_nStatType == 0x27))
+                    if (!(g_d0d074 < 0.1f) && (mi->m_nStatType == 0x26 || mi->m_nStatType == 0x27))
                         continue;
                     model = m;
                     type = mi->m_nPedType;
@@ -1888,7 +1888,7 @@ void Func_6319b0(CVector* param_1) {
             int type = ((CPedModelInfo*)d)->m_nPedType;
             // area 0: the 0x62e100 result decides; otherwise only the type range counts
             bool test = (gCurrArea == 0) ? Func_62e100(s) : ((unsigned)(type - 6) > 0x10u);
-            if (test && (g_d0d074 < 0.12 || (type != 0x26 && type != 0x27))) {
+            if (test && (g_d0d074 < 0.1f || (type != 0x26 && type != 0x27))) {
                 slot = s;
                 found = true;
             }

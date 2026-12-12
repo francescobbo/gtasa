@@ -95,7 +95,7 @@ void CTrailer::ProcessControl() {
         if (this->m_pTowingVehicle != 0) goto LAB_00703ef1;
     }
     if (this->field_9ec < 1.0) {
-        if (this->field_9ec <= (float)0.12) {
+        if (this->field_9ec <= (float)0.1f) {
             this->m_restFrames = 0;
             this->field_9ec = fVar1 * (float)0.0005000000237487257 + this->field_9ec;
         } else {
@@ -219,7 +219,7 @@ void CTrailer::PreRender() {
         CMatrix* mtx = this->m_matrix;
         // clamp of the speed along up to [0, 0.1], written as the original's nested conditionals (the dot product is re-evaluated in each arm)
 #define TRAILER_UPDOT TrailerUpDotSpeed(mtx, &this->m_vecMoveSpeed)
-        local_93f584 = (0.12 < TRAILER_UPDOT) ? 0.1f : TRAILER_UPDOT;
+        local_93f584 = (0.1f < TRAILER_UPDOT) ? 0.1f : TRAILER_UPDOT;
         local_93f584 = (local_93f584 < 0.0) ? 0.0f : ((0.1f < TRAILER_UPDOT) ? 0.1f : TRAILER_UPDOT);
 #undef TRAILER_UPDOT
         local_93f578 = this->m_fPropRotate - local_93f584 * gTimeStep;
@@ -599,7 +599,7 @@ void CTrailer::Vfunc70() {
     }
     float* ratio = &this->field_9e0;
     for (int i = 0; i < 2; i++) {
-        if (ratio[i] < this->field_9f0 && this->field_9f0 > 0.1) {
+        if (ratio[i] < this->field_9f0 && this->field_9f0 > 0.1f) {
             CVector* at = &m_matrix->at;
             float dy = at->y * -1.0f;
             float dz = at->z * -1.0f;
@@ -612,11 +612,11 @@ void CTrailer::Vfunc70() {
         }
     }
     for (int i = 0; i < 2; i++) {
-        if (ratio[i] < this->field_9f0 && this->field_9f0 > 0.1)
+        if (ratio[i] < this->field_9f0 && this->field_9f0 > 0.1f)
             speeds[i] = GetSpeedAtPoint(pts[i]);
     }
     for (int i = 0; i < 2; i++) {
-        if (ratio[i] < this->field_9f0 && this->field_9f0 > 0.1) {
+        if (ratio[i] < this->field_9f0 && this->field_9f0 > 0.1f) {
             CVector* at = &m_matrix->at;
             float dy = at->y * -1.0f;
             float dz = at->z * -1.0f;
@@ -634,7 +634,7 @@ void CTrailer::Vfunc70() {
     unsigned char saved[2];
     for (int i = 0; i < 2; i++) {
         saved[i] = m_damageManager.GetWheelStatus(i);
-        if (ratio[i] < this->field_9f0 && this->field_9f0 > 0.1) {
+        if (ratio[i] < this->field_9f0 && this->field_9f0 > 0.1f) {
             speeds[i] = GetSpeedAtPoint(pts[i]);
             m_damageManager.SetWheelStatus(i, 0);
         } else

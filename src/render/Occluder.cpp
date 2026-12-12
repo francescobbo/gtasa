@@ -306,8 +306,8 @@ bool COccluder::MakeActive(CActiveOccluder* o) {
         }
         if (AddEdge(0, 1, o) || AddEdge(1, 2, o) || AddEdge(2, 3, o) || AddEdge(3, 0, o))
             return false;
-        if (!((float)gScreenW * 0.1 <= gOccMaxX_cd4288 - gOccMinX_cd428c) ||
-            !((float)gScreenH * 0.07 <= gOccMaxY_cd4280 - gOccMinY_cd4284))
+        if (!((float)gScreenW * 0.1f <= gOccMaxX_cd4288 - gOccMinX_cd428c) ||
+            !((float)gScreenH * 0.07f <= gOccMaxY_cd4280 - gOccMinY_cd4284))
             return false;
         CVector n;
         n = CrossProduct(a, b);
@@ -385,8 +385,8 @@ bool COccluder::MakeActive(CActiveOccluder* o) {
         return false;
     if (f[5] != f[2] && AddEdge(4, 5, o))
         return false;
-    if (!((float)gScreenW * 0.15 <= gOccMaxX_cd4288 - gOccMinX_cd428c) ||
-        !((float)gScreenH * 0.1 <= gOccMaxY_cd4280 - gOccMinY_cd4284))
+    if (!((float)gScreenW * 0.15f <= gOccMaxX_cd4288 - gOccMinX_cd428c) ||
+        !((float)gScreenH * 0.1f <= gOccMaxY_cd4280 - gOccMinY_cd4284))
         return false;
     o->numPlanes = 0;
     for (int i = 0; i < 6; i++) {
@@ -457,7 +457,7 @@ bool CEntity::IsOccluded() {
         return false;
     if (!(sx < sy))
         sy = sx;
-    float r = gModelInfos[m_modelIndex]->m_pColModel->m_boundSphere.m_radius * sy * 0.9;
+    float r = gModelInfos[m_modelIndex]->m_pColModel->m_boundSphere.m_radius * sy * 0.9f;
     for (int i = 0; i < gNumActiveOccluders_cd42a0; i++) {
         CActiveOccluder* o = &gActiveOccluders_cd8bd8[i];
         CColModel* cm = gModelInfos[m_modelIndex]->m_pColModel;

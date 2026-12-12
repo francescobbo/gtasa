@@ -166,7 +166,7 @@ void DrawTriangle(float x0, float y0, float x1, float y1, float x2, float y2, fl
     } else {
         if (z < 1.3f)
             return;
-        int f = (int)((z - 1.3) * 255.0);
+        int f = (int)((z - 1.3f) * 255.0);
         cr = r * f >> 8;
         cg = g * f >> 8;
         cb = b * f >> 8;
@@ -200,7 +200,7 @@ void DrawSpriteRotated(float x, float y, float z, float w, float h, unsigned cha
     if (z < 2.3f) {
         if (z < 1.3f)
             return;
-        int f = (int)((z - 1.3) * 255.0);
+        int f = (int)((z - 1.3f) * 255.0);
         r = (unsigned char)(r * f >> 8);
         g = (unsigned char)(g * f >> 8);
         b = (unsigned char)(b * f >> 8);

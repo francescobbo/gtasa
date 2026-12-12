@@ -266,21 +266,21 @@ void SetVehicleMissionInputs_439140(CVehicle* vehicle, float* steer, float* gas,
                 if (!(bytes->m_randomSeed & 1) || dot <= 0.5f) {
                     int r = (bytes->m_randomSeed & 0xff) - 0x80;
                     CVehicle* v1 = FindPlayerVehicle(-1, false);
-                    tgt.x = (float)(v1->m_matrix->right.x * 0.00625 * (float)r + tgt.x);
+                    tgt.x = (float)(v1->m_matrix->right.x * 0.00625f * (float)r + tgt.x);
                     CVehicle* v2 = FindPlayerVehicle(-1, false);
-                    tgt.y = (float)(v2->m_matrix->right.y * 0.00625 * (float)r + tgt.y);
+                    tgt.y = (float)(v2->m_matrix->right.y * 0.00625f * (float)r + tgt.y);
                 } else {
                     float maxP = ColOf_439140(FindPlayerVehicle(-1, false))->m_vecMax.x;
                     float maxV = ColOf_439140(bytes)->m_vecMax.x;
                     float d;
                     if (!(bytes->m_randomSeed & 2)) {
-                        d = (float)((maxV + maxP) - 0.2);
+                        d = (float)((maxV + maxP) - 0.2f);
                         CVehicle* v1 = FindPlayerVehicle(-1, false);
                         tgt.x = tgt.x - v1->m_matrix->right.x * d;
                         CVehicle* v2 = FindPlayerVehicle(-1, false);
                         tgt.y = tgt.y - v2->m_matrix->right.y * d;
                     } else {
-                        d = (float)((maxV + maxP) - 0.2);
+                        d = (float)((maxV + maxP) - 0.2f);
                         CVehicle* v1 = FindPlayerVehicle(-1, false);
                         tgt.x = d * v1->m_matrix->right.x + tgt.x;
                         CVehicle* v2 = FindPlayerVehicle(-1, false);
@@ -301,12 +301,12 @@ void SetVehicleMissionInputs_439140(CVehicle* vehicle, float* steer, float* gas,
                 }
                 if (dot < 0.0f) {
                     CVector* spd = FindPlayerSpeed(-1);
-                    float f = (float)(-dot * 0.02);
+                    float f = (float)(-dot * 0.02f);
                     tgt.x = f * spd->x + tgt.x;
                     tgt.y = FindPlayerSpeed(-1)->y * f + tgt.y;
                 }
                 if (bytes->m_vehicleFlagBytes[0] & 1) {
-                    if (((CVector*)(&FindPlayerVehicle(-1, false)->m_vecMoveSpeed.x))->Magnitude2D() > 0.4) {
+                    if (((CVector*)(&FindPlayerVehicle(-1, false)->m_vecMoveSpeed.x))->Magnitude2D() > 0.4f) {
                         CPed* passenger = FindPlayerVehicle(-1, false)->PickRandomPassenger();
                         if (passenger)
                             passenger->Say(0x26, 0, 1.0f, 0, 0, 0);

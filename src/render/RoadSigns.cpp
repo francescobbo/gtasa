@@ -541,7 +541,7 @@ RpAtomic* MakeRoadSignAtomic_733ac0(float width, float height, int count, const 
     {
         RpGeometry* geo = geometry;
         RpMorphTarget* target = geo->morphTarget;
-        CVector* vertices = target->verts;
+        RwV3d* vertices = target->verts;
         float* uv = (float*)geo->texCoords[0];
         RpTriangle* tris = (RpTriangle*)geo->triangles;
         unsigned* prelit = (unsigned*)geo->preLitLum;

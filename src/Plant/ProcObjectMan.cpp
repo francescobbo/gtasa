@@ -332,7 +332,7 @@ CProcObjectListItem* CProcSurfaceInfo::Func_5ba580(float x, float y, float z, fl
         return 0;
     (void)kind;
     // every early return below drops node (sic): the original never puts it back on freeNodes
-    if (field_34 && nz < 0.95 && g_c44d20.m_numAllocatedMatrices >= 200)
+    if (field_34 && nz < 0.95f && g_c44d20.m_numAllocatedMatrices >= 200)
         return 0;
     bool hasInfo = gModelInfos[model]->m_nObjectInfoIndex != -1;
     if (hasInfo) {
@@ -375,7 +375,7 @@ CProcObjectListItem* CProcSurfaceInfo::Func_5ba580(float x, float y, float z, fl
     CVector vOff = *(*(CVector**)((char*)gModelInfos[model] + 0x14)); // model info +0x14: offset vector (not named yet)
     float w = field_1c[4] + (field_1c[5] - field_1c[4]) * r4;
 
-    if (field_34 && nz < 0.95) {
+    if (field_34 && nz < 0.95f) {
         float cs = cos(sz); // 0x854350
         float sn = sin(sz); // 0x854480
         CVector dirXY;
@@ -475,9 +475,9 @@ int CProcSurfaceInfo::Func_5bab40(const float* tri) {
     sum.y = v1.y + v0.y + v2.y;
     sum.z = v0.z + v1.z + v2.z;
     CVector centre;
-    centre.x = sum.x * 0.3333;
-    centre.y = sum.y * 0.3333;
-    centre.z = sum.z * 0.3333;
+    centre.x = sum.x * 0.3333f;
+    centre.y = sum.y * 0.3333f;
+    centre.z = sum.z * 0.3333f;
     CVector* origin = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos(); // the camera's position
     CVector d;
     d.x = origin->x - centre.x;

@@ -1164,7 +1164,7 @@ bool ProcessSphereSphere_414b00(const float* a, const float* b, CColPoint* cp, f
     d.z = a[2] - b[2];
     float dist = sqrt(d.x * d.x + d.y * d.y + d.z * d.z) - b[3];
     float depth = a[3] - dist;
-    if (0.0f > dist)
+    if (dist < 0.0f)
         dist = 0.0f;
     float dsq = dist * dist;
     if (!(*minDistSq > dsq) || !(a[3] > dist))
@@ -2119,7 +2119,7 @@ int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel*
                     } else {
                         float h = DiskHeight_417(disk, p);
                         if (*ld <= h) {
-                            if (h - *ld > (float)(disk->startRadius * 0.35)) {
+                            if (h - *ld > (float)(disk->startRadius * 0.35f)) {
                                 SetSurfaceDisk_417(cp, disk);
                                 best = minD;
                                 hit = true;
@@ -2144,7 +2144,7 @@ int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel*
                     float nx = pl->normalX * 0.000244140625;
                     float ny = pl->normalY * 0.000244140625;
                     float nz = pl->normalZ * 0.000244140625;
-                    if (0.3f < nz && mB->at.z > 0.9) { // a flat enough triangle on an upright B: its own normal
+                    if (0.3f < nz && mB->at.z > 0.9f) { // a flat enough triangle on an upright B: its own normal
                         tcp.normal.x = nx;
                         tcp.normal.y = ny;
                         tcp.normal.z = nz;
@@ -2683,9 +2683,9 @@ CMatrix& CMatrix::operator*=(const CMatrix& m) {
 // 0x4106c0
 CVector CCompressedVector::Uncompress() const {
     CVector r;
-    r.x = x * 0.0078125;
-    r.y = y * 0.0078125;
-    r.z = z * 0.0078125;
+    r.x = x * 0.000244140625;
+    r.y = y * 0.000244140625;
+    r.z = z * 0.000244140625;
     return r;
 }
 

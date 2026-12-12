@@ -289,7 +289,7 @@ void CTaskSimpleFight::Func_63c220(CPed* arg2) {
         fightLen = sqrt(sumSq);
     }
     if ((this->field_26 != 0 || this->m_nComboSet != 0) &&
-        0.12 <= fightLen) {
+        0.1f <= fightLen) {
         float a10 = arg2->m_playerData->m_vecFightMovementY, a0c = arg2->m_playerData->m_vecFightMovementX;
         float fVar2 = (a10 < 0 ? -a10 : a10) + (a0c < 0 ? -a0c : a0c);
         float fVar3 = arg2->m_playerData->m_vecFightMovementX / fVar2;

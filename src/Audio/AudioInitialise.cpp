@@ -213,17 +213,18 @@ void LoadPedAudioBanks(); // 0x5d46e0
 
 // 0x5d4700
 void InitialisePedSpeechState() {
-    // Matching: the original keeps these as pointer-walking loops (the indexed forms get unrolled).
+    // Matching: the original inlines CAEPedSpeechSlot::Reset for the six slots; a
+    // pointer-walking loop keeps the original's structure (indexed forms get unrolled).
     CAEPedSpeechSlot* slot = gSpeechSlots;
     int n = 6;
     do {
         slot->Status = 0;
-        slot->SoundID = -1;
-        slot->SoundBankID = -1;
-        slot->GlobalContext = -1;
         slot->AudioEntity = 0;
         slot->Sound = 0;
         slot->StartPlaybackTime = 0;
+        slot->SoundID = -1;
+        slot->SoundBankID = -1;
+        slot->GlobalContext = -1;
         slot->PedAudioType = -1;
         slot->ReservedForPedConversation = 0;
         slot->ReservedForPlayerConversation = 0;

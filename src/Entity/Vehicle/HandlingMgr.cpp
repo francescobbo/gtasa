@@ -196,7 +196,7 @@ void CHandlingMgr::Func_6f85b0(tHandlingData* p) {
     car->m_transmissionData.m_MaxVelocity = b;
     car->m_fBrakeDeceleration *= 0.0004f;
     car->m_fMassRecpr = 1.0f / car->m_fMass;
-    car->m_fBuoyancyConstant = (float)(car->m_fMass * 0.008 * 100.0 / gears);
+    car->m_fBuoyancyConstant = (float)(car->m_fMass * 0.008f * 100.0 / gears);
     car->m_fCollisionDamageMultiplier = (float)(car->m_fCollisionDamageMultiplier * 2000.0 / car->m_fMass);
     float v = b;
     while (v > 0.0f) {

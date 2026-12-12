@@ -746,7 +746,7 @@ void CPlayerInfo::Func_5626e0(int player) {
                 if (w[2] < 1.0f || (w[3] < 1.0f && zero == 0.0f)) {
                     field_104 += Func_41cbe0();
                     field_108 += veh->m_movedDistance;
-                    float grace = (float)field_114 - (float)Func_41cbe0() * 0.2000000029802322;
+                    float grace = (float)field_114 - (float)Func_41cbe0() * 0.2000000029802322f;
                     field_f8 = 0;
                     m_nCarLess3WheelCounter = 0;
                     field_114 = grace < 0.0f ? 0 : (unsigned)(__int64)grace;
@@ -762,7 +762,7 @@ void CPlayerInfo::Func_5626e0(int player) {
                 if (w[0] < 1.0f || (w[1] < 1.0f && zero == 0.0f)) {
                     field_10c += Func_41cbe0();
                     field_110 += veh->m_movedDistance;
-                    float grace = (float)field_114 - (float)Func_41cbe0() * 0.2000000029802322;
+                    float grace = (float)field_114 - (float)Func_41cbe0() * 0.2000000029802322f;
                     field_f8 = 0;
                     m_nCarLess3WheelCounter = 0;
                     field_114 = grace < 0.0f ? 0 : (unsigned)(__int64)grace;

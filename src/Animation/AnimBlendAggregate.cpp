@@ -917,7 +917,7 @@ RwFrame* CountFramesCB_4e0570(RwFrame* frame, void* count) {
 void InitFrameCB_4e0590(CAnimBlendFrameData* f, void*) {
     RwFrame* fr = (RwFrame*)f->frame;
     f->flags = 0;
-    *(CVector*)f->pos = fr->modelling.pos;
+    *(CVector*)f->pos = *(CVector*)&fr->modelling.pos;
     f->nodeId = -1;
 }
 // 0x4e05c0
@@ -1462,7 +1462,7 @@ bool CAnimBlendNode::SetupKeyFrameCompressed() {
         unsigned char b = fl >> 1;
         char* f = seq->frames;
         f += (b & 1) ? 0x10 : 0xa;
-        timeLeft = (float)(((short*)f)[4] * (1.0 / 60.0));
+        timeLeft = (float)(((short*)f)[4] * (double)(1.0f / 60.0f));
     }
     CalcDeltasCompressed();
     return true;
@@ -1711,8 +1711,8 @@ static void FrameUpdateRoot_4dbd20(CAnimBlendNode** nodes, CAnimBlendFrameData* 
     out->pos[0] = tr[0] - curX;
     out->pos[1] = tr[1] - curY;
     out->pos[2] = tr[2];
-    if (!(out->pos[2] < -0.8)) {
-        if (out->pos[2] > -0.4)
+    if (!(out->pos[2] < -0.8f)) {
+        if (out->pos[2] > -0.4f)
             out->pos[2] += frame->pos[2];
         else
             out->pos[2] += (float)((out->pos[2] * 2.5 + 2.0) * frame->pos[2]);

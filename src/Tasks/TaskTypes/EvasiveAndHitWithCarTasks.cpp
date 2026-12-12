@@ -408,7 +408,7 @@ void CTaskSimpleKillPedWithCar::ApplyWheelDetachImpulse(CPed* ped) {
 
     float random = (float)(rand() / 32767.0);
     const CMatrix& matrix = *((CEntity*)m_Car)->m_matrix;
-    float lateral = (float)0.12;
+    float lateral = (float)0.1f;
     if (random <= 0.5f)
         lateral = -lateral;
     float upward = (float)0.5;
@@ -1234,7 +1234,7 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(CPed* p) {
             if (damageDirection == 1 || damageDirection == 3)
                 damageDirection = 0;
         }
-    } else if (above > 0.12) {
+    } else if (above > 0.1f) {
         weapon = 0x31; // sic: stored again here
         impact = 4;
         vehicle = m_Car;
@@ -1247,7 +1247,7 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(CPed* p) {
             height += offset;
             top = origin->z + height;
             travel = forwardSpeed > 0.0f ? front - rear : -rear;
-        } else if (launchMatrix.up.z > 0.12) {
+        } else if (launchMatrix.up.z > 0.1f) {
             float offset = launchMatrix.up.z * front;
             float height = launchMatrix.at.z * roof;
             height += offset;
@@ -1557,7 +1557,7 @@ CTask* CTaskComplexWalkRoundObject::CreateFirstSubTask(CPed* p) {
     float forward = DotProduct(matrix->up, direction);
     float threshold = m_moveState == 4 ? 2.0f : m_moveState == 6 ? 4.0f
                                                              : 6.0f;
-    if (threshold < distance && threshold < planeDistance && 0.0f < forward)
+    if (threshold < distance && threshold < planeDistance && forward > 0.0f)
         return (CTask*)FollowRoute(p);
     position = matrix ? &matrix->pos : (CVector*)&ped->m_placement;
     route = m_pointRoute;

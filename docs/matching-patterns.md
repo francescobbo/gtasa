@@ -747,6 +747,9 @@ In `CBike::ProcessControl`, the original four-contact loop ends with `inc ecx`, 
 - **Wrong constants hide in non-matching functions:** `relocs.py` only checks matched ones, so
   `* 2.0` / `+ 1.0` stood where the original has `(double)0.075f` / `(double)0.9f` (a behaviour bug).
   Compare the FP constants a big function loads against the original's, in order, before polishing layout.
+  `tools/constcheck.py` does this for the whole tree in bulk, without alignment: `value` = the original
+  never loads that value at all, `PRECISION` = a true double it never loads though it loads the same
+  float (the literal needs an `f`, e.g. `0.1` for `0.1f`).
 - **`fstp [t]; fld [t]` around a square** (`v*ts` and `(v*ts)^2` both rounded): an inline
   `float Sq(float x) { return x * x; }` reproduces both roundings.
 - **Sum built in place** (`fld; fstp` straight into the call's temporary, no int copy): return a

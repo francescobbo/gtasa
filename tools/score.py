@@ -231,7 +231,8 @@ def relocs(r, src):
                 continue
             theirs = sorted(a - SM.ADDR for a in based if ao <= a - SM.ADDR < ends(r["orig"], i))
             if len(mine) != len(theirs) and all(t == R.DIR32 for _, _, t in mine):
-                print(f"{SM.ADDR + ao:#8x}  {ai}  |  {bi}: {len(theirs)} relocated operand(s) in the original, {len(mine)} in ours")
+                names = ", ".join(unit.syms[si]["name"] for _, si, _ in mine)
+                print(f"{SM.ADDR + ao:#8x}  {ai}  |  {bi}: {len(theirs)} relocated operand(s) in the original, {len(mine)} in ours ({names})")
                 n += 1
                 continue
             for x, (o, si, t) in enumerate(mine):

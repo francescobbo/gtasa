@@ -2318,13 +2318,13 @@ void LoadWeaponData_5dbd50() {
                 w->m_nAimOffsetIndex = (short)(g - 0xb);
             bool setModel = skill == 1 && wt != 0x28;
             float d = (w->m_fAnimLoopEnd - w->m_fAnimLoopStart); // stored as float first (fstp dword at 0x5dc234)
-            float t = (float)((double)d / 0.019999999552965164 + 0.12);
+            float t = (float)((double)d / 0.019999999552965164 + 0.1f);
             t = floor(t);
             t = (float)(t * 0.019999999552965164);
             t = (float)(t - 0.006000000104308123);
             w->m_fAnimLoopEnd = t + w->m_fAnimLoopStart;
             float d2 = (w->m_fAnimLoop2End - w->m_fAnimLoop2Start); // float first, as above (0x5dc28e)
-            t = (float)((double)d2 / 0.019999999552965164 + 0.12);
+            t = (float)((double)d2 / 0.019999999552965164 + 0.1f);
             t = floor(t);
             t = (float)(t * 0.019999999552965164);
             t = (float)(t - 0.006000000104308123);

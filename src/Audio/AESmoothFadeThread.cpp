@@ -48,7 +48,7 @@ bool CAESmoothFadeThread::Fade(IDirectSoundBuffer* buffer, float volume, int fad
     LONG v;
     buffer->GetVolume(&v);
     float now = (float)(v / 100.0);
-    if (now == volume || AreAudioFloatsEqual(now, volume, 0.1f)) {
+    if (now == volume || AreAudioFloatsEqual(now, volume, 0.01f)) {
         if ((char)stopAtEnd)
             buffer->Stop();
         return true;

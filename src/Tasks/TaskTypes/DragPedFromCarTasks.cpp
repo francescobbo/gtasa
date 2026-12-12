@@ -113,7 +113,7 @@ bool CTaskComplexLeaveCar::MakeAbortable(CPed* pp, int prio, CEvent* ev) {
                 if (m_pTargetVehicle->GetNumContactWheels())
                     goto other;
                 CVehicle* veh = m_pTargetVehicle;
-                if (!(veh->m_nVehicleSubType == 4 && veh->m_vecMoveSpeed.Magnitude() > 0.2)) {
+                if (!(veh->m_nVehicleSubType == 4 && veh->m_vecMoveSpeed.Magnitude() > 0.2f)) {
                     if (!ped->IsPlayer())
                         return false;
                     CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;

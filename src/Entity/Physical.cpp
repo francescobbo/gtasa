@@ -681,7 +681,7 @@ bool CPhysical::ApplyStaticCollision(CEntity* other, CColPoint* colPoint, float*
             force.y = direction.y * imp;
             force.z = direction.z * imp;
             if (m_type == 2 && direction.z < 0.7f)
-                force.z = force.z * 0.3;
+                force.z = force.z * 0.3f;
             if (!(m_physicalFlags & 4))
                 ApplyForce(force, r, !(m_type == 2 && g_c100ba));
             AudioEngine.ReportCollision(this, other, cp->surfaceA, cp->surfaceB, cp, normal, *impulse / mass, 1.0f, false, false);
@@ -1188,7 +1188,7 @@ float g_94b9e8_555 = 2.5f; // 0x94b9e8
 // 0.1 (and not a vehicle) a plain decay, else by the speed (2.5x for some vehicles while 0x7608f0)
 // 0x555b90
 void CPhysical::ApplyAirResistance() {
-    if (m_airResistance > 0.1 && m_type != 2) {
+    if (m_airResistance > 0.1f && m_type != 2) {
         float f = pow(m_airResistance, gTimeStep);
         CVector* ms = (CVector*)(&m_vecMoveSpeed.x);
         CVector* ts = (CVector*)(&m_vecTurnSpeed.x);
@@ -1212,9 +1212,9 @@ void CPhysical::ApplyAirResistance() {
     m_vecMoveSpeed.x *= f;
     m_vecMoveSpeed.y *= f;
     m_vecMoveSpeed.z *= f;
-    m_vecTurnSpeed.x *= 0.99;
-    m_vecTurnSpeed.y *= 0.99;
-    m_vecTurnSpeed.z *= 0.99;
+    m_vecTurnSpeed.x *= 0.99f;
+    m_vecTurnSpeed.y *= 0.99f;
+    m_vecTurnSpeed.z *= 0.99f;
 }
 
 // a collision with other at cp (point +0, normal +0x10, surfaces +0x20 / +0x23) against a body
@@ -1412,7 +1412,7 @@ bool CPhysical::ApplyFriction(float maxImpulse, CColPoint* colPoint) {
         if (imp < maxImpulse)
             imp = maxImpulse;
         ApplyFrictionForce(Mul_556(imp, dir), rel);
-        if (0.1 < speed && gSurfaceInfos.GetFrictionEffect(cp->surfaceB) != CSurfaceEntry::FRICTION_NONE && (gSurfaceInfos.GetFrictionEffect(cp->surfaceA) == CSurfaceEntry::FRICTION_SPARKS || m_type == 2)) {
+        if (0.1f < speed && gSurfaceInfos.GetFrictionEffect(cp->surfaceB) != CSurfaceEntry::FRICTION_NONE && (gSurfaceInfos.GetFrictionEffect(cp->surfaceA) == CSurfaceEntry::FRICTION_SPARKS || m_type == 2)) {
             if (m_type == 2 && ((CVehicle*)this)->m_nVehicleSubType == 10 && ((CVehicle*)this)->m_driver && fabs(DotProduct(*n, *(CVector*)m_matrix)) < 0.8666999936103821)
                 return true;
             CVector vel = dir;
@@ -1421,14 +1421,14 @@ bool CPhysical::ApplyFriction(float maxImpulse, CColPoint* colPoint) {
             CVector perp;
             perp = CrossProduct(*n, *((CVector*)(&m_vecMoveSpeed.x)));
             float size = speed * 12.5;
-            CVector nv = Mul_556(0.1, *n);
+            CVector nv = Mul_556(0.1f, *n);
             vel.x = nv.x + vel.x;
             vel.y = nv.y + vel.y;
             vel.z = nv.z + vel.z;
             perp.Normalise();
             for (int i = 0; i < 8; i++) {
                 float k = rand() / 32767.0;
-                k = k * 0.4 - 0.2;
+                k = k * 0.4f - 0.2f;
                 CVector p = Mul_556(k, perp);
                 CVector pos = CVector(p.x + cp->point.x, p.y + cp->point.y, p.z + cp->point.z);
                 gFx.AddSparks(&pos, &vel, size, 1, across, 0, 0.1f, 1.0f);
@@ -1668,7 +1668,7 @@ bool CPhysical::ProcessShiftSector(int x, int y) {
                     shift.y = t.y + shift.y;
                     shift.z = t.z + shift.z;
                 } else {
-                    if ((m_typeStatus & 7) == 3 && (e->m_typeStatus & 7) == 4 && (((CPhysical*)er)->m_physicalFlags & 0x20) && fabsf(nrm.z) > 0.1)
+                    if ((m_typeStatus & 7) == 3 && (e->m_typeStatus & 7) == 4 && (((CPhysical*)er)->m_physicalFlags & 0x20) && fabsf(nrm.z) > 0.1f)
                         continue;
                     shift.x = nrm.x + shift.x;
                     shift.y = nrm.y + shift.y;
@@ -1693,9 +1693,9 @@ bool CPhysical::ProcessShiftSector(int x, int y) {
             d = Scale_557(Scale_557(shift, maxDepth), gShiftScaleUp_9400ac_557);
         } else if ((m_typeStatus & 7) == 3) {
             float s = gShiftScale_9400a8_557 * maxDepth;
-            if (s < 0.005)
+            if (s < 0.005f)
                 s = 0.005f;
-            if (s > 0.3)
+            if (s > 0.3f)
                 s = 0.3f;
             d = Scale_557(shift, s);
         } else {
@@ -1835,12 +1835,12 @@ void CPhysical::UpdateAttachedPosition() {
             } else if (mi == 0x212) {
                 if (car->m_wMiscComponentAngle == 0 && car->m_wMiscComponentAnglePrev != 0)
                     goto drop;
-                if (Impulse_558(this) > m_mass * 0.1 && m_collisionEntity && m_collisionEntity->m_type == 1)
+                if (Impulse_558(this) > m_mass * 0.1f && m_collisionEntity && m_collisionEntity->m_type == 1)
                     goto drop;
             }
-            if (0.0f < Impulse_558(to) && to->m_matrix->at.z < 0.1)
+            if (0.0f < Impulse_558(to) && to->m_matrix->at.z < 0.1f)
                 goto drop;
-            if (1.0f < Impulse_558(to) && to->m_matrix->up.z > 0.87)
+            if (1.0f < Impulse_558(to) && to->m_matrix->up.z > 0.87f)
                 goto drop;
             if (Impulse_558(to) > 500.0 && DotProduct(*(CVector*)(&to->m_vecLastCollisionImpactVelocity.x), to->m_matrix->at) < 0.7f && ((CVector*)(&to->m_vecMoveSpeed.x))->MagnitudeSqr() < 0.09f)
                 goto drop;
@@ -1854,12 +1854,12 @@ void CPhysical::UpdateAttachedPosition() {
                 tm = to->GetMatrix();
                 CVector b = CVector(r * tm->up.x, tm->up.y * r, r * tm->up.z);
                 CVector d = CVector(b.x + a.x, b.y + a.y, b.z + a.z);
-                float k = m_mass * 0.01;
+                float k = m_mass * 0.01f;
                 CVector f = CVector(d.x * k, d.y * k, k * d.z);
                 ApplyMoveForce(f);
                 if (car->m_wMiscComponentAngle > car->m_wMiscComponentAnglePrev) {
                     tm = to->GetMatrix();
-                    float k2 = m_mass * 0.02;
+                    float k2 = m_mass * 0.02f;
                     CVector g = CVector(k2 * tm->at.x, tm->at.y * k2, k2 * tm->at.z);
                     ApplyMoveForce(g);
                 }
@@ -2559,27 +2559,27 @@ bool CPhysical::ApplyCollision(CEntity* otherE, CColPoint* cp, float* a, float* 
         CVector pA = rA, pB = rB;
         if ((m_typeStatus & 7) == 2 && !((m_flags >> 12) & 1) && !(m_physicalFlags & 4)) {
             if (n->z < 0.7f)
-                fA.z = (float)(fA.z * 0.3);
+                fA.z = (float)(fA.z * 0.3f);
             if (m_status == 0) {
-                pA.x = (float)(pA.x * 0.8);
-                pA.y = (float)(pA.y * 0.8);
-                pA.z = (float)(pA.z * 0.8);
+                pA.x = (float)(pA.x * 0.8f);
+                pA.y = (float)(pA.y * 0.8f);
+                pA.z = (float)(pA.z * 0.8f);
             }
             if (g_c100ba) {
-                CVector t = CVector((float)(fA.x * -0.3), (float)(fA.y * -0.3), (float)(-0.3 * fA.z));
+                CVector t = CVector((float)(fA.x * -0.3f), (float)(fA.y * -0.3f), (float)(-0.3f * fA.z));
                 ApplyFrictionForce(t, pA);
             }
         }
         if ((other->m_typeStatus & 7) == 2 && !((other->m_flags >> 12) & 1) && !(other->m_physicalFlags & 4)) {
-            if (n->z * -1.0 < 0.7)
-                fB.z = (float)(fB.z * 0.3);
+            if (n->z * -1.0 < 0.7f)
+                fB.z = (float)(fB.z * 0.3f);
             if (other->m_status == 0) {
-                pB.x = (float)(pB.x * 0.8);
-                pB.y = (float)(pB.y * 0.8);
-                pB.z = (float)(0.8 * pB.z);
+                pB.x = (float)(pB.x * 0.8f);
+                pB.y = (float)(pB.y * 0.8f);
+                pB.z = (float)(0.8f * pB.z);
             }
             if (g_c100ba) {
-                CVector t = CVector((float)(fB.x * -0.3), (float)(fB.y * -0.3), (float)(-0.3 * fB.z));
+                CVector t = CVector((float)(fB.x * -0.3f), (float)(fB.y * -0.3f), (float)(-0.3f * fB.z));
                 other->ApplyFrictionForce(t, pB);
             }
         }

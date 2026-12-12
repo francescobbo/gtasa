@@ -489,9 +489,9 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             v.x = ts * v.x;
             v.y = ts * v.y;
             v.z = ts * v.z;
-            v.x = (float)(v.x * 0.02);
-            v.y = (float)(v.y * 0.02);
-            v.z = (float)(v.z * 0.02);
+            v.x = (float)(v.x * 0.02f);
+            v.y = (float)(v.y * 0.02f);
+            v.z = (float)(v.z * 0.02f);
             if (!o->m_flagBits.bit2) {
                 CVector dir = o->m_vecMoveSpeed;
                 dir.Normalise();

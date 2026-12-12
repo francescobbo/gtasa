@@ -323,7 +323,7 @@ void RenderSkidmarks() {
             case 2: c = gSkidColours_94d3b4[1]; break;
             case 3: c = gSkidColours_94d3b4[3]; break;
         }
-        float f = (float)((1.0f - gFlt_943ff0) * 0.6 + 0.4);
+        float f = (float)((1.0f - gFlt_943ff0) * 0.6f + 0.4f);
         unsigned char r = (unsigned char)(int)((c & 0xff) * f);
         unsigned char g = (unsigned char)(int)((c >> 8 & 0xff) * f);
         unsigned char b = (unsigned char)(int)((c >> 16 & 0xff) * f);
@@ -338,8 +338,8 @@ void RenderSkidmarks() {
             if (i == 0 || (i == k->count && st == 2))
                 a = 0;
             unsigned col = (((unsigned)(short)((unsigned)(a * alpha) >> 8) << 8 | r) << 8 | g) << 8 | b;
-            float z = (float)(k->pos[i].z + 0.1);
-            float t = (float)(i * 5.01);
+            float z = (float)(k->pos[i].z + 0.1f);
+            float t = (float)(i * 5.01f);
             v[0].pos.x = k->sideX[i] + k->pos[i].x;
             v[0].pos.y = k->pos[i].y + k->sideY[i];
             v[0].pos.z = z;

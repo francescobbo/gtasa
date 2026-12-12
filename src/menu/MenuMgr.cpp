@@ -1665,8 +1665,8 @@ void CMenuMgr::Func_588dc0() {
         WorldToRadar(radar, world);
         Func_5a0420(radar);
         RadarToScreen(screen, radar);
-        if (screen[0] > 460.0f)
-            this->m_fMapZoom -= screen[0] - 460.0f;
+        if (screen[0] > 140.0f)
+            this->m_fMapZoom -= screen[0] - 140.0f;
         else if (screen[1] > 346.0f)
             this->m_fMapZoom -= screen[1] - 346.0f;
         else if (screen[0] < 180.0f)
@@ -2371,7 +2371,7 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
             Font_736d30(2);
             Font_736e60(1);
             float fy = ScaleY(0.95f);
-            FontSetScale(ScaleX(0.42f), fy);
+            FontSetScale(ScaleX(0.42000002f), fy);
         }
         Font_736db0(CRGBA(0, 0, 0, 0xff));
         if (i == this->m_nCurrentScreenItem && this->field_78)
@@ -4510,12 +4510,12 @@ void CMenuMgr::Func_58cbc0(float x, float y, float w, const char* title, const c
     Font_736d80((float)(w - (gScreenW / 640.0 * 10.0 + gScreenW / 640.0 * 10.0)));
     Font_736d30(1);
     Font_736ef0(align);
-    float sy = gScreenH == 448 ? 1.0f : (float)(gScreenH * 0.0022321429);
-    float sx = gScreenW == 640 ? 0.7f : (float)(gScreenW * 0.00109375);
+    float sy = gScreenH == 448 ? 1.0f : (float)(gScreenH * 0.0022321429f);
+    float sx = gScreenW == 640 ? 0.7f : (float)(gScreenW * 0.00109375f);
     FontSetScale(sx, sy);
     GetTextRect_7380b0(&r, x, y, gText.Get(text));
     r.left = r.left - 4.0;
-    float h = gScreenH == 448 ? 22.0f : (float)(gScreenH * 0.049107142);
+    float h = gScreenH == 448 ? 22.0f : (float)(gScreenH * 0.049107142f);
     r.top = h + r.top;
     DrawRect(r, CRGBA(0, 0, 0, 0xbe));
     FontSetColor(CRGBA(0xe1, 0xe1, 0xe1, 0xff));
@@ -4523,7 +4523,7 @@ void CMenuMgr::Func_58cbc0(float x, float y, float w, const char* title, const c
     Font_736e60(2);
     Font_736ef0(1);
     Font_736d30(0);
-    Func_736c20(gScreenW / 640.0 * 1.1, gScreenH / 448.0 * 1.4);
+    Func_736c20(gScreenW / 640.0 * 1.1f, gScreenH / 448.0 * 1.4f);
     Font_736d70(r.right);
     if (title && *title)
         PrintString(gScreenW / 640.0 * 20.0 + r.left, r.bottom - gScreenH / 448.0 * 16.0, gText.Get(title));
@@ -4533,8 +4533,8 @@ void CMenuMgr::Func_58cbc0(float x, float y, float w, const char* title, const c
         Font_736d80((float)(w - (gScreenW / 640.0 * 10.0 + gScreenW / 640.0 * 10.0)));
         Font_736d30(1);
         Font_736ef0(align);
-        sy = gScreenH == 448 ? 1.0f : (float)(gScreenH * 0.0022321429);
-        sx = gScreenW == 640 ? 0.7f : (float)(gScreenW * 0.00109375);
+        sy = gScreenH == 448 ? 1.0f : (float)(gScreenH * 0.0022321429f);
+        sx = gScreenW == 640 ? 0.7f : (float)(gScreenW * 0.00109375f);
         FontSetScale(sx, sy);
         CRGBA c(0, 0, 0, 0);
         FontSetColor(*gHudColours.GetRGBA(&c, 3));
@@ -4647,8 +4647,8 @@ void CMenuMgr::Func_589ee0() {
     Font_736db0(CRGBA(0, 0, 0, 0xff));
     Font_736ef0(1);
     Font_736d30(1);
-    float sy = gScreenH == 448 ? 0.7f : (float)(gScreenH * 0.0015625);
-    float sx = gScreenW == 640 ? 0.49f : (float)(gScreenW * 0.000765625);
+    float sy = gScreenH == 448 ? 0.7f : (float)(gScreenH * 0.0015625f);
+    float sx = gScreenW == 640 ? 0.48999998f : (float)(gScreenW * 0.000765625f);
     Func_736c20(sx, sy);
     Font_736d70(gScreenW == 640 ? 560.0f : (float)(gScreenW * 0.875));
     Func_736e40(1);
@@ -4714,7 +4714,7 @@ void CMenuMgr::Func_5885a0() {
     int lines = FormatStatLine(99999, page);
     Font_736d30(2);
     float sy = gScreenH == 448 ? 0.75f : (float)(gScreenH * 0.0016741071594879031);
-    float sx = gScreenW == 640 ? 0.3f : (float)(gScreenW * 0.00046875);
+    float sx = gScreenW == 640 ? 0.3f : (float)(gScreenW * (double)0.00046875002f);
     FontSetScale(sx, sy);
     if (gTime2 - gStatsScrollTime_c35458 > 0x28) {
         if (this->m_fStatsScrollSpeed > 0.0f) {

@@ -21,14 +21,14 @@ extern short gGfdSfx[0x78][0x12][2];       // 0x9344c8 120 rows: guard phrase > 
 extern short gSpecialBanks_936688[4];              // 0x936688
 extern short gSpecialSfx_936690[22][3][2];        // 0x936690 22 rows: gap to gSpeechModelNames exact (264 = 22 * 12)
 extern char gSpeechModelNames_936798[0x2d][0x14]; // 0x936798
-extern unsigned short gSpeechRows_936c38[360][8]; // 0x936c38 360 rows: gap to gSpeech_9382b8 exact (5760 = 360 * 16)
-extern float gSpeech_9382b8;                      // 0x9382b8
-extern float gSpeech_9382bc;                      // 0x9382bc
-extern float gSpeech_9382c0;                      // 0x9382c0
-extern float gSpeech_9382c4;                      // 0x9382c4
+extern unsigned short gSpeechRows_936c38[360][8]; // 0x936c38 360 rows: gap to gPlayerSpeechVolumeBoost exact (5760 = 360 * 16)
+extern float gPlayerSpeechVolumeBoost;          // 0x9382b8
+extern float gSpeechDefaultVolume;              // 0x9382bc
+extern float gSpeechRollOffWithRadioDriver;     // 0x9382c0
+extern float gSpeechRollOffWithoutRadioDriver;  // 0x9382c4
 extern const char* gPedVoiceTypes[6];      // 0x9382d8
-extern float gSpeech_938304;                      // 0x938304
-extern float gSpeechVolPositioned_938308;         // 0x938308
+extern float gPedlessSpeechRollOffFactor;       // 0x938304
+extern float gPedlessSpeechVolume;              // 0x938308
 extern float g_bf09f0;                            // 0xbf09f0
 extern float g_bf09fc;                            // 0xbf09fc
 extern float g_bf0a00;                            // 0xbf0a00

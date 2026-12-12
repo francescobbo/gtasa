@@ -475,7 +475,7 @@ void Func_45fb50(CPed* ped, tReplayAnimState* param_2) {
         float A2 = (float)(param_2->partial.time * 0.01568627543747425);
         float B2 = (float)(param_2->partial.speed * 0.0117647061124444);
         float C2 = (float)(param_2->partial.blend * 0.007843137718737125);
-        if (0.0f < C2 && uVar6b != 3) {
+        if (C2 > 0.0f && uVar6b != 3) {
             unsigned int idx = param_2->partial.groupId;
             CAnimBlock* entry = gAnimAssocGroups[idx].block;
             if (entry != 0 && entry->isLoaded != 0) {
@@ -1259,7 +1259,7 @@ void Func_461ff0() {
         float dx = gMouseCur.x * 0.005f;
         CPad::GetPad(0);
         float dy = gMouseCur.y * 0.005f;
-        if (ABS461(dx) > 0.001f || ABS461(dy) > 0.001f) {
+        if (ABS461(dx) > 0.01f || ABS461(dy) > 0.01f) {
             if (g_9f749c_462 == 0) {
                 CVector* camPos = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
                 CVector ppos;
@@ -1310,9 +1310,9 @@ void Func_461ff0() {
                 if (ProcessLineOfSight(&offs, &cam, &hit, (CEntity**)&hitEnt, 1, 0, 0, 0, 0, 1, 1, 0)) {
                     CVector d = CVector(g_9f7050_45f - hit.point.x, g_9f704c_45f - hit.point.y, g_9f7048_45f - hit.point.z);
                     d.Normalise();
-                    cam.x = hit.point.x + d.x * 0.3f;
-                    cam.y = hit.point.y + d.y * 0.3f;
-                    cam.z = hit.point.z + d.z * 0.3f;
+                    cam.x = hit.point.x + d.x * 0.25;
+                    cam.y = hit.point.y + d.y * 0.25;
+                    cam.z = hit.point.z + d.z * 0.25;
                 }
                 CVector fwd = CVector(g_9f7050_45f - cam.x, g_9f704c_45f - cam.y, g_9f7048_45f - cam.z);
                 fwd.Normalise();

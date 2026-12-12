@@ -241,13 +241,15 @@ CAEPoliceScannerAudioEntity::~CAEPoliceScannerAudioEntity() {
 
 // 0x4f2160
 void CAEPoliceScannerAudioEntity::PlayPoliceScannerDialogue(short* a, short* b) {
+    if (g_bf1358)
+        return;
     unsigned now = gTimeMs;
-    if (g_bf1358 || now < g_bf135c || gCamera.field_3d || g_bf1309)
+    if (now < g_bf135c || gCamera.field_3d || g_bf1309)
         return;
     PopulateScannerDialogueLists((int*)a, (int*)b);
+    g_bf1354 = this;
     g_bf1310 = 0;
     gScannerCurrentReport = gScannerReportIntro.IDs;
-    g_bf1354 = this;
     PrepSlots(); // the original's call: this in ecx
     g_bf1358 = 2;
     g_bf1318 = now + g_93838c;

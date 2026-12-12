@@ -254,7 +254,7 @@ extern float g_d0d074;                                         // 0xd0d074 rain
 void CAttractorScanner::Func_61c250(C2dEffectAttractor* fx, CEntity* e, CPed* ped) {
     float* dists = field_68;
     int t = fx->type;
-    if (0.2 <= g_d0d074 ? t != 4 : t == 4)
+    if (0.2f <= g_d0d074 ? t != 4 : t == 4)
         return;
     CVector pos;
     if (e)

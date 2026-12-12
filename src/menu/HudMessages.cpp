@@ -1190,7 +1190,7 @@ void Func_595890() {
     }
     Font_736d30(1);
     Font_736ef0(1);
-    FontSetScale(gScreenW / 640.0 * 0.35, gScreenH / 448.0 * 0.9);
+    FontSetScale(gScreenW / 640.0 * 0.35f, gScreenH / 448.0 * 0.9f);
     FontSetColor(CRGBA(0xe1, 0xe1, 0xe1, 0xff));
     Font_736e60(0);
     float lx = (float)x;
@@ -1210,7 +1210,7 @@ void Func_595890() {
         if (v > 999.0) {
             f = 1.0f;
         } else {
-            float t = (float)(gStatReactions_c0c138[12 + stat - 0x45] * 0.1 + v) / level;
+            float t = (float)(gStatReactions_c0c138[12 + stat - 0x45] * 0.1f + v) / level;
             t = floor(t);
             f = (float)(level / 1000.0 * t);
         }
@@ -1232,7 +1232,7 @@ void Func_595890() {
     y = (short)(int)(sy * 15.0 + sy * 3.0 + y);
     Font_736d30(3);
     Font_736ef0(2);
-    FontSetScale(gScreenW / 640.0 * 0.7, gScreenH / 448.0 * 0.7);
+    FontSetScale(gScreenW / 640.0 * 0.7f, gScreenH / 448.0 * 0.7f);
     Font_736e60(1);
     FontSetColor(CRGBA(200, 200, 200, 0xff));
     Font_736db0(CRGBA(0, 0, 0, 0xff));

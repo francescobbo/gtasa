@@ -28,7 +28,7 @@ bool CTaskSimpleWaitForBus::ProcessPed(CPed* p) {
         if (veh && (veh->m_vehicleFlagBytes[1] & 2)) {
             float* mv = (&veh->m_vecMoveSpeed.x);
             float sq = mv[1] * mv[1] + mv[0] * mv[0] + mv[2] * mv[2];
-            if (sq < 0.0001 && veh->m_nNumPassengers < (int)veh->m_nMaxPassengers - 1) {
+            if (sq < 0.000025f && veh->m_nNumPassengers < (int)veh->m_nMaxPassengers - 1) {
                 m_bus = veh;
                 return true;
             }

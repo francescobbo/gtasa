@@ -1053,7 +1053,7 @@ CTask* CTaskComplexKillCriminal::CreateFirstSubTask(CPed* ped) {
         }
     } else {
         CCopPed* partner = cop->m_pCopPartner;
-        if (!partner || !(0.0f < partner->m_fHealth))
+        if (!partner || !(partner->m_fHealth > 0.0f))
             cop->m_isTheDriver = 1;
         if (SubIs_6badf0(m_pSubTask, 1000))
             result = m_pSubTask;

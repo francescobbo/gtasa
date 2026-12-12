@@ -78,7 +78,7 @@ bool CPedStuckChecker::TestPedStuck(CPed* ped, CEventGroup* events) {
     }
     if ((ped->m_nPedFlags & 1) || (bool)((ped->m_nPedFlags >> 1) & 1))
         goto reset;
-    if (!(ped->m_collisionEntity && 0.0f < ped->m_collisionImpulse)) {
+    if (!(ped->m_collisionEntity && ped->m_collisionImpulse > 0.0f)) {
         if (!ped->IsPlayer() || !((ped->m_flags >> 4) & 1))
             goto reset;
     }
@@ -101,15 +101,15 @@ bool CPedStuckChecker::TestPedStuck(CPed* ped, CEventGroup* events) {
             lastPos = *Pos_61f(ped);
         }
         float ts = gTimeStep;
-        float step = 0.01 > ts ? 0.01f : ts;
+        float step = 0.01f > ts ? 0.01f : ts;
         double cnt = count;
         bool stuckGround = false;
-        if (50.0 / (step * 4.0) < cnt && delta.MagnitudeSqr() < cnt * 0.01)
+        if (50.0 / (step * 4.0) < cnt && delta.MagnitudeSqr() < cnt * 0.01f)
             stuckGround = true;
         unsigned char surf = ped->m_numCollidedEntities;
         if (!stuckGround && surf > 1) {
-            float st2 = 0.01 > ts ? 0.01f : ts;
-            if (50.0 / (st2 * 2.0) < cnt && cnt * 0.004 > fabsf(delta.z))
+            float st2 = 0.01f > ts ? 0.01f : ts;
+            if (50.0 / (st2 * 2.0) < cnt && cnt * 0.004f > fabsf(delta.z))
                 stuckGround = true;
             else
                 goto done;
@@ -134,7 +134,7 @@ bool CPedStuckChecker::TestPedStuck(CPed* ped, CEventGroup* events) {
                 goto done;
             }
             CEntity* gnd = ped->m_collisionEntity;
-            if (0.0f < ped->m_collisionImpulse && gnd && gnd->m_type == 3 && 0.3f < ped->m_vecLastCollisionImpactVelocity.z) {
+            if (ped->m_collisionImpulse > 0.0f && gnd && gnd->m_type == 3 && 0.3f < ped->m_vecLastCollisionImpactVelocity.z) {
                 ped->m_nPedFlags |= 1;
                 *(int*)&count = 0;
                 goto done;
@@ -157,8 +157,8 @@ bool CPedStuckChecker::TestPedStuck(CPed* ped, CEventGroup* events) {
             CEntity* on = ped->m_collidedEntities[0];
             if (!on || on->m_type != 1)
                 goto done;
-            float st2 = 0.01 > ts ? 0.01f : ts;
-            if (!(cnt > 50.0 / (st2 * 2.0)) || !(cnt * 0.004 > fabsf(delta.z)))
+            float st2 = 0.01f > ts ? 0.01f : ts;
+            if (!(cnt > 50.0 / (st2 * 2.0)) || !(cnt * 0.004f > fabsf(delta.z)))
                 goto done;
         }
         {
@@ -207,7 +207,7 @@ bool CPedStuckChecker::TestPedStuck(CPed* ped, CEventGroup* events) {
                     side_ = 2;
                 if (side_ > 0 && !(ped->m_nSecondPedFlags & 0x200000)) {
                     CEntity* gnd = ped->m_collisionEntity;
-                    if (!(0.0f < ped->m_collisionImpulse && gnd && gnd->m_type == 3 && 0.3f < ped->m_vecLastCollisionImpactVelocity.z)) {
+                    if (!(ped->m_collisionImpulse > 0.0f && gnd && gnd->m_type == 3 && 0.3f < ped->m_vecLastCollisionImpactVelocity.z)) {
                         ((CPlaceable*)ped)->SetPosnV(side_ == 2 ? &cp2.point : &cp1.point);
                         CVector* q = Pos_61f(ped);
                         q->z = (float)(q->z + 1.0);

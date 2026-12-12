@@ -130,7 +130,7 @@ L_63feb2:
         default: animId = 0x1c; break;
     }
     field_14 = GetAssociation(pp->m_rwObject, animId);
-    if (field_14 != 0 && 0.0f <= field_14->blendDelta) goto L_63ff14;
+    if (field_14 != 0 && field_14->blendDelta >= 0.0f) goto L_63ff14;
     field_14 = CAnimManager::BlendAnimation(pp->m_rwObject, 0, animId, 8.0f);
 L_63ff14:
     field_14->SetCurrentTime(0.0f);

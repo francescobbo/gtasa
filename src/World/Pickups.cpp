@@ -959,9 +959,9 @@ bool CPickup::Update(CPlayerPed* ped, CVehicle* vehicle, int player) {
         if (!touch)
             goto done;
         m = ((CEntity*)m_pObject)->m_modelIndex;
-        if (m == gModel_93fe48 && pedp->m_fArmour > gPlayerInfos[player].m_nMaxArmour - 0.2)
+        if (m == gModel_93fe48 && pedp->m_fArmour > gPlayerInfos[player].m_nMaxArmour - 0.2f)
             goto done;
-        if (m == gModel_93fe50 && pedp->m_fHealth > gPlayerInfos[player].m_nMaxHealth - 0.2)
+        if (m == gModel_93fe50 && pedp->m_fHealth > gPlayerInfos[player].m_nMaxHealth - 0.2f)
             goto done;
         if (m == gModelId_93fe58) {
             CPlayerPed* p0 = FindPlayerPed(0);
@@ -2039,7 +2039,7 @@ bool CPickups::TryToMerge_WeaponType(float x, float y, float z, int weaponType, 
             d.x = pos.x - x;
             d.y = pos.y - y;
             d.z = pos.z - z;
-            if (sqrtf(d.MagnitudeSqr()) < 3.0f) {
+            if (sqrtf(d.MagnitudeSqr()) < 5.5f) {
                 gPickups[i].m_nAmmo += ammo;
                 return true;
             }
@@ -2206,7 +2206,7 @@ char CPickups::GivePlayerGoodiesWithPickUpMI(short model, int player) {
 
 // 0x45b1b0
 void CPickups::PictureTaken() {
-    float bestDist = 10000.0f;
+    float bestDist = 999999.875f;
     int bestIdx = -1;
     for (int i = 0; i < 620; i++) {
         CPickup* p = &gPickups[i];
@@ -2221,9 +2221,9 @@ void CPickups::PictureTaken() {
         float dy = pos.y - cam.y;
         float dz = pos.z - cam.z;
         float dist = sqrtf(dx * dx + dy * dy + dz * dz);
-        if (dist < (70.0 / gCamera.FindCamFOV()) * 40.0) {
-            if (gCamera.IsSphereVisibleM(&pos, 0.5f, &gCamera.field_a4c) ||
-                (gCamera.m_bMirrorActive && gCamera.IsSphereVisibleM(&pos, 0.5f, &gCamera.field_a94))) {
+        if (dist < (90.0 / gCamera.FindCamFOV()) * 20.0) {
+            if (gCamera.IsSphereVisibleM(&pos, 0.2f, &gCamera.field_a4c) ||
+                (gCamera.m_bMirrorActive && gCamera.IsSphereVisibleM(&pos, 0.2f, &gCamera.field_a94))) {
                 if (dist < bestDist) {
                     bestDist = dist;
                     bestIdx = i;
@@ -2283,7 +2283,7 @@ void CPickups::CreateSomeMoney(CVector pos, int money) {
 // 0x45d1e0
 void CPickups::CreatePickupCoorsCloseToCoors(float x, float y, float z, float* outX, float* outY, float* outZ) {
     for (int attempt = 0; attempt < 32; attempt++) {
-        float angle = (float)(rand() & 0xff) * 0.024543693;
+        float angle = (float)(rand() & 0xff) * 0.024543693f;
         float px = x + sin(angle) * 1.5;
         float py = y + cos(angle) * 1.5;
         bool found = false;
@@ -2510,7 +2510,7 @@ void Func_45f0a0(float x, float y, float z, float angle, short model) {
         veh = new CAutomobile(model, 2, true);
     }
     bool found = false;
-    float groundZ = GroundZ(x, y, z + 1.0f, &found, 0);
+    float groundZ = GroundZ(x, y, z + 2.0, &found, 0);
     float height = veh->GetDistanceFromCentreOfMassToBase();
     veh->m_matrix->SetRotateZOnly(angle);
     CEntity* ent = (CEntity*)veh;

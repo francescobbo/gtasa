@@ -1038,7 +1038,7 @@ static __forceinline void StepAnimSpeed_6b1(CPed* ped, CAnimBlendAssociation* a)
     ped->SetMoveAnimSpeed(a);
     float want = a->speed;
     if (!AreAudioFloatsEqual(old, want, 0.013f))
-        old = want < old ? old - 0.0125 : old + 0.0125;
+        old = want < old ? old - 0.0125f : old + 0.0125f;
     a->speed = old;
 }
 // slot 10: no ped: the subtask aborted; out of range (+0x10): 0; seeking (0x38b): the seek offset
@@ -1089,7 +1089,7 @@ CTask* CTaskComplexWalkAlongsidePed::ControlSubTask(CPed* p) {
                 float s = -DotProduct(target, m->up);
                 pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
                 s = DotProduct(*pp, m->up) + s;
-                if (0.0f > s) {
+                if (s < 0.0f) {
                     float l2 = t2.MagnitudeSqr();
                     if (animA) {
                         if (l2 < 2.0f) {
@@ -1099,17 +1099,17 @@ CTask* CTaskComplexWalkAlongsidePed::ControlSubTask(CPed* p) {
                             target.z += z;
                         }
                         if (0.0625f > l2) {
-                            animA->speed = Max(0.85f, (float)(animA->speed - 0.0125));
+                            animA->speed = Max(0.85f, (float)(animA->speed - 0.0125f));
                             spedA = true;
                             if (animB) {
-                                animB->speed = Min(1.25f, (float)(animB->speed + 0.0125));
+                                animB->speed = Min(1.25f, (float)(animB->speed + 0.0125f));
                                 spedB = true;
                             }
                         } else if (0.0625f < l2) {
-                            animA->speed = Min(1.25f, (float)(animA->speed + 0.0125));
+                            animA->speed = Min(1.25f, (float)(animA->speed + 0.0125f));
                             spedA = true;
                             if (animB) {
-                                animB->speed = Max(0.85f, (float)(animB->speed - 0.0125));
+                                animB->speed = Max(0.85f, (float)(animB->speed - 0.0125f));
                                 spedB = true;
                             }
                         } else {
