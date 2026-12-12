@@ -323,7 +323,9 @@ void Func_66ca90(CPed* ped, CVehicle* veh, int door) {
     if (veh->m_nVehicleType == 5) {
         if (veh->m_pHandling->m_nModelFlags & 0x400) {
             CVector* at = &veh->m_matrix->at;
-            float x = at->x * 0.5, y = at->y * 0.5, z = at->z * 0.5;
+            float x = at->x * 0.5;
+            float y = at->y * 0.5;
+            float z = at->z * 0.5;
             CMatrixLink* m = ped->m_matrix;
             m->pos.x += x;
             m->pos.y += y;
@@ -367,13 +369,13 @@ void Func_66ca90(CPed* ped, CVehicle* veh, int door) {
     gIgnoredEntity = (CEntity*)veh;
     bool blocked = false;
     CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-    CVector q = CVector(p->x - 0.0f, p->y - 0.0f, (float)(p->z - 0.2f));
-    CEntity* e = TestSphereAgainstWorld(q, 0.4f, veh, true, true, false, false, false, false);
+    CEntity* e = TestSphereAgainstWorld(CVector(p->x - 0.0f, p->y - 0.0f, (float)(p->z - 0.2f)), 0.4f, veh,
+                                        true, true, false, false, false, false);
     if (e && e != veh->m_attachedTo)
         blocked = true;
     p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-    CVector r = CVector(p->x + 0.0f, p->y + 0.0f, (float)(p->z + 0.2f));
-    e = TestSphereAgainstWorld(r, 0.4f, veh, true, true, false, false, false, false);
+    e = TestSphereAgainstWorld(CVector(p->x + 0.0f, p->y + 0.0f, (float)(p->z + 0.2f)), 0.4f, veh,
+                               true, true, false, false, false, false);
     if (e && e != veh->m_attachedTo)
         blocked = true;
     CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
@@ -766,13 +768,15 @@ CTask* CTaskComplexCarSlowBeDraggedOut::Clone() { return new CTaskComplexCarSlow
 // 0x671150
 bool CTaskSimpleCarSetPedInAsPassenger::ProcessPed(CPed* p) {
     CPed* ped = p;
-    if ((ped->m_nPedFlags & 0x100) && m_Parent)
-        m_Parent->GetTaskType();
+    CTask* parent = m_Parent;
+    if ((ped->m_nPedFlags & 0x100) && parent)
+        parent->GetTaskType();
     CEntity** veh = (CEntity**)&ped->m_pVehicle;
     if (*veh)
         (*veh)->CleanUpOldReference(veh);
-    *veh = (CEntity*)m_TargetVehicle;
-    ((CEntity*)m_TargetVehicle)->RegisterReference(veh);
+    CEntity* target = (CEntity*)m_TargetVehicle;
+    *veh = target;
+    target->RegisterReference(veh);
     ped->m_nPedFlags |= 0x100;
     float h = ped->m_fCurrentRotation;
     ped->m_fAimingRotation = h;
@@ -780,9 +784,8 @@ bool CTaskSimpleCarSetPedInAsPassenger::ProcessPed(CPed* p) {
         ped->m_playerData->m_bPlayersGangActive = 1;
         ((CPlayerPed*)ped)->ClearAdrenaline();
     }
-    CVehicle* v = m_TargetVehicle;
-    if (ped->IsPlayer() && !((char)v->m_vehicleFlagBytes[2] & 2)) {
-        v->m_vehicleFlagBytes[2] |= 2;
+    if (ped->IsPlayer() && !(m_TargetVehicle->m_vehicleFlagBytes[2] & 2)) {
+        m_TargetVehicle->m_vehicleFlagBytes[2] |= 2;
         ReportCrime(6, m_TargetVehicle, (CPed*)FindPlayerPed(-1));
     }
     int seat;

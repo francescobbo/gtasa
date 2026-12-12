@@ -225,10 +225,10 @@ unsigned char CVehicle::GetCollisionSubSteps(char* a0, char* a1) {
                     n = (unsigned char)ceil(d / 0.15000000596046448);
                 else
                     n = (unsigned char)ceil(d / 0.20000000298023224);
-            } else if (s2 <= 0.32000002f)
-                n = (unsigned char)ceil(d / 0.4000000059604645);
-            else
+            } else if (s2 > 0.32000002f)
                 n = (unsigned char)ceil(d / 0.30000001192092896);
+            else
+                n = (unsigned char)ceil(d / 0.4000000059604645);
             CColModel* box = ((CEntity*)this)->GetColModel();
             CMatrix* m = this->m_matrix;
             float f = gTimeStep * fabsf(m->up.x * sp[0] + m->up.y * sp[1] + m->up.z * sp[2]) / (box->m_vecMax.y - box->m_vecMin.y);
@@ -466,7 +466,7 @@ void CVehicle::SetDriver(CPed* pedp) {
                 break;
             case 0x1ab: {
                 unsigned char mx = gPlayerInfos[0].m_nMaxArmour;
-                pedp->m_fArmour = !((float)mx > pedp->m_fArmour) ? (float)mx : pedp->m_fArmour;
+                pedp->m_fArmour = (float)mx > pedp->m_fArmour ? (float)mx : pedp->m_fArmour;
                 break;
             }
             case 0x1c9:
@@ -488,14 +488,15 @@ void CVehicle::SetDriver(CPed* pedp) {
         ((CPhysical*)this)->ApplyMoveForce(f);
         return;
     }
-    CMatrix* vm = this->m_matrix;
     CMatrix* pm = ped->m_matrix;
+    CMatrix* vm = this->m_matrix;
     CVector p;
     p.x = pm->pos.x - vm->pos.x;
     p.y = pm->pos.y - vm->pos.y;
     p.z = 0.0f;
     CVector f;
-    f.x = f.y = 0.0f;
+    f.x = 0.0f;
+    f.y = 0.0f;
     f.z = (float)(pedp->m_mass * -0.019999999552965164);
     ((CPhysical*)this)->ApplyTurnForce(f, p);
 }
@@ -1787,6 +1788,9 @@ CAutoPilot::CAutoPilot() {
     m_ObstructingEntity = 0;
 }
 
+// a lerp whose constant endpoints survive into the x87 code (see CVehicle::CVehicle)
+static __forceinline float LerpUnfolded_710170(float a, float b, float t) { return (b - a) * t + a; }
+
 // member objects m_vehicleAudio (+0x138, the implicit ctor 0x501e80) and +0x390 (0x710090), then the fields (layout by offset)
 // 0x710170
 CVehicle::CVehicle(unsigned char createdBy) : CPhysical() {
@@ -1805,11 +1809,13 @@ CVehicle::CVehicle(unsigned char createdBy) : CPhysical() {
     m_nCreatedBy = createdBy;
     this->m_nForcedRandomRouteSeed = 0;
     v->m_nVehicleUpperFlags = 0x2000b0;
+    // the original keeps (b - a) * t + a unfolded (fld1/fldz/fsub/fxch/fmul/faddp): the same arithmetic
+    // written inline with literals is folded by the front end, so it comes from an inlined helper
     float r = (float)(rand() / 32767.0);
-    r = (float)((1.0 - 0.0) * r + 0.0);
-    bool b = r < 0.0f;
+    r = LerpUnfolded_710170(0.0f, 1.0f, r);
+    int b = r < 0.0f;
     m_vehicleLowerFlagBytes[3] &= 0xf0;
-    m_vehicleLowerFlagBytes[0] = (unsigned char)(b << 3) | (m_vehicleLowerFlagBytes[0] & 7);
+    m_vehicleLowerFlagBytes[0] = (unsigned char)((b & 1) << 3) | (m_vehicleLowerFlagBytes[0] & 7);
     this->m_vehicleLowerFlagBytes[1] = 0x50;
     this->m_vehicleLowerFlagBytes[2] = 0x64;
     UpdateCarCount(this, 0);

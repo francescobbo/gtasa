@@ -291,44 +291,45 @@ void Func_7346a0(CVector p, int trail) {
 // 0x7346d0
 void Func_7346d0() {
     unsigned t = gTimeMs;
-    float a = (float)((t & 0x1ffff) * 4.793690095539205e-05);
+    unsigned char h;
     CVector p;
-    p.x = (float)(sinf(a) * 2590.0);
-    p.y = (float)(cosf(a) * 2200.0);
-    p.z = 550.0f;
-    gPlaneTrails_cd1950[0].Add(p);
-    unsigned char h = gClockHours;
-    if (h > 22 || h < 7) {
-        if (t & 0x200)
-            RegisterCorona(0x65, 0, 0xff, 0, 0, 0xff, &p, 5.0f, 2000.0f, 1, 0, 0, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 0);
-        else
-            UpdateCoronaCoors_731010(0x65, &p, 2000.0f, 0.0f);
+    {
+        float a = (float)(t & 0x1ffff) * 4.793690095539205e-05;
+        p = CVector((float)(sinf(a) * 2590.0), (float)(cosf(a) * 2200.0), 550.0f);
+        gPlaneTrails_cd1950[0].Add(p);
         h = gClockHours;
-        t = gTimeMs;
+        if (h > 22 || h < 7) {
+            if (t & 0x200)
+                RegisterCorona(0x65, 0, 0xff, 0, 0, 0xff, &p, 5.0f, 2000.0f, 1, 0, 0, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 0);
+            else
+                UpdateCoronaCoors_731010(0x65, &p, 2000.0f, 0.0f);
+            h = gClockHours;
+            t = gTimeMs;
+        }
     }
-    a = (float)((t & 0x1ffff) * 4.793690095539205e-05);
-    p.x = (float)(sinf(a) * 2000.0);
-    p.y = (float)(cosf(a) * -2600.0);
-    p.z = 500.0f;
-    gPlaneTrails_cd1950[1].Add(p);
-    if (h > 21 || h < 7) {
-        if ((t + 350) & 0x200)
-            RegisterCorona(0x66, 0, 0xff, 0xff, 0x80, 0xff, &p, 5.0f, 2000.0f, 1, 0, 0, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 0);
-        else
-            UpdateCoronaCoors_731010(0x66, &p, 2000.0f, 0.0f);
-        h = gClockHours;
-        t = gTimeMs;
+    {
+        float a = (float)(t & 0x1ffff) * 4.793690095539205e-05;
+        p = CVector((float)(sinf(a) * 2000.0), (float)(cosf(a) * -2600.0), 500.0f);
+        gPlaneTrails_cd1950[1].Add(p);
+        if (h > 21 || h < 7) {
+            if ((t + 350) & 0x200)
+                RegisterCorona(0x66, 0, 0xff, 0xff, 0x80, 0xff, &p, 5.0f, 2000.0f, 1, 0, 0, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 0);
+            else
+                UpdateCoronaCoors_731010(0x66, &p, 2000.0f, 0.0f);
+            t = gTimeMs;
+            h = gClockHours;
+        }
     }
-    a = (float)((t & 0x1ffff) * 4.793690095539205e-05);
-    p.x = (float)(cosf(a) * 2100.0);
-    p.y = (float)(sinf(a) * 1300.0);
-    p.z = 600.0f;
-    gPlaneTrails_cd1950[2].Add(p);
-    if (h > 20 || h < 6) {
-        if ((t + 200) & 0x200)
-            RegisterCorona(0x67, 0, 0xff, 0xff, 0xff, 0xff, &p, 5.0f, 2000.0f, 1, 0, 0, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 0);
-        else
-            UpdateCoronaCoors_731010(0x67, &p, 2000.0f, 0.0f);
+    {
+        float a = (float)(t & 0x1ffff) * 4.793690095539205e-05;
+        p = CVector((float)(cosf(a) * 2100.0), (float)(sinf(a) * 1300.0), 600.0f);
+        gPlaneTrails_cd1950[2].Add(p);
+        if (h > 20 || h < 6) {
+            if ((t + 200) & 0x200)
+                RegisterCorona(0x67, 0, 0xff, 0xff, 0xff, 0xff, &p, 5.0f, 2000.0f, 1, 0, 0, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 0);
+            else
+                UpdateCoronaCoors_731010(0x67, &p, 2000.0f, 0.0f);
+        }
     }
 }
 

@@ -1074,7 +1074,9 @@ void CPed::Vfunc23() {
     if (ms == 4 || ms == 6 || ms == 7) {
         for (CAnimBlendAssociation* a = FirstAssocWithFlag(m_rwObject, 0x10); a; a = NextAssocWithFlag(a, 0x10)) {
             unsigned short fl = a->flags;
-            if (!((fl >> 3) & 1) && !((fl >> 10) & 1)) {
+            bool b3 = (fl >> 3) & 1;
+            bool b10 = (fl >> 10) & 1;
+            if (!b3 && !b10) {
                 a->blendDelta = -2.0f;
                 a->flags = fl | 4;
             }
@@ -1317,7 +1319,7 @@ void CPed::AddFootstepEffects(int foot, int moving) {
     if ((m_nPedFlags & 0x10000000) && BloodOn()) {
         AddPermanentShadow_746680(1, gShadowTextures_cdb2f0[8], &pos, (float)(0.26f * up.x), (float)(up.y * 0.26f),
                         (float)(0.14f * right.x), (float)(right.y * 0.14f), 0xff, 200, 0, 0, 4.0f, 3000, 1.0f);
-        if ((unsigned)m_nDeathTimeMS < 0x15) {
+        if ((unsigned)m_nDeathTimeMS <= 0x14) {
             m_nPedFlags &= ~0x10000000u;
             m_nDeathTimeMS = 0;
         } else
@@ -2063,8 +2065,7 @@ void CPed::Render() {
         return;
     if (!(m_flags & 0x80) && (!gRenderingMirror || gMirrorsOn == 2))
         return;
-    CTaskManager* tm = &m_intelligence->m_TaskMgr;
-    if ((m_nPedFlags & 0x100) && this->m_pVehicle && !tm->FindActiveTaskByType(0x2c0) && !tm->FindActiveTaskByType(0x338)) {
+    if ((m_nPedFlags & 0x100) && this->m_pVehicle && !m_intelligence->GetTaskManager()->FindActiveTaskByType(0x2c0) && !m_intelligence->GetTaskManager()->FindActiveTaskByType(0x338)) {
         if (!(m_nPedFlags & 0x2000))
             return;
         CVehicle* veh = this->m_pVehicle;
@@ -2077,7 +2078,11 @@ void CPed::Render() {
             d.y = cam->y - me->y;
             d.z = cam->z - me->z;
             float d2 = d.MagnitudeSqr();
-            double lod = gCamera.field_f0 * (vt == 5 ? 40.0 : 25.0);
+            double lod = gCamera.field_f0;
+            if (vt == 5)
+                lod = lod * 40.0;
+            else
+                lod = lod * 25.0;
             if (d2 > lod * lod)
                 return;
         }
@@ -2090,18 +2095,19 @@ void CPed::Render() {
     } else {
         CEntity::Render();
     }
-    bool showWeapon = !(m_playerData && !(m_playerData->m_nPlayerFlags & 0x1000));
+    bool showWeapon = true;
+    if (m_playerData && !(m_playerData->m_nPlayerFlags & 0x1000))
+        showWeapon = false;
     if (m_pWeaponObject && showWeapon && (!(m_physicalFlags & 0x100) || !m_intelligence->GetTaskSwim()) && !m_intelligence->GetTaskHold(0)) {
         Func_600940(this);
         if (this->m_nWeaponGunflashAlphaMP1 > 0 || this->m_nWeaponGunflashAlphaMP2 > 0)
             ResetGunFlashAlpha();
     }
-    RwObject* att = (RwObject*)this->m_pGogglesObject;
-    if (att) {
+    if (this->m_pGogglesObject) {
         void* h = GetAnimHierarchyFromSkinClump(this->m_rwObject);
         int i = RpHAnimIDGetIndex(h, 5);
         RwMatrix* mats = RpHAnimHierarchyGetMatrixArray(h) + i;
-        RwFrame* frame = att->parent;
+        RwFrame* frame = ((RwObject*)this->m_pGogglesObject)->parent;
         frame->modelling = *mats; // the 16 words of the bone's matrix (0x40 bytes), as before
         CVector v;
         v.x = 0.0f;

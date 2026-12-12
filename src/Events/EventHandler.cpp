@@ -814,9 +814,6 @@ void CEventHandler::HandleEvent(CEvent* e, CTask* task) {
     CTask* simplest = active ? ped->m_intelligence->m_TaskMgr.GetSimplestActiveTask() : 0;
     e->GetEventType();
     switch (e->GetEventType()) {
-        case 9:
-            ComputeDamageResponse(e, active, simplest, task);
-            return;
         case 1:
             ComputeVehicleCollisionResponse(e, active, simplest);
             return;
@@ -838,8 +835,8 @@ void CEventHandler::HandleEvent(CEvent* e, CTask* task) {
         case 7:
             ComputeDraggedOutCarResponse(e, active, simplest);
             return;
-        case 8:
-            ComputeKnockOffBikeResponse(e, active, simplest);
+        case 9:
+            ComputeDamageResponse(e, active, simplest, task);
             return;
         case 10:
             ComputeDeathResponse(e, active, simplest);
@@ -850,17 +847,11 @@ void CEventHandler::HandleEvent(CEvent* e, CTask* task) {
         case 12:
             ComputeVehiclePotentialCollisionResponse(e, active, simplest);
             return;
-        case 13:
-            ComputePotentialPedCollideResponse(e, active, simplest);
+        case 56:
+            ComputeVehiclePotentialPassiveCollisionResponse(e, active, simplest);
             return;
         case 15:
             ComputeShotFiredResponse(e, active, simplest);
-            return;
-        case 16:
-            ComputeCopCarBeingStolenResponse(e, active, simplest);
-            return;
-        case 17:
-            ComputePedEnteredVehicleResponse(e, active, simplest);
             return;
         case 18:
             ComputeReviveResponse(e, active, simplest);
@@ -884,8 +875,22 @@ void CEventHandler::HandleEvent(CEvent* e, CTask* task) {
         case 48:
             ComputeAttractorResponse(e, active, simplest);
             return;
+        case 13:
+            ComputePotentialPedCollideResponse(e, active, simplest);
+            return;
+        case 14:
+        // events 14 and 60 have an empty body of their own in the original's dispatch tables
+        // (same epilogue as the default; written out so the table's case count matches)
+        case 60:
+            return;
+        case 17:
+            ComputePedEnteredVehicleResponse(e, active, simplest);
+            return;
         case 28:
             ComputeVehicleToStealResponse(e, active, simplest);
+            return;
+        case 8:
+            ComputeKnockOffBikeResponse(e, active, simplest);
             return;
         case 31:
             ComputeGunAimedAtResponse(e, active, simplest);
@@ -893,16 +898,78 @@ void CEventHandler::HandleEvent(CEvent* e, CTask* task) {
         case 32:
             ComputeScriptCommandResponse(e, active, simplest);
             return;
+        case 0x21:
+            if (ped->m_pedFlagBytes[0] & 1)
+                return;
+            {
+                m_EventResponseTask = new CTaskComplexInAirAndLand(0, 0);
+            }
+            return;
+        case 0x5d: {
+            m_EventResponseTask = new CTaskComplexStuckInAir();
+            return;
+        }
         case 35:
             ComputeVehicleDiedResponse(e, active, simplest);
+            return;
+        case 38:
+        case 39:
+            ComputePedFriendResponse(e, active, simplest);
             return;
         case 36:
         case 37:
             ComputePedThreatResponse(e, active, simplest);
             return;
-        case 38:
-        case 39:
-            ComputePedFriendResponse(e, active, simplest);
+        case 72:
+            ComputeSeenCopResponse(e, active, simplest);
+            return;
+        case 63:
+            ComputePedThreatBadlyLitResponse(e, active, simplest);
+            return;
+        case 62:
+            ComputePedSoundQuietResponse(e, active, simplest);
+            return;
+        case 53:
+            ComputeLowHealthResponse(e, active, simplest);
+            return;
+        case 52:
+            ComputeReallyLowHealthResponse(e, active, simplest);
+            return;
+        case 50:
+            ComputeLowAngerAtPlayerResponse(e, active, simplest);
+            return;
+        case 51:
+            ComputeHighAngerAtPlayerResponse(e, active, simplest);
+            return;
+        case 58:
+            ComputeOnFireResponse(e, active, simplest);
+            return;
+        case 64:
+            ComputeWaterCannonResponse(e, active, simplest);
+            return;
+        case 66:
+            ComputeInWaterResponse(e, active, simplest);
+            return;
+        case 81:
+            ComputeInteriorUseInfoResponse(e, active, simplest);
+            return;
+        case 88:
+            ComputeSignalAtPedResponse(e, active, simplest);
+            return;
+        case 89:
+            ComputePassObjectResponse(e, active, simplest);
+            return;
+        case 70:
+            ComputeCreatePartnerTaskResponse(e, active, simplest);
+            return;
+        case 69:
+            ComputePlayerWantedLevelResponse(e, active, simplest);
+            return;
+        case 79:
+            ComputeVehicleOnFireResponse(e, active, simplest);
+            return;
+        case 16:
+            ComputeCopCarBeingStolenResponse(e, active, simplest);
             return;
         case 41:
         case 73:
@@ -926,53 +993,14 @@ void CEventHandler::HandleEvent(CEvent* e, CTask* task) {
         case 49:
             ComputeShotFiredWhizzedByResponse(e, active, simplest);
             return;
-        case 50:
-            ComputeLowAngerAtPlayerResponse(e, active, simplest);
-            return;
-        case 51:
-            ComputeHighAngerAtPlayerResponse(e, active, simplest);
-            return;
-        case 52:
-            ComputeReallyLowHealthResponse(e, active, simplest);
-            return;
-        case 53:
-            ComputeLowHealthResponse(e, active, simplest);
-            return;
-        case 56:
-            ComputeVehiclePotentialPassiveCollisionResponse(e, active, simplest);
-            return;
-        case 58:
-            ComputeOnFireResponse(e, active, simplest);
-            return;
         case 59:
             ComputeFireNearbyResponse(e, active, simplest);
-            return;
-        case 62:
-            ComputePedSoundQuietResponse(e, active, simplest);
-            return;
-        case 63:
-            ComputePedThreatBadlyLitResponse(e, active, simplest);
-            return;
-        case 64:
-            ComputeWaterCannonResponse(e, active, simplest);
             return;
         case 65:
             ComputeSeenPanickedPedResponse(e, active, simplest);
             return;
-        case 66:
-            ComputeInWaterResponse(e, active, simplest);
-            return;
         case 67:
             ComputeAreaCodesResponse(e, active, simplest);
-            return;
-        case 69:
-            ComputePlayerWantedLevelResponse(e, active, simplest);
-            return;
-        case 70:
-            ComputeCreatePartnerTaskResponse(e, active, simplest);
-            return;
-        case 72:
-            ComputeSeenCopResponse(e, active, simplest);
             return;
         case 74:
             ComputeOnEscalatorResponse(e, active, simplest);
@@ -980,32 +1008,9 @@ void CEventHandler::HandleEvent(CEvent* e, CTask* task) {
         case 75:
             ComputeDangerResponse(e, active, simplest);
             return;
-        case 79:
-            ComputeVehicleOnFireResponse(e, active, simplest);
-            return;
-        case 81:
-            ComputeInteriorUseInfoResponse(e, active, simplest);
-            return;
-        case 88:
-            ComputeSignalAtPedResponse(e, active, simplest);
-            return;
-        case 89:
-            ComputePassObjectResponse(e, active, simplest);
-            return;
         case 94:
             ComputeDontJoinGroupResponse(e, active, simplest);
             return;
-        case 0x21:
-            if (ped->m_pedFlagBytes[0] & 1)
-                return;
-            {
-                m_EventResponseTask = new CTaskComplexInAirAndLand(0, 0);
-            }
-            return;
-        case 0x5d: {
-            m_EventResponseTask = new CTaskComplexStuckInAir();
-            return;
-        }
     }
 }
 

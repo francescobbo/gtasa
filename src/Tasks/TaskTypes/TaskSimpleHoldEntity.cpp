@@ -975,19 +975,13 @@ void CTaskSimpleHoldEntity::DropEntity(CPed* ped, bool a) {
                 CMatrixLink* m = ped->m_matrix;
                 float r = (float)(rand() / 32767.0);
                 r = (float)(r * 0.03f + 0.03f);
-                vel->x += m->up.x * r;
-                vel->y += m->up.y * r;
-                vel->z += m->up.z * r;
+                *vel += m->up * r;
                 m = ped->m_matrix;
                 r = (float)(rand() / 32767.0);
                 r = (float)(r * 0.06f - 0.03f);
-                vel->x += m->right.x * r;
-                vel->y += m->right.y * r;
-                vel->z += m->right.z * r;
+                *vel += m->right * r;
                 m = ped->m_matrix;
-                vel->x += m->at.x * (float)0.01;
-                vel->y += m->at.y * (float)0.01;
-                vel->z += m->at.z * (float)0.01;
+                *vel += m->at * 0.01f;
                 if (e->TestCollision(0))
                     place = true;
             } else {

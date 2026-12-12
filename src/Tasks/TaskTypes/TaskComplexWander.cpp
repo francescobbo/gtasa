@@ -387,7 +387,9 @@ CTask* CTaskComplexAvoidOtherPedWhileWandering::CreateNextSubTask(CPed* p) {
 void CTaskComplexAvoidOtherPedWhileWandering::Func_693bd0(CColSphere* sphere, CPed** peds) {
     CColSphere* out = sphere;
     CVector c;
-    c.x = c.y = c.z = 0.0f;
+    c.x = 0.0f;
+    c.y = 0.0f;
+    c.z = 0.0f;
     int n = 0;
     for (int i = 0; i < 16; i++) {
         CPed* e = peds[i];
@@ -404,13 +406,14 @@ void CTaskComplexAvoidOtherPedWhileWandering::Func_693bd0(CColSphere* sphere, CP
     c.y *= inv;
     c.z *= inv;
     float best = 0.0f;
+    float dz = 0.0f; // matches the original's second squared term (it computes 0*0 there, sic)
     for (int i = 0; i < 16; i++) {
         CPed* e = peds[i];
         if (e) {
             CVector* p = (e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement);
-            float dx = p->x - c.x, dy = p->y - c.y;
-            float d = dx * dx + dy * dy + 0.0f * 0.0f;
-            if (best < d)
+            CVector diff(p->x - c.x, p->y - c.y, 0.0f); // the distance ignores z (original's third term is 0*0)
+            float d = diff.MagnitudeSqr();
+            if (d > best)
                 best = d;
         }
     }
@@ -2229,8 +2232,8 @@ CTask* CTaskComplexAvoidOtherPedWhileWandering::ControlSubTask(CPed* p) {
     if (!(dz > 3.0f)) {
         op = other->m_matrix ? &other->m_matrix->pos : (CVector*)&other->m_placement;
         pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-        float dx = pp->x - op->x, dy = pp->y - op->y;
-        float d2 = dx * dx + dy * dy + 0.0f * 0.0f;
+        CVector diff(pp->x - op->x, pp->y - op->y, 0.0f); // squared xy distance (z term is 0*0 in the original)
+        float d2 = diff.MagnitudeSqr();
         CTask* t = (&((CPed*)other)->m_intelligence->m_TaskMgr)->GetSimplestActiveTask();
         bool skip = false;
         if (t && ((CTimer*)&field_4c)->IsOutOfTime() && Func_6399d0(t)) {

@@ -18,15 +18,15 @@ Functions marked behaviour-ok in [verified-functions.tsv](verified-functions.tsv
 
 | System | Functions |
 |---|---:|
-| Ped/Tasks | 155 |
-| Vehicle | 79 |
-| Collision/World | 76 |
-| Script | 55 |
+| Ped/Tasks | 159 |
+| Collision/World | 77 |
+| Vehicle | 76 |
+| Script | 54 |
 | Streaming | 33 |
-| Other | 32 |
-| Traffic | 21 |
-| World/Path | 20 |
-| Animation | 13 |
+| Other | 30 |
+| Traffic | 22 |
+| World/Path | 19 |
+| Animation | 14 |
 | Weapons | 9 |
 | Out-of-scope | 7 |
 

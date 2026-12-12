@@ -58,10 +58,6 @@ void CDarkel::DrawMessages() {
         return;
     // every case breaks out of the switch: the jump table needs that (the case-2 path ends in the epilogue)
     switch ((unsigned short)CDarkel::Status) {
-        case 2:
-            if (CDarkel::bStandardSoundAndMessages && gTimeMs - CDarkel::TimeOfFrenzyStart < 5000)
-                PrintBig(gText.Get("KILLPA"), 3000, 0);
-            break;
         case 1:
         case 4: {
             unsigned el = gTimeMs - CDarkel::TimeOfFrenzyStart;
@@ -104,8 +100,14 @@ void CDarkel::DrawMessages() {
             sprintf(gStatNameBuf, "%d", CDarkel::KillsNeeded < 0 ? 0 : CDarkel::KillsNeeded);
             GxtStrcpy(gStatNameBuf, gGxtBuf);
             PrintString((float)((float)gScreenW - (float)gScreenW / 640.0 * 32.0), y2, gGxtBuf);
+            break;
         }
+        case 2:
+            if (CDarkel::bStandardSoundAndMessages && gTimeMs - CDarkel::TimeOfFrenzyStart < 5000)
+                PrintBig(gText.Get("KILLPA"), 3000, 0);
+            break;
         case 3:
+            break;
         default:
             break;
     }

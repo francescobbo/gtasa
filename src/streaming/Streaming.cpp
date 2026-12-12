@@ -1761,7 +1761,7 @@ unsigned short gModelId_93ff78 = 65535; // 0x93ff78
 // 0x40c670
 void StreamWantedAndZoneModels_40c670() {
     StreamCopModels_40a5e0(g_c3099c);
-    if (FindPlayerWanted(-1)->AreSwatRequired()) {
+    if ((char)FindPlayerWanted(-1)->AreSwatRequired()) {
         RequestModel_408b00(0x1ab, 2);
         RequestModel_408b00(0x11d, 2);
     } else {
@@ -1769,7 +1769,7 @@ void StreamWantedAndZoneModels_40c670() {
         if (gStreamingInfo[427].loadState != 1)
             SetModelIsDeletable_40a060(0x11d);
     }
-    if (FindPlayerWanted(-1)->AreFbiRequired()) {
+    if ((char)FindPlayerWanted(-1)->AreFbiRequired()) {
         RequestModel_408b00(0x1ea, 2);
         RequestModel_408b00(0x11e, 2);
     } else {
@@ -1777,7 +1777,7 @@ void StreamWantedAndZoneModels_40c670() {
         if (gStreamingInfo[490].loadState != 1)
             SetModelIsDeletable_40a060(0x11e);
     }
-    if (FindPlayerWanted(-1)->AreArmyRequired()) {
+    if ((char)FindPlayerWanted(-1)->AreArmyRequired()) {
         RequestModel_408b00(0x1b0, 2);
         RequestModel_408b00(0x1b1, 2);
         RequestModel_408b00(0x11f, 2);

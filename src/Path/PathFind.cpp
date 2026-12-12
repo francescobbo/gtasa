@@ -2730,43 +2730,35 @@ void CPathFind::LoadNodes(void* stream, int area) {
     RwStreamRead((RwStream*)stream, &m_anNumPedNodes[area], 4);
     RwStreamRead((RwStream*)stream, &m_anNumCarPathLinks[area], 4);
     RwStreamRead((RwStream*)stream, &m_anNumAddresses[area], 4);
-    CPathNode** nodes = &m_pPathNodes[area];
     if (m_anNumNodes[area]) {
-        *nodes = (CPathNode*)RwMalloc(m_anNumNodes[area] * sizeof(CPathNode), 0);
+        m_pPathNodes[area] = (CPathNode*)RwMalloc(m_anNumNodes[area] * sizeof(CPathNode), 0);
         // file32: CPathNode_File32
-        RwStreamRead((RwStream*)stream, *nodes, m_anNumNodes[area] * 0x1c); // the file's 0x1c-byte (32-bit) node records
+        RwStreamRead((RwStream*)stream, m_pPathNodes[area], m_anNumNodes[area] * 0x1c); // the file's 0x1c-byte (32-bit) node records
     } else
-        *nodes = (CPathNode*)RwMalloc(sizeof(CPathNode), 0);
-    void** navi = (void**)&m_pNaviNodes[area];
+        m_pPathNodes[area] = (CPathNode*)RwMalloc(sizeof(CPathNode), 0);
     if (m_anNumCarPathLinks[area]) {
-        *navi = RwMalloc(m_anNumCarPathLinks[area] * sizeof(CCarPathLink), 0);
-        RwStreamRead((RwStream*)stream, *navi, m_anNumCarPathLinks[area] * 0xe);
+        m_pNaviNodes[area] = (CCarPathLink*)RwMalloc(m_anNumCarPathLinks[area] * sizeof(CCarPathLink), 0);
+        RwStreamRead((RwStream*)stream, m_pNaviNodes[area], m_anNumCarPathLinks[area] * 0xe);
     } else
-        *navi = 0;
-    void** links = (void**)&m_pNodeLinks[area];
-    void** l2 = (void**)&m_pNaviLinks[area];
-    void** l3 = (void**)&m_pLinkLengths[area];
-    void** l4 = (void**)&m_pPathIntersections[area];
+        m_pNaviNodes[area] = 0;
     int nl = m_anNumAddresses[area];
     if (nl) {
-        *links = RwMalloc(nl * sizeof(CNodeAddress) + 0xc0 * sizeof(CNodeAddress), 0);
-        *l2 = RwMalloc(m_anNumAddresses[area] * sizeof(unsigned short), 0);
-        *l3 = RwMalloc(m_anNumAddresses[area] + 0xc0, 0);
-        *l4 = RwMalloc(m_anNumAddresses[area] + 0xc0, 0);
-        RwStreamRead((RwStream*)stream, *links, m_anNumAddresses[area] * 4 + 0x300);
-        RwStreamRead((RwStream*)stream, *l2, m_anNumAddresses[area] * 2);
-        RwStreamRead((RwStream*)stream, *l3, m_anNumAddresses[area] + 0xc0);
-        RwStreamRead((RwStream*)stream, *l4, m_anNumAddresses[area] + 0xc0);
+        m_pNodeLinks[area] = (CAutoPilotNodeAddress*)RwMalloc(nl * sizeof(CAutoPilotNodeAddress) + 0xc0 * sizeof(CAutoPilotNodeAddress), 0);
+        m_pNaviLinks[area] = (unsigned short*)RwMalloc(m_anNumAddresses[area] * sizeof(unsigned short), 0);
+        m_pLinkLengths[area] = (char*)RwMalloc(m_anNumAddresses[area] + 0xc0, 0);
+        m_pPathIntersections[area] = (char*)RwMalloc(m_anNumAddresses[area] + 0xc0, 0);
+        RwStreamRead((RwStream*)stream, m_pNodeLinks[area], m_anNumAddresses[area] * 4 + 0x300);
+        RwStreamRead((RwStream*)stream, m_pNaviLinks[area], m_anNumAddresses[area] * 2);
+        RwStreamRead((RwStream*)stream, m_pLinkLengths[area], m_anNumAddresses[area] + 0xc0);
+        RwStreamRead((RwStream*)stream, m_pPathIntersections[area], m_anNumAddresses[area] + 0xc0);
     } else {
-        *links = 0;
-        *l2 = 0;
-        *l3 = 0;
-        *l4 = 0;
+        m_pNodeLinks[area] = 0;
+        m_pNaviLinks[area] = 0;
+        m_pLinkLengths[area] = 0;
+        m_pPathIntersections[area] = 0;
     }
-    for (int i = 0; i < m_anNumNodes[area]; i++) {
-        CPathNode* n = NodesOf(area) + i;
-        n->f19_0 = n->f18_5;
-    }
+    for (int i = 0; i < m_anNumNodes[area]; i++)
+        NodesOf(area)[i].f19_0 = NodesOf(area)[i].f18_5;
 
     for (int i = 0; i < this->m_nNumNodeSwitches; i++) {
         CNodesSwitchedOnOrOff& sw = m_aNodeSwitches[i];

@@ -90,13 +90,15 @@ void CMatrix::ConvertToEulerAngles(float* x, float* y, float* z, unsigned order)
     M[2][0] = at.x;
     M[2][1] = at.y;
     M[2][2] = at.z;
+    unsigned o = order >> 1;
+    unsigned s = o & 1;
+    o >>= 1;
     unsigned f = order & 1;
-    unsigned s = (order >> 1) & 1;
-    unsigned n = (order >> 2) & 1;
-    unsigned i = gEulSafe_8b1c00[(order >> 3) & 3];
+    unsigned n = o & 1;
+    unsigned i = gEulSafe_8b1c00[(o >> 1) & 3];
     unsigned j = gEulNext_8b1bf8[i + n];
     unsigned k = gEulNext_8b1bf8[i + 1 - n];
-    if (s == 1) {
+    if (1 == s) {
         float sy = sqrtf(M[i][j] * M[i][j] + M[i][k] * M[i][k]);
         if (sy > 1.9073486e-6f) {
             *x = atan2f(M[i][j], M[i][k]);
@@ -136,7 +138,6 @@ void CMatrix::ConvertToEulerAngles(float* x, float* y, float* z, unsigned order)
 // 0x5b0e10
 void CMatrix::ConvertFromEulerAngles(float x, float y, float z, unsigned order) {
     float M[3][3];
-    int f = order & 1;
     unsigned o1 = order >> 1;
     unsigned s = o1 & 1;
     unsigned o2 = o1 >> 1;
@@ -144,7 +145,8 @@ void CMatrix::ConvertFromEulerAngles(float x, float y, float z, unsigned order) 
     unsigned i = gEulSafe_8b1c00[(o2 >> 1) & 3];
     unsigned j = gEulNext_8b1bf8[i + n];
     unsigned k = gEulNext_8b1bf8[i + 1 - n];
-    if (f == 1) {
+    unsigned f = order & 1;
+    if (1 == f) {
         float t = x;
         x = z;
         z = t;
@@ -157,7 +159,7 @@ void CMatrix::ConvertFromEulerAngles(float x, float y, float z, unsigned order) 
     float ci = cosf(x), cj = cosf(y), ch = cosf(z);
     float si = sinf(x), sj = sinf(y), sh = sinf(z);
     float cc = ci * ch, cs = ci * sh, sc = si * ch, ss = si * sh;
-    if (s == 1) {
+    if (1 == s) {
         M[i][i] = cj;
         M[i][j] = sj * si;
         M[i][k] = sj * ci;
@@ -403,9 +405,9 @@ void CMatrix::RotateZ(float a) {
 
 // 0x5b16b0
 void CMatrix::Rotate(float x, float y, float z) {
-    float sx = sinf(x), cx = cosf(x);
-    float sy = sinf(y), cy = cosf(y);
-    float sz = sinf(z), cz = cosf(z);
+    float cx = cosf(x), sx = sinf(x);
+    float cy = cosf(y), sy = sinf(y);
+    float cz = cosf(z), sz = sinf(z);
     float sinXSinZ = sx * sz;
     float sinXCosZ = sx * cz;
     float xx = cy * cz - sy * sinXSinZ;
@@ -416,27 +418,31 @@ void CMatrix::Rotate(float x, float y, float z) {
     float zx = sinXSinZ * cy + sy * cz;
     float zy = sy * sz - sinXCosZ * cy;
     float zz = cx * cy;
-
-    CVector newRight = CVector(
-        yx * right.y + xx * right.x + zx * right.z,
-        yy * right.y + xy * right.x + zy * right.z,
-        sx * right.y + xz * right.x + zz * right.z);
-    CVector newUp = CVector(
-        yx * up.y + xx * up.x + zx * up.z,
-        yy * up.y + xy * up.x + zy * up.z,
-        sx * up.y + xz * up.x + zz * up.z);
-    CVector newAt = CVector(
-        xx * at.x + yx * at.y + zx * at.z,
-        xy * at.x + yy * at.y + zy * at.z,
-        xz * at.x + sx * at.y + zz * at.z);
-    CVector newPos = CVector(
-        yx * pos.y + xx * pos.x + zx * pos.z,
-        yy * pos.y + xy * pos.x + zy * pos.z,
-        sx * pos.y + xz * pos.x + zz * pos.z);
-    right = newRight;
-    up = newUp;
-    at = newAt;
-    pos = newPos;
+    float t[12];
+    t[0] = yx * right.y + xx * right.x + zx * right.z;
+    t[1] = yy * right.y + xy * right.x + zy * right.z;
+    t[2] = sx * right.y + xz * right.x + zz * right.z;
+    t[3] = yx * up.y + xx * up.x + zx * up.z;
+    t[4] = yy * up.y + xy * up.x + zy * up.z;
+    t[5] = sx * up.y + xz * up.x + zz * up.z;
+    t[6] = yx * at.y + xx * at.x + zx * at.z;
+    t[7] = yy * at.y + xy * at.x + zy * at.z;
+    t[8] = sx * at.y + xz * at.x + zz * at.z;
+    t[9] = yx * pos.y + xx * pos.x + zx * pos.z;
+    t[10] = yy * pos.y + xy * pos.x + zy * pos.z;
+    t[11] = sx * pos.y + xz * pos.x + zz * pos.z;
+    right.x = t[0];
+    right.y = t[1];
+    right.z = t[2];
+    up.x = t[3];
+    up.y = t[4];
+    up.z = t[5];
+    at.x = t[6];
+    at.y = t[7];
+    at.z = t[8];
+    pos.x = t[9];
+    pos.y = t[10];
+    pos.z = t[11];
 }
 
 // re-orthonormalises the rotation: at = |right x up|, right = |up x at|, up = at x right

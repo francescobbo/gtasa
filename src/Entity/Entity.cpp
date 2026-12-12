@@ -806,9 +806,10 @@ CRect* CEntity::GetBoundRect(CRect* r) {
 }
 
 static __forceinline int ClampSector_544(int i) { // the original has this inline (no call)
-    if (i < 0)
-        i = 0;
-    return i > 0x76 ? 0x77 : i;
+    i = i > 0 ? i : 0;
+    if (i >= 0x77)
+        i = 0x77;
+    return i;
 }
 // the centre of the model's collision box (col model +0x18) in the world
 // 0x543cd0

@@ -1040,8 +1040,8 @@ float Func_4368f0(CVehicle* v) {
     float r = 14.0f;
     float x1 = Pos_42f(v)->x - r, x2 = Pos_42f(v)->x + r, y1 = Pos_42f(v)->y - r, y2 = r + Pos_42f(v)->y;
     int sx1 = (int)floor((float)(x1 / 50.0 + 60.0));
-    int sy1 = (int)floor((float)(y1 / 50.0 + 60.0));
     sx1 = sx1 <= 0 ? 0 : sx1;
+    int sy1 = (int)floor((float)(y1 / 50.0 + 60.0));
     sy1 = sy1 <= 0 ? 0 : sy1;
     int sx2 = (int)floor((float)(x2 / 50.0 + 60.0));
     if (sx2 >= 0x77)

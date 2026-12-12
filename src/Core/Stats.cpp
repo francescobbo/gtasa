@@ -1262,16 +1262,21 @@ void DisplayStatUpdate(int how, unsigned stat, float value) {
         case 0xe5:
         case 0xe6:
         case 0xe9:
-            if (1.0f < value)
-                Func_594e20(how,stat, value, 1000.0f);
+            if (value <= 1.0f)
+                return;
+            Func_594e20(how,stat, value, 1000.0f);
             return;
         case 0x150:
             if (FindPlayerPed(-1)) {
-                CPlayerPedData* pd = FindPlayerPed(-1)->m_playerData; // the original keeps it in edx across the call
-                unsigned v = Func_5701b0();
-                if ((int)pd->m_nScriptLimitToGangSize <= (int)v)
-                    v = FindPlayerPed(-1)->m_playerData->m_nScriptLimitToGangSize;
-                Func_594e20(how,0x150, value, (float)(int)v);
+                CPed* ped = FindPlayerPed(-1);
+                CPlayerPedData* pd = ped->m_playerData;
+                int v = Func_5701b0();
+                int m;
+                if (v >= (int)pd->m_nScriptLimitToGangSize)
+                    m = FindPlayerPed(-1)->m_playerData->m_nScriptLimitToGangSize;
+                else
+                    m = v;
+                Func_594e20(how,0x150, value, (float)m);
             }
             return;
     }

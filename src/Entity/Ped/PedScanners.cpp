@@ -107,9 +107,9 @@ void CVehiclePotentialCollisionScanner::ScanForVehiclePotentialCollisionEvents(C
         m_timer.set = true;
         m_timer.start = gTimeMs;
         m_timer.length = 500;
-        if (!m_timer.set)
-            return;
     }
+    if (!m_timer.set)
+        return;
     if (m_timer.reset) {
         m_timer.start = gTimeMs;
         m_timer.reset = false;
@@ -212,14 +212,15 @@ void CSexyPedScanner::Func_620120(CPed* ped, CPed** peds, int n) {
         m_timer.set = true;
         m_timer.start = gTimeMs;
         m_timer.length = 500;
-        if (!m_timer.set)
-            return;
     }
+    if (!m_timer.set)
+        return;
     if (m_timer.reset) {
         m_timer.start = gTimeMs;
         m_timer.reset = false;
     }
-    if (!(m_timer.start + m_timer.length <= gTimeMs))
+    bool due = m_timer.start + m_timer.length <= gTimeMs;
+    if (!due)
         return;
     m_timer.start = gTimeMs;
     m_timer.length = 500;
@@ -250,7 +251,7 @@ void CSexyPedScanner::Func_620120(CPed* ped, CPed** peds, int n) {
             best = d2;
         }
     }
-    if (n > 0 && found) {
+    if (found) {
         CEventSexyPed ev((CEntity*)found);
         ped->m_intelligence->GetEventGroup()->Add((CEvent*)&ev, 0);
         m_timer.start = gTimeMs;

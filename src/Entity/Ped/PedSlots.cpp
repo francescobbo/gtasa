@@ -323,8 +323,7 @@ bool Func_638f60(CCoverPoint* r, CEntity* who, float* from, float* out) {
 void Func_6391f0() {
     if (gReplayMode == 1)
         return;
-    for (int i = 0; i < 100; i++) {
-        CCoverPoint* r = &gCoverPoints[i];
+    for (CCoverPoint* r = gCoverPoints; r < &gCoverPoints[100]; r++) {
         switch (r->used) {
             case 1: {
                 CEntity* e = r->entity;

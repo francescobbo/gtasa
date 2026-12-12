@@ -747,9 +747,8 @@ void CPlayerPed::SetInitialState(bool groupMember) {
     this->m_attachSavedAmmo = 0;
     t = new CTaskComplexFacial;
     this->m_intelligence->GetTaskManager()->SetTaskSecondary(t, 3);
-    data = this->m_playerData;
-    if (!groupMember && !(data->m_nPlayerFlags & 0x400)) {
-        int g = data->m_nPlayerGroup;
+    if (!groupMember && !(this->m_playerData->m_nPlayerFlags & 0x400)) {
+        int g = this->m_playerData->m_nPlayerGroup;
         gPedGroups[g].m_bMembersEnterLeadersVehicle = 1;
         g = this->m_playerData->m_nPlayerGroup;
         gPedGroups[g].intel.SetDefaultTaskAllocatorType(5);

@@ -19,8 +19,12 @@ extern float gTimeStep;                                                   // 0xc
 
 // 0x5cca20
 CCutsceneObject::CCutsceneObject() {
-    m_offset.x = m_offset.y = m_offset.z = 0.0f;
-    m_moved.x = m_moved.y = m_moved.z = 0.0f;
+    m_offset.x = 0.0f;
+    m_offset.y = 0.0f;
+    m_offset.z = 0.0f;
+    m_moved.x = 0.0f;
+    m_moved.y = 0.0f;
+    m_moved.z = 0.0f;
     m_status = 2;
     m_flags = m_flags & ~1u | 0x10000400;
     m_objectType = 4;
@@ -66,6 +70,8 @@ void CCutsceneObject::SetModelIndex(int id) {
         (*RWPLUGINOFFSET(CAnimBlendClumpData*, m_rwObject, gPluginAnim))->pedPosition = (&m_vecMoveSpeed.x);
         (*RWPLUGINOFFSET(CAnimBlendClumpData*, m_rwObject, gPluginAnim))->frames->flags |= 0x10;
         Func_5ccb00(id, m_rwObject);
+        gModelInfos[id]->m_nAlpha = 0xff;
+        return;
     }
     gModelInfos[id]->m_nAlpha = 0xff;
 }
@@ -73,16 +79,15 @@ void CCutsceneObject::SetModelIndex(int id) {
 // the attachment's matrix (a bone of m_attachTo, or the rw frame m_attachBone) into m_matrix
 // inlined into ProcessControl and PreRender in the original (no call of its own)
 static __forceinline void FollowAttachment_5cca(CCutsceneObject* o, bool updateBones) {
-    CMatrix* m = o->m_matrix;
     if (o->m_attachTo) {
         if (updateBones) // only 0x5ccbf0 updates the target's bones first
             o->m_attachTo->UpdateRpHAnim();
         void* hier = GetAnimHierarchyFromClump(o->m_attachTo->m_rwObject);
         CMatrix t(&RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier)[o->m_attachBone], false);
-        *m = t;
+        *(CMatrix*)o->m_matrix = t;
     } else {
         CMatrix t(RwFrameGetLTM(o->m_attachFrame), false);
-        *m = t;
+        *(CMatrix*)o->m_matrix = t;
     }
 }
 
@@ -137,14 +142,12 @@ void CCutsceneObject::PreRender() {
         FollowAttachment_5cca(this, false);
         RwObject* clump = m_rwObject;
         RpAtomic* at;
-        if (clump->type == 2 && (at = (RpAtomic*)GetFirstAtomic(clump)) != 0 && RpSkinGeometryGetSkin(at->geometry)) {
+        if (clump->type == 2 && (at = (RpAtomic*)GetFirstAtomic(clump)) != 0 && RpSkinGeometryGetSkin(at->geometry) != 0) {
             RpAtomic* a = (RpAtomic*)GetFirstAtomic(clump);
             CAnimBlendClumpData* pd = *RWPLUGINOFFSET(CAnimBlendClumpData*, clump, gPluginAnim);
             RwFrame* root = (RwFrame*)pd->frames->frame;
             RpMorphTarget* sphere = a->geometry->morphTarget;
-            sphere->boundingSphere[0] = root->modelling.right.x;
-            sphere->boundingSphere[1] = root->modelling.right.y;
-            sphere->boundingSphere[2] = root->modelling.right.z;
+            *(CVector*)&sphere->boundingSphere[0] = root->modelling.right; // the RwSphere centre, as one 12-byte copy
         }
     }
     if (m_rwObject->type == 2)

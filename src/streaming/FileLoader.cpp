@@ -450,10 +450,11 @@ void LoadStuntJump_5cec80(const char* l) {
 // pickup line: "weapon x y z" (weapon ids to their pickup models; type 2: on a timer)
 // 0x5cee20
 void LoadPickup_5cee20(const char* l) {
-    int w;
     float x, y, z;
+    int w;
     if (sscanf(l, "%d %f %f %f", &w, &x, &y, &z) != 4)
         return;
+    CVector pos = CVector(x, y, z);
     int m;
     switch (w) {
         case 4: m = 0x14b; break;
@@ -506,7 +507,6 @@ void LoadPickup_5cee20(const char* l) {
         case 0x37: m = 0x173; break;
         default: return;
     }
-    CVector pos = CVector(x, y, z);
     CPickups::GenerateNewOne(pos, m, 2, 0, 0, false, 0);
 }
 

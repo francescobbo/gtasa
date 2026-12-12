@@ -278,7 +278,23 @@ int SetupIplEntities(const char* file, int lodArray, void** end) {
     strcpy(name + n, "_stream");
     gIplEntityEnd_95bb0c = end;
     CIplPool* p = gIplPool;
-    if (!ColAccelIsCached()) {
+    if (ColAccelIsCached()) {
+        for (int i = 0; i < p->size; i++) {
+            if (p->flags[i].free || !&p->objects[i])
+                continue;
+            CIplDef* d = &p->objects[i];
+            if (!_strnicmp(name, d->name, strlen(name))) {
+                CIplDef c;
+                CIplDef t = *GetCachedIplDef(&c, i);
+                *d = t;
+                d->field_2a = (short)lodArray;
+                d->isInterior = interior;
+                d->loaded = 0;
+                gIplQuadTree->AddItem(d, d);
+            }
+            p = gIplPool;
+        }
+    } else {
         for (int i = 0; i < p->size; i++) {
             if (gIplPool->flags[i].free || !&gIplPool->objects[i])
                 continue;
@@ -292,21 +308,6 @@ int SetupIplEntities(const char* file, int lodArray, void** end) {
             p = gIplPool;
         }
         LoadAllRequestedModels_40fc00(false);
-    } else {
-        for (int i = 0; i < p->size; i++) {
-            if (p->flags[i].free || !&p->objects[i])
-                continue;
-            CIplDef* d = &p->objects[i];
-            if (!_strnicmp(name, d->name, strlen(name))) {
-                CIplDef c;
-                *d = *GetCachedIplDef(&c, i);
-                d->field_2a = (short)lodArray;
-                d->isInterior = interior;
-                d->loaded = 0;
-                gIplQuadTree->AddItem(d, d);
-            }
-            p = gIplPool;
-        }
     }
     int added = (int)(gIplEntityEnd_95bb0c - end);
     gIplEntityEnd_95bb0c = 0;

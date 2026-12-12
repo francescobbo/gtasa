@@ -298,8 +298,7 @@ void CObject::Init() {
         }
         CAtomicModelInfo* ami = gModelInfos[m_modelIndex]->AsAtomicModelInfoPtr();
         if (ami) {
-            unsigned short f = ami->m_nFlags & 0x7800;
-            if ((f == 0x800 || f == 0x1000) && !(m_physicalFlags & 4))
+            if (((ami->m_nFlags & 0x7800) == 0x800 || (ami->m_nFlags & 0x7800) == 0x1000) && !(m_physicalFlags & 4))
                 m_vecCentreOfMass.z = (col->m_vecMax.z - col->m_vecMin.z) * 0.20000000298023224 + col->m_vecMin.z;
         }
     } else
@@ -311,9 +310,9 @@ void CObject::Init() {
     }
     m_health = 1000.0f;
     m_wCostValue = 0;
+    *(unsigned short*)m_nCarColor = 0;
     m_restHeading = -1001.0f;
     m_vehicleModelIndex = -1;
-    *(unsigned short*)m_nCarColor = 0;
     m_removalTime = 0;
     m_pickupAmmo = 0;
     *(unsigned short*)&m_garageIndex = 0xffff; // one word over +0x147/+0x148
@@ -583,7 +582,7 @@ unsigned char CObject::GetCollisionSubSteps(char* a0, char* a1) {
         const float& my = ((CVector*)GetColModel())[0].y;
         float m = mx < my ? ((CVector*)GetColModel())[0].x : ((CVector*)GetColModel())[0].y;
         if (-m > a)
-            a = -m;
+            a = m; // the asm stores the un-negated m here (fabs then makes the sign irrelevant)
         float t = fabsf(m_vecTurnSpeed.z * a);
         float d = t;
         if (d > 0.1f)

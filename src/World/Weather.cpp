@@ -546,12 +546,16 @@ bool RenderStencilShadows() {
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
     RwRenderStateSet(rwRENDERSTATESTENCILZFAIL, 7);
     RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLFRONT);
-    CRGBA black(0, 0, 0, 0xff);
-    DrawShadowVolumes_759a00(&black.r);
+    {
+        CRGBA black(0, 0, 0, 0xff);
+        DrawShadowVolumes_759a00(&black.r);
+    }
     RwRenderStateSet(rwRENDERSTATESTENCILZFAIL, 8);
     RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);
-    CRGBA black2(0, 0, 0, 0xff);
-    DrawShadowVolumes_759a00(&black2.r);
+    {
+        CRGBA black(0, 0, 0, 0xff);
+        DrawShadowVolumes_759a00(&black.r);
+    }
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 0);
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);

@@ -200,7 +200,7 @@ void CTaskSimpleCarDrive::PlayInCarIdleAnims(CPed* ped, bool a, float distSq) {
         return;
     }
     if (!(field_5c & 2)) {
-        float r = (float)(rand() & 0xffff) * 3.0517578125e-05;
+        float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
         if ((int)(r * 1000.0) <= 995)
             return;
         CVehicle* veh = m_pVehicle;

@@ -552,7 +552,7 @@ void Func_54ecc0(void* arg) {
                 RenderPedWeapons();
                 gWeaponPedsForPC.RemoveAll();
                 Func_54e510();
-                if ((gCamera.m_nBlurAlpha == 0 || gCamera.m_nBlurAlpha == 2) && !(0.0f >= gCamera.m_fScreenReductionPercentage))
+                if ((gCamera.m_nBlurAlpha == 0 || gCamera.m_nBlurAlpha == 2) && gCamera.m_fScreenReductionPercentage > 0.0f)
                     gCamera.SetMotionBlurAlpha(150);
                 gCamera.RenderMotionBlur();
                 Func_54e5d0();

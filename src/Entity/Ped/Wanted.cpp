@@ -468,14 +468,13 @@ void CWanted::Func_57beb0() {
         unsigned char count = 0;
         bool gap = false, broken = false;
         CPed** list = m_CopsInPursuit;
-        for (int i = 0; i < 10; i++) {
-            if (!list[i])
-                gap = true;
-            else {
+        for (unsigned char i = 0; i < 10; i++) {
+            if (list[i]) {
                 count++;
                 if (gap)
                     broken = true;
-            }
+            } else
+                gap = true;
         }
         if (count != m_NumCopsInPursuit) {
             printf("CopPursuit total messed up: re-setting\n");
@@ -500,7 +499,7 @@ void CWanted::Func_57beb0() {
             }
         }
     }
-    char hasFlags = (m_Flags & 7) != 0;
+    int hasFlags = (m_Flags & 7) != 0;
     if (this->m_StoredPoliceBackOff != hasFlags) {
         UpdateWantedLevel();
         this->m_StoredPoliceBackOff = (m_Flags & 7) != 0;

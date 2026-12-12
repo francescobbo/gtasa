@@ -6936,11 +6936,11 @@ void CleanUpThisPed(CPed* ped_) {
     if (wander) {
         // the ((char*)ped)'s intelligence is re-read for each use (the original does not keep it in a register)
         if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle) {
-            CEventGroup* events = ped->GetIntelligence()->GetEventGroup();
-            CEventScriptCommand* e = (CEventScriptCommand*)events->GetEventOfType(0x20);
+            CEventScriptCommand* e = (CEventScriptCommand*)ped->GetIntelligence()->GetEventGroup()->GetEventOfType(0x20);
             if (e && e->m_task && TaskType_g1(e->m_task) == 0xf4)
                 goto done;
-            if (ped->GetIntelligence()->m_TaskMgr.primary[3] && TaskType_g1(ped->GetIntelligence()->m_TaskMgr.primary[3]) == 0xf4)
+            CTask* t = ped->GetIntelligence()->m_TaskMgr.primary[3];
+            if (t && TaskType_g1(t) == 0xf4)
                 goto done;
             CTaskComplexSequence* seq = new CTaskComplexSequence();
             CTask* leave = new CTaskComplexLeaveAnyCar(0, true, false);
@@ -6948,16 +6948,17 @@ void CleanUpThisPed(CPed* ped_) {
             seq->AddTask(leave);
             seq->AddTask(w);
             CEventScriptCommand ev(3, seq, false);
-            events->Add((CEvent*)(&ev), false);
+            ped->GetIntelligence()->GetEventGroup()->Add((CEvent*)(&ev), false);
         } else {
-            CEventGroup* events = ped->GetIntelligence()->GetEventGroup();
-            CEventScriptCommand* e = (CEventScriptCommand*)events->GetEventOfType(0x20);
+            CEventScriptCommand* e = (CEventScriptCommand*)ped->GetIntelligence()->GetEventGroup()->GetEventOfType(0x20);
             if (e && e->m_task && TaskType_g1(e->m_task) == 0x390)
                 goto done;
-            if (ped->GetIntelligence()->m_TaskMgr.primary[3] && TaskType_g1(ped->GetIntelligence()->m_TaskMgr.primary[3]) == 0x390)
+            CTask* t = ped->GetIntelligence()->m_TaskMgr.primary[3];
+            if (t && TaskType_g1(t) == 0x390)
                 goto done;
-            CEventScriptCommand ev(3, GetWanderTaskByPedType(ped_), false);
-            events->Add((CEvent*)(&ev), false);
+            CTask* w = GetWanderTaskByPedType(ped_);
+            CEventScriptCommand ev(3, w, false);
+            ped->GetIntelligence()->GetEventGroup()->Add((CEvent*)(&ev), false);
         }
     }
 done:

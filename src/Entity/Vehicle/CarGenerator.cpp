@@ -248,41 +248,40 @@ bool CCarGenerator::CheckIfWithinRangeOfAnyPlayers() {
     if (dz > 50.0)
         return false;
     float dist = sqrtf(dx * dx + dy * dy);
-    if (m_nModelId > 0 && ((CVehicleModelInfo*)gModelInfos[m_nModelId])->m_nVehicleType == 5 && gCamera.field_f4 * 240.0 > dist) {
+    if (m_nModelId > 0 && ((CVehicleModelInfo*)gModelInfos[m_nModelId])->m_nVehicleType == 5 && dist < gCamera.field_f4 * 240.0) {
         CVector c;
         c.x = gx;
         c.y = gy;
         c.z = gz;
         if (gCamera.IsSphereVisible(&c, 0.0f)) {
-            CVector q;
-            q.x = field_4 * 0.125;
-            q.y = field_6 * 0.125;
-            q.z = field_8 * 0.125;
-            if (!Func_73e3d0(q, 0.0f))
+            c.x = (float)(field_4 * 0.125);
+            c.y = (float)(field_6 * 0.125);
+            c.z = (float)(field_8 * 0.125);
+            if (!Func_73e3d0(c, 0.0f))
                 visible = true;
         }
     }
-    float range = gCamera.field_f4 * 160.0;
-    if (!(dist < range) && !visible) {
+    if (!(dist < gCamera.field_f4 * 160.0) && !visible) {
         if (m_nFlags & 1)
             m_nFlags &= ~1;
         return false;
     }
-    if (gGeneratorsForced != 0)
+    if (!gGeneratorsForced) {
+        if (m_nFlags & 1)
+            return false;
+        gz = field_8 * 0.125;
+        if (950.0 <= gz && gCurrArea == 0)
+            return false;
+        if (950.0 > gz && gCurrArea != 0)
+            return false;
+        if (gCamera.field_f4 * 160.0 - 20.0 > dist && !(m_nFlags & 2))
+            return false;
+        CVector* sp = FindPlayerSpeed(-1);
+        float dot = sp->y * dy + sp->x * dx;
+        if (dot > 0.0f)
+            return false;
         return true;
-    if (m_nFlags & 1)
-        return false;
-    float hz = field_8 * 0.125;
-    if (!(950.0 > hz) && gCurrArea == 0)
-        return false;
-    if (950.0 > hz && gCurrArea != 0)
-        return false;
-    if (range - 20.0 > dist && !(m_nFlags & 2))
-        return false;
-    CVector* sp = FindPlayerSpeed(-1);
-    float dot = sp->y * dy + sp->x * dx;
-    if (dot > 0.0f)
-        return false;
+    }
     return true;
 }
 
@@ -408,7 +407,9 @@ void SetClumpPluginInt(void* clump, int a); // 0x767200
 
 // 0x6f4810
 void CCarGenerator::DoInternalProcessing() {
-    bool night = gClockHours > 21 || gClockHours < 7;
+    bool night = false;
+    if (gClockHours > 21 || gClockHours < 7)
+        night = true;
     if (!(m_nFlags & 0x10) && (night ? gCarCounts[3] >= 10 : gCarCounts[3] >= 5))
         return;
     int mi;

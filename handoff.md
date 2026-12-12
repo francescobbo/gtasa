@@ -1,5 +1,30 @@
 # Handoff
 
+## P2 batch complete (2026-12-12)
+
+Ten file-disjoint agents worked the 270 P2 functions. Final tree: **10,648 / 14,822
+MATCH, +12 and zero losses** from the 10,636 P1 baseline. New matches: `0x600cb0`,
+`0x48b840`, `0x572370`, `0x7346d0`, `0x70b6c0`, `0x5cee20`, `0x54ecc0`, `0x422640`,
+`0x5447d0`, `0x544450`, `0x456780`, `0x62eac0`. Relocations: 47,251 verified, 0 mismatch;
+declarations: 0 dangerous.
+
+Behaviour repairs: `CVehicle::SetDriver` took a minimum instead of max(m_fArmour,
+m_nMaxArmour); `CVehicle::GetCollisionSubSteps` sent NaN/`>0.32f` to the wrong divisor;
+`DisplayStatUpdate` skipped NaN where the original does not; `CEventHandler::HandleEvent`
+was missing the original's 63rd dispatch entry (cases 14/60); `CObject::GetCollisionSubSteps`
+stored the negated copy; several script/streaming/vehicle call-site fixes.
+
+Near-matches for the next pass: `0x4cd450 HandleEvent` 99.8% (2 encodings), `0x5430a0`
+99.7% (one commutative add), `0x65b640` 99.2% (3 scratch registers), `0x5b0e10` 98.5%,
+`0x68f230` 96.0%, `0x60a8b0` 94.7%, `0x5b0b80` 92.6%.
+
+Tool note: `score.py`/`stackmap.py` compile into shared `build/stackmap/<tag>` paths;
+concurrent agents corrupt each other (StopIteration/FileNotFoundError). They need unique
+tags or an env override before another parallel batch.
+
+Queue regenerated from this tree: `docs/next-500.tsv` P0 32 / P1 157 / P2 270 / P3 41.
+The P0/P1/P2 and header changes are uncommitted at the time of this note.
+
 ## P1 batch complete (2026-12-12)
 
 Ten file-disjoint agents worked the 193 P1 functions. Final tree: **10,636 / 14,822

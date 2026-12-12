@@ -638,7 +638,7 @@ bool Func_62eac0(int model, const char* name) {
         return true;
     int type = ((CPedModelInfo*)gModelInfos[model])->m_nPedType;
     if (!_stricmp(name, "COPSIT") || !_stricmp(name, "COPLOOK") || !_stricmp(name, "BROWSE"))
-        return type == 6;
+        return (type == 6) ? true : false;
     if (type == 6)
         return false;
     if (!_stricmp(name, "DANCER")) {

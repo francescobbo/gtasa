@@ -630,11 +630,12 @@ void AddWaterQuad_7225a0(int x1, int y1, CRenPar p1, int x2, int y2, CRenPar p2,
         if (v[id[i]].y < m)
             m = v[id[i]].y;
     int lo[2], hi[2], nl = 0, nh = 0;
+    // no nl / nh bound: the original stores without a limit (a third vertex on the lowest y writes past
+    // lo[1]); its loop has no compare against 2 (0x7226fa), so keep the unchecked form
     for (int i = 0; i < 4; i++) {
-        if (v[id[i]].y == m) {
-            if (nl < 2)
-                lo[nl++] = id[i];
-        } else if (nh < 2)
+        if (v[id[i]].y == m)
+            lo[nl++] = id[i];
+        else
             hi[nh++] = id[i];
     }
     if (v[lo[1]].x < v[lo[0]].x) {

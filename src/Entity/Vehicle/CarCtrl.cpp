@@ -135,14 +135,6 @@ extern short gPedGroupCounts[36];              // 0xc9bfd0 36 entries (see GameS
 CVehicle* CreateVehicleForModel(int model, int createdBy) {
     CBike* v;
     switch (((CVehicleModelInfo*)gModelInfos[model])->m_nVehicleType) {
-        case 1:
-            return new CMonsterTruck(model, createdBy);
-        case 2:
-            return new CQuadBike(model, createdBy);
-        case 3:
-            return new CHeli(model, createdBy);
-        case 4:
-            return new CPlane(model, createdBy);
         case 5:
             return new CBoat(model, createdBy);
         case 6:
@@ -155,6 +147,14 @@ CVehicle* CreateVehicleForModel(int model, int createdBy) {
             v = new CBmx(model, createdBy);
             v->m_bikeFlags |= 0x10;
             return v;
+        case 1:
+            return new CMonsterTruck(model, createdBy);
+        case 2:
+            return new CQuadBike(model, createdBy);
+        case 3:
+            return new CHeli(model, createdBy);
+        case 4:
+            return new CPlane(model, createdBy);
         case 11:
             return new CTrailer(model, createdBy);
         default:
@@ -873,16 +873,16 @@ char FindPathDirection(unsigned a, unsigned b, unsigned c, bool* sharp) {
     *sharp = false;
     if ((unsigned short)a == 0xffff || (unsigned short)b == 0xffff)
         return 0;
-    if ((unsigned short)c == 0xffff || !gPaths.m_pPathNodes[a & 0xffff] || !gPaths.m_pPathNodes[b & 0xffff] || !gPaths.m_pPathNodes[c & 0xffff])
+    if ((unsigned short)c == 0xffff || !gPaths.m_pPathNodes[(unsigned short)a] || !gPaths.m_pPathNodes[(unsigned short)b] || !gPaths.m_pPathNodes[(unsigned short)c])
         return 0;
     // Node_4234 written out: the original inlines it here (no call)
-    CPathNode* nb = gPaths.m_pPathNodes[b & 0xffff] + (b >> 16);
-    CPathNode* na = gPaths.m_pPathNodes[a & 0xffff] + (a >> 16);
+    CPathNode* nb = gPaths.m_pPathNodes[(unsigned short)b] + (b >> 16);
+    CPathNode* na = gPaths.m_pPathNodes[(unsigned short)a] + (a >> 16);
     double t = nb->GetPos().x;
     float d1x = (float)(t - na->GetPos().x);
     t = nb->GetPos().y;
     float d1y = (float)(t - na->GetPos().y);
-    CPathNode* nc = gPaths.m_pPathNodes[c & 0xffff] + (c >> 16);
+    CPathNode* nc = gPaths.m_pPathNodes[(unsigned short)c] + (c >> 16);
     t = nc->GetPos().x;
     float d2x = (float)(t - nb->GetPos().x);
     t = nc->GetPos().y;
@@ -1435,11 +1435,12 @@ char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, floa
 // 0x4266d0
 int ChooseCarModelToLoad_4266d0(int* type) {
     int total = (int)(g_c98fa8 + g_c98fac + g_c98fa4 + g_c98fa0);
-    if (total < 1)
+    if (total <= 0)
         return -1;
     if (gCheatActive[74] && (int)(Rand01_426() * 100.0) != 0)
         return -1;
-    float f = (float)(rand() / 32767.0 * 1.0 + 0.0);
+    float lo = 0.0f, hi = 1.0f;
+    float f = (float)(rand() / 32767.0 * (hi - lo) + lo);
     float t = (float)total;
     if (!(g_c98fac / t <= f) && !gCheatActive[43]) {
         *type = 0x19;
