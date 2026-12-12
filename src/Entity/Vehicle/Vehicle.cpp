@@ -146,6 +146,10 @@ static inline CVector MakeVector(float x, float y, float z) {
     return v;
 }
 
+// |x| of a whole expression, as the original's ABS macro: each arm recomputes it (see the abs test in
+// CVehicle::DoVehicleLights, where this reproduces the re-read of both positions and the kept 0.0f).
+#define ABS_DVL(x) ((x) < 0.0f ? -(x) : (x))
+
 // callees of this unit's code (definitions elsewhere; one declaration per line)
 void RequestModel_408b00(int, int);                                                                            // 0x408b00
 void ColDataGetTrianglePlanes_4149b0(class CColData*);                                                         // 0x4149b0
@@ -1787,7 +1791,8 @@ CAutoPilot::CAutoPilot() {
 // 0x710170
 CVehicle::CVehicle(unsigned char createdBy) : CPhysical() {
     CVehicle* v = this;
-    new (&m_autoPilot) CAutoPilot;
+    // m_autoPilot at +0x390 is a member object: its constructor runs here implicitly
+    // (the original calls 0x710090 once, right after the audio entity at 0x501e80)
     this->m_fRawSteerAngle = 0.0f;
     this->m_steerAngle = 0.0f;
     v->m_flags |= 0x200000;
@@ -2279,8 +2284,11 @@ float gBikeWheelTurnScale_711 = 2.0f; // 0x94ba10
 void CVehicle::ProcessBikeWheel(CVector* fwd, CVector* right, CVector* speed, CVector* point,
                                              int numWheels, float thrust, float brake, float adhesion,
                                              float sideGrip, char flag, float*, int* state, int wheelMode, short surface) {
-    CVehicle* vehicle = this;
-    const tHandlingData* handling = this->m_pHandling;
+    // side and forward are zeroed up front: the original folds both stores into one 0.0f it keeps in
+    // the FPU from the prologue (0x711496 fldz, 0x71149c/0x71149f), and it re-reads m_pHandling at
+    // every use instead of keeping a pointer local.
+    float side = 0.0f;
+    float forward = 0.0f;
     float forwardSpeed = fwd->x * speed->x + fwd->y * speed->y + fwd->z * speed->z;
     if (brake == 0.0f) {
         gBikeWheelBraking_711 = 0;
@@ -2296,9 +2304,8 @@ void CVehicle::ProcessBikeWheel(CVector* fwd, CVector* right, CVector* speed, CV
     *state = 0;
     adhesion = gTimeStep * adhesion;
     if (gBikeWheelSkidding_711)
-        adhesion *= handling->m_fTractionLoss;
+        adhesion *= this->m_pHandling->m_fTractionLoss;
 
-    float side = 0.0f;
     if (wheelMode != 2 && wheelMode != 3) {
         float sideSpeed = right->x * speed->x + right->y * speed->y + right->z * speed->z;
         if (sideSpeed != 0.0f) {
@@ -2315,7 +2322,6 @@ void CVehicle::ProcessBikeWheel(CVector* fwd, CVector* right, CVector* speed, CV
         }
     }
 
-    float forward = 0.0f;
     if (gBikeWheelDriving_711) {
         forward = thrust;
         if (side > 0.0f) {
@@ -2326,18 +2332,19 @@ void CVehicle::ProcessBikeWheel(CVector* fwd, CVector* right, CVector* speed, CV
         }
     } else if (forwardSpeed != 0.0f) {
         forward = -forwardSpeed / numWheels;
-        if (!gBikeWheelBraking_711 && fabsf(this->m_gasPedal) < 0.01f) {
-            float handlingMass = handling->m_fMass;
+        // |gasPedal| is an ABS macro over the field (fcom against a kept 0.0f, then fchs), not fabsf
+        if (!gBikeWheelBraking_711 && ABS_DVL(this->m_gasPedal) < 0.01f) {
             if (this->m_nVehicleSubType == 10) {
                 if (-0.05000000074505806 < forward && forward < 0.05000000074505806)
-                    brake = (float)(gHandlingMgr.field_0[1] * 0.5 / (handlingMass + 200.0));
+                    brake = (float)(gHandlingMgr.field_0[1] * 0.5 / (this->m_pHandling->m_fMass + 200.0));
             } else if (this->m_nVehicleType == 9) {
-                brake = (float)(gHandlingMgr.field_0[1] * 0.6000000238418579 / (handlingMass + 200.0));
+                brake = (float)(gHandlingMgr.field_0[1] * 0.6000000238418579 /
+                                (this->m_pHandling->m_fMass + 200.0));
             } else {
                 double brakeScale = gHandlingMgr.field_0[1];
-                if (handlingMass < 500.0 || vehicle->m_modelIndex == 0x1b9)
+                if (this->m_pHandling->m_fMass < 500.0 || this->m_modelIndex == 0x1b9)
                     brakeScale *= 0.20000000298023224;
-                brake = (float)(brakeScale / handlingMass);
+                brake = (float)(brakeScale / this->m_pHandling->m_fMass);
             }
         }
         if (!(brake <= adhesion)) {
@@ -2356,9 +2363,13 @@ void CVehicle::ProcessBikeWheel(CVector* fwd, CVector* right, CVector* speed, CV
     float forceSquared = forwardSquared + sideSquared;
     float adhesionSquared = adhesion * adhesion;
     if (!(forceSquared <= adhesionSquared)) {
-        if (*state != 3)
-            *state = gBikeWheelDriving_711 && forwardSpeed < 0.1f ? 1 : 2;
-        float skidGrip = gBikeWheelSkidding_711 ? 1.0f : handling->m_fTractionLoss;
+        if (*state != 3) {
+            if (gBikeWheelDriving_711 && forwardSpeed < 0.1f)
+                *state = 1;
+            else
+                *state = 2;
+        }
+        float skidGrip = gBikeWheelSkidding_711 ? 1.0f : this->m_pHandling->m_fTractionLoss;
         float scale = (float)((double)adhesion / sqrtf(forceSquared) * skidGrip);
         forward *= scale;
         side *= scale;
@@ -2366,7 +2377,7 @@ void CVehicle::ProcessBikeWheel(CVector* fwd, CVector* right, CVector* speed, CV
             side *= sideGrip;
     } else if (sideGrip < 1.0f) {
         if (!gBikeWheelSkidding_711)
-            sideGrip *= handling->m_fTractionLoss;
+            sideGrip *= this->m_pHandling->m_fTractionLoss;
         if (sideGrip * sideGrip * adhesion * adhesion < forceSquared) {
             double limit = (double)sideGrip * adhesion;
             side *= (float)(limit / sqrtf(forceSquared));
@@ -2382,17 +2393,16 @@ void CVehicle::ProcessBikeWheel(CVector* fwd, CVector* right, CVector* speed, CV
     CVector direction = force;
     direction.Normalise();
     float length = sqrtf(force.MagnitudeSqr());
-    float mass = vehicle->m_mass;
     CVector cross;
     cross = CrossProduct(*point, direction);
     float crossSquared = cross.MagnitudeSqr();
-    float moveScale = length * mass;
-    float turnScale = (float)(length * (1.0 / (crossSquared / vehicle->m_turnMass + 1.0 / vehicle->m_mass)));
+    float moveScale = length * this->m_mass;
+    float turnScale = (float)(length * (1.0 / (crossSquared / this->m_turnMass + 1.0 / this->m_mass)));
     CVector move = CVector(direction.x * moveScale, direction.y * moveScale, direction.z * moveScale);
     CVector turn = CVector(direction.x * turnScale, direction.y * turnScale, direction.z * turnScale);
-    vehicle->ApplyMoveForce(move);
+    this->ApplyMoveForce(move);
 
-    CMatrix* matrix = vehicle->m_matrix;
+    CMatrix* matrix = this->m_matrix;
     float turnRight = turn.x * matrix->right.x + turn.y * matrix->right.y + turn.z * matrix->right.z;
     float pointRight = point->x * matrix->right.x + point->y * matrix->right.y + point->z * matrix->right.z;
     float pointUp = point->x * matrix->up.x + point->y * matrix->up.y + point->z * matrix->up.z;
@@ -2406,12 +2416,12 @@ void CVehicle::ProcessBikeWheel(CVector* fwd, CVector* right, CVector* speed, CV
             scale * (turn.x - matrix->right.x * turnRight),
             scale * (turn.y - matrix->right.y * turnRight),
             scale * (turn.z - matrix->right.z * turnRight));
-        vehicle->ApplyTurnForce(turnImpulse, turnPoint);
+        this->ApplyTurnForce(turnImpulse, turnPoint);
     }
-    matrix = vehicle->m_matrix;
+    matrix = this->m_matrix;
     CVector sidePoint = CVector(matrix->up.x * pointUp, matrix->up.y * pointUp, matrix->up.z * pointUp);
     CVector sideImpulse = CVector(matrix->right.x * turnRight, matrix->right.y * turnRight, matrix->right.z * turnRight);
-    vehicle->ApplyTurnForce(sideImpulse, sidePoint);
+    this->ApplyTurnForce(sideImpulse, sidePoint);
 }
 
 // models 407 416 423 and those of 0x70c4c0 (427 430 433 490 523 528 596-599 601; not 432)
@@ -3258,7 +3268,7 @@ static __forceinline bool LampVisibleFromCamera_71ad(CVehicle* vehicle) {
     return gCamera.m_cams[gCamera.m_nActiveCam].GetMode() != 0x10 || FindPlayerVehicle(-1, false) != vehicle;
 }
 
-static float LampCameraDirection_71ad(CVector* direction, CMatrix* matrix, CVector* offset) {
+static __forceinline float LampCameraDirection_71ad(CVector* direction, CMatrix* matrix, CVector* offset) {
     CVector worldPosition;
     MultiplyMatrixWithVector(&worldPosition, matrix, offset);
     // the camera's position inline (matrix's once it has one, else the placement's): the original has no call to GetPosition here
@@ -3312,9 +3322,9 @@ bool CVehicle::DoHeadLightEffect(int index, CMatrix* matrix, bool right, bool di
                 brightness = 1.0f;
             size *= 4.0f;
         }
-        unsigned char rg = (unsigned char)(int)(brightness * (cool ? 190.0 : 210.0));
-        unsigned char blue = (unsigned char)(int)(brightness * (cool ? 255.0 : 195.0));
-        RegisterCorona(id, vehicle, rg, rg, blue, 128, &position, size, farClip, 1, 0, 1, 0, 0,
+        int rg = (int)(brightness * (cool ? 190.0 : 210.0));
+        int blue = (int)(brightness * (cool ? 255.0 : 195.0));
+        RegisterCorona(id, vehicle, (unsigned char)rg, (unsigned char)rg, (unsigned char)blue, 128, &position, size, farClip, 1, 0, 1, 0, 0,
                        angle, 0, 0.5f, 0, 15.0f, 0, 0);
     }
     return !disabled;
@@ -3348,14 +3358,14 @@ bool CVehicle::DoTailLightEffect(int index, CMatrix* matrix, bool right, bool di
     }
     float angle = sqrtf(facing);
     bool braking = 0.0f < vehicle->m_brakePedal && !(v->m_vehicleFlagBytes[0] & 0x20) && vehicle->m_driver != 0;
-    unsigned char red = 0;
+    int red = 0;
     if (braking)
-        red = (unsigned char)(int)(brightness * 128.0);
+        red = (int)(brightness * 128.0);
     else if (lights)
-        red = (unsigned char)(int)(brightness * 96.0);
+        red = (int)(brightness * 96.0);
     uintptr_t id = (uintptr_t)vehicle + (unsigned)right + 8 + index * 2;
     float farClip = (float)(gCamera.field_f0 * 150.0);
-    RegisterCorona(id, vehicle, red, 0, 0, 128, &position, size, farClip, 1, 0, 1, 0, 0,
+    RegisterCorona(id, vehicle, (unsigned char)red, 0, 0, 128, &position, size, farClip, 1, 0, 1, 0, 0,
                    angle, 0, 0.5f, 0, 15.0f, 0, 0);
     return braking || lights;
 }
@@ -3394,7 +3404,7 @@ void CBike::RenderLights(int index, CMatrix* matrix, char side) {
         start.y -= (offset.x + offset.x) * matrix->right.y;
         start.z -= (offset.x + offset.x) * matrix->right.z;
     }
-    const CVector* camera = gCamera.GetPosition();
+    const CVector* camera = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     CVector view = CVector(camera->x - start.x, camera->y - start.y, camera->z - start.z);
     view.NormaliseAndMag();
     float facing = DotProduct(view, matrix->up);
@@ -3535,14 +3545,15 @@ void CVehicle::DoVehicleLights(CMatrix* matrix, unsigned mode) {
     CAutomobile* v = (CAutomobile*)this;
     bool desired = this->Func_70f900();
     unsigned char& flags = this->m_vehicleFlagBytes[0];
-    unsigned status = vehicle->m_typeStatus >> 3;
-    int type = this->m_nVehicleSubType;
-    if (desired != ((flags & 0x40) != 0) && status != 5) {
-        if (status == 4 && type != 6) {
+    // the original re-reads m_typeStatus / m_nVehicleSubType at each test instead of keeping them
+    // in locals ([esi+0x36] three times, [esi+0x594] six times)
+    if (desired != ((flags & 0x40) != 0) && (vehicle->m_typeStatus & 0xf8) != 0x28) {
+        if ((vehicle->m_typeStatus & 0xf8) == 0x20 && vehicle->m_nVehicleSubType != 6) {
             if (flags & 0x40) {
-                const CVector& camera = *PLACEABLE_POS(&gCamera); // GetPosition inline (the original has no call)
-                const CVector& position = *PLACEABLE_POS(vehicle);
-                if (fabsf(camera.x - position.x) + fabsf(camera.y - position.y) > 100.0)
+                // the original's |dx| + |dy| is an ABS macro over the whole difference: each arm
+                // re-reads both positions and a 0.0f stays in the FPU (no fabs instruction, no temp).
+                if (ABS_DVL(PLACEABLE_POS(&gCamera)->x - PLACEABLE_POS(vehicle)->x) +
+                        ABS_DVL(PLACEABLE_POS(&gCamera)->y - PLACEABLE_POS(vehicle)->y) > 100.0)
                     flags &= 0xbf;
             }
         } else {
@@ -3555,22 +3566,28 @@ void CVehicle::DoVehicleLights(CMatrix* matrix, unsigned mode) {
     if (override == 1)
         flags &= 0xbf;
     unsigned short timed = this->m_nAlarmState;
-    if (timed != 0 && timed != 0xffff && status != 5) {
-        flashOff = (gTimeMs & 0x100) == 0;
-        force = !flashOff;
+    if (timed != 0 && timed != 0xffff && (vehicle->m_typeStatus & 0xf8) != 0x28) {
+        if (gTimeMs & 0x100) {
+            force = true;
+        } else {
+            flashOff = true;
+            force = false;
+        }
     }
-    if (vehicle->m_modelIndex == 0x1dd && status != 5 && (flags & 0x10)) {
+    if (vehicle->m_modelIndex == 0x1dd && (vehicle->m_typeStatus & 0xf8) != 0x28 && (flags & 0x10)) {
         float& opening = v->m_fPropRotate; // model 0x1dd is a car (gta-reversed does the same in CVehicle::DoVehicleLights)
         if ((flags & 0x40) || force || this->HasActiveAlarm()) {
-            opening = (float)(opening + gTimeStep * (double)0.01f);
-            if (opening > (double)(PI * 2.0f / 9.0f))
-                opening = (PI * 2.0f / 9.0f);
-            if (opening < (PI * 2.0f / 9.0f))
+            float rotation = (float)(opening + gTimeStep * (double)0.01f);
+            if (rotation > (double)(PI * 2.0f / 9.0f))
+                rotation = (PI * 2.0f / 9.0f);
+            opening = rotation;
+            if (rotation < (PI * 2.0f / 9.0f))
                 return;
         } else if (opening > 0.0f) {
-            opening = (float)(opening - gTimeStep * (double)0.01f);
-            if (opening < 0.0f)
-                opening = 0.0f;
+            float rotation = (float)(opening - gTimeStep * (double)0.01f);
+            if (rotation < 0.0f)
+                rotation = 0.0f;
+            opening = rotation;
         }
     }
     unsigned char& visible = this->m_nRenderLightsFlags;
@@ -3590,18 +3607,73 @@ void CVehicle::DoVehicleLights(CMatrix* matrix, unsigned mode) {
         return;
 
     bool lampsOn = (flags & 0x40) || force;
-    if (lampsOn || flashOff) {
-        if (DoHeadLightEffect(0, matrix, true, flashOff || !headRight))
-            visible |= 1;
-        if (DoHeadLightEffect(0, matrix, false, flashOff || !headLeft))
-            visible |= 2;
-        for (int side = 0; side != 2; ++side) {
-            bool right = side == 0;
-            if (!(visible & (1 << side)))
-                continue;
-            CVector position = LampOffset_71ad(vehicle, 1, false);
-            if (position.x == 0.0f && position.y == 0.0f && position.z == 0.0f)
-                continue;
+    if (!lampsOn && !flashOff) {
+        // Tail lights only. The original has this block a second time in the lit path (0x71caed), so the
+        // `lights` argument is a constant here (0) and 1 there; it is not one shared call with a variable.
+        visible = (visible & ~4) | (((unsigned char)DoTailLightEffect(0, matrix, true, !rearRight, mode, false) << 2) & 4);
+        if (visible & 4)
+            DoTailLightEffect(1, matrix, true, !rearRight, mode, false);
+        if (bothSides) {
+            visible = (visible & ~8) | (((unsigned char)DoTailLightEffect(0, matrix, false, !rearLeft, mode, false) << 3) & 8);
+            if (visible & 8)
+                DoTailLightEffect(1, matrix, false, !rearLeft, mode, false);
+        }
+        return;
+    }
+    // the original stores the returned bit like a one-bit field (xor/and/xor, not a plain or)
+    visible = (visible & ~1) | ((unsigned char)DoHeadLightEffect(0, matrix, true, flashOff || !headRight) & 1);
+    visible = (visible & ~2) | (((unsigned char)DoHeadLightEffect(0, matrix, false, flashOff || !headLeft) << 1) & 2);
+    // The second head lamp is not a loop in the original: the nacelle block is written (and emitted)
+    // twice, once per side, with `right` and the lamp id folded in (0x71c354.. and 0x71c706..).
+    if (visible & 1) { // right
+        CVector position = LampOffset_71ad(vehicle, 1, false);
+        if (!(position.x == 0.0f && position.y == 0.0f && position.z == 0.0f)) {
+            CVector direction;
+            if (vehicle->m_matrix)
+                direction = vehicle->m_matrix->up;
+            else {
+                direction.x = -sin(vehicle->m_placement.heading);
+                direction.y = cos(vehicle->m_placement.heading);
+                direction.z = 0.0f;
+            }
+            // the operators inline: the original keeps the scaled vector in its own 12-byte temporary
+            position += direction * 0.05f;
+            float distance = LampCameraDirection_71ad(&direction, matrix, &position);
+            float facing = direction.y * matrix->up.y + direction.x * matrix->up.x + direction.z * matrix->up.z; // DotProduct inline
+            if (!(flashOff || !headRight) && facing > 0.0f && LampVisibleFromCamera_71ad(vehicle)) {
+                // the original re-reads the handling flags and the type at each use instead of keeping
+                // `cool` / `train` locals (the [esi+0x384] / [esi+0x594] tests repeat per use)
+                float angle = sqrtf(facing);
+                if (angle > (vehicle->m_nVehicleSubType == 6 && vehicle->m_modelIndex != 0x1c1 ? 0.85f : 0.9f) && distance < 40.0f) {
+                    RegisterCorona((uintptr_t)vehicle + 7, vehicle,
+                                   (v->m_pHandling->m_nHandlingFlags & 0x400000) ? 150 : 160,
+                                   (v->m_pHandling->m_nHandlingFlags & 0x400000) ? 150 : 160,
+                                   (v->m_pHandling->m_nHandlingFlags & 0x400000) ? 195 : 140, 255, &position,
+                                   (vehicle->m_nVehicleSubType == 6 && vehicle->m_modelIndex != 0x1c1) ? 0.3f : 0.075f,
+                                   (float)(gCamera.field_f0 * 150.0), 4, 0, 0, 0, 0, angle, 0, 0.3f, 0, 15.0f, 0, 0);
+                }
+                float brightness = (float)(angle * 0.5 + (double)0.3f);
+                float size = (float)(angle * gHeadlampCoronaScale_71ad * (1.0 - distance / 150.0));
+                if (vehicle->m_nVehicleSubType == 6 && vehicle->m_modelIndex != 0x1c1) {
+                    brightness *= 2.0f;
+                    if (brightness > 1.0f)
+                        brightness = 1.0f;
+                    size *= 4.0f;
+                }
+                int redGreen;
+                if (v->m_pHandling->m_nHandlingFlags & 0x400000)
+                    redGreen = (int)(190.0 * brightness);
+                else
+                    redGreen = (int)(210.0 * brightness);
+                int blue = (int)(((v->m_pHandling->m_nHandlingFlags & 0x400000) ? 255.0 : 195.0) * brightness);
+                RegisterCorona((uintptr_t)vehicle + 3, vehicle, redGreen, redGreen, blue, 128, &position, size,
+                               (float)(gCamera.field_f0 * 150.0), 1, 0, 1, 0, 0, angle, 0, 0.5f, 0, 15.0f, 0, 0);
+            }
+        }
+    }
+    if (visible & 2) { // left
+        CVector position = LampOffset_71ad(vehicle, 1, false);
+        if (!(position.x == 0.0f && position.y == 0.0f && position.z == 0.0f)) {
             CVector direction;
             if (vehicle->m_matrix)
                 direction = vehicle->m_matrix->up;
@@ -3611,51 +3683,52 @@ void CVehicle::DoVehicleLights(CMatrix* matrix, unsigned mode) {
                 direction.z = 0.0f;
             }
             float x = position.x;
-            position.x = position.x + 0.05f * direction.x; // operator+ / operator* inline
-            position.y = position.y + 0.05f * direction.y;
-            position.z = position.z + 0.05f * direction.z;
-            if (!right)
-                position.x -= x + x;
+            position += direction * 0.05f;
+            position.x -= x + x;
             float distance = LampCameraDirection_71ad(&direction, matrix, &position);
-            float facing = direction.y * matrix->up.y + direction.x * matrix->up.x + direction.z * matrix->up.z; // DotProduct inline
-            bool damaged = right ? !headRight : !headLeft;
-            if (flashOff || damaged || !(facing > 0.0f) || !LampVisibleFromCamera_71ad(vehicle))
-                continue;
-            float angle = sqrtf(facing);
-            bool train = type == 6 && vehicle->m_modelIndex != 0x1c1;
-            bool cool = (v->m_pHandling->m_nHandlingFlags & 0x400000) != 0;
-            uintptr_t id = (uintptr_t)vehicle + (right ? 3 : 2);
-            float farClip = (float)(gCamera.field_f0 * 150.0);
-            if (angle > (train ? 0.85f : 0.9f) && distance < 40.0f) {
-                unsigned char yellow = cool ? 150 : 160;
-                RegisterCorona(id + 4, vehicle, yellow, yellow, cool ? 195 : 140, 255, &position,
-                               train ? 0.3f : 0.075f, farClip, 4, 0, 0, 0, 0, angle, 0, 0.3f, 0, 15.0f, 0, 0);
+            float facing = direction.y * matrix->up.y + direction.x * matrix->up.x + direction.z * matrix->up.z;
+            if (!(flashOff || !headLeft) && facing > 0.0f && LampVisibleFromCamera_71ad(vehicle)) {
+                // the original re-reads the handling flags and the type at each use instead of keeping
+                // `cool` / `train` locals (the [esi+0x384] / [esi+0x594] tests repeat per use)
+                float angle = sqrtf(facing);
+                if (angle > (vehicle->m_nVehicleSubType == 6 && vehicle->m_modelIndex != 0x1c1 ? 0.85f : 0.9f) && distance < 40.0f) {
+                    RegisterCorona((uintptr_t)vehicle + 6, vehicle,
+                                   (v->m_pHandling->m_nHandlingFlags & 0x400000) ? 150 : 160,
+                                   (v->m_pHandling->m_nHandlingFlags & 0x400000) ? 150 : 160,
+                                   (v->m_pHandling->m_nHandlingFlags & 0x400000) ? 195 : 140, 255, &position,
+                                   (vehicle->m_nVehicleSubType == 6 && vehicle->m_modelIndex != 0x1c1) ? 0.3f : 0.075f,
+                                   (float)(gCamera.field_f0 * 150.0), 4, 0, 0, 0, 0, angle, 0, 0.3f, 0, 15.0f, 0, 0);
+                }
+                float brightness = (float)(angle * 0.5 + (double)0.3f);
+                float size = (float)(angle * gHeadlampCoronaScale_71ad * (1.0 - distance / 150.0));
+                if (vehicle->m_nVehicleSubType == 6 && vehicle->m_modelIndex != 0x1c1) {
+                    brightness *= 2.0f;
+                    if (brightness > 1.0f)
+                        brightness = 1.0f;
+                    size *= 4.0f;
+                }
+                int redGreen;
+                if (v->m_pHandling->m_nHandlingFlags & 0x400000)
+                    redGreen = (int)(190.0 * brightness);
+                else
+                    redGreen = (int)(210.0 * brightness);
+                int blue = (int)(((v->m_pHandling->m_nHandlingFlags & 0x400000) ? 255.0 : 195.0) * brightness);
+                RegisterCorona((uintptr_t)vehicle + 2, vehicle, redGreen, redGreen, blue, 128, &position, size,
+                               (float)(gCamera.field_f0 * 150.0), 1, 0, 1, 0, 0, angle, 0, 0.5f, 0, 15.0f, 0, 0);
             }
-            float brightness = (float)(angle * 0.5 + (double)0.3f);
-            float size = (float)(angle * gHeadlampCoronaScale_71ad * (1.0 - distance / 150.0));
-            if (train) {
-                brightness *= 2.0f;
-                if (brightness > 1.0f)
-                    brightness = 1.0f;
-                size *= 4.0f;
-            }
-            unsigned char redGreen = (unsigned char)(int)(brightness * (cool ? 190.0 : 210.0));
-            unsigned char blue = (unsigned char)(int)(brightness * (cool ? 255.0 : 195.0));
-            RegisterCorona(id, vehicle, redGreen, redGreen, blue, 128, &position,
-                           size, farClip, 1, 0, 1, 0, 0, angle, 0, 0.5f, 0, 15.0f, 0, 0);
         }
     }
-    if (DoTailLightEffect(0, matrix, true, flashOff || !rearRight, mode, lampsOn || flashOff)) {
-        visible |= 4;
-        DoTailLightEffect(1, matrix, true, flashOff || !rearRight, mode, lampsOn || flashOff);
+    visible = (visible & ~4) | (((unsigned char)DoTailLightEffect(0, matrix, true, flashOff || !rearRight, mode, true) << 2) & 4);
+    if (visible & 4)
+        DoTailLightEffect(1, matrix, true, flashOff || !rearRight, mode, true);
+    if (bothSides) {
+        visible = (visible & ~8) | (((unsigned char)DoTailLightEffect(0, matrix, false, flashOff || !rearLeft, mode, true) << 3) & 8);
+        if (visible & 8)
+            DoTailLightEffect(1, matrix, false, flashOff || !rearLeft, mode, true);
     }
-    if (bothSides && DoTailLightEffect(0, matrix, false, flashOff || !rearLeft, mode, lampsOn || flashOff)) {
-        visible |= 8;
-        DoTailLightEffect(1, matrix, false, flashOff || !rearLeft, mode, lampsOn || flashOff);
-    }
-    if (!lampsOn || flashOff)
+    if (flashOff)
         return;
-    if (type != 6)
+    if (vehicle->m_nVehicleSubType != 6)
         DoHeadLightReflection(matrix, (unsigned char)mode, headLeft, headRight);
     const CVector& position = *PLACEABLE_POS(vehicle); // GetPosition inline
     const CVector& front = matrix->up;

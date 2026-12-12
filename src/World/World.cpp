@@ -1717,81 +1717,191 @@ void ClearArea(CVector* centre, float radius, bool a3) {
     CPickups::RemoveUnnecessaryPickups(centre, radius);
 }
 
-// the sectors a line crosses, walked column by column (x, then y within the column; each column's y
-// range ends where the line leaves it), f(sector, repeat sector) on each; stops when f returns false
-#pragma function(floor) // the original calls floor (0x853c10) here: an opaque call, not the intrinsic
+// sector coordinates of a world coordinate (the original calls floor 0x853c10 here: an opaque call,
+// not the intrinsic)
+#pragma function(floor)
 static inline int SectorOf_583(float f) { return (int)floor((float)(f / 50.0 + 60.0)); }
 #pragma intrinsic(floor)
 CSector* GetSector(int x, int y); // 0x407410 (clamps x, y to 0..119)
-template <class F>
-static __forceinline bool VisitSector_583(int x, int y, F& f) {
-    CSector* sec = GetSector(x, y);
-    return f(&sec->buildings.head, RepeatHeads((y & 15) * 16 + (x & 15)));
-}
-template <class F>
-static __forceinline bool VisitColumn_583(int x, int from, int to, F& f) {
-    if (from < to) {
-        for (int y = from; y <= to; y++)
-            if (!VisitSector_583(x, y, f))
-                return false;
-    } else
-        for (int y = from; y >= to; y--)
-            if (!VisitSector_583(x, y, f))
-                return false;
-    return true;
-}
-template <class F>
-static __forceinline bool WalkLine_583(CVector* s, CVector* e, F& f) {
+// The line walk is written out in both line tests, as one flat function per test like the original (a
+// shared template scores worse: it inlines to 15 visits with one col line slot per visit, frame 0x238
+// against 0x3c). The original has 17 sector visits per test: 5 call GetSector (the single sector and
+// the general case's first column, both directions) and 12 inline GetSector's clamp+index body. Our
+// build cannot inline 0x407410 (its definition is in Streaming.cpp), so all 17 call it. The col line
+// of each visit is a local in the loop: 15 of the 17 fit one 0x1c-byte slot here, the original's all
+// fit one 0x1c-byte slot. The last column of each direction branch ascends when yEnd < y1 and descends
+// otherwise (0x583ff0 / 0x5844be / 0x58462f).
+// 0x583820
+bool IsLineOfSightClear(CVector* s, CVector* e, bool b, bool v, bool p, bool o, bool d, bool a9, bool a10) {
+    NextScanCode_57d();
     int x0 = SectorOf_583(s->x), y0 = SectorOf_583(s->y), x1 = SectorOf_583(e->x), y1 = SectorOf_583(e->y);
     if (x0 == x1) {
-        if (y0 == y1)
-            return VisitSector_583(x0, y0, f);
-        return VisitColumn_583(x0, y0, y1, f);
+        if (y0 == y1) {
+            CSector* sec = GetSector(x0, y0);
+            CColLine line(*s, *e);
+            return Func_581df0(&sec->buildings.head, RepeatHeads((y0 & 15) * 16 + (x0 & 15)),
+                               &line, b, v, p, o, d, a9, a10);
+        }
+        if (y0 < y1) {
+            for (int y = y0; y <= y1; y++) {
+                CSector* sec = GetSector(x0, y);
+                CColLine line(*s, *e);
+                if (!Func_581df0(&sec->buildings.head, RepeatHeads((y & 15) * 16 + (x0 & 15)),
+                                 &line, b, v, p, o, d, a9, a10))
+                    return false;
+            }
+        } else {
+            for (int y = y0; y >= y1; y--) {
+                CSector* sec = GetSector(x0, y);
+                CColLine line(*s, *e);
+                if (!Func_581df0(&sec->buildings.head, RepeatHeads((y & 15) * 16 + (x0 & 15)),
+                                 &line, b, v, p, o, d, a9, a10))
+                    return false;
+            }
+        }
+        return true;
     }
     if (y0 == y1) {
         if (x0 < x1) {
-            for (int x = x0; x <= x1; x++)
-                if (!VisitSector_583(x, y0, f))
+            for (int x = x0; x <= x1; x++) {
+                CSector* sec = GetSector(x, y0);
+                CColLine line(*s, *e);
+                if (!Func_581df0(&sec->buildings.head, RepeatHeads((y0 & 15) * 16 + (x & 15)),
+                                 &line, b, v, p, o, d, a9, a10))
                     return false;
-        } else
-            for (int x = x0; x >= x1; x--)
-                if (!VisitSector_583(x, y0, f))
+            }
+        } else {
+            for (int x = x0; x >= x1; x--) {
+                CSector* sec = GetSector(x, y0);
+                CColLine line(*s, *e);
+                if (!Func_581df0(&sec->buildings.head, RepeatHeads((y0 & 15) * 16 + (x & 15)),
+                                 &line, b, v, p, o, d, a9, a10))
                     return false;
+            }
+        }
         return true;
     }
     float slope = (e->y - s->y) / (e->x - s->x);
     int yEnd;
     if (e->x <= s->x) {
         yEnd = SectorOf_583(s->y + slope * ((float)(x0 - 60) * 50.0f - s->x));
-        if (!VisitColumn_583(x0, y0, yEnd, f))
-            return false;
+        if (yEnd > y0) {
+            for (int y = y0; y <= yEnd; y++) {
+                CSector* sec = GetSector(x0, y);
+                CColLine line(*s, *e);
+                if (!Func_581df0(&sec->buildings.head, RepeatHeads((y & 15) * 16 + (x0 & 15)),
+                                 &line, b, v, p, o, d, a9, a10))
+                    return false;
+            }
+        } else {
+            for (int y = y0; y >= yEnd; y--) {
+                CSector* sec = GetSector(x0, y);
+                CColLine line(*s, *e);
+                if (!Func_581df0(&sec->buildings.head, RepeatHeads((y & 15) * 16 + (x0 & 15)),
+                                 &line, b, v, p, o, d, a9, a10))
+                    return false;
+            }
+        }
         for (int x = x0 - 1; x > x1; x--) {
             int from = yEnd;
             yEnd = SectorOf_583(s->y + slope * ((float)(x - 60) * 50.0f - s->x));
-            if (!VisitColumn_583(x, from, yEnd, f))
-                return false;
+            if (yEnd > from) {
+                for (int y = from; y <= yEnd; y++) {
+                    CSector* sec = GetSector(x, y);
+                    CColLine line(*s, *e);
+                    if (!Func_581df0(&sec->buildings.head, RepeatHeads((y & 15) * 16 + (x & 15)),
+                                     &line, b, v, p, o, d, a9, a10))
+                        return false;
+                }
+            } else {
+                for (int y = from; y >= yEnd; y--) {
+                    CSector* sec = GetSector(x, y);
+                    CColLine line(*s, *e);
+                    if (!Func_581df0(&sec->buildings.head, RepeatHeads((y & 15) * 16 + (x & 15)),
+                                     &line, b, v, p, o, d, a9, a10))
+                        return false;
+                }
+            }
         }
+        // the last column descends when yEnd >= y1 (0x583ff0 / 0x5844be / 0x58462f), as VisitColumn did
+        if (yEnd < y1) {
+            for (int y = yEnd; y <= y1; y++) {
+                CSector* sec = GetSector(x1, y);
+                CColLine line(*s, *e);
+                if (!Func_581df0(&sec->buildings.head, RepeatHeads((y & 15) * 16 + (x1 & 15)),
+                                 &line, b, v, p, o, d, a9, a10))
+                    return false;
+            }
+        } else {
+            for (int y = yEnd; y >= y1; y--) {
+                CSector* sec = GetSector(x1, y);
+                CColLine line(*s, *e);
+                if (!Func_581df0(&sec->buildings.head, RepeatHeads((y & 15) * 16 + (x1 & 15)),
+                                 &line, b, v, p, o, d, a9, a10))
+                    return false;
+            }
+        }
+        return true;
     } else {
         yEnd = SectorOf_583(s->y + slope * ((float)(x0 - 59) * 50.0f - s->x));
-        if (!VisitColumn_583(x0, y0, yEnd, f))
-            return false;
+        if (yEnd > y0) {
+            for (int y = y0; y <= yEnd; y++) {
+                CSector* sec = GetSector(x0, y);
+                CColLine line(*s, *e);
+                if (!Func_581df0(&sec->buildings.head, RepeatHeads((y & 15) * 16 + (x0 & 15)),
+                                 &line, b, v, p, o, d, a9, a10))
+                    return false;
+            }
+        } else {
+            for (int y = y0; y >= yEnd; y--) {
+                CSector* sec = GetSector(x0, y);
+                CColLine line(*s, *e);
+                if (!Func_581df0(&sec->buildings.head, RepeatHeads((y & 15) * 16 + (x0 & 15)),
+                                 &line, b, v, p, o, d, a9, a10))
+                    return false;
+            }
+        }
         for (int x = x0 + 1; x < x1; x++) {
             int from = yEnd;
             yEnd = SectorOf_583(s->y + slope * ((float)(x - 59) * 50.0f - s->x));
-            if (!VisitColumn_583(x, from, yEnd, f))
-                return false;
+            if (yEnd > from) {
+                for (int y = from; y <= yEnd; y++) {
+                    CSector* sec = GetSector(x, y);
+                    CColLine line(*s, *e);
+                    if (!Func_581df0(&sec->buildings.head, RepeatHeads((y & 15) * 16 + (x & 15)),
+                                     &line, b, v, p, o, d, a9, a10))
+                        return false;
+                }
+            } else {
+                for (int y = from; y >= yEnd; y--) {
+                    CSector* sec = GetSector(x, y);
+                    CColLine line(*s, *e);
+                    if (!Func_581df0(&sec->buildings.head, RepeatHeads((y & 15) * 16 + (x & 15)),
+                                     &line, b, v, p, o, d, a9, a10))
+                        return false;
+                }
+            }
         }
+        // the last column descends when yEnd >= y1 (0x583ff0 / 0x5844be / 0x58462f), as VisitColumn did
+        if (yEnd < y1) {
+            for (int y = yEnd; y <= y1; y++) {
+                CSector* sec = GetSector(x1, y);
+                CColLine line(*s, *e);
+                if (!Func_581df0(&sec->buildings.head, RepeatHeads((y & 15) * 16 + (x1 & 15)),
+                                 &line, b, v, p, o, d, a9, a10))
+                    return false;
+            }
+        } else {
+            for (int y = yEnd; y >= y1; y--) {
+                CSector* sec = GetSector(x1, y);
+                CColLine line(*s, *e);
+                if (!Func_581df0(&sec->buildings.head, RepeatHeads((y & 15) * 16 + (x1 & 15)),
+                                 &line, b, v, p, o, d, a9, a10))
+                    return false;
+            }
+        }
+        return true;
     }
-    return VisitColumn_583(x1, yEnd, y1, f);
-}
-// 0x583820
-bool IsLineOfSightClear(CVector* s, CVector* e, bool b, bool v, bool p, bool o, bool d, bool a9, bool a10) {
-    NextScanCode_57d();
-    auto f = [=](CPtrNode** sec, CPtrNode** rep) -> bool {
-        CColLine line(*s, *e);
-        return Func_581df0(sec, rep, &line, b, v, p, o, d, a9, a10);
-    };
-    return WalkLine_583(s, e, f);
 }
 
 bool Func_5801d0(CPtrNode** list, CColLine* line, CColPoint* colPoint, float* dist, CEntity** hit, bool a5, bool a6, bool a7); // 0x5801d0
@@ -1846,14 +1956,158 @@ bool ProcessLineOfSight(CVector* s, CVector* e, CColPoint* colPoint, CEntity** h
     NextScanCode_57d();
     gLineTests = 0;
     *hit = 0;
+    // the walk is written out (as in IsLineOfSightClear): 17 sector visits, the col line in one slot;
+    // the single-sector path returns 0x584640's result (0x584c0c), the other visits only update dist
+    int x0 = SectorOf_583(s->x), y0 = SectorOf_583(s->y), x1 = SectorOf_583(e->x), y1 = SectorOf_583(e->y);
     float dist = 1.0f;
-    float* pDist = &dist;
-    auto f = [=](CPtrNode** sec, CPtrNode** rep) -> bool {
-        CColLine line(*s, *e);
-        Func_584640(sec, rep, &line, colPoint, pDist, hit, b, v, p, o, d, a11, a12, a13);
-        return true;
-    };
-    WalkLine_583(s, e, f);
+    if (x0 == x1) {
+        if (y0 == y1) {
+            CSector* sec = GetSector(x0, y0);
+            CColLine line(*s, *e);
+            return Func_584640(&sec->buildings.head, RepeatHeads((y0 & 15) * 16 + (x0 & 15)), &line, colPoint,
+                               &dist, hit, b, v, p, o, d, a11, a12, a13);
+        }
+        if (y0 < y1) {
+            for (int y = y0; y <= y1; y++) {
+                CSector* sec = GetSector(x0, y);
+                CColLine line(*s, *e);
+                Func_584640(&sec->buildings.head, RepeatHeads((y & 15) * 16 + (x0 & 15)), &line, colPoint,
+                            &dist, hit, b, v, p, o, d, a11, a12, a13);
+            }
+        } else {
+            for (int y = y0; y >= y1; y--) {
+                CSector* sec = GetSector(x0, y);
+                CColLine line(*s, *e);
+                Func_584640(&sec->buildings.head, RepeatHeads((y & 15) * 16 + (x0 & 15)), &line, colPoint,
+                            &dist, hit, b, v, p, o, d, a11, a12, a13);
+            }
+        }
+        return dist < 1.0f;
+    }
+    if (y0 == y1) {
+        if (x0 < x1) {
+            for (int x = x0; x <= x1; x++) {
+                CSector* sec = GetSector(x, y0);
+                CColLine line(*s, *e);
+                Func_584640(&sec->buildings.head, RepeatHeads((y0 & 15) * 16 + (x & 15)), &line, colPoint,
+                            &dist, hit, b, v, p, o, d, a11, a12, a13);
+            }
+        } else {
+            for (int x = x0; x >= x1; x--) {
+                CSector* sec = GetSector(x, y0);
+                CColLine line(*s, *e);
+                Func_584640(&sec->buildings.head, RepeatHeads((y0 & 15) * 16 + (x & 15)), &line, colPoint,
+                            &dist, hit, b, v, p, o, d, a11, a12, a13);
+            }
+        }
+        return dist < 1.0f;
+    }
+    float slope = (e->y - s->y) / (e->x - s->x);
+    int yEnd;
+    if (e->x <= s->x) {
+        yEnd = SectorOf_583(s->y + slope * ((float)(x0 - 60) * 50.0f - s->x));
+        if (yEnd > y0) {
+            for (int y = y0; y <= yEnd; y++) {
+                CSector* sec = GetSector(x0, y);
+                CColLine line(*s, *e);
+                Func_584640(&sec->buildings.head, RepeatHeads((y & 15) * 16 + (x0 & 15)), &line, colPoint,
+                            &dist, hit, b, v, p, o, d, a11, a12, a13);
+            }
+        } else {
+            for (int y = y0; y >= yEnd; y--) {
+                CSector* sec = GetSector(x0, y);
+                CColLine line(*s, *e);
+                Func_584640(&sec->buildings.head, RepeatHeads((y & 15) * 16 + (x0 & 15)), &line, colPoint,
+                            &dist, hit, b, v, p, o, d, a11, a12, a13);
+            }
+        }
+        for (int x = x0 - 1; x > x1; x--) {
+            int from = yEnd;
+            yEnd = SectorOf_583(s->y + slope * ((float)(x - 60) * 50.0f - s->x));
+            if (yEnd > from) {
+                for (int y = from; y <= yEnd; y++) {
+                    CSector* sec = GetSector(x, y);
+                    CColLine line(*s, *e);
+                    Func_584640(&sec->buildings.head, RepeatHeads((y & 15) * 16 + (x & 15)), &line, colPoint,
+                                &dist, hit, b, v, p, o, d, a11, a12, a13);
+                }
+            } else {
+                for (int y = from; y >= yEnd; y--) {
+                    CSector* sec = GetSector(x, y);
+                    CColLine line(*s, *e);
+                    Func_584640(&sec->buildings.head, RepeatHeads((y & 15) * 16 + (x & 15)), &line, colPoint,
+                                &dist, hit, b, v, p, o, d, a11, a12, a13);
+                }
+            }
+        }
+        // the last column descends when yEnd >= y1 (0x585319 / 0x58584e), as VisitColumn did
+        if (yEnd < y1) {
+            for (int y = yEnd; y <= y1; y++) {
+                CSector* sec = GetSector(x1, y);
+                CColLine line(*s, *e);
+                Func_584640(&sec->buildings.head, RepeatHeads((y & 15) * 16 + (x1 & 15)), &line, colPoint,
+                            &dist, hit, b, v, p, o, d, a11, a12, a13);
+            }
+        } else {
+            for (int y = yEnd; y >= y1; y--) {
+                CSector* sec = GetSector(x1, y);
+                CColLine line(*s, *e);
+                Func_584640(&sec->buildings.head, RepeatHeads((y & 15) * 16 + (x1 & 15)), &line, colPoint,
+                            &dist, hit, b, v, p, o, d, a11, a12, a13);
+            }
+        }
+    } else {
+        yEnd = SectorOf_583(s->y + slope * ((float)(x0 - 59) * 50.0f - s->x));
+        if (yEnd > y0) {
+            for (int y = y0; y <= yEnd; y++) {
+                CSector* sec = GetSector(x0, y);
+                CColLine line(*s, *e);
+                Func_584640(&sec->buildings.head, RepeatHeads((y & 15) * 16 + (x0 & 15)), &line, colPoint,
+                            &dist, hit, b, v, p, o, d, a11, a12, a13);
+            }
+        } else {
+            for (int y = y0; y >= yEnd; y--) {
+                CSector* sec = GetSector(x0, y);
+                CColLine line(*s, *e);
+                Func_584640(&sec->buildings.head, RepeatHeads((y & 15) * 16 + (x0 & 15)), &line, colPoint,
+                            &dist, hit, b, v, p, o, d, a11, a12, a13);
+            }
+        }
+        for (int x = x0 + 1; x < x1; x++) {
+            int from = yEnd;
+            yEnd = SectorOf_583(s->y + slope * ((float)(x - 59) * 50.0f - s->x));
+            if (yEnd > from) {
+                for (int y = from; y <= yEnd; y++) {
+                    CSector* sec = GetSector(x, y);
+                    CColLine line(*s, *e);
+                    Func_584640(&sec->buildings.head, RepeatHeads((y & 15) * 16 + (x & 15)), &line, colPoint,
+                                &dist, hit, b, v, p, o, d, a11, a12, a13);
+                }
+            } else {
+                for (int y = from; y >= yEnd; y--) {
+                    CSector* sec = GetSector(x, y);
+                    CColLine line(*s, *e);
+                    Func_584640(&sec->buildings.head, RepeatHeads((y & 15) * 16 + (x & 15)), &line, colPoint,
+                                &dist, hit, b, v, p, o, d, a11, a12, a13);
+                }
+            }
+        }
+        if (yEnd < y1) {
+            for (int y = yEnd; y <= y1; y++) {
+                CSector* sec = GetSector(x1, y);
+                CColLine line(*s, *e);
+                Func_584640(&sec->buildings.head, RepeatHeads((y & 15) * 16 + (x1 & 15)), &line, colPoint,
+                            &dist, hit, b, v, p, o, d, a11, a12, a13);
+            }
+        } else {
+            for (int y = yEnd; y >= y1; y--) {
+                CSector* sec = GetSector(x1, y);
+                CColLine line(*s, *e);
+                Func_584640(&sec->buildings.head, RepeatHeads((y & 15) * 16 + (x1 & 15)), &line, colPoint,
+                            &dist, hit, b, v, p, o, d, a11, a12, a13);
+            }
+        }
+    }
     return dist < 1.0f;
 }
 

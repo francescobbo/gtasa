@@ -83,15 +83,20 @@ void CRunningScript::PlayAnimScriptCommand(int command) {
     ReadTextLabel(anim, 0x18);
     char block[0x10];
     ReadTextLabel(block, 0x10);
-    if (command == 0x88a) {
-        CollectParameters(8);
-        b1off = gScriptParams[6].iParam != 0;
-        b5 = gScriptParams[7].iParam != 0;
-    } else if (command == 0x605 || command == 0xa1a) {
-        CollectParameters(6);
-    } else if (command == 0x812) {
-        b1off = 0;
-        CollectParameters(6);
+    switch (command) {
+        case 0x88a:
+            CollectParameters(8);
+            b1off = gScriptParams[6].iParam != 0;
+            b5 = gScriptParams[7].iParam != 0;
+            break;
+        case 0x605:
+        case 0xa1a:
+            CollectParameters(6);
+            break;
+        case 0x812:
+            b1off = 0;
+            CollectParameters(6);
+            break;
     }
     float blend = gScriptParams[0].fParam;
     int time = gScriptParams[5].iParam;
@@ -108,15 +113,12 @@ void CRunningScript::PlayAnimScriptCommand(int command) {
     if (command == 0xa1a)
         flags |= 0x400;
     char seq = gOpenSequence >= 0;
-    // the original creates the named anim once per branch (the 0xa1a branch wraps it): two creation sites
-    if (command == 0xa1a) {
-        CTask* t = new CTaskSimpleRunNamedAnim(anim, block, flags, blend, time > 0 ? time : -1, !b1off, seq, b5 != 0, 0);
-        CTask* s = new CTaskSimpleAffectSecondaryBehaviour(1, 4, t);
-        GivePedScriptedTask(ped, s, command);
-    } else {
-        CTask* t = new CTaskSimpleRunNamedAnim(anim, block, flags, blend, time > 0 ? time : -1, !b1off, seq, b5 != 0, 0);
-        GivePedScriptedTask(ped, t, command);
-    }
+    // the original writes the new-expression in both arms (two EH states, 0x475a52 and 0x475aa3)
+    CTask* t = time > 0 ? new CTaskSimpleRunNamedAnim(anim, block, flags, blend, time, !b1off, seq, b5 != 0, 0)
+                        : new CTaskSimpleRunNamedAnim(anim, block, flags, blend, -1, !b1off, seq, b5 != 0, 0);
+    if (command == 0xa1a)
+        t = new CTaskSimpleAffectSecondaryBehaviour(1, 4, t);
+    GivePedScriptedTask(ped, t, command);
 }
 
 // 0x475b50

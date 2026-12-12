@@ -65,6 +65,7 @@ float g_945c58_627 = 1.0f; // 0x945c58 (1.0f; the pad turn anim speed is scaled 
 void Func_5fba50(CAnimBlendAssociation* assoc, void* ped);                                                                                                                 // 0x5fba50 anim delete callback (ResetTurnSpeed)
 void Func_5731f0();                                                                                                                                        // 0x5731f0 (sprint stat)
 int Func_5bc0b0();                                                                                                                                         // 0x5bc0b0
+CAnimBlendAssociation* BlendAnimation_b_627(RwObject* clump, int group, int id, float delta); // 0x4de870 (second name: the original keeps two calls, MSVC merges them)
 CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool checkTime); // 0x5831a0
 static void DeleteAssociation_627(CAnimBlendAssociation* association) {
     delete association;
@@ -263,7 +264,12 @@ void CPlayerPed::Func_627780() {
                 CVector* p = this->m_matrix ? &this->m_matrix->pos : (CVector*)&this->m_placement;
                 if (!TestSphereAgainstWorld(*p, 0.5f, 0, true, false, false, false, false, false)) {
                     if (!a10) {
-                        CAnimBlendAssociation* a = CAnimManager::BlendAnimation(clump, Func_5bc0b0() == 0x37 ? 0x4c : 0, 10, 4.0f);
+                        // the original has the two calls, one per branch (the id, not an argument)
+                        CAnimBlendAssociation* a;
+                        if (Func_5bc0b0() == 0x37)
+                            a = CAnimManager::BlendAnimation(clump, 0x4c, 10, 4.0f);
+                        else
+                            a = BlendAnimation_b_627(clump, 0, 10, 4.0f);
                         a->flags |= 1;
                     }
                     moveState = 1;
@@ -958,7 +964,8 @@ void CPlayerPed::Func_62adb0(CPad* p) {
             if (m != 0x22 && m != 0x2a && m != 7 && m != 0x27 && m != 8 && m != 0x28 && m != 0x33 && m != 0x34 && m != 0x2e) {
                 m_playerData->m_nChosenWeapon = m_currentWeaponSlot + 1;
                 for (; (char)m_playerData->m_nChosenWeapon < 13; m_playerData->m_nChosenWeapon++) {
-                    if (Usable_62a(this, ((char)m_playerData->m_nChosenWeapon))) {
+                    if (m_weapons[(char)m_playerData->m_nChosenWeapon].type &&
+                        m_weapons[(char)m_playerData->m_nChosenWeapon].HasWeaponAmmoToBeUsed()) {
                         if (!(CGameLogic_IsCoopGameGoingOn() & 0xff))
                             goto picked;
                         if ((&m_weapons[((char)m_playerData->m_nChosenWeapon)])->Func_771290())
@@ -976,7 +983,8 @@ void CPlayerPed::Func_62adb0(CPad* p) {
                         m_playerData->m_nChosenWeapon = 12;
                     if (!(char)m_playerData->m_nChosenWeapon)
                         break;
-                    if (Usable_62a(this, ((char)m_playerData->m_nChosenWeapon))) {
+                    if (m_weapons[(char)m_playerData->m_nChosenWeapon].type &&
+                        m_weapons[(char)m_playerData->m_nChosenWeapon].HasWeaponAmmoToBeUsed()) {
                         if (!(CGameLogic_IsCoopGameGoingOn() & 0xff))
                             break;
                         if ((&m_weapons[((char)m_playerData->m_nChosenWeapon)])->Func_771290())
@@ -1288,8 +1296,9 @@ void CPlayerPed::ProcessControl() {
                     }
                 }
                 self->Func_5fae60(h2, 1, 0);
-                double r = Func_41cbe0();
-                self->SetLookTimer((int)(__int64)(r * 5.0));
+                // the original widens the unsigned to float first (fadd DWORD 2^32) and converts back with an
+                // inline fistp QWORD (unsigned result), not _ftol2: (unsigned int) of the double product
+                self->SetLookTimer((unsigned int)((float)Func_41cbe0() * 5.0));
             }
         }
     }

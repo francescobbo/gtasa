@@ -268,14 +268,13 @@ int SetupIplEntities(const char* file, int lodArray, void** end) {
     while (++base != dot)
         name[n++] = *base;
     name[n] = 0;
-    static const char* const interiors[] = {"gen_int1", "gen_int2", "gen_int3", "gen_int4", "gen_int5",
-                                            "gen_intb", "savehous", "stadint", "int_la", "int_sf",
-                                            "int_veg", "int_cont", "levelmap"};
-    for (int i = 0; i < 13; i++)
-        if (!_stricmp(name, interiors[i])) {
-            interior = true;
-            break;
-        }
+    // the original compares the 13 names one by one (0x8a1bb8 down to 0x8a1b38), not in a loop
+    if (!_stricmp(name, "gen_int1") || !_stricmp(name, "gen_int2") || !_stricmp(name, "gen_int3") ||
+        !_stricmp(name, "gen_int4") || !_stricmp(name, "gen_int5") || !_stricmp(name, "gen_intb") ||
+        !_stricmp(name, "savehous") || !_stricmp(name, "stadint") || !_stricmp(name, "int_la") ||
+        !_stricmp(name, "int_sf") || !_stricmp(name, "int_veg") || !_stricmp(name, "int_cont") ||
+        !_stricmp(name, "levelmap"))
+        interior = true;
     strcpy(name + n, "_stream");
     gIplEntityEnd_95bb0c = end;
     CIplPool* p = gIplPool;

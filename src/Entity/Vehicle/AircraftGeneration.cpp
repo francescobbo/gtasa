@@ -47,7 +47,7 @@ void WorldAdd(CEntity* e);                        // 0x57c410
 CVector* FindPlayerCoors_560ce0(CVector* out, int n); // 0x560ce0
 void SetModelIsDeletable_40a060(int id); // 0x40a060
 void SetModelTxdIsDeletable(int id); // 0x40a0c0
-static CVector EntPos_702(CHeli* e) { return *(e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement); }
+static __forceinline CVector EntPos_702(CHeli* e) { return *(e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement); }
 
 // 0x8a8c68 / 0x8a36c8 (military) or 0x8b0050 / 0x8a2454 (civil) are the scale / base floats
 extern unsigned short gScanCode;                                                                         // 0xc100c0
@@ -109,115 +109,8 @@ void FindPlaneCreationCoors_702(CVector* pos, CVector* dir, float* angle, float*
     q[2] = (float)((double)q[2] + 20.0);
 }
 
-// the chosen aircraft created (heli 497: towards a ped or a vehicle's driver, with an event to them)
-static void CreateAircraft_702() {
-    CVector pos, dir;
-    float angle, speed;
-    if (gPlaneModel_cb9184 == 0x1f1) {
-        FindPlaneCreationCoors_702(&pos, &dir, &angle, &speed, false);
-        CHeli* h = new CHeli(gPlaneModel_cb9184, 1);
-        ((CPlaceable*)h)->SetPosnV(&pos);
-        ((CAutomobile*)h)->Func_6f8990(angle);
-        JoinCarWithRoadSystem(h);
-        h->m_wheelSpeed[1] = 0.22f;
-        h->m_typeStatus = ((char)h->m_typeStatus & 7) | 0x18;
-        WorldAdd(h);
-        h->field_9b4 = angle;
-        h->m_autoPilot.m_nCarMission = 0x26;
-        h->m_fMaxAltitude = speed;
-        h->m_fMinAltitude = speed;
-        float sy = (float)(sinf(angle) * 0.6666666865348816);
-        float sx = (float)(cosf(angle) * 0.6666666865348816);
-        ((CPhysical*)h)->SetMoveSpeed(sx, sy, 0.0f);
-        h->m_vehicleLowerFlagBytes[0] |= 0x40;
-        h->m_nExtendedRemovalRange = 0xff;
-        h->m_autoPilot.m_nCruiseSpeed = 0x32;
-        ((CVehicle*)h)->Func_41cc90(1);
-        int r = rand() % 2;
-        if (r == 0) {
-            CVector pp;
-            CVector* q = FindPlayerCoors_560ce0(&pp, -1);
-            CVector qv;
-            qv.x = q->x;
-            qv.y = q->y;
-            qv.z = q->z;
-            CVector e = EntPos_702(h);
-            CEntity* t = (CEntity*)Func_57ff10(e.x, e.y, e.z, qv.x, qv.y, qv.z);
-            if (t) {
-                h->m_autoPilot.m_TargetEntity = t;
-                h->m_autoPilot.m_nCarMission = 0x27;
-                t->RegisterReference(&h->m_autoPilot.m_TargetEntity);
-                h->field_988 |= 2;
-                h->m_autoPilot.m_nCarCtrlFlags |= 0xa0;
-            }
-        } else if (r == 1) {
-            CVector pp;
-            CVector* q = FindPlayerCoors_560ce0(&pp, -1);
-            CVector qv;
-            qv.x = q->x;
-            qv.y = q->y;
-            qv.z = q->z;
-            CVector e = EntPos_702(h);
-            CEntity* t = (CEntity*)Func_580060(e.x, e.y, e.z, qv.x, qv.y, qv.z);
-            if (t) {
-                h->m_autoPilot.m_nCarMission = 0x27;
-                h->m_autoPilot.m_TargetEntity = t;
-                t->RegisterReference(&h->m_autoPilot.m_TargetEntity);
-                h->field_988 |= 2;
-                h->m_autoPilot.m_nCarCtrlFlags |= 0xa0;
-                CPedGroup* g = FindPedGroupOf((CPed*)t);
-                if (g && g->field_2d0 != 1) {
-                    CEventDanger ev((CEntity*)h, 200.0f);
-                    ev.field_e = 0x5e1;
-                    g->intel.AddEvent(&ev);
-                } else if (!((CPed*)t)->IsPlayer() && ((CPed*)t)->m_createdBy != 2 && ((CPed*)t)->m_pedType != 6) {
-                    CEventDanger ev((CEntity*)h, 200.0f);
-                    ev.field_e = 0x38f;
-                    ((CPed*)t)->m_intelligence->GetEventGroup()->Add(&ev, false);
-                }
-            }
-        }
-    } else {
-        bool mil = gPlaneModel_cb9184 == 0x241 || gPlaneModel_cb9184 == 0x250;
-        FindPlaneCreationCoors_702(&pos, &dir, &angle, &speed, mil);
-        CPlane* pl = new CPlane(gPlaneModel_cb9184, 1);
-        ((CPlaceable*)pl)->SetPosnV(&pos);
-        pl->m_planeCreationHeading = angle;
-        ((CAutomobile*)pl)->Func_6f8990(angle);
-        JoinCarWithRoadSystem(pl);
-        pl->m_typeStatus = ((char)pl->m_typeStatus & 7) | 0x18;
-        WorldAdd(pl);
-        pl->field_9b4 = angle;
-        pl->field_9b8 = angle;
-        pl->m_autoPilot.m_nCarMission = 0x24;
-        pl->m_maxAltitude = speed;
-        pl->m_minAltitude = speed;
-        float sy = (float)(sinf(angle) * 0.6666666865348816);
-        float sx = (float)(cosf(angle) * 0.6666666865348816);
-        ((CPhysical*)pl)->SetMoveSpeed(sx, sy, 0.0f);
-        pl->m_vehicleLowerFlagBytes[0] |= 0x40;
-        if (!mil && gPlaneModel_cb9184 != 0x208)
-            pl->m_nExtendedRemovalRange = 0x96;
-        else {
-            pl->m_nExtendedRemovalRange = 0x168;
-            if (mil)
-                pl->m_flags &= ~1u;
-        }
-        if (gPlaneModel_cb9184 == 0x208) {
-            pl->m_autoPilot.m_nCarMission = 0x3b;
-            pl->m_wMiscComponentAngle = 0;
-        }
-        pl->SetGearUp();
-        ((CVehicle*)pl)->Func_41cc90(1);
-        SetModelIsDeletable_40a060(gPlaneModel_cb9184);
-        SetModelTxdIsDeletable(gPlaneModel_cb9184);
-    }
-    gLastPlaneTime = gTimeMs;
-    gPlaneState = 0;
-}
-
 // player vehicle kind (0x70b040) 3 or 5
-static inline bool PlayerVehicleKind35_702() {
+static __forceinline bool PlayerVehicleKind35_702() {
     if (!FindPlayerVehicle(-1, false))
         return false;
     if (FindPlayerVehicle(-1, false)->Func_70b040() == 3)
@@ -240,7 +133,109 @@ void PlaneGeneration() {
             RequestModel_408b00(gPlaneModel_cb9184, 8);
             return;
         }
-        CreateAircraft_702();
+        CVector pos, dir;
+        float angle, speed;
+        if (gPlaneModel_cb9184 == 0x1f1) {
+            FindPlaneCreationCoors_702(&pos, &dir, &angle, &speed, false);
+            CHeli* h = new CHeli(gPlaneModel_cb9184, 1);
+            ((CPlaceable*)h)->SetPosnV(&pos);
+            ((CAutomobile*)h)->Func_6f8990(angle);
+            JoinCarWithRoadSystem(h);
+            h->m_wheelSpeed[1] = 0.22f;
+            h->m_typeStatus = ((char)h->m_typeStatus & 7) | 0x18;
+            WorldAdd(h);
+            h->field_9b4 = angle;
+            h->m_autoPilot.m_nCarMission = 0x26;
+            h->m_fMaxAltitude = speed;
+            h->m_fMinAltitude = speed;
+            float sy = (float)(sinf(angle) * 0.6666666865348816);
+            float sx = (float)(cosf(angle) * 0.6666666865348816);
+            ((CPhysical*)h)->SetMoveSpeed(sx, sy, 0.0f);
+            h->m_vehicleLowerFlagBytes[0] |= 0x40;
+            h->m_nExtendedRemovalRange = 0xff;
+            h->m_autoPilot.m_nCruiseSpeed = 0x32;
+            ((CVehicle*)h)->Func_41cc90(1);
+            int r = rand() % 2;
+            if (r == 0) {
+                CVector pp;
+                CVector* q = FindPlayerCoors_560ce0(&pp, -1);
+                CVector qv;
+                qv.x = q->x;
+                qv.y = q->y;
+                qv.z = q->z;
+                CVector e = EntPos_702(h);
+                CEntity* t = (CEntity*)Func_57ff10(e.x, e.y, e.z, qv.x, qv.y, qv.z);
+                if (t) {
+                    h->m_autoPilot.m_TargetEntity = t;
+                    h->m_autoPilot.m_nCarMission = 0x27;
+                    t->RegisterReference(&h->m_autoPilot.m_TargetEntity);
+                    h->field_988 |= 2;
+                    h->m_autoPilot.m_nCarCtrlFlags |= 0xa0;
+                }
+            } else if (r == 1) {
+                CVector pp;
+                CVector* q = FindPlayerCoors_560ce0(&pp, -1);
+                CVector qv;
+                qv.x = q->x;
+                qv.y = q->y;
+                qv.z = q->z;
+                CVector e = EntPos_702(h);
+                CEntity* t = (CEntity*)Func_580060(e.x, e.y, e.z, qv.x, qv.y, qv.z);
+                if (t) {
+                    h->m_autoPilot.m_nCarMission = 0x27;
+                    h->m_autoPilot.m_TargetEntity = t;
+                    t->RegisterReference(&h->m_autoPilot.m_TargetEntity);
+                    h->field_988 |= 2;
+                    h->m_autoPilot.m_nCarCtrlFlags |= 0xa0;
+                    CPedGroup* g = FindPedGroupOf((CPed*)t);
+                    if (g && g->field_2d0 != 1) {
+                        CEventDanger ev((CEntity*)h, 200.0f);
+                        ev.field_e = 0x5e1;
+                        g->intel.AddEvent(&ev);
+                    } else if (!((CPed*)t)->IsPlayer() && ((CPed*)t)->m_createdBy != 2 && ((CPed*)t)->m_pedType != 6) {
+                        CEventDanger ev((CEntity*)h, 200.0f);
+                        ev.field_e = 0x38f;
+                        ((CPed*)t)->m_intelligence->GetEventGroup()->Add(&ev, false);
+                    }
+                }
+            }
+        } else {
+            bool mil = gPlaneModel_cb9184 == 0x241 || gPlaneModel_cb9184 == 0x250;
+            FindPlaneCreationCoors_702(&pos, &dir, &angle, &speed, mil);
+            CPlane* pl = new CPlane(gPlaneModel_cb9184, 1);
+            ((CPlaceable*)pl)->SetPosnV(&pos);
+            pl->m_planeCreationHeading = angle;
+            ((CAutomobile*)pl)->Func_6f8990(angle);
+            JoinCarWithRoadSystem(pl);
+            pl->m_typeStatus = ((char)pl->m_typeStatus & 7) | 0x18;
+            WorldAdd(pl);
+            pl->field_9b4 = angle;
+            pl->field_9b8 = angle;
+            pl->m_autoPilot.m_nCarMission = 0x24;
+            pl->m_maxAltitude = speed;
+            pl->m_minAltitude = speed;
+            float sy = (float)(sinf(angle) * 0.6666666865348816);
+            float sx = (float)(cosf(angle) * 0.6666666865348816);
+            ((CPhysical*)pl)->SetMoveSpeed(sx, sy, 0.0f);
+            pl->m_vehicleLowerFlagBytes[0] |= 0x40;
+            if (!mil && gPlaneModel_cb9184 != 0x208)
+                pl->m_nExtendedRemovalRange = 0x96;
+            else {
+                pl->m_nExtendedRemovalRange = 0x168;
+                if (mil)
+                    pl->m_flags &= ~1u;
+            }
+            if (gPlaneModel_cb9184 == 0x208) {
+                pl->m_autoPilot.m_nCarMission = 0x3b;
+                pl->m_wMiscComponentAngle = 0;
+            }
+            pl->SetGearUp();
+            ((CVehicle*)pl)->Func_41cc90(1);
+            SetModelIsDeletable_40a060(gPlaneModel_cb9184);
+            SetModelTxdIsDeletable(gPlaneModel_cb9184);
+        }
+        gLastPlaneTime = gTimeMs;
+        gPlaneState = 0;
         return;
     }
     if (gCurrArea != 0 || n >= 5 || Func_701910() || g_bd6f3e) {

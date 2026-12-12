@@ -2208,7 +2208,7 @@ char* LoadLine(FILE* f);                                // 0x547000
 int FindWeaponType(const char* name);                   // 0x7772a0
 int GetMeleeSkill(const char* s);                       // 0x63d510
 extern int g_bc6120;                                    // 0xbc6120
-static int FindAnimGroup_5db(const char* n) {
+static __forceinline int FindAnimGroup_5db(const char* n) {
     for (int i = 0; i < g_bc6120; i++)
         if (!strcmp(n, CAnimManager::GetAnimGroupName(i)))
             return i;

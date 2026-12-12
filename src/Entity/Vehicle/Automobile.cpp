@@ -3909,7 +3909,8 @@ void CAutomobile::ProcessControl() {
         }
         float brakeForce = m_pHandling->m_fBrakeDeceleration * m_brakePedal * gTimeStep;
         m_NumDriveWheelsOnGroundLastFrame = m_NumDriveWheelsOnGround;
-        m_wheelCountPair = 0;
+        m_nNumContactWheels = 0;
+        m_NumDriveWheelsOnGround = 0;
         for (int i = 0; i < 4; i++) {
             if (m_fWheelsSuspensionCompression[i] >= 1.0f) {
                 m_WheelCounts[i] = MaxCar(m_WheelCounts[i] - gTimeStep, 0.0f);
@@ -4017,7 +4018,7 @@ void CAutomobile::ProcessControl() {
         }
         if (ratio[0] < 1.0f && (m_typeStatus & 0xf8) == 0) {
             float s = (float)gSurfaceInfos.GetRoughness(m_wheelColPoint[i].surfaceB) * (double)0.1f;
-            if (!(s < maxSkid))
+            if (!(maxSkid > s))
                 maxSkid = s;
         }
         if (ratio[8] <= 0.0f && (m_gasPedal > 0.5f || m_gasPedal < -0.5f) &&
@@ -4048,20 +4049,25 @@ void CAutomobile::ProcessControl() {
         float s = m_vecMoveSpeed.y * m_vecMoveSpeed.y + m_vecMoveSpeed.x * m_vecMoveSpeed.x + m_vecMoveSpeed.z * m_vecMoveSpeed.z;
         if (s > 0.1f * 0.1f) {
             s = sqrtf(s);
+            // The original calls StartShake from both arms (0x6e160e/0x6e1618 and 0x6e16b6/0x6e16c0):
+            // two separate sites, not a shared tail. Written inline, MSVC tail-merges them into one
+            // call; through a named pad pointer it keeps both, as the original does.
             if (!(maxCompress <= 0.0f)) {
                 double f = maxCompress * 200.0 * s * 2000.0 / m_mass + 100.0;
                 if (250.0 < f)
                     f = 250.0;
                 unsigned char freq = (unsigned char)(int)f;
                 unsigned short time = (unsigned short)(int)(gTimeStep * 20000.0 / (int)freq);
-                CPad::GetPad(0)->StartShake(time, freq, 0);
+                CPad* pad = CPad::GetPad(0);
+                pad->StartShake(time, freq, 0);
             } else {
                 double f = maxSkid * 200.0 * s * 2000.0 / m_mass + 40.0;
                 if (150.0 < f)
                     f = 150.0;
                 unsigned char freq = (unsigned char)(int)f;
                 unsigned short time = (unsigned short)(int)(gTimeStep * 5000.0 / (int)freq);
-                CPad::GetPad(0)->StartShake(time, freq, 0);
+                CPad* pad = CPad::GetPad(0);
+                pad->StartShake(time, freq, 0);
             }
         }
     }

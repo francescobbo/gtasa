@@ -619,26 +619,27 @@ void PrintGarageMessages() {
         gMsg[0] = 0;
         return;
     }
-    unsigned int c; // CRGBA without a constructor call: GetRGBA fills it
+    CRGBA c;
     FontSetScale((float)((float)gScreenW / 640.0 * 0.5), (float)((float)gScreenH / 448.0 * 1.399999976158142));
     Font_736e80(1);
     Font_736e90(0, 0);
     Font_736d80((float)((float)gScreenW - (float)gScreenW / 640.0 * 230.0));
     Font_736ef0(0);
     Font_736d30(2);
-    FontSetColor(*gHudColours.GetRGBA((CRGBA*)&c, 3));
+    FontSetColor(*gHudColours.GetRGBA(&c, 3));
     Font_736e60(2);
     Font_736db0(CRGBA(0, 0, 0, 0xff));
-    const char* s;
+    // the original repeats the PrintString call (with its float arguments) in each branch
     if (gMsgNum2 >= 0) {
-        InsertNumbers(gText.Get(gMsg), gMsgNum1, gMsgNum2, -1, -1, -1, -1, gGxtBuf);
-        s = gGxtBuf;
+        const char* text = gText.Get(gMsg);
+        InsertNumbers(text, gMsgNum1, gMsgNum2, -1, -1, -1, -1, gGxtBuf);
+        PrintString((float)(gScreenW / 2), (float)((float)gScreenH / 448.0 * 155.0), gGxtBuf);
     } else if (gMsgNum1 >= 0) {
-        InsertNumbers(gText.Get(gMsg), gMsgNum1, -1, -1, -1, -1, -1, gGxtBuf);
-        s = gGxtBuf;
+        const char* text = gText.Get(gMsg);
+        InsertNumbers(text, gMsgNum1, -1, -1, -1, -1, -1, gGxtBuf);
+        PrintString((float)(gScreenW / 2), (float)((float)gScreenH / 448.0 * 155.0), gGxtBuf);
     } else
-        s = gText.Get(gMsg);
-    PrintString((float)(gScreenW / 2), (float)((float)gScreenH / 448.0 * 155.0), s);
+        PrintString((float)(gScreenW / 2), (float)((float)gScreenH / 448.0 * 155.0), gText.Get(gMsg));
 }
 
 // a respray garage takes the vehicle: not 0x70c4c0, not vehicle type 10 and not one of the models 0x197,

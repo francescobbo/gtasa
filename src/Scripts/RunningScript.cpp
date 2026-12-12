@@ -452,32 +452,41 @@ void CRunningScript::ReadTextLabel(char* out, unsigned char size) {
             strncpy(out, gScriptSpace + o, 8);
             return;
         }
-        case 0xb: { // local 8-byte (the original calls 0x468b90; here the inline GetLocalVariable)
+        case 0xb: { // local 8-byte (the original calls 0x468b90)
             unsigned short i = *(unsigned short*)ip;
             ip += 2;
             strncpy(out, (char*)GetLocalVariableOutOfLine(i), 8);
             return;
         }
         case 0xc:
-        case 0x12: { // global arrays (8 / 16 byte)
+        case 0x12: { // global arrays (8 / 16 byte); the index variable is read inline here, as the original does
             unsigned short* p = (unsigned short*)ip;
-            int idx = (p[2] & 0x8000) ? *(int*)(gScriptSpace + p[1]) : *GetLocalVariable(p[1]);
+            int idx = (p[2] & 0x8000) ? *(int*)(gScriptSpace + p[1])
+                                      : isMission ? gMissionLocals[p[1]] : locals[p[1]];
             ip += 6;
             if (t == 0xc)
                 strncpy(out, gScriptSpace + idx * 8 + p[0], 8);
+            else if (size < 0x10)
+                strncpy(out, gScriptSpace + idx * 0x10 + p[0], size);
             else
-                strncpy(out, gScriptSpace + idx * 0x10 + p[0], size < 0x10 ? size : 0x10);
+                strncpy(out, gScriptSpace + idx * 0x10 + p[0], 0x10);
             return;
         }
         case 0xd:
         case 0x13: { // local arrays
             unsigned short* p = (unsigned short*)ip;
-            int idx = (p[2] & 0x8000) ? *(int*)(gScriptSpace + p[1]) : *GetLocalVariable(p[1]);
+            int idx = (p[2] & 0x8000) ? *(int*)(gScriptSpace + p[1])
+                                      : isMission ? gMissionLocals[p[1]] : locals[p[1]];
             ip += 6;
             if (t == 0xd)
                 strncpy(out, (char*)GetLocalArrayElement(p[0], idx, 2), 8);
-            else
-                strncpy(out, (char*)GetLocalArrayElement(p[0], idx, 4), size < 0x10 ? size : 0x10);
+            else {
+                char* src = (char*)GetLocalArrayElement(p[0], idx, 4);
+                if (size < 0x10)
+                    strncpy(out, src, size);
+                else
+                    strncpy(out, src, 0x10);
+            }
             return;
         }
         case 0xe: { // counted string
@@ -506,16 +515,23 @@ void CRunningScript::ReadTextLabel(char* out, unsigned char size) {
             }
             ip += (unsigned char)(0x10 - size);
             return;
-        case 0x10: { // global 16-byte
+        case 0x10: { // global 16-byte (the original has both strncpy lengths as separate calls)
             unsigned short o = *(unsigned short*)ip;
             ip += 2;
-            strncpy(out, gScriptSpace + o, size < 0x10 ? size : 0x10);
+            if (size < 0x10)
+                strncpy(out, gScriptSpace + o, size);
+            else
+                strncpy(out, gScriptSpace + o, 0x10);
             return;
         }
-        case 0x11: { // local 16-byte (the original calls 0x468b90; here the inline GetLocalVariable)
+        case 0x11: { // local 16-byte (the original calls 0x468b90)
             unsigned short i = *(unsigned short*)ip;
             ip += 2;
-            strncpy(out, (char*)GetLocalVariableOutOfLine(i), size < 0x10 ? size : 0x10);
+            char* src = (char*)GetLocalVariableOutOfLine(i);
+            if (size < 0x10)
+                strncpy(out, src, size);
+            else
+                strncpy(out, src, 0x10);
             return;
         }
     }

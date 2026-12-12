@@ -750,9 +750,9 @@ void CreateMissionTrain(CVector p, bool dir, int config, CTrain** out, CTrain** 
     for (CTrain* c = *out; c; c = c->m_pNextCarriage)
         c->field_5b9 = c->field_5b9 & ~4 | has << 2;
 }
-static inline CVector* CamPos_707() { return gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos(); }
-static inline CTrainNode* TrainNode_707(int t, int i) { return &gTrackNodes_cb91d8[t][i]; }
-static inline float NodeDist2D_707(int t, int i, const CVector& p) {
+static __forceinline CVector* CamPos_707() { return gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos(); }
+static __forceinline CTrainNode* TrainNode_707(int t, int i) { return &gTrackNodes_cb91d8[t][i]; }
+static __forceinline float NodeDist2D_707(int t, int i, const CVector& p) {
     float nx = TrainNode_707(t, i)->x * 0.125;
     float ny = TrainNode_707(t, i)->y * 0.125;
     float dx = nx - p.x;
@@ -760,7 +760,7 @@ static inline float NodeDist2D_707(int t, int i, const CVector& p) {
     return sqrtf(dx * dx + dy * dy);
 }
 // walks the chosen node (in the chosen direction) until it is at least 170 from p; the last distance
-static float WalkTrainNode_707(int t, const CVector& p, int* prev) {
+static __forceinline float WalkTrainNode_707(int t, const CVector& p, int* prev) {
     float d;
     do {
         *prev = gTrainNode_cb91bc;
@@ -988,95 +988,21 @@ extern char g_c33928;                                                           
 float TrainScriptProximity_444580(CVector position, CVector velocity, char bothDirections, CVector* out); // 0x444580
 void ScanForPedDanger(CVehicle* vehicle);                                                                     // 0x42ecb0
 
-static void UpdateTrainStationStop_708(CTrain* engine, unsigned char preserve, unsigned char set, char passengerStep) {
+static __forceinline void UpdateTrainStationStop_708(CTrain* engine, unsigned char preserve, unsigned char set, char passengerStep) {
     for (CTrain* car = engine; car; car = car->m_pNextCarriage) {
         car->field_5b8 = (car->field_5b8 & preserve) | set;
         car->m_nPassengersGenerationState = passengerStep;
     }
 }
 
-static __forceinline void AdvanceTrainEngine_708(CTrain* train) {
-    float& speed = train->m_fTrainSpeed;
-    float& distance = train->m_fCurrentRailDistance;
-    float& throttle = train->m_fTrainGas;
-    float& brake = train->m_fTrainBrake;
-    int cars = 3;
-    for (CTrain* car = train->m_pNextCarriage; car; car = car->m_pNextCarriage)
-        ++cars;
-    if (!((unsigned char)train->field_5b8 & 0x40))
-        speed = -speed;
-    float wanted = train->m_autoPilot.m_nCruiseSpeed;
-    unsigned& stopTime = train->m_nTimeWhenStoppedAtStation;
-    unsigned elapsed = gTimeMs - stopTime;
-    unsigned delay = (train->field_5b9 & 4) ? 10000 : 0;
-    if (elapsed < delay + 10000) {
-        wanted = 0.0f;
-        if (!((unsigned char)train->field_5b8 & 2))
-            UpdateTrainStationStop_708(train, 0xff, 6, 0);
-    } else if (elapsed < delay + 18000) {
-        wanted = 0.0f;
-        if ((unsigned char)train->field_5b8 & 2)
-            UpdateTrainStationStop_708(train, 0xfb, 0, 4);
-    } else if (elapsed < delay + 22000) {
-        if ((unsigned char)train->field_5b8 & 2)
-            UpdateTrainStationStop_708(train, 0xfd, 0, 4);
-    } else if ((unsigned char)train->field_5b8 & 0x80) {
-        float stationSpeed;
-        if (train->Func_705e30(&stationSpeed)) {
-            stopTime = gTimeMs;
-            wanted = 0.0f;
-        } else if (stationSpeed <= wanted) {
-            wanted = stationSpeed;
-        }
-    }
-
-    float error = (float)(wanted / 50.0 - speed);
-    if (error <= 0.0f) {
-        throttle = 0.0f;
-        float magnitude = (float)(-error * 30.0);
-        brake = (float)((magnitude < 1.0f ? magnitude : 1.0f) * 255.0);
-    } else {
-        float magnitude = (float)(error * 30.0);
-        throttle = (float)((magnitude < 1.0f ? magnitude : 1.0f) * 255.0);
-        brake = 0.0f;
-    }
-    CPlaceable* place = (CPlaceable*)train;
-    CVector& velocity = train->m_vecMoveSpeed;
-    if (train->field_5b9 & 2) {
-        CVector offset;
-        if (TrainScriptProximity_444580(*place->GetPosition(), velocity, 1, &offset) < 230.0) {
-            CVector forward;
-            CVector* direction = place->GetForward(&forward);
-            if (DotProduct(*direction, offset) <= 0.0f) {
-                if (throttle < 0.0f)
-                    throttle = 0.0f;
-            } else if (0.0f < throttle) {
-                throttle = 0.0f;
-            }
-            if (TrainScriptProximity_444580(*place->GetPosition(), velocity, 0, &offset) < 230.0)
-                brake = 512.0f;
-        }
-    }
-    speed = (float)(speed + (gTimeStep * throttle * 0.00390625 * 0.0020000000949949026) / cars);
-    if (brake != 0.0f) {
-        float amount = (float)((gTimeStep * brake * 0.00390625 * 0.006000000052154064) / cars);
-        if (amount <= fabsf(speed))
-            speed = 0.0f <= speed ? speed - amount : speed + amount;
-        else
-            speed = 0.0f;
-    }
-    speed *= (float)pow(0.999750018119812, (double)gTimeStep);
-    if (!((unsigned char)train->field_5b8 & 0x40))
-        speed = -speed;
-    distance += speed * gTimeStep;
-}
-
 float gDerailSpeedScale = 1.0f; // 0x94b9a4 (1.0f; the speed limit scale of the derailment test)
 float gDerailBendLimit = 0.996f; // 0x94b9a0 (0.996f; the bend limit of the derailment test)
 
-// 0x708b41..0x709216 of CTrain::ProcessControl: the player's train. Pad -> gas/brake, the same speed
-// integration as AdvanceTrainEngine_708, then the derailment test (too fast round a sharp bend).
-static __forceinline void ControlPlayerTrain_708(CTrain* train, CTrainNode* nodes, int count) {
+// 0x708ad0..0x709216 of CTrain::ProcessControl, the engine car (flags bit 3). One copy of the pad lookup,
+// the proximity check, the speed integration and the derailment test serves both the player's train
+// (0x708b41: throttle and brake from the pad) and the AI engine (0x708bfb: station stops and the cruise
+// speed). The original looks the pad up before the two paths split, and shares everything after 0x708d8e.
+static __forceinline void EngineTrainControl_708(CTrain* train, CTrainNode* nodes, int count, unsigned char flags) {
     float& speed = train->m_fTrainSpeed;
     float& distance = train->m_fCurrentRailDistance;
     float& throttle = train->m_fTrainGas;
@@ -1084,27 +1010,67 @@ static __forceinline void ControlPlayerTrain_708(CTrain* train, CTrainNode* node
     CPad* pad = CPad::GetPad(0);
     if (train->m_driver && train->m_driver->IsPlayer())
         pad = train->m_driver->GetPad();
-    int cars = 3;
+    int cars = 0;
     for (CTrain* car = train->m_pNextCarriage; car; car = car->m_pNextCarriage)
         ++cars;
-    if (!((unsigned char)train->field_5b8 & 0x40))
+    if (!(flags & 0x40))
         speed = -speed;
-    float absSpeed = 0.0f <= speed ? speed : -speed;
-    if (absSpeed < 0.0010000000474974513f) {
-        brake = 0.0f;
-        throttle = (float)(pad->GetAccelerate() - pad->GetBrake());
-    } else if (0.0f < speed) {
-        brake = (float)pad->GetBrake();
-        throttle = (float)pad->GetAccelerate();
+    if ((train->m_typeStatus & 0xf8) == 0) {
+        // the player's train: pad -> gas and brake
+        float absSpeed = 0.0f <= speed ? speed : -speed;
+        if (absSpeed < 0.0010000000474974513f) {
+            brake = 0.0f;
+            throttle = (float)(pad->GetAccelerate() - pad->GetBrake());
+        } else if (0.0f < speed) {
+            brake = (float)pad->GetBrake();
+            throttle = (float)pad->GetAccelerate();
+        } else {
+            throttle = (float)-pad->GetBrake();
+            brake = (float)pad->GetAccelerate();
+        }
     } else {
-        throttle = (float)-pad->GetBrake();
-        brake = (float)pad->GetAccelerate();
+        // the AI engine: stop at a station, then drive to the cruise speed
+        float wanted = train->m_autoPilot.m_nCruiseSpeed;
+        unsigned& stopTime = train->m_nTimeWhenStoppedAtStation;
+        unsigned elapsed = gTimeMs - stopTime;
+        unsigned delay = (train->field_5b9 & 4) ? 10000 : 0;
+        if (elapsed < delay + 10000) {
+            wanted = 0.0f;
+            if (!((unsigned char)train->field_5b8 & 2))
+                UpdateTrainStationStop_708(train, 0xff, 6, 0);
+        } else if (elapsed < delay + 10000 + 8000) {
+            wanted = 0.0f;
+            if ((unsigned char)train->field_5b8 & 2)
+                UpdateTrainStationStop_708(train, 0xfb, 0, 4);
+        } else if (elapsed < delay + 10000 + 8000 + 4000) {
+            if ((unsigned char)train->field_5b8 & 2)
+                UpdateTrainStationStop_708(train, 0xfd, 0, 4);
+        } else if ((unsigned char)train->field_5b8 & 0x80) {
+            float stationSpeed;
+            if (train->Func_705e30(&stationSpeed)) {
+                stopTime = gTimeMs;
+                wanted = 0.0f;
+            } else if (stationSpeed <= wanted) {
+                wanted = stationSpeed;
+            }
+        }
+
+        float error = (float)(wanted / 50.0 - speed);
+        if (error <= 0.0f) {
+            throttle = 0.0f;
+            float magnitude = (float)(-error * 30.0);
+            brake = (float)((magnitude < 1.0f ? magnitude : 1.0f) * 255.0);
+        } else {
+            float magnitude = (float)(error * 30.0);
+            throttle = (float)((magnitude < 1.0f ? magnitude : 1.0f) * 255.0);
+            brake = 0.0f;
+        }
     }
     CPlaceable* place = (CPlaceable*)train;
     CVector& velocity = train->m_vecMoveSpeed;
     if (train->field_5b9 & 2) {
         CVector offset;
-        if (TrainScriptProximity_444580(*place->GetPosition(), velocity, 1, &offset) < 230.0) {
+        if (TrainScriptProximity_444580(*PLACEABLE_POS(train), velocity, 1, &offset) < 230.0) {
             CVector forward;
             CVector* direction = place->GetForward(&forward);
             if (DotProduct(*direction, offset) <= 0.0f) {
@@ -1113,10 +1079,11 @@ static __forceinline void ControlPlayerTrain_708(CTrain* train, CTrainNode* node
             } else if (0.0f < throttle) {
                 throttle = 0.0f;
             }
-            if (TrainScriptProximity_444580(*place->GetPosition(), velocity, 0, &offset) < 230.0)
+            if (TrainScriptProximity_444580(*PLACEABLE_POS(train), velocity, 0, &offset) < 230.0)
                 brake = 512.0f;
         }
     }
+    cars += 3; // the engine counts as three carriages (the original adds the 3 here, at the use)
     speed = (float)(speed + (gTimeStep * throttle * 0.00390625 * 0.0020000000949949026) / cars);
     if (brake != 0.0f) {
         float amount = (float)((gTimeStep * brake * 0.00390625 * 0.006000000052154064) / cars);
@@ -1126,15 +1093,15 @@ static __forceinline void ControlPlayerTrain_708(CTrain* train, CTrainNode* node
             speed = 0.0f;
     }
     speed *= (float)pow(0.999750018119812, (double)gTimeStep);
-    if (!((unsigned char)train->field_5b8 & 0x40))
+    if (!(flags & 0x40))
         speed = -speed;
     distance += speed * gTimeStep;
-
-    // derailment (the player's train only)
+    if ((train->m_typeStatus & 0xf8) != 0)
+        return; // the derailment tests are the player's train only (0x708fd5)
     if ((0.0f <= speed ? speed : -speed) > gDerailSpeedScale * 0.949999988079071) {
         CPad::GetPad(0)->StartShake(300, 70, 0);
-        CVector* p = &place->GetPosition()[0];
-        gCamera.CamShake(0.1f, p->x, p->y, p->z);
+        // the original evaluates the placeable's position once per argument (three inline copies)
+        gCamera.CamShake(0.1f, PLACEABLE_POS(train)->x, PLACEABLE_POS(train)->y, PLACEABLE_POS(train)->z);
     }
     if ((0.0f <= speed ? speed : -speed) > gDerailSpeedScale) {
         int nodeIndex = train->m_nNodeIndex;
@@ -1342,6 +1309,14 @@ void CTrain::Func_708510() {
 
 bool Func_4258f0(float x, float y); // 0x4258f0
 
+// CPlaceable::GetHeading (0x444b40) inlined exactly as the original does in CTrain::ProcessControl:
+// atan2(-matrix.up.x, up.y), or the placement's heading without a matrix. Kept local because the shared
+// header declares GetHeading __declspec(noinline).
+static inline float TrainHeading_708(CTrain* train) {
+    CMatrix* m = train->m_matrix;
+    return m ? atan2(-m->up.x, m->up.y) : train->m_placement.heading;
+}
+
 // 0x708a20
 void CTrain::ProcessControl() {
     CTrain* train = this;
@@ -1350,14 +1325,187 @@ void CTrain::ProcessControl() {
     audio->Service();
     if (g_c33928)
         return;
-    CVector previousPosition = *GetPosition();
-    float previousHeading = GetHeading();
+    CVector previousPosition = *PLACEABLE_POS(train);
+    float previousHeading = TrainHeading_708(train);
     unsigned char track = (unsigned char)train->m_nTrackId;
     int count = (unsigned short)gNumTrackNodes_cb91c8[track];
     float length = gTrackLengths[track];
     CTrainNode* nodes = gTrackNodes_cb91d8[track];
-    if (train->field_5b9 & 1) {
-        // derailed: damp the forces, count frames at rest, buoyancy
+    // The derailed path (field_5b9 bit 0) is the original's else block: it sits after the whole
+    // normal path (0x709ead) and is reached by the branch at the top of the function.
+    if (!(train->field_5b9 & 1)) {
+        unsigned char flags = (unsigned char)train->field_5b8;
+        float& distance = this->m_fCurrentRailDistance;
+        float& speed = this->m_fTrainSpeed;
+        if (flags & 8) {
+            EngineTrainControl_708(train, nodes, count, flags);
+        } else {
+            if (this->m_pPrevCarriage) {
+                speed = this->m_pPrevCarriage->m_fTrainSpeed;
+                distance = this->m_pPrevCarriage->m_fCurrentRailDistance + this->m_fLength;
+            } else {
+                speed *= (float)pow(0.9900000095367432, (double)gTimeStep);
+                distance += speed * gTimeStep;
+            }
+            if ((flags & 3) == 3 && m_modelIndex == 570 && !(flags & 0x20)) {
+                // station stop: passengers to leave (low nibble), then to enter (high nibble), then the seek tasks
+                if (this->m_nPassengersGenerationState == 0) {
+                    if (((CPed*)FindPlayerPed(-1))->m_pVehicle == (CVehicle*)this) {
+                        this->m_nPassengerCounts &= 0xf0;
+                    } else {
+                        unsigned char b = this->m_nPassengerCounts;
+                        this->m_nPassengerCounts = ((((rand() & 3) + 1) ^ b) & 0xf) ^ b;
+                    }
+                    this->m_nPassengersGenerationState = 1;
+                }
+                if (this->m_nPassengersGenerationState == 1) {
+                    Func_706b10(this);
+                    if (!(this->m_nPassengerCounts & 0xf))
+                        this->m_nPassengersGenerationState = 2;
+                }
+                if (this->m_nPassengersGenerationState == 2) {
+                    if (((CPed*)FindPlayerPed(-1))->m_pVehicle == (CVehicle*)this) {
+                        this->m_nPassengerCounts &= 0xf;
+                    } else {
+                        this->m_nPassengerCounts = (unsigned char)((((rand() & 3) + 1) << 4 & 0xf0) | (this->m_nPassengerCounts & 0xf));
+                    }
+                    this->m_nPassengersGenerationState = 3;
+                }
+                if (this->m_nPassengersGenerationState == 3 && (this->field_5b8 & 4)) {
+                    this->Func_708510();
+                    if ((this->m_nPassengerCounts & 0xf) == (this->m_nPassengerCounts >> 4))
+                        this->m_nPassengersGenerationState = 4;
+                }
+            }
+        }
+
+        while (distance < 0.0f)
+            distance += length;
+        while (length <= distance)
+            distance -= length;
+        unsigned short& nodeIndex = this->m_nNodeIndex;
+        for (;;) {
+            float start = TrainNodeDistance_708(nodes[nodeIndex]);
+            float end = nodeIndex + 1 < count ? TrainNodeDistance_708(nodes[nodeIndex + 1]) : length;
+            if (!(distance < start || end < distance))
+                break;
+            int next = distance < start ? nodeIndex - 1 : nodeIndex + 1;
+            nodeIndex = (unsigned short)(next % count);
+            audio->AddAudioEvent(100, 0.0f);
+        }
+
+        float t;
+        CVector rear = TrainInterpolateNode_708(nodes, count, nodeIndex, distance, length, &t);
+        CColModel* collision = gModelInfos[m_modelIndex]->m_pColModel;
+        float frontDistance = (collision->m_vecMax.y - collision->m_vecMin.y) + distance;
+        if (length < frontDistance)
+            frontDistance -= length;
+        int frontNode = nodeIndex;
+        for (;;) {
+            float start = TrainNodeDistance_708(nodes[frontNode]);
+            float end = frontNode + 1 < count ? TrainNodeDistance_708(nodes[frontNode + 1]) : length;
+            if (!(frontDistance < start || end < frontDistance))
+                break;
+            frontNode = (frontNode + 1) % count;
+        }
+        CVector front = TrainInterpolateNode_708(nodes, count, frontNode, frontDistance, length, &t);
+        CMatrix* matrix = m_matrix;
+        matrix->pos.x = (float)((rear.x + front.x) * 0.5);
+        matrix->pos.y = (float)((rear.y + front.y) * 0.5);
+        matrix->pos.z = (float)((rear.z + front.z) * 0.5);
+        float height = -collision->m_vecMin.z + train->m_pHandling->m_fSuspensionLowerLimit;
+        matrix->pos.z += height;
+        CVector forward = CVector(front.x - rear.x, front.y - rear.y, front.z - rear.z);
+        forward.Normalise();
+        if (!(flags & 0x40)) {
+            forward.x = -forward.x;
+            forward.y = -forward.y;
+            forward.z = -forward.z;
+        }
+        CVector vertical = CVector(0.0f, 0.0f, 1.0f);
+        CVector right;
+        right = CrossProduct(forward, vertical);
+        right.Normalise();
+        vertical = CrossProduct(right, forward);
+        matrix->right = right;
+        matrix->up = forward;
+        matrix->at = vertical;
+        float light1 = Func_5b5f80(nodes[frontNode].GetLightingFromCollision(), 0.5f);
+        float light2 = Func_5b5f80(nodes[(frontNode + 1) % count].GetLightingFromCollision(), 0.5f);
+        this->m_fContactSurfaceBrightness = light1 + (light2 - light1) * t;
+
+        CVector& velocity = train->m_vecMoveSpeed;
+        CVector& turn = this->m_vecTurnSpeed;
+        float inverseStep = (float)(1.0 / gTimeStep);
+        velocity.x = (matrix->pos.x - previousPosition.x) * inverseStep;
+        velocity.y = (matrix->pos.y - previousPosition.y) * inverseStep;
+        velocity.z = (matrix->pos.z - previousPosition.z) * inverseStep;
+        float headingChange = TrainHeading_708(train) - previousHeading;
+        if (headingChange > PI)
+            headingChange = (headingChange - TWO_PI);
+        else if (headingChange < -PI)
+            headingChange = (headingChange + TWO_PI);
+        turn = CVector(0.0f, 0.0f, headingChange / gTimeStep);
+        if (train->field_5b9 & 1) {
+            // The original tests the derailed bit a second time here (0x709a9b); the derailed path above has
+            // already returned, so this is unreachable from a fresh state. Kept to follow the original: the
+            // speed and the turn speed are applied backwards, then forwards, then the physical runs.
+            m_vecMoveSpeed.x = (float)(m_vecMoveSpeed.x * -1.0);
+            m_vecMoveSpeed.y = (float)(m_vecMoveSpeed.y * -1.0);
+            m_vecMoveSpeed.z = (float)(m_vecMoveSpeed.z * -1.0);
+            m_vecTurnSpeed.x = (float)(m_vecTurnSpeed.x * -1.0);
+            m_vecTurnSpeed.y = (float)(m_vecTurnSpeed.y * -1.0);
+            m_vecTurnSpeed.z = (float)(m_vecTurnSpeed.z * -1.0);
+            ApplyMoveSpeed();
+            m_vecMoveSpeed.x = (float)(m_vecMoveSpeed.x * -1.0);
+            m_vecMoveSpeed.y = (float)(m_vecMoveSpeed.y * -1.0);
+            m_vecMoveSpeed.z = (float)(m_vecMoveSpeed.z * -1.0);
+            m_vecTurnSpeed.x = (float)(m_vecTurnSpeed.x * -1.0);
+            m_vecTurnSpeed.y = (float)(m_vecTurnSpeed.y * -1.0);
+            m_vecTurnSpeed.z = (float)(m_vecTurnSpeed.z * -1.0);
+            CPhysical::ProcessControl();
+        } else {
+            velocity.x = ClampTrainSpeedComponent_708(velocity.x, -2.0f, 2.0f);
+            velocity.y = ClampTrainSpeedComponent_708(velocity.y, -2.0f, 2.0f);
+            velocity.z = ClampTrainSpeedComponent_708(velocity.z, -2.0f, 2.0f);
+            turn.x = ClampTrainSpeedComponent_708(turn.x, -0.1f, 0.1f);
+            turn.y = ClampTrainSpeedComponent_708(turn.y, -0.1f, 0.1f);
+            turn.z = ClampTrainSpeedComponent_708(turn.z, -0.1f, 0.1f);
+        }
+
+        // CEntity::UpdateRW inlined (the original has no call to it here)
+        if (m_rwObject) {
+            RwMatrix* rw = &m_rwObject->parent->modelling;
+            if (m_matrix)
+                m_matrix->UpdateRwMatrix(rw);
+            else
+                m_placement.UpdateRwMatrix(rw);
+        }
+        UpdateRwFrame();
+        UpdateSectorEntries();
+        m_flags = (m_flags & ~0x50u) | 0x20u;
+        CVector currentPosition = *PLACEABLE_POS(train);
+        CVector movement = CVector(previousPosition.x - currentPosition.x,
+                            previousPosition.y - currentPosition.y,
+                            previousPosition.z - currentPosition.z);
+        m_movedDistance = sqrtf(movement.MagnitudeSqr());
+        if (train->field_5b8 & 0x18) {
+            float front = collision->m_vecMax.y;
+            CVector probe = CVector(
+                currentPosition.x + matrix->up.x * front + velocity.x * gTimeStep,
+                currentPosition.y + matrix->up.y * front + velocity.y * gTimeStep,
+                currentPosition.z + matrix->up.z * front + velocity.z * gTimeStep);
+            MarkPlaybackArea(probe, 3.0f, (CPhysical*)train, false);
+        }
+        if (!(train->m_vehicleFlagBytes[1] & 0x20))
+            ScanForPedDanger(train);
+        return;
+    }
+
+    // field_5b9 bit 0 set at entry: the original's else block, emitted after the normal path (0x709ead).
+    // The bit is tested once at the top; the damped-speed branch at the end of the normal path (0x709a9b)
+    // is the second test, and it is live because the derailment code there sets this bit.
+    {
         if (!m_flagBits.bit4) {
             float a, b, c;
             if (train->m_typeStatus & 0xf8) {
@@ -1366,7 +1514,9 @@ void CTrain::ProcessControl() {
                 b = 0.015f;
             } else {
                 a = 0.003f;
-                c = 0.0009f;
+                // 0x3a6bedfb: one ulp above 0.0009f (which the compiler rounds to 0x3a6bedfa); the
+                // original's constant, from the torque threshold at 0x709ee5.
+                c = 0.0009000000427477062f;
                 b = 0.005f;
             }
             CVector t = CVector(m_vecForce.x + m_vecMoveSpeed.x, m_vecMoveSpeed.y + m_vecForce.y, m_vecMoveSpeed.z + m_vecForce.z);
@@ -1395,7 +1545,7 @@ void CTrain::ProcessControl() {
             if (m_collisionImpulse > 0.0f && m_collisionEntity && (m_collisionEntity->m_typeStatus & 7) == 3)
                 goto resetRest;
             if (++m_restFrames > 10) {
-                pos = GetPosition();
+                pos = PLACEABLE_POS(train);
                 if (!Func_4258f0(pos->x, pos->y)) {
                     if (m_restFrames > 10)
                         m_restFrames = 10;
@@ -1413,8 +1563,6 @@ void CTrain::ProcessControl() {
         }
     settled:
         CPhysical::ProcessControl();
-        // The derailed path advances the train by its move speed before buoyancy is applied (0x709b27).
-        ApplyMoveSpeed();
         {
             CVector point, force;
             if (gBuoyancy.ProcessBuoyancy(this, m_buoyancyConstant, &point, &force)) {
@@ -1432,157 +1580,7 @@ void CTrain::ProcessControl() {
                 ApplyTurnForce(force, point);
             }
         }
-        return;
     }
-
-    unsigned char flags = (unsigned char)train->field_5b8;
-    float& distance = this->m_fCurrentRailDistance;
-    float& speed = this->m_fTrainSpeed;
-    if (flags & 8) {
-        if ((train->m_typeStatus & 0xf8) == 0) {
-            ControlPlayerTrain_708(train, nodes, count);
-        } else
-            AdvanceTrainEngine_708(train);
-    } else {
-        if (this->m_pPrevCarriage) {
-            speed = this->m_pPrevCarriage->m_fTrainSpeed;
-            distance = this->m_pPrevCarriage->m_fCurrentRailDistance + this->m_fLength;
-        } else {
-            speed *= (float)pow(0.9900000095367432, (double)gTimeStep);
-            distance += speed * gTimeStep;
-        }
-        if ((flags & 3) == 3 && m_modelIndex == 570 && !(flags & 0x20)) {
-            // station stop: passengers to leave (low nibble), then to enter (high nibble), then the seek tasks
-            if (this->m_nPassengersGenerationState == 0) {
-                if (((CPed*)FindPlayerPed(-1))->m_pVehicle == (CVehicle*)this) {
-                    this->m_nPassengerCounts &= 0xf0;
-                } else {
-                    unsigned char b = this->m_nPassengerCounts;
-                    this->m_nPassengerCounts = ((((rand() & 3) + 1) ^ b) & 0xf) ^ b;
-                }
-                this->m_nPassengersGenerationState = 1;
-            }
-            if (this->m_nPassengersGenerationState == 1) {
-                Func_706b10(this);
-                if (!(this->m_nPassengerCounts & 0xf))
-                    this->m_nPassengersGenerationState = 2;
-            }
-            if (this->m_nPassengersGenerationState == 2) {
-                if (((CPed*)FindPlayerPed(-1))->m_pVehicle == (CVehicle*)this) {
-                    this->m_nPassengerCounts &= 0xf;
-                } else {
-                    this->m_nPassengerCounts = (unsigned char)((((rand() & 3) + 1) << 4 & 0xf0) | (this->m_nPassengerCounts & 0xf));
-                }
-                this->m_nPassengersGenerationState = 3;
-            }
-            if (this->m_nPassengersGenerationState == 3 && (this->field_5b8 & 4)) {
-                this->Func_708510();
-                if ((this->m_nPassengerCounts & 0xf) == (this->m_nPassengerCounts >> 4))
-                    this->m_nPassengersGenerationState = 4;
-            }
-        }
-    }
-
-    while (distance < 0.0f)
-        distance += length;
-    while (length <= distance)
-        distance -= length;
-    unsigned short& nodeIndex = this->m_nNodeIndex;
-    for (;;) {
-        float start = TrainNodeDistance_708(nodes[nodeIndex]);
-        float end = nodeIndex + 1 < count ? TrainNodeDistance_708(nodes[nodeIndex + 1]) : length;
-        if (!(distance < start || end < distance))
-            break;
-        int next = distance < start ? nodeIndex - 1 : nodeIndex + 1;
-        nodeIndex = (unsigned short)(next % count);
-        audio->AddAudioEvent(100, 0.0f);
-    }
-
-    float t;
-    CVector rear = TrainInterpolateNode_708(nodes, count, nodeIndex, distance, length, &t);
-    CColModel* collision = gModelInfos[m_modelIndex]->m_pColModel;
-    float frontDistance = (collision->m_vecMax.y - collision->m_vecMin.y) + distance;
-    if (length < frontDistance)
-        frontDistance -= length;
-    int frontNode = nodeIndex;
-    for (;;) {
-        float start = TrainNodeDistance_708(nodes[frontNode]);
-        float end = frontNode + 1 < count ? TrainNodeDistance_708(nodes[frontNode + 1]) : length;
-        if (!(frontDistance < start || end < frontDistance))
-            break;
-        frontNode = (frontNode + 1) % count;
-    }
-    CVector front = TrainInterpolateNode_708(nodes, count, frontNode, frontDistance, length, &t);
-    CMatrix* matrix = m_matrix;
-    matrix->pos.x = (float)((rear.x + front.x) * 0.5);
-    matrix->pos.y = (float)((rear.y + front.y) * 0.5);
-    matrix->pos.z = (float)((rear.z + front.z) * 0.5);
-    float height = -collision->m_vecMin.z + train->m_pHandling->m_fSuspensionLowerLimit;
-    matrix->pos.z += height;
-    CVector forward = CVector(front.x - rear.x, front.y - rear.y, front.z - rear.z);
-    forward.Normalise();
-    if (!(flags & 0x40)) {
-        forward.x = -forward.x;
-        forward.y = -forward.y;
-        forward.z = -forward.z;
-    }
-    CVector vertical = CVector(0.0f, 0.0f, 1.0f);
-    CVector right;
-    right = CrossProduct(forward, vertical);
-    right.Normalise();
-    vertical = CrossProduct(right, forward);
-    matrix->right = right;
-    matrix->up = forward;
-    matrix->at = vertical;
-    float light1 = Func_5b5f80(nodes[frontNode].GetLightingFromCollision(), 0.5f);
-    float light2 = Func_5b5f80(nodes[(frontNode + 1) % count].GetLightingFromCollision(), 0.5f);
-    this->m_fContactSurfaceBrightness = light1 + (light2 - light1) * t;
-
-    CVector& velocity = train->m_vecMoveSpeed;
-    CVector& turn = this->m_vecTurnSpeed;
-    float inverseStep = (float)(1.0 / gTimeStep);
-    velocity.x = (matrix->pos.x - previousPosition.x) * inverseStep;
-    velocity.y = (matrix->pos.y - previousPosition.y) * inverseStep;
-    velocity.z = (matrix->pos.z - previousPosition.z) * inverseStep;
-    float headingChange = GetHeading() - previousHeading;
-    if (headingChange > PI)
-        headingChange = (headingChange - TWO_PI);
-    else if (headingChange < -PI)
-        headingChange = (headingChange + TWO_PI);
-    turn.x = 0.0f;
-    turn.y = 0.0f;
-    turn.z = headingChange / gTimeStep;
-    velocity.x = ClampTrainSpeedComponent_708(velocity.x, -2.0f, 2.0f);
-    velocity.y = ClampTrainSpeedComponent_708(velocity.y, -2.0f, 2.0f);
-    velocity.z = ClampTrainSpeedComponent_708(velocity.z, -2.0f, 2.0f);
-    turn.z = ClampTrainSpeedComponent_708(turn.z, -0.1f, 0.1f);
-
-    // CEntity::UpdateRW inlined (the original has no call to it here)
-    if (m_rwObject) {
-        RwMatrix* rw = &m_rwObject->parent->modelling;
-        if (m_matrix)
-            m_matrix->UpdateRwMatrix(rw);
-        else
-            m_placement.UpdateRwMatrix(rw);
-    }
-    UpdateRwFrame();
-    UpdateSectorEntries();
-    m_flags = (m_flags & ~0x50u) | 0x20u;
-    CVector currentPosition = *GetPosition();
-    CVector movement = CVector(previousPosition.x - currentPosition.x,
-                        previousPosition.y - currentPosition.y,
-                        previousPosition.z - currentPosition.z);
-    m_movedDistance = sqrtf(movement.MagnitudeSqr());
-    if (train->field_5b8 & 0x18) {
-        float front = collision->m_vecMax.y;
-        CVector probe = CVector(
-            currentPosition.x + matrix->up.x * front + velocity.x * gTimeStep,
-            currentPosition.y + matrix->up.y * front + velocity.y * gTimeStep,
-            currentPosition.z + matrix->up.z * front + velocity.z * gTimeStep);
-        MarkPlaybackArea(probe, 3.0f, (CPhysical*)train, false);
-    }
-    if (!(train->m_vehicleFlagBytes[1] & 0x20))
-        ScanForPedDanger(train);
 }
 
 // 0x7060b0

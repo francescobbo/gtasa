@@ -58,6 +58,17 @@
 #include "World.h"
 #include "events/EventGlobalGroup.h"
 
+// This unit saw the standard wander ctor's inline definition (the prostitute ctor at 0x69d180
+// inlines the whole chain and calls only CTaskComplex's ctor 0x639a30); 0x493dd0 is the
+// out-of-line copy in another unit. Same spelling as Tasks/TaskTypes/TaskComplexPartner.cpp.
+inline CTaskComplexWanderStandard::CTaskComplexWanderStandard(int a, char b, char c) : CTaskComplexWander(a, b, c, 0.5f) {
+    this->field_28.start = 0;
+    this->field_28.length = 0;
+    this->field_28.set = 0;
+    this->field_28.reset = 0;
+    this->min_next_scan_time = 0;
+}
+
 // This unit inlines these two ctors (0x69c650, 0x695bb0) where other units call the out-of-line copies 0x46fe80 /
 // 0x691390: it saw inline definitions, theirs a declaration only.
 inline CTaskSimpleCarDriveTimed::CTaskSimpleCarDriveTimed(CVehicle* veh, int time)
@@ -1464,22 +1475,40 @@ void CTaskComplexFollowNodeRoute::ComputePathNodes(CPed* p) {
     route = this->m_NodeRoute;
     pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     float dz = fabsf(pp->z - target->z);
-    double slack = this->m_FollowNodeThresholdHeightChange > dz ? 3.0 : 50.0;
-    if (route->count > 0 && !(field_4c & 1) && (unsigned short)route->nodes[0] != 0xffff && gPaths.m_pPathNodes[route->nodes[0] & 0xffff]) {
-        CVector np;
-        NodeOf_699(route->nodes[0])->Func_690970(&np);
-        CVector a;
-        a.x = target->x - np.x;
-        a.y = target->y - np.y;
-        a.z = 0.0f;
-        pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-        CVector b;
-        b.x = target->x - pp->x;
-        b.y = target->y - pp->y;
-        b.z = 0.0f;
-        float la = a.Magnitude();
-        if (la > b.Magnitude() + slack)
-            this->m_NodeRoute->count = 0;
+    // the original writes the whole route check in both arms of the height test (3.0 / 50.0 are
+    // the two constants), not once with a slack variable: hence the duplicated Magnitude pairs
+    if (this->m_FollowNodeThresholdHeightChange > dz) {
+        if (route->count > 0 && !(field_4c & 1) && (unsigned short)route->nodes[0] != 0xffff && gPaths.m_pPathNodes[route->nodes[0] & 0xffff]) {
+            CVector np;
+            NodeOf_699(route->nodes[0])->Func_690970(&np);
+            CVector a;
+            a.x = target->x - np.x;
+            a.y = target->y - np.y;
+            a.z = 0.0f;
+            pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+            CVector b;
+            b.x = target->x - pp->x;
+            b.y = target->y - pp->y;
+            b.z = 0.0f;
+            if (a.Magnitude() > b.Magnitude() + 3.0)
+                this->m_NodeRoute->count = 0;
+        }
+    } else {
+        if (route->count > 0 && !(field_4c & 1) && (unsigned short)route->nodes[0] != 0xffff && gPaths.m_pPathNodes[route->nodes[0] & 0xffff]) {
+            CVector np;
+            NodeOf_699(route->nodes[0])->Func_690970(&np);
+            CVector a;
+            a.x = target->x - np.x;
+            a.y = target->y - np.y;
+            a.z = 0.0f;
+            pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+            CVector b;
+            b.x = target->x - pp->x;
+            b.y = target->y - pp->y;
+            b.z = 0.0f;
+            if (a.Magnitude() > b.Magnitude() + 50.0)
+                this->m_NodeRoute->count = 0;
+        }
     }
     if (!g_interiorMan.GetPedsInteriorGroup(ped)) {
         CVector np;

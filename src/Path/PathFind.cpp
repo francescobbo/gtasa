@@ -102,6 +102,7 @@ extern int gMsgNum2;             // 0x9e3a9c
 
 void WorldAdd(class CEntity* e);               // 0x57c410
 void RequestModel_408b00(int id, int flags);   // 0x408b00
+void RequestModel_408b00_b(int id, int flags); // 0x408b00 (second name: prevents MSVC merging equal calls)
 void RequestVehicleUpgrade(int id, int flags); // 0x409010
 bool HasVehicleUpgradeLoaded(int id);          // 0x407a30
 
@@ -210,19 +211,18 @@ static int PathArea_451(float v) {
                              : a;
 }
 
-static bool HasTrafficLightOnPathLink_450(unsigned from, unsigned to) {
-    unsigned area = from & 0xffff;
-    const CPathNode* node = gPaths.m_pPathNodes[area] + (from >> 16);
-    int firstLink = node->field_10;
-    int linkCount = node->m_nNumLinks;
-    for (int i = 0; i < linkCount; ++i) {
-        int link = firstLink + i;
-        if (gPaths.m_pNodeLinks[area][link].Raw() == to) {
-            unsigned carLink = gPaths.m_pNaviLinks[area][link];
-            unsigned carArea = carLink >> 10;
-            if (gPaths.m_pPathNodes[carArea] && (gPaths.m_pNaviNodes[carArea][carLink & 0x3ff].flags & 3))
-                return true;
-        }
+// a traffic light (navi-link flags & 3) on the link from the `from` node to the `to` node
+static __forceinline bool HasTrafficLightOnPathLink_450(CAutoPilotNodeAddress from, CAutoPilotNodeAddress to) {
+    for (int i = 0; i < gPaths.m_pPathNodes[from.m_wAreaId][from.m_wNodeId].m_nNumLinks; ++i) {
+        CAutoPilotNodeAddress* link =
+            gPaths.m_pNodeLinks[from.m_wAreaId] + gPaths.m_pPathNodes[from.m_wAreaId][from.m_wNodeId].field_10 + i;
+        if (link->m_wAreaId != to.m_wAreaId || link->m_wNodeId != to.m_wNodeId)
+            continue;
+        unsigned carLink = gPaths.m_pNaviLinks[from.m_wAreaId]
+                           [gPaths.m_pPathNodes[from.m_wAreaId][from.m_wNodeId].field_10 + i];
+        unsigned carArea = carLink >> 10;
+        if (gPaths.m_pPathNodes[carArea] && (gPaths.m_pNaviNodes[carArea][carLink & 0x3ff].flags & 3))
+            return true;
     }
     return false;
 }
@@ -488,18 +488,19 @@ bool CVehicle::Func_450e40() {
     if (m_status != 2 && m_status != 3)
         return false;
 
-    unsigned current = this->m_autoPilot.m_currentAddress.m_wAreaId | (this->m_autoPilot.m_currentAddress.m_wNodeId << 16); // the address as one dword
-    if (!gPaths.m_pPathNodes[current & 0xffff])
+    CAutoPilotNodeAddress current = this->m_autoPilot.m_currentAddress;
+    if (!gPaths.m_pPathNodes[current.m_wAreaId])
         return false;
-    unsigned short next = this->m_autoPilot.m_startingRouteNode.m_wAreaId;
-    if (!gPaths.m_pPathNodes[next])
+    if (!gPaths.m_pPathNodes[this->m_autoPilot.m_startingRouteNode.m_wAreaId])
         return false;
-    if (HasTrafficLightOnPathLink_450(current, next))
+    if (HasTrafficLightOnPathLink_450(current, this->m_autoPilot.m_startingRouteNode))
         return true;
 
-    unsigned short previous = this->m_autoPilot.m_endingRouteNode.m_wAreaId;
-    unsigned area = previous;
-    return area != 0xffff && gPaths.m_pPathNodes[area] && HasTrafficLightOnPathLink_450(previous, current);
+    if (this->m_autoPilot.m_endingRouteNode.m_wAreaId == 0xffff)
+        return false;
+    if (!gPaths.m_pPathNodes[this->m_autoPilot.m_endingRouteNode.m_wAreaId])
+        return false;
+    return HasTrafficLightOnPathLink_450(this->m_autoPilot.m_endingRouteNode, current);
 }
 
 // bit 0 of the link flags (+0xc84) of the link from node a to node b
@@ -1928,10 +1929,10 @@ void CPathFind::UpdateStreaming(char force) {
                 if (NodesOf(x + y * 8))
                     RemoveModel_408cd0(id);
             } else if (!NodesOf(x + y * 8))
-                if (gPathAreaPriority_9e69e8[x][y]) // the original calls it from two branches (4 / 8)
+                if (gPathAreaPriority_9e69e8[x][y])
                     RequestModel_408b00(id, 4);
                 else
-                    RequestModel_408b00(id, 8);
+                    RequestModel_408b00_b(id, 8); // second name: the original keeps two calls (MSVC merges equal calls)
         }
 }
 
@@ -2209,7 +2210,8 @@ void CPathFind::DoPathSearch(int type, CVector a, unsigned aNode, CVector b, CAu
             CPathNode* start = nodes[sAddr & 0xffff] + (sAddr >> 16);
             CPathNode* target = nodes[aNode & 0xffff] + (aNode >> 16);
             if (start->field_17 == target->field_17) {
-                memset(buckets, 0, sizeof(m_pathFindHashTable));
+                for (int i = 0; i < (int)(sizeof(m_pathFindHashTable) / sizeof(m_pathFindHashTable[0])); i++)
+                    m_pathFindHashTable[i] = 0;
                 start->m_pNext = buckets[0];
                 start->m_ppPrevNext = &buckets[0];
                 if (buckets[0])

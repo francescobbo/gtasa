@@ -420,7 +420,9 @@ bool CIkMgr::CanAccept(CPed* ped, float range) {
         CVector* cp = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
         CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
         CVector d = *pp - *cp;
-        float d2 = d.MagnitudeSqr();
+        // MagnitudeSqr written out: the original inlines it here (no call). The y-first order is the
+        // original's operand order for the inline body (x-first swaps two loads).
+        float d2 = d.y * d.y + d.x * d.x + d.z * d.z;
         if (d2 > range * range)
             return false;
     }

@@ -89,7 +89,9 @@ static CVector RouteLinkDirection_436(CCarPathLink* link, signed char direction)
 static float RouteLaneOffset_436(CCarPathLink* link, signed char lane);
 static CVector RouteLanePosition_436(CCarPathLink* link, const CVector& direction, float offset);
 
-static CCarPathLink* CarLink_42f(unsigned short l) { return &gPaths.m_pNaviNodes[l >> 10][l & 0x3ff]; }
+// Forced inline: the original has no call to any of these file-local helpers (the bodies are expanded
+// at every site). MSVC 16 does not inline them on its own at this size.
+__forceinline static CCarPathLink* CarLink_42f(unsigned short l) { return &gPaths.m_pNaviNodes[l >> 10][l & 0x3ff]; }
 static float* EntityPos_427520(CPlaceable* e) {
     return e->m_matrix ? &e->m_matrix->pos.x : &e->m_placement.x;
 }
@@ -100,6 +102,18 @@ static float WrapAngle_427520(float a) {
     while (a > (float)3.1415927410125732) a -= (float)6.2831854820251465;
     while (a < (float)-3.1415927410125732) a += (float)6.2831854820251465;
     return a;
+}
+// Defined before its callers and forced inline: the original has the wrap loops inlined at every
+// call site (the helper itself is never called). Plain `static`/`inline` is not enough here, MSVC 16
+// refuses to inline a body with loops.
+static __forceinline float WrapSteeringAngle_434(float angle) {
+    const double halfTurn = PI;
+    const double fullTurn = TWO_PI;
+    while (angle < -halfTurn)
+        angle = (float)(angle + fullTurn);
+    while (angle > halfTurn)
+        angle = (float)(angle - fullTurn);
+    return angle;
 }
 
 bool SteeringFootprintsIntersect_422c80(float heading, const CVector* originX, const CVector* axisX,
@@ -361,33 +375,26 @@ void Draft_427bc0(CEntity* obj, CEntity* veh, float* speed, float cruise);
 
 // 0x4347f0
 float AvoidSteeringObstacles(CPlaceable* vehicleParam, CEntity* ignore, float heading, float currentHeading, float scale) {
-    // the vehicle parameter's slot is reused for the radius (vehicle is kept in a register)
+    // the vehicle stays in a register; the compiler reuses its dead argument slot for the radius
     CVehicle* vehicle = (CVehicle*)vehicleParam;
-    float& radius = *(float*)&vehicleParam;
-    radius = vehicle->m_vecMoveSpeed.x * vehicle->m_vecMoveSpeed.x + vehicle->m_vecMoveSpeed.y * vehicle->m_vecMoveSpeed.y;
+    float radius = vehicle->m_vecMoveSpeed.x * vehicle->m_vecMoveSpeed.x +
+                   vehicle->m_vecMoveSpeed.y * vehicle->m_vecMoveSpeed.y;
     radius = sqrt(radius);
     radius = radius / 0.4f + 1.0f;
     if (!(radius < 2.0f))
         radius = 2.0f;
-    radius = (float)(radius * 12.0 * scale);
-
-    const CVector* position = Pos_42f(vehicle);
-    float x1 = position->x - radius;
-    float y1 = position->y - radius;
-    float x2 = position->x + radius;
-    float y2 = position->y + radius;
+    float x1 = Pos_42f(vehicle)->x - radius * 12.0 * scale;
+    float x2 = Pos_42f(vehicle)->x + radius * 12.0 * scale;
+    float y1 = Pos_42f(vehicle)->y - radius * 12.0 * scale;
+    float y2 = Pos_42f(vehicle)->y + radius * 12.0 * scale;
     int minX = (int)floor((float)(x1 / 50.0 + 60.0));
+    minX = minX <= 0 ? 0 : minX;
     int minY = (int)floor((float)(y1 / 50.0 + 60.0));
+    minY = minY <= 0 ? 0 : minY;
     int maxX = (int)floor((float)(x2 / 50.0 + 60.0));
+    maxX = maxX < 119 ? maxX : 119;
     int maxY = (int)floor((float)(y2 / 50.0 + 60.0));
-    if (minX < 0)
-        minX = 0;
-    if (minY < 0)
-        minY = 0;
-    if (maxX > 119)
-        maxX = 119;
-    if (maxY > 119)
-        maxY = 119;
+    maxY = maxY < 119 ? maxY : 119;
 
     if (gScanCode < 0xffff)
         ++gScanCode;
@@ -416,11 +423,15 @@ float AvoidSteeringObstacles(CPlaceable* vehicleParam, CEntity* ignore, float he
     }
 
     float middle = WrapSteeringAngle_434((float)(WrapSteeringAngle_434(currentHeading - heading) * 0.5 + heading));
-    float leftError = fabsf(WrapSteeringAngle_434(left - middle));
-    float rightError = fabsf(WrapSteeringAngle_434(right - middle));
+    float leftError = WrapSteeringAngle_434(left - middle);
+    leftError = leftError < 0.0f ? -leftError : leftError;
+    float rightError = WrapSteeringAngle_434(right - middle);
+    rightError = rightError < 0.0f ? -rightError : rightError;
     if (HALF_PI < leftError && HALF_PI < rightError)
         return middle;
-    if (0.07999999821186066 <= fabsf(leftError - rightError) && leftError < rightError)
+    float errorDifference = leftError - rightError;
+    errorDifference = errorDifference < 0.0f ? -errorDifference : errorDifference;
+    if (0.07999999821186066 <= errorDifference && leftError < rightError)
         return left;
     return right;
 }
@@ -660,7 +671,15 @@ void SteerTowardDestination(CVehicle* vehicle, CEntity* ignore, float x, float y
     char mode = (char)vehicle->m_autoPilot.m_nCarDrivingStyle;
     if (mode == 2 || mode == 5 || mode == 6)
         wantedHeading = AvoidSteeringObstacles((CPlaceable*)vehicle, ignore, wantedHeading, heading, 1.0f);
-    float steering = WrapSteeringAngle_434(wantedHeading - heading);
+    // the original inlines the wrap here (MSVC 16 refuses to inline the loop body into this large
+    // function through the __forceinline helper, and the helper has no out-of-line copy in the binary)
+    float steering = wantedHeading - heading;
+    {
+        const double halfTurn = PI;
+        const double fullTurn = TWO_PI;
+        while (steering < -halfTurn) steering = (float)(steering + fullTurn);
+        while (steering > halfTurn) steering = (float)(steering - fullTurn);
+    }
     CVector& velocity = vehicle->m_vecMoveSpeed;
     if (0.3f < sqrt(velocity.MagnitudeSqr()) && 0.7f < fabsf(steering))
         *handbrake = 1;
@@ -973,16 +992,6 @@ void Func_430be0(CVehicle* v, CVector* pos); // 0x430be0
 
 float GetATanOfXY(float x, float y);
 
-static float WrapSteeringAngle_434(float angle) {
-    const double halfTurn = PI;
-    const double fullTurn = TWO_PI;
-    while (angle < -halfTurn)
-        angle = (float)(angle + fullTurn);
-    while (angle > halfTurn)
-        angle = (float)(angle - fullTurn);
-    return angle;
-}
-
 static const float* SteeringBounds_428(CEntity* entity) {
     return &gModelInfos[entity->m_modelIndex]->m_pColModel->m_vecMin.x; // the six floats of m_vecMin, m_vecMax
 }
@@ -1096,18 +1105,18 @@ void Func_436c40(CVehicle* v_) {
     }
 }
 
-static CVector RouteLinkDirection_436(CCarPathLink* link, signed char direction) {
+__forceinline static CVector RouteLinkDirection_436(CCarPathLink* link, signed char direction) {
     CVector result = CVector(
         (float)(link->dirX * 0.009999999776482582 * direction),
         (float)(link->dirY * 0.009999999776482582 * direction), 0.0f);
     return result;
 }
 
-static float RouteLaneOffset_436(CCarPathLink* link, signed char lane) {
+__forceinline static float RouteLaneOffset_436(CCarPathLink* link, signed char lane) {
     return (float)((lane + link->OneWayLaneOffset()) * 5.400000095367432);
 }
 
-static CVector RouteLanePosition_436(CCarPathLink* link, const CVector& direction, float offset) {
+__forceinline static CVector RouteLanePosition_436(CCarPathLink* link, const CVector& direction, float offset) {
     CVector result = CVector(
         (float)(link->x * 0.125 + direction.y * offset),
         (float)(link->y * 0.125 - direction.x * offset), 0.0f);
@@ -1131,27 +1140,24 @@ void SteerAlongPath_436da0(CVehicle* vehicle, float* steer, float* gas, float* b
         forwardY /= forwardMagnitude;
     }
 
-    unsigned short& currentLink = vehicle->m_autoPilot.m_nCurrentPathNodeInfo;
-    unsigned short& nextLink = vehicle->m_autoPilot.m_nNextPathNodeInfo;
-    if (!gPaths.m_pPathNodes[currentLink >> 10] || !gPaths.m_pPathNodes[nextLink >> 10]) {
+    if (!gPaths.m_pPathNodes[vehicle->m_autoPilot.m_nCurrentPathNodeInfo >> 10] ||
+        !gPaths.m_pPathNodes[vehicle->m_autoPilot.m_nNextPathNodeInfo >> 10]) {
         *brake = 1.0f;
         *gas = *steer = 0.0f;
         *handbrake = 0;
         return;
     }
-    CCarPathLink* current = CarLink_42f(currentLink);
-    CCarPathLink* next = CarLink_42f(nextLink);
-    CVector currentDirection = RouteLinkDirection_436(current, v->m_autoPilot.field_25);
-    CVector nextDirection = RouteLinkDirection_436(next, v->m_autoPilot.field_26);
-    float laneOffset = RouteLaneOffset_436(current, v->m_autoPilot.m_nCurrentLane);
-    float nextOffset = RouteLaneOffset_436(next, v->m_autoPilot.m_nNextLane);
+    CVector currentDirection = RouteLinkDirection_436(CarLink_42f(vehicle->m_autoPilot.m_nCurrentPathNodeInfo), v->m_autoPilot.field_25);
+    CVector nextDirection = RouteLinkDirection_436(CarLink_42f(vehicle->m_autoPilot.m_nNextPathNodeInfo), v->m_autoPilot.field_26);
+    float laneOffset = RouteLaneOffset_436(CarLink_42f(vehicle->m_autoPilot.m_nCurrentPathNodeInfo), v->m_autoPilot.m_nCurrentLane);
+    float nextOffset = RouteLaneOffset_436(CarLink_42f(vehicle->m_autoPilot.m_nNextPathNodeInfo), v->m_autoPilot.m_nNextLane);
     if (vehicle->m_nVehicleSubType == 10) {
         laneOffset = (float)(laneOffset + 1.4580000638961792);
         nextOffset = (float)(nextOffset + 1.4580000638961792);
     }
 
-    CVector target = RouteLanePosition_436(current, currentDirection, laneOffset);
-    CVector nextTarget = RouteLanePosition_436(next, nextDirection, nextOffset);
+    CVector target = RouteLanePosition_436(CarLink_42f(vehicle->m_autoPilot.m_nCurrentPathNodeInfo), currentDirection, laneOffset);
+    CVector nextTarget = RouteLanePosition_436(CarLink_42f(vehicle->m_autoPilot.m_nNextPathNodeInfo), nextDirection, nextOffset);
     float x = Pos_42f(v)->x - target.x;
     float y = Pos_42f(v)->y - target.y;
     float distance = sqrtf(x * x + y * y);
@@ -1159,67 +1165,83 @@ void SteerAlongPath_436da0(CVehicle* vehicle, float* steer, float* gas, float* b
     float nextY = nextTarget.y - target.y;
     float linkDistance = sqrtf(nextX * nextX + nextY * nextY);
     float dot = nextX * x + nextY * y;
-    if (!(5.0f <= distance && (dot <= 0.0f || 8.0f <= distance) && dot / (linkDistance * distance) <= 0.699999988079071 && currentLink != nextLink)) {
+    if (!(5.0f <= distance && (dot <= 0.0f || 8.0f <= distance) && dot / (linkDistance * distance) <= 0.699999988079071 && vehicle->m_autoPilot.m_nCurrentPathNodeInfo != vehicle->m_autoPilot.m_nNextPathNodeInfo)) {
         if (Func_434cd0(v)) {
+            // The mission is stored as a literal in every case, not as an increment: the original's case
+            // bodies differ (3 / 5 / 0x2c / 9 / 0xd / 0x10 / 0x12), so the compiler keeps one
+            // FindPlayerCoors / vector-copy block per case instead of merging the identical increments.
+            // The three FindPlayerCoors cases each own their out-parameter (the original keeps three
+            // distinct temps, whatever the frame packer would do with one shared local).
+            CVector playerPosition2;
+            CVector playerPosition4;
+            CVector playerPosition2b;
             CVector destination;
-            bool direct = true;
             switch ((char)v->m_autoPilot.m_nCarMission) {
-                case 2:
-                    ++v->m_autoPilot.m_nCarMission;
-                    FindPlayerCoors_560ce0(&destination, -1);
-                    break;
-                case 4:
-                    ++v->m_autoPilot.m_nCarMission;
-                    FindPlayerCoors_560ce0(&destination, -1);
-                    break;
-                case 0x2b:
-                    ++v->m_autoPilot.m_nCarMission;
-                    FindPlayerCoors_560ce0(&destination, -1);
-                    break;
                 case 8:
+                    v->m_autoPilot.m_nCarMission = 9;
+                    // the original reads the destination straight from the autopilot (no copy)
+                    SteerTowardDestination(v, 0, v->m_autoPilot.m_vecDestinationCoors.x,
+                                           v->m_autoPilot.m_vecDestinationCoors.y, steer, gas, brake, handbrake);
+                    return;
                 case 0xc:
-                    ++v->m_autoPilot.m_nCarMission;
-                    destination = vehicle->m_autoPilot.m_vecDestinationCoors;
-                    break;
+                    v->m_autoPilot.m_nCarMission = 0xd;
+                    SteerTowardDestination(v, 0, v->m_autoPilot.m_vecDestinationCoors.x,
+                                           v->m_autoPilot.m_vecDestinationCoors.y, steer, gas, brake, handbrake);
+                    return;
+                case 4:
+                    v->m_autoPilot.m_nCarMission = 5;
+                    destination = *FindPlayerCoors_560ce0(&playerPosition4, -1);
+                    SteerTowardDestination(v, 0, destination.x, destination.y, steer, gas, brake, handbrake);
+                    return;
+                case 0x2b:
+                    v->m_autoPilot.m_nCarMission = 0x2c;
+                    destination = *FindPlayerCoors_560ce0(&playerPosition2b, -1);
+                    SteerTowardDestination(v, 0, destination.x, destination.y, steer, gas, brake, handbrake);
+                    return;
+                case 2:
+                    v->m_autoPilot.m_nCarMission = 3;
+                    destination = *FindPlayerCoors_560ce0(&playerPosition2, -1);
+                    SteerTowardDestination(v, 0, destination.x, destination.y, steer, gas, brake, handbrake);
+                    return;
                 case 0xf:
-                case 0x11:
-                    ++v->m_autoPilot.m_nCarMission;
+                    v->m_autoPilot.m_nCarMission = 0x10;
                     destination = *Pos_42f(vehicle->m_autoPilot.m_TargetEntity);
-                    break;
+                    SteerTowardDestination(v, 0, destination.x, destination.y, steer, gas, brake, handbrake);
+                    return;
+                case 0x11:
+                    v->m_autoPilot.m_nCarMission = 0x12;
+                    destination = *Pos_42f(vehicle->m_autoPilot.m_TargetEntity);
+                    SteerTowardDestination(v, 0, destination.x, destination.y, steer, gas, brake, handbrake);
+                    return;
                 case 0x41:
                 case 0x42:
                 case 0x43:
                 case 0x44:
                     v->m_autoPilot.m_nCarMission -= 0x24;
                     destination = *Pos_42f(vehicle->m_autoPilot.m_TargetEntity);
-                    break;
+                    SteerTowardDestination(v, 0, destination.x, destination.y, steer, gas, brake, handbrake);
+                    return;
                 default:
-                    direct = false;
                     break;
-            }
-            if (direct) {
-                SteerTowardDestination(v, 0, destination.x, destination.y, steer, gas, brake, handbrake);
-                return;
             }
         }
-        if (!gPaths.m_pPathNodes[currentLink >> 10] || !gPaths.m_pPathNodes[nextLink >> 10]) {
+        if (!gPaths.m_pPathNodes[vehicle->m_autoPilot.m_nCurrentPathNodeInfo >> 10] ||
+            !gPaths.m_pPathNodes[vehicle->m_autoPilot.m_nNextPathNodeInfo >> 10]) {
             *brake = 1.0f;
             *gas = *steer = 0.0f;
             *handbrake = 0;
             return;
         }
-        current = CarLink_42f(currentLink);
-        next = CarLink_42f(nextLink);
-        laneOffset = RouteLaneOffset_436(current, v->m_autoPilot.m_nCurrentLane);
-        target = RouteLanePosition_436(current, currentDirection, laneOffset);
+        laneOffset = RouteLaneOffset_436(CarLink_42f(vehicle->m_autoPilot.m_nCurrentPathNodeInfo), v->m_autoPilot.m_nCurrentLane);
+        target = RouteLanePosition_436(CarLink_42f(vehicle->m_autoPilot.m_nCurrentPathNodeInfo), currentDirection, laneOffset);
         x = target.x - Pos_42f(v)->x;
         y = target.y - Pos_42f(v)->y;
         distance = sqrtf(x * x + y * y);
-        currentDirection = RouteLinkDirection_436(current, v->m_autoPilot.field_25);
-        nextDirection = RouteLinkDirection_436(next, v->m_autoPilot.field_26);
+        currentDirection = RouteLinkDirection_436(CarLink_42f(vehicle->m_autoPilot.m_nCurrentPathNodeInfo), v->m_autoPilot.field_25);
+        nextDirection = RouteLinkDirection_436(CarLink_42f(vehicle->m_autoPilot.m_nNextPathNodeInfo), v->m_autoPilot.field_26);
     }
 
-    target = RouteLanePosition_436(current, currentDirection, laneOffset);
+    target = RouteLanePosition_436(CarLink_42f(vehicle->m_autoPilot.m_nCurrentPathNodeInfo), currentDirection, laneOffset);
     if (distance <= 40.0f) {
         target.x = (float)(target.x - distance * currentDirection.x * 0.3499999940395355);
         target.y = (float)(target.y - distance * currentDirection.y * 0.3499999940395355);
@@ -1251,8 +1273,8 @@ void SteerAlongPath_436da0(CVehicle* vehicle, float* steer, float* gas, float* b
         trafficSpeed = 0.0f;
     }
 
-    laneOffset = RouteLaneOffset_436(CarLink_42f(currentLink), v->m_autoPilot.m_nCurrentLane);
-    target = RouteLanePosition_436(CarLink_42f(currentLink), currentDirection, laneOffset);
+    laneOffset = RouteLaneOffset_436(CarLink_42f(vehicle->m_autoPilot.m_nCurrentPathNodeInfo), v->m_autoPilot.m_nCurrentLane);
+    target = RouteLanePosition_436(CarLink_42f(vehicle->m_autoPilot.m_nCurrentPathNodeInfo), currentDirection, laneOffset);
     wantedHeading = GetATanOfXY(target.x - Pos_42f(v)->x, target.y - Pos_42f(v)->y);
     float headingSpeed = SteeringAngleSpeedFactor_4238e0(wantedHeading - heading, 0.4f, 1.2f, 0.4f);
     float currentDirectionHeading = GetATanOfXY(currentDirection.x, currentDirection.y);

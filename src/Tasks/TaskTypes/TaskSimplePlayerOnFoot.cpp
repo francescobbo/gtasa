@@ -287,8 +287,9 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPed* p) {
         if (pad->Func_550c60(0)) {
             CWeapon* cw = &ped->m_weapons[ped->m_currentWeaponSlot];
             if (cw->type == 0x28) {
-                CVector* pos = PosOf_6b26(ped);
-                cw->Fire(ped, pos, pos, 0, 0, 0);
+                // the original loads the position expression twice (one Fire call per branch of the
+                // m_matrix test), so write it twice instead of through a local
+                cw->Fire(ped, PosOf_6b26(ped), PosOf_6b26(ped), 0, 0, 0);
             } else if ((unsigned)(cw->type - 0x2c) <= 1 && !(intptr_t)ped->m_intelligence->m_TaskMgr.primary[3]) {
                 CTask* task = new CTaskComplexUseGoggles();
                 tm->SetTask(task, 3, 0);

@@ -1247,75 +1247,82 @@ void CAutomobile::FireTruckControl(CFire* fire) {
 // Returns nothing; the record's active flag (+0) is cleared once no particle is alive.
 // 0x75c770
 void CWaterCannon::Func_75c770(int frame) {
-    char* alive = (char*)field_30c; // the per-point flag bytes
+    char* alive = (char*)field_30c;
     if ((unsigned)m_nCreationTime + 0x96 < gTimeMs) {
         short& k = m_nSectionsCount;
-        k = (k + 1) & 31;
+        k = (k + 1) % 32;
         alive[k] = 0;
     }
-    float ts = gTimeStep;
-    for (int k = 0; k < 32; k++) {
+    for (short k = 0; k < 32; k++) {
         if (!alive[k])
             continue;
-        CVector* pos = &m_sectionPoint[k];
-        CVector* vel = &m_sectionMoveSpeed[k];
-        vel->z = vel->z - ts * 0.004000000189989805;
-        float fy = vel->y * ts;
-        float fz = ts * vel->z;
-        pos->x = pos->x + ts * vel->x;
-        pos->y = pos->y + fy;
-        pos->z = pos->z + fz;
+        m_sectionMoveSpeed[k].z = m_sectionMoveSpeed[k].z - gTimeStep * 0.004f;
+        float dx = m_sectionMoveSpeed[k].x * gTimeStep, dy = m_sectionMoveSpeed[k].y * gTimeStep,
+              dz = m_sectionMoveSpeed[k].z * gTimeStep;
+        m_sectionPoint[k].x = m_sectionPoint[k].x + dx;
+        m_sectionPoint[k].y = m_sectionPoint[k].y + dy;
+        m_sectionPoint[k].z = m_sectionPoint[k].z + dz;
     }
-    for (int k = 0; k < 32; k++)
-        if (alive[k])
-            gFireManager.Extinguish(m_sectionPoint[k], 2.0f, 0.5f);
+    char* a = (char*)field_30c;
+    CVector* p = m_sectionPoint;
+    for (short k = 0; k < 32; k++, p++, a++)
+        if (*a)
+            gFireManager.Extinguish(*p, 2.0f, 0.5f);
     if (((frame + gFrameCounter) & 3) == 0)
         Func_75ba00();
-    int k;
+    short k;
     for (k = 0; k < 32; k++)
         if (alive[k])
-            return;
-    m_nId = 0;
+            break;
+    if (k == 32)
+        m_nId = 0;
 }
 // the three 0xd0c498 records (0x3cc): audio service; when active (+0) their 32 particles (pos +0xc,
 // velocity +0x18c, alive +0x30c; one more dies every 150 ms) fall and move, put out fires, and the
 // record goes inactive once none is alive
 // 0x75c8c0
 void Func_75c8c0() {
-    for (int i = 0; i < 3; i++) {
-        CWaterCannon* r = &gScriptSounds_d0c498[i];
+    CWaterCannon* r = gScriptSounds_d0c498;
+    int n = 3;
+    int frame = 0;
+    do {
         r->m_audio.Service();
-        if (r->m_nId == 0)
-            continue;
-        if (gTimeMs > (unsigned int)r->m_nCreationTime + 150) {
-            short& k = r->m_nSectionsCount;
-            k = (k + 1) % 32;
-            ((char*)r->field_30c)[k] = 0;
+        if (r->m_nId != 0) {
+            if (gTimeMs > (unsigned int)r->m_nCreationTime + 150) {
+                short& k = r->m_nSectionsCount;
+                k = (k + 1) % 32;
+                ((char*)r->field_30c)[k] = 0;
+            }
+            float ts = gTimeStep;
+            char* alive = (char*)r->field_30c;
+            CVector* pos = r->m_sectionPoint;
+            CVector* vel = r->m_sectionMoveSpeed;
+            for (short k = 0; k < 32; k++, pos++, vel++) {
+                if (!alive[k])
+                    continue;
+                vel->z = vel->z - ts * 0.004f;
+                float dx = vel->x * ts, dy = vel->y * ts, dz = vel->z * ts;
+                pos->x = pos->x + dx;
+                pos->y = pos->y + dy;
+                pos->z = pos->z + dz;
+            }
+            CVector* p = r->m_sectionPoint;
+            char* a = (char*)r->field_30c;
+            for (short k = 0; k < 32; k++, p++, a++)
+                if (*a)
+                    gFireManager.Extinguish(*p, 2.0f, 0.5f);
+            if (((frame + gFrameCounter) & 3) == 0)
+                r->Func_75ba00();
+            short k;
+            for (k = 0; k < 32; k++)
+                if (((char*)r->field_30c)[k])
+                    break;
+            if (k == 32)
+                r->m_nId = 0;
         }
-        float ts = gTimeStep;
-        for (int k = 0; k < 32; k++) {
-            if (!((char*)r->field_30c)[k])
-                continue;
-            CVector* pos = &r->m_sectionPoint[k];
-            CVector* vel = &r->m_sectionMoveSpeed[k];
-            vel->z = vel->z - ts * 0.004f;
-            float dx = vel->x * ts, dy = vel->y * ts, dz = vel->z * ts;
-            pos->x = pos->x + dx;
-            pos->y = pos->y + dy;
-            pos->z = pos->z + dz;
-        }
-        for (int k = 0; k < 32; k++)
-            if (((char*)r->field_30c)[k])
-                gFireManager.Extinguish(r->m_sectionPoint[k], 2.0f, 0.5f);
-        if (!((i + gFrameCounter) & 3))
-            r->Func_75ba00();
-        short k;
-        for (k = 0; k < 32; k++)
-            if (((char*)r->field_30c)[k])
-                break;
-        if (k == 32)
-            r->m_nId = 0;
-    }
+        frame++;
+        r++;
+    } while (--n);
 }
 
 // 0x75cad0

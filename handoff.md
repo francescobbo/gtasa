@@ -1,5 +1,50 @@
 # Handoff
 
+## P1 batch complete (2026-12-12)
+
+Ten file-disjoint agents worked the 193 P1 functions. Final tree: **10,636 / 14,822
+MATCH, +7 and zero losses** from the 10,629 P0 baseline. New matches: `0x5faa00`,
+`0x5faab0` (CEventSoundQuiet dtors), `0x625510`, `0x625430` (ped relations), `0x636590`
+(CIkMgr::CanAccept), `0x4d0a90` (model info), `0x4bd620` (event response type).
+Relocations: 46,737 verified, 0 mismatch; declarations: 0 dangerous.
+
+Behaviour repairs include: the CVehicle constructor built `m_autoPilot` twice (extra
+rand), the `~CPedIntelligence` task-manager teardown was missing, the script dispatch
+tables were replaced by explicit groups, traffic/steering call structure, collision and
+streaming call sets, animation root updates, and the `UpdateGarments`/accessory unrolls.
+The batch also produced a long list of header/unit-boundary needs: see
+`build/plan-2026-12-12/header-plan.md` (TaskManager dtor, IK manager ctor, GetPosition,
+GetAtRef, ReplayBlocks types, Acquaintance dtor, several unit splits).
+
+The queue is regenerated from this tree: `docs/next-500.tsv` now has P0 32 / P1 157 /
+P2 270 / P3 41, and `build/plan-2026-12-12/p1-groups-next.tsv` has the next 10 file-
+disjoint groups. Note: another session committed `8a991506 Many constant fixes` during
+the run; the P0/P1 and header changes are uncommitted, 60 paths dirty. Do not discard
+them.
+
+## Plan for 12-15 December (2026-12-12)
+
+Next three days prioritise gameplay behaviour: script VM core, player control and
+weapon processing, ped and car tasks, car physics, collision and line of sight, traffic
+AI, plus a quick-win stream. Track table, day plan, gates and stop rules:
+`docs/plan-2026-12-12.md`. Worklists: `build/plan-2026-12-12/`. Verified small
+functions (do not re-audit unless the source changes): `docs/verified-functions.tsv`.
+Ranked 500-function queue: `docs/next-500.tsv` (summary `docs/next-500.md`).
+`CBike::ProcessControl` is behaviour-ok from user evidence (matched earlier, lost in
+header movement); `0x4fffb0` is closed as a shared cleanup block, not a leak.
+`tools/calldiff.py` fixed on 12-12: it counts self-recursive calls and stops the
+Ghidra-size extension at a `ret` or a switch table; regenerated worklists say 752
+functions with a call difference and 94 with a `MISSING` call (was 775/104).
+Header pass: `CTaskSimpleCarSetPedOut` char and `TrainNode::Func_705640` float* retained;
+full match 10,629, zero losses. `IsCarUpsideDown`, `GetSector`, `Vector.h`, `GetHeading`
+and Bmx layouts are deferred pending dedicated A/B (see `build/plan-2026-12-12/header-plan.md`).
+Baseline for the plan is 10,629/14,822 with 4,161 unmatched game functions (newest
+12-12 14:15 full run); refresh it on Day 0 because the tree is moving. The
+`CBike::ProcessControl` example in `docs/large-functions.md` was a MATCH earlier; the
+current tree lost it in header movement. Behaviour is known, so it is behaviour-ok and
+excluded from the queue. Restoring its byte match is separate cleanup. No source changes
+were made by the planning pass.
+
 ## Audio tuning globals named (2026-12-11)
 
 Renamed all 21 floats from the user's list, definitions/declarations/callers,

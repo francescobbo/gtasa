@@ -122,7 +122,7 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* p) {
     d.x = lp->x - pp->x;
     d.y = lp->y - pp->y;
     d.z = 0.0f;
-    float dist2 = d.y * d.y + d.x * d.x + 0.0f * 0.0f;
+    float dist2 = d.y * d.y + d.x * d.x + d.z * d.z; // d.z = 0.0f; the original still multiplies it (fldz; fmul; faddp)
     bool sync = false;
     CTaskManager* tm = ped->GetIntelligence()->GetTaskManager();
     if (m_pSubTask->GetTaskType() == 0x38b) {

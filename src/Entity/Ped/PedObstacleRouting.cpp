@@ -753,7 +753,7 @@ bool Func_60dae0(CPed* ped) {
 // 3 no ground or a step over 1, 4 walkable; sampled at most maxSteps times
 // world-space bounding box min / max update from one transformed local box (lo, hi), counted
 // only when its z range reaches [zLo, zHi]
-static inline void Grow_60ddc0(CVector* mn, CVector* mx, CVector* lo, CVector* hi) {
+static __forceinline void Grow_60ddc0(CVector* mn, CVector* mx, CVector* lo, CVector* hi) {
     float v;
     v = lo->x;
     v = v > mn->x ? mn->x : v;
@@ -1709,34 +1709,61 @@ void Func_611320(CPed* ped, CVector* target, CVector* out) {
     CVector d;
     d.x = out->x - p->x;
     d.y = out->y - p->y;
-    if (!(d.x * d.x + d.y * d.y <= 2.5e+03f))
+    float d2s = d.x * d.x + d.y * d.y;
+    if (d2s > 2.5e+03f)
         return;
-    for (int pass = 0; pass < 2; pass++) {
-        CEntity** list = pass ? ped->m_intelligence->m_pedScanner.m_apEntities : ped->m_intelligence->m_vehicleScanner.m_apEntities;
-        for (int i = 0; i < 16; i++) {
-            CEntity* e = list[i];
-            if (!e)
-                continue;
-            CVector* q = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
-            d.x = q->x - out->x;
-            d.y = q->y - out->y;
-            d.z = q->z - out->z;
-            float d2 = d.z * d.z + d.x * d.x + d.y * d.y;
-            float len;
-            if (d2 < 25.0 && Func_60f700(ped, out, e) && !Func_610fd0(ped, out, e, &len)) {
-                CVector dir;
-                dir.x = out->x - p->x;
-                dir.y = out->y - p->y;
-                dir.z = out->z - p->z;
-                dir.Normalise();
-                float k = g_945314 + len;
-                dir.x = k * dir.x;
-                dir.y = dir.y * k;
-                dir.z = k * dir.z;
-                out->x = out->x - dir.x;
-                out->y = out->y - dir.y;
-                out->z = out->z - dir.z;
-            }
+    // the original writes the inner body twice, once per scanner (two calls of each helper)
+    CEntity** list;
+    list = ped->m_intelligence->m_vehicleScanner.m_apEntities;
+    for (int i = 0; i < 16; i++) {
+        CEntity* e = list[i];
+        if (!e)
+            continue;
+        CVector* q = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
+        d.x = q->x - out->x;
+        d.y = q->y - out->y;
+        d.z = q->z - out->z;
+        float d2 = d.z * d.z + d.x * d.x + d.y * d.y;
+        float len;
+        if (d2 < 25.0 && Func_60f700(ped, out, e) && !Func_610fd0(ped, out, e, &len)) {
+            CVector dir;
+            dir.x = out->x - p->x;
+            dir.y = out->y - p->y;
+            dir.z = out->z - p->z;
+            dir.Normalise();
+            float k = g_945314 + len;
+            dir.x = k * dir.x;
+            dir.y = dir.y * k;
+            dir.z = k * dir.z;
+            out->x = out->x - dir.x;
+            out->y = out->y - dir.y;
+            out->z = out->z - dir.z;
+        }
+    }
+    list = ped->m_intelligence->m_pedScanner.m_apEntities;
+    for (int i = 0; i < 16; i++) {
+        CEntity* e = list[i];
+        if (!e)
+            continue;
+        CVector* q = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
+        d.x = q->x - out->x;
+        d.y = q->y - out->y;
+        d.z = q->z - out->z;
+        float d2 = d.z * d.z + d.x * d.x + d.y * d.y;
+        float len;
+        if (d2 < 25.0 && Func_60f700(ped, out, e) && !Func_610fd0(ped, out, e, &len)) {
+            CVector dir;
+            dir.x = out->x - p->x;
+            dir.y = out->y - p->y;
+            dir.z = out->z - p->z;
+            dir.Normalise();
+            float k = g_945314 + len;
+            dir.x = k * dir.x;
+            dir.y = dir.y * k;
+            dir.z = k * dir.z;
+            out->x = out->x - dir.x;
+            out->y = out->y - dir.y;
+            out->z = out->z - dir.z;
         }
     }
     CVector step;
@@ -1749,8 +1776,7 @@ void Func_611320(CPed* ped, CVector* target, CVector* out) {
     step.y = step.y * k;
     step.z = k * step.z;
     int n = 1 - (int)(-5.0 / k);
-    for (int i = 0; i < n;) {
-        i++;
+    for (int i = 0; i < n; i++) {
         d.x = p->x - out->x;
         d.y = p->y - out->y;
         d.z = p->z - out->z;

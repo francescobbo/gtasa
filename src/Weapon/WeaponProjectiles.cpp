@@ -1256,6 +1256,20 @@ float gHeatSeekDamp_94d988 = 0.95f; // 0x94d988
 // the projectiles: smoke trails, satchel / grenade settling, remote detonation, rocket thrust and line
 // of sight hits, heat-seeking steering towards the best target (flares count), molotov hits; and the
 // timer for the others (re3 CProjectileInfo::Update)
+// the rocket's line-of-sight test: while the projectile has not hit anything, a blocked line keeps
+// it (the original has this block twice: after the type 0x13 motion and after the type 0x14 steering)
+static __forceinline bool RocketLosClear_76b(CProjectileInfo* r, CPhysical* obj) {
+    if (obj->m_physicalFlags >> 9 & 1)
+        return false;
+    gIgnoredEntity = r->owner;
+    obj->m_flags &= ~1u;
+    bool clear = IsLineOfSightClear(&r->lastPos, EntPos_76d(obj), 1, 1, 1, 1, 0, 0, 0);
+    gIgnoredEntity = 0;
+    obj->m_flags |= 1;
+    obj->m_ignoredCollisionEntity = r->owner;
+    return clear;
+}
+
 // 0x76bc90
 void UpdateProjectiles_76bc90() {
     if (gReplayMode == 1)
@@ -1345,7 +1359,9 @@ void UpdateProjectiles_76bc90() {
                 mv[1] *= q;
                 mv[2] *= q;
             }
-            goto rocketLos;
+            if (RocketLosClear_76b(r, obj))
+                goto store;
+            goto collided;
         } else if (t == 0x3a) {
             obj->m_flags &= ~1u;
             gIgnoredEntity = r->owner;
@@ -1469,17 +1485,9 @@ void UpdateProjectiles_76bc90() {
                 mm->up.y = dir.y;
                 mm->up.z = dir.z;
             }
-        rocketLos:
-            if (!(obj->m_physicalFlags >> 9 & 1)) {
-                gIgnoredEntity = r->owner;
-                obj->m_flags &= ~1u;
-                bool clear = IsLineOfSightClear(&r->lastPos, EntPos_76d(obj), 1, 1, 1, 1, 0, 0, 0);
-                gIgnoredEntity = 0;
-                obj->m_flags |= 1;
-                obj->m_ignoredCollisionEntity = r->owner;
-                if (clear)
-                    goto store;
-            }
+            if (RocketLosClear_76b(r, obj))
+                goto store;
+        collided:
             if ((char)obj->m_numCollidedEntities) {
                 CEntity* hit = obj->m_collidedEntities[0];
                 if (hit && (hit == r->owner || hit->m_modelIndex == 0x159))

@@ -472,6 +472,12 @@ CTask* CTaskComplexSitDownThenIdleThenStandUp::CreateNextSubTask(CPed* ped) {
             return new CTaskSimpleSitIdle(m_durationMs, m_sitOnStep);
         case 0xdd:
             return new CTaskSimpleStandUp(m_sitOnStep);
+        // the original's dispatch table spans 0xcb..0xde: the in-between task types and 0xde
+        // each map to the shared "no next sub task" label (byte table 0x65adec: 4 4 ... 4)
+        case 0xcc: case 0xcd: case 0xce: case 0xcf: case 0xd0: case 0xd1:
+        case 0xd2: case 0xd3: case 0xd4: case 0xd5: case 0xd6: case 0xd7:
+        case 0xd8: case 0xd9: case 0xda: case 0xdb: case 0xde:
+            return 0;
     }
     return 0;
 }

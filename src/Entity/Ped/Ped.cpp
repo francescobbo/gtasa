@@ -798,7 +798,7 @@ void CPed::ClearLookFlag() {
     }
 }
 
-static inline float Heading_600(CPlaceable* p) {
+static __forceinline float Heading_600(CPlaceable* p) {
     return p->m_matrix ? atan2f(-p->m_matrix->up.x, p->m_matrix->up.y) : p->m_placement.heading;
 }
 // the ped onto its seat (driver +0x460, passengers +0x464..+0x46c of the vehicle at +0x58c): the
@@ -877,12 +877,11 @@ void CPed::SetPositionInVehicle() {
             tmp.RotateZ(HALF_PI);
             m *= tmp;
         } else
-            m_fCurrentRotation = ((CPlaceable*)v)->GetHeading();
+            m_fCurrentRotation = Heading_600((CPlaceable*)v); // inlined at 0x600486, not the GetHeading call of the case above
     } else
-        m_fCurrentRotation = Heading_600((CPlaceable*)v);
+        m_fCurrentRotation = ((CPlaceable*)v)->GetHeading(); // a call here (0x60047f is the case above)
     m_fAimingRotation = m_fCurrentRotation;
     SetMatrix_560620(&m);
-    tmp.~CMatrix();
 }
 
 void ClearBlip(unsigned type, int entity); // 0x5a52d0
@@ -1779,7 +1778,7 @@ extern float g_d0d074;                                                          
 extern CVector gAxisX;                                                               // 0x9456dc (1, 0, 0)
 
 static CVector* Pos_6029(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
-static float RandAround_6029(float k, float c) { // in [1 - k c, 1 + k c]
+static __forceinline float RandAround_6029(float k, float c) { // in [1 - k c, 1 + k c]; the original inlines it (9 rand calls at 0x602990)
     float lo = 1.0f - k * c, hi = k * c + 1.0f;
     float r = (float)(rand() / 32767.0);
     return (hi - lo) * r + lo;
@@ -1966,9 +1965,18 @@ void CPed::DoPreRender() {
         float lo = -g_d0d090, hi = g_d0d090;
         float r = (float)(rand() / 32767.0);
         float a = (float)(((hi - lo) * r + lo) * 0.0024999999441206455);
-        static const int bones[] = {0x2a, 0x34, 0x21, 0x17, 0x20, 0x16, 0x2b, 0x35, 0x22, 0x18, 5};
-        for (int k = 0; k < 11; k++)
-            RotateBone_6029(hier, bones[k], &axisZ, a, 2);
+        // the original unrolls these eleven bone rotations (0x6032c7 onward, ten more sites than a loop)
+        RotateBone_6029(hier, 0x2a, &axisZ, a, 2);
+        RotateBone_6029(hier, 0x34, &axisZ, a, 2);
+        RotateBone_6029(hier, 0x21, &axisZ, a, 2);
+        RotateBone_6029(hier, 0x17, &axisZ, a, 2);
+        RotateBone_6029(hier, 0x20, &axisZ, a, 2);
+        RotateBone_6029(hier, 0x16, &axisZ, a, 2);
+        RotateBone_6029(hier, 0x2b, &axisZ, a, 2);
+        RotateBone_6029(hier, 0x35, &axisZ, a, 2);
+        RotateBone_6029(hier, 0x22, &axisZ, a, 2);
+        RotateBone_6029(hier, 0x18, &axisZ, a, 2);
+        RotateBone_6029(hier, 5, &axisZ, a, 2);
     }
     if ((this->m_nPedFlags & 0x8000) && m_nBodypartToRemove == 2 && m_pedState != 0x37 && !(m_nFourthPedFlags & 0x20) && (gFrameCounter & 7) > 3) {
         void* h = GetAnimHierarchyFromSkinClump(m_rwObject);
@@ -2627,7 +2635,7 @@ void CPed::ProcessControl() {
     }
     m_intelligence->ProcessFirst();
     bool standing = m_nPedFlags & 1;
-    if (!standing && 0.25f < m_vecMoveSpeed.z) {
+    if (!standing && m_vecMoveSpeed.z > 0.25f) {
         if (m_playerData)
             m_vecMoveSpeed.z = 0.25f;
         else {

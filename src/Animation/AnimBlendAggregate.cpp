@@ -544,20 +544,6 @@ static void ReadChunk_4de(void* st, AnimFileChunkHeader* hdr, unsigned* size) {
     if (*size & 3)
         *size += 4 - (*size & 3);
 }
-static CAnimBlock* GetBlock_4de(const char* name, int count) {
-    CAnimBlock* b = CAnimManager::GetAnimationBlock(name);
-    if (!b) {
-        b = &gAnimBlocks[g_bc6128++];
-        strncpy(b->name, name, 0x10);
-        b->numAnims = count;
-        b->firstAnimIdx = gNumAnimations;
-        b->groupId = FindAnimGroup_4ddaf0(b->name);
-    } else if (!b->numAnims) {
-        b->numAnims = count;
-        b->firstAnimIdx = gNumAnimations;
-    }
-    return b;
-}
 // an IFP file (ANP2 / ANP3, or the old ANPK chunks) into its anim block; uncompressed names (0x20
 // apart, empty-terminated) stay uncompressed when compress is set
 // 0x4dea80
@@ -571,7 +557,18 @@ void LoadAnimFile(void* st, bool compress, const char* uncompressed) {
         int count;
         RwStreamRead((RwStream *)st, name, 0x18);
         RwStreamRead((RwStream *)st, &count, 4);
-        CAnimBlock* b = GetBlock_4de(name, count);
+        // the block lookup is written out at both call sites in the original (each helper is called twice)
+        CAnimBlock* b = CAnimManager::GetAnimationBlock(name);
+        if (!b) {
+            b = &gAnimBlocks[g_bc6128++];
+            strncpy(b->name, name, 0x10);
+            b->numAnims = count;
+            b->firstAnimIdx = gNumAnimations;
+            b->groupId = FindAnimGroup_4ddaf0(b->name);
+        } else if (!b->numAnims) {
+            b->numAnims = count;
+            b->firstAnimIdx = gNumAnimations;
+        }
         next = b->firstAnimIdx;
         b->isLoaded = 1;
         int blockIdx = (int)(b - gAnimBlocks);
@@ -643,7 +640,17 @@ void LoadAnimFile(void* st, bool compress, const char* uncompressed) {
         char buf[0x1d0];
         ReadChunk_4de(st, &hdr, &size); // INFO
         RwStreamRead((RwStream *)st, buf, size);
-        CAnimBlock* b = GetBlock_4de(buf + 4, *(int*)buf);
+        CAnimBlock* b = CAnimManager::GetAnimationBlock(buf + 4);
+        if (!b) {
+            b = &gAnimBlocks[g_bc6128++];
+            strncpy(b->name, buf + 4, 0x10);
+            b->numAnims = *(int*)buf;
+            b->firstAnimIdx = gNumAnimations;
+            b->groupId = FindAnimGroup_4ddaf0(b->name);
+        } else if (!b->numAnims) {
+            b->numAnims = *(int*)buf;
+            b->firstAnimIdx = gNumAnimations;
+        }
         next = b->firstAnimIdx;
         b->isLoaded = 1;
         int blockIdx = (int)(b - gAnimBlocks);
@@ -2197,84 +2204,13 @@ void UpdateClumpAnim(RwObject* clump, float ts, bool onScreen) {
     RwFrameUpdateObjects(((RpClump*)clump)->object.parent);
 }
 
-// ---- root-motion variants (0x4dc060, 0x4dc5c0, 0x4dc890; they take the node list in eax in the
-// original, static here) sharing one blending core
-// xyOnly: only x / y move the root (x only with assoc flag 0x80, none with 0x2000); else all axes
-static void RootSums_4dc(CAnimBlendNode** nodes, CRootSums* s, bool xyOnly, bool skip400, bool compressed = false) {
-    float partial = PartialBlend_4db(nodes, skip400);
-    for (int i = 0; i < 3; i++)
-        s->start[i] = s->cur[i] = s->end[i] = s->tr[i] = 0.0f;
-    s->acc.x = s->acc.y = s->acc.z = s->acc.w = 0.0f;
-    s->looped = false;
-    CAnimBlendNode** p = nodes + 1;
-    do {
-        CAnimBlendNode* n = *p;
-        if (n->seq && (n->seq->flags & 2) && !(xyOnly && (n->assoc->flags & 0x2000)) && (n->assoc->flags & 0x40)) {
-            float t[3];
-            if (compressed)
-                n->GetCurrentTranslationCompressed(t, 1.0f - partial);
-            else
-                n->GetCurrentTranslation(t, 1.0f - partial);
-            if (xyOnly) {
-                s->start[1] += t[1];
-                if (n->assoc->flags & 0x80)
-                    s->start[0] += t[0];
-            } else
-                for (int i = 0; i < 3; i++)
-                    s->start[i] += t[i];
-        }
-    } while (*++p);
-    p = nodes + 1;
-    do {
-        CAnimBlendNode* n = *p;
-        if (n->seq) {
-            float t[3];
-            CQuaternion q;
-            float w = 1.0f - partial;
-            bool l = compressed ? n->UpdateCompressed(t, &q, w) : n->Update(t, &q, w);
-            s->acc.x += q.x;
-            s->acc.y += q.y;
-            s->acc.z += q.z;
-            s->acc.w += q.w;
-            if ((n->seq->flags & 2) && !(xyOnly && (n->assoc->flags & 0x2000))) {
-                for (int i = 0; i < 3; i++)
-                    s->tr[i] += t[i];
-                if (n->assoc->flags & 0x40) {
-                    s->looped |= l;
-                    if (xyOnly) {
-                        s->cur[1] += t[1];
-                        if (n->assoc->flags & 0x80)
-                            s->cur[0] += t[0];
-                    } else
-                        for (int i = 0; i < 3; i++)
-                            s->cur[i] += t[i];
-                    if (l) {
-                        if (compressed)
-                            n->GetEndTranslationCompressed(t, w);
-                        else
-                            n->GetEndTranslation(t, w);
-                        if (xyOnly) {
-                            s->end[1] += t[1];
-                            if (n->assoc->flags & 0x80)
-                                s->end[0] += t[0];
-                        } else
-                            for (int i = 0; i < 3; i++)
-                                s->end[i] += t[i];
-                    }
-                }
-            }
-        }
-        *p = n + 1;
-    } while (*++p);
-}
-static void RootDelta_4dc(CRootSums* s, int axes) {
-    float* d = gCurrentClumpData->pedPosition;
-    for (int i = 0; i < axes; i++) {
-        d[i] = s->cur[i] - s->start[i];
-        if (s->looped)
-            d[i] += s->end[i];
-    }
-}
+// ---- root-motion variants (0x4dc060, 0x4dc5c0, 0x4dc890, 0x4dcb70; they take the node list in eax
+// in the original, static here). Each has its own copy of the two-pass blend/translation sum below,
+// as the original does: all three axes move the root, except in 0x4dc5c0, which moves x / y only
+// (x only with assoc flag 0x80; flag 0x2000 excludes a node there), and 0x4dcb70, which sums the
+// compressed key frames.
+
+
 // the non-skinned frame's matrix: identity, then the rotation from the quaternion
 static void SetMatrixRotation_4dc(RwMatrix* m, CQuaternion* q) {
     m->flags |= 0x20003;
@@ -2291,14 +2227,62 @@ static void SetMatrixRotation_4dc(RwMatrix* m, CQuaternion* q) {
 static void FrameUpdateRoot3_4dc060(CAnimBlendNode** nodes, CAnimBlendFrameData* frame) {
     CInterpFrame* out = (CInterpFrame*)frame->frame;
     CRootSums s;
-    RootSums_4dc(nodes, &s, false, true);
+    float partial = PartialBlend_4db(nodes, true);
+    for (int i = 0; i < 3; i++)
+        s.start[i] = s.cur[i] = s.end[i] = s.tr[i] = 0.0f;
+    s.acc.x = s.acc.y = s.acc.z = s.acc.w = 0.0f;
+    s.looped = false;
+    CAnimBlendNode** p = nodes + 1;
+    do {
+        CAnimBlendNode* n = *p;
+        if (n->seq && (n->seq->flags & 2) && (n->assoc->flags & 0x40)) {
+            float t[3];
+            n->GetCurrentTranslation(t, 1.0f - partial);
+            for (int i = 0; i < 3; i++)
+                s.start[i] += t[i];
+        }
+    } while (*++p);
+    p = nodes + 1;
+    do {
+        CAnimBlendNode* n = *p;
+        if (n->seq) {
+            float t[3];
+            CQuaternion q;
+            float w = 1.0f - partial;
+            bool l = n->Update(t, &q, w);
+            s.acc.x += q.x;
+            s.acc.y += q.y;
+            s.acc.z += q.z;
+            s.acc.w += q.w;
+            if (n->seq->flags & 2) {
+                for (int i = 0; i < 3; i++)
+                    s.tr[i] += t[i];
+                if (n->assoc->flags & 0x40) {
+                    s.looped |= l;
+                    for (int i = 0; i < 3; i++)
+                        s.cur[i] += t[i];
+                    if (l) {
+                        n->GetEndTranslation(t, w);
+                        for (int i = 0; i < 3; i++)
+                            s.end[i] += t[i];
+                    }
+                }
+            }
+        }
+        *p = n + 1;
+    } while (*++p);
     if (!(frame->flags & 2)) {
         s.acc.Normalise();
         out->q = s.acc;
     }
     if (frame->flags & 4)
         return;
-    RootDelta_4dc(&s, 3);
+    float* d = gCurrentClumpData->pedPosition;
+    for (int i = 0; i < 3; i++) {
+        d[i] = s.cur[i] - s.start[i];
+        if (s.looped)
+            d[i] += s.end[i];
+    }
     for (int i = 0; i < 3; i++)
         out->pos[i] = s.tr[i] - s.cur[i] + frame->pos[i];
 }
@@ -2310,11 +2294,62 @@ static void FrameUpdateRootMatrix_4dc5c0(CAnimBlendNode** nodes, CAnimBlendFrame
     RwFrame* fr = (RwFrame*)frame->frame;
     float* m = &fr->modelling.right.x;
     CRootSums s;
-    RootSums_4dc(nodes, &s, true, false);
+    float partial = PartialBlend_4db(nodes, false);
+    for (int i = 0; i < 3; i++)
+        s.start[i] = s.cur[i] = s.end[i] = s.tr[i] = 0.0f;
+    s.acc.x = s.acc.y = s.acc.z = s.acc.w = 0.0f;
+    s.looped = false;
+    CAnimBlendNode** p = nodes + 1;
+    do {
+        CAnimBlendNode* n = *p;
+        if (n->seq && (n->seq->flags & 2) && !(n->assoc->flags & 0x2000) && (n->assoc->flags & 0x40)) {
+            float t[3];
+            n->GetCurrentTranslation(t, 1.0f - partial);
+            s.start[1] += t[1];
+            if (n->assoc->flags & 0x80)
+                s.start[0] += t[0];
+        }
+    } while (*++p);
+    p = nodes + 1;
+    do {
+        CAnimBlendNode* n = *p;
+        if (n->seq) {
+            float t[3];
+            CQuaternion q;
+            float w = 1.0f - partial;
+            bool l = n->Update(t, &q, w);
+            s.acc.x += q.x;
+            s.acc.y += q.y;
+            s.acc.z += q.z;
+            s.acc.w += q.w;
+            if ((n->seq->flags & 2) && !(n->assoc->flags & 0x2000)) {
+                for (int i = 0; i < 3; i++)
+                    s.tr[i] += t[i];
+                if (n->assoc->flags & 0x40) {
+                    s.looped |= l;
+                    s.cur[1] += t[1];
+                    if (n->assoc->flags & 0x80)
+                        s.cur[0] += t[0];
+                    if (l) {
+                        n->GetEndTranslation(t, w);
+                        s.end[1] += t[1];
+                        if (n->assoc->flags & 0x80)
+                            s.end[0] += t[0];
+                    }
+                }
+            }
+        }
+        *p = n + 1;
+    } while (*++p);
     if (!(frame->flags & 2))
         SetMatrixRotation_4dc(&fr->modelling, &s.acc);
     if (!(frame->flags & 4)) {
-        RootDelta_4dc(&s, 2);
+        float* d = gCurrentClumpData->pedPosition;
+        for (int i = 0; i < 2; i++) {
+            d[i] = s.cur[i] - s.start[i];
+            if (s.looped)
+                d[i] += s.end[i];
+        }
         m[12] = s.tr[0] - s.cur[0];
         m[13] = s.tr[1] - s.cur[1];
         m[14] = s.tr[2];
@@ -2328,11 +2363,59 @@ static void FrameUpdateRootMatrix3_4dc890(CAnimBlendNode** nodes, CAnimBlendFram
     RwFrame* fr = (RwFrame*)frame->frame;
     float* m = &fr->modelling.right.x;
     CRootSums s;
-    RootSums_4dc(nodes, &s, false, false);
+    float partial = PartialBlend_4db(nodes, false);
+    for (int i = 0; i < 3; i++)
+        s.start[i] = s.cur[i] = s.end[i] = s.tr[i] = 0.0f;
+    s.acc.x = s.acc.y = s.acc.z = s.acc.w = 0.0f;
+    s.looped = false;
+    CAnimBlendNode** p = nodes + 1;
+    do {
+        CAnimBlendNode* n = *p;
+        if (n->seq && (n->seq->flags & 2) && (n->assoc->flags & 0x40)) {
+            float t[3];
+            n->GetCurrentTranslation(t, 1.0f - partial);
+            for (int i = 0; i < 3; i++)
+                s.start[i] += t[i];
+        }
+    } while (*++p);
+    p = nodes + 1;
+    do {
+        CAnimBlendNode* n = *p;
+        if (n->seq) {
+            float t[3];
+            CQuaternion q;
+            float w = 1.0f - partial;
+            bool l = n->Update(t, &q, w);
+            s.acc.x += q.x;
+            s.acc.y += q.y;
+            s.acc.z += q.z;
+            s.acc.w += q.w;
+            if (n->seq->flags & 2) {
+                for (int i = 0; i < 3; i++)
+                    s.tr[i] += t[i];
+                if (n->assoc->flags & 0x40) {
+                    s.looped |= l;
+                    for (int i = 0; i < 3; i++)
+                        s.cur[i] += t[i];
+                    if (l) {
+                        n->GetEndTranslation(t, w);
+                        for (int i = 0; i < 3; i++)
+                            s.end[i] += t[i];
+                    }
+                }
+            }
+        }
+        *p = n + 1;
+    } while (*++p);
     if (!(frame->flags & 2))
         SetMatrixRotation_4dc(&fr->modelling, &s.acc);
     if (!(frame->flags & 4)) {
-        RootDelta_4dc(&s, 3);
+        float* d = gCurrentClumpData->pedPosition;
+        for (int i = 0; i < 3; i++) {
+            d[i] = s.cur[i] - s.start[i];
+            if (s.looped)
+                d[i] += s.end[i];
+        }
         for (int i = 0; i < 3; i++)
             m[12 + i] = s.tr[i] - s.cur[i] + frame->pos[i];
     }
@@ -2407,11 +2490,59 @@ static void FrameUpdateRootMatrixCompressed_4dcb70(CAnimBlendNode** nodes, CAnim
     RwFrame* fr = (RwFrame*)frame->frame;
     float* m = &fr->modelling.right.x;
     CRootSums s;
-    RootSums_4dc(nodes, &s, false, false, true);
+    float partial = PartialBlend_4db(nodes, false);
+    for (int i = 0; i < 3; i++)
+        s.start[i] = s.cur[i] = s.end[i] = s.tr[i] = 0.0f;
+    s.acc.x = s.acc.y = s.acc.z = s.acc.w = 0.0f;
+    s.looped = false;
+    CAnimBlendNode** p = nodes + 1;
+    do {
+        CAnimBlendNode* n = *p;
+        if (n->seq && (n->seq->flags & 2) && (n->assoc->flags & 0x40)) {
+            float t[3];
+            n->GetCurrentTranslationCompressed(t, 1.0f - partial);
+            for (int i = 0; i < 3; i++)
+                s.start[i] += t[i];
+        }
+    } while (*++p);
+    p = nodes + 1;
+    do {
+        CAnimBlendNode* n = *p;
+        if (n->seq) {
+            float t[3];
+            CQuaternion q;
+            float w = 1.0f - partial;
+            bool l = n->UpdateCompressed(t, &q, w);
+            s.acc.x += q.x;
+            s.acc.y += q.y;
+            s.acc.z += q.z;
+            s.acc.w += q.w;
+            if (n->seq->flags & 2) {
+                for (int i = 0; i < 3; i++)
+                    s.tr[i] += t[i];
+                if (n->assoc->flags & 0x40) {
+                    s.looped |= l;
+                    for (int i = 0; i < 3; i++)
+                        s.cur[i] += t[i];
+                    if (l) {
+                        n->GetEndTranslationCompressed(t, w);
+                        for (int i = 0; i < 3; i++)
+                            s.end[i] += t[i];
+                    }
+                }
+            }
+        }
+        *p = n + 1;
+    } while (*++p);
     if (!(frame->flags & 2))
         SetMatrixRotation_4dc(&fr->modelling, &s.acc);
     if (!(frame->flags & 4)) {
-        RootDelta_4dc(&s, 3);
+        float* d = gCurrentClumpData->pedPosition;
+        for (int i = 0; i < 3; i++) {
+            d[i] = s.cur[i] - s.start[i];
+            if (s.looped)
+                d[i] += s.end[i];
+        }
         for (int i = 0; i < 3; i++)
             m[12 + i] = s.tr[i] - s.cur[i] + frame->pos[i];
     }

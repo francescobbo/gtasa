@@ -193,6 +193,8 @@ int Func_5bbd20(int slot) {
     }
 }
 
+// noinline: 0x5bcc10 calls it at all three sites (0x5bc??? x3); MSVC inlines one copy otherwise
+__declspec(noinline) int Func_5bbdc0(int a0);
 // 0x5bbdc0
 int Func_5bbdc0(int a0) {
     switch (a0) {
@@ -1132,23 +1134,32 @@ void Func_5bebe0(void* txd, unsigned* keys, float wNormal, float wFat, float wMu
     RwTexture* c = Func_5beb10(0, feetSlot, keys[13], &s4);
     RwTextureSetName(c, gClothesTexNames_943678[4]);
     RwTexDictionaryAddTexture((RwTexDictionary *)txd, c);
-    static const int order[4] = {5, 6, 7, 8}; // gClothesTexNames_943678 indices of necklace, watch, glasses, hat
-    int* from = &s4;
-    int* to = &s8;
-    for (int i = 0; i < 4; i++) {
-        c = Func_5beb10(0, *from, keys[14 + i], to);
-        if (c) {
-            RwTextureSetName(c, gClothesTexNames_943678[order[i]]);
-            RwTexDictionaryAddTexture((RwTexDictionary *)txd, c);
-        }
-        int* x = from;
-        from = to;
-        to = x;
+    // four accessory textures, unrolled in the original (pairs at 0x5bf11d, 0x5bf14c, 0x5bf17f, 0x5bf1b2):
+    // the source slot alternates between s4 and s8
+    c = Func_5beb10(0, s4, keys[14], &s8);
+    if (c) {
+        RwTextureSetName(c, gClothesTexNames_943678[5]);
+        RwTexDictionaryAddTexture((RwTexDictionary *)txd, c);
     }
-    if (*from != -1) {
+    c = Func_5beb10(0, s8, keys[15], &s4);
+    if (c) {
+        RwTextureSetName(c, gClothesTexNames_943678[6]);
+        RwTexDictionaryAddTexture((RwTexDictionary *)txd, c);
+    }
+    c = Func_5beb10(0, s4, keys[16], &s8);
+    if (c) {
+        RwTextureSetName(c, gClothesTexNames_943678[7]);
+        RwTexDictionaryAddTexture((RwTexDictionary *)txd, c);
+    }
+    c = Func_5beb10(0, s8, keys[17], &s4);
+    if (c) {
+        RwTextureSetName(c, gClothesTexNames_943678[8]);
+        RwTexDictionaryAddTexture((RwTexDictionary *)txd, c);
+    }
+    if (s4 != -1) {
         LoadAllRequestedModels_40fc00(true);
-        RwTexture* last = CopyTexture_5be1e0((RwTexture*)GetFirstTexture(Txd_5be(*from)));
-        RemoveModel_408cd0(*from + 20000);
+        RwTexture* last = CopyTexture_5be1e0((RwTexture*)GetFirstTexture(Txd_5be(s4)));
+        RemoveModel_408cd0(s4 + 20000);
         RwTextureSetName(last, gClothesTexNames_943678[9]);
         RwTexDictionaryAddTexture((RwTexDictionary *)txd, last);
     }

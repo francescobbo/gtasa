@@ -1315,11 +1315,16 @@ CTask* CTaskComplexSeekEntityXYOffset::CreateNextSubTask(CPed* p) {
                 flags |= 4;
                 return 0;
             }
-            if (radius3 != 0.0f && !(radius3 * radius3 < d2)) {
+            if (radius3 != 0.0f) {
+                if (!(radius3 * radius3 < d2)) {
+                    calc.Compute(ped, entity, &pt);
+                    CTaskComplexGoToPointAndStandStill* t = new CTaskComplexGoToPointAndStandStill(moveState, &pt, radius, radius2, 0, 0);
+                    t->m_bTrackingEntity = (flags >> 3) & 1;
+                    return t;
+                }
+                // the far case repeats the last return (two FollowNodeRoute sites, as in CreateFirstSubTask)
                 calc.Compute(ped, entity, &pt);
-                CTaskComplexGoToPointAndStandStill* t = new CTaskComplexGoToPointAndStandStill(moveState, &pt, radius, radius2, 0, 0);
-                t->m_bTrackingEntity = (flags >> 3) & 1;
-                return t;
+                return new CTaskComplexFollowNodeRoute(moveState, &pt, radius, radius2, field_24, 0, -1, 1);
             }
             calc.Compute(ped, entity, &pt);
             return new CTaskComplexFollowNodeRoute(moveState, &pt, radius, radius2, field_24, 0, -1, 1);
@@ -1358,14 +1363,22 @@ CTask* CTaskComplexSeekEntityXYOffset::CreateFirstSubTask(CPed* p) {
         ped->SetMoveState(1);
         return CreateSubTask(0xf4, ped);
     }
-    if (radius3 != 0.0f && d2 <= radius3 * radius3) {
-        calc.Compute(ped, entity, &pt);
-        CTaskComplexGoToPointAndStandStill* t = new CTaskComplexGoToPointAndStandStill(moveState, &pt, radius, radius2, 0, 0);
-        t->m_bTrackingEntity = (flags >> 3) & 1;
-        return t;
+    if (radius3 != 0.0f) {
+        // its own vector: the original's far / near sites use one slot (-0x18) and the last return another (-0x30)
+        CVector nearPt;
+        if (d2 <= radius3 * radius3) {
+            calc.Compute(ped, entity, &nearPt);
+            CTaskComplexGoToPointAndStandStill* t = new CTaskComplexGoToPointAndStandStill(moveState, &nearPt, radius, radius2, 0, 0);
+            t->m_bTrackingEntity = (flags >> 3) & 1;
+            return t;
+        }
+        // the far case writes the same return again (two FollowNodeRoute sites: 0x68e95d and 0x68ea5b)
+        calc.Compute(ped, entity, &nearPt);
+        return new CTaskComplexFollowNodeRoute(moveState, &nearPt, radius, radius2, field_24, 0, -1, 1);
     }
-    calc.Compute(ped, entity, &pt);
-    return new CTaskComplexFollowNodeRoute(moveState, &pt, radius, radius2, field_24, 0, -1, 1);
+    CVector farPt;
+    calc.Compute(ped, entity, &farPt);
+    return new CTaskComplexFollowNodeRoute(moveState, &farPt, radius, radius2, field_24, 0, -1, 1);
 }
 
 // keep seeking: retarget the go-to subtask every retargetTime ms, stop at the time limit; group

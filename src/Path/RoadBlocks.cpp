@@ -435,6 +435,10 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
 
 // 0x467280
 void GenerateRoadBlocks() {
+    // sic: the original declares two CMatrix locals that nothing reads: they are constructed at entry
+    // (m_attached / m_ownsAttached cleared) and destroyed at exit (two calls to 0x5b1130 under the SEH
+    // frame, i.e. the frame's two 0x48-byte objects at ebp-0x2c4 and ebp-0x27c).
+    CMatrix unusedMatrix1, unusedMatrix2;
     if (!FindPlayerWanted(-1)->m_ChanceOnRoadBlock || !FindPlayerVehicle(-1, false))
         gRoadBlocksActive = 0;
     else {
@@ -444,7 +448,7 @@ void GenerateRoadBlocks() {
         int hi = (int)((gFrameCounter & 0xf) * 0x145 + 0x145) / 16;
         gRoadBlocksActive = 1;
         for (int i = lo; i < (gNumRoadBlockNodes_abaf20 < hi ? gNumRoadBlockNodes_abaf20 : hi); i++) {
-            unsigned addr = gRoadBlockNodes[i].m_wAreaId | (gRoadBlockNodes[i].m_wNodeId << 16);
+            unsigned addr = gRoadBlockNodes[i].Raw();
             CPathNode* base = gPaths.m_pPathNodes[addr & 0xffff];
             if (!base)
                 continue;
@@ -487,7 +491,7 @@ void GenerateRoadBlocks() {
                 }
                 int j;
                 for (j = 0; j < gNumRoadBlockNodes_abaf20; j++) {
-                    unsigned addr2 = gRoadBlockNodes[j].m_wAreaId | (gRoadBlockNodes[j].m_wNodeId << 16);
+                    unsigned addr2 = gRoadBlockNodes[j].Raw();
                     if (i == j || gRoadBlockDone[j] || !gPaths.m_pPathNodes[addr2 & 0xffff])
                         continue;
                     CPathNode* other = gPaths.m_pPathNodes[addr2 & 0xffff] + (addr2 >> 16);

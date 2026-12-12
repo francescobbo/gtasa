@@ -381,7 +381,7 @@ bool CBike::IsRoomForPedToLeaveCar(int a0, int a1) { return true; }
 float CBike::FindWheelWidth(int a0) { return 0.15f; }
 
 
-CVector GetBikeFramePosition(RwFrame* frame, RwFrame* root) {
+__forceinline CVector GetBikeFramePosition(RwFrame* frame, RwFrame* root) {
     float matrix[16];
     memcpy(matrix, &frame->modelling, sizeof(matrix));
     for (RwFrame* parent = (RwFrame*)frame->object[1]; parent && parent != root; parent = (RwFrame*)parent->object[1])
@@ -403,10 +403,30 @@ void CBike::SetupSuspensionLines() {
     bool buildLines = lines[0].start.z == 99999.99f;
     for (int i = 0; i < 4; ++i) {
         int wheel = i / 2;
-        float wheelSize = ((CVehicleModelInfo*)model)->Func_6ce0b0(wheel == 0); // 0x6ce0b0: front for wheel 0, rear otherwise
         CVector point;
         if (buildLines) {
-            RwFrame* frame = m_aBikeNodes[4 + wheel];
+            RwFrame* frame;
+            float wheelSize;
+            // The original keeps one case per line (i), each with its own wheel-size call (0x6e72dd, 0x6e7304,
+            // 0x6e731e); the last two cases share the call tail, which the compiler merged.
+            switch (i) {
+            case 0:
+                frame = m_aBikeNodes[4];
+                wheelSize = ((CVehicleModelInfo*)model)->Func_6ce0b0(true) * 0.25;
+                break;
+            case 1:
+                frame = m_aBikeNodes[4];
+                wheelSize = ((CVehicleModelInfo*)model)->Func_6ce0b0(true) * -0.25;
+                break;
+            case 2:
+                frame = m_aBikeNodes[5];
+                wheelSize = ((CVehicleModelInfo*)model)->Func_6ce0b0(false) * 0.25;
+                break;
+            default:
+                frame = m_aBikeNodes[5];
+                wheelSize = ((CVehicleModelInfo*)model)->Func_6ce0b0(false) * -0.25;
+                break;
+            }
             point = GetBikeFramePosition(frame, root);
             if (!(i & 1))
                 m_aWheelOrigHeights[wheel] = point.z;
@@ -421,7 +441,7 @@ void CBike::SetupSuspensionLines() {
                 }
                 this->m_fSwingArmLength = length;
             }
-            point.y += wheelSize * (i & 1 ? -0.25f : 0.25f);
+            point.y += wheelSize;
         } else {
             point.x = lines[i].start.x;
             point.y = lines[i].start.y;
@@ -430,7 +450,9 @@ void CBike::SetupSuspensionLines() {
         float upper = handling->m_fSuspensionUpperLimit;
         point.z += upper;
         lines[i].start = point;
-        point.z = (float)((handling->m_fSuspensionLowerLimit - upper) - wheelSize * 0.5 + point.z);
+        // the lower end uses the model's wheel size again (0x6e7488 / 0x6e7490), not the scaled one above
+        point.z = (float)((handling->m_fSuspensionLowerLimit - upper) -
+                          (&((CVehicleModelInfo*)model)->m_fWheelSizeFront)[wheel] * 0.5 + point.z);
         lines[i].end = point;
         m_springLength[i] = upper - handling->m_fSuspensionLowerLimit;
         m_lineLength[i] = lines[i].start.z - lines[i].end.z;
@@ -451,7 +473,11 @@ void CBike::SetupSuspensionLines() {
                             col->m_vecMin.y * col->m_vecMin.y);
     float maxLength = sqrtf(col->m_vecMax.y * col->m_vecMax.y + col->m_vecMax.x * col->m_vecMax.x +
                             col->m_vecMax.z * col->m_vecMax.z);
-    float radius = minLength > maxLength ? minLength : maxLength;
+    // the false arm recomputes the square root (0x6e768c): the original wrote the expression in both arms
+    float radius = minLength > maxLength
+                       ? minLength
+                       : sqrtf(col->m_vecMax.x * col->m_vecMax.x + col->m_vecMax.y * col->m_vecMax.y +
+                               col->m_vecMax.z * col->m_vecMax.z);
     if (col->m_boundSphere.m_radius < radius)
         col->m_boundSphere.m_radius = radius;
     if ((handling->m_nModelFlags & 0x40000000) && firstSetup) {

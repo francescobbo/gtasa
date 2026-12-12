@@ -1,0 +1,505 @@
+# Next 500: ranked work queue, 2026-12-12.
+# P0 plan flagships; P1 runs with a call difference (MISSING first); P2 runs, no call difference; P3 small near-misses.
+# Excludes every behaviour-ok entry in docs/verified-functions.tsv.
+# call_diff is from tools/calldiff.py after the 12-12 self-call and jump-table fixes.
+rank	tier	addr	function	size	pct	phase	system	call_diff	flags	source_file	why
+1	P0	0x468fa0	?CollectParameters@CRunningScript@@QAEXF@Z	332	27.4	load	Script		flagship	src/Scripts/RunningScript.cpp	script core: CollectParameters
+2	P0	0x4692e0	?StoreParameters@CRunningScript@@QAEXF@Z	328	31.1	load	Script		flagship	src/Scripts/RunningScript.cpp	script core: StoreParameters
+3	P0	0x4696d0	?GetPointerToScriptVariable@CRunningScript@@QAEPAHH@Z	462	23.4	load	Script	MISSING	flagship,MISSING	src/Scripts/RunningScript.cpp	script core: GetPointerToScriptVariable
+4	P0	0x468c50	?ReadTextLabel@CRunningScript@@QAEXPADE@Z	780	21.4	load	Script	COUNT	flagship,COUNT	src/Scripts/RunningScript.cpp	script core: ReadTextLabel
+5	P0	0x469150	?PeekIntParam@CRunningScript@@QAEHXZ	392	27.6	load	Script		flagship	src/Scripts/RunningScript.cpp	script core: PeekIntParam
+6	P0	0x469450	?ReadParametersForNewScript@CRunningScript@@QAEXPAU1@@Z	336	30.1	load	Script		flagship	src/Scripts/RunningScript.cpp	script core: ReadParametersForNewScript
+7	P0	0x46ad60	?GivePedScriptedTask@CRunningScript@@QAEXHPAXH@Z	524	34.4	game	Script		flagship,game	src/Scripts/RunningScript.cpp	script core: GivePedScriptedTask
+8	P0	0x46af70	?ProcessCommands0To99@CRunningScript@@QAEDH@Z	2284	24.4	load	Script	COUNT	flagship,COUNT	src/Scripts/ScriptCommands.cpp	dispatcher 0-99
+9	P0	0x46bcf0	?ProcessCommands100To199@CRunningScript@@QAEDH@Z	4471	32.3	load	Script	COUNT	flagship,COUNT	src/Scripts/ScriptCommands.cpp	dispatcher 100-199
+10	P0	0x46e2f0	?ProcessCommands200To299@CRunningScript@@QAEDH@Z	2812	35.9	load	Script	COUNT	flagship,COUNT	src/Scripts/ScriptCommands.cpp	dispatcher 200-299
+11	P0	0x47f470	?ProcessCommands2600To2699@CRunningScript@@QAEDH@Z	2668	35.4	game	Script	COUNT	flagship,COUNT,game	src/Scripts/TheScripts.cpp	dispatcher 2600-2699
+12	P0	0x62c1a0	?ProcessControl@CPlayerPed@@UAEXXZ	4026	18.3	load	Ped/Tasks		flagship	src/Entity/Ped/PlayerPedControl.cpp	player: CPlayerPed::ProcessControl
+13	P0	0x6b2610	?ProcessPlayerWeapon@CTaskSimplePlayerOnFoot@@QAEXPAVCPed@@@Z	6132	22.6	load	Ped/Tasks	COUNT	flagship,COUNT	src/Tasks/TaskTypes/TaskSimplePlayerOnFoot.cpp	player: CTaskSimplePlayerOnFoot::ProcessPlayerWeapon
+14	P0	0x605200	?ProcessControl@CPed@@UAEXXZ	2055	21.2	load	Ped/Tasks		flagship	src/Entity/Ped/Ped.cpp	ped core: CPed::ProcessControl
+15	P0	0x669290	?ProcessPed@CTaskSimpleCarDrive@@UAE_NPAVCPed@@@Z	2453	24.7	load	Ped/Tasks		flagship	src/Tasks/TaskTypes/DrivePointRouteAndSeatTasks.cpp	car task: CTaskSimpleCarDrive::ProcessPed
+16	P0	0x665b20	?CreateNextSubTask@CTaskComplexLeaveCar@@UAEPAVCTask@@PAVCPed@@@Z	2388	18.0	game	Ped/Tasks	COUNT	flagship,COUNT,game	src/Tasks/TaskTypes/DragPedFromCarTasks.cpp	car task: CTaskComplexLeaveCar::CreateNextSubTask
+17	P0	0x4cafa0	?ComputePedThreatResponse@CEventHandler@@QAEXPAVCEvent@@PAVCTask@@1@Z	3263	35.8	load	Ped/Tasks	COUNT,UNRESOLVED	flagship,COUNT,UNRESOLVED	src/Events/EventHandler.cpp	event: ComputePedThreatResponse
+18	P0	0x4c6fe0	?ComputePedCollisionWithPedResponse@CEventHandler@@QAEXPAVCEvent@@PAVCTask@@1@Z	3046	21.1	load	Ped/Tasks	COUNT	flagship,COUNT	src/Events/EventHandler.cpp	event: ComputePedCollisionWithPedResponse
+19	P0	0x4ca0b0	?ComputeVehiclePotentialCollisionResponse@CEventHandler@@QAEXPAVCEvent@@PAVCTask@@1@Z	2451	16.9	game	Ped/Tasks	COUNT	flagship,COUNT,game	src/Events/EventHandler.cpp	event: ComputeVehiclePotentialCollisionResponse
+20	P0	0x6dfe40	?ProcessControl@CAutomobile@@UAEXXZ	8265	35.5	load	Vehicle		flagship	src/Entity/Vehicle/Automobile.cpp	vehicle: CAutomobile::ProcessControl
+21	P0	0x71be90	?DoVehicleLights@CVehicle@@QAEXPAVCMatrix@@I@Z	3797	16.9	game	Vehicle	COUNT	flagship,COUNT,game	src/Entity/Vehicle/Vehicle.cpp	vehicle: CVehicle::DoVehicleLights
+22	P0	0x711490	?ProcessBikeWheel@CVehicle@@QAEXPAUCVector@@000HMMMMDPAMPAHHF@Z	1918	25.5	game	Vehicle		flagship,game	src/Entity/Vehicle/Vehicle.cpp	vehicle: CVehicle::ProcessBikeWheel
+23	P0	0x6f0360	?ProcessAI@CBmx@@UAE_NPAH@Z	3084	19.2	game	Vehicle		flagship,game	src/Entity/Vehicle/Bmx.cpp	vehicle: CBmx::ProcessAI
+24	P0	0x708a20	?ProcessControl@CTrain@@UAEXXZ	5507	15.3	game	Vehicle		flagship,game	src/Entity/Vehicle/Train.cpp	vehicle: CTrain::ProcessControl
+25	P0	0x5568e0	?ApplyFrictionBetween@CPhysical@@QAE_NPAVCEntity@@MPAVCColPoint@@@Z	3381	11.2	load	Collision/World		flagship	src/Entity/Physical.cpp	collision: ApplyFrictionBetween
+26	P0	0x559700	?ApplyCollision@CPhysical@@QAE_NPAVCEntity@@PAVCColPoint@@PAM2@Z	6919	9.7	load	Collision/World	COUNT,MISSING	flagship,MISSING,COUNT	src/Entity/Physical.cpp	collision: ApplyCollision
+27	P0	0x583820	?IsLineOfSightClear@@YA_NPAUCVector@@0_N111111@Z	2873	21.7	load	Collision/World	COUNT	flagship,COUNT	src/World/World.cpp	LOS: IsLineOfSightClear
+28	P0	0x584a90	?ProcessLineOfSight@@YA_NPAUCVector@@0PAVCColPoint@@PAPAVCEntity@@_N3333333@Z	3194	21.0	load	Collision/World	COUNT	flagship,COUNT	src/World/World.cpp	LOS: ProcessLineOfSight
+29	P0	0x436da0	?SteerAlongPath_436da0@@YAXPAVCVehicle@@PAM11PAD@Z	3699	15.6	game	Traffic		flagship,game	src/Entity/Vehicle/PathSteering.cpp	traffic: SteerAlongPath
+30	P0	0x4347f0	?AvoidSteeringObstacles@@YAMPAVCPlaceable@@PAVCEntity@@MMM@Z	1302	34.5	game	Traffic		flagship,game	src/Entity/Vehicle/PathSteering.cpp	traffic: AvoidSteeringObstacles
+31	P0	0x43a050	?DriveBikeAI@@YAXPAVCVehicle@@@Z	1756	24.9	game	Traffic		flagship,game	src/Entity/Vehicle/VehicleMissionInputs.cpp	traffic: DriveBikeAI
+32	P0	0x431fb0	?GenerateOneRandomCar_431fb0@@YAXXZ	7229	17.9	load	Traffic	COUNT	flagship,COUNT	src/Entity/Vehicle/CarGeneration.cpp	traffic: GenerateOneRandomCar
+33	P1	0x477b70	?ProcessCommands2000To2099@CRunningScript@@QAEDH@Z	8192	31.7	load	Script	COUNT,MISSING	MISSING,COUNT	src/Scripts/RunningScriptCommands2000.cpp	COUNT, MISSING call difference
+34	P1	0x472860	?ProcessCommands1800To1899@CRunningScript@@QAEDH@Z	7972	30.1	load	Script	COUNT,EXTRA,MISSING	MISSING,EXTRA,COUNT	src/Scripts/RunningScriptCommands1800.cpp	COUNT, EXTRA, MISSING call difference
+35	P1	0x496710	?ProcessCommands1500To1599@CRunningScript@@QAEDH@Z	7634	34.7	load	Script	COUNT,EXTRA,MISSING	MISSING,EXTRA,COUNT	src/Scripts/RunningScriptCommands1500.cpp	COUNT, EXTRA, MISSING call difference
+36	P1	0x4762c0	?ProcessCommands2100To2199@CRunningScript@@QAEDH@Z	6572	32.3	load	Script	COUNT,EXTRA,MISSING,UNRESOLVED	MISSING,EXTRA,COUNT,UNRESOLVED	src/Scripts/RunningScriptCommands2100.cpp	COUNT, EXTRA, MISSING, UNRESOLVED call difference
+37	P1	0x56da80	?Func_56da80@CChain@@QAEXXZ	5880	15.2	load	Other	MISSING	MISSING	src/Core/Chain.cpp	MISSING call difference
+38	P1	0x484e70	?ProcessCommands700To799@CRunningScript@@QAEDH@Z	5348	30.3	load	Script	COUNT,MISSING	MISSING,COUNT	src/Scripts/TheScripts.cpp	COUNT, MISSING call difference
+39	P1	0x632500	?Func_632500@@YA_NMMMM@Z	4669	19.6	load	Ped/Tasks	COUNT,MISSING	MISSING,COUNT	src/Entity/Ped/PedPopulation.cpp	COUNT, MISSING call difference
+40	P1	0x54ac90	?Func_54ac90@CFireMgr@@QAEXXZ	2968	91.3	load	Weapons	MISSING	MISSING	src/Fx/FireUpdate.cpp	MISSING call difference
+41	P1	0x68b4e0	?ControlSubTask@CTaskComplexGangFollower@@UAEPAVCTask@@PAVCPed@@@Z	2492	23.4	load	Ped/Tasks	COUNT,MISSING,UNRESOLVED	MISSING,COUNT,UNRESOLVED	src/Tasks/TaskTypes/TaskComplexGangFollower.cpp	COUNT, MISSING, UNRESOLVED call difference
+42	P1	0x4e9d60	?Service@CAEGlobalWeaponAudioEntity@@QAEXXZ	2424	49.8	load	Weapons	MISSING	MISSING	src/Audio/Entities/AEGlobalWeaponAudioEntity.cpp	MISSING call difference
+43	P1	0x6d2c90	?ProcessCarWheelPair@CAutomobile@@QAEXHHMPAUCVector@@0MMMD@Z	2247	11.0	load	Vehicle	COUNT,MISSING	MISSING,COUNT	src/Entity/Vehicle/Automobile.cpp	COUNT, MISSING call difference
+44	P1	0x43d720	?UpdatePedToPlayerConversations@@YAXXZ	1748	31.7	load	Ped/Tasks	COUNT,MISSING,UNRESOLVED	MISSING,COUNT,UNRESOLVED	src/Entity/Ped/Conversations.cpp	COUNT, MISSING, UNRESOLVED call difference
+45	P1	0x768e40	?UpdateBullets_768e40@@YAXXZ	1716	20.2	load	Weapons	MISSING	MISSING	src/Weapon/WeaponProjectiles.cpp	MISSING call difference
+46	P1	0x6301e0	?AddPed@@YAPAVCPed@@HHPAUCVector@@_N@Z	1588	27.0	load	Ped/Tasks	COUNT,MISSING,UNRESOLVED	MISSING,COUNT,UNRESOLVED	src/Entity/Ped/PedPopulation.cpp	COUNT, MISSING, UNRESOLVED call difference
+47	P1	0x462de0	?RecordThisFrame_462de0@@YAXXZ	1432	33.7	load	World/Path	COUNT,MISSING	MISSING,COUNT	src/World/Replay.cpp	COUNT, MISSING call difference
+48	P1	0x6a8970	?CreateNextSubTask@CTaskComplexInAirAndLand@@UAEPAVCTask@@PAVCPed@@@Z	1239	24.2	load	Ped/Tasks	COUNT,MISSING	MISSING,COUNT	src/Tasks/TaskTypes/TaskInAirAndJump.cpp	COUNT, MISSING call difference
+49	P1	0x76d130	?Func_76d130@@YAXXZ	1065	23.1	load	Weapons	MISSING	MISSING	src/Weapon/WeaponProjectiles.cpp	MISSING call difference
+50	P1	0x5bf730	?Func_5bf730@@YAPAXPAX0PAVCClothes@@PAUCClothesPrev@@H@Z	963	67.0	load	Ped/Tasks	MISSING	MISSING	src/Entity/Ped/Clothes.cpp	MISSING call difference
+51	P1	0x699d60	?LookForChatPartners@CTaskComplexWanderStandard@@QAE_NPAVCPed@@@Z	906	22.5	load	Ped/Tasks	MISSING	MISSING	src/Tasks/TaskTypes/TaskComplexWander.cpp	MISSING call difference
+52	P1	0x42f900	?Func_42f900@@YA_NPAVCVehicle@@IIIDD@Z	890	15.1	load	Traffic	COUNT,MISSING	MISSING,COUNT	src/Entity/Vehicle/CarRoadLinks.cpp	COUNT, MISSING call difference
+53	P1	0x6a7910	?ControlSubTask@CTaskComplexStuckInAir@@UAEPAVCTask@@PAVCPed@@@Z	889	32.5	game	Ped/Tasks	EXTRA,MISSING	MISSING,EXTRA,game	src/Tasks/TaskTypes/TaskInAirAndJump.cpp	EXTRA, MISSING call difference
+54	P1	0x4dc890	?FrameUpdateRootMatrix3_4dc890@@YAXPAPAVCAnimBlendNode@@PAVCAnimBlendFrameData@@@Z	807	8.3	load	Animation	MISSING	MISSING	src/Animation/AnimBlendAggregate.cpp	MISSING call difference
+55	P1	0x4dc060	?FrameUpdateRoot3_4dc060@@YAXPAPAVCAnimBlendNode@@PAVCAnimBlendFrameData@@@Z	773	14.6	load	Animation	MISSING	MISSING	src/Animation/AnimBlendAggregate.cpp	MISSING call difference
+56	P1	0x622e30	?ScanForObjectPotentialCollisionEvents@CObjectPotentialCollisionScanner@@QAEXPAVCPed@@@Z	719	21.1	load	Ped/Tasks	EXTRA,MISSING	MISSING,EXTRA	src/Entity/Ped/PotentialCollisionScanner.cpp	EXTRA, MISSING call difference
+57	P1	0x61cbc0	?Process@CMentalState@@QAEXPAVCPed@@@Z	700	37.9	load	Ped/Tasks	COUNT,EXTRA,MISSING	MISSING,EXTRA,COUNT	src/Entity/Ped/PedIntelligenceCore.cpp	COUNT, EXTRA, MISSING call difference
+58	P1	0x410a70	?ProcessSphereBox@@YA_NPBMPBUCColBox@@PAVCColPoint@@PAM@Z	612	5.2	load	Collision/World	MISSING	MISSING	src/Collision/CollisionTests.cpp	MISSING call difference
+59	P1	0x722bc0	?GetWaterLevelNoWaves_722bc0@@YA_NMMMPAM00@Z	608	15.5	load	Collision/World	MISSING	MISSING	src/World/WaterLevel.cpp	MISSING call difference
+60	P1	0x692f20	?CreateSubTask@CTaskComplexFollowNodeRoute@@QAEPAVCTask@@HPAVCPed@@@Z	596	18.8	load	Ped/Tasks	EXTRA,MISSING	MISSING,EXTRA	src/Tasks/TaskTypes/TaskComplexWander.cpp	EXTRA, MISSING call difference
+61	P1	0x71cff0	??1CVehicle@@UAE@XZ	574	24.0	load	Vehicle	EXTRA,MISSING	MISSING,EXTRA	src/Entity/Vehicle/Vehicle.cpp	EXTRA, MISSING call difference
+62	P1	0x416040	?ProcessLineOfSightColModel2@@YA_NPBMPBVCMatrix@@PBVCColModel@@PAVCColPoint@@PAMDD@Z	531	17.5	load	Collision/World	COUNT,MISSING,UNRESOLVED	MISSING,COUNT,UNRESOLVED	src/Collision/CollisionTests.cpp	COUNT, MISSING, UNRESOLVED call difference
+63	P1	0x65ab80	?CreateNextSubTask@CTaskComplexSitDownThenIdleThenStandUp@@UAEPAVCTask@@PAVCPed@@@Z	520	22.7	game	Ped/Tasks	COUNT,EXTRA,MISSING	MISSING,EXTRA,COUNT,game	src/Tasks/TaskTypes/TaskComplexUseMobilePhone.cpp	COUNT, EXTRA, MISSING call difference
+64	P1	0x666370	?CreateFirstSubTask@CTaskComplexLeaveCar@@UAEPAVCTask@@PAVCPed@@@Z	489	73.8	game	Ped/Tasks	EXTRA,MISSING	MISSING,EXTRA,game	src/Tasks/TaskTypes/DragPedFromCarTasks.cpp	EXTRA, MISSING call difference
+65	P1	0x636750	?LookAt@CIkMgr@@QAEXPBDPAVCPed@@PAVCEntity@@HHPAUCVector@@_NMHHD@Z	480	30.4	load	Other	MISSING,UNRESOLVED	MISSING,UNRESOLVED	src/Ragdoll/IkMgr.cpp	MISSING, UNRESOLVED call difference
+66	P1	0x415e40	?TestLineOfSightColModel@@YA_NPBMPBVCMatrix@@PBVCColModel@@DD@Z	424	18.4	load	Collision/World	MISSING,UNRESOLVED	MISSING,UNRESOLVED	src/Collision/CollisionTests.cpp	MISSING, UNRESOLVED call difference
+67	P1	0x75c8c0	?Func_75c8c0@@YAXXZ	415	18.6	load	Collision/World	MISSING	MISSING	src/World/Weather.cpp	MISSING call difference
+68	P1	0x547ca0	?LoadCollisionModelVer3@@YAXPBDHPAVCColModel@@0@Z	411	4.9	load	Animation	MISSING	MISSING	src/Entity/AnimatedBuilding.cpp	MISSING call difference
+69	P1	0x636940	?Func_636940@CIkMgr@@QAEXPBDHPAVCPed@@PAVCEntity@@HPAUCVector@@MHM@Z	411	27.7	game	Other	EXTRA,MISSING	MISSING,EXTRA,game	src/Ragdoll/IkMgr.cpp	EXTRA, MISSING call difference
+70	P1	0x6d6d70	?ProcessBuoyancy@CAutomobile@@QAEXXZ	325	19.1	load	Vehicle	MISSING,UNRESOLVED	MISSING,UNRESOLVED	src/Entity/Vehicle/Automobile.cpp	MISSING, UNRESOLVED call difference
+71	P1	0x450010	?UpdateGarages_450010@@YAXXZ	301	33.2	load	World/Path	MISSING	MISSING	src/World/Garages.cpp	MISSING call difference
+72	P1	0x6238f0	??1CPedIntelligence@@QAE@XZ	133	57.1	load	Ped/Tasks	EXTRA,MISSING	MISSING,EXTRA	src/Entity/Ped/PedIntelligenceLifetime.cpp	EXTRA, MISSING call difference
+73	P1	0x4925d0	?ProcessCommands1300To1399@CRunningScript@@QAEDH@Z	3825	33.6	load	Script	COUNT,EXTRA	EXTRA,COUNT	src/Scripts/TheScripts.cpp	COUNT, EXTRA call difference
+74	P1	0x5cb4b0	?Func_5cb4b0@@YAXXZ	3272	30.0	load	Script	EXTRA	EXTRA	src/Scripts/Cutscene.cpp	EXTRA call difference
+75	P1	0x620a50	?ScanForCollisionEvents@CCollisionEventScanner@@QAEXPAVCPed@@PAVCEventGroup@@@Z	3204	19.6	load	Ped/Tasks	COUNT,EXTRA	EXTRA,COUNT	src/Entity/Ped/CollisionEventScanner.cpp	COUNT, EXTRA call difference
+76	P1	0x42fcf0	?Func_42fcf0@@YAXPAVCVehicle@@@Z	2578	14.0	load	Traffic	COUNT,EXTRA	EXTRA,COUNT	src/Entity/Vehicle/CarRoadLinks.cpp	COUNT, EXTRA call difference
+77	P1	0x5d2050	?Load2dEffect_5d2050@@YAXPBD@Z	2056	17.9	load	Streaming	EXTRA	EXTRA	src/streaming/FileLoader.cpp	EXTRA call difference
+78	P1	0x6d5000	?ProcessCarOnFireAndExplode@CAutomobile@@QAEXD@Z	1399	73.6	load	Vehicle	EXTRA	EXTRA	src/Entity/Vehicle/Automobile.cpp	EXTRA call difference
+79	P1	0x445230	?UpdateSkip@@YAXXZ	1148	88.7	load	Collision/World	COUNT,EXTRA	EXTRA,COUNT	src/World/GameLogic.cpp	COUNT, EXTRA call difference
+80	P1	0x54d210	?EndFrame@CLoadMonitor@@QAEXXZ	1088	15.2	load	Streaming	EXTRA	EXTRA	src/streaming/LoadMonitor.cpp	EXTRA call difference
+81	P1	0x419e70	?Copy@CColData@@QAEPAV1@PBV1@@Z	1024	12.1	load	Collision/World	COUNT,EXTRA	EXTRA,COUNT	src/Collision/ColModel.cpp	COUNT, EXTRA call difference
+82	P1	0x40d890	?ConvertBufferToObject_40d890@@YA_NPADH@Z	1022	23.0	load	Streaming	COUNT,EXTRA	EXTRA,COUNT	src/streaming/Streaming.cpp	COUNT, EXTRA call difference
+83	P1	0x6c2290	?ProcessPed@CTaskSimpleHoldEntity@@UAE_NPAVCPed@@@Z	1018	14.4	load	Ped/Tasks	COUNT,EXTRA	EXTRA,COUNT	src/Tasks/TaskTypes/TaskSimpleHoldEntity.cpp	COUNT, EXTRA call difference
+84	P1	0x40b630	?StreamGangs@@YAXPAUCVector@@@Z	960	43.4	load	Streaming	COUNT,EXTRA	EXTRA,COUNT	src/streaming/Streaming.cpp	COUNT, EXTRA call difference
+85	P1	0x40b0e0	?StreamZonePeds@@YAXPAUCVector@@@Z	833	28.9	load	Streaming	COUNT,EXTRA	EXTRA,COUNT	src/streaming/Streaming.cpp	COUNT, EXTRA call difference
+86	P1	0x721500	?CalcWaterWaveLighting_721500@@YAXHHMMPAM00PAUCVector@@@Z	703	27.5	game	Collision/World	EXTRA	EXTRA,game	src/World/WaterLevel.cpp	EXTRA call difference
+87	P1	0x604a80	??1CPed@@UAE@XZ	628	36.1	load	Ped/Tasks	EXTRA	EXTRA	src/Entity/Ped/Ped.cpp	EXTRA call difference
+88	P1	0x623150	?Func_623150@CPedAcquaintanceScanner@@QAE_NPAVCPed@@H0@Z	624	28.0	load	Ped/Tasks	COUNT,EXTRA	EXTRA,COUNT	src/Entity/Ped/PedAcquaintanceScanner.cpp	COUNT, EXTRA call difference
+89	P1	0x40be70	?RemoveAllPedModels@@YAXXZ	483	31.5	load	Streaming	EXTRA	EXTRA	src/streaming/Streaming.cpp	EXTRA call difference
+90	P1	0x431910	?Func_431910@@YAXXZ	474	53.4	game	Traffic	EXTRA	EXTRA,game	src/Entity/Vehicle/CarRoadLinks.cpp	EXTRA call difference
+91	P1	0x6184a0	?ProcessPedGroups@@YAXXZ	422	46.7	load	Ped/Tasks	EXTRA	EXTRA	src/Entity/Ped/PedIK.cpp	EXTRA call difference
+92	P1	0x44d860	?ProcessGarageDoorBehaviour@CObject@@QAEXXZ	380	22.9	load	World/Path	EXTRA	EXTRA	src/World/Garages.cpp	EXTRA call difference
+93	P1	0x4317b0	?Func_4317b0_41e@@YADPAVCEntity@@PAUCVector@@HH@Z	339	31.9	game	Traffic	EXTRA	EXTRA,game	src/Entity/Vehicle/CarRoadLinks.cpp	EXTRA call difference
+94	P1	0x4b9dc0	??0CEventPlayerCommandToGroup@@QAE@HPAVCPed@@@Z	92	45.7	load	Ped/Tasks	EXTRA	EXTRA	src/Events/CEventPlayerCommandToGroup.cpp	EXTRA call difference
+95	P1	0x6d8e40	?PreRender@CAutomobile@@UAEXXZ	8487	15.4	game	Vehicle	COUNT	COUNT,game	src/Entity/Vehicle/Automobile.cpp	COUNT call difference
+96	P1	0x4943c0	?ProcessCommands1400To1499@CRunningScript@@QAEDH@Z	8434	29.2	load	Script	COUNT	COUNT	src/Scripts/RunningScriptCommands1400.cpp	COUNT call difference
+97	P1	0x44dfa0	?Update@CGarage@@QAEXH@Z	8080	23.6	load	World/Path	COUNT	COUNT	src/World/Garages.cpp	COUNT call difference
+98	P1	0x49ccb0	?ProcessCommands1700To1799@CRunningScript@@QAEDH@Z	7976	39.3	load	Other	COUNT,UNRESOLVED	COUNT,UNRESOLVED	src/Core/FixedPointCoordSet.cpp	COUNT, UNRESOLVED call difference
+99	P1	0x488f60	?ProcessCommands900To999@CRunningScript@@QAEDH@Z	7336	30.1	load	Script	COUNT	COUNT	src/Scripts/TheScripts.cpp	COUNT call difference
+100	P1	0x4708b0	?ProcessCommands1900To1999@CRunningScript@@QAEDH@Z	6930	32.8	load	Script	COUNT	COUNT	src/Scripts/ScriptBrainsAndTaskHelpers.cpp	COUNT call difference
+101	P1	0x41ea40	?UpdateSimpleBikeAI@@YAXPAVCVehicle@@@Z	6907	19.6	load	Vehicle	COUNT,UNRESOLVED	COUNT,UNRESOLVED	src/Entity/Vehicle/SimpleBikeAI.cpp	COUNT, UNRESOLVED call difference
+102	P1	0x47d870	?ProcessCommands2400To2499@CRunningScript@@QAEDH@Z	6896	37.1	load	Script	COUNT	COUNT	src/Scripts/TheScripts.cpp	COUNT call difference
+103	P1	0x47fef0	?ProcessCommands2500To2599@CRunningScript@@QAEDH@Z	6568	38.7	load	Script	COUNT	COUNT	src/Scripts/TheScripts.cpp	COUNT call difference
+104	P1	0x499ad0	?ProcessCommands1600To1699@CRunningScript@@QAEDH@Z	6466	35.3	load	Script	COUNT,UNRESOLVED	COUNT,UNRESOLVED	src/Scripts/RunningScriptCommands1600.cpp	COUNT, UNRESOLVED call difference
+105	P1	0x47bbc0	?ProcessCommands2300To2399@CRunningScript@@QAEDH@Z	6396	37.9	load	Script	COUNT	COUNT	src/Scripts/TheScripts.cpp	COUNT call difference
+106	P1	0x47a1c0	?ProcessCommands2200To2299@CRunningScript@@QAEDH@Z	6192	34.4	load	Script	COUNT	COUNT	src/Scripts/TheScripts.cpp	COUNT call difference
+107	P1	0x5626e0	?Func_5626e0@CPlayerInfo@@QAEXH@Z	5980	19.9	load	Ped/Tasks	COUNT	COUNT	src/Entity/Ped/PlayerInfo.cpp	COUNT call difference
+108	P1	0x490ef0	?ProcessCommands1200To1299@CRunningScript@@QAEDH@Z	5412	38.3	load	Script	COUNT	COUNT	src/Scripts/TheScripts.cpp	COUNT call difference
+109	P1	0x55c9d0	?ProcessCollisionSector@CPhysical@@QAE_NHH@Z	5340	19.1	load	Collision/World	COUNT	COUNT	src/Entity/Physical.cpp	COUNT call difference
+110	P1	0x578e80	?CalcColoursForPoint@@YAXUCVector@@PAUCColourSet@@@Z	5163	18.7	load	Collision/World	COUNT	COUNT	src/World/TimeCycle.cpp	COUNT call difference
+111	P1	0x45baa0	?Update@CPickup@@QAE_NPAVCPlayerPed@@PAVCVehicle@@H@Z	4565	22.1	load	World/Path	COUNT	COUNT	src/World/Pickups.cpp	COUNT call difference
+112	P1	0x48fc90	?ProcessCommands1100To1199@CRunningScript@@QAEDH@Z	4363	34.5	load	Script	COUNT	COUNT	src/Scripts/TheScripts.cpp	COUNT call difference
+113	P1	0x483770	?ProcessCommands500To599@CRunningScript@@QAEDH@Z	4227	33.5	load	Script	COUNT,UNRESOLVED	COUNT,UNRESOLVED	src/Scripts/TheScripts.cpp	COUNT, UNRESOLVED call difference
+114	P1	0x48ee20	?ProcessCommands1000To1099@CRunningScript@@QAEDH@Z	4176	33.7	load	Script	COUNT	COUNT	src/Scripts/TheScripts.cpp	COUNT call difference
+115	P1	0x6e2e00	?Vfunc66@CAutomobile@@UAE_NPAH@Z	4140	19.2	load	Vehicle	COUNT	COUNT	src/Entity/Vehicle/Automobile.cpp	COUNT call difference
+116	P1	0x481890	?ProcessCommands300To399@CRunningScript@@QAEDH@Z	4073	37.9	load	Script	COUNT	COUNT	src/Scripts/TheScripts.cpp	COUNT call difference
+117	P1	0x4829e0	?ProcessCommands400To499@CRunningScript@@QAEDH@Z	3272	35.0	load	Script	COUNT	COUNT	src/Scripts/TheScripts.cpp	COUNT call difference
+118	P1	0x75f180	?ScanPolygon@@YAXPAMHP6AXHH@Z@Z	3040	19.1	load	Collision/World	COUNT	COUNT	src/World/Weather.cpp	COUNT call difference
+119	P1	0x6ef610	?PreRender@CBmx@@UAEXXZ	2958	16.9	game	Vehicle	COUNT	COUNT,game	src/Entity/Vehicle/Bmx.cpp	COUNT call difference
+120	P1	0x728ae0	?RenderWater@@YAXXZ	2730	36.8	game	Collision/World	COUNT	COUNT,game	src/World/WaterLevel.cpp	COUNT call difference
+121	P1	0x627780	?Func_627780@CPlayerPed@@QAEXXZ	2681	18.5	load	Ped/Tasks	COUNT	COUNT	src/Entity/Ped/PlayerPedControl.cpp	COUNT call difference
+122	P1	0x467280	?GenerateRoadBlocks@@YAXXZ	2295	23.3	load	Ped/Tasks	COUNT	COUNT	src/Path/RoadBlocks.cpp	COUNT call difference
+123	P1	0x6d84f0	?UpdateWheelMatrix@CAutomobile@@QAEXHH@Z	2292	21.2	game	Vehicle	COUNT	COUNT,game	src/Entity/Vehicle/Automobile.cpp	COUNT call difference
+124	P1	0x4dea80	?LoadAnimFile@@YAXPAX_NPBD@Z	2252	22.6	load	Animation	COUNT	COUNT	src/Animation/AnimBlendAggregate.cpp	COUNT call difference
+125	P1	0x6def80	??0CAutomobile@@QAE@HH_N@Z	2208	22.4	load	Vehicle	COUNT	COUNT	src/Entity/Vehicle/Automobile.cpp	COUNT call difference
+126	P1	0x415290	?ProcessSphereTriangle_415290@@YA_NPBMPBDPBUCColTriangle@@1PAVCColPoint@@PAM@Z	2189	8.2	load	Collision/World	COUNT	COUNT	src/Collision/CollisionTests.cpp	COUNT call difference
+127	P1	0x5b9320	?ProcessControl@CObject@@UAEXXZ	2108	37.3	load	Other	COUNT	COUNT	src/Entity/Object/Object.cpp	COUNT call difference
+128	P1	0x718b30	?Func_718b30@CVehicle@@QAEHHHMMPAXPAUCVector@@MHHPADH@Z	2028	18.9	game	Vehicle	COUNT	COUNT,game	src/Entity/Vehicle/Vehicle.cpp	COUNT call difference
+129	P1	0x61a140	?PitchForSlope@CPedIK@@QAEXXZ	1918	25.3	game	Ped/Tasks	COUNT	COUNT,game	src/Entity/Ped/PedIK.cpp	COUNT call difference
+130	P1	0x60ddc0	?Func_60ddc0@@YA_NMPAVCEntity@@PAUCVector@@@Z	1895	16.4	load	Ped/Tasks	COUNT	COUNT	src/Entity/Ped/PedObstacleRouting.cpp	COUNT call difference
+131	P1	0x414c50	?TestSphereTriangle@@YA_NPBMPBUCCompressedVector@@PBUCColTriangle@@PBVCColTrianglePlane@@@Z	1684	8.9	load	Collision/World	COUNT	COUNT	src/Collision/CollisionTests.cpp	COUNT call difference
+132	P1	0x418950	?TestSphereEntity_418950@@YA_NPAX0PAVCEntity@@@Z	1670	19.1	load	Collision/World	COUNT	COUNT	src/Collision/CollisionTests.cpp	COUNT call difference
+133	P1	0x484790	?ProcessCommands600To699@CRunningScript@@QAEDH@Z	1583	39.3	load	Script	COUNT,UNRESOLVED	COUNT,UNRESOLVED	src/Scripts/TheScripts.cpp	COUNT, UNRESOLVED call difference
+134	P1	0x508400	?ProcessDummyStateTransition@CAEVehicleAudioEntity@@QAEXFMPAUtVehicleAudioParams@@@Z	1563	28.5	load	Vehicle	COUNT	COUNT	src/Audio/Entities/AEVehicleAudioEntity.cpp	COUNT call difference
+135	P1	0x69f210	?CreateNextSubTask@CTaskComplexWander@@UAEPAVCTask@@PAVCPed@@@Z	1549	20.3	load	Ped/Tasks	COUNT	COUNT	src/Tasks/TaskTypes/TaskComplexWander.cpp	COUNT call difference
+136	P1	0x5ca180	?Process_FlyBy@CCam@@QAEXPAUCVector@@MMM@Z	1520	25.4	load	Script	COUNT	COUNT	src/Scripts/Cutscene.cpp	COUNT call difference
+137	P1	0x7237b0	?RenderWaterGrid_7237b0@@YAXHHHHUCRenPar@@000HHHHH@Z	1460	16.2	game	Collision/World	COUNT	COUNT,game	src/World/WaterLevel.cpp	COUNT call difference
+138	P1	0x7254a0	?WaterLevelInitialise@@YAXXZ	1418	22.8	load	Collision/World	COUNT	COUNT	src/World/WaterLevel.cpp	COUNT call difference
+139	P1	0x75a600	?UpdateShadowRecs_75a600@@YA_NPAUCVector@@_N@Z	1410	20.9	load	Collision/World	COUNT	COUNT	src/World/Weather.cpp	COUNT call difference
+140	P1	0x76a6d0	?UpdateExplosions_76a6d0@@YAXXZ	1370	29.6	load	Weapons	COUNT	COUNT	src/Weapon/WeaponProjectiles.cpp	COUNT call difference
+141	P1	0x6b0050	?CreateNextSubTask@CTaskComplexPartner@@UAEPAVCTask@@PAVCPed@@@Z	1301	15.8	game	Ped/Tasks	COUNT	COUNT,game	src/Tasks/TaskTypes/TaskComplexPartner.cpp	COUNT call difference
+142	P1	0x6d7f30	?ProcessSwingingDoor@CAutomobile@@QAEXHH@Z	1257	38.7	game	Vehicle	COUNT	COUNT,game	src/Entity/Vehicle/Automobile.cpp	COUNT call difference
+143	P1	0x6f5ab0	?Process@CDoor@@QAE_NPAVCAutomobile@@PAUCVector@@11@Z	1256	20.1	game	Vehicle	COUNT	COUNT,game	src/Entity/Vehicle/Door.cpp	COUNT call difference
+144	P1	0x426990	?RemoveDistantCar@@YAXPAVCVehicle@@@Z	1214	19.4	load	Vehicle	COUNT	COUNT	src/Entity/Vehicle/CarCtrl.cpp	COUNT call difference
+145	P1	0x6e7210	?SetupSuspensionLines@CBike@@UAEXXZ	1210	10.2	game	Vehicle	COUNT	COUNT,game	src/Entity/Vehicle/BikeControl.cpp	COUNT call difference
+146	P1	0x719710	?ProcessDrivingAnims@CVehicle@@UAEXPAVCPed@@H@Z	1142	31.7	load	Vehicle	COUNT	COUNT	src/Entity/Vehicle/Vehicle.cpp	COUNT call difference
+147	P1	0x6972c0	?ProcessPed@CTaskSimpleGoToPoint@@UAE_NPAVCPed@@@Z	1088	31.1	load	Ped/Tasks	COUNT	COUNT	src/Tasks/TaskTypes/TaskComplexWander.cpp	COUNT call difference
+148	P1	0x622610	?Func_622610@CAttractorScanner@@QAEXPAVCPed@@@Z	1087	29.9	load	Ped/Tasks	COUNT	COUNT	src/Entity/Ped/PotentialCollisionScanner.cpp	COUNT call difference
+149	P1	0x71ada0	?DoHeadLightEffect@CVehicle@@QAE_NHPAVCMatrix@@_N1@Z	996	18.0	game	Vehicle	COUNT	COUNT,game	src/Entity/Vehicle/Vehicle.cpp	COUNT call difference
+150	P1	0x721e00	?RenderWaterFog@@YAXXZ	956	35.4	game	Collision/World	COUNT	COUNT,game	src/World/WaterLevel.cpp	COUNT call difference
+151	P1	0x504b90	?ProcessVehicleSkidding@CAEVehicleAudioEntity@@QAEXPAUtVehicleAudioParams@@@Z	924	21.0	load	Vehicle	COUNT	COUNT	src/Audio/Entities/AEVehicleAudioEntity.cpp	COUNT call difference
+152	P1	0x68e3a0	?CreateNextSubTask@CTaskComplexSeekEntityXYOffset@@UAEPAVCTask@@PAVCPed@@@Z	920	14.6	load	Ped/Tasks	COUNT	COUNT	src/Tasks/TaskTypes/TaskSocialInteractions.cpp	COUNT call difference
+153	P1	0x7265a0	?RenderWaterRect_7265a0@@YAXHHHHUCRenPar@@000@Z	912	19.3	game	Collision/World	COUNT	COUNT,game	src/World/WaterLevel.cpp	COUNT call difference
+154	P1	0x770c00	?Update@CWeapon@@QAEXPAVCPed@@@Z	910	19.0	load	Weapons	COUNT,UNRESOLVED	COUNT,UNRESOLVED	src/Weapon/WeaponProjectiles.cpp	COUNT, UNRESOLVED call difference
+155	P1	0x5bb9a0	?LoadClothesRules_5bb9a0@@YAXXZ	896	38.7	load	Ped/Tasks	COUNT	COUNT	src/Entity/Ped/Clothes.cpp	COUNT call difference
+156	P1	0x45fdc0	?StoreVehicle@tReplayVehicleBlock@@QAEXPAVCVehicle@@H@Z	855	14.6	load	World/Path	COUNT	COUNT	src/World/Replay.cpp	COUNT call difference
+157	P1	0x5fb660	?Func_5fb660@@YAXPAURwObject@@@Z	836	33.5	game	Ped/Tasks	COUNT	COUNT,game	src/Entity/Ped/PedMethods.cpp	COUNT call difference
+158	P1	0x43e860	?Update@CConversationForPed@@QAEXXZ	790	43.5	load	Ped/Tasks	COUNT	COUNT	src/Entity/Ped/Conversations.cpp	COUNT call difference
+159	P1	0x68e7a0	?CreateFirstSubTask@CTaskComplexSeekEntityXYOffset@@UAEPAVCTask@@PAVCPed@@@Z	755	15.5	load	Ped/Tasks	COUNT	COUNT	src/Tasks/TaskTypes/TaskSocialInteractions.cpp	COUNT call difference
+160	P1	0x66cdf0	?ProcessPed@CTaskSimpleCarSetPedOut@@UAE_NPAVCPed@@@Z	725	28.7	game	Ped/Tasks	COUNT	COUNT,game	src/Tasks/TaskTypes/CarTaskDoorStatesAndExit.cpp	COUNT call difference
+161	P1	0x6ade70	?ManageTasks@CTaskManager@@QAEXXZ	717	39.1	load	Ped/Tasks	COUNT	COUNT	src/Tasks/TaskManager.cpp	COUNT call difference
+162	P1	0x70cf00	?AddSurfaceParticles@CVehicle@@QAEHPAXHH_N@Z	701	39.2	game	Vehicle	COUNT	COUNT,game	src/Entity/Vehicle/Vehicle.cpp	COUNT call difference
+163	P1	0x41c7d0	?ModifySpeed@CAutoPilot@@QAEXM@Z	692	23.6	load	Vehicle	COUNT	COUNT	src/Entity/Vehicle/AutoPilot.cpp	COUNT call difference
+164	P1	0x6d4a20	?OpenDoor@CAutomobile@@UAEXPAVCPed@@HHM_N@Z	658	32.1	game	Vehicle	COUNT	COUNT,game	src/Entity/Vehicle/Automobile.cpp	COUNT call difference
+165	P1	0x6bf1d0	?ControlSubTask@CTaskComplexFacial@@UAEPAVCTask@@PAVCPed@@@Z	651	25.2	load	Ped/Tasks	COUNT	COUNT	src/Tasks/TaskTypes/TaskSimpleHoldEntity.cpp	COUNT call difference
+166	P1	0x633c40	?Func_633c40@@YAXPAVCEntity@@PAUCVector@@@Z	645	23.1	load	Ped/Tasks	COUNT	COUNT	src/Entity/Ped/PedPopulation.cpp	COUNT call difference
+167	P1	0x40a1a0	?RequestSpecialModel@@YAXHPBDH@Z	614	26.9	load	Streaming	COUNT	COUNT	src/streaming/Streaming.cpp	COUNT call difference
+168	P1	0x60b4f0	?Func_60b4f0@CPedAttractorManager@@QAE_NPAVCPed@@PAVCPedAttractor@@PAV?$vector@PAVCPedAttractor@@V?$allocator@PAVCPedAttractor@@@std@@@std@@@Z	603	28.2	game	Ped/Tasks	COUNT	COUNT,game	src/Entity/Ped/PedAttractor.cpp	COUNT call difference
+169	P1	0x40e1a0	?Func_40e1a0@@YA_NH@Z	590	33.6	game	Streaming	COUNT	COUNT,game	src/streaming/Streaming.cpp	COUNT call difference
+170	P1	0x5ccbf0	?ProcessControl@CCutsceneObject@@UAEXXZ	578	23.9	load	Other	COUNT	COUNT	src/Entity/Object/CutsceneObject.cpp	COUNT call difference
+171	P1	0x667710	?CreateSubTask@CTaskComplexCarDrive@@QAEPAVCTask@@HPAVCPed@@@Z	554	21.1	load	Ped/Tasks	COUNT	COUNT	src/Tasks/TaskTypes/LeaveCarAndDriveTasks.cpp	COUNT call difference
+172	P1	0x615ac0	?Func_615ac0@@YAPAVCTaskAllocator@@PAVCPedGroup@@PAVCPed@@1_N@Z	544	17.8	game	Ped/Tasks	COUNT	COUNT,game	src/Entity/Ped/PedIK.cpp	COUNT call difference
+173	P1	0x475930	?PlayAnimScriptCommand@CRunningScript@@QAEXH@Z	519	52.6	game	Script	COUNT	COUNT,game	src/Scripts/StreamedScripts.cpp	COUNT call difference
+174	P1	0x4de870	?BlendAnimation@CAnimManager@@SAPAVCAnimBlendAssociation@@PAXHHM@Z	500	12.8	load	Animation	COUNT	COUNT	src/Animation/AnimBlendAggregate.cpp	COUNT call difference
+175	P1	0x6bef90	?CreateNextSubTask@CTaskComplexFacial@@UAEPAVCTask@@PAVCPed@@@Z	484	38.0	game	Ped/Tasks	COUNT	COUNT,game	src/Tasks/TaskTypes/TaskSimpleHoldEntity.cpp	COUNT call difference
+176	P1	0x40a780	?StreamCopModels_40a780@@YA_ND@Z	469	40.5	game	Streaming	COUNT	COUNT,game	src/streaming/Streaming.cpp	COUNT call difference
+177	P1	0x40ac30	?StreamCopModels2_40ac30@@YA_ND@Z	469	40.5	game	Streaming	COUNT	COUNT,game	src/streaming/Streaming.cpp	COUNT call difference
+178	P1	0x69c190	?CreateNextSubTask@CTaskComplexFollowNodeRoute@@UAEPAVCTask@@PAVCPed@@@Z	447	9.6	game	Ped/Tasks	COUNT	COUNT,game	src/Tasks/TaskTypes/TaskComplexWander.cpp	COUNT call difference
+179	P1	0x419350	?TestSphereSectorVehicles_419350@@YA_NHHPAXPBM00PBUCVector@@@Z	412	19.9	load	Collision/World	COUNT	COUNT	src/Collision/CollisionTests.cpp	COUNT call difference
+180	P1	0x669f60	?CreateFirstSubTask@CTaskComplexCarDrive@@UAEPAVCTask@@PAVCPed@@@Z	400	21.8	load	Ped/Tasks	COUNT	COUNT	src/Tasks/TaskTypes/DrivePointRouteAndSeatTasks.cpp	COUNT call difference
+181	P1	0x44a8e0	?TiltDoor_44a8e0@@YAXPAVCPlaceable@@M@Z	384	43.8	load	World/Path	COUNT	COUNT	src/World/Garages.cpp	COUNT call difference
+182	P1	0x46a3a0	?CheckCollisionLoaded@CMissionCleanup@@QAEXXZ	316	17.1	load	Script	COUNT	COUNT	src/Scripts/MissionCleanup.cpp	COUNT call difference
+183	P1	0x43cef0	?ClearConversationsForPed@@YAXPAVCPed@@@Z	300	26.0	load	Ped/Tasks	COUNT	COUNT	src/Entity/Ped/Conversations.cpp	COUNT call difference
+184	P1	0x409ef0	?IsTxdUsedByRequests_409ef0@@YA_NH@Z	287	23.3	load	Streaming	COUNT	COUNT	src/streaming/Streaming.cpp	COUNT call difference
+185	P1	0x4149b0	?ColDataGetTrianglePlanes_4149b0@@YAXPAVCColData@@@Z	264	58.3	load	Collision/World	COUNT	COUNT	src/Collision/CollisionTests.cpp	COUNT call difference
+186	P1	0x629410	?SetPlayerMoveBlendRatio@CPlayerPed@@QAEXPAUCVector@@@Z	256	27.3	game	Ped/Tasks	COUNT	COUNT,game	src/Entity/Ped/PlayerPedControl.cpp	COUNT call difference
+187	P1	0x434e70	?Func_434e70_4367@@YAXPAVCVehicle@@@Z	221	32.1	game	Traffic	COUNT	COUNT,game	src/Entity/Vehicle/PathSteering.cpp	COUNT call difference
+188	P1	0x4867a0	?ProcessCommands800To899@CRunningScript@@QAEDH@Z	7727	25.8	load	Script	UNRESOLVED	UNRESOLVED	src/Scripts/TheScripts.cpp	UNRESOLVED call difference
+189	P1	0x698f80	?ComputePathNodes@CTaskComplexFollowNodeRoute@@QAEXPAVCPed@@@Z	1202	16.6	load	Ped/Tasks	UNRESOLVED	UNRESOLVED	src/Tasks/TaskTypes/TaskComplexWander.cpp	UNRESOLVED call difference
+190	P2	0x417140	?ProcessColModels_417140@@YAHPAVCMatrix@@PAVCColModel@@01PAVCColPoint@@2PAM_N@Z	5965	17.0	load	Collision/World			src/Collision/CollisionTests.cpp	no call difference; Collision/World gameplay candidate
+191	P2	0x501ec0	?AddAudioEvent@CAEVehicleAudioEntity@@QAEXHM@Z	4640	25.3	load	Vehicle			src/Audio/Entities/AEVehicleAudioEntity.cpp	no call difference; Vehicle gameplay candidate
+192	P2	0x602990	?DoPreRender@CPed@@QAEXXZ	4601	24.2	game	Ped/Tasks		game	src/Entity/Ped/Ped.cpp	no call difference; Ped/Tasks gameplay candidate
+193	P2	0x776040	?RenderWeaponEffects@@YAXXZ	4308	22.8	game	Weapons		game	src/Weapon/WeaponEffects.cpp	no call difference; Weapons gameplay candidate
+194	P2	0x6d5600	?VehicleDamage@CAutomobile@@UAEXMGPAVCEntity@@PAUCVector@@1H@Z	4195	22.2	load	Vehicle			src/Entity/Vehicle/Automobile.cpp	no call difference; Vehicle gameplay candidate
+195	P2	0x5fe210	?ProcessEntityCollision@CPed@@UAEHPAVCEntity@@PAVCColPoint@@@Z	4065	14.0	load	Ped/Tasks			src/Entity/Ped/Ped.cpp	no call difference; Ped/Tasks gameplay candidate
+196	P2	0x75df20	?UpdateWeather_75df20@@YAXXZ	3920	29.4	load	Collision/World			src/World/Weather.cpp	no call difference; Collision/World gameplay candidate
+197	P2	0x566000	?Func_566000@@YAXXZ	3820	56.3	load	Other			src/Core/Pools.cpp	no call difference; Other gameplay candidate
+198	P2	0x439140	?SetVehicleMissionInputs_439140@@YAXPAVCVehicle@@PAM11PAD@Z	3701	20.2	game	Traffic		game	src/Entity/Vehicle/VehicleMissionInputs.cpp	no call difference; Traffic gameplay candidate
+199	P2	0x545dc0	?PreRender@CEntity@@UAEXXZ	3650	24.1	game	Other		game	src/Entity/Entity.cpp	no call difference; Other gameplay candidate
+200	P2	0x445920	?UpdateGameLogic@@YAXXZ	3600	53.0	load	Collision/World			src/World/GameLogic.cpp	no call difference; Collision/World gameplay candidate
+201	P2	0x76bc90	?UpdateProjectiles_76bc90@@YAXXZ	3233	22.1	load	Weapons			src/Weapon/WeaponProjectiles.cpp	no call difference; Weapons gameplay candidate
+202	P2	0x6ce1a0	?HydraulicControl@CAutomobile@@QAEXXZ	3120	11.0	game	Vehicle		game	src/Entity/Vehicle/AutomobileHydraulics.cpp	no call difference; Vehicle gameplay candidate
+203	P2	0x425a60	?FindSpawnPoint@@YADUCVector@@MMMHMMPAU1@PAUCNodeAddress@@2PAM_NH@Z	2737	31.8	load	Vehicle			src/Entity/Vehicle/CarCtrl.cpp	no call difference; Vehicle gameplay candidate
+204	P2	0x4cd450	?HandleEvent@CEventHandler@@QAEXPAVCEvent@@PAVCTask@@@Z	2478	51.5	load	Ped/Tasks			src/Events/EventHandler.cpp	no call difference; Ped/Tasks gameplay candidate
+205	P2	0x702200	?PlaneGeneration@@YAXXZ	2468	26.3	load	Vehicle			src/Entity/Vehicle/AircraftGeneration.cpp	no call difference; Vehicle gameplay candidate
+206	P2	0x6f4810	?DoInternalProcessing@CCarGenerator@@QAEXXZ	2440	22.8	load	Vehicle			src/Entity/Vehicle/CarGenerator.cpp	no call difference; Vehicle gameplay candidate
+207	P2	0x449510	?UpdateGangWars@@YAXXZ	2376	45.4	load	Ped/Tasks			src/World/GangWars.cpp	no call difference; Ped/Tasks gameplay candidate
+208	P2	0x707c20	?TrainGeneration@@YAXXZ	2330	34.4	load	Vehicle			src/Entity/Vehicle/Train.cpp	no call difference; Vehicle gameplay candidate
+209	P2	0x61f030	?TestPedStuck@CPedStuckChecker@@QAE_NPAVCPed@@PAVCEventGroup@@@Z	2202	14.0	load	Ped/Tasks			src/Entity/Ped/PedStuckChecker.cpp	no call difference; Ped/Tasks gameplay candidate
+210	P2	0x6de250	?Vfunc70@CAutomobile@@UAEXXZ	2171	10.5	load	Vehicle			src/Entity/Vehicle/Automobile.cpp	no call difference; Vehicle gameplay candidate
+211	P2	0x55ee80	?ProcessCollision@CPhysical@@UAEXXZ	2092	12.5	load	Collision/World			src/Entity/Physical.cpp	no call difference; Collision/World gameplay candidate
+212	P2	0x558b70	?ApplySpeed@CPhysical@@QAEXXZ	2067	41.3	load	Collision/World			src/Entity/Physical.cpp	no call difference; Collision/World gameplay candidate
+213	P2	0x459c10	?DoPickUpEffects@CPickups@@SAXPAVCEntity@@@Z	1925	29.2	game	World/Path		game	src/World/Pickups.cpp	no call difference; World/Path gameplay candidate
+214	P2	0x68eae0	?ControlSubTask@CTaskComplexSeekEntityXYOffset@@UAEPAVCTask@@PAVCPed@@@Z	1886	13.8	load	Ped/Tasks			src/Tasks/TaskTypes/TaskSocialInteractions.cpp	no call difference; Ped/Tasks gameplay candidate
+215	P2	0x555cd0	?ApplyBuildingCollision@CPhysical@@QAE_NPAVCEntity@@PAVCColPoint@@PAMPAUCVector@@3@Z	1855	11.8	load	Collision/World			src/Entity/Physical.cpp	no call difference; Collision/World gameplay candidate
+216	P2	0x6db560	?ProcessEntityCollision@CAutomobile@@UAEHPAVCEntity@@PAVCColPoint@@@Z	1849	8.3	load	Vehicle			src/Entity/Vehicle/Automobile.cpp	no call difference; Vehicle gameplay candidate
+217	P2	0x710d00	?ProcessWheel@CVehicle@@QAEXPAUCVector@@000HMMMEPAMPAHF@Z	1839	17.3	load	Vehicle			src/Entity/Vehicle/Vehicle.cpp	no call difference; Vehicle gameplay candidate
+218	P2	0x46dbb0	?InitScripts@@YAXXZ	1838	42.8	load	Script			src/Scripts/ScriptManager.cpp	no call difference; Script gameplay candidate
+219	P2	0x56d120	?SetupChain@@YAHHHUCVector@@DEEPAVCEntity@@H@Z	1780	12.1	load	Other			src/Core/Chain.cpp	no call difference; Other gameplay candidate
+220	P2	0x5bebe0	?Func_5bebe0@@YAXPAXPAIMMM@Z	1753	59.8	load	Ped/Tasks			src/Entity/Ped/Clothes.cpp	no call difference; Ped/Tasks gameplay candidate
+221	P2	0x600f10	?UpdateHeadingAndLean@CPed@@QAEXXZ	1718	24.6	load	Ped/Tasks			src/Entity/Ped/Ped.cpp	no call difference; Ped/Tasks gameplay candidate
+222	P2	0x75d610	?RenderRainStreaks@@YAXXZ	1662	41.3	game	Collision/World		game	src/World/Weather.cpp	no call difference; Collision/World gameplay candidate
+223	P2	0x7588e0	?BuildVehicleShadow_7588e0@@YA_NPAUCStencilShadowObject@@PAUCVector@@@Z	1642	9.4	load	Collision/World			src/World/Weather.cpp	no call difference; Collision/World gameplay candidate
+224	P2	0x5dbd50	?LoadWeaponData_5dbd50@@YAXXZ	1642	17.5	load	Other			src/platform/GameStartup.cpp	no call difference; Other gameplay candidate
+225	P2	0x601ba0	?ProcessFootsteps@CPed@@QAEXXZ	1641	28.6	load	Ped/Tasks			src/Entity/Ped/Ped.cpp	no call difference; Ped/Tasks gameplay candidate
+226	P2	0x68add0	?ControlSubTask@CTaskComplexGangLeader@@UAEPAVCTask@@PAVCPed@@@Z	1610	27.1	load	Ped/Tasks			src/Tasks/TaskTypes/TaskSocialInteractions.cpp	no call difference; Ped/Tasks gameplay candidate
+227	P2	0x75d000	?Func_75d000@@YAXXZ	1581	32.5	load	Collision/World			src/World/Weather.cpp	no call difference; Collision/World gameplay candidate
+228	P2	0x5575f0	?ProcessShiftSector@CPhysical@@QAE_NHH@Z	1580	54.9	load	Collision/World			src/Entity/Physical.cpp	no call difference; Collision/World gameplay candidate
+229	P2	0x628900	?RenderAimedAtPedMarker@CPlayerPed@@QAEXXZ	1570	25.0	game	Ped/Tasks		game	src/Entity/Ped/PlayerPedControl.cpp	no call difference; Ped/Tasks gameplay candidate
+230	P2	0x759070	?BuildObjectShadow_759070@@YA_NPAUCStencilShadowObject@@PAUCVector@@@Z	1563	13.7	load	Collision/World			src/World/Weather.cpp	no call difference; Collision/World gameplay candidate
+231	P2	0x426e70	?SlowCarDownForPeds@@YAXPAVCPtrListDouble@@PAVCVehicle@@MMMMPAMM@Z	1541	19.3	load	Vehicle			src/Entity/Vehicle/CarCtrl.cpp	no call difference; Vehicle gameplay candidate
+232	P2	0x5801d0	?Func_5801d0@@YA_NPAPAVCPtrNode@@PAVCColLine@@PAVCColPoint@@PAMPAPAVCEntity@@_N55@Z	1533	27.3	load	Collision/World			src/World/World.cpp	no call difference; Collision/World gameplay candidate
+233	P2	0x6e4740	?ApplyBuoyancy@CBike@@QAEXXZ	1528	20.9	game	Vehicle		game	src/Entity/Vehicle/BikeControl.cpp	no call difference; Vehicle gameplay candidate
+234	P2	0x430be0	?Func_430be0@@YAXPAVCVehicle@@PAUCVector@@@Z	1518	14.4	load	Traffic			src/Entity/Vehicle/CarRoadLinks.cpp	no call difference; Traffic gameplay candidate
+235	P2	0x6ac750	?ProcessPed@CTaskSimpleInAir@@UAE_NPAVCPed@@@Z	1512	21.4	load	Ped/Tasks			src/Tasks/TaskManager.cpp	no call difference; Ped/Tasks gameplay candidate
+236	P2	0x718490	?Func_718490@CVehicle@@QAEXXZ	1500	21.9	game	Vehicle		game	src/Entity/Vehicle/Vehicle.cpp	no call difference; Vehicle gameplay candidate
+237	P2	0x6044a0	??0CPed@@QAE@H@Z	1489	27.3	load	Ped/Tasks			src/Entity/Ped/Ped.cpp	no call difference; Ped/Tasks gameplay candidate
+238	P2	0x5b7220	?GetCollisionSubSteps@CObject@@UAEEPAD0@Z	1464	23.6	load	Other			src/Entity/Object/Object.cpp	no call difference; Other gameplay candidate
+239	P2	0x6391f0	?Func_6391f0@@YAXXZ	1449	28.6	load	Ped/Tasks			src/Entity/Ped/PedSlots.cpp	no call difference; Ped/Tasks gameplay candidate
+240	P2	0x455230	?DoPathSearch@CPathFind@@QAEXHUCVector@@I0PAUCAutoPilotNodeAddress@@PAFHPAMMPAIMDIDD@Z	1448	7.9	load	World/Path			src/Path/PathFind.cpp	no call difference; World/Path gameplay candidate
+241	P2	0x5fdc70	?ProcessBuoyancy@CPed@@QAEXXZ	1447	24.9	load	Ped/Tasks			src/Entity/Ped/PedMovement.cpp	no call difference; Ped/Tasks gameplay candidate
+242	P2	0x619130	?Func_619130@CPlacer_6196d0@@QAEDHHPAUCVector@@H@Z	1434	24.3	load	Ped/Tasks			src/Entity/Ped/PedIK.cpp	no call difference; Ped/Tasks gameplay candidate
+243	P2	0x6b1bc0	?ControlSubTask@CTaskComplexWalkAlongsidePed@@UAEPAVCTask@@PAVCPed@@@Z	1366	17.2	game	Ped/Tasks		game	src/Tasks/TaskTypes/TaskComplexPartner.cpp	no call difference; Ped/Tasks gameplay candidate
+244	P2	0x62a550	?Func_62a550@CPlayerPed@@QAEXPAVCPad@@@Z	1360	33.8	load	Ped/Tasks			src/Entity/Ped/PlayerPedControl.cpp	no call difference; Ped/Tasks gameplay candidate
+245	P2	0x5563b0	?ApplyFriction@CPhysical@@QAE_NMPAVCColPoint@@@Z	1358	37.3	game	Collision/World		game	src/Entity/Physical.cpp	no call difference; Collision/World gameplay candidate
+246	P2	0x729860	?Func_729860@@YAPAURwStream@@PAU1@HPAXHH@Z	1309	16.7	load	Script			src/Fx/ScriptEffects.cpp	no call difference; Script gameplay candidate
+247	P2	0x665650	?CreateSubTask@CTaskComplexLeaveCar@@QAEPAVCTask@@HPAVCPed@@@Z	1305	39.8	game	Ped/Tasks		game	src/Tasks/TaskTypes/DragPedFromCarTasks.cpp	no call difference; Ped/Tasks gameplay candidate
+248	P2	0x686860	?ScanForStuff@CTaskComplexGangLeader@@UAEXPAVCPed@@@Z	1305	25.1	load	Ped/Tasks			src/Tasks/TaskTypes/TaskComplexGangLeader.cpp	no call difference; Ped/Tasks gameplay candidate
+249	P2	0x429140	?Func_429140_434@@YA_NPAVCVehicle@@@Z	1305	17.6	game	Traffic		game	src/Entity/Vehicle/CarAISteering.cpp	no call difference; Traffic gameplay candidate
+250	P2	0x4557c0	?FindNextNodeWandering@CPathFind@@QAEXIUCVector@@PAI1EPAD@Z	1296	9.5	load	World/Path			src/Path/PathFind.cpp	no call difference; World/Path gameplay candidate
+251	P2	0x452280	?GeneratePedCreationCoors@CPathFind@@QAE_NMMMMMMPAUCVector@@PAH1PAM_NPAVCMatrix@@@Z	1296	17.9	load	World/Path			src/Path/PathFind.cpp	no call difference; World/Path gameplay candidate
+252	P2	0x71b1b0	?RenderLights@CBike@@QAEXHPAVCMatrix@@D@Z	1287	25.9	game	Vehicle		game	src/Entity/Vehicle/Vehicle.cpp	no call difference; Vehicle gameplay candidate
+253	P2	0x6d44d0	?SetupSuspensionLines@CAutomobile@@UAEXXZ	1223	15.9	load	Vehicle			src/Entity/Vehicle/Automobile.cpp	no call difference; Vehicle gameplay candidate
+254	P2	0x760270	?CullZoneAttribs@@YAHUCVector@@@Z	1216	3.1	game	Collision/World		game	src/World/Weather.cpp	no call difference; Collision/World gameplay candidate
+255	P2	0x760130	?Func_760130@@YAHUCVector@@@Z	1216	3.5	load	Collision/World			src/World/Weather.cpp	no call difference; Collision/World gameplay candidate
+256	P2	0x6ddb50	?AutomobileSetup@CAutomobile@@QAEXXZ	1201	9.4	game	Vehicle		game	src/Entity/Vehicle/Automobile.cpp	no call difference; Vehicle gameplay candidate
+257	P2	0x5bf2c0	?Func_5bf2c0@@YAXPAURpHAnimHierarchy@@PAPAURpGeometry@@PAPAURwMatrixWeights@@PAPAIHPAPAXPAPAURpMaterial@@@Z	1178	8.8	load	Ped/Tasks			src/Entity/Ped/Clothes.cpp	no call difference; Ped/Tasks gameplay candidate
+258	P2	0x5d3740	?Func_5d3740@@YAXXZ	1171	55.8	load	Streaming			src/streaming/FileLoader.cpp	no call difference; Streaming gameplay candidate
+259	P2	0x601700	?AddFootstepEffects@CPed@@QAEXHH@Z	1169	68.3	load	Ped/Tasks			src/Entity/Ped/Ped.cpp	no call difference; Ped/Tasks gameplay candidate
+260	P2	0x724300	?Func_724300@@YAXXZ	1169	27.9	load	Collision/World			src/World/WaterLevel.cpp	no call difference; Collision/World gameplay candidate
+261	P2	0x5d1570	?LoadVehicleObject_5d1570@@YAHPBD@Z	1160	13.2	load	Streaming			src/streaming/FileLoader.cpp	no call difference; Streaming gameplay candidate
+262	P2	0x7106a0	?GetCollisionFlags@CVehicle@@UAEXPAVCEntity@@_NPAD222@Z	1151	17.8	load	Vehicle			src/Entity/Vehicle/Vehicle.cpp	no call difference; Vehicle gameplay candidate
+263	P2	0x5fd7b0	?UpdateMoveSpeed@CPed@@QAEXXZ	1143	20.0	load	Ped/Tasks			src/Entity/Ped/PedMovement.cpp	no call difference; Ped/Tasks gameplay candidate
+264	P2	0x5d3370	?LoadScene_5d3370@@YAXPBD@Z	1140	26.1	load	Streaming			src/streaming/FileLoader.cpp	no call difference; Streaming gameplay candidate
+265	P2	0x61bc40	?ScanForEntitiesInRange@CEntityScanner@@UAEXHPAVCPed@@@Z	1137	27.7	load	Ped/Tasks			src/Entity/Ped/EntityScanner.cpp	no call difference; Ped/Tasks gameplay candidate
+266	P2	0x62e150	?Func_62e150@@YAXXZ	1126	38.4	load	Ped/Tasks			src/Entity/Ped/PedPopulation.cpp	no call difference; Ped/Tasks gameplay candidate
+267	P2	0x6b1230	?ControlSubTask@CTaskComplexBeInCouple@@UAEPAVCTask@@PAVCPed@@@Z	1116	26.7	game	Ped/Tasks		game	src/Tasks/TaskTypes/TaskComplexPartner.cpp	no call difference; Ped/Tasks gameplay candidate
+268	P2	0x6b50f0	?PlayerControlZelda@CTaskSimplePlayerOnFoot@@QAEXPAVCPed@@D@Z	1115	30.4	load	Ped/Tasks			src/Tasks/TaskTypes/TaskSimplePlayerOnFoot.cpp	no call difference; Ped/Tasks gameplay candidate
+269	P2	0x600090	?SetPositionInVehicle@CPed@@QAEXXZ	1114	21.0	load	Ped/Tasks			src/Entity/Ped/Ped.cpp	no call difference; Ped/Tasks gameplay candidate
+270	P2	0x671530	?ProcessPed@CTaskSimpleCarSetPedInAsDriver@@UAE_NPAVCPed@@@Z	1114	24.5	load	Ped/Tasks			src/Tasks/TaskTypes/CarTaskDoorStatesAndExit.cpp	no call difference; Ped/Tasks gameplay candidate
+271	P2	0x70a3d0	?CalcDriveAcceleration@CTransmission@@QAEMPAMPAE0000EE@Z	1114	17.0	game	Vehicle		game	src/Entity/Vehicle/Transmission.cpp	no call difference; Vehicle gameplay candidate
+272	P2	0x62d4d0	?Func_62d4d0@@YA_NPAH0_N1@Z	1111	46.6	load	Ped/Tasks			src/Entity/Ped/PedPopulation.cpp	no call difference; Ped/Tasks gameplay candidate
+273	P2	0x4d31e0	?SetupComponents_4d31e0@CVehicleModelInfo@@QAEXXZ	1106	22.3	load	Vehicle			src/Models/VehicleModelInfo.cpp	no call difference; Vehicle gameplay candidate
+274	P2	0x6ee0a0	??0CBike@@QAE@HE@Z	1088	21.1	game	Vehicle		game	src/Entity/Vehicle/Bike.cpp	no call difference; Vehicle gameplay candidate
+275	P2	0x726080	?RenderFlatWaterRect_726080@@YAXHHHHUCRenPar@@000@Z	1086	12.1	game	Collision/World		game	src/World/WaterLevel.cpp	no call difference; Collision/World gameplay candidate
+276	P2	0x6e5090	?DoBurstAndSoftGroundRatios@CBike@@UAEXXZ	1083	14.2	game	Vehicle		game	src/Entity/Vehicle/BikeControl.cpp	no call difference; Vehicle gameplay candidate
+277	P2	0x411bd0	?ProcessLineBox_411bd0@@YA_NPBMPBUCColBox@@PAVCColPoint@@PAM@Z	1083	21.1	load	Collision/World			src/Collision/CollisionTests.cpp	no call difference; Collision/World gameplay candidate
+278	P2	0x411720	?TestLineBox@@YA_NPBM0@Z	1079	6.8	load	Collision/World			src/Collision/CollisionTests.cpp	no call difference; Collision/World gameplay candidate
+279	P2	0x42dbc0	?FindNearbyDirectedRoadLink_42dbc0@@YAXPAVCVehicle@@PAI1@Z	1075	12.9	game	Traffic		game	src/Entity/Vehicle/CarRoadLinks.cpp	no call difference; Traffic gameplay candidate
+280	P2	0x43f0b0	?PathPositionAndSpeed@@YAXPBUCVector@@000MHPAU1@1@Z	1070	16.8	load	Ped/Tasks			src/Entity/Ped/Conversations.cpp	no call difference; Ped/Tasks gameplay candidate
+281	P2	0x503200	?Initialise@CAEVehicleAudioEntity@@QAEXPAVCVehicle@@@Z	1068	35.4	load	Vehicle			src/Audio/Entities/AEVehicleAudioEntity.cpp	no call difference; Vehicle gameplay candidate
+282	P2	0x55e970	?ProcessShift@CPhysical@@UAEXXZ	1064	67.2	load	Collision/World			src/Entity/Physical.cpp	no call difference; Collision/World gameplay candidate
+283	P2	0x62adb0	?Func_62adb0@CPlayerPed@@QAEXPAVCPad@@@Z	1058	16.2	load	Ped/Tasks			src/Entity/Ped/PlayerPedControl.cpp	no call difference; Ped/Tasks gameplay candidate
+284	P2	0x5cfa50	?LoadObjectData_5cfa50@@YAXPBDH@Z	1054	39.9	load	Streaming			src/streaming/FileLoader.cpp	no call difference; Streaming gameplay candidate
+285	P2	0x5430a0	?Process2dEffects@CEntity@@QAEXXZ	1052	99.7	load	Other			src/Entity/Entity.cpp	no call difference; Other gameplay candidate
+286	P2	0x5dc450	?Func_5dc450@@YAXXZ	1048	27.7	load	Other			src/platform/GameStartup.cpp	no call difference; Other gameplay candidate
+287	P2	0x631570	?Func_631570@@YAPAVCPed@@PAVCVehicle@@_NHH11@Z	1047	39.4	load	Ped/Tasks			src/Entity/Ped/PedPopulation.cpp	no call difference; Ped/Tasks gameplay candidate
+288	P2	0x585d70	?FindSmallestZone@@YAPAUCZone@@PAMD@Z	1033	4.8	load	Collision/World			src/World/TheZones.cpp	no call difference; Collision/World gameplay candidate
+289	P2	0x7271a0	?RenderBoatWakes_7271a0@@YAXXZ	1018	24.7	game	Collision/World		game	src/World/WaterLevel.cpp	no call difference; Collision/World gameplay candidate
+290	P2	0x5bd0b0	?Func_5bd0b0@@YAPAURpGeometry@@PAXPBD11MMM@Z	1011	21.4	load	Ped/Tasks			src/Entity/Ped/Clothes.cpp	no call difference; Ped/Tasks gameplay candidate
+291	P2	0x611320	?Func_611320@@YAXPAVCPed@@PAUCVector@@1@Z	1009	29.8	load	Ped/Tasks			src/Entity/Ped/PedObstacleRouting.cpp	no call difference; Ped/Tasks gameplay candidate
+292	P2	0x6d0760	?Render@CAutomobile@@UAEXXZ	1000	43.1	game	Vehicle		game	src/Entity/Vehicle/Automobile.cpp	no call difference; Vehicle gameplay candidate
+293	P2	0x5547c0	?ApplySoftCollision@CPhysical@@QAE_NPAVCEntity@@PAVCColPoint@@PAM@Z	1000	50.7	game	Collision/World		game	src/Entity/Physical.cpp	no call difference; Collision/World gameplay candidate
+294	P2	0x40dd60	?RequestModelStream_40dd60@@YAXH@Z	1000	35.7	load	Streaming			src/streaming/Streaming.cpp	no call difference; Streaming gameplay candidate
+295	P2	0x624510	?ScanForEvents@CEventScanner@@QAEXPAVCPed@@@Z	994	38.3	load	Ped/Tasks			src/Entity/Ped/PedIntelligenceProcess.cpp	no call difference; Ped/Tasks gameplay candidate
+296	P2	0x412b10	?ProcessLineTriangle_412b10@@YA_NPBMPBUCCompressedVector@@PBUCColTriangle@@PBDPAVCColPoint@@PAMPAUCStoredCollPoly@@@Z	992	12.5	load	Collision/World			src/Collision/CollisionTests.cpp	no call difference; Collision/World gameplay candidate
+297	P2	0x5ae9d0	?PruneVisibleEffects@InteriorManager_c@@QAEXPAUInteriorEffectInfo_t@@HHM@Z	991	10.0	load	Other			src/Interior/InteriorManager.cpp	no call difference; Other gameplay candidate
+298	P2	0x40c670	?StreamWantedAndZoneModels_40c670@@YAXXZ	979	74.0	load	Streaming			src/streaming/Streaming.cpp	no call difference; Streaming gameplay candidate
+299	P2	0x68db20	?CreateSubTask@CTaskComplexSeekEntityXYOffset@@QAEPAVCTask@@HPAVCPed@@@Z	972	18.9	load	Ped/Tasks			src/Tasks/TaskTypes/TaskSocialInteractions.cpp	no call difference; Ped/Tasks gameplay candidate
+300	P2	0x5cac20	?Func_5cac20@@YAXXZ	971	52.8	game	Script		game	src/Scripts/Cutscene.cpp	no call difference; Script gameplay candidate
+301	P2	0x438c50	?MoveSimpleBike@@YAXPAVCVehicle@@@Z	968	27.2	load	Traffic			src/Entity/Vehicle/PathSteering.cpp	no call difference; Traffic gameplay candidate
+302	P2	0x42ef00	?Func_42ef00_434@@YAXPAVCEntity@@0PAMM@Z	962	12.4	game	Traffic		game	src/Entity/Vehicle/CarRoadLinks.cpp	no call difference; Traffic gameplay candidate
+303	P2	0x4994b0	?ProcessAllSearchLights@@YAXXZ	957	17.3	load	Script			src/Scripts/ScriptSearchLightTests.cpp	no call difference; Script gameplay candidate
+304	P2	0x40e5a0	?AddModelsToRequestList_40e5a0@@YAXPAMH@Z	957	23.7	load	Streaming			src/streaming/Streaming.cpp	no call difference; Streaming gameplay candidate
+305	P2	0x62fe50	?Func_62fe50@@YA_NPAVCEntity@@@Z	954	22.5	load	Ped/Tasks			src/Entity/Ped/PedPopulation.cpp	no call difference; Ped/Tasks gameplay candidate
+306	P2	0x68f230	?CreateNextSubTask@CTaskComplexGangFollower@@UAEPAVCTask@@PAVCPed@@@Z	939	96.0	load	Ped/Tasks			src/Tasks/TaskTypes/TaskSocialInteractions.cpp	no call difference; Ped/Tasks gameplay candidate
+307	P2	0x6ecb00	?ProcessEntityCollision@CBike@@UAEHPAVCEntity@@PAVCColPoint@@@Z	938	14.1	game	Vehicle		game	src/Entity/Vehicle/Bike.cpp	no call difference; Vehicle gameplay candidate
+308	P2	0x667220	?PlayInCarIdleAnims@CTaskSimpleCarDrive@@QAEXPAVCPed@@_NM@Z	932	19.8	load	Ped/Tasks			src/Tasks/TaskTypes/LeaveCarAndDriveTasks.cpp	no call difference; Ped/Tasks gameplay candidate
+309	P2	0x431b80	?Func_431b80@@YAXPAVCVehicle@@@Z	928	15.4	game	Traffic		game	src/Entity/Vehicle/CarRoadLinks.cpp	no call difference; Traffic gameplay candidate
+310	P2	0x548020	?CreateEntityForInstance@@YAPAVCEntity@@PAVCFileObjectInstance@@PBD@Z	928	23.3	load	Animation			src/Entity/AnimatedBuilding.cpp	no call difference; Animation gameplay candidate
+311	P2	0x69cc20	?ControlSubTask@CTaskComplexAvoidOtherPedWhileWandering@@UAEPAVCTask@@PAVCPed@@@Z	927	37.8	load	Ped/Tasks			src/Tasks/TaskTypes/TaskComplexWander.cpp	no call difference; Ped/Tasks gameplay candidate
+312	P2	0x50c2b0	?ProcessDummyTrainEngine@CAEVehicleAudioEntity@@QAEXPAUtVehicleAudioParams@@@Z	927	99.9	game	Vehicle		game	src/Audio/Entities/AEVehicleAudioEntity.cpp	no call difference; Vehicle gameplay candidate
+313	P2	0x4143c0	?TestSphereSweepTriangle_4143c0@@YA_NPBM0PBUCColTriangle@@PBVCColTrianglePlane@@PBUCCompressedVector@@@Z	927	7.3	game	Collision/World		game	src/Collision/CollisionTests.cpp	no call difference; Collision/World gameplay candidate
+314	P2	0x435500	?SteerTowardDestination@@YAXPAVCVehicle@@PAVCEntity@@MMPAM22PAD@Z	925	14.6	game	Traffic		game	src/Entity/Vehicle/PathSteering.cpp	no call difference; Traffic gameplay candidate
+315	P2	0x453020	?FindNodeClosestToCoors@CPathFind@@QAE?AUCNodeAddress@@UCVector@@EM_N1111@Z	925	10.8	load	World/Path			src/Path/PathFind.cpp	no call difference; World/Path gameplay candidate
+316	P2	0x725cf0	?RenderDetailedWaterRect_725cf0@@YAXHHHHUCRenPar@@000@Z	920	20.2	game	Collision/World		game	src/World/WaterLevel.cpp	no call difference; Collision/World gameplay candidate
+317	P2	0x443960	?UpdateEntryExits@@YAXXZ	913	31.0	load	Collision/World			src/World/EntryExitManager.cpp	no call difference; Collision/World gameplay candidate
+318	P2	0x621ff0	?ScanForNearbyEntities@CInterestingEvents@@QAEXXZ	911	29.5	game	Ped/Tasks		game	src/Entity/Ped/PedIntelligenceCounters.cpp	no call difference; Ped/Tasks gameplay candidate
+319	P2	0x583470	?ClearArea@@YAXPAUCVector@@M_N@Z	909	21.1	game	Collision/World		game	src/World/World.cpp	no call difference; Collision/World gameplay candidate
+320	P2	0x5d0f40	?LoadCarColours_5d0f40@@YAXXZ	909	14.9	load	Streaming			src/streaming/FileLoader.cpp	no call difference; Streaming gameplay candidate
+321	P2	0x5d2be0	?LoadCdDirectory_5d2be0@@YAXXZ	908	30.8	load	Streaming			src/streaming/FileLoader.cpp	no call difference; Streaming gameplay candidate
+322	P2	0x618100	?Process@CPedGroupIntelligence@@QAEXXZ	906	8.2	load	Ped/Tasks			src/Entity/Ped/PedIK.cpp	no call difference; Ped/Tasks gameplay candidate
+323	P2	0x419630	?TestSphereSweepWorld_419630@@YA_NPBM0@Z	906	69.0	load	Collision/World			src/Collision/CollisionTests.cpp	no call difference; Collision/World gameplay candidate
+324	P2	0x45f6d0	?StorePedAnimation_45f6d0@@YAXPAVCPed@@PAUtReplayAnimState@@@Z	905	12.9	load	World/Path			src/World/Replay.cpp	no call difference; World/Path gameplay candidate
+325	P2	0x7346d0	?Func_7346d0@@YAXXZ	901	29.9	load	Vehicle			src/Fx/PlaneTrail.cpp	no call difference; Vehicle gameplay candidate
+326	P2	0x75a140	?RenderStencilShadows@@YA_NXZ	901	31.2	game	Collision/World		game	src/World/Weather.cpp	no call difference; Collision/World gameplay candidate
+327	P2	0x5447d0	?Remove@CEntity@@UAEXXZ	896	70.3	load	Other			src/Entity/Entity.cpp	no call difference; Other gameplay candidate
+328	P2	0x6264a0	?Func_6264a0@CPlayerPed@@QAEXXZ	892	20.2	load	Ped/Tasks			src/Entity/Ped/PlayerPed.cpp	no call difference; Ped/Tasks gameplay candidate
+329	P2	0x544450	?AddToSectors@CEntity@@UAEXPBUCRect@@@Z	892	42.3	load	Other			src/Entity/Entity.cpp	no call difference; Other gameplay candidate
+330	P2	0x54bc50	?Func_54bc50@@YAXXZ	886	60.7	load	Other			src/platform/GameStep.cpp	no call difference; Other gameplay candidate
+331	P2	0x671150	?ProcessPed@CTaskSimpleCarSetPedInAsPassenger@@UAE_NPAVCPed@@@Z	881	21.1	load	Ped/Tasks			src/Tasks/TaskTypes/CarTaskDoorStatesAndExit.cpp	no call difference; Ped/Tasks gameplay candidate
+332	P2	0x693bd0	?Func_693bd0@CTaskComplexAvoidOtherPedWhileWandering@@QAEXPAVCColSphere@@PAPAVCPed@@@Z	880	49.1	game	Ped/Tasks		game	src/Tasks/TaskTypes/TaskComplexWander.cpp	no call difference; Ped/Tasks gameplay candidate
+333	P2	0x5b6e30	?GetCollisionFlags@CObject@@UAEXPAVCEntity@@_NPAD222@Z	880	15.3	load	Other			src/Entity/Object/Object.cpp	no call difference; Other gameplay candidate
+334	P2	0x65b640	?CreateFirstSubTask@CTaskComplexUseAttractor@@UAEPAVCTask@@PAVCPed@@@Z	864	99.2	game	Ped/Tasks		game	src/Tasks/TaskTypes/TaskComplexUseMobilePhone.cpp	no call difference; Ped/Tasks gameplay candidate
+335	P2	0x4165f0	?ProcessVerticalLineStoredTri@@YA_NPBMMPAUCVector@@PAM@Z	864	9.0	load	Collision/World			src/Collision/CollisionTests.cpp	no call difference; Collision/World gameplay candidate
+336	P2	0x62eac0	?Func_62eac0@@YA_NHPBD@Z	861	89.4	game	Ped/Tasks		game	src/Entity/Ped/PedPopulation.cpp	no call difference; Ped/Tasks gameplay candidate
+337	P2	0x6e7780	?VehicleDamage@CBike@@UAEXMGPAVCEntity@@PAUCVector@@1H@Z	850	20.7	game	Vehicle		game	src/Entity/Vehicle/BikeControl.cpp	no call difference; Vehicle gameplay candidate
+338	P2	0x48b840	?CleanUpThisPed@@YAXPAVCPed@@@Z	841	63.0	game	Script		game	src/Scripts/TheScripts.cpp	no call difference; Script gameplay candidate
+339	P2	0x43f700	?DrawMessages@CDarkel@@SAXXZ	841	41.0	game	Collision/World		game	src/World/Darkel.cpp	no call difference; Collision/World gameplay candidate
+340	P2	0x6d2550	?DoBurstAndSoftGroundRatios@CAutomobile@@UAEXXZ	838	21.6	game	Vehicle		game	src/Entity/Vehicle/Automobile.cpp	no call difference; Vehicle gameplay candidate
+341	P2	0x4368f0	?Func_4368f0@@YAMPAVCVehicle@@@Z	838	47.9	load	Traffic			src/Entity/Vehicle/PathSteering.cpp	no call difference; Traffic gameplay candidate
+342	P2	0x66ca90	?Func_66ca90@@YAXPAVCPed@@PAVCVehicle@@H@Z	837	40.4	game	Ped/Tasks		game	src/Tasks/TaskTypes/CarTaskDoorStatesAndExit.cpp	no call difference; Ped/Tasks gameplay candidate
+343	P2	0x610fd0	?Func_610fd0@@YA_NPAVCEntity@@PAUCVector@@0PAM@Z	835	31.7	load	Ped/Tasks			src/Entity/Ped/PedObstacleRouting.cpp	no call difference; Ped/Tasks gameplay candidate
+344	P2	0x408cd0	?RemoveModel_408cd0@@YAXH@Z	835	41.3	load	Streaming			src/streaming/Streaming.cpp	no call difference; Streaming gameplay candidate
+345	P2	0x706f90	?Func_706f90@CTrain@@QAEXXZ	833	15.6	game	Vehicle		game	src/Entity/Vehicle/Train.cpp	no call difference; Vehicle gameplay candidate
+346	P2	0x427520	?TrafficCornerEntry_427520@@YAMPAVCEntity@@0MMPBUCVector@@1@Z	833	5.8	game	Traffic		game	src/Entity/Vehicle/TrafficObstacles.cpp	no call difference; Traffic gameplay candidate
+347	P2	0x635630	?Func_635630@IKChain_c@@QAEXXZ	825	16.4	game	Other		game	src/Ragdoll/IkMgr.cpp	no call difference; Other gameplay candidate
+348	P2	0x54ecc0	?Func_54ecc0@@YAXPAX@Z	822	78.5	load	Streaming			src/streaming/LoadingScreen.cpp	no call difference; Streaming gameplay candidate
+349	P2	0x4162c0	?ProcessLineOfSightColModel@@YA_NPBMPBVCMatrix@@PBVCColModel@@PAVCColPoint@@PAMDDPAUCStoredCollPoly@@@Z	816	21.9	load	Collision/World			src/Collision/CollisionTests.cpp	no call difference; Collision/World gameplay candidate
+350	P2	0x5b6740	?Init@CObject@@QAEXXZ	816	39.5	load	Other			src/Entity/Object/Object.cpp	no call difference; Other gameplay candidate
+351	P2	0x61e970	?Add@CInterestingEvents@@QAEXHPAVCPed@@@Z	810	33.3	load	Ped/Tasks			src/Entity/Ped/InterestingEvents.cpp	no call difference; Ped/Tasks gameplay candidate
+352	P2	0x46a790	?Process@CStuckCarCheck@@QAEXXZ	805	13.0	load	Script			src/Entity/Vehicle/StuckCarCheck.cpp	no call difference; Script gameplay candidate
+353	P2	0x48c2f0	?LocateCharCommand@CRunningScript@@QAEXH@Z	800	20.2	load	Script			src/Scripts/TheScripts.cpp	no call difference; Script gameplay candidate
+354	P2	0x7078c0	?CreateMissionTrain@@YAXUCVector@@_NHPAPAVCTrain@@2HH1@Z	799	14.3	game	Vehicle		game	src/Entity/Vehicle/Train.cpp	no call difference; Vehicle gameplay candidate
+355	P2	0x723e90	?RenderFlatWaterRect_723e90@@YAXHHHHUCRenPar@@000H@Z	798	23.7	game	Collision/World		game	src/World/WaterLevel.cpp	no call difference; Collision/World gameplay candidate
+356	P2	0x710170	??0CVehicle@@QAE@E@Z	797	30.9	load	Vehicle			src/Entity/Vehicle/Vehicle.cpp	no call difference; Vehicle gameplay candidate
+357	P2	0x4dbd20	?FrameUpdateRoot_4dbd20@@YAXPAPAVCAnimBlendNode@@PAVCAnimBlendFrameData@@@Z	797	9.9	load	Animation			src/Animation/AnimBlendAggregate.cpp	no call difference; Animation gameplay candidate
+358	P2	0x60edf0	?Func_60edf0@@YAHPAUCVector@@0MH@Z	790	20.1	load	Ped/Tasks			src/Entity/Ped/PedObstacleRouting.cpp	no call difference; Ped/Tasks gameplay candidate
+359	P2	0x759a00	?DrawShadowVolumes_759a00@@YA_NPAE@Z	788	33.6	game	Collision/World		game	src/World/Weather.cpp	no call difference; Collision/World gameplay candidate
+360	P2	0x6c2720	?SetPedPosition@CTaskSimpleHoldEntity@@UAE_NPAX@Z	780	18.6	game	Ped/Tasks		game	src/Tasks/TaskTypes/TaskSimpleHoldEntity.cpp	no call difference; Ped/Tasks gameplay candidate
+361	P2	0x42d290	?Func_42d290@@YAXPAVCVehicle@@@Z	780	17.2	game	Traffic		game	src/Entity/Vehicle/CarRoadLinks.cpp	no call difference; Traffic gameplay candidate
+362	P2	0x6c16e0	?DropEntity@CTaskSimpleHoldEntity@@QAEXPAVCPed@@_N@Z	778	47.7	game	Ped/Tasks		game	src/Tasks/TaskTypes/TaskSimpleHoldEntity.cpp	no call difference; Ped/Tasks gameplay candidate
+363	P2	0x683f20	?ControlSubTask@CTaskComplexSmartFleePoint@@UAEPAVCTask@@PAVCPed@@@Z	775	19.9	load	Ped/Tasks			src/Tasks/TaskTypes/TaskComplexFlee.cpp	no call difference; Ped/Tasks gameplay candidate
+364	P2	0x693240	?Func_693240@CTaskComplexFollowNodeRoute@@QAEXXZ	771	13.2	load	Ped/Tasks			src/Tasks/TaskTypes/TaskComplexWander.cpp	no call difference; Ped/Tasks gameplay candidate
+365	P2	0x572640	?Func_572640@@YAXH@Z	762	34.1	load	Other			src/Core/Stats.cpp	no call difference; Other gameplay candidate
+366	P2	0x57beb0	?Func_57beb0@CWanted@@QAEXXZ	761	33.5	load	Ped/Tasks			src/Entity/Ped/Wanted.cpp	no call difference; Ped/Tasks gameplay candidate
+367	P2	0x56cdc0	?Func_56cdc0@@YAXXZ	760	32.1	game	Other		game	src/Core/Chain.cpp	no call difference; Other gameplay candidate
+368	P2	0x60a8b0	?SetTaskForPed@CPedAttractor@@QAEXPAVCPed@@PAVCTask@@@Z	755	94.7	game	Ped/Tasks		game	src/Entity/Ped/PedAttractor.cpp	no call difference; Ped/Tasks gameplay candidate
+369	P2	0x404f00	?SetupIplEntities@@YAHPBDHPAPAX@Z	755	32.3	load	Streaming			src/streaming/IplStore.cpp	no call difference; Streaming gameplay candidate
+370	P2	0x54e5d0	?Func_54e5d0@@YAXXZ	749	72.2	game	Streaming		game	src/streaming/LoadingScreen.cpp	no call difference; Streaming gameplay candidate
+371	P2	0x48bfe0	?ClearSpaceForMissionEntity_48bfe0@@YAXPBUCVector@@PAVCEntity@@@Z	747	26.9	load	Script			src/Scripts/TheScripts.cpp	no call difference; Script gameplay candidate
+372	P2	0x69c340	?ControlSubTask@CTaskComplexFollowNodeRoute@@UAEPAVCTask@@PAVCPed@@@Z	744	15.7	load	Ped/Tasks			src/Tasks/TaskTypes/TaskComplexWander.cpp	no call difference; Ped/Tasks gameplay candidate
+373	P2	0x454630	?UpdateStreaming@CPathFind@@QAEXD@Z	744	26.7	load	World/Path			src/Path/PathFind.cpp	no call difference; World/Path gameplay candidate
+374	P2	0x5cee20	?LoadPickup_5cee20@@YAXPBD@Z	744	41.5	load	Streaming			src/streaming/FileLoader.cpp	no call difference; Streaming gameplay candidate
+375	P2	0x603ae0	?Render@CPed@@UAEXXZ	741	38.1	game	Ped/Tasks		game	src/Entity/Ped/Ped.cpp	no call difference; Ped/Tasks gameplay candidate
+376	P2	0x622b40	?Func_622b40@CPedPotentialCollisionScanner@@QAEXPAVCPed@@PAVCEntity@@@Z	737	25.6	load	Ped/Tasks			src/Entity/Ped/PotentialCollisionScanner.cpp	no call difference; Ped/Tasks gameplay candidate
+377	P2	0x706300	??0CTrain@@QAE@HH@Z	737	27.1	game	Vehicle		game	src/Entity/Vehicle/Train.cpp	no call difference; Vehicle gameplay candidate
+378	P2	0x6fc2b0	?UpdateHelis@@YAXXZ	735	55.0	load	Vehicle			src/Entity/Vehicle/PoliceHelis.cpp	no call difference; Vehicle gameplay candidate
+379	P2	0x70b6c0	?SetDriver@CVehicle@@QAEXPAVCPed@@@Z	732	83.1	load	Vehicle			src/Entity/Vehicle/Vehicle.cpp	no call difference; Vehicle gameplay candidate
+380	P2	0x412580	?TestLineTriangle_412580@@YA_NPBMPBUCCompressedVector@@PBUCColTriangle@@PBD@Z	732	9.7	load	Collision/World			src/Collision/CollisionTests.cpp	no call difference; Collision/World gameplay candidate
+381	P2	0x6743e0	?ProcessPed@CTaskSimpleCarJumpOut@@UAE_NPAVCPed@@@Z	730	24.9	game	Ped/Tasks		game	src/Tasks/TaskTypes/CarTaskDoorStatesAndExit.cpp	no call difference; Ped/Tasks gameplay candidate
+382	P2	0x4314d0	?JoinCarWithRoadSystem@@YAXPAVCVehicle@@@Z	730	13.8	game	Traffic		game	src/Entity/Vehicle/CarRoadLinks.cpp	no call difference; Traffic gameplay candidate
+383	P2	0x71bb90	?DoTailLightEffect@CVehicle@@QAE_NHPAVCMatrix@@_N1I1@Z	728	23.2	game	Vehicle		game	src/Entity/Vehicle/Vehicle.cpp	no call difference; Vehicle gameplay candidate
+384	P2	0x456780	?LoadNodes@CPathFind@@QAEXPAXH@Z	728	85.6	load	World/Path			src/Path/PathFind.cpp	no call difference; World/Path gameplay candidate
+385	P2	0x442610	?AddEntryExit@@YAHMMMMMMMMMMMHIDDHDPBD@Z	727	19.9	load	Ped/Tasks			src/World/EntryExitManager.cpp	no call difference; Ped/Tasks gameplay candidate
+386	P2	0x71f760	?Update@WaterCreatureManager_c@@QAEXM@Z	727	97.4	load	Vehicle			src/Entity/Vehicle/Vehicle.cpp	no call difference; Vehicle gameplay candidate
+387	P2	0x6337f0	?Func_6337f0@@YAHUCVector@@MMMMHH@Z	725	49.4	load	Ped/Tasks			src/Entity/Ped/PedPopulation.cpp	no call difference; Ped/Tasks gameplay candidate
+388	P2	0x691a00	?CreateSubTask@CTaskComplexGoToPointAndStandStill@@QAEPAVCTask@@HPAVCPed@@@Z	724	36.7	load	Ped/Tasks			src/Tasks/TaskTypes/TaskGoToPoint.cpp	no call difference; Ped/Tasks gameplay candidate
+389	P2	0x705840	?ReadTrackFile_705840@@YAXPBDPAPAUCTrainNode@@PAHPAMH@Z	723	36.1	load	Vehicle			src/Entity/Vehicle/Train.cpp	no call difference; Vehicle gameplay candidate
+390	P2	0x7205b0	?GetWaterLevelInTriangle_7205b0@@YA_NPAUCWaterTriangle@@MMMPAM11@Z	721	25.8	load	Collision/World			src/World/WaterLevel.cpp	no call difference; Collision/World gameplay candidate
+391	P2	0x543a00	?GetBoundRect@CEntity@@UAEPAUCRect@@PAU2@@Z	719	97.6	load	Other			src/Entity/Entity.cpp	no call difference; Other gameplay candidate
+392	P2	0x738ba0	?UpdatePieces@@YAXXZ	718	27.2	load	Other			src/Breakable/Glass.cpp	no call difference; Other gameplay candidate
+393	P2	0x4140e0	?SweepEdgeDistanceSq_4140e0@@YAMABUCVector@@000M@Z	717	37.0	game	Collision/World		game	src/Collision/CollisionTests.cpp	no call difference; Collision/World gameplay candidate
+394	P2	0x57f3f0	?Func_57f3f0@@YAPAVCEntity@@PAPAVCPtrNode@@UCVector@@MPAV1@_N@Z	717	20.9	load	Collision/World			src/World/World.cpp	no call difference; Collision/World gameplay candidate
+395	P2	0x61fc70	?ScanForVehiclePotentialCollisionEvents@CVehiclePotentialCollisionScanner@@QAEXPAVCPed@@PAPAVCEntity@@H@Z	715	20.1	load	Ped/Tasks			src/Entity/Ped/PedScanners.cpp	no call difference; Ped/Tasks gameplay candidate
+396	P2	0x60aee0	?BroadcastDeparture@CPedAttractor@@UAE_NPAVCPed@@@Z	713	16.4	game	Ped/Tasks		game	src/Entity/Ped/PedAttractor.cpp	no call difference; Ped/Tasks gameplay candidate
+397	P2	0x5831a0	?TestSphereAgainstWorld@@YAPAVCEntity@@UCVector@@MPAV1@_N22222@Z	713	41.9	load	Collision/World			src/World/World.cpp	no call difference; Collision/World gameplay candidate
+398	P2	0x45d540	?Update@CPickups@@SAXXZ	713	31.6	load	World/Path			src/World/Pickups.cpp	no call difference; World/Path gameplay candidate
+399	P2	0x5b0e10	?ConvertFromEulerAngles@CMatrix@@QAEXMMMI@Z	711	26.4	game	Other		game	src/Core/Matrix.cpp	no call difference; Other gameplay candidate
+400	P2	0x572370	?DisplayStatUpdate@@YAXHIM@Z	709	82.8	load	Other			src/Core/Stats.cpp	no call difference; Other gameplay candidate
+401	P2	0x48cd30	?LocateCharObjectCommand@CRunningScript@@QAEXH@Z	708	15.3	load	Script			src/Scripts/TheScripts.cpp	no call difference; Script gameplay candidate
+402	P2	0x548eb0	?Func_548eb0@CFireMgr@@QAEPAVCFire@@PAUCVector@@_N1@Z	702	17.1	load	Weapons			src/Fx/Fire.cpp	no call difference; Weapons gameplay candidate
+403	P2	0x62d160	?Func_62d160@@YAHXZ	700	20.1	load	Ped/Tasks			src/Entity/Ped/PedPopulation.cpp	no call difference; Ped/Tasks gameplay candidate
+404	P2	0x422640	?CreateVehicleForModel@@YAPAVCVehicle@@HH@Z	700	60.6	load	Vehicle			src/Entity/Vehicle/CarCtrl.cpp	no call difference; Vehicle gameplay candidate
+405	P2	0x553530	?UpdateSectorEntries@CPhysical@@QAEXXZ	700	40.7	load	Collision/World			src/Entity/Physical.cpp	no call difference; Collision/World gameplay candidate
+406	P2	0x5d0c70	?LoadCarMods_5d0c70@@YAXXZ	700	28.1	load	Streaming			src/streaming/FileLoader.cpp	no call difference; Streaming gameplay candidate
+407	P2	0x5bcc10	?Func_5bcc10@@YAXPAVCClothes@@H@Z	696	23.3	load	Ped/Tasks			src/Entity/Ped/Clothes.cpp	no call difference; Ped/Tasks gameplay candidate
+408	P2	0x4dcb70	?FrameUpdateRootMatrixCompressed_4dcb70@@YAXPAPAVCAnimBlendNode@@PAVCAnimBlendFrameData@@@Z	693	15.3	game	Animation		game	src/Animation/AnimBlendAggregate.cpp	no call difference; Animation gameplay candidate
+409	P2	0x469980	?DrawScriptSprites@@YAXD@Z	688	21.7	load	Script			src/Scripts/ScriptManager.cpp	no call difference; Script gameplay candidate
+410	P2	0x616260	?Func_616260@@YAPAVCTaskAllocator@@PAVCPedGroup@@PAVCPed@@1@Z	685	28.2	game	Ped/Tasks		game	src/Entity/Ped/PedIK.cpp	no call difference; Ped/Tasks gameplay candidate
+411	P2	0x60b760	?Func_60b760@CPedAttractorManager@@QAEPAVCPedAttractor@@PAVCPed@@PAUC2dEffectAttractor@@PAVCEntity@@HPAV?$vector@PAVCPedAttractor@@V?$allocator@PAVCPedAttractor@@@std@@@std@@@Z	684	41.5	game	Ped/Tasks		game	src/Entity/Ped/PedAttractor.cpp	no call difference; Ped/Tasks gameplay candidate
+412	P2	0x615fd0	?Func_615fd0@@YAPAVCTaskAllocator@@PAVCPedGroup@@PAVCPed@@1@Z	678	28.6	game	Ped/Tasks		game	src/Entity/Ped/PedIK.cpp	no call difference; Ped/Tasks gameplay candidate
+413	P2	0x65a780	?ProcessPed@CTaskSimpleSitIdle@@UAE_NPAVCPed@@@Z	678	68.0	game	Ped/Tasks		game	src/Tasks/TaskTypes/TaskSimpleSitIdle.cpp	no call difference; Ped/Tasks gameplay candidate
+414	P2	0x6240a0	?Func_6240a0@CPedAcquaintanceScanner@@QAEXPAVCPed@@HPAXHPAPAV2@PAH@Z	678	56.8	load	Ped/Tasks			src/Entity/Ped/PedIntelligenceProcess.cpp	no call difference; Ped/Tasks gameplay candidate
+415	P2	0x7202c0	?GetWaterLevelInQuad_7202c0@@YA_NPAUCWaterQuad@@MMMPAM11@Z	678	20.8	load	Collision/World			src/World/WaterLevel.cpp	no call difference; Collision/World gameplay candidate
+416	P2	0x406140	?LoadIpl_406140@@YA_NHPADH@Z	674	17.7	load	Streaming			src/streaming/IplStore.cpp	no call difference; Streaming gameplay candidate
+417	P2	0x4cdf00	?HandleEvents@CEventHandler@@QAEXXZ	671	13.9	load	Ped/Tasks			src/Events/EventHandler.cpp	no call difference; Ped/Tasks gameplay candidate
+418	P2	0x4266d0	?ChooseCarModelToLoad_4266d0@@YAHPAH@Z	671	31.0	load	Vehicle			src/Entity/Vehicle/CarCtrl.cpp	no call difference; Vehicle gameplay candidate
+419	P2	0x6edb00	?PlaceOnRoadProperly@CBike@@QAEXXZ	668	10.2	game	Vehicle		game	src/Entity/Vehicle/Bike.cpp	no call difference; Vehicle gameplay candidate
+420	P2	0x629e50	?SetInitialState@CPlayerPed@@QAEX_N@Z	667	76.0	load	Ped/Tasks			src/Entity/Ped/PlayerPedControl.cpp	no call difference; Ped/Tasks gameplay candidate
+421	P2	0x5aef60	?Update@InteriorManager_c@@QAE_NXZ	666	17.6	load	Other			src/Interior/InteriorManager.cpp	no call difference; Other gameplay candidate
+422	P2	0x69c650	?Func_69c650@CTaskComplexWander@@QAEPAVCTask@@PAVCPed@@H@Z	660	22.7	load	Ped/Tasks			src/Tasks/TaskTypes/TaskComplexWander.cpp	no call difference; Ped/Tasks gameplay candidate
+423	P2	0x4dc310	?FrameUpdateRootCompressed_4dc310@@YAXPAPAVCAnimBlendNode@@PAVCAnimBlendFrameData@@@Z	655	14.0	load	Animation			src/Animation/AnimBlendAggregate.cpp	no call difference; Animation gameplay candidate
+424	P2	0x405cc0	?LoadIplAndBounds_405cc0@@YA_NHPADH@Z	654	16.4	load	Streaming			src/streaming/IplStore.cpp	no call difference; Streaming gameplay candidate
+425	P2	0x41c350	?Set@CColTrianglePlane@@QAEXPBUCCompressedVector@@PBUCColTriangle@@@Z	653	9.3	load	Vehicle			src/Collision/ColTrianglePlane.cpp	no call difference; Vehicle gameplay candidate
+426	P2	0x5b0b80	?ConvertToEulerAngles@CMatrix@@QAEXPAM00I@Z	649	21.1	game	Other		game	src/Core/Matrix.cpp	no call difference; Other gameplay candidate
+427	P2	0x5cc740	?Func_5cc740@@YAXXZ	648	73.3	load	Script			src/Scripts/Cutscene.cpp	no call difference; Script gameplay candidate
+428	P2	0x675fc0	?InitInteriorAnimOffsets@@YAXXZ	638	30.1	load	Vehicle			src/Entity/Vehicle/CarEnterExit.cpp	no call difference; Vehicle gameplay candidate
+429	P2	0x46ef30	?ProcessScripts@@YAXXZ	636	48.0	load	Script			src/Scripts/ScriptManager.cpp	no call difference; Script gameplay candidate
+430	P2	0x57def0	?Func_57def0@@YAXHPAUCVector@@M_NPAFFPAPAVCEntity@@11111@Z	635	49.9	load	Collision/World			src/World/World.cpp	no call difference; Collision/World gameplay candidate
+431	P2	0x44a0c0	?AddGarage_44a0c0@@YAGMMMMMMMMDHPBDE@Z	633	8.4	load	World/Path			src/World/Garages.cpp	no call difference; World/Path gameplay candidate
+432	P2	0x70ad60	?GetCollisionSubSteps@CVehicle@@UAEEPAD0@Z	632	14.4	load	Vehicle			src/Entity/Vehicle/Vehicle.cpp	no call difference; Vehicle gameplay candidate
+433	P2	0x6a8370	?StartGetUpAnim@CTaskSimpleGetUp@@QAE_NPAVCPed@@@Z	631	30.3	game	Ped/Tasks		game	src/Tasks/TaskTypes/TaskInAirAndJump.cpp	no call difference; Ped/Tasks gameplay candidate
+434	P2	0x7225a0	?AddWaterQuad_7225a0@@YAXHHUCRenPar@@HH0HH0HH0E@Z	629	45.0	load	Collision/World			src/World/WaterLevel.cpp	no call difference; Collision/World gameplay candidate
+435	P2	0x6f3810	?Func_6f3810@@YAXXZ	627	15.8	game	Vehicle		game	src/Entity/Vehicle/Boat.cpp	no call difference; Vehicle gameplay candidate
+436	P2	0x5b16b0	?Rotate@CMatrix@@QAEXMMM@Z	624	57.5	game	Other		game	src/Core/Matrix.cpp	no call difference; Other gameplay candidate
+437	P2	0x7210a0	?RenderEdgeBlockNear_7210a0@@YAXHHMMMM@Z	617	16.4	game	Collision/World		game	src/World/WaterLevel.cpp	no call difference; Collision/World gameplay candidate
+438	P2	0x4dae90	?UpdateCompressed@CAnimBlendNode@@QAE_NPAMPAVCQuaternion@@M@Z	617	8.1	load	Animation			src/Animation/AnimBlendAggregate.cpp	no call difference; Animation gameplay candidate
+439	P2	0x57dc80	?FindObjectsInRange_57dc80@@YAXPAUCVector@@M_NPAFFPAPAVCEntity@@11111@Z	615	51.2	load	Collision/World			src/World/World.cpp	no call difference; Collision/World gameplay candidate
+440	P2	0x581ea0	?FindObjectsInRange@@YAXPAUCVector@@M_NPAFFPAPAVCEntity@@11111@Z	615	51.4	load	Collision/World			src/World/World.cpp	no call difference; Collision/World gameplay candidate
+441	P2	0x62fa50	?Func_62fa50@@YAXPAVCPed@@PAUCVector@@@Z	614	39.4	load	Ped/Tasks			src/Entity/Ped/PedPopulation.cpp	no call difference; Ped/Tasks gameplay candidate
+442	P2	0x61da30	?FlushImmediately@CPedIntelligence@@QAEX_N@Z	613	29.9	game	Ped/Tasks		game	src/Entity/Ped/PedIntelligenceCore.cpp	no call difference; Ped/Tasks gameplay candidate
+443	P2	0x5b5130	?Update@CBreakManager@@QAEXM@Z	613	16.2	load	Other			src/Breakable/BreakManager.cpp	no call difference; Other gameplay candidate
+444	P2	0x6ae300	?Func_6ae300@CTaskComplexPartner@@QAEXPAVCPed@@PAUCVector@@1@Z	612	30.2	game	Ped/Tasks		game	src/Tasks/TaskTypes/TaskComplexPartner.cpp	no call difference; Ped/Tasks gameplay candidate
+445	P2	0x6b3ee0	?PlayIdleAnimations@CTaskSimplePlayerOnFoot@@QAEXPAVCPed@@@Z	611	22.6	load	Ped/Tasks			src/Tasks/TaskTypes/TaskSimplePlayerOnFoot.cpp	no call difference; Ped/Tasks gameplay candidate
+446	P2	0x5c9ba0	?Func_5c9ba0@@YAXPAM0MPAI@Z	607	20.6	load	Script			src/Scripts/Cutscene.cpp	no call difference; Script gameplay candidate
+447	P2	0x6f41c0	?CheckIfWithinRangeOfAnyPlayers@CCarGenerator@@QAE_NXZ	607	64.9	load	Vehicle			src/Entity/Vehicle/CarGenerator.cpp	no call difference; Vehicle gameplay candidate
+448	P2	0x40f330	?ProcessLoadingChannel_40f330@@YA_NH@Z	607	43.8	load	Streaming			src/streaming/Streaming.cpp	no call difference; Streaming gameplay candidate
+449	P2	0x423410	?FindPathDirection@@YADIIIPA_N@Z	606	17.3	load	Vehicle			src/Entity/Vehicle/CarCtrl.cpp	no call difference; Vehicle gameplay candidate
+450	P2	0x444580	?TrainScriptProximity_444580@@YAMUCVector@@0DPAU1@@Z	606	16.7	game	Collision/World		game	src/World/GameLogic.cpp	no call difference; Collision/World gameplay candidate
+451	P2	0x5cce80	?PreRender@CCutsceneObject@@UAEXXZ	605	31.1	game	Other		game	src/Entity/Object/CutsceneObject.cpp	no call difference; Other gameplay candidate
+452	P2	0x600cb0	?Vfunc23@CPed@@UAEXXZ	604	56.8	load	Ped/Tasks			src/Entity/Ped/Ped.cpp	no call difference; Ped/Tasks gameplay candidate
+453	P2	0x405270	?LoadIpls@@YAXUCVector@@D@Z	604	22.5	load	Streaming			src/streaming/IplStore.cpp	no call difference; Streaming gameplay candidate
+454	P2	0x572cd0	?IncrementStat_572cd0@@YAXGM@Z	601	46.4	load	Other			src/Core/Stats.cpp	no call difference; Other gameplay candidate
+455	P2	0x4cbd30	?ComputePotentialPedCollideResponse@CEventHandler@@QAEXPAVCEvent@@PAVCTask@@1@Z	597	44.2	load	Ped/Tasks			src/Events/EventHandler.cpp	no call difference; Ped/Tasks gameplay candidate
+456	P2	0x620120	?Func_620120@CSexyPedScanner@@QAEXPAVCPed@@PAPAV2@H@Z	592	20.1	load	Ped/Tasks			src/Entity/Ped/PedScanners.cpp	no call difference; Ped/Tasks gameplay candidate
+457	P2	0x666fe0	?HeadTurn@CTaskSimpleCarDrive@@QAEXPAVCPed@@_NM@Z	592	21.6	load	Ped/Tasks			src/Tasks/TaskTypes/LeaveCarAndDriveTasks.cpp	no call difference; Ped/Tasks gameplay candidate
+458	P2	0x45b650	?GenerateNewOne@CPickups@@SAHUCVector@@HEHF_NPBD@Z	592	18.2	load	World/Path			src/World/Pickups.cpp	no call difference; World/Path gameplay candidate
+459	P2	0x408890	?InstanceLoadedModels_408890@@YAXPAM@Z	592	20.4	load	Streaming			src/streaming/Streaming.cpp	no call difference; Streaming gameplay candidate
+460	P3	0x4d4fc0	?RasterRenderFast_4d4fc0@@YAHPAURwRaster@@PAURwRect@@@Z	23	87.0	game	Out-of-scope		quick-win,game	src/render/RasterTracking.cpp	no call difference; Out-of-scope gameplay candidate
+461	P3	0x5f67d0	?Func_5f67d0@@YAPAURpMaterial@@PAU1@PAX@Z	39	79.5	game	Out-of-scope		quick-win,game	src/render/CustomPipelines.cpp	no call difference; Out-of-scope gameplay candidate
+462	P3	0x764d50	?PushWithoutIncreasingCounter@D3DTextureBuffer@@QAE_NPAUIDirect3DTexture9@@@Z	40	72.5	game	Out-of-scope		quick-win,game	src/RenderWare/D3DResourceSystem.cpp	no call difference; Out-of-scope gameplay candidate
+463	P3	0x45db80	?ScaleRotation_45db80@CMatrix@@QAEXM@Z	50	82.0	game	World/Path		quick-win,game	src/World/Pickups.cpp	no call difference; World/Path gameplay candidate
+464	P3	0x46fe80	??0CTaskSimpleCarDriveTimed@@QAE@PAVCVehicle@@H@Z	50	72.0	game	Script		quick-win,game	src/Scripts/ScriptBrainsAndTaskHelpers.cpp	no call difference; Script gameplay candidate
+465	P3	0x653210	??0CTaskSimpleSitIdle@@QAE@H_N@Z	51	72.5	game	Ped/Tasks		quick-win,game	src/Tasks/TaskTypes/TaskSimpleSitIdle.cpp	no call difference; Ped/Tasks gameplay candidate
+466	P3	0x46fd70	?VectorsDiffer@@YA_NPBUCVector@@0@Z	60	81.7	game	Script		quick-win,game	src/Scripts/ScriptBrainsAndTaskHelpers.cpp	no call difference; Script gameplay candidate
+467	P3	0x687150	?Func_687150@@YAPAVCPed@@PAV1@PAVCPedGroup@@@Z	71	91.5	game	Ped/Tasks		quick-win,game	src/Tasks/TaskTypes/StareAtPedHelpers.cpp	no call difference; Ped/Tasks gameplay candidate
+468	P3	0x46ff70	?ProcessPed@CTaskSimpleCarDriveTimed@@UAE_NPAVCPed@@@Z	83	81.9	game	Script		quick-win,game	src/Scripts/ScriptBrainsAndTaskHelpers.cpp	no call difference; Script gameplay candidate
+469	P3	0x66ba00	??0CTaskSimpleCarWaitToSlowDown@@QAE@PAVCVehicle@@H@Z	92	79.3	game	Ped/Tasks		quick-win,game	src/Tasks/TaskTypes/CarTaskDoorStatesAndExit.cpp	no call difference; Ped/Tasks gameplay candidate
+470	P3	0x41dbf0	?GetForward@CPlaceable@@QAEPAUCVector@@PAU2@@Z	95	93.7	game	Vehicle		quick-win,game	src/Entity/Vehicle/SimpleBikeAI.cpp	no call difference; Vehicle gameplay candidate
+471	P3	0x71bb30	?DoHeadLightReflection@CVehicle@@QAEXPAVCMatrix@@E_N1@Z	96	70.8	game	Vehicle		quick-win,game	src/Entity/Vehicle/Vehicle.cpp	no call difference; Vehicle gameplay candidate
+472	P3	0x476180	?InitScriptPairs@@YAXXZ	28	85.7	load	Script		quick-win	src/Scripts/StreamedScripts.cpp	no call difference; Script gameplay candidate
+473	P3	0x57afc0	?SetMaxWantedLevel@@YAXH@Z	30	70.0	load	Ped/Tasks		quick-win	src/Entity/Ped/WantedLevelLimits.cpp	no call difference; Ped/Tasks gameplay candidate
+474	P3	0x4e0670	?Func_4e0670@@YA_NPAURwObject@@@Z	34	73.5	load	Animation		quick-win	src/Animation/AnimBlendAggregate.cpp	no call difference; Animation gameplay candidate
+475	P3	0x62f140	?Func_62f140@@YA_NH@Z	37	81.1	load	Ped/Tasks		quick-win	src/Entity/Ped/PedPopulation.cpp	no call difference; Ped/Tasks gameplay candidate
+476	P3	0x6c7bc0	?Func_6c7bc0@@YAXPAVCTask@@PA_N1@Z	42	88.1	load	Ped/Tasks		quick-win	src/Entity/Ped/Formation.cpp	no call difference; Ped/Tasks gameplay candidate
+477	P3	0x4cfa50	?GetModelId_4cfa50@@YAXPBDPAG@Z	45	93.3	load	Streaming		quick-win	src/Models/ModelInfoClasses.cpp	no call difference; Streaming gameplay candidate
+478	P3	0x4e04c0	?FindFrameFromBoneId@@YAPAVCAnimBlendFrameData@@PAURwObject@@H@Z	46	84.8	load	Animation		quick-win	src/Animation/AnimBlendAggregate.cpp	no call difference; Animation gameplay candidate
+479	P3	0x5bcf40	?Func_5bcf40@@YAPAURpAtomic@@PAU1@PAX@Z	49	91.8	load	Ped/Tasks		quick-win	src/Entity/Ped/Clothes.cpp	no call difference; Ped/Tasks gameplay candidate
+480	P3	0x5fafd0	?ClearAimFlag@CPed@@QAEXXZ	55	81.8	load	Ped/Tasks		quick-win	src/Entity/Ped/Ped.cpp	no call difference; Ped/Tasks gameplay candidate
+481	P3	0x4e0da0	?InitClumpAnimData@@YAXPAURwObject@@@Z	62	87.1	load	Animation		quick-win	src/Animation/AnimBlendAggregate.cpp	no call difference; Animation gameplay candidate
+482	P3	0x732bd0	?SetPlateBack_732bd0@@YAPAXPAXE@Z	64	76.6	load	Vehicle		quick-win	src/Entity/Vehicle/LicensePlates.cpp	no call difference; Vehicle gameplay candidate
+483	P3	0x5f5320	?EnvAtmCopy@@YAPAXPAXPBXHH@Z	68	76.5	load	Out-of-scope		quick-win	src/render/CustomPipelines.cpp	no call difference; Out-of-scope gameplay candidate
+484	P3	0x61d280	?Func_61d280@CPedIntelligence@@QAEPAVCTask@@H@Z	69	87.0	load	Ped/Tasks		quick-win	src/Entity/Ped/PedIntelligenceCore.cpp	no call difference; Ped/Tasks gameplay candidate
+485	P3	0x450350	?Init@COnscreenTimer@@QAEXXZ	72	87.5	load	World/Path		quick-win	src/World/OnscreenTimer.cpp	no call difference; World/Path gameplay candidate
+486	P3	0x6c2d40	?Compute@CEntitySeekPosCalculatorXYOffset@@UAEXPAVCPed@@PAVCEntity@@PAUCVector@@@Z	76	71.1	load	Ped/Tasks		quick-win	src/Tasks/TaskTypes/TaskComplexFollowLeaderInFormation.cpp	no call difference; Ped/Tasks gameplay candidate
+487	P3	0x70b200	?ProcessWheelRotation@CVehicle@@QAEMHPAUCVector@@0M@Z	77	85.7	load	Vehicle		quick-win	src/Entity/Vehicle/Vehicle.cpp	no call difference; Vehicle gameplay candidate
+488	P3	0x48bbe0	?ReleaseMissionObject@@YAXPAVCObject@@@Z	80	80.0	load	Script		quick-win	src/Scripts/TheScripts.cpp	no call difference; Script gameplay candidate
+489	P3	0x6cc7e0	?Func_6cc7e0@@YAXXZ	81	85.2	load	Out-of-scope		quick-win	src/menu/Text.cpp	no call difference; Out-of-scope gameplay candidate
+490	P3	0x586900	?Func_586900@@YAXXZ	82	79.3	load	Collision/World		quick-win	src/World/TheZones.cpp	no call difference; Collision/World gameplay candidate
+491	P3	0x761960	?GetAnimHierarchyFromClump@@YAPAXPAX@Z	82	70.7	load	Out-of-scope		quick-win	src/RenderWare/RwHelpers.cpp	no call difference; Out-of-scope gameplay candidate
+492	P3	0x70cb20	?UpdateClumpAlpha@CVehicle@@QAEXXZ	83	85.5	load	Vehicle		quick-win	src/Entity/Vehicle/Vehicle.cpp	no call difference; Vehicle gameplay candidate
+493	P3	0x41b120	?SetIfCollisionIsRequired_41b120@@YAXPAMPAX@Z	87	79.3	load	Collision/World		quick-win	src/Collision/ColStore.cpp	no call difference; Collision/World gameplay candidate
+494	P3	0x4a3130	?IsGlassBreakable@@YAHPAVCEntity@@@Z	87	98.9	load	Out-of-scope		quick-win	src/Fx/CFx.cpp	no call difference; Out-of-scope gameplay candidate
+495	P3	0x5bc170	?Func_5bc170@@YAXPAVCPed@@H@Z	88	79.5	load	Ped/Tasks		quick-win	src/Entity/Ped/Clothes.cpp	no call difference; Ped/Tasks gameplay candidate
+496	P3	0x6beee0	??0CTaskComplexFacial@@QAE@XZ	88	93.2	load	Ped/Tasks		quick-win	src/Tasks/TaskTypes/TaskSimpleHoldEntity.cpp	no call difference; Ped/Tasks gameplay candidate
+497	P3	0x70a320	?CalcGear@CTransmission@@QAEXMAAE@Z	90	72.2	load	Vehicle		quick-win	src/Entity/Vehicle/Transmission.cpp	no call difference; Vehicle gameplay candidate
+498	P3	0x43cd50	?Func_43cd50@@YAXXZ	93	82.8	load	Ped/Tasks		quick-win	src/Entity/Ped/Conversations.cpp	no call difference; Ped/Tasks gameplay candidate
+499	P3	0x68a800	?MakeAbortable@CTaskComplexSeekEntityXYOffset@@UAE_NPAVCPed@@HPAVCEvent@@@Z	93	71.0	load	Ped/Tasks		quick-win	src/Tasks/TaskTypes/TaskSocialInteractions.cpp	no call difference; Ped/Tasks gameplay candidate
+500	P3	0x407660	?AddToList@CStreamingInfo@@QAEXPAU1@@Z	94	93.6	load	Streaming		quick-win	src/streaming/Streaming.cpp	no call difference; Streaming gameplay candidate

@@ -73,17 +73,17 @@ static CVector LinkNodePosition_42d(const CPathNode* node);
 static int NumLinks_42d(unsigned a);
 static unsigned PackNode(const CAutoPilotNodeAddress& a);
 static const float* SteeringBounds_428(CEntity* entity);
-static CVector TrafficForward2D(const CMatrix* matrix);
+static __forceinline CVector TrafficForward2D(const CMatrix* matrix);
 static void UnpackNode(CAutoPilotNodeAddress& a, unsigned v);
 static CVector* Pos_42f(CPlaceable* e);
 static CPathNode* Node_42f(unsigned a);
 static bool HasTrafficScanFlag_42f(CEntity* entity);
-static float TrafficObstacleHeight_42f(const CVector* position, CVehicle* vehicle);
+static __forceinline double TrafficObstacleHeight_42f(CEntity* entity, CVehicle* vehicle);
 static __forceinline double VehicleObstacleHeight_42f(CEntity* entity, CEntity* veh);
 static CVector* VehiclePos_42d(CVehicle* v);
 static SteeringFootprint BuildSteeringFootprint(CEntity* entity, float dx, float dy, bool obstacle);
 static CCarPathLink* CarLink_42f(unsigned short l);
-static float GroundHeight_430(CVehicle* v, float x, float y, float z, float margin, CStoredCollPoly* tri, float prev);
+static __forceinline float GroundHeight_430(CVehicle* v, float x, float y, float z, float margin, CStoredCollPoly* tri, float prev);
 static float VehHeight_431(CVehicle* v);
 static CPathNode* NodeOf_431(const CAutoPilotNodeAddress& a);
 static CCarPathLink* CarLink_431(unsigned short l);
@@ -96,17 +96,17 @@ static CVector LinkNodePosition_42d(const CPathNode* node);
 static int NumLinks_42d(unsigned a);
 static unsigned PackNode(const CAutoPilotNodeAddress& a);
 static const float* SteeringBounds_428(CEntity* entity);
-static CVector TrafficForward2D(const CMatrix* matrix);
+static __forceinline CVector TrafficForward2D(const CMatrix* matrix);
 static void UnpackNode(CAutoPilotNodeAddress& a, unsigned v);
 static CVector* Pos_42f(CPlaceable* e);
 static CPathNode* Node_42f(unsigned a);
 static bool HasTrafficScanFlag_42f(CEntity* entity);
-static float TrafficObstacleHeight_42f(const CVector* position, CVehicle* vehicle);
+static __forceinline double TrafficObstacleHeight_42f(CEntity* entity, CVehicle* vehicle);
 static __forceinline double VehicleObstacleHeight_42f(CEntity* entity, CEntity* veh);
 static CVector* VehiclePos_42d(CVehicle* v);
 static SteeringFootprint BuildSteeringFootprint(CEntity* entity, float dx, float dy, bool obstacle);
 static CCarPathLink* CarLink_42f(unsigned short l);
-static float GroundHeight_430(CVehicle* v, float x, float y, float z, float margin, CStoredCollPoly* tri, float prev);
+static __forceinline float GroundHeight_430(CVehicle* v, float x, float y, float z, float margin, CStoredCollPoly* tri, float prev);
 static float VehHeight_431(CVehicle* v);
 static CPathNode* NodeOf_431(const CAutoPilotNodeAddress& a);
 static CCarPathLink* CarLink_431(unsigned short l);
@@ -126,7 +126,7 @@ static unsigned PackNode(const CAutoPilotNodeAddress& a) { return a.Raw(); }
 static const float* SteeringBounds_428(CEntity* entity) {
     return &gModelInfos[entity->m_modelIndex]->m_pColModel->m_vecMin.x; // the six floats of m_vecMin, m_vecMax
 }
-static CVector TrafficForward2D(const CMatrix* matrix) {
+static __forceinline CVector TrafficForward2D(const CMatrix* matrix) {
     CVector forward = CVector(matrix->up.x, matrix->up.y, 0.0f);
     volatile float lengthSquared = forward.x * forward.x + forward.y * forward.y;
     float length = (float)sqrt((double)lengthSquared);
@@ -530,12 +530,13 @@ static bool HasTrafficScanFlag_42f(CEntity* entity) {
     return entity->m_ScanCode != gScanCode && (entity->m_flags & 1);
 }
 
-static float TrafficObstacleHeight_42f(const CVector* position, CVehicle* vehicle) {
-    CEntity* entity = (CEntity*)vehicle;
-    float height = position->z - entity->GetPosition()->z;
-    if (height >= 0.0)
-        return position->z - entity->GetPosition()->z;
-    return -(position->z - entity->GetPosition()->z);
+// the original's ABS form evaluates the difference twice, so GetPosition is called three times per
+// site and the entity's position pointer is rebuilt for each read (the caller compares 4.0 / 8.0 double)
+static __forceinline double TrafficObstacleHeight_42f(CEntity* entity, CVehicle* vehicle) {
+    double z = Pos_42f(entity)->z;
+    if (z - vehicle->GetPosition()->z < 0.0)
+        return -((double)Pos_42f(entity)->z - vehicle->GetPosition()->z);
+    return (double)Pos_42f(entity)->z - vehicle->GetPosition()->z;
 }
 static __forceinline double VehicleObstacleHeight_42f(CEntity* entity, CEntity* veh) {
     CMatrix* matrix = entity->m_matrix;
@@ -836,6 +837,11 @@ void Func_42ef00_434(CEntity* other, CEntity* vehicle, float* speed, float cruis
         obstacle->AllocateMatrix();
         obstacle->m_placement.UpdateMatrix(obstacle->m_matrix);
     }
+    // sic: the original guards the same object twice in a row (two AllocateMatrix/UpdateMatrix pairs)
+    if (!obstacle->m_matrix) {
+        obstacle->AllocateMatrix();
+        obstacle->m_placement.UpdateMatrix(obstacle->m_matrix);
+    }
     CVector obstacleForward = TrafficForward2D(obstacle->m_matrix);
     float dx = vx - cruiseX;
     float dy = vy - cruiseY;
@@ -964,14 +970,15 @@ void ScanSteeringVehicles_42f(CPtrNode** list, CVehicle* vehicle, CEntity* ignor
 // 0x42f610
 void ScanSteeringPeds_42f(CPtrNode** list, CVehicle* vehicle, CEntity* ignore,
                           float x1, float y1, float x2, float y2, float* left, float* right) {
-    for (CPtrNode* node = *list; node;) {
+    // the node pointer lives in the list parameter's slot (the original reuses it as the loop variable)
+    for (list = (CPtrNode**)*list; list;) {
+        CPtrNode* node = (CPtrNode*)list;
         CPed* entity = (CPed*)node->item; // the ped list
-        node = node->next;
+        list = (CPtrNode**)node->next;
         if (!HasTrafficScanFlag_42f(entity) || entity == ignore)
             continue;
         entity->m_ScanCode = gScanCode;
-        const CVector* position = Pos_42f(entity);
-        if (position->x > x1 && position->x < x2 && position->y > y1 && position->y < y2 && TrafficObstacleHeight_42f(position, vehicle) < 4.0 && entity->m_pContactEntity != vehicle && entity->m_attachedTo != vehicle)
+        if (Pos_42f(entity)->x > x1 && Pos_42f(entity)->x < x2 && Pos_42f(entity)->y > y1 && Pos_42f(entity)->y < y2 && TrafficObstacleHeight_42f(entity, vehicle) < 4.0 && entity->m_pContactEntity != vehicle && entity->m_attachedTo != vehicle)
             Func_428310(entity, vehicle, left, right);
     }
 }
@@ -979,14 +986,14 @@ void ScanSteeringPeds_42f(CPtrNode** list, CVehicle* vehicle, CEntity* ignore,
 // 0x42f780
 void ScanSteeringObjects_42f(CPtrNode** list, CVehicle* vehicle,
                              float x1, float y1, float x2, float y2, float* left, float* right) {
-    for (CPtrNode* node = *list; node;) {
+    for (list = (CPtrNode**)*list; list;) {
+        CPtrNode* node = (CPtrNode*)list;
         CEntity* entity = (CEntity*)node->item;
-        node = node->next;
+        list = (CPtrNode**)node->next;
         if (!HasTrafficScanFlag_42f(entity))
             continue;
         entity->m_ScanCode = gScanCode;
-        const CVector* position = Pos_42f(entity);
-        if (!(position->x > x1 && position->x < x2 && position->y > y1 && position->y < y2 && TrafficObstacleHeight_42f(position, vehicle) < 8.0))
+        if (!(Pos_42f(entity)->x > x1 && Pos_42f(entity)->x < x2 && Pos_42f(entity)->y > y1 && Pos_42f(entity)->y < y2 && TrafficObstacleHeight_42f(entity, vehicle) < 8.0))
             continue;
         CMatrixLink*& matrix = entity->m_matrix;
         if (!matrix) {
@@ -1287,7 +1294,7 @@ bool ProcessVerticalLineStoredTri(const float* pos, float z, CVector* out, float
 // the ground height under (x, y) from z: the vehicle's stored triangle, else a vertical line from 1.5 above
 // to 2 below, else from +margin to -margin; a hit records the ground entity (+0x48c, flags 0x40000000 /
 // 0x80000000 of +0x1c) and resets +0x3e1; no hit keeps the previous height
-static float GroundHeight_430(CVehicle* v, float x, float y, float z, float margin, CStoredCollPoly* tri, float prev) {
+static __forceinline float GroundHeight_430(CVehicle* v, float x, float y, float z, float margin, CStoredCollPoly* tri, float prev) {
     CColPoint cp;
     CVector p = CVector(x, y, z + margin);
     if (ProcessVerticalLineStoredTri(&p.x, z - margin, &cp.point, &tri->verts[0].x))
@@ -1361,9 +1368,9 @@ void Func_430be0(CVehicle* v, CVector* target) {
     m->at.y = up.y;
     m->at.z = up.z;
     CVector p;
-    p.x = (tx + bx) * 0.5f;
-    p.y = (ty + by) * 0.5f;
-    float mz = (zr + zf) * 0.5f;
+    p.x = (tx + bx) * 0.5;
+    p.y = (ty + by) * 0.5;
+    float mz = (zr + zf) * 0.5;
     p.z = v_t->GetHeightAboveRoad() + mz;
     v_t->UpdateLightingFromStoredPolys();
     if (v_t->m_matrix)
@@ -1375,7 +1382,7 @@ void Func_430be0(CVehicle* v, CVector* target) {
     float turn = (float)(t.z * -10.0);
     if (!(turn < 0.5f))
         turn = 0.5f;
-    else if (!(-0.5f < turn))
+    else if (turn <= -0.5f)
         turn = -0.5f;
     v_t->m_steerAngle = turn;
 }

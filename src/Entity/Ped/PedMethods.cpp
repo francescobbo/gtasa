@@ -1,6 +1,8 @@
 // Boundary: unproven: one object by address run, but it mixes CEventSoundQuiet slots (0x5faa00-0x5faaa0,
 // 0x5fab20, 0x5fc2f0, 0x5fc3a0) with CPed methods, so the file is kept whole. Named by the dominant class.
 
+#define CEVENT_EDITABLE_DTOR_OUT_OF_LINE // the CEventSoundQuiet dtor ends by calling the base dtor 0x4b3c80 (the original does)
+
 #include <stdlib.h>
 #include "VisibilityPlugins.h"
 #include "Common.h"
@@ -327,7 +329,7 @@ static inline RwMatrix* BoneMatrix_5fb(void* hier, int tag) {
 }
 // one twist-bone pass of 0x5fb660: twist = parent the copy of bone `src`, relative to bone `ref`,
 // with the Euler angles (order 0x15) round-tripped (the first halved while 0x945080)
-static inline void TwistPass_5fb(CMatrix& a, CMatrix& ref, CMatrix& refInv) {
+static __forceinline void TwistPass_5fb(CMatrix& a, CMatrix& ref, CMatrix& refInv) {
     a = refInv * a;
     float x, y, z;
     a.ConvertToEulerAngles(&x, &y, &z, 0x15);

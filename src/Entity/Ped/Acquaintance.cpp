@@ -76,12 +76,12 @@ bool Func_625400(int a0) {
 // hate +0x10, each a mask of ped types
 char* LoadLine(FILE* f);                                // 0x547000
 int FileClose(FILE* f);                             // 0x548970
-static unsigned ReadTypeMask_625(char* l) {
+static __forceinline unsigned ReadTypeMask_625(char* l) {
     unsigned m = 0;
     strtok(l, " ,\t");
     for (char* t = strtok(0, " ,\t"); t; t = strtok(0, " ,\t")) {
         int i = FindPedType(t);
-        m |= i < 0x20 ? 1u << (i & 0x1f) : 0;
+        m |= i < 0x20 ? 1u << i : 0;
     }
     return m;
 }
@@ -186,7 +186,7 @@ int Func_625430(const char* param_1) {
 
     iVar1 = FindPedType(param_1);
     if (iVar1 < 0x20) {
-        return 1 << ((unsigned char)iVar1 & 0x1f);
+        return 1 << iVar1;
     }
     return 0;
 }

@@ -18,6 +18,7 @@
 #include "ColData.h"
 #include "ColLine.h"
 #include "rw_min.h"
+#include "rw_api.h"
 extern char gCheatActive[0x5c]; // 0x9e0c58
 
 
@@ -68,10 +69,19 @@ CBmx::CBmx(int model, unsigned char createdBy) : CBike(model, createdBy) {
         control[i] = 0.0f;
     m_bIsFreewheeling = 0;
 
+    // GetBikeFramePosition(front, front).y and (rear, rear).y, inlined by the original into
+    // one 0x40-byte matrix local reused by both walks (sub esp,0x50)
     RwFrame* front = this->m_aBikeNodes[4];
     RwFrame* rear = this->m_aBikeNodes[5];
-    float frontY = GetBikeFramePosition(front, front).y;
-    float rearY = GetBikeFramePosition(rear, rear).y;
+    float matrix[16];
+    memcpy(matrix, &front->modelling, sizeof(matrix));
+    for (RwFrame* parent = (RwFrame*)front->object[1]; parent && parent != front; parent = (RwFrame*)parent->object[1])
+        RwMatrixTransform((RwMatrix*)matrix, &parent->modelling, (RwOpCombineType)2);
+    float frontY = matrix[13];
+    memcpy(matrix, &rear->modelling, sizeof(matrix));
+    for (RwFrame* parent = (RwFrame*)rear->object[1]; parent && parent != rear; parent = (RwFrame*)parent->object[1])
+        RwMatrixTransform((RwMatrix*)matrix, &parent->modelling, (RwOpCombineType)2);
+    float rearY = matrix[13];
     float wheelbase = frontY - rearY;
     this->m_fMidWheelDistY = wheelbase;
     this->m_fMidWheelFracY = frontY / wheelbase;
@@ -608,10 +618,13 @@ bool CBmx::ProcessAI(int* flags) {
                 if (lean < 0.0f) {
                     com.y = bikeHandling->m_fLeanBakCOM * lean + handling->m_vecCentreOfMass.y;
                     if ((brake == 0.0f && !(input & 0x20)) || !this->m_nNoOfContactWheels) {
-                        float limit = speed.Magnitude() > 0.1f ? 0.1f : speed.Magnitude();
+                        // the limit is written in both arms of the model test: the original computes it
+                        // twice (two Magnitude calls in each arm, 0x6f045e..0x6f04c6)
                         float force = this->m_modelIndex == 468
-                                          ? (float)((gas * 0.7f + 0.3f) * lean * m_turnMass * bikeHandling->m_fLeanBakForce * limit)
-                                          : (float)((gas * 0.5 + 0.5) * lean * m_turnMass * bikeHandling->m_fLeanBakForce * limit);
+                                          ? (float)((gas * 0.7f + 0.3f) * lean * m_turnMass * bikeHandling->m_fLeanBakForce *
+                                                    (speed.Magnitude() > 0.1f ? 0.1f : speed.Magnitude()))
+                                          : (float)((gas * 0.5 + 0.5) * lean * m_turnMass * bikeHandling->m_fLeanBakForce *
+                                                    (speed.Magnitude() > 0.1f ? 0.1f : speed.Magnitude()));
                         CVector point = CVector(com.x + m_matrix->up.x, com.y + m_matrix->up.y, com.z + m_matrix->up.z);
                         force = -force * gTimeStep;
                         CVector turn = CVector(force * m_matrix->at.x, force * m_matrix->at.y, force * m_matrix->at.z);
@@ -690,11 +703,13 @@ bool CBmx::ProcessAI(int* flags) {
             CTransmission* transmission = &this->m_pHandling->m_transmissionData;
             transmission->CalcGear((float)(this->m_autoPilot.m_speed / 50.0), this->m_currentGear);
             CVehicleModelInfo* model = (CVehicleModelInfo*)gModelInfos[m_modelIndex];
-            for (int wheel = 0; wheel < 2; ++wheel) {
-                float radius = (float)((&model->m_fWheelSizeFront)[wheel] * 0.5);
-                m_wheelRotation[wheel] +=
-                    ((CVehicle*)this)->ProcessWheelRotation(0, &m_matrix->up, &speed, radius);
-            }
+            // two explicit statements: the original does not unroll a loop here (0x6f0a23, 0x6f0a59)
+            float frontRadius = (float)(model->m_fWheelSizeFront * 0.5);
+            m_wheelRotation[0] +=
+                ((CVehicle*)this)->ProcessWheelRotation(0, &m_matrix->up, &speed, frontRadius);
+            float rearRadius = (float)(model->m_fWheelSizeRear * 0.5);
+            m_wheelRotation[1] +=
+                ((CVehicle*)this)->ProcessWheelRotation(0, &m_matrix->up, &speed, rearRadius);
             ((CBike*)this)->PlayHornIfNecessary();
             ((CBike*)this)->ReduceHornCounter();
             this->m_vehicleFlagBytes[3] &= 0xde;
@@ -715,10 +730,15 @@ bool CBmx::ProcessAI(int* flags) {
             } else
                 bikeFlags &= ~8;
             if (sprint > 0.0f) {
-                float step = (sprint > 5.0f || (this->m_vehicleLowerFlagBytes[3] & 2))
-                                 ? 0.02f
-                                 : 0.01f;
-                sprint -= gTimeStep * step;
+                // the original subtracts in double with the step widened from 0.02f/0.01f (the
+                // constants 0x8a2490 / 0x8a1ef0), so the product stays unrounded and the step is
+                // multiplied in each arm of the test (three fmul qword sites, 0x6f0b1a..0x6f0b33)
+                if (sprint > 5.0f)
+                    sprint -= (double)gTimeStep * (double)0.02f;
+                else if (this->m_vehicleLowerFlagBytes[3] & 2)
+                    sprint -= (double)gTimeStep * (double)0.02f;
+                else
+                    sprint -= (double)gTimeStep * (double)0.01f;
                 if (sprint < 0.0f)
                     sprint = 0.0f;
             }

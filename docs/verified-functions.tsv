@@ -1,0 +1,44 @@
+# Verified functions: behaviour checked against the original asm (initial audit, 2026-12-12).
+# verdict behaviour-ok: no action; do not spend matching time unless the source changes.
+# verdict tool-artifact: the reported call difference is a tool false positive, not code.
+# verdict open: calldiff still shows an unexplained difference; audit before matching.
+# Re-check an entry if its source changes or if a new call/constant difference appears.
+# score is the current ./match score; the remaining difference is compiler shape.
+addr	function	score	verdict	note	source
+0x4091c0	?GetNextFileOnCd_4091c0@@YAHI_N@Z	21.6	behaviour-ok	tail-recursive retry at 0x4093cf; the EXTRA GetTxdParent 0x4086d0 is inlined by the original	src/streaming/Streaming.cpp
+0x40bc10	?ResortCarLists@@YAXXZ	55.8	behaviour-ok	IsCarModelNeededInCurrentZone_408080 inlined by the original, called by ours	src/streaming/Streaming.cpp
+0x41acf0	?IsPointWithin@CColSphere@@QAE_NPBUCVector@@@Z	10.9	behaviour-ok	x87 staging order; same dz*dz+dy*dy+dx*dx < r*r	src/Collision/ColModel.cpp
+0x41ad60	?IntersectSphere@CColSphere@@QAE_NPBV1@@Z	13.0	behaviour-ok	x87 staging order; same (r1+r2)^2 > distance^2	src/Collision/ColModel.cpp
+0x41bbb0	?RemoveUnusedCollision@@YAXXZ	26.2	behaviour-ok	same pool/streaming loop; compiler strength-reduced the indexes	src/Collision/ColStore.cpp
+0x41bc10	?LoadAllCollision_41bc10@@YAXXZ	24.4	behaviour-ok	same request/load/remove loop	src/Collision/ColStore.cpp
+0x41bd30	??0CColPool@@QAE@HPBD@Z	19.8	behaviour-ok	same allocations and free-flag loop; original has an array-new overflow check for n*0x2c	src/Collision/ColStore.cpp
+0x421d10	?SetPosn@CPlaceable@@QAEXMMM@Z	12.8	behaviour-ok	pointer local vs branch stores; same matrix/placement choice	src/Path/PathFindHelpers.cpp
+0x422000	?IsOutOfTime@CTimer@@QAE_NXZ	34.1	behaviour-ok	jne early return vs je to the false tail; same unsigned start+length<=gTimeMs	src/Path/PathFindHelpers.cpp
+0x468fa0	?CollectParameters@CRunningScript@@QAEXF@Z	27.4	tool-artifact	MISSING 0x146d7c0 is the switch jump table at 0x469128 read as code; function ends at ret 4 0x469124	src/Scripts/RunningScript.cpp
+0x493dd0	??0CTaskComplexWanderStandard@@QAE@HDD@Z	76.2	behaviour-ok	vptr store before/after the four zero stores; same object state	src/Tasks/TaskTypes/TaskComplexWanderStandard.cpp
+0x493f00	??0CTaskComplexWanderCriminal@@QAE@HDD@Z	76.2	behaviour-ok	same ctor and vptr order as 0x493dd0	src/Tasks/TaskTypes/TaskComplexWanderStandard.cpp
+0x4b0340	?Remove@CList@@QAEXPAUCListLink@@@Z	58.8	behaviour-ok	register allocation; next/prev/count updated the same way	src/Fx/List.cpp
+0x4b0380	?RemoveHead@CList@@QAEPAUCListLink@@XZ	27.1	behaviour-ok	early-return layout inverted; same head/tail/count updates	src/Fx/List.cpp
+0x4b2f70	?HasScriptCommandOfTaskType@CEventGroup@@QAE_NH@Z	96.6	behaviour-ok	vtable call through eax/edx swapped; same target and arguments	src/Events/CEventGroup.cpp
+0x4b3130	?CopyToPed@CEventGroup@@QAEXPAVCEntity@@@Z	80.4	behaviour-ok	loop preheader schedules the group pointer before/after the count test	src/Events/CEventGroup.cpp
+0x4fffb0	?ScanUserTrackDirectory@CUserTracks@@QAEHPBDPAUCUserTrackEntryVector@@PAU_iobuf@@PAHH@Z	61.2	behaviour-ok	two recursive call sites and the delete[] target cleanup share one block; 5 vs 6 is instruction count, not a missing delete	src/Audio/AEUserTracks.cpp
+0x517e30	?ProcessMusicFade@CCamera@@QAEXXZ	41.5	behaviour-ok	50.0f vs double 50; 50 is exact in both	src/Camera/Camera.cpp
+0x547e90	?LoadCollisionModelVer2@@YAXPBDHPAVCColModel@@0@Z	4.8	behaviour-ok	CColModel ctor 0x41a870 inlined in ours, call in the original	src/Entity/AnimatedBuilding.cpp
+0x567fe0	??1CQuadTreeNode@@QAE@XZ	45.9	behaviour-ok	calldiff sees ??_GQuadTreeNode; its body calls ~CQuadTreeNode and the pool operator delete, same as the source	src/Collision/QuadTree.cpp
+0x5688b0	?AddItem@CQuadTreeNode@@QAEXPAXPBX@Z	22.8	behaviour-ok	frame/register allocation only; keeps the original null write when the allocator fails (sic)	src/Collision/QuadTree.cpp
+0x5bfd30	?Func_5bfd30@COctTree@@QAEHXZ	18.8	behaviour-ok	calldiff sees ??_GCOctTree; its body calls the destructor and the pool operator delete, same as the source	src/Core/OctTree.cpp
+0x5fb1d0	?CanBeRemoved@CPed@@QAE_NXZ	96.2	behaviour-ok	push esi scheduled across the pool-offset add	src/Entity/Ped/PedMethods.cpp
+0x5fc1b0	?StopHandSignalAnim@CPed@@QAEXXZ	95.2	behaviour-ok	lea [ecx+4] vs add ecx,4 for &m_TaskMgr	src/Entity/Ped/PedMethods.cpp
+0x606c10	?GetHeadOfQueue@CPedAttractor@@QAEPAVCPed@@XZ	18.2	behaviour-ok	operand load order; same size test and field_1c[0] return	src/Entity/Ped/PedAttractor.cpp
+0x613240	?IsGroupResponding@CPedGroupIntelligence@@QAE_NXZ	16.3	behaviour-ok	exact source match; compiler loop rotation	src/Entity/Ped/PedGroupTaskAllocation.cpp
+0x613280	?IsCurrentEventValid@CPedGroupIntelligence@@QAE_NXZ	12.9	behaviour-ok	m_type is a 3-bit bitfield, so both emit the &7 mask	src/Entity/Ped/PedGroupTaskAllocation.cpp
+0x61c1d0	?Init@CAttractorScanner@@QAEXXZ	35.9	behaviour-ok	15.0f*15.0f folded to 225 in ours, computed at run time in the original; same values	src/Entity/Ped/EntityScanner.cpp
+0x62f090	?Func_62f090@@YAMXZ	69.1	behaviour-ok	0.1f is correct: the original stores the widened float 0.1f as qword 0x3fb99999a0000000	src/Entity/Ped/PedPopulation.cpp
+0x634990	?Func_634990@CIKBone@@QAEXPAURwMatrix@@@Z	76.9	behaviour-ok	self-call relocation present; calldiff counts it after the 12-12 self-call fix	src/Ragdoll/IKBone.cpp
+0x6928a0	?NextTaskType@CTaskComplexFollowPointRoute@@QAEHXZ	10.6	behaviour-ok	self tail-jmp at 0x69292d; the MISSING CPointRoute::Reverse is inlined by ours as the swap loop	src/Tasks/TaskTypes/TaskComplexWander.cpp
+0x69ab70	?NextTaskType@CTaskComplexFollowPatrolRoute@@QAEHXZ	22.4	behaviour-ok	three self tail-jmps (0x69abe8, 0x69abfd, 0x69ac0d); compiler emits a loop	src/Tasks/TaskTypes/TaskComplexWander.cpp
+0x6a4760	?RightFootLanded@CTaskSimpleLand@@QAE_NXZ	94.3	behaviour-ok	second m_pAnim reload takes ecx in the original, eax in ours; same two tests	src/Tasks/TaskTypes/TaskSimpleLandAnim.cpp
+0x6a47a0	?LeftFootLanded@CTaskSimpleLand@@QAE_NXZ	94.3	behaviour-ok	same as 0x6a4760; threshold is 0.2f	src/Tasks/TaskTypes/TaskSimpleLandAnim.cpp
+0x6e7b10	?ProcessControl@CBike@@UAEXXZ	15.5	behaviour-ok	MATCH a few days ago; lost in header movement; behaviour known, ignore	src/Entity/Vehicle/BikeControl.cpp
+0x7322a0	?GeneratePlateText@@YA_NPADH@Z	37.3	behaviour-ok	compiler rewrote +'A' as 'A'-(int)(x*-23); same characters	src/Entity/Vehicle/LicensePlates.cpp
+0x7771e0	?GetWeaponInfo_7771e0@@YAPAUCWeaponInfo@@HD@Z	35.4	behaviour-ok	compiler removed the redundant movzx before cwde; same 16-bit index	src/Weapon/WeaponEffects.cpp

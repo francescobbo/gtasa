@@ -232,109 +232,6 @@ extern char g_9e2212;                                   // 0x9e2212
 void SetCoordBlipAppearance(unsigned handle, char v); // 0x5a1030
 // 0x47a1c0
 char CRunningScript::ProcessCommands2200To2299(int command) {
-    static const unsigned kCases_47a1c0[100] = {
-        // original case label of commands 2200.. (default 0x47b9ef)
-        0x47a1fc,
-        0x47a234,
-        0x47a234,
-        0x47a249,
-        0x47a291,
-        0x47a234,
-        0x47a2f5,
-        0x47a4f5,
-        0x47a539,
-        0x47a234,
-        0x47a777,
-        0x47a7d0,
-        0x47a7fe,
-        0x47a83e,
-        0x47a89a,
-        0x47a911,
-        0x47a94d,
-        0x47a97d,
-        0x47a234,
-        0x47a9ae,
-        0x47a9ed,
-        0x47aa0a,
-        0x47a234,
-        0x47aad6,
-        0x47a234,
-        0x47ab07,
-        0x47ab37,
-        0x47ab67,
-        0x47ab97,
-        0x47ab97,
-        0x47ab97,
-        0x47ab97,
-        0x47ab97,
-        0x47ab97,
-        0x47abbe,
-        0x47abbe,
-        0x47abbe,
-        0x47abe6,
-        0x47abe6,
-        0x47abe6,
-        0x47ac0e,
-        0x47ac0e,
-        0x47ac0e,
-        0x47ac38,
-        0x47ac38,
-        0x47ac38,
-        0x47ac62,
-        0x47ac9d,
-        0x47ace8,
-        0x47ad0c,
-        0x47ad28,
-        0x47ad32,
-        0x47a234,
-        0x47a234,
-        0x47a234,
-        0x47a234,
-        0x47ad91,
-        0x47ada0,
-        0x47add9,
-        0x47ae05,
-        0x47ae1d,
-        0x47a234,
-        0x47aee7,
-        0x47af15,
-        0x47af43,
-        0x47af70,
-        0x47af9e,
-        0x47afbc,
-        0x47b11a,
-        0x47b174,
-        0x47b191,
-        0x47b1af,
-        0x47b20a,
-        0x47b265,
-        0x47b27f,
-        0x47b2a3,
-        0x47b2a3,
-        0x47b2b0,
-        0x47b4a0,
-        0x47b4d9,
-        0x47b4f7,
-        0x47b549,
-        0x47b58b,
-        0x47b5a9,
-        0x47b65f,
-        0x47b69d,
-        0x47b6ce,
-        0x47b6ce,
-        0x47b781,
-        0x47b7bc,
-        0x47b80a,
-        0x47b846,
-        0x47b881,
-        0x47b8ee,
-        0x47b904,
-        0x47b91a,
-        0x47b967,
-        0x47b985,
-        0x47b9c7,
-        0x47b9cb,
-    };
     switch (command) {
         case 0x8b3: { // zone (label): global 0x9147a8 = its zone info index
             char name[8];
@@ -944,11 +841,22 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
             UpdateCompareFlag(strncmp(v, s, 0x10) == 0);
             return 0;
         }
+        case 0x899: // commands that do nothing (one shared body in the original, case label 0x47a234)
+        case 0x89a:
+        case 0x89d:
+        case 0x8a1:
+        case 0x8aa:
+        case 0x8ae:
+        case 0x8b0:
+        case 0x8cc:
+        case 0x8cd:
+        case 0x8ce:
+        case 0x8cf:
+        case 0x8d5:
+            return 0;
+        default:
+            return -1; // every other command: the original's out-of-range tail
     }
-    unsigned label = kCases_47a1c0[command - 2200];
-    if (label == 0x47a234) // commands that do nothing
-        return 0;
-    return -1; // every other table label is the default (-1) one
 }
 
 char Func_594c10();                                   // 0x594c10
@@ -979,109 +887,6 @@ void ResetGameLogicState(char keep);                                            
 void ClearStreamedScriptFlag_40d3c0(int script); // 0x40d3c0
 // 0x47bbc0
 char CRunningScript::ProcessCommands2300To2399(int command) {
-    static const unsigned kCases_47bbc0[100] = {
-        // original case label of commands 2300.. (default 0x47d3f7)
-        0x47bbe7,
-        0x47bbf2,
-        0x47bc1a,
-        0x47bc38,
-        0x47bca4,
-        0x47bcd3,
-        0x47bbe7,
-        0x47bbe7,
-        0x47bd24,
-        0x47bd7d,
-        0x47bde6,
-        0x47be16,
-        0x47be4f,
-        0x47be7e,
-        0x47bbe7,
-        0x47bbe7,
-        0x47be9f,
-        0x47beca,
-        0x47beda,
-        0x47bf04,
-        0x47bf37,
-        0x47bbe7,
-        0x47bf6a,
-        0x47bfa6,
-        0x47bfe3,
-        0x47bff5,
-        0x47c005,
-        0x47c050,
-        0x47c08b,
-        0x47c0c4,
-        0x47c104,
-        0x47bbe7,
-        0x47c116,
-        0x47c234,
-        0x47c30f,
-        0x47c3e8,
-        0x47c40c,
-        0x47bbe7,
-        0x47c47e,
-        0x47c4c8,
-        0x47c4f0,
-        0x47c51f,
-        0x47c534,
-        0x47bbe7,
-        0x47c571,
-        0x47c5ca,
-        0x47bbe7,
-        0x47c645,
-        0x47bbe7,
-        0x47bbe7,
-        0x47c6bf,
-        0x47c752,
-        0x47c773,
-        0x47c795,
-        0x47bbe7,
-        0x47c7b7,
-        0x47c7d7,
-        0x47bbe7,
-        0x47c7f7,
-        0x47c869,
-        0x47bbe7,
-        0x47c9df,
-        0x47ca98,
-        0x47caf2,
-        0x47bbe7,
-        0x47cb30,
-        0x47cb52,
-        0x47bbe7,
-        0x47cb64,
-        0x47cba5,
-        0x47cbf5,
-        0x47bbe7,
-        0x47cc20,
-        0x47cc4f,
-        0x47cc82,
-        0x47ccc4,
-        0x47cd16,
-        0x47cd7c,
-        0x47cdb6,
-        0x47cddf,
-        0x47ce31,
-        0x47cece,
-        0x47cef3,
-        0x47cf26,
-        0x47cf51,
-        0x47cfac,
-        0x47cfc1,
-        0x47cfe5,
-        0x47d00b,
-        0x47d022,
-        0x47d037,
-        0x47d055,
-        0x47d096,
-        0x47d096,
-        0x47d096,
-        0x47d188,
-        0x47d1c6,
-        0x47d29f,
-        0x47d2d9,
-        0x47d38f,
-    };
     char sharedFlag;
     switch (command) {
         case 0x92e: { // water level at (param 0, param 1): with waves if param 2 else without; 0x8a2478 if none -> level
@@ -1681,11 +1486,27 @@ char CRunningScript::ProcessCommands2300To2399(int command) {
             StoreParameters(1);
             return 0;
         }
+        case 0x902: // commands that do nothing (one shared body in the original, case label 0x47bbe7)
+        case 0x903:
+        case 0x90a:
+        case 0x90b:
+        case 0x911:
+        case 0x91b:
+        case 0x921:
+        case 0x927:
+        case 0x92a:
+        case 0x92c:
+        case 0x92d:
+        case 0x932:
+        case 0x935:
+        case 0x938:
+        case 0x93c:
+        case 0x93f:
+        case 0x943:
+            return 0;
+        default:
+            return -1; // every other command: the original's out-of-range tail
     }
-    unsigned label = kCases_47bbc0[command - 2300];
-    if (label == 0x47bbe7) // commands that do nothing
-        return 0;
-    return -1; // every other table label is the default (-1) one
 }
 int FindNearestEntryExit(const float* pos, float r, int area); // 0x441ff0
 void SetEntryExitFlag(int i, unsigned short flag, char on);        // 0x441a40
@@ -1728,109 +1549,6 @@ bool Func_47d5a0(CVector* pos, float x1, float y1, float x2, float y2, float wid
 void Func_45ea40(void* vehicle); // 0x45ea40
 // 0x47d870
 char CRunningScript::ProcessCommands2400To2499(int command) {
-    static const unsigned kCases_47d870[100] = {
-        // original case label of commands 2400.. (default 0x47f19c)
-        0x47d8ac,
-        0x47d911,
-        0x47d8fc,
-        0x47d8fc,
-        0x47d95c,
-        0x47da34,
-        0x47da7f,
-        0x47daca,
-        0x47db1c,
-        0x47db61,
-        0x47dba5,
-        0x47dbd7,
-        0x47dbf1,
-        0x47dc0b,
-        0x47dd1d,
-        0x47dd58,
-        0x47dd93,
-        0x47dd9d,
-        0x47dda7,
-        0x47ddf0,
-        0x47de1d,
-        0x47de27,
-        0x47de76,
-        0x47ded8,
-        0x47df59,
-        0x47d8fc,
-        0x47dff9,
-        0x47e036,
-        0x47e067,
-        0x47e09c,
-        0x47d8fc,
-        0x47d8fc,
-        0x47e0cc,
-        0x47e11d,
-        0x47e14e,
-        0x47e186,
-        0x47e1a2,
-        0x47e1c3,
-        0x47e355,
-        0x47e364,
-        0x47e3c3,
-        0x47e3ec,
-        0x47e404,
-        0x47e41c,
-        0x47e41c,
-        0x47e4bb,
-        0x47e4e6,
-        0x47d8fc,
-        0x47d8fc,
-        0x47e520,
-        0x47e53e,
-        0x47d8fc,
-        0x47e583,
-        0x47e5b9,
-        0x47e5c8,
-        0x47e618,
-        0x47e63b,
-        0x47d8fc,
-        0x47e65e,
-        0x47e699,
-        0x47e6c0,
-        0x47e6f1,
-        0x47e703,
-        0x47e71f,
-        0x47e79f,
-        0x47e7aa,
-        0x47e843,
-        0x47e8b4,
-        0x47e8d0,
-        0x47d8fc,
-        0x47e92d,
-        0x47e949,
-        0x47e987,
-        0x47e9d1,
-        0x47e9f4,
-        0x47ea28,
-        0x47ea71,
-        0x47ea8d,
-        0x47eaac,
-        0x47eaf7,
-        0x47eb4c,
-        0x47d8fc,
-        0x47eb86,
-        0x47ebd5,
-        0x47ebf8,
-        0x47ec4f,
-        0x47ec8d,
-        0x47eccb,
-        0x47ed28,
-        0x47ed9e,
-        0x47edba,
-        0x47edd6,
-        0x47ee05,
-        0x47ee4e,
-        0x47ee92,
-        0x47ee9f,
-        0x47eeb7,
-        0x47effb,
-        0x47f013,
-        0x47f01d,
-    };
     switch (command) {
         case 0x998: // stat 0xe0 += (float)param
             CollectParameters(1);
@@ -2501,11 +2219,21 @@ char CRunningScript::ProcessCommands2400To2499(int command) {
         case 0x9c2: // CDarkel::FailKillFrenzy()
             CDarkel::FailKillFrenzy();
             return 0;
+        case 0x962: // commands that do nothing (one shared body in the original, case label 0x47d8fc)
+        case 0x963:
+        case 0x979:
+        case 0x97e:
+        case 0x97f:
+        case 0x98f:
+        case 0x990:
+        case 0x993:
+        case 0x999:
+        case 0x9a5:
+        case 0x9b1:
+            return 0;
+        default:
+            return -1; // every other command: the original's out-of-range tail
     }
-    unsigned label = kCases_47d870[command - 2400];
-    if (label == 0x47d8fc) // commands that do nothing
-        return 0;
-    return -1; // every other table label is the default (-1) one
 }
 
 // 0x47f3b0
@@ -2668,9 +2396,30 @@ char CRunningScript::ProcessCommands2600To2699(int command) {
             UpdateCompareFlag(ped->m_intelligence->GetTaskClimb() != 0);
             return 0;
         }
+        case 0xa2a: { // condition: (0x594c10 set) the text of a key equals the one at 0xc355a8 after key-token expansion
+            char key[8];
+            ReadTextLabel(key, 8);
+            char* t = gText.Get(key);
+            bool eq = false;
+            if (Func_594c10()) {
+                char buf[0x190];
+                GxtStrncpy(buf, t, 0x190);
+                ExpandKeyTokens(buf);
+                eq = GxtStrncmp(buf, gArr_c355a8,(unsigned short)GxtStrlen(buf));
+            }
+            UpdateCompareFlag(eq);
+            return 0;
+        }
+        case 0xa2b: // condition: byte 0xc33983
+            UpdateCompareFlag(gMenu.m_bWidescreenOn);
+            return 0;
         case 0xa2c: // byte 0xabb8eb = param
             CollectParameters(1);
             g_abb8eb = (char)gScriptParams[0].iParam;
+            return 0;
+        case 0xa2d: // byte 0xabb8f6 = param
+            CollectParameters(1);
+            g_abb8f6 = (char)gScriptParams[0].iParam;
             return 0;
         case 0xa2e: { // ped (param 0) task: follow a node route to (p1..p3), move state p4, time p5 (-1: default, -2: none), p6
             CollectParameters(7);
@@ -2690,10 +2439,38 @@ char CRunningScript::ProcessCommands2600To2699(int command) {
             GivePedScriptedTask(ped, t, command);
             return 0;
         }
+        case 0xa2f: // 0xabbe14 = param ? 2 : 0
+            CollectParameters(1);
+            g_abbe14 = gScriptParams[0].iParam ? 2 : 0;
+            return 0;
+        case 0xa30: { // vehicle (handle) vtable slot 50 (+0xc8), then +0x4c0 = 1000
+            CollectParameters(1);
+            CVehicle* v = (CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
+            v->Fix(); // vtable slot 50
+            v->m_fHealth = 1000.0f;
+            return 0;
+        }
         case 0xa31: // player ped (param 0) 0x6298c0(param 1 != 0)
             CollectParameters(2);
             ((CPed*)FindPlayerPed(gScriptParams[0].iParam))->Func_6298c0(gScriptParams[1].iParam != 0);
             return 0;
+        case 0xa32: { // condition: ped (handle) +0xfc entity is a vehicle (type 2)
+            CollectParameters(1);
+            CEntity* e = gPedPool->GetAtRef(gScriptParams[0].iParam)->m_attachedTo;
+            UpdateCompareFlag(e && (e->m_typeStatus & 7) == 2);
+            return 0;
+        }
+        case 0xa33: { // ped (handle) +0xfc entity if a vehicle -> handle, else -1
+            CollectParameters(1);
+            CEntity* e = gPedPool->GetAtRef(gScriptParams[0].iParam)->m_attachedTo;
+            int h = -1;
+            if (e && (e->m_typeStatus & 7) == 2) {
+                h = gVehiclePool->GetRef((CVehiclePoolSlot*)e);
+            }
+            gScriptParams[0].iParam = h;
+            StoreParameters(1);
+            return 0;
+        }
         case 0xa35: { // vehicle (param 4) 0x445170 at position (x, y, z), heading param 3 (flag 0, arg 1)
             CollectParameters(5);
             CVector pos;
@@ -2773,6 +2550,24 @@ char CRunningScript::ProcessCommands2600To2699(int command) {
             CollectParameters(1);
             g_9e2306 = gScriptParams[0].iParam != 0;
             return 0;
+        case 0xa40: { // 0x74d390 (x, y, z, param 3) -> result
+            CollectParameters(4);
+            float x = gScriptParams[0].fParam, y = gScriptParams[1].fParam, z = gScriptParams[2].fParam;
+            gScriptParams[0].iParam = AddDiamond(x, y, z, gScriptParams[3].iParam);
+            StoreParameters(1);
+            return 0;
+        }
+        case 0xa41: // 0x74d450 (param)
+            CollectParameters(1);
+            RemoveDiamond(gScriptParams[0].iParam);
+            return 0;
+        case 0xa43: // 0x68a630
+            Func_68a630();
+            return 0;
+        case 0xa44: // flag 0xabbe27 = param != 0
+            CollectParameters(1);
+            g_abbe27 = gScriptParams[0].iParam != 0;
+            return 0;
         case 0xa45: { // float 0x94b9ec = param > 0 ? param * 0x94b9f0 : 0x94b9f0
             CollectParameters(1);
             float f = gScriptParams[0].fParam;
@@ -2789,6 +2584,18 @@ char CRunningScript::ProcessCommands2600To2699(int command) {
             else
                 gBrains.SwitchAllObjectBrainsWithThisID((unsigned char)gScriptParams[0].iParam, 0);
             return 0;
+        case 0xa47: // 0x43d3e0(1)
+            Func_43d3e0(1);
+            return 0;
+        case 0xa48: // flag 0xc3396c = param != 0
+            CollectParameters(1);
+            gMenu.m_bMenuAccessWidescreen = gScriptParams[0].iParam != 0;
+            return 0;
+        case 0xa49: // condition: always false (label 0x47fdaa, shared with 0xa4d, 0xa4e)
+        case 0xa4d:
+        case 0xa4e:
+            UpdateCompareFlag(0);
+            return 0;
         case 0xa4a: // results: the floats 0xc007c4 and 0xc007c8 (after two reads of pad 0, sic)
             CPad::GetPad(0);
             gScriptParams[0].fParam = gMouseCur.x;
@@ -2798,85 +2605,6 @@ char CRunningScript::ProcessCommands2600To2699(int command) {
             return 0;
         case 0xa4b: // condition: byte 0xc33a04
             UpdateCompareFlag(gMenu.field_cc != 0);
-            return 0;
-        case 0xa30: { // vehicle (handle) vtable slot 50 (+0xc8), then +0x4c0 = 1000
-            CollectParameters(1);
-            CVehicle* v = (CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
-            v->Fix(); // vtable slot 50
-            v->m_fHealth = 1000.0f;
-            return 0;
-        }
-        case 0xa47: // 0x43d3e0(1)
-            Func_43d3e0(1);
-            return 0;
-        case 0xa48: // flag 0xc3396c = param != 0
-            CollectParameters(1);
-            gMenu.m_bMenuAccessWidescreen = gScriptParams[0].iParam != 0;
-            return 0;
-        case 0xa44: // flag 0xabbe27 = param != 0
-            CollectParameters(1);
-            g_abbe27 = gScriptParams[0].iParam != 0;
-            return 0;
-        case 0xa2b: // condition: byte 0xc33983
-            UpdateCompareFlag(gMenu.m_bWidescreenOn);
-            return 0;
-        case 0xa2f: // 0xabbe14 = param ? 2 : 0
-            CollectParameters(1);
-            g_abbe14 = gScriptParams[0].iParam ? 2 : 0;
-            return 0;
-        case 0xa33: { // ped (handle) +0xfc entity if a vehicle -> handle, else -1
-            CollectParameters(1);
-            CEntity* e = gPedPool->GetAtRef(gScriptParams[0].iParam)->m_attachedTo;
-            int h = -1;
-            if (e && (e->m_typeStatus & 7) == 2) {
-                h = gVehiclePool->GetRef((CVehiclePoolSlot*)e);
-            }
-            gScriptParams[0].iParam = h;
-            StoreParameters(1);
-            return 0;
-        }
-        case 0xa32: { // condition: ped (handle) +0xfc entity is a vehicle (type 2)
-            CollectParameters(1);
-            CEntity* e = gPedPool->GetAtRef(gScriptParams[0].iParam)->m_attachedTo;
-            UpdateCompareFlag(e && (e->m_typeStatus & 7) == 2);
-            return 0;
-        }
-        case 0xa40: { // 0x74d390 (x, y, z, param 3) -> result
-            CollectParameters(4);
-            float x = gScriptParams[0].fParam, y = gScriptParams[1].fParam, z = gScriptParams[2].fParam;
-            gScriptParams[0].iParam = AddDiamond(x, y, z, gScriptParams[3].iParam);
-            StoreParameters(1);
-            return 0;
-        }
-        case 0xa41: // 0x74d450 (param)
-            CollectParameters(1);
-            RemoveDiamond(gScriptParams[0].iParam);
-            return 0;
-        case 0xa43: // 0x68a630
-            Func_68a630();
-            return 0;
-        case 0xa2a: { // condition: (0x594c10 set) the text of a key equals the one at 0xc355a8 after key-token expansion
-            char key[8];
-            ReadTextLabel(key, 8);
-            char* t = gText.Get(key);
-            bool eq = false;
-            if (Func_594c10()) {
-                char buf[0x190];
-                GxtStrncpy(buf, t, 0x190);
-                ExpandKeyTokens(buf);
-                eq = GxtStrncmp(buf, gArr_c355a8,(unsigned short)GxtStrlen(buf));
-            }
-            UpdateCompareFlag(eq);
-            return 0;
-        }
-        case 0xa2d: // byte 0xabb8f6 = param
-            CollectParameters(1);
-            g_abb8f6 = (char)gScriptParams[0].iParam;
-            return 0;
-        case 0xa49: // condition: always false (label 0x47fdaa, shared with 0xa4d, 0xa4e)
-        case 0xa4d:
-        case 0xa4e:
-            UpdateCompareFlag(0);
             return 0;
         case 0xa4c: // condition: byte 0xc33931 != 0
             UpdateCompareFlag(gMouseSettings.invert[1] != 0);
@@ -2918,109 +2646,6 @@ void Func_465120(CVector v);                                                    
 float Func_737a70(const char* s, bool full, bool scriptText);                         // 0x737a70
 // 0x47fef0
 char CRunningScript::ProcessCommands2500To2599(int command) {
-    static const unsigned kCases_47fef0[100] = {
-        // original case label of commands 2500.. (default 0x4816c7)
-        0x47ff31,
-        0x47ff78,
-        0x47ff63,
-        0x47ffc3,
-        0x48001f,
-        0x480043,
-        0x4800e3,
-        0x480183,
-        0x4801da,
-        0x4816c7,
-        0x4816c7,
-        0x48023d,
-        0x480287,
-        0x4802ee,
-        0x48032f,
-        0x47ff63,
-        0x48035c,
-        0x480382,
-        0x4803ef,
-        0x480445,
-        0x48048a,
-        0x4804a8,
-        0x4804cd,
-        0x48058a,
-        0x47ff63,
-        0x4805fb,
-        0x480664,
-        0x4816c7,
-        0x4806d0,
-        0x480736,
-        0x480774,
-        0x48086d,
-        0x48089c,
-        0x4808b9,
-        0x48096c,
-        0x48098f,
-        0x4809c0,
-        0x4809f2,
-        0x47ff63,
-        0x480a1b,
-        0x480abb,
-        0x480ad7,
-        0x480b13,
-        0x480b2d,
-        0x480b6b,
-        0x480b90,
-        0x480bc2,
-        0x47ff63,
-        0x480c04,
-        0x480c44,
-        0x480c69,
-        0x480ca8,
-        0x480cdb,
-        0x47ff63,
-        0x480cea,
-        0x480d09,
-        0x480d23,
-        0x480d54,
-        0x480d94,
-        0x480dd9,
-        0x47ff63,
-        0x480e20,
-        0x480e4c,
-        0x480e82,
-        0x47ff63,
-        0x47ff63,
-        0x480e9b,
-        0x480ecb,
-        0x480ef3,
-        0x480f4f,
-        0x480f9a,
-        0x480fd5,
-        0x481041,
-        0x47ff63,
-        0x481078,
-        0x481095,
-        0x4810ab,
-        0x4810d3,
-        0x48110a,
-        0x48114c,
-        0x481156,
-        0x481183,
-        0x4811c2,
-        0x4811f9,
-        0x48122e,
-        0x481291,
-        0x4812bc,
-        0x4812c9,
-        0x481360,
-        0x48139d,
-        0x481400,
-        0x481424,
-        0x48144c,
-        0x48147c,
-        0x4814b3,
-        0x481506,
-        0x481534,
-        0x481550,
-        0x481672,
-        0x481687,
-    };
     switch (command) {
         case 0x9c4: { // vehicle +0x42e bit 6 = param 1 bit 0
             CollectParameters(2);
@@ -3639,11 +3264,20 @@ char CRunningScript::ProcessCommands2500To2599(int command) {
                 p->m_nFourthPedFlags ^= ((gScriptParams[1].iParam != 0) << 19 ^ p->m_nFourthPedFlags) & 0x80000;
             }
             return 0;
+        case 0x9c6: // commands that do nothing (one shared body in the original, case label 0x47ff63)
+        case 0x9d3:
+        case 0x9dc:
+        case 0x9ea:
+        case 0x9f3:
+        case 0x9f9:
+        case 0xa00:
+        case 0xa04:
+        case 0xa05:
+        case 0xa0d:
+            return 0;
+        default:
+            return -1; // every other command: the original's out-of-range tail
     }
-    unsigned label = kCases_47fef0[command - 2500];
-    if (label == 0x47ff63) // commands that do nothing
-        return 0;
-    return -1; // every other table label is the default (-1) one
 }
 void ChangeBlipDisplay(int handle, unsigned char display); // 0x5a0f00
 
@@ -3734,109 +3368,6 @@ void Func_7470c0(unsigned char kind, CVector* pos, float fx, float fy, float sx,
                  unsigned char r, unsigned char g, unsigned char b); // 0x7470c0 shadow
 // 0x481890
 char CRunningScript::ProcessCommands300To399(int command) {
-    static const unsigned kCases_481890[100] = {
-        // original case label of commands 300.. (default 0x4828b2)
-        0x4828b2,
-        0x4828b2,
-        0x4828b2,
-        0x4828b2,
-        0x4828b2,
-        0x4828b2,
-        0x4828b2,
-        0x4828b2,
-        0x4828b2,
-        0x4828b2,
-        0x4828b2,
-        0x4818b9,
-        0x4828b2,
-        0x4828b2,
-        0x4828b2,
-        0x4828b2,
-        0x4828b2,
-        0x4828b2,
-        0x4828b2,
-        0x4828b2,
-        0x4828b2,
-        0x4828b2,
-        0x4828b2,
-        0x4828b2,
-        0x4828b2,
-        0x4828b2,
-        0x4828b2,
-        0x4828b2,
-        0x4828b2,
-        0x4828b2,
-        0x4828b2,
-        0x4818f7,
-        0x4819b5,
-        0x4828b2,
-        0x481a10,
-        0x481a57,
-        0x4828b2,
-        0x481a74,
-        0x4828b2,
-        0x4828b2,
-        0x481a91,
-        0x4828b2,
-        0x4828b2,
-        0x4828b2,
-        0x481b5e,
-        0x481ba1,
-        0x481c17,
-        0x481c2b,
-        0x4828b2,
-        0x481c64,
-        0x4828b2,
-        0x481c81,
-        0x481cda,
-        0x481d5b,
-        0x4818ed,
-        0x4828b2,
-        0x481d96,
-        0x481db6,
-        0x4818ed,
-        0x481ddc,
-        0x481e81,
-        0x481ea7,
-        0x481eda,
-        0x481f4e,
-        0x481f75,
-        0x482001,
-        0x48208d,
-        0x482112,
-        0x4828b2,
-        0x4828b2,
-        0x4821e0,
-        0x482297,
-        0x482352,
-        0x4823c0,
-        0x482437,
-        0x4824a5,
-        0x4828b2,
-        0x48254c,
-        0x4828b2,
-        0x4825b8,
-        0x4828b2,
-        0x4828b2,
-        0x4828b2,
-        0x4828b2,
-        0x4825ef,
-        0x4818ed,
-        0x4828b2,
-        0x4828b2,
-        0x48260e,
-        0x482659,
-        0x4826a4,
-        0x4826f4,
-        0x48271a,
-        0x4818ed,
-        0x482741,
-        0x4827e7,
-        0x48280d,
-        0x48284f,
-        0x482869,
-        0x48287a,
-    };
     int blipType, blipColour;
     switch (command) {
         case 0x14e: { // on-screen timer (variable, direction param) without a label via 0xc0fd80 0x4505c0
@@ -4192,11 +3723,14 @@ char CRunningScript::ProcessCommands300To399(int command) {
             UpdateCompareFlag(flag);
             return 0;
         }
+        case 0x162: // commands that do nothing (one shared body in the original, case label 0x4818ed)
+        case 0x166:
+        case 0x181:
+        case 0x189:
+            return 0;
+        default:
+            return -1; // every other command: the original's out-of-range tail
     }
-    unsigned label = kCases_481890[command - 300];
-    if (label == 0x4818ed) // commands that do nothing
-        return 0;
-    return -1; // every other table label is the default (-1) one
 }
 
 void SetMaxWantedLevel(int level);       // 0x57afc0
@@ -4208,109 +3742,6 @@ void Func_75cb40(short a0);          // 0x75cb40 (Weather.cpp)
 // commands 400-499; written lazily: a command not written yet stops at its original case label
 // 0x4829e0
 char CRunningScript::ProcessCommands400To499(int command) {
-    static const unsigned kCases_4829e0[100] = {
-        // original case label of commands 400.. (default 0x483612)
-        0x482a20,
-        0x482a4f,
-        0x483612,
-        0x483612,
-        0x483612,
-        0x483612,
-        0x483612,
-        0x483612,
-        0x483612,
-        0x483612,
-        0x483612,
-        0x483612,
-        0x483612,
-        0x483612,
-        0x483612,
-        0x483612,
-        0x483612,
-        0x482a7d,
-        0x482a7d,
-        0x482a7d,
-        0x482a7d,
-        0x482a7d,
-        0x482a7d,
-        0x482a7d,
-        0x482a7d,
-        0x482a7d,
-        0x482a7d,
-        0x482a9a,
-        0x482a9a,
-        0x482ab7,
-        0x482ab7,
-        0x482ab7,
-        0x482ab7,
-        0x483612,
-        0x482ad4,
-        0x483612,
-        0x482b91,
-        0x482bf7,
-        0x482c25,
-        0x482c53,
-        0x483612,
-        0x482c6d,
-        0x483612,
-        0x482d28,
-        0x482d89,
-        0x482e53,
-        0x483612,
-        0x483612,
-        0x482e7d,
-        0x482ec0,
-        0x482f0f,
-        0x482f63,
-        0x482fb8,
-        0x48300c,
-        0x483612,
-        0x48301c,
-        0x48302c,
-        0x483612,
-        0x483612,
-        0x483612,
-        0x483612,
-        0x483612,
-        0x483612,
-        0x483612,
-        0x483612,
-        0x483612,
-        0x483612,
-        0x483612,
-        0x483612,
-        0x483612,
-        0x483612,
-        0x483612,
-        0x483612,
-        0x483612,
-        0x483612,
-        0x483612,
-        0x483612,
-        0x483612,
-        0x483612,
-        0x483612,
-        0x483612,
-        0x483612,
-        0x483612,
-        0x4831e8,
-        0x48323b,
-        0x4832a3,
-        0x483612,
-        0x48330b,
-        0x4833e2,
-        0x483495,
-        0x4834cb,
-        0x4834f1,
-        0x48350b,
-        0x483612,
-        0x483612,
-        0x483612,
-        0x483593,
-        0x483612,
-        0x483612,
-        0x4835af,
-    };
     switch (command) {
         case 0x190: // 0x4687f0 of 0xac029c (param)
             CollectParameters(1);
@@ -4594,13 +4025,15 @@ char CRunningScript::ProcessCommands400To499(int command) {
             gScriptParams[0].iParam = ((CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam))->m_nMaxPassengers;
             StoreParameters(1);
             return 0;
+        case 0x1ad: // LOCATE_CAR_* 2D / 3D (one shared body in the original, case label 0x482ab7)
+        case 0x1ae:
+        case 0x1af:
+        case 0x1b0:
+            LocateCarCommand(command);
+            return 0;
+        default:
+            return -1; // every other command: the original's out-of-range tail
     }
-    unsigned label = kCases_4829e0[command - 400];
-    if (label == 0x482ab7) { // LOCATE_CAR_* 2D / 3D
-        LocateCarCommand(command);
-        return 0;
-    }
-    return -1; // every other table label is the default (-1) one
 }
 
 // 0x483720
@@ -4633,109 +4066,6 @@ void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g
                     char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
 // 0x483770
 char CRunningScript::ProcessCommands500To599(int command) {
-    static const unsigned kCases_483770[100] = {
-        // original case label of commands 500.. (default 0x484651)
-        0x4837b0,
-        0x483818,
-        0x48387c,
-        0x483896,
-        0x484651,
-        0x48393e,
-        0x4839db,
-        0x483a07,
-        0x484651,
-        0x484651,
-        0x484651,
-        0x484651,
-        0x484651,
-        0x484651,
-        0x483a45,
-        0x483a45,
-        0x483a45,
-        0x483a45,
-        0x483a45,
-        0x483a45,
-        0x483a62,
-        0x483a8b,
-        0x483ab3,
-        0x483ae7,
-        0x483b17,
-        0x483b79,
-        0x484651,
-        0x484651,
-        0x484651,
-        0x484651,
-        0x484651,
-        0x483bcc,
-        0x483c9c,
-        0x483ccb,
-        0x483ce7,
-        0x483d25,
-        0x484651,
-        0x484651,
-        0x484651,
-        0x483d68,
-        0x483803,
-        0x484651,
-        0x484651,
-        0x484651,
-        0x484651,
-        0x483dca,
-        0x484651,
-        0x483e11,
-        0x483f31,
-        0x484651,
-        0x483f62,
-        0x483f92,
-        0x484651,
-        0x483fc2,
-        0x483ff9,
-        0x4840ce,
-        0x484651,
-        0x484651,
-        0x484651,
-        0x484651,
-        0x484651,
-        0x483803,
-        0x484651,
-        0x484651,
-        0x484651,
-        0x48417f,
-        0x48418d,
-        0x48419b,
-        0x484651,
-        0x484651,
-        0x484651,
-        0x4841cd,
-        0x484249,
-        0x4842b5,
-        0x484651,
-        0x484651,
-        0x484651,
-        0x4842ee,
-        0x484651,
-        0x484651,
-        0x48432a,
-        0x48436d,
-        0x484651,
-        0x4843e5,
-        0x48442c,
-        0x484479,
-        0x484651,
-        0x484651,
-        0x484651,
-        0x484651,
-        0x484651,
-        0x4844c6,
-        0x483803,
-        0x484651,
-        0x484651,
-        0x484608,
-        0x484612,
-        0x484651,
-        0x48461c,
-        0x484651,
-    };
     switch (command) {
         case 0x1f6: // clear byte 0xababfb
             Func_465110();
@@ -5088,15 +4418,17 @@ char CRunningScript::ProcessCommands500To599(int command) {
         case 0x236: // 0x48418d: two parameters, nothing done
             CollectParameters(2);
             return 0;
+        case 0x202: // LocateCharCarCommand: one shared body in the original (case label 0x483a45)
+        case 0x203:
+        case 0x204:
+        case 0x205:
+        case 0x206:
+        case 0x207:
+            LocateCharCarCommand(command);
+            return 0;
+        default:
+            return -1; // every other command: the original's out-of-range tail
     }
-    unsigned label = kCases_483770[command - 500];
-    if (label == 0x483a45) { // LOCATE_CHAR_CAR 2D / 3D
-        LocateCharCarCommand(command);
-        return 0;
-    }
-    if (label == 0x483803) // commands that do nothing
-        return 0;
-    return -1; // every other table label is the default (-1) one
 }
 short FindGarageIndex(const char* name); // 0x44a550
 void SetSpecialCharDeletable(int slot);  // 0x40c440 special model released
@@ -5112,109 +4444,6 @@ static inline CVector MakeVec_c(float x, float y, float z) {
 // commands 600-699; written lazily: a command not written yet stops at its original case label
 // 0x484790
 char CRunningScript::ProcessCommands600To699(int command) {
-    static const unsigned kCases_484790[100] = {
-        // original case label of commands 600.. (default 0x484de7)
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x4847ba,
-        0x4847d6,
-        0x484de7,
-        0x48481c,
-        0x48485f,
-        0x48487f,
-        0x4848b6,
-        0x484de7,
-        0x4848e8,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484a64,
-        0x484de7,
-        0x484de7,
-        0x484aa8,
-        0x4847cb,
-        0x4847cb,
-        0x484de7,
-        0x484add,
-        0x484b9d,
-        0x484c5d,
-        0x484ca2,
-        0x484cd6,
-        0x484d80,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484de7,
-        0x484db1,
-        0x484de7,
-        0x484de7,
-    };
     switch (command) {
         case 0x293: // return 0 (store 0 as the result)
             gScriptParams[0].iParam = 0;
@@ -5363,11 +4592,12 @@ char CRunningScript::ProcessCommands600To699(int command) {
                 *f &= 0xffbfffff;
             return 0;
         }
+        case 0x2a4: // the original's no-op entry (case label 0x4847cb)
+        case 0x2a5:
+            return 0;
+        default:
+            return -1; // every other command: the original's out-of-range tail
     }
-    unsigned label = kCases_484790[command - 600];
-    if (label == 0x4847cb) // commands that do nothing
-        return 0;
-    return -1; // every other table label is the default (-1) one
 }
 
 void SetStatValue(unsigned short stat, float v); // 0x570900
@@ -5437,109 +4667,6 @@ float Func_56f540(unsigned short stat);                                         
 extern char gStatsC[8];                                                                   // 0xc0bc28
 // 0x484e70
 char CRunningScript::ProcessCommands700To799(int command) {
-    static const unsigned kCases_484e70[100] = {
-        // original case label of commands 700.. (default 0x486393)
-        0x486393,
-        0x486393,
-        0x486393,
-        0x484ea2,
-        0x484f18,
-        0x485034,
-        0x48513d,
-        0x486393,
-        0x486393,
-        0x486393,
-        0x486393,
-        0x486393,
-        0x486393,
-        0x486393,
-        0x48523b,
-        0x4852aa,
-        0x485319,
-        0x486393,
-        0x48534a,
-        0x4853ab,
-        0x48544e,
-        0x485483,
-        0x486393,
-        0x4854ba,
-        0x4855a2,
-        0x486393,
-        0x4855f6,
-        0x486393,
-        0x4856f5,
-        0x486393,
-        0x486393,
-        0x485768,
-        0x486393,
-        0x4857b3,
-        0x486393,
-        0x486393,
-        0x485a31,
-        0x485a59,
-        0x485b29,
-        0x485b59,
-        0x485b9a,
-        0x484f0d,
-        0x484f0d,
-        0x485bc2,
-        0x485bd2,
-        0x485bf0,
-        0x485c13,
-        0x485c23,
-        0x485c38,
-        0x485c4a,
-        0x485c75,
-        0x486393,
-        0x486393,
-        0x486393,
-        0x485da2,
-        0x484f0d,
-        0x486393,
-        0x486393,
-        0x485de5,
-        0x485e29,
-        0x485e6d,
-        0x485ed4,
-        0x485f3b,
-        0x486393,
-        0x486393,
-        0x485f8b,
-        0x486393,
-        0x485ffd,
-        0x486393,
-        0x486393,
-        0x486073,
-        0x4860d4,
-        0x486393,
-        0x486393,
-        0x486393,
-        0x486393,
-        0x486138,
-        0x486393,
-        0x486393,
-        0x486393,
-        0x4861ad,
-        0x4861d3,
-        0x486393,
-        0x486393,
-        0x486393,
-        0x486393,
-        0x486393,
-        0x486393,
-        0x486393,
-        0x486393,
-        0x486393,
-        0x4861f9,
-        0x486217,
-        0x484f0d,
-        0x48629b,
-        0x486393,
-        0x486393,
-        0x4862b0,
-        0x486335,
-        0x486393,
-    };
     switch (command) {
         case 0x2c0: { // closest car node to (x, y, z) -> its coords; compare flag = found
             CollectParameters(3);
@@ -6015,11 +5142,14 @@ char CRunningScript::ProcessCommands700To799(int command) {
             gHelpFlag = 1;
             return 0;
         }
+        case 0x2e5: // commands that do nothing (one shared body in the original, case label 0x484f0d)
+        case 0x2e6:
+        case 0x2f3:
+        case 0x319:
+            return 0;
+        default:
+            return -1; // every other command: the original's out-of-range tail
     }
-    unsigned label = kCases_484e70[command - 700];
-    if (label == 0x484f0d) // commands that do nothing
-        return 0;
-    return -1; // every other table label is the default (-1) one
 }
 
 // 0x4864e0
@@ -6116,109 +5246,6 @@ void FindObjectsIntersectingCube(CVector* mn, CVector* mx, short* count, short m
 void Func_582350(float* box, CMatrix* m, CVector* origin, float x1, float y1, float x2, float y2, short* count, short max, CEntity** out, bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x582350
 // 0x4867a0
 char CRunningScript::ProcessCommands800To899(int command) {
-    static const unsigned kCases_4867a0[100] = {
-        // original case label of commands 800.. (default 0x488989)
-        0x488989,
-        0x4867f3,
-        0x488989,
-        0x4868dc,
-        0x488989,
-        0x486911,
-        0x48697d,
-        0x4869a3,
-        0x488989,
-        0x4868b5,
-        0x486aec,
-        0x486b47,
-        0x4868b5,
-        0x488989,
-        0x488989,
-        0x488989,
-        0x486c1d,
-        0x486c4a,
-        0x486c77,
-        0x488989,
-        0x488989,
-        0x486cb7,
-        0x488989,
-        0x486cd4,
-        0x486d2b,
-        0x486d66,
-        0x488989,
-        0x488989,
-        0x488989,
-        0x488989,
-        0x486eb8,
-        0x486f59,
-        0x486f91,
-        0x486ffc,
-        0x48703c,
-        0x48707c,
-        0x4870a5,
-        0x4870ce,
-        0x488989,
-        0x488989,
-        0x48710e,
-        0x48714e,
-        0x488989,
-        0x488989,
-        0x488989,
-        0x487177,
-        0x48778d,
-        0x487e33,
-        0x487ee1,
-        0x488989,
-        0x488989,
-        0x488989,
-        0x488989,
-        0x488989,
-        0x487f21,
-        0x488989,
-        0x488989,
-        0x488989,
-        0x488989,
-        0x488989,
-        0x48800e,
-        0x48807c,
-        0x488989,
-        0x4880ec,
-        0x4881bf,
-        0x488203,
-        0x488247,
-        0x488326,
-        0x488560,
-        0x488989,
-        0x4885b3,
-        0x488989,
-        0x488989,
-        0x488989,
-        0x4885f1,
-        0x488989,
-        0x488989,
-        0x488665,
-        0x488989,
-        0x488989,
-        0x488989,
-        0x488989,
-        0x488989,
-        0x4886c3,
-        0x488989,
-        0x488989,
-        0x4886d2,
-        0x488989,
-        0x488989,
-        0x488989,
-        0x488989,
-        0x488989,
-        0x488989,
-        0x488989,
-        0x4868b5,
-        0x488989,
-        0x488989,
-        0x4888f0,
-        0x488954,
-        0x4868b5,
-    };
     CMatrix mat; // function scope: its dtor (0x5b1130) runs at both exits
     CPhysical* fireEnt;
     switch (command) {
@@ -6845,9 +5872,9 @@ char CRunningScript::ProcessCommands800To899(int command) {
                 p->m_flags &= ~0x80u;
             return 0;
         }
+        default:
+            return -1; // every other command: the original's out-of-range tail
     }
-    unsigned label = kCases_4867a0[command - 800];
-    return -1; // every other table label is the default (-1) one
 }
 
 // script things by type: 0 0xb08bc0 (0x18 each), 1 0xabbaa0 (8), 2 0xb0c6c0 (0x7c), 3 0xabba00 (8),
@@ -6999,109 +6026,6 @@ static inline float* EntityPos_900(CEntity* e) {
 
 // 0x488f60
 char CRunningScript::ProcessCommands900To999(int command) {
-    static const unsigned kCases_488f60[100] = {
-        // original case label of commands 900.. (default 0x48abdb)
-        0x488fa2,
-        0x48abdb,
-        0x48abdb,
-        0x48abdb,
-        0x48abdb,
-        0x48abdb,
-        0x489028,
-        0x489191,
-        0x4891ba,
-        0x48923e,
-        0x4893a4,
-        0x489506,
-        0x489587,
-        0x489652,
-        0x489683,
-        0x489701,
-        0x48976c,
-        0x4897b1,
-        0x48984f,
-        0x48987b,
-        0x48abdb,
-        0x48abdb,
-        0x48abdb,
-        0x48abdb,
-        0x4898d5,
-        0x48abdb,
-        0x48997d,
-        0x4899dd,
-        0x48abdb,
-        0x489aad,
-        0x489b70,
-        0x489bd2,
-        0x489c22,
-        0x48abdb,
-        0x48abdb,
-        0x489c7c,
-        0x489c7c,
-        0x489013,
-        0x489c98,
-        0x489cb4,
-        0x48abdb,
-        0x489d0e,
-        0x48abdb,
-        0x489d5c,
-        0x489d88,
-        0x489ddc,
-        0x48abdb,
-        0x48abdb,
-        0x48abdb,
-        0x48abdb,
-        0x489e07,
-        0x489fae,
-        0x48abdb,
-        0x48abdb,
-        0x489fca,
-        0x48abdb,
-        0x48a09d,
-        0x48a164,
-        0x48abdb,
-        0x48a17f,
-        0x48a1e5,
-        0x48abdb,
-        0x48abdb,
-        0x48a24f,
-        0x48a2a3,
-        0x48a2ed,
-        0x48abdb,
-        0x48a5ac,
-        0x48a5cb,
-        0x48a5da,
-        0x48a603,
-        0x48a630,
-        0x48a68b,
-        0x48a6c2,
-        0x48a6df,
-        0x48a70f,
-        0x48a737,
-        0x48a761,
-        0x48a782,
-        0x48a7ac,
-        0x489013,
-        0x48a8ce,
-        0x48a8f5,
-        0x48a91c,
-        0x48a969,
-        0x48a9ed,
-        0x489013,
-        0x48abdb,
-        0x48aa10,
-        0x48abdb,
-        0x48aa69,
-        0x489013,
-        0x48aa81,
-        0x489013,
-        0x48abdb,
-        0x48aac0,
-        0x48aaff,
-        0x48ab3e,
-        0x48abac,
-        0x48abc1,
-    };
     switch (command) {
         case 0x384: { // print big (text, text, time, style): the second text is the string inserted into the first
             char label[8];
@@ -7587,16 +6511,13 @@ char CRunningScript::ProcessCommands900To999(int command) {
             CollectParameters(1);
             UpdateCompareFlag(AudioEngine.GetMissionAudioLoadingStatus((unsigned char)(gScriptParams[0].iParam - 1)) == 1);
             return 0;
-        case 0x38d:
-        case 0x38e: { // draw sprite (slot, ...) / rect: (centre x, y, w, h, r, g, b, a) in 640x448 units
-            int k = command == 0x38d;
-            CollectParameters((short)(8 + k));
-            int* q = &gScriptParams[k].iParam;
-            float x = *(float*)&q[0], y = *(float*)&q[1];
+        case 0x38d: { // draw sprite (slot, centre x, y, w, h, r, g, b, a) in 640x448 units
+            CollectParameters(9);
+            float x = gScriptParams[1].fParam, y = gScriptParams[2].fParam;
             tScriptRectangle* e = &IntroRectangles[gScriptRectIndex];
-            e->m_nType = k ? 4 : 3;
-            e->m_nTextureId = (short)(k ? gScriptParams[0].iParam - 1 : -1);
-            float w2 = (float)(*(float*)&q[2] * 0.5), h2 = (float)(*(float*)&q[3] * 0.5);
+            e->m_nType = 4;
+            e->m_nTextureId = (short)(gScriptParams[0].iParam - 1);
+            float w2 = (float)(gScriptParams[3].fParam * 0.5), h2 = (float)(gScriptParams[4].fParam * 0.5);
             double sx = gScreenW / 640.0, sy = gScreenH / 448.0;
             float t = x - w2;
             e->cornerA[0] = (float)(t * sx);
@@ -7607,10 +6528,40 @@ char CRunningScript::ProcessCommands900To999(int command) {
             t = y + h2;
             e->cornerB[1] = (float)(t * sy);
             e->m_nAngle = 0.0f;
-            e->m_nTransparentColor[0] = (char)q[4];
-            e->m_nTransparentColor[1] = (char)q[5];
-            e->m_nTransparentColor[2] = (char)q[6];
-            e->m_nTransparentColor[3] = (char)q[7];
+            // the original builds the colour with the CRGBA ctor (0x72f340) and copies its four bytes
+            CRGBA col((unsigned char)gScriptParams[5].iParam, (unsigned char)gScriptParams[6].iParam,
+                      (unsigned char)gScriptParams[7].iParam, (unsigned char)gScriptParams[8].iParam);
+            e->m_nTransparentColor[0] = col.r;
+            e->m_nTransparentColor[1] = col.g;
+            e->m_nTransparentColor[2] = col.b;
+            e->m_nTransparentColor[3] = col.a;
+            e->gxt1[0] = 0;
+            gScriptRectIndex++;
+            return 0;
+        }
+        case 0x38e: { // draw rectangle (centre x, y, w, h, r, g, b, a) in 640x448 units
+            CollectParameters(8);
+            float x = gScriptParams[0].fParam, y = gScriptParams[1].fParam;
+            tScriptRectangle* e = &IntroRectangles[gScriptRectIndex];
+            e->m_nType = 3;
+            e->m_nTextureId = -1;
+            float w2 = (float)(gScriptParams[2].fParam * 0.5), h2 = (float)(gScriptParams[3].fParam * 0.5);
+            double sx = gScreenW / 640.0, sy = gScreenH / 448.0;
+            float t = x - w2;
+            e->cornerA[0] = (float)(t * sx);
+            t = y - h2;
+            e->cornerA[1] = (float)(t * sy);
+            t = x + w2;
+            e->cornerB[0] = (float)(t * sx);
+            t = y + h2;
+            e->cornerB[1] = (float)(t * sy);
+            e->m_nAngle = 0.0f;
+            CRGBA col((unsigned char)gScriptParams[4].iParam, (unsigned char)gScriptParams[5].iParam,
+                      (unsigned char)gScriptParams[6].iParam, (unsigned char)gScriptParams[7].iParam);
+            e->m_nTransparentColor[0] = col.r;
+            e->m_nTransparentColor[1] = col.g;
+            e->m_nTransparentColor[2] = col.b;
+            e->m_nTransparentColor[3] = col.a;
             e->gxt1[0] = 0;
             gScriptRectIndex++;
             return 0;
@@ -7623,12 +6574,21 @@ char CRunningScript::ProcessCommands900To999(int command) {
         case 0x3bf: { // player (index) ped +0x480 -> entity flag +0x1e bit 2 on (then 0x57fea0) / off
             CollectParameters(2);
             CPlayerPedData* q = gPlayerInfos[gScriptParams[0].iParam].m_ped->m_playerData;
-            CWanted* e = q ? q->m_pWanted : 0; // a null deref in the original when there is none
+            CWanted* e = q->m_pWanted;
+            // the original has one call per arm, so the flag write and the call sit in both arms
             if (gScriptParams[1].iParam) {
-                e->m_Flags |= 4;
-                Func_57fea0();
+                if (e) {
+                    e->m_Flags |= 4;
+                    Func_57fea0();
+                } else {
+                    ((CWanted*)0)->m_Flags |= 4; // sic: the original dereferences null here
+                    Func_57fea0();
+                }
             } else {
-                e->m_Flags &= 0xfb;
+                if (e)
+                    e->m_Flags &= 0xfb;
+                else
+                    ((CWanted*)0)->m_Flags &= 0xfb; // sic: the original dereferences null here
             }
             return 0;
         }
@@ -7673,9 +6633,12 @@ char CRunningScript::ProcessCommands900To999(int command) {
             AudioEngine.SetMissionAudioPosition((unsigned char)(gScriptParams[0].iParam - 1), pos);
             return 0;
         }
-        case 0x3ad: // 0x746350 (param != 0)
+        case 0x3ad: // 0x746350 (param != 0); two call sites in the original, one per flag value
             CollectParameters(1);
-            Func_746350(gScriptParams[0].iParam != 0);
+            if (gScriptParams[0].iParam)
+                Func_746350(1);
+            else
+                Func_746350(0);
             return 0;
         case 0x3a3: // condition: char (handle) +0x598 entity: 0x43cc30 false
             CollectParameters(1);
@@ -7732,11 +6695,15 @@ char CRunningScript::ProcessCommands900To999(int command) {
             CollectParameters(1);
             IntroRectangles[gScriptRectIndex].m_bDrawBeforeFade = gScriptParams[0].iParam != 0;
             return 0;
+        case 0x3a9: // commands that do nothing (one shared body in the original, case label 0x489013)
+        case 0x3d4:
+        case 0x3da:
+        case 0x3df:
+        case 0x3e1:
+            return 0;
+        default:
+            return -1; // every other command: the original's out-of-range tail
     }
-    unsigned label = kCases_488f60[command - 900];
-    if (label == 0x489013) // commands that do nothing
-        return 0;
-    return -1; // every other table label is the default (-1) one
 }
 
 // condition result: NOT flag applied; andOrState 1..8 = AND of the next n conditions, 21..28 = OR
@@ -8730,109 +7697,6 @@ void Func_7321d0();                                                           //
 extern char g_cceee0;                                                         // 0xcceee0
 // 0x48ee20
 char CRunningScript::ProcessCommands1000To1099(int command) {
-    static const unsigned kCases_48ee20[100] = {
-        // original case label of commands 1000.. (default 0x48fb5c)
-        0x48ee5f,
-        0x48fb5c,
-        0x48ee5f,
-        0x48ee74,
-        0x48fb5c,
-        0x48ee8e,
-        0x48eee8,
-        0x48ef2e,
-        0x48ef88,
-        0x48fb5c,
-        0x48fb5c,
-        0x48efb6,
-        0x48f006,
-        0x48f081,
-        0x48fb5c,
-        0x48fb5c,
-        0x48fb5c,
-        0x48fb5c,
-        0x48fb5c,
-        0x48fb5c,
-        0x48fb5c,
-        0x48f0e4,
-        0x48f11c,
-        0x48fb5c,
-        0x48f162,
-        0x48fb5c,
-        0x48fb5c,
-        0x48fb5c,
-        0x48fb5c,
-        0x48fb5c,
-        0x48fb5c,
-        0x48f22f,
-        0x48fb5c,
-        0x48ee5f,
-        0x48fb5c,
-        0x48ee5f,
-        0x48f2bf,
-        0x48f2e0,
-        0x48fb5c,
-        0x48fb5c,
-        0x48fb5c,
-        0x48fb5c,
-        0x48fb5c,
-        0x48fb5c,
-        0x48f302,
-        0x48fb5c,
-        0x48ee5f,
-        0x48f32e,
-        0x48f4c2,
-        0x48fb5c,
-        0x48f4fc,
-        0x48fb5c,
-        0x48fb5c,
-        0x48f54a,
-        0x48f56a,
-        0x48fb5c,
-        0x48fb5c,
-        0x48fb5c,
-        0x48fb5c,
-        0x48f5a9,
-        0x48f5ec,
-        0x48f60f,
-        0x48fb5c,
-        0x48fb5c,
-        0x48f62f,
-        0x48fb5c,
-        0x48fb5c,
-        0x48f669,
-        0x48f73c,
-        0x48f75f,
-        0x48f783,
-        0x48ee5f,
-        0x48f7a4,
-        0x48f82b,
-        0x48f876,
-        0x48f8ce,
-        0x48f90d,
-        0x48f917,
-        0x48f921,
-        0x48fb5c,
-        0x48fb5c,
-        0x48fb5c,
-        0x48fb5c,
-        0x48fb5c,
-        0x48f942,
-        0x48fb5c,
-        0x48ee5f,
-        0x48ee5f,
-        0x48ee5f,
-        0x48f95e,
-        0x48fb5c,
-        0x48fb5c,
-        0x48fb5c,
-        0x48f981,
-        0x48f9b2,
-        0x48fb5c,
-        0x48f9f1,
-        0x48fa7e,
-        0x48fb5c,
-        0x48faef,
-    };
     switch (command) {
         case 0x3eb: // clear the script timers
             ClearScriptTimers();
@@ -9192,11 +8056,17 @@ char CRunningScript::ProcessCommands1000To1099(int command) {
             gScriptParams[0].iParam = ((CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam))->m_modelIndex;
             StoreParameters(1);
             return 0;
+        case 0x409: // commands that do nothing (one shared body in the original, case label 0x48ee5f)
+        case 0x40b:
+        case 0x416:
+        case 0x42f:
+        case 0x43e:
+        case 0x43f:
+        case 0x440:
+            return 0;
+        default:
+            return -1; // every other command: the original's out-of-range tail
     }
-    unsigned label = kCases_48ee20[command - 1000];
-    if (label == 0x48ee5f) // commands that do nothing
-        return 0;
-    return -1; // every other table label is the default (-1) one
 }
 
 // commands 1100-1199; written lazily: a command not written yet stops at its original case label
@@ -9206,109 +8076,6 @@ void Func_45f0a0(float x, float y, float z, float angle, short model); // 0x45f0
 extern char g_abbe29; // 0xabbe29
 // 0x48fc90
 char CRunningScript::ProcessCommands1100To1199(int command) {
-    static const unsigned kCases_48fc90[100] = {
-        // original case label of commands 1100.. (default 0x490d6b)
-        0x490d6b,
-        0x48fcbb,
-        0x490d6b,
-        0x490d6b,
-        0x48fcbb,
-        0x48fcbb,
-        0x490d6b,
-        0x48fcc6,
-        0x48fd5c,
-        0x490d6b,
-        0x490d6b,
-        0x48fd92,
-        0x48fe27,
-        0x48fe89,
-        0x48ff21,
-        0x48ffdb,
-        0x490097,
-        0x48fcbb,
-        0x490d6b,
-        0x490d6b,
-        0x4900a9,
-        0x490d6b,
-        0x490d6b,
-        0x4900f2,
-        0x49013c,
-        0x4901eb,
-        0x490224,
-        0x49026c,
-        0x49029d,
-        0x48fcbb,
-        0x490d6b,
-        0x490d6b,
-        0x4902cd,
-        0x490351,
-        0x4903b5,
-        0x490d6b,
-        0x490452,
-        0x490489,
-        0x490489,
-        0x490489,
-        0x490489,
-        0x490489,
-        0x490489,
-        0x49049c,
-        0x490d6b,
-        0x490d6b,
-        0x4904e0,
-        0x490d6b,
-        0x490d6b,
-        0x490d6b,
-        0x490d6b,
-        0x490d6b,
-        0x49052b,
-        0x48fcbb,
-        0x48fcbb,
-        0x490d6b,
-        0x4905a8,
-        0x49062a,
-        0x490d6b,
-        0x490d6b,
-        0x49063e,
-        0x490670,
-        0x4906c9,
-        0x4906ed,
-        0x490721,
-        0x490d6b,
-        0x490d6b,
-        0x4907de,
-        0x490d6b,
-        0x49080b,
-        0x490d6b,
-        0x48fcbb,
-        0x490846,
-        0x49089a,
-        0x490914,
-        0x490d6b,
-        0x490d6b,
-        0x490d6b,
-        0x490d6b,
-        0x490d6b,
-        0x48fcbb,
-        0x490d6b,
-        0x48fcbb,
-        0x48fcbb,
-        0x490d6b,
-        0x48fcbb,
-        0x4909d2,
-        0x490a45,
-        0x490a7a,
-        0x490aaf,
-        0x490b0a,
-        0x490bd4,
-        0x490d6b,
-        0x490c31,
-        0x490d6b,
-        0x490c8e,
-        0x490d6b,
-        0x490ccf,
-        0x490d1d,
-        0x490d44,
-    };
     switch (command) {
         case 0x458: { // is player targeting this object (player, object)
             CollectParameters(2);
@@ -9655,18 +8422,6 @@ char CRunningScript::ProcessCommands1100To1199(int command) {
             WorldAdd(obj);
             return 0;
         }
-        case 0x449: { // condition: char (handle) in a vehicle with its simplest active task of type 0x2c5 / 0x3fe
-            CollectParameters(1);
-            CPed* p = gPedPool->GetAtRef(gScriptParams[0].iParam);
-            char r = 0;
-            if (p->m_nPedFlags & 0x100) {
-                CTask* t = p->GetIntelligence()->GetTaskManager()->GetSimplestActiveTask();
-                if (t && (t->GetTaskType() == 0x2c5 || t->GetTaskType() == 0x3fe))
-                    r = 1;
-            }
-            UpdateCompareFlag(r);
-            return 0;
-        }
         case 0x463: // camera 2's source plus its front (0xbfcbc8, 0xbfcbbc)
             gScriptParams[0].fParam = gCamera.m_cams[2].m_vecFront.x + gCamera.m_cams[2].m_vecSource.x;
             gScriptParams[1].fParam = gCamera.m_cams[2].m_vecFront.y + gCamera.m_cams[2].m_vecSource.y;
@@ -9745,15 +8500,30 @@ char CRunningScript::ProcessCommands1100To1199(int command) {
             CollectParameters(1);
             UpdateCompareFlag(gModelInfos[gScriptParams[0].iParam] != 0);
             return 0;
+        case 0x471: // LocateCharObjectCommand: one shared body in the original (case label 0x490489)
+        case 0x472:
+        case 0x473:
+        case 0x474:
+        case 0x475:
+        case 0x476:
+            LocateCharObjectCommand(command);
+            return 0;
+        case 0x44d: // commands that do nothing (one shared body in the original, case label 0x48fcbb)
+        case 0x450:
+        case 0x451:
+        case 0x45d:
+        case 0x469:
+        case 0x481:
+        case 0x482:
+        case 0x493:
+        case 0x49c:
+        case 0x49e:
+        case 0x49f:
+        case 0x4a1:
+            return 0;
+        default:
+            return -1; // every other command: the original's out-of-range tail
     }
-    unsigned label = kCases_48fc90[command - 1100];
-    if (label == 0x490489) { // LOCATE_CHAR_*_OBJECT_2D / 3D
-        LocateCharObjectCommand(command);
-        return 0;
-    }
-    if (label == 0x48fcbb) // commands that do nothing
-        return 0;
-    return -1; // every other table label is the default (-1) one
 }
 
 // 0x490ea0
@@ -9775,109 +8545,6 @@ intptr_t Func_56f430(unsigned int* pos);                           // 0x56f430
 void Func_594f60(const char* text, int number, unsigned char a, char quick); // 0x594f60
 // 0x490ef0
 char CRunningScript::ProcessCommands1200To1299(int command) {
-    static const unsigned kCases_490ef0[100] = {
-        // original case label of commands 1200.. (default 0x49244a)
-        0x490f42,
-        0x490f81,
-        0x490fc0,
-        0x490ffd,
-        0x49100a,
-        0x49102b,
-        0x49104c,
-        0x49106e,
-        0x49107b,
-        0x4910dc,
-        0x49120b,
-        0x49129b,
-        0x490f6c,
-        0x4912bc,
-        0x490f6c,
-        0x490f6c,
-        0x4912f8,
-        0x49137e,
-        0x49244a,
-        0x49244a,
-        0x491388,
-        0x49144b,
-        0x49244a,
-        0x490f6c,
-        0x491495,
-        0x49244a,
-        0x49244a,
-        0x49244a,
-        0x49244a,
-        0x49244a,
-        0x4914ee,
-        0x49244a,
-        0x4915aa,
-        0x491642,
-        0x491669,
-        0x4916c4,
-        0x49244a,
-        0x4917cb,
-        0x4918bc,
-        0x4918da,
-        0x491915,
-        0x491957,
-        0x491993,
-        0x4919cb,
-        0x49244a,
-        0x4919ea,
-        0x49244a,
-        0x491a23,
-        0x491a5e,
-        0x491a8a,
-        0x491ab0,
-        0x491abe,
-        0x491ae9,
-        0x491b29,
-        0x491b29,
-        0x491b36,
-        0x49244a,
-        0x491b6e,
-        0x491b6e,
-        0x491b7b,
-        0x49244a,
-        0x491bca,
-        0x491c00,
-        0x491c34,
-        0x491c7c,
-        0x491cb1,
-        0x49244a,
-        0x49244a,
-        0x491ce9,
-        0x490f6c,
-        0x49244a,
-        0x491d7e,
-        0x491dd1,
-        0x491e8b,
-        0x491eca,
-        0x49244a,
-        0x491efa,
-        0x49244a,
-        0x491f91,
-        0x49244a,
-        0x49200e,
-        0x49205c,
-        0x49244a,
-        0x49208a,
-        0x49244a,
-        0x49244a,
-        0x492210,
-        0x490f6c,
-        0x492236,
-        0x49225c,
-        0x4922c3,
-        0x490f6c,
-        0x49244a,
-        0x49244a,
-        0x492327,
-        0x492361,
-        0x49244a,
-        0x49244a,
-        0x492379,
-        0x4923ec,
-    };
     switch (command) {
         case 0x4e2: // takes two parameters and does nothing
             CollectParameters(2);
@@ -10409,15 +9076,21 @@ char CRunningScript::ProcessCommands1200To1299(int command) {
         case 0x4e9: // 0x491b6e: object-in-area check (command), as the 0x4e5 path passes the command
             ObjectInAreaCheckCommand(command);
             return 0;
+        case 0x4e5: // LocateObjectCommand: one shared body in the original (case label 0x491b29)
+        case 0x4e6:
+            LocateObjectCommand(command);
+            return 0;
+        case 0x4bc: // commands that do nothing (one shared body in the original, case label 0x490f6c)
+        case 0x4be:
+        case 0x4bf:
+        case 0x4c7:
+        case 0x4f5:
+        case 0x507:
+        case 0x50b:
+            return 0;
+        default:
+            return -1; // every other command: the original's out-of-range tail
     }
-    unsigned label = kCases_490ef0[command - 1200];
-    if (label == 0x491b29) { // 0x4e5 / 0x4e6
-        LocateObjectCommand(command);
-        return 0;
-    }
-    if (label == 0x490f6c) // commands that do nothing
-        return 0;
-    return -1; // every other table label is the default (-1) one
 }
 
 float FindGroundZFor2DCoord(float x, float y); // 0x5829f0
@@ -10431,109 +9104,6 @@ void ToggleCheat(int index);   // 0x43a770
 CVector gVec_94b37c = CVector(0.0f, 4.8f, -1.3f); // 0x94b37c
 // 0x4925d0
 char CRunningScript::ProcessCommands1300To1399(int command) {
-    static const unsigned kCases_4925d0[100] = {
-        // original case label of commands 1300.. (default 0x4934fe)
-        0x4934fe,
-        0x4925fa,
-        0x4934fe,
-        0x492605,
-        0x4926e0,
-        0x4927bf,
-        0x492845,
-        0x4928b8,
-        0x4928f9,
-        0x492980,
-        0x4929ef,
-        0x4934fe,
-        0x4934fe,
-        0x4925fa,
-        0x4925fa,
-        0x4925fa,
-        0x4925fa,
-        0x4925fa,
-        0x492a17,
-        0x4934fe,
-        0x4934fe,
-        0x4934fe,
-        0x4934fe,
-        0x4934fe,
-        0x492a63,
-        0x4934fe,
-        0x4934fe,
-        0x4934fe,
-        0x4934fe,
-        0x4934fe,
-        0x4934fe,
-        0x4934fe,
-        0x4934fe,
-        0x4934fe,
-        0x4934fe,
-        0x4934fe,
-        0x4934fe,
-        0x4934fe,
-        0x4934fe,
-        0x4934fe,
-        0x4934fe,
-        0x4934fe,
-        0x492a9f,
-        0x492bbd,
-        0x4925fa,
-        0x492c03,
-        0x4934fe,
-        0x4934fe,
-        0x4934fe,
-        0x4925fa,
-        0x4934fe,
-        0x492d2a,
-        0x4925fa,
-        0x4934fe,
-        0x492d94,
-        0x4925fa,
-        0x492ddf,
-        0x4925fa,
-        0x492e05,
-        0x492e3a,
-        0x492e70,
-        0x4925fa,
-        0x4925fa,
-        0x4934fe,
-        0x4934fe,
-        0x492eb6,
-        0x4925fa,
-        0x4925fa,
-        0x4934fe,
-        0x4934fe,
-        0x4934fe,
-        0x4925fa,
-        0x4934fe,
-        0x492ee7,
-        0x492f19,
-        0x492f5c,
-        0x492f9f,
-        0x493059,
-        0x4934fe,
-        0x493099,
-        0x49313d,
-        0x493182,
-        0x4931e8,
-        0x4934fe,
-        0x493214,
-        0x4925fa,
-        0x493260,
-        0x4934fe,
-        0x493285,
-        0x4932ee,
-        0x493318,
-        0x4934fe,
-        0x493357,
-        0x4934fe,
-        0x493417,
-        0x4934fe,
-        0x49344e,
-        0x4934bf,
-        0x4934fe,
-        0x4934fe,
-    };
     switch (command) {
         case 0x51b: { // (ped, vehicle): ped's +0x764 entity is the vehicle
             CollectParameters(2);
@@ -10945,11 +9515,27 @@ char CRunningScript::ProcessCommands1300To1399(int command) {
             CollectParameters(1);
             UpdateCompareFlag(gVehiclePool->GetAtRef(gScriptParams[0].iParam) != 0);
             return 0;
+        case 0x515: // commands that do nothing (one shared body in the original, case label 0x4925fa)
+        case 0x521:
+        case 0x522:
+        case 0x523:
+        case 0x524:
+        case 0x525:
+        case 0x540:
+        case 0x545:
+        case 0x548:
+        case 0x54b:
+        case 0x54d:
+        case 0x551:
+        case 0x552:
+        case 0x556:
+        case 0x557:
+        case 0x55b:
+        case 0x569:
+            return 0;
+        default:
+            return -1; // every other command: the original's out-of-range tail
     }
-    unsigned label = kCases_4925d0[command - 1300];
-    if (label == 0x4925fa) // commands that do nothing
-        return 0;
-    return -1; // every other table label is the default (-1) one
 }
 
 // 0x493610

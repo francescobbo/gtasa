@@ -158,10 +158,14 @@ void CTaskComplexGoToPointAndStandStill::SelectMoveState(CTaskSimpleGoToPoint* t
 
 // 0xcb: stand still (with flag 2 after a go-to: for as long as stopping from the ped's speed takes,
 // at most 16); 0xca: pause; 0x2c0: leave the car; 0x384: go to the point
+#pragma inline_depth(0) // the original does not inline DotProduct (0x410150) here
 // 0x691a00
 CTask* CTaskComplexGoToPointAndStandStill::CreateSubTask(int type, CPed* p) {
     CPed* ped = p;
-    if (type == 0xcb) {
+    switch (type) {
+    case 0xca:
+        return new CTaskSimplePause(1);
+    case 0xcb:
         if (m_bStopExactly && m_pSubTask && m_pSubTask->GetTaskType() == 0x384) {
             CVector* q = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
             CVector* target = &m_vecTargetPoint;
@@ -185,14 +189,9 @@ CTask* CTaskComplexGoToPointAndStandStill::CreateSubTask(int type, CPed* p) {
             return new CTaskSimpleStandStill(2000, false, true, t);
         }
         return new CTaskSimpleStandStill(1, false, false, 8.0f);
-    }
-    if (type == 0xca) {
-        return new CTaskSimplePause(1);
-    }
-    if (type == 0x2c0) {
+    case 0x2c0:
         return new CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0);
-    }
-    if (type == 0x384) {
+    case 0x384: {
         CTaskSimpleGoToPoint* t = new CTaskSimpleGoToPoint(m_moveState, &m_vecTargetPoint, m_fRadius, 0, m_bMustOverShootTarget);
         if (m_bTrackingEntity)
             t->bit4 = 1;
@@ -201,8 +200,10 @@ CTask* CTaskComplexGoToPointAndStandStill::CreateSubTask(int type, CPed* p) {
             SelectMoveState(t, ped, m_fMoveStateRadius, m_moveState == 6 ? 100000000.0f : 10.0f);
         return t;
     }
+    }
     return 0;
 }
+#pragma inline_depth()
 
 // a new target restarts the subtask; a running / sprinting go-to adjusts its move state
 // 0x691d00

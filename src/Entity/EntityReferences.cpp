@@ -702,6 +702,10 @@ static inline void PrunePool_568(P* pool) {
 // registers ptr as a reference to this entity (not for plain buildings); when no node is free,
 // stale references of peds, vehicles and objects are pruned first
 
+// the original's RegisterReference keeps all three pruning calls (one per pool); calling through this
+// alias stops MSVC from inlining the body that is defined just above (matching-patterns.md, 0x7771e0)
+void __fastcall PruneReferences_568(CEntity* e); // 0x568d80 (thiscall: ecx = e)
+
 // 0x568e60
 void CEntity::RegisterReference(CEntity** ptr) {
     if (m_type == 1 && !(m_flags & 0x4400000) && !m_IplIndex)
@@ -716,7 +720,7 @@ void CEntity::RegisterReference(CEntity** ptr) {
             if (!pool->flags[i].free) {
                 CEntity* e = ((CPed*)(&pool->objects[i]));
                 if (e) {
-                    e->PruneReferences();
+                    PruneReferences_568(e);
                     if (gFreeReferences_568)
                         goto found;
                 }
@@ -729,7 +733,7 @@ void CEntity::RegisterReference(CEntity** ptr) {
                 if (!vpool->flags[i].free) {
                     CEntity* e = &vpool->objects[i];
                     if (e) {
-                        e->PruneReferences();
+                        PruneReferences_568(e);
                         if (gFreeReferences_568)
                             goto found;
                     }
@@ -743,7 +747,7 @@ void CEntity::RegisterReference(CEntity** ptr) {
                 if (!opool->flags[i].free) {
                     CEntity* e = &opool->objects[i];
                     if (e) {
-                        e->PruneReferences();
+                        PruneReferences_568(e);
                         if (gFreeReferences_568)
                             goto found;
                     }

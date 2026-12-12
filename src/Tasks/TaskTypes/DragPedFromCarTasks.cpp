@@ -69,7 +69,7 @@ bool CTaskComplexLeaveCar::MakeAbortable(CPed* pp, int prio, CEvent* ev) {
             CTaskSimpleCarCloseDoorFromOutside close(m_pTargetVehicle, m_nTargetDoor, 0);
             close.MakeAbortable(ped, 2, ev);
             {
-                CTaskSimpleCarSetPedOut out(m_pTargetVehicle, m_nTargetDoor, m_bSensibleLeaveCar != 0);
+                CTaskSimpleCarSetPedOut out(m_pTargetVehicle, m_nTargetDoor, m_bSensibleLeaveCar);
                 out.ProcessPed(ped);
             }
         }
@@ -171,7 +171,7 @@ CTask* CTaskComplexLeaveCar::CreateSubTask(int type, CPed* ped) {
             return new CTaskSimpleCarWaitForDoorNotToBeInUse(m_pTargetVehicle, m_nTargetDoor, 0);
         }
         case 0x330:
-            return new CTaskSimpleCarSetPedOut(m_pTargetVehicle, m_nTargetDoor, m_bSensibleLeaveCar != 0);
+            return new CTaskSimpleCarSetPedOut(m_pTargetVehicle, m_nTargetDoor, m_bSensibleLeaveCar);
         case 0x32e:
             return new CTaskSimpleCarJumpOut(m_pTargetVehicle,m_nTargetDoor, field_1c);
         case 0x32f:
@@ -199,7 +199,7 @@ CTask* CTaskComplexLeaveCar::CreateNextSubTask(CPed* p) {
         case 0xce:
             if (!(ped->m_nPedFlags & 0x100))
                 return 0;
-            return new CTaskSimpleCarSetPedOut(m_pTargetVehicle, m_nTargetDoor, m_bSensibleLeaveCar != 0);
+            return new CTaskSimpleCarSetPedOut(m_pTargetVehicle, m_nTargetDoor, m_bSensibleLeaveCar);
         case 0x2cf: {
             if (!(ped->m_nPedFlags & 0x100))
                 return 0;
@@ -289,7 +289,7 @@ CTask* CTaskComplexLeaveCar::CreateNextSubTask(CPed* p) {
                 if (d->GetDoorStatus_Component(m_nTargetDoor) == 0 || d->GetDoorStatus_Component(m_nTargetDoor) == 2)
                     d->SetDoorStatus_Component(m_nTargetDoor, d->GetDoorStatus_Component(m_nTargetDoor) + 1);
             }
-            return new CTaskSimpleCarSetPedOut(m_pTargetVehicle, m_nTargetDoor, m_bSensibleLeaveCar != 0);
+            return new CTaskSimpleCarSetPedOut(m_pTargetVehicle, m_nTargetDoor, m_bSensibleLeaveCar);
         }
         case 0x32e: {
             if (m_bDie) {
@@ -302,9 +302,9 @@ CTask* CTaskComplexLeaveCar::CreateNextSubTask(CPed* p) {
             if (!veh || veh->m_nVehicleType == 9 || veh->m_nVehicleSubType == 2)
                 return 0;
             if (field_30)
-                return new CTaskSimpleCarSetPedOut(m_pTargetVehicle, m_nTargetDoor, m_bSensibleLeaveCar != 0);
+                return new CTaskSimpleCarSetPedOut(m_pTargetVehicle, m_nTargetDoor, m_bSensibleLeaveCar);
             if (ped->m_nSecondPedFlags & 0x80000)
-                return new CTaskSimpleCarSetPedOut(m_pTargetVehicle, m_nTargetDoor, m_bSensibleLeaveCar != 0);
+                return new CTaskSimpleCarSetPedOut(m_pTargetVehicle, m_nTargetDoor, m_bSensibleLeaveCar);
             veh->ClearGettingOutFlags(m_nDoorFlagsSet);
             unsigned char n = m_nNumGettingInSet;
             m_nDoorFlagsSet = 0;
@@ -313,7 +313,7 @@ CTask* CTaskComplexLeaveCar::CreateNextSubTask(CPed* p) {
             return new CTaskComplexGetUpAndStandStill;
         }
         case 0x32f:
-            return new CTaskSimpleCarSetPedOut(m_pTargetVehicle, m_nTargetDoor, m_bSensibleLeaveCar != 0);
+            return new CTaskSimpleCarSetPedOut(m_pTargetVehicle, m_nTargetDoor, m_bSensibleLeaveCar);
         case 0x330:
             if (!m_bDie)
                 return CreateSubTask(0x516, ped);
@@ -367,7 +367,7 @@ CTask* CTaskComplexLeaveCar::ControlSubTask(CPed* p) {
     if (!m_pTargetVehicle)
         return 0;
     if (!(ped->m_nPedFlags & 0x100) && m_pSubTask->GetTaskType() != 0x330 && m_pSubTask->GetTaskType() != 0x32e && m_pSubTask->GetTaskType() != 0xce && m_pSubTask->GetTaskType() != 0xd4)
-        return new CTaskSimpleCarSetPedOut(m_pTargetVehicle, m_nTargetDoor, m_bSensibleLeaveCar != 0);
+        return new CTaskSimpleCarSetPedOut(m_pTargetVehicle, m_nTargetDoor, m_bSensibleLeaveCar);
     if (!m_bSensibleLeaveCar && m_pSubTask->GetTaskType() == 0x329)
         m_pSubTask->MakeAbortable(ped, 0, 0);
     return m_pSubTask;

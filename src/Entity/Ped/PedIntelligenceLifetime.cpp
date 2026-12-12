@@ -75,11 +75,12 @@ CPedIntelligence::CPedIntelligence(CPed* ped) : m_pPed(ped), m_TaskMgr(ped), m_e
 // event handler and task manager destroyed
 
 // 0x6238f0
+// Four of the original's five trailing calls are the member destructors (ped scanner, vehicle scanner,
+// event group, event handler) that the compiler emits in reverse declaration order. The fifth, the task
+// manager's Func_6ad880 at +0x4, is written here because CTaskManager has no declared destructor; the
+// original calls it last (a member dtor), ours first. Header need: ~CTaskManager() = 0x6ad880.
 CPedIntelligence::~CPedIntelligence() {
     GetPedSlots()->Remove(m_pPed);
-    // the original clears the ped scanner, then the vehicle scanner here; our members' dtors run after this body
-    // the event group and the event handler are destroyed after this body (the original: group, handler, then
-    // the task manager's Func_6ad880)
     GetTaskManager()->Func_6ad880();
 }
 

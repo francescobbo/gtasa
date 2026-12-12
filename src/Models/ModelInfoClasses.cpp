@@ -534,14 +534,17 @@ void Func_4d0a90() {
     gPedStore_bbf040.count = 0;
     g2dEffectStore_bc3a20.count = 0;
     gAtomicStore_b260c8.count = 1;
-    for (int i = 0; i < 8; i++) {
-        CAtomicModelInfo* m = &gAtomicStore_b260c8.items[i ? gAtomicStore_b260c8.count++ : 0];
-        m->Init();
-        gModelInfos[374 + i] = m;
-        m->SetColModel(&gColModel_9e09d0 + i, false); // the 8 generic col models lie 0x30 apart (ColModel.h declares the first)
-        m->SetTexDictionary("generic");
-        m->m_fDrawDistance = 80.0f;
-    }
+    // unrolled: the original has eight explicit iterations (0x4d0abf-0x4d0b3c is one block, no
+    // backward branch), each with its own generic col model literal 0x30 apart
+    CAtomicModelInfo* m;
+    m = &gAtomicStore_b260c8.items[0];          m->Init(); gModelInfos[374] = m; m->SetColModel(&gColModel_9e09d0 + 0, false); m->SetTexDictionary("generic"); m->m_fDrawDistance = 80.0f;
+    m = &gAtomicStore_b260c8.items[gAtomicStore_b260c8.count++]; m->Init(); gModelInfos[375] = m; m->SetColModel(&gColModel_9e09d0 + 1, false); m->SetTexDictionary("generic"); m->m_fDrawDistance = 80.0f;
+    m = &gAtomicStore_b260c8.items[gAtomicStore_b260c8.count++]; m->Init(); gModelInfos[376] = m; m->SetColModel(&gColModel_9e09d0 + 2, false); m->SetTexDictionary("generic"); m->m_fDrawDistance = 80.0f;
+    m = &gAtomicStore_b260c8.items[gAtomicStore_b260c8.count++]; m->Init(); gModelInfos[377] = m; m->SetColModel(&gColModel_9e09d0 + 3, false); m->SetTexDictionary("generic"); m->m_fDrawDistance = 80.0f;
+    m = &gAtomicStore_b260c8.items[gAtomicStore_b260c8.count++]; m->Init(); gModelInfos[378] = m; m->SetColModel(&gColModel_9e09d0 + 4, false); m->SetTexDictionary("generic"); m->m_fDrawDistance = 80.0f;
+    m = &gAtomicStore_b260c8.items[gAtomicStore_b260c8.count++]; m->Init(); gModelInfos[379] = m; m->SetColModel(&gColModel_9e09d0 + 5, false); m->SetTexDictionary("generic"); m->m_fDrawDistance = 80.0f;
+    m = &gAtomicStore_b260c8.items[gAtomicStore_b260c8.count++]; m->Init(); gModelInfos[380] = m; m->SetColModel(&gColModel_9e09d0 + 6, false); m->SetTexDictionary("generic"); m->m_fDrawDistance = 80.0f;
+    m = &gAtomicStore_b260c8.items[gAtomicStore_b260c8.count++]; m->Init(); gModelInfos[381] = m; m->SetColModel(&gColModel_9e09d0 + 7, false); m->SetTexDictionary("generic"); m->m_fDrawDistance = 80.0f;
 }
 
 // CModelInfo::Add<type>Model: next store slot, Init (slot 6), registered under id

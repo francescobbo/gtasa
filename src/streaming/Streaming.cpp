@@ -112,8 +112,8 @@ void CStreamingInfo::Func_407280(short a0) { nextOnCd = a0; }
 // 0x407290
 void CStreamingInfo::Func_407290(char a0) { img = a0; }
 
-// 0x4072a0
-void RequestTxd_4072a0(int slot, int flags) { RequestModel_408b00(slot + 20000, flags); }
+// 0x4072a0 target: ?RequestTxd_4072a0@@YAXHH@Z
+__declspec(noinline) void RequestTxd_4072a0(int slot, int flags) { RequestModel_408b00(slot + 20000, flags); }
 
 // 0x4072c0
 void RequestAnim(int block, int flags) { RequestModel_408b00(block + 0x63e7, flags); }

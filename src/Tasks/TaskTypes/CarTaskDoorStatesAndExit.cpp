@@ -270,7 +270,7 @@ CTaskSimpleCarForcePedOut::~CTaskSimpleCarForcePedOut() {
 }
 
 // 0x66c9a0
-CTaskSimpleCarSetPedOut::CTaskSimpleCarSetPedOut(CVehicle* veh, int a1, bool a2) {
+CTaskSimpleCarSetPedOut::CTaskSimpleCarSetPedOut(CVehicle* veh, int a1, char a2) {
     field_c = a1;
     field_8 = veh;
     field_10 = a2;
@@ -402,9 +402,8 @@ bool CTaskSimpleCarSetPedOut::ProcessPed(CPed* pp) {
     Func_675dc0(ped);
     ped->Func_5fadf0();
     if (!field_13 && !field_12 && field_8->m_nVehicleSubType != 5) {
-        ped->m_vecMoveSpeed.x = 0.0f;
-        ped->m_vecMoveSpeed.y = 0.0f;
-        ped->m_vecMoveSpeed.z = 0.0f;
+        CVector zero(0.0f, 0.0f, 0.0f); // the original stages the zero vector then copies it
+        ped->m_vecMoveSpeed = zero;
     }
     if (ped->m_pVehicle) {
         if (field_14)
@@ -433,14 +432,14 @@ bool CTaskSimpleCarSetPedOut::ProcessPed(CPed* pp) {
         if (veh && veh->m_nVehicleType == 9 && 0.1 > fabs(veh->m_vecMoveSpeed.x) && fabs(veh->m_vecMoveSpeed.y) < 0.1)
             ((CBike*)veh)->m_bikeFlags |= 0x10;
     }
-    CTask* t;
+    // the original writes SetTask in the branches (the first two merge into one call site)
+    CTaskManager* tm = &ped->m_intelligence->m_TaskMgr;
     if (ped->IsPlayer()) {
-        t = new CTaskSimplePlayerOnFoot;
+        tm->SetTask(new CTaskSimplePlayerOnFoot, 4, 0);
     } else if (ped->m_createdBy == 2) {
-        t = new CTaskSimpleStandStill(999999, true, false, 8.0f);
+        tm->SetTask(new CTaskSimpleStandStill(999999, true, false, 8.0f), 4, 0);
     } else
-        t = GetWanderTaskByPedType(ped);
-    (&ped->m_intelligence->m_TaskMgr)->SetTask(t, 4, 0);
+        tm->SetTask(GetWanderTaskByPedType(ped), 4, 0);
     ped->RestoreSavedWeapon();
     ped->m_nThirdPedFlags |= 8;
     ped->m_pedState = 1;

@@ -524,6 +524,8 @@ void tReplayVehicleBlock::StoreVehicle(CVehicle* v, int index) {
             wheelsSuspensionCompression[k] = (char)(int)(a->m_fWheelsSuspensionCompression[k] * 50.0);
             wheelRotation[k] = (char)(int)(a->m_wheelRotation[k] * 40.764328002929688);
         }
+        // angleDoorLF/RF are signed in the original (movsx reads at 0x46039c/0x4603b6); with a char field
+        // these two convert through _ftol2 (0x460091 / 0x46009f) before the byte store
         angleDoorLF = (char)(int)(a->m_doors[2].m_angle * 20.222929000854492);
         angleDoorRF = (char)(int)(20.222929000854492 * a->m_doors[3].m_angle);
         doorStatus = 0;

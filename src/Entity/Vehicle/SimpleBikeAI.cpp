@@ -54,7 +54,10 @@ unsigned char Func_760870(); // 0x760870
 void JoinCarWithRoadSystem(CVehicle* v);
 void Func_41d610_41e(CVehicle* v); // 0x41d610
 
-// prototypes of the file-local helpers below
+// ABS as a macro, not fabs(): the original keeps the value on the x87 stack and emits
+// `fldz; fcom st(1); fxch st(1); test ah,0x41; jne; fchs` (0x41ddf5, 0x41de1e), where the
+// <math.h> float overload rounds through a float temp first.
+#define ABS_41e(x) ((x) < 0.0f ? -(x) : (x))
 static CVector* Pos_41e(CEntity* e);
 static int WantedLevel_41e();
 static float PlayerDist2D_41e(CVehicle* v);
@@ -569,35 +572,39 @@ char Func_41dc50_41e(CPhysical* e, CVehicle* v) {
 }
 
 // Update the destination-assignment mission and return the horizontal distance to the target.
+// The original writes the distance out at two return sites (0x41dd88 for the four missions that
+// only measure, and after the setup), and inlines its position getter once per factor, so each
+// coordinate is evaluated twice. Missions 0x2f/0x30 are explicit labels merged into the default:
+// that is the sparse switch (byte table 0x41def4 = 0,0,1,1,0,0 over 0x2d..0x32, two targets).
+#define DIST_41dd60(vehicle, target)                                                                          \
+    sqrtf((Pos_41e(vehicle)->y - target->y) * (Pos_41e(vehicle)->y - target->y) +                               \
+          (Pos_41e(vehicle)->x - target->x) * (Pos_41e(vehicle)->x - target->x))
 // 0x41dd60
 float Func_41dd60(CEntity* vehicle, CVector* target, int style, int setCruiseSpeed) {
     CVehicle* v = (CVehicle*)vehicle;
-    CVehicle* cv = v;
-    signed char mission = cv->m_autoPilot.m_nCarMission;
+    signed char mission = v->m_autoPilot.m_nCarMission;
     switch (mission) {
         case 0x2d:
         case 0x2e:
         case 0x31:
         case 0x32:
-            break;
+            return DIST_41dd60(vehicle, target);
+        case 0x2f:
+        case 0x30:
         default:
-            if ((mission == 8 || mission == 9) && !(5.0 < fabs(target->x - cv->m_autoPilot.m_vecDestinationCoors.x)) && !(5.0 < fabs(target->y - cv->m_autoPilot.m_vecDestinationCoors.y)))
+            if ((mission == 8 || mission == 9) && !(5.0 < ABS_41e(target->x - v->m_autoPilot.m_vecDestinationCoors.x)) && !(5.0 < ABS_41e(target->y - v->m_autoPilot.m_vecDestinationCoors.y)))
                 break;
-            cv->m_autoPilot.m_nCarDrivingStyle = (char)style;
-            cv->m_autoPilot.m_nTempAction = 0;
+            v->m_autoPilot.m_nCarDrivingStyle = (char)style;
+            v->m_autoPilot.m_nTempAction = 0;
             if ((unsigned char)setCruiseSpeed)
-                cv->m_autoPilot.m_nCruiseSpeed = 20;
-            cv->m_autoPilot.m_nTimeToStartMission = gTimeMs;
-            if ((cv->m_typeStatus & 0xf8) != 0x60)
-                cv->m_typeStatus = cv->m_typeStatus & 7 | 0x18;
-            cv->m_autoPilot.m_nCarMission = 8 + (Func_4317b0_41e((CEntity*)v, target, 0, 0) != 0);
+                v->m_autoPilot.m_nCruiseSpeed = 20;
+            v->m_autoPilot.m_nTimeToStartMission = gTimeMs;
+            if ((v->m_typeStatus & 0xf8) != 0x60)
+                v->m_typeStatus = v->m_typeStatus & 7 | 0x18;
+            v->m_autoPilot.m_nCarMission = 8 + (Func_4317b0_41e(vehicle, target, 0, 0) != 0);
             break;
     }
-    CMatrix* matrix = (CMatrix*)v->m_matrix;
-    const CVector* position = matrix ? &matrix->pos : v->m_placement.GetPos();
-    float x = position->x - target->x;
-    float y = position->y - target->y;
-    return sqrtf(x * x + y * y);
+    return DIST_41dd60(vehicle, target);
 }
 
 // 0x41df00

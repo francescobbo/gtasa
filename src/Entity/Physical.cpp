@@ -612,7 +612,8 @@ bool CPhysical::HasCollidedWithObject() {
 }
 
 // 1 / (|(r - centre of mass) x dir|^2 / turn mass + 1 / mass): the mass felt at r along dir
-static float EffMass_556(CPhysical* p, const CVector& r, CVector* dir, bool origin40 = false, bool roundSquares = false) {
+// (__forceinline: the original has no function for it, every use is expanded in place, 0x5568e0)
+static __forceinline float EffMass_556(CPhysical* p, const CVector& r, CVector* dir, bool origin40 = false, bool roundSquares = false) {
     CVector tmp;
     CVector com = *Multiply3x3_MV(&tmp, p->m_matrix, (CVector*)&p->m_vecCentreOfMass.x);
     if (origin40 && (p->m_physicalFlags & 0x40))
@@ -1560,7 +1561,7 @@ bool CPhysical::ApplyFrictionBetween(CEntity* otherE, float adhesion, CColPoint*
     o->GetSpeedAtPoint(&b, rb);
     float va = a.z * n->z + a.x * n->x + a.y * n->y;
     float vb = b.z * n->z + b.x * n->x + b.y * n->y;
-    if (fabsf(va) < g_9400a0_556 * g_94009c_556)
+    if (fabsf(va) < g_94009c_556 * g_9400a0_556)
         adhesion = g_940098_556 * adhesion;
     CVector ta = CVector(a.x - va * n->x, a.y - n->y * va, a.z - va * n->z);
     CVector tb = CVector(b.x - vb * n->x, b.y - n->y * vb, b.z - vb * n->z);
@@ -2285,7 +2286,8 @@ static inline CVector Scale_559(CColPoint* cp, float k) {
     return r;
 }
 // the speed of e at the offset r (plus the vehicle slot-49 extra on surface 0x41)
-static inline CVector SpeedAt_559(CPhysical* e, CVector r, unsigned char surf) {
+// (__forceinline: the original has no function for it, every use is expanded in place)
+static __forceinline CVector SpeedAt_559(CPhysical* e, CVector r, unsigned char surf) {
     CVector out, v;
     v = *e->GetSpeedAtPoint(&out, r);
     if ((e->m_physicalFlags & 0x4000000) && (e->m_typeStatus & 7) == 2 && surf == 0x41) {
@@ -2297,13 +2299,15 @@ static inline CVector SpeedAt_559(CPhysical* e, CVector r, unsigned char surf) {
     return v;
 }
 // the effective mass of e at the offset d from its centre of mass
-static inline float EffMass_559(CPhysical* e, CVector d, CColPoint* cp, float mf) {
+// (__forceinline: the original has no function for it, every use is expanded in place)
+static __forceinline float EffMass_559(CPhysical* e, CVector d, CColPoint* cp, float mf) {
     CVector c;
     if (e->m_physicalFlags & 0x20)
         return 1.0f / ((c = CrossProduct(d, *CpNormal_559(cp))).MagnitudeSqr() / (e->m_turnMass * mf));
     return 1.0f / ((c = CrossProduct(d, *CpNormal_559(cp))).MagnitudeSqr() / (e->m_turnMass * mf) + 1.0f / (e->m_mass * mf));
 }
-static inline void StatHit_559() {
+// (__forceinline: the original has no function for it; its two sites share the stat call's tail)
+static __forceinline void StatHit_559() {
     gPlayerInfos[gScanIdx_559()].m_nHavocCaused += 2;
     IncrementStat_572cd0(0x7d,(float)(rand() % 30 + 30));
 }
@@ -2424,12 +2428,14 @@ bool CPhysical::ApplyCollision(CEntity* otherE, CColPoint* cp, float* a, float* 
                     else
                         other->SetIsStatic(0);
                     unsigned mi = (unsigned)other->m_modelIndex;
-                    CVector* op = other->m_matrix ? &other->m_matrix->pos : (CVector*)&other->m_placement;
                     bool set40 = false;
                     if (mi == g_93fe1c && !(*(unsigned char*)&((CObject*)other)->m_objectFlags & 0x40)) {
-                        gFx.Func_4a7570(op);
+                        // the ternary goes straight into the argument: the original duplicates the call
+                        // over its two branches (0x4a7570 at 0x559e66 and 0x559e79)
+                        gFx.Func_4a7570(other->m_matrix ? &other->m_matrix->pos : (CVector*)&other->m_placement);
                         set40 = true;
                     } else if ((mi == gModel_93fdd0 || mi == gModel_93fdd4) && !(*(unsigned char*)&((CObject*)other)->m_objectFlags & 0x40)) {
+                        CVector* op = other->m_matrix ? &other->m_matrix->pos : (CVector*)&other->m_placement;
                         int rr = rand();
                         CPickups::CreateSomeMoney(*op, rr % 100);
                         set40 = true;

@@ -490,7 +490,7 @@ void SetVehicleMissionInputs_439140(CVehicle* vehicle, float* steer, float* gas,
 // 0x43a050
 void DriveBikeAI(CVehicle* vehicle) {
     CVehicle* v = vehicle;
-    int recording = v->m_autoPilot.m_vehicleRecordingId;
+    signed char recording = v->m_autoPilot.m_vehicleRecordingId;
     if (recording >= 0 && !gUseCarAI[recording])
         return;
     UpdateVehicleRoadCollision_423650(vehicle);
@@ -500,7 +500,7 @@ void DriveBikeAI(CVehicle* vehicle) {
     unsigned char& action = v->m_autoPilot.m_nTempAction;
     unsigned& actionEnd = v->m_autoPilot.m_nTempActionTime;
     if (!v->m_autoPilot.m_TargetEntity) {
-        switch (mission) {
+        switch ((signed char)mission) { // the original sign-extends the mission before the range check
             case 0xf:
             case 0x10:
             case 0x11:
@@ -529,74 +529,113 @@ void DriveBikeAI(CVehicle* vehicle) {
     float gas = 0.0f;
     float brake = 0.0f;
     char handbrake = 0;
-    unsigned now = gTimeMs;
     unsigned char& flags = v->m_autoPilot.m_nMovementFlags;
     if (flags & 1) {
         brake = 0.2f;
-        const CVector& p = *(vehicle->m_matrix ? &vehicle->m_matrix->pos : (CVector*)&vehicle->m_placement); // GetPosition (0x404b30) inlined by the original
-        if (gPaths.ArePathsLoaded((float)(p.x - 270.0), (float)(p.x + 270.0),
-                                  (float)(p.y - 270.0), (float)(p.y + 270.0))) {
+        // the original evaluates GetPosition (0x404b30) once per argument, right to left: four inlined copies
+        if (gPaths.ArePathsLoaded((float)(PosOf_439140(vehicle)[0] - 270.0), (float)(PosOf_439140(vehicle)[0] + 270.0),
+                                  (float)(PosOf_439140(vehicle)[1] - 270.0), (float)(PosOf_439140(vehicle)[1] + 270.0))) {
             flags &= ~1;
             Func_434e70_4367(v);
         }
     } else {
         if ((flags & 2) && mission != 0xb && mission != 0) {
             action = 0x16;
-            actionEnd = now + 2000;
             flags &= ~2;
             int previous = v->m_autoPilot.m_currentAddress.Raw();
-            v->m_autoPilot.m_currentAddress.SetRaw(v->m_autoPilot.m_startingRouteNode.Raw());
+            int starting = v->m_autoPilot.m_startingRouteNode.Raw();
+            actionEnd = gTimeMs + 2000; // the original stores the new end time between the two route reads and the swaps
             v->m_autoPilot.m_startingRouteNode.SetRaw(previous);
+            v->m_autoPilot.m_currentAddress.SetRaw(starting);
             v->m_autoPilot.m_endingRouteNode.SetRaw(previous);
         }
 
-        switch (action) {
+        // Case bodies in the original's order; each action sets every output it uses.
+        switch ((signed char)action) {
             case 1:
-            case 0x18:
-                brake = action == 1 ? 0.2f : 1.0f;
-                if (actionEnd < now) {
+                brake = 0.2f;
+                if (gTimeMs > actionEnd) {
                     action = 0;
-                    v->m_autoPilot.m_nTimeToStartMission = now;
-                    v->m_autoPilot.m_nTimeSwitchedToRealPhysics = now;
+                    v->m_autoPilot.m_nTimeToStartMission = gTimeMs;
+                    v->m_autoPilot.m_nTimeSwitchedToRealPhysics = gTimeMs;
                 }
                 break;
-            case 3:
-            case 0x16: {
-                bool reverse = action == 3;
-                if (reverse) {
-                    char pathHandbrake = 0;
-                    SetVehicleMissionInputs_439140(vehicle, &steer, &gas, &brake, &pathHandbrake);
-                    steer = -steer;
+            case 0x18:
+                brake = 1.0f;
+                if (gTimeMs > actionEnd) {
+                    action = 0;
+                    v->m_autoPilot.m_nTimeToStartMission = gTimeMs;
+                    v->m_autoPilot.m_nTimeSwitchedToRealPhysics = gTimeMs;
                 }
-                float speed = DotProduct(*(CVector*)(&vehicle->m_vecMoveSpeed.x), vehicle->m_matrix->up);
-                if (speed <= (reverse ? 0.04f : 0.1f)) {
-                    gas = -0.5f;
-                    brake = 0.0f;
-                } else {
+                break;
+            case 3: { // reverse: drive the route backwards, hesitating while it is still rolling forward
+                SetVehicleMissionInputs_439140(vehicle, &steer, &gas, &brake, &handbrake);
+                steer = -steer;
+                handbrake = 0;
+                float speed = DotProduct(*(CVector*)&vehicle->m_vecMoveSpeed.x, vehicle->m_matrix->up);
+                if (speed > 0.04f) { // 0x8a2004, compared once: `test ah,0x41; jne` to the reverse branch
                     gas = 0.0f;
                     brake = 0.5f;
+                } else {
+                    gas = -0.5f;
+                    brake = 0.0f;
                 }
-                if (actionEnd < now) {
+                if (gTimeMs > actionEnd) {
                     action = 0;
-                    if (reverse)
-                        v->m_autoPilot.m_nTimeToStartMission = now;
+                    v->m_autoPilot.m_nTimeToStartMission = gTimeMs;
                 }
                 break;
             }
+            case 0xd:
+                gas = -0.75f;
+                steer = Func_429a70_41e(v);
+                if (gTimeMs > actionEnd) {
+                    action = 0;
+                    v->m_autoPilot.m_nTimeToStartMission = gTimeMs;
+                }
+                break;
+            case 0xe:
+                gas = -0.75f;
+                steer = -Func_429a70_41e(v); // the original calls 0x429a70 in each case (2 sites)
+                if (gTimeMs > actionEnd) {
+                    action = 0;
+                    v->m_autoPilot.m_nTimeToStartMission = gTimeMs;
+                }
+                break;
             case 4:
+                handbrake = 1;
+                steer = 1.0f;
+                if (gTimeMs > actionEnd)
+                    action = 0;
+                break;
             case 5:
+                handbrake = 1;
+                steer = -1.0f;
+                if (gTimeMs > actionEnd)
+                    action = 0;
+                break;
             case 6:
                 handbrake = 1;
-                steer = action == 4 ? 1.0f : (action == 5 ? -1.0f : 0.0f);
-                if (actionEnd < now)
+                steer = 0.0f;
+                if (gTimeMs > actionEnd)
                     action = 0;
                 break;
             case 7:
+                steer = 1.0f;
+                gas = 1.0f;
+                if (gTimeMs > actionEnd)
+                    action = 0;
+                break;
             case 8:
+                steer = -1.0f;
+                gas = 1.0f;
+                if (gTimeMs > actionEnd)
+                    action = 0;
+                break;
             case 9:
-                steer = action == 7 ? 1.0f : (action == 8 ? -1.0f : 0.0f);
-                gas = action == 9 ? 0.5f : 1.0f;
-                if (actionEnd < now)
+                steer = 0.0f;
+                gas = 0.5f;
+                if (gTimeMs > actionEnd)
                     action = 0;
                 break;
             case 0xa:
@@ -605,60 +644,73 @@ void DriveBikeAI(CVehicle* vehicle) {
             case 0x15:
                 steer = (action == 0xb || action == 0x15) ? 0.25f : -0.25f;
                 brake = 0.001f;
-                if (actionEnd - 1250 < now)
+                if (actionEnd - 1250 < gTimeMs)
                     steer = -steer;
-                if (actionEnd < now) {
+                if (actionEnd < gTimeMs) {
                     if (action == 0x14 || action == 0x15) {
                         action = 1;
-                        actionEnd = now + 4000;
+                        actionEnd = gTimeMs + 4000;
                     } else
                         action = 0;
                 }
                 break;
-            case 0xd:
-                gas = -0.75f;
-                steer = Func_429a70_41e(v);
-                if (actionEnd < now) {
-                    action = 0;
-                    v->m_autoPilot.m_nTimeToStartMission = now;
-                }
-                break;
-            case 0xe:
-                gas = -0.75f;
-                steer = -Func_429a70_41e(v); // the original calls 0x429a70 in each case (2 sites)
-                if (actionEnd < now) {
-                    action = 0;
-                    v->m_autoPilot.m_nTimeToStartMission = now;
-                }
-                break;
-            case 0x13: {
-                float current = v->m_steerAngle;
-                float step = (float)(gTimeStep * 0.05);
-                steer = current <= 0.0f ? current - step : current + step;
-                if (current <= 0.0f && steer < -0.5f) steer = -0.5f;
-                if (current > 0.0f && steer > 0.5f) steer = 0.5f;
-                if (actionEnd < now) {
+            case 0x13: { // counter-steer towards centre and stop at the end of the timer
+                if (gTimeMs > actionEnd)
                     brake = 1.0f;
-                    action = 0;
+                if (v->m_steerAngle > 0.0f) {
+                    // the clamp tests the unrounded result (a double, `fld qword 0.5`), not the float
+                    double steered = v->m_steerAngle + gTimeStep * 0.05;
+                    if (steered > 0.5)
+                        steered = 0.5;
+                    steer = (float)steered;
+                } else {
+                    double steered = v->m_steerAngle - gTimeStep * 0.05;
+                    if (steered < -0.5)
+                        steered = -0.5;
+                    steer = (float)steered;
                 }
+                if (gTimeMs > actionEnd)
+                    action = 0;
+                break;
+            }
+            case 0x16: { // stop, then pull away straight: never steers, never reads the route
+                steer = 0.0f;
+                float speed = DotProduct(*(CVector*)&vehicle->m_vecMoveSpeed.x, vehicle->m_matrix->up);
+                if ((double)speed > 0.1f) { // 0x8a1d10, a float 0.1 widened to double
+                    gas = 0.0f;
+                    brake = 0.5f;
+                } else {
+                    gas = -0.5f;
+                    brake = 0.0f;
+                }
+                if (gTimeMs > actionEnd)
+                    action = 0;
                 break;
             }
             case 0x17: {
                 steer = v->m_steerAngle;
                 gas = 1.0f;
+                float impulse = (float)(gTimeStep * (double)0.012f);
                 CVector forward;
                 ((CPlaceable*)vehicle)->GetForward(&forward);
-                float impulse = (float)(gTimeStep * (double)0.012f);
-                vehicle->m_vecMoveSpeed.x += impulse * forward.x;
-                vehicle->m_vecMoveSpeed.y += impulse * forward.y;
-                vehicle->m_vecMoveSpeed.z += impulse * forward.z;
-                if (actionEnd < now)
+                // the original stages the sum in a CVector temp and copies its three words back
+                CVector moved = vehicle->m_vecMoveSpeed + forward * impulse;
+                vehicle->m_vecMoveSpeed = moved;
+                if (gTimeMs > actionEnd)
                     action = 0;
                 break;
             }
-            default:
-                if (action >= 0xf && action <= 0x12 && actionEnd < now)
+            case 0xf:
+            case 0x10:
+            case 0x11:
+            case 0x12:
+                if (gTimeMs > actionEnd)
                     action = 0;
+                SetVehicleMissionInputs_439140(vehicle, &steer, &gas, &brake, &handbrake);
+                break;
+            case 2:
+            case 0xc:
+            default:
                 SetVehicleMissionInputs_439140(vehicle, &steer, &gas, &brake, &handbrake);
                 break;
         }

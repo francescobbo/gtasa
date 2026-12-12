@@ -11,7 +11,7 @@ struct CTrainNode {
     float GetX();                       // 0x7055e0
     float GetY();                       // 0x705600
     float GetZ();                       // 0x705620
-    void Func_705640(float* out);       // 0x705640 the position (x, y, z) / 8
+    float* Func_705640(float* out);     // 0x705640 the position (x, y, z) / 8; returns out (EAX)
     void SetDistanceFromStart(float v); // 0x705680
     float GetDistanceFromStart();       // 0x7056c0
     float Func_41c710();                // 0x41c710 a second out-of-line copy of GetX (Collision/ColStore.cpp)

@@ -28,11 +28,12 @@ float CTrainNode::GetDistanceFromStart() { return dist / 3.0; }
 
 
 // 0x705640
-void CTrainNode::Func_705640(float* param_2) {
+float* CTrainNode::Func_705640(float* param_2) {
     short sVar1 = y;
     short sVar2 = z;
     float fVar3 = (float)0.125;
     *param_2 = (float)(int)x * fVar3;
     param_2[1] = (float)(int)sVar1 * fVar3;
     param_2[2] = (float)(int)sVar2 * fVar3;
+    return param_2;
 }

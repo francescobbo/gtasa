@@ -90,6 +90,11 @@ static void Delete_431(CVehicle* v) { delete v; }
 static CPathNode* NodeOf_431(const CAutoPilotNodeAddress& a) { return gPaths.m_pPathNodes[a.m_wAreaId] + a.m_wNodeId; }
 static CVector* PosOf_431(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 static float VehHeight_431(CVehicle* v) { return v->GetHeightAboveRoad(); }
+// The original inlines fabs as a compare and negate of the expression, not a CRT call and not the `fabs`
+// instruction. This compiler folds `x < 0.0f ? -x : x` (and every +/>=/+x rotation of it) into `fabs`, so the
+// negation is spelled `0.0f - x`: that keeps the original's `fldz / fcom / fnstsw / test ah,0x41 / jcc`
+// compare and negates in the branch (`fld st(0) / fsubrp` here, `fchs` in the original).
+#define ABS_431(x) ((x) < 0.0f ? 0.0f - (x) : (x))
 
 bool SteeringFootprintsIntersect_422c80(float heading, const CVector* originX, const CVector* axisX,
                                         const CVector* originY, const CVector* axisY, const CVector* obstacleOriginX, const CVector* obstacleAxisX,
@@ -967,10 +972,9 @@ void GenerateOneRandomCar_431fb0() {
     float half = (cm->m_vecMax.y - cm->m_vecMin.y);
     half = (float)(half * 0.5 + 1.0);
     {
-        CVector a = na->GetPos(), b = nb->GetPos();
-        double ddy = (double)a.y - b.y;
-        double ddx = (double)a.x - b.x;
-        float d = sqrt((float)(ddx * ddx + ddy * ddy));
+        // the original calls GetPosition once per reference (8 calls), so each difference is spelled twice
+        float d = sqrt((float)(((double)na->GetPos().y - nb->GetPos().y) * ((double)na->GetPos().y - nb->GetPos().y)
+                               + ((double)na->GetPos().x - nb->GetPos().x) * ((double)na->GetPos().x - nb->GetPos().x)));
         if (half > d * 0.5)
             t = 0.5f;
         else {
@@ -1153,11 +1157,11 @@ void GenerateOneRandomCar_431fb0() {
             ground = cp.point.z;
         if (ProcessVerticalLine(&pr, -1000.0f, &cp, &ent, true, false, false, false, true, false, 0)) {
             float z2 = cp.point.z;
-            if (fabs(z2 - pr.z) < fabs(ground - pr.z))
+            if (ABS_431(z2 - pr.z) < ABS_431(ground - pr.z))
                 ground = z2;
         }
     }
-    if (ground == 1000000000.0 || fabs(ground - pr.z) > 7.0) {
+    if (ground == 1000000000.0 || ABS_431(ground - pr.z) > 7.0) {
         Delete_431(v);
         return;
     }

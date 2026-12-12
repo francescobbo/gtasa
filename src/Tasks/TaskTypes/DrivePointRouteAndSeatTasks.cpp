@@ -183,11 +183,13 @@ CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);          // 0x4e
 int CGameLogic_IsCoopGameGoingOn();                                                  // 0x444000
 int RandomRange(int lo, int hi);                                    // 0x407320
 
-static void AddScriptCommand_669(CPed* ped, CTask* t) {
+// Both helpers are inlined at their three/two sites in 0x669290 (the original has no calls to them:
+// it calls CEventScriptCommand's ctor/dtor and CPad's getters directly from ProcessPed).
+static __forceinline void AddScriptCommand_669(CPed* ped, CTask* t) {
     CEventScriptCommand ev(3, t, false);
     ped->m_intelligence->GetEventGroup()->Add(&ev, 0);
 }
-static bool PadIdle_669(CPad* pad) {
+static __forceinline bool PadIdle_669(CPad* pad) {
     return !pad || (0.0f == (float)pad->GetAccelerate() && 0.0f == (float)pad->GetSteeringLeftRight() && 0.0f == (float)pad->GetBrake());
 }
 
@@ -494,35 +496,28 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed* p) {
             gIkMgr.AbortLookAt(ped, 0xfa);
         return true;
     }
-    CVehicle* v = *veh;
-    CVehicle* vv = v;
     CPedGroup* group = FindPedGroupOf(ped);
-    if (gScrB.IsCarUpsideDown(v)) {
+    if (gScrB.IsCarUpsideDown(*veh)) {
         CPlayerPed* pl = FindPlayerPed(-1);
         if (ped != pl && (FindPlayerPed(-1)->m_nPedFlags & 0x100) && ((intptr_t)FindPlayerPed(-1)->m_pVehicle) == (intptr_t)*veh)
             ped->Say(0x22, 0, 1.0f, 0, 0, 0);
         if (!group || (&group->membership)->IsLeader(ped)) {
             m_nTimePassedSinceCarUpSideDown += Func_41cbe0();
             if ((unsigned)m_nTimePassedSinceCarUpSideDown > 2000) {
-                char ev[0x20];
-                ::new (ev) CEventCarUpsideDown(*veh);
-                ped->m_intelligence->GetEventGroup()->Add((CEvent*)ev, 0);
-                ((CEventCarUpsideDown*)ev)->~CEventCarUpsideDown();
+                CEventCarUpsideDown ev(*veh);
+                ped->m_intelligence->GetEventGroup()->Add(&ev, 0);
             }
         }
     } else
         m_nTimePassedSinceCarUpSideDown = 0;
-    v = *veh;
-    vv = v;
-    if (ped->IsPlayer() && vv->IsLawEnforcementVehicle() && (!*(char*)&field_58 || ((CTimer*)&field_50)->IsOutOfTime())) {
+    if (ped->IsPlayer() && (*veh)->IsLawEnforcementVehicle() && (!*(char*)&field_58 || ((CTimer*)&field_50)->IsOutOfTime())) {
         field_50 = gTimeMs;
         field_54 = 2000;
         *(char*)&field_58 = 1;
         CEventCopCarBeingStolen ev(ped, *veh);
         GetEventGlobalGroup()->Add(&ev, 0);
     }
-    v = *veh;
-    if (v->m_nVehicleType == 9 || v->m_nVehicleSubType == 2 || v->m_modelIndex == 0x213)
+    if ((*veh)->m_nVehicleType == 9 || (*veh)->m_nVehicleSubType == 2 || (*veh)->m_modelIndex == 0x213)
         ped->m_nFourthPedFlags |= 0x100000;
     if (ped->IsPlayer() && (*veh)->m_driver == ped) {
         CPad* pad = ((CPlayerPed*)ped)->GetPad();
@@ -570,7 +565,9 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed* p) {
         }
         ProcessBopping(ped, true);
         if (ped->IsPlayer() && CGameLogic_IsCoopGameGoingOn() && ped->m_weapons[4].type && ped->m_weapons[4].total > 0 && (*veh)->CanPedLeanOut(ped) && gCamera.m_cams[gCamera.m_nActiveCam].GetMode() == 0x31) {
-            bool notRear = (*veh)->m_passengers[1] != ped;
+            char notRear = 1;
+            if ((*veh)->m_passengers[1] == ped)
+                notRear = 0;
             CTask* t = new CTaskSimpleGangDriveBy(0, 0, 100.0f, 100, 8, notRear);
             AddScriptCommand_669(ped, t);
         }
@@ -578,8 +575,12 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed* p) {
     CEntity* held = ped->GetHeldEntity();
     if (held && held->m_modelIndex == gModelId && !gIkMgr.Func_635f30(ped) && RandomRange(0, 0x3c) == 0xf) {
         CTask* f = (&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x133);
-        if (f)
-            ((CTaskSimpleHoldEntity*)f)->PlayAnim((*veh)->IsPassenger(ped) ? 0xaa : 0xa9, 0);
+        if (f) {
+            if ((*veh)->IsPassenger(ped))
+                ((CTaskSimpleHoldEntity*)f)->PlayAnim(0xaa, 0);
+            else
+                ((CTaskSimpleHoldEntity*)f)->PlayAnim(0xa9, 0);
+        }
     }
     if (GetAssociation(ped->m_rwObject, 0xa9)) {
         if (gIkMgr.Func_635f30(ped))
@@ -608,10 +609,9 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed* p) {
     if (!((ped->m_randomSeed + gFrameCounter) & 0x3fff)) {
         CPed* drv = (*veh)->m_driver;
         if (drv && drv != ped && drv->IsPlayer()) {
-            CVector* speed = &(*veh)->m_vecMoveSpeed;
-            if (speed->Magnitude2D() > 0.7f)
+            if ((*veh)->m_vecMoveSpeed.Magnitude2D() > 0.7f)
                 ped->Say(0x20, 0, 1.0f, 0, 0, 0);
-            if (speed->Magnitude2D() < 0.1f)
+            if ((*veh)->m_vecMoveSpeed.Magnitude2D() < (double)0.1f) // sic: the original compares in double with (double)0.1f (0x8a1d10 = 0x3fb99999a0000000)
                 ped->Say(0x27, 0, 1.0f, 0, 0, 0);
             ped->Say(0x29, 0, 1.0f, 0, 0, 0);
         }
@@ -688,6 +688,8 @@ CTask* CTaskComplexCarDrive::CreateFirstSubTask(CPed* p) {
         }
         if (!asDriver)
             return 0;
+        // the original writes the `new` out in both branches (two operator-new call sites, EH states 3 and 9)
+        return new CTaskComplexEnterAnyCarAsDriver;
     } else {
         CEntity* in = (CEntity*)ped->m_pVehicle;
         if (in && (ped->m_nPedFlags & 0x100))
@@ -698,8 +700,8 @@ CTask* CTaskComplexCarDrive::CreateFirstSubTask(CPed* p) {
             return CreateSubTask(asDriver ? 0x2bd : 0x2bc, ped);
         if (!asDriver)
             return 0;
+        return new CTaskComplexEnterAnyCarAsDriver;
     }
-    return new CTaskComplexEnterAnyCarAsDriver;
 }
 
 // in the vehicle: on from driving (0x2c5) through slot 13, or after a 0x396 the vehicle is taken

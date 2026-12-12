@@ -33,6 +33,46 @@ for _l in open(os.path.join(ROOT, "build", "functions.tsv")):
     SIZES[int(_a, 16)] = int(_s)
 
 
+def _ends_with_ret(raw, addr):
+    """True when the last real instruction in the declared range is a return.
+
+    Ghidra's size can include the return and the padding after it; extending past that
+    reads the next function or a jump table (CollectParameters 0x468fa0, the
+    RemoveAll<CPed*> thunk at 0x54ecb0).
+    """
+    lines = list(match.disasm(raw, addr))
+    for line in reversed(lines):
+        if "\t" not in line:
+            continue
+        body = line.rsplit("\t", 1)[-1].strip()
+        if body == "nop" or body.startswith("nop ") or body.startswith("int3"):
+            continue
+        return body == "ret" or body.startswith("ret ")
+    return False
+
+
+def _jump_table_after(raw, addr, size):
+    """True when the bytes after the declared function size are a switch table.
+
+    ``raw`` is the bytes immediately after ``addr + size``. A switch table is two or
+    more consecutive 4-byte targets inside [addr, addr+size). Reading it as code
+    invents calls: CollectParameters 0x468fa0 has its table at 0x469128 with entries
+    such as 0x468fe8, which a linear decoder reads as ``call 0x146d7c0``. Skip
+    nop/int3 padding before testing.
+    """
+    i = 0
+    while i < len(raw) and raw[i] in (0x90, 0xCC):
+        i += 1
+    hits = 0
+    while i + 4 <= len(raw):
+        v = struct.unpack_from("<I", raw, i)[0]
+        if not addr <= v < addr + size:
+            break
+        hits += 1
+        i += 4
+    return hits >= 2
+
+
 def orig_targets(exe, addr, n):
     """Direct call/jmp targets outside [addr, addr+n) in the original's bytes."""
     out = collections.Counter()
@@ -92,7 +132,9 @@ def main():
             after = min((s for s in starts if s >= addr + size), default=None)
             if after and after - (addr + size) < 0x100:
                 tail = bytes(match.exe_bytes(exe.data, addr + size, after - (addr + size)))
-                if tail and tail[0] != 0xCC:
+                if (tail and tail[0] != 0xCC
+                        and not _ends_with_ret(bytes(match.exe_bytes(exe.data, addr, size)), addr)
+                        and not _jump_table_after(tail, addr, size)):
                     size = after - addr
                     while size > 1 and bytes(match.exe_bytes(exe.data, addr + size - 1, 1)) == b"\xcc":
                         size -= 1
@@ -106,8 +148,8 @@ def main():
             if sec["data"][va - 1] not in (0xE8, 0xE9):
                 continue
             name = u.syms[si]["name"]
-            if name == fnsym["name"]:
-                continue
+            # A direct self-call is real recursion: orig_targets counts it (t == addr),
+            # so do not skip relocations that name the current function.
             addrs = {CRT[name]} if name in CRT else ck.known_addr(name)[0]
             if addrs:
                 # overloads share a name key: prefer the address the original calls here

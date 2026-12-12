@@ -670,7 +670,7 @@ public:
 
 class CTaskSimpleCarSetPedOut : public CTaskSimple { // vtable 0x8b9f50
 public:
-    CTaskSimpleCarSetPedOut(CVehicle* veh, int a1, bool a2); // 0x66c9a0
+    CTaskSimpleCarSetPedOut(CVehicle* veh, int a1, char a2); // 0x66c9a0
     ~CTaskSimpleCarSetPedOut(); // 0x66ca30
     CTask* Clone(); // 0x66f370
     int GetTaskType();

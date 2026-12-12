@@ -126,7 +126,9 @@ static char CallVt34_4bc(CPed* obj) { // (*(code**)(*obj + 0x34))(0)
     return obj->TestCollision(0);
 }
 
-int ComputeEventSourceType(CEvent* e, void* ped); // 0x4c0da0
+// noinline: the original calls it at both 0x4bd620 sites. MSVC inlined the second copy's body there
+// (extra IsThreatenedBy / IsFriendlyWith calls at 0x4bd620), while the two smaller callers call it.
+__declspec(noinline) int ComputeEventSourceType(CEvent* e, void* ped); // 0x4c0da0
 
 #define IN_VEHICLE(p) (((((CPed*)(p))->m_nPedFlags) >> 8) & 1)
 
