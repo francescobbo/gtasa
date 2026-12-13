@@ -202,6 +202,9 @@ void CStreamingInfo::Init() {
 }
 
 // links this info after the list head (lists: +0 next, +2 prev, by index)
+// near-miss (93.6%, mnem 100%): the original loads head->next before storing prev; every source order tried
+// either sinks/moves that store or (load first) narrows the whole body to 16-bit ops. Behaviour is the same
+// unless head == this + 2.
 // 0x407660
 void CStreamingInfo::AddToList(CStreamingInfo* head) {
     int self = this - gStreamingInfoBase;

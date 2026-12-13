@@ -792,7 +792,10 @@ float Func_62f090() {
 // 0x62f140
 bool Func_62f140(int model) {
     CPedModelInfo* info = (CPedModelInfo*)gModelInfos[model];
-    return info->m_nStatType == 0x26 || info->m_nStatType == 0x27;
+    // separate returns: the original materialises the bool in al (a `||` expression gives eax here)
+    if (info->m_nStatType == 0x26 || info->m_nStatType == 0x27)
+        return true;
+    return false;
 }
 
 // 0x62f1c0

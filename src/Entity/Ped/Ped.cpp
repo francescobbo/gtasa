@@ -544,7 +544,9 @@ void CPed::GetCollisionFlags(CEntity* a0, bool a1, char* a2, char* a3, char* a4,
             *pD = 1;
             goto orf;
         }
-        if (((m_flags >> 4) & 1) || ((e->m_flags >> 4) & 1))
+        unsigned char mf = m_flags >> 4;
+        unsigned char ef = e->m_flags >> 4;
+        if ((mf & 1) || (ef & 1))
             *pE = 1;
         goto orf;
     }
@@ -553,27 +555,29 @@ void CPed::GetCollisionFlags(CEntity* a0, bool a1, char* a2, char* a3, char* a4,
             *p19 = 1;
             goto orf;
         }
-        if (((m_flags >> 4) & 1) || ((e->m_flags >> 4) & 1))
+        unsigned char mf = m_flags >> 4;
+        unsigned char ef = e->m_flags >> 4;
+        if ((mf & 1) || (ef & 1))
             *pE = 1;
         goto orf;
     }
     if (t == 4) {
-        CMatrix* em = e->m_matrix;
-        if ((((CObject*)e)->m_objectFlags & 0x100) && !(em->at.z >= 0.66f)) {
+        if ((((CObject*)e)->m_objectFlags & 0x100) && e->m_matrix->at.z < 0.66f) {
             *p19 = 1;
             goto orf;
         }
-        if (e->m_modelIndex == 0x156 && m_matrix->pos.z > em->pos.z) {
+        if (e->m_modelIndex == 0x156 && e->m_matrix->pos.z < m_matrix->pos.z) {
             *p19 = 1;
             goto orf;
         }
         if (((CObject*)e)->m_objectData->uprootLimit > 0.0f || (f40 & 4)) {
-            if (!(0.001f <= fabsf(e->m_vecMoveSpeed.x) || 0.001f <= fabsf(e->m_vecMoveSpeed.y) || 0.001f <= fabsf(e->m_vecMoveSpeed.z))) {
+            if (fabsf(e->m_vecMoveSpeed.x) < 0.001f && fabsf(e->m_vecMoveSpeed.y) < 0.001f && fabsf(e->m_vecMoveSpeed.z) < 0.001f) {
                 *p2a = 1;
                 goto tail;
             }
         }
-        if ((e->m_flags >> 4) & 1)
+        unsigned char ef = e->m_flags >> 4;
+        if (ef & 1)
             *p2a = 1;
         goto tail;
     } else {
@@ -582,7 +586,8 @@ void CPed::GetCollisionFlags(CEntity* a0, bool a1, char* a2, char* a3, char* a4,
             *p19 = 1;
             goto orf;
         }
-        if ((e->m_flags >> 4) & 1)
+        unsigned char ef = e->m_flags >> 4;
+        if (ef & 1)
             *p2a = 1;
         goto tail;
     }
@@ -772,7 +777,8 @@ void CPed::ClearAimFlag() {
     unsigned f = m_nPedFlags;
     if (f & 0x10) {
         m_nPedFlags = (f & ~0x10u) | 0x20;
-        m_pedIK.m_flags &= ~4u;
+        CPedIK& ik = m_pedIK; // reference keeps the IK store after the flags store (aliasing)
+        ik.m_flags &= ~4u;
         m_nLookTime = 0;
     }
     CPlayerPedData* pd = m_playerData;

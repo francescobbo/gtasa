@@ -362,17 +362,14 @@ int Func_46fd30(const CVector* p0, const CVector* p1) { // the two vectors are e
     return 0;
 }
 
-// the two vectors differ
-// 0x46fd70
-bool VectorsDiffer(const CVector* a, const CVector* b) {
-    if (a->x == b->x) {
-        if (a->y == b->y) {
-            if (a->z == b->z)
-                return false;
-        }
-    }
-    return true;
+// the two vectors differ: the original inlines a bool equality helper (its `mov eax,1; xor ecx,ecx;
+// test al,al; sete al` tail is the `!` of an inlined bool, not of an int)
+static inline bool VectorsEqual_46fd70(const CVector* a, const CVector* b) {
+    return a->x == b->x && a->y == b->y && a->z == b->z;
 }
+
+// 0x46fd70
+bool VectorsDiffer(const CVector* a, const CVector* b) { return !VectorsEqual_46fd70(a, b); }
 
 // the go-to target (+0x10), radius +0x1c / +0x20; flag 4 of +0x24 marks it new (unless unchanged and not forced)
 // 0x46fdd0
@@ -390,6 +387,8 @@ void CTaskComplexGoToPointAndStandStill::SetTarget(CVector* p, float r, float r2
 void CParamRecord_46f3a0::Func_46fe50(char a0) { field_24_b3 = a0; }
 
 // 0x46fe80
+// near-miss: the original stores the vptr and duration before the four zeroed members; every spelling tried
+// (member-init list, body, list order) emits our order. Behaviour is the same stores with the same values.
 CTaskSimpleCarDriveTimed::CTaskSimpleCarDriveTimed(CVehicle* veh, int time)
     : CTaskSimpleCarDrive(veh, 0, 0), duration(time), startTime(0), interval(0), timerStarted(false), timerReset(false) {}
 
@@ -406,6 +405,9 @@ int CTaskSimpleCarDriveTimed::GetTaskType() { return 719; }
 
 
 // 0x46ff70
+// near-miss (81.9%, mnem 96.3%): the original keeps the `startTime`/`interval` stores inside the
+// `!timerStarted` block (and hoists the duration load); every spelling tried sinks them into the second test.
+// Same stores, same values before any read.
 bool CTaskSimpleCarDriveTimed::ProcessPed(CPed* ped) {
     if (!timerStarted) {
         interval = duration;

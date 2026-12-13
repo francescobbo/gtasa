@@ -699,13 +699,13 @@ bool CTaskComplexSeekEntityXYOffset::MakeAbortable(CPed* ped, int b, CEvent* c) 
         limitLen = (unsigned)-1;
         limitSet = true;
     }
-    if (m_pSubTask->MakeAbortable(ped, b, c)) {
+    bool aborted = m_pSubTask->MakeAbortable(ped, b, c);
+    if (aborted) {
         retargetStart = gTimeMs;
         retargetLen = 0;
         retargetSet = true;
-        return true;
     }
-    return false;
+    return aborted;
 }
 
 // 0x68a860 target: ??_GCTaskComplexSeekEntityXYOffset@@UAEPAXI@Z

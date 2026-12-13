@@ -90,7 +90,7 @@ extern char g_c007a2;            // 0xc007a2
 extern int gScreenH;             // 0xca3db4
 extern float g_ccef24;           // 0xccef24
 void StreamingDisableTimer();              // 0x57a8b0
-int CGameLogic_IsCoopGameGoingOn();                // 0x444000
+bool CGameLogic_IsCoopGameGoingOn();               // 0x444000
 void SetModelIsDeletable_40a060(int id); // 0x40a060
 extern int gScreenH;              // 0xca3db4
 float GetStatModifier(int which); // 0x570260
@@ -288,39 +288,39 @@ void CPlayerInfo::WorkOutEnergyFromHunger() {
     CPed* ped = (CPed*)m_ped;
     if (!ped || ped->m_attachedTo)
         return;
-    short& n = m_nNumHoursDidntEat;
     if (gClockHours != lastHour) {
+        short n = m_nNumHoursDidntEat;
         if (n == 0)
             g_c017fd = 0;
-        n++;
+        m_nNumHoursDidntEat = n + 1;
     }
-    if (n <= 0x30)
-        g_c017fc = 0;
-    else {
+    if (m_nNumHoursDidntEat > 0x30) {
         if (gClockHours == lastHour)
             return;
         ped->Say(0x151, 0, 1.0f, 0, 0, 0);
         CPad::GetPad(0)->StartShake(400, 0x6e, 0);
-        field_146 = 1;
         if (!g_c017fc) {
+            field_146 = 1;
             SetHelpMessage(gText.Get("NOTEAT"), 1, 0, 1);
             g_c017fc = 1;
         } else {
+            field_146 = 1;
             bool burnt = false;
             if (Func_56f540(0x15) > 0.0f) {
                 DecrementStat(0x15, 25.0f);
                 DisplayStatUpdate(0, 0x15, 25.0f);
                 burnt = true;
                 if (!g_c017fd)
-                    g_c017fd = (unsigned char)(n + 0x18);
+                    g_c017fd = (unsigned char)(m_nNumHoursDidntEat + 0x18);
             }
-            if (Func_56f540(0x17) > 0.0f && (n > g_c017fd || !g_c017fd)) {
+            if (Func_56f540(0x17) > 0.0f && (m_nNumHoursDidntEat > g_c017fd || !g_c017fd)) {
                 DecrementStat(0x17, 25.0f);
                 DisplayStatUpdate(0, 0x17, 25.0f);
             } else if (!burnt)
-                ped->m_fHealth = (float)(ped->m_fHealth - 2.0);
+                m_ped->m_fHealth = (float)(m_ped->m_fHealth - 2.0);
         }
-    }
+    } else
+        g_c017fc = 0;
     if (gClockHours != lastHour)
         lastHour = gClockHours;
 }

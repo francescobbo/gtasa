@@ -206,7 +206,8 @@ float g_93fd74_54e = 2.0f; // 0x93fd74
 // 0x54e2b0
 void Func_54e2b0() {
     Func_73f080();
-    bool day = gUnderWaterness <= 0.0f;
+    // bl = gUnderWaterness > 0.0f: the original's compare is `test ah,5`, which is the > 0.0f spelling
+    bool underWater = gUnderWaterness > 0.0f;
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, 0);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 0);
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
@@ -224,19 +225,22 @@ void Func_54e2b0() {
     Func_569b30();
     gBreakMgr_5b5110.Render(0);
     Func_569250();
-    if (day) {
+    if (!underWater) {
         RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
         RenderWater();
         RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);
     }
     Func_569210();
     if (!gRenderingMirror) {
-        float k = g_93fd74_54e * g_93fd70_54e;
+        float k = g_93fd70_54e * g_93fd74_54e; // load order: the original loads 0x93fd74 (2.0) first
         float n = gRwCamera->nearPlane;
         float v = gCamera.m_cams[gCamera.m_nActiveCam].m_vecFront.z;
-        float t = v <= 0.0f ? -v : 0.0f;
+        // `v > 0.0f ? 0.0f : -v` in the same local: the jne / `fstp st(0)` fall-through is this spelling (a
+        // `v <= 0` ternary gives jp with the arms swapped), it sends NaN down the negate arm as the original
+        // does, and reusing v (not a second temp) is what puts it in the original's -4 slot
+        v = v > 0.0f ? 0.0f : -v;
         float f = gRwCamera->farPlane;
-        float d = (f - n) * (float)((0.25 * k - k) * t + k); // rounded to float before + n (0x54e422)
+        float d = (f - n) * (float)((0.25 * k - k) * v + k); // rounded to float before + n (0x54e422)
         RwCameraEndUpdate(gRwCamera);
         RwCameraSetNearClipPlane(gRwCamera, d + n);
         RwCameraBeginUpdate(gRwCamera);
@@ -255,7 +259,7 @@ void Func_54e2b0() {
         RenderRainStreaks();
         RenderSunReflection();
     }
-    if (!day) {
+    if (underWater) {
         RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
         RenderWater();
         RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);

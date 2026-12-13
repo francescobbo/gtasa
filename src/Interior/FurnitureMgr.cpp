@@ -324,7 +324,6 @@ void FurnitureManager_c::LoadFurniture() {
     char msg[128];
     char name[64];
     char word[32];
-    int v[7];
     int model;
     FILE* f = FileOpen("data\\furnitur.dat", "rb");
     int group = -1;
@@ -337,13 +336,15 @@ void FurnitureManager_c::LoadFurniture() {
             sscanf(line, "%s %s", word, name);
             group = GetGroupId(name);
         } else if (strcmp(word, "SUBGROUP:") == 0) {
-            sscanf(line, "%s %s %d %d %d %d %d %d %d", word, name, &v[0], &v[1], &v[2], &v[3], &v[4], &v[5], &v[6]);
+            int a0, a1, a2, a3, a4, a5, a6;
+            sscanf(line, "%s %s %d %d %d %d %d %d %d", word, name, &a0, &a1, &a2, &a3, &a4, &a5, &a6);
             sub = GetSubGroupId(name);
-            m_groups[group].AddSubGroup(sub, v[0], v[1], v[2], v[3], (unsigned char)v[4], (unsigned char)v[5], (unsigned char)v[6]);
+            m_groups[group].AddSubGroup(sub, a0, a1, a2, a3, (unsigned char)a4, (unsigned char)a5, (unsigned char)a6);
         } else if (strcmp(word, "ITEM:") == 0) {
-            sscanf(line, "%s %s %d %d %d %d", word, name, &v[0], &v[1], &v[2], &v[3]);
+            int id, wealthMin, wealthMax, maxAng;
+            sscanf(line, "%s %s %d %d %d %d", word, name, &id, &wealthMin, &wealthMax, &maxAng);
             if (GetModelInfoByName(name, &model))
-                m_groups[group].AddFurniture(sub, (short)model, (short)v[0], (char)v[1], (char)v[2], (char)v[3]);
+                m_groups[group].AddFurniture(sub, (short)model, (short)id, (char)wealthMin, (char)wealthMax, (char)maxAng);
             else
                 sprintf(msg, "Cannot find model %s", name);
         }

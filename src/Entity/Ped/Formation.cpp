@@ -36,8 +36,11 @@ static inline CVector* Pos_6c7(CEntity* e) { return e->m_matrix ? &e->m_matrix->
 void Func_6c7bc0(CTask* t, bool* a, bool* b) {
     *a = false;
     *b = false;
-    if ((unsigned)(t->GetTaskType() - 1019) <= 2)
-        *a = true;
+    switch (t->GetTaskType()) {
+        case 1019:
+        case 1020:
+        case 1021: *a = true;
+    }
 }
 
 // clears the two flags (char* out-params; a0 is not used)

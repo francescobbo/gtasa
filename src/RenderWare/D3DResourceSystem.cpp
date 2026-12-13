@@ -455,12 +455,17 @@ extern char g_94d86c; // 0x94d86c: texture pooling on
 // 0x764d40
 void Func_764d40(char on) { g_94d86c = on; }
 
+// Push t while count < capacity. The original also reads and writes the counter back (kept volatile: a no-op).
 // 0x764d50
 bool D3DTextureBuffer::PushWithoutIncreasingCounter(IDirect3DTexture9* t) {
-    if (m_NumTextures >= m_Capacity)
-        return false;
-    m_Textures[m_NumTextures++] = t;
-    return true;
+    volatile int& keep = m_NumTexturesCounter;
+    keep = keep;
+    if (m_NumTextures < m_Capacity) {
+        m_Textures[m_NumTextures] = t;
+        m_NumTextures = m_NumTextures + 1;
+        return true;
+    }
+    return false;
 }
 
 // appends a0; doubles the capacity until there is room

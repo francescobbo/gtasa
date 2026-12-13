@@ -266,47 +266,46 @@ void CSexyPedScanner::Func_620120(CPed* ped, CPed** peds, int n) {
 // 0x620380
 void CNearbyFireScanner::Func_620380(CPed* ped) {
     if (!m_timer.set) {
-        m_timer.set = true;
         m_timer.start = gTimeMs;
+        m_timer.set = true;
         m_timer.length = 0;
-        if (!m_timer.set)
-            return;
     }
+    if (!m_timer.set)
+        return;
     if (m_timer.reset) {
         m_timer.start = gTimeMs;
         m_timer.reset = false;
     }
-    if (!(m_timer.start + m_timer.length <= gTimeMs))
+    bool due = m_timer.start + m_timer.length <= gTimeMs;
+    if (!due)
         return;
     m_timer.start = gTimeMs;
     m_timer.length = 100;
     m_timer.set = true;
-    CTaskManager* tm = &ped->m_intelligence->m_TaskMgr;
-    CTask* t = tm->GetSimplestActiveTask();
+    CTask* t = ped->GetIntelligence()->m_TaskMgr.GetSimplestActiveTask();
     int move = !t || !Func_6399d0(t) ? 1 : ((CTaskSimpleGoTo*)t)->move_state;
-    CTask* active = (&ped->m_intelligence->m_TaskMgr)->Func_6ad8d0();
+    CTask* active = ped->GetIntelligence()->m_TaskMgr.Func_6ad8d0();
     CFire* fire = gFireManager.Func_548eb0(ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement, false, false);
     float d2;
-    float dz;
+    CVector d;
     if (fire) {
         CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
         CVector* fp = &fire->pos;
-        CVector d;
         d.x = fp->x - p->x;
         d.y = fp->y - p->y;
         d.z = fp->z - p->z;
-        dz = d.z;
         d2 = d.x * d.x + d.y * d.y + d.z * d.z;
-        if (d2 < 400.0 && fabsf(dz) < 2.0f) {
+        if (d2 < 400.0 && fabs(d.z) < 2.0f) {
             CEventFireNearby ev(*fp);
-            ped->m_intelligence->GetEventGroup()->Add(&ev, 0);
+            ped->GetIntelligence()->GetEventGroup()->Add(&ev, 0);
         }
     }
     if (active && active->GetTaskType() != 0x202) {
-        CTask* g = (&ped->m_intelligence->m_TaskMgr)->GetSimplestActiveTask();
-        if (g && Func_6399d0(g) && fire && d2 < 16.0f && fabsf(dz) < 2.0f) {
-            CEventPotentialWalkIntoFire ev(fire->pos, fire->field_1c, move);
-            ped->m_intelligence->GetEventGroup()->Add(&ev, 0);
+        CTask* g = ped->GetIntelligence()->m_TaskMgr.GetSimplestActiveTask();
+        if (g && Func_6399d0(g) && fire && d2 < 16.0f && fabs(d.z) < 2.0f) {
+            CVector* fpos = &fire->pos;
+            CEventPotentialWalkIntoFire ev(*fpos, fire->field_1c, move);
+            ped->GetIntelligence()->GetEventGroup()->Add(&ev, 0);
         }
     }
 }

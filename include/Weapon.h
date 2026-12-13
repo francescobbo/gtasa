@@ -19,6 +19,7 @@ struct CWeaponInfo {
     int slot;                                    // +0x14 the ped weapon slot (CPed::m_weapons)
     unsigned flags;                              // +0x18
     int animGroup;                               // +0x1c
+    int GetStealthAnimGroup() const { return animGroup; } // Android TaskPlayer
     float Func_625970(bool duck);                // 0x625970 duck ? +0x4c : +0x40
     float Func_6259a0(bool duck);                // 0x6259a0 duck ? +0x50 : +0x44 (CWeaponInfoView_625970 in Tasks/TaskTypes/TaskComplexKillPedOnFoot.cpp calls it on a weapon info)
     int GetCrouchReloadAnimationID();                           // 0x6b2350 anim 0xe3 when flags 0x1000 and 0x2000 are set, else 0 (gta-reversed, by behaviour)
@@ -72,6 +73,8 @@ CWeaponInfo* GetWeaponInfo_7771e0(int type, char skill); // 0x7771e0
 // a ped's weapon slot (CPed +0x5a0, 13 of them)
 class CWeapon {
 public:
+    int GetWeaponType() const { return type; } // Android TaskPlayer
+    int GetWeaponState() const { return state; }
     CWeapon();                                                                                                           // 0x444ba0 (fx fields cleared)
     ~CWeapon();                                                                                                          // 0x443df0 out of line, empty
     void Func_443dc0(CWeapon* p0);                                                                                       // 0x443dc0 copies type..field_10 (the five dwords before field_14)

@@ -1690,23 +1690,25 @@ void LoadCdDirectory_5d2be0() {
 // an IDE file: objs, tobj, weap, hier, anim, cars, peds, path, 2dfx, txdp sections ("end" closes)
 // 0x5d3070
 void LoadObjectTypes_5d3070(const char* file) {
-    int node = -1, section = 0, pathType, pathId = 0;
+    int node = -1, section = 0, pathType, pathId;
     int maxId = -1, minId = 0x7ffffff;
     FILE* f = FileOpen(file, "rb");
+    char buf[256];
+    strcpy(buf, file); // sic: the original copies the name into this buffer and never reads it
     for (char* l = LoadLine(f); l; l = LoadLine(f)) {
         if (!*l || *l == '#')
             continue;
         if (!section) {
-            if (!memcmp(l, "objs", 4)) section = 1;
-            else if (!memcmp(l, "tobj", 4)) section = 3;
-            else if (!memcmp(l, "weap", 4)) section = 4;
-            else if (!memcmp(l, "hier", 4)) section = 5;
-            else if (!memcmp(l, "anim", 4)) section = 6;
-            else if (!memcmp(l, "cars", 4)) section = 7;
-            else if (!memcmp(l, "peds", 4)) section = 8;
-            else if (!memcmp(l, "path", 4)) section = 9;
-            else if (!memcmp(l, "2dfx", 4)) section = 10;
-            else if (!memcmp(l, "txdp", 4)) section = 11;
+            if (l[0] == 'o' && l[1] == 'b' && l[2] == 'j' && l[3] == 's') section = 1;
+            else if (l[0] == 't' && l[1] == 'o' && l[2] == 'b' && l[3] == 'j') section = 3;
+            else if (l[0] == 'w' && l[1] == 'e' && l[2] == 'a' && l[3] == 'p') section = 4;
+            else if (l[0] == 'h' && l[1] == 'i' && l[2] == 'e' && l[3] == 'r') section = 5;
+            else if (l[0] == 'a' && l[1] == 'n' && l[2] == 'i' && l[3] == 'm') section = 6;
+            else if (l[0] == 'c' && l[1] == 'a' && l[2] == 'r' && l[3] == 's') section = 7;
+            else if (l[0] == 'p' && l[1] == 'e' && l[2] == 'd' && l[3] == 's') section = 8;
+            else if (l[0] == 'p' && l[1] == 'a' && l[2] == 't' && l[3] == 'h') section = 9;
+            else if (l[0] == '2' && l[1] == 'd' && l[2] == 'f' && l[3] == 'x') section = 10;
+            else if (l[0] == 't' && l[1] == 'x' && l[2] == 'd' && l[3] == 'p') section = 11;
             continue;
         }
         if (l[0] == 'e' && l[1] == 'n' && l[2] == 'd') {
@@ -1729,8 +1731,10 @@ void LoadObjectTypes_5d3070(const char* file) {
                 } else {
                     if (pathType == 0)
                         LoadPedPathNode_5ce880(l, pathId, node);
-                    else if (pathType == 1 || pathType == 2)
-                        LoadCarPathNode_5cea20(l, pathId, node, pathType == 2);
+                    else if (pathType == 1)
+                        LoadCarPathNode_5cea20(l, pathId, node, false);
+                    else if (pathType == 2)
+                        LoadCarPathNode_5cea20(l, pathId, node, true);
                     if (++node == 0xc)
                         node = -1;
                 }

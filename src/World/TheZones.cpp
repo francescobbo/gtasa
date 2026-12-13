@@ -318,12 +318,13 @@ int GetNavZoneIndexByName(const char* name, int type) {
 // 0x586900
 void Func_586900() {
     static unsigned last = gTimeMs - 5000;
-    if (gCurrArea) {
-        last = gTimeMs;
-        return;
-    }
-    if (gTimeMs - last > 5000) {
-        Func_5863a0();
+    // `!gCurrArea` first: that is the direction whose early block the original keeps out of line
+    if (!gCurrArea) {
+        if (gTimeMs - last > 5000) {
+            Func_5863a0();
+            last = gTimeMs;
+        }
+    } else {
         last = gTimeMs;
     }
 }

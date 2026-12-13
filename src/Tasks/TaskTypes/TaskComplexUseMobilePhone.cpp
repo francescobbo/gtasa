@@ -1853,10 +1853,20 @@ bool Func_54d7f0();                                          // 0x54d7f0 (a glob
 void Func_655800(CPed* ped, float* out);                     // 0x655800 out: two floats and a flag (+0x8)
 void Func_4c23f0(CPed* ped, CEntity* by, int weapon, int b); // 0x4c23f0 (Events/CEventHandler.cpp)
 
+// Cases inferred from the two tasks CreateSubTask can produce. Keep the
+// assignments separate to match the four-byte stack slot MSVC leaves behind.
 // 0x65c320
 CTask* CTaskComplexOnFire::CreateNextSubTask(CPed* p) {
-    m_pSubTask->GetTaskType();
-    return 0;
+    CTask* next = 0;
+    switch (m_pSubTask->GetTaskType()) {
+        case 0x38f:
+            next = 0;
+            break;
+        case 0xd9:
+            next = 0;
+            break;
+    }
+    return next;
 }
 
 extern float g_9484d4; // 0x9484d4

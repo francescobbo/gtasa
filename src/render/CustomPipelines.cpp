@@ -1153,15 +1153,15 @@ void* EnvAtmPluginFree(void* atomic, RwInt32 offset, RwInt32) {
 void* EnvAtmCopy(void* dst, const void* src, RwInt32 offset, RwInt32 size) {
     void* s = *RWPLUGINOFFSET(void*, src, offset);
     void* d = *RWPLUGINOFFSET(void*, dst, offset);
-    if (s) {
-        if (!d) {
-            d = gEnvAtmPool_5f4->New();
-            *RWPLUGINOFFSET(void*, dst, offset) = d;
-            if (!d)
-                return dst;
-        }
-        memcpy(d, s, size);
+    if (s == 0)
+        return dst;
+    if (d == 0) {
+        d = gEnvAtmPool_5f4->New();
+        *RWPLUGINOFFSET(void*, dst, offset) = d;
+        if (d == 0)
+            return dst;
     }
+    memcpy(d, s, size);
     return dst;
 }
 // specular material plugin destructor / copy (the texture is shared, ref counted at +0x54)
@@ -1670,9 +1670,11 @@ void Func_5f67c0(float a0) { g_c8fd18 = a0; }
 
 // 0x5f67d0
 RpMaterial* Func_5f67d0(RpMaterial* obj, void* src) {
-    obj->color = *(RwRGBA*)src;
-    if (obj->texture != (RwTexture*)g_c8fd20)
-        RpMaterialSetTexture(obj, (RwTexture*)g_c8fd20);
+    RwRGBA c = *(RwRGBA*)src;
+    void* tex = g_c8fd20;
+    obj->color = c;
+    if (obj->texture != (RwTexture*)tex)
+        RpMaterialSetTexture(obj, (RwTexture*)tex);
     return obj;
 }
 

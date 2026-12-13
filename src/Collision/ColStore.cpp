@@ -98,8 +98,19 @@ void Func_41b0f0(CVector* param_1) {
 // 0x41b120
 void SetIfCollisionIsRequired_41b120(float* pos, void* item) {
     float* d = (float*)item;
-    if ((gColRequestArea_9e0550 || !((char*)d)[0x2b]) && d[0] <= pos[0] && pos[0] <= d[2] && d[3] <= pos[1] && pos[1] <= d[1])
-        ((char*)d)[0x29] = 1;
+    // separate early-outs, as the original: each comparison rejects a point outside the rect, and a NaN
+    // passes every test (the `min <= pos && pos <= max` form rejects NaN)
+    if (!gColRequestArea_9e0550 && ((char*)d)[0x2b])
+        return;
+    if (pos[0] < d[0])
+        return;
+    if (pos[0] > d[2])
+        return;
+    if (pos[1] < d[3])
+        return;
+    if (pos[1] > d[1])
+        return;
+    ((char*)d)[0x29] = 1;
 }
 
 // 0x41b180

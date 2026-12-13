@@ -753,8 +753,8 @@ char CRunningScript::ProcessCommands100To199(int command) {
         }
         case 0xa1: { // set char coordinates (char, x, y, z)
             CollectParameters(4);
-            CVec_46e2 pos = CVector(ScriptParamF(1), ScriptParamF(2), ScriptParamF(3));
-            this->SetCharCoordinates(gPedPool->GetAtRef(gScriptParams[0].iParam), pos, true, true);
+            SetCharCoordinates(gPedPool->GetAtRef(gScriptParams[0].iParam),
+                               ScriptParamF(1), ScriptParamF(2), ScriptParamF(3), true, true);
             return 0;
         }
         case 0xa3: { // is char in area 2d (char, x1, y1, x2, y2, highlight)

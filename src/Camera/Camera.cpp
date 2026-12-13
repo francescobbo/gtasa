@@ -870,22 +870,19 @@ static float* EntPos_536(CEntity* e) { // the entity's matrix position, else its
 
 // switches the active sub-camera to gMode (inlined three times in the original)
 __forceinline void CCamera::ApplyMode_536(char b176) {
-    CCamera* this_ = this;
-    CCam* ac = &this_->m_cams[this_->m_nActiveCam];
-    CCam* oc = &this_->m_cams[(this_->m_nActiveCam + 1) % 2];
-    ac->m_nMode = gModeThisFrame;
+    m_cams[m_nActiveCam].m_nMode = gModeThisFrame;
     this->m_bJust_Switched = 1;
-    ac->m_bResetStatics = 1;
-    ac->m_vecCamFixedModeVector = this_->m_vecFixedModeVector;
-    CEntity** ref = &ac->m_pCamTargetEntity;
+    m_cams[m_nActiveCam].m_bResetStatics = 1;
+    m_cams[m_nActiveCam].m_vecCamFixedModeVector = this->m_vecFixedModeVector;
+    CEntity** ref = &m_cams[m_nActiveCam].m_pCamTargetEntity;
     if (*ref)
         (*ref)->CleanUpOldReference(ref);
-    ac->m_pCamTargetEntity = this_->m_pFollowedEntity;
-    ac->m_pCamTargetEntity->RegisterReference(&ac->m_pCamTargetEntity);
-    ac->m_vecCamFixedModeSource = this_->field_86c;
-    ac->m_vecCamFixedModeUpOffSet = this_->field_878;
-    ac->m_bCamLookingAtVector = b176;
-    ac->m_vecLastAboveWaterCamPosition = oc->m_vecLastAboveWaterCamPosition;
+    m_cams[m_nActiveCam].m_pCamTargetEntity = this->m_pFollowedEntity;
+    m_cams[m_nActiveCam].m_pCamTargetEntity->RegisterReference(&m_cams[m_nActiveCam].m_pCamTargetEntity);
+    m_cams[m_nActiveCam].m_vecCamFixedModeSource = this->field_86c;
+    m_cams[m_nActiveCam].m_vecCamFixedModeUpOffSet = this->field_878;
+    m_cams[m_nActiveCam].m_bCamLookingAtVector = b176;
+    m_cams[m_nActiveCam].m_vecLastAboveWaterCamPosition = m_cams[(m_nActiveCam + 1) % 2].m_vecLastAboveWaterCamPosition;
 }
 
 // approaches *cur towards target by the frame step (0.12 per frame unit)
@@ -14265,8 +14262,12 @@ void CCam::Process() {
 
 #define ZABS_536(f) (zone->f < 0 ? -zone->f : zone->f) /* the zone's edge vectors, re-read at each use */
 
+// CCamera::CamControl — the per-frame camera mode selection (name from gta-reversed's
+// CCamera::CamControl, 1.0 0x527fa0, which sits in the same place: 14,224 B long in 1.0 against
+// 14,251 B here, immediately before CCamera::Process). It picks the mode for this frame from the
+// followed entity, ped state, weapon, garage and cull zone, and applies it (ApplyMode_536).
 // 0x536010
-void CCamera::Func_536010() {
+void CCamera::CamControl() {
     CCamera* this_ = this;
     int prevMode = (short)this->m_cams[this->m_nActiveCam].m_nMode;
     this->field_2e = 0;
@@ -14377,25 +14378,21 @@ void CCamera::Func_536010() {
                                 garage->FindDoorsWithGarage(&d1, &d2);
                                 if (d1) {
                                     mode = 1;
-                                    float* q = EntPos_536(d1);
-                                    A.x = q[0];
-                                    A.y = q[1];
+                                    A.x = EntPos_536(d1)[0];
+                                    A.y = EntPos_536(d1)[1];
                                     A.z = 0.0f;
                                 } else if (d2)
                                     mode = 2;
                                 else {
                                     mode = 1;
-                                    float* q = EntPos_536(this_->m_pFollowedEntity);
-                                    A.x = q[0];
-                                    A.y = q[1];
+                                    A.x = EntPos_536(this_->m_pFollowedEntity)[0];
+                                    A.y = EntPos_536(this_->m_pFollowedEntity)[1];
                                     A.z = 0.0f;
                                 }
                             } else {
                                 float* tp = EntPos_536(this_->m_pFollowedEntity);
                                 A = this->m_cams[this->m_nActiveCam].m_vecSource;
-                                C.x = tp[0];
-                                C.y = tp[1];
-                                C.z = tp[2];
+                                C = *(CVector*)tp;
                                 mode = 1;
                                 V.x = C.x - A.x;
                                 V.y = C.y - A.y;
@@ -14464,9 +14461,7 @@ void CCamera::Func_536010() {
                                 Dd.z = V.z - C.z;
                             }
                             float* pp = EntPos_536(this_->m_pFollowedEntity);
-                            P.x = pp[0];
-                            P.y = pp[1];
-                            P.z = pp[2];
+                            P = *(CVector*)pp;
                             bool found;
                             GroundZ(P.x, P.y, P.z, &found, 0); // sic: result unused
                             Dd.z = 0.0f;
@@ -14641,17 +14636,15 @@ void CCamera::Func_536010() {
                                 garage->FindDoorsWithGarage(&d1, &d2);
                                 if (d1) {
                                     mode = 1;
-                                    float* q = EntPos_536(d1);
-                                    A.x = q[0];
-                                    A.y = q[1];
+                                    A.x = EntPos_536(d1)[0];
+                                    A.y = EntPos_536(d1)[1];
                                     A.z = 0.0f;
                                 } else if (d2)
                                     mode = 2;
                                 else {
                                     mode = 1;
-                                    float* q = EntPos_536(this_->m_pFollowedEntity);
-                                    A.x = q[0];
-                                    A.y = q[1];
+                                    A.x = EntPos_536(this_->m_pFollowedEntity)[0];
+                                    A.y = EntPos_536(this_->m_pFollowedEntity)[1];
                                     A.z = 0.0f;
                                 }
                             } else {
@@ -14722,9 +14715,7 @@ void CCamera::Func_536010() {
                                 Dd.z = V.z - C.z;
                             }
                             float* pp = EntPos_536(this_->m_pFollowedEntity);
-                            P.x = pp[0];
-                            P.y = pp[1];
-                            P.z = pp[2];
+                            P = *(CVector*)pp;
                             bool found;
                             float gz = GroundZ(P.x, P.y, P.z, &found, 0);
                             if (!found)
@@ -15395,7 +15386,7 @@ void CCamera::Func_5397c0() {
         *tgt = *ped;
         (*tgt)->RegisterReference(tgt);
     }
-    Func_536010();
+    CamControl();
     gCamera.Func_523440();
     gCamera.Func_5233d0();
     gCamera.Func_5234b0();

@@ -45,7 +45,7 @@ struct CRunningScript {
     int PeekIntParam();                                                                                  // 0x469150 next parameter as int, ip kept
     void UpdatePC(int target);                                                                           // 0x469e30
     bool Func_469e00(CPed* p0);                                                                          // 0x469e00 this unused: the ped's m_pedState is 54..56
-    void SetCharCoordinates(CPed* ped, struct CVector pos, bool a, bool b);                              // 0x469e60
+    void SetCharCoordinates(CPed* ped, float x, float y, float z, bool a, bool b);                     // 0x469e60
     void GetCorrectPedModelIndexForEmergencyServiceType(int pedType, int* model);                                                           // 0x469fd0 cop model kind
     short GetPadState(unsigned short pad, unsigned short button);                                        // 0x48b040
     void ReadParametersForNewScript(CRunningScript* s);                                                  // 0x469450
@@ -116,53 +116,3 @@ extern CRunningScript* gActiveScripts;
 extern CRunningScript* gIdleScripts;
 
 // runtime.c: reports a not yet written part of a function (a script command) at its original address
-
-// shared by CollectParameters / ReadParametersForNewScript: one value of type t from the script
-static inline int ReadScriptValue_468(CRunningScript* s, char t, bool* known) {
-    *known = true;
-    switch (t) {
-        case 1:
-        case 6: {
-            int v = *(int*)s->ip;
-            s->ip += 4;
-            return v;
-        }
-        case 2: {
-            unsigned short o = *(unsigned short*)s->ip;
-            s->ip += 2;
-            return *(int*)(gScriptSpace + o);
-        }
-        case 3: {
-            unsigned short i = *(unsigned short*)s->ip;
-            s->ip += 2;
-            return s->isMission ? gMissionLocals[i] : s->locals[i];
-        }
-        case 4: {
-            int v = *(signed char*)s->ip;
-            s->ip += 1;
-            return v;
-        }
-        case 5: {
-            int v = *(short*)s->ip;
-            s->ip += 2;
-            return v;
-        }
-        case 7: { // global array: base offset, index variable (global if bit 15 of the third word)
-            unsigned short* p = (unsigned short*)s->ip;
-            int idx = (p[2] & 0x8000) ? *(int*)(gScriptSpace + p[1]) : s->isMission ? gMissionLocals[p[1]]
-                                                                                    : s->locals[p[1]];
-            s->ip += 6;
-            return *(int*)(gScriptSpace + idx * 4 + p[0]);
-        }
-        case 8: { // local array
-            unsigned short* p = (unsigned short*)s->ip;
-            unsigned idx = (p[2] & 0x8000) ? *(unsigned*)(gScriptSpace + p[1]) : s->isMission ? gMissionLocals[p[1]]
-                                                                                              : s->locals[p[1]];
-            s->ip += 6;
-            idx = (idx & 0xffff) + p[0];
-            return s->isMission ? gMissionLocals[idx] : s->locals[idx];
-        }
-    }
-    *known = false;
-    return 0;
-}

@@ -35,7 +35,7 @@ public:
     int Init();                                    // 0x475e50 clears the 82 entries and the count (returns 0; from FileLoader.cpp)
     char* Func_475840(int a0);                     // 0x475840 entries[a0].field_0
     bool LoadStreamedScript(void* stream, int id); // 0x476040  (from Streaming.cpp)
-    unsigned short FindByBase(char* base);         // 0x476130  (from Scripts/RunningScript.cpp)
+    int FindByBase(char* base);                    // 0x476130  (from Scripts/RunningScript.cpp)
     CRunningScript* StartNewStreamedScript(int index);       // 0x476090  (from Scripts/ScriptBrainsAndTaskHelpers.cpp)
     int RegisterScript(const char* name);          // 0x475eb0  (from Scripts/StreamedScripts.cpp)
     int FindByName(const char* name);              // 0x475ef0  (from Scripts/StreamedScripts.cpp)

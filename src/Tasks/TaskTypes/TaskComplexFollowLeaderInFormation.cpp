@@ -34,10 +34,13 @@ void Func_611320(CPed* ped, CVector* target, CVector* out);                     
 // 0x6c2d40
 void CEntitySeekPosCalculatorXYOffset::Compute(CPed* ped, CEntity* e, CVector* out) {
     CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
+    // matching-only: x reads the member directly while y and z go through a pointer local; only that mix
+    // gives the original's fadd operand order for all three lines
+    CVector* off = &offset;
     CVector t;
     t.x = p->x + offset.x;
-    t.y = offset.y + p->y;
-    t.z = offset.z + p->z;
+    t.y = off->y + p->y;
+    t.z = off->z + p->z;
     Func_611320(ped, &t, out);
 }
 

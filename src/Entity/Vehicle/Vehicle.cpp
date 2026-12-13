@@ -338,14 +338,20 @@ char CVehicle::CanBeDeleted() {
 // float by type: 1 -> -1.1, 3 -> 0, else -(a . b) / c
 // 0x70b200
 float CVehicle::ProcessWheelRotation(int type, CVector* a, CVector* b, float c) {
+    float d;
     switch (type) {
         case 1:
-            return -1.1f;
+            d = -1.1f;
+            break;
         case 3:
-            return (float)0.0;
+            d = 0.0f;
+            break;
+        default:
+            d = a->y * b->y + a->x * b->x + a->z * b->z;
+            d = -d / c;
+            break;
     }
-    float d = a->y * b->y + a->x * b->x + a->z * b->z;
-    return -d / c;
+    return d;
 }
 
 // counts the +0x4de timer down by the frame time (ms); at 0 calls vtable +0xa4 (+0x4e0, 0)
@@ -805,7 +811,8 @@ void CVehicle::AddDamagedVehicleParticles() {
 // fades the clump out by 8 (flag 4 at +0x42a) or in by 16
 // 0x70cb20
 void CVehicle::UpdateClumpAlpha() {
-    int a = GetClumpPluginInt(this->m_rwObject);
+    void* rw = this->m_rwObject; // the original reloads the member for the second call; the local keeps that load in eax
+    int a = GetClumpPluginInt(rw);
     if (m_vehicleFlagBytes[2] & 4) {
         a -= 8;
         if (a < 0)
@@ -3520,20 +3527,20 @@ void CVehicle::DoHeadLightReflectionTwin(CMatrix* matrix) {
 // 0x71bb30
 void CVehicle::DoHeadLightReflection(CMatrix* matrix, unsigned char mode, bool left, bool right) {
     if (mode & 1) {
-        if (!left) {
+        if (left) {
             if (right)
-                DoHeadLightReflectionSingle(matrix, true);
+                goto twin; // the original shares one Twin call site between both paths (jump to 0x71bb74)
+            DoHeadLightReflectionSingle(matrix, false);
             return;
         }
         if (right)
-            goto twin; // the original shares one Twin call site between both paths (jump to 0x71bb74)
-        DoHeadLightReflectionSingle(matrix, false);
+            DoHeadLightReflectionSingle(matrix, true);
         return;
     }
-    if (this->m_modelIndex != 0x214) {
-        DoHeadLightReflectionSingle(matrix, true);
-        return;
-    }
+    if (this->m_modelIndex == 0x214)
+        goto twin;
+    DoHeadLightReflectionSingle(matrix, true);
+    return;
 twin:
     DoHeadLightReflectionTwin(matrix);
 }

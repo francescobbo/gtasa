@@ -6,6 +6,7 @@
 #include "ColPoint.h"
 #include "Maths.h"
 #include "Vehicle.h"
+#include "Vector2D.h"
 #include "Darkel.h"
 #include "AnimBlendAssoc.h"
 #include "AnimManager.h"
@@ -1054,24 +1055,41 @@ int RandomRange(int lo, int hi);                                                
 char Func_440df0();                                                              // 0x440df0
 float LimitAngle(float a);                                                       // 0x54ca40
 extern float gTimeStep;                                                          // 0xc0fd50 time step
+
+// The y-first sum in this helper reproduces the x87 load order at 0x62c59c.
+static inline float DistanceSq(const CVector& a, const CVector& b) {
+    CVector d = a - b;
+    return d.y * d.y + d.x * d.x + d.z * d.z;
+}
+
+// Keep the animation reads in separate float slots, as at 0x62c3d7.
+static inline bool ReachedFireLoopStart(CAnimBlendAssociation* a, CWeaponInfo* w) {
+    volatile float time = a->currentTime, start = w->m_fAnimLoopStart;
+    return time >= start;
+}
+
+// Pass the two components by reference to keep the original float temporaries.
+static inline float CameraHeading(const float& y, const float& x) {
+    return atan2(y, x);
+}
+
 // the player's per-frame control: timers, the base ped control, aiming / heading from the
 // camera, standing still, breath under water and remarks to the group
 // 0x62c1a0
 void CPlayerPed::ProcessControl() {
     CPlayerPed* self = this;
-    CPlayerPedData* pd = m_playerData;
-    if (pd->m_nCarDangerCounter)
-        pd->m_nCarDangerCounter--;
+    if (m_playerData->m_nCarDangerCounter > 0)
+        m_playerData->m_nCarDangerCounter--;
     if (!m_playerData->m_nCarDangerCounter)
         m_playerData->m_pDangerCar = 0;
-    pd = m_playerData;
+    CPlayerPedData* pd = m_playerData;
     if ((char)pd->m_nFadeDrunkenness) {
-        if ((int)pd->m_nDrunkenness - 1 > 0) {
-            pd->m_nDrunkenness--;
-        } else {
+        if ((int)pd->m_nDrunkenness - 1 <= 0) {
             pd->m_nDrunkenness = 0;
             Func_73b830();
             m_playerData->m_nFadeDrunkenness = 0;
+        } else {
+            m_playerData->m_nDrunkenness--;
         }
     }
     if ((char)m_playerData->m_nDrunkenness)
@@ -1086,7 +1104,7 @@ void CPlayerPed::ProcessControl() {
     m_playerData->m_nPlayerFlags |= 0x80;
     CPed::ProcessControl();
     m_nFourthPedFlags |= 0x100;
-    if ((m_flags >> 6) & 1)
+    if (GetWasPostponed())
         return;
     CPad* pad;
     if (m_pedType == 0)
@@ -1101,18 +1119,26 @@ void CPlayerPed::ProcessControl() {
         // weapon 0x26 (name unproven): the gun spin (player data +0x64, spins up while the fire anim of
         // the use-gun task (0x61d310 +0x2c) is before the info's +0x44, down otherwise) and its sound
         CWeaponInfo* info = GetWeaponInfo_7771e0(0x26, 1);
-        CPedIntelligence* in = m_intelligence;
         CAnimBlendAssociation* fire = 0;
-        if (in->GetTaskUseGun())
-            fire = ((CTaskSimpleUseGun*)in->GetTaskUseGun())->field_2c;
-        if (fire && fire->currentTime - fire->timeStep < info->m_fAnimLoopEnd) {
+        if (m_intelligence->GetTaskUseGun())
+            fire = ((CTaskSimpleUseGun*)m_intelligence->GetTaskUseGun())->field_2c;
+        // The three volatile locals reproduce the x87 stores at 0x62c340.
+        bool spinning = false;
+        if (fire) {
+            volatile float time = fire->currentTime;
+            volatile float step = fire->timeStep;
+            volatile float end = info->m_fAnimLoopEnd;
+            if (time - step < end)
+                spinning = true;
+        }
+        if (spinning) {
             if (m_playerData->m_fGunSpinSpeed < 0.45f) {
                 m_playerData->m_fGunSpinSpeed = (float)(gTimeStep * 0.025f + m_playerData->m_fGunSpinSpeed);
                 if (m_playerData->m_fGunSpinSpeed > 0.45f)
                     m_playerData->m_fGunSpinSpeed = 0.45f;
             }
             if (pad->GetWeapon(this) && m_weapons[m_currentWeaponSlot].total > 0 &&
-                !(info->m_fAnimLoopStart > fire->currentTime))
+                ReachedFireLoopStart(fire, info))
                 m_weaponAudio.Func_4f1c70(0x96);
             else
                 m_weaponAudio.Func_4f1c70(0x97);
@@ -1132,7 +1158,7 @@ void CPlayerPed::ProcessControl() {
             m_p3rdPersonMouseTarget = 0;
         }
         CVector pos;
-        pos.x = pos.y = pos.z = 0.0f;
+        pos.Set(0.0f, 0.0f, 0.0f);
         CEntity* tgt = m_pTargetedObject;
         float health = 1.0f;
         unsigned char tt = tgt->m_type;
@@ -1143,113 +1169,71 @@ void CPlayerPed::ProcessControl() {
             tp = (CPed*)m_pTargetedObject;
             health = tp->m_fHealth / tp->m_fMaxHealth;
             float range = Func_7772e0(info);
-            CPlayerPedData* pd = m_playerData;
-            if (tp->IsAlive() && GetWeaponInfo_7771e0(m_weapons[m_currentWeaponSlot].type, 1)->fireType == 1) {
-                CVector d;
-                CVector* mine = PLACEABLE_POS(this);
-                CVector* his = PLACEABLE_POS(tp);
-                d.x = his->x - mine->x;
-                d.y = his->y - mine->y;
-                d.z = his->z - mine->z;
-                float dist2 = d.x * d.x + d.y * d.y + d.z * d.z;
-                if (dist2 < range * range) {
-                    m_playerData->m_nTargetBone = 5;
-                    m_playerData->m_vecTargetBoneOffset[0] = 0.05f;
-                } else {
-                    m_playerData->m_nTargetBone = 3;
-                    m_playerData->m_vecTargetBoneOffset[0] = 0.2f;
-                }
+            // Reuse wt for the second read to match the register at 0x62c54c.
+            if (tp->IsAlive() && GetWeaponInfo_7771e0(wt = m_weapons[m_currentWeaponSlot].type, 1)->fireType == 1 &&
+                DistanceSq(*PLACEABLE_POS(tp), *PLACEABLE_POS(this)) < range * range) {
+                m_playerData->m_nTargetBone = 5;
+                m_playerData->m_vecTargetBoneOffset[0] = 0.05f;
             } else {
                 m_playerData->m_nTargetBone = 3;
                 m_playerData->m_vecTargetBoneOffset[0] = 0.2f;
             }
-            pd = m_playerData;
-            pos.x = pd->m_vecTargetBoneOffset[0];
-            pos.y = pd->m_vecTargetBoneOffset[1];
-            pos.z = pd->m_vecTargetBoneOffset[2];
-            tp->GetTransformedBonePosition(&pos, pd->m_nTargetBone, false);
+            CPlayerPedData* data = m_playerData;
+            memcpy(&pos, data->m_vecTargetBoneOffset, sizeof(pos));
+            tp->GetTransformedBonePosition(&pos, data->m_nTargetBone, false);
             if (health > 0.0f && !(tp->m_nPedFlags & 0x100) && tp->m_nMoveState != 1) {
-                pos.x += tp->m_vecMoveSpeed.x * gTimeStep;
-                pos.y += tp->m_vecMoveSpeed.y * gTimeStep;
-                pos.z += tp->m_vecMoveSpeed.z * gTimeStep;
+                pos += gTimeStep * tp->m_vecMoveSpeed;
             } else if ((tp->m_nPedFlags & 0x100) && tp->m_pVehicle) {
-                CVehicle* v = tp->m_pVehicle;
-                float sx = v->m_vecMoveSpeed.x + v->m_vecTurnSpeed.x;
-                float sy = v->m_vecMoveSpeed.y + v->m_vecTurnSpeed.y;
-                float sz = v->m_vecMoveSpeed.z + v->m_vecTurnSpeed.z;
-                pos.x += sx * gTimeStep;
-                pos.y += sy * gTimeStep;
-                pos.z += sz * gTimeStep;
+                pos += (tp->m_pVehicle->m_vecTurnSpeed + tp->m_pVehicle->m_vecMoveSpeed) * gTimeStep;
             }
         } else if (tt == 2) {
             CVehicle* v = (CVehicle*)tgt;
             health = (float)(v->m_fHealth / 1000.0);
-            float sx = v->m_vecMoveSpeed.x + v->m_vecTurnSpeed.x;
-            float sy = v->m_vecMoveSpeed.y + v->m_vecTurnSpeed.y;
-            float sz = v->m_vecMoveSpeed.z + v->m_vecTurnSpeed.z;
-            float mx = sx * gTimeStep;
-            float my = sy * gTimeStep;
-            float mz = sz * gTimeStep;
-            CVector* p = PLACEABLE_POS(v);
-            pos.x = p->x + mx;
-            pos.y = p->y + my;
-            pos.z = p->z + mz;
+            CVector offset = (v->m_vecTurnSpeed + v->m_vecMoveSpeed) * gTimeStep;
+            pos = *PLACEABLE_POS(v) + offset;
         } else if (tt == 4) {
             CObject* o = (CObject*)tgt;
-            health = (float)(o->m_health / 1000.0);
-            float mx = o->m_vecMoveSpeed.x * gTimeStep;
-            float my = o->m_vecMoveSpeed.y * gTimeStep;
-            float mz = o->m_vecMoveSpeed.z * gTimeStep;
-            CVector* p = PLACEABLE_POS(o);
-            pos.x = p->x + mx;
-            pos.y = p->y + my;
-            pos.z = p->z + mz;
+            // The extra parentheses keep the x87 addition at 0x62c810 in the original operand order.
+            health = (float)((o->m_health / 1000.0));
+            CVector offset = o->m_vecMoveSpeed * gTimeStep;
+            pos = *PLACEABLE_POS(o) + offset;
         } else {
-            CVector* p = PLACEABLE_POS(tgt);
-            pos.x = p->x;
-            pos.y = p->y;
-            pos.z = p->z;
+            pos = *PLACEABLE_POS(tgt);
         }
         unsigned char cr, cg, cb;
-        if (tt == 3 || tt == 2 || tt == 4) {
-            if (health > 0.0f) {
-                if (health > 1.0f)
-                    health = 1.0f;
-                float q = 1.0f - health;
-                cr = (unsigned char)(int)(q * 255.0 + health * 0.0f);
-                cg = (unsigned char)(int)(health * 255.0 + q * 0.0f);
-                cb = (unsigned char)(int)(q * 0.0f + health * 0.0f);
-            } else {
-                cr = cg = cb = 0;
-            }
+        if (health > 0.0f) {
+            if (health > 1.0f)
+                health = 1.0f;
+            // Keep the complement on the x87 stack. A float local would round it.
+            cr = (unsigned char)(int)((1.0f - health) * 255.0 + health * 0.0f);
+            cg = (unsigned char)(int)(health * 255.0 + (1.0f - health) * 0.0f);
+            cb = (unsigned char)(int)((1.0f - health) * 0.0f + health * 0.0f);
         } else {
-            float q = 1.0f - health;
-            cr = (unsigned char)(int)(q * 255.0 + health * 0.0f);
-            cg = (unsigned char)(int)(health * 255.0 + q * 0.0f);
-            cb = (unsigned char)(int)(q * 0.0f + health * 0.0f);
+            cr = cg = cb = 0;
         }
-        CVector* me = PLACEABLE_POS(this);
-        CVector d2;
-        d2.x = pos.x - me->x;
-        d2.y = pos.y - me->y;
-        d2.z = pos.z - me->z;
-        float dist = sqrt(d2.x * d2.x + d2.y * d2.y + d2.z * d2.z);
+        CVector d2 = pos - *PLACEABLE_POS(this);
+        float dist = sqrt(d2.y * d2.y + d2.x * d2.x + d2.z * d2.z);
         float size = (float)(1.0 - dist / 50.0);
         Func_775f30(m_pedType, pos, cr, cg, cb, 0xff, size, 0);
     }
     {
         int s = m_nMoveState;
-        if (s == 6) {
-            self->HandleSprintEnergy(0, 0.3f);
-        } else if (s == 0) {
-            if ((m_nPedFlags & 0x100) && m_pVehicle && m_pVehicle->m_nVehicleSubType != 0xa)
+        if (s) {
+            if (s != 6 && s != 7)
                 self->HandleSprintEnergy(0, 1.0f);
-        } else if (s != 7) {
+            else if (m_nMoveState == 6)
+                self->HandleSprintEnergy(0, 0.3f);
+        } else if ((m_nPedFlags & 0x100) && m_pVehicle && m_pVehicle->m_nVehicleSubType != 0xa) {
             self->HandleSprintEnergy(0, 1.0f);
         }
     }
     (&m_weapons[m_currentWeaponSlot])->Update(this);
-    if (m_pedState == 0x37 || m_pedState == 0x36) {
+    // Separate returns keep the original shared early epilogue.
+    if (m_pedState == 0x37) {
+        self->ClearWeaponTarget();
+        return;
+    }
+    if (m_pedState == 0x36) {
         self->ClearWeaponTarget();
         return;
     }
@@ -1268,36 +1252,32 @@ void CPlayerPed::ProcessControl() {
     }
     self->Func_6264a0();
     if (pad) {
-        CCam* cam = &gCamera.m_cams[gCamera.m_nActiveCam];
-        if (cam->GetMode() == 4 && !cam->m_nDirectionWasLooking) {
+        if (gCamera.m_cams[gCamera.m_nActiveCam].GetMode() == 4 &&
+            !gCamera.m_cams[gCamera.m_nActiveCam].m_nDirectionWasLooking) {
             m_nLookTime = 0;
-            cam = &gCamera.m_cams[gCamera.m_nActiveCam];
-            float y = -cam->m_vecFront.x;
-            float x = cam->m_vecFront.y;
-            float h = atan2(y, x);
+            float y = -gCamera.m_cams[gCamera.m_nActiveCam].m_vecFront.x;
+            float x = gCamera.m_cams[gCamera.m_nActiveCam].m_vecFront.y;
+            float h = CameraHeading(y, x);
             float want = LimitAngle(h);
             float diff = fabsf(want - m_fCurrentRotation);
-            if (m_pedState == 0x10) {
-                self->ClearLookFlag();
-            } else if (!(diff > (PI / 6.0f)) || !(5.759587f > diff)) {
-                self->ClearLookFlag();
-            } else {
-                float h2 = want;
-                if (2.617994f < diff && diff < (PI * 7.0f / 6.0f)) {
+            if (m_pedState != 0x10 && diff > (PI / 6.0f) && diff < 5.759587f) {
+                if (diff > 2.617994f && diff < (PI * 7.0f / 6.0f)) {
                     float a = LimitAngle((float)(m_fCurrentRotation - 2.6179940700531006));
                     float b = LimitAngle((float)(m_fCurrentRotation + 2.6179940700531006));
                     if (m_fLookDirection != 999999.0 && !(m_nPedFlags & 0x4000000)) {
                         float da = fabsf(a - m_fLookDirection);
                         float db = fabsf(b - m_fLookDirection);
-                        h2 = da > db ? b : a;
+                        want = da < db ? a : b; // equal distances take the positive turn
                     } else {
-                        h2 = a;
+                        want = a;
                     }
                 }
-                self->Func_5fae60(h2, 1, 0);
+                self->Func_5fae60(want, 1, 0);
                 // the original widens the unsigned to float first (fadd DWORD 2^32) and converts back with an
                 // inline fistp QWORD (unsigned result), not _ftol2: (unsigned int) of the double product
                 self->SetLookTimer((unsigned int)((float)Func_41cbe0() * 5.0));
+            } else {
+                self->ClearLookFlag();
             }
         }
     }
@@ -1306,18 +1286,16 @@ void CPlayerPed::ProcessControl() {
         self->SetLookTimer(0xfa);
     }
     {
-        float mx = this->m_vecMoveSpeed.x;
-        float my = this->m_vecMoveSpeed.y;
-        float sp = sqrtf(mx * mx + my * my);
-        pd = m_playerData;
+        CVector2D velocity(m_vecMoveSpeed.x, m_vecMoveSpeed.y);
+        float sp = sqrtf(velocity.y * velocity.y + velocity.x * velocity.x);
         if (sp < 0.1f) {
-            unsigned t = pd->m_nStandStillTimer;
+            unsigned t = m_playerData->m_nStandStillTimer;
             if (!t)
-                pd->m_nStandStillTimer = gTimeMs + 500;
+                m_playerData->m_nStandStillTimer = gTimeMs + 500;
             else if (gTimeMs > t)
-                pd->m_nPlayerFlags |= 1;
+                m_playerData->m_nPlayerFlags |= 1;
         } else {
-            pd->m_nStandStillTimer = 0;
+            m_playerData->m_nStandStillTimer = 0;
             m_playerData->m_nPlayerFlags &= ~1;
         }
     }
@@ -1339,21 +1317,19 @@ void CPlayerPed::ProcessControl() {
     }
     // how far under water (+0x8e, 0..100)
     if (this->m_physicalFlags & 0x100) {
-        CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
-        float x = p->x, y = p->y, z = p->z;
+        CVector pos = *PLACEABLE_POS(this);
+        float x = pos.x, y = pos.y, z = pos.z;
         float zz = (float)(z + 1.5);
-        if (GetWaterLevel(x, y, zz, &m_playerData->m_fWaterHeight, 1, 0)) {
+        pd = m_playerData;
+        if (GetWaterLevel(x, y, zz, &pd->m_fWaterHeight, 1, 0)) {
             float lo = self->GetColModel()->m_vecMin.z + z;
             float hi = self->GetColModel()->m_vecMax.z + z;
-            float lvl = m_playerData->m_fWaterHeight;
-            if (hi > lvl) {
-                if (lo < lvl)
-                    m_playerData->m_nWaterCoverPerc = (char)(int)((lvl - lo) / (hi - lo) * 100.0);
-                else
-                    m_playerData->m_nWaterCoverPerc = 0;
-            } else {
-                m_playerData->m_nWaterCoverPerc = 0x64;
-            }
+            if (m_playerData->m_fWaterHeight >= hi)
+                m_playerData->m_nWaterCoverPerc = 100;
+            else if (m_playerData->m_fWaterHeight <= lo)
+                m_playerData->m_nWaterCoverPerc = 0;
+            else
+                m_playerData->m_nWaterCoverPerc = (char)(int)((m_playerData->m_fWaterHeight - lo) / (hi - lo) * 100.0);
         } else {
             this->m_physicalFlags &= ~0x100;
         }
@@ -1362,17 +1338,22 @@ void CPlayerPed::ProcessControl() {
     }
     // now and then a remark to the group, and its followers answer
     if (!(gFrameCounter & 0x7f) && !FindPlayerVehicle(-1, false)) {
-        int g = m_playerData->m_nPlayerGroup;
-        if (gPedGroups[g].m_bMembersEnterLeadersVehicle) {
-            int n = gPedGroups[g].membership.CountFollowers();
+        if (gPedGroups[m_playerData->m_nPlayerGroup].m_bMembersEnterLeadersVehicle) {
+            int n = gPedGroups[m_playerData->m_nPlayerGroup].membership.CountFollowers();
             if (n > 0) {
-                float a = gPedGroups[m_playerData->m_nPlayerGroup].FindDistanceToNearestMember(0);
+                pd = m_playerData;
+                float a = gPedGroups[pd->m_nPlayerGroup].FindDistanceToNearestMember(0);
                 if (a > 20.0f) {
-                    float b = gPedGroups[m_playerData->m_nPlayerGroup].FindDistanceToNearestMember(0);
+                    pd = m_playerData;
+                    float b = gPedGroups[pd->m_nPlayerGroup].FindDistanceToNearestMember(0);
                     if (b < 100.0 && !gCurrArea) {
-                        Say(n == 1 ? 0x9e : 0x9d, 0, 1.0f, 0, 0, 0);
+                        if (n == 1)
+                            Say(0x9e, 0, 1.0f, 0, 0, 0);
+                        else
+                            Say(0x9d, 0, 1.0f, 0, 0, 0);
                         for (int i = 0; i < 7; i++) {
-                            CPed* m = gPedGroups[m_playerData->m_nPlayerGroup].membership.GetMember(i);
+                            CPedGroupMembership& members = gPedGroups[m_playerData->m_nPlayerGroup].membership;
+                            CPed* m = members.GetMember(i);
                             if (m && RandomFloat(0.0f, 1.0f) < 0.5f)
                                 m->Say(0x5c, RandomRange(3000, 4500), 1.0f, 0, 0, 0);
                         }

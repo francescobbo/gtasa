@@ -405,6 +405,25 @@ CommandFn_46e gCommandHandlers_914bb0[27] = {
     &CRunningScript::ProcessCommands2600To2699,
 };
 
+// Read through a cursor reference so the same helpers work on ip and on a lookahead copy.
+static inline unsigned short ReadWord(char*& p) {
+    unsigned short value = *(unsigned short*)p;
+    p += sizeof(value);
+    return value;
+}
+
+static inline char ReadByte(char*& p) {
+    char value = *p;
+    p++;
+    return value;
+}
+
+static inline int ReadInt(char*& p) {
+    int value = *(int*)p;
+    p += sizeof(value);
+    return value;
+}
+
 // 0x468b90
 int* CRunningScript::GetLocalVariableOutOfLine(int index) { return isMission ? &gMissionLocals[index] : &locals[index]; }
 
@@ -418,70 +437,65 @@ int* CRunningScript::GetLocalArrayElement(int base, int index, unsigned char siz
 
 // 0x468bf0
 void CRunningScript::ReadArrayInformation(int advanceIp, unsigned short* outOffset, int* outIndex) {
-    unsigned short* p = (unsigned short*)ip;
-    *outOffset = p[0];
-    unsigned int idxVar = p[1];
-    unsigned int flags = p[2];
-    int val;
-    if ((flags & 0x8000) == 0) {
-        val = isMission ? gMissionLocals[idxVar] : locals[idxVar];
-    } else {
-        val = *(int*)(gScriptSpace + idxVar);
-    }
-    *outIndex = val;
-    if (advanceIp != 0)
-        ip += 6; // the next three shorts (p + 3)
+    char* p = ip;
+    *outOffset = ReadWord(p);
+    unsigned short idxVar = ReadWord(p);
+    unsigned short flags = ReadWord(p);
+    int value;
+    if (flags & 0x8000)
+        value = *(int*)(gScriptSpace + idxVar);
+    else
+        value = *GetLocalVariable(idxVar);
+    *outIndex = value;
+    if (advanceIp)
+        ip = p;
 }
 
 // a text label parameter (8 / 16 byte, literal, variable or array element, or a counted string)
 // into out (size bytes at most 16)
 // 0x468c50
 void CRunningScript::ReadTextLabel(char* out, unsigned char size) {
-    char t = *ip++;
+    char t = ReadByte(ip);
     switch (t) {
         case 9: { // 8-byte literal
             int n = 8;
             do {
-                *out++ = *ip++;
+                *out++ = ReadByte(ip);
             } while (--n);
             return;
         }
         case 0xa: { // global 8-byte
-            unsigned short o = *(unsigned short*)ip;
-            ip += 2;
+            unsigned short o = ReadWord(ip);
             strncpy(out, gScriptSpace + o, 8);
             return;
         }
         case 0xb: { // local 8-byte (the original calls 0x468b90)
-            unsigned short i = *(unsigned short*)ip;
-            ip += 2;
+            unsigned short i = ReadWord(ip);
             strncpy(out, (char*)GetLocalVariableOutOfLine(i), 8);
             return;
         }
         case 0xc:
         case 0x12: { // global arrays (8 / 16 byte); the index variable is read inline here, as the original does
-            unsigned short* p = (unsigned short*)ip;
-            int idx = (p[2] & 0x8000) ? *(int*)(gScriptSpace + p[1])
-                                      : isMission ? gMissionLocals[p[1]] : locals[p[1]];
-            ip += 6;
+            unsigned short offset;
+            int idx;
+            ReadArrayInformation(1, &offset, &idx);
             if (t == 0xc)
-                strncpy(out, gScriptSpace + idx * 8 + p[0], 8);
+                strncpy(out, gScriptSpace + idx * 8 + offset, 8);
             else if (size < 0x10)
-                strncpy(out, gScriptSpace + idx * 0x10 + p[0], size);
+                strncpy(out, gScriptSpace + idx * 0x10 + offset, size);
             else
-                strncpy(out, gScriptSpace + idx * 0x10 + p[0], 0x10);
+                strncpy(out, gScriptSpace + idx * 0x10 + offset, 0x10);
             return;
         }
         case 0xd:
         case 0x13: { // local arrays
-            unsigned short* p = (unsigned short*)ip;
-            int idx = (p[2] & 0x8000) ? *(int*)(gScriptSpace + p[1])
-                                      : isMission ? gMissionLocals[p[1]] : locals[p[1]];
-            ip += 6;
+            unsigned short offset;
+            int idx;
+            ReadArrayInformation(1, &offset, &idx);
             if (t == 0xd)
-                strncpy(out, (char*)GetLocalArrayElement(p[0], idx, 2), 8);
+                strncpy(out, (char*)GetLocalArrayElement(offset, idx, 2), 8);
             else {
-                char* src = (char*)GetLocalArrayElement(p[0], idx, 4);
+                char* src = (char*)GetLocalArrayElement(offset, idx, 4);
                 if (size < 0x10)
                     strncpy(out, src, size);
                 else
@@ -490,34 +504,31 @@ void CRunningScript::ReadTextLabel(char* out, unsigned char size) {
             return;
         }
         case 0xe: { // counted string
-            unsigned char len = (unsigned char)*ip++;
-            int n = (signed char)len;
+            short len = ReadByte(ip);
             unsigned char k;
-            for (k = 0; k < n; k++)
-                out[k] = *ip++;
-            if (len < size)
-                memset(out + len, 0, (unsigned char)(size - len));
+            for (k = 0; k < len; k++)
+                out[k] = ReadByte(ip);
+            unsigned char length = (unsigned char)len;
+            for (; length < size; length++)
+                out[length] = 0;
             return;
         }
         case 0xf: // 16-byte literal
-            if (size >= 0x10) {
-                int n = 0x10;
+            if (size < 0x10) {
+                unsigned char k;
+                for (k = 0; k < size; k++)
+                    out[k] = ReadByte(ip);
+                for (; k < 16; k++)
+                    ip++;
+            } else {
+                int n = 16;
                 do {
-                    *out++ = *ip++;
-                } while (--n);
-                return;
-            }
-            if (size) {
-                unsigned char n = size;
-                do {
-                    *out++ = *ip++;
+                    *out++ = ReadByte(ip);
                 } while (--n);
             }
-            ip += (unsigned char)(0x10 - size);
             return;
         case 0x10: { // global 16-byte (the original has both strncpy lengths as separate calls)
-            unsigned short o = *(unsigned short*)ip;
-            ip += 2;
+            unsigned short o = ReadWord(ip);
             if (size < 0x10)
                 strncpy(out, gScriptSpace + o, size);
             else
@@ -525,8 +536,7 @@ void CRunningScript::ReadTextLabel(char* out, unsigned char size) {
             return;
         }
         case 0x11: { // local 16-byte (the original calls 0x468b90)
-            unsigned short i = *(unsigned short*)ip;
-            ip += 2;
+            unsigned short i = ReadWord(ip);
             char* src = (char*)GetLocalVariableOutOfLine(i);
             if (size < 0x10)
                 strncpy(out, src, size);
@@ -537,17 +547,56 @@ void CRunningScript::ReadTextLabel(char* out, unsigned char size) {
     }
 }
 
+// Both parameter loops contain the whole switch in the original. Unknown tags leave the slot intact.
+static __forceinline void ReadScriptValue(CRunningScript* script, char t, int* out) {
+    switch (t) {
+        case 1:
+        case 6:
+            *out = ReadInt(script->ip);
+            break;
+        case 2: {
+            unsigned short a = ReadWord(script->ip);
+            *out = *(int*)(gScriptSpace + a);
+            break;
+        }
+        case 3: {
+            unsigned short a = ReadWord(script->ip);
+            *out = *script->GetLocalVariable(a);
+            break;
+        }
+        case 4:
+            *out = ReadByte(script->ip);
+            break;
+        case 5: {
+            unsigned short a = ReadWord(script->ip);
+            *out = (short)a;
+            break;
+        }
+        case 7: {
+            unsigned short a;
+            int idx;
+            script->ReadArrayInformation(1, &a, &idx);
+            *out = *(int*)(gScriptSpace + idx * 4 + a);
+            break;
+        }
+        case 8: {
+            unsigned short a;
+            int idx;
+            script->ReadArrayInformation(1, &a, &idx);
+            *out = *script->GetLocalArrayElement(a, idx, 1);
+            break;
+        }
+    }
+}
+
 // the next count parameters into gScriptParams
 // 0x468fa0
 void CRunningScript::CollectParameters(short count) {
     int* out = &gScriptParams[0].iParam;
-    bool known;
     while (count) {
         count--;
-        char t = *ip++;
-        int v = ReadScriptValue_468(this, t, &known);
-        if (known)
-            *out = v;
+        char t = ReadByte(ip);
+        ReadScriptValue(this, t, out);
         out++;
     }
 }
@@ -555,57 +604,43 @@ void CRunningScript::CollectParameters(short count) {
 // the next parameter's integer value without moving the instruction pointer (-1 for other types)
 // 0x469150
 int CRunningScript::PeekIntParam() {
-    char* p = ip;
-    signed char type = *p;
     int v = -1;
-    ip = p + 1;
+    char* p = ip;
+    char type = ReadByte(ip);
     switch (type) {
         case 1:
         case 6:
-            v = *(int*)ip;
-            ip += 4;
+            v = ReadInt(ip);
             break;
         case 2: {
-            unsigned short a = *(unsigned short*)ip;
-            ip += 2;
+            unsigned short a = ReadWord(ip);
             v = *(int*)(gScriptSpace + a);
             break;
         }
         case 3: {
-            unsigned short a = *(unsigned short*)ip;
-            ip += 2;
-            v = isMission ? gMissionLocals[a] : locals[a];
+            unsigned short a = ReadWord(ip);
+            v = *GetLocalVariable(a);
             break;
         }
         case 4:
-            v = (*ip);
-            ip += 1;
+            v = ReadByte(ip);
             break;
         case 5: {
-            unsigned short a = *(unsigned short*)ip;
-            ip += 2;
+            unsigned short a = ReadWord(ip);
             v = (short)a;
             break;
         }
         case 7: {
-            unsigned short a = *(unsigned short*)ip;
-            unsigned short iv = ((unsigned short*)ip)[1]; // the short at p + 3
+            unsigned short a;
             int idx;
-            if (((unsigned short*)ip)[2] & 0x8000)
-                idx = *(int*)(gScriptSpace + iv);
-            else
-                idx = isMission ? gMissionLocals[iv] : locals[iv];
+            ReadArrayInformation(0, &a, &idx);
             v = *(int*)(gScriptSpace + idx * 4 + a);
             break;
         }
         case 8: {
-            unsigned short a = *(unsigned short*)ip;
-            unsigned short iv = ((unsigned short*)ip)[1]; // the short at p + 3
+            unsigned short a;
             int idx;
-            if (((unsigned short*)ip)[2] & 0x8000)
-                idx = *(int*)(gScriptSpace + iv);
-            else
-                idx = isMission ? gMissionLocals[iv] : locals[iv];
+            ReadArrayInformation(0, &a, &idx);
             v = *GetLocalArrayElement(a, idx, 1);
             break;
         }
@@ -617,34 +652,31 @@ int CRunningScript::PeekIntParam() {
 // gScriptParams out to the next count variable parameters
 // 0x4692e0
 void CRunningScript::StoreParameters(short count) {
-    int* in = &gScriptParams[0].iParam;
-    for (unsigned short k = 0; (short)k < count; k++, in++) {
-        char t = *ip++;
+    for (short k = 0; k < count; k++) {
+        char t = ReadByte(ip);
         switch (t) {
             case 2: {
-                unsigned short o = *(unsigned short*)ip;
-                ip += 2;
-                *(int*)(gScriptSpace + o) = *in;
+                unsigned short o = ReadWord(ip);
+                *(int*)(gScriptSpace + o) = gScriptParams[k].iParam;
                 break;
             }
             case 3: {
-                unsigned short i = *(unsigned short*)ip;
-                ip += 2;
-                *GetLocalVariable(i) = *in;
+                unsigned short i = ReadWord(ip);
+                *GetLocalVariable(i) = gScriptParams[k].iParam;
                 break;
             }
             case 7: {
-                unsigned short* p = (unsigned short*)ip;
-                int idx = (p[2] & 0x8000) ? *(int*)(gScriptSpace + p[1]) : *GetLocalVariable(p[1]);
-                ip += 6;
-                *(int*)(gScriptSpace + idx * 4 + p[0]) = *in;
+                unsigned short offset;
+                int idx;
+                ReadArrayInformation(1, &offset, &idx);
+                *(int*)(gScriptSpace + idx * 4 + offset) = gScriptParams[k].iParam;
                 break;
             }
             case 8: {
-                unsigned short* p = (unsigned short*)ip;
-                unsigned idx = (p[2] & 0x8000) ? *(unsigned*)(gScriptSpace + p[1]) : (unsigned)*GetLocalVariable(p[1]);
-                ip += 6;
-                *GetLocalVariable((idx & 0xffff) + p[0]) = *in;
+                unsigned short offset;
+                int idx;
+                ReadArrayInformation(1, &offset, &idx);
+                *GetLocalArrayElement(offset, idx, 1) = gScriptParams[k].iParam;
                 break;
             }
         }
@@ -655,13 +687,17 @@ void CRunningScript::StoreParameters(short count) {
 // 0x469450
 void CRunningScript::ReadParametersForNewScript(CRunningScript* s) {
     int* out = s->locals;
-    bool known;
-    for (char t = *ip++; t; t = *ip++) {
-        int v = ReadScriptValue_468(this, t, &known);
-        if (known)
-            *out = v;
+    for (char t = ReadByte(ip); t; t = ReadByte(ip)) {
+        ReadScriptValue(this, t, out);
         out++;
     }
+}
+
+// Both lists are traversed without any observable work in this build.
+// 0x469600
+void WalkScriptLists_469600() {
+    for (CRunningScript* s = gActiveScripts; s; s = s->next) {}
+    for (CRunningScript* s = gIdleScripts; s; s = s->next) {}
 }
 
 // the script-space offset of a global variable operand (type 2) or global array element (type 7,
@@ -669,18 +705,17 @@ void CRunningScript::ReadParametersForNewScript(CRunningScript* s) {
 // 0x469630
 unsigned short CRunningScript::GetIndexOfGlobalVariable() {
     unsigned short r; // uninitialised: other types return the stale stack slot
-    char t = *ip;
-    ip++;
+    char t = ReadByte(ip);
     switch (t) {
         case 2:
-            r = *(unsigned short*)ip;
-            ip += 2;
-            return r;
+            r = ReadWord(ip);
+            break;
         case 7: {
-            unsigned short* p = (unsigned short*)ip;
-            ip += 6;
-            int idx = (p[2] & 0x8000) ? *(int*)(gScriptSpace + p[1]) : *GetLocalVariable(p[1]);
-            return (unsigned short)(p[0] + idx * 4);
+            unsigned short offset;
+            int idx;
+            ReadArrayInformation(1, &offset, &idx);
+            r = (unsigned short)(offset + idx * 4);
+            break;
         }
     }
     return r;
@@ -690,54 +725,47 @@ unsigned short CRunningScript::GetIndexOfGlobalVariable() {
 // variants with 8 / 16 byte elements)
 // 0x4696d0
 int* CRunningScript::GetPointerToScriptVariable(int) {
-    char t = *ip++;
+    char t = ReadByte(ip);
     switch (t) {
         case 2:
         case 0xa:
         case 0x10: {
-            unsigned short o = *(unsigned short*)ip;
-            ip += 2;
+            unsigned short o = ReadWord(ip);
             return (int*)(gScriptSpace + o);
         }
         case 3:
         case 0xb:
         case 0x11: {
-            unsigned short i = *(unsigned short*)ip;
-            ip += 2;
-            if (isMission)
-                return &gMissionLocals[i];
-            return &locals[i];
+            unsigned short i = ReadWord(ip);
+            return GetLocalVariable(i);
         }
-        case 7: {
-            unsigned short* p = (unsigned short*)ip;
-            int idx = (p[2] & 0x8000) ? *(int*)(gScriptSpace + p[1]) : isMission ? gMissionLocals[p[1]]
-                                                                                 : locals[p[1]];
-            ip += 6;
-            return (int*)(gScriptSpace + idx * 4 + p[0]);
-        }
-        case 0xc: {
-            unsigned short* p = (unsigned short*)ip;
-            int idx = (p[2] & 0x8000) ? *(int*)(gScriptSpace + p[1]) : isMission ? gMissionLocals[p[1]]
-                                                                                 : locals[p[1]];
-            ip += 6;
-            return (int*)(gScriptSpace + idx * 8 + p[0]);
-        }
+        case 7:
+        case 0xc:
         case 0x12: {
-            unsigned short* p = (unsigned short*)ip;
-            int idx = (p[2] & 0x8000) ? *(int*)(gScriptSpace + p[1]) : isMission ? gMissionLocals[p[1]]
-                                                                                 : locals[p[1]];
-            ip += 6;
-            return (int*)(gScriptSpace + idx * 16 + p[0]);
+            unsigned short offset;
+            int idx;
+            ReadArrayInformation(1, &offset, &idx);
+            if (t == 0x12)
+                return (int*)(gScriptSpace + idx * 16 + offset);
+            if (t == 0xc)
+                return (int*)(gScriptSpace + idx * 8 + offset);
+            return (int*)(gScriptSpace + idx * 4 + offset);
         }
         case 8:
         case 0xd:
         case 0x13: {
-            unsigned short* p = (unsigned short*)ip;
-            int idx = (p[2] & 0x8000) ? *(int*)(gScriptSpace + p[1]) : isMission ? gMissionLocals[p[1]]
-                                                                                 : locals[p[1]];
-            ip += 6;
-            return GetLocalArrayElement(p[0], idx, t == 0x13 ? 4 : t == 0xd ? 2
-                                                                            : 1);
+            unsigned short offset;
+            int idx;
+            ReadArrayInformation(1, &offset, &idx);
+            // A shared result keeps the base offset in esi across the three calls.
+            int* result;
+            if (t == 0x13)
+                result = GetLocalArrayElement(offset, idx, 4);
+            else if (t == 0xd)
+                result = GetLocalArrayElement(offset, idx, 2);
+            else
+                result = GetLocalArrayElement(offset, idx, 1);
+            return result;
         }
     }
     return 0;
@@ -859,27 +887,37 @@ void CRunningScript::UpdatePC(int target) {
 // ped (or the vehicle it is in) placed at pos (z <= -100: on the ground); b: the ped's base offset added;
 // a: a group led by the ped is moved along
 // 0x469e60
-void CRunningScript::SetCharCoordinates(CPed* ped, CVector pos, bool a, bool b) {
-    CPed* cped = ped;
-    CVehicle* veh = (cped->m_nPedFlags & 0x100) ? cped->m_pVehicle : 0;
-    if (pos.z <= -100.0)
-        pos.z = FindGroundZFor2DCoord(pos.x, pos.y);
-    if (veh) {
-        pos.z += ((CEntity*)veh)->GetDistanceFromCentreOfMassToBase();
-        veh->Teleport(pos, 0); // vtable slot 14 (0x38)
-        CVector c = pos;
-        ClearSpaceForMissionEntity_48bfe0(&c, veh);
-        return;
+void CRunningScript::SetCharCoordinates(CPed* ped, float x, float y, float z, bool a, bool b) {
+    CVehicle* veh = (ped->m_nPedFlags & 0x100) ? ped->m_pVehicle : 0;
+    if (z <= -100.0)
+        z = FindGroundZFor2DCoord(x, y);
+    // Limit the address-taken vector to this scope so MSVC can move the virtual call loads.
+    {
+        CVector dest;
+        if (veh) {
+            z += ((CEntity*)veh)->GetDistanceFromCentreOfMassToBase();
+            // Preserve the otherwise unused read of +0x590 before the virtual call.
+            const volatile int& type = veh->m_nVehicleType;
+            (void)type;
+            dest.Set(x, y, z);
+            veh->Teleport(dest, 0);
+            dest.Set(x, y, z);
+            ClearSpaceForMissionEntity_48bfe0(&dest, veh);
+            return;
+        }
+        if (b)
+            z += ((CEntity*)ped)->GetDistanceFromCentreOfMassToBase();
+        dest.Set(x, y, z);
+        ClearSpaceForMissionEntity_48bfe0(&dest, ped);
+        CPedGroup* g = FindPedGroupOf(ped);
+        if (g && (char)g->membership.IsLeader(ped) && a) {
+            dest.Set(x, y, z);
+            g->Teleport_613630(&dest);
+            return;
+        }
+        dest.Set(x, y, z);
+        ped->Teleport(dest, 0);
     }
-    if (b)
-        pos.z += ((CEntity*)ped)->GetDistanceFromCentreOfMassToBase();
-    ClearSpaceForMissionEntity_48bfe0(&pos, ped);
-    CPedGroup* g = FindPedGroupOf(ped);
-    if (g && (char)g->membership.IsLeader(ped) && a) {
-        g->Teleport_613630(&pos);
-        return;
-    }
-    ped->Teleport(pos, 0); // vtable slot 14 (0x38)
 }
 
 // a ped type 6 (cop) model 280..287 turned into its cop kind (0, 2, 4, 5, 7)
@@ -919,19 +957,18 @@ inline CTaskSimpleFinishBrain::CTaskSimpleFinishBrain() {}
 // 0x46abf0
 void CRunningScript::Shutdown() {
     active = 0;
-    if (external)
-        gStreamedScripts.entries[gStreamedScripts.FindByBase(base)].m_NumberOfUsers--;
-    int h = isMission ? gMissionLocals[0] : locals[0];
-    switch (brainType) {
+    if (external) {
+        int index = gStreamedScripts.FindByBase(base);
+        // Keep the load and store separate to match the byte decrement.
+        char users = gStreamedScripts.entries[index].m_NumberOfUsers;
+        gStreamedScripts.entries[index].m_NumberOfUsers = users - 1;
+    }
+    switch ((char)brainType) {
         case 0:
         case 2:
         case 3:
         case 5: {
-            ObjectPool<CPed>* peds = gPedPool;
-            int i = h >> 8;
-            if ((char)peds->GetFlagsByte(i) != (char)h)
-                break;
-            CPed* p = ((CPed*)(&peds->objects[i]));
+            CPed* p = gPedPool->GetAtRef(*GetLocalVariable(0));
             if (!p)
                 break;
             p->m_nThirdPedFlags &= 0xff7fffff;
@@ -942,16 +979,14 @@ void CRunningScript::Shutdown() {
         }
         case 1:
         case 4: {
-            int i = h >> 8;
-            if ((char)gObjectPool->GetFlagsByte(i) != (char)h)
-                break;
-            CObject* o = (CObject*)&gObjectPool->objects[i];
+            CObject* o = gObjectPool->GetAtRef(*GetLocalVariable(0));
             if (o)
                 o->m_objectFlags = (o->m_objectFlags & 0xffdfffff) | 0x100000;
             break;
         }
     }
 }
+
 // 0x46ad60
 void CRunningScript::GivePedScriptedTask(int pedHandle, void* task, int command) {
     if (pedHandle != -1) {
@@ -959,8 +994,8 @@ void CRunningScript::GivePedScriptedTask(int pedHandle, void* task, int command)
         CPedGroup* group = FindPedGroupOf(ped);
         CPed* brainPed = 0;
         unsigned char bt = brainType;
-        if (bt == 5 || bt == 2 || bt == 0 || bt == 3)
-            brainPed = PedAt_46ad(*(isMission ? gMissionLocals : locals));
+        if (bt == 5 || bt == 2 || !bt || bt == 3)
+            brainPed = gPedPool->GetAtRef(*GetLocalVariable(0));
         if ((ped->m_nThirdPedFlags & 0x800000) && brainPed != ped) {
             if (task)
                 delete (CTask*)task;
@@ -974,9 +1009,8 @@ void CRunningScript::GivePedScriptedTask(int pedHandle, void* task, int command)
             return;
         }
         if (group && !ped->IsPlayer()) {
-            CPedGroupIntelligence* gi = &group->intel;
-            gi->SetScriptCommandTask(ped, (CTask*)task);
-            CTask* t = gi->GetTaskScriptCommand(ped);
+            group->intel.SetScriptCommandTask(ped, (CTask*)task);
+            CTask* t = group->intel.GetTaskScriptCommand(ped);
             {
                 int slot = GetScriptedTaskSlot();
                 ms_scriptedTasks[slot].SetAsGroupTask((CEntity*)ped, command, t);
@@ -1017,8 +1051,7 @@ char CRunningScript::Process() {
         while (sp > 1)
             sp--;
         if (sp == 1) {
-            sp = 0;
-            ip = stack[0];
+            ip = stack[--sp];
         }
     }
     ResetCommandState();
@@ -1031,7 +1064,8 @@ char CRunningScript::Process() {
         ip += 2;
         notFlag = (char)(op >> 15) & 1; // high bit: NOT the condition result
         short cmd = op & 0x7fff;
-        done = (this->*gCommandHandlers_914bb0[cmd / 100])(cmd);
+        CommandFn_46e handler = gCommandHandlers_914bb0[cmd / 100];
+        done = (this->*handler)(cmd);
     } while (!done);
     return 0;
 }

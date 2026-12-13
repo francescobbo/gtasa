@@ -814,7 +814,11 @@ void ScanForPedDanger(CVehicle* veh) {
             SlowCarDownForPeds(&gRepeatSectors[(x & 0xf) + (y & 0xf) * 16].lists[1], veh, x1, y1,
                                x2, y2, &speed, (float)veh->m_autoPilot.m_nCruiseSpeed);
     veh->m_vehicleFlagBytes[1] |= 0x20;
-    veh->m_autoPilot.m_nCarCtrlFlags ^= (keep * 2 ^ veh->m_autoPilot.m_nCarCtrlFlags) & 2;
+    // the original computes the bit-1 change in a temporary and XORs it into the field; the single
+    // statement `flags ^= (keep << 1 ^ flags) & 2` makes the compiler fold it into one load
+    unsigned char flip = (keep << 1) ^ veh->m_autoPilot.m_nCarCtrlFlags;
+    flip &= 2;
+    veh->m_autoPilot.m_nCarCtrlFlags ^= flip;
 }
 
 static CVector* VehiclePos_42d(CVehicle* v) { return v->m_matrix ? &v->m_matrix->pos : (CVector*)&v->m_placement; }

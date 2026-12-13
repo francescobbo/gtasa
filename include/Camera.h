@@ -94,9 +94,9 @@ public:
     void Func_523440();                                                       // 0x523440  (from Camera.cpp)
     void Func_5234b0();                                                       // 0x5234b0  (from Camera.cpp)
     void Func_527d90();                                                       // 0x527d90  (from Camera.cpp)
-    void Func_536010();                                                       // 0x536010  (from Camera.cpp)
-    __forceinline void ApplyMode_536(char b176);                              // placeholder name (inline helper of Func_536010, Camera.cpp)
-    // callees of Func_536010, declared by address (defined in Camera.cpp under other placeholder classes)
+    void CamControl();                                                        // 0x536010 per-frame mode selection (gta-reversed CCamera::CamControl)
+    __forceinline void ApplyMode_536(char b176);                              // placeholder name (inline helper of CamControl, Camera.cpp)
+    // callees of CamControl, declared by address (defined in Camera.cpp under other placeholder classes)
     __declspec(noinline) void StartTransition(int mode);                           // 0x522050
     bool GetArrPosForVehicleType(int type, int* idx);                                      // 0x517620 (gta-reversed, by behaviour)
     void Func_534b20();                                                        // 0x534b20
@@ -166,7 +166,7 @@ public:
     unsigned char field_1c; // +0x1c
     unsigned char m_bCutsceneFinished; // +0x1d
     unsigned char field_1e; // +0x1e
-    unsigned char field_1f; // +0x1f (a 16-bit store at +0x1f also writes +0x20, Camera.cpp Func_536010)
+    unsigned char field_1f; // +0x1f (a 16-bit store at +0x1f also writes +0x20, Camera.cpp CamControl)
     unsigned char field_20; // +0x20
     unsigned char field_21; // +0x21
     unsigned char field_22; // +0x22

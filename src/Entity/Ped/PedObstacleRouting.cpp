@@ -651,7 +651,11 @@ bool FindSphereDetour(CEntity* e, CColSphere* s, CVector* from, CVector* target,
     b.x = in.x - p->x;
     b.y = in.y - p->y;
     b.z = in.z - p->z;
-    if (a.y * a.y + a.x * a.x + a.z * a.z < b.x * b.x + b.y * b.y + b.z * b.z) {
+    // Both squared lengths are rounded to float before the compare (the original stores and
+    // reloads each one through the same dead argument slot).
+    float aSq = a.MagnitudeSqr();
+    float bSq = b.MagnitudeSqr();
+    if (aSq < bSq) {
         *out = *clipped;
         return false;
     }
@@ -661,18 +665,18 @@ bool FindSphereDetour(CEntity* e, CColSphere* s, CVector* from, CVector* target,
         d.y = s->m_center.y - p->y;
         d.z = s->m_center.z - p->z;
         float t = d.y * dir.y + d.x * dir.x + d.z * dir.z;
-        CVector q;
-        q.x = p->x + t * dir.x;
-        q.y = p->y + dir.y * t;
-        q.z = t * dir.z + p->z;
+        CVector q = dir;
+        q *= t;
+        q += *p;
         d.x = q.x - s->m_center.x;
         d.y = q.y - s->m_center.y;
         d.z = q.z - s->m_center.z;
         d.Normalise();
         float r = s->m_radius;
-        out->x = s->m_center.x + r * d.x;
-        out->y = d.y * r + s->m_center.y;
-        out->z = s->m_center.z + r * d.z;
+        d *= r;
+        out->x = s->m_center.x + d.x;
+        out->y = s->m_center.y + d.y;
+        out->z = s->m_center.z + d.z;
     }
     return true;
 }

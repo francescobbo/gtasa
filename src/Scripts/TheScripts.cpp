@@ -615,11 +615,8 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
             return 0;
         case 0x8c7: { // set ped (handle) coordinates (x, y, z), keeping its vehicle mode (0, 1)
             CollectParameters(4);
-            CVector pos;
-            pos.x = gScriptParams[1].fParam;
-            pos.y = gScriptParams[2].fParam;
-            pos.z = gScriptParams[3].fParam;
-            SetCharCoordinates(gPedPool->GetAtRef(gScriptParams[0].iParam),pos, 0, 1);
+            SetCharCoordinates(gPedPool->GetAtRef(gScriptParams[0].iParam),
+                               gScriptParams[1].fParam, gScriptParams[2].fParam, gScriptParams[3].fParam, 0, 1);
             return 0;
         }
         case 0x8f7: { // player (param 0) clothes item (param 1) -> texture key, model key
@@ -1749,11 +1746,8 @@ char CRunningScript::ProcessCommands2400To2499(int command) {
             return 0;
         case 0x972: { // set ped (handle) coordinates (x, y, z) (1, 0)
             CollectParameters(4);
-            CVector pos;
-            pos.x = gScriptParams[1].fParam;
-            pos.y = gScriptParams[2].fParam;
-            pos.z = gScriptParams[3].fParam;
-            SetCharCoordinates(gPedPool->GetAtRef(gScriptParams[0].iParam),pos, 1, 0);
+            SetCharCoordinates(gPedPool->GetAtRef(gScriptParams[0].iParam),
+                               gScriptParams[1].fParam, gScriptParams[2].fParam, gScriptParams[3].fParam, 1, 0);
             return 0;
         }
         case 0x973: // condition: script thing (type 5) index of param <= 0x3b
@@ -1909,11 +1903,8 @@ char CRunningScript::ProcessCommands2400To2499(int command) {
             return 0;
         case 0x9bc: { // set ped (handle) coordinates (x, y, z) (0, 0)
             CollectParameters(4);
-            CVector pos;
-            pos.x = gScriptParams[1].fParam;
-            pos.y = gScriptParams[2].fParam;
-            pos.z = gScriptParams[3].fParam;
-            SetCharCoordinates(gPedPool->GetAtRef(gScriptParams[0].iParam),pos, 0, 0);
+            SetCharCoordinates(gPedPool->GetAtRef(gScriptParams[0].iParam),
+                               gScriptParams[1].fParam, gScriptParams[2].fParam, gScriptParams[3].fParam, 0, 0);
             return 0;
         }
         case 0x98e: { // 0x4419d0 (label, param 0, param 1 != 0)
@@ -6991,8 +6982,8 @@ void ReleaseMissionObject(CObject* o_) {
     if (!o || (o->m_objectType != 2 && o->m_objectType != 6))
         return;
     o->m_objectType = 3;
-    o->m_objectFlags &= 0xffffff7f;
     o->m_removalTime = gTimeMs + 20000000;
+    o->m_objectFlags &= 0xffffff7f;
     o->m_vehicleModelIndex = -1;
     gNumTempObjects++;
 }

@@ -30,7 +30,13 @@ public:
     unsigned m_nHitAnimDelayTimer;              // +0x28
     float m_fAttackButtonCounter;               // +0x2c
     void* m_pDangerCar;                         // +0x30
-    unsigned m_nPlayerFlags;                    // +0x34
+    union {                                     // +0x34
+        unsigned m_nPlayerFlags;
+        struct {
+            unsigned : 2;
+            unsigned hasTarget : 1;             // 0x6b3d29 stores whether m_pTargetedObject is set
+        } m_playerFlags;
+    };
     int m_nPlayerGroup;                         // +0x38
     unsigned m_nAdrenalineEndTime;              // +0x3c
     unsigned char m_nDrunkenness;               // +0x40

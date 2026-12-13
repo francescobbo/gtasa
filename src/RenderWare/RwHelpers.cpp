@@ -258,8 +258,9 @@ void* GetAnimHierarchyFromFrame(void* frame) {
     if (!r) {
         RwFrameForAllChildren((RwFrame *)frame, GetAnimHierarchyCB_7618c0, &h);
         r = h;
+    } else {
+        h = r;
     }
-    h = r;
     if (!h)
         RwFrameForAllChildren((RwFrame *)frame, GetAnimHierarchyCB_7618c0, &h);
     return h;

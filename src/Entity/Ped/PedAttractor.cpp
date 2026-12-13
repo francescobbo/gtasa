@@ -370,23 +370,32 @@ void Func_607180(C2dEffectAttractor* fx, CEntity* e, CPed* ped, float f) {
     CVector queue = *Multiply3x3_MV(&tmp, &m, &v);
     v = fx->dir;
     CVector use = *Multiply3x3_MV(&tmp, &m, &v);
-    CVector fwd = fx->m_vecQueueDir;
+    tmp = fx->m_vecQueueDir;
     CVector out;
-    Multiply3x3_MV(&out, &m, &fwd);
-    CVector o;
-    o.x = use.x * f;
-    o.y = use.y * f;
-    o.z = f * use.z;
-    CVector pos;
-    pos.x = wpos.x + o.x;
-    pos.y = wpos.y + o.y;
-    pos.z = wpos.z + o.z;
+    Multiply3x3_MV(&out, &m, &tmp);
+    // the offset along the use direction, in v (its last use was the multiplication above; the
+    // original's frame reuses the slot)
+    v = use;
+    v *= f;
+    CVector pos = wpos + v;
     Func_624a40(&pos);
-    if (ped->m_matrix)
-        ped->m_matrix->pos = pos;
-    else
-        *ped->m_placement.GetPos() = pos;
-    float h = LimitAngle(GetRadianAngleBetweenPoints_54cae0(queue.x, queue.y, 0.0f, 0.0f));
+    // the two components the original reads through the dead argument slots before its branch (asm
+    // 0x6072db: fld pos.y / fst [ebp+0xc], fld pos.z / fst [ebp+0x8])
+    float py = pos.y;
+    float pz = pos.z;
+    if (ped->m_matrix) {
+        ped->m_matrix->pos.x = pos.x;
+        ped->m_matrix->pos.y = py;
+        ped->m_matrix->pos.z = pz;
+    } else {
+        CVector* pp = ped->m_placement.GetPos();
+        pp->x = pos.x;
+        pp->y = py;
+        pp->z = pz;
+    }
+    float h;
+    h = GetRadianAngleBetweenPoints_54cae0(queue.x, queue.y, 0.0f, 0.0f);
+    h = LimitAngle(h);
     ped->m_fAimingRotation = h;
     ped->m_fCurrentRotation = h;
     // inline CPlaceable::SetHeading (0x440a80): the original has its body here, not a call
@@ -394,7 +403,8 @@ void Func_607180(C2dEffectAttractor* fx, CEntity* e, CPed* ped, float f) {
         ped->m_matrix->SetRotateZOnly(h);
     else
         ped->m_placement.heading = h;
-    h = LimitAngle(GetRadianAngleBetweenPoints_54cae0(queue.x, queue.y, 0.0f, 0.0f));
+    h = GetRadianAngleBetweenPoints_54cae0(queue.x, queue.y, 0.0f, 0.0f);
+    h = LimitAngle(h);
     ped->m_fAimingRotation = h;
     ped->m_fCurrentRotation = h;
 }

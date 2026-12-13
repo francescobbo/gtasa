@@ -459,7 +459,8 @@ extern short gWeatherRegion;                            // 0xd0d064: current lev
 void* SetPlateBack_732bd0(void* mat, unsigned char type) {
     if (type == 0xff) {
         int level = gWeatherRegion;
-        type = level == 1 ? 2 : (unsigned)(level - 3) <= 1;
+        // arms in this order: the original puts `mov al,2` out of line (je to it), as the != spelling does
+        type = level != 1 ? (unsigned)(level - 3) <= 1 : 2;
     }
     RpMaterialSetTexture((RpMaterial *)mat, (&gPlateBack1_cceee8)[type]);
     return mat;

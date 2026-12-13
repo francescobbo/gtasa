@@ -378,7 +378,7 @@ char* CStreamedScripts::GetName(unsigned short a0) { return entries[a0].name; }
 
 // index of the streamed script whose code starts at base (0x52 = none)
 // 0x476130
-unsigned short CStreamedScripts::FindByBase(char* base) {
+int CStreamedScripts::FindByBase(char* base) {
     unsigned short i;
     for (i = 0; i < 0x52; i++)
         if (entries[i].m_StreamedScriptMemory == base)
@@ -395,10 +395,11 @@ int Func_476160(unsigned short a0) {
 
 // 0x476180
 void InitScriptPairs() {
-    tScriptConnectLodsObject* entry = ScriptConnectLodsObjects;
-    for (int i = 10; i; --i, entry++) {
-        entry->a = -1;
-        entry->b = -1;
+    // the original walks from 4 bytes into the array (base 0xabc174) and writes [p-4] then [p]
+    int* p = (int*)ScriptConnectLodsObjects + 1;
+    for (int i = 10; i; --i, p += 2) {
+        p[-1] = -1;
+        p[0] = -1;
     }
 }
 

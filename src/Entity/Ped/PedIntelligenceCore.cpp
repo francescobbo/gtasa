@@ -208,15 +208,19 @@ void CPedIntelligence::AddTaskPrimaryMaybeInGroup(CTask* t, bool b) {
 CTask* CPedIntelligence::Func_61d280(int type) {
     CTaskManager* tm = (&m_TaskMgr);
     CTask* t = tm->FindTaskByTypeInSlot(4, type);
-    if (t)
-        return t;
-    t = tm->FindTaskByTypeInSlot(3, type);
-    if (t)
-        return t;
-    t = tm->FindTaskByTypeInSlot(1, type);
-    if (t)
-        return t;
-    return tm->FindTaskByTypeInSlot(2, type);
+    // the original's fallback chain is the nested form (one je per slot, a last test with an empty jne)
+    if (!t) {
+        t = tm->FindTaskByTypeInSlot(3, type);
+        if (!t) {
+            t = tm->FindTaskByTypeInSlot(1, type);
+            if (!t) {
+                t = tm->FindTaskByTypeInSlot(2, type);
+                if (!t)
+                    return t;
+            }
+        }
+    }
+    return t;
 }
 
 // 0x61d2d0

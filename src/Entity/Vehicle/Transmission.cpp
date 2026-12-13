@@ -66,10 +66,15 @@ void CTransmission::CalcGear(float speed, unsigned char& gear) {
     tTransmissionGear* g = &m_aGears[gear];
     if (g->ChangeUpVelocity < speed) {
         int n = m_nNumberOfGears;
-        gear = gear + 1 <= n ? gear + 1 : n;
+        // clamp written through a copy, condition n < up: this gives the original's ecx/eax split and jge
+        int up = gear + 1;
+        if (n < up)
+            up = n;
+        gear = up;
     } else if (g->ChangeDownVelocity > speed) {
-        int d = gear - 1;
-        gear = d < 0 ? 0 : d;
+        // the expression is repeated instead of going through a local: only this keeps the original's
+        // 32-bit sets/dec/and mask (a local lets the compiler narrow it to cl)
+        gear = gear - 1 < 0 ? 0 : gear - 1;
     }
 }
 

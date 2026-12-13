@@ -157,7 +157,7 @@ CInterpFrame* CInterpFrame::Func_4db970(CInterpFrame* p0) {
 void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*) {}
 
 extern int gPluginAnim;                             // 0xbd6f4c: rw plugin offset of the clump's anim blend data
-__declspec(noinline) bool Func_4e0670(RwObject* clump); // 0x4e0670
+__declspec(noinline) int Func_4e0670(RwObject* clump); // 0x4e0670
 // the clump's first anim association (its list link is at +0x4), 0 without
 // 0x4dbc50
 void* GetAnimHierarchy(void* clump) {
@@ -1012,7 +1012,7 @@ static void InitSkinnedClumpAnim_4e0cb0(RwObject* clump) {
 // plain clump: one frame per RW frame below the clump's
 // (the original takes the clump in eax)
 // 0x4e05f0
-void InitClumpAnim_4e05f0(RwObject* clump) {
+static void InitClumpAnim_4e05f0(RwObject* clump) {
     CAnimBlendFrameData* c;
     int n = 0;
     CreateClumpAnimData_4e0100(clump);
@@ -2132,7 +2132,9 @@ void FrameUpdateCompressedCB_4dd470(CAnimBlendFrameData* frame, void* list);    
 void FrameUpdateCB_4dd2a0(CAnimBlendFrameData* f, void* nodes);                     // 0x4dd2a0 (not skinned, below)
 static bool IsSkinned_4dd(RwObject* clump) {
     RpAtomic* a = (RpAtomic*)GetFirstAtomic(((void*)clump));
-    return a && RpSkinGeometryGetSkin(a->geometry) != 0;
+    if (!a)
+        return false;
+    return RpSkinGeometryGetSkin(a->geometry) != 0;
 }
 // a clump's animations for one time step: blends updated (finished ones deleted), node list built
 // (up to 11 associations), the moving associations' time steps scaled to one common speed, then
@@ -2140,14 +2142,15 @@ static bool IsSkinned_4dd(RwObject* clump) {
 // times advanced
 // 0x4dd630
 void UpdateClumpAnim(RwObject* clump, float ts, bool onScreen) {
+    float totalLength = 0.0f, totalBlend = 0.0f;
     CAnimBlendClumpData* data = *RWPLUGINOFFSET(CAnimBlendClumpData*, clump, gPluginAnim);
     gCurrentClumpData = data;
     void** link = (void**)data->link[0];
     if (!link)
         return;
     int n = 0;
-    float totalLength = 0.0f, totalBlend = 0.0f;
-    CAnimBlendNode* list[16]; // 0x40 bytes as in the original: nodes[n] = 0 below can reach list[12]
+    CAnimBlendNode* list[13]; // 13 pointers = 0x34: list[0] the "some association does not loop" flag
+                              // (the frame is 0x44 only with 13; the callbacks index nodes from list+1)
     list[0] = 0;
     CAnimBlendNode** nodes = list + 1;
     do {
@@ -2167,27 +2170,29 @@ void UpdateClumpAnim(RwObject* clump, float ts, bool onScreen) {
     } while (link);
     for (link = (void**)data->link[0]; link; link = (void**)*link) {
         CAnimBlendAssociation* a = CAnimBlendAssociation::FromLink(link);
-        if (!(a->flags & 1))
-            continue;
         float s;
-        if (totalLength == 0.0f)
+        if (totalLength == 0.0f) {
+            if (!(a->flags & 1))
+                continue;
             s = (a->flags & 0x20) ? a->hier->totalTime : a->speed;
-        else
+        } else {
+            if (!(a->flags & 1))
+                continue;
             s = (a->flags & 0x20) ? totalBlend / totalLength * a->hier->totalTime : a->speed;
+        }
         a->timeStep = s * ts;
     }
     nodes[n] = 0;
-    CAnimBlendFrameData* f0 = data->frames;
-    f0->flags |= 0x80;
-    bool resetKeys = (f0->flags >> 5) & 1;
-    if (f0->flags & 0x40) {
+    data->frames->flags |= 0x80;
+    bool resetKeys = (data->frames->flags >> 5) & 1;
+    if (data->frames->flags & 0x40) {
         if (IsSkinned_4dd(clump))
             data->ForAllFrames(FrameUpdateCompressedCB_4dd0a0, list);
         else
             data->ForAllFrames(FrameUpdateCompressedCB_4dd470, list);
     } else if (onScreen) {
         if (resetKeys)
-            ResetKeyFrames_4dbbe0(list, f0, data->numFrames);
+            ResetKeyFrames_4dbbe0(list, data->frames, data->numFrames);
         if (IsSkinned_4dd(clump))
             data->ForAllFrames(FrameUpdateCB_4dce50, list);
         else
@@ -2742,7 +2747,7 @@ void RtAnimBlendKeyFrameApply(void* result, void* voidIFrame) {
 
 // does the clump have anim blend data with frames (numFrames at +0x8)?
 // 0x4e0670
-bool Func_4e0670(RwObject* clump) {
+int Func_4e0670(RwObject* clump) {
     if (*RWPLUGINOFFSET(CAnimBlendClumpData*, clump, gPluginAnim) &&
         (*RWPLUGINOFFSET(CAnimBlendClumpData*, clump, gPluginAnim))->numFrames)
         return true;
