@@ -546,7 +546,7 @@ void CTask::SetParent(CTask* a0) { m_Parent = a0; }
 
 
 // 0x638080
-void Func_638080(float* param_1, unsigned short* param_2, unsigned int* param_3, CVector* param_4) {
+void GetTriangleEdgeVector(float* param_1, unsigned short* param_2, unsigned int* param_3, CVector* param_4) {
     CVector* pfVar1;
     CVector* pVar2;
     unsigned int uVar3;
@@ -656,12 +656,16 @@ unsigned int Func_6382a0(unsigned short* param_1, int param_2, CVector* param_3,
 }
 
 // 0x638710
-void Func_638710(CCoverPoint* param_1) {
-    if (((unsigned char)(param_1->used - 1U) < 3) && (param_1->entity == 0)) {
-        param_1->used = '\0';
-        g_ca3df4_638 = g_ca3df4_638 + -1;
+void ReleaseOrphanedCoverPoint(CCoverPoint* point) {
+    switch (point->used) {
+        case 1:
+        case 2:
+        case 3:
+            if (!point->entity) {
+                point->used = 0;
+                --g_ca3df4_638;
+            }
     }
-    return;
 }
 
 // 0x639810
@@ -702,35 +706,22 @@ void CCoverPoint::Func_638830(CPed* ped) {
 }
 
 // 0x6387f0
-// Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CCoverPoint::Func_6387f0(CPed* ped) {
-    CPed* param_2 = ped;
-    int iVar1;
-    CPed** piVar2;
-
-    iVar1 = 0;
-    piVar2 = &m_CoveredPeds[0];
-    while (true) {
-        if (*piVar2 == param_2) {
+void CCoverPoint::AddCoveredPed(CPed* ped) {
+    for (int i = 0; i < 2; ++i) {
+        if (m_CoveredPeds[i] == ped)
             return;
-        }
-        if (*piVar2 == 0) break;
-        iVar1 = iVar1 + 1;
-        piVar2 = piVar2 + 1;
-        if (1 < iVar1) {
+        if (!m_CoveredPeds[i]) {
+            m_CoveredPeds[i] = ped;
+            ped->RegisterReference((CEntity**)&m_CoveredPeds[i]);
             return;
         }
     }
-    piVar2 = &m_CoveredPeds[0] + iVar1;
-    *piVar2 = param_2;
-    ((CEntity*)param_2)->RegisterReference((CEntity**)piVar2);
-    return;
 }
 
 // 0x638680
 // Byte angle from atan2(-a, b): 256 steps per turn, truncated. The original sets the x87
 // round-to-zero mode by hand; the C cast already truncates. Only al is meaningful.
-unsigned short Func_638680(float a, float b) {
+unsigned short HeadingToByte(float a, float b) {
     float r = atan2f(-a, b);
     return (unsigned char)(int)(r * 40.7436637878418);
 }

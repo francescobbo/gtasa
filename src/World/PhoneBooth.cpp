@@ -173,7 +173,7 @@ extern float __CIatan2();                                     // 0x8547ea
 void SuspendCounter();                                                // 0x57a7e0
 void ResumeCounter();                                                // 0x57a810
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);            // 0x4e07c0
-void Func_458260(CAnimBlendAssociation* param_1, void* data);        // 0x458260
+void PhoneAnimFinishCB(CAnimBlendAssociation* param_1, void* data);        // 0x458260
 void Func_458160(CAnimBlendAssociation* param_1, void* data); // 0x458160
 extern float GetATanOfXY(float a0, float a1);                      // 0x54cbd0
 CPlayerPed* gD44a_9ef5e8; // 0x9ef5e8
@@ -266,13 +266,13 @@ void Func_458160(CAnimBlendAssociation* param_1, void* data) {
 }
 
 // 0x458260
-void Func_458260(CAnimBlendAssociation* param_1, void* data) {
+void PhoneAnimFinishCB(CAnimBlendAssociation* param_1, void* data) {
     CPed* param_2 = (CPed*)data;
     param_1->blendDelta = -1e+03f;
     param_1->flags = param_1->flags | 4;
     CPad* pad = CPad::GetPad(0);
     pad->field_10e = pad->field_10e & 0xffbf;
-    if (0.5f > param_1->blendAmount) {
+    if (param_1->blendAmount > 0.5f) {
         param_2->m_nPedFlags = param_2->m_nPedFlags | 0x4000;
     }
     if (param_2->m_pedState == 0x13) {
@@ -450,7 +450,7 @@ void CPhoneBoothList::Func_4586d0() {
         } else {
             CAnimBlendAssociation* assoc = CAnimManager::BlendAnimation((void*)(intptr_t) (uintptr_t)iVar8->m_rwObject, 0, 0x92, 8.0f);
             assoc->flags = assoc->flags & 0xfffb;
-            assoc->SetFinishCallback(Func_458260, (CTaskSimple*)(intptr_t)iVar8);
+            assoc->SetFinishCallback(PhoneAnimFinishCB, (CTaskSimple*)(intptr_t)iVar8);
         }
     }
     CVehicle* iVar9 = FindPlayerVehicle(-1, false);
@@ -628,11 +628,8 @@ void CPickup::SetPosn(float a0, float a1, float a2) {
 }
 
 // 0x458d50
-CVector* CPickup::GetPosn(CVector* out) {
-    out->x = m_vecPos.x * 0.125;
-    out->y = m_vecPos.y * 0.125;
-    out->z = m_vecPos.z * 0.125;
-    return out;
+CVector CPickup::GetPosn() {
+    return CVector(m_vecPos.x * 0.125, m_vecPos.y * 0.125, m_vecPos.z * 0.125);
 }
 
 // 0x458da0

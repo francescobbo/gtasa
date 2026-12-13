@@ -130,7 +130,7 @@ bool HasModelCdSize(int model);                              // 0x407a10 (Stream
 void Func_746ac0(float x0, float x1, float y0, float y1); // 0x746ac0 (cdecl, sorted box)
 unsigned int Func_625390(int a, int b);                      // 0x625390
 int GetPedTypeBit(int pedType);                             // 0x6251d0 the ped type's bit
-void Func_74ed20(int id, CVector* p);                        // 0x74ed20
+void SetCheckpointPosition(int id, CVector* p);                        // 0x74ed20
 void Func_41d800(CVehicle* a, CVehicle* b, float f);         // 0x41d800
 extern CText gText;         // 0x949960
 extern float g_9408b8[6]; // 0x9408b8 a box: maximum x, y, z, then minimum x, y, z (owner: World.cpp, by the .data order)
@@ -598,7 +598,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             CCheckpoint* o = gScrN[i].m_Checkpoint; // 0xabba04: the +4 field of gScrN (tScriptCheckpoint, 0xabba00)
             if (!o)
                 return 0;
-            Func_74ed20(o->m_ID, &pos);
+            SetCheckpointPosition(o->m_ID, &pos);
             return 0;
         }
         case 0x7f8: { // vehicle (handle) vehicle (handle) float: 0x41d800

@@ -47,6 +47,7 @@ public:
     void Start(float t);                                                           // 0x4d8d90
     void SyncAnimation(CAnimBlendAssociation* o);                                  // 0x4d8d40
     void SetCurrentTime(float t);                                                  // 0x4d8c70
+    void SetBlendAmount(float amount);                                             // 0x4c14e0 blendAmount = amount (name from the Android source: AnimBlendAssociation.h; class by the float at +0x18 and the neighbours 0x4c14a0 / 0x4c1510, not by a caller)
     void SetBlendTo(float target, float rate);                                     // 0x4d8db0 blendDelta = (target - blendAmount) * rate
     void SetBlend(float amount, float delta);                                      // 0x4d8dd0
     CAnimBlendNode* GetNode(int i);                                                // 0x4d8d70

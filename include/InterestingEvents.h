@@ -25,9 +25,10 @@ public:
     void ScanForNearbyEntities();                               // 0x621ff0 peds and drivers around the area's centre become events
     ~CInterestingEvents() {
         for (int i = 0; i < 8; i++) {
-            if (refs[i].entity)
-                refs[i].entity->CleanUpOldReference((&refs[i].entity));
-            refs[i].entity = 0;
+            if (refs[i].entity) {
+                refs[i].entity->CleanUpOldReference(&refs[i].entity);
+                refs[i].entity = 0;
+            }
         }
     }
     TInterestingEvent refs[8]; // +0x0 (gta-reversed m_Events)

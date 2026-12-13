@@ -200,8 +200,8 @@ void RemoveTxdRef(int slot) { gTxdPool->GetAt(slot)->field_4--; }
 // Pool constructor for 12-byte slots (all free); the name is unused.
 // 0x766130
 CTxdPool::CTxdPool(int n, const char* name) {
-    objects = (CTxdDef*)operator new(n * sizeof(CTxdDef));
-    flags = (PoolFlags*)operator new(n);
+    objects = new CTxdDef[n];
+    flags = new PoolFlags[n];
     ownsArrays = true;
     size = n;
     firstFree = -1;
@@ -312,11 +312,11 @@ void Func_766560() {
 
 // 0x766640
 void FreeTextureDictionaryPool() {
-    CTxdPool* pool = gTxdPool;
-    if (pool) {
-        pool->Flush();
-        delete pool;
-    }
+    // The pool's destructor (Flush) through a local type: `delete gTxdPool` with ~Pool() inline is the original shape.
+    struct Dtor : CTxdPool {
+        ~Dtor() { Flush(); }
+    };
+    delete (Dtor*)gTxdPool;
 }
 
 

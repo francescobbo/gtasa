@@ -89,18 +89,18 @@ void CPlaceName::Process() {
 // the player's vehicle (+0) when in one; its model's name to the HUD
 // 0x57ad50
 void CCurrentVehicle::Process() {
-    CPlayerPed* ped = gPlayerInfos[gPlayerIndex].m_ped;
-    if (ped->m_nPedFlags & 0x100) {
-        CVehicle* veh = ped->m_pVehicle;
-        m_pVehicle = veh;
-        if (veh) {
-            Func_595080(gText.Get(((CVehicleModelInfo*)gModelInfos[veh->m_modelIndex])->m_szGameName));
-            return;
-        }
-    } else {
+    CPlayerInfo* player = &gPlayerInfos[gPlayerIndex];
+    if (player->m_ped->m_nPedFlags & 0x100)
+        m_pVehicle = player->m_ped->m_pVehicle;
+    else
         m_pVehicle = 0;
-    }
-    Func_595080(0);
+    // Android: CCurrentVehicle::Display(), inlined here
+    if (m_pVehicle) {
+        CBaseModelInfo* mi = gModelInfos[m_pVehicle->m_modelIndex];
+        const char* name = ((CVehicleModelInfo*)mi)->m_szGameName;
+        Func_595080(gText.Get(name));
+    } else
+        Func_595080(0);
 }
 
 // 0x57adb0
@@ -182,7 +182,19 @@ void CWanted::UpdateWantedLevel() {
 }
 
 extern int gMaxChaos; // 0x940884
-void SetMaxWantedLevel(int level); // 0x57afc0 (defined in WantedLevelLimits.cpp)
+// 0x57afc0
+void SetMaxWantedLevel(int level) {
+    // the original emits the case 0 body last, sharing the epilogue (case order in source sets the layout)
+    switch (level) {
+    case 1: g_940880 = 1; gMaxChaos = 0x73; break;
+    case 2: g_940880 = 2; gMaxChaos = 0x16d; break;
+    case 3: g_940880 = 3; gMaxChaos = 0x36b; break;
+    case 4: g_940880 = 4; gMaxChaos = 0x708; break;
+    case 5: g_940880 = 5; gMaxChaos = 0xdac; break;
+    case 6: g_940880 = 6; gMaxChaos = 0x1af4; break;
+    case 0: g_940880 = 0; gMaxChaos = 0; break;
+    }
+}
 
 // 0x57b0a0
 int CWanted::AreSwatRequired() {
@@ -531,7 +543,7 @@ void Func_57b400(CPed* param_1, CPed** param_2, char* param_3) {
 
 CPed* Func_57bce0(CPlaceable* param_1, CPed** param_2);  // 0x57bce0
 void Func_57b400(CPed* param_1, CPed** param_2, char* param_3); // 0x57b400
-unsigned int Func_57c160(CPlaceable* param_1, unsigned char param_2, CPed** param_3, unsigned char* param_4); // 0x57c160 (defined in PursuitCopJoin.cpp)
+bool MakeRoomForPursuitCop(CPlaceable* param_1, unsigned char param_2, CPed** param_3, unsigned char* param_4); // 0x57c160 (defined in PursuitCopJoin.cpp)
 
 // 0x57b6c0
 void CWanted::ClearWantedLevelAndGoOnParole() {
@@ -584,7 +596,7 @@ bool CWanted::CanCopJoinPursuit(CPed* ped) {
     if (m_Flags & 7) return false;
     for (i = 0; i < 10; i++) copy[i] = m_CopsInPursuit[i];
     flag = m_NumCopsInPursuit;
-    return Func_57c160((CPlaceable*)ped, m_MaxCopsInPursuit, copy, &flag) != 0;
+    return MakeRoomForPursuitCop((CPlaceable*)ped, m_MaxCopsInPursuit, copy, &flag);
 }
 
 // 0x57c250

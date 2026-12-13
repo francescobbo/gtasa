@@ -385,7 +385,10 @@ void COctTree::ReduceTree() {
 void COctTreeBase::FillPalette(unsigned char* palette) {
     gInsertDepth = 0;
     if (m_bHasTransparentPixels) {
-        *(unsigned int*)palette = 0; // entry 0 (RGBA) cleared for the transparent pixels
+        palette[0] = 0; // entry 0 (RGBA) cleared for the transparent pixels; four byte stores give the zero register
+        palette[1] = 0;
+        palette[2] = 0;
+        palette[3] = 0;
         gInsertDepth = 1;
     }
     COctTree::FillPalette(palette);

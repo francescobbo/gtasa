@@ -823,15 +823,15 @@ void Func_73aa80(float x, float y, float z, float r) {
 
 // the grid square of (x, y): 600-unit cells from -3000, the row counted from the top
 // 0x73b110
-void Func_73b110(float x, float y, char* col, char* row) {
-    *col = (char)(int)((x + 3000.0) / 600.0);
-    *row = 9 - (char)(int)((3000.0 + y) / 600.0);
+void GetMapGridCell(float x, float y, char* col, char* row) {
+    *col = (unsigned char)((x + 3000.0) / 600.0);
+    *row = 9 - (unsigned char)((3000.0 + y) / 600.0);
 }
 
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 // the same for the player
 // 0x73b180
-void Func_73b180(char* col, char* row) {
+void GetPlayerGridCell(char* col, char* row) {
     CVector a, b;
     FindPlayerCoors_560ce0(&a, -1);
     CVector* p = FindPlayerCoors_560ce0(&b, -1);

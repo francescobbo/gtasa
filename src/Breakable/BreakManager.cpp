@@ -28,7 +28,7 @@ int gPlugin_c41300; // 0xc41300
 
 // ---- merged from the exe bring-up (build/exe/pending) ----
 void* Func_5b3860(void*, int, int);                                                  // 0x5b3860
-void* Func_5b3880(void*, int, int);                                                  // 0x5b3880
+void* DestroyBreakGeometryCB(void*, int, int);                                                  // 0x5b3880
 RwStream* BreakableRead(RwStream* s, RwInt32, void* obj, RwInt32, RwInt32);                                                                  // 0x5b39c0
 RwStream* Func_5b38e0(RwStream* param_1, RwInt32 param_2, const void* param_3, RwInt32, RwInt32);                                                                  // 0x5b38e0
 RwInt32 Func_5b3bd0(const void* object, RwInt32 offsetInObject, RwInt32 sizeInObject); // 0x5b3bd0
@@ -45,13 +45,12 @@ void* Func_5b3860(void* obj, int, int) {
 
 // plugin destructor: the breakable data's textures, then its block
 // 0x5b3880
-void* Func_5b3880(void* obj, int, int) {
+void* DestroyBreakGeometryCB(void* obj, int, int) {
     CBreakGeometry* b = *RWPLUGINOFFSET(CBreakGeometry*, obj, gPlugin_c41300);
     if (gPlugin_c41300 > 0 && b) {
         for (int i = 0; i < b->m_nNumMaterials; i++) {
-            void** t = b->m_pTextures + i;
-            if (*t)
-                RwTextureDestroy((RwTexture *)(*t));
+            if (b->m_pTextures[i])
+                RwTextureDestroy((RwTexture*)b->m_pTextures[i]);
         }
         operator delete(b);
     }
@@ -116,7 +115,7 @@ RwInt32 Func_5b3bd0(const void* object, RwInt32 offsetInObject, RwInt32 sizeInOb
 // Plugin 0x253f2fd (4 bytes) with stream callbacks.
 // 0x5b3be0
 int Func_5b3be0() {
-    gPlugin_c41300 = RpGeometryRegisterPlugin(sizeof(CBreakGeometry*), 0x253f2fd, Func_5b3860, Func_5b3880, 0);
+    gPlugin_c41300 = RpGeometryRegisterPlugin(sizeof(CBreakGeometry*), 0x253f2fd, Func_5b3860, DestroyBreakGeometryCB, 0);
     if (gPlugin_c41300 != -1 && RpGeometryRegisterPluginStream(0x253f2fd, BreakableRead, Func_5b38e0, Func_5b3bd0) < 0)
         gPlugin_c41300 = -1;
     return gPlugin_c41300 != -1;
@@ -188,7 +187,7 @@ void CBreakObject::Func_5b4cc0(float dt) { // thiscall (ecx = the group), ret 4;
             pfVar9 = pfVar10;
         } while (idx < count);
     }
-    if (allDead) ((CBreakObject*)(intptr_t)param_1)->Func_5b4850();
+    if (allDead) ((CBreakObject*)(intptr_t)param_1)->ReleaseBreakPieces();
     param_1->frames += 1;
 }
 
@@ -281,7 +280,7 @@ void CBreakManager::Update(float t) {
                 grp->pieces[i].life = 0;
         }
         if (done)
-            grp->Func_5b4850();
+            grp->ReleaseBreakPieces();
         grp->frames++;
     }
 }
@@ -604,34 +603,19 @@ void CBreakObject::Func_5b41e0_t(CBreakGeometry* src, int arg3) {
 }
 
 // 0x5b4850
-// Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBreakObject::Func_5b4850() {
-    intptr_t iVar1; // holds the piece's material / tris pointer as a value
-    int iVar2;
-    CBreakPiece* piece;
-
-    if (this->pieces != 0) {
-        iVar2 = 0;
-        if (0 < this->numPieces) {
-            piece = this->pieces;
-            do {
-                iVar1 = (intptr_t)piece->material;
-                if (iVar1 != 0) {
-                    RwTextureDestroy(piece->material);
-                    piece->material = 0;
-                }
-                iVar1 = (intptr_t)piece->tris;
-                if (iVar1 != 0) {
-                    ::operator delete((void*)piece->tris);
-                }
-                iVar2 = iVar2 + 1;
-                piece++;
-            } while (iVar2 < this->numPieces);
+void CBreakObject::ReleaseBreakPieces() {
+    if (pieces) {
+        for (int i = 0; i < numPieces; i++) {
+            if (pieces[i].material) {
+                RwTextureDestroy(pieces[i].material);
+                pieces[i].material = 0;
+            }
+            if (pieces[i].tris)
+                ::operator delete((void*)pieces[i].tris);
         }
-        ::operator delete((void*)this->pieces);
+        ::operator delete((void*)pieces);
     }
-    this->active = 0;
-    return;
+    active = 0;
 }
 
 // 0x5b48c0
@@ -871,21 +855,20 @@ bool CBreakObject::Func_5b5660(CObject* o, CVector* v, float f, int a) {
 }
 
 // 0x5b58a0
-bool CBreakManager::Func_5b58a0(CObject* o, CVector* v, float f, int a) {
+bool CBreakManager::Add(CObject* o, CVector* v, float f, int a) {
+    CBreakObject* g = 0;
     int i = 0;
     unsigned char* p = &groups[0].active;
     do {
         if (*p == 0) {
-            CBreakObject* g = &groups[i];
-            if (!g)
-                return false;
-            if (g->Func_5b5660(o, v, f, a))
-                return true;
-            return false;
+            g = &groups[i];
+            break;
         }
         i++;
         p += 0x20;
     } while (i < 0x40);
+    if (g && g->Func_5b5660(o, v, f, a))
+        return true;
     return false;
 }
 

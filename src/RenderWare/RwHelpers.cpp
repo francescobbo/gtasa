@@ -153,8 +153,9 @@ void* GetFirstAtomic(void* clump) {
 // stops at the first atomic whose geometry has 2d effects
 // 0x7616c0
 RpAtomic* Get2dEffectAtomicCB_7616c0(RpAtomic* atomic, void* data) {
-    int* fx = *RWPLUGINOFFSET(int*, atomic->geometry, gC2dEffectPluginOffset);
-    if (fx && *fx) {
+    RpGeometry* g = atomic->geometry;
+    if (*RWPLUGINOFFSET(unsigned*, g, gC2dEffectPluginOffset) &&
+        **RWPLUGINOFFSET(unsigned*, g, gC2dEffectPluginOffset) > 0) {
         *(void**)data = atomic;
         return 0;
     }
@@ -271,14 +272,14 @@ void* GetAnimHierarchyFromClump(void* clump) {
 }
 // copies bone matrix [index] of the skin in eax at entry to dst (the original reads eax as found at entry)
 // 0x7619c0
-void Func_7619c0(void* dst, int index) {
+void CopySkinToBoneMatrix(void* dst, int index) {
     void* skin;
     __asm { mov skin, eax }
     memcpy(dst, RpSkinGetSkinToBoneMatrices((RpSkin*)skin) + index, 0x40);
 }
 // the same matrix, inverted into dst
 // 0x7619f0
-void Func_7619f0(void* dst, int index) {
+void CopyInverseSkinToBoneMatrix(void* dst, int index) {
     void* skin;
     __asm { mov skin, eax }
     float m[16];
@@ -307,25 +308,20 @@ bool Func_761be0(RpAtomic* atomic, int filter) {
 
 // 0x761c50
 bool ReplaceGeometryMaterial_761c50(RpGeometry* geometry, void* oldMaterial, void* newMaterial) {
-    RpGeometry* bytes = geometry;
-    RpMeshHeader* mesh = bytes->mesh;
-    int remaining = mesh->numMeshes;
+    RpMeshHeader* header = geometry->mesh;
     bool replaced = false;
-    if (remaining > 0) {
-        RpMesh* entry = mesh->meshes;
-        do {
-            RpMaterial*& material = entry->material;
-            if (material == oldMaterial) {
-                RpMaterialList* list = &bytes->matList;
-                int index = _rpMaterialListFindMaterialIndex(list, material);
-                RpMaterialDestroy(material);
-                list->materials[index] = (RpMaterial*)newMaterial;
-                material = (RpMaterial*)newMaterial;
-                ++((RpMaterial*)newMaterial)->refCount;
-                replaced = true;
-            }
-            entry++;
-        } while (--remaining);
+    int n = header->numMeshes;
+    RpMesh* mesh = header->meshes;
+    for (int i = 0; i < n; i++, mesh++) {
+        if (mesh->material == oldMaterial) {
+            RpMaterialList* list = &geometry->matList;
+            int index = _rpMaterialListFindMaterialIndex(list, mesh->material);
+            RpMaterialDestroy(mesh->material);
+            list->materials[index] = (RpMaterial*)newMaterial;
+            mesh->material = (RpMaterial*)newMaterial;
+            ++((RpMaterial*)newMaterial)->refCount;
+            replaced = true;
+        }
     }
     return replaced;
 }

@@ -115,26 +115,29 @@ void CameraSize(RwCamera* cam, RwRect* rect, float viewWindow, float aspect) {
 
 
 // 0x763e50
-void Func_763e50(RwCamera* camera) {
-    if (!camera)
-        return;
-    RwCamera* data = camera;
-    RwFrame* frame = data->object.object.parent;
-    if (frame) {
-        _rwObjectHasFrameSetFrame(camera, 0);
-        RwFrameDestroy(frame);
-    }
-    RwRaster** rasters = &data->frameBuffer; // +0x60 frameBuffer, +0x64 zBuffer
-    for (int i = 0; i < 2; i++) {
-        RwRaster* raster = rasters[i];
+void DestroyCameraAndRasters(RwCamera* camera) {
+    if (camera) {
+        RwFrame* frame = camera->object.object.parent;
+        if (frame) {
+            _rwObjectHasFrameSetFrame(camera, 0);
+            RwFrameDestroy(frame);
+        }
+        RwRaster* raster = camera->frameBuffer; // +0x60
         if (raster) {
             RwRaster* parent = raster->parent;
             RwRasterDestroy(raster);
             if (parent && parent != raster)
                 RwRasterDestroy(parent);
         }
+        raster = camera->zBuffer; // +0x64
+        if (raster) {
+            RwRaster* parent = raster->parent;
+            RwRasterDestroy(raster);
+            if (parent && parent != raster)
+                RwRasterDestroy(parent);
+        }
+        RwCameraDestroy(camera);
     }
-    RwCameraDestroy(camera);
 }
 
 // Texture pools: entry 0 at 0xd13c78 makes new textures (0x764030), entries 1.. keep released

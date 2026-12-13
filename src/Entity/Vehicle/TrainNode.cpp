@@ -1,5 +1,5 @@
 // CTrainNode accessors (all functions are CTrainNode:: by mangled name; class from include/TrainNode.h).
-// Func_705640 is the only function here that does not match yet (0x705640 writes a float triple).
+// GetPosition is the only function here that does not match yet (0x705640 writes a float triple).
 #include "TrainNode.h"
 
 // 0x705580
@@ -28,12 +28,6 @@ float CTrainNode::GetDistanceFromStart() { return dist / 3.0; }
 
 
 // 0x705640
-float* CTrainNode::Func_705640(float* param_2) {
-    short sVar1 = y;
-    short sVar2 = z;
-    float fVar3 = (float)0.125;
-    *param_2 = (float)(int)x * fVar3;
-    param_2[1] = (float)(int)sVar1 * fVar3;
-    param_2[2] = (float)(int)sVar2 * fVar3;
-    return param_2;
+CVector CTrainNode::GetPosition() {
+    return CVector(x * 0.125, y * 0.125, z * 0.125);
 }

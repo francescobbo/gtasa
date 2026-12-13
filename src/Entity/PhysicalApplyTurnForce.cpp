@@ -4,4 +4,6 @@
 
 // the two vectors passed on to 0x553a40 (thiscall: this is the physical, e.g. a vehicle from 0x70b4e0)
 // 0x685fd0
-void CPhysical::Func_685fd0(CVector f, CVector point) { ApplyTurnForce(f, point); }
+void CPhysical::ApplyTurnForceAtPoint(CVector f, CVector point) {
+    ApplyTurnForce(CVector(f.x, f.y, f.z), CVector(point.x, point.y, point.z));
+}

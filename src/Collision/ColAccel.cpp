@@ -104,16 +104,13 @@ void StoreColBounds(CColDef d) {
 // the next col slot's bounds from the level cache
 // 0x5cd490
 void LoadColBounds(CColDef* d) {
-    CColAccelColBounds* r = &gColAccelColBounds[gColBoundsIndex_c510e4];
-    d->left = r->r.left;
-    d->bottom = r->r.bottom;
-    d->right = r->r.right;
-    d->minId = r->minId;
-    d->procedural = r->procedural;
-    d->top = r->r.top;
-    d->maxId = r->maxId;
-    d->interior = r->interior;
-    gColBoundsIndex_c510e4++;
+    CColAccelColBounds r = gColAccelColBounds[gColBoundsIndex_c510e4];
+    memcpy(d, &r, 4 * sizeof(float)); // the rect is copied with integer moves, as in StoreColBounds
+    d->minId = r.minId;
+    d->maxId = r.maxId;
+    d->procedural = r.procedural;
+    d->interior = r.interior;
+    ++gColBoundsIndex_c510e4;
 }
 
 FILE* FileOpenWrite(const char* name);             // 0x5488b0

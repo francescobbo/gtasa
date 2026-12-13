@@ -9,7 +9,7 @@ public:
     int Func_61ab70() const; // 0x61ab70 returns +4
     int Func_61abd0() const; // 0x61abd0 returns +0x10
     void Func_61abc0(int a0);
-    void Func_61ac90(char a0, char a1, char a2);
+    void ResetWithFlags(char a0, char a1, char a2);
     int field_0;   // +0x0
     int field_4;   // +0x4
     short field_8; // +0x8

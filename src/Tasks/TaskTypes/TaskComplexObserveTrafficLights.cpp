@@ -9,11 +9,7 @@
 char Func_4a38c0();    // 0x4a38c0
 
 // 0x653860
-CTaskComplexObserveTrafficLights::CTaskComplexObserveTrafficLights() {
-    field_c = 0;
-    field_10 = 0;
-    field_14 = 0;
-}
+CTaskComplexObserveTrafficLights::CTaskComplexObserveTrafficLights() {}
 
 // 0x653880
 int CTaskComplexObserveTrafficLights::GetTaskType() { return 224; }

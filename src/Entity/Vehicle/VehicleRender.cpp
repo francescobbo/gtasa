@@ -1,7 +1,7 @@
 #include "AEVehicleAudioEntity.h"
 // Boundary: unproven: objmap low confidence (run 0x70a21d-0x70ad60). CVehicle render, lighting and remap functions
 // (dominant class), with four fragments the objmap places in this run: CTrailer::Func_70a950, the CRideAnimData
-// and CAEVehicleAudioEntity destructors, and the free functions Func_70a810, Func_70a930, Func_70a9a0.
+// and CAEVehicleAudioEntity destructors, and the free functions UsesKartDriveAnims, Func_70a930, Func_70a9a0.
 #include "Vehicle.h"
 #include "Trailer.h"
 #include "Transmission.h"
@@ -151,8 +151,8 @@ void CVehicle::SetRemap(int a) {
 
 
 // 0x70a810
-unsigned int Func_70a810(int param_1) {
-    return gVehicleAnimGroups[param_1].flags >> 2 & 0xffffff01;
+unsigned char UsesKartDriveAnims(int group) {
+    return gVehicleAnimGroups[group].useKartDriveAnims != 0;
 }
 
 // 0x70a840
@@ -163,25 +163,7 @@ CAEVehicleAudioEntity::~CAEVehicleAudioEntity() {
 
 // 0x70a8b0
 int CVehicle::GetDirtLevel() {
-    float v = this->m_fDirtLevel;
-    long long r;
-    unsigned int cw2;
-    unsigned short cw;
-    int outv;
-    __asm {
-        fld v
-        fnstcw cw
-        movzx eax, cw
-        or eax, 0xc00
-        mov cw2, eax
-        fldcw cw2
-        fistp r
-        mov eax, dword ptr r
-        and eax, 0xf
-        mov outv, eax
-        fldcw cw
-    }
-    return outv;
+    return (unsigned)m_fDirtLevel & 15;
 }
 
 // 0x70a9a0
@@ -195,15 +177,9 @@ void Func_70a9a0() {
 // 0x70a9c0
 int CVehicle::GetRemapIndex() {
     CVehicleModelInfo* m = (CVehicleModelInfo*)gModelInfos[m_modelIndex];
-    int n = m->GetNumRemaps();
-    int i = 0;
-    if (n > 0) {
-        do {
-            if (m->m_anRemapTxds[i] == m_nPreviousRemapTxd)
-                return i;
-            i++;
-            n = m->GetNumRemaps();
-        } while (i < n);
+    for (int i = 0; i < m->GetNumRemaps(); i++) {
+        if (m->m_anRemapTxds[(short)i] == m_nPreviousRemapTxd) // (short): the inline getter takes a 16-bit index (movsx ecx,si)
+            return i;
     }
     return -1;
 }

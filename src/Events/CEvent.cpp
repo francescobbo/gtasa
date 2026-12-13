@@ -2055,11 +2055,8 @@ CTask* CEventScriptCommand::CloneScriptTask() {
 
 // 0x4b8390
 bool CEventScriptCommand::IsValid(CPed* ped) {
-    if (!ped) {
-        if (field_8 || field_4 <= GetLifeTime())
-            return true;
-        return false;
-    }
+    if (!ped)
+        return field_8 || field_4 <= GetLifeTime();
     return ped->IsAlive();
 }
 
@@ -2313,7 +2310,7 @@ int CEventStuckInAir::GetEventPriority() {
 }
 
 // 0x4b8fa0
-int CEvent::Func_4b8fa0(CPed* p) {
+int CEvent::IsValidForPed(CPed* p) {
     if (!p) {
         if (!field_8 && field_4 > GetLifeTime())
             return 0;
@@ -2557,7 +2554,8 @@ bool CEventFireNearby::TakesPriorityOver(CEvent* other) { return true; }
 
 // 0x4ba1d0
 bool CEventVehicleHitAndRun::IsCriminalEvent() {
-    if (m_vehicle->m_driver && m_vehicle->m_driver->IsPlayer())
+    CVehicle* vehicle = m_vehicle;
+    if (m_vehicle->m_driver && vehicle->m_driver->IsPlayer())
         return true;
     return false;
 }
@@ -3073,7 +3071,7 @@ void CEventDamage::ComputeDeathAnim(CPed* ped, int a) {
         }
     }
     cc = ev->m_ucDirection;
-    if (cc == 0 && iv7 && ((CTaskSimpleFight*)iv7)->Func_4b3510() && ((CTaskSimpleFight*)iv7)->m_nComboSet > 3 &&
+    if (cc == 0 && iv7 && ((CTaskSimpleFight*)iv7)->IsComboSet() && ((CTaskSimpleFight*)iv7)->m_nComboSet > 3 &&
         ((CTaskSimpleFight*)iv7)->combo_move < 3) {
         ev->m_nAnimGroup = ((CTaskSimpleFight*)iv7)->GetComboAnimGroup();
         ev->m_fAnimBlend = 16.0f;
@@ -3304,7 +3302,7 @@ L_bdcd:
             tabv = gMeleeCombos[idx].flags;
         }
         if (ev->m_bFallDown && (cc != 0 || c == 0 ||
-                             ((tabv & (0x10u << (c->combo_move & 0x1f))) == 0 && !c->Func_4b3540()))) {
+                             ((tabv & (0x10u << (c->combo_move & 0x1f))) == 0 && !c->IsHitComboSet()))) {
             local7 = true;
             goto L_c28d;
         }
@@ -3315,7 +3313,7 @@ L_bdcd:
             ev->m_nAnimGroup = c->GetComboAnimGroup();
             ev->m_fAnimBlend = 16.0f;
             ev->m_nAnimID = (int)c->combo_move + 0xdb;
-            if (c->Func_4b3510())
+            if (c->IsComboSet())
                 ev->m_bFallDown = 1;
             goto L_c28d;
         }

@@ -63,9 +63,9 @@ void CTaskSimpleIKChain::StartBlendOut(int time) {
     if (!m_IsBlendingOut) {
         if (m_Duration == -1)
             m_Duration = 0;
-        int end = gTimeMs + time;
-        m_IsBlendingOut = 1;
+        int end = time + gTimeMs;
         m_EndTime = end;
+        m_IsBlendingOut = 1;
     }
 }
 
@@ -186,9 +186,8 @@ bool CTaskSimpleIKLookAt::CreateIKChain(CPed* ped) {
 CEntity* CTaskSimpleIKChain::GetTargetEntity() { return m_TargetEntity; }
 
 // 0x656580
-CVector* CTaskSimpleIKChain::GetTargetVector(CVector* p0) {
-    *p0 = m_OffsetPos;
-    return p0;
+CVector CTaskSimpleIKChain::GetTargetVector() {
+    return m_OffsetPos;
 }
 
 

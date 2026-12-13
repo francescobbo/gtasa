@@ -175,21 +175,37 @@ void PtrNodeDoubleFree(CPtrNodeDouble* p) {
     gPtrNodeDoublePool->Delete(p);
 }
 
+// The nodes' inline Remove(list) (Android: CPtrNodeSingleLink::Remove, CPtrNodeDoubleLink::Remove, PtrList.h).
+static inline void RemoveSingle_567(CPtrNode* self, CPtrList& list) {
+    if (list.head == self)
+        list.head = self->next;
+    else {
+        for (CPtrNode* prev = list.head; prev; prev = prev->next) {
+            if (prev->next == self) {
+                prev->next = self->next;
+                break;
+            }
+        }
+    }
+}
+static inline void RemoveDouble_567(CPtrNodeDouble* self, CPtrListDouble& list) {
+    if (list.first == self)
+        list.first = self->next;
+    if (self->prev)
+        self->prev->next = self->next;
+    if (self->next)
+        self->next->prev = self->prev;
+}
+
 // unlinks and frees every node
 // 0x567ec0
 void CPtrList::Flush() {
-    for (CPtrNode* n = head; n;) {
-        CPtrNode* next = n->next;
-        if (head == n)
-            head = next;
-        else
-            for (CPtrNode* p = head; p; p = p->next)
-                if (p->next == n) {
-                    p->next = next;
-                    break;
-                }
-        gPtrNodeSinglePool->Delete(n);
-        n = next;
+    CPtrNode* n = head;
+    while (n) {
+        CPtrNode* old = n;
+        n = n->next;
+        RemoveSingle_567(old, *this);
+        gPtrNodeSinglePool->Delete(old);
     }
 }
 
@@ -198,15 +214,10 @@ void CPtrList::Flush() {
 void CPtrListDouble::Flush() {
     CPtrNodeDouble* n = first;
     while (n) {
-        CPtrNodeDouble* next = n->next;
-        if (first == n)
-            first = next;
-        if (n->prev)
-            n->prev->next = n->next;
-        if (n->next)
-            n->next->prev = n->prev;
-        gPtrNodeDoublePool->Delete(n);
-        n = next;
+        CPtrNodeDouble* old = n;
+        n = n->next;
+        RemoveDouble_567(old, *this);
+        gPtrNodeDoublePool->Delete(old);
     }
 }
 
@@ -226,7 +237,7 @@ bool CRect::OverlapsWith(CRect* p0) {
 float g_c018e0 = g_9400fc * 10.0; // 0xc018e0
 
 // 0x567c30
-void CPtrNode::Func_567c30(CPtrNode** head) {
+void CPtrNode::UnlinkFromList(CPtrNode** head) {
     if (*head == this) {
         *head = this->next;
         return;

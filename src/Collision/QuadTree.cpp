@@ -8,7 +8,6 @@
 #include "Placeable.h"
 #include "Pool.h"
 #include <stdio.h>
-#include <new>
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
@@ -23,12 +22,20 @@ CQuadTreePool* gQuadTreePool; // 0xc019b0
 
 // 0x568100
 int CQuadTreeNode::FindSector(float* pos) {
+    float centreX = (float)((rect.right + rect.left) * 0.5);
+    float centreY = (float)((rect.top + rect.bottom) * 0.5);
+    bool bTop;
+    int child = -1;
     if (depth == 0)
-        return -1;
-    float midY = (float)((rect.top + rect.bottom) * 0.5);
-    if (pos[0] < (float)((rect.right + rect.left) * 0.5))
-        return midY <= pos[1] ? 0 : 2;
-    return pos[1] < midY ? 3 : 1;
+        return child;
+    if (pos[1] < centreY)
+        bTop = false;
+    else
+        bTop = true;
+    if (pos[0] < centreX)
+        return bTop ? 0 : 2;
+    else
+        return bTop ? 1 : 3;
 }
 
 // the quad tree node pool (400 nodes, gQuadTreePool 0xc019b0); its flag accessors, as in the other pools
@@ -106,21 +113,19 @@ void CQuadTreeNode::GetAllMatching(const CRect& r, CPtrList* out) {
 // every item down the path of nodes containing pos, pushed onto *out
 // 0x568440
 void CQuadTreeNode::GetAllMatchingPos(float* pos, CPtrList* out) {
-    CQuadTreeNode* q = this;
-    int s;
-    do {
-        for (CPtrNode* l = q->items.head; l; l = l->next) {
-            void* item = l->item;
-            CPtrNode* n = PtrNodeSingleAlloc(8);
-            if (n)
-                n->item = item;
-            else
-                n = 0;
-            n->next = out->head;
-            out->head = n;
-        }
-        s = q->FindSector(pos);
-    } while (s != -1 && (q = q->children[s]) != 0);
+    for (CPtrNode* l = items.head; l; l = l->next) {
+        void* item = l->item;
+        CPtrNode* n = PtrNodeSingleAlloc(8);
+        if (n)
+            n->item = item;
+        else
+            n = 0;
+        n->next = out->head;
+        out->head = n;
+    }
+    int s = FindSector(pos);
+    if (s != -1 && children[s])
+        children[s]->GetAllMatchingPos(pos, out);
 }
 
 // 0x5684b0
@@ -192,8 +197,10 @@ void CQuadTreeNode::DeleteItem(void* item) {
 
 // 0x5686f0
 CQuadTreePool::CQuadTreePool(int n, const char*) {
-    objects = (CQuadTreeNode*)operator new(n * sizeof(CQuadTreeNode));
-    flags = (PoolFlags*)operator new(n);
+    // Reserve slots without constructing the nodes. Each node is constructed on allocation.
+    typedef unsigned char Slot[sizeof(CQuadTreeNode)];
+    objects = reinterpret_cast<CQuadTreeNode*>(new Slot[n]);
+    flags = new PoolFlags[n];
     ownsArrays = true;
     size = n;
     firstFree = -1;
@@ -221,11 +228,7 @@ void* CQuadTreeNode::operator new(size_t) { return gQuadTreePool->New(); }
 // frees the slot: flag bit 7 set, firstFree moves back if this slot is earlier
 // 0x568870 target: ??3CQuadTreeNode@@SAXPAX@Z
 void CQuadTreeNode::operator delete(void* p) {
-    CQuadTreePool* pool = gQuadTreePool;
-    int i = (CQuadTreeNode*)p - pool->objects; // the slots are 0x28 bytes (CQuadTreeNode_size_check)
-    pool->flags[i].free = 1;
-    if (i < pool->firstFree)
-        pool->firstFree = i;
+    gQuadTreePool->Delete((CQuadTreeNode*)p);
 }
 
 // leaves keep the items; inner nodes pass them to every child sector the rect touches

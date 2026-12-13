@@ -2256,7 +2256,7 @@ void Func_57ca50() {
 
 // walks a list and the lists of its items (does nothing)
 // 0x57cb60
-void Func_57cb60(CPtrNode** list) {
+void WalkNodePairs(CPtrNode** list) {
     CPtrNode* n = *list;
     while (n) {
         CPtrNode* nx = n->next;
@@ -2268,7 +2268,7 @@ void Func_57cb60(CPtrNode** list) {
 
 // counts the list's entities (new scan code) per model index into counts
 // 0x57cb90
-void Func_57cb90(CPtrNode** list, int* counts) {
+void CountModelsInList(CPtrNode** list, int* counts) {
     CPtrNode* n = *list;
     if (n) {
         unsigned short code = gScanCode;

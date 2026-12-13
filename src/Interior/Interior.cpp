@@ -508,9 +508,7 @@ void Interior_c::AddPickups() {
 }
 
 // 0x5a7770
-Interior_c::Interior_c() {
-    field_3ec = -1;
-} // field_3f0 = -1 (word): the CNodeAddress ctor
+Interior_c::Interior_c() {} // field_3ec and field_3f0: the CNodeAddress ctors store 0xffff in their areas
 
 // 0x5a77d0
 void Interior_c::Exit() {
@@ -1192,7 +1190,7 @@ void Interior_c::Init(C2dEffectInterior* p) {
 }
 
 // 0x5a95f0
-unsigned char Interior_c::GetBoundingBox(FurnitureItem* r, CVector* corners) {
+bool Interior_c::GetBoundingBox(FurnitureItem* r, CVector* corners) {
     unsigned char cVar1 = this->m_box->m_type;
     if (cVar1 != 0 && cVar1 != 1 && cVar1 != 6) return 0;
     int local_18 = (unsigned short)r->field_c, local_10 = (unsigned short)r->field_e;

@@ -345,13 +345,15 @@ void Func_5bc0e0(int model, CClothes* desc, CClothesPrev* old, int a3) {
 
 // the clothes description of ped (+0x480 player data, its +4) gets the current fat and muscle stats
 // 0x5bc170
-void Func_5bc170(CPed* p, int model) {
+void RebuildClothesFromStats(CPed* p, int model) {
     CPlayerPedData* pd = p->m_playerData;
     float f = Func_56f540(21);
-    pd->m_pPedClothesDesc->field_70 = f;
+    auto fatDesc = pd->m_pPedClothesDesc;
+    fatDesc->field_70 = f;
     pd = p->m_playerData;
     f = Func_56f540(23);
-    pd->m_pPedClothesDesc->field_74 = f;
+    auto muscleDesc = pd->m_pPedClothesDesc;
+    muscleDesc->field_74 = f;
     Func_5bc0e0(model, p->m_playerData->m_pPedClothesDesc, 0, 1);
 }
 
@@ -474,7 +476,7 @@ extern int gPlayerImg;                                              // 0xc49938
 int gNextClothesTxd_c4ed24; // 0xc4ed24 (cycles 0-3)
 // requests the clothes model key.DFF of model id from the player image, with its flags 0x200 set
 // 0x5bc920
-void Func_5bc920(int id, unsigned key) {
+void RequestClothingModel(int id, unsigned key) {
     int first = id;
     gModelInfos[first]->m_nFlags |= 0x200;
     int offset;
@@ -679,9 +681,10 @@ void Func_5bcf10(int n) {
 
 // atomic callback: data = {name, found}; stops at the atomic whose frame is named name
 // 0x5bcf40
-RpAtomic* Func_5bcf40(RpAtomic* atomic, void* dataArg) {
+RpAtomic* FindAtomicByFrameNameCB(RpAtomic* atomic, void* dataArg) {
     void** data = (void**)dataArg; // data[0]: the name (char*), data[1]: the found atomic
-    if (!_stricmp((const char*)data[0], GetFrameNodeName(atomic->parent))) {
+    auto frame = atomic->parent;
+    if (!_stricmp((const char*)data[0], GetFrameNodeName(frame))) {
         data[1] = atomic;
         return 0;
     }
@@ -693,7 +696,7 @@ char* Func_5bcf80(void* clump, const char* name) {
     char* data[2];
     data[1] = 0;
     data[0] = (char*)name;
-    RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)Func_5bcf40, data);
+    RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)FindAtomicByFrameNameCB, data);
     return data[1];
 }
 
@@ -704,7 +707,7 @@ void Func_5bd020(void* clump, int i) {
     const char* data[2];
     data[1] = 0;
     data[0] = "normal";
-    RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)Func_5bcf40, data);
+    RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)FindAtomicByFrameNameCB, data);
     RpHAnimHierarchy* h = RpSkinAtomicGetHAnimHierarchy((const RpAtomic *)((void*)data[1]));
     int n = 0;
     if (h->numNodes > 0) {
@@ -754,15 +757,15 @@ RpGeometry* Func_5bd0b0(void* clump, const char* a, const char* b, const char* c
     const char* data[2];
     data[1] = 0;
     data[0] = a;
-    RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)Func_5bcf40, data);
+    RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)FindAtomicByFrameNameCB, data);
     atomic[0] = (char*)data[1];
     data[1] = 0;
     data[0] = b;
-    RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)Func_5bcf40, data);
+    RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)FindAtomicByFrameNameCB, data);
     atomic[1] = (char*)data[1];
     data[1] = 0;
     data[0] = c;
-    RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)Func_5bcf40, data);
+    RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)FindAtomicByFrameNameCB, data);
     atomic[2] = (char*)data[1];
     for (int i = 0; i < 3; i++) {
         RpGeometry* g = ((RpAtomic*)atomic[i])->geometry;
@@ -1545,15 +1548,19 @@ void* Func_5bf730(void* clump, void* txd, CClothes* desc, CClothesPrev* old, int
 }
 
 // 0x5bb710
-bool CClothes::Func_5bb710() {
-    if (((((this->field_0[14] == 0) && (this->field_0[15] == 0)) &&
-          (this->field_0[16] == 0)) &&
-         (this->field_0[17] == 0 && (this->field_0[18] == 0))) &&
-        (this->field_0[19] == 0 &&
-          (this->field_0[20] == 0 && (this->field_0[21] == 0)))) {
-        return this->field_0[22] != 0;
-    }
-    return true;
+bool CClothes::HasVisibleTattoo() {
+    // Nine tattoo texture keys, as in gta-reversed CPedClothesDesc::HasVisibleTattoo.
+    // Nine separate tests, not a loop (a single || expression gives another tail).
+    if (field_0[14]) return true;
+    if (field_0[15]) return true;
+    if (field_0[16]) return true;
+    if (field_0[17]) return true;
+    if (field_0[18]) return true;
+    if (field_0[19]) return true;
+    if (field_0[20]) return true;
+    if (field_0[21]) return true;
+    if (field_0[22]) return true;
+    return false;
 }
 
 // 0x5bcfb0

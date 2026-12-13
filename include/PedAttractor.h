@@ -31,7 +31,7 @@ public:
     float ComputeDeltaHeading();                                  // 0x605b70 rand() in [-field_58, field_58] (gta-reversed, by behaviour)
     bool IsRegisteredWithPed(class CPed* ped);                    // 0x606980 ped is in +0xc or the queue (+0x1c) (gta-reversed, by behaviour)
     int GetQueueSize();                                           // 0x606950 queue (+0x1c) size
-    int Func_606bd0(class CPed* ped);                     // 0x606bd0 ped's index in the queue (+0x1c), -1
+    int GetPedQueueIndex(class CPed* ped);                     // 0x606bd0 ped's index in the queue (+0x1c), -1
     class CPed* GetHeadOfQueue();                            // 0x606c10 the queue's head (+0x1c), 0 when empty (gta-reversed, by behaviour)
     void AbortPedTasks();                                   // 0x606c50 clears every +0x2c entry (deletes its task) (gta-reversed, by behaviour)
     bool Func_60ace0(class CPed* ped);                    // 0x60ace0 the ped joins the queue (+0x1c) and uses the attractor

@@ -232,7 +232,7 @@ bool LoadClumpFromStream_547360(void* s, int id) {
 }
 
 // 0x5474a0
-char Func_5474a0(void* stream, int model) {
+char StartLoadClumpFile(void* stream, int model) {
     char type = gModelInfos[model]->GetModelType();
     if (RwStreamFindChunk((RwStream *)stream, 0x10, 0, 0)) {
         if (type == 6)
@@ -247,11 +247,11 @@ char Func_5474a0(void* stream, int model) {
 
 // 0x547500
 bool FinishLoadClumpFile(void* stream, int model) {
-    char type = gModelInfos[model]->GetModelType();
-    if (type == 6)
+    bool isVehicle = gModelInfos[model]->GetModelType() == 6;
+    if (isVehicle)
         UseVehicleTextures();
     char* clump = (char*)Func_761120(stream);
-    if (type == 6)
+    if (isVehicle)
         StopVehicleTextures();
     if (clump) {
         ((CClumpModelInfo*)gModelInfos[model])->SetClump((RpClump*)clump);
@@ -278,17 +278,17 @@ void LoadCollisionBounds_547560(const float* src, CColModel* m) {
 // number of shadow vertices: the largest index in the shadow faces, plus one
 // 0x5475b0
 unsigned CColData::CountShadowVertices() {
-    int n = m_nNumShadowTriangles;
-    unsigned m = 0;
-    if (!n)
-        return 0;
-    const unsigned short* f = (const unsigned short*)m_pShadowTriangles;
-    for (; n > 0; n--, f += 4) {
-        if (m < f[0]) m = f[0];
-        if (m < f[1]) m = f[1];
-        if (m < f[2]) m = f[2];
+    unsigned highest = 0;
+    if (m_nNumShadowTriangles) {
+        for (int i = 0; i < m_nNumShadowTriangles; ++i) {
+            const CColTriangle* t = &((const CColTriangle*)m_pShadowTriangles)[i];
+            if (t->m_vertices[0] > highest) highest = t->m_vertices[0];
+            if (t->m_vertices[1] > highest) highest = t->m_vertices[1];
+            if (t->m_vertices[2] > highest) highest = t->m_vertices[2];
+        }
+        ++highest;
     }
-    return m + 1;
+    return highest;
 }
 
 // 0x5475f0

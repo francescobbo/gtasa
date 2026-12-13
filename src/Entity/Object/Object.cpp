@@ -858,7 +858,7 @@ void CObject::TakeDamage(float damage, void* colPoint, void* normal, CEntity* by
                 v.x = d->breakVelocity[0];
                 v.y = d->breakVelocity[1];
                 v.z = d->breakVelocity[2];
-                gBreakMgr_5b5110.Func_5b58a0(this, &v, d->breakVelocityRand,
+                gBreakMgr_5b5110.Add(this, &v, d->breakVelocityRand,
                                              dm > 150.0 * d->smashMultiplier);
                 m_flags &= ~0x81;
                 if (!IsStaticOrWaitingForCollision())
@@ -1049,7 +1049,7 @@ void CObject::ObjectFireDamage(float damage, CEntity* creator) {
                 v.x = d->breakVelocity[0];
                 v.y = d->breakVelocity[1];
                 v.z = d->breakVelocity[2];
-                gBreakMgr_5b5110.Func_5b58a0(this, &v, d->breakVelocityRand, 1);
+                gBreakMgr_5b5110.Add(this, &v, d->breakVelocityRand, 1);
                 m_flags &= ~0x81;
                 if (!(m_flags & 4) && !(m_flags & 0x40000))
                     RemoveFromMovingList();

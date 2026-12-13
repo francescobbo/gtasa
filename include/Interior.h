@@ -62,7 +62,7 @@ public:
     bool FindEmptyTiles(int param_1, int param_2, int* param_3, int* param_4);                                                                                  // 0x5a70f0
     unsigned int AddInteriorInfo(unsigned char, float, float, int, CEntity*);                                                                                // 0x5a7330
     int IsPtInside(CVector*, float, float, float);                                                                                                            // 0x5a6860 point inside the box
-    unsigned char GetBoundingBox(FurnitureItem* r, CVector* corners);                                                                                                           // 0x5a95f0 the world corners of the cells a record covers
+    bool GetBoundingBox(FurnitureItem* r, CVector* corners);                                                                                                                    // 0x5a95f0 the world corners of the cells a record covers
     unsigned int Office_PlaceDesk(int, float, float, unsigned int, unsigned int, int);                                                                            // 0x5af3d0
     unsigned int IsVisible();                                                                                                                              // 0x5a8200
     unsigned int Office_PlaceDeskQuad(unsigned int param_2, int param_3, float param_4, int param_5);                                                                 // 0x5afb50
@@ -94,8 +94,7 @@ public:
     char pad_58[0x4];
     CList m_list; // +0x5c
     char m_tiles[0x384]; // +0x68 30 x 30 tile grid, index x * 30 + y
-    short field_3ec;     // +0x3ec -1 in the ctor
-    char pad_3ee[0x2];
+    CNodeAddress field_3ec; // +0x3ec a path node address: its ctor stores 0xffff in the area before field_3f0's does (0x5a7770); InteriorGroup.cpp copies a whole address into it
     CNodeAddress field_3f0; // +0x3f0 a path node address: the ctor stores -1 in its area (word), 0x6a1cfa (CreateFirstSubTask) copies it whole
     CVector m_outsidePos; // +0x3f4 the outside node's position (SetupPaths pass 2: three floats)
     CVector m_position; // +0x400 (gta-reversed name; by use: the x / y compared with the camera in 0x5a74b0)

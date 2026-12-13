@@ -202,7 +202,7 @@ bool SetProcObjFlag(CBaseModelInfo* mi) {
 
 
 // 0x5f7210
-int Func_5f7210(CPlantLocTri* obj) {
+int IsPlantTriangleVisible(CPlantLocTri* obj) {
     float radius = obj->m_radius;
     if (gCamera.IsSphereVisibleM((CVector*)&obj->field_0[9], radius, &gCamera.field_a4c) != 0)
         return 1;

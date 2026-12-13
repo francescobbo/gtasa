@@ -5,7 +5,6 @@ class CPed;
 class CHandObject : public CObject { // vtable 0x8b1d5c
 public:
     CHandObject(int model, CPed* ped, char left); // 0x5b5d60
-    ~CHandObject() {}
     void ProcessControl();
     void PreRender();
     void Render();

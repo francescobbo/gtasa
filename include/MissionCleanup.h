@@ -5,13 +5,15 @@
 class CMissionCleanup {
 public:
     struct Entry {
-        Entry() { // the static initializer 0x899620 runs this inline ctor over the 75 entries
-            type = 0;
-            handle = 0;
-        }
         char type;
         int handle;
     } e[0x4b]; // +0x0 (type, handle) of every entity a mission registered
+    CMissionCleanup() { // 0x899620 clears all entries, leaving count in zero-initialized storage
+        for (unsigned short i = 0; i < 75; i++) {
+            e[i].type = 0;
+            e[i].handle = 0;
+        }
+    }
     unsigned char count; // +0x258 number of used entries (0x468700 / 0x46a570)
     void CheckCollisionLoaded();        // 0x46a3a0 (Scripts/RunningScript.cpp)
     void Process();                   // 0x46d390  (from PlacedSlotParams.cpp)

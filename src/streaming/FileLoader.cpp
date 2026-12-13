@@ -613,7 +613,7 @@ void LoadCollisionFile_5cf4d0(const char* file, int slot) {
     FileClose(f);
 }
 
-void GetModelId_4cfa50(const char* name, unsigned short* id); // 0x4cfa50 (out: a 16-bit model id)
+CBaseModelInfo* GetModelId_4cfa50(const char* name, unsigned short* id); // 0x4cfa50 (out: a 16-bit model id)
 unsigned short gModelId_93fe88 = 65535;                       // 0x93fe88
 unsigned short gModelId_93fe8c = 65535;                       // 0x93fe8c
 unsigned short gModelId_93fe94 = 65535;                       // 0x93fe94

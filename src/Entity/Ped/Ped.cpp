@@ -438,7 +438,7 @@ done:
     m_nWeaponGunflashAlphaMP2 = 0;
 }
 
-int Func_777250(int weaponType);         // 0x777250 the stat of the weapon type
+int GetSkillStatIndex(int weaponType);         // 0x777250 the stat of the weapon type
 float Func_56f540(unsigned short a0); // 0x56f540 stat value
 // skill 0..2 from the player's stat against the weapon infos' thresholds (+0x34 of skills 2 and 1);
 // others: 3 for pistols of ped type 6, else +0x72c; 1 outside types 22..32
@@ -477,7 +477,7 @@ unsigned char CPed::GetWeaponSkill(int type) {
     if ((unsigned)(type - 0x16) <= 10) {
         int pedType = m_pedType;
         if (pedType == 0 || pedType == 1) {
-            int stat = Func_777250(type);
+            int stat = GetSkillStatIndex(type);
             int w = GetWeaponInfo_7771e0(type, 2)->m_nReqStatLevel;
             if (Func_56f540((unsigned short)stat) >= w)
                 return 2;
@@ -695,12 +695,12 @@ bool CPed::TurnBody() {
 
 // 0x600030
 bool CPed::IsPointerValid() {
-    int idx = gPedPool->GetIndex(this);
-    int handle = (int)gPedPool->GetFlagsByte(idx) + idx * 0x100;
-    bool ok = (unsigned)(handle >> 8) <= 0x8b;
-    if (ok && (this->m_pCollisionList.first != 0 || (CEntity*)this == (CEntity*)FindPlayerPed(-1)))
-        return true;
-    return false;
+    int index = gPedPool->GetRef(this) >> 8;
+    if (index < 0 || index >= 140)
+        return false;
+    if (m_pCollisionList.first == 0 && this != FindPlayerPed(-1))
+        return false;
+    return true;
 }
 
 // the ped pool's next free slot after the last one (wrapping once), marked used with a new generation
@@ -2845,17 +2845,16 @@ void CPed::Func_604fc0() {
 }
 
 // 0x6016a0
-void CPed::Func_6016a0() {
+void CPed::ResetPedStateAndMovement() {
     int flags = m_nPedFlags;
     if ((flags & 1536) || m_pedState == 54 || m_pedState == 55 || m_pedState == 63) {
         if (m_pedState != 55)
             return;
     }
-    flags |= 8192;
-    m_nSecondPedFlags &= 0x7fffffef;
     m_pedState = 0;
     m_nMoveState = 0;
-    m_nPedFlags = flags;
+    m_nPedFlags = flags | 8192;
+    m_nSecondPedFlags &= 0x7fffffef;
     m_ignoredCollisionEntity = 0;
 }
 

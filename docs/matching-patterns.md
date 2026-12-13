@@ -657,9 +657,9 @@ shows the volatile vehicle-type read makes both live together. See also
   not an out parameter.
 - **Float→byte conversion:** `(unsigned char)(x * 255.0)` stored through an `unsigned char*` gives an inline
   fistp; an `int : 8` bitfield store calls `_ftol2`.
-- Still unsolved, so skip them: register allocation swaps; `mov eax,1 / xor eax,eax` tails with three epilogues;
-  vptr stores in the middle of a ctor (probably an inlined base ctor); u16 down-counting loops
-  (`add eax,0xffff; mov cx,ax`).
+- Solved later (see "Small-function retry round 3"): `mov eax,1 / xor eax,eax` tails with three epilogues
+  (a `bool` function ending in `return a && b;`), and u16 decrements (`add word,0xffff` = `--` on an `unsigned short`).
+  Still open: plain register swaps; vptr stores in the middle of a ctor (probably an inlined base ctor).
 
 ## Register swaps: what flipped which register (from git history, 2026-11-29)
 
@@ -1616,3 +1616,108 @@ two ranges are within 3 priority points, list the block's candidates
 (`passes[].blocks[].P` and the `terms` with a cost in `rsnap.json`) and look for a
 constant that should not be shared. A named call result (`bool b = f()`) adds a
 candidate to a block for free; a named load compared with a constant does not.
+
+## Small loops and inlined helpers (2026-12-13)
+
+- When a loop clears two fields per entry, check which field the original
+  uses as the pointer base. An indexed loop with an `unsigned short` counter
+  gives MSVC the second field as its base in the mission cleanup initializer
+  (0x899620) and the message loops (0x6cb810, 0x6cb870, 0x6cc7a0, 0x6cc7e0).
+  The compiler still emits a pointer and a countdown. A source pointer loop
+  based on the first field changes the displacements.
+- In CDecision (0x61c830 and 0x6205d0), clearing each small array with
+  `memset` makes MSVC share a zero register at the right point in the loop.
+  This also avoids casting the byte arrays to wider, potentially aliased types.
+- If an inlined switch with several allocations differs only in the exception
+  state stored at `[ebp-4]`, check both the order of the calls in the caller
+  and the order of cases in the helper. At 0x664fb0 the finished path comes
+  first and the steering wheel allocation is the second case in CreateSubTask.
+- MSVC can choose argument registers for a static function based on its
+  body. In RasterRender_4d4ee0 a common result returned after the switch
+  recovered all three callback wrappers at 0x4d4fa0, 0x4d4fc0 and 0x4d4fe0.
+
+## Small-function retry round 3 (2026-12-13, 186 of 201 matched)
+
+Check these before variants. Each one fixed several functions that two earlier rounds had left.
+
+**Read past the listed size.** `./match` compares the size in `build/functions.tsv`. A branch to an address after
+the listed end means the function is longer: 0x4a3130 (87 -> 92), 0x68cf60 (93 -> 189), 0x4b9910 (82 -> 181),
+0x732560 (95 -> 1039), 0x732ff0 (69 -> 2232). An "exception handling differs" note was often an inlined callee.
+
+**Return type and signature**
+- `mov eax,1` / `xor eax,eax` tails plus one `xor al,al` tail: the function returns `bool` and ends in
+  `return a && b;`; an early `return false;` gives the `al` tail (0x4a3130, 0x4b9f80).
+- `test; setne al`: `if (a & b) return true; return false;`. `return (a & b) != 0;` gives `neg/sbb/neg` (0x4b3510).
+- `mov eax,[m]; lea edx,[eax+1]; mov [m],edx` in a "void" function: it returns the old value (`return count++;`) (0x4b0300).
+- By-value `CVector` return, not an out pointer: the loads of the source come before the first store (the return
+  slot does not alias). Same ABI. `return CVector(a * k, b * k, c * k);` (0x458d50, 0x705640, 0x421bd0, 0x693180).
+  Check matched callers first: a by-value call changes symbol order in the caller. `CPlaceable::GetForward`
+  (0x41dbf0) matches by value, but then 0x6b2610 loses one x87 operand order, so it stays an out pointer.
+  In a caller, the result used through `eax` is a temporary bound to an inline function's reference parameter or a
+  `const CVector&` local; a named `CVector` copy reads the frame slot.
+- By-value `CVector` parameter passed to an inline `const CVector&` setter: `fld; fst [local]` copies before the
+  branch; the caller fills the argument slots with integer moves (0x707480, 0x7074e0).
+- A `static` function can take an argument in a register (`movzx eax,al` at entry, or `esi`): declare it `static`
+  (0x732560, 0x732ff0, 0x4d55a0). A PREFIX result afterwards can mean a missed next function (0x4d55f0).
+- An unset local returned on one path sits in a dead argument slot: `int id;` with no initialiser, `// sic`
+  (0x4a09d0, 0x5ae050). Next to `cmp byte [ebp+N],0` it also shows the parameter is `bool` (0x6ccf90).
+
+**Inline helpers (the Android source usually has them)**
+- `setbe al; test al,al` after a timer compare: inline `bool CTaskTimer::IsOutOfTime()` (include/tasks/TaskTimer.h).
+  The open-coded compare folds to one `jcc` (0x494140, 0x422240, 0x65a620, 0x6937d0, 0x6cab20).
+- `sub eax,[start]; sub [length],eax` with the flag store first: `reset = true; const unsigned& e = now - start;
+  length -= e;`. A plain local becomes `add [length], start - now` (0x65e840, 0x691e70, 0x692d80, 0x691e10).
+- `push arg; lea ecx,[ecx+4]` before a member call: an inline accessor on the owner
+  (`GetIntelligence()->GetTaskManager()->...`). Direct member access gives `add ecx,4` (0x6848f0, 0x63f5d0).
+- `mov ecx,[flags]; shr ecx,9; test cl,1`: an inline `bool` getter with `(flags >> 9) & 1`. In place it folds to
+  `test dword,0x200` (0x6758b0, 0x675900). For a byte: `bool b = (f >> 3) & 1;` (0x63a180, 0x4db7a0).
+- Pool loops: `T* d = pool->GetAt(i); if (d && ...)` on the global, no pool local. The inlined `GetAt` ternary gives
+  the unused `push ecx` slot and the reload of the pool pointer (0x404ba0, 0x405210, 0x405810, 0x41bbb0, 0x41bc10).
+  `delete pool` with an inline dtor that calls `Flush` gives the unused `push edi` (0x766640, 0x4a3000).
+- List flush: `old = n; n = n->next; old->Remove(list); delete old;` with the unlink inlined (0x546eb0, 0x567ec0, 0x567f20).
+- List walk: no named object local; repeat the link-to-object conversion, `while ((l = l->next) != 0)` (0x4e08b0).
+- Position per component: `Pos(e)->x, Pos(e)->y` (two `lea` after one null test), not one pointer local (0x680500, 0x424ea0).
+- Float `Min(a, b)` as an inline helper is not the ternary in place (0x5fb600).
+
+**Switches and block order**
+- Null-folding switch: `T* next = 0; switch (..) { case A: next = ..; break; } return next;`, one assignment per
+  case, keeps `xor edi,edi` (0x668aa0, 0x669050, 0x682a50, 0x684510, 0x65a490, 0x6178d0, 0x4d6190).
+- EH state at `[ebp-4]` = allocations per inlined factory call * call index + case index: it gives the call order (0x664ed0).
+- A jump table whose cases load two constants then store through out pointers: `col = K; row = K2; break;` per case
+  and the stores after the switch (0x732560).
+- `test p; jne; push p; jmp; push 0` for an argument: `if (!p) F(0); else F(p->x);`, not a ternary
+  (0x757ee0, 0x5f48a0, 0x757690).
+- Separate `if (!F()) return false;` statements, not one `&&` chain (0x5d7580). Nine `if (x[n]) return true;` lines,
+  not a loop (0x5bb710). Two written blocks, not a 2-iteration loop (0x763e50).
+- Tail recursion is a source shape: a loop that jumps to the top with `this` or the arguments replaced is
+  `return F(...);` as the last statement (0x57c160, 0x4cebb0, 0x568440).
+- Top-tested search loop with a `jmp` back: `while (!found && i < N) { if (hit) found = true; else i++; }` (0x476130).
+- Single-entry loop: `do { if (hit) { ..; return; } i++; t++; } while (i < 1);` (0x4505c0).
+
+**Loops and counters**
+- An `unsigned short` / `short` / `unsigned char` counter stops unrolling and gives pointer + countdown
+  (0x479fe0, 0x5d7ce0, 0x468a80, 0x45f4a0, 0x46f930). `unsigned int` against `int` swaps two init instructions (0x617520).
+- `mov eax,0xffff; add word [g],ax` = `--g` on an `unsigned short` (0x4990c0).
+- `arr[i].field` at each use against a pointer/reference local: both directions occur. Repeated indexing keeps
+  separate byte stores (0x5d4ad0, 0x74ed20); a pointer local taken inside the loop gives the cursor
+  (0x625070, 0x5475b0, 0x5fa550, 0x450d00).
+- Read a field twice (`if (t[n] != -1) F(t[n] + K)`) when the original has `cmp [mem]` then a load (0x5a1e70, 0x5b3880).
+- A bare counting loop with a dead pointer increment is a search loop whose effect folded away (0x4d2e50, `// sic`).
+
+**Globals**
+- `mov al,[g]; test al,al` on every read of a bool global: it is `volatile` (0x59cba0, 0x59cbf0, 0x779220).
+- A global load that the original does before a store through a pointer, or a global store scheduled late: the
+  global is file-`static` (0x5f9030, 0x4d5560, 0x6d0b50, 0x4e04c0).
+
+**Constructors**
+- Init list in member declaration order; a member with its own ctor keeps its place only with a typed member
+  (`CTaskTimer`, `CNodeAddress`) (0x63a250, 0x5a7770, 0x4d92f0).
+- Stores of an inlined member helper go through a pointer to the member (`void** l = link; l[0] = 0;`,
+  `CTaskTimer* t = (CTaskTimer*)&field;`); direct member stores get rescheduled (0x4d8f40, 0x695430, 0x6c0290).
+- Do not repeat in a derived inline ctor what a member ctor already stores (0x69d180).
+- Adjacent 1-bit initialisers must be real bitfield stores (0x639d60 and the three ctors that inline it).
+- A `Clone` that calls a same-file ctor the original inlines: match the ctor first (0x640ef0 -> 0x6434c0).
+- Unused `push edi` in a ctor with an unrolled clear: the loop bound covers the next field too (0x617db0).
+
+**Still open** (same difference in each): `cmp [this+K],0; je; mov eax,[this+K]` where ours loads once
+(0x421d10, 0x4259e0, 0x54ec70, 0x7685a0); a callee kept out of line in the caller's own file (0x75cbf0 / 0x75cb80).

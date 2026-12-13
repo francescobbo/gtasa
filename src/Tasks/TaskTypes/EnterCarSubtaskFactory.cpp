@@ -208,7 +208,7 @@ bool Func_675590(CVehicle* veh, int door);             // 0x675590
 bool Func_675530(CVehicle* veh, int door);            // 0x675530 the door is usable
 CPed* Func_675780(CVehicle* veh, int door);           // 0x675780 the ped in that seat
 int Func_675820(CVehicle* veh, CPed* ped);             // 0x675820 the ped's seat
-int Func_675900(CVehicle* veh, int door);         // 0x675900 seat index for the door
+int ComputePassengerIndexFromCarDoor(CVehicle* veh, int door);         // 0x675900 seat index for the door
 extern int gGameLogicState; // 0x9e2358
 
 static inline CPedIntelligence* Intel_6627(CPed* ped) { return ped->m_intelligence; }
@@ -367,7 +367,7 @@ CTask* CTaskComplexEnterCar::CreateNextSubTask(CPed* p) {
                     }
                     if (*occupant && !flag_10_0) {
                         CVehicle* v = m_Car;
-                        int i = Func_675900(v, m_TargetDoor);
+                        int i = ComputePassengerIndexFromCarDoor(v, m_TargetDoor);
                         if (*occupant == (&v->m_passengers[0])[i]) {
                             if (Func_675530(v, m_TargetDoor))
                                 return CreateSubTask(0x326, ped);
@@ -492,9 +492,9 @@ CTask* CTaskComplexEnterCar::CreateNextSubTask(CPed* p) {
 // for Tasks/TaskTypes/EnterCarSubtaskFactory.cpp (headers as Tasks/TaskTypes/DrivePointRouteAndSeatTasks.cpp; also <stdlib.h>)
 bool Func_6754f0(CVehicle* veh, int door);            // 0x6754f0 the door is free
 char Func_675570(CVehicle* veh, int door, CPed* ped); // 0x675570
-bool Func_675620(CVehicle* veh, int door, CPed* ped); // 0x675620 (always false)
+bool IsCarQuickJackPossible(CVehicle* veh, int door, CPed* ped); // 0x675620 (always false)
 CPed* Func_675780(CVehicle* veh, int door);      // 0x675780 the ped in the door's seat
-int Func_675900(CVehicle* veh, int door);    // 0x675900 seat index or -1
+int ComputePassengerIndexFromCarDoor(CVehicle* veh, int door);    // 0x675900 seat index or -1
 bool Func_675530(CVehicle* veh, int door);       // 0x675530 the door is usable
 extern int gGameLogicState;                       // 0x9e2358 game logic state (2: two players)
 // the leader of the group of ped (entering as driver) tells it: quit (leaderQuit) or exited
@@ -549,7 +549,7 @@ CTask* CTaskComplexEnterCar::CreateNextSubTask_AfterSimpleCarAlign(CPed* p) {
         }
         goto tail;
     }
-    if (!flag_10_2 && Func_675620(m_Car, m_TargetDoor, ped))
+    if (!flag_10_2 && IsCarQuickJackPossible(m_Car, m_TargetDoor, ped))
         goto tail;
     veh = m_Car;
     if (veh->m_nVehicleType != 9 && veh->m_nVehicleSubType != 2) {
@@ -586,7 +586,7 @@ CTask* CTaskComplexEnterCar::CreateNextSubTask_AfterSimpleCarAlign(CPed* p) {
                     goto tail;
                 }
                 veh = m_Car;
-                int seat = Func_675900(veh, m_TargetDoor);
+                int seat = ComputePassengerIndexFromCarDoor(veh, m_TargetDoor);
                 if (occupant != veh->m_passengers[seat]) {
                     res = CreateSubTask(0x327, ped);
                     goto tail;

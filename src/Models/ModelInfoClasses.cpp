@@ -449,13 +449,13 @@ CLodAtomicModelInfo::~CLodAtomicModelInfo() {}
 // 0x4d03a0 target: ??_GCLodAtomicModelInfo@@UAEPAXI@Z
 
 // 0x4cf6b0
-CTimeModelInfo::CTimeModelInfo() { m_timeInfo.otherModel = -1; }
+CTimeModelInfo::CTimeModelInfo() {}
 // 0x4cf6f0
 CTimeModelInfo::~CTimeModelInfo() {}
 // 0x4d03d0 target: ??_GCTimeModelInfo@@UAEPAXI@Z
 
 // 0x4cf700
-CLodTimeModelInfo::CLodTimeModelInfo() { m_timeInfo.otherModel = -1; }
+CLodTimeModelInfo::CLodTimeModelInfo() {}
 // 0x4cf740
 CLodTimeModelInfo::~CLodTimeModelInfo() {}
 // 0x4d0400 target: ??_GCLodTimeModelInfo@@UAEPAXI@Z
@@ -638,11 +638,12 @@ found:
 
 // model id by name into *id (0 when there is no such model)
 // 0x4cfa50
-void GetModelId_4cfa50(const char* name, unsigned short* id) {
+CBaseModelInfo* GetModelId_4cfa50(const char* name, unsigned short* id) {
     int i = 0;
-    GetModelInfoByName(name, &i);
+    CBaseModelInfo* model = GetModelInfoByName(name, &i);
     if (id)
         *id = (unsigned short)i;
+    return model;
 }
 
 // vehicle upgrade part flags (+0x12) from the model name prefix: 0x8000 | slot << 10 for parts, and

@@ -284,7 +284,10 @@ void CSprite2d::DrawWithBilinearOffset(const CRect& rc, const CRGBA& c) {
     RwRaster* raster = ((RwTexture*)m_pTexture)->raster;
     SetSpriteVertices(rc, c, c, c, c);
     Func_757ce0((float)raster->width, (float)raster->height);
-    RwRenderStateSet(1, m_pTexture ? ((RwTexture*)m_pTexture)->raster : NULL);
+    if (!m_pTexture)
+        RwRenderStateSet(1, NULL);
+    else
+        RwRenderStateSet(1, ((RwTexture*)m_pTexture)->raster);
     Im2DRenderPrimitive(5, gSpriteVerts, 4);
 }
 
@@ -333,15 +336,22 @@ void SetSpriteQuad_757d90(const CRect& rc, const unsigned char* c, float u0, flo
 
 // 0x757e60
 void CSprite2d::Draw(float x, float y, float width, float height, const CRGBA& colour) {
-    CRect rect = {x, y + height, x + width, y};
-    Func_757ee0(rect, colour);
+    CRect rect;
+    rect.left = x;
+    rect.top = y;
+    rect.right = x + width;
+    rect.bottom = y + height;
+    DrawTexturedRect(rect, colour);
 }
 
 // Textured rectangle.
 // 0x757ee0
-void CSprite2d::Func_757ee0(const CRect& rc, const CRGBA& c) {
+void CSprite2d::DrawTexturedRect(const CRect& rc, const CRGBA& c) {
     SetSpriteVertices(rc, c, c, c, c);
-    RwRenderStateSet(1, m_pTexture ? ((RwTexture*)m_pTexture)->raster : NULL);
+    if (!m_pTexture)
+        RwRenderStateSet(1, NULL);
+    else
+        RwRenderStateSet(1, ((RwTexture*)m_pTexture)->raster);
     Im2DRenderPrimitive(5, gSpriteVerts, 4);
     ::SetRenderState(1, 0);
 }
@@ -351,8 +361,10 @@ void Func_756e80(CRect* p0, CRGBA c1, CRGBA c2, CRGBA c3, CRGBA c4,
 void CSprite2d::Func_757fb0(CRect* p0, CRGBA c, float x1, float y1, float x2, float y2,
                                  float x3, float y3, float x4, float y4) {
     Func_756e80(p0, c, c, c, c, x1, y1, x2, y2, x3, y3, x4, y4);
-    RwRenderStateSetFunction setState = gRwEngineInstance->dOpenDevice.fpRenderStateSet;
-    setState(1, !m_pTexture ? NULL : ((RwTexture*)m_pTexture)->raster);
+    if (!m_pTexture)
+        RwRenderStateSet(1, NULL);
+    else
+        RwRenderStateSet(1, ((RwTexture*)m_pTexture)->raster);
     Im2DRenderPrimitive(5, gSpriteVerts, 4);
     ::SetRenderState(1, 0);
 }
@@ -570,14 +582,15 @@ void DrawBarChart(float x, float y, unsigned short width, unsigned char height, 
 
 // effects quality above 0 and a raster of at least 32 bits depth
 // 0x7587a0
-bool Func_7587a0() {
-    if (gFx.GetFxQuality() < 1 || gRwCamera->frameBuffer->depth < 0x20)
-        return false;
-    return true;
+bool CanUseStencilShadows() {
+    bool enabled = false;
+    if (gFx.GetFxQuality() >= 1 && gRwCamera->frameBuffer->depth >= 32)
+        enabled = true;
+    return enabled;
 }
 
 // 0x758050
-void CSprite2d::Func_758050(const CRect& rc, const CRGBA& bl, const CRGBA& br,
+void CSprite2d::DrawTexturedRectCorners(const CRect& rc, const CRGBA& bl, const CRGBA& br,
                                  const CRGBA& tl, const CRGBA& tr) {
     SetSpriteVertices(rc, bl, br, tl, tr);
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, m_pTexture ? ((RwTexture*)m_pTexture)->raster : NULL);
@@ -587,11 +600,10 @@ void CSprite2d::Func_758050(const CRect& rc, const CRGBA& bl, const CRGBA& br,
 
 extern int gNumTempIndices; // 0xced2a0: used count of gTempIndices (no name evidence yet)
 // 0x7586f0
-unsigned short* Func_7586f0(int* outStart, int count) {
-    int start = gNumTempIndices;
-    *outStart = start;
-    unsigned short* p = &gTempIndices[start];
-    gNumTempIndices = start + count;
+unsigned short* ReserveTempIndices(int* outStart, int count) {
+    unsigned short* p = &gTempIndices[gNumTempIndices];
+    *outStart = gNumTempIndices;
+    gNumTempIndices += count;
     return p;
 }
 
@@ -604,7 +616,7 @@ CIm3DVertex* Func_758710(int count) {
 }
 
 // 0x758730
-bool Func_758730(CEntity* e) {
+bool IsHiddenOrFlaggedObject(CEntity* e) {
     bool r;
     if (e->m_type != 4) {
         r = false;

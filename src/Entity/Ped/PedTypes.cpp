@@ -121,19 +121,28 @@ void ProcessScriptedTaskRecords() {
 
 // 0x625070
 int GetScriptedTaskStatus(CPed* ped, int a1) {
-    for (int i = 0; i < 128; i++)
-        if ((a1 == -1 || ms_scriptedTasks[i].m_opcode == a1) && (intptr_t)ms_scriptedTasks[i].m_ped == (intptr_t)ped)
-            return ms_scriptedTasks[i].m_status;
-    return -1;
+    int status = -1;
+    for (int i = 0; i < 128; ++i) {
+        CPedScriptedTaskRecordData* r = &ms_scriptedTasks[i];
+        if ((a1 == -1 || r->m_opcode == a1) && r->m_ped == ped) {
+            status = r->m_status;
+            break;
+        }
+    }
+    return status;
 }
 
 
 // 0x6250b0
 int GetScriptedTaskStatusOfPed(CPed* ped) {
-    for (CPedScriptedTaskRecordData* e = ms_scriptedTasks; e < ms_scriptedTasks + 128; e++)
-        if ((CPed*)e->m_ped == ped)
-            return true;
-    return false;
+    bool found = false;
+    for (int i = 0; i < 128; ++i) {
+        if (ms_scriptedTasks[i].m_ped == ped) {
+            found = true;
+            break;
+        }
+    }
+    return found;
 }
 
 // ped type from its name (0x20 if unknown)

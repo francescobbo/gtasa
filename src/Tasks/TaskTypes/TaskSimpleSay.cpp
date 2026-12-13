@@ -15,6 +15,13 @@
 // CTaskIntFieldSetters (include/tasks/TaskIntFieldSetters.h): the two setters of the ints at +0x14 / +0x1c.
 // 0x493c40 target: ??0CTaskSimpleSay@@QAE@HH@Z
 
+// Ghidra missed the destructor immediately after the ctor. Emit the inline
+// destructor separately (the deleting destructor also contains its body).
+#pragma inline_depth(0)
+// 0x493c70 target: ??1CTaskSimpleSay@@UAE@XZ
+void gta_emit_CTaskSimpleSay_dtor(CTaskSimpleSay* task) { task->CTaskSimpleSay::~CTaskSimpleSay(); }
+#pragma inline_depth()
+
 // 0x493c80
 CTask* CTaskSimpleSay::Clone() { return new CTaskSimpleSay(m_GlobalSpeechContext, m_Duration); }
 

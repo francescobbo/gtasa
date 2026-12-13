@@ -33,10 +33,15 @@ struct AnimFlagsBits {
 };
 #define ANIM_FLAGS(t) (*(AnimFlagsBits*)&(t)->field_c)
 
+// field_c as the bitfields the Android source has (m_bIsFinished, m_bDontInterrupt, m_bHoldLastFrame): three bitfield
+// stores give the original's load order (old byte first) in the ctors that inline this one
+struct AnimTaskBits_ { unsigned char finished : 1, dontInterrupt : 1, holdLastFrame : 1; };
 // 0x639d60
 CTaskSimpleAnim::CTaskSimpleAnim(char a0) {
-    field_c = (a0 & 1) + (a0 & 1) + ((a0 & 1) + (a0 & 1)) | field_c & 248;
     m_pAnim = 0;
+    ((AnimTaskBits_*)&field_c)->finished = false;
+    ((AnimTaskBits_*)&field_c)->dontInterrupt = false;
+    ((AnimTaskBits_*)&field_c)->holdLastFrame = a0;
 }
 
 void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*);                   // 0x4db9e0 CDefaultAnimCallback (name from behaviour)
@@ -150,27 +155,16 @@ void CTaskSimpleRunNamedAnim::OffsetPedPosition(CPed* p) {
 // 0x63a2c0 target: ??0CTaskSimpleRunTimedAnim@@QAE@HHMMHFPBDD@Z
 CTaskSimpleRunTimedAnim::CTaskSimpleRunTimedAnim(int group, int id, float blend, float delta, int time, short type,
                                                  const char* name, char flag)
-    : CTaskSimpleAnim(flag) {
-    this->m_blendDelta = blend;
-    this->m_unused1 = delta;
-    this->m_animGrpId = group;
-    this->m_animId = id;
-    this->m_durationMs = time;
-    this->field_24.start = 0;
-    this->field_24.length = 0;
-    this->field_24.set = 0;
-    this->field_24.reset = 0;
-    this->task_type = type;
-}
+    : CTaskSimpleAnim(flag), m_animGrpId(group), m_animId(id), m_blendDelta(blend), m_unused1(delta), m_durationMs(time), task_type(type) {}
 
 // 0x63a540
 CTaskSimplePlayHandSignalAnim::CTaskSimplePlayHandSignalAnim(int animGroup, float blendDelta, char alternateModel, char keepAnim)
     : CTaskSimpleAnim(keepAnim) {
+    m_PlayerIdlesAnimBlockId = animGroup;
     m_AnimBlenDelta = blendDelta;
+    m_DoUseFatHands = alternateModel != 0;
     m_LeftHand[0] = 0;
     m_LeftHand[1] = 0;
-    m_PlayerIdlesAnimBlockId = animGroup;
-    m_DoUseFatHands = alternateModel != 0;
 }
 
 // 0x63a590
@@ -410,7 +404,7 @@ bool CTaskSimpleRunAnim::ProcessPed(CPed* p) {
     return ANIM_FLAGS(this).b0;
 }
 
-void Func_63a180(CAnimBlendAssociation* assoc, void* data);                                    // 0x63a180 finish callback (moves the ped, see 0x63a1f0)
+void RunNamedAnimFinishCB(CAnimBlendAssociation* assoc, void* data);                                    // 0x63a180 finish callback (moves the ped, see 0x63a1f0)
 // 0x63b300
 void CTaskSimpleRunNamedAnim::StartAnim(CPed* p) {
     CPed* ped = p;
@@ -425,7 +419,7 @@ void CTaskSimpleRunNamedAnim::StartAnim(CPed* p) {
     CAnimBlendAssociation* a = CAnimManager::BlendAnimation(ped->m_rwObject, this->m_pAnimHierarchy, this->m_animFlags, m_fBlendDelta);
     m_pAnim = a;
     if (field_c & 0x20)
-        a->SetFinishCallback(Func_63a180, this);
+        a->SetFinishCallback(RunNamedAnimFinishCB, this);
     else if ((this->m_animFlags & 8) || (field_c & 0x10))
         a->SetFinishCallback(Func_639f60, this);
     else
@@ -522,7 +516,7 @@ void CTaskSimpleRunAnim::BlendInAnim(CPed* ped) {
 }
 
 // 0x63a180
-void Func_63a180(CAnimBlendAssociation* assoc, void* data) {
+void RunNamedAnimFinishCB(CAnimBlendAssociation* assoc, void* data) {
     CAnimBlendAssociation* param_1 = assoc;
     CTaskSimpleRunNamedAnim* param_2 = (CTaskSimpleRunNamedAnim*)data; // the finish callback's data: the task (0x63b300 passes this)
     CAnimBlendNode* iVar1;
@@ -531,8 +525,8 @@ void Func_63a180(CAnimBlendAssociation* assoc, void* data) {
     iVar1->GetCurrentTranslation(&param_2->m_vecOffsetAtEnd.x, (float)0.0);
     param_2->field_c = param_2->field_c | 0x40;
     param_1->flags = param_1->flags | 0x2000;
-    unsigned char b = (unsigned char)param_1->flags >> 3;
-    if (!(b & 1) && (param_1->callback != 2)) {
+    bool b = (param_1->flags >> 3) & 1; // a named bool: the original shifts the low flag byte (shr al,3; test al,1)
+    if (!b && (param_1->callback != 2)) {
         param_1->SetDeleteCallback(Func_639f60, param_2);
         return;
     }
@@ -563,18 +557,7 @@ void CTaskSimpleRunAnimLoopedMiddle::BlendInAnim(CPed* ped) {
 
 // 0x63a250 target: ??0CTaskSimpleRunTimedAnim@@QAE@HHMMHD@Z
 CTaskSimpleRunTimedAnim::CTaskSimpleRunTimedAnim(int group, int id, float blend, float delta, int time, char flag)
-    : CTaskSimpleAnim(flag) {
-    m_blendDelta = blend;
-    m_unused1 = delta;
-    m_animGrpId = group;
-    m_animId = id;
-    m_durationMs = time;
-    field_24.start = 0;
-    field_24.length = 0;
-    field_24.set = false;
-    field_24.reset = false;
-    task_type = 0x192;
-}
+    : CTaskSimpleAnim(flag), m_animGrpId(group), m_animId(id), m_blendDelta(blend), m_unused1(delta), m_durationMs(time), task_type(0x192) {}
 
 // 0x63a370 target: ??0CTaskSimpleRunAnimLoopedMiddle@@QAE@HHMMMHD@Z
 CTaskSimpleRunAnimLoopedMiddle::CTaskSimpleRunAnimLoopedMiddle(int group, int id, float blend, float delta, float d, int time, char flag)

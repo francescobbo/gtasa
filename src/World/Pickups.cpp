@@ -187,17 +187,16 @@ bool CPickup::PickUpShouldBeInvisible() {
     if (m_nPickupType == 0x15 && FindPlayerPed(1))
         return true;
     if (m_nModelIndex == gModel_93fe7c && Func_54d720()) {
-        CVector t;
-        CVector* p = GetPosn(&t);
-        float dx = p->x - 1479.0, dy = p->y - -1658.0;
+        const CVector& p = GetPosn();
+        float dx = p.x - 1479.0, dy = p.y - -1658.0;
         float d = sqrt(dy * dy + dx * dx);
         if (d < 10.0f)
             return true;
-        p = GetPosn(&t);
+        const CVector& q = GetPosn();
         CVector v;
-        v.x = p->x - 2511.0;
-        v.y = p->y - 1208.0;
-        v.z = p->z - 0.0;
+        v.x = q.x - 2511.0;
+        v.y = q.y - 1208.0;
+        v.z = q.z - 0.0;
         if (v.Magnitude2D() < 10.0f)
             return true;
     }

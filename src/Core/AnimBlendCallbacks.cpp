@@ -20,7 +20,7 @@
 class CAnimBlendAssociation;
 // The animation callbacks by index (0x943410): CAnimBlendAssociation callbacks are saved as their index here.
 typedef void (*AnimBlendCallback)(CAnimBlendAssociation* assoc, void* data);
-void Func_458260(CAnimBlendAssociation* assoc, void* data); // 0x458260
+void PhoneAnimFinishCB(CAnimBlendAssociation* assoc, void* data); // 0x458260
 void Func_458160(CAnimBlendAssociation* assoc, void* data); // 0x458160
 void Func_5b3470(CAnimBlendAssociation* assoc, void* data); // 0x5b3470
 void Func_5fba50(CAnimBlendAssociation* assoc, void* data); // 0x5fba50
@@ -64,7 +64,7 @@ void UseGunAnimFinishCB(CAnimBlendAssociation* assoc, void* data); // 0x63efa0
 float gSinTable_c40ef0[256]; // 0xc40ef0
 AnimBlendCallback gAnimBlendCallbacks[45] = { // 0x943410 (45 entries: FindIndexIn943410 searches 45)
     0,
-    Func_458260,
+    PhoneAnimFinishCB,
     Func_458160,
     Func_5b3470,
     Func_5fba50,

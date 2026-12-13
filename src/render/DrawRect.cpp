@@ -14,7 +14,10 @@ int Im2DRenderPrimitive(int type, void* verts, int n); // 0x761d00
 void DrawRect(const CRect& rc, const CRGBA& c) {
     SetRenderState(1, 0);
     SetSpriteVertices(rc, c, c, c, c);
-    SetRenderState(0xc, c.a != 0xff);
+    if (c.a == 0xff)
+        SetRenderState(0xc, 0);
+    else
+        SetRenderState(0xc, 1);
     Im2DRenderPrimitive(5, gSpriteVerts, 4);
     SetRenderState(0xc, 0);
 }

@@ -317,13 +317,13 @@ void CIdleCam::Func_516700(bool a) {
 
 // +0x94 counts the ms since pad 0's +0x120 stamp last changed (latched in +0x90)
 // 0x5167b0
-void CIdleCam::Func_5167b0() {
+void CIdleCam::UpdateIdleTicker() {
     if (this->m_LastTimePadTouched == CPad::GetPad(0)->m_lastTouchedTime) {
-        this->m_IdleTickerFrames += (int)(gTimeStep / 50.0 * 1000.0);
-        return;
+        this->m_IdleTickerFrames += (unsigned int)(gTimeStep / 50.0 * 1000.0);
+    } else {
+        this->m_LastTimePadTouched = CPad::GetPad(0)->m_lastTouchedTime;
+        this->m_IdleTickerFrames = 0;
     }
-    this->m_LastTimePadTouched = CPad::GetPad(0)->m_lastTouchedTime;
-    this->m_IdleTickerFrames = 0;
 }
 
 // 0x516850

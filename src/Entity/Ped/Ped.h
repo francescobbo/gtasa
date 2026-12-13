@@ -38,10 +38,10 @@ public:
     void ResetGunFlashAlpha();                                                                                       // 0x5fb5d0 the muzzle flash atomic hidden (gta-reversed, by behaviour)
     float GetBikeRidingSkill();                                                                                      // 0x5fb600 the bike skill 0..1 (gta-reversed, by behaviour)
     void Func_5faef0(CEntity* e, unsigned int a, char force);                                                 // 0x5faef0 (partial)
-    void Func_5faf80(CEntity* e);                                                                             // 0x5faf80 (partial)
+    void SetLookTarget(CEntity* e);                                                                             // 0x5faf80
     void Func_5fbe10(const char* name);                                                                             // 0x5fbe10
-    void Func_5fbfc0();                                                                                       // 0x5fbfc0 the held-entity task lookups (0x133, 0x134, 0x135)
-    bool Func_5fc130();                                                                                       // 0x5fc130
+    class CTask* FindHeldEntityTask();                                                                                       // 0x5fbfc0 the held-entity task lookups (0x133, 0x134, 0x135)
+    bool CanThrowHeldEntity();                                                                                       // 0x5fc130
     bool Func_5fb420(int a0, char a1);                                                                      // 0x5fb420 (ret 8)
     void Func_5fbfa0();                                                                                       // 0x5fbfa0 drops the record at +0x788
     void Func_43a800(void* a0);                                                                               // 0x43a800 field_4f8 = a0 (no caller; receiver inferred from the offset)
@@ -160,7 +160,7 @@ public:
     bool CanWeRunAndFireWithWeapon();                                                                                      // 0x604db0  (from Camera.cpp) (gta-reversed, by behaviour)
     void PositionOnAttachedEntity();                                                                         // 0x5fbad0  (from World.cpp) (name from behaviour)
     float GetCrosshairScale();                                                                               // 0x6268d0  (from menu/MenuMgr.cpp) (name from behaviour)
-    void SayScript(int a, unsigned char b, unsigned char c, unsigned char d);                              // 0x60bcd0  (from TheScripts.cpp) (gta-reversed, by behaviour)
+    void SayScript(int scriptId, int overrideSilence, int forceAudible, int frontEnd);                              // 0x60bcd0  (from TheScripts.cpp) (gta-reversed, by behaviour)
     void RemoveBodyPart(int a0, int a1);                                                                        // 0x60be60 marks bone frame a0 for removal (gta-reversed, by behaviour)
     char Func_60bec0(struct CVector* p);                                                                     // 0x60bec0 the head bone against p's height
     void RemoveWeapon(int a);                                                                                // 0x602690  (from TheScripts.cpp) (name from behaviour)
@@ -196,7 +196,7 @@ public:
     bool Func_5fc460(class CEntity* other, float limit);                                                     // 0x5fc460 the bearing to other is out of the window around the heading (+0x558)
     long double Func_5fd6a0(float a);                                                                        // 0x5fd6a0 players: the player data's (+0x480) angle +0x50 from the stick, plus a
     bool CanTalkToPlayer(char checkWanted);                                                                  // 0x43d1a0 on foot, not talking, no task 0x4b4 / event 0x13, not ped type 5..7 (name from behaviour)
-    void Func_6016a0();                                                                                      // 0x6016a0 (from Tasks/TaskTypes/TaskComplexUseMobilePhone.cpp)
+    void ResetPedStateAndMovement();                                                                                      // 0x6016a0 (from Tasks/TaskTypes/TaskComplexUseMobilePhone.cpp)
     // Fields: offsets proven by Ped.cpp / ctor 0x6044a0. Names corroborated against
     // gta-reversed and local uses; explicitly marked names are inferred from behaviour.
     CAEPedAudioEntity m_audio;             // +0x138

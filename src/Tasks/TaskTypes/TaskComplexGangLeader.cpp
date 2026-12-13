@@ -20,21 +20,9 @@
 static float Rand01_686() { return (float)(unsigned short)rand() * (1.0 / 32768.0); }
 
 // 0x6864f0
-CTaskComplexGangLeader::CTaskComplexGangLeader(CPedGroup* g) {
-    timer_start = 0;
-    timer_interval = 0;
-    timer_started = 0;
-    timer_restart = 0;
-    field_1c = 0;
-    field_20 = 0;
-    field_24 = 0;
-    field_25 = 0;
-    field_28 = 0;
-    field_2c = 0;
-    field_30 = 0;
-    field_31 = 0;
+CTaskComplexGangLeader::CTaskComplexGangLeader(CPedGroup* group) {
+    m_Gang = group;
     m_AnimsReferenced = 0;
-    m_Gang = g;
 }
 
 // 0x686540
@@ -78,9 +66,9 @@ CTask* CTaskComplexGangLeader::CreateNextSubTask(CPed* p) {
         return new CTaskSimpleStandStill(5000, false, false, 8.0f);
     }
     f = Rand01_686();
-    timer_start = gTimeMs;
-    timer_interval = 15000 - (int)(f * -15000.0);
-    timer_started = 1;
+    timer.start = gTimeMs;
+    timer.length = 15000 - (int)(f * -15000.0);
+    timer.set = 1;
     return new CTaskComplexWanderGang(4, (unsigned char)(Rand01_686() * 8.0), 5000, 1, 0.05f);
 }
 
@@ -97,12 +85,12 @@ int RandomRange(int lo, int hi); // 0x407320
 // 0x686860
 void CTaskComplexGangLeader::ScanForStuff(CPed* p) {
     CPed* ped = p;
-    if (field_24) {
-        if (field_25) {
-            field_1c = gTimeMs;
-            field_25 = 0;
+    if (timer_1c.set) {
+        if (timer_1c.reset) {
+            timer_1c.start = gTimeMs;
+            timer_1c.reset = 0;
         }
-        if (!((unsigned)(field_20 + field_1c) <= gTimeMs))
+        if (!((unsigned)(timer_1c.length + timer_1c.start) <= gTimeMs))
             return;
     }
     float f = (float)((unsigned short)rand() * (1.0 / 32768.0));
@@ -128,9 +116,9 @@ void CTaskComplexGangLeader::ScanForStuff(CPed* p) {
             CEventLeanOnVehicle* lean = new CEventLeanOnVehicle(ve, time);
             CEventGroupEvent ge(ped, lean);
             m_Gang->intel.AddEvent(&ge);
-            field_1c = gTimeMs;
-            field_20 = 60000;
-            field_24 = 1;
+            timer_1c.start = gTimeMs;
+            timer_1c.length = 60000;
+            timer_1c.set = 1;
         }
         return;
     }
@@ -148,7 +136,7 @@ void CTaskComplexGangLeader::ScanForStuff(CPed* p) {
         if (gPedGroups[pg].membership.IsMember(o))
             continue;
         CTask* w = (&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x390);
-        if (w && ((CTaskComplexWander*)w)->GetWanderType() == 4 && !((CTaskComplexWanderGang*)w)->Func_6937d0())
+        if (w && ((CTaskComplexWander*)w)->GetWanderType() == 4 && !((CTaskComplexWanderGang*)w)->HasWanderTimerExpired())
             continue;
         if (!og) {
             int gi = GetPedGroupIndex(m_Gang);
@@ -185,9 +173,9 @@ void CTaskComplexGangLeader::ScanForStuff(CPed* p) {
             CEventCreatePartnerTask e2(type, o, false, 0.5f);
             closest->m_intelligence->GetEventGroup()->Add(&e2, 0);
         }
-        field_1c = gTimeMs;
-        field_20 = 10000;
-        field_24 = 1;
+        timer_1c.start = gTimeMs;
+        timer_1c.length = 10000;
+        timer_1c.set = 1;
         return;
     }
 }

@@ -30,7 +30,8 @@ int Func_479fb0(unsigned short a0) {
 
 // 0x479fe0
 void InitScriptRecords() {
-    for (int i = 0; i < 8; ++i) {
+    // a narrow counter: an int one makes MSVC unroll the loop into 16 absolute stores
+    for (unsigned short i = 0; i < 8; ++i) {
         gModelAnims_abc1c0[i].model = -1;
         gModelAnims_abc1c0[i].name[0] = 0;
     }

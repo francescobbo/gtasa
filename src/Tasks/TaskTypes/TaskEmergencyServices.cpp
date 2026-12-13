@@ -21,7 +21,7 @@
 
 // This unit inlines the ctor (0x46fe80, out of line elsewhere; the original calls base 0x65fb50 here): it saw an inline definition.
 inline CTaskSimpleCarDriveTimed::CTaskSimpleCarDriveTimed(CVehicle* veh, int time)
-    : CTaskSimpleCarDrive(veh, 0, 0), duration(time), startTime(0), interval(0), timerStarted(false), timerReset(false) {}
+    : CTaskSimpleCarDrive(veh, 0, 0), duration(time) {}
 void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 
 // 0x67f8f0
@@ -301,10 +301,10 @@ CTaskComplexPresentIDToCop::CTaskComplexPresentIDToCop(CPed* cop) {
 }
 
 // 0x680500
-float CTaskComplexPresentIDToCop::Func_680500(CPed* ped) {
-    CVector* pedPos = PosOf((CEntity*)ped);
-    CVector* copPos = PosOf((CEntity*)field_c);
-    return LimitAngle(GetRadianAngleBetweenPoints_54cae0(copPos->x, copPos->y, pedPos->x, pedPos->y));
+float CTaskComplexPresentIDToCop::ComputeHeadingToCop(CPed* ped) {
+    float heading = GetRadianAngleBetweenPoints_54cae0(PosOf((CEntity*)field_c)->x, PosOf((CEntity*)field_c)->y, PosOf((CEntity*)ped)->x, PosOf((CEntity*)ped)->y);
+    heading = LimitAngle(heading);
+    return heading;
 }
 
 // 0x680570
@@ -385,7 +385,7 @@ CTask* CTaskComplexUseWaterCannon::CreateFirstSubTask(CPed* ped) {
 }
 
 // 0x680ab0
-bool CTaskComplexUseWaterCannon::Func_680ab0(CPed* ped) {
+bool CTaskComplexUseWaterCannon::UpdateFireTruckControl(CPed* ped) {
     CVehicle* veh = ped->m_pVehicle;
     if (veh->m_status == 3 && (field_c->field_0 & 1)) {
         ((CAutomobile*)veh)->FireTruckControl(field_c);
@@ -395,11 +395,7 @@ bool CTaskComplexUseWaterCannon::Func_680ab0(CPed* ped) {
 }
 
 // 0x680af0
-CTaskComplexExtinguishFireOnFoot::CTaskComplexExtinguishFireOnFoot(CVector* pos) {
-    field_c.x = pos->x;
-    field_c.y = pos->y;
-    field_c.z = pos->z;
-}
+CTaskComplexExtinguishFireOnFoot::CTaskComplexExtinguishFireOnFoot(CVector* pos) : field_c(*pos) {}
 
 // 0x680b40
 CTask* CTaskComplexExtinguishFireOnFoot::CreateNextSubTask(CPed* ped) {
@@ -509,7 +505,7 @@ CTask* CTaskComplexMedicTreatInjuredPed::CreateDealWithNextAccidentTask(CPed* p,
 CTask* CTaskComplexPresentIDToCop::CreateSubTask(int type, CPed* ped) {
     switch (type) { // case order = EH state order (0x682ab0's inlined copy keeps only the 0x386 `new` as state 0)
         case 0x386:
-            return new CTaskSimpleAchieveHeading(Func_680500(ped), 0.5f, 0.2f);
+            return new CTaskSimpleAchieveHeading(ComputeHeadingToCop(ped), 0.5f, 0.2f);
         case 0x19d:
             return new CTaskSimpleHandsUp(3000);
         case 0x516:
@@ -815,16 +811,18 @@ CTask* CTaskComplexMedicTreatInjuredPed::ControlSubTask(CPed* p) {
 }
 
 // 0x682a50
-CTask* CTaskComplexPresentIDToCop::CreateNextSubTask(CPed* p) {
-    CPed* ped = p;
-    int type = m_pSubTask->GetTaskType();
-    if (type == 0x19d)
-        return 0;
-    if (type == 0x386) {
-        ped->Say(0x45, 0, 1.0f, 0, 0, 0);
-        return CreateSubTask(0x19d, ped);
+CTask* CTaskComplexPresentIDToCop::CreateNextSubTask(CPed* ped) {
+    CTask* next = 0;
+    switch (m_pSubTask->GetTaskType()) {
+        case 0x386:
+            ped->Say(0x45, 0, 1.0f, 0, 0, 0);
+            next = CreateSubTask(0x19d, ped);
+            break;
+        case 0x19d:
+            next = 0;
+            break;
     }
-    return 0;
+    return next;
 }
 
 // 0x682ab0

@@ -15,7 +15,14 @@ public:
     signed char group[2];                           // +0x0
     char pad_2[2];
     int groupMask;      // +0x4
-    unsigned int flags; // +0x8 bit 3: read by 0x65d810; bits 0, 1, 6: door anims (0x673d40 ..)
+    union { // +0x8 sVehicleAnimDataSpecialFlags in gta-reversed
+        unsigned int flags;
+        struct {
+            unsigned int : 2;
+            unsigned int useKartDriveAnims : 1;
+            unsigned int useTruckDriveAnims : 1;
+        };
+    };
     float generalTiming[5]; // +0xc (gta-reversed sVehAnimGroupGeneralTiming: get in, jump out, get out, car jack, fall out). 0x66a5e0 / 0x66a5f0 store single bytes at +0x14 / +0x15 of it
     float field_20[4]; // +0x20 (0x66a530 / 0x66a4b0 index it; [0]: 0x673d40 the open-door anim time where the door starts to move)
     float field_30[4]; // +0x30 (0x66a530)

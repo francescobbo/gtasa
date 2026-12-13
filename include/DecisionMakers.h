@@ -25,7 +25,7 @@ struct CDecisionMaker {
     CDecisionMaker(); // 0x46a130
     ~CDecisionMaker(); // 0x4683c0
     void Reset(); // 0x4683d0
-    void Func_61ef00(int i);                                                             // 0x61ef00 decision i cleared
+    void ClearDecision(int i);                                                             // 0x61ef00 decision i cleared
     bool Func_61ef70(int i);                                                             // 0x61ef70 decision i has a response
     void SetDecision(int event, const CDecision* source);                         // 0x61eee0
     void AddDecisionResponse(int event, int task, const float* probs, const int* flags); // 0x61ef40
@@ -63,7 +63,7 @@ public:
     int Func_623650(int a0, int a1, int a2);                                                                                         // 0x623650  (from Scripts/StreamedScripts.cpp)
     short MakeGroupDecision(void* group, int type, int rel, bool inVehicle, int t0, int t1, int t2, int t3);                               // 0x6234f0  (from Events/CEvent.cpp)
     void MakeDecision(CPed* ped, int type, int rel, bool inVehicle, int t0, int t1, int t2, int t3, int a, short* out1, short* out2); // 0x6233e0  (from Events/CEvent.cpp)
-    void Func_6209c0(int index, int a);                                                                                              // 0x6209c0  (from Scripts/Brains.cpp)
+    void ClearEventResponse(int index, int a);                                                                                              // 0x6209c0  (from Scripts/Brains.cpp)
     void Func_620a10(int index, int a, int b, float* chances, int* tasks);                                                           // 0x620a10  (from Scripts/Brains.cpp)
     int field_0;                                                                                                                     // +0x0: count
     CDecisionMaker makers[20];                                                                                                // +0x4

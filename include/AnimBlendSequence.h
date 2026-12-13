@@ -25,7 +25,13 @@ public:
     unsigned short Func_4db1c0(unsigned short a0); // 0x4db1c0
     void Func_4db1d0(unsigned short a0);           // 0x4db1d0
     unsigned hash;
-    unsigned short flags;
+    union {
+        unsigned short flags;
+        struct {
+            unsigned short : 3;
+            unsigned short sharedFrames : 1; // +0x4, set when frames belong to a shared block
+        };
+    };
     short numFrames;
     char* frames;
 };

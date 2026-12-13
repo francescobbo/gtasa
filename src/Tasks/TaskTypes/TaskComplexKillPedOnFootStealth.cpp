@@ -8,14 +8,21 @@
 #include "Ped.h"
 #include "Timer.h"
 
-// 0x64cec0
-CTask* CTaskComplexKillPedOnFootStealth::CreateNextSubTask(CPed* p) {
-    if (m_pSubTask && (m_pSubTask->GetTaskType() == 0xf4 || m_pSubTask->GetTaskType() == 0x3a7) && field_44 == -1)
-        return CTaskComplexKillPedOnFoot::CreateFirstSubTask(p);
-    if (m_PedToKill)
-        (void)(1.0f > m_PedToKill->m_fHealth); // sic: the compare result is dropped (fld1/fcomp/fnstsw only)
+// The TASK_FINISHED case of CreateSubTask, inlined on both paths in the original
+static inline CTask* CreateFinished_64cec0(CPed* p) {
     p->m_nThirdPedFlags &= 0xffbfffff;
     return 0;
+}
+// 0x64cec0
+CTask* CTaskComplexKillPedOnFootStealth::CreateNextSubTask(CPed* p) {
+    // the null test and the first call share one load of the subtask; the second call reloads the member
+    CTask* sub = m_pSubTask;
+    if (sub && (sub->GetTaskType() == 0xf4 || m_pSubTask->GetTaskType() == 0x3a7) && field_44 == -1)
+        return CTaskComplexKillPedOnFoot::CreateFirstSubTask(p);
+    // sic: both paths create the same subtask, so only the dead health compare is left (fld1/fcomp/fnstsw)
+    if (m_PedToKill == 0 || m_PedToKill->m_fHealth < 1.0f)
+        return CreateFinished_64cec0(p);
+    return CreateFinished_64cec0(p);
 }
 
 

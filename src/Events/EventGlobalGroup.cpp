@@ -2,6 +2,9 @@
 // temporary home, to be merged into the unit's file. Also CEventGlobalGroup (RTTI, vtable 0x8a4508).
 
 #include "events/EventGlobalGroup.h"
+
+// This unit inlines the base destructor into 0x4b3230.
+inline CEventGroup::~CEventGroup() { Flush(false); }
 CEventGlobalGroup* gEventGlobalGroup; // 0xb12714 created once by 0x4b31c0
 
 // the global event group, created on first use

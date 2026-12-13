@@ -526,9 +526,12 @@ RpMaterial* SetEditableMaterial_4d2550(RpMaterial* material, void* data) {
 
 // 0x4d26d0
 RpMaterial* ClearTranslucentMaterial_4d26d0(RpMaterial* material, void* data) {
-    unsigned& rgba = *(unsigned*)&material->color; // sic: the colour as one dword (the restore table keeps 32-bit values)
-    if (material->color.alpha != 255) {
-        RecordMaterialRestore_4d27(*(tRestoreEntry**)data, rgba);
+    if (material->color.alpha < 255) {
+        unsigned& rgba = *(unsigned*)&material->color;
+        // The restore cursor advances separately for the address and the saved value.
+        uintptr_t*& cursor = *(uintptr_t**)data;
+        *cursor++ = (uintptr_t)&rgba;
+        *cursor++ = rgba;
         rgba = 0;
     }
     return material;
@@ -766,16 +769,31 @@ int Func_4d2ca0(int id) {
     return 8;
 }
 
+// Name from the Android source. The original keeps the counting loop of a list search whose result changes
+// nothing (the compare and its load are gone, the pointer and counter stay): a search that re-assigns the same
+// material reproduces it. Every material is appended. The exact original statement is unknown.
+static inline void AddUniqueMaterialToList(RpMaterialList* list, RpMaterial* material) {
+    RpMaterial* add = material;
+    for (int i = 0; i < list->numMaterials; i++) {
+        if (list->materials[i] == material)
+            add = material; // sic: no effect
+    }
+    _rpMaterialListAppendMaterial(list, add);
+}
+
 // appends the materials of the atomic's meshes (atomics with flag 0x2000 excluded)
 // 0x4d2e50
-RpAtomic* CollectMaterialsCB_4d2e50(RpAtomic* atomic, void* list) {
+RpAtomic* CollectMaterialsCB_4d2e50(RpAtomic* atomic, void* data) {
+    RpMaterialList* list = (RpMaterialList*)data;
     RpGeometry* geo = atomic->geometry;
-    RpMeshHeader* mesh = geo->mesh;
+    RpMesh* m = geo->mesh->meshes;
     if (GetAtomicFlags(atomic) & 0x2000)
         return atomic;
-    RpMesh* m = mesh->meshes;
-    for (int i = 0; i < geo->mesh->numMeshes; i++, m++)
-        _rpMaterialListAppendMaterial((RpMaterialList*)list, m->material);
+    for (int i = 0; i < geo->mesh->numMeshes; i++) {
+        RpMaterial* material = m->material;
+        AddUniqueMaterialToList(list, material);
+        m++;
+    }
     return atomic;
 }
 
@@ -1167,7 +1185,7 @@ bool CVehicleModelInfo::GetFramePos_4d20f0(CVector* out, int id) {
 
 // false for 2 unless the old or new weather is 16 or 8
 // 0x4d2130
-bool Func_4d2130(int a) {
+bool IsWeatherAllowedForVariant(int a) {
     if (a - 2 == 0) {
         short o = gOldWeather;
         if (o != 16) {

@@ -186,7 +186,8 @@ void CAnimBlendSequence::Compress(char* data) {
 
 // 0x4db7a0
 bool CAnimBlendSequence::MoveMemory_4db7a0() {
-    if ((flags >> 3 & 1) || !frames)
+    bool shared = sharedFrames;
+    if (shared || !frames)
         return false;
     char* newPtr = (char*)RwMemoryMove(frames);
     if (newPtr == frames)

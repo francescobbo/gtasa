@@ -9,11 +9,7 @@
 int CWeaponInfo::GetAnimGroup_63b940() { return animGroup; }
 
 // 0x63b950
-void CWeaponInfoSetters::Func_63b950(CWeaponInfoSetters* p0) {
-    p0->field_0 = field_24;
-    p0->field_4 = field_28;
-    p0->field_8 = field_2c;
-}
+CIntTriple CWeaponInfoSetters::GetTripletAt24() { return field_24; }
 
 // 0x63b970
 float CWeaponInfo::GetMoveSpeed_63b970() { return m_fMoveSpeed; }

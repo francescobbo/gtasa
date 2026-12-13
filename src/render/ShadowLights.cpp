@@ -153,7 +153,7 @@ extern float gWeatherA;
 void Func_753b70();
 void FlushSpriteBatch();
 bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear);
-bool Func_7587a0();
+bool CanUseStencilShadows();
 extern float gSunDirs[16][3];
 extern float gTc_c0d128[16];
 extern float gTc_c0d0e8[16];
@@ -180,7 +180,7 @@ void Func_740190(float u0, float v0, float u1, float v1, float u2, float v2, flo
 void Func_740260();
 void Func_7402c0(char on);
 void Func_7402e0(char on);
-void Func_740310(char fade, int alpha);
+void ScriptDarknessFilterSwitch(char fade, int alpha);
 void Func_740300(char a0);
 void Func_740360(char a0);
 void Func_7404a0();
@@ -213,13 +213,13 @@ void RenderPostEffects();
 void Func_742fd0();
 void Func_7437b0();
 void Func_743a50();
-void Func_743ac0();
-RpAtomic* Func_744d00(RpAtomic* atomic, void* data);
+void UpdateRainEffects();
+RpAtomic* RenderAtomicWithDefaultCallback(RpAtomic* atomic, void* data);
 int Func_7450d0(float x0, float y0, float x1, float y1, float z, float rhw, float o);
 void SaveRenderStates();
 void SetRenderStates();
 void RestoreRenderStates();
-void Func_7465f0();
+void ShutdownShadows();
 void GeneratePolysForStaticShadow_74af30(short i);
 void RenderFogEffect_73f370();
 void StoreShadowForPole_74c090(CEntity* e, float x, float y, float z, float height, float width, int id);
@@ -714,7 +714,7 @@ void RenderFogEffect_73f370() {
     FlushSpriteBatch();
 }
 
-bool Func_7587a0();                      // 0x7587a0
+bool CanUseStencilShadows();                      // 0x7587a0
 extern float gSunDirs[16][3];       // 0xc0fc58
 extern float gTc_c0d128[16];               // 0xc0d128
 extern float gTc_c0d0e8[16];               // 0xc0d0e8

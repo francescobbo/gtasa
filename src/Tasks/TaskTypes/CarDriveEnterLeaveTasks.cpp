@@ -117,15 +117,20 @@ CTask* GetWanderTaskByPedType(CPed* ped); // 0x69ece0
 
 // 0x669050
 CTask* CTaskComplexScreamInCarThenLeave::CreateNextSubTask(CPed* p) {
+    // Each case assigns the result (zero kept in edi for the default). The wander task is fetched after the
+    // intelligence pointer is loaded and before the other arguments are pushed.
     CTask* r = 0;
     switch (m_pSubTask->GetTaskType()) {
-        case 0x2c2:
-            p->GetIntelligence()->GetTaskManager()->SetTask(GetWanderTaskByPedType(p), 4, 0);
-            return 0;
         case 0x2c5:
-            return CreateSubTask(0x2c2, p);
-        default:
+            r = CreateSubTask(0x2c2, p);
             break;
+        case 0x2c2: {
+            CPedIntelligence* in = p->GetIntelligence();
+            CTask* w = GetWanderTaskByPedType(p);
+            in->GetTaskManager()->SetTask(w, 4, 0);
+            r = 0;
+            break;
+        }
     }
     return r;
 }
@@ -664,8 +669,8 @@ bool CTaskComplexEnterCarAsDriverTimed::MakeAbortable(CPed* a, int b, CEvent* c)
     bool r = m_pSubTask->MakeAbortable(a, b, c);
     if (r && (b == 1 || b == 2) && (!c || !(char)Func_4c5610(c)) && field_18.set) {
         field_18.reset = true;
-        int now = gTimeMs;
-        field_18.length -= now - field_18.start;
+        const unsigned& elapsed = gTimeMs - field_18.start; // a reference temporary keeps `now - start` (see 0x65e840)
+        field_18.length -= elapsed;
     }
     return r;
 }
@@ -696,8 +701,8 @@ CTask* CTaskComplexEnterCarAsDriverTimed::ControlSubTask(CPed* p) {
 void CTaskComplexEnterCarAsDriverTimed::StopTimer(CEvent* p) {
     if (!(char)Func_4c5610(p) && field_18.set) {
         field_18.reset = true;
-        int now = gTimeMs;
-        field_18.length -= now - field_18.start;
+        const unsigned& elapsed = gTimeMs - field_18.start; // a reference temporary keeps `now - start` (see 0x65e840)
+        field_18.length -= elapsed;
     }
 }
 
@@ -717,8 +722,8 @@ bool CTaskComplexEnterCarAsPassengerTimed::MakeAbortable(CPed* a, int b, CEvent*
     bool r = m_pSubTask->MakeAbortable(a, b, c);
     if (r && (b == 1 || b == 2) && (!c || !(char)Func_4c5610(c)) && m_Timer.set) {
         m_Timer.reset = true;
-        int now = gTimeMs;
-        m_Timer.length -= now - m_Timer.start;
+        const unsigned& elapsed = gTimeMs - m_Timer.start; // a reference temporary keeps `now - start` (see 0x65e840)
+        m_Timer.length -= elapsed;
     }
     return r;
 }
@@ -737,7 +742,7 @@ CTask* CTaskComplexEnterCarAsPassengerTimed::ControlSubTask(CPed* p) {
         }
         if (m_Timer.start + m_Timer.length <= gTimeMs && m_pSubTask->MakeAbortable(ped, 1, 0) && !(ped->m_nPedFlags & 0x100)) {
             CVehicle* veh = m_TargetCar;
-            if ((!field_14 && veh->m_nNumPassengers < veh->m_nMaxPassengers) || !m_TargetCar->m_passengers[Func_675900(m_TargetCar, field_14)]) {
+            if ((!field_14 && veh->m_nNumPassengers < veh->m_nMaxPassengers) || !m_TargetCar->m_passengers[ComputePassengerIndexFromCarDoor(m_TargetCar, field_14)]) {
                 CTaskSimpleCarSetPedInAsPassenger* t = new CTaskSimpleCarSetPedInAsPassenger(m_TargetCar, field_14, 0);
                 t->m_WarpingInToCar = 1; // sic: no null check
                 return t;
@@ -751,8 +756,8 @@ CTask* CTaskComplexEnterCarAsPassengerTimed::ControlSubTask(CPed* p) {
 void CTaskComplexEnterCarAsPassengerTimed::StopTimer(CEvent* p) {
     if (!(char)Func_4c5610(p) && m_Timer.set) {
         m_Timer.reset = true;
-        int now = gTimeMs;
-        m_Timer.length -= now - m_Timer.start;
+        const unsigned& elapsed = gTimeMs - m_Timer.start; // a reference temporary keeps `now - start` (see 0x65e840)
+        m_Timer.length -= elapsed;
     }
 }
 
@@ -798,10 +803,10 @@ void CTaskComplexLeaveCarAsPassengerWait::SetPedInZerothPassengerSeat(CPed* ped)
 // 0x65eee0
 CTask* CTaskComplexEnterBoatAsDriver::CreateSubTask(int type) {
     switch (type) {
-        case 0x33e:
-            return new CTaskComplexGoToBoatSteeringWheel(m_EnterInto);
         case 0x32c:
             return new CTaskSimpleCarSetPedInAsDriver(m_EnterInto, 0);
+        case 0x33e:
+            return new CTaskComplexGoToBoatSteeringWheel(m_EnterInto);
         case 0x33f:
             return new CTaskComplexGetOnBoatSeat(m_EnterInto);
         case 0x516:
@@ -812,10 +817,6 @@ CTask* CTaskComplexEnterBoatAsDriver::CreateSubTask(int type) {
 
 // 0x65efe0
 CTaskComplexStealCar::CTaskComplexStealCar(CVehicle* veh) : field_c(veh), field_1c(0) {
-    m_enterTimer.start = 0;
-    m_enterTimer.length = 0;
-    m_enterTimer.set = false;
-    m_enterTimer.reset = false;
     if (field_c)
         field_c->RegisterReference((CEntity**)&field_c);
 }
@@ -1061,7 +1062,7 @@ CTask* CTaskComplexShuffleSeats::CreateNextSubTask(CPed* p) {
                         veh->RemovePassenger(ped);
                         return new CTaskSimpleCarSetPedInAsDriver(m_Veh, (CLineUp*)field_24);
                     }
-                } else if (!m_Veh->m_passengers[Func_675900(veh, target_door)]) {
+                } else if (!m_Veh->m_passengers[ComputePassengerIndexFromCarDoor(veh, target_door)]) {
                     if (m_Veh->m_driver == ped)
                         m_Veh->RemoveDriver(1);
                     else
@@ -1214,16 +1215,21 @@ CTask* CTaskComplexDragPedFromCar::Clone() {
 
 // 0x668aa0
 CTask* CTaskComplexLeaveCarAsPassengerWait::CreateNextSubTask(CPed* p) {
+    // Each case assigns the result (Android: p = CreateSubTask(TASK_FINISHED, pPed) in the null cases):
+    // separate case bodies keep the zero in edi and the `mov eax,edi` default return.
     CTask* r = 0;
     switch (m_pSubTask->GetTaskType()) {
-        case 0x2c0:
-            if (field_c != 0)
-                return CreateSubTask(900, p);
-            return 0;
         case 0x2c5:
+            r = 0;
+            break;
+        case 0x2c0:
+            if (field_c == 0)
+                r = 0;
+            else
+                r = CreateSubTask(900, p);
+            break;
         case 900:
-            return 0;
-        default:
+            r = 0;
             break;
     }
     return r;

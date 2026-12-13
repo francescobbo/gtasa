@@ -54,9 +54,10 @@ typedef void (*AnimCb_666)(void*, void*);    // the build's name resolver needs 
 void Func_660030(CAnimBlendAssociation* assoc, void* data);     // 0x660030
 
 // 0x666e40
-void CTaskSimpleCarDrive::Func_666e40(CPed* ped) {
+void CTaskSimpleCarDrive::StartAnimDoorCloseRolling(CPed* ped) {
     CVehicle* veh = ped->m_pVehicle;
-    int group = gVehicleAnimGroups[veh->m_pHandling->m_nAnimGroup].Func_71e250(0x182);
+    auto animGroup = veh->m_pHandling->m_nAnimGroup;
+    int group = gVehicleAnimGroups[animGroup].Func_71e250(0x182);
     CAnimBlendAssociation* a = CAnimManager::AddAnimation(ped->m_rwObject, group, 0x182);
     m_pAnimCloseDoorRolling = a;
     a->SetFinishCallback(Func_660030, this);
@@ -377,20 +378,26 @@ CTask* CTaskComplexLeaveCarAndDie::CreateFirstSubTask(CPed* p) {
 
 // out of the car (0xc8 / 0x2c0 done): a wander task in primary slot 4 unless one (0x390) is there
 
+// CPedIntelligence::AddTaskDefault of the Android source (inline): the task argument is evaluated before the pushes.
+static inline void AddTaskDefault_666800(CPedIntelligence* in, CTask* t, bool b) { in->GetTaskManager()->SetTask(t, 4, b); }
 // 0x666800
 CTask* CTaskComplexLeaveCarAndWander::CreateNextSubTask(CPed* p) {
-    int type = m_pSubTask->GetTaskType();
-    if (type == 0xc8 || type == 0x2c0) {
-        CPed* ped = p;
-        CPedIntelligence* intel = ped->GetIntelligence();
-        CTask* t = intel->m_TaskMgr.primary[4]; // the task manager's primary task 4
-        if (!t || t->GetTaskType() != 0x390) {
-            intel = ped->GetIntelligence();
-            intel->GetTaskManager()->SetTask(GetWanderTaskByPedType(ped), 4, 0);
+    CTask* next = 0;
+    switch (m_pSubTask->GetTaskType()) {
+        case 0x2c0:
+        case 0xc8: {
+            // The original repeats the call in both arms: the first reuses the loaded intelligence pointer, the
+            // second reloads it after the virtual call (the two tails are merged by the compiler).
+            CTask* t = p->GetIntelligence()->m_TaskMgr.primary[4];
+            if (!t)
+                AddTaskDefault_666800(p->GetIntelligence(), GetWanderTaskByPedType(p), false);
+            else if (t->GetTaskType() != 0x390)
+                AddTaskDefault_666800(p->GetIntelligence(), GetWanderTaskByPedType(p), false);
+            next = 0;
+            break;
         }
-        return 0;
     }
-    return 0;
+    return next;
 }
 
 // 0x666870

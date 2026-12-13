@@ -77,7 +77,7 @@ float FindGroundZFor2DCoord(float x, float y); // 0x5829f0
 CEntity* Func_582770(int model, CVector* pos, float radius, bool flat, bool buildings, bool vehicles, bool peds,
                      bool objects, bool dummies);                           // 0x582770 (World.cpp)
 bool IsGlassModel(CEntity* e);                                       // 0x46f6c0
-int Func_6758b0(CVehicle* veh, int i);                                      // 0x6758b0
+int ComputeTargetDoorToEnterAsPassenger(CVehicle* veh, int i);                                      // 0x6758b0
 void Func_407fb0(char a0); // 0x407fb0
 void AddToListA_4705e0(int value); // 0x4705e0
 void Func_46f800(int a0);          // 0x46f800
@@ -525,7 +525,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             *slot = (CEntity*)ent; // a ped here is stored in the target slot
             ((CEntity*)ent)->RegisterReference(slot);
             if (command == 0x710)
-                ((CVehicle*)v)->Func_41cc90(1);
+                ((CVehicle*)v)->SetEngineOn(1);
             ((CPlane*)v)->m_minAltitude = f;
             if (command != 0x710)
                 v->m_autoPilot.m_nCruiseSpeed = 0x64;
@@ -615,7 +615,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             CObjectInfo* m = e->m_objectData;
             CVector v = CVector(m->breakVelocity[0], m->breakVelocity[1], m->breakVelocity[2]);
             float f = m->breakVelocityRand;
-            gBreakMgr_5b5110.Func_5b58a0((CObject*)e, &v, f, gScriptParams[1].iParam != 0 ? 1 : 0);
+            gBreakMgr_5b5110.Add((CObject*)e, &v, f, gScriptParams[1].iParam != 0 ? 1 : 0);
             e->m_flags &= 0xffffff7e;
             if (!((CEntity*)e)->IsStaticOrWaitingForCollision())
                 ((CPhysical*)e)->RemoveFromMovingList();
@@ -656,7 +656,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             CVehiclePoolSlot* v = gVehiclePool->GetAtRef(gScriptParams[1].iParam);
             int door = 0;
             if (gScriptParams[2].iParam >= 0)
-                door = Func_6758b0((CVehicle*)v, gScriptParams[2].iParam);
+                door = ComputeTargetDoorToEnterAsPassenger((CVehicle*)v, gScriptParams[2].iParam);
             CTaskSimpleCarSetPedInAsPassenger* t = new CTaskSimpleCarSetPedInAsPassenger((CVehicle*)v, door, 0);
             t->m_WarpingInToCar = 1;
             GivePedScriptedTask(h, ((void*)t), command);
@@ -690,7 +690,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             CMatrix* m = v->m_matrix;
             m->SetRotateZ(v->GetHeading());
             m->RotateY((float)(deg * PI / 180.0));
-            m->Func_470200(pos);
+            m->AddTranslation(pos);
             return 0;
         }
         case 0x732: // 0x4705e0 (param 0)
@@ -808,7 +808,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             CollectParameters(2);
             int i = GetActualScriptThingIndex(gScriptParams[0].iParam, 7);
             if (i <= 0x13)
-                GetDecisionMakers()->Func_6209c0(i, gScriptParams[1].iParam);
+                GetDecisionMakers()->ClearEventResponse(i, gScriptParams[1].iParam);
             return 0;
         }
         case 0x709: { // add decision maker event response (decision maker, event, task, 4 chances, 2 flags)

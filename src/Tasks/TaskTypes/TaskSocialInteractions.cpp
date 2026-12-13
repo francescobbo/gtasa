@@ -41,18 +41,6 @@ extern char gCheatActive[0x5c]; // 0x9e0c58
 
 // This unit inlines the ctor (0x6864f0 is its out-of-line copy, in another unit): it saw an inline definition.
 inline CTaskComplexGangLeader::CTaskComplexGangLeader(CPedGroup* g) {
-    timer_start = 0;
-    timer_interval = 0;
-    timer_started = 0;
-    timer_restart = 0;
-    field_1c = 0;
-    field_20 = 0;
-    field_24 = 0;
-    field_25 = 0;
-    field_28 = 0;
-    field_2c = 0;
-    field_30 = 0;
-    field_31 = 0;
     m_AnimsReferenced = 0;
     m_Gang = g;
 }
@@ -93,10 +81,10 @@ CTaskGangHasslePed::~CTaskGangHasslePed() {
 
 // 0x689a10
 // the anim finish callback of CTaskLeanOnVehicle (p0: the anim association, p1: the task)
-void Func_689a10(CAnimBlendAssociation* p0, void* data) {
+void LeanOnVehicleAnimFinishCB(CAnimBlendAssociation* p0, void* data) {
     CTaskLeanOnVehicle* p1 = (CTaskLeanOnVehicle*)data;
     p1->m_LastAnimId = p0->animId;
-    if (p0->animId == 305) {
+    if (p1->m_LastAnimId == 305) {
         p0->blendDelta = -1000.0f;
         p1->m_IsFinished = 1;
     }
@@ -118,10 +106,6 @@ bool IsEntityPointerValid(CEntity* entity); // 0x542c00
 
 // 0x688a70
 CTaskComplexStareAtPed::CTaskComplexStareAtPed(CPedGroup* owner, CPed* target, int time) {
-    timerStart = 0;
-    timerInterval = 0;
-    timerStarted = 0;
-    timerReset = 0;
     group = owner;
     if (IsEntityPointerValid(target)) {
         m_pPed = target;
@@ -152,29 +136,29 @@ CTaskComplexStareAtPed::~CTaskComplexStareAtPed() {
 
 // 0x688b90
 CTask* CTaskComplexStareAtPed::Clone() {
-    int remaining = timerStarted ? (int)(timerInterval + timerStart - gTimeMs) : duration;
+    int remaining = timer.set ? (int)(timer.length + timer.start - gTimeMs) : duration;
     return new CTaskComplexStareAtPed(group, m_pPed, remaining);
 }
 
-static CTask* MakeStareStandStill_688() {
-    float fraction = (float)((unsigned short)rand() * 0.000030517578125);
-    int time = 500 - (int)(fraction * -1000.0);
-    return new CTaskSimpleStandStill(time, 0, 0, 8.0f);
+static inline int StareStandStillTime() {
+    float fraction = (float)((rand() & 0xffff) * 0.000030517578125);
+    return 500 - (int)(fraction * -1000.0);
 }
 
 // 0x688c50
 CTask* CTaskComplexStareAtPed::CreateNextSubTask(CPed*) {
-    if (m_pSubTask->GetTaskType() == 920)
-        return MakeStareStandStill_688();
+    if (m_pSubTask->GetTaskType() == 920) {
+        int time = StareStandStillTime();
+        return new CTaskSimpleStandStill(time, 0, 0, 8.0f);
+    }
     return new CTaskComplexTurnToFaceEntityOrCoord(m_pPed, 0.5f, 0.2f);
 }
 
 // 0x688d50
 CTask* CTaskComplexStareAtPed::CreateFirstSubTask(CPed*) {
-    timerStart = gTimeMs;
-    timerInterval = duration;
-    timerStarted = 1;
-    return MakeStareStandStill_688();
+    timer.Set(gTimeMs, duration);
+    int time = StareStandStillTime();
+    return new CTaskSimpleStandStill(time, 0, 0, 8.0f);
 }
 
 // 0x6890d0
@@ -397,7 +381,7 @@ bool CTaskLeanOnVehicle::ProcessPed(CPed* p) {
         } else if (animId == 0x130) {
             field_14->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
             field_14 = CAnimManager::BlendAnimation(ped->m_rwObject, 0x34, 0x131, 1000.0f);
-            field_14->SetFinishCallback(Func_689a10, this);
+            field_14->SetFinishCallback(LeanOnVehicleAnimFinishCB, this);
             return false;
         } else if (animId == 0x131) {
             field_14->speed = 3.0f;
@@ -408,7 +392,7 @@ bool CTaskLeanOnVehicle::ProcessPed(CPed* p) {
         if (m_LastAnimId == -1) {
             if (!m_SkipLeanIn) {
                 field_14 = CAnimManager::BlendAnimation(ped->m_rwObject, 0x34, 0x12f, 4.0f);
-                field_14->SetFinishCallback(Func_689a10, this);
+                field_14->SetFinishCallback(LeanOnVehicleAnimFinishCB, this);
                 return false;
             }
             lean = true;
@@ -423,11 +407,11 @@ bool CTaskLeanOnVehicle::ProcessPed(CPed* p) {
             m_LeanTimer.set = true;
         }
         field_14 = CAnimManager::BlendAnimation(ped->m_rwObject, 0x34, 0x130, 1000.0f);
-        field_14->SetFinishCallback(Func_689a10, this);
+        field_14->SetFinishCallback(LeanOnVehicleAnimFinishCB, this);
     } else if (m_LeanTimer.set && m_LeanTimer.IsOutOfTime() && field_14->animId != 0x131) {
         field_14->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
         field_14 = CAnimManager::BlendAnimation(ped->m_rwObject, 0x34, 0x131, 1000.0f);
-        field_14->SetFinishCallback(Func_689a10, this);
+        field_14->SetFinishCallback(LeanOnVehicleAnimFinishCB, this);
     }
     return false;
 }
@@ -779,10 +763,6 @@ CTask* CTaskGangHasslePed::ControlSubTask(CPed* p) {
     return m_pSubTask;
 }
 
-static CTask* MakeHassleSeek_68d(CPed* target, float radius) {
-    return new CTaskComplexSeekEntityStandard(target, 999999, 1000, radius, 2.0f, 2.0f, false, true);
-}
-
 // 0x68c200
 CTask* CTaskComplexTrackEntity::ControlSubTask(CPed* p) {
     unsigned char& b39 = ((unsigned char*)&field_38)[1]; // high byte of field_38 (a word: the ctor clears both bytes with one store, so it stays a short)
@@ -816,33 +796,43 @@ CTask* CTaskComplexTrackEntity::ControlSubTask(CPed* p) {
 // 0x68cf60
 CTask* CTaskGangHasslePed::CreateNextSubTask(CPed*) {
     float random = (float)(rand() / 32767.0);
+    float radius = (float)(random + random + 3.0);
     if (m_pSubTask->GetTaskType() == 1000)
         return 0;
-    return MakeHassleSeek_68d(m_PedToHassle, (float)(random + random + 3.0));
+    return new CTaskComplexSeekEntityStandard(m_PedToHassle, 999999, 1000, radius, 2.0f, 2.0f, false, true);
 }
 
+// CGeneral::GetRandomNumberInRange(int, int), inlined: the bounds are loaded before the rand() call
+static inline int RandRangeInt_68d020(int lo, int hi) {
+    float fraction = (float)((rand() & 0xffff) * 3.0517578125e-05);
+    return lo + (int)(fraction * (hi - lo));
+}
+// CTaskTimer::Set, inlined
+static inline void TimerSet_68d020(CTaskGangHasslePed* t, int start, int interval) {
+    t->timerStart = start;
+    t->timerInterval = interval;
+    t->timerStarted = true;
+}
 // 0x68d020
 CTask* CTaskGangHasslePed::CreateFirstSubTask(CPed*) {
     if (!m_PedToHassle)
         return 0;
     float random = (float)(rand() / 32767.0);
-    float timerFraction = (float)((rand() & 0xffff) * 3.0517578125e-05);
-    timerStart = gTimeMs;
-    timerInterval = minTime + (int)(timerFraction * (maxTime - minTime));
-    timerStarted = true;
-    return MakeHassleSeek_68d(m_PedToHassle, (float)(random + random + 3.0));
+    float radius = (float)(random + random + 3.0);
+    TimerSet_68d020(this, gTimeMs, RandRangeInt_68d020(minTime, maxTime));
+    return new CTaskComplexSeekEntityStandard(m_PedToHassle, 999999, 1000, radius, 2.0f, 2.0f, false, true);
 }
 
 // 0x688e00
 CTask* CTaskComplexStareAtPed::ControlSubTask(CPed* p) {
     CPed* ped = p;
     bool expired = false;
-    if (timerStarted) {
-        if (timerReset) {
-            timerStart = gTimeMs;
-            timerReset = 0;
+    if (timer.set) {
+        if (timer.reset) {
+            timer.start = gTimeMs;
+            timer.reset = 0;
         }
-        expired = timerStart + timerInterval <= gTimeMs;
+        expired = timer.start + timer.length <= gTimeMs;
     }
     if (!m_animsReferenced) {
         if (Func_686ed0()) {
@@ -920,22 +910,22 @@ CTask* CTaskComplexGangLeader::ControlSubTask(CPed* p) {
         m_AnimsReferenced = 0;
     }
     m_pSubTask->GetTaskType();
-    if (m_pSubTask->GetTaskType() == 0x390 && timer_started) {
-        if (timer_restart) {
-            timer_start = gTimeMs;
-            timer_restart = 0;
+    if (m_pSubTask->GetTaskType() == 0x390 && timer.set) {
+        if (timer.reset) {
+            timer.start = gTimeMs;
+            timer.reset = 0;
         }
-        if ((unsigned)(timer_interval + timer_start) <= gTimeMs && ((CTaskComplexWander*)m_pSubTask)->GetDistSqOfClosestPathNodeToPed(ped) < 2.0f) {
+        if ((unsigned)(timer.length + timer.start) <= gTimeMs && ((CTaskComplexWander*)m_pSubTask)->GetDistSqOfClosestPathNodeToPed(ped) < 2.0f) {
             m_Gang->intel.SetDefaultTaskAllocatorType(5);
             return new CTaskSimpleStandStill(500, 0, 0, 8.0f);
         }
     }
-    if (field_30) {
-        if (field_31) {
-            field_28 = gTimeMs;
-            field_31 = 0;
+    if (timer_28.set) {
+        if (timer_28.reset) {
+            timer_28.start = gTimeMs;
+            timer_28.reset = 0;
         }
-        if ((unsigned)(field_2c + field_28) <= gTimeMs) {
+        if ((unsigned)(timer_28.length + timer_28.start) <= gTimeMs) {
             CVector off;
             off.x = 0.0f;
             off.y = 0.1f;
@@ -948,7 +938,7 @@ CTask* CTaskComplexGangLeader::ControlSubTask(CPed* p) {
                         fx->Func_4b1a50(ped, 5);
                         fx->PlayAndKill();
                     }
-                    field_30 = 0;
+                    timer_28.set = 0;
                 }
             }
         }
@@ -990,10 +980,10 @@ CTask* CTaskComplexGangLeader::ControlSubTask(CPed* p) {
         if (gIkMgr.Func_635f30(ped))
             gIkMgr.AbortLookAt(ped, 0xfa);
         ped->m_nThirdPedFlags |= 0x400000;
-        if (((a12c && a12c->currentTime < 0.5f) || (a12e && a12e->currentTime < 0.5f)) && !field_30) {
-            field_28 = gTimeMs;
-            field_2c = 0xa8c;
-            field_30 = 1;
+        if (((a12c && a12c->currentTime < 0.5f) || (a12e && a12e->currentTime < 0.5f)) && !timer_28.set) {
+            timer_28.start = gTimeMs;
+            timer_28.length = 0xa8c;
+            timer_28.set = 1;
         }
     }
     short model = held->m_modelIndex;
@@ -1134,7 +1124,10 @@ CVector CTaskGoToVehicleAndLean::CalcTargetPos(CPed* p) {
 // the subtask of a type: stand still (0xcb), pause (0xdb), a look-at-and-stand sequence (0xf4),
 // leave car (0x2c0), go to the entity's point (0x387 / 0x38a), look at it (0x398)
 // 0x68da50
-void CEntitySeekPosCalculatorXYOffset::Func_68da50(CEntitySeekPosCalculatorXYOffset* p0) { offset = p0->offset; }
+CEntitySeekPosCalculatorXYOffset& CEntitySeekPosCalculatorXYOffset::CopyOffset(const CEntitySeekPosCalculatorXYOffset& other) {
+    offset = other.offset;
+    return *this;
+}
 
 // 0x68da70
 CTask* CTaskComplexSeekEntityXYOffset::Clone() {
@@ -1150,7 +1143,7 @@ CTask* CTaskComplexSeekEntityXYOffset::Clone() {
 // CreateSubTask inlines the Timed ctor (the original calls base ctor 0x65fb50 with (veh, 0, 0), then
 // stores the Timed vtable and the fields); this unit defines it inline so the base call is emitted here.
 inline CTaskSimpleCarDriveTimed::CTaskSimpleCarDriveTimed(CVehicle* veh, int time)
-    : CTaskSimpleCarDrive(veh, 0, 0), duration(time), startTime(0), interval(0), timerStarted(false), timerReset(false) {}
+    : CTaskSimpleCarDrive(veh, 0, 0), duration(time) {}
 
 // 0x68db20
 CTask* CTaskComplexSeekEntityXYOffset::CreateSubTask(int type, CPed* ped) {
@@ -2068,7 +2061,7 @@ CTask* CTaskComplexProstituteSolicit::ControlSubTask(CPed* p_param_2) {
         float px = ((t & 1) ? ppos.x : sp->x) - vpos.x;
         CVector force = CVector(0.0f, 0.0f, mag * rnd);
         CVector point = CVector(px, py, 0.0f);
-        veh->Func_685fd0(force, point);
+        veh->ApplyTurnForceAtPoint(force, point);
         veh->m_vehicleAudio.AddAudioEvent(0x6c, 0.0f);
         if ((F & 0x200) && t > 0xfffffff) {
             if ((unsigned short)t < 0xff) param_2->Say(0x70, 0, 0.5f, 0, 0, 0);

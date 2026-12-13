@@ -232,7 +232,8 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPed* p) {
                 (block = gAnimAssocGroups[info->animGroup].block)->isLoaded &&
                 ped->GetIntelligence()->TestForStealthKill(tgt, 0)) {
                 if (ped->m_nPedFlags & 0x4000000) {
-                    if (ped->GetIntelligence()->GetTaskDuck(1) && ((CTaskSimpleDuck*)ped->GetIntelligence()->GetTaskDuck(1))->IsTaskInUseByOtherTasks())
+                    // Both calls in this unit test AL even though the callee returns a full int.
+                    if (ped->GetIntelligence()->GetTaskDuck(1) && (unsigned char)((CTaskSimpleDuck*)ped->GetIntelligence()->GetTaskDuck(1))->IsTaskInUseByOtherTasks())
                         assoc = (CAnimBlendAssociation*)GetAnimHierarchy(clump = ped->m_rwObject);
                     else
                         assoc = CAnimManager::BlendAnimation(ped->m_rwObject, index = info->animGroup, 0x15b, 8.0f);
@@ -307,19 +308,19 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPed* p) {
             secondary = new CTaskSimpleFight(ped->m_pTargetedObject, mode, 2000);
             goto install;
         } else if (ped->GetIntelligence()->GetTaskFighting()) {
-            ((CTaskSimpleFight*)ped->GetIntelligence()->m_TaskMgr.GetTaskSecondary(0))->Func_63be20(target = ped->m_pTargetedObject, mode);
+            ((CTaskSimpleFight*)ped->GetIntelligence()->m_TaskMgr.GetTaskSecondary(0))->ControlFight(target = ped->m_pTargetedObject, mode);
         }
         goto tail;
     melee_idle:
         if (ped->GetIntelligence()->GetTaskFighting()) {
             CTask* t = ped->GetIntelligence()->m_TaskMgr.GetTaskSecondary(0);
             if (ped->m_nMoveState == 1 && pad->GetSprint())
-                ((CTaskSimpleFight*)t)->Func_63be20(ped->GetWeaponLockOnTarget(), 0xf);
+                ((CTaskSimpleFight*)t)->ControlFight(ped->GetWeaponLockOnTarget(), 0xf);
             else {
                 if ((char)ped->GetPlayerData()->m_nChosenWeapon != ped->m_currentWeaponSlot)
-                    ((CTaskSimpleFight*)t)->Func_63be20(ped->GetWeaponLockOnTarget(), 1);
+                    ((CTaskSimpleFight*)t)->ControlFight(ped->GetWeaponLockOnTarget(), 1);
                 else
-                    ((CTaskSimpleFight*)t)->Func_63be20(ped->GetWeaponLockOnTarget(), 0);
+                    ((CTaskSimpleFight*)t)->ControlFight(ped->GetWeaponLockOnTarget(), 0);
             }
         }
         goto tail;
@@ -428,7 +429,7 @@ tail:
         if (ped->GetIntelligence()->GetTaskUseGun()) {
             ((CTaskSimpleUseGun*)ped->GetIntelligence()->m_TaskMgr.GetTaskSecondary(0))->Func_63db60(ped, target = ped->m_pTargetedObject, 4);
         } else if (ped->m_nPedFlags & 0x4000000) {
-            if (info->GetCrouchReloadAnimationID() && g_949286 && ped->GetIntelligence()->GetTaskDuck(1) && !((CTaskSimpleDuck*)ped->GetIntelligence()->GetTaskDuck(1))->IsTaskInUseByOtherTasks() && !GetAssociation(ped->m_rwObject, info->GetCrouchReloadAnimationID())) {
+            if (info->GetCrouchReloadAnimationID() && g_949286 && ped->GetIntelligence()->GetTaskDuck(1) && !(unsigned char)((CTaskSimpleDuck*)ped->GetIntelligence()->GetTaskDuck(1))->IsTaskInUseByOtherTasks() && !GetAssociation(ped->m_rwObject, info->GetCrouchReloadAnimationID())) {
                 int group = info->animGroup;
                 CAnimManager::BlendAnimation(ped->m_rwObject, group, info->GetCrouchReloadAnimationID(), 4.0f);
             }
@@ -576,9 +577,9 @@ tail:
     }
     if ((ped->m_pTargetedObject || (ped->m_playerData->m_nPlayerFlags & 8)) && ped->GetIntelligence()->GetTaskFighting()) {
         if (ped->m_playerData->m_vecFightMovementY < -0.5f)
-            ((CTaskSimpleFight*)ped->GetIntelligence()->GetTaskFighting())->Func_63be20(0, 0x10);
+            ((CTaskSimpleFight*)ped->GetIntelligence()->GetTaskFighting())->ControlFight(0, 0x10);
         else
-            ((CTaskSimpleFight*)ped->GetIntelligence()->GetTaskFighting())->Func_63be20(0, 0xf);
+            ((CTaskSimpleFight*)ped->GetIntelligence()->GetTaskFighting())->ControlFight(0, 0xf);
     }
     if (ped->GetIntelligence()->GetTaskUseGun()) {
         bool moved = false;
@@ -818,7 +819,7 @@ targetRun:
     }
 submitCommand:
     if (command)
-        fight->Func_63be20(0, command);
+        fight->ControlFight(0, command);
     return;
 fightMovement:
     CTaskSimpleFight* movementTask = fight;
@@ -826,14 +827,14 @@ fightMovement:
     if (fabsf(movement->m_vecFightMovementY) > 0.0f &&
         fabsf(movement->m_vecFightMovementX) < fabsf(movement->m_vecFightMovementY)) {
         if (movement->m_vecFightMovementY < 0.0f)
-            movementTask->Func_63be20(0, 3);
+            movementTask->ControlFight(0, 3);
         else
-            movementTask->Func_63be20(0, 5);
+            movementTask->ControlFight(0, 5);
     } else if (fabsf(movement->m_vecFightMovementX) > 0.0f) {
         if (movement->m_vecFightMovementX > 0.0f)
-            movementTask->Func_63be20(0, 6);
+            movementTask->ControlFight(0, 6);
         else
-            movementTask->Func_63be20(0, 4);
+            movementTask->ControlFight(0, 4);
     }
 }
 

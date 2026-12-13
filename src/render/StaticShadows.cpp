@@ -153,7 +153,7 @@ extern float gWeatherA;
 void Func_753b70();
 void FlushSpriteBatch();
 bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear);
-bool Func_7587a0();
+bool CanUseStencilShadows();
 extern float gSunDirs[16][3];
 extern float gTc_c0d128[16];
 extern float gTc_c0d0e8[16];
@@ -180,7 +180,7 @@ void Func_740190(float u0, float v0, float u1, float v1, float u2, float v2, flo
 void Func_740260();
 void Func_7402c0(char on);
 void Func_7402e0(char on);
-void Func_740310(char fade, int alpha);
+void ScriptDarknessFilterSwitch(char fade, int alpha);
 void Func_740300(char a0);
 void Func_740360(char a0);
 void Func_7404a0();
@@ -213,13 +213,13 @@ void RenderPostEffects();
 void Func_742fd0();
 void Func_7437b0();
 void Func_743a50();
-void Func_743ac0();
-RpAtomic* Func_744d00(RpAtomic* atomic, void* data);
+void UpdateRainEffects();
+RpAtomic* RenderAtomicWithDefaultCallback(RpAtomic* atomic, void* data);
 int Func_7450d0(float x0, float y0, float x1, float y1, float z, float rhw, float o);
 void SaveRenderStates();
 void SetRenderStates();
 void RestoreRenderStates();
-void Func_7465f0();
+void ShutdownShadows();
 void GeneratePolysForStaticShadow_74af30(short i);
 void RenderFogEffect_73f370();
 void StoreShadowForPole_74c090(CEntity* e, float x, float y, float z, float height, float width, int id);
@@ -436,9 +436,20 @@ void InitShadows() {
 
 // the shadow textures released
 // 0x7465f0
-void Func_7465f0() {
-    for (int i = 0; i < 12; i++)
-        RwTextureDestroy((RwTexture *)gShadowTextures_cdb2f0[i]);
+void ShutdownShadows() {
+    // Separate calls as in the original, in texture load order.
+    RwTextureDestroy((RwTexture*)gShadowTextures_cdb2f0[0]);
+    RwTextureDestroy((RwTexture*)gShadowTextures_cdb2f0[1]);
+    RwTextureDestroy((RwTexture*)gShadowTextures_cdb2f0[2]);
+    RwTextureDestroy((RwTexture*)gShadowTextures_cdb2f0[3]);
+    RwTextureDestroy((RwTexture*)gShadowTextures_cdb2f0[4]);
+    RwTextureDestroy((RwTexture*)gShadowTextures_cdb2f0[5]);
+    RwTextureDestroy((RwTexture*)gShadowTextures_cdb2f0[6]);
+    RwTextureDestroy((RwTexture*)gShadowTextures_cdb2f0[7]);
+    RwTextureDestroy((RwTexture*)gShadowTextures_cdb2f0[8]);
+    RwTextureDestroy((RwTexture*)gShadowTextures_cdb2f0[9]);
+    RwTextureDestroy((RwTexture*)gShadowTextures_cdb2f0[10]);
+    RwTextureDestroy((RwTexture*)gShadowTextures_cdb2f0[11]);
 }
 
 extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0: car, ped, heli, bike, rcbaron, exp, headlight(1), blood, hand, wincrack, lamp
@@ -1413,7 +1424,7 @@ void RenderOneXLUSprite_Rotate_Aspect(float x, float y, float z, float w, float 
                                           unsigned char b, short a, float rhw, float rot, unsigned char a2); // 0x7557e0
 // 0x74b5d0
 void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind) {
-    if (Func_7587a0() || (short)gCurColours_c0f6a0.field_48_32 == 0)
+    if (CanUseStencilShadows() || (short)gCurColours_c0f6a0.field_48_32 == 0)
         return;
 
     short intensity = (short)gCurColours_c0f6a0.field_48_32;
@@ -1590,7 +1601,7 @@ extern float gSunDirs[16][3]; // 0xc0fc58 (time cycle)
 // (name and parameters: re3 CShadows::StoreShadowForPole)
 // 0x74c090
 void StoreShadowForPole_74c090(CEntity* e, float x, float y, float z, float height, float width, int id) {
-    if (Func_7587a0())
+    if (CanUseStencilShadows())
         return;
     short s = gCurColours_c0f6a0.m_nPoleShadowStrength;
     if (!s)

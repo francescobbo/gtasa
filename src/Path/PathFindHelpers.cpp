@@ -79,18 +79,13 @@ float Max(float a, float b) {
 }
 
 // 0x421990
-void Func_421990(float* param_1, float* param_2) {
-    *param_1 = -*param_2;
-    param_1[1] = -param_2[1];
-    param_1[2] = -param_2[2];
-    return;
-}
+CVector NegateVector(const CVector& v) { return -v; }
 
 // 0x4219c0
-void CBulkView_41b0e0::Func_4219c0(unsigned int param_2, unsigned int param_3) {
-    field_0 = param_2;
-    field_4 = param_3;
-    return;
+CVector2D* CVector2D::InitXY(float a, float b) {
+    x = a;
+    y = b;
+    return this;
 }
 
 // 0x4219e0
@@ -129,13 +124,13 @@ int CAutoPilotNodeAddress::IsLess(CAutoPilotNodeAddress* p) {
 }
 
 // 0x421b40
-unsigned short CAutoPilotNodeAddress::Func_421b40(const CAutoPilotNodeAddress* o) {
-    return ((unsigned short)(((unsigned short)(unsigned char)((char)(m_wAreaId >> 8)) << 8) | (unsigned char)(m_wAreaId == o->m_wAreaId)));
+bool CAutoPilotNodeAddress::HasSameArea(const CAutoPilotNodeAddress& other) const {
+    return m_wAreaId == other.m_wAreaId;
 }
 
 // 0x421b60
-unsigned short CAutoPilotNodeAddress::Func_421b60(const CAutoPilotNodeAddress* o) {
-    return ((unsigned short)(((unsigned short)(unsigned char)((char)(m_wAreaId >> 8)) << 8) | (unsigned char)(m_wAreaId != o->m_wAreaId)));
+bool CAutoPilotNodeAddress::HasDifferentArea(const CAutoPilotNodeAddress& other) const {
+    return m_wAreaId != other.m_wAreaId;
 }
 
 // 0x421b80
@@ -149,11 +144,8 @@ CVector CPathNode::GetPos() {
 
 // the pair as a position (1/8 units), z 0
 // 0x421bd0
-CVector* CAutoPilotNodeAddress::ToVector(CVector* out) {
-    out->x = (short)m_wAreaId * 0.125;
-    out->y = (short)m_wNodeId * 0.125;
-    out->z = 0.0f;
-    return out;
+CVector CAutoPilotNodeAddress::ToVector() {
+    return CVector((short)m_wAreaId * 0.125, (short)m_wNodeId * 0.125, 0.0f);
 }
 
 // 0x421c10
@@ -185,10 +177,15 @@ float CPlaceable::Func_421ca0() {
 
 // 0x421d10
 void CPlaceable::SetPosn(float x, float y, float z) {
-    float* p = m_matrix ? &m_matrix->pos.x : &m_placement.x;
-    p[0] = x;
-    p[1] = y;
-    p[2] = z;
+    if (m_matrix) {
+        m_matrix->pos.x = x;
+        m_matrix->pos.y = y;
+        m_matrix->pos.z = z;
+    } else {
+        m_placement.x = x;
+        m_placement.y = y;
+        m_placement.z = z;
+    }
 }
 
 void* RwV3dTransformPoints(CVector* out, const CVector* in, int n, const void* m); // 0x8225a0 (RenderWare)
@@ -238,9 +235,7 @@ bool CCamera::IsSphereVisible(CVector* c, float r) {
 void CPhysical::Func_421f70(const CVector* v) { m_vecMoveSpeed = *v; }
 
 // 0x421f90
-void CVehicle::Func_421f90(char v) {
-    m_vehicleFlagBytes[0] = m_vehicleFlagBytes[0] ^ (v << 5 ^ m_vehicleFlagBytes[0]) & 0x20;
-}
+void CVehicle::SetVehicleFlag5(char v) { m_bit5_428 = v; }
 
 // 0x421fc0
 void CVehicle::Func_421fc0(float v) { m_gasPedal = v; }
@@ -249,30 +244,27 @@ void CVehicle::Func_421fc0(float v) { m_gasPedal = v; }
 void CVehicle::Func_421fd0(float v) { m_brakePedal = v; }
 
 // 0x421fe0
-void CBulkView_41b0e0::Func_421fe0(unsigned int param_2, unsigned int param_3) {
-    field_0 = param_2;
-    field_4 = param_3;
-    this->field_8 = 1;
-    return;
+void CTimer::Set(int startTime, int duration) {
+    start = startTime;
+    length = duration;
+    set = true;
 }
 
 // a timer (start +0, duration +4, running +8, restart pending +9): started now when pending; true once over
 // 0x422000
 bool CTimer::IsOutOfTime() {
-    if (!set)
-        return false;
-    if (reset) {
-        start = gTimeMs;
-        reset = 0;
+    if (set) {
+        if (reset) {
+            start = gTimeMs;
+            reset = false;
+        }
+        return start + length <= gTimeMs;
     }
-    return start + length <= gTimeMs;
+    return false;
 }
 
 // 0x422030
-void CBulkView_41b0e0::Func_422030(unsigned short param_2) {
-    this->field_e = param_2;
-    return;
-}
+void CEventEditableResponse::SetResponseTaskType(int taskType) { field_e = taskType; }
 
 // Small out-of-line accessors recovered from retail; original owning type is unestablished.
 extern float gNearClip; // 0xccef2c

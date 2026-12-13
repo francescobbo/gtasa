@@ -219,7 +219,7 @@ CPedGroupDefaultTaskAllocatorRandom gPedGroupAllocator; // 0x94565c
 CPedGroupDefaultTaskAllocatorSitInLeaderCar gDefaultAllocator_945660; // 0x945660
 // the group default task allocator type's value (types 0..5): the address of the entry, a float or an allocator
 // 0x612990
-void* Func_612990(int type) {
+void* GetDefaultTaskAllocator(int type) {
     switch (type) {
         case 0: return &gDefaultAllocator_94564c;
         case 1: return &gDefaultAllocator_945650;
@@ -265,18 +265,26 @@ void CPedGroupIntelligence::SetPairTask(int i, CTask* t, CPedTaskPair* pairs, in
 
 // 0x613110
 CTask* CPedGroupIntelligence::GetPairTask(CPed* p, CPedTaskPair* pairs) {
-    for (int i = 0; i < 8; i++)
-        if (pairs[i].ped == p)
-            return pairs[i].task;
-    return 0;
+    CTask* task = 0;
+    for (int i = 0; i < 8; i++) {
+        if (pairs[i].ped == p) {
+            task = pairs[i].task;
+            break;
+        }
+    }
+    return task;
 }
 
 // 0x613150
 int CPedGroupIntelligence::GetPairField8(CPed* p, CPedTaskPair* pairs) {
-    for (int i = 0; i < 8; i++)
-        if (pairs[i].ped == p)
-            return pairs[i].field_8;
-    return -1;
+    int result = -1;
+    for (int i = 0; i < 8; i++) {
+        if (pairs[i].ped == p) {
+            result = pairs[i].field_8;
+            break;
+        }
+    }
+    return result;
 }
 
 // 0x613210
@@ -622,7 +630,7 @@ void CPedGroupDefaultTaskAllocatorSitInLeaderCar::AllocateDefaultTasks(CPedGroup
     CPed** member = g->membership.members;
     for (int i = 7; i; i--, member++, pair++) {
         if (*member && n < seats) {
-            int seat = Func_6758b0(veh, n);
+            int seat = ComputeTargetDoorToEnterAsPassenger(veh, n);
             seq = new CTaskComplexSequence();
             seq->AddTask(new CTaskComplexEnterCarAsPassenger(veh, seat, false));
             seq->AddTask(new CTaskSimpleCarDrive(veh, 0, 0));
@@ -636,7 +644,7 @@ void CPedGroupDefaultTaskAllocatorSitInLeaderCar::AllocateDefaultTasks(CPedGroup
 }
 
 // 0x6129f0
-CPedGroupIntelligence::CPedGroupIntelligence() {
+CPedGroupIntelligence::CPedGroupIntelligence() throw() {
     field_298 = -1;
     field_29c = -1;
     for (int i = 0; i < 8; i++) {

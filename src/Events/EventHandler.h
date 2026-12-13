@@ -13,6 +13,7 @@
 
 // the event history at handler +0x4 (Events/CEventHandler.cpp CEventHistory_4c)
 struct CEventHistory {
+    CEventHistory() : task(0), current(0), temp(0), stored(0), storedTime(0), storedFor(0), field_18(false), field_19(false) {}
     bool HasEventOfType(int type);          // 0x4c1bc0 checks current and stored events
     CEvent* GetCurrentEvent();              // 0x4c1cf0 temp, else current
     CEvent* GetStoredEvent();                // 0x4c1d00 stored event (+0xc)

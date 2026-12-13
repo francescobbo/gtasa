@@ -14,12 +14,7 @@
 #include "tasks/TaskIntFieldSetters.h"
 // CTaskIntFieldSetters (include/tasks/TaskIntFieldSetters.h): the two setters of the ints at +0x14 / +0x1c.
 // 0x494050
-CTaskSimplePause::CTaskSimplePause(int duration) {
-    start_time = 0;
-    field_c = 0;
-    *(short*)&field_10 = 0;
-    m_PauseIntervalMs = duration;
-}
+CTaskSimplePause::CTaskSimplePause(int duration) : m_PauseIntervalMs(duration) {}
 
 // 0x494090 target: ?Clone@CTaskSimplePause@@UAEPAVCTask@@XZ
 CTask* CTaskSimplePause::Clone() {
@@ -33,9 +28,9 @@ int CTaskSimplePause::GetTaskType() { return 202; }
 
 // 0x494120
 bool CTaskSimplePause::MakeAbortable(CPed* p0, int a1, CEvent* p2) {
-    start_time = gTimeMs;
-    field_c = -1;
-    field_10 = 1;
+    timer.start = gTimeMs;
+    timer.length = -1;
+    timer.set = 1;
     return true;
 }
 
@@ -44,18 +39,9 @@ bool CTaskSimplePause::MakeAbortable(CPed* p0, int a1, CEvent* p2) {
 // the ped argument is unused but popped (ret 4)
 // 0x494140
 bool CTaskSimplePause::ProcessPed(CPed*) {
-    if (!field_10) {
-        this->start_time = gTimeMs;
-        this->field_c = this->m_PauseIntervalMs;
-        field_10 = 1;
-        if (!field_10)
-            return false;
-    }
-    if (field_11) {
-        this->start_time = gTimeMs;
-        field_11 = 0;
-    }
-    return this->field_c + this->start_time <= gTimeMs;
+    if (!timer.set)
+        timer.Set(gTimeMs, m_PauseIntervalMs);
+    return timer.IsOutOfTime();
 }
 
 // 0x494190 target: ??_GCTaskSimplePause@@UAEPAXI@Z

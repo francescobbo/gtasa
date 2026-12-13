@@ -119,7 +119,7 @@ int FileClose(FILE* f);
 extern RwTexture* gRoadSignFont_ccef0c;
 extern void* gRoadSignFontPixels_ccef10;
 RpMaterial* SetRoadSignAlpha_732fa0(RpMaterial* material, void* alpha);
-__declspec(noinline) void RoadSignGlyph_732ff0(unsigned char glyph, int* x, int* y);
+static void RoadSignGlyph_732ff0(unsigned char glyph, int* x, int* y);
 RwTexture* MakeRoadSignTexture_7339c0(const char* text, int count);
 bool ReplaceGeometryMaterial_761c50(RpGeometry* geometry, void* oldMaterial, void* newMaterial);
 extern float gFov;
@@ -141,7 +141,6 @@ void Func_72b3b0();
 void Func_72b400();
 void AddQuad_72b4a0(float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, unsigned char r1, unsigned char g1, unsigned char b1, unsigned char r2, unsigned char g2, unsigned char b2);
 void RenderBirds();
-void Func_72ba20(int i);
 void RenderSkyBackdrop();
 void RenderSky();
 void InitCloudGeometry_72b600();
@@ -178,7 +177,6 @@ void Func_732f00();
 RpMaterial* Func_732f80(RpMaterial* material, void* texture);
 RpMaterial* SetRoadSignAlpha_732fa0(RpMaterial* material, void* alpha);
 RpAtomic* Func_732fc0(RpAtomic* atomic, unsigned char alpha);
-void RoadSignGlyph_732ff0(unsigned char glyph, int* x, int* y);
 bool CopyRoadSignGlyphs_7338b0(const char* text, int count, const RwRaster* font, RwRaster* raster);
 RwTexture* MakeRoadSignTexture_7339c0(const char* text, int count);
 RpAtomic* Func_733a80(RpAtomic* atomic, const char* text, int count);
@@ -192,7 +190,7 @@ void* SetPlateTexture_732d60(void* mat, const char* text, unsigned char type);
 RpMaterial* SetupPlateMaterialCB_732db0(RpMaterial* rpm, void* text);
 RpAtomic* SetupPlateAtomicCB_732e30(RpAtomic* atomic, void* text);
 void* SetupClumpPlates(void* clump, const char* text, unsigned char type);
-bool Func_732ea0();
+bool InitRoadSignFont();
 void Func_734230(float f);
 unsigned short Func_729d80(unsigned short id);
 unsigned short Func_729db0(unsigned short id);
@@ -346,109 +344,362 @@ RpAtomic* Func_732fc0(RpAtomic* atomic, unsigned char alpha) {
     return atomic;
 }
 
-__declspec(noinline) void RoadSignGlyph_732ff0(unsigned char glyph, int* x, int* y); // 0x732ff0
 // Character cells in the road-sign glyph atlas. The original passes the character in AL.
 // 0x732ff0
-void RoadSignGlyph_732ff0(unsigned char glyph, int* x, int* y) {
-    static const unsigned char cells[] = {
-        0x00,
-        0x68,
-        0x57,
-        0x58,
-        0x56,
-        0x02,
-        0x68,
-        0x04,
-        0x05,
-        0x59,
-        0x06,
-        0x68,
-        0x08,
-        0x09,
-        0x68,
-        0x0b,
-        0x0c,
-        0x0d,
-        0x0e,
-        0x0f,
-        0x10,
-        0x11,
-        0x12,
-        0x13,
-        0x14,
-        0x16,
-        0x15,
-        0x52,
-        0x68,
-        0x53,
-        0x17,
-        0x5a,
-        0x18,
-        0x19,
-        0x1a,
-        0x1b,
-        0x1c,
-        0x1d,
-        0x1e,
-        0x1f,
-        0x20,
-        0x21,
-        0x22,
-        0x23,
-        0x24,
-        0x25,
-        0x26,
-        0x27,
-        0x28,
-        0x29,
-        0x2a,
-        0x2b,
-        0x2c,
-        0x2d,
-        0x2e,
-        0x2f,
-        0x30,
-        0x31,
-        0x32,
-        0x68,
-        0x34,
-        0x54,
-        0x68,
-        0x68,
-        0x35,
-        0x36,
-        0x68,
-        0x68,
-        0x39,
-        0x3a,
-        0x3b,
-        0x3c,
-        0x3d,
-        0x3e,
-        0x3f,
-        0x40,
-        0x41,
-        0x42,
-        0x43,
-        0x44,
-        0x45,
-        0x46,
-        0x47,
-        0x48,
-        0x49,
-        0x4a,
-        0x4b,
-        0x4c,
-        0x4d,
-        0x4e,
-        0x5c,
-        0x5b,
-        0x5e,
-        0x55,
-    };
-    unsigned cell = glyph >= '!' && glyph <= '~' ? cells[glyph - '!'] : 26 * 4;
-    *x = cell & 3;
-    *y = cell >> 2;
+static void RoadSignGlyph_732ff0(unsigned char glyph, int* x, int* y) {
+    int cx, cy;
+    switch (glyph) {
+    case '!':
+        cx = 0;
+        cy = 0;
+        break;
+    case '&':
+        cx = 2;
+        cy = 0;
+        break;
+    case '(':
+        cx = 0;
+        cy = 1;
+        break;
+    case ')':
+        cx = 1;
+        cy = 1;
+        break;
+    case '+':
+        cx = 2;
+        cy = 1;
+        break;
+    case '-':
+        cx = 0;
+        cy = 2;
+        break;
+    case '.':
+        cx = 1;
+        cy = 2;
+        break;
+    case '0':
+        cx = 3;
+        cy = 2;
+        break;
+    case '1':
+        cx = 0;
+        cy = 3;
+        break;
+    case '2':
+        cx = 1;
+        cy = 3;
+        break;
+    case '3':
+        cx = 2;
+        cy = 3;
+        break;
+    case '4':
+        cx = 3;
+        cy = 3;
+        break;
+    case '5':
+        cx = 0;
+        cy = 4;
+        break;
+    case '6':
+        cx = 1;
+        cy = 4;
+        break;
+    case '7':
+        cx = 2;
+        cy = 4;
+        break;
+    case '8':
+        cx = 3;
+        cy = 4;
+        break;
+    case '9':
+        cx = 0;
+        cy = 5;
+        break;
+    case ';':
+        cx = 1;
+        cy = 5;
+        break;
+    case ':':
+        cx = 2;
+        cy = 5;
+        break;
+    case '?':
+        cx = 3;
+        cy = 5;
+        break;
+    case 'A':
+        cx = 0;
+        cy = 6;
+        break;
+    case 'B':
+        cx = 1;
+        cy = 6;
+        break;
+    case 'C':
+        cx = 2;
+        cy = 6;
+        break;
+    case 'D':
+        cx = 3;
+        cy = 6;
+        break;
+    case 'E':
+        cx = 0;
+        cy = 7;
+        break;
+    case 'F':
+        cx = 1;
+        cy = 7;
+        break;
+    case 'G':
+        cx = 2;
+        cy = 7;
+        break;
+    case 'H':
+        cx = 3;
+        cy = 7;
+        break;
+    case 'I':
+        cx = 0;
+        cy = 8;
+        break;
+    case 'J':
+        cx = 1;
+        cy = 8;
+        break;
+    case 'K':
+        cx = 2;
+        cy = 8;
+        break;
+    case 'L':
+        cx = 3;
+        cy = 8;
+        break;
+    case 'M':
+        cx = 0;
+        cy = 9;
+        break;
+    case 'N':
+        cx = 1;
+        cy = 9;
+        break;
+    case 'O':
+        cx = 2;
+        cy = 9;
+        break;
+    case 'P':
+        cx = 3;
+        cy = 9;
+        break;
+    case 'Q':
+        cx = 0;
+        cy = 10;
+        break;
+    case 'R':
+        cx = 1;
+        cy = 10;
+        break;
+    case 'S':
+        cx = 2;
+        cy = 10;
+        break;
+    case 'T':
+        cx = 3;
+        cy = 10;
+        break;
+    case 'U':
+        cx = 0;
+        cy = 11;
+        break;
+    case 'V':
+        cx = 1;
+        cy = 11;
+        break;
+    case 'W':
+        cx = 2;
+        cy = 11;
+        break;
+    case 'X':
+        cx = 3;
+        cy = 11;
+        break;
+    case 'Y':
+        cx = 0;
+        cy = 12;
+        break;
+    case 'Z':
+        cx = 1;
+        cy = 12;
+        break;
+    case '[':
+        cx = 2;
+        cy = 12;
+        break;
+    case ']':
+        cx = 0;
+        cy = 13;
+        break;
+    case 'a':
+        cx = 1;
+        cy = 13;
+        break;
+    case 'b':
+        cx = 2;
+        cy = 13;
+        break;
+    case 'c':
+        cx = 3;
+        cy = 13;
+        break;
+    case 'd':
+        cx = 0;
+        cy = 14;
+        break;
+    case 'e':
+        cx = 1;
+        cy = 14;
+        break;
+    case 'f':
+        cx = 2;
+        cy = 14;
+        break;
+    case 'g':
+        cx = 3;
+        cy = 14;
+        break;
+    case 'h':
+        cx = 0;
+        cy = 15;
+        break;
+    case 'i':
+        cx = 1;
+        cy = 15;
+        break;
+    case 'j':
+        cx = 2;
+        cy = 15;
+        break;
+    case 'k':
+        cx = 3;
+        cy = 15;
+        break;
+    case 'l':
+        cx = 0;
+        cy = 16;
+        break;
+    case 'm':
+        cx = 1;
+        cy = 16;
+        break;
+    case 'n':
+        cx = 2;
+        cy = 16;
+        break;
+    case 'o':
+        cx = 3;
+        cy = 16;
+        break;
+    case 'p':
+        cx = 0;
+        cy = 17;
+        break;
+    case 'q':
+        cx = 1;
+        cy = 17;
+        break;
+    case 'r':
+        cx = 2;
+        cy = 17;
+        break;
+    case 's':
+        cx = 3;
+        cy = 17;
+        break;
+    case 't':
+        cx = 0;
+        cy = 18;
+        break;
+    case 'u':
+        cx = 1;
+        cy = 18;
+        break;
+    case 'v':
+        cx = 2;
+        cy = 18;
+        break;
+    case 'w':
+        cx = 3;
+        cy = 18;
+        break;
+    case 'x':
+        cx = 0;
+        cy = 19;
+        break;
+    case 'y':
+        cx = 1;
+        cy = 19;
+        break;
+    case 'z':
+        cx = 2;
+        cy = 19;
+        break;
+    case '<':
+        cx = 2;
+        cy = 20;
+        break;
+    case '>':
+        cx = 3;
+        cy = 20;
+        break;
+    case '^':
+        cx = 0;
+        cy = 21;
+        break;
+    case '~':
+        cx = 1;
+        cy = 21;
+        break;
+    case '%':
+        cx = 2;
+        cy = 21;
+        break;
+    case '#':
+        cx = 3;
+        cy = 21;
+        break;
+    case '$':
+        cx = 0;
+        cy = 22;
+        break;
+    case '*':
+        cx = 1;
+        cy = 22;
+        break;
+    case '@':
+        cx = 2;
+        cy = 22;
+        break;
+    case '|':
+        cx = 3;
+        cy = 22;
+        break;
+    case '{':
+        cx = 0;
+        cy = 23;
+        break;
+    case '}':
+        cx = 2;
+        cy = 23;
+        break;
+    default:
+        cx = 0;
+        cy = 26;
+        break;
+    }
+    *x = cx;
+    *y = cy;
 }
 
 

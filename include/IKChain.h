@@ -23,7 +23,7 @@ public:
     bool Func_635c90(float range, float* out);                       // 0x635c90 IsAtTarget
     void Func_635630();                                              // 0x635630 MoveBonesToTarget
     CIKBone* GetBoneNodeFromTag(int boneId);                                // 0x6359e0 the chain's bone of that id (0: none) (gta-reversed, by behaviour)
-    float Func_6363c0(int boneId);                                   // 0x6363c0 the weight of the bone of that id
+    float GetBoneWeight(int boneId);                                   // 0x6363c0 the weight of the bone of that id
     void GetLimits(int boneId, int a, float* p1, float* p2);       // 0x636320 the bone's channel a (CIKBone::Func_6348b0) (gta-reversed, by behaviour)
     void SetLimits(int boneId, int a, float v1, float v2);         // 0x636370 sets the bone's channel a (CIKBone::Func_634910) (gta-reversed, by behaviour)
     void SetBoneSpeed(int boneId, float weight);                      // 0x636410 sets the bone's weight (CIKBone::Func_634980) (gta-reversed, by behaviour)

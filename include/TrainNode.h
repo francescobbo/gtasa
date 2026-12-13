@@ -1,4 +1,5 @@
 #pragma once
+#include "Vector.h"
 // A train track node (10 bytes): position * 8 (shorts), distance along the track * 3 (+6), lighting and its flag.
 // Layout from the accessors at 0x705580.. and the track code of src/Entity/Vehicle/Train.cpp (10-byte records indexed by
 // 5 shorts). The name is gta-reversed's (CTrainNode, the same accessors by behaviour). This was two headers and two
@@ -11,7 +12,7 @@ struct CTrainNode {
     float GetX();                       // 0x7055e0
     float GetY();                       // 0x705600
     float GetZ();                       // 0x705620
-    float* Func_705640(float* out);     // 0x705640 the position (x, y, z) / 8; returns out (EAX)
+    CVector GetPosition();              // 0x705640 the position (x, y, z) / 8, by value
     void SetDistanceFromStart(float v); // 0x705680
     float GetDistanceFromStart();       // 0x7056c0
     float Func_41c710();                // 0x41c710 a second out-of-line copy of GetX (Collision/ColStore.cpp)

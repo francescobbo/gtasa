@@ -12,7 +12,7 @@
 int Func_65d7f0(int group, int animation) { return gVehicleAnimGroups[group].Func_71e250(animation); }
 
 // 0x65d810
-char Func_65d810(int group) { return (char)(gVehicleAnimGroups[group].flags >> 3) & 1; }
+unsigned char UsesTruckDriveAnims(int group) { return gVehicleAnimGroups[group].useTruckDriveAnims != 0; }
 
 // 0x65d830
 void CMoveTargetData::Func_65d830(int a0) { field_24 = a0; }

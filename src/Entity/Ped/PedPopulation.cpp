@@ -1491,7 +1491,7 @@ int Func_630e10(bool cops, CVehicle* vehicle) {
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);         // 0x560ce0
 int Func_407fc0();                                             // 0x407fc0
 int Func_407fe0();                                             // 0x407fe0
-int Func_6758b0(CVehicle* veh, int seat);                      // 0x6758b0
+int ComputeTargetDoorToEnterAsPassenger(CVehicle* veh, int seat);                      // 0x6758b0
 bool Func_676970(CPed* ped, CVehicle* veh, int door, bool driver); // 0x676970
 extern float g_d0d074;                                         // 0xd0d074 rain
 // a ped (driver when driver is set) put into veh: a special vehicle's own model, a fixed type for
@@ -1738,7 +1738,7 @@ check:
     }
 create:
     CPed* ped = AddPed(type, model, &pos, 0);
-    int door = seat < 0 ? 0 : Func_6758b0(vehicle, seat);
+    int door = seat < 0 ? 0 : ComputeTargetDoorToEnterAsPassenger(vehicle, seat);
     Func_676970(ped, vehicle, door, driver);
     if (mission) {
         PedStatsInit(ped, 1);
@@ -2837,19 +2837,11 @@ float Func_62e8a0(unsigned int param_1) {
 }
 
 // 0x62f520
-bool Func_62f520(C2dEffectAttractor* param_1) {
-    unsigned char cVar1;
-
-    cVar1 = param_1->type; // the attractor type read from a 2d effect (+0x34)
-    if ((((cVar1 != '\0') && (cVar1 != '\x01')) && (cVar1 != '\x02')) && (cVar1 != '\b')) {
+bool IsAttractorOpen(C2dEffectAttractor* attractor) {
+    unsigned char type = attractor->type;
+    if (type != 0 && type != 1 && type != 2 && type != 8)
         return true;
-    }
-    switch ((int)gClockHours) {
-        case 9: case 10: case 11: case 12: case 13: case 14: case 15: case 16: case 17: case 18: case 19:
-            return true;
-        default:
-            return false;
-    }
+    return (unsigned)(gClockHours - 9) <= 10;
 }
 
 
@@ -2920,8 +2912,8 @@ int CIdList::Func_62f910(int param_2) {
 }
 
 // 0x62e6e0
-unsigned short CBitFlagSetters::Func_62e6e0(unsigned char param_2) {
-    return ((unsigned short)(((unsigned short)(unsigned char)((char)(this->field_30 >> 8)) << 8) | (unsigned char)((1 << (param_2 & 0x1f) & (unsigned int)this->field_30) != 0)));
+bool CBitFlagSetters::IsBitSet(unsigned bit) {
+    return ((1u << (bit & 31)) & field_30) != 0;
 }
 
 // 0x62ddc0

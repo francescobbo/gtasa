@@ -638,7 +638,7 @@ void AddSignedStatDelta(int stat, float value); // 0x573ee0
 void SuspendCounter();                          // 0x57a7e0
 void ResumeCounter();                           // 0x57a810
 int Func_4a09a0(int key);                       // 0x4a09a0
-int Func_4a09d0(const char* tok, int n);        // 0x4a09d0
+int ResolveNameToKey(const char* tok, int n);        // 0x4a09d0
 void Func_4a1ef0(int a, int b);                 // 0x4a1ef0
 void Func_4a1f60(int a, char b);                // 0x4a1f60
 void Func_4a1850_lb8(const char* name);         // 0x4a1850
@@ -676,7 +676,7 @@ void Func_4a1b80(char* name) {
             strcpy(buf, strtok(NULL, " \t"));
             Func_4a1850_lb8(buf);
         } else if (!strcmp(tok, "item")) {
-            unsigned int id = Func_4a09d0(strtok(NULL, " \t"), (int)gNextDraft_b12010);
+            unsigned int id = ResolveNameToKey(strtok(NULL, " \t"), (int)gNextDraft_b12010);
             if (gNextDraft_b12010 == 1 && !Func_4a0f90((int)id, FindPlayerVehicle(-1, false)))
                 continue;
             g_b11b60[g_b12038++] = id;
@@ -1038,21 +1038,11 @@ void AddPreRenderEntity_4a30d0(CEntity* e) {
 }
 
 // 0x4a3000
-void Func_4a3000() {
-    ObjectPool<CStuntJump>* p = gPool_b120b8;
-    if (p) {
-        if (p->size > 0) {
-            if (p->ownsArrays) {
-                delete[] p->objects;
-                delete[] p->flags;
-            }
-            p->objects = 0;
-            p->flags = 0;
-            p->size = 0;
-            p->firstFree = 0;
-        }
-        delete p;
-    }
+void ShutdownStuntJumps() {
+    // `delete pool` with the pool's destructor (Flush): the inlined scalar deleting destructor keeps the
+    // original's unused edi save; Flush + operator delete written out does not
+    if (gPool_b120b8)
+        gPool_b120b8->ScalarDeleting(1);
     gPool_b120b8 = 0;
 }
 
@@ -1069,13 +1059,11 @@ void Func_4a30a0() {
 // model info view: slot 1 (0x4cea50 / atomic 0x4cf590) returns the atomic info, slot 9 the type (1 atomic), flags at +0x12
 // atomic model with flag bits 11-14 == 6 and without bit 15 (on the atomic info)
 // 0x4a3130
-int IsGlassBreakable(CEntity* e) {
+bool IsGlassBreakable(CEntity* e) {
     CBaseModelInfo* mi = gModelInfos[e->m_modelIndex];
-    if (mi->GetRwModelType() != 1)
-        return 0;
-    if ((mi->m_nFlags & 0x7800) == 0x3000 && !(((CBaseModelInfo*)mi->AsAtomicModelInfoPtr())->m_nFlags & 0x8000))
-        return 1;
-    return 0;
+    if (mi->GetRwModelType() == 1)
+        return (mi->m_nFlags & 0x7800) == 0x3000 && !(((CBaseModelInfo*)mi->AsAtomicModelInfoPtr())->m_nFlags & 0x8000);
+    return false;
 }
 
 // 0x4a31b0
@@ -1925,84 +1913,168 @@ void CFx::Func_4a6b30(CVehicle* vehicle, CVector point, bool slow, float brightn
 }
 
 
-// Shared body of 0x4a6dd0 / 0x4a71a0. The originals differ only in the three 0x4b2990 constants k1..k3.
-// self54 is the CFx object's +0x54 word: its sign and the frame-counter phase decide whether a burst is emitted.
-// Draft: the x87 chains are plain float math here, so the bytes will not match yet.
-static void VehicleWaterBurst_49f47b(int self54, CVehicle* vehicle, CVector point, bool slow, float brightness,
-                                     float k1, float k2, float k3) {
-    CVehicle* ent = vehicle;
-    bool playerVehicle = FindPlayerVehicle(-1, false) != nullptr;
-    CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
-    CVector rel = cam - point;
-    float distSq = rel.x * rel.x + rel.y * rel.y + rel.z * rel.z;
-    if (distSq > 625.0f) return;
-
-    unsigned phase = gFrameCounter + vehicle->m_modelIndex;
-    bool emit = false;
-    if (self54 < 1) {
-        if (self54 != 0) {
-            emit = true;
-        } else {
-            if (phase & 3) return;
-            if (distSq <= 64.0f && playerVehicle) emit = true;
-            else if ((phase & 7) == 0) emit = true;
-        }
-    } else {
-        if (phase & 1) return;
-        if (distSq <= 64.0f && playerVehicle) emit = true;
-        else if ((phase & 3) == 0) emit = true;
-    }
-    if (!emit) return;
-
-    float absZ = fabsf(vehicle->m_gasPedal);
-    float scale = 1.0f;
-    if (!slow) {
-        float vx = vehicle->m_vecMoveSpeed.x;
-        float vy = vehicle->m_vecMoveSpeed.y;
-        float vz = vehicle->m_vecMoveSpeed.z;
-        float speed = sqrtf(vx * vx + vy * vy + vz * vz);
-        if (speed + speed <= 1.0f) scale = ent->m_vecMoveSpeed.Magnitude() * 2.0f;
-    }
-
-    // 0x4b2990 fills the emitter `buf` (as in VehicleWaterSpray_49f47b); the spray reads it back as its emitter.
-    float buf[10];
-    new (buf) CFxPrtMult(k1, k2, k3, 0.5f, 1.0f, 0.0f, 0.0f);
-
-    CVector step;
-    step.x = gTimeStep * vehicle->m_vecMoveSpeed.x;
-    step.y = gTimeStep * vehicle->m_vecMoveSpeed.y;
-    step.z = gTimeStep * vehicle->m_vecMoveSpeed.z;
-    // the particle count: the length of this frame's step times a multiplier by vehicle kind (2.0 for kinds 2, 9, 10; else 1.5, 0x8a2000)
-    float mult = 1.5f;
-    if (vehicle->m_nVehicleSubType == 10 || vehicle->m_nVehicleSubType == 9 || vehicle->m_nVehicleSubType == 2)
-        mult = 2.0f;
-    int n = (int)(sqrt(step.x * step.x + step.y * step.y + step.z * step.z) * mult);
-    if (n < 1) n = 1;
-    double spread = (double)((scale + (float)0.800000011920929) - (float)0.20000000298023224);
-    for (int i = 0; i < n; i++) {
-        CVector dir;
-        dir.x = absZ * vehicle->m_vecMoveSpeed.x * (float)-40.0 * ((float)rand() / (float)32767.0);
-        dir.y = absZ * vehicle->m_vecMoveSpeed.y * (float)-40.0 * ((float)rand() / (float)32767.0);
-        dir.z = ((float)rand() / (float)32767.0) * (float)spread + (float)0.20000000298023224;
-        float frac = 1.0f - (float)i / (float)n;
-        CVector pos;
-        pos.x = point.x - frac * step.x;
-        pos.y = point.y - frac * step.y;
-        pos.z = point.z - frac * step.z;
-        gFx.prt_sand->AddParticle(&pos, &dir, 0.0f, (CFxPrtMult*)buf, -1.0f, brightness, 0.7f, false);
-    }
+// 0x4a6dd0 and 0x4a71a0 have the same body; only the three colour multipliers and the life factor (0.1 / 0.05)
+// differ. Not matching yet:
+// the model index + frame counter sum, the operand order of absGas * speed and the second float store of the
+// step length differ from the original (see the asm).
+#define WHEEL_MIN(a, b) ((a) < (b) ? (a) : (b)) // evaluates Magnitude twice, as the original (one inline, one call)
+static inline float WheelRandRange(float lo, float hi) {
+    float r = (float)(rand() / 32767.0);
+    return lo + (hi - lo) * r;
 }
 
 // 0x4a6dd0
-void CFx::Func_4a6dd0(CVehicle* vehicle, CVector point, bool slow, float brightness) {
-    VehicleWaterBurst_49f47b(field_54, vehicle, point, slow, brightness,
-                             0.81f, 0.67f, 0.57f);
+void CFx::AddWheelSand(CVehicle* vehicle, CVector point, bool slow, float brightness) {
+    CVehicle* playerVehicle = FindPlayerVehicle(-1, false);
+    const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
+    CVector rel = camera - point;
+    float distSq = rel.MagnitudeSqr();
+    if (distSq <= 625.0f) {
+        if (field_54 >= 1) {
+            unsigned phase = vehicle->m_modelIndex + gFrameCounter;
+            if (phase & 1)
+                return;
+            if (distSq > 64.0f || !playerVehicle) {
+                if (phase & 3)
+                    return;
+            }
+        } else if (field_54 == 0) {
+            unsigned phase = vehicle->m_modelIndex + gFrameCounter;
+            if (phase & 3)
+                return;
+            if (distSq > 64.0f || !playerVehicle) {
+                if (phase & 7)
+                    return;
+            }
+        }
+
+        CFxPrtMult prt(0.81f, 0.67f, 0.57f, 0.5f, 1.0f, 0.0f, 0.0f);
+        float absGas = fabs(vehicle->m_gasPedal);
+        float scale;
+        if (slow)
+            scale = 1.0f;
+        else
+            scale = WHEEL_MIN(1.0f, vehicle->m_vecMoveSpeed.Magnitude() * 2.0f);
+
+        prt.m_life = scale * 0.1f + 0.1f;
+        prt.m_mult[4] = scale * 0.9f + 0.1f;
+
+        float mult = 1.5f;
+        if (vehicle->m_nVehicleSubType == 10) {
+            mult = 2.0f;
+            prt.m_mult[4] *= 0.25f;
+        } else if (vehicle->m_nVehicleSubType == 9 || vehicle->m_nVehicleSubType == 2) {
+            mult = 2.0f;
+            prt.m_mult[4] *= 0.5f;
+        } else {
+            prt.m_mult[4] *= 0.7f;
+        }
+
+        CVector step;
+        step.x = gTimeStep * vehicle->m_vecMoveSpeed.x;
+        step.y = gTimeStep * vehicle->m_vecMoveSpeed.y;
+        step.z = gTimeStep * vehicle->m_vecMoveSpeed.z;
+        float length = step.Magnitude();
+        int count = (int)(length * mult);
+        int n;
+        if (count < 1)
+            n = 1;
+        else
+            n = count;
+        for (int i = 0; i < n; i++) {
+            CVector dir;
+            dir.x = WheelRandRange(0.0f, vehicle->m_vecMoveSpeed.x * absGas * -40.0f);
+            dir.y = WheelRandRange(0.0f, vehicle->m_vecMoveSpeed.y * absGas * -40.0f);
+            dir.z = WheelRandRange(0.2f, scale + 0.8f);
+            float frac = 1.0f - (float)i / (float)n;
+            CVector back;
+            back.x = frac * step.x;
+            back.y = frac * step.y;
+            back.z = frac * step.z;
+            CVector pos;
+            pos.x = point.x - back.x;
+            pos.y = point.y - back.y;
+            pos.z = point.z - back.z;
+            gFx.prt_sand->AddParticle(&pos, &dir, 0.0f, &prt, -1.0f, brightness, 0.7f, false);
+        }
+    }
 }
 
 // 0x4a71a0
-void CFx::Func_4a71a0(CVehicle* vehicle, CVector point, bool slow, float brightness) {
-    VehicleWaterBurst_49f47b(field_54, vehicle, point, slow, brightness,
-                             0.51f, 0.44f, 0.31f);
+void CFx::AddWheelDust(CVehicle* vehicle, CVector point, bool slow, float brightness) {
+    CVehicle* playerVehicle = FindPlayerVehicle(-1, false);
+    const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
+    CVector rel = camera - point;
+    float distSq = rel.MagnitudeSqr();
+    if (distSq <= 625.0f) {
+        if (field_54 >= 1) {
+            unsigned phase = vehicle->m_modelIndex + gFrameCounter;
+            if (phase & 1)
+                return;
+            if (distSq > 64.0f || !playerVehicle) {
+                if (phase & 3)
+                    return;
+            }
+        } else if (field_54 == 0) {
+            unsigned phase = vehicle->m_modelIndex + gFrameCounter;
+            if (phase & 3)
+                return;
+            if (distSq > 64.0f || !playerVehicle) {
+                if (phase & 7)
+                    return;
+            }
+        }
+
+        CFxPrtMult prt(0.51f, 0.44f, 0.31f, 0.5f, 1.0f, 0.0f, 0.0f);
+        float absGas = fabs(vehicle->m_gasPedal);
+        float scale;
+        if (slow)
+            scale = 1.0f;
+        else
+            scale = WHEEL_MIN(1.0f, vehicle->m_vecMoveSpeed.Magnitude() * 2.0f);
+
+        prt.m_life = scale * 0.05f + 0.1f;
+        prt.m_mult[4] = scale * 0.9f + 0.1f;
+
+        float mult = 1.5f;
+        if (vehicle->m_nVehicleSubType == 10) {
+            mult = 2.0f;
+            prt.m_mult[4] *= 0.25f;
+        } else if (vehicle->m_nVehicleSubType == 9 || vehicle->m_nVehicleSubType == 2) {
+            mult = 2.0f;
+            prt.m_mult[4] *= 0.5f;
+        } else {
+            prt.m_mult[4] *= 0.7f;
+        }
+
+        CVector step;
+        step.x = gTimeStep * vehicle->m_vecMoveSpeed.x;
+        step.y = gTimeStep * vehicle->m_vecMoveSpeed.y;
+        step.z = gTimeStep * vehicle->m_vecMoveSpeed.z;
+        float length = step.Magnitude();
+        int count = (int)(length * mult);
+        int n;
+        if (count < 1)
+            n = 1;
+        else
+            n = count;
+        for (int i = 0; i < n; i++) {
+            CVector dir;
+            dir.x = WheelRandRange(0.0f, vehicle->m_vecMoveSpeed.x * absGas * -40.0f);
+            dir.y = WheelRandRange(0.0f, vehicle->m_vecMoveSpeed.y * absGas * -40.0f);
+            dir.z = WheelRandRange(0.2f, scale + 0.8f);
+            float frac = 1.0f - (float)i / (float)n;
+            CVector back;
+            back.x = frac * step.x;
+            back.y = frac * step.y;
+            back.z = frac * step.z;
+            CVector pos;
+            pos.x = point.x - back.x;
+            pos.y = point.y - back.y;
+            pos.z = point.z - back.z;
+            gFx.prt_sand->AddParticle(&pos, &dir, 0.0f, &prt, -1.0f, brightness, 0.7f, false);
+        }
+    }
 }
 
 // 0x4a7570
@@ -3138,7 +3210,7 @@ void Func_4a1850_lb8(const char* name) {
         if (l[0] == 'e' && l[1] == 'n' && l[2] == 'd')
             break;
         char* tok = strtok(l, " \t,");
-        int key = Func_4a09d0(tok, (int)gNextDraft_b12010);
+        int key = ResolveNameToKey(tok, (int)gNextDraft_b12010);
         int cnt = g_b12014_4a2;
         ShopLayoutEntry* row = &g_b0ff38_ent[cnt];
         row->id = key;
@@ -3202,16 +3274,16 @@ void CFx::Func_4a7b60() {
 
 // 0x4a7c00
 // sin of an angle in table units (256 steps per turn), truncated like the original fistp
-float Func_4a7c00(float x) {
-    return gSinTable_c40ef0[(long long)((double)x * 256.0 / 6.2831855f) & 0xff];
+float LookupSine(float x) {
+    return gSinTable_c40ef0[(unsigned int)((double)x * 256.0 / 6.2831855f) & 0xff];
 }
 
 extern float gSinTable_c40ef0[256]; // 0xc40ef0: sin(i * 2pi / 256)
 
 // 0x4a7c40
 // Cosine of an angle in radians via the 256-entry sin table (index offset by a quarter turn).
-float Func_4a7c40(float angle) {
-    return gSinTable_c40ef0[(int)(angle * 256.0 / TWO_PI + 64.0) & 0xff];
+float LookupCosine(float angle) {
+    return gSinTable_c40ef0[(unsigned int)(angle * 256.0 / TWO_PI + 64.0) & 0xff];
 }
 
 // 0x8998c0 target: ??__EgSavedClothes@@YAXXZ

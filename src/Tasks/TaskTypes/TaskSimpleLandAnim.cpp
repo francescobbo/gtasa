@@ -18,18 +18,22 @@ void Func_6a4720(CAnimBlendAssociation* anim, void* d) {
 
 // 0x6a4760
 bool CTaskSimpleLand::RightFootLanded() {
-    if (m_pAnim && m_pAnim->currentTime >= 0.1f) {
-        if (m_pAnim->currentTime - m_pAnim->timeStep < 0.1f)
-            return true;
+    const float landingTime = 0.1f;
+    if (m_pAnim) {
+        // the && result goes through a bool local: `if (..) return true;` reloads m_pAnim into eax, not ecx
+        bool landed = m_pAnim->currentTime >= landingTime && m_pAnim->currentTime - m_pAnim->timeStep < landingTime;
+        return landed;
     }
     return false;
 }
 
 // 0x6a47a0
 bool CTaskSimpleLand::LeftFootLanded() {
-    if (m_pAnim && m_pAnim->currentTime >= 0.2f) {
-        if (m_pAnim->currentTime - m_pAnim->timeStep < 0.2f)
-            return true;
+    const float landingTime = 0.2f;
+    if (m_pAnim) {
+        // the && result goes through a bool local: `if (..) return true;` reloads m_pAnim into eax, not ecx
+        bool landed = m_pAnim->currentTime >= landingTime && m_pAnim->currentTime - m_pAnim->timeStep < landingTime;
+        return landed;
     }
     return false;
 }

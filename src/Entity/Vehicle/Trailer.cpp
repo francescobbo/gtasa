@@ -21,7 +21,10 @@ void CTrailer::ResetSuspension() {
     CAutomobile::ResetSuspension();
     field_9e0 = 1.0f;
     field_9e4 = 1.0f;
-    field_9ec = (this->m_pTowingVehicle && -1000.0 < field_9ec) ? 0.0f : 1.0f;
+    if (m_pTowingVehicle && field_9ec > -1000.0f)
+        field_9ec = 0.0f;
+    else
+        field_9ec = 1.0f;
 }
 
 // 0x703f90

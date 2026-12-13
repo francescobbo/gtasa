@@ -277,14 +277,20 @@ CFire* CFireMgr::SetFireFlagBit2(short slot, unsigned char enabled) {
 // 0x549620
 CVector* CFireMgr::GetFirePosition(short slot) { return &records[slot].pos; }
 
-// 0x549960 target: ?Func_549960@@YAXXZ
-__declspec(noinline) void Func_549960() {
-    unsigned char* c = &g_bfee48[(gFrameCounter & 0x1f) * 32 + ((gFrameCounter >> 5) & 0x1f)];
-    unsigned char v = *c;
-    if (v == 4)
-        *c = 0;
-    else if ((unsigned char)(v - 5) <= 1)
-        *c = v - 1;
+// 0x549960
+void UpdateFireGridCell() {
+    unsigned x = gFrameCounter & 31;
+    unsigned y = (gFrameCounter >> 5) & 31;
+    unsigned char (*grid)[32] = (unsigned char (*)[32])g_bfee48; // the 32 x 32 view: a switch on grid[x][y] gives the original's registers
+    switch (grid[x][y]) {
+    case 5:
+    case 6:
+        grid[x][y]--;
+        break;
+    case 4:
+        grid[x][y] = 0;
+        break;
+    }
 }
 
 // 0x549a70
@@ -318,9 +324,8 @@ CStaticLifetimeAnchor gStatic_89abf0;
 CFireMgr gFireManager; // 0xbff250
 
 // 0x548ac0
-void Func_548ac0(float* dst, float* src) {
-    dst[0] = src[0];
-    dst[1] = src[1];
+CVector2D CopyXY(const CVector& src) {
+    return CVector2D(src.x, src.y);
 }
 
 // 0x548ae0

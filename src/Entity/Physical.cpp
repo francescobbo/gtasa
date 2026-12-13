@@ -1647,7 +1647,7 @@ bool CPhysical::ProcessShiftSector(int x, int y) {
                     skip = 1;
                 else if ((char)fl < 0 && !(fl & 2))
                     skip = 1;
-                else if ((fl & 0x1000000) && m_status != 0 && m_status != 8 && e->Func_5426b0())
+                else if ((fl & 0x1000000) && m_status != 0 && m_status != 8 && e->DoesNotCollideWithFlyers())
                     skip = 1;
             } else
                 GetCollisionFlags(e, 1, &skip, &skipCol, &b1d, &b25);
@@ -2983,7 +2983,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                         D = 1;
                     else if ((f40 & 0x80) && !(f40 & 2))
                         D = 1;
-                    else if ((f40 & 0x1000000) && m_status != 0 && m_status != 8 && e->Func_5426b0())
+                    else if ((f40 & 0x1000000) && m_status != 0 && m_status != 8 && e->DoesNotCollideWithFlyers())
                         D = 1;
                 } else
                     GetCollisionFlags(e, 0, &D, &f19, &f2a, &E);
@@ -3727,18 +3727,25 @@ done:
 }
 
 // moves the first free link to the front of the keep list (0 when none is free)
+static inline void LinkRemove_55f850(CMatrixLink* l) {
+    l->next->prev = l->prev;
+    l->prev->next = l->next;
+}
+static inline void LinkInsert_55f850(CMatrixLink* l, CMatrixLink* where) {
+    l->next = where->next;
+    where->next->prev = l;
+    l->prev = where;
+    where->next = l;
+}
 // 0x55f850
 CMatrixLink* CMatrixLinkList::AddToList() {
     CMatrixLink* l = freeHead.next;
-    if (l == &freeTail)
-        return 0;
-    l->next->prev = l->prev;
-    l->prev->next = l->next;
-    l->next = keepHead.next;
-    keepHead.next->prev = l;
-    l->prev = &keepHead;
-    keepHead.next = l;
-    return l;
+    if (l != &freeTail) {
+        LinkRemove_55f850(l);
+        LinkInsert_55f850(l, &keepHead);
+        return l;
+    }
+    return 0;
 }
 
 // debug text of the link lists: "Free n, Used n, Used2 n" (Used2 is the keep list)
@@ -3827,7 +3834,7 @@ void CSimpleTransform::UpdateMatrix(CMatrix* m) {
 
 // this = the matrix's position and heading (atan2(-up.x, up.y)) (name ours)
 // 0x55fc60
-void CSimpleTransform::Func_55fc60(CMatrix* p0) {
+void CSimpleTransform::SetFromMatrix(CMatrix* p0) {
     x = p0->pos.x;
     y = p0->pos.y;
     z = p0->pos.z;

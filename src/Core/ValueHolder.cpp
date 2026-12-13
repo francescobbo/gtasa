@@ -61,7 +61,7 @@ char CValueHolder::Func_6a3570() { return field_c; }
 char CValueHolder::Func_6a3580() { return field_e != 0 || field_10 != 0.0f; }
 
 // 0x6a35a0
-void CValueHolder::Func_6a35a0() { word_c = 0; }
+void CValueHolder::ClearWordC() { word_c = 0; }
 
 // 0x6a35c0
 int CValueHolder::Func_6a35c0() { return field_18; }

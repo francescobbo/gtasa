@@ -128,9 +128,8 @@ bool CPed::CanPedHoldConversation_60bcc0() { return m_speechAudio.CanPedHoldConv
 
 // says sound 0x35 through the speech entity's slot 1
 // 0x60bcd0
-void CPed::SayScript(int a, unsigned char b, unsigned char c, unsigned char d) {
-    CAEPedSpeechAudioEntity* s = &m_speechAudio;
-    s->AddScriptSayEvent(0x35, a, b, c, d);
+void CPed::SayScript(int scriptId, int overrideSilence, int forceAudible, int frontEnd) {
+    m_speechAudio.AddScriptSayEvent(0x35, scriptId, overrideSilence, forceAudible, frontEnd);
 }
 
 // 0x60bd80

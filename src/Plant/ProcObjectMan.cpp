@@ -21,15 +21,23 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 
 
+// Shape of CPool::IsValidPtr inlined (the out-of-line copy is 0x5b8ea0); written out here because only the
+// separate free-slot return gives the original's `test byte,0x80` and block order.
+static inline bool ObjectPoolIsValidPtr_5b9e10(ObjectPool<CCutsceneObject>* pool, CCutsceneObject* p) {
+    int index = pool->GetIndex(p);
+    if (index < 0 || index >= pool->size)
+        return false;
+    if (pool->flags[index].free)
+        return false;
+    return true;
+}
 // 0x5b9e10
 bool IsValidPoolObject_5b9e10(CEntity* entity) {
-    ObjectPool<CCutsceneObject>* pool = gObjectPool;
-    int index = pool->GetIndex((CCutsceneObject*)entity);
-    if (index < 0 || index >= pool->size || pool->flags[index].free)
+    if (!ObjectPoolIsValidPtr_5b9e10(gObjectPool, (CCutsceneObject*)entity))
         return false;
-    if (entity->m_flags & 0x100)
-        return true;
-    return ((CObject*)entity)->m_pCollisionList.first != 0; // entity is from the object pool
+    if (!(entity->m_flags & 0x100))
+        return ((CObject*)entity)->m_pCollisionList.first ? true : false; // entity is from the object pool
+    return true;
 }
 
 // 0x5b9e80
@@ -223,20 +231,17 @@ float g_c41b14 = g_9435d0 * 10.0; // 0xc41b14
 
 // 0x5ba060
 void CMatrix::ScaleXYZ(float param_2, float param_3, float param_4) {
-    CMatrix* param_1 = this;
-    float* pfVar1;
-    int iVar2;
-
-    iVar2 = 3;
-    pfVar1 = &param_1->right.z;
+    // The loop uses the Z component as its cursor and skips the fourth word of each row.
+    // The counter is decremented before the multiplications: with `while (--remaining)` the Y product loads the scale first.
+    float* row = &right.z;
+    int remaining = 3;
     do {
-        iVar2 = iVar2 + -1;
-        pfVar1[-2] = pfVar1[-2] * param_2;
-        pfVar1[-1] = pfVar1[-1] * param_3;
-        *pfVar1 = *pfVar1 * param_4;
-        pfVar1 = pfVar1 + 4;
-    } while (iVar2 != 0);
-    return;
+        remaining--;
+        row[-2] *= param_2;
+        row[-1] *= param_3;
+        row[0] *= param_4;
+        row += 4;
+    } while (remaining);
 }
 
 // 0x5bb3e0

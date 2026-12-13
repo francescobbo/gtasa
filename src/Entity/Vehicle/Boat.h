@@ -46,7 +46,7 @@ public:
     void AddWakePoint(float a0, float a1, float a2);                // 0x6f3640 (wake sample; called from 0x71659f, not a vtable slot) (gta-reversed, by behaviour)
     virtual void ProcessControlInputs(int a0);                     // 0x6f1a00 (slot 24)
     virtual void ProcessControl();                                 // 0x6f2860 (slot 10)
-    void Func_6f1dc0(CBoat* p0);                                   // 0x6f1dc0
+    void AdjustRudderAngle(const bool* increase);                                   // 0x6f1dc0
     void DisplayHandlingData();                                            // 0x6f1d60 (debug text: thrust and rudder angle) (gta-reversed, by behaviour)
     void PruneWakeTrail();                                         // 0x6f1e00 (the wake point counters: first free slot, the others counted down) (gta-reversed, by behaviour)
     virtual void GetComponentWorldPosition(int node, CVector* out); // 0x6f11f0 (slot 25; the position of a boat node's frame)

@@ -139,7 +139,7 @@ void PlaneGeneration() {
             FindPlaneCreationCoors_702(&pos, &dir, &angle, &speed, false);
             CHeli* h = new CHeli(gPlaneModel_cb9184, 1);
             ((CPlaceable*)h)->SetPosnV(&pos);
-            ((CAutomobile*)h)->Func_6f8990(angle);
+            ((CAutomobile*)h)->SetAircraftHeading(angle);
             JoinCarWithRoadSystem(h);
             h->m_wheelSpeed[1] = 0.22f;
             h->m_typeStatus = ((char)h->m_typeStatus & 7) | 0x18;
@@ -154,7 +154,7 @@ void PlaneGeneration() {
             h->m_vehicleLowerFlagBytes[0] |= 0x40;
             h->m_nExtendedRemovalRange = 0xff;
             h->m_autoPilot.m_nCruiseSpeed = 0x32;
-            ((CVehicle*)h)->Func_41cc90(1);
+            ((CVehicle*)h)->SetEngineOn(1);
             int r = rand() % 2;
             if (r == 0) {
                 CVector pp;
@@ -205,7 +205,7 @@ void PlaneGeneration() {
             CPlane* pl = new CPlane(gPlaneModel_cb9184, 1);
             ((CPlaceable*)pl)->SetPosnV(&pos);
             pl->m_planeCreationHeading = angle;
-            ((CAutomobile*)pl)->Func_6f8990(angle);
+            ((CAutomobile*)pl)->SetAircraftHeading(angle);
             JoinCarWithRoadSystem(pl);
             pl->m_typeStatus = ((char)pl->m_typeStatus & 7) | 0x18;
             WorldAdd(pl);
@@ -230,7 +230,7 @@ void PlaneGeneration() {
                 pl->m_wMiscComponentAngle = 0;
             }
             pl->SetGearUp();
-            ((CVehicle*)pl)->Func_41cc90(1);
+            ((CVehicle*)pl)->SetEngineOn(1);
             SetModelIsDeletable_40a060(gPlaneModel_cb9184);
             SetModelTxdIsDeletable(gPlaneModel_cb9184);
         }

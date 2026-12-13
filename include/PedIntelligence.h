@@ -21,6 +21,7 @@ class CVehicle;
 class CPedIntelligence {
 public:
     CEvent* GetEventOfType(int type);              // 0x43cc60 the event group's (+0x68) GetEventOfType
+    void SetFollowNodeThresholdDistance(float d);  // 0x498680 m_FollowNodeThresholdDistance = d (name from the Android source: PedIntelligence.h)
     void ProcessFirst();                      // 0x623990 stuck counter, stuck check and collision events (name from gta-reversed, same behaviour)
     void Process();                              // 0x624900 the scanners, the event handler and the task manager each frame (name from gta-reversed)
     void Func_6513a0(char a0, char a1, char a2); // 0x6513a0
@@ -127,6 +128,7 @@ public:
     static void* operator new(size_t size);                                                                 // 0x623a90 takes the next slot of the pool (0xc018d8), the size is ignored
     ~CPedIntelligence();                                                                                    // 0x6238f0
     CEventScanner* GetSub18c() { return &m_eventScanner; }                                                  // ctor 0x6236b0 passes +0x18c to 0x6217d0
+    CTask* GetTaskSecondaryAttack() { return m_TaskMgr.GetTaskSecondary(0); }                             // inline (Android name); gives `lea ecx,[ecx+4]` after the push (0x63f5d0)
     CTaskManager* GetTaskManager() { return &m_TaskMgr; }                                               // the task manager at +0x4
     CEventGroup* GetEventGroup() { return &m_eventGroup; }                 // the event group at +0x68
     CEventHandler* GetEventHandler() { return &m_eventHandler; }           // the event handler at +0x34 (EventHandler.h), size 0x34

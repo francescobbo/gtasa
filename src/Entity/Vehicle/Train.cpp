@@ -1111,13 +1111,8 @@ static __forceinline void EngineTrainControl_708(CTrain* train, CTrainNode* node
         int prev2 = prev - 1;
         if (prev2 < 0)
             prev2 = (short)count;
-        float a[3], b[3], c[3];
-        nodes[prev].Func_705640(a);
-        nodes[train->m_nNodeIndex].Func_705640(b);
-        CVector ahead = CVector(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
-        nodes[prev2].Func_705640(c);
-        nodes[prev].Func_705640(a);
-        CVector behind = CVector(a[0] - c[0], a[1] - c[1], a[2] - c[2]);
+        CVector ahead = nodes[train->m_nNodeIndex].GetPosition() - nodes[prev].GetPosition();
+        CVector behind = nodes[prev].GetPosition() - nodes[prev2].GetPosition();
         ahead.Normalise();
         behind.Normalise();
         if (behind.x * ahead.x + behind.y * ahead.y + behind.z * ahead.z < gDerailBendLimit) {
@@ -1697,46 +1692,38 @@ void CTrain::SetModelIndex(int param_2) {
     return;
 }
 
-// 0x707480
-void Func_707480(CTrain* param_1, float param_2, float param_3, float param_4) {
-    if (param_1->m_matrix != 0) {
-        param_1->m_matrix->pos.x = param_2;
-        param_1->m_matrix->pos.y = param_3;
-        param_1->m_matrix->pos.z = param_4;
-        param_1->Func_706f90();
-        return;
+static inline void SetPosnInl3_707480(CPlaceable* e, float x, float y, float z) {
+    if (e->m_matrix) {
+        e->m_matrix->pos.x = x;
+        e->m_matrix->pos.y = y;
+        e->m_matrix->pos.z = z;
+    } else {
+        e->m_placement.x = x;
+        e->m_placement.y = y;
+        e->m_placement.z = z;
     }
-    param_1->m_placement.x = param_2;
-    param_1->m_placement.y = param_3;
-    param_1->m_placement.z = param_4;
+}
+static inline void SetPositionInl_707480(CPlaceable* e, const CVector& v) { SetPosnInl3_707480(e, v.x, v.y, v.z); }
+// 0x707480
+// CVector by value (the caller 0x471d61 fills the slots with integer moves), as Android's SetNewTrainPosition
+void SetTrainPosition(CTrain* param_1, CVector pos) {
+    SetPositionInl_707480(param_1, pos);
     param_1->Func_706f90();
-    return;
 }
 
+// CPlaceable::SetPosn(x, y, z) and SetPosition(const CVector&) of the original, inline (0x421d10 is the
+// out-of-line SetPosn). The reference form reads y and z into temporaries before the first store.
+static inline void SetSpeedInl_7074e0(CVector& dst, float x, float y, float z) { dst = CVector(x, y, z); }
 // 0x7074e0
 void CTrain::Teleport(CVector pos, char param_5) {
-    CTrain* param_1 = this;
-    WorldRemove((CEntity*)param_1);
-    if (m_matrix == 0) {
-        m_placement.x = pos.x;
-        m_placement.y = pos.y;
-        m_placement.z = pos.z;
-    } else {
-        m_matrix->pos.x = pos.x;
-        m_matrix->pos.y = pos.y;
-        m_matrix->pos.z = pos.z;
-    }
+    WorldRemove((CEntity*)this);
+    SetPositionInl_707480(this, pos);
     if (param_5 != '\0') {
-        ((CPlaceable*)(intptr_t)param_1)->SetOrientation(0.0f, 0.0f, 0.0f);
+        ((CPlaceable*)this)->SetOrientation(0.0f, 0.0f, 0.0f);
     }
-    m_vecMoveSpeed.x = 0;
-    m_vecMoveSpeed.y = 0;
-    m_vecMoveSpeed.z = 0;
-    m_vecTurnSpeed.x = 0;
-    m_vecTurnSpeed.y = 0;
-    m_vecTurnSpeed.z = 0;
-    WorldAdd((CEntity*)param_1);
-    return;
+    m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+    m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
+    WorldAdd((CEntity*)this);
 }
 
 

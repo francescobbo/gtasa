@@ -319,7 +319,9 @@ void RemoveScriptCheckpoint(int handle) {
     CCheckpoint* d = gScrN[i].m_Checkpoint;
     if (d)
         Func_74f3a0(d->m_ID, d->m_Type);
-    gNumScriptThings3_abb9f8_4990--;
+    // The count is decremented as an unsigned short (mov eax,0xffff; add word,ax); a short gives dec.
+    // The global is declared short in other units, so only this use is unsigned.
+    --*(unsigned short*)&gNumScriptThings3_abb9f8_4990;
     gScrN[i].m_Checkpoint = 0;
 }
 

@@ -141,7 +141,6 @@ void Func_72b3b0();
 void Func_72b400();
 void AddQuad_72b4a0(float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, unsigned char r1, unsigned char g1, unsigned char b1, unsigned char r2, unsigned char g2, unsigned char b2);
 void RenderBirds();
-void Func_72ba20(int i);
 void RenderSkyBackdrop();
 void RenderSky();
 void InitCloudGeometry_72b600();
@@ -192,7 +191,7 @@ void* SetPlateTexture_732d60(void* mat, const char* text, unsigned char type);
 RpMaterial* SetupPlateMaterialCB_732db0(RpMaterial* rpm, void* text);
 RpAtomic* SetupPlateAtomicCB_732e30(RpAtomic* atomic, void* text);
 void* SetupClumpPlates(void* clump, const char* text, unsigned char type);
-bool Func_732ea0();
+bool InitRoadSignFont();
 void Func_734230(float f);
 unsigned short Func_729d80(unsigned short id);
 unsigned short Func_729db0(unsigned short id);
@@ -335,10 +334,14 @@ void CScriptedEffectPairs::Add(const CScriptedEffectPair* s) {
 // the index of a 2d effect among the 64 script ones, -1 when it is not one of them
 // 0x7297f0
 int GetEffectIndex(C2dEffectAttractor* fx) {
-    for (int i = 0; i < 64; i++)
-        if (fx == (C2dEffectAttractor*)gScriptAttractors[i])
-            return i;
-    return -1;
+    int index = -1;
+    for (int i = 0; i < 64; i++) {
+        if (fx == (C2dEffectAttractor*)gScriptAttractors[i]) {
+            index = i;
+            break;
+        }
+    }
+    return index;
 }
 
 // 0x729820
@@ -681,11 +684,15 @@ int Func_729fb0(float radius) {
 
 // the record of a script 2d effect; the record just before the table (0xcc7944) when it is not one
 // 0x72a030
-CScriptedEffectPairs* Func_72a030(C2dEffectAttractor* fx) {
-    for (int i = 0; i < 0x40; i++)
-        if (fx == (C2dEffectAttractor*)gScriptAttractors[i])
-            return &gScrRecB_cc79d8[i];
-    return &gScrRecB_cc79d8[-1]; // sic: the record before the table (0xcc7944 = 0xcc79d8 - 0x94); the original returns that address as is
+CScriptedEffectPairs* GetScriptedEffectPairs(C2dEffectAttractor* fx) {
+    int index = -1;
+    for (int i = 0; i < 64; ++i) {
+        if (fx == (C2dEffectAttractor*)gScriptAttractors[i]) {
+            index = i;
+            break;
+        }
+    }
+    return &gScrRecB_cc79d8[index]; // sic: the record before the table when absent
 }
 
 // plugin 0x253f2f8 dtor: textures of type 0 entries, data and atomic of type 7 ones, the block

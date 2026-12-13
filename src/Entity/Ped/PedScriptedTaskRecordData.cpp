@@ -169,30 +169,42 @@ const char* gPedTypeNames_945a60[32] = {"PLAYER1", "PLAYER2", "PLAYER_NETWORK", 
 
 // 0x624ec0
 int GetScriptedTaskSlot() {
-    for (int i = 0; i < 128; i++)
-        if (!ms_scriptedTasks[i].m_event && !ms_scriptedTasks[i].m_task && !ms_scriptedTasks[i].m_ped)
-            return i;
-    return -1;
+    int slot = -1;
+    for (int i = 0; i < 128; i++) {
+        if (!ms_scriptedTasks[i].m_event && !ms_scriptedTasks[i].m_task && !ms_scriptedTasks[i].m_ped) {
+            slot = i;
+            break;
+        }
+    }
+    return slot;
 }
 
 // the record of ms_scriptedTasks whose +0x4 is p (0 if none)
 
 // 0x624ef0
 CPedScriptedTaskRecordData* GetRecordAssociatedWithEvent(CEvent* p) {
-    for (int i = 0; i < 128; i++)
-        if (ms_scriptedTasks[i].m_event == p)
-            return &ms_scriptedTasks[i];
-    return 0;
+    CPedScriptedTaskRecordData* found = 0;
+    for (int i = 0; i < 128; ++i) {
+        if (ms_scriptedTasks[i].m_event == p) {
+            found = &ms_scriptedTasks[i];
+            break;
+        }
+    }
+    return found;
 }
 
 // the first record of ms_scriptedTasks whose +0x8 is a0 (0 if none)
 
 // 0x624f20
 CPedScriptedTaskRecordData* GetRecordAssociatedWithTask(CTask* a0) {
-    for (int i = 0; i < 128; i++)
-        if (ms_scriptedTasks[i].m_task == a0)
-            return &ms_scriptedTasks[i];
-    return 0;
+    CPedScriptedTaskRecordData* found = 0;
+    for (int i = 0; i < 128; ++i) {
+        if (ms_scriptedTasks[i].m_task == a0) {
+            found = &ms_scriptedTasks[i];
+            break;
+        }
+    }
+    return found;
 }
 
 // per frame: the records of ms_scriptedTasks follow their ped's event / task (+0x10 state: 0 event pending,

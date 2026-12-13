@@ -208,8 +208,9 @@ void CStreamingInfo::Init() {
 // 0x407660
 void CStreamingInfo::AddToList(CStreamingInfo* head) {
     int self = this - gStreamingInfoBase;
-    prev = (short)(head - gStreamingInfoBase);
+    int headIndex = head - gStreamingInfoBase;
     next = head->next;
+    prev = (short)headIndex;
     head->next = (short)self;
     gStreamingInfoBase[next].prev = (short)self;
 }
@@ -1207,32 +1208,33 @@ void LoadCarRecording_45ef00(void* stream, int id, int size);          // 0x45ef
 extern CStreamedScripts gStreamedScripts;                          // 0xabf4d0
 // the model may be removed again: off the "keep" flag (2); already loaded ones go back on the
 // loaded list, others are removed unless still wanted (8)
+// CStreamingInfo::ClearFlag inline (Android name; out of line at 0x407240): the pointer form makes the compiler
+// finish the index * 20 first and keep the flags in dl (0x40a060)
+static inline void ClearModelFlag(CStreamingInfo* s, unsigned char f) { s->flags &= ~f; }
 // 0x40a060
 void SetModelIsDeletable_40a060(int id) {
-    CStreamingInfo& s = gStreamingInfo[id];
-    s.flags &= 0xfd;
-    if (s.flags & 4)
-        return;
-    if (s.loadState == 1) {
-        if (s.next == -1)
-            s.AddToList(gLoadedList);
-    } else if (!(s.flags & 8))
-        RemoveModel_408cd0(id);
+    ClearModelFlag(&gStreamingInfo[id], 2);
+    if (!(gStreamingInfo[id].flags & 4)) {
+        if (gStreamingInfo[id].loadState == 1) {
+            if (gStreamingInfo[id].next == -1)
+                gStreamingInfo[id].AddToList(gLoadedList);
+        } else if (!(gStreamingInfo[id].flags & 8))
+            RemoveModel_408cd0(id);
+    }
 }
 
 // the same for the model's txd
 // 0x40a0c0
 void SetModelTxdIsDeletable(int id) {
     int t = gModelInfos[id]->m_nTxdIndex + 20000;
-    gStreamingInfo[t].flags &= 0xfd;
-    unsigned char f = gStreamingInfo[t].flags;
-    if (f & 4)
-        return;
-    if (gStreamingInfo[t].loadState == 1) {
-        if (gStreamingInfo[t].next == -1)
-            gStreamingInfo[t].AddToList(gLoadedList);
-    } else if (!(f & 8))
-        RemoveModel_408cd0(t);
+    ClearModelFlag(&gStreamingInfo[t], 2);
+    if (!(gStreamingInfo[t].flags & 4)) {
+        if (gStreamingInfo[t].loadState == 1) {
+            if (gStreamingInfo[t].next == -1)
+                gStreamingInfo[t].AddToList(gLoadedList);
+        } else if (!(gStreamingInfo[t].flags & 8))
+            RemoveModel_408cd0(t);
+    }
 }
 
 unsigned HashKeyUpper(const char* s);          // 0x54d090
@@ -1247,7 +1249,7 @@ int FindTxdSlot(const char* name);             // 0x765ea0
 // 0x40a130
 void ClearModelFlag4(int id) {
     for (;;) {
-        gStreamingInfo[id].flags &= 0xfb;
+        ClearModelFlag(&gStreamingInfo[id], 4);
         if (!(gStreamingInfo[id].flags & 2)) {
             if (gStreamingInfo[id].loadState == 1) {
                 if (gStreamingInfo[id].next == -1)
@@ -1259,6 +1261,7 @@ void ClearModelFlag4(int id) {
             break;
         id = gModelInfos[id]->m_nTxdIndex + 20000;
     }
+    return;
 }
 
 // a special model (player / cutscene peds, objects) streamed from its own cd image entry under the
@@ -2876,16 +2879,14 @@ void ReleasePedSlots() {
 // SetModelIsDeletable_40a060 inlined with id = i + 0x122 (as in the original)
 void SetSpecialCharIsDeletable_40c3e0(int i) {
     int id = i + 0x122;
-    gStreamingInfo[id].flags &= 0xfd;
-    unsigned char fl = gStreamingInfo[id].flags;
-    CStreamingInfo* s = &gStreamingInfo[id];
-    if (fl & 4)
-        return;
-    if (gStreamingInfo[id].loadState == 1) {
-        if (s->next == -1)
-            s->AddToList(gLoadedList);
-    } else if (!(fl & 8))
-        RemoveModel_408cd0(id);
+    ClearModelFlag(&gStreamingInfo[id], 2);
+    if (!(gStreamingInfo[id].flags & 4)) {
+        if (gStreamingInfo[id].loadState == 1) {
+            if (gStreamingInfo[id].next == -1)
+                gStreamingInfo[id].AddToList(gLoadedList);
+        } else if (!(gStreamingInfo[id].flags & 8))
+            RemoveModel_408cd0(id);
+    }
 }
 
 // SetModelIsDeletable_40a060 as the original inlines it here (streaming index id)

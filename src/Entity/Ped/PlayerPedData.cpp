@@ -104,29 +104,22 @@ CWanted* CWanted::Func_562650(unsigned char flags) {
 }
 
 // 0x5626a0
-// Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CPlayerPedData::ClearIntelligence() {
-    if (m_pWanted != 0) {
-        m_pWanted->m_policeScanner.CAEPoliceScannerAudioEntity::~CAEPoliceScannerAudioEntity();
-        operator delete(m_pWanted); // 0x8534bd
-    }
+    delete m_pWanted;
     m_pWanted = 0;
-    if (m_pPedClothesDesc != 0) {
-        operator delete(m_pPedClothesDesc); // 0x8534bd
-    }
+    if (m_pPedClothesDesc)
+        delete m_pPedClothesDesc;
     m_pPedClothesDesc = 0;
 }
 
 // 0x5647f0
-// Partial reconstruction. Unwritten call paths stop at their original addresses.
 CPlayerPedData::~CPlayerPedData() {
-    if (m_pWanted != 0) {
-        m_pWanted->m_policeScanner.CAEPoliceScannerAudioEntity::~CAEPoliceScannerAudioEntity();
-        operator delete(m_pWanted); // 0x8534bd
+    if (m_pWanted) {
+        delete m_pWanted;
         m_pWanted = 0;
     }
-    if (m_pPedClothesDesc != 0) {
-        operator delete(m_pPedClothesDesc); // 0x8534bd
+    if (m_pPedClothesDesc) {
+        delete m_pPedClothesDesc;
         m_pPedClothesDesc = 0;
     }
 }

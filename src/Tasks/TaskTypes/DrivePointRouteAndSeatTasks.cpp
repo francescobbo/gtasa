@@ -32,12 +32,7 @@ extern char gCheatActive[0x5c]; // 0x9e0c58
 void Func_4680f0(CPointRoute*);                     // 0x4680f0
 
 // This unit inlines the ctor (0x494050 is its out-of-line copy, in TaskSimplePause.cpp): it saw an inline definition.
-inline CTaskSimplePause::CTaskSimplePause(int duration) {
-    start_time = 0;
-    field_c = 0;
-    *(short*)&field_10 = 0;
-    m_PauseIntervalMs = duration;
-}
+inline CTaskSimplePause::CTaskSimplePause(int duration) : m_PauseIntervalMs(duration) {}
 
 // This unit inlines the ctor (0x6609d0 is its out-of-line copy, in CarDriveEnterLeaveTasks.cpp): it saw an inline definition.
 inline CTaskComplexEnterAnyCarAsDriver::CTaskComplexEnterAnyCarAsDriver() {}
@@ -298,7 +293,7 @@ CTask* CTaskComplexEnterCarAsPassengerWait::CreateNextSubTask(CPed* p) {
     return CreateSubTask(0x2c8, p);
 }
 
-int Func_6758b0(CVehicle* veh, int seat); // 0x6758b0
+int ComputeTargetDoorToEnterAsPassenger(CVehicle* veh, int seat); // 0x6758b0
 
 // 0x668920
 CTask* CTaskComplexEnterCarAsPassengerWait::CreateFirstSubTask(CPed* p) {
@@ -311,7 +306,7 @@ CTask* CTaskComplexEnterCarAsPassengerWait::CreateFirstSubTask(CPed* p) {
         CVehicle* veh = this->m_Car;
         CTaskComplexEnterCarAsPassengerTimed* r;
         if (this->field_18) {
-            int door = Func_6758b0(veh, 0);
+            int door = ComputeTargetDoorToEnterAsPassenger(veh, 0);
             r = new CTaskComplexEnterCarAsPassengerTimed(veh, door, -1, true);
         } else {
             r = new CTaskComplexEnterCarAsPassengerTimed(veh, 0, -1, true);
@@ -542,7 +537,7 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed* p) {
                 if (PadIdle_669(pad)) {
                     ped->m_pVehicle->SetGettingOutFlags(1);
                     field_5c |= 0x20;
-                    Func_666e40(ped);
+                    StartAnimDoorCloseRolling(ped);
                     return false;
                 }
             } else if (anim) {

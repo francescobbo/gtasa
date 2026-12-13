@@ -113,16 +113,8 @@ CTaskSimple* CTaskComplexSitDownThenIdleThenStandUp::CreateSubTask(int id) {
 
 // a stand-still of 100 ms (blend 8) first
 // This unit inlines the ctor (0x651550 is its out-of-line copy, in TaskSimpleDie.cpp): it saw an inline definition.
-inline CTaskSimpleStandStill::CTaskSimpleStandStill(int time, bool looped, bool idle, float blend) {
-    field_8 = time;
-    start_time = 0;
-    field_10 = 0;
-    field_14 = 0;
-    timer_restart = 0;
-    blend_delta = blend;
-    field_18 = looped;
-    ends_with_idle_anim = idle;
-}
+inline CTaskSimpleStandStill::CTaskSimpleStandStill(int time, bool looped, bool idle, float blend)
+    : field_8(time), field_18(looped), ends_with_idle_anim(idle), blend_delta(blend) {}
 
 // 0x653770
 CTask* CTaskComplexSitDownThenIdleThenStandUp::CreateFirstSubTask(CPed* ped) {
@@ -136,11 +128,12 @@ void RequestModel_408b00(int id, int flags);        // 0x408b00
 CTask* CTaskComplexSitDownThenIdleThenStandUp::ControlSubTask(CPed* ped) {
     if (!m_animBlockRefAdded && m_sitOnStep) {
         int i = CAnimManager::GetAnimationBlockIndex("attractors");
-        if (gAnimBlocks[i].isLoaded == 1) {
+        if (gAnimBlocks[i].isLoaded != 1)
+            RequestModel_408b00(i + 0x63e7, 8);
+        else {
             CAnimManager::AddAnimBlockRef(i);
             m_animBlockRefAdded = 1;
-        } else
-            RequestModel_408b00(i + 0x63e7, 8);
+        }
     }
     return m_pSubTask;
 }

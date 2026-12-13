@@ -817,7 +817,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
             } else if (s != 0x39 && s != 0x3a)
                 v->m_autoPilot.m_nCarMission = 8;
             v->m_typeStatus = ((char)v->m_typeStatus & 7) | 0x18;
-            v->Func_41cc90(1);
+            v->SetEngineOn(1);
             unsigned char t = (unsigned char)(char)v->m_autoPilot.m_nCruiseSpeed;
             v->m_autoPilot.m_nCruiseSpeed = t > 1 ? t : 1;
             v->m_autoPilot.m_nTimeToStartMission = gTimeMs;
@@ -829,7 +829,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
             JoinCarWithRoadSystem(v);
             if ((char)v->m_autoPilot.m_nCarMission != 0x39 && (char)v->m_autoPilot.m_nCarMission != 0x3a)
                 v->m_autoPilot.m_nCarMission = 1;
-            v->Func_41cc90(1);
+            v->SetEngineOn(1);
             unsigned char t = (unsigned char)(char)v->m_autoPilot.m_nCruiseSpeed;
             v->m_autoPilot.m_nCruiseSpeed = t > 1 ? t : 1;
             v->m_autoPilot.m_nTimeToStartMission = gTimeMs;
@@ -877,7 +877,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
                 return 0;
             v->m_autoPilot.m_nCarMission = (char)gScriptParams[1].iParam;
             v->m_autoPilot.m_nTimeToStartMission = gTimeMs;
-            v->Func_41cc90(1);
+            v->SetEngineOn(1);
             return 0;
         }
         case 0xb0: { // is vehicle in area 2d (vehicle, x1, y1, x2, y2, highlight)

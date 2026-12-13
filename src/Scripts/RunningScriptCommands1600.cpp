@@ -198,7 +198,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             CollectParameters(2);
             unsigned i = GetActualScriptThingIndex(gScriptParams[0].iParam, 6);
             if (i <= 0x3f)
-                gScriptedUserLists[i].Func_498640(gScriptParams[1].iParam);
+                gScriptedUserLists[i].AddPedType(gScriptParams[1].iParam);
             return 0;
         }
         case 0x681:
@@ -503,7 +503,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             CVector dir = CVector(gScriptParams[1].fParam, gScriptParams[2].fParam, 0.0f);
             int ped = gScriptParams[0].iParam;
             dir.Normalise();
-            CTaskComplexEvasiveDiveAndGetUp* t = new CTaskComplexEvasiveDiveAndGetUp(0, gScriptParams[3].iParam, &dir, true);
+            CTaskComplexEvasiveDiveAndGetUp* t = new CTaskComplexEvasiveDiveAndGetUp(0, gScriptParams[3].iParam, dir, true);
             GivePedScriptedTask(ped, ((void*)t), command);
             return 0;
         }
@@ -585,8 +585,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             int i = CPickups::GetActualPickupIndex(gScriptParams[0].iParam);
             CVector p = CVector(0.0f, 0.0f, -100.0f);
             if (i != -1) {
-                CVector t;
-                p = *gPickups[i].GetPosn(&t);
+                p = gPickups[i].GetPosn();
             }
             gScriptParams[0].fParam = p.x;
             gScriptParams[1].fParam = p.y;

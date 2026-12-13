@@ -308,7 +308,7 @@ extern int gIntStats_c0c228 [0xdf];
 extern float g_9e263c;                   // 0x9e263c
 extern unsigned char gPlayerIndex;            // 0xc100bc
 int Func_4a3220();                            // 0x4a3220
-unsigned char Func_56fd00(float* p, float v); // 0x56fd00
+unsigned char UpdateIfChangeExceeds40(float* p, float v); // 0x56fd00
 extern int gIntStats_c0c228[0xdf];                         // 0xc0c228
 extern int gStatsB[32];                             // 0xc0c0b8 (to 0xc0c138)
 extern char gStatsC[8];                             // 0xc0bc28 (a mission pack name, or empty)
@@ -571,13 +571,12 @@ extern unsigned int gBranchDraft_c0c730;
 extern unsigned int gBranchDraft_c0c738;
 extern unsigned int gBranchDraft_c0c73c;
 int CGameLogic_IsCoopGameGoingOn();                             // 0x444000
-int Func_777250(int);                                           // 0x777250
+int GetSkillStatIndex(int);                                           // 0x777250
 void ClearScanCodes();                                                     // 0x57c660
 CVector* MultiplyMatrixWithVector(CVector* p0, CMatrix* p1, CVector* p2);               // 0x5b3320
 char* GxtToAnsi(const char* text, unsigned char skip);                            // 0x6cd190
 bool IsMetric();                                                           // 0x54d740
 bool Func_54d720();                                                         // 0x54d720
-void Func_735cb0(char* dst, const char* src);                               // 0x735cb0
 void UpperGxtStr(char* dst);                                               // 0x736ab0
 void GxtStrcpy(const char* src, char* dst);                               // 0x735c40
 extern CAudioEngine AudioEngine;                                                // 0x93c998

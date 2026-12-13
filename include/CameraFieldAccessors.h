@@ -12,7 +12,7 @@ public:
     int Func_475890();                           // 0x475890 returns +0xc
     void Func_479e70(float a0);                  // 0x479e70 +0x15c
     float Func_479e80();                         // 0x479e80 returns the float at +0xc
-    void Func_4758e0(int a0, int a1, int a2, int a3, int a4, int a5); // 0x4758e0
+    CCameraFieldAccessors* InitSixFields(int a0, int a1, int a2, int a3, int a4, int a5); // 0x4758e0
     int field_0;  // +0x0
     int field_4;  // +0x4
     int field_8;  // +0x8

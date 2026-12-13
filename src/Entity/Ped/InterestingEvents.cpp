@@ -257,7 +257,7 @@ template void ObjectPool<CPedIntelligence>::SetUsedAt(int handle);
 
 
 // 0x61ef00
-void CDecisionMaker::Func_61ef00(int param_2) {
+void CDecisionMaker::ClearDecision(int param_2) {
     CDecision* d = &decisions[param_2];
     int iVar1;
 

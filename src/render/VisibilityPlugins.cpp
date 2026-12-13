@@ -621,12 +621,13 @@ RpAtomic* RenderWeaponCB(RpAtomic* atomic) {
 
 // 0x767140
 RwBool TestClumpVisibility(RpClump* clump) {
+    RwSphere sphere;
     RwFrame* frame = clump->object.parent;
     CBaseModelInfo* model = RWPLUGINOFFSET(FrameHierarchyData, frame, gPlugin_94d880)->modelInfo;
-    CColModel* col = model->m_pColModel;
-    RwSphere sphere;
-    sphere.radius = col->m_boundSphere.m_radius;
-    sphere.center = col->m_boundSphere.m_center;
+    sphere.radius = model->m_pColModel->m_boundSphere.m_radius;
+    sphere.center.x = model->m_pColModel->m_boundSphere.m_center.x;
+    sphere.center.y = model->m_pColModel->m_boundSphere.m_center.y;
+    sphere.center.z = model->m_pColModel->m_boundSphere.m_center.z;
     RwV3dTransformPoints(&sphere.center, &sphere.center, 1, RwFrameGetLTM(frame));
     return RwCameraFrustumTestSphere(gPtr, &sphere) != 0;
 }
@@ -863,9 +864,12 @@ RpAtomic* Func_766960(RpAtomic* atomic, void* flags) {
 // 0x766980
 void d6c_766980(RwObject* clump, int flags) { RpClumpForAllAtomics((RpClump *)clump, Func_766960, (void*)(intptr_t)flags); }
 
-// Draft: field_7 setter (the owner is not identified yet).
+// SetAlphaCB in both reference trees returns the material after updating its alpha.
 // 0x766a60
-void Func_766a60(char* obj, unsigned char v) { *(obj + 7) = v; }
+RpMaterial* SetAlphaCB(RpMaterial* material, void* data) {
+    material->color.alpha = (unsigned char)(uintptr_t)data;
+    return material;
+}
 
 // Draft: flag 0x2 at +0x4c resyncs the object's sphere, then the sphere is transformed by the frame
 // matrix at (*(obj+4) + 0x10) and tested against the global at 0xd14054.
@@ -889,7 +893,7 @@ RwBool Func_7671e0(RpClump* clump) { return RWPLUGINOFFSET(ClumpVisibilityData, 
 
 // Draft: squared distance from the point at 0xd14058 (a pointer to a CVector).
 // 0x767400
-float Func_767400(CVector* a) {
+float DistanceSquaredToCamera(CVector* a) {
     CVector* p = gCameraPosition;
     float dy = a->y - p->y;
     float dx = a->x - p->x;

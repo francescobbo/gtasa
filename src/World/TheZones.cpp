@@ -31,16 +31,29 @@ extern float g_940130;       // 0x940130
 extern int g_c3099c;                        // 0xc3099c
 // zone infos reset: flag bits +0xf (bits 0, 2 set; 3, 4 cleared; 5-7 cleared), +0x10 low nibble set,
 // gang densities +0..+9 and +0xa cleared
+// CZoneInfo with its last two bytes as the original's bitfields (names from the Android source's zones.h); the shared
+// header has them as plain bytes. All members are bytes: same layout.
+struct CZoneInfoBits_585a10 {
+    unsigned char aGangStrengths[10];        // +0x0
+    unsigned char DealerStrength;            // +0xa
+    unsigned char ZoneColor[4];              // +0xb
+    unsigned char ZonePopulationType : 5;    // +0xf
+    unsigned char RadarMode : 2;
+    unsigned char bNoCops : 1;
+    unsigned char ZonePopulationRace : 4;    // +0x10
+};
+typedef char CZoneInfoBits_585a10_size_check[sizeof(CZoneInfoBits_585a10) == sizeof(CZoneInfo) ? 1 : -1];
 // 0x585a10
-void Func_585a10() {
-    for (CZoneInfo* b = gZoneInfos; b < gZoneInfos + 380; b++) {
-        b->PopRaces |= 0xf;
-        b->m_popFlags = b->m_popFlags & 0xe5 | 5;
-        b->DealerStrength = 0;
-        b->GangWords[0] = 0;
-        b->GangWords[1] = 0;
-        b->GangWord2 = 0;
-        b->m_popFlags &= 0x1f;
+void ResetZonePopulation() {
+    CZoneInfoBits_585a10* infos = (CZoneInfoBits_585a10*)gZoneInfos;
+    for (int i = 0; i < 380; i++) {
+        infos[i].ZonePopulationType = 5;
+        infos[i].ZonePopulationRace = 0xf;
+        infos[i].DealerStrength = 0;
+        for (int c = 0; c < 10; c++)
+            infos[i].aGangStrengths[c] = 0;
+        infos[i].RadarMode = 0;
+        infos[i].bNoCops = 0;
     }
 }
 
@@ -405,7 +418,7 @@ bool Func_586790(CVector* pos, CZoneName name, int type) {
 
 // the zone's info: colour (r +0xb, g +0xc, b +0xd) and bits 5-6 of +0xf
 // 0x5868c0
-void Func_5868c0(unsigned short zone, char bits, unsigned char r, unsigned char g, unsigned char b) {
+void SetZoneColour(unsigned short zone, char bits, unsigned char r, unsigned char g, unsigned char b) {
     CZoneInfo* info = &gZoneInfos[(unsigned short)gNavigZones_c309a0[zone].m_ZoneInfoIndex];
     info->ZoneColor[0] = r;
     info->m_popFlags ^= ((bits << 5) ^ info->m_popFlags) & 0x60;

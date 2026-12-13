@@ -465,12 +465,15 @@ HRESULT InitPads() {
     HRESULT hr = gp_ca3dc0->field_18->EnumDevices(DI8DEVCLASS_GAMECTRL, EnumPadCallback, NULL, DIEDFL_ATTACHEDONLY);
     if (hr != DI_OK)
         return hr;
-    if (!gp_ca3dc0->field_20)
-        return 1;
-    SetPadAxisRanges(gp_ca3dc0->field_20, 0);
-    if (gp_ca3dc0->field_24)
-        SetPadAxisRanges(gp_ca3dc0->field_24, 1);
-    return 0;
+    LPDIRECTINPUTDEVICE8 pad = gp_ca3dc0->field_20;
+    if (pad) {
+        SetPadAxisRanges(pad, 0);
+        LPDIRECTINPUTDEVICE8 pad2 = gp_ca3dc0->field_24;
+        if (pad2)
+            SetPadAxisRanges(pad2, 1);
+        return 0;
+    }
+    return 1;
 }
 
 int SendKeyboardEvent(int msg, void* arg); // 0x6373c0

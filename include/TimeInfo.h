@@ -4,6 +4,7 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CTimeInfo {
 public:
+    CTimeInfo() : otherModel(-1) {}
     void Func_5cdb30(char on, char off); // 0x5cdb30 (setters of the first two bytes; on / off hours of a time object)
     void Func_5cdb50(short other);       // 0x5cdb50
     CTimeInfo* FindOtherTimeModel(const char* name); // 0x4ce780 the day/night twin (_nt <-> _dy): links this one to it

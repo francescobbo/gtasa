@@ -972,13 +972,15 @@ int AddEntryExit(float x, float y, float z, float angle, float w, float h, float
     return e - gEntryExits->objects;
 }
 
+template <class P> static inline bool PoolFree_4428(P* p, int i) { PoolFlags f = p->flags[i]; return f.free; }
+template <class P> static inline CEntryExit* PoolSlot_4428(P* p, int i) { return PoolFree_4428(p, i) ? 0 : &p->objects[i]; }
 // 0x4428b0
 void RemoveEntryExit(int i) {
-    if (gEntryExits->flags[i].free)
-        return;
-    CEntryExit* e = &gEntryExits->objects[i];
-    gEntryExitTree->DeleteItem(e);
-    gEntryExits->Delete(e);
+    if (!PoolFree_4428(gEntryExits, i)) {
+        CEntryExit* e = PoolSlot_4428(gEntryExits, i);
+        gEntryExitTree->DeleteItem(e);
+        gEntryExits->Delete(e);
+    }
 }
 
 // 0x4437b0

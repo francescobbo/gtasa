@@ -111,7 +111,7 @@ void RenderQueuedQuads();
 void Render3dMarkers();
 __declspec(noinline) bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear);
 extern char gRenderingMirror;
-bool Func_7587a0();
+bool CanUseStencilShadows();
 void Func_7612a0();
 void Func_54e2b0();
 void RenderPedWeapons();
@@ -176,7 +176,7 @@ void RenderMirror();
 void SetupMirrors();
 void DrawMirror();
 void RenderSkidmarks();
-void Func_7539a0(short* idx, short base);
+void SetQuadIndices(short* idx, short base);
 
 extern CQueuedQuad gQueuedQuads_cea020[32];
 extern CSkidmark gSkidmarks[32];
@@ -302,19 +302,18 @@ void InitMarkerRecs_74ec80() {
 // 8 when the player gets inside, 8 sinks / returns to 7 when the player leaves
 // the moving marker id's position (type 7 keeps its height offset +0x34, type 8 its z)
 // 0x74ed20
-void Func_74ed20(int id, CVector* p) {
+void SetCheckpointPosition(int id, CVector* p) {
     for (int i = 0; i < 32; i++) {
-        CCheckpoint* m = &gCheckPtArray[i];
-        if (m->m_ID == id) {
-            short type = m->m_Type;
-            m->m_Pos.x = p->x;
-            m->m_Pos.y = p->y;
+        if (gCheckPtArray[i].m_ID == id) {
+            int type = (unsigned short)gCheckPtArray[i].m_Type;
+            gCheckPtArray[i].m_Pos.x = p->x;
+            gCheckPtArray[i].m_Pos.y = p->y;
             if (type == 7) {
-                m->m_Pos.z = m->m_MultiSize + p->z;
+                gCheckPtArray[i].m_Pos.z = gCheckPtArray[i].m_MultiSize + p->z;
                 return;
             }
             if (type != 8)
-                m->m_Pos.z = p->z;
+                gCheckPtArray[i].m_Pos.z = p->z;
             return;
         }
     }

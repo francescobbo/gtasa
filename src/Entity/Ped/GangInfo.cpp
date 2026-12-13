@@ -1,4 +1,4 @@
-// Boundary: unproven: objmap gives no owner for 0x5fa440-0x5fa8c0; named by the dominant class (CGangInfo: ctor, dtor, gGangs[10]). CPed::Func_5fa440 and the CParamBlock_/CFlagParamBlock_ functions sit in the same run.
+// Boundary: unproven: objmap gives no owner for 0x5fa440-0x5fa8c0; named by the dominant class (CGangInfo: ctor, dtor, gGangs[10]). CPed::Func_5fa440, out-of-line copies of CVector2D / CWeapon / CPedIK inline accessors (names from the Android source, see their headers) and two CParamBlock_5fa438 setters sit in the same run.
 #include <math.h>
 #include "StreamingInfo_407.h"
 #include "GangInfo.h"
@@ -7,6 +7,8 @@
 #include "PopCycleGroups.h"
 #include "DataGlobalsC.h"
 #include "UnidentifiedObjects.h"
+#include "Vector2D.h"
+#include "PedIK.h"
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "Weapon.h" // CWeaponInfo* GetWeaponInfo_7771e0(int type, char skill) // 0x7771e0
 
@@ -63,9 +65,9 @@ int Func_5fa680() {
 }
 
 // 0x5fa710
-CParamBlock_5fa438* CParamBlock_5fa438::Func_5fa710(CParamBlock_5fa438* p0) {
-    field_0 = p0->field_0 + field_0;
-    field_4 = p0->field_4 + field_4;
+CVector2D* CVector2D::Func_5fa710(const CVector2D* v) {
+    x = v->x + x;
+    y = v->y + y;
     return this;
 }
 
@@ -82,37 +84,31 @@ int Func_5fa770(int a0, int a1) { return GetWeaponInfo_7771e0(a0, a1)->m_nReqSta
 CPedStat* Func_5fa7c0(int a0) { return &gPedStats_c98f84[a0]; }
 
 // 0x5fa820
-void CFlagParamBlock_5fa438::Func_5fa820(int a0) { field_8 = a0; }
+void CWeapon::SetWeaponAmmoInClip(int ammo) { inClip = ammo; }
 
 // 0x5fa830
-void CParamBlock_5fa438::Func_5fa830(int a0) { field_c = a0; }
+void CWeapon::SetWeaponAmmoTotal(int ammo) { total = ammo; }
 
 // 0x5fa850
-unsigned int CParamBlock_5fa438::Func_5fa850(unsigned int a0) {
-    field_1c |= a0;
-    return a0;
-}
+void CPedIK::SetFlag(unsigned flag) { m_flags |= flag; }
 
 // 0x5fa860
-unsigned int CParamBlock_5fa438::Func_5fa860(unsigned int a0) {
-    field_1c &= ~a0;
-    return ~a0;
-}
+void CPedIK::ClearFlag(unsigned flag) { m_flags &= ~flag; }
 
 // 0x5fa870
-bool CFlagParamBlock_5fa438::Func_5fa870(int a0) { return field_1c & a0; }
+bool CPedIK::IsFlagSet(unsigned flag) { return m_flags & flag; }
 
 // 0x5fa880
-float CFlagParamBlock_5fa438::Func_5fa880() { return field_c; }
+float CPedIK::GetSlopeAngle() { return m_fSlopePitch; }
 
 // 0x5fa890
-void CFlagParamBlock_5fa438::Func_5fa890(float a0) { field_c = a0; }
+void CPedIK::SetSlopeAngle(float pitch) { m_fSlopePitch = pitch; }
 
 // 0x5fa8b0
-void CParamBlock_5fa438::Func_5fa8b0(float a0) { field_14 = a0; }
+void CPedIK::SetSlopeRollAngle(float roll) { m_fSlopeRoll = roll; }
 
 // 0x5fa8c0
-void CParamBlock_5fa438::Func_5fa8c0(float a0) { field_18 = a0; }
+void CPedIK::SetBodyRollAngle(float roll) { m_fBodyRoll = roll; }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
@@ -166,11 +162,9 @@ unsigned char Func_5fa500(int i) {
 }
 
 // 0x5fa550
-void Func_5fa550(short i, int a, int b, int c) {
-    if (a >= 0)
-        gGangs[i].m_nGangWeapons[0] = a;
-    if (b >= 0)
-        gGangs[i].m_nGangWeapons[1] = b;
-    if (c >= 0)
-        gGangs[i].m_nGangWeapons[2] = c;
+void SetGangWeapons(short i, int a, int b, int c) {
+    CGangInfo* g = &gGangs[i];
+    if (a >= 0) g->m_nGangWeapons[0] = a;
+    if (b >= 0) g->m_nGangWeapons[1] = b;
+    if (c >= 0) g->m_nGangWeapons[2] = c;
 }

@@ -75,9 +75,9 @@ int CTaskSimpleSetCharDecisionMaker::GetTaskType() { return 271; }
 bool CTaskSimpleSetCharDecisionMaker::MakeAbortable(CPed* a, int b, CEvent* c) { return false; }
 
 // 0x46f460
-void CIntPairRecord_46f3a0::Func_46f460(int a0, int a1) {
-    field_10 = a0;
-    field_14 = a1;
+void CTaskComplexUseSequence::SetProgress(int progress1, int progress2) {
+    field_10 = progress1;
+    nested_progress = progress2;
 }
 
 // 0x46f490
@@ -235,17 +235,16 @@ void Func_46f8d0(int a0) {
 static const float g_8a3718 = 5.0f; // Separate constant at 0x8a3718.
 
 // 0x46f930
-void CBrains::Func_46f930() {
-    for (int i = 0; i < 0x46; ++i) {
-        tScriptForBrains* r = &m_aScriptForBrains[i];
-        r->m_ObjectBrainActivationRadius = g_8a3718;
-        r->m_StreamedScriptIndex = -1;
-        r->m_PedModelOrPedGeneratorIndex = 0;
-        r->m_PercentageChance = 0;
-        r->field_10 = 0;
-        r->m_TypeOfBrain = (char)0xff;
-        r->m_ObjectGroupingId = (char)0xff;
-        r->m_IsBrainActive = 1;
+void CBrains::ResetScriptBrains() {
+    for (unsigned char i = 0; i < 0x46; ++i) {
+        m_aScriptForBrains[i].m_StreamedScriptIndex = -1;
+        m_aScriptForBrains[i].m_PedModelOrPedGeneratorIndex = 0;
+        m_aScriptForBrains[i].m_PercentageChance = 0;
+        m_aScriptForBrains[i].field_10 = 0;
+        m_aScriptForBrains[i].m_TypeOfBrain = (char)0xff;
+        m_aScriptForBrains[i].m_ObjectGroupingId = (char)0xff;
+        m_aScriptForBrains[i].m_IsBrainActive = 1;
+        m_aScriptForBrains[i].m_ObjectBrainActivationRadius = g_8a3718;
     }
 }
 
@@ -384,13 +383,11 @@ void CTaskComplexGoToPointAndStandStill::SetTarget(CVector* p, float r, float r2
 }
 
 // 0x46fe50
-void CParamRecord_46f3a0::Func_46fe50(char a0) { field_24_b3 = a0; }
+void CTaskComplexGoToPointAndStandStill::SetTrackingEntity(bool b) { m_bTrackingEntity = b; }
 
 // 0x46fe80
-// near-miss: the original stores the vptr and duration before the four zeroed members; every spelling tried
-// (member-init list, body, list order) emits our order. Behaviour is the same stores with the same values.
 CTaskSimpleCarDriveTimed::CTaskSimpleCarDriveTimed(CVehicle* veh, int time)
-    : CTaskSimpleCarDrive(veh, 0, 0), duration(time), startTime(0), interval(0), timerStarted(false), timerReset(false) {}
+    : CTaskSimpleCarDrive(veh, 0, 0), duration(time) {}
 
 // 0x46fec0
 CTaskSimpleCarDriveTimed::~CTaskSimpleCarDriveTimed() {}
@@ -405,22 +402,16 @@ int CTaskSimpleCarDriveTimed::GetTaskType() { return 719; }
 
 
 // 0x46ff70
-// near-miss (81.9%, mnem 96.3%): the original keeps the `startTime`/`interval` stores inside the
-// `!timerStarted` block (and hoists the duration load); every spelling tried sinks them into the second test.
-// Same stores, same values before any read.
 bool CTaskSimpleCarDriveTimed::ProcessPed(CPed* ped) {
-    if (!timerStarted) {
-        interval = duration;
-        startTime = gTimeMs;
-        timerStarted = true;
-    }
+    if (!timer.set)
+        timer.Set(gTimeMs, duration);
     bool out = false;
-    if (timerStarted) {
-        if (timerReset) {
-            startTime = gTimeMs;
-            timerReset = false;
+    if (timer.set) {
+        if (timer.reset) {
+            timer.start = gTimeMs;
+            timer.reset = false;
         }
-        out = startTime + interval <= gTimeMs;
+        out = timer.start + timer.length <= gTimeMs;
     }
     if (out)
         return true;
@@ -456,14 +447,17 @@ bool CTaskComplexSeekEntity<T>::MakeAbortable(CPed* ped, int b, CEvent* c) {
 
 // 0x4700d0 target: ??_G?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UAEPAXI@Z
 
-// 0x470160
-void CParamRecord_46f3a0::Func_470160(char a0) { field_48_b3 = a0; }
+// 0x470160 target: ?SetTrackingEntity@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@QAEXD@Z
+template <class T>
+void CTaskComplexSeekEntity<T>::SetTrackingEntity(char a0) { bit3 = a0; }
 
-// 0x470180
-void CParamRecord_46f3a0::Func_470180(int a0) { field_44 = a0; }
+// 0x470180 target: ?SetMoveState@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@QAEXH@Z
+template <class T>
+void CTaskComplexSeekEntity<T>::SetMoveState(int a0) { moveState = a0; }
 
-// 0x470190
-void CParamRecord_46f3a0::Func_470190(float a0) { field_20 = a0; }
+// 0x470190 target: ?SetGoToPointDistance@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@QAEXM@Z
+template <class T>
+void CTaskComplexSeekEntity<T>::SetGoToPointDistance(float a0) { radius3 = a0; }
 
 // 0x4701a0 target: ?GetSeekPos@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@QAE?AUCVector@@PAVCPed@@@Z
 
@@ -483,12 +477,13 @@ CParamRecord_46f3a0* CParamRecord_46f3a0::Func_4701e0(float a0, float a1, float 
 CPatrolRoute::PointInfo::~PointInfo() {}
 
 // 0x470200
-void CMatrix::Func_470200(const CVector& v) {
-    float t1 = v.y;
-    float t2 = v.z;
-    pos.x = pos.x + v.x;
-    pos.y = pos.y + t1;
-    pos.z = pos.z + t2;
+void CMatrix::AddTranslation(const CVector& v) {
+    float y = v.y;
+    float z = v.z;
+    float x = v.x;
+    pos.x = pos.x + x;
+    pos.y = y + pos.y;
+    pos.z = pos.z + z;
 }
 
 // 0x470240 target: ??0PointInfo@CPatrolRoute@@QAE@XZ
@@ -598,7 +593,7 @@ void AddToListB_470640(int value) {
 }
 
 // 0x4706a0
-CBrains::CBrains() { Func_46f930(); }
+CBrains::CBrains() { ResetScriptBrains(); }
 
 // the script brains (CBrains, Brains.h)
 
@@ -728,7 +723,7 @@ class CEntity* Func_4a35e0(float* pos);                  // 0x4a35e0
 char IsEntityWithinAnySearchLight(CPlaceable* ped, int* out);                                                     // 0x499420
 void Func_706070(class CTrain* p);                                                               // 0x706070
 void Func_7060b0(class CTrain* param_1);                                                         // 0x7060b0
-void Func_707480(class CTrain* param_1, float param_2, float param_3, float param_4);         // 0x707480
+void SetTrainPosition(class CTrain* param_1, CVector pos);                                         // 0x707480
 void Func_5a0f90(unsigned handle, char v);                                                       // 0x5a0f90
 // 0x7c4 / 0x7c6: the entity (object / vehicle) turned to the quaternion in params 1..4, position kept
 static __forceinline void SetEntityQuat_p2(CPhysical* e, int* p) { // the original inlines it at both commands
@@ -981,7 +976,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         case 0x7c7: { // vehicle (handle) 0x707480 (x, y, z)
             CollectParameters(4);
             CTrain* v = (CTrain*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
-            Func_707480(v, gScriptParams[1].fParam, gScriptParams[2].fParam, gScriptParams[3].fParam);
+            SetTrainPosition(v, *(CVector*)&gScriptParams[1]);
             return 0;
         }
         case 0x7c9: { // task go pick up object (ped, object)
@@ -1435,41 +1430,19 @@ template class CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>;
 // Field offsets follow the original object layout.
 
 // 0x470250
-void CBulkView_46f3a0::Func_470250(char* param_2) {
-    CBulkView_46f3a0* param_1 = this;
-    char cVar1;
-    char* pcVar2;
-    intptr_t iVar3;
-
-    pcVar2 = param_2;
-    do {
-        cVar1 = *pcVar2;
-        pcVar2[(intptr_t)param_1 - (intptr_t)param_2] = cVar1;
-        pcVar2 = pcVar2 + 1;
-    } while (cVar1 != '\0');
-    param_2 = param_2 + 0x18;
-    iVar3 = ((intptr_t)param_1 + 0x18) - (intptr_t)param_2;
-    do {
-        cVar1 = *param_2;
-        param_2[iVar3] = cVar1;
-        param_2 = param_2 + 1;
-    } while (cVar1 != '\0');
+CPatrolRoute::PointInfo::PointInfo(const PointInfo& source) {
+    strcpy(name, source.name);
+    strcpy(name2, source.name2);
 }
 
 // 0x46fb40
 void CBrains::MarkAttractorScriptBrainWithThisNameAsNoLongerNeeded(const char* param_2) {
-    int iVar2;
-
-    unsigned short uVar1 = GetIndexOfScriptBrainWithThisName(param_2, '\x05');
-    short sIdx = (short)uVar1;
-    if (sIdx >= 0) {
-        iVar2 = m_aScriptForBrains[sIdx].m_StreamedScriptIndex;
-        unsigned char c = (unsigned char)gStreamedScripts.entries[iVar2].m_NumberOfUsers;
-        if (c != '\0') {
-            gStreamedScripts.entries[iVar2].m_NumberOfUsers = c - 1;
-        }
+    short index = GetIndexOfScriptBrainWithThisName(param_2, 5);
+    if (index >= 0) {
+        unsigned char users = gStreamedScripts.entries[m_aScriptForBrains[index].m_StreamedScriptIndex].m_NumberOfUsers;
+        if (users > 0)
+            gStreamedScripts.entries[m_aScriptForBrains[index].m_StreamedScriptIndex].m_NumberOfUsers = users - 1;
     }
-    return;
 }
 
 // 0x899640 target: ??__EgBrains@@YAXXZ

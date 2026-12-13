@@ -25,7 +25,7 @@ public:
     CEntitySeekPosCalculatorXYOffset() {} // the implicit default constructor, inlined by the callers
     CEntitySeekPosCalculatorXYOffset(const CVector* v); // 0x686480 (vtable store, then the offset copied from *v)
     virtual void Compute(CPed* ped, CEntity* e, CVector* out); // 0x6c2d40
-    void Func_68da50(CEntitySeekPosCalculatorXYOffset* p0); // 0x68da50
+    CEntitySeekPosCalculatorXYOffset& CopyOffset(const CEntitySeekPosCalculatorXYOffset& other); // 0x68da50
     CVector offset;                                            // +0x4
 };
 

@@ -33,12 +33,7 @@
 #include "Camera.h"
 
 // This unit inlines the ctor (0x494050 is its out-of-line copy, in another unit): it saw an inline definition.
-inline CTaskSimplePause::CTaskSimplePause(int duration) {
-    start_time = 0;
-    field_c = 0;
-    *(short*)&field_10 = 0;
-    m_PauseIntervalMs = duration;
-}
+inline CTaskSimplePause::CTaskSimplePause(int duration) : m_PauseIntervalMs(duration) {}
 
 
 // 0x6bed10
@@ -154,10 +149,7 @@ CTask* CTaskComplexFacial::ControlSubTask(CPed* p) {
             bool replace;
             if (m_pSubTask->GetTaskType() == 0x12f && ((CTaskSimpleFacial*)m_pSubTask)->m_Type == m_RequestA) {
                 CTaskSimpleFacial* f = (CTaskSimpleFacial*)m_pSubTask;
-                int d = m_DurationA;
-                f->start_time = gTimeMs;
-                f->field_c = d;
-                f->field_10 = 1;
+                f->m_Timer.Set(gTimeMs, m_DurationA);
                 replace = false;
             } else {
                 replace = true;
@@ -233,22 +225,24 @@ bool CTaskSimpleAffectSecondaryBehaviour::ProcessPed(CPed* p) {
 // 0x6bf5a0 target: ??0CTaskSimpleHoldEntity@@QAE@PAVCEntity@@PAUCVector@@DDHH_N@Z
 CTaskSimpleHoldEntity::CTaskSimpleHoldEntity(CEntity* e, CVector* offset, char bone, char flags, int animId, int animGroup, bool b) {
     m_pEntityToHold = e;
-    field_c = field_10 = field_14 = 0.0f;
+    // the offset is a CVector member with an inline ctor in the original: its stores go through a pointer, which
+    // keeps every store in source order (direct float member stores let MSVC hoist the argument loads)
+    CVector* v = (CVector*)&field_c;
+    v->x = 0.0f;
+    v->y = 0.0f;
+    v->z = 0.0f;
     m_nBoneFrameId = bone;
     m_bBoneFlags = flags;
     m_nAnimId = animId;
     m_nAnimGroupId = animGroup;
-    m_bDisallowDroppingOnAnimEnd = b;
     m_pAnimBlock = 0;
     m_pAnimBlendHierarchy = 0;
     m_bEntityDropped = 0;
     m_bEntityRequiresProcessing = 1;
+    m_bDisallowDroppingOnAnimEnd = b;
     m_pAnimBlendAssociation = 0;
-    if (offset) {
-        field_c = offset->x;
-        field_10 = offset->y;
-        field_14 = offset->z;
-    }
+    if (offset)
+        *v = *offset;
     if (m_pEntityToHold) {
         m_pEntityToHold->m_flags |= 0x400;
         m_pEntityToHold->RegisterReference((CEntity**)&m_pEntityToHold);
@@ -262,16 +256,20 @@ int CTaskSimpleHoldEntity::GetTaskType() { return 307; }
 // 0x6bf670 target: ??0CTaskSimpleHoldEntity@@QAE@PAVCEntity@@PAUCVector@@DDPBD2H@Z
 CTaskSimpleHoldEntity::CTaskSimpleHoldEntity(CEntity* e, CVector* offset, char bone, char flags, const char* anim, const char* block, int animFlags) {
     m_pEntityToHold = e;
-    field_c = field_10 = field_14 = 0.0f;
+    CVector* v = (CVector*)&field_c; // through a pointer: see 0x6bf5a0
+    v->x = 0.0f;
+    v->y = 0.0f;
+    v->z = 0.0f;
     m_nBoneFrameId = bone;
     m_bBoneFlags = flags;
     m_nAnimId = 0xbf; // anim id is fixed in this ctor
     m_nAnimGroupId = 0;
-    m_bDisallowDroppingOnAnimEnd = 0;
     m_bEntityDropped = 0;
     m_bEntityRequiresProcessing = 1;
+    m_bDisallowDroppingOnAnimEnd = 0;
     m_pAnimBlendAssociation = 0;
-    if (offset) *(CVector*)&field_c = *offset;
+    if (offset)
+        *v = *offset;
     if (m_pEntityToHold) {
         m_pEntityToHold->m_flags |= 0x400;
         m_pEntityToHold->RegisterReference((CEntity**)&m_pEntityToHold);
@@ -285,23 +283,27 @@ CTaskSimpleHoldEntity::CTaskSimpleHoldEntity(CEntity* e, CVector* offset, char b
 // 0x6bf750 target: ??0CTaskSimpleHoldEntity@@QAE@PAVCEntity@@PAUCVector@@DDPAVCAnimBlock@@PAVCAnimBlendHierarchy@@H@Z
 CTaskSimpleHoldEntity::CTaskSimpleHoldEntity(CEntity* e, CVector* offset, char bone, char flags, CAnimBlock* block, CAnimBlendHierarchy* anim, int animFlags) {
     m_pEntityToHold = e;
-    field_c = field_10 = field_14 = 0.0f;
-    m_fRotation = 0.0f; // zeroed by this ctor only
+    CVector* v = (CVector*)&field_c; // through a pointer: see 0x6bf5a0
+    v->x = 0.0f;
+    v->y = 0.0f;
+    v->z = 0.0f;
     m_nBoneFrameId = bone;
     m_bBoneFlags = flags;
+    m_fRotation = 0.0f; // zeroed by this ctor only
     m_nAnimId = 0xbf; // anim id is fixed in this ctor
     m_nAnimGroupId = 0;
-    m_bDisallowDroppingOnAnimEnd = 0;
     m_bEntityDropped = 0;
     m_bEntityRequiresProcessing = 1;
+    m_bDisallowDroppingOnAnimEnd = 0;
     m_pAnimBlendAssociation = 0;
-    if (offset) *(CVector*)&field_c = *offset;
+    if (offset)
+        *v = *offset;
     if (m_pEntityToHold) {
         m_pEntityToHold->m_flags |= 0x400;
         m_pEntityToHold->RegisterReference((CEntity**)&m_pEntityToHold);
     }
-    m_pAnimBlock = block;
     m_animFlags = animFlags;
+    m_pAnimBlock = block;
     m_pAnimBlendHierarchy = anim;
     CAnimManager::AddAnimBlockRef(m_pAnimBlock - gAnimBlocks);
 }
@@ -788,24 +790,24 @@ bool CTaskSimpleFacial::ProcessPed(CPed* p) {
         }
         return true;
     }
-    if (!field_10) {
+    if (!m_Timer.set) {
         if (a)
             return true;
         CAnimManager::BlendAnimation(ped->m_rwObject, 0, anim, 4.0f);
-        field_c = m_Duration;
-        start_time = gTimeMs;
-        field_10 = 1;
+        m_Timer.length = m_Duration;
+        m_Timer.start = gTimeMs;
+        m_Timer.set = 1;
         return false;
     }
     if (!a)
         return true;
-    if (!field_10)
+    if (!m_Timer.set)
         return false;
-    if (field_11) {
-        start_time = gTimeMs;
-        field_11 = 0;
+    if (m_Timer.reset) {
+        m_Timer.start = gTimeMs;
+        m_Timer.reset = 0;
     }
-    if ((unsigned)(field_c + start_time) <= gTimeMs) {
+    if ((unsigned)(m_Timer.length + m_Timer.start) <= gTimeMs) {
         a->blendDelta = -4.0f;
         return true;
     }
@@ -1287,16 +1289,11 @@ float g_ca6e24 = g_949714 * 10.0; // 0xca6e24
 
 
 // 0x6c07f0
-void CTaskSimpleDuck::Func_6c07f0(unsigned char param_2, char param_3) {
-    unsigned char bVar1;
-
-    bVar1 = param_2;
-    if ((param_3 != '\0') && (bVar1 = this->field_25, param_2 <= this->field_25)) {
-        this->field_25 = param_2;
-        return;
-    }
-    this->field_25 = bVar1;
-    return;
+void CTaskSimpleDuck::StartCountDown(unsigned char frames, bool limit) {
+    if (limit)
+        field_25 = field_25 < frames ? field_25 : frames;
+    else
+        field_25 = frames;
 }
 
 // 0x6c0820
@@ -1538,7 +1535,8 @@ CTaskSimplePutDownEntity::CTaskSimplePutDownEntity(CEntity* e, CVector* offset, 
 }
 
 // 0x6bfb90 target: ??0CTaskSimplePutDownEntity@@QAE@XZ
-CTaskSimplePutDownEntity::CTaskSimplePutDownEntity() { this->m_fPutDownHeightZ = 0.6f; }
+CTaskSimplePutDownEntity::CTaskSimplePutDownEntity()
+    : CTaskSimpleHoldEntity(0, 0, 6, 1, 0xbf, 0, false), m_fPutDownHeightZ(0.6f) {}
 
 // 0x6c0290
 CTaskSimpleDuck::CTaskSimpleDuck(char a, unsigned short time, short b) {
@@ -1546,15 +1544,18 @@ CTaskSimpleDuck::CTaskSimpleDuck(char a, unsigned short time, short b) {
     field_18[1] = 0;
     field_18[2] = 1;
     field_18[3] = 1;
-    field_1c = 0.0f;
-    field_20 = 0.0f;
-    m_DuckControlType = a;
+    // the move command (a CVector2D in the Android source, assigned with its inline operator=) is stored through a
+    // pointer: direct member stores are scheduled before the vtable store
+    float* v = &field_1c;
+    v[0] = 0.0f;
+    v[1] = 0.0f;
     field_25 = -1;
+    m_DuckControlType = a;
     m_StartTime = gTimeMs;
-    m_DuckAnim = 0;
-    m_MoveAnim = 0;
     m_LengthOfDuck = time;
     m_ShotWhizzingCounter = b;
+    m_DuckAnim = 0;
+    m_MoveAnim = 0;
 }
 
 // the 0xffff / 0xff00 stores are the Duck constructor's arguments 0, -1

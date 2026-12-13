@@ -89,9 +89,9 @@ void InitObjGroups();
 void Func_735bc0();
 void GxtStrcpy(const char* src, char* dst);
 char* GxtStrcat_735c70(char* dst, const char* s);
-void Func_735cb0(char* dst, const char* src);
-void Func_735d00(char* dst, const char* src, int offset);
-void Func_735d40(unsigned char* dst, const unsigned char* src);
+char* CopyGxtString(char* dst, const char* src);
+char* CopyGxtStringAtOffset(char* dst, const char* src, int offset);
+unsigned char* CopyUppercaseGxtString(unsigned char* dst, const unsigned char* src);
 void Func_735da0(unsigned char* s);
 int GxtStrlen_735ce0(const char* s);
 void StrUpper(char* s);
@@ -182,10 +182,9 @@ char* GxtStrcat_735c70(char* dst, const char* s) {
 
 // GXT string copy
 // 0x735cb0
-void Func_735cb0(char* dst, const char* src) {
-    while (*src)
-        *dst++ = *src++;
-    *dst = 0;
+char* CopyGxtString(char* dst, const char* src) {
+    GxtStrcpy(src, dst);
+    return dst;
 }
 
 // 0x735ce0
@@ -200,24 +199,28 @@ int GxtStrlen_735ce0(const char* s) {
 
 // copy to dst + offset (when positive)
 // 0x735d00
-void Func_735d00(char* dst, const char* src, int offset) {
+char* CopyGxtStringAtOffset(char* dst, const char* src, int offset) {
+    char* out = dst;
     if (offset > 0)
-        dst += offset;
+        out += offset;
     while (*src)
-        *dst++ = *src++;
-    *dst = 0;
+        *out++ = *src++;
+    *out = 0;
+    return dst;
 }
 
 // copy in upper case
 // 0x735d40
-void Func_735d40(unsigned char* dst, const unsigned char* src) {
-    for (; *src; src++, dst++) {
+unsigned char* CopyUppercaseGxtString(unsigned char* dst, const unsigned char* src) {
+    unsigned char* out = dst;
+    for (; *src; ++src, ++out) {
         unsigned char c = *src;
         if (c >= 'a' && c <= 'z')
             c -= 0x20;
-        *dst = c;
+        *out = c;
     }
-    *dst = 0;
+    *out = 0;
+    return dst;
 }
 
 // a-z upper-cased in place
@@ -319,7 +322,7 @@ void PrintChar_736170(float x, float y, unsigned char c) {
         rc.top = r.scaleY + r.scaleY + y;
         rc.right = (float)17.0 * r.scaleY + x;
         rc.bottom = r.scaleY * (float)19.0 + y;
-        gButtonSprites[gFontToken].Func_757ee0(rc, CRGBA(0xff, 0xff, 0xff, r.color[3]));
+        gButtonSprites[gFontToken].DrawTexturedRect(rc, CRGBA(0xff, 0xff, 0xff, r.color[3]));
         return;
     }
     bool blank = false;
@@ -507,7 +510,7 @@ const char* ParseToken_736690(const char* s, unsigned char* color, char isShadow
 // 0x736ab0
 void UpperGxtStr(char* s) {
     char buf[256];
-    Func_735cb0(buf, s);
+    CopyGxtString(buf, s);
     int n = 0;
     for (char* p = buf; *p; p++) {
         if (*p == '~') {

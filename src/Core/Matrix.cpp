@@ -20,7 +20,7 @@
 class CAnimBlendAssociation;
 // The animation callbacks by index (0x943410): CAnimBlendAssociation callbacks are saved as their index here.
 typedef void (*AnimBlendCallback)(CAnimBlendAssociation* assoc, void* data);
-void Func_458260(CAnimBlendAssociation* assoc, void* data); // 0x458260
+void PhoneAnimFinishCB(CAnimBlendAssociation* assoc, void* data); // 0x458260
 void Func_458160(CAnimBlendAssociation* assoc, void* data); // 0x458160
 void Func_5b3470(CAnimBlendAssociation* assoc, void* data); // 0x5b3470
 void Func_5fba50(CAnimBlendAssociation* assoc, void* data); // 0x5fba50

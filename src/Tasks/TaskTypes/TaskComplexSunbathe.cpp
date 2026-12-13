@@ -49,13 +49,16 @@ bool CTaskComplexSunbathe::MakeAbortable(CPed* a, int b, CEvent* c) {
 extern unsigned char gClockHours;  // 0xbfd4c7
 int Func_651510(short w);          // 0x651510
 // sunbathing weather: 10:00 to 17:59 and a sunny weather type
+// CWeather's sunny test, inline (the Android source has IsSunny(w) || IsExtraSunny(w))
+static inline bool IsSunny_654450(short w) { return w == 1 || w == 3 || w == 0xe || w == 5 || w == 0xa || w == 0x12; }
 // 0x654450
 int IsSunbathingWeather() {
-    if ((unsigned char)(gClockHours - 10) > 7)
-        return 0;
-    unsigned short w = (unsigned short)gNewWeather;
-    if (w == 1 || w == 3 || w == 0xe || w == 5 || w == 0xa || w == 0x12 || Func_651510(w))
-        return 1;
+    if (gClockHours >= 10 && gClockHours < 18) {
+        // The original tests al: 0x651510 returns bool. Its definition (TaskSimpleDie.cpp) says int, so the
+        // cast reads the low byte here.
+        if (IsSunny_654450(gNewWeather) || (char)Func_651510(gNewWeather))
+            return 1;
+    }
     return 0;
 }
 

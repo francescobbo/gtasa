@@ -21,13 +21,13 @@ char Func_675570(CVehicle* veh, int door, CPed* ped);                           
 bool Func_675590(CVehicle* veh, int door);                                      // 0x675590
 bool Func_6755e0(CEntity* veh);                                                 // 0x6755e0
 int Func_675600(CPed* ped);                                                     // 0x675600
-bool Func_675620(CVehicle* veh, int door, CPed* ped);                           // 0x675620
+bool IsCarQuickJackPossible(CVehicle* veh, int door, CPed* ped);                           // 0x675620
 bool Func_675680(CVehicle* veh, int door, CPed* unused);                        // 0x675680 (the ped: not read)
-CPed* Func_675750(CVehicle* veh, int door);                                     // 0x675750
+CPed* GetLeftDoorOccupant(CVehicle* veh, int door);                                     // 0x675750
 CPed* Func_675780(CVehicle* veh, int door);                                     // 0x675780
 int Func_675820(CVehicle* veh, CPed* ped);                                      // 0x675820
-int Func_6758b0(CVehicle* veh, int i);                                          // 0x6758b0
-int Func_675900(CVehicle* veh, int door);                                       // 0x675900
+int ComputeTargetDoorToEnterAsPassenger(CVehicle* veh, int i);                                          // 0x6758b0
+int ComputePassengerIndexFromCarDoor(CVehicle* veh, int door);                                       // 0x675900
 bool Func_675960(CPed* ped, CVehicle* vehicle, unsigned startTime, CTask* sub); // 0x675960
 void Func_675c90(CVehicle* veh, CPed* ped, CPed* entering);                     // 0x675c90
 void Func_675d50(CEntity* a, CEntity* b);                                       // 0x675d50

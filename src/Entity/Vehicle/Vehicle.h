@@ -172,7 +172,7 @@ public:
     void SetWindowOpenFlag(int window);                                                               // 0x70d210  (from Tasks/TaskTypes/LeaveCarAndDriveTasks.cpp)
     void ClearWindowOpenFlag(int window);                                                               // 0x70d240  (from Tasks/TaskTypes/LeaveCarAndDriveTasks.cpp)
     bool CanPedLeanOut(CPed* ped);                                                                // 0x70ff60  (from Tasks/TaskTypes/LeaveCarAndDriveTasks.cpp) (gta-reversed, by behaviour)
-    CPed* SetUpDriver(int pedType, int a, int b);                                               // 0x70bab0  (from CarCtrl.cpp)
+    CPed* SetUpDriver(int pedType, bool cops, bool mission);                                               // 0x70bab0  (from CarCtrl.cpp)
     CPed* SetupPassenger(int seat, int pedType, int a, int b);                                  // 0x70bb00  (from CarCtrl.cpp)
     void UpdateLightingFromStoredPolys();                                                                         // 0x70ab20  (from Entity/Vehicle/CarRoadLinks.cpp) (gta-reversed, by behaviour)
     void UpdateFromWheels();                                                                    // 0x70ab50  (from Entity/Vehicle/VehicleRender.cpp)
@@ -189,7 +189,7 @@ public:
     bool Func_70d3a0(unsigned int param_2, int param_3);                                        // 0x70d3a0 (moved from the CDraft_70ad60 bucket: its caller 0x719ba0 is a CVehicle method, it calls CVehicle::SetupSuspensionLines on this and reads +0x48b)
     void RemoveReplacementUpgrade(unsigned int param_2);                                                     // 0x70dbf0 (moved from the bucket: the same caller 0x719ba0; reads the clump +0x18 and model +0x22 only) (gta-reversed, by behaviour)
     void DoBoatSplashes(float param_2);                                                            // 0x717310 (moved from the bucket: CBoat's 0x6f3a90 family calls it on this; reads +0x3ba, +0x44..0x4c) (gta-reversed, by behaviour)
-    CVehicle* Func_71df20(unsigned char param_2);                                                     // 0x71df20 (moved from the bucket: CVehicle vtable slot 0, the scalar deleting destructor; calls ~CVehicle and frees the pool slot)
+    CVehicle* ScalarDeletingDestructor(unsigned char param_2);                                                     // 0x71df20 (moved from the bucket: CVehicle vtable slot 0, the scalar deleting destructor; calls ~CVehicle and frees the pool slot)
     void ProcessBoatControl(tBoatHandlingData* boat, float* a, bool b, bool c);                   // 0x715e30 (both flags tested as bytes); name: gta-reversed CVehicle::ProcessBoatControl(tBoatHandlingData*, float* lastWaterImmersionDepth, bool collidedWithWorld, bool postCollision); a CVehicle member (E0: same unit, +0x388/+0x494../+0x460)
     void UpdateTrailerLink(char a0, char a1);                                                   // 0x719ed0  name: gta-reversed CVehicle::UpdateTrailerLink(bool applyFullVelocityAtHookUp, bool applyDistToSpeed); the towed vehicle's side
     void UpdateTractorLink(char a0, char a1);                                                   // 0x71a2c0  name: gta-reversed CVehicle::UpdateTractorLink(bool, bool); the towing vehicle's side
@@ -209,11 +209,11 @@ public:
     CEntity* ScanAndMarkTargetForHeatSeekingMissile(CEntity* a0);                                                         // 0x71a660 (gta-reversed, by behaviour)
     void Func_71a820(CEntity* a0, int a1, char a2);                                       // 0x71a820
     void Func_71cd90(char a0);                                                                  // 0x71cd90
-    void Func_41cc90(char a0);                                                                  // 0x41cc90 engine on/off (bit 0x10 of +0x428 unless +0x42d&2)
+    void SetEngineOn(char a0);                                                                  // 0x41cc90 engine on/off (bit 0x10 of +0x428 unless +0x42d&2)
     void Func_41cc80(float v);                                                                  // 0x41cc80 m_steerAngle = v (out-of-line copy of an inline setter)
     void Func_421fc0(float v);                                                                  // 0x421fc0 m_gasPedal = v
     void Func_421fd0(float v);                                                                  // 0x421fd0 m_brakePedal = v
-    void Func_421f90(char v);                                                                   // 0x421f90 bit 5 of the flag byte at +0x428 = v
+    void SetVehicleFlag5(char v);                                                                   // 0x421f90 bit 5 of the flag byte at +0x428 = v
     float* Func_70e4d0(float* a0, int a1);                                                      // 0x70e4d0
     float* Func_70e8c0(float* a0, int a1);                                                      // 0x70e8c0
     void SelectPlaneWeapon(char a0, int a1);                                                          // 0x70eb20 (gta-reversed, by behaviour)
@@ -240,7 +240,15 @@ public:
     CAutoPilot m_autoPilot; // +0x390 (size 0x98, ctor 0x710090; layout in AutoPilot.h)
     union {
         int m_nVehicleUpperFlags;            // +0x428
+        struct {
+            unsigned char : 5;
+            unsigned char m_bit5_428 : 1; // +0x428, set by 0x421f90
+        };
         unsigned char m_vehicleFlagBytes[4]; // +0x428 as flag bytes (+0x42a bit 0 cleared by CHeli / CPlane slot 51)
+        struct {
+            unsigned char : 4;
+            unsigned char m_bEngineOn : 1; // +0x428 bit 4, SET_CAR_ENGINE_ON (0x918)
+        };
         struct {
             unsigned char : 8;
             unsigned char : 5;

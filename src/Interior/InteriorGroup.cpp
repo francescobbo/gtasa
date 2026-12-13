@@ -237,28 +237,14 @@ void InteriorGroup_c::RemovePed(CPed* param_2) {
 
 // 0x5aadd0
 void InteriorGroup_c::CalcIsVisible() {
-    InteriorGroup_c* param_1 = this;
-    unsigned int uVar1;
-    Interior_c** piVar2;
-    int iVar3;
-
-    iVar3 = 0;
     m_lastIsVisible = m_isVisible;
     m_isVisible = false;
-    if ('\0' < this->m_numInteriors) {
-        piVar2 = param_1->m_interiors;
-        while (true) {
-            uVar1 = (*piVar2)->IsVisible();
-            if ((char)uVar1 != '\0') break;
-            iVar3 = iVar3 + 1;
-            piVar2 = piVar2 + 1;
-            if (this->m_numInteriors <= iVar3) {
-                return;
-            }
+    for (int i = 0; i < m_numInteriors; ++i) {
+        if ((char)m_interiors[i]->IsVisible()) {
+            m_isVisible = true;
+            break;
         }
-        m_isVisible = true;
     }
-    return;
 }
 
 // 0x5aaf50
@@ -660,7 +646,7 @@ void InteriorGroup_c::SetupPeds() {
 // (redeclaration of Func_5a71b0 dropped: stubbed above)
 
 // 0x5aa230
-bool InteriorGroup_c::Func_5aa230(Interior_c* a0) {
+bool InteriorGroup_c::RemoveInterior(Interior_c* a0) {
     int i;
     Interior_c** p = m_interiors;
     for (i = 0; i < 8; i++, p++) {

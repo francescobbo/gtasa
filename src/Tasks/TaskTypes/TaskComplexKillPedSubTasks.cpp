@@ -38,7 +38,7 @@
 
 // This unit inlines the ctor (0x46fe80 is its out-of-line copy, in another unit): it saw an inline definition.
 inline CTaskSimpleCarDriveTimed::CTaskSimpleCarDriveTimed(CVehicle* veh, int time)
-    : CTaskSimpleCarDrive(veh, 0, 0), duration(time), startTime(0), interval(0), timerStarted(false), timerReset(false) {}
+    : CTaskSimpleCarDrive(veh, 0, 0), duration(time) {}
 
 // This unit inlines the ctor (0x63d6f0 is its out-of-line copy, in another unit): it saw an inline definition.
 inline CTaskSimpleFightingControl::CTaskSimpleFightingControl(CEntity* target, float a, float b) {
@@ -1472,12 +1472,7 @@ void CTaskComplexDestroyCarArmed::CalculateSearchPositionAndRanges(CPed* p) {
 }
 
 // This unit inlines the CTaskSimplePause ctor (0x494050 is its out-of-line copy, in another unit): 0x649c20 has it inline.
-__forceinline CTaskSimplePause::CTaskSimplePause(int duration) {
-    start_time = 0;
-    field_c = 0;
-    *(short*)&field_10 = 0;
-    m_PauseIntervalMs = duration;
-}
+__forceinline CTaskSimplePause::CTaskSimplePause(int duration) : m_PauseIntervalMs(duration) {}
 
 // This unit inlines the CTaskSimpleGunControl ctor that 0x649c20 builds (the original never calls 0x63eff0 there).
 __forceinline CTaskSimpleGunControl::CTaskSimpleGunControl(CEntity* e, int) {

@@ -65,7 +65,7 @@ public:
     void Func_540c30(int action, int key, int slot); // 0x540c30
     void Func_540db0(int action, int key, int slot); // 0x540db0
     void Func_540ec0(int action, int key, int slot); // 0x540ec0
-    void Func_5410b0(int action, int key, int slot); // 0x5410b0
+    void ClearConflictingAction10(int action, int key, int slot); // 0x5410b0
     void Func_541110(int action, int key, int slot); // 0x541110
     char* Func_5413e0(int action);             // 0x5413e0 the label of the action's first binding in use among the first two (Func_53e440), 0 when none
     CControllerConfig* Func_541430();           // 0x541430 the constructor out of line (the inline one above runs in the static initializer)

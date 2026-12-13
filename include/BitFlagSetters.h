@@ -3,7 +3,7 @@
 // ushort at +0x30, adjacent functions 0x62e6e0-0x62e720 with no caller in the exe.
 class CBitFlagSetters {
 public:
-    unsigned short Func_62e6e0(unsigned char bit); // 0x62e6e0 bit `bit` of field_30
+    bool IsBitSet(unsigned bit); // 0x62e6e0 bit `bit` of field_30
     void Func_62e700(char a0);                     // 0x62e700
     void Func_62e720(char a0);                     // 0x62e720
     char pad_0[0xc];

@@ -369,7 +369,7 @@ extern float __CIatan2();                                       // 0x8547ea
 void SuspendCounter();                                          // 0x57a7e0
 void ResumeCounter();                                           // 0x57a810
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
-void Func_458260(CAnimBlendAssociation* param_1, void* data);   // 0x458260
+void PhoneAnimFinishCB(CAnimBlendAssociation* param_1, void* data);   // 0x458260
 void Func_458160(CAnimBlendAssociation* param_1, void* data);   // 0x458160
 extern float GetATanOfXY(float a0, float a1);                   // 0x54cbd0
 int CGameLogic_IsCoopGameGoingOn();
@@ -748,8 +748,7 @@ void ClearGarageFlag2(short i) {
 // 0x44abf0
 bool IsGarageDoorState1Or4(short i) {
     CGarage* g = &gGarages[i];
-    unsigned char s = g->m_nDoorState;
-    if (s == 1 || s == 4)
+    if (g->m_nDoorState == 1 || g->m_nDoorState == 4)
         return true;
     return false;
 }

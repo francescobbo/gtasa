@@ -1,4 +1,4 @@
-// Boundary: unproven: clears the fx systems of the 32 projectile records (gFxRecords_d14c20). The original calls 0x76add0 from 0x76d640 (in WeaponProjectiles.cpp); it is a separate object from WeaponProjectiles.cpp (found by inlining trial).
+// Boundary: unproven: clears the fx systems of the 32 projectile records (gFxRecords_d14c20). The original calls 0x76add0 from 0x76d640 (in WeaponShutdown.cpp); it is a separate object from WeaponProjectiles.cpp (found by inlining trial).
 
 #include "Common.h"
 #include "ProjectileInfo.h"

@@ -158,13 +158,8 @@ void Func_5c0660(float a0, float a1, const char* a2, int* p, float a4, char a5) 
 }
 
 // 0x5c07f0
-// truncating store of *p + a0 * k, with a negative *p first biased by 2^32 (unsigned read)
-void Func_5c07f0(float a0, int* p) {
-    double v = a0 * 25.0;
-    double w = *p;
-    if (*p < 0)
-        w += 4294967296.0;
-    *p = (int)(long long)(v + w);
+void AddCreditSpacing(float lines, unsigned* offset) {
+    *offset += lines * 25.0;
 }
 
 // spline position at time t (ms) from a 10-float-per-point spline (time, point, two controls),

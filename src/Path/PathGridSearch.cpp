@@ -80,7 +80,7 @@
 
 
 void ClearScanCodes();                                                // 0x57c660
-void Func_456e00(SearchGridCell* n, short idx, SearchGridCell* table); // 0x456e00
+void LowerSearchGridIndex(SearchGridCell* n, short idx, SearchGridCell* table); // 0x456e00
 
 // 0x456e70
 void Func_456e70(CEntity* param_1, char* param_2, float* param_3) {
@@ -465,17 +465,17 @@ unsigned int Func_457a40(char param_1, float param_2, float param_3, float param
                         return 1;
                     }
                     if ('\0' < (char)puVar2->x) {
-                        Func_456e00(puVar2 - 40, cost, buckets);
-                        if ('\0' < (char)puVar2->y) Func_456e00(puVar2 - 41, cost + 2, buckets);
-                        if ((char)puVar2->y < 0x27) Func_456e00(puVar2 - 39, cost + 2, buckets);
+                        LowerSearchGridIndex(puVar2 - 40, cost, buckets);
+                        if ('\0' < (char)puVar2->y) LowerSearchGridIndex(puVar2 - 41, cost + 2, buckets);
+                        if ((char)puVar2->y < 0x27) LowerSearchGridIndex(puVar2 - 39, cost + 2, buckets);
                     }
                     if ((char)puVar2->x < 0x27) {
-                        Func_456e00(puVar2 + 40, cost, buckets);
-                        if ('\0' < (char)puVar2->y) Func_456e00(puVar2 + 39, cost + 2, buckets);
-                        if ((char)puVar2->y < 0x27) Func_456e00(puVar2 + 41, cost + 2, buckets);
+                        LowerSearchGridIndex(puVar2 + 40, cost, buckets);
+                        if ('\0' < (char)puVar2->y) LowerSearchGridIndex(puVar2 + 39, cost + 2, buckets);
+                        if ((char)puVar2->y < 0x27) LowerSearchGridIndex(puVar2 + 41, cost + 2, buckets);
                     }
-                    if ('\0' < (char)puVar2->y) Func_456e00(puVar2 - 1, cost, buckets);
-                    if ((char)puVar2->y < 0x27) Func_456e00(puVar2 + 1, cost, buckets);
+                    if ('\0' < (char)puVar2->y) LowerSearchGridIndex(puVar2 - 1, cost, buckets);
+                    if ((char)puVar2->y < 0x27) LowerSearchGridIndex(puVar2 + 1, cost, buckets);
                 }
                 if ((short)cost == 0x1a3) break;
                 distIdx = distIdx + 1;

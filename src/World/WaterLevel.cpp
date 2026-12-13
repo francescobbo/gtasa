@@ -1476,14 +1476,15 @@ void RenderWaterFog() {
 unsigned gStaticGuard_cc3f64; // 0xcc3f64
 CVector gFirstPlayerPos_cc3f58; // 0xcc3f58
 // a function-local static: the player position the first time this runs
-__declspec(noinline) void Func_7251b0(); // 0x7251b0
+__declspec(noinline) void RememberInitialPlayerPosition(); // 0x7251b0
 // 0x7251b0
-void Func_7251b0() {
+void RememberInitialPlayerPosition() {
     CPed* ped = (CPed*)FindPlayerPed(-1);
     CVector* p = ped->m_matrix ? &ped->m_matrix->pos : ped->m_placement.GetPos();
+    CVector pos = *p;
     if (!(gStaticGuard_cc3f64 & 1)) {
         gStaticGuard_cc3f64 |= 1;
-        gFirstPlayerPos_cc3f58 = *p;
+        gFirstPlayerPos_cc3f58 = pos;
     }
 }
 
@@ -1762,7 +1763,7 @@ void UpdateWater() {
         else
             gWaterBlend_cbef20[i] = step + gWaterBlend_cbef20[i];
     }
-    Func_7251b0();
+    RememberInitialPlayerPosition();
 }
 
 char gWaterSubdivide_94bd46 = 1; // 0x94bd46
@@ -2324,7 +2325,7 @@ tUserList::~tUserList() {}
 extern int gWaterRadius;    // 0x94bd40
 
 // 0x7214a0
-long double Func_7214a0(float param_1) {
+long double WaterDistanceFade(float param_1) {
     param_1 = param_1 / (float)gWaterRadius;
     if (1.0 < param_1) {
         return (long double)0.0;
@@ -2339,7 +2340,7 @@ bool BulkCall_721d60(float*, int);                                  // 0x721d60
 bool BulkCall_724eb0(float*, unsigned int*, unsigned char*, float); // 0x724eb0
 
 // 0x724f30
-unsigned int Func_724f30(float* param_1, unsigned int* param_2, unsigned char* param_3, float param_4) {
+unsigned int FindGroundWithinMap(float* param_1, unsigned int* param_2, unsigned char* param_3, float param_4) {
     unsigned int uVar1;
 
     uVar1 = BulkCall_721d60(param_1, 0);

@@ -238,8 +238,8 @@ void Func_679c20(CAnimBlendAssociation*, void* data) {
 }
 
 // 0x679c40
-CTaskComplexEvasiveDiveAndGetUp::CTaskComplexEvasiveDiveAndGetUp(CEntity* e, int side, CVector* dir, bool getUp)
-    : m_EvadeVeh((CVehicle*)e), m_UnconsciousTime(side), m_DiveDir(*dir), m_bAchieveHeadingFirst(getUp), field_21(false) {
+CTaskComplexEvasiveDiveAndGetUp::CTaskComplexEvasiveDiveAndGetUp(CEntity* e, int side, const CVector& dir, bool getUp)
+    : m_EvadeVeh((CVehicle*)e), m_UnconsciousTime(side), m_DiveDir(dir), m_bAchieveHeadingFirst(getUp), field_21(false) {
     if (m_EvadeVeh)
         m_EvadeVeh->RegisterReference((CEntity**)&m_EvadeVeh);
 }
@@ -993,7 +993,7 @@ CTask* CTaskSimpleEvasiveDive::Clone() { return new CTaskSimpleEvasiveDive(m_ToE
 
 // 0x67c130
 CTask* CTaskComplexEvasiveDiveAndGetUp::Clone() {
-    return new CTaskComplexEvasiveDiveAndGetUp(m_EvadeVeh, m_UnconsciousTime, &m_DiveDir, m_bAchieveHeadingFirst);
+    return new CTaskComplexEvasiveDiveAndGetUp(m_EvadeVeh, m_UnconsciousTime, m_DiveDir, m_bAchieveHeadingFirst);
 }
 
 // 0x67c1d0

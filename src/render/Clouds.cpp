@@ -159,7 +159,6 @@ void Func_72b3b0();
 void Func_72b400();
 void AddQuad_72b4a0(float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, unsigned char r1, unsigned char g1, unsigned char b1, unsigned char r2, unsigned char g2, unsigned char b2);
 void RenderBirds();
-void Func_72ba20(int i);
 void RenderSkyBackdrop();
 static inline bool ClearWeather_72b(short w);
 void RenderSky();
@@ -213,7 +212,7 @@ void* SetPlateTexture_732d60(void* mat, const char* text, unsigned char type);
 RpMaterial* SetupPlateMaterialCB_732db0(RpMaterial* rpm, void* text);
 RpAtomic* SetupPlateAtomicCB_732e30(RpAtomic* atomic, void* text);
 void* SetupClumpPlates(void* clump, const char* text, unsigned char type);
-bool Func_732ea0();
+bool InitRoadSignFont();
 void Func_734230(float f);
 unsigned short Func_729d80(unsigned short id);
 unsigned short Func_729db0(unsigned short id);
@@ -403,22 +402,16 @@ void InitCloudState_72b960() {
 extern void* gCloudMaskedTex;  // 0xcca0ac
 extern float gCloudShift;      // 0xcca0a0
 // 0x72b9d0
-void Func_72b9d0(CVector* out) {
-    out->x = gCloudScroll_ccd9a8[0];
-    out->y = gCloudScroll_ccd9a8[1];
-    out->z = gCloudScroll_ccd9a8[2];
+CVector GetCloudScroll() {
+    CVector scroll;
+    memcpy(&scroll, gCloudScroll_ccd9a8, sizeof(scroll));
+    return scroll;
 }
 
 // clears entry i (clamped to 0..0x15d)
 // 0x72ba20
-void Func_72ba20(int i) {
-    if (i < 0) {
-        gCloudData_ccb778[0] = 0;
-        return;
-    }
-    if (i > 0x15d)
-        i = 0x15d;
-    gCloudData_ccb778[i] = 0;
+void ClearCloudSlot(int i) {
+    gCloudData_ccb778[i < 0 ? 0 : (i > 0x15d ? 0x15d : i)] = 0;
 }
 
 // a low fog ball in the first free slot, randomly within +-58 (x, y) and -5..5 (z) of pos

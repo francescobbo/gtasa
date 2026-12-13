@@ -28,7 +28,7 @@ public:
     CPedAttractor* FindAttractor(C2dEffectAttractor* fx, CEntity* e, std::vector<CPedAttractor*>* list);                  // 0x606eb0
     CPedAttractor* Func_606f50(CPed* ped, C2dEffectAttractor* fx, CEntity* e, std::vector<CPedAttractor*>* list);         // 0x606f50
     bool Func_606cc0(C2dEffectAttractor* fx, std::vector<CPedAttractor*>* list);                                          // 0x606cc0 clears the +0x2c entries of fx's attractors
-    CPed* Func_606ef0(C2dEffectAttractor* fx, CEntity* e, std::vector<CPedAttractor*>* list);                             // 0x606ef0 the queue head of (fx, e)
+    CPed* GetHeadOfAttractorQueue(C2dEffectAttractor* fx, CEntity* e, std::vector<CPedAttractor*>* list);                             // 0x606ef0 the queue head of (fx, e)
     bool Func_607cf0(C2dEffectAttractor* fx);                                                                             // 0x607cf0 0x606cc0 on fx's list
     bool HasSpace(C2dEffectAttractor* fx, CEntity* e);                                                                    // 0x607dd0
     bool HasQueueTailArrivedAtSlot(C2dEffectAttractor* fx, CEntity* e);                                                                 // 0x607e90 (gta-reversed, by behaviour)

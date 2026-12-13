@@ -87,14 +87,9 @@ void EntryInfoNodeDelete(CEntryInfoNode* p) { gEntryInfoPool_546->Delete(p); }
 void CEntryInfoList::Flush() {
     CEntryInfoNode* n = first;
     while (n) {
-        CEntryInfoNode* next = n->next;
-        if (first == n)
-            first = next;
-        if (n->prev)
-            n->prev->next = n->next;
-        if (n->next)
-            n->next->prev = n->prev;
-        gEntryInfoPool_546->Delete(n);
-        n = next;
+        CEntryInfoNode* old = n;
+        n = n->next;
+        old->RemoveFromList(&first);
+        delete old;
     }
 }

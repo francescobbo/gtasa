@@ -23,16 +23,14 @@ int KeyboardHandler(int event, void* param);     // 0x777f30
 int PadHandler(int event, void* param);          // 0x7780b0
 int KeyboardDown_7773a0(int* event);             // (Keyboard.cpp)
 int KeyboardUp_7779e0(int* event);               // (Keyboard.cpp)
-int PadDown_777f70(void);                        // 0x777f70 (no args read; name from its use only)
-int PadUp_778000(void);                          // 0x778000 (tail-jumped with the caller's args; name from its use only)
 
 // 0x777f30
 int KeyboardHandler(int msg, void* param) {
-    if (msg == 0x1c)
-        return KeyboardDown_7773a0((int*)param);
-    if (msg == 0x1d)
-        return KeyboardUp_7779e0((int*)param);
-    return 2;
+    switch (msg) {
+        case 0x1c: return KeyboardDown_7773a0((int*)param);
+        case 0x1d: return KeyboardUp_7779e0((int*)param);
+        default: return 2;
+    }
 }
 
 // 0x777f70 and 0x778000 take the pad index from eax on entry (*eax is the GetPad argument).
@@ -42,9 +40,7 @@ void __stdcall Draft_53bde0(int param_1, int param_2); // 0x53bde0 (stdcall, ret
 extern char gDebugKeyboardPad;            // 0xc007a0: debug pad on the keyboard
 
 // 0x777f70
-int PadDown_777f70(void) {
-    unsigned int* in;
-    __asm mov in, eax;
+static int PadDown_777f70(unsigned int* in) {
     bool local = false;
     CPad::GetPad((int)*in);
     bool flag;
@@ -66,9 +62,7 @@ int PadDown_777f70(void) {
 }
 
 // 0x778000
-int PadUp_778000(void) {
-    unsigned int* in;
-    __asm mov in, eax;
+static int PadUp_778000(unsigned int* in) {
     bool camFlag = false;
     CPad::GetPad((int)*in);
     bool flag;
@@ -92,11 +86,11 @@ int PadUp_778000(void) {
 
 // 0x7780b0
 int PadHandler(int msg, void* param) {
-    if (msg == 0x1f)
-        return PadDown_777f70();
-    if (msg == 0x20)
-        return PadUp_778000();
-    return 2;
+    switch (msg) {
+        case 0x1f: return PadDown_777f70((unsigned int*)param);
+        case 0x20: return PadUp_778000((unsigned int*)param);
+        default: return 2;
+    }
 }
 
 // Event 4: keyboard and pad input handlers.

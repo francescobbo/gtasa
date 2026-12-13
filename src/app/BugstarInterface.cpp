@@ -101,7 +101,7 @@ void CBugstarMessage::Func_514f90(const char* a, const char* b) {
 }
 
 // 0x515040
-void CBugstarMessage::Func_515040() {
+void CBugstarMessage::AppendZeroInt() {
     char* p = (char*)operator new(m_size + 4);
     memset(p, 0, m_size + 4);
     memcpy(p, m_data, m_size);
@@ -246,21 +246,21 @@ void CBugstarInterface::Func_5155b0(float x, float y, float z, const char* grid,
     sprintf(num, "%f", x);
     msg.Func_514f90("XCoord", "text");
     msg.Func_515090(num, strlen(num));
-    msg.Func_515040();
+    msg.AppendZeroInt();
     sprintf(num, "%f", y);
     msg.Func_514f90("YCoord", "text");
     msg.Func_515090(num, strlen(num));
-    msg.Func_515040();
+    msg.AppendZeroInt();
     sprintf(num, "%f", z);
     msg.Func_514f90("ZCoord", "text");
     msg.Func_515090(num, strlen(num));
-    msg.Func_515040();
+    msg.AppendZeroInt();
     msg.Func_514f90("grid", "text");
     msg.Func_515090(grid, strlen(grid));
-    msg.Func_515040();
+    msg.AppendZeroInt();
     msg.Func_514f90("ScreenShot", "image");
     msg.Func_515090(image, imageSize);
-    msg.Func_515040();
+    msg.AppendZeroInt();
     Func_5154d0(0, msg.m_data, msg.m_size);
 }
 

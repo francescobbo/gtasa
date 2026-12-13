@@ -141,19 +141,18 @@ void CBaseModelInfo::RemoveRef() {
 // related model, through slot 5)
 // 0x4cebb0
 void CBaseModelInfo::SetColModel(CColModel* col, bool owns) {
-    CBaseModelInfo* m = this;
-    for (;;) {
-        m->m_pColModel = col;
-        if (!owns) {
-            m->m_nFlags &= 0xff7f;
-            return;
+    m_pColModel = col;
+    if (owns)
+        m_nFlags |= 0x80;
+    else
+        m_nFlags &= 0xff7f;
+    if (owns) {
+        CTimeInfo* other = GetTimeInfo();
+        if (other) {
+            int otherModel = other->otherModel;
+            if (otherModel != -1)
+                gModelInfos[otherModel]->SetColModel(col, false);
         }
-        m->m_nFlags |= 0x80;
-        CTimeInfo* other = m->GetTimeInfo();
-        if (!other || other->otherModel == -1)
-            return;
-        m = gModelInfos[other->otherModel];
-        owns = false;
     }
 }
 

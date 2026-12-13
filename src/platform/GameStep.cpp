@@ -173,7 +173,7 @@ void Func_73e840();                                     // 0x73e840
 void Func_761270();                                     // 0x761270
 RpWorld* RemoveWorldLights_54b(RpWorld* world);               // 0x7625a0
 void FreeRenderBuffers_54b();                           // 0x767620
-void Func_763e50(RwCamera* camera);                         // 0x763e50
+void DestroyCameraAndRasters(RwCamera* camera);                         // 0x763e50
 void FreeD3dPools_54b();                                // 0x764b60
 void Func_740260();                                     // 0x740260
 extern RwMatrix* gTmpMatrixA;                              // 0xbffbf0
@@ -194,7 +194,7 @@ void Func_54b8e0() {
     FreeRenderBuffers_54b();
     RpWorldRemoveCamera(gWorld, gRwCamera);
     RpWorldDestroy(gWorld);
-    Func_763e50(gRwCamera);
+    DestroyCameraAndRasters(gRwCamera);
     gWorld = 0;
     gRwCamera = 0;
     FreeD3dPools_54b();
@@ -279,7 +279,7 @@ void UpdateHelis();                             // 0x6fc2b0
 void UpdateSkidmarks();                             // 0x74c970
 void UpdatePieces();                             // 0x738ba0
 void Func_57b460();                             // 0x57b460
-void Func_549960();                             // 0x549960
+void UpdateFireGridCell();                             // 0x549960
 void Func_4a0890();                             // 0x4a0890
 void Func_6345c0(char generate);                // 0x6345c0
 void Func_76d670();                             // 0x76d670
@@ -300,7 +300,7 @@ void Func_4a2820();                             // 0x4a2820
 void UpdateBirds();                             // 0x72a630
 void Func_753180();                             // 0x753180
 void ProcessRecords_56f490();                      // 0x56f490
-void Func_743ac0();                             // 0x743ac0
+void UpdateRainEffects();                             // 0x743ac0
 void Func_57a530();                             // 0x57a530
 void Func_62e5a0();                             // 0x62e5a0
 char Func_460aa0();                          // 0x460aa0
@@ -362,7 +362,7 @@ void Func_54bc50() {
         UpdateSkidmarks();
         UpdatePieces();
         Func_57b460();
-        Func_549960();
+        UpdateFireGridCell();
         Func_4a0890();
         gFireManager.Func_54ac90();
         if (dt < 4) {
@@ -393,7 +393,7 @@ void Func_54bc50() {
             Func_753180();
             ProcessRecords_56f490();
         }
-        Func_743ac0();
+        UpdateRainEffects();
         Func_57a530();
         Func_62e5a0();
         if (g_c97e88.field_12c & 1)

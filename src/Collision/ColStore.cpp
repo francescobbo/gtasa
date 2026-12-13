@@ -114,7 +114,7 @@ void SetIfCollisionIsRequired_41b120(float* pos, void* item) {
 }
 
 // 0x41b180
-void Func_41b180(float* param_1, CColDef* param_2) {
+void MarkInteriorCollisionAtPoint(float* param_1, CColDef* param_2) {
     if ((((param_2->interior != '\0') && (param_2->left <= *param_1)) &&
          (*param_1 <= param_2->right)) &&
         (param_2->top <= param_1[1] && (param_1[1] <= param_2->bottom))) {
@@ -198,7 +198,7 @@ void LoadCollisionFile_5cf4d0(const char* file, int slot); // 0x5cf4d0
 // 0x41b410
 // loads the collision file into the slot and marks the slot's field +0x28 loaded (a free slot writes
 // through NULL, sic)
-void Func_41b410(int slot, const char* file) {
+void LoadCollisionSlot(int slot, const char* file) {
     CColPool* p = gColPool;
     if (p->flags[slot].free) {
         LoadCollisionFile_5cf4d0(file, slot);
@@ -427,12 +427,9 @@ bool HasCollisionLoaded(float* pos, int area) {
 // removes every col file that is not kept (streaming flags 2 / 4)
 // 0x41bbb0
 void RemoveUnusedCollision() {
-    CColPool* p = gColPool;
     for (int i = 1; i < 0xff; i++) {
-        if (!p->flags[i].free && &p->objects[i] && !(gStreamingInfo[i + 25000].flags & 6)) {
+        if (gColPool->GetAt(i) && !(gStreamingInfo[i + 25000].flags & 6))
             RemoveModel_408cd0(i + 25000);
-            p = gColPool;
-        }
     }
 }
 
@@ -440,8 +437,7 @@ void RemoveUnusedCollision() {
 // 0x41bc10
 void LoadAllCollision_41bc10() {
     for (int i = 1; i < 0xff; i++) {
-        CColPool* p = gColPool;
-        if (!p->flags[i].free && &p->objects[i]) {
+        if (gColPool->GetAt(i)) {
             RequestModel_408b00(i + 25000, 0);
             LoadAllRequestedModels_40fc00(false);
             RemoveModel_408cd0(i + 25000);
@@ -478,8 +474,8 @@ void SetupColBounds() {
 
 // 0x41bd30
 CColPool::CColPool(int n, const char*) {
-    objects = (CColDef*)operator new[](n * sizeof(CColDef));
-    flags = (PoolFlags*)operator new[](n);
+    objects = new CColDef[n];
+    flags = new PoolFlags[n];
     ownsArrays = true;
     size = n;
     firstFree = -1;

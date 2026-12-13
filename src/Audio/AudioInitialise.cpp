@@ -143,10 +143,10 @@ bool CAECutsceneTrackManager::Initialise(unsigned int channel) {
     m_bPaused = 0;
     m_bIsUserTrack = 0;
     m_nStartPosition = 0;
-    field_18 = 0;
-    m_nStatus = 8;
     m_nTrackId = -1;
     field_10 = -1;
+    field_18 = 0;
+    m_nStatus = 8;
     return true;
 }
 
@@ -326,18 +326,18 @@ void CAEScriptAudioEntity::InitialiseMissionAudioSlots() {
 
 // 0x5d4ad0
 void CAECollisionAudioEntity::Initialise() {
+    int i;
     m_NumActiveCollisionSounds = 0;
-    for (int i = 0; i < 300; ++i) {
-        tCollisionSound& entry = m_CollisionSoundList[i];
-        entry.EntityA = 0;
-        entry.EntityB = 0;
-        entry.SurfaceA = tCollisionSound::UNUSED_SURFACE;
-        entry.SurfaceB = tCollisionSound::UNUSED_SURFACE;
-        entry.Sound = 0;
-        entry.Status = COLLISION_SOUND_INACTIVE;
-        entry.LoopStopTimeMs = 0;
+    for (i = 0; i < 300; i++) {
+        m_CollisionSoundList[i].EntityA = 0;
+        m_CollisionSoundList[i].EntityB = 0;
+        m_CollisionSoundList[i].SurfaceA = tCollisionSound::UNUSED_SURFACE;
+        m_CollisionSoundList[i].SurfaceB = tCollisionSound::UNUSED_SURFACE;
+        m_CollisionSoundList[i].Sound = 0;
+        m_CollisionSoundList[i].Status = COLLISION_SOUND_INACTIVE;
+        m_CollisionSoundList[i].LoopStopTimeMs = 0;
     }
-    for (int i = 0; i < 195; i++)
+    for (i = 0; i < 195; i++)
         m_aLastCollisionSoundIds[i] = -1;
     m_LastBulletHitSoundID = -1;
 }

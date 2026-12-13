@@ -300,9 +300,7 @@ char __stdcall SaveSlot(char s) {
     gPcSave.error = 0;
     GetUserFilesDir();
     Func_636d30();
-    char ok = Func_5ece00(0); // sic: the result is used as a char (al)
-    char m = (char)(-(ok != 0)) & (char)0xfe;
-    return (char)(m + 2);
+    return Func_5ece00(0) ? (char)0 : (char)2; // char arms: the select is done in al (int arms give eax)
 }
 
 // 0x636e90

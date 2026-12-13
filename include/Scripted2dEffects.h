@@ -9,7 +9,7 @@ struct tUserList {                 // 0x24 bytes
     int m_UserTypesByPedType[4];   // +0x10 ped types
     char m_bUseList;               // +0x20
     char pad_21[3];
-    void Func_498640(unsigned pedType); // 0x498640 in use; the first free entry takes the ped type (model -2)
+    bool AddPedType(unsigned pedType); // 0x498640 in use; the first free entry takes the ped type (model -2); true when one was free (the found flag lives in al to the ret; the caller 0x49ae74 ignores it)
 };
 typedef char tUserList_size_check[sizeof(tUserList) == 0x24 || sizeof(void*) != 4 ? 1 : -1];
 extern tUserList gScriptedUserLists[64]; // 0xcc60d8 (CScripted2dEffects::ms_userLists)

@@ -11,15 +11,15 @@ struct CListLink {
 struct CList {
     CList();                                // 0x4b02e0 clears the three fields
     ~CList();                               // 0x4b02f0 (empty)
-    void AddToFront(CListLink* node);       // 0x4b0300
-    void Remove(CListLink* node);           // 0x4b0340
+    int AddToFront(CListLink* node);        // 0x4b0300 returns the old count (`return count++`: the original keeps it in eax)
+    int Remove(CListLink* node);            // 0x4b0340 returns the old count (`return count--`)
     CListLink* RemoveHead();                // 0x4b0380 (0 when empty)
     CListLink* GetAt(bool fromHead, int i); // 0x4b0520 (0 past the end)
     void Func_4b03c0();                 // 0x4b03c0 clears head, tail, count
     int Func_4b03d0();                  // 0x4b03d0 returns count
-    void AppendItem(CListLink* node);                 // 0x4b03e0 at the tail (name from gta-reversed TList_c)
-    void InsertAfterItem(CListLink* node, CListLink* existing);  // 0x4b0420 (name from gta-reversed)
-    void InsertBeforeItem(CListLink* node, CListLink* existing); // 0x4b0480 (name from gta-reversed)
+    int AppendItem(CListLink* node);                  // 0x4b03e0 at the tail (name from gta-reversed TList_c); returns the old count
+    int InsertAfterItem(CListLink* node, CListLink* existing);   // 0x4b0420 (name from gta-reversed); returns the old count
+    int InsertBeforeItem(CListLink* node, CListLink* existing);  // 0x4b0480 (name from gta-reversed); returns the old count
     CListLink* Func_4b0510(CList* p0);         // 0x4b0510 returns p0->head (ecx unused)
     CListLink* Func_4a4b90(CList* p0);         // 0x4a4b90 returns p0->tail (ecx unused; Fx/CFx.cpp)
     CList* Func_4a4ba0(CList* p0);             // 0x4a4ba0 copies head, tail and count of p0 into this (Fx/CFx.cpp)

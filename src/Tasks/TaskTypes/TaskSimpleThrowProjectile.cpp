@@ -77,7 +77,10 @@ bool CTaskSimpleThrowProjectile::MakeAbortable(CPed* a, int b, CEvent* c) {
 // 0x63f4b0
 void ThrowAnimFinishCB(CAnimBlendAssociation* a0, void* data) {
     CTaskSimpleThrowProjectile* p1 = (CTaskSimpleThrowProjectile*)data;
-    p1->m_Anim = 0;
+    // Zero from a one-member aggregate: keeps it in ECX for the store and the compare (needed to match; see
+    // "Zero in a register" in docs/matching-patterns.md).
+    struct { CAnimBlendAssociation* v; } zero = {};
+    p1->m_Anim = zero.v;
     if (!p1->field_9) {
         p1->field_9 = 1;
     } else {

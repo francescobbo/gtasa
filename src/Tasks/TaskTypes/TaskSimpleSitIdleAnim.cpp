@@ -11,9 +11,9 @@
 // 0/0x96) blended in at 256, its speed 0.9..1.5 at random
 // 0x653310
 void CTaskSimpleSitIdle::StartIdleAnim(CPed* ped) {
-    field_14 = gTimeMs;
-    field_18 = m_durationMs;
-    field_1c = 1; // a byte store
+    m_Timer.start = gTimeMs;
+    m_Timer.length = m_durationMs;
+    m_Timer.set = true;
     CAnimBlendAssociation* anim = m_bSitAfterStep ? CAnimManager::BlendAnimation(ped->m_rwObject, 0x35, 0x136, 256.0f)
                                           : CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x96, 256.0f);
     m_anim = anim;

@@ -15,6 +15,15 @@ public:
     int yesSpeech; // +0x10 m_SpeechY
     int noSpeech;  // +0x14 m_SpeechN
     void ClearRecursively(); // 0x43cca0 clears the yes / no subtrees first, then the node
+    // Inline in the original (0x43cca0 and 0x43cd50 hold copies); the store order is the original's.
+    void Clear() {
+        name[0] = 0;
+        no = -1;
+        yes = -1;
+        yesSpeech = 0;
+        noSpeech = 0;
+        speech = 0;
+    }
 };
 typedef char CConversationNode_size_check[sizeof(CConversationNode) == 0x18 || sizeof(void*) != 4 ? 1 : -1];
 

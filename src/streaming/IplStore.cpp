@@ -159,10 +159,11 @@ __declspec(noinline) int FindIplSlot(const char* name); // 0x404ba0
 // IPL slot by name (-1 if none)
 // 0x404ba0
 int FindIplSlot(const char* name) {
-    CIplPool* p = gIplPool;
-    for (int i = 0; i < p->size; i++)
-        if (!p->flags[i].free && &p->objects[i] && !_stricmp(name, p->objects[i].name))
+    for (int i = 0; i < gIplPool->GetSize(); i++) {
+        CIplDef* d = gIplPool->GetAt(i);
+        if (d && !_stricmp(name, d->name))
             return i;
+    }
     return -1;
 }
 
@@ -318,10 +319,11 @@ void RemoveModel_408cd0(int id); // 0x408cd0
 // unloads the streamed IPLs that use this lod array (they are loaded again when needed)
 // 0x405210
 void RemoveRelatedIpls(int lodArray) {
-    for (int i = 0; i < gIplPool->size; i++)
-        if (!gIplPool->flags[i].free && &gIplPool->objects[i] &&
-            gIplPool->objects[i].field_2a == lodArray)
+    for (int i = 0; i < gIplPool->GetSize(); i++) {
+        CIplDef* d = gIplPool->GetAt(i);
+        if (d && d->field_2a == lodArray)
             RemoveModel_408cd0(i + 0x62a7);
+    }
 }
 
 extern char gIplLoadingDisabled;                         // 0x95c796
@@ -473,7 +475,8 @@ bool HasIplLoaded(float* pos, int area) {
 // 0x405810
 void RemoveUnneededIpls_405810() {
     for (int i = 1; i < 0x100; i++) {
-        if (!gIplPool->flags[i].free && &gIplPool->objects[i] && !(gStreamingInfo[i + 0x62a7].flags & 6))
+        CIplDef* d = gIplPool->GetAt(i);
+        if (d && !(gStreamingInfo[i + 0x62a7].flags & 6))
             RemoveModel_408cd0(i + 0x62a7);
     }
 }

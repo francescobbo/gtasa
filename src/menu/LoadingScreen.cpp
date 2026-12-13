@@ -201,7 +201,9 @@ void PushCurrentTxd();                                 // 0x765cd0
 void SetCurrentTxd(int slot);                          // 0x766020
 void PopCurrentTxd();                                  // 0x765ce0
 DWORD Func_637260();                                   // 0x637260: time in ms
-bool gLoadingInited; // 0xc36428
+// volatile: every read of 0xc36428, 0xc3642a and 0xc36431 in this unit loads the byte into a register and tests it
+// (mov al,[m]; test al,al), and the stores keep source order; plain bools give cmp byte ptr [m],0.
+volatile bool gLoadingInited; // 0xc36428
 float gLoadingLastTime; // 0xc3644c seconds
 void SetDefaultRenderStates();                      // 0x7615a0: default render states
 __declspec(noinline) void DrawLoadingScreen(); // 0x59c870: draws the loading screen
@@ -275,8 +277,8 @@ void Func_54d6e0(); // 0x54d6e0
 extern float gMouseSensitivityMin_9409a8;
 static __forceinline bool PadJust_5874d0(CPad* p, short CPad::*now, short CPad::*old) { return p->*now && !(p->*old); }
 extern CAudioEngine AudioEngine; // 0x93c998
-void Func_5a1e20(int x, int y);     // 0x5a1e20: request radar tile
-void Func_5a1e70(int x, int y);     // 0x5a1e70: remove radar tile
+void RequestRadarSection(int x, int y);     // 0x5a1e20: request radar tile
+void RemoveRadarSection(int x, int y);     // 0x5a1e70: remove radar tile
 void LoadRequestedModels();         // 0x40f5b0
 void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
 void Func_764920(int a);       // 0x764920
@@ -625,9 +627,9 @@ bool SkipCanBeActivated();           // 0x444250
 extern "C" void __movsb(unsigned char*, const unsigned char*, size_t);
 char gLoadingTitle_c363d8[0x50]; // 0xc363d8
 char gLoadingText_c36388[0x50]; // 0xc36388
-extern bool gLoadingInited; // 0xc36428
-char g_c36429; // 0xc36429
-char g_c3642a; // 0xc3642a
+extern volatile bool gLoadingInited; // 0xc36428
+volatile char g_c36429; // 0xc36429
+volatile char g_c3642a; // 0xc3642a
 float g_c36438; // 0xc36438
 float g_c3643c; // 0xc3643c
 char g_c3642d_59c; // 0xc3642d
@@ -659,33 +661,10 @@ int GxtStrlen(const char* s); // 0x6cb670
 unsigned Func_41cbe0(); // 0x41cbe0
 float gFadeStartTime; // 0xc36434 fade start time
 float gLoadingStartTime; // 0xc36444 loading start
-bool gField_c36431_59c; // 0xc36431
+volatile bool gField_c36431_59c; // 0xc36431
 void Func_59d820(unsigned char menu);              // 0x59d820
 void Func_59de10(unsigned char menu, char active); // 0x59de10
 void Func_59e7c0(unsigned char menu, char active); // 0x59e7c0
-static inline void FixSelection_59e(unsigned char menu) {
-    CMenuPanel* m;
-    for (;;) {
-        m = gMenus_c36470[menu];
-        int r = m->m_nSelectedRow;
-        if (m->m_abRowSelectable[r] && m->m_aaacRowTitles[0][r][0] || r >= (unsigned char)m->m_nNumRows)
-            break;
-        m->m_nSelectedRow++;
-    }
-    if (m->m_nSelectedRow >= (unsigned char)m->m_nNumRows) {
-        m->m_nSelectedRow = 0;
-        for (;;) {
-            m = gMenus_c36470[menu];
-            int r = m->m_nSelectedRow;
-            if (m->m_abRowSelectable[r] && m->m_aaacRowTitles[0][r][0] || r >= (unsigned char)m->m_nNumRows)
-                break;
-            m->m_nSelectedRow++;
-        }
-    }
-    m = gMenus_c36470[menu];
-    if (m->m_nSelectedRow >= (unsigned char)m->m_nNumRows)
-        m->m_nSelectedRow = 0;
-}
 static __forceinline void FixSelectionInl_59e(unsigned char menu) {
     CMenuPanel* m;
     for (;;) {
@@ -746,7 +725,7 @@ extern unsigned char gStatsPage_9409c4;
 extern float gStatsScroll_9409c0;
 extern unsigned gStatsScrollTime_c35458;
 float Func_56f540(unsigned short stat);  // 0x56f540 a stat's value
-int Func_777250(int weaponType);                                                                                                           // 0x777250 the weapon type's skill stat
+int GetSkillStatIndex(int weaponType);                                                                                                           // 0x777250 the weapon type's skill stat
 extern unsigned char gClockDayOfWeek;                                                                                                          // 0xbfd4c3 day of the week
 static inline CPedIntelligence* PlayerIntel_595() { return gPlayerInfos[gPlayerIndex].m_ped->m_intelligence; } // the current player ped's intelligence
 static inline void StatBar_595(float x, short y, short barX, short barOff, float value) {
@@ -768,13 +747,13 @@ void DrawLoadingScreen() {
     RwRenderStateSet(2, 3);
     if (!gLoadingFading) {
         if (!gField_c36432)
-            gLoadingSprites[gLoadingScreenIndex].Func_757ee0(rc, c);
+            gLoadingSprites[gLoadingScreenIndex].DrawTexturedRect(rc, c);
         return;
     }
-    gLoadingSprites[gLoadingScreenIndex].Func_757ee0(rc, c);
+    gLoadingSprites[gLoadingScreenIndex].DrawTexturedRect(rc, c);
     if (!gField_c3642e && !gField_c3642f) {
         c.a = 0xff - gLoadingAlpha;
-        gLoadingSprites[gLoadingScreenIndex - 1].Func_757ee0(rc, c);
+        gLoadingSprites[gLoadingScreenIndex - 1].DrawTexturedRect(rc, c);
         return;
     }
     c.r = c.g = c.b = 0;
@@ -850,7 +829,7 @@ void InitLoadingScreen(int unused) {
     if (gLoadingInited)
         return;
     LoadLoadingScreens();
-    gLoadingLastTime = (float)(Func_637260() / 1000.0);
+    gLoadingLastTime = (float)Func_637260() / 1000.0f;
     gLoadingInited = true;
 }
 
@@ -1107,10 +1086,11 @@ void Func_59cdb0() {
 // the loading screens start fading out
 
 // 0x59ce10
-void Func_59ce10() {
+void StartLoadingScreenFade() {
     gLoadingFading = 1;
     gLoadingAlpha = 0;
-    gFadeStartTime = (float)Func_637260() / 1000.0 - g_c3643c;
+    float seconds = (float)Func_637260() / 1000.0f;
+    gFadeStartTime = seconds - g_c3643c;
 }
 
 // the loading screens' step: progress from the bar time, the next screen when due, the fade in / out
@@ -1140,7 +1120,7 @@ void Func_59ced0() {
                 if (gLoadingProgress >= 100.0) {
                     gField_c36432 = 1;
                     gField_c3642f = 1;
-                    Func_59ce10();
+                    StartLoadingScreenFade();
                 } else {
                     gLoadingAlpha = 0xff;
                     goto volume;
@@ -1248,9 +1228,9 @@ void Func_59ea50_59f(unsigned char menu, char a, char b, char c, char d, char e,
 // one row's enabled flag, then the selection fixed up
 
 // 0x59ebd0
-void Func_59ebd0(unsigned char menu, unsigned char row, char on) {
+void ActivateOneItem(unsigned char menu, unsigned char row, char on) {
     gMenus_c36470[menu]->m_abRowSelectable[row] = on;
-    FixSelection_59e(menu);
+    FixSelectionInl_59e(menu);
 }
 
 // a column header (NULL: empty)

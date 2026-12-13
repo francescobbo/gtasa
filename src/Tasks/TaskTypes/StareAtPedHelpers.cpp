@@ -13,29 +13,27 @@ extern CPlayerInfo gPlayerInfos[2]; // 0xc100d0 player infos (the ped at +0)
 int IsVeryBusy();                  // 0x4078a0
 
 int RandomRange(int lo, int hi);       // 0x407320
-// a gang chat / idle anim id for the ped holding `held` (bottle, cigarette, else none): 0x117..
+// Animation IDs 299..302 are DRNKBR_PRTL, SMKCIG_PRTL and their _F variants
+// in gta-reversed's AnimationEnums.h. Models 103 and 105 select the latter.
 // 0x686d90
-int Func_686d90(CEntity* p0) {
-    if ((p0->m_modelIndex - 103)) {
-        if (!(p0->m_modelIndex - 103 - 2)) {
-            return 301;
-        }
-        return 299;
+int ChooseDrinkGesture(CEntity* entity) {
+    switch (entity->m_modelIndex) {
+        case 103:
+        case 105: return 301;
+        default: return 299;
     }
-    return 301;
 }
 
 // 0x686db0
-int Func_686db0(CEntity* p0) {
-    if ((p0->m_modelIndex - 103)) {
-        if (!(p0->m_modelIndex - 103 - 2)) {
-            return 302;
-        }
-        return 300;
+int ChooseSmokeGesture(CEntity* entity) {
+    switch (entity->m_modelIndex) {
+        case 103:
+        case 105: return 302;
+        default: return 300;
     }
-    return 302;
 }
 
+// a gang chat / idle anim id for the ped holding held (bottle, cigarette, else none)
 // 0x686dd0
 int ChooseStareGesture(CPed* ped, CEntity* held) {
     if (held) {

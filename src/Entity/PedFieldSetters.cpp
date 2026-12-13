@@ -45,6 +45,8 @@
 #include "TheScriptsData.h"
 #include "Scripted2dEffects.h"
 #include "UnidentifiedObjects.h"
+#include "PlayerPed.h"
+#include "PlayerPedData.h"
 #include "PedAttractorManager.h"
 extern char g_abbe21[6]; // 0xabbe21
 extern int gPedTypeCounts_c9bf78[21]; // 0xc9bf78
@@ -70,7 +72,7 @@ void SetClumpPluginInt(void* obj, int v);                         // 0x767200
 extern float gTimeStep;                                                                                              // 0xc0fd50
 CVector* Multiply3x3_MV(CVector* out, CMatrix* m, CVector* v); // 0x5b3260 rotation only
 extern const int g_8ba794;                   // 0x8ba794
-int Func_6758b0(CVehicle* veh, int i); // 0x6758b0 the door of passenger i
+int ComputeTargetDoorToEnterAsPassenger(CVehicle* veh, int i); // 0x6758b0 the door of passenger i
 
 
 
@@ -82,37 +84,26 @@ int Func_6758b0(CVehicle* veh, int i); // 0x6758b0 the door of passenger i
 
 
 // 0x498620
-char CPedFieldSetters::Func_498620(char a0) {
-    field_480->field_84 = a0 != 0;
-    return a0 != 0;
-}
+void CPlayerPed::SetDisablePlayerSprint(char disable) { GetPlayerData()->m_bPlayerSprintDisabled = disable != 0; }
 
 // 0x498680
-void CPedFieldSetters::Func_498680(float a0) { field_cc = a0; }
+void CPedIntelligence::SetFollowNodeThresholdDistance(float d) { m_FollowNodeThresholdDistance = d; }
 
 // 0x498690
 void CPedFieldSetters::Func_498690(int a0) { field_30 = a0; }
 
 // the list is in use; the first free entry takes the ped type param_2 (model -2 = by ped type)
 // 0x498640
-void tUserList::Func_498640(unsigned int param_2) {
-    tUserList* param_1 = this;
-    bool bVar1;
-    int iVar2;
-
-    iVar2 = 0;
-    param_1->m_bUseList = 1;
-    bVar1 = false;
-    do {
-        if (bVar1) {
-            return;
+bool tUserList::AddPedType(unsigned pedType) {
+    int i = 0;
+    m_bUseList = true;
+    bool added = false;
+    for (; i < 4 && !added; ++i) {
+        if (m_UserTypes[i] == -1) {
+            m_UserTypes[i] = -2;
+            m_UserTypesByPedType[i] = pedType;
+            added = true;
         }
-        if (param_1->m_UserTypes[iVar2] == -1) {
-            param_1->m_UserTypes[iVar2] = 0xfffffffe;
-            param_1->m_UserTypesByPedType[iVar2] = param_2;
-            bVar1 = true;
-        }
-        iVar2 = iVar2 + 1;
-    } while (iVar2 < 4);
-    return;
+    }
+    return added;
 }

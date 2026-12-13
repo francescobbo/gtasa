@@ -152,7 +152,7 @@ extern float gWeatherA;
 void Func_753b70();
 void FlushSpriteBatch();
 bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear);
-bool Func_7587a0();
+bool CanUseStencilShadows();
 extern float gSunDirs[16][3];
 extern float gTc_c0d128[16];
 extern float gTc_c0d0e8[16];
@@ -179,7 +179,7 @@ void Func_740190(float u0, float v0, float u1, float v1, float u2, float v2, flo
 void Func_740260();
 void Func_7402c0(char on);
 void Func_7402e0(char on);
-void Func_740310(char fade, int alpha);
+void ScriptDarknessFilterSwitch(char fade, int alpha);
 void Func_740300(char a0);
 void Func_740360(char a0);
 void Func_7404a0();
@@ -212,13 +212,13 @@ void RenderPostEffects();
 void Func_742fd0();
 void Func_7437b0();
 void Func_743a50();
-void Func_743ac0();
-RpAtomic* Func_744d00(RpAtomic* atomic, void* data);
+void UpdateRainEffects();
+RpAtomic* RenderAtomicWithDefaultCallback(RpAtomic* atomic, void* data);
 int Func_7450d0(float x0, float y0, float x1, float y1, float z, float rhw, float o);
 void SaveRenderStates();
 void SetRenderStates();
 void RestoreRenderStates();
-void Func_7465f0();
+void ShutdownShadows();
 void GeneratePolysForStaticShadow_74af30(short i);
 void RenderFogEffect_73f370();
 void StoreShadowForPole_74c090(CEntity* e, float x, float y, float z, float height, float width, int id);
@@ -455,9 +455,10 @@ void* CShadowCamera::SetFrameFrom(RwObject* obj) {
     RwFrame* frame = camera->object.object.parent;
     RwFrame* src = obj->parent;
     RwMatrix* m = &frame->modelling;
-    m->right = src->modelling.right;
-    m->up = src->modelling.up;
-    m->at = src->modelling.at;
+    RwMatrix* sm = &src->modelling;
+    m->right = sm->right;
+    m->up = sm->up;
+    m->at = sm->at;
     RwMatrixUpdate(m);
     RwFrameUpdateObjects(frame);
     return camera;
@@ -481,10 +482,12 @@ void* CShadowCamera::SetCenter(CVector* c) {
 
 // renders the atomic with the default callback, keeping its own
 // 0x744d00
-RpAtomic* Func_744d00(RpAtomic* atomic, void* data) {
+RpAtomic* RenderAtomicWithDefaultCallback(RpAtomic* atomic, void* data) {
     RpAtomic* at = atomic;
     RpAtomicCallBackRender cb = at->renderCallBack;
     at->renderCallBack = AtomicDefaultRenderCallBack;
+    if (!at->renderCallBack)
+        at->renderCallBack = AtomicDefaultRenderCallBack;
     AtomicDefaultRenderCallBack(atomic);
     at->renderCallBack = cb;
     if (!cb)
@@ -705,7 +708,7 @@ RwCamera* CShadowCamera::RenderClump(RpClump* clump) {
         RpGeometry* geo = ((RpAtomic*)GetFirstAtomic(clump))->geometry;
         unsigned f = geo->flags;
         geo->flags = f & 0xffffff13;
-        RpClumpForAllAtomics(clump, Func_744d00, 0);
+        RpClumpForAllAtomics(clump, RenderAtomicWithDefaultCallback, 0);
         geo->flags = f;
         DrawOutline();
         RwCameraEndUpdate(camera);
@@ -1100,18 +1103,19 @@ void StoreRealTimeShadow_747400(CPhysical* e, float a2, float a3, float a4, floa
 // the 16 shadows deleted, the cameras released
 // 0x746170
 void CRealTimeShadowManager::Shutdown() {
-    if (!initialised)
-        return;
-    for (int i = 0; i < 16; i++) {
-        if (shadows[i]) {
-            shadows[i]->Func_745ae0();
-            operator delete(shadows[i]);
+    if (initialised) {
+        for (int i = 0; i < 16; i++) {
+            CRealTimeShadow* s = shadows[i];
+            if (s) {
+                s->Func_745ae0();
+                operator delete(s);
+            }
+            shadows[i] = 0;
         }
-        shadows[i] = 0;
+        camA.Destroy();
+        camB.Destroy();
+        initialised = 0;
     }
-    camB.Destroy();
-    camA.Destroy();
-    initialised = 0;
 }
 
 // fades each used shadow in (wanted this frame, +4) or out (3 per frame, 0..100), frees faded ones,

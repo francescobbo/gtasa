@@ -71,9 +71,20 @@ void DraftCall_6551a0() {
 // a free sequence slot (flag clear, no first task): 32..63 for a mission, else 0..31; -1 if none
 // 0x655200
 int FindFreeSequence(char missionCleanup) {
-    int i = missionCleanup ? 0x20 : 0, end = missionCleanup ? 0x40 : 0x20;
-    for (; i < end; i++)
-        if (!gSequenceInUse[i] && !gSequences[i].tasks[0])
-            return i;
-    return -1;
+    int result = -1;
+    int first, end;
+    if (missionCleanup) {
+        first = 32;
+        end = 64;
+    } else {
+        first = 0;
+        end = 32;
+    }
+    for (int i = first; i < end; i++) {
+        if (!gSequenceInUse[i] && !gSequences[i].tasks[0]) {
+            result = i;
+            break;
+        }
+    }
+    return result;
 }

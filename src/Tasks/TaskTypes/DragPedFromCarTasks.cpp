@@ -42,7 +42,7 @@ CTaskComplexDragPedFromCar::~CTaskComplexDragPedFromCar() {
 // 0x664390
 CTask* CTaskComplexDragPedFromCar::ControlSubTask(CPed* p) {
     if (!field_28 && dragged_ped && !(dragged_ped->m_nPedFlags & 0x100) && m_pSubTask->MakeAbortable(p, 1, 0))
-        return CreateSubTask(200, p);
+        return CreateSubTask(200, 0); // the original passes a null ped here
     return CTaskComplexEnterCar::ControlSubTask(p);
 }
 

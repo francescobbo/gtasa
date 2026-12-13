@@ -37,7 +37,7 @@ unsigned char Func_5b5a00(int index) {
 void AddEntityToIplRange(int, CEntity*);   // 0x404da0
 
 // 0x5b5910
-CDummyObject* CDummyObject::Func_5b5910(CEntity* param_2) {
+CDummyObject* CDummyObject::InitFromEntity(CEntity* param_2) {
     unsigned char bVar1;
 
     this->CDummyObject::CDummyObject(); // CDummy ctor, then the CDummyObject vtable (0x8b1cf4)

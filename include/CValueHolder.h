@@ -9,7 +9,7 @@ public:
     int Func_6a3560();
     char Func_6a3570();
     char Func_6a3580();
-    void Func_6a35a0();
+    void ClearWordC();
     int Func_6a35c0();
     void Func_6a34f0(int a0);
     void Func_6a3500(); // sets +0xe

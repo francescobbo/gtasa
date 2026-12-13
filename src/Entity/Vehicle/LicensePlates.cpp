@@ -141,7 +141,6 @@ void Func_72b3b0();
 void Func_72b400();
 void AddQuad_72b4a0(float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, unsigned char r1, unsigned char g1, unsigned char b1, unsigned char r2, unsigned char g2, unsigned char b2);
 void RenderBirds();
-void Func_72ba20(int i);
 void RenderSkyBackdrop();
 void RenderSky();
 void InitCloudGeometry_72b600();
@@ -170,7 +169,7 @@ void Func_7321e0();
 bool InitPlateTextures();
 bool GeneratePlateText(char* s, int len);
 void Func_7324c0();
-void GetPlateCharCell_732560(char c, int* x, int* y);
+static void GetPlateCharCell_732560(char c, int* x, int* y);
 bool Func_732970(const char* name, unsigned* out);
 bool RenderPlateText_732b00(const char* text, RwRaster* charset, RwRaster* raster);
 void* SetPlateBack_732bd0(void* mat, unsigned char type);
@@ -192,7 +191,7 @@ void* SetPlateTexture_732d60(void* mat, const char* text, unsigned char type);
 RpMaterial* SetupPlateMaterialCB_732db0(RpMaterial* rpm, void* text);
 RpAtomic* SetupPlateAtomicCB_732e30(RpAtomic* atomic, void* text);
 void* SetupClumpPlates(void* clump, const char* text, unsigned char type);
-bool Func_732ea0();
+bool InitRoadSignFont();
 void Func_734230(float f);
 unsigned short Func_729d80(unsigned short id);
 unsigned short Func_729db0(unsigned short id);
@@ -378,18 +377,192 @@ void Func_7324c0() {
 // cell of a plate character in the 4-wide charset: A-Z (either case), then 0-9, anything else blank
 // (the original takes the character in al)
 // 0x732560
-void GetPlateCharCell_732560(char c, int* x, int* y) {
-    int i;
-    if (c >= 'A' && c <= 'Z')
-        i = c - 'A';
-    else if (c >= 'a' && c <= 'z')
-        i = c - 'a';
-    else if (c >= '0' && c <= '9')
-        i = 26 + c - '0';
-    else
-        i = 36;
-    *x = i % 4;
-    *y = i / 4;
+static void GetPlateCharCell_732560(char c, int* x, int* y) {
+    // One case per letter (both cases of it) and digit, each with its constant cell; the two stores after the switch
+    // are duplicated into every case by the compiler. Static: the original takes the character in al.
+    int col, row;
+    switch ((unsigned char)c) {
+    case 'A':
+    case 'a':
+        col = 0;
+        row = 0;
+        break;
+    case 'B':
+    case 'b':
+        col = 1;
+        row = 0;
+        break;
+    case 'C':
+    case 'c':
+        col = 2;
+        row = 0;
+        break;
+    case 'D':
+    case 'd':
+        col = 3;
+        row = 0;
+        break;
+    case 'E':
+    case 'e':
+        col = 0;
+        row = 1;
+        break;
+    case 'F':
+    case 'f':
+        col = 1;
+        row = 1;
+        break;
+    case 'G':
+    case 'g':
+        col = 2;
+        row = 1;
+        break;
+    case 'H':
+    case 'h':
+        col = 3;
+        row = 1;
+        break;
+    case 'I':
+    case 'i':
+        col = 0;
+        row = 2;
+        break;
+    case 'J':
+    case 'j':
+        col = 1;
+        row = 2;
+        break;
+    case 'K':
+    case 'k':
+        col = 2;
+        row = 2;
+        break;
+    case 'L':
+    case 'l':
+        col = 3;
+        row = 2;
+        break;
+    case 'M':
+    case 'm':
+        col = 0;
+        row = 3;
+        break;
+    case 'N':
+    case 'n':
+        col = 1;
+        row = 3;
+        break;
+    case 'O':
+    case 'o':
+        col = 2;
+        row = 3;
+        break;
+    case 'P':
+    case 'p':
+        col = 3;
+        row = 3;
+        break;
+    case 'Q':
+    case 'q':
+        col = 0;
+        row = 4;
+        break;
+    case 'R':
+    case 'r':
+        col = 1;
+        row = 4;
+        break;
+    case 'S':
+    case 's':
+        col = 2;
+        row = 4;
+        break;
+    case 'T':
+    case 't':
+        col = 3;
+        row = 4;
+        break;
+    case 'U':
+    case 'u':
+        col = 0;
+        row = 5;
+        break;
+    case 'V':
+    case 'v':
+        col = 1;
+        row = 5;
+        break;
+    case 'W':
+    case 'w':
+        col = 2;
+        row = 5;
+        break;
+    case 'X':
+    case 'x':
+        col = 3;
+        row = 5;
+        break;
+    case 'Y':
+    case 'y':
+        col = 0;
+        row = 6;
+        break;
+    case 'Z':
+    case 'z':
+        col = 1;
+        row = 6;
+        break;
+    case '0':
+        col = 2;
+        row = 6;
+        break;
+    case '1':
+        col = 3;
+        row = 6;
+        break;
+    case '2':
+        col = 0;
+        row = 7;
+        break;
+    case '3':
+        col = 1;
+        row = 7;
+        break;
+    case '4':
+        col = 2;
+        row = 7;
+        break;
+    case '5':
+        col = 3;
+        row = 7;
+        break;
+    case '6':
+        col = 0;
+        row = 8;
+        break;
+    case '7':
+        col = 1;
+        row = 8;
+        break;
+    case '8':
+        col = 2;
+        row = 8;
+        break;
+    case '9':
+        col = 3;
+        row = 8;
+        break;
+    case ' ':
+        col = 0;
+        row = 9;
+        break;
+    default:
+        col = 0;
+        row = 9;
+        break;
+    }
+    *x = col;
+    *y = row;
 }
 
 void SetWorkDir(const char* dir);                      // 0x548760
@@ -568,14 +741,19 @@ void* SetupClumpPlates(void* clump, const char* text, unsigned char type) {
 }
 
 // 0x732ea0
-bool Func_732ea0() {
+bool InitRoadSignFont() {
     int slot = FindTxdSlot("particle");
     PushCurrentTxd();
     SetCurrentTxd(slot);
-    gRoadSignFont_ccef0c = RwTextureRead("roadsignfont", 0);
-    gRoadSignFont_ccef0c->filterAddressing = (gRoadSignFont_ccef0c->filterAddressing & 0xffff0000) | 0x3301;
+    RwTexture* font = RwTextureRead("roadsignfont", 0);
+    // filter mode (linear) and addressing (u, v = clamp) as two byte stores: MSVC merges them into the original's
+    // immediate word store; one masked dword update puts 0x3301 in a register first
+    ((unsigned char*)&font->filterAddressing)[0] = 1;
+    ((unsigned char*)&font->filterAddressing)[1] = 0x33;
+    gRoadSignFont_ccef0c = font;
     PopCurrentTxd();
-    gRoadSignFontPixels_ccef10 = RwRasterLock(gRoadSignFont_ccef0c->raster, 0, 2);
+    RwRaster* raster = gRoadSignFont_ccef0c->raster; // named local: the raster reuses the texture's register
+    gRoadSignFontPixels_ccef10 = RwRasterLock(raster, 0, 2);
     return true;
 }
 

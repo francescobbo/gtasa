@@ -84,7 +84,7 @@ float Func_429a70_41e(CVehicle* v);
 extern char gUseCarAI[16];
 extern float gTimeStep;
 void Draft_42c2f0(CHeli* veh); // 0x42c2f0
-void Func_424ea0(CVehicle* param_1); // 0x424ea0
+void SetPlaneHeadingToDestination(CVehicle* param_1); // 0x424ea0
 void Draft_4312e0(CHeli* veh); // 0x4312e0
 void Func_42b390(CVehicle* param_1); // 0x42b390
 void Func_424610(CVehicle* obj);
@@ -234,7 +234,7 @@ void SetVehicleMissionInputs_439140(CVehicle* vehicle, float* steer, float* gas,
         case 0x1c:
             return;
         case 0x14: Draft_42c2f0((CHeli*)bytes); return;
-        case 0x16: Func_424ea0(bytes); return;
+        case 0x16: SetPlaneHeadingToDestination(bytes); return;
         case 0x17:
         case 0x38: Draft_4312e0((CHeli*)bytes); return;
         case 0x23:

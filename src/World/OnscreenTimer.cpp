@@ -189,7 +189,7 @@ extern float __CIatan2();                                       // 0x8547ea
 void SuspendCounter();                                          // 0x57a7e0
 void ResumeCounter();                                           // 0x57a810
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
-void Func_458260(CAnimBlendAssociation* param_1, void* data);   // 0x458260
+void PhoneAnimFinishCB(CAnimBlendAssociation* param_1, void* data);   // 0x458260
 void Func_458160(CAnimBlendAssociation* param_1, void* data);   // 0x458160
 extern float GetATanOfXY(float a0, float a1);                   // 0x54cbd0
 extern int gScrMisc_abf01c;                                     // 0xabf01c
@@ -278,17 +278,14 @@ void COnscreenTimerEntry::Process() {
 // 0x450350
 void COnscreenTimer::Init() {
     m_bPaused = 0;
-    COnscreenCounterEntry* e = m_aCounters;
-    int n = 4;
-    do {
-        e->m_nVarId = 0;
-        e->m_nMaxVarValue = 0;
-        for (int k = 0; k < 10; k++) e->m_szDescriptionTextKey[k] = 0;
-        e->m_nType = 0;
-        e->m_bEnabled = 0;
-        e->m_bFlashWhenFirstDisplayed = 1;
-        e++;
-    } while (--n);
+    for (unsigned short i = 0; i < 4; i++) {
+        m_aCounters[i].m_nVarId = 0;
+        m_aCounters[i].m_nMaxVarValue = 0;
+        memset(m_aCounters[i].m_szDescriptionTextKey, 0, 10);
+        m_aCounters[i].m_nType = 0;
+        m_aCounters[i].m_bEnabled = 0;
+        m_aCounters[i].m_bFlashWhenFirstDisplayed = 1;
+    }
     m_Clock.m_nVarId = 0;
     memset(m_Clock.m_szDescriptionTextKey, 0, 10);
     m_Clock.m_bEnabled = 0;
@@ -368,18 +365,21 @@ void COnscreenTimer::Process() {
 // the timer (one) on script variable var with a text label, counting down when down; nothing if one is on
 // 0x4505c0
 void COnscreenTimer::AddClock(int var, const char* label, bool down) {
-    for (unsigned short i = 0; i < 1; i++) {
-        COnscreenTimerEntry* t = &m_Clock + i;
-        if (t->m_nVarId)
-            continue;
-        t->m_nVarId = var;
-        t->m_nTimerDirection = down;
-        if (label)
-            strncpy(t->m_szDescriptionTextKey, label, 10);
-        else
-            t->m_szDescriptionTextKey[0] = 0;
-        return;
-    }
+    unsigned short i = 0;
+    COnscreenTimerEntry* t = &m_Clock;
+    do {
+        if (t->m_nVarId == 0) {
+            t->m_nVarId = var;
+            t->m_nTimerDirection = down;
+            if (label)
+                strncpy(t->m_szDescriptionTextKey, label, 10);
+            else
+                t->m_szDescriptionTextKey[0] = 0;
+            return;
+        }
+        i++;
+        t++;
+    } while (i < 1);
 }
 
 // counter slot (var, display type, text label) unless the slot is in use

@@ -786,7 +786,7 @@ void CEventHandler::ComputeVehiclePotentialCollisionResponse(CEvent* e, CTask*, 
             m_EventResponseTask = new CTaskSimpleHandsUp(3000);
             return;
         }
-        m_EventResponseTask = new CTaskComplexEvasiveDiveAndGetUp((CEntity*)vehicle, 0, &escape, true);
+        m_EventResponseTask = new CTaskComplexEvasiveDiveAndGetUp((CEntity*)vehicle, 0, escape, true);
         return;
     } else {
         if (emptyVehicleChance < random && !vehicle->m_hornTimer) {
@@ -797,7 +797,7 @@ void CEventHandler::ComputeVehiclePotentialCollisionResponse(CEvent* e, CTask*, 
             m_EventResponseTask = new CTaskComplexEvasiveStep((CEntity*)vehicle, &escape);
             return;
         }
-        m_EventResponseTask = new CTaskComplexEvasiveDiveAndGetUp((CEntity*)vehicle, 0, &escape, true);
+        m_EventResponseTask = new CTaskComplexEvasiveDiveAndGetUp((CEntity*)vehicle, 0, escape, true);
         return;
     }
 }
@@ -1015,22 +1015,9 @@ void CEventHandler::HandleEvent(CEvent* e, CTask* task) {
 }
 
 // 0x4cde70
-CEventHandler::CEventHandler(CPed* p) {
-    ped = p;
-    history.field_18 = 0;
-    history.field_19 = 0;
-    history.task = 0;
-    history.current = 0;
-    history.temp = 0;
-    history.stored = 0;
-    history.storedTime = 0;
-    history.storedFor = 0;
-    m_PhysicalResponseTask = 0;
-    m_EventResponseTask = 0;
-    m_AttackTask = 0;
-    m_SayTask = 0;
-    m_PartialAnimTask = 0;
-}
+CEventHandler::CEventHandler(CPed* p)
+    : ped(p), history(), m_PhysicalResponseTask(0), m_EventResponseTask(0),
+      m_AttackTask(0), m_SayTask(0), m_PartialAnimTask(0) {}
 
 // deletes the stored events (temp, current, stored)
 // 0x4cdeb0

@@ -74,11 +74,9 @@ float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2)
 // original does (0x679a30). The real source construct is unknown.
 inline float AngleArg_679(float a) { return a; }
 
-static CVector gZeroDirection_4987d0 = CVector(0.0f, 0.0f, 0.0f); // the ctor's zero direction (a local in the original)
-
 // 0x4987d0 target: ??0CTaskComplexDiveFromAttachedEntityAndGetUp@@QAE@H@Z
 CTaskComplexDiveFromAttachedEntityAndGetUp::CTaskComplexDiveFromAttachedEntityAndGetUp(int side)
-    : CTaskComplexEvasiveDiveAndGetUp(0, side, &gZeroDirection_4987d0, true) {}
+    : CTaskComplexEvasiveDiveAndGetUp(0, side, CVector(0.0f, 0.0f, 0.0f), true) {}
 
 // 0x498820
 // thiscall (ecx = owner): new CTaskComplexDiveFromAttachedEntityAndGetUp(0, owner->+0x10, zero, true);

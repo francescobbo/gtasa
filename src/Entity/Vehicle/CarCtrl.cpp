@@ -834,14 +834,14 @@ bool Func_425750(CVehicle* p0, int* p1) {
 }
 
 // 0x425900
-bool Func_425900(int a0) {
-    if ((a0 - 454)) {
-        if ((a0 - 454 - 30)) {
+bool IsModel454Or484(int model) {
+    switch (model) {
+        case 454:
+        case 484:
+            return true;
+        default:
             return false;
-        }
-        return true;
     }
-    return true;
 }
 
 // 0x95ea0c, 0x95def4, 0x95eef8, 0x95df08, 0x95ea70, 0x95ea84, 0x95df1c: load states of the models below
@@ -1702,25 +1702,10 @@ template int ObjectPool<CVehiclePoolSlot>::GetRef(CVehiclePoolSlot*);
 float GetATanOfXY(float, float); // 0x54cbd0
 
 // 0x424ea0
-void Func_424ea0(CVehicle* param_1) {
-    CPlane* plane = (CPlane*)(intptr_t)param_1; // the plane goto mission (the dispatcher passes an int)
-    CMatrixLink* iVar1;
-    CVector* pfVar2;
-    CVector* iVar3;
-    long double fVar4;
-
-    iVar1 = plane->m_matrix;
-    iVar3 = &iVar1->pos;
-    if (iVar1 == 0) {
-        iVar3 = plane->m_placement.GetPos();
-        pfVar2 = plane->m_placement.GetPos();
-    } else {
-        pfVar2 = &iVar1->pos;
-    }
-    fVar4 = (long double)GetATanOfXY((plane->m_autoPilot.m_vecDestinationCoors.x - pfVar2->x), (plane->m_autoPilot.m_vecDestinationCoors.y - iVar3->y));
-    plane->field_9b4 = (float)fVar4;
-    Func_424610(param_1);
-    return;
+void SetPlaneHeadingToDestination(CVehicle* param_1) {
+    CPlane* plane = (CPlane*)param_1;
+    plane->field_9b4 = GetATanOfXY(plane->m_autoPilot.m_vecDestinationCoors.x - PLACEABLE_POS(plane)->x, plane->m_autoPilot.m_vecDestinationCoors.y - PLACEABLE_POS(plane)->y);
+    Func_424610(plane);
 }
 
 // 0x424f10

@@ -111,7 +111,7 @@ void RenderQueuedQuads();
 void Render3dMarkers();
 __declspec(noinline) bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear);
 extern char gRenderingMirror;
-bool Func_7587a0();
+bool CanUseStencilShadows();
 void Func_7612a0();
 void Func_54e2b0();
 void RenderPedWeapons();
@@ -176,7 +176,7 @@ void RenderMirror();
 void SetupMirrors();
 void DrawMirror();
 void RenderSkidmarks();
-void Func_7539a0(short* idx, short base);
+void SetQuadIndices(short* idx, short base);
 
 extern CQueuedQuad gQueuedQuads_cea020[32];
 extern CBulletTrace gBulletTraces[16];

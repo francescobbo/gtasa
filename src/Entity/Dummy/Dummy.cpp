@@ -49,15 +49,18 @@ void CDummy::operator delete(void* p) {
         pool->firstFree = i;
 }
 
+// name from the Android source; inlined into the caller below
+static inline bool IsDummyPointerValid_NotInWorld(CDummy* dummy) {
+    if (!dummy)
+        return false;
+    int index = gDummyPool->GetIndex(dummy);
+    return index >= 0 && index <= gDummyPool->size; // sic: accepts size itself
+}
 // 0x542030
 bool IsValidPoolDummy_542030(CEntity* entity) {
-    if (entity) {
-        ObjectPool<CDummy>* pool = gDummyPool;
-        int index = pool->GetIndex((CDummy*)entity);
-        if (index >= 0 && index <= pool->size)
-            return true;
-    }
-    return false;
+    if (!IsDummyPointerValid_NotInWorld((CDummy*)entity))
+        return false;
+    return true;
 }
 
 // CDummy scalar deleting destructor: ~CDummy and operator delete inlined

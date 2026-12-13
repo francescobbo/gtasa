@@ -2,7 +2,7 @@
 // Declarations of the GXT string and font functions (Font.cpp, GxtString.cpp) that other units call.
 
 void GxtStrcpy(const char* src, char* dst); // 0x735c40
-void Func_735cb0(char* dst, const char* src); // 0x735cb0 GXT string copy
+char* CopyGxtString(char* dst, const char* src); // 0x735cb0 GXT string copy
 void Font_736d30(unsigned char a);                  // 0x736d30
 void Font_736e60(unsigned char edge);               // 0x736e60
 void Font_736e80(unsigned char a);                  // 0x736e80

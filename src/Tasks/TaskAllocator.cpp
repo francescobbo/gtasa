@@ -177,7 +177,7 @@ void CTaskAllocatorPlayerCommandAttack::AllocateTasks(CPedGroupIntelligence* a0)
     CPedList members;
     if (m_PedTypeToAttack < 0) {
         if (target)
-            CTaskAllocatorAttack::AllocateTasks((CPedGroupIntelligence*)((intptr_t)a0));
+            CTaskAllocatorAttack::AllocateTasks(a0);
         return;
     }
     timer.start = gTimeMs;
@@ -204,10 +204,6 @@ void CTaskAllocatorPlayerCommandAttack::AllocateTasks(CPedGroupIntelligence* a0)
 
 // 0x6ca120
 CTaskAllocatorKillThreatsBasic::CTaskAllocatorKillThreatsBasic(CPed* t) : target(t) {
-    timer.start = 0;
-    timer.length = 0;
-    timer.set = false;
-    timer.reset = false;
     if (target)
         ((CEntity*)target)->RegisterReference((CEntity**)&target);
 }
@@ -221,24 +217,27 @@ CTaskAllocatorKillThreatsBasic::~CTaskAllocatorKillThreatsBasic() {
         ((CEntity*)target)->CleanUpOldReference((CEntity**)&target);
 }
 
+// CTaskTimer's inline members (Android Task/TaskTimer.h: IsSet, IsOutOfTime), kept local to this unit.
+// Templates: the allocators' timers are declared with two types of the same layout (CTaskTimer, CTimer).
+template <class T> static inline bool TimerIsSet_6ca(const T& t) { return t.set; }
+template <class T> static inline bool TimerIsOutOfTime_6ca(T& t) {
+    if (t.set) {
+        if (t.reset) {
+            t.start = gTimeMs;
+            t.reset = false;
+        }
+        return t.start + t.length <= gTimeMs;
+    }
+    return false;
+}
+
 // 0x6ca1f0
 CTaskAllocator* CTaskAllocatorKillThreatsBasic::ProcessGroup(CPedGroupIntelligence* a0) {
-    if (!timer.set) {
-        timer.start = gTimeMs;
-        timer.length = 0;
-        timer.set = true;
-        if (!timer.set)
-            return this;
-    }
-    if (timer.reset) {
-        timer.start = gTimeMs;
-        timer.reset = false;
-    }
-    if (timer.length + timer.start <= gTimeMs) {
-        timer.start = gTimeMs;
-        timer.length = 5000;
-        timer.set = true;
-        AllocateTasks((CPedGroupIntelligence*)((intptr_t)a0));
+    if (!TimerIsSet_6ca(timer))
+        timer.Set(gTimeMs, 0);
+    if (TimerIsOutOfTime_6ca(timer)) {
+        timer.Set(gTimeMs, 5000);
+        AllocateTasks(a0);
     }
     return this;
 }
@@ -308,7 +307,7 @@ void Func_6ca260(CPedGroup* a, CPedGroup* b, CPed** out) {
 
 // 0x6ca530
 CTaskAllocatorKillThreatsDriveby::CTaskAllocatorKillThreatsDriveby(CPed* ped)
-    : target(ped), field_8(0), field_c(0), field_10(false), field_11(false) {
+    : target(ped) {
     if (target)
         ((CEntity*)target)->RegisterReference((CEntity**)&target);
 }
@@ -324,22 +323,11 @@ CTaskAllocatorKillThreatsDriveby::~CTaskAllocatorKillThreatsDriveby() {
 
 // 0x6ca600
 CTaskAllocator* CTaskAllocatorKillThreatsDriveby::ProcessGroup(CPedGroupIntelligence* a0) {
-    if (!field_10) {
-        field_8 = gTimeMs;
-        field_c = 0;
-        field_10 = true;
-    }
-    if (field_10) {
-        if (field_11) {
-            field_8 = gTimeMs;
-            field_11 = false;
-        }
-        if (field_8 + field_c <= gTimeMs) {
-            field_8 = gTimeMs;
-            field_c = 5000;
-            field_10 = true;
-            AllocateTasks((CPedGroupIntelligence*)((intptr_t)a0));
-        }
+    if (!TimerIsSet_6ca(timer))
+        timer.Set(gTimeMs, 0);
+    if (TimerIsOutOfTime_6ca(timer)) {
+        timer.Set(gTimeMs, 5000);
+        AllocateTasks(a0);
     }
     return this;
 }
@@ -408,31 +396,17 @@ void CTaskAllocatorKillThreatsDriveby::AllocateTasks(CPedGroupIntelligence* a0) 
 
 // 0x6cab20
 CTaskAllocator* CTaskAllocatorAttack::ProcessGroup(CPedGroupIntelligence* a0) {
-    if (timer.set) {
-        if (timer.reset) {
-            timer.start = gTimeMs;
-            timer.reset = false;
-        }
-        if (gTimeMs < timer.length + timer.start)
-            return this;
-    }
-    CTaskAllocatorAttack::AllocateTasks((CPedGroupIntelligence*)((intptr_t)a0));
+    if (!TimerIsSet_6ca(timer) || TimerIsOutOfTime_6ca(timer))
+        CTaskAllocatorAttack::AllocateTasks(a0);
     return this;
 }
 
 // 0x6cab70
 CTaskAllocator* CTaskAllocatorPlayerCommandAttack::ProcessGroup(CPedGroupIntelligence* a0) {
-    if (timer.set) {
-        if (timer.reset) {
-            timer.start = gTimeMs;
-            timer.reset = false;
-        }
-        if (gTimeMs < timer.length + timer.start)
-            goto check;
-    }
-    CTaskAllocatorAttack::AllocateTasks((CPedGroupIntelligence*)((intptr_t)a0));
-check:
-    return IsFinished((CPedGroupIntelligence*)((intptr_t)a0)) ? 0 : this;
+    CTaskAllocatorAttack::ProcessGroup(a0);
+    if (IsFinished(a0))
+        return 0;
+    return this;
 }
 
 // each member not a player: kill the threat (its group: the nearest member, 0x6ca260), then say so

@@ -209,7 +209,8 @@ bool CPed::CanBeRemoved() {
     if (m_nPedFlags & 0x100)
         return false;
     CPed* player = (CPed*)FindPlayerPed(-1);
-    if (gPedGroups[player->m_playerData->m_nPlayerGroup].membership.IsFollower(this))
+    CPedGroupMembership* membership = &gPedGroups[player->m_playerData->m_nPlayerGroup].membership;
+    if (membership->IsFollower(this))
         return false;
     unsigned int created = (unsigned char)m_createdBy;
     if (--created == 0)
@@ -306,16 +307,16 @@ void CPed::ResetGunFlashAlpha() {
     SetAtomicAlpha(a, 0);
 }
 
+// CMaths::Min in the Android source (Peds/Ped.cpp GetBikeRidingSkill); the inline call gives the original's clamp blocks
+static inline float Min_5fb600(float a, float b) { return a < b ? a : b; }
 float Func_56f540(unsigned short a0); // 0x56f540
 // the ped's bike skill 0..1: a player's stat 0xe5 / 1000 (at most 1), else 1 for ped type +0x484 2
 // 0x5fb600
 float CPed::GetBikeRidingSkill() {
     float skill = 0.0f;
-    if (this->m_playerData) {
-        skill = (float)(Func_56f540(0xe5) / 1000.0);
-        if (skill > 1.0)
-            return 1.0f;
-    } else if (m_createdBy == 2)
+    if (this->m_playerData)
+        skill = Min_5fb600(1.0f, (float)(Func_56f540(0xe5) / 1000.0));
+    else if (m_createdBy == 2)
         skill = 1.0f;
     return skill;
 }
@@ -389,7 +390,7 @@ void WorldAdd(class CEntity* e); // 0x57c410
 // re-sets the model (index -1 first, so it is set up again), state 1 unless 50, re-adds to the world
 // 0x5fbe50
 void CPed::ReloadModel() {
-    short model = m_modelIndex;
+    int model = m_modelIndex;
     m_modelIndex = -1;
     SetModelIndex(model);
     if (m_pedState != 0x32)
@@ -460,10 +461,9 @@ void CPed::ReleaseHeldEntity(int remove) {
 
 // 0x5fc1b0
 void CPed::StopHandSignalAnim() {
-    CPed* ped = reinterpret_cast<CPed*>(this);
-    CTask* task = ped->m_intelligence->m_TaskMgr.FindActiveTaskByType(0x1aa);
+    CTask* task = GetIntelligence()->GetTaskManager()->FindActiveTaskByType(0x1aa);
     if (task)
-        task->MakeAbortable(ped, 1, 0);
+        task->MakeAbortable(this, 1, 0);
 }
 
 
@@ -673,8 +673,7 @@ void CPed::Func_5faef0(CEntity* param_2, unsigned int param_3, char param_4) {
 }
 
 // 0x5faf80
-// Partial reconstruction: the 0x568e60 call is unwritten and stops at its original address.
-void CPed::Func_5faf80(CEntity* param_2) {
+void CPed::SetLookTarget(CEntity* param_2) {
     CEntity** piVar1;
 
     this->m_nPedFlags = this->m_nPedFlags & 0xffffffdf | 0x10;
@@ -850,14 +849,17 @@ void CPed::GetTransformedBonePosition(CVector* pos, int bone, bool b) {
 
 // this: the ped. Held-entity task lookups (0x133, 0x134, 0x135 in order) through the task manager at +0x47c+4.
 // 0x5fbfc0
-void CPed::Func_5fbfc0() {
-    if (!m_intelligence->m_TaskMgr.FindActiveTaskByType(0x133))
-        if (!m_intelligence->m_TaskMgr.FindActiveTaskByType(0x134))
-            m_intelligence->m_TaskMgr.FindActiveTaskByType(0x135);
+CTask* CPed::FindHeldEntityTask() {
+    CTask* task = m_intelligence->m_TaskMgr.FindActiveTaskByType(0x133);
+    if (!task)
+        task = m_intelligence->m_TaskMgr.FindActiveTaskByType(0x134);
+    if (!task)
+        task = m_intelligence->m_TaskMgr.FindActiveTaskByType(0x135);
+    return task;
 }
 
 // 0x5fc130
-bool CPed::Func_5fc130() {
+bool CPed::CanThrowHeldEntity() {
     CPed* ped = this;
     CTask* t = (&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x133);
     if (!t)

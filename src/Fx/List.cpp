@@ -21,8 +21,8 @@ CList::CList() {
 // 0x4b02f0
 CList::~CList() {}
 
-// 0x4b0300 target: ?AddToFront@CList@@QAEXPAUCListLink@@@Z
-void CList::AddToFront(CListLink* node) {
+// 0x4b0300 target: ?AddToFront@CList@@QAEHPAUCListLink@@@Z
+int CList::AddToFront(CListLink* node) {
     CListLink* old = head;
     head = node;
     node->prev = 0;
@@ -31,11 +31,11 @@ void CList::AddToFront(CListLink* node) {
         old->prev = node;
     else
         tail = node;
-    count++;
+    return count++;
 }
 
-// 0x4b0340 target: ?Remove@CList@@QAEXPAUCListLink@@@Z
-void CList::Remove(CListLink* node) {
+// 0x4b0340 target: ?Remove@CList@@QAEHPAUCListLink@@@Z
+int CList::Remove(CListLink* node) {
     CListLink* next = node->next;
     CListLink* prev = node->prev;
     if (next)
@@ -46,26 +46,27 @@ void CList::Remove(CListLink* node) {
         prev->next = next;
     else
         head = node->next;
-    count--;
+    return count--;
 }
 
 // The original particle allocator calls this out of line.
 // 0x4b0380 target: ?RemoveHead@CList@@QAEPAUCListLink@@XZ
 CListLink* CList::RemoveHead() {
     CListLink* item = head;
-    if (!item)
-        return 0;
-    if (item == tail) {
-        --count;
-        tail = 0;
-        head = 0;
-    } else {
-        head = item->next;
-        if (head)
-            head->prev = 0;
-        --count;
+    if (item) {
+        if (item == tail) {
+            --count;
+            tail = 0;
+            head = 0;
+        } else {
+            head = item->next;
+            if (head)
+                head->prev = 0;
+            --count;
+        }
+        return item;
     }
-    return item;
+    return 0;
 }
 
 // 0x4b03c0
@@ -79,72 +80,53 @@ void CList::Func_4b03c0() {
 int CList::Func_4b03d0() { return count; }
 
 // 0x4b03e0
-void CList::AppendItem(CListLink* node) {
+int CList::AppendItem(CListLink* node) {
     CListLink* oldTail = tail;
     tail = node;
     node->prev = oldTail;
     node->next = 0;
     if (oldTail) {
         oldTail->next = node;
-        count++;
-        return;
+        return count++;
     }
     head = node;
-    count++;
+    return count++;
 }
 
 // 0x4b0420
-void CList::InsertAfterItem(CListLink* node, CListLink* existing) {
+int CList::InsertAfterItem(CListLink* node, CListLink* existing) {
     CListLink* cur = head;
+    while (cur && existing != cur)
+        cur = cur->next;
     if (cur) {
-        while (existing != cur) {
-            cur = cur->next;
-            if (!cur) {
-                count++;
-                return;
-            }
-        }
-        if (cur) {
-            CListLink* oldNext = cur->next;
-            cur->next = node;
-            node->prev = cur;
-            node->next = oldNext;
-            if (oldNext) {
-                oldNext->prev = node;
-                count++;
-                return;
-            }
+        CListLink* oldNext = cur->next;
+        cur->next = node;
+        node->prev = cur;
+        node->next = oldNext;
+        if (oldNext)
+            oldNext->prev = node;
+        else
             tail = node;
-        }
     }
-    count++;
+    return count++;
 }
 
 // 0x4b0480
-void CList::InsertBeforeItem(CListLink* node, CListLink* existing) {
+int CList::InsertBeforeItem(CListLink* node, CListLink* existing) {
     CListLink* cur = head;
+    while (cur && existing != cur)
+        cur = cur->next;
     if (cur) {
-        while (existing != cur) {
-            cur = cur->next;
-            if (!cur) {
-                count++;
-                return;
-            }
-        }
-        if (cur) {
-            CListLink* oldPrev = cur->prev;
-            cur->prev = node;
-            node->prev = oldPrev;
-            node->next = cur;
-            if (oldPrev) {
-                oldPrev->next = node;
-                count++;
-                return;
-            }
+        CListLink* oldPrev = cur->prev;
+        cur->prev = node;
+        node->prev = oldPrev;
+        node->next = cur;
+        if (oldPrev)
+            oldPrev->next = node;
+        else
             head = node;
-        }
     }
-    count++;
+    return count++;
 }
 
 // 0x4b0510

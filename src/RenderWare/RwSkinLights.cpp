@@ -116,10 +116,9 @@ RpAtomic* AtomicRemoveAnimFromSkin(RpAtomic* atomic, void*) {
     if (RpSkinGeometryGetSkin(atomic->geometry)) {
         RpHAnimHierarchy* h = RpSkinAtomicGetHAnimHierarchy(atomic);
         if (h) {
-            RtAnimInterpolator* anim = h->currentAnim;
-            if (anim->pCurrentAnim)
-                RtAnimAnimationDestroy((RtAnimAnimation *)anim->pCurrentAnim);
-            anim->pCurrentAnim = 0;
+            if (h->currentAnim->pCurrentAnim)
+                RtAnimAnimationDestroy((RtAnimAnimation*)h->currentAnim->pCurrentAnim);
+            h->currentAnim->pCurrentAnim = 0;
         }
     }
     return atomic;

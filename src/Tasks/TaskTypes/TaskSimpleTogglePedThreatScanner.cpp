@@ -83,8 +83,9 @@ bool CTaskSimpleTogglePedThreatScanner::ProcessPed(CPed* p) {
     char c = m_bScanAllowedScriptedTask;
     CPedIntelligence* intel = ped->m_intelligence;
     char a = m_bScanAllowedScriptPed;
-    intel->m_eventScanner.m_pedAcquaintanceScanner.m_bScanAllowedInVehicle = m_bScanAllowedInVehicle;
+    char inVehicle = m_bScanAllowedInVehicle;
     intel->m_eventScanner.m_pedAcquaintanceScanner.m_bScanAllowedScriptPed = a;
+    intel->m_eventScanner.m_pedAcquaintanceScanner.m_bScanAllowedInVehicle = inVehicle;
     intel->m_eventScanner.m_pedAcquaintanceScanner.m_bScanAllowedScriptedTask = c;
     return true;
 }

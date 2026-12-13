@@ -218,11 +218,11 @@ RwMatrix* CFxSystem::Func_4b1cd0(CVector* p0) {
 // 0x4b1d00
 void CFxSystem::SetConstTime(unsigned char on, float time) {
     field_52 = on;
-    field_5c = (short)(time * 256.0);
+    field_5c = (unsigned short)(time * 256.0);
 }
 
 // 0x4b1d40
-void CFxSystem::SetRateMult(float m) { m_rateMult = (short)(m * 1000.0f); }
+void CFxSystem::SetRateMult(float m) { m_rateMult = (unsigned short)(m * 1000.0f); }
 
 // 0x4b1dc0
 void CFxSystem::Func_4b1dc0(CVector* p0) {
@@ -269,18 +269,17 @@ bool CFxSystem::Init(CFxSystemBP* bp, RwMatrix_fx* local, RwMatrix_fx* parent) {
 // 0x4b1ef0
 void CFxSystem::Exit() {
     for (int i = 0; i < m_bp->m_numPrims; i++)
-        if (m_prims[i])
-            delete m_prims[i];
+        delete m_prims[i];
     delete[] m_prims;
     m_audio.Terminate();
 }
 
 // 0x4b1f70
 void CFxSystem::GetCompositeMatrix(RwMatrix_fx* out) {
-    if (m_parent)
-        RwMatrixMultiply(out, &m_local, m_parent);
+    if (!m_parent)
+        *out = m_local;
     else
-        memcpy(out, &m_local, sizeof(RwMatrix_fx));
+        RwMatrixMultiply(out, &m_local, m_parent);
 }
 
 // 0x4b1fb0
@@ -442,7 +441,7 @@ void CAEAudioEntity::Func_4b1570() { this->~CAEAudioEntity(); }
 
 
 // 0x4b1d80
-void CFxSystem::Func_4b1d80(float m) { m_timeMult = (short)(unsigned int)(m * 1000.0); } // unsigned target: inline fistp
+void CFxSystem::SetTimeMult(float m) { m_timeMult = (unsigned short)(m * 1000.0f); }
 
 // 0x4b1f40
 void CFxSystem::Func_4b1f40() {

@@ -102,9 +102,10 @@ int CTaskSimpleFinishBrain::GetTaskType() { return 1801; }
 
 // Field offsets follow the original object layout.
 // 0x468210
-void CRGBA::Func_468210(CRGBA* param_2) {
-    r = param_2->r;
-    g = param_2->g;
-    b = param_2->b;
-    a = param_2->a;
+CRGBA& CRGBA::CopyChannels(const CRGBA& other) {
+    r = other.r;
+    g = other.g;
+    b = other.b;
+    a = other.a;
+    return *this;
 }

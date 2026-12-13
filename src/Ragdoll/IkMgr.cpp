@@ -645,8 +645,7 @@ void CIkMgr::Func_635fb0(CPed* ped, CVector* out) {
     if (manager) {
         CTaskSimpleIKChain* chain = manager->GetTaskAtSlot(0);
         if (chain) {
-            CVector v;
-            *out = *chain->GetTargetVector(&v);
+            *out = chain->GetTargetVector();
             return;
         }
     }
@@ -674,7 +673,7 @@ bool CIkMgr::Func_6360e0(CPed* ped, int chain) {
 
 // 0x6363c0
 // sic: the not-found path calls the weight getter with a null bone (the original does too)
-float IKChain_c::Func_6363c0(int id) {
+float IKChain_c::GetBoneWeight(int id) {
     int i = 0;
     if (m_BonesCount > 0) {
         do {

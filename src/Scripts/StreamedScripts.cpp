@@ -379,10 +379,14 @@ char* CStreamedScripts::GetName(unsigned short a0) { return entries[a0].name; }
 // index of the streamed script whose code starts at base (0x52 = none)
 // 0x476130
 int CStreamedScripts::FindByBase(char* base) {
-    unsigned short i;
-    for (i = 0; i < 0x52; i++)
+    unsigned short i = 0;
+    bool found = false;
+    while (!found && i < 0x52) {
         if (entries[i].m_StreamedScriptMemory == base)
-            return i;
+            found = true;
+        else
+            i++;
+    }
     return i;
 }
 

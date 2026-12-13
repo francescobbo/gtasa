@@ -5,6 +5,7 @@
 #include "PathNode.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Timer.h"
+#include "tasks/TaskTimer.h"
 #include "WanderView.h"
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 
@@ -35,14 +36,11 @@ void CTaskComplexWander::ComputeTargetPos(CPed* ped, CVector* out, int* node) {
 // the timer at +0x28 of the gang wander task (start, length, set, reset: the layout of CTimer, Timer.h);
 // ecx is the task itself, so this is a member of the only class that has the timer there and whose type
 // (GetWanderType 4) the one caller tests (TaskComplexGangLeader.cpp)
-bool CTaskComplexWanderGang::Func_6937d0() {
-    if (!timer_started)
-        return false;
-    if (field_31) {
-        timer_start = gTimeMs;
-        field_31 = 0;
-    }
-    return (unsigned)timer_start + (unsigned)timer_interval <= gTimeMs;
+bool CTaskComplexWanderGang::HasWanderTimerExpired() {
+    // the four fields are a CTaskTimer; its inline IsOutOfTime gives the original's setbe/test
+    if (((CTaskTimer*)&timer_start)->IsOutOfTime())
+        return true;
+    return false;
 }
 
 static __forceinline float WanderNodeDistanceSquared_693(unsigned short area, unsigned short node, const CVector& ped) {

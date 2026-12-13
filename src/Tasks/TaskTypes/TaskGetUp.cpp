@@ -199,9 +199,14 @@ CTaskSimpleClimb::~CTaskSimpleClimb() {
 // 0x6a5a30
 void CTaskSimpleClimb::StartSpeech(CPed* ped) {
     if (ped->IsPlayer()) {
-        int t = (signed char)m_HeightForAnim;
-        if (t == 3) ped->Say((short)0x163, 0, 1.0f, 0, 0, 0);
-        else if (t == 2) ped->Say((short)0x162, 0, 1.0f, 0, 0, 0);
+        switch ((signed char)m_HeightForAnim) {
+        case 3:
+            ped->Say((short)0x163, 0, 1.0f, 0, 0, 0);
+            break;
+        case 2:
+            ped->Say((short)0x162, 0, 1.0f, 0, 0, 0);
+            break;
+        }
     }
 }
 

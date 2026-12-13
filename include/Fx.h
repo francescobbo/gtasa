@@ -294,7 +294,7 @@ struct CFxSystem : CFxListItem {
     void DoFxAudio(CVector pos);                                                                                                                        // 0x4b23a0 the audio event for the effect's name
     bool IsVisible();                                                                                                                                   // 0x4b2620
     void Func_4b1f40();                                                                                                                                 // 0x4b1f40  (from Ped.cpp)
-    void Func_4b1d80(float m);                                                                                                                          // 0x4b1d80 (stores m * 1000 truncated at +0x60)
+    void SetTimeMult(float m);                                                                                                                          // 0x4b1d80 (stores m * 1000 truncated at +0x60)
     void Func_4b2380(bool on); // 0x4b2380 sets flag bit 5 of +0x62
     void SetLocalParticles(bool a0);                                                                                                                         // 0x4b1fc0  (from Ped.cpp)
     RwMatrix* Func_4b1ca0(CVector* pos);                                                                                                                      // 0x4b1ca0 sets the matrix position (+0x40..), then RwMatrixUpdate
@@ -316,9 +316,9 @@ struct CFxSystem : CFxListItem {
     char pad_53;
     float m_time;     // +0x54
     float m_camDist;  // +0x58 distance to the camera (last update)
-    short field_5c;   // +0x5c
-    short m_rateMult; // +0x5e (x 1000)
-    short m_timeMult; // +0x60 (x 1000)
+    unsigned short field_5c;   // +0x5c
+    unsigned short m_rateMult; // +0x5e (x 1000)
+    unsigned short m_timeMult; // +0x60 (x 1000)
     unsigned char m_ownsParent : 1, field_62_b1 : 1, field_62_b2 : 1, field_62_b3 : 1, field_62_b4 : 1,
         field_62_b5 : 1, field_62_b6 : 1, field_62_b7 : 1; // +0x62
     char pad_63;

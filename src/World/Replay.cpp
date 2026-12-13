@@ -293,21 +293,19 @@ void Func_45f3e0(unsigned char param_1) {
 }
 
 // 0x45f4a0
-void CMatrix::Func_45f4a0(float param_2) {
-    float* pfVar1 = &this->right.z;
-    int iVar2 = 4;
-    do {
-        pfVar1[-2] = pfVar1[-2] * param_2;
-        pfVar1[-1] = param_2 * pfVar1[-1];
-        *pfVar1 = param_2 * *pfVar1;
-        pfVar1 = pfVar1 + 4;
-        iVar2 = iVar2 - 1;
-    } while (iVar2 != 0);
-    return;
+void CMatrix::ScaleAllVectors(float scale) {
+    // All four padded rows, including the translation (Android: ScaleAll).
+    // The 16-bit counter keeps MSVC from unrolling the loop; rows indexed as a 4x4 array (both needed to match).
+    float (*m)[4] = (float (*)[4])this;
+    for (short i = 0; i < 4; i++) {
+        m[i][0] *= scale;
+        m[i][1] *= scale;
+        m[i][2] *= scale;
+    }
 }
 
 // 0x45f500
-void __stdcall Func_45f500(unsigned int* param_1) {
+void __stdcall CopyMousePosition(unsigned int* param_1) {
     param_1[0] = gMouseCur.x;
     param_1[1] = gMouseCur.y;
 }
@@ -548,8 +546,8 @@ void tReplayVehicleBlock::ExtractVehicleUpdateData(CAutomobile* v, float a1) {
     CMatrix m1;
     matrix.Decompress(&m1);
     CMatrix m2(*v->m_matrix);
-    m2.Func_45f4a0(1.0f - a1);
-    m1.Func_45f4a0(a1);
+    m2.ScaleAllVectors(1.0f - a1);
+    m1.ScaleAllVectors(a1);
     m2.Func_5b1250(&m1);
     v->m_matrix->CMatrix::operator=(m2);
 
@@ -913,8 +911,8 @@ void Func_4610f0(CPed* param_1, float param_2, tReplayCursor* param_3) {
         CMatrix m1;
         rec->matrix.Decompress(&m1);
         CMatrix m2(*p->m_matrix);
-        m2.Func_45f4a0(1.0f - param_2);
-        m1.Func_45f4a0(param_2);
+        m2.ScaleAllVectors(1.0f - param_2);
+        m1.ScaleAllVectors(param_2);
         m2.Func_5b1250(&m1);
         p->m_matrix->CMatrix::operator=(m2);
 

@@ -19,8 +19,7 @@ int CTaskSimplePlayerOnFire::GetTaskType() { return 255; }
 bool CTaskSimplePlayerOnFire::MakeAbortable(CPed* a, int b, CEvent* c) { return false; }
 
 // 0x6559b0
-// not a MATCH yet: the original stores the vtable right after the base ctor call (before the members); ours last
-CTaskSimplePlayerOnFire::CTaskSimplePlayerOnFire() : field_8(0), field_c(0), field_10(0), field_11(0), field_14(0) {}
+CTaskSimplePlayerOnFire::CTaskSimplePlayerOnFire() : field_14(0) {}
 
 // burns for 5 s (or until the intelligence has its 0x518 task); the player's ped hurt by the fire
 // gets one CEventDamage (weapon 0x25) at the spot 0x655800 finds; done = true puts the fire out
@@ -28,20 +27,20 @@ CTaskSimplePlayerOnFire::CTaskSimplePlayerOnFire() : field_8(0), field_c(0), fie
 bool CTaskSimplePlayerOnFire::ProcessPed(CPed* p) {
     CPed* ped = p;
     int r = 0;
-    if (field_10 == r) {
-        field_8 = gTimeMs;
-        field_c = 5000;
-        field_10 = 1;
+    if (timer.set == r) {
+        timer.start = gTimeMs;
+        timer.length = 5000;
+        timer.set = 1;
     }
     if (((intptr_t)ped->m_pFire) == r)
         return true;
     bool done = false;
-    if (field_10 != r) {
-        if (field_11 != r) {
-            field_8 = gTimeMs;
-            field_11 = r;
+    if (timer.set != r) {
+        if (timer.reset != r) {
+            timer.start = gTimeMs;
+            timer.reset = r;
         }
-        done = (unsigned)(field_c + field_8) <= gTimeMs;
+        done = (unsigned)(timer.length + timer.start) <= gTimeMs;
     }
     if (done || ped->GetIntelligence()->GetTaskSwim()) {
         ped->m_pFire->Func_549220();

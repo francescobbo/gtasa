@@ -2727,9 +2727,7 @@ CColModel gColModel_d16230; // 0xd16230
 
 // 0x76d0c0
 bool GetProjectilePos_48df(unsigned char i, CVector* out) {
-    out->x = 0.0f;
-    out->y = 0.0f;
-    out->z = 0.0f;
+    *out = CVector(0.0f, 0.0f, 0.0f);
     if (g_d150f8[i].active != 0 && g_d150f8[i].weaponType == 0x25) {
         *out = g_d150f8[i].pos;
         return true;
@@ -2756,24 +2754,12 @@ unsigned int CWeaponInfo::Func_76d5c0(unsigned char a) {
 
 // the flag byte at +0x25 of a weapon info record (inside m_vecFireOffset), bit 4 set from the argument
 // 0x76d5f0
-void CWeaponInfo::Func_76d5f0(char v) {
+void CWeaponInfo::SetBit4At25(char v) {
     unsigned char& f = ((unsigned char*)&m_vecFireOffset.x)[1]; // sic: byte 1 of m_vecFireOffset.x (+0x25)
     unsigned char t = (unsigned char)(v << 4);
     t ^= f;
     t &= 0x10;
     f ^= t;
-}
-
-void Func_7771d0(); // 0x7771d0
-
-// 0x76d640
-void Func_76d640() {
-    Func_7771d0();
-    Func_76ced0();
-    Func_769660();
-    Func_76add0();
-    Func_768d70();
-    gColModel_d16230.RemoveCollisionVolumes();
 }
 
 bool Func_54d790();                                                          // 0x54d790

@@ -27,7 +27,7 @@ public:
     void ProcessTarget();              // 0x524900 keeps or picks the target: the interesting event's entity, else the player (name from gta-reversed)
     void Func_516700(bool a);        // 0x516700 Reset(resetControls)
     void Func_516850(CEntity* target); // 0x516850 SetTarget
-    void Func_5167b0();                // 0x5167b0 ProcessIdleCamTicker
+    void UpdateIdleTicker();                // 0x5167b0 ProcessIdleCamTicker
     void FinaliseIdleCamera(float x, float y, float z);                     // 0x51b130 (writes m_Cam +0x190/+0x198) (gta-reversed, by behaviour)
     void GetLookAtPositionOnTarget(CEntity* entity, CVector* out);               // 0x51b4e0 (thiscall, ecx unused; entity position -> out) (gta-reversed, by behaviour)
     unsigned short IsTargetValid(CEntity* entity);                         // 0x5247d0 (gta-reversed, by behaviour)

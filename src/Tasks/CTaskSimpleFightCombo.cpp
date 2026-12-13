@@ -69,21 +69,26 @@ void Func_4b3c00();
 // ---- bulk pass 2 (functions in address order) ----
 // 0x4b34f0
 int CTaskSimpleFight::GetComboAnimGroup() {
-    int i = m_nComboSet - 4;
-    return gMeleeCombos[i < 0 ? 0 : i].animGroup;
+    int i = m_nComboSet;
+    i = i - 4 < 0 ? 0 : i - 4;
+    return gMeleeCombos[i].animGroup;
 }
 
 // 0x4b3510
-bool CTaskSimpleFight::Func_4b3510() {
-    int i = m_nComboSet - 4;
-    return (gMeleeCombos[i < 0 ? 0 : i].flags & (0x10 << combo_move)) != 0;
+bool CTaskSimpleFight::IsComboSet() {
+    int i = m_nComboSet;
+    i = i - 4 < 0 ? 0 : i - 4;
+    if (gMeleeCombos[i].flags & (0x10 << combo_move))
+        return true;
+    return false;
 }
 
 // 0x4b3540
-int CTaskSimpleFight::Func_4b3540() {
+int CTaskSimpleFight::IsHitComboSet() {
     if (combo_move <= 2) {
-        int i = m_nComboSet - 4;
-        if ((0x1000 << combo_move) & gMeleeCombos[i < 0 ? 0 : i].flags)
+        int i = m_nComboSet;
+        i = i - 4 < 0 ? 0 : i - 4;
+        if ((0x1000 << combo_move) & gMeleeCombos[i].flags)
             return 1;
     }
     return 0;

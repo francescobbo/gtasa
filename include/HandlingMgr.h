@@ -13,7 +13,7 @@ public:
     tHandlingData* Func_449ea0(unsigned char id);                             // 0x449ea0 &m_aVehicleHandling[id]
     tFlyingHandlingData* Func_6f88f0(unsigned char id);                       // 0x6f88f0 flying row of vehicle id 0xba..0xd1, else the first (gta-reversed GetFlyingPointer)
     tBoatHandlingData* Func_6f8920(int index);                                // 0x6f8920 boat row of vehicle id 0xaf..0xba, else the first (gta-reversed GetBoatPointer)
-    int Func_6f8470(const char* word, const char* names, int len, int count); // 0x6f8470: index of word  (from GameStartup.cpp)
+    int FindHandlingNameIndex(const char* word, const char* names, int len, int count); // 0x6f8470: index of word  (from GameStartup.cpp)
     void Func_6f85b0(tHandlingData* car);                                              // 0x6f85b0  (from GameStartup.cpp)
     void Func_6f87e0(tBikeHandlingData* bike);                                // 0x6f87e0 (inverse of 0x6f8860; owner class is a guess: no ecx use)
     void Func_6f8860(tBikeHandlingData* bike);                                // 0x6f8860  (from GameStartup.cpp)

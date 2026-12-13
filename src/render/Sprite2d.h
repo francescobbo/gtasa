@@ -18,11 +18,11 @@ public:
     void* SetAddressingUV(int u, int v);                  // 0x756a20 (Sprite2dTexture.cpp)
     // drawing (src/render/Sprite2d.cpp; CRect is forward declared, include Rect.h to call)
     void Draw(float x, float y, float width, float height, const CRGBA& colour); // 0x757e60
-    void Func_757ee0(const struct CRect& rc, const CRGBA& c);                                   // 0x757ee0
+    void DrawTexturedRect(const struct CRect& rc, const CRGBA& c);                                   // 0x757ee0
     void Func_7580c0(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
                      const CRGBA& c); // 0x7580c0
     void DrawWithBilinearOffset(const CRect& rc, const CRGBA& c); // 0x757f40 (gta-reversed, by behaviour)
-    void Func_758050(const CRect& rc, const CRGBA& bl, const CRGBA& br,
+    void DrawTexturedRectCorners(const CRect& rc, const CRGBA& bl, const CRGBA& br,
                      const CRGBA& tl, const CRGBA& tr); // 0x758050
     void Func_757fb0(CRect* p0, CRGBA c, float x1, float y1, float x2, float y2,
                      float x3, float y3, float x4, float y4); // 0x757fb0

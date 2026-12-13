@@ -161,7 +161,7 @@ void IncrementStat_572cd0(unsigned short, float);                               
 void ClearScanCodes();                                                                                         // 0x57c660
 void Func_5bc1d0(CPed*, char);                                                                                // 0x5bc1d0
 CPed* AddPed(int, int, CVector*, bool);                                                                        // 0x6301e0
-int Func_6758b0(CVehicle*, int);                                                                               // 0x6758b0
+int ComputeTargetDoorToEnterAsPassenger(CVehicle*, int);                                                                               // 0x6758b0
 bool Func_676970(CPed*, CVehicle*, int, bool);                                                                 // 0x676970
 void Func_775f30(int, CVector, unsigned char, unsigned char, unsigned char, unsigned char, float, char);       // 0x775f30
 void Func_775fd0_534(int);                                                                                     // 0x775fd0
@@ -399,7 +399,7 @@ bool CVehicle::Func_70b4e0(CPed* pedp, unsigned char seat) {
         CVector f;
         f.z = (float)(pedp->m_mass * -0.20000000298023224);
         f.x = f.y = 0.0f;
-        ((CPhysical*)this)->Func_685fd0(f, p);
+        ((CPhysical*)this)->ApplyTurnForceAtPoint(f, p);
     }
     if (seat < m_nMaxPassengers && m_passengers[seat] == 0) {
         CPed** slot = &m_passengers[seat];
@@ -547,15 +547,15 @@ void CVehicle::RemoveDriver(int keepEngine) {
 CPed* Func_631570(CVehicle* vehicle, bool driver, int pedType, int seat, bool cops, bool mission); // 0x631570 (creates a driver or passenger)
 // the driver (+0x460); without one and with +0x4a4 == 1, one created first
 // 0x70bab0
-CPed* CVehicle::SetUpDriver(int a, int b, int c) {
-    if (this->m_driver)
-        return this->m_driver;
-    CPed* r = 0;
-    if (m_nCreatedBy == 1) {
-        Func_631570(this, 1, a, 0, b, c);
-        r = this->m_driver;
+CPed* CVehicle::SetUpDriver(int a, bool b, bool c) {
+    if (!m_driver) {
+        if (m_nCreatedBy == 1) {
+            Func_631570(this, 1, a, 0, b, c);
+            return m_driver;
+        }
+        return 0;
     }
-    return r;
+    return m_driver;
 }
 
 void RemovePed_62e8f0(CEntity* e); // 0x62e8f0
@@ -1324,7 +1324,8 @@ bool CVehicle::GetTowHitchPos(CVector* out, bool a1, CVehicle*) {
         out->x = 0.0f;
         out->y = (float)(gModelInfos[m_modelIndex]->m_pColModel->m_vecMax.y + 1.0);
         out->z = 0.0f;
-        *out = *MultiplyMatrixWithVector(&r, (CMatrix*)m_matrix, out);
+        auto matrix = m_matrix;
+        *out = *MultiplyMatrixWithVector(&r, (CMatrix*)matrix, out);
         return true;
     }
     return false;
@@ -1337,7 +1338,8 @@ bool CVehicle::GetTowBarPos(CVector* out, bool a1, CVehicle*) {
         out->x = 0.0f;
         out->y = (float)(gModelInfos[m_modelIndex]->m_pColModel->m_vecMin.y - 1.0);
         out->z = 0.0f;
-        *out = *MultiplyMatrixWithVector(&r, (CMatrix*)m_matrix, out);
+        auto matrix = m_matrix;
+        *out = *MultiplyMatrixWithVector(&r, (CMatrix*)matrix, out);
         return true;
     }
     return false;
@@ -1970,7 +1972,7 @@ void CVehicle::GetCollisionFlags(CEntity* a0, bool a1, char* a2, char* a3, char*
         return;
     }
     if (((v->m_physicalFlags >> 24) & 1) && (unsigned char)(char)v->m_typeStatus >> 3 != 0 && (unsigned char)(char)v->m_typeStatus >> 3 != 8 &&
-        e->Func_5426b0()) {
+        e->DoesNotCollideWithFlyers()) {
         *p4 = 1;
         return;
     }
@@ -2725,12 +2727,12 @@ int CVehicle::AddSurfaceParticles(void* point, int slow, int force, bool wet) {
     }
     if (gSurfaceInfos.CreatesWheelDust(((unsigned char*)point)[0x23])) {
         if (!(gWetRoads > 0.0f && RandomFloat(0.0f, 1.01f) > 0.5f))
-            gFx.Func_4a71a0(vehicle, position, force, brightness);
+            gFx.AddWheelDust(vehicle, position, force, brightness);
         return 0;
     }
     if (gSurfaceInfos.CreatesWheelSand(((unsigned char*)point)[0x23])) {
         if (!(gWetRoads > 0.0f && RandomFloat(0.0f, 1.01f) > 0.5f))
-            gFx.Func_4a6dd0(vehicle, position, force, brightness);
+            gFx.AddWheelSand(vehicle, position, force, brightness);
         return 0;
     }
     if (gSurfaceInfos.CreatesWheelSpray(((unsigned char*)point)[0x23]) && gWetRoads > (double)0.4f &&
@@ -3157,15 +3159,21 @@ int CVehicle::Func_71d740(int model) {
     return replaced; // sic: the original has no return value; the eax it leaves is `replaced` (the script 0x6e7 stores it)
 }
 
+// Shape of CPool::IsValidPtr inlined: the separate free-slot return gives the original's `test byte,0x80`
+// and puts the shared `return false` block before the vehicle-type test.
+static inline bool VehiclePoolIsValidPtr_71df70(ObjectPool<CVehiclePoolSlot>* pool, CVehiclePoolSlot* p) {
+    int index = pool->GetIndex(p);
+    if (index < 0 || index >= pool->size)
+        return false;
+    if (pool->flags[index].free)
+        return false;
+    return true;
+}
 // 0x71df70
 bool IsVehiclePointerValid(CVehicle* p) {
-    int i = gVehiclePool->GetIndex((CVehiclePoolSlot*)p);
-    if (i >= 0 && i < gVehiclePool->size && !gVehiclePool->flags[i].free) {
-        if (p->m_nVehicleType == 8 || p->m_pCollisionList.first != 0)
-            return true;
+    if (!VehiclePoolIsValidPtr_71df70(gVehiclePool, (CVehiclePoolSlot*)p))
         return false;
-    }
-    return false;
+    return p->m_nVehicleType == 8 || p->m_pCollisionList.first != 0;
 }
 
 // CVehicle's operator delete: back into the vehicle pool
@@ -3527,22 +3535,16 @@ void CVehicle::DoHeadLightReflectionTwin(CMatrix* matrix) {
 // 0x71bb30
 void CVehicle::DoHeadLightReflection(CMatrix* matrix, unsigned char mode, bool left, bool right) {
     if (mode & 1) {
-        if (left) {
-            if (right)
-                goto twin; // the original shares one Twin call site between both paths (jump to 0x71bb74)
+        if (left && right)
+            DoHeadLightReflectionTwin(matrix);
+        else if (left)
             DoHeadLightReflectionSingle(matrix, false);
-            return;
-        }
-        if (right)
+        else if (right)
             DoHeadLightReflectionSingle(matrix, true);
-        return;
-    }
-    if (this->m_modelIndex == 0x214)
-        goto twin;
-    DoHeadLightReflectionSingle(matrix, true);
-    return;
-twin:
-    DoHeadLightReflectionTwin(matrix);
+    } else if (this->m_modelIndex == 0x214)
+        DoHeadLightReflectionTwin(matrix);
+    else
+        DoHeadLightReflectionSingle(matrix, true);
 }
 
 extern char g_cb92e8;                  // 0xcb92e8
@@ -4754,20 +4756,22 @@ void CVehicle::Func_71dfd0() {
 }
 
 
+// CVehicle::SetRemapTexDictionary (0x70aa10, VehicleRender.cpp), inlined here with index -1 in the original
+static inline void SetRemapTexDictionary_inl(CVehicle* v, int index) {
+    if (index != v->m_nPreviousRemapTxd) {
+        if (index == -1) {
+            v->m_pRemapTexture = 0;
+            RemoveTxdRef_766090(v->m_nPreviousRemapTxd);
+            v->m_nPreviousRemapTxd = -1;
+        }
+        v->m_nRemapTxd = index;
+    }
+}
 // 0x7104a0
 void CVehicle::DeleteRwObject() {
-    unsigned short* idx = (unsigned short*)&this->m_nPreviousRemapTxd;
-    unsigned short id = idx[0];
-    short m1 = -1;
-    if (m1 != (short)id) {
-        this->m_pRemapTexture = 0;
-        RemoveTxdRef_766090((short)id);
-        int r = -1; // sic: the original ORs the (void) result with -1
-        idx[0] = (unsigned short)r;
-        idx[1] = (unsigned short)(m1 | r);
-    }
-    this->RemoveAllUpgrades();
-    ((CEntity*)this)->CEntity::DeleteRwObject();
+    SetRemapTexDictionary_inl(this, -1);
+    RemoveAllUpgrades();
+    CEntity::DeleteRwObject();
 }
 
 // Field offsets follow the original object layout.
@@ -8433,7 +8437,7 @@ void CVehicle::Func_71cd90(char param_2) {
                     if (puVar1 != 0) {
                         delete puVar1;
                     }
-                    uVar4 = Func_6758b0(param_1, iVar6);
+                    uVar4 = ComputeTargetDoorToEnterAsPassenger(param_1, iVar6);
                     Func_676970(uVar3, param_1, uVar4, 0);
                 }
             } else {
@@ -8451,22 +8455,7 @@ template bool ObjectPool<CVehiclePoolSlot>::IsValidPointer(CVehiclePoolSlot*);
 // the vehicle pool slot of a handle (loading a save)
 // 0x71d280 target: ??2CVehicle@@SAPAXIH@Z
 void* CVehicle::operator new(size_t param_1, int param_2) {
-    ObjectPool<CVehiclePoolSlot>* piVar3;
-    int iVar4;
-    int iVar5;
-
-    piVar3 = gVehiclePool;
-    iVar4 = param_2 >> 8;
-    CVehiclePoolSlot* result = piVar3->objects + iVar4;
-    piVar3->flags[iVar4].free = 0;
-    piVar3->flags[iVar4].id = (unsigned char)param_2;
-    iVar5 = 0;
-    piVar3->firstFree = 0;
-    while (!piVar3->flags[iVar5].free) {
-        iVar5 = iVar5 + 1;
-        piVar3->firstFree = iVar5;
-    }
-    return result;
+    return gVehiclePool->NewAt(param_2);
 }
 
 // 0x71d3a0
@@ -8672,7 +8661,7 @@ void CVehicle::Func_71d8c0() {
 }
 
 // 0x71df20
-CVehicle* CVehicle::Func_71df20(unsigned char param_2) {
+CVehicle* CVehicle::ScalarDeletingDestructor(unsigned char param_2) {
     CVehicle* param_1 = this;
     int iVar1;
 

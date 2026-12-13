@@ -71,7 +71,7 @@ void SetClumpPluginInt(void* obj, int v);                         // 0x767200
 extern float gTimeStep;                                                                                              // 0xc0fd50
 CVector* Multiply3x3_MV(CVector* out, CMatrix* m, CVector* v); // 0x5b3260 rotation only
 extern const int g_8ba794;                   // 0x8ba794
-int Func_6758b0(CVehicle* veh, int i); // 0x6758b0 the door of passenger i
+int ComputeTargetDoorToEnterAsPassenger(CVehicle* veh, int i); // 0x6758b0 the door of passenger i
 CPointRoute gRoute_ca64a0_s0; // 0xca64a0
 
 extern const int gGoToTime_8bae04 = 20000;                  // 0x8bae04
@@ -303,7 +303,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             CVehiclePoolSlot* veh = gVehiclePool->GetAtRef(gScriptParams[1].iParam);
             int door = 0;
             if (gScriptParams[3].iParam != -1)
-                door = Func_6758b0((CVehicle*)veh, gScriptParams[3].iParam);
+                door = ComputeTargetDoorToEnterAsPassenger((CVehicle*)veh, gScriptParams[3].iParam);
             CTaskComplexEnterCarAsPassengerTimed* t;
             if (time == -2)
                 t = new CTaskComplexEnterCarAsPassengerTimed((CVehicle*)veh, door, -1, true);

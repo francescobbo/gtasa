@@ -356,7 +356,7 @@ int Func_637710(RwCamera* param_1) {
     return false;
 }
 
-RwImage* LayoutBulkCall_7792a0(); // 0x7792a0
+RwImage* psGrabScreen(RwCamera* camera); // 0x7792a0
 void LayoutBulkCall_7794e0(void* p); // 0x7794e0
 
 // 0x637420
@@ -366,8 +366,8 @@ void Func_637420(void* param_1) {
 }
 
 // 0x637980
-RwImage* Func_637980(void* unused) { // callers pass one argument (cdecl) that 0x7792a0 ignores
-    return LayoutBulkCall_7792a0();
+RwImage* RsGrabScreen(RwCamera* camera) {
+    return psGrabScreen(camera);
 }
 
 // Linked list of records at 0xca3de8 (count at 0xca3dec): frees each record and its +0x1c buffer.

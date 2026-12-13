@@ -71,7 +71,7 @@ void ReleaseMovieObjects();                                       // 0x77a8c0
 void Func_552d70();                                               // 0x552d70
 void InitLoadingScreen(int a);                                    // 0x59cba0
 void Func_59d160(int a);                                          // 0x59d160
-bool Func_5d7580();                                               // 0x5d7580, al
+bool InitialiseGamePipelines();                                               // 0x5d7580, al
 bool Func_5dd290();                                               // 0x5dd290
 void Func_59d2b0(int a);                                          // 0x59d2b0
 void Func_54e920();                                               // 0x54e920
@@ -580,7 +580,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
                         ReleaseMovieObjects();
                         InitLoadingScreen(1);
                         Func_59d160(-1);
-                        if (!Func_5d7580())
+                        if (!InitialiseGamePipelines())
                             gQuitFlag = 1;
                         Func_5dd290();
                         gWinMainState = 6;

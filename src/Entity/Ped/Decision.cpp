@@ -82,8 +82,8 @@ unsigned char g_c97e28[20]; // 0xc97e28 type of each maker
 void CDecision::Reset() {
     for (int i = 0; i < 6; i++) {
         types[i] = -1;
-        *(int*)probs[i] = 0;
-        *(short*)flags[i] = 0;
+        memset(probs[i], 0, sizeof(probs[i]));
+        memset(flags[i], 0, sizeof(flags[i]));
     }
 }
 
@@ -226,8 +226,8 @@ bool __stdcall Func_61c7f0(CPed* ped) {
     return r;
 }
 
-// CDecision::Reset is in this file: the original inlines it into Func_6209c0 (same object), so the caller moved here.
+// CDecision::Reset is in this file: the original inlines it into ClearEventResponse (same object), so the caller moved here.
 // 0x6209c0
-void CDecisionMakers::Func_6209c0(int index, int event) {
+void CDecisionMakers::ClearEventResponse(int index, int event) {
     makers[index].decisions[eventMap[event]].Reset();
 }

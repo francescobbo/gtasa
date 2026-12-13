@@ -35,9 +35,8 @@ int g_945cb4 = -1; // 0x945cb4
 
 // rampage (CDarkel-like; name unproven) state 0x9e21f4, start 0x9e21d0, time limit 0x9e21d8, kills left
 // 0x440ac0
-void Func_440ac0(CVector2D* p0, CVector2D* p1, CVector2D* p2) {
-    p0->x = p1->x - p2->x;
-    p0->y = p1->y - p2->y;
+CVector2D Subtract2D(const CVector2D& a, const CVector2D& b) {
+    return CVector2D(a.x - b.x, a.y - b.y);
 }
 
 // 0x9e21dc, text 0x9e21c0, 0x9e153a: the KILLPA intro

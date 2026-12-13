@@ -102,7 +102,7 @@ void* Func_5f4780(void* object, RwInt32 offset, RwInt32 size);                  
 void* EnvMatPluginFree(void* object, RwInt32 offset, RwInt32 size);                                                  // 0x5f5130
 void* EnvMatCopy(void* dst, const void* src, RwInt32 offset, RwInt32 size);                                                  // 0x5f5190
 RwStream* ReadEnvMat(RwStream* stream, RwInt32 len, void* object, RwInt32 offset, RwInt32 size);                           // 0x5f51f0
-RwStream* Func_5f48a0(RwStream* stream, RwInt32 len, const void* object, RwInt32 offset, RwInt32 size);                                                                  // 0x5f48a0
+RwStream* WriteEnvMapMaterial(RwStream* stream, RwInt32 len, const void* object, RwInt32 offset, RwInt32 size);                                                                  // 0x5f48a0
 RwInt32 Func_5f48e0(const void* object, RwInt32 offset, RwInt32 size);                                                           // 0x5f48e0
 void* Func_5f4910(void* object, RwInt32 offset, RwInt32 size);                                                  // 0x5f4910
 void* EnvAtmPluginFree(void* object, RwInt32 offset, RwInt32 size);                                                  // 0x5f52d0
@@ -828,15 +828,19 @@ void Func_5f4440() {
 
 // Device caps check for the effect: D3DCAPS9 +0x94 > 1, +0x98 >= 2, bits 13 and 24 of +0x90, then
 // bit 9 of +0x38 (TextureOpCaps / blend stages / caps; raw offsets).
-// 0x5f4530 target: ?Func_5f4530@@YAHXZ
-__declspec(noinline) int Func_5f4530() {
+// The three flags sit in a local struct: that keeps them as eagerly computed bytes (setae dl / and bl,1 / and cl,1)
+// tested one after the other, as in the original; plain bool locals fold into bit tests.
+struct VehiclePipeCaps_5f4530 { bool ge2; bool b13; bool b24; };
+// 0x5f4530 target: ?SupportsVehiclePipeline@@YAHXZ
+__declspec(noinline) int SupportsVehiclePipeline() {
     unsigned* c = (unsigned*)RwD3D9GetCaps();
     if ((int)c[0x94 / 4] > 1) {
-        bool ge2 = c[0x98 / 4] >= 2;
+        VehiclePipeCaps_5f4530 k;
+        k.ge2 = c[0x98 / 4] >= 2;
         unsigned v = c[0x90 / 4];
-        unsigned b24 = (v >> 24) & 1;
-        unsigned b13 = (v >> 13) & 1;
-        if (ge2 && b13 && b24)
+        k.b24 = (v >> 24) & 1;
+        k.b13 = (v >> 13) & 1;
+        if (k.ge2 && k.b13 && k.b24)
             return (unsigned char)(c[0x38 / 4] >> 9) & 1;
     }
     return 0;
@@ -1062,7 +1066,7 @@ CustomSpecMapPipeMaterialDataPool::CustomSpecMapPipeMaterialDataPool(int n, cons
 
 RwBool Func_5f3fa0(void* object, RwResEntry* resEntry, RxD3D9AllInOneInstanceCallBack callback);                          // 0x5f3fa0
 void Func_5f5490(RwResEntry* repEntry, void* atomic, unsigned char type, unsigned flags); // 0x5f5490
-int Func_5f4530();                                                                  // 0x5f4530: device supports the effect?
+int SupportsVehiclePipeline();                                                                  // 0x5f4530: device supports the effect?
 
 // pool New (see include/Pool.h)
 // 0x5f4f00 target: ?Flush@?$ObjectPool@UPoolSlot_5f4f00@@@@QAEXXZ
@@ -1103,17 +1107,17 @@ void* EnvMatPluginFree(void* mat, RwInt32 offset, RwInt32) {
 void* EnvMatCopy(void* dst, const void* src, RwInt32 offset, RwInt32 size) {
     void* s = *RWPLUGINOFFSET(void*, src, offset);
     void* d = *RWPLUGINOFFSET(void*, dst, offset);
-    if (s) {
+    if (!s)
+        return dst;
+    if (!d) {
+        d = gEnvMatPool_5f4->New();
+        *RWPLUGINOFFSET(void*, dst, offset) = d;
         if (!d) {
-            d = gEnvMatPool_5f4->New();
-            *RWPLUGINOFFSET(void*, dst, offset) = d;
-            if (!d) {
-                *RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, dst, offset) = &gDefaultEnvMat_5f4;
-                return dst;
-            }
+            *RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, dst, offset) = &gDefaultEnvMat_5f4;
+            return dst;
         }
-        memcpy(d, s, size);
     }
+    memcpy(d, s, size);
     return dst;
 }
 
@@ -1408,7 +1412,7 @@ RxPipeline* CreateEnvMapPipeline() {
 // 0x5f5b90
 int Func_5f5b90() {
     gPipeVehicle_c8fc84 = CreateEnvMapPipeline();
-    if (!gPipeVehicle_c8fc84 || !Func_5f4530())
+    if (!gPipeVehicle_c8fc84 || !SupportsVehiclePipeline())
         return 0;
     memset(&gLight_c8fc10, 0, 0x68);
     gEnvMatPool_5f4 = new CustomEnvMapPipeMaterialDataPool(0x1000, "CustomEnvMapPipeMatDataPool");
@@ -1457,7 +1461,7 @@ int Func_5f5ff0() {
     gPlugin_943ff8 = RpMaterialRegisterPlugin(sizeof(CustomEnvMapPipeMaterialData*), 0x253f2fc, Func_5f4780, EnvMatPluginFree, EnvMatCopy);
     if (gPlugin_943ff8 < 0)
         return 0;
-    if (RpMaterialRegisterPluginStream(0x253f2fc, ReadEnvMat, Func_5f48a0, Func_5f48e0) < 0) {
+    if (RpMaterialRegisterPluginStream(0x253f2fc, ReadEnvMat, WriteEnvMapMaterial, Func_5f48e0) < 0) {
         gPlugin_943ff8 = -1;
         return 0;
     }
@@ -1900,7 +1904,7 @@ int gNumPlantSurfs; // 0xcc5dcc
 void** gGrassTexSets_c90930[4]; // 0xc90930
 void* gGrassAtomics1_c90950[4]; // 0xc90950
 void** gGrassAtomicSets_c90980[4]; // 0xc90980
-void* gGrassShadowTex_c960c4; // 0xc960c4 gras07Si
+static void* gGrassShadowTex_c960c4; // 0xc960c4 gras07Si (file-static: 0x5f9030 loads it before the colour store)
 __declspec(noinline) bool Func_5f6890(int a0, void** a1);  // 0x5f6890
 __declspec(noinline) void Func_5f67a0(float a0, float a1); // 0x5f67a0
 
@@ -2360,9 +2364,9 @@ bool Func_5f8f00(CVector* cam) {
 
 // material callback: colour from *data, texture gras07Si
 // 0x5f9030
-RpMaterial* Func_5f9030(RpMaterial* material, void* data) {
+RpMaterial* SetGrassShadowMaterialCB(RpMaterial* material, void* data) {
     material->color = *(RwRGBA*)data;
-    RpMaterialSetTexture(material, (RwTexture *)gGrassShadowTex_c960c4);
+    RpMaterialSetTexture(material, (RwTexture*)gGrassShadowTex_c960c4);
     return material;
 }
 
@@ -2426,7 +2430,7 @@ bool Func_5f91b0(void** out, const char** names) {
             RpGeometryUnlock(g);
         }
         white = colour;
-        RpGeometryForAllMaterials(a->geometry, Func_5f9030, &white);
+        RpGeometryForAllMaterials(a->geometry, SetGrassShadowMaterialCB, &white);
         RpAtomic* c = RpAtomicClone(a);
         RpClumpDestroy((RpClump *)clump);
         Func_761be0(c, 2);
@@ -2756,7 +2760,7 @@ CustomEnvMapPipeAtomicData* Func_5f5290(RpAtomic* param_1) {
 
 
 // 0x5f46b0
-void Func_5f46b0(RpMaterial* param_1, RwTexture* param_2) {
+void SetSpecularMapTexture(RpMaterial* param_1, RwTexture* param_2) {
     CustomSpecMapPipeMaterialData* s = *RWPLUGINOFFSET(CustomSpecMapPipeMaterialData*, param_1, gPlugin_944000);
     if (s != 0) {
         if (param_2 != 0) {
@@ -2776,16 +2780,16 @@ void Func_5f46b0(RpMaterial* param_1, RwTexture* param_2) {
 }
 
 // 0x5f48a0
-RwStream* Func_5f48a0(RwStream* param_1, RwInt32 param_2, const void* param_3, RwInt32 param_4, RwInt32) {
+RwStream* WriteEnvMapMaterial(RwStream* param_1, RwInt32 param_2, const void* param_3, RwInt32 param_4, RwInt32) {
     float local_1c[6];
     CustomEnvMapPipeMaterialData* p = *RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, param_3, param_4);
-    CustomEnvMapPipeMaterialData* q;
-    if (p)
-        q = p;
-    else
-        q = 0;
-    Func_5f4820(q, local_1c);
-    RwStreamWrite(param_1, local_1c, param_2);
+    if (p) {
+        Func_5f4820(p, local_1c);
+        RwStreamWrite(param_1, local_1c, param_2);
+    } else {
+        Func_5f4820(0, local_1c); // sic: a null source when the material has no data
+        RwStreamWrite(param_1, local_1c, param_2);
+    }
     return param_1;
 }
 
@@ -2817,7 +2821,7 @@ RwStream* Func_5f4950(RwStream* param_1, RwInt32 param_2, const void* param_3, R
 CustomEnvMapPipeMaterialData* DuplicateEnvMat(CustomEnvMapPipeMaterialData** slot); // 0x5f50e0
 
 // 0x5f29a0
-void Func_5f29a0(RpMaterial* param_1, RwTexture* param_2) {
+void SetEnvMapTexture_5f29a0(RpMaterial* param_1, RwTexture* param_2) {
     CustomEnvMapPipeMaterialData* e = DuplicateEnvMat(RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, param_1, gPlugin_943ff8));
     if (e) {
         RwTexture* o = param_2; // the RwTexture
@@ -2834,7 +2838,7 @@ void Func_5f29a0(RpMaterial* param_1, RwTexture* param_2) {
 }
 
 // 0x5f3620
-void Func_5f3620(RpMaterial* param_1, RwTexture* param_2) {
+void SetEnvMapTexture_5f3620(RpMaterial* param_1, RwTexture* param_2) {
     CustomEnvMapPipeMaterialData* dst = DuplicateEnvMat(RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, param_1, gPlugin_943ff8));
     if (dst) {
         if (param_2 == 0 && param_1 != 0) {
@@ -3601,9 +3605,9 @@ void Func_5f5f50(char* material, float shininess) {
 
 
 // 0x5f6800
-void Func_5f6800(RpAtomic* atomic, int data, int val) {
-    g_c8fd20 = (void*)(intptr_t)val;
-    RpGeometryForAllMaterials((RpGeometry *)((intptr_t)atomic->geometry), Func_5f67d0, (void *)&data);
+void SetAtomicMaterialColorAndTexture(RpAtomic* atomic, RwRGBA color, RwTexture* texture) {
+    g_c8fd20 = texture;
+    RpGeometryForAllMaterials(atomic->geometry, Func_5f67d0, &color);
 }
 
 // 0x5f7210, 0x5f7330: Plant/PlantRecords.cpp
@@ -3746,7 +3750,7 @@ void __declspec(naked) Func_5f9060() {
         mov edx, [ecx+0x18]
         lea eax, [ebp+8]
         push eax
-        push offset Func_5f9030
+        push offset SetGrassShadowMaterialCB
         push edx
         call RpGeometryForAllMaterials
         add esp, 0xc
@@ -3757,7 +3761,7 @@ void __declspec(naked) Func_5f9060() {
 
 // 0x5f9170
 // original takes geo in esi (static in an unseen caller's unit), color on the stack
-int Func_5f9170(RpGeometry* geo, unsigned int color) {
+int SetGeometryPrelightColour(RpGeometry* geo, unsigned int color) {
     if ((geo->flags & 8) != 0) {
         RpGeometryLock(geo, 0xfff);
         unsigned int* prelit = (unsigned int*)geo->preLitLum;

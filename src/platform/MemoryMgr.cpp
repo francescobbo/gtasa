@@ -224,17 +224,16 @@ int gPushedValues[16]; // 0xd18a80 pushed values
 int gPushedCount; // 0xd18ac0 pushed count
 
 // 0x7789f0
-void Func_7789f0(int a0) {
-    int n = gPushedCount;
-    gPushedValues[n] = g_d1898c;
-    gPushedCount = n + 1;
+void PushMemoryId(int a0) {
+    gPushedValues[gPushedCount] = g_d1898c;
+    ++gPushedCount;
     g_d1898c = a0;
     gPool_d189a8.m_nMemId = a0;
     gSmallBlockHeap.m_nMemId = a0;
 }
 
 // 0x778bd0
-void Func_778bd0(unsigned size) {
+void AllocateAndTrackMemory(unsigned size) {
     char* q = (char*)gPool_d18a38.Malloc(size);
     int bytes = ((tMemBlockHeader*)q)[-1].size + 0x10;
     int idx = ((tMemBlockHeader*)q)[-1].idx;

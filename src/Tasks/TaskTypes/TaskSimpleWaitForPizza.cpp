@@ -19,21 +19,19 @@ CTask* Emit_CTaskSimpleWaitForPizza_ctor() {
 
 // 0x654ea0 target: ??0CTaskSimpleWaitForPizza@@QAE@XZ
 
-// starts a 2000 ms wait on the first call; field_11 restarts it; done when the time is up
+// starts a 2000 ms wait on the first call; timer.reset restarts it; done when the time is up
 // 0x654ef0
 bool CTaskSimpleWaitForPizza::ProcessPed(CPed* ped) {
     bool r = false;
-    if (!field_10) {
-        field_8 = gTimeMs;
-        field_c = 2000;
-        field_10 = true;
+    if (!timer.set) {
+        timer.Set(gTimeMs, 2000);
     }
-    if (field_10) {
-        if (field_11) {
-            field_8 = gTimeMs;
-            field_11 = r;
+    if (timer.set) {
+        if (timer.reset) {
+            timer.start = gTimeMs;
+            timer.reset = r;
         }
-        r = (unsigned)(field_c + field_8) <= gTimeMs;
+        r = (unsigned)(timer.length + timer.start) <= gTimeMs;
     }
     return r;
 }

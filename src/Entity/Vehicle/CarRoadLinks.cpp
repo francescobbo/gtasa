@@ -156,7 +156,7 @@ float RandomFloat(float lo, float hi);                                          
 int Func_41d940(CVehicle* veh);                                                                        // 0x41d940
 unsigned char Func_41d8f0();                                                                   // 0x41d8f0
 unsigned char Func_41d880();                                                                       // 0x41d880
-unsigned char Func_41d900();                                                                       // 0x41d900
+unsigned char FindPoliceBoatMissionForWantedLevel();                                                                       // 0x41d900
 int RandomRange(int lo, int hi);                                                                   // 0x407320
 float GetFactor(char v);                                                                           // 0x425920
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
@@ -1724,7 +1724,7 @@ float RandomFloat(float lo, float hi);                                          
 int Func_41d940(CVehicle* veh);                                                                        // 0x41d940
 unsigned char Func_41d8f0();                                                                   // 0x41d8f0
 unsigned char Func_41d880();                                                                       // 0x41d880
-unsigned char Func_41d900();                                                                       // 0x41d900
+unsigned char FindPoliceBoatMissionForWantedLevel();                                                                       // 0x41d900
 int RandomRange(int lo, int hi);                                                                   // 0x407320
 float GetFactor(char v);                                                                           // 0x425920
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00

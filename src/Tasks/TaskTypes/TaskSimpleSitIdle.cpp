@@ -13,15 +13,8 @@
 // original vtable is stored and no vtable of ours is emitted. +0x8 a flag (seat anims), +0xc the
 // time, +0x10 the anim, +0x14 start, +0x18 duration, +0x1c started
 // 0x653210
-CTaskSimpleSitIdle::CTaskSimpleSitIdle(int time, bool flag) {
-    m_bSitAfterStep = flag;
-    m_anim = (CAnimBlendAssociation*)(intptr_t)0;
-    m_durationMs = time;
-    field_14 = 0;
-    field_18 = 0;
-    field_1c = 0;
-    field_1d = 0;
-}
+CTaskSimpleSitIdle::CTaskSimpleSitIdle(int time, bool flag)
+    : m_bSitAfterStep(flag), m_durationMs(time), m_anim(0) {}
 
 // 0x653250
 int CTaskSimpleSitIdle::GetTaskType() { return 221; }
@@ -29,9 +22,9 @@ int CTaskSimpleSitIdle::GetTaskType() { return 221; }
 // 0x653270
 void CTaskSimpleSitIdle::RestartTimer(int a0) {
     m_durationMs = a0;
-    field_14 = gTimeMs;
-    field_18 = a0;
-    field_1c = 1;
+    m_Timer.start = gTimeMs;
+    m_Timer.length = a0;
+    m_Timer.set = 1;
 }
 
 // urgent: the anim blended out fast (-1000) and dropped, the look-at ended within 750 ms, true;
@@ -51,9 +44,9 @@ bool CTaskSimpleSitIdle::MakeAbortable(CPed* ped, int prio, CEvent* e) {
         return true;
     }
     t->m_durationMs = -1;
-    t->field_18 = -1;
-    t->field_14 = gTimeMs;
-    t->field_1c = 1; // a byte store (the header has a short at +0x1c)
+    t->m_Timer.length = -1;
+    t->m_Timer.start = gTimeMs;
+    t->m_Timer.set = 1;
     return false;
 }
 
@@ -108,12 +101,12 @@ bool CTaskSimpleSitIdle::ProcessPed(CPed* p) {
             }
         }
     }
-    if (this->field_1c) {
-        if (this->field_1d) {
-            this->field_14 = gTimeMs;
-            this->field_1d = 0;
+    if (this->m_Timer.set) {
+        if (this->m_Timer.reset) {
+            this->m_Timer.start = gTimeMs;
+            this->m_Timer.reset = 0;
         }
-        if ((unsigned)(this->field_18 + this->field_14) <= gTimeMs) {
+        if ((unsigned)(this->m_Timer.length + this->m_Timer.start) <= gTimeMs) {
             if (gIkMgr.Func_635f30(ped))
                 gIkMgr.AbortLookAt(ped, 0x2ee);
             return true;

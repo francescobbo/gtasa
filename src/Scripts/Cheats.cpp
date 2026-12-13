@@ -85,7 +85,7 @@ float Func_429a70_41e(CVehicle* v);
 extern char gUseCarAI[16];
 extern float gTimeStep;
 void Draft_42c2f0(CHeli* veh);
-void Func_424ea0(CVehicle* param_1);
+void SetPlaneHeadingToDestination(CVehicle* param_1);
 void Draft_4312e0(CHeli* veh);
 void Func_42b390(CVehicle* param_1);
 void Func_424610(CVehicle* obj);

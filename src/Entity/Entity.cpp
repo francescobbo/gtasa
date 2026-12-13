@@ -153,12 +153,18 @@ bool CEntity::HasPreRenderEffects() {
 }
 
 // model info flag word +0x12: kind (0x7800) 0x800 or 0x1000, else bit 10
+// The kind test reads the flag word as a signed short and the bit-10 test reads it as an unsigned short
+// bitfield: two types, so the compiler loads the word twice as the original does (one type = one movzx).
+static inline bool IsKind12Signed_5426b0(CBaseModelInfo* mi) {
+    short* w = (short*)&mi->m_nFlags;
+    return (*w & 0x7800) == 0x800 || (*w & 0x7800) == 0x1000;
+}
 // 0x5426b0
-bool CEntity::Func_5426b0() {
+bool CEntity::DoesNotCollideWithFlyers() {
     CBaseModelInfo* mi = gModelInfos[m_modelIndex];
-    if (IsKind12_5426(mi))
+    if (IsKind12Signed_5426b0(mi))
         return true;
-    return (mi->m_nFlags & 0x400) != 0; // Flags12::bit10 (the flag word at +0x12)
+    return ((CBaseModelInfo::Flags12*)&mi->m_nFlags)->bit10; // bDontCollideWithFlyer in gta-reversed
 }
 
 extern float gTimeStep;                            // 0xc0fd50

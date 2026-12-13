@@ -75,6 +75,7 @@ float GetMoveSpeed(int a0) {
         case 2:
         case 3:
         case 5:
+            return 0.0f;
         default:
             return 0.0f;
     }

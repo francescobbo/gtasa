@@ -620,16 +620,8 @@ void CAERadioTrackManager::StopRadio(tVehicleAudioSettings* vehicleSettings, cha
 // 0x4f5470
 void CAERadioTrackManager::SetBassEnhanceOnOff(char v) {
     m_BassEnhance = v;
-    if (m_Mode == RADIO_PLAYING) {
-        float f = m_ActiveSettings.BassGain;
-        char c = m_ActiveSettings.BassSetting;
-        m_RequestedSettings.BassSetting = c;
-        m_RequestedSettings.BassGain = f;
-        if (v)
-            AEAudioHardware.SetBassSetting(c, f);
-        else
-            AEAudioHardware.SetBassSetting(0, f);
-    }
+    if (m_Mode == RADIO_PLAYING)
+        SetBassSetting(m_ActiveSettings.BassSetting, m_ActiveSettings.BassGain); // inlined in the original
 }
 
 // the stream channel's volume: full while playing; while paused only when +3 asks (+5 records the
@@ -780,7 +772,7 @@ char CAERadioTrackManager::ChooseMusicTrackIndex(char station) {
     }
 }
 
-bool Func_75cbf0_4f5(int weather, int a); // 0x75cbf0 is weather type `weather` in the upcoming cycle window
+bool ForecastWeather(int weather, int a); // 0x75cbf0 is weather type `weather` in the upcoming cycle window
 
 // the news story, the station's mission / weather / time-of-day specials, else a random advert
 // 0x4f59f0
@@ -814,11 +806,11 @@ int CAERadioTrackManager::ChooseDJBanterIndex(char station) {
     if (!RandomBool(0.6f) || gCurrArea != 0)
         return r;
     int* t = 0;
-    if (Func_75cbf0_4f5(0x10, 3) || Func_75cbf0_4f5(8, 3)) {
+    if (ForecastWeather(0x10, 3) || ForecastWeather(8, 3)) {
         if (RandomBool(0.5f))
             t = gRadioWeatherBanterTrackRanges1;
-    } else if ((!Func_75cbf0_4f5(0, 3) && !Func_75cbf0_4f5(2, 3) && !Func_75cbf0_4f5(0xd, 3) && !Func_75cbf0_4f5(6, 3) && !Func_75cbf0_4f5(0xb, 3) && !Func_75cbf0_4f5(0x11, 3)) || hour < 8 || hour > 5) {
-        if (Func_75cbf0_4f5(9, 3) && RandomBool(0.5f))
+    } else if ((!ForecastWeather(0, 3) && !ForecastWeather(2, 3) && !ForecastWeather(0xd, 3) && !ForecastWeather(6, 3) && !ForecastWeather(0xb, 3) && !ForecastWeather(0x11, 3)) || hour < 8 || hour > 5) {
+        if (ForecastWeather(9, 3) && RandomBool(0.5f))
             t = gRadioWeatherBanterTrackRanges3;
     } else if (RandomBool(0.5f))
         t = gRadioWeatherBanterTrackRanges2;

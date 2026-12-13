@@ -71,23 +71,19 @@ void Func_464ef0() {
 // appends a position, a float and a value to list A (count 0xabac14)
 // 0x465030
 void AddToListA(const CVector* pos, float r, int v) {
-    gListAPos[gNumListA_abac14].x = pos->x;
-    gListAPos[gNumListA_abac14].y = pos->y;
-    gListAPos[gNumListA_abac14].z = pos->z;
+    gListAPos[gNumListA_abac14] = *pos;
     gListARadius[gNumListA_abac14] = r;
-    gNumListA_abac14++;
-    gListAValue[gNumListA_abac14 - 1] = v;
+    gListAValue[gNumListA_abac14] = v;
+    ++gNumListA_abac14;
 }
 
 // the same for list B (count 0xabac10)
 // 0x465080
 void AddToListB(const CVector* pos, float r, int v) {
-    gListBPos[gNumListB_abac10].x = pos->x;
-    gListBPos[gNumListB_abac10].y = pos->y;
-    gListBPos[gNumListB_abac10].z = pos->z;
+    gListBPos[gNumListB_abac10] = *pos;
     gListBRadius[gNumListB_abac10] = r;
-    gNumListB_abac10++;
-    gListBValue[gNumListB_abac10 - 1] = v;
+    gListBValue[gNumListB_abac10] = v;
+    ++gNumListB_abac10;
 }
 
 // 0x4650d0

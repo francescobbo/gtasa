@@ -163,7 +163,7 @@ void Func_57a690();                        // 0x57a690
 void RemoveAllStreamedModels_40f760();     // 0x40f760
 void Func_5a1eb0();                        // 0x5a1eb0
 void Func_49f480();                        // 0x49f480
-void Func_43cd50();                        // 0x43cd50
+void InitConversations();                        // 0x43cd50
 void Func_43d0e0();                        // 0x43d0e0
 void Func_6254e0();                        // 0x6254e0
 void Func_74f780();                        // 0x74f780
@@ -186,8 +186,8 @@ void Func_5f6750();                        // 0x5f6750
 void Func_705b50();                        // 0x705b50
 void Func_72a5d0();                        // 0x72a5d0
 void InitialiseGarageAudio();              // 0x44a090
-void Func_4a3000();                        // 0x4a3000
-void Func_76d640();                        // 0x76d640
+void ShutdownStuntJumps();                        // 0x4a3000
+void ShutdownWeapons();                        // 0x76d640
 void Func_569200();                        // 0x569200
 void Func_57d250();                        // 0x57d250
 void ShutdownEntryExits_4437b0();          // 0x4437b0
@@ -202,7 +202,7 @@ void FreeUnreferencedTxdSlots();                   // 0x7666a0
 void ShutdownCollision_414960();           // 0x414960
 void Func_720110();                        // 0x720110
 void Func_72b3b0();                        // 0x72b3b0
-void Func_7465f0();                        // 0x7465f0
+void ShutdownShadows();                        // 0x7465f0
 void Func_72f4a0();                        // 0x72f4a0
 void ShutdownSkidmarks();                  // 0x74c920
 void ShutdownWeaponEffects();              // 0x775eb0
@@ -308,7 +308,7 @@ RpGeometry* Func_54c190(RpGeometry* param_1) {
 }
 
 // 0x54c6f0
-void CPtrVec::Func_54c6f0(void** param_2, void* param_3, void* param_4) {
+void CPtrVec::EraseRange(void** param_2, void* param_3, void* param_4) {
     void* result = param_3;
     int _Size;
 
@@ -377,7 +377,7 @@ void Draft_54c3a0() {
     Func_5a1eb0();
     gMenu.Func_5882f0();
     Func_49f480();
-    Func_43cd50();
+    InitConversations();
     Func_43d0e0();
     Func_6254e0();
     Func_74f780();
@@ -473,9 +473,9 @@ bool Draft_54c7c0() {
     Func_72a5d0();
     Func_74f780();
     InitialiseGarageAudio();
-    Func_4a3000();
+    ShutdownStuntJumps();
     Func_734fa0();
-    Func_76d640();
+    ShutdownWeapons();
     Func_6254e0();
     for (CPlayerInfo* pi = gPlayerInfos; (intptr_t)pi < (intptr_t)(gPlayerInfos + 2); pi++) {
         if (pi->m_ped != 0) {
@@ -504,7 +504,7 @@ bool Draft_54c7c0() {
     ShutdownCollision_414960();
     Func_720110();
     Func_72b3b0();
-    Func_7465f0();
+    ShutdownShadows();
     Func_72f4a0();
     ShutdownSkidmarks();
     ShutdownWeaponEffects();

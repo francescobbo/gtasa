@@ -221,7 +221,7 @@ void CheckVersion();                                                    // 0x5d7
 void Func_764a50();                                                     // 0x764a50
 void Func_766560();                                                     // 0x766560
 void Func_768300();                                                     // 0x768300
-void Func_763e50(RwCamera* cam);                                            // 0x763e50: camera destroy
+void DestroyCameraAndRasters(RwCamera* cam);                                            // 0x763e50: camera destroy
 void CameraSize(RwCamera* cam, RwRect* rect, float viewWindow, float aspect); // 0x763d50
 RpWorld* CreateSceneLights(RpWorld* world);                                   // 0x5d7950
 void Func_761260();                                                     // 0x761260
@@ -303,9 +303,13 @@ bool Func_5d7570() { return true; }
 
 // State 5 start: reloads the text, then three init steps; false if one fails (WinMain then quits).
 // 0x5d7580
-bool Func_5d7580() {
+bool InitialiseGamePipelines() {
     gText.Load(false);
-    if (!Func_5f1840() || !Func_5f9690() || !Func_5f3990())
+    if (!Func_5f1840())
+        return false;
+    if (!Func_5f9690())
+        return false;
+    if (!Func_5f3990())
         return false;
     Func_57a5b0();
     return true;
@@ -549,7 +553,7 @@ void LoadHudTextures() {
     AddTxdRef(slot);
     PushCurrentTxd();
     SetCurrentTxd(slot);
-    for (int i = 0; i < 6; i++)
+    for (unsigned short i = 0; i < 6; i++) // a narrow counter: the original counts down from 6 beside the two pointers
         gFistSprite[i].Func_7569f0(gHudSpriteNames[i].name, gHudSpriteNames[i].mask);
     PopCurrentTxd();
     Func_5948e0();
@@ -1945,11 +1949,11 @@ bool Func_5dac70() {
         cam->frameBuffer = RwRasterCreate(w, h, 0, 2);
         cam->zBuffer = RwRasterCreate(w, h, 0, 1);
         if (!cam->object.object.parent || !cam->frameBuffer || !*(void**)cam->frameBuffer || !cam->zBuffer || !*(void**)cam->zBuffer) {
-            Func_763e50(cam);
+            DestroyCameraAndRasters(cam);
             cam = 0;
         }
     } else {
-        Func_763e50(cam);
+        DestroyCameraAndRasters(cam);
         cam = 0;
     }
     gRwCamera = cam;
@@ -1965,7 +1969,7 @@ bool Func_5dac70() {
     box.inf.z = box.inf.y = box.inf.x = -10000.0f;
     gWorld = RpWorldCreate(&box);
     if (!gWorld) {
-        Func_763e50(gRwCamera);
+        DestroyCameraAndRasters(gRwCamera);
         gRwCamera = 0;
         return false;
     }
@@ -2033,7 +2037,7 @@ void CHandlingMgr::Func_5daeb0() {
             unsigned char k = 0;
             for (char* tok = strtok(line, delim); tok; tok = strtok(0, delim), k++) {
                 if (k == 1) {
-                    int i = mgr->Func_6f8470(tok, gVehicleNames, 0xe, 0xd2);
+                    int i = mgr->FindHandlingNameIndex(tok, gVehicleNames, 0xe, 0xd2);
                     bike = &self->m_aBikeHandling[i - 162];
                     bike->m_nVehicleId = i;
                 } else if (k >= 2 && k <= 16) {
@@ -2063,7 +2067,7 @@ void CHandlingMgr::Func_5daeb0() {
             unsigned char k = 0;
             for (char* tok = strtok(line, delim); tok; tok = strtok(0, delim), k++) {
                 if (k == 1) {
-                    int i = mgr->Func_6f8470(tok, gVehicleNames, 0xe, 0xd2);
+                    int i = mgr->FindHandlingNameIndex(tok, gVehicleNames, 0xe, 0xd2);
                     fly = &self->m_aFlyingHandling[i - 186];
                     fly->m_nVehicleId = i;
                 } else if (k >= 2 && k <= 22) {
@@ -2097,7 +2101,7 @@ void CHandlingMgr::Func_5daeb0() {
             unsigned char k = 0;
             for (char* tok = strtok(line, delim); tok; tok = strtok(0, delim), k++) {
                 if (k == 1) {
-                    int i = mgr->Func_6f8470(tok, gVehicleNames, 0xe, 0xd2);
+                    int i = mgr->FindHandlingNameIndex(tok, gVehicleNames, 0xe, 0xd2);
                     boat = mgr->Func_6f8920(i);
                     boat->m_nVehicleId = i;
                 } else if (k >= 2 && k <= 15) {
@@ -2149,7 +2153,7 @@ void CHandlingMgr::Func_5daeb0() {
             for (char* tok = strtok(line, delim); tok; tok = strtok(0, delim), k++) {
                 switch (k) {
                     case 0: {
-                        int i = mgr->Func_6f8470(tok, gVehicleNames, 0xe, 0xd2);
+                        int i = mgr->FindHandlingNameIndex(tok, gVehicleNames, 0xe, 0xd2);
                         car = &m_aVehicleHandling[i];
                         car->m_nVehicleId = i;
                         break;
@@ -2541,7 +2545,7 @@ void Func_5603b0(); // 0x5603b0
 void Func_54cf20(); // 0x54cf20
 void InitAtStartOfGame(); // 0x443e60
 void Func_446780(); // 0x446780
-void Func_43cd50(); // 0x43cd50
+void InitConversations(); // 0x43cd50
 void Func_43d0e0(); // 0x43d0e0
 void Func_5687e0(); // 0x5687e0
 void Func_568ca0(); // 0x568ca0
@@ -2558,7 +2562,7 @@ void Func_4a2d80(); // 0x4a2d80
 void Func_49f480(); // 0x49f480
 void Func_586200(); // 0x586200
 void Func_57abf0(); // 0x57abf0
-void Func_6cc7e0(); // 0x6cc7e0
+void InitMessages(); // 0x6cc7e0
 void Func_45dbd0(); // 0x45dbd0
 void Func_464ef0(); // 0x464ef0
 void Func_57c3d0(); // 0x57c3d0
@@ -2576,8 +2580,8 @@ void Func_5dc450();             // 0x5dc450
 void Func_43a850();             // 0x43a850
 void Func_764d40(char on); // 0x764d40
 bool Func_5f9900();                          // 0x5f9900
-bool Func_732ea0();                          // 0x732ea0
-void Func_6cc7a0(bool keep); // 0x6cc7a0
+bool InitRoadSignFont();                          // 0x732ea0
+void ClearPrintsAndBriefs(bool keep); // 0x6cc7a0
 void CreateEmptyTxd(int slot);               // 0x765fe0
 char g_bffbbc_5dd[32]; // 0xbffbbc level list file name (32 bytes: next global g_bffbdc at +0x20, original ref at +0x1c)
 extern int g_bffbdc;                     // 0xbffbdc
@@ -2658,10 +2662,10 @@ bool Func_5dd000(const char* dat) {
     SetCurrentTxd(g_bffbb8);
     InitAtStartOfGame();
     Func_446780();
-    Func_43cd50();
+    InitConversations();
     Func_43d0e0();
     Func_5687e0();
-    if (!Func_5f9900() || !Func_732ea0())
+    if (!Func_5f9900() || !InitRoadSignFont())
         return false;
     Func_568ca0();
     Func_541b50();
@@ -2677,8 +2681,8 @@ bool Func_5dd000(const char* dat) {
     Func_49f480();
     Func_586200();
     Func_57abf0();
-    Func_6cc7e0();
-    Func_6cc7a0(0);
+    InitMessages();
+    ClearPrintsAndBriefs(0);
     Func_45dbd0();
     Func_464ef0();
     Func_57c3d0();
@@ -2863,7 +2867,7 @@ RwCamera* Func_5d78c0(unsigned int param_1, unsigned int param_2, int param_3) {
             return pvVar1;
         }
     }
-    Func_763e50(pvVar1);
+    DestroyCameraAndRasters(pvVar1);
     return 0;
 }
 

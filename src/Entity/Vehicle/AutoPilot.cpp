@@ -176,14 +176,11 @@ float RandomFloat(float lo, float hi) {
 void CVehicle::Func_41cc80(float v) { m_steerAngle = v; }
 
 // 0x41cc90
-void CVehicle::Func_41cc90(char param_2) {
-    if ((this->m_vehicleLowerFlagBytes[1] & 2) == 0) {
-        this->m_vehicleFlagBytes[0] =
-            this->m_vehicleFlagBytes[0] ^ (param_2 << 4 ^ this->m_vehicleFlagBytes[0]) & 0x10;
-        return;
-    }
-    this->m_vehicleFlagBytes[0] = this->m_vehicleFlagBytes[0] & 0xef;
-    return;
+void CVehicle::SetEngineOn(char on) {
+    if (!(m_vehicleLowerFlagBytes[1] & 2))
+        m_bEngineOn = on;
+    else
+        m_bEngineOn = 0;
 }
 
 // the int at +0x2c of the object behind the ped's +0x480 pointer (the player's wanted level; reads address

@@ -141,16 +141,17 @@ CHandlingMgr gHandlingMgr; // 0xcaca10
 
 // index of `word` in a table of `count` fixed-width names (count if absent)
 // 0x6f8470
-int CHandlingMgr::Func_6f8470(const char* word, const char* names, int len, int count) {
+int CHandlingMgr::FindHandlingNameIndex(const char* word, const char* names, int len, int count) {
     char buf[20];
     int i = 0;
     do {
         int n = strlen(names);
         strncpy(buf, names, n);
-        if (!strncmp(word, buf, n))
+        if (strncmp(word, buf, n)) {
+            names += len;
+            i++;
+        } else
             return i;
-        names += len;
-        i++;
     } while (i < count);
     return count;
 }
@@ -275,15 +276,14 @@ tBoatHandlingData* CHandlingMgr::Func_6f8920(int index) {
 }
 
 // 0x6f8990
-void CAutomobile::Func_6f8990(float angle) {
-    CMatrix* m = this->m_matrix;
+void CAutomobile::SetAircraftHeading(float angle) {
+    CMatrix* m = m_matrix;
+    // No locals: the repeated sinf / cosf are merged by the compiler (needed to match).
     m->right.x = sinf(angle);
-    float c = m->right.x;
-    angle = cosf(angle);
-    m->right.y = -angle;
+    m->right.y = -cosf(angle);
     m->right.z = 0.0f;
-    m->up.x = angle;
-    m->up.y = c;
+    m->up.x = cosf(angle);
+    m->up.y = sinf(angle);
     m->up.z = 0.0f;
     m->at.x = 0.0f;
     m->at.y = 0.0f;

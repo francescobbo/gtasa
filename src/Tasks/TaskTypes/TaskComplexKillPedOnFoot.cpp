@@ -515,21 +515,13 @@ CTaskComplexKillPedOnFootStealth::CTaskComplexKillPedOnFootStealth(CPed* target)
 // 0x640e90 target: ??1CTaskComplexKillPedOnFootStealth@@UAE@XZ
 
 // 0x640ef0
-CTaskComplexKillPedOnFootMelee::CTaskComplexKillPedOnFootMelee(CPed* target) {
-    m_target = target;
-    m_targetPos.x = 0.0f;
-    m_targetPos.y = 0.0f;
-    m_targetPos.z = 0.0f;
-    m_arriveRange = 0.0f;
-    m_attackRange = 0.0f;
-    m_attackAngle = 0.0f;
-    m_attackPointIndex = -1;
-    m_pauseTimer = -1;
+CTaskComplexKillPedOnFootMelee::CTaskComplexKillPedOnFootMelee(CPed* target)
+    : m_target(target), m_targetPos(0.0f, 0.0f, 0.0f), m_arriveRange(0.0f), m_attackRange(0.0f), m_attackAngle(0.0f), m_attackPointIndex(-1), m_pauseTimer(-1) {
     field_2c = 0;
     field_30 = 0;
     m_bNewTarget = 0;
-    if (target)
-        target->RegisterReference((CEntity**)&m_target);
+    if (m_target)
+        m_target->RegisterReference((CEntity**)&m_target);
 }
 
 // 0x640fe0

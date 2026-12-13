@@ -7,30 +7,29 @@
 int FileRead(FILE* f, void* buf, int size); // 0x5488f0
 
 // 0x6cce50
-bool CKeyArray::Load(unsigned size, FILE* f, int* offset, int skipRead) {
+bool CKeyArray::Load(unsigned size, FILE* f, int* offset, bool skipRead) {
     m_size = size / 8;
-    unsigned char* bytes = new unsigned char[(size / 8) * 8];
-    m_data = (Key*)bytes;
+    m_data = new Key[size / 8];
+    unsigned char b;
+    int r; // sic: not set when skipRead is true
     for (unsigned i = 0; i < size; i++) {
-        unsigned char b;
-        int r = skipRead;
         if (!skipRead)
             r = FileRead(f, &b, 1);
         if (r != 1)
             return false;
-        bytes[i] = b;
+        ((unsigned char*)m_data)[i] = b;
         (*offset)++;
     }
     return true;
 }
 
 // 0x6ccf90
-bool CData::Load(unsigned size, FILE* f, int* offset, int skipRead) {
+bool CData::Load(unsigned size, FILE* f, int* offset, bool skipRead) {
     m_size = size;
     m_data = new char[size];
+    unsigned char b;
+    int r; // sic: not set when skipRead is true
     for (unsigned i = 0; i < size; i++) {
-        unsigned char b;
-        int r = skipRead;
         if (!skipRead)
             r = FileRead(f, &b, 1);
         if (r != 1)

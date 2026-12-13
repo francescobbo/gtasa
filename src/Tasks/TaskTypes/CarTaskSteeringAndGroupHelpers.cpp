@@ -88,9 +88,10 @@ float* CVehicleAnimGroup::Func_66a4b0(int a0, float* p1, float* p2) {
 CVector Func_66a500(int group, int index) { return gVehicleAnimGroups[group].GetEntryPoint_71e460(index); }
 
 // 0x66a530
-void Func_66a530(int group, int i, float* a, float* b) {
-    *a = gVehicleAnimGroups[group].field_20[i];
-    *b = gVehicleAnimGroups[group].field_30[i];
+void GetVehicleAnimTimings(int group, int i, float* start, float* end) {
+    CVehicleAnimGroup& anim = gVehicleAnimGroups[group];
+    *start = anim.field_20[i];
+    *end = anim.field_30[i];
 }
 
 // 0x66a560

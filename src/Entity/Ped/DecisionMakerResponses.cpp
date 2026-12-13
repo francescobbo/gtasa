@@ -71,8 +71,8 @@ extern int gScanIntervalMs; // 0x94571c scan interval (ms)
 CDecision::CDecision() {
     for (int i = 0; i < 6; i++) {
         types[i] = -1;
-        *(int*)probs[i] = 0;
-        *(short*)flags[i] = 0;
+        memset(probs[i], 0, sizeof(probs[i]));
+        memset(flags[i], 0, sizeof(flags[i]));
     }
 }
 

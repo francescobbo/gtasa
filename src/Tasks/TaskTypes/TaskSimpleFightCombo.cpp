@@ -81,23 +81,19 @@ CTaskSimpleFight::~CTaskSimpleFight() {
 }
 
 // 0x63bc20
-bool CTaskSimpleDuck::IsTaskInUseByOtherTasks() {
-    if ((((this->field_1c == 0.0) && (this->field_20 == 0.0)) &&
-         (this->m_DuckAnim != 0)) &&
-        ((1.0 <= this->m_DuckAnim->blendAmount && (this->field_18[1] == '\0')) && (this->m_ShotWhizzingCounter < 1))) {
+int CTaskSimpleDuck::IsTaskInUseByOtherTasks() {
+    if (field_1c == 0.0f && field_20 == 0.0f && m_DuckAnim &&
+        !(m_DuckAnim->blendAmount < 1.0f) && !field_18[1] && m_ShotWhizzingCounter <= 0)
         return 0;
-    }
     return 1;
 }
 
 // 0x63bc70
-bool CTaskSimpleDuck::StopFireGun() {
-    if ((((this->field_1c == 0.0) && (this->m_DuckAnim != 0)) &&
-         (1.0 <= this->m_DuckAnim->blendAmount)) &&
-        (this->field_18[1] == '\0' && (this->m_ShotWhizzingCounter < 1))) {
-        return 0;
-    }
-    return 1;
+int CTaskSimpleDuck::StopFireGun() {
+    if (field_1c == 0.0f && m_DuckAnim && !(m_DuckAnim->blendAmount < 1.0f) &&
+        !field_18[1] && m_ShotWhizzingCounter <= 0)
+        return false;
+    return true;
 }
 
 
@@ -216,8 +212,7 @@ long double CTaskSimpleFight::Func_63bfa0(CPed* param_2) {
 
 
 // 0x63be20
-// Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CTaskSimpleFight::Func_63be20(CEntity* target, char mode) {
+bool CTaskSimpleFight::ControlFight(CEntity* target, char mode) {
     CEntity* old = this->m_pTargetEntity;
     this->field_9 = 1;
     if (target != old) {
@@ -229,9 +224,10 @@ void CTaskSimpleFight::Func_63be20(CEntity* target, char mode) {
             target->RegisterReference((CEntity**)&this->m_pTargetEntity);
         }
     }
-    if (this->field_26 < mode) {
+    if (mode > this->field_26) {
         this->field_26 = mode;
     }
+    return true;
 }
 
 // Draft callees (one declaration per address; signatures are Ghidra's, not verified).

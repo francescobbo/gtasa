@@ -39,9 +39,9 @@ void* CFxMemoryPool::GetMem(int size, int align) {
     int rem = (unsigned)m_used % (unsigned)align;
     if (rem > 0)
         m_used = m_used - rem + align;
-    int at = m_used;
-    m_used = at + size;
-    return m_data + at;
+    char* p = &m_data[m_used];
+    m_used += size;
+    return p;
 }
 
 // 0x4b1310

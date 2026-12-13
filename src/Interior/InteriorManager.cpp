@@ -530,11 +530,16 @@ bool InteriorManager_c::GetBoundingBox(CEntity* e, CVector* corners) {
 
 // 0x5ae050
 bool InteriorManager_c::AreAnimsLoaded(int a) {
-    int idx = a;
-    if (a == 0) idx = CAnimManager::GetAnimationBlockIndex("int_house");
-    else if (a == 1) idx = CAnimManager::GetAnimationBlockIndex("int_shop");
-    else if (a == 2) idx = CAnimManager::GetAnimationBlockIndex("int_office");
-    return gAnimBlocks[idx].isLoaded == 1;
+    int idx; // sic: not set for other group types; it lands in the argument's stack slot, so the type indexes the blocks
+    if (a == 0)
+        idx = CAnimManager::GetAnimationBlockIndex("int_house");
+    else if (a == 1)
+        idx = CAnimManager::GetAnimationBlockIndex("int_shop");
+    else if (a == 2)
+        idx = CAnimManager::GetAnimationBlockIndex("int_office");
+    if (gAnimBlocks[idx].isLoaded == 1)
+        return true;
+    return false;
 }
 
 #pragma auto_inline(off) // the original's atexit function jumps to the destructor

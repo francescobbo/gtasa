@@ -161,7 +161,7 @@ int Func_5fa680();                                                              
 void Func_5fac50();                        // 0x5fac50
 void Func_624350();                        // 0x624350
 void Func_638000();                        // 0x638000
-void Func_6cc7e0();                        // 0x6cc7e0
+void InitMessages();                        // 0x6cc7e0
 void Func_6f45e0();                        // 0x6f45e0
 void Func_6f52c0();                        // 0x6f52c0
 int Func_6f8e10();                                                                                                                                                           // 0x6f8e10
@@ -206,7 +206,7 @@ void Draft_54ba50() {
     Func_75cad0();
     Func_638000();
     Func_57abf0();
-    Func_6cc7e0();
+    InitMessages();
     Func_464ef0();
     Func_740290();
     g_c100bb = 0;

@@ -308,7 +308,7 @@ int gIntStats_c0c228[0xdf]; // 0xc0c228
 extern float g_9e263c;                   // 0x9e263c
 extern unsigned char gPlayerIndex;            // 0xc100bc
 int Func_4a3220();                            // 0x4a3220
-unsigned char Func_56fd00(float* p, float v); // 0x56fd00
+unsigned char UpdateIfChangeExceeds40(float* p, float v); // 0x56fd00
 extern int gIntStats_c0c228[0xdf];                         // 0xc0c228
 extern int gStatsB[32];                             // 0xc0c0b8 (to 0xc0c138)
 extern char gStatsC[8];                             // 0xc0bc28 (a mission pack name, or empty)
@@ -571,13 +571,13 @@ unsigned int gBranchDraft_c0c730; // 0xc0c730
 unsigned int gBranchDraft_c0c738; // 0xc0c738
 unsigned int gBranchDraft_c0c73c; // 0xc0c73c
 int CGameLogic_IsCoopGameGoingOn();                             // 0x444000
-int Func_777250(int);                                           // 0x777250
+int GetSkillStatIndex(int);                                           // 0x777250
 void ClearScanCodes();                                                     // 0x57c660
 CVector* MultiplyMatrixWithVector(CVector* p0, CMatrix* p1, CVector* p2);               // 0x5b3320
 char* GxtToAnsi(const char* text, unsigned char skip);                            // 0x6cd190
 bool IsMetric();                                                           // 0x54d740
 bool Func_54d720();                                                         // 0x54d720
-void Func_735cb0(char* dst, const char* src);                               // 0x735cb0
+char* CopyGxtString(char* dst, const char* src);                               // 0x735cb0
 void UpperGxtStr(char* dst);                                               // 0x736ab0
 void GxtStrcpy(const char* src, char* dst);                               // 0x735c40
 extern CAudioEngine AudioEngine;                                                // 0x93c998
@@ -1323,12 +1323,12 @@ void Func_572640(int reset) {
     g_c0c5a8[64] = v;
     CheckStatMessages_56fed0();
     if (g_940838 < v || g_94083c < 2.0f) {
-        if (g_94083c != -99.0f && g_940838 != -99.0f && (Func_56fd00(&g_940838, v) || g_94083c < 2.0f))
+        if (g_94083c != -99.0f && g_940838 != -99.0f && (UpdateIfChangeExceeds40(&g_940838, v) || g_94083c < 2.0f))
             DisplayStatUpdate(1, 0x40, v);
         if (g_94083c > v)
             g_940838 = v;
     } else {
-        if (g_94083c != -99.0f && g_940838 != -99.0f && (Func_56fd00(&g_940838, v) || v < 2.0f))
+        if (g_94083c != -99.0f && g_940838 != -99.0f && (UpdateIfChangeExceeds40(&g_940838, v) || v < 2.0f))
             DisplayStatUpdate(0, 0x40, v);
         if (g_94083c < v)
             g_940838 = v;
@@ -1681,18 +1681,17 @@ void Func_56fe90(char param_1) {
 
 
 // 0x56fd00
-unsigned char Func_56fd00(float* param_1, float param_2) {
-    // *p +/- 0x8a1bc8 (double) against v; clamps *p to v, returns 1 when it did
-    unsigned char r = 0;
-    if (param_2 > *param_1 + 40.0) {
-        *param_1 = param_2;
-        return 1;
+unsigned char UpdateIfChangeExceeds40(float* previous, float current) {
+    // The two branches differ in statement order so MSVC does not merge them into one tail (needed to match).
+    unsigned char changed = 0;
+    if (current > *previous + 40.0) {
+        *previous = current;
+        changed = 1;
+    } else if (*previous - 40.0 > current) {
+        changed = 1;
+        *previous = current;
     }
-    if (*param_1 - 40.0 > param_2) {
-        *param_1 = param_2;
-        return 1;
-    }
-    return r;
+    return changed;
 }
 
 
@@ -1833,7 +1832,7 @@ void Func_573cb0(unsigned int param_1) {
     int iVar1;
     int iVar4;
 
-    uVar3 = Func_777250((int)param_1);
+    uVar3 = GetSkillStatIndex((int)param_1);
     iVar1 = uVar3 - 0x45;
     unsigned short us = (unsigned short)uVar3;
     if (us < 0x52) {
@@ -1998,7 +1997,7 @@ void Func_56f920(const char* key, void* val1, int type, void* val2, int isTime) 
             }
         }
     }
-    Func_735cb0(gGxtBuf, gText.Get(key));
+    CopyGxtString(gGxtBuf, gText.Get(key));
     UpperGxtStr(gGxtBuf);
     GxtStrcpy(gStatValBuf_bfe850, gGxtBuf2);
 }
@@ -2204,7 +2203,7 @@ int FormatStatLine(int targetIndex, unsigned char category) {
                 const char* key = (stunt >= 1 && stunt <= 8) ? kStunts[stunt] : kStunts[0];
                 if (row == targetIndex) {
                     gGxtBuf[0] = 0;
-                    Func_735cb0(gGxtBuf2, gText.Get(key));
+                    CopyGxtString(gGxtBuf2, gText.Get(key));
                     return 0;
                 }
                 row++;
@@ -2352,7 +2351,7 @@ int FormatStatLine(int targetIndex, unsigned char category) {
                         char key[16];
                         sprintf(key, "ST_GNG%d", best - 7);
                         gGxtBuf[0] = 0;
-                        Func_735cb0(gGxtBuf2, gText.Get(key));
+                        CopyGxtString(gGxtBuf2, gText.Get(key));
                         return 0;
                     }
                     row++;
@@ -2390,7 +2389,7 @@ int FormatStatLine(int targetIndex, unsigned char category) {
                     AudioEngine.GetRadioStationNameKey(rIdx, rbuf);
                     if (row == targetIndex) {
                         gGxtBuf[0] = 0;
-                        Func_735cb0(gGxtBuf2, gText.Get(rbuf));
+                        CopyGxtString(gGxtBuf2, gText.Get(rbuf));
                         return 0;
                     }
                     row++;
@@ -2419,7 +2418,7 @@ int FormatStatLine(int targetIndex, unsigned char category) {
                     sprintf(gStatNameBuf, "STWE0%d", w & 0xff);
                 if (row == targetIndex) {
                     gGxtBuf[0] = 0;
-                    Func_735cb0(gGxtBuf2, gText.Get(gStatNameBuf));
+                    CopyGxtString(gGxtBuf2, gText.Get(gStatNameBuf));
                     return 0;
                 }
                 row++;
@@ -2436,8 +2435,8 @@ int FormatStatLine(int targetIndex, unsigned char category) {
                     char lvl = ((CPed*)FindPlayerPed(-1))->GetWeaponSkill(w + 0x15);
                     const char* sk = (lvl == 1) ? "WS_STD" : (lvl == 2 ? "WS_PRO" : "WS_POOR");
                     if (row == targetIndex) {
-                        Func_735cb0(gGxtBuf, gText.Get(gStatNameBuf));
-                        Func_735cb0(gGxtBuf2, gText.Get(sk));
+                        CopyGxtString(gGxtBuf, gText.Get(gStatNameBuf));
+                        CopyGxtString(gGxtBuf2, gText.Get(sk));
                         return 0;
                     }
                     row++;
@@ -2474,7 +2473,7 @@ int FormatStatLine(int targetIndex, unsigned char category) {
                     else if (h < 101 && m < 0) key = "ST_PR18";
                     if (row == targetIndex) {
                         gGxtBuf[0] = 0;
-                        Func_735cb0(gGxtBuf2, gText.Get(key));
+                        CopyGxtString(gGxtBuf2, gText.Get(key));
                         return 0;
                     }
                     row++;
@@ -2490,8 +2489,8 @@ int FormatStatLine(int targetIndex, unsigned char category) {
                     sprintf(gStatValBuf_bfe850, "ST_GNG%d", gIdx);
                     sprintf(gStatNameBuf, "ST_LAB%d", sid - 0x14b);
                     if (row == targetIndex) {
-                        Func_735cb0(gGxtBuf, gText.Get(gStatNameBuf));
-                        Func_735cb0(gGxtBuf2, gText.Get(gStatValBuf_bfe850));
+                        CopyGxtString(gGxtBuf, gText.Get(gStatNameBuf));
+                        CopyGxtString(gGxtBuf2, gText.Get(gStatValBuf_bfe850));
                         return 0;
                     }
                     row++;
@@ -2499,7 +2498,7 @@ int FormatStatLine(int targetIndex, unsigned char category) {
                     GxtStrcpy(gStatNameBuf, gGxtBuf2);
                     if (row == targetIndex) {
                         gGxtBuf[0] = 0;
-                        Func_735cb0(gGxtBuf2, gGxtBuf2);
+                        CopyGxtString(gGxtBuf2, gGxtBuf2);
                         return 0;
                     }
                     row++;

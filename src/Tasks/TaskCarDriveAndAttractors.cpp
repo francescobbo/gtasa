@@ -108,18 +108,18 @@ int CEventLeaderExitedCarAsDriver::GetEventPriority() { return 47; }
 
 
 // 0x4c14a0
-char CSeekEntityFlagTest_4c12b0::Func_4c14a0(int a0) { return (a0 & field_a) != 0; }
+char CAnimBlendStaticAssociation::IsFlagSet(unsigned flag) { return (flag & flags) != 0; }
 
 
 // 0x4c14e0
-void CEventHandlerSetters_4c12b0::Func_4c14e0(float a0) { field_18 = a0; }
+void CAnimBlendAssociation::SetBlendAmount(float amount) { blendAmount = amount; }
 
 
 // 0x4c1510
-void CEventHandlerSetters_4c12b0::Func_4c1510(int a0, int a1, char a2) {
-    field_10 = a0;
-    field_14 = a1;
-    field_d = a2;
+void CTaskSimpleBeHit::AnimAdded(int animId, int animGroup, bool added) {
+    anim_id = animId;
+    m_nAnimGroup = animGroup;
+    m_bAnimAdded = added;
 }
 
 // 0x4c1560
@@ -150,9 +150,7 @@ void CPedIntelligence::Func_4c1610(bool onlyScript) { GetEventGroup()->RemoveInv
 // 0x4c1670
 bool CTaskSimpleStandStill::MakeAbortable(CPed* p0, int a1, CEvent* p2) {
     if (!a1) {
-        start_time = gTimeMs;
-        field_10 = -1;
-        field_14 = 1;
+        timer.Set(gTimeMs, -1);
     }
     return true;
 }
@@ -277,7 +275,13 @@ void CEventHistory::ClearCurrent_4c1ca0() {
 
 
 // 0x4c1cf0
-CEvent* CEventHistory::GetCurrentEvent() { return temp ? temp : current; }
+CEvent* CEventHistory::GetCurrentEvent() {
+    if (temp)
+        return temp;
+    if (current)
+        return current;
+    return 0;
+}
 
 
 // 0x4c1d00
@@ -286,8 +290,11 @@ CEvent* CEventHistory::GetStoredEvent() { return stored; }
 
 // 0x4c1d10
 int CEventHandler::GetCurrentEventType() {
-    CEvent* event = history.temp ? history.temp : history.current;
-    return event ? event->GetEventType() : -1;
+    int type = -1;
+    CEvent* event = history.GetCurrentEvent();
+    if (event)
+        type = event->GetEventType();
+    return type;
 }
 
 

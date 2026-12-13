@@ -81,7 +81,7 @@ float Func_429a70_41e(CVehicle* v);
 extern char gUseCarAI[16];
 extern float gTimeStep;
 void Draft_42c2f0(CHeli* veh);
-void Func_424ea0(CVehicle* param_1);
+void SetPlaneHeadingToDestination(CVehicle* param_1);
 void Draft_4312e0(CHeli* veh);
 void Func_42b390(CVehicle* param_1);
 void Func_424610(CVehicle* obj);
@@ -169,12 +169,7 @@ void CConversationNode::ClearRecursively() {
         gConversationNodes[yes].ClearRecursively();
     if (no >= 0)
         gConversationNodes[no].ClearRecursively();
-    name[0] = 0;
-    no = -1;
-    yes = -1;
-    yesSpeech = 0;
-    noSpeech = 0;
-    speech = 0;
+    Clear();
 }
 
 // 0x43cd00
@@ -190,22 +185,12 @@ void CConversationForPed::Clear(bool dontClearNodes) {
 
 // clears two record tables (ids -1, the rest 0)
 // 0x43cd50
-void Func_43cd50() {
-    for (int i = 0; i < 14; i++) {
-        gConversations[i].firstNode = -1;
-        gConversations[i].currentNode = -1;
-        gConversations[i].ped = 0;
-        gConversations[i].lastTimeClose = 0;
-        gConversations[i].lastChange = 0;
-    }
-    for (int i = 0; i < 50; i++) {
-        gConversationNodes[i].name[0] = 0;
-        gConversationNodes[i].no = -1;
-        gConversationNodes[i].yes = -1;
-        gConversationNodes[i].yesSpeech = 0;
-        gConversationNodes[i].noSpeech = 0;
-        gConversationNodes[i].speech = 0;
-    }
+void InitConversations() {
+    int i;
+    for (i = 0; i < 14; i++)
+        gConversations[i].Clear(true);
+    for (i = 0; i < 50; i++)
+        gConversationNodes[i].Clear();
     gSettingUpConversation = 0;
     g_9e0cd4 = 0;
 }
@@ -490,7 +475,7 @@ static bool PickLine_43d(CPed* ped, CPed* player, short* line) {
                 v = (int)(Func_56f540(0x19) + (seed & 0x1ff) - 256.0);
             else {
                 char** d = (*(char***)&((CPed*)FindPlayerPed(-1))->m_playerData);
-                if (!((CClothes*)d[1])->Func_5bb710())
+                if (!((CClothes*)d[1])->HasVisibleTattoo())
                     return false;
                 v = RandomRange(0, 1000);
             }

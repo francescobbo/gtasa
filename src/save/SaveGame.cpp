@@ -488,7 +488,7 @@ bool Func_5ef9e0();
 bool Func_5f1150();
 bool Func_5efa60();
 bool Func_5f1250();
-bool Func_5f1290();
+bool SaveStuntJumps();
 bool Func_5f16e0();
 bool Func_5efb60();
 bool Func_5effe0();
@@ -563,7 +563,7 @@ bool Func_5ece00(int) { // the argument is not read (the caller pushes a 0)
             case 21: Func_5f1150(); break;
             case 22: Func_5efa60(); break;
             case 23: Func_5f1250(); break;
-            case 24: Func_5f1290(); break;
+            case 24: SaveStuntJumps(); break;
             case 25: Func_5f16e0(); break;
             case 26: Func_5efb60(); break;
             case 27: Func_5effe0(); break;
@@ -2422,11 +2422,13 @@ bool Func_5f1250() {
 }
 
 // 0x5f1290
-bool Func_5f1290() {
+bool SaveStuntJumps() {
     Func_5eccb0(&gUSJCount, 4);
     for (int i = 0; i < 0x100; i++) {
-        if (((signed char*)gPool_b120b8->flags)[i] >= 0)
-            Func_5eccb0(&gPool_b120b8->objects[i], 0x44);
+        // two tests of the flag byte (its sign here, the free bit in GetAt) that MSVC merges: the byte goes to al
+        // (mov al; test al,al; js) and the slot address to eax without a null test
+        if ((signed char)gPool_b120b8->GetFlagsByte(i) >= 0)
+            Func_5eccb0(gPool_b120b8->GetAt(i), 0x44);
     }
     return true;
 }

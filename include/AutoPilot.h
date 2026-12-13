@@ -14,9 +14,9 @@ struct CAutoPilotNodeAddress {
     int IsEqual(const void* o);      // 0x421a90 same (area, node) shorts
     int IsNotEqual(const void* o);   // 0x421ac0
     int IsLess(CAutoPilotNodeAddress* o);       // 0x421af0
-    CVector* ToVector(CVector* out); // 0x421bd0
-    unsigned short Func_421b40(const CAutoPilotNodeAddress* o); // 0x421b40 compares m_wAreaId only (high byte of the area, low byte = equal)
-    unsigned short Func_421b60(const CAutoPilotNodeAddress* o); // 0x421b60 the same, not equal
+    CVector ToVector(); // 0x421bd0 by value (Android shape)
+    bool HasSameArea(const CAutoPilotNodeAddress& other) const; // 0x421b40
+    bool HasDifferentArea(const CAutoPilotNodeAddress& other) const; // 0x421b60
 }; // the POD form of the path node address (NodeAddress.h has a ctor: that one is returned by hidden pointer); CAutoPilot holds arrays of it
 class CAutoPilot {
 public:

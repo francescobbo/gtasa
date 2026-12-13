@@ -275,8 +275,8 @@ void Func_54d6e0(); // 0x54d6e0
 extern float gMouseSensitivityMin_9409a8;
 static __forceinline bool PadJust_5874d0(CPad* p, short CPad::*now, short CPad::*old) { return p->*now && !(p->*old); }
 extern CAudioEngine AudioEngine; // 0x93c998
-void Func_5a1e20(int x, int y);     // 0x5a1e20: request radar tile
-void Func_5a1e70(int x, int y);     // 0x5a1e70: remove radar tile
+void RequestRadarSection(int x, int y);     // 0x5a1e20: request radar tile
+void RemoveRadarSection(int x, int y);     // 0x5a1e70: remove radar tile
 void LoadRequestedModels();         // 0x40f5b0
 void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
 void Func_764920(int a);       // 0x764920
@@ -747,7 +747,7 @@ extern unsigned char gStatsPage_9409c4;
 extern float gStatsScroll_9409c0;
 extern unsigned gStatsScrollTime_c35458;
 float Func_56f540(unsigned short stat);  // 0x56f540 a stat's value
-int Func_777250(int weaponType);                                                                                                           // 0x777250 the weapon type's skill stat
+int GetSkillStatIndex(int weaponType);                                                                                                           // 0x777250 the weapon type's skill stat
 extern unsigned char gClockDayOfWeek;                                                                                                          // 0xbfd4c3 day of the week
 static inline CPedIntelligence* PlayerIntel_595() { return gPlayerInfos[gPlayerIndex].m_ped->m_intelligence; } // the current player ped's intelligence
 static inline void StatBar_595(float x, short y, short barX, short barOff, float value) {
@@ -841,22 +841,22 @@ void Func_5966f0() {
         r.top = (float)(y0 - h * 4.0);
         r.right = (float)(w * 50.0 + w * 94.0 * 0.5);
         r.bottom = (float)(y0 + h * 76.0 * 0.5);
-        gFistSprite[3].Func_757ee0(r, CRGBA(0, 0, 0, 0xff));
+        gFistSprite[3].DrawTexturedRect(r, CRGBA(0, 0, 0, 0xff));
         r.left = (float)(w * 50.0 + w * 4.0 + w * 94.0);
         r.top = (float)(y0 - h * 4.0);
         r.right = (float)(w * 50.0 + w * 94.0 * 0.5);
         r.bottom = (float)(y0 + h * 76.0 * 0.5);
-        gFistSprite[3].Func_757ee0(r, CRGBA(0, 0, 0, 0xff));
+        gFistSprite[3].DrawTexturedRect(r, CRGBA(0, 0, 0, 0xff));
         r.left = (float)(w * 50.0 - w * 4.0);
         r.top = (float)(h * 4.0 + y0 + h * 76.0);
         r.right = (float)(w * 50.0 + w * 94.0 * 0.5);
         r.bottom = (float)(y0 + h * 76.0 * 0.5);
-        gFistSprite[3].Func_757ee0(r, CRGBA(0, 0, 0, 0xff));
+        gFistSprite[3].DrawTexturedRect(r, CRGBA(0, 0, 0, 0xff));
         r.left = (float)(w * 50.0 + w * 4.0 + w * 94.0);
         r.top = (float)(h * 4.0 + y0 + h * 76.0);
         r.right = (float)(w * 50.0 + w * 94.0 * 0.5);
         r.bottom = (float)(y0 + h * 76.0 * 0.5);
-        gFistSprite[3].Func_757ee0(r, CRGBA(0, 0, 0, 0xff));
+        gFistSprite[3].DrawTexturedRect(r, CRGBA(0, 0, 0, 0xff));
     }
     Func_5a59f0();
 }
@@ -1696,7 +1696,7 @@ void Func_599ee0(CPed* ped, int x, int y, float alpha) {
         rc.top = fy;
         rc.right = SW / 640.0 * 47.0 + fx;
         rc.bottom = SH / 448.0 * 58.0 + fy;
-        gFistSprite[0].Func_757ee0(rc, CRGBA(0xff, 0xff, 0xff, (unsigned char)alpha));
+        gFistSprite[0].DrawTexturedRect(rc, CRGBA(0xff, 0xff, 0xff, (unsigned char)alpha));
     }
 }
 
@@ -1863,13 +1863,13 @@ void Func_59a7f0() {
         float r = l + w * 0.5;
         float b = h * 0.5 + t;
         Set_59a(rc, l, t, r, b);
-        gFistSprite[1].Func_757ee0(rc, CRGBA(0xff, 0xff, 0xff, 0xff));
+        gFistSprite[1].DrawTexturedRect(rc, CRGBA(0xff, 0xff, 0xff, 0xff));
         Set_59a(rc, l + w, t, r, b);
-        gFistSprite[1].Func_757ee0(rc, CRGBA(0xff, 0xff, 0xff, 0xff));
+        gFistSprite[1].DrawTexturedRect(rc, CRGBA(0xff, 0xff, 0xff, 0xff));
         Set_59a(rc, l, t + h, r, b);
-        gFistSprite[1].Func_757ee0(rc, CRGBA(0xff, 0xff, 0xff, 0xff));
+        gFistSprite[1].DrawTexturedRect(rc, CRGBA(0xff, 0xff, 0xff, 0xff));
         Set_59a(rc, l + w, t + h, r, b);
-        gFistSprite[1].Func_757ee0(rc, CRGBA(0xff, 0xff, 0xff, 0xff));
+        gFistSprite[1].DrawTexturedRect(rc, CRGBA(0xff, 0xff, 0xff, 0xff));
     } else if (g_abbe14 == 2 || (CAMMODE_59A != 0x22 && CAMMODE_59A != 0x2a && CAMMODE_59A != 0x29 &&
                                  CAMMODE_59A != 0x2d)) {
         RwRenderStateSet(9, 2);
@@ -1927,13 +1927,13 @@ void Func_59a7f0() {
         float r = w * 0.5 + l;
         float b = t + h * 0.5;
         Set_59a(rc, l, t, r, b);
-        gFistSprite[1].Func_757ee0(rc, CRGBA(0xff, 0xff, 0xff, 0xff));
+        gFistSprite[1].DrawTexturedRect(rc, CRGBA(0xff, 0xff, 0xff, 0xff));
         Set_59a(rc, l + w, t, r, b);
-        gFistSprite[1].Func_757ee0(rc, CRGBA(0xff, 0xff, 0xff, 0xff));
+        gFistSprite[1].DrawTexturedRect(rc, CRGBA(0xff, 0xff, 0xff, 0xff));
         Set_59a(rc, l, t + h, r, b);
-        gFistSprite[1].Func_757ee0(rc, CRGBA(0xff, 0xff, 0xff, 0xff));
+        gFistSprite[1].DrawTexturedRect(rc, CRGBA(0xff, 0xff, 0xff, 0xff));
         Set_59a(rc, l + w, t + h, r, b);
-        gFistSprite[1].Func_757ee0(rc, CRGBA(0xff, 0xff, 0xff, 0xff));
+        gFistSprite[1].DrawTexturedRect(rc, CRGBA(0xff, 0xff, 0xff, 0xff));
     }
 done:
     RwRenderStateSet(10, 5);

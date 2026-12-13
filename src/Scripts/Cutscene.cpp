@@ -815,9 +815,10 @@ extern char gCutCamLoaded;          // 0xc51076
 // (ms / 1000) and the camera is finished (0x521860); the player ped's flag 0x80 (+0x1c) is set and
 // the player info's 0x561590 runs with (0, 10000.0)
 // 0x5cb390
-void Func_5cb390(CCutsceneCamState* p0, CCutsceneCamState* p1) {
-    p0->field_180 = 0;
-    p0->field_17c = p1->field_18->field_4;
+void ResetCutsceneCamState(CCutsceneCamState* dst, CCutsceneCamState* src) {
+    int value = src->field_18->field_4;
+    dst->field_180 = 0;
+    dst->field_17c = value;
 }
 
 // 0x5cb3c0
@@ -838,10 +839,10 @@ unsigned int Func_5cb440() {
 
 // true unless the cutscene camera (gCutCamLoaded) is still running (0x5176a0 below 1)
 // 0x5cb480
-bool Func_5cb480() {
-    if (!gCutCamLoaded)
-        return true;
-    return 1.0f == gCamera.GetPositionAlongSpline();
+bool HasCutsceneFinished() {
+    if (gCutCamLoaded)
+        return gCamera.GetPositionAlongSpline() == 1.0f;
+    return true;
 }
 
 // loads <name>.CUT from ANIM\CUTS.IMG: models, animations, texts, attachments, removals, particle
@@ -1419,7 +1420,7 @@ char* Func_5ca950(char* param_1, char* param_2) {
 CAnimBlendFrameData* FindFrameFromName(RwObject* clump, const char* name); // 0x4e0b70
 
 // 0x5cb360
-void Func_5cb360(CCutsceneObject* param_1, CCutsceneObject* param_2, const char* param_3) {
+void AttachCutsceneObjectToFrame(CCutsceneObject* param_1, CCutsceneObject* param_2, const char* param_3) {
     CAnimBlendFrameData* pFrame;
 
     pFrame = FindFrameFromName(param_2->m_rwObject, param_3);

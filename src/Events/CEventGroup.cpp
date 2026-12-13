@@ -184,8 +184,8 @@ bool CEventGroup::HasScriptCommandOfTaskType(int taskType) {
     bool found = false;
     for (int i = 0; i < m_count; i++) {
         if (m_events[i] && m_events[i]->GetEventType() == 0x20) {
-            CTask* t = ((CEventScriptCommand*)m_events[i])->m_task;
-            if (t && t->GetTaskType() == taskType) {
+            CEventScriptCommand* p = (CEventScriptCommand*)m_events[i];
+            if (p->GetTask() && p->GetTask()->GetTaskType() == taskType) {
                 found = true;
                 break;
             }
@@ -227,10 +227,10 @@ CEventGroup::~CEventGroup() { Flush(false); }
 
 // 0x4b3130
 void CEventGroup::CopyToPed(CEntity* ped) {
-    CEventGroup* g = ((CPed*)ped)->m_intelligence->GetEventGroup();
+    CPedIntelligence* intel = ((CPed*)ped)->m_intelligence;
     for (int i = 0; i < m_count; i++) {
         CEvent* c = m_events[i]->Clone();
-        g->Add(c, false);
+        intel->GetEventGroup()->Add(c, false);
         if (c)
             delete c;
     }

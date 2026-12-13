@@ -255,18 +255,16 @@ void CPed::ProcessBuoyancy() {
 }
 
 
+// CPed::IsPlayer (out-of-line copy: 0x5fb9a0), inlined in the original; its bool result gives the original's block order
+static inline bool IsPlayer_5fc410(CPed* p) { return p->m_pedType == 0 || p->m_pedType == 1; }
 // 0x5fc410
 void CPed::SetPedDefaultDecisionMaker() {
-    if ((this->m_pedType != 0) && (this->m_pedType != 1)) {
-        if (this->m_createdBy != '\x02') {
-            this->m_intelligence->SetPedDecisionMakerType((int)(signed char)this->m_pedStats->m_nDefaultDecisionMaker);
-            return;
-        }
-        this->m_intelligence->SetPedDecisionMakerType((-1));
-        return;
-    }
-    this->m_intelligence->SetPedDecisionMakerType((-2));
-    return;
+    if (IsPlayer_5fc410(this))
+        m_intelligence->SetPedDecisionMakerType(-2);
+    else if (m_createdBy != 2)
+        m_intelligence->SetPedDecisionMakerType((signed char)m_pedStats->m_nDefaultDecisionMaker);
+    else
+        m_intelligence->SetPedDecisionMakerType(-1);
 }
 
 // Callees and pinned constants of 0x5fc460, 0x5fc570 and 0x5fd040 (names by address, not checked against other units).

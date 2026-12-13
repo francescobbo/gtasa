@@ -60,7 +60,7 @@ public:
     virtual bool DoInformVehicleOccupants(CPed* p);                                                   // 0x422090
     virtual bool IsValid(CPed* p);                                                                     // 0x4b3780
     virtual bool CanBeInterruptedBySameEvent();                                                       // 0x4b3760
-    int Func_4b8fa0(CPed* p);                                                                         // 0x4b8fa0 unreferenced; the same body as the IsValid overrides 0x4b8f60 / 0x4b8fe0
+    int IsValidForPed(CPed* p);                                                                         // 0x4b8fa0 unreferenced; the same body as the IsValid overrides 0x4b8f60 / 0x4b8fe0
 
     int field_4;  // +0x4, zeroed in ctor
     bool field_8; // +0x8, zeroed in ctor (byte store)

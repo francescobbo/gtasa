@@ -140,7 +140,7 @@ bool CTaskSimpleFightingControl::ProcessPed(CPed* p) {
         if (m > -1)
             move = m;
     }
-    fight->Func_63be20(m_target, move);
+    fight->ControlFight(m_target, move);
     return false;
 }
 

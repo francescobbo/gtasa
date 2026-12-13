@@ -150,7 +150,7 @@ float RandomFloat(float lo, float hi);                                          
 int Func_41d940(CVehicle* veh);                                                                        // 0x41d940
 unsigned char Func_41d8f0();                                                                   // 0x41d8f0
 unsigned char Func_41d880();                                                                       // 0x41d880
-unsigned char Func_41d900();                                                                       // 0x41d900
+unsigned char FindPoliceBoatMissionForWantedLevel();                                                                       // 0x41d900
 int RandomRange(int lo, int hi);                                                                   // 0x407320
 float GetFactor(char v);                                                                           // 0x425920
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
@@ -198,7 +198,7 @@ float RandomFloat(float lo, float hi);                                          
 int Func_41d940(CVehicle* veh);                                                                        // 0x41d940
 unsigned char Func_41d8f0();                                                                   // 0x41d8f0
 unsigned char Func_41d880();                                                                       // 0x41d880
-unsigned char Func_41d900();                                                                       // 0x41d900
+unsigned char FindPoliceBoatMissionForWantedLevel();                                                                       // 0x41d900
 int RandomRange(int lo, int hi);                                                                   // 0x407320
 float GetFactor(char v);                                                                           // 0x425920
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
@@ -250,7 +250,7 @@ float RandomFloat(float lo, float hi);                                          
 int Func_41d940(CVehicle* veh);                                                                        // 0x41d940
 unsigned char Func_41d8f0();                                                                   // 0x41d8f0
 unsigned char Func_41d880();                                                                       // 0x41d880
-unsigned char Func_41d900();                                                                       // 0x41d900
+unsigned char FindPoliceBoatMissionForWantedLevel();                                                                       // 0x41d900
 int RandomRange(int lo, int hi);                                                                   // 0x407320
 float GetFactor(char v);                                                                           // 0x425920
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
@@ -280,7 +280,7 @@ float RandomFloat(float lo, float hi);                                          
 int Func_41d940(CVehicle* veh);                                                                        // 0x41d940
 unsigned char Func_41d8f0();                                                                   // 0x41d8f0
 unsigned char Func_41d880();                                                                       // 0x41d880
-unsigned char Func_41d900();                                                                       // 0x41d900
+unsigned char FindPoliceBoatMissionForWantedLevel();                                                                       // 0x41d900
 int RandomRange(int lo, int hi);                                                                   // 0x407320
 float GetFactor(char v);                                                                           // 0x425920
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
@@ -319,7 +319,7 @@ float RandomFloat(float lo, float hi);                                          
 int Func_41d940(CVehicle* veh);                                                                        // 0x41d940
 unsigned char Func_41d8f0();                                                                   // 0x41d8f0
 unsigned char Func_41d880();                                                                       // 0x41d880
-unsigned char Func_41d900();                                                                       // 0x41d900
+unsigned char FindPoliceBoatMissionForWantedLevel();                                                                       // 0x41d900
 int RandomRange(int lo, int hi);                                                                   // 0x407320
 float GetFactor(char v);                                                                           // 0x425920
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
@@ -361,7 +361,7 @@ float RandomFloat(float lo, float hi);                                          
 int Func_41d940(CVehicle* veh);                                                                        // 0x41d940
 unsigned char Func_41d8f0();                                                                   // 0x41d8f0
 unsigned char Func_41d880();                                                                       // 0x41d880
-unsigned char Func_41d900();                                                                       // 0x41d900
+unsigned char FindPoliceBoatMissionForWantedLevel();                                                                       // 0x41d900
 int RandomRange(int lo, int hi);                                                                   // 0x407320
 float GetFactor(char v);                                                                           // 0x425920
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
@@ -387,7 +387,7 @@ float RandomFloat(float lo, float hi);                                          
 int Func_41d940(CVehicle* veh);                                                                        // 0x41d940
 unsigned char Func_41d8f0();                                                                   // 0x41d8f0
 unsigned char Func_41d880();                                                                       // 0x41d880
-unsigned char Func_41d900();                                                                       // 0x41d900
+unsigned char FindPoliceBoatMissionForWantedLevel();                                                                       // 0x41d900
 int RandomRange(int lo, int hi);                                                                   // 0x407320
 float GetFactor(char v);                                                                           // 0x425920
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
@@ -412,7 +412,7 @@ float RandomFloat(float lo, float hi);                                          
 int Func_41d940(CVehicle* veh);                                                                        // 0x41d940
 unsigned char Func_41d8f0();                                                                   // 0x41d8f0
 unsigned char Func_41d880();                                                                       // 0x41d880
-unsigned char Func_41d900();                                                                       // 0x41d900
+unsigned char FindPoliceBoatMissionForWantedLevel();                                                                       // 0x41d900
 int RandomRange(int lo, int hi);                                                                   // 0x407320
 float GetFactor(char v);                                                                           // 0x425920
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
@@ -438,7 +438,7 @@ float RandomFloat(float lo, float hi);                                          
 int Func_41d940(CVehicle* veh);                                                                        // 0x41d940
 unsigned char Func_41d8f0();                                                                   // 0x41d8f0
 unsigned char Func_41d880();                                                                       // 0x41d880
-unsigned char Func_41d900();                                                                       // 0x41d900
+unsigned char FindPoliceBoatMissionForWantedLevel();                                                                       // 0x41d900
 int RandomRange(int lo, int hi);                                                                   // 0x407320
 float GetFactor(char v);                                                                           // 0x425920
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
@@ -466,7 +466,7 @@ float RandomFloat(float lo, float hi);                                          
 int Func_41d940(CVehicle* veh);                                                                        // 0x41d940
 unsigned char Func_41d8f0();                                                                   // 0x41d8f0
 unsigned char Func_41d880();                                                                       // 0x41d880
-unsigned char Func_41d900();                                                                       // 0x41d900
+unsigned char FindPoliceBoatMissionForWantedLevel();                                                                       // 0x41d900
 int RandomRange(int lo, int hi);                                                                   // 0x407320
 float GetFactor(char v);                                                                           // 0x425920
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
@@ -498,7 +498,7 @@ void RemoveDistantCars();
 int Func_41d940(CVehicle* veh);                                                                        // 0x41d940
 unsigned char Func_41d8f0();                                                                   // 0x41d8f0
 unsigned char Func_41d880();                                                                       // 0x41d880
-unsigned char Func_41d900();                                                                       // 0x41d900
+unsigned char FindPoliceBoatMissionForWantedLevel();                                                                       // 0x41d900
 int RandomRange(int lo, int hi);                                                                   // 0x407320
 float GetFactor(char v);                                                                           // 0x425920
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
@@ -516,7 +516,7 @@ static float VehHeight_431(CVehicle* v);
 
 unsigned char Func_41d8f0();                                                                   // 0x41d8f0
 unsigned char Func_41d880();                                                                       // 0x41d880
-unsigned char Func_41d900();                                                                       // 0x41d900
+unsigned char FindPoliceBoatMissionForWantedLevel();                                                                       // 0x41d900
 int RandomRange(int lo, int hi);                                                                   // 0x407320
 float GetFactor(char v);                                                                           // 0x425920
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
@@ -533,7 +533,7 @@ void MaybeSetModelDeletable(int id);                                     // 0x40
 static float VehHeight_431(CVehicle* v);
 
 unsigned char Func_41d880();                                                                       // 0x41d880
-unsigned char Func_41d900();                                                                       // 0x41d900
+unsigned char FindPoliceBoatMissionForWantedLevel();                                                                       // 0x41d900
 int RandomRange(int lo, int hi);                                                                   // 0x407320
 float GetFactor(char v);                                                                           // 0x425920
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
@@ -549,7 +549,7 @@ void MaybeSetModelDeletable(int id);                                     // 0x40
 // the vehicle's virtual at vtable +0xd4 (slot 53 = CVehicle::GetHeightAboveRoad, 0x6f21c0): a height above its base
 static float VehHeight_431(CVehicle* v);
 
-unsigned char Func_41d900();                                                                       // 0x41d900
+unsigned char FindPoliceBoatMissionForWantedLevel();                                                                       // 0x41d900
 int RandomRange(int lo, int hi);                                                                   // 0x407320
 float GetFactor(char v);                                                                           // 0x425920
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
@@ -679,7 +679,7 @@ float RandomFloat(float lo, float hi);                                          
 int Func_41d940(CVehicle* veh);                                                                        // 0x41d940
 unsigned char Func_41d8f0();                                                                   // 0x41d8f0
 unsigned char Func_41d880();                                                                       // 0x41d880
-unsigned char Func_41d900();                                                                       // 0x41d900
+unsigned char FindPoliceBoatMissionForWantedLevel();                                                                       // 0x41d900
 int RandomRange(int lo, int hi);                                                                   // 0x407320
 float GetFactor(char v);                                                                           // 0x425920
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
@@ -729,7 +729,7 @@ float RandomFloat(float lo, float hi);                                          
 int Func_41d940(CVehicle* veh);                                                                        // 0x41d940
 unsigned char Func_41d8f0();                                                                   // 0x41d8f0
 unsigned char Func_41d880();                                                                       // 0x41d880
-unsigned char Func_41d900();                                                                       // 0x41d900
+unsigned char FindPoliceBoatMissionForWantedLevel();                                                                       // 0x41d900
 int RandomRange(int lo, int hi);                                                                   // 0x407320
 float GetFactor(char v);                                                                           // 0x425920
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
@@ -927,7 +927,7 @@ void GenerateOneRandomCar_431fb0() {
         float r = RandomFloat(14.0f, 18.0f);
         v->m_autoPilot.m_nCarDrivingStyle = 2;
         cruise = (unsigned char)(int)r;
-        v->m_autoPilot.m_nCarMission = Func_41d900();
+        v->m_autoPilot.m_nCarMission = FindPoliceBoatMissionForWantedLevel();
         v->m_vehicleLowerFlagBytes[0] |= 1;
     } else {
         cruise = (unsigned char)(int)RandomFloat(13.0f, 21.0f);
@@ -1032,7 +1032,7 @@ void GenerateOneRandomCar_431fb0() {
     {
         CAutoPilotNodeAddress n0 = v->m_autoPilot.m_currentAddress, n1 = v->m_autoPilot.m_startingRouteNode;
         CVector lo, t1;
-        ((CAutoPilotNodeAddress*)gPaths.m_pNaviNodes[v->m_autoPilot.m_nNextPathNodeInfo >> 10] + (v->m_autoPilot.m_nNextPathNodeInfo & 0x3ff))->ToVector(&lo);
+        lo = ((CAutoPilotNodeAddress*)gPaths.m_pNaviNodes[v->m_autoPilot.m_nNextPathNodeInfo >> 10] + (v->m_autoPilot.m_nNextPathNodeInfo & 0x3ff))->ToVector();
         CVector p0 = NodeOf_431(n0)->GetPos();
         CVector u;
         u.x = lo.x - p0.x;
@@ -1047,7 +1047,7 @@ void GenerateOneRandomCar_431fb0() {
         float f = (d1 / (u2.Magnitude2D() + d1));
         CVector ln;
         if (f > t) {
-            ((CAutoPilotNodeAddress*)gPaths.m_pNaviNodes[v->m_autoPilot.m_nCurrentPathNodeInfo >> 10] + (v->m_autoPilot.m_nCurrentPathNodeInfo & 0x3ff))->ToVector(&ln);
+            ln = ((CAutoPilotNodeAddress*)gPaths.m_pNaviNodes[v->m_autoPilot.m_nCurrentPathNodeInfo >> 10] + (v->m_autoPilot.m_nCurrentPathNodeInfo & 0x3ff))->ToVector();
             p0 = NodeOf_431(n0)->GetPos();
             CVector e;
             e.x = ln.x - p0.x;
@@ -1064,12 +1064,12 @@ void GenerateOneRandomCar_431fb0() {
             Func_42fcf0(v);
             n0 = v->m_autoPilot.m_currentAddress;
             p0 = NodeOf_431(n0)->GetPos();
-            ((CAutoPilotNodeAddress*)gPaths.m_pNaviNodes[v->m_autoPilot.m_nNextPathNodeInfo >> 10] + (v->m_autoPilot.m_nNextPathNodeInfo & 0x3ff))->ToVector(&lo);
+            lo = ((CAutoPilotNodeAddress*)gPaths.m_pNaviNodes[v->m_autoPilot.m_nNextPathNodeInfo >> 10] + (v->m_autoPilot.m_nNextPathNodeInfo & 0x3ff))->ToVector();
             CVector uu;
             uu.x = lo.x - p0.x;
             uu.y = lo.y - p0.y;
             uu.z = lo.z - p0.z;
-            ((CAutoPilotNodeAddress*)gPaths.m_pNaviNodes[v->m_autoPilot.m_nCurrentPathNodeInfo >> 10] + (v->m_autoPilot.m_nCurrentPathNodeInfo & 0x3ff))->ToVector(&ln);
+            ln = ((CAutoPilotNodeAddress*)gPaths.m_pNaviNodes[v->m_autoPilot.m_nCurrentPathNodeInfo >> 10] + (v->m_autoPilot.m_nCurrentPathNodeInfo & 0x3ff))->ToVector();
             CVector e;
             e.x = ln.x - p0.x;
             e.y = ln.y - p0.y;

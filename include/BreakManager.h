@@ -13,7 +13,7 @@ struct CBreakObject {
     ~CBreakObject();                                                 // 0x5b3c60 empty
     void Func_5b3c70(CBreakPiece* piece);                                     // 0x5b3c70 (thiscall, ret 4; the caller 0x5b3f40 passes this in ecx and the piece (pieces + k * size) on the stack; this unused)
     void Func_5b4cc0(float dt);                                       // 0x5b4cc0 (thiscall, ret 4; the pieces' step; no caller)
-    void Func_5b4850();                                           // 0x5b4850 (all pieces done)
+    void ReleaseBreakPieces();                                           // 0x5b4850 (all pieces done)
     void Func_5b3f40(RwMatrix* m, CVector* v, float f);                 // 0x5b3f40 (called by Func_5b5660 on this; +0x4 / +0x8 are numPieces / pieces)
     bool Func_5b5660(CObject* o, CVector* v, float f, int a);           // 0x5b5660 (set up for o)
     void Func_5b48c0(CBreakPiece* p, float t, CVector* n, float z); // 0x5b48c0 (piece below z)
@@ -34,7 +34,7 @@ typedef char CBreakObject_size_check[sizeof(CBreakObject) == 0x20 || sizeof(void
 struct CBreakManager {
     bool Func_5b5110();                                       // 0x5b5110 (no state; a method only because the callers pass this)
     void Func_5b5120();                                       // 0x5b5120
-    bool Func_5b58a0(CObject* o, CVector* v, float f, int a); // 0x5b58a0 a free entry (+0x1 clear) set up for o
+    bool Add(CObject* o, CVector* v, float f, int a); // 0x5b58a0 a free entry (+0x1 clear) set up for o
     void Func_5b55e0();                                       // 0x5b55e0 (called on the manager 0xc41308; strides the 0x20-byte groups)
     void Update(float t);                                     // 0x5b5130
     void Render(char pass);                                   // 0x5b53b0

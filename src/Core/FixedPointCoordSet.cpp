@@ -63,7 +63,7 @@ int Func_6243d0(const char* name, unsigned char type, bool group);              
 void RemoveScriptSearchLight(int handle);                                                                       // 0x498b20
 void MoveSearchLightBetweenTwoPoints(int handle, float p2, float p3, float p4, float p5, float p6, float p7, float p8); // 0x498d60
 void MoveSearchLightToEntity(int handle, CPed* a1, float a2);                                                     // 0x498e40
-unsigned int Func_4993c0(unsigned int param_1, CPed* param_2);                                        // 0x4993c0
+bool IsPedWithinSearchLight(unsigned int param_1, CPed* param_2);                                                // 0x4993c0
 int AddScriptSearchLight(CVector pos, void* veh, float a, float b, float c, float d, float e);               // 0x4989b0 script thing creation (handle)
 void Func_770fe0(CVector* a, CVector* b, unsigned c);                                               // 0x770fe0
 // --- commands 1700-1799, part 2 ---
@@ -496,7 +496,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
                     veh->m_autoPilot.m_nCarMission = 0x21;
             }
             veh->m_typeStatus = ((char)veh->m_typeStatus & 7) | 0x18;
-            veh->Func_41cc90(1);
+            veh->SetEngineOn(1);
             unsigned char c = (char)veh->m_autoPilot.m_nCruiseSpeed;
             if (c <= 1)
                 c = 1;
@@ -655,7 +655,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         case 0x6b7: { // condition: 0x4993c0 (script thing (handle), ped (handle))
             CollectParameters(2);
             char r = 0;
-            if ((char)Func_4993c0(gScriptParams[0].iParam, gPedPool->GetAtRef(gScriptParams[1].iParam)))
+            if (IsPedWithinSearchLight(gScriptParams[0].iParam, gPedPool->GetAtRef(gScriptParams[1].iParam)))
                 r = 1;
             UpdateCompareFlag(r);
             return 0;
@@ -865,7 +865,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         case 0x6c0: { // condition: 0x4993c0 (script thing (handle), vehicle (handle), passed as an entity)
             CollectParameters(2);
             char r = 0;
-            if ((char)Func_4993c0(gScriptParams[0].iParam, (CPed*)gVehiclePool->GetAtRef(gScriptParams[1].iParam)))
+            if (IsPedWithinSearchLight(gScriptParams[0].iParam, (CPed*)gVehiclePool->GetAtRef(gScriptParams[1].iParam)))
                 r = 1;
             UpdateCompareFlag(r);
             return 0;

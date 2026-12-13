@@ -391,11 +391,17 @@ CTaskAllocator* Func_617090(CEvent* e, CPedGroup* group, CPed* p) {
 
 // a damage-like event from a ped (+0x28 slot entity, response 0x5e1): flee from it
 // 0x617150
-CTaskAllocator* Func_617150(CEvent* e, CPedGroup* group, CPed* p) {
+CTaskAllocator* ComputeResponseDanger(CEvent* e, CPedGroup* group, CPed* p) {
     CEntity* src = e->GetSourceEntity();
-    if (src && (src->m_type & 7) == 3 && ((CEventEditableResponse*)e)->field_e == 0x5e1)
-        return Func_615e70(group, (CPed*)src, p, 0);
-    return 0;
+    if (!src || src->m_type != 3)
+        return 0;
+    CTaskAllocator* task = 0;
+    switch (((CEventEditableResponse*)e)->field_e) {
+    case 0x5e1:
+        task = Func_615e70(group, (CPed*)src, p, 0);
+        break;
+    }
+    return task;
 }
 
 // attack target (kill threats, random per member unless +0x2d0) when the group can, else flee

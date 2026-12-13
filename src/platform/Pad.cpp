@@ -230,8 +230,23 @@ bool CControllerState::HasInput() {
 // 0x18..0x218), skipping +0x23c..+0x23d. Behaviourally equal, not matched.
 // 0x54fbe0
 void CKeyboardState::Clear() {
-    memset(this, 0, 0x23c);
-    memset(&extended[19], 0, sizeof(CKeyboardState) - 0x23e);
+    short i;
+    for (i = 0; i < 12; ++i)
+        fKeys[i] = 0;
+    for (i = 0; i < 256; ++i)
+        standardKeys[i] = 0;
+    // The original leaves NUMPAD_ENTER (extended[18]) untouched, also in Android Pad.cpp.
+    extended[0] = extended[1] = extended[2] = extended[3] = extended[4] = extended[5] = extended[6] = 0;
+    extended[7] = extended[8] = extended[9] = extended[10] = 0;
+    extended[13] = 0;
+    extended[14] = extended[15] = extended[16] = extended[17] = 0;
+    extended[19] = extended[20] = extended[21] = extended[22] = extended[23] = 0;
+    extended[24] = extended[25] = extended[26] = extended[27] = 0;
+    extended[11] = extended[12] = 0;
+    extended[28] = extended[29] = 0;
+    extended[30] = extended[31] = extended[32] = extended[33] = 0;
+    extended[34] = extended[35] = extended[36] = extended[37] = extended[38] = extended[39] = extended[40] = 0;
+    extended[41] = extended[42] = extended[43] = 0;
 }
 
 // Mouse state: buttons (left, right, middle, wheel up, wheel down, x1, x2), then wheel, x, y.
@@ -1394,14 +1409,13 @@ int CPad::GetWeapon(CPed* ped_) {
 bool CPad::GetEnterTargeting() {
     if (this->field_10e != 0)
         return false;
-    int mode = this->Mode;
-    if (mode >= 0) {
-        if (mode > 2) {
-            if (mode == 3)
-                return (this->m_NewLeftShoulder1 != 0) && (this->m_OldLeftShoulder1 == 0);
-        } else {
+    switch (this->Mode) {
+        case 0:
+        case 1:
+        case 2:
             return (this->m_NewRightShoulder1 != 0) && (this->m_OldRightShoulder1 == 0);
-        }
+        case 3:
+            return (this->m_NewLeftShoulder1 != 0) && (this->m_OldLeftShoulder1 == 0);
     }
     return false;
 }

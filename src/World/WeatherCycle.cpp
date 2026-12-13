@@ -1,4 +1,4 @@
-// Boundary: unproven: the original calls 0x75cb80 from 0x75cbf0 (Func_75cbf0_4f5 in Weather.cpp); it is a separate object from Weather.cpp (found by inlining trial).
+// Boundary: unproven: the original calls 0x75cb80 from 0x75cbf0 (ForecastWeather in Weather.cpp); it is a separate object from Weather.cpp (found by inlining trial).
 #include "AEAudioGameState.h"
 
 // the weather cycle tables (Weather.cpp defines them)

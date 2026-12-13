@@ -337,34 +337,39 @@ unsigned GetRadarTraceColour_5a19e0(int colour, char bright, char friendly) {
 void RemoveModel_408cd0(int id);       // 0x408cd0
 void RequestModel_408b00(int id, int flags);  // 0x408b00
 
-// 0x5a1e20
-void Func_5a1e20(int x, int y) {
-    // The original clamps x and carries an invalid flag through the y checks before it indexes.
-    unsigned char outside = 0;
+static inline bool ClipRadarTileCoords(int& x, int& y) {
+    bool offMap = false;
     if (x < 0) {
         x = 0;
-        goto invalid_x;
-    }
-    if (x > 11)
+        offMap = true;
+    } else if (x > 11) {
         x = 11;
-    else
-        goto valid_x;
-invalid_x:
-    outside = 1;
-valid_x:
-    if (y < 0 || y > 11 || outside)
-        return;
-    const int id = gRadarTxds_c365f8[y * 12 + x];
-    if (id != -1)
-        RequestModel_408b00(id + 20000, 10);
+        offMap = true;
+    }
+    if (y < 0) {
+        y = 0;
+        offMap = true;
+    } else if (y > 11) {
+        y = 11;
+        offMap = true;
+    }
+    return offMap;
+}
+// 0x5a1e20
+void RequestRadarSection(int x, int y) {
+    if (!ClipRadarTileCoords(x, y)) {
+        int n = x + y * 12;
+        if (gRadarTxds_c365f8[n] != -1)
+            RequestModel_408b00(gRadarTxds_c365f8[n] + 20000, 10);
+    }
 }
 
 // 0x5a1e70
-void Func_5a1e70(int x, int y) {
+void RemoveRadarSection(int x, int y) {
     if (x >= 0 && x < 12 && y >= 0 && y < 12) {
-        int id = ((int(*)[12])gRadarTxds_c365f8)[y][x];
-        if (id != -1)
-            RemoveModel_408cd0(id + 20000);
+        int n = x + y * 12;
+        if (gRadarTxds_c365f8[n] != -1)
+            RemoveModel_408cd0(gRadarTxds_c365f8[n] + 20000);
     }
 }
 
@@ -492,8 +497,7 @@ void DrawBlipMarkers() {
                     h = 2.0f;
                     int k = CPickups::GetActualPickupIndex(b->m_nEntityHandle);
                     if (k >= 0) {
-                        CVector t;
-                        pos = *gPickups[k].GetPosn(&t);
+                        pos = gPickups[k].GetPosn();
                     }
                 }
                 if (!gCurrArea && !FindPlayerPed(-1)->m_areaCode)
@@ -1181,7 +1185,7 @@ void Func_5a32f0(int sprite, float x, float y, unsigned char alpha) {
     rect.right = x + w;
     rect.top = y - h;
     rect.bottom = y + h;
-    gRadarSprites[sprite].Func_757ee0(rect, CRGBA(255, 255, 255, alpha));
+    gRadarSprites[sprite].DrawTexturedRect(rect, CRGBA(255, 255, 255, alpha));
     if (!gMenu.m_bDrawingMap)
         return;
     short legendId = (signed char)sprite;
@@ -1195,9 +1199,9 @@ bool Func_585a70(float x, float y); // 0x585a70
 
 // 0x5a0cc0
 bool RadarBlipZoneVisible_5a0cc0(int index) {
-    tRadarTrace* blip = &gBlips_c36858[index];
-    if (gMenu.m_bDrawingMap && (blip->m_flags & 4) && g_c2eff4 < 80)
-        return Func_585a70(blip->m_vPosition.x, blip->m_vPosition.y);
+    if (gMenu.m_bDrawingMap && (gBlips_c36858[index].m_flags & 4) && g_c2eff4 < 80 &&
+        !Func_585a70(gBlips_c36858[index].m_vPosition.x, gBlips_c36858[index].m_vPosition.y))
+        return false;
     return true;
 }
 
@@ -1233,7 +1237,7 @@ unsigned char RadarBlipAlpha_5a0580(float distance) {
 }
 
 extern const char gDbgScriptAreas;                                                     // 0x8a3648
-void Func_5a16b0(float param_1, float param_2, float param_3, unsigned int param_4, float param_5); // 0x5a16b0
+void ShowRadarMarker(CVector position, unsigned color, float scale); // 0x5a16b0
 void DrawQuad_758150(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
                      const CRGBA& c); // 0x758150
 
@@ -1392,7 +1396,7 @@ void DrawRadarLegendEntry(int x, int y, int sprite) {
     if (sprite >= 0) {
         const float size = (float)(sx * 16.0);
         const CRect icon = {(float)x, y + size, x + size, (float)y};
-        gRadarSprites[sprite].Func_757ee0(icon, CRGBA(255, 255, 255, 255));
+        gRadarSprites[sprite].DrawTexturedRect(icon, CRGBA(255, 255, 255, 255));
         return;
     }
 
@@ -1499,7 +1503,7 @@ void Func_5a4220(int index, char pass) {
     int display = blip->m_type & 3;
     if ((display == 3 || display == 1) && gDbgScriptAreas) {
         float& scale = blip->m_fSphereRadius;
-        Func_5a16b0(position.x, position.y, position.z, color, scale);
+        ShowRadarMarker(position, color, scale);
         scale = (float)(scale - (double)0.1f);
         if (scale < 1.0f)
             scale = 5.0f;
@@ -1693,7 +1697,7 @@ void Func_5a44b0(int index, char pass) {
     unsigned color = GetRadarTraceColour_5a19e0(blip->m_nColour, flags & 1, flags >> 3 & 1);
     if (((blip->m_type & 3) == 3 || (blip->m_type & 3) == 1) && gDbgScriptAreas) {
         float& scale = blip->m_fSphereRadius;
-        Func_5a16b0(position.x, position.y, position.z, color, scale);
+        ShowRadarMarker(position, color, scale);
         scale = (float)(scale - (double)0.1f);
         if (scale < 1.0f)
             scale = 5.0f;
@@ -2247,7 +2251,6 @@ void Func_5a5280(unsigned int param_1) {
     }
 }
 
-void Func_48b350(); // 0x48b350
 
 
 

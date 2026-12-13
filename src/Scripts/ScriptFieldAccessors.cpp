@@ -120,13 +120,14 @@ int CCameraFieldAccessors::Func_475890() { return field_c; }
 void ClearStreamedScriptFlag(int script) { ClearModelFlag4(script + 0x6676); }
 
 // 0x4758e0
-void CCameraFieldAccessors::Func_4758e0(int a0, int a1, int a2, int a3, int a4, int a5) {
+CCameraFieldAccessors* CCameraFieldAccessors::InitSixFields(int a0, int a1, int a2, int a3, int a4, int a5) {
     field_0 = a0;
     field_4 = a1;
     field_c = a3;
     field_8 = a2;
     field_10 = a4;
     field_14 = a5;
+    return this;
 }
 
 // 0x475910

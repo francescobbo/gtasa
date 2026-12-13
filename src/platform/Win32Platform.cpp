@@ -101,7 +101,7 @@ int ShowErrorMessageBox(const char* text) { return MessageBoxA(NULL, text, gWind
 // 0x7791d0
 int ShowWarningMessageBox(const char* text) { return MessageBoxA(NULL, text, gWindowTitle, MB_ICONWARNING | MB_TASKMODAL | MB_TOPMOST); }
 
-extern bool gLoadingInited;                      // 0xc36428
+extern volatile bool gLoadingInited;             // 0xc36428 volatile as in menu/LoadingScreen.cpp (register load + test)
 
 int Func_637a10(int msg, void* arg);    // 0x637a10: event dispatcher
 // begins the main camera's update (the argument is unused); on failure sends event 0x26
@@ -120,7 +120,10 @@ char Func_779500() { return '\\'; }
 // Shows the camera's frame in the window; flag 1 when 0xc33984 is set or the loading screens are up.
 // 0x779220
 RwCamera* ShowCameraRaster(RwCamera* cam) {
-    return RwCameraShowRaster(cam, gp_ca3dc0->hWnd, gMenu.m_bPrefsFrameLimiter || gLoadingInited ? 1 : 0);
+    if (gMenu.m_bPrefsFrameLimiter || gLoadingInited)
+        return RwCameraShowRaster(cam, gp_ca3dc0->hWnd, 1);
+    else
+        return RwCameraShowRaster(cam, gp_ca3dc0->hWnd, 0);
 }
 
 // timeGetTime with the timer resolution raised to its minimum period around the call.
@@ -139,7 +142,7 @@ DWORD GetTimeMsPrecise() {
 // pixel's bytes and setting alpha to 0xff. Size is the window client size (0 if no window).
 // Draft: vtable slots are cast by hand (LockRect = slot 13, unverified).
 // 0x7792a0
-RwImage* LayoutBulkCall_7792a0() {
+RwImage* psGrabScreen(RwCamera* unused) {
     IDirect3DDevice9* obj = (IDirect3DDevice9*)RwD3D9GetCurrentD3DDevice();
     int size[2]; // [0] width, [1] height
     D3DDISPLAYMODE mode;

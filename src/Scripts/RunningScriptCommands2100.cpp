@@ -829,7 +829,7 @@ bool HasModelCdSize(int model);                           // 0x407a10 (Streaming
 void Func_746ac0(float x0, float x1, float y0, float y1); // 0x746ac0 (cdecl, sorted box)
 unsigned int Func_625390(int a, int b);                   // 0x625390
 int GetPedTypeBit(int pedType);                           // 0x6251d0 the ped type's bit
-void Func_74ed20(int id, CVector* p);                     // 0x74ed20
+void SetCheckpointPosition(int id, CVector* p);                     // 0x74ed20
 void Func_41d800(CVehicle* a, CVehicle* b, float f);      // 0x41d800
 extern CText gText;                                       // 0x949960
 // ---- commands 2047..2099 (part 2) ----

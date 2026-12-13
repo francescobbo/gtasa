@@ -32,6 +32,12 @@ typedef char CPedTaskPair_size_check[sizeof(CPedTaskPair) == 0x14 || sizeof(void
 
 class CPedGroupMembership { // group + 0x8
 public:
+    CPedGroupMembership() {
+        for (int i = 0; i < 8; ++i)
+            members[i] = 0; // members[7] = leader
+        m_separationRange = 60.0f;
+    }
+    ~CPedGroupMembership() { Flush(); }
     int IsLeader(CPed* p);                                           // 0x6120d0 p is the leader (gta-reversed, by behaviour)
     bool IsFollower(CPed* p);                                           // 0x6120f0
     int IsMember(CPed* p);                                              // 0x612120 (the original's callers in Darkel test only al; the body returns the full eax)
@@ -60,7 +66,8 @@ public:
 
 class CPedGroupIntelligence { // group + 0x30
 public:
-    CPedGroupIntelligence();                                                             // 0x6129f0
+    ~CPedGroupIntelligence() { Flush(); }
+    CPedGroupIntelligence() throw();                                                             // 0x6129f0
     void Flush();                                                                        // 0x612da0
     void Func_612d90(int a0);                                                            // 0x612d90 sets field_298
     bool AddEvent(CEvent* e);                                                            // 0x612ef0

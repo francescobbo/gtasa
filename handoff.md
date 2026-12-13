@@ -1,5 +1,33 @@
 # Handoff
 
+## Small-function retry round 3 complete (2026-12-13)
+
+Eight file-disjoint agents plus an integration pass worked the 201 `retry` rows of
+`docs/small-nonmatching-skipped.tsv`. **186 of 201 matched, plus 28 other functions in the same files
+(+214 MATCH, zero losses).** Live snapshot: **11,223 / 14,825 MATCH**. Relocations: 49,862 verified,
+0 mismatch; declarations: 0 dangerous. Nothing is committed.
+
+Left in the TSV: 15 retries (each with its instruction-level difference) and 86 skips.
+- Same open difference in four: `cmp [this+K],0; je; mov eax,[this+K]` where ours loads once
+  (0x421d10, 0x4259e0, 0x54ec70, 0x7685a0).
+- 0x41dbf0 `CPlaceable::GetForward` matches as a by-value `CVector` return, but the by-value call leaves
+  0x6b2610 (MATCH) at 99.9%, so it stays an out pointer (comment at the definition).
+- 0x75cbf0 `ForecastWeather` 90.7%: the original keeps ecx live across the call to 0x75cb80, so that callee is
+  probably in Weather.cpp and not inlined; the `units.txt` row of WeatherCycle.cpp carries the doubt.
+- 0x4a6dd0 / 0x4a71a0 are about 950 bytes each, rewritten from the asm, about 60%.
+
+Signature and type changes of this round (headers): by-value `CVector` for `CPickup::GetPosn`,
+`CTrainNode::GetPosition`, `CAutoPilotNodeAddress::ToVector`, `GetLastWaypoint` / `GetNextWaypoint`,
+`SetTrainPosition(CTrain*, CVector)`; `bool` for `IsGlassBreakable`, `IsPedWithinSearchLight`,
+`MakeRoomForPursuitCop`, `Interior_c::GetBoundingBox`, `tUserList::AddPedType`, `skipRead` of the two
+`Load` methods in Text.h; `int` returns for the five `CList` methods; `CTaskTimer` gained inline
+`IsOutOfTime()`; `Interior_c::field_3ec` and `CTaskSimpleRunTimedAnim::field_24` retyped.
+`CPlayerInfo::GetPos` (0x560c80) matches with `__restrict` on its out pointer; the original returns by value.
+Behaviour fixes: 0x664390 passed the ped where the original passes null; 0x746170 destroyed the two shadow
+cameras in the wrong order; 0x4a6dd0 / 0x4a71a0 did not scale particle size and life.
+`vtcheck.py`: 0 fatal. `abicheck.py`: FATAL 0. Not run this round: `sizecheck.py`, `aliascheck.py`, `clangdb.py --check`.
+New patterns: "Small-function retry round 3" in `docs/matching-patterns.md`.
+
 ## P2-fill + P3 round complete (2026-12-12)
 
 Eight file-disjoint agents worked the 12 new P2 fill-ins plus all 41 P3 quick wins.

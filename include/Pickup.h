@@ -41,7 +41,7 @@ class CPlayerPed;
 class CVehicle;
 class CPickup {
 public:
-    CVector* GetPosn(CVector* out);                    // 0x458d50 position (shorts of 1/8 unit)
+    CVector GetPosn();                                 // 0x458d50 position (shorts of 1/8 unit)
     void SetPosn(float x, float y, float z);           // 0x458d10 sets the shorts at +0x10 (1/8 unit)
     float GetXCoord();                                      // 0x458da0 short +0x10 * 0.125
     float GetYCoord();                                      // 0x458dc0 short +0x12 * 0.125

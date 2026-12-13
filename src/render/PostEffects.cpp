@@ -152,7 +152,7 @@ extern float gWeatherA;
 void Func_753b70();
 void FlushSpriteBatch();
 bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear);
-bool Func_7587a0();
+bool CanUseStencilShadows();
 extern float gSunDirs[16][3];
 extern float gTc_c0d128[16];
 extern float gTc_c0d0e8[16];
@@ -179,7 +179,7 @@ void Func_740190(float u0, float v0, float u1, float v1, float u2, float v2, flo
 void Func_740260();
 void Func_7402c0(char on);
 void Func_7402e0(char on);
-void Func_740310(char fade, int alpha);
+void ScriptDarknessFilterSwitch(char fade, int alpha);
 void Func_740300(char a0);
 void Func_740360(char a0);
 void Func_7404a0();
@@ -217,13 +217,13 @@ void RenderPostEffects();
 void Func_742fd0();
 void Func_7437b0();
 void Func_743a50();
-void Func_743ac0();
-RpAtomic* Func_744d00(RpAtomic* atomic, void* data);
+void UpdateRainEffects();
+RpAtomic* RenderAtomicWithDefaultCallback(RpAtomic* atomic, void* data);
 int Func_7450d0(float x0, float y0, float x1, float y1, float z, float rhw, float o);
 void SaveRenderStates();
 void SetRenderStates();
 void RestoreRenderStates();
-void Func_7465f0();
+void ShutdownShadows();
 void GeneratePolysForStaticShadow_74af30(short i);
 void RenderFogEffect_73f370();
 void StoreShadowForPole_74c090(CEntity* e, float x, float y, float z, float height, float width, int id);
@@ -422,19 +422,18 @@ float Func_73fd30(float a0) { return log(a0); }
 // x to the integer power n (square and multiply, in floats; negative n gives 1 / x^-n).
 // 0x73fd80
 float IntPow(float x, int n) {
-    unsigned k = n < 0 ? -n : n;
-    float r = 1.0f;
-    for (;;) {
-        if (k & 1)
-            r = r * x;
-        k >>= 1;
-        if (!k)
-            break;
-        x = x * x;
+    // the shape of <math.h>'s _Pow_int template (pow(float, int)) of this compiler
+    unsigned int k;
+    if (n >= 0)
+        k = (unsigned int)n;
+    else
+        k = (unsigned int)(-n);
+    for (float z = 1.0f;; x *= x) {
+        if ((k & 1) != 0)
+            z *= x;
+        if ((k >>= 1) == 0)
+            return (n < 0 ? 1.0f / z : z);
     }
-    if (n < 0)
-        r = 1.0f / r;
-    return r;
 }
 
 // 0xcdb220..0xcdb22c: four ints with one dynamic initializer each (defined at the end of this file): sizes scaled
@@ -607,18 +606,16 @@ void Func_740300(char a0) { g_cdb1e8 = a0; }
 
 // the fade flag and its alpha (-1: the default, clamped to 0..255)
 // 0x740310
-void Func_740310(char fade, int alpha) {
+void ScriptDarknessFilterSwitch(char fade, int alpha) {
     gPfxFade = fade;
     if (alpha == -1) {
         g_cdb230 = g_94d224;
         return;
     }
-    if (alpha < 0) {
-        g_cdb230 = 0;
-        return;
-    }
-    if (alpha > 0xff)
-        alpha = 0xff;
+    if (alpha < 0)
+        alpha = 0;
+    if (alpha > 255)
+        alpha = 255;
     g_cdb230 = alpha;
 }
 
@@ -1200,7 +1197,13 @@ void Func_742740() {
 }
 
 // 0x742760
-bool PickupSpecialCoronaZone() { return !g_cdb1e5 && (g_cdb1e6 || g_cdb1e7); }
+bool PickupSpecialCoronaZone() {
+    if (g_cdb1e5)
+        return false;
+    if (g_cdb1e6 || g_cdb1e7)
+        return true;
+    return false;
+}
 
 static inline unsigned RgbaToArgb_742(unsigned c) {
     return ((((c >> 24) << 8 | (c & 0xff)) << 8 | (c >> 8 & 0xff)) << 8) | (c >> 16 & 0xff);
@@ -1641,9 +1644,9 @@ extern char g_cdb1ff;  // 0xcdb1ff
 extern float g_d0d074; // 0xd0d074 (weather rain, 0x75df20)
 // flag 0xcdb1ff = raining; the camera raster made once
 // 0x743ac0
-void Func_743ac0() {
+void UpdateRainEffects() {
     g_cdb1ff = 1;
-    if (!(0.0f < g_d0d074))
+    if (!(g_d0d074 > 0.0f))
         g_cdb1ff = 0;
     if (g_cdb208 == 0)
         Func_7437b0();

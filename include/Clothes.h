@@ -5,7 +5,7 @@
 class CClothes {
 public:
     bool Func_5bb6b0(int a);                                             // 0x5bb6b0  (from Conversations.cpp)
-    bool Func_5bb710();                                                  // 0x5bb710  (from Conversations.cpp)
+    bool HasVisibleTattoo();                                                  // 0x5bb710  (from Conversations.cpp)
     void Func_5bbef0(const char* tex, const char* model, int slot);      // 0x5bbef0  (from Scripts/StreamedScripts.cpp)
     __declspec(noinline) CClothes();                                     // 0x5bbeb0 (calls Init)
     void Init();                                                         // 0x5bb5f0 (clears the 28 ints and both floats)

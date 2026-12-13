@@ -25,7 +25,7 @@ struct CWeaponInfo {
     int GetCrouchReloadAnimationID();                           // 0x6b2350 anim 0xe3 when flags 0x1000 and 0x2000 are set, else 0 (gta-reversed, by behaviour)
     unsigned int Func_76d590(unsigned char a); // 0x76d590 reload sound time 1 (ms)  (from WeaponProjectiles.cpp)
     unsigned int Func_76d5c0(unsigned char a); // 0x76d5c0 reload sound time 2  (from WeaponProjectiles.cpp)
-    void Func_76d5f0(char v);                    // 0x76d5f0 bit 4 of the byte at +0x25 (byte 1 of m_vecFireOffset.x) set from v (no caller)
+    void SetBit4At25(char v);                    // 0x76d5f0 bit 4 of the byte at +0x25 (byte 1 of m_vecFireOffset.x) set from v (no caller)
     int GetWeaponReloadTime();                           // 0x777310 reload time  (from WeaponProjectiles.cpp) (gta-reversed, by behaviour)
     float Func_619750(bool duck);                // 0x619750 the aim offset record's (+0x6c, 0xd162e8) x: +0x8 ducking, else +0x0
     float Func_619790(bool duck);                // 0x619790 the same for +0xc / +0x4
@@ -75,6 +75,8 @@ class CWeapon {
 public:
     int GetWeaponType() const { return type; } // Android TaskPlayer
     int GetWeaponState() const { return state; }
+    void SetWeaponAmmoInClip(int ammo);  // 0x5fa820 inClip = ammo (name from the Android source: Weapon.h; out-of-line copy in Entity/Ped/GangInfo.cpp, after 0x5fa770 which reads the weapon info)
+    void SetWeaponAmmoTotal(int ammo);   // 0x5fa830 total = ammo (the same)
     CWeapon();                                                                                                           // 0x444ba0 (fx fields cleared)
     ~CWeapon();                                                                                                          // 0x443df0 out of line, empty
     void Func_443dc0(CWeapon* p0);                                                                                       // 0x443dc0 copies type..field_10 (the five dwords before field_14)

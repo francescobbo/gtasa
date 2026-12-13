@@ -29,7 +29,7 @@ tMessage gArr_ca74c0[7][4]; // 0xca74c0
 // ---- Text (GXT) tables at 0x949960 and the clear functions below (from the exe bring-up).
 
 void ClearPrints(bool keep);                                                                      // 0x6cb810
-__declspec(noinline) void Func_6cc7a0(bool keep);                                                 // 0x6cc7a0
+__declspec(noinline) void ClearPrintsAndBriefs(bool keep);                                                 // 0x6cc7a0
 void Func_594b00(bool keep);                                                                      // 0x594b00
 FILE* FileOpen(const char* name, const char* mode);                                               // 0x5488a0
 int FileRead(FILE* f, void* buf, int size);                                                       // 0x5488f0
@@ -137,34 +137,25 @@ void ClearPrints(bool keep) {
     for (short g = 0; g < 7; g++) {
         if (keep && (g == 1 || g == 4))
             continue;
-        tMessage* p = gArr_ca74c0[g];
-        int n = 4;
-        do {
-            p->Text = 0;
-            p->StringToInsert = 0;
-            p++;
-        } while (--n);
+        for (unsigned short i = 0; i < 4; i++) {
+            gArr_ca74c0[g][i].Text = 0;
+            gArr_ca74c0[g][i].StringToInsert = 0;
+        }
     }
-    tMessage* q = gOnscreenTimers;
-    int m = 8;
-    do {
-        q->Text = 0;
-        q->StringToInsert = 0;
-        q++;
-    } while (--m);
+    for (unsigned short i = 0; i < 8; i++) {
+        gOnscreenTimers[i].Text = 0;
+        gOnscreenTimers[i].StringToInsert = 0;
+    }
 }
 
 // key name
 void GxtStrcpy(const char* src, char* dst);  // 0x735c40
 // 0x6cb870
 void ClearScriptTimers() {
-    tMessage* timer = gOnscreenTimers;
-    int remaining = 8;
-    do {
-        timer->Text = 0;
-        timer->StringToInsert = 0;
-        timer++;
-    } while (--remaining);
+    for (unsigned short i = 0; i < 8; i++) {
+        gOnscreenTimers[i].Text = 0;
+        gOnscreenTimers[i].StringToInsert = 0;
+    }
 }
 
 // copies s into out, replacing each ~1~ with the next number (n0 first)
@@ -441,15 +432,12 @@ void Func_6cc760(int g) {
 }
 
 // 0x6cc7a0
-void Func_6cc7a0(bool keep) {
+void ClearPrintsAndBriefs(bool keep) {
     ClearPrints(keep);
-    tPreviousBrief* brief = gPreviousBriefs;
-    int i = 0x14;
-    do {
-        brief->m_pText = 0;
-        brief->m_pString = 0;
-        brief++;
-    } while (--i);
+    for (unsigned short i = 0; i < 20; i++) {
+        gPreviousBriefs[i].m_pText = 0;
+        gPreviousBriefs[i].m_pString = 0;
+    }
     Func_594b00(keep);
 }
 
@@ -457,31 +445,21 @@ void SetHelpMessage_595090(const char* s);    // 0x595090
 extern char g_abb8eb;                         // 0xabb8eb
 // clears every message slot
 // 0x6cc7e0
-void Func_6cc7e0() {
-    tMessage* p = &gArr_ca74c0[0][0];
-    int g = 7;
-    do {
-        int i = 4;
-        do {
-            p->Text = 0;
-            p->StringToInsert = 0;
-            p++;
-        } while (--i);
-    } while (--g);
-    tMessage* q = gOnscreenTimers;
-    int n = 8;
-    do {
-        q->Text = 0;
-        q->StringToInsert = 0;
-        q++;
-    } while (--n);
-    tPreviousBrief* r = gPreviousBriefs;
-    int m = 0x14;
-    do {
-        r->m_pText = 0;
-        r->m_pString = 0;
-        r++;
-    } while (--m);
+void InitMessages() {
+    for (unsigned short g = 0; g < 7; g++) {
+        for (unsigned short i = 0; i < 4; i++) {
+            gArr_ca74c0[g][i].Text = 0;
+            gArr_ca74c0[g][i].StringToInsert = 0;
+        }
+    }
+    for (unsigned short i = 0; i < 8; i++) {
+        gOnscreenTimers[i].Text = 0;
+        gOnscreenTimers[i].StringToInsert = 0;
+    }
+    for (unsigned short i = 0; i < 20; i++) {
+        gPreviousBriefs[i].m_pText = 0;
+        gPreviousBriefs[i].m_pString = 0;
+    }
 }
 
 // expands the current big messages (when `all`) and the first queued one into the HUD buffers
@@ -728,7 +706,7 @@ void CText::GetNameOfLoadedMissionText(char* out) {
 void CText::LoadMissionText(const char* name) {
     if (g_bffbe0)
         return;
-    Func_6cc7a0(true);
+    ClearPrintsAndBriefs(true);
     if (m_MissionKeyArray.m_data) {
         delete[] m_MissionKeyArray.m_data;
         m_MissionKeyArray.m_data = 0;
@@ -824,7 +802,7 @@ void CText::LoadMissionText(const char* name) {
 // Frees the first table pair; also the mission tables unless keepMissionPack.
 // 0x6cd8f0
 void CText::Unload(bool keepMissionPack) {
-    Func_6cc7a0(false);
+    ClearPrintsAndBriefs(false);
     m_MainKeyArray.Unload();
     m_MainText.Unload();
     m_bCdErrorLoaded = false;
@@ -1271,7 +1249,7 @@ bool __stdcall Func_6cd310(char* out, FILE* f, int* offset, int skipRead) {
 
 // 0x6cd370
 void CText::LoadMissionPackText() {
-    Func_6cc7a0(true);
+    ClearPrintsAndBriefs(true);
     SetWorkDir("");
     if (m_MissionKeyArray.m_data) {
         delete[] m_MissionKeyArray.m_data;

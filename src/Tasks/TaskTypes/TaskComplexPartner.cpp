@@ -52,13 +52,14 @@ CTaskComplexPartner::CTaskComplexPartner(const char* name, CPed* partner, bool b
 
 // 0x6af070
 bool CTaskComplexPartnerChat::MakeAbortable(CPed* ped, int priority, CEvent* event) {
-    if (!m_pSubTask->MakeAbortable(ped, priority, event))
-        return false;
-    if (m_conversationEnabled && m_pedConversationLoaded) {
-        EndConversation();
-        m_pedConversationLoaded = 0;
+    if (m_pSubTask->MakeAbortable(ped, priority, event)) {
+        if (m_conversationEnabled && m_pedConversationLoaded) {
+            EndConversation();
+            m_pedConversationLoaded = 0;
+        }
+        return true;
     }
-    return true;
+    return false;
 }
 
 // 0x6ae150
@@ -1161,8 +1162,8 @@ CTask* CTaskComplexWalkAlongsidePed::CreateNextSubTask(CPed* p) {
 }
 
 // 0x6ae160
-void CTaskComplexPartner::Func_6ae160(CIntTriple* out) {
-    *out = *(CIntTriple*)field_14;
+CIntTriple CTaskComplexPartner::GetNamePrefix() {
+    return *(CIntTriple*)field_14;
 }
 
 // 0x6ae660
@@ -1175,7 +1176,7 @@ void CTaskComplexPartner::Func_6ae660(unsigned char p0) {
 // 0x6b1a30 target: ??_GCTaskComplexPartnerShove@@UAEPAXI@Z
 
 // 0x6ae5d0
-bool CTaskComplexPartner::Func_6ae5d0(CPed* a0) {
+bool CTaskComplexPartner::IsPairedWithPed(CPed* a0) {
     if (m_partner) {
         CTaskComplexPartner* task = (CTaskComplexPartner*)m_partner->m_intelligence->m_TaskMgr.FindActiveTaskByType(m_taskId);
         if (task && task->m_partner == a0)

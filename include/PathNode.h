@@ -5,7 +5,7 @@ struct CVector;
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CPathNode {
 public:
-    void Func_690970(CVector* out);                 // 0x690970  (from unit_6939c0.cpp)
+    void CopyPosition(CVector* out);                 // 0x690970  (from unit_6939c0.cpp)
     CVector GetPos();                               // 0x421b80  (from CarCtrl.cpp)
     void Func_4507d0(float a0, float a1, float a2); // 0x4507d0 (from PathFind.cpp: x, y, z in 1/8 units into field_8/a/c)
     CPathNode* m_pNext;                             // +0x0 the bucket list of the path search (0x450aa0, 0x455230)

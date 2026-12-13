@@ -14,7 +14,7 @@ public:
     CAutomobile(int model, int createdBy, bool setupSuspension);                                 // 0x6def80
     CPhysical* SpawnFlyingComponent(int node, int type);                                         // 0x6d6670
     CPhysical* DetachBonnet();                                                                   // 0x6d8450 (door 0, node 0x10)
-    void Func_6f8990(float angle);                                                               // 0x6f8990 the matrix rows from a heading (used for the created heli and plane; defined in HandlingMgr.cpp on its own copy)
+    void SetAircraftHeading(float angle);                                                               // 0x6f8990 the matrix rows from a heading (used for the created heli and plane; defined in HandlingMgr.cpp on its own copy)
     void TellHeliToGoToCoors(float param_2, float param_3, float param_4, float param_5, float param_6); // 0x6cff90 the heli go-to call (car mission 0x14)
     void TellPlaneToGoToCoors(float param_2, float param_3, float param_4, float param_5, float param_6); // 0x6d0070 the plane go-to call (car mission 0x16)
     void FixTyre(int wheel);                                                                 // 0x6d12b0

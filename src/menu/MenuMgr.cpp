@@ -568,8 +568,8 @@ void Func_54d6e0(); // 0x54d6e0
 float gMouseSensitivityMin_9409a8 = 0.0003125f; // 0x9409a8
 static __forceinline bool PadJust_5874d0(CPad* p, short CPad::*now, short CPad::*old) { return p->*now && !(p->*old); }
 extern CAudioEngine AudioEngine; // 0x93c998
-void Func_5a1e20(int x, int y);     // 0x5a1e20: request radar tile
-void Func_5a1e70(int x, int y);     // 0x5a1e70: remove radar tile
+void RequestRadarSection(int x, int y);     // 0x5a1e20: request radar tile
+void RemoveRadarSection(int x, int y);     // 0x5a1e70: remove radar tile
 void LoadRequestedModels();         // 0x40f5b0
 void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
 void Func_764920(int a);       // 0x764920
@@ -1043,7 +1043,7 @@ unsigned char gStatsPage_9409c4 = 15; // 0x9409c4 the page the scroll belongs to
 float gStatsScroll_9409c0 = -120.0f; // 0x9409c0
 unsigned gStatsScrollTime_c35458; // 0xc35458
 float Func_56f540(unsigned short stat);  // 0x56f540 a stat's value
-int Func_777250(int weaponType);                                                                                                           // 0x777250 the weapon type's skill stat
+int GetSkillStatIndex(int weaponType);                                                                                                           // 0x777250 the weapon type's skill stat
 extern unsigned char gClockDayOfWeek;                                                                                                          // 0xbfd4c3 day of the week
 static inline CPedIntelligence* PlayerIntel_595() { return gPlayerInfos[gPlayerIndex].m_ped->m_intelligence; } // the current player ped's intelligence
 static inline void StatBar_595(float x, short y, short barX, short barOff, float value) {
@@ -1476,9 +1476,9 @@ void CMenuMgr::Func_587960(char b) {
         for (int y = 0; y < 12; y++) {
             if (lim < px && 40.0 - s3 < y * size + oy && s3 + 580.0 > (x + 1) * size + ox &&
                 s3 + 368.0 > (y + 1) * size + oy)
-                Func_5a1e20(x, y);
+                RequestRadarSection(x, y);
             else
-                Func_5a1e70(x, y);
+                RemoveRadarSection(x, y);
         }
     }
     if (!b)
@@ -1700,7 +1700,7 @@ void CMenuMgr::Func_588dc0() {
             const CRect rect = {ScaleX(this->m_vMapOriginX - radius), ScaleY(this->m_vMapOriginY + radius),
                                 ScaleX(this->m_vMapOriginX + radius), ScaleY(this->m_vMapOriginY - radius)};
             if (i == 3)
-                sprites[20].Func_757ee0(rect, colors[i]);
+                sprites[20].DrawTexturedRect(rect, colors[i]);
             else
                 DrawRect(rect, colors[i]);
         }
@@ -2583,7 +2583,7 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
                 hl.top = (float)(y - ScaleX(5.0f));
                 hl.right = ScaleX(32.0f) + highlightX;
                 hl.bottom = (float)(ScaleX(47.0f) + y);
-                sprites[0].Func_757ee0(hl, CRGBA(0xff, 0xff, 0xff, 0xff));
+                sprites[0].DrawTexturedRect(hl, CRGBA(0xff, 0xff, 0xff, 0xff));
             }
         }
         const char* cur = (P + this->m_nCurrentScreenItem)->key;
@@ -2811,7 +2811,7 @@ void CMenuMgr::DrawBackgroundAndPage() {
     CRect r = {-5.0f, (float)(gScreenH + 5), (float)(w + 5), -5.0f};
     DrawRect(r, CRGBA(0, 0, 0, 0xff));
     if (gPageBackgroundSprite)
-        sprites[gPageBackgroundSprite].Func_757ee0(bg, CRGBA(0xff, 0xff, 0xff, 0xff));
+        sprites[gPageBackgroundSprite].DrawTexturedRect(bg, CRGBA(0xff, 0xff, 0xff, 0xff));
     if (this->m_nCurrentScreen == 5) {
         float z = this->m_fMapZoom, x = this->m_vMapOriginX, y = this->m_vMapOriginY;
         Func_588dc0();
@@ -2868,9 +2868,9 @@ void CMenuMgr::DrawBackgroundAndPage() {
         CSprite2d* spr = drag ? &sprites[24] : &sprites[23];
         float mx = (float)this->m_nMousePosX, my = (float)this->m_nMousePosY;
         CRect sh = {ScaleX(6.0f) + mx, ScaleY(21.0f) + my, ScaleX(24.0f) + mx, ScaleY(3.0f) + my};
-        spr->Func_757ee0(sh, CRGBA(100, 100, 100, 0x32));
+        spr->DrawTexturedRect(sh, CRGBA(100, 100, 100, 0x32));
         CRect cur = {mx, ScaleY(18.0f) + my, ScaleX(18.0f) + mx, my};
-        spr->Func_757ee0(cur, CRGBA(0xff, 0xff, 0xff, 0xff));
+        spr->DrawTexturedRect(cur, CRGBA(0xff, 0xff, 0xff, 0xff));
         return;
     }
     if (!(g_c35488 & 2)) {
@@ -4574,7 +4574,7 @@ void CMenuMgr::Func_591c50() {
         fprintf(f, "<td height=\"10\" colspan=\"2\"></td> </tr> <tr align=\"center\" valign=\"top\" bgcolor=\"#000000\"> \n");
         fprintf(f, "<td height=\"20\" colspan=\"2\"><font color=\"#F0000C\" size=\"2\" face=\"Arial, Helvetica, sans-serif\"><strong>%s</strong>\n",
                 GxtToAnsi(gText.Get("CRIMRA"), 0));
-        Func_735cb0(gGxtBuf, Func_570ae0());
+        CopyGxtString(gGxtBuf, Func_570ae0());
         char* rating = GxtToAnsi(gGxtBuf, 0);
         fprintf(f, "%s (%d)</font></td>  </tr>  <tr align=\"left\" valign=\"top\" bgcolor=\"#000000\"><td height=\"10\" colspan=\"2\"></td>  </tr>\n",
                 rating, GetCriminalRatingRank());
@@ -4793,7 +4793,7 @@ void CMenuMgr::Func_5885a0() {
     char rank[0x80];
     sprintf(gStatNameBuf, "%d", GetCriminalRatingRank());
     GxtStrcpy(gStatNameBuf, rank);
-    Func_735cb0(gGxtBuf, Func_570ae0());
+    CopyGxtString(gGxtBuf, Func_570ae0());
     float y1 = gScreenH == 448 ? 40.0f : (float)(gScreenH * 0.0892857164144516);
     float x = gScreenW == 640 ? 450.0f : (float)(gScreenW * 0.703125);
     PrintString(x, y1, gGxtBuf);

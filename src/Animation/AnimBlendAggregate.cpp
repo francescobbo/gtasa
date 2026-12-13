@@ -156,19 +156,6 @@ CInterpFrame* CInterpFrame::Func_4db970(CInterpFrame* p0) {
 // 0x4db9e0
 void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*) {}
 
-extern int gPluginAnim;                             // 0xbd6f4c: rw plugin offset of the clump's anim blend data
-__declspec(noinline) int Func_4e0670(RwObject* clump); // 0x4e0670
-// the clump's first anim association (its list link is at +0x4), 0 without
-// 0x4dbc50
-void* GetAnimHierarchy(void* clump) {
-    char** data = *RWPLUGINOFFSET(char**, clump, gPluginAnim);
-    if (!Func_4e0670((RwObject*)clump))
-        return 0;
-    if (*data)
-        return CAnimBlendAssociation::FromLink(*data);
-    return 0;
-}
-
 // 0x4dd8b0
 void CAnimBlendAssociation::Func_4dd8b0(CAnimBlendNode* a0) { nodes = (CAnimBlendNode*)(intptr_t)a0; }
 // 0x4dd9a0
@@ -361,7 +348,7 @@ yes: // one shared "return true" exit, as in the original
 }
 
 void Func_5bc2b0(CPed* ped);                    // 0x5bc2b0 rebuilds the player for the current stats
-void Func_5bc170(CPed* ped, int model);         // 0x5bc170
+void RebuildClothesFromStats(CPed* ped, int model);         // 0x5bc170
 void RequestModel_408b00(int id, int flags);           // 0x408b00
 void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
 extern CDirectory* gCutDir;                 // 0xbd62b4
@@ -373,7 +360,7 @@ void LoadCutscene(const char* name) {
     Func_5bc2b0(p);
     RequestModel_408b00(1, 0x1c);
     LoadAllRequestedModels_40fc00(true);
-    Func_5bc170(p, 1);
+    RebuildClothesFromStats(p, 1);
     if (gCutDir->count == 0)
         gCutDir->ReadDirFile("ANIM\\CUTS.IMG");
     Func_5cc3e0(name);
@@ -766,7 +753,8 @@ CAnimBlendClumpData::CAnimBlendClumpData() {
     link[1] = 0;
 }
 extern int gPluginAnim;                                 // 0xbd6f4c
-CAnimBlendFrameData* gFoundFrame_bd6f50; // 0xbd6f50
+// static (as pFrameDataFound in the Android source): with external linkage 0x4e04c0 loads the clump before the plugin offset
+static CAnimBlendFrameData* gFoundFrame_bd6f50; // 0xbd6f50
 // 0x4d9490
 void CAnimBlendClumpData::SetNumFrames(int n) {
     if (frames)
@@ -1041,19 +1029,22 @@ CAnimBlendAssociation* RpAnimBlendClumpGetMainAssociation(RwObject* clump, CAnim
     float best = 0.0f, next = 0.0f;
     CAnimBlendAssociation* main = 0;
     CAnimBlendAssociation* sec = 0;
-    for (char* l = **RWPLUGINOFFSET(char**, clump, gPluginAnim); l; l = *(char**)l) {
-        CAnimBlendAssociation* a = CAnimBlendAssociation::FromLink(l);
-        unsigned char pf = (unsigned char)a->flags;
-        if (pf >> 4 & 1)
-            continue;
-        if (a->blendAmount > best) {
-            sec = main;
-            next = best;
-            main = a;
-            best = a->blendAmount;
-        } else if (a->blendAmount > next) {
-            next = a->blendAmount;
-            sec = a;
+    CAnimBlendClumpData* d = *RWPLUGINOFFSET(CAnimBlendClumpData*, clump, gPluginAnim);
+    void** l = d->link;
+    // no named association local: the link-to-association conversion is repeated at each use (as the Android source's macro)
+    while ((l = (void**)*l) != 0) {
+        unsigned short f = CAnimBlendAssociation::FromLink(l)->flags;
+        unsigned char b = f >> 4;
+        if (!(b & 1)) {
+            if (CAnimBlendAssociation::FromLink(l)->blendAmount > best) {
+                sec = main;
+                next = best;
+                main = CAnimBlendAssociation::FromLink(l);
+                best = CAnimBlendAssociation::FromLink(l)->blendAmount;
+            } else if (CAnimBlendAssociation::FromLink(l)->blendAmount > next) {
+                sec = CAnimBlendAssociation::FromLink(l);
+                next = CAnimBlendAssociation::FromLink(l)->blendAmount;
+            }
         }
     }
     if (second)
@@ -1067,16 +1058,15 @@ CAnimBlendAssociation* RpAnimBlendClumpGetMainAssociation(RwObject* clump, CAnim
 CAnimBlendAssociation* RpAnimBlendClumpGetMainPartialAssociation(RwObject* clump) {
     float best = 0.0f;
     CAnimBlendAssociation* main = 0;
-    char* l = **RWPLUGINOFFSET(char**, clump, gPluginAnim);
-    while (l) {
-        CAnimBlendAssociation* a = CAnimBlendAssociation::FromLink(l);
-        unsigned short f = a->flags;
+    CAnimBlendClumpData* d = *RWPLUGINOFFSET(CAnimBlendClumpData*, clump, gPluginAnim);
+    void** l = d->link;
+    while ((l = (void**)*l) != 0) {
+        unsigned short f = CAnimBlendAssociation::FromLink(l)->flags;
         unsigned char b = f >> 4;
-        if ((b & 1) && a->blendAmount > best) {
-            best = a->blendAmount;
-            main = a;
+        if ((b & 1) && CAnimBlendAssociation::FromLink(l)->blendAmount > best) {
+            main = CAnimBlendAssociation::FromLink(l);
+            best = CAnimBlendAssociation::FromLink(l)->blendAmount;
         }
-        l = *(char**)l;
     }
     return main;
 }
@@ -1347,17 +1337,16 @@ void CAnimBlendAssociation::Init(CAnimBlendStaticAssociation& s) {
 
 // CAnimBlendAssociation from a static association (behavioural)
 // 0x4d93c0 target: ??0CAnimBlendAssociation@@QAE@AAVCAnimBlendStaticAssociation@@@Z
-CAnimBlendAssociation::CAnimBlendAssociation(CAnimBlendStaticAssociation& s) {
-    blendAmount = 1.0f;
-    blendDelta = 0.0f;
-    nodes = 0;
-    currentTime = 0.0f;
-    callback = 0;
-    timeStep = 0.0f;
-    speed = 1.0f;
-    link[0] = link[1] = 0;
+CAnimBlendAssociation::CAnimBlendAssociation(CAnimBlendStaticAssociation& s)
+    : nodes(0), blendAmount(1.0f), blendDelta(0.0f), currentTime(0.0f), speed(1.0f), timeStep(0.0f), callback(0) {
+    void** l = link; // cleared through a pointer: see 0x4d92f0 (AnimBlendAssociation.cpp)
+    l[0] = 0;
+    l[1] = 0;
     Init(s);
-    if (!(flags & 0x4000)) {
+    // ReferenceAnimBlock (0x4d8c40) inlined
+    unsigned short f = flags;
+    unsigned char b = f >> 14;
+    if (!(b & 1)) {
         CAnimManager::AddAnimBlockRef(hier->block);
         flags |= 0x4000;
     }
@@ -2980,7 +2969,7 @@ bool CAnimBlendNode::NextKeyFrameNoCalc() {
 }
 
 // 0x4da5e0
-void CQuaternion::Copy(const CQuaternion* src) {
+CQuaternion* CQuaternion::Copy(const CQuaternion* src) {
     float a = src->y;
     float b = src->z;
     float c = src->w;
@@ -2988,6 +2977,7 @@ void CQuaternion::Copy(const CQuaternion* src) {
     y = a;
     z = b;
     w = c;
+    return this;
 }
 
 // 0x4da6a0
@@ -3001,13 +2991,13 @@ bool CAnimBlendNode::UpdateTime() {
 }
 
 // 0x4db9f0
-void CAnimBlendAssociation::UpdateTimeStep(float timeStep, float timeScale) {
-    if ((flags & 1) == 0)
-        return;
-    if ((flags >> 5) & 1) {
-        this->timeStep = hier->totalTime * timeScale * timeStep;
-    } else {
-        timeScale = speed;
+void CAnimBlendAssociation::UpdateTimeStep(float timeStep, float oneOverTotalTime) {
+    if (flags & 1) {
+        float timeScale;
+        if (!(flags & 0x20))
+            timeScale = speed;
+        else
+            timeScale = hier->totalTime * oneOverTotalTime;
         this->timeStep = timeScale * timeStep;
     }
 }
@@ -3097,30 +3087,34 @@ void Func_4dfda0() {
 
 // 0x4e0900
 void* GetNthMainAssoc_4e0900(void* clump, int index) {
-    void** link = **RWPLUGINOFFSET(void***, clump, gPluginAnim);
     int count = 0;
-    while (link) {
-        if (!(bool)(((unsigned char)CAnimBlendAssociation::FromLink(link)->flags >> 4) & 1)) {
+    CAnimBlendClumpData* d = *RWPLUGINOFFSET(CAnimBlendClumpData*, clump, gPluginAnim);
+    void** link = d->link;
+    while ((link = (void**)*link) != 0) {
+        unsigned short f = CAnimBlendAssociation::FromLink(link)->flags;
+        unsigned char b = f >> 4;
+        if (!(b & 1)) {
             if (count == index)
                 return CAnimBlendAssociation::FromLink(link);
             count++;
         }
-        link = (void**)*link;
     }
     return 0;
 }
 
 // 0x4e0950
 void* GetNthPartialAssoc_4e0950(void* clump, int index) {
-    void** link = **RWPLUGINOFFSET(void***, clump, gPluginAnim);
     int count = 0;
-    while (link) {
-        if ((bool)(((unsigned char)CAnimBlendAssociation::FromLink(link)->flags >> 4) & 1)) {
+    CAnimBlendClumpData* d = *RWPLUGINOFFSET(CAnimBlendClumpData*, clump, gPluginAnim);
+    void** link = d->link;
+    while ((link = (void**)*link) != 0) {
+        unsigned short f = CAnimBlendAssociation::FromLink(link)->flags;
+        unsigned char b = f >> 4;
+        if (b & 1) {
             if (count == index)
                 return CAnimBlendAssociation::FromLink(link);
             count++;
         }
-        link = (void**)*link;
     }
     return 0;
 }

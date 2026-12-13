@@ -269,7 +269,10 @@ extern float gTimeStep;              // 0xc0fd50
 void CDamageManager::SetAeroplaneCompStatus(char param_2, int param_3) {
     unsigned char shift = (unsigned char)(param_2 - 0xc);
     shift += shift;
-    this->m_nPanelsStatus = ~(3u << shift) & this->m_nPanelsStatus | param_3 << shift;
+    // The setter reads the panel word as an int and the getter reads it as unsigned. With one type,
+    // ProgressAeroplaneDamage (both inlined) keeps the first load in a register; the original loads the word again.
+    int* panels = (int*)&this->m_nPanelsStatus;
+    *panels = ~(3u << shift) & *panels | param_3 << shift;
     return;
 }
 
@@ -341,11 +344,10 @@ bool CDamageManager::ProgressWheelDamage(unsigned char wheel) {
 
 // 0x6f5780
 bool CDamageManager::ProgressAeroplaneDamage(char a0) {
-    unsigned char s = (unsigned char)((a0 - 12) * 2);
-    unsigned int* flags = &this->m_nPanelsStatus;
-    unsigned char v = (unsigned char)((*flags >> s) & 3);
-    if (v == 2) return false;
-    *flags = (*flags & ~(3u << s)) | ((unsigned int)(unsigned char)(v + 1) << s);
+    unsigned char status = GetAeroplaneCompStatus(a0);
+    if (status == 2)
+        return false;
+    SetAeroplaneCompStatus(a0, (unsigned char)(status + 1));
     return true;
 }
 

@@ -7,12 +7,17 @@
 class CPlaceable;
 class CEventEditableResponse : public CEvent {
 public:
+#ifdef CEVENT_EDITABLE_CTOR_INLINE
+    CEventEditableResponse() : m_bAddToEventGroup(true), field_e(200), m_FacialExpressionType(-1) {}
+#else
     CEventEditableResponse(); // 0x4b3c50
+#endif
 #ifdef CEVENT_EDITABLE_DTOR_OUT_OF_LINE
     ~CEventEditableResponse(); // 0x4b3c80: units whose derived destructors jump to it instead of inlining it define this macro
 #endif
     CEvent* Clone();                               // 0x4220a0: CloneEditable, then copies +0xc, +0xe, +0x10
     bool HasEditableResponse();                    // 0x4220d0 (true)
+    void SetResponseTaskType(int taskType);        // 0x422030 field_e = taskType (name from the Android source: Events.h, m_iTaskType is an int16; it sits before this class's Clone 0x4220a0)
     virtual CEvent* CloneEditable() = 0;           // slot 16: called by Clone (0x4220a0) to create the copy
     bool InformVehicleOccupants(CPed* ped);                   // 0x4b3ca0: passes a copy to the ped's vehicle's driver and passengers (gta-reversed, by behaviour)
     float Func_4ba280(CPed* entity, CVector* pos); // 0x4ba280 sound level (Vfunc12) heard at pos

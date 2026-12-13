@@ -250,14 +250,16 @@ void CPlayerInfo::GetSpeed_Hook(unsigned int* param_2) {
     param_2[2] = z;
 }
 
+// The original is `CVector GetPos()` (by-value return, Android Core/player.cpp): the result buffer does not
+// alias the position. The header and the callers in other units still use the out-pointer spelling
+// (same ABI), so `__restrict` stands in for the by-value return here.
 // 0x560c80
-CVector* CPlayerInfo::GetPos(CVector* out) {
-    CPlayerPed* ped = m_ped;
-    CVehicle* veh = 0;
-    if ((ped->m_nPedFlags & 0x100) != 0)
-        veh = ped->m_pVehicle;
-    CVector* p = veh ? PosOf_560a(veh) : PosOf_560a(ped);
-    *out = *p;
+CVector* CPlayerInfo::GetPos(CVector* __restrict out) {
+    if ((m_ped->m_nPedFlags & 0x100) && m_ped->m_pVehicle) {
+        *out = *PosOf_560a(m_ped->m_pVehicle);
+        return out;
+    }
+    *out = *PosOf_560a(m_ped);
     return out;
 }
 
@@ -1226,18 +1228,17 @@ void CPlayerInfo::KillPlayer() {
     EndGangWar(0);
 }
 
+static inline CPlayerPed* FindPlayerPedInl_5617d0(int player) {
+    if (player < 0) player = gPlayerIndex;
+    return gPlayerInfos[player].m_ped;
+}
 // 0x5617d0
 void CPlayerInfo::BlowUpRCBuggy(int a) {
-    CVehicle* ent = m_pRemoteVehicle;
-    if (!ent || (ent->m_flags & 0x800))
+    if (!m_pRemoteVehicle || (m_pRemoteVehicle->m_flags & 0x800))
         return;
     Func_45f3e0((unsigned char)a);
-    if ((char)a) {
-        CPlayerPed* player = gPlayerInfos[gPlayerIndex].m_ped;
-        ent = m_pRemoteVehicle;
-        // the original pushes the player, then 0 (bHideExplosion = false): BlowUpCar(player, false), slot 41
-        ent->BlowUpCar(player, false);
-    }
+    if ((char)a)
+        m_pRemoteVehicle->BlowUpCar(FindPlayerPedInl_5617d0(-1), false);
 }
 
 // Draft (behavioural-faithful) pool helpers, first pass. Ped pool: 0x7c4 per slot; vehicle pool: 0xa18 per slot.

@@ -41,7 +41,7 @@ CTaskSimpleUseGun::CTaskSimpleUseGun(CEntity* target, CVector v, char a, short b
     field_34 = b;
     field_3a = 0;
     field_36 = 0;
-    field_38 = (char)0xff;
+    field_38 = 0xff;
     field_39 = 0;
 }
 
@@ -132,25 +132,21 @@ bool CTaskSimpleUseGun::ControlGunMove(CVector2D* p0) {
 }
 
 // 0x63dc90
-void CTaskSimpleUseGun::StartCountDown(char a0, char a1) {
-    if (a1) {
-        if ((unsigned)field_38 >= a0) {
-            m_HasFiredGun = 0;
-            field_38 = a0;
-        } else {
-            m_HasFiredGun = 0;
-            field_38 = field_38;
-        }
-        return;
+void CTaskSimpleUseGun::StartCountDown(unsigned char frames, bool limit) {
+    if (limit) {
+        unsigned char count = field_38 < frames ? field_38 : frames;
+        field_38 = count;
+        m_HasFiredGun = 0;
+    } else {
+        field_38 = frames;
+        m_HasFiredGun = 0;
     }
-    m_HasFiredGun = 0;
-    field_38 = a0;
 }
 
 // 0x63efa0
 void UseGunAnimFinishCB(CAnimBlendAssociation* param_1, void* task) {
     CTaskSimpleUseGun* param_2 = (CTaskSimpleUseGun*)task;
-    if (((0 < param_2->field_36) &&
+    if (((param_2->field_36 > 0) &&
          ((param_1->animId == 0xe2 || (param_1->animId == 0xe3)) &&
            (param_2->field_10 == '\x04'))) &&
         (param_2->field_f < '\x06')) {

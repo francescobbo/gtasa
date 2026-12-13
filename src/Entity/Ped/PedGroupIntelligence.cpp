@@ -84,10 +84,15 @@ CTask* CPedGroupIntelligence::GetTaskScriptCommand(CPed* pPed) {
 
 // 0x614330
 CTask* CPedGroupIntelligence::GetDefaultTask(CPed* p) {
-    for (int i = 0; i < 8; i++)
-        if (pairs_1ec[i].ped == p)
-            return pairs_1ec[i].task;
-    return 0;
+    CPedTaskPair* pairs = pairs_1ec; // the body of GetPairTask (0x613110, another unit) with this array: the base stays in a register
+    CTask* result = 0;
+    for (int i = 0; i < 8; i++) {
+        if (pairs[i].ped == p) {
+            result = pairs[i].task;
+            break;
+        }
+    }
+    return result;
 }
 
 // p's task of t's type deleted from the +0x14c pairs, else from +0xc, else from +0xac and the default

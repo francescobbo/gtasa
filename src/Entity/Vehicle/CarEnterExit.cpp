@@ -94,6 +94,11 @@ char Func_674cd0(int a0) {
 // A one-byte store: bits 0..7 of CEntity::m_flags (the byte at +0x1c). Name from behaviour only.
 void CEntity::Func_674d20(char a0) { *(unsigned char*)&m_flags = a0; }
 
+// The handling's model flag bit 9 (tandem seats: the passenger sits behind the driver; Android:
+// CVehicle::UsesTandemSeating). An inline bool getter gives the original's `mov ecx,[h+0xcc]; shr ecx,9; test cl,1`;
+// the mask test written in place folds to `test dword ptr [h+0xcc],0x200`.
+static inline bool UsesTandemSeating(const CVehicle* v) { return (v->m_pHandling->m_nModelFlags >> 9) & 1; }
+
 // the anim flag for a door (8-11, 18) of the vehicle: the second set (5 / 10) when b and the vehicle
 // is a bike (+0x590 == 9) or its handling (+0x384) has +0xcc bit 9, else 4 / 8 / 1 / 2 / 1; 0 otherwise
 // 0x674d30
@@ -310,9 +315,13 @@ int Func_675600(CPed* ped) {
 // always false (sic: the driver is read but not returned); the queries still run for an automobile's
 // door 10: slot 37 (+0x94) clear, slot 35 (+0x8c), then 0x70bec0(ped)
 // 0x675620
-bool Func_675620(CVehicle* veh, int door, CPed* ped) {
-    if (door == 10 && veh->m_nVehicleType == 0 && !veh->IsDoorMissingU32(10) && veh->IsDoorClosedU32(10) && veh->CanPedOpenLocks(ped))
-        (void)veh->m_driver;
+bool IsCarQuickJackPossible(CVehicle* veh, int door, CPed* ped) {
+    if (door == 10 && veh->m_nVehicleType == 0 && !veh->IsDoorMissingU32(10) && veh->IsDoorClosedU32(10) && veh->CanPedOpenLocks(ped)) {
+        // The original keeps the dead driver load (mov eax,[veh+0x460]; xor al,al). A volatile read keeps it
+        // here, in ecx instead of eax (the one remaining difference); the real expression is unknown.
+        *(CPed* volatile*)&veh->m_driver;
+        return false;
+    }
     return false;
 }
 
@@ -349,12 +358,13 @@ bool Func_675680(CVehicle* veh, int door, CPed* unused) { // every caller pushes
 
 // Returns the driver for door 10, passenger slot 1 for door 11, and null otherwise.
 // 0x675750
-CPed* Func_675750(CVehicle* veh, int door) {
+CPed* GetLeftDoorOccupant(CVehicle* veh, int door) {
+    CPed* occupant = 0;
     switch (door) {
-        case 10: return veh->m_driver;
-        case 11: return veh->m_passengers[1];
-        default: return 0;
+        case 10: occupant = veh->m_driver; break;
+        case 11: occupant = veh->m_passengers[1]; break;
     }
+    return occupant;
 }
 
 // 0x675780
@@ -412,7 +422,7 @@ int Func_675820(CVehicle* veh, CPed* ped) {
 
 // interior anim offsets (sitting, desks), once: from the int_house / int_office anims
 // 0x6758b0
-int Func_6758b0(CVehicle* veh, int i) {
+int ComputeTargetDoorToEnterAsPassenger(CVehicle* veh, int i) {
     CVehicle* v = veh;
     int r = -1;
     if ((char)v->m_vehicleFlagBytes[1] & 2) {
@@ -420,7 +430,7 @@ int Func_6758b0(CVehicle* veh, int i) {
     } else {
         switch (i) {
             case 0:
-                if (veh->m_nVehicleType == 9 || ((v->m_pHandling->m_nModelFlags >> 9) & 1))
+                if (veh->m_nVehicleType == 9 || UsesTandemSeating(v))
                     r = 11;
                 else
                     r = 8;
@@ -437,9 +447,9 @@ int Func_6758b0(CVehicle* veh, int i) {
 }
 
 // 0x675900
-int Func_675900(CVehicle* veh, int door) {
+int ComputePassengerIndexFromCarDoor(CVehicle* veh, int door) {
     CVehicle* v = veh;
-    if (veh->m_nVehicleType == 9 || ((v->m_pHandling->m_nModelFlags >> 9) & 1)) {
+    if (veh->m_nVehicleType == 9 || UsesTandemSeating(v)) {
         switch (door) {
             case 9:
             case 11:
@@ -683,13 +693,8 @@ void InitInteriorAnimOffsets() {
 }
 
 // 0x676300
-CDriveTarget::CDriveTarget(CVector* p, int time, int a, int b) {
-    pos = *p;
-    radius = -999.99f;
-    field_14 = a;
-    until = gTimeMs + time;
-    field_18 = b;
-}
+CDriveTarget::CDriveTarget(CVector* p, int time, int a, int b)
+    : pos(*p), radius(-999.99f), until(gTimeMs + time), field_14(a), field_18(b) {}
 
 // 0x676340
 CDriveTarget::~CDriveTarget() {}
@@ -895,7 +900,7 @@ bool Func_676970(CPed* ped, CVehicle* veh, int door, bool driver) {
         tm->SetTask(d, 3, 0);
         return true;
     }
-    int n = Func_675900(veh, door);
+    int n = ComputePassengerIndexFromCarDoor(veh, door);
     CTaskSimpleCarSetPedInAsPassenger t(veh, door, 0);
     t.m_WarpingInToCar = 1;
     t.ProcessPed(ped);

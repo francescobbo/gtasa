@@ -5,6 +5,7 @@
 class CTimer {
 public:
     bool IsOutOfTime(); // 0x422000  (from Tasks/TaskTypes/TaskAnimations.cpp)
+    void Set(int startTime, int duration); // 0x421fe0 start, length, set = true (name from the Android source: CTaskTimer::Set, TaskTimer.h; it sits before IsOutOfTime)
     void Start(int length); // 0x61c7d0 start = now, length, set (behaviour of gta-reversed CTaskTimer::Start)
     int GetTimeLeft();  // 0x650d40 start + length - now (0 when not set) (name from behaviour)
     // a timer embedded in tasks (layout as CSeekEntityTimer, tasks/TaskComplexSeekEntity.h; 0x6c7b30)

@@ -146,7 +146,7 @@ extern char g_bd6f3d;            // 0xbd6f3d
 extern int gScreenH;             // 0xca3db4
 extern float g_ccef24;           // 0xccef24
 extern char gRenderingMirror;            // 0xce9504
-RwImage* Func_637980(void* camera);     // 0x637980
+RwImage* RsGrabScreen(RwCamera* camera);     // 0x637980
 float Func_755250();                       // 0x755250
 void RenderPlaneTrails();           // 0x734590
 void Func_734b80();                 // 0x734b80 (the plane trails pass: calls RenderPlaneTrails)
@@ -296,7 +296,7 @@ extern CAudioEngine AudioEngine;                          // 0x93c998
 // Keep the full-EAX 0/1 result; the native null-image path returns 0.
 int Draft_54d990(RwCamera* param_1, const char* param_2) {
     char buf[256];
-    RwImage* txd = Func_637980(param_1);
+    RwImage* txd = RsGrabScreen(param_1);
     int ok = 1;
     if (txd != 0) {
         strcpy(buf, param_2);

@@ -275,8 +275,8 @@ void Func_54d6e0(); // 0x54d6e0
 extern float gMouseSensitivityMin_9409a8;
 static __forceinline bool PadJust_5874d0(CPad* p, short CPad::*now, short CPad::*old) { return p->*now && !(p->*old); }
 extern CAudioEngine AudioEngine; // 0x93c998
-void Func_5a1e20(int x, int y);     // 0x5a1e20: request radar tile
-void Func_5a1e70(int x, int y);     // 0x5a1e70: remove radar tile
+void RequestRadarSection(int x, int y);     // 0x5a1e20: request radar tile
+void RemoveRadarSection(int x, int y);     // 0x5a1e70: remove radar tile
 void LoadRequestedModels();         // 0x40f5b0
 void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
 void Func_764920(int a);       // 0x764920
@@ -747,7 +747,7 @@ extern unsigned char gStatsPage_9409c4;
 extern float gStatsScroll_9409c0;
 extern unsigned gStatsScrollTime_c35458;
 float Func_56f540(unsigned short stat);  // 0x56f540 a stat's value
-int Func_777250(int weaponType);                                                                                                           // 0x777250 the weapon type's skill stat
+int GetSkillStatIndex(int weaponType);                                                                                                           // 0x777250 the weapon type's skill stat
 extern unsigned char gClockDayOfWeek;                                                                                                          // 0xbfd4c3 day of the week
 static inline CPedIntelligence* PlayerIntel_595() { return gPlayerInfos[gPlayerIndex].m_ped->m_intelligence; } // the current player ped's intelligence
 static inline void StatBar_595(float x, short y, short barX, short barOff, float value) {

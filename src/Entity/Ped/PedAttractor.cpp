@@ -189,7 +189,7 @@ void CPedAttractor::ComputeAttractHeading(int a0, float* a1) {
 bool CPedAttractor::IsAtHeadOfQueue(CPed* a0) { return (intptr_t)field_1c[0] == (intptr_t)a0; }
 
 // 0x606bd0
-int CPedAttractor::Func_606bd0(CPed* ped) {
+int CPedAttractor::GetPedQueueIndex(CPed* ped) {
     int n = field_20 - field_1c;
     int r = -1;
     if (n > 0) {
@@ -203,9 +203,9 @@ int CPedAttractor::Func_606bd0(CPed* ped) {
 
 // 0x606c10
 CPed* CPedAttractor::GetHeadOfQueue() {
-    if (GetQueueSize() != 0)
-        return field_1c[0];
-    return 0;
+    if (Vec_1c(this).size() == 0)
+        return 0;
+    return field_1c[0];
 }
 
 // 0x606c50
@@ -284,7 +284,7 @@ CPedAttractor* CPedAttractorManager::FindAttractor(C2dEffectAttractor* fx, CEnti
 }
 
 // 0x606ef0
-CPed* CPedAttractorManager::Func_606ef0(C2dEffectAttractor* fx, CEntity* e, std::vector<CPedAttractor*>* list) {
+CPed* CPedAttractorManager::GetHeadOfAttractorQueue(C2dEffectAttractor* fx, CEntity* e, std::vector<CPedAttractor*>* list) {
     int n = list->size();
     for (int i = 0; i < n; i++) {
         CPedAttractor* a = (*list)[i];
@@ -616,16 +616,16 @@ bool CPedAttractorManager::Func_608060(CPed* ped, C2dEffectAttractor* fx, CEntit
 // 0x608160
 CPed* CPedAttractorManager::Func_608160(C2dEffectAttractor* fx, CEntity* e) {
     switch (fx->type) {
-        case 0: return Func_606ef0(fx, e, &list_10);
-        case 1: return Func_606ef0(fx, e, &list_00);
-        case 2: return Func_606ef0(fx, e, &list_20);
-        case 3: return Func_606ef0(fx, e, &list_30);
-        case 4: return Func_606ef0(fx, e, &list_40);
-        case 5: return Func_606ef0(fx, e, &list_50);
-        case 6: return Func_606ef0(fx, e, &list_60);
-        case 7: return Func_606ef0(fx, e, &list_70);
-        case 8: return Func_606ef0(fx, e, &list_80);
-        case 9: return Func_606ef0(fx, e, &list_90);
+        case 0: return GetHeadOfAttractorQueue(fx, e, &list_10);
+        case 1: return GetHeadOfAttractorQueue(fx, e, &list_00);
+        case 2: return GetHeadOfAttractorQueue(fx, e, &list_20);
+        case 3: return GetHeadOfAttractorQueue(fx, e, &list_30);
+        case 4: return GetHeadOfAttractorQueue(fx, e, &list_40);
+        case 5: return GetHeadOfAttractorQueue(fx, e, &list_50);
+        case 6: return GetHeadOfAttractorQueue(fx, e, &list_60);
+        case 7: return GetHeadOfAttractorQueue(fx, e, &list_70);
+        case 8: return GetHeadOfAttractorQueue(fx, e, &list_80);
+        case 9: return GetHeadOfAttractorQueue(fx, e, &list_90);
     }
     return 0;
 }
@@ -1224,7 +1224,7 @@ queued:
         else
             t = new CTaskComplexUseAttractor(this);
     } else {
-        t = new CTaskComplexWaitAtAttractor(this, Func_606bd0(ped));
+        t = new CTaskComplexWaitAtAttractor(this, GetPedQueueIndex(ped));
     }
     SetTaskForPed(ped, t);
     return true;
@@ -1469,12 +1469,9 @@ float g_94522c = 0.0004f; // 0x94522c
 void CPedShelterAttractor::ComputeAttractPos(int a0, CVector* a1) {
     if (!m_Fx)
         return;
-    CVector* d = Func_60b1c0(a0);
-    CVector v;
-    v.x = m_Pos.x + d->x;
-    v.y = m_Pos.y + d->y;
-    v.z = m_Pos.z + d->z;
-    *a1 = v;
+    const CVector& pos = m_Pos;
+    const CVector& d = *Func_60b1c0(a0);
+    *a1 = pos + d;
 }
 
 // 0x89ba90 target: ??__Eg_c96718@@YAXXZ

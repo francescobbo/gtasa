@@ -175,7 +175,7 @@ extern float __CIatan2();                                       // 0x8547ea
 void SuspendCounter();                                          // 0x57a7e0
 void ResumeCounter();                                           // 0x57a810
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
-void Func_458260(CAnimBlendAssociation* param_1, void* data);   // 0x458260
+void PhoneAnimFinishCB(CAnimBlendAssociation* param_1, void* data);   // 0x458260
 void Func_458160(CAnimBlendAssociation* param_1, void* data);   // 0x458160
 extern float GetATanOfXY(float a0, float a1);                   // 0x54cbd0
 // The 40 x 40 grid path search (0x457a40) and the passes that mark the cells entities block. Its own
@@ -184,7 +184,7 @@ extern float GetATanOfXY(float a0, float a1);                   // 0x54cbd0
 // CAnimBlendAssociation / phone booth code after 0x458120 belongs to another object (.bss 0x9ef5e0-).
 
 void ClearScanCodes();                                                 // 0x57c660
-void Func_456e00(SearchGridCell* n, short idx, SearchGridCell* table); // 0x456e00
+void LowerSearchGridIndex(SearchGridCell* n, short idx, SearchGridCell* table); // 0x456e00
 int g_9e6518;                                                          // 0x9e6518
 unsigned int gD44a_9e651c;                                             // 0x9e651c
 unsigned int gD44a_9e69e0;                                             // 0x9e69e0
@@ -281,10 +281,11 @@ float Func_450870(float a0, float a1) { return (a0 / sqrt(a1)); }
 // 0x4508a0
 float CVector2D::Func_4508a0() { return (y * y + x * x); }
 
-// 0x4508c0
-void CVector2D::Func_4508c0(float param_2) {
-    x = param_2 * x;
-    y = param_2 * y;
+// 0x4508c0 target: ??XCVector2D@@QAEAAV0@M@Z
+CVector2D& CVector2D::operator*=(float f) {
+    x *= f;
+    y *= f;
+    return *this;
 }
 
 // 0x4508f0
@@ -458,12 +459,12 @@ bool CPathFind::ThisNodeHasToBeSwitchedOff(CPathNode* p0) {
 // 0x450d00
 void CPathFind::UnMarkAllRoadNodesAsDontWander() {
     for (int a = 0; a < 64; a++) {
-        CPathNode* nodes = m_pPathNodes[a];
-        if (!nodes)
-            continue;
-        int n = m_anNumVehicleNodes[a];
-        for (int j = 0; j < n; j++)
-            nodes[j].f19_2 = 0;
+        if (m_pPathNodes[a]) {
+            for (int j = 0; j < m_anNumVehicleNodes[a]; j++) {
+                CPathNode* node = &m_pPathNodes[a][j];
+                node->f19_2 = false;
+            }
+        }
     }
 }
 
@@ -519,7 +520,7 @@ bool CPathFind::LinkFlag1_4510d0(unsigned a, unsigned b) {
 }
 
 // 0x451190
-int __stdcall Func_451190(float x, float y) {
+int __stdcall GetPathAreaIndex(float x, float y) {
     int column = ClampPathCoordinate_4511(x);
     return column + ClampPathCoordinate_4511(y) * 8;
 }
@@ -2028,10 +2029,9 @@ void Func_454b80(unsigned int param_1, char param_2, unsigned short param_3, uns
 }
 
 // 0x454f40
-void CPathFind::Func_454f40(unsigned int param_2, unsigned int param_3) {
-    this->AddDynamicLinkBetween2Nodes_For1Node(param_2, param_3);
-    this->AddDynamicLinkBetween2Nodes_For1Node(param_3, param_2);
-    return;
+void CPathFind::AddDynamicLinkBetween2Nodes(CAutoPilotNodeAddress a, CAutoPilotNodeAddress b) {
+    AddDynamicLinkBetween2Nodes_For1Node(a.Raw(), b.Raw());
+    AddDynamicLinkBetween2Nodes_For1Node(b.Raw(), a.Raw());
 }
 
 // 0x454f70
@@ -2838,21 +2838,26 @@ void Func_456dc0(CPathSearchLink* param_1, short param_2, CPathSearchLink* param
     return;
 }
 
+// inline helpers as in the Android source (CPedPath::RemoveNodeFromList / AddNodeToList / PossiblyAddThisNode)
+static inline void RemoveCellFromList(SearchGridCell* n) {
+    n->prev->next = n->next;
+    if (n->next)
+        n->next->prev = n->prev;
+}
+static inline void AddCellToList(SearchGridCell* n, short dist, SearchGridCell* list) {
+    n->next = list[dist].next;
+    n->prev = &list[dist];
+    if (list[dist].next)
+        list[dist].next->prev = n;
+    list[dist].next = n;
+    n->index = dist;
+}
 // 0x456e00
-void Func_456e00(SearchGridCell* n, short idx, SearchGridCell* table) {
-    if (n->kind != 0) return;
-    short cur = n->index;
-    if (idx < cur) {
-        if (cur != 0x7fff) {
-            n->prev->next = n->next;
-            if (n->next) n->next->prev = n->prev;
-        }
-        SearchGridCell* h = table + idx;
-        n->next = h->next;
-        n->prev = h;
-        if (h->next != 0) h->next->prev = n;
-        h->next = n;
-        n->index = idx;
+void LowerSearchGridIndex(SearchGridCell* n, short idx, SearchGridCell* table) {
+    if (!n->kind && idx < n->index) {
+        if (n->index != 0x7fff)
+            RemoveCellFromList(n);
+        AddCellToList(n, idx, table);
     }
 }
 

@@ -57,27 +57,18 @@ typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset> CSeekR
 bool IsPointWithinSearchLight(CVector* p, int idx); // 0x498c60
 void Func_6fa220(uintptr_t, CVector, CVector, float, float, unsigned char, unsigned char, CVector*, CVector*, CVector*, unsigned int, float, float, float, float); // 0x6fa220 (cdecl; the vectors by value)
 
+// const-reference view of IsPointWithinSearchLight (0x498c60): lets the caller pass a CVector temporary
+static inline bool IsPointWithinSearchLightRef_4993c0(const CVector& p, int idx) { return IsPointWithinSearchLight((CVector*)&p, idx); }
 // 0x4993c0
-unsigned int Func_4993c0(unsigned int param_1, CPed* param_2) {
-    char cVar1;
-    int iVar2;
-    CVector* puVar3;
-    CVector local_10;
-
-    iVar2 = GetActualScriptThingIndex(param_1, (unsigned char)2);
-    if (iVar2 >= 0) {
-        if (param_2->m_matrix) {
-            puVar3 = &param_2->m_matrix->pos;
-        } else {
-            puVar3 = param_2->m_placement.GetPos();
-        }
-        local_10 = *puVar3;
-        cVar1 = IsPointWithinSearchLight(&local_10, iVar2);
-        if (cVar1 != '\0') {
-            return 1;
-        }
+bool IsPedWithinSearchLight(unsigned int param_1, CPed* param_2) {
+    int index = GetActualScriptThingIndex(param_1, 2);
+    if (index >= 0) {
+        const CVector& pos = param_2->m_matrix ? param_2->m_matrix->pos : *param_2->m_placement.GetPos();
+        // a CVector temporary as the argument (not a named local) gives the original's store order of the copy
+        if (IsPointWithinSearchLightRef_4993c0(CVector(pos), index))
+            return true;
     }
-    return 0;
+    return false;
 }
 
 // 0x499420

@@ -228,24 +228,26 @@ CTask* CTaskComplexGoToPointAndStandStill::ControlSubTask(CPed* ped) {
 // 0x691e10
 bool CTaskComplexGoToPointAndStandStillTimed::MakeAbortable(CPed* a, int b, CEvent* c) {
     bool r = m_pSubTask->MakeAbortable(a, b, c);
-    if (r && b == 1 && (!c || !(char)Func_4c5610(c)) && timerSet) {
-        timerReset = true;
-        timerLength -= gTimeMs - timerStart;
+    if (r && b == 1 && (!c || !(char)Func_4c5610(c)) && timer.set) {
+        timer.reset = true;
+        const unsigned& elapsed = gTimeMs - timer.start; // a reference temporary keeps `now - start` (see 0x65e840)
+        timer.length -= elapsed;
     }
     return r;
 }
 
 // 0x691e70
 void CTaskComplexGoToPointAndStandStillTimed::StopTimer(CEvent* ev) {
-    if (!(char)Func_4c5610(ev) && timerSet) {
-        timerReset = true;
-        timerLength -= gTimeMs - timerStart;
+    if (!(char)Func_4c5610(ev) && timer.set) {
+        timer.reset = true;
+        const unsigned& elapsed = gTimeMs - timer.start; // a reference temporary keeps `now - start` (see 0x65e840)
+        timer.length -= elapsed;
     }
 }
 
 // event types 1, 5 and 6 abort the subtask non-urgently and are refused
 // 0x691ea0
-bool CTaskComplexGoToPointAiming::Func_691ea0(CPed* ped, int priority, CEvent* ev) {
+bool CTaskComplexGoToPointAiming::AbortAimingSubTask(CPed* ped, int priority, CEvent* ev) {
     if (ev) {
         switch (ev->GetEventType()) {
             case 1:
@@ -402,7 +404,8 @@ CNodeRoute* CNodeRoute::Func_692d60(char a0) {
 void CTaskComplexFollowNodeRoute::StopTimer(CEvent* ev) {
     if (!(char)Func_4c5610(ev) && timerSet) {
         timerReset = true;
-        timerLength -= gTimeMs - timerStart;
+        const unsigned& elapsed = gTimeMs - timerStart; // a reference temporary keeps `now - start` (see 0x65e840)
+        timerLength -= elapsed;
     }
 }
 

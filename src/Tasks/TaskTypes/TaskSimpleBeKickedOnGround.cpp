@@ -90,12 +90,10 @@ void CTaskSimpleBeKickedOnGround::Func_63f950(CPed* param_2_) {
 
 // 0x63f8d0
 bool CTaskSimpleBeKickedOnGround::MakeAbortable(CPed* param_2, int param_3, CEvent* unused0) {
-    unsigned short* puVar1;
-
     if ((param_3 != 1) && (param_3 != 2)) {
         if (this->m_Anim != 0) {
             this->m_Anim->flags = this->m_Anim->flags | 4;
-            *(unsigned int*)&this->m_Anim->blendDelta = -4.0f; // sic: converted to an integer
+            m_Anim->blendDelta = -4.0f;
         }
         return 0;
     }

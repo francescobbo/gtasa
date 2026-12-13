@@ -71,9 +71,9 @@ class CTaskAllocator* Func_6158a0(CEvent* e, CPedGroup* g, CPed* p); // 0x6158a0
 class CTaskAllocator* Func_616ee0(CEvent* e, CPedGroup* g, CPed* p); // 0x616ee0
 class CTaskAllocator* Func_616fb0(CEvent* e, CPedGroup* g, CPed* p); // 0x616fb0
 class CTaskAllocator* Func_617090(CEvent* e, CPedGroup* g, CPed* p); // 0x617090
-class CTaskAllocator* Func_617150(CEvent* e, CPedGroup* g, CPed* p); // 0x617150
+class CTaskAllocator* ComputeResponseDanger(CEvent* e, CPedGroup* g, CPed* p); // 0x617150
 class CTaskAllocator* Func_6177b0(CEvent* e, CPedGroup* g, CPed* p); // 0x6177b0
-class CTaskAllocator* Func_6178d0(CEvent* e, CPedGroup* g, CPed* p); // 0x6178d0
+class CTaskAllocator* ComputeResponseSeenCop(CEvent* e, CPedGroup* g, CPed* p); // 0x6178d0
 class CTaskAllocator* Func_617930(CEvent* e, CPedGroup* g, CPed* p); // 0x617930
 class CTaskAllocator* Func_617a20(CEvent* e, CPedGroup* g, CPed* p); // 0x617a20
 class CTaskAllocator* Func_617aa0(CEvent* e, CPedGroup* g, CPed* p); // 0x617aa0
@@ -475,18 +475,19 @@ void CPedGroup::Flush_617390() {
 
 // 0x6173e0
 int AddPedGroup() {
-    int i;
-    for (i = 0; i < 8; i++)
-        if (!gPedGroupActive[i])
+    int result = -1;
+    for (int i = 0; i < 8; ++i) {
+        if (!gPedGroupActive[i]) {
+            gPedGroupActive[i] = 1;
+            CPedGroup* group = &gPedGroups[i];
+            group->membership.Flush();
+            group->intel.Flush();
+            group->field_2d0 = 0;
+            result = i;
             break;
-    if (i == 8)
-        return -1;
-    CPedGroup* g = &gPedGroups[i];
-    gPedGroupActive[i] = 1;
-    g->membership.Flush();
-    g->intel.Flush();
-    g->field_2d0 = 0;
-    return i;
+        }
+    }
+    return result;
 }
 
 // 0x617430
@@ -513,11 +514,8 @@ void RemoveAllFollowers(int i) {
 // every group flushed (0x617390 inlined)
 // 0x617520
 void FlushAllGroups_617520() {
-    for (int i = 0; i < 8; i++) {
-        gPedGroups[i].membership.Flush();
-        gPedGroups[i].intel.Flush();
-        gPedGroups[i].field_2d0 = 0;
-    }
+    for (unsigned int i = 0; i < 8; i++)
+        gPedGroups[i].Flush_617390();
 }
 
 // 0x617560
@@ -605,14 +603,15 @@ class CTaskAllocator* Func_6177b0(CEvent* e, CPedGroup* g, CPed* p) {
 
 // event 0x48
 // 0x6178d0
-class CTaskAllocator* Func_6178d0(CEvent* e, CPedGroup* g, CPed* p) {
+class CTaskAllocator* ComputeResponseSeenCop(CEvent* e, CPedGroup* g, CPed* p) {
     CPed* o = ((CEventSeenCop*)e)->m_AcquaintancePed;
+    CTaskAllocator* r = 0;
     switch (((CEventSeenCop*)e)->field_e) {
-        case 0x5de: return Func_6171a0(g, o, p, 0);
-        case 0x5e1: return Func_615e70(g, o, p, 0);
-        case 0x5eb: return Func_616500(g, o, p);
+        case 0x5de: r = Func_6171a0(g, o, p, 0); break;
+        case 0x5e1: r = Func_615e70(g, o, p, 0); break;
+        case 0x5eb: r = Func_616500(g, o, p); break;
     }
-    return 0;
+    return r;
 }
 
 // the event's ped (+0x28 slot): becomes response 0x5de (attack) when the group may (not +0x2d0, the
@@ -1369,17 +1368,21 @@ bool CGroupDecisionParams::Func_61aa70() {
 void CGroupDecisionParams::Func_61aa90(int a0) { field_0 = a0; }
 
 // 0x61aaa0
-bool CIdMatchSet::Func_61aaa0(int a) {
+bool CIdMatchSet::MatchesId(int id) {
     if (!field_20)
         return true;
-    for (int i = 0; i < 4; i++)
-        if (a == field_0[i])
-            return true;
-    return false;
+    bool found = false;
+    for (int i = 0; i < 4; i++) {
+        if (id == field_0[i]) {
+            found = true;
+            break;
+        }
+    }
+    return found;
 }
 
 // 0x61aad0
-bool CIdMatchSet::Func_61aad0(int a) {
+bool CIdMatchSet::AllowsId(int a) {
     if (!field_20)
         return true;
     for (int i = 0; i < 4; i++)
@@ -1411,7 +1414,7 @@ void CGroupDecisionParams::Func_61abc0(int a0) { field_10 = a0; }
 int CGroupDecisionParams::Func_61abd0() const { return field_10; }
 
 // 0x61ac90
-void CGroupDecisionParams::Func_61ac90(char a0, char a1, char a2) {
+void CGroupDecisionParams::ResetWithFlags(char a0, char a1, char a2) {
     field_0 = 0;
     field_4 = 0;
     field_8 = 0;
@@ -1454,10 +1457,6 @@ void CPedGroupIntelligence::SetDefaultTaskAllocatorType(int t) {
 
 // 0x617db0
 CPedGroup::CPedGroup() {
-    membership.m_separationRange = 60.0f;
-    for (int i = 0; i < 7; i++)
-        membership.members[i] = 0;
-    membership.leader = 0;
     field_2d0 = 0;
     field_0 = 0;
     membership.group = this;
@@ -1466,10 +1465,7 @@ CPedGroup::CPedGroup() {
 }
 
 // 0x617e00
-CPedGroup::~CPedGroup() {
-    intel.Flush();
-    membership.Flush();
-}
+CPedGroup::~CPedGroup() {}
 
 // the group's task allocator for a group event (+0xc the ped, +0x10 the event)
 // 0x617e50
@@ -1493,8 +1489,8 @@ class CTaskAllocator* Func_617e50(CEvent* ge, CPedGroup* g) {
         case 0x39: return Func_6152d0(e, g, p);
         case 0x47:
         case 0x4c: return Func_617090(e, g, p);
-        case 0x48: return Func_6178d0(e, g, p);
-        case 0x4b: return Func_617150(e, g, p);
+        case 0x48: return ComputeResponseSeenCop(e, g, p);
+        case 0x4b: return ComputeResponseDanger(e, g, p);
         case 0x4d: return Func_615490(e, g, p);
         case 0x5a: return Func_6155a0(e, g, p);
         case 0x5c: return Func_6158a0(e, g, p);

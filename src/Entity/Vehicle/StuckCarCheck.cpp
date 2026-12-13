@@ -152,24 +152,9 @@ tStuckCar* CStuckCarCheck::ResetArrayElement(unsigned short index) {
 
 // 0x468900
 void CStuckCarCheck::Init() {
-    float c = -5000.0f;
-    CVector p = CVector(c, c, c);
-    for (int i = 0; i < 16; ++i) {
-        tStuckCar* e = &m_aStuckCars[i];
-        e->m_LastPos.x = p.x;
-        e->m_StuckRadius = 0.0f;
-        e->m_LastPos.y = p.y;
-        e->m_LastPos.z = p.z;
-        e->m_CarHandle = -1;
-        e->m_LastChecked = -1;
-        e->m_CheckTime = 0;
-        e->m_CarStuck = 0;
-        e->m_WarpCar = 0;
-        e->m_WarpIfStuck = 0;
-        e->m_WarpIfFlipped = 0;
-        e->m_WarpIfInWater = 0;
-        e->m_NumberOfNodesToCheck = 0;
-    }
+    unsigned short i;
+    for (i = 0; i < 16; i++)
+        ResetArrayElement(i);
 }
 
 // 0x468960
@@ -200,27 +185,11 @@ bool CStuckCarCheck::AttemptToWarpVehicle(CVehicle* v,CVector* pos, float headin
 
 // 0x468a80
 void CStuckCarCheck::RemoveCarFromCheck(int handle) {
-    int n = 16;
-    tStuckCar* e = m_aStuckCars;
-    do {
-        if (e->m_CarHandle == handle) {
-            e->m_CarHandle = -1;
-            CVector p = CVector(-5000.0f, -5000.0f, -5000.0f);
-            e->m_LastPos.x = p.x;
-            e->m_LastPos.y = p.y;
-            e->m_LastPos.z = p.z;
-            e->m_LastChecked = -1;
-            e->m_StuckRadius = 0.0f;
-            e->m_CheckTime = 0;
-            e->m_CarStuck = 0;
-            e->m_WarpCar = 0;
-            e->m_WarpIfStuck = 0;
-            e->m_WarpIfFlipped = 0;
-            e->m_WarpIfInWater = 0;
-            e->m_NumberOfNodesToCheck = 0;
-        }
-        e++;
-    } while (--n);
+    unsigned short i; // as the Android source (Control/script.cpp): a 16-bit counter and the inline reset
+    for (i = 0; i < 16; i++) {
+        if (m_aStuckCars[i].m_CarHandle == handle)
+            ResetArrayElement(i);
+    }
 }
 
 // 0x468af0

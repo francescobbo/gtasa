@@ -24,16 +24,17 @@ bool CEventPlayerCommandToGroupAttack::AffectsPedGroup(CPedGroup* group) {
 // 0x4b9f80
 bool CEventEscalator::AffectsPed(void* p) {
     CPed* ped = (CPed*)p;
-    if (!ped->IsAlive() || ped->IsPlayer())
+    if (!ped->IsAlive())
+        return false;
+    if (ped->IsPlayer())
         return false;
     CEntity* e = ped->m_pContactEntity;
-    if (e) {
-        int mi = e->m_modelIndex;
-        if (mi == gModelId_93fefc || mi == gModelId_93ff00)
-            return true;
-    }
-    return false;
+    return e && (e->m_modelIndex == gModelId_93fefc || e->m_modelIndex == gModelId_93ff00);
 }
 
 // 0x4b9fe0
-bool CEventEscalator::TakesPriorityOver(CEvent* other) { return other->GetEventType() != GetEventType(); }
+bool CEventEscalator::TakesPriorityOver(CEvent* other) {
+    if (other->GetEventType() == GetEventType())
+        return false;
+    return true;
+}

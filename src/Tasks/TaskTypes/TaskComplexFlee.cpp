@@ -481,9 +481,8 @@ CTaskComplexFleeShooting::~CTaskComplexFleeShooting() {
 }
 
 // 0x6848f0
-// Forwards (ped, a, b) to the ped's primary task when it is type 1017, then to field_8.
 bool CTaskComplexFleeShooting::MakeAbortable(CPed* ped, int a, CEvent* b) {
-    CTask* t = ped->m_intelligence->m_TaskMgr.GetTaskSecondary(0);
+    CTask* t = ped->GetIntelligence()->GetTaskManager()->GetTaskSecondary(0);
     if (t && t->GetTaskType() == 1017)
         t->MakeAbortable(ped, a, b);
     return m_pSubTask->MakeAbortable(ped, a, b);
@@ -672,15 +671,27 @@ unsigned char CTaskComplexSmartFleePoint::ComputeFleeDir(CEntity* p) {
 
 // 0x684510
 CTask* CTaskComplexSmartFleeEntity::CreateNextSubTask(CPed* p) {
-    CTask* r = 0;
-    if (!m_fleeFrom) {
-        m_pSubTask->GetTaskType();
-        m_pSubTask->GetTaskType();
+    CTask* next = 0;
+    if (m_fleeFrom == 0) {
+        const int type = m_pSubTask->GetTaskType(); // sic: called twice, the first result is unused
+        switch (m_pSubTask->GetTaskType()) {
+            case 910:
+            case 203:
+                next = 0;
+                break;
+        }
     } else {
-        m_pSubTask->GetTaskType();
-        if (m_pSubTask->GetTaskType() == 203) CreateSubTask(910);
+        const int type = m_pSubTask->GetTaskType(); // sic
+        switch (m_pSubTask->GetTaskType()) {
+            case 203:
+                next = CreateSubTask(910);
+                break;
+            case 910:
+                next = 0;
+                break;
+        }
     }
-    return r;
+    return next;
 }
 
 // 0x684c10 target: ??1CTaskComplexFleeAnyMeans@@UAE@XZ

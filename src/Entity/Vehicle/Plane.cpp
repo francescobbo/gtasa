@@ -106,7 +106,7 @@ CPlane::CPlane(int model, int createdBy) : CAutomobile(model, createdBy, true) {
         m_doors[2].m_closedAngle = 0.0f;
     } else if (model == 0x21b) {
         if (m_panels[0].field_0 == -1) {
-            m_panels[0].Func_6f6470(0x15, 1, -0.25f);
+            m_panels[0].InitialisePanel(0x15, 1, -0.25f);
         }
     } else if (model == 0x201) {
         this->m_damageManager.SetDoorStatus(2, 0);
@@ -1100,13 +1100,13 @@ void CPlane::Vfunc68() {
                         float t2 = (float)rand() / 32767.0;
                         float v = lo4 + t2 * (g_94b494 - lo4);
                         CPanel* slot = &s->m_panels[iVar13]; // iVar13 is 0..3: the 4th entry is past the 3 declared panels (sic)
-                        slot->field_18 = v * (float)(cnt * cnt) * local_10 * gTimeStep + slot->field_18;
+                        slot->angularVelocity.y = v * (float)(cnt * cnt) * local_10 * gTimeStep + slot->angularVelocity.y;
                         if (local_30 == 0x13) {
-                            fx = slot->field_c * g_94b490 + fx;
+                            fx = slot->rotation.y * g_94b490 + fx;
                             local_93f584 = (float)cnt;
                             break;
                         }
-                        fx = fx - slot->field_c * g_94b490;
+                        fx = fx - slot->rotation.y * g_94b490;
                     }
                     local_93f584 = (float)cnt;
                     break;
@@ -1123,11 +1123,11 @@ void CPlane::Vfunc68() {
                         float t2 = (float)rand() / 32767.0;
                         float v = lo4 + t2 * (g_94b488 - lo4);
                         CPanel* slot = &s->m_panels[iVar13]; // iVar13 is 0..3: the 4th entry is past the 3 declared panels (sic)
-                        slot->field_18 = v * (float)(cnt * cnt) * local_10 * gTimeStep + slot->field_18;
+                        slot->angularVelocity.y = v * (float)(cnt * cnt) * local_10 * gTimeStep + slot->angularVelocity.y;
                         if (local_30 == 0x13)
-                            fy = slot->field_c * g_94b484 + fy;
+                            fy = slot->rotation.y * g_94b484 + fy;
                         else
-                            fy = fy - slot->field_c * g_94b484;
+                            fy = fy - slot->rotation.y * g_94b484;
                     }
                     local_93f584 = (float)cnt * 0.15000000596046448;
                     break;
@@ -1144,11 +1144,11 @@ void CPlane::Vfunc68() {
                         float t2 = (float)rand() / 32767.0;
                         float v = lo4 + t2 * (g_94b47c - lo4);
                         CPanel* slot = &s->m_panels[iVar13]; // iVar13 is 0..3: the 4th entry is past the 3 declared panels (sic)
-                        slot->field_18 = v * (float)(cnt * cnt) * local_10 * gTimeStep + slot->field_18;
+                        slot->angularVelocity.y = v * (float)(cnt * cnt) * local_10 * gTimeStep + slot->angularVelocity.y;
                         if (local_30 == 0x13)
-                            fz = slot->field_c * g_94b478 + fz;
+                            fz = slot->rotation.y * g_94b478 + fz;
                         else
-                            fz = fz - slot->field_c * g_94b478;
+                            fz = fz - slot->rotation.y * g_94b478;
                     }
                     local_93f584 = (float)cnt * 0.25;
                     break;
@@ -1394,7 +1394,7 @@ void CPlane::VehicleDamage(float p2, unsigned short p3, CEntity* damager, CVecto
                     for (int k = 0; k <= 3; k++, pan++) {
                         short id = pan->field_0;
                         if (id == -1) {
-                            pan->Func_6f6470((unsigned short)nearest, 0, -0.02f); // 0x6f6470
+                            pan->InitialisePanel((unsigned short)nearest, 0, -0.02f); // 0x6f6470
                             break;
                         }
                         if (id == nearest)

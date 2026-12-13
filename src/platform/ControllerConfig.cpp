@@ -2485,18 +2485,20 @@ switchD_00540ed4_default:
 }
 
 // 0x5410b0
-void CControllerConfig::Func_5410b0(int param_2, int param_3, int param_4) {
+void CControllerConfig::ClearConflictingAction10(int param_2, int param_3, int param_4) {
     CControllerConfig* param_1 = this;
+    // `if (set) break; return;` in the first two groups keeps their returns apart from the last case's (the plain
+    // `if (blank) return; break;` form merges the three tests into one block).
     switch (param_4) {
         case 0:
         case 1:
-            if (param_3 == 0x420)
-                return;
-            break;
+            if (param_3 != 0x420)
+                break;
+            return;
         case 3:
-            if (param_3 == 0)
-                return;
-            break;
+            if (param_3 != 0)
+                break;
+            return;
         case 2:
             if (param_3 == 0)
                 return;
@@ -2606,13 +2608,13 @@ void CControllerConfig::RemoveBindingConflicts(int action, int key, int slot) {
             v->Func_541110(action, key, slot);
             v->Func_540db0(action, key, slot);
             v->Func_540c30(action, key, slot);
-            v->Func_5410b0(action, key, slot);
+            v->ClearConflictingAction10(action, key, slot);
             break;
         case 1:
             v->Func_540b70(action, key, slot);
             v->Func_540db0(action, key, slot);
             v->Func_540c30(action, key, slot);
-            v->Func_5410b0(action, key, slot);
+            v->ClearConflictingAction10(action, key, slot);
             break;
         case 3:
             v->Func_540b70(action, key, slot);
@@ -2626,12 +2628,12 @@ void CControllerConfig::RemoveBindingConflicts(int action, int key, int slot) {
             v->Func_540db0(action, key, slot);
             v->Func_540c30(action, key, slot);
             v->Func_540ec0(action, key, slot);
-            v->Func_5410b0(action, key, slot);
+            v->ClearConflictingAction10(action, key, slot);
             break;
         case 2:
             v->Func_540b70(action, key, slot);
             v->Func_540ec0(action, key, slot);
-            v->Func_5410b0(action, key, slot);
+            v->ClearConflictingAction10(action, key, slot);
             break;
     }
 }

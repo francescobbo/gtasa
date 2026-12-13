@@ -40,7 +40,7 @@ typedef char InteriorObject_size_check[sizeof(InteriorObject) == 0x1c || sizeof(
 struct InteriorGroup_c {
     void Init(CEntity* entity, int id);                                                                                // 0x5aa1a0 id = the group id of the interior effect (see Update)
     void AddInterior(Interior_c* r);                                                                                  // 0x5aa200
-    bool Func_5aa230(Interior_c* a0);                                                                                 // 0x5aa230
+    bool RemoveInterior(Interior_c* a0);                                                                                 // 0x5aa230
     Interior_c* GetRandomInterior();                                                                                        // 0x5aa280
     bool FindInteriorInfo(int id, InteriorInfo_t** outEntry, Interior_c** outObj);                                                           // 0x5aa340
     bool FindClosestInteriorInfo(int kind, float x, float y, float z, float radius, InteriorInfo_t** outEntry, Interior_c** outObj, float* outDist); // 0x5aa430
@@ -76,7 +76,7 @@ struct InteriorGroup_c {
     char m_groupId;       // +0xd
     char m_groupType;     // +0xe 0 house, 1 shop, 2 office (gta-reversed eInteriorGroupType)
     char m_numInteriors;  // +0xf count of the interiors in m_interiors
-    Interior_c* m_interiors[8]; // +0x10 (0 = free slot); AddInterior fills, Func_5aa230 clears
+    Interior_c* m_interiors[8]; // +0x10 (0 = free slot); AddInterior fills, RemoveInterior clears
     CEntryExit* m_EnEx;   // +0x30
     bool m_isVisible;     // +0x34
     bool m_lastIsVisible; // +0x35

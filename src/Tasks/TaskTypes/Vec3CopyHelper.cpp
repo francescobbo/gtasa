@@ -1,9 +1,7 @@
 // Boundary: unproven: one original object (the HEAD unit Tasks/TaskTypes/Vec3CopyHelper.cpp) kept whole; named by content. Restored after the class split lost matches.
-#include "UnidentifiedObjects.h"
+#include "tasks/TaskComplexClasses.h"
 
+// The target setter of the drive-to-point task (name from the Android source: TaskCar.h, m_vTarget = vNewTarget).
+// Class by the CVector at +0x24 and the unit that follows (the emergency-services tasks, which drive to a point); no caller.
 // 0x67f8a0
-void CVec3Copy_67f891::Func_67f8a0(CVec3Copy_67f891* p0) {
-    field_24 = p0->field_0;
-    field_28 = p0->field_4;
-    field_2c = p0->field_8;
-}
+void CTaskComplexDriveToPoint::SetTarget(const CVector& target) { m_Point = target; }

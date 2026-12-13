@@ -29,8 +29,8 @@ public:
     void Func_4a6600(CVehicle* vehicle, CVector point, int slow, float brightness);               // 0x4a6600
     void Func_4a68a0(CVehicle* vehicle, CVector point, int slow, float brightness);               // 0x4a68a0
     void Func_4a6b30(CVehicle* vehicle, CVector point, bool slow, float brightness);              // 0x4a6b30
-    void Func_4a6dd0(CVehicle* vehicle, CVector point, bool slow, float brightness);              // 0x4a6dd0
-    void Func_4a71a0(CVehicle* vehicle, CVector point, bool slow, float brightness);              // 0x4a71a0
+    void AddWheelSand(CVehicle* vehicle, CVector point, bool slow, float brightness);              // 0x4a6dd0
+    void AddWheelDust(CVehicle* vehicle, CVector point, bool slow, float brightness);              // 0x4a71a0
     void Func_4a7570(CVector* pos);                                                               // 0x4a7570
     void Func_4a7600(CPlaceable* param_1, CVector* param_2, CVector* param_3, char param_4);              // 0x4a7600
     void Func_4a7890(CVector* pos);                                                               // 0x4a7890 (water_splash_big)

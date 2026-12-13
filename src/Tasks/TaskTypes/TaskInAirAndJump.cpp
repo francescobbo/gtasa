@@ -234,13 +234,9 @@ unsigned char Func_6a4e50(CPed* ped, int* a, unsigned char* b) {
 }
 
 // 0x6a51e0
-CTaskSimpleJump::CTaskSimpleJump(bool canClimb) {
-    m_pClimbEntity = 0;
-    *(unsigned*)&m_bIsFinished = 0;
-    m_bHighJump = 0;
-    m_pAnim = 0;
-    m_bCanClimb = canClimb;
-}
+CTaskSimpleJump::CTaskSimpleJump(bool canClimb)
+    : m_pClimbEntity(0), m_bIsFinished(0), field_21(0), field_22(0), field_23(0),
+      m_bCanClimb(canClimb), m_bHighJump(0), m_pAnim(0) {}
 
 // The deleting destructors of the three fall tasks (vtable slot 0 of each), declared in TaskComplexClasses.h.
 // Drafts kept: the compiler emits a deleting dtor only where it emits the vtable (the ctors are in other units),

@@ -81,7 +81,7 @@ IDirect3DDevice9* gDevice; // 0xd23768
 HWND gDeviceWindow; // 0xd2375c
 void* gDefaultDepthSurface; // 0xd2376c
 RwFreeList* gRasterNodeList; // 0xbc6110 free list of CListNode
-CListNode* gRasterList; // 0xbc610c
+static CListNode* gRasterList; // 0xbc610c (file-static: 0x4d5560 loads the head before the raster store)
 RwFreeList* gPaletteFreeList; // 0xbc6108
 unsigned gFreeIdCount; // 0xbc60f8
 unsigned gFreeIdCapacity; // 0xbc60fc
@@ -623,6 +623,7 @@ static bool RasterCopy_4d4c50(RwRaster* src, RwRect* rect, int scaled) {
 // source types 0, 4, 5, copy for 2) - source type 1 fails, 3 is a no-op
 // 0x4d4ee0
 static int RasterRender_4d4ee0(int scaled, RwRaster* src, RwRect* rect, int alpha) {
+    int result = 1;
     if (!src)
         return 0;
     switch (gDestRaster_bc60f4->type) {
@@ -633,11 +634,12 @@ static int RasterRender_4d4ee0(int scaled, RwRaster* src, RwRect* rect, int alph
                 case 2:
                 case 4:
                 case 5:
-                    return RasterCopy_4d4c50(src, rect, scaled) ? 1 : 0;
+                    result = RasterCopy_4d4c50(src, rect, scaled);
+                    break;
                 case 1:
                     return 0;
             }
-            return 1;
+            return result;
         case 2:
         case 5:
             switch (src->type) {
@@ -645,13 +647,14 @@ static int RasterRender_4d4ee0(int scaled, RwRaster* src, RwRect* rect, int alph
                 case 4:
                 case 5:
                     RasterRenderQuad_4d4780(src, rect, scaled, alpha);
-                    return 1;
+                    return result;
                 case 1:
                     return 0;
                 case 2:
-                    return RasterCopy_4d4c50(src, rect, scaled) ? 1 : 0;
+                    result = RasterCopy_4d4c50(src, rect, scaled);
+                    break;
             }
-            return 1;
+            return result;
     }
     return 0;
 }
@@ -675,30 +678,37 @@ int Func_4d5540(int a0, RwRaster* a1) {
 // 0x4d5560
 void AddRasterToList(RwRaster* r) {
     CListNode* n = (CListNode*)RWALLOC(gRasterNodeList);
+    CListNode* first = gRasterList;
     n->raster = r;
-    n->next = gRasterList;
+    n->next = first;
     gRasterList = n;
 }
 
-// Drops the raster from the list (the original passes it in esi).
+// Drops the raster from the list. Static: the original passes the raster in esi (compiler-chosen register).
 // 0x4d55a0
-void RemoveRasterFromList(RwRaster* r) {
+static void RemoveRasterFromList(RwRaster* r) {
     CListNode* prev = 0;
     CListNode* n = gRasterList;
-    if (!n)
-        return;
-    while (n->raster != r) {
+    while (n) {
+        if (n->raster == r)
+            break;
         prev = n;
         n = n->next;
-        if (!n)
-            return;
     }
-    if (!prev) {
-        if (gRasterList == n)
+    if (n) {
+        if (prev)
+            prev->next = n->next;
+        else if (gRasterList == n)
             gRasterList = n->next;
-    } else
-        prev->next = n->next;
-    gRwEngineInstance->memoryFree(gRasterNodeList, n);
+        gRwEngineInstance->memoryFree(gRasterNodeList, n);
+    }
+}
+
+// Creates the free list of the raster list nodes; non-zero when it exists. Ghidra has no function start here.
+// 0x4d55f0
+int CreateRasterNodeList_4d55f0() {
+    gRasterNodeList = RwFreeListCreate(8, 127, 4, 0x30411);
+    return gRasterNodeList != 0;
 }
 
 // Device lost: releases the D3D resources of the listed top-level rasters that live in
@@ -935,15 +945,18 @@ int Func_4d5e00(CRwPluginDataCopy* p0, CRwPluginDataCopy* p1) {
 // Depth-stencil surface format usable with the adapter format.
 // 0x4d5e30
 int CheckDepthSurfaceFormat(D3DFORMAT f) {
-    HRESULT hr = gD3D->CheckDeviceFormat(gAdapter, gDeviceType, gAdapterFormat, D3DUSAGE_DEPTHSTENCIL, D3DRTYPE_SURFACE, f);
+    D3DFORMAT adapter = gAdapterFormat;
+    HRESULT hr = gD3D->CheckDeviceFormat(gAdapter, gDeviceType, adapter, D3DUSAGE_DEPTHSTENCIL, D3DRTYPE_SURFACE, f);
     if (SUCCEEDED(hr))
-        hr = gD3D->CheckDepthStencilMatch(gAdapter, gDeviceType, gAdapterFormat, gAdapterFormat, f);
+        hr = gD3D->CheckDepthStencilMatch(gAdapter, gDeviceType, adapter, adapter, f);
     return SUCCEEDED(hr);
 }
 
 // 0x4d5e90
 int CheckTextureFormat(D3DFORMAT f) {
-    return SUCCEEDED(gD3D->CheckDeviceFormat(gAdapter, gDeviceType, gAdapterFormat, 0, D3DRTYPE_TEXTURE, f));
+    D3DFORMAT adapter = gAdapterFormat;
+    HRESULT result = gD3D->CheckDeviceFormat(gAdapter, gDeviceType, adapter, 0, D3DRTYPE_TEXTURE, f);
+    return SUCCEEDED(result);
 }
 
 // 0x4d5ed0
@@ -956,32 +969,39 @@ int CheckRenderTargetFormat(D3DFORMAT f) {
 
 // 0x4d5f40
 int CheckDepthTextureFormat(D3DFORMAT f) {
-    HRESULT hr = gD3D->CheckDeviceFormat(gAdapter, gDeviceType, gAdapterFormat, D3DUSAGE_DEPTHSTENCIL, D3DRTYPE_TEXTURE, f);
+    D3DFORMAT adapter = gAdapterFormat;
+    HRESULT hr = gD3D->CheckDeviceFormat(gAdapter, gDeviceType, adapter, D3DUSAGE_DEPTHSTENCIL, D3DRTYPE_TEXTURE, f);
     if (SUCCEEDED(hr))
-        hr = gD3D->CheckDepthStencilMatch(gAdapter, gDeviceType, gAdapterFormat, gAdapterFormat, f);
+        hr = gD3D->CheckDepthStencilMatch(gAdapter, gDeviceType, adapter, adapter, f);
     return SUCCEEDED(hr);
 }
 
 // 0x4d6050
 int CheckAutoMipFormat(D3DFORMAT f) {
-    if (!(gCaps2 & D3DCAPS2_CANAUTOGENMIPMAP))
-        return 0;
-    return gD3D->CheckDeviceFormat(gAdapter, gDeviceType, gAdapterFormat, D3DUSAGE_AUTOGENMIPMAP, D3DRTYPE_TEXTURE, f) == D3D_OK;
+    if (gCaps2 & D3DCAPS2_CANAUTOGENMIPMAP) {
+        D3DFORMAT adapter = gAdapterFormat;
+        return gD3D->CheckDeviceFormat(gAdapter, gDeviceType, adapter, D3DUSAGE_AUTOGENMIPMAP, D3DRTYPE_TEXTURE, f) == D3D_OK;
+    }
+    return 0;
 }
 
 // 0x4d60a0
 int CheckAutoMipRenderTargetFormat(D3DFORMAT f) {
-    if (!(gCaps2 & D3DCAPS2_CANAUTOGENMIPMAP))
-        return 0;
-    return gD3D->CheckDeviceFormat(gAdapter, gDeviceType, gAdapterFormat, D3DUSAGE_AUTOGENMIPMAP | D3DUSAGE_RENDERTARGET,
+    if (gCaps2 & D3DCAPS2_CANAUTOGENMIPMAP) {
+        D3DFORMAT adapter = gAdapterFormat;
+        return gD3D->CheckDeviceFormat(gAdapter, gDeviceType, adapter, D3DUSAGE_AUTOGENMIPMAP | D3DUSAGE_RENDERTARGET,
                                    D3DRTYPE_TEXTURE, f) == D3D_OK;
+    }
+    return 0;
 }
 
 // 0x4d60f0
 int CheckAutoMipCubeFormat(D3DFORMAT f) {
-    if (!(gCaps2 & D3DCAPS2_CANAUTOGENMIPMAP))
-        return 0;
-    return gD3D->CheckDeviceFormat(gAdapter, gDeviceType, gAdapterFormat, D3DUSAGE_AUTOGENMIPMAP, D3DRTYPE_CUBETEXTURE, f) == D3D_OK;
+    if (gCaps2 & D3DCAPS2_CANAUTOGENMIPMAP) {
+        D3DFORMAT adapter = gAdapterFormat;
+        return gD3D->CheckDeviceFormat(gAdapter, gDeviceType, adapter, D3DUSAGE_AUTOGENMIPMAP, D3DRTYPE_CUBETEXTURE, f) == D3D_OK;
+    }
+    return 0;
 }
 
 // 0x4d6220
@@ -1772,7 +1792,9 @@ int RasterGetNumLevels_4d5d50(int* out, RwRaster* r) {
 
 // 0x4d5fa0
 int CheckCubeTextureFormat_4d5fa0(D3DFORMAT f) {
-    return SUCCEEDED(gD3D->CheckDeviceFormat(gAdapter, gDeviceType, gAdapterFormat, 0, D3DRTYPE_CUBETEXTURE, f));
+    D3DFORMAT adapter = gAdapterFormat;
+    HRESULT result = gD3D->CheckDeviceFormat(gAdapter, gDeviceType, adapter, 0, D3DRTYPE_CUBETEXTURE, f);
+    return SUCCEEDED(result);
 }
 
 // 0x4d5fe0
@@ -1786,28 +1808,35 @@ int CheckCubeRenderTargetFormat_4d5fe0(D3DFORMAT f) {
 
 // 0x4d6140
 int CheckAutoMipCubeRenderTargetFormat_4d6140(D3DFORMAT f) {
-    if (!(gCaps2 & D3DCAPS2_CANAUTOGENMIPMAP))
-        return 0;
-    return gD3D->CheckDeviceFormat(gAdapter, gDeviceType, gAdapterFormat, D3DUSAGE_AUTOGENMIPMAP | D3DUSAGE_RENDERTARGET,
+    if (gCaps2 & D3DCAPS2_CANAUTOGENMIPMAP) {
+        D3DFORMAT adapter = gAdapterFormat;
+        return gD3D->CheckDeviceFormat(gAdapter, gDeviceType, adapter, D3DUSAGE_AUTOGENMIPMAP | D3DUSAGE_RENDERTARGET,
                                    D3DRTYPE_CUBETEXTURE, f) == D3D_OK;
+    }
+    return 0;
 }
 
 // whether the format works for the raster type (textures, cube or not; camera textures as render
 // targets). The original takes type / cube / format in ecx / eax / edx.
 // 0x4d6190
 static int CheckFormatForType_4d6190(unsigned type, int cube, D3DFORMAT f) {
+    int ok = 0;
     switch (type & 7) {
         case 0:
         case 4:
             if (cube)
-                return SUCCEEDED(gD3D->CheckDeviceFormat(gAdapter, gDeviceType, gAdapterFormat, 0, D3DRTYPE_CUBETEXTURE, f));
-            return SUCCEEDED(gD3D->CheckDeviceFormat(gAdapter, gDeviceType, gAdapterFormat, 0, D3DRTYPE_TEXTURE, f));
+                ok = CheckCubeTextureFormat_4d5fa0(f);
+            else
+                ok = CheckTextureFormat(f);
+            break;
         case 5:
             if (cube)
-                return CheckCubeRenderTargetFormat_4d5fe0(f);
-            return CheckRenderTargetFormat(f);
+                ok = CheckCubeRenderTargetFormat_4d5fe0(f);
+            else
+                ok = CheckRenderTargetFormat(f);
+            break;
     }
-    return 0;
+    return ok;
 }
 
 // The raster format (bits 8..15) to use for a type and the asked format: defaults by display depth,

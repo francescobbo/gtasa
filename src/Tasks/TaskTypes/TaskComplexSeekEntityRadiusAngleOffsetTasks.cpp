@@ -58,7 +58,7 @@ CEntitySeekPosCalculatorRadiusAngleOffset* CEntitySeekPosCalculatorRadiusAngleOf
 
 // This unit inlines the ctor (0x49ba80) where others call the out-of-line copy 0x46fe80: it saw an inline definition.
 inline CTaskSimpleCarDriveTimed::CTaskSimpleCarDriveTimed(CVehicle* veh, int time)
-    : CTaskSimpleCarDrive(veh, 0, 0), duration(time), startTime(0), interval(0), timerStarted(false), timerReset(false) {}
+    : CTaskSimpleCarDrive(veh, 0, 0), duration(time) {}
 
 // CreateSubTask is the template's (include/tasks/TaskComplexSeekEntity.h): the EH states follow its case order
 // 0x49b9d0 target: ?Clone@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@UAEPAVCTask@@XZ

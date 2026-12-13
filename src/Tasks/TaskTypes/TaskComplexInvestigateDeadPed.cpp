@@ -142,12 +142,7 @@ CTask* CTaskComplexInvestigateDeadPed::CreateSubTask(int type, CPed* ped) {
 }
 
 // 0x6c60f0
-CTaskComplexReactToGunAimedAt::CTaskComplexReactToGunAimedAt(CPed* ped) {
-    m_aimedBy = ped;
-    field_10.start = 0;
-    field_10.length = 0;
-    field_10.set = false;
-    field_10.reset = false;
+CTaskComplexReactToGunAimedAt::CTaskComplexReactToGunAimedAt(CPed* ped) : m_aimedBy(ped) {
     if (m_aimedBy)
         m_aimedBy->RegisterReference((CEntity**)&m_aimedBy);
 }

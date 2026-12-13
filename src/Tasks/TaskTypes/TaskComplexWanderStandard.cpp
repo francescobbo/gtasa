@@ -15,11 +15,7 @@
 // CTaskIntFieldSetters (include/tasks/TaskIntFieldSetters.h): the two setters of the ints at +0x14 / +0x1c.
 // 0x493dd0
 CTaskComplexWanderStandard::CTaskComplexWanderStandard(int a, char b, char c) : CTaskComplexWander(a, b, c, 0.5f) {
-    this->field_28.start = 0;
-    this->field_28.length = 0;
-    this->field_28.set = 0;
-    this->field_28.reset = 0;
-    this->min_next_scan_time = 0;
+    min_next_scan_time = 0;
 }
 
 // 0x493e20
@@ -34,11 +30,7 @@ int CTaskComplexWanderStandard::GetWanderType() { return 0; }
 
 // 0x493f00
 CTaskComplexWanderCriminal::CTaskComplexWanderCriminal(int a, char b, char c) : CTaskComplexWander(a, b, c, 0.5f) {
-    this->field_28.start = 0;
-    this->field_28.length = 0;
-    this->field_28.set = 0;
-    this->field_28.reset = 0;
-    this->min_next_scan_time = 0;
+    min_next_scan_time = 0;
 }
 
 // 0x493f50

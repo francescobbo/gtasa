@@ -24,7 +24,7 @@ public:
     void Func_514ed0(int v);                                // 0x514ed0 field 12: "%d"
     void Func_514f30(int v);                                // 0x514f30 field 14: "%d"
     void Func_514f90(const char* a, const char* b);         // 0x514f90 field 17: two sized strings
-    void Func_515040();                                     // 0x515040 appends a 0 int
+    void AppendZeroInt();                                     // 0x515040 appends a 0 int
     void Func_515090(const void* data, size_t n);           // 0x515090 appends {n, data}
     void Func_514d40();                                     // 0x514d40 frees the data, clears both fields
     void Func_515470();                                     // 0x515470 frees the data

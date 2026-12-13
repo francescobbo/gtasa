@@ -70,7 +70,7 @@ void SetClumpPluginInt(void* obj, int v);                         // 0x767200
 extern float gTimeStep;                                                                                              // 0xc0fd50
 CVector* Multiply3x3_MV(CVector* out, CMatrix* m, CVector* v); // 0x5b3260 rotation only
 extern const int g_8ba794;                   // 0x8ba794
-int Func_6758b0(CVehicle* veh, int i); // 0x6758b0 the door of passenger i
+int ComputeTargetDoorToEnterAsPassenger(CVehicle* veh, int i); // 0x6758b0 the door of passenger i
 
 char gSequenceInUse[0x40]; // 0xca50c0
 

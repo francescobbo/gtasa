@@ -17,6 +17,14 @@ public:
     void Func_619d50(CAnimBlendFrameData* frame, float* ang, bool replace);            // 0x619d50 rotates a bone frame by the two angles
     void Func_619de0(CVector* target, float s);                         // 0x619de0 aims the current weapon at target (0x619b30)
     void RotateTorsoForArm(CVector* target);                                  // 0x619f90 turns the head (frame 1) towards target (gta-reversed, by behaviour)
+    // Names from the Android source (PedIK.h, the same inline bodies and the same member order); out-of-line copies in Entity/Ped/GangInfo.cpp.
+    void SetFlag(unsigned flag);        // 0x5fa850 m_flags |= flag
+    void ClearFlag(unsigned flag);      // 0x5fa860 m_flags &= ~flag
+    bool IsFlagSet(unsigned flag);      // 0x5fa870
+    float GetSlopeAngle();              // 0x5fa880 m_fSlopePitch
+    void SetSlopeAngle(float pitch);    // 0x5fa890
+    void SetSlopeRollAngle(float roll); // 0x5fa8b0 m_fSlopeRoll
+    void SetBodyRollAngle(float roll);  // 0x5fa8c0 m_fBodyRoll
     CPed* m_ped;                                                        // +0x0
     float field_4;                                                      // +0x4
     float field_8;                                                      // +0x8

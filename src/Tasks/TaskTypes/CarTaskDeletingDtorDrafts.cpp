@@ -20,15 +20,10 @@ inline CTaskComplexEnterCarAsPassenger::CTaskComplexEnterCarAsPassenger(CVehicle
     field_1c = a1;
 }
 // (0x494050 is the out-of-line copy, in TaskSimplePause.cpp: this unit inlines it too)
-inline CTaskSimplePause::CTaskSimplePause(int duration) {
-    start_time = 0;
-    field_c = 0;
-    *(short*)&field_10 = 0;
-    m_PauseIntervalMs = duration;
-}
+inline CTaskSimplePause::CTaskSimplePause(int duration) : m_PauseIntervalMs(duration) {}
 
 bool NearestObjectOutlinePointToPed(CEntity* ped, CEntity* entity, CVector* out); // 0x60f9f0
-int Func_6758b0(CVehicle* veh, int i);                                            // 0x6758b0 the door of passenger i
+int ComputeTargetDoorToEnterAsPassenger(CVehicle* veh, int i);                                            // 0x6758b0 the door of passenger i
 
 // the timer started when there is a time limit; the enter task gets +0x14 as its +0x24
 
@@ -111,7 +106,7 @@ CTask* CTaskComplexEnterCarAsPassengerWait::CreateSubTask(int type, CPed* ped) {
         case 0x2c8: {
             CTaskComplexEnterCarAsPassengerTimed* t;
             if (field_18)
-                t = new CTaskComplexEnterCarAsPassengerTimed(m_Car, Func_6758b0(m_Car, 0), -1, true);
+                t = new CTaskComplexEnterCarAsPassengerTimed(m_Car, ComputeTargetDoorToEnterAsPassenger(m_Car, 0), -1, true);
             else
                 t = new CTaskComplexEnterCarAsPassengerTimed(m_Car, 0, -1, true);
             t->m_MoveState = field_1c; // sic: no null check
@@ -184,29 +179,51 @@ CTask* CTaskComplexLeaveCarAsPassengerWait::CreateSubTask(int type, CPed* ped) {
 // the steering wheel reached (+0x1c of the 0x33e subtask): onto the seat (0x33f), then set in as
 // driver (0x32c), then done
 
-// 0x664ed0
-CTask* CTaskComplexEnterBoatAsDriver::CreateNextSubTask(CPed* p) {
-    switch (m_pSubTask->GetTaskType()) {
+// The out-of-line copy is 0x65eee0. Both virtual methods inline the task switch.
+inline CTask* CTaskComplexEnterBoatAsDriver::CreateSubTask(int type) {
+    switch (type) {
         case 0x32c:
-            return 0;
+            return new CTaskSimpleCarSetPedInAsDriver(m_EnterInto, 0);
         case 0x33e:
-            if (((CTaskComplexGoToBoatSteeringWheel*)m_pSubTask)->m_bAchievedPoint)
-                return CreateSubTask(0x33f);
-            return 0;
+            return new CTaskComplexGoToBoatSteeringWheel(m_EnterInto);
         case 0x33f:
-            return CreateSubTask(0x32c);
+            return new CTaskComplexGetOnBoatSeat(m_EnterInto);
+        case 0x516:
+            return 0;
     }
     return 0;
+}
+
+// 0x664ed0
+CTask* CTaskComplexEnterBoatAsDriver::CreateNextSubTask(CPed* p) {
+    // Four inlined CreateSubTask calls, in this order: the EH states of the two allocations (8 and 9 = third
+    // call's third case, fourth call's first case) give the order, so the finished path of the steering-wheel
+    // case comes before its seat path.
+    CTask* r = 0;
+    switch (m_pSubTask->GetTaskType()) {
+        case 0x32c:
+            r = CreateSubTask(0x516);
+            break;
+        case 0x33e:
+            if (!((CTaskComplexGoToBoatSteeringWheel*)m_pSubTask)->m_bAchievedPoint)
+                r = CreateSubTask(0x516);
+            else
+                r = CreateSubTask(0x33f);
+            break;
+        case 0x33f:
+            r = CreateSubTask(0x32c);
+            break;
+    }
+    return r;
 }
 
 // only for the boat the ped is in (+0x584) or about to use (+0x568)
 
 // 0x664fb0
-CTask* CTaskComplexEnterBoatAsDriver::CreateFirstSubTask(CPed* p) {
-    CPed* ped = p;
-    if (((intptr_t)ped->m_pContactEntity) == (intptr_t)m_EnterInto || ((intptr_t)ped->m_standingOnEntity) == (intptr_t)m_EnterInto)
-        return CreateSubTask(0x33e);
-    return 0;
+CTask* CTaskComplexEnterBoatAsDriver::CreateFirstSubTask(CPed* ped) {
+    if (ped->m_pContactEntity != m_EnterInto && ped->m_standingOnEntity != m_EnterInto)
+        return CreateSubTask(0x516);
+    return CreateSubTask(0x33e);
 }
 
 // 0x6650b0

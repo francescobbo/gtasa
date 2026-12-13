@@ -55,18 +55,18 @@ RwStream* Func_763b20(RwStream* stream, RwInt32 len, void* obj, RwInt32, RwInt32
 
 // stream size: the name's length.
 // 0x763b50
-RwInt32 Func_763b50(const void* obj, RwInt32, RwInt32) {
+RwInt32 NodeNameStreamGetSize(const void* obj, RwInt32, RwInt32) {
     const char* name = (const char*)obj + gPlugin_d13c6c;
-    if (!name)
-        return 0;
-    return gRwEngineInstance->stringFuncs.vecStrlen(name);
+    if (name)
+        return gRwEngineInstance->stringFuncs.vecStrlen(name);
+    return 0;
 }
 
 // Plugin 0x253f2fe (0x18 bytes) with stream callbacks.
 // 0x763b80
 int Func_763b80() {
     gPlugin_d13c6c = RwFrameRegisterPlugin(0x18, 0x253f2fe, Func_763a90, Func_763ab0, Func_763ac0);
-    RwFrameRegisterPluginStream(0x253f2fe, Func_763b20, Func_763af0, Func_763b50);
+    RwFrameRegisterPluginStream(0x253f2fe, Func_763b20, Func_763af0, NodeNameStreamGetSize);
     return gPlugin_d13c6c != -1;
 }
 

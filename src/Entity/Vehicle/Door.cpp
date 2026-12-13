@@ -370,17 +370,12 @@ void CPanel::Func_6f6460() {
 }
 
 // 0x6f6470
-void CPanel::Func_6f6470(unsigned short param_2, unsigned short param_3, float param_4) {
+void CPanel::InitialisePanel(unsigned short param_2, unsigned short param_3, float param_4) {
     this->field_4 = param_4; // the asm 0x6f6481 stores the float argument at +4 (the old +2 store was a misreading)
     this->field_0 = param_2;
     this->field_2 = param_3;
-    this->field_8 = 0.0f;
-    this->field_c = 0.0f;
-    this->field_10 = 0.0f;
-    this->field_14 = 0.0f;
-    this->field_18 = 0.0f;
-    this->field_1c = 0.0f;
-    return;
+    rotation = CVector(0.0f, 0.0f, 0.0f);
+    angularVelocity = CVector(0.0f, 0.0f, 0.0f);
 }
 
 // 0x6f64d0
@@ -413,54 +408,54 @@ void CPanel::Func_6f64d0(CAutomobile* a2, struct RwFrame* a3, CVector va, CVecto
     short mode = this->field_2;
     float k = g_94a6c0;
     if (mode == 0) {
-        this->field_18 += this->field_4 * clamp_6f64d0(r[2], k);
-        this->field_1c += this->field_4 * clamp_6f64d0(r[1], k);
+        this->angularVelocity.y += this->field_4 * clamp_6f64d0(r[2], k);
+        this->angularVelocity.z += this->field_4 * clamp_6f64d0(r[1], k);
     } else if (mode == 1) {
-        this->field_14 += clamp_6f64d0(r[2], k) * this->field_4;
-        this->field_1c += clamp_6f64d0(r[1], k) * this->field_4;
+        this->angularVelocity.x += clamp_6f64d0(r[2], k) * this->field_4;
+        this->angularVelocity.z += clamp_6f64d0(r[1], k) * this->field_4;
     } else if (mode == 2) {
-        this->field_14 += clamp_6f64d0(r[1], k) * this->field_4;
-        this->field_18 += clamp_6f64d0(r[0], k) * this->field_4;
+        this->angularVelocity.x += clamp_6f64d0(r[1], k) * this->field_4;
+        this->angularVelocity.y += clamp_6f64d0(r[0], k) * this->field_4;
     }
 
     float s8 = a8;
     float s9 = a9;
     if (a8 <= -1.0f || a9 <= -1.0f) {
         float kk = (mode == 2) ? g_94a6c8 : g_94a6bc;
-        float t = this->field_c * kk * gTimeStep;
-        s8 = gTimeStep * kk * this->field_10;
-        this->field_14 -= gTimeStep * kk * this->field_8;
-        this->field_18 -= t;
-        this->field_1c -= s8;
+        float t = this->rotation.y * kk * gTimeStep;
+        s8 = gTimeStep * kk * this->rotation.z;
+        this->angularVelocity.x -= gTimeStep * kk * this->rotation.x;
+        this->angularVelocity.y -= t;
+        this->angularVelocity.z -= s8;
         f = (float)pow((double)((mode == 2) ? gPanelDampingMode2 : gPanelDamping), (double)gTimeStep); // the drag base by mode
     } else {
-        float t1 = this->field_8 * s8;
-        float t2 = this->field_c * s8 * gTimeStep;
-        s8 = gTimeStep * s8 * this->field_10;
-        this->field_14 -= gTimeStep * t1;
-        this->field_18 -= t2;
-        this->field_1c -= s8;
+        float t1 = this->rotation.x * s8;
+        float t2 = this->rotation.y * s8 * gTimeStep;
+        s8 = gTimeStep * s8 * this->rotation.z;
+        this->angularVelocity.x -= gTimeStep * t1;
+        this->angularVelocity.y -= t2;
+        this->angularVelocity.z -= s8;
         f = (float)pow((double)s9, (double)gTimeStep);
     }
 
-    this->field_14 = f * this->field_14;
-    this->field_18 = this->field_18 * f;
-    this->field_1c = f * this->field_1c;
-    float t3 = this->field_18 * gTimeStep;
-    float t4 = gTimeStep * this->field_1c;
-    this->field_8 += gTimeStep * this->field_14;
-    this->field_c += t3;
-    this->field_10 += t4;
+    this->angularVelocity.x = f * this->angularVelocity.x;
+    this->angularVelocity.y = this->angularVelocity.y * f;
+    this->angularVelocity.z = f * this->angularVelocity.z;
+    float t3 = this->angularVelocity.y * gTimeStep;
+    float t4 = gTimeStep * this->angularVelocity.z;
+    this->rotation.x += gTimeStep * this->angularVelocity.x;
+    this->rotation.y += t3;
+    this->rotation.z += t4;
     // the angles into the frame's matrix rows, by mode; written back to its RwMatrix (~m runs at the end)
     if (field_2 == 0) {
-        m.right.y = field_10;
-        m.right.z = field_c;
+        m.right.y = rotation.z;
+        m.right.z = rotation.y;
     } else if (field_2 == 1) {
-        m.up.x = field_10;
-        m.up.z = field_8;
+        m.up.x = rotation.z;
+        m.up.z = rotation.x;
     } else if (field_2 == 2) {
-        m.at.y = field_8;
-        m.at.x = field_c;
+        m.at.y = rotation.x;
+        m.at.x = rotation.y;
     }
     m.UpdateRW();
 }

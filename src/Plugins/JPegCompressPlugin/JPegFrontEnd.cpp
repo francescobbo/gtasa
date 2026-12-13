@@ -30,7 +30,8 @@ int FileRead(FILE* f, void* buf, int size);         // 0x5488f0
 int FileWrite(FILE* f, const void* buf, int size);  // 0x548910
 bool FileSeek(FILE* f, int offset, int origin);     // 0x548930
 int FileClose(FILE* f);                             // 0x548970
-RwImage* Func_637980(void* camera);            // 0x637980
+struct RwCamera;
+RwImage* RsGrabScreen(RwCamera* camera);            // 0x637980
 
 // 0x5ebb90
 void Func_5ebb90(j_decompress_ptr cinfo) {}
@@ -110,12 +111,11 @@ void Func_5ebda0(j_compress_ptr cinfo) {
         FileWrite(gJpegFile, gJpegStagingBuffer, n);
 }
 
-struct RwCamera;
 // 0x5ebdd0
 void Func_5ebdd0(RwCamera* camera, jpeg_destination_mgr* dest) {
     struct jpeg_compress_struct cinfo;
     struct jpeg_error_mgr jerr;
-    RwImage* image = Func_637980(((void*)camera));
+    RwImage* image = RsGrabScreen(camera);
     cinfo.err = jpeg_std_error(&jerr);
     jpeg_create_compress(&cinfo);
     cinfo.in_color_space = JCS_RGB;

@@ -13,7 +13,8 @@ public:
         PointInfo(const char* first, const char* second); // 0x46f270 both names set (strcpy)
         void CopyFrom(const PointInfo* source);           // 0x46f2d0 both names copied (strcpy)
         ~PointInfo();                    // 0x46f2b0 (empty)
-        void Func_6966f0(char* source);       // 0x6966f0 both names copied (another out-of-line copy of CopyFrom)
+        PointInfo& operator=(const PointInfo& source);       // 0x6966f0 both names copied (another out-of-line copy of CopyFrom)
+        PointInfo(const PointInfo& source);        // 0x470250 both names copied, returns this (the Android source's CAnimNameDescriptor copy constructor, TaskAnims.h: From(src))
         char* GetName();                         // 0x690ae0 returns name
         char* GetName2();                        // 0x690af0 returns name2
         int Equals(const PointInfo* o); // 0x690a00 both names equal (full EAX result)

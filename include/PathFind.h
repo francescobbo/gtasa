@@ -23,7 +23,7 @@ public:
     bool Func_450bf0(CPathNode* node, CPathNode* other);                        // 0x450bf0 (from CarCtrl.cpp)
     void AddDynamicLinkBetween2Nodes_For1Node(unsigned int node, unsigned int other);                                                                              // 0x451aa0 adds a link from node to other (address: area | index << 16) (gta-reversed, by behaviour)
     void ReturnInteriorNodeIndex(short* out, int interior, short node);                                                                               // 0x454f70 (area + 0x40, node) of an interior id, else (-1) (gta-reversed, by behaviour)
-    void Func_454f40(unsigned int a, unsigned int b);                                                                                     // 0x454f40 AddDynamicLinkBetween2Nodes_For1Node both ways
+    void AddDynamicLinkBetween2Nodes(CAutoPilotNodeAddress a, CAutoPilotNodeAddress b);                                                                                     // 0x454f40 AddDynamicLinkBetween2Nodes_For1Node both ways
     void Func_4512c0(float x0, float x1, float y0, float y1, int a4);                                                                    // 0x4512c0 (from Object.cpp)
     void Func_456ce0(float a0, float a1, float a2, float a3, float a4, float a5, int a6, int a7);                                         // 0x456ce0  (from TheScripts.cpp)
     void UnLoadNodes(int area);                                                                                                           // 0x4509e0  (from Streaming.cpp)

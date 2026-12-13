@@ -215,13 +215,19 @@ void CAnimBlendStaticAssociation::Init(RwObject* clump, CAnimBlendHierarchy* h) 
 CAnimBlendAssociation::~CAnimBlendAssociation() {
     if (nodes)
         RwFreeAlign(nodes);
-    if (link[1])
-        *(void**)link[1] = link[0];
-    if (link[0])
-        ((void**)link[0])[1] = link[1];
-    link[0] = 0;
-    link[1] = 0;
-    if (flags & 0x4000)
+    // unlink through a pointer to the link (the Android source calls an inline RemoveListLink(&m_list)): with the
+    // stores written as this->link[..] the flags load below moves above them
+    void** l = link;
+    if (l[1])
+        *(void**)l[1] = l[0];
+    if (l[0])
+        ((void**)l[0])[1] = l[1];
+    l[0] = 0;
+    l[1] = 0;
+    // flag 0x4000 through a shifted copy: the original shifts the word (shr ax,0xe; test al,1)
+    unsigned short f = flags;
+    unsigned char b = f >> 14;
+    if (b & 1)
         CAnimManager::RemoveAnimBlockRef(hier->block);
 }
 
@@ -290,35 +296,25 @@ CAnimBlendStaticAssociation::CAnimBlendStaticAssociation(RwObject* clump, CAnimB
 
 
 // 0x4d92f0 target: ??0CAnimBlendAssociation@@QAE@PAURwObject@@PAVCAnimBlendHierarchy@@@Z
-CAnimBlendAssociation::CAnimBlendAssociation(RwObject* clump, CAnimBlendHierarchy* h) {
-    blendAmount = 1.0f;
-    blendDelta = 0.0f;
-    groupId = -1;
-    currentTime = 0.0f;
-    timeStep = 0.0f;
-    animId = -1;
-    nodes = 0;
-    speed = 1.0f;
-    callback = 0;
-    flags = 0;
-    link[0] = 0;
-    link[1] = 0;
+CAnimBlendAssociation::CAnimBlendAssociation(RwObject* clump, CAnimBlendHierarchy* h)
+    : groupId(-1), nodes(0), blendAmount(1.0f), blendDelta(0.0f), currentTime(0.0f), speed(1.0f), timeStep(0.0f),
+      animId(-1), flags(0), callback(0) {
+    // the link is cleared through a pointer (the Android source calls an inline ClearListLink(&m_list)): direct
+    // member stores get scheduled before the vtable store
+    void** l = link;
+    l[0] = 0;
+    l[1] = 0;
     Init(clump, h);
 }
 
 
 // CAnimBlendAssociation(CAnimBlendAssociation&): a copy that references the anim block
 // 0x4d9350 target: ??0CAnimBlendAssociation@@QAE@AAV0@@Z
-CAnimBlendAssociation::CAnimBlendAssociation(CAnimBlendAssociation& o) {
-    blendAmount = 1.0f;
-    blendDelta = 0.0f;
-    nodes = 0;
-    currentTime = 0.0f;
-    callback = 0;
-    timeStep = 0.0f;
-    speed = 1.0f;
-    link[0] = 0;
-    link[1] = 0;
+CAnimBlendAssociation::CAnimBlendAssociation(CAnimBlendAssociation& o)
+    : nodes(0), blendAmount(1.0f), blendDelta(0.0f), currentTime(0.0f), speed(1.0f), timeStep(0.0f), callback(0) {
+    void** l = link; // cleared through a pointer: see 0x4d92f0
+    l[0] = 0;
+    l[1] = 0;
     Init(o);
     ReferenceAnimBlock();
 }

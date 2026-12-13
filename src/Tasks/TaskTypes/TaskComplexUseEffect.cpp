@@ -72,12 +72,9 @@ bool CTaskComplexUseEffect::MakeAbortable(CPed* ped, int prio, CEvent* event) {
 // the attractor's next task while the ped still holds it
 // 0x654750
 CTask* CTaskComplexUseEffect::CreateNextSubTask(CPed* ped) {
-    if (!m_PedAttractor)
-        return 0;
-    CPedAttractor* a = m_PedAttractor;
-    if (GetPedAttractorManager()->Func_608260(ped, m_2dFx, m_Entity) != a)
-        return 0;
-    return a->GetTaskForPed(ped);
+    if (m_PedAttractor && GetPedAttractorManager()->Func_608260(ped, m_2dFx, m_Entity) == m_PedAttractor)
+        return m_PedAttractor->GetTaskForPed(ped);
+    return 0;
 }
 
 // registers the ped at the effect's attractor (none when used up, or a lone effect without a script

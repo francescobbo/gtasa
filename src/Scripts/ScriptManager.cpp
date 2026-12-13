@@ -401,7 +401,7 @@ void DrawScriptSprites(char pass) {
             }
             case 4: {
                 CRect r = {d->cornerA[0], d->cornerB[1], d->cornerB[0], d->cornerA[1]};
-                gScriptSprites[d->m_nTextureId].Func_757ee0(r, *(CRGBA*)d->m_nTransparentColor);
+                gScriptSprites[d->m_nTextureId].DrawTexturedRect(r, *(CRGBA*)d->m_nTransparentColor);
                 break;
             }
             case 5: {
@@ -528,7 +528,7 @@ void InitScripts() {
         e->m_WarpIfInWater = 0;
         e->m_NumberOfNodesToCheck = 0;
     }
-    gBrains.Func_46f930();
+    gBrains.ResetScriptBrains();
     gScriptModels.Init();
     for (int i = 0; i < 0x96; i++) {
         CWaitingForBrain* rec = &gWaitingEntities[i];

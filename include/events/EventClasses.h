@@ -900,7 +900,8 @@ public:
     bool TakesPriorityOver(CEvent* other); // 0x4b8490
     bool IsValid(CPed* p);                  // 0x4b8390
     virtual CTask* CloneScriptTask();      // 0x4b8370 slot 16: a copy of the task (or 0)
-    int m_primaryTaskIndex;                           // +0xc (gta-reversed, by use)
+    CTask* GetTask() const { return m_task; } // inline getter (Android source); 0x4b2f70 calls it twice
+    int m_primaryTaskIndex;                          // +0xc (gta-reversed, by use)
     CTask* m_task;                       // +0x10 the task, deleted in the dtor (gta-reversed, by use)
     bool m_affectsDeadPeds;                         // +0x14 (gta-reversed, by use)
 };

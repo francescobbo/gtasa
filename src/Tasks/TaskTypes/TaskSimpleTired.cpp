@@ -15,13 +15,8 @@ int CTaskSimpleTired::GetTaskType() { return 219; }
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
 
 // 0x652fb0
-CTaskSimpleTired::CTaskSimpleTired(int time) {
-    m_TiredDurationMs = time;
-    m_AnimStartMs = 0;
-    m_TiredDurationMs_Copy = 0;
-    m_AnimHasStarted = 0;
-    m_TiredAnim = 0;
-}
+CTaskSimpleTired::CTaskSimpleTired(int time)
+    : m_TiredDurationMs(time), m_TiredAnim(0) {}
 
 // 0x653090
 bool CTaskSimpleTired::MakeAbortable(CPed* ped, int priority, CEvent* ev) {
@@ -34,9 +29,9 @@ bool CTaskSimpleTired::MakeAbortable(CPed* ped, int priority, CEvent* ev) {
 void CTaskSimpleTired::StartAnim(CPed* ped) {
     ped->SetMoveState(1);
     ped->Vfunc23();
-    m_TiredDurationMs_Copy = m_TiredDurationMs;
-    m_AnimStartMs = gTimeMs;
-    m_AnimHasStarted = 1;
+    m_Timer.length = m_TiredDurationMs;
+    m_Timer.start = gTimeMs;
+    m_Timer.set = 1;
     if ((void*)ped == FindPlayerPed(-1)) {
         if (Func_5bc0b0() == 0x37) {
             m_TiredAnim = CAnimManager::BlendAnimation(((void*)ped->m_rwObject), 0x4c, 10, 4.0f);

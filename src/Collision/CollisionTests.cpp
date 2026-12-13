@@ -388,11 +388,10 @@ float DistToLine2D(float px, float py, float dx, float dy, float qx, float qy) {
 // 2D distance of q along the unit direction d from p
 // 0x4114d0
 float DistAlongLine2D(float px, float py, float dx, float dy, float qx, float qy) {
-    qx = qx - px;
-    float a = qx * dx;
-    qx = qy - py;
-    qx = a + qx * dy;
-    return qx;
+    float x = qx - px;
+    float y = qy - py;
+    float projection = x * dx + y * dy;
+    return projection;
 }
 
 int gNumLineSphereTests; // 0x9dd148 (+2 per hit)
@@ -2386,7 +2385,7 @@ bool TestSphereSectorBuildings(int x, int y, void* unused, const float* sphere, 
         if (e->m_ScanCode == gScanCode)
             continue;
         e->m_ScanCode = gScanCode;
-        if (skipFlagged && e->Func_5426b0())
+        if (skipFlagged && e->DoesNotCollideWithFlyers())
             continue;
         if (gIgnoredEntity == e)
             continue;
@@ -2655,10 +2654,11 @@ CVector& EmitVectorAddAssign_410350(CVector& a, const CVector& b) { return a += 
 
 // the surface triplets (type, piece, light) of the two sides, copied as 3 bytes
 // 0x410460
-void CColPoint::GetSurfaceA_410460(unsigned char* out) {
-    unsigned char light = field_22;
-    memcpy(out, &surfaceA, sizeof(unsigned short)); // sic: the original copies the first two bytes as one word
-    out[2] = light;
+unsigned char* CColPoint::GetSurfaceA_410460(unsigned char* out) {
+    unsigned char surface[3];
+    memcpy(surface, &surfaceA, 3);
+    memcpy(out, surface, 3);
+    return out;
 }
 
 // 0x4104a0
@@ -2668,10 +2668,11 @@ void CColPoint::SetSurfaceB_4104a0(const unsigned char* in) {
 }
 
 // 0x4104c0
-void CColPoint::GetSurfaceB_4104c0(unsigned char* out) {
-    unsigned char light = field_24[1];
-    memcpy(out, &surfaceB, sizeof(unsigned short)); // sic: the original copies the first two bytes as one word
-    out[2] = light;
+unsigned char* CColPoint::GetSurfaceB_4104c0(unsigned char* out) {
+    unsigned char surface[3];
+    memcpy(surface, &surfaceB, 3);
+    memcpy(out, surface, 3);
+    return out;
 }
 
 // 0x4105d0 target: ??XCMatrix@@QAEAAV0@ABV0@@Z

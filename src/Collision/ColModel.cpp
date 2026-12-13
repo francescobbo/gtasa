@@ -447,16 +447,21 @@ bool CColSphere::IntersectRay(const CVector* from, const CVector* dir, CVector* 
 
 // 0x41acf0
 bool CColSphere::IsPointWithin(const CVector* p) {
-    if ((m_center.z - p->z) * (m_center.z - p->z) + (m_center.y - p->y) * (m_center.y - p->y) + (m_center.x - p->x) * (m_center.x - p->x) < m_radius * m_radius)
-        return true;
-    return false;
+    CVector delta = m_center - *p;
+    float distanceSquared = delta.MagnitudeSqr();
+    float radiusSquared = m_radius * m_radius;
+    return distanceSquared < radiusSquared;
 }
 
 // 0x41ad60
 bool CColSphere::IntersectSphere(const CColSphere* o) {
-    float d = (m_center.z - o->m_center.z) * (m_center.z - o->m_center.z) + (m_center.y - o->m_center.y) * (m_center.y - o->m_center.y) + (m_center.x - o->m_center.x) * (m_center.x - o->m_center.x);
-    float r = (o->m_radius + m_radius) * (o->m_radius + m_radius);
-    return r > d;
+    CVector delta(m_center.x - o->m_center.x, m_center.y - o->m_center.y, m_center.z - o->m_center.z);
+    const float d2 = delta.MagnitudeSqr();
+    const float r2 = (m_radius + o->m_radius) * (m_radius + o->m_radius);
+    bool intersects = false;
+    if (d2 < r2)
+        intersects = true;
+    return intersects;
 }
 
 // where the segment a-b enters (in) and leaves (out) the sphere, clipped to the segment

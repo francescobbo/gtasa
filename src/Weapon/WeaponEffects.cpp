@@ -376,29 +376,33 @@ void Func_7771d0() {}
 
 // 0x7771e0
 CWeaponInfo* GetWeaponInfo_7771e0(int type, char skill) {
-    int i = 0x2f;
-    if (skill == 0)
-        return &gWeaponInfos[(short)(unsigned short)(type + 25)];
-    if (skill == 1)
-        return &gWeaponInfos[(short)(unsigned short)type];
-    if (skill == 2)
-        return &gWeaponInfos[(short)(unsigned short)(type + 36)];
-    if (skill == 3)
-        i = type + i;
-    return &gWeaponInfos[(short)(unsigned short)i];
+    short slot = 47;
+    if (skill == 0) slot = type + 25;
+    else if (skill == 1) slot = type;
+    else if (skill == 2) slot = type + 36;
+    else if (skill == 3) slot = type + 47;
+    return &gWeaponInfos[slot];
 }
 
 // 0x777250
-int Func_777250(int weaponType) {
-    if ((unsigned)(weaponType - 0x16) > 10u)
+int GetSkillStatIndex(int weaponType) {
+    if (weaponType < 0x16 || weaponType > 0x20)
         return -1;
-    if (weaponType < 0x20)
-        return weaponType + 0x2f;
-    if (weaponType == 0x20)
-        return 0x4b;
-    if (weaponType == 0x21)
-        return 0x51;
-    return weaponType + 0x45;
+
+    int index; // sic: not set by a default case (the range test leaves none); it shares the argument's slot
+    if (weaponType > 0x1f) {
+        switch (weaponType) {
+        case 0x20:
+            index = 6;
+            break;
+        case 0x21:
+            index = 12; // sic: unreachable after the range check
+            break;
+        }
+    } else {
+        index = weaponType - 0x16;
+    }
+    return index + 0x45;
 }
 
 // weapon type by name (0 if unknown)

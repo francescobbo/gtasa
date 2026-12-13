@@ -37,15 +37,8 @@ int Func_651510(short a0) {
 }
 
 // 0x651550
-CTaskSimpleStandStill::CTaskSimpleStandStill(int time, bool looped, bool idle, float blend) {
-    field_8 = time;
-    start_time = 0;
-    field_10 = 0;
-    *(short*)&field_14 = 0; // one short store over field_14 / field_15
-    blend_delta = blend;
-    field_18 = looped;
-    ends_with_idle_anim = idle;
-}
+CTaskSimpleStandStill::CTaskSimpleStandStill(int time, bool looped, bool idle, float blend)
+    : field_8(time), field_18(looped), ends_with_idle_anim(idle), blend_delta(blend) {}
 
 // 0x651590
 int CTaskSimpleStandStill::GetTaskType() { return 203; }
@@ -60,10 +53,10 @@ CTaskSimpleStandStill::~CTaskSimpleStandStill() {}
 // 0x6515b0
 bool CTaskSimpleStandStill::ProcessPed(CPed* p) {
     CPed* ped = p;
-    if (!field_14 && field_8 >= 0) {
-        start_time = gTimeMs;
-        field_10 = field_8;
-        field_14 = 1;
+    if (!timer.set && field_8 >= 0) {
+        timer.start = gTimeMs;
+        timer.length = field_8;
+        timer.set = 1;
         if (!(ped->m_nPedFlags & 0x100)) {
             ped->SetMoveState(1);
             ped->m_nSwimmingMoveState = 1;
@@ -85,12 +78,12 @@ bool CTaskSimpleStandStill::ProcessPed(CPed* p) {
         if (a && a->blendAmount > 0.99000001f)
             return true;
     }
-    if (!field_18 && field_14) {
-        if (timer_restart) {
-            start_time = gTimeMs;
-            timer_restart = 0;
+    if (!field_18 && timer.set) {
+        if (timer.reset) {
+            timer.start = gTimeMs;
+            timer.reset = 0;
         }
-        if ((unsigned)(field_10 + start_time) <= gTimeMs)
+        if ((unsigned)(timer.length + timer.start) <= gTimeMs)
             return 1;
     }
     return 0;
@@ -135,16 +128,10 @@ int CTaskSimpleDie::GetTaskType() { return 212; }
 
 
 // 0x651c20 target: ??0CTaskSimpleDie@@QAE@HHMM@Z
-CTaskSimpleDie::CTaskSimpleDie(int group, int id, float blend, float speed) {
-    m_blendDelta = blend;
-    int i = id;
-    m_animGroupId = group;
-    m_animSpeed = speed;
-    m_animHierarchy = 0;
-    m_animFlags = 0;
+CTaskSimpleDie::CTaskSimpleDie(int group, int id, float blend, float speed)
+    : m_blendDelta(blend), m_animGroupId(group), m_animSpeed(speed), m_animHierarchy(0),
+      m_animFlags(0), m_animAssociation(0), m_animId(id) {
     m_nFlags &= 0xfc;
-    m_animAssociation = 0;
-    m_animId = i;
 }
 
 // 0x651d00 target: ??0CTaskSimpleDie@@QAE@PAXHMM@Z
@@ -191,12 +178,9 @@ int CTaskComplexDieInCar::GetTaskType() { return 215; }
 int CTaskSimpleDrown::GetTaskType() { return 213; }
 
 // 0x651810
-bool CTaskSimpleSetStayInSamePlace::ProcessPed(CPed* p_param_2) {
-    CPed* param_2 = p_param_2;
-    param_2->m_nPedFlags =
-        param_2->m_nPedFlags ^
-        ((unsigned int)this->m_StayInSamePlace << 0x15 ^ param_2->m_nPedFlags) & 0x200000;
-    return 1;
+bool CTaskSimpleSetStayInSamePlace::ProcessPed(CPed* ped) {
+    ped->bStayInSamePlace = m_StayInSamePlace;
+    return true;
 }
 
 // the ctor and the deleting dtor of CTaskComplexLeaveCarAndDie: the inline ctor in TaskComplexClasses.h
@@ -209,13 +193,7 @@ bool CTaskSimpleSetStayInSamePlace::ProcessPed(CPed* p_param_2) {
 CTaskSimpleDieInCar::CTaskSimpleDieInCar(int group, int id) : CTaskSimpleDie(group, id, 4.0f, 0.0f) {}
 
 // 0x651f00
-CTaskComplexDieInCar::CTaskComplexDieInCar(int weapon) {
-    m_nWeaponType = weapon;
-    m_nTimeMS = 0;
-    m_nOffset = 0;
-    m_bPreparedForDeath = 0;
-    m_bUpdateTime = 0;
-}
+CTaskComplexDieInCar::CTaskComplexDieInCar(int weapon) : m_nWeaponType(weapon) {}
 
 // 0x652150
 CTaskSimpleDrown::CTaskSimpleDrown() : CTaskSimpleDie(0, 0x8c, 4.0f, 0.0f) {

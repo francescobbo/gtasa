@@ -332,9 +332,10 @@ __declspec(noinline) void MoveRec_759870(CStencilShadowObject** from, CStencilSh
     CStencilShadowObject** prevOf = &rec->prev;
     CStencilShadowObject* prev = *prevOf;
     if (prev == 0) {
-        *from = rec->next;
-        if (rec->next)
-            rec->next->prev = 0;
+        CStencilShadowObject* next = rec->next;
+        *from = next;
+        if (next)
+            next->prev = 0;
     } else if (rec->next == 0) {
         prev->next = 0;
     } else {
@@ -1371,20 +1372,15 @@ signed char* Func_75cb80(); // 0x75cb80 the weather cycle of the current region 
 
 // 0x75cbf0
 // True if weather type `weather` is in the cycle window [index, index + a] (wrapping over 0x40 entries).
-bool Func_75cbf0_4f5(int weather, int a) {
+bool ForecastWeather(int weather, int a) {
+    int step = 0;
     if (a >= 0) {
         signed char* cycle = Func_75cb80();
-        int i = 0;
         do {
-            unsigned idx = (gWeatherCycleIndex + i) & 0x8000003f;
-            if ((int)idx < 0) {
-                idx = ((idx - 1) | 0xffffffc0) + 1;
-            }
-            if (cycle[idx] == weather) {
+            if (cycle[(gWeatherCycleIndex + step) % 64] == weather)
                 return true;
-            }
-            i++;
-        } while (i <= a);
+            ++step;
+        } while (step <= a);
     }
     return false;
 }

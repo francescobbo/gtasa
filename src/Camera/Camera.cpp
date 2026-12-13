@@ -2818,18 +2818,20 @@ void CIdleCam::Init() {
 // 0x51b4e0
 void CIdleCam::GetLookAtPositionOnTarget(CEntity* param_1, CVector* param_2) {
     CVector* puVar1;
-    if ((intptr_t)param_1->m_matrix == 0) {
-        puVar1 = param_1->m_placement.GetPos();
-    } else {
+    if (param_1->m_matrix != 0) {
         puVar1 = &param_1->m_matrix->pos;
+    } else {
+        puVar1 = param_1->m_placement.GetPos();
     }
     *param_2 = *puVar1;
     if ((param_1->m_typeStatus & 7) == 3) {
         CPed* ped = (CPed*)param_1; // type 3 = ped
-        if ((ped->m_pedType != 0x16) && (ped->m_pedType != 5)) {
-            param_2->z = (float)(param_2->z + 0.5);
-        } else {
+        // bool result of an inline helper (Android: CPedType::IsFemaleType); a plain || in the if lays the blocks out the other way
+        bool isFemale = ped->m_pedType == 0x16 || ped->m_pedType == 5;
+        if (isFemale) {
             param_2->z = param_2->z + gDraft_93f3d4;
+        } else {
+            param_2->z = (float)(param_2->z + 0.5);
         }
     }
 }
@@ -12503,7 +12505,7 @@ LAB_005306ba:
 // true if it ran
 // 0x5306d0
 bool CIdleCam::Func_5306d0() {
-    Func_5167b0();
+    UpdateIdleTicker();
     if ((float)m_IdleTickerFrames > m_TimeControlsIdleForIdleToKickIn) {
         float now = (float)gTimeMs;
         m_Cam = &gCamera.m_cams[gCamera.m_nActiveCam];

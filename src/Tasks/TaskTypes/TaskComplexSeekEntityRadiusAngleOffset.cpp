@@ -100,17 +100,17 @@ bool CSeekRadiusAngle_4986::MakeAbortable(CPed* ped, int b, CEvent* c) {
 
 // 0x4992d0 target: ??_G?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@UAEPAXI@Z
 
-// 0x499350 target: ?SetBit3@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@QAEXD@Z
+// 0x499350 target: ?SetTrackingEntity@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@QAEXD@Z
 template <>
-void CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::SetBit3(char a0) { bit3 = a0; }
+void CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::SetTrackingEntity(char a0) { bit3 = a0; }
 
 // 0x499370 target: ?SetMoveState@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@QAEXH@Z
 template <>
 void CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::SetMoveState(int a0) { moveState = a0; }
 
-// 0x499380 target: ?SetRadius3@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@QAEXM@Z
+// 0x499380 target: ?SetGoToPointDistance@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@QAEXM@Z
 template <>
-void CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::SetRadius3(float a0) { radius3 = a0; }
+void CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::SetGoToPointDistance(float a0) { radius3 = a0; }
 
 // 0x499390 target: ?GetSeekPos@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@QAE?AUCVector@@PAVCPed@@@Z
 // (a header inline of the template; nothing in this unit calls it, so instantiate it explicitly)

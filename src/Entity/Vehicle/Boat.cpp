@@ -598,10 +598,13 @@ bool Func_6f1e60(float param_1, float param_2, float param_3, CVehicle** param_4
 // (-15..100 along its x/y direction) within 80 units; when full, the nearest listed one is replaced
 // by a nearer one or by one whose status bits are 0.
 // 0x6f1dc0
-void CBoat::Func_6f1dc0(CBoat* p0) {
-    if (m_CurrentField == 4) {
-        m_pHandling->m_fSteeringLock = m_pHandling->m_fSteeringLock + 1.0f;
-    }
+// The debug display labels steering lock "Rudder Angle". The argument selects the direction.
+void CBoat::AdjustRudderAngle(const bool* increase) {
+    float step = -1.0f;
+    if (*increase)
+        step = 1.0f;
+    if (m_CurrentField == 4)
+        m_pHandling->m_fSteeringLock += step;
 }
 
 // 0x6f3810

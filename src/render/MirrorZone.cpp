@@ -111,7 +111,7 @@ void RenderQueuedQuads();
 void Render3dMarkers();
 __declspec(noinline) bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear);
 extern char gRenderingMirror;
-bool Func_7587a0();
+bool CanUseStencilShadows();
 void Func_7612a0();
 void Func_54e2b0();
 void RenderPedWeapons();
@@ -177,7 +177,7 @@ static void FreeMirrorRasters_753();
 void SetupMirrors();
 void DrawMirror();
 void RenderSkidmarks();
-void Func_7539a0(short* idx, short base);
+void SetQuadIndices(short* idx, short base);
 
 extern CQueuedQuad gQueuedQuads_cea020[32];
 extern CSkidmark gSkidmarks[32];
@@ -349,7 +349,7 @@ void RenderMirror() {
     gRwCamera->zBuffer = gMirrorZRaster;
     gCamera.SetCameraUpForMirror();
     unsigned col = 0xff000000;
-    RwCameraClear(gRwCamera, (RwRGBA *)(&col), Func_7587a0() ? 7 : 3);
+    RwCameraClear(gRwCamera, (RwRGBA *)(&col), CanUseStencilShadows() ? 7 : 3);
     if (RsCameraBeginUpdate(gRwCamera)) {
         gRenderingMirror = 1;
         Func_7612a0();
@@ -383,11 +383,11 @@ static void FreeMirrorRasters_753() {
 }
 // two triangles of a quad from vertex base
 // 0x7539a0
-void Func_7539a0(short* idx, short base) {
-    idx[1] = base + 1;
-    idx[3] = base + 3;
+void SetQuadIndices(short* idx, short base) {
     idx[0] = base;
+    idx[1] = base + 1;
     idx[2] = base + 2;
+    idx[3] = base + 3;
     idx[4] = base;
     idx[5] = base + 2;
 }

@@ -74,7 +74,7 @@ CVector g_ca8298; // 0xca8298
 bool BloodOn();                // 0x54d750 (no this: a plain function returning true)
 bool GetIsOnScreenComplex();   // 0x54d7a0 (no this: reads the byte at 0xbffed8)
 extern unsigned short g_93ff6c; // 0x93ff6c
-RwTexture* g_ca8080; // 0xca8080
+static RwTexture* g_ca8080; // 0xca8080 the plate material's own texture (file-static, Android: pOldMatTexture: 0x6d0b50 stores it after the refCount increment)
 char g_ca8078; // 0xca8078
 
 float g_94b3a4 = 0.0002f; // 0x94b3a4
@@ -355,10 +355,11 @@ void CAutomobile::Render() {
 
 // 0x6d0b50
 void CAutomobile::CustomCarPlate_BeforeRenderingStart(CVehicleModelInfo* model) {
-    if (model->m_pPlateMaterial) {
-        g_ca8080 = ((RpMaterial*)model->m_pPlateMaterial)->texture;
+    RpMaterial* material = (RpMaterial*)model->m_pPlateMaterial;
+    if (material) {
+        g_ca8080 = material->texture;
         ++g_ca8080->refCount;
-        RpMaterialSetTexture((RpMaterial*)model->m_pPlateMaterial, this->m_pCustomCarPlate);
+        RpMaterialSetTexture(material, m_pCustomCarPlate);
     }
 }
 
@@ -1849,7 +1850,7 @@ CPhysical* CAutomobile::SpawnFlyingComponent(int node, int type) {
             lift.x = at->x * speed;
             lift.y = at->y * speed;
             lift.z = at->z * speed;
-            cm->Func_470200(lift);
+            cm->AddTranslation(lift);
         }
     }
     component->ApplyMoveForce(direction);
@@ -2813,8 +2814,8 @@ void CAutomobile::PreRender() {
                 veh->SetComponentRotation(m_aCarNodes[21], 0, -a, true);
                 if (m_panels[0].field_0 == 0x15) {
                     m.Attach(&this->m_aCarNodes[21]->modelling, false);
-                    m.at.y = m_panels[0].field_8 + m.at.y;
-                    m.at.x = m_panels[0].field_c + m.at.x;
+                    m.at.y = m_panels[0].rotation.x + m.at.y;
+                    m.at.x = m_panels[0].rotation.y + m.at.x;
                     m.UpdateRW();
                 }
             }
@@ -3496,10 +3497,10 @@ CAutomobile::CAutomobile(int model, int createdBy, bool setupSuspension) : CVehi
     short m = this->m_modelIndex;
     if (m == 0x20d && this->m_aCarNodes[21]) {
         if (m_panels[0].field_0 == -1)
-            m_panels[0].Func_6f6470(0x15, 2, 1.0f);
+            m_panels[0].InitialisePanel(0x15, 2, 1.0f);
     } else if (m == 0x213 && this->m_aCarNodes[17]) {
         if (m_panels[0].field_0 == -1)
-            m_panels[0].Func_6f6470(0x11, 1, 1.0f);
+            m_panels[0].InitialisePanel(0x11, 1, 1.0f);
     }
     if (this->m_nHandlingFlags & 0x10000000) {
         float v = 0.02f;
@@ -4781,7 +4782,7 @@ void CAutomobile::SetBumperDamage(int param_2_, char param_3) {
                 while (true) {
                     if (*psVar3 == -1) {
                         iVar4 = rand();
-                        param_1->m_panels[iVar5].Func_6f6470(((unsigned short)uVar2), (unsigned short)0, (((float)iVar4 / (float)32767.0) * (float)-0.29999999701976776 - (float)0.20000000298023224));
+                        param_1->m_panels[iVar5].InitialisePanel(((unsigned short)uVar2), (unsigned short)0, (((float)iVar4 / (float)32767.0) * (float)-0.29999999701976776 - (float)0.20000000298023224));
                         return;
                     }
                     if ((int)*psVar3 == uVar2) break;
@@ -5858,7 +5859,7 @@ void CAutomobile::Func_6dc760(CRepeatSector* a0) {
                             turnAt.x = wpos.x - p[0];
                             turnAt.y = wpos.y - p[1];
                             turnAt.z = wpos.z - p[2];
-                            car->Func_685fd0(turnF, turnAt); // asm 0x6dcb43..0x6dcbf0: ecx = ebx, the other vehicle
+                            car->ApplyTurnForceAtPoint(turnF, turnAt); // asm 0x6dcb43..0x6dcbf0: ecx = ebx, the other vehicle
                             if (car == FindPlayerVehicle(-1, false)) {
                                 CPad::GetPad(0)->StartShake(300, 0x46, 0);
                             }
@@ -5895,7 +5896,7 @@ void CAutomobile::Func_6dc760(CRepeatSector* a0) {
                             turnAt.x = wpos.x - p[0];
                             turnAt.y = wpos.y - p[1];
                             turnAt.z = wpos.z - p[2];
-                            bike->Func_685fd0(turnF, turnAt); // asm 0x6dce06..0x6dce80: ecx = esi, the other vehicle
+                            bike->ApplyTurnForceAtPoint(turnF, turnAt); // asm 0x6dce06..0x6dce80: ecx = esi, the other vehicle
                             if (bike == FindPlayerVehicle(-1, false)) {
                                 CPad::GetPad(0)->StartShake(300, 0x46, 0);
                             }
@@ -6272,7 +6273,7 @@ void CAutomobile::SetPanelDamage(int param_2, char param_3) {
                         if (m_panels[i].field_0 == -1) {
                             if (node != 0x12 && node != 0xf && node != 0xe) {
                                 // sic: i reaches 3, one past m_panels (the original's loop bound)
-                                (m_panels + i)->Func_6f6470(node, 1, RandomFloat(-0.2f, -0.5f));
+                                (m_panels + i)->InitialisePanel(node, 1, RandomFloat(-0.2f, -0.5f));
                             }
                             break;
                         }

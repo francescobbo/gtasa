@@ -79,23 +79,24 @@ bool __fastcall DraftFunc_70ad60_71d3a0(CHeli* self, int /*edx*/, CVector center
 void SetAtomicAlpha(void* obj, int flag);                                                                                                                                                // 0x70caf0
 static float Abs_6f8(float f) { return f < 0.0f ? -f : f; }
 
-// 0x6f8cb0
-// Writes four colour bytes and the 0xbb8 offset of a global, then frees four object slots
-// (+0x678/+0x680 with flag 0xff, +0x67c/+0x684 with flag 0) and runs the base-class part (0x543e20).
-static void Release_6f8cb0_slot(RwFrame* obj, int flag) {
-    if (obj != 0) {
-        void* out = 0;
-        RwFrameForAllObjects(obj, FindRenderableComponentAtomic, &out);
-        if (out != 0) SetAtomicAlpha(out, flag);
+static inline void SetComponentAlpha(RwFrame* frame, int alpha) {
+    void* atomic = 0;
+    if (frame) {
+        RwFrameForAllObjects(frame, FindRenderableComponentAtomic, &atomic);
+        if (atomic)
+            SetAtomicAlpha(atomic, alpha);
     }
 }
+
+// 0x6f8cb0
 void CHeli::Render() {
+    CVehicleModelInfo* mi = (CVehicleModelInfo*)gModelInfos[this->m_modelIndex];
     m_nTimeTillWeNeedThisCar = gTimeMs + 0xbb8;
-    ((CVehicleModelInfo*)gModelInfos[this->m_modelIndex])->SetColours(m_nPrimaryColor, m_nSecondaryColor, m_nTertiaryColor, m_nQuaternaryColor);
-    Release_6f8cb0_slot(m_aCarNodes[12], 0xff); // +0x678
-    Release_6f8cb0_slot(m_aCarNodes[14], 0xff); // +0x680
-    Release_6f8cb0_slot(m_aCarNodes[13], 0);    // +0x67c
-    Release_6f8cb0_slot(m_aCarNodes[15], 0);    // +0x684
+    mi->SetColours(m_nPrimaryColor, m_nSecondaryColor, m_nTertiaryColor, m_nQuaternaryColor);
+    SetComponentAlpha(m_aCarNodes[12], 0xff); // +0x678
+    SetComponentAlpha(m_aCarNodes[14], 0xff); // +0x680
+    SetComponentAlpha(m_aCarNodes[13], 0);    // +0x67c
+    SetComponentAlpha(m_aCarNodes[15], 0);    // +0x684
     ((CEntity*)this)->CEntity::Render();
 }
 

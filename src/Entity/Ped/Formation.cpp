@@ -77,7 +77,7 @@ char Func_6c7c70(CTask* t) {
 }
 
 // 0x6c7c10
-void Func_6c7c10(CTask* t, bool* a, bool* b) {
+void GetFleeTargetFlags(CTask* t, bool* a, bool* b) {
     *a = false;
     *b = false;
     int type = t->GetTaskType();

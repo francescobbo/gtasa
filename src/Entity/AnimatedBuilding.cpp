@@ -96,13 +96,13 @@ __forceinline static void LoadColVer234_548(const char* buf, int size, CColModel
 extern CColPool* gColPool; // 0x9e055c
 // the first model of collision slot i (a free slot reads through a null pointer, sic)
 // 0x547a50
-short GetColSlotMinId_547a50(int i) {
+int GetColSlotMinId_547a50(int i) {
     CColDef* d = gColPool->flags[i].free ? 0 : &gColPool->objects[i];
     return d->minId;
 }
 
 // 0x547a80
-short GetColSlotMaxId_547a80(int i) {
+int GetColSlotMaxId_547a80(int i) {
     CColDef* d = gColPool->flags[i].free ? 0 : &gColPool->objects[i];
     return d->maxId;
 }

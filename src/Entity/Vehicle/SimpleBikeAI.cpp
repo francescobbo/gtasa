@@ -112,11 +112,14 @@ float Func_634b00(float a0, float a1); // 0x634b00
 // 0x41cdd0
 // true when one of the 8 task slots at +0x10 (non-null) reports id from its vtable slot 4
 char CTaskComplexSequence::HasTaskOfType(int id) {
-    for (int i = 0; i < 8; i++) {
-        CTask* t = tasks[i];
-        if (t && t->GetTaskType() == id) return 1;
+    bool found = false;
+    for (int i = 0; i < 8; ++i) {
+        if (tasks[i] && id == tasks[i]->GetTaskType()) {
+            found = true;
+            break;
+        }
     }
-    return 0;
+    return found;
 }
 
 // 0x41ce10
@@ -408,16 +411,13 @@ unsigned char Func_41d8f0() {
 
 // a vehicle-dependent mask plus 0x40 (0xd5 for wanted 2..6, 0xc4 otherwise)
 // 0x41d900
-unsigned char Func_41d900() {
-    unsigned level = (unsigned)FindPlayerWanted(-1)->m_WantedLevel;
-    if (level + 0xfffffffe > 4) {
-        CVehicle* v = FindPlayerVehicle(-1, false);
-        unsigned char m = (unsigned char)-(int)(v != 0);
-        return (unsigned char)((m & 0xc4) + 0x40);
+unsigned char FindPoliceBoatMissionForWantedLevel() {
+    switch (FindPlayerWanted(-1)->m_WantedLevel) {
+    case 2: case 3: case 4: case 5: case 6:
+        return FindPlayerVehicle(-1, false) ? (unsigned char)21 : (unsigned char)64;
+    default:
+        return FindPlayerVehicle(-1, false) ? (unsigned char)4 : (unsigned char)64;
     }
-    CVehicle* v = FindPlayerVehicle(-1, false);
-    unsigned char m = (unsigned char)-(int)(v != 0);
-    return (unsigned char)((m & 0xd5) + 0x40);
 }
 
 // 0x41d940
@@ -523,12 +523,15 @@ void Func_41d610_41e(CVehicle* v);                             // 0x41d610
 void Func_41e360_41e(CVehicle* v);                             // 0x41e360
 void Func_41da40(CVehicle* param_1); // 0x41da40
 int Func_41d940(CVehicle* v);                                  // 0x41d940
-unsigned char Func_41d900();                               // 0x41d900
+unsigned char FindPoliceBoatMissionForWantedLevel();                               // 0x41d900
 unsigned char Func_41d880();                               // 0x41d880
 char Func_41dc50_41e(CPhysical* e, CVehicle* v);                    // 0x41dc50
 char Func_4317b0_41e(CEntity* v, CVector* pos, int a, int b); // 0x4317b0
 
 // the matrix's forward (up row) or (-sin, cos, 0) of the placement heading
+// The original returns CVector by value: `if (m_matrix) return m_matrix->up; return CVector(-sin(h), cos(h), 0.0f);`
+// is a byte MATCH here. The out-pointer form stays because the by-value call in ProcessPlayerWeapon (0x6b2610, MATCH)
+// then differs in one x87 operand order (99.9%); change both together.
 // 0x41dbf0
 CVector* CPlaceable::GetForward(CVector* out) {
     CPlaceable* p = this;
@@ -1152,7 +1155,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                         veh->m_typeStatus = (veh->m_typeStatus & 7) | 0x18;
                     unsigned char m;
                     if (v->Func_70b040() == 4)
-                        m = Func_41d900();
+                        m = FindPoliceBoatMissionForWantedLevel();
                     else if (v->Func_70b040() == 2) {
                         veh->m_autoPilot.m_nCarMission = 0x2b;
                         veh->m_autoPilot.m_nTempAction = 0;
