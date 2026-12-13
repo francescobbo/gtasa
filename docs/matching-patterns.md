@@ -4,6 +4,37 @@ Source shapes that change the generated code. When a function almost matches, wa
 before touching flags (flags are settled project-wide). Addresses are examples where the
 pattern was proven.
 
+## Switches that fold to null
+
+At `CTaskComplexOnFire::CreateNextSubTask` (0x65c320), MSVC keeps a four-byte
+stack slot around the virtual `GetTaskType()` call even though the function
+returns null for every type. Two separate cases assigning zero to a result
+pointer initialized to zero reproduce all 22 bytes. A single case or
+two labels sharing one body lose the frame (15 bytes). The case values
+themselves disappear, so infer them from the tasks the factory creates.
+
+## Script operand readers
+
+An inline reader taking `char*&`, loading a typed value, advancing the cursor and
+returning the value reproduces the register moves and cursor reloads in 0x468bf0
+and 0x468fa0. In 0x469150, initialize the fallback result before saving the cursor.
+In 0x468c50, continuing a byte counter in a padding loop produces the original
+memset, and a loop advancing the cursor over unused bytes produces the original
+single addition. Spelling out the bulk operations changed register allocation.
+
+At 0x4696d0, returning each GetLocalArrayElement call directly swapped esi and edi.
+Assigning all three calls to one local and returning it once fixed the swap.
+`c2.py 4696d0 regs --why value` shows why. The result adds one register candidate
+in each call block, increasing the base offset's priority by 2 per block, from
+16 to 22. It then wins the tie with the index variable and gets esi.
+
+At 0x469e60, keep the single destination vector in a block starting after the
+ground-height check. At function scope its address is visible to an earlier
+call and the virtual dispatch loads move later. Separate address-taken vectors
+in the two branches cost an extra slot. `c2.py 469e60 lod-why` on that variant
+shows the volatile vehicle-type read makes both live together. See also
+`pas-why` for the enclosing scopes and c2scope's `schedwant.py` for issue order.
+
 ## Float to integer conversions (checked with cl, 2026-11-28)
 
 - `(int)f`, `(short)f`, `(char)f`, `(__int64)f` call `_ftol2`/`_ftol2_sse` (`call 0x853e30`).
@@ -695,7 +726,7 @@ Counts are functions/commits where the change was shown to matter.
 - **Object pool `New()` via the Pool.h accessors** (n=6, 0x41a920, 0x4d3810, 0x567d20, 0x567da0, 0x568750, 0x405aa0): `PoolIsFree/SetFree/SetId` in a
   `do { } while (!PoolIsFree(..))`, not hand-written flag bit twiddling.
 
-## Big hand-written function bring-up: `CCamera::Func_536010` (0x536010, 14 KB; 2026-11-29)
+## Big hand-written function bring-up: `CCamera::CamControl` (0x536010, 14 KB; 2026-11-29)
 
 15.4% -> 13.7% bytes but size gap 5794 -> 848, instruction alignment 0.52 -> 0.82, calldiff 14 lines -> 1: the byte % is
 meaningless until the structure lines up; track mnemonic alignment (difflib over mnemonics) and the call sequence instead.
@@ -1406,3 +1437,182 @@ surface getters preserves all retail instructions (52/52 unit matches).
   repeated member reads, and narrowing the doubled sound IDs to unsigned short,
   recovers all 6242 bytes. Establish the native reloads before tuning registers
   or stack slots elsewhere in a large dispatcher.
+
+### Distinguish x87 rounding from instruction folding
+
+For `CPlayerPed::ProcessControl` (0x62c1a0), c2scope's `tools/x87round.py`
+with `--c2 16.00 --image EXE --va 62c1a0 --no-trace` identified five
+unpaired float stores and reloads in the animation tests. At 0x62c352,
+`tools/c2fpp.py --orig 0x62c1a0 --at-orig 0x62c352` showed that the stores
+were already absent on entry to FPPeeps. LoFinalLower then folded the step
+load into the subtraction. Separate volatile float locals reproduce the
+original stores at 0x62c340 and 0x62c3da.
+
+The marker colour at 0x62c868 needs the opposite treatment. Naming
+`1.0f - health` as a float rounds the complement before the multiply.
+Repeating the expression in the three channels lets MSVC share it on the
+x87 stack. Verify the output after fixing block order, since repeated loads
+in different branches can pair incorrectly in the rounding report.
+
+### A shared store can depend on scratch registers
+
+In `CPlayerPed::ProcessControl`, both dry paths set the water cover to zero.
+An explicit `goto` to a shared store put two x87 pops on the wrong edge.
+Writing the store on each path initially left two copies. c2scope's
+`c2scratch.py` showed that saving `m_playerData` in the existing pointer
+local before `GetWaterLevel` changed a rotating register pick to a preferred
+one. The partial-cover conversion then used AL, and the two dry paths both
+used ECX. MSVC shared the zero store at 0x62cf99 and left the pops at
+0x62cf4d. Reload the player data after the calls as in the original.
+
+For the follower loop, `schedwant.py` reported equal priority for the
+membership address addition and the index push. Binding the membership
+reference before calling `GetMember(i)` put the addition first.
+
+### Locate a shared call when a long run shifts by a fixed offset
+
+In `CTaskSimplePlayerOnFoot::ProcessPlayerWeapon` (0x6b2610), MSVC put the
+shared `SetTaskSecondary` path at 0x6b2d55 in the fight branch. The original
+puts it after the throw constructor at 0x6b3119. This moved the intervening
+code by 31 bytes even though the direct call counts agreed. Assigning the
+fight and throw results to one local and jumping to a common label before
+the reload logic restored the layout. Leave the other calls separate in
+source and check which ones MSVC merges on its own.
+
+### Replay scratch register choices in compiler order
+
+`python3 -I tools/c2.py 6b2610 scratch --brief --steps 6` aligns the
+compiler's scratch register picks to the original by IL block. The optional
+`--steps` loop defaults to greedy search. It uses c2scope's `rasim` to try
+one more insertion or removal
+on top of the previous picks, stopping when the best single edit no longer
+improves the count of exact blocks or breaks a tie on individual picks.
+The offsets are relative to the compiled function. Picks can be out of
+address order, including ones whose instructions disappear later.
+
+To search the last trace without compiling again, run
+`python3 -I tools/c2.py 6b2610 scratch --replay --steps 8 --beam 12 --anneal 2000 --seed 2 --keep-known`.
+The trace belongs to the last source compiled by `scratch`, including a
+possible `--src` variant. Omit `--replay` to refresh it. The beam keeps up
+to 12 distinct combinations at each depth. Annealing then tries 2000 changes
+within the eight-edit budget, occasionally accepting a worse score to escape
+a local optimum. The report keeps the best result seen across both searches.
+
+`rasim` counts a dropped pick as a hit, even in the group score.
+`--keep-known` prevents dropping picks with known target registers.
+Repeated `ins:N` entries mean multiple rotations before the same pick.
+
+These are simulated edits. Recompile each source change and refresh the
+trace before trusting a later pick number. In `ProcessPlayerWeapon`, naming
+the player data read in the chosen-weapon test separately from the flags
+read after `Using1stPersonWeaponMode` recovered the original register
+rotation through the aiming checks. Keep the two reads on their respective
+sides of the call.
+
+### Check pointer registers when a conditional address calculation shrinks
+
+At 0x6b3db2 the original tests the matrix pointer in ECX, adds 0x30 to
+that register on the non-null path, and jumps over the fallback. With
+the matrix in EAX and the position in ECX, MSVC computed the address
+early with `lea` and saved two bytes. Alignment moved the following jump
+table four bytes earlier even though every case destination agreed.
+
+In `LookPos_6b26`, a local union lets the matrix and position pointers
+share storage. Each member is read only after it has been assigned.
+Using this helper for both positions in the subtraction restored the
+registers and table offset. The camera vector addition also uses the helper
+to preserve the x87 operand order for the x component.
+
+### A shifted flag in AL can recover a long stretch of bytes
+
+At 0x6b2b45, naming the shifted flags before testing bit zero puts the
+result in EAX. MSVC emits the two-byte `test al, 1` in place of the
+three-byte `test dl, 1`. The old one-byte offset disappeared later when
+the compiler used the short absolute load into EAX for the timer.
+Check both ends of a drift like this together. In `ProcessPlayerWeapon`,
+binding the active weapon and its type before constructing the damage
+calculator also recovered the length of the following event setup.
+
+For a remaining rotation miss, compare the target register in
+`scratch_target.json` with that pick's `cand` and `busy` in `scratch.json`.
+At 0x6b3059 the original scales the slot index in ECX and loads the player
+data after the comparison. Hoisting the player data into a local occupied
+ECX, leaving only EDX for the scale. Calling `GetPlayerData()` in both
+arms let MSVC merge the loads after the comparison, freeing ECX.
+
+The Android reconstruction in `src/Code/Task/TaskPlayer.cpp` uses inline
+getters for the target, player data, animation group and weapon properties.
+These can affect scratch allocation even when the field reads look identical.
+In the Steam function, repeating the two weapon type reads and using
+`GetWeaponState()` also recovered the register choices at 0x6b308f.
+Check the Steam branches independently. For example, Steam resets the
+look pitch to zero in the other arm, which Android omits.
+
+The last two index calculations that differ are at 0x6b2b26 and 0x6b2bc5.
+At 99.91%, `rasim scratch` with `ins:29 ins:32` gives 124/124 known picks
+without dropping any. Moving the heavy flag check into a separate
+`if (mode == 0xc)` after the button chain, as in Android, recovered both
+registers in a compiled trial. It also changed the earlier allocation of
+EBX from `this` to `pad`. Check the prologue when trying that shape.
+
+The scratch trace explains why those two choices move together.
+In the six-byte build, picks 29 and 31 (blocks 87 and 92) are the
+LEAs at +0x516 and +0x5b5. Both can take ECX or EDX. Pick 30 takes
+its preferred EAX without advancing the rotation. The first LEA
+therefore gets ECX and the second gets EDX. With the separate check
+and a named previous frame, the trace visits +0x5b5 before +0x516
+even though the final listing still puts +0x516 first. Replaying
+block 92 ahead of 87 changes just these two integer picks. Look for
+the `Check IL order` hint from `tools/c2.py 6b2610 scratch --steps 2
+--beam 100 --keep-known`. It flags opposite register requests across
+blocks. Verify the order in a fresh trace after changing the source.
+
+The split ranges explain the change. In the 99.91% build the early
+`this` and `pad` ranges both have priority 3. The later definition
+(`this`, order 29 vs 25) wins EBX. With the separate check, `this` has
+priority 2 in pass 4 and `pad` gets rescored to 5 in pass 5. Compare
+`passes[].grs[].terms` in the two register snapshots, including the
+live-through costs. The two ranges can be scored in different passes.
+
+Binding both sides of the frame comparison to unsigned locals inside
+the short-circuit test restored EBX but changed the register for the
+previous frame. Binding the comparison result to a bool instead also
+restored EBX and the index registers, but emitted `setb; test; jne`
+instead of `jb` at 0x6b2738.
+
+The Android line table survives in the matching repo even without the
+shared library. From that repo, recover the original ARMv7 lines with
+
+```sh
+tar -xOf orig/armv7/pieces.tar.zst obj/ARM-Android-NVIDIA/OSWFinalRelease/TaskPlayer.o > /tmp/TaskPlayer-arm.o
+llvm-dwarfdump --debug-line /tmp/TaskPlayer-arm.o
+```
+
+In this table file 10 is TaskPlayer.cpp. The button chain has entries at
+339, 343 and 345. At 0x537c9a–0x537cb2 the entries alternate between
+Ped.h:932, TaskPlayer.cpp:350, Weapon.h:96, TaskPlayer.cpp:350,
+WeaponInfo.h:313 and TaskPlayer.cpp:350. This supports a separate heavy
+check with nested inline getters. See Android commits 9413cd0e and
+89badd9c for the reconstruction and final ARM match. Steam compares the
+returned byte with 4 and 3 at 0x6b2b16 and 0x6b2ba7 where Android uses
+2 and a GetBlock call. Keep the Steam tests when trying that structure.
+
+**Resolution (0x6b2610 matches).** The separate `if (mode == 0xc)` check after the
+button chain is the right shape. The EBX contest it disturbed (`this` against `pad`)
+was decided by block pressure, not by the check. Spillcosts scores a reference as
+`2 * P_b` and a live-through block as `-P_b`, where `P_b` counts every register
+candidate the block references, constants included (`~/Projects/c2scope/docs/c2/regalloc_cost.md`
+section 4.3, `immcand.md`). The block that stores the weapon accuracy and calls
+`pad->Func_550c60(ped)` had `P = 5`: `info`, `pad`, `ped` and the constants `1` and `-5`.
+`-5` was a candidate only because it had two uses: the `and al, 0xfb` of `? 95 : 100`
+and the `and dword, ~4` of the player flags. With `m_nWeaponAccuracy` as `char`, both
+are the word 0xfffffffb. As `unsigned char` the first is 0xfb, the two no longer share,
+`-5` is not a candidate, and `P = 4`. That takes 2 from `pad` and gives 1 to `this`:
+a tie at 3, which the later definition (`this`) wins.
+
+General rule: **the signedness of a byte field can change register allocation without
+changing an instruction**, through the candidate status of a narrowed constant. When
+two ranges are within 3 priority points, list the block's candidates
+(`passes[].blocks[].P` and the `terms` with a cost in `rsnap.json`) and look for a
+constant that should not be shared. A named call result (`bool b = f()`) adds a
+candidate to a block for free; a named load compared with a constant does not.

@@ -1,5 +1,25 @@
 # What we know about gta-sa.exe (and how we know it)
 
+## Script list traversal at 0x469600
+
+The eight dispatch entries after ReadParametersForNewScript occupy 0x4695e0–0x4695ff.
+The next 39 bytes walk gActiveScripts (0xb02d98) and gIdleScripts (0xac02cc) through
+the next pointer at offset zero until each reaches null, then return. Both functions
+match independently. Ghidra missed the second entry point.
+
+FindByBase (0x476130) zero-extends its 16-bit loop counter into EAX at 0x476154.
+Shutdown (0x46abf0) shifts the entire result left by five to index the streamed
+script table. Declaring the return as int reproduces that use without an extra
+zero extension in the caller.
+
+## SetCharCoordinates arguments at 0x469e60
+
+The calls at 0x46c6b2, 0x47acde, 0x47dde6 and 0x47ee44 push two flags, reserve
+12 bytes and store z, y and x individually from the script parameter array
+with fld/fstp. The callee matches with three float parameters and one local
+vector reused for the teleport and clearance calls. It reads the vehicle type
+at +0x590 before virtual dispatch without using the result.
+
 ## Widened coefficients verified before Audio commit (2026-12-11)
 
 The double at 8a1d10 is widened 0.1f (0.10000000149011612), used by garage-door

@@ -1,5 +1,35 @@
 # Handoff
 
+## P2-fill + P3 round complete (2026-12-12)
+
+Eight file-disjoint agents worked the 12 new P2 fill-ins plus all 41 P3 quick wins.
+**Our round: +33 MATCH, zero losses.** A concurrent script-core session added another
++11 matches (`RunningScript.cpp`: 0x468bf0, 0x468c50, 0x468fa0, 0x469150, 0x4692e0,
+0x469450, 0x469600, 0x469630, 0x46abf0, 0x46ad60, 0x46ee20) and one new function
+boundary, so the live snapshot is **10,692 / 14,823 MATCH**.
+Relocations: 47,692 verified, 0 mismatch; declarations: 0 dangerous.
+
+Our new matches: 0x4e05f0, 0x4e0670, 0x4e0da0, 0x5f5320, 0x5f67d0, 0x687150, 0x6beee0,
+0x761900, 0x761960, 0x764d50 (G1); 0x48bbe0, 0x57afc0, 0x5fafd0, 0x61d280 (G2);
+0x46fd70, 0x476180, 0x54e2b0, 0x586900, 0x6c2d40, 0x70a320, 0x732bd0 (G3);
+0x41b120, 0x42ecb0, 0x62f140, 0x68a800, 0x70b200, 0x70cb20 (G4); 0x45db80, 0x561310
+(G5); 0x554da0, 0x620380 (G7); 0x5de2f0, 0x6c7bc0 (G8).
+
+Behaviour repairs include: SetIfCollisionIsRequired NaN rect test, CPed::GetCollisionFlags
+NaN/float-constant/operand-order fixes, the underwater sense in 0x54e2b0, ScanForPedDanger
+bit update, SetDriver armour max (previous round), and several bool/return-width fixes.
+
+Near-matches left at phase 3/4: 0x4cd450 99.8%, 0x5430a0 99.7%, 0x65b640 99.2%,
+0x60d670 99.1%, 0x5b0e10 98.5%, 0x68f230 96.0%, 0x60a8b0 94.7%, 0x5b0b80 92.6%,
+0x607180 86.1%.
+
+Header needs from this round are in `build/plan-2026-12-12/header-plan.md` (AnimBlend
+flag signedness, CTaskSimpleCarWaitToSlowDown ctor order, CPed::AddFootstepEffects,
+CAudioZones::Update, Wanted getters, ...).
+
+Nothing was committed for this round: the tree contains our 33 matches plus the concurrent
+script-core session's work. `scratchpad/` and `spec/` remain untracked.
+
 ## P2 batch complete (2026-12-12)
 
 Ten file-disjoint agents worked the 270 P2 functions. Final tree: **10,648 / 14,822

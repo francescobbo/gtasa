@@ -1,11 +1,24 @@
 #!/usr/bin/env python3
 """c2scope (MSVC back-end tracer, ported to our c2.dll 16.00) for one function by address, or a scan.
 
-Usage: c2.py <addr> slots [--src FILE] [--search] [ARGS]     stack-slot colouring vs the original (writes snap.json)
+Usage: c2.py list                           discover Python tools and Rust binaries in the selected checkout
+       c2.py raw TOOL [ARGS...]             native CLI, unchanged arguments, cwd = c2scope
+       c2.py <addr> raw [--src FILE] TOOL [ARGS...]   expand @src @func @flags @orig @va @exe @dir @obj @regs @slots @scratch @target
+       c2.py <addr> rasim COMMAND [--snap FILE | --fresh] [ARGS...]  register or scratch snapshot, generated if missing
+       c2.py <addr> x87 | x87round | x87vals [--ours] | fpp [--at-orig VA]    floating point diagnostics
+       c2.py <addr> sched | schedwant | force | trace | scratch-trace | inline   inline = MSVC 16.00 symbol events
+       c2.py <addr> solve sorts|check|slots [ARGS...]    c2solve, including snapshot and listing for slots
+       c2.py <addr> symkeys COMMAND [ARGS...] | slot-search | slot-orig
+       c2.py <addr> realize edit|scratch|slots|auto | effectmine mine|query
+       c2.py <addr> loadcse | constregs | icount | feshape | framefields | lift | il2c | judge
+       c2.py <addr> helpersweep | rwsweep | regroles | sulever
+       c2.py <addr> slots [--src FILE] [--search] [ARGS]     stack-slot colouring vs the original (writes snap.json)
        c2.py <addr> want [--src FILE] [--want W ...]  slotwant: --diag by default, else levers for the wants
        c2.py <addr> what [--snap P] EDIT ...     what-if on the last `slots` snapshot (no compile)
        c2.py <addr> regmap [ARGS]                per-variable registers / x87 st(i) vs the original
        c2.py <addr> regs [--src FILE] [ARGS]     register allocator trace (writes rsnap.json)
+       c2.py <addr> scratch [--src FILE] [--steps N] [--brief]   compare scratch picks by IL block.
+                                                 Replay up to N edits [--replay] [--beam W] [--anneal I] [--seed S] [--keep-known].
        c2.py <addr> reg-blame VAR [--src FILE] [--depth 2]   each live range of VAR that missed ebx/esi/edi: which
                                                  earlier pop took each missing register while interfering with it,
                                                  its defining IL, then the same for that taker (rsnap.json)
@@ -36,70 +49,318 @@ Usage: c2.py <addr> slots [--src FILE] [--search] [ARGS]     stack-slot colourin
 
 The source file, mangled name and flags come from the function's annotation, as in ./match; the original is
 read from the exe. c2scope lives in ~/Projects/c2scope (override: C2SCOPE=...), see its docs/c2/port-1600.md.
-Outputs go to build/c2/<addr>/; the scan writes build/c2/scan.tsv.
+Outputs go to build/c2/<addr>/; the scan writes build/c2/scan.tsv. See docs/c2.md for examples and build support.
 """
 import os, re, subprocess, sys
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import match as M  # noqa: E402
-import stackmap as SM  # noqa: E402
 
-C2 = os.path.expanduser(os.environ.get("C2SCOPE", "~/Projects/c2scope"))
-EXE = os.path.expanduser(os.environ.get("GTA_EXE", "~/Projects/gta-sa/gta-sa.exe"))
+C2 = os.path.abspath(os.path.expanduser(os.environ.get("C2SCOPE", "~/Projects/c2scope")))
+EXE = os.path.abspath(M.EXE)
 FLAGS = M.DEFAULT_FLAGS.split() + ["/I" + d for d in M.include_dirs()]
 OUT = os.path.join(M.ROOT, "build", "c2")
 
 
-def resolve(addr, variant=None):
+def resolve(addr, variant=None, obj=None):
     """(src, mangled name) of the annotated function at addr."""
+    import stackmap as SM
     src, target, prefix = SM.find(addr)
     if variant is not None:
         src = variant
-    parsed, msgs = M.compile_unit(src, M.DEFAULT_FLAGS)
+    parsed, msgs = M.compile_unit(src, M.DEFAULT_FLAGS, obj=obj)
     if parsed is None:
         sys.exit("\n".join(msgs))
-    got = M.extract(addr, parsed, target, prefix, open(EXE, "rb").read())
+    got = M.extract(addr, parsed, target, prefix, SM.EXE)
     if isinstance(got, str):
         sys.exit(got)
     return src, got[3]["name"]
 
 
-def c2run(tool, *args, capture=False):
-    cmd = ["uv", "run", "python", f"tools/{tool}", "--c2", "16.00", *args]
+def native_tools():
+    root = Path(C2, "tools")
+    if not root.is_dir():
+        sys.exit(f"Missing {root}. Set C2SCOPE to the c2scope checkout.")
+    tools = {}
+    for folder, dirs, files in os.walk(root):
+        dirs[:] = [p for p in dirs if not p.startswith((".", "__")) and p != "target"]
+        for item in files:
+            if item.endswith(".py"):
+                path = Path(folder, item)
+                name = path.relative_to(root).with_suffix("").as_posix()
+                tools[name] = ["uv", "run", "python", str(path)]
+    for name in ("rasim", "c2scope"):
+        tools[name] = [str(root / "c2rs" / "target" / "release" / name)]
+    return tools
+
+
+def native(tool, args, *, capture=False, gta=False):
+    name = tool.removeprefix("tools/").removesuffix(".py")
+    cmd = native_tools().get(name)
+    if not cmd:
+        sys.exit(f"Unknown c2scope tool {tool!r}. Run c2.py list.")
+    if len(cmd) == 1 and not os.path.isfile(cmd[0]):
+        sys.exit(f"Missing {cmd[0]}. Run cargo build --release --manifest-path {C2}/tools/c2rs/Cargo.toml")
+    env = dict(os.environ, C2_BUILD="16.00", GTA_EXE=EXE) if gta else None
+    cmd = [*cmd, *args]
     if capture:
-        return subprocess.run(cmd, cwd=C2, capture_output=True, text=True)
-    return subprocess.call(cmd, cwd=C2)
+        return subprocess.run(cmd, cwd=C2, capture_output=True, text=True, env=env)
+    return subprocess.call(cmd, cwd=C2, env=env)
+
+
+def c2run(tool, *args, capture=False):
+    return native(tool, args, capture=capture, gta=True)
+
+
+def bridge(*args):
+    required = "x87vals.py" if args[0] == "x87vals" else "c2solve.py"
+    if not (Path(C2) / "tools" / required).is_file():
+        sys.exit(f"Missing tools/{required} in {C2}. Set C2SCOPE to a checkout with this tool (see docs/c2.md).")
+    helper = os.path.join(M.ROOT, "tools", "c2bridge.py")
+    return subprocess.call(["uv", "run", "python", helper, *args], cwd=C2,
+                           env=dict(os.environ, C2_BUILD="16.00", GTA_EXE=EXE))
 
 
 def orig_s(addr, d):
     """The original's disassembly in c2scope's orig.s format (regmap compares against it)."""
     p = os.path.join(d, "orig.s")
-    if not os.path.exists(p):
+    stamp = Path(d, "orig.image")
+    image = f"{os.path.realpath(EXE)} {os.stat(EXE).st_mtime_ns}"
+    if not os.path.exists(p) or not stamp.exists() or stamp.read_text() != image:
         code = ("import sys; sys.path.insert(0,'tools'); import c2slots; "
                 f"open({p!r},'w').write(''.join('%x %s %s\\n'%i for i in c2slots.read_orig(None,{EXE!r},{addr:#x})))")
-        subprocess.check_call(["uv", "run", "python", "-c", code], cwd=C2)
+        subprocess.check_call(["uv", "run", "python", "-c", code], cwd=C2,
+                              env=dict(os.environ, C2_BUILD="16.00"))
+        stamp.write_text(image)
     return p
+
+
+def take(args, option):
+    """Consume a wrapper option without interpreting native positional arguments."""
+    for i, arg in enumerate(args):
+        if arg == option:
+            if i + 1 == len(args) or args[i+1].startswith("--"):
+                sys.exit(f"{option} needs a value")
+            del args[i]
+            return args.pop(i)
+        if arg.startswith(option + "="):
+            return args.pop(i).split("=", 1)[1]
+
+
+def paths(mode, args):
+    """Address commands run in c2scope. Keep user-supplied file paths relative to the caller."""
+    options = set("--asm --asm-vs --asm-save --asm-ours --orig-src --source --want-src --export "
+                  "--keep --from-keep --log --bundle --out -o --directives --write-directives "
+                  "--sites-file --batch --match --vs --regmap --json".split())
+    if mode == "fpp":
+        options.add("--diff")  # il --diff takes pass names
+    for i, arg in enumerate(args):
+        key, eq, value = arg.partition("=")
+        if key in options:
+            if not eq:
+                if i+1 == len(args) or args[i+1].startswith("--"):
+                    sys.exit(f"{key} needs a path")
+                value = args[i+1]
+            if value != "-":
+                args[i if eq else i+1] = (key + eq if eq else "") + os.path.abspath(value)
+
+
+def raw_at(addr, d, rest):
+    variant = take(rest, "--src") if rest and rest[0].split("=")[0] == "--src" else None
+    if not rest:
+        sys.exit("raw needs a tool name")
+    tool, args = rest[0], rest[1:]
+    values = {"@dir": d, "@exe": EXE, "@va": f"{addr:x}"}
+    for token, name in (("@regs", "rsnap.json"), ("@slots", "snap.json"),
+                        ("@scratch", "scratch.json"), ("@target", "scratch_target.json")):
+        values[token] = os.path.join(d, name)
+    if "@orig" in args:
+        values["@orig"] = orig_s(addr, d)
+    if {"@src", "@func", "@obj"}.intersection(args):
+        obj = os.path.join(d, "source.obj") if "@obj" in args else None
+        values["@src"], values["@func"] = resolve(addr, os.path.abspath(variant) if variant else None, obj)
+        values["@obj"] = obj
+    expanded = []
+    for arg in args:
+        expanded.extend(FLAGS if arg == "@flags" else [values.get(arg, arg)])
+    return native(tool, expanded, gta=True)
+
+
+def rasim(addr, variant, d, args):
+    if not args:
+        sys.exit("rasim needs a command. Run c2.py raw rasim for usage.")
+    command = args.pop(0)
+    given = take(args, "--snap")
+    fresh = "--fresh" in args
+    if fresh:
+        args.remove("--fresh")
+    if given and (fresh or variant):
+        sys.exit("--snap cannot be combined with --fresh or --src")
+    trace = "scratch" if command == "scratch" else "regs"
+    snap = os.path.abspath(given) if given else os.path.join(d, "scratch.json" if trace == "scratch" else "rsnap.json")
+    if not given and (fresh or variant or not os.path.isfile(snap)):
+        if trace == "scratch":
+            rc = scratch(addr, variant, d, ["--brief"])
+            if rc:
+                return rc
+        else:
+            src, fn = resolve(addr, variant)
+            result = c2run("c2trace", "regs", src, "--func", fn, "--export", snap,
+                           "--export-only", "--", *FLAGS, capture=True)
+            if result.returncode:
+                sys.exit(result.stdout[-2000:] + result.stderr[-2000:])
+    if not os.path.isfile(snap):
+        sys.exit(f"No {trace} snapshot at {snap}")
+    if command == "scratch" and "--target" in args:
+        i = args.index("--target")
+        if i+1 == len(args) or args[i+1].startswith("--"):
+            args.insert(i+1, os.path.splitext(snap)[0] + "_target.json")
+        else:
+            args[i+1] = os.path.abspath(args[i+1])
+    if command == "want" and (not args or args[0] == "@regmap"):
+        src, fn = resolve(addr, variant)
+        result = c2run("c2trace", "regmap", src, "--func", fn, "--asm-vs", orig_s(addr, d),
+                       "--asm-func", fn, "--all", "--", *FLAGS, capture=True)
+        if result.returncode:
+            sys.exit(result.stdout[-2000:] + result.stderr[-2000:])
+        path = Path(d, "regmap.txt")
+        path.write_text(result.stdout)
+        args[:1] = [str(path)]
+    elif command == "want":
+        args[0] = os.path.abspath(args[0])
+    if command == "scratch" and "--want" in args:
+        i = args.index("--want")
+        if i+1 == len(args):
+            sys.exit("--want requires a register map")
+        args[i+1] = os.path.abspath(args[i+1])
+    return c2run("rasim", command, snap, *args)
+
+
+def slot_search(addr, variant, d, args, img, solve):
+    """Always use a listing and snapshot from the same compile."""
+    snap = take(args, "--snap")
+    asm = take(args, "--asm")
+    if snap or asm:
+        if not (snap and asm) or variant:
+            sys.exit("Supply both --snap and --asm for replay, or --src for a fresh trace")
+        snap = os.path.abspath(snap)
+    else:
+        src, fn = resolve(addr, variant)
+        keep = os.path.join(d, "slot-search")
+        snap = os.path.join(keep, "snap.json")
+        asm = os.path.join(keep, Path(src).stem + ".asm")
+        result = c2run("c2trace", "slots", src, "--func", fn, "--export", snap, "--quiet",
+                       "--keep", keep, "--", *FLAGS, capture=True)
+        if result.returncode:
+            sys.exit(result.stdout[-2000:] + result.stderr[-2000:])
+    if solve:
+        return bridge("slots", snap, "--asm", asm, *img, *args)
+    return c2run("c2slots", "search", snap, "--asm", asm, *img, *args)
+
+
+SOURCE_TOOLS = {
+    "x87": "c2x87", "x87round": "x87round", "fpp": "c2fpp", "force": "c2force",
+    "sched": "c2sched", "schedwant": "schedwant", "trace": "c2trace", "scratch-trace": "c2scratch",
+    "inline": "symkeys", "solve": "c2solve", "il2c": "il2c",
+    **{name: name for name in "symkeys loadcse constregs icount feshape framefields lift judge "
+                              "helpersweep rwsweep regroles sulever realize effectmine".split()},
+}
+
+
+def source_command(mode, addr, d, src, fn, args, img):
+    tool = SOURCE_TOOLS[mode]
+    before, extra = [], []
+    compare = mode in ("force", "icount", "lift", "judge", "regroles", "helpersweep", "rwsweep", "solve", "effectmine")
+    if mode == "x87round":
+        extra = img
+    elif mode == "fpp" and "--at-orig" in args:
+        extra = ["--orig", f"{addr:x}", "--exe", EXE]
+    elif mode == "framefields" and "--orig-src" not in args:
+        extra = ["--orig", orig_s(addr, d)]
+    elif mode == "schedwant":
+        compare = not any(k in args for k in ("--want-src", "--want-lex"))
+    elif mode == "inline":
+        callee = take(args, "--callee")
+        result = c2run(tool, "events", src, "--func", fn, *args, "--", *FLAGS, capture=True)
+        if result.stderr:
+            sys.stderr.write(result.stderr)
+        if result.returncode:
+            sys.stdout.write(result.stdout)
+            return result.returncode
+        print(f"{fn} (symkeys inline events in compiler order)")
+        for line in result.stdout.splitlines():
+            if re.match(r"\s*\d+ (read inlinee|splice) .*\(call line ", line) and (not callee or callee in line):
+                print(line)
+        return 0
+    elif mode == "il2c":
+        before = ["emit"]
+    elif mode in ("solve", "symkeys", "realize", "effectmine"):
+        if not args:
+            sys.exit(f"{mode} needs a subcommand. See docs/c2.md")
+        sub = args.pop(0)
+        before = [sub]
+        if mode == "symkeys":
+            compare = sub in ("sites", "levers") and not any(k in args for k in ("--var", "--site", "--sites-file"))
+        elif mode == "realize":
+            compare = True
+            if sub in ("slots", "scratch"):
+                before = ["--from", sub]
+            elif sub == "auto":
+                before = ["--from-rasim", "auto"]
+            elif sub != "edit":
+                sys.exit("realize expects edit, slots, scratch or auto")
+    if compare and "--asm-vs" not in args:
+        extra += ["--asm-vs", orig_s(addr, d)]
+    if compare and mode in ("force", "icount", "regroles", "schedwant") and "--asm-func" not in args:
+        extra += ["--asm-func", fn]
+    if mode == "solve":
+        if sub not in ("sorts", "check") or (sub == "check" and "--edits" not in args):
+            sys.exit("solve expects sorts, slots or check --edits EDITS")
+        return bridge("sorts", sub, src, "--func", fn, *extra, *args, "--", *FLAGS)
+    return c2run(tool, *before, src, "--func", fn, *extra, *args, "--", *FLAGS)
 
 
 def one(addr, mode, rest):
     d = os.path.join(OUT, f"{addr:x}")
     os.makedirs(d, exist_ok=True)
     img = ["--image", EXE, "--va", f"{addr:x}"]
+    if mode == "raw":
+        return raw_at(addr, d, rest)
+    if mode.startswith("c2") and mode[2:] in SOURCE_TOOLS:
+        mode = mode[2:]
     if mode == "what":
-        snap = os.path.join(d, "snap.json")
-        if "--snap" in rest:
-            i = rest.index("--snap")
-            snap = os.path.abspath(rest[i + 1])
-            del rest[i:i + 2]
-        return c2run("c2slots.py", "what", snap, *rest)
-    variant = None
-    if mode in ("slots", "want", "regs", "il", "colours", "slotdiff", "reg-blame", "lod-why", "layout", "use-audit", "pas-why") and "--src" in rest:
-        i = rest.index("--src")
-        if i + 1 == len(rest) or rest[i + 1].startswith("--"):
-            sys.exit("--src requires a source file")
-        variant = os.path.abspath(rest[i + 1])
-        del rest[i:i + 2]
+        snap = take(rest, "--snap") or os.path.join(d, "snap.json")
+        return c2run("c2slots.py", "what", os.path.abspath(snap), *rest)
+    variant = take(rest, "--src")
+    if variant:
+        variant = os.path.abspath(variant)
+    if mode == "rasim":
+        return rasim(addr, variant, d, rest)
+    if mode == "slot-orig":
+        return c2run("c2slots", "orig", *img, *rest)
+    paths(mode, rest)
+    if mode == "slot-search" or (mode == "solve" and rest[:1] == ["slots"]):
+        return slot_search(addr, variant, d, rest[1:] if mode == "solve" else rest, img, mode == "solve")
+    if mode == "x87round" and "--orig-only" in rest:
+        return c2run("x87round", *img, *rest)
+    if mode == "x87vals":
+        if "--ours" in rest or variant:
+            if "--ours" in rest:
+                rest.remove("--ours")
+            obj = os.path.join(d, "source.obj")
+            _, fn = resolve(addr, variant, obj)
+            return bridge("x87vals", obj, "--func", fn, *rest)
+        return bridge("x87vals", orig_s(addr, d), *rest)
+    if mode == "scratch":
+        return scratch(addr, variant, d, rest)
+    if mode not in SOURCE_TOOLS and mode not in (
+            "il", "slots", "want", "regmap", "colours", "layout", "pas-why", "use-audit",
+            "lod-why", "reg-blame", "slotdiff", "slotscore", "regs"):
+        sys.exit(f"Unknown address command {mode!r}. Run c2.py --help or use raw TOOL.")
     src, fn = resolve(addr, variant)
+    if mode in SOURCE_TOOLS:
+        return source_command(mode, addr, d, src, fn, rest, img)
     if mode == "il":
         return c2run("c2trace.py", "il", src, "--func", fn, *rest, "--", *FLAGS)
     if mode == "slots":
@@ -202,7 +463,7 @@ def colours(addr, src, fn, img, d, rest):
 
 def slotdiff(addr, src, fn, img, d, rest):
     """Per stack colour: the original's references to its range, ours, c2's use count (what stackpack sorted by)."""
-    import collections, json
+    import collections, json, stackmap as SM
     snap = os.path.join(d, "snap.json")
     r = c2run("c2trace.py", "slots", src, "--func", fn, *img, "--export", snap, "--quiet", "--", *FLAGS, capture=True)
     if r.returncode or not os.path.exists(snap):
@@ -378,7 +639,7 @@ def slotscore(addr, fn, rest):
 
 def classify(orig, ours):
     """Counts of aligned instruction pairs: identical, stack offset only, other operand; plus unaligned."""
-    import difflib
+    import difflib, stackmap as SM
     raw = lambda s: re.sub(r"0x[0-9a-f]{5,}", "A", re.sub(r"^(j\w+|call|loop\w*)\s+0x[0-9a-f]+$", r"\1 T", s))
     sm = difflib.SequenceMatcher(None, [i.split()[0] for _, i in orig], [i.split()[0] for _, i in ours],
                                  autojunk=False)
@@ -399,6 +660,7 @@ def classify(orig, ours):
 
 
 def scan(args):
+    import stackmap as SM
     lo = float(args[args.index("--min") + 1]) if "--min" in args else 90.0
     limit = int(args[args.index("--limit") + 1]) if "--limit" in args else 0
     exe = open(EXE, "rb").read()
@@ -439,16 +701,70 @@ def scan(args):
     print(f"-> {os.path.relpath(os.path.join(OUT, 'scan.tsv'), M.ROOT)}  (then: tools/c2.py <addr> slots --search / regmap)")
 
 
+def scratch(addr, variant, d, rest):
+    """Rank changes in compiler pick order. Each replay includes the previous edits."""
+    import argparse
+    import scratchsearch
+    parser = argparse.ArgumentParser(description=scratch.__doc__)
+    parser.add_argument("--steps", type=int, default=0, help="maximum cumulative edits")
+    parser.add_argument("--brief", action="store_true")
+    parser.add_argument("--replay", action="store_true", help="reuse the last scratch trace without compiling")
+    parser.add_argument("--beam", type=int, default=1, help="states retained at each depth (1 = greedy)")
+    parser.add_argument("--anneal", type=int, default=0, help="refinement iterations after beam search")
+    parser.add_argument("--seed", type=int, default=1)
+    parser.add_argument("--keep-known", action="store_true", help="never drop a pick with a known target")
+    args = parser.parse_args(rest)
+    if args.steps < 0 or args.anneal < 0 or args.beam < 1:
+        parser.error("require --steps >= 0, --anneal >= 0 and --beam >= 1")
+    if not args.steps and (args.replay or args.anneal or args.beam > 1 or args.keep_known):
+        parser.error("search requires --steps N with N > 0")
+    snap = os.path.join(d, "scratch.json")
+    target = os.path.join(d, "scratch_target.json")
+    if args.replay:
+        if variant:
+            parser.error("--replay cannot be combined with --src")
+    else:
+        src, fn = resolve(addr, variant)
+        if os.path.exists(target):
+            os.remove(target)  # Never replay a previous compile if alignment failed.
+        rc = c2run("c2scratch.py", src, "--func", fn, "--phase", orig_s(addr, d), "--by", "block",
+                   "--export", snap, "--keep", d, *(["--brief"] if args.brief else []), "--", *FLAGS)
+        if rc or not args.steps:
+            return rc
+    if not all(map(os.path.isfile, (snap, target))):
+        parser.error("missing scratch trace or target; run scratch without --replay first")
+    rasim = os.path.join(C2, "tools", "c2rs", "target", "release", "rasim")
+    try:
+        scratchsearch.run(rasim, snap, target, args)
+    except ValueError as exc:
+        sys.exit(str(exc))
+    return 0
+
+
 def main():
     a = sys.argv[1:]
-    if not a:
-        sys.exit(__doc__)
+    if not a or a[0] in ("-h", "--help"):
+        print(__doc__)
+        return 0
+    if a[0] == "list":
+        print(f"Native tools in {C2} (c2.py raw TOOL ...)")
+        for name, cmd in sorted(native_tools().items()):
+            print(name + (" (unbuilt)" if len(cmd) == 1 and not os.path.isfile(cmd[0]) else ""))
+        return 0
+    if a[0] == "raw":
+        if len(a) < 2:
+            sys.exit("raw needs a tool name. Run c2.py list.")
+        return native(a[1], a[2:])
     if a[0] == "scan":
         return scan(a[1:])
     if len(a) < 2:
         sys.exit(__doc__)
-    sys.exit(one(int(a[0], 16), a[1], a[2:]))
+    try:
+        addr = int(a[0], 16)
+    except ValueError:
+        sys.exit(f"Expected a hexadecimal address, got {a[0]!r}. Run c2.py --help.")
+    return one(addr, a[1], a[2:])
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
