@@ -83,6 +83,9 @@ public:
     void ClearAimFlag();                                                                                      // 0x5fafd0 clears flag 0x10 (sets 0x20) (gta-reversed, by behaviour)
     void ClearLookFlag();                                                                                      // 0x5fd600 clears flag 4 (sets 8) with a timer (gta-reversed, by behaviour)
     CWeapon& GetActiveWeapon() { return m_weapons[m_currentWeaponSlot]; }
+    // Accessor names from the Android TaskPlayer source.
+    CPlayerPedData* GetPlayerData() const { return m_playerData; }
+    CEntity* GetWeaponLockOnTarget() const { return m_pTargetedObject; }
     bool IsPedInControl();                                                                                      // 0x5ff670 (gta-reversed, by behaviour)
     void HandleHitByVehicle(CEntity* by, float impulse, bool blend);                                         // 0x60c060 (hit by a vehicle, from 0x55c9d0) (name from behaviour)
     void Func_5fbed0();                                                                                      // 0x5fbed0
@@ -272,7 +275,7 @@ public:
     int m_nDelayedWeaponAmmo; // +0x714 the pending weapon's ammo (SetPendingWeapon 0x604eb0 stores it, GivePendingWeapon 0x604e10 gives it) (gta-reversed, by use)
     char m_currentWeaponSlot; // +0x718
     char m_nWeaponShootingRate;           // +0x719 0x28 in the ctor (gta-reversed, by use)
-    char m_nWeaponAccuracy;           // +0x71a 0x3c in the ctor
+    unsigned char m_nWeaponAccuracy;  // +0x71a 0x3c in the ctor. Unsigned: 0x6b2610 masks with 0xfb as an unsigned byte (see matching-patterns.md)
     char pad_71b;
     CEntity* m_pTargetedObject;           // +0x71c the lock-on target (gta-reversed m_pTargetedObject; registered reference, CleanUpOldReference'd)
     CVector m_lastMeleeStrikePos;            // +0x720 where the last melee strike was tested (0x6442c0)

@@ -553,7 +553,7 @@
 006ae120 006b2336     82  wip   Tasks/TaskTypes/TaskComplexPartner.cpp  (74 annotated; PartnerDeal lifecycle reconstructed; BeInCouple now a real class: ctor 0x6afbb0, slot 8, ??_G) CTaskComplexBeInCouple,CTaskComplexChat,CTaskComplexPartner,CTaskComplexPartnerChat,CTaskComplexPartnerDeal,CTaskComplexPartnerGreet,CTaskComplexPartnerShove,CTaskComplexWaitForPed,CTaskComplexWalkAlongsidePed
 006b2336 006b23a0      1  ?     WeaponInfo
 006b23a0 006b260a      3  wip   Tasks/TaskTypes/TaskSimplePlayerOnFoot.cpp  (1 annotated) CTaskSimplePlayerOnFoot
-006b260a 006b5690      7  wip   Tasks/TaskTypes/TaskSimplePlayerOnFoot.cpp  7 annotated; boundary unproven; fight controller 0x6b4150 behavior repaired, still unmatched
+006b260a 006b5690      7  wip   Tasks/TaskTypes/TaskSimplePlayerOnFoot.cpp  7 annotated; boundary unproven; fight controller 0x6b4150 behavior repaired, still unmatched; 0x6b2610 MATCH (heavy weapon check after the button chain; CPed::m_nWeaponAccuracy unsigned)
 006b5690 006b876a     17  wip   Tasks/TaskTypes/TaskSimpleSwim.cpp  (1 annotated) CTaskSimpleSwim
 006b876a 006bd391     48  wip   Tasks/TaskTypes/PoliceTasks.cpp  (unproven, theme: police and criminal tasks; 0x6b8790/0x6b87c0 CPed accessors merged in from Tasks/TaskTypes/PoliceTasks.cpp; 6 annotated; 0x6badf0, 0x6bb6b0 drafts: compile, unmatched ~16%) CTaskComplexArrestPed,CTaskComplexCopInCar,CTaskComplexKillCriminal,CTaskComplexPolicePursuit,CTaskSimpleArrestPed
 006b8f40 006b8f70      1  wip   Tasks/TaskTypes/PursuitCopRemoval.cpp  remove a cop from the player's pursuit (0x6b8f40); called from 0x6b8f70 in PoliceTasks.cpp; split out by the inlining trial (unproven boundary)
