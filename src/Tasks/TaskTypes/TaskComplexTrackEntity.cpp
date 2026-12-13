@@ -36,9 +36,10 @@ CTaskComplexTrackEntity::~CTaskComplexTrackEntity() {
 
 // 0x68c190 target: ??_GCTaskComplexTrackEntity@@UAEPAXI@Z
 // 0x687c30
-bool CTaskComplexTrackEntity::MakeAbortable(CPed* arg0, int arg1, CEvent* arg2) {
-    // The original instruction stream and referenced addresses are the same at 0x6af7b0.
-    return ((CTaskComplexWalkAlongsidePed*)this)->CTaskComplexWalkAlongsidePed::MakeAbortable(arg0, arg1, arg2);
+bool CTaskComplexTrackEntity::MakeAbortable(CPed* p, int priority, CEvent* ev) {
+    if (m_pSubTask->MakeAbortable(p, priority, ev))
+        return true;
+    return false;
 }
 
 // 0x687c60

@@ -781,22 +781,10 @@ void CTaskManager::SetTaskSecondary(CTask* t, int slot) {
 // gta-reversed ClearTaskEventResponse: the temp event response (+4), else the non-temp one (+8)
 // 0x6ade20
 void CTaskManager::ClearTaskEventResponse() {
-    if (primary[1] == 0) {
-        if (primary[2] != 0) {
-            CTask* t = primary[2];
-            if (t) {
-                delete t;
-                primary[2] = 0;
-            }
-        }
-    } else {
-        CTask* t = primary[1];
-        if (t) {
-            delete t;
-            primary[1] = 0;
-        }
-        return;
-    }
+    if (primary[1])
+        SetTask(NULL, 1, false);
+    else if (primary[2])
+        SetTask(NULL, 2, false);
 }
 
 // the finished simple task s: its parent moves on to the next sub task

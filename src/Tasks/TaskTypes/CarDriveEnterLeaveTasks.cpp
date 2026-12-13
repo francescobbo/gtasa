@@ -774,11 +774,15 @@ CTaskComplexLeaveCarAsPassengerWait::CTaskComplexLeaveCarAsPassengerWait(CVehicl
 
 // 0x65ed20
 CPed* CTaskComplexLeaveCarAsPassengerWait::GetNextPassengerToLeave() {
-    CVehicle* veh = field_c;
-    for (int i = 0; i < veh->m_nMaxPassengers; i++)
-        if (veh->m_passengers[i])
-            return veh->m_passengers[i];
-    return 0;
+    CPed* pFirstPassenger = 0;
+    int n = field_c->m_nMaxPassengers;
+    for (int i = 0; i < n; i++) {
+        if (field_c->m_passengers[i]) {
+            pFirstPassenger = field_c->m_passengers[i];
+            break;
+        }
+    }
+    return pFirstPassenger;
 }
 
 // 0x65ed60

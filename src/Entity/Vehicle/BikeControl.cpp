@@ -298,7 +298,7 @@ void CBike::GetComponentWorldPosition(int a0, CVector* out) {
 }
 
 // 0x6e4140
-bool CBike::IsComponentPresent(int a0) { return m_aBikeNodes[a0] != 0; }
+bool CBike::IsComponentPresent(int component) { return (bool)m_aBikeNodes[component]; }
 
 // 0x6e5810
 void CBike::Fix() {
@@ -2137,25 +2137,12 @@ RwFrame* BikeClumpNodes(RwObject* clump, RwFrame** nodes); // 0x4cf4a0
 // Field offsets follow the original object layout.
 
 // 0x6e71a0
-void CBike::SetModelIndex(int param_2) {
-    CBike* param_1 = this;
-    CVehicle::SetModelIndex(param_2);
-    this->m_aBikeNodes[0] = 0;
-    this->m_aBikeNodes[1] = 0;
-    this->m_aBikeNodes[2] = 0;
-    this->m_aBikeNodes[3] = 0;
-    this->m_aBikeNodes[4] = 0;
-    this->m_aBikeNodes[5] = 0;
-    this->m_aBikeNodes[6] = 0;
-    this->m_aBikeNodes[7] = 0;
-    this->m_aBikeNodes[8] = 0;
-    this->m_aBikeNodes[9] = 0;
-    BikeClumpNodes(this->m_rwObject, this->m_aBikeNodes);
-    return;
+void CBike::SetModelIndex(int index) {
+    CVehicle::SetModelIndex(index);
+    for (int i = 0; i < 10; i++)
+        m_aBikeNodes[i] = NULL;
+    BikeClumpNodes(m_rwObject, m_aBikeNodes);
 }
-
-
-// Field offsets follow the original object layout.
 
 // 0x6e4f10
 bool CBike::SetUpWheelColModel(CColModel* colModel) {

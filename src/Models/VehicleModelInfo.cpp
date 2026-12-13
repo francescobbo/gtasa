@@ -608,10 +608,10 @@ void CVehicleModelInfo::ChooseVehicleColour(char* c1, char* c2, char* c3, char* 
 // one of four remap txd slots (+0x2fa) of a vehicle model
 // 0x4d29b0
 void CVehicleModelInfo::AddRemap(short txd) {
-    short* r = m_anRemapTxds;
-    int i;
-    for (i = 0; r[i] != -1 && i < 4; i++);
-    r[i] = txd;
+    int i = 0;
+    while (m_anRemapTxds[i] != -1 && i < 4)
+        i++;
+    m_anRemapTxds[i] = txd;
 }
 
 // adds a wheel model to an upgrade class

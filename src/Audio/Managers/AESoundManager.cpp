@@ -125,13 +125,10 @@ int CAESoundManager::AreSoundsOfThisEventPlayingForThisEntityAndPhysical(short e
 
 // 0x4fb4d0
 short CAESoundManager::GetVirtualChannelForPhysicalChannel(short channel) {
-    // sign test on the 16-bit subtraction (js right after sub ax); the value is recomputed for the index
-    if ((short)(channel - m_nAudioHardwareHandle) < 0)
-        return -1;
-    int i = (short)(channel - m_nAudioHardwareHandle);
-    if (i >= m_nNumAllocatedPhysicalChannels)
-        return -1;
-    return m_pPhysicallyPlayingSoundList[i].m_nSoundIndex;
+    channel -= m_nAudioHardwareHandle;
+    if (channel >= 0 && channel < m_nNumAllocatedPhysicalChannels)
+        return m_pPhysicallyPlayingSoundList[channel].m_nSoundIndex;
+    return -1;
 }
 
 // 0x4fb9b0

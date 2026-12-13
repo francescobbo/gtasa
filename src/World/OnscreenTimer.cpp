@@ -446,10 +446,11 @@ void COnscreenTimer::ClearCounter(int var) {
 
 // 0x450740
 void COnscreenTimer::SetCounterFlashWhenFirstDisplayed(int var, char value) {
-    COnscreenCounterEntry* c = &m_aCounters[0];
-    for (int n = 4; n; --n, c++)
-        if (c->m_nVarId == var)
-            c->m_bFlashWhenFirstDisplayed = value;
+    unsigned short loop;
+    for (loop = 0; loop < 4; loop++) {
+        if (m_aCounters[loop].m_nVarId == var)
+            m_aCounters[loop].m_bFlashWhenFirstDisplayed = value;
+    }
 }
 
 // 0x450770
@@ -463,8 +464,9 @@ void COnscreenTimer::SetClockBeepCountdownSecs(int var, int value) {
 
 // 0x4507a0
 void COnscreenTimer::SetCounterColourID(int var, char value) {
-    COnscreenCounterEntry* c = &m_aCounters[0];
-    for (int n = 4; n; --n, c++)
-        if (c->m_nVarId == var)
-            c->m_nColourId = value;
+    unsigned short loop;
+    for (loop = 0; loop < 4; loop++) {
+        if (m_aCounters[loop].m_nVarId == var)
+            m_aCounters[loop].SetColourID(value);
+    }
 }

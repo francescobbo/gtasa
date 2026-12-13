@@ -98,7 +98,8 @@ CTaskComplexFacial::CTaskComplexFacial() {
     m_RequestA = -1;
     m_RequestB = -1;
     field_c = (int)((float)((rand() & 0xffff) * 3.0517578125e-05) * 100.0) > 70;
-    *(short*)&field_d = 0;
+    field_d = 0;
+    field_e = 0;
 }
 
 // 0x6bef40
@@ -1300,19 +1301,14 @@ void CTaskSimpleDuck::Func_6c07f0(unsigned char param_2, char param_3) {
 
 // 0x6c0820
 unsigned char CTaskSimpleDuck::SetControlType(char param_2) {
-    unsigned int uVar1;
-
-    if ((this->field_18[0] == '\0') && (this->field_18[1] == '\0')) {
-        if (param_2 == '\x04') {
-            this->m_LengthOfDuck = 0;
-        }
-        uVar1 = gTimeMs;
-        this->m_DuckControlType = param_2;
-        this->m_StartTime = uVar1;
-        this->field_18[3] = 1; // +0x1b
-        return 1;
-    }
-    return 0;
+    if (this->field_18[0] != '\0' || this->field_18[1] != '\0')
+        return 0;
+    if (param_2 == '\x04')
+        this->m_LengthOfDuck = 0;
+    this->m_StartTime = gTimeMs;
+    this->m_DuckControlType = param_2;
+    this->field_18[3] = 1;
+    return 1;
 }
 
 

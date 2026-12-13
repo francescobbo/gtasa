@@ -52,7 +52,7 @@ public:
     void CalcExitPts();                                                                                                                                      // 0x5a7a40
     // methods the units 0x5a6240 / 0x5a74b0 wrote as per-unit views (ecx = the interior at every call site)
     FurnitureItem* GetFurnitureEntity(CEntity* e);                                                                                                                      // 0x5a6830 the list node (m_list) whose +8 is e, or 0
-    unsigned char GetTileStatus(int x, int y);                                                                                                                 // 0x5a6d90 the tile (1 outside the grid)
+    int GetTileStatus(int x, int y);                                                                                                                 // 0x5a6d90 the tile (1 outside the grid)
     int GetNumEmptyTiles(int x, int y, int dir, int run);                                                                                                         // 0x5a6de0 free steps in a direction
     void Func_5a6f00(int param_2, int param_3, int param_4);                                                                                                 // 0x5a6f00
     void SetTilesStatus(int x, int y, int w, int h, int v, char flag);                                                                                          // 0x5a6ba0 fills a rectangle of tiles

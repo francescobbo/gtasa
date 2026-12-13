@@ -11,7 +11,14 @@
 
 
 // 0x65e410
-int CTaskComplexEnterCar::ComputeTargetDoorOppositeToFlag() { return flag_10_0 && m_TargetDoor == 8 ? 10 : 0; }
+int CTaskComplexEnterCar::ComputeTargetDoorOppositeToFlag() {
+    int iTargetDoorOppositeToFlag = 0;
+    if (flag_10_0) {
+        if (m_TargetDoor == 8)
+            iTargetDoorOppositeToFlag = 10;
+    }
+    return iTargetDoorOppositeToFlag;
+}
 
 // 0x65e430
 void CTaskComplexEnterCar::SetVehicleFlags(CPed* ped) {

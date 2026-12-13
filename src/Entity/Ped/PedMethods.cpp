@@ -227,17 +227,16 @@ RpAtomic* AtomicRemoveAnimFromSkin(RpAtomic* a, void* d);                       
 // destroys the clump at +0x4fc (model ref dropped, skin anims removed) and clears the byte at *+0x500
 // 0x5fb220
 bool CPed::CanBeDeleted() {
-    unsigned int created = (unsigned char)m_createdBy;
-    if (--created == 0)
-        goto return_true;
-    if (--created == 0)
-        goto return_false;
-    if (--created != 0)
-        goto return_true;
-return_false:
-    return false;
-return_true:
-    return true;
+    switch ((unsigned char)m_createdBy) {
+    case 1:
+        return true;
+    case 2:
+        return false;
+    case 3:
+        return false;
+    default:
+        return true;
+    }
 }
 
 // 0x5fb240

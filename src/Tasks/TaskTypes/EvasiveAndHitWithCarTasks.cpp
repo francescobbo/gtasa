@@ -171,14 +171,16 @@ CTask* CTaskComplexEvasiveStep::CreateSubTask(int type) {
 
 // 0x6799f0
 CTask* CTaskComplexEvasiveStep::CreateNextSubTask(CPed* p) {
-    CTask* r = 0;
+    CTask* pNextSubTask = NULL;
     switch (m_pSubTask->GetTaskType()) {
-        case 501:
-            return 0;
-        case 902:
-            return CreateSubTask(501);
+    case 501:
+        pNextSubTask = NULL;
+        break;
+    case 902:
+        pNextSubTask = CreateSubTask(501);
+        break;
     }
-    return r;
+    return pNextSubTask;
 }
 
 // 0x679a30
@@ -943,15 +945,17 @@ CTask* CTaskComplexEvasiveCower::CreateSubTask(int type) {
 }
 
 // 0x67bda0
-CTask* CTaskComplexEvasiveCower::CreateNextSubTask(CPed*) {
+CTask* CTaskComplexEvasiveCower::CreateNextSubTask(CPed* p) {
+    CTask* pNextSubTask = NULL;
     switch (m_pSubTask->GetTaskType()) {
-        case 0x19c:
-            return 0;
-        case 0x386:
-            return CreateSubTask(0x19c);
-        default:
-            return 0;
+    case 0x19c:
+        pNextSubTask = NULL;
+        break;
+    case 0x386:
+        pNextSubTask = CreateSubTask(0x19c);
+        break;
     }
+    return pNextSubTask;
 }
 
 // 0x67bde0
@@ -1323,9 +1327,16 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(CPed* p) {
 
 // 0x67d9b0
 CTask* CTaskComplexWalkRoundCar::CreateNextSubTask(CPed* p) {
-    if (m_pSubTask->GetTaskType() == 0x386)
-        return FollowRoute(p);
-    return 0;
+    CTask* pNextSubTask = NULL;
+    switch (m_pSubTask->GetTaskType()) {
+    case 0x386:
+        pNextSubTask = FollowRoute(p);
+        break;
+    case 0x389:
+        pNextSubTask = NULL;
+        break;
+    }
+    return pNextSubTask;
 }
 
 static void AppendUprightWaypoint_67d(CPointRoute* route, const CVector& point) {

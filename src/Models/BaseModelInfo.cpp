@@ -94,14 +94,14 @@ int CBaseModelInfo::GetAnimFileIndex() { return -1; }
 // CBaseModelInfo init: no txd, col model or 2d effects, lod distance 2000 (fields by offset)
 // 0x4ceaf0 target: ?Init@CBaseModelInfo@@UAEXXZ
 void CBaseModelInfo::Init() {
-    m_fDrawDistance = 2000.0f;
-    m_nTxdIndex = -1;
     m_nRefCount = 0;
+    m_nTxdIndex = -1;
     m_pColModel = 0;
     m_n2dEffectIndex = -1;
     m_n2dfxCount = 0;
-    m_pRwObject = 0;
     m_nObjectInfoIndex = -1;
+    m_fDrawDistance = 2000.0f;
+    m_pRwObject = 0;
     m_nFlags = 0xc0;
 }
 

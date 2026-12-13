@@ -24,15 +24,9 @@ CTaskSimpleTired::CTaskSimpleTired(int time) {
 }
 
 // 0x653090
-bool CTaskSimpleTired::MakeAbortable(CPed* ped, int b, CEvent* ev) {
-    if (m_TiredAnim != 0) {
-        CAnimBlendAssociation* pvVar1 = m_TiredAnim;
-        CAnimBlendAssociation* pvVar2 = GetAssociation(ped->m_rwObject, 10);
-        if (pvVar1 == pvVar2) {
-            pvVar1->blendDelta = -4.0f;
-        }
-        return true;
-    }
+bool CTaskSimpleTired::MakeAbortable(CPed* ped, int priority, CEvent* ev) {
+    if (m_TiredAnim && m_TiredAnim == GetAssociation(ped->m_rwObject, 10))
+        m_TiredAnim->blendDelta = -4.0f;
     return true;
 }
 

@@ -430,14 +430,14 @@ bool CAutomobile::IsRoomForPedToLeaveCar(int a0, int a1) { return true; }
 
 // doors 2 and 3 swung shut over 500 ms after the time at +0x870 (+0x874: close them at once)
 // 0x6d15e0
-void CAutomobile::SetBusDoorTimer(int a0, char a1) {
-    if ((unsigned)a0 < 1000)
-        a0 = 1000;
-    unsigned t = gTimeMs;
-    if (a1)
-        t -= 500;
-    m_nBusDoorTimerStart = t;
-    m_nBusDoorTimerEnd = t + a0;
+void CAutomobile::SetBusDoorTimer(int time, char status) {
+    if ((unsigned)time < 1000)
+        time = 1000;
+    if (status == 0)
+        m_nBusDoorTimerStart = gTimeMs;
+    else
+        m_nBusDoorTimerStart = gTimeMs - 500;
+    m_nBusDoorTimerEnd = m_nBusDoorTimerStart + time;
 }
 
 // 0x6d1620

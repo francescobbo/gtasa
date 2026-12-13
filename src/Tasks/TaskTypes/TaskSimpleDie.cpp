@@ -273,10 +273,14 @@ bool CTaskSimpleSetKindaStayInSamePlace::ProcessPed(CPed* p) {
 
 // 0x651b00
 CTask* CTaskComplexBeStill::CreateNextSubTask(CPed* p) {
-    CTask* sub = m_pSubTask;
-    int type = sub->GetTaskType();
-    if (type != 203 && type != 709) return 0;
-    return CreateFirstSubTask(p);
+    CTask* r = 0;
+    switch (m_pSubTask->GetTaskType()) {
+    case 203:  // CTaskSimpleStandStill
+    case 709:  // CTaskSimpleCarDrive
+        r = CreateFirstSubTask(p);
+        break;
+    }
+    return r;
 }
 
 // 0x651b40

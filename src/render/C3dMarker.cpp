@@ -644,9 +644,12 @@ void DirectionArrowsDraw_74d5a0(); // 0x74d5a0
 void C3dMarker::DeleteMarkerObject() {
     id = 0;
     startTime = 0;
-    *(unsigned*)&type = 0x101;
-    RwFrame* frame = atomic->parent;
-    RpAtomicDestroy(atomic);
+    type = 0x101;
+    placed = false;
+    m_IsActive = false;
+    RpAtomic* a = atomic;
+    RwFrame* frame = a->parent;
+    RpAtomicDestroy(a);
     RwFrameDestroy(frame);
     atomic = 0;
 }

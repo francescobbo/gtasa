@@ -171,17 +171,9 @@ bool InteriorManager_c::IsGroupActive(int id) {
 
 // 0x5ae220
 bool InteriorManager_c::HasInteriorHadStealDataSetup(Interior_c* p) {
-    int* ids = field_42a8;
-    int n = this->m_InteriorCount;
-    int id = p->field_8;
-    unsigned i = 0;
-    if (n > 0) {
-        do {
-            if (*ids == id)
-                return true;
-            i++;
-            ids++;
-        } while ((int)i < n);
+    for (int i = 0; i < m_InteriorCount; i++) {
+        if (field_42a8[i] == p->field_8)
+            return true;
     }
     return false;
 }

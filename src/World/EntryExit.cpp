@@ -667,7 +667,5 @@ bool CEventLeaderEntryExit::TakesPriorityOver(CEvent* other) { return true; }
 
 // 0x4b9d90
 bool CEventLeaderEntryExit::AffectsPedGroup(CPedGroup* group) {
-    if (field_c && group->membership.GetLeader() == field_c)
-        return true;
-    return false;
+    return field_c && group->membership.GetLeader() == field_c;
 }

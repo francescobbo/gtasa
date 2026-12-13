@@ -47,19 +47,19 @@ struct CAESound {
     float GetHeadroom();                         // 0x4fae30
     short GetBankSlot();                         // 0x4fae60
     void UpdateFrequencyIfNoVariance();          // 0x4fb230
-    int IsUncancellable();                       // 0x4fafd0
+    short IsUncancellable();                       // 0x4fafd0
     int IsFrontEnd();                            // 0x4fafe0
-    int GetRequestUpdates();                     // 0x4faff0
-    int IsUnpausable();                          // 0x4fb000
-    int GetPlayPhysically();                     // 0x4fb010
-    int GetPlayTimeIsPercentage();               // 0x4fb020
-    int IsMusicMastered();                       // 0x4fb030
-    int IsLifespanTiedToPhysicalEntity();        // 0x4fb040
-    int IsUnduckable();                          // 0x4fb050
-    int IsIncompressible();                      // 0x4fb070
-    int GetRolledOff();                          // 0x4fb090
-    int GetSmoothDucking();                      // 0x4fb0b0
-    int IsForcedFront();                         // 0x4fb0d0
+    short GetRequestUpdates();                     // 0x4faff0
+    short IsUnpausable();                          // 0x4fb000
+    short GetPlayPhysically();                     // 0x4fb010
+    short GetPlayTimeIsPercentage();               // 0x4fb020
+    short IsMusicMastered();                       // 0x4fb030
+    short IsLifespanTiedToPhysicalEntity();        // 0x4fb040
+    short IsUnduckable();                          // 0x4fb050
+    short IsIncompressible();                      // 0x4fb070
+    short GetRolledOff();                          // 0x4fb090
+    short GetSmoothDucking();                      // 0x4fb0b0
+    short IsForcedFront();                         // 0x4fb0d0
     void SetRollOffFactor(float factor) { m_RollOffFactor = factor; } // inline copy at 0x4e9a60
     void SetDoppler(float factor);               // 0x5004c0
     void SetSpeedVariance(float variance) { m_SpeedVariance = variance; } // inline copy at 0x4e7a40

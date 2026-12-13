@@ -138,10 +138,10 @@ void CAESound::StopSound() {
 }
 
 // 0x4fafd0
-int CAESound::IsUncancellable() {
-    int r = 1;
-    if (!(m_Flags & 0x2)) r = 0;
-    return r;
+short CAESound::IsUncancellable() {
+    if (m_Flags & 0x2)
+        return 1;
+    return 0;
 }
 
 // 0x4fafe0
@@ -152,80 +152,80 @@ int CAESound::IsFrontEnd() {
 }
 
 // 0x4faff0
-int CAESound::GetRequestUpdates() {
-    int r = 1;
-    if (!(m_Flags & 0x4)) r = 0;
-    return r;
+short CAESound::GetRequestUpdates() {
+    if (m_Flags & 0x4)
+        return 1;
+    return 0;
 }
 
 // 0x4fb000
-int CAESound::IsUnpausable() {
-    int r = 1;
-    if (!(m_Flags & 0x10)) r = 0;
-    return r;
+short CAESound::IsUnpausable() {
+    if (m_Flags & 0x10)
+        return 1;
+    return 0;
 }
 
 // 0x4fb010
-int CAESound::GetPlayPhysically() {
-    int r = 1;
-    if (!(m_Flags & 0x8)) r = 0;
-    return r;
+short CAESound::GetPlayPhysically() {
+    if (m_Flags & 0x8)
+        return 1;
+    return 0;
 }
 
 // 0x4fb020
-int CAESound::GetPlayTimeIsPercentage() {
-    int r = 1;
-    if (!(m_Flags & 0x20)) r = 0;
-    return r;
+short CAESound::GetPlayTimeIsPercentage() {
+    if (m_Flags & 0x20)
+        return 1;
+    return 0;
 }
 
 // 0x4fb030
-int CAESound::IsMusicMastered() {
-    int r = 1;
-    if (!(m_Flags & 0x40)) r = 0;
-    return r;
+short CAESound::IsMusicMastered() {
+    if (m_Flags & 0x40)
+        return 1;
+    return 0;
 }
 
 // 0x4fb040
-int CAESound::IsLifespanTiedToPhysicalEntity() {
-    int r = 1;
-    if (!(m_Flags & 0x80)) r = 0;
-    return r;
+short CAESound::IsLifespanTiedToPhysicalEntity() {
+    if (m_Flags & 0x80)
+        return 1;
+    return 0;
 }
 
 // 0x4fb050
-int CAESound::IsUnduckable() {
-    int r = 1;
-    if (!(m_Flags & 0x100)) r = 0;
-    return r;
+short CAESound::IsUnduckable() {
+    if (m_Flags & 0x100)
+        return 1;
+    return 0;
 }
 
 // 0x4fb070
-int CAESound::IsIncompressible() {
-    int r = 1;
-    if (!(m_Flags & 0x200)) r = 0;
-    return r;
+short CAESound::IsIncompressible() {
+    if (m_Flags & 0x200)
+        return 1;
+    return 0;
 }
 
 // 0x4fb090
-int CAESound::GetRolledOff() {
-    int r = 1;
-    if (!(m_Flags & 0x400)) r = 0;
-    return r;
+short CAESound::GetRolledOff() {
+    if (m_Flags & 0x400)
+        return 1;
+    return 0;
 }
 
 // 0x4fb0b0
-int CAESound::GetSmoothDucking() {
-    int r = 1;
-    if (!(m_Flags & 0x800)) r = 0;
-    return r;
+short CAESound::GetSmoothDucking() {
+    if (m_Flags & 0x800)
+        return 1;
+    return 0;
 }
 
 // 0x4fb0d0
-int CAESound::IsForcedFront() {
-    int r = 1;
-    if (!(m_Flags & 0x1000)) r = 0;
-    return r;
+short CAESound::IsForcedFront() {
+    if (m_Flags & 0x1000)
+        return 1;
+    return 0;
 }
 // 0x4fb0f0
 void CAESound::SetFlags(short flags, short enabled) {

@@ -757,13 +757,19 @@ bool CPedGroupIntelligence::Func_613190(CPed* p, CTask* t, CPedTaskPair* pairs) 
 // peds no longer listed are deleted
 // 0x613240
 bool CPedGroupIntelligence::IsGroupResponding() {
-    for (int i = 0; i < 8; i++) {
-        if (pairs_c[i].ped && pairs_c[i].task)
-            return true;
-        if (pairs_ac[i].ped && pairs_ac[i].task)
-            return true;
+    bool bResult = false;
+    int i;
+    for (i = 0; i < 8; i++) {
+        if (pairs_c[i].ped && pairs_c[i].task) {
+            bResult = true;
+            break;
+        }
+        if (pairs_ac[i].ped && pairs_ac[i].task) {
+            bResult = true;
+            break;
+        }
     }
-    return false;
+    return bResult;
 }
 
 // false when the group event (type 0x47) comes from one of the group's own members

@@ -102,10 +102,10 @@ void CAnimBlendAssociation::AllocateAnimBlendNodeArray(int n) {
 
 // 0x4d8c40
 void CAnimBlendAssociation::ReferenceAnimBlock() {
-    if (!(flags & 0x4000)) {
-        CAnimManager::AddAnimBlockRef(hier->block);
-        flags |= 0x4000;
-    }
+    if (Func_4d8ad0(0x4000))
+        return;
+    CAnimManager::AddAnimBlockRef(hier->block);
+    flags |= 0x4000;
 }
 
 

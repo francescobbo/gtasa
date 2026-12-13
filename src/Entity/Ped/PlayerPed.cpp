@@ -517,11 +517,10 @@ float CPlayerPed::Func_6272f0(int type) {
         pad = CPad::GetPad(m_pedType);
     else
         pad = 0;
-    CPlayerPedData* pd = m_playerData;
     bool ok = false;
-    if (pd->m_bPlayerSprintDisabled)
+    if (m_playerData->m_bPlayerSprintDisabled)
         ok = false;
-    else if (0.0f < pd->m_fMoveSpeed || 0.0f < pd->m_fTimeCanRun)
+    else if (m_playerData->m_fMoveSpeed > 0.0f || m_playerData->m_fTimeCanRun > 0.0f)
         ok = true;
     bool held;
     bool tapped;
@@ -532,43 +531,38 @@ float CPlayerPed::Func_6272f0(int type) {
         held = pad->GetSprint();
         tapped = pad->SprintJustDown();
     }
-    float* t = g_945b20_626[type];
     if (tapped && ok) {
-        pd = m_playerData;
-        float v = t[0] + pd->m_fMoveSpeed;
-        if (v > t[4])
-            pd->m_fMoveSpeed = t[4];
+        float v = g_945b20_626[type][0] + m_playerData->m_fMoveSpeed;
+        if (v > g_945b20_626[type][4])
+            m_playerData->m_fMoveSpeed = g_945b20_626[type][4];
         else
-            pd->m_fMoveSpeed = v;
+            m_playerData->m_fMoveSpeed = v;
     } else if (held && ok) {
-        pd = m_playerData;
-        float v = pd->m_fMoveSpeed - t[1] * gTimeStep;
+        float v = m_playerData->m_fMoveSpeed - g_945b20_626[type][1] * gTimeStep;
         if (v < 1.0)
-            pd->m_fMoveSpeed = 1.0f;
+            m_playerData->m_fMoveSpeed = 1.0f;
         else
-            pd->m_fMoveSpeed = v;
+            m_playerData->m_fMoveSpeed = v;
     } else {
-        pd = m_playerData;
-        if (0.0f < pd->m_fMoveSpeed) {
-            float v = pd->m_fMoveSpeed - t[2] * gTimeStep;
+        if (m_playerData->m_fMoveSpeed > 0.0f) {
+            float v = m_playerData->m_fMoveSpeed - g_945b20_626[type][2] * gTimeStep;
             if (v < 0.0)
                 v = 0.0f;
-            pd->m_fMoveSpeed = v;
+            m_playerData->m_fMoveSpeed = v;
         }
     }
-    pd = m_playerData;
     float r;
     float cost;
-    if (t[3] < pd->m_fMoveSpeed) {
-        r = pd->m_fMoveSpeed / t[3];
-        cost = t[6];
+    if (g_945b20_626[type][3] < m_playerData->m_fMoveSpeed) {
+        r = m_playerData->m_fMoveSpeed / g_945b20_626[type][3];
+        cost = g_945b20_626[type][6];
         if (!(0.0f < r))
             return 0.0f;
     } else {
-        if (!(0.0f < pd->m_fMoveSpeed) || !ok)
+        if (!(m_playerData->m_fMoveSpeed > 0.0f) || !ok)
             return 0.0f;
         r = 1.0f;
-        cost = t[5];
+        cost = g_945b20_626[type][5];
     }
     if (!HandleSprintEnergy(true, cost)) {
         m_playerData->m_fMoveSpeed = 0.0f;
@@ -577,7 +571,7 @@ float CPlayerPed::Func_6272f0(int type) {
     r = r - 1.0f;
     if (r < 0.0)
         r = 0.0f;
-    return t[7] * r + 1.0f;
+    return g_945b20_626[type][7] * r + 1.0f;
 }
 
 // 0x627570
@@ -614,7 +608,8 @@ void CPed::Func_626ca0(bool a0) {
 
 // 0x6275f0
 void CPlayerPed::ResetPlayerBreath() {
-    m_playerData->m_fBreath = GetStatModifier(8);
+    CPlayerPedData* pd = m_playerData;
+    pd->m_fBreath = GetStatModifier(8);
     m_playerData->m_nPlayerFlags &= 0xffffff7f;
 }
 

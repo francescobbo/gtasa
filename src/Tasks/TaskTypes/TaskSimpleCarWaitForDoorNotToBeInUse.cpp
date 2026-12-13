@@ -46,14 +46,12 @@ int Func_66bcf0(int a0) {
 }
 
 // 0x66bd20
-bool CTaskSimpleCarWaitForDoorNotToBeInUse::ProcessPed(CPed* unused0) {
-    bool bVar1;
-
-    if (this->field_8 == nullptr) {
+bool CTaskSimpleCarWaitForDoorNotToBeInUse::ProcessPed(CPed* p) {
+    if (!field_8)
         return true;
-    }
-    bVar1 = Func_6753b0(this->field_8, this->field_c, this->field_10);
-    return !bVar1;
+    if (Func_6753b0(field_8, field_c, field_10))
+        return false;
+    return true;
 }
 
 // 0x66bd50

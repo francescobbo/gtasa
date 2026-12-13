@@ -6,9 +6,7 @@
 #include "Matrix.h"
 
 // 0x45d980
-void CPed::CreateDeadPedPickupCoors(float* param_2, float* param_3, float* param_4) {
-    // the matrix's position, or the placement's (the original loads the three floats as floats)
-    CVector* pos = this->m_matrix ? &this->m_matrix->pos : (CVector*)&this->m_placement;
-    CPickups::CreatePickupCoorsCloseToCoors(pos->x, pos->y, pos->z, param_2, param_3, param_4);
-    return;
+void CPed::CreateDeadPedPickupCoors(float* x, float* y, float* z) {
+    CPickups::CreatePickupCoorsCloseToCoors(PLACEABLE_POS(this)->x, PLACEABLE_POS(this)->y, PLACEABLE_POS(this)->z,
+                                            x, y, z);
 }

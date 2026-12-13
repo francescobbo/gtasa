@@ -257,12 +257,14 @@ void AddPermanentShadow_746680(unsigned char type, void* tex, CVector* pos, floa
 extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0 (the shadow texture at [8] = 0xcdb310)
 
 // 0x6a5290
-bool CTaskSimpleJump::MakeAbortable(CPed* p_param_2, int param_3, CEvent* unused0) {
-    if (this->m_pAnim != 0) {
-        this->m_pAnim->flags |= 4;
-        this->m_pAnim->blendDelta = -4.0f;
+bool CTaskSimpleJump::MakeAbortable(CPed* ped, int priority, CEvent* ev) {
+    if (m_pAnim) {
+        m_pAnim->flags |= 4;
+        m_pAnim->blendDelta = -4.0f;
     }
-    return param_3 == 2;
+    if (priority == 2)
+        return true;
+    return false;
 }
 
 // local placeholders for the callees of 0x6aa3f0 (names from the asm only)

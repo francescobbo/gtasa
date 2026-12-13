@@ -16,7 +16,8 @@ void CCivilianPed::ProcessControl() {
     if (m_createdBy == 3)
         return;
     CPed::ProcessControl();
-    if (!(m_flags >> 6 & 1) && m_pedState != 0x37)
+    bool postponed = m_flagBits.bit6;
+    if (!postponed && m_pedState != 0x37)
         (&m_weapons[m_currentWeaponSlot])->Update(this);
 }
 

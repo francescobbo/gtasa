@@ -1215,28 +1215,30 @@ void UpdatePads_552df0() { Func_552d70(); }
 
 // 0x5505d0
 short CPad::GetCarGunUpDown() {
-    if (this->field_10e == 0) {
-        int m = this->Mode;
-        if (m > 2) {
-            if (m == 3)
-                return ((int)this->field_10 - (int)this->field_12) / 2;
-            return 0;
-        }
-        return this->m_NewRightStickY;
+    if (field_10e)
+        return 0;
+    switch (Mode) {
+    case 0:
+    case 1:
+    case 2:
+        return m_NewRightStickY;
+    case 3:
+        return (field_10 - field_12) / 2;
     }
     return 0;
 }
 
 // 0x550610
 short CPad::GetCarGunLeftRight() {
-    if (this->field_10e == 0) {
-        int m = this->Mode;
-        if (m > 2) {
-            if (m == 3)
-                return ((int)this->field_16 - (int)this->field_14) / 2;
-            return 0;
-        }
-        return (unsigned int)this->m_NewRightStickX;
+    if (field_10e)
+        return 0;
+    switch (Mode) {
+    case 0:
+    case 1:
+    case 2:
+        return m_NewRightStickX;
+    case 3:
+        return (field_16 - field_14) / 2;
     }
     return 0;
 }

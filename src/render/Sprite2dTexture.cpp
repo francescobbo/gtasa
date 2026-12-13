@@ -58,21 +58,24 @@ void CSprite2d::Func_7569f0(const char* name, const char* mask) {
 // separate u (bits 8..11) and v (bits 12..15) addressing modes in the RwTexture word at +0x50
 // 0x756a20
 void* CSprite2d::SetAddressingUV(int u, int v) {
-    if (!m_pTexture)
-        return 0;
-    unsigned* f = &((RwTexture*)m_pTexture)->filterAddressing;
-    *f = *f ^ ((((unsigned)u << 8) ^ *f) & 0xf00);
-    *f = *f ^ ((((unsigned)v << 12) ^ *f) & 0xf000);
-    return m_pTexture;
+    if (m_pTexture) {
+        ((RwTexture*)m_pTexture)->filterAddressing =
+            (((RwTexture*)m_pTexture)->filterAddressing & 0xfffff0ff) | (((unsigned)u << 8) & 0xf00);
+        RwTexture* tex = (RwTexture*)m_pTexture;
+        tex->filterAddressing = (tex->filterAddressing & 0xffff0fff) | (((unsigned)v << 12) & 0xf000);
+        return tex;
+    }
+    return 0;
 }
 
 // texture address mode (u and v) in bits 8..15 of the RwTexture's filter/addressing word (+0x50)
 // 0x756a60
 void* CSprite2d::SetAddressing(int mode) {
-    if (!m_pTexture)
-        return 0;
-    unsigned m = mode & 0xf;
-    unsigned* f = &((RwTexture*)m_pTexture)->filterAddressing;
-    *f = (((m << 4) | m) << 8) | (*f & 0xffff00ff);
-    return m_pTexture;
+    if (m_pTexture) {
+        unsigned m = mode & 0xf;
+        ((RwTexture*)m_pTexture)->filterAddressing =
+            (((m << 4) | m) << 8) | (((RwTexture*)m_pTexture)->filterAddressing & 0xffff00ff);
+        return m_pTexture;
+    }
+    return 0;
 }

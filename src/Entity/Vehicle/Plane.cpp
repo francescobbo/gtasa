@@ -751,16 +751,21 @@ void CPlane::SetupDamageAfterLoad() { m_vehicleFlagBytes[2] &= 0xfe; }
 // 0x6ff9d0
 void CPlane::SetGearUp() {
     m_LandingGearAngle = 1.0f;
-    // one dword store over the four wheel bytes of m_damageManager (+0x5a5..+0x5a8), as the original does
-    *(int*)m_damageManager.m_anWheelsStatus = 0x2020202;
-    m_airResistance = m_pHandling->m_fDragMult * 0.5 / 1000.0 * m_pFlyingHandlingData->m_fGearUpR; // +0x10 of the handling (drag multiplier)
+    m_airResistance = m_pHandling->m_fDragMult * 0.5 / 1000.0 * m_pFlyingHandlingData->m_fGearUpR; // handling +0x10 drag, flying +0x30
+    m_damageManager.m_anWheelsStatus[0] = 2; // DT_WHEEL_MISSING
+    m_damageManager.m_anWheelsStatus[1] = 2;
+    m_damageManager.m_anWheelsStatus[2] = 2;
+    m_damageManager.m_anWheelsStatus[3] = 2;
 }
 
 // 0x6ffa10
 void CPlane::SetGearDown() {
     m_LandingGearAngle = 0.0f;
-    *(int*)m_damageManager.m_anWheelsStatus = 0;        // one dword store, as above
-    m_airResistance = m_pHandling->m_fDragMult * 0.5 / 1000.0; // +0x10 of the handling
+    m_airResistance = m_pHandling->m_fDragMult * 0.5 / 1000.0;
+    m_damageManager.m_anWheelsStatus[0] = 0; // DT_WHEEL_INTACT
+    m_damageManager.m_anWheelsStatus[1] = 0;
+    m_damageManager.m_anWheelsStatus[2] = 0;
+    m_damageManager.m_anWheelsStatus[3] = 0;
 }
 
 // 0x6ffb30

@@ -123,8 +123,10 @@ CTaskComplexFallAndGetUp::CTaskComplexFallAndGetUp(int direction, int downTime) 
 void CTaskComplexFallAndGetUp::SetDownTime(int a) {
     m_nFallDownTime = a;
     if (m_pSubTask->GetTaskType() == 207) {
-        ((CTaskSimpleFall*)m_pSubTask)->m_nCurrentDownTime = m_nFallDownTime;
-        ((CTaskSimpleFall*)m_pSubTask)->m_nTotalDownTime = m_nFallDownTime;
+        CTaskSimpleFall* pTaskFall = (CTaskSimpleFall*)m_pSubTask;
+        const int downTime = m_nFallDownTime;
+        pTaskFall->m_nCurrentDownTime = downTime;
+        pTaskFall->m_nTotalDownTime = downTime;
     }
 }
 

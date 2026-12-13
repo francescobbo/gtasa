@@ -849,8 +849,7 @@ bool CPhysical::ApplySpringDamping(float damping, float speedLimit, CVector* nor
     r.x = point->x - com.x;
     r.y = point->y - com.y;
     r.z = point->z - com.z;
-    const CVector& c = CrossProduct(r, *normal);
-    float sq = c.y * c.y + c.x * c.x + c.z * c.z;
+    float sq = CrossProduct(r, *normal).MagnitudeSqr();
     float eff = 1.0f / (sq / m_turnMass + 1.0f / m_mass);
     a = eff * a;
     if (a > fabs(speedLimit) * g_94004c_554) a = fabs(speedLimit) * g_94004c_554;
@@ -3899,25 +3898,25 @@ void CMatrixLinkList::MoveToList1(CMatrixLink* param_2) {
 }
 
 // 0x55f8d0
-void CMatrixLinkList::MoveToList2(CMatrixLink* param_2) {
-    param_2->next->prev = param_2->prev;
-    param_2->prev->next = param_2->next;
-    param_2->next = keepHead.next;
-    keepHead.next->prev = param_2;
-    param_2->prev = &keepHead;
-    keepHead.next = param_2;
-    return;
+void CMatrixLinkList::MoveToList2(CMatrixLink* pLink) {
+    pLink->next->prev = pLink->prev;
+    pLink->prev->next = pLink->next;
+    CMatrixLink* head = &keepHead;
+    pLink->next = head->next;
+    head->next->prev = pLink;
+    pLink->prev = head;
+    head->next = pLink;
 }
 
 // 0x55f910
-void CMatrixLinkList::MoveToFreeList(CMatrixLink* param_2) {
-    param_2->next->prev = param_2->prev;
-    param_2->prev->next = param_2->next;
-    param_2->next = freeHead.next;
-    freeHead.next->prev = param_2;
-    param_2->prev = &freeHead;
-    freeHead.next = param_2;
-    return;
+void CMatrixLinkList::MoveToFreeList(CMatrixLink* pLink) {
+    pLink->next->prev = pLink->prev;
+    pLink->prev->next = pLink->next;
+    CMatrixLink* head = &freeHead;
+    pLink->next = head->next;
+    head->next->prev = pLink;
+    pLink->prev = head;
+    head->next = pLink;
 }
 
 // 0x55fc00

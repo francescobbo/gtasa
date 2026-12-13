@@ -70,11 +70,16 @@ int CPedGroupIntelligence::GetTaskSecondarySlot(CPed* p) {
 }
 
 // 0x6142f0
-CTask* CPedGroupIntelligence::GetTaskScriptCommand(CPed* p) {
-    for (int i = 0; i < 8; i++)
-        if (pairs_14c[i].ped == p)
-            return pairs_14c[i].task;
-    return 0;
+CTask* CPedGroupIntelligence::GetTaskScriptCommand(CPed* pPed) {
+    CTask* pTask = NULL;
+    const CPedTaskPair* pairs = pairs_14c;
+    for (int i = 0; i < 8; i++) {
+        if (pairs[i].ped == pPed) {
+            pTask = pairs[i].task;
+            break;
+        }
+    }
+    return pTask;
 }
 
 // 0x614330

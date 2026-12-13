@@ -1183,7 +1183,7 @@ float CPackedFieldView::Func_45db60() { return field_8 / 16383.5; }
 // 0x45db80
 void CMatrix::ScaleRotation_45db80(float s) {
     float* r = &right.x;
-    for (int i = 3; i != 0; i--) {
+    for (int i = 0; i != 3; i++) {
         float a = r[0];
         r[0] = a * s;
         r[1] = s * r[1];
@@ -1662,15 +1662,12 @@ void CPickups::AddToCollectedPickupsArray(unsigned int param_1) {
 }
 
 // 0x45b160
-unsigned int CPickups::GetNewUniquePickupIndex(unsigned int param_1) {
-    unsigned short uVar1 = gPickups[param_1].m_nReferenceIndex;
-
-    if (uVar1 < 0xfffe)
-        uVar1 = uVar1 + 1;
+unsigned int CPickups::GetNewUniquePickupIndex(unsigned int i) {
+    if (gPickups[i].m_nReferenceIndex < 0xfffe)
+        gPickups[i].m_nReferenceIndex++;
     else
-        uVar1 = 1;
-    gPickups[param_1].m_nReferenceIndex = uVar1;
-    return (unsigned int)uVar1 << 0x10 | param_1;
+        gPickups[i].m_nReferenceIndex = 1;
+    return GetUniquePickupIndex(i);
 }
 
 // 0x45de70
@@ -2000,15 +1997,9 @@ void CPickups::PickedUpHorseShoe() {
 // 0x459890
 void CPickups::RemovePickupObjects() {
     for (int i = 0; i < 620; i++) {
-        CPickup* p = &gPickups[i];
-        if (p->m_nPickupType != 0 && p->m_pObject != 0) {
-            if (p->m_pObject) {
-                WorldRemove((CEntity*)p->m_pObject);
-                if (p->m_pObject)
-                    delete (CEntity*)p->m_pObject;
-                p->m_pObject = 0;
-            }
-            p->m_nFlags &= ~8u;
+        if (gPickups[i].m_nPickupType != 0 && gPickups[i].m_pObject != 0) {
+            gPickups[i].GetRidOfObjects();
+            gPickups[i].m_nFlags &= ~8u;
         }
     }
 }

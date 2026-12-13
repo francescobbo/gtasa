@@ -138,14 +138,11 @@ FurnitureItem* Interior_c::GetFurnitureEntity(CEntity* param_2) {
 }
 
 // 0x5a6d90
-unsigned char Interior_c::GetTileStatus(int param_2, int param_3) {
-    if ((((param_2 < (int)(unsigned int)m_box->m_width) &&
-          (param_3 < (int)(unsigned int)m_box->m_depth)) &&
-         (-1 < param_2)) &&
-        (-1 < param_3)) {
-        return (unsigned char)m_tiles[param_3 + param_2 * 0x1e];
-    }
-    return 1;
+int Interior_c::GetTileStatus(int x, int y) {
+    if (x >= m_box->m_width || y >= m_box->m_depth || x < 0 || y < 0)
+        return 1;
+
+    return (unsigned char)m_tiles[x * 30 + y];
 }
 
 // counts the columns (dir 1/3) or rows (dir 0/2) that the run of cells can step through before one is off the grid

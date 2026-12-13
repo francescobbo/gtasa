@@ -136,10 +136,10 @@ char CUpsideDownCarCheck::HasBeenUpsideDown(int handle) {
 // 0x4688a0
 tStuckCar* CStuckCarCheck::ResetArrayElement(unsigned short index) {
     tStuckCar* e = &m_aStuckCars[index];
-    e->m_LastPos.x = e->m_LastPos.y = e->m_LastPos.z = -5000.0f;
-    e->m_StuckRadius = 0.0f;
     e->m_CarHandle = -1;
+    e->m_LastPos = CVector(-5000.0f, -5000.0f, -5000.0f);
     e->m_LastChecked = -1;
+    e->m_StuckRadius = 0.0f;
     e->m_CheckTime = 0;
     e->m_CarStuck = 0;
     e->m_WarpCar = 0;

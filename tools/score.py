@@ -323,7 +323,7 @@ def main():
             if f.startswith("--"):
                 break
             files.append(os.path.abspath(f))
-    tags = [f"score{i}" for i in range(len(files))]
+    tags = [f"{os.environ.get('SCORE_TAG', 'score')}{i}" for i in range(len(files))]
     with concurrent.futures.ThreadPoolExecutor(max_workers=os.cpu_count() or 4) as ex:
         res = list(ex.map(lambda ft: run(ft[0], target, prefix, ft[1]), zip(files, tags)))
     if wins:

@@ -56,35 +56,55 @@ CVector GetBikeFramePosition(RwFrame* frame, RwFrame* root);
 
 // 0x6ee540
 CBmx::CBmx(int model, unsigned char createdBy) : CBike(model, createdBy) {
-    this->m_nVehicleSubType = 10;
-    CBaseModelInfo* info = gModelInfos[model];
-    int group = info->GetAnimFileIndex();
-    int animation = gAnimBlocks[group].groupId;
-    this->m_rideAnimGroup = animation >= 7 && animation <= 9 ? animation : 7;
-    this->m_nFixLeftHand = 0;
-    this->m_nFixRightHand = 0;
-    // the six floats m_fControlJump..m_fPedalAngleR (0x814..0x828), in order
-    float* control = &m_fControlJump;
-    for (int i = 0; i < 6; i++)
-        control[i] = 0.0f;
-    m_bIsFreewheeling = 0;
+    CVehicleModelInfo* modelInfo = (CVehicleModelInfo*)gModelInfos[model];
 
-    // GetBikeFramePosition(front, front).y and (rear, rear).y, inlined by the original into
-    // one 0x40-byte matrix local reused by both walks (sub esp,0x50)
-    RwFrame* front = this->m_aBikeNodes[4];
-    RwFrame* rear = this->m_aBikeNodes[5];
-    float matrix[16];
-    memcpy(matrix, &front->modelling, sizeof(matrix));
-    for (RwFrame* parent = (RwFrame*)front->object[1]; parent && parent != front; parent = (RwFrame*)parent->object[1])
-        RwMatrixTransform((RwMatrix*)matrix, &parent->modelling, (RwOpCombineType)2);
-    float frontY = matrix[13];
-    memcpy(matrix, &rear->modelling, sizeof(matrix));
-    for (RwFrame* parent = (RwFrame*)rear->object[1]; parent && parent != rear; parent = (RwFrame*)parent->object[1])
-        RwMatrixTransform((RwMatrix*)matrix, &parent->modelling, (RwOpCombineType)2);
-    float rearY = matrix[13];
-    float wheelbase = frontY - rearY;
-    this->m_fMidWheelDistY = wheelbase;
-    this->m_fMidWheelFracY = frontY / wheelbase;
+    m_nVehicleSubType = 10;
+
+    m_rideAnimGroup = gAnimBlocks[modelInfo->GetAnimFileIndex()].groupId;
+    if (m_rideAnimGroup < 7 || m_rideAnimGroup > 9)
+        m_rideAnimGroup = 7;
+
+    m_fControlJump = 0.0f;
+    m_fControlPedaling = 0.0f;
+    m_fSprintLeanAngle = 0.0f;
+    m_fCrankAngle = 0.0f;
+    m_fPedalAngleL = 0.0f;
+    m_fPedalAngleR = 0.0f;
+
+    m_nFixLeftHand = 0;
+    m_nFixRightHand = 0;
+
+    m_bIsFreewheeling = false;
+
+    CVector posnF, posnR;
+    RwFrame* frame;
+    RwFrame* parentFrame;
+    RwMatrix tempNodeMatrix;
+
+    frame = m_aBikeNodes[4];
+    tempNodeMatrix = frame->modelling;
+    parentFrame = (RwFrame*)frame->object[1];
+    while (parentFrame) {
+        RwMatrixTransform(&tempNodeMatrix, &parentFrame->modelling, rwCOMBINEPOSTCONCAT);
+        parentFrame = (RwFrame*)parentFrame->object[1];
+        if (parentFrame == frame)
+            parentFrame = NULL;
+    }
+    posnF = *(CVector*)&tempNodeMatrix.pos;
+
+    frame = m_aBikeNodes[5];
+    tempNodeMatrix = frame->modelling;
+    parentFrame = (RwFrame*)frame->object[1];
+    while (parentFrame) {
+        RwMatrixTransform(&tempNodeMatrix, &parentFrame->modelling, rwCOMBINEPOSTCONCAT);
+        parentFrame = (RwFrame*)parentFrame->object[1];
+        if (parentFrame == frame)
+            parentFrame = NULL;
+    }
+    posnR = *(CVector*)&tempNodeMatrix.pos;
+
+    m_fMidWheelDistY = posnF.y - posnR.y;
+    m_fMidWheelFracY = posnF.y / m_fMidWheelDistY;
 }
 
 class CAnimBlendAssociation;
@@ -105,24 +125,29 @@ static __forceinline float BmxAnimationSine_6ee(CAnimBlendAssociation* animation
 // 0x6ee730
 void CBmx::ProcessControl() {
     CBike::ProcessControl();
-    CBmx* bmx = this;
-    CPed* driver = this->m_driver;
-    if ((bmx->m_flags & 0x40) || (bmx->m_typeStatus & 0xf8) || !driver)
+
+    if (GetWasPostponed())
         return;
-    bool model510 = this->m_modelIndex == 510;
-    CAnimBlendAssociation* hop = GetAssociation(driver->m_rwObject, 0xd0);
-    float& hopAmount = this->m_fSprintLeanAngle;
-    if (hop && hop->blendAmount > 0.01f) {
-        float amount = model510 ? gBmxHop510_94a5ec : gBmxHop_94a5e4;
-        hopAmount = hop->blendAmount * amount * BmxAnimationSine_6ee(hop, gBmxHopPhase_94a5e0);
-        return;
+
+    if (m_status == 0 && m_driver) {
+        CAnimBlendAssociation* pAnimSprint = GetAssociation(m_driver->m_rwObject, 0xd0);
+        if (pAnimSprint && pAnimSprint->blendAmount > 0.01f) {
+            float fSprintMult = gBmxHop_94a5e4;
+            if (m_modelIndex == 510)
+                fSprintMult = gBmxHop510_94a5ec;
+            m_fSprintLeanAngle = pAnimSprint->blendAmount * fSprintMult *
+                                 BmxAnimationSine_6ee(pAnimSprint, gBmxHopPhase_94a5e0);
+        } else {
+            float fPedalLeanMult = gBmxLean_94a5e8;
+            if (m_modelIndex == 510)
+                fPedalLeanMult = gBmxLean510_94a5f0;
+            pAnimSprint = GetAssociation(m_driver->m_rwObject, 0xcf);
+            if (pAnimSprint && pAnimSprint->blendAmount > 0.01f)
+                m_leanAngle += fPedalLeanMult * pAnimSprint->blendAmount *
+                               BmxAnimationSine_6ee(pAnimSprint, gBmxLeanPhase_ca889c);
+            m_fSprintLeanAngle *= 0.95f;
+        }
     }
-    CAnimBlendAssociation* lean = GetAssociation(driver->m_rwObject, 0xcf);
-    if (lean && lean->blendAmount > 0.01f) {
-        float amount = model510 ? gBmxLean510_94a5f0 : gBmxLean_94a5e8;
-        this->m_leanAngle += lean->blendAmount * amount * BmxAnimationSine_6ee(lean, gBmxLeanPhase_ca889c);
-    }
-    hopAmount *= 0.949999988079071;
 }
 
 void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, tBikeHandlingData* bikeHandling, int a4); // 0x6e5ab0
