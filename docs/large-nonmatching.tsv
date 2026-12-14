@@ -19,7 +19,7 @@ addr	size	score	function	source	android
 0x488f60	7309	30.1%	CRunningScript::ProcessCommands900To999	src/Scripts/TheScripts.cpp	Control/script4.cpp:854
 0x52bac0	7289	23.3%	CCamera::TryToStartNewCamMode	src/Camera/Camera.cpp	Core/Camera.cpp:11578
 0x5321c0	7005	18.6%	CCam::Process_FollowCar_SA	src/Camera/Camera.cpp	Core/Camera.cpp:3328
-0x559700	6951	9.7%	CPhysical::ApplyCollision	src/Entity/Physical.cpp	Core/Physical.cpp:1392
+0x559700	6951	12.6%	CPhysical::ApplyCollision	src/Entity/Physical.cpp	Core/Physical.cpp:1392
 0x4f86d0	6927	24.7%	CAEScriptAudioEntity::ProcessMissionAudioEvent	src/Audio/Entities/AEScriptAudioEntity.cpp	Audio/AEScriptAudioEntity.cpp:435
 0x530790	6700	19.4%	CCam::Process_FollowPed_SA	src/Camera/Camera.cpp	Core/Camera.cpp:2669
 0x52ed00	6599	19.7%	CCam::Process_AimWeapon	src/Camera/Camera.cpp	Core/Camera.cpp:1469

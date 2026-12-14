@@ -2297,355 +2297,524 @@ static __forceinline CVector SpeedAt_559(CPhysical* e, CVector r, unsigned char 
     }
     return v;
 }
-// the effective mass of e at the offset d from its centre of mass
-// (__forceinline: the original has no function for it, every use is expanded in place)
-static __forceinline float EffMass_559(CPhysical* e, CVector d, CColPoint* cp, float mf) {
-    CVector c;
-    if (e->m_physicalFlags & 0x20)
-        return 1.0f / ((c = CrossProduct(d, *CpNormal_559(cp))).MagnitudeSqr() / (e->m_turnMass * mf));
-    return 1.0f / ((c = CrossProduct(d, *CpNormal_559(cp))).MagnitudeSqr() / (e->m_turnMass * mf) + 1.0f / (e->m_mass * mf));
-}
 // (__forceinline: the original has no function for it; its two sites share the stat call's tail)
 static __forceinline void StatHit_559() {
     gPlayerInfos[gScanIdx_559()].m_nHavocCaused += 2;
     IncrementStat_572cd0(0x7d,(float)(rand() % 30 + 30));
 }
 
+// the inline flag getters of the original (GetHasHitWall, GetIsStuck, GetIsInSafePosition: `shr; test 1`)
+static inline bool GetHasHitWall_559(CEntity* e) { return (e->m_flags >> 12) & 1; }
+static inline bool GetIsStuck_559(CEntity* e) { return (e->m_flags >> 4) & 1; }
+static inline bool GetIsInSafePosition_559(CEntity* e) { return (e->m_flags >> 5) & 1; }
+
+
 // the collision response between this and other at colPoint; a / b get the two impulses
+// structure and locals from Android CPhysical::ApplyCollision(CPhysical*, CColPoint&, float&, float&)
 // 0x559700
 bool CPhysical::ApplyCollision(CEntity* otherE, CColPoint* cp, float* a, float* b) {
     CPhysical* other = (CPhysical*)otherE;
-    CColPoint* ucp = cp;
-    float mfOther = 1.0f, mfThis;
-    char lockOther = 0, f3d = 0, f2a = 0;
-    unsigned of40 = other->m_physicalFlags;
-    if ((of40 & 0x10) && !(m_physicalFlags & 0x20)) {
-        mfThis = 10.0f;
-        if ((other->m_typeStatus & 7) == 3 && ((CPhysical*)((CPed*)other)->m_standingOnEntity) == this)
-            f3d = 1;
-    } else
-        mfThis = (m_physicalFlags & 1) ? 2.0f : 1.0f;
-    if (m_physicalFlags & 0x10) {
-        if ((m_typeStatus & 7) == 3 && ((CPed*)this)->IsPlayer() && (other->m_typeStatus & 7) == 2 && (other->m_status == 4 || other->m_status == 5 || (m_flags & 0x1000))) {
-            mfOther = 1.0f / ((other->m_mass - 2000.0 < 0.0f ? 0.0f : other->m_mass - 2000.0) * 0.0002f + 1.0f);
-        } else if (!(other->m_physicalFlags & 0x20))
-            mfOther = 10.0f;
-        if ((m_typeStatus & 7) == 3 && ((CPhysical*)((CPed*)this)->m_standingOnEntity) == other) {
-            lockOther = 1;
-            mfOther = 10.0f;
-        }
-    } else {
-        if ((m_typeStatus & 7) == 2 && ((CVehicle*)this)->m_pVehicleBeingTowed)
-            mfOther = (((CVehicle*)this)->m_pVehicleBeingTowed->m_mass + m_mass) / m_mass;
-        else if (of40 & 1)
-            mfOther = 2.0f;
-    }
-    of40 = other->m_physicalFlags;
-    if (((of40 & 4) && !(of40 & 8)) || (other->m_attachedTo && !(of40 & 0x40))) {
-        f2a = 1;
-        lockOther = 0;
-    }
-    CVector comThis, comOther;
-    Multiply3x3_MV(&comThis, m_matrix, (CVector*)&m_vecCentreOfMass.x);
-    Multiply3x3_MV(&comOther, other->m_matrix, (CVector*)&other->m_vecCentreOfMass.x);
-    CVector zero = CVector(0.0f, 0.0f, 0.0f);
-    if (m_physicalFlags & 0x40)
-        comThis = zero;
-    if (other->m_physicalFlags & 0x40)
-        comOther = zero;
-    unsigned char tt = m_typeStatus & 7;
-    if ((tt == 2 && (other->m_typeStatus & 7) == 4 && (((CObject*)other)->m_objectFlags & 0x100)) || ((other->m_typeStatus & 7) == 2 && tt == 4 && (((CObject*)this)->m_objectFlags & 0x100)))
-        CpNormal_559(cp)->z = 0.0f;
+    CVector vecOffsetA;
+    CVector vecOffsetB;
+    CVector vecSpeedA;
+    CVector vecSpeedB;
+    CVector vecForceA;
+    CVector vecForceB;
+    float Vb, Va;
+    float Va2, Vb2;
+    float Vcog;
+    float E;
+    float Mb, Ma;
+    float MassMultA;
+    float MassMultB = 1.0f;
+    bool bThisStandingOnPhysical = false;
+    bool bPhysicalStandingOnThis = false;
+    bool bPhysicalMovingInfiniteMass = false;
 
-    if (((other->m_flags & 4) || (other->m_flags & 0x40000)) && !f2a) {
-        // other is fixed
-        CObjectInfo* info = ((CObject*)other)->m_objectData;
+    if ((other->m_physicalFlags & 0x10) && !(m_physicalFlags & 0x20)) {
+        MassMultA = 10.0f;
+        if ((other->m_typeStatus & 7) == 3 && (CPhysical*)((CPed*)other)->m_standingOnEntity == this)
+            bPhysicalStandingOnThis = true;
+    } else {
+        if (m_physicalFlags & 1)
+            MassMultA = 2.0f;
+        else
+            MassMultA = 1.0f;
+    }
+
+    if (m_physicalFlags & 0x10) {
+        if ((m_typeStatus & 7) == 3 && ((CPed*)this)->IsPlayer() && (other->m_typeStatus & 7) == 2 &&
+            (other->m_status == 4 || other->m_status == 5 || (m_flags & 0x1000)))
+            MassMultB = 1.0f / ((other->m_mass - 2000.0f < 0.0f ? 0.0f : other->m_mass - 2000.0f) * 0.0002f + 1.0f);
+        else if (!(other->m_physicalFlags & 0x20))
+            MassMultB = 10.0f;
+
+        if ((m_typeStatus & 7) == 3 && (CPhysical*)((CPed*)this)->m_standingOnEntity == other) {
+            MassMultB = 10.0f;
+            bThisStandingOnPhysical = true;
+        }
+    } else if ((m_typeStatus & 7) == 2 && ((CVehicle*)this)->m_pVehicleBeingTowed)
+        MassMultB = (((CVehicle*)this)->m_pVehicleBeingTowed->m_mass + m_mass) / m_mass;
+    else if (other->m_physicalFlags & 1)
+        MassMultB = 2.0f;
+
+    if (((other->m_physicalFlags & 4) && !(other->m_physicalFlags & 8)) ||
+        (other->m_attachedTo && !(other->m_physicalFlags & 0x40))) {
+        bThisStandingOnPhysical = false;
+        bPhysicalMovingInfiniteMass = true;
+    }
+
+    CVector vecCOMa = Multiply3x3_MV(*m_matrix, m_vecCentreOfMass);
+    CVector vecCOMb = Multiply3x3_MV(*other->m_matrix, other->m_vecCentreOfMass);
+
+    if (m_physicalFlags & 0x40)
+        vecCOMa = CVector(0.0f, 0.0f, 0.0f);
+
+    if (other->m_physicalFlags & 0x40)
+        vecCOMb = CVector(0.0f, 0.0f, 0.0f);
+
+    if (((m_typeStatus & 7) == 2 && (other->m_typeStatus & 7) == 4 && (((CObject*)other)->m_objectFlags & 0x100)) ||
+        ((other->m_typeStatus & 7) == 2 && (m_typeStatus & 7) == 4 && (((CObject*)this)->m_objectFlags & 0x100)))
+        cp->normal.z = 0.0f;
+
+    if (((other->m_flags & 4) || (other->m_flags & 0x40000)) && !bPhysicalMovingInfiniteMass) {
         if (m_physicalFlags & 0x10) {
-            float vn = DotN_559(*(CVector*)(&m_vecMoveSpeed.x), cp);
-            if (vn < 0.0f) {
+            float fSpeedAlongNormal = DotProduct(m_vecMoveSpeed, cp->normal);
+            if (fSpeedAlongNormal < 0.0f) {
                 if ((other->m_typeStatus & 7) != 4) {
-                    if (other->m_physicalFlags & 4)
-                        return ApplyStaticCollision(other, cp, a);
-                    other->SetIsStatic(0);
-                } else {
-                    float imp = -vn * m_mass;
-                    *a = imp;
-                    *b = imp;
-                    if ((other->m_physicalFlags & 4) || !(info->uprootLimit < 9999.0f) || !(info->uprootLimit < *a))
-                        return ApplyStaticCollision(other, cp, a);
-                    if (IsGlassModel(other))
-                        Func_739910((CObject*)other, *a, *(CVector*)(&m_vecMoveSpeed.x), *(CVector*)cp, 0);
-                    else if (!(other->m_physicalFlags & 4)) {
+                    if (!(other->m_physicalFlags & 4))
                         other->SetIsStatic(0);
-                        StatHit_559();
-                    }
+                    else
+                        return ApplyStaticCollision(other, cp, a);
+                } else {
+                    CObject* pObject = (CObject*)other;
+
+                    *a = -fSpeedAlongNormal * m_mass;
+                    *b = *a;
+
+                    if (!(other->m_physicalFlags & 4) && pObject->m_objectData->uprootLimit < 9999.0f &&
+                        *a > pObject->m_objectData->uprootLimit) {
+                        if (IsGlassModel(pObject))
+                            Func_739910(pObject, *a, m_vecMoveSpeed, cp->point, 0);
+                        else if (!(other->m_physicalFlags & 4)) {
+                            other->SetIsStatic(0);
+                            gPlayerInfos[gScanIdx_559()].m_nHavocCaused += 2;
+                            IncrementStat_572cd0(0x7d, (float)(rand() % 30 + 30));
+                        }
+                    } else
+                        return ApplyStaticCollision(other, cp, a);
                 }
             }
         } else {
-            CVector r = CVector(cp->point.x - m_matrix->pos.x, cp->point.y - m_matrix->pos.y, cp->point.z - m_matrix->pos.z);
-            CVector v = SpeedAt_559(this, r, ucp->surfaceA);
-            float vn = DotN_559(v, cp);
-            if (vn < 0.0f) {
+            vecOffsetA = cp->point - m_matrix->pos;
+            {
+                CVector t;
+                vecSpeedA = *GetSpeedAtPoint(&t, vecOffsetA);
+            }
+            if ((m_physicalFlags & 0x4000000) && (m_typeStatus & 7) == 2 && cp->surfaceA == 0x41)
+                {
+                    CVector t;
+                    vecSpeedA += *((CVehicle*)this)->AddMovingCollisionSpeed(&t, &vecOffsetA);
+                }
+
+            float fSpeedAlongNormal = DotProduct(vecSpeedA, cp->normal);
+
+            if (fSpeedAlongNormal < 0.0f) {
                 if ((other->m_typeStatus & 7) != 4) {
-                    if (other->m_physicalFlags & 4)
+                    if (!(other->m_physicalFlags & 4)) {
+                        other->SetIsStatic(0);
+                        gPlayerInfos[gScanIdx_559()].m_nHavocCaused += 2;
+                        IncrementStat_572cd0(0x7d, (float)(rand() % 30 + 30));
+                    } else
                         return ApplyStaticCollision(other, cp, a);
-                    other->SetIsStatic(0);
-                    StatHit_559();
                 } else {
-                    CVector d = CVector(r.x - comThis.x, r.y - comThis.y, r.z - comThis.z);
-                    CVector c;
-                    float k = (c = CrossProduct(d, *CpNormal_559(cp))).MagnitudeSqr() / m_turnMass;
-                    float eff = 1.0f / (k + 1.0f / m_mass);
-                    if ((m_flags >> 12) & 1)
-                        *a = (float)(vn * -1.0) * eff;
+                    CObject* pObject = (CObject*)other;
+
+                    float fMass = 1.0f / (1.0f / m_mass + CrossProduct(vecOffsetA - vecCOMa, cp->normal).MagnitudeSqrCall() / m_turnMass);
+
+                    if (GetHasHitWall_559(this))
+                        *a = fSpeedAlongNormal * -1.0 * fMass;
                     else
-                        *a = -((1.0f + m_elasticity) * vn * eff);
+                        *a = -((1.0f + m_elasticity) * fSpeedAlongNormal * fMass);
                     *b = *a;
-                    float mult = 1.0f;
+
+                    float fSmashMult = 1.0f;
                     if ((m_typeStatus & 7) == 2 && ((CVehicle*)this)->m_nVehicleSubType == 9)
-                        mult = 3.0f;
-                    if (((CObject*)other)->m_damageEffect && 20.0 < *a * mult) {
-                        ((CObject*)other)->TakeDamage(*a * mult, ((void*)cp), CpNormal_559(cp), this, 0x37);
-                        if (!(other->m_flags & 1)) {
-                            if (!(m_physicalFlags & 4)) {
-                                CVector f = Scale_559(cp, *a), q;
-                                ApplyForce((q = (f / (info->colDamageMultiplier + info->colDamageMultiplier))), r, true);
-                            }
-                            AudioEngine.ReportCollision(this, other, ucp->surfaceA, ucp->surfaceB, ((void*)cp), CpNormal_559(cp),
-                                                   (*a / eff + *a / eff) * info->colDamageMultiplier, 1.0f, false, false);
+                        fSmashMult = 3.0f;
+
+                    if (pObject->m_damageEffect && fSmashMult * *a > 20.0) {
+                        pObject->TakeDamage(fSmashMult * *a, &cp->point, &cp->normal, this, 0x37);
+                        if (!(pObject->m_flags & 1)) {
+                            if (!(m_physicalFlags & 4))
+                                ApplyForce(cp->normal * *a / (2.0f * pObject->m_objectData->colDamageMultiplier), vecOffsetA, true);
+
+                            AudioEngine.ReportCollision(this, other, cp->surfaceA, cp->surfaceB, &cp->point, &cp->normal,
+                                                        *a / fMass * 2.0f * pObject->m_objectData->colDamageMultiplier,
+                                                        1.0f, false, false);
                             return false;
                         }
                     }
-                    float i14 = info->uprootLimit;
-                    if ((other->m_physicalFlags & 4) || !(i14 < 9999.0f) || (!(i14 < *a) && !(((m_flags >> 4) & 1) && ((m_flags >> 12) & 1)))) {
-                        if (IsGlassModel(other))
-                            Func_738a10((CObject*)other, *a);
+
+                    if (!(other->m_physicalFlags & 4) && pObject->m_objectData->uprootLimit < 9999.0f &&
+                        (*a > pObject->m_objectData->uprootLimit || (GetIsStuck_559(this) && GetHasHitWall_559(this)))) {
+                        if (IsGlassModel(pObject))
+                            Func_739910(pObject, *a, m_vecMoveSpeed, cp->point, 0);
+                        else
+                            other->SetIsStatic(0);
+
+                        if (pObject->m_modelIndex == g_93fe1c && !(pObject->m_objectFlags & 0x40)) {
+                            gFx.Func_4a7570(pObject->m_matrix ? &pObject->m_matrix->pos : (CVector*)&pObject->m_placement);
+                            pObject->m_objectFlags |= 0x40;
+                        } else if ((pObject->m_modelIndex == gModel_93fdd0 || pObject->m_modelIndex == gModel_93fdd4) &&
+                                   !(pObject->m_objectFlags & 0x40)) {
+                            CVector* op = pObject->m_matrix ? &pObject->m_matrix->pos : (CVector*)&pObject->m_placement;
+                            int rr = rand();
+                            CPickups::CreateSomeMoney(*op, rr % 100);
+                            pObject->m_objectFlags |= 0x40;
+                        } else if ((pObject->m_typeStatus & 7) == 4 && !pObject->m_objectData->causesExplosion)
+                            pObject->m_objectFlags |= 0x40;
+
+                        if (!(m_physicalFlags & 4) && pObject->m_objectData->uprootLimit > 200.0f)
+                            ApplyForce(gF_9400d0 * cp->normal * *a, vecOffsetA, true);
+                    } else {
+                        if (IsGlassModel(pObject))
+                            Func_738a10(pObject, *a);
+
                         return ApplyStaticCollision(other, cp, a);
-                    }
-                    if (IsGlassModel(other))
-                        Func_739910((CObject*)other, *a, *(CVector*)(&m_vecMoveSpeed.x), *(CVector*)cp, 0);
-                    else
-                        other->SetIsStatic(0);
-                    unsigned mi = (unsigned)other->m_modelIndex;
-                    bool set40 = false;
-                    if (mi == g_93fe1c && !(*(unsigned char*)&((CObject*)other)->m_objectFlags & 0x40)) {
-                        // the ternary goes straight into the argument: the original duplicates the call
-                        // over its two branches (0x4a7570 at 0x559e66 and 0x559e79)
-                        gFx.Func_4a7570(other->m_matrix ? &other->m_matrix->pos : (CVector*)&other->m_placement);
-                        set40 = true;
-                    } else if ((mi == gModel_93fdd0 || mi == gModel_93fdd4) && !(*(unsigned char*)&((CObject*)other)->m_objectFlags & 0x40)) {
-                        CVector* op = other->m_matrix ? &other->m_matrix->pos : (CVector*)&other->m_placement;
-                        int rr = rand();
-                        CPickups::CreateSomeMoney(*op, rr % 100);
-                        set40 = true;
-                    } else if ((other->m_typeStatus & 7) == 4 && info->causesExplosion == 0)
-                        set40 = true;
-                    if (set40)
-                        ((CObject*)other)->m_objectFlags |= 0x40;
-                    if (!(m_physicalFlags & 4) && 200.0 < info->uprootLimit) {
-                        CVector n2 = Scale_559(cp, gF_9400d0);
-                        float imp = *a;
-                        CVector f = CVector(imp * n2.x, n2.y * imp, imp * n2.z);
-                        ApplyForce(f, r, true);
                     }
                 }
             }
         }
+
         if ((other->m_flags & 4) || (other->m_flags & 0x40000))
             return false;
+
         if (!(other->m_physicalFlags & 4))
             other->AddToMovingList();
     }
 
-    unsigned tf40 = m_physicalFlags;
-    CVector* n = CpNormal_559(cp);
-    if ((tf40 >> 4) & 1) {
-        of40 = other->m_physicalFlags;
-        if (of40 & 0x10) {
-            // neither turns
-            bool both = false;
-            float uA = DotN_559(*(CVector*)(&m_vecMoveSpeed.x), cp), uB = DotN_559(*(CVector*)(&other->m_vecMoveSpeed.x), cp);
-            float mA = m_mass, mB = other->m_mass, v;
-            if (!(tf40 & 4) && !(tf40 & 0x2000)) {
-                v = uB;
-                if (!(of40 & 4) && !(of40 & 0x2000)) {
-                    if (((CPed*)this)->m_nThirdPedFlags & 0x80000000) {
-                        both = true;
-                        v = (uA * mA * gF_9400cc + mB * uB) / (mB + mA * gF_9400cc);
-                    } else if (!(uB < 0.0f))
-                        v = 0.0f;
-                }
-            } else {
-                both = true;
-                v = uA;
-            }
-            if (!(uA - v < 0.0f))
-                return false;
-            float e = (float)((other->m_elasticity + m_elasticity) * 0.5);
-            float vA = ((m_flags >> 12) & 1) ? v : v - e * (uA - v);
-            *a = (vA - uA) * mA;
-            CVector fA = Scale_559(cp, *a);
+    if (((m_physicalFlags >> 4) & 1) && (other->m_physicalFlags & 0x10)) {
+        Va = DotProduct(m_vecMoveSpeed, cp->normal);
+        Vb = DotProduct(other->m_vecMoveSpeed, cp->normal);
+
+        Ma = m_mass;
+        Mb = other->m_mass;
+
+        bool bForceSecondPedResponse = false;
+
+        if ((m_physicalFlags & 4) || (m_physicalFlags & 0x2000)) {
+            Vcog = Va;
+            bForceSecondPedResponse = true;
+        } else if ((other->m_physicalFlags & 4) || (other->m_physicalFlags & 0x2000))
+            Vcog = Vb;
+        else if (((CPed*)this)->m_nThirdPedFlags & 0x80000000) {
+            Vcog = (gF_9400cc * Ma * Va + Mb * Vb) / (gF_9400cc * Ma + Mb);
+            bForceSecondPedResponse = true;
+        } else
+            Vcog = Vb < 0.0f ? Vb : 0.0f;
+
+        if (Va - Vcog < 0.0f) {
+            E = (m_elasticity + other->m_elasticity) * 0.5f;
+
+            if (GetHasHitWall_559(this))
+                Va2 = Vcog;
+            else
+                Va2 = Vcog - E * (Va - Vcog);
+
+            *a = (Va2 - Va) * Ma;
+
+            vecSpeedA = cp->normal * *a;
             if (!(m_physicalFlags & 4) && !(m_physicalFlags & 0x2000)) {
-                ApplyMoveForce(fA);
-                AudioEngine.ReportCollision(this, other, ucp->surfaceA, ucp->surfaceB, ((void*)cp), n, *a / mA, 1.0f, false, false);
+                ApplyMoveForce(vecSpeedA);
+
+                AudioEngine.ReportCollision(this, other, cp->surfaceA, cp->surfaceB, &cp->point, &cp->normal, *a / Ma,
+                                            1.0f, false, false);
             }
-            if (both) {
-                float vB = ((other->m_flags >> 12) & 1) ? v : v - (uB - v) * e;
-                *b = -(mB * (vB - uB));
-                CVector fB = Scale_559(cp, -*b);
+
+            if (bForceSecondPedResponse) {
+                if (GetHasHitWall_559(other))
+                    Vb2 = Vcog;
+                else
+                    Vb2 = Vcog - E * (Vb - Vcog);
+
+                *b = -(Vb2 - Vb) * Mb;
+
+                vecSpeedB = cp->normal * -*b;
                 if (!(other->m_physicalFlags & 4) && !(other->m_physicalFlags & 0x2000)) {
-                    if ((other->m_flags >> 5) & 1)
+                    if (GetIsInSafePosition_559(other))
                         other->UnapplySpeed();
-                    other->ApplyMoveForce(fB);
-                    AudioEngine.ReportCollision(other, this, ucp->surfaceB, ucp->surfaceA, ((void*)cp), n, *b / mB, 1.0f, false, false);
+
+                    other->ApplyMoveForce(vecSpeedB);
+
+                    AudioEngine.ReportCollision(other, this, cp->surfaceB, cp->surfaceA, &cp->point, &cp->normal, *b / Mb,
+                                                1.0f, false, false);
                 }
             }
             return true;
         }
-        // this doesn't turn, other does
-        CVector rB = CVector(cp->point.x - other->m_matrix->pos.x, cp->point.y - other->m_matrix->pos.y,
-                      cp->point.z - other->m_matrix->pos.z);
-        CVector vB = SpeedAt_559(other, rB, ucp->surfaceB);
-        float uA = DotN_559(*(CVector*)(&m_vecMoveSpeed.x), cp), uB = DotN_559(vB, cp);
-        float mA = m_mass * mfThis;
-        CVector dB = CVector(rB.x - comOther.x, rB.y - comOther.y, rB.z - comOther.z);
-        float mB = EffMass_559(other, dB, cp, mfOther);
-        float v = f2a ? uB : (mA * uA + uB * mB) / (mA + mB);
-        if (!(uA - v < 0.0f))
-            return false;
-        float e = (float)((other->m_elasticity + m_elasticity) * 0.5);
-        float vA = ((m_flags >> 12) & 1) ? v : v - e * (uA - v);
-        float vB2 = ((other->m_flags >> 12) & 1) ? v : v - (uB - v) * e;
-        *a = mA * (vA - uA);
-        *b = -(mB * (vB2 - uB));
-        CVector fA = Scale_559(cp, *a / mfThis);
-        CVector fB = Scale_559(cp, -(*b / mfOther));
-        if (!(m_physicalFlags & 4)) {
-            if (fA.z < 0.0f)
-                fA.z = 0.0f;
-            if (lockOther) {
-                fA.x = (float)(fA.x * 2.0);
-                fA.y = (float)(2.0 * fA.y);
+    } else if ((m_physicalFlags >> 4) & 1) {
+        vecOffsetB = cp->point - other->m_matrix->pos;
+        {
+            CVector t;
+            vecSpeedB = *other->GetSpeedAtPoint(&t, vecOffsetB);
+        }
+        if ((other->m_physicalFlags & 0x4000000) && (other->m_typeStatus & 7) == 2 && cp->surfaceB == 0x41)
+            {
+                CVector t;
+                vecSpeedB += *((CVehicle*)other)->AddMovingCollisionSpeed(&t, &vecOffsetB);
             }
-            ApplyMoveForce(fA);
+
+        Va = DotProduct(m_vecMoveSpeed, cp->normal);
+        Vb = DotProduct(vecSpeedB, cp->normal);
+
+        Ma = MassMultA * m_mass;
+        if (other->m_physicalFlags & 0x20)
+            Mb = 1.0f / (CrossProduct(vecOffsetB - vecCOMb, cp->normal).MagnitudeSqr() / (MassMultB * other->m_turnMass));
+        else
+            Mb = 1.0f / (1.0f / (MassMultB * other->m_mass) +
+                         CrossProduct(vecOffsetB - vecCOMb, cp->normal).MagnitudeSqr() / (MassMultB * other->m_turnMass));
+
+        if (bPhysicalMovingInfiniteMass)
+            Vcog = Vb;
+        else
+            Vcog = (Ma * Va + Mb * Vb) / (Ma + Mb);
+
+        if (Va - Vcog < 0.0f) {
+            E = (m_elasticity + other->m_elasticity) * 0.5f;
+
+            if (GetHasHitWall_559(this))
+                Va2 = Vcog;
+            else
+                Va2 = Vcog - E * (Va - Vcog);
+
+            if (GetHasHitWall_559(other))
+                Vb2 = Vcog;
+            else
+                Vb2 = Vcog - E * (Vb - Vcog);
+
+            *a = (Va2 - Va) * Ma;
+            *b = -(Vb2 - Vb) * Mb;
+
+            vecForceA = cp->normal * (*a / MassMultA);
+            vecForceB = cp->normal * -(*b / MassMultB);
+
+            if (!(m_physicalFlags & 4)) {
+                if (vecForceA.z < 0.0f)
+                    vecForceA.z = 0.0f;
+
+                if (bThisStandingOnPhysical) {
+                    vecForceA.x *= 2.0f;
+                    vecForceA.y *= 2.0f;
+                }
+
+                ApplyMoveForce(vecForceA);
+            }
+
+            if (!(other->m_physicalFlags & 4) && !bThisStandingOnPhysical) {
+                if (GetIsInSafePosition_559(other))
+                    other->UnapplySpeed();
+
+                other->ApplyForce(vecForceB, vecOffsetB, true);
+            }
+
+            AudioEngine.ReportCollision(this, other, cp->surfaceA, cp->surfaceB, &cp->point, &cp->normal, *a / Ma, 1.0f,
+                                        false, false);
+            AudioEngine.ReportCollision(other, this, cp->surfaceB, cp->surfaceA, &cp->point, &cp->normal, *b / Mb, 1.0f,
+                                        false, false);
+            return true;
         }
-        if (!(other->m_physicalFlags & 4) && !lockOther) {
-            if ((other->m_flags >> 5) & 1)
-                other->UnapplySpeed();
-            other->ApplyForce(fB, rB, true);
+        return false;
+    } else if (other->m_physicalFlags & 0x10) {
+        vecOffsetA = cp->point - m_matrix->pos;
+        {
+            CVector t;
+            vecSpeedA = *GetSpeedAtPoint(&t, vecOffsetA);
         }
-        AudioEngine.ReportCollision(this, other, ucp->surfaceA, ucp->surfaceB, ((void*)cp), n, *a / mA, 1.0f, false, false);
-        AudioEngine.ReportCollision(other, this, ucp->surfaceB, ucp->surfaceA, ((void*)cp), n, *b / mB, 1.0f, false, false);
-        return true;
+        if ((m_physicalFlags & 0x4000000) && (m_typeStatus & 7) == 2 && cp->surfaceA == 0x41)
+            {
+                CVector t;
+                vecSpeedA += *((CVehicle*)this)->AddMovingCollisionSpeed(&t, &vecOffsetA);
+            }
+
+        Va = DotProduct(vecSpeedA, cp->normal);
+        Vb = DotProduct(other->m_vecMoveSpeed, cp->normal);
+
+        if (m_physicalFlags & 0x20)
+            Ma = 1.0f / (CrossProduct(vecOffsetA - vecCOMa, cp->normal).MagnitudeSqr() / (MassMultA * m_turnMass));
+        else
+            Ma = 1.0f / (1.0f / (MassMultA * m_mass) +
+                         CrossProduct(vecOffsetA - vecCOMa, cp->normal).MagnitudeSqr() / (MassMultA * m_turnMass));
+        Mb = MassMultB * other->m_mass;
+
+        Vcog = (Ma * Va + Mb * Vb) / (Ma + Mb);
+
+        if (Va - Vcog < 0.0f) {
+            E = (m_elasticity + other->m_elasticity) * 0.5f;
+
+            if (GetHasHitWall_559(this))
+                Va2 = Vcog;
+            else
+                Va2 = Vcog - E * (Va - Vcog);
+
+            if (GetHasHitWall_559(other))
+                Vb2 = Vcog;
+            else
+                Vb2 = Vcog - E * (Vb - Vcog);
+
+            *a = (Va2 - Va) * Ma;
+            *b = -(Vb2 - Vb) * Mb;
+
+            vecForceA = cp->normal * (*a / MassMultA);
+            vecForceB = cp->normal * (-*b / MassMultB);
+
+            if (!(m_physicalFlags & 4) && !bPhysicalStandingOnThis) {
+                if (vecForceA.z < 0.0f)
+                    vecForceA.z = 0.0f;
+                ApplyForce(vecForceA, vecOffsetA, true);
+            }
+
+            if (!(other->m_physicalFlags & 4)) {
+                if (vecForceB.z < 0.0f) {
+                    vecForceB.z = 0.0f;
+                    if (fabs(Va) < 0.01)
+                        vecForceB *= 0.5f;
+                }
+
+                if (bPhysicalStandingOnThis) {
+                    vecForceB.x *= 2.0f;
+                    vecForceB.y *= 2.0f;
+                }
+
+                if (GetIsInSafePosition_559(other))
+                    other->UnapplySpeed();
+
+                other->ApplyMoveForce(vecForceB);
+            }
+
+            AudioEngine.ReportCollision(this, other, cp->surfaceA, cp->surfaceB, &cp->point, &cp->normal, *a / Ma, 1.0f,
+                                        false, false);
+            AudioEngine.ReportCollision(other, this, cp->surfaceB, cp->surfaceA, &cp->point, &cp->normal, *b / Mb, 1.0f,
+                                        false, false);
+            return true;
+        }
+        return false;
+    } else {
+        vecOffsetA = cp->point - m_matrix->pos;
+        vecOffsetB = cp->point - other->m_matrix->pos;
+
+        {
+
+            CVector t;
+
+            vecSpeedA = *GetSpeedAtPoint(&t, vecOffsetA);
+
+        }
+        if ((m_physicalFlags & 0x4000000) && (m_typeStatus & 7) == 2 && cp->surfaceA == 0x41)
+            {
+                CVector t;
+                vecSpeedA += *((CVehicle*)this)->AddMovingCollisionSpeed(&t, &vecOffsetA);
+            }
+
+        {
+
+            CVector t;
+
+            vecSpeedB = *other->GetSpeedAtPoint(&t, vecOffsetB);
+
+        }
+        if ((other->m_physicalFlags & 0x4000000) && (other->m_typeStatus & 7) == 2 && cp->surfaceB == 0x41)
+            {
+                CVector t;
+                vecSpeedB += *((CVehicle*)other)->AddMovingCollisionSpeed(&t, &vecOffsetB);
+            }
+
+        Va = DotProduct(vecSpeedA, cp->normal);
+        Vb = DotProduct(vecSpeedB, cp->normal);
+
+        if (m_physicalFlags & 0x20)
+            Ma = 1.0f / (CrossProduct(vecOffsetA - vecCOMa, cp->normal).MagnitudeSqr() / (MassMultA * m_turnMass));
+        else
+            Ma = 1.0f / (1.0f / (MassMultA * m_mass) +
+                         CrossProduct(vecOffsetA - vecCOMa, cp->normal).MagnitudeSqr() / (MassMultA * m_turnMass));
+
+        if (other->m_physicalFlags & 0x20)
+            Mb = 1.0f / (CrossProduct(vecOffsetB - vecCOMb, cp->normal).MagnitudeSqr() / (MassMultB * other->m_turnMass));
+        else
+            Mb = 1.0f / (1.0f / (MassMultB * other->m_mass) +
+                         CrossProduct(vecOffsetB - vecCOMb, cp->normal).MagnitudeSqr() / (MassMultB * other->m_turnMass));
+
+        Vcog = (Ma * Va + Mb * Vb) / (Ma + Mb);
+
+        if (Va - Vcog < 0.0f) {
+            E = (m_elasticity + other->m_elasticity) * 0.5f;
+
+            if (GetHasHitWall_559(this))
+                Va2 = Vcog;
+            else
+                Va2 = Vcog - E * (Va - Vcog);
+
+            if (GetHasHitWall_559(other))
+                Vb2 = Vcog;
+            else
+                Vb2 = Vcog - E * (Vb - Vcog);
+
+            *a = (Va2 - Va) * Ma;
+            *b = -(Vb2 - Vb) * Mb;
+
+            vecForceA = cp->normal * (*a / MassMultA);
+            vecForceB = cp->normal * (-*b / MassMultB);
+
+            if ((m_typeStatus & 7) == 2 && !GetHasHitWall_559(this) && !(m_physicalFlags & 4)) {
+                if (cp->normal.z < 0.7f)
+                    vecForceA.z *= 0.3f;
+
+                if (m_status == 0)
+                    vecOffsetA *= 0.8f;
+
+                if (g_c100ba)
+                    ApplyFrictionForce(-0.3f * vecForceA, vecOffsetA);
+            }
+
+            if ((other->m_typeStatus & 7) == 2 && !GetHasHitWall_559(other) && !(other->m_physicalFlags & 4)) {
+                if (cp->normal.z > -0.7f)
+                    vecForceB.z *= 0.3f;
+
+                if (other->m_status == 0)
+                    vecOffsetB *= 0.8f;
+
+                if (g_c100ba)
+                    other->ApplyFrictionForce(-0.3f * vecForceB, vecOffsetB);
+            }
+
+            if (gCheatActive[54]) {
+                if ((CPhysical*)FindPlayerVehicle(-1, false) == this && (other->m_typeStatus & 7) == 2 &&
+                    ((CVehicle*)other)->m_nCreatedBy != 2)
+                    other->m_physicalFlags &= ~2u;
+
+                if ((CPhysical*)FindPlayerVehicle(-1, false) == other && (m_typeStatus & 7) == 2 &&
+                    ((CVehicle*)this)->m_nCreatedBy != 2)
+                    m_physicalFlags &= ~2u;
+            }
+
+            if (!(m_physicalFlags & 4))
+                ApplyForce(vecForceA, vecOffsetA, true);
+
+            if (!(other->m_physicalFlags & 4)) {
+                if (GetIsInSafePosition_559(other))
+                    other->UnapplySpeed();
+
+                other->ApplyForce(vecForceB, vecOffsetB, true);
+            }
+
+            AudioEngine.ReportCollision(this, other, cp->surfaceA, cp->surfaceB, &cp->point, &cp->normal, *a / Ma, 1.0f,
+                                        false, false);
+            AudioEngine.ReportCollision(other, this, cp->surfaceB, cp->surfaceA, &cp->point, &cp->normal, *b / Mb, 1.0f,
+                                        false, false);
+            return true;
+        }
     }
 
-    CVector rA = CVector(cp->point.x - m_matrix->pos.x, cp->point.y - m_matrix->pos.y, cp->point.z - m_matrix->pos.z);
-    if (!(other->m_physicalFlags & 0x10)) {
-        // both turn
-        CVector rB = CVector(cp->point.x - other->m_matrix->pos.x, cp->point.y - other->m_matrix->pos.y,
-                      cp->point.z - other->m_matrix->pos.z);
-        CVector vA = SpeedAt_559(this, rA, ucp->surfaceA);
-        CVector vB = SpeedAt_559(other, rB, ucp->surfaceB);
-        float uA = DotN_559(vA, cp), uB = DotN_559(vB, cp);
-        CVector dA = CVector(rA.x - comThis.x, rA.y - comThis.y, rA.z - comThis.z);
-        float mA = EffMass_559(this, dA, cp, mfThis);
-        CVector dB = CVector(rB.x - comOther.x, rB.y - comOther.y, rB.z - comOther.z);
-        float mB = EffMass_559(other, dB, cp, mfOther);
-        float v = (uB * mB + uA * mA) / (mB + mA);
-        if (!(uA - v < 0.0f))
-            return false;
-        float e = (float)((other->m_elasticity + m_elasticity) * 0.5);
-        float vA2 = ((m_flags >> 12) & 1) ? v : v - e * (uA - v);
-        float vB2 = ((other->m_flags >> 12) & 1) ? v : v - (uB - v) * e;
-        *a = mA * (vA2 - uA);
-        *b = -((vB2 - uB) * mB);
-        CVector fA = Scale_559(cp, *a / mfThis);
-        CVector fB = Scale_559(cp, -*b / mfOther);
-        CVector pA = rA, pB = rB;
-        if ((m_typeStatus & 7) == 2 && !((m_flags >> 12) & 1) && !(m_physicalFlags & 4)) {
-            if (n->z < 0.7f)
-                fA.z = (float)(fA.z * 0.3f);
-            if (m_status == 0) {
-                pA.x = (float)(pA.x * 0.8f);
-                pA.y = (float)(pA.y * 0.8f);
-                pA.z = (float)(pA.z * 0.8f);
-            }
-            if (g_c100ba) {
-                CVector t = CVector((float)(fA.x * -0.3f), (float)(fA.y * -0.3f), (float)(-0.3f * fA.z));
-                ApplyFrictionForce(t, pA);
-            }
-        }
-        if ((other->m_typeStatus & 7) == 2 && !((other->m_flags >> 12) & 1) && !(other->m_physicalFlags & 4)) {
-            if (n->z * -1.0 < 0.7f)
-                fB.z = (float)(fB.z * 0.3f);
-            if (other->m_status == 0) {
-                pB.x = (float)(pB.x * 0.8f);
-                pB.y = (float)(pB.y * 0.8f);
-                pB.z = (float)(0.8f * pB.z);
-            }
-            if (g_c100ba) {
-                CVector t = CVector((float)(fB.x * -0.3f), (float)(fB.y * -0.3f), (float)(-0.3f * fB.z));
-                other->ApplyFrictionForce(t, pB);
-            }
-        }
-        if (gCheatActive[54]) {
-            if ((CPhysical*)FindPlayerVehicle(-1, false) == this &&(other->m_typeStatus & 7) == 2 && ((CVehicle*)other)->m_nCreatedBy != 2)
-                other->m_physicalFlags &= ~2u;
-            if ((CPhysical*)FindPlayerVehicle(-1, false) == other &&(m_typeStatus & 7) == 2 && ((CVehicle*)this)->m_nCreatedBy != 2)
-                m_physicalFlags &= ~2u;
-        }
-        if (!(m_physicalFlags & 4))
-            ApplyForce(fA, pA, true);
-        if (!(other->m_physicalFlags & 4)) {
-            if ((other->m_flags >> 5) & 1)
-                other->UnapplySpeed();
-            other->ApplyForce(fB, pB, true);
-        }
-        AudioEngine.ReportCollision(this, other, ucp->surfaceA, ucp->surfaceB, ((void*)cp), n, *a / mA, 1.0f, false, false);
-        AudioEngine.ReportCollision(other, this, ucp->surfaceB, ucp->surfaceA, ((void*)cp), n, *b / mB, 1.0f, false, false);
-        return true;
-    }
-    // this turns, other doesn't
-    CVector vA = SpeedAt_559(this, rA, ucp->surfaceA);
-    float uA = DotN_559(vA, cp), uB = DotN_559(*(CVector*)(&other->m_vecMoveSpeed.x), cp);
-    CVector dA = CVector(rA.x - comThis.x, rA.y - comThis.y, rA.z - comThis.z);
-    float mA = EffMass_559(this, dA, cp, mfThis);
-    float mB = other->m_mass * mfOther;
-    float v = (uB * mB + uA * mA) / (mB + mA);
-    if (!(uA - v < 0.0f))
-        return false;
-    float e = (float)((other->m_elasticity + m_elasticity) * 0.5);
-    float vA2 = ((m_flags >> 12) & 1) ? v : v - e * (uA - v);
-    float vB2 = ((other->m_flags >> 12) & 1) ? v : v - (uB - v) * e;
-    *a = (vA2 - uA) * mA;
-    *b = -((vB2 - uB) * mB);
-    CVector fA = Scale_559(cp, *a / mfThis);
-    CVector fB = Scale_559(cp, -*b / mfOther);
-    if (!(m_physicalFlags & 4) && !f3d) {
-        if (fA.z < 0.0f)
-            fA.z = 0.0f;
-        ApplyForce(fA, rA, true);
-    }
-    if (!(other->m_physicalFlags & 4)) {
-        if (fB.z < 0.0f) {
-            fB.z = 0.0f;
-            if (fabs(uA) < 0.01) {
-                fB.x = (float)(fB.x * 0.5);
-                fB.y = (float)(fB.y * 0.5);
-                fB.z = (float)(0.5 * 0.0);
-            }
-        }
-        if (f3d) {
-            fB.x = (float)(fB.x * 2.0);
-            fB.y = (float)(2.0 * fB.y);
-        }
-        if ((other->m_flags >> 5) & 1)
-            other->UnapplySpeed();
-        other->ApplyMoveForce(fB);
-    }
-    AudioEngine.ReportCollision(this, other, ucp->surfaceA, ucp->surfaceB, ((void*)cp), n, *a / mA, 1.0f, false, false);
-    AudioEngine.ReportCollision(other, this, ucp->surfaceB, ucp->surfaceA, ((void*)cp), n, *b / mB, 1.0f, false, false);
-    return true;
+    return false;
 }
 
 // one col point loop of 0x55de60

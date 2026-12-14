@@ -22,6 +22,7 @@ struct CVector : public RwV3d {
     }
 
     float MagnitudeSqr() const { return x * x + y * y + z * z; } // 0x406f30
+    float MagnitudeSqrCall() const; // 0x406f30 MagnitudeSqr's emitted copy, for the sites where the original calls it instead of expanding it (0x559bff)
     float Magnitude2D() const { return sqrt(x * x + y * y); } // 0x406ec0
     float Magnitude() const { return sqrt(x * x + y * y + z * z); } // 0x408600
 
