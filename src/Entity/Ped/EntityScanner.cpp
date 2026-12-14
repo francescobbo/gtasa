@@ -3,60 +3,37 @@
 #define CEVENTESCALATOR_CTOR_INLINE // the original inlines the CEventEscalator ctor into Clone
 #define CEVENT_CTOR_OUT_OF_LINE // the original calls the CEvent ctor (0x4b3720) in CEventEscalator::Clone
 #include "Ped.h"
-#include <float.h>
-#include "ColPoint.h"
-#include "Maths.h"
 #include "PedGroup.h"
-#include "RdataConsts.h"
-#include "Clothes.h"
 #include "Common.h"
-#include <new>
-#include "AnimBlendAggregate.h"
 #include "PedObstacleRouting.h"
 #include "DamageCalc.h"
 #include "AttractorScanner.h"
 #include "EntityScanner.h"
 #include "Vehicle.h"
-#include "Object.h"
 #include "IkMgr.h"
 #include "Fx.h"
 #include "PedAttractorManager.h"
-#include "EventHandler.h"
 #include "TaskManager.h"
 #include "EventGroup.h"
 #include "Event.h"
-#include <stdlib.h>
-#include <stdio.h>
 #include <math.h>
 #include <string.h>
 #include "PedIntelligence.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "PedGroup.h"
-#include "FireMgr.h"
 #include "events/EventClasses.h"
 #include "Task.h"
-#include "Timer.h"
 #include "DecisionMakers.h"
-#include "RwCamera.h"
 #include "Pool.h"
-#include "Bike.h"
 #include "tasks/TaskComplexClasses.h"
 #include "BaseModelInfo.h"
-#include "ColModel.h"
 #include "Pool.h"
 #include "InterestingEvents.h"
-#include "LoadMonitor.h"
 #include "Sector.h"
-#include "Scripted2dEffects.h"
-#include "AnimBlock.h"
 #include "DataGlobalsC.h"
-#include "Pools.h"
-#include "DecisionChoice.h"
 #include "Camera.h"
 #include "Cam.h"
-#include "rw_api.h"
 #include "World.h"
-#include "events/EventGlobalGroup.h"
 // Declarations the other pieces of the old Entity/Ped/PedIntelligenceCore.cpp had at file level.
 void FindObjectsInRange_57dc80(CVector*, float, bool, short*, short, CEntity**, bool, bool, bool, bool, bool); // 0x57dc80
 extern unsigned char g_c97e64[20]; // 0xc97e64
@@ -248,13 +225,13 @@ void CAttractorScanner::Init() {
 CPedAttractorManager* GetPedAttractorManager();                // 0x608cd0
 bool Func_606ff0(C2dEffectAttractor* fx, CMatrix* m, int unused, CEntity* ped); // 0x606ff0
 int GetEffectIndex(C2dEffectAttractor* fx);                                     // 0x7297f0 the effect's index (for the radii at 0xcc5dd0)
-extern float g_d0d074;                                         // 0xd0d074 rain
+extern float gRain;                                         // 0xd0d074 rain
 
 // 0x61c250
 void CAttractorScanner::Func_61c250(C2dEffectAttractor* fx, CEntity* e, CPed* ped) {
     float* dists = field_68;
     int t = fx->type;
-    if (0.2f <= g_d0d074 ? t != 4 : t == 4)
+    if (0.2f <= gRain ? t != 4 : t == 4)
         return;
     CVector pos;
     if (e)

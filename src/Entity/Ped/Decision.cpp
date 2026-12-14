@@ -3,25 +3,14 @@
 #define CEVENTESCALATOR_CTOR_INLINE // the original inlines the CEventEscalator ctor into Clone
 #define CEVENT_CTOR_OUT_OF_LINE // the original calls the CEvent ctor (0x4b3720) in CEventEscalator::Clone
 #include "Ped.h"
-#include <float.h>
-#include "ColPoint.h"
-#include "Maths.h"
 #include "PedGroup.h"
-#include "RdataConsts.h"
-#include "Clothes.h"
-#include "Common.h"
-#include <new>
-#include "AnimBlendAggregate.h"
 #include "PedObstacleRouting.h"
 #include "DamageCalc.h"
 #include "AttractorScanner.h"
 #include "EntityScanner.h"
-#include "Vehicle.h"
-#include "Object.h"
 #include "IkMgr.h"
 #include "Fx.h"
 #include "PedAttractorManager.h"
-#include "EventHandler.h"
 #include "TaskManager.h"
 #include "EventGroup.h"
 #include "Event.h"
@@ -32,31 +21,17 @@
 #include "PedIntelligence.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "PedGroup.h"
-#include "FireMgr.h"
 #include "events/EventClasses.h"
 #include "Task.h"
 #include "Timer.h"
 #include "DecisionMakers.h"
-#include "RwCamera.h"
 #include "Pool.h"
-#include "Bike.h"
 #include "tasks/TaskComplexClasses.h"
-#include "BaseModelInfo.h"
-#include "ColModel.h"
 #include "Pool.h"
 #include "InterestingEvents.h"
-#include "LoadMonitor.h"
-#include "Sector.h"
-#include "Scripted2dEffects.h"
-#include "AnimBlock.h"
-#include "DataGlobalsC.h"
-#include "Pools.h"
 #include "DecisionChoice.h"
 #include "Camera.h"
-#include "Cam.h"
-#include "rw_api.h"
 #include "World.h"
-#include "events/EventGlobalGroup.h"
 const char* gPedDecisionFiles_945728[5] = {"m_empty.ped", "m_norm.ped", "m_tough.ped", "m_weak.ped", "m_steal.ped"}; // 0x945728
 const char* gGroupDecisionFiles_94573c[1] = {"MISSION.grp"}; // 0x94573c
 extern unsigned char g_c97e64[20]; // 0xc97e64
@@ -75,7 +50,7 @@ void CTimer::Start(int a0) {
 }
 
 // ---- decisions (see the loaders at 0x623cd0, 0x5dcab0)
-unsigned char g_c97e28[20]; // 0xc97e28 type of each maker
+unsigned char gDecisionMakerTypes[20]; // 0xc97e28 type of each maker (name: Android CDecisionMakerTypes::m_types)
 
 
 // 0x61c830
