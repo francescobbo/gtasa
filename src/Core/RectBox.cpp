@@ -1,18 +1,9 @@
 // Boundary: unproven: objmap low at 0x568a40; the CRect and CBox helpers that follow AddItem in the unit (0x568a40-0x568be0)
 #include "Vector.h"
-#include "RdataConsts.h"
-#include "PtrList.h"
-#include "QuadTreeNode.h"
 #include "QuadTreePool.h"
 #include <windows.h>
-#include "Placeable.h"
-#include "Pool.h"
-#include <stdio.h>
-#include <new>
-#include <string.h>
 #include <stdlib.h>
 #include <math.h>
-#include "PS2Keyboard.h"
 #include "Rect.h"
 #include "Box.h"
 #include "ControllerCameraDrafts.h"

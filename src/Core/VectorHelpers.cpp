@@ -1,16 +1,8 @@
 // Boundary: unproven: objmap low confidence (0x404190-0x4045f0 floating); split by class: CVector / CVector2D / Min.
 
-#include "Entity.h"
-#include "Vector.h"
 #include <math.h>
 #include <windows.h>
-#include <string.h>
-#include <stdio.h>
-#include "Pool.h"
-#include "Rect.h"
 #include "Vector2D.h"
-#include "StreamingInfo_407.h"
-#include "QuadTreeNode.h"
 
 // Unit 0x404350-0x4045f0 (no RTTI; end: low objmap boundary). The CRect methods (0x4041c0-0x4042e0) moved to src/Core/Rect.cpp.
 // 0x404350
