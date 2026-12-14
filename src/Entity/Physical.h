@@ -21,7 +21,7 @@ public:
     void AddToMovingList();                                // 0x5537f0 (node in field_b4)
     void RemoveFromMovingList();                           // 0x553850
     // collision against the sector lists (unit_5596f8.cpp)
-    bool ApplyCollision(CEntity* other, CColPoint* colPoint, float* a, float* b);                                   // 0x559700 (name from behaviour)
+    bool ApplyCollision(CPhysical* pPhysical, CColPoint& colPoint, float& fImpulseMagnitudeA, float& fImpulseMagnitudeB);                                   // 0x559700 (name from behaviour)
     bool ProcessCollisionSector(int x, int y);                                                                 // 0x55c9d0 one sector (name from behaviour)
     bool ProcessCollisionRepeatSector(class CPtrListDouble* lists);                                                           // 0x55de60 a sector's two entity lists (name from behaviour)
     bool ProcessCollisionSectors();                                                                            // 0x55e750 every sector under the bound rect (name from behaviour)

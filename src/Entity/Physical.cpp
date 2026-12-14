@@ -2303,17 +2303,12 @@ static __forceinline void StatHit_559() {
     IncrementStat_572cd0(0x7d,(float)(rand() % 30 + 30));
 }
 
-// the inline flag getters of the original (GetHasHitWall, GetIsStuck, GetIsInSafePosition: `shr; test 1`)
-static inline bool GetHasHitWall_559(CEntity* e) { return (e->m_flags >> 12) & 1; }
-static inline bool GetIsStuck_559(CEntity* e) { return (e->m_flags >> 4) & 1; }
-static inline bool GetIsInSafePosition_559(CEntity* e) { return (e->m_flags >> 5) & 1; }
-
 
 // the collision response between this and other at colPoint; a / b get the two impulses
 // structure and locals from Android CPhysical::ApplyCollision(CPhysical*, CColPoint&, float&, float&)
 // 0x559700
-bool CPhysical::ApplyCollision(CEntity* otherE, CColPoint* cp, float* a, float* b) {
-    CPhysical* other = (CPhysical*)otherE;
+bool CPhysical::ApplyCollision(CPhysical* pPhysical, CColPoint& colPoint, float& fImpulseMagnitudeA,
+                               float& fImpulseMagnitudeB) {
     CVector vecOffsetA;
     CVector vecOffsetB;
     CVector vecSpeedA;
@@ -2325,15 +2320,16 @@ bool CPhysical::ApplyCollision(CEntity* otherE, CColPoint* cp, float* a, float* 
     float Vcog;
     float E;
     float Mb, Ma;
+    float TurnMassA, TurnMassB;
     float MassMultA;
     float MassMultB = 1.0f;
     bool bThisStandingOnPhysical = false;
     bool bPhysicalStandingOnThis = false;
     bool bPhysicalMovingInfiniteMass = false;
 
-    if ((other->m_physicalFlags & 0x10) && !(m_physicalFlags & 0x20)) {
+    if ((pPhysical->m_physicalFlags & 0x10) && !(m_physicalFlags & 0x20)) {
         MassMultA = 10.0f;
-        if ((other->m_typeStatus & 7) == 3 && (CPhysical*)((CPed*)other)->m_standingOnEntity == this)
+        if ((pPhysical->m_typeStatus & 7) == 3 && (CPhysical*)((CPed*)pPhysical)->m_standingOnEntity == this)
             bPhysicalStandingOnThis = true;
     } else {
         if (m_physicalFlags & 1)
@@ -2343,124 +2339,128 @@ bool CPhysical::ApplyCollision(CEntity* otherE, CColPoint* cp, float* a, float* 
     }
 
     if (m_physicalFlags & 0x10) {
-        if ((m_typeStatus & 7) == 3 && ((CPed*)this)->IsPlayer() && (other->m_typeStatus & 7) == 2 &&
-            (other->m_status == 4 || other->m_status == 5 || (m_flags & 0x1000)))
-            MassMultB = 1.0f / ((other->m_mass - 2000.0f < 0.0f ? 0.0f : other->m_mass - 2000.0f) * 0.0002f + 1.0f);
-        else if (!(other->m_physicalFlags & 0x20))
+        if ((m_typeStatus & 7) == 3 && ((CPed*)this)->IsPlayer() && (pPhysical->m_typeStatus & 7) == 2 &&
+            (pPhysical->m_status == 4 || pPhysical->m_status == 5 || (m_flags & 0x1000)))
+            MassMultB = 1.0f / ((pPhysical->m_mass - 2000.0f < 0.0f ? 0.0f : pPhysical->m_mass - 2000.0f) * 0.0002f + 1.0f);
+        else if (!(pPhysical->m_physicalFlags & 0x20))
             MassMultB = 10.0f;
 
-        if ((m_typeStatus & 7) == 3 && (CPhysical*)((CPed*)this)->m_standingOnEntity == other) {
+        if ((m_typeStatus & 7) == 3 && (CPhysical*)((CPed*)this)->m_standingOnEntity == pPhysical) {
             MassMultB = 10.0f;
             bThisStandingOnPhysical = true;
         }
     } else if ((m_typeStatus & 7) == 2 && ((CVehicle*)this)->m_pVehicleBeingTowed)
         MassMultB = (((CVehicle*)this)->m_pVehicleBeingTowed->m_mass + m_mass) / m_mass;
-    else if (other->m_physicalFlags & 1)
-        MassMultB = 2.0f;
+    else {
+        if (pPhysical->m_physicalFlags & 1)
+            MassMultB = 2.0f;
+        else
+            MassMultB = 1.0f;
+    }
 
-    if (((other->m_physicalFlags & 4) && !(other->m_physicalFlags & 8)) ||
-        (other->m_attachedTo && !(other->m_physicalFlags & 0x40))) {
-        bThisStandingOnPhysical = false;
+    if (((pPhysical->m_physicalFlags & 4) && !(pPhysical->m_physicalFlags & 8)) ||
+        (pPhysical->m_attachedTo && !(pPhysical->m_physicalFlags & 0x40))) {
         bPhysicalMovingInfiniteMass = true;
+        bThisStandingOnPhysical = false;
     }
 
     CVector vecCOMa = Multiply3x3_MV(*m_matrix, m_vecCentreOfMass);
-    CVector vecCOMb = Multiply3x3_MV(*other->m_matrix, other->m_vecCentreOfMass);
+    CVector vecCOMb = Multiply3x3_MV(*pPhysical->m_matrix, pPhysical->m_vecCentreOfMass);
 
     if (m_physicalFlags & 0x40)
         vecCOMa = CVector(0.0f, 0.0f, 0.0f);
 
-    if (other->m_physicalFlags & 0x40)
+    if (pPhysical->m_physicalFlags & 0x40)
         vecCOMb = CVector(0.0f, 0.0f, 0.0f);
 
-    if (((m_typeStatus & 7) == 2 && (other->m_typeStatus & 7) == 4 && (((CObject*)other)->m_objectFlags & 0x100)) ||
-        ((other->m_typeStatus & 7) == 2 && (m_typeStatus & 7) == 4 && (((CObject*)this)->m_objectFlags & 0x100)))
-        cp->normal.z = 0.0f;
+    if (((m_typeStatus & 7) == 2 && (pPhysical->m_typeStatus & 7) == 4 && (((CObject*)pPhysical)->m_objectFlags & 0x100)) ||
+        ((pPhysical->m_typeStatus & 7) == 2 && (m_typeStatus & 7) == 4 && (((CObject*)this)->m_objectFlags & 0x100)))
+        colPoint.normal.z = 0.0f;
 
-    if (((other->m_flags & 4) || (other->m_flags & 0x40000)) && !bPhysicalMovingInfiniteMass) {
+    if (((pPhysical->m_flags & 4) || (pPhysical->m_flags & 0x40000)) && !bPhysicalMovingInfiniteMass) {
         if (m_physicalFlags & 0x10) {
-            float fSpeedAlongNormal = DotProduct(m_vecMoveSpeed, cp->normal);
+            float fSpeedAlongNormal = DotProduct(m_vecMoveSpeed, colPoint.normal);
             if (fSpeedAlongNormal < 0.0f) {
-                if ((other->m_typeStatus & 7) != 4) {
-                    if (!(other->m_physicalFlags & 4))
-                        other->SetIsStatic(0);
+                if ((pPhysical->m_typeStatus & 7) != 4) {
+                    if (!(pPhysical->m_physicalFlags & 4))
+                        pPhysical->SetIsStatic(0);
                     else
-                        return ApplyStaticCollision(other, cp, a);
+                        return ApplyStaticCollision(pPhysical, &colPoint, &fImpulseMagnitudeA);
                 } else {
-                    CObject* pObject = (CObject*)other;
+                    CObject* pObject = (CObject*)pPhysical;
 
-                    *a = -fSpeedAlongNormal * m_mass;
-                    *b = *a;
+                    fImpulseMagnitudeA = -fSpeedAlongNormal * m_mass;
+                    fImpulseMagnitudeB = fImpulseMagnitudeA;
 
-                    if (!(other->m_physicalFlags & 4) && pObject->m_objectData->uprootLimit < 9999.0f &&
-                        *a > pObject->m_objectData->uprootLimit) {
+                    if (!(pPhysical->m_physicalFlags & 4) && pObject->m_objectData->uprootLimit < 9999.0f &&
+                        fImpulseMagnitudeA > pObject->m_objectData->uprootLimit) {
                         if (IsGlassModel(pObject))
-                            Func_739910(pObject, *a, m_vecMoveSpeed, cp->point, 0);
-                        else if (!(other->m_physicalFlags & 4)) {
-                            other->SetIsStatic(0);
+                            Func_739910(pObject, fImpulseMagnitudeA, m_vecMoveSpeed, colPoint.point, 0);
+                        else if (!(pPhysical->m_physicalFlags & 4)) {
+                            pPhysical->SetIsStatic(0);
                             gPlayerInfos[gScanIdx_559()].m_nHavocCaused += 2;
                             IncrementStat_572cd0(0x7d, (float)(rand() % 30 + 30));
                         }
                     } else
-                        return ApplyStaticCollision(other, cp, a);
+                        return ApplyStaticCollision(pPhysical, &colPoint, &fImpulseMagnitudeA);
                 }
             }
         } else {
-            vecOffsetA = cp->point - m_matrix->pos;
+            vecOffsetA = colPoint.point - m_matrix->pos;
             {
                 CVector t;
                 vecSpeedA = *GetSpeedAtPoint(&t, vecOffsetA);
             }
-            if ((m_physicalFlags & 0x4000000) && (m_typeStatus & 7) == 2 && cp->surfaceA == 0x41)
+            if ((m_physicalFlags & 0x4000000) && (m_typeStatus & 7) == 2 && colPoint.surfaceA == 0x41)
                 {
                     CVector t;
                     vecSpeedA += *((CVehicle*)this)->AddMovingCollisionSpeed(&t, &vecOffsetA);
                 }
 
-            float fSpeedAlongNormal = DotProduct(vecSpeedA, cp->normal);
+            float fSpeedAlongNormal = DotProduct(vecSpeedA, colPoint.normal);
 
             if (fSpeedAlongNormal < 0.0f) {
-                if ((other->m_typeStatus & 7) != 4) {
-                    if (!(other->m_physicalFlags & 4)) {
-                        other->SetIsStatic(0);
+                if ((pPhysical->m_typeStatus & 7) != 4) {
+                    if (!(pPhysical->m_physicalFlags & 4)) {
+                        pPhysical->SetIsStatic(0);
                         gPlayerInfos[gScanIdx_559()].m_nHavocCaused += 2;
                         IncrementStat_572cd0(0x7d, (float)(rand() % 30 + 30));
                     } else
-                        return ApplyStaticCollision(other, cp, a);
+                        return ApplyStaticCollision(pPhysical, &colPoint, &fImpulseMagnitudeA);
                 } else {
-                    CObject* pObject = (CObject*)other;
+                    CObject* pObject = (CObject*)pPhysical;
 
-                    float fMass = 1.0f / (1.0f / m_mass + CrossProduct(vecOffsetA - vecCOMa, cp->normal).MagnitudeSqrCall() / m_turnMass);
+                    float fMass = 1.0f / (1.0f / m_mass + CrossProduct(vecOffsetA - vecCOMa, colPoint.normal).MagnitudeSqrCall() / m_turnMass);
 
-                    if (GetHasHitWall_559(this))
-                        *a = fSpeedAlongNormal * -1.0 * fMass;
+                    if (GetHasHitWall())
+                        fImpulseMagnitudeA = fSpeedAlongNormal * -1.0 * fMass;
                     else
-                        *a = -((1.0f + m_elasticity) * fSpeedAlongNormal * fMass);
-                    *b = *a;
+                        fImpulseMagnitudeA = -((1.0f + m_elasticity) * fSpeedAlongNormal * fMass);
+                    fImpulseMagnitudeB = fImpulseMagnitudeA;
 
                     float fSmashMult = 1.0f;
                     if ((m_typeStatus & 7) == 2 && ((CVehicle*)this)->m_nVehicleSubType == 9)
                         fSmashMult = 3.0f;
 
-                    if (pObject->m_damageEffect && fSmashMult * *a > 20.0) {
-                        pObject->TakeDamage(fSmashMult * *a, &cp->point, &cp->normal, this, 0x37);
+                    if (pObject->m_damageEffect && fSmashMult * fImpulseMagnitudeA > 20.0) {
+                        pObject->TakeDamage(fSmashMult * fImpulseMagnitudeA, &colPoint.point, &colPoint.normal, this, 0x37);
                         if (!(pObject->m_flags & 1)) {
                             if (!(m_physicalFlags & 4))
-                                ApplyForce(cp->normal * *a / (2.0f * pObject->m_objectData->colDamageMultiplier), vecOffsetA, true);
+                                ApplyForce(colPoint.normal * fImpulseMagnitudeA / (2.0f * pObject->m_objectData->colDamageMultiplier), vecOffsetA, true);
 
-                            AudioEngine.ReportCollision(this, other, cp->surfaceA, cp->surfaceB, &cp->point, &cp->normal,
-                                                        *a / fMass * 2.0f * pObject->m_objectData->colDamageMultiplier,
+                            AudioEngine.ReportCollision(this, pPhysical, colPoint.surfaceA, colPoint.surfaceB, &colPoint.point, &colPoint.normal,
+                                                        fImpulseMagnitudeA / fMass * 2.0f * pObject->m_objectData->colDamageMultiplier,
                                                         1.0f, false, false);
                             return false;
                         }
                     }
 
-                    if (!(other->m_physicalFlags & 4) && pObject->m_objectData->uprootLimit < 9999.0f &&
-                        (*a > pObject->m_objectData->uprootLimit || (GetIsStuck_559(this) && GetHasHitWall_559(this)))) {
+                    if (!(pPhysical->m_physicalFlags & 4) && pObject->m_objectData->uprootLimit < 9999.0f &&
+                        (fImpulseMagnitudeA > pObject->m_objectData->uprootLimit || (GetIsStuck() && GetHasHitWall()))) {
                         if (IsGlassModel(pObject))
-                            Func_739910(pObject, *a, m_vecMoveSpeed, cp->point, 0);
+                            Func_739910(pObject, fImpulseMagnitudeA, m_vecMoveSpeed, colPoint.point, 0);
                         else
-                            other->SetIsStatic(0);
+                            pPhysical->SetIsStatic(0);
 
                         if (pObject->m_modelIndex == g_93fe1c && !(pObject->m_objectFlags & 0x40)) {
                             gFx.Func_4a7570(pObject->m_matrix ? &pObject->m_matrix->pos : (CVector*)&pObject->m_placement);
@@ -2475,37 +2475,37 @@ bool CPhysical::ApplyCollision(CEntity* otherE, CColPoint* cp, float* a, float* 
                             pObject->m_objectFlags |= 0x40;
 
                         if (!(m_physicalFlags & 4) && pObject->m_objectData->uprootLimit > 200.0f)
-                            ApplyForce(gF_9400d0 * cp->normal * *a, vecOffsetA, true);
+                            ApplyForce(gF_9400d0 * colPoint.normal * fImpulseMagnitudeA, vecOffsetA, true);
                     } else {
                         if (IsGlassModel(pObject))
-                            Func_738a10(pObject, *a);
+                            Func_738a10(pObject, fImpulseMagnitudeA);
 
-                        return ApplyStaticCollision(other, cp, a);
+                        return ApplyStaticCollision(pPhysical, &colPoint, &fImpulseMagnitudeA);
                     }
                 }
             }
         }
 
-        if ((other->m_flags & 4) || (other->m_flags & 0x40000))
+        if ((pPhysical->m_flags & 4) || (pPhysical->m_flags & 0x40000))
             return false;
 
-        if (!(other->m_physicalFlags & 4))
-            other->AddToMovingList();
+        if (!(pPhysical->m_physicalFlags & 4))
+            pPhysical->AddToMovingList();
     }
 
-    if (((m_physicalFlags >> 4) & 1) && (other->m_physicalFlags & 0x10)) {
-        Va = DotProduct(m_vecMoveSpeed, cp->normal);
-        Vb = DotProduct(other->m_vecMoveSpeed, cp->normal);
+    if (((m_physicalFlags >> 4) & 1) && (pPhysical->m_physicalFlags & 0x10)) {
+        Va = DotProduct(m_vecMoveSpeed, colPoint.normal);
+        Vb = DotProduct(pPhysical->m_vecMoveSpeed, colPoint.normal);
 
         Ma = m_mass;
-        Mb = other->m_mass;
+        Mb = pPhysical->m_mass;
 
         bool bForceSecondPedResponse = false;
 
         if ((m_physicalFlags & 4) || (m_physicalFlags & 0x2000)) {
             Vcog = Va;
             bForceSecondPedResponse = true;
-        } else if ((other->m_physicalFlags & 4) || (other->m_physicalFlags & 0x2000))
+        } else if ((pPhysical->m_physicalFlags & 4) || (pPhysical->m_physicalFlags & 0x2000))
             Vcog = Vb;
         else if (((CPed*)this)->m_nThirdPedFlags & 0x80000000) {
             Vcog = (gF_9400cc * Ma * Va + Mb * Vb) / (gF_9400cc * Ma + Mb);
@@ -2514,65 +2514,65 @@ bool CPhysical::ApplyCollision(CEntity* otherE, CColPoint* cp, float* a, float* 
             Vcog = Vb < 0.0f ? Vb : 0.0f;
 
         if (Va - Vcog < 0.0f) {
-            E = (m_elasticity + other->m_elasticity) * 0.5f;
+            E = (m_elasticity + pPhysical->m_elasticity) * 0.5f;
 
-            if (GetHasHitWall_559(this))
+            if (GetHasHitWall())
                 Va2 = Vcog;
             else
                 Va2 = Vcog - E * (Va - Vcog);
 
-            *a = (Va2 - Va) * Ma;
+            fImpulseMagnitudeA = (Va2 - Va) * Ma;
 
-            vecSpeedA = cp->normal * *a;
+            vecSpeedA = colPoint.normal * fImpulseMagnitudeA;
             if (!(m_physicalFlags & 4) && !(m_physicalFlags & 0x2000)) {
                 ApplyMoveForce(vecSpeedA);
 
-                AudioEngine.ReportCollision(this, other, cp->surfaceA, cp->surfaceB, &cp->point, &cp->normal, *a / Ma,
+                AudioEngine.ReportCollision(this, pPhysical, colPoint.surfaceA, colPoint.surfaceB, &colPoint.point, &colPoint.normal, fImpulseMagnitudeA / Ma,
                                             1.0f, false, false);
             }
 
             if (bForceSecondPedResponse) {
-                if (GetHasHitWall_559(other))
+                if (pPhysical->GetHasHitWall())
                     Vb2 = Vcog;
                 else
                     Vb2 = Vcog - E * (Vb - Vcog);
 
-                *b = -(Vb2 - Vb) * Mb;
+                fImpulseMagnitudeB = -(Vb2 - Vb) * Mb;
 
-                vecSpeedB = cp->normal * -*b;
-                if (!(other->m_physicalFlags & 4) && !(other->m_physicalFlags & 0x2000)) {
-                    if (GetIsInSafePosition_559(other))
-                        other->UnapplySpeed();
+                vecSpeedB = colPoint.normal * -fImpulseMagnitudeB;
+                if (!(pPhysical->m_physicalFlags & 4) && !(pPhysical->m_physicalFlags & 0x2000)) {
+                    if (pPhysical->GetIsInSafePosition())
+                        pPhysical->UnapplySpeed();
 
-                    other->ApplyMoveForce(vecSpeedB);
+                    pPhysical->ApplyMoveForce(vecSpeedB);
 
-                    AudioEngine.ReportCollision(other, this, cp->surfaceB, cp->surfaceA, &cp->point, &cp->normal, *b / Mb,
+                    AudioEngine.ReportCollision(pPhysical, this, colPoint.surfaceB, colPoint.surfaceA, &colPoint.point, &colPoint.normal, fImpulseMagnitudeB / Mb,
                                                 1.0f, false, false);
                 }
             }
             return true;
         }
     } else if ((m_physicalFlags >> 4) & 1) {
-        vecOffsetB = cp->point - other->m_matrix->pos;
+        vecOffsetB = colPoint.point - pPhysical->m_matrix->pos;
         {
             CVector t;
-            vecSpeedB = *other->GetSpeedAtPoint(&t, vecOffsetB);
+            vecSpeedB = *pPhysical->GetSpeedAtPoint(&t, vecOffsetB);
         }
-        if ((other->m_physicalFlags & 0x4000000) && (other->m_typeStatus & 7) == 2 && cp->surfaceB == 0x41)
+        if ((pPhysical->m_physicalFlags & 0x4000000) && (pPhysical->m_typeStatus & 7) == 2 && colPoint.surfaceB == 0x41)
             {
                 CVector t;
-                vecSpeedB += *((CVehicle*)other)->AddMovingCollisionSpeed(&t, &vecOffsetB);
+                vecSpeedB += *((CVehicle*)pPhysical)->AddMovingCollisionSpeed(&t, &vecOffsetB);
             }
 
-        Va = DotProduct(m_vecMoveSpeed, cp->normal);
-        Vb = DotProduct(vecSpeedB, cp->normal);
+        Va = DotProduct(m_vecMoveSpeed, colPoint.normal);
+        Vb = DotProduct(vecSpeedB, colPoint.normal);
 
         Ma = MassMultA * m_mass;
-        if (other->m_physicalFlags & 0x20)
-            Mb = 1.0f / (CrossProduct(vecOffsetB - vecCOMb, cp->normal).MagnitudeSqr() / (MassMultB * other->m_turnMass));
+        if (pPhysical->m_physicalFlags & 0x20)
+            Mb = 1.0f / (CrossProduct(vecOffsetB - vecCOMb, colPoint.normal).MagnitudeSqr() / (MassMultB * pPhysical->m_turnMass));
         else
-            Mb = 1.0f / (1.0f / (MassMultB * other->m_mass) +
-                         CrossProduct(vecOffsetB - vecCOMb, cp->normal).MagnitudeSqr() / (MassMultB * other->m_turnMass));
+            Mb = 1.0f / (1.0f / (MassMultB * pPhysical->m_mass) +
+                         CrossProduct(vecOffsetB - vecCOMb, colPoint.normal).MagnitudeSqr() / (MassMultB * pPhysical->m_turnMass));
 
         if (bPhysicalMovingInfiniteMass)
             Vcog = Vb;
@@ -2580,23 +2580,23 @@ bool CPhysical::ApplyCollision(CEntity* otherE, CColPoint* cp, float* a, float* 
             Vcog = (Ma * Va + Mb * Vb) / (Ma + Mb);
 
         if (Va - Vcog < 0.0f) {
-            E = (m_elasticity + other->m_elasticity) * 0.5f;
+            E = (m_elasticity + pPhysical->m_elasticity) * 0.5f;
 
-            if (GetHasHitWall_559(this))
+            if (GetHasHitWall())
                 Va2 = Vcog;
             else
                 Va2 = Vcog - E * (Va - Vcog);
 
-            if (GetHasHitWall_559(other))
+            if (pPhysical->GetHasHitWall())
                 Vb2 = Vcog;
             else
                 Vb2 = Vcog - E * (Vb - Vcog);
 
-            *a = (Va2 - Va) * Ma;
-            *b = -(Vb2 - Vb) * Mb;
+            fImpulseMagnitudeA = (Va2 - Va) * Ma;
+            fImpulseMagnitudeB = -(Vb2 - Vb) * Mb;
 
-            vecForceA = cp->normal * (*a / MassMultA);
-            vecForceB = cp->normal * -(*b / MassMultB);
+            vecForceA = colPoint.normal * (fImpulseMagnitudeA / MassMultA);
+            vecForceB = colPoint.normal * -(fImpulseMagnitudeB / MassMultB);
 
             if (!(m_physicalFlags & 4)) {
                 if (vecForceA.z < 0.0f)
@@ -2610,62 +2610,62 @@ bool CPhysical::ApplyCollision(CEntity* otherE, CColPoint* cp, float* a, float* 
                 ApplyMoveForce(vecForceA);
             }
 
-            if (!(other->m_physicalFlags & 4) && !bThisStandingOnPhysical) {
-                if (GetIsInSafePosition_559(other))
-                    other->UnapplySpeed();
+            if (!(pPhysical->m_physicalFlags & 4) && !bThisStandingOnPhysical) {
+                if (pPhysical->GetIsInSafePosition())
+                    pPhysical->UnapplySpeed();
 
-                other->ApplyForce(vecForceB, vecOffsetB, true);
+                pPhysical->ApplyForce(vecForceB, vecOffsetB, true);
             }
 
-            AudioEngine.ReportCollision(this, other, cp->surfaceA, cp->surfaceB, &cp->point, &cp->normal, *a / Ma, 1.0f,
+            AudioEngine.ReportCollision(this, pPhysical, colPoint.surfaceA, colPoint.surfaceB, &colPoint.point, &colPoint.normal, fImpulseMagnitudeA / Ma, 1.0f,
                                         false, false);
-            AudioEngine.ReportCollision(other, this, cp->surfaceB, cp->surfaceA, &cp->point, &cp->normal, *b / Mb, 1.0f,
+            AudioEngine.ReportCollision(pPhysical, this, colPoint.surfaceB, colPoint.surfaceA, &colPoint.point, &colPoint.normal, fImpulseMagnitudeB / Mb, 1.0f,
                                         false, false);
             return true;
         }
         return false;
-    } else if (other->m_physicalFlags & 0x10) {
-        vecOffsetA = cp->point - m_matrix->pos;
+    } else if (pPhysical->m_physicalFlags & 0x10) {
+        vecOffsetA = colPoint.point - m_matrix->pos;
         {
             CVector t;
             vecSpeedA = *GetSpeedAtPoint(&t, vecOffsetA);
         }
-        if ((m_physicalFlags & 0x4000000) && (m_typeStatus & 7) == 2 && cp->surfaceA == 0x41)
+        if ((m_physicalFlags & 0x4000000) && (m_typeStatus & 7) == 2 && colPoint.surfaceA == 0x41)
             {
                 CVector t;
                 vecSpeedA += *((CVehicle*)this)->AddMovingCollisionSpeed(&t, &vecOffsetA);
             }
 
-        Va = DotProduct(vecSpeedA, cp->normal);
-        Vb = DotProduct(other->m_vecMoveSpeed, cp->normal);
+        Va = DotProduct(vecSpeedA, colPoint.normal);
+        Vb = DotProduct(pPhysical->m_vecMoveSpeed, colPoint.normal);
 
         if (m_physicalFlags & 0x20)
-            Ma = 1.0f / (CrossProduct(vecOffsetA - vecCOMa, cp->normal).MagnitudeSqr() / (MassMultA * m_turnMass));
+            Ma = 1.0f / (CrossProduct(vecOffsetA - vecCOMa, colPoint.normal).MagnitudeSqr() / (MassMultA * m_turnMass));
         else
             Ma = 1.0f / (1.0f / (MassMultA * m_mass) +
-                         CrossProduct(vecOffsetA - vecCOMa, cp->normal).MagnitudeSqr() / (MassMultA * m_turnMass));
-        Mb = MassMultB * other->m_mass;
+                         CrossProduct(vecOffsetA - vecCOMa, colPoint.normal).MagnitudeSqr() / (MassMultA * m_turnMass));
+        Mb = MassMultB * pPhysical->m_mass;
 
         Vcog = (Ma * Va + Mb * Vb) / (Ma + Mb);
 
         if (Va - Vcog < 0.0f) {
-            E = (m_elasticity + other->m_elasticity) * 0.5f;
+            E = (m_elasticity + pPhysical->m_elasticity) * 0.5f;
 
-            if (GetHasHitWall_559(this))
+            if (GetHasHitWall())
                 Va2 = Vcog;
             else
                 Va2 = Vcog - E * (Va - Vcog);
 
-            if (GetHasHitWall_559(other))
+            if (pPhysical->GetHasHitWall())
                 Vb2 = Vcog;
             else
                 Vb2 = Vcog - E * (Vb - Vcog);
 
-            *a = (Va2 - Va) * Ma;
-            *b = -(Vb2 - Vb) * Mb;
+            fImpulseMagnitudeA = (Va2 - Va) * Ma;
+            fImpulseMagnitudeB = -(Vb2 - Vb) * Mb;
 
-            vecForceA = cp->normal * (*a / MassMultA);
-            vecForceB = cp->normal * (-*b / MassMultB);
+            vecForceA = colPoint.normal * (fImpulseMagnitudeA / MassMultA);
+            vecForceB = colPoint.normal * (-fImpulseMagnitudeB / MassMultB);
 
             if (!(m_physicalFlags & 4) && !bPhysicalStandingOnThis) {
                 if (vecForceA.z < 0.0f)
@@ -2673,7 +2673,7 @@ bool CPhysical::ApplyCollision(CEntity* otherE, CColPoint* cp, float* a, float* 
                 ApplyForce(vecForceA, vecOffsetA, true);
             }
 
-            if (!(other->m_physicalFlags & 4)) {
+            if (!(pPhysical->m_physicalFlags & 4)) {
                 if (vecForceB.z < 0.0f) {
                     vecForceB.z = 0.0f;
                     if (fabs(Va) < 0.01)
@@ -2685,22 +2685,22 @@ bool CPhysical::ApplyCollision(CEntity* otherE, CColPoint* cp, float* a, float* 
                     vecForceB.y *= 2.0f;
                 }
 
-                if (GetIsInSafePosition_559(other))
-                    other->UnapplySpeed();
+                if (pPhysical->GetIsInSafePosition())
+                    pPhysical->UnapplySpeed();
 
-                other->ApplyMoveForce(vecForceB);
+                pPhysical->ApplyMoveForce(vecForceB);
             }
 
-            AudioEngine.ReportCollision(this, other, cp->surfaceA, cp->surfaceB, &cp->point, &cp->normal, *a / Ma, 1.0f,
+            AudioEngine.ReportCollision(this, pPhysical, colPoint.surfaceA, colPoint.surfaceB, &colPoint.point, &colPoint.normal, fImpulseMagnitudeA / Ma, 1.0f,
                                         false, false);
-            AudioEngine.ReportCollision(other, this, cp->surfaceB, cp->surfaceA, &cp->point, &cp->normal, *b / Mb, 1.0f,
+            AudioEngine.ReportCollision(pPhysical, this, colPoint.surfaceB, colPoint.surfaceA, &colPoint.point, &colPoint.normal, fImpulseMagnitudeB / Mb, 1.0f,
                                         false, false);
             return true;
         }
         return false;
     } else {
-        vecOffsetA = cp->point - m_matrix->pos;
-        vecOffsetB = cp->point - other->m_matrix->pos;
+        vecOffsetA = colPoint.point - m_matrix->pos;
+        vecOffsetB = colPoint.point - pPhysical->m_matrix->pos;
 
         {
 
@@ -2709,7 +2709,7 @@ bool CPhysical::ApplyCollision(CEntity* otherE, CColPoint* cp, float* a, float* 
             vecSpeedA = *GetSpeedAtPoint(&t, vecOffsetA);
 
         }
-        if ((m_physicalFlags & 0x4000000) && (m_typeStatus & 7) == 2 && cp->surfaceA == 0x41)
+        if ((m_physicalFlags & 0x4000000) && (m_typeStatus & 7) == 2 && colPoint.surfaceA == 0x41)
             {
                 CVector t;
                 vecSpeedA += *((CVehicle*)this)->AddMovingCollisionSpeed(&t, &vecOffsetA);
@@ -2719,53 +2719,53 @@ bool CPhysical::ApplyCollision(CEntity* otherE, CColPoint* cp, float* a, float* 
 
             CVector t;
 
-            vecSpeedB = *other->GetSpeedAtPoint(&t, vecOffsetB);
+            vecSpeedB = *pPhysical->GetSpeedAtPoint(&t, vecOffsetB);
 
         }
-        if ((other->m_physicalFlags & 0x4000000) && (other->m_typeStatus & 7) == 2 && cp->surfaceB == 0x41)
+        if ((pPhysical->m_physicalFlags & 0x4000000) && (pPhysical->m_typeStatus & 7) == 2 && colPoint.surfaceB == 0x41)
             {
                 CVector t;
-                vecSpeedB += *((CVehicle*)other)->AddMovingCollisionSpeed(&t, &vecOffsetB);
+                vecSpeedB += *((CVehicle*)pPhysical)->AddMovingCollisionSpeed(&t, &vecOffsetB);
             }
 
-        Va = DotProduct(vecSpeedA, cp->normal);
-        Vb = DotProduct(vecSpeedB, cp->normal);
+        Va = DotProduct(vecSpeedA, colPoint.normal);
+        Vb = DotProduct(vecSpeedB, colPoint.normal);
 
         if (m_physicalFlags & 0x20)
-            Ma = 1.0f / (CrossProduct(vecOffsetA - vecCOMa, cp->normal).MagnitudeSqr() / (MassMultA * m_turnMass));
+            Ma = 1.0f / (CrossProduct(vecOffsetA - vecCOMa, colPoint.normal).MagnitudeSqr() / (MassMultA * m_turnMass));
         else
             Ma = 1.0f / (1.0f / (MassMultA * m_mass) +
-                         CrossProduct(vecOffsetA - vecCOMa, cp->normal).MagnitudeSqr() / (MassMultA * m_turnMass));
+                         CrossProduct(vecOffsetA - vecCOMa, colPoint.normal).MagnitudeSqr() / (MassMultA * m_turnMass));
 
-        if (other->m_physicalFlags & 0x20)
-            Mb = 1.0f / (CrossProduct(vecOffsetB - vecCOMb, cp->normal).MagnitudeSqr() / (MassMultB * other->m_turnMass));
+        if (pPhysical->m_physicalFlags & 0x20)
+            Mb = 1.0f / (CrossProduct(vecOffsetB - vecCOMb, colPoint.normal).MagnitudeSqr() / (MassMultB * pPhysical->m_turnMass));
         else
-            Mb = 1.0f / (1.0f / (MassMultB * other->m_mass) +
-                         CrossProduct(vecOffsetB - vecCOMb, cp->normal).MagnitudeSqr() / (MassMultB * other->m_turnMass));
+            Mb = 1.0f / (1.0f / (MassMultB * pPhysical->m_mass) +
+                         CrossProduct(vecOffsetB - vecCOMb, colPoint.normal).MagnitudeSqr() / (MassMultB * pPhysical->m_turnMass));
 
         Vcog = (Ma * Va + Mb * Vb) / (Ma + Mb);
 
         if (Va - Vcog < 0.0f) {
-            E = (m_elasticity + other->m_elasticity) * 0.5f;
+            E = (m_elasticity + pPhysical->m_elasticity) * 0.5f;
 
-            if (GetHasHitWall_559(this))
+            if (GetHasHitWall())
                 Va2 = Vcog;
             else
                 Va2 = Vcog - E * (Va - Vcog);
 
-            if (GetHasHitWall_559(other))
+            if (pPhysical->GetHasHitWall())
                 Vb2 = Vcog;
             else
                 Vb2 = Vcog - E * (Vb - Vcog);
 
-            *a = (Va2 - Va) * Ma;
-            *b = -(Vb2 - Vb) * Mb;
+            fImpulseMagnitudeA = (Va2 - Va) * Ma;
+            fImpulseMagnitudeB = -(Vb2 - Vb) * Mb;
 
-            vecForceA = cp->normal * (*a / MassMultA);
-            vecForceB = cp->normal * (-*b / MassMultB);
+            vecForceA = colPoint.normal * (fImpulseMagnitudeA / MassMultA);
+            vecForceB = colPoint.normal * (-fImpulseMagnitudeB / MassMultB);
 
-            if ((m_typeStatus & 7) == 2 && !GetHasHitWall_559(this) && !(m_physicalFlags & 4)) {
-                if (cp->normal.z < 0.7f)
+            if ((m_typeStatus & 7) == 2 && !GetHasHitWall() && !(m_physicalFlags & 4)) {
+                if (colPoint.normal.z < 0.7f)
                     vecForceA.z *= 0.3f;
 
                 if (m_status == 0)
@@ -2775,23 +2775,23 @@ bool CPhysical::ApplyCollision(CEntity* otherE, CColPoint* cp, float* a, float* 
                     ApplyFrictionForce(-0.3f * vecForceA, vecOffsetA);
             }
 
-            if ((other->m_typeStatus & 7) == 2 && !GetHasHitWall_559(other) && !(other->m_physicalFlags & 4)) {
-                if (cp->normal.z > -0.7f)
+            if ((pPhysical->m_typeStatus & 7) == 2 && !pPhysical->GetHasHitWall() && !(pPhysical->m_physicalFlags & 4)) {
+                if (colPoint.normal.z > -0.7f)
                     vecForceB.z *= 0.3f;
 
-                if (other->m_status == 0)
+                if (pPhysical->m_status == 0)
                     vecOffsetB *= 0.8f;
 
                 if (g_c100ba)
-                    other->ApplyFrictionForce(-0.3f * vecForceB, vecOffsetB);
+                    pPhysical->ApplyFrictionForce(-0.3f * vecForceB, vecOffsetB);
             }
 
             if (gCheatActive[54]) {
-                if ((CPhysical*)FindPlayerVehicle(-1, false) == this && (other->m_typeStatus & 7) == 2 &&
-                    ((CVehicle*)other)->m_nCreatedBy != 2)
-                    other->m_physicalFlags &= ~2u;
+                if ((CPhysical*)FindPlayerVehicle(-1, false) == this && (pPhysical->m_typeStatus & 7) == 2 &&
+                    ((CVehicle*)pPhysical)->m_nCreatedBy != 2)
+                    pPhysical->m_physicalFlags &= ~2u;
 
-                if ((CPhysical*)FindPlayerVehicle(-1, false) == other && (m_typeStatus & 7) == 2 &&
+                if ((CPhysical*)FindPlayerVehicle(-1, false) == pPhysical && (m_typeStatus & 7) == 2 &&
                     ((CVehicle*)this)->m_nCreatedBy != 2)
                     m_physicalFlags &= ~2u;
             }
@@ -2799,16 +2799,16 @@ bool CPhysical::ApplyCollision(CEntity* otherE, CColPoint* cp, float* a, float* 
             if (!(m_physicalFlags & 4))
                 ApplyForce(vecForceA, vecOffsetA, true);
 
-            if (!(other->m_physicalFlags & 4)) {
-                if (GetIsInSafePosition_559(other))
-                    other->UnapplySpeed();
+            if (!(pPhysical->m_physicalFlags & 4)) {
+                if (pPhysical->GetIsInSafePosition())
+                    pPhysical->UnapplySpeed();
 
-                other->ApplyForce(vecForceB, vecOffsetB, true);
+                pPhysical->ApplyForce(vecForceB, vecOffsetB, true);
             }
 
-            AudioEngine.ReportCollision(this, other, cp->surfaceA, cp->surfaceB, &cp->point, &cp->normal, *a / Ma, 1.0f,
+            AudioEngine.ReportCollision(this, pPhysical, colPoint.surfaceA, colPoint.surfaceB, &colPoint.point, &colPoint.normal, fImpulseMagnitudeA / Ma, 1.0f,
                                         false, false);
-            AudioEngine.ReportCollision(other, this, cp->surfaceB, cp->surfaceA, &cp->point, &cp->normal, *b / Mb, 1.0f,
+            AudioEngine.ReportCollision(pPhysical, this, colPoint.surfaceB, colPoint.surfaceA, &colPoint.point, &colPoint.normal, fImpulseMagnitudeB / Mb, 1.0f,
                                         false, false);
             return true;
         }
@@ -2822,7 +2822,7 @@ static __forceinline void CollideAll_55(CPhysical* self, CEntity* e, CColPoint* 
                                         float* a, float* b) {
     for (int i = 0; i < n; i++) {
         CColPoint* cp = &pts[i];
-        if (self->ApplyCollision(e, cp, a, b)) {
+        if (self->ApplyCollision((CPhysical*)e, *cp, *a, *b)) {
             self->RecordCollision(*a, e, cp, 1.0f);
             ((CPhysical*)e)->RecordCollision(*b, self, cp, -1.0f);
             if (apply) {
@@ -3070,7 +3070,7 @@ static __forceinline void CollideMoving_55c(CPhysical* self, CEntity* e, CColPoi
                                             float* a, float* b, float* maxA, float* maxB, int* count) {
     for (int i = 0; i < n; i++, cp++) {
         if (!ignoreE && !InRange13to16_55c(cp->field_21) && !(test24 ? InRange13to16_55c(cp->field_24[0]) : InRange13to16_55c(cp->field_21))) { // sic: 2nd test of +0x21 in one case
-            if (self->ApplyCollision(e, cp, a, b)) {
+            if (self->ApplyCollision((CPhysical*)e, *cp, *a, *b)) {
                 if (*maxA < *a)
                     *maxA = *a;
                 if (*maxB < *b)
@@ -3170,7 +3170,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                             CColPoint* cp = cps;
                             for (int i = n; i; i--, cp++) {
                                 if (!E && !InRange13to16_55c(cp->field_21) && !InRange13to16_55c(cp->field_24[0])) {
-                                    if (!ApplyCollision(e, cp, &a, &b))
+                                    if (!ApplyCollision((CPhysical*)e, *cp, a, b))
                                         continue;
                                     if (maxA < a)
                                         maxA = a;

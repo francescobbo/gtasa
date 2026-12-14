@@ -52,6 +52,9 @@ public:
     RwObject* GetRwObject_407180(); // 0x407180
     CEntity* GetLod_407190(); // 0x407190
     bool GetWasPostponed() const { return m_flagBits.bit6; }
+    bool GetIsStuck() const { return m_flagBits.bit4; }          // names from Android CEntity
+    bool GetIsInSafePosition() const { return m_flagBits.bit5; }
+    bool GetHasHitWall() const { return m_flagBits.bit12; }
     int IsPhysical();                                                                // 0x4e4770: vehicle, ped, or object
     void SetType(char type);                                                         // 0x4e9a70
     void SetFlagBit12_552(unsigned char value);                                      // 0x552f90
