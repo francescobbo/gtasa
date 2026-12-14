@@ -1169,6 +1169,10 @@ extern "C" int PortWindowResized() {  // 1 if a size the game already had change
         pp.BackBufferWidth = (UINT)pw;
         pp.BackBufferHeight = (UINT)ph;
         gDevice->Reset(&pp);
+        // D3D9's Reset puts every state back to the D3D default (diffuse material source = the vertex colour, ...);
+        // RW's driver sets its own defaults again after a reset. Without this, lit prelit meshes ignore their material
+        // colour's alpha (the graffiti tags all drew as sprayed)
+        PortD3D9RenderStateOpen();
     }
     if (HWND hw = port::InputMainWindow())
         SendMessageA(hw, WM_SIZE, 0 /* SIZE_RESTORED */, (LPARAM)((DWORD)(WORD)pw | (DWORD)(WORD)ph << 16));
