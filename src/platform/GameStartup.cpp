@@ -506,6 +506,9 @@ RpWorld* CreateSceneLights(RpWorld* world) {
     return 0;
 }
 
+#ifdef GTA_PORT
+extern "C" void* PortMakeButtonIcon(int which); // port/posix/rw/rwapi.cpp
+#endif
 // Loads MODELS\FONTS.TXD (font1/font2 sprites) and the font defaults once, and MODELS\PCBTNS.TXD
 // (arrow buttons) once or when forced.
 // 0x5d7ad0
@@ -548,6 +551,12 @@ bool LoadFonts(bool force) {
         gButtonSprites[2].SetTextureWithMask("down", "downA");
         gButtonSprites[3].SetTextureWithMask("left", "leftA");
         gButtonSprites[4].SetTextureWithMask("right", "rightA");
+#ifdef GTA_PORT
+        // the PS2 face buttons ~x~ ~o~ ~q~ ~t~ (slots 5..8) have no art in the PC files: drawn by the port
+        for (int i = 0; i < 4; i++)
+            if (!gButtonSprites[5 + i].m_pTexture)
+                gButtonSprites[5 + i].m_pTexture = PortMakeButtonIcon(i);
+#endif
         PopCurrentTxd();
     }
     if (!force)

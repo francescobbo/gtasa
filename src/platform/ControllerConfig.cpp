@@ -1271,12 +1271,46 @@ char* CControllerConfig::Func_53d620(int action) {
     return 0;
 }
 
+#ifdef GTA_PORT
+// Port: the name of a pad button for the binding lists and the help texts, in g_bfe7cc, in place of "JOY<n>".
+// The port's pads are XInput pads: the key is the bit of the flags ProcessXInputState builds, plus one (the flag
+// table of PlatformHelpers.cpp). The face buttons are the text codes ~x~ ~o~ ~q~ ~t~ (PlayStation symbols, drawn
+// by the port: PortMakeButtonIcon); the others are names.
+static void JoyButtonName(int key) {
+    static const char* const names[17] = {0,
+        "~o~",       // JOY1: B, right face button: circle
+        "~x~",       // JOY2: A, bottom: cross
+        "~q~",       // JOY3: X, left: square
+        "~t~",       // JOY4: Y, top: triangle
+        "L1",        // JOY5: left shoulder
+        "R1",        // JOY6: right shoulder
+        "L2",        // JOY7: left trigger
+        "R2",        // JOY8: right trigger
+        "SELECT",    // JOY9: back
+        "L3",        // JOY10: left stick pressed
+        "R3",        // JOY11: right stick pressed
+        "START",     // JOY12: start
+        "D-PAD UP",  // JOY13
+        "D-PAD RIGHT",  // JOY14
+        "D-PAD DOWN",   // JOY15
+        "D-PAD LEFT"};  // JOY16
+    if (key >= 1 && key <= 16)
+        strcpy(g_bfe7cc, names[key]);
+    else
+        sprintf(g_bfe7cc, "JOY%d", key);
+}
+#endif
+
 // 0x53d6f0
 char* CControllerConfig::Func_53d6f0(int action) {
     int key = ConfigurationForAction[action][3].key;
     if (!key)
         return 0;
+#ifdef GTA_PORT
+    JoyButtonName(key);
+#else
     InsertNumbers(gText.Get("FEC_JBO"), key, -1, -1, -1, -1, -1, g_bfe7cc);
+#endif
     return g_bfe7cc;
 }
 
@@ -1790,12 +1824,20 @@ char* CControllerConfig::Func_53e440(int action, int type) {
 void CControllerConfig::Func_53ea30(unsigned short action, char* out, int size) {
     char* s;
     if (gMenu.m_ControlMethod && ConfigurationForAction[action][3].key) {
+#ifdef GTA_PORT
+        JoyButtonName(ConfigurationForAction[action][3].key);
+#else
         InsertNumbers(gText.Get("FEC_JBO"), ConfigurationForAction[action][3].key, -1, -1, -1, -1, -1, g_bfe7cc);
+#endif
         s = g_bfe7cc;
     } else if (!gMenu.m_ControlMethod && (s = Func_53d620(action)) != 0) {
     } else if ((s = Func_53e440(action, 0)) == 0 && (s = Func_53e440(action, 1)) == 0) {
         if (ConfigurationForAction[action][3].key) {
+#ifdef GTA_PORT
+            JoyButtonName(ConfigurationForAction[action][3].key);
+#else
             InsertNumbers(gText.Get("FEC_JBO"), ConfigurationForAction[action][3].key, -1, -1, -1, -1, -1, g_bfe7cc);
+#endif
             s = g_bfe7cc;
         } else {
             s = Func_53d620(action);
