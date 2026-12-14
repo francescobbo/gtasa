@@ -470,6 +470,12 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     }
     {
         gControls.InitDefaultControlConfigMouse(gMouseSettings.GetMouseSetUp(), gMenu.m_ControlMethod == 0);
+#ifdef GTA_PORT
+        // Port fix of an original bug: the pad's default bindings (slot 3) were set only when a pad was connected
+        // here (InitJoystickInfo), so a game saved without one kept a blank slot 3 for good. They are always set now;
+        // a saved table still replaces them (LoadSettings below), so what the player cleared stays cleared.
+        gControls.InitDefaultControlConfigJoyPad(0x20);
+#endif
     }
     if (!RsEventHandler(0x15, gRsGlobalPs->hWnd)) {
         DestroyWindow(gRsGlobalPs->hWnd);
