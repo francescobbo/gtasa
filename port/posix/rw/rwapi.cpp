@@ -1181,10 +1181,10 @@ extern "C" int PortWindowResized() {  // 1 if a size the game already had change
 // Cmd/Alt+Enter (platform/input.cpp): fullscreen on the desktop's resolution. While fullscreen the current mode is
 // the desktop mode 0 (not exclusive): an exclusive mode makes the game size its camera to the mode's size where it
 // passes no rectangle (CameraSize 0x763d50), a second picture at the old size. Leaving restores the mode.
+static int sWindowedMode = -1;  // the mode the window goes back to when it leaves fullscreen
 static void PortSetFullscreenWindow(bool on) {
 #ifdef RW_GL3
     if (!gPortWindowSlot || !*gPortWindowSlot) return;
-    static int sWindowedMode = -1;
     if (on == !!(SDL_GetWindowFlags(*gPortWindowSlot) & SDL_WINDOW_FULLSCREEN)) return;
     if (on) {
         sWindowedMode = gPortMode;
@@ -1264,6 +1264,13 @@ RwBool PortChangeVideoMode(RwInt32 mode) {
         PortDemoteExclusiveMode();
         return 1;
     }
+#ifdef RW_GL3
+    // The game asks again for the mode it started in (after the intro movies): a fullscreen window stays so. Another
+    // mode, chosen in the menu, leaves fullscreen as before.
+    if (gPortWindowSlot && *gPortWindowSlot && (SDL_GetWindowFlags(*gPortWindowSlot) & SDL_WINDOW_FULLSCREEN) &&
+        mode == sWindowedMode)
+        return 1;
+#endif
     gPortMode = mode;
 #ifdef RW_GL3
     if (gPortWindowSlot && *gPortWindowSlot) {
