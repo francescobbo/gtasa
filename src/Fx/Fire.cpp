@@ -150,19 +150,18 @@ CFire::~CFire() {}
 void CFireMgr::Init() {
     for (int i = 0; i < 60; i++) {
         CFire* r = &records[i];
-        r->pos.x = 0.0f;
-        r->pos.y = 0.0f;
-        r->pos.z = 0.0f;
+        r->m_flags &= ~3;
+        r->m_flags |= 0x14;
+        r->ScriptReferenceIndex = 1;
+        r->pos = CVector(0, 0, 0);
         r->m_nTimeToBurn = 0;
         r->m_pEntityOnFire = 0;
         r->m_EntityStartedFire = 0;
-        r->m_fxSysPtr = 0;
-        r->m_nNumGenerationsAllowed = 0x64; // two byte stores: the compiler merges them into the original's single imm16 store
-        r->m_RemovalDist = 0x3c;
-        r->ScriptReferenceIndex = 1;
-        r->m_flags = (r->m_flags & 0xfc) | 0x14;
         r->m_Strength = 1.0f;
-        r->m_flags &= 0xf7;
+        r->m_flags &= ~8;
+        r->m_fxSysPtr = 0;
+        r->m_nNumGenerationsAllowed = 100;
+        r->m_RemovalDist = 60;
     }
     m_nMaxGenerationsAllowed = 999999;
 }

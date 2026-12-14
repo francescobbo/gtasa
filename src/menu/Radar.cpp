@@ -626,20 +626,26 @@ void Func_5a5520(int handle) {
 unsigned char gAirstripLocation; // 0xc36480 name: Android CRadar::airstrip_location (uint8)
 int gAirstripBlip; // 0xc36484 name: Android CRadar::airstrip_blip
 extern float gRadarRange;            // 0xc36494
+// ClearActualBlip in the Android radar code. The bounds check survives inlining here.
+static void ClearActualBlip(int i) {
+    if (i < 0 || i >= 175)
+        return;
+    gRadarTraces[i].m_fSphereRadius = 1.0f;
+    gRadarTraces[i].m_nBlipSize = 1;
+    gRadarTraces[i].m_entryExit = 0;
+    gRadarTraces[i].m_type &= 0xc0;
+    gRadarTraces[i].m_nBlipSprite = 0;
+    gRadarTraces[i].m_flags = 1;
+}
+
 // radar init: blips cleared, the radar tile dictionaries ("radarNN")
 // 0x5a5800
 void InitRadar() {
     gAirstripBlip = 0;
     gAirstripLocation = 0;
     for (int i = 0; i < 0xaf; i++) {
-        tRadarTrace* b = &gRadarTraces[i];
-        b->m_type &= 0xc0;
-        b->m_fSphereRadius = 1.0f;
-        b->m_nBlipSize = 1;
-        b->m_entryExit = 0;
-        b->m_nBlipSprite = 0;
-        b->m_flags = 1;
-        b->m_nCounter = 1;
+        ClearActualBlip(i);
+        gRadarTraces[i].m_nCounter = 1;
     }
     gRadarRange = 350.0f;
     char name[16];

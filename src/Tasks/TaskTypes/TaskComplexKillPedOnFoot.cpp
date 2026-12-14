@@ -1151,7 +1151,7 @@ bool CTaskSimpleFight::ProcessPed(CPed* p) {
                     unsigned char level = cb->hitLevel[combo_move];
                     if (level != 7) {
                         CVector v;
-                        MultiplyMatrixWithVector(&v, (CMatrix*)((CPlaceable*)ped)->m_matrix, (CVector*)gFightHitOffsets[level]);
+                        MultiplyMatrixWithVector(&v, (CMatrix*)((CPlaceable*)ped)->m_matrix, &gFightHitOffsets[level]);
                         if (combo_move == 4) {
                             v.x = gTimeStep * ped->m_vecMoveSpeed.x + v.x;
                             v.y = v.y + ped->m_vecMoveSpeed.y * gTimeStep;
@@ -1298,7 +1298,7 @@ bool CTaskSimpleUseGun::ProcessPed(CPed* p) {
                 CMeleeCombo* cb = &gMeleeCombos[12]; // the gun-fire "combo": strike times rangeA, hit levels hitLevel
                 if (0.9f < an->blendAmount && 0.0f <= an->blendDelta && cb->rangeA[dk] < an->currentTime && an->currentTime - an->timeStep < cb->rangeA[dk]) {
                     CVector v;
-                    MultiplyMatrixWithVector(&v, (CMatrix*)((CPlaceable*)ped)->m_matrix, (CVector*)gFightHitOffsets[cb->hitLevel[dk]]);
+                    MultiplyMatrixWithVector(&v, (CMatrix*)((CPlaceable*)ped)->m_matrix, &gFightHitOffsets[cb->hitLevel[dk]]);
                     CTaskSimpleFight strike(field_1c, 0xb, 20000);
                     strike.m_nComboSet = 0x10;
                     strike.combo_move = dk;

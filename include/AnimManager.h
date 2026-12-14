@@ -11,6 +11,7 @@
 #include "AnimBlock.h"
 class CAnimManager {
 public:
+    static void Initialise(); // 0x5dced0 Android CAnimManager::Initialise
     static CAnimBlock* GetAnimationBlock(const char* name);                            // 0x4dda70 (case-insensitive; 0 if none)
     static int GetAnimationBlockIndex(const char* name);                               // 0x4ddac0 (-1 if none)
     static const char* GetAnimGroupName(int groupId);                                  // 0x4ddb70 (gAnimGroups_91a640[groupId].group)

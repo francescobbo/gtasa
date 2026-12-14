@@ -377,14 +377,16 @@ void CAEAmbienceTrackManager::Service(int streamState) {
                 m_PrevAmbienceStopTimeMs = (int&)gTimeMs;
             }
             m_Volume = -100.0f;
-            // fall through
-        case 6:
             AEAudioHardware.StopTrack();
             m_AmbienceStatus = 7;
             return;
         case 5:
             AEAudioHardware.StopSound((unsigned short&)m_HwClientHandle, 0);
             m_AmbienceStatus = 6;
+            return;
+        case 6:
+            AEAudioHardware.StopTrack();
+            m_AmbienceStatus = 7;
             return;
         case 7:
             if (streamState == -6) {

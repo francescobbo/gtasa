@@ -587,20 +587,29 @@ int Func_62e760() {
 // population init: counters cleared, the ped and car groups
 // 0x62e7d0
 void InitPopulation() {
+    // The original leaves counters 0 and 6 (0xc9bf90) untouched.
     gPedDensityMultiplier = 1.0f;
-    for (int i = 0; i < 20; i++)
-        if (i != 5) // 0xc9bf90 is not one of them
-            (gPedTypeCounts + 1)[i] = 0;
+    gPedTypeCounts[20] = 0;
+    gPedTypeCounts[19] = 0;
+    gPedTypeCounts[18] = 0;
+    gPedTypeCounts[17] = 0;
+    for (int i = 7; i <= 16; ++i)
+        gPedTypeCounts[i] = 0;
+    gPedTypeCounts[5] = 0;
+    gPedTypeCounts[4] = 0;
+    gPedTypeCounts[3] = 0;
+    gPedTypeCounts[2] = 0;
+    gPedTypeCounts[1] = 0;
     gCountDownToPedsAtStart = 5;
     gZoneChangeHasHappened = 0;
     gAllRandomPedsThisType = -1;
     gMaxNumberOfPedsInUse = 0x19;
     gNumberOfPedsInUseInterior = 0x28;
+    gInPoliceStation = 0;
     gDontCreateRandomGangMembers = 0;
     gOnlyCreateRandomGangMembers = 0;
     gDontCreateRandomCops = 0;
     gPlayerNearBigRoad = 0;
-    gInPoliceStation = 0;
     LoadPedGroups();
     LoadCarGroups();
 }

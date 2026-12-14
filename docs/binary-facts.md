@@ -1,5 +1,36 @@
 # What we know about gta-sa.exe (and how we know it)
 
+## Startup
+
+- InitPopulation (0x62e7d0) clears ped type counters 1–5 and 7–20.
+  There is no store to counter 6 at 0xc9bf90.
+- InitScripts (0x46dbb0) resets the working directory twice on a successful
+  mission pack load. The branch at 0x46dd70 rejoins the common reset.
+- CAEAudioHardware::Initialise calls through IAT slot 0x8a0034 at 0x4e400b.
+  The PE import table identifies eax.dll ordinal 6. The thunk at 0x852be0
+  jumps through the same slot.
+
+## GXT loading at 0x6cd370 and 0x6cdba0
+
+Both functions inline the eight-byte chunk header reader at 0x6cd310.
+The mission pack loader checks for short reads and returns with the loaded
+flag clear. It leaves the file open even on success. The main loader ignores
+the header reader's result, closes the file after rebasing the keys and
+looks up "CDERROR" on the global text object at 0x949960.
+
+## Game startup at 0x5d7360–0x5dd340
+
+The 59 matched bodies cover 24,013 bytes. The remaining 531 bytes are all
+`int3` padding. Three bodies absent from the Ghidra export have counterparts
+in the Android tree. At 0x5d7480, `CCredits::Init` clears the credits flag,
+also inlined before the replay initialisation. At 0x5dca50, `GameInit`
+inlines `Initialise3D(NULL)` and seeds the CRT random generator from
+`RsTimer()`. At 0x5dced0, `CAnimManager::Initialise` sets up the animation
+cache and registers the ped block. The same code occurs inline in `CGame::Init1`.
+
+The seven vector stores in the initialisation of the melee hit offsets
+reach 0xca5058. The earlier count of five applied to the attacks per combo.
+
 ## Script list traversal at 0x469600
 
 The eight dispatch entries after ReadParametersForNewScript occupy 0x4695e0–0x4695ff.

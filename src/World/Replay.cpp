@@ -1494,7 +1494,6 @@ CPlayerInfo* CPlayerInfo::Func_462910(const CPlayerInfo* src) {
 // 0x462c70
 void InitReplay() {
     ObjectPool<CPed>* peds = gPedPool;
-    memset(gReplayBufferState, 0, 8);
     gReplayRecordOffset = 0;
     gReplayCursor.off = 0;
     gReplayCursor.base = 0;
@@ -1506,6 +1505,7 @@ void InitReplay() {
     gDeadCode_9f74cc = 0;
     gReplaySavedCamera = 0;
     gDeadCode_9f74c0 = 0;
+    memset(gReplayBufferState, 0, 8);
     gReplayRecordBufferIndex = 0;
     gReplayRecordBuffer = gReplayBuffer;
     gReplayBufferState[0] = 2;

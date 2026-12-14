@@ -98,8 +98,8 @@ bool CTaskSimpleFight::Func_63d030(CPed* ped) {
     CPed* ped_c = ped;
     CVector origin = CVector(0.0f, 0.0f, 0.0f);
     float row = gMeleeCombos[this->m_nComboSet - 4].radius[3];
-    float reachLo = (float)(0.20000000298023224 + (row + gFightHitOffsets[2][1])); // [ebp-0x18]
-    float reachHi = (float)((row + gFightHitOffsets[2][1]) + 0.4000000059604645); // [ebp-0x10]
+    float reachLo = (float)(0.20000000298023224 + (row + gFightHitOffsets[2].y)); // [ebp-0x18]
+    float reachHi = (float)((row + gFightHitOffsets[2].y) + 0.4000000059604645); // [ebp-0x10]
     CEntity* target = this->m_pTargetEntity;
 
     if (target) {

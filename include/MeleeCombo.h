@@ -1,4 +1,5 @@
 #pragma once
+#include "Vector.h"
 // Melee combos: 13 records of 0x88 at 0xca4908 (indexed by CTaskSimpleFight +0x24 minus 4). Layout from
 // GameStartup.cpp (CMeleeCombo_5dc, the loader); name from behaviour.
 struct CMeleeCombo {
@@ -19,4 +20,4 @@ struct CMeleeCombo {
 };
 typedef char CMeleeCombo_size_check[sizeof(CMeleeCombo) == 0x88 || sizeof(void*) != 4 ? 1 : -1];
 extern CMeleeCombo gMeleeCombos[13]; // 0xca4908
-extern float gFightHitOffsets[7][3]; // 0xca5008 hit offsets per hit level (START_LEVELS of melee.dat: 7 lines; the next global is 0xca505c)
+extern CVector gFightHitOffsets[7]; // 0xca5008 hit offsets per hit level (START_LEVELS of melee.dat: 7 lines; the next global is 0xca505c)

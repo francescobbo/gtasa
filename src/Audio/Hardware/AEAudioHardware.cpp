@@ -589,7 +589,7 @@ void CAEAudioHardware::ResumeAllSounds() {
 }
 
 // Sound hardware start-up (DirectSound 8 through EAX.DLL).
-extern "C" HRESULT WINAPI EAXDirectSoundCreate8(LPCGUID guid, LPDIRECTSOUND8* ds, LPUNKNOWN outer); // 0x852be0: EAX.DLL #6
+extern "C" __declspec(dllimport) HRESULT WINAPI EAXDirectSoundCreate8(LPCGUID guid, LPDIRECTSOUND8* ds, LPUNKNOWN outer); // 0x8a0034: EAX.DLL #6 (thunk 0x852be0)
 
 // 0x4e3bb0
 bool CAEAudioHardware::InitDirectSoundListener(int channels, int rate, int bits) {
@@ -698,17 +698,17 @@ bool CAEAudioHardware::Initialise() {
     if (!m_pMP3TrackLoader->Initialise())
         return false;
     CoInitialize(0);
-    IDirectSound8** ds = &m_pDirectSound;
-    if (FAILED(EAXDirectSoundCreate8(0, ds, 0)))
+    HRESULT hr = EAXDirectSoundCreate8(0, &m_pDirectSound, 0);
+    if (FAILED(hr))
         return false;
     m_dsCaps.dwSize = sizeof(DSCAPS);
-    (*ds)->GetCaps(&m_dsCaps);
-    if (FAILED((*ds)->SetCooperativeLevel(gRsGlobalPs->hWnd, DSSCL_PRIORITY)))
+    m_pDirectSound->GetCaps(&m_dsCaps);
+    if (FAILED(m_pDirectSound->SetCooperativeLevel(gRsGlobalPs->hWnd, DSSCL_PRIORITY)))
         return false;
     if (!InitDirectSoundListener(2, 48000, 16))
         return false;
-    (*ds)->GetSpeakerConfig(&m_nSpeakerConfig);
-    CAEStreamingChannel* stream = new CAEStreamingChannel(*ds, 0);
+    m_pDirectSound->GetSpeakerConfig(&m_nSpeakerConfig);
+    CAEStreamingChannel* stream = new CAEStreamingChannel(m_pDirectSound, 0);
     m_pStreamingChannel = stream;
     stream->Initialise();
     unsigned n = m_dsCaps.dwFreeHw3DAllBuffers;
@@ -724,7 +724,7 @@ bool CAEAudioHardware::Initialise() {
         gVolumeFader.m_nNumAvailableBuffers = 0x30;
     }
     for (int i = 1; i < m_nNumChannels; i++) {
-        m_aChannels[i] = new CAEStaticChannel(*ds, (short)i, m_bHardwareMixAvailable != 0, 44100, 16);
+        m_aChannels[i] = new CAEStaticChannel(m_pDirectSound, (short)i, m_bHardwareMixAvailable, 44100, 16);
     }
     m_aChannels[0] = m_pStreamingChannel;
     m_pStreamingChannel->SetVolume(-100.0f);

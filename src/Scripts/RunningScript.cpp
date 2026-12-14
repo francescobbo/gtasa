@@ -771,30 +771,6 @@ int* CRunningScript::GetPointerToScriptVariable(int) {
     return 0;
 }
 
-// 0x469860
-void CRunningScript::Init() {
-    memcpy(name, "noname", 7);
-    base = 0;
-    prev = 0;
-    next = 0;
-    ip = 0;
-    for (int i = 0; i < 8; i++)
-        stack[i] = 0;
-    wakeTime = 0;
-    *(int*)&active = 0; // active, condResult, missionCleanup, external
-    field_c8 = 0;
-    brainType = 0xff;
-    sp = 0;
-    for (int i = 0; i < 32; i++)
-        locals[i] = 0;
-    timers[0] = 0;
-    timers[1] = 0;
-    *(int*)&andOrState = 0x1000000; // andOrState, notFlag, deathArrestCheck
-    wastedOrBusted = 0;
-    skipTarget = 0;
-    isMission = 0;
-}
-
 // 0x469c60
 void CRunningScript::RemoveFromList(CRunningScript** head) {
     if (prev)
@@ -811,61 +787,6 @@ void CRunningScript::AddToList(CRunningScript** head) {
     if (*head)
         (*head)->prev = this;
     *head = this;
-}
-
-// takes an idle script, starts it at ip and puts it on the active list
-// 0x469cb0
-CRunningScript* StartNewScript_469cb0(char* ip) {
-    CRunningScript* s = gIdleScripts;
-    CRunningScript*& next = s->next;
-    CRunningScript*& prev = s->prev;
-    if (prev)
-        prev->next = next;
-    else
-        gIdleScripts = next;
-    if (next)
-        next->prev = prev;
-    s->Init();
-    s->ip = ip;
-    next = gActiveScripts;
-    prev = 0;
-    if (gActiveScripts)
-        gActiveScripts->prev = s;
-    gActiveScripts = s;
-    s->active = 1;
-    return s;
-}
-
-// 0x469d10
-CRunningScript* StartNewScriptAtIndex_469d10(char* ip, unsigned short index) {
-    CRunningScript* target = &gScriptsArray[(unsigned int)index];
-    CRunningScript* s = gIdleScripts;
-    if (s) {
-        do {
-            if (s == target)
-                break;
-            s = s->next;
-        } while (s);
-    }
-    if (!s)
-        return s;
-    CRunningScript*& next = s->next;
-    CRunningScript*& prev = s->prev;
-    if (prev)
-        prev->next = next;
-    else
-        gIdleScripts = next;
-    if (next)
-        next->prev = prev;
-    s->Init();
-    s->ip = ip;
-    next = gActiveScripts;
-    prev = 0;
-    if (gActiveScripts)
-        gActiveScripts->prev = s;
-    gActiveScripts = s;
-    s->active = 1;
-    return s;
 }
 
 // 0x469e00

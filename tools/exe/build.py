@@ -816,6 +816,11 @@ def main():
         if name.startswith("__imp_"):
             plain = relocs.undecorate_c(name[6:])
             dll = orig_imports.get(plain)
+            if dll is None:  # dllimport by ordinal, e.g. EAXDirectSoundCreate8
+                slot, _ = address_of(name[6:])
+                imp = orig.iat.get(slot)
+                if imp and imp[1].startswith("#"):
+                    dll, plain = imp
             if dll in GEN_DLLS:
                 gen[dll].append((name[6:], plain))
                 how["generated import lib"] += 1

@@ -41,7 +41,9 @@ struct RwIm2DVertex;
 struct RwIm3DVertex;
 struct RwMatrixWeights;
 struct RwRGBA;
-struct RwRGBAReal;
+struct RwRGBAReal {
+    float red, green, blue, alpha;
+};
 struct RwSphere { // rwplcore.h
     RwV3d center; // +0x0
     RwReal radius; // +0xc

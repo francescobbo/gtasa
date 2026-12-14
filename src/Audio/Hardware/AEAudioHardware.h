@@ -72,7 +72,7 @@ public:
     char m_bDisableEffectsLoading;                                                                    // +0x0001
     char m_bPrevSecondarySlowFadeout;                                                                 // +0x0002
     char m_bPrevGlobalSlowFadeout;                                                                    // +0x0003
-    unsigned char m_bHardwareMixAvailable;                                                            // +0x0004
+    bool m_bHardwareMixAvailable;                                                                     // +0x0004
     char m_nReverbEnvironment;                                                                        // +0x0005
     short m_aChannelFlags[64];                                                                        // +0x0006
     short pad_86;                                                                                     // +0x0086

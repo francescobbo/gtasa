@@ -316,20 +316,20 @@ CRunningScript gScriptsArray[0x60]; // 0xb02da0 0x60 running scripts of 0xe0 nam
 tBuildingSwap gBuildingSwapArray[25];       // 0xabc3a0 building swaps: building, model, old model name: Android CTheScripts::BuildingSwapArray
 int gLastRandomPedId;                  // 0xabf014 set to -1 with gLastMissionPassedTime by 0x46dcc0 (0xabf010 is gUsedObjects[394].nModelIndex) name: Android CTheScripts::LastRandomPedId
 int gOnAMissionFlag;                  // 0xabf01c a script-space offset (Scripts/RunningScript.cpp), saved by 0x5ef7b0 name: Android CTheScripts::OnAMissionFlag
-static void SetColour_46d(char* p, unsigned char r, unsigned char g, unsigned char b, unsigned char a) {
-    CRGBA c(r, g, b, a);
-    CRGBA* q = &c;
-    p[0] = (char)q->r;
-    p[1] = (char)q->g;
-    p[2] = (char)q->b;
-    p[3] = (char)q->a;
+template <class T>
+static void SetColour_46d(T* p, const CRGBA& c) {
+    p[0] = c.r;
+    p[1] = c.g;
+    p[2] = c.b;
+    p[3] = c.a;
 }
-static void SetColour_46d(unsigned char* p, unsigned char r, unsigned char g, unsigned char b, unsigned char a) { SetColour_46d((char*)p, r, g, b, a); }
 // the intro text line's defaults (InitScripts 0x46dbb0, ProcessScripts 0x46ef30)
-__forceinline static void ResetIntroText_46d(tScriptText* e, float wrapX, float centreSize) {
+__forceinline static void ResetIntroText_46d(tScriptText* e, float wrapX, float centreSize, bool screenWidth = false) {
     e->Scale[0] = 0.48f;
     e->Scale[1] = 1.12f;
-    SetColour_46d(e->Color, 0xe1, 0xe1, 0xe1, 0xff);
+    SetColour_46d(e->Color, CRGBA(0xe1, 0xe1, 0xe1, 0xff));
+    if (screenWidth)
+        wrapX = centreSize = (float)gScreenW;
     e->WrapX = wrapX;
     e->CentreSize = centreSize;
     e->HasRightJustify = 0;
@@ -337,9 +337,9 @@ __forceinline static void ResetIntroText_46d(tScriptText* e, float wrapX, float 
     e->IsCentered = 0;
     e->HasBg = 0;
     e->HasBgTextOnly = 0;
-    SetColour_46d(e->BgColor, 0x80, 0x80, 0x80, 0x80);
+    SetColour_46d(e->BgColor, CRGBA(0x80, 0x80, 0x80, 0x80));
     e->IsProportional = 1;
-    SetColour_46d(e->DropShadowColor, 0, 0, 0, 0xff);
+    SetColour_46d(e->DropShadowColor, CRGBA(0, 0, 0, 0xff));
     e->DropShadow = 2;
     e->TextEdge = 0;
     e->Pos[0] = 0.0f;
@@ -383,6 +383,32 @@ char ReadScriptByte(char** cursor) {
     ++*cursor;
     return value;
 }
+
+// InitScripts and both script starters see the definition of Init in this unit.
+// 0x469860
+void CRunningScript::Init() {
+    memcpy(name, "noname", 7);
+    base = 0;
+    prev = 0;
+    next = 0;
+    ip = 0;
+    for (int i = 0; i < 8; i++)
+        stack[i] = 0;
+    wakeTime = 0;
+    *(int*)&active = 0; // active, condResult, missionCleanup, external
+    field_c8 = 0;
+    brainType = 0xff;
+    sp = 0;
+    for (int i = 0; i < 32; i++)
+        locals[i] = 0;
+    timers[0] = 0;
+    timers[1] = 0;
+    *(int*)&andOrState = 0x1000000; // andOrState, notFlag, deathArrestCheck
+    wastedOrBusted = 0;
+    skipTarget = 0;
+    isMission = 0;
+}
+
 // script draw commands (0x80 of 0x3c at 0xb0a6c0, see TheScriptsData.h) of one fade pass
 // 0x469980
 void DrawScriptSprites(char pass) {
@@ -427,6 +453,62 @@ void MissionCleanupInit() {
     for (int i = 0; i < 0x400; i++)
         gMissionLocals[i] = 0;
 }
+
+// takes an idle script, starts it at ip and puts it on the active list
+// 0x469cb0
+CRunningScript* StartNewScript_469cb0(char* ip) {
+    CRunningScript* s = gIdleScripts;
+    CRunningScript*& next = s->next;
+    CRunningScript*& prev = s->prev;
+    if (prev)
+        prev->next = next;
+    else
+        gIdleScripts = next;
+    if (next)
+        next->prev = prev;
+    s->Init();
+    s->ip = ip;
+    next = gActiveScripts;
+    prev = 0;
+    if (gActiveScripts)
+        gActiveScripts->prev = s;
+    gActiveScripts = s;
+    s->active = 1;
+    return s;
+}
+
+// 0x469d10
+CRunningScript* StartNewScriptAtIndex_469d10(char* ip, unsigned short index) {
+    CRunningScript* target = &gScriptsArray[(unsigned int)index];
+    CRunningScript* s = gIdleScripts;
+    if (s) {
+        do {
+            if (s == target)
+                break;
+            s = s->next;
+        } while (s);
+    }
+    if (!s)
+        return s;
+    CRunningScript*& next = s->next;
+    CRunningScript*& prev = s->prev;
+    if (prev)
+        prev->next = next;
+    else
+        gIdleScripts = next;
+    if (next)
+        next->prev = prev;
+    s->Init();
+    s->ip = ip;
+    next = gActiveScripts;
+    prev = 0;
+    if (gActiveScripts)
+        gActiveScripts->prev = s;
+    gActiveScripts = s;
+    s->active = 1;
+    return s;
+}
+
 // 0x469da0
 int GetRunningScriptIndex(CRunningScript* script) {
     return script - gScriptsArray;
@@ -498,48 +580,44 @@ void InitScripts() {
     memset(gScriptSpace, 0, 0x41ac8);
     for (int i = 0; i < 0x400; i++)
         gMissionLocals[i] = 0;
-    gActiveScripts = 0;
     CRunningScript* prev = 0;
-    for (CRunningScript* script = gScriptsArray; script < gScriptsArray + 0x60; script++) {
-        script->Init();
-        script->next = prev;
-        script->prev = 0;
+    gActiveScripts = 0;
+    for (int i = 0; i < 0x60; ++i) {
+        gScriptsArray[i].Init();
+        gScriptsArray[i].next = prev;
+        gScriptsArray[i].prev = 0;
         if (prev)
-            prev->prev = script;
-        prev = script;
+            prev->prev = &gScriptsArray[i];
+        prev = &gScriptsArray[i];
     }
     gIdleScripts = prev;
     MissionCleanUp.count = 0;
-    for (int i = 0; i < 0x4b; i++) {
+    for (unsigned short i = 0; i < 0x4b; i++) {
         MissionCleanUp.e[i].type = 0;
         MissionCleanUp.e[i].handle = 0;
     }
-    for (int i = 0; i < 6; i++) {
+    for (unsigned short i = 0; i < 6; i++) {
         gScrB.m_aUpsideDownCars[i].m_nHandle = -1;
         gScrB.m_aUpsideDownCars[i].m_nTime = 0;
     }
-    for (int i = 0; i < 0x10; i++) {
-        tStuckCar* e = &gStuckCars.m_aStuckCars[i];
-        e->m_LastPos.x = -5000.0f;
-        e->m_StuckRadius = 0.0f;
-        e->m_LastPos.y = -5000.0f;
-        e->m_CarHandle = -1;
-        e->m_LastPos.z = -5000.0f;
-        e->m_LastChecked = -1;
-        e->m_CheckTime = 0;
-        e->m_CarStuck = 0;
-        e->m_WarpCar = 0;
-        e->m_WarpIfStuck = 0;
-        e->m_WarpIfFlipped = 0;
-        e->m_WarpIfInWater = 0;
-        e->m_NumberOfNodesToCheck = 0;
+    for (unsigned short i = 0; i < 0x10; i++) {
+        gStuckCars.m_aStuckCars[i].m_CarHandle = -1;
+        gStuckCars.m_aStuckCars[i].m_LastPos = CVector(-5000.0f, -5000.0f, -5000.0f);
+        gStuckCars.m_aStuckCars[i].m_StuckRadius = 0.0f;
+        gStuckCars.m_aStuckCars[i].m_LastChecked = -1;
+        gStuckCars.m_aStuckCars[i].m_CheckTime = 0;
+        gStuckCars.m_aStuckCars[i].m_CarStuck = 0;
+        gStuckCars.m_aStuckCars[i].m_WarpCar = 0;
+        gStuckCars.m_aStuckCars[i].m_WarpIfStuck = 0;
+        gStuckCars.m_aStuckCars[i].m_WarpIfFlipped = 0;
+        gStuckCars.m_aStuckCars[i].m_WarpIfInWater = 0;
+        gStuckCars.m_aStuckCars[i].m_NumberOfNodesToCheck = 0;
     }
     gBrains.ResetScriptBrains();
     gScriptModels.Init();
     for (int i = 0; i < 0x96; i++) {
-        CWaitingForBrain* rec = &gWaitingEntities[i];
-        rec->entity = 0;
-        rec->brain = -1;
+        gWaitingEntities[i].entity = 0;
+        gWaitingEntities[i].brain = -1;
     }
     if (gMissionPackGame) {
         int n = 0;
@@ -565,17 +643,17 @@ void InitScripts() {
         FILE* f = FileOpen("main.scm", "rb");
         FileRead(f, gScriptSpace, 200000);
         FileClose(f);
-        SetWorkDir("");
     }
 loaded:
+    SetWorkDir(""); // sic, repeated after a successful mission pack load
     gStoreVehicleIndex = -1;
     gStoreVehicleWasRandom = 1;
     gOnAMissionFlag = 0;
     gLastMissionPassedTime = 0xffffffff;
     gLastRandomPedId = -1;
-    for (tUsedObject* e = gUsedObjects; e < gUsedObjects + 395; e++) {
-        memset(e->szModelName, 0, sizeof e->szModelName);
-        e->nModelIndex = 0;
+    for (int i = 0; i < 395; i++) {
+        memset(gUsedObjects[i].szModelName, 0, sizeof gUsedObjects[i].szModelName);
+        gUsedObjects[i].nModelIndex = 0;
     }
     gNumUsedObjects = 0; // 0xabc4dc
     ReadUsedObjects();
@@ -615,39 +693,36 @@ loaded:
     gFadeInAfterMission = 0;
     gDrawOddJobTitleBeforeFade = 1;
     gDrawSubtitlesBeforeFade = 1;
-    for (tScriptSphere* e = gScriptSpheres; e < gScriptSpheres + 16; e++) {
-        e->m_vCoords.x = 0.0f;
-        e->m_fRadius = 0.0f;
-        e->m_vCoords.y = 0.0f;
-        e->m_bUsed = 0;
-        e->m_nUniqueId = 1;
-        e->m_nId = 0;
-        e->m_vCoords.z = 0.0f;
+    for (int i = 0; i < 16; i++) {
+        gScriptSpheres[i].m_bUsed = 0;
+        gScriptSpheres[i].m_nUniqueId = 1;
+        gScriptSpheres[i].m_nId = 0;
+        gScriptSpheres[i].m_vCoords = CVector(0, 0, 0);
+        gScriptSpheres[i].m_fRadius = 0.0f;
     }
-    for (tScriptText* e = IntroTextLines; e < IntroTextLines + 96; e++) {
-        float w = (float)gScreenW;
-        ResetIntroText_46d(e, w, w);
+    for (int i = 0; i < 96; i++) {
+        ResetIntroText_46d(&IntroTextLines[i], 0.0f, 0.0f, true);
     }
     gScriptTextIndex = 0; // 0xabc4d8
     gMiscAbbe3a = 0;
     gUseMessageFormatting = 0;
     gMessageCentre = 0; // 0xabc4d4
     gMessageWidth = 0; // 0xabc4d0
-    for (tScriptRectangle* e = IntroRectangles; e < IntroRectangles + 0x80; e++) {
-        e->cornerA[0] = 0.0f;
-        e->cornerA[1] = 0.0f;
-        e->cornerB[0] = 0.0f;
-        e->cornerB[1] = 0.0f;
-        e->m_nAngle = 0.0f;
-        e->m_nType = 0;
-        e->m_bDrawBeforeFade = 0;
-        e->m_nTextureId = -1;
-        SetColour_46d(e->m_nTransparentColor, 0xff, 0xff, 0xff, 0xff);
-        e->gxt1[0] = 0;
-        e->m_nTextboxStyle = 3;
+    for (int i = 0; i < 128; i++) {
+        IntroRectangles[i].cornerA[0] = 0.0f;
+        IntroRectangles[i].cornerA[1] = 0.0f;
+        IntroRectangles[i].cornerB[0] = 0.0f;
+        IntroRectangles[i].cornerB[1] = 0.0f;
+        IntroRectangles[i].m_nAngle = 0.0f;
+        IntroRectangles[i].m_nType = 0;
+        IntroRectangles[i].m_bDrawBeforeFade = 0;
+        IntroRectangles[i].m_nTextureId = -1;
+        SetColour_46d(IntroRectangles[i].m_nTransparentColor, CRGBA(0xff, 0xff, 0xff, 0xff));
+        IntroRectangles[i].gxt1[0] = 0;
+        IntroRectangles[i].m_nTextboxStyle = 3;
     }
     gScriptRectIndex = 0; // 0xabc4cc
-    for (int i = 0; i < 0x80; i++)
+    for (unsigned short i = 0; i < 0x80; i++)
         gScriptSprites[i].DeleteTexture();
     int slot = FindTxdSlot("script");
     if (slot != -1) {
@@ -678,20 +753,12 @@ loaded:
         e.m_bEnableShadow = 1;
         e.m_nCurrentState = 0;
         e.m_nId = 1;
-        e.m_Origin.x = 0.0f;
-        e.m_Origin.y = 0.0f;
-        e.m_Origin.z = 0.0f;
-        e.m_Target.x = 0.0f;
-        e.m_Target.y = 0.0f;
-        e.m_Target.z = 0.0f;
+        e.m_Origin.Set(0, 0, 0);
+        e.m_Target.Set(0, 0, 0);
         e.m_fTargetRadius = 0.0f;
         e.m_fBaseRadius = 0.0f;
-        e.m_PathCoord1.x = 0.0f;
-        e.m_PathCoord1.y = 0.0f;
-        e.m_PathCoord1.z = 0.0f;
-        e.m_PathCoord2.x = 0.0f;
-        e.m_PathCoord2.y = 0.0f;
-        e.m_PathCoord2.z = 0.0f;
+        e.m_PathCoord1.Set(0, 0, 0);
+        e.m_PathCoord2.Set(0, 0, 0);
         e.m_fPathSpeed = 0.0f;
         e.m_AttachedEntity = 0;
         e.m_FollowingEntity = 0;

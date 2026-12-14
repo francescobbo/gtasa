@@ -471,10 +471,9 @@ void CAESound::Initialise(short slot, short sfx, CAEAudioEntity* owner, CVector 
     m_BankSlotId = slot;
     m_SoundId = sfx;
     m_AudioEntity = (void*)owner;
-    void** e = (void**)&m_PhysicalEntity;
-    if (*e) {
-        ((CEntity*)*e)->CleanUpOldReference((CEntity**)e);
-        *e = 0;
+    if (m_PhysicalEntity) {
+        m_PhysicalEntity->CleanUpOldReference(&m_PhysicalEntity);
+        m_PhysicalEntity = 0;
     }
     m_ClientVariable = -1.0f;
     m_Event = -1;

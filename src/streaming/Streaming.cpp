@@ -3118,17 +3118,20 @@ void ReInitStreaming() {
     gGenerateCopsOnBikes = 0;
     gDisableCopsOnBikes = 0;
     gTimeBeforeChangeVehicles = 0;
-    for (int id = 0x122; id < 300; id++) {
+    for (int id = 0x122; id <= 299; id++) {
         StreamingRemoveModel(id);
-        gModelInfos[id]->m_nKey = HashKeyUpper("");
+        CBaseModelInfo* model = gModelInfos[id];
+        model->m_nKey = HashKeyUpper("");
     }
-    for (int id = 0x180; id < 0x18a; id++) {
+    for (int id = 0x180; id <= 0x189; id++) {
         StreamingRemoveModel(id);
-        gModelInfos[id]->m_nKey = HashKeyUpper("");
+        CBaseModelInfo* model = gModelInfos[id];
+        model->m_nKey = HashKeyUpper("");
     }
-    for (int id = 300; id < 0x140; id++) {
+    for (int id = 300; id <= 0x13f; id++) {
         StreamingRemoveModel(id);
-        gModelInfos[id]->m_nKey = HashKeyUpper("");
+        CBaseModelInfo* model = gModelInfos[id];
+        model->m_nKey = HashKeyUpper("");
     }
 }
 

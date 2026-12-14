@@ -4,6 +4,35 @@ Source shapes that change the generated code. When a function almost matches, wa
 before touching flags (flags are settled project-wide). Addresses are examples where the
 pattern was proven.
 
+## Startup loops and inlined resets
+
+- At 0x464ef0 an unsigned short index and one loop per restart list reproduce
+  the interleaved position and radius clears. Assign a whole CVector. Separate
+  component stores also change unrolling in the mission audio slots at 0x5d49b0.
+- At 0x4e1900 cases 4 and 6 both stop the track and advance to state 7.
+  Keep both endings in the source. Fallthrough changes the dispatch layout.
+- At 0x46dbb0 the compiler keeps track of ECX across CRunningScript::Init.
+  Keep its definition visible to the script starters at 0x469cb0 and 0x469d10
+  too. Moving just the definition breaks both callers.
+- At 0x5d40f0 the individual radio mission flags in the Android source explain
+  a series of byte stores. An array view lets MSVC combine the stores, and
+  volatile array writes delay the load of ECX for the next call.
+
+## Initialisation order and loop counters
+
+- At 0x5daeb0, initialise the two flag accumulators immediately after the first
+  `strtok`. Moving them above the call spills one accumulator and changes which
+  locals get registers throughout the parser. Chaining the assignments reverses
+  the two `xor` instructions. Separate assignments in argument order match.
+- At 0x5d8f70, the outer weather counter is a `short`. MSVC tracks separate byte
+  and word offsets and counts down from 23. An `int` instead gives one counter
+  and a doubled index, shrinking the frame by eight bytes. Changing the inner
+  counter between `short` and `int` has no effect.
+- At 0x5d95f0, reuse the same sum before and after scaling the 18 group weights.
+  A second local changes the loop registers and the order of the stack slots for
+  the 24 `sscanf` outputs. Resetting the sum before initialising the maximum and
+  its index also fixes the order of three register clears.
+
 ## Switches that fold to null
 
 At `CTaskComplexOnFire::CreateNextSubTask` (0x65c320), MSVC keeps a four-byte
@@ -400,6 +429,11 @@ shows the volatile vehicle-type read makes both live together. See also
   original's order, reproduces its addressing and scheduling (`0x5d4ad0`).
 - **A constant global vs a literal:** reading `16.0f` from an extern instead of the literal changes
   scheduling; relocs.py tells which one the original used (`0x4d3ca0`).
+- **Check the caller's other inline candidates before splitting a unit.** At 0x6cdba0, spelling out
+  the chunk header loop made MSVC inline CData::Load. Calling ReadChunkHeader instead lets MSVC
+  inline the header reader and keep both table loader calls. The other caller at 0x6cd370 also
+  needs both table loader bodies visible. With only declarations MSVC increments the file offset
+  in memory. With the bodies visible it keeps the offset in EBX and shares a reload at 0x6cd439.
 - **Same-TU callee inlined or merged even with `__declspec(noinline)`:** call it through a separate alias
   declaration (extern with the same address comment) so the compiler can't see the body (`0x7771e0`).
 - **A call the original keeps but ours inlines:** the callee is defined earlier in the same file;

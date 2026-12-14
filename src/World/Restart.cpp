@@ -43,31 +43,23 @@ extern int gListBValue[10];                          // 0xabac18
 // name: Android CRestart::Initialise
 // 0x464ef0
 void InitRestart() {
-    for (int i = 0; i < 10; i++)
-        gListARadius[i] = 0;
-    for (int i = 0; i < 10; i++) {
-        gListAPos[i].x = 0.0f;
-        gListAPos[i].y = 0.0f;
-        gListAPos[i].z = 0.0f;
+    for (unsigned short i = 0; i < 10; ++i) {
+        gListAPos[i] = CVector(0, 0, 0);
+        gListARadius[i] = 0.0f;
     }
-    for (int i = 0; i < 10; i++)
-        gListBRadius[i] = 0;
-    for (int i = 0; i < 10; i++) {
-        gListBPos[i].x = 0.0f;
-        gListBPos[i].y = 0.0f;
-        gListBPos[i].z = 0.0f;
+    for (unsigned short i = 0; i < 10; ++i) {
+        gListBPos[i] = CVector(0, 0, 0);
+        gListBRadius[i] = 0.0f;
     }
-    gOverrideRestartHeading = 0;
     gNumHospitalRestarts = 0;
     gNumPoliceRestarts = 0;
-    gFloat = 0;
-    gExtraPoliceStationRestartRadius = 0;
     gOverrideRestart = 0;
-    gOverrideRestartPosition.x = 0;
-    gOverrideRestartPosition.y = 0;
-    gOverrideRestartPosition.z = 0;
+    gOverrideRestartPosition = CVector(0, 0, 0);
+    gOverrideRestartHeading = 0;
     gFadeInAfterNextDeath = 1;
     gFadeInAfterNextArrest = 1;
+    gFloat = 0;
+    gExtraPoliceStationRestartRadius = 0;
     gRespawnBasePointOverridden = 0;
 }
 

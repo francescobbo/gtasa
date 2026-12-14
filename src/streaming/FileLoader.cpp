@@ -1186,8 +1186,6 @@ char PedClassFromName_5d1360(const char* name) {
     return 0;
 }
 
-void Func_450b90(); // 0x450b90
-
 // path file: "path" opens a block of nodes ended by "end"; a header line "type id name" is followed
 // by up to 12 node lines (type 0 ped, 1 car, 2 car in water) and then the next header
 // 0x5d1440
@@ -1218,7 +1216,7 @@ void Func_5d1440(const char* path) {
                 }
             } else if (c == 'p' && line[1] == 'a' && line[2] == 't' && line[3] == 'h') {
                 inPath = true;
-                Func_450b90();
+                gPaths.AllocatePathFindInfoMem();
             }
         }
         line = LoadLine(f);

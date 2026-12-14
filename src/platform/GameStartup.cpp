@@ -1,4 +1,5 @@
-// Boundary: unproven: mixed start-up loaders (version check, fonts, HUD textures, ped and car groups, weapon data, decision makers, the CVehicleAnimGroup ctor). Named by content. The furniture manager moved to src/Interior/FurnitureMgr.cpp.
+// Startup loaders adapted in part from gtasa-android-matching, src/Code/Core/Init_overlay.cpp
+// (e70fa2ca, GPL v3), with PC control flow and constants from the Steam executable.
 #include "Common.h"
 #include "RwD3D9Raster.h"
 #include "AnimAssocDefinition.h"
@@ -59,6 +60,7 @@
 #include "AEAudioGameState.h"
 #include "VehicleAnimGroup.h"
 #include "AnimManager.h"
+#include "Credits.h"
 #include "LinkList.h"
 #include "rw_api.h"
 #include "MenuMgr.h"
@@ -144,9 +146,7 @@ extern unsigned short g_currSubGroupId; // 0xc384f4
 CPedStat* gPedStats; // 0xc98f84 name: Android CPedStats::ms_apPedStats
 RpLight* gExtraLights[6]; // 0xd13c48
 
-// Unit 0x5d7270-0x5df790 (split from Collision/BoxOwner.cpp; start: low, by behaviour): anim group data, game
-// start-up and data loading (version check, scene lights, fonts, HUD textures, weapon data, ped / car groups);
-// likely several objects.
+// 0x5d7360-0x5dd340: game start-up and data loading. Android groups these in Init_overlay.cpp.
 class CAnimGroupSlotWrapper;
 void Func_5e31d0(int);          // 0x5e31d0
 void Func_5e3190(int);          // 0x5e3190
@@ -260,18 +260,24 @@ void Func_5d7400(int a0, short a1) { gPedGroupCounts[a0] = a1; }
 // 0x5d7420
 void CVehicleModelInfo::Func_5d7420(float a0) { field_228 = a0; }
 
+// 0x5d7480
+void CCredits::Init() {
+    bCreditsGoing = false;
+}
+
 // Version check hidden in models\coll\peds.col: from offset 100, every 100th byte minus 0x17 spells
 // "grandtheftauto3" + the version, which is kept; else "Invalid version" and hang.
 // 0x5d7490
 void CheckVersion() {
     char buf[0x80];
-    int i = 0;
     FILE* f = FileOpen("models\\coll\\peds.col", "rb");
+    int i = 0;
     if (f != (FILE*)-1) { // sic: the asm (0x5d74b1) tests the handle against -1, though fopen returns NULL on failure
         FileSeek(f, 100, SEEK_SET);
         for (; i < 0x80;) {
             FileRead(f, &buf[i], 1);
-            if ((buf[i] += 0xe9) == 0)
+            buf[i] -= 23;
+            if (buf[i] == 0)
                 break;
             i++;
             FileSeek(f, 99, SEEK_CUR);
@@ -320,7 +326,6 @@ bool CGame::InitialiseEssentialsAfterRW() {
 void AddParticles();                                                 // 0x586780 (placeholder names from the loading-screen captions)
 void LinkEntryExits();                                               // 0x441b50
 extern CPlayerInfo gPlayerInfos[2];          // 0xc100d0
-#include "Credits.h"
 extern float gLODDistance;                      // 0xccef24
 void Func_54f140();                             // 0x54f140
 void InitClothes();                             // 0x5bbf40
@@ -437,7 +442,7 @@ bool CGame::Init2(const char*) {
     Func_4ba430();
     Func_4ba560();
     LoadingScreen(0, 0, 0);
-    CCredits::bCreditsGoing = 0;
+    CCredits::Init();
     InitReplay();
     LoadShopPrices();
     LoadingScreen(0, 0, 0);
@@ -465,39 +470,44 @@ bool CGame::Init3(const char* dat) { // dat: the caller (0x54ba3a) pushes it; no
 // (1, 1, 0), and six more (1, 0.5, 0) with flags 0; all added to the world. Returns the world.
 // 0x5d7950
 RpWorld* CreateSceneLights(RpWorld* world) {
-    if (!world)
-        return 0;
-    float c[3];
-    gAmbientLight = RpLightCreate(2);
-    gAmbientLight->object.flags = 1;
-    c[0] = c[1] = 0.25f;
-    c[2] = 0.2f;
-    RpLightSetColor(gAmbientLight, (const RwRGBAReal *)c);
-    gDirLight = RpLightCreate(1);
-    gDirLight->object.flags = 1;
-    c[0] = 1.0f;
-    c[1] = 0.85f;
-    c[2] = 0.45f;
-    RpLightSetColor(gDirLight, (const RwRGBAReal *)c);
-    RpLightSetRadius(gDirLight, 2.0f);
-    void* frame = RwFrameCreate();
-    _rwObjectHasFrameSetFrame(gDirLight, (RwFrame *)frame);
-    float axis[3] = {1.0f, 1.0f, 0.0f};
-    RwFrameRotate((RwFrame *)frame, (const RwV3d *)axis, 160.0f, (RwOpCombineType)1);
-    RpWorldAddLight(world, gAmbientLight);
-    RpWorldAddLight(world, gDirLight);
-    for (int i = 0; i < 6; i++) {
-        gExtraLights[i] = RpLightCreate(1);
-        gExtraLights[i]->object.flags = 0;
-        c[0] = 1.0f;
-        c[1] = 0.5f;
-        c[2] = 0.0f;
-        RpLightSetColor(gExtraLights[i], (const RwRGBAReal *)c);
-        RpLightSetRadius(gExtraLights[i], 2.0f);
-        _rwObjectHasFrameSetFrame(gExtraLights[i], RwFrameCreate());
-        RpWorldAddLight(world, gExtraLights[i]);
+    if (world) {
+        RwRGBAReal c;
+        gAmbientLight = RpLightCreate(2);
+        gAmbientLight->object.flags = 1;
+        c.red = 0.25f;
+        c.green = 0.25f;
+        c.blue = 0.2f;
+        RpLightSetColor(gAmbientLight, &c);
+        gDirLight = RpLightCreate(1);
+        gDirLight->object.flags = 1;
+        c.red = 1.0f;
+        c.green = 0.85f;
+        c.blue = 0.45f;
+        RpLightSetColor(gDirLight, &c);
+        RpLightSetRadius(gDirLight, 2.0f);
+        RwFrame* frame = RwFrameCreate();
+        _rwObjectHasFrameSetFrame(gDirLight, frame);
+        RwV3d axis;
+        axis.x = 1.0f;
+        axis.y = 1.0f;
+        axis.z = 0.0f;
+        RwFrameRotate(frame, &axis, 160.0f, (RwOpCombineType)1);
+        RpWorldAddLight(world, gAmbientLight);
+        RpWorldAddLight(world, gDirLight);
+        for (short i = 0; i < 6; i++) {
+            gExtraLights[i] = RpLightCreate(1);
+            gExtraLights[i]->object.flags = 0;
+            c.red = 1.0f;
+            c.green = 0.5f;
+            c.blue = 0.0f;
+            RpLightSetColor(gExtraLights[i], &c);
+            RpLightSetRadius(gExtraLights[i], 2.0f);
+            _rwObjectHasFrameSetFrame(gExtraLights[i], RwFrameCreate());
+            RpWorldAddLight(world, gExtraLights[i]);
+        }
+        return world;
     }
-    return world;
+    return 0;
 }
 
 // Loads MODELS\FONTS.TXD (font1/font2 sprites) and the font defaults once, and MODELS\PCBTNS.TXD
@@ -729,7 +739,8 @@ void SetWorkDir(const char* dir);                // 0x548760
 // 0x5d8ea0
 void CDecisionMakers::LoadEventMap(int* map, const char* name) {
     char line[0x100], word[0x100];
-    memset(map, 0, 0x180);
+    for (int i = 0; i < 96; i++)
+        map[i] = 0;
     SetWorkDir("");
     SetWorkDir("data\\decision\\");
     FILE* f = FileOpen(name, "r");
@@ -803,73 +814,91 @@ extern int gExtraColourOn;                         // 0xc0f694
 // name: Android CTimeCycle::Initialise (TIMECYC.DAT)
 // 0x5d8f70
 void InitialiseTimeCycle(int) {
+    int nAmbR, nAmbG, nAmbB, nAmbR_Obj, nAmbG_Obj, nAmbB_Obj, nSkyTopR, nSkyTopG, nSkyTopB, nSkyBotR, nSkyBotG,
+        nSkyBotB;
+    int nDirR, nDirG, nDirB, nSunCoreR, nSunCoreG, nSunCoreB, nSunCoronaR, nSunCoronaG, nSunCoronaB;
+    float fSunSize, fSpriteSize, fSpriteBrightness, fFarClip, fFogStart, fLightsOnGroundBrightness;
+    int nShadowStrength, nLightShadowStrength, nPoleShadowStrength, nCloudR, nCloudG, nCloudB;
+    int nFluffBotR, nFluffBotG, nFluffBotB, nHighLightMinIntensity, nWaterFogAlpha;
+    float fWaterRed, fWaterGreen, fWaterBlue, fWaterAlpha;
+    float fPostFx1Red, fPostFx1Green, fPostFx1Blue, fPostFx1Alpha;
+    float fPostFx2Red, fPostFx2Green, fPostFx2Blue, fPostFx2Alpha;
+    float fCloudAlpha;
+    float fDirLightMult;
+
     SetWorkDir("DATA");
     FILE* f = FileOpen("TIMECYC.DAT", "rb");
     SetWorkDir("");
-    for (int w = 0; w < 23; w++) {
+    for (short w = 0; w < 23; w++) {
         for (int h = 0; h < 8; h++) {
             char* line;
             for (line = LoadLine(f); line && (line[0] == '/' || line[0] == 0); line = LoadLine(f));
-            int v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16, v17, v18, v19, v20, v24, v25, v26, v30, v31, v32, v33, v34, v35, v49, v50;
-            float v21, v22, v23, v27, v28, v29, v36, v37, v38, v39, v40, v41, v42, v43, v44, v45, v46, v47, v48, v51;
             sscanf(line, "%d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %f %f %f %d %d %d %f %f %f %d %d %d %d %d %d %f %f %f %f  %f %f %f %f  %f %f %f %f %f %d %d %f",
-                   &v0, &v1, &v2, &v3, &v4, &v5, &v6, &v7, &v8, &v9, &v10, &v11, &v12, &v13, &v14, &v15, &v16, &v17, &v18, &v19, &v20, &v21, &v22, &v23, &v24, &v25, &v26, &v27, &v28, &v29, &v30, &v31, &v32, &v33, &v34, &v35, &v36, &v37, &v38, &v39, &v40, &v41, &v42, &v43, &v44, &v45, &v46, &v47, &v48, &v49, &v50, &v51);
-            gTimeCycAmbientRed[h][w] = (unsigned char)v0;
-            gTimeCycAmbientGreen[h][w] = (unsigned char)v1;
-            gTimeCycAmbientBlue[h][w] = (unsigned char)v2;
-            gTimeCycAmbientRedObj[h][w] = (unsigned char)v3;
-            gTimeCycAmbientGreenObj[h][w] = (unsigned char)v4;
-            gTimeCycAmbientBlueObj[h][w] = (unsigned char)v5;
-            gTimeCyc[h][w] = (unsigned char)v9;
-            gTimeCycSkyTopGreen[h][w] = (unsigned char)v10;
-            gSkyTopBlue[h][w] = (unsigned char)v11;
-            gTimeCycSkyBottomRed[h][w] = (unsigned char)v12;
-            gTimeCycSkyBottomGreen[h][w] = (unsigned char)v13;
-            gTimeCycSkyBottomBlue[h][w] = (unsigned char)v14;
-            gTimeCycSunCoreRed[h][w] = (unsigned char)v15;
-            gTimeCycSunCoreGreen[h][w] = (unsigned char)v16;
-            gTimeCycSunCoreBlue[h][w] = (unsigned char)v17;
-            gTimeCycSunCoronaRed[h][w] = (unsigned char)v18;
-            gTimeCycSunCoronaGreen[h][w] = (unsigned char)v19;
-            gTimeCycSunCoronaBlue[h][w] = (unsigned char)v20;
-            gTimeCycSunSize[h][w] = (unsigned char)(int)(v21 * 10.0 + 0.5);
-            gTimeCycSpriteSize[h][w] = (unsigned char)(int)(v22 * 10.0 + 0.5);
-            gTimeCycSpriteBrightness[h][w] = (unsigned char)(int)(v23 * 10.0 + 0.5);
-            gTimeCycShadowStrength[h][w] = (unsigned char)v24;
-            gTimeCycLightShadowStrength[h][w] = (unsigned char)v25;
-            gTimeCycPoleShadowStrength[h][w] = (unsigned char)v26;
-            gTimeCycFarClip[h][w] = (short)(int)v27;
-            gTimeCycFogStart[h][w] = (short)(int)v28;
-            gTimeCycLightsOnGroundBrightness[h][w] = (unsigned char)(int)(v29 * 10.0 + 0.5);
-            gTimeCycLowCloudsRed[h][w] = (unsigned char)v30;
-            gTimeCycLowCloudsGreen[h][w] = (unsigned char)v31;
-            gTimeCycLowCloudsBlue[h][w] = (unsigned char)v32;
-            gTimeCycFluffyCloudsBottomRed[h][w] = (unsigned char)v33;
-            gTimeCycFluffyCloudsBottomGreen[h][w] = (unsigned char)v34;
-            gTimeCycFluffyCloudsBottomBlue[h][w] = (unsigned char)v35;
-            gTimeCycWaterRed[h][w] = (unsigned char)(int)v36;
-            gTimeCycWaterGreen[h][w] = (unsigned char)(int)v37;
-            gTimeCycWaterBlue[h][w] = (unsigned char)(int)v38;
-            gTimeCycWaterAlpha[h][w] = (unsigned char)(int)v39;
-            gTimeCycPostFx1Red[h][w] = (unsigned char)(int)v41;
-            gTimeCycPostFx1Green[h][w] = (unsigned char)(int)v42;
-            gTimeCycPostFx1Blue[h][w] = (unsigned char)(int)v43;
-            gTimeCycPostFx2Red[h][w] = (unsigned char)(int)v45;
-            gTimeCycPostFx2Green[h][w] = (unsigned char)(int)v46;
-            gTimeCycPostFx2Blue[h][w] = (unsigned char)(int)v47;
-            gTimeCycPostFx1Alpha[h][w] = (unsigned char)(int)(v40 * 2.0);
-            gTimeCycPostFx2Alpha[h][w] = (unsigned char)(int)(v44 * 2.0);
-            gTimeCycCloudAlpha[h][w] = (unsigned char)(int)v48;
-            gTimeCycHighLightMinIntensity[h][w] = (unsigned char)v49;
-            gTimeCycWaterFogAlpha[h][w] = (unsigned char)v50;
-            gTimeCycDirectionalMult[h][w] = (unsigned char)(int)((unsigned char)(int)v51 * 100.0);
+                   &nAmbR, &nAmbG, &nAmbB, &nAmbR_Obj, &nAmbG_Obj, &nAmbB_Obj, &nDirR, &nDirG, &nDirB, &nSkyTopR,
+                   &nSkyTopG, &nSkyTopB, &nSkyBotR, &nSkyBotG, &nSkyBotB, &nSunCoreR, &nSunCoreG, &nSunCoreB,
+                   &nSunCoronaR, &nSunCoronaG, &nSunCoronaB, &fSunSize, &fSpriteSize, &fSpriteBrightness,
+                   &nShadowStrength, &nLightShadowStrength, &nPoleShadowStrength, &fFarClip, &fFogStart,
+                   &fLightsOnGroundBrightness, &nCloudR, &nCloudG, &nCloudB, &nFluffBotR, &nFluffBotG, &nFluffBotB,
+                   &fWaterRed, &fWaterGreen, &fWaterBlue, &fWaterAlpha, &fPostFx1Alpha, &fPostFx1Red, &fPostFx1Green,
+                   &fPostFx1Blue, &fPostFx2Alpha, &fPostFx2Red, &fPostFx2Green, &fPostFx2Blue, &fCloudAlpha,
+                   &nHighLightMinIntensity, &nWaterFogAlpha, &fDirLightMult);
+            gTimeCycAmbientRed[h][w] = (unsigned char)nAmbR;
+            gTimeCycAmbientGreen[h][w] = (unsigned char)nAmbG;
+            gTimeCycAmbientBlue[h][w] = (unsigned char)nAmbB;
+            gTimeCycAmbientRedObj[h][w] = (unsigned char)nAmbR_Obj;
+            gTimeCycAmbientGreenObj[h][w] = (unsigned char)nAmbG_Obj;
+            gTimeCycAmbientBlueObj[h][w] = (unsigned char)nAmbB_Obj;
+            gTimeCyc[h][w] = (unsigned char)nSkyTopR;
+            gTimeCycSkyTopGreen[h][w] = (unsigned char)nSkyTopG;
+            gSkyTopBlue[h][w] = (unsigned char)nSkyTopB;
+            gTimeCycSkyBottomRed[h][w] = (unsigned char)nSkyBotR;
+            gTimeCycSkyBottomGreen[h][w] = (unsigned char)nSkyBotG;
+            gTimeCycSkyBottomBlue[h][w] = (unsigned char)nSkyBotB;
+            gTimeCycSunCoreRed[h][w] = (unsigned char)nSunCoreR;
+            gTimeCycSunCoreGreen[h][w] = (unsigned char)nSunCoreG;
+            gTimeCycSunCoreBlue[h][w] = (unsigned char)nSunCoreB;
+            gTimeCycSunCoronaRed[h][w] = (unsigned char)nSunCoronaR;
+            gTimeCycSunCoronaGreen[h][w] = (unsigned char)nSunCoronaG;
+            gTimeCycSunCoronaBlue[h][w] = (unsigned char)nSunCoronaB;
+            gTimeCycSunSize[h][w] = (unsigned char)(int)(fSunSize * 10.0 + 0.5);
+            gTimeCycSpriteSize[h][w] = (unsigned char)(int)(fSpriteSize * 10.0 + 0.5);
+            gTimeCycSpriteBrightness[h][w] = (unsigned char)(int)(fSpriteBrightness * 10.0 + 0.5);
+            gTimeCycShadowStrength[h][w] = (unsigned char)nShadowStrength;
+            gTimeCycLightShadowStrength[h][w] = (unsigned char)nLightShadowStrength;
+            gTimeCycPoleShadowStrength[h][w] = (unsigned char)nPoleShadowStrength;
+            gTimeCycFarClip[h][w] = (short)(int)fFarClip;
+            gTimeCycFogStart[h][w] = (short)(int)fFogStart;
+            gTimeCycLightsOnGroundBrightness[h][w] = (unsigned char)(int)(fLightsOnGroundBrightness * 10.0 + 0.5);
+            gTimeCycLowCloudsRed[h][w] = (unsigned char)nCloudR;
+            gTimeCycLowCloudsGreen[h][w] = (unsigned char)nCloudG;
+            gTimeCycLowCloudsBlue[h][w] = (unsigned char)nCloudB;
+            gTimeCycFluffyCloudsBottomRed[h][w] = (unsigned char)nFluffBotR;
+            gTimeCycFluffyCloudsBottomGreen[h][w] = (unsigned char)nFluffBotG;
+            gTimeCycFluffyCloudsBottomBlue[h][w] = (unsigned char)nFluffBotB;
+            gTimeCycWaterRed[h][w] = (unsigned char)(int)fWaterRed;
+            gTimeCycWaterGreen[h][w] = (unsigned char)(int)fWaterGreen;
+            gTimeCycWaterBlue[h][w] = (unsigned char)(int)fWaterBlue;
+            gTimeCycWaterAlpha[h][w] = (unsigned char)(int)fWaterAlpha;
+            gTimeCycPostFx1Red[h][w] = (unsigned char)(int)fPostFx1Red;
+            gTimeCycPostFx1Green[h][w] = (unsigned char)(int)fPostFx1Green;
+            gTimeCycPostFx1Blue[h][w] = (unsigned char)(int)fPostFx1Blue;
+            gTimeCycPostFx2Red[h][w] = (unsigned char)(int)fPostFx2Red;
+            gTimeCycPostFx2Green[h][w] = (unsigned char)(int)fPostFx2Green;
+            gTimeCycPostFx2Blue[h][w] = (unsigned char)(int)fPostFx2Blue;
+            gTimeCycPostFx1Alpha[h][w] = (unsigned char)(int)(fPostFx1Alpha * 2.0);
+            gTimeCycPostFx2Alpha[h][w] = (unsigned char)(int)(fPostFx2Alpha * 2.0);
+            gTimeCycCloudAlpha[h][w] = (unsigned char)(int)fCloudAlpha;
+            gTimeCycHighLightMinIntensity[h][w] = (unsigned char)nHighLightMinIntensity;
+            gTimeCycWaterFogAlpha[h][w] = (unsigned char)nWaterFogAlpha;
+            // The PC build truncates to a byte before scaling (sic).
+            gTimeCycDirectionalMult[h][w] = (unsigned char)(int)((unsigned char)(int)fDirLightMult * 100.0);
         }
     }
     FileClose(f);
     float c = (float)cos((double)QUARTER_PI);
     gTimeCycVec.x = (float)cos(-(double)(PI * 3.0f / 4.0f)) * c;
     gTimeCycVec.y = (float)sin(-(double)(PI * 3.0f / 4.0f)) * c;
-    gTimeCycVec.z = (float)sin((double)QUARTER_PI);
+    gTimeCycVec.z = sinf(QUARTER_PI);
     gTimeCycVec.Normalise();
     gFogReduction = 0;
     gExtraColourOn = 0;
@@ -885,6 +914,11 @@ extern unsigned char gPopCyclePercCops[12][2][20];       // 0xc9b388
 extern int gPopCycleCurrentTimeIndex;                                  // 0xc98fe4
 extern int gPopCycleCurrentZoneType;                                  // 0xc98fdc
 
+typedef unsigned char GroupChances[12][2][20][18];
+static inline GroupChances& PedGroupChances() {
+    return (GroupChances&)gPedGroupChances;
+}
+
 // name: Android CPopCycle::Initialise (POPCYCLE.DAT)
 // 0x5d95f0
 void InitialisePopCycle() {
@@ -896,34 +930,59 @@ void InitialisePopCycle() {
             for (int slot = 0; slot < 12; slot++) {
                 char* line;
                 for (line = LoadLine(f); line && (line[0] == '/' || line[0] == 0); line = LoadLine(f));
-                int a[24];
-                sscanf(line, "%d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d",
-                       &a[0], &a[1], &a[2], &a[3], &a[4], &a[5], &a[6], &a[7], &a[8], &a[9], &a[10], &a[11],
-                       &a[12], &a[13], &a[14], &a[15], &a[16], &a[17], &a[18], &a[19], &a[20], &a[21], &a[22], &a[23]);
-                gPopCyc[slot][day][zone] = (unsigned char)a[0];
-                gPopCycle[slot][day][zone] = (unsigned char)a[1];
-                gPopCyclePercDealers[slot][day][zone] = (unsigned char)a[2];
-                gPopCyclePercGang[slot][day][zone] = (unsigned char)a[3];
-                gPopCyclePercCops[slot][day][zone] = (unsigned char)a[4];
-                gPedCountTable[slot][day][zone] = (unsigned char)a[5];
-                unsigned char* g = ((unsigned char(*)[2][20][18])&gPedGroupChances)[slot][day][zone];
+                int nMaxNumPeds, nMaxNumCars, nPercDealers, nPercGang, nPercCops, nPercOther;
+                int nPercTypeGroup0, nPercTypeGroup1, nPercTypeGroup2, nPercTypeGroup3, nPercTypeGroup4,
+                    nPercTypeGroup5, nPercTypeGroup6, nPercTypeGroup7, nPercTypeGroup8, nPercTypeGroup9;
+                int nPercTypeGroup10, nPercTypeGroup11, nPercTypeGroup12, nPercTypeGroup13, nPercTypeGroup14,
+                    nPercTypeGroup15, nPercTypeGroup16, nPercTypeGroup17;
+
+                sscanf(line, "%d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d", &nMaxNumPeds,
+                       &nMaxNumCars, &nPercDealers, &nPercGang, &nPercCops, &nPercOther, &nPercTypeGroup0,
+                       &nPercTypeGroup1, &nPercTypeGroup2, &nPercTypeGroup3, &nPercTypeGroup4, &nPercTypeGroup5,
+                       &nPercTypeGroup6, &nPercTypeGroup7, &nPercTypeGroup8, &nPercTypeGroup9, &nPercTypeGroup10,
+                       &nPercTypeGroup11, &nPercTypeGroup12, &nPercTypeGroup13, &nPercTypeGroup14, &nPercTypeGroup15,
+                       &nPercTypeGroup16, &nPercTypeGroup17);
+
+                gPopCyc[slot][day][zone] = (unsigned char)nMaxNumPeds;
+                gPopCycle[slot][day][zone] = (unsigned char)nMaxNumCars;
+                gPopCyclePercDealers[slot][day][zone] = (unsigned char)nPercDealers;
+                gPopCyclePercGang[slot][day][zone] = (unsigned char)nPercGang;
+                gPopCyclePercCops[slot][day][zone] = (unsigned char)nPercCops;
+                gPedCountTable[slot][day][zone] = (unsigned char)nPercOther;
+                PedGroupChances()[slot][day][zone][0] = (unsigned char)nPercTypeGroup0;
+                PedGroupChances()[slot][day][zone][1] = (unsigned char)nPercTypeGroup1;
+                PedGroupChances()[slot][day][zone][2] = (unsigned char)nPercTypeGroup2;
+                PedGroupChances()[slot][day][zone][3] = (unsigned char)nPercTypeGroup3;
+                PedGroupChances()[slot][day][zone][4] = (unsigned char)nPercTypeGroup4;
+                PedGroupChances()[slot][day][zone][5] = (unsigned char)nPercTypeGroup5;
+                PedGroupChances()[slot][day][zone][6] = (unsigned char)nPercTypeGroup6;
+                PedGroupChances()[slot][day][zone][7] = (unsigned char)nPercTypeGroup7;
+                PedGroupChances()[slot][day][zone][8] = (unsigned char)nPercTypeGroup8;
+                PedGroupChances()[slot][day][zone][9] = (unsigned char)nPercTypeGroup9;
+                PedGroupChances()[slot][day][zone][10] = (unsigned char)nPercTypeGroup10;
+                PedGroupChances()[slot][day][zone][11] = (unsigned char)nPercTypeGroup11;
+                PedGroupChances()[slot][day][zone][12] = (unsigned char)nPercTypeGroup12;
+                PedGroupChances()[slot][day][zone][13] = (unsigned char)nPercTypeGroup13;
+                PedGroupChances()[slot][day][zone][14] = (unsigned char)nPercTypeGroup14;
+                PedGroupChances()[slot][day][zone][15] = (unsigned char)nPercTypeGroup15;
+                PedGroupChances()[slot][day][zone][16] = (unsigned char)nPercTypeGroup16;
+                PedGroupChances()[slot][day][zone][17] = (unsigned char)nPercTypeGroup17;
                 int sum = 0;
                 for (int k = 0; k < 18; k++) {
-                    g[k] = (unsigned char)a[6 + k];
-                    sum += g[k];
+                    sum += PedGroupChances()[slot][day][zone][k];
                 }
-                double scale = 100.0 / sum;
                 for (int k = 0; k < 18; k++)
-                    g[k] = (unsigned char)(int)(g[k] * scale);
-                int total = 0, best = 0, bestIdx = 0;
+                    PedGroupChances()[slot][day][zone][k] = (unsigned char)(int)(PedGroupChances()[slot][day][zone][k] * (100.0 / sum));
+                sum = 0;
+                int best = 0, bestIdx = 0;
                 for (int k = 0; k < 18; k++) {
-                    total += g[k];
-                    if (g[k] >= best) {
-                        best = g[k];
+                    sum += PedGroupChances()[slot][day][zone][k];
+                    if (PedGroupChances()[slot][day][zone][k] >= best) {
+                        best = PedGroupChances()[slot][day][zone][k];
                         bestIdx = k;
                     }
                 }
-                g[bestIdx] += (unsigned char)(100 - total);
+                PedGroupChances()[slot][day][zone][bestIdx] += (unsigned char)(100 - sum);
             }
         }
     }
@@ -936,7 +995,7 @@ void InitialisePopCycle() {
 
 // Camera reset: clears 0xd60 bytes from +0x18, initialises the three sub-cameras and defaults;
 // the reference at +0x958 is taken from 0x560da0(-1, 0) (called twice, sic) or the record
-// 0xc100d0[0xc100bc]. Transcribed store by store, not matched.
+// 0xc100d0[0xc100bc]. Mode order and vector assignment from Android's Init_overlay.cpp.
 // 0x5d99d0
 void CCamera::Init() {
     memset(&m_bAboveGroundTrainNodesLoaded, 0, 0xd60);
@@ -951,9 +1010,9 @@ void CCamera::Init() {
     m_cams[2].Init();
     m_cams[0].m_fMinRealGroundDist = 1.85f; // +0xfc
     m_cams[0].m_fTargetCloseInDist = 0.23378003f; // +0x100
-    m_cams[1].m_nMode = 0x4;
     m_cams[0].m_fTargetZoomGroundOne = -0.55f; // +0xdc
     m_cams[0].m_nMode = 0x4;
+    m_cams[1].m_nMode = 0x4;
     this->m_bEnable1rstPersonCamCntrlsScript = 0;
     this->m_bAllow1rstPersonWeaponsCamera = 0;
     this->m_bCooperativeCamMode = 0;
@@ -1074,9 +1133,7 @@ void CCamera::Init() {
     this->m_iZoneCullFrameNumWereAt = 0;
     this->m_fCameraAverageSpeed = 0.0f;
     this->m_fCameraSpeedSoFar = 0.0f;
-    this->m_PreviousCameraPosition.x = 0;
-    this->m_PreviousCameraPosition.y = 0.0f;
-    this->m_PreviousCameraPosition.z = 0.0f;
+    m_PreviousCameraPosition = CVector(0.0f, 0.0f, 0.0f);
     this->m_nWorkOutSpeedThisNumFrames = 0x4;
     this->m_nNumFramesSoFar = 0;
     this->m_bJustInitalised = 0x1;
@@ -1292,9 +1349,9 @@ char* gStdAnimations[191] = { // 0x943c38 name: Android aStdAnimations; animatio
 // 0x5d9dd0
 void Func_5d9dd0() {
     bool inGroup = false;
-    char group[32], block[32], type[32], anim[32];
+    char group[32], block[32], type[32];
     int count;
-    AnimAssocDefinition* desc = 0;
+    AnimAssocDefinition* desc;
     SetWorkDir("");
     FILE* f = FileOpen("DATA\\ANIMGRP.DAT", "rb");
     for (char* l = LoadLine(f); l; l = LoadLine(f)) {
@@ -1304,11 +1361,11 @@ void Func_5d9dd0() {
             sscanf(l, "%s %s %s %d", group, block, type, &count);
             desc = NewAnimBlockDesc_4ddd20(group, block, 7, count, gStdAnimDescs);
             inGroup = true;
-        } else if (sscanf(l, "%s", anim) == 1) {
-            if (!strcmp(anim, "end"))
+        } else if (sscanf(l, "%s", group) == 1) {
+            if (!strcmp(group, "end"))
                 inGroup = false;
             else
-                AddAnimToGroup_4dde00(desc, anim);
+                AddAnimToGroup_4dde00(desc, group);
         }
     }
     FileClose(f);
@@ -1505,30 +1562,6 @@ int GetWeaponFireType_5da470(const char* s) {
 void SetDir(const char* dir);                            // 0x5486c0
 bool FileReadLine(FILE* f, char* buf, int size);         // 0x548950
 CBaseModelInfo* GetModelInfoByName(const char* name, int* id); // 0x4cf9a0
-// the next whitespace-separated token of l from *pos (0 at the end / a comment)
-static bool NextToken_5da(const char* l, int* pos, char* out) {
-    int i = *pos;
-    while ((unsigned char)l[i] < 0x21 && l[i])
-        i++;
-    if (l[i] == '#' || (unsigned char)l[i] < 0x21)
-        return false;
-    int e = i + 1;
-    while ((unsigned char)l[e] > 0x20)
-        e++;
-    strncpy(out, l + i, e - i);
-    out[e - i] = 0;
-    *pos = e;
-    return true;
-}
-static void CleanLine_5da(char* l) {
-    int i = 0;
-    while (l[i] != '\n') {
-        if (l[i] == ',' || l[i] == '\r')
-            l[i] = ' ';
-        i++;
-    }
-    l[i] = 0;
-}
 extern short gGroupCounts[60];           // 0xc9c018
 // DATA\PEDGRP.DAT: up to 21 ped models per line (one group per line with any token)
 // 0x5da5e0
@@ -1538,25 +1571,41 @@ void LoadPedGroups() {
     SetDir("\\");
     char l[0x400];
     int g = 0;
-    if (FileReadLine(f, l, 0x400)) {
-        do {
-            CleanLine_5da(l);
-            int pos = 0, n = 0;
-            bool any = false;
-            char tok[256];
-            for (int k = 0; k < 0x15 && NextToken_5da(l, &pos, tok); k++) {
-                int id;
-                if (GetModelInfoByName(tok, &id))
-                    gPedGroupModels[g][n++] = (short)id;
-                any = true;
-            }
-            if (any) {
-                gGroupCounts[g] = (short)n;
-                for (int k = n; k < 0x15; k++)
-                    gPedGroupModels[g][k] = 2000;
-                g++;
-            }
-        } while (FileReadLine(f, l, 0x400));
+    while (FileReadLine(f, l, sizeof(l))) {
+        int n = 0;
+        bool any = false;
+        int i;
+        for (i = 0; l[i] != '\n'; i++) {
+            if (l[i] == ',' || l[i] == '\r')
+                l[i] = ' ';
+        }
+        l[i] = 0;
+        int pos = 0;
+        char tok[256];
+        for (i = 0; i < 21; i++) {
+            while ((unsigned char)l[pos] <= ' ' && l[pos])
+                pos++;
+            if (l[pos] == '#')
+                break;
+            int end = pos;
+            while ((unsigned char)l[end] > ' ')
+                end++;
+            if (pos == end)
+                break;
+            strncpy(tok, l + pos, end - pos);
+            tok[end - pos] = 0;
+            int id;
+            if (GetModelInfoByName(tok, &id))
+                gPedGroupModels[g][n++] = (short)id;
+            any = true;
+            pos = end;
+        }
+        if (any) {
+            gGroupCounts[g] = (short)n;
+            for (i = n; i < 21; i++)
+                gPedGroupModels[g][i] = 2000;
+            g++;
+        }
     }
     FileClose(f);
 }
@@ -1570,23 +1619,39 @@ void LoadCarGroups() {
     SetDir("\\");
     char l[0x400];
     int g = 0;
-    if (FileReadLine(f, l, 0x400)) {
-        do {
-            CleanLine_5da(l);
-            int pos = 0, n = 0;
-            char tok[256];
-            for (int k = 0; k < 0x17 && NextToken_5da(l, &pos, tok); k++) {
-                int id;
-                if (GetModelInfoByName(tok, &id))
-                    gCarGroupModels[g][n++] = (short)id;
-            }
-            if (n > 0) {
-                gPedGroupCounts[g] = (short)n;
-                for (int k = n; k < 0x17; k++)
-                    gCarGroupModels[g][k] = 2000;
-                g++;
-            }
-        } while (FileReadLine(f, l, 0x400));
+    while (FileReadLine(f, l, sizeof(l))) {
+        int n = 0;
+        int i;
+        for (i = 0; l[i] != '\n'; i++) {
+            if (l[i] == ',' || l[i] == '\r')
+                l[i] = ' ';
+        }
+        l[i] = 0;
+        int pos = 0;
+        char tok[256];
+        for (i = 0; i < 23; i++) {
+            while ((unsigned char)l[pos] <= ' ' && l[pos])
+                pos++;
+            if (l[pos] == '#')
+                break;
+            int end = pos;
+            while ((unsigned char)l[end] > ' ')
+                end++;
+            if (pos == end)
+                break;
+            strncpy(tok, l + pos, end - pos);
+            tok[end - pos] = 0;
+            int id;
+            if (GetModelInfoByName(tok, &id))
+                gCarGroupModels[g][n++] = (short)id;
+            pos = end;
+        }
+        if (n > 0) {
+            gPedGroupCounts[g] = (short)n;
+            for (; n < 23; n++)
+                gCarGroupModels[g][n] = 2000;
+            g++;
+        }
     }
     FileClose(f);
 }
@@ -1636,10 +1701,10 @@ CVehicleAnimGroup::CVehicleAnimGroup() {
     flags = 0;
     for (int i = 0; i < 5; i++) {
         generalTiming[i] = 0.0f;
-        m_offsets[i][0] = m_offsets[i][1] = m_offsets[i][2] = 0.0f;
+        m_offsets[i] = CVector(0.0f, 0.0f, 0.0f);
     }
     for (int i = 0; i < 4; i++)
-        m_processDoorStartTimes[i] = m_processDoorStopTimes[i] = 0.0f;
+        m_processDoorStopTimes[i] = m_processDoorStartTimes[i] = 0.0f;
 }
 
 // CopyAnimGroup is in another object file (VehicleAnimGroup.cpp): `this` is reloaded after the call.
@@ -1664,11 +1729,9 @@ bool Func_5dac70() {
         _rwObjectHasFrameSetFrame(cam, RwFrameCreate());
         cam->frameBuffer = RwRasterCreate(w, h, 0, 2);
         cam->zBuffer = RwRasterCreate(w, h, 0, 1);
-        if (!cam->object.object.parent || !cam->frameBuffer || !*(void**)cam->frameBuffer || !cam->zBuffer || !*(void**)cam->zBuffer) {
-            DestroyCameraAndRasters(cam);
-            cam = 0;
-        }
-    } else {
+    }
+    if (!cam || !cam->object.object.parent || !cam->frameBuffer || !cam->frameBuffer->parent ||
+        !cam->zBuffer || !cam->zBuffer->parent) {
         DestroyCameraAndRasters(cam);
         cam = 0;
     }
@@ -1681,8 +1744,8 @@ bool Func_5dac70() {
     RwCameraSetNearClipPlane(gRwCamera, 0.9f);
     CameraSize(gRwCamera, 0, 0.7f, 4.0f / 3.0f);
     RwBBox box;
-    box.sup.z = box.sup.y = box.sup.x = 10000.0f;
-    box.inf.z = box.inf.y = box.inf.x = -10000.0f;
+    box.sup.x = box.sup.y = box.sup.z = 10000.0f;
+    box.inf.x = box.inf.y = box.inf.z = -10000.0f;
     gWorld = RpWorldCreate(&box);
     if (!gWorld) {
         DestroyCameraAndRasters(gRwCamera);
@@ -1711,8 +1774,9 @@ void Func_5dae30() {
     CVector v;
     FILE* f = FileOpen("playercoords.txt", "r");
     if ((intptr_t)f > 0) {
-        if (sscanf(LoadLine(f), "%f%f%f", &v.x, &v.y, &v.z) == 3) {
-            CPlaceable* ped = *(CPlaceable**)gPlayerInfos;
+        char* line = LoadLine(f);
+        if (sscanf(line, "%f%f%f", &v.x, &v.y, &v.z) == 3) {
+            CPlaceable* ped = (CPlaceable*)gPlayerInfos[0].m_ped;
             if (ped) {
                 StreamingLoadScene(&v.x);
                 ped->SetPosnV(&v);
@@ -1722,9 +1786,7 @@ void Func_5dae30() {
     }
 }
 
-// ---- 0x5daeb0: DATA\HANDLING.CFG (names from the strings; section markers: '!' boats, '$' bikes,
-// '%' flying, '^' animation groups, others cars; ";the end" stops). Fields are written by offset
-// into the 0xcaca10 object's tables. Behaviour, not matched.
+// HANDLING.CFG row markers: '!' bike, '$' flying, '%' boat, '^' animation group.
 char gVehicleNames[2940] = {76, 65, 78, 68, 83, 84, 65, 76, 0, 0, 0, 0, 0, 0, 66, 82, 65, 86, 85, 82, 65, 0, 0, 0, 0, 0, 0, 0, 66, 85, 70, 70, 65, 76, 79, 0, 0, 0, 0, 0, 0, 0, 76, 73, 78, 69, 82, 85, 78, 0, 0, 0, 0, 0, 0, 0, 80, 69, 82, 69, 78, 0, 0, 0, 0, 0, 0, 0, 0, 0, 83, 69, 78, 84, 73, 78, 69, 76, 0, 0, 0, 0, 0, 0, 68, 85, 77, 80, 69, 82, 0, 0, 0, 0, 0, 0, 0, 0, 70, 73, 82, 69, 84, 82, 85, 75, 0, 0, 0, 0, 0, 0, 84, 82, 65, 83, 72, 0, 0, 0, 0, 0, 0, 0, 0, 0, 83, 84, 82, 69, 84, 67, 72, 0, 0, 0, 0, 0, 0, 0, 77, 65, 78, 65, 78, 65, 0, 0, 0, 0, 0, 0, 0, 0, 73, 78, 70, 69, 82, 78, 85, 83, 0, 0, 0, 0, 0, 0, 86, 79, 79, 68, 79, 79, 0, 0, 0, 0, 0, 0, 0, 0, 80, 79, 78, 89, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 77, 85, 76, 69, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 67, 72, 69, 69, 84, 65, 72, 0, 0, 0, 0, 0, 0, 0, 65, 77, 66, 85, 76, 65, 78, 0, 0, 0, 0, 0, 0, 0, 77, 79, 79, 78, 66, 69, 65, 77, 0, 0, 0, 0, 0, 0, 69, 83, 80, 69, 82, 65, 78, 84, 0, 0, 0, 0, 0, 0, 84, 65, 88, 73, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 87, 65, 83, 72, 73, 78, 71, 0, 0, 0, 0, 0, 0, 0, 66, 79, 66, 67, 65, 84, 0, 0, 0, 0, 0, 0, 0, 0, 77, 82, 87, 72, 79, 79, 80, 0, 0, 0, 0, 0, 0, 0, 66, 70, 73, 78, 74, 69, 67, 84, 0, 0, 0, 0, 0, 0, 80, 82, 69, 77, 73, 69, 82, 0, 0, 0, 0, 0, 0, 0, 69, 78, 70, 79, 82, 67, 69, 82, 0, 0, 0, 0, 0, 0, 83, 69, 67, 85, 82, 73, 67, 65, 0, 0, 0, 0, 0, 0, 66, 65, 78, 83, 72, 69, 69, 0, 0, 0, 0, 0, 0, 0, 66, 85, 83, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 82, 72, 73, 78, 79, 0, 0, 0, 0, 0, 0, 0, 0, 0, 66, 65, 82, 82, 65, 67, 75, 83, 0, 0, 0, 0, 0, 0, 72, 79, 84, 75, 78, 73, 70, 69, 0, 0, 0, 0, 0, 0, 65, 82, 84, 73, 67, 84, 49, 0, 0, 0, 0, 0, 0, 0, 80, 82, 69, 86, 73, 79, 78, 0, 0, 0, 0, 0, 0, 0, 67, 79, 65, 67, 72, 0, 0, 0, 0, 0, 0, 0, 0, 0, 67, 65, 66, 66, 73, 69, 0, 0, 0, 0, 0, 0, 0, 0, 83, 84, 65, 76, 76, 73, 79, 78, 0, 0, 0, 0, 0, 0, 82, 85, 77, 80, 79, 0, 0, 0, 0, 0, 0, 0, 0, 0, 82, 67, 66, 65, 78, 68, 73, 84, 0, 0, 0, 0, 0, 0, 82, 79, 77, 69, 82, 79, 0, 0, 0, 0, 0, 0, 0, 0, 80, 65, 67, 75, 69, 82, 0, 0, 0, 0, 0, 0, 0, 0, 77, 79, 78, 83, 84, 69, 82, 0, 0, 0, 0, 0, 0, 0, 65, 68, 77, 73, 82, 65, 76, 0, 0, 0, 0, 0, 0, 0, 84, 82, 65, 77, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 65, 73, 82, 84, 82, 65, 73, 78, 0, 0, 0, 0, 0, 0, 65, 82, 84, 73, 67, 84, 50, 0, 0, 0, 0, 0, 0, 0, 84, 85, 82, 73, 83, 77, 79, 0, 0, 0, 0, 0, 0, 0, 70, 76, 65, 84, 66, 69, 68, 0, 0, 0, 0, 0, 0, 0, 89, 65, 78, 75, 69, 69, 0, 0, 0, 0, 0, 0, 0, 0, 71, 79, 76, 70, 67, 65, 82, 84, 0, 0, 0, 0, 0, 0, 83, 79, 76, 65, 73, 82, 0, 0, 0, 0, 0, 0, 0, 0, 84, 79, 80, 70, 85, 78, 0, 0, 0, 0, 0, 0, 0, 0, 71, 76, 69, 78, 68, 65, 76, 69, 0, 0, 0, 0, 0, 0, 79, 67, 69, 65, 78, 73, 67, 0, 0, 0, 0, 0, 0, 0, 80, 65, 84, 82, 73, 79, 84, 0, 0, 0, 0, 0, 0, 0, 72, 69, 82, 77, 69, 83, 0, 0, 0, 0, 0, 0, 0, 0, 83, 65, 66, 82, 69, 0, 0, 0, 0, 0, 0, 0, 0, 0, 90, 82, 51, 53, 48, 0, 0, 0, 0, 0, 0, 0, 0, 0, 87, 65, 76, 84, 79, 78, 0, 0, 0, 0, 0, 0, 0, 0, 82, 69, 71, 73, 78, 65, 0, 0, 0, 0, 0, 0, 0, 0, 67, 79, 77, 69, 84, 0, 0, 0, 0, 0, 0, 0, 0, 0, 66, 85, 82, 82, 73, 84, 79, 0, 0, 0, 0, 0, 0, 0, 67, 65, 77, 80, 69, 82, 0, 0, 0, 0, 0, 0, 0, 0, 66, 65, 71, 71, 65, 71, 69, 0, 0, 0, 0, 0, 0, 0, 68, 79, 90, 69, 82, 0, 0, 0, 0, 0, 0, 0, 0, 0, 82, 65, 78, 67, 72, 69, 82, 0, 0, 0, 0, 0, 0, 0, 70, 66, 73, 82, 65, 78, 67, 72, 0, 0, 0, 0, 0, 0, 86, 73, 82, 71, 79, 0, 0, 0, 0, 0, 0, 0, 0, 0, 71, 82, 69, 69, 78, 87, 79, 79, 0, 0, 0, 0, 0, 0, 72, 79, 84, 82, 73, 78, 71, 0, 0, 0, 0, 0, 0, 0, 83, 65, 78, 68, 75, 73, 78, 71, 0, 0, 0, 0, 0, 0, 66, 76, 73, 83, 84, 65, 67, 0, 0, 0, 0, 0, 0, 0, 66, 79, 88, 86, 73, 76, 76, 69, 0, 0, 0, 0, 0, 0, 66, 69, 78, 83, 79, 78, 0, 0, 0, 0, 0, 0, 0, 0, 77, 69, 83, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 66, 76, 79, 79, 68, 82, 65, 0, 0, 0, 0, 0, 0, 0, 66, 76, 79, 79, 68, 82, 66, 0, 0, 0, 0, 0, 0, 0, 83, 85, 80, 69, 82, 71, 84, 0, 0, 0, 0, 0, 0, 0, 69, 76, 69, 71, 65, 78, 84, 0, 0, 0, 0, 0, 0, 0, 74, 79, 85, 82, 78, 69, 89, 0, 0, 0, 0, 0, 0, 0, 80, 69, 84, 82, 79, 76, 0, 0, 0, 0, 0, 0, 0, 0, 82, 68, 84, 82, 65, 73, 78, 0, 0, 0, 0, 0, 0, 0, 78, 69, 66, 85, 76, 65, 0, 0, 0, 0, 0, 0, 0, 0, 77, 65, 74, 69, 83, 84, 73, 67, 0, 0, 0, 0, 0, 0, 66, 85, 67, 67, 65, 78, 69, 69, 0, 0, 0, 0, 0, 0, 67, 69, 77, 69, 78, 84, 0, 0, 0, 0, 0, 0, 0, 0, 84, 79, 87, 84, 82, 85, 67, 75, 0, 0, 0, 0, 0, 0, 70, 79, 82, 84, 85, 78, 69, 0, 0, 0, 0, 0, 0, 0, 67, 65, 68, 82, 79, 78, 65, 0, 0, 0, 0, 0, 0, 0, 70, 66, 73, 84, 82, 85, 67, 75, 0, 0, 0, 0, 0, 0, 87, 73, 76, 76, 65, 82, 68, 0, 0, 0, 0, 0, 0, 0, 70, 79, 82, 75, 76, 73, 70, 84, 0, 0, 0, 0, 0, 0, 84, 82, 65, 67, 84, 79, 82, 0, 0, 0, 0, 0, 0, 0, 67, 79, 77, 66, 73, 78, 69, 0, 0, 0, 0, 0, 0, 0, 70, 69, 76, 84, 90, 69, 82, 0, 0, 0, 0, 0, 0, 0, 82, 69, 77, 73, 78, 71, 84, 78, 0, 0, 0, 0, 0, 0, 83, 76, 65, 77, 86, 65, 78, 0, 0, 0, 0, 0, 0, 0, 66, 76, 65, 68, 69, 0, 0, 0, 0, 0, 0, 0, 0, 0, 70, 82, 69, 73, 71, 72, 84, 0, 0, 0, 0, 0, 0, 0, 83, 84, 82, 69, 65, 75, 0, 0, 0, 0, 0, 0, 0, 0, 86, 73, 78, 67, 69, 78, 84, 0, 0, 0, 0, 0, 0, 0, 66, 85, 76, 76, 69, 84, 0, 0, 0, 0, 0, 0, 0, 0, 67, 76, 79, 86, 69, 82, 0, 0, 0, 0, 0, 0, 0, 0, 83, 65, 68, 76, 69, 82, 0, 0, 0, 0, 0, 0, 0, 0, 82, 65, 78, 71, 69, 82, 0, 0, 0, 0, 0, 0, 0, 0, 72, 85, 83, 84, 76, 69, 82, 0, 0, 0, 0, 0, 0, 0, 73, 78, 84, 82, 85, 68, 69, 82, 0, 0, 0, 0, 0, 0, 80, 82, 73, 77, 79, 0, 0, 0, 0, 0, 0, 0, 0, 0, 84, 65, 77, 80, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 83, 85, 78, 82, 73, 83, 69, 0, 0, 0, 0, 0, 0, 0, 77, 69, 82, 73, 84, 0, 0, 0, 0, 0, 0, 0, 0, 0, 85, 84, 73, 76, 73, 84, 89, 0, 0, 0, 0, 0, 0, 0, 89, 79, 83, 69, 77, 73, 84, 69, 0, 0, 0, 0, 0, 0, 87, 73, 78, 68, 83, 79, 82, 0, 0, 0, 0, 0, 0, 0, 77, 84, 82, 85, 67, 75, 95, 65, 0, 0, 0, 0, 0, 0, 77, 84, 82, 85, 67, 75, 95, 66, 0, 0, 0, 0, 0, 0, 85, 82, 65, 78, 85, 83, 0, 0, 0, 0, 0, 0, 0, 0, 74, 69, 83, 84, 69, 82, 0, 0, 0, 0, 0, 0, 0, 0, 83, 85, 76, 84, 65, 78, 0, 0, 0, 0, 0, 0, 0, 0, 83, 84, 82, 65, 84, 85, 77, 0, 0, 0, 0, 0, 0, 0, 69, 76, 69, 71, 89, 0, 0, 0, 0, 0, 0, 0, 0, 0, 82, 67, 84, 73, 71, 69, 82, 0, 0, 0, 0, 0, 0, 0, 70, 76, 65, 83, 72, 0, 0, 0, 0, 0, 0, 0, 0, 0, 84, 65, 72, 79, 77, 65, 0, 0, 0, 0, 0, 0, 0, 0, 83, 65, 86, 65, 78, 78, 65, 0, 0, 0, 0, 0, 0, 0, 66, 65, 78, 68, 73, 84, 79, 0, 0, 0, 0, 0, 0, 0, 70, 82, 69, 73, 70, 76, 65, 84, 0, 0, 0, 0, 0, 0, 67, 83, 84, 82, 69, 65, 75, 0, 0, 0, 0, 0, 0, 0, 75, 65, 82, 84, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 77, 79, 87, 69, 82, 0, 0, 0, 0, 0, 0, 0, 0, 0, 68, 85, 78, 69, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 83, 87, 69, 69, 80, 69, 82, 0, 0, 0, 0, 0, 0, 0, 66, 82, 79, 65, 68, 87, 65, 89, 0, 0, 0, 0, 0, 0, 84, 79, 82, 78, 65, 68, 79, 0, 0, 0, 0, 0, 0, 0, 68, 70, 84, 51, 48, 0, 0, 0, 0, 0, 0, 0, 0, 0, 72, 85, 78, 84, 76, 69, 89, 0, 0, 0, 0, 0, 0, 0, 83, 84, 65, 70, 70, 79, 82, 68, 0, 0, 0, 0, 0, 0, 78, 69, 87, 83, 86, 65, 78, 0, 0, 0, 0, 0, 0, 0, 84, 85, 71, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 80, 69, 84, 82, 79, 84, 82, 0, 0, 0, 0, 0, 0, 0, 69, 77, 80, 69, 82, 79, 82, 0, 0, 0, 0, 0, 0, 0, 70, 76, 79, 65, 84, 0, 0, 0, 0, 0, 0, 0, 0, 0, 69, 85, 82, 79, 83, 0, 0, 0, 0, 0, 0, 0, 0, 0, 72, 79, 84, 68, 79, 71, 0, 0, 0, 0, 0, 0, 0, 0, 67, 76, 85, 66, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 65, 82, 84, 73, 67, 84, 51, 0, 0, 0, 0, 0, 0, 0, 82, 67, 67, 65, 77, 0, 0, 0, 0, 0, 0, 0, 0, 0, 80, 79, 76, 73, 67, 69, 95, 76, 65, 0, 0, 0, 0, 0, 80, 79, 76, 73, 67, 69, 95, 83, 70, 0, 0, 0, 0, 0, 80, 79, 76, 73, 67, 69, 95, 86, 71, 0, 0, 0, 0, 0, 80, 79, 76, 82, 65, 78, 71, 69, 82, 0, 0, 0, 0, 0, 80, 73, 67, 65, 68, 79, 82, 0, 0, 0, 0, 0, 0, 0, 83, 87, 65, 84, 86, 65, 78, 0, 0, 0, 0, 0, 0, 0, 65, 76, 80, 72, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 80, 72, 79, 69, 78, 73, 88, 0, 0, 0, 0, 0, 0, 0, 66, 65, 71, 66, 79, 88, 65, 0, 0, 0, 0, 0, 0, 0, 66, 65, 71, 66, 79, 88, 66, 0, 0, 0, 0, 0, 0, 0, 83, 84, 65, 73, 82, 83, 0, 0, 0, 0, 0, 0, 0, 0, 66, 79, 88, 66, 85, 82, 71, 0, 0, 0, 0, 0, 0, 0, 70, 65, 82, 77, 95, 84, 82, 49, 0, 0, 0, 0, 0, 0, 85, 84, 73, 76, 95, 84, 82, 49, 0, 0, 0, 0, 0, 0, 82, 79, 76, 76, 69, 82, 0, 0, 0, 0, 0, 0, 0, 0, 66, 73, 75, 69, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 77, 79, 80, 69, 68, 0, 0, 0, 0, 0, 0, 0, 0, 0, 68, 73, 82, 84, 66, 73, 75, 69, 0, 0, 0, 0, 0, 0, 70, 67, 82, 57, 48, 48, 0, 0, 0, 0, 0, 0, 0, 0, 78, 82, 71, 53, 48, 48, 0, 0, 0, 0, 0, 0, 0, 0, 72, 80, 86, 49, 48, 48, 48, 0, 0, 0, 0, 0, 0, 0, 66, 70, 52, 48, 48, 0, 0, 0, 0, 0, 0, 0, 0, 0, 87, 65, 89, 70, 65, 82, 69, 82, 0, 0, 0, 0, 0, 0, 81, 85, 65, 68, 66, 73, 75, 69, 0, 0, 0, 0, 0, 0, 66, 77, 88, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 67, 72, 79, 80, 80, 69, 82, 66, 0, 0, 0, 0, 0, 0, 77, 84, 66, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 70, 82, 69, 69, 87, 65, 89, 0, 0, 0, 0, 0, 0, 0, 80, 82, 69, 68, 65, 84, 79, 82, 0, 0, 0, 0, 0, 0, 83, 80, 69, 69, 68, 69, 82, 0, 0, 0, 0, 0, 0, 0, 82, 69, 69, 70, 69, 82, 0, 0, 0, 0, 0, 0, 0, 0, 82, 73, 79, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 83, 81, 85, 65, 76, 79, 0, 0, 0, 0, 0, 0, 0, 0, 84, 82, 79, 80, 73, 67, 0, 0, 0, 0, 0, 0, 0, 0, 67, 79, 65, 83, 84, 71, 82, 68, 0, 0, 0, 0, 0, 0, 68, 73, 78, 71, 72, 89, 0, 0, 0, 0, 0, 0, 0, 0, 77, 65, 82, 81, 85, 73, 83, 0, 0, 0, 0, 0, 0, 0, 67, 85, 80, 66, 79, 65, 84, 0, 0, 0, 0, 0, 0, 0, 76, 65, 85, 78, 67, 72, 0, 0, 0, 0, 0, 0, 0, 0, 83, 69, 65, 80, 76, 65, 78, 69, 0, 0, 0, 0, 0, 0, 86, 79, 82, 84, 69, 88, 0, 0, 0, 0, 0, 0, 0, 0, 82, 85, 83, 84, 76, 69, 82, 0, 0, 0, 0, 0, 0, 0, 66, 69, 65, 71, 76, 69, 0, 0, 0, 0, 0, 0, 0, 0, 67, 82, 79, 80, 68, 85, 83, 84, 0, 0, 0, 0, 0, 0, 83, 84, 85, 78, 84, 0, 0, 0, 0, 0, 0, 0, 0, 0, 83, 72, 65, 77, 65, 76, 0, 0, 0, 0, 0, 0, 0, 0, 72, 89, 68, 82, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 78, 69, 86, 65, 68, 65, 0, 0, 0, 0, 0, 0, 0, 0, 65, 84, 52, 48, 48, 0, 0, 0, 0, 0, 0, 0, 0, 0, 65, 78, 68, 82, 79, 77, 0, 0, 0, 0, 0, 0, 0, 0, 68, 79, 68, 79, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 83, 80, 65, 82, 82, 79, 87, 0, 0, 0, 0, 0, 0, 0, 83, 69, 65, 83, 80, 65, 82, 0, 0, 0, 0, 0, 0, 0, 77, 65, 86, 69, 82, 73, 67, 75, 0, 0, 0, 0, 0, 0, 67, 79, 65, 83, 84, 77, 65, 86, 0, 0, 0, 0, 0, 0, 80, 79, 76, 77, 65, 86, 0, 0, 0, 0, 0, 0, 0, 0, 72, 85, 78, 84, 69, 82, 0, 0, 0, 0, 0, 0, 0, 0, 76, 69, 86, 73, 65, 84, 72, 78, 0, 0, 0, 0, 0, 0, 67, 65, 82, 71, 79, 66, 79, 66, 0, 0, 0, 0, 0, 0, 82, 65, 73, 78, 68, 65, 78, 67, 0, 0, 0, 0, 0, 0, 82, 67, 66, 65, 82, 79, 78, 0, 0, 0, 0, 0, 0, 0, 82, 67, 71, 79, 66, 76, 73, 78, 0, 0, 0, 0, 0, 0, 82, 67, 82, 65, 73, 68, 69, 82}; // 0x94a7d0 0xd2 names of 14 chars (loop bound 0xd2, stride 0xe)
 FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
 int FileClose(FILE* f);                             // 0x548970
@@ -1734,147 +1796,182 @@ char* LoadLine(FILE* f);                            // 0x547000
 // name: Android cHandlingDataMgr::LoadHandlingData (HANDLING.CFG)
 // 0x5daeb0
 void CHandlingMgr::LoadHandlingData() {
-    CHandlingMgr* mgr = this;
-    CHandlingMgr* self = this;
     SetWorkDir("DATA");
     FILE* f = FileOpen("HANDLING.CFG", "rb");
     SetWorkDir("");
+    int veh = 0;
     tHandlingData* car = 0;
     tBikeHandlingData* bike = 0;
-    tBoatHandlingData* boat = 0;
     tFlyingHandlingData* fly = 0;
-    for (char* line = LoadLine(f); line; line = LoadLine(f)) {
+    tBoatHandlingData* boat = 0;
+    char* line;
+    while ((line = LoadLine(f)) != 0) {
         if (!strcmp(line, ";the end"))
             break;
         if (line[0] == ';')
             continue;
-        char delim[3] = {' ', '\t', 0};
         if (line[0] == '!') {
-            // bike row ('!'): 15 columns, contiguous floats after the id
             unsigned char k = 0;
-            for (char* tok = strtok(line, delim); tok; tok = strtok(0, delim), k++) {
-                if (k == 1) {
-                    int i = mgr->FindHandlingNameIndex(tok, gVehicleNames, 0xe, 0xd2);
-                    bike = &self->m_aBikeHandling[i - 162];
-                    bike->m_nVehicleId = i;
-                } else if (k >= 2 && k <= 16) {
-                    float v = (float)atof(tok);
-                    switch (k) {
-                    case 2: bike->m_fLeanFwdCOM = v; break;
-                    case 3: bike->m_fLeanFwdForce = v; break;
-                    case 4: bike->m_fLeanBakCOM = v; break;
-                    case 5: bike->m_fLeanBakForce = v; break;
-                    case 6: bike->m_fMaxLean = v; break;
-                    case 7: bike->m_fFullAnimLean = v; break;
-                    case 8: bike->m_fDesLean = v; break;
-                    case 9: bike->m_fSpeedSteer = v; break;
-                    case 10: bike->m_fSlipSteer = v; break;
-                    case 11: bike->m_fNoPlayerCOMz = v; break;
-                    case 12: bike->m_fWheelieAng = v; break;
-                    case 13: bike->m_fStoppieAng = v; break;
-                    case 14: bike->m_fWheelieSteer = v; break;
-                    case 15: bike->m_fWheelieStabMult = v; break;
-                    case 16: bike->m_fStoppieStabMult = v; break;
-                    }
+            char delim[] = " \t";
+            char* tok = strtok(line, delim);
+            do {
+                switch (k) {
+                    case 1:
+                        veh = FindHandlingNameIndex(tok, gVehicleNames, 0xe, 0xd2);
+                        bike = &m_aBikeHandling[veh - 162];
+                        bike->m_nVehicleId = veh;
+                        break;
+                    case 2: bike->m_fLeanFwdCOM = (float)atof(tok); break;
+                    case 3: bike->m_fLeanFwdForce = (float)atof(tok); break;
+                    case 4: bike->m_fLeanBakCOM = (float)atof(tok); break;
+                    case 5: bike->m_fLeanBakForce = (float)atof(tok); break;
+                    case 6: bike->m_fMaxLean = (float)atof(tok); break;
+                    case 7: bike->m_fFullAnimLean = (float)atof(tok); break;
+                    case 8: bike->m_fDesLean = (float)atof(tok); break;
+                    case 9: bike->m_fSpeedSteer = (float)atof(tok); break;
+                    case 10: bike->m_fSlipSteer = (float)atof(tok); break;
+                    case 11: bike->m_fNoPlayerCOMz = (float)atof(tok); break;
+                    case 12: bike->m_fWheelieAng = (float)atof(tok); break;
+                    case 13: bike->m_fStoppieAng = (float)atof(tok); break;
+                    case 14: bike->m_fWheelieSteer = (float)atof(tok); break;
+                    case 15: bike->m_fWheelieStabMult = (float)atof(tok); break;
+                    case 16: bike->m_fStoppieStabMult = (float)atof(tok); break;
                 }
-            }
-            mgr->ConvertBikeDataToGameUnits(bike);
+                tok = strtok(0, delim);
+                k++;
+            } while (tok);
+            ConvertBikeDataToGameUnits(bike);
         } else if (line[0] == '$') {
-            // flying row ('$'): 21 columns, contiguous floats after the id
             unsigned char k = 0;
-            for (char* tok = strtok(line, delim); tok; tok = strtok(0, delim), k++) {
-                if (k == 1) {
-                    int i = mgr->FindHandlingNameIndex(tok, gVehicleNames, 0xe, 0xd2);
-                    fly = &self->m_aFlyingHandling[i - 186];
-                    fly->m_nVehicleId = i;
-                } else if (k >= 2 && k <= 22) {
-                    float v = (float)atof(tok);
-                    switch (k) {
-                    case 2: fly->m_fThrust = v; break;
-                    case 3: fly->m_fThrustFallOff = v; break;
-                    case 4: fly->m_fYaw = v; break;
-                    case 5: fly->m_fYawStab = v; break;
-                    case 6: fly->m_fSideSlip = v; break;
-                    case 7: fly->m_fRoll = v; break;
-                    case 8: fly->m_fRollStab = v; break;
-                    case 9: fly->m_fPitch = v; break;
-                    case 10: fly->m_fPitchStab = v; break;
-                    case 11: fly->m_fFormLift = v; break;
-                    case 12: fly->m_fAttackLift = v; break;
-                    case 13: fly->m_fGearUpR = v; break;
-                    case 14: fly->m_fGearDownL = v; break;
-                    case 15: fly->m_fWindMult = v; break;
-                    case 16: fly->m_fMoveRes = v; break;
-                    case 17: fly->m_vecTurnRes.x = v; break;
-                    case 18: fly->m_vecTurnRes.y = v; break;
-                    case 19: fly->m_vecTurnRes.z = v; break;
-                    case 20: fly->m_vecSpeedRes.x = v; break;
-                    case 21: fly->m_vecSpeedRes.y = v; break;
-                    case 22: fly->m_vecSpeedRes.z = v; break;
-                    }
+            char delim[] = " \t";
+            char* tok = strtok(line, delim);
+            do {
+                switch (k) {
+                    case 1:
+                        veh = FindHandlingNameIndex(tok, gVehicleNames, 0xe, 0xd2);
+                        fly = &m_aFlyingHandling[veh - 186];
+                        fly->m_nVehicleId = veh;
+                        break;
+                    case 2: fly->m_fThrust = (float)atof(tok); break;
+                    case 3: fly->m_fThrustFallOff = (float)atof(tok); break;
+                    case 4: fly->m_fYaw = (float)atof(tok); break;
+                    case 5: fly->m_fYawStab = (float)atof(tok); break;
+                    case 6: fly->m_fSideSlip = (float)atof(tok); break;
+                    case 7: fly->m_fRoll = (float)atof(tok); break;
+                    case 8: fly->m_fRollStab = (float)atof(tok); break;
+                    case 9: fly->m_fPitch = (float)atof(tok); break;
+                    case 10: fly->m_fPitchStab = (float)atof(tok); break;
+                    case 11: fly->m_fFormLift = (float)atof(tok); break;
+                    case 12: fly->m_fAttackLift = (float)atof(tok); break;
+                    case 13: fly->m_fGearUpR = (float)atof(tok); break;
+                    case 14: fly->m_fGearDownL = (float)atof(tok); break;
+                    case 15: fly->m_fWindMult = (float)atof(tok); break;
+                    case 16: fly->m_fMoveRes = (float)atof(tok); break;
+                    case 17: fly->m_vecTurnRes.x = (float)atof(tok); break;
+                    case 18: fly->m_vecTurnRes.y = (float)atof(tok); break;
+                    case 19: fly->m_vecTurnRes.z = (float)atof(tok); break;
+                    case 20: fly->m_vecSpeedRes.x = (float)atof(tok); break;
+                    case 21: fly->m_vecSpeedRes.y = (float)atof(tok); break;
+                    case 22: fly->m_vecSpeedRes.z = (float)atof(tok); break;
                 }
-            }
+                tok = strtok(0, delim);
+                k++;
+            } while (tok);
         } else if (line[0] == '%') {
             unsigned char k = 0;
-            for (char* tok = strtok(line, delim); tok; tok = strtok(0, delim), k++) {
-                if (k == 1) {
-                    int i = mgr->FindHandlingNameIndex(tok, gVehicleNames, 0xe, 0xd2);
-                    boat = mgr->GetBoatPointer(i);
-                    boat->m_nVehicleId = i;
-                } else if (k >= 2 && k <= 15) {
-                    float v = (float)atof(tok);
-                    switch (k) {
-                    case 2: boat->m_fThrustY = v; break;
-                    case 3: boat->m_fThrustZ = v; break;
-                    case 4: boat->m_fThrustAppZ = v; break;
-                    case 5: boat->m_fAqPlaneForce = v; break;
-                    case 6: boat->m_fAqPlaneLimit = v; break;
-                    case 7: boat->m_fAqPlaneOffset = v; break;
-                    case 8: boat->m_fWaveAudioMult = v; break;
-                    case 9: boat->m_vecMoveRes.x = v; break;
-                    case 10: boat->m_vecMoveRes.y = v; break;
-                    case 11: boat->m_vecMoveRes.z = v; break;
-                    case 12: boat->m_vecTurnRes.x = v; break;
-                    case 13: boat->m_vecTurnRes.y = v; break;
-                    case 14: boat->m_vecTurnRes.z = v; break;
-                    case 15: boat->m_fLookLRBehindCamHeight = v; break;
-                    }
+            char delim[] = " \t";
+            char* tok = strtok(line, delim);
+            do {
+                switch (k) {
+                    case 1:
+                        veh = FindHandlingNameIndex(tok, gVehicleNames, 0xe, 0xd2);
+                        boat = GetBoatPointer(veh);
+                        boat->m_nVehicleId = veh;
+                        break;
+                    case 2: boat->m_fThrustY = (float)atof(tok); break;
+                    case 3: boat->m_fThrustZ = (float)atof(tok); break;
+                    case 4: boat->m_fThrustAppZ = (float)atof(tok); break;
+                    case 5: boat->m_fAqPlaneForce = (float)atof(tok); break;
+                    case 6: boat->m_fAqPlaneLimit = (float)atof(tok); break;
+                    case 7: boat->m_fAqPlaneOffset = (float)atof(tok); break;
+                    case 8: boat->m_fWaveAudioMult = (float)atof(tok); break;
+                    case 9: boat->m_vecMoveRes.x = (float)atof(tok); break;
+                    case 10: boat->m_vecMoveRes.y = (float)atof(tok); break;
+                    case 11: boat->m_vecMoveRes.z = (float)atof(tok); break;
+                    case 12: boat->m_vecTurnRes.x = (float)atof(tok); break;
+                    case 13: boat->m_vecTurnRes.y = (float)atof(tok); break;
+                    case 14: boat->m_vecTurnRes.z = (float)atof(tok); break;
+                    case 15: boat->m_fLookLRBehindCamHeight = (float)atof(tok); break;
                 }
-            }
+                tok = strtok(0, delim);
+                k++;
+            } while (tok);
         } else if (line[0] == '^') {
-            // values: [0..12] floats at the frame offsets -0x74.. (three vectors handed on)
-            static const signed char vi[13] = {0, 1, 2, 3, 4, 5, 9, 6, 10, 7, 11, 8, 12};
-            float v[13];
-            int index = 0, a = 0, b = 0, flags = 0, last = 0;
             unsigned char k = 0;
-            for (char* tok = strtok(line, delim); tok; tok = strtok(0, delim), k++) {
-                if (k == 1)
-                    index = atoi(tok);
-                else if (k == 2)
-                    a = atoi(tok);
-                else if (k == 3)
-                    b = atoi(tok);
-                else if (k >= 4 && k <= 21) {
-                    if (atoi(tok))
-                        flags |= (int)(float)pow(2.0, (double)(k - 4));
-                } else if (k >= 22 && k <= 34)
-                    v[vi[k - 22]] = (float)atof(tok);
-                else if (k == 35)
-                    last = atoi(tok);
-            }
+            char delim[] = " \t";
+            int index, firstGroup, secondGroup;
+            float criticalAnimTimes[5], processDoorStartTimes[4], processDoorStopTimes[4];
+            char* tok = strtok(line, delim);
+            // Initialise after strtok to match the PC register allocation.
+            int flags = 0;
+            int specialFlags = 0;
+            do {
+                switch (k) {
+                    case 1: index = atoi(tok); break;
+                    case 2: firstGroup = atoi(tok); break;
+                    case 3: secondGroup = atoi(tok); break;
+                    // The PC build computes each flag with pow, even for constant exponents.
+                    case 4: if (atoi(tok)) flags |= (int)(float)pow(2.0, 0.0); break;
+                    case 5: if (atoi(tok)) flags |= (int)(float)pow(2.0, 1.0); break;
+                    case 6: if (atoi(tok)) flags |= (int)(float)pow(2.0, 2.0); break;
+                    case 7: if (atoi(tok)) flags |= (int)(float)pow(2.0, 3.0); break;
+                    case 8: if (atoi(tok)) flags |= (int)(float)pow(2.0, 4.0); break;
+                    case 9: if (atoi(tok)) flags |= (int)(float)pow(2.0, 5.0); break;
+                    case 10: if (atoi(tok)) flags |= (int)(float)pow(2.0, 6.0); break;
+                    case 11: if (atoi(tok)) flags |= (int)(float)pow(2.0, 7.0); break;
+                    case 12: if (atoi(tok)) flags |= (int)(float)pow(2.0, 8.0); break;
+                    case 13: if (atoi(tok)) flags |= (int)(float)pow(2.0, 9.0); break;
+                    case 14: if (atoi(tok)) flags |= (int)(float)pow(2.0, 10.0); break;
+                    case 15: if (atoi(tok)) flags |= (int)(float)pow(2.0, 11.0); break;
+                    case 16: if (atoi(tok)) flags |= (int)(float)pow(2.0, 12.0); break;
+                    case 17: if (atoi(tok)) flags |= (int)(float)pow(2.0, 13.0); break;
+                    case 18: if (atoi(tok)) flags |= (int)(float)pow(2.0, 14.0); break;
+                    case 19: if (atoi(tok)) flags |= (int)(float)pow(2.0, 15.0); break;
+                    case 20: if (atoi(tok)) flags |= (int)(float)pow(2.0, 16.0); break;
+                    case 21: if (atoi(tok)) flags |= (int)(float)pow(2.0, 17.0); break;
+                    case 22: criticalAnimTimes[0] = (float)atof(tok); break;
+                    case 23: criticalAnimTimes[1] = (float)atof(tok); break;
+                    case 24: criticalAnimTimes[2] = (float)atof(tok); break;
+                    case 25: criticalAnimTimes[3] = (float)atof(tok); break;
+                    case 26: criticalAnimTimes[4] = (float)atof(tok); break;
+                    case 27: processDoorStartTimes[0] = (float)atof(tok); break;
+                    case 28: processDoorStopTimes[0] = (float)atof(tok); break;
+                    case 29: processDoorStartTimes[1] = (float)atof(tok); break;
+                    case 30: processDoorStopTimes[1] = (float)atof(tok); break;
+                    case 31: processDoorStartTimes[2] = (float)atof(tok); break;
+                    case 32: processDoorStopTimes[2] = (float)atof(tok); break;
+                    case 33: processDoorStartTimes[3] = (float)atof(tok); break;
+                    case 34: processDoorStopTimes[3] = (float)atof(tok); break;
+                    case 35: specialFlags = atoi(tok); break;
+                }
+                tok = strtok(0, delim);
+                k++;
+            } while (tok);
             CVehicleAnimGroup g;
-            g.InitAnimGroup((unsigned char)(a + 0x58), (unsigned char)(b + 0x58), flags, last, &v[0], &v[5], &v[9]);
+            g.InitAnimGroup((unsigned char)(firstGroup + 0x58), (unsigned char)(secondGroup + 0x58),
+                            flags, specialFlags, criticalAnimTimes, processDoorStartTimes, processDoorStopTimes);
             gVehicleAnimGroups[index].CopyAnimGroup(&g);
         } else {
             unsigned char k = 0;
-            for (char* tok = strtok(line, delim); tok; tok = strtok(0, delim), k++) {
+            char delim[] = " \t";
+            char* tok = strtok(line, delim);
+            do {
                 switch (k) {
-                    case 0: {
-                        int i = mgr->FindHandlingNameIndex(tok, gVehicleNames, 0xe, 0xd2);
-                        car = &m_aVehicleHandling[i];
-                        car->m_nVehicleId = i;
+                    case 0:
+                        veh = FindHandlingNameIndex(tok, gVehicleNames, 0xe, 0xd2);
+                        car = &m_aVehicleHandling[veh];
+                        car->m_nVehicleId = veh;
                         break;
-                    }
                     case 1: car->m_fMass = (float)atof(tok); break;
                     case 2: car->m_fTurnMass = (float)atof(tok); break;
                     case 3: car->m_fDragMult = (float)atof(tok); break;
@@ -1914,14 +2011,16 @@ void CHandlingMgr::LoadHandlingData() {
                     case 34: car->m_nRearLights = (char)atoi(tok); break;
                     case 35: car->m_nAnimGroup = (char)atoi(tok); break;
                 }
-            }
-            mgr->ConvertDataToGameUnits(car);
+                tok = strtok(0, delim);
+                k++;
+            } while (tok);
+            ConvertDataToGameUnits(car);
         }
     }
     FileClose(f);
 }
 
-float gFightHitOffsets[7][3]; // 0xca5008 name: Android CTaskSimpleFight::m_aHitOffset: 7 levels (melee.dat; the next global is 0xca505c); 0x5dc450 initialises only 5 (sic)
+CVector gFightHitOffsets[7]; // 0xca5008 Android CTaskSimpleFight::m_aHitOffset, stores through 0xca5058
 char MeleeHitLevel_5da970(const char* s);               // 0x5da970
 short MeleeAnimId_5da9c0(int v);                        // 0x5da9c0
 extern int gNumAnimAssocDefinitions;                                    // 0xbc6120: anim groups in use
@@ -1929,269 +2028,332 @@ char* LoadLine(FILE* f);                                // 0x547000
 int FindWeaponType(const char* name);                   // 0x7772a0
 int GetMeleeSkill(const char* s);                       // 0x63d510
 extern int gNumAnimAssocDefinitions;                                    // 0xbc6120
-static __forceinline int FindAnimGroup_5db(const char* n) {
-    for (int i = 0; i < gNumAnimAssocDefinitions; i++)
-        if (!strcmp(n, CAnimManager::GetAnimGroupName(i)))
-            return i;
-    return -1;
-}
 // DATA\WEAPON.DAT: "£" melee lines, "$" gun lines (per skill level for the pistol..sniper range),
 // "%" aim offsets per anim group, up to ENDWEAPONDATA. Weapon infos are 0x70 at 0xd164e8.
 // name: Android CWeaponInfo::LoadWeaponData
 // 0x5dbd50
 void LoadWeaponData() {
-    FILE* f = FileOpen("DATA\\WEAPON.DAT", "rb");
-    int idx = 0; // the original's [ebp-0xc], kept across lines: a '$' line with a skill outside 0..3 reuses the last index
-    for (char* l = LoadLine(f); l; l = LoadLine(f)) {
-        if (!*l || *l == '#')
+    int WeaponType;
+    short WeaponTypeSlot; // Invalid skill levels reuse the previous slot (sic).
+    char* pLine;
+    bool bAssocWeaponModel = false;
+    char aIdent[8];
+    char aWeaponName[32], aFireType[32];
+    float fRange1, fRange2;
+    int nModelId, nModelId2;
+    int nRSampleA, nRSampleB;
+    int nRSampleCrouchedA, nRSampleCrouchedB;
+    int nSlot;
+    char aComboName[32];
+    int nNumCombos;
+    char aAnimGroupName[32];
+    int nAmmo, nDamage;
+    CVector vecFireOffset;
+    int nSkillLevel, nReqStatLevel;
+    float fSkillAccuracy, fSkillMoveSpeed;
+    int nLoopStart, nLoopEnd, nFireTime;
+    int nLoopStart2, nLoopEnd2, nFireTime2;
+    int nBreakTime;
+    unsigned nFlags;
+    float fSpeed, fRadius, fLifeSpan, fSpread;
+
+    FILE* fid = FileOpen("DATA\\WEAPON.DAT", "rb");
+
+    for (pLine = LoadLine(fid); pLine; pLine = LoadLine(fid)) {
+        if (!*pLine || *pLine == '#')
             continue;
-        char tag[8], name[32], fire[32], skillName[32], group[32];
-        float targetRange, weaponRange;
-        int model1, model2, slot, tagByte;
-        unsigned flags;
-        name[0] = 0;
-        fire[0] = 0;
-        skillName[0] = 0;
-        group[0] = 0;
-        int type = -1;
-        int model = 0;
-        if (*l == (char)0xa3) {
-            sscanf(l, "%s %s %s %f %f %d %d %d %s %d %x %s", tag, name, fire, &targetRange, &weaponRange, &model1,
-                   &model2, &slot, skillName, &tagByte, &flags, group);
-            type = FindWeaponType(name);
-            CWeaponInfo* w = gWeaponInfos + type;
-            w->fireType = GetWeaponFireType_5da470(fire);
-            w->m_fTargetRange = targetRange;
-            w->model2 = model2;
-            w->range = weaponRange;
-            w->model = model1;
-            w->slot = slot;
-            w->m_nNumCombos = (char)tagByte;
-            w->m_nBaseCombo = (char)GetMeleeSkill(skillName);
-            w->flags = flags;
-            if (strncmp(group, "null", 4)) {
-                int g = FindAnimGroup_5db(group);
-                if (g >= 0)
-                    w->animGroup = g;
+
+        aWeaponName[0] = '\0';
+        aFireType[0] = '\0';
+        aComboName[0] = '\0';
+        aAnimGroupName[0] = '\0';
+
+        if (*pLine == '\xa3') {
+            sscanf(pLine, "%s %s %s %f %f %d %d %d %s %d %x %s", aIdent, aWeaponName, aFireType, &fRange1, &fRange2,
+                   &nModelId, &nModelId2, &nSlot, aComboName, &nNumCombos, &nFlags, aAnimGroupName);
+
+            WeaponType = FindWeaponType(aWeaponName);
+
+            gWeaponInfos[WeaponType].fireType = GetWeaponFireType_5da470(aFireType);
+            gWeaponInfos[WeaponType].m_fTargetRange = fRange1;
+            gWeaponInfos[WeaponType].range = fRange2;
+            gWeaponInfos[WeaponType].model = nModelId;
+            gWeaponInfos[WeaponType].model2 = nModelId2;
+            gWeaponInfos[WeaponType].slot = nSlot;
+
+            gWeaponInfos[WeaponType].m_nNumCombos = nNumCombos;
+            gWeaponInfos[WeaponType].m_nBaseCombo = GetMeleeSkill(aComboName);
+
+            gWeaponInfos[WeaponType].flags = nFlags;
+
+            if (strncmp(aAnimGroupName, "null", 4)) {
+                for (int i = 0; i < gNumAnimAssocDefinitions; i++) {
+                    if (!strcmp(aAnimGroupName, CAnimManager::GetAnimGroupName(i))) {
+                        gWeaponInfos[WeaponType].animGroup = i;
+                        break;
+                    }
+                }
             }
-            model = model1;
-        } else if (*l == '$') {
-            int ammo, damage, skill, reqStat, loopStart, loopEnd, fireT, loop2Start, loop2End, fire2, breakout;
-            float off[3], accuracy, moveSpeed, speed = 0, radius = 0, life = 0, spread = 0;
-            sscanf(l, "%s %s %s %f %f %d %d %d %s %d %d %f %f %f %d %d %f %f %d %d %d %d %d %d %d %x %f %f %f %f",
-                   tag, name, fire, &targetRange, &weaponRange, &model1, &model2, &slot, group, &ammo, &damage,
-                   &off[0], &off[1], &off[2], &skill, &reqStat, &accuracy, &moveSpeed, &loopStart, &loopEnd,
-                   &fireT, &loop2Start, &loop2End, &fire2, &breakout, &flags, &speed, &radius, &life, &spread);
-            int wt = FindWeaponType(name);
-            if ((unsigned)(wt - 0x16) < 0xb) {
-                // in range: skill 0/1/2/3 pick the record; any other skill leaves idx as it was (sic, as the original)
-                if (skill == 0) idx = wt + 0x19;
-                else if (skill == 1) idx = wt;
-                else if (skill == 2) idx = wt + 0x24;
-                else if (skill == 3) idx = wt + 0x2f;
+            bAssocWeaponModel = true;
+        } else if (*pLine == '$') {
+            fSpeed = fRadius = fLifeSpan = fSpread = 0.0f;
+
+            sscanf(pLine, "%s %s %s %f %f %d %d %d %s %d %d %f %f %f %d %d %f %f %d %d %d %d %d %d %d %x %f %f %f %f",
+                   aIdent, aWeaponName, aFireType, &fRange1, &fRange2, &nModelId, &nModelId2, &nSlot, aAnimGroupName,
+                   &nAmmo, &nDamage, &vecFireOffset.x, &vecFireOffset.y, &vecFireOffset.z, &nSkillLevel, &nReqStatLevel,
+                   &fSkillAccuracy, &fSkillMoveSpeed, &nLoopStart, &nLoopEnd, &nFireTime, &nLoopStart2, &nLoopEnd2,
+                   &nFireTime2, &nBreakTime, &nFlags, &fSpeed, &fRadius, &fLifeSpan, &fSpread);
+
+            WeaponType = FindWeaponType(aWeaponName);
+            if (WeaponType >= 22 && WeaponType <= 32) {
+                if (nSkillLevel == 0)
+                    WeaponTypeSlot = WeaponType + 25;
+                else if (nSkillLevel == 1)
+                    WeaponTypeSlot = WeaponType;
+                else if (nSkillLevel == 2)
+                    WeaponTypeSlot = WeaponType + 36;
+                else if (nSkillLevel == 3)
+                    WeaponTypeSlot = WeaponType + 47;
             } else {
-                idx = wt;
-                skill = 1;
+                WeaponTypeSlot = WeaponType;
+                nSkillLevel = 1;
             }
-            CWeaponInfo* w = gWeaponInfos + (short)idx;
-            const float k = 0.033333335f;
-            w->m_fTargetRange = targetRange;
-            w->fireType = GetWeaponFireType_5da470(fire);
-            w->range = weaponRange;
-            w->model = model1;
-            w->m_fAccuracy = accuracy;
-            w->model2 = model2;
-            w->m_fMoveSpeed = moveSpeed;
-            w->slot = slot;
-            w->clipSize = (short)ammo;
-            w->m_nDamage = (short)damage;
-            w->m_vecFireOffset.x = off[0];
-            w->m_vecFireOffset.y = off[1];
-            float ls = loopStart * k;
-            w->m_fAnimLoopStart = ls;
-            w->m_vecFireOffset.z = off[2];
-            w->m_nSkillLevel = skill;
-            w->m_nReqStatLevel = reqStat;
-            w->m_fAnimLoopEnd = loopEnd * k;
-            float ft = fireT * k;
-            w->m_fAnimLoopFire = ft;
-            float l2 = loop2Start * k;
-            w->m_fAnimLoop2Start = l2;
-            w->m_fAnimLoop2End = loop2End * k;
-            float f2 = fire2 * k;
-            w->m_fAnimLoop2Fire = f2;
-            if (ft == ls)
-                w->m_fAnimLoopFire = (float)(ft + 0.0010000000474974513);
-            if (f2 == l2)
-                w->m_fAnimLoop2Fire = (float)(f2 + 0.0010000000474974513);
-            w->flags = flags;
-            w->m_fBreakoutTime = k * breakout;
-            w->m_Speed = speed;
-            w->m_fRadius = radius;
-            w->m_fLifespan = life;
-            w->m_fSpread = spread;
-            if (strncmp(group, "null", 4)) {
-                int g = FindAnimGroup_5db(group);
-                if (g >= 0)
-                    w->animGroup = g;
+
+            gWeaponInfos[WeaponTypeSlot].fireType = GetWeaponFireType_5da470(aFireType);
+            gWeaponInfos[WeaponTypeSlot].m_fTargetRange = fRange1;
+            gWeaponInfos[WeaponTypeSlot].range = fRange2;
+            gWeaponInfos[WeaponTypeSlot].model = nModelId;
+            gWeaponInfos[WeaponTypeSlot].model2 = nModelId2;
+            gWeaponInfos[WeaponTypeSlot].slot = nSlot;
+
+            gWeaponInfos[WeaponTypeSlot].clipSize = nAmmo;
+            gWeaponInfos[WeaponTypeSlot].m_nDamage = nDamage;
+            gWeaponInfos[WeaponTypeSlot].m_vecFireOffset = vecFireOffset;
+            gWeaponInfos[WeaponTypeSlot].m_nSkillLevel = nSkillLevel;
+            gWeaponInfos[WeaponTypeSlot].m_nReqStatLevel = nReqStatLevel;
+            gWeaponInfos[WeaponTypeSlot].m_fAccuracy = fSkillAccuracy;
+            gWeaponInfos[WeaponTypeSlot].m_fMoveSpeed = fSkillMoveSpeed;
+            gWeaponInfos[WeaponTypeSlot].m_fAnimLoopStart = nLoopStart * (1.0f / 30.0f);
+            gWeaponInfos[WeaponTypeSlot].m_fAnimLoopEnd = nLoopEnd * (1.0f / 30.0f);
+            gWeaponInfos[WeaponTypeSlot].m_fAnimLoopFire = nFireTime * (1.0f / 30.0f);
+            gWeaponInfos[WeaponTypeSlot].m_fAnimLoop2Start = nLoopStart2 * (1.0f / 30.0f);
+            gWeaponInfos[WeaponTypeSlot].m_fAnimLoop2End = nLoopEnd2 * (1.0f / 30.0f);
+            gWeaponInfos[WeaponTypeSlot].m_fAnimLoop2Fire = nFireTime2 * (1.0f / 30.0f);
+
+            if (gWeaponInfos[WeaponTypeSlot].m_fAnimLoopFire == gWeaponInfos[WeaponTypeSlot].m_fAnimLoopStart)
+                gWeaponInfos[WeaponTypeSlot].m_fAnimLoopFire += 0.001f;
+            if (gWeaponInfos[WeaponTypeSlot].m_fAnimLoop2Fire == gWeaponInfos[WeaponTypeSlot].m_fAnimLoop2Start)
+                gWeaponInfos[WeaponTypeSlot].m_fAnimLoop2Fire += 0.001f;
+
+            gWeaponInfos[WeaponTypeSlot].m_fBreakoutTime = nBreakTime * (1.0f / 30.0f);
+            gWeaponInfos[WeaponTypeSlot].flags = nFlags;
+
+            gWeaponInfos[WeaponTypeSlot].m_Speed = fSpeed;
+            gWeaponInfos[WeaponTypeSlot].m_fRadius = fRadius;
+            gWeaponInfos[WeaponTypeSlot].m_fLifespan = fLifeSpan;
+            gWeaponInfos[WeaponTypeSlot].m_fSpread = fSpread;
+
+            if (strncmp(aAnimGroupName, "null", 4)) {
+                for (int i = 0; i < gNumAnimAssocDefinitions; i++) {
+                    if (!strcmp(aAnimGroupName, CAnimManager::GetAnimGroupName(i))) {
+                        gWeaponInfos[WeaponTypeSlot].animGroup = i;
+                        break;
+                    }
+                }
             }
-            int g = w->animGroup;
-            if (g >= 0xb && g <= 0x1f)
-                w->m_nAimOffsetIndex = (short)(g - 0xb);
-            bool setModel = skill == 1 && wt != 0x28;
-            float d = (w->m_fAnimLoopEnd - w->m_fAnimLoopStart); // stored as float first (fstp dword at 0x5dc234)
-            float t = (float)((double)d / 0.019999999552965164 + 0.1f);
-            t = floor(t);
-            t = (float)(t * 0.019999999552965164);
-            t = (float)(t - 0.006000000104308123);
-            w->m_fAnimLoopEnd = t + w->m_fAnimLoopStart;
-            float d2 = (w->m_fAnimLoop2End - w->m_fAnimLoop2Start); // float first, as above (0x5dc28e)
-            t = (float)((double)d2 / 0.019999999552965164 + 0.1f);
-            t = floor(t);
-            t = (float)(t * 0.019999999552965164);
-            t = (float)(t - 0.006000000104308123);
-            w->m_fAnimLoop2End = t + w->m_fAnimLoop2Start;
-            if (!setModel)
-                continue;
-            type = wt;
-            model = model1;
-        } else if (*l == '%') {
-            float a, b, c, d;
-            int s1, s2, s3, s4;
-            sscanf(l, "%s %s %f %f %f %f %d %d %d %d", tag, group, &a, &b, &c, &d, &s1, &s2, &s3, &s4);
-            int g = 0;
-            while (g < gNumAnimAssocDefinitions && strcmp(group, CAnimManager::GetAnimGroupName(g)))
-                g++;
-            WeaponEffectRecord* r = &gWeaponEffects_d162e8[g - 11];
-            r->field_10 = (short)s1;
-            r->field_0 = a;
-            r->field_4 = b;
-            r->field_12 = (short)s2;
-            r->field_8 = c;
-            r->field_c = d;
-            r->field_14 = (short)s3;
-            r->field_16 = (short)s4;
-            continue;
+
+            if (gWeaponInfos[WeaponTypeSlot].animGroup >= 11 &&
+                gWeaponInfos[WeaponTypeSlot].animGroup <= 31)
+                gWeaponInfos[WeaponTypeSlot].m_nAimOffsetIndex =
+                    gWeaponInfos[WeaponTypeSlot].animGroup - 11;
+
+            if (nSkillLevel == 1 && WeaponType != 40) {
+                bAssocWeaponModel = true;
+            } else {
+                bAssocWeaponModel = false;
+            }
+
+            // Snap the loop to whole frames and trim 30% of one frame. MSVC folds
+            // BASE_FRAME * 0.3f to the double at 0x8b5c10. A literal 0.006f differs.
+            float BASE_FRAME = 0.02f;
+            float fLoopLength = gWeaponInfos[WeaponTypeSlot].m_fAnimLoopEnd - gWeaponInfos[WeaponTypeSlot].m_fAnimLoopStart;
+            fLoopLength = floorf(fLoopLength / BASE_FRAME + 0.1f) * BASE_FRAME;
+            fLoopLength -= BASE_FRAME * 0.3f;
+            gWeaponInfos[WeaponTypeSlot].m_fAnimLoopEnd = gWeaponInfos[WeaponTypeSlot].m_fAnimLoopStart + fLoopLength;
+
+            fLoopLength = gWeaponInfos[WeaponTypeSlot].m_fAnimLoop2End - gWeaponInfos[WeaponTypeSlot].m_fAnimLoop2Start;
+            fLoopLength = floorf(fLoopLength / BASE_FRAME + 0.1f) * BASE_FRAME;
+            fLoopLength -= BASE_FRAME * 0.3f;
+            gWeaponInfos[WeaponTypeSlot].m_fAnimLoop2End = gWeaponInfos[WeaponTypeSlot].m_fAnimLoop2Start + fLoopLength;
+        } else if (*pLine == '%') {
+            sscanf(pLine, "%s %s %f %f %f %f %d %d %d %d", aIdent, aAnimGroupName, &vecFireOffset.x, &vecFireOffset.z,
+                   &fRange1, &fRange2, &nRSampleA, &nRSampleB, &nRSampleCrouchedA, &nRSampleCrouchedB);
+            int nFindAnimGroup;
+            for (nFindAnimGroup = 0; nFindAnimGroup < gNumAnimAssocDefinitions; nFindAnimGroup++) {
+                if (!strcmp(aAnimGroupName, CAnimManager::GetAnimGroupName(nFindAnimGroup)))
+                    break;
+            }
+            nFindAnimGroup -= 11;
+            gWeaponEffects_d162e8[nFindAnimGroup].field_0 = vecFireOffset.x;
+            gWeaponEffects_d162e8[nFindAnimGroup].field_4 = vecFireOffset.z;
+            gWeaponEffects_d162e8[nFindAnimGroup].field_8 = fRange1;
+            gWeaponEffects_d162e8[nFindAnimGroup].field_c = fRange2;
+            gWeaponEffects_d162e8[nFindAnimGroup].field_10 = nRSampleA;
+            gWeaponEffects_d162e8[nFindAnimGroup].field_12 = nRSampleB;
+            gWeaponEffects_d162e8[nFindAnimGroup].field_14 = nRSampleCrouchedA;
+            gWeaponEffects_d162e8[nFindAnimGroup].field_16 = nRSampleCrouchedB;
         } else {
-            sscanf(l, "%s", name);
-            if (!strncmp(name, "ENDWEAPONDATA", 0xd))
+            sscanf(pLine, "%s", aWeaponName);
+            if (!strncmp(aWeaponName, "ENDWEAPONDATA", 13))
                 break;
-            continue;
         }
-        if (model > 0)
-            ((CWeaponModelInfo*)gModelInfos[model])->m_weaponInfo = type; // the weapon type at +0x24 (CWeaponModelInfo)
+
+        if (bAssocWeaponModel && nModelId > 0) {
+            ((CWeaponModelInfo*)gModelInfos[nModelId])->m_weaponInfo = WeaponType;
+        }
+        bAssocWeaponModel = false;
     }
-    FileClose(f);
+
+    FileClose(fid);
 }
 
 // DATA\melee.dat: combos (START_COMBO .. END_COMBO, nine lines each) and START_LEVELS
 // 0x5dc450
 void Func_5dc450() {
-    for (int c = 0; c < 13; c++) {
-        CMeleeCombo& m = gMeleeCombos[c];
-        m.field_4 = 1.5f;
-        m.animGroup = 0x21;
-        for (int i = 0; i < 5; i++) {
-            m.rangeA[i] = 100.0f;
-            m.rangeB[i] = 100.0f;
-            m.radius[i] = 1.0f;
-            m.hitLevel[i] = 7;
-            m.damage[i] = 0;
-            m.animA[i] = 0;
-            m.animB[i] = 0;
+    for (int i = 0; i < 13; i++) {
+        gMeleeCombos[i].animGroup = 0x21;
+        gMeleeCombos[i].field_4 = 1.5f;
+        for (int j = 0; j < 5; j++) {
+            gMeleeCombos[i].rangeA[j] = 100.0f;
+            gMeleeCombos[i].rangeB[j] = 100.0f;
+            gMeleeCombos[i].radius[j] = 1.0f;
+            gMeleeCombos[i].hitLevel[j] = 7;
+            gMeleeCombos[i].damage[j] = 0;
+
+            gMeleeCombos[i].animA[j] = 0;
+            gMeleeCombos[i].animB[j] = 0;
         }
-        m.field_44 = 0.0f;
-        m.flags = 0;
-        m.field_48 = 100.0f;
-        m.field_4c = 100.0f;
+        gMeleeCombos[i].field_44 = 0.0f;
+        gMeleeCombos[i].field_48 = 100.0f;
+        gMeleeCombos[i].field_4c = 100.0f;
+        gMeleeCombos[i].flags = 0;
     }
-    for (int i = 0; i < 5; i++) {
-        gFightHitOffsets[i][0] = 0.0f;
-        gFightHitOffsets[i][1] = 0.75f;
-        gFightHitOffsets[i][2] = 0.0f;
+
+    for (int i = 0; i < 7; i++) {
+        gFightHitOffsets[i] = CVector(0.0f, 0.75f, 0.0f);
     }
-    FILE* f = FileOpen("DATA\\melee.dat", "rb");
-    char inCombo = 0, inLevels = 0;
-    int combo = 0, line = 0;
-    char key[32], str[32];
-    for (char* l = LoadLine(f); l; l = LoadLine(f)) {
-        if (*l == '#' || !*l)
+
+    char aDataType[32], aTempName[32];
+    float fRange;
+    float fHitTime, fChainTime, fRadius;
+    int nDamage;
+    unsigned nFlags;
+    int nHitSound, nAltHitSound;
+    float fGroundLoop;
+    CVector vecHitLevel;
+
+    FILE* fid = FileOpen("DATA\\melee.dat", "rb");
+    char* pLine;
+
+    int nCurrentCombo = 0;
+    int nCurrentLine = 0;
+    int nCurrentAttack = 0;
+    bool bReadingCombo = false;
+    bool bReadingLevels = false;
+
+    while ((pLine = LoadLine(fid)) != NULL) {
+        if (*pLine == '#' || *pLine == '\0')
             continue;
-        if (!strncmp(l, "END_MELEE_DATA", 0xe))
+
+        if (!strncmp(pLine, "END_MELEE_DATA", 14))
             break;
-        if (!inCombo && !inLevels) {
-            if (!strncmp(l, "START_COMBO", 0xb))
-                inCombo = 1;
-            else if (!strncmp(l, "START_LEVELS", 0xc))
-                inLevels = 1;
-            continue;
-        }
-        if (!strncmp(l, "END_COMBO", 9)) {
-            if (inCombo)
-                combo++;
-            line = 0;
-            inCombo = 0;
-            inLevels = 0;
-            continue;
-        }
-        if (inLevels) {
-            float a = 0.0f, b = 0.75f, c = 0.0f;
-            sscanf(l, "%s %f %f %f", key, &a, &b, &c);
-            gFightHitOffsets[line][0] = a;
-            gFightHitOffsets[line][1] = b;
-            gFightHitOffsets[line][2] = c;
-            line++;
-            continue;
-        }
-        CMeleeCombo& m = gMeleeCombos[combo];
-        float a, b, c, t;
-        int dmg, ia, ib;
-        switch (line++) {
-            case 0:
-                sscanf(l, "%s %s", key, str);
-                for (int i = 0; i < gNumAnimAssocDefinitions; i++)
-                    if (!strcmp(str, CAnimManager::GetAnimGroupName(i))) {
-                        m.animGroup = i;
+
+        if (bReadingCombo || bReadingLevels) {
+            if (!strncmp(pLine, "END_COMBO", 9)) {
+                if (bReadingCombo)
+                    nCurrentCombo++;
+                nCurrentLine = 0;
+                bReadingCombo = false;
+                bReadingLevels = false;
+            } else if (bReadingLevels) {
+                sscanf(pLine, "%s %f %f %f", aDataType, &vecHitLevel.x, &vecHitLevel.y, &vecHitLevel.z);
+                gFightHitOffsets[nCurrentLine] = vecHitLevel;
+                nCurrentLine++;
+            } else {
+                nCurrentLine++;
+                switch (nCurrentLine) {
+                case 1:
+                    sscanf(pLine, "%s %s", aDataType, aTempName);
+                    for (int i = 0; i < gNumAnimAssocDefinitions; i++) {
+                        if (!strcmp(aTempName, CAnimManager::GetAnimGroupName(i))) {
+                            gMeleeCombos[nCurrentCombo].animGroup = i;
+                            break;
+                        }
+                    }
+                    break;
+                case 2:
+                    sscanf(pLine, "%s %f", aDataType, &fRange);
+                    gMeleeCombos[nCurrentCombo].field_4 = fRange;
+                    break;
+                case 3:
+                case 4:
+                case 5:
+                case 6:
+                case 7:
+                    fGroundLoop = 0.0f;
+                    sscanf(pLine, "%s %f %f %f %s %d %d %d %f", aDataType, &fHitTime, &fChainTime, &fRadius, aTempName,
+                           &nDamage, &nHitSound, &nAltHitSound, &fGroundLoop);
+                    switch (nCurrentLine) {
+                    case 3:
+                        nCurrentAttack = 0;
+                        break;
+                    case 4:
+                        nCurrentAttack = 1;
+                        break;
+                    case 5:
+                        nCurrentAttack = 2;
+                        break;
+                    case 6:
+                        nCurrentAttack = 3;
+                        break;
+                    case 7:
+                        nCurrentAttack = 4;
                         break;
                     }
-                break;
-            case 1:
-                sscanf(l, "%s %f", key, &a);
-                m.field_4 = a;
-                break;
-            case 2:
-            case 3:
-            case 4:
-            case 5:
-            case 6: {
-                int k = line - 3;
-                t = 0.0f;
-                sscanf(l, "%s %f %f %f %s %d %d %d %f", key, &a, &b, &c, str, &dmg, &ia, &ib, &t);
-                m.rangeA[k] = a * (float)0.03333333507180214;
-                m.rangeB[k] = b * (float)0.03333333507180214;
-                m.radius[k] = c;
-                m.hitLevel[k] = MeleeHitLevel_5da970(str);
-                m.damage[k] = (unsigned char)dmg;
-                m.animA[k] = MeleeAnimId_5da9c0(ia);
-                m.animB[k] = MeleeAnimId_5da9c0(ib);
-                if (t > 0.0f)
-                    m.field_44 = t * (float)0.03333333507180214;
-                break;
+
+                    gMeleeCombos[nCurrentCombo].rangeA[nCurrentAttack] = fHitTime * (1.0f / 30.0f);
+                    gMeleeCombos[nCurrentCombo].rangeB[nCurrentAttack] = fChainTime * (1.0f / 30.0f);
+                    gMeleeCombos[nCurrentCombo].radius[nCurrentAttack] = fRadius;
+                    gMeleeCombos[nCurrentCombo].hitLevel[nCurrentAttack] = MeleeHitLevel_5da970(aTempName);
+                    gMeleeCombos[nCurrentCombo].damage[nCurrentAttack] = nDamage;
+                    gMeleeCombos[nCurrentCombo].animA[nCurrentAttack] = MeleeAnimId_5da9c0(nHitSound);
+                    gMeleeCombos[nCurrentCombo].animB[nCurrentAttack] = MeleeAnimId_5da9c0(nAltHitSound);
+
+                    if (fGroundLoop > 0.0f) {
+                        gMeleeCombos[nCurrentCombo].field_44 = fGroundLoop * (1.0f / 30.0f);
+                    }
+                    break;
+                case 8:
+                    sscanf(pLine, "%s %f %f", aDataType, &fHitTime, &fChainTime);
+                    gMeleeCombos[nCurrentCombo].field_48 = fHitTime * (1.0f / 30.0f);
+                    gMeleeCombos[nCurrentCombo].field_4c = fChainTime * (1.0f / 30.0f);
+                    break;
+                case 9:
+                    sscanf(pLine, "%s %x", aDataType, &nFlags);
+                    gMeleeCombos[nCurrentCombo].flags = nFlags;
+                    break;
+                }
             }
-            case 7:
-                sscanf(l, "%s %f %f", key, &a, &b);
-                m.field_48 = a * (float)0.03333333507180214;
-                m.field_4c = (float)0.03333333507180214 * b;
-                break;
-            case 8: {
-                int x;
-                sscanf(l, "%s %x", key, &x);
-                m.flags = (short)x;
-                break;
-            }
+        } else {
+            if (!strncmp(pLine, "START_COMBO", 11))
+                bReadingCombo = true;
+            else if (!strncmp(pLine, "START_LEVELS", 12))
+                bReadingLevels = true;
         }
+
     }
-    FileClose(f);
+
+    FileClose(fid);
 }
 
 // 0x5dc9a0 target: ?Init@?$CLinkList@PAVCAnimBlendHierarchy@@@@QAEXH@Z
@@ -2205,6 +2367,15 @@ int Initialise3D(HWND hWnd) {
     if (RsRwInitialize(hWnd))
         return Func_5dac70();
     return 0;
+}
+
+DWORD RsTimer(); // 0x637260
+
+// Android GameInit. The PC build inlines Initialise3D here.
+// 0x5dca50
+void GameInit() {
+    Initialise3D(0);
+    srand(RsTimer());
 }
 
 void InitialiseTempColModels(); // 0x5d7d50 (above)
@@ -2232,20 +2403,29 @@ static CDecisionMakers* GetDecisionMakers_5dcab0() {
 // 0x5dcab0
 void Func_5dcab0() {
     GetDecisionMakers_5dcab0()->Func_61cb60();
-    for (int i = 0; i < 20; i++)
+    for (signed char i = 0; i < 20; i++)
         RemoveDecisionMaker(i);
-    CDecision tmp[41];
+    CDecisionMakerDefaults tmp;
     for (int i = 0; i < 41; i++)
-        tmp[i].Reset();
-    static const char* const files[5] = {"RANDOM.ped", "m_norm.ped", "m_plyr.ped", "RANDOM.grp", "MISSION.grp"};
-    for (int k = 0; k < 5; k++) {
-        for (int i = 0; i < 41; i++)
-            tmp[i].Reset();
-        LoadDecisionFile_623cd0(files[k], tmp);
-        CDecision* dst = GetDecisionMakers_5dcab0()->Default(k).decisions;
-        for (int i = 0; i < 41; i++)
-            dst[i].Set(&tmp[i]);
-    }
+        tmp.decisions[i].Reset();
+    LoadDecisionFile_623cd0("RANDOM.ped", tmp.decisions);
+    GetDecisionMakers_5dcab0()->default0 = tmp;
+    for (int i = 0; i < 41; i++)
+        tmp.decisions[i].Reset();
+    LoadDecisionFile_623cd0("m_norm.ped", tmp.decisions);
+    GetDecisionMakers_5dcab0()->default1 = tmp;
+    for (int i = 0; i < 41; i++)
+        tmp.decisions[i].Reset();
+    LoadDecisionFile_623cd0("m_plyr.ped", tmp.decisions);
+    GetDecisionMakers_5dcab0()->default2 = tmp;
+    for (int i = 0; i < 41; i++)
+        tmp.decisions[i].Reset();
+    LoadDecisionFile_623cd0("RANDOM.grp", tmp.decisions);
+    GetDecisionMakers_5dcab0()->default3 = tmp;
+    for (int i = 0; i < 41; i++)
+        tmp.decisions[i].Reset();
+    LoadDecisionFile_623cd0("MISSION.grp", tmp.decisions);
+    GetDecisionMakers_5dcab0()->default4 = tmp;
     Func_6243d0("GangMbr.ped", 0, 0);
     Func_6243d0("Cop.ped", 0, 0);
     Func_6243d0("R_Norm.ped", 0, 0);
@@ -2294,7 +2474,6 @@ void InitCarGenerators(); // 0x6f45e0
 void Func_44a000(); // 0x44a000
 void Func_408720(); // 0x408720
 void Func_5da210(); // 0x5da210
-void Func_450b90();             // 0x450b90
 void Func_5dc450();             // 0x5dc450
 void ResetCheats();             // 0x43a850
 void SetD3DResourcePooling(char on); // 0x764d40
@@ -2308,55 +2487,61 @@ int gGameTxdSlot; // 0xbffbb8 "generic" dictionary slot; name: Android gameTxdSl
 extern int gNumAnimAssocDefinitions;                         // 0xbc6120
 extern int gNumAnimations;                   // 0xbc6124
 extern int gNumAnimBlocks;                         // 0xbc6128
+
+// 0x5dced0
+void CAnimManager::Initialise() {
+    gNumAnimations = 0;
+    gNumAnimBlocks = 0;
+    gNumAnimAssocDefinitions = 118;
+    gAnimCache.Init(50);
+    Func_5d9dd0();
+    RegisterAnimBlock("ped");
+}
+
 void LoadWeaponData();                // 0x5dbd50
 // weapon info init: defaults, then DATA\WEAPON.DAT
 // 0x5dcf10
 void InitWeaponInfo() {
     for (int i = 0; i < 80; i++) {
-        CWeaponInfo* w = &gWeaponInfos[i];
-        w->m_fTargetRange = 0.0f;
-        w->clipSize = 0;
-        w->range = 0.0f;
-        w->m_nDamage = 0;
-        w->m_fAccuracy = 1.0f;
-        w->m_vecFireOffset.x = 0.0f;
-        w->m_fMoveSpeed = 1.0f;
-        w->m_vecFireOffset.y = 0.0f;
-        w->fireType = 0;
-        w->m_fAnimLoopStart = 0.0f;
-        w->model = -1;
-        w->m_fAnimLoopEnd = 0.0f;
-        w->model2 = -1;
-        w->m_fAnimLoopFire = 0.0f;
-        w->slot = -1;
-        w->m_fAnimLoop2Start = 0.0f;
-        w->animGroup = 0;
-        w->m_fAnimLoop2End = 0.0f;
-        w->m_vecFireOffset.z = 0.0f;
-        w->m_fAnimLoop2Fire = 0.0f;
-        w->m_nSkillLevel = 1;
-        w->m_fBreakoutTime = 0.0f;
-        w->m_nReqStatLevel = 0;
-        w->m_Speed = 0.0f;
-        w->flags = 0;
-        w->m_fRadius = 0.0f;
-        // the int 0x01040000 at +0x6c: m_nAimOffsetIndex (short) 0, m_nBaseCombo 4, m_nNumCombos 1
-        w->m_nAimOffsetIndex = 0;
-        w->m_nBaseCombo = 4;
-        w->m_nNumCombos = 1;
-        w->m_fLifespan = 0.0f;
-        w->m_fSpread = 0.0f;
+        gWeaponInfos[i].fireType = 0;
+        gWeaponInfos[i].m_fTargetRange = 0.0f;
+        gWeaponInfos[i].range = 0.0f;
+        gWeaponInfos[i].model = -1;
+        gWeaponInfos[i].model2 = -1;
+        gWeaponInfos[i].slot = -1;
+        gWeaponInfos[i].animGroup = 0;
+        gWeaponInfos[i].clipSize = 0;
+        gWeaponInfos[i].m_nDamage = 0;
+        gWeaponInfos[i].m_vecFireOffset = CVector(0.0f, 0.0f, 0.0f);
+        gWeaponInfos[i].m_nSkillLevel = 1;
+        gWeaponInfos[i].m_nReqStatLevel = 0;
+        gWeaponInfos[i].m_fAccuracy = 1.0f;
+        gWeaponInfos[i].m_fMoveSpeed = 1.0f;
+        gWeaponInfos[i].flags = 0;
+        gWeaponInfos[i].m_fAnimLoopStart = 0.0f;
+        gWeaponInfos[i].m_fAnimLoopEnd = 0.0f;
+        gWeaponInfos[i].m_fAnimLoopFire = 0.0f;
+        gWeaponInfos[i].m_fAnimLoop2Start = 0.0f;
+        gWeaponInfos[i].m_fAnimLoop2End = 0.0f;
+        gWeaponInfos[i].m_fAnimLoop2Fire = 0.0f;
+        gWeaponInfos[i].m_fBreakoutTime = 0.0f;
+        gWeaponInfos[i].m_Speed = 0.0f;
+        gWeaponInfos[i].m_fRadius = 0.0f;
+        gWeaponInfos[i].m_fLifespan = 0.0f;
+        gWeaponInfos[i].m_fSpread = 0.0f;
+        gWeaponInfos[i].m_nAimOffsetIndex = 0;
+        gWeaponInfos[i].m_nBaseCombo = 4;
+        gWeaponInfos[i].m_nNumCombos = 1;
     }
     for (int i = 0; i < 21; i++) {
-        WeaponEffectRecord* r = &gWeaponEffects_d162e8[i];
-        r->field_0 = 0.0f;
-        r->field_4 = 0.0f;
-        r->field_10 = 0;
-        r->field_12 = 0;
-        r->field_8 = 0.0f;
-        r->field_14 = 0;
-        r->field_16 = 0;
-        r->field_c = 0.0f;
+        gWeaponEffects_d162e8[i].field_0 = 0.0f;
+        gWeaponEffects_d162e8[i].field_4 = 0.0f;
+        gWeaponEffects_d162e8[i].field_10 = 0;
+        gWeaponEffects_d162e8[i].field_12 = 0;
+        gWeaponEffects_d162e8[i].field_8 = 0.0f;
+        gWeaponEffects_d162e8[i].field_14 = 0;
+        gWeaponEffects_d162e8[i].field_16 = 0;
+        gWeaponEffects_d162e8[i].field_c = 0.0f;
     }
     LoadWeaponData();
 }
@@ -2385,7 +2570,9 @@ bool CGame::Init1(const char* dat) {
     InitConversations();
     ClearPedToPlayerConversations();
     Func_5687e0();
-    if (!Func_5f9900() || !InitRoadSignFont())
+    if (!Func_5f9900())
+        return false;
+    if (!InitRoadSignFont())
         return false;
     Func_568ca0();
     Func_541b50();
@@ -2406,12 +2593,7 @@ bool CGame::Init1(const char* dat) {
     InitVehicleRecording();
     InitRestart();
     Func_57c3d0();
-    gNumAnimations = 0;
-    gNumAnimBlocks = 0;
-    gNumAnimAssocDefinitions = 0x76;
-    gAnimCache.Init(0x32);
-    Func_5d9dd0();
-    CAnimManager::RegisterAnimBlock("ped");
+    CAnimManager::Initialise();
     Func_4dfba0();
     Func_4224e0();
     Func_5d9f00();
@@ -2423,7 +2605,7 @@ bool CGame::Init1(const char* dat) {
     Func_408720();
     Func_5da210();
     gPaths.Func_450940();
-    Func_450b90();
+    gPaths.AllocatePathFindInfoMem();
     Func_5dc450();
     ResetCheats();
     gFx.Func_4a5030();
@@ -2434,7 +2616,7 @@ bool CGame::Init1(const char* dat) {
 // 0x5dd1c0
 void InitialisePedStats() {
     gPedStats = new CPedStat[43];
-    for (int i = 0; i < 43; i++) {
+    for (unsigned short i = 0; i < 43; i++) {
         gPedStats[i].m_nId = 0;
         gPedStats[i].m_fFleeDistance = 20.0f;
         gPedStats[i].m_fHeadingChangeRate = 15.0f;
@@ -2468,9 +2650,15 @@ bool InitialiseCoreDataAfterRW() {
     InitialiseTimeCycle(0);
     InitialisePopCycle();
     InitVehicleRecordingAtStartOfGame();
-    if (!AudioEngine.Initialise() || !gBreakMan.Init() || !gBonePool.Init())
+    if (!AudioEngine.Initialise())
         return false;
-    return !gIkMgr.Init();
+    if (!gBreakMan.Init())
+        return false;
+    if (!gBonePool.Init())
+        return false;
+    if (!gIkMgr.Init())
+        return true; // sic
+    return false;
 }
 
 // ---- Procedural interior furniture (data\furnitur.dat): GROUP / SUBGROUP / ITEM lines. The

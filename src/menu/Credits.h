@@ -3,6 +3,7 @@
 
 class CCredits {
 public:
+    static void Init(); // 0x5d7480 Android CCredits::Init
     static bool bCreditsGoing;        // 0xcceee0 script opcodes 0x434-0x436 start / stop them
     static unsigned CreditsStartTime; // 0xcceedc game time (ms) when they started
 

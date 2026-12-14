@@ -340,6 +340,12 @@ class Checker:
         if name.startswith("__imp_"):
             imp = self.exe.import_at(orig)
             want = undecorate_c(name[6:])
+            if imp and imp[1].startswith("#"):
+                # Ordinal imports have no PE name. Require the exact annotated IAT slot.
+                slots, _ = self.known_addr(name[6:], unit.src)
+                if typ == DIR32 and not addend and slots == {orig} and orig in self.exe.iat:
+                    yield ok("import", f" {imp[0]}!{imp[1]}")
+                    return
             if imp and imp[1] == want:
                 yield ok("import", f" {imp[0]}!{imp[1]}")
             else:

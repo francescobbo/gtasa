@@ -58,6 +58,37 @@ int CAEAudioHardware::AllocateChannels(unsigned short n) {
     return -1;
 }
 
+// Android CAERadioTrackManager statics in reset order. The PC stores these
+// separately too. Using the aggregate view here merges adjacent stores.
+extern char gRadioSpecialDJBanterPending;      // 0xbf226b
+extern char gRadioSpecialDJBanterIndex;        // 0xbf226a
+extern char gRadioCitiesPassed;                // 0xbf2269
+extern char gRadioStatsPassedCasino3;          // 0xbf2268
+extern char gRadioStatsPassedCasino6;          // 0xbf2267
+extern char gRadioStatsPassedCasino10;         // 0xbf2266
+extern char gRadioStatsPassedCat1;             // 0xbf2265
+extern char gRadioStatsPassedDesert1;          // 0xbf2264
+extern char gRadioStatsPassedDesert3;          // 0xbf2263
+extern char gRadioStatsPassedDesert5;          // 0xbf2262
+extern char gRadioStatsPassedDesert8;          // 0xbf2261
+extern char gRadioStatsPassedDesert10;         // 0xbf2260
+extern char gRadioStatsPassedFarlie3;          // 0xbf225f
+extern char gRadioStatsPassedLAFin2;           // 0xbf225e
+extern char gRadioStatsPassedMansion2;         // 0xbf225d
+extern char gRadioStatsPassedRyder2;           // 0xbf225c
+extern char gRadioStatsPassedRiot1;            // 0xbf225b
+extern char gRadioStatsPassedSCrash1;          // 0xbf225a
+extern char gRadioStatsPassedStrap4;           // 0xbf2259
+extern char gRadioStatsPassedSweet2;           // 0xbf2258
+extern char gRadioStatsPassedTruth2;           // 0xbf2257
+extern char gRadioStatsPassedVCrash2;          // 0xbf2256
+extern char gRadioStatsStartedBadlands;        // 0xbf2255
+extern char gRadioStatsStartedCat2;            // 0xbf2254
+extern char gRadioStatsStartedCrash1;          // 0xbf2253
+extern char gRadioLastGameClockDays;           // 0xbf2252
+extern char gRadioLastGameClockHours;          // 0xbf2251
+extern unsigned char gRadioTimeoutHours;       // 0xbf2250
+
 // 0x5d40f0
 bool CAERadioTrackManager::Initialise(int channel) {
     m_HwClientHandle = channel;
@@ -70,18 +101,15 @@ bool CAERadioTrackManager::Initialise(int channel) {
         for (int j = 0; j < 8; j++) gRadioIdentTrackHistory[k][j] = -1;
         for (int j = 0; j < 40; j++) gRadioAdvertTrackHistory[k][j] = -1;
         for (int j = 0; j < 15; j++) gRadioDJBanterTrackHistory[k][j] = -1;
-        tRadioState& state = m_RadioStates[k];
-        state.TimeInPauseModeInMs = -1;
-        state.TimeInMs = -1;
-        state.TrackPlayTime = -1;
-        state.GameClockDays = -1;
-        state.GameClockHours = -1;
-        // Matching: a walking TrackQueue pointer keeps the original's loop (the indexed form is unrolled).
-        int* queue = state.TrackQueue;
+        m_RadioStates[k].TimeInPauseModeInMs = -1;
+        m_RadioStates[k].TimeInMs = -1;
+        m_RadioStates[k].TrackPlayTime = -1;
+        m_RadioStates[k].GameClockDays = -1;
+        m_RadioStates[k].GameClockHours = -1;
         for (int j = 0; j < 3; j++) {
-            state.Elapsed[j] = 0;
-            *queue++ = -1;
-            state.TrackTypes[j] = 6;
+            m_RadioStates[k].Elapsed[j] = 0;
+            m_RadioStates[k].TrackQueue[j] = -1;
+            m_RadioStates[k].TrackTypes[j] = 6;
         }
         m_TracksInARow[k] = 0;
     }
@@ -97,8 +125,9 @@ bool CAERadioTrackManager::Initialise(int channel) {
     m_RequestedSettings.PrevTrackType = 6;
     m_RequestedSettings.CurrTrackIdx = -1;
     m_RequestedSettings.PrevTrackIdx = -1;
-    m_SavedGameClockDays = 0xff;
-    m_SavedGameClockHours = 0xff;
+    // The signed byte stores keep the timeout below as an immediate.
+    (char&)m_SavedGameClockDays = -1;
+    (char&)m_SavedGameClockHours = -1;
     m_RadioAutoSelect = 1;
     m_BassEnhance = 1;
     m_RequestedSettings.CurrTrackID = -1;
@@ -108,27 +137,48 @@ bool CAERadioTrackManager::Initialise(int channel) {
     m_StationsListed = 0;
     m_StationsListDown = 0;
     m_TimeRadioStationRetuned = 0;
+    memcpy(&m_ActiveSettings, &m_RequestedSettings, sizeof(m_ActiveSettings));
+    m_SavedRadioStationId = -1;
+    m_RadioStationMenuRequest = -1;
     m_TimeToDisplayRadioName = 0;
     m_SavedTimeMs = 0;
     m_PlayBeginTime = 0;
     m_RetuneStartedTime = 0;
     m_Prev = 0;
     m_EnabledInPauseMode = 0;
-    memcpy(&m_ActiveSettings, &m_RequestedSettings, sizeof(m_ActiveSettings));
-    m_SavedRadioStationId = -1;
-    m_RadioStationMenuRequest = -1;
     m_RadioStationScriptRequest = -1;
-    gRadioStatistics.SpecialDJBanterIndex = 0xff;
-    gRadioStatistics.SpecialDJBanterPending = 3;
+    gRadioSpecialDJBanterPending = 3;
+    gRadioSpecialDJBanterIndex = -1;
     m_PauseMode = 0;
     m_RetuneJustStarted = 0;
     m_RadioDuckedVolume = 0.0f;
     m_RadioDuckFadeRate = 0.0f;
-    gRadioStatistics.LastGameClockDays = 0xff;
-    gRadioStatistics.LastGameClockHours = 0xff;
-    for (int j = 3; j <= 0x19; j++)
-        gRadioStatistics.MissionStats[j - 3] = 0;
-    gRadioStatistics.TimeoutHours = 0xff;
+    gRadioLastGameClockDays = -1;
+    gRadioLastGameClockHours = -1;
+    gRadioCitiesPassed = 0;
+    gRadioTimeoutHours = 0xff;
+    gRadioStatsPassedCasino3 = 0;
+    gRadioStatsPassedCasino6 = 0;
+    gRadioStatsPassedCasino10 = 0;
+    gRadioStatsPassedCat1 = 0;
+    gRadioStatsPassedDesert1 = 0;
+    gRadioStatsPassedDesert3 = 0;
+    gRadioStatsPassedDesert5 = 0;
+    gRadioStatsPassedDesert8 = 0;
+    gRadioStatsPassedDesert10 = 0;
+    gRadioStatsPassedFarlie3 = 0;
+    gRadioStatsPassedLAFin2 = 0;
+    gRadioStatsPassedMansion2 = 0;
+    gRadioStatsPassedRyder2 = 0;
+    gRadioStatsPassedRiot1 = 0;
+    gRadioStatsPassedSCrash1 = 0;
+    gRadioStatsPassedStrap4 = 0;
+    gRadioStatsPassedSweet2 = 0;
+    gRadioStatsPassedTruth2 = 0;
+    gRadioStatsPassedVCrash2 = 0;
+    gRadioStatsStartedBadlands = 0;
+    gRadioStatsStartedCat2 = 0;
+    gRadioStatsStartedCrash1 = 0;
     m_UserTrackPlayMode = gUserTracks.GetPlayMode();
     return true;
 }
@@ -213,7 +263,7 @@ void InitialisePedSpeechState() {
     // Matching: the original inlines CAEPedSpeechSlot::Reset for the six slots; a
     // pointer-walking loop keeps the original's structure (indexed forms get unrolled).
     CAEPedSpeechSlot* slot = gSpeechSlots;
-    int n = 6;
+    int n = 0;
     do {
         slot->Status = 0;
         slot->AudioEntity = 0;
@@ -227,7 +277,7 @@ void InitialisePedSpeechState() {
         slot->ReservedForPlayerConversation = 0;
         slot->ForceAudible = 0;
         slot++;
-    } while (--n);
+    } while (++n < 6);
     short* recent = &gPhraseMemory[0][1];
     int nRecent = 0x96;
     do {
@@ -312,12 +362,12 @@ void CAEFrontendAudioEntity::Initialise() {
 void CAEScriptAudioEntity::InitialiseMissionAudioSlots() {
     // Matching: the original is the four slots unrolled, with the -1000.0f position copied through stack temporaries.
     for (int i = 0; i < 4; i++) {
-        CAEMissionAudioSlot& slot = m_aMissionAudioSlots[i];
-        CVector pos = CVector(-1000.0f, -1000.0f, -1000.0f);
-        slot.m_Position = pos;
-        slot.m_Entity = 0;
-        slot.m_Sound = 0;
-        slot.m_Event = slot.m_Bank = slot.m_SoundId = -1;
+        m_aMissionAudioSlots[i].m_Event = -1;
+        m_aMissionAudioSlots[i].m_Bank = -1;
+        m_aMissionAudioSlots[i].m_SoundId = -1;
+        m_aMissionAudioSlots[i].m_Position = CVector(-1000.0f, -1000.0f, -1000.0f);
+        m_aMissionAudioSlots[i].m_Entity = 0;
+        m_aMissionAudioSlots[i].m_Sound = 0;
     }
 }
 
@@ -348,25 +398,26 @@ bool CAudioEngine::Initialise() {
     PauseLoadingScreen();
     if (!AEAudioHardware.Initialise())
         return false;
-    int slot;
-    if (1 > (unsigned short)AEAudioHardware.m_nNumAvailableChannels) {
-        slot = -1;
-    } else {
-        int i = 0;
-        for (; i < 64;) {
+    // Expanded AllocateChannels(1). Keep the signed channel result and the
+    // unsigned slot separate to match the conversions in the inlined scan.
+    unsigned short slot;
+    if (1 <= (unsigned short)AEAudioHardware.m_nNumAvailableChannels) {
+        int channel;
+        for (int i = 0; i < 64;) {
             int used = AEAudioHardware.m_aNumChannelsInSlot[i];
-            if (used > 0) {
-                i += used;
-                continue;
+            if (used <= 0) {
+                AEAudioHardware.m_aNumChannelsInSlot[i] = 1;
+                (unsigned short&)AEAudioHardware.m_nNumAvailableChannels -= 1;
+                channel = (short)i;
+                goto channelSelected;
             }
-            AEAudioHardware.m_aNumChannelsInSlot[i] = 1;
-            AEAudioHardware.m_nNumAvailableChannels -= 1;
-            break;
+            i += used;
         }
-        if (i >= 64)
-            slot = -1;
-        else
-            slot = (unsigned short)i;
+        channel = -1;
+    channelSelected:
+        slot = channel;
+    } else {
+        slot = -1;
     }
     m_nAudioHardwareHandle = (short)slot;
     if (!AERadioTrackManager.Initialise(m_nAudioHardwareHandle))
@@ -380,8 +431,8 @@ bool CAudioEngine::Initialise() {
     AECutsceneTrackManager.m_nRequestedPlayingTrackId = -1;
     AECutsceneTrackManager.m_nStartPosition = 0;
     AECutsceneTrackManager.m_nRequestedTrackLengthMs = 0;
-    AEAmbienceTrackManager.m_Volume = -100.0f;
     AEAmbienceTrackManager.m_HwClientHandle = m_nAudioHardwareHandle;
+    AEAmbienceTrackManager.m_Volume = -100.0f;
     AEAmbienceTrackManager.m_FreqFactor = 1.0f;
     AEAmbienceTrackManager.m_AmbienceStatus = 8;
     AEAmbienceTrackManager.m_RequestedSettings.TrackFlags = 3;

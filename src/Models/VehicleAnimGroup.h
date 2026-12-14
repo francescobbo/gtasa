@@ -1,4 +1,5 @@
 #pragma once
+#include "Vector.h"
 // CVehicleAnimGroup: shared class of the units' copies CVehicleAnimGroup_6749, CVehicleAnimGroup_71e (tools/promote.py).
 // Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
@@ -26,8 +27,7 @@ public:
     float generalTiming[5]; // +0xc (gta-reversed sVehAnimGroupGeneralTiming: get in, jump out, get out, car jack, fall out). 0x66a5e0 / 0x66a5f0 store single bytes at +0x14 / +0x15 of it
     float m_processDoorStartTimes[4]; // +0x20 (0x66a530 / 0x66a4b0 index it; [0]: 0x673d40 the open-door anim time where the door starts to move); name: Android CVehicleAnimGroup::m_processDoorStartTimes
     float m_processDoorStopTimes[4]; // +0x30 (0x66a530); name: Android CVehicleAnimGroup::m_processDoorStopTimes
-    float m_offsets[5][3]; // +0x40 (gta-reversed m_aVecDoorOffsets: five of its seven vectors are known here, zeroed by the constructor 0x5daa30); name: Android CVehicleAnimGroup::m_offsets (CVector[7] there)
-    char pad_7c[0x18];
+    CVector m_offsets[7]; // +0x40 Android CVehicleAnimGroup::m_offsets. 0x5daa30 clears only the first five.
     void Func_66a5e0(char a0);                        // 0x66a5e0
     void Func_66a5f0(char a0);                        // 0x66a5f0
     float* Func_66a4b0(int a0, float* p1, float* p2); // 0x66a4b0 (*p1 = m_processDoorStartTimes[a0], *p2 = m_processDoorStopTimes[a0])

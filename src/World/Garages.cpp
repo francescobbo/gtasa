@@ -1196,18 +1196,14 @@ void Func_44bb30(char a0) {
 void InitGarages() {
     CGarage* g = &gGarages[0];
     for (unsigned i = 0; i < gNumGarages; i++, g++) {
-        g->m_nType = g->m_nOriginalType;
+        // The reference keeps MSVC's store to the type byte before the flag updates.
+        unsigned char& typeField = g->m_nType;
+        typeField = g->m_nOriginalType;
+        unsigned char flags = g->m_nFlags;
         g->m_nDoorState = 0;
         g->m_nTimeToOpen = 0;
-        g->m_nFlags = (g->m_nFlags & 0x39) | 0x40;
+        g->m_nFlags = (flags & 0x39) | 0x40;
         switch (g->m_nType) {
-            case 2:
-            case 3:
-            case 4:
-            case 5:
-                g->m_nDoorState = 1;
-                g->m_fDoorPosition = 1.0f;
-                break;
             case 1:
             case 6:
             case 7:
@@ -1250,6 +1246,13 @@ void InitGarages() {
             case 0x2d:
                 g->m_nDoorState = 0;
                 g->m_fDoorPosition = 0.0f;
+                break;
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+                g->m_nDoorState = 1;
+                g->m_fDoorPosition = 1.0f;
                 break;
             default:
                 break;

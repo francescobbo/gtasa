@@ -50,6 +50,23 @@ void RemoveBigMessage(char* text);                                              
 void AddToBrief(const char* text, int n1, int n2, int n3, int n4, int n5, int n6, const char* s); // 0x6cb890
 void ExpandKeyTokens(char* s);                                                                    // 0x6cbc50
 
+// 0x6cce50
+bool CKeyArray::Load(unsigned size, FILE* f, int* offset, bool skipRead) {
+    m_size = size / 8;
+    m_data = new Key[size / 8];
+    unsigned char b;
+    int r; // sic: not set when skipRead is true
+    for (unsigned i = 0; i < size; i++) {
+        if (!skipRead)
+            r = FileRead(f, &b, 1);
+        if (r != 1)
+            return false;
+        ((unsigned char*)m_data)[i] = b;
+        (*offset)++;
+    }
+    return true;
+}
+
 // 0x6ccee0
 void CKeyArray::Unload() {
     if (m_data) {
@@ -57,6 +74,23 @@ void CKeyArray::Unload() {
         m_data = 0;
     }
     m_size = 0;
+}
+
+// 0x6ccf90
+bool CData::Load(unsigned size, FILE* f, int* offset, bool skipRead) {
+    m_size = size;
+    m_data = new char[size];
+    unsigned char b;
+    int r; // sic: not set when skipRead is true
+    for (unsigned i = 0; i < size; i++) {
+        if (!skipRead)
+            r = FileRead(f, &b, 1);
+        if (r != 1)
+            return false;
+        m_data[i] = b;
+        (*offset)++;
+    }
+    return true;
 }
 
 // 0x6cd000
@@ -853,6 +887,22 @@ char* CText::Get(const char* key) {
 }
 #pragma intrinsic(memcpy)
 
+// a chunk header (8 bytes) read; false at the end of the file
+// 0x6cd310
+bool __stdcall ReadChunkHeader(char* out, FILE* f, int* offset, int skipRead) {
+    int r = skipRead; // the original reads the argument as a dword here and as a byte below
+    char c;
+    for (unsigned short i = 0; i < 8; i++) {
+        if (!(char)skipRead)
+            r = FileRead(f, &c, 1);
+        if (r != 1)
+            return false;
+        out[i] = c;
+        (*offset)++;
+    }
+    return true;
+}
+
 // Loads TEXT\<language>.GXT: two 16-bit header words, then chunks (4-char tag, 32-bit size) until
 // both TKEY and TDAT have been read; TABL goes to +0x12c, other chunks are skipped byte by byte.
 // Names from the strings. Then the "CDERROR" text and an optional wait loop on 0xc33938.
@@ -861,7 +911,7 @@ void CText::Load(bool keepMissionPack) {
     char name[20];
     GxtChunkHeader hdr;
     int offset;
-    unsigned char b;
+    unsigned char skip;
     short version;
     bool gotKeys = false, gotData = false;
     m_bIsMissionTextOffsetsLoaded = false;
@@ -879,12 +929,7 @@ void CText::Load(bool keepMissionPack) {
     FileRead(f, &version, 2);
     offset = 4;
     while (!gotKeys || !gotData) {
-        for (unsigned short i = 0; i < 8; i++) {
-            if (FileRead(f, &b, 1) != 1)
-                break;
-            offset++;
-            hdr.bytes[i] = b;
-        }
+        ReadChunkHeader(hdr.bytes, f, &offset, false);
         if (!hdr.size)
             continue;
         if (strncmp(hdr.tag, "TABL", 4) == 0) {
@@ -898,15 +943,14 @@ void CText::Load(bool keepMissionPack) {
             gotData = true;
         } else {
             for (unsigned short i = 0; i < hdr.size; i++) {
-                FileRead(f, &b, 1);
+                FileRead(f, &skip, 1);
                 offset++;
             }
         }
     }
-    for (unsigned i = 0; i < m_MainKeyArray.m_size; i++)
-        m_MainKeyArray.m_data[i].offset += (uintptr_t)m_MainText.m_data;
+    m_MainKeyArray.Update((uintptr_t)m_MainText.m_data);
     FileClose(f);
-    strcpy(m_szCdErrorText, GxtToAnsi(Get("CDERROR"), 0));
+    strcpy(m_szCdErrorText, GxtToAnsi(gText.Get("CDERROR"), 0));
     m_bCdErrorLoaded = true;
     SetWorkDir("");
     if (!keepMissionPack && gMissionPackGame && !m_bIsMissionPackLoaded) {
@@ -1231,86 +1275,62 @@ char* Func_6cd280(const unsigned char* s) {
     return g_ca7f78;
 }
 
-// a chunk header (8 bytes) read; false at the end of the file
-// 0x6cd310
-bool __stdcall Func_6cd310(char* out, FILE* f, int* offset, int skipRead) {
-    int r = skipRead; // the original reads the argument as a dword here and as a byte below
-    char c;
-    for (unsigned short i = 0; i < 8; i++) {
-        if (!(char)skipRead)
-            r = FileRead(f, &c, 1);
-        if (r != 1)
-            return false;
-        out[i] = c;
-        (*offset)++;
-    }
-    return true;
-}
-
+// sic: the mission pack file is left open, even on a failed read.
 // 0x6cd370
 void CText::LoadMissionPackText() {
     ClearPrintsAndBriefs(true);
     SetWorkDir("");
-    if (m_MissionKeyArray.m_data) {
-        delete[] m_MissionKeyArray.m_data;
-        m_MissionKeyArray.m_data = 0;
-    }
-    m_MissionKeyArray.m_size = 0;
-    if (m_MissionText.m_data) {
-        delete[] m_MissionText.m_data;
-        m_MissionText.m_data = 0;
-    }
-    m_MissionText.m_size = 0;
-    m_bIsMissionPackLoaded = 0;
+    m_MissionKeyArray.Unload();
+    m_MissionText.Unload();
+    m_bIsMissionPackLoaded = false;
+    bool gotKeys = false, gotData = false;
     memset(m_szMissionName, 0, sizeof(m_szMissionName));
-    bool gotKeys = false;
-    bool gotData = false;
     SetUserFilesWorkDir();
-    char file[52];
+    char file[50];
     sprintf(file, "MPACK//MPACK%d//TEXT.GXT", gMissionPackGame);
     FILE* f = FileOpen(file, "rb");
-    char hdr[2];
-    if ((intptr_t)f > 0 && FileRead(f, hdr, 2) == 2 && FileRead(f, hdr, 2) == 2) {
-        int offset = 4;
-        while (!gotKeys || !gotData) {
-            GxtChunkHeader chunk; // tag, then the size
-            unsigned short k = 0;
-            do {
-                char c;
-                if (FileRead(f, &c, 1) != 1) {
-                    m_bIsMissionPackLoaded = 0;
+    if ((intptr_t)f <= 0) {
+        m_bIsMissionPackLoaded = false;
+        return;
+    }
+    short version;
+    if (FileRead(f, &version, 2) != 2) {
+        m_bIsMissionPackLoaded = false;
+        return;
+    }
+    if (FileRead(f, &version, 2) != 2) {
+        m_bIsMissionPackLoaded = false;
+        return;
+    }
+    int offset = 4;
+    while (!gotKeys || !gotData) {
+        GxtChunkHeader chunk; // tag, then the size
+        if (!ReadChunkHeader(chunk.bytes, f, &offset, false)) {
+            m_bIsMissionPackLoaded = false;
+            return;
+        }
+        if (!chunk.size)
+            continue;
+        if (!strncmp(chunk.tag, "TKEY", 4)) {
+            m_MissionKeyArray.Load(chunk.size, f, &offset, false);
+            gotKeys = true;
+        } else if (!strncmp(chunk.tag, "TDAT", 4)) {
+            m_MissionText.Load(chunk.size, f, &offset, false);
+            gotData = true;
+        } else {
+            for (unsigned short j = 0; j < chunk.size; j++) {
+                char b;
+                if (FileRead(f, &b, 1) != 1) {
+                    m_bIsMissionPackLoaded = false;
                     return;
                 }
                 offset++;
-                chunk.bytes[k++] = c;
-            } while (k < 8);
-            unsigned size = chunk.size;
-            if (!size)
-                continue;
-            if (!strncmp(chunk.tag, "TKEY", 4)) {
-                m_MissionKeyArray.Load(size, f, &offset, false);
-                gotKeys = true;
-            } else if (!strncmp(chunk.tag, "TDAT", 4)) {
-                m_MissionText.Load(size, f, &offset, false);
-                gotData = true;
-            } else {
-                for (unsigned j = 0; (j & 0xffff) < size; j++) {
-                    char b;
-                    if (FileRead(f, &b, 1) != 1) {
-                        m_bIsMissionPackLoaded = 0;
-                        return;
-                    }
-                    offset++;
-                }
             }
         }
-        for (unsigned j = 0; j < m_MissionKeyArray.m_size; j++)
-            m_MissionKeyArray.m_data[j].offset += (uintptr_t)m_MissionText.m_data;
-        strcpy(m_szMissionName, "MPNAME"); // the tail of "HBMPNAME"
-        m_bIsMissionPackLoaded = 1;
-        return;
     }
-    m_bIsMissionPackLoaded = 0;
+    m_MissionKeyArray.Update((uintptr_t)m_MissionText.m_data);
+    strcpy(m_szMissionName, "MPNAME");
+    m_bIsMissionPackLoaded = true;
 }
 
 // 0x6cdb40
