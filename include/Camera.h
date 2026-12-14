@@ -104,7 +104,6 @@ public:
     void Func_5234b0();                                                       // 0x5234b0  (from Camera.cpp)
     void Func_527d90();                                                       // 0x527d90  (from Camera.cpp)
     void CamControl();                                                        // 0x536010 per-frame mode selection (gta-reversed CCamera::CamControl)
-    __forceinline void ApplyMode_536(char b176);                              // placeholder name (inline helper of CamControl, Camera.cpp)
     // callees of CamControl, declared by address (defined in Camera.cpp under other placeholder classes)
     __declspec(noinline) void StartTransition(int mode);                           // 0x522050
     bool GetArrPosForVehicleType(int type, int* idx);                                      // 0x517620 (gta-reversed, by behaviour)
@@ -148,7 +147,7 @@ public:
     __declspec(noinline) char Func_518a30(char a0);                            // 0x518a30
     __declspec(noinline) void RandomizeCamSettings();                                   // 0x51a9c0 scales the five settings at +0x18..+0x28 by random factors (the receiver is the 0x9c-byte settings record at 0xbfd238 that 0x51aaf0 fills)
     __declspec(noinline) void SetDefaultCamSettings();                                // 0x51aaf0 the defaults of the camera settings
-    __declspec(noinline) void StartTransitionWhenNotFinishedInter(int a0);                             // 0x522b20
+    void StartTransitionWhenNotFinishedInter(int a0);                             // 0x522b20
     __declspec(noinline) void SetNearClipScript(float a0);                           // 0x518720  (from Cutscene.cpp)
     __declspec(noinline) void FinishCutscene();                                   // 0x521860  (from Cutscene.cpp)
     CVector* Func_517570();                                                    // 0x517570 (camera position)  (from CopPed.cpp)

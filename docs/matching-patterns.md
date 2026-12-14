@@ -806,6 +806,29 @@ meaningless until the structure lines up; track mnemonic alignment (difflib over
   written as `bool clear = LOS1; if (!clear) {...; clear = LOS2;} if (clear) A = V;` shares one copy like the original (alignment +0.01).
   Not tried to fixpoint: moving `bool found` to function scope (+4 frame), `C = tmp` via a fresh `CVector` (+0x10 frame; reusing `W` as the temp +4).
 
+- **Android pass (2026-12-14)**. The two garage paths share the door centres, front, garage centre, player
+  and camera positions and door index in Android's `Core/Camera.cpp`. Sharing those locals gained 63 exact
+  instructions and lost 10 against the same code with separate locals. The scripted cut assigns the active
+  mode directly. Moving the mode and reset stores out of `ApplyMode_536` let each cut keep its own order.
+  The first pass gained 469 and lost 91 against the previous Steam source (2,806/4,019 exact).
+- **Follow-up**. In the fixed-mode branch put `if (!m_bTransitionState) StartTransition(...)` first.
+  The opposite order merges the normal call at 0x539293 with 0x539238. This restores all six sites.
+  An explicit false flag and conditional true store for the jetpack test recovers the use of BL at
+  0x5387c6. The active camera index survives the heading call at 0x53885b. Writing out all three
+  jump cuts as in Android gained 12 exact instructions over the helper with the same logic.
+  With the garage and vector changes the pass gained 215 and lost 76 (2,945/4,019 exact).
+- **Call sites and heading precision**. Guarding `SetCameraDirectlyBehindForFollowPed` with
+  `if (restarted)` immediately after setting the flag keeps the call at 0x539716. MSVC removes the
+  test after deciding whether to inline. Copying the forward vector by value in the callee also
+  keeps the call but breaks the standalone match at 0x518480. Giving the requested mode internal
+  linkage as suggested by Android's static `ReqMode` recovers the reloads around the scripted cuts.
+  At 0x537af4 load the door distance into a float before scaling the direction. At 0x53887f and
+  0x538b70 use `cur + (double)PI` and likewise for subtraction to avoid an extra float round trip.
+  This pass gained 302 and lost 78 exact instructions. Size 14,256, all 169 direct calls accounted
+  for, aligned relocation differences zero. Shape still differs by 41 missing and 36 extra.
+  The frame grew from 0xc4 to 0xc8 against 0xc0. The remaining differences include the mode in DI
+  around 0x537c1a–0x538262 and the branch layout for the fixed camera around 0x537eb3.
+
 ### Resolve repeated call targets by their return values
 
 At `0x6e7d16`, the bike damping code makes three calls to the same stat getter. Identify each by the multiplier applied to its return value. The apparent 209-byte gap between calls came from pairing the wrong occurrences. Decoding the x87 status test showed the first path requires both front suspension ratios to be at least one. Correcting the predicate brought the interval within eight bytes.

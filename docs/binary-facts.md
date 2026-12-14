@@ -1,5 +1,23 @@
 # What we know about gta-sa.exe (and how we know it)
 
+## Camera mode selection
+
+- Both garage tests in `CCamera::CamControl` (0x53636f and 0x537232) copy three words from the
+  followed entity's position onto the stack. Android's `CGarages::IsPointInAGarageCameraZone(CVector)`
+  confirms the by-value argument to 0x44cc60.
+- When neither garage door is found, the vehicle and ped paths fill the first door's X and Y
+  but zero the **second** door's Z. The stores at 0x536485/0x536498 and 0x53731d/0x537330
+  target [ebp-0xc]. The first door's Z is [ebp-0x34] (0x536426/0x536439). Android has the
+  same `CenterOfDoorTwo.z` assignment in both paths.
+- At 0x538d87 Steam normalises the camera-to-player offset, then overwrites X and Y with
+  0.001f and 1.0f unconditionally before the angle call. Android tests the components first.
+- The heading wrap tests at 0x53887f and 0x538b70 compare directly on the x87 stack. The
+  double at 0x8a1fa8 is 3.1415927410125732 (float π widened to double). Neither path stores
+  the angle plus π to a float before comparing. The subtraction paths do the same.
+- The scripted jump cut stores the selected mode in the active camera at 0x539419, 0x53943a or
+  0x539455. The two scripted interpolations instead write the requested mode at 0xbfd4b8
+  (0x539393 and 0x5393ca).
+
 ## Startup
 
 - InitPopulation (0x62e7d0) clears ped type counters 1–5 and 7–20.

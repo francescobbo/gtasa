@@ -1621,27 +1621,26 @@ void CGarage::StoreAndRemoveCarsForThisImpoundingGarage(CStoredCar* sc, int max)
 // the point is inside a garage: types 8, 9, 10 and 0x16 with fixed half-metre margins inlined, type 0
 // ignored, the rest through 0x44b6a0 (margin 0.5)
 // 0x44cc60
-bool IsPointInsideAnyGarage_44cc60(float x, float y, float z) {
-    for (CGarage* g = gGarages; g < gGarages + 50; g++) {
-        switch (g->m_nType) {
+bool IsPointInsideAnyGarage_44cc60(CVector pt) {
+    for (int i = 0; i < 50; i++) {
+        switch (gGarages[i].m_nType) {
             case 0:
                 continue;
             case 8:
             case 9:
             case 10:
             case 0x16:
-                if (g->m_vPosn.z - 0.5 <= z && z <= g->m_fTopZ + 0.5) {
-                    float a = g->m_vDirectionA.x * (x - g->m_vPosn.x) + g->m_vDirectionA.y * (y - g->m_vPosn.y);
-                    if (-0.5f <= a && a <= g->m_fWidth + 0.5) {
-                        a = (x - g->m_vPosn.x) * g->m_vDirectionB.x + g->m_vDirectionB.y * (y - g->m_vPosn.y);
-                        if (-0.5f <= a && a <= g->m_fHeight + 0.5)
+                if (!(gGarages[i].m_vPosn.z - 0.5f > pt.z || gGarages[i].m_fTopZ + 0.5f < pt.z)) {
+                    float a = gGarages[i].m_vDirectionA.x * (pt.x - gGarages[i].m_vPosn.x) + gGarages[i].m_vDirectionA.y * (pt.y - gGarages[i].m_vPosn.y);
+                    if (!(a < -0.5f || gGarages[i].m_fWidth + 0.5f < a)) {
+                        a = (pt.x - gGarages[i].m_vPosn.x) * gGarages[i].m_vDirectionB.x + gGarages[i].m_vDirectionB.y * (pt.y - gGarages[i].m_vPosn.y);
+                        if (!(a < -0.5f || gGarages[i].m_fHeight + 0.5f < a))
                             return true;
                     }
                 }
                 break;
             default:
-                CVector pt = CVector(x, y, z);
-                if (g->IsPointInsideGarage(pt, 0.5f))
+                if (gGarages[i].IsPointInsideGarage(pt, 0.5f))
                     return true;
                 break;
         }

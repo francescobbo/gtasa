@@ -34,7 +34,7 @@
 00440e00 00443e60     46  wip   World/EntryExitManager.cpp  CEntryExit pool and helpers, ShutdownEntryExits/UpdateEntryExits (fragment of old EntryExitManager.cpp), small CPad/CWeapon/CPhysical fragments; theme name, Boundary unproven; 0x441810, 0x441cc0, 0x4428b0 and both shutdown functions (0x4437b0 and 0x443870) match
 00443e60 00446750     27  wip   World/GameLogic.cpp  game-logic state, skip, restriction checks, UpdateGameLogic; theme name, Boundary unproven (address range only); 18 of 27 match
 00446750 00449e50     37  wip   World/GangWars.cpp  gang war and zone control (address range only, theme name, Boundary unproven); 24 of 37 match
-00449e50 00450200     80  wip   World/Garages.cpp  CGarage and CStoredCar members, garage door helpers (address range, theme name, Boundary unproven). InitGarages matches (46/83 annotations)
+00449e50 00450200     80  wip   World/Garages.cpp  CGarage and CStoredCar members, garage door helpers (address range, theme name, Boundary unproven). InitGarages matches (46/83 annotations). 0x44cc60 takes CVector by value (CamControl), 84.0%
 00450200 004507d0     14  wip   World/OnscreenTimer.cpp  COnscreenTimer and COnscreenCounterEntry (boundary unproven), Init matches with an indexed counter loop
 004507d0 00456e70     89  wip   Path/PathFind.cpp  CPathFind members, CPathNode/CVector2D one-liners by address (theme, Boundary unproven); ComputeRoute 0x4564e0 matches; 0x450b90 AllocatePathFindInfoMem is an empty member (gPaths in ecx at 0x5d14bd and in Init1)
 00456e70 00458120      5  wip   Path/PathGridSearch.cpp  the five grid path search functions 0x456e70-0x457a40 (old PathGridSearch.cpp, kept as its own TU: inlining there matches 0x457a40 at its baseline 15.0%); 0x457a40 15.0%, not MATCH
@@ -179,9 +179,9 @@
 00514c50 00515a10     25  wip   src/app/BugstarInterface.cpp  CBugstarMessage (0x514c50, include/Unk_514c50.h) and CBugstarInterface (0x515120-0x5158e0); 20/25 match (split from BugstarInterface.cpp + Cam.cpp; the bugstar object starts at 0x514c50)
 00515a10 00515c40      5  wip   src/World/AccidentManager.cpp  CAccidentManager (0x515a10-0x515c20); 2/5 match (split from Cam.cpp)
 00515c40 00515d10      6  wip   src/Camera/Cam.cpp  CCam helpers at 0x515c40-0x515cf0 (gNearClip/gFarClip setters, math wrappers): contiguous run, 0x515d10 starts the next file; Cam.cpp total 13/26 match
-00515d10 00515ed0      2  wip   src/Camera/Camera.cpp  CamTweak / CCamShakeEntry_94 dtor stubs (0x515d10-0x515d70), part of the 0x516ff4 object run; Camera.cpp total 111/202 match
+00515d10 00515ed0      2  wip   src/Camera/Camera.cpp  CamTweak / CCamShakeEntry_94 dtor stubs (0x515d10-0x515d70), part of the 0x516ff4 object run; Camera.cpp total 120/208 match
 00515ed0 00516f00     20  wip   src/Camera/Cam.cpp  CCam and CIdleCam functions of Cam.cpp (0x515ed0-0x516ee0): separate object from the 0x516f00 run (the original calls CIdleCam::Func_516700 out of line)
-00516f00 0053ae90    180  wip   src/Camera/Camera.cpp  CCamera (dtor 0x516f00) and CCam / CIdleCam functions of Camera.cpp (0x516f00-0x5397c0), one object run, dominant class CCamera; Camera.cpp total 111/202 match
+00516f00 0053ae90    180  wip   src/Camera/Camera.cpp  CCamera (dtor 0x516f00) and CCam / CIdleCam functions of Camera.cpp (0x516f00-0x5397c0), one object run, dominant class CCamera; Camera.cpp total 120/208 match. CamControl 0x536010 WIP, 3169/4019 exact, shape 41 missing / 36 extra, size and direct call counts match
 0053ae90 0053b320      9  wip   src/World/Clock.cpp  game clock and time of day (0x53ae90-0x53b260); 8/9 match; named by the clock globals it uses (unproven object boundary)
 0053b320 005418d0     56  wip   src/platform/ControllerConfig.cpp  CControllerConfig (0x53b320-0x541470) and its binding tables; 50/56 match
 005418d0 00541ba0      5  wip   src/Entity/Ped/Crime.cpp  ReportCrime (0x541920) and neighbours (0x5418d0, 0x541b50-0x541b70); 4/5 match (unproven: no class evidence); header src/Entity/Ped/Crime.h
