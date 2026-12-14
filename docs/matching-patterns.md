@@ -830,8 +830,8 @@ meaningless until the structure lines up; track mnemonic alignment (difflib over
   around 0x537c1a–0x538262 and the branch layout for the fixed camera around 0x537eb3.
 - **A visible callee can still be called out of line.** Android defines GetWeaponFirstPersonOn
   in Camera.cpp. Moving the matching 0x516350 body there preserves both calls and keeps DI live
-  across 0x537c95. In isolation this gained 103 exact instructions. Putting 0x516050 there too
-  gave no further gain. The two camera files kept all their other scores.
+  across 0x537c95. In isolation this gained 103 exact instructions. The effect of making
+  0x516050 visible also depends on how the caller reads the car zoom (see below).
 - **Garage locals.** The pedestrian path consumes the first pair of door pointers entirely inside
   the garage branch. Declaring them there lets the stack packer reuse their slots at -0x8 and
   -0x2c. The vehicle path needs both pointers after the branch. Stage the scaled exit vector
@@ -844,7 +844,19 @@ meaningless until the structure lines up; track mnemonic alignment (difflib over
   The active-camera bases stored at 0x537c92 and 0x5387f7 both belong at -0x44. Ours use
   -0x8 and -0x2c. In the c2slots replay, preventing those two spills from sharing with
   vehTarget and pedTarget moves both to -0x44, doorIndex to -0x48, zone to -0x4c,
-  cameraBase to -0x58 and garageCenter to -0x64. The source change is still open.
+  cameraBase to -0x58 and garageCenter to -0x64.
+- **Share the index across the two aiming paths.** Each path still assigns the active index
+  independently. Giving the assignments one local lets MSVC combine the two scaled camera
+  bases into a four-use spill, putting it at -0x44 and recovering the other slots predicted
+  above. This gained 133 and lost three exact instructions. Slot agreement rose to 89.2%.
+  The remaining 78 slot differences include the zone calculations at -0x68 and the door
+  vector at -0x74. Our stack packer puts the 12-byte vector first (50 uses vs 14 for the
+  four-byte slot). Scaling the vector into a temporary changes which variables share it.
+- **Retest visible callees after changing locals.** With 0x516050 (Android WellBufferMe)
+  visible, taking a copy of the car zoom for the first comparisons and testing m_nCarZoom
+  directly against 4 recovered the DI reload at 0x536b43. This gained another 11 net.
+  Negating the timeout test recovered the branch at 0x536f6c. Together these changes reached
+  3,824/4,019 exact with the original 14,256 bytes and 0xc0 frame.
 
 ### Resolve repeated call targets by their return values
 

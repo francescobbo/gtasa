@@ -872,6 +872,37 @@ CamTweak::~CamTweak() {}
 // 0x515d70
 CCamShakeEntry_94::~CCamShakeEntry_94() {}
 
+// Android defines WellBufferMe here. Seeing the body keeps the requested mode in DI.
+// moves *cur towards target with the speed *speed, which itself approaches (target - *cur) * accel
+// at rate damp; angles (isAngle) take the short way round; steps capped at 10
+// 0x516050
+void Func_516050(float target, float* cur, float* speed, float accel, float damp, bool isAngle) {
+    float delta = target - *cur;
+    if (isAngle) {
+        while (delta >= PI)
+            delta -= 2 * PI;
+        while (delta < -PI)
+            delta += 2 * PI;
+    }
+    float targetSpeed = delta * accel;
+    float d = targetSpeed - *speed;
+    if (0.0f > d)
+        *speed -= fabs(d) * damp * gTimeStep;
+    else
+        *speed += fabs(d) * damp * gTimeStep;
+    if (targetSpeed < 0.0f) {
+        if (*speed < targetSpeed)
+            *speed = targetSpeed;
+    } else if (targetSpeed > 0.0f) {
+        if (*speed > targetSpeed)
+            *speed = targetSpeed;
+    }
+    float step = gTimeStep;
+    if (step > 10.0)
+        step = 10.0f;
+    *cur += *speed * step;
+}
+
 // Android calls this GetWeaponFirstPersonOn. CamControl keeps the requested mode
 // across this call only when the compiler can see the body here.
 // 0x516350
@@ -14243,6 +14274,7 @@ void CCamera::CamControl() {
     field_20 = 0;
     CVector doorOne, doorTwo, doorFront, garageCenter, playerPosition, cameraPos;
     int doorIndex;
+    unsigned char activeCam; // shared so both scaled camera bases spill to ebp-0x44
     char modeChange = 0; // ebp-0x1
     char cullZone = 0;   // ebp-0x15 (0x760500 gave a zone)
     char allowSpecial;   // ebp-0x2d
@@ -14446,7 +14478,7 @@ void CCamera::CamControl() {
             {
                 int idx = 0;
                 GetArrPosForVehicleType(((CVehicle*)m_pFollowedEntity)->Func_70b040(), &idx);
-                const int& zoom = m_nCarZoom; // reference keeps the mode reload on the non-first-person path
+                int zoom = m_nCarZoom;
                 if (zoom == 0 && !m_bPlayerIsInGarage) {
                     m_fCarZoomBase = 0.0f;
                     gModeThisFrame = 0x10;
@@ -14456,7 +14488,7 @@ void CCamera::CamControl() {
                     m_fCarZoomBase = g_93ea84_536[idx];
                 else if (zoom == 3)
                     m_fCarZoomBase = g_93ea98_536[idx];
-                if (zoom == 4 && !m_bPlayerIsInGarage)
+                if (m_nCarZoom == 4 && !m_bPlayerIsInGarage)
                     m_fCarZoomBase = 1.0f;
                 if (m_fCarZoomTotal == 0.0f)
                     m_fCarZoomTotal = m_fCarZoomBase;
@@ -14494,7 +14526,11 @@ void CCamera::CamControl() {
                     CPad::GetPad(0)->LookAroundUpDown();
                 if (!field_1f)
                     goto flag1f_done;
-                if (!CPad::GetPad(0)->GetPedWalkLeftRight() && !CPad::GetPad(0)->GetPedWalkUpDown() && !CPad::GetPad(0)->NewState.ButtonSquare && !CPad::GetPad(0)->NewState.ButtonTriangle && !CPad::GetPad(0)->NewState.ButtonCross && !CPad::GetPad(0)->NewState.ButtonCircle && !CPad::GetPad(0)->NewState.Select && (float)(gTimeMs - m_uiFirstPersonCamLastInputTime) <= 2850.0f) {
+                // Negate the timeout to get Steam's x87 branch at 0x536f6c.
+                if (!CPad::GetPad(0)->GetPedWalkLeftRight() && !CPad::GetPad(0)->GetPedWalkUpDown() &&
+                    !CPad::GetPad(0)->NewState.ButtonSquare && !CPad::GetPad(0)->NewState.ButtonTriangle &&
+                    !CPad::GetPad(0)->NewState.ButtonCross && !CPad::GetPad(0)->NewState.ButtonCircle &&
+                    !CPad::GetPad(0)->NewState.Select && !((float)(gTimeMs - m_uiFirstPersonCamLastInputTime) > 2850.0f)) {
                     if (CPad::GetPad(0)->GetEnterTargeting()) {
                         field_1f = 0;
                         field_20 = 1;
@@ -14707,7 +14743,6 @@ void CCamera::CamControl() {
                 short req = PlayerWeaponMode.Mode;
                 if (req && !cullZone) {
                     // Cache the active slot at the call: Steam reuses it for the source position.
-                    unsigned char activeCam;
                     if (req != 7 && req != 8 && req != 0x33 && req != 0x22 && req != 0x2d && req != 0x2e &&
                         !m_cams[activeCam = m_nActiveCam].Func_516350()) {
                         if (gModeThisFrame == 0x25)
@@ -14948,8 +14983,7 @@ after_37:
                 if (((CPed*)m_pFollowedEntity)->m_intelligence->GetTaskJetPack())
                     usingJetPack = true;
                 // Keep the active slot across GetHeading, but load it only on the aiming path.
-                unsigned char active;
-                if (gModeThisFrame == 0x35 && (short)m_cams[active = m_nActiveCam].m_nMode == 4 && !usingJetPack) {
+                if (gModeThisFrame == 0x35 && (short)m_cams[activeCam = m_nActiveCam].m_nMode == 4 && !usingJetPack) {
                     CEntity* t = m_pFollowedEntity;
                     CEntity* o = ((CPed*)t)->m_pTargetedObject;
                     float a;
@@ -14959,7 +14993,7 @@ after_37:
                     } else
                         a = t->GetHeading() - HALF_PI;
                     // Both heading tests compare against the unrounded x87 sum and difference.
-                    const float& cur = m_cams[active].m_fHorizontalAngle;
+                    const float& cur = m_cams[activeCam].m_fHorizontalAngle;
                     if (a > cur + (double)PI)
                         a = (a - TWO_PI);
                     else if (a < cur - (double)PI)

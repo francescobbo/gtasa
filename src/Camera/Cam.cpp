@@ -134,36 +134,6 @@ int Func_515f90(int a0) {
     return 1;
 }
 
-// moves *cur towards target with the speed *speed, which itself approaches (target - *cur) * accel
-// at rate damp; angles (isAngle) take the short way round; steps capped at 10
-// 0x516050
-void Func_516050(float target, float* cur, float* speed, float accel, float damp, bool isAngle) {
-    float delta = target - *cur;
-    if (isAngle) {
-        while (delta >= PI)
-            delta -= 2 * PI;
-        while (delta < -PI)
-            delta += 2 * PI;
-    }
-    float targetSpeed = delta * accel;
-    float d = targetSpeed - *speed;
-    if (0.0f > d)
-        *speed -= fabs(d) * damp * gTimeStep;
-    else
-        *speed += fabs(d) * damp * gTimeStep;
-    if (targetSpeed < 0.0f) {
-        if (*speed < targetSpeed)
-            *speed = targetSpeed;
-    } else if (targetSpeed > 0.0f) {
-        if (*speed > targetSpeed)
-            *speed = targetSpeed;
-    }
-    float step = gTimeStep;
-    if (step > 10.0)
-        step = 10.0f;
-    *cur += *speed * step;
-}
-
 // *a back into [-pi, pi)
 // 0x516190
 void Func_516190(float* a) {

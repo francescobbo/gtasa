@@ -2,6 +2,10 @@
 
 ## Camera mode selection
 
+- On the vehicle path, CamControl sets DI to 0x10 at 0x536af8 or reloads it from
+  0xbfd4b8 at 0x536b43. The call to 0x516050 at 0x536d61 preserves the requested mode
+  into the common path at 0x538025. Android defines the corresponding WellBufferMe
+  in Camera.cpp. Making its definition visible there reproduces this register use.
 - At 0x537c95 and 0x537ff9 CamControl calls 0x516350. The first call leaves the requested
   mode in DI for the tests at 0x537ca2 and 0x537fe2. Android defines the corresponding
   CCam::GetWeaponFirstPersonOn in Camera.cpp. Giving MSVC the body there reproduces both
