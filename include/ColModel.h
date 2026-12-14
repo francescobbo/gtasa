@@ -27,6 +27,7 @@ public:
     CColModel& operator=(const CColModel& m);                                              // 0x41a540 (from Vehicle.cpp)
     // Bounding box (min, max) at +0: the layout of CBox (Box.h), so CBox::Set runs on this (SetBox in other copies).
     void SetBox(const void* mn, const void* mx) { ((CBox*)this)->Set(*(const CVector*)mn, *(const CVector*)mx); }
+    void SetBox(const CVector& mn, const CVector& mx) { ((CBox*)this)->Set(mn, mx); }
 };
 
 typedef char CColModel_size_check[sizeof(CColModel) == 0x30 || sizeof(void*) != 4 ? 1 : -1];

@@ -66,7 +66,6 @@ addr	size	score	function	source	android
 0x5fe210	4245	14.0%	CPed::ProcessEntityCollision	src/Entity/Ped/Ped.cpp	Peds/Ped.cpp:1959
 0x6e2e00	4183	19.2%	CAutomobile::Vfunc66	src/Entity/Vehicle/Automobile.cpp	
 0x481890	4140	37.9%	CRunningScript::ProcessCommands300To399	src/Scripts/TheScripts.cpp	Control/script2.cpp:37
-0x5d7d50	4096	86.3%	InitialiseTempColModels	src/platform/GameStartup.cpp	
 0x60c060	4091	17.1%	CPed::HandleHitByVehicle	src/Entity/Ped/PedObstacleRouting.cpp	
 0x75df20	4050	29.4%	UpdateWeather	src/World/Weather.cpp	
 0x436da0	4043	15.6%	SteerAICarWithPhysicsFollowPath	src/Entity/Vehicle/PathSteering.cpp	
