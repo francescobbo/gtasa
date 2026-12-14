@@ -61,7 +61,7 @@ void* g_c8fd20; // 0xc8fd20
 class CPlantColEntEntry* gUnusedColEntListHead; // 0xc908e8 name: Android CPlantMgr::m_UnusedColEntListHead
 class CPlantColEntEntry* gCloseColEntListHead; // 0xc908ec name: Android CPlantMgr::m_CloseColEntListHead
 void* gPlantTextureTab[16]; // 0xc908f0 name: Android CPlantMgr::PC_PlantTextureTab0..3 (one array here)
-void* gPlantModelsTab0[4]; // 0xc90940 name: Android CPlantMgr::PC_PlantModelsTab0
+void* gPlantModelsTab[16]; // 0xc90940 name: Android CPlantMgr::PC_PlantModelsTab0..3 (one array here; only rows 0 and 1 (0xc90950) are filled)
 void* gPlantSurfBySurface[0xb2]; // 0xcc3f68
 int gMatFxMaterialPluginOffset; // 0xd266ac name by behaviour: RpMatFXPluginAttach's RpMaterialRegisterPlugin result
 
@@ -1908,7 +1908,6 @@ extern CSurfaceInfos gSurfaceInfos;                                             
 
 int gNumPlantSurfs; // 0xcc5dcc
 void** gGrassTexSets_c90930[4]; // 0xc90930
-void* gGrassAtomics1_c90950[4]; // 0xc90950
 void** gGrassAtomicSets_c90980[4]; // 0xc90980
 static void* gGrassShadowTex_c960c4; // 0xc960c4 gras07Si (file-static: 0x5f9030 loads it before the colour store)
 __declspec(noinline) bool Func_5f6890(int a0, void** a1);  // 0x5f6890
@@ -2625,16 +2624,16 @@ bool Func_5f9900() {
     gGrassTexSets_c90930[2] = &gPlantTextureTab[0];
     gGrassTexSets_c90930[3] = &gPlantTextureTab[4];
     const char* names0[4] = {"grass0_1.dff", "grass0_2.dff", "grass0_3.dff", "grass0_4.dff"};
-    if (!Func_5f91b0(gPlantModelsTab0, names0))
+    if (!Func_5f91b0(gPlantModelsTab, names0))
         return false;
     const char* names1[4] = {"grass1_1.dff", "grass1_2.dff", "grass1_3.dff", "grass1_4.dff"};
-    if (!Func_5f91b0(gGrassAtomics1_c90950, names1))
+    if (!Func_5f91b0((gPlantModelsTab + 4), names1))
         return false;
-    gGrassAtomicSets_c90980[0] = gPlantModelsTab0;
-    gGrassAtomicSets_c90980[1] = gGrassAtomics1_c90950;
-    gGrassAtomicSets_c90980[2] = gPlantModelsTab0;
-    gGrassAtomicSets_c90980[3] = gGrassAtomics1_c90950;
-    Func_5f6890(0, gPlantModelsTab0);
+    gGrassAtomicSets_c90980[0] = gPlantModelsTab;
+    gGrassAtomicSets_c90980[1] = (gPlantModelsTab + 4);
+    gGrassAtomicSets_c90980[2] = gPlantModelsTab;
+    gGrassAtomicSets_c90980[3] = (gPlantModelsTab + 4);
+    Func_5f6890(0, gPlantModelsTab);
     Func_5f6890(1, gGrassAtomicSets_c90980[0]);
     Func_5f6890(2, gGrassAtomicSets_c90980[0]);
     Func_5f6890(3, gGrassAtomicSets_c90980[0]);
@@ -3621,15 +3620,15 @@ void ShutdownPlantMgr() {
     }
     for (int i = 0; i < 4; i++) {
         for (int j = 0; j < 4; j++) {
-            RpAtomic* atomic = (RpAtomic*)gPlantModelsTab0[j * 4 + i];
+            RpAtomic* atomic = (RpAtomic*)gPlantModelsTab[j * 4 + i];
             if (atomic != 0) {
                 RwFrame* frame = atomic->parent;
                 if (frame != 0) {
                     RpAtomicSetFrame(atomic, 0);
                     RwFrameDestroy(frame);
                 }
-                RpAtomicDestroy((RpAtomic*)gPlantModelsTab0[j * 4 + i]);
-                gPlantModelsTab0[j * 4 + i] = 0;
+                RpAtomicDestroy((RpAtomic*)gPlantModelsTab[j * 4 + i]);
+                gPlantModelsTab[j * 4 + i] = 0;
             }
         }
     }

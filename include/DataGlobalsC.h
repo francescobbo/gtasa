@@ -51,7 +51,7 @@ extern void* g_c8fd20; // 0xc8fd20
 extern class CPlantColEntEntry* gUnusedColEntListHead; // 0xc908e8 free list of the plant entity records
 extern class CPlantColEntEntry* gCloseColEntListHead; // 0xc908ec used list
 extern void* gPlantTextureTab[16]; // 0xc908f0 (0x40 bytes up to 0xc90930; 0x5f76c0 indexes it to 15)
-extern void* gPlantModelsTab0[4]; // 0xc90940
+extern void* gPlantModelsTab[16]; // 0xc90940 (0x40 bytes up to 0xc90980; rows of 4 at 0xc90940/50/60/70)
 extern unsigned short gGroupIds_c96758[8]; // 0xc96758
 extern unsigned short g_c97e3c[20]; // 0xc97e3c (20 entries: CDecisionMakers ctor loops i < 20 over g_c97e3c, g_c97e64, gDecisionMakerTypes)
 extern unsigned char g_c97e64[20]; // 0xc97e64
