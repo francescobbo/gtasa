@@ -857,6 +857,14 @@ meaningless until the structure lines up; track mnemonic alignment (difflib over
   directly against 4 recovered the DI reload at 0x536b43. This gained another 11 net.
   Negating the timeout test recovered the branch at 0x536f6c. Together these changes reached
   3,824/4,019 exact with the original 14,256 bytes and 0xc0 frame.
+- **Check the first few stores and the register choices together.** Initializing modeChange
+  and cullZone before reading the active index and saving the previous target before clearing
+  0xbfc070 restored the order at 0x536054–0x536062 and three vehicle zoom instructions.
+  At 0x53604b the compiler now emits a load and test where Steam compares memory directly.
+  The extra byte offsets the byte saved by naming the pad pointer at 0x53935a. Direct
+  m_TaskMgr access recovered 0x536e81 and 0x5381d5. This pass gained ten and lost one,
+  reaching 3,833/4,019 exact (36.83% bytes). The two-player cut still loads BX twice
+  before 0x5389a5 where Steam compares memory and loads CX at 0x5389c3.
 
 ### Resolve repeated call targets by their return values
 

@@ -14262,6 +14262,8 @@ void CCam::Process() {
 // vectors and the three jump-cut paths. The PC version also tracks the previous mode for audio.
 // 0x536010
 void CCamera::CamControl() {
+    char modeChange = 0; // ebp-0x1
+    char cullZone = 0;   // ebp-0x15 (0x760500 gave a zone)
     unsigned char previous = m_nActiveCam;
     int prevMode = (short)m_cams[previous].m_nMode;
     m_bObbeCinematicPedCamOn = 0;
@@ -14275,11 +14277,10 @@ void CCamera::CamControl() {
     CVector doorOne, doorTwo, doorFront, garageCenter, playerPosition, cameraPos;
     int doorIndex;
     unsigned char activeCam; // shared so both scaled camera bases spill to ebp-0x44
-    char modeChange = 0; // ebp-0x1
-    char cullZone = 0;   // ebp-0x15 (0x760500 gave a zone)
     char allowSpecial;   // ebp-0x2d
+    CEntity* previousTarget = m_cams[previous].m_pCamTargetEntity;
     g_bfc070 = 0;
-    if (!m_cams[previous].m_pCamTargetEntity && !m_pFollowedEntity) {
+    if (!previousTarget && !m_pFollowedEntity) {
         m_pFollowedEntity = (CEntity*)gPlayerInfos[gPlayerIndex].m_ped;
         m_pFollowedEntity->RegisterReference(&m_pFollowedEntity);
     }
@@ -14522,7 +14523,7 @@ void CCamera::CamControl() {
             gModeThisFrame = 4;
             if ((m_bLookingAtPlayer == 1 || m_bEnable1rstPersonCamCntrlsScript) && m_pFollowedEntity->m_type == 3 && (!m_WideScreenOn || m_bEnable1rstPersonCamCntrlsScript) && !(&m_cams[0])->Using3rdPersonMouseCam()) {
                 CPed* ped = (CPed*)FindPlayerPed(-1);
-                if (!ped->m_intelligence->GetTaskManager()->GetTaskSecondary(0) && !CPad::GetPad(0)->LookAroundLeftRight())
+                if (!ped->GetIntelligence()->m_TaskMgr.GetTaskSecondary(0) && !CPad::GetPad(0)->LookAroundLeftRight())
                     CPad::GetPad(0)->LookAroundUpDown();
                 if (!field_1f)
                     goto flag1f_done;
@@ -14861,7 +14862,7 @@ after_select:
                     if (!other)
                         continue;
                     CTaskSimpleArrestPed* arrest = (CTaskSimpleArrestPed*)
-                        ((CPed*)other)->m_intelligence->GetTaskManager()->FindActiveTaskByType(0x44c);
+                        ((CPed*)other)->m_intelligence->m_TaskMgr.FindActiveTaskByType(0x44c);
                     if (!arrest)
                         continue;
                     CPed* arrestedPed = arrest->m_Ped;
@@ -15156,7 +15157,8 @@ after_37:
                 } else if ((short)m_cams[m_nActiveCam].m_nMode != m_nModeToGoTo) {
                     m_bStartInterScript = 1;
                     m_nTypeOfSwitch = 2;
-                    CPad::GetPad(0)->DisablePlayerControls &= 0xfffe;
+                    CPad* pad = CPad::GetPad(0);
+                    pad->DisablePlayerControls &= 0xfffe;
                 }
             }
         }
