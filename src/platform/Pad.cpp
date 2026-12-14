@@ -309,12 +309,18 @@ CMouseControllerState CMouseSettings::GetMouseSetUp() {
     return r;
 }
 
+#ifdef GTA_PORT
+extern "C" void PortMouseRelative(bool want); // port/posix/platform/input.cpp
+#endif
 HRESULT GetMouseState(DIMOUSESTATE2* st);         // 0x77ad30
 // reads the mouse into 0xc007a4 and shifts the current/old states; +0x120: time of last mouse input
 // 0x54fe60
 void CPad::UpdateMouse() {
     if (!IsForegroundApp())
         return;
+#ifdef GTA_PORT
+    PortMouseRelative(!gMenu.InOptionsMenu); // the menus do not hold the mouse in the window (port/posix/platform/input.cpp)
+#endif
     if (!gPlatform.diMouse) {
         bool exclusive = false;
         if (!gMenu.InOptionsMenu && IsVideoModeExclusive())

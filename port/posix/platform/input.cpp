@@ -114,6 +114,10 @@ bool gMouseAcquired;
 POINT gCursor;
 int gCursorCount;  // ShowCursor's display counter
 
+// The game wants the mouse held in the window (in play: the mouse turns the camera) or free (in the menus: the
+// game draws its own cursor from the motion, and the player can leave the window by the side).
+bool gWantRelative = true;
+
 // Relative mouse mode (hidden cursor held in the window) while the game holds the mouse; not in autokeys runs
 void SetRelative(bool on) {
     port::Window* w = gMainWindow ? port::WindowFrom(gMainWindow) : nullptr;
@@ -355,7 +359,7 @@ struct Mouse final : IDirectInputDevice8A {
     HRESULT STDMETHODCALLTYPE Acquire() override {
         gMouseAcquired = true;
         gMouseDx = gMouseDy = gWheel = 0;
-        SetRelative(true);
+        SetRelative(gWantRelative);
         return DI_OK;
     }
     HRESULT STDMETHODCALLTYPE Unacquire() override {
@@ -506,6 +510,14 @@ UINT MapVirtualKeyA(UINT code, UINT type) {
         return 0;
     }
     return 0;
+}
+
+// CPad::UpdateMouse (src/platform/Pad.cpp) tells every frame whether the game holds the mouse (true) or the menu is up
+// (false: the pointer moves out of the window at its sides; the motion still reaches the game's cursor).
+extern "C" void PortMouseRelative(bool want) {
+    if (want == gWantRelative) return;
+    gWantRelative = want;
+    if (gMouseAcquired) SetRelative(want);
 }
 
 // ---- cursor: the game hides it and reads the mouse through DirectInput ----
