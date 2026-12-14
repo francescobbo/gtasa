@@ -104,6 +104,15 @@ target_include_directories(gta_platform PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/com
 target_compile_options(gta_platform PRIVATE -fms-extensions -include "${CMAKE_CURRENT_SOURCE_DIR}/compat/msvc.h"
     -Wno-microsoft-anon-tag)
 target_link_libraries(gta_platform PUBLIC SDL3::SDL3)
+# The intro movies (platform/movie.cpp) are decoded with FFmpeg; without it the game skips them.
+find_package(PkgConfig QUIET)
+if(PkgConfig_FOUND)
+    pkg_check_modules(FFMPEG IMPORTED_TARGET libavformat libavcodec libswscale libswresample libavutil)
+endif()
+if(FFMPEG_FOUND)
+    target_compile_definitions(gta_platform PRIVATE GTA_PORT_FFMPEG)
+    target_link_libraries(gta_platform PUBLIC PkgConfig::FFMPEG)
+endif()
 
 # The game executable. Not built by default until it links: `ninja -C build/macos/cmake gta_sa` lists what is
 # still undefined.

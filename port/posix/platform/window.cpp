@@ -111,6 +111,7 @@ void PostQuitMessage(int code) {
     gQuitCode = code;
 }
 BOOL PeekMessageA(LPMSG msg, HWND, UINT, UINT, UINT remove) {
+    port::MovieTick();  // an intro movie draws its frames from here (movie.cpp)
     if (gQuitPosted) {
         *msg = MSG{};
         msg->message = WM_QUIT;

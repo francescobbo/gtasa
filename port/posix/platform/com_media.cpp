@@ -25,9 +25,11 @@ void CoUninitialize(void) {
     if (tComInits)
         tComInits--;
 }
-HRESULT CoCreateInstance(REFCLSID, LPUNKNOWN, DWORD, REFIID, LPVOID* out) {
+HRESULT CoCreateInstance(REFCLSID clsid, LPUNKNOWN, DWORD, REFIID iid, LPVOID* out) {
     if (out)
         *out = NULL;
+    if (out && port::MovieCreateGraph(clsid, iid, out))  // the DirectShow filter graph of the intro movies
+        return S_OK;
     return (HRESULT)0x80040154;  // REGDB_E_CLASSNOTREG
 }
 

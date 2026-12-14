@@ -36,6 +36,12 @@ void InputPost(HWND h, UINT msg, WPARAM w, LPARAM l);
 // a drive letter is dropped. The game folder is the working directory, as on Windows.
 std::string Path(const char* winPath);
 
+// movie.cpp: the intro movies. A DirectShow filter graph (CoCreateInstance(CLSID_FilterGraph)) played with FFmpeg;
+// MovieTick is called by the message loop and draws the frame that is due through MovieDrawHook (d3d/movie_draw.cpp).
+bool MovieCreateGraph(REFCLSID clsid, REFIID iid, void** out);
+void MovieTick();
+extern void (*MovieDrawHook)(const unsigned char* rgba, int w, int h);
+
 // errno -> Win32 error code, for SetLastError.
 DWORD ErrorFromErrno(int e);
 
