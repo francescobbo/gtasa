@@ -19,13 +19,13 @@
 void GxtStrcpy(const char* src, char* dst);        // (Font.cpp)
 void FontSetScale(float x, float y);               // (Font.cpp)
 void FontSetColor(CRGBA c);                 // (Font.cpp)
-void Font_736d30(unsigned char a);                 // (Font.cpp)
+void FontSetFontStyle(unsigned char a);                 // (Font.cpp)
 void Font_736d70(float a);                         // (Font.cpp)
 void Font_736d90(float a);                         // (Font.cpp)
-void Font_736db0(CRGBA c);                  // (Font.cpp)
-void Font_736e60(unsigned char edge);              // (Font.cpp)
-void Font_736e80(unsigned char a);                 // (Font.cpp)
-void Font_736ef0(unsigned char a);                 // (Font.cpp)
+void FontSetDropColor(CRGBA c);                  // (Font.cpp)
+void FontSetEdge(unsigned char edge);              // (Font.cpp)
+void FontSetProportional(unsigned char a);                 // (Font.cpp)
+void FontSetOrientation(unsigned char a);                 // (Font.cpp)
 void PrintString(float x, float y, const char* s); // (Font.cpp)
 
 int gTriggerA_d18880[16]; // 0xd18880 debug trigger display counters
@@ -46,14 +46,14 @@ static void PrintCounter_7782d0(int* counters, int i, const char* fmt, int n, fl
 // 0x7782d0
 void Func_7782d0() {
     FontSetColor(CRGBA(200, 200, 200, 0xff));
-    Font_736d30(1);
+    FontSetFontStyle(1);
     FontSetScale(0.5f, 0.8f);
-    Font_736e60(2);
-    Font_736db0(CRGBA(0, 0, 0, 0xff));
-    Font_736e80(1);
+    FontSetEdge(2);
+    FontSetDropColor(CRGBA(0, 0, 0, 0xff));
+    FontSetProportional(1);
     Font_736d70(640.0f);
     Font_736d90(0.0f);
-    Font_736ef0(1);
+    FontSetOrientation(1);
     unsigned y = 0x8c;
     for (int i = 0; y < 0x14c; i++, y += 0xc) {
         PrintCounter_7782d0(gTriggerA_d18880, i, "Trigger: %d", i, 30.0f, y);

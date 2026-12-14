@@ -72,3 +72,5 @@ public:
     char m_szCdErrorText[0x100];              // +0x2c: "CDERROR" text, converted
     CMissionTextOffsets m_MissionTextOffsets; // +0x12c
 };
+
+extern CText gText; // 0x949960

@@ -73,7 +73,7 @@ public:
     void Func_518960(unsigned int mode);                                     // 0x518960 gta-reversed SetZoomValueCamStringScript (the camera's first sub-camera target)
     void Fade(float time, short dir);                                         // 0x5172f0: start a screen fade (dir 1 = to clear)
     void GetScreenRect_517220(struct CRect* r);                               // 0x517220 the picture area (without the widescreen borders)
-    void DrawBorders_521770();                                                // 0x521770 the black widescreen borders
+    void DrawBorders();                                                // 0x521770 the black widescreen borders
     void ProcessFade();                                                       // 0x517d00: fade step
     void ProcessMusicFade();                                                       // 0x517e30: sound fade step
     __declspec(noinline) void RestoreWithJumpCut(char a, char b, char c);     // 0x518690  (from GangWars.cpp)

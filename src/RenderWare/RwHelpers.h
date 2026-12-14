@@ -12,6 +12,8 @@ RpAtomic* GetSkinHierarchyCB_761870(RpAtomic* atomic, void* data); // 0x761870
 extern BoneTableEntry gRec_d137b0[64];                             // 0xd137b0
 extern char gBuilt_d13bb0;                                         // 0xd13bb0
 
+void SetDefaultRenderStates(); // 0x7615a0 the 2D/3D render states every frame starts from (name from its use)
+
 // every material texture of the atomic's geometry to that filter mode
 bool Func_761be0(RpAtomic* atomic, int filter); // 0x761be0
 // the ambient light colours from the time cycle and the directional light (the caller at 0x53e9c0 passes the world: not read)

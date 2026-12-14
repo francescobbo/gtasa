@@ -102,7 +102,7 @@ extern char gClearColours[8];
 extern float gFov;
 char gFadeGreen; // 0xccef35 (fade colour g) name: Android CDraw::FadeGreen
 char gFadeBlue; // 0xccef36 (fade colour b) name: Android CDraw::FadeBlue
-extern char gCreditsGoing; // 0xcceee0
+#include "Credits.h"
 extern char gJustLoadedDontFadeInYet; // 0xca3c74
 extern char gStillToFadeOut; // 0xca3c75
 extern unsigned g_ca3c78_54e; // 0xca3c78
@@ -137,7 +137,6 @@ void Func_7782d0();                                    // 0x7782d0
 void Func_54e9a0();                                    // 0x54e9a0
 void Func_599b80();                                    // 0x599b80
 void FontRender();                                     // 0x737b80
-void Func_5c0870();                                    // 0x5c0870
 void Func_541b70();                                    // 0x541b70
 void Func_761290();                                    // 0x761290
 void ShowFrame(RwCamera* cam);                           // 0x637290: show raster
@@ -344,7 +343,7 @@ void Func_54e5d0() {
     Func_62d150();
     CPickups::RenderPickUpText();
     if (gCamera.m_WideScreenOn && !gMenu.m_bWidescreenOn)
-        gCamera.DrawBorders_521770();
+        gCamera.DrawBorders();
     CPlayerPed* ped = FindPlayerPed(-1);
     int weapon; // sic: no ped means the original reads an uninitialised local here
     if (ped)
@@ -479,8 +478,8 @@ void FrontendIdle() {
     Func_599b80();
     Func_6cc9a0(0);
     FontRender();
-    if (gCreditsGoing && !gMenu.InOptionsMenu)
-        Func_5c0870();
+    if (CCredits::bCreditsGoing && !gMenu.InOptionsMenu)
+        CCredits::RenderCredits();
     FontRender();
     Func_541b70();
     Func_761290();
@@ -583,11 +582,11 @@ void Idle(void* arg) {
     Func_599b80();
     Func_6cc9a0(0);
     FontRender();
-    if (gCreditsGoing) {
+    if (CCredits::bCreditsGoing) {
         if (!gMenu.InOptionsMenu)
-            Func_5c0870();
-        if (gCreditsGoing && !gMenu.InOptionsMenu)
-            Func_5c0870();
+            CCredits::RenderCredits();
+        if (CCredits::bCreditsGoing && !gMenu.InOptionsMenu)
+            CCredits::RenderCredits();
     }
     if (!gMenu.WantsToLoad && !gMenu.m_bStartGameLoading) {
         Func_541b70();

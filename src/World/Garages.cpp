@@ -285,9 +285,9 @@ extern unsigned gGarageMsgStart;                                                
 extern unsigned gGarageMsgEnd;                                                          // 0x9e3aac
 extern CText gText;                                                                     // 0x949960
 void FontSetScale(float w, float h);                                                    // 0x736c00
-void Font_736d80(float a);                                                              // 0x736d80
+void FontSetCentreSize(float a);                                                              // 0x736d80
 void FontSetColor(CRGBA c);                                                             // 0x736ca0
-void Font_736db0(CRGBA c);                                                              // 0x736db0
+void FontSetDropColor(CRGBA c);                                                              // 0x736db0
 void InsertNumbers(const char* s, int a, int b, int c, int d, int e, int f, char* out); // 0x6cb9c0
 void PrintString(float x, float y, const char* s);                                      // 0x738180
 
@@ -621,14 +621,14 @@ void PrintGarageMessages() {
     }
     CRGBA c;
     FontSetScale((float)((float)gScreenW / 640.0 * 0.5), (float)((float)gScreenH / 448.0 * 1.399999976158142));
-    Font_736e80(1);
-    Font_736e90(0, 0);
-    Font_736d80((float)((float)gScreenW - (float)gScreenW / 640.0 * 230.0));
-    Font_736ef0(0);
-    Font_736d30(2);
+    FontSetProportional(1);
+    FontSetBackground(0, 0);
+    FontSetCentreSize((float)((float)gScreenW - (float)gScreenW / 640.0 * 230.0));
+    FontSetOrientation(0);
+    FontSetFontStyle(2);
     FontSetColor(*gHudColours.GetRGBA(&c, 3));
-    Font_736e60(2);
-    Font_736db0(CRGBA(0, 0, 0, 0xff));
+    FontSetEdge(2);
+    FontSetDropColor(CRGBA(0, 0, 0, 0xff));
     // the original repeats the PrintString call (with its float arguments) in each branch
     if (gMsgNum2 >= 0) {
         const char* text = gText.Get(gMsg);

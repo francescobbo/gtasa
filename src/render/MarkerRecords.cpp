@@ -68,11 +68,11 @@ extern int gScreenH;
 extern float gTimeScale;
 extern char gStatNameBuf[356];
 void FontSetScale(float a, float b);
-void Font_736e90(unsigned char a, unsigned char b);
-void Font_736e80(unsigned char a);
-void Font_736ef0(unsigned char a);
+void FontSetBackground(unsigned char a, unsigned char b);
+void FontSetProportional(unsigned char a);
+void FontSetOrientation(unsigned char a);
 void FontSetColor(CRGBA c);
-void Font_736d30(unsigned char a);
+void FontSetFontStyle(unsigned char a);
 extern int gNumTempVerts;
 extern int gNumTempIndices;
 void Func_551d80();
@@ -405,11 +405,11 @@ extern int gScreenH;                     // 0xca3db4
 extern float gTimeScale;                 // 0xc0fd58
 extern char gStatNameBuf[356];                  // 0xbfe9b0
 void FontSetScale(float a, float b);                         // 0x736c00 (font scale)
-void Font_736e90(unsigned char a, unsigned char b);          // 0x736e90
-void Font_736e80(unsigned char a);                           // 0x736e80
-void Font_736ef0(unsigned char a);                           // 0x736ef0
+void FontSetBackground(unsigned char a, unsigned char b);          // 0x736e90
+void FontSetProportional(unsigned char a);                           // 0x736e80
+void FontSetOrientation(unsigned char a);                           // 0x736ef0
 void FontSetColor(CRGBA c);                              // 0x736ca0 (font colour)
-void Font_736d30(unsigned char a);                           // 0x736d30
+void FontSetFontStyle(unsigned char a);                           // 0x736d30
 // registers / refreshes the moving marker id (types 3 / 5 / 7 become 6 / 8 within 2 of the player): its own
 // slot, else a free one, else the farthest one farther than this; 0 when none
 // 0x74f0c0

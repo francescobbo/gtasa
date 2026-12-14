@@ -7691,7 +7691,7 @@ void Func_57fa60(float x1, float y1, float z1, float x2, float y2, float z2); //
 void Func_570940(unsigned short a, int b);                                    // 0x570940
 void Func_7321e0();                                                           // 0x7321e0
 void Func_7321d0();                                                           // 0x7321d0
-extern char gCreditsGoing;                                                         // 0xcceee0
+#include "Credits.h"
 // 0x48ee20
 char CRunningScript::ProcessCommands1000To1099(int command) {
     switch (command) {
@@ -7815,7 +7815,7 @@ char CRunningScript::ProcessCommands1000To1099(int command) {
             Func_7321d0();
             return 0;
         case 0x436: // byte 0xcceee0 == 0
-            UpdateCompareFlag(gCreditsGoing == 0);
+            UpdateCompareFlag(CCredits::bCreditsGoing == 0);
             return 0;
         case 0x448: { // ped (handle) in the vehicle (+0x58c) and its simplest task is type 0x2c5 or 0x3fe
             CollectParameters(2);

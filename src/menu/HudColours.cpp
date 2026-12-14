@@ -284,18 +284,18 @@ void Func_764920(int a);       // 0x764920
 void Func_7646e0(int a);       // 0x7646e0
 extern int gLastCountedPage;
 extern unsigned char gLastPageEntryCount;
-void Font_736e90(unsigned char a, unsigned char b); // 0x736e90
-void Font_736e80(unsigned char a);                  // 0x736e80
-void Font_736ef0(unsigned char a);                  // 0x736ef0: alignment
+void FontSetBackground(unsigned char a, unsigned char b); // 0x736e90
+void FontSetProportional(unsigned char a);                  // 0x736e80
+void FontSetOrientation(unsigned char a);                  // 0x736ef0: alignment
 void Font_736d70(float a);                          // 0x736d70: wrap x
 void Font_736d90(float a);                          // 0x736d90
-void Font_736d80(float a);                          // 0x736d80
-void Font_736d30(unsigned char a);                  // 0x736d30: font style
+void FontSetCentreSize(float a);                          // 0x736d80
+void FontSetFontStyle(unsigned char a);                  // 0x736d30: font style
 void FontSetScale(float x, float y);                // 0x736c00: scale
 void Func_736c20(float x, float y);                 // 0x736c20: scale (language adjusted)
-void Font_736e60(unsigned char a);                  // 0x736e60: edge
+void FontSetEdge(unsigned char a);                  // 0x736e60: edge
 void FontSetColor(CRGBA c);                  // 0x736ca0: colour
-void Font_736db0(CRGBA c);                   // 0x736db0: drop colour
+void FontSetDropColor(CRGBA c);                   // 0x736db0: drop colour
 void PrintString(float x, float y, const char* s);  // 0x738180
 void Func_736e40(unsigned char a);                                                            // 0x736e40
 short GetNumberLines_738050(float x, float y, const char* s);                                 // 0x738050
@@ -493,7 +493,7 @@ extern int gVehNameFade;                // 0xc3557c (0..1000)
 extern int gVehNameTime;                // 0xc35580: time shown (ms)
 extern float gTimeStep;                // 0xc0fd50
 float Func_594c20(unsigned char player, float y, char a); // 0x594c20
-void FontSetBackground(unsigned char a);                                                            // 0x736ee0
+void FontSetJustify(unsigned char a);                                                            // 0x736ee0
 void Func_736eb0(CRGBA c);                                                             // 0x736eb0: background colour
 void Func_736e40(unsigned char a);                                                            // 0x736e40: drop shadow
 void DrawScriptSprites(char beforeFade);                                                      // 0x469980 (script rectangles / sprites of this pass)
@@ -519,16 +519,16 @@ extern float g_c354dc_599; // 0xc354dc (text alpha)
 extern float gTimeStep;    // 0xc0fd50
 extern char gDrawOddJobTitleBeforeFade;                  // 0xabb8f6 (which pass draws the style 3 text)
 static __forceinline void BigMsgFont_599(float sx, float sy, float wrap, unsigned char style, unsigned char colour) {
-    Font_736e90(0, 0);
-    FontSetBackground(0);
+    FontSetBackground(0, 0);
+    FontSetJustify(0);
     Func_736c20((float)(SW / 640.0 * sx), (float)(SH / 448.0 * sy));
-    Font_736ef0(0);
-    Font_736e80(1);
-    Font_736d80((float)(SW / 640.0 * wrap));
-    Font_736d30(style);
-    Font_736e60(2);
+    FontSetOrientation(0);
+    FontSetProportional(1);
+    FontSetCentreSize((float)(SW / 640.0 * wrap));
+    FontSetFontStyle(style);
+    FontSetEdge(2);
     CRGBA c(0, 0, 0, 0xff);
-    Font_736db0(c);
+    FontSetDropColor(c);
     FontSetColor(*gHudColours.GetRGBA(&c, colour));
 }
 extern float g_c354f4_599; // 0xc354f4 (slide position)

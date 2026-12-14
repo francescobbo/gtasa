@@ -637,15 +637,15 @@ char* CAERadioTrackManager::GetRadioStationName(char station) {
     return 0;
 }
 
-void Font_736d30(unsigned char a);                  // 0x736d30
-void FontSetBackground(unsigned char a);            // 0x736ee0
-void Font_736e90(unsigned char a, unsigned char b); // 0x736e90
+void FontSetFontStyle(unsigned char a);                  // 0x736d30
+void FontSetJustify(unsigned char a);            // 0x736ee0
+void FontSetBackground(unsigned char a, unsigned char b); // 0x736e90
 void FontSetScale(float x, float y);                // 0x736c00
-void Font_736e80(unsigned char a);                  // 0x736e80
-void Font_736ef0(unsigned char a);                  // 0x736ef0
+void FontSetProportional(unsigned char a);                  // 0x736e80
+void FontSetOrientation(unsigned char a);                  // 0x736ef0
 void Font_736d90(float a);                          // 0x736d90
-void Font_736e60(unsigned char a);                  // 0x736e60
-void Font_736db0(CRGBA c);                   // 0x736db0
+void FontSetEdge(unsigned char a);                  // 0x736e60
+void FontSetDropColor(CRGBA c);                   // 0x736db0
 void FontSetColor(CRGBA c);                  // 0x736ca0
 void PrintString(float x, float y, const char* s);  // 0x738180
 void FontRender();                                  // 0x737b80
@@ -670,15 +670,15 @@ void CAERadioTrackManager::DisplayRadioStationName() {
     else if (st >= 0xe)
         st -= 0xd;
     char* name = GetRadioStationName((char)st);
-    Font_736d30(2);
-    FontSetBackground(0);
-    Font_736e90(0, 0);
+    FontSetFontStyle(2);
+    FontSetJustify(0);
+    FontSetBackground(0, 0);
     FontSetScale((float)(gScreenW / 640.0 * (double)0.4f), (float)(gScreenH / 448.0 * (double)0.6f));
-    Font_736e80(1);
-    Font_736ef0(0);
+    FontSetProportional(1);
+    FontSetOrientation(0);
     Font_736d90(0.0f);
-    Font_736e60(1);
-    Font_736db0(CRGBA(0, 0, 0, 0xff));
+    FontSetEdge(1);
+    FontSetDropColor(CRGBA(0, 0, 0, 0xff));
     {
         unsigned int h; // CRGBA without a constructor call: GetRGBA fills it
         if (!m_StationsListed && !m_StationsListDown)

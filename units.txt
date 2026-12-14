@@ -276,7 +276,7 @@
 005bb500 005bb5d7      2  class CProjectile  CProjectile [src/Entity/Object/Projectile.cpp]
 005bb5d7 005bfb00     59  wip   Clothes [src/Entity/Ped/Clothes.cpp]  (42 annotated; unproven: one clothes object by address run); slice3 bring-up (mostly behavioural)
 005bfb00 005c0660     28  class COctTree  COctTree,COctTreeBase [src/Core/OctTree.cpp]  (11 annotated); slice3 bring-up (mostly behavioural); includes COctTreeBase::Func_5c04e0 and ReduceBranches (0x5c04e0, 0x5c05c0) moved from the cutscene unit
-005c0660 005c9ba0      3  wip   Credits [src/menu/Credits.cpp]  three credit-line functions, floating between objmap blocks (unproven, named by content)
+005c0660 005c9ba0      3  done  CCredits [src/menu/Credits.cpp]  the end credits: PrintCreditText, PrintCreditSpace, RenderCredits (names from the Android build's CCredits); floating between objmap blocks (boundary unproven)
 005c9ba0 005cca20     44  wip   Cutscene [src/Scripts/Cutscene.cpp]  (30 annotated); slice3 bring-up (mostly behavioural): cutscene load/update/start/end
 005cca20 005cd0de      7  class CCutsceneObject  CCutsceneObject [src/Entity/Object/CutsceneObject.cpp]  (7 annotated); slice3 bring-up (mostly behavioural): CCutsceneObject
 005cd0de 005cd100      1  ?     BoxOwner [src/Collision/BoxOwner.cpp]  (0 annotated; fragment, named by its class) objmap: part of the CCutsceneObject object (0x5cca20-0x5cd100); trace: 0 hit, not ours

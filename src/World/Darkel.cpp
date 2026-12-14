@@ -48,7 +48,7 @@ void PrintBig(const char* text, unsigned time, unsigned short style); // 0x6ccc9
 void FontSetScale(float w, float h);                         // 0x736c00
 void Font_736d90(float a);                                   // 0x736d90
 void Font_736d70(float a);                                   // 0x736d70
-void Font_736db0(CRGBA c);                            // 0x736db0 drop colour
+void FontSetDropColor(CRGBA c);                            // 0x736db0 drop colour
 void FontSetColor(CRGBA c);                           // 0x736ca0
 float Func_594c20(unsigned char player, float y, char rows); // 0x594c20
 // the rampage messages: the brief, the time left (blinking in the last 4 s) and the kills left
@@ -72,15 +72,15 @@ void CDarkel::DrawMessages() {
             if (show && CDarkel::pStartMessage)
                 PrintBig(CDarkel::pStartMessage, 3000, 0);
         draw:
-            Font_736e80(1);
-            Font_736e90(0, 0);
+            FontSetProportional(1);
+            FontSetBackground(0, 0);
             FontSetScale((float)((float)gScreenW / 640.0 * 0.5), (float)((float)gScreenH / 448.0));
-            Font_736ef0(2);
+            FontSetOrientation(2);
             Font_736d90(0.0f);
-            Font_736d30(2);
+            FontSetFontStyle(2);
             Font_736d70((float)(640.0 * ((float)gScreenW / 640.0)));
-            Font_736e60(2);
-            Font_736db0(CRGBA(0, 0, 0, 0xff));
+            FontSetEdge(2);
+            FontSetDropColor(CRGBA(0, 0, 0, 0xff));
             CRGBA c; // no constructor call in the original: the colour is only passed by address
             FontSetColor(*gHudColours.GetRGBA(&c, 4));
             float y1 = Func_594c20(1, Func_594c20(gPlayerIndex, (float)((float)gScreenH / 448.0 * 148.0), 0xc), 0xc);

@@ -210,7 +210,7 @@ bool CPickup::PickUpShouldBeInvisible() {
 extern char gStatNameBuf[356];                                                                                       // 0xbfe9b0
 void InsertNumbers(const char* s, int n0, int n1, int n2, int n3, int n4, int n5, char* out); // 0x6cb9c0
 void FontSetScale(float w, float h);                                                                          // 0x736c00
-void Font_736d80(float a);                                                                                    // 0x736d80
+void FontSetCentreSize(float a);                                                                                    // 0x736d80
 void FontSetColor(CRGBA c);                                                                            // 0x736ca0
 // draws and clears the queued pickup texts ("$value" for money)
 // 0x4593a0
@@ -235,8 +235,8 @@ void CPickups::RenderPickUpText() {
             s = (unsigned short*)gGxtBuf;
         }
         {
-            Font_736e80(1);
-            Font_736e90(0, 0);
+            FontSetProportional(1);
+            FontSetBackground(0, 0);
             float lim = (float)(gScreenW / 640);
             float h = t->Height / 30.0;
             if (lim < h)
@@ -245,10 +245,10 @@ void CPickups::RenderPickUpText() {
             if (lim < w)
                 w = lim;
             FontSetScale(w, h);
-            Font_736ef0(0);
-            Font_736d80((float)gScreenW);
+            FontSetOrientation(0);
+            FontSetCentreSize((float)gScreenW);
             FontSetColor(CRGBA(t->r, t->g, t->b, t->a));
-            Font_736d30(3);
+            FontSetFontStyle(3);
             PrintString(t->x, t->y, (const char*)s);
         }
         n = ms_NumMessages;

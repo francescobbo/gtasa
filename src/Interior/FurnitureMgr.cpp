@@ -180,14 +180,14 @@ void FontSetScale(float a, float b);      // 0x736c00
 void Func_736c70(float a, float b);       // 0x736c70
 void Func_736c90(float a);                // 0x736c90
 void FontSetColor(CRGBA c);        // 0x736ca0
-void Font_736ef0(unsigned char a); // 0x736ef0
-void FontSetBackground(unsigned char a); // 0x736ee0
+void FontSetOrientation(unsigned char a); // 0x736ef0
+void FontSetJustify(unsigned char a); // 0x736ee0
 void Font_736d70(float a);                // 0x736d70
-void Font_736d80(float a);                // 0x736d80
-void Font_736e90(unsigned char a, unsigned char b); // 0x736e90
+void FontSetCentreSize(float a);                // 0x736d80
+void FontSetBackground(unsigned char a, unsigned char b); // 0x736e90
 void Func_736eb0(CRGBA c);         // 0x736eb0
-void Font_736e80(unsigned char a); // 0x736e80
-void Font_736d30(unsigned char a); // 0x736d30
+void FontSetProportional(unsigned char a); // 0x736e80
+void FontSetFontStyle(unsigned char a); // 0x736d30
 void Font_736d90(float a);                // 0x736d90
 void Func_736da0(float a);                // 0x736da0
 void Func_736e40(unsigned char a); // 0x736e40

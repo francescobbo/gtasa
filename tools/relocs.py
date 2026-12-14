@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Check relocation targets of matched functions against gta-sa.exe (read-only).
 
-Usage: relocs.py [<addr>] [-v]
+Usage: relocs.py [<addr>] [--file <src>] [-v]
   <addr>  check one function (it must match), -v also lists verified relocations
+  --file  check every matched function of one source file
+  With either, only that unit is compiled (fast): callees and globals in other units are then
+  resolved from their `// 0x` declaration comments only, so a few more may read UNKNOWN than in a full run.
 
 match.py masks relocated bytes, so a function calling the wrong callee or touching the
 wrong global still MATCHes. For every relocation inside a matched function this resolves
@@ -426,10 +429,25 @@ class Checker:
 
 
 def main():
-    args = [a for a in sys.argv[1:] if a != "-v"]
+    argv = sys.argv[1:]
+    only_file = None
+    if "--file" in argv:
+        i = argv.index("--file")
+        only_file = os.path.abspath(argv[i + 1])
+        del argv[i:i + 2]
+    args = [a for a in argv if a != "-v"]
     verbose = "-v" in sys.argv
     exe = Exe(match.EXE)
     found = sorted(match.annotations())
+    if only_file:
+        found = [x for x in found if os.path.abspath(x[1]) == only_file]
+        if not found:
+            sys.exit(f"{only_file}: no annotated functions")
+    elif args:  # one function: compile only its unit
+        a = int(args[0], 16)
+        found = [x for x in found if x[1] in {y[1] for y in found if y[0] == a}]
+        if not found:
+            sys.exit(f"{a:#x}: no annotated function")
     # every unit, in parallel (a compile is mostly Wine process start; MATCH_JOBS=1 = serial)
     srcs = sorted({x[1] for x in found})
     jobs = int(os.environ.get("MATCH_JOBS", os.cpu_count() or 1))

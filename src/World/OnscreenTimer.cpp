@@ -104,9 +104,9 @@ extern unsigned gGarageMsgStart;                                                
 extern unsigned gGarageMsgEnd;                                                          // 0x9e3aac
 extern CText gText;                                                                     // 0x949960
 void FontSetScale(float w, float h);                                                    // 0x736c00
-void Font_736d80(float a);                                                              // 0x736d80
+void FontSetCentreSize(float a);                                                              // 0x736d80
 void FontSetColor(CRGBA c);                                                             // 0x736ca0
-void Font_736db0(CRGBA c);                                                              // 0x736db0
+void FontSetDropColor(CRGBA c);                                                              // 0x736db0
 void InsertNumbers(const char* s, int a, int b, int c, int d, int e, int f, char* out); // 0x6cb9c0
 void PrintString(float x, float y, const char* s);                                      // 0x738180
 

@@ -1,5 +1,6 @@
 #pragma once
 #include "DataGlobals.h"
+#include "Screen.h"
 // Shared declarations used by audio. Game and SDK objects retain their external ownership;
 // speech state storage is defined in AEPedSpeechAudioEntity.cpp. Scalar signed views stay explicit at use sites.
 #include <windows.h>
@@ -41,8 +42,6 @@ extern char gWorkDir[128];                       // 0xbfed40
 extern CSurfaceInfos gSurfaceInfos;              // 0xc0c750
 extern float gTimeScale;                         // 0xc0fd58
 extern unsigned char gPlayerIndex;               // 0xc100bc
-extern int gScreenW;                             // 0xca3db0
-extern int gScreenH;                             // 0xca3db4
 extern unsigned gLightningFlashLength;           // 0xd0d018
 extern float gWind_d0d03c;                       // 0xd0d03c
 extern float gSandstorm;                           // 0xd0d044

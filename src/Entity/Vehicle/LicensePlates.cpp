@@ -107,7 +107,7 @@ extern float gSunGlare;
 extern float gRain;
 bool IsPlayerInSpecialArea();
 unsigned char Func_41cae0();
-extern char gCreditsGoing;
+#include "Credits.h"
 extern RwTexture* gPlateCharset;
 extern RwTexture* gPlateBack1;
 extern void* gPlateCharsetPixels;
@@ -304,12 +304,12 @@ void* gPlateMaterial_ccef04; // 0xccef04
 unsigned char gPlateType_ccef08; // 0xccef08
 
 // 0x7321d0
-void Func_7321d0() { gCreditsGoing = 0; }
+void Func_7321d0() { CCredits::bCreditsGoing = 0; }
 
 // 0x7321e0
 void Func_7321e0() {
-    gCreditsGoing = 1;
-    g_00cceedc = gTimeMs;
+    CCredits::bCreditsGoing = 1;
+    CCredits::CreditsStartTime = gTimeMs;
 }
 
 // number plate textures from the "vehicle" dictionary; the charset raster stays locked for reading

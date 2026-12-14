@@ -108,7 +108,7 @@ extern float gWetRoads;
 extern float gRain;
 bool IsPlayerInSpecialArea();
 unsigned char Func_41cae0();
-extern char gCreditsGoing;
+#include "Credits.h"
 extern RwTexture* gPlateCharset;
 extern RwTexture* gPlateBack1;
 extern void* gPlateCharsetPixels;
@@ -285,8 +285,8 @@ extern tUserList gScriptedUserLists[64];
 
 // Ownership inferred from monotone .bss order between surrounding globals.
 unsigned char g_ccdfc8; // 0xccdfc8
-int g_00cceedc; // 0xcceedc
-char gCreditsGoing; // 0xcceee0 name: Android CCredits::bCreditsGoing (script opcodes 0x434-0x436)
+unsigned CCredits::CreditsStartTime; // 0xcceedc
+bool CCredits::bCreditsGoing; // 0xcceee0 name: Android CCredits::bCreditsGoing (script opcodes 0x434-0x436)
 RwTexture* gRoadSignFont; // 0xccef0c "roadsignfont" texture (particle txd); Android CCustomRoadsignMgr::pCharsetTex
 void* gRoadSignFontPixels; // 0xccef10 its raster, locked for reading; Android CustomRoadsignMgr.cpp pLockedCharsetRaster
 RwTexture* gPlateCharset; // 0xcceee4 Android CCustomCarPlateMgr::pCharsetTex
@@ -1336,7 +1336,6 @@ void CEntity::ProcessLightsForEntity() {
     }
 }
 
-extern char gCreditsGoing; // 0xcceee0
 // 0x89ca30 target: ??__Eg_cca0b4@@YAXXZ
 // the object is not identifiable: its dtor is empty
 // 0x89ca50 target: ??__EgStatic_89ca50@@YAXXZ

@@ -307,7 +307,7 @@ extern unsigned char gbFirstPersonRunThisFrame;                                 
 CAnimBlendAssociation* RpAnimBlendClumpGetMainAssociation(RwObject* clump, CAnimBlendAssociation** second, float* blend); // 0x4e0820
 CAnimBlendAssociation* RpAnimBlendClumpGetMainPartialAssociation(RwObject* clump);                                        // 0x4e08b0
 void FontSetScale(float w, float h);                                                                                      // 0x736c00
-void Font_736d80(float a);                                                                                                // 0x736d80
+void FontSetCentreSize(float a);                                                                                                // 0x736d80
 void FontSetColor(CRGBA c);                                                                                               // 0x736ca0
 void PrintString(float x, float y, const char* s);                                                                        // 0x738180
 extern CText gText;                                                                                                       // 0x949960

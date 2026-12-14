@@ -107,7 +107,7 @@ extern float gSunGlare;
 extern float gRain;
 bool IsPlayerInSpecialArea();
 unsigned char Func_41cae0();
-extern char gCreditsGoing;
+#include "Credits.h"
 extern RwTexture* gPlateCharset;
 extern RwTexture* gPlateBack1;
 extern void* gPlateCharsetPixels;

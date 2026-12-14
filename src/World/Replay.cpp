@@ -73,7 +73,7 @@ extern unsigned char gbFirstPersonRunThisFrame;                           // 0xb
 CAnimBlendAssociation* RpAnimBlendClumpGetMainAssociation(RwObject* clump, CAnimBlendAssociation** second, float* blend); // 0x4e0820
 CAnimBlendAssociation* RpAnimBlendClumpGetMainPartialAssociation(RwObject* clump);                                        // 0x4e08b0
 void FontSetScale(float w, float h);                         // 0x736c00
-void Font_736d80(float a);                                   // 0x736d80
+void FontSetCentreSize(float a);                                   // 0x736d80
 void FontSetColor(CRGBA c);                           // 0x736ca0
 void PrintString(float x, float y, const char* s);           // 0x738180
 extern CText gText; // 0x949960
@@ -698,12 +698,12 @@ void DisplayReplayText() {
     if (!(gBlinkCounter & 0x20))
         return;
     FontSetScale((float)((float)gScreenW / 640.0 * 1.5), (float)((float)gScreenH / 448.0 * 1.5));
-    Font_736ef0(1);
-    Font_736e90(0, 0);
-    Font_736d80((float)(gScreenW - 20));
-    Font_736e80(1);
+    FontSetOrientation(1);
+    FontSetBackground(0, 0);
+    FontSetCentreSize((float)(gScreenW - 20));
+    FontSetProportional(1);
     FontSetColor(CRGBA(0xff, 0xff, 200, 200));
-    Font_736d30(1);
+    FontSetFontStyle(1);
     if (gReplayMode == 1)
         PrintString((float)(gScreenW / 10), (float)(gScreenH / 15), gText.Get("REPLAY"));
 }

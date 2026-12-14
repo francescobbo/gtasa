@@ -68,11 +68,11 @@ extern int gScreenH;
 extern float gTimeScale;
 extern char gStatNameBuf[356];
 void FontSetScale(float a, float b);
-void Font_736e90(unsigned char a, unsigned char b);
-void Font_736e80(unsigned char a);
-void Font_736ef0(unsigned char a);
+void FontSetBackground(unsigned char a, unsigned char b);
+void FontSetProportional(unsigned char a);
+void FontSetOrientation(unsigned char a);
 void FontSetColor(CRGBA c);
-void Font_736d30(unsigned char a);
+void FontSetFontStyle(unsigned char a);
 extern int gNumTempVerts;
 extern int gNumTempIndices;
 void Func_551d80();
@@ -404,11 +404,11 @@ void Func_74f530(CMatrix* m, float px, float py, float pz, float qx, float qy, f
 void RenderScreenEffects() {
     if (gVideoCam) {
         FontSetScale((float)(gScreenW / 640.0 * 1.5), (float)(gScreenH / 448.0 * 1.5));
-        Font_736e90(0, 0);
-        Font_736e80(1);
-        Font_736ef0(1);
+        FontSetBackground(0, 0);
+        FontSetProportional(1);
+        FontSetOrientation(1);
         FontSetColor(CRGBA(0, 0xff, 0, 200));
-        Font_736d30(1);
+        FontSetFontStyle(1);
         sprintf(gStatNameBuf, "%d", gFrameCounter & 0x3f);
         GxtStrcpy(gStatNameBuf, gGxtBuf);
         PrintString((float)(gScreenW * 8 / 10), (float)(gScreenH * 8 / 10), gGxtBuf);
@@ -416,11 +416,11 @@ void RenderScreenEffects() {
     }
     if (gLiftCam) {
         FontSetScale((float)(gScreenW / 640.0 * 1.5), (float)(gScreenH / 448.0 * 1.5));
-        Font_736e90(0, 0);
-        Font_736ef0(1);
-        Font_736e80(1);
+        FontSetBackground(0, 0);
+        FontSetOrientation(1);
+        FontSetProportional(1);
         FontSetColor(CRGBA(100, 100, 100, 200));
-        Font_736d30(1);
+        FontSetFontStyle(1);
         ScanLines_74d(100, 100, 100, 0x3c);
         for (int n = 200; n != 0; n--) {
             int x = rand() % gScreenW;

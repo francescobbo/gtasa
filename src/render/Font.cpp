@@ -109,19 +109,19 @@ void Func_736c20(float x, float y);
 void Func_736c70(float a, float b);
 void Func_736c90(float a);
 void FontSetColor(CRGBA c);
-void Font_736d30(unsigned char a);
+void FontSetFontStyle(unsigned char a);
 void Font_736d70(float a);
-void Font_736d80(float a);
+void FontSetCentreSize(float a);
 void Font_736d90(float a);
 void Func_736da0(float a);
-void Font_736db0(CRGBA c);
+void FontSetDropColor(CRGBA c);
 void Func_736e40(unsigned char a);
-void Font_736e60(unsigned char edge);
-void Font_736e80(unsigned char a);
-void Font_736e90(unsigned char a, unsigned char b);
+void FontSetEdge(unsigned char edge);
+void FontSetProportional(unsigned char a);
+void FontSetBackground(unsigned char a, unsigned char b);
 void Func_736eb0(CRGBA c);
-void FontSetBackground(unsigned char a);
-void Font_736ef0(unsigned char a);
+void FontSetJustify(unsigned char a);
+void FontSetOrientation(unsigned char a);
 unsigned char Func_736f30(unsigned char c);
 float ScriptTextCharWidth(unsigned char c);
 float FontCharWidth(unsigned char c);
@@ -618,7 +618,7 @@ void FontSetColor(CRGBA c) {
 }
 
 // 0x736d30
-void Font_736d30(unsigned char a) {
+void FontSetFontStyle(unsigned char a) {
     switch (a) {
         case 2:
             gFontDetails.style = 0;
@@ -638,7 +638,7 @@ void Font_736d30(unsigned char a) {
 void Font_736d70(float a) { gFontDetails.wrapX = a; }
 
 // 0x736d80
-void Font_736d80(float a) { gFontDetails.centreSize = a; }
+void FontSetCentreSize(float a) { gFontDetails.centreSize = a; }
 
 // 0x736d90
 void Font_736d90(float a) { gFontDetails.rightWrap = a; }
@@ -648,7 +648,7 @@ void Func_736da0(float a) { gFontDetails.alphaScale = a; }
 
 // drop shadow colour; its alpha follows the font alpha scale (of the font colour's alpha)
 // 0x736db0
-void Font_736db0(CRGBA c) {
+void FontSetDropColor(CRGBA c) {
     gFontDetails.dropColor[0] = c.r;
     gFontDetails.dropColor[1] = c.g;
     gFontDetails.dropColor[2] = c.b;
@@ -667,17 +667,17 @@ void Func_736e40(unsigned char a) {
 }
 
 // 0x736e60
-void Font_736e60(unsigned char edge) {
+void FontSetEdge(unsigned char edge) {
     gFontDetails.shadow = 0;
     gFontDetails.edge[0] = edge;
     gFontDetails.edge[1] = edge;
 }
 
 // 0x736e80
-void Font_736e80(unsigned char a) { gFontDetails.field_1d = a; }
+void FontSetProportional(unsigned char a) { gFontDetails.field_1d = a; }
 
 // 0x736e90
-void Font_736e90(unsigned char a, unsigned char b) {
+void FontSetBackground(unsigned char a, unsigned char b) {
     gFontDetails.field_1b = a;
     gFontDetails.field_1c = b;
 }
@@ -690,12 +690,13 @@ void Func_736eb0(CRGBA c) {
     gFontDetails.backgroundColor[3] = c.a;
 }
 
+// justify: MenuPages passes the menu row's Justify
 // 0x736ee0
-void FontSetBackground(unsigned char a) { gFontDetails.field_18 = a; }
+void FontSetJustify(unsigned char a) { gFontDetails.field_18 = a; }
 
 // 0..2 -> (1,0) (0,0) (0,1) at 0xcd2051.
 // 0x736ef0
-void Font_736ef0(unsigned char a) {
+void FontSetOrientation(unsigned char a) {
     switch (a) {
         case 0:
             gFontDetails.centre = 1;

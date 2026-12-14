@@ -106,7 +106,6 @@ extern int gNumBirds; // 0xcc9edc
 extern void* gCloudTex; // 0xcca0a8
 extern void* gCloudHighTex; // 0xccb5e8
 extern unsigned char g_ccdfc8; // 0xccdfc8
-extern int g_00cceedc; // 0xcceedc
 extern float gFarClip; // 0xccef28
 extern char gFadeRed; // 0xccef34
 extern unsigned char gFadeValue; // 0xccef37

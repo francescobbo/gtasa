@@ -285,18 +285,18 @@ void Func_764920(int a);       // 0x764920
 void Func_7646e0(int a);       // 0x7646e0
 extern int gLastCountedPage;
 extern unsigned char gLastPageEntryCount;
-void Font_736e90(unsigned char a, unsigned char b); // 0x736e90
-void Font_736e80(unsigned char a);                  // 0x736e80
-void Font_736ef0(unsigned char a);                  // 0x736ef0: alignment
+void FontSetBackground(unsigned char a, unsigned char b); // 0x736e90
+void FontSetProportional(unsigned char a);                  // 0x736e80
+void FontSetOrientation(unsigned char a);                  // 0x736ef0: alignment
 void Font_736d70(float a);                          // 0x736d70: wrap x
 void Font_736d90(float a);                          // 0x736d90
-void Font_736d80(float a);                          // 0x736d80
-void Font_736d30(unsigned char a);                  // 0x736d30: font style
+void FontSetCentreSize(float a);                          // 0x736d80
+void FontSetFontStyle(unsigned char a);                  // 0x736d30: font style
 void FontSetScale(float x, float y);                // 0x736c00: scale
 void Func_736c20(float x, float y);                 // 0x736c20: scale (language adjusted)
-void Font_736e60(unsigned char a);                  // 0x736e60: edge
+void FontSetEdge(unsigned char a);                  // 0x736e60: edge
 void FontSetColor(CRGBA c);                  // 0x736ca0: colour
-void Font_736db0(CRGBA c);                   // 0x736db0: drop colour
+void FontSetDropColor(CRGBA c);                   // 0x736db0: drop colour
 void PrintString(float x, float y, const char* s);  // 0x738180
 void Func_736e40(unsigned char a);                                                            // 0x736e40
 short GetNumberLines_738050(float x, float y, const char* s);                                 // 0x738050
@@ -494,7 +494,7 @@ extern int gVehNameFade;                // 0xc3557c (0..1000)
 extern int gVehNameTime;                // 0xc35580: time shown (ms)
 extern float gTimeStep;                // 0xc0fd50
 float Func_594c20(unsigned char player, float y, char a); // 0x594c20
-void FontSetBackground(unsigned char a);                                                            // 0x736ee0
+void FontSetJustify(unsigned char a);                                                            // 0x736ee0
 void Func_736eb0(CRGBA c);                                                             // 0x736eb0: background colour
 void Func_736e40(unsigned char a);                                                            // 0x736e40: drop shadow
 void DrawScriptSprites(char beforeFade);                                                      // 0x469980 (script rectangles / sprites of this pass)
@@ -520,16 +520,16 @@ float g_c354dc_599; // 0xc354dc (text alpha)
 extern float gTimeStep;    // 0xc0fd50
 extern char gDrawOddJobTitleBeforeFade;                  // 0xabb8f6 (which pass draws the style 3 text)
 static __forceinline void BigMsgFont_599(float sx, float sy, float wrap, unsigned char style, unsigned char colour) {
-    Font_736e90(0, 0);
-    FontSetBackground(0);
+    FontSetBackground(0, 0);
+    FontSetJustify(0);
     Func_736c20((float)(SW / 640.0 * sx), (float)(SH / 448.0 * sy));
-    Font_736ef0(0);
-    Font_736e80(1);
-    Font_736d80((float)(SW / 640.0 * wrap));
-    Font_736d30(style);
-    Font_736e60(2);
+    FontSetOrientation(0);
+    FontSetProportional(1);
+    FontSetCentreSize((float)(SW / 640.0 * wrap));
+    FontSetFontStyle(style);
+    FontSetEdge(2);
     CRGBA c(0, 0, 0, 0xff);
-    Font_736db0(c);
+    FontSetDropColor(c);
     FontSetColor(*gHudColours.GetRGBA(&c, colour));
 }
 float g_c354f4_599; // 0xc354f4 (slide position)
@@ -950,15 +950,15 @@ draw:
         return;
     }
     gZoneNameTimer += Func_41cbe0();
-    Font_736e80(1);
-    Font_736e90(0, 0);
+    FontSetProportional(1);
+    FontSetBackground(0, 0);
     Func_736c20((float)SW / (float)640.0 * (float)1.2, (float)gScreenH / (float)448.0 * (float)1.9);
-    Font_736e60(2);
-    Font_736ef0(2);
+    FontSetEdge(2);
+    FontSetOrientation(2);
     Font_736d90((float)SW / (float)640.0 * (float)180.0);
     int a = (int)alpha;
-    Font_736db0(CRGBA(0, 0, 0, (unsigned char)a));
-    Font_736d30(0);
+    FontSetDropColor(CRGBA(0, 0, 0, (unsigned char)a));
+    FontSetFontStyle(0);
     CRGBA c;
     if (!gGangWarsActive || !gCurrentZoneInfo || !gCurrentZoneInfo->ZoneColor[0] || !gCurrentZoneInfo->ZoneColor[1] || !gCurrentZoneInfo->ZoneColor[2])
         c = *gHudColours.GetRGB(&c, 3, (unsigned char)a);
@@ -1043,17 +1043,17 @@ void Func_597240() {
     if (gHudMessage[0])
         return;
     gVehNameTime += (int)(__int64)(gTimeStep / 50.0 * 1000.0);
-    Font_736e80(1);
-    Font_736e90(0, 0);
+    FontSetProportional(1);
+    FontSetBackground(0, 0);
     Func_736c20((float)(SW / 640.0), (float)(gScreenH / 448.0 * 1.5));
-    Font_736ef0(2);
+    FontSetOrientation(2);
     Font_736d90(0.0f);
-    Font_736d30(2);
-    Font_736e60(2);
+    FontSetFontStyle(2);
+    FontSetEdge(2);
     unsigned char a = (unsigned char)(int)alpha;
     CRGBA c;
     FontSetColor(*gHudColours.GetRGB(&c, 1, a));
-    Font_736db0(CRGBA(0, 0, 0, a));
+    FontSetDropColor(CRGBA(0, 0, 0, a));
     if (gDisplayHud)
         PrintString((float)(SW - SW / 640.0 * 32.0), (float)(gScreenH - gScreenH / 448.0 * 104.0),
                     gVehicleNameToPrint);
@@ -1078,15 +1078,15 @@ void Func_597560() {
         timerY = (float)(timerY + h448 * 72.0);
         counterY = (float)(counterY + h448 * 72.0);
     }
-    Font_736e80(1);
-    Font_736e90(0, 0);
+    FontSetProportional(1);
+    FontSetBackground(0, 0);
     FontSetScale((float)(SW / 640.0 * 0.5), (float)(gScreenH / 448.0));
-    Font_736ef0(2);
+    FontSetOrientation(2);
     Font_736d90(0.0f);
-    Font_736d30(2);
+    FontSetFontStyle(2);
     Font_736d70((float)(SW / 640.0 * 640.0));
-    Font_736e60(2);
-    Font_736db0(CRGBA(0, 0, 0, 0xff));
+    FontSetEdge(2);
+    FontSetDropColor(CRGBA(0, 0, 0, 0xff));
     char shown = t->m_Clock.m_bEnabled;
     if (gPlayerInfos[1].m_ped && !shown)
         gClockShownLastFrame = 0;
@@ -1173,11 +1173,11 @@ void Func_597b40() {
                 gHelpTime = 0;
                 gHelpFade = 0;
                 GxtStrncpy(gHelpMessageToPrint, gHelpMessage, 0x190);
-                Font_736ef0(1);
-                FontSetBackground(0);
+                FontSetOrientation(1);
+                FontSetJustify(0);
                 Font_736d70((float)(SW / 640.0 * 34.0 + SW / 640.0 * 200.0 - SW / 640.0 * 4.0));
-                Font_736d30(1);
-                Font_736e90(1, 1);
+                FontSetFontStyle(1);
+                FontSetBackground(1, 1);
                 Func_736e40(0);
                 gHelpLines = (float)(GetNumberLines_738050((float)(SW / 640.0 * 34.0),
                                                            (float)(gScreenH / 448.0 * 28.0),
@@ -1243,21 +1243,21 @@ void Func_597b40() {
         return;
     gHelpTime += (int)(__int64)(gTimeStep / 50.0 * 1000.0);
     Func_736da0(alpha);
-    Font_736e80(1);
+    FontSetProportional(1);
     Func_736c20((float)(SW / 640.0 * 0.5199999809265137), (float)(gScreenH / 448.0 * 1.100000023841858));
     unsigned short stat = (unsigned short)gHelpMessageStatId;
     CRGBA c;
     if (!stat) {
         if (gBigMessage[0][0] || gBigMessage[4][0] || gMsg[0])
             goto done;
-        Font_736ef0(1);
-        FontSetBackground(0);
+        FontSetOrientation(1);
+        FontSetJustify(0);
         if (gHelpBoxWidth * kx == 200.0 * kx)
             Font_736d70((float)(kx * 34.0 + 200.0 * kx - kx * 4.0));
         else
             Font_736d70((float)((gHelpBoxWidth - 4.0) * kx + kx * 34.0));
-        Font_736d30(1);
-        Font_736e90(1, 1);
+        FontSetFontStyle(1);
+        FontSetBackground(1, 1);
         Func_736e40(0);
         Func_736eb0(CRGBA(0, 0, 0, (unsigned char)(int)alpha));
         FontSetColor(*gHudColours.GetRGBA(&c, 4));
@@ -1278,11 +1278,11 @@ void Func_597b40() {
             sprintf(gStatNameBuf, "STAT0%d", stat);
         else
             sprintf(gStatNameBuf, "STAT%d", stat);
-        Font_736ef0(1);
-        FontSetBackground(0);
+        FontSetOrientation(1);
+        FontSetJustify(0);
         Font_736d70((float)SW);
-        Font_736d30(1);
-        Font_736e90(1, 1);
+        FontSetFontStyle(1);
+        FontSetBackground(1, 1);
         Func_736e40(0);
         unsigned char a = (unsigned char)(int)alpha;
         Func_736eb0(CRGBA(0, 0, 0, a));
@@ -1341,20 +1341,20 @@ void Func_5985a0(int beforeFade) {
             continue;
         FontSetScale((float)(l->Scale[0] * (gScreenW / 640.0)), (float)(gScreenH / 448.0 * l->Scale[1] * 0.5));
         FontSetColor(*(CRGBA*)l->Color);
-        FontSetBackground(l->Justify);
-        Font_736ef0(l->HasRightJustify ? 2 : l->IsCentered ? 0
+        FontSetJustify(l->Justify);
+        FontSetOrientation(l->HasRightJustify ? 2 : l->IsCentered ? 0
                                                            : 1);
         Font_736d70((float)(gScreenW / 640.0 * l->WrapX));
-        Font_736d80((float)(gScreenW / 640.0 * l->CentreSize));
-        Font_736e90(l->HasBg, 0);
+        FontSetCentreSize((float)(gScreenW / 640.0 * l->CentreSize));
+        FontSetBackground(l->HasBg, 0);
         Func_736eb0(*(CRGBA*)l->BgColor);
-        Font_736e80(l->IsProportional);
-        Font_736db0(*(CRGBA*)l->DropShadowColor);
+        FontSetProportional(l->IsProportional);
+        FontSetDropColor(*(CRGBA*)l->DropShadowColor);
         if (l->TextEdge)
-            Font_736e60(l->TextEdge);
+            FontSetEdge(l->TextEdge);
         else
             Func_736e40(l->DropShadow);
-        Font_736d30(l->FontStyle);
+        FontSetFontStyle(l->FontStyle);
         const char* t = gText.Get(l->GXTKey);
         char buf[0x190];
         InsertNumbers(t, l->NumberToInsert1, l->NumberToInsert2, -1, -1, -1, -1, buf);
@@ -1362,7 +1362,7 @@ void Func_5985a0(int beforeFade) {
         float y = (float)(gScreenH - (448.0 - l->Pos[1]) * (gScreenH / 448.0));
         float x = (float)(gScreenW - (640.0 - l->Pos[0]) * (gScreenW / 640.0));
         PrintString(x, y, buf);
-        Font_736e60(0);
+        FontSetEdge(0);
     }
 }
 
@@ -1380,21 +1380,21 @@ void Func_598790() {
         gVehNameState = 3;
     if (gZoneState)
         gZoneState = 3;
-    Font_736e90(0, 0);
+    FontSetBackground(0, 0);
     Func_736eb0(CRGBA(0, 0, 0, 0x80));
-    Font_736ef0(0);
-    Font_736e80(1);
+    FontSetOrientation(0);
+    FontSetProportional(1);
     Func_736e40(0);
-    Font_736d30(1);
+    FontSetFontStyle(1);
     FontSetColor(CRGBA(0xe1, 0xe1, 0xe1, 0xff));
     Func_736e40(2);
-    Font_736db0(CRGBA(0, 0, 0, 0xff));
+    FontSetDropColor(CRGBA(0, 0, 0, 0xff));
     float x, y;
     if (gCamera.m_WideScreenOn) {
         gSubtitleDrawnInCutscene = 1;
         if (!gMenu.m_bShowSubtitles && gCutsceneRunning)
             goto done; // the original shares the last Func_736e40(0) call with the normal path
-        Font_736d80((float)gScreenW - (float)gScreenW / 640.0 * 60.0);
+        FontSetCentreSize((float)gScreenW - (float)gScreenW / 640.0 * 60.0);
         FontSetScale((float)gScreenW / 640.0 * (float)0.44999998807907104, (float)gScreenH / 448.0 * (float)0.8999999761581421);
         y = (float)gScreenH - (float)gScreenH / 448.0 * (float)80.0;
         x = (float)(gScreenW / 2);
@@ -1406,7 +1406,7 @@ void Func_598790() {
         float ky = (float)gScreenH / 448.0;
         float kx = (float)gScreenW / 640.0;
         if (gUseMessageFormatting) {
-            Font_736d80((float)gMessageWidth * kx);
+            FontSetCentreSize((float)gMessageWidth * kx);
             y = (float)gScreenH - (float)105.0 * ky - (ky + ky);
             x = (float)gMessageCentre * kx;
         } else {
@@ -1414,11 +1414,11 @@ void Func_598790() {
             float span = (float)gScreenW - kx * (float)20.0 - (float)8.0 * kx - left;
             y = (float)gScreenH - ky * (float)105.0 - (ky + ky);
             if (!g_c36302) {
-                Font_736d80(span);
+                FontSetCentreSize(span);
                 x = span * (float)0.5 + left;
             } else {
                 Func_736c20(kx * (float)0.44999998807907104 * (float)0.800000011920929, ky * (float)0.8999999761581421);
-                Font_736d80(span * (float)0.800000011920929);
+                FontSetCentreSize(span * (float)0.800000011920929);
                 x = kx * (float)40.0 + span * (float)0.5 + left;
             }
         }
@@ -1454,15 +1454,15 @@ void Func_598c10() {
             y = (float)((float)(gScreenH / 2) - k * 10.0);
         return;
     }
-    Font_736e90(0, 0);
+    FontSetBackground(0, 0);
     FontSetScale((float)(SW / 640.0 * 1.3), (float)(gScreenH / 448.0 * 1.8));
-    Font_736e80(1);
-    FontSetBackground(0);
-    Font_736ef0(0);
-    Font_736d80((float)(SW / 640.0 * 590.0));
-    Font_736d30(3);
-    Font_736e60(2);
-    Font_736db0(CRGBA(0, 0, 0, (unsigned char)(int)g_c354d4_598));
+    FontSetProportional(1);
+    FontSetJustify(0);
+    FontSetOrientation(0);
+    FontSetCentreSize((float)(SW / 640.0 * 590.0));
+    FontSetFontStyle(3);
+    FontSetEdge(2);
+    FontSetDropColor(CRGBA(0, 0, 0, (unsigned char)(int)g_c354d4_598));
     CRGBA c;
     FontSetColor(*gHudColours.GetRGB(&c, 6, (unsigned char)(int)g_c354d4_598));
     int w = SW;
@@ -1510,14 +1510,14 @@ void Func_599020() {
         g_c354dc_599 += (float)(unsigned)(gTimeStep / 50.0 * 1000.0) * (double)0.4f;
         if (g_c354dc_599 > 255.0)
             g_c354dc_599 = 255.0f;
-        Font_736e90(0, 0);
+        FontSetBackground(0, 0);
         FontSetScale((float)(SW / 640.0 * 2.1f), (float)(gScreenH / 448.0 * 2.1f));
-        Font_736e80(1);
-        FontSetBackground(0);
-        Font_736ef0(0);
-        Font_736d30(0);
-        Font_736e60(3);
-        Font_736db0(CRGBA(0, 0, 0, (unsigned char)g_c354dc_599));
+        FontSetProportional(1);
+        FontSetJustify(0);
+        FontSetOrientation(0);
+        FontSetFontStyle(0);
+        FontSetEdge(3);
+        FontSetDropColor(CRGBA(0, 0, 0, (unsigned char)g_c354dc_599));
         {
             unsigned int c; // GetRGB fills the four colour bytes
             FontSetColor(*gHudColours.GetRGB((CRGBA*)&c, 4, (unsigned char)g_c354dc_599));
@@ -1588,15 +1588,15 @@ void Func_5992a0(int a) {
     }
     if (gBigMessage[1][0])
         return;
-    Font_736e90(0, 0);
+    FontSetBackground(0, 0);
     Func_736c20((float)(SW / 640.0 * 0.6000000238418579), (float)(SH / 448.0 * 1.350000023841858));
-    Font_736ef0(0);
-    Font_736e80(1);
-    Font_736d80((float)(SW / 640.0 * 500.0));
-    Font_736d30(2);
-    Font_736e60(2);
+    FontSetOrientation(0);
+    FontSetProportional(1);
+    FontSetCentreSize((float)(SW / 640.0 * 500.0));
+    FontSetFontStyle(2);
+    FontSetEdge(2);
     CRGBA c(0, 0, 0, 0xff);
-    Font_736db0(c);
+    FontSetDropColor(c);
     FontSetColor(*gHudColours.GetRGBA(&c, 4));
     PrintString((float)(SW / 2), (float)(SH / 448.0 * 217.0), gBigMessage[5]);
 }
@@ -1615,11 +1615,11 @@ void Func_5998d0() {
             SetHelpMessage(0, 1, 0, 0);
             return;
         }
-        Font_736e90(0, 0);
-        Font_736e80(1);
+        FontSetBackground(0, 0);
+        FontSetProportional(1);
         Font_736d90(0.0f);
-        Font_736ef0(2);
-        Font_736d30(3);
+        FontSetOrientation(2);
+        FontSetFontStyle(3);
         Func_736c20((float)(SW / 640.0 * 0.949999988079071), (float)(gScreenH / 448.0 * 1.2999999523162842));
         if (g_c354f4_599 < (float)(SW - 20)) {
             g_c354f4_599 = (float)((float)(unsigned)(gTimeStep / 50.0 * 1000.0) * 0.30000001192092896 + g_c354f4_599);
@@ -1636,15 +1636,15 @@ void Func_5998d0() {
                 gBigMessageInUse[1] = 0.0f;
             }
         }
-        Font_736e60(2);
-        Font_736db0(CRGBA(0, 0, 0, (unsigned char)g_c354d8_599));
+        FontSetEdge(2);
+        FontSetDropColor(CRGBA(0, 0, 0, (unsigned char)g_c354d8_599));
         {
             unsigned int c; // uninitialised out-param of GetRGB (sic: no ctor in the original)
             FontSetColor(*gHudColours.GetRGB((CRGBA*)&c, 6, (unsigned char)g_c354d8_599));
         }
         PrintStringFromBottom_738290((float)(SW - SW / 640.0 * 20.0),
                                      (float)(gScreenH - gScreenH / 448.0 * 115.0), gBigMessage[1]);
-        Font_736e60(0);
+        FontSetEdge(0);
     } else {
         gBigMessageInUse[1] = 0.0f;
     }
@@ -1769,11 +1769,11 @@ void Func_59a0f0() {
     if (!state)
         return;
     double w640 = SW / 640.0, h448 = SH / 448.0;
-    Font_736e90(0, 0);
+    FontSetBackground(0, 0);
     FontSetScale((float)(w640 * 0.6050000190734863), (float)(h448 * 1.2100000381469727));
-    Font_736ef0(2);
-    Font_736e80(1);
-    Font_736d30(0);
+    FontSetOrientation(2);
+    FontSetProportional(1);
+    FontSetFontStyle(0);
     unsigned short star[2] = {0x5d, 0};
     unsigned short buf[10];
     GxtStrcpy((const char*)star, (char*)buf);
@@ -1782,8 +1782,8 @@ void Func_59a0f0() {
         return;
     unsigned char a = (unsigned char)(int)alpha;
     for (int i = 0; i < 6; i++) {
-        Font_736e60(1);
-        Font_736db0(CRGBA(0, 0, 0, a));
+        FontSetEdge(1);
+        FontSetDropColor(CRGBA(0, 0, 0, a));
         FontSetScale((float)(SW / 640.0 * 0.6050000190734863), (float)(SH / 448.0 * 1.2100000381469727));
         if (i < level) {
             if (gTimeMs > FindPlayerWanted(-1)->m_LastTimeWantedLevelChanged + 2000 || (gFrameCounter & 4)) {
@@ -1801,7 +1801,7 @@ void Func_59a0f0() {
                                       (unsigned char)(int)(gChaosColour_c36354[2] * 0.800000011920929), a));
             PrintString(x, Func_594c20(gPlayerIndex, (float)(SH / 448.0 * 114.0), 12), (const char*)buf);
         } else {
-            Font_736e60(0);
+            FontSetEdge(0);
             FontSetColor(CRGBA(0, 0, 0, (unsigned char)(int)(alpha * 0.699999988079071)));
             FontSetScale((float)(SW / 640.0 * 0.6050000190734863 * 1.2000000476837158),
                          (float)(SH / 448.0 * 1.2100000381469727 * 1.2000000476837158));
@@ -1811,7 +1811,7 @@ void Func_59a0f0() {
         }
         x = (float)(x - SW / 640.0 * 18.0);
     }
-    Font_736e60(0);
+    FontSetEdge(0);
 }
 
 // the crosshair: the sniper scope (4 mirrored quarters of sprite 0xc36310 around the scope centre), the
@@ -1957,20 +1957,20 @@ void Func_59b2f0() {
     char str[200];
     CPlayerPed* ped = gPlayerInfos[gPlayerIndex].m_ped;
     if (gHudDrawClock == 1) {
-        Font_736e90(0, 0);
+        FontSetBackground(0, 0);
         FontSetScale(SW / 640.0 * 0.550000011920929, SH / 448.0 * 1.100000023841858);
-        Font_736e80(0);
-        Font_736d30(3);
-        Font_736ef0(2);
+        FontSetProportional(0);
+        FontSetFontStyle(3);
+        FontSetOrientation(2);
         Font_736d90(0.0f);
-        Font_736e60(2);
-        Font_736db0(CRGBA(0, 0, 0, 0xff));
+        FontSetEdge(2);
+        FontSetDropColor(CRGBA(0, 0, 0, 0xff));
         sprintf(str, "%02d:%02d", gClockHours, gClockMinutes);
         GxtStrcpy(str, (char*)gxt);
         CRGBA c;
         FontSetColor(*gHudColours.GetRGBA(&c, 4));
         PrintString(SW - SW / 640.0 * 32.0, SH / 448.0 * 22.0, (const char*)gxt);
-        Font_736e60(0);
+        FontSetEdge(0);
     }
 
     int id = gPlayerIndex;
@@ -2056,18 +2056,18 @@ void Func_59b2f0() {
             sprintf(str, "-$%07d", m < 0 ? -m : m);
         }
         GxtStrcpy(str, (char*)gxt);
-        Font_736e80(0);
-        Font_736e90(0, 0);
+        FontSetProportional(0);
+        FontSetBackground(0, 0);
         FontSetScale(SW / 640.0 * 0.550000011920929, SH / 448.0 * 1.100000023841858);
-        Font_736ef0(2);
+        FontSetOrientation(2);
         Font_736d90(0.0f);
-        Font_736d30(3);
+        FontSetFontStyle(3);
         Func_736e40(0);
-        Font_736e60(2);
-        Font_736db0(CRGBA(0, 0, 0, a));
+        FontSetEdge(2);
+        FontSetDropColor(CRGBA(0, 0, 0, a));
         PrintString(SW - SW / 640.0 * 32.0, Func_594c20(gPlayerIndex, SH / 448.0 * 89.0, 12),
                     (const char*)gxt);
-        Font_736e60(0);
+        FontSetEdge(0);
     }
 
     alpha = 255.0f;

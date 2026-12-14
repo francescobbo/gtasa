@@ -181,14 +181,14 @@ void FontSetScale(float a, float b);      // 0x736c00
 void Func_736c70(float a, float b);       // 0x736c70
 void Func_736c90(float a);                // 0x736c90
 void FontSetColor(CRGBA c);        // 0x736ca0
-void Font_736ef0(unsigned char a); // 0x736ef0
-void FontSetBackground(unsigned char a); // 0x736ee0
+void FontSetOrientation(unsigned char a); // 0x736ef0
+void FontSetJustify(unsigned char a); // 0x736ee0
 void Font_736d70(float a);                // 0x736d70
-void Font_736d80(float a);                // 0x736d80
-void Font_736e90(unsigned char a, unsigned char b); // 0x736e90
+void FontSetCentreSize(float a);                // 0x736d80
+void FontSetBackground(unsigned char a, unsigned char b); // 0x736e90
 void Func_736eb0(CRGBA c);         // 0x736eb0
-void Font_736e80(unsigned char a); // 0x736e80
-void Font_736d30(unsigned char a); // 0x736d30
+void FontSetProportional(unsigned char a); // 0x736e80
+void FontSetFontStyle(unsigned char a); // 0x736d30
 void Font_736d90(float a);                // 0x736d90
 void Func_736da0(float a);                // 0x736da0
 void Func_736e40(unsigned char a); // 0x736e40
@@ -320,7 +320,7 @@ bool CGame::InitialiseEssentialsAfterRW() {
 void AddParticles();                                                 // 0x586780 (placeholder names from the loading-screen captions)
 void LinkEntryExits();                                               // 0x441b50
 extern CPlayerInfo gPlayerInfos[2];          // 0xc100d0
-extern char gCreditsGoing;                           // 0xcceee0
+#include "Credits.h"
 extern float gLODDistance;                      // 0xccef24
 void Func_54f140();                             // 0x54f140
 void InitClothes();                             // 0x5bbf40
@@ -437,7 +437,7 @@ bool CGame::Init2(const char*) {
     Func_4ba430();
     Func_4ba560();
     LoadingScreen(0, 0, 0);
-    gCreditsGoing = 0;
+    CCredits::bCreditsGoing = 0;
     InitReplay();
     LoadShopPrices();
     LoadingScreen(0, 0, 0);
@@ -519,14 +519,14 @@ bool LoadFonts(bool force) {
         Func_736c70((float)gScreenW, 0.0f);
         Func_736c90(0.0f);
         FontSetColor(CRGBA(0xff, 0xff, 0xff, 0));
-        Font_736ef0(1);
-        FontSetBackground(0);
+        FontSetOrientation(1);
+        FontSetJustify(0);
         Font_736d70((float)gScreenW);
-        Font_736d80((float)gScreenW);
-        Font_736e90(0, 0);
+        FontSetCentreSize((float)gScreenW);
+        FontSetBackground(0, 0);
         Func_736eb0(CRGBA(0x80, 0x80, 0x80, 0x80));
-        Font_736e80(1);
-        Font_736d30(0);
+        FontSetProportional(1);
+        FontSetFontStyle(0);
         Font_736d90(0.0f);
         Func_736da0(255.0f);
         Func_736e40(0);

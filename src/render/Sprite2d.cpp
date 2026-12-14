@@ -43,11 +43,11 @@ int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni); // 0x76
 extern int gScreenH;                                                     // 0xca3db4
 void FontSetScale(float x, float y);                                     // (Font.cpp)
 void FontSetColor(CRGBA c);                                       // (Font.cpp)
-void Font_736d30(unsigned char a);                                       // (Font.cpp)
+void FontSetFontStyle(unsigned char a);                                       // (Font.cpp)
 void Font_736d70(float a);                                               // (Font.cpp)
 void Font_736d90(float a);                                               // (Font.cpp)
-void Font_736e60(unsigned char edge);                                    // (Font.cpp)
-void Font_736ef0(unsigned char a);                                       // (Font.cpp)
+void FontSetEdge(unsigned char edge);                                    // (Font.cpp)
+void FontSetOrientation(unsigned char a);                                       // (Font.cpp)
 void PrintString(float x, float y, const char* s);                       // (Font.cpp)
 extern CIm2DVertex gQuadVerts[1536];                                     // 0xd012a8 1536 entries (see SpriteDraw.cpp)
 int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni); // 0x761d10
@@ -564,14 +564,14 @@ void DrawBarChart(float x, float y, unsigned short width, unsigned char height, 
         Font_736d70(x);
         Font_736d90(end);
         FontSetColor(CRGBA(0, 0, 0, color.a));
-        Font_736e60(0);
-        Font_736d30(1);
+        FontSetEdge(0);
+        FontSetFontStyle(1);
         FontSetScale((float)(height * 0.029999999329447746), (float)(0.03999999910593033 * height));
         unsigned short tx = (unsigned short)(int)fill;
         if (x + (float)50.0 <= (float)tx)
-            Font_736ef0(2);
+            FontSetOrientation(2);
         else {
-            Font_736ef0(1);
+            FontSetOrientation(1);
             tx += 5;
         }
         PrintString((float)tx, y + (float)2.0, g);

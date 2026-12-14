@@ -5723,7 +5723,7 @@ LAB_005216c9:
 
 // black bars above and below the picture (alpha +0xa4 = 0x50 in modes +0x90 0 / 2)
 // 0x521770
-void CCamera::DrawBorders_521770() {
+void CCamera::DrawBorders() {
     CRect r;
     r.top = 1000000.0f;
     r.bottom = -1000000.0f;
