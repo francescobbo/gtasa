@@ -2,6 +2,13 @@
 
 ## Camera mode selection
 
+- At 0x537c95 and 0x537ff9 CamControl calls 0x516350. The first call leaves the requested
+  mode in DI for the tests at 0x537ca2 and 0x537fe2. Android defines the corresponding
+  CCam::GetWeaponFirstPersonOn in Camera.cpp. Giving MSVC the body there reproduces both
+  calls and the use of DI. A shared inline definition could also give MSVC that visibility.
+- The door pointer outputs of 0x44d210 differ between the three calls. The vehicle path uses
+  -0x44 and -0x90 at 0x5363f4. The pedestrian path uses -0x8 and -0x2c at 0x53728f, then the
+  same two slots in reverse order at 0x537983.
 - Both garage tests in `CCamera::CamControl` (0x53636f and 0x537232) copy three words from the
   followed entity's position onto the stack. Android's `CGarages::IsPointInAGarageCameraZone(CVector)`
   confirms the by-value argument to 0x44cc60.

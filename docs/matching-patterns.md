@@ -828,6 +828,23 @@ meaningless until the structure lines up; track mnemonic alignment (difflib over
   for, aligned relocation differences zero. Shape still differs by 41 missing and 36 extra.
   The frame grew from 0xc4 to 0xc8 against 0xc0. The remaining differences include the mode in DI
   around 0x537c1a–0x538262 and the branch layout for the fixed camera around 0x537eb3.
+- **A visible callee can still be called out of line.** Android defines GetWeaponFirstPersonOn
+  in Camera.cpp. Moving the matching 0x516350 body there preserves both calls and keeps DI live
+  across 0x537c95. In isolation this gained 103 exact instructions. Putting 0x516050 there too
+  gave no further gain. The two camera files kept all their other scores.
+- **Garage locals.** The pedestrian path consumes the first pair of door pointers entirely inside
+  the garage branch. Declaring them there lets the stack packer reuse their slots at -0x8 and
+  -0x2c. The vehicle path needs both pointers after the branch. Stage the scaled exit vector
+  before selecting the entity position in both paths. With Android's vector differences for
+  aiming and the shared two-player cut store at 0x5389bf, this pass gained 637 and lost 124
+  (3,682/4,019 exact). Frame 0xc0, 72.1% slots, shape 13 missing / 15 extra, zero aligned
+  relocation differences. Of the 337 remaining instructions, 208 differ only by slot. Start
+  with the vehicle door pointer at -0x44 and the cluster through -0x74. The original rounds
+  the converted zone dimension through memory at 0x5365e4 and 0x537468 before doubling it.
+  The active-camera bases stored at 0x537c92 and 0x5387f7 both belong at -0x44. Ours use
+  -0x8 and -0x2c. In the c2slots replay, preventing those two spills from sharing with
+  vehTarget and pedTarget moves both to -0x44, doorIndex to -0x48, zone to -0x4c,
+  cameraBase to -0x58 and garageCenter to -0x64. The source change is still open.
 
 ### Resolve repeated call targets by their return values
 

@@ -217,17 +217,6 @@ void CCam::GetVectorsReadyForRW() {
     up = (tmp = CrossProduct(right, front));
 }
 
-// a ped target's current weapon's +0x14 byte
-// 0x516350
-char CCam::Func_516350() {
-    CEntity* t = m_pCamTargetEntity;
-    if (t && t->m_type == 3) {
-        CPed* ped = (CPed*)t;
-        return ped->m_weapons[ped->m_currentWeaponSlot].field_14b;
-    }
-    return false;
-}
-
 // per-frame deltas against the previous call (function statics, latched on first use and reset on a
 // cut, camera +0x2a): position +0x124, target +0x130, up +0x13c, fov +0x74, heading +0x44, elev +0x40
 // 0x516380
