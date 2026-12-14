@@ -474,8 +474,12 @@ char** GetVideoModeNames() {
                  (gVideoMem >> 6) - vm.depth * vm.width * vm.height / 8 / 64 > 0xb4000)) {
                 char* name = (char*)MemCalloc(100, 1, 0);
                 gModeNames[i] = name;
+#ifdef GTA_PORT
+                gRwEngineInstance->stringFuncs.vecSprintf(name, "%lu X %lu", vm.width, vm.height); // every mode is 32-bit
+#else
                 gRwEngineInstance->stringFuncs.vecSprintf(name, "%lu X %lu X %lu",
                                                          vm.width, vm.height, vm.depth);
+#endif
             } else {
                 gModeNames[i] = 0;
             }

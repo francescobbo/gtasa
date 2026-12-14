@@ -1106,10 +1106,9 @@ const std::vector<PortVideoMode>& PortModes() {
     static const int kSizes[][2] = {{640, 480},   {800, 600},   {1024, 768},  {1280, 720},  {1280, 960},
                                     {1280, 1024}, {1366, 768},  {1600, 900},  {1600, 1200}, {1920, 1080},
                                     {1920, 1200}, {2560, 1440}};
-    // the sizes of the list above and the ones the display itself offers (SDL), each once, up to the desktop's size
+    // the sizes the display itself offers (SDL), and its own size; the fixed list above only if SDL gives none
     std::vector<std::pair<int, int>> sizes;
-    for (auto& z : kSizes) sizes.push_back({z[0], z[1]});
-    sizes.push_back({dw, dh});  // the desktop's own size
+    sizes.push_back({dw, dh});
 #ifdef RW_GL3
     if (SDL_WasInit(SDL_INIT_VIDEO)) {
         int n = 0;
@@ -1118,6 +1117,8 @@ const std::vector<PortVideoMode>& PortModes() {
         SDL_free(dm);
     }
 #endif
+    if (sizes.size() == 1)
+        for (auto& z : kSizes) sizes.push_back({z[0], z[1]});
     std::sort(sizes.begin(), sizes.end());
     sizes.erase(std::unique(sizes.begin(), sizes.end()), sizes.end());
     for (auto& z : sizes)
