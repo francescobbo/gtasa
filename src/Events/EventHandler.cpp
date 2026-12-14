@@ -809,9 +809,8 @@ void CEventHandler::HandleEvent(CEvent* e, CTask* task) {
     m_AttackTask = 0;
     m_SayTask = 0;
     m_PartialAnimTask = 0;
-    CTaskManager* tm = &ped->m_intelligence->m_TaskMgr;
-    CTask* active = tm->Func_6ad8d0();
-    CTask* simplest = active ? ped->m_intelligence->m_TaskMgr.GetSimplestActiveTask() : 0;
+    CTask* active = ped->GetIntelligence()->GetTaskManager()->Func_6ad8d0();
+    CTask* simplest = active ? ped->GetIntelligence()->GetTaskManager()->GetSimplestActiveTask() : 0;
     e->GetEventType();
     switch (e->GetEventType()) {
         case 1:

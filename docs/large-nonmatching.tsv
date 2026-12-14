@@ -211,7 +211,6 @@ addr	size	score	function	source	android
 0x4288a0	2200	11.9%	PickNextNodeToChaseCar	src/Entity/Vehicle/CarAISteering.cpp	
 0x424610	2190	19.4%	FlyAIPlaneInCertainDirection	src/Entity/Vehicle/CarCtrl.cpp	
 0x5a9920	2175	21.5%	Interior_c::FurnishBedroom	src/Interior/Interior.cpp	Interiors/InteriorBedroom.cpp:6
-0x4cd450	2159	99.8%	CEventHandler::HandleEvent	src/Events/EventHandler.cpp	
 0x4bbb40	2157	13.4%	CEventDamage::ComputeDamageAnim	src/Events/CEvent.cpp	Event/Events.cpp:1853
 0x55ee80	2156	12.5%	CPhysical::ProcessCollision	src/Entity/Physical.cpp	Core/Physical.cpp:906
 0x6b6900	2156	20.8%	CTaskSimpleSwim::ProcessSwimAnims	src/Tasks/TaskTypes/TaskSimpleSwim.cpp	Task/TaskPlayer.cpp:2041
