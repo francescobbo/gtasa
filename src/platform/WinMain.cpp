@@ -553,7 +553,11 @@ restart:
             } else if (gWindowActive) {
                 switch (gWinMainState) {
                     case 0:
+#ifdef GTA_PORT
+                        gWinMainState = 1; // the original skips the intro movies in a 32-bit mode; the port plays them (port/posix/platform/movie.cpp)
+#else
                         gWinMainState = gMode32Bit ? 5 : 1;
+#endif
                         break;
                     case 1:
                         if (!gSkipIntroMovies)
