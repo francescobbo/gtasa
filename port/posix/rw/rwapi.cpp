@@ -1480,7 +1480,7 @@ extern "C" void* PortMakeButtonIcon(int which) {
     const int N = 64;
     RwRaster* ras = RwRasterCreate(N, N, 32, 0x0504);  // rwRASTERTYPETEXTURE | rwRASTERFORMAT8888
     if (!ras) return nullptr;
-    unsigned char* px = RwRasterLock(ras, 0, 2);  // rwRASTERLOCKWRITE; B G R A in memory
+    unsigned char* px = RwRasterLock(ras, 0, 1);  // rwRASTERLOCKWRITE; B G R A in memory
     if (!px) return nullptr;
     const float c = (N - 1) / 2.0f, th = 5.5f;
     for (int y = 0; y < N; y++)
