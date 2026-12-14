@@ -2776,7 +2776,7 @@ bool CPhysical::ApplyCollision(CPhysical* pPhysical, CColPoint& colPoint, float&
             }
 
             if ((pPhysical->m_typeStatus & 7) == 2 && !pPhysical->GetHasHitWall() && !(pPhysical->m_physicalFlags & 4)) {
-                if (colPoint.normal.z > -0.7f)
+                if (colPoint.normal.z * -1.0f < 0.7f)
                     vecForceB.z *= 0.3f;
 
                 if (pPhysical->m_status == 0)

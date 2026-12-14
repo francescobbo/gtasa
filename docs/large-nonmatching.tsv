@@ -19,7 +19,7 @@ addr	size	score	function	source	android
 0x488f60	7309	30.1%	CRunningScript::ProcessCommands900To999	src/Scripts/TheScripts.cpp	Control/script4.cpp:854
 0x52bac0	7289	23.3%	CCamera::TryToStartNewCamMode	src/Camera/Camera.cpp	Core/Camera.cpp:11578
 0x5321c0	7005	18.6%	CCam::Process_FollowCar_SA	src/Camera/Camera.cpp	Core/Camera.cpp:3328
-0x559700	6951	29.0%	CPhysical::ApplyCollision	src/Entity/Physical.cpp	Core/Physical.cpp:1392
+0x559700	6951	28.9%	CPhysical::ApplyCollision	src/Entity/Physical.cpp	Core/Physical.cpp:1392
 0x4f86d0	6927	24.7%	CAEScriptAudioEntity::ProcessMissionAudioEvent	src/Audio/Entities/AEScriptAudioEntity.cpp	Audio/AEScriptAudioEntity.cpp:435
 0x530790	6700	19.4%	CCam::Process_FollowPed_SA	src/Camera/Camera.cpp	Core/Camera.cpp:2669
 0x52ed00	6599	19.7%	CCam::Process_AimWeapon	src/Camera/Camera.cpp	Core/Camera.cpp:1469
@@ -63,7 +63,7 @@ addr	size	score	function	source	android
 0x5ab1a0	4323	14.7%	InteriorGroup_c::SetupPaths	src/Interior/InteriorGroup.cpp	Interiors/InteriorGroup.cpp:326
 0x43d720	4282	31.7%	UpdatePedToPlayerConversations	src/Entity/Ped/Conversations.cpp	
 0x5fe210	4245	14.0%	CPed::ProcessEntityCollision	src/Entity/Ped/Ped.cpp	Peds/Ped.cpp:1959
-0x6e2e00	4183	19.2%	CAutomobile::Vfunc66	src/Entity/Vehicle/Automobile.cpp	
+0x6e2e00	4183	19.2%	CAutomobile::ProcessAI	src/Entity/Vehicle/Automobile.cpp	Vehicles/Automobile.cpp:3669
 0x481890	4140	37.9%	CRunningScript::ProcessCommands300To399	src/Scripts/TheScripts.cpp	Control/script2.cpp:37
 0x60c060	4091	17.1%	CPed::HandleHitByVehicle	src/Entity/Ped/PedObstacleRouting.cpp	
 0x75df20	4050	29.4%	UpdateWeather	src/World/Weather.cpp	
@@ -99,7 +99,7 @@ addr	size	score	function	source	android
 0x5a44b0	3502	24.9%	DrawEntityBlip	src/menu/Radar.cpp	
 0x6a5ff0	3451	34.5%	CTaskSimpleClimb_CreateColModel	src/Tasks/TaskTypes/TaskInAirAndJump.cpp	
 0x620a50	3431	19.6%	CCollisionEventScanner::ScanForCollisionEvents	src/Entity/Ped/CollisionEventScanner.cpp	Peds/PedIntelligence.cpp:2138
-0x700590	3412	20.6%	CPlane::Vfunc68	src/Entity/Vehicle/Plane.cpp	
+0x700590	3412	20.6%	CPlane::ProcessFlyingCarStuff	src/Entity/Vehicle/Plane.cpp	Vehicles/Planes.cpp:477
 0x48ee20	3409	33.7%	CRunningScript::ProcessCommands1000To1099	src/Scripts/TheScripts.cpp	Control/script6.cpp:159
 0x6ef610	3408	16.9%	CBmx::PreRender	src/Entity/Vehicle/Bmx.cpp	Vehicles/Bmx.cpp:852
 0x769940	3394	23.3%	AddExplosion	src/Weapon/WeaponProjectiles.cpp	
@@ -202,7 +202,7 @@ addr	size	score	function	source	android
 0x707c20	2265	34.4%	TrainGeneration	src/Entity/Vehicle/Train.cpp	
 0x661df0	2259	25.2%	CTaskComplexEnterCar::CreateSubTask	src/Tasks/TaskTypes/EnterCarSubtaskFactory.cpp	Task/TaskCar.cpp:346
 0x6badf0	2227	13.0%	CTaskComplexKillCriminal::CreateFirstSubTask	src/Tasks/TaskTypes/PoliceTasks.cpp	Task/TaskPolice.cpp:887
-0x6de250	2217	10.5%	CAutomobile::Vfunc70	src/Entity/Vehicle/Automobile.cpp	
+0x6de250	2217	10.5%	CAutomobile::ProcessSuspension	src/Entity/Vehicle/Automobile.cpp	Vehicles/Automobile.cpp:7909
 0x5ac600	2216	21.4%	Interior_c::Kitchen_FurnishEdges	src/Interior/InteriorFurnish.cpp	Interiors/InteriorKitchen.cpp:47
 0x5d1570	2212	13.2%	LoadVehicleObject	src/streaming/FileLoader.cpp	
 0x4288a0	2200	11.9%	PickNextNodeToChaseCar	src/Entity/Vehicle/CarAISteering.cpp	
@@ -271,7 +271,7 @@ addr	size	score	function	source	android
 0x443080	1835	33.8%	CEntryExit::TransitionFinished	src/World/EntryExit.cpp	Control/entryexits.cpp:718
 0x4a8e60	1835	21.7%	FxEmitter_c::CreateParticle	src/Fx/FxEmitter_c.cpp	Effects/fxEmitter.cpp:1141
 0x46dbb0	1828	50.1%	InitScripts	src/Scripts/ScriptManager.cpp	
-0x703420	1826	20.4%	CQuadBike::Vfunc66	src/Entity/Vehicle/QuadBike.cpp	
+0x703420	1826	20.4%	CQuadBike::ProcessAI	src/Entity/Vehicle/QuadBike.cpp	Vehicles/QuadBike.cpp:131
 0x7548d0	1818	26.4%	RenderOneXLUSprite_Rotate_2Colours	src/render/SpriteDraw.cpp	
 0x5a59f0	1811	29.7%	DrawBlips	src/menu/Radar.cpp	
 0x465b80	1810	28.4%	GenerateRoadBlockPedsForCar	src/Tasks/TaskTypes/TaskComplexWanderCop.cpp	
