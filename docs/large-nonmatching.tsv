@@ -50,7 +50,6 @@ addr	size	score	function	source	android
 0x73c800	5063	18.1%	COccluder::MakeActive	src/render/Occluder.cpp	
 0x632500	4835	19.6%	AddToPopulation	src/Entity/Ped/PedPopulation.cpp	
 0x60fd00	4809	6.7%	ComputeRouteRoundEntityBoundingBox	src/Entity/Ped/PedObstacleRouting.cpp	
-0x53ed00	4740	89.1%	CControllerConfig::InitDefaultControlConfiguration	src/platform/ControllerConfig.cpp	
 0x6d2c90	4583	11.0%	CAutomobile::ProcessCarWheelPair	src/Entity/Vehicle/Automobile.cpp	Vehicles/Automobile.cpp:8074
 0x6bc1c0	4561	15.3%	CTaskComplexKillCriminal::ControlSubTask	src/Tasks/TaskTypes/PoliceTasks.cpp	Task/TaskPolice.cpp:1178
 0x501ec0	4492	25.3%	CAEVehicleAudioEntity::AddAudioEvent	src/Audio/Entities/AEVehicleAudioEntity.cpp	Audio/AEVehicleAudioEntity.cpp:498

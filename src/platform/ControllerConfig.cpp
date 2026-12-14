@@ -1813,6 +1813,10 @@ void CControllerConfig::SetControllerKeyAssociatedWithAction(int action, int key
     if (ConfigurationForAction[action][1].key != 0x420) n++;
     if (ConfigurationForAction[action][2].key != 0) n++;
     if (ConfigurationForAction[action][3].key != 0) n++;
+    // The dead store only exists to match: it emits nothing, but it gives the two stores below the
+    // original's alias classes. Without it, from the 20th inlined copy in 0x53ed00 on (once the
+    // compiler's points-at sets run out), the key store sinks below the next call's push.
+    ConfigurationForAction[action][slot].priority = 0;
     ConfigurationForAction[action][slot].key = key;
     ConfigurationForAction[action][slot].priority = n + 1;
 }
