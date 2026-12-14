@@ -2133,9 +2133,9 @@ bool CTaskSimpleGoToPointFine::MakeAbortable(CPed* a, int b, CEvent* c) {
     CPed* ped = a;
     AbortLook(ped);
     ped->SetMoveState(1);
-    ped->Vfunc23();
+    ped->SetMoveAnim();
     ped->SetMoveState(move_state);
-    ped->Vfunc23();
+    ped->SetMoveAnim();
     return true;
 }
 

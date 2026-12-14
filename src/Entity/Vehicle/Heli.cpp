@@ -434,7 +434,7 @@ LAB_6f93e2:
 // 0x6f9710
 // Draft: per-frame update of the vehicle's effect and speed-bucket state (SEH frame omitted).
 // Transcribed from the Ghidra draft, not matched.
-void CHeli::Vfunc68() {
+void CHeli::ProcessFlyingCarStuff() {
     CHeli* self = this;
     unsigned char b5;
     float fv;

@@ -16,6 +16,7 @@
 #include "events/EventClasses.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "Pool.h"
+#include "DestroyPool.h"
 #include <new>
 #include "Zone.h"
 #include "DataGlobalsC.h"
@@ -121,7 +122,7 @@ void PlaceMarkerCone(intptr_t id, CVector* pos, float size, unsigned char r, uns
                      unsigned char a, unsigned short pulse, float pulseFrac, short rot, char e); // 0x753480
 void operator_delete_arr(void* p);                                                               // 0x8533b5
 void CrtFree(void* p);                                                                           // 0x8534bd
-void EnableBurglaryHouses(char flag);                                                                     // 0x441cc0
+void EnableBurglaryHouses(bool flag);                                                                     // 0x441cc0
 void ResetAreaCodeForVisibleObjects();                                                                              // 0x441810
 extern char gCheatActive[0x5c];                                                                  // 0x9e0c58
 
@@ -985,59 +986,29 @@ void RemoveEntryExit(int i) {
 // name: Android CEntryExitManager::Shutdown
 // 0x4437b0
 void ShutdownEntryExitManager() {
-    ObjectPool<CEntryExit>* pool = gEntryExits;
-    int i = pool->size;
-    if (i != 0) {
-        do {
-            i--;
-            if (!pool->flags[i].free) {
-                CEntryExit* item = &pool->objects[i];
-                if (item) {
-                    gEntryExitTree->DeleteItem(item);
-                    pool = gEntryExits;
-                }
-            }
-        } while (i != 0);
+    int i = gEntryExits->GetSize();
+    while (i--) {
+        CEntryExit* e = gEntryExits->GetAt(i);
+        if (e)
+            gEntryExitTree->DeleteItem(e);
     }
-    if (pool) {
-        pool->Flush();
-        operator delete(pool);
-    }
-    gEntryExits = 0;
-    if (gEntryExitTree)
-        delete gEntryExitTree;
-    gEntryExitStackPosn = 0;
+    DestroyPool(gEntryExits);
+    delete gEntryExitTree;
     gEntryExitTree = 0;
+    gEntryExitStackPosn = 0;
 }
 
 // name: Android CEntryExitManager::ShutdownForRestart
 // 0x443870
 void ShutdownEntryExitManagerForRestart() {
-    ObjectPool<CEntryExit>* pool = gEntryExits;
-    int i = pool->size;
-    if (i != 0) {
-        int off = i * 0x3c;
-        do {
-            i--;
-            off -= 0x3c;
-            if (!pool->flags[i].free) {
-                CEntryExit* entry = &pool->objects[i]; // off == i * 0x3c
-                if (entry != 0) {
-                    entry->m_Flags |= 0x4000;
-                    if ((entry->m_Flags & 0x8000) != 0 && !gEntryExits->flags[i].free) {
-                        CEntryExit* item = &gEntryExits->objects[i];
-                        gEntryExitTree->DeleteItem(item);
-                        ObjectPool<CEntryExit>* p = gEntryExits;
-                        int idx = item - p->objects;
-                        p->flags[idx].free = 1;
-                        if (idx < p->firstFree) {
-                            p->firstFree = idx;
-                        }
-                    }
-                }
-            }
-            pool = gEntryExits;
-        } while (i != 0);
+    int i = gEntryExits->GetSize();
+    while (i--) {
+        CEntryExit* entry = gEntryExits->GetAt(i);
+        if (entry) {
+            entry->m_Flags |= 0x4000;
+            if (entry->m_Flags & 0x8000)
+                RemoveEntryExit(i);
+        }
     }
     EnableBurglaryHouses(0);
     if (gEntryExitActive != 0) {

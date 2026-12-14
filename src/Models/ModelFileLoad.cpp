@@ -67,20 +67,20 @@ void CShortPosRecord::Func_546fd0(short a0, short a1, short a2, char a3, char a4
 // leading blanks are skipped. NULL at the end of the file.
 // 0x547000
 char* LoadLine(FILE* f) {
-    if (!FileReadLine(f, gLineBuffer, 0x200))
+    char* line = gLineBuffer;
+    if (!FileReadLine(f, line, sizeof(gLineBuffer)))
         return 0;
-    for (char* p = gLineBuffer; *p; p++)
-        if ((unsigned char)*p < ' ' || *p == ',')
-            *p = ' ';
-    char* p = gLineBuffer;
-    while ((unsigned char)*p <= ' ' && *p)
-        p++;
-    return p;
+    for (int i = 0; line[i]; ++i)
+        if ((unsigned char)line[i] < ' ' || line[i] == ',')
+            line[i] = ' ';
+    while ((unsigned char)*line <= ' ' && *line)
+        ++line;
+    return line;
 }
 
 // next line of a text buffer (commas and control characters become spaces); null at the end
 // 0x547070
-char* ReadLineFromBuffer_547070(char** buf, int* size) {
+char* ReadLineFromBuffer(char** buf, int* size) {
     unsigned char* p = (unsigned char*)*buf;
     char* out = gColPluginBuf.bytes;
     if (*size < 1 || !*p)

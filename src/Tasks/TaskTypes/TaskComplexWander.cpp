@@ -1102,7 +1102,7 @@ bool CTaskSimpleGoToPoint::ProcessPed(CPed* p) {
                     }
                 }
             } else {
-                ped->Vfunc23();
+                ped->SetMoveAnim();
             }
         }
         float r2 = field_18 * field_18;
@@ -2948,7 +2948,7 @@ CTask* CTaskComplexGoToPointAndStandStillAndAchieveHeading::CreateNextSubTask(CP
 }
 
 // The original's CreateSubTask(type) inlined with a constant (0x697d80's table has 3 states, only the
-// first `new` live): GoToPoint (type 0x384) is state 0, then the two Vfunc8 creates. Types from Vfunc8.
+// first `new` live). State 0 is GoToPoint (type 0x384). CreateNextSubTask identifies the other two types.
 static CTask* CreateSubTask_697d80(CTaskComplexGoToPointAndStandStillAndAchieveHeading* t, int type) {
     switch (type) {
         case 0x384:

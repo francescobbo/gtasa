@@ -740,17 +740,8 @@ void Func_74eaf0(void* clump) {
 // 0x74eb10
 void ShutdownMarkers3d() {
     for (int i = 0; i < 32; i++) {
-        C3dMarker* m = &gMarkerArray[i];
-        if (m->atomic) {
-            m->id = 0;
-            m->startTime = 0;
-            m->type = 0x101; // type free; the dword write also cleared placed and m_IsActive
-            m->placed = 0;
-            m->m_IsActive = 0;
-            RwFrame* frame = m->atomic->parent;
-            RpAtomicDestroy(m->atomic);
-            RwFrameDestroy(frame);
-            m->atomic = 0;
+        if (gMarkerArray[i].atomic) {
+            gMarkerArray[i].DeleteMarkerObject();
         }
     }
     for (int i = 0; i < 7; i++) {

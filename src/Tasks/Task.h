@@ -7,7 +7,7 @@ class CPed;
 // Bases of the AI task classes (RTTI: CTask, CTaskSimple, CTaskComplex). The base unit is
 // 0x6399c0-0x639d37 (src/Tasks/Task.cpp): out-of-line ctors/dtors, CTaskComplex slot 7,
 // the task pool instances and CTask::operator new/delete (derived ??_G call 0x639c10).
-// Slot names: Vfunc<N> placeholders except these, named from behaviour (all overrides in
+// Slot names inferred from behaviour (all overrides in
 // build/classes.tsv, 2026-11 refactor survey):
 //   1 Clone:       306 overrides, every one builds `new X(fields)` of its own class
 //   2 GetSubTask:  CTaskSimple returns NULL, CTaskComplex returns its owned m_pSubTask

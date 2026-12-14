@@ -74,7 +74,6 @@ The reference scan checks direct calls, jumps and stored addresses. It can miss 
 | 274 | `0x5868c0` | 67 | 46.3% | `Func_5868c0` | `src/World/TheZones.cpp` |  |
 | 275 | `0x6363c0` | 67 | 68.7% | `IKChain_c::Func_6363c0` | `src/Ragdoll/IkMgr.cpp` |  |
 | 277 | `0x651d00` | 67 | 50.7% | `CTaskSimpleDie::~CTaskSimpleDie` | `src/Tasks/TaskTypes/TaskSimpleDie.cpp` |  |
-| 285 | `0x765f30` | 68 | 88.2% | `FindTxdSlotByHash_765f30` | `src/streaming/TxdStore.cpp` |  |
 | 286 | `0x547560` | 69 | 49.3% | `LoadCollisionBounds_547560` | `src/Models/ModelFileLoad.cpp` |  |
 | 289 | `0x61ef00` | 69 | 21.7% | `CDecisionMaker::Func_61ef00` | `src/Entity/Ped/InterestingEvents.cpp` |  |
 | 292 | `0x407d10` | 70 | 81.4% | `DeleteRwObjectsInList_407d10` | `src/streaming/Streaming.cpp` |  |

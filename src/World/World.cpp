@@ -2228,7 +2228,8 @@ static inline void DeleteList_57c(CPtrNode* n) {
 }
 
 // same with the type bitfield (the codegen differs from DeleteList_57c)
-static inline void DeleteList_57d(CPtrNode* n) {
+// ShutdownWorld inlines all six traversals. MSVC otherwise outlines the later ones.
+static __forceinline void DeleteList_57d(CPtrNode* n) {
     while (n) {
         CEntity* e = (CEntity*)n->item;
         CPtrNode* next = n->next;
@@ -2371,48 +2372,50 @@ void Func_57cf00(CPtrNode** list, float x1, float y1, float x2, float y2) {
 // 0x57d250
 void ShutdownWorld() {
     ShutdownIplStore();
-    for (CPtrNode** s = &gLodLists[0].head; (intptr_t)s < (intptr_t)&gLodLists[30 * 30]; s++)
-        DeleteList_57c(*s);
-    for (CPtrNode** r = RepeatHeads(0); (intptr_t)r < (intptr_t)&gRepeatSectors[256]; r += 3) {
-        DeleteList_57c(r[0]);
-        DeleteList_57c(r[1]);
-        DeleteList_57c(r[2]);
+    for (int k = 0; k < 30 * 30; k++)
+        DeleteList_57d(gLodLists[k].head);
+    for (int k = 0; k < 16 * 16; k++) {
+        CRepeatSector& sector = gRepeatSectors[k];
+        DeleteList_57d(sector.lists[0].AsPtrList()->head);
+        DeleteList_57d(sector.lists[1].AsPtrList()->head);
+        DeleteList_57d(sector.lists[2].AsPtrList()->head);
     }
-    for (CPtrNode** s = SectorHeads(0); (intptr_t)s < (intptr_t)&gSectors[120 * 120]; s += 2) {
-        DeleteList_57c(s[0]);
-        DeleteList_57c(s[1]);
-        ((CPtrList*)&s[0])->Flush();
-        ((CPtrListDouble*)&s[1])->Flush();
+    for (int k = 0; k < 120 * 120; k++) {
+        CSector& sector = gSectors[k];
+        DeleteList_57d(sector.buildings.head);
+        DeleteList_57d(sector.dummies.AsPtrList()->head);
+        sector.buildings.Flush();
+        sector.dummies.Flush();
     }
-    unsigned i = 0;
-    for (CPtrNode** s = SectorHeads(0); (intptr_t)s < (intptr_t)&gSectors[120 * 120]; s += 2, i++) {
-        if (s[0]) {
-            sprintf(gStatNameBuf, "Building overlap list %d,%d not empty\n", i % 120, i / 120);
-            ((CPtrList*)&s[0])->Flush();
+    for (int i = 0; i < 120 * 120; ++i) {
+        CSector& sector = gSectors[i];
+        if (sector.buildings.head) {
+            sprintf(gStatNameBuf, "Building overlap list %d,%d not empty\n", (unsigned)i % 120, (unsigned)i / 120);
+            sector.buildings.Flush();
         }
-        if (s[1]) {
-            sprintf(gStatNameBuf, "Dummy overlap list %d,%d not empty\n", i % 120, i / 120);
-            ((CPtrListDouble*)&s[1])->Flush();
+        if (sector.dummies.first) {
+            sprintf(gStatNameBuf, "Dummy overlap list %d,%d not empty\n", (unsigned)i % 120, (unsigned)i / 120);
+            sector.dummies.Flush();
         }
     }
-    i = 0;
-    for (CPtrNode** r = &RepeatHeads(0)[2]; (intptr_t)r < (intptr_t)&RepeatHeads(256)[2]; r += 3, i++) {
-        if (r[-2]) {
-            sprintf(gStatNameBuf, "Vehicle overlap list %d,%d not empty\n", i % 120, i / 120);
-            ((CPtrListDouble*)&r[-2])->Flush();
+    for (int i = 0; i < 16 * 16; ++i) {
+        CRepeatSector& sector = gRepeatSectors[i];
+        if (sector.lists[0].first) {
+            sprintf(gStatNameBuf, "Vehicle overlap list %d,%d not empty\n", (unsigned)i % 120, (unsigned)i / 120);
+            sector.lists[0].Flush();
         }
-        if (r[-1]) {
-            sprintf(gStatNameBuf, "Ped overlap list %d,%d not empty\n", i % 120, i / 120);
-            ((CPtrListDouble*)&r[-1])->Flush();
+        if (sector.lists[1].first) {
+            sprintf(gStatNameBuf, "Ped overlap list %d,%d not empty\n", (unsigned)i % 120, (unsigned)i / 120);
+            sector.lists[1].Flush();
         }
-        if (r[0]) {
-            sprintf(gStatNameBuf, "Object overlap list %d,%d not empty\n", i % 120, i / 120);
-            ((CPtrListDouble*)&r[0])->Flush();
+        if (sector.lists[2].first) {
+            sprintf(gStatNameBuf, "Object overlap list %d,%d not empty\n", (unsigned)i % 120, (unsigned)i / 120);
+            sector.lists[2].Flush();
         }
     }
     gListMovingEntityPtrs.Flush();
     gListObjectsWithControlCode.Flush();
-    for (int p = 0; p < 2; p++)
+    for (unsigned p = 0; p < 2; p++)
         gPlayerInfos[p].m_PlayerData.ClearIntelligence();
 }
 

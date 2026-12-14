@@ -28,7 +28,7 @@ bool CTaskSimpleTired::MakeAbortable(CPed* ped, int priority, CEvent* ev) {
 // 0x653000
 void CTaskSimpleTired::StartAnim(CPed* ped) {
     ped->SetMoveState(1);
-    ped->Vfunc23();
+    ped->SetMoveAnim();
     m_Timer.length = m_TiredDurationMs;
     m_Timer.start = gTimeMs;
     m_Timer.set = 1;

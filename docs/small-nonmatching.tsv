@@ -68,7 +68,6 @@ addr	size	score	function	source	android
 0x651d00	67	50.7%	CTaskSimpleDie::CTaskSimpleDie	src/Tasks/TaskTypes/TaskSimpleDie.cpp	
 0x5f29a0	68	78.8%	SetEnvMapTexture_5f29a0	src/render/CustomPipelines.cpp	
 0x5f3620	68	78.8%	SetEnvMapTexture_5f3620	src/render/CustomPipelines.cpp	
-0x765f30	68	88.2%	FindTxdSlotByHash_765f30	src/streaming/TxdStore.cpp	
 0x547560	69	49.3%	LoadCollisionBounds_547560	src/Models/ModelFileLoad.cpp	
 0x407d10	70	81.4%	DeleteRwObjectsInList_407d10	src/streaming/Streaming.cpp	
 0x55fc60	70	17.0%	CSimpleTransform::SetFromMatrix	src/Entity/Physical.cpp	
@@ -85,7 +84,6 @@ addr	size	score	function	source	android
 0x683a40	74	21.2%	CTaskComplexSmartFleePoint::ComputeFleeDir	src/Tasks/TaskTypes/TaskComplexFlee.cpp	Task/TaskFlee.cpp:325
 0x515040	75	23.7%	CBugstarMessage::AppendZeroInt	src/app/BugstarInterface.cpp	
 0x560c30	75	74.7%	CPlayerInfo::GetSpeed_Hook	src/Entity/Ped/PlayerInfo.cpp	
-0x5ec840	75	PREFIX	CloseSaveFile	src/save/SaveGame.cpp	
 0x71df20	75	27.3%	CVehicle::ScalarDeletingDestructor	src/Entity/Vehicle/Vehicle.cpp	
 0x76de00	75	25.6%	Func_76de00	src/Weapon/WeaponProjectiles.cpp	
 0x6f2220	76	21.1%	CBoat::SetModelIndex	src/Entity/Vehicle/Boat.cpp	Vehicles/boat.cpp:159
@@ -114,7 +112,6 @@ addr	size	score	function	source	android
 0x41db90	92	13.0%	CPlaceable::GetRight	src/Entity/Vehicle/SimpleBikeAI.cpp	
 0x5474a0	92	49.5%	StartLoadClumpFile	src/Models/ModelFileLoad.cpp	
 0x606980	92	55.4%	CPedAttractor::IsRegisteredWithPed	src/Entity/Ped/PedAttractor.cpp	Peds/PedAttractor.cpp:236
-0x6551a0	92	13.1%	CleanUpTaskSequencesForShutdown	src/Tasks/TaskComplexSequenceSlots.cpp	
 0x7214a0	93	25.8%	WaterDistanceFade	src/World/WaterLevel.cpp	
 0x4d37b0	94	61.8%	CVehicleModelInfo::SetupPlate_4d37b0	src/Models/VehicleModelInfo.cpp	
 0x55ff30	94	19.5%	Func_55ff30	src/Entity/Physical.cpp	
@@ -129,7 +126,6 @@ addr	size	score	function	source	android
 0x679bc0	96	77.4%	CTaskSimpleEvasiveDive::MakeAbortable	src/Tasks/TaskTypes/EvasiveAndHitWithCarTasks.cpp	Task/TaskCollisionResponse.cpp:232
 0x6c7c10	96	50.0%	GetFleeTargetFlags	src/Entity/Ped/Formation.cpp	
 0x7476d0	96	21.3%	UpdateStaticShadows	src/render/StaticShadows.cpp	
-0x547000	97	31.0%	LoadLine	src/Models/ModelFileLoad.cpp	
 0x758730	97	37.5%	IsHiddenOrFlaggedObject	src/render/Sprite2d.cpp	
 0x75cbf0	97	90.7%	ForecastWeather	src/World/Weather.cpp	
 0x5f4530	98	68.1%	SupportsVehiclePipeline	src/render/CustomPipelines.cpp	
@@ -152,7 +148,6 @@ addr	size	score	function	source	android
 0x5a0740	101	24.1%	Func_5a0740	src/menu/Radar.cpp	
 0x682f40	101	36.2%	CTaskComplexFleePoint::CTaskComplexFleePoint	src/Tasks/TaskTypes/TaskComplexFlee.cpp	
 0x4414e0	102	86.7%	Func_4414e0	src/World/EntryExit.cpp	
-0x441cc0	102	17.3%	EnableBurglaryHouses	src/World/EntryExit.cpp	
 0x4fbb20	102	96.1%	CAESoundManager::CancelSoundsOfThisEventPlayingForThisEntityAndPhysical	src/Audio/Managers/AESoundManager.cpp	Audio/AESoundManager.cpp:992
 0x5a7080	102	35.1%	Interior_c::GetTileCentre	src/Interior/Interior.cpp	Interiors/Interior.cpp:1088
 0x689a60	102	83.3%	CTaskComplexPassObject::CTaskComplexPassObject	src/Tasks/TaskTypes/TaskSocialInteractions.cpp	
@@ -169,7 +164,6 @@ addr	size	score	function	source	android
 0x73b110	104	36.4%	GetMapGridCell	src/Breakable/Glass.cpp	
 0x41b4c0	105	70.3%	RemoveCol_41b4c0	src/Collision/ColStore.cpp	
 0x5f4950	105	79.0%	Func_5f4950	src/render/CustomPipelines.cpp	
-0x655130	105	41.7%	Func_655130	src/Tasks/TaskComplexSequenceSlots.cpp	
 0x77af50	105	29.9%	Func_77af50	src/platform/PlatformHelpers.cpp	
 0x516a80	106	81.1%	CCamera::ApplyVehicleCameraTweaks	src/Camera/Cam.cpp	Core/Camera.cpp:3280
 0x5f5420	106	64.2%	ReadSpecMat	src/render/CustomPipelines.cpp	
@@ -203,7 +197,6 @@ addr	size	score	function	source	android
 0x4d1c00	109	47.2%	SetTrainRenderCB_4d1c00	src/Models/VehicleModelInfo.cpp	
 0x4d1da0	109	46.3%	SetBigRenderCB_4d1da0	src/Models/VehicleModelInfo.cpp	
 0x541370	109	84.4%	CControllerConfig::BindingLabel	src/platform/ControllerConfig.cpp	
-0x549b00	109	92.7%	CFireMgr::Shutdown	src/Fx/Fire.cpp	
 0x683930	109	72.4%	CTaskComplexSmartFleePoint::CTaskComplexSmartFleePoint	src/Tasks/TaskTypes/TaskComplexFlee.cpp	
 0x6953b0	109	37.0%	CTaskComplexGotoDoorAndOpen::CTaskComplexGotoDoorAndOpen	src/Tasks/TaskTypes/TaskComplexWander.cpp	
 0x6b23a0	109	82.6%	CTaskSimplePlayerOnFoot::CTaskSimplePlayerOnFoot	src/Tasks/TaskTypes/TaskSimplePlayerOnFoot.cpp	
@@ -220,7 +213,7 @@ addr	size	score	function	source	android
 0x697920	110	55.2%	CTaskComplexGoToPointAndStandStillTimed::ControlSubTask	src/Tasks/TaskTypes/TaskComplexWander.cpp	Task/TaskGoTo.cpp:565
 0x77a9d0	110	63.4%	Func_77a9d0	src/platform/Win32Platform.cpp	
 0x4419d0	111	18.3%	SetEntryExitFlagByName	src/World/EntryExitManager.cpp	
-0x547070	111	21.8%	ReadLineFromBuffer_547070	src/Models/ModelFileLoad.cpp	
+0x547070	111	21.8%	ReadLineFromBuffer	src/Models/ModelFileLoad.cpp	
 0x585a70	111	85.7%	Func_585a70	src/World/TheZones.cpp	
 0x5a1d60	111	36.9%	UpdateRadarTileBounds_5a1d60	src/menu/Radar.cpp	
 0x5be260	111	48.2%	Func_5be260	src/Entity/Ped/Clothes.cpp	
@@ -252,7 +245,6 @@ addr	size	score	function	source	android
 0x732db0	113	47.8%	SetupPlateMaterialCB_732db0	src/Entity/Vehicle/LicensePlates.cpp	
 0x73bbd0	113	61.1%	ToScreen_73bbd0	src/render/Occluder.cpp	
 0x41b250	114	60.0%	SetCollisionRequired_41b250	src/Collision/ColStore.cpp	
-0x567fe0	114	45.9%	CQuadTreeNode::~CQuadTreeNode	src/Collision/QuadTree.cpp	
 0x5cb3c0	114	88.6%	Func_5cb3c0	src/Scripts/Cutscene.cpp	
 0x5fb360	114	13.0%	CPed::Func_5fb360	src/Entity/Ped/PedMethods.cpp	
 0x687eb0	114	11.8%	CTaskComplexTrackEntity::CreateFirstSubTask	src/Tasks/TaskTypes/TaskComplexTrackEntity.cpp	Task/TaskGangs.cpp:1312
@@ -275,7 +267,6 @@ addr	size	score	function	source	android
 0x446e80	117	72.6%	IsZoneInfoListed	src/World/GangWars.cpp	
 0x4b87f0	117	18.2%	CEventLeaderEnteredCarAsDriver::AffectsPedGroup	src/Events/CEventLeaderEnteredCarAsDriver.cpp	Event/Events.cpp:3394
 0x5ccb00	117	96.6%	Func_5ccb00	src/Entity/Object/CutsceneObject.cpp	
-0x5dae30	117	46.7%	Func_5dae30	src/platform/GameStartup.cpp	
 0x641cd0	117	48.7%	CTaskComplexDestroyCarMelee::CTaskComplexDestroyCarMelee	src/Tasks/TaskTypes/TaskComplexKillPedOnFoot.cpp	
 0x66bf80	117	53.1%	CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::Clone	src/Tasks/TaskTypes/TaskSimpleCarGoToPointNearDoorUntilDoorNotInUse.cpp	Task/TaskCarAccessories.cpp:1448
 0x688710	117	69.2%	CTaskGangHasslePed::CTaskGangHasslePed	src/Tasks/TaskTypes/TaskSocialInteractions.cpp	
@@ -288,7 +279,6 @@ addr	size	score	function	source	android
 0x5b0420	119	80.2%	Interior_c::Shop_AddShelfInfo	src/Interior/InteriorShop.cpp	Interiors/InteriorShop.cpp:378
 0x72f420	119	47.6%	InitCoronas	src/Fx/Corona.cpp	
 0x7681c0	119	42.0%	AlphaObjectInfo>::InsertSorted	src/render/VisibilityPlugins.cpp	
-0x77ab60	119	25.8%	CreateMouseDevice	src/platform/PlatformHelpers.cpp	
 0x46f9a0	120	68.3%	CBrains::AddNewScriptBrain	src/Scripts/ScriptBrainsAndTaskHelpers.cpp	
 0x586840	120	35.7%	GetNavZoneIndexByName	src/World/TheZones.cpp	
 0x613190	120	13.6%	CPedGroupIntelligence::Func_613190	src/Entity/Ped/PedGroupTaskAllocation.cpp	
@@ -318,12 +308,10 @@ addr	size	score	function	source	android
 0x6c5ce0	123	44.2%	CTaskComplexInvestigateDeadPed::CTaskComplexInvestigateDeadPed	src/Tasks/TaskTypes/TaskComplexInvestigateDeadPed.cpp	
 0x6c7da0	123	80.5%	CPedList::FillUpHoles	src/Entity/Ped/Formation.cpp	Task/TaskAllocator/formation.cpp:149
 0x6c9be0	123	41.2%	CTaskAllocatorAttack::CTaskAllocatorAttack	src/Tasks/TaskAllocator.cpp	
-0x734c30	123	73.6%	ShutdownEscalators	src/Entity/Object/ObjGroups.cpp	
 0x7649d0	123	27.4%	Func_7649d0	src/RenderWare/D3DResourceSystem.cpp	
 0x4064e0	124	16.2%	CdStreamSync_4064e0	src/streaming/CdStream.cpp	
 0x454000	124	36.8%	CPathFind::CountNeighboursToBeSwitchedOff	src/Path/PathFind.cpp	Control/pathfind.cpp:1891
 0x569470	124	29.9%	Func_569470	src/Entity/EntityRender.cpp	
-0x5b55e0	124	28.7%	CBreakManager::ResetAll	src/Breakable/BreakManager.cpp	
 0x616e00	124	47.6%	CPedGroupMembership::PromoteFollower	src/Entity/Ped/PedIK.cpp	
 0x45dd00	125	48.0%	StopPlayback_45dd00	src/World/Pickups.cpp	
 0x5b33f0	125	NOPICK	CVector::NormaliseAndMag	src/Core/Vector.cpp	Maths/Vector.cpp:65
@@ -341,7 +329,6 @@ addr	size	score	function	source	android
 0x766b30	126	65.3%	RenderAtomicWithAlpha_766b30	src/render/VisibilityPlugins.cpp	
 0x4046e0	127	53.4%	SetIfIplIsRequiredReducedBB_4046e0	src/streaming/IplStore.cpp	
 0x41b1d0	127	53.4%	SetIfCollisionIsRequiredReducedBB_41b1d0	src/Collision/ColStore.cpp	
-0x5491a0	127	88.2%	CFire::Draft_5491a0	src/Fx/Fire.cpp	
 0x55fff0	127	16.0%	Func_55fff0	src/Entity/Physical.cpp	
 0x602890	127	76.4%	CPed::RestoreSavedWeapon	src/Entity/Ped/Ped.cpp	
 0x61c1d0	127	35.9%	CAttractorScanner::Init	src/Entity/Ped/EntityScanner.cpp	
@@ -383,7 +370,6 @@ addr	size	score	function	source	android
 0x695b20	130	21.1%	CTaskComplexGotoDoorAndOpen::ControlSubTask	src/Tasks/TaskTypes/TaskComplexWander.cpp	Task/TaskGoTo.cpp:3901
 0x6ba9d0	130	94.6%	CTaskComplexPolicePursuit::~CTaskComplexPolicePursuit	src/Tasks/TaskTypes/PoliceTasks.cpp	
 0x6bf510	130	69.4%	CTaskSimpleAffectSecondaryBehaviour::ProcessPed	src/Tasks/TaskTypes/TaskSimpleHoldEntity.cpp	Task/TaskSecondary.cpp:329
-0x5499e0	131	43.9%	CFireMgr::CreateAllFxSystems	src/Fx/Fire.cpp	
 0x568ab0	131	30.7%	CRect::Func_568ab0	src/Core/RectBox.cpp	
 0x61c860	131	64.9%	CDecision::FromArrays	src/Entity/Ped/Decision.cpp	
 0x6977a0	131	21.4%	CTaskComplexGoToPointAndStandStill::CreateNextSubTask	src/Tasks/TaskTypes/TaskComplexWander.cpp	Task/TaskGoTo.cpp:423
@@ -418,7 +404,6 @@ addr	size	score	function	source	android
 0x692cd0	134	4.3%	CTaskComplexFollowPointRoute::NextRoutePoint	src/Tasks/TaskTypes/TaskComplexWander.cpp	
 0x750400	134	62.0%	Func_750400	src/render/MarkerQueue.cpp	
 0x764360	134	64.2%	D3DIndexDataBuffer::Pop	src/RenderWare/D3DResourceSystem.cpp	
-0x7666f0	134	33.5%	LoadTxd	src/streaming/TxdStore.cpp	
 0x499420	135	92.6%	IsEntityWithinAnySearchLight	src/Scripts/ScriptSearchLightTests.cpp	
 0x4b3030	135	24.3%	CEventGroup::Func_4b3030	src/Events/CEventGroup.cpp	
 0x4b8400	135	10.0%	CEventScriptCommand::GetEventPriority	src/Events/CEvent.cpp	Event/Events.cpp:3292
@@ -452,9 +437,7 @@ addr	size	score	function	source	android
 0x660930	139	73.4%	CTaskComplexDrivePointRoute::CreateFirstSubTask	src/Tasks/TaskTypes/CarDriveEnterLeaveTasks.cpp	Task/TaskCar.cpp:3871
 0x67a900	139	48.6%	CTaskComplexWalkRoundCar::FollowRoute	src/Tasks/TaskTypes/EvasiveAndHitWithCarTasks.cpp	
 0x6b5760	139	60.7%	CTaskSimpleSwim::~CTaskSimpleSwim	src/Tasks/TaskTypes/TaskSimpleSwim.cpp	
-0x7664d0	139	56.6%	RemoveTxd	src/streaming/TxdStore.cpp	
 0x4f36d0	140	79.1%	CAERadioTrackManager::ResetStatistics	src/Audio/Managers/AERadioTrackManager.cpp	Audio/AERadioTrackManager.cpp:525
-0x53eb60	140	87.1%	CControllerConfig::MakeControllerActionsBlank	src/platform/ControllerConfig.cpp	
 0x5b88f0	140	21.7%	CObject::Teleport	src/Entity/Object/Object.cpp	Objects/Object.cpp:1388
 0x5bc0e0	140	82.1%	Func_5bc0e0	src/Entity/Ped/Clothes.cpp	
 0x626110	140	35.0%	CPed::Func_626110	src/Entity/Ped/PlayerPed.cpp	
@@ -480,7 +463,6 @@ addr	size	score	function	source	android
 0x620740	142	10.3%	CDecisionChoice::Func_620740	src/Entity/Ped/DecisionMakerResponses.cpp	
 0x642c90	142	25.0%	CTaskComplexSeekCoverUntilTargetDead::FindLiveGroupMember	src/Tasks/TaskTypes/TaskComplexKillPedOnFoot.cpp	
 0x66dd50	142	65.5%	CTaskSimpleBikeJacked::CTaskSimpleBikeJacked	src/Tasks/TaskTypes/CarTaskDoorStatesAndExit.cpp	
-0x765ea0	142	93.7%	FindTxdSlot	src/streaming/TxdStore.cpp	
 0x4ddc10	143	36.8%	CAnimManager::AddAnimation	src/Animation/AnimBlendAggregate.cpp	Animation/AnimManager.cpp:158
 0x519da0	143	91.6%	CCamera::ProcessFOVLerp	src/Camera/Camera.cpp	Core/Camera.cpp:12861
 0x691970	143	17.2%	CTaskComplexGoToPointAndStandStill::SelectMoveState	src/Tasks/TaskTypes/TaskGoToPoint.cpp	Task/TaskGoTo.cpp:443
@@ -488,7 +470,6 @@ addr	size	score	function	source	android
 0x40a520	144	31.0%	RequestFile	src/streaming/Streaming.cpp	
 0x653b80	144	31.4%	CTaskComplexObserveTrafficLightsAndAchieveHeading::CreateNextSubTask	src/Tasks/TaskTypes/TaskComplexObserveTrafficLights.cpp	Task/TaskBasic.cpp:1293
 0x7075a0	144	51.4%	Func_7075a0_a06	src/Entity/Vehicle/Train.cpp	
-0x77aec0	144	92.4%	EnumPadCallback	src/platform/PlatformHelpers.cpp	
 0x44d000	145	61.4%	Func_44d000	src/World/Garages.cpp	
 0x4bde10	145	90.3%	CEventDamage::CloneEditable	src/Events/CEvent.cpp	Event/Events.cpp:1269
 0x4c51c0	145	37.6%	CEventHandler::ComputeFireNearbyResponse	src/Events/CEventHandler.cpp	EventHandler/EventHandler.cpp:4755
@@ -503,7 +484,6 @@ addr	size	score	function	source	android
 0x4d7f90	146	89.9%	NamesMatch_4d7f90	src/render/RasterTracking.cpp	
 0x5471e0	146	80.1%	SetAtomicModelCB_5471e0	src/Models/ModelFileLoad.cpp	
 0x5a77d0	146	14.4%	Interior_c::Exit	src/Interior/Interior.cpp	Interiors/Interior.cpp:86
-0x5bb340	146	28.9%	CProcObjectMan::Exit	src/Plant/ProcObjectMan.cpp	
 0x684570	146	57.9%	CTaskComplexSmartFleeEntity::CreateFirstSubTask	src/Tasks/TaskTypes/TaskComplexFlee.cpp	Task/TaskFlee.cpp:533
 0x6941c0	146	50.0%	CTaskComplexAvoidEntity::CTaskComplexAvoidEntity	src/Tasks/TaskTypes/TaskComplexWander.cpp	
 0x73b180	146	46.7%	GetPlayerGridCell	src/Breakable/Glass.cpp	
@@ -513,7 +493,7 @@ addr	size	score	function	source	android
 0x6235b0	147	37.4%	CDecisionMakers::Add	src/Entity/Ped/DecisionMakerTables.cpp	
 0x687b20	147	64.6%	CTaskComplexTrackEntity::CTaskComplexTrackEntity	src/Tasks/TaskTypes/TaskComplexTrackEntity.cpp	
 0x6cd0f0	147	35.8%	CText::GetUpperCase	src/menu/Text.cpp	Text/text.cpp:199
-0x734b90	147	60.8%	CEntity::Func_734b90	src/Entity/Object/ObjGroups.cpp	
+0x734b90	147	60.8%	CEntity::Func_734b90	src/Fx/PlaneTrail.cpp	Renderer/fluff.cpp:267
 0x441440	148	97.3%	CEntryExit::Func_441440	src/World/EntryExitManager.cpp	
 0x4b3fa0	148	28.0%	CEventGunShot::TakesPriorityOver	src/Events/CEvent.cpp	Event/Events.cpp:539
 0x6243d0	148	41.2%	Func_6243d0	src/Entity/Ped/PedIntelligenceProcess.cpp	
@@ -526,8 +506,6 @@ addr	size	score	function	source	android
 0x680c10	149	75.5%	CTaskComplexExtinguishFireOnFoot::FindNearestFire	src/Tasks/TaskTypes/TaskEmergencyServices.cpp	Task/TaskEmergencyServices.cpp:1004
 0x6813f0	149	89.3%	CTaskComplexMedicTreatInjuredPed::CreateFirstSubTask	src/Tasks/TaskTypes/TaskEmergencyServices.cpp	Task/TaskEmergencyServices.cpp:334
 0x6be920	149	95.3%	??_GCTaskComplexPolicePursuit@@UAEPAXI@Z	src/Tasks/TaskTypes/PoliceTasks.cpp	
-0x76cc60	149	57.7%	RemoveAllProjectiles	src/Weapon/WeaponProjectiles.cpp	
-0x779e40	149	25.5%	Func_779e40	src/platform/Win32Platform.cpp	
 0x455d20	150	17.6%	Func_455d20	src/Path/PathFind.cpp	
 0x4fba20	150	31.9%	CAESoundManager::RequestNewSound	src/Audio/Managers/AESoundManager.cpp	Audio/AESoundManager.cpp:869
 0x5195f0	150	49.0%	CCamera::CameraVehicleModeSpecialCases	src/Camera/Camera.cpp	Core/Camera.cpp:12627
@@ -564,7 +542,6 @@ addr	size	score	function	source	android
 0x667fc0	153	99.3%	CTaskComplexShuffleSeats::CreateFirstSubTask	src/Tasks/TaskTypes/DrivePointRouteAndSeatTasks.cpp	Task/TaskCar.cpp:4074
 0x66f430	153	48.7%	CTaskSimpleCarSlowDragPedOut::Clone	src/Tasks/TaskTypes/CarTaskDoorStatesAndExit.cpp	
 0x68abf0	153	51.3%	CTaskComplexPassObject::Clone	src/Tasks/TaskTypes/TaskSocialInteractions.cpp	
-0x7324c0	153	47.7%	ShutdownCarPlateMgr	src/Entity/Vehicle/LicensePlates.cpp	
 0x547280	154	76.0%	LoadAtomicFromStream_547280	src/Models/ModelFileLoad.cpp	
 0x5a0580	154	73.2%	RadarBlipAlpha_5a0580	src/menu/Radar.cpp	
 0x609830	154	20.8%	CPedAttractor::~CPedAttractor	src/Entity/Ped/PedAttractor.cpp	
@@ -601,7 +578,6 @@ addr	size	score	function	source	android
 0x5a0620	158	65.4%	RadarToScreen	src/menu/Radar.cpp	
 0x60bec0	158	65.6%	CPed::Func_60bec0	src/Entity/Ped/PedObstacleRouting.cpp	
 0x65f210	158	12.5%	CTaskComplexLeaveCar::OpenDoorForPed	src/Tasks/TaskTypes/CarDriveEnterLeaveTasks.cpp	
-0x74eb10	158	70.3%	ShutdownMarkers3d	src/render/C3dMarker.cpp	
 0x44b600	159	11.7%	CGarage::IsPointInside	src/World/Garages.cpp	
 0x4c0330	159	96.2%	CEventKnockOffBike::Clone	src/Events/CEvent.cpp	
 0x5d1360	159	66.9%	PedClassFromName_5d1360	src/streaming/FileLoader.cpp	
@@ -686,10 +662,8 @@ addr	size	score	function	source	android
 0x761070	166	92.2%	Func_761070	src/streaming/ClumpStream.cpp	
 0x76ce20	166	26.7%	InitFxRecords_76ce20	src/Weapon/WeaponProjectiles.cpp	
 0x4d30c0	167	15.8%	CVehicleStructure::CVehicleStructure	src/Models/VehicleModelInfo.cpp	ModelInfo/VehicleModelInfo.cpp:520
-0x5dd290	167	84.0%	InitialiseCoreDataAfterRW	src/platform/GameStartup.cpp	
 0x655420	167	52.7%	CTaskComplexBeInGroup::MonitorMainGroupTask	src/Tasks/TaskTypes/TaskComplexBeInGroup.cpp	Task/TaskBasic.cpp:2441
 0x560e30	168	24.2%	Func_560e30	src/Entity/Ped/FindPlayer.cpp	
-0x5d7490	168	48.9%	CheckVersion	src/platform/GameStartup.cpp	
 0x661110	168	30.4%	CTaskSimpleCarSetTempAction::CTaskSimpleCarSetTempAction	src/Tasks/TaskTypes/CarDriveEnterLeaveTasks.cpp	
 0x66a130	168	16.9%	CTaskComplexDriveToPoint::IsWayBlocked	src/Tasks/TaskTypes/DrivePointRouteAndSeatTasks.cpp	
 0x69f7d0	168	68.7%	CTaskComplexWander::ScanForBlockedNodes	src/Tasks/TaskTypes/TaskComplexWander.cpp	Task/TaskGoTo.cpp:2120
@@ -755,7 +729,6 @@ addr	size	score	function	source	android
 0x746960	177	94.2%	StoreShadowToBeRendered	src/render/StaticShadows.cpp	
 0x409a30	178	72.1%	GetLodIndex	src/streaming/Streaming.cpp	
 0x441c00	178	92.7%	TransformEntryExitPosition	src/World/EntryExitManager.cpp	
-0x4437b0	178	43.7%	ShutdownEntryExitManager	src/World/EntryExitManager.cpp	
 0x54cd90	178	64.4%	GetNodeHeadingFromVector	src/Core/Maths.cpp	
 0x56be00	178	90.4%	Func_56be00	src/render/RenderList.cpp	
 0x5a6f00	178	12.1%	Interior_c::Func_5a6f00	src/Interior/Interior.cpp	
@@ -888,7 +861,6 @@ addr	size	score	function	source	android
 0x7032e0	193	73.1%	CQuadBike::CQuadBike	src/Entity/Vehicle/QuadBike.cpp	
 0x570940	194	34.1%	Func_570940	src/Core/Stats.cpp	
 0x570a10	194	24.4%	Func_570a10	src/Core/Stats.cpp	
-0x5d8ea0	194	40.3%	CDecisionMakers::LoadEventMap	src/platform/GameStartup.cpp	
 0x6a6d70	194	66.0%	CTaskSimpleJetPack::CTaskSimpleJetPack	src/Tasks/TaskTypes/TaskInAirAndJump.cpp	
 0x6c83b0	194	87.6%	CPedList::Func_6c83b0	src/Entity/Ped/Formation.cpp	
 0x6d7e60	194	13.8%	CAutomobile::Teleport	src/Entity/Vehicle/Automobile.cpp	Vehicles/Automobile.cpp:4226
@@ -921,7 +893,6 @@ addr	size	score	function	source	android
 0x641740	198	34.2%	CTaskSimpleGangDriveBy::CTaskSimpleGangDriveBy	src/Tasks/TaskTypes/TaskComplexKillPedOnFoot.cpp	
 0x6618a0	198	39.8%	CTaskSimpleCarDrive::Clone	src/Tasks/TaskTypes/CarDriveEnterLeaveTasks.cpp	
 0x6a37e0	198	30.6%	Func_6a37e0	src/Tasks/TaskTypes/TaskGetUp.cpp	
-0x5daa30	199	18.0%	CVehicleAnimGroup::CVehicleAnimGroup	src/platform/GameStartup.cpp	
 0x600510	199	83.6%	CPed::GetBonePosition_600510	src/Entity/Ped/Ped.cpp	
 0x62de90	199	98.0%	Func_62de90	src/Entity/Ped/PedPopulation.cpp	
 0x68a6c0	199	25.8%	CTaskComplexSeekEntityXYOffset::CTaskComplexSeekEntityXYOffset	src/Tasks/TaskTypes/TaskSocialInteractions.cpp	
@@ -930,7 +901,6 @@ addr	size	score	function	source	android
 0x53aee0	200	30.8%	NormaliseGameClock_53aee0	src/World/Clock.cpp	
 0x542a60	200	94.5%	CEntity::ModifyMatrixForCrane	src/Entity/Entity.cpp	Core/Entity.cpp:1228
 0x5ae0e0	200	76.0%	InteriorManager_c::SetEntryExitPtr	src/Interior/InteriorManager.cpp	Interiors/InteriorManager.cpp:204
-0x5dd1c0	200	44.9%	InitialisePedStats	src/platform/GameStartup.cpp	
 0x5f7540	200	83.3%	CPlantColEntEntry::AddEntry	src/Plant/PlantRecords.cpp	Pipes/PC_PlantsMgr.cpp:792
 0x604ce0	200	72.4%	CPed::Func_604ce0	src/Entity/Ped/Ped.cpp	
 0x616ee0	200	20.0%	Func_616ee0	src/Entity/Ped/PedIK.cpp	
@@ -985,7 +955,6 @@ addr	size	score	function	source	android
 0x684ec0	208	25.3%	CTaskComplexSmartFleeEntity::Clone	src/Tasks/TaskTypes/TaskComplexFlee.cpp	
 0x764610	208	23.6%	CreatePooledTexture	src/RenderWare/D3DResourceSystem.cpp	
 0x45d810	209	19.4%	CPickups::DetonateMinesHitByGunShot	src/World/Pickups.cpp	Control/pickups.cpp:426
-0x5dcf10	209	16.9%	InitWeaponInfo	src/platform/GameStartup.cpp	
 0x640da0	209	73.2%	CTaskComplexKillPedOnFootStealth::CTaskComplexKillPedOnFootStealth	src/Tasks/TaskTypes/TaskComplexKillPedOnFoot.cpp	
 0x751420	209	22.4%	C3dMarker::FixGroundZ	src/render/MarkerQueue.cpp	
 0x411380	210	59.1%	DistToLine_411380	src/Collision/CollisionTests.cpp	
@@ -1007,7 +976,6 @@ addr	size	score	function	source	android
 0x57b580	212	93.4%	CWanted::Func_57b580	src/Entity/Ped/Wanted.cpp	
 0x5a6440	212	51.6%	FurnitureSubGroup_c::GetRandomId	src/Interior/FurnitureClasses.cpp	Interiors/FurnitureManager.cpp:66
 0x5afb50	212	19.9%	Interior_c::Office_PlaceDeskQuad	src/Interior/InteriorOffice.cpp	Interiors/InteriorOffice.cpp:276
-0x637b20	212	84.9%	RsRwInitialize	src/app/platform/platform.cpp	
 0x63a400	212	39.9%	CTaskSimpleRunAnimLoopedMiddle::CTaskSimpleRunAnimLoopedMiddle	src/Tasks/TaskTypes/TaskAnimations.cpp	
 0x6aa3f0	212	96.2%	CTaskSimpleJetPack::~CTaskSimpleJetPack	src/Tasks/TaskTypes/TaskInAirAndJump.cpp	
 0x44bb60	213	83.1%	InitGarages	src/World/Garages.cpp	
@@ -1016,7 +984,6 @@ addr	size	score	function	source	android
 0x6321b0	213	89.7%	Func_6321b0	src/Entity/Ped/PedPopulation.cpp	
 0x724f70	213	31.9%	Func_724f70_71e	src/World/WaterLevel.cpp	
 0x753480	213	98.1%	PlaceMarkerCone	src/render/MirrorZone.cpp	
-0x406060	214	61.1%	ShutdownIplStore	src/streaming/IplStore.cpp	
 0x6171a0	214	32.0%	Func_6171a0	src/Entity/Ped/PedGroupResponses.cpp	
 0x684d70	214	38.2%	CTaskComplexFleeEntity::Clone	src/Tasks/TaskTypes/TaskComplexFlee.cpp	
 0x745da0	214	44.4%	CRealTimeShadow::DrawDebug	src/render/RealTimeShadow.cpp	
@@ -1094,10 +1061,8 @@ addr	size	score	function	source	android
 0x4c3e80	227	30.0%	CEventHandler::ComputeOnFireResponse	src/Events/CEventHandler.cpp	EventHandler/EventHandler.cpp:4137
 0x4f4970	227	29.3%	CAERadioTrackManager::ChooseIdentIndex	src/Audio/Managers/AERadioTrackManager.cpp	Audio/AERadioTrackManager.cpp:2121
 0x560fe0	227	29.1%	FindMapPlayerPosition	src/Entity/Ped/FindPlayer.cpp	
-0x585c80	227	9.2%	GetLevelFromPosition	src/World/TheZones.cpp	
 0x6262a0	227	20.5%	CPed::CanPickUpWeapon	src/Entity/Ped/PlayerPed.cpp	
 0x68fb70	227	55.0%	CTaskComplexProstituteSolicit::CreateFirstSubTask	src/Tasks/TaskTypes/TaskSocialInteractions.cpp	Task/TaskGangs.cpp:2917
-0x443870	228	27.3%	ShutdownEntryExitManagerForRestart	src/World/EntryExitManager.cpp	
 0x4b3980	228	20.2%	InformFriendsEventQueueAdd	src/Events/CEvent.cpp	
 0x5b13f0	228	84.2%	CMatrix::RotateX	src/Core/Matrix.cpp	Maths/Matrix.cpp:366
 0x5f0790	228	53.8%	LoadObjectPool	src/save/SaveGame.cpp	

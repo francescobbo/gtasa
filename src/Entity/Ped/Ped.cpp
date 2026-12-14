@@ -1052,7 +1052,7 @@ CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);                 
 bool IsInPedGroup(CPed* p);                                        // 0x613a80
 // blends the move anim for the move state (+0x534) when it changed (+0x538 the last one)
 // 0x600cb0
-void CPed::Vfunc23() {
+void CPed::SetMoveAnim() {
     if (m_pedState == 0x36 || m_pedState == 0x37 || (m_nPedFlags & 0x4000000) || m_attachedTo)
         return;
     int ms = m_nMoveState;
@@ -2497,7 +2497,7 @@ CPed::~CPed() {
         ((CEntity*)m_pVehicle)->CleanUpOldReference((CEntity**)&m_pVehicle);
     m_pVehicle = (CVehicle*)(intptr_t)0;
     if (m_pFire)
-        m_pFire->Func_549220();
+        m_pFire->Extinguish();
     if (m_pCoverPoint) {
         m_pCoverPoint->Func_638830(this);
         m_pCoverPoint = 0;
@@ -2667,7 +2667,7 @@ void CPed::ProcessControl() {
     if (m_pedState != 0x37)
         UpdateHeadingAndLean();
     UpdateMoveSpeed();
-    Vfunc23();
+    SetMoveAnim();
     m_nThirdPedFlags &= 0xfff0ffff;
     if (((m_nPedFlags & 0x40000) || m_nBleedingFrames) && BloodOn() && !(m_nPedFlags & 0x100)) {
         if (m_nBleedingFrames)

@@ -35,7 +35,11 @@ template <class T> static inline void** ComOut(T*& p) { return (void**)&p; }
 // Creates, formats and acquires the DirectInput mouse; foreground, exclusive if asked. HRESULT.
 // 0x77ab60
 HRESULT CreateMouseDevice(bool exclusive) {
-    DWORD level = (exclusive ? DISCL_EXCLUSIVE : DISCL_NONEXCLUSIVE) | DISCL_FOREGROUND;
+    DWORD level;
+    if (!exclusive)
+        level = DISCL_NONEXCLUSIVE | DISCL_FOREGROUND;
+    else
+        level = DISCL_EXCLUSIVE | DISCL_FOREGROUND;
     HRESULT hr = gRsGlobalPs->diInterface->CreateDevice(GUID_SysMouse, &gRsGlobalPs->diMouse, NULL);
     if (FAILED(hr))
         return hr;
@@ -83,7 +87,7 @@ int SetPadAxisRanges(IDirectInputDevice8A* dev, int pad) {
     return 0;
 }
 
-int gPadCount; // 0xd1dfb0
+static int gPadCount; // 0xd1dfb0
 
 // mouse state (DIMOUSESTATE2); reacquires while the device reports E_ACCESSDENIED... (0x8007001e)
 // 0x77ad30

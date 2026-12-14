@@ -208,7 +208,7 @@ LAB_0070314a:
 }
 
 // 0x7031c0
-void CQuadBike::Vfunc70() { CAutomobile::Vfunc70(); }
+void CQuadBike::ProcessSuspension() { CAutomobile::ProcessSuspension(); }
 
 // 0x7031d0
 void CQuadBike::ProcessDrivingAnims(CPed* a0, int a1) {
@@ -271,10 +271,10 @@ float g_cb9198 = g_94b4bc * 10.0; // 0xcb9198
 
 // 0x703420
 // draft: x87 operand order is not reconstructed; the matrix/ped thiscalls are free-function stand-ins.
-bool CQuadBike::Vfunc66(int* flags) {
+bool CQuadBike::ProcessAI(int* flags) {
     float& param_2 = *(float*)&flags; // the original reuses the argument slot as a float local
     if (this->m_typeStatus & 0xf8)
-        return CAutomobile::Vfunc66(*(int**)&param_2); // the slot param_2 reuses still holds the flags pointer
+        return CAutomobile::ProcessAI(*(int**)&param_2); // the slot param_2 reuses still holds the flags pointer
     ((CEntity*)this)->GetColModel(); // the original's result is dead here (ret is never read)
     signed char cVar4 = this->m_autoPilot.m_vehicleRecordingId;
     this->m_autoPilot.m_nCarCtrlFlags &= 0xfc;
@@ -364,7 +364,7 @@ bool CQuadBike::Vfunc66(int* flags) {
                                              (1.0f - (float)k);
                 DoDriveByShootings();
                 if (gCheatActive[34] != 0) {
-                    this->Vfunc69(); // vtable slot 0x114 / 4 (CAutomobile::Vfunc69, 0x6d2340)
+                    this->DoHoverSuspensionRatios(); // vtable slot 0x114 / 4 (CAutomobile::DoHoverSuspensionRatios, 0x6d2340)
                     return false; // al is 0 here (the original returns ret with its low byte cleared)
                 }
             }

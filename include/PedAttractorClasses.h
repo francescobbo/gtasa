@@ -28,7 +28,7 @@ public:
     CPedPizzaAttractor(C2dEffectAttractor* fx, CEntity* e, int a3); // 0x609ff0
     ~CPedPizzaAttractor() {}                          // declared: the ??_G stores the vtable before the base dtor
     int GetType();
-    float Vfunc6();
+    virtual float GetHeadOfQueueWaitTime(); // 0x60a060 slot 6, Android CPedPizzaAttractor
 };
 
 class CPedScriptedAttractor : public CPedAttractor { // vtable 0x8b7280

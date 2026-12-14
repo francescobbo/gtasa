@@ -109,7 +109,6 @@ bool IsPlayerInSpecialArea();
 unsigned char Func_41cae0();
 #include "Credits.h"
 extern RwTexture* gPlateCharset;
-extern RwTexture* gPlateBack1;
 extern void* gPlateCharsetPixels;
 void RemoveTxd(int slot);
 void SetWorkDir(const char* dir);
@@ -271,9 +270,6 @@ extern CVector gLastPlayerPos_ccdf78;
 extern RwTexture* gRoadSignFont;
 extern void* gRoadSignFontPixels;
 extern RwTexture* gPlateCharset;
-extern RwTexture* gPlateBack1;
-extern RwTexture* gPlateBack2_cceeec;
-extern RwTexture* gPlateBack3_cceef0;
 extern void* gPlateCharsetPixels;
 extern char gCoronaTexNames_94c510[10][0x1a];
 extern char gCoronaTexMasks_94c618[10][0x1a];

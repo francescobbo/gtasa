@@ -20,7 +20,7 @@ int Func_77b340();                      // 0x77b340
 RwMemoryFunctions* psGetMemoryFunctions();       // 0x779510
 int psInstallFileSystem();                      // 0x779520: returns 1
 void psNativeTextureSupport();                     // 0x779530
-int RsRwInitialize(HWND hWnd);             // 0x637b20 (below)
+RwBool RsRwInitialize(HWND hWnd);             // 0x637b20 (below)
 
 // Block of globals at 0xca3dac (see SingleInstance.cpp); names from usage only.
 extern const char* gWindowTitle; // 0xca3dac
@@ -237,46 +237,51 @@ int RsEventHandler(int msg, void* arg) {
     return r;
 }
 
-// Engine start-up for the window (event 0x15): 0x8279b0 with 0x779510() and 0x400000, then events 3,
-// 9 and 4 (2 = not handled is fine), 0x8277b0 with the window handle, event 0x17 (default
 // 0x637fd0
 CPointListOwner* CPointListOwner::Func_637fd0() {
     ((CPointList*)this)->Func_6c7e40();
     return this;
 }
 
-// 0x77a220), 0x8276b0; on failure undoes with 0x827740 / 0x827970 (RwEngineInit / Open / Start, Close / Term:
-// the RW 3.6 library functions at those addresses, see include/rw_api.h).
 // name: Android skeleton RsRwInitialize
 // 0x637b20
-int RsRwInitialize(HWND hWnd) {
+RwBool RsRwInitialize(HWND hWnd) {
+    RwEngineOpenParams param;
+
     if (!RwEngineInit(psGetMemoryFunctions(), 0, 0x400000))
         return 0;
-    AppEventHandler(3, 0);
+
+    RsEventHandler(3, 0);
     psInstallFileSystem();
-    int r = AppEventHandler(9, 0);
-    if (r != 2 && !r)
+    if (!RsEventHandler(9, 0))
         return 0;
-    r = AppEventHandler(4, 0);
-    if (r != 2 && !r)
+    if (!RsEventHandler(4, 0))
         return 0;
-    RwEngineOpenParams param;
+
     param.displayID = hWnd;
-    if (RwEngineOpen(&param)) {
-        r = AppEventHandler(0x17, hWnd);
-        if (r == 2)
-            r = SelectVideoDevice() != 0;
-        if (r && RwEngineStart()) {
-            AppEventHandler(0xa, 0);
-            psNativeTextureSupport();
-            RwTextureSetMipmapping(1);
-            RwTextureSetAutoMipmapping(1);
-            return 1;
-        }
-        RwEngineClose();
+    if (!RwEngineOpen(&param)) {
+        RwEngineTerm();
+        return 0;
     }
-    RwEngineTerm();
-    return 0;
+
+    // Separate failure paths keep the shared cleanup before the success block in MSVC.
+    if (!RsEventHandler(0x17, hWnd)) {
+        RwEngineClose();
+        RwEngineTerm();
+        return 0;
+    }
+
+    if (!RwEngineStart()) {
+        RwEngineClose();
+        RwEngineTerm();
+        return 0;
+    }
+
+    RsEventHandler(0xa, 0);
+    psNativeTextureSupport();
+    RwTextureSetMipmapping(1);
+    RwTextureSetAutoMipmapping(1);
+    return 1;
 }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set

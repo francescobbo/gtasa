@@ -38,7 +38,7 @@ void CTaskDataSetters::Func_6bed00(float a0) { field_3c = a0; }
 // Tasks/TaskTypes/PoliceTasks.cpp: this row looks like the end of that object)
 
 // The original's CreateSubTask (0x6baa60, state order: arrest, run-anim 0x1a5, 0x38b, stand-still 0xcb)
-// inlined twice (a constant each) in Vfunc9: its table has 8 states, only the first `new` live.
+// inlined twice (a constant each) in CreateFirstSubTask: its table has 8 states, only the first `new` live.
 // Only the arrest case is real code here; the other cases exist for the EH states (shapes from 0x6baa60).
 static CTask* CreateSubTask_6be9c0(CTaskComplexPolicePursuit* t, int type, CPed* ped) {
     switch (type) {

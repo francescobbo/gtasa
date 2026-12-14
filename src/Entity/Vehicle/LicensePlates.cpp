@@ -108,8 +108,8 @@ extern float gRain;
 bool IsPlayerInSpecialArea();
 unsigned char Func_41cae0();
 #include "Credits.h"
+extern RwTexture* gPlateBacks[3]; // 0xcceee8
 extern RwTexture* gPlateCharset;
-extern RwTexture* gPlateBack1;
 extern void* gPlateCharsetPixels;
 void RemoveTxd(int slot);
 void SetWorkDir(const char* dir);
@@ -272,9 +272,6 @@ extern CVector gLastPlayerPos_ccdf78;
 extern RwTexture* gRoadSignFont;
 extern void* gRoadSignFontPixels;
 extern RwTexture* gPlateCharset;
-extern RwTexture* gPlateBack1;
-extern RwTexture* gPlateBack2_cceeec;
-extern RwTexture* gPlateBack3_cceef0;
 extern void* gPlateCharsetPixels;
 extern char gCoronaTexNames_94c510[10][0x1a];
 extern char gCoronaTexMasks_94c618[10][0x1a];
@@ -320,12 +317,12 @@ bool InitPlateTextures() {
     SetCurrentTxd(slot);
     gPlateCharset = RwTextureRead("platecharset", 0);
     gPlateCharset->filterAddressing = (gPlateCharset->filterAddressing & 0xffff0000) | 0x3301;
-    gPlateBack1 = RwTextureRead("plateback1", 0);
-    gPlateBack1->filterAddressing = (gPlateBack1->filterAddressing & 0xffff0000) | 0x3302;
-    gPlateBack2_cceeec = RwTextureRead("plateback2", 0);
-    gPlateBack2_cceeec->filterAddressing = (gPlateBack2_cceeec->filterAddressing & 0xffff0000) | 0x3302;
-    gPlateBack3_cceef0 = RwTextureRead("plateback3", 0);
-    gPlateBack3_cceef0->filterAddressing = (gPlateBack3_cceef0->filterAddressing & 0xffff0000) | 0x3302;
+    gPlateBacks[0] = RwTextureRead("plateback1", 0);
+    gPlateBacks[0]->filterAddressing = (gPlateBacks[0]->filterAddressing & 0xffff0000) | 0x3302;
+    gPlateBacks[1] = RwTextureRead("plateback2", 0);
+    gPlateBacks[1]->filterAddressing = (gPlateBacks[1]->filterAddressing & 0xffff0000) | 0x3302;
+    gPlateBacks[2] = RwTextureRead("plateback3", 0);
+    gPlateBacks[2]->filterAddressing = (gPlateBacks[2]->filterAddressing & 0xffff0000) | 0x3302;
     PopCurrentTxd();
     gPlateCharsetPixels = RwRasterLock(gPlateCharset->raster, 0, 2);
     return gPlateCharsetPixels != 0;
@@ -350,7 +347,6 @@ bool GeneratePlateText(char* s, int len) {
 }
 
 extern RwTexture* gPlateCharset;     // 0xcceee4
-extern RwTexture* gPlateBack1;       // 0xcceee8
 extern void* gPlateCharsetPixels; // 0xccef00
 int FindTxdSlot(const char* name);       // 0x765ea0
 void RemoveTxd(int slot);                // 0x7664d0
@@ -365,9 +361,9 @@ void ShutdownCarPlateMgr() {
         gPlateCharset = 0;
     }
     for (int i = 0; i < 3; i++) {
-        if ((&gPlateBack1)[i]) {
-            RwTextureDestroy((&gPlateBack1)[i]);
-            (&gPlateBack1)[i] = 0;
+        if (gPlateBacks[i]) {
+            RwTextureDestroy(gPlateBacks[i]);
+            gPlateBacks[i] = 0;
         }
     }
     int slot = FindTxdSlot("vehicle");
@@ -636,7 +632,7 @@ void* SetPlateBack_732bd0(void* mat, unsigned char type) {
         // arms in this order: the original puts `mov al,2` out of line (je to it), as the != spelling does
         type = level != 1 ? (unsigned)(level - 3) <= 1 : 2;
     }
-    RpMaterialSetTexture((RpMaterial *)mat, (&gPlateBack1)[type]);
+    RpMaterialSetTexture((RpMaterial *)mat, gPlateBacks[type]);
     return mat;
 }
 

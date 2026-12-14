@@ -1,5 +1,6 @@
 #include "PlayerPed.h"
 #include "Rect.h"
+#include "DestroyPool.h"
 #include <new> // with it `new T[n]` calls operator new[] (0x852ef2), as the original does
 #include "Common.h"
 #include "ColAccel.h"
@@ -579,7 +580,7 @@ int AddIplSlot_405b90(const char* name) {
 extern int gNumLodArrays;                      // 0x95bb10
 CEntity* CreateEntityForInstance(CFileObjectInstance* inst, const char* name); // 0x548020
 CEntity* LoadObjectInstance(const char* line);                                     // 0x548620
-char* ReadLineFromBuffer_547070(char** buf, int* size);                         // 0x547070
+char* ReadLineFromBuffer(char** buf, int* size);                         // 0x547070
 // lod pointer from the slot's lod array (the entity is counted as one of the lod's children)
 static void LinkLod_405(CEntity* e, char** lods) {
     if (e->m_lodIndex == -1) // the file holds the lod's index in the pointer field
@@ -638,7 +639,7 @@ bool LoadIplAndBounds_405cc0(int slot, char* data, int size) {
             return true;
         }
     } else {
-        for (char* l = ReadLineFromBuffer_547070(&data, &size); l; l = ReadLineFromBuffer_547070(&data, &size)) {
+        for (char* l = ReadLineFromBuffer(&data, &size); l; l = ReadLineFromBuffer(&data, &size)) {
             if (!*l || *l == '#')
                 continue;
             if (inInst) {
@@ -684,14 +685,10 @@ void StoreIplBounds_5cd500(int slot, CColAccelIplBounds def);       // 0x5cd500
 // 0x406060
 void ShutdownIplStore() {
     RemoveUnneededIpls_405810();
-    for (int i = 0; i < 0x100; i++)
-        if (!gIplPool->flags[i].free && &gIplPool->objects[i])
+    for (int i = 0; i < 256; i++)
+        if (gIplPool->GetAt(i))
             RemoveIplSlot_405c20(i);
-    if (gIplPool) {
-        gIplPool->Flush(); // ~ObjectPool, inline
-        operator delete(gIplPool);
-    }
-    gIplPool = 0;
+    DestroyPool(gIplPool);
     for (int i = 0; i < gNumLodArrays; i++)
         operator delete[](gEntityIndexArrays[i]);
     gNumLodArrays = 0;
@@ -748,7 +745,7 @@ bool LoadIpl_406140(int slot, char* data, int size) {
                 AddCarGenerator_547920(&carGens[i], slot);
         }
     } else {
-        for (char* l = ReadLineFromBuffer_547070(&data, &size); l; l = ReadLineFromBuffer_547070(&data, &size)) {
+        for (char* l = ReadLineFromBuffer(&data, &size); l; l = ReadLineFromBuffer(&data, &size)) {
             if (!*l || *l == '#')
                 continue;
             if (inInst) {

@@ -758,36 +758,10 @@ void CBreakObject::Func_5b4f20(char drawPass) {
 
 // name: Android BreakManager_c::ResetAll (same body; called by CGame::ShutDownForRestart)
 // 0x5b55e0
-// Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBreakManager::ResetAll() {
-    int local_8 = 0;
-    CBreakObject* group = &groups[0];
-    do {
-        if (group->active != 0) {
-            if (group->pieces != 0) {
-                int iVar2 = 0;
-                if (0 < group->numPieces) {
-                    CBreakPiece* piece = group->pieces;
-                    do {
-                        if (piece->material != 0) {
-                            RwTextureDestroy(piece->material);
-                            piece->material = 0;
-                        }
-                        if (piece->tris != 0) {
-                            ::operator delete((void*)piece->tris);
-                        }
-                        iVar2 = iVar2 + 1;
-                        piece++;
-                    } while (iVar2 < group->numPieces);
-                }
-                ::operator delete((void*)group->pieces);
-            }
-            group->active = 0;
-        }
-        group++;
-        local_8 = local_8 + 1;
-    } while (local_8 != 64);
-    return;
+    for (int i = 0; i < 64; i++)
+        if (groups[i].active)
+            groups[i].ReleaseBreakPieces();
 }
 
 // 0x5b5660

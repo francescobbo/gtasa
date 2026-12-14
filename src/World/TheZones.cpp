@@ -91,15 +91,15 @@ bool Func_585b90(CZone* p0, CZone* p1) {
     return false;
 }
 
-// the map level (country / LS / SF / LV) of pos: the first level zone containing it, else zone 0's
+// name: Android CTheZones::PointLiesWithinZone
 // 0x585be0
-bool Func_585be0(CVector* p0, CZone* p1) {
-    if (p0->x >= p1->x1) {
-        if (p0->x <= p1->x2) {
-            if (p0->y >= p1->y1) {
-                if (p0->y <= p1->y2) {
-                    if (p0->z >= p1->z1) {
-                        if (p0->z <= p1->z2) {
+bool PointLiesWithinZone(const CVector* point, const CZone* zone) {
+    if (point->x >= zone->x1) {
+        if (point->x <= zone->x2) {
+            if (point->y >= zone->y1) {
+                if (point->y <= zone->y2) {
+                    if (point->z >= zone->z1) {
+                        if (point->z <= zone->z2) {
                             return true;
                         }
                         return false;
@@ -111,16 +111,18 @@ bool Func_585be0(CVector* p0, CZone* p1) {
     return false;
 }
 
-// name: Android CTheZones::GetLevelFromPosition
+// Android CTheZones::GetLevelFromPosition. Zone 0 is the fallback.
+// The level is zero-extended because callers use all of eax.
 // 0x585c80
-// returns the level zero-extended (movzx eax): callers use all of eax
 int GetLevelFromPosition(float* pos) {
-    for (unsigned short i = 1; i < gNumLevelZones; i++) {
-        CZone* z = &gMapZoneArray[i];
-        if ((float)z->x1 <= pos[0] && pos[0] <= (float)z->x2 && (float)z->y1 <= pos[1] && pos[1] <= (float)z->y2 && (float)z->z1 <= pos[2] && pos[2] <= (float)z->z2)
-            return (unsigned char)z->level;
+    CZone* zone = &gMapZoneArray[0];
+    for (unsigned short i = 1; i < gNumLevelZones; ++i) {
+        if (PointLiesWithinZone((const CVector*)pos, &gMapZoneArray[i])) {
+            zone = &gMapZoneArray[i];
+            break;
+        }
     }
-    return (unsigned char)gMapZoneArray[0].level;
+    return (unsigned char)zone->level;
 }
 
 // the smallest navigation zone containing pos (zone 0 if none); skipFlagged ignores flagged zones
@@ -402,7 +404,6 @@ float Func_586140(CZone* a, CZone* b) {
     return sqrtf(dx * dx + dy * dy);
 }
 
-bool Func_585be0(CVector* p0, CZone* p1); // 0x585be0
 // pos in a nav zone of that name (type 0: the label +8, type 2: the name +0; 8 bytes compared)
 // 0x586790
 bool Func_586790(CVector* pos, CZoneName name, int type) {
@@ -410,14 +411,14 @@ bool Func_586790(CVector* pos, CZoneName name, int type) {
         unsigned short n = gTotalNumberOfNavigationZones;
         for (unsigned short i = 0; i < n; i++) {
             CZone* z = &gNavigationZoneArray[i];
-            if (z->labelWords[0] == name.words[0] && z->labelWords[1] == name.words[1] && Func_585be0(pos, z))
+            if (z->labelWords[0] == name.words[0] && z->labelWords[1] == name.words[1] && PointLiesWithinZone(pos, z))
                 return true;
         }
     } else if (type == 2) {
         unsigned short n = gTotalNumberOfNavigationZones;
         for (unsigned short i = 0; i < n; i++) {
             CZone* z = &gNavigationZoneArray[i];
-            if (z->nameWords[0] == name.words[0] && z->nameWords[1] == name.words[1] && Func_585be0(pos, z))
+            if (z->nameWords[0] == name.words[0] && z->nameWords[1] == name.words[1] && PointLiesWithinZone(pos, z))
                 return true;
         }
     }

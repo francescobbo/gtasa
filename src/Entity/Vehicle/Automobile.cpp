@@ -1705,7 +1705,7 @@ notBuilding:
 
 extern float gTimeStep; // 0xc0fd50
 // 0x6d65d0
-void CAutomobile::Vfunc68() {
+void CAutomobile::ProcessFlyingCarStuff() {
     unsigned char st = m_typeStatus >> 3;
     if (st != 0 && st != 8 && st != 3)
         return;
@@ -2381,7 +2381,7 @@ RwFrame* GetFrameById(void* clump, int id);                      // 0x4cf420 a c
 void CAutomobile::PreRender() {
     CVehicle::PreRender();
     if (gCheatActive[34])
-        Vfunc69();
+        DoHoverSuspensionRatios();
     CColData* col = GetColModel()->m_pColData;
     CVehicle* veh = (CVehicle*)this;
     CDamageManager* dm = &m_damageManager;
@@ -3214,7 +3214,7 @@ void CAutomobile::AutomobileSetup() {
 // the suspension: spring and damping forces per wheel (the bulldozer-like model 0x1b0 runs it for its extra lines);
 // a torque that rights the car when it stands on two wheels of one side
 // 0x6de250
-void CAutomobile::Vfunc70() {
+void CAutomobile::ProcessSuspension() {
     float spring[4] = {0.0f, 0.0f, 0.0f, 0.0f};
     int passes = 1;
     float r[4];
@@ -3655,7 +3655,7 @@ void CAutomobile::ProcessControl() {
     }
     if (m_nNumPassengers && IsUpsideDown())
         Func_70bf30();
-    char stopped = Vfunc66(&flags);
+    char stopped = ProcessAI(&flags);
     if (stopped)
         return;
 
@@ -3835,14 +3835,14 @@ void CAutomobile::ProcessControl() {
             }
         }
         if (m_modelIndex == 0x1d0)
-            Vfunc68();
+            ProcessFlyingCarStuff();
         if (!(m_autoFlags & 0x80)) {
             for (int i = 0; i < 4; i++) {
                 float k = 1.0f - m_aSuspensionSpringLength[i] / m_aSuspensionLineLength[i];
                 m_fWheelsSuspensionCompression[i] = (m_fWheelsSuspensionCompression[i] - k) / (1.0f - k);
             }
         }
-        Vfunc70();
+        ProcessSuspension();
         // the wheel contact points (offsets from the centre) and their speeds
         CVector pts[4], speeds[4];
         for (int i = 0; i < 4; i++) {
@@ -3999,7 +3999,7 @@ void CAutomobile::ProcessControl() {
                 m_hornTimer--;
         }
         if (m_modelIndex != 0x1d0)
-            Vfunc68();
+            ProcessFlyingCarStuff();
     }
     ProcessCarOnFireAndExplode(extraHandbrake);
     if ((m_vehicleLowerFlagBytes[1] & 0x80) && (gFrameCounter & 7) == 5 && UsesSiren() &&
@@ -4297,7 +4297,7 @@ short CAutomobile::RcbanditCheckHitWheels() {
 }
 
 // 0x6e2e00
-bool CAutomobile::Vfunc66(int* flags) {
+bool CAutomobile::ProcessAI(int* flags) {
     CColModel* col = GetColModel();
     this->m_autoPilot.m_nCarCtrlFlags &= 0xfc;
     signed char area = this->m_autoPilot.m_vehicleRecordingId;
@@ -5398,7 +5398,7 @@ void CAutomobile::CloseAllDoors() {
 }
 
 // 0x6d2340
-void CAutomobile::Vfunc69() {
+void CAutomobile::DoHoverSuspensionRatios() {
     if (0.3f <= m_matrix->at.z &&(this->m_vehicleFlagBytes[3] & 0x40) == 0) {
         CColModel* col = GetColModel();
         CColData* colData = col->m_pColData; // sic: the typed form (m_pLines[off / 0x20]) scores 19% vs 26%

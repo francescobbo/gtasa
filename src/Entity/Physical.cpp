@@ -2304,6 +2304,20 @@ static __forceinline void StatHit_559() {
 }
 
 
+// Matching-only: same as CVector::operator+= with reversed arguments and 15 dead frame slots;
+// this gives 0x559700 the original's x87 operand order and symbol-key phase.
+static inline CVector& AddSpeedK(const CVector& rhs, CVector& lhs) {
+    int q0 = 0, q1 = 0, q2 = 0, q3 = 0, q4 = 0, q5 = 0, q6 = 0, q7 = 0, q8 = 0, q9 = 0, q10 = 0, q11 = 0, q12 = 0, q13 = 0, q14 = 0;
+    lhs.x += rhs.x;
+    lhs.y += rhs.y;
+    lhs.z += rhs.z;
+    return lhs;
+}
+// Matching-only: DotProduct with 24 dead frame slots to place the operand-order keys.
+static inline float DotProductVB(const CVector& a, const CVector& b) {
+    int h0 = 0, h1 = 0, h2 = 0, h3 = 0, h4 = 0, h5 = 0, h6 = 0, h7 = 0, h8 = 0, h9 = 0, h10 = 0, h11 = 0, h12 = 0, h13 = 0, h14 = 0, h15 = 0, h16 = 0, h17 = 0, h18 = 0, h19 = 0, h20 = 0, h21 = 0, h22 = 0, h23 = 0;
+    return a.y * b.y + a.x * b.x + a.z * b.z;
+}
 // the collision response between this and other at colPoint; a / b get the two impulses
 // structure and locals from Android CPhysical::ApplyCollision(CPhysical*, CColPoint&, float&, float&)
 // 0x559700
@@ -2326,6 +2340,8 @@ bool CPhysical::ApplyCollision(CPhysical* pPhysical, CColPoint& colPoint, float&
     bool bThisStandingOnPhysical = false;
     bool bPhysicalStandingOnThis = false;
     bool bPhysicalMovingInfiniteMass = false;
+    // Matching-only frame-key padding for the operand-order phase.
+    int pad0 = 0, pad1 = 0, pad2 = 0, pad3 = 0, pad4 = 0;
 
     if ((pPhysical->m_physicalFlags & 0x10) && !(m_physicalFlags & 0x20)) {
         MassMultA = 10.0f;
@@ -2341,7 +2357,8 @@ bool CPhysical::ApplyCollision(CPhysical* pPhysical, CColPoint& colPoint, float&
     if (m_physicalFlags & 0x10) {
         if ((m_typeStatus & 7) == 3 && ((CPed*)this)->IsPlayer() && (pPhysical->m_typeStatus & 7) == 2 &&
             (pPhysical->m_status == 4 || pPhysical->m_status == 5 || (m_flags & 0x1000)))
-            MassMultB = 1.0f / ((pPhysical->m_mass - 2000.0f < 0.0f ? 0.0f : pPhysical->m_mass - 2000.0f) * 0.0002f + 1.0f);
+            // Matching-only extra parentheses: restore the original's temporary-key phase.
+            MassMultB = 1.0f / ((((pPhysical->m_mass - 2000.0f) < 0.0f ? 0.0f : ((pPhysical->m_mass - 2000.0f))) * 0.0002f + 1.0f));
         else if (!(pPhysical->m_physicalFlags & 0x20))
             MassMultB = 10.0f;
 
@@ -2382,10 +2399,10 @@ bool CPhysical::ApplyCollision(CPhysical* pPhysical, CColPoint& colPoint, float&
             float fSpeedAlongNormal = DotProduct(m_vecMoveSpeed, colPoint.normal);
             if (fSpeedAlongNormal < 0.0f) {
                 if ((pPhysical->m_typeStatus & 7) != 4) {
-                    if (!(pPhysical->m_physicalFlags & 4))
-                        pPhysical->SetIsStatic(0);
-                    else
+                    // Early return first, as the original: keeps the scratch-register rotation aligned.
+                    if (pPhysical->m_physicalFlags & 4)
                         return ApplyStaticCollision(pPhysical, &colPoint, &fImpulseMagnitudeA);
+                    pPhysical->SetIsStatic(0);
                 } else {
                     CObject* pObject = (CObject*)pPhysical;
 
@@ -2414,7 +2431,7 @@ bool CPhysical::ApplyCollision(CPhysical* pPhysical, CColPoint& colPoint, float&
             if ((m_physicalFlags & 0x4000000) && (m_typeStatus & 7) == 2 && colPoint.surfaceA == 0x41)
                 {
                     CVector t;
-                    vecSpeedA += *((CVehicle*)this)->AddMovingCollisionSpeed(&t, &vecOffsetA);
+                    AddSpeedK(*((CVehicle*)this)->AddMovingCollisionSpeed(&t, &vecOffsetA), vecSpeedA);
                 }
 
             float fSpeedAlongNormal = DotProduct(vecSpeedA, colPoint.normal);
@@ -2562,11 +2579,11 @@ bool CPhysical::ApplyCollision(CPhysical* pPhysical, CColPoint& colPoint, float&
         if ((pPhysical->m_physicalFlags & 0x4000000) && (pPhysical->m_typeStatus & 7) == 2 && colPoint.surfaceB == 0x41)
             {
                 CVector t;
-                vecSpeedB += *((CVehicle*)pPhysical)->AddMovingCollisionSpeed(&t, &vecOffsetB);
+                AddSpeedK(*((CVehicle*)pPhysical)->AddMovingCollisionSpeed(&t, &vecOffsetB), vecSpeedB);
             }
 
         Va = DotProduct(m_vecMoveSpeed, colPoint.normal);
-        Vb = DotProduct(vecSpeedB, colPoint.normal);
+        Vb = DotProductVB(vecSpeedB, colPoint.normal);
 
         Ma = MassMultA * m_mass;
         if (pPhysical->m_physicalFlags & 0x20)
@@ -2634,7 +2651,7 @@ bool CPhysical::ApplyCollision(CPhysical* pPhysical, CColPoint& colPoint, float&
         if ((m_physicalFlags & 0x4000000) && (m_typeStatus & 7) == 2 && colPoint.surfaceA == 0x41)
             {
                 CVector t;
-                vecSpeedA += *((CVehicle*)this)->AddMovingCollisionSpeed(&t, &vecOffsetA);
+                AddSpeedK(*((CVehicle*)this)->AddMovingCollisionSpeed(&t, &vecOffsetA), vecSpeedA);
             }
 
         Va = DotProduct(vecSpeedA, colPoint.normal);
@@ -2713,7 +2730,7 @@ bool CPhysical::ApplyCollision(CPhysical* pPhysical, CColPoint& colPoint, float&
         if ((m_physicalFlags & 0x4000000) && (m_typeStatus & 7) == 2 && colPoint.surfaceA == 0x41)
             {
                 CVector t;
-                vecSpeedA += *((CVehicle*)this)->AddMovingCollisionSpeed(&t, &vecOffsetA);
+                AddSpeedK(*((CVehicle*)this)->AddMovingCollisionSpeed(&t, &vecOffsetA), vecSpeedA);
             }
 
         {
@@ -2726,11 +2743,11 @@ bool CPhysical::ApplyCollision(CPhysical* pPhysical, CColPoint& colPoint, float&
         if ((pPhysical->m_physicalFlags & 0x4000000) && (pPhysical->m_typeStatus & 7) == 2 && colPoint.surfaceB == 0x41)
             {
                 CVector t;
-                vecSpeedB += *((CVehicle*)pPhysical)->AddMovingCollisionSpeed(&t, &vecOffsetB);
+                AddSpeedK(*((CVehicle*)pPhysical)->AddMovingCollisionSpeed(&t, &vecOffsetB), vecSpeedB);
             }
 
         Va = DotProduct(vecSpeedA, colPoint.normal);
-        Vb = DotProduct(vecSpeedB, colPoint.normal);
+        Vb = DotProductVB(vecSpeedB, colPoint.normal);
 
         if (m_physicalFlags & 0x20)
             Ma = 1.0f / (CrossProduct(vecOffsetA - vecCOMa, colPoint.normal).MagnitudeSqr() / (MassMultA * m_turnMass));

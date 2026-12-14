@@ -822,7 +822,7 @@ bool CTaskSimpleCarSetPedInAsPassenger::ProcessPed(CPed* p) {
         m_TargetVehicle->Func_70b3a0(ped);
     ped->Func_5fbed0();
     ped->SetMoveState(0);
-    ped->Vfunc23();
+    ped->SetMoveAnim();
     ped->m_flags &= ~1u;
     if (m_TargetVehicle->m_nAlarmState == 0xffff)
         m_TargetVehicle->m_nAlarmState = 15000;
@@ -895,7 +895,7 @@ bool CTaskSimpleCarSetPedInAsDriver::ProcessPed(CPed* p) {
     }
     ped->Func_5fbed0();
     ped->SetMoveState(0);
-    ped->Vfunc23();
+    ped->SetMoveAnim();
     ped->m_flags &= ~1u;
     if (m_pTargetVehicle->m_nAlarmState == 0xffff)
         m_pTargetVehicle->m_nAlarmState = 15000;
@@ -1888,7 +1888,7 @@ bool Func_66e9c0(CPed* ped, CPed* other, CVehicle* veh, int a) {
     return (short)ped->Say(0x7c, a, 1.0f, 0, 0, 0) != -1;
 }
 
-// ---- Vfunc7 of the drag / fall-out family ----
+// ---- ProcessPed of the drag / fall-out family ----
 
 // the ped dragged out says its line (by the vehicle's sound category; the order of the two tries is
 // random) unless the vehicle is of type 0xf / 0x18 (or 0x10 at the door 8); then the vehicle's door
@@ -2162,7 +2162,7 @@ bool CTaskSimpleCarSetPedSlowDraggedOut::ProcessPed(CPed* p) {
     ped->m_nThirdPedFlags |= 8;
     ped->m_pedState = 1;
     ped->m_nSwimmingMoveState = 1;
-    ped->Vfunc23();
+    ped->SetMoveAnim();
     return true;
 }
 

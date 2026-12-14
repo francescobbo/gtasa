@@ -283,7 +283,7 @@ bool CTaskSimpleDie::MakeAbortable(CPed* ped, int b, CEvent* ev) {
         if (m_animAssociation) m_animAssociation->blendDelta = -1000.0f;
         p->SetPedState(1);
         p->SetMoveState(1);
-        ped->Vfunc23();
+        ped->SetMoveAnim();
         p->m_nFourthPedFlags &= 0xffffffdf;
         return true;
     }

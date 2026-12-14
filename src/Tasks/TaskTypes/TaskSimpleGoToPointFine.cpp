@@ -56,9 +56,9 @@ int CTaskSimpleGoToPointFine::GetTaskType() { return 926; }
 // 0x6875e0
 void CTaskSimpleGoToPointFine::Finish(CPed* ped) {
     ped->SetMoveState(1);
-    ped->Vfunc23();
+    ped->SetMoveAnim();
     ped->SetMoveState(move_state);
-    ped->Vfunc23();
+    ped->SetMoveAnim();
 }
 
 // 0x687620
@@ -226,17 +226,17 @@ bool CTaskSimpleGoToPointFine::ProcessPed(CPed* p) {
     if (r * r >= d2) {
         AbortLook(ped);
         ped->SetMoveState(1);
-        ped->Vfunc23(); // SetMoveAnim (vtable +0x5c at 0x68c0f3): a draft called slot 21 = MarkForRemoval here, deleting every ped that arrived
+        ped->SetMoveAnim(); // SetMoveAnim (vtable +0x5c at 0x68c0f3): a draft called slot 21 = MarkForRemoval here, deleting every ped that arrived
         ped->SetMoveState(move_state);
-        ped->Vfunc23();
+        ped->SetMoveAnim();
         return true;
     }
     if (HasCircledTarget(ped)) {
         AbortLook(ped);
         ped->SetMoveState(1);
-        ped->Vfunc23(); // SetMoveAnim (vtable +0x5c at 0x68c0f3): a draft called slot 21 = MarkForRemoval here, deleting every ped that arrived
+        ped->SetMoveAnim(); // SetMoveAnim (vtable +0x5c at 0x68c0f3): a draft called slot 21 = MarkForRemoval here, deleting every ped that arrived
         ped->SetMoveState(move_state);
-        ped->Vfunc23();
+        ped->SetMoveAnim();
         return true;
     }
     SetBlendedMoveAnim(ped);

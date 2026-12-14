@@ -160,52 +160,6 @@ extern CSprite2d gFontSprites[2];
 extern CSprite2d gButtonSprites[15];
 
 
-// deactivates the record(s) this entity owns (+0xa4), deleting their objects
-// 0x734b90
-void CEntity::Func_734b90() {
-    for (int i = 0; i < 32; i++) {
-        CEscalator* r = &gEscalators[i];
-        if (!r->active || r->id != this)
-            continue;
-        if (r->created) {
-            for (int k = 0; k < r->count[2] + r->count[0] + r->count[1]; k++) {
-                if (r->objects[k]) {
-                    WorldRemove(r->objects[k]);
-                    gDeletingObjects = 1;
-                    if (r->objects[k])
-                        delete (CEntity*)r->objects[k];
-                    gDeletingObjects = 0;
-                    r->objects[k] = 0;
-                }
-            }
-            r->created = 0;
-        }
-        r->active = 0;
-    }
-}
-// the same for every group (also clearing +0x78)
-// name: Android CEscalators::Shutdown (SwitchOff inlined)
-// 0x734c30
-void ShutdownEscalators() {
-    for (int g = 0; g < 32; g++) {
-        CEscalator* r = &gEscalators[g];
-        if (!r->created)
-            continue;
-        for (int i = 0; i < r->count[1] + r->count[2] + r->count[0]; i++) {
-            CObject** o = &r->objects[i];
-            if (*o) {
-                WorldRemove(*o);
-                gDeletingObjects = 1;
-                if (*o)
-                    delete (CEntity*)*o;
-                gDeletingObjects = 0;
-                *o = 0;
-            }
-        }
-        r->created = 0;
-        r->active = 0;
-    }
-}
 void ClearSomething_73eab0();             // 0x73eab0
 static inline float Dist_734(const CVector& a, const CVector& b) {
     float x = a.x - b.x, y = a.y - b.y, z = a.z - b.z;

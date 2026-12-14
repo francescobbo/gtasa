@@ -437,7 +437,7 @@ char* CPedIntelligence::GetEffectInUse() { return m_eventScanner.m_attractorScan
 void CPedIntelligence::SetEffectInUse(char* a0) { m_eventScanner.m_attractorScanner.m_pEffectInUse = a0; }
 
 int GetPedTypeBit(int pedType); // 0x6251d0 the ped type's bit
-// the active simple task's Vfunc8 (else primary slot 4's simplest task's); after it the rw frame
+// the active simple task's SetPedPosition (else primary slot 4's simplest task's); after it the rw frame
 // is updated from the matrix
 
 // 0x61dcd0

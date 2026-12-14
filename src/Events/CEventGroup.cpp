@@ -43,7 +43,7 @@ void CEventGroup::Flush(bool keep) {
 }
 
 // a clone of e joins the group (16 at most); with a ped, editable responses are worked out first
-// (decision makers, group / vehicle copies) and the ped must accept the event (Vfunc5)
+// (decision makers, group / vehicle copies) and the ped must accept the event (AffectsPed)
 // 0x4b2b30
 CEvent* CEventGroup::Add(CEvent* e, bool flag) {
     if (m_pPed) {
@@ -157,7 +157,7 @@ void CEventGroup::RemoveInvalidEvents(bool onlyScript) {
     }
 }
 
-// the highest-priority event the ped accepts (Vfunc5); among equals a later one wins unless type 0x20
+// the highest-priority event the ped accepts (AffectsPed); among equals a later one wins unless type 0x20
 // 0x4b2ee0
 CEvent* CEventGroup::GetHighestPriorityEvent() {
     CEvent* best = 0;

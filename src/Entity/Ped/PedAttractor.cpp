@@ -1048,7 +1048,7 @@ CPedPizzaAttractor::CPedPizzaAttractor(C2dEffectAttractor* fx, CEntity* e, int a
 int CPedPizzaAttractor::GetType() { return 3; }
 
 // 0x60a060
-float CPedPizzaAttractor::Vfunc6() { return 2000.0f; }
+float CPedPizzaAttractor::GetHeadOfQueueWaitTime() { return 2000.0f; }
 
 // 0x60a080 target: ??_GCPedPizzaAttractor@@UAEPAXI@Z
 

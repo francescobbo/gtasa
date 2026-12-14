@@ -138,26 +138,30 @@ int gTxdLastSlotFound; // 0xd14020 name: Android CTxdStore::ms_lastSlotFound
 // 0x765ea0
 int FindTxdSlot(const char* name) {
     unsigned h = HashKeyUpper(name);
-    CTxdPool* p = gTxdPool;
-    for (int i = gTxdLastSlotFound; i >= 0; i--)
-        if (!p->flags[i].free && &p->objects[i] && p->objects[i].hash == h) {
+    for (int i = gTxdLastSlotFound; i >= 0; i--) {
+        CTxdDef* d = gTxdPool->GetAt(i);
+        if (d && d->hash == h) {
             gTxdLastSlotFound = i;
             return i;
         }
-    for (int i = gTxdLastSlotFound + 1; i < p->size; i++)
-        if (!p->flags[i].free && &p->objects[i] && p->objects[i].hash == h) {
+    }
+    for (int i = gTxdLastSlotFound + 1; i < gTxdPool->GetSize(); i++) {
+        CTxdDef* d = gTxdPool->GetAt(i);
+        if (d && d->hash == h) {
             gTxdLastSlotFound = i;
             return i;
         }
+    }
     return -1;
 }
 
 // first used (not free, non-null) slot whose hash equals h, -1 if none
+// Name from Android CTxdStore::FindTxdSlotFromHashKey.
 // 0x765f30
-int FindTxdSlotByHash_765f30(unsigned h) {
-    CTxdPool* p = gTxdPool;
-    for (int i = 0; i < p->size; i++) {
-        if (!p->flags[i].free && &p->objects[i] && p->objects[i].hash == h)
+int FindTxdSlotFromHashKey(unsigned hashKey) {
+    for (int i = 0; i < gTxdPool->GetSize(); i++) {
+        CTxdDef* d = gTxdPool->GetAt(i);
+        if (d && d->hash == hashKey)
             return i;
     }
     return -1;
@@ -285,12 +289,8 @@ void RemoveTxd(int slot) {
         RwTexDictionaryForAllTextures((const RwTexDictionary *)d->txd, RemoveIfRefCountIsGreaterThanOne, 0);
         RwTexDictionaryDestroy((RwTexDictionary *)d->txd);
     }
-    if (d->parent != -1) {
-        int parent = d->parent;
-        CTxdDef* p = gTxdPool->GetAt(parent);
-        if (--p->refCount < 1)
-            StreamingRemoveModel(parent + 20000);
-    }
+    if (d->parent != -1)
+        RemoveTxdRef_766090(d->parent);
     d->txd = 0;
 }
 
@@ -330,17 +330,13 @@ bool LoadTxd(int slot, const char* path) {
     sprintf(buf, "%s", path);
     SetLastError(0);
     void* stream;
-    for (;;) {
+    do {
         stream = RwStreamOpen((RwStreamType)2, (RwStreamAccessType)1, buf);
-        if (stream)
-            break;
-        if (tries++ >= 10) {
-            GetLastError();
-            return ok;
-        }
+    } while (!stream && tries++ < 10);
+    if (stream) {
+        ok = LoadTxd_766410(slot, stream);
+        RwStreamClose((RwStream *)stream, 0);
     }
-    ok = LoadTxd_766410(slot, stream);
-    RwStreamClose((RwStream *)stream, 0);
     GetLastError();
     return ok;
 }

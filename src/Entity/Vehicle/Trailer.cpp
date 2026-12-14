@@ -138,7 +138,7 @@ CTrailer::~CTrailer() {}
 
 // 0x7046e0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-bool CTrailer::Vfunc66(int* param_2) {
+bool CTrailer::ProcessAI(int* param_2) {
     CTrailer* param_1 = (CTrailer*)(intptr_t)this;
     float fVar1;
     float fVar2;
@@ -146,7 +146,7 @@ bool CTrailer::Vfunc66(int* param_2) {
     unsigned char bVar4;
     long double fVar5;
 
-    bVar3 = CAutomobile::Vfunc66(param_2);
+    bVar3 = CAutomobile::ProcessAI(param_2);
     bVar4 = param_1->m_typeStatus >> 3;
     if ((bVar4 == 4) &&
         (0.5f < this->field_9ec ||
@@ -589,8 +589,8 @@ float gTrailerLegDamping = 0.1f; // 0x94b4ec the support legs' spring damping (n
 // 0x704800
 // The two support legs (used while field_9ec != -1000): a spring at each leg's colpoint (field_988[i],
 // compression field_9e0[i] against field_9f0), its damping, then one wheel pair driven by the legs.
-void CTrailer::Vfunc70() {
-    ((CAutomobile*)this)->CAutomobile::Vfunc70();
+void CTrailer::ProcessSuspension() {
+    ((CAutomobile*)this)->CAutomobile::ProcessSuspension();
     if (-1000.0 == this->field_9ec) return;
     float force[2];
     CVector speeds[2];

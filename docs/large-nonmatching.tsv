@@ -19,7 +19,6 @@ addr	size	score	function	source	android
 0x488f60	7309	30.1%	CRunningScript::ProcessCommands900To999	src/Scripts/TheScripts.cpp	Control/script4.cpp:854
 0x52bac0	7289	23.3%	CCamera::TryToStartNewCamMode	src/Camera/Camera.cpp	Core/Camera.cpp:11578
 0x5321c0	7005	18.6%	CCam::Process_FollowCar_SA	src/Camera/Camera.cpp	Core/Camera.cpp:3328
-0x559700	6951	30.2%	CPhysical::ApplyCollision	src/Entity/Physical.cpp	Core/Physical.cpp:1392
 0x4f86d0	6927	24.7%	CAEScriptAudioEntity::ProcessMissionAudioEvent	src/Audio/Entities/AEScriptAudioEntity.cpp	Audio/AEScriptAudioEntity.cpp:435
 0x530790	6700	19.4%	CCam::Process_FollowPed_SA	src/Camera/Camera.cpp	Core/Camera.cpp:2669
 0x52ed00	6599	19.7%	CCam::Process_AimWeapon	src/Camera/Camera.cpp	Core/Camera.cpp:1469
@@ -110,7 +109,6 @@ addr	size	score	function	source	android
 0x6e5ab0	3273	18.7%	ProcessRiderAnims	src/Entity/Vehicle/BikeControl.cpp	
 0x72bc60	3268	26.0%	RenderSky	src/render/Clouds.cpp	
 0x6b57f0	3256	21.1%	CTaskSimpleSwim::ProcessControlInput	src/Tasks/TaskTypes/TaskSimpleSwim.cpp	Task/TaskPlayer.cpp:1575
-0x5daeb0	3230	33.6%	CHandlingMgr::LoadHandlingData	src/platform/GameStartup.cpp	
 0x463c50	3226	27.8%	PlayBackThisFrame	src/World/Replay.cpp	
 0x595890	3203	45.6%	DrawVitalStats	src/menu/HudMessages.cpp	
 0x52adc0	3193	24.2%	CCamera::IsItTimeForNewcam	src/Camera/Camera.cpp	Core/Camera.cpp:9178
@@ -280,7 +278,6 @@ addr	size	score	function	source	android
 0x592790	1788	26.2%	CMenuMgr::DrawControllerBound	src/menu/MenuMgr.cpp	
 0x59a0f0	1788	31.3%	DrawWanted	src/menu/MenuPages.cpp	
 0x6f1230	1778	53.5%	CBoat::Render	src/Entity/Vehicle/Boat.cpp	Vehicles/boat.cpp:330
-0x5dbd50	1775	17.5%	LoadWeaponData	src/platform/GameStartup.cpp	
 0x52e610	1774	18.7%	CCam::LookRight	src/Camera/Camera.cpp	Core/Camera.cpp:1199
 0x5966f0	1774	40.6%	DrawRadar	src/menu/MenuPages.cpp	
 0x601ba0	1773	28.6%	CPed::ProcessFootsteps	src/Entity/Ped/Ped.cpp	

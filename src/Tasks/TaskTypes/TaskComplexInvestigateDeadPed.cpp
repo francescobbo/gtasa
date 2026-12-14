@@ -164,7 +164,7 @@ CTaskComplexWaitForBackup::CTaskComplexWaitForBackup(CEntity* a, CPed* b, float 
 
 // 0x6c62d0
 CTask* CTaskComplexWaitForBackup::CreateSubTask(int type, CPed* ped) {
-    // Pause first: the original's EH state 0 (the copy inlined in Vfunc9 keeps only that `new`)
+    // Pause first: the original's EH state 0 (the copy inlined in CreateFirstSubTask keeps only that `new`)
     if (type == 202) {
         int time = 0;
         if (ped->m_pVehicle && (ped->m_nPedFlags & 0x100))
@@ -281,7 +281,7 @@ CTask* CTaskComplexInvestigateDeadPed::ControlSubTask(CPed* p) {
 
 // 0x6c6e10
 CTask* CTaskComplexReactToGunAimedAt::CreateSubTask(int type, CPed* ped) {
-    // Pause first: the original's EH state 0 (the copy inlined in Vfunc9 keeps only that `new`)
+    // Pause first: the original's EH state 0 (the copy inlined in CreateFirstSubTask keeps only that `new`)
     if (type == 202) {
         int time = 0;
         if (ped->m_pVehicle && (ped->m_nPedFlags & 0x100))
@@ -377,7 +377,7 @@ CTask* CTaskComplexExtinguishFires::CreateNextSubTask(CPed* p) {
     }
     CFire* fire = Func_6c6530(ped);
     if (fire == m_fireToExt) {
-        fire->Func_549220();
+        fire->Extinguish();
         m_fireToExt = nullptr;
     }
     return CreateFirstSubTask(ped);

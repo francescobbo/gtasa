@@ -76,9 +76,10 @@ public:
     virtual void RemoveLighting(int a0);                                            // 0x5693f0 (name from behaviour)
     virtual void MarkForRemoval();                                                  // 0x603fc0 (name from behaviour)
     virtual int ProcessEntityCollision(CEntity* other, CColPoint* colPoints);                          // 0x5fe210 (returns a count of col points, see 0x55de60) (name from behaviour)
-    virtual void Vfunc23();                                                         // 0x600cb0
-    virtual bool Vfunc24();                                                         // 0x5f1450 save
-    virtual bool Vfunc25();                                                         // 0x5f0350 load
+    // Slots 23-25 follow the Android CPed virtuals after ProcessEntityCollision.
+    virtual void SetMoveAnim();                                                     // 0x600cb0
+    virtual bool Save();                                                            // 0x5f1450 save
+    virtual bool Load();                                                            // 0x5f0350 load
     // non-virtual members (Ped.cpp); names only where behaviour shows them
     void ClearAimFlag();                                                                                      // 0x5fafd0 clears flag 0x10 (sets 0x20) (gta-reversed, by behaviour)
     void ClearLookFlag();                                                                                      // 0x5fd600 clears flag 4 (sets 8) with a timer (gta-reversed, by behaviour)
@@ -283,7 +284,7 @@ public:
     char m_nFightingStyle;               // +0x72d
     char m_nAllowedAttackMoves;               // +0x72e
     char m_nBleedingFrames; // +0x72f inferred: finite blood-effect countdown
-    class CFire* m_pFire;       // +0x730 the fire the ped burns in (gta-reversed m_pFire; Func_549220() is called on it, +0x14 = its creator)
+    class CFire* m_pFire;       // +0x730 the fire the ped burns in (gta-reversed m_pFire; Extinguish() is called on it, +0x14 = its creator)
     float m_fireDmgMult;              // +0x734 1 in the ctor
     class CEntity* m_pLookTarget;     // +0x738
     float m_fLookDirection;              // +0x73c

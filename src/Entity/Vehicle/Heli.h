@@ -19,7 +19,7 @@ public:
     virtual void PreRender();               // 0x6f9d40 (slot 17)
     virtual void Render();                  // 0x6f8cb0 (slot 18)
     virtual void ProcessControlInputs(int a0); // 0x6f9160 (slot 24)
-    virtual void Vfunc68();                 // 0x6f9710 (slot 68)
+    virtual void ProcessFlyingCarStuff();   // 0x6f9710 (slot 68)
     virtual void ProcessControl();          // 0x6fb920 (slot 11; was TC_6f8::Func_6fb920)
     virtual void BlowUpCar(CEntity* damager, bool noEffect); // 0x6fb5d0 (slot 42; was TC_6f8::Func_6fb5d0)
     virtual void Fix();                     // 0x6f8de0 (slot 56)

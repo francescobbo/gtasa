@@ -10,9 +10,9 @@ public:
     CFire();                                 // 0x549a70 (the same stores as Func_548b00)
     ~CFire();                                // 0x548b60 (empty; defined out of line in Pad.cpp)
     void ProcessFire();                      // 0x54a290 per-frame update of an active record (flags bit 0) (gta-reversed, by behaviour)
-    void Func_549220();                      // 0x549220 puts it out: inactive, its fx stopped, unlinked from its entity
+    void Extinguish();                      // 0x549220 inactive, fx stopped, unlinked from its entity (name: Android CFire::Extinguish)
     void Func_548b00();                      // 0x548b00 Initialise (gta-reversed CFire::Initialise: defaults, fx system cleared)
-    void Draft_5491a0(void* pos, RwMatrix* mat); // 0x5491a0 CreateFxSysForStrength: "fire"/"fire_med"/"fire_large" by +0x1c
+    void CreateFxSysForStrength(void* pos, RwMatrix* mat); // 0x5491a0 name from Android CFire
     unsigned char m_flags;                   // +0x0 flag bits (gta-reversed: active/script/noise/extinguished/firstgen); bits 2, 4 set by the ctor; 0, 1, 3 cleared; name: behaviour (the byte of Android CFire's bit fields m_bActive, m_bCreatedByScript, m_bMakesNoise, m_bBeingExtinguished, m_bFirstGeneration)
     char pad_1;
     unsigned short ScriptReferenceIndex;  // +0x2 script reference index (gta-reversed m_ScriptReferenceIndex); the ctor stores 1; name: Android CFire::ScriptReferenceIndex

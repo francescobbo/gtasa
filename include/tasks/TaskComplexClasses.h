@@ -314,7 +314,7 @@ typedef char CTaskComplexCarDriveMission_size_check[sizeof(CTaskComplexCarDriveM
 
 class CTaskComplexCarDriveMissionFleeScene : public CTaskComplexCarDriveMission { // vtable 0x8a54c0
 public:
-    CTaskComplexCarDriveMissionFleeScene(CVehicle* a0) : CTaskComplexCarDriveMission(a0, 0, 1, 2, 40.0f) {} // inline: rebuilt from the copy in Vfunc1
+    CTaskComplexCarDriveMissionFleeScene(CVehicle* a0) : CTaskComplexCarDriveMission(a0, 0, 1, 2, 40.0f) {} // inline: rebuilt from the copy in Clone
     ~CTaskComplexCarDriveMissionFleeScene(); // deleting dtor body inlines this destructor
     int GetTaskType();
     CTask* Clone();
@@ -322,7 +322,7 @@ public:
 
 class CTaskComplexCarDriveMissionKillPed : public CTaskComplexCarDriveMission { // vtable 0x8a54fc
 public:
-    CTaskComplexCarDriveMissionKillPed(CVehicle* a0, CEntity* a1) : CTaskComplexCarDriveMission(a0, a1, 54, 3, 40.0f) {} // inline: rebuilt from the copy in Vfunc1
+    CTaskComplexCarDriveMissionKillPed(CVehicle* a0, CEntity* a1) : CTaskComplexCarDriveMission(a0, a1, 54, 3, 40.0f) {} // inline: rebuilt from the copy in Clone
     ~CTaskComplexCarDriveMissionKillPed(); // 0x4c1a50
     int GetTaskType();
     CTask* Clone();
@@ -414,7 +414,7 @@ public:
 
 class CTaskComplexClimb : public CTaskComplexJump { // vtable 0x8a3758
 public:
-    CTaskComplexClimb() : CTaskComplexJump(1) {} // inline: rebuilt from the copy in Vfunc1
+    CTaskComplexClimb() : CTaskComplexJump(1) {} // inline: rebuilt from the copy in Clone
     ~CTaskComplexClimb() {}                      // explicit so the deleting dtor stores this vtable before calling ~CTaskComplexJump
     int GetTaskType();
     CTask* Clone();
@@ -1114,7 +1114,7 @@ public:
     CTask* ControlSubTask(CPed* p);                                                          // 0x69c340
     CTask* CreateSubTask(int type, CPed* ped);                                              // 0x692f20
     bool CanGoStraightThere(CPed* ped, CVector* a, CVector* b, float maxDist);                     // 0x698ed0 a walkable step (gta-reversed, by behaviour)
-    CTask* AdvanceRouteAndAbortSecondaryTask(CPed* ped);                                                             // 0x69daf0 (Vfunc8 of this, then the ped's task manager at +0x47c+4)
+    CTask* AdvanceRouteAndAbortSecondaryTask(CPed* ped);                                                             // 0x69daf0 (CreateNextSubTask of this, then the ped's task manager at +0x47c+4)
     void ComputePathNodes(CPed* ped);                                                            // 0x698f80 computes the route (gta-reversed, by behaviour)
     void Func_693240();                                                                     // 0x693240
     float CalcBlendRatio(CPed* ped, bool toNext);                                              // 0x698d20 the move ratio near a turn point (gta-reversed, by behaviour)
@@ -1885,7 +1885,7 @@ public:
 
 class CTaskComplexLeaveCarAndDie : public CTaskComplexLeaveCar { // vtable 0x8b8bc4
 public:
-    CTaskComplexLeaveCarAndDie(CVehicle* a0, int a1, int a2) : CTaskComplexLeaveCar(a0, a1, a2, 0, 1) { m_bDie = 1; } // inline: rebuilt from the copy in Vfunc1; the out-of-line copy is 0x6513d0
+    CTaskComplexLeaveCarAndDie(CVehicle* a0, int a1, int a2) : CTaskComplexLeaveCar(a0, a1, a2, 0, 1) { m_bDie = 1; } // inline: rebuilt from the copy in Clone; the out-of-line copy is 0x6513d0
     ~CTaskComplexLeaveCarAndDie() {}                                                                                   // ??_G 0x651490
     int GetTaskType();
     CTask* Clone();
@@ -2596,7 +2596,7 @@ public:
 
 class CTaskComplexUseClosestFreeScriptedAttractorRun : public CTaskComplexUseClosestFreeScriptedAttractor { // vtable 0x8a5460
 public:
-    CTaskComplexUseClosestFreeScriptedAttractorRun() : CTaskComplexUseClosestFreeScriptedAttractor(0) { field_c = 6; } // inline: rebuilt from the copy in Vfunc1
+    CTaskComplexUseClosestFreeScriptedAttractorRun() : CTaskComplexUseClosestFreeScriptedAttractor(0) { field_c = 6; } // inline: rebuilt from the copy in Clone
     ~CTaskComplexUseClosestFreeScriptedAttractorRun() {}                                                               // explicit: the deleting dtor stores this vtable, then calls the base dtor
     int GetTaskType();
     CTask* Clone();
@@ -2606,7 +2606,7 @@ public:
 
 class CTaskComplexUseClosestFreeScriptedAttractorSprint : public CTaskComplexUseClosestFreeScriptedAttractor { // vtable 0x8a5490
 public:
-    CTaskComplexUseClosestFreeScriptedAttractorSprint() : CTaskComplexUseClosestFreeScriptedAttractor(0) { field_c = 7; } // inline: rebuilt from the copy in Vfunc1
+    CTaskComplexUseClosestFreeScriptedAttractorSprint() : CTaskComplexUseClosestFreeScriptedAttractor(0) { field_c = 7; } // inline: rebuilt from the copy in Clone
     ~CTaskComplexUseClosestFreeScriptedAttractorSprint() {}                                                               // explicit: the deleting dtor stores this vtable, then calls the base dtor
     int GetTaskType();
     CTask* Clone();
@@ -3003,7 +3003,7 @@ typedef char CTaskComplexWalkRoundObject_size_check[sizeof(CTaskComplexWalkRound
 
 class CTaskComplexWanderFlee : public CTaskComplexWander { // vtable 0x8ba7c4
 public:
-    CTaskComplexWanderFlee(int a0, unsigned char a1) : CTaskComplexWander(a0, a1, 0, 0.5f) {} // inline: rebuilt from the copy in Vfunc1
+    CTaskComplexWanderFlee(int a0, unsigned char a1) : CTaskComplexWander(a0, a1, 0, 0.5f) {} // inline: rebuilt from the copy in Clone
     ~CTaskComplexWanderFlee() {}                                                              // ??_G 0x6850b0 stores the vtable
     int GetWanderType();                                                                      // 0x682f00
     void ScanForStuff(CPed* ped);                                                             // 0x682f10
@@ -3238,7 +3238,7 @@ public:
         field_10 = a1;
         field_14 = a2;
         m_DoInstantly = a3;
-    } // inline: rebuilt from the copy in Vfunc1; the out-of-line copy is 0x6a0e00 (emitted in Tasks/TaskTypes/TaskInterior.cpp)
+    } // inline: rebuilt from the copy in Clone; the out-of-line copy is 0x6a0e00 (emitted in Tasks/TaskTypes/TaskInterior.cpp)
     ~CTaskInteriorUseInfo() { // inlined in the deleting destructor 0x6a1d10
         if (field_c)
             field_c->inUse = false;

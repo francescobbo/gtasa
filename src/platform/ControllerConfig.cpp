@@ -141,7 +141,7 @@ __forceinline void CControllerConfig::ApplyKey_540600(int key, int slot, CContro
                 inCar = false;
         }
     }
-    unsigned short mode = gCamera.m_cams[gCamera.m_nActiveCam].m_nMode;
+    short mode = gCamera.m_cams[gCamera.m_nActiveCam].GetMode();
     if (mode == 0x10 || mode == 7 || mode == 8 || mode == 0x33 || mode == 0x22 || mode == 0x2e)
         special = true;
     CControllerState* st = &(CPad::GetPad(0)->*stateMember);
@@ -1357,25 +1357,31 @@ void CControllerConfig::SetMouseButtonAssociatedWithAction(int action, int butto
 // name: Android CControllerConfigManager::ResetSettingOrder
 // 0x53d8d0
 void CControllerConfig::ResetSettingOrder(int action) {
-    CControllerBinding* b = ConfigurationForAction[action];
-    for (int rank = 1; rank < 5; rank++) {
-        bool have = false;
+    // Initializing rank before best keeps the original loop alignment.
+    int rank = 1;
+    int best = 0;
+    for (; rank < 5; rank++) {
+        bool haveRank = false;
         for (int k = 0; k < 4; k++)
-            if (b[k].priority == rank)
-                have = true;
-        if (have)
-            continue;
+            if (ConfigurationForAction[action][k].priority == rank)
+                haveRank = true;
         bool found = false;
-        int best = 0;
-        for (int k = 0; k < 4; k++) {
-            int p = b[k].priority;
-            if (p > rank && p != 0 && (!found || p < b[best].priority)) {
-                found = true;
-                best = k;
+        if (!haveRank) {
+            for (int k = 0; k < 4; k++) {
+                int priority = ConfigurationForAction[action][k].priority;
+                if (priority > rank && priority != 0) {
+                    if (found) {
+                        if (priority < ConfigurationForAction[action][best].priority)
+                            best = k;
+                    } else {
+                        found = true;
+                        best = k;
+                    }
+                }
             }
+            if (found)
+                ConfigurationForAction[action][best].priority = rank;
         }
-        if (found)
-            b[best].priority = rank;
     }
 }
 
@@ -1827,25 +1833,7 @@ void CControllerConfig::SetControllerKeyAssociatedWithAction(int action, int key
 void CControllerConfig::MakeControllerActionsBlank() {
     for (int slot = 0; slot < 4; slot++) {
         for (int i = 0; i < 0x3b; i++) {
-            switch (slot) {
-                case 0:
-                    ConfigurationForAction[i][0].key = 0x420;
-                    ConfigurationForAction[i][0].priority = 0;
-                    break;
-                case 1:
-                    ConfigurationForAction[i][1].key = 0x420;
-                    ConfigurationForAction[i][1].priority = 0;
-                    break;
-                case 2:
-                    ConfigurationForAction[i][2].key = 0;
-                    ConfigurationForAction[i][2].priority = 0;
-                    break;
-                case 3:
-                    ConfigurationForAction[i][3].key = 0;
-                    ConfigurationForAction[i][3].priority = 0;
-                    break;
-            }
-            ResetSettingOrder(i);
+            Func_53e3c0(i, slot);
         }
     }
 }
@@ -1856,32 +1844,35 @@ void CControllerConfig::MakeControllerActionsBlank() {
 // name: Android CControllerConfigManager::LoadSettings (same "THIS FILE IS NOT VALID YET" check)
 // 0x53ebf0
 bool CControllerConfig::LoadSettings(FILE* f) {
-    char header[0x34];
     int version = 0;
-    if (!f)
-        return true;
-    FileRead(f, header, 0x1d);
-    if (strncmp(header, "THIS FILE IS NOT VALID YET", 0x1a) == 0)
-        return true;
-    FileSeek(f, 0, SEEK_SET);
-    FileRead(f, &version, 4);
-    if (version < 7)
-        return true;
-    int v = 0;
-    for (int slot = 0; slot < 4; slot++) {
-        for (int i = 0; i < 0x3b; i++) {
-            FileRead(f, &v, 4);
-            if (v != i) // each entry starts with its action index
-                return false;
-            FileSeek(f, 8, SEEK_CUR);
+    bool valid = true;
+    if (f) {
+        char header[50];
+        FileRead(f, header, 0x1d);
+        if (strncmp(header, "THIS FILE IS NOT VALID YET", 0x1a) == 0)
+            valid = false;
+        else {
+            FileSeek(f, 0, SEEK_SET);
+            FileRead(f, &version, 4);
         }
     }
-    FileSeek(f, 4, SEEK_SET);
-    MakeControllerActionsBlank();
-    for (int slot = 0; slot < 4; slot++) {
-        for (int i = 0; i < 0x3b; i++) {
-            FileSeek(f, 4, SEEK_CUR);
-            FileRead(f, &ConfigurationForAction[i][slot], 8); // into the table at +0xb78 (0xbfe058 + 8 * slot + 0x20 * i)
+    if (valid && version >= 7) {
+        int action = 0;
+        for (int slot = 0; slot < 4; slot++) {
+            for (int i = 0; i < 0x3b; i++) {
+                FileRead(f, &action, 4);
+                if (action != i) // each entry starts with its action index
+                    return false;
+                FileSeek(f, 8, SEEK_CUR);
+            }
+        }
+        FileSeek(f, 4, SEEK_SET);
+        gControls.MakeControllerActionsBlank();
+        for (int slot = 0; slot < 4; slot++) {
+            for (int i = 0; i < 0x3b; i++) {
+                FileSeek(f, 4, SEEK_CUR);
+                FileRead(f, &gControls.ConfigurationForAction[i][slot], 8); // into the table at +0xb78 (0xbfe058 + 8 * slot + 0x20 * i)
+            }
         }
     }
     return true;
@@ -2220,20 +2211,10 @@ void CControllerConfig::AffectPadFromKeyBoard() {
         int k2 = ConfigurationForAction[i][1].key;
         if (GetIsKeyboardKeyDown(k2) && enabled && k2 != 0x420)
             ApplyKey_540600(k2, 1, &CPad::PCTempKeyState);
-        bool k1Down = GetIsKeyboardKeyDown(k1); // one call, reused: the original tests k1 once here
-        int k = k1Down ? k2 : k1;
-        int a = k1Down ? 1 : 0;
-        if (a && GetIsKeyboardKeyDown(k2))
-            continue;
-        if (k == 0x420)
-            continue;
-        CPad* pad = CPad::GetPad(0);
-        if (CPad::GetPad(0) && !gMenu.InOptionsMenu) {
-            if (ConfigurationForAction[0x2e][a].key == k)
-                pad->PCTempKeyState.m_bChatIndicated = 0;
-            if (ConfigurationForAction[0x25][a].key == k)
-                pad->PCTempKeyState.m_bVehicleMouseLook = 0;
-        }
+        if (!GetIsKeyboardKeyDown(k1))
+            Func_540520(k1, 0);
+        else if (!GetIsKeyboardKeyDown(k2))
+            Func_540520(k2, 1);
     }
 }
 
@@ -2241,20 +2222,15 @@ void CControllerConfig::AffectPadFromKeyBoard() {
 // name: Android CControllerConfigManager::AffectPadFromMouse
 // 0x540990
 void CControllerConfig::AffectPadFromMouse() {
-    bool enabled = !gDebugKeyboardPad && !gMenu.InOptionsMenu;
+    bool enabled = false;
+    if (!gDebugKeyboardPad && !gMenu.InOptionsMenu)
+        enabled = true;
     for (int i = 0; i < 0x3b; i++) {
         int k = ConfigurationForAction[i][2].key;
         if (GetIsMouseButtonDown(k) && enabled && k)
             ApplyKey_540600(k, 2, &CPad::PCTempMouseState);
-        if (GetIsMouseButtonUp(k)) {
-            CPad* pad = CPad::GetPad(0);
-            if (k && CPad::GetPad(0) && !gMenu.InOptionsMenu) {
-                if (ConfigurationForAction[0x2e][2].key == k)
-                    pad->PCTempMouseState.m_bChatIndicated = 0;
-                if (ConfigurationForAction[0x25][2].key == k)
-                    pad->PCTempMouseState.m_bVehicleMouseLook = 0;
-            }
-        }
+        if (GetIsMouseButtonUp(k))
+            Func_540520(k, 2);
     }
 }
 

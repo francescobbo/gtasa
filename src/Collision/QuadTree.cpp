@@ -17,6 +17,23 @@
 #include "ControllerCameraDrafts.h"
 CQuadTreePool* gQuadTreePool; // 0xc019b0
 
+// Keep the recursive destructor and pool Delete (0x5687b0) as separate calls.
+// MSVC otherwise emits the scalar deleting destructor or inlines the slot update.
+#pragma inline_depth(1)
+static inline void DeleteChild(CQuadTreeNode* child) {
+    child->CQuadTreeNode::~CQuadTreeNode();
+    gQuadTreePool->Delete(child);
+}
+
+// 0x567fe0
+CQuadTreeNode::~CQuadTreeNode() {
+    for (int i = 0; i < 4; i++) {
+        CQuadTreeNode* child = children[i];
+        if (child)
+            DeleteChild(child);
+    }
+} // items: the CPtrList destructor flushes the list
+#pragma inline_depth()
 
 // child index containing pos, or -1 in a leaf
 
@@ -281,15 +298,6 @@ int CQuadTreeNode::Func_568060(const CRect* r) {
     }
     return -1;
 }
-
-// 0x567fe0
-CQuadTreeNode::~CQuadTreeNode() {
-    for (int i = 0; i < 4; i++)
-        if (children[i]) {
-            children[i]->~CQuadTreeNode(); // the original calls the destructor itself and the pool's Delete 0x5687b0 here, no ??_G
-            gQuadTreePool->Delete(children[i]);
-        }
-} // items: the CPtrList destructor flushes the list
 
 // 0x568680
 void CQuadTreeNode::Func_568680(void* item, const CRect* r) {

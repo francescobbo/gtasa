@@ -55,7 +55,6 @@ row	addr	size	status	function	reason	byte_score
 274	0x5868c0	67	skipped	SetZoneColour	No direct branch or stored pointer found.	46.3%
 275	0x6363c0	67	skipped	IKChain_c::GetBoneWeight	No direct branch or stored pointer found.	68.7%
 277	0x651d00	67	skipped	CTaskSimpleDie::CTaskSimpleDie	No direct branch or stored pointer found.	50.7%
-285	0x765f30	68	skipped	FindTxdSlotByHash_765f30	No direct branch or stored pointer found.	88.2%
 286	0x547560	69	skipped	LoadCollisionBounds_547560	No direct branch or stored pointer found.	49.3%
 289	0x61ef00	69	skipped	CDecisionMaker::ClearDecision	No direct branch or stored pointer found.	21.7%
 292	0x407d10	70	skipped	DeleteRwObjectsInList_407d10	No direct branch or stored pointer found.	81.4%

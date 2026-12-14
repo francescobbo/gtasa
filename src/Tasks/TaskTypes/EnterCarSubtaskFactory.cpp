@@ -218,7 +218,7 @@ static inline CEventGroup* Events_6627(CPed* ped) {
 
 // next subtask after the finished one (field_8): quitting (+0x3c) ends through 0x516 / 0x330; else
 // 0x320 (at the door) -> 0x32a (door in use, wait) or the door marked in use and 0x321 (bikes and
-// quads: Vfunc11); 0x322 / 0x324 (open door) -> too fast (0xd0 / 0x516), the occupant dragged out
+// quads: CreateNextSubTask_AfterSimpleCarAlign); 0x322 / 0x324 (open door) -> too fast (0xd0 / 0x516), the occupant dragged out
 // (0x334), 0x326 / 0x327; 0x327 -> 0x325 (door usable) / 0x328 / 0x32c / 0x32b; 0x325 -> 0x328 /
 // 0x32c / 0x32b; 0x334 -> 0x33d / 0x327; 0x331 -> 0x32c; 0x323 -> 0xcb; 0x328 -> 0x32c; the rest 0x516
 
@@ -298,7 +298,7 @@ CTask* CTaskComplexEnterCar::CreateNextSubTask(CPed* p) {
                     ((CPlayerPed*)ped)->SetRealMoveAnim();
                 } else {
                     ped->SetMoveState(1);
-                    ped->Vfunc23();
+                    ped->SetMoveAnim();
                 }
                 return CreateSubTask(0x32a, ped);
             }

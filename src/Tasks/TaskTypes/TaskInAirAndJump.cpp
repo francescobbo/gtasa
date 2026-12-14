@@ -1752,7 +1752,7 @@ void CTaskSimpleClimb::StartAnim(CPed* ped) {
         case 6:
             CAnimManager::BlendAnimation(((void*)clump), p->m_animGroup, 3, 1000.0f); // ped+0x4d4 = anim group
             p->SetMoveState(1);
-            ped->Vfunc23();
+            ped->SetMoveAnim();
             if (p->m_playerData != 0)
                 p->m_playerData->m_fMoveBlendRatio = 0.0f;
             if (this->m_Anim != 0)
@@ -2018,7 +2018,7 @@ CTaskSimpleJetPack::~CTaskSimpleJetPack() {
         m_TargetEntity->CleanUpOldReference(&m_TargetEntity);
 }
 
-// Vfunc6 (slot 6): ev is an event; the checks decide whether the jet pack task yields to it
+// MakeAbortable (slot 6): ev is an event; the checks decide whether the jet pack task yields to it
 
 // 0x6aa4d0
 bool CTaskSimpleJetPack::MakeAbortable(CPed* p, int, CEvent* ev) {

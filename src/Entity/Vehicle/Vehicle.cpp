@@ -732,7 +732,7 @@ void CVehicle::ExtinguishCarFire() {
     CFire*& fire = this->m_pFire;
     if (fire) {
         fire->m_flags &= 0xfd;
-        fire->Func_549220();
+        fire->Extinguish();
         fire = 0;
     }
     if (this->m_nVehicleType == 0) {
@@ -3060,7 +3060,7 @@ CVehicle::~CVehicle() {
             p->MarkForRemoval(); // vtable slot 0x54 (0x603fc0)
     }
     if (this->m_pFire) {
-        this->m_pFire->Func_549220();
+        this->m_pFire->Extinguish();
         this->m_pFire = 0;
     }
     UpdateCarCount(this, 1);

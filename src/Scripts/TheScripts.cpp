@@ -239,7 +239,7 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
             g_9147a8 = (unsigned short)gNavigationZoneArray[(short)GetNavZoneIndexByName(name, 2)].m_ZoneInfoIndex;
             return 0;
         }
-        case 0x8cb: { // vehicle (handle): byte +0x42a bit 5 set; vfunc 42 (param 1 == 0, param 2 == 0, 0, param 3 != 0)
+        case 0x8cb: { // Set bit 5 at +0x42a before BlowUpCarCutSceneNoExtras.
             CollectParameters(4);
             CVehicle* v = (CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
             v->m_vehicleFlagBytes[2] |= 0x20;
@@ -484,7 +484,7 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
                 *b &= 0xef;
             return 0;
         }
-        case 0x8a6: { // vehicle (handle) door (param 1): where it is not already set and its part exists, vfunc 27
+        case 0x8a6: { // OpenDoor requires both the door and its model node.
             CollectParameters(3);
             CVehicle* v = (CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
             int door = gScriptParams[1].iParam;
@@ -493,7 +493,7 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
                 v->OpenDoor(0, node, door, gScriptParams[2].fParam, 1);
             return 0;
         }
-        case 0x8a7: { // condition: vehicle (handle) vfunc 33 (door node of param 1)
+        case 0x8a7: { // IsDoorFullyOpenU32 takes the node index for the requested door.
             CollectParameters(2);
             CVehicle* v = (CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
             UpdateCompareFlag(v->IsDoorFullyOpenU32(CDamageManager::GetCarNodeIndexFromDoor(gScriptParams[1].iParam)));
@@ -2630,7 +2630,7 @@ extern CPlayerInfo gPlayerInfos[2];              // 0xc100d0
 // ---- commands 0x9c4.. (part 1 of 2): declarations (placeholder names, address-resolved)
 int Func_675820(CVehicle* veh, CPed* ped);                                                                                   // 0x675820 the ped's door
 void ClearVehicleTarget(CEntity* target);                                                                                // 0x57f360 (World.cpp)
-void EnableBurglaryHouses(char flag);                                                                                                 // 0x441cc0
+void EnableBurglaryHouses(bool flag);                                                                                                 // 0x441cc0
 extern char gAllowScriptedFixedCameraCollision;                                                                                                    // 0xbfc061
 // commands 2548-2599 (part 2); suffix _x1 = this block's declarations
 extern char gMilitaryZonesDisabled;                                                                 // 0xd13785

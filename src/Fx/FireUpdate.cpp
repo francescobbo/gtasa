@@ -123,7 +123,7 @@ void CFire::ProcessFire() {
         unsigned char type = (char)e->m_typeStatus & 7;
         if (type == 3) {
             if (e->m_pFire != this) {
-                Func_549220();
+                Extinguish();
                 return;
             }
             int st = e->m_pedState;
@@ -137,7 +137,7 @@ void CFire::ProcessFire() {
                 e->m_physicalFlags |= 0x20000000;
         } else if (type == 2) {
             if (((CVehicle*)e)->m_pFire != this) {
-                Func_549220();
+                Extinguish();
                 return;
             }
             if (!(m_flags & 2)) {
@@ -233,12 +233,12 @@ void CFire::ProcessFire() {
                 if ((unsigned)m_nTimeToBurn > t)
                     t = m_nTimeToBurn;
                 m_nTimeToBurn = t;
-                this->Draft_5491a0(&pos, 0);
+                this->CreateFxSysForStrength(&pos, 0);
                 signed char g = (signed char)m_nNumGenerationsAllowed;
                 if (g >= (signed char)o->m_nNumGenerationsAllowed)
                     g = (signed char)o->m_nNumGenerationsAllowed;
                 m_nNumGenerationsAllowed = g;
-                o->Func_549220();
+                o->Extinguish();
             }
         }
     }
@@ -259,10 +259,10 @@ void CFire::ProcessFire() {
         if (1.0f < m_Strength) {
             m_Strength = (float)(m_Strength - 1.0);
             m_nTimeToBurn = gTimeMs + 7000;
-            this->Draft_5491a0(&pos, 0);
+            this->CreateFxSysForStrength(&pos, 0);
             return;
         }
-        Func_549220();
+        Extinguish();
         return;
     }
     float f = (float)((short)(rand() & 0x7f) * 0.001953125);

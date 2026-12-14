@@ -236,7 +236,7 @@ extern RwMatrix* gTmpMatrixA;                                            // 0xbf
 extern RwMatrix* gTmpMatrixB;                                            // 0xbffbf4
 rwD3D9DeviceRestoreCallBack gPrevResetCallback; // 0xc5d104: the device-restore callback that was installed before (0x5dac70)
 
-int RsRwInitialize(HWND hWnd); // 0x637b20 (app/platform/platform.cpp)
+RwBool RsRwInitialize(HWND hWnd); // 0x637b20 (app/platform/platform.cpp)
 bool Func_5dac70();        // 0x5dac70
 
 // 0x5d7360

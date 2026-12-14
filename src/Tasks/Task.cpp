@@ -6,7 +6,7 @@ ObjectPool<CTaskPoolSlot>* g_taskPool; // 0xc018c0
 // 0x6399c0
 CTask::~CTask() {}
 
-// Type check on two Vfunc4 constants; what 900/926 mean is unknown.
+// Type check on two GetTaskType constants; what 900/926 mean is unknown.
 // 0x6399d0
 bool Func_6399d0(CTask* t) {
     if (t->GetTaskType() == 900 || t->GetTaskType() == 926) return true;

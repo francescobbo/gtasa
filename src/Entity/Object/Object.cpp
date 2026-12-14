@@ -272,7 +272,7 @@ CObject::~CObject() {
         gPaths.Func_4512c0(p.x - 12.0, p.x + 12.0, p.y - 12.0, p.y + 12.0, 0);
     }
     if (m_fire)
-        m_fire->Func_549220();
+        m_fire->Extinguish();
 }
 
 void Func_5b9ef0(int model, CObject* o);                                                                        // 0x5b9ef0 object data of the model into o

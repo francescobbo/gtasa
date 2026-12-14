@@ -110,7 +110,6 @@ bool IsPlayerInSpecialArea();
 unsigned char Func_41cae0();
 #include "Credits.h"
 extern RwTexture* gPlateCharset;
-extern RwTexture* gPlateBack1;
 extern void* gPlateCharsetPixels;
 void RemoveTxd(int slot);
 void SetWorkDir(const char* dir);
@@ -290,9 +289,7 @@ bool CCredits::bCreditsGoing; // 0xcceee0 name: Android CCredits::bCreditsGoing 
 RwTexture* gRoadSignFont; // 0xccef0c "roadsignfont" texture (particle txd); Android CCustomRoadsignMgr::pCharsetTex
 void* gRoadSignFontPixels; // 0xccef10 its raster, locked for reading; Android CustomRoadsignMgr.cpp pLockedCharsetRaster
 RwTexture* gPlateCharset; // 0xcceee4 Android CCustomCarPlateMgr::pCharsetTex
-RwTexture* gPlateBack1; // 0xcceee8 Android CCustomCarPlateMgr::pPlatebackTexTab[0]
-RwTexture* gPlateBack2_cceeec; // 0xcceeec
-RwTexture* gPlateBack3_cceef0; // 0xcceef0
+RwTexture* gPlateBacks[3]; // 0xcceee8 Android CCustomCarPlateMgr::pPlatebackTexTab
 void* gPlateCharsetPixels; // 0xccef00 Android CustomCarPlateMgr.cpp pLockedCharsetRaster
 char gCoronaTexNames_94c510[10][0x1a] = {99, 111, 114, 111, 110, 97, 115, 116, 97, 114, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 99, 111, 114, 111, 110, 97, 115, 116, 97, 114, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 99, 111, 114, 111, 110, 97, 109, 111, 111, 110, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 99, 111, 114, 111, 110, 97, 114, 101, 102, 108, 101, 99, 116, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 99, 111, 114, 111, 110, 97, 104, 101, 97, 100, 108, 105, 103, 104, 116, 108, 105, 110, 101, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 99, 111, 114, 111, 110, 97, 114, 105, 110, 103, 98}; // 0x94c510
 char gCoronaTexMasks_94c618[10][0x1a] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 99, 111, 114, 111, 110, 97, 114, 101, 102, 108, 101, 99, 116, 109}; // 0x94c618

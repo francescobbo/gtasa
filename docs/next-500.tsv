@@ -117,7 +117,7 @@ rank	tier	addr	function	size	pct	phase	system	call_diff	flags	source_file	why
 112	P1	0x48fc90	?ProcessCommands1100To1199@CRunningScript@@QAEDH@Z	4363	34.5	load	Script	COUNT	COUNT	src/Scripts/TheScripts.cpp	COUNT call difference
 113	P1	0x483770	?ProcessCommands500To599@CRunningScript@@QAEDH@Z	4227	33.5	load	Script	COUNT,UNRESOLVED	COUNT,UNRESOLVED	src/Scripts/TheScripts.cpp	COUNT, UNRESOLVED call difference
 114	P1	0x48ee20	?ProcessCommands1000To1099@CRunningScript@@QAEDH@Z	4176	33.7	load	Script	COUNT	COUNT	src/Scripts/TheScripts.cpp	COUNT call difference
-115	P1	0x6e2e00	?Vfunc66@CAutomobile@@UAE_NPAH@Z	4140	19.2	load	Vehicle	COUNT	COUNT	src/Entity/Vehicle/Automobile.cpp	COUNT call difference
+115	P1	0x6e2e00	?ProcessAI@CAutomobile@@UAE_NPAH@Z	4140	19.2	load	Vehicle	COUNT	COUNT	src/Entity/Vehicle/Automobile.cpp	COUNT call difference
 116	P1	0x481890	?ProcessCommands300To399@CRunningScript@@QAEDH@Z	4073	37.9	load	Script	COUNT	COUNT	src/Scripts/TheScripts.cpp	COUNT call difference
 117	P1	0x4829e0	?ProcessCommands400To499@CRunningScript@@QAEDH@Z	3272	35.0	load	Script	COUNT	COUNT	src/Scripts/TheScripts.cpp	COUNT call difference
 118	P1	0x75f180	?ScanPolygon@@YAXPAMHP6AXHH@Z@Z	3040	19.1	load	Collision/World	COUNT	COUNT	src/World/Weather.cpp	COUNT call difference
@@ -212,7 +212,7 @@ rank	tier	addr	function	size	pct	phase	system	call_diff	flags	source_file	why
 207	P2	0x449510	?UpdateGangWars@@YAXXZ	2376	45.4	load	Ped/Tasks			src/World/GangWars.cpp	no call difference; Ped/Tasks gameplay candidate
 208	P2	0x707c20	?TrainGeneration@@YAXXZ	2330	34.4	load	Vehicle			src/Entity/Vehicle/Train.cpp	no call difference; Vehicle gameplay candidate
 209	P2	0x61f030	?TestPedStuck@CPedStuckChecker@@QAE_NPAVCPed@@PAVCEventGroup@@@Z	2202	14.0	load	Ped/Tasks			src/Entity/Ped/PedStuckChecker.cpp	no call difference; Ped/Tasks gameplay candidate
-210	P2	0x6de250	?Vfunc70@CAutomobile@@UAEXXZ	2171	10.5	load	Vehicle			src/Entity/Vehicle/Automobile.cpp	no call difference; Vehicle gameplay candidate
+210	P2	0x6de250	?ProcessSuspension@CAutomobile@@UAEXXZ	2171	10.5	load	Vehicle			src/Entity/Vehicle/Automobile.cpp	no call difference; Vehicle gameplay candidate
 211	P2	0x55ee80	?ProcessCollision@CPhysical@@UAEXXZ	2092	12.5	load	Collision/World			src/Entity/Physical.cpp	no call difference; Collision/World gameplay candidate
 212	P2	0x558b70	?ApplySpeed@CPhysical@@QAEXXZ	2067	41.3	load	Collision/World			src/Entity/Physical.cpp	no call difference; Collision/World gameplay candidate
 213	P2	0x459c10	?DoPickUpEffects@CPickups@@SAXPAVCEntity@@@Z	1925	29.2	game	World/Path		game	src/World/Pickups.cpp	no call difference; World/Path gameplay candidate
@@ -226,7 +226,6 @@ rank	tier	addr	function	size	pct	phase	system	call_diff	flags	source_file	why
 221	P2	0x600f10	?UpdateHeadingAndLean@CPed@@QAEXXZ	1718	24.6	load	Ped/Tasks			src/Entity/Ped/Ped.cpp	no call difference; Ped/Tasks gameplay candidate
 222	P2	0x75d610	?RenderRainStreaks@@YAXXZ	1662	41.3	game	Collision/World		game	src/World/Weather.cpp	no call difference; Collision/World gameplay candidate
 223	P2	0x7588e0	?BuildVehicleShadow@@YA_NPAUCStencilShadowObject@@PAUCVector@@@Z	1642	9.4	load	Collision/World			src/World/Weather.cpp	no call difference; Collision/World gameplay candidate
-224	P2	0x5dbd50	?LoadWeaponData@@YAXXZ	1642	17.5	load	Other			src/platform/GameStartup.cpp	no call difference; Other gameplay candidate
 225	P2	0x601ba0	?ProcessFootsteps@CPed@@QAEXXZ	1641	28.6	load	Ped/Tasks			src/Entity/Ped/Ped.cpp	no call difference; Ped/Tasks gameplay candidate
 226	P2	0x68add0	?ControlSubTask@CTaskComplexGangLeader@@UAEPAVCTask@@PAVCPed@@@Z	1610	27.1	load	Ped/Tasks			src/Tasks/TaskTypes/TaskSocialInteractions.cpp	no call difference; Ped/Tasks gameplay candidate
 227	P2	0x75d000	?Func_75d000@@YAXXZ	1581	32.5	load	Collision/World			src/World/Weather.cpp	no call difference; Collision/World gameplay candidate
@@ -288,7 +287,6 @@ rank	tier	addr	function	size	pct	phase	system	call_diff	flags	source_file	why
 283	P2	0x62adb0	?Func_62adb0@CPlayerPed@@QAEXPAVCPad@@@Z	1058	16.2	load	Ped/Tasks			src/Entity/Ped/PlayerPedControl.cpp	no call difference; Ped/Tasks gameplay candidate
 284	P2	0x5cfa50	?LoadObjectData_5cfa50@@YAXPBDH@Z	1054	39.9	load	Streaming			src/streaming/FileLoader.cpp	no call difference; Streaming gameplay candidate
 285	P2	0x5430a0	?Process2dEffects@CEntity@@QAEXXZ	1052	99.7	load	Other			src/Entity/Entity.cpp	no call difference; Other gameplay candidate
-286	P2	0x5dc450	?Func_5dc450@@YAXXZ	1048	27.7	load	Other			src/platform/GameStartup.cpp	no call difference; Other gameplay candidate
 287	P2	0x631570	?Func_631570@@YAPAVCPed@@PAVCVehicle@@_NHH11@Z	1047	39.4	load	Ped/Tasks			src/Entity/Ped/PedPopulation.cpp	no call difference; Ped/Tasks gameplay candidate
 288	P2	0x585d70	?FindSmallestZone@@YAPAUCZone@@PAMD@Z	1033	4.8	load	Collision/World			src/World/TheZones.cpp	no call difference; Collision/World gameplay candidate
 289	P2	0x7271a0	?RenderBoatWakes_7271a0@@YAXXZ	1018	24.7	game	Collision/World		game	src/World/WaterLevel.cpp	no call difference; Collision/World gameplay candidate

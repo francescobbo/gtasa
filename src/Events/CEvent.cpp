@@ -393,7 +393,7 @@ CEventEditableResponse::CEventEditableResponse() : m_bAddToEventGroup(true), fie
 // 0x4b3c90
 bool CEventEditableResponse::WillRespond() { return 200 != field_e; }
 
-// if the ped is in a vehicle (flag 0x100 at +0x46c, vehicle +0x58c), accepts it (Vfunc13) and this
+// if the ped is in a vehicle (flag 0x100 at +0x46c, vehicle +0x58c), accepts it (DoInformVehicleOccupants) and this
 // event may be passed on (+0xc): a copy (+0xe = 200, +0xc clear) goes to the event group of the
 // vehicle's driver (+0x460) and of each passenger (+0x464, count byte +0x488) other than the ped
 // 0x4b3ca0
@@ -2573,7 +2573,7 @@ void CEventVehicleHitAndRun::ReportCriminalEvent(CPed* p) {
     }
 }
 
-// sound level heard at pos: Vfunc12 minus 10 log10(d^2) and d / 100 for the distance d (at least
+// sound level heard at pos: GetLocalSoundLevel minus 10 log10(d^2) and d / 100 for the distance d (at least
 // 1, 1000 if unknown) to the event's position (type 62) or source entity; 0 if from another entity
 // 0x4ba280
 float CEventEditableResponse::Func_4ba280(CPed* entity, CVector* pos) {

@@ -202,10 +202,9 @@ void CProcObjectMan::Exit() {
             CProcObjectListItem* next = (CProcObjectListItem*)node->m_node.next;
             infos[i].m_list.Remove((CListLink*)node);
             gProcObjMan.freeNodes.AddToFront((CListLink*)node);
-            CObject* obj = node->m_Obj;
-            obj->DeleteRwObject();
-            WorldRemove(obj);
-            delete obj;
+            node->m_Obj->DeleteRwObject();
+            WorldRemove(node->m_Obj);
+            delete node->m_Obj;
             node->m_Obj = 0;
             node = next;
         }

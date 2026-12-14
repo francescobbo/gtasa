@@ -504,14 +504,14 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
                 ms.x -= n.x * k;
                 ms.y -= n.y * k;
                 ms.z -= n.z * k;
-                ms.x += (float)(vs.x * 0.3f);
-                ms.y += (float)(vs.y * 0.3f);
-                ms.z += (float)(vs.z * 0.3f);
+                ms.x += vs.x * 0.3f;
+                ms.y += vs.y * 0.3f;
+                ms.z += vs.z * 0.3f;
             }
         } else if (!(m_flags & 0x1000)) {
-            ms.x = (float)(vs.x * 0.75);
-            ms.y = (float)(vs.y * 0.75);
-            ms.z = (float)(vs.z * 0.75);
+            ms.x = vs.x * 0.75f;
+            ms.y = vs.y * 0.75f;
+            ms.z = vs.z * 0.75f;
         }
         ms.z = 0.0f;
         if (Func_54d7b0())
@@ -528,7 +528,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
     n.Normalise();
     float f = DotProduct(vs, n);
     if (!(m_nSecondPedFlags & 0x10))
-        n.z = (float)(n.z - 0.2f);
+        n.z = n.z - 0.2f;
     f *= veh->m_nVehicleType == 9 ? gBikeImpulseScale : gCarImpulseScale;
     CVector point;
     point.x = gKnockBackOffsetShare * d.x;

@@ -134,10 +134,10 @@ CBugstarInterface::CBugstarInterface(CBugstarNetwork* network) { m_network = net
 CBugstarInterface::~CBugstarInterface() {}
 
 // 0x515150
-void CBugstarInterface::Vfunc1() {}
+void CBugstarInterface::Init() {}
 
 // 0x515160
-void CBugstarInterface::Vfunc2() {}
+void CBugstarInterface::Term() {}
 
 // 0x515170
 void CBugstarInterface::Func_515170(const void* data, int n) {
@@ -166,7 +166,7 @@ void CBugstarInterface::Func_5151d0(void** data, int* n) {
 
 // the value after "key:" (leading blanks skipped, up to the newline) into the field of the key
 // 0x515260
-void CBugstarInterface::Vfunc4(const char* line) {
+void CBugstarInterface::ParseParameterLine(const char* line) {
     char key[100];
     int i = 0;
     int j = 0;
@@ -277,7 +277,7 @@ void CBugstarInterface::Func_5158e0() {
                 line[i++] = c;
             } while (c != '\n');
             line[i] = 0;
-            Vfunc4(line);
+            ParseParameterLine(line);
         }
         fclose(f);
         operator delete(line);

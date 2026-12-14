@@ -24,7 +24,6 @@ addr	function	score	verdict	note	source
 0x4fffb0	?ScanUserTrackDirectory@CUserTracks@@QAEHPBDPAUCUserTrackEntryVector@@PAU_iobuf@@PAHH@Z	61.2	behaviour-ok	two recursive call sites and the delete[] target cleanup share one block; 5 vs 6 is instruction count, not a missing delete	src/Audio/AEUserTracks.cpp
 0x517e30	?ProcessMusicFade@CCamera@@QAEXXZ	41.5	behaviour-ok	50.0f vs double 50; 50 is exact in both	src/Camera/Camera.cpp
 0x547e90	?LoadCollisionModelVer2@@YAXPBDHPAVCColModel@@0@Z	4.8	behaviour-ok	CColModel ctor 0x41a870 inlined in ours, call in the original	src/Entity/AnimatedBuilding.cpp
-0x567fe0	??1CQuadTreeNode@@QAE@XZ	45.9	behaviour-ok	calldiff sees ??_GQuadTreeNode; its body calls ~CQuadTreeNode and the pool operator delete, same as the source	src/Collision/QuadTree.cpp
 0x5688b0	?AddItem@CQuadTreeNode@@QAEXPAXPBX@Z	22.8	behaviour-ok	frame/register allocation only; keeps the original null write when the allocator fails (sic)	src/Collision/QuadTree.cpp
 0x5bfd30	?Func_5bfd30@COctTree@@QAEHXZ	18.8	behaviour-ok	calldiff sees ??_GCOctTree; its body calls the destructor and the pool operator delete, same as the source	src/Core/OctTree.cpp
 0x5fb1d0	?CanBeRemoved@CPed@@QAE_NXZ	96.2	behaviour-ok	push esi scheduled across the pool-offset add	src/Entity/Ped/PedMethods.cpp
@@ -42,3 +41,4 @@ addr	function	score	verdict	note	source
 0x6e7b10	?ProcessControl@CBike@@UAEXXZ	15.5	behaviour-ok	MATCH a few days ago; lost in header movement; behaviour known, ignore	src/Entity/Vehicle/BikeControl.cpp
 0x7322a0	?GeneratePlateText@@YA_NPADH@Z	37.3	behaviour-ok	compiler rewrote +'A' as 'A'-(int)(x*-23); same characters	src/Entity/Vehicle/LicensePlates.cpp
 0x7771e0	?GetWeaponInfo_7771e0@@YAPAUCWeaponInfo@@HD@Z	35.4	behaviour-ok	compiler removed the redundant movzx before cwde; same 16-bit index	src/Weapon/WeaponEffects.cpp
+0x77a520	?ParseCommandLine@@YAPAPADPADPAH@Z	94.4	behaviour-ok	Only register and count/length stack slot differences. Compared argc, allocation size and buffer bytes for 10,331 inputs under x86 emulation.	src/platform/Win32Platform.cpp

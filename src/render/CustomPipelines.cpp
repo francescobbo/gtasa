@@ -60,8 +60,16 @@ struct CustomSpecMapPipeMaterialDataPool* g_c8fc90_5f; // 0xc8fc90
 void* g_c8fd20; // 0xc8fd20
 class CPlantColEntEntry* gUnusedColEntListHead; // 0xc908e8 name: Android CPlantMgr::m_UnusedColEntListHead
 class CPlantColEntEntry* gCloseColEntListHead; // 0xc908ec name: Android CPlantMgr::m_CloseColEntListHead
-void* gPlantTextureTab[16]; // 0xc908f0 name: Android CPlantMgr::PC_PlantTextureTab0..3 (one array here)
-void* gPlantModelsTab[16]; // 0xc90940 name: Android CPlantMgr::PC_PlantModelsTab0..3 (one array here; only rows 0 and 1 (0xc90950) are filled)
+// Android CPlantMgr::PC_PlantTextureTab0..3
+void* gPlantTextureTab0[4]; // 0xc908f0
+void* gPlantTextureTab1[4]; // 0xc90900
+void* gPlantTextureTab2[4]; // 0xc90910
+void* gPlantTextureTab3[4]; // 0xc90920
+// Android CPlantMgr::PC_PlantModelsTab0..3
+void* gPlantModelsTab0[4]; // 0xc90940
+void* gPlantModelsTab1[4]; // 0xc90950
+void* gPlantModelsTab2[4]; // 0xc90960
+void* gPlantModelsTab3[4]; // 0xc90970
 void* gPlantSurfBySurface[0xb2]; // 0xcc3f68
 int gMatFxMaterialPluginOffset; // 0xd266ac name by behaviour: RpMatFXPluginAttach's RpMaterialRegisterPlugin result
 
@@ -2581,56 +2589,56 @@ bool Func_5f9900() {
     t = RwTextureRead("txgrass0_0", 0);
     ((char*)t)[0x50] = 2;
     ((char*)t)[0x51] = 0x11;
-    gPlantTextureTab[0] = t;
+    gPlantTextureTab0[0] = t;
     t = RwTextureRead("txgrass0_1", 0);
     ((char*)t)[0x50] = 2;
     ((char*)t)[0x51] = 0x11;
-    gPlantTextureTab[1] = t;
+    gPlantTextureTab0[1] = t;
     t = RwTextureRead("txgrass0_2", 0);
     ((char*)t)[0x50] = 2;
     ((char*)t)[0x51] = 0x11;
-    gPlantTextureTab[2] = t;
+    gPlantTextureTab0[2] = t;
     t = RwTextureRead("txgrass0_3", 0);
     ((char*)t)[0x50] = 2;
     ((char*)t)[0x51] = 0x11;
-    gPlantTextureTab[3] = t;
+    gPlantTextureTab0[3] = t;
     t = RwTextureRead("txgrass1_0", 0);
     ((char*)t)[0x50] = 2;
     ((char*)t)[0x51] = 0x11;
-    gPlantTextureTab[4] = t;
+    gPlantTextureTab1[0] = t;
     t = RwTextureRead("txgrass1_1", 0);
     ((char*)t)[0x50] = 2;
     ((char*)t)[0x51] = 0x11;
-    gPlantTextureTab[5] = t;
+    gPlantTextureTab1[1] = t;
     t = RwTextureRead("txgrass1_2", 0);
     ((char*)t)[0x50] = 2;
     ((char*)t)[0x51] = 0x11;
-    gPlantTextureTab[6] = t;
+    gPlantTextureTab1[2] = t;
     t = RwTextureRead("txgrass1_3", 0);
     ((char*)t)[0x50] = 2;
     ((char*)t)[0x51] = 0x11;
-    gPlantTextureTab[7] = t;
+    gPlantTextureTab1[3] = t;
     t = RwTextureRead("gras07Si", 0);
     ((char*)t)[0x50] = 2;
     ((char*)t)[0x51] = 0x11;
     gGrassShadowTex_c960c4 = t;
     PopCurrentTxd();
     IHaveUsedStreamingMemory();
-    gGrassTexSets_c90930[0] = &gPlantTextureTab[0];
-    gGrassTexSets_c90930[1] = &gPlantTextureTab[4];
-    gGrassTexSets_c90930[2] = &gPlantTextureTab[0];
-    gGrassTexSets_c90930[3] = &gPlantTextureTab[4];
+    gGrassTexSets_c90930[0] = &gPlantTextureTab0[0];
+    gGrassTexSets_c90930[1] = &gPlantTextureTab1[0];
+    gGrassTexSets_c90930[2] = &gPlantTextureTab0[0];
+    gGrassTexSets_c90930[3] = &gPlantTextureTab1[0];
     const char* names0[4] = {"grass0_1.dff", "grass0_2.dff", "grass0_3.dff", "grass0_4.dff"};
-    if (!Func_5f91b0(gPlantModelsTab, names0))
+    if (!Func_5f91b0(gPlantModelsTab0, names0))
         return false;
     const char* names1[4] = {"grass1_1.dff", "grass1_2.dff", "grass1_3.dff", "grass1_4.dff"};
-    if (!Func_5f91b0((gPlantModelsTab + 4), names1))
+    if (!Func_5f91b0(gPlantModelsTab1, names1))
         return false;
-    gGrassAtomicSets_c90980[0] = gPlantModelsTab;
-    gGrassAtomicSets_c90980[1] = (gPlantModelsTab + 4);
-    gGrassAtomicSets_c90980[2] = gPlantModelsTab;
-    gGrassAtomicSets_c90980[3] = (gPlantModelsTab + 4);
-    Func_5f6890(0, gPlantModelsTab);
+    gGrassAtomicSets_c90980[0] = gPlantModelsTab0;
+    gGrassAtomicSets_c90980[1] = gPlantModelsTab1;
+    gGrassAtomicSets_c90980[2] = gPlantModelsTab0;
+    gGrassAtomicSets_c90980[3] = gPlantModelsTab1;
+    Func_5f6890(0, gPlantModelsTab0);
     Func_5f6890(1, gGrassAtomicSets_c90980[0]);
     Func_5f6890(2, gGrassAtomicSets_c90980[0]);
     Func_5f6890(3, gGrassAtomicSets_c90980[0]);
@@ -3606,6 +3614,26 @@ void SetAtomicMaterialColorAndTexture(RpAtomic* atomic, RwRGBA color, RwTexture*
 
 void RemoveTxdSlot(int);      // 0x766310
 
+static void DestroyPlantModel(void*& slot) {
+    RpAtomic* atomic = (RpAtomic*)slot;
+    if (atomic) {
+        RwFrame* frame = atomic->parent;
+        if (frame) {
+            RpAtomicSetFrame(atomic, 0);
+            RwFrameDestroy(frame);
+        }
+        RpAtomicDestroy((RpAtomic*)slot);
+        slot = 0;
+    }
+}
+
+static void DestroyPlantTexture(void*& slot) {
+    if (slot) {
+        RwTextureDestroy((RwTexture*)slot);
+        slot = 0;
+    }
+}
+
 // name: Android CPlantMgr::Shutdown (same body)
 // 0x5f76c0
 void ShutdownPlantMgr() {
@@ -3616,26 +3644,16 @@ void ShutdownPlantMgr() {
         node = next;
     }
     for (int i = 0; i < 4; i++) {
-        for (int j = 0; j < 4; j++) {
-            RpAtomic* atomic = (RpAtomic*)gPlantModelsTab[j * 4 + i];
-            if (atomic != 0) {
-                RwFrame* frame = atomic->parent;
-                if (frame != 0) {
-                    RpAtomicSetFrame(atomic, 0);
-                    RwFrameDestroy(frame);
-                }
-                RpAtomicDestroy((RpAtomic*)gPlantModelsTab[j * 4 + i]);
-                gPlantModelsTab[j * 4 + i] = 0;
-            }
-        }
+        DestroyPlantModel(gPlantModelsTab0[i]);
+        DestroyPlantModel(gPlantModelsTab1[i]);
+        DestroyPlantModel(gPlantModelsTab2[i]);
+        DestroyPlantModel(gPlantModelsTab3[i]);
     }
     for (int i = 0; i < 4; i++) {
-        for (int j = 0; j < 4; j++) {
-            if (gPlantTextureTab[j * 4 + i] != 0) {
-                RwTextureDestroy((RwTexture *)gPlantTextureTab[j * 4 + i]);
-                gPlantTextureTab[j * 4 + i] = 0;
-            }
-        }
+        DestroyPlantTexture(gPlantTextureTab0[i]);
+        DestroyPlantTexture(gPlantTextureTab1[i]);
+        DestroyPlantTexture(gPlantTextureTab2[i]);
+        DestroyPlantTexture(gPlantTextureTab3[i]);
     }
     int slot = FindTxdSlot("grass_pc");
     if (slot != -1) {

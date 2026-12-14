@@ -446,31 +446,27 @@ char** GetVideoModeNames() {
     }
     gModeNamesSub = RwEngineGetCurrentSubSystem();
     int n = RwEngineGetNumVideoModes();
-    if (n <= 0)
-        return 0;
+    // sic: the original assumes both allocations succeed.
     gModeNames = (char**)MemCalloc(n, sizeof(char*), 0);
-    if (!gModeNames)
-        return 0;
     for (int i = 0; i < n; i++) {
         RwVideoMode vm;
         RwEngineGetVideoModeInfo(&vm, i);
-        if (!(vm.flags & 1)) {
+        if (vm.flags & 1) {
+            float aspect = (float)vm.height / vm.width;
+            if (vm.width >= 640 && vm.height >= 480 &&
+                (aspect == 0.75f || aspect == 0.6f || aspect == 0.625f || aspect == 0.5625f) &&
+                ((vm.width == 640 && vm.height == 480) ||
+                 (gVideoMem >> 6) - vm.depth * vm.width * vm.height / 8 / 64 > 0xb4000)) {
+                char* name = (char*)MemCalloc(100, 1, 0);
+                gModeNames[i] = name;
+                gRwEngineInstance->stringFuncs.vecSprintf(name, "%lu X %lu X %lu",
+                                                         vm.width, vm.height, vm.depth);
+            } else {
+                gModeNames[i] = 0;
+            }
+        } else {
             gModeNames[i] = 0;
-            continue;
         }
-        float aspect = (float)vm.height / vm.width;
-        if (vm.width < 640 || vm.height < 480 || (aspect != 0.75f && aspect != 0.6f && aspect != 0.625f && aspect != 0.5625f)) {
-            gModeNames[i] = 0;
-            continue;
-        }
-        if (!(vm.width == 640 && vm.height == 480) && (gVideoMem >> 6) - vm.depth * vm.width * vm.height / 8 / 64 <= 0xb4000) {
-            gModeNames[i] = 0;
-            continue;
-        }
-        gModeNames[i] = (char*)MemCalloc(100, 1, 0);
-        if (gModeNames[i])
-            gRwEngineInstance->stringFuncs.vecSprintf(gModeNames[i], "%lu X %lu X %lu",
-                                                                                             vm.width, vm.height, vm.depth);
     }
     return gModeNames;
 }
@@ -518,9 +514,7 @@ bool IsVideoModeExclusive() {
 // Device selection dialog init (WM_INITDIALOG). Dialog handle in eax. Fills the subsystem combo (1000)
 // and the video mode combo (0x3e9), selects the saved subsystem and mode, focuses the subsystem combo.
 // 0x779d30
-void Func_779d30() {
-    HWND hDlg;
-    __asm { mov hDlg, eax }
+static void InitVideoModeDialog(HWND hDlg) {
     HWND cbSub = GetDlgItem(hDlg, 1000);
     HWND cbMode = GetDlgItem(hDlg, 0x3e9);
     for (int i = 0; i < gNumSubSystems; i++) {
@@ -600,14 +594,13 @@ int SelectVideoDevice() {
         for (int i = 0; i < gNumSubSystems; i++)
             RwEngineGetSubSystemInfo(&gSubSystems[i], i);
         gCurSubSystem = RwEngineGetCurrentSubSystem();
-        unsigned hi, lo;
         __asm {
+            mov edx, gDeviceSelectTscHigh
+            mov eax, gDeviceSelectTscLow
             rdtsc
-            mov hi, edx
-            mov lo, eax
+            mov gDeviceSelectTscHigh, edx
+            mov gDeviceSelectTscLow, eax
         }
-        gDeviceSelectTscHigh = hi;
-        gDeviceSelectTscLow = lo;
     }
     RwVideoMode vm;
     if (gNumSubSystems > 1) {
@@ -616,32 +609,35 @@ int SelectVideoDevice() {
             return 0;
         if (!RwEngineSetSubSystem(gCurSubSystem))
             return 0;
+        RwEngineGetVideoModeInfo(&vm, gVideoMode);
     } else {
         gMultipleSubSystems = 0;
         if (!RwEngineSetSubSystem(gCurSubSystem))
             return 0;
         if (!gVideoModeSelected) {
             char** usable = GetVideoModeNames();
-            if (usable && gMenu.m_PrefsResolutionDisp > 0 && gMenu.m_PrefsResolutionDisp < RwEngineGetNumVideoModes() && usable[gMenu.m_PrefsResolutionDisp]) {
+            // sic: indexes the saved mode before checking it, with no bounds test.
+            if (usable[gMenu.m_PrefsResolutionDisp] && gMenu.m_PrefsResolutionDisp) {
                 gMenu.m_PrefsResolution = gMenu.m_PrefsResolutionDisp;
                 gVideoMode = gMenu.m_PrefsResolutionDisp;
             } else {
-                for (;;) {
+                bool found = false;
+                while (!found) {
                     if (gVideoMode >= RwEngineGetNumVideoModes()) {
                         MessageBoxA(NULL, "Cannot find 800x600x32 video mode", "GTA: San Andreas", 0);
                         return 0;
                     }
                     RwEngineGetVideoModeInfo(&vm, gVideoMode);
-                    if (!gUseDefaultVideoMode)
-                        break;
-                    if (vm.width == 800 && vm.height == 600 && vm.depth == 32 && (vm.flags & 1))
-                        break;
-                    gVideoMode++;
+                    if (!gUseDefaultVideoMode ||
+                        (vm.width == 800 && vm.height == 600 && vm.depth == 32 && (vm.flags & 1)))
+                        found = true;
+                    else
+                        gVideoMode++;
                 }
             }
         }
+        RwEngineGetVideoModeInfo(&vm, gVideoMode);
     }
-    RwEngineGetVideoModeInfo(&vm, gVideoMode);
     gMenu.m_nCurrentScreenItem = 0;
     if (!RwEngineSetVideoMode(gVideoMode))
         return 0;
@@ -668,14 +664,15 @@ int SelectVideoDevice() {
 // One malloc holds the pointer array and a copy of the string; *argc gets the count.
 // 0x77a520
 char** ParseCommandLine(char* cmd, int* argc) {
+    int i;
     int count = 0;
     int len = strlen(cmd);
-    int inArg = 0, inQuote = 0;
-    for (int i = 0; i <= len; i++) {
-        unsigned char c = cmd[i];
-        if (c == '"')
+    int inQuote = 0;
+    int inArg = 0;
+    for (i = 0; i <= len; i++) {
+        if (cmd[i] == '"')
             inQuote = !inQuote;
-        if ((c <= ' ' && !inQuote) || i == len) {
+        if (((unsigned char)cmd[i] <= ' ' && !inQuote) || i == len) {
             if (inArg) {
                 inArg = 0;
                 count++;
@@ -687,13 +684,12 @@ char** ParseCommandLine(char* cmd, int* argc) {
     char* buf = (char*)(argv + count);
     char** out = argv;
     strcpy(buf, cmd);
-    inQuote = 0;
     inArg = 0;
-    for (int i = 0; i <= len; i++) {
-        unsigned char c = cmd[i];
-        if (c == '"')
+    inQuote = 0;
+    for (i = 0; i <= len; i++) {
+        if (cmd[i] == '"')
             inQuote = !inQuote;
-        if ((c <= ' ' && !inQuote) || i == len) {
+        if (((unsigned char)cmd[i] <= ' ' && !inQuote) || i == len) {
             if (inArg) {
                 if (buf[i - 1] == '"')
                     buf[i - 1] = 0;
@@ -701,7 +697,7 @@ char** ParseCommandLine(char* cmd, int* argc) {
                     buf[i] = 0;
                 inArg = 0;
             }
-        } else if (!inArg && c != '"') {
+        } else if (!inArg && cmd[i] != '"') {
             *out++ = &buf[i];
             inArg = 1;
         }
@@ -934,11 +930,9 @@ void Func_779990(HWND combo); // 0x779990: fills the video mode combo (unit not 
 extern int gWinMainState;     // 0xd19020: WinMain state
 
 // Subsystem combo (id 1000) and video mode combo (id 0x3e9) of the device selection dialog.
-// The dialog handle comes in eax (its caller is in another file).
+// MSVC passes the dialog handle in eax.
 // 0x779e40
-void Func_779e40() {
-    HWND hDlg;
-    __asm { mov hDlg, eax }
+static void OnVideoSubsystemChanged(HWND hDlg) {
     HWND cbSub = GetDlgItem(hDlg, 1000);
     GetDlgItem(hDlg, 0x3e9);
     int sel = (int)SendMessageA(cbSub, CB_GETCURSEL, 0, 0);
@@ -959,47 +953,39 @@ void Func_779e40() {
 // name: behaviour: DialogBoxParamA procedure of dialog 0x68 (video mode selection)
 // 0x779ee0
 INT_PTR CALLBACK VideoModeDialogProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lParam) {
-    if (msg == WM_INITDIALOG) {
-        __asm {
-            mov eax, hDlg
-            call Func_779d30
-        }
-        return 0;
+    switch (msg) {
+        case WM_INITDIALOG:
+            InitVideoModeDialog(hDlg);
+            break;
+        case WM_COMMAND:
+            switch (LOWORD(wParam)) {
+                case 1000:
+                    OnVideoSubsystemChanged(hDlg);
+                    return TRUE;
+                case 1001:
+                    if (HIWORD(wParam) == CBN_SELCHANGE) {
+                        HWND cbMode = GetDlgItem(hDlg, 1001);
+                        int sel = (int)SendMessageA(cbMode, CB_GETCURSEL, 0, 0);
+                        gVideoMode = (int)SendMessageA(cbMode, CB_GETITEMDATA, sel, 0);
+                    }
+                    return TRUE;
+                case 1002:
+                    if (HIWORD(wParam) == BN_CLICKED)
+                        EndDialog(hDlg, 0);
+                    return TRUE;
+                case IDOK:
+                    if (HIWORD(wParam) == BN_CLICKED) {
+                        HWND cbMode = GetDlgItem(hDlg, 1001);
+                        int sel = (int)SendMessageA(cbMode, CB_GETCURSEL, 0, 0);
+                        gVideoMode = (int)SendMessageA(cbMode, CB_GETITEMDATA, sel, 0);
+                        EndDialog(hDlg, 1);
+                    }
+                    return TRUE;
+                default:
+                    return FALSE;
+            }
     }
-    if (msg != WM_COMMAND)
-        return 0;
-    unsigned id = wParam & 0xffff;
-    unsigned notify = wParam >> 16;
-    if (id == 1000) {
-        __asm {
-            mov eax, hDlg
-            call Func_779e40
-        }
-        return 1;
-    }
-    if (id == 0x3e9) {
-        if (notify == 1) {
-            HWND cbMode = GetDlgItem(hDlg, 0x3e9);
-            int sel = (int)SendMessageA(cbMode, CB_GETCURSEL, 0, 0);
-            gVideoMode = (int)SendMessageA(cbMode, CB_GETITEMDATA, sel, 0);
-        }
-        return 1;
-    }
-    if (id == 0x3ea) {
-        if (notify == 0)
-            EndDialog(hDlg, 0);
-        return 1;
-    }
-    if (id == 1) {
-        if (notify == 0) {
-            HWND cbMode = GetDlgItem(hDlg, 0x3e9);
-            int sel = (int)SendMessageA(cbMode, CB_GETCURSEL, 0, 0);
-            gVideoMode = (int)SendMessageA(cbMode, CB_GETITEMDATA, sel, 0);
-            EndDialog(hDlg, 1);
-        }
-        return 1;
-    }
-    return 0;
+    return FALSE;
 }
 
 // Pumps the movie's events until GetEvent fails; returns the last FreeEventParams result.

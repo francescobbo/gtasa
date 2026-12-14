@@ -10,9 +10,9 @@ public:
     void PickWeaponAllowedFor2Player();                            // 0x626390 the current weapon slot (player data +0x480 byte +0x20) emptied when 0x771290 is false on its weapon (gta-reversed, by behaviour)
     class CPlayerInfo* GetPlayerInfoForThisPlayerPed();                        // 0x626c50 the player info (0xc100d0, 2 x 0x190) whose ped (+0) is this, or 0 (gta-reversed, by behaviour)
     virtual void ProcessControl();                 // 0x62c1a0 (ProcessControl-like; name unproven) (name from behaviour)
-    virtual bool Vfunc24();                        // 0x5f1500 save
-    virtual bool Vfunc25();                        // 0x5f03f0 load
-    virtual void Vfunc23();                        // 0x626010
+    virtual bool Save();                           // 0x5f1500 save
+    virtual bool Load();                           // 0x5f03f0 load
+    virtual void SetMoveAnim();                    // 0x626010
     void SetInitialState(bool groupMember);        // 0x629e50
     void ClearAdrenaline();                            // 0x626cd0 (gta-reversed, by behaviour)
     void MakeGroupRespondToPlayerTakingDamage(class CEventDamage* e);       // 0x626d70 (a damage event the player took from a ped) (gta-reversed, by behaviour)

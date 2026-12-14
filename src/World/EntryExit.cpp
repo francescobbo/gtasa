@@ -150,10 +150,10 @@ void __stdcall Func_441550(CVector* outPos) {
         return;
     }
     for (int i = 0; i < 8; ++i) {
-        float angle = (float)(i * PI * 2.0 * 0.125);
+        float angle = i * PI * 2.0f * 0.125f;
         CVector p = *outPos;
-        p.x = p.x + (float)(cosf(angle) * 1.25);
-        p.y = p.y + (float)(sinf(angle) * 1.25);
+        p.x = p.x + cosf(angle) * 1.25f;
+        p.y = p.y + sinf(angle) * 1.25f;
         if (TestSphereAgainstWorld(p, 0.35f, 0, true, true, true, true, true, false) == 0 &&
             IsLineOfSightClear(outPos, &p, 1, 1, 0, 1, 1, 0, 0) != 0) {
             *outPos = p;
@@ -161,10 +161,10 @@ void __stdcall Func_441550(CVector* outPos) {
         }
     }
     for (int i = 0; i < 8; ++i) {
-        float angle = (float)(i * PI * 2.0 * 0.125);
+        float angle = i * PI * 2.0f * 0.125f;
         CVector p = *outPos;
-        p.x = p.x + (float)(cosf(angle) * 2.0f);
-        p.y = p.y + (float)(sinf(angle) * 2.0f);
+        p.x = p.x + cosf(angle) * 2.0f;
+        p.y = p.y + sinf(angle) * 2.0f;
         if (TestSphereAgainstWorld(p, 0.35f, 0, true, true, true, true, true, false) == 0 &&
             IsLineOfSightClear(outPos, &p, 1, 1, 0, 1, 1, 0, 0) != 0) {
             *outPos = p;
@@ -194,29 +194,18 @@ void Func_441b00(CEntryExit* entryExit) {
 
 // name: Android CEntryExitManager::EnableBurglaryHouses (flag 0x1000)
 // 0x441cc0
-void EnableBurglaryHouses(char flag) {
+void EnableBurglaryHouses(bool flag) {
     gBurglaryHousesEnabled = flag;
-    int i = gEntryExits->size;
-    if (i != 0) {
-        int off = i * 0x3c;
-        do {
-            --i;
-            off -= 0x3c;
-            if (!gEntryExits->flags[i].free) {
-                CEntryExit* slot = &gEntryExits->objects[i];
-                if (slot) {
-                    unsigned short flags = slot->m_Flags;
-                    if ((flags & 0x1000) != 0) {
-                        if (flag == 0) {
-                            flags &= 0xbfff;
-                        } else {
-                            flags |= 0x4000;
-                        }
-                        slot->m_Flags = flags;
-                    }
-                }
+    int i = gEntryExits->GetSize();
+    while (i--) {
+        CEntryExit* slot = gEntryExits->GetAt(i);
+        if (slot && (slot->m_Flags & 0x1000)) {
+            if (flag) {
+                slot->m_Flags |= 0x4000;
+            } else {
+                slot->m_Flags &= ~0x4000;
             }
-        } while (i != 0);
+        }
     }
 }
 

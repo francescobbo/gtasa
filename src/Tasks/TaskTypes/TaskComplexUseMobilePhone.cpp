@@ -1863,7 +1863,7 @@ CTask* CTaskComplexOnFire::ControlSubTask(CPed* p) {
     CPed* ped = p;
     CTask* sub = m_pSubTask;
     if ((ped->m_physicalFlags & 0x100) && ped->m_pFire)
-        ped->m_pFire->Func_549220();
+        ped->m_pFire->Extinguish();
     if (m_pSubTask->GetTaskType() == 0x38f) {
         if (!ped->m_pFire) {
             if (m_pSubTask->MakeAbortable(p, 1, 0))

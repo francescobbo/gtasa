@@ -299,6 +299,15 @@ bool CloseSaveFile(bool unused) {
     return FileClose(gSaveFile) == 0 ? true : false;
 }
 
+// name: Android MakeSaveNameSave, also inlined into the slot name builder
+// 0x5ec870
+static void MakeSaveNameSave(char* p) {
+    for (; *p && *p != '\n'; p++) {
+        if (*p == '?')
+            *p = ' ';
+    }
+}
+
 // the save file name of a slot ('?' blanked)
 // 0x5ec890
 void Func_5ec890(int slot) {
@@ -309,10 +318,7 @@ void Func_5ec890(int slot) {
         path[0x101] = 0;
     strcat(path, ".b");
     strcpy(gSavePath, path);
-    for (char* p = gSavePath; *p && *p != '\n'; p++) {
-        if (*p == '?')
-            *p = ' ';
-    }
+    MakeSaveNameSave(gSavePath);
 }
 
 // the save version: hash of "GTASA2"
@@ -1259,7 +1265,7 @@ bool LoadPedPool() {
             p->m_nWeaponAccuracy = 100;
             gPlayerInfos[0].m_ped = p;
         }
-        p->Vfunc25(); // sic: the last player ped again for other types
+        p->Load(); // sic: the last player ped again for other types
         WorldAdd(p);
     }
     return true;
@@ -2003,7 +2009,7 @@ void CPedSaveStructure::Extract(CPed* ped) {
 }
 
 // 0x5f0350
-bool CPed::Vfunc25() {
+bool CPed::Load() {
     CPedSaveStructure s;
     int size;
     LoadDataFromWorkBuffer(&size, 4);
@@ -2013,10 +2019,10 @@ bool CPed::Vfunc25() {
 }
 
 // 0x5f03f0
-bool CPlayerPed::Vfunc25() {
+bool CPlayerPed::Load() {
     CPlayerPedDataSaveStructure s;
     int size;
-    CPed::Vfunc25();
+    CPed::Load();
     LoadDataFromWorkBuffer(&size, 4);
     LoadDataFromWorkBuffer(&s, sizeof(s));
     s.Extract((CPlayerData*)m_playerData);
@@ -2157,7 +2163,7 @@ bool Func_5f0880() {
             Func_5eccb0(&handle, 4);
             Func_5eccb0(&model, 4);
             Func_5eccb0(&type, 4);
-            p->Vfunc24();
+            p->Save();
         }
     }
     return true;
@@ -2500,7 +2506,7 @@ template bool ObjectPool<CEntryExit>::IsValidPtr(CEntryExit* p);
 // 0x5f1410 target: ?IsValidPtr@?$ObjectPool@VCEntryExit@@@@QAE_NPAVCEntryExit@@@Z
 
 // 0x5f1450
-bool CPed::Vfunc24() {
+bool CPed::Save() {
     int size = sizeof(CPedSaveStructure);
     CPedSaveStructure s;
     s.Construct(this);
@@ -2510,11 +2516,11 @@ bool CPed::Vfunc24() {
 }
 
 // 0x5f1500
-bool CPlayerPed::Vfunc24() {
+bool CPlayerPed::Save() {
     int size = sizeof(CPlayerPedDataSaveStructure);
     CPlayerPedDataSaveStructure s;
     s.Construct((CPlayerData*)m_playerData);
-    CPed::Vfunc24();
+    CPed::Save();
     Func_5eccb0(&size, 4);
     Func_5eccb0(&s, sizeof(s));
     return true;

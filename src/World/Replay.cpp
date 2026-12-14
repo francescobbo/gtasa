@@ -197,7 +197,7 @@ int gReplayFreeCamFrames; // 0x9f749c 60 frames of mouse camera after mouse inpu
 float gAccelConstReplay = 0.0004f; // 0x914abc
 unsigned gReplayLastRecordTime; // 0x9f7504 gTimeMs of the last recorded frame (one every 27 ms)
 // the vehicle's virtual at vtable +0xbc (slot 47 = CVehicle::GetRideAnimData, 0x6d4180); this unit reads its result as a vector
-static CVector* CallVfunc_bc_462(CVehicle* v) { return (CVector*)v->GetRideAnimData(); }
+static CVector* GetReplayRideAnimVector(CVehicle* v) { return (CVector*)v->GetRideAnimData(); }
 
 // 0x899540 target: ??__EgAccelConstX10Replay@@YAXXZ
 float gAccelConstX10Replay = gAccelConstReplay * 10.0; // 0x9f7038
@@ -628,17 +628,17 @@ void tReplayVehicleBlock::Func_4605d0(CAutomobile* v, float a1) { ExtractVehicle
 void tReplayBikeBlock::MakeBikeUpdateData(CBike* v, int index) {
     type = 0xf;
     StoreVehicle(v, index);
-    animLean = (char)(int)(CallVfunc_bc_462((CVehicle*)v)->z * 50.0);
-    steerAngle = (char)(int)(CallVfunc_bc_462((CVehicle*)v)->y * 50.0);
+    animLean = (char)(int)(GetReplayRideAnimVector((CVehicle*)v)->z * 50.0);
+    steerAngle = (char)(int)(GetReplayRideAnimVector((CVehicle*)v)->y * 50.0);
 }
 
 // 0x460650
 void tReplayBikeBlock::ExtractBikeUpdateData(CBike* v, float interp) {
     ExtractVehicleUpdateData((CAutomobile*)v, interp);
     float y = (float)(int)steerAngle / 50.0f;
-    CallVfunc_bc_462((CVehicle*)v)->y = y;
+    GetReplayRideAnimVector((CVehicle*)v)->y = y;
     float z = (float)(int)animLean / 50.0f;
-    CallVfunc_bc_462((CVehicle*)v)->z = z;
+    GetReplayRideAnimVector((CVehicle*)v)->z = z;
     v->m_bLeanMatrixCalculated = 0;
     v->CalculateLeanMatrix();
 }
@@ -647,17 +647,17 @@ void tReplayBikeBlock::ExtractBikeUpdateData(CBike* v, float interp) {
 void tReplayBmxBlock::MakeBmxUpdateData(CBike* v, int index) {
     type = 2;
     StoreVehicle(v, index);
-    animLean = (char)(int)(CallVfunc_bc_462((CVehicle*)v)->z * 50.0);
-    steerAngle = (char)(int)(CallVfunc_bc_462((CVehicle*)v)->y * 50.0);
+    animLean = (char)(int)(GetReplayRideAnimVector((CVehicle*)v)->z * 50.0);
+    steerAngle = (char)(int)(GetReplayRideAnimVector((CVehicle*)v)->y * 50.0);
 }
 
 // 0x460730
 void tReplayBmxBlock::ExtractBmxUpdateData(CBike* v, float interp) {
     ExtractVehicleUpdateData((CAutomobile*)v, interp);
     float y = (float)(int)steerAngle / 50.0f;
-    CallVfunc_bc_462((CVehicle*)v)->y = y;
+    GetReplayRideAnimVector((CVehicle*)v)->y = y;
     float z = (float)(int)animLean / 50.0f;
-    CallVfunc_bc_462((CVehicle*)v)->z = z;
+    GetReplayRideAnimVector((CVehicle*)v)->z = z;
     v->m_bLeanMatrixCalculated = 0;
     v->CalculateLeanMatrix();
 }
@@ -1665,14 +1665,14 @@ void RecordThisFrame_462de0() {
                 // sic: the original keeps one shared steer conversion (bikeSteer) for both bike subtypes
                 b->type = 2;
                 rec->StoreVehicle(v, i);
-                ((tReplayBikeBlock*)rec)->animLean = (char)(int)(CallVfunc_bc_462((CVehicle*)v)->z * 50.0);
-                bikeSteerY = CallVfunc_bc_462((CVehicle*)v)->y;
+                ((tReplayBikeBlock*)rec)->animLean = (char)(int)(GetReplayRideAnimVector((CVehicle*)v)->z * 50.0);
+                bikeSteerY = GetReplayRideAnimVector((CVehicle*)v)->y;
                 goto bikeSteer;
             case 10:
                 b->type = 0xf;
                 rec->StoreVehicle(v, i);
-                ((tReplayBikeBlock*)rec)->animLean = (char)(int)(CallVfunc_bc_462((CVehicle*)v)->z * 50.0);
-                bikeSteerY = CallVfunc_bc_462((CVehicle*)v)->y;
+                ((tReplayBikeBlock*)rec)->animLean = (char)(int)(GetReplayRideAnimVector((CVehicle*)v)->z * 50.0);
+                bikeSteerY = GetReplayRideAnimVector((CVehicle*)v)->y;
             bikeSteer:
                 ((tReplayBikeBlock*)rec)->steerAngle = (char)(int)(bikeSteerY * 50.0);
                 gReplayRecordOffset += 0x38;

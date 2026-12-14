@@ -728,7 +728,7 @@ void CPlayerPed::SetInitialState(bool groupMember) {
     p->ClearLookFlag();
     this->m_nPedFlags |= 0x2000;
     if (this->m_pFire)
-        this->m_pFire->Func_549220();
+        this->m_pFire->Extinguish();
     p->SetPedState(1);
     p->SetMoveState(1);
     this->m_nPedFlags &= 0xfbffffff;

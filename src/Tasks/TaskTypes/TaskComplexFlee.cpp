@@ -192,7 +192,7 @@ bool CTaskComplexSmartFleePoint::MakeAbortable(CPed* ped, int priority, CEvent* 
 }
 
 // 0x683a90 target: ?CreateSubTask@CTaskComplexSmartFleePoint@@QAEPAVCTask@@HPAVCPed@@@Z
-// Child task factory of CTaskComplexSmartFleePoint, called from Vfunc8 with 0xf4 (the 0xcb event).
+// Child task factory of CTaskComplexSmartFleePoint, called from CreateNextSubTask with 0xf4 (the 0xcb event).
 // 0x390: WanderFlee, 0x2ca: LeaveAnyCar, 0xcb: StandStill, 0xf4 (field 0x30 == 6): sequence. Others: NULL.
 // Member-like callee: ecx is the CTaskComplexSmartFleePoint (no declaration in the header), ret 8.
 CTask* CTaskComplexSmartFleePoint::CreateSubTask(int type, CPed* ped) {

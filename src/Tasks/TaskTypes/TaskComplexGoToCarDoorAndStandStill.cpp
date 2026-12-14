@@ -156,7 +156,7 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::CreateSubTask(int type, CPed* ped) 
     return 0;
 }
 
-// next subtask: 0x32a (door was in use) -> start again (Vfunc9); 0x33c -> wait for the door;
+// next subtask: 0x32a (door was in use) -> start again (CreateFirstSubTask); 0x33c -> wait for the door;
 // 0x389 (route) -> go to the door, which is recomputed (ped flag 8); 0x384 (walk) -> arrived when
 // within 3 in height (subtask +0x20 bit 2); 0xca (pause, +0x48) -> arrived within 0.5 (2D); else done
 

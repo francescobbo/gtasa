@@ -191,7 +191,7 @@ public:
 
 class CTaskSimpleAbseil : public CTaskSimpleRunAnim { // vtable 0x8ba568
 public:
-    CTaskSimpleAbseil() : CTaskSimpleRunAnim(0, 152, 4.0f, 423, "Abseil", 0) {} // inline: rebuilt from the copy in Vfunc1
+    CTaskSimpleAbseil() : CTaskSimpleRunAnim(0, 152, 4.0f, 423, "Abseil", 0) {} // inline: rebuilt from the copy in Clone
     CTask* Clone();
     virtual bool IsInterruptable(int a0); // 0x67f960 (false)
 };
@@ -357,7 +357,7 @@ public:
         field_14 = a1;
         field_18 = a2;
         if (field_10) ((CEntity*)field_10)->RegisterReference((CEntity**)&field_10);
-    } // inline: rebuilt from the copy in Vfunc1
+    } // inline: rebuilt from the copy in Clone
     void GetAnimIds_66b420(int* group, int* anim); // 0x66b420
     void StartAnim_670850(CPed* ped);              // 0x670850
     int GetTaskType();
@@ -383,7 +383,7 @@ public:
         m_door = a1;
         m_lineUpTask = a2;
         if (m_veh) ((CEntity*)m_veh)->RegisterReference((CEntity**)&m_veh);
-    } // inline: rebuilt from the copy in Vfunc1
+    } // inline: rebuilt from the copy in Clone
     int GetTaskType();
     bool SetPedPosition(void*);
     CTask* Clone();
@@ -497,7 +497,7 @@ public:
         m_door = a1;
         m_lineUpTask = a2;
         if (m_veh) ((CEntity*)m_veh)->RegisterReference((CEntity**)&m_veh);
-    } // inline: rebuilt from the copy in Vfunc1 (out of line: 0x66b6b0)
+    } // inline: rebuilt from the copy in Clone (out of line: 0x66b6b0)
     ~CTaskSimpleCarGetIn(); // 0x66b730 (deleting: 0x670c00)
     int GetTaskType();
     bool MakeAbortable(CPed*, int, CEvent*);
@@ -606,7 +606,7 @@ public:
         m_door = a1;
         line_up = (CLineUp*)a2;
         if (m_veh) ((CEntity*)m_veh)->RegisterReference((CEntity**)&m_veh);
-    } // inline: rebuilt from the copy in Vfunc1
+    } // inline: rebuilt from the copy in Clone
     ~CTaskSimpleCarOpenLockedDoorFromOutside(); // 0x66b0d0 (deleting 0x670550)
     void StartAnim_6705d0(CPed* ped);           // 0x6705d0
     int GetTaskType();
@@ -794,7 +794,7 @@ public:
         m_TargetVehicle = a0;
         m_SlowType = a1;
         if (m_TargetVehicle) ((CEntity*)m_TargetVehicle)->RegisterReference((CEntity**)&m_TargetVehicle);
-    } // inline: rebuilt from the copy in Vfunc1
+    } // inline: rebuilt from the copy in Clone
     int GetTaskType();
     CTask* Clone();
     bool MakeAbortable(CPed*, int, CEvent*); // 0x66bad0
@@ -807,7 +807,7 @@ public:
 
 class CTaskSimpleChat : public CTaskSimpleRunTimedAnim { // vtable 0x8b7438
 public:
-    CTaskSimpleChat(int a0) : CTaskSimpleRunTimedAnim(0, 12, 4.0f, -4.0f, a0, 416, "Chat", 0) {} // inline: rebuilt from the copy in Vfunc1
+    CTaskSimpleChat(int a0) : CTaskSimpleRunTimedAnim(0, 12, 4.0f, -4.0f, a0, 416, "Chat", 0) {} // inline: rebuilt from the copy in Clone
     CTask* Clone();
     virtual bool IsInterruptable(int a0); // 0x611cf0 (false)
 };
@@ -881,7 +881,7 @@ public:
 
 class CTaskSimpleCower : public CTaskSimpleRunAnim { // vtable 0x8a3968
 public:
-    CTaskSimpleCower() : CTaskSimpleRunAnim(0, 143, 4.0f, 412, "Cower", 0) {} // inline: rebuilt from the copy in Vfunc1
+    CTaskSimpleCower() : CTaskSimpleRunAnim(0, 143, 4.0f, 412, "Cower", 0) {} // inline: rebuilt from the copy in Clone
     CTask* Clone();
     bool Func_493720(int arg0); // 0x493720 (a vtable slot; the same code as CEntity::TestCollision 0x403e70)
     CTaskSimpleCower* Func_4941e0(unsigned char param_2); // 0x4941e0 deleting dtor (vtable slot 0)
@@ -1347,7 +1347,7 @@ public:
 
 class CTaskSimpleHandsUp : public CTaskSimpleRunTimedAnim { // vtable 0x8a3b5c
 public:
-    CTaskSimpleHandsUp(int a0) : CTaskSimpleRunTimedAnim(0, 142, 4.0f, -4.0f, a0, 413, "HandsUp", 0) {} // 0x494270 inline: rebuilt from the copy in Vfunc1
+    CTaskSimpleHandsUp(int a0) : CTaskSimpleRunTimedAnim(0, 142, 4.0f, -4.0f, a0, 413, "HandsUp", 0) {} // 0x494270 inline: rebuilt from the copy in Clone
     CTask* Clone();
     bool Func_4942c0(int arg0); // 0x4942c0 (a vtable slot; the same code as CEntity::TestCollision 0x403e70)
     CTaskSimpleHandsUp* Func_494360(unsigned char param_2); // 0x494360 deleting dtor (vtable slot 0)
@@ -1357,62 +1357,62 @@ public:
 
 class CTaskSimpleHitByGunFromFront : public CTaskSimpleRunAnim { // vtable 0x8b8ac4
 public:
-    CTaskSimpleHitByGunFromFront() : CTaskSimpleRunAnim(0, 28, 4.0f, 408, "HitByGunFromFront", 0) {} // inline: rebuilt from the copy in Vfunc1
+    CTaskSimpleHitByGunFromFront() : CTaskSimpleRunAnim(0, 28, 4.0f, 408, "HitByGunFromFront", 0) {} // inline: rebuilt from the copy in Clone
     CTask* Clone();
     bool Func_651100(int a0); // 0x651100 last vtable slot; retail implementation returns false
 };
 
 class CTaskSimpleHitByGunFromLeft : public CTaskSimpleRunAnim { // vtable 0x8b8b44
 public:
-    CTaskSimpleHitByGunFromLeft() : CTaskSimpleRunAnim(0, 29, 4.0f, 409, "HitByGunFromLeft", 0) {} // inline: rebuilt from the copy in Vfunc1
+    CTaskSimpleHitByGunFromLeft() : CTaskSimpleRunAnim(0, 29, 4.0f, 409, "HitByGunFromLeft", 0) {} // inline: rebuilt from the copy in Clone
     CTask* Clone();
     bool Func_651280(int arg0); // 0x651280 vtable slot; retail implementation returns false
 };
 
 class CTaskSimpleHitByGunFromRear : public CTaskSimpleRunAnim { // vtable 0x8b8b04
 public:
-    CTaskSimpleHitByGunFromRear() : CTaskSimpleRunAnim(0, 30, 4.0f, 407, "HitByGunFromRear", 0) {} // inline: rebuilt from the copy in Vfunc1
+    CTaskSimpleHitByGunFromRear() : CTaskSimpleRunAnim(0, 30, 4.0f, 407, "HitByGunFromRear", 0) {} // inline: rebuilt from the copy in Clone
     CTask* Clone();
     bool Func_6511c0(int arg0); // 0x6511c0 vtable slot; retail implementation returns false
 };
 
 class CTaskSimpleHitByGunFromRight : public CTaskSimpleRunAnim { // vtable 0x8b8b84
 public:
-    CTaskSimpleHitByGunFromRight() : CTaskSimpleRunAnim(0, 31, 4.0f, 410, "HitByGunFromRight", 0) {} // inline: rebuilt from the copy in Vfunc1
+    CTaskSimpleHitByGunFromRight() : CTaskSimpleRunAnim(0, 31, 4.0f, 410, "HitByGunFromRight", 0) {} // inline: rebuilt from the copy in Clone
     CTask* Clone();
     bool Func_651340(int arg0); // 0x651340 vtable slot; retail implementation returns false
 };
 
 class CTaskSimpleHitFromBack : public CTaskSimpleRunAnim { // vtable 0x8b8a18
 public:
-    CTaskSimpleHitFromBack() : CTaskSimpleRunAnim(0, 34, 4.0f, 403, "HitFromBack", 0) {} // inline: rebuilt from the copy in Vfunc1
+    CTaskSimpleHitFromBack() : CTaskSimpleRunAnim(0, 34, 4.0f, 403, "HitFromBack", 0) {} // inline: rebuilt from the copy in Clone
     CTask* Clone();
 };
 
 class CTaskSimpleHitFromBehind : public CTaskSimpleRunAnim { // vtable 0x8ba24c
 public:
-    CTaskSimpleHitFromBehind() : CTaskSimpleRunAnim(0, 40, 4.0f, 414, "HitFromBehind", 0) {} // inline: rebuilt from the copy in Vfunc1
+    CTaskSimpleHitFromBehind() : CTaskSimpleRunAnim(0, 40, 4.0f, 414, "HitFromBehind", 0) {} // inline: rebuilt from the copy in Clone
     CTask* Clone();
     bool Func_679430(int arg0); // 0x679430 a vtable slot; the same code as CEntity::TestCollision 0x403e70
 };
 
 class CTaskSimpleHitFromFront : public CTaskSimpleRunAnim { // vtable 0x8b95ac
 public:
-    CTaskSimpleHitFromFront() : CTaskSimpleRunAnim(0, 32, 4.0f, 404, "HitFromFront", 0) {} // inline: rebuilt from the copy in Vfunc1
+    CTaskSimpleHitFromFront() : CTaskSimpleRunAnim(0, 32, 4.0f, 404, "HitFromFront", 0) {} // inline: rebuilt from the copy in Clone
     CTask* Clone();
     virtual bool IsInterruptable(void* p); // 0x659bf0 (false)
 };
 
 class CTaskSimpleHitFromLeft : public CTaskSimpleRunAnim { // vtable 0x8b8a50
 public:
-    CTaskSimpleHitFromLeft() : CTaskSimpleRunAnim(0, 33, 4.0f, 405, "HitFromLeft", 0) {} // inline: rebuilt from the copy in Vfunc1
+    CTaskSimpleHitFromLeft() : CTaskSimpleRunAnim(0, 33, 4.0f, 405, "HitFromLeft", 0) {} // inline: rebuilt from the copy in Clone
     CTask* Clone();
     bool Func_650f80(int arg0); // 0x650f80 a vtable slot; the same code as CEntity::TestCollision 0x403e70
 };
 
 class CTaskSimpleHitFromRight : public CTaskSimpleRunAnim { // vtable 0x8b8a88
 public:
-    CTaskSimpleHitFromRight() : CTaskSimpleRunAnim(0, 35, 4.0f, 406, "HitFromRight", 0) {} // inline: rebuilt from the copy in Vfunc1
+    CTaskSimpleHitFromRight() : CTaskSimpleRunAnim(0, 35, 4.0f, 406, "HitFromRight", 0) {} // inline: rebuilt from the copy in Clone
     CTask* Clone();
     bool Func_651040(int arg0); // 0x651040 vtable slot; retail implementation returns false
 };
@@ -1433,7 +1433,7 @@ public:
 
 class CTaskSimpleHitWall : public CTaskSimpleRunAnim { // vtable 0x8ba288
 public:
-    CTaskSimpleHitWall() : CTaskSimpleRunAnim(0, 38, 4.0f, 411, "HitWall", 0) {} // inline: rebuilt from the copy in Vfunc1
+    CTaskSimpleHitWall() : CTaskSimpleRunAnim(0, 38, 4.0f, 411, "HitWall", 0) {} // inline: rebuilt from the copy in Clone
     CTask* Clone();
     virtual bool IsInterruptable(void* p); // 0x6794f0
 };
@@ -1725,7 +1725,7 @@ public:
 
 class CTaskSimpleLookAbout : public CTaskSimpleRunTimedAnim { // vtable 0x8a3a08
 public:
-    CTaskSimpleLookAbout(int a0) : CTaskSimpleRunTimedAnim(0, 9, 4.0f, -4.0f, a0, 422, "LookAbout", 0) {} // 0x4938d0 inline: rebuilt from the copy in Vfunc1
+    CTaskSimpleLookAbout(int a0) : CTaskSimpleRunTimedAnim(0, 9, 4.0f, -4.0f, a0, 422, "LookAbout", 0) {} // 0x4938d0 inline: rebuilt from the copy in Clone
     CTask* Clone();
     virtual bool IsInterruptable(void* ped); // 0x4939b0
 };
@@ -1751,7 +1751,7 @@ public:
         m_targetDoor = a1;
         m_lineUpUtil = a2;
         if (m_veh) ((CEntity*)m_veh)->RegisterReference((CEntity**)&m_veh);
-    } // inline: rebuilt from the copy in Vfunc1 (out of line: 0x66b1b0)
+    } // inline: rebuilt from the copy in Clone (out of line: 0x66b1b0)
     ~CTaskSimplePickUpBike(); // 0x66b230 (deleting: 0x670650)
     int GetTaskType();
     bool MakeAbortable(CPed*, int, CEvent*);
@@ -1886,7 +1886,7 @@ typedef char CTaskSimpleSay_size_check[sizeof(CTaskSimpleSay) == 0x1c || sizeof(
 
 class CTaskSimpleScratchHead : public CTaskSimpleRunAnim { // vtable 0x8a399c
 public:
-    CTaskSimpleScratchHead() : CTaskSimpleRunAnim(0, 135, 4.0f, 421, "ScratchHead", 0) {} // inline: rebuilt from the copy in Vfunc1
+    CTaskSimpleScratchHead() : CTaskSimpleRunAnim(0, 135, 4.0f, 421, "ScratchHead", 0) {} // inline: rebuilt from the copy in Clone
     CTask* Clone();
     bool Func_4937e0(int arg0); // 0x4937e0 (a vtable slot; the same code as CEntity::TestCollision 0x403e70)
 };
@@ -2223,7 +2223,7 @@ public:
 
 class CTaskSimpleUseAtm : public CTaskSimpleRunAnim { // vtable 0x8a39d4
 public:
-    CTaskSimpleUseAtm() : CTaskSimpleRunAnim(0, 151, 4.0f, 420, "UseAtm", 0) {} // inline: rebuilt from the copy in Vfunc1
+    CTaskSimpleUseAtm() : CTaskSimpleRunAnim(0, 151, 4.0f, 420, "UseAtm", 0) {} // inline: rebuilt from the copy in Clone
     CTask* Clone();
     bool Func_4938a0(int arg0); // 0x4938a0 (a vtable slot; the same code as CEntity::TestCollision 0x403e70)
     CTaskSimpleUseAtm* Func_494240(unsigned char param_2); // 0x494240 deleting dtor (vtable slot 0)

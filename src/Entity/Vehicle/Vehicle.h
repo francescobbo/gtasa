@@ -290,7 +290,7 @@ public:
     signed char m_nNitroBoosts;           // +0x48a gta-reversed (ProcessControl sets 0x65); compared as signed (> 0, < 0x65)
     signed char m_vehicleSpecialColIndex; // +0x48b gta-reversed (an index, ProcessControl)
     CEntity* m_pEntityWeAreOn;     // +0x48c an entity (set on a collision, Automobile/Bike ProcessEntityCollision) (gta-reversed, by use)
-    class CFire* m_pFire; // +0x490 a fire burning the vehicle (Func_549220 on it when the vehicle is removed) (gta-reversed, by use)
+    class CFire* m_pFire; // +0x490 a fire burning the vehicle (Extinguish on it when the vehicle is removed) (gta-reversed, by use)
     float m_steerAngle;         // +0x494
     float m_f2ndSteerAngle;     // +0x498 gta-reversed
     float m_gasPedal;           // +0x49c

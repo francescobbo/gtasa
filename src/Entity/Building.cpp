@@ -45,7 +45,7 @@ void CEntity::MarkForRemoval() {}
 void CEntity::Func_403ec0() { CEntity::~CEntity(); }
 
 void StreamingRemoveModel(int id);      // 0x408cd0
-// calls Vfunc8, calls RemoveModel on the old index if its entry's field_8 is 0, stores the new index
+// calls DeleteRwObject, calls RemoveModel on the old index if its entry's field_8 is 0, stores the new index
 // 0x403ed0
 void CEntity::ReplaceModelIndex(int a0) {
     DeleteRwObject();

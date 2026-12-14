@@ -428,7 +428,7 @@ void CTaskSimpleRunNamedAnim::StartAnim(CPed* p) {
 }
 
 // the anim blended in (with the time at +0x20 started) unless the clump already runs it; the time
-// out (+0x2c running, +0x2d restart, +0x24 start, +0x28 duration) aborts it through Vfunc6
+// out (+0x2c running, +0x2d restart, +0x24 start, +0x28 duration) aborts it through MakeAbortable
 // 0x63b3d0
 bool CTaskSimpleRunTimedAnim::ProcessPed(CPed* p) {
     CPed* ped = p;

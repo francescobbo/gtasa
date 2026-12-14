@@ -77,7 +77,7 @@ public:
     int GetMoveStateFromGoToTask();                  // 0x61e170
     void RecordEventForScript(int a, int b);     // 0x61e440
     void ProcessStaticCounter();                 // 0x621bd0 stuck check
-    void ProcessAfterProcCol();                 // 0x61dcd0 the active simple task's Vfunc8
+    void ProcessAfterProcCol();                 // 0x61dcd0 the active simple task's SetPedPosition
     void LookAtInterestingEntities();                 // 0x61e4c0 looks at interesting entities
     bool GetUsingParachute();           // 0x61d550 the ped holds a parachute with a parachute anim playing
     int IsFriendlyWith(CPed* p);           // 0x61dfb0 respects / likes p (or same ped type)

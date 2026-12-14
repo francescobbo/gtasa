@@ -1226,7 +1226,7 @@ void CEventHandler::ComputeGotKnockedOverByCarResponse(CEvent* ev, CTask* active
     }
 }
 
-// the source (Vfunc10) of the event the source's handler is responding to (temp, else current;
+// the source (GetSourceEntity) of the event the source's handler is responding to (temp, else current;
 // intel +0x40 / +0x3c), by the response task (+0xe)
 // 0x4cd1b0
 void CEventHandler::ComputeSeenPanickedPedResponse(CEvent* ev, CTask* active, CTask* simplest) {

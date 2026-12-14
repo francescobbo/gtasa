@@ -96,7 +96,7 @@ bool CTaskSimpleAchieveHeading::ProcessPed(CPed* p) {
     ped->ResetTurnSpeed();
     ped->m_fHeadingChangeRate = m_HeadingChangeRate * ped->m_fHeadingChangeRate;
     ped->SetMoveState(1);
-    ped->Vfunc23();
+    ped->SetMoveAnim();
     ped->m_fAimingRotation = m_DesiredHeadingRad;
     float diff = fabsf(LimitAngle(fabsf(m_DesiredHeadingRad - ped->m_fCurrentRotation)));
     if (!(m_HeadingToleranceRad > diff)) {

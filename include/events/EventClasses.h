@@ -1095,7 +1095,7 @@ public:
     float GetLocalSoundLevel();
     bool AffectsPed(void* p);    // 0x4bcc90
     CEvent* CloneEditable();     // 0x4c0510
-    bool Func_4b8ae0(CPed* ped); // 0x4b8ae0 unreferenced; placed with this class's code, a Vfunc5-like test
+    bool Func_4b8ae0(CPed* ped); // 0x4b8ae0 unreferenced; placed with this class's code, a AffectsPed-like test
     CVehicle* m_vehicle;       // +0x14 (gta-reversed, by use)
 };
 

@@ -31,6 +31,22 @@ cache and registers the ped block. The same code occurs inline in `CGame::Init1`
 The seven vector stores in the initialisation of the melee hit offsets
 reach 0xca5058. The earlier count of five applied to the attacks per combo.
 
+## Escalator cleanup at 0x734c30
+
+ShutdownEscalators inlines CEscalator::SwitchOff (0x734b00) and clears the
+active flag even if the steps were never created. The calls at 0x73531b
+and 0x735327 go to both functions out of line. Placing the unit boundary
+at 0x734cb0 reproduces the inline and both calls. The exact boundary is
+inferred.
+
+## Save name helper at 0x5ec870
+
+CloseSaveFile returns at 0x5ec86f after 48 bytes. The next 27 bytes take
+a string in eax and replace question marks with spaces up to a newline
+or the terminating null. Ghidra omitted this entry. The static helper
+MakeSaveNameSave matches both here and inlined in the slot name builder
+at 0x5ec890.
+
 ## Script list traversal at 0x469600
 
 The eight dispatch entries after ReadParametersForNewScript occupy 0x4695e0–0x4695ff.

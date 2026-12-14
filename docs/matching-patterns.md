@@ -18,6 +18,14 @@ pattern was proven.
   a series of byte stores. An array view lets MSVC combine the stores, and
   volatile array writes delay the load of ECX for the next call.
 
+## Pool lookups and register allocation
+
+When a scan has the right instructions but swaps the registers for the pool and
+its flags or size, try saving the result of `GetAt(i)` in a local before testing
+it and reading a field. In both TXD searches (0x765ea0 and 0x765f30), MSVC keeps
+the pool in edi and the flags or size in esi with that form. Expanding the flag
+test and object access by hand reverses the pair.
+
 ## Initialisation order and loop counters
 
 - At 0x5daeb0, initialise the two flag accumulators immediately after the first
@@ -107,7 +115,7 @@ shows the volatile vehicle-type read makes both live together. See also
 
 - When a local has the right number of assembly references but the wrong stack
   offset, check how many branches read it before flow optimization. In
-  `CBike::ProcessControl`, both paths past the optional `Vfunc23` test the
+  `CBike::ProcessControl`, both paths past the optional `ProcessControlCollisionCheck` test the
   same flag. MSVC counts 11 uses when packing the frame and emits 10 after
   merging the tests. This puts `flags` at the original `-0x88`.
 - If a duplicated arithmetic tail survives despite identical instructions
@@ -1667,6 +1675,26 @@ candidate to a block for free; a named load compared with a constant does not.
 
 ## Small loops and inlined helpers (2026-12-13)
 
+- The storage declaration can determine the loop shape. At 0x7324c0 the
+  three plate textures form one array. Indexing it gives MSVC the cursor
+  and end address. At 0x5f76c0 the plant manager uses four independent
+  arrays per resource type. Passing the four slots at index i by reference
+  keeps one byte offset and four base relocations.
+- In the pool shutdowns at 0x406060 and 0x4437b0 MSVC keeps the incoming
+  pointer in eax until the first free and a copy in esi across the calls.
+  DestroyPool preserves both uses. Check the final zero stores with
+  relocs.py because swapping the globals leaves the masked bytes unchanged.
+- At 0x637b20 MSVC inlines RsEventHandler for constant event IDs. Separate
+  failure checks for device selection and engine startup produce one shared
+  cleanup before the success path. Combining them with `||` moves the
+  cleanup after the success path and reverses the last branch.
+- In nested array loops, try passing the current element by reference to
+  a small helper. At 0x655130 and 0x6551a0 MSVC inlines the per-sequence
+  reset and uses the repeat field as the outer pointer base. Repeating
+  `gSequences[r]` in the loop picks the current task index as the base.
+- When a buffer pointer survives a call and a scan, initialize it before
+  the call and index through it for the scan. At 0x547000 this keeps the
+  return cursor in esi and gives the scan its own pointer in eax.
 - When a loop clears two fields per entry, check which field the original
   uses as the pointer base. An indexed loop with an `unsigned short` counter
   gives MSVC the second field as its base in the mission cleanup initializer

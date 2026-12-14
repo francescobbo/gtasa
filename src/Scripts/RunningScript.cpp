@@ -140,7 +140,7 @@ int ClearAllVehicleModelsBlockedByScript();                                     
 void InitScriptPairs();                                        // 0x476180
 void InitScriptRecords();                                      // 0x479fe0
 void InitScriptEffects();                                      // 0x729e50
-void Func_655130();                                            // 0x655130
+void InitTaskSequences();                                            // 0x655130
 void InitScriptMarkers();                                      // 0x6174c0
 void Func_4ba430();                                            // 0x4ba430
 void Func_4ba560();                                            // 0x4ba560

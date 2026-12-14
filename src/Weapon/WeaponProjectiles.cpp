@@ -1037,8 +1037,7 @@ void RemoveAllProjectiles() {
             gFxManager.DestroyFxSystem((CFxSystem*)r->fx);
             r->fx = 0;
         }
-        int idx = (CCutsceneObject*)obj - gObjectPool->objects;
-        ClearBlip(3, (gObjectPool->flags[idx].id | (gObjectPool->flags[idx].free << 7)) + (idx << 8)); // the flag byte: counter bits 0-6, free bit 7 (Pool.h PoolFlags)
+        ClearBlip(3, gObjectPool->GetRef((CCutsceneObject*)obj));
         WorldRemove(obj);
         if (obj)
             delete obj;

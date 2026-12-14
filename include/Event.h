@@ -37,7 +37,7 @@ public:
     static void operator delete(void* p); // 0x4bd3e0 the slot goes back to the event pool
     // Clones allocate from the same pool (`mov ecx,[0xc018c4]; call 0x4bd340`, e.g. 0x4c0460).
     static void* operator new(size_t size); // 0x4bd3d0 a slot of the event pool
-    // Slots 1..15 in vtable order (0x8a4584). Vfunc<N> placeholders except these, named from
+    // Slots 1..15 in vtable order (0x8a4584). Names inferred from
     // behaviour (all overrides in build/classes.tsv):
     //   1 GetEventType:      74 overrides, each returns a constant unique per class
     //   2 GetEventPriority:  a per-class constant that 11 compares

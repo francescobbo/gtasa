@@ -29,44 +29,37 @@ void CTaskComplexSequence::SetTasks(int i, CTask* t) {
 }
 
 extern int gOpenSequence;                // 0x946bb8
-// 64 sequences: owned tasks deleted, index and repeat counters cleared
+
+static const int kSequenceCount = sizeof(gSequences) / sizeof(gSequences[0]);
+
+// Both loops inline the reset from CTaskComplexSequence::ClearTasks (0x654f90).
+static void ClearSequence(CTaskComplexSequence& seq) {
+    for (int k = 0; k < 8; ++k) {
+        delete seq.tasks[k];
+        seq.tasks[k] = 0;
+    }
+    seq.m_CurrTaskIdx = 0;
+    seq.m_RepeatMode = 0;
+    seq.m_RepeatedCnt = 0;
+}
+
+// name: Android CTaskSequences::Init
 // 0x655130
-void Func_655130() {
+void InitTaskSequences() {
     gOpenSequence = -1;
-    for (int r = 0; r < 0x40; r++) {
+    for (int r = 0; r < kSequenceCount; r++) {
         gSequenceInUse[r] = 0;
-        CTask** p = gSequences[r].tasks;
-        for (int k = 0; k < 8; k++) {
-            if (p[k])
-                delete p[k];
-            p[k] = 0;
-        }
-        gSequences[r].m_CurrTaskIdx = 0;
-        gSequences[r].m_RepeatMode = 0;
-        gSequences[r].m_RepeatedCnt = 0;
+        ClearSequence(gSequences[r]);
     }
 }
 
-// Func_655130 without the gOpenSequence reset
 // name: Android CTaskSequences::CleanUpForShutdown
 // 0x6551a0
 void CleanUpTaskSequencesForShutdown() {
-    volatile int r = 0; // original keeps the counter in its frame slot
-    CTaskComplexSequence* rec = gSequences;
-    do {
+    for (int r = 0; r < kSequenceCount; r++) {
         gSequenceInUse[r] = 0;
-        CTask** p = rec->tasks;
-        for (int k = 8; k != 0; k--) {
-            if (*p)
-                delete *p;
-            *p++ = 0;
-        }
-        r++;
-        rec->m_CurrTaskIdx = 0;
-        rec->m_RepeatMode = 0;
-        rec->m_RepeatedCnt = 0;
-        rec++;
-    } while (rec < gSequences + 0x40);
+        ClearSequence(gSequences[r]);
+    }
 }
 
 // a free sequence slot (flag clear, no first task): 32..63 for a mission, else 0..31; -1 if none
@@ -76,7 +69,7 @@ int FindFreeSequence(char missionCleanup) {
     int first, end;
     if (missionCleanup) {
         first = 32;
-        end = 64;
+        end = kSequenceCount;
     } else {
         first = 0;
         end = 32;

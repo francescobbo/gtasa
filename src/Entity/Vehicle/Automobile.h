@@ -70,11 +70,12 @@ public:
     virtual float FindWheelWidth(int a0);                                              // 0x6d3f50
     virtual bool Save();                                                               // 0x5f04e0 save
     virtual bool Load();                                                               // 0x5ee450 load
-    virtual bool Vfunc66(int* flags);                                                  // 0x6e2e00 (ProcessControl returns when it does)
+    // Slots 66-70 follow the Android CAutomobile virtuals after Load.
+    virtual bool ProcessAI(int* flags);                                                // 0x6e2e00 (ProcessControl returns when it does)
     virtual void ResetSuspension();                                                    // 0x6d06e0 the four wheels' suspension compression 1, counts and rotation 0, states 0 (gta-reversed name)
-    virtual void Vfunc68();                                                            // 0x6d65d0
-    virtual void Vfunc69();                                                            // 0x6d2340
-    virtual void Vfunc70();                                                            // 0x6de250
+    virtual void ProcessFlyingCarStuff();                                              // 0x6d65d0
+    virtual void DoHoverSuspensionRatios();                                            // 0x6d2340
+    virtual void ProcessSuspension();                                                  // 0x6de250
     void Func_6d15a0();                                                                // 0x6d15a0 slot 54 when +0x3db & 3 and not 0x450e40
     // called from ProcessControl (0x6dfe40)
     void HydraulicControl();                                                                                                                 // 0x6ce1a0 (gta-reversed, by behaviour)

@@ -53,7 +53,7 @@ float g_945b20_626[4][8] = { // 0x945b20 (8 floats, 0x20 bytes per move type; 4 
 int Func_5bc0b0();                             // 0x5bc0b0
 void RequestModel_408b00(int id, int flags);   // 0x408b00
 // 0x626010
-void CPlayerPed::Vfunc23() {}
+void CPlayerPed::SetMoveAnim() {}
 
 // 0x626020
 void Func_626020(int a0) {

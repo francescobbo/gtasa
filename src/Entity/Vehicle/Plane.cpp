@@ -268,7 +268,7 @@ void CPlane::PreRender() {
     CVector p; // ebp-0x58
     CVehicle::PreRender();
     if (b->m_modelIndex == 0x21b) {
-        Vfunc69();
+        DoHoverSuspensionRatios();
     }
     if (b->m_vehicleFlagBytes[3] & 1) {
         DoBurstAndSoftGroundRatios();
@@ -1028,7 +1028,7 @@ int CountAircraft_7018c0() {
 }
 
 // 0x700590
-void CPlane::Vfunc68() {
+void CPlane::ProcessFlyingCarStuff() {
     CPlane* s = this;
     if ((gTimeStep < 0.0f) != (gTimeStep == 0.0f))
         return;

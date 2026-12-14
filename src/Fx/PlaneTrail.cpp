@@ -364,7 +364,27 @@ extern char gDeletingObjects;       // 0xccef44 (set while deleting)
 void WorldRemove(class CEntity* e);          // 0x57c480
 // 0x89ca90 target: ??__Eg_ccef48@@YAXXZ
 
-void ShutdownEscalators(); // 0x734c30
+// deactivates the record(s) this entity owns (+0xa4), deleting their objects
+// 0x734b90
+void CEntity::Func_734b90() {
+    for (int i = 0; i < 32; i++) {
+        CEscalator* r = &gEscalators[i];
+        if (!r->active || r->id != this)
+            continue;
+        r->SwitchOff();
+        r->active = 0;
+    }
+}
+
+// name: Android CEscalators::Shutdown (SwitchOff inlined)
+// 0x734c30
+void ShutdownEscalators() {
+    for (int i = 0; i < 32; ++i) {
+        gEscalators[i].SwitchOff();
+        gEscalators[i].active = 0;
+    }
+}
+
 // 0x89cab0 target: ??__EgEscalators@@YAXXZ
 // 0x89dfa0 target: ??__FgEscalators@@YAXXZ
 

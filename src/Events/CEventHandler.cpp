@@ -419,7 +419,7 @@ void CEventHandler::ComputePedThreatBadlyLitResponse(CEvent* ev, CTask* active, 
 }
 
 
-// the same with the event's source entity (Vfunc10) and position +0x20
+// the same with the event's source entity (GetSourceEntity) and position +0x20
 // 0x4c2e60
 void CEventHandler::ComputePedSoundQuietResponse(CEvent* ev, CTask* active, CTask* simplest) {
     if (!ev->GetSourceEntity())
@@ -1044,7 +1044,7 @@ void CEventHandler::ComputePotentialWalkIntoFireResponse(CEvent* ev, CTask* acti
 }
 
 
-// gun aimed at the ped (the source Vfunc10): duck (0x137) unless already ducking
+// gun aimed at the ped (the source GetSourceEntity): duck (0x137) unless already ducking
 // 0x4c5050
 void CEventHandler::ComputeShotFiredWhizzedByResponse(CEvent* ev, CTask* active, CTask* simplest) {
     short r = ((CEventGunShotWhizzedBy*)ev)->field_e;

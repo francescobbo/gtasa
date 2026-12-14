@@ -650,7 +650,7 @@ CMonsterTruck::~CMonsterTruck() {}
 
 // 0x6fd070
 // draft: suspension and wheel contact pass (vtable slot 70). Structure follows the asm, not matched.
-void CMonsterTruck::Vfunc70() {
+void CMonsterTruck::ProcessSuspension() {
     float spring[4];
     CVector rest[4]; // frame direction per wheel
     CVector speed[4]; // relative velocity at each contact point
