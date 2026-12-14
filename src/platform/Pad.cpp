@@ -116,6 +116,9 @@ RwCamera* gRwCamera; // 0xca3da8
 // real callees of the draft calls (definitions elsewhere; one declaration per line)
 class CEntity;
 char gField_c007a1; // 0xc007a1
+#ifdef GTA_PORT
+extern "C" void PortMouseRelative(bool want); // port/posix/platform/input.cpp
+#endif
 HRESULT GetMouseState(DIMOUSESTATE2* st);         // 0x77ad30
 CControllerState gReconState; // 0xc00a50 static ReconState
 short g_c00a80; // 0xc00a80
@@ -276,6 +279,9 @@ CMouseControllerState CMouseSettings::GetMouseSetUp() {
 void CPad::UpdateMouse() {
     if (!IsForegroundApp())
         return;
+#ifdef GTA_PORT
+    PortMouseRelative(!gMenu.InOptionsMenu); // the menus do not hold the mouse in the window (port/posix/platform/input.cpp)
+#endif
     if (!gPlatform.diMouse) {
         bool exclusive = false;
         if (!gMenu.InOptionsMenu && IsVideoModeExclusive())
