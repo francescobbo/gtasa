@@ -213,8 +213,9 @@ void Func_634d80(RtQuat* src, CVector* out) {
 }
 
 // puts the 128 entries (0x98 bytes) on the free list at +0x4c00
+// name: Android BoneNodeManager_c::Init
 // 0x635000
-bool CIKBonePool::Func_635000() {
+bool CIKBonePool::Init() {
     for (int i = 0; i < 0x80; i++)
         list.AddToFront((CListLink*)&bones[i]);
     return true;
@@ -223,8 +224,9 @@ bool CIKBonePool::Func_635000() {
 // 0x635070
 CIKBone* CIKBonePool::Func_635070() { return (CIKBone*)list.RemoveHead(); }
 
+// name: Android BoneNodeManager_c::ReturnBoneNode
 // 0x635080
-void CIKBonePool::Func_635080(void* node) { list.AddToFront((CListLink*)node); }
+void CIKBonePool::ReturnBoneNode(void* node) { list.AddToFront((CListLink*)node); }
 
 // the joint limits (+0x7c min, +0x88 max) from the bone's record: centre -/+ range
 // 0x6350a0
@@ -297,7 +299,7 @@ bool CIKBone::Func_6353c0(int id, const CIKBonePose* src) {
     pose.quat = src->quat;
     pose.pos = src->pos;
     field_2c = 0;
-    field_30.Func_4b03c0();
+    field_30.RemoveAll();
     Func_6350a0();
     field_94 = 1.0f;
     return true;
@@ -341,9 +343,10 @@ void CIKBone::Func_634890(CIKBone* child) {
     field_30.AddToFront((CListLink*)child);
 }
 
+// name: Android BoneNodeManager_c::Reset
 // 0x635040
-void CIKBonePool::Func_635040() {
-    list.Func_4b03c0();
+void CIKBonePool::Reset() {
+    list.RemoveAll();
     for (int i = 0; i < 0x80; i++)
         list.AddToFront((CListLink*)&bones[i]);
 }
@@ -356,8 +359,9 @@ CIKBone::~CIKBone() {}
 
 unsigned char gLayoutDraft_946360 = 1; // 0x946360
 
+// name: Android BoneNodeManager_c::Exit
 // 0x635030
-void CIKBonePool::Func_635030() { list.Func_4b03c0(); }
+void CIKBonePool::Exit() { list.RemoveAll(); }
 
 // 0x635130
 void CIKBone::Func_635130(bool param_2, bool param_3, bool param_4) {

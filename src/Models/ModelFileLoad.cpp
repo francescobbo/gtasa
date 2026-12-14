@@ -323,7 +323,7 @@ void LoadCollisionModel(const char* src, CColModel* m, const char* name) { // na
         d->m_pSpheres = (CColSphere*)RwMalloc(d->m_nNumSpheres * sizeof(CColSphere), 0);
         for (int i = 0; i < d->m_nNumSpheres; i++) {
             const tColFileSphere* sp = (const tColFileSphere*)p;
-            d->m_pSpheres[i].Set_41aa80(sp->radius, sp->centre, sp->m_Surface.m_nMaterial, sp->m_Surface.m_nPiece, sp->m_Surface.m_nLight);
+            d->m_pSpheres[i].Set(sp->radius, sp->centre, sp->m_Surface.m_nMaterial, sp->m_Surface.m_nPiece, sp->m_Surface.m_nLight);
             p += 0x14;
         }
     } else
@@ -331,12 +331,12 @@ void LoadCollisionModel(const char* src, CColModel* m, const char* name) { // na
     char numLines = *p;
     const short* q = (const short*)p;
     q += 2;
-    d->field_6 = numLines;
+    d->m_nNoOfLines = numLines;
     if (numLines > 0)
         q += numLines * 0xc;
     else
         d->m_pLines = 0;
-    d->field_6 = 0;
+    d->m_nNoOfLines = 0;
     d->m_pLines = 0;
     d->m_nNumBoxes = *q;
     q += 2;
@@ -377,7 +377,7 @@ void LoadCollisionModel(const char* src, CColModel* m, const char* name) { // na
         d->m_nNumTriangles = (short)i;
     } else
         d->m_pTriangles = 0;
-    d->field_7 &= ~4;
+    d->m_flags &= ~4;
     d->m_pShadowTriangles = 0;
     d->m_pShadowVertices = 0;
     m->m_pColData->m_nNumShadowVertices = 0;

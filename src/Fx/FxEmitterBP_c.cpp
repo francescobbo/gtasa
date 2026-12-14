@@ -159,8 +159,8 @@ void FxEmitterBP_c::Render(RwCamera_fx* cam, int a1, float brightness, bool heat
             if (rv.m_trailMode == 2) {
                 float k = gTimeStep / 50.0;
                 CVector rel = V3_4a9(p->m_pos.x - camMat->pos.x, p->m_pos.y - camMat->pos.y, p->m_pos.z - camMat->pos.z);
-                CVector prev = V3_4a9(p->m_pos.x - k * p->m_vel.x - gCamera.field_9bc.pos.x, p->m_pos.y - p->m_vel.y * k - gCamera.field_9bc.pos.y,
-                                      p->m_pos.z - k * p->m_vel.z - gCamera.field_9bc.pos.z);
+                CVector prev = V3_4a9(p->m_pos.x - k * p->m_vel.x - gCamera.m_cameraMatrixOld.pos.x, p->m_pos.y - p->m_vel.y * k - gCamera.m_cameraMatrixOld.pos.y,
+                                      p->m_pos.z - k * p->m_vel.z - gCamera.m_cameraMatrixOld.pos.z);
                 trail.x = rv.m_trail * (rel.x - prev.x);
                 trail.y = (rel.y - prev.y) * rv.m_trail;
                 trail.z = rv.m_trail * (rel.z - prev.z);

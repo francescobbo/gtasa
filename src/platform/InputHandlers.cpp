@@ -53,7 +53,7 @@ static int PadDown_777f70(unsigned int* in) {
     gControls.Func_53d7b0(flag);
     for (int i = 1; i < 0x11; i++) {
         int pad = gControls.field_b65[i - 1] == 1 ? i : 0; // button i - 1 is pad i (0xbfe044 + i)
-        if (gMenu.field_5c != 0 || local)
+        if (gMenu.InOptionsMenu != 0 || local)
             Draft_53bbc0(pad, flag);
         else
             gControls.Func_540360(pad, 3);
@@ -76,7 +76,7 @@ static int PadUp_778000(unsigned int* in) {
     gControls.Func_53d7b0(flag);
     for (int i = 2; i < 0x11; i++) {
         int pad = gControls.field_b65[i - 1] == 0 ? i : 0;
-        if (gMenu.field_5c != 0 || flag || camFlag)
+        if (gMenu.InOptionsMenu != 0 || flag || camFlag)
             Draft_53bde0(pad, flag);
         else
             gControls.Func_540520(pad, 3);

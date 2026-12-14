@@ -4,51 +4,37 @@
 #define CEVENTESCALATOR_CTOR_INLINE // the original inlines the CEventEscalator ctor here
 #define CEVENT_CTOR_OUT_OF_LINE // the original calls the CEvent ctor (0x4b3720) from these
 #define CEVENT_DTOR_OUT_OF_LINE // the original calls the CEvent dtor (0x4b3770) from these
-#include "Common.h"
 #include <new>
 #include "DataGlobals.h"
-#include "RdataConsts.h"
-#include "EventHandler.h"
 #include "events/EventClasses.h"
 #include <stdio.h>
 #include <string.h>
 #include "Ped.h"
-#include "ColModel.h"
-#include "ColPoint.h"
 #include "Weapon.h"
-#include "Vehicle.h"
-#include "Bike.h"
-#include "PlayerPed.h"
 #include "Pool.h"
-#include "StaticObjects.h"
 #include "PedGroup.h"
 #include "Task.h"
 #include "Event.h"
-#include "BaseModelInfo.h"
 #include "Acquaintance.h"
 #include "PedScriptedTaskRecord.h"
-#include "LoadMonitor.h"
 #include "EventGroup.h"
 #include "PedIntelligence.h"
 #include "DecisionMakers.h"
 #include "TaskManager.h"
-#include "Timer.h"
-#include "DataGlobalsC.h"
 #include "PedSlots.h"
-#include "Fire.h"
 #include "CollisionTests.h"
 #include "World.h"
 // Declarations the other pieces of the old Entity/Ped/PedScriptedTaskRecordData.cpp had at file level.
 FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
 int FindPedType(const char* name);
 extern CDecisionMakers* gDecisionMakers; // 0xc97e78
-CAcquaintance* gPedRelations_c98f80; // 0xc98f80
+CAcquaintance* gPedTypes; // 0xc98f80 name: Android CPedType::ms_apPedTypes
 // ---- CPedIntelligence (placeholder layout: raw offsets) per-frame processing
 extern ObjectPool<CPedIntelligence>* gPedIntelPool; // 0xc018d8
 class CTask;
 struct CIntelSub2_623;
 CTask* GetScriptedBrainTask(void* ped);                                          // 0x657d00 (Tasks/TaskTypes/TaskComplexUseMobilePhone.cpp)
-extern int g_c97e80; // 0xc97e80
+extern int gDeadPedWalkingTimer; // 0xc97e80
 bool Func_60dae0(CPed* ped);                                            // 0x60dae0
 bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
 extern int gScanIntervalMs; // 0x94571c scan interval (ms)
@@ -99,13 +85,13 @@ __declspec(noinline) void LoadPedRelations_625510() {
         char w[32];
         sscanf(l, "%s", w);
         if (!strcmp(w, "Hate"))
-            ((unsigned(*)[5])gPedRelations_c98f80)[type][4] = ReadTypeMask_625(l);
+            ((unsigned(*)[5])gPedTypes)[type][4] = ReadTypeMask_625(l);
         else if (!strcmp(w, "Dislike"))
-            ((unsigned(*)[5])gPedRelations_c98f80)[type][3] = ReadTypeMask_625(l);
+            ((unsigned(*)[5])gPedTypes)[type][3] = ReadTypeMask_625(l);
         else if (!strcmp(w, "Like"))
-            ((unsigned(*)[5])gPedRelations_c98f80)[type][1] = ReadTypeMask_625(l);
+            ((unsigned(*)[5])gPedTypes)[type][1] = ReadTypeMask_625(l);
         else if (!strcmp(w, "Respect"))
-            ((unsigned(*)[5])gPedRelations_c98f80)[type][0] = ReadTypeMask_625(l);
+            ((unsigned(*)[5])gPedTypes)[type][0] = ReadTypeMask_625(l);
         else
             type = FindPedType(w);
     }
@@ -127,17 +113,17 @@ void CAcquaintance::SetAsAcquaintance(int how, unsigned bits) {
 
 // 0x625890
 void SetPedRelationship(int how, int pedType, unsigned bits) {
-    gPedRelations_c98f80[pedType].SetAsAcquaintance(how, bits);
+    gPedTypes[pedType].SetAsAcquaintance(how, bits);
 }
 
 // 32 relationship records, cleared, then PED.DAT
 
 // 0x6258b0
 void InitPedRelations() {
-    gPedRelations_c98f80 = new CAcquaintance[0x20];
+    gPedTypes = new CAcquaintance[0x20];
     for (int i = 0; i < 0x20; i++)
         for (int k = 0; k < 5; k++)
-            gPedRelations_c98f80[i].m_bits[k] = 0;
+            gPedTypes[i].m_bits[k] = 0;
     LoadPedRelations_625510();
 }
 
@@ -193,10 +179,11 @@ int Func_625430(const char* param_1) {
 
 
 
+// name: Android CPedType::Shutdown (delete[] ms_apPedTypes)
 // 0x6254e0
-void Func_6254e0() {
-    if (gPedRelations_c98f80)
-        delete[] gPedRelations_c98f80;
+void ShutdownPedType() {
+    if (gPedTypes)
+        delete[] gPedTypes;
 }
 
 // the vector deleting dtor of CAcquaintance: the original emits it in this TU (InitPedRelations uses new[])

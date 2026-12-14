@@ -36,7 +36,7 @@
 #include "AEAudioGameState.h"
 #include "rw_api.h"
 #include "ScriptEffects.h"
-extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0
+extern void* gShadowTextures[12]; // 0xcdb2f0
 float gWindTable_93f738[35] = {0.0f, 0.3f, 0.6f, 0.85f, 0.99f, 0.97f, 0.65f, 0.15f, -0.1f, 0.0f, 0.35f, 0.57f, 0.55f, 0.35f, 0.45f, 0.67f, 0.73f, 0.45f, 0.25f, 0.35f, 0.35f, 0.11f, 0.13f, 0.21f, 0.28f, 0.28f, 0.22f, 0.1f, 0.0f, -0.1f, -0.17f, -0.12f, 0.0003125f, 0.02f, 27.777779f}; // 0x93f738
 unsigned short g_93fda0 = 65535; // 0x93fda0
 unsigned short g_93fda4 = 65535; // 0x93fda4
@@ -868,7 +868,7 @@ void CEntity::Render() {
     int id = m_modelIndex;
     void* old = 0; // RW render-state value (RwRenderStateGetFunction takes void*)
     bool set = false;
-    if ((gModelInfos[id]->m_nFlags & 8) || id == gModelId_93fecc || id == gModelId_93fed0) {
+    if ((gModelInfos[id]->m_nFlags & 8) || id == gModelJellyfish || id == gModelJellyfish01) {
         set = true;
         gRwEngineInstance->dOpenDevice.fpRenderStateGet(0x1e, &old);
         gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x1e, 0);
@@ -926,10 +926,10 @@ bool CEntity::IsOnScreen() {
     } else
         TransformSimple(&c, &m_placement, v);
     float r = gModelInfos[m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
-    if (gCamera.IsSphereVisibleM(&c, r, &gCamera.field_a4c))
+    if (gCamera.IsSphereVisibleM(&c, r, &gCamera.m_matInverse))
         return true;
     if (gCamera.m_bMirrorActive)
-        return gCamera.IsSphereVisibleM(&c, r, &gCamera.field_a94);
+        return gCamera.IsSphereVisibleM(&c, r, &gCamera.m_matMirrorInverse);
     return false;
 }
 
@@ -946,24 +946,24 @@ bool CEntity::GetIsBoundingBoxOnScreen() {
     if (m_matrix) {
         CMatrix inv;
         InvertMatrix(m_matrix, &inv);
-        Func_55fac0(n, 2, &inv, gCamera.field_b54);
+        Func_55fac0(n, 2, &inv, gCamera.m_vecFrustumWorldNormals);
     } else {
         CSimpleTransform t = {0.0f, 0.0f, 0.0f, 0.0f};
         t.Func_560130(&m_placement);
-        Func_55fff0(n, 2, &t, gCamera.field_b54);
+        Func_55fff0(n, 2, &t, gCamera.m_vecFrustumWorldNormals);
     }
     for (int i = 0; i < 2; i++) {
         CVector c = CVector(box[n[i].x < 0.0f].x, box[n[i].y < 0.0f].y,
                      box[n[i].z < 0.0f].z);
         CVector w;
         c = *GetOffset_542e50(&w, &c);
-        float d = gCamera.field_b54[i].x * c.x + gCamera.field_b54[i].y * c.y +
-                  gCamera.field_b54[i].z * c.z;
-        if (d > gCamera.field_bb4[i]) {
+        float d = gCamera.m_vecFrustumWorldNormals[i].x * c.x + gCamera.m_vecFrustumWorldNormals[i].y * c.y +
+                  gCamera.m_vecFrustumWorldNormals[i].z * c.z;
+        if (d > gCamera.m_fFrustumPlaneOffsets[i]) {
             if (gCamera.m_bMirrorActive) {
-                d = gCamera.field_b84[i].x * c.x + gCamera.field_b84[i].y * c.y +
-                    gCamera.field_b84[i].z * c.z;
-                if (!(d > gCamera.field_bc4[i]))
+                d = gCamera.m_vecFrustumWorldNormals_Mirror[i].x * c.x + gCamera.m_vecFrustumWorldNormals_Mirror[i].y * c.y +
+                    gCamera.m_vecFrustumWorldNormals_Mirror[i].z * c.z;
+                if (!(d > gCamera.m_fFrustumPlaneOffsets_Mirror[i]))
                     continue;
             }
             gNumCulled_bfeb20++;
@@ -1230,7 +1230,7 @@ CEntity::~CEntity() {
 
 void* GetAnimHierarchy(void* clump);                      // 0x4dbc50 (the clump's first anim association)
 void UpdateClumpAnim(RwObject* clump, float step, bool onScreen); // 0x4dd630
-extern float gTimeStep_c0fd4c;                                // 0xc0fd4c
+extern float gTimeStepNonClipped;                                // 0xc0fd4c
 // animates the clump: objects of type 4 at +0x13c with 0xc0fd4c, else with the time step and
 // whether the entity is on screen (flag 0x20000: offscreen, set here unless forced)
 // 0x545cf0
@@ -1239,7 +1239,7 @@ void CEntity::UpdateAnim() {
     if (!m_rwObject || m_rwObject->type != 2 || !GetAnimHierarchy(m_rwObject))
         return;
     if (m_type == 4 && ((CObject*)this)->m_objectType == 4) {
-        UpdateClumpAnim(m_rwObject, (float)(gTimeStep_c0fd4c / 50.0), true);
+        UpdateClumpAnim(m_rwObject, (float)(gTimeStepNonClipped / 50.0), true);
         return;
     }
     if (!m_flagBits.bit17)
@@ -1261,7 +1261,7 @@ void RegisterCorona_730ca0(uintptr_t id, CVehicle* entity, unsigned char r, unsi
                            char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay);                     // 0x730ca0
 void Func_74e200(intptr_t id, unsigned char r, unsigned char g, unsigned char b, unsigned char a, float ax, float ay, float az, float bx, float by, float bz); // 0x74e200
 bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b);                             // 0x722bc0
-// 0xbfcdbc: gCamera.field_974.right (AEAudioGameState.h declares the CMatrix)
+// 0xbfcdbc: gCamera.m_cameraMatrix.right (AEAudioGameState.h declares the CMatrix)
 // the camera's and the entity's positions, inlined in the original at every use
 static __forceinline CVector* CamPos_545() { return gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos(); }
 static __forceinline CVector* EntPos_545(CEntity* e) {
@@ -1274,7 +1274,7 @@ static __forceinline CVector* EntPos_545(CEntity* e) {
 static __forceinline void Flicker_545(CEntity* e, float c, unsigned char r, unsigned char g, unsigned char b, float lightRange,
                                       float lr, float lg, float lb, unsigned char cr, unsigned char cg, unsigned char cb) {
     CVector p = *EntPos_545(e);
-    StoreShadowToBeRendered(2, gShadowTextures_cdb2f0[5], &p, 8.0f, 0.0f, 0.0f, -8.0f, 0xff, r, g, b, 20.0f, 0, 1.0f, 0, 0);
+    StoreShadowToBeRendered(2, gShadowTextures[5], &p, 8.0f, 0.0f, 0.0f, -8.0f, 0xff, r, g, b, 20.0f, 0, 1.0f, 0, 0);
     CVector zero = CVector(0.0f, 0.0f, 0.0f);
     AddLight(0, p, zero, lightRange, lr, lg, lb, 0, 1, 0);
     RegisterCorona_730ca0((uintptr_t)e, 0, cr, cg, cb, 0xff, &p, (float)(c * 6.0), 300.0f, gCoronaTextures[0], 0, 1, 0, 0, 0.0f, 0,
@@ -1364,13 +1364,13 @@ void CEntity::PreRender() {
             UpdateRW();
             UpdateRwFrame();
         } else if ((short)id == 0x156) {
-            d = VecScale_545(0.07f, gCamera.field_974.right);
+            d = VecScale_545(0.07f, gCamera.m_cameraMatrix.right);
             a = VecSub_545(*EntPos_545(this), d);
             b = VecAdd_545(d, *EntPos_545(this));
             if (((CPhysical*)this)->m_vecMoveSpeed.Magnitude2D() > 0.03f)
                 Func_74e200((intptr_t)this, 100, 100, 100, 0xff, a.x, a.y, a.z, b.x, b.y, b.z);
         } else if ((short)id == 0x158) {
-            d = VecScale_545(0.07f, gCamera.field_974.right);
+            d = VecScale_545(0.07f, gCamera.m_cameraMatrix.right);
             a = VecSub_545(*EntPos_545(this), d);
             b = VecAdd_545(d, *EntPos_545(this));
             if (((CPhysical*)this)->m_vecMoveSpeed.Magnitude2D() > 0.03f) {
@@ -1384,14 +1384,14 @@ void CEntity::PreRender() {
             if (d1.Magnitude() < 50.0f) {
                 p1 = *EntPos_545(this);
                 short in = (short)gCurColours_c0f6a0.field_48_32;
-                StoreShadowToBeRendered(1, gShadowTextures_cdb2f0[1], &p1, 0.4f, 0.0f, 0.0f, -0.4f, in, (unsigned char)in,
+                StoreShadowToBeRendered(1, gShadowTextures[1], &p1, 0.4f, 0.0f, 0.0f, -0.4f, in, (unsigned char)in,
                                         (unsigned char)in, (unsigned char)in, 20.0f, 0, 1.0f, 0, 0);
             }
         } else if (id == g_93ff68 || id == g_93ffa4 || id == g_93ff88 || id == g_93ffc8 || id == g_93ff84) {
             d2 = VecSub_545(*CamPos_545(), *EntPos_545(this));
             if (d2.Magnitude() < 110.0f) {
                 p2 = *EntPos_545(this);
-                StoreShadowToBeRendered(1, gShadowTextures_cdb2f0[1], &p2, 2.0f, 0.0f, 0.0f, -2.0f, 0x80, 0x80, 0x80, 0x80,
+                StoreShadowToBeRendered(1, gShadowTextures[1], &p2, 2.0f, 0.0f, 0.0f, -2.0f, 0x80, 0x80, 0x80, 0x80,
                                         50.0f, 0, 1.0f, 0, 0);
             }
         } else if (id == g_93ffa0)

@@ -60,7 +60,7 @@ GetPad -> CPad), 6 by hand (CVehicle x4, CPed x2). 150 + 34 + 11 + about 90 read
 Why so little moved: the remaining 12,100 sites are variables with NO class evidence in the code. 2,475 of the 2,758 evidence rows had verdict `none`. What they are:
 - file/stream buffers and scratch memory (kept as offsets, as instructed): AEMP3BankLoader, unit_5b3832, unit_5f1820, unit_5d7270 tables;
 - RenderWare engine data: gRwEngineInstance*, gRwEngine_54e, gD_d23664, RwCamera locals from 0xbfcd9c (no RW class headers here);
-- untyped table/array entries: gModelInfos (model infos of unknown subclass), gWeaponInfos, gMenus_c36470, gBlips_c36858, gPieces_cd2178, gHandling_caca24, gCamTab;
+- untyped table/array entries: gModelInfos (model infos of unknown subclass), gWeaponInfos, gScriptMenuPanels, gRadarTraces, gPieces_cd2178, gHandling_caca24, gCamTab;
 - parameters (561 of them, 2,262 sites): typing one changes a signature; a top-of-function typed local (`CFoo* v = (CFoo*)v_`) is possible only where one class is proven;
 - placeholder classes that mix unrelated structs (CUnk_625f30, CUnk_516ff4, CUnk_4d8050), generic vehicle/entity functions where the subclass depends on a branch, locals reassigned
   or address-taken (type_vars skips them: 47 reassigned, 5 compound, 1 address taken).
@@ -70,7 +70,7 @@ Idea if someone continues: a param-local mode in type_vars (rename param to `v_`
 
 ## Correction to the Task D notes (2026-12-04, after review)
 The Task D section lists the file buffers, RenderWare engine data and untyped global tables as "stays raw". That is wrong for the roots: globals such as gKeyCur_c00530,
-gModelInfos, gWeaponInfos, gMenus_c36470, gBlips_c36858, gPieces_cd2178, gHandling_caca24, gCamTab and the RW engine instance are the ROOTS of many raw reads
+gModelInfos, gWeaponInfos, gScriptMenuPanels, gRadarTraces, gPieces_cd2178, gHandling_caca24, gCamTab and the RW engine instance are the ROOTS of many raw reads
 (base-not-class 1,446 + base-other 958 sites, and the base-charptr-var sites that trace to them). They are Task D2 (type the roots, then retype what hangs off them), not residue.
 Only true stream/file scratch buffers stay as offsets.
 

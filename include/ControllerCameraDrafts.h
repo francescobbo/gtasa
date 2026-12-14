@@ -1,15 +1,10 @@
 #pragma once
 class CPhysical;
-#include "Common.h"
 #include "Vector.h"
 #include "ColPoint.h"
 #include "DataGlobals.h"
-#include "RdataConsts.h"
 #include <math.h>
 #include <stdio.h>
-#include <string.h>
-#include <stdlib.h>
-#include "Timer.h"
 #include "World.h"
 static inline float DBitsF(unsigned int b) {
     union {
@@ -103,7 +98,7 @@ extern int gDraft_DAT_0093f638;             // 0x93f638
 extern int gDraft_DAT_0093f63c;             // 0x93f63c
 extern int gDraft_DAT_0093f640;             // 0x93f640
 extern int gDraft_DAT_0093f644;             // 0x93f644
-extern unsigned char g_bfc060;              // 0xbfc060
+extern unsigned char gbFirstPersonRunThisFrame;              // 0xbfc060
 extern unsigned int gDraft_DAT_00bfc068;    // 0xbfc068
 extern unsigned char g_bfc070;   // 0xbfc070
 extern char gDraft_DAT_00bfc072;            // 0xbfc072
@@ -277,10 +272,10 @@ extern float gDraft__DAT_0093f598;          // 0x93f598
 extern float gDraft__DAT_0093f59c;          // 0x93f59c
 extern float gDraft__DAT_0093f5a8;          // 0x93f5a8
 extern float g_94d9b8;          // 0x94d9b8
-extern float g_abbe18;          // 0xabbe18
-extern float g_abbe1c;          // 0xabbe1c
-extern float g_bfc054;          // 0xbfc054
-extern float g_bfc058;          // 0xbfc058
+extern float gCameraHeadingStepWhenPlayerIsAttached;          // 0xabbe18
+extern float gCameraHeadingWhenPlayerIsAttached;          // 0xabbe1c
+extern float g3rdPersonCHairMultX;          // 0xbfc054
+extern float gMouseAccelVertical;          // 0xbfc058
 extern float g_bfc074;          // 0xbfc074
 extern float gDraft__DAT_00bfc084;          // 0xbfc084
 extern float gDraft__DAT_00bfc094;          // 0xbfc094
@@ -328,7 +323,7 @@ extern float gDraft__DAT_00bfd47c;          // 0xbfd47c
 extern float gDraft__DAT_00bfd480;          // 0xbfd480
 extern float gDraft__DAT_00bfd484;          // 0xbfd484
 extern CColPoint gColPoints_c2e588[32];     // 0xc2e588 (32 contact points: World.cpp checks gNumColPoints_c100c4 >= 32, ColPoint.h; also declared in World.cpp)
-extern float g_ccef30;          // 0xccef30
+extern float gAspectRatio;          // 0xccef30
 
 // External functions referenced by drafted functions
 extern void __cdecl Func_516050(float, float*, float*, float, float, bool);                                                             // 0x516050

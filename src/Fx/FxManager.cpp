@@ -223,10 +223,10 @@ void CFxManager::Update(RwCamera_fx* cam, float dt) {
 // 0x4b10f0
 // the manager's reset: live systems freed, the lists and pool emptied, the particle array rebuilt
 void CFxManager::Func_4b10f0() {
-    Func_4b0e40();
-    m_systemBPs.Func_4b03c0();
+    DestroyAllFxSystems();
+    m_systemBPs.RemoveAll();
     m_pool.Reset();
-    m_freeParticles.Func_4b03c0();
+    m_freeParticles.RemoveAll();
     m_particles = new CFxParticle[1000];
     int i = 0;
     do {
@@ -248,10 +248,10 @@ void RemoveTxdSlot(int);                  // 0x766310
 
 // 0x4b1020
 void CFxManager::Func_4b1020() {
-    Func_4b0e40();
-    m_systemBPs.Func_4b03c0();
+    DestroyAllFxSystems();
+    m_systemBPs.RemoveAll();
     m_particles = 0;
-    m_freeParticles.Func_4b03c0();
+    m_freeParticles.RemoveAll();
     RemoveTxdSlot(m_txdSlot);
     RwMatrix_fx** matrix = m_matrices;
     int n = 8;
@@ -313,9 +313,10 @@ CFxSystem* CFxManager::Func_4b0b50(CFxSystemBP* bp, RwMatrix_fx* local, RwMatrix
 }
 #pragma auto_inline(on)
 
+// name: Android FxManager_c::DestroyAllFxSystems (DestroyFxSystem inlined; called by Fx_c::Reset)
 // 0x4b0e40
 // the systems' particles of each prim that belong to a dying system go back to the free list
-void CFxManager::Func_4b0e40() {
+void CFxManager::DestroyAllFxSystems() {
     CList* systems = &m_systems;
     CFxSystem* sys = (CFxSystem*)systems->head;
     while (sys) {

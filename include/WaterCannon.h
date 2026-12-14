@@ -22,7 +22,7 @@ public:
     int m_nCreationTime;      // +0x8 gta-reversed name (by use: Func_75af80 stores gTimeMs)
     CVector m_sectionPoint[32];     // +0xc the 32 points (gta-reversed names; positions)
     CVector m_sectionMoveSpeed[32]; // +0x18c their velocities, up to +0x30c
-    int field_30c[8];         // +0x30c per-point flags (bytes: 0x75b030 sets byte n; 0x75af80 zeroes the 8 words)
+    bool aPointsUsed[32];       // +0x30c per-point flags (0x75b030 sets entry n); name: Android CWaterCannon::aPointsUsed
     CAEWaterCannonAudioEntity m_audio; // +0x32c, ends at the 0x3cc record stride
 };
 typedef char CWaterCannon_size_check[sizeof(CWaterCannon) == 0x3cc || sizeof(void*) != 4 ? 1 : -1];

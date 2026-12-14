@@ -17,14 +17,14 @@
 extern short gOldWeather; // 0xd0d070
 extern short gNewWeather; // 0xd0d06c
 extern float gUnderWaterness; // 0xd0d07c
-extern float g_d0d084; // 0xd0d084
-extern char g_d0d000; // 0xd0d000
-extern char g_bd6f3d; // 0xbd6f3d
+extern float gInTunnelness; // 0xd0d084
+extern char gScriptsForceRain; // 0xd0d000
+extern char gCutsceneRunning; // 0xbd6f3d
 
 // Unit 0x578960-0x57a570 (split from FindPlayer.cpp; start: low objmap boundary, behaviour agrees): time cycle boxes.
 extern float g_93f8ac; // 0x93f8ac
-float g_c0d054; // 0xc0d054
-int g_c0f694; // 0xc0f694
+float gExtraColourInter; // 0xc0d054 name: Android CTimeCycle::m_ExtraColourInter
+int gExtraColourOn; // 0xc0f694 name: Android CTimeCycle::m_bExtraColourOn
 
 // Time cycle boxes (0x28 each at 0xc0f758, count 0xc0f690): box, far clip +0x18 (short), lod
 // distance multiplier byte +0x1a, extra colour +0x1c, strength +0x20, falloff +0x24. Fields by offset.
@@ -84,15 +84,15 @@ void FindTimeCycleBox_578a30(float x, float y, float z, CTimeCycleBox** best, fl
 }
 
 CColourSet gCurColours_c0f6a0; // 0xc0f6a0 the current colours (no static initializer: CColourSet() is empty)
-extern char g_cdb1e6;                     // 0xcdb1e6
-extern char g_cdb1e7;                     // 0xcdb1e7
+extern char gNightVision;                     // 0xcdb1e6
+extern char gInfraredVision;                     // 0xcdb1e7
 bool PickupSpecialCoronaZone();           // 0x742760
 // fixed colour overrides (two debug switches) when 0x742760 allows them
 // 0x578ca0
 void Func_578ca0() {
     if (!PickupSpecialCoronaZone())
         return;
-    if (g_cdb1e6) {
+    if (gNightVision) {
         gCurColours_c0f6a0.m_fAmbientRed = 0;
         gCurColours_c0f6a0.m_fAmbientGreen = 0.4f;
         gCurColours_c0f6a0.field_48_32 =0;
@@ -105,7 +105,7 @@ void Func_578ca0() {
         gCurColours_c0f6a0.field_2c_32 =0x80;
         gCurColours_c0f6a0.m_fAmbientBlue_Obj = 0;
     }
-    if (g_cdb1e7) {
+    if (gInfraredVision) {
         gCurColours_c0f6a0.m_fLightsOnGroundBrightness = 0;
         gCurColours_c0f6a0.m_fAmbientRed = 0;
         gCurColours_c0f6a0.m_fAmbientGreen = 0;
@@ -123,13 +123,15 @@ void Func_578ca0() {
     }
 }
 
+// name: Android CTimeCycle::Shutdown (empty), CGame::Shutdown order
 // 0x578c70
-void Func_578c70() {}
+void ShutdownTimeCycle() {}
 
+// name: Android CTimeCycle::InitForRestart
 // 0x578c80
-void Func_578c80() {
-    g_c0f694 = 0;
-    g_c0d054 = 0.0f;
+void InitTimeCycleForRestart() {
+    gExtraColourOn = 0;
+    gExtraColourInter = 0.0f;
 }
 
 // 0x578d80
@@ -169,49 +171,49 @@ extern short gOldWeather_c0fd18; // 0xc0fd18
 extern short gNewWeather_c0fd1c; // 0xc0fd1c
 extern float gInterp;                                                                                 // 0xd0d05c
 extern float gLightMult;                                                                              // 0x94c614
-int g_c0d060; // 0xc0d060
+int gFogReduction; // 0xc0d060 name: Android CTimeCycle::m_FogReduction
 extern int gTimeCycleIndex; // 0xc0d064
 extern float gSunDirs[16][3];                                                                         // 0xc0fc58
 extern float gTc_c0d068[16]; // 0xc0d068
 extern float gTc_c0d0a8[16]; // 0xc0d0a8
 extern float gTc_c0d0e8[16]; // 0xc0d0e8
 extern float gTc_c0d128[16]; // 0xc0d128
-extern float gTc_c0d168[16]; // 0xc0d168
+extern float gShadowFrontY[16]; // 0xc0d168
 extern float gTc[16]; // 0xc0d1a8
 extern float gTcAmbBase[3]; // 0xc0d048
-extern float g_c0d054; // 0xc0d054
-extern int g_c0d058; // 0xc0d058
-extern int g_c0d05c; // 0xc0d05c
-extern int g_c0f694; // 0xc0f694
+extern float gExtraColourInter; // 0xc0d054
+extern int gExtraColourWeatherType; // 0xc0d058
+extern int gExtraColour; // 0xc0d05c
+extern int gExtraColourOn; // 0xc0f694
 extern CRGBAGlobal gFogCol; // 0xc0f69c (Stats.cpp)
 extern float gTimeStep;                                                                               // 0xc0fd50
 // GameStartup.cpp's TIMECYC.DAT fields, [hour][weather]; indexed flat here (hour * 23 + weather) as [0][i]
 extern unsigned char gTimeCyc[8][23]; // 0xc0f188
-extern unsigned char gTimeCyc_c0f0d0[8][23]; // 0xc0f0d0
-extern unsigned char gTimeCyc_c0f018[8][23]; // 0xc0f018
-extern unsigned char gTimeCyc_c0ef60[8][23]; // 0xc0ef60
-extern unsigned char gTimeCyc_c0eea8[8][23]; // 0xc0eea8
-extern unsigned char gTimeCyc_c0edf0[8][23]; // 0xc0edf0
-extern unsigned char gTimeCyc_c0dcb0[8][23]; // 0xc0dcb0
-extern unsigned char gTimeCyc_c0dbf8[8][23]; // 0xc0dbf8
-extern unsigned char gTimeCyc_c0db40[8][23]; // 0xc0db40
-extern unsigned char gTimeCyc_c0da88[8][23]; // 0xc0da88
-extern unsigned char gTimeCyc_c0f5d8[8][23]; // 0xc0f5d8
-extern unsigned char gTimeCyc_c0f520[8][23]; // 0xc0f520
-extern unsigned char gTimeCyc_c0f468[8][23]; // 0xc0f468
-extern unsigned char gTimeCyc_c0f3b0[8][23]; // 0xc0f3b0
-extern unsigned char gTimeCyc_c0f2f8[8][23]; // 0xc0f2f8
-extern unsigned char gTimeCyc_c0f240[8][23]; // 0xc0f240
-extern unsigned char gTimeCyc_c0d9d0[8][23]; // 0xc0d9d0
-extern unsigned char gTimeCyc_c0d918[8][23]; // 0xc0d918
-extern unsigned char gTimeCyc_c0d860[8][23]; // 0xc0d860
-extern unsigned char gTimeCyc_c0d7a8[8][23]; // 0xc0d7a8
-extern unsigned char gTimeCyc_c0d6f0[8][23]; // 0xc0d6f0
-extern unsigned char gTimeCyc_c0d638[8][23]; // 0xc0d638
-extern unsigned char gTimeCyc_c0d580[8][23]; // 0xc0d580
-extern unsigned char gTimeCyc_c0d4c8[8][23]; // 0xc0d4c8
-extern short gTimeCyc_c0e3e0[8][23]; // 0xc0e3e0
-extern short gTimeCyc_c0e270[8][23]; // 0xc0e270
+extern unsigned char gTimeCycSkyTopGreen[8][23]; // 0xc0f0d0
+extern unsigned char gSkyTopBlue[8][23]; // 0xc0f018 name: Android CTimeCycle::m_nSkyTopBlue
+extern unsigned char gTimeCycSkyBottomRed[8][23]; // 0xc0ef60
+extern unsigned char gTimeCycSkyBottomGreen[8][23]; // 0xc0eea8
+extern unsigned char gTimeCycSkyBottomBlue[8][23]; // 0xc0edf0
+extern unsigned char gTimeCycWaterRed[8][23]; // 0xc0dcb0
+extern unsigned char gTimeCycWaterGreen[8][23]; // 0xc0dbf8
+extern unsigned char gTimeCycWaterBlue[8][23]; // 0xc0db40
+extern unsigned char gTimeCycWaterAlpha[8][23]; // 0xc0da88
+extern unsigned char gTimeCycAmbientRed[8][23]; // 0xc0f5d8
+extern unsigned char gTimeCycAmbientGreen[8][23]; // 0xc0f520
+extern unsigned char gTimeCycAmbientBlue[8][23]; // 0xc0f468
+extern unsigned char gTimeCycAmbientRedObj[8][23]; // 0xc0f3b0
+extern unsigned char gTimeCycAmbientGreenObj[8][23]; // 0xc0f2f8
+extern unsigned char gTimeCycAmbientBlueObj[8][23]; // 0xc0f240
+extern unsigned char gTimeCycPostFx1Red[8][23]; // 0xc0d9d0
+extern unsigned char gTimeCycPostFx1Green[8][23]; // 0xc0d918
+extern unsigned char gTimeCycPostFx1Blue[8][23]; // 0xc0d860
+extern unsigned char gTimeCycPostFx1Alpha[8][23]; // 0xc0d7a8
+extern unsigned char gTimeCycPostFx2Red[8][23]; // 0xc0d6f0
+extern unsigned char gTimeCycPostFx2Green[8][23]; // 0xc0d638
+extern unsigned char gTimeCycPostFx2Blue[8][23]; // 0xc0d580
+extern unsigned char gTimeCycPostFx2Alpha[8][23]; // 0xc0d4c8
+extern short gTimeCycFarClip[8][23]; // 0xc0e3e0
+extern short gTimeCycFogStart[8][23]; // 0xc0e270
 void Func_746e20(float x, float y, float a, float* o0, float* o1, float* o2, float* o3, float* o4, float* o5); // 0x746e20
 bool PlayerNoRain();                                                                                           // 0x7608e0
 bool WheelEffectsInterior();                                                                                   // 0x7608d0
@@ -222,7 +224,7 @@ static inline CVector* PlaceablePos_578e(CPlaceable* p) {
 static inline unsigned short Mix16_578e(unsigned char t, float s, unsigned short v, float inv) {
     return (unsigned short)(int)((t * s) + (v * inv));
 }
-static inline bool NoAmbient_578e(int i) { return !gTimeCyc[0][i] && !gTimeCyc_c0f0d0[0][i] && !gTimeCyc_c0f018[0][i]; }
+static inline bool NoAmbient_578e(int i) { return !gTimeCyc[0][i] && !gTimeCycSkyTopGreen[0][i] && !gSkyTopBlue[0][i]; }
 
 // the colours for the point (x, y, z): the two hour entries of the old and new weather (blended
 // towards weathers 0 / 1 above 20 m for weathers 2 / 3), the extra-colour and far-clip boxes, the fades
@@ -334,9 +336,9 @@ void CalcColoursForPoint(CVector pos, CColourSet* out) {
     out->m_nSkyBottomRed = a2a < 0xff ? a2a : 0xff;
     out->m_nSkyBottomGreen = a2c < 0xff ? a2c : 0xff;
     out->m_nSkyBottomBlue = a2e < 0xff ? a2e : 0xff;
-    if (g_c0d060) {
+    if (gFogReduction) {
         float f50 = out->m_fFarClip;
-        float v = (float)(g_c0d060 * 10.15625);
+        float v = (float)(gFogReduction * 10.15625);
         out->m_fFarClip = v < f50 ? f50 : v;
     }
 
@@ -359,49 +361,49 @@ void CalcColoursForPoint(CVector pos, CColourSet* out) {
         // sic: the bytes are compared with -1 after zero extension, so every block below always runs
         if ((int)gTimeCyc[0][i] != -1) {
             out->m_nSkyTopRed = Mix16_578e(gTimeCyc[0][i], s, out->m_nSkyTopRed, inv);
-            out->m_nSkyTopGreen = Mix16_578e(gTimeCyc_c0f0d0[0][i], s, out->m_nSkyTopGreen, inv);
-            out->m_nSkyTopBlue = Mix16_578e(gTimeCyc_c0f018[0][i], s, out->m_nSkyTopBlue, inv);
+            out->m_nSkyTopGreen = Mix16_578e(gTimeCycSkyTopGreen[0][i], s, out->m_nSkyTopGreen, inv);
+            out->m_nSkyTopBlue = Mix16_578e(gSkyTopBlue[0][i], s, out->m_nSkyTopBlue, inv);
         }
-        if ((int)gTimeCyc_c0ef60[0][i] != -1) {
-            out->m_nSkyBottomRed = Mix16_578e(gTimeCyc_c0ef60[0][i], s, out->m_nSkyBottomRed, inv);
-            out->m_nSkyBottomGreen = Mix16_578e(gTimeCyc_c0eea8[0][i], s, out->m_nSkyBottomGreen, inv);
-            out->m_nSkyBottomBlue = Mix16_578e(gTimeCyc_c0edf0[0][i], s, out->m_nSkyBottomBlue, inv);
+        if ((int)gTimeCycSkyBottomRed[0][i] != -1) {
+            out->m_nSkyBottomRed = Mix16_578e(gTimeCycSkyBottomRed[0][i], s, out->m_nSkyBottomRed, inv);
+            out->m_nSkyBottomGreen = Mix16_578e(gTimeCycSkyBottomGreen[0][i], s, out->m_nSkyBottomGreen, inv);
+            out->m_nSkyBottomBlue = Mix16_578e(gTimeCycSkyBottomBlue[0][i], s, out->m_nSkyBottomBlue, inv);
         }
-        if ((int)gTimeCyc_c0dcb0[0][i] != -1) {
-            out->m_fWater[0] = (out->m_fWater[0] * inv) + (gTimeCyc_c0dcb0[0][i] * s);
-            out->m_fWater[1] = (gTimeCyc_c0dbf8[0][i] * s) + (out->m_fWater[1] * inv);
-            out->m_fWater[2] = (gTimeCyc_c0db40[0][i] * s) + (inv * out->m_fWater[2]);
-            out->m_fWater[3] = (gTimeCyc_c0da88[0][i] * s) + (out->m_fWater[3] * inv);
+        if ((int)gTimeCycWaterRed[0][i] != -1) {
+            out->m_fWater[0] = (out->m_fWater[0] * inv) + (gTimeCycWaterRed[0][i] * s);
+            out->m_fWater[1] = (gTimeCycWaterGreen[0][i] * s) + (out->m_fWater[1] * inv);
+            out->m_fWater[2] = (gTimeCycWaterBlue[0][i] * s) + (inv * out->m_fWater[2]);
+            out->m_fWater[3] = (gTimeCycWaterAlpha[0][i] * s) + (out->m_fWater[3] * inv);
         }
-        if ((int)gTimeCyc_c0f5d8[0][i] != -1) {
-            out->m_fAmbientRed = (gTimeCyc_c0f5d8[0][i] * s) + (inv * out->m_fAmbientRed);
-            out->m_fAmbientGreen = (gTimeCyc_c0f520[0][i] * s) + (out->m_fAmbientGreen * inv);
-            out->m_fAmbientBlue = (gTimeCyc_c0f468[0][i] * s) + (inv * out->m_fAmbientBlue);
+        if ((int)gTimeCycAmbientRed[0][i] != -1) {
+            out->m_fAmbientRed = (gTimeCycAmbientRed[0][i] * s) + (inv * out->m_fAmbientRed);
+            out->m_fAmbientGreen = (gTimeCycAmbientGreen[0][i] * s) + (out->m_fAmbientGreen * inv);
+            out->m_fAmbientBlue = (gTimeCycAmbientBlue[0][i] * s) + (inv * out->m_fAmbientBlue);
         }
-        if ((int)gTimeCyc_c0f3b0[0][i] != -1) {
-            out->m_fAmbientRed_Obj = (gTimeCyc_c0f3b0[0][i] * s) + (inv * out->m_fAmbientRed_Obj);
-            out->m_fAmbientGreen_Obj = (gTimeCyc_c0f2f8[0][i] * s) + (out->m_fAmbientGreen_Obj * inv);
-            out->m_fAmbientBlue_Obj = (gTimeCyc_c0f240[0][i] * s) + (out->m_fAmbientBlue_Obj * inv);
+        if ((int)gTimeCycAmbientRedObj[0][i] != -1) {
+            out->m_fAmbientRed_Obj = (gTimeCycAmbientRedObj[0][i] * s) + (inv * out->m_fAmbientRed_Obj);
+            out->m_fAmbientGreen_Obj = (gTimeCycAmbientGreenObj[0][i] * s) + (out->m_fAmbientGreen_Obj * inv);
+            out->m_fAmbientBlue_Obj = (gTimeCycAmbientBlueObj[0][i] * s) + (out->m_fAmbientBlue_Obj * inv);
         }
-        short fc = (&gTimeCyc_c0e3e0[0][0])[i];
+        short fc = (&gTimeCycFarClip[0][0])[i];
         if (fc != -1) {
             float v = out->m_fFarClip <= (float)fc ? out->m_fFarClip : (float)fc;
             out->m_fFarClip = (v * s) + (out->m_fFarClip * inv);
         }
-        short fs = (&gTimeCyc_c0e270[0][0])[i];
+        short fs = (&gTimeCycFogStart[0][0])[i];
         if (fs != -1)
             out->m_fFogStart = (fs * s) + (out->m_fFogStart * inv);
-        if ((int)gTimeCyc_c0d9d0[0][i] != -1) {
-            out->m_fPostFx[0] = (gTimeCyc_c0d9d0[0][i] * s) + (out->m_fPostFx[0] * inv);
-            out->m_fPostFx[1] = (gTimeCyc_c0d918[0][i] * s) + (out->m_fPostFx[1] * inv);
-            out->m_fPostFx[2] = (gTimeCyc_c0d860[0][i] * s) + (out->m_fPostFx[2] * inv);
-            out->m_fPostFx[3] = (gTimeCyc_c0d7a8[0][i] * s) + (inv * out->m_fPostFx[3]);
+        if ((int)gTimeCycPostFx1Red[0][i] != -1) {
+            out->m_fPostFx[0] = (gTimeCycPostFx1Red[0][i] * s) + (out->m_fPostFx[0] * inv);
+            out->m_fPostFx[1] = (gTimeCycPostFx1Green[0][i] * s) + (out->m_fPostFx[1] * inv);
+            out->m_fPostFx[2] = (gTimeCycPostFx1Blue[0][i] * s) + (out->m_fPostFx[2] * inv);
+            out->m_fPostFx[3] = (gTimeCycPostFx1Alpha[0][i] * s) + (inv * out->m_fPostFx[3]);
         }
-        if ((int)gTimeCyc_c0d6f0[0][i] != -1) {
-            out->m_fPostFx[4] = (inv * out->m_fPostFx[4]) + (gTimeCyc_c0d6f0[0][i] * s);
-            out->m_fPostFx[5] = (gTimeCyc_c0d638[0][i] * s) + (out->m_fPostFx[5] * inv);
-            out->m_fPostFx[6] = (gTimeCyc_c0d580[0][i] * s) + (out->m_fPostFx[6] * inv);
-            out->m_fPostFx[7] = (gTimeCyc_c0d4c8[0][i] * s) + (out->m_fPostFx[7] * inv);
+        if ((int)gTimeCycPostFx2Red[0][i] != -1) {
+            out->m_fPostFx[4] = (inv * out->m_fPostFx[4]) + (gTimeCycPostFx2Red[0][i] * s);
+            out->m_fPostFx[5] = (gTimeCycPostFx2Green[0][i] * s) + (out->m_fPostFx[5] * inv);
+            out->m_fPostFx[6] = (gTimeCycPostFx2Blue[0][i] * s) + (out->m_fPostFx[6] * inv);
+            out->m_fPostFx[7] = (gTimeCycPostFx2Alpha[0][i] * s) + (out->m_fPostFx[7] * inv);
         }
     }
     if (lodBox) {
@@ -418,30 +420,30 @@ void CalcColoursForPoint(CVector pos, CColourSet* out) {
     }
 
     bool fade;
-    if (g_c0f694) {
-        float t = (float)(gTimeStep / 120.0) + g_c0d054;
+    if (gExtraColourOn) {
+        float t = (float)(gTimeStep / 120.0) + gExtraColourInter;
         if (t <= one) {
-            g_c0d054 = t;
-            fade = 0.0f < g_c0d054;
+            gExtraColourInter = t;
+            fade = 0.0f < gExtraColourInter;
         } else {
-            g_c0d054 = 1.0f;
+            gExtraColourInter = 1.0f;
             fade = true;
         }
     } else {
-        float t = g_c0d054 - (float)(gTimeStep / 120.0);
+        float t = gExtraColourInter - (float)(gTimeStep / 120.0);
         if (t < 0.0) {
-            g_c0d054 = 0.0f;
+            gExtraColourInter = 0.0f;
             fade = false;
         } else {
-            g_c0d054 = t;
-            fade = 0.0f < g_c0d054;
+            gExtraColourInter = t;
+            fade = 0.0f < gExtraColourInter;
         }
     }
     if (fade) {
-        float inv = one - g_c0d054;
-        CColourSet c(g_c0d05c, g_c0d058);
-        bool flag = NoAmbient_578e(g_c0d05c * 23 + g_c0d058);
-        out->Interpolate(out, &c, inv, g_c0d054, flag);
+        float inv = one - gExtraColourInter;
+        CColourSet c(gExtraColour, gExtraColourWeatherType);
+        bool flag = NoAmbient_578e(gExtraColour * 23 + gExtraColourWeatherType);
+        out->Interpolate(out, &c, inv, gExtraColourInter, flag);
     }
     if (0.0f < gUnderWaterness) {
         CColourSet a(cur, 20);
@@ -450,13 +452,13 @@ void CalcColoursForPoint(CVector pos, CColourSet* out) {
         mix.Interpolate(&a, &b, ha, hb, false);
         out->Interpolate(out, &mix, one - gUnderWaterness, gUnderWaterness, false);
     }
-    if (0.0f < g_d0d084) {
-        float inv = one - g_d0d084;
+    if (0.0f < gInTunnelness) {
+        float inv = one - gInTunnelness;
         int h = g_940868 % 8;
         int w = g_940868 / 8 + 21;
         CColourSet c(h, w);
         bool flag = NoAmbient_578e(h * 23 + w);
-        out->Interpolate(out, &c, inv, g_d0d084, flag);
+        out->Interpolate(out, &c, inv, gInTunnelness, flag);
     }
     out->m_fAmbientRed = (int)out->m_fAmbientRed * 0.003921568859368563;
     out->m_fAmbientGreen = (int)out->m_fAmbientGreen * 0.003921568859368563;
@@ -466,14 +468,14 @@ void CalcColoursForPoint(CVector pos, CColourSet* out) {
     out->m_fAmbientBlue_Obj = (int)out->m_fAmbientBlue_Obj * 0.003921568859368563;
     {
         int i = gTimeCycleIndex;
-        Func_746e20(gSunDirs[i][0], gSunDirs[i][1], gSunDirs[i][2], &gTc[i], &gTc_c0d168[i],
+        Func_746e20(gSunDirs[i][0], gSunDirs[i][1], gSunDirs[i][2], &gTc[i], &gShadowFrontY[i],
                     &gTc_c0d128[i], &gTc_c0d0e8[i], &gTc_c0d0a8[i], &gTc_c0d068[i]);
     }
-    if (!(gCamera.field_974.up.z < -0.9f) && (g_d0d000 || (!PlayerNoRain() && !WheelEffectsInterior() && !g_bd6f3d))) {
-        int v = g_c0d060 - 1;
-        g_c0d060 = v <= 0 ? 0 : v;
-    } else if (++g_c0d060 >= 0x40)
-        g_c0d060 = 0x40;
+    if (!(gCamera.m_cameraMatrix.up.z < -0.9f) && (gScriptsForceRain || (!PlayerNoRain() && !WheelEffectsInterior() && !gCutsceneRunning))) {
+        int v = gFogReduction - 1;
+        gFogReduction = v <= 0 ? 0 : v;
+    } else if (++gFogReduction >= 0x40)
+        gFogReduction = 0x40;
     {
         float cz = PlaceablePos_578e(&gCamera)->z;
         if (cz >= 200.0) {
@@ -566,22 +568,22 @@ void Func_57a530() {
     CalcColoursForPoint(*p, &gCurColours_c0f6a0);
 }
 
-extern float g_c0d054;                               // 0xc0d054
-extern int g_c0f694;                                 // 0xc0f694
+extern float gExtraColourInter;                               // 0xc0d054
+extern int gExtraColourOn;                                 // 0xc0f694
 
 // 0x57a4c0
 float Func_57a4c0(CVector pos) { // returns st0 (a float); the callers copy a CVector (0x57a4c0 copies it on to CalcColoursForPoint)
     bool bVar1;
     CColourSet cs; // the original's CColourSet at ebp-0xb4 (0xac bytes); Ghidra split it as a buffer + local_64 (= +0x50 m_fFarClip)
-    float local_8; // the saved g_c0d054 (fld/fstp of the float in the original, 0x57a4d0 and 0x57a517)
+    float local_8; // the saved gExtraColourInter (fld/fstp of the float in the original, 0x57a4d0 and 0x57a517)
 
-    bVar1 = g_c0f694 != 0;
-    local_8 = g_c0d054;
-    g_c0d054 = 0;
-    g_c0f694 = 0;
+    bVar1 = gExtraColourOn != 0;
+    local_8 = gExtraColourInter;
+    gExtraColourInter = 0;
+    gExtraColourOn = 0;
     CalcColoursForPoint(pos, &cs);
-    g_c0d054 = local_8;
-    g_c0f694 = (unsigned int)bVar1;
+    gExtraColourInter = local_8;
+    gExtraColourOn = (unsigned int)bVar1;
     return cs.m_fFarClip;
 }
 

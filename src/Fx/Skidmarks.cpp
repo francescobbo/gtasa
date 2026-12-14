@@ -63,7 +63,7 @@ void PopCurrentTxd();
 extern float gTimeStep;
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);
 CVector* FindPlayerCoors_560f20(int player);
-extern char g_ce94eb;
+extern char gSnapShotActive;
 extern int gScreenH;
 extern float gTimeScale;
 extern char gStatNameBuf[356];
@@ -76,13 +76,13 @@ void Font_736d30(unsigned char a);
 extern int gNumTempVerts;
 extern int gNumTempIndices;
 void Func_551d80();
-void ShutdownMarkers3d_74eb10();
+void ShutdownMarkers3d();
 extern CAudioEngine AudioEngine;
-extern void* gShadowTextures_cdb2f0[12];
+extern void* gShadowTextures[12];
 extern float gMarkerPhase;
 void SetDir(const char* dir);
 void RequestModel_408b00(int id, int flags);
-void LoadAllRequestedModels_40fc00(bool onlyPriority);
+void LoadAllRequestedModels(bool onlyPriority);
 RpAtomic* SetAtomicColour_74d490(RpAtomic* atomic, void* data);
 extern int gNumActiveMarkers;
 extern char g_ce94e8;
@@ -99,8 +99,8 @@ void Func_762a80(float brightness);
 void Func_762ae0();
 extern int gMirrorFlags;
 extern int gMirrorsOn;
-extern char g_ce94ea;
-extern void* gFinishFlagTex_ce94f4;
+extern char gLiftCam;
+extern void* gFinishFlagTex;
 extern RwRaster* gMirrorRaster;
 extern RwRaster* gMirrorZRaster;
 void Func_74f530(CMatrix* m, float px, float py, float pz, float qx, float qy, float qz);
@@ -145,7 +145,7 @@ void Func_74e580();
 void FlushMarkerBuffer_74e5f0();
 void CreateMirrorRasters_74f480();
 void Func_74f530(CMatrix* m, float px, float py, float pz, float qx, float qy, float qz);
-void Func_74f780();
+void ShutdownSpecialFX();
 void Func_74f7e0(int weaponType);
 void Func_750390();
 void Func_750400();
@@ -163,7 +163,7 @@ RpAtomic* SetAtomicColour_74d490(RpAtomic* atomic, void* data);
 void RenderDiamonds_74f600();
 RpAtomic* Func_74ead0(RpAtomic* atomic, void* data);
 void Func_74eaf0(void* clump);
-void ShutdownMarkers3d_74eb10();
+void ShutdownMarkers3d();
 RpAtomic* GetAtomic_74e650(RpAtomic* atomic, void* data);
 void Render3dMarkers();
 void Func_74d500(float x, float y, float z, float size, int r, int g, int b, int a, float dx, float dy, float dz);
@@ -186,20 +186,20 @@ extern CCheckpoint gCheckPtArray[32];
 extern tUser3dMarker gUser3dMarkers[5];
 extern tDirectionArrow gDirectionArrows[5];
 extern void* gMarkerClumps[7];
-extern unsigned int g_ce94f0;
+extern unsigned int gSnapShotFrames;
 extern bool gMirrorsInit;
 extern char g_ce94e8;
 extern int g_ce94b8_74e;
-extern char g_ce94ea;
+extern char gLiftCam;
 extern RwRaster* gMirrorRaster;
 extern RwRaster* gMirrorZRaster;
-extern void* gFinishFlagTex_ce94f4;
+extern void* gFinishFlagTex;
 extern int gMirrorFlags;
 extern int gMirrorsOn;
-extern CIm3DVertex gFrameQuad_ce9410[4];
-extern short gFrameQuadIdx_ce94a0[12];
-extern int g_ce94e0_752;
-extern int g_ce94dc_752;
+extern CIm3DVertex gStreakVertices[4];
+extern short gStreakIndexList[12];
+extern int gNumBrightLights;
+extern int gNumShinyTexts;
 extern float gArrowV_94d3dc[6];
 extern float gArrowU_94d3f4[6];
 extern short gArrowIdx_94d40c[12];
@@ -223,10 +223,10 @@ extern float g_ce9508;
 extern C3dMarker gMarkerArray[32];
 
 CSkidmark gSkidmarks[32]; // 0xce6890
-void* gSkidTexture_ce6888; // 0xce6888
+void* gSkidTexture; // 0xce6888 name: Android gpSkidTex
 short gSkidIndices_ce67c8[96]; // 0xce67c8 (to 0xce6888): 16 quads of 6 indices (loop at line 81); gap to 0xce6888 = 0xc0 bytes = 96 shorts
 extern float gMarkerPhase; // 0xce94e4 (gMarkerPhase)
-extern char g_ce94eb; // 0xce94eb
+extern char gSnapShotActive; // 0xce94eb
 float gTimeScale; // 0xc0fd58
 unsigned gSkidColours_94d3b4[4] = {0xff000000, 0xff3d4545, 0xff041f2d, 0xff000020}; // 0x94d3b4 types 0, 2, 1, 3 at +0, +4, +8, +0xc
 
@@ -235,7 +235,7 @@ unsigned gSkidColours_94d3b4[4] = {0xff000000, 0xff3d4545, 0xff041f2d, 0xff00002
 void InitSkidmarks() {
     PushCurrentTxd();
     SetCurrentTxd(FindTxdSlot("particle"));
-    gSkidTexture_ce6888 = RwTextureRead("particleskid", 0);
+    gSkidTexture = RwTextureRead("particleskid", 0);
     PopCurrentTxd();
     for (int i = 0; i < 32; i++) { // 32 skidmarks (gSkidmarks, Skidmark.h)
         gSkidmarks[i].state = 0;
@@ -255,8 +255,8 @@ void InitSkidmarks() {
 
 // 0x74c920
 void ShutdownSkidmarks() {
-    RwTextureDestroy((RwTexture *)gSkidTexture_ce6888);
-    gSkidTexture_ce6888 = 0;
+    RwTextureDestroy((RwTexture *)gSkidTexture);
+    gSkidTexture = 0;
 }
 
 // every skidmark free
@@ -310,7 +310,7 @@ void RenderSkidmarks() {
     RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, 1);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, ((RwTexture*)gSkidTexture_ce6888)->raster);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, ((RwTexture*)gSkidTexture)->raster);
     for (int m = 0; m < 32; m++) {
         CSkidmark* k = &gSkidmarks[m];
         unsigned char st = k->state;
@@ -482,7 +482,7 @@ float Func_74d290(float x) { return sin(x); }
 
 // 0x74d2b0
 bool CCamera::Func_74d2b0(CVector* c, float r) {
-    if (IsSphereVisibleM(c, r, &field_a4c) != 0) return true;
+    if (IsSphereVisibleM(c, r, &m_matInverse) != 0) return true;
     return false;
 }
 

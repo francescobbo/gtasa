@@ -27,6 +27,7 @@
 #include "DataGlobalsC.h"
 #include "WeaponEffectRecord.h"
 #include "RwTexture.h"
+#include "GameLogic.h"
 
 // Unit 0x775da0-0x7773a0 (split from Entity/Vehicle/VehicleRender.cpp; start: low objmap boundary): weapon effects, weapon info.
 int FindTxdSlot(const char* name);                       // 0x765ea0
@@ -36,9 +37,9 @@ void PopCurrentTxd();                                    // 0x765ce0
 char* RwTextureRead(const char* name, const char* mask); // 0x828300
 
 const char* gWeaponNames_94da20[0x31] = {"UNARMED", "BRASSKNUCKLE", "GOLFCLUB", "NIGHTSTICK", "KNIFE", "BASEBALLBAT", "SHOVEL", "POOLCUE", "KATANA", "CHAINSAW", "DILDO1", "DILDO2", "VIBE1", "VIBE2", "FLOWERS", "CANE", "GRENADE", "TEARGAS", "MOLOTOV", "ROCKET", "ROCKET_HS", "FREEFALL_BOMB", "PISTOL", "PISTOL_SILENCED", "DESERT_EAGLE", "SHOTGUN", "SAWNOFF", "SPAS12", "MICRO_UZI", "MP5", "AK47", "M4", "TEC9", "COUNTRYRIFLE", "SNIPERRIFLE", "RLAUNCHER", "RLAUNCHER_HS", "FTHROWER", "MINIGUN", "SATCHEL_CHARGE", "DETONATOR", "SPRAYCAN", "EXTINGUISHER", "CAMERA", "NIGHTVISION", "INFRARED", "PARACHUTE", "", "ARMOUR"}; // 0x94da20 "UNARMED", ...
-void* gTargetTex_d16270; // 0xd16270
-void* gLockonTex_d16268; // 0xd16268
-void* gLockonFireTex_d1626c; // 0xd1626c
+void* gCrossHairTex; // 0xd16270 name: Android gpCrossHairTex
+void* gCrossHairLockonTex; // 0xd16268 name: Android gpCrossHairTexFlight[0] ("lockon")
+void* gCrossHairLockonFireTex; // 0xd1626c name: Android gpCrossHairTexFlight[1] ("lockonFire")
 // the two lock-on records reset (size 1, colour 0x7f0000ff), crosshair textures
 // 0x775da0
 void InitWeaponEffects() {
@@ -60,21 +61,21 @@ void InitWeaponEffects() {
     }
     PushCurrentTxd();
     SetCurrentTxd(FindTxdSlot("particle"));
-    gTargetTex_d16270 = RwTextureRead("target256", "target256m");
-    gLockonTex_d16268 = RwTextureRead("lockon", "lockonA");
-    gLockonFireTex_d1626c = RwTextureRead("lockonFire", "lockonFireA");
+    gCrossHairTex = RwTextureRead("target256", "target256m");
+    gCrossHairLockonTex = RwTextureRead("lockon", "lockonA");
+    gCrossHairLockonFireTex = RwTextureRead("lockonFire", "lockonFireA");
     PopCurrentTxd();
 }
 void RwTextureDestroy(void* texture); // 0x828060
 
 // 0x775eb0
 void ShutdownWeaponEffects() {
-    RwTextureDestroy(gLockonFireTex_d1626c);
-    gLockonFireTex_d1626c = 0;
-    RwTextureDestroy(gLockonTex_d16268);
-    gLockonTex_d16268 = 0;
-    RwTextureDestroy(gTargetTex_d16270);
-    gTargetTex_d16270 = 0;
+    RwTextureDestroy(gCrossHairLockonFireTex);
+    gCrossHairLockonFireTex = 0;
+    RwTextureDestroy(gCrossHairLockonTex);
+    gCrossHairLockonTex = 0;
+    RwTextureDestroy(gCrossHairTex);
+    gCrossHairTex = 0;
 }
 
 // the crosshair's time to 400 ms from now. (The old view at 0xd16260 with stride 0x2c and time at +0x1c is gCrossHair[i]
@@ -97,7 +98,6 @@ void DrawSpriteRotated(float x, float y, float z, float w, float h, unsigned cha
 void DrawTriangle(float x0, float y0, float x1, float y1, float x2, float y2, float z, unsigned char r,
                       unsigned char g, unsigned char b, short intensity, float recipz, unsigned char a); // 0x7540f0
 float Min(float a, float b);                                                                             // 0x404350 (the smaller)
-int CGameLogic_IsCoopGameGoingOn();                                                                                       // 0x444000 (two players)
 CWeaponInfo* GetWeaponInfo_7771e0(int type, char skill);                                             // 0x7771e0
 CPed* Func_7715e0(float sx, float sy, float radius, CVector pos, float* outX, float* outY); // 0x7715e0 (FindTarget; WeaponProjectiles.cpp; pos by value: this caller copies a CVector)
 // 0x775f00
@@ -140,7 +140,7 @@ static CVector* EntityPos_776(CPlaceable* e) {
 // camera-weapon crosshair with its lock-on
 // 0x776040
 void RenderWeaponEffects() {
-    if (gCamera.field_3d)
+    if (gCamera.m_WideScreenOn)
         return;
     // loop pointers: t steps one crosshair, ppi one player info
     CWeaponEffects* t = gCrossHair;
@@ -172,7 +172,7 @@ void RenderWeaponEffects() {
                 RwRenderStateSet(0xc, 1);
                 RwRenderStateSet(10, 5);
                 RwRenderStateSet(0xb, 6);
-                RwRenderStateSet(1, ((RwTexture*)gLockonTex_d16268)->raster);
+                RwRenderStateSet(1, ((RwTexture*)gCrossHairLockonTex)->raster);
                 float sc2[2] = {0.95f, 1.05f};
                 for (int k = 0; k < 2; k++) {
                     float hh = (float)(Min(20.0f, h) * 1.8f * sc2[k]);
@@ -183,7 +183,7 @@ void RenderWeaponEffects() {
                 float wc = w > 28.0 ? 28.0f : w;
                 DrawSpriteRotated(sc.x, sc.y, sc.z, (float)(1.8f * wc), (float)(hc * 1.8f), t->m_Color.r, t->m_Color.g, t->m_Color.b, 0xff,
                                   0.01f, 0.0f, t->m_Color.a);
-                RwRenderStateSet(1, ((RwTexture*)gLockonFireTex_d1626c)->raster);
+                RwRenderStateSet(1, ((RwTexture*)gCrossHairLockonFireTex)->raster);
                 float ang = (float)((gTimeMs & 0x3ff) * 0.006135923322290182);
                 t->m_LockOnDist = (float)(t->m_LockOnDist - 20.0 * ang);
                 if (t->m_LockOnDist < 0.0f)
@@ -214,8 +214,8 @@ void RenderWeaponEffects() {
         float W = (float)gScreenW, H = (float)gScreenH;
         if (sc.x > W || sc.x < 0.0f || sc.y > H || sc.y < 0.0f || sc.z < 0.0f) {
             // off screen: in two-player mode an arrow at the screen edge towards the target
-            if (CGameLogic_IsCoopGameGoingOn()) {
-                CMatrix& cm = gCamera.field_974;
+            if (CGameLogic::IsCoopGameGoingOn()) {
+                CMatrix& cm = gCamera.m_cameraMatrix;
                 CVector d;
                 d.x = t->m_Pos.x - cm.pos.x;
                 d.y = t->m_Pos.y - cm.pos.y;
@@ -323,7 +323,7 @@ void RenderWeaponEffects() {
         RwRenderStateSet(0xc, 1);
         RwRenderStateSet(10, 5);
         RwRenderStateSet(0xb, 6);
-        RwRenderStateSet(1, ((RwTexture*)gTargetTex_d16270)->raster);
+        RwRenderStateSet(1, ((RwTexture*)gCrossHairTex)->raster);
         float* cross = &gCamera.m_cams[cam].m_fX_Targetting; // +0x108 of the camera (0xbfc6c4 = m_cams[0] + 0x108); y at +0x10c
         float ang = (float)((gTimeMs & 0x3ff) * 0.006135923322290182);
         DrawSpriteRotated((float)((cross[0] + 1.0f) * gScreenW * 0.5), (float)((cross[1] + 1.0f) * gScreenH * 0.5),
@@ -371,8 +371,9 @@ void RenderWeaponEffects() {
 }
 
 // weapon info of a type for a skill level: 0 type+25, 1 type, 2 type+36, 3 type+47
+// name: Android CWeaponInfo::Shutdown (empty; first call of ShutdownWeapons 0x76d640)
 // 0x7771d0
-void Func_7771d0() {}
+void ShutdownWeaponInfo() {}
 
 // 0x7771e0
 CWeaponInfo* GetWeaponInfo_7771e0(int type, char skill) {

@@ -1,5 +1,6 @@
 #pragma once
 #include "AEPedlessSpeechAudioEntity.h"
+#include "BeatInfo.h"
 #include "AEFrontendAudioEntity.h"
 #include "AEDoorAudioEntity.h"
 #include "AEScriptAudioEntity.h"
@@ -61,7 +62,7 @@ public:
     char GetBeatTrackStatus();                                                          // 0x513310
     void PlayPreloadedBeatTrack(char a);                                                // 0x513320
     void StopBeatTrack();                                                               // 0x513340
-    int* GetBeatInfo();                                                                 // 0x513350
+    tBeatInfo* GetBeatInfo();                                                                 // 0x513350
     char IsBeatInfoPresent();                                                           // 0x513370
     void PauseBeatTrack(unsigned char a);                                               // 0x513390
     char IsAmbienceTrackActive();                                                       // 0x5133a0
@@ -111,10 +112,7 @@ public:
     unsigned char m_nCurrentRadioStationId;        // +0x2 (-1 none)
     unsigned char m_nSavedRadioStationId;          // +0x3
     int m_nAudioHardwareHandle;                    // +0x4
-    int field_8;                                   // +0x8 the beat info (gta-reversed: m_BeatInfo, 0xa4 bytes; GetBeatInfo fills it)
-    char pad_c[0xa8 - 0xc];
-    int field_a8; // +0xa8 beat info present (inside m_BeatInfo)
-    char pad_ac[0x8];
+    tBeatInfo m_BeatInfo;                          // +0x8 name: Android CAudioEngine::m_BeatInfo (GetBeatInfo fills it)
     CAEFrontendAudioEntity m_frontendAudio;           // +0xb4
     CAEScriptAudioEntity m_scriptAudio;               // +0x2a0
     CAECollisionAudioEntity m_collisionAudio;         // +0x4bc

@@ -21,7 +21,7 @@ class CPS2Keyboard;
 ObjectPool<CPtrNode>* gPtrNodeSinglePool;       // 0xc0189c
 ObjectPool<CPtrNodeDouble>* gPtrNodeDoublePool; // 0xc018a0
 extern ObjectPool<CEntryInfoNode>* gEntryInfoPool_546;      // 0xc018a4
-extern ObjectPool<CColModel>* gColModelPool_c018bc;         // 0xc018bc
+extern ObjectPool<CColModel>* gColModelPool;         // 0xc018bc
 extern ObjectPool<CPointRoute>* gPointRoutePool;                   // 0xc018c8
 extern ObjectPool<CPatrolRoute>* gPatrolRoutePool;                  // 0xc018cc
 extern ObjectPool<CNodeRoute>* gNodeRoutePool;                    // 0xc018d0
@@ -40,7 +40,7 @@ void Func_566000() {
     gBuildingPool = new CBuildingPool(13500, 0);
     gObjectPool = new CCutsceneObjectPool(350, 0);
     gDummyPool = new CDummyPool(2550, 0);
-    gColModelPool_c018bc = new CColModelPool(10150, 0);
+    gColModelPool = new CColModelPool(10150, 0);
     g_taskPool = new CTaskPool(500, 0);
     g_eventPool = new CEventPool(200, 0);
     gPointRoutePool = new CPointRoutePool(64, 0);
@@ -51,7 +51,7 @@ void Func_566000() {
     gPedAttractorPool = new CPedAttractorPool(64, 0);
 }
 
-// The pools' scalar deleting destructors (compiler-generated for the deletes in ShutdownPools_567600, which
+// The pools' scalar deleting destructors (compiler-generated for the deletes in ShutDownPools, which
 // inlines them; same bytes for every pool, order assumed to be the pools' order)
 // 0x566ef0 target: ??_G?$GamePool@VCPtrNode@@@@QAEPAXI@Z
 // 0x566f50 target: ??_G?$GamePool@VCPtrNodeDouble@@@@QAEPAXI@Z
@@ -73,9 +73,10 @@ void Func_566000() {
 
 // object pool at 0xc018b4 (0x19c-byte slots; +0x13c type byte, +0x14 pointer, +0x22 model index): gObjectPool (ObjectPool.h)
 
+// name: Android CPools::CheckPoolsEmpty (called at the end of CWorld::ClearForRestart)
 // 0x567550
 // debug dump: prints every live object of type 5 that has a position, then "pools have been cleared"
-void Func_567550() {
+void CheckPoolsEmpty() {
     ObjectPool<CCutsceneObject>* pool = gObjectPool;
     int i = pool->size;
     if (i != 0) {
@@ -99,11 +100,12 @@ void Func_567550() {
     printf("pools have been cleared \n");
 }
 
+// name: Android CPools::ShutDown (same 17 deletes)
 // 0x567600
 // Deletes the 17 pools (gta-reversed: CPools::ShutDown; strings "Shutdown pool started/done"): each delete
 // inlines the pool's scalar deleting destructor (~GamePool flushes). The globals are declared as their
 // ObjectPool<T> base elsewhere; the casts give the original's static type.
-void ShutdownPools_567600() {
+void ShutDownPools() {
     printf("Shutdown pool started\n");
     delete static_cast<CPtrNodePool*>(gPtrNodeSinglePool);
     delete static_cast<CPtrNodeDoublePool*>(gPtrNodeDoublePool);
@@ -113,7 +115,7 @@ void ShutdownPools_567600() {
     delete static_cast<CBuildingPool*>(gBuildingPool);
     delete static_cast<CCutsceneObjectPool*>(gObjectPool);
     delete static_cast<CDummyPool*>(gDummyPool);
-    delete static_cast<CColModelPool*>(gColModelPool_c018bc);
+    delete static_cast<CColModelPool*>(gColModelPool);
     delete static_cast<CTaskPool*>(g_taskPool);
     delete static_cast<CEventPool*>(g_eventPool);
     delete static_cast<CPointRoutePool*>(gPointRoutePool);
@@ -224,7 +226,7 @@ void CPtrListDouble::Flush() {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_9400fc = 0.0004f; // 0x9400fc
+float gAccelConstPools = 0.0004f; // 0x9400fc
 // 0x567f90
 bool CRect::OverlapsWith(CRect* p0) {
     if (!(left > p0->right) && !(right < p0->left) && !(top > p0->bottom) && !(bottom < p0->top)) {
@@ -233,8 +235,8 @@ bool CRect::OverlapsWith(CRect* p0) {
     return false;
 }
 
-// 0x89acc0 target: ??__Eg_c018e0@@YAXXZ
-float g_c018e0 = g_9400fc * 10.0; // 0xc018e0
+// 0x89acc0 target: ??__EgAccelConstX10Pools@@YAXXZ
+float gAccelConstX10Pools = gAccelConstPools * 10.0; // 0xc018e0
 
 // 0x567c30
 void CPtrNode::UnlinkFromList(CPtrNode** head) {

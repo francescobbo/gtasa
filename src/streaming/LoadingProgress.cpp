@@ -35,7 +35,7 @@
 
 
 // ---- First-draft pair (Haiku bring-up): CAPS.DAT header read, and a wait loop on the stream flag.
-void Func_552d70();                                 // 0x552d70
+void UpdatePads();                                 // 0x552d70
 void Func_765890(int a, int b, const char* c);     // 0x765890
 void LoadingScreen(const char* title, const char* text, const char*);              // 0x54e240
 int gQuitFlag; // 0xca3dbc wait-loop done flag
@@ -63,7 +63,7 @@ void Func_7657e0(int* a, int* b, int* c, int* d) {
 void Func_765b40(int a, int b, const char* c) {
     while (gQuitFlag == 0) {
         Func_765890(a, b, c);
-        Func_552d70();
+        UpdatePads();
         CPad::GetPad(0);
         if (gNewKeyState.extended[0] != 0 && gOldKeyState.extended[0] == 0) break;
     }

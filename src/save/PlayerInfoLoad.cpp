@@ -4,14 +4,15 @@
 #include "PlayerInfo.h"
 #include "PlayerInfoSaveStructure.h"
 
-bool Func_5ecd30(void* data, int size); // 0x5ecd30 (SaveGame.cpp)
+bool LoadDataFromWorkBuffer(void* data, int size); // 0x5ecd30 (SaveGame.cpp)
 
+// name: Android CPlayerInfo::Load
 // 0x5ef770
-bool CPlayerInfo::Func_5ef770() {
+bool CPlayerInfo::Load() {
     CPlayerInfoSaveStructure s;
     int size;
-    Func_5ecd30(&size, 4);
-    Func_5ecd30(&s, 0x28);
+    LoadDataFromWorkBuffer(&size, 4);
+    LoadDataFromWorkBuffer(&s, 0x28);
     s.Extract(this);
     return true;
 }

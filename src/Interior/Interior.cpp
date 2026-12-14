@@ -70,7 +70,7 @@ static float BitsFloat(int i) {
     return u.f;
 }
 void StreamSpecialPeds(int a0);                        // 0x40cc20
-void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
+void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
 static inline void EnsureMatrix_5a74b0(CPlaceable* obj) {
     obj->AllocateMatrix();                                  // 0x560570
     obj->m_placement.UpdateMatrix((CMatrix*)obj->m_matrix); // 0x5600f0
@@ -1183,7 +1183,7 @@ void Interior_c::Init(C2dEffectInterior* p) {
     else if (k == 4) this->FurnishKitchen();
     CalcExitPts();
     if (g_interiorMan.HasInteriorHadStealDataSetup(this) == 0 && g_interiorMan.m_InteriorCount < 0x40) {
-        g_interiorMan.field_42a8[g_interiorMan.m_InteriorCount] = this->field_8;
+        g_interiorMan.m_stealInfoSetupIds[g_interiorMan.m_InteriorCount] = this->field_8;
         g_interiorMan.m_InteriorCount++;
     }
     if (m_box->m_type == 2 || m_box->m_type == 3) AddPickups();

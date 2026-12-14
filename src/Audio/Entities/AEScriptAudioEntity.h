@@ -43,13 +43,13 @@ public:
     void Service();                                                                                     // 0x4f82c0
     void ProcessMissionAudioEvent(int ev, float* pos, CEntity* entity, float vol, float speed);            // 0x4f86d0 a scripted sound event
     void ReportMissionAudioEventAtPosition(int ev, float* pos);                                         // 0x4fa4e0
-    char field_7c;                                                                                      // +0x7c (UpdateParameters flag; Reset clears +0x7c/+0x7d together)
-    char field_7d;                                                                                      // +0x7d the event 0x3fb loop is on
-    char field_7e;                                                                                    // +0x7e
+    char m_bMiniGameOneShotTriggered;                                                                                      // +0x7c (UpdateParameters flag; Reset clears +0x7c/+0x7d together); name: Android CAEScriptAudioEntity::m_bMiniGameOneShotTriggered
+    char m_bInACrane;                                                                                      // +0x7d the event 0x3fb loop is on; name: Android CAEScriptAudioEntity::m_bInACrane
+    char m_nMeshGateTriggerCount;                                                                                    // +0x7e; name: Android CAEScriptAudioEntity::m_nMeshGateTriggerCount (toggled 0/1)
     unsigned int m_LastMiniGameLoopTriggerTimeMs;                       // +0x80 (gta-reversed, by use); gTimeMs (unsigned) is stored here
-    float field_84;                              // +0x84 (volume of the crane sound; AEScriptAudioEntity.cpp)
+    float m_fCraneVolume;                              // +0x84 (volume of the crane sound; AEScriptAudioEntity.cpp); name: Android CAEScriptAudioEntity::m_fCraneVolume
     float m_CraneFrequencyScaling;                              // +0x88 (gta-reversed, by use)
-    float field_8c;                              // +0x8c (a float: the crane / mode value the script sounds set)
+    float m_fMissionSoundEnvelopePhase;                              // +0x8c (a float: the crane / mode value the script sounds set); name: Android CAEScriptAudioEntity::m_fMissionSoundEnvelopePhase (1 fade in, 2 fade out)
     CAEMissionAudioSlot m_aMissionAudioSlots[4]; // +0x90
     void* m_Crane;                             // +0x110 (gta-reversed, by use)
     CAEDoorAudioEntity m_door;                   // +0x114

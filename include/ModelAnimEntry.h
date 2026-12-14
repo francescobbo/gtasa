@@ -5,4 +5,4 @@ struct CModelAnimEntry {
     int model;      // +0x0
     char name[16];  // +0x4
 };                  // 0x14
-extern CModelAnimEntry gModelAnims_abc1c0[8]; // 0xabc1c0, model -1 free
+extern CModelAnimEntry gScriptAttachedAnimGroups[8]; // 0xabc1c0, model -1 free

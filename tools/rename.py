@@ -51,7 +51,7 @@ UNIQUE = re.compile(r"^[A-Za-z_]\w*_[0-9a-f]{3,8}$")  # address-tagged (3 digits
 BASE = os.path.join(ROOT, "build", "rename", "match_base.txt")
 
 
-def files(dirs, exts=(".cpp", ".h", ".c", ".md")):
+def files(dirs, exts=(".cpp", ".h", ".c", ".inc", ".md")):
     for top in dirs:
         top = os.path.join(ROOT, top)
         if os.path.isfile(top):

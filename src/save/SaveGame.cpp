@@ -77,15 +77,20 @@
 #include "StatDisplayEntry.h"
 #include "MenuMgr.h"
 extern char gCheatActive[0x5c]; // 0x9e0c58
-extern char g_abbe21[6]; // 0xabbe21
-extern int gScrMisc_abf01c; // 0xabf01c
-unsigned short gNumLevelZones_c2eb08; // 0xc2eb08
-extern unsigned char g_ca8971; // 0xca8971
+extern char gHideAllFrontEndMapBlips; // 0xabbe21
+extern char gRadarShowBlipOnAllLevels; // 0xabbe22
+extern char gRadarZoomValue; // 0xabbe23
+extern char gPlayerIsOffTheMap; // 0xabbe24
+extern char gRiotIntensity; // 0xabbe25
+extern char gPlayerHasMetDebbieHarry; // 0xabbe26
+extern int gOnAMissionFlag; // 0xabf01c
+unsigned short gNumLevelZones; // 0xc2eb08
+extern unsigned char gCarGenProcessCounter; // 0xca8971
 extern unsigned char gGeneratorsForced; // 0xca8970
 
 // Unit 0x5ec2c7-0x5f1820 (0x5ead60-0x5ec2c7 is libjpeg: third_party/jpeg-6b) (split from Collision/BoxOwner.cpp; start: medium objmap boundary).
 bool Func_5eccb0(void* data, int size); // 0x5eccb0
-bool Func_5ecd30(void* data, int size); // 0x5ecd30
+bool LoadDataFromWorkBuffer(void* data, int size); // 0x5ecd30
 
 // 0x5ec2f0
 void CAnimGroupSlotWrapper::Func_5ec2f0(int a0) { field_0 = a0; }
@@ -143,15 +148,16 @@ void CPlayerInfoSaveStructure::Extract(CPlayerInfo* p0) {
 
 // 0x5ef8e0
 bool Func_5ef8e0() {
-    Func_5eccb0(&g_b0d05c, 4);
-    Func_5eccb0(g_b0d068, 6720);
+    Func_5eccb0(&gNumSetPieces, 4);
+    Func_5eccb0(gSetPieces, 6720);
     return true;
 }
 
+// name: Android CSetPieces::Load (block 17)
 // 0x5ef910
-bool Func_5ef910() {
-    Func_5ecd30(&g_b0d05c, 4);
-    Func_5ecd30(g_b0d068, 6720);
+bool LoadSetPieces() {
+    LoadDataFromWorkBuffer(&gNumSetPieces, 4);
+    LoadDataFromWorkBuffer(gSetPieces, 6720);
     return true;
 }
 
@@ -199,15 +205,16 @@ extern char gSavePath[256]; // 0xca3b50
 char gSaveLastPath[264]; // 0xca2dc8
 char gSaveBlockTag[8] = "BLOCK"; // 0x94637c "BLOCK"
 
-__declspec(noinline) bool Func_5ec840(bool unused);
-__declspec(noinline) int Func_5ec960(); // 0x5ec960 (called by the original, not inlined)
+__declspec(noinline) bool CloseSaveFile(bool unused);
+__declspec(noinline) int GetCurrentVersionNumber(); // 0x5ec960 (called by the original, not inlined)
 bool Func_5ec990(bool checksum);
-__declspec(noinline) bool Func_5ecac0();
+__declspec(noinline) bool LoadWorkBuffer();
 bool Func_5eccb0(void* data, int size);
-bool Func_5ecd30(void* data, int size);
+bool LoadDataFromWorkBuffer(void* data, int size);
 
+// name: Android CGenericGameStorage::ReportError (block names)
 // 0x5ec310
-void Func_5ec310(int block, int kind) {
+void ReportSaveLoadError(int block, int kind) {
     char msg[100];
     char name[24];
     switch (block) {
@@ -282,8 +289,9 @@ bool Func_5ec7e0() {
     return true;
 }
 
+// name: Android CGenericGameStorage::CloseFile
 // 0x5ec840
-bool Func_5ec840(bool unused) {
+bool CloseSaveFile(bool unused) {
     if (gSaveBuffer) {
         delete[] gSaveBuffer;
         gSaveBuffer = 0;
@@ -308,8 +316,9 @@ void Func_5ec890(int slot) {
 }
 
 // the save version: hash of "GTASA2"
+// name: Android CGenericGameStorage::GetCurrentVersionNumber
 // 0x5ec960
-int Func_5ec960() {
+int GetCurrentVersionNumber() {
     char s[40];
     sprintf(s, "GTASA%d", 2);
     return GetUppercaseKey(s);
@@ -349,8 +358,9 @@ bool Func_5ec990(bool checksum) {
 }
 
 // reads the next work buffer
+// name: Android CGenericGameStorage::LoadWorkBuffer
 // 0x5ecac0
-bool Func_5ecac0() {
+bool LoadWorkBuffer() {
     if (gSaveFailed)
         return false;
     unsigned n;
@@ -372,7 +382,7 @@ bool Func_5ecac0() {
         return true;
     }
     gPcSave.error = 5;
-    if (!Func_5ec840(true))
+    if (!CloseSaveFile(true))
         gPcSave.error = 6;
     gSaveFailed = true;
     return false;
@@ -385,7 +395,7 @@ bool Func_5ecb70(int slot, const char* path) {
     gSaveFailed = false;
     if (!Func_5ec730((char*)path, slot))
         return false;
-    while (Func_5ecac0()) {
+    while (LoadWorkBuffer()) {
         unsigned a = 0, b = 0;
         unsigned i = 0;
         if ((int)gSaveBufferFill > 1) {
@@ -436,18 +446,19 @@ __declspec(noinline) bool Func_5eccb0(void* data, int size) {
 }
 
 // takes from the work buffer (the next one read when empty)
-// 0x5ecd30 target: ?Func_5ecd30@@YA_NPAXH@Z
-__declspec(noinline) bool Func_5ecd30(void* data, int size) {
+// name: Android CGenericGameStorage::_LoadDataFromWorkBuffer
+// 0x5ecd30 target: ?LoadDataFromWorkBuffer@@YA_NPAXH@Z
+__declspec(noinline) bool LoadDataFromWorkBuffer(void* data, int size) {
     if (gSaveFailed)
         return false;
     if (size > 0) {
         if (gSaveBufferPos + size > gSaveBufferFill) {
             int part = 0xc800 - gSaveBufferPos;
-            if (!Func_5ecd30(data, part))
+            if (!LoadDataFromWorkBuffer(data, part))
                 return false;
             size -= part;
             data = (char*)data + part;
-            if (!Func_5ecac0())
+            if (!LoadWorkBuffer())
                 return false;
         }
         memcpy(data, gSaveBuffer + gSaveBufferPos, size);
@@ -456,13 +467,13 @@ __declspec(noinline) bool Func_5ecd30(void* data, int size) {
     return true;
 }
 
-void DeleteAllRwObjects_409450(); // 0x409450
+void DeleteAllRwObjects(); // 0x409450
 // 0x5ecdb0
 bool LoadSlot(int slot) {
     char path[260];
     gPcSave.GenerateGameFilename(slot, path);
     if (Func_5ecb70(slot, path)) {
-        DeleteAllRwObjects_409450();
+        DeleteAllRwObjects();
         return true;
     }
     gPcSave.error = 7;
@@ -492,35 +503,35 @@ bool SaveStuntJumps();
 bool Func_5f16e0();
 bool Func_5efb60();
 bool Func_5effe0();
-void Func_5f0d00();
-bool Func_5ee890();
-bool Func_5f0790();
-void Func_5eeff0();
-bool Func_5eee30();
-bool Func_5ef0a0();
-bool Func_5ef200();
-bool Func_5ef3d0();
-bool Func_5f10f0();
-bool Func_5eea50();
-bool Func_5ef700();
-bool Func_5ef610();
-bool Func_5ef860();
-__declspec(noinline) bool Func_5ef910();
-bool Func_5ee520();
-bool Func_5ef990();
-bool Func_5efa20();
-bool Func_5f11d0();
-bool Func_5efac0();
-bool Func_5efb30();
-bool Func_5f1630();
-bool Func_5f12e0();
-bool Func_5efd90();
-bool Func_5effc0();
+void LoadScripts();
+bool LoadPedPool();
+bool LoadObjectPool();
+void DoScriptSetupAfterPoolsHaveLoaded();
+bool LoadGarages();
+bool LoadGameLogic();
+bool LoadPickups();
+bool LoadRestart();
+bool LoadRadar();
+bool LoadZones();
+bool LoadGangs();
+bool LoadCarGenerators();
+bool LoadStats();
+__declspec(noinline) bool LoadSetPieces();
+bool LoadStreaming();
+bool LoadPedTypes();
+bool LoadTags();
+bool LoadIplStore();
+bool LoadShopping();
+bool LoadGangWars();
+bool LoadStuntJumps();
+bool LoadEntryExits();
+bool LoadRadio();
+bool LoadUser3dMarkers();
 
-void Func_43a850();                // 0x43a850
-void Func_552d70();                // 0x552d70
+void ResetCheats();                // 0x43a850
+void UpdatePads();                // 0x552d70
 void UpdatePads_552df0();          // 0x552df0 (a wrapper of 0x552d70: the original calls the wrapper here)
-void Func_636c70();                // 0x636c70
+void DoGameSpecificStuffAfterSucessLoad();                // 0x636c70
 extern CPlayerInfo gPlayerInfos[2];    // 0xc100d0
 extern unsigned char gPlayerIndex; // 0xc100bc
 
@@ -617,8 +628,9 @@ fail:
 }
 
 // the load; *versionMismatch set (and the state restored) when the version differs
+// name: Android CGenericGameStorage::GenericLoad
 // 0x5ed1d0
-bool Func_5ed1d0(bool* versionMismatch) {
+bool GenericLoad(bool* versionMismatch) {
     CSimpleVariablesSaveStructure loaded;
     CSimpleVariablesSaveStructure current;
     char tag[8];
@@ -627,7 +639,7 @@ bool Func_5ed1d0(bool* versionMismatch) {
     int block = 0;
     gSaveFailed = false;
     gSaveChecksum = 0;
-    Func_43a850();
+    ResetCheats();
     gSaveFile = FileOpen(gSaveLoadPath, "rb");
     if (!gSaveFile) {
         gPcSave.error = 4;
@@ -641,7 +653,7 @@ bool Func_5ed1d0(bool* versionMismatch) {
         gSaveBuffer = (unsigned char*)operator_new_852ef2(0xc801);
     gSaveLoading = true;
     for (;;) {
-        if (!Func_5ecd30(tag, 5)) {
+        if (!LoadDataFromWorkBuffer(tag, 5)) {
             if (gSaveBuffer) {
                 delete[] gSaveBuffer;
                 gSaveBuffer = 0;
@@ -651,7 +663,7 @@ bool Func_5ed1d0(bool* versionMismatch) {
         }
         if (strncmp(tag, gSaveBlockTag, 5) != 0) {
             if (block > 0)
-                Func_5ec310(block - 1, 2);
+                ReportSaveLoadError(block - 1, 2);
             if (block == 1)
                 current.Extract(&version);
             goto close;
@@ -659,48 +671,48 @@ bool Func_5ed1d0(bool* versionMismatch) {
         switch (block) {
             case 0:
                 current.Construct();
-                gSaveFailed = !Func_5ecd30(&loaded, sizeof(loaded));
+                gSaveFailed = !LoadDataFromWorkBuffer(&loaded, sizeof(loaded));
                 if (gSaveFailed)
                     goto failed;
                 loaded.Extract(&version);
-                if (version != Func_5ec960()) {
+                if (version != GetCurrentVersionNumber()) {
                     current.Extract(&version);
-                    Func_5ec840(true);
+                    CloseSaveFile(true);
                     *versionMismatch = true;
                     return false;
                 }
                 break;
-            case 1: Func_5f0d00(); break;
+            case 1: LoadScripts(); break;
             case 2:
-                if (Func_5ee890() && Func_5f0790())
-                    Func_5eeff0();
+                if (LoadPedPool() && LoadObjectPool())
+                    DoScriptSetupAfterPoolsHaveLoaded();
                 break;
-            case 3: Func_5eee30(); break;
-            case 4: Func_5ef0a0(); break;
-            case 5: gPaths.Func_5ef160(); break;
-            case 6: Func_5ef200(); break;
-            case 8: Func_5ef3d0(); break;
-            case 9: Func_5f10f0(); break;
-            case 10: Func_5eea50(); break;
-            case 11: Func_5ef700(); break;
-            case 12: Func_5ef610(); break;
-            case 15: gPlayerInfos[gPlayerIndex].Func_5ef770(); break;
-            case 16: Func_5ef860(); break;
-            case 17: Func_5ef910(); break;
-            case 18: Func_5ee520(); break;
-            case 19: Func_5ef990(); break;
-            case 20: Func_5efa20(); break;
-            case 21: Func_5f11d0(); break;
-            case 22: Func_5efac0(); break;
-            case 23: Func_5efb30(); break;
-            case 24: Func_5f1630(); break;
-            case 25: Func_5f12e0(); break;
-            case 26: Func_5efd90(); break;
-            case 27: Func_5effc0(); break;
+            case 3: LoadGarages(); break;
+            case 4: LoadGameLogic(); break;
+            case 5: gPaths.Load(); break;
+            case 6: LoadPickups(); break;
+            case 8: LoadRestart(); break;
+            case 9: LoadRadar(); break;
+            case 10: LoadZones(); break;
+            case 11: LoadGangs(); break;
+            case 12: LoadCarGenerators(); break;
+            case 15: gPlayerInfos[gPlayerIndex].Load(); break;
+            case 16: LoadStats(); break;
+            case 17: LoadSetPieces(); break;
+            case 18: LoadStreaming(); break;
+            case 19: LoadPedTypes(); break;
+            case 20: LoadTags(); break;
+            case 21: LoadIplStore(); break;
+            case 22: LoadShopping(); break;
+            case 23: LoadGangWars(); break;
+            case 24: LoadStuntJumps(); break;
+            case 25: LoadEntryExits(); break;
+            case 26: LoadRadio(); break;
+            case 27: LoadUser3dMarkers(); break;
         }
         if (gSaveFailed) {
         failed:
-            Func_5ec310(block, 1);
+            ReportSaveLoadError(block, 1);
         close:
             if (gSaveBuffer) {
                 delete[] gSaveBuffer;
@@ -720,51 +732,51 @@ bool Func_5ed1d0(bool* versionMismatch) {
     }
     if (FileClose(gSaveFile))
         return false;
-    Func_636c70();
+    DoGameSpecificStuffAfterSucessLoad();
     return true;
 }
 
 char gStatsC[8]; // 0xc0bc28 (a mission pack name, or empty)
-extern unsigned char g_bffbe0;                   // 0xbffbe0
+extern unsigned char gMissionPackGame;                   // 0xbffbe0
 extern CText gText;                              // 0x949960
 void GxtStrcpy(const char* src, char* dst);      // 0x735c40: ASCII to GXT
 void GxtCopy(char* out, const char* in); // 0x6cd2e0 GXT string copy
 int GxtStrlen_735ce0(const char* s);             // 0x735ce0
-int g_bffbdc; // 0xbffbdc
-extern int g_bfd4d0;                             // 0xbfd4d0
+int gCurrLevel; // 0xbffbdc name: Android CGame::currLevel (saved after bMissionPackGame)
+extern int gMsPerGameMinute;                             // 0xbfd4d0
 extern int gClockLastTick;                             // 0xbfd4cc
 extern unsigned char gClockMonth;                // 0xbfd4c9
 extern unsigned char gClockDay;                  // 0xbfd4c8
 extern unsigned char gClockHours;                // 0xbfd4c7
 extern unsigned char gClockMinutes;              // 0xbfd4c6
 extern unsigned char gClockDayOfWeek;            // 0xbfd4c3
-unsigned char g_bfd4c2; // 0xbfd4c2
-char g_bfd4bf; // 0xbfd4bf
-char g_bfd4be; // 0xbfd4be
-unsigned char g_bfd4bd; // 0xbfd4bd
-char g_bfd4bc; // 0xbfd4bc
+unsigned char gStoredGameClockMonths; // 0xbfd4c2 name: Android CClock::ms_Stored_nGameClockMonths
+char gStoredGameClockDays; // 0xbfd4bf name: Android CClock::ms_Stored_nGameClockDays
+char gStoredGameClockHours; // 0xbfd4be name: Android CClock::ms_Stored_nGameClockHours
+unsigned char gStoredGameClockMinutes; // 0xbfd4bd name: Android CClock::ms_Stored_nGameClockMinutes
+char gClockHasBeenStored; // 0xbfd4bc name: Android CClock::bClockHasBeenStored
 extern char gCheated;                            // 0x9e0cb4
 extern float gTimeScale;                         // 0xc0fd58
 extern float gTimeStep;                           // 0xc0fd50
-extern float gTimeStep_c0fd4c;                   // 0xc0fd4c
-extern short g_d0d068;                           // 0xd0d068
+extern float gTimeStepNonClipped;                   // 0xc0fd4c
+extern short gForcedWeatherType;                           // 0xd0d068
 extern float gInterp;                            // 0xd0d05c
 extern int gWeatherCycleIndex;                   // 0xd0d060
-extern float g_d0d074;                           // 0xd0d074
-extern char g_c007a2;                            // 0xc007a2
-int g_c0d05c; // 0xc0d05c
-extern int g_c0f694;                             // 0xc0f694
-extern float g_c0d054;                           // 0xc0d054
-int g_c0d058; // 0xc0d058
-extern int gWaterFile_cbef30;                    // 0xcbef30
-char g_bffc14; // 0xbffc14
-char g_bffc15; // 0xbffc15
+extern float gRain;                           // 0xd0d074
+extern char gInvertControls;                            // 0xc007a2
+int gExtraColour; // 0xc0d05c name: Android CTimeCycle::m_ExtraColour (save-structure order)
+extern int gExtraColourOn;                             // 0xc0f694
+extern float gExtraColourInter;                           // 0xc0d054
+int gExtraColourWeatherType; // 0xc0d058 name: Android CTimeCycle::m_ExtraColourWeatherType (save-structure order)
+extern int gWaterConfiguration;                    // 0xcbef30
+char gbLARiots; // 0xbffc14 name: Android gbLARiots
+char gbLARiots_NoPoliceCars; // 0xbffc15 name: Android gbLARiots_NoPoliceCars
 extern int gMaxChaos;                            // 0x940884
-extern char gFlag_bffed9;                        // 0xbffed9
-extern char gFlag_bffeda;                        // 0xbffeda
-extern char gFlag_bffed8;                        // 0xbffed8
+extern char gGermanGame;                        // 0xbffed9
+extern char gFrenchGame;                        // 0xbffeda
+extern char gNastyGame;                        // 0xbffed8
 char gJackHelpShown_661; // 0xc98f99
-extern void (*gCheatFuncs_9142d8[0x5c])(); // 0x9142d8 the cheat functions: [91] (0x914444) is called instead of toggling
+extern void (*gCheatFunctions[0x5c])(); // 0x9142d8 the cheat functions: [91] (0x914444) is called instead of toggling
                                            // 0x9e0cb3 when set, [90] (0x914440) likewise for 0x9e0cb2
 
 // 0x5ed5f0
@@ -772,7 +784,7 @@ void CSimpleVariablesSaveStructure::Construct() {
     const char* key;
     if (gStatsC[0])
         key = gStatsC;
-    else if (g_bffbe0)
+    else if (gMissionPackGame)
         key = "MPACKID";
     else
         key = "ITBEG";
@@ -788,124 +800,124 @@ void CSimpleVariablesSaveStructure::Construct() {
     if (len > 0x16)
         GxtCopy(m_szSaveName + 0x12, gxtDots);
     m_szSaveName[0x17] = 0;
-    m_nVersionId = Func_5ec960();
-    field_68 = g_bffbe0;
-    field_6c = g_bffbdc;
-    field_70 = gCamera.field_974.pos.x;
-    field_74 = gCamera.field_974.pos.y;
-    field_78 = gCamera.field_974.pos.z;
-    field_7c = g_bfd4d0;
+    m_nVersionId = GetCurrentVersionNumber();
+    m_MissionPackGame = gMissionPackGame;
+    m_CurrLevel = gCurrLevel;
+    m_CameraPosition.x = gCamera.m_cameraMatrix.pos.x;
+    m_CameraPosition.y = gCamera.m_cameraMatrix.pos.y;
+    m_CameraPosition.z = gCamera.m_cameraMatrix.pos.z;
+    m_MillisecondsPerGameMinute = gMsPerGameMinute;
     m_nLastClockTick = gClockLastTick;
     m_nGameMonth = gClockMonth;
     m_nGameDays = gClockDay;
     m_nGameHours = gClockHours;
     m_nGameMinutes = gClockMinutes;
     m_nGameDayOfWeek = gClockDayOfWeek;
-    field_89 = g_bfd4c2;
-    field_8a = g_bfd4bf;
-    field_8b = g_bfd4be;
-    field_8c = g_bfd4bd;
-    field_8d = g_bfd4bc;
+    m_StoredGameClockMonths = gStoredGameClockMonths;
+    m_StoredGameClockDays = gStoredGameClockDays;
+    m_StoredGameClockHours = gStoredGameClockHours;
+    m_StoredGameClockMinutes = gStoredGameClockMinutes;
+    m_ClockStored = gClockHasBeenStored;
     m_nPadMode = CPad::GetPad(0)->Mode;
-    field_90 = gCheated != 0;
+    m_bHasPlayerCheated = gCheated != 0;
     m_nTimeInMilliseconds = gTimeMs;
     m_fTimeScale = gTimeScale;
-    field_9c = gTimeStep;
-    field_a0 = gTimeStep_c0fd4c;
+    m_TimeStep = gTimeStep;
+    m_TimeStepNonClipped = gTimeStepNonClipped;
     m_nFrameCounter = gFrameCounter;
-    field_a8 = gOldWeather;
-    field_aa = gNewWeather;
-    field_ac = g_d0d068;
-    field_b0 = gInterp;
-    field_b4 = gWeatherCycleIndex;
-    field_b8 = g_d0d074;
-    field_bc = gCamera.m_nCarZoom;
-    field_c0 = gCamera.field_c8;
-    field_11c = gB_93ea11;
-    field_c4 = gCurrArea;
-    field_c8 = g_c007a2 != 0;
-    field_cc = g_c0d05c;
-    field_d0 = g_c0f694 != 0;
-    field_d4 = g_c0d054;
-    field_d8 = g_c0d058;
-    field_dc = gWaterFile_cbef30;
-    field_e0 = g_bffc14;
-    field_e1 = g_bffc15;
-    field_e4 = g_940880;
-    field_e8 = gMaxChaos;
-    field_ed = gFlag_bffed9;
-    field_ec = gFlag_bffeda;
-    field_ee = gFlag_bffed8;
+    m_OldWeatherType = gOldWeather;
+    m_NewWeatherType = gNewWeather;
+    m_ForcedWeatherType = gForcedWeatherType;
+    m_InterpolationValue = gInterp;
+    m_WeatherTypeInList = gWeatherCycleIndex;
+    m_Rain = gRain;
+    m_CarZoom = gCamera.m_nCarZoom;
+    m_PedZoom = gCamera.m_nPedZoom;
+    m_bCineyCamMessageDisplayed = gbCineyCamMessageDisplayed;
+    m_CurrArea = gCurrArea;
+    m_InvertLook4Pad = gInvertControls != 0;
+    m_ExtraColour = gExtraColour;
+    m_ExtraColourOn = gExtraColourOn != 0;
+    m_ExtraColourInter = gExtraColourInter;
+    m_ExtraColourWeatherType = gExtraColourWeatherType;
+    m_WaterConfiguration = gWaterConfiguration;
+    m_bLARiots = gbLARiots;
+    m_bLARiots_NoPoliceCars = gbLARiots_NoPoliceCars;
+    m_MaximumWantedLevel = gMaximumWantedLevel;
+    m_nMaximumWantedLevel = gMaxChaos;
+    m_germanGame = gGermanGame;
+    m_frenchGame = gFrenchGame;
+    m_nastyGame = gNastyGame;
     GetLocalTime(&m_systemTime);
-    field_130 = gMenu.m_nTargetBlipIndex;
-    field_134 = gJackHelpShown_661;
-    field_135 = gCheatActive[91] != 0;
-    field_136 = gCheatActive[90] != 0;
+    m_waypoint_blip = gMenu.m_nTargetBlipIndex;
+    m_bHasDisplayedPlayerQuitEnterCarHelpText = gJackHelpShown_661;
+    m_bTaxiNitroCheat = gCheatActive[91] != 0;
+    m_bPimpCheat = gCheatActive[90] != 0;
 }
 
 // 0x5ed920
 void CSimpleVariablesSaveStructure::Extract(int* version) {
     *version = m_nVersionId;
-    g_bffbe0 = field_68;
-    g_bffbdc = field_6c;
-    gCamera.field_974.SetTranslate(field_70, field_74, field_78);
-    g_bfd4d0 = field_7c;
+    gMissionPackGame = m_MissionPackGame;
+    gCurrLevel = m_CurrLevel;
+    gCamera.m_cameraMatrix.SetTranslate(m_CameraPosition.x, m_CameraPosition.y, m_CameraPosition.z);
+    gMsPerGameMinute = m_MillisecondsPerGameMinute;
     gClockLastTick = m_nLastClockTick;
     gClockMonth = m_nGameMonth;
     gClockDay = m_nGameDays;
     gClockHours = m_nGameHours;
     gClockMinutes = m_nGameMinutes;
     gClockDayOfWeek = m_nGameDayOfWeek;
-    g_bfd4c2 = field_89;
-    g_bfd4bf = field_8a;
-    g_bfd4be = field_8b;
-    g_bfd4bd = field_8c;
-    g_bfd4bc = field_8d != 0;
+    gStoredGameClockMonths = m_StoredGameClockMonths;
+    gStoredGameClockDays = m_StoredGameClockDays;
+    gStoredGameClockHours = m_StoredGameClockHours;
+    gStoredGameClockMinutes = m_StoredGameClockMinutes;
+    gClockHasBeenStored = m_ClockStored != 0;
     CPad::GetPad(0)->Mode = m_nPadMode;
-    gCheated = field_90;
+    gCheated = m_bHasPlayerCheated;
     gTimeMs = m_nTimeInMilliseconds;
     if (m_nTimeInMilliseconds > 4140000000u) {
         gClockLastTick = 1;
         gTimeMs = 1;
     }
     gTimeScale = m_fTimeScale;
-    gTimeStep = field_9c;
-    gTimeStep_c0fd4c = field_a0;
+    gTimeStep = m_TimeStep;
+    gTimeStepNonClipped = m_TimeStepNonClipped;
     gFrameCounter = m_nFrameCounter;
-    gOldWeather = field_a8;
-    gNewWeather = field_aa;
-    g_d0d068 = field_ac;
-    gInterp = field_b0;
-    gWeatherCycleIndex = field_b4;
-    g_d0d074 = field_b8;
-    gCamera.m_nCarZoom = field_bc;
-    gCamera.field_c8 = field_c0;
-    gB_93ea11 = field_11c;
-    gCurrArea = field_c4;
-    g_c007a2 = field_c8;
-    g_c0d05c = field_cc;
-    g_c0f694 = field_d0;
-    g_c0d054 = field_d4;
-    g_c0d058 = field_d8;
-    gWaterFile_cbef30 = field_dc;
-    g_bffc14 = field_e0;
-    g_bffc15 = field_e1;
-    g_940880 = field_e4;
-    gMaxChaos = field_e8;
-    gFlag_bffed9 = field_ed;
-    gFlag_bffeda = field_ec;
-    gFlag_bffed8 = field_ee;
-    gMenu.m_nTargetBlipIndex = field_130;
-    gJackHelpShown_661 = field_134;
-    if (field_135) {
-        if (gCheatFuncs_9142d8[91])
-            gCheatFuncs_9142d8[91]();
+    gOldWeather = m_OldWeatherType;
+    gNewWeather = m_NewWeatherType;
+    gForcedWeatherType = m_ForcedWeatherType;
+    gInterp = m_InterpolationValue;
+    gWeatherCycleIndex = m_WeatherTypeInList;
+    gRain = m_Rain;
+    gCamera.m_nCarZoom = m_CarZoom;
+    gCamera.m_nPedZoom = m_PedZoom;
+    gbCineyCamMessageDisplayed = m_bCineyCamMessageDisplayed;
+    gCurrArea = m_CurrArea;
+    gInvertControls = m_InvertLook4Pad;
+    gExtraColour = m_ExtraColour;
+    gExtraColourOn = m_ExtraColourOn;
+    gExtraColourInter = m_ExtraColourInter;
+    gExtraColourWeatherType = m_ExtraColourWeatherType;
+    gWaterConfiguration = m_WaterConfiguration;
+    gbLARiots = m_bLARiots;
+    gbLARiots_NoPoliceCars = m_bLARiots_NoPoliceCars;
+    gMaximumWantedLevel = m_MaximumWantedLevel;
+    gMaxChaos = m_nMaximumWantedLevel;
+    gGermanGame = m_germanGame;
+    gFrenchGame = m_frenchGame;
+    gNastyGame = m_nastyGame;
+    gMenu.m_nTargetBlipIndex = m_waypoint_blip;
+    gJackHelpShown_661 = m_bHasDisplayedPlayerQuitEnterCarHelpText;
+    if (m_bTaxiNitroCheat) {
+        if (gCheatFunctions[91])
+            gCheatFunctions[91]();
         else
             gCheatActive[91] = !gCheatActive[91];
     }
-    if (field_136) {
-        if (gCheatFuncs_9142d8[90]) {
-            gCheatFuncs_9142d8[90]();
+    if (m_bPimpCheat) {
+        if (gCheatFunctions[90]) {
+            gCheatFunctions[90]();
             return;
         }
         gCheatActive[90] = !gCheatActive[90];
@@ -1019,7 +1031,7 @@ void CPlayerPedDataSaveStructure::Extract(CPlayerData* d) {
     d->field_20 = field_80;
 }
 
-extern int g_9e2604; // 0x9e2604
+extern int gGangWarsState; // 0x9e2604
 extern unsigned g_9e2600; // 0x9e2600 (unsigned: the timer is unsigned in GangWars.cpp)
 extern unsigned char* g_9e262c;                                                            // 0x9e262c a zone info (0x11 bytes each at 0xc2eff8) or 0
 extern CZone* gGangZone;                                                                    // 0x9e2628 a navigation zone (0x20 bytes each at 0xc309a0) or 0
@@ -1028,8 +1040,8 @@ extern int gGangIndex; // 0x9e2624
 extern int g_9e25f0; // 0x9e25f0
 extern int gGangWaveBase; // 0x9e25f8
 extern unsigned gGangZoneLastSeen; // 0x9e25f4 (unsigned, as in GangWars.cpp)
-extern int g_9e25ec; // 0x9e25ec
-extern float g_9e25e8;                                                                     // 0x9e25e8
+extern int gGangWarsState2; // 0x9e25ec
+extern float gGangWarsTimeTillNextAttack;                                                                     // 0x9e25e8
 extern CVector gAttackPos_9e2654;                                                          // 0x9e2654 the gang war attack target (x, y, z)
 extern int g_9e25e4;                                                                     // 0x9e25e4
 extern int gGangBlip;                                                                       // 0x9e2638
@@ -1038,12 +1050,12 @@ extern float g_9e2620;                                                          
 
 // 0x5ee100
 void CGangWarsSaveStructure::Construct() {
-    field_0 = g_9e2630;
-    State = g_9e2604;
+    field_0 = gGangWarsActive;
+    State = gGangWarsState;
     field_8 = g_9e2600;
     field_c = -1;
     if (g_9e262c) {
-        for (int i = 0; i < (int)g_c2eff0; i++) {
+        for (int i = 0; i < (int)gTotalNumberOfZoneInfos; i++) {
             if (g_9e262c == (unsigned char*)((unsigned char(*)[0x11])&gZoneInfos)[i]) {
                 field_c = i;
                 break;
@@ -1052,8 +1064,8 @@ void CGangWarsSaveStructure::Construct() {
     }
     field_10 = -1;
     if (gGangZone) {
-        for (int i = 0; i < (int)g_c30934; i++) {
-            if (gGangZone == &gNavigZones_c309a0[i]) {
+        for (int i = 0; i < (int)gTotalNumberOfNavigationZones; i++) {
+            if (gGangZone == &gNavigationZoneArray[i]) {
                 field_10 = i;
                 break;
             }
@@ -1064,8 +1076,8 @@ void CGangWarsSaveStructure::Construct() {
     field_20[1] = g_9e25f0;
     field_20[2] = gGangWaveBase;
     field_20[3] = gGangZoneLastSeen;
-    field_20[4] = g_9e25ec;
-    field_34 = g_9e25e8;
+    field_20[4] = gGangWarsState2;
+    field_34 = gGangWarsTimeTillNextAttack;
     PointOfAttack = gAttackPos_9e2654;
     field_44 = g_9e25e4;
     RadarBlip = gGangBlip;
@@ -1076,18 +1088,18 @@ void CGangWarsSaveStructure::Construct() {
 
 // 0x5ee220
 void CGangWarsSaveStructure::Extract() {
-    g_9e2630 = field_0;
-    g_9e2604 = State;
+    gGangWarsActive = field_0;
+    gGangWarsState = State;
     g_9e2600 = field_8;
     g_9e262c = field_c == -1 ? 0 : (unsigned char*)((unsigned char(*)[0x11])&gZoneInfos)[field_c];
-    gGangZone = field_10 == -1 ? 0 : &gNavigZones_c309a0[field_10];
+    gGangZone = field_10 == -1 ? 0 : &gNavigationZoneArray[field_10];
     gOffensiveStartPos = StartCoors;
     gGangIndex = field_20[0];
     g_9e25f0 = field_20[1];
     gGangWaveBase = field_20[2];
     gGangZoneLastSeen = field_20[3];
-    g_9e25ec = field_20[4];
-    g_9e25e8 = field_34;
+    gGangWarsState2 = field_20[4];
+    gGangWarsTimeTillNextAttack = field_34;
     gAttackPos_9e2654 = PointOfAttack;
     g_9e25e4 = field_44;
     gGangBlip = RadarBlip;
@@ -1110,8 +1122,8 @@ bool CObject::Func_5ee310() {
 bool CObject::Func_5ee350() {
     CObjectSaveStructure s;
     int size;
-    Func_5ecd30(&size, 4);
-    Func_5ecd30(&s, sizeof(s));
+    LoadDataFromWorkBuffer(&size, 4);
+    LoadDataFromWorkBuffer(&s, sizeof(s));
     s.Extract(this);
     return true;
 }
@@ -1129,8 +1141,8 @@ CVehicleSaveStructure::~CVehicleSaveStructure() {}
 bool CVehicle::Load() {
     CVehicleSaveStructure s;
     int size;
-    Func_5ecd30(&size, 4);
-    Func_5ecd30(&s, sizeof(s)); // file32: CVehicleSaveStructure_File32
+    LoadDataFromWorkBuffer(&size, 4);
+    LoadDataFromWorkBuffer(&s, sizeof(s)); // file32: CVehicleSaveStructure_File32
     s.Extract(this);
     return true;
 }
@@ -1138,7 +1150,7 @@ bool CVehicle::Load() {
 // 0x5ee450
 bool CAutomobile::Load() {
     CVehicle::Load();
-    Func_5ecd30(&m_damageManager, 0x18);
+    LoadDataFromWorkBuffer(&m_damageManager, 0x18);
     return true;
 }
 
@@ -1155,11 +1167,12 @@ bool Func_5ee4d0() {
     return true;
 }
 
+// name: Android CStreaming::Load (block 18)
 // 0x5ee520
-bool Func_5ee520() {
+bool LoadStreaming() {
     for (int i = 0; i < 26316; i++) {
         unsigned char f;
-        Func_5ecd30(&f, 1);
+        LoadDataFromWorkBuffer(&f, 1);
         if (gStreamingInfo[i].loadState == 1 && f != 0xff && f != 0xfe) {
             f &= 0xfe;
             gStreamingInfo[i].flags |= f;
@@ -1169,7 +1182,7 @@ bool Func_5ee520() {
 }
 
 void RequestModel_408b00(int id, int flags);    // 0x408b00
-void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
+void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
 void UpdateCarCount(CVehicle* vehicle, char remove); // 0x4257d0
 void WorldAdd(CEntity* e);                      // 0x57c410
 void WorldRemove(CEntity* e);                   // 0x57c480
@@ -1178,13 +1191,13 @@ void WorldRemove(CEntity* e);                   // 0x57c480
 // 0x5ee570
 bool Func_5ee570() {
     int count;
-    Func_5ecd30(&count, 4);
+    LoadDataFromWorkBuffer(&count, 4);
     for (int i = 0; i < count; i++) {
         int handle, model;
-        Func_5ecd30(&handle, 4);
-        Func_5ecd30(&model, 4);
+        LoadDataFromWorkBuffer(&handle, 4);
+        LoadDataFromWorkBuffer(&model, 4);
         RequestModel_408b00(model, 8);
-        LoadAllRequestedModels_40fc00(false);
+        LoadAllRequestedModels(false);
         void* m;
         CVehicle* v;
         switch (((CVehicleModelInfo*)gModelInfos[model])->m_nVehicleType) {
@@ -1230,16 +1243,17 @@ bool Func_5ee570() {
 }
 
 // the player peds of the save
+// name: Android CPools::LoadPedPool
 // 0x5ee890
-bool Func_5ee890() {
+bool LoadPedPool() {
     int count;
     CPlayerPed* p = 0;
-    Func_5ecd30(&count, 4);
+    LoadDataFromWorkBuffer(&count, 4);
     for (int i = 0; i < count; i++) {
         int handle, model, type;
-        Func_5ecd30(&handle, 4);
-        Func_5ecd30(&model, 4);
-        Func_5ecd30(&type, 4);
+        LoadDataFromWorkBuffer(&handle, 4);
+        LoadDataFromWorkBuffer(&model, 4);
+        LoadDataFromWorkBuffer(&type, 4);
         if (type == 0) {
             p = new (handle) CPlayerPed(0, 0);
             p->m_nWeaponAccuracy = 100;
@@ -1251,41 +1265,42 @@ bool Func_5ee890() {
     return true;
 }
 
-extern int g_c3099c;                  // 0xc3099c
+extern int gZonesCurrLevel;                  // 0xc3099c
 void Func_586200();                   // 0x586200
 
 // 0x5ee970
 bool Func_5ee970() {
-    Func_5eccb0(&g_c3099c, 4);
-    Func_5eccb0(&g_c30934, 2);
-    Func_5eccb0(&g_c2eff0, 2);
-    Func_5eccb0(&gNumLevelZones_c2eb08, 2);
-    for (unsigned short i = 0; i < g_c30934; i++)
-        Func_5eccb0(&gNavigZones_c309a0[i], 0x20);
-    for (unsigned short i = 0; i < g_c2eff0; i++)
+    Func_5eccb0(&gZonesCurrLevel, 4);
+    Func_5eccb0(&gTotalNumberOfNavigationZones, 2);
+    Func_5eccb0(&gTotalNumberOfZoneInfos, 2);
+    Func_5eccb0(&gNumLevelZones, 2);
+    for (unsigned short i = 0; i < gTotalNumberOfNavigationZones; i++)
+        Func_5eccb0(&gNavigationZoneArray[i], 0x20);
+    for (unsigned short i = 0; i < gTotalNumberOfZoneInfos; i++)
         Func_5eccb0(((unsigned char(*)[0x11])&gZoneInfos)[i], 0x11);
-    for (unsigned short i = 0; i < gNumLevelZones_c2eb08; i++)
-        Func_5eccb0(((char(*)[0x20])&gMapZones_c2eb10)[i], 0x20);
-    Func_5eccb0(g_c30938_586, 100);
-    Func_5eccb0(&g_c2eff4, 4);
+    for (unsigned short i = 0; i < gNumLevelZones; i++)
+        Func_5eccb0(((char(*)[0x20])&gMapZoneArray)[i], 0x20);
+    Func_5eccb0(gZonesVisited, 100);
+    Func_5eccb0(&gZonesRevealed, 4);
     return true;
 }
 
+// name: Android CTheZones::Load (block 10)
 // 0x5eea50
-bool Func_5eea50() {
+bool LoadZones() {
     Func_586200();
-    Func_5ecd30(&g_c3099c, 4);
-    Func_5ecd30(&g_c30934, 2);
-    Func_5ecd30(&g_c2eff0, 2);
-    Func_5ecd30(&gNumLevelZones_c2eb08, 2);
-    for (unsigned short i = 0; i < g_c30934; i++)
-        Func_5ecd30(&gNavigZones_c309a0[i], 0x20);
-    for (unsigned short i = 0; i < g_c2eff0; i++)
-        Func_5ecd30(((unsigned char(*)[0x11])&gZoneInfos)[i], 0x11);
-    for (unsigned short i = 0; i < gNumLevelZones_c2eb08; i++)
-        Func_5ecd30(((char(*)[0x20])&gMapZones_c2eb10)[i], 0x20);
-    Func_5ecd30(g_c30938_586, 100);
-    Func_5ecd30(&g_c2eff4, 4);
+    LoadDataFromWorkBuffer(&gZonesCurrLevel, 4);
+    LoadDataFromWorkBuffer(&gTotalNumberOfNavigationZones, 2);
+    LoadDataFromWorkBuffer(&gTotalNumberOfZoneInfos, 2);
+    LoadDataFromWorkBuffer(&gNumLevelZones, 2);
+    for (unsigned short i = 0; i < gTotalNumberOfNavigationZones; i++)
+        LoadDataFromWorkBuffer(&gNavigationZoneArray[i], 0x20);
+    for (unsigned short i = 0; i < gTotalNumberOfZoneInfos; i++)
+        LoadDataFromWorkBuffer(((unsigned char(*)[0x11])&gZoneInfos)[i], 0x11);
+    for (unsigned short i = 0; i < gNumLevelZones; i++)
+        LoadDataFromWorkBuffer(((char(*)[0x20])&gMapZoneArray)[i], 0x20);
+    LoadDataFromWorkBuffer(gZonesVisited, 100);
+    LoadDataFromWorkBuffer(&gZonesRevealed, 4);
     return true;
 }
 
@@ -1342,35 +1357,35 @@ void CSaveGarage::Func_5eebe0(CGarage* g) {
 
 void Func_44d3c0();                                  // 0x44d3c0
 extern char gNoBombCharge;                           // 0x9e3a77
-extern char gNoResprayCharge_9e3a76; // 0x9e3a76
-extern char g_9e3a75;                                // 0x9e3a75
-extern int g_9e3a94_44a; // 0x9e3a94
-extern int g_9e3a90_44a; // 0x9e3a90
-extern int g_9e3a8c_44a; // 0x9e3a8c
-extern int g_9e3a7c_44a[4]; // 0x9e3a7c
+extern char gRespraysAreFree; // 0x9e3a76
+extern char gNoResprays;                                // 0x9e3a75
+extern int gCarsCollected; // 0x9e3a94
+extern int gBankVansCollected; // 0x9e3a90
+extern int gPoliceCarsCollected; // 0x9e3a8c
+extern int gCarTypesCollected[4]; // 0x9e3a7c
 extern CStoredCar gStoredCars[20][4];                // 0x9e2668 (4 records of 0x40 per garage type; 20 types: StoredCarsIndex_44b9c0 returns 0..19)
 extern unsigned int gGarageMsgEnd; // 0x9e3aac
 extern unsigned int gGarageMsgStart; // 0x9e3ab0
-extern char g_9e3a74;                                // 0x9e3a74
+extern char gCamShouldBeOutside;                                // 0x9e3a74
 
 // 0x5eec90
 bool Func_5eec90() {
     Func_44d3c0();
-    Func_5eccb0(&gNumGarages_9e3ab4, 4);
+    Func_5eccb0(&gNumGarages, 4);
     Func_5eccb0(&gNoBombCharge, 1);
-    Func_5eccb0(&gNoResprayCharge_9e3a76, 1);
-    Func_5eccb0(&g_9e3a75, 1);
-    Func_5eccb0(&g_9e3a94_44a, 4);
-    Func_5eccb0(&g_9e3a90_44a, 4);
-    Func_5eccb0(&g_9e3a8c_44a, 4);
+    Func_5eccb0(&gRespraysAreFree, 1);
+    Func_5eccb0(&gNoResprays, 1);
+    Func_5eccb0(&gCarsCollected, 4);
+    Func_5eccb0(&gBankVansCollected, 4);
+    Func_5eccb0(&gPoliceCarsCollected, 4);
     for (int i = 0; i < 4; i++)
-        Func_5eccb0(&g_9e3a7c_44a[i], 4);
-    Func_5eccb0(&g_9e3a70_44a, 4);
+        Func_5eccb0(&gCarTypesCollected[i], 4);
+    Func_5eccb0(&gGarageLastTimeHelpMessage, 4);
     for (int j = 0; j < 4; j++) {
         for (int i = 0; i < 20; i++)
             Func_5eccb0(&gStoredCars[i][j], 0x40);
     }
-    for (unsigned i = 0; i < gNumGarages_9e3ab4; i++) {
+    for (unsigned i = 0; i < gNumGarages; i++) {
         CSaveGarage s;
         s.Func_5eeb40(&gGarages[i]);
         Func_5eccb0(&s, sizeof(s));
@@ -1378,74 +1393,77 @@ bool Func_5eec90() {
     return true;
 }
 
+// name: Android CGarages::Load (block 3)
 // 0x5eee30
-bool Func_5eee30() {
+bool LoadGarages() {
     Func_44d3c0();
-    Func_5ecd30(&gNumGarages_9e3ab4, 4);
-    Func_5ecd30(&gNoBombCharge, 1);
-    Func_5ecd30(&gNoResprayCharge_9e3a76, 1);
-    Func_5ecd30(&g_9e3a75, 1);
-    Func_5ecd30(&g_9e3a94_44a, 4);
-    Func_5ecd30(&g_9e3a90_44a, 4);
-    Func_5ecd30(&g_9e3a8c_44a, 4);
+    LoadDataFromWorkBuffer(&gNumGarages, 4);
+    LoadDataFromWorkBuffer(&gNoBombCharge, 1);
+    LoadDataFromWorkBuffer(&gRespraysAreFree, 1);
+    LoadDataFromWorkBuffer(&gNoResprays, 1);
+    LoadDataFromWorkBuffer(&gCarsCollected, 4);
+    LoadDataFromWorkBuffer(&gBankVansCollected, 4);
+    LoadDataFromWorkBuffer(&gPoliceCarsCollected, 4);
     for (int i = 0; i < 4; i++)
-        Func_5ecd30(&g_9e3a7c_44a[i], 4);
-    Func_5ecd30(&g_9e3a70_44a, 4);
+        LoadDataFromWorkBuffer(&gCarTypesCollected[i], 4);
+    LoadDataFromWorkBuffer(&gGarageLastTimeHelpMessage, 4);
     for (int j = 0; j < 4; j++) {
         for (int i = 0; i < 20; i++)
-            Func_5ecd30(&gStoredCars[i][j], 0x40);
+            LoadDataFromWorkBuffer(&gStoredCars[i][j], 0x40);
     }
-    for (unsigned i = 0; i < gNumGarages_9e3ab4; i++) {
+    for (unsigned i = 0; i < gNumGarages; i++) {
         CSaveGarage s;
-        Func_5ecd30(&s, sizeof(s));
+        LoadDataFromWorkBuffer(&s, sizeof(s));
         s.Func_5eebe0(&gGarages[i]);
     }
     gGarageMsgEnd = 0;
     gGarageMsgStart = 0;
-    g_9e3a74 = 0;
+    gCamShouldBeOutside = 0;
     return true;
 }
 
 void SetObjectLod(int a, int b); // 0x476250
 
+// name: Android CTheScripts::DoScriptSetupAfterPoolsHaveLoaded
 // 0x5eeff0
-void Func_5eeff0() {
+void DoScriptSetupAfterPoolsHaveLoaded() {
     for (unsigned i = 0; i < 10; i++) {
         if (ScriptConnectLodsObjects[i].a != -1 && ScriptConnectLodsObjects[i].b != -1)
             SetObjectLod(ScriptConnectLodsObjects[i].a, ScriptConnectLodsObjects[i].b);
     }
 }
 
-extern int g_9e230c; // 0x9e230c restart count
+extern int gNumAfterDeathStartPoints; // 0x9e230c restart count
 char gByte = 1; // 0x9146a0 wasted costs money
-char gByte_9146a1 = 1; // 0x9146a1 busted costs money
-extern int g_9e2310[16]; // 0x9e2310
-CVector g_9e2380[17]; // 0x9e2380 17 entries: next referenced 0x9e244c = next global, gap 204 bytes = 17 CVectors (g_9e2310[16] is the parallel table, unproven)
+char gPenaltyForArrestApplies = 1; // 0x9146a1 busted costs money name: Android CGameLogic::bPenaltyForArrestApplies
+extern int gAfterDeathStartPointOrientations[16]; // 0x9e2310
+CVector gAfterDeathStartPoints[17]; // 0x9e2380 name: Android CGameLogic::AfterDeathStartPoints[16] (Save/Load block); 17 entries: next referenced 0x9e244c = next global, gap 204 bytes = 17 CVectors (gAfterDeathStartPointOrientations[16] is the parallel table, unproven)
 
 // 0x5ef020
 bool Func_5ef020() {
-    Func_5eccb0(&g_9e230c, 4);
+    Func_5eccb0(&gNumAfterDeathStartPoints, 4);
     Func_5eccb0(&gByte, 1);
-    Func_5eccb0(&gByte_9146a1, 1);
-    Func_5eccb0(&g_9e2307, 1);
-    Func_5eccb0(&g_9e2360, 4);
-    for (int i = 0; i < g_9e230c; i++) {
-        Func_5eccb0(&g_9e2380[i], 0xc);
-        Func_5eccb0(&g_9e2310[i], 4);
+    Func_5eccb0(&gPenaltyForArrestApplies, 1);
+    Func_5eccb0(&gGameLogicGameState, 1);
+    Func_5eccb0(&gTimeOfLastEvent, 4);
+    for (int i = 0; i < gNumAfterDeathStartPoints; i++) {
+        Func_5eccb0(&gAfterDeathStartPoints[i], 0xc);
+        Func_5eccb0(&gAfterDeathStartPointOrientations[i], 4);
     }
     return true;
 }
 
+// name: Android CGameLogic::Load (block 4)
 // 0x5ef0a0
-bool Func_5ef0a0() {
-    Func_5ecd30(&g_9e230c, 4);
-    Func_5ecd30(&gByte, 1);
-    Func_5ecd30(&gByte_9146a1, 1);
-    Func_5ecd30(&g_9e2307, 1);
-    Func_5ecd30(&g_9e2360, 4);
-    for (int i = 0; i < g_9e230c; i++) {
-        Func_5ecd30(&g_9e2380[i], 0xc);
-        Func_5ecd30(&g_9e2310[i], 4);
+bool LoadGameLogic() {
+    LoadDataFromWorkBuffer(&gNumAfterDeathStartPoints, 4);
+    LoadDataFromWorkBuffer(&gByte, 1);
+    LoadDataFromWorkBuffer(&gPenaltyForArrestApplies, 1);
+    LoadDataFromWorkBuffer(&gGameLogicGameState, 1);
+    LoadDataFromWorkBuffer(&gTimeOfLastEvent, 4);
+    for (int i = 0; i < gNumAfterDeathStartPoints; i++) {
+        LoadDataFromWorkBuffer(&gAfterDeathStartPoints[i], 0xc);
+        LoadDataFromWorkBuffer(&gAfterDeathStartPointOrientations[i], 4);
     }
     return true;
 }
@@ -1458,15 +1476,16 @@ bool CPathFind::Func_5ef120() {
     return true;
 }
 
+// name: Android CPathFind::Load (block 5)
 // 0x5ef160
-bool CPathFind::Func_5ef160() {
-    Func_5ecd30(&m_nNumNodeSwitches, 4);
+bool CPathFind::Load() {
+    LoadDataFromWorkBuffer(&m_nNumNodeSwitches, 4);
     for (int i = 0; i < m_nNumNodeSwitches; i++)
-        Func_5ecd30(&m_aNodeSwitches[i], 0x1c);
+        LoadDataFromWorkBuffer(&m_aNodeSwitches[i], 0x1c);
     return true;
 }
 
-extern char g_914870_458;                     // 0x914870
+extern char gPickupDisplayHelpMessage;                     // 0x914870
 extern int ms_PickUpsCollected[20];                  // 0x9f0040
 
 // 0x5ef1a0
@@ -1474,7 +1493,7 @@ bool Func_5ef1a0() {
     for (int i = 0; i < 620; i++)
         Func_5eccb0(&gPickups[i], sizeof(CPickup)); // file32: CPickup_File32
     Func_5eccb0(&ms_CollectedPickUpIndex, 2);
-    Func_5eccb0(&g_914870_458, 1);
+    Func_5eccb0(&gPickupDisplayHelpMessage, 1);
     int* q = ms_PickUpsCollected;
     int n = 20;
     do {
@@ -1483,116 +1502,118 @@ bool Func_5ef1a0() {
     return true;
 }
 
+// name: Android CPickups::Load (block 6)
 // 0x5ef200
-bool Func_5ef200() {
+bool LoadPickups() {
     for (int i = 0; i < 620; i++) {
-        Func_5ecd30(&gPickups[i], sizeof(CPickup)); // file32: CPickup_File32
+        LoadDataFromWorkBuffer(&gPickups[i], sizeof(CPickup)); // file32: CPickup_File32
         if (gPickups[i].m_nPickupType && gPickups[i].m_pObject) {
             gPickups[i].m_pObject = 0;
             gPickups[i].m_nFlags &= ~8;
         }
     }
     ms_NumMessages = 0;
-    Func_5ecd30(&ms_CollectedPickUpIndex, 2);
-    Func_5ecd30(&g_914870_458, 1);
+    LoadDataFromWorkBuffer(&ms_CollectedPickUpIndex, 2);
+    LoadDataFromWorkBuffer(&gPickupDisplayHelpMessage, 1);
     int* q = ms_PickUpsCollected;
     int n = 20;
     do {
-        Func_5ecd30(q++, 4);
+        LoadDataFromWorkBuffer(q++, 4);
     } while (--n);
     return true;
 }
 
-extern unsigned short gNumListA_abac14;              // 0xabac14
+extern unsigned short gNumHospitalRestarts;              // 0xabac14
 extern CVector gListAPos[10];                 // 0xabacb8
 extern float gListARadius[10];                   // 0xabac90
 extern int gListAValue[10]; // 0xabac68
 extern CVector gListBPos[10];                 // 0xabad30
 extern float gListBRadius[10];                   // 0xabac40
 extern int gListBValue[10]; // 0xabac18
-extern char g_ababfb; // 0xababfb
-extern char g_ababfa; // 0xababfa
-extern char g_ababf9; // 0xababf9
-extern CVector g_abada8; // 0xabada8
+extern char gOverrideRestart; // 0xababfb
+extern char gFadeInAfterNextDeath; // 0xababfa
+extern char gFadeInAfterNextArrest; // 0xababf9
+extern CVector gOverrideRestartPosition; // 0xabada8
 extern CVector gPos; // 0xabadb4
-extern CVector gPos_abadc0; // 0xabadc0
+extern CVector gExtraPoliceStationRestartCoors; // 0xabadc0
 extern float gFloat; // 0xabac08
-extern float gFloat_abac04; // 0xabac04
-extern float gFloat_abac00; // 0xabac00
-extern float g_ababfc; // 0xababfc
-void Func_464ef0();                          // 0x464ef0
+extern float gExtraHospitalRestartHeading; // 0xabac04
+extern float gExtraPoliceStationRestartRadius; // 0xabac00
+extern float gExtraPoliceStationRestartHeading; // 0xababfc
+void InitRestart();                          // 0x464ef0
 
 // 0x5ef280
 bool Func_5ef280() {
-    Func_5eccb0(&gNumListA_abac14, 2);
-    for (unsigned short i = 0; i < gNumListA_abac14; i++) {
+    Func_5eccb0(&gNumHospitalRestarts, 2);
+    for (unsigned short i = 0; i < gNumHospitalRestarts; i++) {
         Func_5eccb0(&gListAPos[i], 0xc);
         Func_5eccb0(&gListARadius[i], 4);
         Func_5eccb0(&gListAValue[i], 4);
     }
-    Func_5eccb0(&gNumListB_abac10, 2);
-    for (unsigned short i = 0; i < gNumListB_abac10; i++) {
+    Func_5eccb0(&gNumPoliceRestarts, 2);
+    for (unsigned short i = 0; i < gNumPoliceRestarts; i++) {
         Func_5eccb0(&gListBPos[i], 0xc);
         Func_5eccb0(&gListBRadius[i], 4);
         Func_5eccb0(&gListBValue[i], 4);
     }
-    Func_5eccb0(&g_ababfb, 1);
-    Func_5eccb0(&g_abada8, 0xc);
-    Func_5eccb0(&g_ababfa, 1);
-    Func_5eccb0(&g_ababf9, 1);
+    Func_5eccb0(&gOverrideRestart, 1);
+    Func_5eccb0(&gOverrideRestartPosition, 0xc);
+    Func_5eccb0(&gFadeInAfterNextDeath, 1);
+    Func_5eccb0(&gFadeInAfterNextArrest, 1);
     Func_5eccb0(&gPos, 0xc);
     Func_5eccb0(&gFloat, 4);
-    Func_5eccb0(&gFloat_abac04, 4);
-    Func_5eccb0(&gPos_abadc0, 0xc);
-    Func_5eccb0(&gFloat_abac00, 4);
-    Func_5eccb0(&g_ababfc, 4);
+    Func_5eccb0(&gExtraHospitalRestartHeading, 4);
+    Func_5eccb0(&gExtraPoliceStationRestartCoors, 0xc);
+    Func_5eccb0(&gExtraPoliceStationRestartRadius, 4);
+    Func_5eccb0(&gExtraPoliceStationRestartHeading, 4);
     return true;
 }
 
+// name: Android CRestart::Load (block 8)
 // 0x5ef3d0
-bool Func_5ef3d0() {
-    Func_464ef0();
-    Func_5ecd30(&gNumListA_abac14, 2);
-    for (unsigned short i = 0; i < gNumListA_abac14; i++) {
-        Func_5ecd30(&gListAPos[i], 0xc);
-        Func_5ecd30(&gListARadius[i], 4);
-        Func_5ecd30(&gListAValue[i], 4);
+bool LoadRestart() {
+    InitRestart();
+    LoadDataFromWorkBuffer(&gNumHospitalRestarts, 2);
+    for (unsigned short i = 0; i < gNumHospitalRestarts; i++) {
+        LoadDataFromWorkBuffer(&gListAPos[i], 0xc);
+        LoadDataFromWorkBuffer(&gListARadius[i], 4);
+        LoadDataFromWorkBuffer(&gListAValue[i], 4);
     }
-    Func_5ecd30(&gNumListB_abac10, 2);
-    for (unsigned short i = 0; i < gNumListB_abac10; i++) {
-        Func_5ecd30(&gListBPos[i], 0xc);
-        Func_5ecd30(&gListBRadius[i], 4);
-        Func_5ecd30(&gListBValue[i], 4);
+    LoadDataFromWorkBuffer(&gNumPoliceRestarts, 2);
+    for (unsigned short i = 0; i < gNumPoliceRestarts; i++) {
+        LoadDataFromWorkBuffer(&gListBPos[i], 0xc);
+        LoadDataFromWorkBuffer(&gListBRadius[i], 4);
+        LoadDataFromWorkBuffer(&gListBValue[i], 4);
     }
-    Func_5ecd30(&g_ababfb, 1);
-    Func_5ecd30(&g_abada8, 0xc);
-    Func_5ecd30(&g_ababfa, 1);
-    Func_5ecd30(&g_ababf9, 1);
-    Func_5ecd30(&gPos, 0xc);
-    Func_5ecd30(&gFloat, 4);
-    Func_5ecd30(&gFloat_abac04, 4);
-    Func_5ecd30(&gPos_abadc0, 0xc);
-    Func_5ecd30(&gFloat_abac00, 4);
-    Func_5ecd30(&g_ababfc, 4);
+    LoadDataFromWorkBuffer(&gOverrideRestart, 1);
+    LoadDataFromWorkBuffer(&gOverrideRestartPosition, 0xc);
+    LoadDataFromWorkBuffer(&gFadeInAfterNextDeath, 1);
+    LoadDataFromWorkBuffer(&gFadeInAfterNextArrest, 1);
+    LoadDataFromWorkBuffer(&gPos, 0xc);
+    LoadDataFromWorkBuffer(&gFloat, 4);
+    LoadDataFromWorkBuffer(&gExtraHospitalRestartHeading, 4);
+    LoadDataFromWorkBuffer(&gExtraPoliceStationRestartCoors, 0xc);
+    LoadDataFromWorkBuffer(&gExtraPoliceStationRestartRadius, 4);
+    LoadDataFromWorkBuffer(&gExtraPoliceStationRestartHeading, 4);
     return true;
 }
 
 extern int gNumCarGenerators;             // 0xca8974
-void Func_6f45e0();                     // 0x6f45e0
+void InitCarGenerators();                     // 0x6f45e0
 
 // 0x5ef520
 bool Func_5ef520() {
     int count = 0;
     for (int i = 0; i < 500; i++) {
-        if (gCarGenerators[i].m_nIplId == 0 && gCarGenerators[i].field_1d != 0)
+        if (gCarGenerators[i].m_nIplId == 0 && gCarGenerators[i].m_used != 0)
             count++;
     }
     Func_5eccb0(&count, 4);
-    Func_5eccb0(&g_ca8971, 1);
+    Func_5eccb0(&gCarGenProcessCounter, 1);
     Func_5eccb0(&gGeneratorsForced, 1);
     unsigned short i = 0;
     do {
-        if (gCarGenerators[i].m_nIplId == 0 && gCarGenerators[i].field_1d != 0) {
+        if (gCarGenerators[i].m_nIplId == 0 && gCarGenerators[i].m_used != 0) {
             Func_5eccb0(&i, 2);
             Func_5eccb0(&gCarGenerators[i], 0x20);
         }
@@ -1607,23 +1628,24 @@ bool Func_5ef520() {
     return true;
 }
 
+// name: Android CTheCarGenerators::Load (block 12)
 // 0x5ef610
-bool Func_5ef610() {
-    Func_6f45e0();
-    Func_5ecd30(&gNumCarGenerators, 4);
-    Func_5ecd30(&g_ca8971, 1);
-    Func_5ecd30(&gGeneratorsForced, 1);
+bool LoadCarGenerators() {
+    InitCarGenerators();
+    LoadDataFromWorkBuffer(&gNumCarGenerators, 4);
+    LoadDataFromWorkBuffer(&gCarGenProcessCounter, 1);
+    LoadDataFromWorkBuffer(&gGeneratorsForced, 1);
     for (unsigned short i = 0; (int)i < gNumCarGenerators; i++) {
         unsigned short index;
-        Func_5ecd30(&index, 2);
+        LoadDataFromWorkBuffer(&index, 2);
         if (index < 500)
-            Func_5ecd30(&gCarGenerators[index], 0x20);
+            LoadDataFromWorkBuffer(&gCarGenerators[index], 0x20);
     }
-    Func_5ecd30(&gSpecialPlateHandler.m_nCount, 4);
+    LoadDataFromWorkBuffer(&gSpecialPlateHandler.m_nCount, 4);
     char* plate = (char*)gSpecialPlateHandler.m_plateTextEntries;
     int n = 15;
     do {
-        Func_5ecd30(plate, 0x10);
+        LoadDataFromWorkBuffer(plate, 0x10);
         plate += 0x10;
     } while (--n);
     return true;
@@ -1640,12 +1662,13 @@ bool Func_5ef6d0() {
     return true;
 }
 
+// name: Android CGangs::Load (block 11)
 // 0x5ef700
-bool Func_5ef700() {
+bool LoadGangs() {
     char* g = (char*)gGangs;
     int n = 10;
     do {
-        Func_5ecd30(g, 0x10);
+        LoadDataFromWorkBuffer(g, 0x10);
         g += 0x10;
     } while (--n);
     return true;
@@ -1665,25 +1688,25 @@ float Func_56f540(unsigned short stat);           // 0x56f540
 void IncrementStat_572cd0(unsigned short stat, float v); // 0x572cd0
 void SetStatValue(unsigned short stat, float v);  // 0x570900
 bool Func_56f5c0();                               // 0x56f5c0
-extern float g_c0c5a8[0x52];                      // 0xc0c5a8 (float stats, 0x148 bytes)
-extern int gIntStats_c0c228[0xdf];                        // 0xc0c228 (int stats, 0x37c bytes)
+extern float gStatTypesFloat[0x52];                      // 0xc0c5a8 (float stats, 0x148 bytes)
+extern int gStatTypesInt[0xdf];                        // 0xc0c228 (int stats, 0x37c bytes)
 int gStatsB[32]; // 0xc0c0b8 (0x80 bytes)
 extern int gRadioStats[14];                          // 0xc0c080 (0x38 bytes)
-extern int g_c0bef0[100];                         // 0xc0bef0 (400 bytes)
-extern CStatDisplayEntry gStatMessages_c0b428[0x80]; // 0xc0b428 (the shown byte of each is saved)
+extern int gTimesMissionAttempted[100];                         // 0xc0bef0 (400 bytes)
+extern CStatDisplayEntry gStatMessages[0x80]; // 0xc0b428 (the shown byte of each is saved)
 
 // 0x5ef7b0
 bool Func_5ef7b0() {
     IncrementStat_572cd0(0xb1, Func_56f540(0xb0));
     SetStatValue(0xb0, 0.0f);
-    Func_5eccb0(g_c0c5a8, 0x148);
-    Func_5eccb0(gIntStats_c0c228, 0x37c);
+    Func_5eccb0(gStatTypesFloat, 0x148);
+    Func_5eccb0(gStatTypesInt, 0x37c);
     Func_5eccb0(gStatsB, 0x80);
     Func_5eccb0(gStatsC, 8);
     Func_56f5c0();
     Func_5eccb0(gRadioStats, 0x38);
-    Func_5eccb0(g_c0bef0, 400);
-    char* s = (char*)&gStatMessages_c0b428[0].shown;
+    Func_5eccb0(gTimesMissionAttempted, 400);
+    char* s = (char*)&gStatMessages[0].shown;
     int n = 0x80;
     do {
         Func_5eccb0(s, 1);
@@ -1692,18 +1715,19 @@ bool Func_5ef7b0() {
     return true;
 }
 
+// name: Android CStats::Load (block 16)
 // 0x5ef860
-bool Func_5ef860() {
-    Func_5ecd30(g_c0c5a8, 0x148);
-    Func_5ecd30(gIntStats_c0c228, 0x37c);
-    Func_5ecd30(gStatsB, 0x80);
-    Func_5ecd30(gStatsC, 8);
-    Func_5ecd30(gRadioStats, 0x38);
-    Func_5ecd30(g_c0bef0, 400);
-    char* s = (char*)&gStatMessages_c0b428[0].shown;
+bool LoadStats() {
+    LoadDataFromWorkBuffer(gStatTypesFloat, 0x148);
+    LoadDataFromWorkBuffer(gStatTypesInt, 0x37c);
+    LoadDataFromWorkBuffer(gStatsB, 0x80);
+    LoadDataFromWorkBuffer(gStatsC, 8);
+    LoadDataFromWorkBuffer(gRadioStats, 0x38);
+    LoadDataFromWorkBuffer(gTimesMissionAttempted, 400);
+    char* s = (char*)&gStatMessages[0].shown;
     int n = 0x80;
     do {
-        Func_5ecd30(s, 1);
+        LoadDataFromWorkBuffer(s, 1);
         s += sizeof(CStatDisplayEntry);
     } while (--n);
     return true;
@@ -1714,20 +1738,21 @@ bool Func_5ef860() {
 bool Func_5ef940() {
     for (unsigned t = 0; t < 32; t++) {
         for (unsigned how = 0; how < 5; how++) {
-            unsigned bits = gPedRelations_c98f80[t].GetAcquaintances(how);
+            unsigned bits = gPedTypes[t].GetAcquaintances(how);
             Func_5eccb0(&bits, 4);
         }
     }
     return true;
 }
 
+// name: Android CPedType::Load (block 19)
 // 0x5ef990
-bool Func_5ef990() {
+bool LoadPedTypes() {
     for (unsigned t = 0; t < 32; t++) {
         for (unsigned how = 0; how < 5; how++) {
             unsigned bits;
-            Func_5ecd30(&bits, 4);
-            gPedRelations_c98f80[t].SetAcquaintances(how, bits);
+            LoadDataFromWorkBuffer(&bits, 4);
+            gPedTypes[t].SetAcquaintances(how, bits);
         }
     }
     return true;
@@ -1741,44 +1766,47 @@ bool Func_5ef9e0() {
     return true;
 }
 
+// name: Android CTagManager::Load (block 20)
 // 0x5efa20
-bool Func_5efa20() {
+bool LoadTags() {
     Func_5eccb0(&gPreRenderCount, 4); // sic: written, not read
     for (unsigned i = 0; i < gPreRenderCount; i++)
-        Func_5ecd30(&gTagDesc[i].Alpha, 1);
+        LoadDataFromWorkBuffer(&gTagDesc[i].Alpha, 1);
     return true;
 }
 
-extern int g_b0fe98[20][2];               // 0xb0fe98
-extern int gNumShopPrices_b11b58;         // 0xb11b58
-extern char gShopItemFlags_b0eae8[0x230]; // 0xb0eae8
+extern int gPriceModifiers[20][2];               // 0xb0fe98
+extern int gNumBuyableItems;         // 0xb11b58
+extern char gHasBought[0x230]; // 0xb0eae8
 
 // 0x5efa60
 bool Func_5efa60() {
-    Func_5eccb0(&g_b12018_4a2, 4);
-    for (unsigned i = 0; i < g_b12018_4a2; i++)
-        Func_5eccb0(g_b0fe98[i], 8);
-    Func_5eccb0(&gNumShopPrices_b11b58, 4);
-    Func_5eccb0(gShopItemFlags_b0eae8, gNumShopPrices_b11b58);
+    Func_5eccb0(&gNumPriceModifiers, 4);
+    for (unsigned i = 0; i < gNumPriceModifiers; i++)
+        Func_5eccb0(gPriceModifiers[i], 8);
+    Func_5eccb0(&gNumBuyableItems, 4);
+    Func_5eccb0(gHasBought, gNumBuyableItems);
     return true;
 }
 
+// name: Android CShopping::Load (block 22)
 // 0x5efac0
-bool Func_5efac0() {
-    Func_5ecd30(&g_b12018_4a2, 4);
-    for (unsigned i = 0; i < g_b12018_4a2; i++)
-        Func_5ecd30(g_b0fe98[i], 8);
-    Func_5ecd30(&gNumShopPrices_b11b58, 4);
-    Func_5ecd30(gShopItemFlags_b0eae8, gNumShopPrices_b11b58);
+bool LoadShopping() {
+    LoadDataFromWorkBuffer(&gNumPriceModifiers, 4);
+    for (unsigned i = 0; i < gNumPriceModifiers; i++)
+        LoadDataFromWorkBuffer(gPriceModifiers[i], 8);
+    LoadDataFromWorkBuffer(&gNumBuyableItems, 4);
+    LoadDataFromWorkBuffer(gHasBought, gNumBuyableItems);
     return true;
 }
 
+// name: Android CGangWars::Load (block 23)
 // 0x5efb30
-bool Func_5efb30() {
+bool LoadGangWars() {
     CGangWarsSaveStructure s;
     int size;
-    Func_5ecd30(&size, 4);
-    Func_5ecd30(&s, sizeof(s));
+    LoadDataFromWorkBuffer(&size, 4);
+    LoadDataFromWorkBuffer(&s, sizeof(s));
     s.Extract();
     return true;
 }
@@ -1827,54 +1855,56 @@ bool Func_5efb60() {
     return true;
 }
 
+// name: Android CAERadioTrackManager::Load (block 26)
 // 0x5efd90
-bool Func_5efd90() {
+bool LoadRadio() {
     for (int s = 0; s < 14; s++) {
         for (int i = 0; i < 0x14; i++)
-            Func_5ecd30(&gRadioMusicTrackHistory[s][i], 1);
+            LoadDataFromWorkBuffer(&gRadioMusicTrackHistory[s][i], 1);
         for (int i = 0; i < 8; i++)
-            Func_5ecd30(&gRadioIdentTrackHistory[s][i], 4);
+            LoadDataFromWorkBuffer(&gRadioIdentTrackHistory[s][i], 4);
         for (int i = 0; i < 40; i++)
-            Func_5ecd30(&gRadioAdvertTrackHistory[s][i], 4);
+            LoadDataFromWorkBuffer(&gRadioAdvertTrackHistory[s][i], 4);
         for (int i = 0; i < 15; i++)
-            Func_5ecd30(&gRadioDJBanterTrackHistory[s][i], 4);
+            LoadDataFromWorkBuffer(&gRadioDJBanterTrackHistory[s][i], 4);
     }
-    Func_5ecd30(&gRadioStatistics.CitiesPassed, 1);
-    Func_5ecd30(&gRadioStatistics.MissionStats[21], 1);
-    Func_5ecd30(&gRadioStatistics.MissionStats[20], 1);
-    Func_5ecd30(&gRadioStatistics.MissionStats[19], 1);
-    Func_5ecd30(&gRadioStatistics.MissionStats[18], 1);
-    Func_5ecd30(&gRadioStatistics.MissionStats[17], 1);
-    Func_5ecd30(&gRadioStatistics.MissionStats[16], 1);
-    Func_5ecd30(&gRadioStatistics.MissionStats[15], 1);
-    Func_5ecd30(&gRadioStatistics.MissionStats[14], 1);
-    Func_5ecd30(&gRadioStatistics.MissionStats[13], 1);
-    Func_5ecd30(&gRadioStatistics.MissionStats[12], 1);
-    Func_5ecd30(&gRadioStatistics.MissionStats[11], 1);
-    Func_5ecd30(&gRadioStatistics.MissionStats[10], 1);
-    Func_5ecd30(&gRadioStatistics.MissionStats[9], 1);
-    Func_5ecd30(&gRadioStatistics.MissionStats[8], 1);
-    Func_5ecd30(&gRadioStatistics.MissionStats[7], 1);
-    Func_5ecd30(&gRadioStatistics.MissionStats[6], 1);
-    Func_5ecd30(&gRadioStatistics.MissionStats[5], 1);
-    Func_5ecd30(&gRadioStatistics.MissionStats[4], 1);
-    Func_5ecd30(&gRadioStatistics.MissionStats[3], 1);
-    Func_5ecd30(&gRadioStatistics.MissionStats[2], 1);
-    Func_5ecd30(&gRadioStatistics.MissionStats[1], 1);
-    Func_5ecd30(&gRadioStatistics.MissionStats[0], 1);
-    Func_5ecd30(&gRadioStatistics.LastGameClockDays, 1);
-    Func_5ecd30(&gRadioStatistics.LastGameClockHours, 1);
-    Func_5ecd30(&gRadioStatistics.TimeoutHours, 1);
-    Func_5ecd30(&gRadioStatistics.SpecialDJBanterPending, 1);
-    Func_5ecd30(&gRadioStatistics.SpecialDJBanterIndex, 1);
+    LoadDataFromWorkBuffer(&gRadioStatistics.CitiesPassed, 1);
+    LoadDataFromWorkBuffer(&gRadioStatistics.MissionStats[21], 1);
+    LoadDataFromWorkBuffer(&gRadioStatistics.MissionStats[20], 1);
+    LoadDataFromWorkBuffer(&gRadioStatistics.MissionStats[19], 1);
+    LoadDataFromWorkBuffer(&gRadioStatistics.MissionStats[18], 1);
+    LoadDataFromWorkBuffer(&gRadioStatistics.MissionStats[17], 1);
+    LoadDataFromWorkBuffer(&gRadioStatistics.MissionStats[16], 1);
+    LoadDataFromWorkBuffer(&gRadioStatistics.MissionStats[15], 1);
+    LoadDataFromWorkBuffer(&gRadioStatistics.MissionStats[14], 1);
+    LoadDataFromWorkBuffer(&gRadioStatistics.MissionStats[13], 1);
+    LoadDataFromWorkBuffer(&gRadioStatistics.MissionStats[12], 1);
+    LoadDataFromWorkBuffer(&gRadioStatistics.MissionStats[11], 1);
+    LoadDataFromWorkBuffer(&gRadioStatistics.MissionStats[10], 1);
+    LoadDataFromWorkBuffer(&gRadioStatistics.MissionStats[9], 1);
+    LoadDataFromWorkBuffer(&gRadioStatistics.MissionStats[8], 1);
+    LoadDataFromWorkBuffer(&gRadioStatistics.MissionStats[7], 1);
+    LoadDataFromWorkBuffer(&gRadioStatistics.MissionStats[6], 1);
+    LoadDataFromWorkBuffer(&gRadioStatistics.MissionStats[5], 1);
+    LoadDataFromWorkBuffer(&gRadioStatistics.MissionStats[4], 1);
+    LoadDataFromWorkBuffer(&gRadioStatistics.MissionStats[3], 1);
+    LoadDataFromWorkBuffer(&gRadioStatistics.MissionStats[2], 1);
+    LoadDataFromWorkBuffer(&gRadioStatistics.MissionStats[1], 1);
+    LoadDataFromWorkBuffer(&gRadioStatistics.MissionStats[0], 1);
+    LoadDataFromWorkBuffer(&gRadioStatistics.LastGameClockDays, 1);
+    LoadDataFromWorkBuffer(&gRadioStatistics.LastGameClockHours, 1);
+    LoadDataFromWorkBuffer(&gRadioStatistics.TimeoutHours, 1);
+    LoadDataFromWorkBuffer(&gRadioStatistics.SpecialDJBanterPending, 1);
+    LoadDataFromWorkBuffer(&gRadioStatistics.SpecialDJBanterIndex, 1);
     return true;
 }
 
 
+// name: Android C3dMarkers::LoadUser3dMarkers (block 27)
 // 0x5effc0
-bool Func_5effc0() {
+bool LoadUser3dMarkers() {
     for (int i = 0; i < 5; i++)
-        Func_5ecd30(&gUser3dMarkers[i], 0x1c);
+        LoadDataFromWorkBuffer(&gUser3dMarkers[i], 0x1c);
     return true;
 }
 
@@ -1948,12 +1978,12 @@ void CPedSaveStructure::Extract(CPed* ped) {
             CWeaponInfo* info = GetWeaponInfo_7771e0(w->type, 1);
             if (info->model != -1) {
                 RequestModel_408b00(info->model, 8);
-                LoadAllRequestedModels_40fc00(false);
+                LoadAllRequestedModels(false);
             }
             info = GetWeaponInfo_7771e0(w->type, 1);
             if (info->model2 != -1) {
                 RequestModel_408b00(info->model2, 8);
-                LoadAllRequestedModels_40fc00(false);
+                LoadAllRequestedModels(false);
             }
             ped->GiveWeapon(w->type, w->total, 0);
             ped->m_weapons[i].inClip = w->inClip;
@@ -1976,8 +2006,8 @@ void CPedSaveStructure::Extract(CPed* ped) {
 bool CPed::Vfunc25() {
     CPedSaveStructure s;
     int size;
-    Func_5ecd30(&size, 4);
-    Func_5ecd30(&s, sizeof(s)); // file32: CPedSaveStructure_File32
+    LoadDataFromWorkBuffer(&size, 4);
+    LoadDataFromWorkBuffer(&s, sizeof(s)); // file32: CPedSaveStructure_File32
     s.Extract(this);
     return true;
 }
@@ -1987,8 +2017,8 @@ bool CPlayerPed::Vfunc25() {
     CPlayerPedDataSaveStructure s;
     int size;
     CPed::Vfunc25();
-    Func_5ecd30(&size, 4);
-    Func_5ecd30(&s, sizeof(s));
+    LoadDataFromWorkBuffer(&size, 4);
+    LoadDataFromWorkBuffer(&s, sizeof(s));
     s.Extract((CPlayerData*)m_playerData);
     return true;
 }
@@ -2084,14 +2114,15 @@ bool Func_5f06a0() {
     return true;
 }
 
+// name: Android CPools::LoadObjectPool
 // 0x5f0790
-bool Func_5f0790() {
+bool LoadObjectPool() {
     int count = 0;
-    Func_5ecd30(&count, 4);
+    LoadDataFromWorkBuffer(&count, 4);
     for (int i = 0; i < count; i++) {
         int handle, model;
-        Func_5ecd30(&handle, 4);
-        Func_5ecd30(&model, 4);
+        LoadDataFromWorkBuffer(&handle, 4);
+        LoadDataFromWorkBuffer(&model, 4);
         int slot = handle >> 8;
         if (!gObjectPool->flags[slot].free && &gObjectPool->objects[slot])
             Func_632470(gObjectPool->flags[slot].free ? 0 : (CEntity*)&gObjectPool->objects[slot]);
@@ -2132,15 +2163,15 @@ bool Func_5f0880() {
     return true;
 }
 
-extern unsigned g_abf018; // 0xabf018 unsigned: jb/jbe compares at 0x4f0568-0x4f0598
+extern unsigned gLastMissionPassedTime; // 0xabf018 unsigned: jb/jbe compares at 0x4f0568-0x4f0598
 CEntity* gObjects[20]; // 0xabc350 invisible entities
-extern int gListB_abc260[0x14];                                        // 0xabc260
-char g_abbe2b; // 0xabbe2b
-int gMainScriptSize_abbe40; // 0xabbe40
-int gLargestMission_abbe3c; // 0xabbe3c
-short gNumMissions_abbe38; // 0xabbe38
+extern int gVehicleModelsBlockedByScript[0x14];                                        // 0xabc260
+char gUsingAMultiScriptFile; // 0xabbe2b name: Android CTheScripts::bUsingAMultiScriptFile
+int gMainScriptSize; // 0xabbe40 name: Android CTheScripts::MainScriptSize
+int gLargestMissionScriptSize; // 0xabbe3c name: Android CTheScripts::LargestMissionScriptSize
+short gNumberOfMissionScripts; // 0xabbe38 name: Android CTheScripts::NumberOfMissionScripts
 extern short gNumExclusive;                                            // 0xabbe34
-int gLargestExclusive_abbe30; // 0xabbe30
+int gLargestNumberOfMissionScriptLocalVariables; // 0xabbe30 name: Android CTheScripts::LargestNumberOfMissionScriptLocalVariables (5th of the zeroes in CTheScripts::Init)
 extern CRunningScript* gActiveScripts;                                 // 0xb02d98
 int GetRunningScriptIndex(CRunningScript* script);                     // 0x469da0
 CRunningScript* StartNewScriptAtIndex_469d10(char* ip, unsigned short index); // 0x469d10
@@ -2164,21 +2195,21 @@ void Func_5f0980() {
     Func_5eccb0(gScriptSpace + off, rest);
     for (int i = 0; i < 70; i++)
         Func_5eccb0(&gBrains.m_aScriptForBrains[i], 0x14);
-    Func_5eccb0(&gScrMisc_abf01c, 4);
-    Func_5eccb0(&g_abf018, 4);
+    Func_5eccb0(&gOnAMissionFlag, 4);
+    Func_5eccb0(&gLastMissionPassedTime, 4);
     for (int i = 0; i < 25; i++) {
         int type, index;
-        if (gScrJ_abc3a0[i].m_pBuilding == 0) {
+        if (gBuildingSwapArray[i].m_pBuilding == 0) {
             type = 0;
             index = 0;
         } else {
             type = 2;
-            index = (CBuilding*)gScrJ_abc3a0[i].m_pBuilding - gBuildingPool->objects + 1;
+            index = (CBuilding*)gBuildingSwapArray[i].m_pBuilding - gBuildingPool->objects + 1;
         }
         Func_5eccb0(&type, 4);
         Func_5eccb0(&index, 4);
-        Func_5eccb0(&gScrJ_abc3a0[i].m_nNewModelIndex, 4);
-        Func_5eccb0(&gScrJ_abc3a0[i].m_nOldModelIndex, 4);
+        Func_5eccb0(&gBuildingSwapArray[i].m_nNewModelIndex, 4);
+        Func_5eccb0(&gBuildingSwapArray[i].m_nOldModelIndex, 4);
     }
     for (int i = 0; i < 20; i++) {
         int type, index;
@@ -2206,18 +2237,18 @@ void Func_5f0980() {
         Func_5eccb0(&index, 4);
     }
     for (int i = 0; i < 0x14; i++)
-        Func_5eccb0(&gListB_abc260[i], 4);
+        Func_5eccb0(&gVehicleModelsBlockedByScript[i], 4);
     for (int i = 0; i < 10; i++)
         Func_5eccb0(&ScriptConnectLodsObjects[i], 8);
     for (int i = 0; i < 8; i++)
-        Func_5eccb0(&gModelAnims_abc1c0[i], 0x14);
-    Func_5eccb0(&g_abbe2b, 1);
-    Func_5eccb0(&g_abbe21[5], 1);
-    Func_5eccb0(&gMainScriptSize_abbe40, 4);
-    Func_5eccb0(&gLargestMission_abbe3c, 4);
-    Func_5eccb0(&gNumMissions_abbe38, 2);
+        Func_5eccb0(&gScriptAttachedAnimGroups[i], 0x14);
+    Func_5eccb0(&gUsingAMultiScriptFile, 1);
+    Func_5eccb0(&gPlayerHasMetDebbieHarry, 1);
+    Func_5eccb0(&gMainScriptSize, 4);
+    Func_5eccb0(&gLargestMissionScriptSize, 4);
+    Func_5eccb0(&gNumberOfMissionScripts, 2);
     Func_5eccb0(&gNumExclusive, 2);
-    Func_5eccb0(&gLargestExclusive_abbe30, 4);
+    Func_5eccb0(&gLargestNumberOfMissionScriptLocalVariables, 4);
     int count = 0;
     for (CRunningScript* s = gActiveScripts; s; s = s->next) {
         if (!s->external && s->brainType == 0xff)
@@ -2242,54 +2273,55 @@ void Func_5f0980() {
     }
 }
 
+// name: Android CTheScripts::Load (block 1)
 // 0x5f0d00
-void Func_5f0d00() {
+void LoadScripts() {
     InitScripts();
     int size;
-    Func_5ecd30(&size, 4);
+    LoadDataFromWorkBuffer(&size, 4);
     int off = 0;
     if (size > 0xc800) {
         int n = (unsigned)(size - 0xc801) / 0xc800 + 1;
         size -= n * 0xc800;
         do {
-            Func_5ecd30(gScriptSpace + off, 0xc800);
+            LoadDataFromWorkBuffer(gScriptSpace + off, 0xc800);
             off += 0xc800;
         } while (--n);
     }
-    Func_5ecd30(gScriptSpace + off, size);
+    LoadDataFromWorkBuffer(gScriptSpace + off, size);
     for (int i = 0; i < 70; i++)
-        Func_5ecd30(&gBrains.m_aScriptForBrains[i], 0x14);
-    Func_5ecd30(&gScrMisc_abf01c, 4);
-    Func_5ecd30(&g_abf018, 4);
+        LoadDataFromWorkBuffer(&gBrains.m_aScriptForBrains[i], 0x14);
+    LoadDataFromWorkBuffer(&gOnAMissionFlag, 4);
+    LoadDataFromWorkBuffer(&gLastMissionPassedTime, 4);
     for (int i = 0; i < 25; i++) {
         int type, index;
-        Func_5ecd30(&type, 4);
-        Func_5ecd30(&index, 4);
-        Func_5ecd30(&gScrJ_abc3a0[i].m_nNewModelIndex, 4);
-        Func_5ecd30(&gScrJ_abc3a0[i].m_nOldModelIndex, 4);
+        LoadDataFromWorkBuffer(&type, 4);
+        LoadDataFromWorkBuffer(&index, 4);
+        LoadDataFromWorkBuffer(&gBuildingSwapArray[i].m_nNewModelIndex, 4);
+        LoadDataFromWorkBuffer(&gBuildingSwapArray[i].m_nOldModelIndex, 4);
         switch (type) {
             case 0:
-                gScrJ_abc3a0[i].m_pBuilding = 0;
+                gBuildingSwapArray[i].m_pBuilding = 0;
                 break;
             case 1:
                 index--;
                 break;
             case 2:
                 index--;
-                gScrJ_abc3a0[i].m_pBuilding = gBuildingPool->flags[index].free ? 0 : &gBuildingPool->objects[index];
+                gBuildingSwapArray[i].m_pBuilding = gBuildingPool->flags[index].free ? 0 : &gBuildingPool->objects[index];
                 break;
         }
-        CEntity* b = gScrJ_abc3a0[i].m_pBuilding;
+        CEntity* b = gBuildingSwapArray[i].m_pBuilding;
         if (b) {
             WorldRemove(b);
-            b->ReplaceModelIndex((short)gScrJ_abc3a0[i].m_nNewModelIndex);
+            b->ReplaceModelIndex((short)gBuildingSwapArray[i].m_nNewModelIndex);
             WorldAdd(b);
         }
     }
     for (int i = 0; i < 20; i++) {
         int type, index;
-        Func_5ecd30(&type, 4);
-        Func_5ecd30(&index, 4);
+        LoadDataFromWorkBuffer(&type, 4);
+        LoadDataFromWorkBuffer(&index, 4);
         switch (type) {
             case 0:
                 gObjects[i] = 0;
@@ -2316,41 +2348,41 @@ void Func_5f0d00() {
         }
     }
     for (int i = 0; i < 0x14; i++)
-        Func_5ecd30(&gListB_abc260[i], 4);
+        LoadDataFromWorkBuffer(&gVehicleModelsBlockedByScript[i], 4);
     for (int i = 0; i < 10; i++)
-        Func_5ecd30(&ScriptConnectLodsObjects[i], 8);
+        LoadDataFromWorkBuffer(&ScriptConnectLodsObjects[i], 8);
     for (int i = 0; i < 8; i++) {
-        Func_5ecd30(&gModelAnims_abc1c0[i], 0x14);
-        if (gModelAnims_abc1c0[i].model != -1)
-            SetModelAnimFile(gModelAnims_abc1c0[i].model, gModelAnims_abc1c0[i].name);
+        LoadDataFromWorkBuffer(&gScriptAttachedAnimGroups[i], 0x14);
+        if (gScriptAttachedAnimGroups[i].model != -1)
+            SetModelAnimFile(gScriptAttachedAnimGroups[i].model, gScriptAttachedAnimGroups[i].name);
     }
-    Func_5ecd30(&g_abbe2b, 1);
-    Func_5ecd30(&g_abbe21[5], 1);
+    LoadDataFromWorkBuffer(&gUsingAMultiScriptFile, 1);
+    LoadDataFromWorkBuffer(&gPlayerHasMetDebbieHarry, 1);
     int skip;
     short skip2;
-    Func_5ecd30(&skip, 4);
-    Func_5ecd30(&skip, 4);
-    Func_5ecd30(&skip2, 2);
-    Func_5ecd30(&skip2, 2);
-    Func_5ecd30(&skip, 4);
+    LoadDataFromWorkBuffer(&skip, 4);
+    LoadDataFromWorkBuffer(&skip, 4);
+    LoadDataFromWorkBuffer(&skip2, 2);
+    LoadDataFromWorkBuffer(&skip2, 2);
+    LoadDataFromWorkBuffer(&skip, 4);
     int count = 0;
     for (CRunningScript* s = gActiveScripts; s; s = s->next)
         count++;
-    Func_5ecd30(&count, 4);
+    LoadDataFromWorkBuffer(&count, 4);
     for (int n = 0; n < count; n++) {
         unsigned short index;
-        Func_5ecd30(&index, 2);
+        LoadDataFromWorkBuffer(&index, 2);
         CRunningScript* s = StartNewScriptAtIndex_469d10(0, index);
         CRunningScript* next = s->next;
         CRunningScript* prev = s->prev;
-        Func_5ecd30(s, 0xe0); // file32: CRunningScript_File32
+        LoadDataFromWorkBuffer(s, 0xe0); // file32: CRunningScript_File32
         s->next = next;
         s->prev = prev;
         int off2;
-        Func_5ecd30(&off2, 4);
+        LoadDataFromWorkBuffer(&off2, 4);
         s->ip = gScriptSpace + off2;
         for (int i = 0; i < 8; i++) {
-            Func_5ecd30(&off2, 4);
+            LoadDataFromWorkBuffer(&off2, 4);
             s->stack[i] = off2 ? gScriptSpace + off2 : 0;
         }
     }
@@ -2358,13 +2390,14 @@ void Func_5f0d00() {
 
 void InitRadar();                      // 0x5a5800
 
+// name: Android CRadar::Load (block 9)
 // 0x5f10f0
-bool Func_5f10f0() {
+bool LoadRadar() {
     InitRadar();
-    CEntryExit** p = &gBlips_c36858[0].m_entryExit;
+    CEntryExit** p = &gRadarTraces[0].m_entryExit;
     int n = 175;
     do {
-        Func_5ecd30((char*)p - 0x20, sizeof(tRadarTrace)); // file32: tRadarTrace_File32
+        LoadDataFromWorkBuffer((char*)p - 0x20, sizeof(tRadarTrace)); // file32: tRadarTrace_File32
         if (*p) {
             intptr_t index = (intptr_t)(*p) - 1;
             *p = gEntryExits->flags[index].free ? 0 : &gEntryExits->objects[index];
@@ -2393,14 +2426,15 @@ bool Func_5f1150() {
     return true;
 }
 
+// name: Android CIplStore::Load (block 21)
 // 0x5f11d0
-bool Func_5f11d0() {
+bool LoadIplStore() {
     int count;
-    Func_5ecd30(&count, 4);
+    LoadDataFromWorkBuffer(&count, 4);
     for (unsigned i = 1; i < 0x100; i++) {
         CIplDef* d = gIplPool->flags[i].free ? 0 : &gIplPool->objects[i];
         char on;
-        Func_5ecd30(&on, 1);
+        LoadDataFromWorkBuffer(&on, 1);
         if (d) {
             if (on)
                 RequestIplAndIgnore(i);
@@ -2427,28 +2461,29 @@ bool SaveStuntJumps() {
     for (int i = 0; i < 0x100; i++) {
         // two tests of the flag byte (its sign here, the free bit in GetAt) that MSVC merges: the byte goes to al
         // (mov al; test al,al; js) and the slot address to eax without a null test
-        if ((signed char)gPool_b120b8->GetFlagsByte(i) >= 0)
-            Func_5eccb0(gPool_b120b8->GetAt(i), 0x44);
+        if ((signed char)gStuntJumpPool->GetFlagsByte(i) >= 0)
+            Func_5eccb0(gStuntJumpPool->GetAt(i), 0x44);
     }
     return true;
 }
 
-extern CEntryExit* gEntryExitStack_9e2200[4]; // 0x9e2200
+extern CEntryExit* gEntryExitStack[4]; // 0x9e2200
 
+// name: Android CEntryExitManager::Load (block 25)
 // 0x5f12e0
-bool Func_5f12e0() {
+bool LoadEntryExits() {
     short index;
-    Func_5ecd30(&g_9e22a0, 4);
-    for (int i = 0; i < g_9e22a0; i++) {
-        Func_5ecd30(&index, 2);
-        gEntryExitStack_9e2200[i] = gEntryExits->flags[index].free ? 0 : &gEntryExits->objects[index];
+    LoadDataFromWorkBuffer(&gEntryExitStackPosn, 4);
+    for (int i = 0; i < gEntryExitStackPosn; i++) {
+        LoadDataFromWorkBuffer(&index, 2);
+        gEntryExitStack[i] = gEntryExits->flags[index].free ? 0 : &gEntryExits->objects[index];
     }
-    Func_5ecd30(&index, 2);
+    LoadDataFromWorkBuffer(&index, 2);
     while (index != -1) {
         CEntryExit* e = gEntryExits->flags[index].free ? 0 : &gEntryExits->objects[index];
         short a, link;
-        Func_5ecd30(&a, 2);
-        Func_5ecd30(&link, 2);
+        LoadDataFromWorkBuffer(&a, 2);
+        LoadDataFromWorkBuffer(&link, 2);
         if (e) {
             e->m_Flags = a;
             if (link != -1)
@@ -2456,7 +2491,7 @@ bool Func_5f12e0() {
             else
                 e->m_link = 0;
         }
-        Func_5ecd30(&index, 2);
+        LoadDataFromWorkBuffer(&index, 2);
     }
     return true;
 }
@@ -2488,7 +2523,7 @@ bool CPlayerPed::Vfunc24() {
 // 0x5f1580
 bool Func_5f1580() {
     for (int i = 0; i < 175; i++) {
-        tRadarTrace* b = &gBlips_c36858[i];
+        tRadarTrace* b = &gRadarTraces[i];
         CEntryExit* e = b->m_entryExit;
         CEntryExit* saved = 0;
         if (e) {
@@ -2513,12 +2548,13 @@ bool Func_5f1580() {
     return true;
 }
 
+// name: Android CStuntJumpManager::Load (block 24)
 // 0x5f1630
-bool Func_5f1630() {
+bool LoadStuntJumps() {
     int count;
-    Func_5ecd30(&count, 4);
+    LoadDataFromWorkBuffer(&count, 4);
     for (int i = 0; i < count; i++)
-        Func_5ecd30(gPool_b120b8->New(), 0x44);
+        LoadDataFromWorkBuffer(gStuntJumpPool->New(), 0x44);
     gUSJCount = count;
     return true;
 }
@@ -2526,9 +2562,9 @@ bool Func_5f1630() {
 // 0x5f16e0
 bool Func_5f16e0() {
     int index;
-    Func_5eccb0(&g_9e22a0, 4);
-    for (int i = 0; i < g_9e22a0; i++) {
-        index = (unsigned short)(gEntryExitStack_9e2200[i] - gEntryExits->objects);
+    Func_5eccb0(&gEntryExitStackPosn, 4);
+    for (int i = 0; i < gEntryExitStackPosn; i++) {
+        index = (unsigned short)(gEntryExitStack[i] - gEntryExits->objects);
         Func_5eccb0(&index, 2);
     }
     for (int i = 0; i < 400; i++) {

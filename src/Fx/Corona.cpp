@@ -105,20 +105,20 @@ extern CRegisteredCorona gCoronas_ccdfd8[64];
 extern float gLightMult;
 extern float gSunGlare;
 extern float gWetRoads;
-extern float g_d0d074;
+extern float gRain;
 bool IsPlayerInSpecialArea();
 unsigned char Func_41cae0();
-extern char g_cceee0;
-extern RwTexture* gPlateCharset_cceee4;
-extern RwTexture* gPlateBack1_cceee8;
-extern void* gPlateCharsetPixels_ccef00;
+extern char gCreditsGoing;
+extern RwTexture* gPlateCharset;
+extern RwTexture* gPlateBack1;
+extern void* gPlateCharsetPixels;
 void RemoveTxd(int slot);
 void SetWorkDir(const char* dir);
 FILE* FileOpen(const char* name, const char* mode);
 char* LoadLine(FILE* f);
 int FileClose(FILE* f);
-extern RwTexture* gRoadSignFont_ccef0c;
-extern void* gRoadSignFontPixels_ccef10;
+extern RwTexture* gRoadSignFont;
+extern void* gRoadSignFontPixels;
 RpMaterial* SetRoadSignAlpha_732fa0(RpMaterial* material, void* alpha);
 __declspec(noinline) void RoadSignGlyph_732ff0(unsigned char glyph, int* x, int* y);
 RwTexture* MakeRoadSignTexture_7339c0(const char* text, int count);
@@ -136,9 +136,9 @@ int Func_729fb0(float radius);
 void* Func_72a070(void* obj, int, int);
 bool Func_72a160();
 void Func_72a1c0();
-void Func_72a5d0();
+void ShutdownBirds();
 void UpdateBirds();
-void Func_72b3b0();
+void ShutdownClouds();
 void Func_72b400();
 void AddQuad_72b4a0(float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, unsigned char r1, unsigned char g1, unsigned char b1, unsigned char r2, unsigned char g2, unsigned char b2);
 void RenderBirds();
@@ -157,7 +157,7 @@ void RenderLowFog();
 void RenderVolumetricClouds();
 float Func_72f390();
 void InitCoronas();
-void Func_72f4a0();
+void ShutdownCoronas();
 float Func_72f4d0();
 void RenderCoronas();
 void UpdateCoronas();
@@ -169,12 +169,12 @@ void Func_7321d0();
 void Func_7321e0();
 bool InitPlateTextures();
 bool GeneratePlateText(char* s, int len);
-void Func_7324c0();
+void ShutdownCarPlateMgr();
 void GetPlateCharCell_732560(char c, int* x, int* y);
 bool Func_732970(const char* name, unsigned* out);
 bool RenderPlateText_732b00(const char* text, RwRaster* charset, RwRaster* raster);
 void* SetPlateBack_732bd0(void* mat, unsigned char type);
-void Func_732f00();
+void ShutdownRoadsignMgr();
 RpMaterial* Func_732f80(RpMaterial* material, void* texture);
 RpMaterial* SetRoadSignAlpha_732fa0(RpMaterial* material, void* alpha);
 RpAtomic* Func_732fc0(RpAtomic* atomic, unsigned char alpha);
@@ -193,7 +193,7 @@ RpMaterial* SetupPlateMaterialCB_732db0(RpMaterial* rpm, void* text);
 RpAtomic* SetupPlateAtomicCB_732e30(RpAtomic* atomic, void* text);
 void* SetupClumpPlates(void* clump, const char* text, unsigned char type);
 bool InitRoadSignFont();
-void Func_734230(float f);
+void SetFOV(float f);
 unsigned short Func_729d80(unsigned short id);
 unsigned short Func_729db0(unsigned short id);
 unsigned short Func_729df0(unsigned short id);
@@ -207,8 +207,8 @@ extern char g_cc6090[64];
 extern float gScrPos[0x40];
 extern int gC2dEffectPluginOffset;
 extern char gScriptAttractors[64][0x40];
-extern int gNumBirds_cc9edc;
-extern void* gCloudTex_cca0a8;
+extern int gNumBirds;
+extern void* gCloudTex;
 extern void* gCloudHighTex;
 extern void* gCoronaTextures[10];
 extern unsigned char g_ccdfc8;
@@ -217,7 +217,7 @@ extern int g2dfxTxd_94beac;
 extern char gScrFlags_cc5ed0[0x40];
 extern int gScrIds[0x40];
 extern CScriptedEffectPairs gScrRecB_cc79d8[0x40];
-extern CBird gBirds_cc9ee0[6];
+extern CBird gBirds[6];
 extern unsigned char g_cc9ed8_72a;
 extern float gBirdOffsetX_94bec4[6];
 extern float gBirdOffsetY_94bedc[6];
@@ -275,7 +275,7 @@ extern float gCloudHeightFade_ccdf90;
 extern char gCloudsFadeHigh_94bfee;
 extern CVector gLastCamPos_ccdf84;
 extern CVector gLastPlayerPos_ccdf78;
-extern void* gRoadSignFontPalette_ccef14;
+extern void* gRoadSignFontPalette;
 extern void* gPlateMaterial_ccef04;
 extern unsigned char gPlateType_ccef08;
 extern float g_94bebc;
@@ -286,14 +286,14 @@ extern tUserList gScriptedUserLists[64];
 // Ownership inferred from monotone .bss order between surrounding globals.
 unsigned char g_ccdfc8; // 0xccdfc8
 int g_00cceedc; // 0xcceedc
-char g_cceee0; // 0xcceee0
-RwTexture* gRoadSignFont_ccef0c; // 0xccef0c "roadsignfont" texture (particle txd)
-void* gRoadSignFontPixels_ccef10; // 0xccef10 its raster, locked for reading
-RwTexture* gPlateCharset_cceee4; // 0xcceee4
-RwTexture* gPlateBack1_cceee8; // 0xcceee8
+char gCreditsGoing; // 0xcceee0 name: Android CCredits::bCreditsGoing (script opcodes 0x434-0x436)
+RwTexture* gRoadSignFont; // 0xccef0c "roadsignfont" texture (particle txd); Android CCustomRoadsignMgr::pCharsetTex
+void* gRoadSignFontPixels; // 0xccef10 its raster, locked for reading; Android CustomRoadsignMgr.cpp pLockedCharsetRaster
+RwTexture* gPlateCharset; // 0xcceee4 Android CCustomCarPlateMgr::pCharsetTex
+RwTexture* gPlateBack1; // 0xcceee8 Android CCustomCarPlateMgr::pPlatebackTexTab[0]
 RwTexture* gPlateBack2_cceeec; // 0xcceeec
 RwTexture* gPlateBack3_cceef0; // 0xcceef0
-void* gPlateCharsetPixels_ccef00; // 0xccef00
+void* gPlateCharsetPixels; // 0xccef00 Android CustomCarPlateMgr.cpp pLockedCharsetRaster
 char gCoronaTexNames_94c510[10][0x1a] = {99, 111, 114, 111, 110, 97, 115, 116, 97, 114, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 99, 111, 114, 111, 110, 97, 115, 116, 97, 114, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 99, 111, 114, 111, 110, 97, 109, 111, 111, 110, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 99, 111, 114, 111, 110, 97, 114, 101, 102, 108, 101, 99, 116, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 99, 111, 114, 111, 110, 97, 104, 101, 97, 100, 108, 105, 103, 104, 116, 108, 105, 110, 101, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 99, 111, 114, 111, 110, 97, 114, 105, 110, 103, 98}; // 0x94c510
 char gCoronaTexMasks_94c618[10][0x1a] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 99, 111, 114, 111, 110, 97, 114, 101, 102, 108, 101, 99, 116, 109}; // 0x94c618
 int gNumCoronas; // 0xccdfd0
@@ -415,8 +415,9 @@ extern unsigned char gClockMinutes;  // 0xbfd4c6
 extern unsigned char gClockHours;    // 0xbfd4c7
 extern unsigned short gClockSeconds; // 0xbfd4c4
 // corona textures released
+// name: Android CCoronas::Shutdown
 // 0x72f4a0
-void Func_72f4a0() {
+void ShutdownCoronas() {
     for (int i = 0; i < 10; i++) {
         if (gCoronaTextures[i]) {
             RwTextureDestroy((RwTexture *)gCoronaTextures[i]);
@@ -1054,7 +1055,7 @@ void Func_731140() {
 // light 2d effect (type 0 at +0xc; type 4: sun glare), fields as used here
 extern float gSunGlare;                     // 0xd0d030
 extern float gWetRoads;                      // 0xd0d058
-extern float g_d0d074;                      // 0xd0d074
+extern float gRain;                      // 0xd0d074
 bool IsPlayerInSpecialArea();               // 0x4449a0
 unsigned char Func_41cae0();            // 0x41cae0 (returns false)
 bool StoreStaticShadow(uintptr_t id, unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx,
@@ -1197,8 +1198,8 @@ void CEntity::ProcessLightsForEntity() {
                         on = true;
                     break;
                 case 10:
-                    if (g_d0d074 > 0.0001f) {
-                        intensity = g_d0d074;
+                    if (gRain > 0.0001f) {
+                        intensity = gRain;
                         on = true;
                     }
                     break;
@@ -1335,7 +1336,7 @@ void CEntity::ProcessLightsForEntity() {
     }
 }
 
-extern char g_cceee0; // 0xcceee0
+extern char gCreditsGoing; // 0xcceee0
 // 0x89ca30 target: ??__Eg_cca0b4@@YAXXZ
 // the object is not identifiable: its dtor is empty
 // 0x89ca50 target: ??__EgStatic_89ca50@@YAXXZ

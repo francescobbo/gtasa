@@ -42,8 +42,13 @@
 #include "WaitingForBrain.h"                 // gWaitingEntities (0xabf020): entity, short brain index
 #include "StreamingInfo_407.h"
 #include "Task.h"
-extern char g_abbe21[6]; // 0xabbe21
-extern int gPedTypeCounts_c9bf78[21]; // 0xc9bf78
+extern char gHideAllFrontEndMapBlips; // 0xabbe21
+extern char gRadarShowBlipOnAllLevels; // 0xabbe22
+extern char gRadarZoomValue; // 0xabbe23
+extern char gPlayerIsOffTheMap; // 0xabbe24
+extern char gRiotIntensity; // 0xabbe25
+extern char gPlayerHasMetDebbieHarry; // 0xabbe26
+extern int gPedTypeCounts[21]; // 0xc9bf78
 extern int gScreenW; // 0xca3db0
 extern int gScreenH; // 0xca3db4
 // Script commands 1800-1899 (CRunningScript::ProcessCommands1800To1899 at 0x472860).
@@ -59,7 +64,7 @@ void RequestModel_408b00(int id, int flags);  // 0x408b00
 // starts the brain script of an entity once its streamed script is in (else requests it); flag
 int GetPedTypeBit(int pedType);                              // 0x6251d0
 void Func_5bc1d0(CPed* ped, char keepFatMuscle);             // 0x5bc1d0 rebuilds the player clump from its clothes
-void Func_462c70();                                          // 0x462c70
+void InitReplay();                                          // 0x462c70
 int GetNavZoneIndexByName(const char* name, int type);                 // 0x586840 navigation zone index by name (type 2), -1
 int GetActualBlipArrayIndex(int handle);                                 // 0x59f940 blip index of a handle, -1 when stale
 int GetActualScriptThingIndex(int handle, unsigned char type);     // 0x488d00
@@ -69,7 +74,7 @@ void Func_43cde0_lb8(CPed* ped);                   // 0x43cde0
 void Func_43d3e0(int a);                           // 0x43d3e0
 void Func_4a1850_lb8(const char* name); // 0x4a1850
 void Func_4a1b80(char* name);           // 0x4a1b80
-extern int g_b12038;                // 0xb12038
+extern int gNumItemsInShop;                // 0xb12038
 extern int g_b11b60[300];                  // 0xb11b60
 int Func_4a0cd0(int key);               // 0x4a0cd0
 void Func_45f2b0(CVehiclePoolSlot* vehicle);               // 0x45f2b0
@@ -78,10 +83,10 @@ CEntity* Func_582770(int model, CVector* pos, float radius, bool flat, bool buil
                      bool objects, bool dummies);                           // 0x582770 (World.cpp)
 bool IsGlassModel(CEntity* e);                                       // 0x46f6c0
 int ComputeTargetDoorToEnterAsPassenger(CVehicle* veh, int i);                                      // 0x6758b0
-void Func_407fb0(char a0); // 0x407fb0
-void AddToListA_4705e0(int value); // 0x4705e0
-void Func_46f800(int a0);          // 0x46f800
-int Func_46f730();                 // 0x46f730
+void DisableCopBikes(char a0); // 0x407fb0
+void AddToSuppressedCarModelArray(int value); // 0x4705e0
+void RemoveFromSuppressedCarModelArray(int a0);          // 0x46f800
+int ClearAllSuppressedCarModels();                 // 0x46f730
 // commands 1800-1899; written lazily: a command not written yet stops at its original case label
 // part 2 of commands 1800-1899 (0x734 .. 0x76b)
 bool __stdcall Func_48edb0(int type, int a, int b, int c); // 0x48edb0
@@ -198,7 +203,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
     };
     switch (command) {
         case 0x734: // (0x46f730)
-            Func_46f730();
+            ClearAllSuppressedCarModels();
             return 0;
         case 0x737: { // condition: ped (handle or <0: any ped) is doing the script task whose target is the object (handle or <0: any)
             CollectParameters(2);
@@ -276,7 +281,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             }
             if (found >= 0) {
                 gPedPool->GetAtRef(found)->SetCharCreatedBy(2);
-                (gPedTypeCounts_c9bf78 + 1)[0]++;
+                (gPedTypeCounts + 1)[0]++;
                 if (missionCleanup)
                     MissionCleanUp.Add(found, 2);
             }
@@ -449,7 +454,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
         }
         case 0x75b: // 0xabbe23 = (byte)param
             CollectParameters(1);
-            g_abbe21[2] = (char)gScriptParams[0].iParam;
+            gRadarZoomValue = (char)gScriptParams[0].iParam;
             return 0;
         case 0x763: { // vehicle (handle): created by script (+0x4a4 1 or 3) -> 0x70ffe0(2) and added to the mission entities
             CollectParameters(1);
@@ -469,7 +474,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             char name[8];
             ReadTextLabel(name, 8);
             short z = (short)GetNavZoneIndexByName(name, 2);
-            char* info = ((char(*)[0x11])&gZoneInfos)[(unsigned short)gNavigZones_c309a0[z].m_ZoneInfoIndex];
+            char* info = ((char(*)[0x11])&gZoneInfos)[(unsigned short)gNavigationZoneArray[z].m_ZoneInfoIndex];
             gScriptParams[0].iParam = (unsigned char)info[0xa];
             StoreParameters(1);
             return 0;
@@ -615,7 +620,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             CObjectInfo* m = e->m_objectData;
             CVector v = CVector(m->breakVelocity[0], m->breakVelocity[1], m->breakVelocity[2]);
             float f = m->breakVelocityRand;
-            gBreakMgr_5b5110.Add((CObject*)e, &v, f, gScriptParams[1].iParam != 0 ? 1 : 0);
+            gBreakMan.Add((CObject*)e, &v, f, gScriptParams[1].iParam != 0 ? 1 : 0);
             e->m_flags &= 0xffffff7e;
             if (!((CEntity*)e)->IsStaticOrWaitingForCollision())
                 ((CPhysical*)e)->RemoveFromMovingList();
@@ -664,7 +669,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
         }
         case 0x72c: // 0x407fb0 (param == 0)
             CollectParameters(1);
-            Func_407fb0(gScriptParams[0].iParam == 0);
+            DisableCopBikes(gScriptParams[0].iParam == 0);
             return 0;
         case 0x72f: { // 0xb08408 0x46aad0 (handle, float, int, 1, 3 flags, byte)
             CollectParameters(7);
@@ -695,11 +700,11 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
         }
         case 0x732: // 0x4705e0 (param 0)
             CollectParameters(1);
-            AddToListA_4705e0(gScriptParams[0].iParam);
+            AddToSuppressedCarModelArray(gScriptParams[0].iParam);
             return 0;
         case 0x733: // 0x46f800 (param 0)
             CollectParameters(1);
-            Func_46f800(gScriptParams[0].iParam);
+            RemoveFromSuppressedCarModelArray(gScriptParams[0].iParam);
             return 0;
         case 0x736: // IS_PS2_KEYBOARD_KEY_JUST_PRESSED (name: gta-reversed); condition: 0x567bf0 (key, 1, "Used in script") -- always false
             CollectParameters(1);
@@ -790,7 +795,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             return 0;
         }
         case 0x75f: // -> 0xb12038
-            gScriptParams[0].iParam = g_b12038;
+            gScriptParams[0].iParam = gNumItemsInShop;
             StoreParameters(1);
             return 0;
         case 0x760: // 0xb11b60[param]
@@ -864,7 +869,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
         case 0x70d: // rebuild player (player): clump from its clothes description
             CollectParameters(1);
             Func_5bc1d0(gPlayerInfos[gScriptParams[0].iParam].m_ped, 0);
-            Func_462c70();
+            InitReplay();
             return 0;
         case 0x767:
         case 0x76a: { // zone info of a navigation zone (name, value): 0x767 flags +0xf low 5 bits, 0x76a byte +0xa
@@ -874,7 +879,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             short z = (short)GetNavZoneIndexByName(name, 2);
             if (z < 0)
                 return 0;
-            char* info = ((char(*)[0x11])&gZoneInfos)[(unsigned short)gNavigZones_c309a0[z].m_ZoneInfoIndex];
+            char* info = ((char(*)[0x11])&gZoneInfos)[(unsigned short)gNavigationZoneArray[z].m_ZoneInfoIndex];
             if (command == 0x767)
                 info[0xf] ^= (info[0xf] ^ (char)gScriptParams[0].iParam) & 0x1f;
             else

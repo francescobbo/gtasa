@@ -106,7 +106,7 @@ void CTaskComplexEnterCar::Func_65dbc0(CPed* ped, float dist, float* pitch, floa
         return;
     if (GetSubTask()->GetTaskType() != 0x322 && GetSubTask()->GetTaskType() != 0x322 && GetSubTask()->GetTaskType() != 0x324 && GetSubTask()->GetTaskType() != 0x334 && GetSubTask()->GetTaskType() != 0x327 && GetSubTask()->GetTaskType() != 0x328)
         return;
-    if (fabs((float)pad->AimWeaponLeftRight(ped)) > 20.0f || fabs((float)pad->Func_551b10(ped)) > 20.0f)
+    if (fabs((float)pad->AimWeaponLeftRight(ped)) > 20.0f || fabs((float)pad->AimWeaponUpDown(ped)) > 20.0f)
         camera_steer_mode = 3;
     else if (pad->GetAccelerate())
         camera_steer_mode = 2;

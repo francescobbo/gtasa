@@ -232,8 +232,9 @@ void CAnimBlendHierarchy::RemoveAnimSequences() {
 // 0x4d9e40
 CAnimBlendHierarchy::~CAnimBlendHierarchy() { RemoveAnimSequences(); }
 
+// name: Android CAnimBlendHierarchy::Shutdown
 // 0x4d9e50
-void CAnimBlendHierarchy::Func_4d9e50() {
+void CAnimBlendHierarchy::Shutdown() {
     RemoveAnimSequences();
     compressed = 0;
 }

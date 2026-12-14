@@ -241,7 +241,10 @@ Link order: game objects → static libraries → CRT → `.text$x`.
 
 - PE entry `0x858ea8` = CRT `WinMainCRTStartup` → `__security_init_cookie` (`0x86d940`) → CRT startup
   `0x858d3b`, which calls `WinMain(0x400000, NULL, cmdline, nShow)` at `0x858e50`.
-- `WinMain` `0x77ce70` (2,148 bytes, 106 calls, one jump-table switch): window/system setup, loads
+- `WinMain` `0x77ce70` matches all 2,196 bytes through `0x77d704` exclusive. Its
+  `ret 0x10` ends at `0x77d6da`, followed by two alignment bytes and ten switch entries
+  at `0x77d6dc`. The 2,148 in the Ghidra export is short of the full extent.
+  The function contains 106 calls. It sets up the window and system settings, loads
   `gta_sa.set`, then the message loop with a state machine on the global at `0xd19020`:
   0 start → 1 `movies\Logo.mpg` → 2/4 play until key/pad pressed → 3 `GTAtitles(GER).mpg`
   (GER when language is 7 or 12) → 5 game init / front end → 6–9 front end and game loop.
@@ -600,7 +603,7 @@ layout preserves the entity's 0x1978-byte extent.
 
 `0x4f3260` receives GetPad(0) in radio Service. It tests halfwords at +0x2e and
 +0x5e (new/old controller state), not radio listen-time or retune fields. It is
-`CPad::IsRadioTrackSkipPressed`, emitted alongside the radio code. The uncalled
+`CPad::RadioTrackSkipJustDown`, emitted alongside the radio code. The uncalled
 halfword setter `0x4f7890` agrees with `CAESound::m_PlayTime` at +0x5c; its new
 `SetPlayTime` name/owner is an inference, not an independently proven symbol.
 
@@ -700,7 +703,7 @@ or blanket zeroing, so stored and uninitialised bytes retain their old treatment
   reads `+0x0..+0x24`, so `0xcb9238` and `0xcb9248` (script 0x7f5's four values) are columns 2 and 6 of it.
   `0xcb9364` is `gColModel[i].m_pColData` (`0xcb9338`, 0x30 each).
 - `0xca4908` melee combos (`CMeleeCombo[13]`, 0x88 each): `0xca4944` radius[3], `0xca4964`/`0xca4978` `animA`/`animB` (the fight passes them
-  to the audio as sound ids), `0xca498c` flags. `0xca5024` is `gMeleeLevels_ca5008[2][1]`.
+  to the audio as sound ids), `0xca498c` flags. `0xca5024` is `gFightHitOffsets[2][1]`.
 - `0xca5108` `gSequences[64]` (0x40 each): `0xca5114` / `0xca5118` are sequence 0's index / first task.
 - `0xcd1a10` is `gPlaneTrails_cd1950[0].time` (3 trails of 0x100; 0x734540 clears the time points).
 - `0xcd2038..0xcd2078` font settings: one object (`CFontDetails`): two adjacent bytes are stored with one word

@@ -3,7 +3,7 @@
 #include "AEAudioHardware.h"
 #include "AECutsceneTrackManager.h"
 unsigned short gCutsceneTracks_91e65c[20] = {180, 175, 178, 179, 178, 175, 175, 175, 175, 176, 184, 183, 182, 181, 55050, 14755, 55050, 15523, 14564, 16862}; // 0x91e65c
-int g_91e6c0 = -1; // 0x91e6c0
+int gCutsceneTrackPrevPlayTime = -1; // 0x91e6c0 name from behaviour: the play time before Service's update (Android keeps it in a local, OldPlayTime)
 // 0x4e66e0
 void CAECutsceneTrackManager::PlayPreloadedCutsceneTrack() {
     m_bPlayRequest = 1;
@@ -71,7 +71,7 @@ void CAECutsceneTrackManager::Service(int streamState) {
     int& st = this->m_nStatus;
     int oldPlayTime = this->m_nTrackPlayTime;
     this->m_nTrackPlayTime = streamState;
-    g_91e6c0 = oldPlayTime;
+    gCutsceneTrackPrevPlayTime = oldPlayTime;
     this->m_nTrackLengthMs = AEAudioHardware.GetTrackLengthMs();
     this->m_nPlayingTrackId = AEAudioHardware.GetPlayingTrackID();
     switch (st) {
@@ -128,7 +128,7 @@ void CAECutsceneTrackManager::PreloadCutsceneTrack(int track, int wait) {
         return;
     do {
         int streamState = AEAudioHardware.GetTrackPlayTime();
-        g_91e6c0 = this->m_nTrackPlayTime;
+        gCutsceneTrackPrevPlayTime = this->m_nTrackPlayTime;
         this->m_nTrackPlayTime = streamState;
         this->m_nTrackLengthMs = AEAudioHardware.GetTrackLengthMs();
         this->m_nPlayingTrackId = AEAudioHardware.GetPlayingTrackID();

@@ -132,30 +132,14 @@ public:
     CList m_InteriorGroupList; // +0x428c
     CList m_InteriorGroupPool; // +0x4298
     int m_InteriorCount;          // +0x42a4
-    int field_42a8[0x40]; // +0x42a8 the ids (m_InteriorCount of them are read by 0x5ae220)
+    int m_stealInfoSetupIds[0x40]; // +0x42a8 the ids (m_InteriorCount of them are read by 0x5ae220); name: Android InteriorManager_c::m_stealInfoSetupIds
     int m_ObjectCount; // +0x43a8
     InteriorObject m_Objects[32]; // +0x43ac the stealable objects (m_ObjectCount of them; 0x5ae260 / 0x5ae2f0 / 0x5ae330)
-    // +0x472c..+0x473b: 16 flag bytes (the former global gPedFlags: 0x5aae60 clears them, 0x5ac290 tests them);
-    // the four 0x1010101 stores (InteriorManager.cpp Update, FurnitureMgr.cpp init) are words of the same bytes
-    union {
-        char m_PedFlags[16];
-        struct {
-            int field_472c; // +0x472c
-            int field_4730; // +0x4730
-            int field_4734; // +0x4734
-            int field_4738; // +0x4738
-        };
-    };
+    char m_PedFlags[16]; // +0x472c (0x5aae60 clears them, 0x5ac290 tests them; Android m_pedsAlive)
     CEntryExit* m_EnEx; // +0x473c
     CRect m_EnExRect;   // +0x4740 starts empty (1e6, 1e6, -1e6, -1e6)
-    // +0x4750: two flag bytes (0x5adfc0, 0x5adfd0 store chars); 0x5de7d0 stores both at once as 0x100
-    union {
-        short field_4750; // +0x4750
-        struct {
-            char m_IsFrozen; // +0x4750
-            char m_IsActive; // +0x4751
-        };
-    };
+    char m_IsFrozen; // +0x4750 (0x5adfc0; Android m_freeze)
+    char m_IsActive; // +0x4751 (0x5adfd0; Android m_active)
     char m_ArePedsEnabled; // +0x4752 (0x5adfe0)
     char pad_4753[0x1];
     int m_TimeLastPickupsGenerated; // +0x4754 time of the last update (0xc0fd74)

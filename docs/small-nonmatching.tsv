@@ -1,518 +1,1255 @@
 addr	size	score	function	source	android
-0x520044	2	50.0%	__break	src/Camera/Camera.cpp	
-0x637980	5	80.0%	Func_637980	src/app/platform/platform.cpp	
-0x6a35a0	8	0.0%	CValueHolder::Func_6a35a0	src/Core/ValueHolder.cpp	
-0x766a60	14	64.3%	Func_766a60	src/render/VisibilityPlugins.cpp	
-0x65c320	15	0.0%	CTaskComplexOnFire::CreateNextSubTask	src/Tasks/TaskTypes/TaskComplexUseMobilePhone.cpp	Task/TaskBasic.cpp:2859
-0x4219c0	18	33.3%	CBulkView_41b0e0::Func_4219c0	src/Path/PathFindHelpers.cpp	
-0x5a16b0	20	80.0%	Func_5a16b0	src/menu/RadarBlipMarker.cpp	
-0x617e00	20	45.0%	CPedGroup::~CPedGroup	src/Entity/Ped/PedIK.cpp	
-0x76d640	20	90.0%	Func_76d640	src/Weapon/WeaponProjectiles.cpp	
-0x548ac0	21	57.1%	Func_548ac0	src/Fx/Fire.cpp	
-0x606c10	22	18.2%	CPedAttractor::GetHeadOfQueue	src/Entity/Ped/PedAttractor.cpp	Peds/PedAttractor.cpp:414
-0x410460	23	52.2%	CColPoint::GetSurfaceA_410460	src/Collision/CollisionTests.cpp	
-0x4104c0	23	52.2%	CColPoint::GetSurfaceB_4104c0	src/Collision/CollisionTests.cpp	
-0x4d2e20	23	34.8%	AppendMaterial_4d2e20	src/Models/VehicleModelInfo.cpp	
-0x4d4fa0	23	87.0%	RasterRender_4d4fa0	src/render/RasterTracking.cpp	
-0x4d4fc0	23	87.0%	RasterRenderFast_4d4fc0	src/render/RasterTracking.cpp	
-0x4cf6b0	25	76.0%	CTimeModelInfo::~CTimeModelInfo	src/Models/ModelInfoClasses.cpp	
-0x4508c0	26	19.2%	CVector2D::Func_4508c0	src/Path/PathFind.cpp	
-0x4d4fe0	26	88.5%	RasterRenderScaled_4d4fe0	src/render/RasterTracking.cpp	
-0x65d810	26	80.8%	Func_65d810	src/Tasks/MoveTargetData.cpp	
-0x688d50	26	34.6%	CTaskComplexStareAtPed::CreateFirstSubTask	src/Tasks/TaskTypes/TaskSocialInteractions.cpp	Task/TaskGangs.cpp:2022
-0x76d5f0	26	15.4%	CWeaponInfo::Func_76d5f0	src/Weapon/WeaponProjectiles.cpp	
-0x4c1d10	27	3.7%	CEventHandler::GetCurrentEventType	src/Tasks/TaskCarDriveAndAttractors.cpp	EventHandler/EventHandler.cpp:263
-0x63b950	27	77.8%	CWeaponInfoSetters::Func_63b950	src/Weapon/WeaponInfoSetters.cpp	
-0x656580	27	77.8%	CTaskSimpleIKChain::GetTargetVector	src/Tasks/TaskTypes/TaskSimpleIKChain.cpp	
-0x6ae160	27	77.8%	CTaskComplexPartner::Func_6ae160	src/Tasks/TaskTypes/TaskComplexPartner.cpp	
-0x4ba1d0	28	39.3%	CEventVehicleHitAndRun::IsCriminalEvent	src/Events/CEvent.cpp	
-0x63dc90	28	17.9%	CTaskSimpleUseGun::StartCountDown	src/Tasks/TaskTypes/TaskSimpleUseGun.cpp	Task/TaskAttack.cpp:2229
-0x68da50	28	21.4%	CEntitySeekPosCalculatorXYOffset::Func_68da50	src/Tasks/TaskTypes/TaskSocialInteractions.cpp	
-0x6cb870	28	85.7%	ClearScriptTimers	src/menu/Text.cpp	
-0x70a810	28	78.6%	Func_70a810	src/Entity/Vehicle/VehicleRender.cpp	
-0x899620	28	78.6%	__EMissionCleanUp::~__EMissionCleanUp	src/Scripts/TheScripts.cpp	
-0x440ac0	29	58.6%	Func_440ac0	src/World/Darkel.cpp	
-0x4b1d40	29	44.8%	CFxSystem::SetRateMult	src/Fx/FxSystem.cpp	
-0x4b1d80	29	44.8%	CFxSystem::Func_4b1d80	src/Fx/FxSystem.cpp	
-0x59f850	29	82.8%	Func_59f850	src/menu/MenuRows.cpp	
-0x65bb70	29	34.5%	CTaskComplexSequence::CreateFirstSubTask	src/Tasks/TaskTypes/TaskComplexUseMobilePhone.cpp	Task/TaskBasic.cpp:2210
-0x425900	30	26.7%	Func_425900	src/Entity/Vehicle/CarCtrl.cpp	
-0x4cf700	30	83.3%	CLodTimeModelInfo::~CLodTimeModelInfo	src/Models/ModelInfoClasses.cpp	
-0x653860	30	60.0%	CTaskComplexObserveTrafficLights::~CTaskComplexObserveTrafficLights	src/Tasks/TaskTypes/TaskComplexObserveTrafficLights.cpp	
-0x654ea0	30	60.0%	CTaskSimpleWaitForPizza::~CTaskSimpleWaitForPizza	src/Tasks/TaskTypes/TaskSimpleWaitForPizza.cpp	
-0x7465f0	30	40.0%	Func_7465f0	src/render/StaticShadows.cpp	
-0x778dd0	30	43.3%	CRecord16Table::Clear_778dd0	src/platform/MemoryMgr.cpp	
-0x4b34f0	31	29.0%	CTaskSimpleFight::GetComboAnimGroup	src/Tasks/CTaskSimpleFightCombo.cpp	
-0x63f4b0	31	19.4%	ThrowAnimFinishCB	src/Tasks/TaskTypes/TaskSimpleThrowProjectile.cpp	
-0x421f90	32	18.8%	CVehicle::Func_421f90	src/Path/PathFindHelpers.cpp	
-0x638710	32	37.5%	Func_638710	src/Entity/Ped/PedSlots.cpp	
-0x421990	33	75.8%	Func_421990	src/Path/PathFindHelpers.cpp	
-0x4b3230	33	42.4%	CEventGlobalGroup::~CEventGlobalGroup	src/Events/EventGlobalGroup.cpp	
-0x4d9a00	33	39.4%	CAnimBlendHierarchy::GetSequenceBlock_4d9a00	src/Animation/AnimBlendHierarchy.cpp	
-0x5cb390	33	39.4%	Func_5cb390	src/Scripts/Cutscene.cpp	
-0x6559b0	33	54.5%	CTaskSimplePlayerOnFire::~CTaskSimplePlayerOnFire	src/Tasks/TaskTypes/TaskSimplePlayerOnFire.cpp	
-0x65a040	33	45.5%	CTaskComplexDieInCar::~CTaskComplexDieInCar	src/Tasks/TaskTypes/TaskComplexUseMobilePhone.cpp	
-0x65a5f0	33	45.5%	CTaskSimpleTired::~CTaskSimpleTired	src/Tasks/TaskTypes/TaskComplexUseMobilePhone.cpp	
-0x65baa0	33	45.5%	CTaskSimpleWaitForPizza::~CTaskSimpleWaitForPizza	src/Tasks/TaskTypes/TaskComplexUseMobilePhone.cpp	
-0x65c4c0	33	45.5%	CTaskSimplePlayerOnFire::~CTaskSimplePlayerOnFire	src/Tasks/TaskTypes/TaskComplexUseMobilePhone.cpp	
-0x65c9d0	33	45.5%	CTaskComplexUseMobilePhone::~CTaskComplexUseMobilePhone	src/Tasks/TaskTypes/TaskComplexUseMobilePhone.cpp	
-0x735cb0	33	12.1%	Func_735cb0	src/render/Font.cpp	
-0x65d9f0	34	32.4%	CEventLeaderQuitEnteringCarAsDriver::~CEventLeaderQuitEnteringCarAsDriver	src/Events/CEventLeaderQuitEnteringCarAsDriver.cpp	
-0x7297f0	34	29.4%	GetEffectIndex	src/Fx/ScriptEffects.cpp	
-0x72b9d0	34	55.9%	Func_72b9d0	src/render/Clouds.cpp	
-0x7586f0	34	44.1%	Func_7586f0	src/render/Sprite2d.cpp	
-0x44abf0	35	51.4%	IsGarageDoorState1Or4	src/World/Garages.cpp	
-0x468210	35	14.3%	CRGBA::Func_468210	src/Tasks/TaskTypes/CTaskSimpleNone.cpp	
-0x4b1d00	35	42.9%	CFxSystem::SetConstTime	src/Fx/FxSystem.cpp	
-0x655c20	35	65.7%	CTaskSimpleIKManager::~CTaskSimpleIKManager	src/Tasks/TaskTypes/TaskSimpleIKManager.cpp	
-0x6c07f0	35	37.1%	CTaskSimpleDuck::Func_6c07f0	src/Tasks/TaskTypes/TaskSimpleHoldEntity.cpp	
-0x7587a0	35	34.3%	Func_7587a0	src/render/Sprite2d.cpp	
-0x7780b0	35	48.6%	PadHandler	src/platform/InputHandlers.cpp	
-0x421b40	36	11.1%	CAutoPilotNodeAddress::Func_421b40	src/Path/PathFindHelpers.cpp	
-0x421b60	36	11.1%	CAutoPilotNodeAddress::Func_421b60	src/Path/PathFindHelpers.cpp	
-0x5f9030	36	63.9%	Func_5f9030	src/render/CustomPipelines.cpp	
-0x6f1dc0	36	16.7%	CBoat::Func_6f1dc0	src/Entity/Vehicle/Boat.cpp	
-0x742760	36	44.4%	PickupSpecialCoronaZone	src/render/PostEffects.cpp	
-0x7616c0	36	44.4%	Get2dEffectAtomicCB_7616c0	src/RenderWare/RwHelpers.cpp	
-0x763b50	36	44.4%	Func_763b50	src/Plugins/NodeNamePlugin/NodeNamePlugin.cpp	
-0x454f40	37	37.8%	CPathFind::Func_454f40	src/Path/PathFind.cpp	
-0x4987d0	37	40.5%	CTaskComplexDiveFromAttachedEntityAndGetUp::~CTaskComplexDiveFromAttachedEntityAndGetUp	src/Tasks/TaskTypes/TaskComplexDiveFromAttachedEntityAndGetUp.cpp	
-0x4a7c00	37	54.1%	Func_4a7c00	src/Fx/CFx.cpp	
-0x54fbe0	37	21.6%	CKeyboardState::Clear	src/platform/Pad.cpp	Core/Pad.cpp:148
-0x5f6800	37	40.5%	Func_5f6800	src/render/CustomPipelines.cpp	
-0x61aaa0	37	40.5%	CIdMatchSet::Func_61aaa0	src/Entity/Ped/PedIK.cpp	
-0x61c830	37	83.8%	CDecision::Reset	src/Entity/Ped/Decision.cpp	
-0x89dc20	37	97.3%	__Fg_c97e88::~__Fg_c97e88	src/Entity/Ped/PedIntelligenceCounters.cpp	
-0x421d10	39	12.8%	CPlaceable::SetPosn	src/Path/PathFindHelpers.cpp	
-0x5b5ea0	39	48.7%	CHandObject::~CHandObject	src/Entity/Object/HandObject.cpp	
-0x547a50	40	90.0%	GetColSlotMinId_547a50	src/Entity/AnimatedBuilding.cpp	
-0x547a80	40	90.0%	GetColSlotMaxId_547a80	src/Entity/AnimatedBuilding.cpp	
-0x624ec0	40	22.5%	GetScriptedTaskSlot	src/Entity/Ped/PedScriptedTaskRecordData.cpp	
-0x66a530	40	55.0%	Func_66a530	src/Tasks/TaskTypes/CarTaskSteeringAndGroupHelpers.cpp	
-0x675750	40	12.5%	Func_675750	src/Entity/Vehicle/CarEnterExit.cpp	
-0x72ba20	40	47.5%	Func_72ba20	src/render/Clouds.cpp	
-0x422000	41	34.1%	CTimer::IsOutOfTime	src/Path/PathFindHelpers.cpp	
-0x4b9fe0	41	68.3%	CEventEscalator::TakesPriorityOver	src/Events/CEventPlayerCommandToGroupAttack.cpp	Event/Events.cpp:4086
-0x4db7a0	41	26.8%	CAnimBlendSequence::MoveMemory_4db7a0	src/Animation/AnimBlendSequence.cpp	
-0x651810	41	22.0%	CTaskSimpleSetStayInSamePlace::ProcessPed	src/Tasks/TaskTypes/TaskSimpleDie.cpp	Task/TaskBasic.cpp:155
-0x686d90	41	24.4%	Func_686d90	src/Tasks/TaskTypes/StareAtPedHelpers.cpp	
-0x686db0	41	24.4%	Func_686db0	src/Tasks/TaskTypes/StareAtPedHelpers.cpp	
-0x4758e0	42	11.9%	CCameraFieldAccessors::Func_4758e0	src/Scripts/ScriptFieldAccessors.cpp	
-0x476130	42	38.1%	CStreamedScripts::FindByBase	src/Scripts/StreamedScripts.cpp	
-0x494050	42	61.9%	CTaskSimplePause::~CTaskSimplePause	src/Tasks/TaskTypes/TaskSimplePause.cpp	
-0x4b0300	42	64.3%	CList::AddToFront	src/Fx/List.cpp	
-0x5cb480	42	40.5%	Func_5cb480	src/Scripts/Cutscene.cpp	
-0x5fc1b0	42	95.2%	CPed::StopHandSignalAnim	src/Entity/Ped/PedMethods.cpp	
-0x6250b0	42	54.8%	GetScriptedTaskStatusOfPed	src/Entity/Ped/PedTypes.cpp	
-0x651f00	42	71.4%	CTaskComplexDieInCar::~CTaskComplexDieInCar	src/Tasks/TaskTypes/TaskSimpleDie.cpp	
-0x4a7c40	43	62.8%	Func_4a7c40	src/Fx/CFx.cpp	
-0x4dbc50	43	37.2%	GetAnimHierarchy	src/Animation/AnimBlendAggregate.cpp	
-0x59ebd0	43	25.6%	Func_59ebd0	src/menu/LoadingScreen.cpp	
-0x62f520	43	76.7%	Func_62f520	src/Entity/Ped/PedPopulation.cpp	
-0x687620	43	34.9%	GetMoveSpeed	src/Tasks/TaskTypes/TaskSimpleGoToPointFine.cpp	
-0x6937d0	43	37.2%	CTaskComplexWanderGang::Func_6937d0	src/Tasks/TaskTypes/TaskComplexWanderPathNodes.cpp	
-0x7539a0	43	27.9%	Func_7539a0	src/render/MirrorZone.cpp	
-0x4b03e0	44	65.9%	CList::AppendItem	src/Fx/List.cpp	
-0x4d26d0	44	34.1%	ClearTranslucentMaterial_4d26d0	src/Models/VehicleModelInfo.cpp	
-0x617520	44	38.6%	FlushAllGroups_617520	src/Entity/Ped/PedIK.cpp	
-0x61aad0	44	36.4%	CIdMatchSet::Func_61aad0	src/Entity/Ped/PedIK.cpp	
-0x61ac90	44	13.6%	CGroupDecisionParams::Func_61ac90	src/Entity/Ped/PedIK.cpp	
-0x62e6e0	44	15.9%	CBitFlagSetters::Func_62e6e0	src/Entity/Ped/PedPopulation.cpp	
-0x63fa60	44	59.1%	CTaskSimpleBeHitWhileMoving::~CTaskSimpleBeHitWhileMoving	src/Tasks/TaskTypes/TaskSimpleBeHitWhileMoving.cpp	
-0x652fb0	44	59.1%	CTaskSimpleTired::~CTaskSimpleTired	src/Tasks/TaskTypes/TaskSimpleTired.cpp	
-0x680af0	44	68.2%	CTaskComplexExtinguishFireOnFoot::~CTaskComplexExtinguishFireOnFoot	src/Tasks/TaskTypes/TaskEmergencyServices.cpp	
-0x6a51e0	44	59.1%	CTaskSimpleJump::~CTaskSimpleJump	src/Tasks/TaskTypes/TaskInAirAndJump.cpp	
-0x4cfa50	45	93.3%	GetModelId_4cfa50	src/Models/ModelInfoClasses.cpp	
-0x5d4430	45	46.7%	CAECutsceneTrackManager::Initialise	src/Audio/AudioInitialise.cpp	Audio/AudioEngineInit_overlay.cpp:234
-0x60bcd0	45	8.9%	CPed::SayScript	src/Entity/Ped/PedObstacleRouting.cpp	Peds/PedComments.cpp:35
-0x656060	45	88.9%	CTaskSimpleIKChain::StartBlendOut	src/Tasks/TaskTypes/TaskSimpleIKChain.cpp	
-0x664fb0	45	20.0%	CTaskComplexEnterBoatAsDriver::CreateFirstSubTask	src/Tasks/TaskTypes/CarTaskDeletingDtorDrafts.cpp	Task/TaskCar.cpp:1828
-0x7619c0	45	15.6%	Func_7619c0	src/RenderWare/RwHelpers.cpp	
-0x4e04c0	46	84.8%	FindFrameFromBoneId	src/Animation/AnimBlendAggregate.cpp	
-0x585a10	46	13.0%	Func_585a10	src/World/TheZones.cpp	
-0x5c07f0	46	32.6%	Func_5c07f0	src/menu/Credits.cpp	
-0x5cb360	46	50.0%	Func_5cb360	src/Scripts/Cutscene.cpp	
-0x656d50	46	65.2%	CTaskComplexUseMobilePhone::~CTaskComplexUseMobilePhone	src/Tasks/TaskTypes/TaskComplexUseMobilePhone.cpp	
-0x6966f0	46	8.7%	PointInfo::Func_6966f0	src/Tasks/TaskTypes/TaskComplexWander.cpp	
-0x4b3510	47	23.4%	CTaskSimpleFight::Func_4b3510	src/Tasks/CTaskSimpleFightCombo.cpp	
-0x4db9f0	47	6.4%	CAnimBlendAssociation::UpdateTimeStep	src/Animation/AnimBlendAggregate.cpp	Animation/AnimBlendUpdate.cpp:13
-0x57cb60	47	95.7%	Func_57cb60	src/World/World.cpp	
-0x6205d0	47	87.2%	CDecision::~CDecision	src/Entity/Ped/DecisionMakerResponses.cpp	
-0x624ef0	47	59.6%	GetRecordAssociatedWithEvent	src/Entity/Ped/PedScriptedTaskRecordData.cpp	
-0x624f20	47	59.6%	GetRecordAssociatedWithTask	src/Entity/Ped/PedScriptedTaskRecordData.cpp	
-0x655bd0	47	91.5%	CTaskSimpleTogglePedThreatScanner::ProcessPed	src/Tasks/TaskTypes/TaskSimpleTogglePedThreatScanner.cpp	Task/TaskBasic.cpp:2996
-0x6bee20	47	42.6%	CTaskSimpleFacial::~CTaskSimpleFacial	src/Tasks/TaskTypes/TaskSimpleHoldEntity.cpp	
-0x744d00	47	42.6%	Func_744d00	src/render/RealTimeShadow.cpp	
-0x7789f0	47	89.4%	Func_7789f0	src/platform/MemoryMgr.cpp	
-0x493c40	48	70.8%	CTaskSimpleSay::~CTaskSimpleSay	src/Tasks/TaskTypes/TaskSimpleSay.cpp	
-0x4b0380	48	27.1%	CList::RemoveHead	src/Fx/List.cpp	
-0x568870	48	20.8%	3CQuadTreeNode::~3CQuadTreeNode	src/Collision/QuadTree.cpp	
-0x57b660	48	41.7%	CWanted::CheatWantedLevel	src/Entity/Ped/Wanted.cpp	Core/Wanted.cpp:347
-0x5c0020	48	41.7%	COctTreeBase::FillPalette	src/Core/OctTree.cpp	Clothes/OctTree.cpp:292
-0x613110	48	27.1%	CPedGroupIntelligence::GetPairTask	src/Entity/Ped/PedGroupTaskAllocation.cpp	
-0x65e840	48	60.4%	CTaskComplexEnterCarAsDriverTimed::StopTimer	src/Tasks/TaskTypes/CarDriveEnterLeaveTasks.cpp	Task/TaskCar.cpp:1394
-0x65eb10	48	60.4%	CTaskComplexEnterCarAsPassengerTimed::StopTimer	src/Tasks/TaskTypes/CarDriveEnterLeaveTasks.cpp	Task/TaskCar.cpp:1473
-0x691e70	48	60.4%	CTaskComplexGoToPointAndStandStillTimed::StopTimer	src/Tasks/TaskTypes/TaskGoToPoint.cpp	Task/TaskGoTo.cpp:573
-0x692d80	48	60.4%	CTaskComplexFollowNodeRoute::StopTimer	src/Tasks/TaskTypes/TaskGoToPoint.cpp	Task/TaskGoTo.cpp:1340
-0x6d0b50	48	31.2%	CAutomobile::CustomCarPlate_BeforeRenderingStart	src/Entity/Vehicle/Automobile.cpp	Vehicles/Automobile.cpp:5413
-0x6f6470	48	14.6%	CPanel::Func_6f6470	src/Entity/Vehicle/Door.cpp	
-0x735d00	48	33.3%	Func_735d00	src/render/Font.cpp	
-0x743ac0	48	52.1%	Func_743ac0	src/render/PostEffects.cpp	
-0x758730	48	37.5%	Func_758730	src/render/Sprite2d.cpp	
-0x4114d0	49	40.8%	DistAlongLine2D	src/Collision/CollisionTests.cpp	
-0x4b12e0	49	65.3%	CFxMemoryPool::GetMem	src/Fx/FxMemoryPool.cpp	
-0x549960	49	20.4%	Func_549960	src/Fx/Fire.cpp	
-0x5bcf40	49	91.8%	Func_5bcf40	src/Entity/Ped/Clothes.cpp	
-0x5d1400	49	71.4%	SetTxdSlotWord6_5d1400	src/streaming/FileLoader.cpp	
-0x613150	49	26.5%	CPedGroupIntelligence::GetPairField8	src/Entity/Ped/PedGroupTaskAllocation.cpp	
-0x45f4a0	50	92.0%	CMatrix::Func_45f4a0	src/World/Replay.cpp	
-0x46fe80	50	72.0%	CTaskSimpleCarDriveTimed::~CTaskSimpleCarDriveTimed	src/Scripts/ScriptBrainsAndTaskHelpers.cpp	
-0x470250	50	8.0%	CBulkView_46f3a0::Func_470250	src/Scripts/ScriptBrainsAndTaskHelpers.cpp	
-0x498640	50	82.0%	tUserList::Func_498640	src/Entity/PedFieldSetters.cpp	
-0x5d7580	50	64.0%	Func_5d7580	src/platform/GameStartup.cpp	
-0x470200	51	92.2%	CMatrix::Func_470200	src/Scripts/ScriptBrainsAndTaskHelpers.cpp	
-0x4b0340	51	58.8%	CList::Remove	src/Fx/List.cpp	
-0x614330	51	9.8%	CPedGroupIntelligence::GetDefaultTask	src/Entity/Ped/PedGroupIntelligence.cpp	
-0x653210	51	72.5%	CTaskSimpleSitIdle::~CTaskSimpleSitIdle	src/Tasks/TaskTypes/TaskSimpleSitIdle.cpp	
-0x680ab0	51	62.7%	CTaskComplexUseWaterCannon::Func_680ab0	src/Tasks/TaskTypes/TaskEmergencyServices.cpp	
-0x777f30	51	31.4%	KeyboardHandler	src/platform/InputHandlers.cpp	
-0x41cc90	52	32.7%	CVehicle::Func_41cc90	src/Entity/Vehicle/AutoPilot.cpp	
-0x450d00	52	11.5%	CPathFind::UnMarkAllRoadNodesAsDontWander	src/Path/PathFind.cpp	Control/pathfind.cpp:1932
-0x4b1f70	52	40.4%	CFxSystem::GetCompositeMatrix	src/Fx/FxSystem.cpp	
-0x4d5560	52	76.9%	AddRasterToList	src/render/RasterTracking.cpp	
-0x6ae5d0	52	80.8%	CTaskComplexPartner::Func_6ae5d0	src/Tasks/TaskTypes/TaskComplexPartner.cpp	
-0x4cde70	53	62.3%	CEventHandler::~CEventHandler	src/Events/EventHandler.cpp	
-0x5426b0	53	62.3%	CEntity::Func_5426b0	src/Entity/Entity.cpp	
-0x55fc60	53	17.0%	CSimpleTransform::Func_55fc60	src/Entity/Physical.cpp	
-0x5a1e70	53	96.2%	Func_5a1e70	src/menu/Radar.cpp	
-0x5f48a0	53	45.3%	Func_5f48a0	src/render/CustomPipelines.cpp	
-0x6a39e0	53	66.0%	CTaskSimpleFall::~CTaskSimpleFall	src/Tasks/TaskTypes/TaskFall.cpp	
-0x6a4760	53	94.3%	CTaskSimpleLand::RightFootLanded	src/Tasks/TaskTypes/TaskSimpleLandAnim.cpp	Task/TaskJumpFall.cpp:1206
-0x6a47a0	53	94.3%	CTaskSimpleLand::LeftFootLanded	src/Tasks/TaskTypes/TaskSimpleLandAnim.cpp	Task/TaskJumpFall.cpp:1215
-0x735d40	53	7.5%	Func_735d40	src/render/Font.cpp	
-0x779220	53	52.8%	ShowCameraRaster	src/platform/Win32Platform.cpp	
-0x421bd0	54	55.6%	CAutoPilotNodeAddress::ToVector	src/Path/PathFindHelpers.cpp	
-0x72a030	54	27.8%	Func_72a030	src/Fx/ScriptEffects.cpp	
-0x4da5e0	55	16.4%	CQuaternion::Copy	src/Animation/AnimBlendAggregate.cpp	
-0x56fd00	55	32.7%	Func_56fd00	src/Core/Stats.cpp	
-0x6cc7a0	55	92.7%	Func_6cc7a0	src/menu/Text.cpp	
-0x73b110	55	36.4%	Func_73b110	src/Breakable/Glass.cpp	
-0x777250	55	36.4%	Func_777250	src/Weapon/WeaponEffects.cpp	
-0x46a650	56	55.4%	IsCarUpsideDownByHandle_46a650	src/Entity/Vehicle/StuckCarCheck.cpp	
-0x4b8390	56	75.0%	CEventScriptCommand::IsValid	src/Events/CEvent.cpp	Event/Events.cpp:3280
-0x4b8f60	56	75.0%	CEventInteriorUseInfo::IsValid	src/Events/CEventInteriorUseInfoIsValid.cpp	Event/Events.cpp:3629
-0x4d2130	56	96.4%	Func_4d2130	src/Models/VehicleModelInfo.cpp	
-0x4d5e90	56	41.1%	CheckTextureFormat	src/render/RasterTracking.cpp	
-0x4d5fa0	56	41.1%	CheckCubeTextureFormat_4d5fa0	src/render/RasterTracking.cpp	
-0x63bc70	56	42.9%	CTaskSimpleDuck::StopFireGun	src/Tasks/TaskTypes/TaskSimpleFightCombo.cpp	
-0x685fd0	56	12.5%	CPhysical::Func_685fd0	src/Entity/PhysicalApplyTurnForce.cpp	
-0x46fb40	57	64.9%	CBrains::MarkAttractorScriptBrainWithThisNameAsNoLongerNeeded	src/Scripts/ScriptBrainsAndTaskHelpers.cpp	
-0x542030	57	87.7%	IsValidPoolDummy_542030	src/Entity/Dummy/Dummy.cpp	
-0x606bd0	57	15.8%	CPedAttractor::Func_606bd0	src/Entity/Ped/PedAttractor.cpp	
-0x6f8cb0	57	31.6%	Release_6f8cb0_slot	src/Entity/Vehicle/Heli.cpp	
-0x4e0900	58	29.3%	GetNthMainAssoc_4e0900	src/Animation/AnimBlendAggregate.cpp	
-0x4e0950	58	29.3%	GetNthPartialAssoc_4e0950	src/Animation/AnimBlendAggregate.cpp	
-0x5475b0	58	12.1%	CColData::CountShadowVertices	src/Models/ModelFileLoad.cpp	
-0x5f4530	58	17.2%	Func_5f4530	src/render/CustomPipelines.cpp	
-0x6a4600	58	55.2%	CTaskSimpleLand::~CTaskSimpleLand	src/Tasks/TaskTypes/TaskSimpleLand.cpp	
-0x70a8b0	58	20.7%	CVehicle::GetDirtLevel	src/Entity/Vehicle/VehicleRender.cpp	
-0x46f930	59	79.7%	CBrains::Func_46f930	src/Scripts/ScriptBrainsAndTaskHelpers.cpp	
-0x567c30	59	81.4%	CPtrNode::Func_567c30	src/Core/Pools.cpp	
-0x41cdd0	60	23.3%	CTaskComplexSequence::HasTaskOfType	src/Entity/Vehicle/SimpleBikeAI.cpp	
-0x494140	60	30.0%	CTaskSimplePause::ProcessPed	src/Tasks/TaskTypes/TaskSimplePause.cpp	
-0x5ba060	60	80.0%	CMatrix::ScaleXYZ	src/Plant/ProcObjectMan.cpp	
-0x5bb710	60	6.7%	CClothes::Func_5bb710	src/Entity/Ped/Clothes.cpp	
-0x636e50	60	71.7%	SaveSlot	src/save/SaveFiles.cpp	
-0x638680	60	23.3%	Func_638680	src/Entity/Ped/PedSlots.cpp	
-0x7619f0	60	25.0%	Func_7619f0	src/RenderWare/RwHelpers.cpp	
-0x4b3540	61	32.8%	CTaskSimpleFight::Func_4b3540	src/Tasks/CTaskSimpleFightCombo.cpp	
-0x541f10	61	82.0%	IsValidPoolDummy_541f10	src/Entity/Dummy/Dummy.cpp	
-0x59ce10	61	86.9%	Func_59ce10	src/menu/LoadingScreen.cpp	
-0x625070	61	39.3%	GetScriptedTaskStatus	src/Entity/Ped/PedTypes.cpp	
-0x676300	61	75.4%	CDriveTarget::~CDriveTarget	src/Entity/Vehicle/CarEnterExit.cpp	
-0x4b8fa0	62	87.1%	CEvent::Func_4b8fa0	src/Events/CEvent.cpp	
-0x5626a0	62	45.2%	CPlayerPedData::ClearIntelligence	src/Entity/Ped/PlayerPedData.cpp	
-0x5647f0	62	38.7%	CPlayerPedData::~CPlayerPedData	src/Entity/Ped/PlayerPedData.cpp	
-0x57cb90	62	80.6%	Func_57cb90	src/World/World.cpp	
-0x59cba0	62	85.5%	InitLoadingScreen	src/menu/LoadingScreen.cpp	
-0x651550	62	45.2%	CTaskSimpleStandStill::~CTaskSimpleStandStill	src/Tasks/TaskTypes/TaskSimpleDie.cpp	
-0x6cab20	62	71.0%	CTaskAllocatorAttack::ProcessGroup	src/Tasks/TaskAllocator.cpp	Task/TaskAllocator/taskallocator.cpp:190
-0x493dd0	63	76.2%	CTaskComplexWanderStandard::~CTaskComplexWanderStandard	src/Tasks/TaskTypes/TaskComplexWanderStandard.cpp	
-0x493f00	63	76.2%	CTaskComplexWanderCriminal::~CTaskComplexWanderCriminal	src/Tasks/TaskTypes/TaskComplexWanderStandard.cpp	
-0x651c20	63	90.5%	CTaskSimpleDie::~CTaskSimpleDie	src/Tasks/TaskTypes/TaskSimpleDie.cpp	
-0x724f30	63	30.2%	Func_724f30	src/World/WaterLevel.cpp	
-0x4106c0	64	39.1%	CCompressedVector::Uncompress	src/Collision/CollisionTests.cpp	
-0x41acf0	64	10.9%	CColSphere::IsPointWithin	src/Collision/ColModel.cpp	
-0x54ec70	64	4.7%	?$CLinkList::RemoveAll	src/streaming/LoadingScreen.cpp	
-0x657b50	64	45.3%	CTaskSimpleWaitUntilAreaCodesMatch::ProcessPed	src/Tasks/TaskTypes/TaskComplexUseMobilePhone.cpp	Task/TaskBasic.cpp:3972
-0x707480	64	23.4%	Func_707480	src/Entity/Vehicle/Train.cpp	
-0x7685a0	64	4.7%	?$CLinkList::RemoveAll	src/render/VisibilityPlugins.cpp	
-0x778bd0	64	71.9%	Func_778bd0	src/platform/MemoryMgr.cpp	
-0x4221e0	65	52.3%	CMentalState::IncrementAnger	src/Entity/Ped/MentalState.cpp	
-0x458d50	65	40.0%	CPickup::GetPosn	src/World/PhoneBooth.cpp	
-0x468900	65	6.2%	CStuckCarCheck::Init	src/Entity/Vehicle/StuckCarCheck.cpp	Control/script.cpp:884
-0x4b0480	65	12.3%	CList::InsertBeforeItem	src/Fx/List.cpp	
-0x605b20	65	33.8%	CPedAttractor::ComputeDeltaPos	src/Entity/Ped/PedAttractorQueues.cpp	Peds/PedAttractor.cpp:327
-0x605b70	65	33.8%	CPedAttractor::ComputeDeltaHeading	src/Entity/Ped/PedAttractorQueues.cpp	Peds/PedAttractor.cpp:332
-0x6387f0	65	30.8%	CCoverPoint::Func_6387f0	src/Entity/Ped/PedSlots.cpp	
-0x66e5a0	65	86.2%	CTaskSimpleCreateCarAndGetIn::~CTaskSimpleCreateCarAndGetIn	src/Tasks/TaskTypes/CarTaskDoorStatesAndExit.cpp	
-0x6864f0	65	36.9%	CTaskComplexGangLeader::~CTaskComplexGangLeader	src/Tasks/TaskTypes/TaskComplexGangLeader.cpp	
-0x690970	65	20.0%	CPathNode::Func_690970	src/Path/PatrolRoute.cpp	
-0x6af070	65	52.3%	CTaskComplexPartnerChat::MakeAbortable	src/Tasks/TaskTypes/TaskComplexPartner.cpp	Task/TaskPartner.cpp:607
-0x7104a0	65	69.2%	CVehicle::DeleteRwObject	src/Entity/Vehicle/Vehicle.cpp	Vehicles/Vehicle.cpp:434
-0x73fd80	65	9.2%	IntPow	src/render/PostEffects.cpp	
-0x541d20	66	80.3%	CRecordBuffer::SaveToFile	src/streaming/Directory.cpp	
-0x54c6f0	66	13.6%	CPtrVec::Func_54c6f0	src/Core/PtrVec.cpp	
-0x5ae050	66	45.5%	InteriorManager_c::AreAnimsLoaded	src/Interior/InteriorManager.cpp	Interiors/InteriorManager.cpp:183
-0x5f29a0	66	78.8%	Func_5f29a0	src/render/CustomPipelines.cpp	
-0x5f3620	66	78.8%	Func_5f3620	src/render/CustomPipelines.cpp	
-0x5fa550	66	25.8%	Func_5fa550	src/Entity/Ped/GangInfo.cpp	
-0x683a40	66	21.2%	CTaskComplexSmartFleePoint::ComputeFleeDir	src/Tasks/TaskTypes/TaskComplexFlee.cpp	Task/TaskFlee.cpp:325
-0x71df20	66	27.3%	CVehicle::Func_71df20	src/Entity/Vehicle/Vehicle.cpp	
-0x7214a0	66	25.8%	Func_7214a0	src/World/WaterLevel.cpp	
-0x454f70	67	10.4%	CPathFind::ReturnInteriorNodeIndex	src/Path/PathFind.cpp	Control/pathfind.cpp:2872
-0x4b0420	67	10.4%	CList::InsertAfterItem	src/Fx/List.cpp	
-0x5868c0	67	46.3%	Func_5868c0	src/World/TheZones.cpp	
-0x6363c0	67	68.7%	IKChain_c::Func_6363c0	src/Ragdoll/IkMgr.cpp	
-0x63be20	67	89.6%	CTaskSimpleFight::Func_63be20	src/Tasks/TaskTypes/TaskSimpleFightCombo.cpp	
-0x651d00	67	50.7%	CTaskSimpleDie::~CTaskSimpleDie	src/Tasks/TaskTypes/TaskSimpleDie.cpp	
-0x654ef0	67	79.1%	CTaskSimpleWaitForPizza::ProcessPed	src/Tasks/TaskTypes/TaskSimpleWaitForPizza.cpp	Task/TaskBasic.cpp:2127
-0x668aa0	67	26.9%	CTaskComplexLeaveCarAsPassengerWait::CreateNextSubTask	src/Tasks/TaskTypes/CarDriveEnterLeaveTasks.cpp	Task/TaskCar.cpp:1695
-0x66d680	67	49.3%	CTaskComplexCarSlowBeDraggedOut::Func_66d680	src/Tasks/TaskTypes/CarTaskDoorStatesAndExit.cpp	
-0x762330	67	44.8%	AtomicRemoveAnimFromSkin	src/RenderWare/RwSkinLights.cpp	
-0x63f5d0	68	92.6%	CTaskSimpleThrowControl::MakeAbortable	src/Tasks/TaskTypes/TaskSimpleThrowControl.cpp	Task/TaskAttack.cpp:3286
-0x6f5780	68	7.4%	CDamageManager::ProgressAeroplaneDamage	src/Entity/Vehicle/DamageMgr.cpp	Vehicles/DamageMgr.cpp:285
-0x740310	68	66.2%	Func_740310	src/render/PostEffects.cpp	
+0x404370	3	NOPICK	??0CVector2D@@	src/Core/VectorHelpers.cpp	
+0x4ee250	5	NOPICK	?GetStreamingRequestCount_4ee330@@	src/Audio/Entities/AEPedSpeechAudioEntity.cpp	
+0x470240	10	NOPICK	?Add@CPatrolRoute@@	src/Scripts/ScriptBrainsAndTaskHelpers.cpp	
+0x520044	12	50.0%	__break	src/Camera/Camera.cpp	
+0x76d5f0	21	15.4%	CWeaponInfo::SetBit4At25	src/Weapon/WeaponProjectiles.cpp	
+0x421c80	24	NOPICK	?Func_421ca0@CPlaceable@@	src/Path/PathFindHelpers.cpp	
+0x4681d0	24	NOPICK	?Func_4681f0@CCamera@@	src/Path/Routes.cpp	
+0x6a35a0	25	0.0%	CValueHolder::ClearWordC	src/Core/ValueHolder.cpp	
+0x406ea0	26	NOPICK	?Func_406f70@CBaseModelInfo@@	src/streaming/MiscHelpers.cpp	
+0x62e6e0	26	14.7%	CBitFlagSetters::IsBitSet	src/Entity/Ped/PedPopulation.cpp	
+0x778dd0	26	43.3%	CRecord16Table::Clear_778dd0	src/platform/MemoryMgr.cpp	
+0x45f500	27	19.8%	CopyMousePosition	src/World/Replay.cpp	
+0x5f6800	31	40.5%	SetAtomicMaterialColorAndTexture	src/render/CustomPipelines.cpp	
+0x643b70	33	NOPICK	?MakeAbortable@CTaskSimpleFight@@	src/Tasks/TaskTypes/TaskComplexKillPedOnFoot.cpp	
+0x65b150	33	NOPICK	?ControlSubTask@CTaskComplexSunbathe@@	src/Tasks/TaskTypes/TaskComplexUseMobilePhone.cpp	
+0x406f00	36	NOPICK	?Func_406f70@CBaseModelInfo@@	src/streaming/MiscHelpers.cpp	
+0x41ab70	36	NOPICK	?RequestModel_408b00@@	src/Collision/ColModel.cpp	
+0x7619c0	36	15.6%	CopySkinToBoneMatrix	src/RenderWare/RwHelpers.cpp	
+0x41ab10	37	NOPICK	?RequestModel_408b00@@	src/Collision/ColModel.cpp	
+0x41ab40	37	NOPICK	?RequestModel_408b00@@	src/Collision/ColModel.cpp	
+0x406f30	38	NOPICK	?Func_406f70@CBaseModelInfo@@	src/streaming/MiscHelpers.cpp	
+0x4102b0	38	NOPICK	?inline_depth@@	src/Collision/CollisionTests.cpp	
+0x4d2e20	38	34.8%	AppendMaterial_4d2e20	src/Models/VehicleModelInfo.cpp	
+0x4758e0	44	81.8%	CCameraFieldAccessors::InitSixFields	src/Scripts/ScriptFieldAccessors.cpp	
+0x407130	45	PREFIX	GetAnimBlock_407130	src/streaming/MiscHelpers.cpp	
+0x5d4430	45	71.1%	CAECutsceneTrackManager::Initialise	src/Audio/AudioInitialise.cpp	Audio/AudioEngineInit_overlay.cpp:234
+0x410410	46	NOPICK	?Func_410480@CColPoint@@	src/Collision/CollisionTests.cpp	
+0x4d9a00	46	39.4%	CAnimBlendHierarchy::GetSequenceBlock_4d9a00	src/Animation/AnimBlendHierarchy.cpp	
+0x5cb360	46	50.0%	AttachCutsceneObjectToFrame	src/Scripts/Cutscene.cpp	
+0x57cb60	47	95.7%	WalkNodePairs	src/World/World.cpp	
+0x674cf0	47	NOPICK	?Func_674c60@CTaskSimpleCreateCarAndGetIn@@	src/Entity/Vehicle/CarEnterExit.cpp	
+0x735d40	47	7.8%	CopyUppercaseGxtString	src/render/Font.cpp	
+0x408600	49	NOPICK	?Func_408640@@	src/streaming/Streaming.cpp	
+0x61ac90	49	13.6%	CGroupDecisionParams::ResetWithFlags	src/Entity/Ped/PedIK.cpp	
+0x5d1400	51	71.4%	SetTxdSlotWord6_5d1400	src/streaming/FileLoader.cpp	
+0x62f520	51	90.2%	IsAttractorOpen	src/Entity/Ped/PedPopulation.cpp	
+0x680ab0	51	62.7%	CTaskComplexUseWaterCannon::UpdateFireTruckControl	src/Tasks/TaskTypes/TaskEmergencyServices.cpp	
+0x6ae5d0	52	80.8%	CTaskComplexPartner::IsPairedWithPed	src/Tasks/TaskTypes/TaskComplexPartner.cpp	
+0x61aad0	53	36.4%	CIdMatchSet::AllowsId	src/Entity/Ped/PedIK.cpp	
+0x724f30	54	30.2%	FindGroundWithinMap	src/World/WaterLevel.cpp	
+0x7619f0	54	25.0%	CopyInverseSkinToBoneMatrix	src/RenderWare/RwHelpers.cpp	
+0x406ec0	55	NOPICK	?Func_406f70@CBaseModelInfo@@	src/streaming/MiscHelpers.cpp	
+0x515a70	55	8.9%	CAccidentManager::GetNumberOfFreeAccidents	src/World/AccidentManager.cpp	
+0x5ca8b0	55	5.9%	Func_5ca8b0	src/Scripts/Cutscene.cpp	
+0x60d090	55	NOPICK	?Func_60d0f0@CPointRoute@@	src/Entity/Ped/PedObstacleRouting.cpp	
+0x764db0	55	17.1%	CGrowableIntArray::Func_764db0	src/RenderWare/D3DResourceSystem.cpp	
+0x4d2130	56	96.4%	IsWeatherAllowedForVariant	src/Models/VehicleModelInfo.cpp	
+0x61ef00	56	21.7%	CDecisionMaker::ClearDecision	src/Entity/Ped/InterestingEvents.cpp	
+0x606bd0	58	15.8%	CPedAttractor::GetPedQueueIndex	src/Entity/Ped/PedAttractor.cpp	
+0x421d10	59	7.0%	CPlaceable::SetPosn	src/Path/PathFindHelpers.cpp	
+0x4b8fa0	59	87.1%	CEvent::IsValidForPed	src/Events/CEvent.cpp	
+0x758680	59	NOPICK	?CanUseStencilShadows@@	src/render/Sprite2d.cpp	
+0x638680	60	23.3%	HeadingToByte	src/Entity/Ped/PedSlots.cpp	
+0x6a4600	60	55.2%	CTaskSimpleLand::CTaskSimpleLand	src/Tasks/TaskTypes/TaskSimpleLand.cpp	
+0x46a650	61	55.4%	IsCarUpsideDownByHandle_46a650	src/Entity/Vehicle/StuckCarCheck.cpp	
+0x5f9170	61	65.7%	SetGeometryPrelightColour	src/render/CustomPipelines.cpp	
+0x57cb90	62	80.6%	CountModelsInList	src/World/World.cpp	
+0x4db9f0	63	5.1%	CAnimBlendAssociation::UpdateTimeStep	src/Animation/AnimBlendAggregate.cpp	Animation/AnimBlendUpdate.cpp:13
+0x5868c0	63	46.3%	SetZoneColour	src/World/TheZones.cpp	
+0x541d20	64	80.3%	CRecordBuffer::SaveToFile	src/streaming/Directory.cpp	
+0x541f10	64	82.0%	IsValidPoolDummy_541f10	src/Entity/Dummy/Dummy.cpp	
+0x7685a0	64	4.7%	AlphaObjectInfo>::RemoveAll	src/render/VisibilityPlugins.cpp	
+0x4bec10	65	17.4%	CEventScriptCommand::Clone	src/Events/CEvent.cpp	Event/Events.cpp:3266
+0x778bd0	66	71.9%	AllocateAndTrackMemory	src/platform/MemoryMgr.cpp	
+0x605b20	67	33.8%	CPedAttractor::ComputeDeltaPos	src/Entity/Ped/PedAttractorQueues.cpp	Peds/PedAttractor.cpp:327
+0x605b70	67	33.8%	CPedAttractor::ComputeDeltaHeading	src/Entity/Ped/PedAttractorQueues.cpp	Peds/PedAttractor.cpp:332
+0x651d00	67	50.7%	CTaskSimpleDie::CTaskSimpleDie	src/Tasks/TaskTypes/TaskSimpleDie.cpp	
+0x5f29a0	68	78.8%	SetEnvMapTexture_5f29a0	src/render/CustomPipelines.cpp	
+0x5f3620	68	78.8%	SetEnvMapTexture_5f3620	src/render/CustomPipelines.cpp	
 0x765f30	68	88.2%	FindTxdSlotByHash_765f30	src/streaming/TxdStore.cpp	
 0x547560	69	49.3%	LoadCollisionBounds_547560	src/Models/ModelFileLoad.cpp	
-0x5aadd0	69	43.5%	InteriorGroup_c::CalcIsVisible	src/Interior/InteriorGroup.cpp	Interiors/InteriorGroup.cpp:1023
-0x617150	69	40.6%	Func_617150	src/Entity/Ped/PedGroupResponses.cpp	
-0x61ef00	69	21.7%	CDecisionMaker::Func_61ef00	src/Entity/Ped/InterestingEvents.cpp	
-0x654750	69	21.7%	CTaskComplexUseEffect::CreateNextSubTask	src/Tasks/TaskTypes/TaskComplexUseEffect.cpp	Task/TaskBasic.cpp:1820
-0x732ff0	69	14.5%	RoadSignGlyph_732ff0	src/render/RoadSigns.cpp	
 0x407d10	70	81.4%	DeleteRwObjectsInList_407d10	src/streaming/Streaming.cpp	
-0x5a0cc0	70	31.4%	RadarBlipZoneVisible_5a0cc0	src/menu/Radar.cpp	
-0x5b58a0	70	90.0%	CBreakManager::Func_5b58a0	src/Breakable/BreakManager.cpp	
-0x5f9170	70	65.7%	Func_5f9170	src/render/CustomPipelines.cpp	
-0x5faf80	70	32.9%	CPed::Func_5faf80	src/Entity/Ped/PedMethods.cpp	
-0x5fbe50	70	25.7%	CPed::ReloadModel	src/Entity/Ped/PedMethods.cpp	
-0x5fbfc0	70	91.4%	CPed::Func_5fbfc0	src/Entity/Ped/PedMethods.cpp	
-0x617db0	70	11.4%	CPedGroup::~CPedGroup	src/Entity/Ped/PedIK.cpp	
-0x6209c0	70	91.4%	CDecisionMakers::Func_6209c0	src/Entity/Ped/Decision.cpp	
+0x55fc60	70	17.0%	CSimpleTransform::SetFromMatrix	src/Entity/Physical.cpp	
+0x5bfb40	70	2.3%	COctTree::NoOfChildren	src/Core/OctTree.cpp	Clothes/OctTree.cpp:81
+0x5fbfc0	70	91.4%	CPed::FindHeldEntityTask	src/Entity/Ped/PedMethods.cpp	
 0x67b2b0	70	94.3%	CTaskComplexWalkRoundBuildingAttempt::OffsetAlongDetourDirection	src/Tasks/TaskTypes/EvasiveAndHitWithCarTasks.cpp	
-0x7251b0	70	64.3%	Func_7251b0	src/World/WaterLevel.cpp	
-0x41b410	71	64.8%	Func_41b410	src/Collision/ColStore.cpp	
-0x4d6050	71	45.1%	CheckAutoMipFormat	src/render/RasterTracking.cpp	
-0x4d60a0	71	43.7%	CheckAutoMipRenderTargetFormat	src/render/RasterTracking.cpp	
-0x4d60f0	71	45.1%	CheckAutoMipCubeFormat	src/render/RasterTracking.cpp	
-0x4d6140	71	43.7%	CheckAutoMipCubeRenderTargetFormat_4d6140	src/render/RasterTracking.cpp	
-0x6a1000	71	53.5%	CTaskInteriorSitInChair::~CTaskInteriorSitInChair	src/Tasks/TaskTypes/TaskInterior.cpp	
-0x450350	72	87.5%	COnscreenTimer::Init	src/World/OnscreenTimer.cpp	Control/onsctime.cpp:91
-0x684510	72	15.3%	CTaskComplexSmartFleeEntity::CreateNextSubTask	src/Tasks/TaskTypes/TaskComplexFlee.cpp	Task/TaskFlee.cpp:503
-0x691db0	72	80.6%	CTaskComplexGoToPointAndStandStillTimed::~CTaskComplexGoToPointAndStandStillTimed	src/Tasks/TaskTypes/TaskGoToPoint.cpp	
-0x705640	72	23.6%	CTrainNode::Func_705640	src/Entity/Vehicle/TrainNode.cpp	
-0x41d900	73	46.6%	Func_41d900	src/Entity/Vehicle/SimpleBikeAI.cpp	
-0x4a3000	73	39.7%	Func_4a3000	src/Fx/CFx.cpp	
-0x4cebb0	73	11.0%	CBaseModelInfo::SetColModel	src/Models/BaseModelInfo.cpp	ModelInfo/BaseModelInfo.cpp:75
-0x55f850	73	28.8%	CMatrixLinkList::AddToList	src/Entity/Physical.cpp	
-0x63efa0	73	17.8%	UseGunAnimFinishCB	src/Tasks/TaskTypes/TaskSimpleUseGun.cpp	
-0x6e40f0	73	38.4%	CBike::GetComponentWorldPosition	src/Entity/Vehicle/BikeControl.cpp	Vehicles/Bike.cpp:395
-0x4505c0	74	12.2%	COnscreenTimer::AddClock	src/World/OnscreenTimer.cpp	Control/onsctime.cpp:167
-0x4d0f40	74	23.0%	SwapAtomicCB_4d0f40	src/Models/ModelInfoClasses.cpp	
-0x63bc20	74	52.7%	CTaskSimpleDuck::IsTaskInUseByOtherTasks	src/Tasks/TaskTypes/TaskSimpleFightCombo.cpp	
-0x675620	74	85.1%	Func_675620	src/Entity/Vehicle/CarEnterExit.cpp	
-0x70bab0	74	39.2%	CVehicle::SetUpDriver	src/Entity/Vehicle/Vehicle.cpp	Vehicles/Vehicle.cpp:1747
-0x767400	74	17.6%	Func_767400	src/render/VisibilityPlugins.cpp	
-0x40a060	75	37.3%	SetModelIsDeletable_40a060	src/streaming/Streaming.cpp	
+0x41b410	71	64.8%	LoadCollisionSlot	src/Collision/ColStore.cpp	
+0x4d0f40	71	23.0%	SwapAtomicCB_4d0f40	src/Models/ModelInfoClasses.cpp	
+0x6363c0	71	68.7%	IKChain_c::GetBoneWeight	src/Ragdoll/IkMgr.cpp	
+0x5aa230	72	41.3%	InteriorGroup_c::RemoveInterior	src/Interior/InteriorGroup.cpp	Interiors/InteriorGroup.cpp:110
+0x54ec70	74	4.7%	>::RemoveAll	src/streaming/LoadingScreen.cpp	
+0x5f46b0	74	77.2%	SetSpecularMapTexture	src/render/CustomPipelines.cpp	
+0x5faf80	74	32.9%	CPed::SetLookTarget	src/Entity/Ped/PedMethods.cpp	
+0x683a40	74	21.2%	CTaskComplexSmartFleePoint::ComputeFleeDir	src/Tasks/TaskTypes/TaskComplexFlee.cpp	Task/TaskFlee.cpp:325
+0x515040	75	23.7%	CBugstarMessage::AppendZeroInt	src/app/BugstarInterface.cpp	
 0x560c30	75	74.7%	CPlayerInfo::GetSpeed_Hook	src/Entity/Ped/PlayerInfo.cpp	
-0x5aa230	75	41.3%	InteriorGroup_c::Func_5aa230	src/Interior/InteriorGroup.cpp	
-0x5fc410	75	52.0%	CPed::SetPedDefaultDecisionMaker	src/Entity/Ped/PedMovement.cpp	Peds/Ped.cpp:509
-0x655200	75	36.0%	FindFreeSequence	src/Tasks/TaskComplexSequenceSlots.cpp	
-0x664ed0	75	16.0%	CTaskComplexEnterBoatAsDriver::CreateNextSubTask	src/Tasks/TaskTypes/CarTaskDeletingDtorDrafts.cpp	Task/TaskCar.cpp:1807
-0x689a10	75	26.7%	Func_689a10	src/Tasks/TaskTypes/TaskSocialInteractions.cpp	
-0x703f50	75	14.7%	CTrailer::ResetSuspension	src/Entity/Vehicle/Trailer.cpp	Vehicles/Trailer.cpp:393
-0x746170	75	26.7%	CRealTimeShadowManager::Shutdown	src/render/RealTimeShadow.cpp	
-0x75cbf0	75	61.3%	Func_75cbf0_4f5	src/World/Weather.cpp	
-0x76d0c0	75	32.0%	GetProjectilePos_48df	src/Weapon/WeaponProjectiles.cpp	
-0x4990c0	76	85.5%	RemoveScriptCheckpoint	src/Scripts/ScriptSearchLights.cpp	
-0x515040	76	23.7%	CBugstarMessage::Func_515040	src/app/BugstarInterface.cpp	
-0x5410b0	76	64.5%	CControllerConfig::Func_5410b0	src/platform/ControllerConfig.cpp	
-0x5a1e20	76	51.3%	Func_5a1e20	src/menu/Radar.cpp	
-0x63a540	76	39.5%	CTaskSimplePlayHandSignalAnim::~CTaskSimplePlayHandSignalAnim	src/Tasks/TaskTypes/TaskAnimations.cpp	
-0x5510e0	77	67.5%	CPad::GetEnterTargeting	src/platform/Pad.cpp	Core/Pad.cpp:1952
-0x694fd0	77	83.1%	CTaskComplexGoToPointAnyMeans::~CTaskComplexGoToPointAnyMeans	src/Tasks/TaskTypes/TaskComplexWander.cpp	
-0x6bfb90	77	18.2%	CTaskSimplePutDownEntity::~CTaskSimplePutDownEntity	src/Tasks/TaskTypes/TaskSimpleHoldEntity.cpp	
-0x41b180	78	76.9%	Func_41b180	src/Collision/ColStore.cpp	
-0x4b1ef0	78	37.2%	CFxSystem::Exit	src/Fx/FxSystem.cpp	
-0x5f1290	78	38.5%	Func_5f1290	src/save/SaveGame.cpp	
-0x6173e0	78	26.9%	AddPedGroup	src/Entity/Ped/PedIK.cpp	
-0x6758b0	78	69.2%	Func_6758b0	src/Entity/Vehicle/CarEnterExit.cpp	
-0x465600	79	63.3%	CTaskComplexWanderCop::~CTaskComplexWanderCop	src/Tasks/TaskTypes/TaskComplexWanderCop.cpp	
-0x4b9f80	79	36.7%	CEventEscalator::AffectsPed	src/Events/CEventPlayerCommandToGroupAttack.cpp	Event/Events.cpp:4076
-0x4e08b0	79	63.3%	RpAnimBlendClumpGetMainPartialAssociation	src/Animation/AnimBlendAggregate.cpp	
-0x5f46b0	79	77.2%	Func_5f46b0	src/render/CustomPipelines.cpp	
-0x65a490	79	26.6%	CTaskComplexDieInCar::CreateNextSubTask	src/Tasks/TaskTypes/TaskComplexUseMobilePhone.cpp	Task/TaskBasic.cpp:483
-0x6a11e0	79	29.1%	Func_6a11e0	src/Tasks/TaskTypes/TaskInterior.cpp	
-0x6a13d0	79	13.9%	Func_6a13d0	src/Tasks/TaskTypes/TaskInterior.cpp	
-0x6a15f0	79	30.4%	Func_6a15f0	src/Tasks/TaskTypes/TaskInterior.cpp	
-0x404ba0	80	15.0%	FindIplSlot	src/streaming/IplStore.cpp	
-0x405810	80	26.2%	RemoveUnneededIpls_405810	src/streaming/IplStore.cpp	
-0x41bbb0	80	26.2%	RemoveUnusedCollision	src/Collision/ColStore.cpp	
-0x5fb1d0	80	96.2%	CPed::CanBeRemoved	src/Entity/Ped/PedMethods.cpp	
-0x60ba00	80	80.0%	CPedShelterAttractor::ComputeAttractPos	src/Entity/Ped/PedAttractor.cpp	Peds/PedAttractor.cpp:559
-0x69daf0	80	97.5%	CTaskComplexFollowNodeRoute::Func_69daf0	src/Tasks/TaskTypes/TaskComplexWander.cpp	
-0x6c7c10	80	50.0%	Func_6c7c10	src/Entity/Ped/Formation.cpp	
-0x468a80	81	25.9%	CStuckCarCheck::RemoveCarFromCheck	src/Entity/Vehicle/StuckCarCheck.cpp	Control/script.cpp:1085
-0x493a90	81	81.5%	CEventLeaderEnteredCarAsDriver::~CEventLeaderEnteredCarAsDriver	src/Events/CEventLeaderEnteredCarAsDriverAccessors.cpp	
-0x57c160	81	18.5%	Func_57c160	src/Entity/Ped/PursuitCopJoin.cpp	
-0x5b3880	81	55.6%	Func_5b3880	src/Breakable/BreakManager.cpp	
-0x63f8d0	81	46.9%	CTaskSimpleBeKickedOnGround::MakeAbortable	src/Tasks/TaskTypes/TaskSimpleBeKickedOnGround.cpp	Task/TaskAttack.cpp:3351
-0x66e960	81	48.1%	Func_66e960	src/Tasks/TaskTypes/CarTaskDoorStatesAndExit.cpp	
-0x6a1420	81	56.8%	CTaskInteriorSitAtDesk::~CTaskInteriorSitAtDesk	src/Tasks/TaskTypes/TaskInterior.cpp	
-0x6cc7e0	81	85.2%	Func_6cc7e0	src/menu/Text.cpp	
-0x71df70	81	64.2%	IsVehiclePointerValid	src/Entity/Vehicle/Vehicle.cpp	
-0x74ed20	81	27.2%	Func_74ed20	src/render/MarkerRecords.cpp	
-0x766640	81	25.9%	FreeTextureDictionaryPool	src/streaming/TxdStore.cpp	
-0x41bc10	82	24.4%	LoadAllCollision_41bc10	src/Collision/ColStore.cpp	
-0x424ea0	82	35.4%	Func_424ea0	src/Entity/Vehicle/CarCtrl.cpp	
-0x49f280	82	58.5%	CTaskComplexBeCop::~CTaskComplexBeCop	src/Tasks/TaskTypes/TaskComplexBeCop.cpp	
-0x4b9910	82	15.9%	CEventGunShotWhizzedBy::~CEventGunShotWhizzedBy	src/Events/CEventGunShotWhizzedBy.cpp	
-0x560c80	82	87.8%	CPlayerInfo::GetPos	src/Entity/Ped/PlayerInfo.cpp	Core/player.cpp:1058
-0x5cd490	82	18.3%	LoadColBounds	src/Collision/ColAccel.cpp	
-0x5f5190	82	80.5%	EnvMatCopy	src/render/CustomPipelines.cpp	
-0x5fb600	82	48.8%	CPed::GetBikeRidingSkill	src/Entity/Ped/PedMethods.cpp	Peds/Ped.cpp:3411
-0x699480	82	48.8%	CTaskComplexWander::~CTaskComplexWander	src/Tasks/TaskTypes/TaskComplexWander.cpp	
-0x6c0290	82	43.9%	CTaskSimpleDuck::~CTaskSimpleDuck	src/Tasks/TaskTypes/TaskSimpleHoldEntity.cpp	
-0x405210	83	19.3%	RemoveRelatedIpls	src/streaming/IplStore.cpp	
-0x46ff70	83	81.9%	CTaskSimpleCarDriveTimed::ProcessPed	src/Scripts/ScriptBrainsAndTaskHelpers.cpp	
-0x682a50	83	27.7%	CTaskComplexPresentIDToCop::CreateNextSubTask	src/Tasks/TaskTypes/TaskEmergencyServices.cpp	Task/TaskEmergencyServices.cpp:566
-0x6931e0	83	47.0%	CTaskComplexFollowNodeRoute::GetNextWaypoint	src/Tasks/TaskTypes/TaskComplexWander.cpp	Task/TaskGoTo.cpp:1687
-0x695430	83	81.9%	CTaskComplexGotoDoorAndOpen::~CTaskComplexGotoDoorAndOpen	src/Tasks/TaskTypes/TaskComplexWander.cpp	
-0x6c09d0	83	50.6%	CTaskSimpleDuckWhileShotsWhizzing::~CTaskSimpleDuckWhileShotsWhizzing	src/Tasks/TaskTypes/TaskSimpleHoldEntity.cpp	
-0x6cab70	83	57.8%	CTaskAllocatorPlayerCommandAttack::ProcessGroup	src/Tasks/TaskAllocator.cpp	Task/TaskAllocator/taskallocator.cpp:276
-0x4259e0	84	7.1%	CPlaceable::SetPosnV	src/Entity/Vehicle/CarCtrl.cpp	
-0x5fc130	84	92.9%	CPed::Func_5fc130	src/Entity/Ped/PedMethods.cpp	
-0x623aa0	84	33.3%	Func_623aa0	src/Entity/Ped/PedIntelligenceProcess.cpp	
-0x71d280	84	33.3%	2CVehicle::~2CVehicle	src/Entity/Vehicle/Vehicle.cpp	
-0x413790	85	56.5%	IsWheelEntity_413790	src/Collision/CollisionTests.cpp	
-0x465030	85	36.5%	AddToListA	src/World/Restart.cpp	
-0x465080	85	36.5%	AddToListB	src/World/Restart.cpp	
-0x600030	85	89.4%	CPed::IsPointerValid	src/Entity/Ped/Ped.cpp	Peds/Ped.cpp:4281
-0x6016a0	85	81.2%	CPed::Func_6016a0	src/Entity/Ped/Ped.cpp	
-0x653800	85	64.7%	CTaskComplexSitDownThenIdleThenStandUp::ControlSubTask	src/Tasks/TaskTypes/TaskSimpleStandUp.cpp	Task/TaskBasic.cpp:1209
-0x675900	85	30.6%	Func_675900	src/Entity/Vehicle/CarEnterExit.cpp	
-0x732ea0	85	65.9%	Func_732ea0	src/Entity/Vehicle/LicensePlates.cpp	
-0x45f500	86	19.8%	Func_45f500	src/World/Replay.cpp	
-0x4b9a70	86	48.8%	CEventSeenPanickedPed::~CEventSeenPanickedPed	src/Events/CEventSeenPanickedPed.cpp	
-0x4d92f0	86	27.9%	CAnimBlendAssociation::~CAnimBlendAssociation	src/Animation/AnimBlendAssociation.cpp	
-0x5617d0	86	91.9%	CPlayerInfo::BlowUpRCBuggy	src/Entity/Ped/PlayerInfo.cpp	Core/player.cpp:1383
-0x568440	86	17.4%	CQuadTreeNode::GetAllMatchingPos	src/Collision/QuadTree.cpp	
-0x606ef0	86	82.6%	CPedAttractorManager::Func_606ef0	src/Entity/Ped/PedAttractor.cpp	
-0x691ea0	86	15.1%	CTaskComplexGoToPointAiming::Func_691ea0	src/Tasks/TaskTypes/TaskGoToPoint.cpp	
-0x4a09d0	87	92.0%	Func_4a09d0	src/Fx/NameToKey.cpp	
-0x4a3130	87	98.9%	IsGlassBreakable	src/Fx/CFx.cpp	
-0x4b2f70	87	96.6%	CEventGroup::HasScriptCommandOfTaskType	src/Events/CEventGroup.cpp	Event/EventGroup.cpp:261
-0x567ec0	87	4.6%	CPtrList::Flush	src/Core/Pools.cpp	
-0x59cbf0	87	55.2%	CdStreamRead	src/menu/LoadingScreen.cpp	
-0x5b9e10	87	56.3%	IsValidPoolObject_5b9e10	src/Plant/ProcObjectMan.cpp	
-0x664390	87	69.0%	CTaskComplexDragPedFromCar::ControlSubTask	src/Tasks/TaskTypes/DragPedFromCarTasks.cpp	Task/TaskCar.cpp:1329
-0x669050	87	36.8%	CTaskComplexScreamInCarThenLeave::CreateNextSubTask	src/Tasks/TaskTypes/CarDriveEnterLeaveTasks.cpp	Task/TaskCar.cpp:2649
-0x6f8990	87	50.6%	CAutomobile::Func_6f8990	src/Entity/Vehicle/HandlingMgr.cpp	
-0x757ee0	87	48.3%	CSprite2d::Func_757ee0	src/render/Sprite2d.cpp	
-0x4a6dd0	88	21.6%	CFx::Func_4a6dd0	src/Fx/CFx.cpp	
-0x4a71a0	88	21.6%	CFx::Func_4a71a0	src/Fx/CFx.cpp	
-0x4d55a0	88	25.0%	RemoveRasterFromList	src/render/RasterTracking.cpp	
-0x5b4850	88	14.8%	CBreakObject::Func_5b4850	src/Breakable/BreakManager.cpp	
-0x5bc170	88	79.5%	Func_5bc170	src/Entity/Ped/Clothes.cpp	
-0x612990	88	64.8%	Func_612990	src/Entity/Ped/PedGroupTaskAllocation.cpp	
-0x638080	88	53.4%	Func_638080	src/Entity/Ped/PedSlots.cpp	
-0x64cec0	88	15.9%	CTaskComplexKillPedOnFootStealth::CreateNextSubTask	src/Tasks/TaskTypes/TaskComplexKillPedOnFootStealth.cpp	Task/TaskAttack.cpp:4443
+0x5ec840	75	PREFIX	CloseSaveFile	src/save/SaveGame.cpp	
+0x71df20	75	27.3%	CVehicle::ScalarDeletingDestructor	src/Entity/Vehicle/Vehicle.cpp	
+0x76de00	75	25.6%	Func_76de00	src/Weapon/WeaponProjectiles.cpp	
+0x6f2220	76	21.1%	CBoat::SetModelIndex	src/Entity/Vehicle/Boat.cpp	Vehicles/boat.cpp:159
+0x454f70	77	10.4%	CPathFind::ReturnInteriorNodeIndex	src/Path/PathFind.cpp	Control/pathfind.cpp:2872
+0x48bc30	77	28.0%	ReadUsedObjects	src/Scripts/TheScripts.cpp	
+0x41b180	78	76.9%	MarkInteriorCollisionAtPoint	src/Collision/ColStore.cpp	
+0x69daf0	80	97.5%	CTaskComplexFollowNodeRoute::AdvanceRouteAndAbortSecondaryTask	src/Tasks/TaskTypes/TaskComplexWander.cpp	
+0x7789f0	82	89.4%	PushMemoryId	src/platform/MemoryMgr.cpp	
+0x4106c0	83	39.1%	CCompressedVector::Uncompress	src/Collision/CollisionTests.cpp	
+0x413790	84	56.5%	IsWheelEntity_413790	src/Collision/CollisionTests.cpp	
+0x5fc130	84	92.9%	CPed::CanThrowHeldEntity	src/Entity/Ped/PedMethods.cpp	
+0x623aa0	84	33.3%	AllocatePedIntelligenceAtHandle	src/Entity/Ped/PedIntelligenceProcess.cpp	
+0x675620	84	98.8%	IsCarQuickJackPossible	src/Entity/Vehicle/CarEnterExit.cpp	
+0x4259e0	86	7.1%	CPlaceable::SetPosnV	src/Entity/Vehicle/CarCtrl.cpp	
+0x54c6f0	86	13.6%	CPtrVec::EraseRange	src/Core/PtrVec.cpp	
+0x606ef0	86	82.6%	CPedAttractorManager::GetHeadOfAttractorQueue	src/Entity/Ped/PedAttractor.cpp	
+0x66e960	86	48.1%	SayVehicleEntryLine	src/Tasks/TaskTypes/CarTaskDoorStatesAndExit.cpp	
+0x638080	87	53.4%	GetTriangleEdgeVector	src/Entity/Ped/PedSlots.cpp	
+0x612990	88	64.8%	GetDefaultTaskAllocator	src/Entity/Ped/PedGroupTaskAllocation.cpp	
 0x498e40	89	87.6%	MoveSearchLightToEntity	src/Scripts/ScriptSearchLights.cpp	
-0x4d37b0	89	61.8%	CVehicleModelInfo::SetupPlate_4d37b0	src/Models/VehicleModelInfo.cpp	
-0x6ca120	89	59.6%	CTaskAllocatorKillThreatsBasic::~CTaskAllocatorKillThreatsBasic	src/Tasks/TaskAllocator.cpp	
-0x6ca530	89	59.6%	CTaskAllocatorKillThreatsDriveby::~CTaskAllocatorKillThreatsDriveby	src/Tasks/TaskAllocator.cpp	
-0x451190	90	94.4%	Func_451190	src/Path/PathFind.cpp	
-0x4f5470	90	61.1%	CAERadioTrackManager::SetBassEnhanceOnOff	src/Audio/Managers/AERadioTrackManager.cpp	Audio/AERadioTrackManager.cpp:832
-0x5a7770	90	73.3%	Interior_c::~Interior_c	src/Interior/Interior.cpp	
-0x5b5910	90	31.1%	CDummyObject::Func_5b5910	src/Entity/Dummy/DummyObject.cpp	
-0x65a620	90	63.3%	CTaskSimpleTired::ProcessPed	src/Tasks/TaskTypes/TaskComplexUseMobilePhone.cpp	Task/TaskBasic.cpp:859
-0x680500	90	25.6%	CTaskComplexPresentIDToCop::Func_680500	src/Tasks/TaskTypes/TaskEmergencyServices.cpp	
-0x73b180	90	46.7%	Func_73b180	src/Breakable/Glass.cpp	
-0x759870	90	28.9%	MoveRec_759870	src/World/Weather.cpp	
-0x77b7f0	90	54.4%	InitPads	src/platform/PlatformHelpers.cpp	
-0x40c3e0	91	35.2%	SetSpecialCharIsDeletable_40c3e0	src/streaming/Streaming.cpp	
-0x41bd30	91	19.8%	CColPool::~CColPool	src/Collision/ColStore.cpp	
-0x458260	91	82.4%	Func_458260	src/World/PhoneBooth.cpp	
-0x4993c0	91	75.8%	Func_4993c0	src/Scripts/ScriptSearchLightTests.cpp	
-0x4d93c0	91	44.0%	CAnimBlendAssociation::~CAnimBlendAssociation	src/Animation/AnimBlendAggregate.cpp	
-0x5474a0	91	49.5%	Func_5474a0	src/Models/ModelFileLoad.cpp	
-0x5686f0	91	19.8%	CQuadTreePool::~CQuadTreePool	src/Collision/QuadTree.cpp	
-0x5adff0	91	87.9%	InteriorManager_c::GetBoundingBox	src/Interior/InteriorManager.cpp	Interiors/InteriorManager.cpp:160
-0x666e40	91	89.0%	CTaskSimpleCarDrive::Func_666e40	src/Tasks/TaskTypes/LeaveCarAndDriveTasks.cpp	
-0x6a1230	91	45.1%	CTaskInteriorLieInBed::~CTaskInteriorLieInBed	src/Tasks/TaskTypes/TaskInterior.cpp	
-0x757690	91	54.9%	DrawRect	src/render/DrawRect.cpp	
-0x766130	91	19.8%	CTxdPool::~CTxdPool	src/streaming/TxdStore.cpp	
-0x41ad60	92	13.0%	CColSphere::IntersectSphere	src/Collision/ColModel.cpp	Collision/ColSphere.cpp:101
-0x4b3130	92	80.4%	CEventGroup::CopyToPed	src/Events/CEventGroup.cpp	
-0x4b9dc0	92	45.7%	CEventPlayerCommandToGroup::~CEventPlayerCommandToGroup	src/Events/CEventPlayerCommandToGroup.cpp	
-0x4ba010	92	44.6%	CEventDanger::~CEventDanger	src/Events/CEventDanger.cpp	
-0x4d8f40	92	63.0%	CAnimBlendAssociation::~CAnimBlendAssociation	src/Animation/AnimBlendAssociation.cpp	
-0x5167b0	92	31.5%	CIdleCam::Func_5167b0	src/Camera/Cam.cpp	
-0x547500	92	42.4%	FinishLoadClumpFile	src/Models/ModelFileLoad.cpp	
-0x5f7210	92	37.0%	Func_5f7210	src/Plant/PlantRecords.cpp	
+0x451190	90	94.4%	GetPathAreaIndex	src/Path/PathFind.cpp	
+0x486570	90	27.5%	DrawScriptSpheres	src/Scripts/TheScripts.cpp	
+0x5bc920	90	40.9%	RequestClothingModel	src/Entity/Ped/Clothes.cpp	
+0x5f7210	90	37.0%	IsPlantTriangleVisible	src/Plant/PlantRecords.cpp	
+0x705780	91	14.4%	CTrain::SetModelIndex	src/Entity/Vehicle/Train.cpp	Vehicles/train.cpp:202
+0x41db90	92	13.0%	CPlaceable::GetRight	src/Entity/Vehicle/SimpleBikeAI.cpp	
+0x5474a0	92	49.5%	StartLoadClumpFile	src/Models/ModelFileLoad.cpp	
 0x606980	92	55.4%	CPedAttractor::IsRegisteredWithPed	src/Entity/Ped/PedAttractor.cpp	Peds/PedAttractor.cpp:236
-0x654450	92	14.1%	IsSunbathingWeather	src/Tasks/TaskTypes/TaskComplexSunbathe.cpp	
-0x66ba00	92	79.3%	CTaskSimpleCarWaitToSlowDown::~CTaskSimpleCarWaitToSlowDown	src/Tasks/TaskTypes/CarTaskDoorStatesAndExit.cpp	
-0x693180	92	82.6%	CTaskComplexFollowNodeRoute::GetLastWaypoint	src/Tasks/TaskTypes/TaskComplexWander.cpp	Task/TaskGoTo.cpp:1678
-0x43cd50	93	82.8%	Func_43cd50	src/Entity/Ped/Conversations.cpp	
-0x567f20	93	7.5%	CPtrListDouble::Flush	src/Core/Pools.cpp	
-0x57ad50	93	47.3%	CCurrentVehicle::Process	src/Entity/Ped/Wanted.cpp	Core/user.cpp:122
-0x5bc920	93	40.9%	Func_5bc920	src/Entity/Ped/Clothes.cpp	
-0x6848f0	93	97.8%	CTaskComplexFleeShooting::MakeAbortable	src/Tasks/TaskTypes/TaskComplexFlee.cpp	Task/TaskFlee.cpp:603
-0x68cf60	93	20.4%	CTaskGangHasslePed::CreateNextSubTask	src/Tasks/TaskTypes/TaskSocialInteractions.cpp	Task/TaskGangs.cpp:1888
-0x407660	94	93.6%	CStreamingInfo::AddToList	src/streaming/Streaming.cpp	Renderer/streaming.cpp:176
-0x479fe0	94	69.1%	InitScriptRecords	src/Tasks/TaskTypes/TaskSimpleSetCharIgnoreWeaponRangeFlag.cpp	
-0x546eb0	94	7.4%	CEntryInfoList::Flush	src/World/EntryInfoNode.cpp	Core/EntryInfoList.cpp:15
-0x5d4ad0	94	60.6%	CAECollisionAudioEntity::Initialise	src/Audio/AudioInitialise.cpp	Audio/AudioEngineInit_overlay.cpp:442
-0x63a180	94	63.8%	Func_63a180	src/Tasks/TaskTypes/TaskAnimations.cpp	
-0x6c60f0	94	60.6%	CTaskComplexReactToGunAimedAt::~CTaskComplexReactToGunAimedAt	src/Tasks/TaskTypes/TaskComplexInvestigateDeadPed.cpp	
+0x6551a0	92	13.1%	CleanUpTaskSequencesForShutdown	src/Tasks/TaskComplexSequenceSlots.cpp	
+0x7214a0	93	25.8%	WaterDistanceFade	src/World/WaterLevel.cpp	
+0x4d37b0	94	61.8%	CVehicleModelInfo::SetupPlate_4d37b0	src/Models/VehicleModelInfo.cpp	
+0x55ff30	94	19.5%	Func_55ff30	src/Entity/Physical.cpp	
+0x55ff90	94	19.5%	Func_55ff90	src/Entity/Physical.cpp	
 0x41dbf0	95	93.7%	CPlaceable::GetForward	src/Entity/Vehicle/SimpleBikeAI.cpp	
-0x4428b0	95	31.6%	RemoveEntryExit	src/World/EntryExitManager.cpp	
-0x456e00	95	76.8%	Func_456e00	src/Path/PathFind.cpp	
-0x5d2f90	95	80.0%	CVehicleStructurePool::~CVehicleStructurePool	src/streaming/FileLoader.cpp	
-0x5d7ce0	95	54.7%	LoadHudTextures	src/platform/GameStartup.cpp	
-0x6178d0	95	27.4%	Func_6178d0	src/Entity/Ped/PedIK.cpp	
-0x6434c0	95	34.7%	CTaskComplexKillPedOnFootMelee::Clone	src/Tasks/TaskTypes/TaskComplexKillPedOnFoot.cpp	
-0x666800	95	60.0%	CTaskComplexLeaveCarAndWander::CreateNextSubTask	src/Tasks/TaskTypes/LeaveCarAndDriveTasks.cpp	Task/TaskCar.cpp:2495
-0x6ca1f0	95	26.3%	CTaskAllocatorKillThreatsBasic::ProcessGroup	src/Tasks/TaskAllocator.cpp	Task/TaskAllocator/taskallocator.cpp:305
-0x6cb810	95	91.6%	ClearPrints	src/menu/Text.cpp	
-0x6f8470	95	66.3%	CHandlingMgr::Func_6f8470	src/Entity/Vehicle/HandlingMgr.cpp	
-0x732560	95	4.2%	GetPlateCharCell_732560	src/Entity/Vehicle/LicensePlates.cpp	
-0x422240	96	71.9%	CPedIntelligence::IncrementAngerAtPlayer	src/Entity/Ped/MentalState.cpp	
-0x4d2e50	96	16.7%	CollectMaterialsCB_4d2e50	src/Models/VehicleModelInfo.cpp	
-0x6579d0	96	25.0%	CTaskComplexUseSequence::CreateFirstSubTask	src/Tasks/TaskTypes/TaskComplexUseMobilePhone.cpp	Task/TaskBasic.cpp:3931
-0x6ce140	96	26.0%	CAutomobile::SetupModelNodes	src/Entity/Vehicle/AutomobileHydraulics.cpp	Vehicles/Automobile.cpp:374
-0x71bb30	96	89.6%	CVehicle::DoHeadLightReflection	src/Entity/Vehicle/Vehicle.cpp	Vehicles/Vehicle.cpp:6679
-0x7771e0	96	35.4%	GetWeaponInfo_7771e0	src/Weapon/WeaponEffects.cpp	
-0x5a7080	97	35.1%	Interior_c::GetTileCentre	src/Interior/Interior.cpp	Interiors/Interior.cpp:1088
-0x63a2c0	97	40.2%	CTaskSimpleRunTimedAnim::~CTaskSimpleRunTimedAnim	src/Tasks/TaskTypes/TaskAnimations.cpp	
-0x65efe0	97	55.7%	CTaskComplexStealCar::~CTaskComplexStealCar	src/Tasks/TaskTypes/CarDriveEnterLeaveTasks.cpp	
-0x70a9c0	97	17.5%	CVehicle::GetRemapIndex	src/Entity/Vehicle/VehicleRender.cpp	Vehicles/Vehicle.cpp:441
-0x744c00	97	62.9%	CShadowCamera::SetFrameFrom	src/render/RealTimeShadow.cpp	
-0x758050	97	51.5%	CSprite2d::Func_758050	src/render/Sprite2d.cpp	
-0x4d5e30	98	44.9%	CheckDepthSurfaceFormat	src/render/RasterTracking.cpp	
-0x4d5f40	98	44.9%	CheckDepthTextureFormat	src/render/RasterTracking.cpp	
-0x4d9350	98	81.6%	CAnimBlendAssociation::~CAnimBlendAssociation	src/Animation/AnimBlendAssociation.cpp	
-0x63a250	98	42.9%	CTaskSimpleRunTimedAnim::~CTaskSimpleRunTimedAnim	src/Tasks/TaskTypes/TaskAnimations.cpp	
-0x6ccf90	98	34.7%	CData::Load	src/menu/GxtTables.cpp	Text/text.cpp:149
-0x763e50	98	39.8%	Func_763e50	src/RenderWare/D3DResourceSystem.cpp	
-0x767140	98	48.0%	TestClumpVisibility	src/render/VisibilityPlugins.cpp	
-0x4d6190	99	26.3%	CheckFormatForType_4d6190	src/render/RasterTracking.cpp	
-0x51b4e0	99	88.9%	CIdleCam::GetLookAtPositionOnTarget	src/Camera/Camera.cpp	Core/Camera.cpp:2591
-0x691e10	99	66.7%	CTaskComplexGoToPointAndStandStillTimed::MakeAbortable	src/Tasks/TaskTypes/TaskGoToPoint.cpp	Task/TaskGoTo.cpp:550
-0x69d180	99	46.5%	CTaskComplexWanderProstitute::~CTaskComplexWanderProstitute	src/Tasks/TaskTypes/TaskComplexWander.cpp	
-0x6a5a30	99	40.4%	CTaskSimpleClimb::StartSpeech	src/Tasks/TaskTypes/TaskGetUp.cpp	Task/TaskJumpFall.cpp:1969
-0x6ca600	99	23.2%	CTaskAllocatorKillThreatsDriveby::ProcessGroup	src/Tasks/TaskAllocator.cpp	Task/TaskAllocator/taskallocator.cpp:570
-0x719df0	99	76.8%	CVehicle::GetTowHitchPos	src/Entity/Vehicle/Vehicle.cpp	Vehicles/Vehicle.cpp:5302
-0x719e60	99	76.8%	CVehicle::GetTowBarPos	src/Entity/Vehicle/Vehicle.cpp	Vehicles/Vehicle.cpp:5313
-0x761c50	99	66.7%	ReplaceGeometryMaterial_761c50	src/RenderWare/RwHelpers.cpp	
+0x425020	95	55.4%	Func_425020	src/Entity/Vehicle/CarCtrl.cpp	
+0x442280	95	10.6%	Func_442280	src/World/EntryExit.cpp	
+0x4a2c50	95	10.6%	CStuntJumpPool::CStuntJumpPool	src/Fx/CFx.cpp	
+0x5d2f90	95	80.0%	CVehicleStructurePool::CVehicleStructurePool	src/streaming/FileLoader.cpp	
+0x6f1e00	95	8.2%	CBoat::PruneWakeTrail	src/Entity/Vehicle/Boat.cpp	Vehicles/boat.cpp:915
+0x6362c0	96	12.7%	IKChain_c::Func_6362c0	src/Ragdoll/IkMgr.cpp	
+0x679bc0	96	77.4%	CTaskSimpleEvasiveDive::MakeAbortable	src/Tasks/TaskTypes/EvasiveAndHitWithCarTasks.cpp	Task/TaskCollisionResponse.cpp:232
+0x6c7c10	96	50.0%	GetFleeTargetFlags	src/Entity/Ped/Formation.cpp	
+0x7476d0	96	21.3%	UpdateStaticShadows	src/render/StaticShadows.cpp	
+0x547000	97	31.0%	LoadLine	src/Models/ModelFileLoad.cpp	
+0x758730	97	37.5%	IsHiddenOrFlaggedObject	src/render/Sprite2d.cpp	
+0x75cbf0	97	90.7%	ForecastWeather	src/World/Weather.cpp	
+0x5f4530	98	68.1%	SupportsVehiclePipeline	src/render/CustomPipelines.cpp	
+0x625270	98	8.6%	FindPedStat_625270	src/Entity/Ped/PedTypes.cpp	
+0x689290	98	39.8%	CTaskComplexSignalAtPed::CTaskComplexSignalAtPed	src/Tasks/TaskTypes/TaskSocialInteractions.cpp	
+0x411460	99	35.9%	DistToLine2D	src/Collision/CollisionTests.cpp	
+0x516920	99	64.8%	Func_516920	src/Camera/Cam.cpp	
+0x60d900	99	39.2%	Func_60d900	src/Entity/Ped/PedObstacleRouting.cpp	
+0x613280	99	12.9%	CPedGroupIntelligence::IsCurrentEventValid	src/Entity/Ped/PedGroupTaskAllocation.cpp	Peds/PedGroup.cpp:1011
+0x6c8480	99	42.2%	CPedList::Func_6c8480	src/Entity/Ped/Formation.cpp	
+0x758050	99	51.5%	CSprite2d::DrawTexturedRectCorners	src/render/Sprite2d.cpp	
+0x4d1620	100	19.3%	CVehicleStructure::~CVehicleStructure	src/Models/VehicleTextures.cpp	ModelInfo/VehicleModelInfo.cpp:540
+0x4d5ed0	100	44.2%	CheckRenderTargetFormat	src/render/RasterTracking.cpp	
+0x625200	100	10.1%	Func_625200	src/Entity/Ped/PedTypes.cpp	
+0x63dcc0	100	12.7%	CTaskSimpleUseGun::ClearAnim	src/Tasks/TaskTypes/TaskSimpleUseGun.cpp	Task/TaskAttack.cpp:2237
+0x695320	100	69.6%	CTaskComplexFollowPatrolRoute::MakeAbortable	src/Tasks/TaskTypes/TaskComplexWander.cpp	Task/TaskGoTo.cpp:3532
+0x4c40c0	101	57.0%	CEventHandler::ComputeInWaterResponse	src/Events/CEventHandler.cpp	EventHandler/EventHandler.cpp:4182
+0x4c43d0	101	57.0%	CEventHandler::ComputePlayerWantedLevelResponse	src/Events/CEventHandler.cpp	EventHandler/EventHandler.cpp:4232
+0x59d750	101	86.1%	Func_59d750	src/menu/LoadingScreen.cpp	
+0x5a0740	101	24.1%	Func_5a0740	src/menu/Radar.cpp	
+0x682f40	101	36.2%	CTaskComplexFleePoint::CTaskComplexFleePoint	src/Tasks/TaskTypes/TaskComplexFlee.cpp	
+0x4414e0	102	86.7%	Func_4414e0	src/World/EntryExit.cpp	
+0x441cc0	102	17.3%	EnableBurglaryHouses	src/World/EntryExit.cpp	
+0x4fbb20	102	96.1%	CAESoundManager::CancelSoundsOfThisEventPlayingForThisEntityAndPhysical	src/Audio/Managers/AESoundManager.cpp	Audio/AESoundManager.cpp:992
+0x5a7080	102	35.1%	Interior_c::GetTileCentre	src/Interior/Interior.cpp	Interiors/Interior.cpp:1088
+0x689a60	102	83.3%	CTaskComplexPassObject::CTaskComplexPassObject	src/Tasks/TaskTypes/TaskSocialInteractions.cpp	
+0x6c0680	102	47.1%	CTaskSimpleDuck::Func_6c0680	src/Tasks/TaskTypes/TaskSimpleHoldEntity.cpp	
+0x48bcd0	103	64.1%	ReadMissionInfo	src/Scripts/TheScripts.cpp	
+0x4c5400	103	57.8%	CEventHandler::ComputeDontJoinGroupResponse	src/Events/CEventHandler.cpp	EventHandler/EventHandler.cpp:4802
+0x4fcbd0	103	13.7%	CAEStaticChannel::Play	src/Audio/Hardware/AEStaticChannel.cpp	Audio/AEStaticChannel_PC.cpp:28
+0x5fb2f0	103	18.3%	CPed::AddWeaponAmmo	src/Entity/Ped/PedMethods.cpp	
+0x65fa40	103	48.0%	CTaskComplexScreamInCarThenLeave::CTaskComplexScreamInCarThenLeave	src/Tasks/TaskTypes/CarDriveEnterLeaveTasks.cpp	
+0x767d40	103	39.8%	RenderBoatHi_767d40	src/render/VisibilityPlugins.cpp	
+0x55fdc0	104	16.7%	Func_55fdc0	src/Entity/Physical.cpp	
+0x645250	104	21.6%	CTaskSimpleUseGun::SetPedPosition	src/Tasks/TaskTypes/TaskComplexKillPedOnFoot.cpp	Task/TaskAttack.cpp:2216
+0x67a130	104	48.7%	CTaskComplexHitPedWithCar::Func_67a130	src/Tasks/TaskTypes/EvasiveAndHitWithCarTasks.cpp	
+0x73b110	104	36.4%	GetMapGridCell	src/Breakable/Glass.cpp	
+0x41b4c0	105	70.3%	RemoveCol_41b4c0	src/Collision/ColStore.cpp	
+0x5f4950	105	79.0%	Func_5f4950	src/render/CustomPipelines.cpp	
+0x655130	105	41.7%	Func_655130	src/Tasks/TaskComplexSequenceSlots.cpp	
+0x77af50	105	29.9%	Func_77af50	src/platform/PlatformHelpers.cpp	
+0x516a80	106	81.1%	CCamera::ApplyVehicleCameraTweaks	src/Camera/Cam.cpp	Core/Camera.cpp:3280
+0x5f5420	106	64.2%	ReadSpecMat	src/render/CustomPipelines.cpp	
+0x77a960	106	11.2%	Func_77a960	src/platform/Win32Platform.cpp	
+0x4b31c0	107	65.4%	GetEventGlobalGroup	src/Events/EventGlobalGroup.cpp	
+0x4cf9a0	107	35.4%	GetModelInfoByName	src/Models/ModelInfoClasses.cpp	
+0x5f5e70	107	60.2%	Func_5f5e70	src/render/CustomPipelines.cpp	
+0x60bf60	107	46.1%	CPed::Func_60bf60	src/Entity/Ped/PedObstacleRouting.cpp	
+0x60d3c0	107	26.9%	Func_60d3c0	src/Entity/Ped/PedObstacleRouting.cpp	
+0x6a4440	107	27.4%	CTaskSimpleInAir::CTaskSimpleInAir	src/Tasks/TaskTypes/TaskSimpleInAir.cpp	
+0x6aba30	107	60.0%	CTaskSimpleGetUp::ProcessPed	src/Tasks/TaskTypes/TaskInAirAndJump.cpp	Task/TaskJumpFall.cpp:207
+0x6af6d0	107	57.1%	CTaskComplexWalkAlongsidePed::CTaskComplexWalkAlongsidePed	src/Tasks/TaskTypes/TaskComplexPartner.cpp	
+0x721310	107	62.4%	WaterBlockCB_721310	src/World/WaterLevel.cpp	
+0x750390	107	25.9%	Func_750390	src/render/MarkerQueue.cpp	
+0x41d880	108	47.4%	Func_41d880	src/Entity/Vehicle/SimpleBikeAI.cpp	
+0x44b770	108	38.7%	Func_44b770	src/World/Garages.cpp	
+0x498820	108	36.9%	CTaskComplexDiveFromAttachedEntityAndGetUp::Clone	src/Tasks/TaskTypes/TaskComplexDiveFromAttachedEntityAndGetUp.cpp	
+0x4b15d0	108	53.8%	CFxSphere::IsCollision	src/Fx/FxSystem.cpp	
+0x560130	108	20.3%	CSimpleTransform::Func_560130	src/Entity/Physical.cpp	
+0x587ad0	108	88.9%	CMenuMgr::Func_587ad0	src/menu/MenuMgr.cpp	
+0x5f5ee0	108	59.6%	Func_5f5ee0	src/render/CustomPipelines.cpp	
+0x65c770	108	NOPICK	?CreateFirstSubTask@CTaskComplexUseClosestFreeScriptedAttractor@@	src/Tasks/TaskTypes/TaskComplexUseMobilePhone.cpp	
+0x674eb0	108	30.0%	Func_674eb0	src/Entity/Vehicle/CarEnterExit.cpp	
+0x690d20	108	77.8%	CPointRoute::Equals_690d20	src/Path/PatrolRoute.cpp	
+0x6af7e0	108	79.6%	CTaskComplexWaitForPed::CTaskComplexWaitForPed	src/Tasks/TaskTypes/TaskComplexPartner.cpp	
+0x6f8540	108	39.7%	Func_6f8540	src/Entity/Vehicle/HandlingMgr.cpp	
+0x43bee0	109	96.3%	CPlaceable::SetOrientation	src/Scripts/Cheats.cpp	
+0x470290	109	26.2%	CPatrolRoute::Add	src/Scripts/ScriptBrainsAndTaskHelpers.cpp	
+0x493d30	109	25.0%	CTaskSimpleSay::ProcessPed	src/Tasks/TaskTypes/TaskSimpleSay.cpp	
+0x4baf60	109	81.7%	CEventDamage::CEventDamage	src/Events/CEvent.cpp	
+0x4d1c00	109	47.2%	SetTrainRenderCB_4d1c00	src/Models/VehicleModelInfo.cpp	
+0x4d1da0	109	46.3%	SetBigRenderCB_4d1da0	src/Models/VehicleModelInfo.cpp	
+0x541370	109	84.4%	CControllerConfig::BindingLabel	src/platform/ControllerConfig.cpp	
+0x549b00	109	92.7%	CFireMgr::Shutdown	src/Fx/Fire.cpp	
+0x683930	109	72.4%	CTaskComplexSmartFleePoint::CTaskComplexSmartFleePoint	src/Tasks/TaskTypes/TaskComplexFlee.cpp	
+0x6953b0	109	37.0%	CTaskComplexGotoDoorAndOpen::CTaskComplexGotoDoorAndOpen	src/Tasks/TaskTypes/TaskComplexWander.cpp	
+0x6b23a0	109	82.6%	CTaskSimplePlayerOnFoot::CTaskSimplePlayerOnFoot	src/Tasks/TaskTypes/TaskSimplePlayerOnFoot.cpp	
+0x6dd8f0	109	67.9%	CAutomobile::GetTowHitchPos	src/Entity/Vehicle/Automobile.cpp	Vehicles/Automobile.cpp:7332
+0x6ef240	109	90.3%	CBmx::GetFrameOffset	src/Entity/Vehicle/Bmx.cpp	Vehicles/Bmx.cpp:844
+0x76df20	109	38.1%	CWeapon::CWeapon	src/Weapon/WeaponProjectiles.cpp	
+0x450200	110	39.8%	COnscreenCounterEntry::ProcessForDisplayCounter	src/World/OnscreenTimer.cpp	Control/onsctime.cpp:33
+0x4fb460	110	75.7%	CAESoundManager::AreSoundsOfThisEventPlayingForThisEntityAndPhysical	src/Audio/Managers/AESoundManager.cpp	Audio/AESoundManager.cpp:947
+0x561860	110	8.3%	CPlayerInfo::AddHealth	src/Entity/Ped/PlayerInfo.cpp	Core/player.cpp:1414
+0x61ca30	110	85.5%	CDecisionChoice::Func_61ca30	src/Entity/Ped/Decision.cpp	
+0x636250	110	73.6%	IKChain_c::Func_636250	src/Ragdoll/IkMgr.cpp	
+0x65e5f0	110	44.0%	CTaskComplexEnterCarAsDriverTimed::CTaskComplexEnterCarAsDriverTimed	src/Tasks/TaskTypes/CarDriveEnterLeaveTasks.cpp	
+0x686ed0	110	17.8%	Func_686ed0	src/Tasks/TaskTypes/StareAtPedHelpers.cpp	
+0x697920	110	55.2%	CTaskComplexGoToPointAndStandStillTimed::ControlSubTask	src/Tasks/TaskTypes/TaskComplexWander.cpp	Task/TaskGoTo.cpp:565
+0x77a9d0	110	63.4%	Func_77a9d0	src/platform/Win32Platform.cpp	
+0x4419d0	111	18.3%	SetEntryExitFlagByName	src/World/EntryExitManager.cpp	
+0x547070	111	21.8%	ReadLineFromBuffer_547070	src/Models/ModelFileLoad.cpp	
+0x585a70	111	85.7%	Func_585a70	src/World/TheZones.cpp	
+0x5a1d60	111	36.9%	UpdateRadarTileBounds_5a1d60	src/menu/Radar.cpp	
+0x5be260	111	48.2%	Func_5be260	src/Entity/Ped/Clothes.cpp	
+0x63a370	111	41.4%	CTaskSimpleRunAnimLoopedMiddle::CTaskSimpleRunAnimLoopedMiddle	src/Tasks/TaskTypes/TaskAnimations.cpp	
+0x65e430	111	36.8%	CTaskComplexEnterCar::SetVehicleFlags	src/Tasks/TaskTypes/TaskComplexEnterCarHelpers.cpp	Task/TaskCar.cpp:1194
+0x684d00	111	54.7%	CTaskComplexFleePoint::Clone	src/Tasks/TaskTypes/TaskComplexFlee.cpp	
+0x684e50	111	54.7%	CTaskComplexSmartFleePoint::Clone	src/Tasks/TaskTypes/TaskComplexFlee.cpp	
+0x406460	112	37.0%	CdStreamGetStatus	src/streaming/CdStream.cpp	
+0x488ea0	112	30.8%	AddScriptSphere	src/Scripts/TheScripts.cpp	
+0x5bc2b0	112	38.0%	Func_5bc2b0	src/Entity/Ped/Clothes.cpp	
+0x5ccb80	112	92.9%	CCutsceneObject::SetModelIndex	src/Entity/Object/CutsceneObject.cpp	Objects/CutsceneObject.cpp:73
+0x697000	112	52.7%	CPatrolRoute::CPatrolRoute	src/Tasks/TaskTypes/TaskComplexWander.cpp	
+0x699640	112	58.3%	CTaskComplexWanderGang::CTaskComplexWanderGang	src/Tasks/TaskTypes/TaskComplexWander.cpp	
+0x6c82a0	112	64.2%	CPedList::BuildListOfPedsOfPedType	src/Entity/Ped/Formation.cpp	Task/TaskAllocator/formation.cpp:75
+0x70dbf0	112	45.2%	CVehicle::RemoveReplacementUpgrade	src/Entity/Vehicle/Vehicle.cpp	Vehicles/Vehicle.cpp:5153
+0x4db330	113	35.3%	CAnimBlendSequence::SetNumFrames	src/Animation/AnimBlendSequence.cpp	Animation/AnimBlendSequence.cpp:55
+0x549280	113	49.5%	CFireMgr::ExtinguishPoint	src/Fx/Fire.cpp	
+0x567c30	113	81.4%	CPtrNode::UnlinkFromList	src/Core/Pools.cpp	
+0x5be1e0	113	43.0%	CopyTexture_5be1e0	src/Entity/Ped/Clothes.cpp	
+0x5ce130	113	12.5%	SetBaseModelInfoFlags	src/streaming/FileLoader.cpp	
+0x5fc1e0	113	41.3%	CPed::GetWalkAnimationSpeed	src/Entity/Ped/PedMethods.cpp	
+0x617a20	113	18.0%	Func_617a20	src/Entity/Ped/PedIK.cpp	
+0x65f470	113	35.1%	CTaskComplexLeaveBoat::CreateSubTask	src/Tasks/TaskTypes/CarDriveEnterLeaveTasks.cpp	Task/TaskCar.cpp:2442
+0x660030	113	30.6%	Func_660030	src/Tasks/TaskTypes/CarDriveEnterLeaveTasks.cpp	
+0x683380	113	37.8%	CTaskComplexFleePoint::SetFleeFromPosition	src/Tasks/TaskTypes/TaskComplexFlee.cpp	
+0x684240	113	43.4%	CTaskComplexSmartFleePoint::SetFleePosition	src/Tasks/TaskTypes/TaskComplexFlee.cpp	Task/TaskFlee.cpp:446
+0x6afbb0	113	35.1%	CTaskComplexBeInCouple::CTaskComplexBeInCouple	src/Tasks/TaskTypes/TaskComplexPartner.cpp	
+0x6d06e0	113	92.9%	CAutomobile::ResetSuspension	src/Entity/Vehicle/Automobile.cpp	Vehicles/Automobile.cpp:4337
+0x732db0	113	47.8%	SetupPlateMaterialCB_732db0	src/Entity/Vehicle/LicensePlates.cpp	
+0x73bbd0	113	61.1%	ToScreen_73bbd0	src/render/Occluder.cpp	
+0x41b250	114	60.0%	SetCollisionRequired_41b250	src/Collision/ColStore.cpp	
+0x567fe0	114	45.9%	CQuadTreeNode::~CQuadTreeNode	src/Collision/QuadTree.cpp	
+0x5cb3c0	114	88.6%	Func_5cb3c0	src/Scripts/Cutscene.cpp	
+0x5fb360	114	13.0%	CPed::Func_5fb360	src/Entity/Ped/PedMethods.cpp	
+0x687eb0	114	11.8%	CTaskComplexTrackEntity::CreateFirstSubTask	src/Tasks/TaskTypes/TaskComplexTrackEntity.cpp	Task/TaskGangs.cpp:1312
+0x6cb700	114	43.9%	GxtStrncmp	src/menu/Text.cpp	
+0x6e3ee0	114	69.8%	CBike::~CBike	src/Entity/Vehicle/BikeControl.cpp	
+0x4dac00	115	72.4%	CAnimBlendNode::SetupKeyFrameCompressed	src/Animation/AnimBlendAggregate.cpp	Animation/AnimBlendNode.cpp:363
+0x5fc010	115	27.5%	CPed::GetHeldEntity	src/Entity/Ped/PedMethods.cpp	
+0x62ddf0	115	56.9%	ChooseCarGroup	src/Entity/Ped/PedPopulation.cpp	
+0x74eda0	115	41.3%	Func_74eda0	src/render/MarkerRecords.cpp	
+0x7793e0	115	48.7%	SetMousePosition	src/platform/Win32Platform.cpp	
+0x4b9320	116	26.7%	CEventVehicleDamage::AffectsPed	src/Events/CEvent.cpp	Event/Events.cpp:3700
+0x4ce3e0	116	33.3%	CAtomicModelInfo::DeleteRwObject	src/Models/ModelInfoClasses.cpp	ModelInfo/AtomicModelInfo.cpp:57
+0x5a06c0	116	37.1%	WorldToRadar	src/menu/Radar.cpp	
+0x5f5f50	116	49.6%	Func_5f5f50	src/render/CustomPipelines.cpp	
+0x626bd0	116	32.0%	CPlayerPed::CanIKReachThisTarget	src/Entity/Ped/PlayerPed.cpp	Peds/PlayerPed.cpp:2556
+0x66b610	116	83.6%	CTaskSimpleCarCloseDoorFromOutside::GetAnimIds_66b610	src/Tasks/TaskTypes/TaskSimpleCarCloseDoorFromOutside.cpp	
+0x685fd0	116	81.4%	CPhysical::ApplyTurnForceAtPoint	src/Entity/PhysicalApplyTurnForce.cpp	
+0x687a90	116	11.2%	CTaskSimpleGoTo::SetTarget	src/Tasks/TaskTypes/TaskSimpleGoToPointFine.cpp	
+0x7340b0	116	17.7%	Func_7340b0	src/render/RoadSigns.cpp	
+0x446e80	117	72.6%	IsZoneInfoListed	src/World/GangWars.cpp	
+0x4b87f0	117	18.2%	CEventLeaderEnteredCarAsDriver::AffectsPedGroup	src/Events/CEventLeaderEnteredCarAsDriver.cpp	Event/Events.cpp:3394
+0x5ccb00	117	96.6%	Func_5ccb00	src/Entity/Object/CutsceneObject.cpp	
+0x5dae30	117	46.7%	Func_5dae30	src/platform/GameStartup.cpp	
+0x641cd0	117	48.7%	CTaskComplexDestroyCarMelee::CTaskComplexDestroyCarMelee	src/Tasks/TaskTypes/TaskComplexKillPedOnFoot.cpp	
+0x66bf80	117	53.1%	CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::Clone	src/Tasks/TaskTypes/TaskSimpleCarGoToPointNearDoorUntilDoorNotInUse.cpp	Task/TaskCarAccessories.cpp:1448
+0x688710	117	69.2%	CTaskGangHasslePed::CTaskGangHasslePed	src/Tasks/TaskTypes/TaskSocialInteractions.cpp	
+0x6c5ba0	117	30.0%	CTaskComplexFollowLeaderAnyMeans::CreateFirstSubTask	src/Tasks/TaskTypes/TaskComplexFollowLeaderInFormation.cpp	Task/TaskSeekEntity.cpp:390
+0x4107d0	118	15.6%	TestSphereSphere_4107d0	src/Collision/CollisionTests.cpp	
+0x446c00	118	91.5%	AddGangNearPosition	src/World/GangWars.cpp	
+0x63f430	118	22.9%	CTaskSimpleThrowProjectile::Func_63f430	src/Tasks/TaskTypes/TaskSimpleThrowProjectile.cpp	
+0x694740	118	96.6%	CTaskComplexWanderStandard::SetNextMinScanTime	src/Tasks/TaskTypes/TaskComplexWander.cpp	Task/TaskGoTo.cpp:2891
+0x4b8950	119	28.1%	CEventOnFire::AffectsPed	src/Events/CEventOnFire.cpp	Event/Events.cpp:3464
+0x5b0420	119	80.2%	Interior_c::Shop_AddShelfInfo	src/Interior/InteriorShop.cpp	Interiors/InteriorShop.cpp:378
+0x72f420	119	47.6%	InitCoronas	src/Fx/Corona.cpp	
+0x7681c0	119	42.0%	AlphaObjectInfo>::InsertSorted	src/render/VisibilityPlugins.cpp	
+0x77ab60	119	25.8%	CreateMouseDevice	src/platform/PlatformHelpers.cpp	
+0x46f9a0	120	68.3%	CBrains::AddNewScriptBrain	src/Scripts/ScriptBrainsAndTaskHelpers.cpp	
+0x586840	120	35.7%	GetNavZoneIndexByName	src/World/TheZones.cpp	
+0x613190	120	13.6%	CPedGroupIntelligence::Func_613190	src/Entity/Ped/PedGroupTaskAllocation.cpp	
+0x624980	120	47.0%	Func_624980	src/Entity/Ped/PedIntelligenceProcess.cpp	
+0x653290	120	84.9%	CTaskSimpleSitIdle::MakeAbortable	src/Tasks/TaskTypes/TaskSimpleSitIdle.cpp	Task/TaskBasic.cpp:976
+0x66ade0	120	92.5%	CTaskSimpleCarOpenDoorFromOutside::CTaskSimpleCarOpenDoorFromOutside	src/Tasks/TaskTypes/TaskSimpleCarOpenDoorFromOutside.cpp	
+0x75fea0	120	47.5%	CCullZone::Func_75fea0	src/World/Weather.cpp	
+0x404630	121	26.4%	SetIfIplIsRequired_404630	src/streaming/IplStore.cpp	
+0x4c4130	121	28.0%	CEventHandler::ComputeInteriorUseInfoResponse	src/Events/CEventHandler.cpp	EventHandler/EventHandler.cpp:4187
+0x5bfd30	121	18.8%	COctTree::Func_5bfd30	src/Core/OctTree.cpp	
+0x609ac0	121	84.3%	CPedAttractor::DeRegisterPed	src/Entity/Ped/PedAttractor.cpp	Peds/PedAttractor.cpp:507
+0x60da60	121	41.3%	Func_60da60	src/Entity/Ped/PedObstacleRouting.cpp	
+0x627140	121	68.8%	CPed::Func_627140	src/Entity/Ped/PlayerPed.cpp	
+0x6f56d0	121	11.5%	CDamageManager::ProgressPanelDamage	src/Entity/Vehicle/DamageMgr.cpp	Vehicles/DamageMgr.cpp:252
+0x767f30	121	53.7%	VehicleRenderCB_767f30	src/render/VisibilityPlugins.cpp	
+0x4109f0	122	57.4%	TestSphereBox	src/Collision/CollisionTests.cpp	
+0x519340	122	93.4%	Draft_519340	src/Camera/Camera.cpp	
+0x65e870	122	36.6%	CTaskComplexEnterCarAsPassengerTimed::CTaskComplexEnterCarAsPassengerTimed	src/Tasks/TaskTypes/CarDriveEnterLeaveTasks.cpp	
+0x6946c0	122	72.4%	CTaskComplexWanderStandard::WillChat	src/Tasks/TaskTypes/TaskComplexWander.cpp	Task/TaskGoTo.cpp:2877
+0x6a80d0	122	56.1%	CTaskSimpleJump::Clone	src/Tasks/TaskTypes/TaskInAirAndJump.cpp	
+0x732c10	122	43.1%	CreatePlateTexture	src/Entity/Vehicle/LicensePlates.cpp	
+0x745260	122	88.5%	CShadowCamera::RenderClump	src/render/RealTimeShadow.cpp	
+0x40e440	123	37.5%	RemoveUnusedTxds_40e440	src/streaming/Streaming.cpp	
+0x413bf0	123	88.0%	TestSphereSweepBox_413bf0	src/Collision/CollisionTests.cpp	
+0x4a1dc0	123	74.0%	Func_4a1dc0	src/Fx/CFx.cpp	
+0x560ce0	123	91.9%	FindPlayerCoors_560ce0	src/Entity/Ped/FindPlayer.cpp	
+0x6c5ce0	123	44.2%	CTaskComplexInvestigateDeadPed::CTaskComplexInvestigateDeadPed	src/Tasks/TaskTypes/TaskComplexInvestigateDeadPed.cpp	
+0x6c7da0	123	80.5%	CPedList::FillUpHoles	src/Entity/Ped/Formation.cpp	Task/TaskAllocator/formation.cpp:149
+0x6c9be0	123	41.2%	CTaskAllocatorAttack::CTaskAllocatorAttack	src/Tasks/TaskAllocator.cpp	
+0x734c30	123	73.6%	ShutdownEscalators	src/Entity/Object/ObjGroups.cpp	
+0x7649d0	123	27.4%	Func_7649d0	src/RenderWare/D3DResourceSystem.cpp	
+0x4064e0	124	16.2%	CdStreamSync_4064e0	src/streaming/CdStream.cpp	
+0x454000	124	36.8%	CPathFind::CountNeighboursToBeSwitchedOff	src/Path/PathFind.cpp	Control/pathfind.cpp:1891
+0x569470	124	29.9%	Func_569470	src/Entity/EntityRender.cpp	
+0x5b55e0	124	28.7%	CBreakManager::ResetAll	src/Breakable/BreakManager.cpp	
+0x616e00	124	47.6%	CPedGroupMembership::PromoteFollower	src/Entity/Ped/PedIK.cpp	
+0x45dd00	125	48.0%	StopPlayback_45dd00	src/World/Pickups.cpp	
+0x5b33f0	125	NOPICK	CVector::NormaliseAndMag	src/Core/Vector.cpp	Maths/Vector.cpp:65
+0x626020	125	22.3%	Func_626020	src/Entity/Ped/PlayerPed.cpp	
+0x6567b0	125	23.6%	CTaskSimpleIKPointArm::CreateIKChain	src/Tasks/TaskTypes/TaskSimpleIKChain.cpp	Task/TaskBasic.cpp:3414
+0x460e30	126	87.3%	Func_460e30	src/World/Replay.cpp	
+0x4b77d0	126	57.9%	CEventKnockOffBike::AffectsPed	src/Events/CEvent.cpp	Event/Events.cpp:2889
+0x4e1ae0	126	74.6%	CAEAudioChannel::CAEAudioChannel	src/Audio/Hardware/AEAudioChannel.cpp	
+0x57b490	126	82.5%	CWanted::Func_57b490	src/Entity/Ped/Wanted.cpp	
+0x5f4820	126	35.3%	Func_5f4820	src/render/CustomPipelines.cpp	
+0x67ff70	126	77.8%	CTaskComplexMedicTreatInjuredPed::CalcTargetPosWithOffset	src/Tasks/TaskTypes/TaskEmergencyServices.cpp	Task/TaskEmergencyServices.cpp:357
+0x6c61c0	126	57.3%	CTaskComplexWaitForBackup::CTaskComplexWaitForBackup	src/Tasks/TaskTypes/TaskComplexInvestigateDeadPed.cpp	
+0x729fb0	126	49.7%	Func_729fb0	src/Fx/ScriptEffects.cpp	
+0x74c970	126	32.0%	UpdateSkidmarks	src/Fx/Skidmarks.cpp	
+0x766b30	126	65.3%	RenderAtomicWithAlpha_766b30	src/render/VisibilityPlugins.cpp	
+0x4046e0	127	53.4%	SetIfIplIsRequiredReducedBB_4046e0	src/streaming/IplStore.cpp	
+0x41b1d0	127	53.4%	SetIfCollisionIsRequiredReducedBB_41b1d0	src/Collision/ColStore.cpp	
+0x5491a0	127	88.2%	CFire::Draft_5491a0	src/Fx/Fire.cpp	
+0x55fff0	127	16.0%	Func_55fff0	src/Entity/Physical.cpp	
+0x602890	127	76.4%	CPed::RestoreSavedWeapon	src/Entity/Ped/Ped.cpp	
+0x61c1d0	127	35.9%	CAttractorScanner::Init	src/Entity/Ped/EntityScanner.cpp	
+0x6584c0	127	95.3%	CTaskSimpleDieInCar::Clone	src/Tasks/TaskTypes/TaskComplexUseMobilePhone.cpp	
+0x66d1d0	127	86.6%	CTaskSimpleCarSlowDragPedOut::GetAnimIds_66d1d0	src/Tasks/TaskTypes/CarTaskDoorStatesAndExit.cpp	
+0x683500	127	45.2%	CTaskComplexFleeEntity::CTaskComplexFleeEntity	src/Tasks/TaskTypes/TaskComplexFlee.cpp	
+0x6897f0	127	82.7%	CTaskLeanOnVehicle::CTaskLeanOnVehicle	src/Tasks/TaskTypes/TaskSocialInteractions.cpp	
+0x68aaf0	127	52.3%	CTaskComplexSignalAtPed::Clone	src/Tasks/TaskTypes/TaskSocialInteractions.cpp	
+0x6a0730	127	31.1%	CTaskInteriorBeInShop::CTaskInteriorBeInShop	src/Tasks/TaskTypes/TaskInterior.cpp	
+0x758860	127	5.6%	ToggleEdge_758860	src/World/Weather.cpp	
+0x762d30	127	66.9%	Func_762d30	src/app/app_light.cpp	
+0x7646e0	127	63.2%	Func_7646e0	src/RenderWare/D3DResourceSystem.cpp	
+0x4239c0	128	24.0%	CheckRouteNodesLoaded	src/Entity/Vehicle/CarCtrl.cpp	
+0x45e720	128	26.3%	SmoothCarRecordingTimes_45e720	src/World/Pickups.cpp	
+0x4b1fe0	128	8.5%	CFxSystem::Func_4b1fe0	src/Fx/FxSystem.cpp	
+0x4b21b0	128	38.4%	CFxSystem::GetBoundingSphereWld	src/Fx/FxSystem.cpp	
+0x4b7160	128	30.3%	CEventAcquaintancePed::TakesPriorityOver	src/Events/CEvent.cpp	Event/Events.cpp:2724
+0x4da620	128	81.5%	CalcSlerp_4da620	src/Animation/AnimBlendAggregate.cpp	
+0x67eb00	128	27.3%	CTaskSimpleEvasiveStep::ProcessPed	src/Tasks/TaskTypes/EvasiveAndHitWithCarTasks.cpp	Task/TaskCollisionResponse.cpp:124
+0x6a57b0	128	94.5%	CTaskComplexJump::MakeAbortable	src/Tasks/TaskTypes/TaskGetUp.cpp	Task/TaskJumpFall.cpp:1758
+0x71e840	128	75.7%	WaterCreatureManager_c::TryToFreeUpWaterCreatures	src/Entity/Vehicle/Vehicle.cpp	Vehicles/WaterCreatures.cpp:476
+0x41e2d0	129	98.4%	Func_41e2d0	src/Entity/Vehicle/SimpleBikeAI.cpp	
+0x4ceea0	129	40.9%	CClumpModelInfo::DeleteRwObject	src/Models/ModelInfoClasses.cpp	ModelInfo/ClumpModelInfo.cpp:33
+0x4d5d50	129	45.6%	RasterGetNumLevels_4d5d50	src/render/RasterTracking.cpp	
+0x517410	129	27.7%	CCamera::Find3rdPersonQuickAimPitch	src/Camera/Camera.cpp	Core/Camera.cpp:9060
+0x550480	129	61.3%	CPad::StartShake	src/platform/Pad.cpp	Core/Pad.cpp:452
+0x675820	129	8.0%	Func_675820	src/Entity/Vehicle/CarEnterExit.cpp	
+0x67c3a0	129	28.8%	CTaskComplexWalkRoundCar::Clone	src/Tasks/TaskTypes/EvasiveAndHitWithCarTasks.cpp	
+0x67e7a0	129	54.7%	CTaskComplexMoveBackAndJump::CreateFirstSubTask	src/Tasks/TaskTypes/EvasiveAndHitWithCarTasks.cpp	Task/TaskCollisionResponse.cpp:1631
+0x6882d0	129	76.0%	CTaskGangHassleVehicle::CTaskGangHassleVehicle	src/Tasks/TaskTypes/TaskGangHassleVehicle.cpp	
+0x6a0a30	129	93.8%	CTaskInteriorShopKeeper::Clone	src/Tasks/TaskTypes/TaskInterior.cpp	Task/TaskInterior.cpp:246
+0x6c0940	129	90.8%	Func_6c0940	src/Tasks/TaskTypes/TaskSimpleHoldEntity.cpp	
+0x405b90	130	39.8%	AddIplSlot_405b90	src/streaming/IplStore.cpp	
+0x5bd020	130	67.4%	Func_5bd020	src/Entity/Ped/Clothes.cpp	
+0x604f30	130	49.6%	IsPedPointerValid	src/Entity/Ped/Ped.cpp	
+0x6141e0	130	5.8%	CPedGroupIntelligence::GetTaskMain	src/Entity/Ped/PedGroupIntelligence.cpp	Peds/PedGroup.cpp:864
+0x684f90	130	47.8%	CTaskComplexFleeShooting::Clone	src/Tasks/TaskTypes/TaskComplexFlee.cpp	
+0x68a340	130	46.7%	CTaskComplexProstituteSolicit::CTaskComplexProstituteSolicit	src/Tasks/TaskTypes/TaskSocialInteractions.cpp	
+0x695b20	130	21.1%	CTaskComplexGotoDoorAndOpen::ControlSubTask	src/Tasks/TaskTypes/TaskComplexWander.cpp	Task/TaskGoTo.cpp:3901
+0x6ba9d0	130	94.6%	CTaskComplexPolicePursuit::~CTaskComplexPolicePursuit	src/Tasks/TaskTypes/PoliceTasks.cpp	
+0x6bf510	130	69.4%	CTaskSimpleAffectSecondaryBehaviour::ProcessPed	src/Tasks/TaskTypes/TaskSimpleHoldEntity.cpp	Task/TaskSecondary.cpp:329
+0x5499e0	131	43.9%	CFireMgr::CreateAllFxSystems	src/Fx/Fire.cpp	
+0x568ab0	131	30.7%	CRect::Func_568ab0	src/Core/RectBox.cpp	
+0x61c860	131	64.9%	CDecision::FromArrays	src/Entity/Ped/Decision.cpp	
+0x6977a0	131	21.4%	CTaskComplexGoToPointAndStandStill::CreateNextSubTask	src/Tasks/TaskTypes/TaskComplexWander.cpp	Task/TaskGoTo.cpp:423
+0x6c3d50	131	37.7%	CEntitySeekPosCalculatorXYOffset>	src/Tasks/TaskTypes/TaskComplexFollowLeaderInFormation.cpp	
+0x744c70	131	42.1%	CShadowCamera::SetCenter	src/render/RealTimeShadow.cpp	Renderer/RealTimeShadow.cpp:151
+0x44c690	132	14.9%	CGarage::CountCarsWithCenterPointWithinGarage	src/World/Garages.cpp	Control/garages.cpp:1735
+0x59ed70	132	30.7%	Func_59ed70	src/menu/MenuRows.cpp	
+0x613ac0	132	84.8%	PedsInSameGroup	src/Entity/Ped/PedGroupTaskAllocation.cpp	
+0x62ee90	132	87.4%	Func_62ee90	src/Entity/Ped/PedPopulation.cpp	
+0x635c90	132	22.8%	IKChain_c::Func_635c90	src/Ragdoll/IkMgr.cpp	
+0x63af90	132	95.5%	CTaskSimpleRunTimedAnim::Clone	src/Tasks/TaskTypes/TaskAnimations.cpp	
+0x6433d0	132	97.7%	CTaskComplexKillPedOnFoot::Clone	src/Tasks/TaskTypes/TaskComplexKillPedOnFoot.cpp	
+0x6bfc30	132	43.4%	CTaskComplexGoPickUpEntity::CTaskComplexGoPickUpEntity	src/Tasks/TaskTypes/TaskSimpleHoldEntity.cpp	
+0x6c7b30	132	69.7%	CTaskComplexReactToGunAimedAt::ControlSubTask	src/Tasks/TaskTypes/TaskComplexInvestigateDeadPed.cpp	Task/TaskThreatResponse.cpp:217
+0x6cb780	132	24.0%	Func_6cb780	src/menu/Text.cpp	
+0x70b630	132	31.1%	CVehicle::RemovePassenger	src/Entity/Vehicle/Vehicle.cpp	Vehicles/Vehicle.cpp:1623
+0x423b60	133	11.9%	Func_423b60	src/Entity/Vehicle/CarCtrl.cpp	
+0x619d50	133	29.8%	CPedIK::Func_619d50	src/Entity/Ped/PedIK.cpp	
+0x640ff0	133	45.7%	CTaskComplexKillPedOnFootMelee::Func_640ff0	src/Tasks/TaskTypes/TaskComplexKillPedOnFoot.cpp	
+0x654e10	133	13.9%	CTaskSimpleWaitForBus::ProcessPed	src/Tasks/TaskTypes/TaskSimpleWaitForBus.cpp	Task/TaskBasic.cpp:2089
+0x667f30	133	NOPICK	?CreateFirstSubTask@CTaskComplexShuffleSeats@@	src/Tasks/TaskTypes/DrivePointRouteAndSeatTasks.cpp	
+0x66d6d0	133	39.1%	CTaskComplexCarSlowBeDraggedOut::Func_66d6d0	src/Tasks/TaskTypes/CarTaskDoorStatesAndExit.cpp	
+0x692c40	133	15.1%	CTaskComplexFollowPointRoute::PreviousRoutePoint	src/Tasks/TaskTypes/TaskComplexWander.cpp	
+0x69d0f0	133	33.6%	CTaskComplexWanderStandard::ScanForStuff	src/Tasks/TaskTypes/TaskComplexWander.cpp	Task/TaskGoTo.cpp:2758
+0x6e7110	133	62.4%	??_GCBike@@UAEPAXI@Z	src/Entity/Vehicle/BikeControl.cpp	
+0x77b020	133	40.6%	CGammaControl::Init	src/platform/PlatformHelpers.cpp	
+0x5a2c80	134	97.0%	Func_5a2c80	src/menu/Radar.cpp	
+0x5a6b10	134	68.7%	Interior_c::CheckTilesEmpty	src/Interior/InteriorTiles.cpp	Interiors/Interior.cpp:900
+0x60d170	134	21.3%	Func_60d170	src/Entity/Ped/PedObstacleRouting.cpp	
+0x66a0a0	134	41.6%	CTaskComplexCarDrive::ControlSubTask	src/Tasks/TaskTypes/DrivePointRouteAndSeatTasks.cpp	Task/TaskCar.cpp:3577
+0x6842c0	134	33.3%	CTaskComplexSmartFleeEntity::CTaskComplexSmartFleeEntity	src/Tasks/TaskTypes/TaskComplexFlee.cpp	
+0x692cd0	134	4.3%	CTaskComplexFollowPointRoute::NextRoutePoint	src/Tasks/TaskTypes/TaskComplexWander.cpp	
+0x750400	134	62.0%	Func_750400	src/render/MarkerQueue.cpp	
+0x764360	134	64.2%	D3DIndexDataBuffer::Pop	src/RenderWare/D3DResourceSystem.cpp	
+0x7666f0	134	33.5%	LoadTxd	src/streaming/TxdStore.cpp	
+0x499420	135	92.6%	IsEntityWithinAnySearchLight	src/Scripts/ScriptSearchLightTests.cpp	
+0x4b3030	135	24.3%	CEventGroup::Func_4b3030	src/Events/CEventGroup.cpp	
+0x4b8400	135	10.0%	CEventScriptCommand::GetEventPriority	src/Events/CEvent.cpp	Event/Events.cpp:3292
+0x4c5880	135	30.3%	CEventHistory::IsPriorityOverRecorded	src/Events/CEventHandler.cpp	
+0x613b80	135	26.4%	CPedGroupMembership::Assign_613b80	src/Entity/Ped/PedGroupTaskAllocation.cpp	
+0x67e710	135	40.4%	CTaskComplexMoveBackAndJump::CreateNextSubTask	src/Tasks/TaskTypes/EvasiveAndHitWithCarTasks.cpp	Task/TaskCollisionResponse.cpp:1623
+0x6835f0	135	35.5%	CTaskComplexFleeEntity::CreateSubTask	src/Tasks/TaskTypes/TaskComplexFlee.cpp	Task/TaskFlee.cpp:215
+0x693f50	135	47.0%	CTaskComplexAvoidOtherPedWhileWandering::ComputeRouteRoundSphere	src/Tasks/TaskTypes/TaskComplexWander.cpp	
+0x695030	135	32.1%	CTaskComplexGoToPointAnyMeans::CTaskComplexGoToPointAnyMeans	src/Tasks/TaskTypes/TaskComplexWander.cpp	
+0x6afdc0	135	85.2%	CTaskComplexWalkAlongsidePed::Clone	src/Tasks/TaskTypes/TaskComplexPartner.cpp	
+0x704f10	135	76.3%	CTrailer::GetTowBarPos	src/Entity/Vehicle/Trailer.cpp	Vehicles/Trailer.cpp:444
+0x777310	135	60.6%	CWeaponInfo::GetWeaponReloadTime	src/Weapon/WeaponEffects.cpp	Weapons/WeaponInfo.cpp:98
+0x5b5b20	136	69.4%	CHandObject::ProcessControl	src/Entity/Object/HandObject.cpp	Objects/HandObject.cpp:52
+0x5f8050	136	15.4%	Func_5f8050	src/render/CustomPipelines.cpp	
+0x636460	136	22.7%	CIkMgr::Func_636460	src/Ragdoll/IkMgr.cpp	
+0x403638	137	24.4%	_HaspCipherEncrypt	third_party/hasp/cipher.c	
+0x55fea0	137	19.7%	Func_55fea0	src/Entity/Physical.cpp	
+0x57c250	137	9.0%	CWanted::SetPursuitCop	src/Entity/Ped/Wanted.cpp	Core/Wanted.cpp:814
+0x5bc980	137	89.8%	Func_5bc980	src/Entity/Ped/Clothes.cpp	
+0x6350a0	137	37.0%	CIKBone::Func_6350a0	src/Ragdoll/IKBone.cpp	
+0x685020	137	44.8%	CTaskComplexFleeAnyMeans::Clone	src/Tasks/TaskTypes/TaskComplexFlee.cpp	
+0x454a80	138	97.1%	CPathFind::Func_454a80	src/Path/PathFind.cpp	
+0x653310	138	50.0%	CTaskSimpleSitIdle::StartIdleAnim	src/Tasks/TaskTypes/TaskSimpleSitIdleAnim.cpp	
+0x658870	138	54.0%	CTaskSimpleSitIdle::Clone	src/Tasks/TaskTypes/TaskComplexUseMobilePhone.cpp	
+0x67b820	138	50.4%	CTaskComplexWalkRoundObject::FollowRoute	src/Tasks/TaskTypes/EvasiveAndHitWithCarTasks.cpp	
+0x759f90	138	87.0%	CStencilShadowObject::Init_759f90	src/World/StencilShadowObject.cpp	
+0x762140	138	25.5%	Func_762140	src/RenderWare/RwSkinLights.cpp	
+0x459b80	139	97.8%	CPickup::IsVisible	src/World/Pickups.cpp	
+0x5151d0	139	58.9%	CBugstarInterface::Func_5151d0	src/app/BugstarInterface.cpp	
+0x5aaf50	139	62.9%	InteriorGroup_c::Setup	src/Interior/InteriorGroup.cpp	Interiors/InteriorGroup.cpp:281
+0x660930	139	73.4%	CTaskComplexDrivePointRoute::CreateFirstSubTask	src/Tasks/TaskTypes/CarDriveEnterLeaveTasks.cpp	Task/TaskCar.cpp:3871
+0x67a900	139	48.6%	CTaskComplexWalkRoundCar::FollowRoute	src/Tasks/TaskTypes/EvasiveAndHitWithCarTasks.cpp	
+0x6b5760	139	60.7%	CTaskSimpleSwim::~CTaskSimpleSwim	src/Tasks/TaskTypes/TaskSimpleSwim.cpp	
+0x7664d0	139	56.6%	RemoveTxd	src/streaming/TxdStore.cpp	
+0x4f36d0	140	79.1%	CAERadioTrackManager::ResetStatistics	src/Audio/Managers/AERadioTrackManager.cpp	Audio/AERadioTrackManager.cpp:525
+0x53eb60	140	87.1%	CControllerConfig::MakeControllerActionsBlank	src/platform/ControllerConfig.cpp	
+0x5b88f0	140	21.7%	CObject::Teleport	src/Entity/Object/Object.cpp	Objects/Object.cpp:1388
+0x5bc0e0	140	82.1%	Func_5bc0e0	src/Entity/Ped/Clothes.cpp	
+0x626110	140	35.0%	CPed::Func_626110	src/Entity/Ped/PlayerPed.cpp	
+0x6995b0	140	92.1%	CTaskComplexWander::GetHeadingToNode	src/Tasks/TaskTypes/TaskComplexWander.cpp	
+0x6a7fc0	140	60.1%	CTaskSimpleLand::Clone	src/Tasks/TaskTypes/TaskInAirAndJump.cpp	
+0x6a87f0	140	31.8%	CTaskComplexFallAndGetUp::CreateNextSubTask	src/Tasks/TaskTypes/TaskInAirAndJump.cpp	Task/TaskJumpFall.cpp:626
+0x71e3d0	140	83.6%	CVehicleAnimGroup::GetAnimTime_71e3d0	src/Entity/Vehicle/Vehicle.cpp	
+0x777f70	140	38.3%	PadDown_777f70	src/platform/InputHandlers.cpp	
+0x4d5770	141	34.1%	FreePaletteId	src/render/RasterTracking.cpp	
+0x4f2160	141	78.2%	CAEPoliceScannerAudioEntity::PlayPoliceScannerDialogue	src/Audio/Entities/AEPoliceScannerAudioEntity.cpp	Audio/AEPoliceScannerAudioEntity.cpp:380
+0x4fb640	141	20.3%	CAESound::NewVPSLEntry	src/Audio/AESound.cpp	
+0x59ee00	141	29.8%	Func_59ee00	src/menu/MenuRows.cpp	
+0x5fb240	141	95.7%	CPed::RemoveHeadClump	src/Entity/Ped/PedMethods.cpp	
+0x653000	141	93.6%	CTaskSimpleTired::StartAnim	src/Tasks/TaskTypes/TaskSimpleTired.cpp	Task/TaskBasic.cpp:871
+0x6af8e0	141	91.5%	CTaskComplexWaitForPed::CreateFirstSubTask	src/Tasks/TaskTypes/TaskComplexPartner.cpp	Task/TaskPartner.cpp:1129
+0x6c9e50	141	48.6%	CTaskAllocatorPlayerCommandAttack::CTaskAllocatorPlayerCommandAttack	src/Tasks/TaskAllocator.cpp	
+0x7360e0	141	54.0%	FreeFontSprites_54b	src/render/Font.cpp	
+0x77a490	141	70.0%	Func_77a490	src/platform/Win32Platform.cpp	
+0x411b40	142	87.3%	TestVerticalLineBox_411b40	src/Collision/CollisionTests.cpp	
+0x41ce70	142	56.7%	Func_41ce70	src/Entity/Vehicle/SimpleBikeAI.cpp	
+0x4d9db0	142	37.9%	CAnimBlendHierarchy::RemoveAnimSequences	src/Animation/AnimBlendHierarchy.cpp	Animation/AnimBlendHierarchy.cpp:114
+0x569590	142	95.1%	SetCurrentSector_569590	src/Entity/EntityRender.cpp	
+0x620740	142	10.3%	CDecisionChoice::Func_620740	src/Entity/Ped/DecisionMakerResponses.cpp	
+0x642c90	142	25.0%	CTaskComplexSeekCoverUntilTargetDead::FindLiveGroupMember	src/Tasks/TaskTypes/TaskComplexKillPedOnFoot.cpp	
+0x66dd50	142	65.5%	CTaskSimpleBikeJacked::CTaskSimpleBikeJacked	src/Tasks/TaskTypes/CarTaskDoorStatesAndExit.cpp	
+0x765ea0	142	93.7%	FindTxdSlot	src/streaming/TxdStore.cpp	
+0x4ddc10	143	36.8%	CAnimManager::AddAnimation	src/Animation/AnimBlendAggregate.cpp	Animation/AnimManager.cpp:158
+0x519da0	143	91.6%	CCamera::ProcessFOVLerp	src/Camera/Camera.cpp	Core/Camera.cpp:12861
+0x691970	143	17.2%	CTaskComplexGoToPointAndStandStill::SelectMoveState	src/Tasks/TaskTypes/TaskGoToPoint.cpp	Task/TaskGoTo.cpp:443
+0x7580c0	143	71.6%	CSprite2d::Func_7580c0	src/render/Sprite2d.cpp	
+0x40a520	144	31.0%	RequestFile	src/streaming/Streaming.cpp	
+0x653b80	144	31.4%	CTaskComplexObserveTrafficLightsAndAchieveHeading::CreateNextSubTask	src/Tasks/TaskTypes/TaskComplexObserveTrafficLights.cpp	Task/TaskBasic.cpp:1293
+0x7075a0	144	51.4%	Func_7075a0_a06	src/Entity/Vehicle/Train.cpp	
+0x77aec0	144	92.4%	EnumPadCallback	src/platform/PlatformHelpers.cpp	
+0x44d000	145	61.4%	Func_44d000	src/World/Garages.cpp	
+0x4bde10	145	90.3%	CEventDamage::CloneEditable	src/Events/CEvent.cpp	Event/Events.cpp:1269
+0x4c51c0	145	37.6%	CEventHandler::ComputeFireNearbyResponse	src/Events/CEventHandler.cpp	EventHandler/EventHandler.cpp:4755
+0x5ce090	145	98.5%	LoadClumpFile_5ce090	src/streaming/FileLoader.cpp	
+0x5fa440	145	98.6%	CPed::Func_5fa440	src/Entity/Ped/GangInfo.cpp	
+0x66a7c0	145	13.3%	CTaskComplexGoToCarDoorAndStandStill::IsNearVehicle	src/Tasks/TaskTypes/TaskComplexGoToCarDoorAndStandStill.cpp	
+0x6ae1a0	145	30.1%	CTaskComplexPartner::CTaskComplexPartner	src/Tasks/TaskTypes/TaskComplexPartner.cpp	
+0x70f710	145	91.0%	CVehicle::Func_70f710	src/Entity/Vehicle/Vehicle.cpp	
+0x74c880	145	64.5%	InitSkidmarks	src/Fx/Skidmarks.cpp	
+0x74ec80	145	53.3%	InitMarkerRecs_74ec80	src/render/MarkerRecords.cpp	
+0x767e90	145	97.9%	RenderWeaponCB	src/render/VisibilityPlugins.cpp	
+0x4d7f90	146	89.9%	NamesMatch_4d7f90	src/render/RasterTracking.cpp	
+0x5471e0	146	80.1%	SetAtomicModelCB_5471e0	src/Models/ModelFileLoad.cpp	
+0x5a77d0	146	14.4%	Interior_c::Exit	src/Interior/Interior.cpp	Interiors/Interior.cpp:86
+0x5bb340	146	28.9%	CProcObjectMan::Exit	src/Plant/ProcObjectMan.cpp	
+0x684570	146	57.9%	CTaskComplexSmartFleeEntity::CreateFirstSubTask	src/Tasks/TaskTypes/TaskComplexFlee.cpp	Task/TaskFlee.cpp:533
+0x6941c0	146	50.0%	CTaskComplexAvoidEntity::CTaskComplexAvoidEntity	src/Tasks/TaskTypes/TaskComplexWander.cpp	
+0x73b180	146	46.7%	GetPlayerGridCell	src/Breakable/Glass.cpp	
+0x4c2350	147	63.3%	CEventHandler::ComputeObjectCollisionResponse	src/Events/CEventHandler.cpp	EventHandler/EventHandler.cpp:1847
+0x549640	147	87.8%	CFireMgr::GetNumFiresInRange	src/Fx/Fire.cpp	
+0x5f51f0	147	25.9%	ReadEnvMat	src/render/CustomPipelines.cpp	
+0x6235b0	147	37.4%	CDecisionMakers::Add	src/Entity/Ped/DecisionMakerTables.cpp	
+0x687b20	147	64.6%	CTaskComplexTrackEntity::CTaskComplexTrackEntity	src/Tasks/TaskTypes/TaskComplexTrackEntity.cpp	
+0x6cd0f0	147	35.8%	CText::GetUpperCase	src/menu/Text.cpp	Text/text.cpp:199
+0x734b90	147	60.8%	CEntity::Func_734b90	src/Entity/Object/ObjGroups.cpp	
+0x441440	148	97.3%	CEntryExit::Func_441440	src/World/EntryExitManager.cpp	
+0x4b3fa0	148	28.0%	CEventGunShot::TakesPriorityOver	src/Events/CEvent.cpp	Event/Events.cpp:539
+0x6243d0	148	41.2%	Func_6243d0	src/Entity/Ped/PedIntelligenceProcess.cpp	
+0x66afb0	148	39.9%	CTaskSimpleCarOpenDoorFromOutside::FinishAnimCB_66afb0	src/Tasks/TaskTypes/CarTaskOpenDoorCallbacks.cpp	
+0x695ca0	148	37.3%	CTaskComplexUseEntryExit::PutPedAtExit	src/Tasks/TaskTypes/TaskComplexWander.cpp	
+0x4a35e0	149	25.0%	Func_4a35e0	src/Fx/CFx.cpp	
+0x4c4da0	149	79.9%	CEventHandler::ComputeObjectCollisionPassiveResponse	src/Events/CEventHandler.cpp	EventHandler/EventHandler.cpp:4597
+0x5512e0	149	89.9%	CPad::GetDisplayVitalStats	src/platform/Pad.cpp	Core/Pad.cpp:2407
+0x6238f0	149	57.1%	CPedIntelligence::~CPedIntelligence	src/Entity/Ped/PedIntelligenceLifetime.cpp	
+0x680c10	149	75.5%	CTaskComplexExtinguishFireOnFoot::FindNearestFire	src/Tasks/TaskTypes/TaskEmergencyServices.cpp	Task/TaskEmergencyServices.cpp:1004
+0x6813f0	149	89.3%	CTaskComplexMedicTreatInjuredPed::CreateFirstSubTask	src/Tasks/TaskTypes/TaskEmergencyServices.cpp	Task/TaskEmergencyServices.cpp:334
+0x6be920	149	95.3%	??_GCTaskComplexPolicePursuit@@UAEPAXI@Z	src/Tasks/TaskTypes/PoliceTasks.cpp	
+0x76cc60	149	57.7%	RemoveAllProjectiles	src/Weapon/WeaponProjectiles.cpp	
+0x779e40	149	25.5%	Func_779e40	src/platform/Win32Platform.cpp	
+0x455d20	150	17.6%	Func_455d20	src/Path/PathFind.cpp	
+0x4fba20	150	31.9%	CAESoundManager::RequestNewSound	src/Audio/Managers/AESoundManager.cpp	Audio/AESoundManager.cpp:869
+0x5195f0	150	49.0%	CCamera::CameraVehicleModeSpecialCases	src/Camera/Camera.cpp	Core/Camera.cpp:12627
+0x5bbd20	150	90.7%	Func_5bbd20	src/Entity/Ped/Clothes.cpp	
+0x5c05c0	150	27.7%	COctTreeBase::ReduceBranches	src/Core/OctTree.cpp	Clothes/OctTree.cpp:278
+0x5cd260	150	21.4%	ColAccelAdd_5cd260	src/Collision/ColAccel.cpp	
+0x606d60	150	46.2%	CPedAttractorManager::Func_606d60	src/Entity/Ped/PedAttractor.cpp	
+0x606f50	150	79.3%	CPedAttractorManager::Func_606f50	src/Entity/Ped/PedAttractor.cpp	
+0x640c70	150	32.5%	CTaskComplexKillPedOnFoot::CTaskComplexKillPedOnFoot	src/Tasks/TaskTypes/TaskComplexKillPedOnFoot.cpp	
+0x6f51a0	150	44.2%	CCarGenerator::Process	src/Entity/Vehicle/CarGenerator.cpp	Vehicles/cargen.cpp:396
+0x4b8070	151	84.8%	CEventGunAimedAt::TakesPriorityOver	src/Events/CEvent.cpp	Event/Events.cpp:3172
+0x4c4e40	151	27.5%	CEventHandler::ComputeCarUpsideDownResponse	src/Events/CEventHandler.cpp	EventHandler/EventHandler.cpp:4620
+0x5fc090	151	72.2%	CPed::ReleaseHeldEntity	src/Entity/Ped/PedMethods.cpp	
+0x62f910	151	25.2%	CIdList::Func_62f910	src/Entity/Ped/PedPopulation.cpp	
+0x638bc0	151	36.1%	Func_638bc0	src/Entity/Ped/PedSlots.cpp	
+0x63f260	151	36.0%	CTaskSimpleThrowProjectile::CTaskSimpleThrowProjectile	src/Tasks/TaskTypes/TaskSimpleThrowProjectile.cpp	
+0x656900	151	70.9%	CTaskSimpleTriggerLookAt::CTaskSimpleTriggerLookAt	src/Tasks/TaskTypes/TaskSimpleTriggerLookAt.cpp	
+0x66e8c0	151	49.7%	CTaskSimpleWaitUntilPedIsInCar::ProcessPed	src/Tasks/TaskTypes/CarTaskDoorStatesAndExit.cpp	Task/TaskCarAccessories.cpp:3309
+0x66e9c0	151	31.4%	Func_66e9c0	src/Tasks/TaskTypes/CarTaskDoorStatesAndExit.cpp	
+0x675780	151	40.4%	Func_675780	src/Entity/Vehicle/CarEnterExit.cpp	
+0x7452e0	151	33.3%	CShadowCamera::RenderAtomic	src/render/RealTimeShadow.cpp	
+0x43d630	152	31.6%	IsConversationAtNode	src/Entity/Ped/Conversations.cpp	
+0x44d3c0	152	18.2%	Func_44d3c0	src/World/Garages.cpp	
+0x57c1b0	152	70.7%	CWanted::CanCopJoinPursuit	src/Entity/Ped/Wanted.cpp	Core/Wanted.cpp:674
+0x624470	152	32.4%	CPedAcquaintanceScanner::Func_624470	src/Entity/Ped/PedIntelligenceProcess.cpp	
+0x63bcc0	152	36.6%	CTaskSimpleFight::CTaskSimpleFight	src/Tasks/TaskTypes/TaskSimpleFightCombo.cpp	
+0x660890	152	75.7%	CTaskComplexDrivePointRoute::CreateNextSubTask	src/Tasks/TaskTypes/CarDriveEnterLeaveTasks.cpp	Task/TaskCar.cpp:3855
+0x6c0c50	152	24.7%	CTaskSimpleAffectSecondaryBehaviour::Clone	src/Tasks/TaskTypes/TaskSimpleHoldEntity.cpp	
+0x730510	152	15.3%	FadeByCameraDist_730510	src/Fx/Corona.cpp	
+0x424f10	153	13.7%	Func_424f10	src/Entity/Vehicle/CarCtrl.cpp	
+0x52aa20	153	94.1%	CIdleCam::Func_52aa20	src/Camera/Camera.cpp	
+0x5cdf90	153	96.1%	Func_5cdf90	src/streaming/FileLoader.cpp	
+0x661800	153	83.0%	CTaskComplexScreamInCarThenLeave::Clone	src/Tasks/TaskTypes/CarDriveEnterLeaveTasks.cpp	
+0x667fc0	153	99.3%	CTaskComplexShuffleSeats::CreateFirstSubTask	src/Tasks/TaskTypes/DrivePointRouteAndSeatTasks.cpp	Task/TaskCar.cpp:4074
+0x66f430	153	48.7%	CTaskSimpleCarSlowDragPedOut::Clone	src/Tasks/TaskTypes/CarTaskDoorStatesAndExit.cpp	
+0x68abf0	153	51.3%	CTaskComplexPassObject::Clone	src/Tasks/TaskTypes/TaskSocialInteractions.cpp	
+0x7324c0	153	47.7%	ShutdownCarPlateMgr	src/Entity/Vehicle/LicensePlates.cpp	
+0x547280	154	76.0%	LoadAtomicFromStream_547280	src/Models/ModelFileLoad.cpp	
+0x5a0580	154	73.2%	RadarBlipAlpha_5a0580	src/menu/Radar.cpp	
+0x609830	154	20.8%	CPedAttractor::~CPedAttractor	src/Entity/Ped/PedAttractor.cpp	
+0x612fe0	154	46.1%	CPedGroupIntelligence::SetTask_612fe0	src/Entity/Ped/PedGroupTaskAllocation.cpp	
+0x6c0fc0	154	58.2%	CTaskComplexGoPickUpEntity::Clone	src/Tasks/TaskTypes/TaskSimpleHoldEntity.cpp	
+0x6c7710	154	38.7%	CTaskComplexExtinguishFires::CreateFirstSubTask	src/Tasks/TaskTypes/TaskComplexInvestigateDeadPed.cpp	Task/TaskThreatResponse.cpp:434
+0x4fb910	155	59.7%	CAESound::CalculateVolume	src/Audio/AESound.cpp	Audio/AESoundManager.cpp:437
+0x5b5910	155	31.1%	CDummyObject::InitFromEntity	src/Entity/Dummy/DummyObject.cpp	
+0x5fd600	155	13.9%	CPed::ClearLookFlag	src/Entity/Ped/Ped.cpp	Peds/Ped.cpp:1106
+0x732200	155	49.1%	InitPlateTextures	src/Entity/Vehicle/LicensePlates.cpp	
+0x42ca30	156	29.6%	Func_42ca30	src/Entity/Vehicle/HeliAI.cpp	
+0x444150	156	33.8%	CGameLogic_PassTime	src/World/GameLogic.cpp	
+0x454fc0	156	24.5%	CPathFind::FindLinkBetweenNodes	src/Path/PathFind.cpp	Control/pathfind.cpp:2889
+0x516610	156	41.4%	Func_516610	src/Camera/Cam.cpp	
+0x5f2bf0	156	50.0%	SetupVcolMaterialCB_5f2bf0	src/render/CustomPipelines.cpp	
+0x5f3870	156	50.0%	SetupBuildingMaterialCB_5f3870	src/render/CustomPipelines.cpp	
+0x606cc0	156	97.4%	CPedAttractorManager::Func_606cc0	src/Entity/Ped/PedAttractor.cpp	
+0x657bc0	156	13.6%	CTaskSimpleWaitUntilLeaderAreaCodesMatch::ProcessPed	src/Tasks/TaskTypes/TaskComplexUseMobilePhone.cpp	Task/TaskBasic.cpp:4001
+0x657c60	156	33.6%	SetScriptedBrainTask	src/Tasks/TaskTypes/TaskComplexUseMobilePhone.cpp	
+0x66e320	156	67.3%	CTaskComplexGoToBoatSteeringWheel::GetWheelPosition	src/Tasks/TaskTypes/CarTaskDoorStatesAndExit.cpp	
+0x6939c0	156	25.3%	CTaskComplexAvoidOtherPedWhileWandering::CTaskComplexAvoidOtherPedWhileWandering	src/Tasks/TaskTypes/TaskComplexWander.cpp	
+0x699510	156	16.7%	CTaskComplexWander::Func_699510	src/Tasks/TaskTypes/TaskComplexWander.cpp	
+0x6a5840	156	68.6%	CTaskSimpleClimb::CTaskSimpleClimb	src/Tasks/TaskTypes/TaskInAirAndJump.cpp	
+0x6f5330	156	37.4%	Func_6f5330	src/Entity/Vehicle/DamageMgr.cpp	
+0x738290	156	39.9%	PrintStringFromBottom_738290	src/render/Font.cpp	
+0x4b2060	157	12.2%	Func_4b2060	src/Fx/FxSystem.cpp	
+0x519710	157	96.2%	CCamera::ResetDuckingSystem	src/Camera/Camera.cpp	Core/Camera.cpp:12681
+0x661230	157	40.3%	CTaskComplexEnterCarAsDriverTimed::Clone	src/Tasks/TaskTypes/CarDriveEnterLeaveTasks.cpp	
+0x6c6530	157	65.0%	Func_6c6530	src/Tasks/TaskTypes/TaskComplexInvestigateDeadPed.cpp	
+0x6c8310	157	84.7%	CPedList::RemovePedsThatDontListenToPlayer	src/Entity/Ped/Formation.cpp	Task/TaskAllocator/formation.cpp:98
+0x43d1a0	158	98.7%	CPed::CanTalkToPlayer	src/Entity/Ped/Conversations.cpp	
+0x4656c0	158	93.7%	CTaskComplexWanderCop::Clone	src/Tasks/TaskTypes/TaskComplexWanderCop.cpp	
+0x4b1360	158	40.0%	FxPrimBP_c::~FxPrimBP_c	src/Fx/FxPrimBP_c.cpp	
+0x5a0620	158	65.4%	RadarToScreen	src/menu/Radar.cpp	
+0x60bec0	158	65.6%	CPed::Func_60bec0	src/Entity/Ped/PedObstacleRouting.cpp	
+0x65f210	158	12.5%	CTaskComplexLeaveCar::OpenDoorForPed	src/Tasks/TaskTypes/CarDriveEnterLeaveTasks.cpp	
+0x74eb10	158	70.3%	ShutdownMarkers3d	src/render/C3dMarker.cpp	
+0x44b600	159	11.7%	CGarage::IsPointInside	src/World/Garages.cpp	
+0x4c0330	159	96.2%	CEventKnockOffBike::Clone	src/Events/CEvent.cpp	
+0x5d1360	159	66.9%	PedClassFromName_5d1360	src/streaming/FileLoader.cpp	
+0x6158a0	159	35.7%	Func_6158a0	src/Entity/Ped/PedIK.cpp	
+0x63a5a0	159	34.8%	CTaskSimplePlayHandSignalAnim::~CTaskSimplePlayHandSignalAnim	src/Tasks/TaskTypes/TaskAnimations.cpp	
+0x63b120	159	46.9%	CTaskSimplePlayHandSignalAnim::Clone	src/Tasks/TaskTypes/TaskAnimations.cpp	
+0x642e90	159	59.5%	CTaskSimpleFightingControl::Clone	src/Tasks/TaskTypes/TaskComplexKillPedOnFoot.cpp	
+0x69a2a0	159	85.5%	CTaskComplexWanderCop::ScanForStuff	src/Tasks/TaskTypes/TaskComplexWander.cpp	Task/TaskGoTo.cpp:3019
+0x6a4530	159	53.3%	CTaskSimpleInAir::MakeAbortable	src/Tasks/TaskTypes/TaskSimpleInAir.cpp	Task/TaskJumpFall.cpp:897
+0x74d500	159	14.7%	Func_74d500	src/render/C3dMarker.cpp	
+0x768b30	159	25.9%	RenderBoatHiAlpha	src/render/VisibilityPlugins.cpp	
+0x4b37b0	160	53.9%	Func_4b37b0	src/Entity/Ped/CPedIntelligence.cpp	
+0x4b5930	160	4.8%	CEventGroupEvent::BaseEventTakesPriorityOverBaseEvent	src/Events/CEvent.cpp	Event/Events.cpp:2193
+0x4d36b0	160	59.9%	AddVehicleRemapTxd_4d36b0	src/Models/VehicleModelInfo.cpp	
+0x4d9b70	160	29.4%	CAnimBlendHierarchy::Compress_4d9b70	src/Animation/AnimBlendHierarchy.cpp	
+0x4da6e0	160	9.7%	CAnimBlendNode::CalcDeltas	src/Animation/AnimBlendAggregate.cpp	Animation/AnimBlendNode.cpp:160
+0x4f1eb0	160	61.1%	Func_4f1eb0	src/Audio/Entities/AEPoliceScannerAudioEntity.cpp	
+0x600a80	160	32.3%	CPed::SetCharCreatedBy	src/Entity/Ped/Ped.cpp	Peds/Ped.cpp:452
+0x641f30	160	91.9%	CTaskComplexDestroyCarArmed::CTaskComplexDestroyCarArmed	src/Tasks/TaskTypes/TaskComplexKillPedOnFoot.cpp	
+0x643670	160	71.9%	CTaskComplexDestroyCarMelee::Clone	src/Tasks/TaskTypes/TaskComplexKillPedOnFoot.cpp	
+0x65e550	160	27.1%	CTaskComplexEnterCar::CreateTaskUtilityLineUpPedWithCar	src/Tasks/TaskTypes/TaskComplexEnterCarHelpers.cpp	Task/TaskCar.cpp:1233
+0x66a6a0	160	35.4%	CTaskComplexGoToCarDoorAndStandStill::CTaskComplexGoToCarDoorAndStandStill	src/Tasks/TaskTypes/TaskComplexGoToCarDoorAndStandStill.cpp	
+0x6706d0	160	25.7%	CTaskSimplePickUpBike::StartAnim_6706d0	src/Tasks/TaskTypes/CarTaskDoorStatesAndExit.cpp	
+0x671a70	160	38.9%	CTaskSimpleCarJumpOut::CTaskSimpleCarJumpOut	src/Tasks/TaskTypes/CarTaskDoorStatesAndExit.cpp	
+0x681e80	160	57.8%	CTaskComplexExtinguishFireOnFoot::CreateFirstSubTask	src/Tasks/TaskTypes/TaskEmergencyServices.cpp	Task/TaskEmergencyServices.cpp:986
+0x6aff00	160	82.5%	CTaskComplexBeInCouple::Clone	src/Tasks/TaskTypes/TaskComplexPartner.cpp	
+0x4a36e0	161	21.5%	Func_4a36e0	src/Fx/CFx.cpp	
+0x4d1c70	161	30.7%	SetBoatRenderCB_4d1c70	src/Models/VehicleModelInfo.cpp	
+0x4d81b0	161	94.4%	CAnimBlendAssocGroup::CopyAnimationByName	src/Animation/AnimBlendAssocGroup.cpp	
+0x516700	161	16.7%	CIdleCam::Func_516700	src/Camera/Cam.cpp	
+0x51ffa0	161	37.1%	CCam::Func_51ffa0	src/Camera/Camera.cpp	
+0x5f96a0	161	46.9%	Func_5f96a0	src/render/CustomPipelines.cpp	
+0x606e00	161	80.7%	CPedAttractorManager::Func_606e00	src/Entity/Ped/PedAttractor.cpp	
+0x608c20	161	62.7%	CPedAttractor::GetTaskForPed	src/Entity/Ped/PedAttractor.cpp	Peds/PedAttractor.cpp:174
+0x63ae20	161	93.8%	CTaskSimpleRunAnim::Clone	src/Tasks/TaskTypes/TaskAnimations.cpp	
+0x653e00	161	35.5%	CTaskComplexCrossRoadLookAndAchieveHeading::CreateNextSubTask	src/Tasks/TaskTypes/TaskComplexCrossRoadLookAndAchieveHeading.cpp	Task/TaskBasic.cpp:1338
+0x6c1120	161	34.6%	CTaskSimpleDuckWhileShotsWhizzing::Clone	src/Tasks/TaskTypes/TaskSimpleHoldEntity.cpp	
+0x6f8e90	161	26.2%	Func_6f8e90	src/Entity/Vehicle/Heli.cpp	
+0x41c260	162	31.1%	Func_41c260_4149	src/Collision/ColStore.cpp	
+0x4657f0	162	62.1%	Func_4657f0	src/Tasks/TaskTypes/TaskComplexWanderCop.cpp	
+0x585ae0	162	36.3%	AssignZoneInfo_585ae0	src/World/TheZones.cpp	
+0x5cb000	162	71.3%	Func_5cb000	src/Scripts/Cutscene.cpp	
+0x66a250	162	88.0%	CTaskSimpleCarSetTempAction::ProcessPed	src/Tasks/TaskTypes/CarTaskSteeringAndGroupHelpers.cpp	Task/TaskCar.cpp:4138
+0x67b980	162	30.0%	CTaskComplexWalkRoundObject::CreateSubTask	src/Tasks/TaskTypes/EvasiveAndHitWithCarTasks.cpp	Task/TaskCollisionResponse.cpp:1599
+0x687c60	162	96.9%	CTaskComplexTrackEntity::Clone	src/Tasks/TaskTypes/TaskComplexTrackEntity.cpp	Task/TaskGangs.cpp:1287
+0x779800	162	40.9%	DetectCpu	src/platform/Win32Platform.cpp	
+0x458620	163	34.1%	CPhoneBoothList::Func_458620	src/World/PhoneBooth.cpp	
+0x4bf270	163	58.9%	CEventPotentialWalkIntoFire::AffectsPed	src/Events/CEvent.cpp	Event/Events.cpp:3822
+0x4c2e60	163	22.8%	CEventHandler::ComputePedSoundQuietResponse	src/Events/CEventHandler.cpp	EventHandler/EventHandler.cpp:3481
+0x567550	163	30.8%	CheckPoolsEmpty	src/Core/Pools.cpp	
+0x611dd0	163	42.8%	CTaskComplexSequence::Clone	src/Entity/Ped/PedGroupTaskAllocation.cpp	
+0x6a38b0	163	49.3%	CTaskComplexGetUpAndStandStill::CreateNextSubTask	src/Tasks/TaskTypes/TaskGetUp.cpp	Task/TaskJumpFall.cpp:331
+0x6c9da0	163	91.3%	CTaskAllocatorAttack::AllocateTasks	src/Tasks/TaskAllocator.cpp	Task/TaskAllocator/taskallocator.cpp:210
+0x760be0	163	16.2%	Func_760be0	src/World/Weather.cpp	
+0x778c80	163	49.0%	Func_778c80	src/platform/MemoryMgr.cpp	
+0x470800	164	35.0%	CBrains::IsObjectWithinBrainActivationRange	src/Scripts/ScriptBrainsAndTaskHelpers.cpp	
+0x4d9c10	164	27.9%	CAnimBlendHierarchy::RemoveUncompressedData	src/Animation/AnimBlendHierarchy.cpp	Animation/AnimBlendHierarchy.cpp:171
+0x518960	164	64.1%	CCamera::Func_518960	src/Camera/Camera.cpp	
+0x641080	164	30.9%	CTaskComplexKillPedOnFootArmed::CTaskComplexKillPedOnFootArmed	src/Tasks/TaskTypes/TaskComplexKillPedOnFoot.cpp	
+0x691ea0	164	15.1%	CTaskComplexGoToPointAiming::AbortAimingSubTask	src/Tasks/TaskTypes/TaskGoToPoint.cpp	
+0x696a80	164	96.3%	CTaskComplexGoToPointAndStandStillAndAchieveHeading::Clone	src/Tasks/TaskTypes/TaskComplexWander.cpp	
+0x6c3560	164	44.7%	CTaskComplexFollowPedFootsteps::CTaskComplexFollowPedFootsteps	src/Tasks/TaskTypes/TaskComplexFollowLeaderInFormation.cpp	
+0x762b30	164	58.1%	Func_762b30	src/app/app_light.cpp	
+0x767400	164	17.6%	DistanceSquaredToCamera	src/render/VisibilityPlugins.cpp	
+0x77ad30	164	49.7%	GetMouseState	src/platform/PlatformHelpers.cpp	
+0x4761a0	165	17.0%	AddObjectPair_4761a0	src/Scripts/StreamedScripts.cpp	
+0x4a1e40	165	41.5%	Func_4a1e40	src/Fx/CFx.cpp	
+0x4b2100	165	49.1%	CFxSystem::GetBoundingBoxWld	src/Fx/FxSystem.cpp	
+0x4c2db0	165	29.1%	CEventHandler::ComputePedThreatBadlyLitResponse	src/Events/CEventHandler.cpp	EventHandler/EventHandler.cpp:3457
+0x4cec80	165	19.5%	CBaseModelInfo::Get2dEffect	src/Models/BaseModelInfo.cpp	ModelInfo/BaseModelInfo.cpp:111
+0x6a4340	165	43.6%	CTaskComplexFallAndStayDown::Func_6a4340	src/Tasks/TaskTypes/TaskFall.cpp	
+0x6f5620	165	25.0%	CDamageManager::ProgressDoorDamage	src/Entity/Vehicle/DamageMgr.cpp	Vehicles/DamageMgr.cpp:220
+0x5a6970	166	90.9%	Interior_c::CalcMatrix	src/Interior/Interior.cpp	Interiors/Interior.cpp:194
+0x639da0	166	58.8%	CTaskSimpleAnim::~CTaskSimpleAnim	src/Tasks/TaskTypes/TaskSimpleAnim.cpp	
+0x63d9a0	166	33.3%	CTaskSimpleUseGun::CTaskSimpleUseGun	src/Tasks/TaskTypes/TaskSimpleUseGun.cpp	
+0x66bb50	166	12.5%	CTaskSimpleCarWaitToSlowDown::ProcessPed	src/Tasks/TaskTypes/TaskSimpleCarWaitToSlowDown.cpp	Task/TaskCarAccessories.cpp:1340
+0x67b6f0	166	56.0%	CTaskComplexWalkRoundObject::CTaskComplexWalkRoundObject	src/Tasks/TaskTypes/EvasiveAndHitWithCarTasks.cpp	
+0x691d00	166	75.7%	CTaskComplexGoToPointAndStandStill::ControlSubTask	src/Tasks/TaskTypes/TaskGoToPoint.cpp	Task/TaskGoTo.cpp:516
+0x6b0740	166	31.5%	CTaskComplexPartnerDeal::CTaskComplexPartnerDeal	src/Tasks/TaskTypes/TaskComplexPartner.cpp	
+0x6b9920	166	14.7%	CTaskComplexCopInCar::MakeAbortable	src/Tasks/TaskTypes/PoliceTasks.cpp	Task/TaskPolice.cpp:1628
+0x6c65d0	166	49.1%	CTaskComplexInvestigateDeadPed::Clone	src/Tasks/TaskTypes/TaskComplexInvestigateDeadPed.cpp	
+0x761070	166	92.2%	Func_761070	src/streaming/ClumpStream.cpp	
+0x76ce20	166	26.7%	InitFxRecords_76ce20	src/Weapon/WeaponProjectiles.cpp	
+0x4d30c0	167	15.8%	CVehicleStructure::CVehicleStructure	src/Models/VehicleModelInfo.cpp	ModelInfo/VehicleModelInfo.cpp:520
+0x5dd290	167	84.0%	InitialiseCoreDataAfterRW	src/platform/GameStartup.cpp	
+0x655420	167	52.7%	CTaskComplexBeInGroup::MonitorMainGroupTask	src/Tasks/TaskTypes/TaskComplexBeInGroup.cpp	Task/TaskBasic.cpp:2441
+0x560e30	168	24.2%	Func_560e30	src/Entity/Ped/FindPlayer.cpp	
+0x5d7490	168	48.9%	CheckVersion	src/platform/GameStartup.cpp	
+0x661110	168	30.4%	CTaskSimpleCarSetTempAction::CTaskSimpleCarSetTempAction	src/Tasks/TaskTypes/CarDriveEnterLeaveTasks.cpp	
+0x66a130	168	16.9%	CTaskComplexDriveToPoint::IsWayBlocked	src/Tasks/TaskTypes/DrivePointRouteAndSeatTasks.cpp	
+0x69f7d0	168	68.7%	CTaskComplexWander::ScanForBlockedNodes	src/Tasks/TaskTypes/TaskComplexWander.cpp	Task/TaskGoTo.cpp:2120
+0x6ac610	168	87.5%	CTaskSimpleClimb::TestForVault	src/Tasks/TaskManager.cpp	Task/TaskJumpFall.cpp:2482
+0x44aa80	169	70.6%	ShowGarageMessage_44aa80	src/World/Garages.cpp	
+0x4a3530	169	40.5%	Func_4a3530	src/Fx/CFx.cpp	
+0x4c2aa0	169	35.9%	CEventHandler::ComputeSexyPedResponse	src/Events/CEventHandler.cpp	EventHandler/EventHandler.cpp:3100
+0x5f1580	169	12.0%	Func_5f1580	src/save/SaveGame.cpp	
+0x6542a0	169	90.5%	CTaskComplexSunbathe::CTaskComplexSunbathe	src/Tasks/TaskTypes/TaskComplexSunbathe.cpp	
+0x673f40	169	13.1%	CTaskSimplePickUpBike::ProcessPed	src/Tasks/TaskTypes/CarTaskDoorStatesAndExit.cpp	Task/TaskCarAccessories.cpp:800
+0x698ed0	169	35.8%	CTaskComplexFollowNodeRoute::CanGoStraightThere	src/Tasks/TaskTypes/TaskComplexWander.cpp	Task/TaskGoTo.cpp:1696
+0x412340	170	35.3%	TestSegments2D	src/Collision/CollisionTests.cpp	
+0x4d9cc0	170	8.8%	CAnimBlendHierarchy::MoveMemory_4d9cc0	src/Animation/AnimBlendHierarchy.cpp	
+0x606b00	170	95.3%	CPedAttractor::ComputeAttractHeading	src/Entity/Ped/PedAttractor.cpp	Peds/PedAttractor.cpp:304
+0x63dbe0	170	17.2%	CTaskSimpleUseGun::ControlGunMove	src/Tasks/TaskTypes/TaskSimpleUseGun.cpp	Task/TaskAttack.cpp:2195
+0x67fd40	170	44.6%	CTaskComplexTreatAccident::ComputeHeading	src/Tasks/TaskTypes/TaskEmergencyServices.cpp	Task/TaskEmergencyServices.cpp:186
+0x7625a0	170	43.4%	RemoveWorldLights_54b	src/app/app_light.cpp	
+0x4b0aa0	171	21.1%	CFxManager::ShouldCreate	src/Fx/FxManager.cpp	
+0x5556a0	171	81.5%	CPhysical::GetLighting	src/Entity/Physical.cpp	
+0x5ae5d0	171	18.0%	InteriorManager_c::GetPedsInterior	src/Interior/InteriorManager.cpp	Interiors/InteriorManager.cpp:307
+0x61c8f0	171	85.2%	CDecision::Func_61c8f0	src/Entity/Ped/Decision.cpp	
+0x6b0e00	171	31.1%	CTaskComplexPartnerShove::CTaskComplexPartnerShove	src/Tasks/TaskTypes/TaskComplexPartner.cpp	
+0x731010	171	21.6%	UpdateCoronaCoors_731010	src/Fx/Corona.cpp	
+0x764920	171	35.4%	Func_764920	src/RenderWare/D3DResourceSystem.cpp	
+0x5ff890	172	37.8%	CPed::GetWeaponSkill	src/Entity/Ped/Ped.cpp	Peds/Ped.cpp:3368
+0x67a1a0	172	25.5%	Func_67a1a0	src/Tasks/TaskTypes/EvasiveAndHitWithCarTasks.cpp	
+0x6928a0	172	10.6%	CTaskComplexFollowPointRoute::NextTaskType	src/Tasks/TaskTypes/TaskComplexWander.cpp	
+0x6afd10	172	21.9%	CTaskComplexBeInCouple::GetPartnerSide	src/Tasks/TaskTypes/TaskComplexPartner.cpp	Task/TaskPartner.cpp:1416
+0x6c4a50	172	94.2%	CEntitySeekPosCalculatorXYOffset>::CreateFirstSubTask	src/Tasks/TaskTypes/TaskComplexFollowLeaderInFormation.cpp	
+0x71fe90	172	33.1%	AddWaterToBlock_71fe90	src/World/WaterLevel.cpp	
+0x404760	173	45.9%	SetIplsRequired_404760	src/streaming/IplStore.cpp	
+0x498f00	173	95.4%	AttachSearchlightToSearchlightObject	src/Scripts/ScriptSearchLights.cpp	
+0x54f150	173	5.6%	Draft_54f150	src/Entity/PlaceableDrafts.cpp	
+0x586790	173	17.1%	Func_586790	src/World/TheZones.cpp	
+0x68da70	173	78.0%	CTaskComplexSeekEntityXYOffset::Clone	src/Tasks/TaskTypes/TaskSocialInteractions.cpp	
+0x6afe50	173	82.1%	CTaskComplexWaitForPed::Clone	src/Tasks/TaskTypes/TaskComplexPartner.cpp	
+0x6b0800	173	29.8%	CTaskComplexPartnerGreet::CTaskComplexPartnerGreet	src/Tasks/TaskTypes/TaskComplexPartner.cpp	
+0x6b97e0	173	33.7%	CTaskComplexCopInCar::CTaskComplexCopInCar	src/Tasks/TaskTypes/PoliceTasks.cpp	
+0x6c77b0	173	26.0%	CTaskComplexExtinguishFires::ControlSubTask	src/Tasks/TaskTypes/TaskComplexInvestigateDeadPed.cpp	Task/TaskThreatResponse.cpp:451
+0x73bb20	173	53.8%	ToScreenScaled_73bb20	src/Core/PackedPosAngles.cpp	
+0x745b50	173	85.5%	CRealTimeShadow::Create	src/render/RealTimeShadow.cpp	Renderer/RealTimeShadow.cpp:647
+0x43ed50	174	24.6%	EasedProgress_43ed50	src/Entity/Ped/Conversations.cpp	
+0x5ecac0	174	51.2%	LoadWorkBuffer	src/save/SaveGame.cpp	
+0x688410	174	82.8%	CTaskGangHassleVehicle::Clone	src/Tasks/TaskTypes/TaskGangHassleVehicle.cpp	Task/TaskGangs.cpp:1484
+0x690e30	175	48.6%	CPatrolRoute::Equals	src/Path/PatrolRoute.cpp	
+0x6ae250	175	50.8%	CTaskComplexPartner::CreateFirstSubTask	src/Tasks/TaskTypes/TaskComplexPartner.cpp	Task/TaskPartner.cpp:204
+0x6b8f70	175	86.1%	CTaskComplexPolicePursuit::Func_6b8f70	src/Tasks/TaskTypes/PoliceTasks.cpp	
+0x778000	175	36.9%	PadUp_778000	src/platform/InputHandlers.cpp	
+0x44c100	176	20.6%	CGarage::EntityHasASphereWayOutsideGarage	src/World/Garages.cpp	Control/garages.cpp:1590
+0x517c50	176	50.9%	CCamera::DealWithMirrorBeforeConstructRenderList	src/Camera/Camera.cpp	Core/Camera.cpp:10113
+0x616970	176	15.3%	CPedGroup::GetClosestGroupPed	src/Entity/Ped/PedIK.cpp	Peds/PedGroup.cpp:2739
+0x62f090	176	69.1%	Func_62f090	src/Entity/Ped/PedPopulation.cpp	
+0x656360	176	40.7%	CTaskSimpleIKLookAt::Clone	src/Tasks/TaskTypes/TaskSimpleIKChain.cpp	Task/TaskBasic.cpp:3293
+0x66c000	176	38.1%	CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::ComputeTarget	src/Tasks/TaskTypes/CarTaskGoToPointNearDoorCompute.cpp	Task/TaskCarAccessories.cpp:1469
+0x6a14f0	176	28.5%	CTaskInteriorSitAtDesk::Clone	src/Tasks/TaskTypes/TaskInterior.cpp	Task/TaskInterior.cpp:890
+0x70b150	176	55.3%	CVehicle::CanBeDeleted	src/Entity/Vehicle/Vehicle.cpp	Vehicles/Vehicle.cpp:862
+0x4a25b0	177	38.6%	Func_4a25b0	src/Fx/CFx.cpp	
+0x4c4920	177	34.7%	CEventHandler::ComputeCopCarBeingStolenResponse	src/Events/CEventHandler.cpp	EventHandler/EventHandler.cpp:4317
+0x5b1ab0	177	52.9%	CMatrix::ForceUpVector	src/Core/Matrix.cpp	Maths/Matrix.cpp:535
+0x64a320	177	36.1%	CTaskComplexKillAllThreats::CreateNextSubTask	src/Tasks/TaskTypes/TaskComplexKillPedSubTasks.cpp	Task/TaskAttack.cpp:6937
+0x667c00	177	37.0%	CTaskComplexDrivePointRoute::CTaskComplexDrivePointRoute	src/Tasks/TaskTypes/DrivePointRouteAndSeatTasks.cpp	
+0x675c90	177	98.9%	Func_675c90	src/Entity/Vehicle/CarEnterExit.cpp	
+0x746960	177	94.2%	StoreShadowToBeRendered	src/render/StaticShadows.cpp	
+0x409a30	178	72.1%	GetLodIndex	src/streaming/Streaming.cpp	
+0x441c00	178	92.7%	TransformEntryExitPosition	src/World/EntryExitManager.cpp	
+0x4437b0	178	43.7%	ShutdownEntryExitManager	src/World/EntryExitManager.cpp	
+0x54cd90	178	64.4%	GetNodeHeadingFromVector	src/Core/Maths.cpp	
+0x56be00	178	90.4%	Func_56be00	src/render/RenderList.cpp	
+0x5a6f00	178	12.1%	Interior_c::Func_5a6f00	src/Interior/Interior.cpp	
+0x63f120	178	35.7%	CTaskSimpleGunControl::MakeAbortable	src/Tasks/TaskTypes/TaskSimpleGunControl.cpp	Task/TaskAttack.cpp:2889
+0x664260	178	30.7%	CTaskComplexDragPedFromCar::CTaskComplexDragPedFromCar	src/Tasks/TaskTypes/DragPedFromCarTasks.cpp	
+0x7339c0	178	63.8%	MakeRoadSignTexture_7339c0	src/render/RoadSigns.cpp	
+0x746e20	178	52.7%	Func_746e20	src/render/StaticShadows.cpp	
+0x4634c0	179	53.6%	EmptyReplayBuffer	src/World/Replay.cpp	
+0x4a38e0	179	36.8%	Func_4a38e0	src/Fx/CFx.cpp	
+0x4b7850	179	39.8%	CEventKnockOffBike::SetPedOutCar	src/Events/CEvent.cpp	Event/Events.cpp:2910
+0x4c0da0	179	23.6%	ComputeEventSourceType	src/Events/CEvent.cpp	
+0x568be0	179	31.2%	CBox::Func_568be0	src/Core/RectBox.cpp	
+0x63b3d0	179	45.1%	CTaskSimpleRunTimedAnim::ProcessPed	src/Tasks/TaskTypes/TaskAnimations.cpp	Task/TaskAnims.cpp:307
+0x6a6f00	179	14.0%	CTaskSimpleJetPack::DropJetPack	src/Tasks/TaskTypes/TaskInAirAndJump.cpp	Task/TaskJumpFall.cpp:3193
+0x7450d0	179	71.5%	Func_7450d0	src/render/RealTimeShadow.cpp	
+0x41bc70	180	42.4%	SetupColBounds	src/Collision/ColStore.cpp	
+0x4510d0	180	9.0%	CPathFind::LinkFlag1_4510d0	src/Path/PathFind.cpp	
+0x4c3a80	180	36.5%	CEventHandler::ComputeLowHealthResponse	src/Events/CEventHandler.cpp	EventHandler/EventHandler.cpp:4059
+0x4c3b40	180	36.5%	CEventHandler::ComputeReallyLowHealthResponse	src/Events/CEventHandler.cpp	EventHandler/EventHandler.cpp:4074
+0x61fa00	180	57.8%	CAttractorScanner::ScanList_61fa00	src/Entity/Ped/PedScanners.cpp	
+0x6258b0	180	63.6%	InitPedRelations	src/Entity/Ped/Acquaintance.cpp	
+0x65da60	180	78.2%	CTaskComplexEnterCar::CTaskComplexEnterCar	src/Tasks/TaskTypes/TaskComplexEnterCar.cpp	
+0x680b40	180	40.0%	CTaskComplexExtinguishFireOnFoot::CreateNextSubTask	src/Tasks/TaskTypes/TaskEmergencyServices.cpp	Task/TaskEmergencyServices.cpp:971
+0x68aa30	180	80.6%	CTaskGangHasslePed::Clone	src/Tasks/TaskTypes/TaskSocialInteractions.cpp	
+0x69ab70	180	22.4%	CTaskComplexFollowPatrolRoute::NextTaskType	src/Tasks/TaskTypes/TaskComplexWander.cpp	
+0x5ad2b0	181	91.2%	Interior_c::Lounge_AddHifi	src/Interior/InteriorFurnish.cpp	Interiors/InteriorLounge.cpp:257
+0x616a20	181	26.0%	CPedGroup::FindDistanceToFurthestMember	src/Entity/Ped/PedGroupResponses.cpp	Peds/PedGroup.cpp:2797
+0x61cfb0	181	17.3%	CPedIntelligence::IsInSeeingRange	src/Entity/Ped/PedIntelligenceCore.cpp	Peds/PedIntelligence.cpp:2635
+0x63aed0	181	81.5%	CTaskSimpleRunNamedAnim::Clone	src/Tasks/TaskTypes/TaskAnimations.cpp	
+0x6c5dd0	181	42.6%	CTaskComplexInvestigateDeadPed::GetPointBesideDeadPed	src/Tasks/TaskTypes/TaskComplexInvestigateDeadPed.cpp	
+0x6c6710	181	48.8%	CTaskComplexWaitForBackup::Clone	src/Tasks/TaskTypes/TaskComplexInvestigateDeadPed.cpp	
+0x450bf0	182	11.2%	CPathFind::Func_450bf0	src/Path/PathFind.cpp	
+0x450d70	182	9.4%	CPathFind::LinkFlag2_450d70	src/Path/PathFind.cpp	
+0x4b6fd0	182	81.6%	CEventVehicleToSteal::AffectsPed	src/Events/CEvent.cpp	Event/Events.cpp:2684
+0x4ce1c0	182	45.7%	ComputeResponseTask_4ce1c0	src/Events/EventHandler.cpp	
+0x5137d0	182	37.6%	CAEGlobalWeaponAudioEntity::CAEGlobalWeaponAudioEntity	src/Audio/AudioEngine.cpp	
+0x590350	182	34.4%	CMenuMgr::Func_590350	src/menu/MenuMgr.cpp	
+0x5a6fc0	182	22.9%	Interior_c::GetRandomTile	src/Interior/Interior.cpp	Interiors/Interior.cpp:1070
+0x654a60	182	36.8%	CTaskComplexUseAttractor::CreateNextSubTask	src/Tasks/TaskTypes/TaskComplexUseAttractor.cpp	Task/TaskBasic.cpp:1906
+0x6612d0	182	28.9%	CTaskComplexEnterCarAsPassengerTimed::Clone	src/Tasks/TaskTypes/CarDriveEnterLeaveTasks.cpp	
+0x66f370	182	97.8%	CTaskSimpleCarSetPedOut::Clone	src/Tasks/TaskTypes/CarTaskDoorStatesAndExit.cpp	
+0x6898f0	182	90.7%	CTaskLeanOnVehicle::Clone	src/Tasks/TaskTypes/TaskSocialInteractions.cpp	Task/TaskGangs.cpp:2454
+0x695bb0	182	44.3%	CTaskComplexUseEntryExit::CreateGoToPointTask	src/Tasks/TaskTypes/TaskComplexWander.cpp	
+0x6f31d0	182	16.7%	CBoat::Teleport	src/Entity/Vehicle/Boat.cpp	Vehicles/boat.cpp:774
+0x626d70	183	56.3%	CPlayerPed::MakeGroupRespondToPlayerTakingDamage	src/Entity/Ped/PlayerPed.cpp	Peds/PlayerPed.cpp:3062
+0x681d90	183	76.7%	CTaskComplexUseWaterCannon::ControlSubTask	src/Tasks/TaskTypes/TaskEmergencyServices.cpp	Task/TaskEmergencyServices.cpp:934
+0x687090	183	95.6%	Func_687090	src/Tasks/TaskTypes/StareAtPedHelpers.cpp	
+0x6c1060	183	26.0%	CTaskSimpleDuck::Clone	src/Tasks/TaskTypes/TaskSimpleHoldEntity.cpp	
+0x475f50	184	32.3%	CStreamedScripts::ReadStreamedScriptData	src/Scripts/StreamedScripts.cpp	Control/script11.cpp:362
+0x4865d0	184	88.0%	AddToBuildingSwapArray	src/Scripts/TheScripts.cpp	
+0x49f350	184	32.3%	CTaskComplexBeCop::Clone	src/Tasks/TaskTypes/TaskComplexBeCop.cpp	
+0x4b8ae0	184	30.7%	CEventVehicleOnFire::Func_4b8ae0	src/Events/CEvent.cpp	
+0x4bd280	184	17.4%	CEventDanger::AffectsPedGroup	src/Events/CEvent.cpp	Event/Events.cpp:4116
+0x4d4ee0	184	51.4%	RasterRender_4d4ee0	src/render/RasterTracking.cpp	
+0x586140	184	96.7%	Func_586140	src/World/TheZones.cpp	
+0x607dd0	184	31.9%	CPedAttractorManager::HasSpace	src/Entity/Ped/PedAttractor.cpp	
+0x617090	184	33.9%	Func_617090	src/Entity/Ped/PedGroupResponses.cpp	
+0x768d80	184	71.2%	AddBullet_768d80	src/Weapon/WeaponProjectiles.cpp	
+0x41c650	185	75.0%	FreeSharedCollision	src/Collision/ColTrianglePlane.cpp	
+0x4ab730	185	64.1%	CFxInfoList::ProcessRender	src/Fx/FxInfo.cpp	
+0x4da260	185	8.6%	CAnimBlendNode::GetEndTranslation	src/Animation/AnimBlendAggregate.cpp	Animation/AnimBlendNode.cpp:203
+0x549b70	185	18.3%	CFireMgr::GetNextFreeFire	src/Fx/Fire.cpp	
+0x63ac00	185	39.7%	CTaskComplexPlayHandSignalAnim::CreateFirstSubTask	src/Tasks/TaskTypes/TaskAnimations.cpp	Task/TaskAnims.cpp:686
+0x6847a0	185	44.5%	CTaskComplexFleeShooting::CTaskComplexFleeShooting	src/Tasks/TaskTypes/TaskComplexFlee.cpp	
+0x6c4990	185	35.7%	CEntitySeekPosCalculatorXYOffset>::Clone	src/Tasks/TaskTypes/TaskComplexFollowLeaderInFormation.cpp	
+0x6ccbd0	185	88.1%	PrintMessage	src/menu/Text.cpp	
+0x6f8bf0	185	40.8%	CHeli::~CHeli	src/Entity/Vehicle/Heli.cpp	
+0x5b02f0	186	45.6%	Interior_c::Shop_PlaceFixedUnits	src/Interior/InteriorOffice.cpp	Interiors/InteriorShop.cpp:155
+0x5f2880	186	23.1%	ReadExtraColours	src/render/CustomPipelines.cpp	
+0x616bd0	186	26.3%	CPedGroupMembership::Flush	src/Entity/Ped/PedIK.cpp	Peds/PedGroup.cpp:79
+0x666870	186	99.5%	CTaskComplexLeaveCarAndWander::CreateFirstSubTask	src/Tasks/TaskTypes/LeaveCarAndDriveTasks.cpp	Task/TaskCar.cpp:2512
+0x681a20	186	29.4%	CTaskComplexUseSwatRope::CreateNextSubTask	src/Tasks/TaskTypes/TaskEmergencyServices.cpp	Task/TaskEmergencyServices.cpp:809
+0x684b40	186	44.0%	CTaskComplexFleeAnyMeans::CTaskComplexFleeAnyMeans	src/Tasks/TaskTypes/TaskComplexFlee.cpp	
+0x688b90	186	97.3%	CTaskComplexStareAtPed::Clone	src/Tasks/TaskTypes/TaskSocialInteractions.cpp	Task/TaskGangs.cpp:2005
+0x69fab0	186	17.2%	CTaskComplexWanderCop::CreateNextSubTask	src/Tasks/TaskTypes/TaskComplexWander.cpp	Task/TaskGoTo.cpp:2973
+0x6b5690	186	27.5%	CTaskSimpleSwim::CTaskSimpleSwim	src/Tasks/TaskTypes/TaskSimpleSwim.cpp	
+0x75ef10	186	72.3%	Func_75ef10	src/World/Weather.cpp	
+0x768cb0	186	84.9%	InitFxRecords_768cb0	src/Weapon/WeaponProjectiles.cpp	
+0x89b1a0	186	70.8%	HudColoursInit_89b1a0	src/menu/HudColours.cpp	
+0x43cef0	187	26.0%	ClearConversationsForPed	src/Entity/Ped/Conversations.cpp	
+0x4da040	187	7.1%	CAnimBlendNode::NextKeyFrameNoCalc	src/Animation/AnimBlendAggregate.cpp	Animation/AnimBlendNode.cpp:28
+0x560f20	187	54.9%	FindPlayerCoors_560f20	src/Entity/Ped/FindPlayer.cpp	
+0x5cca20	187	51.4%	CCutsceneObject::CCutsceneObject	src/Entity/Object/CutsceneObject.cpp	
+0x6234f0	187	92.5%	CDecisionMakers::MakeGroupDecision	src/Entity/Ped/DecisionMakerTables.cpp	
+0x643270	187	92.0%	CTaskSimpleBeHit::Clone	src/Tasks/TaskTypes/TaskComplexKillPedOnFoot.cpp	
+0x701af0	187	25.4%	Func_701af0	src/Entity/Vehicle/Plane.cpp	
+0x706d60	187	46.6%	Func_706d60	src/Entity/Vehicle/Train.cpp	
+0x6564b0	188	89.9%	CTaskSimpleIKLookAt::UpdateLookAtInfo	src/Tasks/TaskTypes/TaskSimpleIKChain.cpp	Task/TaskBasic.cpp:3322
+0x69aa30	188	7.1%	CTaskComplexTurnToFaceEntityOrCoord::ControlSubTask	src/Tasks/TaskTypes/TaskComplexWander.cpp	Task/TaskGoTo.cpp:3476
+0x6bd450	188	92.6%	CTaskComplexCopInCar::CreateFirstSubTask	src/Tasks/TaskTypes/TaskComplexCopInCar.cpp	Task/TaskPolice.cpp:1650
+0x76cd00	188	52.9%	Func_76cd00	src/Weapon/WeaponProjectiles.cpp	
+0x458560	189	35.1%	CPhoneBoothList::Func_458560	src/World/PhoneBooth.cpp	
+0x459580	189	45.9%	CPickups::PassTime	src/World/Pickups.cpp	Control/pickups.cpp:1663
+0x516290	189	15.2%	CCam::GetVectorsReadyForRW	src/Camera/Cam.cpp	Core/Camera.cpp:934
+0x5a8200	189	48.5%	Interior_c::IsVisible	src/Interior/Interior.cpp	Interiors/Interior.cpp:402
+0x5b5a60	189	68.1%	CDummyObject::UpdateFromObject	src/Entity/Dummy/DummyObjectUpdate.cpp	Objects/DummyObject.cpp:49
+0x63bfa0	189	15.1%	CTaskSimpleFight::Func_63bfa0	src/Tasks/TaskTypes/TaskSimpleFightCombo.cpp	
+0x66c8e0	189	60.2%	CTaskSimpleCarForcePedOut::ProcessPed	src/Tasks/TaskTypes/CarTaskDoorStatesAndExit.cpp	Task/TaskCarAccessories.cpp:2029
+0x6c5c20	189	93.7%	CTaskComplexFollowLeaderAnyMeans::ControlSubTask	src/Tasks/TaskTypes/TaskComplexFollowLeaderInFormation.cpp	Task/TaskSeekEntity.cpp:395
+0x72f7f0	189	34.6%	UpdateCoronas	src/Fx/Corona.cpp	
+0x44b6a0	190	14.1%	CGarage::IsPointInsideGarage	src/World/Garages.cpp	Control/garages.cpp:2646
+0x5198a0	190	18.7%	CCamera::HandleCameraMotionForDucking	src/Camera/Camera.cpp	Core/Camera.cpp:12700
+0x5d0bb0	190	63.7%	Func_5d0bb0	src/streaming/FileLoader.cpp	
+0x60f450	190	15.8%	Func_60f450	src/Entity/Ped/PedObstacleRouting.cpp	
+0x61ff50	190	77.4%	CPedAcquaintanceScanner::Func_61ff50	src/Entity/Ped/PedScanners.cpp	
+0x638730	190	16.5%	Func_638730	src/Entity/Ped/PedSlots.cpp	
+0x6910b0	190	39.7%	CTaskSimpleGoTo::HasCircledTarget	src/Tasks/TaskTypes/TaskSimpleGoTo.cpp	Task/TaskGoTo.cpp:96
+0x701a30	190	86.3%	Func_701a30	src/Entity/Vehicle/Plane.cpp	
+0x5722b0	191	50.9%	Func_5722b0	src/Core/Stats.cpp	
+0x5a70f0	191	23.4%	Interior_c::FindEmptyTiles	src/Interior/Interior.cpp	Interiors/Interior.cpp:1097
+0x62db30	191	88.0%	Func_62db30	src/Entity/Ped/PedPopulation.cpp	
+0x63eff0	191	89.0%	CTaskSimpleGunControl::CTaskSimpleGunControl	src/Tasks/TaskTypes/TaskSimpleGunControl.cpp	
+0x674d30	191	43.5%	Func_674d30	src/Entity/Vehicle/CarEnterExit.cpp	
+0x674df0	191	47.1%	Func_674df0	src/Entity/Vehicle/CarEnterExit.cpp	
+0x69be20	191	22.1%	CTaskComplexFollowPointRoute::CreateNextSubTask	src/Tasks/TaskTypes/TaskComplexWander.cpp	Task/TaskGoTo.cpp:1005
+0x768720	191	83.2%	Func_768720	src/render/VisibilityPlugins.cpp	
+0x4daa50	192	6.4%	CAnimBlendNode::NextKeyFrame	src/Animation/AnimBlendAggregate.cpp	Animation/AnimBlendNode.cpp:120
+0x5519c0	192	51.3%	CPad::LookAroundUpDown	src/platform/Pad.cpp	Core/Pad.cpp:2537
+0x668b00	192	99.5%	CTaskComplexLeaveCarAsPassengerWait::CreateFirstSubTask	src/Tasks/TaskTypes/DrivePointRouteAndSeatTasks.cpp	Task/TaskCar.cpp:1714
+0x67c9a0	192	74.4%	CTaskSimpleEvasiveDive::Func_67c9a0	src/Tasks/TaskTypes/EvasiveAndHitWithCarTasks.cpp	
+0x6b08c0	192	83.3%	CTaskComplexPartnerChat::CTaskComplexPartnerChat	src/Tasks/TaskTypes/TaskComplexPartner.cpp	
+0x6b82d0	192	59.3%	CTaskSimpleSwim::MakeAbortable	src/Tasks/TaskTypes/TaskSimpleSwim.cpp	Task/TaskPlayer.cpp:1346
+0x745ce0	192	25.7%	CRealTimeShadow::Update	src/render/RealTimeShadow.cpp	Renderer/RealTimeShadow.cpp:779
+0x45b480	193	68.2%	CPickups::RemovePickUpsInArea	src/World/Pickups.cpp	Control/pickups.cpp:1932
+0x62e7d0	193	53.8%	InitPopulation	src/Entity/Ped/PedPopulation.cpp	
+0x649ea0	193	60.1%	CTaskComplexDestroyCarArmed::ControlSubTask	src/Tasks/TaskTypes/TaskComplexKillPedSubTasks.cpp	Task/TaskAttack.cpp:6713
+0x658010	193	37.7%	CTaskComplexUseScriptedBrain::CreateFirstSubTask	src/Tasks/TaskTypes/TaskComplexUseMobilePhone.cpp	Task/TaskBasic.cpp:4158
+0x668bc0	193	36.5%	CTaskComplexLeaveCarAsPassengerWait::ControlSubTask	src/Tasks/TaskTypes/DrivePointRouteAndSeatTasks.cpp	Task/TaskCar.cpp:1724
+0x67f7d0	193	41.8%	CTaskComplexWalkRoundFire::ControlSubTask	src/Tasks/TaskTypes/EvasiveAndHitWithCarTasks.cpp	Task/TaskCollisionResponse.cpp:1793
+0x7032e0	193	73.1%	CQuadBike::CQuadBike	src/Entity/Vehicle/QuadBike.cpp	
+0x570940	194	34.1%	Func_570940	src/Core/Stats.cpp	
+0x570a10	194	24.4%	Func_570a10	src/Core/Stats.cpp	
+0x5d8ea0	194	40.3%	CDecisionMakers::LoadEventMap	src/platform/GameStartup.cpp	
+0x6a6d70	194	66.0%	CTaskSimpleJetPack::CTaskSimpleJetPack	src/Tasks/TaskTypes/TaskInAirAndJump.cpp	
+0x6c83b0	194	87.6%	CPedList::Func_6c83b0	src/Entity/Ped/Formation.cpp	
+0x6d7e60	194	13.8%	CAutomobile::Teleport	src/Entity/Vehicle/Automobile.cpp	Vehicles/Automobile.cpp:4226
+0x40d660	195	95.4%	ProcessAllEntitiesInSectorList_40d660	src/streaming/Streaming.cpp	
+0x4512c0	195	18.6%	CPathFind::Func_4512c0	src/Path/PathFind.cpp	
+0x475bb0	195	36.2%	GetSwitchTarget_475bb0	src/Scripts/StreamedScripts.cpp	
+0x578960	195	22.0%	AddTimeCycleBox	src/World/TimeCycle.cpp	
+0x5edc00	195	43.3%	CObjectSaveStructure::Construct	src/save/SaveGame.cpp	SaveLoad/savegame_overlay.cpp:389
+0x609b40	195	18.4%	CPedAttractorManager::Func_609b40	src/Entity/Ped/PedAttractor.cpp	
+0x6b89e0	195	82.5%	CTaskSimpleArrestPed::StartArrestAnim	src/Tasks/TaskTypes/PoliceTasks.cpp	
+0x71ec60	195	7.7%	WaterCreatureManager_c::CanAddWaterCreatureAtPos	src/Entity/Vehicle/Vehicle.cpp	Vehicles/WaterCreatures.cpp:416
+0x40a450	196	98.5%	RequestSpecialModel_40a450	src/streaming/Streaming.cpp	
+0x499130	196	83.7%	CEntitySeekPosCalculatorRadiusAngleOffset>	src/Tasks/TaskTypes/TaskComplexSeekEntityRadiusAngleOffset.cpp	
+0x60d430	196	99.0%	Func_60d430	src/Entity/Ped/PedObstacleRouting.cpp	
+0x616500	196	40.1%	Func_616500	src/Entity/Ped/PedIK.cpp	
+0x69a340	196	74.9%	CTaskComplexWanderCriminal::ScanForStuff	src/Tasks/TaskTypes/TaskComplexWander.cpp	Task/TaskGoTo.cpp:3095
+0x4ac730	197	73.9%	FxInfoAttractPt_c::GetValue	src/Fx/FxInfo.cpp	Effects/fxInfo.cpp:629
+0x4ce780	197	38.3%	CTimeInfo::FindOtherTimeModel	src/Models/ModelInfoClasses.cpp	ModelInfo/AtomicModelInfo.cpp:165
+0x4cf190	197	50.3%	CClumpModelInfo::CreateInstance	src/Models/ModelInfoClasses.cpp	ModelInfo/ClumpModelInfo.cpp:161
+0x517220	197	93.5%	CCamera::GetScreenRect_517220	src/Camera/Camera.cpp	
+0x5f60f0	197	48.2%	SetupVehicleMaterialCB_5f60f0	src/render/CustomPipelines.cpp	
+0x608d00	197	37.9%	CPedAttractorManager::Func_608d00	src/Entity/Ped/PedAttractor.cpp	
+0x72f4d0	197	49.7%	Func_72f4d0	src/Fx/Corona.cpp	
+0x739d60	197	32.5%	WasGlassHitByBullet	src/Breakable/Glass.cpp	
+0x4ab500	198	9.5%	ClosestPointOnLine	src/Fx/FxGeometry.cpp	
+0x57aaa0	198	24.6%	CPlaceName::GetForMap	src/platform/Timer.cpp	Core/user.cpp:30
+0x5beb10	198	26.8%	Func_5beb10	src/Entity/Ped/Clothes.cpp	
+0x5d2b10	198	70.7%	LoadTimeCycleModifier_5d2b10	src/streaming/FileLoader.cpp	
+0x60d200	198	3.5%	Func_60d200	src/Entity/Ped/PedObstacleRouting.cpp	
+0x641740	198	34.2%	CTaskSimpleGangDriveBy::CTaskSimpleGangDriveBy	src/Tasks/TaskTypes/TaskComplexKillPedOnFoot.cpp	
+0x6618a0	198	39.8%	CTaskSimpleCarDrive::Clone	src/Tasks/TaskTypes/CarDriveEnterLeaveTasks.cpp	
+0x6a37e0	198	30.6%	Func_6a37e0	src/Tasks/TaskTypes/TaskGetUp.cpp	
+0x5daa30	199	18.0%	CVehicleAnimGroup::CVehicleAnimGroup	src/platform/GameStartup.cpp	
+0x600510	199	83.6%	CPed::GetBonePosition_600510	src/Entity/Ped/Ped.cpp	
+0x62de90	199	98.0%	Func_62de90	src/Entity/Ped/PedPopulation.cpp	
+0x68a6c0	199	25.8%	CTaskComplexSeekEntityXYOffset::CTaskComplexSeekEntityXYOffset	src/Tasks/TaskTypes/TaskSocialInteractions.cpp	
+0x43b160	200	86.2%	MoreBulkCall_43b160	src/Scripts/Cheats.cpp	
+0x4a77c0	200	65.5%	CFx::AddTankFire	src/Fx/CFx.cpp	
+0x53aee0	200	30.8%	NormaliseGameClock_53aee0	src/World/Clock.cpp	
+0x542a60	200	94.5%	CEntity::ModifyMatrixForCrane	src/Entity/Entity.cpp	Core/Entity.cpp:1228
+0x5ae0e0	200	76.0%	InteriorManager_c::SetEntryExitPtr	src/Interior/InteriorManager.cpp	Interiors/InteriorManager.cpp:204
+0x5dd1c0	200	44.9%	InitialisePedStats	src/platform/GameStartup.cpp	
+0x5f7540	200	83.3%	CPlantColEntEntry::AddEntry	src/Plant/PlantRecords.cpp	Pipes/PC_PlantsMgr.cpp:792
+0x604ce0	200	72.4%	CPed::Func_604ce0	src/Entity/Ped/Ped.cpp	
+0x616ee0	200	20.0%	Func_616ee0	src/Entity/Ped/PedIK.cpp	
+0x65f6d0	200	26.1%	CTaskComplexLeaveCarAndWander::CreateSubTask	src/Tasks/TaskTypes/CarDriveEnterLeaveTasks.cpp	Task/TaskCar.cpp:2525
+0x760660	200	29.5%	AddAttribZone_760660	src/World/Weather.cpp	
+0x44b8f0	201	15.4%	Func_44b8f0	src/World/Garages.cpp	
+0x4a3460	201	27.4%	Func_4a3460	src/Fx/CFx.cpp	
+0x4d3d30	201	34.2%	Func_4d3d30	src/render/RasterTracking.cpp	
+0x5a6ba0	201	7.8%	Interior_c::SetTilesStatus	src/Interior/InteriorTiles.cpp	Interiors/Interior.cpp:920
+0x63b4c0	201	87.6%	CTaskSimpleRunAnimLoopedMiddle::ProcessPed	src/Tasks/TaskTypes/TaskAnimations.cpp	Task/TaskAnims.cpp:369
+0x65c220	201	31.4%	CTaskComplexUseScriptedAttractor::CreateFirstSubTask	src/Tasks/TaskTypes/TaskComplexUseMobilePhone.cpp	Task/TaskBasic.cpp:2823
+0x6b2280	201	29.4%	CTaskComplexWalkAlongsidePed::CreateNextSubTask	src/Tasks/TaskTypes/TaskComplexPartner.cpp	Task/TaskPartner.cpp:893
+0x516850	202	53.6%	CIdleCam::Func_516850	src/Camera/Cam.cpp	
+0x553ca0	202	62.7%	CPhysical::GetSpeedAtPoint	src/Entity/Physical.cpp	
+0x616d30	202	25.7%	CPedGroupMembership::Func_616d30	src/Entity/Ped/PedIK.cpp	
+0x67a7e0	202	32.5%	CTaskComplexWalkRoundCar::CTaskComplexWalkRoundCar	src/Tasks/TaskTypes/EvasiveAndHitWithCarTasks.cpp	
+0x769590	202	31.7%	InitFxRecords_769590	src/Weapon/WeaponProjectiles.cpp	
+0x76acc0	202	99.0%	InitFxRecords_76acc0	src/Weapon/WeaponProjectiles.cpp	
+0x48b370	203	23.8%	HighlightImportantArea	src/Scripts/TheScripts.cpp	
+0x4a0f90	203	59.6%	Func_4a0f90	src/Fx/CFx.cpp	
+0x5bb430	203	22.7%	CProcObjectMan::Func_5bb430	src/Plant/ProcObjectMan.cpp	
+0x5cb0b0	203	17.1%	Func_5cb0b0	src/Scripts/Cutscene.cpp	
+0x67b8b0	203	99.0%	CTaskComplexWalkRoundObject::BuildRoute	src/Tasks/TaskTypes/EvasiveAndHitWithCarTasks.cpp	
+0x711c40	203	12.2%	CVehicle::Func_711c40	src/Entity/Vehicle/Vehicle.cpp	
+0x74f530	203	37.7%	Func_74f530	src/render/MarkerRecords.cpp	
+0x751780	203	35.2%	Render3dMarkers	src/render/MarkerQueue.cpp	
+0x760c90	203	88.7%	Func_760c90	src/streaming/ClumpStream.cpp	
+0x4d8c70	204	20.4%	CAnimBlendAssociation::SetCurrentTime	src/Animation/AnimBlendAssociation.cpp	Animation/AnimBlendAssociation.cpp:254
+0x54fd90	204	40.8%	CMouseSettings::GetMouseSetUp	src/platform/Pad.cpp	
+0x616ae0	204	60.9%	CPedGroup::FindDistanceToNearestMember	src/Entity/Ped/PedIK.cpp	Peds/PedGroup.cpp:2816
+0x677030	204	39.8%	Func_677030	src/Entity/Vehicle/CarEnterExit.cpp	
+0x69bf60	204	85.3%	CTaskComplexFollowNodeRoute::SetTarget	src/Tasks/TaskTypes/TaskComplexWander.cpp	Task/TaskGoTo.cpp:1378
+0x6b0670	204	20.8%	CTaskComplexPartner::ControlSubTask	src/Tasks/TaskTypes/TaskComplexPartner.cpp	Task/TaskPartner.cpp:230
+0x450280	205	30.2%	COnscreenTimerEntry::Process	src/World/OnscreenTimer.cpp	Control/onsctime.cpp:60
+0x4b5070	205	21.6%	CEventDamage::CEventDamage	src/Events/CEvent.cpp	
+0x4c5770	205	85.9%	CEventHistory::RecordResponse	src/Events/CEventHandler.cpp	
+0x4eb8f0	205	86.6%	CAEMP3TrackLoader::Initialise	src/Audio/Loaders/AEMP3TrackLoader.cpp	Audio/AEMP3TrackLoader.cpp:36
+0x413c70	206	8.8%	MoveToPlane_413c70	src/Collision/CollisionTests.cpp	
+0x4d90c0	206	58.3%	CAnimBlendAssociation::Init	src/Animation/AnimBlendAssociation.cpp	Animation/AnimBlendAssociation.cpp:160
+0x656210	206	24.3%	CTaskSimpleIKLookAt::CTaskSimpleIKLookAt	src/Tasks/TaskTypes/TaskSimpleIKChain.cpp	
+0x740070	206	72.0%	DrawQuad	src/render/PostEffects.cpp	
+0x5a04b0	207	33.2%	Func_5a04b0	src/menu/Radar.cpp	
+0x5bca10	207	18.0%	Func_5bca10	src/Entity/Ped/Clothes.cpp	
+0x675680	207	33.6%	Func_675680	src/Entity/Vehicle/CarEnterExit.cpp	
+0x67ba80	207	31.7%	CreateJumpOrHitWallSubTask_67ba80	src/Tasks/TaskTypes/EvasiveAndHitWithCarTasks.cpp	
+0x732b00	207	17.8%	RenderPlateText_732b00	src/Entity/Vehicle/LicensePlates.cpp	
+0x763890	207	19.7%	CMemoryHeap::Func_763890	src/app/app_light.cpp	
+0x4756e0	208	29.7%	CBrains::CheckIfNewEntityNeedsScript	src/Scripts/ScriptFieldAccessors.cpp	
+0x4a3340	208	32.8%	Func_4a3340	src/Fx/CFx.cpp	
+0x550b90	208	86.5%	CPad::GetWeapon	src/platform/Pad.cpp	Core/Pad.cpp:1630
+0x554ba0	208	95.7%	CPhysical::ApplySpringForce	src/Entity/Physical.cpp	
+0x684ec0	208	25.3%	CTaskComplexSmartFleeEntity::Clone	src/Tasks/TaskTypes/TaskComplexFlee.cpp	
+0x764610	208	23.6%	CreatePooledTexture	src/RenderWare/D3DResourceSystem.cpp	
+0x45d810	209	19.4%	CPickups::DetonateMinesHitByGunShot	src/World/Pickups.cpp	Control/pickups.cpp:426
+0x5dcf10	209	16.9%	InitWeaponInfo	src/platform/GameStartup.cpp	
+0x640da0	209	73.2%	CTaskComplexKillPedOnFootStealth::CTaskComplexKillPedOnFootStealth	src/Tasks/TaskTypes/TaskComplexKillPedOnFoot.cpp	
+0x751420	209	22.4%	C3dMarker::FixGroundZ	src/render/MarkerQueue.cpp	
+0x411380	210	59.1%	DistToLine_411380	src/Collision/CollisionTests.cpp	
+0x4238e0	210	75.2%	SteeringAngleSpeedFactor_4238e0	src/Entity/Vehicle/CarCtrl.cpp	
+0x448d70	210	55.7%	MakePlayerGainInfluenceInZone	src/World/GangWars.cpp	
+0x5b8c10	210	68.0%	CObject::GrabObjectToCarryWithRope	src/Entity/Object/Object.cpp	Objects/Object.cpp:1515
+0x5bbf40	210	90.0%	InitClothes	src/Entity/Ped/Clothes.cpp	
+0x5bc1d0	210	40.5%	Func_5bc1d0	src/Entity/Ped/Clothes.cpp	
+0x6217d0	210	24.1%	CEventScanner::CEventScanner	src/Entity/Ped/EventScanner.cpp	
+0x4456e0	211	39.1%	Func_4456e0	src/World/GameLogic.cpp	
+0x458340	211	75.4%	CPhoneBoothList::Func_458340	src/World/PhoneBooth.cpp	
+0x4c2790	211	28.4%	CEventHandler::ComputeVehiclePotentialPassiveCollisionResponse	src/Events/CEventHandler.cpp	EventHandler/EventHandler.cpp:2928
+0x5cb180	211	52.3%	Func_5cb180	src/Scripts/Cutscene.cpp	
+0x5ee890	211	22.9%	LoadPedPool	src/save/SaveGame.cpp	
+0x617cd0	211	28.6%	Func_617cd0	src/Entity/Ped/PedIK.cpp	
+0x630d30	211	54.9%	Func_630d30	src/Entity/Ped/PedPopulation.cpp	
+0x4d9a90	212	25.6%	CAnimBlendHierarchy::Uncompress	src/Animation/AnimBlendHierarchy.cpp	Animation/AnimBlendHierarchy.cpp:133
+0x4dbb00	212	38.9%	CAnimBlendAssociation::UpdateBlend	src/Animation/AnimBlendAggregate.cpp	Animation/AnimBlendUpdate.cpp:61
+0x57b580	212	93.4%	CWanted::Func_57b580	src/Entity/Ped/Wanted.cpp	
+0x5a6440	212	51.6%	FurnitureSubGroup_c::GetRandomId	src/Interior/FurnitureClasses.cpp	Interiors/FurnitureManager.cpp:66
+0x5afb50	212	19.9%	Interior_c::Office_PlaceDeskQuad	src/Interior/InteriorOffice.cpp	Interiors/InteriorOffice.cpp:276
+0x637b20	212	84.9%	RsRwInitialize	src/app/platform/platform.cpp	
+0x63a400	212	39.9%	CTaskSimpleRunAnimLoopedMiddle::CTaskSimpleRunAnimLoopedMiddle	src/Tasks/TaskTypes/TaskAnimations.cpp	
+0x6aa3f0	212	96.2%	CTaskSimpleJetPack::~CTaskSimpleJetPack	src/Tasks/TaskTypes/TaskInAirAndJump.cpp	
+0x44bb60	213	83.1%	InitGarages	src/World/Garages.cpp	
+0x5d7180	213	63.5%	FxEmitterBP_c::Load	src/Fx/FxProjectLoading.cpp	Effects/fxLoad.cpp:243
+0x5f00b0	213	12.3%	CPedSaveStructure::Construct	src/save/SaveGame.cpp	SaveLoad/savegame_overlay.cpp:524
+0x6321b0	213	89.7%	Func_6321b0	src/Entity/Ped/PedPopulation.cpp	
+0x724f70	213	31.9%	Func_724f70_71e	src/World/WaterLevel.cpp	
+0x753480	213	98.1%	PlaceMarkerCone	src/render/MirrorZone.cpp	
+0x406060	214	61.1%	ShutdownIplStore	src/streaming/IplStore.cpp	
+0x6171a0	214	32.0%	Func_6171a0	src/Entity/Ped/PedGroupResponses.cpp	
+0x684d70	214	38.2%	CTaskComplexFleeEntity::Clone	src/Tasks/TaskTypes/TaskComplexFlee.cpp	
+0x745da0	214	44.4%	CRealTimeShadow::DrawDebug	src/render/RealTimeShadow.cpp	
+0x7632e0	214	19.9%	CMemoryHeap::WhereShouldMemoryMove	src/app/app_light.cpp	Animation/MemoryHeap.cpp:493
+0x423650	215	20.8%	UpdateVehicleRoadCollision_423650	src/Entity/Vehicle/CarCtrl.cpp	
+0x4402a0	215	94.9%	CDarkel::CheckDamagedWeaponType	src/World/Darkel.cpp	Control/darkel.cpp:349
+0x4549a0	215	28.5%	CPathFind::IsWaterNodeNearby	src/Path/PathFind.cpp	Control/pathfind.cpp:2439
+0x4da500	215	31.7%	CAnimBlendNode::GetEndTranslationCompressed	src/Animation/AnimBlendAggregate.cpp	Animation/AnimBlendNode.cpp:445
+0x685110	215	99.5%	CTaskComplexFleePoint::CreateFirstSubTask	src/Tasks/TaskTypes/TaskComplexFlee.cpp	Task/TaskFlee.cpp:69
+0x625f30	216	44.4%	CPlayerPed::~CPlayerPed	src/Entity/Ped/PlayerPed.cpp	
+0x691740	216	57.7%	CTaskSimpleAchieveHeading::ProcessPed	src/Tasks/TaskTypes/TaskGoToPoint.cpp	Task/TaskGoTo.cpp:371
+0x767c00	216	33.0%	RenderVehicleTrainHi_767c00	src/render/VisibilityPlugins.cpp	
+0x4b9c60	217	94.5%	CEventAreaCodes::AffectsPed	src/Events/CEventAreaCodes.cpp	Event/Events.cpp:3976
+0x5c04e0	217	23.8%	COctTreeBase::Func_5c04e0	src/Core/OctTree.cpp	
+0x5fa5a0	217	40.4%	Func_5fa5a0	src/Entity/Ped/GangInfo.cpp	
+0x616fb0	217	20.3%	Func_616fb0	src/Entity/Ped/PedIK.cpp	
+0x738760	217	30.6%	Func_738760	src/Breakable/Glass.cpp	
+0x760900	217	26.0%	Func_760900	src/World/Weather.cpp	
+0x5a1f10	218	15.7%	StreamRadarSections_5a1f10	src/menu/Radar.cpp	
+0x73dcc0	218	26.1%	CActiveOccluder::PointBehind	src/render/Occluder.cpp	
+0x763530	218	12.4%	CMemoryHeap::Malloc	src/app/app_light.cpp	Animation/MemoryHeap.cpp:195
+0x763700	218	24.8%	CMemoryHeap::Realloc	src/app/app_light.cpp	Animation/MemoryHeap.cpp:254
+0x405870	219	65.3%	LoadMissingIplBounds	src/streaming/IplStore.cpp	
+0x42b0f0	220	98.2%	Draft_42b0f0	src/Entity/Vehicle/CarAISteering.cpp	
+0x46a570	220	23.0%	CMissionCleanup::Remove	src/Scripts/MissionCleanup.cpp	
+0x4de540	220	53.5%	CAnimManager::AddAnimation	src/Animation/AnimBlendAggregate.cpp	Animation/AnimManager.cpp:158
+0x578ca0	220	63.3%	Func_578ca0	src/World/TimeCycle.cpp	
+0x63cf50	220	81.1%	CTaskSimpleFight::Func_63cf50	src/Tasks/TaskTypes/TaskSimpleFight.cpp	
+0x677100	220	25.1%	CLineUp::Func_677100	src/Entity/Vehicle/CarEnterExit.cpp	
+0x7073a0	220	41.3%	FindNearestTrain_7073a0	src/Entity/Vehicle/Train.cpp	
+0x5154d0	221	53.5%	CBugstarInterface::Func_5154d0	src/app/BugstarInterface.cpp	
+0x552730	221	99.1%	CPad::StartShake_Distance	src/platform/Pad.cpp	Core/Pad.cpp:479
+0x57b160	221	7.3%	CWanted::AddCrimeToQ	src/Entity/Ped/Wanted.cpp	Core/Wanted.cpp:512
+0x66e700	221	70.1%	CTaskSimpleWaitUntilPedIsOutCar::ProcessPed	src/Tasks/TaskTypes/CarTaskDoorStatesAndExit.cpp	Task/TaskCarAccessories.cpp:3277
+0x710090	221	35.8%	CAutoPilot::CAutoPilot	src/Entity/Vehicle/Vehicle.cpp	
+0x719630	221	34.0%	CVehicle::GetSpecialColModel	src/Entity/Vehicle/Vehicle.cpp	Vehicles/Vehicle.cpp:4458
+0x451390	222	20.8%	CPathFind::AddLaneOffset	src/Path/PathFind.cpp	
+0x63f950	222	42.7%	CTaskSimpleBeKickedOnGround::Func_63f950	src/Tasks/TaskTypes/TaskSimpleBeKickedOnGround.cpp	
+0x653aa0	222	25.9%	CTaskComplexObserveTrafficLightsAndAchieveHeading::CreateSubTask	src/Tasks/TaskTypes/TaskComplexObserveTrafficLights.cpp	Task/TaskBasic.cpp:1277
+0x405610	223	38.5%	RequestIplsAround_405610	src/streaming/IplStore.cpp	
+0x41b9c0	223	17.9%	RequestCollision	src/Collision/ColStore.cpp	
+0x4fdd80	223	29.8%	CAEStreamingChannel::Initialise	src/Audio/Hardware/AEStreamingChannel.cpp	Audio/AEStreamingChannel.cpp:124
+0x553a40	223	71.4%	CPhysical::ApplyTurnForce	src/Entity/Physical.cpp	Core/Physical.cpp:387
+0x5b15d0	223	28.4%	CMatrix::RotateZ	src/Core/Matrix.cpp	Maths/Matrix.cpp:418
+0x5f5d90	223	28.3%	SetEnvMapTexture_5f5d90	src/render/CustomPipelines.cpp	
+0x626a10	223	26.7%	CPlayerPed::FindTargetPriority	src/Entity/Ped/PlayerPed.cpp	Peds/PlayerPed.cpp:1941
+0x6c0300	223	32.7%	CTaskSimpleDuck::~CTaskSimpleDuck	src/Tasks/TaskTypes/TaskSimpleHoldEntity.cpp	
+0x73eab0	223	71.4%	ClearSomething_73eab0	src/render/ShadowLights.cpp	
+0x7538c0	223	51.2%	RenderMirror	src/render/MirrorZone.cpp	
+0x7687e0	223	85.7%	Func_7687e0	src/render/VisibilityPlugins.cpp	
+0x498d60	224	31.1%	MoveSearchLightBetweenTwoPoints	src/Scripts/ScriptSearchLights.cpp	
+0x4d2360	224	32.7%	CVehicleModelInfo::ChooseComponent	src/Models/VehicleModelInfo.cpp	ModelInfo/VehicleModelInfo.cpp:1391
+0x515b40	224	6.9%	CAccidentManager::GetNearestFreeAccidentExceptThisOne	src/World/AccidentManager.cpp	Core/accident.cpp:78
+0x540520	224	35.1%	CControllerConfig::Func_540520	src/platform/ControllerConfig.cpp	
+0x5f7be0	224	11.8%	Func_5f7be0	src/render/CustomPipelines.cpp	
+0x653d20	224	27.3%	CTaskComplexCrossRoadLookAndAchieveHeading::Func_653d20	src/Tasks/TaskTypes/TaskComplexCrossRoadLookAndAchieveHeading.cpp	
+0x658610	224	95.5%	CTaskComplexDie::Clone	src/Tasks/TaskTypes/TaskComplexUseMobilePhone.cpp	
+0x69c8e0	224	30.7%	CTaskComplexWander::Func_69c8e0	src/Tasks/TaskTypes/TaskComplexWander.cpp	
+0x6a7830	224	87.5%	CTaskComplexStuckInAir::CreateFirstSubTask	src/Tasks/TaskTypes/TaskInAirAndJump.cpp	Task/TaskJumpFall.cpp:3587
+0x745c00	224	22.4%	CRealTimeShadow::SetShadowedObject	src/render/RealTimeShadow.cpp	Renderer/RealTimeShadow.cpp:686
+0x461410	225	88.4%	tReplayTrainBlock::ExtractTrainUpdateData	src/World/Replay.cpp	
+0x4dab10	225	10.5%	CAnimBlendNode::NextKeyFrameCompressed	src/Animation/AnimBlendAggregate.cpp	Animation/AnimBlendNode.cpp:322
+0x516990	225	49.8%	CCamera::InitCameraVehicleTweaks	src/Camera/Cam.cpp	Core/Camera.cpp:3262
+0x5b14e0	225	91.1%	CMatrix::RotateY	src/Core/Matrix.cpp	Maths/Matrix.cpp:391
+0x5cf2e0	225	89.3%	LoadOcclusionVolume_5cf2e0	src/streaming/FileLoader.cpp	
+0x5f9080	225	66.7%	Func_5f9080	src/render/CustomPipelines.cpp	
+0x6283b0	225	17.3%	Func_6283b0	src/Entity/Ped/PlayerPedControl.cpp	
+0x6cd190	225	68.1%	GxtToAnsi	src/menu/Text.cpp	
+0x7539f0	225	86.2%	CalcScreenCoors	src/render/MirrorZone.cpp	
+0x43fa80	226	97.3%	CDarkel::RegisterKillNotByPlayer	src/World/Darkel.cpp	Control/darkel.cpp:503
+0x4acd00	226	78.4%	FxInfoJitter_c::GetValue	src/Fx/FxInfo.cpp	Effects/fxInfo.cpp:835
+0x612ef0	226	28.4%	CPedGroupIntelligence::AddEvent	src/Entity/Ped/PedGroupTaskAllocation.cpp	Peds/PedGroup.cpp:746
+0x6524e0	226	25.3%	CTaskComplexDie::CreateNextSubTask	src/Tasks/TaskTypes/TaskComplexDie.cpp	Task/TaskBasic.cpp:620
+0x656df0	226	13.9%	CTaskComplexUseMobilePhone::MakeAbortable	src/Tasks/TaskTypes/TaskComplexUseMobilePhone.cpp	Task/TaskBasic.cpp:3629
+0x4c3e80	227	30.0%	CEventHandler::ComputeOnFireResponse	src/Events/CEventHandler.cpp	EventHandler/EventHandler.cpp:4137
+0x4f4970	227	29.3%	CAERadioTrackManager::ChooseIdentIndex	src/Audio/Managers/AERadioTrackManager.cpp	Audio/AERadioTrackManager.cpp:2121
+0x560fe0	227	29.1%	FindMapPlayerPosition	src/Entity/Ped/FindPlayer.cpp	
+0x585c80	227	9.2%	GetLevelFromPosition	src/World/TheZones.cpp	
+0x6262a0	227	20.5%	CPed::CanPickUpWeapon	src/Entity/Ped/PlayerPed.cpp	
+0x68fb70	227	55.0%	CTaskComplexProstituteSolicit::CreateFirstSubTask	src/Tasks/TaskTypes/TaskSocialInteractions.cpp	Task/TaskGangs.cpp:2917
+0x443870	228	27.3%	ShutdownEntryExitManagerForRestart	src/World/EntryExitManager.cpp	
+0x4b3980	228	20.2%	InformFriendsEventQueueAdd	src/Events/CEvent.cpp	
+0x5b13f0	228	84.2%	CMatrix::RotateX	src/Core/Matrix.cpp	Maths/Matrix.cpp:366
+0x5f0790	228	53.8%	LoadObjectPool	src/save/SaveGame.cpp	
+0x6268d0	228	17.2%	CPed::GetCrosshairScale	src/Entity/Ped/PlayerPedInfo.cpp	
+0x6871a0	228	31.0%	CTaskComplexGangFollower::CTaskComplexGangFollower	src/Tasks/TaskTypes/TaskComplexGangFollower.cpp	
+0x70a230	228	17.0%	CTransmission::InitGears	src/Entity/Vehicle/Transmission.cpp	
+0x454540	229	11.8%	CPathFind::TakeWidthIntoAccountForWandering	src/Path/PathFind.cpp	Control/pathfind.cpp:2213
+0x5bc7c0	229	71.8%	Func_5bc7c0	src/Entity/Ped/Clothes.cpp	
+0x6807a0	229	6.0%	CTaskComplexUseSwatRope::MakeAbortable	src/Tasks/TaskTypes/TaskEmergencyServices.cpp	Task/TaskEmergencyServices.cpp:789
+0x57e4a0	230	93.0%	Func_57e4a0	src/World/World.cpp	
+0x612520	230	30.3%	CPedGroupDefaultTaskAllocatorStandStill::AllocateDefaultTasks	src/Entity/Ped/PedGroupTaskAllocation.cpp	Peds/PedGroup.cpp:449
+0x670300	230	28.9%	CTaskSimpleCarAlign::StartAnim_670300	src/Tasks/TaskTypes/CarTaskDoorStatesAndExit.cpp	
+0x672fb0	230	28.2%	CTaskComplexGoToBoatSteeringWheel::CreateSubTask_672fb0	src/Tasks/TaskTypes/CarTaskDoorStatesAndExit.cpp	
+0x7404e0	230	47.0%	Func_7404e0	src/render/PostEffects.cpp	
+0x764fd0	230	34.3%	ReleaseIndexBuffer	src/RenderWare/D3DResourceSystem.cpp	
+0x44da00	231	24.0%	CGarage::SlideDoorOpen	src/World/Garages.cpp	Control/garages.cpp:300
+0x4504d0	231	37.0%	COnscreenTimer::Process	src/World/OnscreenTimer.cpp	Control/onsctime.cpp:152
+0x4a4ef0	231	98.3%	CFx::Func_4a4ef0	src/Fx/CFx.cpp	
+0x6565a0	231	23.1%	CTaskSimpleIKPointArm::CTaskSimpleIKPointArm	src/Tasks/TaskTypes/TaskSimpleIKChain.cpp	
+0x657610	231	20.1%	CTaskComplexInWater::CreateNextSubTask	src/Tasks/TaskTypes/TaskComplexUseMobilePhone.cpp	Task/TaskBasic.cpp:3842
+0x6a4050	231	22.7%	CTaskComplexFallAndGetUp::Func_6a4050	src/Tasks/TaskTypes/TaskFall.cpp	
+0x71ed30	231	70.2%	WaterCreatureManager_c::TryToExitGroup	src/Entity/Vehicle/Vehicle.cpp	Vehicles/WaterCreatures.cpp:440
+0x72b260	231	37.9%	Func_72b260	src/Fx/Birds.cpp	
+0x757430	231	70.6%	SetSpriteMaskVertices_757430	src/render/Sprite2d.cpp	
+0x5aa340	232	14.0%	InteriorGroup_c::FindInteriorInfo	src/Interior/InteriorGroup.cpp	Interiors/InteriorGroup.cpp:174
+0x5fb4e0	232	60.0%	CPed::SetGunFlashAlpha	src/Entity/Ped/PedMethods.cpp	Peds/Ped.cpp:3328
+0x695540	232	82.8%	CTaskComplexGotoDoorAndOpen::Clone	src/Tasks/TaskTypes/TaskComplexWander.cpp	Task/TaskGoTo.cpp:3814
+0x759db0	232	20.2%	SphereDistObj_759db0	src/World/Weather.cpp	
+0x759ea0	232	20.2%	SphereDistVeh_759ea0	src/World/Weather.cpp	
+0x764180	232	21.8%	D3DTextureBuffer::GetTotalDataSize	src/RenderWare/D3DResourceSystem.cpp	
+0x77bd20	232	27.9%	SendShiftKeyEvents	src/platform/PlatformHelpers.cpp	
+0x44daf0	233	22.6%	CGarage::SlideDoorClosed	src/World/Garages.cpp	Control/garages.cpp:329
+0x54f2b0	233	43.0%	Draft_54f2b0	src/Entity/PlaceableDrafts.cpp	
+0x5aae60	233	54.3%	InteriorGroup_c::Exit	src/Interior/InteriorGroup.cpp	Interiors/InteriorGroup.cpp:46
+0x5f06a0	233	34.5%	Func_5f06a0	src/save/SaveGame.cpp	
+0x60d970	233	78.3%	Func_60d970	src/Entity/Ped/PedObstacleRouting.cpp	
+0x632380	233	24.9%	Func_632380	src/Entity/Ped/PedPopulation.cpp	
+0x65b180	233	52.1%	CTaskComplexSunbathe::ControlSubTask	src/Tasks/TaskTypes/TaskComplexUseMobilePhone.cpp	Task/TaskBasic.cpp:1715
+0x673ff0	233	96.6%	CTaskSimpleCarCloseDoorFromInside::ProcessPed	src/Tasks/TaskTypes/TaskSimpleCarCloseDoorFromInside.cpp	Task/TaskCarAccessories.cpp:892
+0x4d8e50	234	41.7%	CAnimBlendStaticAssociation::Init	src/Animation/AnimBlendAssociation.cpp	Animation/AnimBlendAssociation.cpp:35
+0x518a40	234	14.4%	CCamera::Func_518a40	src/Camera/Camera.cpp	
+0x5ef520	234	26.6%	Func_5ef520	src/save/SaveGame.cpp	
+0x668f60	234	26.9%	CTaskComplexStealCar::ControlSubTask	src/Tasks/TaskTypes/DrivePointRouteAndSeatTasks.cpp	Task/TaskCar.cpp:1924
+0x688620	234	50.5%	CTaskGangHassleVehicle::GetTargetHeading	src/Tasks/TaskTypes/TaskGangHassleVehicleHeading.cpp	Task/TaskGangs.cpp:1829
+0x6a0640	234	82.1%	CTaskInteriorBeInOffice::GetInfoForPedToUse	src/Tasks/TaskTypes/TaskInterior.cpp	Task/TaskInterior.cpp:155
+0x72a070	234	83.3%	Func_72a070	src/Fx/ScriptEffects.cpp	
+0x6728f0	235	49.8%	CTaskComplexCarSlowBeDraggedOut::CreateFirstSubTask	src/Tasks/TaskTypes/CarTaskDoorStatesAndExit.cpp	Task/TaskCarAccessories.cpp:2639
+0x682b50	235	25.4%	CTaskComplexDriveFireTruck::CreateNextSubTask	src/Tasks/TaskTypes/TaskEmergencyServices.cpp	Task/TaskEmergencyServices.cpp:645
+0x6b2190	235	91.1%	CTaskComplexWalkAlongsidePed::CreateFirstSubTask	src/Tasks/TaskTypes/TaskComplexPartner.cpp	Task/TaskPartner.cpp:878
+0x6fde50	235	38.6%	CPlane::~CPlane	src/Entity/Vehicle/Plane.cpp	
+0x4dfda0	236	95.3%	Func_4dfda0	src/Animation/AnimBlendAggregate.cpp	
+0x617930	236	13.7%	Func_617930	src/Entity/Ped/PedIK.cpp	
+0x661020	236	52.8%	CTaskComplexShuffleSeats::Func_661020	src/Tasks/TaskTypes/CarDriveEnterLeaveTasks.cpp	
+0x6895e0	236	22.7%	CTaskComplexSignalAtPed::ControlSubTask	src/Tasks/TaskTypes/TaskSocialInteractions.cpp	Task/TaskGangs.cpp:2213
+0x6c0dc0	236	94.9%	CTaskSimplePickUpEntity::Clone	src/Tasks/TaskTypes/TaskSimpleHoldEntity.cpp	
+0x7564f0	236	20.3%	RenderBufferedSprite2D	src/render/SpriteDraw.cpp	
+0x4d2440	238	37.7%	CVehicleModelInfo::ChooseSecondComponent	src/Models/VehicleModelInfo.cpp	ModelInfo/VehicleModelInfo.cpp:1416
+0x570810	238	44.9%	DecrementStat	src/Core/Stats.cpp	
+0x65fb50	238	27.0%	CTaskSimpleCarDrive::CTaskSimpleCarDrive	src/Tasks/TaskTypes/CarDriveEnterLeaveTasks.cpp	
+0x6c06f0	238	14.1%	CTaskSimpleDuck::ControlDuckMove	src/Tasks/TaskTypes/TaskSimpleHoldEntity.cpp	Task/TaskSecondary.cpp:1351
+0x73f090	238	32.8%	GetGroundZCached_73f090	src/render/ShadowLights.cpp	
+0x56fed0	239	30.9%	CheckStatMessages_56fed0	src/Core/Stats.cpp	
+0x60d2d0	239	7.7%	GetAttachedEntitySideDirections_67e	src/Entity/Ped/PedObstacleRouting.cpp	
+0x654cc0	239	29.1%	CTaskComplexWaitForBus::CreateNextSubTask	src/Tasks/TaskTypes/TaskComplexWaitForBus.cpp	Task/TaskBasic.cpp:2047
+0x681f90	239	29.8%	CTaskComplexTreatAccident::CreateNextSubTask	src/Tasks/TaskTypes/TaskEmergencyServices.cpp	Task/TaskEmergencyServices.cpp:134
+0x6a6fd0	239	31.5%	CTaskSimpleJetPack::Func_6a6fd0	src/Tasks/TaskTypes/TaskInAirAndJump.cpp	
+0x6c6b60	239	55.4%	CTaskComplexInvestigateDeadPed::CreateFirstSubTask	src/Tasks/TaskTypes/TaskComplexInvestigateDeadPed.cpp	Task/TaskThreatResponse.cpp:82
+0x4c3990	240	20.0%	CEventHandler::ComputeVehicleDiedResponse	src/Events/CEventHandler.cpp	EventHandler/EventHandler.cpp:4037
+0x4e0cb0	240	13.9%	InitSkinnedClumpAnim_4e0cb0	src/Animation/AnimBlendAggregate.cpp	
+0x4fbd90	240	96.2%	CAESound::Initialise	src/Audio/AESound.cpp	Audio/AESoundManager.cpp:142
+0x5f5ca0	240	33.2%	Func_5f5ca0	src/render/CustomPipelines.cpp	
+0x6c84f0	240	38.8%	Func_6c84f0	src/Entity/Ped/Formation.cpp	
+0x719ba0	240	97.5%	CVehicle::Func_719ba0	src/Entity/Vehicle/Vehicle.cpp	
+0x4366a0	241	80.8%	GenerateRandomCars	src/Entity/Vehicle/PathSteering.cpp	
+0x475d10	241	86.8%	CScriptModelList::Remove	src/Scripts/StreamedScripts.cpp	
+0x4b7310	241	21.9%	CEventAcquaintancePedHateBadlyLit::AffectsPed	src/Events/CEventAcquaintancePedHateBadlyLit.cpp	Event/Events.cpp:2768
+0x5fff30	241	14.1%	CPed::Teleport	src/Entity/Ped/Ped.cpp	Peds/Ped.cpp:4229
+0x641aa0	241	57.4%	CTaskSimpleGangDriveBy::CheckIfThereNoObstaclesForFiring	src/Tasks/TaskTypes/TaskComplexKillPedOnFoot.cpp	
+0x691f50	241	90.0%	CTaskComplexGoToPointAiming::CTaskComplexGoToPointAiming	src/Tasks/TaskTypes/TaskGoToPoint.cpp	
+0x69cff0	241	63.9%	CTaskComplexAvoidEntity::CreateFirstSubTask	src/Tasks/TaskTypes/TaskComplexWander.cpp	Task/TaskGoTo.cpp:2648
+0x736f50	241	8.2%	ScriptTextCharWidth	src/render/Font.cpp	
+0x4d9880	242	4.4%	CAnimBlendHierarchy::CalcTotalTimeCompressed	src/Animation/AnimBlendHierarchy.cpp	Animation/AnimBlendHierarchy.cpp:68
+0x5a6340	242	19.5%	FurnitureSubGroup_c::GetFurniture	src/Interior/FurnitureClasses.cpp	Interiors/FurnitureManager.cpp:12
+0x624b60	242	72.9%	GetTouchingVehicle	src/Entity/Ped/PedIntelligenceProcess.cpp	
+0x763d50	242	42.9%	CameraSize	src/RenderWare/D3DResourceSystem.cpp	
+0x44c590	243	59.0%	CGarage::IsAnyCarBlockingDoor	src/World/Garages.cpp	Control/garages.cpp:1705
+0x4599e0	243	93.4%	CPickups::TryToMerge_WeaponType	src/World/Pickups.cpp	Control/pickups.cpp:350
+0x55fcc0	243	44.8%	CMatrixLinkList::Init	src/Core/MatrixLink.cpp	Core/Placeable.cpp:22
+0x562070	243	58.2%	CPlayerData::Func_562070	src/Entity/Ped/PlayerInfo.cpp	
+0x5ba180	243	15.6%	CObject::Func_5ba180	src/Plant/ProcObjectMan.cpp	
+0x65bc10	243	21.3%	CTaskComplexUsePairedAttractor::SeekPartnership	src/Tasks/TaskTypes/TaskComplexUseMobilePhone.cpp	Task/TaskBasic.cpp:2523
+0x6c4b00	243	22.6%	CEntitySeekPosCalculatorXYOffset>::ControlSubTask	src/Tasks/TaskTypes/TaskComplexFollowLeaderInFormation.cpp	
+0x4149b0	244	58.3%	ColDataGetTrianglePlanes_4149b0	src/Collision/CollisionTests.cpp	
+0x46a690	244	32.3%	CUpsideDownCarCheck::UpdateTimers	src/Entity/Vehicle/StuckCarCheck.cpp	Control/script.cpp:782
+0x565280	244	42.4%	MakeSureSlotInObjectPoolIsEmpty	src/Core/PoolInstances.cpp	
+0x5f7440	244	17.8%	CPlantLocTri::Func_5f7440	src/Plant/PlantRecords.cpp	
+0x6de070	244	30.9%	CAutomobile::PopBoot	src/Entity/Vehicle/Automobile.cpp	Vehicles/Automobile.cpp:7655
+0x746070	244	13.2%	CRealTimeShadowManager::GetRealTimeShadow	src/render/RealTimeShadow.cpp	Renderer/RealTimeShadow.cpp:1105
+0x5f0880	245	91.0%	Func_5f0880	src/save/SaveGame.cpp	
+0x615d70	245	31.4%	Func_615d70	src/Entity/Ped/PedIK.cpp	
+0x6207d0	245	6.1%	CDecisionMakers::HasResponse	src/Entity/Ped/DecisionMakerResponses.cpp	
+0x63b020	245	95.1%	CTaskSimpleRunAnimLoopedMiddle::Clone	src/Tasks/TaskTypes/TaskAnimations.cpp	
+0x640800	245	20.2%	CTaskSimpleBeHit::ProcessPed	src/Tasks/TaskTypes/TaskComplexKillPedOnFoot.cpp	Task/TaskAttack.cpp:3809
+0x686dd0	245	64.5%	ChooseStareGesture	src/Tasks/TaskTypes/StareAtPedHelpers.cpp	
+0x6949f0	245	99.2%	CTaskComplexWanderCop::LookForCarAlarms	src/Tasks/TaskTypes/TaskComplexWander.cpp	Task/TaskGoTo.cpp:3036
+0x6f6b60	245	79.4%	CBuoyancy::CalcBuoyancyForce	src/Entity/Vehicle/Buoyancy.cpp	
+0x4c3890	246	86.6%	CEventHandler::ComputeScriptCommandResponse	src/Events/CEventHandler.cpp	EventHandler/EventHandler.cpp:3974
+0x4d38f0	247	34.2%	CVehicleModelInfo::SetClump	src/Models/VehicleModelInfo.cpp	ModelInfo/VehicleModelInfo.cpp:649
+0x5ca990	247	62.1%	Func_5ca990	src/Scripts/Cutscene.cpp	
+0x62aca0	247	49.8%	SetupPlayerPed	src/Entity/Ped/PlayerPedControl.cpp	
+0x63b620	247	36.6%	CTaskComplexPlayHandSignalAnim::~CTaskComplexPlayHandSignalAnim	src/Tasks/TaskTypes/TaskAnimations.cpp	
+0x64a3e0	247	22.0%	CTaskComplexKillAllThreats::CreateFirstSubTask	src/Tasks/TaskTypes/TaskComplexKillPedSubTasks.cpp	Task/TaskAttack.cpp:6951
+0x6554d0	247	73.3%	CTaskComplexBeInGroup::MonitorSecondaryGroupTask	src/Tasks/TaskTypes/TaskComplexBeInGroup.cpp	Task/TaskBasic.cpp:2472
+0x703f90	247	39.1%	CTrailer::GetTowHitchPos	src/Entity/Vehicle/Trailer.cpp	Vehicles/Trailer.cpp:410
+0x498c60	248	97.6%	IsPointWithinSearchLight	src/Scripts/ScriptSearchLights.cpp	
+0x4bc4e0	248	15.2%	CEventPotentialWalkIntoObject::AffectsPed	src/Events/CEvent.cpp	Event/Events.cpp:2338
+0x4db7e0	248	15.5%	CAnimBlendSequence::RemoveQuaternionFlips	src/Animation/AnimBlendSequence.cpp	Animation/AnimBlendSequence.cpp:81
+0x4f4c00	248	15.4%	CAERadioTrackManager::ChooseDJBanterIndexFromList	src/Audio/Managers/AERadioTrackManager.cpp	Audio/AERadioTrackManager.cpp:2315
+0x550c60	248	83.9%	CPad::WeaponJustDown	src/platform/Pad.cpp	Core/Pad.cpp:1741
+0x613c10	248	79.0%	CPedGroupMembership::AddFollower	src/Entity/Ped/PedGroupTaskAllocation.cpp	Peds/PedGroup.cpp:175
+0x644cb0	248	37.3%	CTaskSimpleFight::PickRandomAttack	src/Tasks/TaskTypes/TaskComplexKillPedOnFoot.cpp	
+0x70ddb0	248	38.1%	DraftFunc_70ad60_70ddb0	src/Entity/Vehicle/Vehicle.cpp	
+0x4c29a0	249	19.2%	CEventHandler::ComputeChatPartnerResponse	src/Events/CEventHandler.cpp	EventHandler/EventHandler.cpp:3077
+0x65c3c0	249	19.1%	CTaskComplexOnFire::ControlSubTask	src/Tasks/TaskTypes/TaskComplexUseMobilePhone.cpp	Task/TaskBasic.cpp:2876
+0x706e90	249	31.1%	FindClosestTrackNode	src/Entity/Vehicle/Train.cpp	
+0x617aa0	250	26.8%	Func_617aa0	src/Entity/Ped/PedIK.cpp	
+0x689190	250	26.6%	CTaskSimpleDoHandSignal::ProcessPed	src/Tasks/TaskTypes/TaskSocialInteractions.cpp	Task/TaskGangs.cpp:2123
+0x697c80	250	21.5%	CTaskComplexGoToPointAndStandStillAndAchieveHeading::CreateNextSubTask	src/Tasks/TaskTypes/TaskComplexWander.cpp	Task/TaskGoTo.cpp:754
+0x73e870	250	46.6%	Func_73e870	src/Entity/Ped/PlayerSkin.cpp	
+0x455ef0	251	49.2%	CPathFind::SwitchOffNodeAndNeighbours	src/Path/PathFind.cpp	Control/pathfind.cpp:1836
+0x4ac8e0	251	79.8%	FxInfoAttractLine_c::GetValue	src/Fx/FxInfo.cpp	Effects/fxInfo.cpp:672
+0x4b5330	251	40.4%	CEventDamage::TakesPriorityOver	src/Events/CEvent.cpp	Event/Events.cpp:1469
+0x5ad370	251	19.7%	Interior_c::Lounge_AddChairInfo	src/Interior/InteriorFurnish.cpp	Interiors/InteriorLounge.cpp:277
+0x633fc0	251	39.4%	CreatePopulationAround	src/Entity/Ped/PedPopulation.cpp	
+0x670c80	251	95.2%	CTaskSimpleCarGetIn::StartAnim_670c80	src/Tasks/TaskTypes/CarTaskDoorStatesAndExit.cpp	
+0x67d190	251	32.1%	CTaskSimpleKillPedWithCar::RumblePlayerPad	src/Tasks/TaskTypes/EvasiveAndHitWithCarTasks.cpp	
+0x5172f0	252	47.0%	CCamera::Fade	src/Camera/Camera.cpp	Core/Camera.cpp:8989
+0x642d20	252	25.4%	CTaskComplexSeekCoverUntilTargetDead::GetCoverPed	src/Tasks/TaskTypes/TaskComplexKillPedOnFoot.cpp	Task/TaskAttack.cpp:7395
+0x65eee0	252	21.7%	CTaskComplexEnterBoatAsDriver::CreateSubTask	src/Tasks/TaskTypes/CarDriveEnterLeaveTasks.cpp	Task/TaskCar.cpp:1842
+0x67ebb0	252	36.0%	CTaskComplexHitPedWithCar::CreateNextSubTask	src/Tasks/TaskTypes/EvasiveAndHitWithCarTasks.cpp	Task/TaskCollisionResponse.cpp:397
+0x746fc0	252	83.3%	GetShadowColour_746fc0	src/render/StaticShadows.cpp	
+0x551600	253	94.4%	CPad::FirstPersonAimLeftRight	src/platform/Pad.cpp	
+0x5facb0	253	24.8%	CPed::SetMoveAnimSpeed	src/Entity/Ped/PedMethods.cpp	Peds/Ped.cpp:1030
+0x734130	253	18.4%	RenderRoadSign_734130	src/render/RoadSigns.cpp	
+0x458160	254	47.5%	Func_458160	src/World/PhoneBooth.cpp	
+0x4da780	254	8.2%	CAnimBlendNode::FindKeyFrame	src/Animation/AnimBlendAggregate.cpp	Animation/AnimBlendNode.cpp:225
+0x5a09f0	254	21.5%	SetCoordBlip	src/menu/Radar.cpp	
+0x6f40c0	254	32.2%	CCarGenerator::Func_6f40c0	src/Entity/Vehicle/CarGenerator.cpp	
+0x554080	255	75.0%	CPhysical::ApplyFrictionTurnForce	src/Entity/Physical.cpp	Core/Physical.cpp:777
+0x65e740	255	42.4%	CTaskComplexEnterCarAsDriverTimed::ControlSubTask	src/Tasks/TaskTypes/CarDriveEnterLeaveTasks.cpp	Task/TaskCar.cpp:1379
+0x6753b0	255	32.3%	Func_6753b0	src/Entity/Vehicle/CarEnterExit.cpp	
+0x683400	255	27.2%	CTaskComplexFleePoint::ComputeTargetPoint	src/Tasks/TaskTypes/TaskComplexFlee.cpp	Task/TaskFlee.cpp:174
+0x772c40	255	99.2%	PickTargetForHeatSeekingMissile	src/Weapon/WeaponProjectiles.cpp	
+0x5cd300	256	22.7%	ColAccelLoad_5cd300	src/Collision/ColAccel.cpp	
+0x616720	256	70.6%	Func_616720	src/Entity/Ped/PedGroupResponses.cpp	

@@ -20,7 +20,7 @@ BOOL IsAlreadyRunning() {
             SetForegroundWindow(hWnd);
             return TRUE;
         }
-        SetForegroundWindow(gp_ca3dc0->hWnd);
+        SetForegroundWindow(gRsGlobalPs->hWnd);
         return TRUE;
     }
     return FALSE;

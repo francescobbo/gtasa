@@ -180,99 +180,99 @@ int KeyboardDown_7773a0(int* event) {
     }
     if (gDebugKeyboardPad) {
         if (key == 0x44) {
-            pad1->field_78[0] = 128;
+            pad1->PCTempKeyState.w[0] = 128;
             return 1;
         }
         if (key == 0x41) {
-            pad1->field_78[0] = -128;
+            pad1->PCTempKeyState.w[0] = -128;
             return 1;
         }
         if (key == 0x57) {
-            pad1->field_78[1] = 128;
+            pad1->PCTempKeyState.w[1] = 128;
             return 1;
         }
         if (key == 0x53) {
-            pad1->field_78[1] = -128;
+            pad1->PCTempKeyState.w[1] = -128;
             return 1;
         }
         if (key == 0x4a) {
-            pad1->field_78[2] = 128;
+            pad1->PCTempKeyState.w[2] = 128;
             return 1;
         }
         if (key == 0x47) {
-            pad1->field_78[2] = -128;
+            pad1->PCTempKeyState.w[2] = -128;
             return 1;
         }
         if (key == 0x59) {
-            pad1->field_78[3] = 128;
+            pad1->PCTempKeyState.w[3] = 128;
             return 1;
         }
         if (key == 0x48) {
-            pad1->field_78[3] = -128;
+            pad1->PCTempKeyState.w[3] = -128;
             return 1;
         }
         if (key == 0x5a) {
-            pad1->field_78[4] = 255;
+            pad1->PCTempKeyState.w[4] = 255;
             return 1;
         }
         if (key == 0x58) {
-            pad1->field_78[5] = 255;
+            pad1->PCTempKeyState.w[5] = 255;
             return 1;
         }
         if (key == 0x43) {
-            pad1->field_78[6] = 255;
+            pad1->PCTempKeyState.w[6] = 255;
             return 1;
         }
         if (key == 0x56) {
-            pad1->field_78[7] = 255;
+            pad1->PCTempKeyState.w[7] = 255;
             return 1;
         }
         if (key == 0x4f) {
-            pad1->field_78[8] = 255;
+            pad1->PCTempKeyState.w[8] = 255;
             return 1;
         }
         if (key == 0x4c) {
-            pad1->field_78[9] = 255;
+            pad1->PCTempKeyState.w[9] = 255;
             return 1;
         }
         if (key == 0x4b) {
-            pad1->field_78[10] = 255;
+            pad1->PCTempKeyState.w[10] = 255;
             return 1;
         }
         if (key == 0x3b) {
-            pad1->field_78[11] = 255;
+            pad1->PCTempKeyState.w[11] = 255;
             return 1;
         }
         if (key == 0x42) {
-            pad1->field_78[12] = 255;
+            pad1->PCTempKeyState.w[12] = 255;
             return 1;
         }
         if (key == 0x4e) {
-            pad1->field_78[13] = 255;
+            pad1->PCTempKeyState.w[13] = 255;
             return 1;
         }
         if (key == 0x4d) {
-            pad1->field_78[14] = 255;
+            pad1->PCTempKeyState.w[14] = 255;
             return 1;
         }
         if (key == 0x2c) {
-            pad1->field_78[15] = 255;
+            pad1->PCTempKeyState.w[15] = 255;
             return 1;
         }
         if (key == 0x2e) {
-            pad1->field_78[16] = 255;
+            pad1->PCTempKeyState.w[16] = 255;
             return 1;
         }
         if (key == 0x2f) {
-            pad1->field_78[17] = 255;
+            pad1->PCTempKeyState.w[17] = 255;
             return 1;
         }
         if (key == 0x417) {
-            pad1->field_78[18] = 255;
+            pad1->PCTempKeyState.w[18] = 255;
             return 1;
         }
         if (key == 0x41a) {
-            pad1->field_78[19] = 255;
+            pad1->PCTempKeyState.w[19] = 255;
             return 1;
         }
     }
@@ -442,99 +442,99 @@ int KeyboardUp_7779e0(int* event) {
     }
     if (gDebugKeyboardPad) {
         if (key == 0x44) {
-            pad1->field_78[0] = 0;
+            pad1->PCTempKeyState.w[0] = 0;
             return 1;
         }
         if (key == 0x41) {
-            pad1->field_78[0] = 0;
+            pad1->PCTempKeyState.w[0] = 0;
             return 1;
         }
         if (key == 0x57) {
-            pad1->field_78[1] = 0;
+            pad1->PCTempKeyState.w[1] = 0;
             return 1;
         }
         if (key == 0x53) {
-            pad1->field_78[1] = 0;
+            pad1->PCTempKeyState.w[1] = 0;
             return 1;
         }
         if (key == 0x4a) {
-            pad1->field_78[2] = 0;
+            pad1->PCTempKeyState.w[2] = 0;
             return 1;
         }
         if (key == 0x47) {
-            pad1->field_78[2] = 0;
+            pad1->PCTempKeyState.w[2] = 0;
             return 1;
         }
         if (key == 0x59) {
-            pad1->field_78[3] = 0;
+            pad1->PCTempKeyState.w[3] = 0;
             return 1;
         }
         if (key == 0x48) {
-            pad1->field_78[3] = 0;
+            pad1->PCTempKeyState.w[3] = 0;
             return 1;
         }
         if (key == 0x5a) {
-            pad1->field_78[4] = 0;
+            pad1->PCTempKeyState.w[4] = 0;
             return 1;
         }
         if (key == 0x58) {
-            pad1->field_78[5] = 0;
+            pad1->PCTempKeyState.w[5] = 0;
             return 1;
         }
         if (key == 0x43) {
-            pad1->field_78[6] = 0;
+            pad1->PCTempKeyState.w[6] = 0;
             return 1;
         }
         if (key == 0x56) {
-            pad1->field_78[7] = 0;
+            pad1->PCTempKeyState.w[7] = 0;
             return 1;
         }
         if (key == 0x4f) {
-            pad1->field_78[8] = 0;
+            pad1->PCTempKeyState.w[8] = 0;
             return 1;
         }
         if (key == 0x4c) {
-            pad1->field_78[9] = 0;
+            pad1->PCTempKeyState.w[9] = 0;
             return 1;
         }
         if (key == 0x4b) {
-            pad1->field_78[10] = 0;
+            pad1->PCTempKeyState.w[10] = 0;
             return 1;
         }
         if (key == 0x3b) {
-            pad1->field_78[11] = 0;
+            pad1->PCTempKeyState.w[11] = 0;
             return 1;
         }
         if (key == 0x42) {
-            pad1->field_78[12] = 0;
+            pad1->PCTempKeyState.w[12] = 0;
             return 1;
         }
         if (key == 0x4e) {
-            pad1->field_78[13] = 0;
+            pad1->PCTempKeyState.w[13] = 0;
             return 1;
         }
         if (key == 0x4d) {
-            pad1->field_78[14] = 0;
+            pad1->PCTempKeyState.w[14] = 0;
             return 1;
         }
         if (key == 0x2c) {
-            pad1->field_78[15] = 0;
+            pad1->PCTempKeyState.w[15] = 0;
             return 1;
         }
         if (key == 0x2e) {
-            pad1->field_78[16] = 0;
+            pad1->PCTempKeyState.w[16] = 0;
             return 1;
         }
         if (key == 0x2f) {
-            pad1->field_78[17] = 0;
+            pad1->PCTempKeyState.w[17] = 0;
             return 1;
         }
         if (key == 0x417) {
-            pad1->field_78[18] = 0;
+            pad1->PCTempKeyState.w[18] = 0;
             return 1;
         }
         if (key == 0x41a) {
-            pad1->field_78[19] = 0;
+            pad1->PCTempKeyState.w[19] = 0;
             return 1;
         }
     }

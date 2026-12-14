@@ -10,8 +10,6 @@
 #include "tasks/TaskPlaceholders.h"
 void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*);                 // 0x4db9e0, an empty function used as a callback
 CAnimBlendAssociation* FirstAssocWithFlag(void* clump, int id); // 0x4e09a0 an anim by id (the 0x10 lookup)
-// Raw field access at a byte offset (draft: the layouts of the anim and the event are not named yet).
-#define DRAFT_AT(T, p, off) (*(T*)((char*)(p) + (off)))
 
 // 0x6a3a20
 int CTaskSimpleFall::GetTaskType() { return 207; }

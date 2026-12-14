@@ -536,11 +536,11 @@ void CBoat::ProcessControlInputs(int a0) {
             sVar4 = CPad::GetPad(bVar3)->GetSteeringLeftRight();
         } else {
         LAB_stick_zero:
-            if (CPad::GetPad(bVar3)->field_2c == 0) {
+            if (CPad::GetPad(bVar3)->NewState.m_bVehicleMouseLook == 0) {
                 m_fRawSteerAngle = m_fRawSteerAngle - gMouseCur.x * (float)0.0035000001080334187;
             }
             (*(unsigned int*)&d6c_cb92d4) = 2;
-            if (fabsf(m_fRawSteerAngle) < 0.5f || CPad::GetPad(bVar3)->field_2c != 0) {
+            if (fabsf(m_fRawSteerAngle) < 0.5f || CPad::GetPad(bVar3)->NewState.m_bVehicleMouseLook != 0) {
                 m_fRawSteerAngle = (float)pow((double)0.985f, (double)gTimeStep) * m_fRawSteerAngle;
             }
             goto LAB_6f1c65;
@@ -616,8 +616,8 @@ void Func_6f3810() {
     short n = 0;
     float camX = PosOf_6f3(&gCamera)->x;
     float camY = PosOf_6f3(&gCamera)->y;
-    float dirX = gCamera.field_974.up.x;
-    float dirY = gCamera.field_974.up.y;
+    float dirX = gCamera.m_cameraMatrix.up.x;
+    float dirY = gCamera.m_cameraMatrix.up.y;
     float len = sqrtf(dirX * dirX + dirY * dirY);
     if (len > 0.0f) {
         dirX /= len;
@@ -1386,7 +1386,7 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     p->m_pHandling = e;
     this->m_nHandlingFlags = e->m_nHandlingFlags;
     this->m_pFlyingHandlingData = gHandlingMgr.Func_6f88f0(kind);
-    this->m_BoatHandling = gHandlingMgr.Func_6f8920(kind);
+    this->m_BoatHandling = gHandlingMgr.GetBoatPointer(kind);
     mi->ChooseVehicleColour((char*)&p->m_nPrimaryColor, (char*)&p->m_nSecondaryColor, (char*)&p->m_nTertiaryColor, (char*)&p->m_nQuaternaryColor, 1);
 
     this->m_mass = e->m_fMass;

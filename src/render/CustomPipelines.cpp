@@ -52,18 +52,18 @@
 CPlantSurfProp g_cc4230_5f[57]; // 0xcc4230
 D3DLIGHT9 gLight_c8fc10; // 0xc8fc10
 CustomEnvMapPipeMaterialData gDefaultEnvMat_5f4; // 0xc8fc78
-int gPlugin_943ff8 = -1; // 0x943ff8
+int gEnvMapPluginOffset = -1; // 0x943ff8 name: Android CCustomCarEnvMapPipeline::ms_envMapPluginOffset
 int gPlugin_943ffc = -1; // 0x943ffc
-struct RwTexture* gDirtTextures_c8fb38[16]; // 0xc8fb38
+struct RwTexture* gDirtTextures[16]; // 0xc8fb38 name: Android CCarFXRenderer::ms_aDirtTextures
 RxPipeline* gPipeVehicle_c8fc84; // 0xc8fc84
 struct CustomSpecMapPipeMaterialDataPool* g_c8fc90_5f; // 0xc8fc90
 void* g_c8fd20; // 0xc8fd20
-class CPlantColEntEntry* g_c908e8_5f; // 0xc908e8
-class CPlantColEntEntry* g_c908ec_5f; // 0xc908ec
-void* gGrassTex_c908f0[16]; // 0xc908f0
-void* gGrassAtomics0_c90940[4]; // 0xc90940
+class CPlantColEntEntry* gUnusedColEntListHead; // 0xc908e8 name: Android CPlantMgr::m_UnusedColEntListHead
+class CPlantColEntEntry* gCloseColEntListHead; // 0xc908ec name: Android CPlantMgr::m_CloseColEntListHead
+void* gPlantTextureTab[16]; // 0xc908f0 name: Android CPlantMgr::PC_PlantTextureTab0..3 (one array here)
+void* gPlantModelsTab0[4]; // 0xc90940 name: Android CPlantMgr::PC_PlantModelsTab0
 void* gPlantSurfBySurface[0xb2]; // 0xcc3f68
-int gPluginMatFx_d266ac; // 0xd266ac
+int gMatFxMaterialPluginOffset; // 0xd266ac name by behaviour: RpMatFXPluginAttach's RpMaterialRegisterPlugin result
 
 // Boundary: unproven: objmap low confidence (start 0x5f1820 agrees with behaviour, split from Collision/BoxOwner.cpp).
 // Kept whole: the functions of several objects are interleaved here (the tail from line ~2694 is out of address
@@ -73,7 +73,7 @@ CPPTriPlantBuffer g_c8fd38; // 0xc8fd38
 int GetPipelineId(RpAtomic* atomic);                   // 0x763d10
 __declspec(noinline) RpAtomic* SetVehiclePipeline_5f61c0(RpAtomic* atomic);   // 0x5f61c0 (defined below; kept out of line: the original calls it)
 __declspec(noinline) void Func_5f4820(CustomEnvMapPipeMaterialData* param_1, float* param_2); // 0x5f4820 (kept out of line: the original calls it)
-struct RxPipeline* g_c8fb80; // 0xc8fb80
+struct RxPipeline* gBuildingDNPipeline; // 0xc8fb80 name: Android CCustomBuildingDNPipeline::ObjPipeline
 int gPlugin = -1; // 0x943fec
 int g_c8fb78; // 0xc8fb78
 int g_c8fb7c; // 0xc8fb7c
@@ -87,7 +87,7 @@ float g_944064 = 10.0f; // 0x944064
 float g_c8fd1c; // 0xc8fd1c
 CVector gPlantCam_c8fd28; // 0xc8fd28 (+4, +8: the next two floats)
 
-int Func_5f5b90();            // 0x5f5b90
+int CreateCarEnvMapPipe();            // 0x5f5b90
 int Func_5f5ff0();            // 0x5f5ff0
 void PushCurrentTxd();        // 0x765cd0
 void SetCurrentTxd(int slot); // 0x766020
@@ -114,7 +114,7 @@ RwStream* ReadSpecMat(RwStream* stream, RwInt32 len, void* object, RwInt32 offse
 RwStream* Func_5f4950(RwStream* stream, RwInt32 len, const void* object, RwInt32 offset, RwInt32 size);                                                                  // 0x5f4950
 RwInt32 Func_5f49c0(const void* object, RwInt32 offset, RwInt32 size); // 0x5f49c0 (the plugin's stream size: 0x1c, or -1 without the plugin)
 extern int gPlugin;                                                                  // 0x943fec
-int gPlugin_944000 = -1; // 0x944000
+int gSpecularMapPluginOffset = -1; // 0x944000 name: Android CCustomCarEnvMapPipeline::ms_specularMapPluginOffset
 
 // (pool names from the strings). RenderWare pipeline calls are library code; their shapes match
 // RxPipelineCreate / Lock / AddFragment / Unlock / FindNodeByName and the D3D9 all-in-one node
@@ -125,15 +125,16 @@ int FindTxdSlot(const char* name);                              // 0x765ea0
 // 0x5f1820
 void Func_5f1820(float a0) { g_944004 = a0; }
 
+// name: Android CCarFXRenderer::Initialise (InitialiseEssentialsAfterRW order)
 // 0x5f1840
-int Func_5f1840() { return Func_5f5b90() != 0; }
+int InitialiseCarFXRenderer() { return CreateCarEnvMapPipe() != 0; }
 
 // 0x5f1880
 int Func_5f1880() { return Func_5f5ff0() != 0; }
 
-int Func_5f5b90();        // 0x5f5b90
+int CreateCarEnvMapPipe();        // 0x5f5b90
 struct RxPipeline* gPipeBuilding; // 0xc8fbc8
-extern struct RxPipeline* g_c8fb80; // 0xc8fb80
+extern struct RxPipeline* gBuildingDNPipeline; // 0xc8fb80
 
 // 0x5f1890
 void Func_5f1890() { Func_5f4440(); }
@@ -177,9 +178,9 @@ void Func_5f1950() { // returns true in the original (unused)
     int w = grunge->raster->width, h = grunge->raster->height;
     int add = 0xff0;
     for (int i = 0; add > 0; i++, add -= 0xff) {
-        gDirtTextures_c8fb38[i] = CopyTexture_5be1e0(grunge);
-        RwTextureSetName(gDirtTextures_c8fb38[i], "vehiclegrunge256");
-        RwRaster* r = gDirtTextures_c8fb38[i]->raster;
+        gDirtTextures[i] = CopyTexture_5be1e0(grunge);
+        RwTextureSetName(gDirtTextures[i], "vehiclegrunge256");
+        RwRaster* r = gDirtTextures[i]->raster;
         unsigned char* px = RwRasterLock(r, 0, 3);
         for (int y = 0; y < h; y++)
             for (int x = 0; x < w; x++) {
@@ -207,7 +208,7 @@ void SetVehicleDirtLevel_5f1b40(CBaseModelInfo* model, int level) {
     for (int i = 0; i < 32; ++i) {
         RpMaterial* mat = (RpMaterial*)((CVehicleModelInfo*)model)->m_apDirtMaterials[i];
         if (mat)
-            RpMaterialSetTexture(mat, gDirtTextures_c8fb38[level]);
+            RpMaterialSetTexture(mat, gDirtTextures[level]);
     }
 }
 
@@ -255,14 +256,14 @@ float CustomEnvMapPipeMaterialData::Func_5f1ce0() { return shininess * 0.0039215
 
 // 0x5f1d60
 void Func_5f1d60() {
-    if (g_c8fb80) {
-        _rxPipelineDestroy(g_c8fb80);
-        g_c8fb80 = 0;
+    if (gBuildingDNPipeline) {
+        _rxPipelineDestroy(gBuildingDNPipeline);
+        gBuildingDNPipeline = 0;
     }
 }
 
 // 0x5f1d80
-bool Func_5f1d80(RpAtomic* atomic) { return g_c8fb80 == atomic->pipeline; }
+bool Func_5f1d80(RpAtomic* atomic) { return gBuildingDNPipeline == atomic->pipeline; }
 
 RwBool Func_5f2160(void* object, RwResEntry* resEntry, RxD3D9AllInOneInstanceCallBack callback);                          // 0x5f2160
 void Func_5f2200(RwResEntry* repEntry, void* object, unsigned char type, unsigned flags); // 0x5f2200
@@ -311,7 +312,7 @@ void Func_5f2200(RwResEntry* repEntry, void* object, unsigned char type, unsigne
     _rwD3D9SetVertexDeclaration(header->vertexDeclaration);
     for (int n = header->numMeshes; n > 0; n--, mesh++) {
         RpMaterial* mat = mesh->material;
-        CustomEnvMapPipeMaterialData* env = *RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, mat, gPlugin_943ff8);
+        CustomEnvMapPipeMaterialData* env = *RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, mat, gEnvMapPluginOffset);
         unsigned char mflags = *(unsigned char*)&mat->surfaceProps.specular; // sic: the specular slot holds the pipeline's flag word
         RwD3D9SetTextureStageState(1, 1, 1);
         RwD3D9SetTextureStageState(2, 1, 1);
@@ -422,7 +423,7 @@ void* Func_5f27a0(void* obj, RwInt32, RwInt32) {
 // (vehicle), 0x53f2009c (building); per-material env-map data (plugin 0x943ff8, 0xc-byte pool
 // entries, default 0xc8fc78), per-geometry extra colours (0x943fec), specular data (0x944000).
 CustomEnvMapPipeMaterialDataPool* gEnvMatPool_5f4; // 0xc8fc88
-extern struct RxPipeline* g_c8fb80;                                                  // 0xc8fb80
+extern struct RxPipeline* gBuildingDNPipeline;                                                  // 0xc8fb80
 extern struct RxPipeline* gPipeBuilding;                                             // 0xc8fbc8
 void SetPipelineId(RpAtomic* atomic, int id);                                            // 0x763d30
 CustomEnvMapPipeMaterialData* DuplicateEnvMat(CustomEnvMapPipeMaterialData** slot);
@@ -500,7 +501,7 @@ float* Func_5f2960(RpGeometry* geo) { return &RWPLUGINOFFSET(GeometryExtraColour
 
 // 0x5f2a50
 float GetEnvMapScaleX_5f2a50(const char* material) {
-    const signed char* env = *RWPLUGINOFFSET(const signed char*, material, gPlugin_943ff8);
+    const signed char* env = *RWPLUGINOFFSET(const signed char*, material, gEnvMapPluginOffset);
     if (!env)
         return 0.0f;
     return (float)(env[0] * 0.125);
@@ -508,7 +509,7 @@ float GetEnvMapScaleX_5f2a50(const char* material) {
 
 // 0x5f2a80
 float GetEnvMapScaleY_5f2a80(const char* material) {
-    const signed char* env = *RWPLUGINOFFSET(const signed char*, material, gPlugin_943ff8);
+    const signed char* env = *RWPLUGINOFFSET(const signed char*, material, gEnvMapPluginOffset);
     if (!env)
         return 0.0f;
     return (float)(env[1] * 0.125);
@@ -516,7 +517,7 @@ float GetEnvMapScaleY_5f2a80(const char* material) {
 
 // 0x5f2af0
 float GetEnvMapTranslationX_5f2af0(const char* material) {
-    const signed char* env = *RWPLUGINOFFSET(const signed char*, material, gPlugin_943ff8);
+    const signed char* env = *RWPLUGINOFFSET(const signed char*, material, gEnvMapPluginOffset);
     if (!env)
         return 0.0f;
     return (float)(env[2] * 0.125);
@@ -524,7 +525,7 @@ float GetEnvMapTranslationX_5f2af0(const char* material) {
 
 // 0x5f2b20
 float GetEnvMapTranslationY_5f2b20(const char* material) {
-    const signed char* env = *RWPLUGINOFFSET(const signed char*, material, gPlugin_943ff8);
+    const signed char* env = *RWPLUGINOFFSET(const signed char*, material, gEnvMapPluginOffset);
     if (!env)
         return 0.0f;
     return (float)(env[3] * 0.125);
@@ -532,16 +533,17 @@ float GetEnvMapTranslationY_5f2b20(const char* material) {
 
 // 0x5f2ba0
 float GetEnvMapShininess_5f2ba0(const char* material) {
-    const unsigned char* env = *RWPLUGINOFFSET(const unsigned char*, material, gPlugin_943ff8);
+    const unsigned char* env = *RWPLUGINOFFSET(const unsigned char*, material, gEnvMapPluginOffset);
     if (!env)
         return 0.0f;
     return (float)(env[4] * 0.003921568859368563);
 }
 
+// name: Android CCustomBuildingDNPipeline::CreatePipe (CCustomBuildingRenderer::Initialise order)
 // 0x5f2bd0
-int Func_5f2bd0() {
-    g_c8fb80 = CreatePipeline_5f24d0();
-    return g_c8fb80 != 0;
+int CreateBuildingDNPipe() {
+    gBuildingDNPipeline = CreatePipeline_5f24d0();
+    return gBuildingDNPipeline != 0;
 }
 
 // material setup for the building pipelines: env map texture from matfx (flagged as wrap), and
@@ -550,15 +552,15 @@ int Func_5f2bd0() {
 static __forceinline void SetupEnvMaterial_5f2(RpMaterial* mat) {
     *(unsigned*)&mat->surfaceProps.specular = 0; // sic: the specular slot holds the pipeline's flag word
     if (RpMatFXMaterialGetEffects(mat) == 2) {
-        CustomEnvMapPipeMaterialData* e = DuplicateEnvMat(RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, mat, gPlugin_943ff8));
+        CustomEnvMapPipeMaterialData* e = DuplicateEnvMat(RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, mat, gEnvMapPluginOffset));
         if (e) {
-            RwTexture* tex = (*RWPLUGINOFFSET(RwTexture**, mat, gPluginMatFx_d266ac))[1];
+            RwTexture* tex = (*RWPLUGINOFFSET(RwTexture**, mat, gMatFxMaterialPluginOffset))[1];
             e->Texture = tex;
             if (tex)
                 tex->filterAddressing = (tex->filterAddressing & 0xffff0000) | 0x1102; // low 16 bits only, as the short store
         }
     }
-    CustomEnvMapPipeMaterialData* e = *RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, mat, gPlugin_943ff8);
+    CustomEnvMapPipeMaterialData* e = *RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, mat, gEnvMapPluginOffset);
     unsigned f = 0;
     if (e && e->shininess * 0.003921569f != 0.0f && e->Texture)
         f = 1;
@@ -575,7 +577,7 @@ RpAtomic* SetVcolPipeline_5f2c90(RpAtomic* atomic) {
     RpGeometry* geo = atomic->geometry;
     RpGeometryForAllMaterials(geo, SetupVcolMaterialCB_5f2bf0, 0);
     RpD3D9GeometrySetUsageFlags(geo, rpD3D9GEOMETRYUSAGE_DYNAMICPRELIT);
-    atomic->pipeline = g_c8fb80;
+    atomic->pipeline = gBuildingDNPipeline;
     SetPipelineId(atomic, 0x53f20098);
     return atomic;
 }
@@ -585,7 +587,7 @@ RpAtomic* SetVcolPipeline_5f2c90(RpAtomic* atomic) {
 // 0x5f2cd0
 void SetupAtomicPipeline(RpAtomic* a, int force) {
     RpAtomic* atomic = a; // the slot test below hashes the atomic's address
-    if (!atomic || g_c8fb80 != a->pipeline)
+    if (!atomic || gBuildingDNPipeline != a->pipeline)
         return;
     float d = fabs(RWPLUGINOFFSET(GeometryExtraColours, a->geometry, gPlugin)->balance - gFlt_943ff0);
     if (!(d > 0.01f) && !force)
@@ -619,8 +621,9 @@ int Func_5f2de0() {
     return gPlugin != -1;
 }
 
+// name: Android CCustomBuildingPipeline::DestroyPipe (CCustomBuildingRenderer::Shutdown order)
 // 0x5f2e80
-void Func_5f2e80() {
+void DestroyBuildingPipe() {
     if (gPipeBuilding) {
         _rxPipelineDestroy(gPipeBuilding);
         gPipeBuilding = 0;
@@ -648,8 +651,9 @@ RxPipeline* CreatePipeline_5f3560() {
     return 0;
 }
 
+// name: Android CCustomBuildingPipeline::CreatePipe
 // 0x5f3850
-int Func_5f3850() {
+int CreateBuildingPipe() {
     gPipeBuilding = CreatePipeline_5f3560();
     return gPipeBuilding != 0;
 }
@@ -764,7 +768,7 @@ RwBool Func_5f3fa0(void* atomic, RwResEntry* resEntry, RxD3D9AllInOneInstanceCal
 
 // 0x5f36d0
 float GetEnvMapScaleX_5f36d0(const char* material) {
-    const signed char* env = *RWPLUGINOFFSET(const signed char*, material, gPlugin_943ff8);
+    const signed char* env = *RWPLUGINOFFSET(const signed char*, material, gEnvMapPluginOffset);
     if (!env)
         return 0.0f;
     return (float)(env[0] * 0.125);
@@ -772,7 +776,7 @@ float GetEnvMapScaleX_5f36d0(const char* material) {
 
 // 0x5f3700
 float GetEnvMapScaleY_5f3700(const char* material) {
-    const signed char* env = *RWPLUGINOFFSET(const signed char*, material, gPlugin_943ff8);
+    const signed char* env = *RWPLUGINOFFSET(const signed char*, material, gEnvMapPluginOffset);
     if (!env)
         return 0.0f;
     return (float)(env[1] * 0.125);
@@ -780,7 +784,7 @@ float GetEnvMapScaleY_5f3700(const char* material) {
 
 // 0x5f3770
 float GetEnvMapTranslationX_5f3770(const char* material) {
-    const signed char* env = *RWPLUGINOFFSET(const signed char*, material, gPlugin_943ff8);
+    const signed char* env = *RWPLUGINOFFSET(const signed char*, material, gEnvMapPluginOffset);
     if (!env)
         return 0.0f;
     return (float)(env[2] * 0.125);
@@ -788,7 +792,7 @@ float GetEnvMapTranslationX_5f3770(const char* material) {
 
 // 0x5f37a0
 float GetEnvMapTranslationY_5f37a0(const char* material) {
-    const signed char* env = *RWPLUGINOFFSET(const signed char*, material, gPlugin_943ff8);
+    const signed char* env = *RWPLUGINOFFSET(const signed char*, material, gEnvMapPluginOffset);
     if (!env)
         return 0.0f;
     return (float)(env[3] * 0.125);
@@ -796,7 +800,7 @@ float GetEnvMapTranslationY_5f37a0(const char* material) {
 
 // 0x5f3820
 float GetEnvMapShininess_5f3820(const char* material) {
-    const unsigned char* env = *RWPLUGINOFFSET(const unsigned char*, material, gPlugin_943ff8);
+    const unsigned char* env = *RWPLUGINOFFSET(const unsigned char*, material, gEnvMapPluginOffset);
     if (!env)
         return 0.0f;
     return (float)(env[4] * 0.003921568859368563);
@@ -848,7 +852,7 @@ __declspec(noinline) int SupportsVehiclePipeline() {
 
 // 0x5f45c0
 float GetEnvMapScaleX_5f45c0(const char* material) {
-    const signed char* env = *RWPLUGINOFFSET(const signed char*, material, gPlugin_943ff8);
+    const signed char* env = *RWPLUGINOFFSET(const signed char*, material, gEnvMapPluginOffset);
     if (!env)
         return 0.0f;
     return (float)(env[0] * 0.125);
@@ -856,7 +860,7 @@ float GetEnvMapScaleX_5f45c0(const char* material) {
 
 // 0x5f45f0
 float GetEnvMapScaleY_5f45f0(const char* material) {
-    const signed char* env = *RWPLUGINOFFSET(const signed char*, material, gPlugin_943ff8);
+    const signed char* env = *RWPLUGINOFFSET(const signed char*, material, gEnvMapPluginOffset);
     if (!env)
         return 0.0f;
     return (float)(env[1] * 0.125);
@@ -864,7 +868,7 @@ float GetEnvMapScaleY_5f45f0(const char* material) {
 
 // 0x5f4620
 float GetEnvMapTranslationX_5f4620(const char* material) {
-    const signed char* env = *RWPLUGINOFFSET(const signed char*, material, gPlugin_943ff8);
+    const signed char* env = *RWPLUGINOFFSET(const signed char*, material, gEnvMapPluginOffset);
     if (!env)
         return 0.0f;
     return (float)(env[2] * 0.125);
@@ -872,7 +876,7 @@ float GetEnvMapTranslationX_5f4620(const char* material) {
 
 // 0x5f4650
 float GetEnvMapTranslationY_5f4650(const char* material) {
-    const signed char* env = *RWPLUGINOFFSET(const signed char*, material, gPlugin_943ff8);
+    const signed char* env = *RWPLUGINOFFSET(const signed char*, material, gEnvMapPluginOffset);
     if (!env)
         return 0.0f;
     return (float)(env[3] * 0.125);
@@ -880,7 +884,7 @@ float GetEnvMapTranslationY_5f4650(const char* material) {
 
 // 0x5f4680
 float GetEnvMapShininess_5f4680(const char* material) {
-    const unsigned char* env = *RWPLUGINOFFSET(const unsigned char*, material, gPlugin_943ff8);
+    const unsigned char* env = *RWPLUGINOFFSET(const unsigned char*, material, gEnvMapPluginOffset);
     if (!env)
         return 0.0f;
     return (float)(env[4] * 0.003921568859368563);
@@ -888,14 +892,14 @@ float GetEnvMapShininess_5f4680(const char* material) {
 
 // 0x5f4720
 void SetSpecularity_5f4720(char* material, float value) {
-    float* spec = *RWPLUGINOFFSET(float*, material, gPlugin_944000);
+    float* spec = *RWPLUGINOFFSET(float*, material, gSpecularMapPluginOffset);
     if (spec)
         *spec = value;
 }
 
 // 0x5f4740
 float GetSpecularity_5f4740(const char* material) {
-    const float* spec = *RWPLUGINOFFSET(const float*, material, gPlugin_944000);
+    const float* spec = *RWPLUGINOFFSET(const float*, material, gSpecularMapPluginOffset);
     if (!spec)
         return 0.0f;
     return *spec;
@@ -937,7 +941,7 @@ void* Func_5f4910(void* obj, RwInt32 offset, RwInt32) {
 }
 // 0x5f4930
 void* Func_5f4930(void* obj, RwInt32, RwInt32) {
-    *RWPLUGINOFFSET(CustomSpecMapPipeMaterialData*, obj, gPlugin_944000) = 0;
+    *RWPLUGINOFFSET(CustomSpecMapPipeMaterialData*, obj, gSpecularMapPluginOffset) = 0;
     return obj;
 }
 
@@ -953,7 +957,7 @@ CVector* Func_5f48f0(CVector* p0) {
 }
 
 // 0x5f49c0
-RwInt32 Func_5f49c0(const void*, RwInt32, RwInt32) { return gPlugin_944000 != -1 ? 0x1c : -1; }
+RwInt32 Func_5f49c0(const void*, RwInt32, RwInt32) { return gSpecularMapPluginOffset != -1 ? 0x1c : -1; }
 
 // The flag accessors of the three pools (env map material, env map atmosphere, spec map material), as explicit
 // instantiations (see Core/OctTree.cpp). Which triplet belongs to which pool is assumed (the bodies are identical):
@@ -1171,7 +1175,7 @@ void* EnvAtmCopy(void* dst, const void* src, RwInt32 offset, RwInt32 size) {
 // specular material plugin destructor / copy (the texture is shared, ref counted at +0x54)
 // 0x5f5370
 void* SpecMatPluginFree(void* mat, RwInt32, RwInt32) {
-    int off = gPlugin_944000;
+    int off = gSpecularMapPluginOffset;
     CustomSpecMapPipeMaterialData* e = *RWPLUGINOFFSET(CustomSpecMapPipeMaterialData*, mat, off);
     if (e) {
         if (e->Texture) {
@@ -1185,8 +1189,8 @@ void* SpecMatPluginFree(void* mat, RwInt32, RwInt32) {
 }
 // 0x5f53d0
 void* SpecMatCopy(void* dst, const void* src, RwInt32, RwInt32) {
-    CustomSpecMapPipeMaterialData* s = *RWPLUGINOFFSET(CustomSpecMapPipeMaterialData*, src, gPlugin_944000);
-    CustomSpecMapPipeMaterialData** pd = RWPLUGINOFFSET(CustomSpecMapPipeMaterialData*, dst, gPlugin_944000);
+    CustomSpecMapPipeMaterialData* s = *RWPLUGINOFFSET(CustomSpecMapPipeMaterialData*, src, gSpecularMapPluginOffset);
+    CustomSpecMapPipeMaterialData** pd = RWPLUGINOFFSET(CustomSpecMapPipeMaterialData*, dst, gSpecularMapPluginOffset);
     CustomSpecMapPipeMaterialData* d = *pd;
     if (s) {
         if (!d) {
@@ -1207,7 +1211,7 @@ void* SpecMatCopy(void* dst, const void* src, RwInt32, RwInt32) {
 // specular material read: level and texture name; an entry only for a non-zero level and a texture
 // 0x5f5420
 RwStream* ReadSpecMat(RwStream* s, RwInt32 len, void* mat, RwInt32, RwInt32) {
-    CustomSpecMapPipeMaterialData** p = RWPLUGINOFFSET(CustomSpecMapPipeMaterialData*, mat, gPlugin_944000);
+    CustomSpecMapPipeMaterialData** p = RWPLUGINOFFSET(CustomSpecMapPipeMaterialData*, mat, gSpecularMapPluginOffset);
     struct {
         float level;
         char name[24];
@@ -1260,7 +1264,7 @@ void Func_5f5490(RwResEntry* repEntry, void* atomic, unsigned char type, unsigne
     for (int n = header->numMeshes; n > 0; n--, mesh++) {
         RpMaterial* mat = mesh->material;
         unsigned mflags = *(unsigned*)&mat->surfaceProps.specular; // sic: the specular slot holds the pipeline's flag word
-        CustomEnvMapPipeMaterialData* env = *RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, mat, gPlugin_943ff8);
+        CustomEnvMapPipeMaterialData* env = *RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, mat, gEnvMapPluginOffset);
         char useEnv = (mflags & 1) && !noEnv;
         char useMoving = (mflags & 2) && !noEnv && ((geoFlags >> 7) & 1);
         char specOn;
@@ -1270,7 +1274,7 @@ void Func_5f5490(RwResEntry* repEntry, void* atomic, unsigned char type, unsigne
         else
             specOn = (mflags & 4) && !noEnv;
         if (specOn && lighting && !lightOff) {
-            CustomSpecMapPipeMaterialData* sp = *RWPLUGINOFFSET(CustomSpecMapPipeMaterialData*, mat, gPlugin_944000);
+            CustomSpecMapPipeMaterialData* sp = *RWPLUGINOFFSET(CustomSpecMapPipeMaterialData*, mat, gSpecularMapPluginOffset);
             RwD3D9SetLight(1, &gLight_c8fc10);
             RwD3D9EnableLight(1, 1);
             spec = (sp->Specularity + sp->Specularity) * k;
@@ -1409,8 +1413,9 @@ RxPipeline* CreateEnvMapPipeline() {
 }
 
 
+// name: Android CCustomCarEnvMapPipeline::CreatePipe (CCarFXRenderer::Initialise)
 // 0x5f5b90
-int Func_5f5b90() {
+int CreateCarEnvMapPipe() {
     gPipeVehicle_c8fc84 = CreateEnvMapPipeline();
     if (!gPipeVehicle_c8fc84 || !SupportsVehiclePipeline())
         return 0;
@@ -1426,7 +1431,7 @@ int Func_5f5b90() {
 // back to the default
 // 0x5f5d90
 void SetEnvMapTexture_5f5d90(RpMaterial* mat, RwTexture* tex) {
-    CustomEnvMapPipeMaterialData** slot = RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, mat, gPlugin_943ff8);
+    CustomEnvMapPipeMaterialData** slot = RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, mat, gEnvMapPluginOffset);
     CustomEnvMapPipeMaterialData* e = *slot;
     if (e == &gDefaultEnvMat_5f4) {
         e = gEnvMatPool_5f4->New();
@@ -1440,7 +1445,7 @@ void SetEnvMapTexture_5f5d90(RpMaterial* mat, RwTexture* tex) {
     if (!e)
         return;
     if (!tex) {
-        RwTexture* t = mat ? (*RWPLUGINOFFSET(RwTexture**, mat, gPluginMatFx_d266ac))[1] : 0;
+        RwTexture* t = mat ? (*RWPLUGINOFFSET(RwTexture**, mat, gMatFxMaterialPluginOffset))[1] : 0;
         e->Texture = t;
         CustomEnvMapPipeMaterialDataPool* p = gEnvMatPool_5f4;
         float coef = e->shininess * 0.003921568859368563;
@@ -1458,11 +1463,11 @@ void SetEnvMapTexture_5f5d90(RpMaterial* mat, RwTexture* tex) {
 // Plugins 0x253f2fc, 0x253f2f4, 0x253f2f6.
 // 0x5f5ff0
 int Func_5f5ff0() {
-    gPlugin_943ff8 = RpMaterialRegisterPlugin(sizeof(CustomEnvMapPipeMaterialData*), 0x253f2fc, Func_5f4780, EnvMatPluginFree, EnvMatCopy);
-    if (gPlugin_943ff8 < 0)
+    gEnvMapPluginOffset = RpMaterialRegisterPlugin(sizeof(CustomEnvMapPipeMaterialData*), 0x253f2fc, Func_5f4780, EnvMatPluginFree, EnvMatCopy);
+    if (gEnvMapPluginOffset < 0)
         return 0;
     if (RpMaterialRegisterPluginStream(0x253f2fc, ReadEnvMat, WriteEnvMapMaterial, Func_5f48e0) < 0) {
-        gPlugin_943ff8 = -1;
+        gEnvMapPluginOffset = -1;
         return 0;
     }
     gDefaultEnvMat_5f4.dword[0] = 0x08080808;
@@ -1472,11 +1477,11 @@ int Func_5f5ff0() {
     gPlugin_943ffc = RpAtomicRegisterPlugin(sizeof(CustomEnvMapPipeAtomicData*), 0x253f2f4, Func_5f4910, EnvAtmPluginFree, EnvAtmCopy);
     if (gPlugin_943ffc < 0)
         return 0;
-    gPlugin_944000 = RpMaterialRegisterPlugin(sizeof(CustomSpecMapPipeMaterialData*), 0x253f2f6, Func_5f4930, SpecMatPluginFree, SpecMatCopy);
-    if (gPlugin_944000 < 0)
+    gSpecularMapPluginOffset = RpMaterialRegisterPlugin(sizeof(CustomSpecMapPipeMaterialData*), 0x253f2f6, Func_5f4930, SpecMatPluginFree, SpecMatCopy);
+    if (gSpecularMapPluginOffset < 0)
         return 0;
     if (RpMaterialRegisterPluginStream(0x253f2f6, ReadSpecMat, Func_5f4950, Func_5f49c0) < 0) {
-        gPlugin_944000 = -1;
+        gSpecularMapPluginOffset = -1;
         return 0;
     }
     return 1;
@@ -1493,7 +1498,7 @@ RpMaterial* SetupVehicleMaterialCB_5f60f0(RpMaterial* mat, void*) {
     *(unsigned*)&mat->surfaceProps.specular = 0; // sic: the specular slot holds the pipeline's flag word
     if (RpMatFXMaterialGetEffects(mat) == 2)
         SetEnvMapTexture_5f5d90(mat, 0);
-    CustomEnvMapPipeMaterialData* e = *RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, mat, gPlugin_943ff8);
+    CustomEnvMapPipeMaterialData* e = *RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, mat, gEnvMapPluginOffset);
     unsigned f = 0;
     if (e) {
         float a = EnvCoef_5f60(e);
@@ -1502,7 +1507,7 @@ RpMaterial* SetupVehicleMaterialCB_5f60f0(RpMaterial* mat, void*) {
             f = (t->name[0] == 'x') + 1;
         }
     }
-    CustomSpecMapPipeMaterialData* s = *RWPLUGINOFFSET(CustomSpecMapPipeMaterialData*, mat, gPlugin_944000);
+    CustomSpecMapPipeMaterialData* s = *RWPLUGINOFFSET(CustomSpecMapPipeMaterialData*, mat, gSpecularMapPluginOffset);
     if (s) {
         float v = SpecCoef_5f60(s);
         if (v != 0.0f && s && s->Texture)
@@ -1652,8 +1657,9 @@ void Func_5f6690(CVector* out, CVector* a, CVector* b, CVector* c, float u, floa
     out->z = a->z * w + b->z * u + c->z * v;
 }
 
+// name: Android CGrassRenderer::Shutdown (empty; CGame::Shutdown order)
 // 0x5f6750
-void Func_5f6750() {}
+void ShutdownGrassRenderer() {}
 
 // 0x5f6760
 void Func_5f6760(short a0) { g_944068 = a0; }
@@ -1885,8 +1891,8 @@ void Func_5f72d0(CPlantLocTri** from, CPlantLocTri** to, CPlantLocTri* r); // 0x
 // calls by address (placeholder names; the comments give the RW API the arguments fit).
 void* GetFirstAtomic(void* clump);                                                       // 0x761690
 void MakeSpaceFor(unsigned size);                                                        // 0x40f2e0: make streaming space
-void Func_407e80();                                                                      // 0x407e80
-void Func_407e90();                                                                      // 0x407e90
+void ImGonnaUseStreamingMemory();                                                                      // 0x407e80
+void IHaveUsedStreamingMemory();                                                                      // 0x407e90
 void PushCurrentTxd();                                                                   // 0x765cd0
 void PopCurrentTxd();                                                                    // 0x765ce0
 int FindTxdSlot(const char* name);                                                       // 0x765ea0
@@ -1940,7 +1946,7 @@ void Func_5f7860() {
             for (int k = 0; k < 3; k++) {
                 CPlantSurfPropPlantData* def = &s->m_e[k];
                 float r = e->m_radius;
-                if (!gCamera.IsSphereVisibleM((CVector*)&e->field_0[9], r, &gCamera.field_a4c) && !(gCamera.m_bMirrorActive && gCamera.IsSphereVisibleM((CVector*)&e->field_0[9], r, &gCamera.field_a94)))
+                if (!gCamera.IsSphereVisibleM((CVector*)&e->field_0[9], r, &gCamera.m_matInverse) && !(gCamera.m_bMirrorActive && gCamera.IsSphereVisibleM((CVector*)&e->field_0[9], r, &gCamera.m_matMirrorInverse)))
                     continue;
                 if (def->field_0 == 0xffff)
                     continue;
@@ -2022,7 +2028,7 @@ void Func_5f7d40(CPlantColEntEntry* r, CVector* cam, int a2, int first, int last
     r->m_entity->GetColModel();
     for (int i = first; i <= last; i++) {
         CPlantLocTri* t = r->m_tris[i];
-        if (t && (t->m_flags & 2) && !(t->m_flags & 4) && g_c44d20.Func_5bb3e0(t))
+        if (t && (t->m_flags & 2) && !(t->m_flags & 4) && gProcObjMan.Func_5bb3e0(t))
             t->m_flags |= 4;
         if ((a2 != 0xfafafafa && a2 != (i & 7)) || !r->m_tris[i])
             continue;
@@ -2127,7 +2133,7 @@ void ClearScanCodes();           // 0x57c660
 // 0x5f83d0
 bool Func_5f83d0(CVector* cam, char unloadAll) {
     if (unloadAll) {
-        for (CPlantColEntEntry* r = g_c908ec_5f; r;) {
+        for (CPlantColEntEntry* r = gCloseColEntListHead; r;) {
             CPlantColEntEntry* next = r->m_next;
             if (!r->m_entity)
                 r->ReleaseEntry();
@@ -2135,14 +2141,14 @@ bool Func_5f83d0(CVector* cam, char unloadAll) {
         }
         return true;
     }
-    for (CPlantColEntEntry* r = g_c908ec_5f; r;) {
+    for (CPlantColEntEntry* r = gCloseColEntListHead; r;) {
         CPlantColEntEntry* next = r->m_next;
         if (!r->m_entity || Func_5f7be0(r->m_entity, cam) > 115600.0 ||
             (r->m_entity->m_areaCode != gCurrArea && r->m_entity->m_areaCode != 13))
             r->ReleaseEntry();
         r = next;
     }
-    if (!g_c908e8_5f)
+    if (!gUnusedColEntListHead)
         return true;
     float x = cam->x, y = cam->y;
     int x0 = (int)floor((float)((x - 340.0) / 50.0 + 60.0));
@@ -2186,16 +2192,16 @@ bool Func_5f83d0(CVector* cam, char unloadAll) {
                 if (mi->GetModelType() != 1 || !(mi->m_nFlags & 0x200))
                     continue;
                 CPlantColEntEntry* r;
-                for (r = g_c908ec_5f; r; r = r->m_next)
+                for (r = gCloseColEntListHead; r; r = r->m_next)
                     if (r->m_entity == e)
                         break;
                 if (r)
                     continue;
                 if (Func_5f7be0(e, cam) <= 115600.0) {
-                    if (!g_c908e8_5f)
+                    if (!gUnusedColEntListHead)
                         return false;
-                    g_c908e8_5f->AddEntry(e);
-                    if (!g_c908e8_5f)
+                    gUnusedColEntListHead->AddEntry(e);
+                    if (!gUnusedColEntListHead)
                         return false;
                 }
             }
@@ -2207,13 +2213,15 @@ bool Func_5f83d0(CVector* cam, char unloadAll) {
 void TransformPoints(CVector* out, int n, CMatrix* m, CVector* in); // 0x55fb20 n points through m
 bool TestSphereBox(const float* s, const float* b); // 0x4109f0 (the sphere's centre and radius, the box's min and max)
 void Func_5f7d40(CPlantColEntEntry* r, CVector* cam, int a2, int first, int last); // 0x5f7d40
-void Func_5f86e0(CPlantColEntEntry* r, CVector* cam, int a2, int first, int last); // 0x5f86e0
+void PlantMgrScanTriangles(CPlantColEntEntry* r, CVector* cam, int a2, int first, int last); // 0x5f86e0
 // takes triangle records for first..last (frame slot a2, or all for 0xfafafafa) that have none, when a
 // corner, the centre or an edge midpoint is within 100 of cam and the surface grows plants or objects
 // 0x5f86e0
-void Func_5f86e0(CPlantColEntEntry* r, CVector* cam, int a2, int first, int last) {
+void PlantMgrScanTriangles(CPlantColEntEntry* r, CVector* cam, int a2, int first, int last) {
+    const float rangeSq = 100.0f * 100.0f;
     CEntity* e = r->m_entity;
-    CColData* data = e->GetColModel()->m_pColData;
+    CColModel* model = e->GetColModel();
+    CColData* data = model->m_pColData;
     if (!data)
         return;
     for (int i = first; i <= last; i++) {
@@ -2230,50 +2238,36 @@ void Func_5f86e0(CPlantColEntEntry* r, CVector* cam, int a2, int first, int last
         }
         CVector v[3];
         TransformPoints(v, 3, e->m_matrix, in);
-        CVector c;
-        c.x = (v[2].x + v[0].x + v[1].x) * 0.333333;
-        c.y = (v[2].y + v[0].y + v[1].y) * 0.333333;
-        c.z = (v[2].z + v[0].z + v[1].z) * 0.333333;
-        CVector d0, d1, d2, dc;
-        d0.x = cam->x - v[0].x;
-        d0.y = cam->y - v[0].y;
-        d0.z = cam->z - v[0].z;
-        d1.x = cam->x - v[1].x;
-        d1.y = cam->y - v[1].y;
-        d1.z = cam->z - v[1].z;
-        d2.x = cam->x - v[2].x;
-        d2.y = cam->y - v[2].y;
-        d2.z = cam->z - v[2].z;
-        dc.x = cam->x - c.x;
-        dc.y = cam->y - c.y;
-        dc.z = cam->z - c.z;
-        CVector m01, m12, m20;
-        m01.x = (d0.x + d1.x) * 0.5f;
-        m01.y = (d0.y + d1.y) * 0.5f;
-        m01.z = (d0.z + d1.z) * 0.5f;
-        m12.x = (d2.x + d1.x) * 0.5f;
-        m12.y = (d2.y + d1.y) * 0.5f;
-        m12.z = (d2.z + d1.z) * 0.5f;
-        m20.x = (d2.x + d0.x) * 0.5f;
-        m20.y = (d2.y + d0.y) * 0.5f;
-        m20.z = (d2.z + d0.z) * 0.5f;
-        if (!(DistSqr_5f7(&d0, 0, 0, 0) < 10000.0f || DistSqr_5f7(&d1, 0, 0, 0) < 10000.0f ||
-              DistSqr_5f7(&d2, 0, 0, 0) < 10000.0f || DistSqr_5f7(&dc, 0, 0, 0) < 10000.0f ||
-              DistSqr_5f7(&m01, 0, 0, 0) < 10000.0f || DistSqr_5f7(&m12, 0, 0, 0) < 10000.0f ||
-              DistSqr_5f7(&m20, 0, 0, 0) < 10000.0f))
+        CVector c = (v[0] + v[1] + v[2]) * (1.0f / 3.0f);
+        CVector d0 = *cam - v[0];
+        CVector d1 = *cam - v[1];
+        CVector d2 = *cam - v[2];
+        CVector dc = *cam - c;
+        CVector m01 = (d0 + d1) * 0.5f;
+        CVector m12 = (d1 + d2) * 0.5f;
+        // The separate Sum preserves the original x87 load order for the last midpoint.
+        CVector sum;
+        sum.Sum(d2, d0);
+        CVector m20 = sum * 0.5f;
+        if (!(DotProduct(d0, d0) < rangeSq ||
+              DotProduct(d1, d1) < rangeSq ||
+              DotProduct(d2, d2) < rangeSq ||
+              DotProduct(dc, dc) < rangeSq ||
+              DotProduct(m01, m01) < rangeSq ||
+              DotProduct(m12, m12) < rangeSq ||
+              DotProduct(m20, m20) < rangeSq))
             continue;
-        unsigned char surface = tri->m_nMaterial;
-        unsigned char plants = gSurfaceInfos.CreatesPlants(surface);
-        unsigned char objects = gSurfaceInfos.CreatesObjects(surface);
-        CPlantLocTri* t = gPlantFree54_c908d4;
+        unsigned char plants = gSurfaceInfos.CreatesPlants(tri->m_nMaterial);
+        unsigned char objects = gSurfaceInfos.CreatesObjects(tri->m_nMaterial);
         if (!plants && !objects)
             continue;
-        if (!t->Func_5f80e0(&v[0], &v[1], &v[2], surface, tri->m_nLighting, plants, objects))
+        CPlantLocTri* t = gPlantFree54_c908d4;
+        if (!t->Func_5f80e0(&v[0], &v[1], &v[2], tri->m_nMaterial, tri->m_nLighting, plants, objects))
             continue;
         r->m_tris[i] = t;
         if (!(t->m_flags & 2))
             continue;
-        if (g_c44d20.Func_5bb3e0(t))
+        if (gProcObjMan.Func_5bb3e0(t))
             t->m_flags |= 4;
         else if (!(t->m_flags & 1)) {
             t->Func_5f7440();
@@ -2285,15 +2279,15 @@ void Func_5f86e0(CPlantColEntEntry* r, CVector* cam, int a2, int first, int last
 // per entity record: all its col triangles, or for col models with bounding boxes of triangle ranges
 // (flag 2 of +7) only the ranges whose box is within 100 of cam
 // 0x5f8d20
-bool Func_5f8d20(CVector* cam, int a2) {
-    for (CPlantColEntEntry* r = g_c908ec_5f; r; r = r->m_next) {
+bool PlantMgrScanEntities(CVector* cam, int a2) {
+    for (CPlantColEntEntry* r = gCloseColEntListHead; r; r = r->m_next) {
         CEntity* e = r->m_entity;
         CColData* data = e->GetColModel()->m_pColData;
         if (!data || (short)data->m_nNumTriangles != r->m_numTris)
             continue;
         int last = r->m_numTris - 1;
         Func_5f7d40(r, cam, a2, 0, last);
-        if (data->field_7 & 2) {
+        if (data->m_flags & 2) {
             int n = data->GetFaceGroupCountUnchecked();
             for (int k = 0; k < n; k++) {
                 CColFaceGroup* grp = data->GetFaceGroup(k);
@@ -2311,10 +2305,10 @@ bool Func_5f8d20(CVector* cam, int a2) {
                 CSphere s;
                 s.Set(100.0f, *cam);
                 if (TestSphereBox(&s.m_center.x, &box.min.x))
-                    Func_5f86e0(r, cam, a2, grp->m_nFirstTriangle, grp->m_nLastTriangle);
+                    PlantMgrScanTriangles(r, cam, a2, grp->m_nFirstTriangle, grp->m_nLastTriangle);
             }
         } else {
-            Func_5f86e0(r, cam, a2, 0, last);
+            PlantMgrScanTriangles(r, cam, a2, 0, last);
         }
     }
     return true;
@@ -2335,13 +2329,13 @@ bool Func_5f8ea0(CVector* cam) {
     t = Func_5f70c0();
     Func_5f67c0(t);
     Func_5f83d0(cam, 0);
-    Func_5f8d20(cam, 0xfafafafa);
+    PlantMgrScanEntities(cam, 0xfafafafa);
     return true;
 }
 
 // the plant manager update: entity records every 32nd frame, the triangles of one frame slot in 8
 // 0x5f8f00
-bool Func_5f8f00(CVector* cam) {
+bool UpdatePlantMgr(CVector* cam) {
     volatile float t; // round-trips through a frame slot as the original does
     Func_5f6760(++gPlantFrame_c908d0);
     Func_5f6770(cam);
@@ -2351,14 +2345,14 @@ bool Func_5f8f00(CVector* cam) {
     if ((++g_c960c1 & 0x1f) == 0) {
         Func_5f83d0(cam, 0);
     } else {
-        for (CPlantColEntEntry* r = g_c908ec_5f; r;) {
+        for (CPlantColEntEntry* r = gCloseColEntListHead; r;) {
             CPlantColEntEntry* next = r->m_next;
             if (!r->m_entity)
                 r->ReleaseEntry();
             r = next;
         }
     }
-    Func_5f8d20(cam, g_c960c0++ & 7);
+    PlantMgrScanEntities(cam, g_c960c0++ & 7);
     return true;
 }
 
@@ -2559,8 +2553,8 @@ bool Func_5f9750() {
         r->m_prev = i == 0 ? 0 : &gPlantLocTris[i - 1];
         r->m_next = i == 255 ? 0 : &gPlantLocTris[i + 1];
     }
-    g_c908ec_5f = 0;
-    g_c908e8_5f = gPlantColEntries;
+    gCloseColEntListHead = 0;
+    gUnusedColEntListHead = gPlantColEntries;
     for (int i = 0; i < 40; i++) {
         CPlantColEntEntry* r = &gPlantColEntries[i];
         r->m_entity = 0;
@@ -2578,7 +2572,7 @@ bool Func_5f9900() {
     if (!Func_5f9750())
         return false;
     MakeSpaceFor(0x8800);
-    Func_407e80();
+    ImGonnaUseStreamingMemory();
     PushCurrentTxd();
     int slot = FindTxdSlot("grass_pc");
     if (slot == -1)
@@ -2591,56 +2585,56 @@ bool Func_5f9900() {
     t = RwTextureRead("txgrass0_0", 0);
     ((char*)t)[0x50] = 2;
     ((char*)t)[0x51] = 0x11;
-    gGrassTex_c908f0[0] = t;
+    gPlantTextureTab[0] = t;
     t = RwTextureRead("txgrass0_1", 0);
     ((char*)t)[0x50] = 2;
     ((char*)t)[0x51] = 0x11;
-    gGrassTex_c908f0[1] = t;
+    gPlantTextureTab[1] = t;
     t = RwTextureRead("txgrass0_2", 0);
     ((char*)t)[0x50] = 2;
     ((char*)t)[0x51] = 0x11;
-    gGrassTex_c908f0[2] = t;
+    gPlantTextureTab[2] = t;
     t = RwTextureRead("txgrass0_3", 0);
     ((char*)t)[0x50] = 2;
     ((char*)t)[0x51] = 0x11;
-    gGrassTex_c908f0[3] = t;
+    gPlantTextureTab[3] = t;
     t = RwTextureRead("txgrass1_0", 0);
     ((char*)t)[0x50] = 2;
     ((char*)t)[0x51] = 0x11;
-    gGrassTex_c908f0[4] = t;
+    gPlantTextureTab[4] = t;
     t = RwTextureRead("txgrass1_1", 0);
     ((char*)t)[0x50] = 2;
     ((char*)t)[0x51] = 0x11;
-    gGrassTex_c908f0[5] = t;
+    gPlantTextureTab[5] = t;
     t = RwTextureRead("txgrass1_2", 0);
     ((char*)t)[0x50] = 2;
     ((char*)t)[0x51] = 0x11;
-    gGrassTex_c908f0[6] = t;
+    gPlantTextureTab[6] = t;
     t = RwTextureRead("txgrass1_3", 0);
     ((char*)t)[0x50] = 2;
     ((char*)t)[0x51] = 0x11;
-    gGrassTex_c908f0[7] = t;
+    gPlantTextureTab[7] = t;
     t = RwTextureRead("gras07Si", 0);
     ((char*)t)[0x50] = 2;
     ((char*)t)[0x51] = 0x11;
     gGrassShadowTex_c960c4 = t;
     PopCurrentTxd();
-    Func_407e90();
-    gGrassTexSets_c90930[0] = &gGrassTex_c908f0[0];
-    gGrassTexSets_c90930[1] = &gGrassTex_c908f0[4];
-    gGrassTexSets_c90930[2] = &gGrassTex_c908f0[0];
-    gGrassTexSets_c90930[3] = &gGrassTex_c908f0[4];
+    IHaveUsedStreamingMemory();
+    gGrassTexSets_c90930[0] = &gPlantTextureTab[0];
+    gGrassTexSets_c90930[1] = &gPlantTextureTab[4];
+    gGrassTexSets_c90930[2] = &gPlantTextureTab[0];
+    gGrassTexSets_c90930[3] = &gPlantTextureTab[4];
     const char* names0[4] = {"grass0_1.dff", "grass0_2.dff", "grass0_3.dff", "grass0_4.dff"};
-    if (!Func_5f91b0(gGrassAtomics0_c90940, names0))
+    if (!Func_5f91b0(gPlantModelsTab0, names0))
         return false;
     const char* names1[4] = {"grass1_1.dff", "grass1_2.dff", "grass1_3.dff", "grass1_4.dff"};
     if (!Func_5f91b0(gGrassAtomics1_c90950, names1))
         return false;
-    gGrassAtomicSets_c90980[0] = gGrassAtomics0_c90940;
+    gGrassAtomicSets_c90980[0] = gPlantModelsTab0;
     gGrassAtomicSets_c90980[1] = gGrassAtomics1_c90950;
-    gGrassAtomicSets_c90980[2] = gGrassAtomics0_c90940;
+    gGrassAtomicSets_c90980[2] = gPlantModelsTab0;
     gGrassAtomicSets_c90980[3] = gGrassAtomics1_c90950;
-    Func_5f6890(0, gGrassAtomics0_c90940);
+    Func_5f6890(0, gPlantModelsTab0);
     Func_5f6890(1, gGrassAtomicSets_c90980[0]);
     Func_5f6890(2, gGrassAtomicSets_c90980[0]);
     Func_5f6890(3, gGrassAtomicSets_c90980[0]);
@@ -2648,15 +2642,16 @@ bool Func_5f9900() {
     return true;
 }
 
+// name: Android CGrassRenderer::Initialise (InitialiseEssentialsAfterRW order)
 // 0x5f9690
-bool Func_5f9690() { return true; }
+bool InitialiseGrassRenderer() { return true; }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_943fe0 = 0.0004f; // 0x943fe0
-// 0x89b8c0 target: ??__Eg_c8fb34@@YAXXZ
-float g_c8fb34 = g_943fe0 * 10.0; // 0xc8fb34
+float gAccelConstCustomPipelines = 0.0004f; // 0x943fe0
+// 0x89b8c0 target: ??__EgAccelConstX10CustomPipelines@@YAXXZ
+float gAccelConstX10CustomPipelines = gAccelConstCustomPipelines * 10.0; // 0xc8fb34
 float g_944078 = 0.0004f; // 0x944078
 // 0x89b8e0 target: ??__Eg_c8fd24@@YAXXZ
 float g_c8fd24 = g_944078 * 10.0; // 0xc8fd24
@@ -2691,7 +2686,7 @@ CPlantColEntEntry::~CPlantColEntEntry() {}
 
 // 0x5f29f0
 RwTexture* Func_5f29f0(RpMaterial* param_1) {
-    CustomEnvMapPipeMaterialData* p = *RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, param_1, gPlugin_943ff8);
+    CustomEnvMapPipeMaterialData* p = *RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, param_1, gEnvMapPluginOffset);
     if (p == 0) {
         return 0;
     }
@@ -2700,7 +2695,7 @@ RwTexture* Func_5f29f0(RpMaterial* param_1) {
 
 // 0x5f3670
 RwTexture* Func_5f3670(RpMaterial* param_1) {
-    CustomEnvMapPipeMaterialData* p = *RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, param_1, gPlugin_943ff8);
+    CustomEnvMapPipeMaterialData* p = *RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, param_1, gEnvMapPluginOffset);
     if (p == 0) {
         return 0;
     }
@@ -2709,7 +2704,7 @@ RwTexture* Func_5f3670(RpMaterial* param_1) {
 
 // 0x5f45a0
 RwTexture* Func_5f45a0(RpMaterial* param_1) {
-    CustomEnvMapPipeMaterialData* p = *RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, param_1, gPlugin_943ff8);
+    CustomEnvMapPipeMaterialData* p = *RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, param_1, gEnvMapPluginOffset);
     if (p == 0) {
         return 0;
     }
@@ -2718,7 +2713,7 @@ RwTexture* Func_5f45a0(RpMaterial* param_1) {
 
 // 0x5f4700
 RwTexture* Func_5f4700(RpMaterial* param_1) {
-    CustomSpecMapPipeMaterialData* p = *RWPLUGINOFFSET(CustomSpecMapPipeMaterialData*, param_1, gPlugin_944000);
+    CustomSpecMapPipeMaterialData* p = *RWPLUGINOFFSET(CustomSpecMapPipeMaterialData*, param_1, gSpecularMapPluginOffset);
     if (p == 0) {
         return 0;
     }
@@ -2761,7 +2756,7 @@ CustomEnvMapPipeAtomicData* Func_5f5290(RpAtomic* param_1) {
 
 // 0x5f46b0
 void SetSpecularMapTexture(RpMaterial* param_1, RwTexture* param_2) {
-    CustomSpecMapPipeMaterialData* s = *RWPLUGINOFFSET(CustomSpecMapPipeMaterialData*, param_1, gPlugin_944000);
+    CustomSpecMapPipeMaterialData* s = *RWPLUGINOFFSET(CustomSpecMapPipeMaterialData*, param_1, gSpecularMapPluginOffset);
     if (s != 0) {
         if (param_2 != 0) {
             if (s->Texture != 0) {
@@ -2800,7 +2795,7 @@ RwStream* Func_5f4950(RwStream* param_1, RwInt32 param_2, const void* param_3, R
         float f;
         unsigned int b[6];
     } s;
-    CustomSpecMapPipeMaterialData* puVar1 = *RWPLUGINOFFSET(CustomSpecMapPipeMaterialData*, param_3, gPlugin_944000);
+    CustomSpecMapPipeMaterialData* puVar1 = *RWPLUGINOFFSET(CustomSpecMapPipeMaterialData*, param_3, gSpecularMapPluginOffset);
     s.f = 0.0f;
     s.b[0] = 0;
     s.b[1] = 0;
@@ -2822,11 +2817,11 @@ CustomEnvMapPipeMaterialData* DuplicateEnvMat(CustomEnvMapPipeMaterialData** slo
 
 // 0x5f29a0
 void SetEnvMapTexture_5f29a0(RpMaterial* param_1, RwTexture* param_2) {
-    CustomEnvMapPipeMaterialData* e = DuplicateEnvMat(RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, param_1, gPlugin_943ff8));
+    CustomEnvMapPipeMaterialData* e = DuplicateEnvMat(RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, param_1, gEnvMapPluginOffset));
     if (e) {
         RwTexture* o = param_2; // the RwTexture
         if (!o && param_1) {
-            RwTexture** matfx = *RWPLUGINOFFSET(RwTexture**, param_1, gPluginMatFx_d266ac);
+            RwTexture** matfx = *RWPLUGINOFFSET(RwTexture**, param_1, gMatFxMaterialPluginOffset);
             o = matfx[1];
         }
         e->Texture = o;
@@ -2839,10 +2834,10 @@ void SetEnvMapTexture_5f29a0(RpMaterial* param_1, RwTexture* param_2) {
 
 // 0x5f3620
 void SetEnvMapTexture_5f3620(RpMaterial* param_1, RwTexture* param_2) {
-    CustomEnvMapPipeMaterialData* dst = DuplicateEnvMat(RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, param_1, gPlugin_943ff8));
+    CustomEnvMapPipeMaterialData* dst = DuplicateEnvMat(RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, param_1, gEnvMapPluginOffset));
     if (dst) {
         if (param_2 == 0 && param_1 != 0) {
-            RwTexture** matfx = *RWPLUGINOFFSET(RwTexture**, param_1, gPluginMatFx_d266ac);
+            RwTexture** matfx = *RWPLUGINOFFSET(RwTexture**, param_1, gMatFxMaterialPluginOffset);
             param_2 = matfx[1];
         }
         dst->Texture = param_2;
@@ -2855,18 +2850,19 @@ void SetEnvMapTexture_5f3620(RpMaterial* param_1, RwTexture* param_2) {
 
 void Func_5f5ca0();                       // 0x5f5ca0
 
+// name: Android CCarFXRenderer::Shutdown (same body)
 // 0x5f1850
-void Func_5f1850() {
+void ShutdownCarFXRenderer() {
     RwTexture** piVar1;
 
-    piVar1 = gDirtTextures_c8fb38;
+    piVar1 = gDirtTextures;
     do {
         if (*piVar1 != 0) {
             RwTextureDestroy(*piVar1);
             *piVar1 = 0;
         }
         piVar1 = piVar1 + 1;
-    } while ((intptr_t)piVar1 < (intptr_t)(gDirtTextures_c8fb38 + 16)); // retail uses JL
+    } while ((intptr_t)piVar1 < (intptr_t)(gDirtTextures + 16)); // retail uses JL
     Func_5f5ca0();
     return;
 }
@@ -2892,7 +2888,7 @@ CustomEnvMapPipeMaterialData* DuplicateEnvMat(CustomEnvMapPipeMaterialData** slo
 // 0x5f2ab0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void Func_5f2ab0(RpMaterial* param_1, float a, float b) {
-    CustomEnvMapPipeMaterialData* p = DuplicateEnvMat(RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, param_1, gPlugin_943ff8));
+    CustomEnvMapPipeMaterialData* p = DuplicateEnvMat(RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, param_1, gEnvMapPluginOffset));
     if (p) {
         int x = (int)(a * 8.0);
         p->transScaleX = x;
@@ -2903,7 +2899,7 @@ void Func_5f2ab0(RpMaterial* param_1, float a, float b) {
 
 // 0x5f3730
 void Func_5f3730(RpMaterial* mat, float a, float b) {
-    CustomEnvMapPipeMaterialDataBits* p = (CustomEnvMapPipeMaterialDataBits*)DuplicateEnvMat(RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, mat, gPlugin_943ff8));
+    CustomEnvMapPipeMaterialDataBits* p = (CustomEnvMapPipeMaterialDataBits*)DuplicateEnvMat(RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, mat, gEnvMapPluginOffset));
     if (p) {
         p->transScaleX = (int)(a * 8.0);
         p->transScaleY = (int)(8.0 * b);
@@ -2938,7 +2934,7 @@ RpMaterial* Func_5f1ac0(RpMaterial* material, void* dirtLevel) {
     if (material->texture != 0) {
         int cmp = gRwEngineInstance->stringFuncs.vecStrcmp(material->texture->name, "vehiclegrunge256");
         if (cmp == 0) {
-            RpMaterialSetTexture(material, gDirtTextures_c8fb38[(intptr_t)dirtLevel]);
+            RpMaterialSetTexture(material, gDirtTextures[(intptr_t)dirtLevel]);
         }
     }
     return material;
@@ -3110,7 +3106,7 @@ void Func_5f2190(RpAtomic* atomic) {
 __declspec(noinline) CustomEnvMapPipeMaterialData* DuplicateEnvMat(CustomEnvMapPipeMaterialData** slot);
 // 0x5f2a10
 void Func_5f2a10(char* material, float scaleX, float scaleY) {
-    CustomEnvMapPipeMaterialData* env = DuplicateEnvMat(RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, material, gPlugin_943ff8));
+    CustomEnvMapPipeMaterialData* env = DuplicateEnvMat(RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, material, gEnvMapPluginOffset));
     if (env != 0) {
         env->scaleX = (signed char)(int)(scaleX * 8.0f);
         env->scaleY = (signed char)(int)(scaleY * 8.0f);
@@ -3119,7 +3115,7 @@ void Func_5f2a10(char* material, float scaleX, float scaleY) {
 
 // 0x5f2b50
 void Func_5f2b50(char* material, float shininess) {
-    CustomEnvMapPipeMaterialData* env = DuplicateEnvMat(RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, material, gPlugin_943ff8));
+    CustomEnvMapPipeMaterialData* env = DuplicateEnvMat(RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, material, gEnvMapPluginOffset));
     if (env != 0) {
         env->shininess = (unsigned char)(int)(shininess * 255.0f);
     }
@@ -3295,7 +3291,7 @@ void Func_5f3290(RwResEntry* repEntry, void* object, unsigned char type, unsigne
     _rwD3D9SetVertexDeclaration(header->vertexDeclaration);
     for (int n = header->numMeshes; n > 0; n--, mesh++) {
         RpMaterial* mat = mesh->material;
-        CustomEnvMapPipeMaterialData* env = *RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, mat, gPlugin_943ff8);
+        CustomEnvMapPipeMaterialData* env = *RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, mat, gEnvMapPluginOffset);
         unsigned char mflags = *(unsigned char*)&mat->surfaceProps.specular; // sic: the specular slot holds the pipeline's flag word
         RwD3D9SetTextureStageState(1, 1, 1);
         RwD3D9SetTextureStageState(2, 1, 1);
@@ -3340,7 +3336,7 @@ void Func_5f3290(RwResEntry* repEntry, void* object, unsigned char type, unsigne
 __declspec(noinline) CustomEnvMapPipeMaterialData* DuplicateEnvMat(CustomEnvMapPipeMaterialData** slot);
 // 0x5f3690
 void Func_5f3690(char* material, float scaleX, float scaleY) {
-    CustomEnvMapPipeMaterialData* env = DuplicateEnvMat(RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, material, gPlugin_943ff8));
+    CustomEnvMapPipeMaterialData* env = DuplicateEnvMat(RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, material, gEnvMapPluginOffset));
     if (env != 0) {
         env->scaleX = (signed char)(int)(scaleX * 8.0f);
         env->scaleY = (signed char)(int)(scaleY * 8.0f);
@@ -3349,7 +3345,7 @@ void Func_5f3690(char* material, float scaleX, float scaleY) {
 
 // 0x5f37d0
 void Func_5f37d0(char* material, float shininess) {
-    CustomEnvMapPipeMaterialData* env = DuplicateEnvMat(RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, material, gPlugin_943ff8));
+    CustomEnvMapPipeMaterialData* env = DuplicateEnvMat(RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, material, gEnvMapPluginOffset));
     if (env != 0) {
         env->shininess = (unsigned char)(int)(shininess * 255.0f);
     }
@@ -3546,7 +3542,7 @@ void Func_5f5ca0() {
 
 // 0x5f5e70
 void Func_5f5e70(char* material, float scaleX, float scaleY) {
-    CustomEnvMapPipeMaterialData** slot = RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, material, gPlugin_943ff8);
+    CustomEnvMapPipeMaterialData** slot = RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, material, gEnvMapPluginOffset);
     CustomEnvMapPipeMaterialData* env = *slot;
     if (env == &gDefaultEnvMat_5f4) {
         CustomEnvMapPipeMaterialData* p = gEnvMatPool_5f4->New();
@@ -3566,7 +3562,7 @@ void Func_5f5e70(char* material, float scaleX, float scaleY) {
 
 // 0x5f5ee0
 void Func_5f5ee0(char* material, float transX, float transY) {
-    CustomEnvMapPipeMaterialData** slot = RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, material, gPlugin_943ff8);
+    CustomEnvMapPipeMaterialData** slot = RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, material, gEnvMapPluginOffset);
     CustomEnvMapPipeMaterialData* env = *slot;
     if (env == &gDefaultEnvMat_5f4) {
         CustomEnvMapPipeMaterialData* p = gEnvMatPool_5f4->New();
@@ -3586,7 +3582,7 @@ void Func_5f5ee0(char* material, float transX, float transY) {
 
 // 0x5f5f50
 void Func_5f5f50(char* material, float shininess) {
-    CustomEnvMapPipeMaterialData** slot = RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, material, gPlugin_943ff8);
+    CustomEnvMapPipeMaterialData** slot = RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, material, gEnvMapPluginOffset);
     CustomEnvMapPipeMaterialData* env = *slot;
     if (env == &gDefaultEnvMat_5f4) {
         CustomEnvMapPipeMaterialData* p = gEnvMatPool_5f4->New();
@@ -3614,9 +3610,10 @@ void SetAtomicMaterialColorAndTexture(RpAtomic* atomic, RwRGBA color, RwTexture*
 
 void RemoveTxdSlot(int);      // 0x766310
 
+// name: Android CPlantMgr::Shutdown (same body)
 // 0x5f76c0
-void Func_5f76c0() {
-    CPlantColEntEntry* node = g_c908ec_5f;
+void ShutdownPlantMgr() {
+    CPlantColEntEntry* node = gCloseColEntListHead;
     while (node != 0) {
         CPlantColEntEntry* next = node->m_next;
         node->ReleaseEntry();
@@ -3624,23 +3621,23 @@ void Func_5f76c0() {
     }
     for (int i = 0; i < 4; i++) {
         for (int j = 0; j < 4; j++) {
-            RpAtomic* atomic = (RpAtomic*)gGrassAtomics0_c90940[j * 4 + i];
+            RpAtomic* atomic = (RpAtomic*)gPlantModelsTab0[j * 4 + i];
             if (atomic != 0) {
                 RwFrame* frame = atomic->parent;
                 if (frame != 0) {
                     RpAtomicSetFrame(atomic, 0);
                     RwFrameDestroy(frame);
                 }
-                RpAtomicDestroy((RpAtomic*)gGrassAtomics0_c90940[j * 4 + i]);
-                gGrassAtomics0_c90940[j * 4 + i] = 0;
+                RpAtomicDestroy((RpAtomic*)gPlantModelsTab0[j * 4 + i]);
+                gPlantModelsTab0[j * 4 + i] = 0;
             }
         }
     }
     for (int i = 0; i < 4; i++) {
         for (int j = 0; j < 4; j++) {
-            if (gGrassTex_c908f0[j * 4 + i] != 0) {
-                RwTextureDestroy((RwTexture *)gGrassTex_c908f0[j * 4 + i]);
-                gGrassTex_c908f0[j * 4 + i] = 0;
+            if (gPlantTextureTab[j * 4 + i] != 0) {
+                RwTextureDestroy((RwTexture *)gPlantTextureTab[j * 4 + i]);
+                gPlantTextureTab[j * 4 + i] = 0;
             }
         }
     }
@@ -3653,12 +3650,12 @@ void Func_5f76c0() {
 // 0x5f7cc0
 CPlantColEntEntry* Func_5f7cc0(CEntity* id, char searchActive) {
     if (searchActive != 0) {
-        for (CPlantColEntEntry* active = g_c908ec_5f; active != 0; active = active->m_next) {
+        for (CPlantColEntEntry* active = gCloseColEntListHead; active != 0; active = active->m_next) {
             if (active->m_entity == id)
                 return active;
         }
     }
-    CPlantColEntEntry* freeHead = g_c908e8_5f;
+    CPlantColEntEntry* freeHead = gUnusedColEntListHead;
     // the id is passed to CPlantColEntEntry::AddEntry as the entity pointer (same bits)
     if (freeHead != 0 && freeHead->AddEntry(id) != 0)
         return freeHead;
@@ -3669,7 +3666,7 @@ CPlantColEntEntry* Func_5f7cc0(CEntity* id, char searchActive) {
 
 // 0x5f7d10
 void Func_5f7d10(CEntity* e) {
-    for (CPlantColEntEntry* r = g_c908ec_5f; r != 0; r = r->m_next) {
+    for (CPlantColEntEntry* r = gCloseColEntListHead; r != 0; r = r->m_next) {
         if (r->m_entity == e) {
             r->ReleaseEntry();
             return;
@@ -3686,8 +3683,8 @@ int Func_5f8bc0(CPlantColEntEntry* param_1, CVector* param_2, int param_3) {
         if ((int)(short)colModel->m_nNumTriangles == (unsigned int)param_1->m_numTris) {
             int maxIdx = param_1->m_numTris - 1;
             Func_5f7d40(param_1, param_2, param_3, 0, maxIdx);
-            if ((colModel->field_7 & 2) == 0) {
-                Func_5f86e0(param_1, param_2, param_3, 0, maxIdx);
+            if ((colModel->m_flags & 2) == 0) {
+                PlantMgrScanTriangles(param_1, param_2, param_3, 0, maxIdx);
             } else {
                 int count = colModel->GetNumFaceGroups();
                 if (count > 0) {
@@ -3709,7 +3706,7 @@ int Func_5f8bc0(CPlantColEntEntry* param_1, CVector* param_2, int param_3) {
                         boxOut.Recalc();
                         sphere.Set(100.0f, *param_2);
                         if (TestSphereBox(&sphere.m_center.x, &boxOut.min.x) != 0) {
-                            Func_5f86e0(param_1, param_2, param_3, (int)box->m_nFirstTriangle, (int)box->m_nLastTriangle);
+                            PlantMgrScanTriangles(param_1, param_2, param_3, (int)box->m_nFirstTriangle, (int)box->m_nLastTriangle);
                         }
                         k++;
                         count--;

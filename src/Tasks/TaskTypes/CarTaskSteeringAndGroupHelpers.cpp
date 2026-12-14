@@ -77,8 +77,8 @@ CTask* CTaskComplexDriveToPoint::Drive(CPed* ped) {
 
 // 0x66a4b0
 float* CVehicleAnimGroup::Func_66a4b0(int a0, float* p1, float* p2) {
-    *p1 = field_20[a0];
-    *p2 = field_30[a0];
+    *p1 = m_processDoorStartTimes[a0];
+    *p2 = m_processDoorStopTimes[a0];
     return p2;
 }
 
@@ -90,8 +90,8 @@ CVector Func_66a500(int group, int index) { return gVehicleAnimGroups[group].Get
 // 0x66a530
 void GetVehicleAnimTimings(int group, int i, float* start, float* end) {
     CVehicleAnimGroup& anim = gVehicleAnimGroups[group];
-    *start = anim.field_20[i];
-    *end = anim.field_30[i];
+    *start = anim.m_processDoorStartTimes[i];
+    *end = anim.m_processDoorStopTimes[i];
 }
 
 // 0x66a560

@@ -104,18 +104,18 @@ float PathLengthEstimate(const float* p, const float* q, float ax, float ay, flo
 
 // 0x41c650
 void FreeSharedCollision() {
-    gColModel_9e057c.RemoveCollisionVolumes();
-    gColModel_9e0970.RemoveCollisionVolumes();
-    gColModel_9e09a0.RemoveCollisionVolumes();
-    gColModel_9e09d0.RemoveCollisionVolumes();
-    gColModel_9e0a00.RemoveCollisionVolumes();
-    gColModel_9e0a30.RemoveCollisionVolumes();
-    gColModel_9e0a60.RemoveCollisionVolumes();
-    gColModel_9e0a90.RemoveCollisionVolumes();
-    gColModel_9e0ac0.RemoveCollisionVolumes();
-    gColModel_9e0af0.RemoveCollisionVolumes();
-    gColModel_9e0b20.RemoveCollisionVolumes();
-    gColModel_9e0b50.RemoveCollisionVolumes();
+    gColModelBBox.RemoveCollisionVolumes();
+    gColModelPed1.RemoveCollisionVolumes();
+    gColModelPed2.RemoveCollisionVolumes();
+    gColModelDoor1.RemoveCollisionVolumes();
+    gColModelBumper1.RemoveCollisionVolumes();
+    gColModelPanel1.RemoveCollisionVolumes();
+    gColModelBonnet1.RemoveCollisionVolumes();
+    gColModelBoot1.RemoveCollisionVolumes();
+    gColModelWheel1.RemoveCollisionVolumes();
+    gColModelBodyPart1.RemoveCollisionVolumes();
+    gColModelBodyPart2.RemoveCollisionVolumes();
+    gColModelWeapon.RemoveCollisionVolumes();
     for (int i = 0; i < 20; ++i)
         gCutColModels[i].RemoveCollisionVolumes();
 }

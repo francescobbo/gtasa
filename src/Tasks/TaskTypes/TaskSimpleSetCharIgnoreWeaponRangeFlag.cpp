@@ -8,7 +8,7 @@
 #include "BaseModelInfo.h"
 #include "Timer.h"
 #include "ModelAnimEntry.h"
-CModelAnimEntry gModelAnims_abc1c0[8]; // 0xabc1c0
+CModelAnimEntry gScriptAttachedAnimGroups[8]; // 0xabc1c0 name: Android CTheScripts::ScriptAttachedAnimGroups
 // 0x479eb0
 CTaskSimpleSetCharIgnoreWeaponRangeFlag::CTaskSimpleSetCharIgnoreWeaponRangeFlag(char a0) { field_8 = a0; }
 
@@ -23,8 +23,8 @@ bool CTaskSimpleSetCharIgnoreWeaponRangeFlag::MakeAbortable(CPed* a, int b, CEve
 
 // 0x479fb0
 int Func_479fb0(unsigned short a0) {
-    gModelAnims_abc1c0[a0].model = -1;
-    gModelAnims_abc1c0[a0].name[0] = 0;
+    gScriptAttachedAnimGroups[a0].model = -1;
+    gScriptAttachedAnimGroups[a0].name[0] = 0;
     return a0 + a0 * 4 + (a0 + a0 * 4) + (a0 + a0 * 4 + (a0 + a0 * 4));
 }
 
@@ -32,8 +32,8 @@ int Func_479fb0(unsigned short a0) {
 void InitScriptRecords() {
     // a narrow counter: an int one makes MSVC unroll the loop into 16 absolute stores
     for (unsigned short i = 0; i < 8; ++i) {
-        gModelAnims_abc1c0[i].model = -1;
-        gModelAnims_abc1c0[i].name[0] = 0;
+        gScriptAttachedAnimGroups[i].model = -1;
+        gScriptAttachedAnimGroups[i].name[0] = 0;
     }
 }
 
@@ -43,15 +43,15 @@ void AddModelAnim(int model, const char* name) {
     int i = 0;
     int fr = -1;
     for (; i < 8; i++) {
-        if (gModelAnims_abc1c0[i].model == model) {
-            if (!strcmp(gModelAnims_abc1c0[i].name, name))
+        if (gScriptAttachedAnimGroups[i].model == model) {
+            if (!strcmp(gScriptAttachedAnimGroups[i].name, name))
                 return;
-        } else if (gModelAnims_abc1c0[i].model == -1)
+        } else if (gScriptAttachedAnimGroups[i].model == -1)
             fr = i;
     }
     if (fr != -1) {
-        gModelAnims_abc1c0[fr].model = model;
-        strcpy(gModelAnims_abc1c0[fr].name, name);
+        gScriptAttachedAnimGroups[fr].model = model;
+        strcpy(gScriptAttachedAnimGroups[fr].name, name);
     }
 }
 

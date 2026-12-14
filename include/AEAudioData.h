@@ -43,15 +43,15 @@ extern tCollisionSurfaceSound gCollisionSurfaceSounds[195]; // 0x91da18 (195 row
 extern float gCollisionUnitSecondHeaderScaleBase;        // 0x91e654
 extern unsigned short gCutsceneTracks_91e65c[20];          // 0x91e65c
 extern float gCollisionUnitThirdHeaderScaleBase;         // 0x91e684
-extern int g_91e6c0;                                     // 0x91e6c0
+extern int gCutsceneTrackPrevPlayTime;                                     // 0x91e6c0
 extern float gExplosionSpeeds_91e734[3];                 // 0x91e734
 extern float gFireSpeeds_91e740[5];                      // 0x91e740
 extern float gSpeeds_91e754[3];                          // 0x91e754
 extern float g_91e76c;                                   // 0x91e76c
-extern unsigned gTime_91e778;                            // 0x91e778
-extern float gF_91e77c;                                  // 0x91e77c
-extern unsigned gTime_91e780;                            // 0x91e780
-extern unsigned gTime_91e784;                            // 0x91e784
+extern unsigned gSecondFogHornDelay;                            // 0x91e778
+extern float gFogHornVolumeDec;                                  // 0x91e77c
+extern unsigned gFogHornFullVolumeLength;                            // 0x91e780
+extern unsigned gFogHornLength;                            // 0x91e784
 extern float g_91e7b8;                                   // 0x91e7b8
 extern float g_91e7c0;                                   // 0x91e7c0
 extern float g_91e7c4;                                   // 0x91e7c4
@@ -103,8 +103,8 @@ extern float g_93c68c[3];                                // 0x93c68c
 extern float gRainAudioVolume;                           // 0x93c698
 extern short g_93c69c;                                   // 0x93c69c
 extern float g_93c6ac;                                   // 0x93c6ac
-extern CAETwinLoopSoundEntity g_93c6b8;                  // 0x93c6b8
-extern CAETwinLoopSoundEntity g_93c760;                  // 0x93c760
+extern CAETwinLoopSoundEntity gRainSoundL;                  // 0x93c6b8
+extern CAETwinLoopSoundEntity gRainSoundR;                  // 0x93c760
 extern float g_93c98c;                                   // 0x93c98c
 extern unsigned char gDaysInMonth[12];                   // 0x93f66c
 extern CText gText;                                      // 0x949960

@@ -65,7 +65,7 @@ void CAutomobile::HydraulicControl() {
     if (st == 0) {
         if (this->m_driver && this->m_driver->IsPlayer())
             ped = this->m_driver;
-        if (g_9e2307)
+        if (gGameLogicGameState)
             return;
     }
     if (!this->GetSpecialColModel())
@@ -213,7 +213,7 @@ void CAutomobile::HydraulicControl() {
             p[3] = H[9];
         } else if (ped) {
             // the original fetches the pad again for each use (GetPad is called at each of the three reads)
-            if (!((CPlayerPed*)ped)->GetPad()->Func_550980()) {
+            if (!((CPlayerPed*)ped)->GetPad()->GetHydraulicJump()) {
                 float x = ((CPlayerPed*)ped)->GetPad()->GetCarGunLeftRight();
                 float y = ((CPlayerPed*)ped)->GetPad()->GetCarGunUpDown();
                 float m = (float)(sqrtf(y * y + x * x) * 1.5 * 0.0078125);
@@ -357,7 +357,7 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
             return false;
         if (!this->m_driver->IsPlayer())
             return false;
-        if (g_9e2307 != 0)
+        if (gGameLogicGameState != 0)
             return false;
         pad = this->m_driver->GetPad();
     }

@@ -20,7 +20,7 @@ CTxdPool* gTxdPool; // 0xd14018
 void* Func_765c20(void*, int, int);                                                  // 0x765c20
 void* Func_765c40(void*, int, int);                                                  // 0x765c40
 void* Func_765c50(void* dst, const void* src, RwInt32, RwInt32);                    // 0x765c50
-int gPlugin_d14024; // 0xd14024
+int gTxdPluginOffset; // 0xd14024 name: Android TxdStore.cpp static ms_txdPluginOffset
 // ---- Texture dictionary stream read. RenderWare calls (library code): 0x821ae0 find chunk,
 // the txd pool's (gTxdPool, ObjectPool<CTxdDef>) out-of-line members
 // 0x765db0 target: ?GetIndex@?$ObjectPool@UCTxdDef@@@@QAEHPAUCTxdDef@@@Z
@@ -58,7 +58,7 @@ void* ReadTxdSecondHalf_765620(char* stream, void* txd);                        
 // Plugin 0x253f2f5 ctor: clears the parent pointer.
 // 0x765c20
 void* Func_765c20(void* obj, int, int) {
-    *RWPLUGINOFFSET(void*, obj, gPlugin_d14024) = NULL;
+    *RWPLUGINOFFSET(void*, obj, gTxdPluginOffset) = NULL;
     return obj;
 }
 
@@ -69,22 +69,23 @@ void* Func_765c40(void* obj, int, int) { return obj; }
 // copy (dst, src): the parent pointer.
 // 0x765c50
 void* Func_765c50(void* dst, const void* src, RwInt32, RwInt32) {
-    *RWPLUGINOFFSET(void*, dst, gPlugin_d14024) = *RWPLUGINOFFSET(void* const, src, gPlugin_d14024);
+    *RWPLUGINOFFSET(void*, dst, gTxdPluginOffset) = *RWPLUGINOFFSET(void* const, src, gTxdPluginOffset);
     return dst;
 }
 
 // Plugin 0x253f2f5 (a pointer: the parent dictionary).
 // 0x765c70
 bool Func_765c70() {
-    gPlugin_d14024 = RwTexDictionaryRegisterPlugin(sizeof(void*), 0x253f2f5, Func_765c20, Func_765c40, Func_765c50);
-    return gPlugin_d14024 != -1;
+    gTxdPluginOffset = RwTexDictionaryRegisterPlugin(sizeof(void*), 0x253f2f5, Func_765c20, Func_765c40, Func_765c50);
+    return gTxdPluginOffset != -1;
 }
 
 void* gSavedTxd; // 0xd1401c
 
 // texture-dictionary destroy callback: drops textures still referenced elsewhere from the dictionary
+// name: Android RemoveIfRefCountIsGreaterThanOne (same body)
 // 0x765ca0
-RwTexture* Func_765ca0(RwTexture* tex, void*) {
+RwTexture* RemoveIfRefCountIsGreaterThanOne(RwTexture* tex, void*) {
     if (tex->refCount > 1) {
         RwTextureDestroy(tex);
         RwTexDictionaryRemoveTexture(tex);
@@ -110,10 +111,10 @@ int GetClothesTxdSlot(int i) { return gTxdSlots[i]; }
 
 // Parent pointer of a texture dictionary (plugin 0x253f2f5).
 // 0x765d10
-void SetTxdParentPtr(void* txd, void* parent) { *RWPLUGINOFFSET(void*, txd, gPlugin_d14024) = parent; }
+void SetTxdParentPtr(void* txd, void* parent) { *RWPLUGINOFFSET(void*, txd, gTxdPluginOffset) = parent; }
 
 // 0x765d30
-void* GetTxdParentPtr(void* txd) { return *RWPLUGINOFFSET(void*, txd, gPlugin_d14024); }
+void* GetTxdParentPtr(void* txd) { return *RWPLUGINOFFSET(void*, txd, gTxdPluginOffset); }
 
 // Texture read callback: nothing.
 // 0x765d50
@@ -132,20 +133,20 @@ RwTexture* FindTextureInTxdChain(const char* name) {
 }
 
 unsigned HashKeyUpper(const char* s); // 0x54d090 (Pad.cpp)
-int gLastTxdFound_d14020; // 0xd14020
+int gTxdLastSlotFound; // 0xd14020 name: Android CTxdStore::ms_lastSlotFound
 // slot of a named dictionary (searched outwards from the last hit), -1 if none
 // 0x765ea0
 int FindTxdSlot(const char* name) {
     unsigned h = HashKeyUpper(name);
     CTxdPool* p = gTxdPool;
-    for (int i = gLastTxdFound_d14020; i >= 0; i--)
+    for (int i = gTxdLastSlotFound; i >= 0; i--)
         if (!p->flags[i].free && &p->objects[i] && p->objects[i].hash == h) {
-            gLastTxdFound_d14020 = i;
+            gTxdLastSlotFound = i;
             return i;
         }
-    for (int i = gLastTxdFound_d14020 + 1; i < p->size; i++)
+    for (int i = gTxdLastSlotFound + 1; i < p->size; i++)
         if (!p->flags[i].free && &p->objects[i] && p->objects[i].hash == h) {
-            gLastTxdFound_d14020 = i;
+            gTxdLastSlotFound = i;
             return i;
         }
     return -1;
@@ -182,20 +183,20 @@ void CreateEmptyTxd(int slot) { gTxdPool->GetAt(slot)->txd = RwTexDictionaryCrea
 void SetCurrentTxd(int slot) { RwTexDictionarySetCurrent((RwTexDictionary *)gTxdPool->GetAt(slot)->txd); }
 
 // 0x766060
-void AddTxdRef(int slot) { gTxdPool->GetAt(slot)->field_4++; }
+void AddTxdRef(int slot) { gTxdPool->GetAt(slot)->refCount++; }
 
-void RemoveModel_408cd0(int id); // 0x408cd0
+void StreamingRemoveModel(int id); // 0x408cd0
 // one user less; the dictionary is removed when nobody uses it
 // 0x766090
 void RemoveTxdRef_766090(int slot) {
     CTxdDef* d = gTxdPool->GetAt(slot);
-    if (--d->field_4 <= 0)
-        RemoveModel_408cd0(slot + 20000);
+    if (--d->refCount <= 0)
+        StreamingRemoveModel(slot + 20000);
 }
 
 // one user less (the dictionary stays loaded)
 // 0x7660d0
-void RemoveTxdRef(int slot) { gTxdPool->GetAt(slot)->field_4--; }
+void RemoveTxdRef(int slot) { gTxdPool->GetAt(slot)->refCount--; }
 
 // Pool constructor for 12-byte slots (all free); the name is unused.
 // 0x766130
@@ -226,7 +227,7 @@ RwTexture* Func_765d50(const RwChar* name, const RwChar* maskName); // 0x765d50
 int AddTxdSlot(const char* name) {
     CTxdDef* d = gTxdPool->New();
     d->txd = 0;
-    d->field_4 = 0;
+    d->refCount = 0;
     d->parent = -1;
     d->hash = HashKeyUpper(name);
     return d - gTxdPool->objects;
@@ -241,7 +242,7 @@ void RemoveTxdSlot(int slot) {
     gTxdPool->Delete(gTxdPool->GetAt(slot));
 }
 
-extern int gPlugin_d14024; // 0xd14024: texture dictionary parent pointer plugin
+extern int gTxdPluginOffset; // 0xd14024: texture dictionary parent pointer plugin
 
 // Links the slot's dictionary to its parent slot's (plugin 0x253f2f5) and references the parent.
 // 0x766390
@@ -249,8 +250,8 @@ void SetTxdParent(int slot) {
     CTxdDef* d = gTxdPool->GetAt(slot);
     if (d->parent == -1)
         return;
-    *RWPLUGINOFFSET(void*, d->txd, gPlugin_d14024) = gTxdPool->GetAt(d->parent)->txd;
-    gTxdPool->GetAt(d->parent)->field_4++;
+    *RWPLUGINOFFSET(void*, d->txd, gTxdPluginOffset) = gTxdPool->GetAt(d->parent)->txd;
+    gTxdPool->GetAt(d->parent)->refCount++;
 }
 
 // Reads the stream's texture dictionary into the slot.
@@ -281,14 +282,14 @@ bool FinishLoadTxd_766480(int slot, char* stream) {
 void RemoveTxd(int slot) {
     CTxdDef* d = gTxdPool->GetAt(slot);
     if (d->txd) {
-        RwTexDictionaryForAllTextures((const RwTexDictionary *)d->txd, Func_765ca0, 0);
+        RwTexDictionaryForAllTextures((const RwTexDictionary *)d->txd, RemoveIfRefCountIsGreaterThanOne, 0);
         RwTexDictionaryDestroy((RwTexDictionary *)d->txd);
     }
     if (d->parent != -1) {
         int parent = d->parent;
         CTxdDef* p = gTxdPool->GetAt(parent);
-        if (--p->field_4 < 1)
-            RemoveModel_408cd0(parent + 20000);
+        if (--p->refCount < 1)
+            StreamingRemoveModel(parent + 20000);
     }
     d->txd = 0;
 }
@@ -301,7 +302,7 @@ void Func_766560() {
     for (short* p = gTxdSlots; (intptr_t)p < (intptr_t)(gTxdSlots + 4); p++) {
         CTxdDef* d = gTxdPool->New();
         d->txd = 0;
-        d->field_4 = 0;
+        d->refCount = 0;
         d->parent = -1;
         d->hash = HashKeyUpper("*");
         *p = (short)(d - gTxdPool->objects);
@@ -347,13 +348,13 @@ bool LoadTxd(int slot, const char* path) {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_94d85c = 0.0004f; // 0x94d85c
-// 0x89cf10 target: ??__Eg_d13c64@@YAXXZ
-float g_d13c64 = g_94d85c * 10.0; // 0xd13c64
+float gAccelConstTxdStore = 0.0004f; // 0x94d85c
+// 0x89cf10 target: ??__EgAccelConstX10TxdStore@@YAXXZ
+float gAccelConstX10TxdStore = gAccelConstTxdStore * 10.0; // 0xd13c64
 
 // 0x766100
 int GetTxdNumRefs_766100(int slot) {
-    return gTxdPool->GetAt(slot)->field_4;
+    return gTxdPool->GetAt(slot)->refCount;
 }
 
 // Pool of 0xc-byte slots whose deleting dtor frees the slots' arrays with the scalar delete.
@@ -364,7 +365,7 @@ template ObjectPool<CTxdDef>* ObjectPool<CTxdDef>::ScalarDeleting(char flags);
 // 0x7666a0
 void FreeUnreferencedTxdSlots() {
     for (int i = 0; i < 5000; i++) {
-        if (!gTxdPool->flags[i].free && &gTxdPool->objects[i] && gTxdPool->objects[i].field_4 == 0)
+        if (!gTxdPool->flags[i].free && &gTxdPool->objects[i] && gTxdPool->objects[i].refCount == 0)
             RemoveTxdSlot(i);
     }
 }

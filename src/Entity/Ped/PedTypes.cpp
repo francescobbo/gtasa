@@ -41,13 +41,13 @@
 // Declarations the other pieces of the old Entity/Ped/PedScriptedTaskRecordData.cpp had at file level.
 extern const char* gPedTypeNames_945a60[32]; // 0x945a60 (defined in PedScriptedTaskRecordData.cpp)
 extern CDecisionMakers* gDecisionMakers; // 0xc97e78
-extern CAcquaintance* gPedRelations_c98f80; // 0xc98f80
+extern CAcquaintance* gPedTypes; // 0xc98f80
 // ---- CPedIntelligence (placeholder layout: raw offsets) per-frame processing
 extern ObjectPool<CPedIntelligence>* gPedIntelPool; // 0xc018d8
 class CTask;
 struct CIntelSub2_623;
 CTask* GetScriptedBrainTask(void* ped);                                          // 0x657d00 (Tasks/TaskTypes/TaskComplexUseMobilePhone.cpp)
-extern int g_c97e80; // 0xc97e80
+extern int gDeadPedWalkingTimer; // 0xc97e80
 bool Func_60dae0(CPed* ped);                                            // 0x60dae0
 bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
 extern int gScanIntervalMs; // 0x94571c scan interval (ms)
@@ -172,7 +172,7 @@ int GetPedTypeBit(int a0) {
 
 // 0x6251f0
 void FreePedStats() {
-    delete[] gPedStats_c98f84;
+    delete[] gPedStats;
 }
 
 
@@ -180,7 +180,7 @@ void FreePedStats() {
 unsigned short FindPedStat_625270(const char* name) {
     unsigned short i = 0;
     for (;;) {
-        if (!strcmp(gPedStats_c98f84[i].m_acName, name))
+        if (!strcmp(gPedStats[i].m_acName, name))
             return i;
         if (++i > 0x2a)
             return 0x10;
@@ -213,13 +213,13 @@ int CAcquaintance::ClearAcquaintances(int a0) {
 
 
 // 0x625370
-CAcquaintance* GetPedDecisionMaker(int a0) { return &gPedRelations_c98f80[a0]; }
+CAcquaintance* GetPedDecisionMaker(int a0) { return &gPedTypes[a0]; }
 
 // the ped type's relationship `how` loses the bits (when it has any of them)
 
 // 0x6253b0
 void Func_6253b0(int how, int pedType, unsigned bits) {
-    unsigned* r = ((unsigned(*)[5])gPedRelations_c98f80)[pedType];
+    unsigned* r = ((unsigned(*)[5])gPedTypes)[pedType];
     if (bits & r[how])
         r[how] &= ~bits;
 }
@@ -227,7 +227,7 @@ void Func_6253b0(int how, int pedType, unsigned bits) {
 // the ped type's relationship `how` cleared
 
 // 0x6253e0
-void Func_6253e0(int how, int pedType) { ((unsigned(*)[5])gPedRelations_c98f80)[pedType][how] = 0; }
+void Func_6253e0(int how, int pedType) { ((unsigned(*)[5])gPedTypes)[pedType][how] = 0; }
 
 
 
@@ -243,7 +243,7 @@ CPedStat* Func_625200(unsigned char* param_1) {
 
     uVar5 = 0;
     do {
-        pbVar2 = (unsigned char*)gPedStats_c98f84[uVar5].m_acName;
+        pbVar2 = (unsigned char*)gPedStats[uVar5].m_acName;
         pbVar4 = param_1;
         do {
             bVar1 = *pbVar2;
@@ -263,7 +263,7 @@ CPedStat* Func_625200(unsigned char* param_1) {
         iVar3 = 0;
     LAB_00625245:
         if (iVar3 == 0) {
-            return &gPedStats_c98f84[uVar5];
+            return &gPedStats[uVar5];
         }
         uVar5 = uVar5 + 1;
         if (0x2a < uVar5) {
@@ -279,7 +279,7 @@ int Func_6252e0(CPedStat* param_1) {
     CPedStat* pStat;
 
     iVar1 = 0;
-    pStat = gPedStats_c98f84;
+    pStat = gPedStats;
     do {
         if (param_1 == pStat) {
             return iVar1;
@@ -293,7 +293,7 @@ int Func_6252e0(CPedStat* param_1) {
 
 // 0x625390
 unsigned int Func_625390(int param_1, int param_2) {
-    return gPedRelations_c98f80[param_2].m_bits[param_1];
+    return gPedTypes[param_2].m_bits[param_1];
 }
 
 // Field offsets follow the original object layout. CPedIntelligence (PedIntelligence.h): +4 task manager, +0x68 event group.

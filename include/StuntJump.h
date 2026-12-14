@@ -22,5 +22,5 @@ struct CStuntJumpPool : ObjectPool<CStuntJump> {
     void ResetFlags();                         // 0x4a2cf0 marks every slot free, ID zero (name inferred)
 };
 
-extern ObjectPool<CStuntJump>* gPool_b120b8; // 0xb120b8 (gta-reversed CStuntJumpManager::mp_poolStuntJumps: 0xA9A888 there)
-extern CStuntJump* gUSJCurrent_b120bc;       // 0xb120bc the jump in progress (gta-reversed mp_Active)
+extern ObjectPool<CStuntJump>* gStuntJumpPool; // 0xb120b8 (gta-reversed CStuntJumpManager::mp_poolStuntJumps: 0xA9A888 there)
+extern CStuntJump* gActiveStuntJump;       // 0xb120bc the jump in progress (gta-reversed mp_Active)

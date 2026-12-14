@@ -41,7 +41,7 @@
 #include "Radar.h"
 #include "WeaponProjectiles.h"
 #include "CollisionTests.h"
-extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0
+extern void* gShadowTextures[12]; // 0xcdb2f0
 unsigned short g_93fe90 = 65535; // 0x93fe90
 unsigned short g_93febc = 65535; // 0x93febc
 unsigned short gModelId_93ff3c = 65535; // 0x93ff3c
@@ -159,10 +159,10 @@ void CObject::SetRemapTexture(RwTexture* texture, int txd) {
 int FindRecord(intptr_t key); // 0x56c110
 extern CChain gChains[8]; // 0xc09ae0
 // 0x5b6260
-float CObject::GetRopeHeight() { return gChains[FindRecord((intptr_t)this)].field_31c; }
+float CObject::GetRopeHeight() { return gChains[FindRecord((intptr_t)this)].m_fWinchHeight; }
 
 // 0x5b6280
-void CObject::SetChainLength(float f) { gChains[FindRecord((intptr_t)this)].field_31c = f; }
+void CObject::SetChainLength(float f) { gChains[FindRecord((intptr_t)this)].m_fWinchHeight = f; }
 
 // 0x5b62a0
 CEntity* CObject::GetChainHeldEntity() { return gChains[FindRecord((intptr_t)this)].held; }
@@ -858,7 +858,7 @@ void CObject::TakeDamage(float damage, void* colPoint, void* normal, CEntity* by
                 v.x = d->breakVelocity[0];
                 v.y = d->breakVelocity[1];
                 v.z = d->breakVelocity[2];
-                gBreakMgr_5b5110.Add(this, &v, d->breakVelocityRand,
+                gBreakMan.Add(this, &v, d->breakVelocityRand,
                                              dm > 150.0 * d->smashMultiplier);
                 m_flags &= ~0x81;
                 if (!IsStaticOrWaitingForCollision())
@@ -1037,7 +1037,7 @@ void CObject::ObjectFireDamage(float damage, CEntity* creator) {
                     DeleteRwObject();
                     CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
                     CVector pos = *p;
-                    AddPermanentShadow_746680(1, gShadowTextures_cdb2f0[2], &pos, 3.0f, 0.0f, 0.0f, -3.0f, 200, 0, 0, 0, 10.0f, 30000, 1.0f);
+                    AddPermanentShadow_746680(1, gShadowTextures[2], &pos, 3.0f, 0.0f, 0.0f, -3.0f, 200, 0, 0, 0, 10.0f, 30000, 1.0f);
                 }
                 break;
             case 200:
@@ -1049,7 +1049,7 @@ void CObject::ObjectFireDamage(float damage, CEntity* creator) {
                 v.x = d->breakVelocity[0];
                 v.y = d->breakVelocity[1];
                 v.z = d->breakVelocity[2];
-                gBreakMgr_5b5110.Add(this, &v, d->breakVelocityRand, 1);
+                gBreakMan.Add(this, &v, d->breakVelocityRand, 1);
                 m_flags &= ~0x81;
                 if (!(m_flags & 4) && !(m_flags & 0x40000))
                     RemoveFromMovingList();
@@ -1112,8 +1112,9 @@ void Func_5b8980(int n) {
 }
 
 // removes and deletes every type-3 object
+// name: Android CObject::DeleteAllTempObjects (TEMP_OBJECT = 3)
 // 0x5b8a00
-void Func_5b8a00() {
+void DeleteAllTempObjects() {
     ObjectPool<CCutsceneObject>* pool = gObjectPool;
     int n = pool->size;
     for (int i = 0; i < n; i++) {
@@ -1126,8 +1127,9 @@ void Func_5b8a00() {
 }
 
 // removes and deletes every type-2 and type-6 object
+// name: Android CObject::DeleteAllMissionObjects (MISSION_OBJECT 2, MISSION_BRAIN_OBJECT 6)
 // 0x5b8a70
-void Func_5b8a70() {
+void DeleteAllMissionObjects() {
     ObjectPool<CCutsceneObject>* pool = gObjectPool;
     int n = pool->size;
     for (int i = 0; i < n; i++) {
@@ -1485,8 +1487,8 @@ void CObject::ProcessSpecialObject() {
         v.y = 0.0f;
         v.z = 0.0f;
         if (idx >= 0) {
-            double a = gChains[idx].field_31c * 32.0;
-            zoff = (float)(gChains[idx].field_308 * gChains[idx].field_31c -
+            double a = gChains[idx].m_fWinchHeight * 32.0;
+            zoff = (float)(gChains[idx].m_RopeLength * gChains[idx].m_fWinchHeight -
                            gChains[idx].segLength * (int)a + 0.0);
             count = (unsigned)a;
         }

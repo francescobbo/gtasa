@@ -65,8 +65,6 @@
 #include "rw_api.h"
 #include "World.h"
 #include "MenuMgr.h"
-#define RD(p, o) (*(int*)((char*)(p) + (o)))
-#define RF(p, o) (*(float*)((char*)(p) + (o)))
 // Boundary: unproven: objmap medium (run 0x73eab0-0x74c880: shadows, lights, post effects). Split by theme into address runs; RealTimeShadow owns the 0x89cbd0.. globals.
 CEntity* NextShadowEntity_749(CPtrNode*& n, float minX, float minY, float maxX, float maxY, CVector* pos, float zDist, bool upright, bool skip1e = true);
 
@@ -81,20 +79,20 @@ void PushCurrentTxd();
 void SetCurrentTxd(int slot);
 void PopCurrentTxd();
 extern int gScreenH;
-extern RwRaster* g_cdb208;
+extern RwRaster* gRasterFrontBuffer;
 void SaveRenderStates();
 void SetRenderStates();
 void RestoreRenderStates();
 int Im2DRenderPrimitive(int type, void* verts, int n);
 extern int gD_cdb08c;
 extern int gD_cdb090;
-extern char g_cdb1e6;
+extern char gNightVision;
 extern int g_cdb230;
-extern char g_cdb1e7;
+extern char gInfraredVision;
 extern char gPfxFade;
-extern char g_cdb1eb;
-extern char g_94bd45;
-extern float g_cdb21c;
+extern char gCCTV;
+extern char gWaterFogScript;
+extern float gNightVisionSwitchOnFXCount;
 extern float gTimeStep;
 void AddDirectionalLight(void* world, float dx, float dy, float dz, float r, float g, float b);
 extern int g_cdb220;
@@ -116,10 +114,10 @@ unsigned TimerFreq();
 CVector* FindPlayerSpeed(int player);
 extern float g_93f8ac;
 extern char g_94d1bb;
-extern char g_bd6f3e;
-extern float g_d0d074;
+extern char gCutsceneProcessing;
+extern float gRain;
 extern float gCamWaterDepth;
-extern char g_ce94eb;
+extern char gSnapShotActive;
 extern char gStatNameBuf[356];
 bool WheelEffectsInterior();
 bool PlayerNoRain();
@@ -141,14 +139,14 @@ void CalcClumpBoundingSphere_761e80(RwObject* clump, float* sphere, char useLtm)
 extern unsigned char gPlayerIndex;
 void StoreRealTimeShadow_747400(CPhysical* e, float a2, float a3, float a4, float a5, float a6, float a7);
 extern unsigned short gScanCode;
-extern void* gShadowTextures_cdb2f0[12];
+extern void* gShadowTextures[12];
 void ReserveShadowBatch_747a70(int nIdx, int nVerts, unsigned short** idx, CIm3DVertex** verts);
 void CommitShadowBatch_746f10();
 void ColModelGetTrianglePlanes(class CColModel* col);
 extern CSurfaceInfos gSurfaceInfos;
 bool TestSphereTriangle(const float* s, const CCompressedVector* verts, const CColTriangle* tri, const CColTrianglePlane* plane);
 void ClearScanCodes();
-extern char g_bd6f3d;
+extern char gCutsceneRunning;
 extern float gWeatherA;
 void Func_753b70();
 void FlushSpriteBatch();
@@ -186,7 +184,7 @@ void Func_740360(char a0);
 void Func_7404a0();
 void Func_7405f0();
 void Func_7421d0(unsigned char a);
-void Func_740290();
+void ScriptResetForEffects();
 void NightVision_740370(int unused);
 void ScanLines_742220();
 void Func_73f080();
@@ -211,7 +209,7 @@ void Func_743490();
 void ApplyVideoMode();
 void RenderPostEffects();
 void Func_742fd0();
-void Func_7437b0();
+void SetupBackBufferVertex();
 void Func_743a50();
 void UpdateRainEffects();
 RpAtomic* RenderAtomicWithDefaultCallback(RpAtomic* atomic, void* data);
@@ -245,15 +243,15 @@ void InitRtShadowRange_89cda0();
 
 extern CStaticShadow gStaticShadows_ce4f30[48];
 extern CIm2DVertex gCameraRasterQuad[4];
-extern char g_cdb1e8;
+extern char gHeatHazeFX;
 extern unsigned char g_cdb201_d;
-extern char g_cdb1eb;
+extern char gCCTV;
 extern float g_cda790;
 extern char g_cdb1e5;
-extern char g_cdb1e6;
-extern char g_cdb1e7;
+extern char gNightVision;
+extern char gInfraredVision;
 extern float g_94d1d4;
-extern RwRaster* g_cdb208;
+extern RwRaster* gRasterFrontBuffer;
 extern float gF_cdb080;
 extern float gF_cdb084;
 extern RwRaster* gD_cdb088;
@@ -315,7 +313,7 @@ extern unsigned gRadLimit_94d228;
 extern char gHeatHazeForce_cdb1f5;
 extern char gHeatHaze1_94d1b9;
 extern char gHeatHaze2_94d1ba;
-extern char g_bd6f3d;
+extern char gCutsceneRunning;
 extern float g_94d1e0;
 extern int gNightVisionPasses_94d1dc;
 extern int gNightVisionGrain_94d1d8;
@@ -344,7 +342,7 @@ extern float gUnderWaterYScale_94d260;
 extern int gUnderWaterN_94d258;
 extern float gUnderWaterA_94d264;
 extern float gUnderWaterB_94d268;
-extern char g_d16229;
+extern char gTakePhoto;
 extern char gPhotoFlag;
 extern char gPhotoPending_cdb241;
 extern char gPhotoSave_cdb240;
@@ -355,14 +353,14 @@ extern CRealTimeShadowManager gRealTimeShadows;
 extern float gTc_c0d0a8[16];
 extern float gTc_c0d068[16];
 extern float gTc[16];
-extern float gTc_c0d168[16];
+extern float gShadowFrontY[16];
 extern float gTc_c0d128[16];
 extern float gTc_c0d0e8[16];
-extern void* gShadowTextures_cdb2f0[12];
+extern void* gShadowTextures[12];
 extern float g_cd8bd4;
 extern float g_94d334;
 extern float g_cdb218;
-extern float g_cdb21c;
+extern float gNightVisionSwitchOnFXCount;
 extern int g_cdb220;
 extern int g_cdb224;
 extern int g_cdb228;
@@ -403,18 +401,18 @@ void InitShadows() {
     PushCurrentTxd();
     SetCurrentTxd(FindTxdSlot("particle"));
     // the original reads the twelve textures as twelve calls (no loop)
-    gShadowTextures_cdb2f0[0] = RwTextureRead(names[0], 0);
-    gShadowTextures_cdb2f0[1] = RwTextureRead(names[1], 0);
-    gShadowTextures_cdb2f0[2] = RwTextureRead(names[2], 0);
-    gShadowTextures_cdb2f0[3] = RwTextureRead(names[3], 0);
-    gShadowTextures_cdb2f0[4] = RwTextureRead(names[4], 0);
-    gShadowTextures_cdb2f0[5] = RwTextureRead(names[5], 0);
-    gShadowTextures_cdb2f0[6] = RwTextureRead(names[6], 0);
-    gShadowTextures_cdb2f0[7] = RwTextureRead(names[7], 0);
-    gShadowTextures_cdb2f0[8] = RwTextureRead(names[8], 0);
-    gShadowTextures_cdb2f0[9] = RwTextureRead(names[9], 0);
-    gShadowTextures_cdb2f0[10] = RwTextureRead(names[10], 0);
-    gShadowTextures_cdb2f0[11] = RwTextureRead(names[11], 0);
+    gShadowTextures[0] = RwTextureRead(names[0], 0);
+    gShadowTextures[1] = RwTextureRead(names[1], 0);
+    gShadowTextures[2] = RwTextureRead(names[2], 0);
+    gShadowTextures[3] = RwTextureRead(names[3], 0);
+    gShadowTextures[4] = RwTextureRead(names[4], 0);
+    gShadowTextures[5] = RwTextureRead(names[5], 0);
+    gShadowTextures[6] = RwTextureRead(names[6], 0);
+    gShadowTextures[7] = RwTextureRead(names[7], 0);
+    gShadowTextures[8] = RwTextureRead(names[8], 0);
+    gShadowTextures[9] = RwTextureRead(names[9], 0);
+    gShadowTextures[10] = RwTextureRead(names[10], 0);
+    gShadowTextures[11] = RwTextureRead(names[11], 0);
     PopCurrentTxd();
     static const int idx[12] = {0x20000, 1, 0x20003, 0x40000, 3, 0x40005, 0x60000, 5, 0x60007, 0x80000, 7, 0x80009};
     for (int i = 0; i < 12; i++) {
@@ -438,21 +436,21 @@ void InitShadows() {
 // 0x7465f0
 void ShutdownShadows() {
     // Separate calls as in the original, in texture load order.
-    RwTextureDestroy((RwTexture*)gShadowTextures_cdb2f0[0]);
-    RwTextureDestroy((RwTexture*)gShadowTextures_cdb2f0[1]);
-    RwTextureDestroy((RwTexture*)gShadowTextures_cdb2f0[2]);
-    RwTextureDestroy((RwTexture*)gShadowTextures_cdb2f0[3]);
-    RwTextureDestroy((RwTexture*)gShadowTextures_cdb2f0[4]);
-    RwTextureDestroy((RwTexture*)gShadowTextures_cdb2f0[5]);
-    RwTextureDestroy((RwTexture*)gShadowTextures_cdb2f0[6]);
-    RwTextureDestroy((RwTexture*)gShadowTextures_cdb2f0[7]);
-    RwTextureDestroy((RwTexture*)gShadowTextures_cdb2f0[8]);
-    RwTextureDestroy((RwTexture*)gShadowTextures_cdb2f0[9]);
-    RwTextureDestroy((RwTexture*)gShadowTextures_cdb2f0[10]);
-    RwTextureDestroy((RwTexture*)gShadowTextures_cdb2f0[11]);
+    RwTextureDestroy((RwTexture*)gShadowTextures[0]);
+    RwTextureDestroy((RwTexture*)gShadowTextures[1]);
+    RwTextureDestroy((RwTexture*)gShadowTextures[2]);
+    RwTextureDestroy((RwTexture*)gShadowTextures[3]);
+    RwTextureDestroy((RwTexture*)gShadowTextures[4]);
+    RwTextureDestroy((RwTexture*)gShadowTextures[5]);
+    RwTextureDestroy((RwTexture*)gShadowTextures[6]);
+    RwTextureDestroy((RwTexture*)gShadowTextures[7]);
+    RwTextureDestroy((RwTexture*)gShadowTextures[8]);
+    RwTextureDestroy((RwTexture*)gShadowTextures[9]);
+    RwTextureDestroy((RwTexture*)gShadowTextures[10]);
+    RwTextureDestroy((RwTexture*)gShadowTextures[11]);
 }
 
-extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0: car, ped, heli, bike, rcbaron, exp, headlight(1), blood, hand, wincrack, lamp
+extern void* gShadowTextures[12]; // 0xcdb2f0: car, ped, heli, bike, rcbaron, exp, headlight(1), blood, hand, wincrack, lamp
 void StoreShadowToBeRendered(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
                              short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist,
                              unsigned char drawOnWater, float scale, void* realTime, unsigned char drawOnBuildings); // 0x746960
@@ -678,22 +676,22 @@ void Func_7470c0(unsigned char kind, CVector* pos, float fx, float fy, float sx,
         default:
             return;
         case 1:
-            tex = gShadowTextures_cdb2f0[0];
+            tex = gShadowTextures[0];
             break;
         case 2:
-            tex = gShadowTextures_cdb2f0[1];
+            tex = gShadowTextures[1];
             break;
         case 3:
-            StoreShadowToBeRendered(2, gShadowTextures_cdb2f0[5], pos, fx, fy, sx, sy, intensity, r, g, b, 15.0f, 0, 1.0f, 0, 0);
+            StoreShadowToBeRendered(2, gShadowTextures[5], pos, fx, fy, sx, sy, intensity, r, g, b, 15.0f, 0, 1.0f, 0, 0);
             return;
         case 4:
-            tex = gShadowTextures_cdb2f0[2];
+            tex = gShadowTextures[2];
             break;
         case 5:
-            StoreShadowToBeRendered(2, gShadowTextures_cdb2f0[6], pos, fx, fy, sx, sy, intensity, r, g, b, 15.0f, 0, 1.0f, 0, 0);
+            StoreShadowToBeRendered(2, gShadowTextures[6], pos, fx, fy, sx, sy, intensity, r, g, b, 15.0f, 0, 1.0f, 0, 0);
             return;
         case 6:
-            tex = gShadowTextures_cdb2f0[8];
+            tex = gShadowTextures[8];
             break;
     }
     StoreShadowToBeRendered(1, tex, pos, fx, fy, sx, sy, intensity, r, g, b, 15.0f, 0, 1.0f, 0, 0);
@@ -726,7 +724,7 @@ void Func_747290(CEntity* entity, float offsetX, float offsetY, float frontX, fl
     const unsigned char color = (unsigned char)intensity;
     pos.x += offsetX;
     pos.y += offsetY;
-    StoreShadowToBeRendered(1, gShadowTextures_cdb2f0[1], &pos, frontX, frontY, sideX, sideY,
+    StoreShadowToBeRendered(1, gShadowTextures[1], &pos, frontX, frontY, sideX, sideY,
                             intensity, color, color, color, 4.0f, 0, 1.0f, 0, isPlayer);
 }
 
@@ -848,10 +846,10 @@ void StoreCarLightShadows() {
         float hw = (float)(0.5 * wid);
         CMatrix* mm = v->m_matrix;
         if (m->at.z <= 0.0f)
-            StoreShadowToBeRendered(1, gShadowTextures_cdb2f0[0], &pos, half * mm->up.x, mm->up.y * half,
+            StoreShadowToBeRendered(1, gShadowTextures[0], &pos, half * mm->up.x, mm->up.y * half,
                                     -mm->right.x * hw, -mm->right.y * hw, a, 0, 0, 0, 4.5f, 0, 1.0f, 0, 0);
         else
-            StoreShadowToBeRendered(1, gShadowTextures_cdb2f0[0], &pos, half * mm->up.x, mm->up.y * half,
+            StoreShadowToBeRendered(1, gShadowTextures[0], &pos, half * mm->up.x, mm->up.y * half,
                                     hw * mm->right.x, mm->right.y * hw, a, 0, 0, 0, 4.5f, 0, 1.0f, 0, 0);
     }
 }
@@ -1028,7 +1026,7 @@ void CastShadowOnEntity_747e70(CEntity* e, float minX, float minY, float maxX, f
         if (gShadowQuad_ce6790[i].y < by0) by0 = gShadowQuad_ce6790[i].y;
         if (gShadowQuad_ce6790[i].y > by1) by1 = gShadowQuad_ce6790[i].y;
     }
-    bool sections = ((char)col->field_7 & 2) != 0;
+    bool sections = ((char)col->m_flags & 2) != 0;
     int nSec = sections ? col->GetFaceGroupTail()->count : 1; // the flag is tested above: GetNumFaceGroups inlined, as the original
     for (int si = 0; si < nSec; si++) {
         int t0, t1;
@@ -1415,7 +1413,7 @@ create:
     return true;
 }
 
-extern char g_bd6f3d;                                                                               // 0xbd6f3d
+extern char gCutsceneRunning;                                                                               // 0xbd6f3d
 extern float gWeatherA;                                                                             // 0xd0d050
 void Func_753b70();                                                                                 // 0x753b70 (sprite batch setup)
 void FlushSpriteBatch();                                                                            // 0x753ae0
@@ -1435,8 +1433,8 @@ void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind) {
     displacement.y = position.y - camPos->y;
     displacement.z = position.z - camPos->z;
     float distanceSquared = displacement.x * displacement.x + displacement.y * displacement.y;
-    if (g_bd6f3d)
-        distanceSquared = (float)(distanceSquared / (gCamera.field_f0 * gCamera.field_f0 * 4.0));
+    if (gCutsceneRunning)
+        distanceSquared = (float)(distanceSquared / (gCamera.LODDistMultiplier * gCamera.LODDistMultiplier * 4.0));
     float range = kind == 5 ? 288.0f : (kind >= 2 && kind <= 4 ? 144.0f : 18.0f);
     if (!(distanceSquared < range * range))
         return;
@@ -1495,7 +1493,7 @@ void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind) {
     float center = (length * 0.5f - bounds->m_vecMax.y) * centerFactor;
     position.x -= center * matrix.up.x;
     position.y -= center * matrix.up.y;
-    void* texture = gShadowTextures_cdb2f0[0];
+    void* texture = gShadowTextures[0];
     float height = 4.5f;
     switch (kind) {
         case 1: {
@@ -1503,17 +1501,17 @@ void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind) {
             if ((vehicle->m_typeStatus & 0xf8) == 0x20 && fabsf(matrix.right.z) > 0.6f)
                 widen += fabsf(matrix.right.z) * 4.0f;
             width *= widen;
-            texture = gShadowTextures_cdb2f0[3];
+            texture = gShadowTextures[3];
             break;
         }
         case 2:
-            texture = gShadowTextures_cdb2f0[2];
+            texture = gShadowTextures[2];
             if (vehicle == FindPlayerVehicle(-1, false)) // the original repeats this lookup per case group
                 height = 50.0f;
             break;
         case 3:
         case 5:
-            texture = gShadowTextures_cdb2f0[4];
+            texture = gShadowTextures[4];
             if (vehicle == FindPlayerVehicle(-1, false))
                 height = 50.0f;
             intensity = (short)gCurColours_c0f6a0.field_48_32;
@@ -1521,7 +1519,7 @@ void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind) {
         case 4:
             length *= 1.5f;
             width *= 2.2f;
-            texture = gShadowTextures_cdb2f0[4];
+            texture = gShadowTextures[4];
             break;
     }
 
@@ -1568,13 +1566,13 @@ void StoreVehicleLightShadow_74bdc0(CVehicle* vehicle, uintptr_t idOffset, void*
                                     float frontX, float frontY, float sideX, float sideY,
                                     unsigned char red, unsigned char green, unsigned char blue, float rearRange) {
     int mode = gCamera.m_cams[gCamera.m_nActiveCam].m_nMode;
-    bool unrestricted = mode == 1 || mode == 0x25 || g_bd6f3d;
+    bool unrestricted = mode == 1 || mode == 0x25 || gCutsceneRunning;
     const CVector& camera = *PLACEABLE_POS(&gCamera);
     float x = position->x - camera.x;
     float y = position->y - camera.y;
     float distanceSquared = x * x + y * y;
     if (!unrestricted) {
-        if (!(distanceSquared < 729.0f) || x * gCamera.field_dc + y * gCamera.field_e0 <= -rearRange)
+        if (!(distanceSquared < 729.0f) || x * gCamera.CamFrontXNorm + y * gCamera.CamFrontYNorm <= -rearRange)
             return;
         float distance = sqrtf(distanceSquared);
         if (20.25f <= distance) {
@@ -1626,7 +1624,7 @@ void StoreShadowForPole_74c090(CEntity* e, float x, float y, float z, float heig
     float fy = -gSunDirs[gTimeCycleIndex][1] * half;
     pos.x += fx;
     pos.y += fy;
-    StoreStaticShadow((uintptr_t)e + 0x33 + id, 1, gShadowTextures_cdb2f0[11], &pos, fx, fy,
+    StoreStaticShadow((uintptr_t)e + 0x33 + id, 1, gShadowTextures[11], &pos, fx, fy,
                       width * gTc_c0d128[gTimeCycleIndex],
                       width * gTc_c0d0e8[gTimeCycleIndex], (short)(a * 2 / 3), 0, 0, 0, 9.0f, 1.0f,
                       40.0f, 0, 0.0f);

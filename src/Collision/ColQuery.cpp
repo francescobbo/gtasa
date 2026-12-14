@@ -1,4 +1,4 @@
-// Boundary: unproven: objmap low; collision-model queries (0x54bfe0 CColTriangle, Draft_54ba50, Draft_54c010) at the end of the unit
+// Boundary: unproven: objmap low; collision-model queries (0x54bfe0 CColTriangle, CGame::ReInitGameObjectVariables, Draft_54c010) at the end of the unit
 // floating range; this unit takes the low end). Evidence: 0x54b9e0 calls 0x54e240 (LoadingScreen, 0x54c4d0-
 #include "Common.h"
 #include "ShadowLights.h"
@@ -100,21 +100,21 @@
 #include "GameFlags.h"
 #include "TextFunctions.h"
 #include "RwHelpers.h"
+#include "Game.h"
 extern unsigned int gDraft_bffbb4; // 0xbffbb4 (defined in GameStep.cpp)
-void Func_469dd0();                                                  // 0x469dd0
+void StartTestScript();                                                  // 0x469dd0
 void ProcessScripts();                                               // 0x46ef30
 void Sprite2dInitPerFrame();   // 0x756aa0
 void ProcessScripts();                          // 0x46ef30
-extern char g_bd6f3d;                           // 0xbd6f3d
+extern char gCutsceneRunning;                           // 0xbd6f3d
 extern float gTimeStep;                      // 0xc0fd50
 void* RwMemoryMove(void* a0); // 0x778760
 extern CRealTimeShadowManager gRealTimeShadows; // 0xcdb260
 class CEntity;
-extern float g_ccef24;                                   // 0xccef24
-void Draft_54ba50();                                     // 0x54ba50
+extern float gLODDistance;                                   // 0xccef24
 void* RwMemoryMove(void* a0);                            // 0x778760
 float Func_734240();                                   // 0x734240
-extern float g_ccef30;                                 // 0xccef30
+extern float gAspectRatio;                                 // 0xccef30
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
 void Sprite2dInitPerFrame();                                           // 0x756aa0
 void Func_541b70();                                                    // 0x541b70
@@ -131,44 +131,44 @@ void FontRender();                                     // 0x737b80
 void Func_541b70();                                    // 0x541b70
 void Func_761290();                                    // 0x761290
 void ShowFrame(RwCamera* cam);                           // 0x637290: show raster
-extern float g_ccef30;                                 // 0xccef30: aspect ratio
+extern float gAspectRatio;                                 // 0xccef30: aspect ratio
 extern int gScreenH;                                             // 0xca3db4
 extern CAudioEngine AudioEngine;                          // 0x93c998
 extern int gScreenH;                         // 0xca3db4
 void FontRender();                        // 0x737b80
-extern char g_bd6f3d;               // 0xbd6f3d
+extern char gCutsceneRunning;               // 0xbd6f3d
 extern float gTimeStep; // 0xc0fd50
-extern char g_bd6f3d;            // 0xbd6f3d
+extern char gCutsceneRunning;            // 0xbd6f3d
 extern int gScreenH;             // 0xca3db4
-extern float g_ccef24;           // 0xccef24
+extern float gLODDistance;           // 0xccef24
 void ClearSkidmarks();                     // 0x74c940
-void Func_407fb0(char a0);                                                                                                                                                   // 0x407fb0
-void Func_4225b0();                        // 0x4225b0
-void Func_43f6f0();                        // 0x43f6f0
-void Func_446780();                        // 0x446780
-void Func_45dbd0();                        // 0x45dbd0
-void Func_464ef0();                        // 0x464ef0
-char Func_53ae90(int a0);                                                                                                                                                    // 0x53ae90
-void Func_56bed0();                        // 0x56bed0
-void Func_57a5b0();                        // 0x57a5b0
-void Func_57abf0();                        // 0x57abf0
-void Func_57add0();                        // 0x57add0
-void Func_5948e0();                        // 0x5948e0
-void Func_59f350();                        // 0x59f350
-void Func_5d8f70(int);                                                                                                                                                       // 0x5d8f70
-void Func_5d95f0();                        // 0x5d95f0
-int Func_5fa680();                                                                                                                                                           // 0x5fa680
-void Func_5fac50();                        // 0x5fac50
-void Func_624350();                        // 0x624350
-void Func_638000();                        // 0x638000
+void DisableCopBikes(char a0);                                                                                                                                                   // 0x407fb0
+void InitCarCtrl();                        // 0x4225b0
+void InitDarkel();                        // 0x43f6f0
+void InitGangWarsAtStartOfGame();                        // 0x446780
+void InitVehicleRecording();                        // 0x45dbd0
+void InitRestart();                        // 0x464ef0
+char InitialiseClock(int a0);                                                                                                                                                    // 0x53ae90
+void InitRopes();                        // 0x56bed0
+void InitialiseTimer();                        // 0x57a5b0
+void InitUserDisplay();                        // 0x57abf0
+void InitialiseWantedStaticVariables();                        // 0x57add0
+void ReInitialiseHud();                        // 0x5948e0
+void InitialiseMenuSystem();                        // 0x59f350
+void InitialiseTimeCycle(int);                                                                                                                                                       // 0x5d8f70
+void InitialisePopCycle();                        // 0x5d95f0
+int InitialiseGangs();                                                                                                                                                           // 0x5fa680
+void InitialisePed();                        // 0x5fac50
+void ReStartDecisionMakers();                        // 0x624350
+void InitCover();                        // 0x638000
 void InitMessages();                        // 0x6cc7e0
-void Func_6f45e0();                        // 0x6f45e0
-void Func_6f52c0();                        // 0x6f52c0
-int Func_6f8e10();                                                                                                                                                           // 0x6f8e10
-void Func_734230(float f);                                                                                                                                                   // 0x734230
-void Func_740290();                        // 0x740290
-void Func_75cad0();                        // 0x75cad0
-void Func_76d610();                        // 0x76d610
+void InitCarGenerators();                        // 0x6f45e0
+void InitCranes();                        // 0x6f52c0
+int InitHelis();                                                                                                                                                           // 0x6f8e10
+void SetFOV(float f);                                                                                                                                                   // 0x734230
+void ScriptResetForEffects();                        // 0x740290
+void InitWeather();                        // 0x75cad0
+void InitialiseWeapons();                        // 0x76d610
 void InitAtStartOfGame();                        // 0x443e60
 void InitCheckpoints();                    // 0x752ff0
 void InitGarages();                        // 0x44bb60
@@ -182,9 +182,9 @@ void InitScripts();                        // 0x46dbb0
 void InitStats();                          // 0x572b60
 void InitTrains();                         // 0x7077a0
 void ReleasePedSlots();             // 0x40c220
-extern char g_bffc14;            // 0xbffc14
-extern char g_bffc15;            // 0xbffc15
-extern char g_c100bb; // 0xc100bb
+extern char gbLARiots;            // 0xbffc14
+extern char gbLARiots_NoPoliceCars;            // 0xbffc15
+extern char gDoingCarCollisions; // 0xc100bb
 
 // ---- one record's frame (0x54a290). Record (0x28): field_0 +0 (1 active, 2 script, 8, 0x10), position
 // +4, entity on fire +0x10 (a reference), creator +0x14, end time +0x18, strength +0x1c (grows
@@ -195,32 +195,32 @@ static CVector* EntityPos_54a2(CPlaceable* e) { return e->m_matrix ? &e->m_matri
 bool Func_54bfe0(CColTriangle** param_1); // 0x54bfe0 (ColTriangleMove.cpp)
 
 // 0x54ba50
-void Draft_54ba50() {
-    gCamera.Func_5d99d0();
+void CGame::ReInitGameObjectVariables() {
+    gCamera.Init();
     InitAtStartOfGame();
-    Func_446780();
-    Func_57add0();
-    gCamera.Func_5d99d0();
+    InitGangWarsAtStartOfGame();
+    InitialiseWantedStaticVariables();
+    gCamera.Init();
     gCamera.SetRwCamera(gRwCamera);
     ClearSkidmarks();
-    Func_75cad0();
-    Func_638000();
-    Func_57abf0();
+    InitWeather();
+    InitCover();
+    InitUserDisplay();
     InitMessages();
-    Func_464ef0();
-    Func_740290();
-    g_c100bb = 0;
-    Func_5948e0();
+    InitRestart();
+    ScriptResetForEffects();
+    gDoingCarCollisions = 0;
+    ReInitialiseHud();
     InitRadar();
-    Func_4225b0();
-    gPaths.Func_451fa0();
-    Func_5d8f70(0);
-    Func_5d95f0();
-    Func_734230(120.0f);
-    g_ccef24 = 500.0f;
+    InitCarCtrl();
+    gPaths.ReInit();
+    InitialiseTimeCycle(0);
+    InitialisePopCycle();
+    SetFOV(120.0f);
+    gLODDistance = 500.0f;
     gCurrArea = 0;
-    Func_5fac50();
-    Func_76d610();
+    InitialisePed();
+    InitialiseWeapons();
     InitPopulation();
     CPlayerInfo* p = gPlayerInfos;
     for (int n = 2; n != 0; n--) {
@@ -229,38 +229,38 @@ void Draft_54ba50() {
     }
     gPlayerIndex = 0;
     InitLights();
-    g_bffc15 = 0;
-    g_bffc14 = 0;
+    gbLARiots_NoPoliceCars = 0;
+    gbLARiots = 0;
     InitScripts();
-    Func_59f350();
-    Func_5fa680();
-    Func_57a5b0();
-    Func_53ae90(1000);
-    Func_6f45e0();
-    Func_6f8e10();
+    InitialiseMenuSystem();
+    InitialiseGangs();
+    InitialiseTimer();
+    InitialiseClock(1000);
+    InitCarGenerators();
+    InitHelis();
     InitObjGroups();
-    Func_43f6f0();
+    InitDarkel();
     InitStats();
     InitGarages();
     InitRoadBlocks();
-    Func_407fb0(0);
+    DisableCopBikes(0);
     InitCheckpoints();
-    Func_56bed0();
+    InitRopes();
     InitScriptSounds();
-    Func_624350();
-    Func_45dbd0();
+    ReStartDecisionMakers();
+    InitVehicleRecording();
     gFireManager.Init();
     g_interiorMan.Init();
-    g_c44d20.Init();
+    gProcObjMan.Init();
     g_waterCreatureMan.Init();
     gRealTimeShadows.Init();
     ReleasePedSlots();
     AudioEngine.ResetStatistics();
-    if (gMenu.field_60 == 0) {
-        Func_6f52c0();
-        Func_469dd0();
+    if (gMenu.WantsToLoad == 0) {
+        InitCranes();
+        StartTestScript();
         ProcessScripts();
-        gCamera.Func_5397c0();
+        gCamera.Process();
         InitTrains();
     }
     CPad::GetPad(0)->Clear(1, 1);
@@ -282,11 +282,11 @@ bool Draft_54c010(CColModel* param_1, char param_2) {
                     return 1;
             }
         }
-        if (p->field_10 != 0) {
+        if (p->m_pLines != 0) {
             gDraft_bffbb4++;
-            void* n = RwMemoryMove(p->field_10);
-            if (n != p->field_10) {
-                p->field_10 = (char*)n;
+            void* n = RwMemoryMove(p->m_pLines);
+            if (n != p->m_pLines) {
+                p->m_pLines = (CColLine*)n;
                 if (param_2)
                     return 1;
             }
@@ -318,7 +318,7 @@ bool Draft_54c010(CColModel* param_1, char param_2) {
             intptr_t diff = (intptr_t)n - (intptr_t)p;
             if (n->m_pSpheres != 0) n->m_pSpheres = (CColSphere*)((intptr_t)n->m_pSpheres + diff);
             if (n->m_pBoxes != 0) n->m_pBoxes = (CColBox*)((intptr_t)n->m_pBoxes + diff);
-            if (n->field_10 != 0) n->field_10 += diff; // char*: byte offsets, as the int add was
+            if (n->m_pLines != 0) n->m_pLines = (CColLine*)((intptr_t)n->m_pLines + diff);
             if (n->m_pVertices != 0) n->m_pVertices = (char*)n->m_pVertices + diff;
             if (n->m_pTriangles != 0) n->m_pTriangles = (CColTriangle*)((intptr_t)n->m_pTriangles + diff);
             if (n->m_pTrianglePlanes != 0) {

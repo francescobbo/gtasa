@@ -147,7 +147,7 @@ extern float gEvictBigScale; // 0x940134 (distance scale for entities with flag 
 // 0x766bb0
 int GetObjectFadeAlpha_766bb0(CBaseModelInfo* mi, CEntity* e, float dist) {
     float fade = 20.0f;
-    float lod = gCamera.field_f0 * mi->m_fDrawDistance;
+    float lod = gCamera.LODDistMultiplier * mi->m_fDrawDistance;
     float r = gStreamRange + mi->m_pColModel->m_boundSphere.m_radius;
     float d = lod < r ? lod : r;
     if (!e->m_lod) {
@@ -333,15 +333,15 @@ void SetAtomicRenderCB(RpAtomic* atomic, RpAtomicCallBackRender cb) {
 void Func_766fe0(RwCamera* cam) {
     gPtr = cam;
     gCameraPosition = (CVector*)&cam->object.object.parent->modelling.pos;
-    g_d14034 = (float)((gCamera.field_f0 * 20.0) * (gCamera.field_f0 * 20.0));
-    g_d14030 = (float)((gCamera.field_f0 * 50.0) * (gCamera.field_f0 * 50.0));
-    g_d1404c = (float)((gCamera.field_f4 * 45.0) * (gCamera.field_f4 * 45.0));
-    g_d14048 = (float)((gCamera.field_f4 * 70.0) * (gCamera.field_f4 * 70.0));
-    float v = (float)((gCamera.field_f4 * 150.0) * (gCamera.field_f4 * 150.0));
+    g_d14034 = (float)((gCamera.LODDistMultiplier * 20.0) * (gCamera.LODDistMultiplier * 20.0));
+    g_d14030 = (float)((gCamera.LODDistMultiplier * 50.0) * (gCamera.LODDistMultiplier * 50.0));
+    g_d1404c = (float)((gCamera.GenerationDistMultiplier * 45.0) * (gCamera.GenerationDistMultiplier * 45.0));
+    g_d14048 = (float)((gCamera.GenerationDistMultiplier * 70.0) * (gCamera.GenerationDistMultiplier * 70.0));
+    float v = (float)((gCamera.GenerationDistMultiplier * 150.0) * (gCamera.GenerationDistMultiplier * 150.0));
     g_d14044 = v;
     g_d14040 = v;
-    g_d1403c = (float)((gCamera.field_f0 * 60.0) * (gCamera.field_f0 * 60.0));
-    g_d14038 = (float)((gCamera.field_f0 * 70.0) * (gCamera.field_f0 * 70.0));
+    g_d1403c = (float)((gCamera.LODDistMultiplier * 60.0) * (gCamera.LODDistMultiplier * 60.0));
+    g_d14038 = (float)((gCamera.LODDistMultiplier * 70.0) * (gCamera.LODDistMultiplier * 70.0));
 }
 // 0x7671b0
 RwBool VehicleRenderCB(RpClump* clump) { return TestClumpVisibility(clump); }
@@ -611,7 +611,7 @@ RpAtomic* RenderWeaponCB(RpAtomic* atomic) {
     const RwV3d* position = &RwFrameGetLTM(frame)->pos;
     const CVector* camera = gCameraPosition;
     CVector offset(position->x - camera->x, position->y - camera->y, position->z - camera->z);
-    float range = model->m_fDrawDistance * gCamera.field_f0;
+    float range = model->m_fDrawDistance * gCamera.LODDistMultiplier;
     float distanceSquared = offset.MagnitudeSqr();
     if (distanceSquared < range * range)
         AtomicDefaultRenderCallBack(atomic);

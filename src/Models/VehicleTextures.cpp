@@ -13,8 +13,9 @@ RwTexture* gVehicleLightsTexture; // 0xbc5dc8
 RwTexture* gVehicleLightsOnTexture; // 0xbc5dcc
 RwTextureCallBackFind gTextureFindCallback; // 0xbc5ddc the texture find callback before UseVehicleTextures
 
+// name: Android CVehicleModelInfo::ShutdownLightTexture
 // 0x4d1690
-void Func_4d1690() {
+void ShutdownLightTexture() {
     if (gVehicleLightsTexture) {
         RwTextureDestroy(gVehicleLightsTexture);
         gVehicleLightsTexture = 0;

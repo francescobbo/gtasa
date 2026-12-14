@@ -44,20 +44,20 @@ void IKChain_c::Func_635630() {
     if (m_UpdateFlag) {
         CEntity* ent = this->m_Target;
         if (!ent) {
-            *target = field_38;
+            *target = m_offsetPos;
         } else {
             RwMatrix* m = ent->m_rwObject ? &ent->m_rwObject->parent->modelling : 0;
             if (this->m_OffsetBone != -1) {
                 ((CPed*)ent)->GetBonePosition_600510(target, this->m_OffsetBone, false);
                 if (m) {
                     CVector v;
-                    RwV3dTransformVector(&v, &field_38, m);
+                    RwV3dTransformVector(&v, &m_offsetPos, m);
                     target->x += v.x;
                     target->y += v.y;
                     target->z += v.z;
                 }
             } else if (m)
-                RwV3dTransformPoint(target, &field_38, m);
+                RwV3dTransformPoint(target, &m_offsetPos, m);
         }
     }
     for (int i = 0; i < this->m_BonesCount; i++) {
@@ -115,34 +115,37 @@ void IKChain_c::SetOffsetBoneTag(int a0) { m_OffsetBone = a0; }
 
 // 0x6359b0
 void IKChain_c::Func_6359b0(int a0, int a1, int a2) {
-    *(int*)&field_38.x = a0; // sic: the original stores the dwords (0x6359b0 matches)
-    *(int*)&field_38.y = a1; // sic
-    *(int*)&field_38.z = a2; // sic
+    *(int*)&m_offsetPos.x = a0; // sic: the original stores the dwords (0x6359b0 matches)
+    *(int*)&m_offsetPos.y = a1; // sic
+    *(int*)&m_offsetPos.z = a2; // sic
 }
 
+// name: Android IKChainManager_c::Init
 // 0x635e00
-bool CIkMgr::Func_635e00() {
+bool CIkMgr::Init() {
     for (int i = 0; i < 0x20; i++)
         list_b0c.AddToFront((CListLink*)&entries[i]);
     return true;
 }
 
+// name: Android IKChainManager_c::Exit
 // 0x635e30
-void CIkMgr::Func_635e30() {
-    for (IKChain_c* c = (IKChain_c*)this->list_b00.head; c; c = (IKChain_c*)c->field_0.next) {
+void CIkMgr::Exit() {
+    for (IKChain_c* c = (IKChain_c*)this->list_b00.head; c; c = (IKChain_c*)c->m_ListItem.next) {
         for (int i = 0; i < c->m_BonesCount; i++)
-            gBonePool.Func_635080(c->m_Bones[i]);
+            gBonePool.ReturnBoneNode(c->m_Bones[i]);
         operator delete[](c->m_Bones);
         c->m_Bones = 0;
     }
-    list_b00.Func_4b03c0();
-    list_b0c.Func_4b03c0();
+    list_b00.RemoveAll();
+    list_b0c.RemoveAll();
 }
 
+// name: Android IKChainManager_c::Reset
 // 0x635ea0
-void CIkMgr::Func_635ea0() {
-    Func_635e30();
-    Func_635e00();
+void CIkMgr::Reset() {
+    Exit();
+    Init();
 }
 
 // 0x635990
@@ -238,7 +241,7 @@ CIkMgr::~CIkMgr() {}
 // 0x6355f0
 void IKChain_c::Func_6355f0() {
     for (int i = 0; i < this->m_BonesCount; i++)
-        gBonePool.Func_635080(this->m_Bones[i]);
+        gBonePool.ReturnBoneNode(this->m_Bones[i]);
     operator delete[](m_Bones);
     m_Bones = 0;
 }
@@ -247,7 +250,7 @@ void IKChain_c::Func_6355f0() {
 void CIkMgr::Func_635ed0(IKChain_c* chain) {
     IKChain_c* c = chain;
     for (int i = 0; i < c->m_BonesCount; i++)
-        gBonePool.Func_635080(((void**)c->m_Bones)[i]);
+        gBonePool.ReturnBoneNode(((void**)c->m_Bones)[i]);
     operator delete[](((void*)c->m_Bones));
     c->m_Bones = 0;
     list_b00.Remove((CListLink*)chain);
@@ -327,11 +330,11 @@ bool IKChain_c::Func_636130(const char* name, int a2, CPed* a3, int a4, CVector 
     if (a7)
         a7->RegisterReference(&m_Target);
     this->m_OffsetBone = a8;
-    this->field_38 = v2;
+    this->m_offsetPos = v2;
     this->m_Speed = f;
     m_UpdateFlag = 1;
-    field_55 = (char)a2;
-    field_56 = (char)a10;
+    m_slotId = (char)a2;
+    m_priority = (char)a10;
     return true;
 }
 
@@ -376,8 +379,8 @@ void CIkMgr::Func_636460(float t) {
             code = 1;
         }
         gScanCode = code;
-        for (IKChain_c* n = (IKChain_c*)this->list_b00.head; n; n = (IKChain_c*)n->field_0.next) {
-            if (pass != (unsigned char)n->field_55)
+        for (IKChain_c* n = (IKChain_c*)this->list_b00.head; n; n = (IKChain_c*)n->m_ListItem.next) {
+            if (pass != (unsigned char)n->m_slotId)
                 continue;
             CEntity* e = (CEntity*)n->m_Ped;
             if (e && e->m_ScanCode != code) {
@@ -414,7 +417,7 @@ bool CIkMgr::CanAccept(CPed* ped, float range) {
         return false;
     if (!ped->IsAlive() || !ped->IsOnScreen())
         return false;
-    if (gCamera.field_830 == 7)
+    if (gCamera.PlayerWeaponMode.Mode == 7)
         return true;
     if (range < 999.0) {
         CVector* cp = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
@@ -559,7 +562,7 @@ CIKBone* IKChain_c::GetBoneNodeFromTag(int param_2) {
 void IKChain_c::UpdateOffset(int boneId, CVector offset) {
     CVector v = offset;
     m_OffsetBone = boneId;
-    field_38 = v;
+    m_offsetPos = v;
 }
 
 // 0x636320

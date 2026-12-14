@@ -359,7 +359,7 @@ bool CTaskSimplePlayHandSignalAnim::ProcessPed(CPed* actor) {
     return ANIM_FLAGS(this).b0;
 }
 
-void RemoveModel_408cd0(int model); // 0x408cd0
+void StreamingRemoveModel(int model); // 0x408cd0
 
 // 0x63b620
 CTaskComplexPlayHandSignalAnim::~CTaskComplexPlayHandSignalAnim() {
@@ -374,7 +374,7 @@ CTaskComplexPlayHandSignalAnim::~CTaskComplexPlayHandSignalAnim() {
     if (field_14 & 4) {
         CAnimManager::RemoveAnimBlockRef(block);
     } else if ((left->m_nRefCount == 0 || right->m_nRefCount == 0) && block != -1 && (unsigned short)gAnimBlocks[block].refCnt == 0) {
-        RemoveModel_408cd0(block + 0x63e7);
+        StreamingRemoveModel(block + 0x63e7);
     }
 }
 

@@ -43,10 +43,10 @@ FILE* FileOpen(const char* name, const char* mode);
 int FileClose(FILE* f);
 void SetWorkDir(const char* dir);
 char* LoadLine(FILE* f);
-extern float g_ccef30;
+extern float gAspectRatio;
 extern unsigned char gClockHours;
 void UpdateCoronaCoors_731010(uintptr_t id, CVector* pos, float farClip, float angle);
-extern float g_d0d074;
+extern float gRain;
 extern float gWeatherA;
 extern float gWeatherB;
 void WorldRemove(class CEntity* e);
@@ -74,7 +74,7 @@ int GxtStrlen(const char* s);
 void ExpandKeyTokens(char* s);
 extern char gStatNameBuf[356];
 int ProcessString_737b90(char draw, float x0, float y, const char* s);
-void RemoveAllObjGroups_734c30();
+void ShutdownEscalators();
 
 float Func_734240();
 void Func_7342d0();
@@ -83,8 +83,8 @@ void RenderPlaneTrails();
 void ClearPlaneTrails_734540();
 void Func_734ac0();
 void Func_734b80();
-void RemoveAllObjGroups_734c30();
-void Func_734fa0();
+void ShutdownEscalators();
+void ShutdownMovingThings();
 void InitObjGroups();
 void Func_735bc0();
 void GxtStrcpy(const char* src, char* dst);
@@ -125,7 +125,7 @@ void Font_736ef0(unsigned char a);
 unsigned char Func_736f30(unsigned char c);
 float ScriptTextCharWidth(unsigned char c);
 float FontCharWidth(unsigned char c);
-void Func_737110();
+void InitFontPerFrame();
 void RenderFontBuffer();
 void PrintStringPart_737440(float x, float y, const char* start, const char* end, float spacing);
 float Func_737a70(const char* s, bool full, bool scriptText);
@@ -141,13 +141,13 @@ void SetSpriteQuad_757d90(const CRect& rc, const unsigned char* c, float u0, flo
 void FlushSpriteBuffer_756b20(); // 0x756b20
 
 extern CPlaneTrail gPlaneTrails_cd1950[3];
-extern CFontRun gRunState_cd2078;
+extern CFontRun gFontRenderState;
 extern unsigned short gModelId_93fefc;
 extern unsigned short gModelId_93ff00;
-extern char gFontBuffer_cd1c58[0x200];
+extern char gFontBuffer[0x200];
 extern CFontDetails gFontDetails;
 extern unsigned char gFontProps[2][0xd2];
-extern CEscalator gRecs_ccef50[32];
+extern CEscalator gEscalators[32];
 extern short gLineIndices_94cf18[38];
 extern char gDeletingObjects;
 extern char* gFontBufferPtr;
@@ -244,9 +244,9 @@ void Func_735da0(unsigned char* s) {
 float GlyphWidth_735dd0(unsigned char c) {
     if (c == 0x3f)
         c = 0;
-    if (gRunState_cd2078.proportional == 1)
-        return gFontProps[gRunState_cd2078.style][c];
-    return gFontProps[gRunState_cd2078.style][0xd1];
+    if (gFontRenderState.proportional == 1)
+        return gFontProps[gFontRenderState.style][c];
+    return gFontProps[gFontRenderState.style][0xd1];
 }
 
 // 0x735e20
@@ -313,7 +313,7 @@ void FreeFontSprites_54b(bool buttonsOnly) {
 // one glyph quad (or the token's button icon) at (x, y) in the current run state
 // 0x736170
 void PrintChar_736170(float x, float y, unsigned char c) {
-    CFontRun& r = gRunState_cd2078;
+    CFontRun& r = gFontRenderState;
     if (y < 0.0f || (float)gScreenH < y || x < 0.0f || (float)gScreenW < x)
         return;
     if (gFontToken) {
@@ -350,14 +350,14 @@ void PrintChar_736170(float x, float y, unsigned char c) {
                 float vb2 = (float)(0.078125 + v) - (float)0.002099999925121665;
                 float ur = (u + (float)0.0625) - (float)0.004999999888241291;
                 float vt = (float)0.002099999925121665 + v;
-                SetSpriteQuad_757d90(rc, gRunState_cd2078.color, u, vt, ur, vt, u, vb2, ur, vb2);
+                SetSpriteQuad_757d90(rc, gFontRenderState.color, u, vt, ur, vt, u, vb2, ur, vb2);
                 return;
             }
             rc.right = r.scaleX * (float)32.0 + x;
             rc.bottom = r.scaleY * (float)32.0 * (float)0.5 + y;
             float ur = (u + (float)0.0625) - (float)0.0010000000474974513;
             float vb2 = ((float)0.078125 + v) - (float)0.01600000075995922;
-            SetSpriteQuad_757d90(rc, gRunState_cd2078.color, u, v + (float)0.002099999925121665, ur,
+            SetSpriteQuad_757d90(rc, gFontRenderState.color, u, v + (float)0.002099999925121665, ur,
                                  v + (float)0.002099999925121665, u, vb2, ur,
                                  ((float)0.078125 + v) - (float)0.014999999664723873);
             return;
@@ -387,7 +387,7 @@ void PrintChar_736170(float x, float y, unsigned char c) {
     }
     rc.right += x;
     rc.left = x;
-    SetSpriteQuad_757d90(rc, gRunState_cd2078.color, u, v0, u1, v1, u, v2, ub, vb);
+    SetSpriteQuad_757d90(rc, gFontRenderState.color, u, v0, u1, v1, u, v2, ub, vb);
 }
 
 // 0x7365e0
@@ -586,7 +586,7 @@ void FontSetScale(float x, float y) {
 // scale, x narrowed (* 0.8) for languages 1..4
 // 0x736c20
 void Func_736c20(float x, float y) {
-    switch ((signed char)gMenu.field_84) {
+    switch ((signed char)gMenu.m_PrefsLanguage) {
         case 1: x *= 0.8f; break; // four identical cases: the original has a 4-entry jump table
         case 2: x *= 0.8f; break;
         case 3: x *= 0.8f; break;
@@ -774,15 +774,16 @@ float FontCharWidth(unsigned char c) {
 }
 
 // per-frame reset of the text state (0xcd1c50 buffer), then the screen z range
+// name: Android CFont::InitPerFrame
 // 0x737110
-void Func_737110() {
+void InitFontPerFrame() {
     gFontDetails.shadow = 0;
     gFontNewLine = 0;
     gFontToken = 0;
     gFontDetails.edge[0] = 0;
     gFontDetails.edge[1] = 0;
-    gRunState_cd2078.style = -1;
-    gFontBufferPtr = gFontBuffer_cd1c58;
+    gFontRenderState.style = -1;
+    gFontBufferPtr = gFontBuffer;
     Func_753b70();
 }
 
@@ -791,15 +792,15 @@ void ExpandKeyTokens(char* s);              // 0x6cbc50
 // draws the queued runs (one texture per style), then empties the queue
 // 0x737150
 void RenderFontBuffer() {
-    if (gFontBufferPtr == gFontBuffer_cd1c58)
+    if (gFontBufferPtr == gFontBuffer)
         return;
-    gFontSprites[gRunState_cd2078.style].SetRenderState();
+    gFontSprites[gFontRenderState.style].SetRenderState();
     RwRenderStateSet(0xc, 1);
-    CFontRun& r = gRunState_cd2078;
-    gRunState_cd2078.Copy((const CFontRun*)gFontBuffer_cd1c58);
+    CFontRun& r = gFontRenderState;
+    gFontRenderState.Copy((const CFontRun*)gFontBuffer);
     unsigned char col[4] = {r.color[0], r.color[1], r.color[2], r.color[3]};
     float x = r.x, y = r.y;
-    char* p = gFontBuffer_cd1c58 + 0x30;
+    char* p = gFontBuffer + 0x30;
     while (p < gFontBufferPtr) {
         if (!*p) {
             char* q;
@@ -809,7 +810,7 @@ void RenderFontBuffer() {
             } while ((uintptr_t)p & 3);
             if (gFontBufferPtr <= p)
                 break;
-            gRunState_cd2078.Copy((const CFontRun*)p);
+            gFontRenderState.Copy((const CFontRun*)p);
             col[0] = r.color[0];
             col[1] = r.color[1];
             col[2] = r.color[2];
@@ -853,27 +854,27 @@ void RenderFontBuffer() {
         if (!*p) {
             if (gFontToken) {
                 gFontToken = 0;
-                gFontSprites[gRunState_cd2078.style].SetRenderState();
+                gFontSprites[gFontRenderState.style].SetRenderState();
             }
         } else if (!gFontToken)
             p++;
         else {
             gFontToken = 0;
-            gFontSprites[gRunState_cd2078.style].SetRenderState();
+            gFontSprites[gFontRenderState.style].SetRenderState();
         }
     }
     FlushSpriteBatch();
     FlushSpriteBuffer_756b20();
-    gFontBufferPtr = gFontBuffer_cd1c58;
+    gFontBufferPtr = gFontBuffer;
 }
 
 // queues one line run [start, end) at (x, y) (shadow or 8-way outline runs first)
 // 0x737440
 void PrintStringPart_737440(float x, float y, const char* start, const char* end, float spacing) {
     unsigned char saved[4] = {gFontDetails.color[0], gFontDetails.color[1], gFontDetails.color[2], gFontDetails.color[3]};
-    if (gRunState_cd2078.style != gFontDetails.style) {
+    if (gFontRenderState.style != gFontDetails.style) {
         RenderFontBuffer();
-        gRunState_cd2078.style = gFontDetails.style;
+        gFontRenderState.style = gFontDetails.style;
     }
     float kx = (float)gScreenW / (float)640.0, ky = (float)gScreenH / (float)448.0;
     if (!gFontDetails.shadow) {
@@ -926,7 +927,7 @@ void PrintStringPart_737440(float x, float y, const char* start, const char* end
         gFontDetails.isShadow = 0;
         gFontDetails.shadow = sh;
     }
-    if (gFontBuffer_cd1c58 + 0x1cc - end + start <= gFontBufferPtr)
+    if (gFontBuffer + 0x1cc - end + start <= gFontBufferPtr)
         RenderFontBuffer();
     CFontRun* h = (CFontRun*)gFontBufferPtr;
     char* d = gFontBufferPtr + 0x30;
@@ -953,7 +954,7 @@ void PrintStringPart_737440(float x, float y, const char* start, const char* end
     while (s < end) {
         if (*s == '~') {
             unsigned char t[4] = {gFontDetails.color[0], gFontDetails.color[1], gFontDetails.color[2], gFontDetails.color[3]};
-            const char* n = ParseToken_736690(s, t, gRunState_cd2078.isShadow, 0);
+            const char* n = ParseToken_736690(s, t, gFontRenderState.isShadow, 0);
             if (!gFontDetails.isShadow && !gFontToken) {
                 gFontDetails.color[0] = t[0];
                 gFontDetails.color[1] = t[1];
@@ -1209,9 +1210,9 @@ void PrintString(float x, float y, const char* s) {
         return;
     if (gFontDetails.field_1b) {
         CRect r = {1000000.0f, -1000000.0f, -1000000.0f, 1000000.0f};
-        gRunState_cd2078.color[0] = gFontDetails.color[0];
-        gRunState_cd2078.color[1] = gFontDetails.color[1];
-        gRunState_cd2078.color[2] = gFontDetails.color[2];
+        gFontRenderState.color[0] = gFontDetails.color[0];
+        gFontRenderState.color[1] = gFontDetails.color[1];
+        gFontRenderState.color[2] = gFontDetails.color[2];
         GetTextRect_7380b0(&r, x, y, s);
         if (gFontDetails.field_1c) {
             r.bottom -= 1.0f;

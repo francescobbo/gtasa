@@ -164,9 +164,9 @@ CProcObjectMan::~CProcObjectMan() {}
 // 0x5bb170
 CProcObjectMan::CProcObjectMan() {}
 
-// 0x89b620 target: ??__Eg_c44d20@@YAXXZ
-// 0x89d9b0 target: ??__Fg_c44d20@@YAXXZ
-CProcObjectMan g_c44d20; // 0xc44d20 (its freeNodes is the list at 0xc49928)
+// 0x89b620 target: ??__EgProcObjMan@@YAXXZ
+// 0x89d9b0 target: ??__FgProcObjMan@@YAXXZ
+CProcObjectMan gProcObjMan; // 0xc44d20 name: Android g_procObjMan; (its freeNodes is the list at 0xc49928)
 
 // all nodes on the free list, then the types from data\procobj.dat
 // 0x5bb1f0
@@ -193,14 +193,15 @@ bool CProcObjectMan::Init() {
 }
 
 void WorldRemove(CEntity* e); // 0x57c480
+// name: Android ProcObjectMan_c::Exit (called by CGame::Shutdown and ShutDownForRestart)
 // 0x5bb340
-void CProcObjectMan::Func_5bb340() {
+void CProcObjectMan::Exit() {
     for (int i = 0; i < numInfos; i++) {
         CProcObjectListItem* node = (CProcObjectListItem*)infos[i].m_list.head;
         while (node) {
             CProcObjectListItem* next = (CProcObjectListItem*)node->m_node.next;
             infos[i].m_list.Remove((CListLink*)node);
-            g_c44d20.freeNodes.AddToFront((CListLink*)node);
+            gProcObjMan.freeNodes.AddToFront((CListLink*)node);
             CObject* obj = node->m_Obj;
             obj->DeleteRwObject();
             WorldRemove(obj);
@@ -209,7 +210,7 @@ void CProcObjectMan::Func_5bb340() {
             node = next;
         }
     }
-    freeNodes.Func_4b03c0();
+    freeNodes.RemoveAll();
 }
 
 // 0x5ba320
@@ -279,7 +280,7 @@ void CProcObjectMan::Func_5bb430(CPlantLocTri* r) {
                             gNumTempObjects = (unsigned short)(gNumTempObjects - 1);
                         }
                         info->m_list.Remove((CListLink*)node);
-                        g_c44d20.freeNodes.AddToFront((CListLink*)node);
+                        gProcObjMan.freeNodes.AddToFront((CListLink*)node);
                         CObject* obj = node->m_Obj;
                         obj->DeleteRwObject(); // vtable +0x20: CEntity slot 8
                         WorldRemove(node->m_Obj);
@@ -332,12 +333,12 @@ void WorldAdd(CEntity* e);     // 0x57c410
 // type's ranges and links the node into this type's list. Returns the node.
 // 0x5ba580
 CProcObjectListItem* CProcSurfaceInfo::Func_5ba580(float x, float y, float z, float nx, float ny, float nz, unsigned char kind) {
-    CProcObjectListItem* node = (CProcObjectListItem*)g_c44d20.freeNodes.RemoveHead(); // 0x4b0380
+    CProcObjectListItem* node = (CProcObjectListItem*)gProcObjMan.freeNodes.RemoveHead(); // 0x4b0380
     if (!node)
         return 0;
     (void)kind;
     // every early return below drops node (sic): the original never puts it back on freeNodes
-    if (field_34 && nz < 0.95f && g_c44d20.m_numAllocatedMatrices >= 200)
+    if (field_34 && nz < 0.95f && gProcObjMan.m_numAllocatedMatrices >= 200)
         return 0;
     bool hasInfo = gModelInfos[model]->m_nObjectInfoIndex != -1;
     if (hasInfo) {
@@ -413,7 +414,7 @@ CProcObjectListItem* CProcSurfaceInfo::Func_5ba580(float x, float y, float z, fl
         o->AllocateStaticMatrix();   // 0x5604d0
         o->SetMatrix_560620(&tm);    // 0x560620
         node->field_10 = 1;
-        g_c44d20.m_numAllocatedMatrices++;
+        gProcObjMan.m_numAllocatedMatrices++;
     } else {
         z = z - vOff.z + w;
         o->SetPosnV((CVector*)&x);          // 0x4259e0

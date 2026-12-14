@@ -19,6 +19,6 @@ struct CProjectileInfo {
 };
 typedef char CProjectileInfo_size_check[sizeof(CProjectileInfo) == 0x24 || sizeof(void*) != 4 ? 1 : -1];
 
-extern CObject* gFxState_d14b98[32];            // 0xd14b98 (the projectiles' objects)
-extern CProjectileInfo gFxRecords_d14c20[32];  // 0xd14c20
-void Func_76add0();                            // 0x76add0 destroys every record's fx (ProjectileFxClear.cpp)
+extern CObject* gProjectiles[32];            // 0xd14b98 (the projectiles' objects)
+extern CProjectileInfo gProjectileInfo[32];  // 0xd14c20
+void ShutdownProjectileInfo();                            // 0x76add0 destroys every record's fx (ProjectileFxClear.cpp)

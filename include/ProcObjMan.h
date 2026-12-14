@@ -45,7 +45,7 @@ struct CProcObjectMan {
     CProcObjectMan();                    // 0x5bb170
     ~CProcObjectMan();                   // 0x5ba2a0
     bool Init();                          // 0x5bb1f0
-    void Func_5bb340();                   // 0x5bb340 (frees every placed object and clears the free list)
+    void Exit();                   // 0x5bb340 (frees every placed object and clears the free list)
     void Func_5ba320();                   // 0x5ba320 (called each frame on the manager at 0xc44d20)
     void Func_5ba350();                   // 0x5ba350 (appends the types from data\procobj.dat, no reset)
     void Func_5ba340(CListLink* node); // 0x5ba340 (freeNodes.AddToFront(node))
@@ -57,4 +57,4 @@ struct CProcObjectMan {
     CProcObjectListItem nodes[0x200];     // +0x2408
     CList freeNodes;               // +0x4c08
 };
-extern CProcObjectMan g_c44d20; // 0xc44d20
+extern CProcObjectMan gProcObjMan; // 0xc44d20

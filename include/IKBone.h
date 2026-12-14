@@ -68,10 +68,10 @@ struct CIKBonePool {
     CList list; // +0x4c00
     CIKBonePool();     // 0x634f40
     ~CIKBonePool();    // 0x634fa0
-    bool Func_635000();                    // 0x635000 all bones on the free list (0x2e bytes of ids, all -1)
-    void Func_635040();                    // 0x635040 clears the list, then puts the bones on it
-    void Func_635030();                    // 0x635030 clears the list
+    bool Init();                    // 0x635000 all bones on the free list (0x2e bytes of ids, all -1)
+    void Reset();                    // 0x635040 clears the list, then puts the bones on it
+    void Exit();                    // 0x635030 clears the list
     CIKBone* Func_635070();                // 0x635070 a bone from the free list
-    void Func_635080(void* bone);          // 0x635080 back on the free list
+    void ReturnBoneNode(void* bone);          // 0x635080 back on the free list
 };
 extern CIKBonePool gBonePool; // 0xc9d5c8 (defined in Ragdoll/IKBone.cpp)

@@ -77,8 +77,9 @@ void CByteIntSetters_778130::Func_778590(int a0) { field_44 = a0; }
 void Func_7785f0() {}
 
 // Empty.
+// name: Android CMemoryMgr::Shutdown, empty, last call of main
 // 0x778600
-void Func_778600() {}
+void ShutdownMemoryMgr() {}
 
 // lo <= p < hi.
 // 0x778610

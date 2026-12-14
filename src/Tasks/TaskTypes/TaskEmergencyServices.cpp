@@ -387,7 +387,7 @@ CTask* CTaskComplexUseWaterCannon::CreateFirstSubTask(CPed* ped) {
 // 0x680ab0
 bool CTaskComplexUseWaterCannon::UpdateFireTruckControl(CPed* ped) {
     CVehicle* veh = ped->m_pVehicle;
-    if (veh->m_status == 3 && (field_c->field_0 & 1)) {
+    if (veh->m_status == 3 && (field_c->m_flags & 1)) {
         ((CAutomobile*)veh)->FireTruckControl(field_c);
         return false;
     }
@@ -596,7 +596,7 @@ CTask* CTaskComplexUseWaterCannon::ControlSubTask(CPed* p) {
     CTask* sub = m_pSubTask;
     if (sub->GetTaskType() == 0x2c5) {
         CVehicle* veh = ped->m_pVehicle;
-        if (veh->m_status == 3 && (field_c->field_0 & 1))
+        if (veh->m_status == 3 && (field_c->m_flags & 1))
             ((CAutomobile*)veh)->FireTruckControl(field_c);
         else
             return new CTaskSimpleCarDriveTimed(ped->m_pVehicle, 0);
@@ -872,7 +872,7 @@ CTask* CTaskComplexDriveFireTruck::ControlSubTask(CPed* p) {
     if (!(ped->m_nPedFlags & 0x100) || !ped->m_pVehicle)
         return CreateFirstSubTask(ped);
     if (sub->GetTaskType() == 0x2c6) {
-        if (m_bIsDriver && (m_pFire->field_0 & 8)) {
+        if (m_bIsDriver && (m_pFire->m_flags & 8)) {
             CFire* fire = gFireManager.Func_548eb0(PosOf((CEntity*)m_pVehicle), true, true);
             if (!fire)
                 return new CTaskComplexCarDriveWander(m_pVehicle, 0, 10.0f);

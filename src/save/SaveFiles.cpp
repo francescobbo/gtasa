@@ -26,8 +26,8 @@
 // Ownership inferred from monotone .bss order between surrounding globals.
 char gSavePath[256]; // 0xca3b50
 int gSaveSlotState[8]; // 0xca3c54
-char g_ca3c74; // 0xca3c74
-char g_ca3c75; // 0xca3c75
+char gJustLoadedDontFadeInYet; // 0xca3c74 name: Android JustLoadedDontFadeInYet (DoGameSpecificStuffAfterSucessLoad)
+char gStillToFadeOut; // 0xca3c75 name: Android StillToFadeOut
 bool gSaveFailed; // 0xca3c76
 bool gSaveLoading; // 0xca3c77
 unsigned g_ca3c78_54e; // 0xca3c78
@@ -64,14 +64,16 @@ bool CGameTimeStamp::Func_636bd0(CGameTimeStamp* p0) {
     return false;
 }
 
+// name: Android CGenericGameStorage::InitRadioStationPositionList
 // 0x636c50
-void Func_636c50() {}
+void InitRadioStationPositionList() {}
 
 // 0x636c60
 int Func_636c60() { return 0; }
 
+// name: Android CGenericGameStorage::RestoreForStartLoad
 // 0x636de0
-bool Func_636de0() { return false; }
+bool RestoreForStartLoad() { return false; }
 
 // 0x636df0
 C_PcSave::C_PcSave() : error(0) {}
@@ -136,8 +138,9 @@ void C_PcSave::PopulateSlotInfo() {
     }
 }
 
+// name: Android skeleton RsTimer (wraps psTimer)
 // 0x637260
-DWORD Func_637260() { return GetTimeMsPrecise(); }
+DWORD RsTimer() { return GetTimeMsPrecise(); }
 
 RwCamera* ShowCameraRaster(RwCamera* cam); // 0x779220 (platform/unit_778fa0.cpp)
 
@@ -159,15 +162,16 @@ void Func_6372b0(int a0) { Func_779920(a0); }
 // 0x6372e0
 void Func_6372e0(BOOL a0) { ShowMouseCursor(a0); }
 
+// name: Android skeleton RsMouseSetPos
 // 0x6372f0
-void Func_6372f0(CVector2D* v) { SetMousePosition(v); }
+void RsMouseSetPos(CVector2D* v) { SetMousePosition(v); }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_946394 = 0.0004f; // 0x946394
-// 0x89be50 target: ??__Eg_ca3c94@@YAXXZ
-float g_ca3c94 = g_946394 * 10.0; // 0xca3c94
+float gAccelConstSaveFiles = 0.0004f; // 0x946394
+// 0x89be50 target: ??__EgAccelConstX10SaveFiles@@YAXXZ
+float gAccelConstX10SaveFiles = gAccelConstSaveFiles * 10.0; // 0xca3c94
 
 // 0x636b10
 bool CGameTimeStamp::Func_636b10(CGameTimeStamp* p) {
@@ -198,35 +202,36 @@ void CGameTimeStamp::Func_636c10(unsigned char* a0, unsigned char* a1, unsigned 
 }
 
 // ---- 0x636c70, 0x636d30 (first draft, asm-faithful) ----
-extern char g_ca3c74;                           // 0xca3c74
-extern char g_ca3c75;                           // 0xca3c75
+extern char gJustLoadedDontFadeInYet;                           // 0xca3c74
+extern char gStillToFadeOut;                           // 0xca3c75
 extern unsigned char gPlayerIndex;                  // 0xc100bc: current player index
-extern char g_9e2631;                           // 0x9e2631
+extern char gGangWarsTrainingMission;                           // 0x9e2631
 void LoadCollisionAroundCamera();                             // 0x410790
 void LoadSceneCollision(CVector* pos);                   // 0x40ff50
-void LoadScene_40fd60(float* pos);              // 0x40fd60
-void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
+void StreamingLoadScene(float* pos);              // 0x40fd60
+void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
 void ProcessScripts();                          // 0x46ef30
 void Func_4a3260();                             // 0x4a3260
 void Func_5bc1d0(CPed* ped, char keepFatMuscle);// 0x5bc1d0
 void Func_62e5a0();                             // 0x62e5a0
 void ReleasePedSlots();                             // 0x40c220
 void ClearSpecificZonesToTriggerGangWar();                             // 0x446f00
-void Func_56d0b0();                             // 0x56d0b0
+void ShutdownRopes();                             // 0x56d0b0
 void EndGangWar(char);                         // 0x4493d0
 void IncrementStat_572cd0(unsigned short stat, float v); // 0x572cd0
 void CGameLogic_PassTime(int a);                        // 0x444150
 
+// name: Android CGenericGameStorage::DoGameSpecificStuffAfterSucessLoad (same callees)
 // 0x636c70
-void Func_636c70() {
+void DoGameSpecificStuffAfterSucessLoad() {
     gText.Load(false);
     LoadCollisionAroundCamera();
     LoadSceneCollision(gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());
-    LoadScene_40fd60(&(gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos())->x);
-    LoadAllRequestedModels_40fc00(false);
+    StreamingLoadScene(&(gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos())->x);
+    LoadAllRequestedModels(false);
     Func_54c2f0(1, 0);
-    g_ca3c74 = 1;
-    g_ca3c75 = 1;
+    gJustLoadedDontFadeInYet = 1;
+    gStillToFadeOut = 1;
     gCamera.Fade(0.0f, 0);
     ProcessScripts();
     Func_4a3260();
@@ -234,13 +239,13 @@ void Func_636c70() {
     Func_62e5a0();
     ReleasePedSlots();
     ClearSpecificZonesToTriggerGangWar();
-    g_9e2631 = 0;
-    Func_585ee0((bool&)g_9e2630); // the flag is a bool here: passed as is (movzx, no test)
+    gGangWarsTrainingMission = 0;
+    Func_585ee0((bool&)gGangWarsActive); // the flag is a bool here: passed as is (movzx, no test)
 }
 
 // 0x636d30
 void Func_636d30() {
-    Func_56d0b0();
+    ShutdownRopes();
     CPickups::RemovePickupObjects();
     int v;
     if (gPlayerInfos[0].m_nMaxHealth < 200) {

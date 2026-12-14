@@ -369,7 +369,7 @@ void CBmx::Func_6ef340() {
         return;
     }
     CPad* pad = ((CPlayerPed*)this->m_driver)->GetPad();
-    if (pad->m_NewLeftShoulder1 && !pad->m_OldLeftShoulder1 && !pad->field_10e && charge == 0.0f) {
+    if (pad->NewState.LeftShoulder1 && !pad->OldState.LeftShoulder1 && !pad->DisablePlayerControls && charge == 0.0f) {
         charge += gTimeStep;
         hop = CAnimManager::BlendAnimation(this->m_driver->m_rwObject, this->m_rideAnimGroup, 0xce, 8.0f);
         hop->SetCurrentTime(0.0f);
@@ -377,13 +377,13 @@ void CBmx::Func_6ef340() {
     }
     bool fade = true;
     if (0.0f < charge) {
-        if (!pad->field_10e) {
+        if (!pad->DisablePlayerControls) {
             if (!hop) {
                 charge = 0.0f;
                 return;
             }
             fade = false;
-            if (pad->m_NewLeftShoulder1) {
+            if (pad->NewState.LeftShoulder1) {
                 if (!(hop->flags & 1)) {
                     charge = (charge + gTimeStep);
                     if (25.0 < charge)
@@ -711,7 +711,7 @@ bool CBmx::ProcessAI(int* flags) {
                         sprint = 0.0f;
                 }
                 UpdateCyclingStats((bikeFlags >> 5) & 1, this);
-                if (pad->GetCarGunFired())
+                if (pad->CarGunJustDown())
                     ActivateBomb(); // CVehicle::ActivateBomb, 0x70c650 (the CVehicle declaration; CBmx had its own copy)
             }
             break;

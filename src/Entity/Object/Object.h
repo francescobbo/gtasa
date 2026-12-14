@@ -103,8 +103,8 @@ public:
     float m_fBurnDamage;                // +0x178 (1 - health / 2000 on damage, 0x5b86b0) (size 0x17c: new CObject in 0x56c180) (gta-reversed, by use)
 };
 void Func_5b8980(int n);                                   // 0x5b8980
-void Func_5b8a00();                                        // 0x5b8a00
-void Func_5b8a70();                                        // 0x5b8a70
+void DeleteAllTempObjects();                                        // 0x5b8a00
+void DeleteAllMissionObjects();                                        // 0x5b8a70
 void Func_5b8ae0(CVector centre, float radius); // 0x5b8ae0
 bool Func_5b9d80(CObject* o);                              // 0x5b9d80 o is a used slot of the object pool
 typedef char CObject_size_check[sizeof(CObject) == 0x17c || sizeof(void*) != 4 ? 1 : -1];

@@ -9,4 +9,4 @@ struct tBuildingSwap {
     unsigned m_nOldModelIndex; // +0x8 the model to restore (0xffffffff when free)
 };
 typedef char tBuildingSwap_size_check[sizeof(tBuildingSwap) == 0xc || sizeof(void*) != 4 ? 1 : -1];
-extern tBuildingSwap gScrJ_abc3a0[25]; // 0xabc3a0 building swaps
+extern tBuildingSwap gBuildingSwapArray[25]; // 0xabc3a0 building swaps

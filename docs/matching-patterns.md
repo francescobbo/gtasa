@@ -319,12 +319,21 @@ shows the volatile vehicle-type read makes both live together. See also
   and priority 168 to 12 and 188. It passes `this` at 177 and gets `esi`. MSVC folds the
   two checks into one machine comparison. Both clamps and all 378 bytes match.
 
-- **x87 scheduling** (`0x77ce70`: where an integer store to a global lands among
-  `fild/fmul/fstp`): inert are statement order within the block (all orders, comma and
+- **A loop label can change x87 scheduling without emitting bytes.** At `0x77ce70`,
+  replacing the outer `for (;;)` with `restart:` and `goto restart` put the flag store
+  between `fmul` and `fstp` and matched WinMain. Even adding the label alone to the
+  loop body worked. In `python3 -I tools/c2.py 77ce70 sched`, region 22 grows from 32
+  to 33 nodes. The extra node takes the integer issue slot in cycle 3. In cycle 4
+  the width conversion is ready, so the higher-priority multiply issues first,
+  followed by the store in the same cycle. `schedwant` found no solution with the
+  original 32 nodes in 3,303 dependency changes.
+  Inert here were statement order within the block (all orders, comma and
   in-expression placement), casts and constant spellings (`(float)`, `(double)`, `0.5f`, `/ 2.0`,
   double temps), a vector ctor or `Set()` against member stores, the store's type (`int`, `unsigned`,
   `long`), and making the store target or the loaded ints members of a struct. `volatile` and
   `__declspec(noalias)` on the callee both change code.
+  Making `gSubsystemEventSent` file-static in a scratch copy left the same order. Keep the shared
+  definition. The writes at 0x77a49c and 0x77a4ef in Win32Platform.cpp also target 0xd1dc48.
 
 ## Control flow
 
@@ -1603,7 +1612,7 @@ was decided by block pressure, not by the check. Spillcosts scores a reference a
 `2 * P_b` and a live-through block as `-P_b`, where `P_b` counts every register
 candidate the block references, constants included (`~/Projects/c2scope/docs/c2/regalloc_cost.md`
 section 4.3, `immcand.md`). The block that stores the weapon accuracy and calls
-`pad->Func_550c60(ped)` had `P = 5`: `info`, `pad`, `ped` and the constants `1` and `-5`.
+`pad->WeaponJustDown(ped)` had `P = 5`: `info`, `pad`, `ped` and the constants `1` and `-5`.
 `-5` was a candidate only because it had two uses: the `and al, 0xfb` of `? 95 : 100`
 and the `and dword, ~4` of the player flags. With `m_nWeaponAccuracy` as `char`, both
 are the word 0xfffffffb. As `unsigned char` the first is 0xfb, the two no longer share,
@@ -1721,3 +1730,10 @@ the listed end means the function is longer: 0x4a3130 (87 -> 92), 0x68cf60 (93 -
 
 **Still open** (same difference in each): `cmp [this+K],0; je; mov eax,[this+K]` where ours loads once
 (0x421d10, 0x4259e0, 0x54ec70, 0x7685a0); a callee kept out of line in the caller's own file (0x75cbf0 / 0x75cb80).
+
+### Switch results and register allocation
+
+At 0x637a10, direct returns from each case swapped ESI and EDI throughout the dispatcher.
+Assigning the result in each case and returning it after the switch fixed the register order.
+Keep the explicit default assignment too. Letting the incoming result fall through unchanged
+shortened the function by 12 bytes.

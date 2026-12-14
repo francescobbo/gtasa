@@ -90,14 +90,15 @@
 #include "Rect.h"
 #include "Sprite2d.h"
 #include "TheScriptsData.h"
+#include "GameLogic.h"
 
 extern int gScreenW;                                                                    // 0xca3db0
 extern int gScreenH;                                                                    // 0xca3db4
 extern CNodeAddress gS_9ef5bc[8];                                                       // 0x9ef5bc (defined below); also read as dwords
-extern int g_9e3a94_44a;                                                                // 0x9e3a94
-extern int g_9e3a90_44a;                                                                // 0x9e3a90
-extern int g_9e3a8c_44a;                                                                // 0x9e3a8c
-extern int g_9e3a7c_44a[4];                                                             // 0x9e3a7c
+extern int gCarsCollected;                                                                // 0x9e3a94
+extern int gBankVansCollected;                                                                // 0x9e3a90
+extern int gPoliceCarsCollected;                                                                // 0x9e3a8c
+extern int gCarTypesCollected[4];                                                             // 0x9e3a7c
 extern CStoredCar gStoredCars[20][4];                                                   // 0x9e2668 (defined below)
 extern unsigned gGarageMsgStart;                                                        // 0x9e3ab0
 extern unsigned gGarageMsgEnd;                                                          // 0x9e3aac
@@ -120,7 +121,7 @@ void RequestModel_408b00(int id, int flags);   // 0x408b00
 void RequestVehicleUpgrade(int id, int flags); // 0x409010
 bool HasVehicleUpgradeLoaded(int id);          // 0x407a30
 
-extern char g_9e3a75; // 0x9e3a75
+extern char gNoResprays; // 0x9e3a75
 
 extern float gTimeStep; // 0xc0fd50
 
@@ -130,10 +131,10 @@ int FindGarageForObject_44d5a0(CEntity* obj); // 0x44d5a0 (alias against same-un
 
 // CGarage::Update (0x44dfa0) and what it uses. Garage fields by offset: door position +0x38, timer +0x3c,
 // target vehicle +0x40, type +0x4c, state +0x4d, flags +0x4e
-extern char g_9e3a74;                                                                  // 0x9e3a74
+extern char gCamShouldBeOutside;                                                                  // 0x9e3a74
 extern char gNoBombCharge;                                                             // 0x9e3a77 (bomb shops don't charge)
-extern char gNoResprayCharge_9e3a76;                                                   // 0x9e3a76 (resprays don't charge)
-extern char g_9e3a75;                                                                  // 0x9e3a75
+extern char gRespraysAreFree;                                                   // 0x9e3a76 (resprays don't charge)
+extern char gNoResprays;                                                                  // 0x9e3a75
 extern int gLastResprayGarage;                                                         // 0x9e3a6c
 extern unsigned char gPlayerIndex;                                                     // 0xc100bc
 extern unsigned gCarColours[128];                                                      // 0xbc5bc0 (RGBA)
@@ -154,8 +155,7 @@ int Func_44d460(char type);                                                     
 void FindObjectsIntersectingCube(CVector* mn, CVector* mx, short* count, short max, CEntity** out, bool buildings, bool vehicles,
                                  bool peds, bool objects, bool dummies); // 0x582110 (World.cpp)
 
-int CGameLogic_IsCoopGameGoingOn(); // 0x444000 two players
-extern char g_9e3a74;               // 0x9e3a74
+extern char gCamShouldBeOutside;               // 0x9e3a74
 
 extern float gTimeStep; // 0xc0fd50
 
@@ -163,13 +163,13 @@ extern char gPathAreaRequested_9e6a28[8][8]; // 0x9e6a28
 void RequestModel_408b00(int id, int flags); // 0x408b00
 static int ClampPathCoordinate_4511(float coordinate);
 
-void RemoveModel_408cd0(int id);                                                // 0x408cd0
+void StreamingRemoveModel(int id);                                                // 0x408cd0
 extern char g_9e6a6f;                                                           // 0x9e6a6f: extra position pending
 extern unsigned gPrevTimeInMs;                                                  // 0xc0fd6c
 extern unsigned gTimeMs;                                                        // 0xc0fd74
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);                      // 0x560ce0
 void RequestModel_408b00(int id, int flags);                                    // 0x408b00
-void RemoveModel_408cd0(int id);                                                // 0x408cd0
+void StreamingRemoveModel(int id);                                                // 0x408cd0
 float DistSqPointSegment(const CVector& a, const CVector& b, const CVector& p); // 0x411230
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit);           // 0x582a50 (World.cpp)
 
@@ -192,15 +192,15 @@ CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
 void PhoneAnimFinishCB(CAnimBlendAssociation* param_1, void* data);   // 0x458260
 void Func_458160(CAnimBlendAssociation* param_1, void* data);   // 0x458160
 extern float GetATanOfXY(float a0, float a1);                   // 0x54cbd0
-extern int gScrMisc_abf01c;                                     // 0xabf01c
+extern int gOnAMissionFlag;                                     // 0xabf01c
 // units.txt row 0x468550-0x46ad39: trivial functions (generated by build/lowhang/).
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 CRunningScript* StartNewScript_469cb0(char* ip); // 0x469cb0
-extern char g_9e2212;                            // 0x9e2212
+extern char gEntryExitsDisabled;                            // 0x9e2212
 
 extern CSprite2d gScriptSprites[0x80]; // 0xb0c4c0
 
-extern CRunningScript gScripts_b02da0[0x60]; // 0xb02da0: 0x60 running scripts of 0xe0
+extern CRunningScript gScriptsArray[0x60]; // 0xb02da0: 0x60 running scripts of 0xe0
 
 float FindGroundZFor2DCoord(float x, float y);                          // 0x5829f0
 void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e); // 0x48bfe0
@@ -208,7 +208,7 @@ void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e); // 0x48b
 extern char gFadeInAfterMission; // 0xabb8f7
 
 // ---- decision makers singleton (0xc97e78, see 0x5dcab0)
-extern unsigned char g_c97e28[20];             // 0xc97e28
+extern unsigned char gDecisionMakerTypes[20];             // 0xc97e28
 bool HasCollisionLoaded(float* pos, int area); // 0x41baa0 (Collision/ColStore.cpp)
 bool HasIplLoaded(float* pos, int area);       // 0x4056f0 (IplStore.cpp)
 
@@ -267,7 +267,7 @@ void COnscreenTimerEntry::Process() {
                 this->m_szDisplayedText[0] = 0;
                 return;
             }
-            if (((unsigned int)(iVar2 / 1000) < m_nClockBeepCountdownSecs) && (gCamera.field_3d == '\0')) {
+            if (((unsigned int)(iVar2 / 1000) < m_nClockBeepCountdownSecs) && (gCamera.m_WideScreenOn == '\0')) {
                 AudioEngine.ReportFrontendAudioEvent(0x21, 0.0f, 1.0f);
                 return;
             }
@@ -358,7 +358,7 @@ void COnscreenTimer::Process() {
         m_Clock.m_bEnabled = 0;
         return;
     }
-    if (secs < this->m_Clock.m_nClockBeepCountdownSecs && !gCamera.field_3d)
+    if (secs < this->m_Clock.m_nClockBeepCountdownSecs && !gCamera.m_WideScreenOn)
         AudioEngine.ReportFrontendAudioEvent(0x21, 0.0f, 1.0f);
 }
 

@@ -178,7 +178,7 @@ void CastRtShadowOnEntity_749840(CEntity* e, CVector* pos, float fx, float fy, f
     CVector lc;
     RwV3dTransformPoints(&lc, &c, 1, &inv);
     CColSphere sphere;
-    sphere.Set_41aa80(2.0f, lc, 0, 0, 0xff);
+    sphere.Set(2.0f, lc, 0, 0, 0xff);
     for (int i = 0; i < (short)col->m_nNumTriangles; i++) {
         CColTriangle* t = col->m_pTriangles + i;
         unsigned char surf = t->m_nMaterial;

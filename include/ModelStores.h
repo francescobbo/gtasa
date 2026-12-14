@@ -7,6 +7,9 @@
         int count;                                 \
         Slot items[n];                             \
         void ForAll(void (CBaseModelInfo::*fn)()); \
+        void Init();                               \
+        Slot* GetNextItem();                       \
+        void SetItemsUsed(int num);                \
     };
 MODEL_STORE(CAtomicStore_b260c8, CAtomicModelInfo, 14000)
 MODEL_STORE(CDamageAtomicStore_b936d0, CDamageAtomicModelInfo, 70)

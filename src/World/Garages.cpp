@@ -96,41 +96,43 @@
 #include "CPathSearchLink.h"
 #include "RunningScript.h"
 #include "Font.h"
+#include "GameLogic.h"
 // Ownership inferred from monotone .bss order between surrounding globals.
-char gNoResprayCharge_9e3a76; // 0x9e3a76
-int g_9e3a7c_44a[4]; // 0x9e3a7c
-int g_9e3a8c_44a; // 0x9e3a8c
-int g_9e3a90_44a; // 0x9e3a90
-int g_9e3a94_44a; // 0x9e3a94
+// names (here and gNumGarages, gGarageLastTimeHelpMessage, gCamShouldBeOutside, gNoResprays below): Android
+// CGarages statics (same CGarages::Init/Save order; SET_FREE_RESPRAYS 0x335, SET_NO_RESPRAYS 0xa14)
+char gRespraysAreFree; // 0x9e3a76
+int gCarTypesCollected[4]; // 0x9e3a7c
+int gPoliceCarsCollected; // 0x9e3a8c
+int gBankVansCollected; // 0x9e3a90
+int gCarsCollected; // 0x9e3a94
 extern char gCheatActive[0x5c]; // 0x9e0c58
 
 // Unit 0x443e60-0x44a000 (split from unit_44ac20.cpp; start: low objmap boundary, behaviour agrees): game-logic
 // state (0x4441f0) and more.
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
-extern char g_9e2306;                                      // 0x9e2306
-extern int g_9e230c;                                       // 0x9e230c
+extern char gScriptCoopGameGoingOn;                                      // 0x9e2306
+extern int gNumAfterDeathStartPoints;                                       // 0x9e230c
 
-__declspec(noinline) int CGameLogic_IsCoopGameGoingOn(); // the original calls it (not inlined)
 
 extern int gGameLogicState; // 0x9e2358
 
-extern char g_bffc14;                                                                                // 0xbffc14
+extern char gbLARiots;                                                                                // 0xbffc14
 bool TestSegments2D(float px, float py, float dx, float dy, float qx, float qy, float ex, float ey); // 0x412340
 
 float Func_56f540(unsigned short stat); // 0x56f540
 // game logic per frame (CGameLogic::Update-like; name unproven): two-player distance warnings, player
 // wasted (state 1) / busted (state 2) / too far apart (3) / 4, then the respawn after the fade
-extern char g_bd6f3e;                                                                                 // 0xbd6f3e
+extern char gCutsceneProcessing;                                                                                 // 0xbd6f3e
 extern char gByte;                                                                                    // 0x9146a0 wasted costs money
-extern char gByte_9146a1;                                                                             // 0x9146a1 busted costs money
-extern char g_9146a2;                                                                                 // 0x9146a2
-extern char g_ababfa;                                                                                 // 0xababfa
-extern char g_ababf9;                                                                                 // 0xababf9
+extern char gPenaltyForArrestApplies;                                                                             // 0x9146a1 busted costs money
+extern char gLimitPlayerDistance;                                                                                 // 0x9146a2
+extern char gFadeInAfterNextDeath;                                                                                 // 0xababfa
+extern char gFadeInAfterNextArrest;                                                                                 // 0xababf9
 extern unsigned char gPlayerIndex;                                                                    // 0xc100bc
-extern float g_9e2300;                                                                                // 0x9e2300 restart heading (radians)
-extern CVector g_9e244c;                                                                              // 0x9e244c restart position
-extern char g_9e0c00;                                                                                 // 0x9e0c00
-extern char g_c9bd1f;                                                                                 // 0xc9bd1f
+extern float g2PlayerStartHeading;                                                                                // 0x9e2300 restart heading (radians)
+extern CVector g2PlayerStartLocation;                                                                              // 0x9e244c restart position
+extern char gCountDownToCarsAtStart;                                                                                 // 0x9e0c00
+extern char gCountDownToPedsAtStart;                                                                                 // 0xc9bd1f
 extern CText gText;                                                                                   // 0x949960
 void SetHelpMessage(const char* text, char quick, bool permanent, bool addToBrief);                   // 0x594cb0
 void PrintBig(const char* text, unsigned time, unsigned short style);                                 // 0x6ccc90
@@ -164,7 +166,7 @@ void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e); // 0x48b
 void SuspendCounter();                                                  // 0x57a7e0
 void ResumeCounter();                                                   // 0x57a810
 void LoadSceneCollision(CVector* pos);                                  // 0x40ff50
-void LoadScene_40fd60(float* pos);                                      // 0x40fd60
+void StreamingLoadScene(float* pos);                                      // 0x40fd60
 float FindGroundZFor2DCoord(float x, float y);                          // 0x5829f0
 void SetHelpMessage_595090(const char* s);                              // 0x595090
 void SetStatValue(unsigned short stat, float value);                    // 0x570900
@@ -174,8 +176,8 @@ void Func_585ee0(bool off); // 0x585ee0
 void ClearBlip(unsigned type, int entity); // 0x5a52d0
 CTask* GetWanderTaskByPedType(CPed* ped);  // 0x69ece0
 
-extern int g_9e2604;                                                                              // 0x9e2604
-extern float g_9e25fc;                                                                            // 0x9e25fc
+extern int gGangWarsState;                                                                              // 0x9e2604
+extern float gGangWarsProvocation;                                                                            // 0x9e25fc
 unsigned CalculateTimeTillNextAttack();                                                           // 0x446c80
 int ReleasePedsInAttackWave(char blips, char wander);                                             // 0x448b40 (count of peds released; defined above)
 void MakeEnemyGainInfluenceInZone(int gang, int amount);                                          // 0x448ed0
@@ -201,14 +203,14 @@ void AddToBrief(const char* text, int n1, int n2, int n3, int n4, int n5, int n6
 
 extern unsigned gCarColours[128]; // 0xbc5bc0 (RGBA)
 
-extern float g_9e25fc;             // 0x9e25fc
+extern float gGangWarsProvocation;             // 0x9e25fc
 extern unsigned char gPlayerIndex; // 0xc100bc
 
 bool Func_469de0();    // 0x469de0
-extern float g_9e25fc; // 0x9e25fc
-extern char g_9e2633;  // 0x9e2633
+extern float gGangWarsProvocation; // 0x9e25fc
+extern char gCanTriggerGangWarWhenOnAMission;  // 0x9e2633
 
-extern float g_9e25e8;                      // 0x9e25e8
+extern float gGangWarsTimeTillNextAttack;                      // 0x9e25e8
 unsigned int CalculateTimeTillNextAttack(); // 0x446c80
 void EndGangWar(char);                      // 0x4493d0
 
@@ -219,7 +221,7 @@ void EndGangWar(char);                      // 0x4493d0
 extern unsigned char gClockHours;     // 0xbfd4c7
 extern unsigned char gClockMinutes;   // 0xbfd4c6
 extern unsigned char gClockDayOfWeek; // 0xbfd4c3
-extern int g_9e22a0;                  // 0x9e22a0
+extern int gEntryExitStackPosn;                  // 0x9e22a0
 extern int gPedTypeGroups[30];        // 0x945d98
 extern short gGroupCounts[60];        // 0xc9c018
 
@@ -245,7 +247,7 @@ void WorldAdd(class CEntity* e);                                                
 void Func_5951b0();                                                                                     // 0x5951b0
 void StreamZonePeds(CVector*);                                                                          // 0x40b0e0
 void Func_578940(char);                                                                                 // 0x578940
-void Func_740290();                                                                                     // 0x740290
+void ScriptResetForEffects();                                                                                     // 0x740290
 void Func_5bc2b0(CPed* ped);                                                                            // 0x5bc2b0
 void Func_724300();                                                                                     // 0x724300
 void InitRandomOrder(int);                                                                              // 0x422900
@@ -274,10 +276,10 @@ void Func_73b830(); // 0x73b830
 extern int gScreenW;                                                                    // 0xca3db0
 extern int gScreenH;                                                                    // 0xca3db4
 extern CNodeAddress gS_9ef5bc[8];                                                       // 0x9ef5bc (defined below); also read as dwords
-extern int g_9e3a94_44a;                                                                // 0x9e3a94
-extern int g_9e3a90_44a;                                                                // 0x9e3a90
-extern int g_9e3a8c_44a;                                                                // 0x9e3a8c
-extern int g_9e3a7c_44a[4];                                                             // 0x9e3a7c
+extern int gCarsCollected;                                                                // 0x9e3a94
+extern int gBankVansCollected;                                                                // 0x9e3a90
+extern int gPoliceCarsCollected;                                                                // 0x9e3a8c
+extern int gCarTypesCollected[4];                                                             // 0x9e3a7c
 extern CStoredCar gStoredCars[20][4];                                                   // 0x9e2668 (defined below)
 extern unsigned gGarageMsgStart;                                                        // 0x9e3ab0
 extern unsigned gGarageMsgEnd;                                                          // 0x9e3aac
@@ -300,7 +302,7 @@ void RequestModel_408b00(int id, int flags);   // 0x408b00
 void RequestVehicleUpgrade(int id, int flags); // 0x409010
 bool HasVehicleUpgradeLoaded(int id);          // 0x407a30
 
-extern char g_9e3a75; // 0x9e3a75
+extern char gNoResprays; // 0x9e3a75
 
 extern float gTimeStep; // 0xc0fd50
 
@@ -310,10 +312,10 @@ int FindGarageForObject_44d5a0(CEntity* obj); // 0x44d5a0 (alias against same-un
 
 // CGarage::Update (0x44dfa0) and what it uses. Garage fields by offset: door position +0x38, timer +0x3c,
 // target vehicle +0x40, type +0x4c, state +0x4d, flags +0x4e
-extern char g_9e3a74;                                                                  // 0x9e3a74
+extern char gCamShouldBeOutside;                                                                  // 0x9e3a74
 extern char gNoBombCharge;                                                             // 0x9e3a77 (bomb shops don't charge)
-extern char gNoResprayCharge_9e3a76;                                                   // 0x9e3a76 (resprays don't charge)
-extern char g_9e3a75;                                                                  // 0x9e3a75
+extern char gRespraysAreFree;                                                   // 0x9e3a76 (resprays don't charge)
+extern char gNoResprays;                                                                  // 0x9e3a75
 extern int gLastResprayGarage;                                                         // 0x9e3a6c
 extern unsigned char gPlayerIndex;                                                     // 0xc100bc
 extern unsigned gCarColours[128];                                                      // 0xbc5bc0 (RGBA)
@@ -334,8 +336,7 @@ int Func_44d460(char type);                                                     
 void FindObjectsIntersectingCube(CVector* mn, CVector* mx, short* count, short max, CEntity** out, bool buildings, bool vehicles,
                                  bool peds, bool objects, bool dummies); // 0x582110 (World.cpp)
 
-int CGameLogic_IsCoopGameGoingOn(); // 0x444000 two players
-extern char g_9e3a74;               // 0x9e3a74
+extern char gCamShouldBeOutside;               // 0x9e3a74
 
 extern float gTimeStep; // 0xc0fd50
 
@@ -343,13 +344,13 @@ extern char gPathAreaRequested_9e6a28[8][8]; // 0x9e6a28
 void RequestModel_408b00(int id, int flags); // 0x408b00
 static int ClampPathCoordinate_4511(float coordinate);
 
-void RemoveModel_408cd0(int id);                                                // 0x408cd0
+void StreamingRemoveModel(int id);                                                // 0x408cd0
 extern char g_9e6a6f;                                                           // 0x9e6a6f: extra position pending
 extern unsigned gPrevTimeInMs;                                                  // 0xc0fd6c
 extern unsigned gTimeMs;                                                        // 0xc0fd74
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);                      // 0x560ce0
 void RequestModel_408b00(int id, int flags);                                    // 0x408b00
-void RemoveModel_408cd0(int id);                                                // 0x408cd0
+void StreamingRemoveModel(int id);                                                // 0x408cd0
 float DistSqPointSegment(const CVector& a, const CVector& b, const CVector& p); // 0x411230
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit);           // 0x582a50 (World.cpp)
 
@@ -372,12 +373,11 @@ CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
 void PhoneAnimFinishCB(CAnimBlendAssociation* param_1, void* data);   // 0x458260
 void Func_458160(CAnimBlendAssociation* param_1, void* data);   // 0x458160
 extern float GetATanOfXY(float a0, float a1);                   // 0x54cbd0
-int CGameLogic_IsCoopGameGoingOn();
 extern char gReplayMode;
 CGarage* gPrevGarageInside;      // 0x9e3a68
-int g_9e3a70_44a;                // 0x9e3a70
-unsigned int gNumGarages_9e3ab4; // 0x9e3ab4
-char g_9e3a74;                   // 0x9e3a74
+int gGarageLastTimeHelpMessage;                // 0x9e3a70
+unsigned int gNumGarages; // 0x9e3ab4
+char gCamShouldBeOutside;                   // 0x9e3a74
 
 unsigned int gGarageMsgEnd;   // 0x9e3aac
 unsigned int gGarageMsgStart; // 0x9e3ab0
@@ -385,7 +385,7 @@ char g_9e3a98_44a;            // 0x9e3a98
 char gNoBombCharge;           // 0x9e3a77
 int g_9e3a78_44a;             // 0x9e3a78
 int gLastResprayGarage;       // 0x9e3a6c
-char g_9e3a75;                // 0x9e3a75
+char gNoResprays;                // 0x9e3a75
 
 // Garages (0xd8 each at 0x9e3ac0, count 0x9e3ab4): base corner, two edge directions (normalised)
 // and lengths, top z, xy bounds, name, type, flags. Fields by offset.
@@ -500,20 +500,20 @@ CGarage::CGarage() {}
 CGarage::~CGarage() {}
 // 0x44a000
 void Func_44a000() {
-    gNumGarages_9e3ab4 = 0;
+    gNumGarages = 0;
     gGarageMsgEnd = 0;
     gGarageMsgStart = 0;
     g_9e3a98_44a = 0;
     gNoBombCharge = 0;
-    g_9e3a94_44a = 0;
-    g_9e3a90_44a = 0;
-    g_9e3a8c_44a = 0;
+    gCarsCollected = 0;
+    gBankVansCollected = 0;
+    gPoliceCarsCollected = 0;
     for (int i = 0; i < 4; i++)
-        g_9e3a7c_44a[i] = 0;
+        gCarTypesCollected[i] = 0;
     g_9e3a78_44a = -1;
-    g_9e3a70_44a = 0;
+    gGarageLastTimeHelpMessage = 0;
     gLastResprayGarage = -1;
-    g_9e3a75 = 0;
+    gNoResprays = 0;
     for (int j = 0; j < 4; j++)
         for (int i = 0; i < 20; i++)
             gStoredCars[i][j].m_wModelIndex = 0;
@@ -521,7 +521,7 @@ void Func_44a000() {
 
 // 0x44a090
 void InitialiseGarageAudio() {
-    gNumGarages_9e3ab4 = 0;
+    gNumGarages = 0;
     for (int i = 0; i < 50; i++)
         gGarages[i].m_GarageAudio.Reset();
 }
@@ -530,7 +530,7 @@ void InitialiseGarageAudio() {
 // 0x44a0c0
 unsigned short AddGarage_44a0c0(float x1, float y1, float z1, float x2, float y2, float x3, float y3, float ztop,
                                 char type, int, const char* name, unsigned char flags) {
-    unsigned n = gNumGarages_9e3ab4;
+    unsigned n = gNumGarages;
     CGarage* g = &gGarages[n];
     g->m_fLeftCoord = Min4_44a(x1, x2, x3, x2 + x3 - x1);
     g->m_fRightCoord = Max4_44a(x1, x2, x3, x2 + x3 - x1);
@@ -560,14 +560,14 @@ unsigned short AddGarage_44a0c0(float x1, float y1, float z1, float x2, float y2
     else b &= 0xef;
     if (flags & 4) b |= 0x20;
     else b &= 0xdf;
-    gNumGarages_9e3ab4 = n + 1;
+    gNumGarages = n + 1;
     return (unsigned short)n;
 }
 
 // garage by name (+0x44), -1 if none
 // 0x44a550
 short FindGarageIndex(const char* name) {
-    for (short i = 0; (unsigned)i < gNumGarages_9e3ab4; i++)
+    for (short i = 0; (unsigned)i < gNumGarages; i++)
         if (!_stricmp(name, gGarages[i].m_anName))
             return i;
     return -1;
@@ -1015,7 +1015,7 @@ bool CGarage::RestoreCarsForThisImpoundingGarage(CStoredCar* sc) {
 }
 
 // 0x44b520
-char Func_44b520() { return g_9e3a74; }
+char Func_44b520() { return gCamShouldBeOutside; }
 
 // the player gets a detonator (weapon 0x28) and switches to it
 // 0x44b530
@@ -1181,9 +1181,9 @@ bool IsModelGarageDoor(int id) {
 
 // 0x44bb30
 void Func_44bb30(char a0) {
-    if (gNumGarages_9e3ab4) {
+    if (gNumGarages) {
         unsigned i;
-        for (i = 0; i < gNumGarages_9e3ab4; i++) {
+        for (i = 0; i < gNumGarages; i++) {
             if (gGarages[i].m_nType == 5) {
                 gGarages[i].m_nDoorState = a0 != 0;
             }
@@ -1195,7 +1195,7 @@ void Func_44bb30(char a0) {
 // 0x44bb60
 void InitGarages() {
     CGarage* g = &gGarages[0];
-    for (unsigned i = 0; i < gNumGarages_9e3ab4; i++, g++) {
+    for (unsigned i = 0; i < gNumGarages; i++, g++) {
         g->m_nType = g->m_nOriginalType;
         g->m_nDoorState = 0;
         g->m_nTimeToOpen = 0;
@@ -1256,7 +1256,7 @@ void InitGarages() {
         }
         g->m_GarageAudio.Reset();
     }
-    g_9e3a75 = 0;
+    gNoResprays = 0;
     for (int k = 0; k < 4; k++)
         for (int j = 0; j < 0x14; j++)
             gStoredCars[j][k].m_wModelIndex = 0;
@@ -1909,7 +1909,7 @@ int FindGarageForObject_44d5a0(CEntity* obj) {
     float best = 99999.9f;
     int found = -1;
     CGarage* gp = gGarages;
-    for (unsigned i = 0; i < gNumGarages_9e3ab4; i++, gp++) {
+    for (unsigned i = 0; i < gNumGarages; i++, gp++) {
         CVector c0 = *((CPlaceable*)obj)->GetPosition();
         if (!gp->IsPointInsideGarage(c0, 7.0f))
             continue;
@@ -1936,7 +1936,7 @@ int FindGarageForObject_44d5a0(CEntity* obj) {
 void Func_44d740(CVehicle* param_1) {
     float best = 99999.9f;
     int nearest = -1;
-    for (unsigned int i = 0; i < gNumGarages_9e3ab4; i++) {
+    for (unsigned int i = 0; i < gNumGarages; i++) {
         CGarage* g = &gGarages[i];
         if ((unsigned char)(g->m_nType - 0x21) < 3) {
             float x0 = g->m_vPosn.x;
@@ -2142,7 +2142,7 @@ void CGarage::Update(int index) {
         if ((((CPed*)FindPlayerPed(-1))->m_nPedFlags & 0x100) && ((CPed*)FindPlayerPed(-1))->m_pVehicle && ((CPed*)FindPlayerPed(-1))->m_pVehicle->m_modelIndex == 0x23b)
             e = (CPhysical*)((CPed*)FindPlayerPed(-1))->m_pVehicle;
         if (IsEntityEntirelyInside3D((CEntity*)e, 0.25f) == true) {
-            g_9e3a74 = 1;
+            gCamShouldBeOutside = 1;
             gCamera.m_pToGarageWeAreIn = this;
         }
         if (veh) {
@@ -2153,7 +2153,7 @@ void CGarage::Update(int index) {
                 float x = p->x, y = p->y;
                 float m = 0.5;
                 if (m_fLeftCoord - m < x && x < m_fRightCoord + m && m_fFrontCoord - m < y && y < m_fBackCoord + m) {
-                    g_9e3a74 = 1;
+                    gCamShouldBeOutside = 1;
                     gCamera.m_pToGarageWeAreIn = this;
                 }
             }
@@ -2286,7 +2286,7 @@ void CGarage::Update(int index) {
                         return;
                     }
                     state = 2;
-                    CPad::GetPad(0)->field_10e |= 4;
+                    CPad::GetPad(0)->DisablePlayerControls |= 4;
                     FindPlayerWanted(-1)->m_Flags |= 2;
                     return;
                 case 2:
@@ -2305,7 +2305,7 @@ void CGarage::Update(int index) {
                         state = 4;
                     if (m_fDoorPosition <= 0.5f)
                         return;
-                    CPad::GetPad(0)->field_10e &= 0xfffb;
+                    CPad::GetPad(0)->DisablePlayerControls &= 0xfffb;
                     FindPlayerWanted(-1)->m_Flags &= 0xfd;
                     return;
                 case 4:
@@ -2318,7 +2318,7 @@ void CGarage::Update(int index) {
                 return;
             switch (state) {
                 case 0: {
-                    if (g_9e3a75)
+                    if (gNoResprays)
                         return;
                     if (gTimeMs <= timer)
                         { ClearAround_44d(this); return; } // the original inlines ClearAround here (3 copies)
@@ -2390,7 +2390,7 @@ void CGarage::Update(int index) {
                     }
                     const char* key;
                     if (!(flags & 0x80)) {
-                        if (repaired && !gNoResprayCharge_9e3a76) {
+                        if (repaired && !gRespraysAreFree) {
                             TakeMoney_44d(100);
                             IncrementStat_572cd0(0x10, 100.0f);
                             key = hadWanted ? "GA_2" : "GA_XX";
@@ -2408,7 +2408,7 @@ void CGarage::Update(int index) {
                     { ClearAround_44d(this); return; } // the original inlines ClearAround here (3 copies)
                 }
                 case 1: {
-                    if (g_9e3a75)
+                    if (gNoResprays)
                         return;
                     if (!IsStaticPlayerCarEntirelyInside()) {
                         if (!IsPlayerOutsideGarage(0.0f)) {
@@ -2426,13 +2426,13 @@ void CGarage::Update(int index) {
                         state = 4;
                         AudioEngine.ReportFrontendAudioEvent(ev, 0.0f, 1.0f);
                     } else {
-                        if (gPlayerInfos[gPlayerIndex].m_nMoney < 100 && !gNoResprayCharge_9e3a76) {
+                        if (gPlayerInfos[gPlayerIndex].m_nMoney < 100 && !gRespraysAreFree) {
                             ShowGarageMessage_44aa80("GA_3", -1, 4000, -1);
                             ev = 0xe;
                             goto reject;
                         }
                         state = 2;
-                        CPad::GetPad(0)->field_10e |= 4;
+                        CPad::GetPad(0)->DisablePlayerControls |= 4;
                         (*(int*)&FindPlayerVehicle(-1, false)->m_fDirtLevel) = 0;
                     }
                     FindPlayerWanted(-1)->m_Flags |= 2;
@@ -2466,7 +2466,7 @@ void CGarage::Update(int index) {
                         state = 4;
                     if (m_fDoorPosition <= 0.5f)
                         return;
-                    CPad::GetPad(0)->field_10e &= 0xfffb;
+                    CPad::GetPad(0)->DisablePlayerControls &= 0xfffb;
                     FindPlayerWanted(-1)->m_Flags &= 0xfd;
                     return;
                 case 4:
@@ -2589,14 +2589,14 @@ void CGarage::Update(int index) {
                         if (Dist2DSq_44d((CEntity*)car2, (CEntity*)(FindPlayerVehicle(-1, false))) >= 25.0)
                             return;
                     }
-                    if (gTimeMs - g_9e3a70_44a <= 18000)
+                    if (gTimeMs - gGarageLastTimeHelpMessage <= 18000)
                         return;
                     if (FindPlayerVehicle(-1, false)->Func_70b040() == 3)
                         return;
                     if (FindPlayerVehicle(-1, false)->Func_70b040() == 5)
                         return;
                     SetHelpMessage(gText.Get("GA_21"), 0, 0, 1);
-                    g_9e3a70_44a = gTimeMs;
+                    gGarageLastTimeHelpMessage = gTimeMs;
                     return;
                 }
                 case 1: {
@@ -2674,7 +2674,7 @@ void CGarage::Update(int index) {
                     return;
                 if (!IsPlayerOutsideGarage(0.0f))
                     return;
-                CPad::GetPad(0)->field_10e |= 4;
+                CPad::GetPad(0)->DisablePlayerControls |= 4;
                 flags &= 0xfe;
                 state = 2;
                 return;
@@ -2683,7 +2683,7 @@ void CGarage::Update(int index) {
                 if (!SlideDoorClosed())
                     return;
                 state = 0;
-                CPad::GetPad(0)->field_10e &= 0xfffb;
+                CPad::GetPad(0)->DisablePlayerControls &= 0xfffb;
                 return;
             }
             if (state != 3)
@@ -2775,7 +2775,7 @@ toState3:
     state = 3;
     return;
 closeWithPlayer:
-    CPad::GetPad(0)->field_10e |= 4;
+    CPad::GetPad(0)->DisablePlayerControls |= 4;
     FindPlayerWanted(-1)->m_Flags |= 2;
     flags &= 0xfe;
     state = 2;
@@ -2791,7 +2791,7 @@ toState2:
 closedEmpty:
     state = 0;
 releasePlayer:
-    CPad::GetPad(0)->field_10e &= 0xfffb;
+    CPad::GetPad(0)->DisablePlayerControls &= 0xfffb;
     FindPlayerWanted(-1)->m_Flags &= 0xfd;
     return;
 closePlayerCar:
@@ -2816,9 +2816,9 @@ opening:
 // camera is within 40 m, else the wrecked / tipped ones)
 // 0x450010
 void UpdateGarages_450010() {
-    if (gReplayMode == 1 || CGameLogic_IsCoopGameGoingOn())
+    if (gReplayMode == 1 || CGameLogic::IsCoopGameGoingOn())
         return;
-    g_9e3a74 = 0;
+    gCamShouldBeOutside = 0;
     gPrevGarageInside = gCamera.m_pToGarageWeAreIn;
     gCamera.m_pToGarageWeAreIn = 0;
     gCamera.m_pToGarageWeAreInForHackAvoidFirstPerson = 0;

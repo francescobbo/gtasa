@@ -194,8 +194,8 @@ CVector* MultiplyMatrixWithVector(CVector* p0, CMatrix* p1, CVector* p2); // 0x5
 
 static float* EntityPos_427520(CPlaceable* e);
 
-extern char g_bd6f3d;                             // 0xbd6f3d
-extern char g_9e0c00; // 0x9e0c00 frames until the initial burst of cars
+extern char gCutsceneRunning;                             // 0xbd6f3d
+extern char gCountDownToCarsAtStart; // 0x9e0c00 frames until the initial burst of cars
 extern float g_9e0bfc; // 0x9e0bfc a countdown in seconds
 extern float gTimeStep;                           // 0xc0fd50
 extern unsigned gPrevTimeInMs; // 0xc0fd6c
@@ -215,7 +215,7 @@ bool Func_465b80(CVehicle* param_1, int param_2, int param_3); // 0x465b80
 // 0x465b80 (6 or 7 by 0x70c4c0) and lose the flag
 void RemoveDistantCars();
 
-extern char g_9e0c00; // 0x9e0c00 frames until the initial burst of cars
+extern char gCountDownToCarsAtStart; // 0x9e0c00 frames until the initial burst of cars
 extern float g_9e0bfc; // 0x9e0bfc a countdown in seconds
 extern float gTimeStep;                           // 0xc0fd50
 extern unsigned gPrevTimeInMs; // 0xc0fd6c
@@ -915,8 +915,8 @@ void Draft_4362e0(CVehicle* veh_, float* steer, float* gas, float* brake, char* 
 
 // 0x4366a0
 void GenerateRandomCars() {
-    if (g_bd6f3d) {
-        g_9e0c00 = 2;
+    if (gCutsceneRunning) {
+        gCountDownToCarsAtStart = 2;
         return;
     }
     if (DontCreateCivilians() || gCurrArea)
@@ -925,10 +925,10 @@ void GenerateRandomCars() {
         g_9e0bfc = RandomFloat(240.0f, 480.0f);
     g_9e0bfc = g_9e0bfc - (float)(gTimeStep / 50.0);
     if (gCarCounts[0] < 0x2d) {
-        if (!g_9e0c00) {
+        if (!gCountDownToCarsAtStart) {
             GenerateOneRandomCar_431fb0();
             GenerateOneRandomCar_431fb0();
-        } else if (!--g_9e0c00) {
+        } else if (!--gCountDownToCarsAtStart) {
             for (int i = 100; i; i--)
                 GenerateOneRandomCar_431fb0();
             gGeneratorsForced = 0x14;

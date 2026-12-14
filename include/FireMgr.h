@@ -5,11 +5,11 @@
 class CPhysical;
 // CFireMgr: the global fire manager at 0xbff250 (gFireManager in Pad.cpp). The units' copies
 // (CFireMgr_*, CFireManager_*, CFireMgrF_*, CRadius_* ...) are views of this one object.
-// Layout: 60 fire records at +0x0 (0x960 bytes), then field_960 (999999 after Init).
+// Layout: 60 fire records at +0x0 (0x960 bytes), then m_nMaxGenerationsAllowed (999999 after Init).
 class CFireMgr {
 public:
     CFireMgr() { Init(); }
-    void Init();                                                                           // 0x548b80: every record reset, field_960 = 999999
+    void Init();                                                                           // 0x548b80: every record reset, m_nMaxGenerationsAllowed = 999999
     CVector* GetFirePosition(short slot);                                                  // 0x549620
     CFire* SetFireFlagBit2(short slot, unsigned char enabled);                             // 0x5495f0
     void ClearMarkedFire(short slot);                                                      // 0x549540
@@ -31,7 +31,7 @@ public:
     void CreateAllFxSystems();                                                                        // 0x5499e0
     void RemoveAllScriptFires();                                                                        // 0x549560
     CFire records[60];                                                                     // +0x0
-    int field_960;                                                                         // +0x960
+    int m_nMaxGenerationsAllowed;                                                                         // +0x960; name: Android CFireManager::m_nMaxGenerationsAllowed
 };
 typedef char CFireMgr_size_check[sizeof(CFireMgr) == 0x964 || sizeof(void*) != 4 ? 1 : -1];
 

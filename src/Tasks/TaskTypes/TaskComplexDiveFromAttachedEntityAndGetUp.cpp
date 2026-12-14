@@ -63,7 +63,7 @@
 extern tScriptCheckpoint gScrN[0x14];                                                            // 0xabba00 (defined in ScriptSearchLights.cpp)
 extern tScriptEffectSystem gScriptFx[0x20];                                                      // 0xabbaa0 (defined in ScriptSearchLights.cpp)
 extern tScriptSearchlight ScriptSearchLightArray[8];                                             // 0xb0c6c0 (defined in ScriptSearchLights.cpp)
-extern short gNumScriptThings3_abb9f8_4990;                                                      // 0xabb9f8 (defined in ScriptSearchLights.cpp)
+extern short gNumberOfScriptCheckpoints;                                                      // 0xabb9f8 (defined in ScriptSearchLights.cpp)
 typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset> CSeekRadiusAngle_4986; // vtable 0x8a3c4c
 
 void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback

@@ -137,7 +137,7 @@ void GetPositionRelativeToCamera(CVector* relativePosition, CVector* worldPositi
                 forwardOffset = 0.0f;
             else
                 forwardOffset = gListenerMaxForwardOffset <= playerDistance - gListenerMinPlayerDistance ? gListenerMaxForwardOffset : playerDistance - gListenerMinPlayerDistance;
-            cameraMatrix = gCamera.field_974;
+            cameraMatrix = gCamera.m_cameraMatrix;
             CVector* cameraPosition = gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement;
             // Staged as three passes over cameraOffset (all products, then all sums, then all
             // differences) to reproduce the original's x87 grouping and instruction count. Writing
@@ -155,7 +155,7 @@ void GetPositionRelativeToCamera(CVector* relativePosition, CVector* worldPositi
             cameraOffset.z = worldPosition->z - cameraOffset.z;
             rx = DotProduct(cameraOffset, cameraMatrix.right);
         } else {
-            cameraMatrix = gCamera.field_974;
+            cameraMatrix = gCamera.m_cameraMatrix;
             CVector* cameraPosition = gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement;
             // Same staged form as above (matching-only; see there).
             cameraOffset.x = gListenerRearOffset * cameraMatrix.up.x;

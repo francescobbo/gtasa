@@ -104,20 +104,20 @@ extern int gNumCoronas;
 extern CRegisteredCorona gCoronas_ccdfd8[64];
 extern float gLightMult;
 extern float gSunGlare;
-extern float g_d0d074;
+extern float gRain;
 bool IsPlayerInSpecialArea();
 unsigned char Func_41cae0();
-extern char g_cceee0;
-extern RwTexture* gPlateCharset_cceee4;
-extern RwTexture* gPlateBack1_cceee8;
-extern void* gPlateCharsetPixels_ccef00;
+extern char gCreditsGoing;
+extern RwTexture* gPlateCharset;
+extern RwTexture* gPlateBack1;
+extern void* gPlateCharsetPixels;
 void RemoveTxd(int slot);
 void SetWorkDir(const char* dir);
 FILE* FileOpen(const char* name, const char* mode);
 char* LoadLine(FILE* f);
 int FileClose(FILE* f);
-extern RwTexture* gRoadSignFont_ccef0c;
-extern void* gRoadSignFontPixels_ccef10;
+extern RwTexture* gRoadSignFont;
+extern void* gRoadSignFontPixels;
 RpMaterial* SetRoadSignAlpha_732fa0(RpMaterial* material, void* alpha);
 __declspec(noinline) void RoadSignGlyph_732ff0(unsigned char glyph, int* x, int* y);
 RwTexture* MakeRoadSignTexture_7339c0(const char* text, int count);
@@ -135,9 +135,9 @@ int Func_729fb0(float radius);
 void* Func_72a070(void* obj, int, int);
 bool Func_72a160();
 void Func_72a1c0();
-void Func_72a5d0();
+void ShutdownBirds();
 void UpdateBirds();
-void Func_72b3b0();
+void ShutdownClouds();
 void Func_72b400();
 void AddQuad_72b4a0(float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, unsigned char r1, unsigned char g1, unsigned char b1, unsigned char r2, unsigned char g2, unsigned char b2);
 void RenderBirds();
@@ -156,7 +156,7 @@ void RenderLowFog();
 void RenderVolumetricClouds();
 float Func_72f390();
 void InitCoronas();
-void Func_72f4a0();
+void ShutdownCoronas();
 float Func_72f4d0();
 void RenderCoronas();
 void UpdateCoronas();
@@ -168,12 +168,12 @@ void Func_7321d0();
 void Func_7321e0();
 bool InitPlateTextures();
 bool GeneratePlateText(char* s, int len);
-void Func_7324c0();
+void ShutdownCarPlateMgr();
 void GetPlateCharCell_732560(char c, int* x, int* y);
 bool Func_732970(const char* name, unsigned* out);
 bool RenderPlateText_732b00(const char* text, RwRaster* charset, RwRaster* raster);
 void* SetPlateBack_732bd0(void* mat, unsigned char type);
-void Func_732f00();
+void ShutdownRoadsignMgr();
 RpMaterial* Func_732f80(RpMaterial* material, void* texture);
 RpMaterial* SetRoadSignAlpha_732fa0(RpMaterial* material, void* alpha);
 RpAtomic* Func_732fc0(RpAtomic* atomic, unsigned char alpha);
@@ -192,7 +192,7 @@ RpMaterial* SetupPlateMaterialCB_732db0(RpMaterial* rpm, void* text);
 RpAtomic* SetupPlateAtomicCB_732e30(RpAtomic* atomic, void* text);
 void* SetupClumpPlates(void* clump, const char* text, unsigned char type);
 bool InitRoadSignFont();
-void Func_734230(float f);
+void SetFOV(float f);
 unsigned short Func_729d80(unsigned short id);
 unsigned short Func_729db0(unsigned short id);
 unsigned short Func_729df0(unsigned short id);
@@ -201,8 +201,8 @@ extern char g_cc6090[64];
 extern float gScrPos[0x40];
 extern int gC2dEffectPluginOffset;
 extern char gScriptAttractors[64][0x40];
-extern int gNumBirds_cc9edc;
-extern void* gCloudTex_cca0a8;
+extern int gNumBirds;
+extern void* gCloudTex;
 extern void* gCloudHighTex;
 extern void* gCoronaTextures[10];
 extern unsigned char g_ccdfc8;
@@ -211,7 +211,7 @@ extern int g2dfxTxd_94beac;
 extern char gScrFlags_cc5ed0[0x40];
 extern int gScrIds[0x40];
 extern CScriptedEffectPairs gScrRecB_cc79d8[0x40];
-extern CBird gBirds_cc9ee0[6];
+extern CBird gBirds[6];
 extern unsigned char g_cc9ed8_72a;
 extern float gBirdOffsetX_94bec4[6];
 extern float gBirdOffsetY_94bedc[6];
@@ -259,13 +259,13 @@ extern float gCloudHeightFade_ccdf90;
 extern char gCloudsFadeHigh_94bfee;
 extern CVector gLastCamPos_ccdf84;
 extern CVector gLastPlayerPos_ccdf78;
-extern RwTexture* gRoadSignFont_ccef0c;
-extern void* gRoadSignFontPixels_ccef10;
-extern RwTexture* gPlateCharset_cceee4;
-extern RwTexture* gPlateBack1_cceee8;
+extern RwTexture* gRoadSignFont;
+extern void* gRoadSignFontPixels;
+extern RwTexture* gPlateCharset;
+extern RwTexture* gPlateBack1;
 extern RwTexture* gPlateBack2_cceeec;
 extern RwTexture* gPlateBack3_cceef0;
-extern void* gPlateCharsetPixels_ccef00;
+extern void* gPlateCharsetPixels;
 extern char gCoronaTexNames_94c510[10][0x1a];
 extern char gCoronaTexMasks_94c618[10][0x1a];
 extern int gNumCoronas;
@@ -279,7 +279,7 @@ extern float gSunDirs[16][3];
 extern float gSunScreenX_ccdfc0;
 extern float gSunScreenY_ccdfc4;
 extern unsigned short gLightKeys_94cbf4[8];
-extern void* gRoadSignFontPalette_ccef14;
+extern void* gRoadSignFontPalette;
 extern void* gPlateMaterial_ccef04;
 extern unsigned char gPlateType_ccef08;
 extern float g_94bebc;
@@ -308,11 +308,11 @@ void CreateBirds_72a1f0(CVector p, CVector target, int n, int type, bool checkLi
     float radius = type == 0 ? 45.0f : (type == 1 ? 80.0f : 40.0f);
     for (int i = 0; i < n; ++i) {
         int slot = 0;
-        while (slot < 6 && gBirds_cc9ee0[slot].active)
+        while (slot < 6 && gBirds[slot].active)
             ++slot;
         if (slot == 6)
             break;
-        CBird& bird = gBirds_cc9ee0[slot];
+        CBird& bird = gBirds[slot];
         bird.pos = p;
         CVector direction = CVector(target.x - p.x, target.y - p.y, target.z - p.z); // vector operators written out (the original inlines them)
         direction.Normalise();
@@ -361,16 +361,17 @@ void CreateBirds_72a1f0(CVector p, CVector target, int n, int type, bool checkLi
                 }
             }
         }
-        ++gNumBirds_cc9edc;
+        ++gNumBirds;
     }
 }
 // birds: every one removed
+// name: Android CBirds::Shutdown
 // 0x72a5d0
-void Func_72a5d0() {
+void ShutdownBirds() {
     for (int i = 0; i < 6; i++)
-        if (gBirds_cc9ee0[i].active)
-            gBirds_cc9ee0[i].active = 0;
-    gNumBirds_cc9edc = 0;
+        if (gBirds[i].active)
+            gBirds[i].active = 0;
+    gNumBirds = 0;
 }
 
 // now and then (daytime, outdoors, fewer than 6) a flock ahead of or around the camera, not above
@@ -378,16 +379,16 @@ void Func_72a5d0() {
 // 0x72a630
 void UpdateBirds() {
     CVector cam = *(gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());
-    if (gCurrArea == 0 && gNumBirds_cc9edc < 6 && (unsigned char)(gClockHours - 6) <= 15 &&
+    if (gCurrArea == 0 && gNumBirds < 6 && (unsigned char)(gClockHours - 6) <= 15 &&
         (gFrameCounter & 0x1ff) == 6) {
-        int n = RandomRange(1, 7 - gNumBirds_cc9edc);
+        int n = RandomRange(1, 7 - gNumBirds);
         int type;
         if (gCamera.m_fDistToWavyWater < 30.0)
             type = 0;
         else if (gWeatherRegion == 4) {
             type = 1;
-            if (!(n < 3 - gNumBirds_cc9edc))
-                n = 3 - gNumBirds_cc9edc;
+            if (!(n < 3 - gNumBirds))
+                n = 3 - gNumBirds;
         } else
             type = 2;
         if (n > 0) {
@@ -410,7 +411,7 @@ void UpdateBirds() {
                 if (rand() & 1) {
                     a = (float)((rand() & 0xff) * 0.024531250819563866);
                 } else {
-                    CVector d = gCamera.field_974.up;
+                    CVector d = gCamera.m_cameraMatrix.up;
                     d.z = 0.0f;
                     if (d.x == 0.0f)
                         d.x = 0.01f;
@@ -425,7 +426,7 @@ void UpdateBirds() {
                 p.z = z;
                 float lvl;
                 if (!GetWaterLevelNoWaves_722bc0(p.x, p.y, p.z, &lvl, 0, 0) || z > lvl + 4.0) {
-                    CVector d = gCamera.field_974.up;
+                    CVector d = gCamera.m_cameraMatrix.up;
                     d.z = 0.0f;
                     d.Normalise();
                     CVector t;
@@ -437,18 +438,18 @@ void UpdateBirds() {
             }
         }
     }
-    CBird* b = &gBirds_cc9ee0[gFrameCounter % 6];
+    CBird* b = &gBirds[gFrameCounter % 6];
     if (b->active == 1) {
         float dy = b->pos.y - cam.y;
         float dx = b->pos.x - cam.x;
         if (b->radius * b->radius < dx * dx + dy * dy) {
-            gNumBirds_cc9edc--;
+            gNumBirds--;
             b->active = 0;
         }
     }
     unsigned now = gTimeMs;
     for (int i = 0; i < 6; i++) {
-        CBird* r = &gBirds_cc9ee0[i];
+        CBird* r = &gBirds[i];
         if (r->active != 1 || r->flag != 1 || now <= r->time)
             continue;
         if (r->circling) {
@@ -482,13 +483,13 @@ bool TestLineSphere(const float* line, const float* sphere); // 0x415ae0 (the li
 // faded between 70% and 100% of their radius; batched with the cloud texture
 // 0x72ab60
 void RenderBirds() {
-    if (!gNumBirds_cc9edc)
+    if (!gNumBirds)
         return;
     gNumTempIndices = 0;
     gNumTempVerts = 0;
     unsigned toff = 0;
     for (int i = 0; i < 6; i++, toff += 100) {
-        CBird* b = &gBirds_cc9ee0[i];
+        CBird* b = &gBirds[i];
         unsigned char* col = b->colours;
         if (!b->active)
             continue;
@@ -614,7 +615,7 @@ void Func_74e580();                      // 0x74e580 renders the buffered triang
 // a shot along start-end kills the first bird its line passes within 0.5 of
 // 0x72b260
 void Func_72b260(const CVector& start, const CVector& end) {
-    for (CBird* bird = gBirds_cc9ee0; bird != gBirds_cc9ee0 + 6; bird++) {
+    for (CBird* bird = gBirds; bird != gBirds + 6; bird++) {
         if (bird->active) {
             CColLine line(start, end);
             CSphere sphere;
@@ -622,7 +623,7 @@ void Func_72b260(const CVector& start, const CVector& end) {
             sphere.m_radius =0.5f;
             if (TestLineSphere(&line.start.x, &sphere.m_center.x)) {
                 gBirdKilledPos_cca078 = bird->pos;
-                gNumBirds_cc9edc--;
+                gNumBirds--;
                 g_cc9ed8_72a = 1;
                 bird->active = 0;
             }
@@ -631,10 +632,11 @@ void Func_72b260(const CVector& start, const CVector& end) {
 }
 
 // cloud textures released
+// name: Android CClouds::Shutdown (same three textures)
 // 0x72b3b0
-void Func_72b3b0() {
-    RwTextureDestroy((RwTexture *)gCloudTex_cca0a8);
-    gCloudTex_cca0a8 = 0;
+void ShutdownClouds() {
+    RwTextureDestroy((RwTexture *)gCloudTex);
+    gCloudTex = 0;
     RwTextureDestroy((RwTexture *)gCloudMaskedTex);
     gCloudMaskedTex = 0;
     RwTextureDestroy((RwTexture *)gCloudHighTex);
@@ -644,7 +646,7 @@ void Func_72b3b0() {
 // cloud drift with the wind
 // 0x72b400
 void Func_72b400() {
-    float c = sinf((gCamera.field_150 - 0.85f)); // sin: the original calls 0x854480
+    float c = sinf((gCamera.Orientation - 0.85f)); // sin: the original calls 0x854480
     gCloudShift = c * 0.001f * gWind + gCloudShift;
     gCloudRot_cca09c = (unsigned)((gWind * gTimeStep * 0.5 + 0.3f) * 60.0 + gCloudRot_cca09c);
 }

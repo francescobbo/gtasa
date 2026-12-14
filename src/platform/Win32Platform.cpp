@@ -30,13 +30,13 @@
 #include "utils.h"
 #include "MenuMgr.h"
 // Ownership inferred from monotone data order; see build/global-ownership/batch02/plan.json.
-int gField_94db14 = 1; // 0x94db14
+int gUseDefaultVideoMode = 1; // 0x94db14 name by behaviour: look for 800x600x32 fullscreen until the menu takes the mode
 int gWindowActive = 1; // 0x94db20
 const char* gWindowClassName = "Grand theft auto San Andreas"; // 0x94db28 -> "Grand theft auto San Andreas": lpszClassName of RegisterClassA (0x77ce10)
-unsigned gPadMask_94db2c[14] = {4096, 8192, 16384, 32768, 16, 32, 256, 512, 1, 2, 4, 8, 64, 128}; // 0x94db2c
-IMediaEventEx* gMovie_d1dc3c; // 0xd1dc3c
-IVideoWindow* gMovie_d1dc40; // 0xd1dc40
-IMediaSeeking* gMovie_d1dc44; // 0xd1dc44
+unsigned gXInputButtonMasks[14] = {4096, 8192, 16384, 32768, 16, 32, 256, 512, 1, 2, 4, 8, 64, 128}; // 0x94db2c name: XINPUT_GAMEPAD_* button bits
+IMediaEventEx* gMediaEvent; // 0xd1dc3c name: its DirectShow interface
+IVideoWindow* gVideoWindow; // 0xd1dc40 name: its DirectShow interface
+IMediaSeeking* gMediaSeeking; // 0xd1dc44 name: its DirectShow interface
 
 
 // Unit 0x778f60-0x77aab0 (split from Entity/Vehicle/VehicleRender.cpp; start: at or before 0x778f60, which is inlined into
@@ -44,7 +44,7 @@ IMediaSeeking* gMovie_d1dc44; // 0xd1dc44
 // WinMain object starts at or before 0x778fa0): small Windows API wrappers. Names from the API semantics.
 // Same objects as in SingleInstance.cpp (shared header once WinMain.cpp is finished).
 const char* gWindowTitle; // 0xca3dac
-void Func_7437b0();              // (RealTimeShadow.cpp)
+void SetupBackBufferVertex();              // (RealTimeShadow.cpp)
 // Opens the path for reading with FILE_FLAG_BACKUP_SEMANTICS (works for directories); if that
 // fails, CreateDirectoryA creates it.
 // 0x778f60
@@ -91,7 +91,7 @@ char* GetUserFilesDir() {
 
 // SetWindowTextA on the main window (the HWND used by IsAlreadyRunning).
 // 0x779190
-void SetMainWindowText(const char* text) { SetWindowTextA(gp_ca3dc0->hWnd, text); }
+void SetMainWindowText(const char* text) { SetWindowTextA(gRsGlobalPs->hWnd, text); }
 
 // MessageBoxA with the window title as caption, MB_ICONERROR | MB_TASKMODAL | MB_TOPMOST.
 // 0x7791b0
@@ -103,12 +103,12 @@ int ShowWarningMessageBox(const char* text) { return MessageBoxA(NULL, text, gWi
 
 extern volatile bool gLoadingInited;             // 0xc36428 volatile as in menu/LoadingScreen.cpp (register load + test)
 
-int Func_637a10(int msg, void* arg);    // 0x637a10: event dispatcher
+int RsEventHandler(int msg, void* arg);    // 0x637a10: event dispatcher
 // begins the main camera's update (the argument is unused); on failure sends event 0x26
 // 0x7791f0
 int CameraBeginUpdate_7791f0(RwCamera* unused) {
     if (!RwCameraBeginUpdate(gRwCamera)) {
-        Func_637a10(0x26, 0);
+        RsEventHandler(0x26, 0);
         return 0;
     }
     return 1;
@@ -121,9 +121,9 @@ char Func_779500() { return '\\'; }
 // 0x779220
 RwCamera* ShowCameraRaster(RwCamera* cam) {
     if (gMenu.m_bPrefsFrameLimiter || gLoadingInited)
-        return RwCameraShowRaster(cam, gp_ca3dc0->hWnd, 1);
+        return RwCameraShowRaster(cam, gRsGlobalPs->hWnd, 1);
     else
-        return RwCameraShowRaster(cam, gp_ca3dc0->hWnd, 0);
+        return RwCameraShowRaster(cam, gRsGlobalPs->hWnd, 0);
 }
 
 // timeGetTime with the timer resolution raised to its minimum period around the call.
@@ -154,8 +154,8 @@ RwImage* psGrabScreen(RwCamera* unused) {
     obj->GetFrontBufferData(0, surf);
     D3DLOCKED_RECT locked;
     RECT rc;
-    if (gp_ca3dc0->field_8 == 0) {
-        GetWindowRect(gp_ca3dc0->hWnd, &rc);
+    if (gRsGlobalPs->fullScreen == 0) {
+        GetWindowRect(gRsGlobalPs->hWnd, &rc);
         size[1] = rc.bottom - rc.top;
         size[0] = rc.right - rc.left;
         surf->LockRect(&locked, &rc, D3DLOCK_READONLY);
@@ -192,24 +192,27 @@ void SetMousePosition(CVector2D* v) {
     POINT pt;
     pt.x = (int)v->x;
     pt.y = (int)v->y;
-    ClientToScreen(gp_ca3dc0->hWnd, &pt);
+    ClientToScreen(gRsGlobalPs->hWnd, &pt);
     SetCursorPos(pt.x, pt.y);
     int x = (int)v->x, y = (int)v->y;
-    gp_ca3dc0->field_c = (float)x;
-    gp_ca3dc0->field_10 = (float)y;
+    gRsGlobalPs->lastMousePosX = (float)x;
+    gRsGlobalPs->lastMousePosY = (float)y;
 }
 
 void* MemCalloc(size_t n, size_t size, RwUInt32 hint); // 0x7786b0
-RwMemoryFunctions gField_94db78 = {RwMalloc, RwFree, RwRealloc, MemCalloc}; // 0x94db78 the engine's memory functions (passed to 0x8279b0 by 0x637b20)
+RwMemoryFunctions gMemoryFunctions = {RwMalloc, RwFree, RwRealloc, MemCalloc}; // 0x94db78 the engine's memory functions (name: psGetMemoryFunctions returns it) (passed to 0x8279b0 by 0x637b20)
 
+// name: Android skeleton RsRwInitialize: RwEngineInit(psGetMemoryFunctions(), ...)
 // 0x779510
-RwMemoryFunctions* Func_779510() { return &gField_94db78; }
+RwMemoryFunctions* psGetMemoryFunctions() { return &gMemoryFunctions; }
 
+// name: Android RsRwInitialize order, returns TRUE
 // 0x779520
-int Func_779520() { return 1; }
+int psInstallFileSystem() { return 1; }
 
+// name: Android RsRwInitialize order
 // 0x779530
-void Func_779530() { RwD3D9DeviceSupportsDXTTexture(); }
+void psNativeTextureSupport() { RwD3D9DeviceSupportsDXTTexture(); }
 
 
 // Copy of a path (RenderWare engine strlen/strcpy/strchr table) with every '/' turned into '\\'.
@@ -327,7 +330,7 @@ unsigned GetDirectXVersion() {
     return 0x900;
 }
 
-void Func_421900(const char* fmt, ...); // 0x421900: empty debug printf
+void DebugPrintf(const char* fmt, ...); // 0x421900: empty debug printf
 char gCpuVendor[13] = "UnknownVendr"; // 0x94db88 CPUID leaf 0 vendor string (ebx, edx, ecx)
 
 // CPUID: vendor string and MMX / SSE / 3DNow! flags, only reported through the debug printf.
@@ -356,13 +359,13 @@ void DetectCpu() {
         mov dword ptr gCpuVendor + 4, edx
         mov dword ptr gCpuVendor + 8, ecx
     }
-    Func_421900("Running on a %s", gCpuVendor);
+    DebugPrintf("Running on a %s", gCpuVendor);
     if (features & 0x800000)
-        Func_421900("with MMX");
+        DebugPrintf("with MMX");
     if (features & 0x2000000)
-        Func_421900("with SSE");
+        DebugPrintf("with SSE");
     if (extFeatures & 0x80000000)
-        Func_421900("with 3DNow");
+        DebugPrintf("with 3DNow");
 }
 
 // CoInitialize, then a DirectSound8 device must report its caps: 1 if so.
@@ -386,8 +389,9 @@ char** gModeNames; // 0xd1dc30 per video mode, its "W X H X D" name or NULL if u
 int gModeNamesSub = -1; // 0x94db98 subsystem the list was made for
 
 // Frees the mode name list.
+// name: Android RsEventHandler rsTERMINATE -> RsTerminate -> psTerminate (empty)
 // 0x779910
-void Func_779910() {}
+void psTerminate() {}
 
 
 // Adds each video mode that is at least 640x480 with a known aspect to the combo box, with its
@@ -476,16 +480,16 @@ char** GetVideoModeNames() {
 // GetCurrentSubSystem / SetSubSystem / GetNumVideoModes / GetVideoModeInfo / SetVideoMode
 // (from memory, unverified), so they stay unnamed.
 int FindRefreshRate(int w, int h, int depth);             // 0x77a130 (below)
-INT_PTR CALLBACK Func_779ee0(HWND, UINT, WPARAM, LPARAM); // 0x779ee0: device selection dialog
+INT_PTR CALLBACK VideoModeDialogProc(HWND, UINT, WPARAM, LPARAM); // 0x779ee0: device selection dialog
 int gVideoModeSelected; // 0xd1dc5c selection done before
 int gNumSubSystems; // 0xd1dc50
 RwSubSystemInfo gSubSystems[16]; // 0xd18b20
 int gCurSubSystem; // 0xd1dc54
-unsigned gTsc_d1dc64; // 0xd1dc64 rdtsc high
-unsigned gTsc_d1dc68; // 0xd1dc68 rdtsc low
-int gField_d1dc78; // 0xd1dc78 more than one subsystem
+unsigned gDeviceSelectTscHigh; // 0xd1dc64 rdtsc high (name by behaviour: written by SelectVideoDevice, never read)
+unsigned gDeviceSelectTscLow; // 0xd1dc68 rdtsc low (name by behaviour, as above)
+int gMultipleSubSystems; // 0xd1dc78 more than one subsystem (name by behaviour: RwEngineGetNumSubSystems > 1)
 int gVideoMode = -1; // 0x94db24
-extern int gField_94db14;                                 // 0x94db14: insist on 800x600x32 fullscreen
+extern int gUseDefaultVideoMode;                                 // 0x94db14: insist on 800x600x32 fullscreen
 bool gMode32Bit; // 0xd1dc28 32-bit mode
 
 extern int gWindowActive;     // 0x94db20: window active (set by the window procedure)
@@ -494,15 +498,16 @@ extern int gScreenH;          // 0xca3db4
 // 0x779cc0
 void Func_779cc0(int mode) {
     RwD3D9ChangeVideoMode(mode);
-    Func_7437b0();
+    SetupBackBufferVertex();
     RwCamera* cam = gRwCamera;
     gScreenW = cam->frameBuffer->width;
     gScreenH = cam->frameBuffer->height;
 }
 
 // is the current video mode exclusive (fullscreen)?
+// name: behaviour: rwVIDEOMODEEXCLUSIVE bit of the current video mode
 // 0x779d00
-bool Func_779d00() {
+bool IsVideoModeExclusive() {
     RwVideoMode vm;
     RwEngineGetVideoModeInfo(&vm, gVideoMode);
     unsigned char flags = vm.flags;
@@ -525,9 +530,9 @@ void Func_779d30() {
     SendMessageA(cbSub, CB_SETCURSEL, gCurSubSystem, 0);
     Func_779990(cbMode);
     char** names = GetVideoModeNames();
-    if (gVideoMode == -1 && gMenu.field_d4 < RwEngineGetNumVideoModes() && names[gMenu.field_d4] != 0) {
+    if (gVideoMode == -1 && gMenu.m_PrefsResolutionDisp < RwEngineGetNumVideoModes() && names[gMenu.m_PrefsResolutionDisp] != 0) {
         for (int i = 0; i < RwEngineGetNumVideoModes(); i++) {
-            if (SendMessageA(cbMode, CB_GETITEMDATA, i, 0) == gMenu.field_d4) {
+            if (SendMessageA(cbMode, CB_GETITEMDATA, i, 0) == gMenu.m_PrefsResolutionDisp) {
                 gVideoMode = i;
                 break;
             }
@@ -545,10 +550,10 @@ bool IsForegroundApp() {
     return false;
 }
 
-int gAppActive_d1dc4c; // 0xd1dc4c
+int gAppActive; // 0xd1dc4c name by behaviour: IsAppActive's flag, set while WinMain runs the foreground loop
 // 0x77a100
 bool IsAppActive() {
-    if (gAppActive_d1dc4c != 0) return true;
+    if (gAppActive != 0) return true;
     return false;
 }
 
@@ -585,8 +590,8 @@ int SelectVideoDevice() {
     HWND hWnd;
     HINSTANCE hInst;
     if (!gVideoModeSelected) {
-        hWnd = gp_ca3dc0->hWnd;
-        hInst = gp_ca3dc0->hInstance;
+        hWnd = gRsGlobalPs->hWnd;
+        hInst = gRsGlobalPs->hInstance;
         gNumSubSystems = RwEngineGetNumSubSystems();
         if (!gNumSubSystems)
             return 0;
@@ -601,25 +606,25 @@ int SelectVideoDevice() {
             mov hi, edx
             mov lo, eax
         }
-        gTsc_d1dc64 = hi;
-        gTsc_d1dc68 = lo;
+        gDeviceSelectTscHigh = hi;
+        gDeviceSelectTscLow = lo;
     }
     RwVideoMode vm;
     if (gNumSubSystems > 1) {
-        gField_d1dc78 = 1;
-        if (!gVideoModeSelected && !DialogBoxParamA(hInst, MAKEINTRESOURCEA(0x68), hWnd, Func_779ee0, 0))
+        gMultipleSubSystems = 1;
+        if (!gVideoModeSelected && !DialogBoxParamA(hInst, MAKEINTRESOURCEA(0x68), hWnd, VideoModeDialogProc, 0))
             return 0;
         if (!RwEngineSetSubSystem(gCurSubSystem))
             return 0;
     } else {
-        gField_d1dc78 = 0;
+        gMultipleSubSystems = 0;
         if (!RwEngineSetSubSystem(gCurSubSystem))
             return 0;
         if (!gVideoModeSelected) {
             char** usable = GetVideoModeNames();
-            if (usable && gMenu.field_d4 > 0 && gMenu.field_d4 < RwEngineGetNumVideoModes() && usable[gMenu.field_d4]) {
-                gMenu.field_d0 = gMenu.field_d4;
-                gVideoMode = gMenu.field_d4;
+            if (usable && gMenu.m_PrefsResolutionDisp > 0 && gMenu.m_PrefsResolutionDisp < RwEngineGetNumVideoModes() && usable[gMenu.m_PrefsResolutionDisp]) {
+                gMenu.m_PrefsResolution = gMenu.m_PrefsResolutionDisp;
+                gVideoMode = gMenu.m_PrefsResolutionDisp;
             } else {
                 for (;;) {
                     if (gVideoMode >= RwEngineGetNumVideoModes()) {
@@ -627,7 +632,7 @@ int SelectVideoDevice() {
                         return 0;
                     }
                     RwEngineGetVideoModeInfo(&vm, gVideoMode);
-                    if (!gField_94db14)
+                    if (!gUseDefaultVideoMode)
                         break;
                     if (vm.width == 800 && vm.height == 600 && vm.depth == 32 && (vm.flags & 1))
                         break;
@@ -641,21 +646,21 @@ int SelectVideoDevice() {
     if (!RwEngineSetVideoMode(gVideoMode))
         return 0;
     if (vm.flags & 1) {
-        Func_421900("%dx%dx%d", vm.width, vm.height, vm.depth);
+        DebugPrintf("%dx%dx%d", vm.width, vm.height, vm.depth);
         int rr = FindRefreshRate(vm.width, vm.height, vm.depth);
         if (rr != -1) {
-            Func_421900("refresh %d", rr);
+            DebugPrintf("refresh %d", rr);
             RwD3D9EngineSetRefreshRate(rr);
         }
         if (vm.flags & 1) {
             gScreenW = vm.width;
             gScreenH = vm.height;
-            gp_ca3dc0->field_8 = 1;
+            gRsGlobalPs->fullScreen = 1;
         }
     }
     if (vm.depth == 32)
         gMode32Bit = true;
-    RwD3D9EngineSetMultiSamplingLevels(gMenu.field_c4);
+    RwD3D9EngineSetMultiSamplingLevels(gMenu.m_PrefsAntiAliasing);
     return 1;
 }
 
@@ -732,20 +737,20 @@ void DetectLanguage() {
         lang = user;
     else
         lang = sub == 3 ? -99 : 9; // sic? sublanguage 3 gives no language
-    gMenu.field_7c = sys;
+    gMenu.OS_Language = sys;
     switch (kb) {
-        case 0xc: gMenu.field_80 = 1; break;
-        case 7: gMenu.field_80 = 2; break;
-        case 0xa: gMenu.field_80 = 4; break;
-        case 0x10: gMenu.field_80 = 3; break;
-        default: gMenu.field_80 = 0; break;
+        case 0xc: gMenu.m_PrefsKeyboardLanguage = 1; break;
+        case 7: gMenu.m_PrefsKeyboardLanguage = 2; break;
+        case 0xa: gMenu.m_PrefsKeyboardLanguage = 4; break;
+        case 0x10: gMenu.m_PrefsKeyboardLanguage = 3; break;
+        default: gMenu.m_PrefsKeyboardLanguage = 0; break;
     }
     switch (lang) {
-        case 0xc: gMenu.field_84 = 1; break;
-        case 7: gMenu.field_84 = 2; break;
-        case 0xa: gMenu.field_84 = 4; break;
-        case 0x10: gMenu.field_84 = 3; break;
-        default: gMenu.field_84 = 0; break;
+        case 0xc: gMenu.m_PrefsLanguage = 1; break;
+        case 7: gMenu.m_PrefsLanguage = 2; break;
+        case 0xa: gMenu.m_PrefsLanguage = 4; break;
+        case 0x10: gMenu.m_PrefsLanguage = 3; break;
+        default: gMenu.m_PrefsLanguage = 0; break;
     }
     gText.Unload(0);
     gText.Load(0);
@@ -754,20 +759,20 @@ void DetectLanguage() {
 // Releases the movie player's interfaces.
 // 0x77a8c0
 void ReleaseMovieObjects() {
-    SAFE_RELEASE(gMovie_d1dc3c)
-    SAFE_RELEASE(gMovie_d1dc3c)
-    SAFE_RELEASE(gMovie_d1dc44)
+    SAFE_RELEASE(gMediaEvent)
+    SAFE_RELEASE(gMediaEvent)
+    SAFE_RELEASE(gMediaSeeking)
     SAFE_RELEASE(gMediaControl)
-    SAFE_RELEASE(gMovie_d1dc40)
-    SAFE_RELEASE(gMovie_d1dc34)
+    SAFE_RELEASE(gVideoWindow)
+    SAFE_RELEASE(gGraphBuilder)
 }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_94db04 = 0.0004f; // 0x94db04
-// 0x89d0c0 target: ??__Eg_d187fc@@YAXXZ
-float g_d187fc = g_94db04 * 10.0; // 0xd187fc
+float gAccelConstWin32Platform = 0.0004f; // 0x94db04
+// 0x89d0c0 target: ??__EgAccelConstX10Win32Platform@@YAXXZ
+float gAccelConstX10Win32Platform = gAccelConstWin32Platform * 10.0; // 0xd187fc
 float g_94db70 = 0.0004f; // 0x94db70
 // 0x89d110 target: ??__Eg_d1dc7c@@YAXXZ
 float g_d1dc7c = g_94db70 * 10.0; // 0xd1dc7c
@@ -819,7 +824,7 @@ unsigned Func_7797d0() {
 // 0x779920
 void Func_779920(int topmost) {
     RECT r;
-    HWND hWnd = gp_ca3dc0->hWnd;
+    HWND hWnd = gRsGlobalPs->hWnd;
     GetWindowRect(hWnd, &r);
     if (topmost)
         SetWindowPos(hWnd, HWND_TOPMOST, r.left, r.top, r.right - r.left, r.bottom - r.top, 0);
@@ -829,8 +834,9 @@ void Func_779920(int topmost) {
 
 // Calls the object's slot 10 with a pointer to the argument until the argument stops changing
 // (the callee can rewrite it).
+// name: behaviour: IMediaControl::GetState(10 ms) until the movie reaches the state
 // 0x77a010
-void Func_77a010(int a) {
+void WaitForMovieState(int a) {
     int saved = a;
     do {
         gMediaControl->GetState(10, (OAFilterState*)&a);
@@ -864,8 +870,9 @@ int Func_77a960(unsigned int* param_1, unsigned int* param_2) {
 extern int gQuitFlag; // 0xca3dbc quit flag
 
 // Pumps the thread's window messages: WM_QUIT sets the quit flag, everything else is translated and dispatched.
+// name: behaviour: PeekMessage/TranslateMessage/DispatchMessage loop, WM_QUIT -> quit flag
 // 0x77aa40
-void Func_77aa40() {
+void ProcessWindowMessages() {
     MSG msg;
     while (PeekMessageA(&msg, NULL, 0, 0, PM_REMOVE | 0x2)) {
         if (msg.message == WM_QUIT)
@@ -877,11 +884,11 @@ void Func_77aa40() {
     }
 }
 
-int g_94db10 = 32; // 0x94db10 one-time init flag for the call through 0x8a00d8
+int gTamperKitArmed = 32; // 0x94db10 one-time init flag for the call through 0x8a00d8
 
 // Never called (no call or stored address of 0x77a9d0 or 0x77a960 in the exe): an anti-tamper kit's leftover. It sums
 // the 24-bit words of its own code between two inline-asm marks (each stores its own address: `start`, `end`), and
-// once calls GetCurrentThread (a no-argument API) with marker values in eax / ecx and &g_94db10 in ebx: a signature
+// once calls GetCurrentThread (a no-argument API) with marker values in eax / ecx and &gTamperKitArmed in ebx: a signature
 // for a post-build tool. The kit is not identified; the macros are written out as inline asm.
 // 0x77a9d0
 int Func_77a9d0() {
@@ -897,12 +904,12 @@ int Func_77a9d0() {
         mov [ebx], eax
         pop ebx
         pop eax
-        cmp g_94db10, 0
+        cmp gTamperKitArmed, 0
         je end
         push eax
         push ebx
         push ecx
-        lea ebx, g_94db10
+        lea ebx, gTamperKitArmed
         mov eax, 0x937502a4
         mov ecx, 0xcc2f0ab3
         call GetCurrentThread
@@ -949,8 +956,9 @@ void Func_779e40() {
 // Device selection dialog procedure. WM_INITDIALOG fills it (0x779d30); WM_COMMAND: 1000 changes the
 // subsystem, 0x3e9 (selection change) stores the mode, 1 (OK) stores it and ends with 1, 0x3ea
 // (cancel) ends with 0. Returns 1 when the command is handled, else 0.
+// name: behaviour: DialogBoxParamA procedure of dialog 0x68 (video mode selection)
 // 0x779ee0
-INT_PTR CALLBACK Func_779ee0(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lParam) {
+INT_PTR CALLBACK VideoModeDialogProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lParam) {
     if (msg == WM_INITDIALOG) {
         __asm {
             mov eax, hDlg
@@ -996,22 +1004,23 @@ INT_PTR CALLBACK Func_779ee0(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lParam) 
 
 // Pumps the movie's events until GetEvent fails; returns the last FreeEventParams result.
 // (declared void in WinMain.cpp; the original returns the result in eax)
+// name: behaviour: IMediaEventEx GetEvent / FreeEventParams loop
 // 0x77a040
-int Func_77a040() {
+int HandleMovieEvents() {
     LONG evCode;
     LONG_PTR p1, p2;
     LONG result = 0;
-    HRESULT hr = gMovie_d1dc3c->GetEvent(&evCode, &p1, &p2, 0);
+    HRESULT hr = gMediaEvent->GetEvent(&evCode, &p1, &p2, 0);
     while (hr >= 0) {
-        result = gMovie_d1dc3c->FreeEventParams(evCode, p1, p2);
+        result = gMediaEvent->FreeEventParams(evCode, p1, p2);
         if (evCode == 1) {
             switch (gWinMainState) {
                 case 2: gWinMainState = 3; break;
                 case 4: gWinMainState = 5; break;
             }
-            gMovie_d1dc3c->SetNotifyWindow(0, 0, 0);
+            gMediaEvent->SetNotifyWindow(0, 0, 0);
         }
-        hr = gMovie_d1dc3c->GetEvent(&evCode, &p1, &p2, 0);
+        hr = gMediaEvent->GetEvent(&evCode, &p1, &p2, 0);
     }
     return (int)result;
 }
@@ -1021,12 +1030,12 @@ extern int gSubsystemEventSent; // 0xd1dc48: set to 1 once the subsystem event i
 // 0x77a490
 int Func_77a490(int param1, int param2) {
     gSubsystemEventSent = 0;
-    Func_637a10(0x16, 0);
+    RsEventHandler(0x16, 0);
     gCurSubSystem = param1;
-    HWND hwnd = gp_ca3dc0->hWnd;
+    HWND hwnd = gRsGlobalPs->hWnd;
     gVideoMode = param2;
     gVideoModeSelected = 1;
-    if (Func_637a10(0x15, hwnd) == 0) return 0;
+    if (RsEventHandler(0x15, hwnd) == 0) return 0;
     int rc[4];
     int w = gScreenW;
     int h = gScreenH;
@@ -1036,23 +1045,24 @@ int Func_77a490(int param1, int param2) {
     rc[1] = 0;
     rc[2] = w;
     rc[3] = h;
-    Func_637a10(0, rc);
+    RsEventHandler(0, rc);
     return 1;
 }
 
+// name: strings pVW->SetWindowPosition / put_MessageDrain
 // 0x77a820
-int Func_77a820() {
+int SetVideoWindowPosition() {
     RECT rc;
-    GetClientRect(gp_ca3dc0->hWnd, &rc);
-    HRESULT hr = gMovie_d1dc40->SetWindowPosition(rc.left, rc.top, rc.right, rc.bottom);
+    GetClientRect(gRsGlobalPs->hWnd, &rc);
+    HRESULT hr = gVideoWindow->SetWindowPosition(rc.left, rc.top, rc.right, rc.bottom);
     if (hr < 0) {
-        Func_421900("pVW->SetWindowPosition() failed/n");
+        DebugPrintf("pVW->SetWindowPosition() failed/n");
         return hr;
     }
-    hr = gMovie_d1dc40->put_MessageDrain((OAHWND)(intptr_t)gp_ca3dc0->hWnd);
+    hr = gVideoWindow->put_MessageDrain((OAHWND)(intptr_t)gRsGlobalPs->hWnd);
     if (hr < 0) {
-        Func_421900("FAILED(hr=0x%x) in (pVW->put_MessageDrain((OAHWND) PSGLOBAL(window)))\n", hr);
+        DebugPrintf("FAILED(hr=0x%x) in (pVW->put_MessageDrain((OAHWND) PSGLOBAL(window)))\n", hr);
     }
-    SetFocus(gp_ca3dc0->hWnd);
+    SetFocus(gRsGlobalPs->hWnd);
     return hr;
 }

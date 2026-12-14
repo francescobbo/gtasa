@@ -104,20 +104,20 @@ extern int gNumCoronas;
 extern CRegisteredCorona gCoronas_ccdfd8[64];
 extern float gLightMult;
 extern float gSunGlare;
-extern float g_d0d074;
+extern float gRain;
 bool IsPlayerInSpecialArea();
 unsigned char Func_41cae0();
-extern char g_cceee0;
-extern RwTexture* gPlateCharset_cceee4;
-extern RwTexture* gPlateBack1_cceee8;
-extern void* gPlateCharsetPixels_ccef00;
+extern char gCreditsGoing;
+extern RwTexture* gPlateCharset;
+extern RwTexture* gPlateBack1;
+extern void* gPlateCharsetPixels;
 void RemoveTxd(int slot);
 void SetWorkDir(const char* dir);
 FILE* FileOpen(const char* name, const char* mode);
 char* LoadLine(FILE* f);
 int FileClose(FILE* f);
-extern RwTexture* gRoadSignFont_ccef0c;
-extern void* gRoadSignFontPixels_ccef10;
+extern RwTexture* gRoadSignFont;
+extern void* gRoadSignFontPixels;
 RpMaterial* SetRoadSignAlpha_732fa0(RpMaterial* material, void* alpha);
 static void RoadSignGlyph_732ff0(unsigned char glyph, int* x, int* y);
 RwTexture* MakeRoadSignTexture_7339c0(const char* text, int count);
@@ -135,9 +135,9 @@ int Func_729fb0(float radius);
 void* Func_72a070(void* obj, int, int);
 bool Func_72a160();
 void Func_72a1c0();
-void Func_72a5d0();
+void ShutdownBirds();
 void UpdateBirds();
-void Func_72b3b0();
+void ShutdownClouds();
 void Func_72b400();
 void AddQuad_72b4a0(float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, unsigned char r1, unsigned char g1, unsigned char b1, unsigned char r2, unsigned char g2, unsigned char b2);
 void RenderBirds();
@@ -156,7 +156,7 @@ void RenderLowFog();
 void RenderVolumetricClouds();
 float Func_72f390();
 void InitCoronas();
-void Func_72f4a0();
+void ShutdownCoronas();
 float Func_72f4d0();
 void RenderCoronas();
 void UpdateCoronas();
@@ -168,12 +168,12 @@ void Func_7321d0();
 void Func_7321e0();
 bool InitPlateTextures();
 bool GeneratePlateText(char* s, int len);
-void Func_7324c0();
+void ShutdownCarPlateMgr();
 void GetPlateCharCell_732560(char c, int* x, int* y);
 bool Func_732970(const char* name, unsigned* out);
 bool RenderPlateText_732b00(const char* text, RwRaster* charset, RwRaster* raster);
 void* SetPlateBack_732bd0(void* mat, unsigned char type);
-void Func_732f00();
+void ShutdownRoadsignMgr();
 RpMaterial* Func_732f80(RpMaterial* material, void* texture);
 RpMaterial* SetRoadSignAlpha_732fa0(RpMaterial* material, void* alpha);
 RpAtomic* Func_732fc0(RpAtomic* atomic, unsigned char alpha);
@@ -191,7 +191,7 @@ RpMaterial* SetupPlateMaterialCB_732db0(RpMaterial* rpm, void* text);
 RpAtomic* SetupPlateAtomicCB_732e30(RpAtomic* atomic, void* text);
 void* SetupClumpPlates(void* clump, const char* text, unsigned char type);
 bool InitRoadSignFont();
-void Func_734230(float f);
+void SetFOV(float f);
 unsigned short Func_729d80(unsigned short id);
 unsigned short Func_729db0(unsigned short id);
 unsigned short Func_729df0(unsigned short id);
@@ -200,8 +200,8 @@ extern char g_cc6090[64];
 extern float gScrPos[0x40];
 extern int gC2dEffectPluginOffset;
 extern char gScriptAttractors[64][0x40];
-extern int gNumBirds_cc9edc;
-extern void* gCloudTex_cca0a8;
+extern int gNumBirds;
+extern void* gCloudTex;
 extern void* gCloudHighTex;
 extern void* gCoronaTextures[10];
 extern unsigned char g_ccdfc8;
@@ -210,7 +210,7 @@ extern int g2dfxTxd_94beac;
 extern char gScrFlags_cc5ed0[0x40];
 extern int gScrIds[0x40];
 extern CScriptedEffectPairs gScrRecB_cc79d8[0x40];
-extern CBird gBirds_cc9ee0[6];
+extern CBird gBirds[6];
 extern unsigned char g_cc9ed8_72a;
 extern float gBirdOffsetX_94bec4[6];
 extern float gBirdOffsetY_94bedc[6];
@@ -268,13 +268,13 @@ extern float gCloudHeightFade_ccdf90;
 extern char gCloudsFadeHigh_94bfee;
 extern CVector gLastCamPos_ccdf84;
 extern CVector gLastPlayerPos_ccdf78;
-extern RwTexture* gRoadSignFont_ccef0c;
-extern void* gRoadSignFontPixels_ccef10;
-extern RwTexture* gPlateCharset_cceee4;
-extern RwTexture* gPlateBack1_cceee8;
+extern RwTexture* gRoadSignFont;
+extern void* gRoadSignFontPixels;
+extern RwTexture* gPlateCharset;
+extern RwTexture* gPlateBack1;
 extern RwTexture* gPlateBack2_cceeec;
 extern RwTexture* gPlateBack3_cceef0;
-extern void* gPlateCharsetPixels_ccef00;
+extern void* gPlateCharsetPixels;
 extern char gCoronaTexNames_94c510[10][0x1a];
 extern char gCoronaTexMasks_94c618[10][0x1a];
 extern int gNumCoronas;
@@ -288,7 +288,7 @@ extern float gSunDirs[16][3];
 extern float gSunScreenX_ccdfc0;
 extern float gSunScreenY_ccdfc4;
 extern unsigned short gLightKeys_94cbf4[8];
-extern void* gRoadSignFontPalette_ccef14;
+extern void* gRoadSignFontPalette;
 extern void* gPlateMaterial_ccef04;
 extern unsigned char gPlateType_ccef08;
 extern float g_cc60d4;
@@ -303,20 +303,21 @@ extern CStaticLifetimeAnchor gStatic_89ca60;
 float g_94bebc = 0.0004f; // 0x94bebc
 
 // road sign font released (palette and raster unlocked first)
+// name: Android CCustomRoadsignMgr::Shutdown (same body)
 // 0x732f00
-void Func_732f00() {
-    if (gRoadSignFont_ccef0c) {
-        void* raster = gRoadSignFont_ccef0c->raster;
-        if (gRoadSignFontPalette_ccef14) {
-            gRoadSignFontPalette_ccef14 = 0;
+void ShutdownRoadsignMgr() {
+    if (gRoadSignFont) {
+        void* raster = gRoadSignFont->raster;
+        if (gRoadSignFontPalette) {
+            gRoadSignFontPalette = 0;
             RwRasterUnlockPalette((RwRaster *)raster);
         }
-        if (gRoadSignFontPixels_ccef10) {
-            gRoadSignFontPixels_ccef10 = 0;
+        if (gRoadSignFontPixels) {
+            gRoadSignFontPixels = 0;
             RwRasterUnlock((RwRaster *)raster);
         }
-        RwTextureDestroy(gRoadSignFont_ccef0c);
-        gRoadSignFont_ccef0c = 0;
+        RwTextureDestroy(gRoadSignFont);
+        gRoadSignFont = 0;
     }
 }
 
@@ -706,7 +707,7 @@ static void RoadSignGlyph_732ff0(unsigned char glyph, int* x, int* y) {
 // 0x7338b0
 bool CopyRoadSignGlyphs_7338b0(const char* text, int count, const RwRaster* font, RwRaster* raster) {
     char* pixels = (char*)RwRasterLock(raster, 0, 5);
-    if (!pixels || !gRoadSignFontPixels_ccef10)
+    if (!pixels || !gRoadSignFontPixels)
         return false;
     int srcStride = font->stride;
     int dstStride = (const int)raster->stride;
@@ -715,7 +716,7 @@ bool CopyRoadSignGlyphs_7338b0(const char* text, int count, const RwRaster* font
     for (int i = 0; i < count; ++i) {
         int x, y;
         RoadSignGlyph_732ff0(static_cast<unsigned char>(text[i]), &x, &y);
-        const char* src = static_cast<const char*>(gRoadSignFontPixels_ccef10) + (y * 64 + x) * 32;
+        const char* src = static_cast<const char*>(gRoadSignFontPixels) + (y * 64 + x) * 32;
         char* dst = pixels + i * 32;
         for (int row = 0; row < 16; ++row) {
             memcpy(dst, src, 32);
@@ -732,7 +733,7 @@ RwTexture* MakeRoadSignTexture_7339c0(const char* text, int count) {
     RwRaster* raster = RwRasterCreate(count * 8, 16, 32, 0x504);
     if (!raster)
         return 0;
-    const RwRaster* font = gRoadSignFont_ccef0c->raster;
+    const RwRaster* font = gRoadSignFont->raster;
     if (!font) { // sic: a separate destroy on this path (the original has one per failure path)
         RwRasterDestroy(raster);
         return 0;
@@ -879,8 +880,9 @@ void* RenderRoadSign_734130(RpAtomic* atomic, CVector* camera) {
     return (void*)atomic;
 }
 
+// name: Android CDraw::SetFOV (ReInitGameObjectVariables: SetFOV(120.0f))
 // 0x734230
-void Func_734230(float f) { gFov = f; }
+void SetFOV(float f) { gFov = f; }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised

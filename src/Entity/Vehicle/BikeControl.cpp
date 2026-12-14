@@ -1791,7 +1791,7 @@ void CBike::DoSoftGroundResistance(int* flags) {
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);                                        // 0x4e07c0
 extern CVector gAxisX;                                                                  // 0x9456dc
 extern CVector g_9456e8;                                                                // 0x9456e8
-extern float gTimeStep_c0fd4c;                                                          // 0xc0fd4c: frame time / 20 ms
+extern float gTimeStepNonClipped;                                                          // 0xc0fd4c: frame time / 20 ms
 extern float gTimeStep;                                                                 // 0xc0fd50
 
 static void FallOffBike_6e5(CPed* rider, CVehicle* vehicle, bool driver) {
@@ -1890,21 +1890,21 @@ void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, tBikeHandli
 
     double frames = 50.0;
     if (still) {
-        float step = (float)(gTimeStep_c0fd4c / frames);
+        float step = (float)(gTimeStepNonClipped / frames);
         float amount = step * still->blendDelta + still->blendAmount;
         if (1.0f < amount)
             amount = 1.0f;
         weight = 1.0f - amount;
     }
     if (getOff) {
-        float step = (float)(gTimeStep_c0fd4c / frames);
+        float step = (float)(gTimeStepNonClipped / frames);
         float amount = step * getOff->blendDelta + getOff->blendAmount;
         if (weight < amount)
             amount = weight;
         weight = weight - amount;
     }
     if (reverse) {
-        float step = (float)(gTimeStep_c0fd4c / frames);
+        float step = (float)(gTimeStepNonClipped / frames);
         float amount = step * reverse->blendDelta + reverse->blendAmount;
         weight = weight < amount ? 0.0f : weight - amount;
     }
@@ -2181,7 +2181,7 @@ bool CBike::SetUpWheelColModel(CColModel* colModel) {
     local_1c.y = local_5c.pos.y;
     local_10 = iVar1->m_fWheelSizeFront * (float)0.5;
     local_1c.z = local_5c.pos.z;
-    local_c->m_pSpheres[0].Set_41aa80(local_10, local_1c, (unsigned char)0x43, (unsigned char)0xd, (unsigned char)0xff);
+    local_c->m_pSpheres[0].Set(local_10, local_1c, (unsigned char)0x43, (unsigned char)0xd, (unsigned char)0xff);
     iVar2 = this->m_aBikeNodes[5];
     local_5c = iVar2->modelling;
     iVar2 = (RwFrame*)iVar2->object[1]; // the parent frame
@@ -2194,7 +2194,7 @@ bool CBike::SetUpWheelColModel(CColModel* colModel) {
     local_1c.x = local_5c.pos.x;
     local_1c.y = local_5c.pos.y;
     local_1c.z = local_5c.pos.z;
-    local_c->m_pSpheres[1].Set_41aa80(iVar1->m_fWheelSizeRear * (float)0.5, local_1c, (unsigned char)0x43, (unsigned char)0xf, (unsigned char)0xff);
+    local_c->m_pSpheres[1].Set(iVar1->m_fWheelSizeRear * (float)0.5, local_1c, (unsigned char)0x43, (unsigned char)0xf, (unsigned char)0xff);
     puVar3->m_nNumSpheres = 2;
     return 1;
 }

@@ -200,8 +200,9 @@ bool Func_720900(CVector from, CVector to, CVector* out) {
 }
 
 // the vertex index (an equal one is reused); outside +-3000 the vertex is clamped to the edge, flat
+// name: Android CWaterLevel::Shutdown
 // 0x720110
-void Func_720110() {
+void ShutdownWaterLevel() {
     if (gWaterClearTexture) {
         RwTextureDestroy(gWaterClearTexture);
         gWaterClearTexture = 0;
@@ -1369,7 +1370,7 @@ void AddWaterRect_725050(int x0, int y0, int x1, int y1) {
     gNumWaterRects_cbef74 = i + 1;
 }
 
-extern char g_94bd45;                      // 0x94bd45
+extern char gWaterFogScript;                      // 0x94bd45
 int gWaterFogLayers_94bd50 = 26; // 0x94bd50
 extern float gWaterFogDensity_d0d088; // 0xd0d088
 extern float gUnderWaterLevel;             // 0x94d274
@@ -1391,7 +1392,7 @@ void DrawQuad(float x, float y, float w, float h, unsigned char r, unsigned char
 // 0x721e00
 void RenderWaterFog() {
     typedef void (*RS)(int, int);
-    if (!gWaterRectsOn_94bd44 || !g_94bd45)
+    if (!gWaterRectsOn_94bd44 || !gWaterFogScript)
         return;
     int layers;
     if (gUnderWaterLevel <= gUnderWaterness ||
@@ -1495,7 +1496,7 @@ void PopCurrentTxd();                                    // 0x765ce0
 FILE* FileOpen(const char* name, const char* mode);      // 0x5488a0
 char* LoadLine(FILE* f);                                 // 0x547000
 int FileClose(FILE* f);                                  // 0x548970
-int gWaterFile_cbef30; // 0xcbef30 0 water.dat, 1 water1.dat
+int gWaterConfiguration; // 0xcbef30 0 water.dat, 1 water1.dat; name: Android CWaterLevel::m_nWaterConfiguration
 RwRaster* gWaterClearRaster_cbef38; // 0xcbef38 (RwRaster* of "waterclear256"; Boat.cpp declares it unsigned int)
 void* gWaterWakeRaster_cbef48; // 0xcbef48
 static void ToRenPar_725(CRenPar& p, const CWaterFileVertex& v) {
@@ -1629,9 +1630,9 @@ void WaterLevelInitialise() {
     gNumWaterVertices_cbef1c = 0;
     gNumWaterBlockList_cbdbf4 = 0;
     char name[16];
-    if (gWaterFile_cbef30 == 0)
+    if (gWaterConfiguration == 0)
         strcpy(name, "DATA\\water.dat");
-    else if (gWaterFile_cbef30 == 1)
+    else if (gWaterConfiguration == 1)
         strcpy(name, "DATA\\water1.dat");
     FILE* f;
     do
@@ -1916,8 +1917,8 @@ void RenderDetailedWaterRect_725cf0(int x0, int x1, int y0, int y1, CRenPar a, C
     float halfWidth = (float)((x1 - x0) * 0.5);
     float halfHeight = (float)((y0 - y1) * 0.5);
     float radius = sqrtf(halfWidth * halfWidth + halfHeight * halfHeight);
-    if (!gCamera.IsSphereVisibleM(&centre, radius, &gCamera.field_a4c) &&
-        !(gCamera.m_bMirrorActive && gCamera.IsSphereVisibleM(&centre, radius, &gCamera.field_a94)))
+    if (!gCamera.IsSphereVisibleM(&centre, radius, &gCamera.m_matInverse) &&
+        !(gCamera.m_bMirrorActive && gCamera.IsSphereVisibleM(&centre, radius, &gCamera.m_matMirrorInverse)))
         return;
 
     int ylo = y0 < y1 ? y0 : y1;
@@ -2354,8 +2355,8 @@ unsigned int FindGroundWithinMap(float* param_1, unsigned int* param_2, unsigned
 // 0x7275c0
 // water file select: sets the file index (0 water.dat, 1 water1.dat) and re-reads the water data when it changes
 void WaterLevelSetFile(int param_1) {
-    if (param_1 != gWaterFile_cbef30) {
-        gWaterFile_cbef30 = param_1;
+    if (param_1 != gWaterConfiguration) {
+        gWaterConfiguration = param_1;
         WaterLevelInitialise();
         return;
     }
@@ -2386,8 +2387,8 @@ void SubdivideWaterTriangle_7275e0(int x0, int y0, CRenPar a, int x1, int y1, CR
                                    CRenPar c) {
     CVector centre = CVector((float)(x0 + x1 + x2) * (float)0.3333333134651184, (float)(y0 + y1 + y2) * (float)0.3333333134651184, a.z);
     float radius = (float)(x1 - x0) * (float)0.7099999785423279;
-    if (!gCamera.IsSphereVisibleM(&centre, radius, &gCamera.field_a4c) &&
-        !(gCamera.m_bMirrorActive && gCamera.IsSphereVisibleM(&centre, radius, &gCamera.field_a94)))
+    if (!gCamera.IsSphereVisibleM(&centre, radius, &gCamera.m_matInverse) &&
+        !(gCamera.m_bMirrorActive && gCamera.IsSphereVisibleM(&centre, radius, &gCamera.m_matMirrorInverse)))
         return;
     int h = (x1 - x0) / 2;
     int sq = h * h;

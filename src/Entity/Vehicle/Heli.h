@@ -69,7 +69,7 @@ struct tHeliLight {
     CVector m_vecUseless[3]; // +0x28
 };
 typedef char tHeliLight_size_check[sizeof(tHeliLight) == 0x4c || sizeof(void*) != 4 ? 1 : -1];
-extern tHeliLight gHeliSearchLights[4]; // 0xcb9050 (1 + 3 entries up to 0xcb9180; the count is g_cb9044)
+extern tHeliLight gHeliSearchLights[4]; // 0xcb9050 (1 + 3 entries up to 0xcb9180; the count is gNumberOfSearchLights)
 extern CHeli* gHelis[2];                // 0xcb903c the police / news helicopter that follows the player
 
 // Script commands 0x724 and 0x780 (0x472860, 0x4708b0) set the minimum altitude of a heli or plane through one offset,

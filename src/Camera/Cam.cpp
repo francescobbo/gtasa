@@ -188,7 +188,7 @@ bool CCam::Func_516250(float* out) {
         // +0x4a of the vehicle model info: its handling index
         CBaseModelInfo* mi = gModelInfos[m_pCamTargetEntity->m_modelIndex];
         int hi = (short)((CVehicleModelInfo*)mi)->m_nHandlingId; // the vehicle model's handling index (+0x4a, read signed)
-        tBoatHandlingData* h = gHandlingMgr.Func_6f8920(hi);
+        tBoatHandlingData* h = gHandlingMgr.GetBoatPointer(hi);
         if (h) {
             *out = h->m_fLookLRBehindCamHeight;
             return true;
@@ -312,16 +312,16 @@ void CIdleCam::Func_516700(bool a) {
     this->m_TimeLastZoomIn = -1.0f;
     this->field_24 = 1.0f;
     if (a)
-        CPad::GetPad(0)->m_lastTouchedTime = gTimeMs;
+        CPad::GetPad(0)->LastTimeTouched = gTimeMs;
 }
 
 // +0x94 counts the ms since pad 0's +0x120 stamp last changed (latched in +0x90)
 // 0x5167b0
 void CIdleCam::UpdateIdleTicker() {
-    if (this->m_LastTimePadTouched == CPad::GetPad(0)->m_lastTouchedTime) {
+    if (this->m_LastTimePadTouched == CPad::GetPad(0)->LastTimeTouched) {
         this->m_IdleTickerFrames += (unsigned int)(gTimeStep / 50.0 * 1000.0);
     } else {
-        this->m_LastTimePadTouched = CPad::GetPad(0)->m_lastTouchedTime;
+        this->m_LastTimePadTouched = CPad::GetPad(0)->LastTimeTouched;
         this->m_IdleTickerFrames = 0;
     }
 }
@@ -436,17 +436,17 @@ bool CCam::RotCamIfInFrontCar(CVector* pos, float heading) {
     if (fabs(diff) > 0.34906578f && forward && !gCamera.m_bTransitionState)
         m_bFixingBeta = 1;
     char look;
-    if (CPad::GetPad(0)->GetLookBehindForCar() || CPad::GetPad(0)->Func_5508a0() || CPad::GetPad(0)->GetLookLeft() || CPad::GetPad(0)->GetLookRight() || m_nDirectionWasLooking == 3) {
+    if (CPad::GetPad(0)->GetLookBehindForCar() || CPad::GetPad(0)->GetLookBehindForPed() || CPad::GetPad(0)->GetLookLeft() || CPad::GetPad(0)->GetLookRight() || m_nDirectionWasLooking == 3) {
         look = gCamera.m_bCamDirectlyBehind;
     } else {
         look = 1;
         gCamera.m_bCamDirectlyBehind = 1;
     }
     char back = gCamera.m_bCamDirectlyInFront;
-    if (!m_bFixingBeta && !gCamera.field_37 && !look && !back)
+    if (!m_bFixingBeta && !gCamera.m_bUseTransitionBeta && !look && !back)
         return false;
     bool active = false;
-    if ((look == 1 || back == 1 || gCamera.field_37 == 1) && &gCamera.m_cams[gCamera.m_nActiveCam] == this)
+    if ((look == 1 || back == 1 || gCamera.m_bUseTransitionBeta == 1) && &gCamera.m_cams[gCamera.m_nActiveCam] == this)
         active = true;
     if (m_bFixingBeta || active) {
         Func_516050(heading, h, &m_fBetaSpeed, 0.1f, 0.003f, 1);
@@ -454,7 +454,7 @@ bool CCam::RotCamIfInFrontCar(CVector* pos, float heading) {
             *h = heading;
         if (gCamera.m_bCamDirectlyInFront == 1 && &gCamera.m_cams[gCamera.m_nActiveCam] == this)
             *h = (heading + PI);
-        if (gCamera.field_37 && &gCamera.m_cams[gCamera.m_nActiveCam] == this)
+        if (gCamera.m_bUseTransitionBeta && &gCamera.m_cams[gCamera.m_nActiveCam] == this)
             *h = m_fTransitionBeta;
         float ox = -cos(*h) * dist;
         float oy = -sin(*h) * dist;
@@ -485,10 +485,10 @@ extern float gFov; // 0x94cc04
 // 0x515c60
 float Func_515c60() { return gFov; }
 
-extern float g_ccef30; // 0xccef30
+extern float gAspectRatio; // 0xccef30 name: Android CDraw::ms_fAspectRatio (0x734240 = CalculateAspectRatio)
 // 0x515c70
-float Func_515c70() { return g_ccef30; }
+float Func_515c70() { return gAspectRatio; }
 
-extern float g_940130; // 0x940130
+extern float gLodDistScale; // 0x940130 name: Android CRenderer::ms_lodDistScale (1.2f; the menu's draw distance, scales the camera's LOD multiplier)
 // 0x515f10
-float Func_515f10() { return g_940130; }
+float Func_515f10() { return gLodDistScale; }

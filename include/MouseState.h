@@ -24,7 +24,7 @@ extern CMouseControllerState gMouseOld; // 0xc007cc the previous state
 // present, [3] / [4] set with 3 axes, [5], [6]). Class name ours.
 class CMouseSettings {
 public:
-    CMouseControllerState Func_54fd90(); // 0x54fd90 thiscall with a hidden result pointer
+    CMouseControllerState GetMouseSetUp(); // 0x54fd90 thiscall with a hidden result pointer
     unsigned char invert[2];             // +0x0
 };
 extern CMouseSettings gMouseSettings; // 0xc33930

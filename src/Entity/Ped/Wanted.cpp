@@ -25,22 +25,23 @@
 #include "Pools.h"
 #include "PlayerInfo.h"
 #include "OnscreenTimer.h"
-int g_940880 = 6; // 0x940880
+int gMaximumWantedLevel = 6; // 0x940880 name: Android CWanted::MaximumWantedLevel
 
 // Unit 0x57abf0-0x57c2e0 (split from FindPlayer.cpp; start: low objmap boundary, behaviour agrees): wanted level.
 CPlaceName gPauseMapZone; // 0xc0fed8
-CCurrentVehicle g_c0fee0; // 0xc0fee0
+CCurrentVehicle gCurrentVehicle; // 0xc0fee0 name: Android CUserDisplay::CurrentVehicle
 int gMaxChaos = 9200; // 0x940884
-char g_c0fee4; // 0xc0fee4
+char gUseNewsHeliInAdditionToPolice; // 0xc0fee4 name: Android CWanted::bUseNewsHeliInAdditionToPolice
 
 
 
+// name: Android CUserDisplay::Init (place name, onscreen timer, current vehicle)
 // 0x57abf0
-void Func_57abf0() {
+void InitUserDisplay() {
     gPauseMapZone.m_pZone = 0;
     gPauseMapZone.m_nAdditionalTimer = 0;
     gOnscreenTimer.Init();
-    g_c0fee0.m_pVehicle = 0;
+    gCurrentVehicle.m_pVehicle = 0;
 }
 
 void TransformEntryExitPosition(CVector* pos); // 0x441c00
@@ -107,14 +108,15 @@ void CCurrentVehicle::Process() {
 void Func_57adb0() {
     gPauseMapZone.Process();
     gOnscreenTimer.Process();
-    g_c0fee0.Process();
+    gCurrentVehicle.Process();
 }
 
+// name: Android CWanted::InitialiseStaticVariables
 // 0x57add0
-void Func_57add0() {
-    g_940880 = 6;
+void InitialiseWantedStaticVariables() {
+    gMaximumWantedLevel = 6;
     gMaxChaos = 9200;
-    g_c0fee4 = 0;
+    gUseNewsHeliInAdditionToPolice = 0;
 }
 
 extern int gMaxChaos;                             // 0x940884
@@ -186,13 +188,13 @@ extern int gMaxChaos; // 0x940884
 void SetMaxWantedLevel(int level) {
     // the original emits the case 0 body last, sharing the epilogue (case order in source sets the layout)
     switch (level) {
-    case 1: g_940880 = 1; gMaxChaos = 0x73; break;
-    case 2: g_940880 = 2; gMaxChaos = 0x16d; break;
-    case 3: g_940880 = 3; gMaxChaos = 0x36b; break;
-    case 4: g_940880 = 4; gMaxChaos = 0x708; break;
-    case 5: g_940880 = 5; gMaxChaos = 0xdac; break;
-    case 6: g_940880 = 6; gMaxChaos = 0x1af4; break;
-    case 0: g_940880 = 0; gMaxChaos = 0; break;
+    case 1: gMaximumWantedLevel = 1; gMaxChaos = 0x73; break;
+    case 2: gMaximumWantedLevel = 2; gMaxChaos = 0x16d; break;
+    case 3: gMaximumWantedLevel = 3; gMaxChaos = 0x36b; break;
+    case 4: gMaximumWantedLevel = 4; gMaxChaos = 0x708; break;
+    case 5: gMaximumWantedLevel = 5; gMaxChaos = 0xdac; break;
+    case 6: gMaximumWantedLevel = 6; gMaxChaos = 0x1af4; break;
+    case 0: gMaximumWantedLevel = 0; gMaxChaos = 0; break;
     }
 }
 
@@ -241,7 +243,7 @@ void CWanted::ClearQdCrimes() {
     }
 }
 
-extern char g_c0fee4;          // 0xc0fee4
+extern char gUseNewsHeliInAdditionToPolice;          // 0xc0fee4
 // 0x57b430
 bool CWanted::IsInPursuit(CPed* cop) {
     for (int i = 0; i < 10; i++) {
@@ -256,7 +258,7 @@ bool CWanted::IsInPursuit(CPed* cop) {
 void Func_57b460() {
     CWanted* w = FindPlayerWanted(-1); // the player record's +4: the object 0x57b100 and friends read
     if ((char)w->m_Flags & 7 || w->m_WantedLevel != 3 && (unsigned)(w->m_WantedLevel - 4) > 2)
-        g_c0fee4 = 1;
+        gUseNewsHeliInAdditionToPolice = 1;
 }
 
 // wanted-state reset (the object 0x564830 creates, 0x29c): counters, 16 records of 0x1c, flags
@@ -305,7 +307,7 @@ void CWanted::SetWantedLevelNoDrop(int a0) {
 
 // 0x57b660
 void CWanted::CheatWantedLevel(int a0) {
-    if (a0 > g_940880) {
+    if (a0 > gMaximumWantedLevel) {
         SetMaxWantedLevel(a0);
     }
     Func_57b580(a0);
@@ -634,8 +636,8 @@ void CWanted::Func_57b580(int param_2) {
     int iVar2;
 
     if (gCheatActive[65] == '\0') {
-        if (g_940880 < param_2) {
-            param_2 = g_940880;
+        if (gMaximumWantedLevel < param_2) {
+            param_2 = gMaximumWantedLevel;
         }
         puVar1 = m_crimes;
         iVar2 = 0x10;

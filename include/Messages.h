@@ -23,4 +23,4 @@ struct tPreviousBrief {
 typedef char tPreviousBrief_size_check[sizeof(tPreviousBrief) == 0x20 || sizeof(void*) != 4 ? 1 : -1];
 extern tPreviousBrief gPreviousBriefs[0x14]; // 0xca70c0 (name from gta-reversed's CMessages::PreviousBriefs)
 extern tMessage gOnscreenTimers[8]; // 0xca7340
-extern tMessage gArr_ca74c0[7][4];  // 0xca74c0
+extern tMessage gBigMessages[7][4];  // 0xca74c0

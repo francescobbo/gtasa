@@ -17,8 +17,8 @@ void CVehicleAnimGroup::CopyAnimGroup(const CVehicleAnimGroup* src) {
     for (int i = 0; i < 5; i++)
         generalTiming[i] = src->generalTiming[i];
     for (int i = 0; i < 4; i++) {
-        field_20[i] = src->field_20[i];
-        field_30[i] = src->field_30[i];
+        m_processDoorStartTimes[i] = src->m_processDoorStartTimes[i];
+        m_processDoorStopTimes[i] = src->m_processDoorStopTimes[i];
     }
 }
 
@@ -31,8 +31,8 @@ void CVehicleAnimGroup::InitAnimGroup(unsigned char firstGroup, unsigned char se
     for (int i = 0; i < 5; i++)
         generalTiming[i] = p0[i];
     for (int i = 0; i < 4; i++) {
-        field_20[i] = p1[i];
-        field_30[i] = p2[i];
+        m_processDoorStartTimes[i] = p1[i];
+        m_processDoorStopTimes[i] = p2[i];
     }
 }
 

@@ -19,9 +19,9 @@
 #include "MeleeCombo.h"
 
 // Placeholder globals of the fight code (names from the addresses; no evidence for more).
-CColSphere gFightSphere_ca4ff4; // 0xca4ff4 the sphere of the fight's col model (gColModel_ca505c -> gColData_ca508c)
-extern CColData gColData_ca508c; // 0xca508c (Tasks/TaskTypes/TaskComplexKillPedSubTasks.cpp)
-extern CColModel gColModel_ca505c; // 0xca505c (the col model owner's type; the fight writes its bound box and sphere)
+CColSphere gFightSphere_ca4ff4; // 0xca4ff4 the sphere of the fight's col model (gStrikeColModel -> gStrikeColData)
+extern CColData gStrikeColData; // 0xca508c (Tasks/TaskTypes/TaskComplexKillPedSubTasks.cpp)
+extern CColModel gStrikeColModel; // 0xca505c (the col model owner's type; the fight writes its bound box and sphere)
 
 // callees (this-call with the object in ecx): member calls on the class that declares the address.
 static inline void Func_5537f0(CEntity* self) { ((CPhysical*)self)->AddToMovingList(); }
@@ -75,19 +75,19 @@ void CTaskSimpleFight::Func_63cd20(CPed* ped, CEntity* obj, CVector* pos, CVecto
 
 // 0x63cf50
 void CTaskSimpleFight::Func_63cf50(float radius) {
-    if (gColModel_ca505c.m_pColData == 0) {
-        gColModel_ca505c.m_pColData = &gColData_ca508c;
-        gColData_ca508c.m_pSpheres = &gFightSphere_ca4ff4;
-        gColData_ca508c.m_nNumSpheres = 1;
+    if (gStrikeColModel.m_pColData == 0) {
+        gStrikeColModel.m_pColData = &gStrikeColData;
+        gStrikeColData.m_pSpheres = &gFightSphere_ca4ff4;
+        gStrikeColData.m_nNumSpheres = 1;
     }
     CVector c = CVector(0.0f, 0.0f, 0.0f);
-    gColData_ca508c.m_pSpheres->Set_41aa80(radius, c, 0, 0, 0xff);
-    gColModel_ca505c.m_boundSphere.m_radius = radius;
-    gColModel_ca505c.m_boundSphere.m_center.x = gColModel_ca505c.m_boundSphere.m_center.y = gColModel_ca505c.m_boundSphere.m_center.z = 0.0f;
+    gStrikeColData.m_pSpheres->Set(radius, c, 0, 0, 0xff);
+    gStrikeColModel.m_boundSphere.m_radius = radius;
+    gStrikeColModel.m_boundSphere.m_center.x = gStrikeColModel.m_boundSphere.m_center.y = gStrikeColModel.m_boundSphere.m_center.z = 0.0f;
     radius = -radius;
-    gColModel_ca505c.m_vecMin.x = gColModel_ca505c.m_vecMin.y = gColModel_ca505c.m_vecMin.z = radius;
+    gStrikeColModel.m_vecMin.x = gStrikeColModel.m_vecMin.y = gStrikeColModel.m_vecMin.z = radius;
     radius = -radius;
-    gColModel_ca505c.m_vecMax.x = gColModel_ca505c.m_vecMax.y = gColModel_ca505c.m_vecMax.z = radius;
+    gStrikeColModel.m_vecMax.x = gStrikeColModel.m_vecMax.y = gStrikeColModel.m_vecMax.z = radius;
 }
 
 // 0x63d030
@@ -98,8 +98,8 @@ bool CTaskSimpleFight::Func_63d030(CPed* ped) {
     CPed* ped_c = ped;
     CVector origin = CVector(0.0f, 0.0f, 0.0f);
     float row = gMeleeCombos[this->m_nComboSet - 4].radius[3];
-    float reachLo = (float)(0.20000000298023224 + (row + gMeleeLevels_ca5008[2][1])); // [ebp-0x18]
-    float reachHi = (float)((row + gMeleeLevels_ca5008[2][1]) + 0.4000000059604645); // [ebp-0x10]
+    float reachLo = (float)(0.20000000298023224 + (row + gFightHitOffsets[2][1])); // [ebp-0x18]
+    float reachHi = (float)((row + gFightHitOffsets[2][1]) + 0.4000000059604645); // [ebp-0x10]
     CEntity* target = this->m_pTargetEntity;
 
     if (target) {

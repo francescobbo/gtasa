@@ -1,0 +1,123 @@
+addr	size	score	function	source	android
+0x5ec840	75	PREFIX	CloseSaveFile	src/save/SaveGame.cpp	
+0x6551a0	92	13.1%	CleanUpTaskSequencesForShutdown	src/Tasks/TaskComplexSequenceSlots.cpp	
+0x547000	97	31.0%	LoadLine	src/Models/ModelFileLoad.cpp	
+0x441cc0	102	17.3%	EnableBurglaryHouses	src/World/EntryExit.cpp	
+0x549b00	109	92.7%	CFireMgr::Shutdown	src/Fx/Fire.cpp	
+0x567fe0	114	45.9%	CQuadTreeNode::~CQuadTreeNode	src/Collision/QuadTree.cpp	
+0x77ab60	119	25.8%	CreateMouseDevice	src/platform/PlatformHelpers.cpp	
+0x734c30	123	73.6%	ShutdownEscalators	src/Entity/Object/ObjGroups.cpp	
+0x5b55e0	124	28.7%	CBreakManager::ResetAll	src/Breakable/BreakManager.cpp	
+0x5499e0	131	43.9%	CFireMgr::CreateAllFxSystems	src/Fx/Fire.cpp	
+0x7666f0	134	33.5%	LoadTxd	src/streaming/TxdStore.cpp	
+0x7664d0	139	56.6%	RemoveTxd	src/streaming/TxdStore.cpp	
+0x53eb60	140	87.1%	CControllerConfig::MakeControllerActionsBlank	src/platform/ControllerConfig.cpp	
+0x765ea0	142	93.7%	FindTxdSlot	src/streaming/TxdStore.cpp	
+0x77aec0	144	92.4%	EnumPadCallback	src/platform/PlatformHelpers.cpp	
+0x5bb340	146	28.9%	CProcObjectMan::Exit	src/Plant/ProcObjectMan.cpp	
+0x76cc60	149	57.7%	RemoveAllProjectiles	src/Weapon/WeaponProjectiles.cpp	
+0x4fba20	150	31.9%	CAESoundManager::RequestNewSound	src/Audio/Managers/AESoundManager.cpp	Audio/AESoundManager.cpp:869
+0x7324c0	153	47.7%	ShutdownCarPlateMgr	src/Entity/Vehicle/LicensePlates.cpp	
+0x74eb10	158	70.3%	ShutdownMarkers3d	src/render/C3dMarker.cpp	
+0x567550	163	30.8%	CheckPoolsEmpty	src/Core/Pools.cpp	
+0x77ad30	164	49.7%	GetMouseState	src/platform/PlatformHelpers.cpp	
+0x5dd290	167	84.0%	InitialiseCoreDataAfterRW	src/platform/GameStartup.cpp	
+0x5ecac0	174	51.2%	LoadWorkBuffer	src/save/SaveGame.cpp	
+0x4437b0	178	43.7%	ShutdownEntryExitManager	src/World/EntryExitManager.cpp	
+0x4634c0	179	53.6%	EmptyReplayBuffer	src/World/Replay.cpp	
+0x5137d0	182	37.6%	CAEGlobalWeaponAudioEntity::CAEGlobalWeaponAudioEntity	src/Audio/AudioEngine.cpp	
+0x616bd0	186	26.3%	CPedGroupMembership::Flush	src/Entity/Ped/PedIK.cpp	Peds/PedGroup.cpp:79
+0x62e7d0	193	53.8%	InitPopulation	src/Entity/Ped/PedPopulation.cpp	
+0x5daa30	199	18.0%	CVehicleAnimGroup::CVehicleAnimGroup	src/platform/GameStartup.cpp	
+0x5dd1c0	200	44.9%	InitialisePedStats	src/platform/GameStartup.cpp	
+0x54fd90	204	40.8%	CMouseSettings::GetMouseSetUp	src/platform/Pad.cpp	
+0x5ee890	211	22.9%	LoadPedPool	src/save/SaveGame.cpp	
+0x637b20	212	84.9%	RsRwInitialize	src/app/platform/platform.cpp	
+0x44bb60	213	83.1%	InitGarages	src/World/Garages.cpp	
+0x406060	214	61.1%	ShutdownIplStore	src/streaming/IplStore.cpp	
+0x6cd190	225	68.1%	GxtToAnsi	src/menu/Text.cpp	
+0x585c80	227	9.2%	GetLevelFromPosition	src/World/TheZones.cpp	
+0x443870	228	27.3%	ShutdownEntryExitManagerForRestart	src/World/EntryExitManager.cpp	
+0x5f0790	228	53.8%	LoadObjectPool	src/save/SaveGame.cpp	
+0x77bd20	232	27.9%	SendShiftKeyEvents	src/platform/PlatformHelpers.cpp	
+0x5aae60	233	54.3%	InteriorGroup_c::Exit	src/Interior/InteriorGroup.cpp	Interiors/InteriorGroup.cpp:46
+0x4fbd90	240	96.2%	CAESound::Initialise	src/Audio/AESound.cpp	Audio/AESoundManager.cpp:142
+0x763d50	242	42.9%	CameraSize	src/RenderWare/D3DResourceSystem.cpp	
+0x706e90	249	31.1%	FindClosestTrackNode	src/Entity/Vehicle/Train.cpp	
+0x5172f0	252	47.0%	CCamera::Fade	src/Camera/Camera.cpp	Core/Camera.cpp:8989
+0x53ebf0	258	26.3%	CControllerConfig::LoadSettings	src/platform/ControllerConfig.cpp	
+0x462c70	260	91.2%	InitReplay	src/World/Replay.cpp	
+0x5f5b90	261	35.1%	CreateCarEnvMapPipe	src/render/CustomPipelines.cpp	
+0x40f760	266	91.0%	ReInitStreaming	src/streaming/Streaming.cpp	
+0x775da0	269	67.9%	InitWeaponEffects	src/Weapon/WeaponEffects.cpp	
+0x53d8d0	277	2.1%	CControllerConfig::ResetSettingOrder	src/platform/ControllerConfig.cpp	
+0x5d49b0	287	31.4%	CAEScriptAudioEntity::InitialiseMissionAudioSlots	src/Audio/AudioInitialise.cpp	
+0x517d00	293	46.1%	CCamera::ProcessFade	src/Camera/Camera.cpp	Core/Camera.cpp:10196
+0x779ee0	293	23.4%	VideoModeDialogProc	src/platform/Win32Platform.cpp	
+0x409450	298	11.6%	DeleteAllRwObjects	src/streaming/Streaming.cpp	
+0x41a600	301	5.5%	CColModel::AllocateData	src/Collision/ColModel.cpp	Collision/ColModel.cpp:420
+0x59c9b0	302	98.0%	LoadLoadingScreens	src/menu/LoadingScreen.cpp	
+0x57a6a0	312	56.1%	UpdateTimerVariables	src/platform/Timer.cpp	
+0x464ef0	316	66.2%	InitRestart	src/World/Restart.cpp	
+0x5d4700	316	98.4%	InitialisePedSpeechState	src/Audio/AudioInitialise.cpp	
+0x77a520	321	16.5%	ParseCommandLine	src/platform/Win32Platform.cpp	
+0x591590	324	49.5%	CMenuMgr::CheckMissionPackValidMenu	src/menu/MenuMgr.cpp	
+0x59cc50	351	31.4%	DrawLoadingBar	src/menu/LoadingScreen.cpp	
+0x779b40	379	28.2%	GetVideoModeNames	src/platform/Win32Platform.cpp	
+0x562170	382	85.6%	CPlayerInfo::Clear	src/Entity/Ped/PlayerInfo.cpp	Core/player.cpp:82
+0x4eb120	391	11.2%	CAEMP3BankLoader::UpdateVirtualChannels	src/Audio/Loaders/AEMP3BankLoader.cpp	Audio/AEMP3BankLoader.cpp:529
+0x406730	407	32.6%	SyncAllChannels	src/streaming/CdStream.cpp	
+0x40c220	408	32.2%	ReleasePedSlots	src/streaming/Streaming.cpp	
+0x5f76c0	408	26.6%	ShutdownPlantMgr	src/render/CustomPipelines.cpp	
+0x4e1900	436	32.6%	CAEAmbienceTrackManager::Service	src/Audio/Managers/AEAmbienceTrackManager.cpp	Audio/AEAmbienceTrackManager.cpp:39
+0x5dd000	436	81.1%	CGame::Init1	src/platform/GameStartup.cpp	Core/Init_overlay.cpp:335
+0x586cb0	454	86.3%	CMenuMgr::LoadBackground	src/menu/MenuMgr.cpp	
+0x540990	467	24.4%	CControllerConfig::AffectPadFromMouse	src/platform/ControllerConfig.cpp	
+0x5a5800	482	20.7%	InitRadar	src/menu/Radar.cpp	
+0x40fd60	489	68.0%	StreamingLoadScene	src/streaming/Streaming.cpp	
+0x5d4b60	501	78.4%	CAudioEngine::Initialise	src/Audio/AudioInitialise.cpp	Audio/AudioEngineInit_overlay.cpp:38
+0x5524d0	517	42.3%	CPad::Clear	src/platform/Pad.cpp	Core/Pad.cpp:205
+0x6cd370	526	38.2%	CText::LoadMissionPackText	src/menu/Text.cpp	Text/text.cpp:442
+0x5948e0	535	78.2%	ReInitialiseHud	src/menu/HudMessages.cpp	
+0x552920	540	33.7%	CPad::Update	src/platform/Pad.cpp	Core/Pad.cpp:624
+0x77b5d0	541	67.9%	PlayMovieInWindow	src/platform/PlatformHelpers.cpp	
+0x6f85b0	550	23.3%	CHandlingMgr::ConvertDataToGameUnits	src/Entity/Vehicle/HandlingMgr.cpp	
+0x41b5f0	588	31.8%	LoadCollisionAt	src/Collision/ColStore.cpp	
+0x463580	591	81.1%	RestoreStateAfterPlayback	src/World/Replay.cpp	
+0x77a220	624	45.6%	SelectVideoDevice	src/platform/Win32Platform.cpp	
+0x6cdba0	636	80.0%	CText::Load	src/menu/Text.cpp	Text/text.cpp:333
+0x46ef30	657	48.0%	ProcessScripts	src/Scripts/ScriptManager.cpp	
+0x7437b0	669	35.9%	SetupBackBufferVertex	src/render/PostEffects.cpp	
+0x4e3f40	753	53.9%	CAEAudioHardware::Initialise	src/Audio/Hardware/AEAudioHardware.cpp	Audio/AEAudioHardwarePC.cpp:58
+0x77bf30	754	31.2%	ProcessXInputState	src/platform/PlatformHelpers.cpp	
+0x705840	769	36.1%	ReadAndInterpretTrackFile	src/Entity/Vehicle/Train.cpp	
+0x548b80	774	6.9%	CFireMgr::Init	src/Fx/Fire.cpp	
+0x4f33b0	799	82.8%	CAERadioTrackManager::Reset	src/Audio/Managers/AERadioTrackManager.cpp	Audio/AERadioTrackManager.cpp:418
+0x5ed5f0	812	38.7%	CSimpleVariablesSaveStructure::Construct	src/save/SaveGame.cpp	SaveLoad/savegame_overlay.cpp:206
+0x5d40f0	819	59.6%	CAERadioTrackManager::Initialise	src/Audio/AudioInitialise.cpp	Audio/AudioEngineInit_overlay.cpp:122
+0x408cd0	832	41.3%	StreamingRemoveModel	src/streaming/Streaming.cpp	
+0x587c90	852	37.0%	CMenuMgr::ShowMessageBox	src/menu/MenuMgr.cpp	
+0x57d250	890	36.4%	ShutdownWorld	src/World/World.cpp	
+0x4eaad0	899	11.7%	CAEMP3BankLoader::Service	src/Audio/Loaders/AEMP3BankLoader.cpp	Audio/AEMP3BankLoader.cpp:372
+0x540600	900	40.4%	CControllerConfig::AffectPadFromKeyBoard	src/platform/ControllerConfig.cpp	
+0x5d95f0	980	21.5%	InitialisePopCycle	src/platform/GameStartup.cpp	
+0x5f0d00	996	34.0%	LoadScripts	src/save/SaveGame.cpp	
+0x5d99d0	1012	30.3%	CCamera::Init	src/platform/GameStartup.cpp	Core/Init_overlay.cpp:1812
+0x5ed1d0	1046	48.2%	GenericLoad	src/save/SaveGame.cpp	
+0x5ec310	1052	46.5%	ReportSaveLoadError	src/save/SaveGame.cpp	
+0x550010	1112	22.2%	CPad::ReconcileTwoControllersInput	src/platform/Pad.cpp	Core/Pad.cpp:350
+0x4e2da0	1126	8.9%	CAEAudioHardware::RescaleChannelVolumes	src/Audio/Hardware/AEAudioHardware.cpp	Audio/AEAudioHardwarePC.cpp:294
+0x758200	1142	22.4%	DrawBarChart	src/render/Sprite2d.cpp	
+0x77b850	1226	23.0%	TranslateVirtualKey	src/platform/PlatformHelpers.cpp	
+0x4e3430	1368	11.7%	CAEAudioHardware::GetBeatInfo	src/Audio/Hardware/AEAudioHardware.cpp	Audio/AEAudioHardwarePC.cpp:541
+0x4f72e0	1444	30.0%	CAERadioTrackManager::Service	src/Audio/Managers/AERadioTrackManager.cpp	Audio/AERadioTrackManager.cpp:250
+0x4f4ec0	1452	19.0%	CAERadioTrackManager::StopRadio	src/Audio/Managers/AERadioTrackManager.cpp	Audio/AERadioTrackManager.cpp:654
+0x5d8f70	1654	27.3%	InitialiseTimeCycle	src/platform/GameStartup.cpp	
+0x77c230	1810	83.4%	MainWndProc	src/platform/WinMain.cpp	
+0x46dbb0	1854	50.1%	InitScripts	src/Scripts/ScriptManager.cpp	
+0x4e9d60	2440	49.8%	CAEGlobalWeaponAudioEntity::Service	src/Audio/Entities/AEGlobalWeaponAudioEntity.cpp	
+0x4fbf30	3017	23.1%	CAESoundManager::Service	src/Audio/Managers/AESoundManager.cpp	Audio/AESoundManager.cpp:541
+0x5daeb0	3744	33.6%	CHandlingMgr::LoadHandlingData	src/platform/GameStartup.cpp	
+0x5d7d50	4096	86.3%	InitialiseTempColModels	src/platform/GameStartup.cpp	
+0x53ed00	4740	89.1%	CControllerConfig::InitDefaultControlConfiguration	src/platform/ControllerConfig.cpp	
+0x5397c0	5826	17.7%	CCamera::Process	src/Camera/Camera.cpp	Core/Camera.cpp:9528

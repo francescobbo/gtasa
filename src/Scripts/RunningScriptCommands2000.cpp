@@ -61,6 +61,7 @@
 #include "World.h"
 #include "events/EventGlobalGroup.h"
 #include "TheZones.h"
+#include "GameLogic.h"
 // the first record (type byte +2, model +0xc, chance in percent +0xe) of the entity's type and model wins a
 // percent roll and starts (0x4724f0); peds with flags 0x800000 / 0x1000000 of +0x474 (objects with 0x300000
 // of +0x140) are skipped
@@ -69,7 +70,7 @@
 extern unsigned short gModel; // 0x93fff8 (defined in StreamedScripts.cpp)
 
 extern CStreamedScripts gStreamedScripts;    // 0xabf4d0
-extern int g_c3099c;                         // 0xc3099c
+extern int gZonesCurrLevel;                         // 0xc3099c
 int GetNavZoneIndexByName(const char* name, int type); // 0x586840 zone index by name
 unsigned HashKeyUpper(const char* s);        // 0x54d090
 void Func_4a15a0(int id);                    // 0x4a15a0
@@ -94,8 +95,8 @@ void StartPlaybackRecordedCar(CVehicle* veh, int path, int a, int b);           
 int FindNearestEntryExit(const float* pos, float r, int area);                                             // 0x441ff0
 CEntryExit* Func_4419a0(int a0);                                                                                      // 0x4419a0
 void FindObjectsInRange_57dc80(CVector*, float, bool, short*, short, CEntity**, bool, bool, bool, bool, bool); // 0x57dc80
-extern float g_abbe1c;                                                                                    // 0xabbe1c
-extern float g_abbe18;                                                                                    // 0xabbe18
+extern float gCameraHeadingWhenPlayerIsAttached;                                                                                    // 0xabbe1c
+extern float gCameraHeadingStepWhenPlayerIsAttached;                                                                                    // 0xabbe18
 void CreateBirds_72a1f0(CVector p, CVector target, int n, int type, bool checkLine);                           // 0x72a1f0
 void Func_449450(unsigned char param_1);                                                                             // 0x449450
 int Func_446930();                                                                                             // 0x446930
@@ -117,9 +118,8 @@ int Func_4a2f50(CBox* a, CBox* b, CVector* c, int d); // 0x4a2f50
 extern unsigned short gScriptTextIndex;               // 0xabc4d8 (current script text line)
 extern float gHydraulics_6ce[4][10]; // 0xcb9230 (Entity/Vehicle/AutomobileHydraulics.cpp; +0x18..+0x24: the four values of script 0x7f5)
 extern int gChainControl;                                                    // 0xc09ad8
-extern char g_94bd45;                                                        // 0x94bd45
-extern char g_abbe20;                                                        // 0xabbe20
-int CGameLogic_IsCoopGameGoingOn();                                                           // 0x444000
+extern char gWaterFogScript;                                                        // 0x94bd45
+extern char gDisplayHud;                                                        // 0xabbe20
 CVector* Multiply3x3_MV(CVector* out, void* m, CVector* v);                  // 0x5b3260 rotation only
 float FindGroundZFor2DCoord(float x, float y);                               // 0x5829f0
 void MarkPlaybackArea(CVector pos, float radius, CPhysical* vehicle, bool onlyVehicles); // 0x706960 (Train.cpp)
@@ -361,9 +361,9 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
         case 0x822: // byte 0xbfc48d = !param 0 (and 0xbfc4fc = 2 when it is set)
             CollectParameters(1);
             if (gScriptParams[0].iParam) {
-                gCamera.field_45 = 0;
+                gCamera.m_bDisableFirstPersonInCar = 0;
             } else {
-                gCamera.field_45 = 1;
+                gCamera.m_bDisableFirstPersonInCar = 1;
                 gCamera.m_nCarZoom = 2;
             }
             return 0;
@@ -391,14 +391,14 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
         }
         case 0x828: // int 0xbffbb0 = param 0
             CollectParameters(1);
-            gFireManager.field_960 = gScriptParams[0].iParam;
+            gFireManager.m_nMaxGenerationsAllowed = gScriptParams[0].iParam;
             return 0;
         case 0x82a: // pad (param 0) byte +0x11a = !param 1
             CollectParameters(2);
             if (gScriptParams[1].iParam)
-                CPad::GetPad(gScriptParams[0].iParam)->m_bDisablePlayerDuck = false;
+                CPad::GetPad(gScriptParams[0].iParam)->bDisablePlayerDuck = false;
             else
-                CPad::GetPad(gScriptParams[0].iParam)->m_bDisablePlayerDuck = true;
+                CPad::GetPad(gScriptParams[0].iParam)->bDisablePlayerDuck = true;
             return 0;
         case 0x830: // six floats stored at 0x9408b8: params 3..5, then params 0..2
             CollectParameters(6);
@@ -546,7 +546,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
         case 0x7ef: { // (x, y, z) -> 0x585c80
             CollectParameters(3);
             CVector pos = CVector(PF_s0(0), PF_s0(1), PF_s0(2));
-            gScriptParams[0].iParam = GetLevelFromPosition_585c80(&pos.x);
+            gScriptParams[0].iParam = GetLevelFromPosition(&pos.x);
             StoreParameters(1);
             return 0;
         }
@@ -583,7 +583,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             bool r = false;
             if (ped->m_nPedFlags & 0x100) {
                 if (ped->m_pVehicle->Func_70b040() == 2 &&
-                    (command == 0x7f1 ? rec->field_104 : rec->field_10c) > 0)
+                    (command == 0x7f1 ? rec->nBikeRearWheelCounter : rec->nBikeFrontWheelCounter) > 0)
                     r = true;
             }
             UpdateCompareFlag(r);
@@ -787,7 +787,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             return 0;
         case 0x7fa: // 0xc09ad8 = 3, 0x94bd45 off
             gChainControl = 3;
-            g_94bd45 = 0;
+            gWaterFogScript = 0;
             return 0;
         case 0x806: // -> 0x43ff90 (param)
             CollectParameters(1);
@@ -796,10 +796,10 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             return 0;
         case 0x826: // flag 0xabbe20 = param != 0
             CollectParameters(1);
-            g_abbe20 = gScriptParams[0].iParam != 0;
+            gDisplayHud = gScriptParams[0].iParam != 0;
             return 0;
         case 0x800: // condition: 0x444000
-            UpdateCompareFlag((char)CGameLogic_IsCoopGameGoingOn() != 0);
+            UpdateCompareFlag((char)CGameLogic::IsCoopGameGoingOn() != 0);
             return 0;
         case 0x81a: // ped (handle) byte +0x72c = param 1
             CollectParameters(2);

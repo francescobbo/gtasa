@@ -73,15 +73,16 @@
 #include "rw_api.h"
 #include "CPathSearchLink.h"
 #include "RunningScript.h"
+#include "GameLogic.h"
 
 
 extern int gScreenW; // 0xca3db0
 extern int gScreenH; // 0xca3db4
 extern CNodeAddress gS_9ef5bc[8]; // 0x9ef5bc (defined below); also read as dwords
-extern int g_9e3a94_44a;             // 0x9e3a94
-extern int g_9e3a90_44a;             // 0x9e3a90
-extern int g_9e3a8c_44a;             // 0x9e3a8c
-extern int g_9e3a7c_44a[4];          // 0x9e3a7c
+extern int gCarsCollected;             // 0x9e3a94
+extern int gBankVansCollected;             // 0x9e3a90
+extern int gPoliceCarsCollected;             // 0x9e3a8c
+extern int gCarTypesCollected[4];          // 0x9e3a7c
 extern CStoredCar gStoredCars[20][4]; // 0x9e2668 (defined below)
 extern unsigned gGarageMsgStart;                                                                             // 0x9e3ab0
 extern unsigned gGarageMsgEnd;                                                                               // 0x9e3aac
@@ -104,7 +105,7 @@ void RequestModel_408b00(int id, int flags);     // 0x408b00
 void RequestVehicleUpgrade(int id, int flags); // 0x409010
 bool HasVehicleUpgradeLoaded(int id);          // 0x407a30
 
-extern char g_9e3a75;              // 0x9e3a75
+extern char gNoResprays;              // 0x9e3a75
 
 extern float gTimeStep; // 0xc0fd50
 
@@ -114,10 +115,10 @@ int FindGarageForObject_44d5a0(CEntity* obj); // 0x44d5a0 (alias against same-un
 
 // CGarage::Update (0x44dfa0) and what it uses. Garage fields by offset: door position +0x38, timer +0x3c,
 // target vehicle +0x40, type +0x4c, state +0x4d, flags +0x4e
-extern char g_9e3a74;                                                               // 0x9e3a74
+extern char gCamShouldBeOutside;                                                               // 0x9e3a74
 extern char gNoBombCharge;                                                          // 0x9e3a77 (bomb shops don't charge)
-extern char gNoResprayCharge_9e3a76;                                                // 0x9e3a76 (resprays don't charge)
-extern char g_9e3a75;                                                               // 0x9e3a75
+extern char gRespraysAreFree;                                                // 0x9e3a76 (resprays don't charge)
+extern char gNoResprays;                                                               // 0x9e3a75
 extern int gLastResprayGarage;                                                      // 0x9e3a6c
 extern unsigned char gPlayerIndex;                                            // 0xc100bc
 extern unsigned gCarColours[128];                                                   // 0xbc5bc0 (RGBA)
@@ -138,8 +139,7 @@ int Func_44d460(char type);                                                     
 void FindObjectsIntersectingCube(CVector* mn, CVector* mx, short* count, short max, CEntity** out, bool buildings, bool vehicles,
                                  bool peds, bool objects, bool dummies); // 0x582110 (World.cpp)
 
-int CGameLogic_IsCoopGameGoingOn();                   // 0x444000 two players
-extern char g_9e3a74;                // 0x9e3a74
+extern char gCamShouldBeOutside;                // 0x9e3a74
 
 extern float gTimeStep;            // 0xc0fd50
 
@@ -147,13 +147,13 @@ extern char gPathAreaRequested_9e6a28[8][8]; // 0x9e6a28
 void RequestModel_408b00(int id, int flags);    // 0x408b00
 static int ClampPathCoordinate_4511(float coordinate);
 
-void RemoveModel_408cd0(int id); // 0x408cd0
+void StreamingRemoveModel(int id); // 0x408cd0
 extern char g_9e6a6f;                                         // 0x9e6a6f: extra position pending
 extern unsigned gPrevTimeInMs; // 0xc0fd6c
 extern unsigned gTimeMs; // 0xc0fd74
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);                         // 0x560ce0
 void RequestModel_408b00(int id, int flags);                                       // 0x408b00
-void RemoveModel_408cd0(int id);                                                       // 0x408cd0
+void StreamingRemoveModel(int id);                                                       // 0x408cd0
 float DistSqPointSegment(const CVector& a, const CVector& b, const CVector& p); // 0x411230
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit);           // 0x582a50 (World.cpp)
 
@@ -271,7 +271,7 @@ void PhoneAnimFinishCB(CAnimBlendAssociation* param_1, void* data) {
     param_1->blendDelta = -1e+03f;
     param_1->flags = param_1->flags | 4;
     CPad* pad = CPad::GetPad(0);
-    pad->field_10e = pad->field_10e & 0xffbf;
+    pad->DisablePlayerControls = pad->DisablePlayerControls & 0xffbf;
     if (param_1->blendAmount > 0.5f) {
         param_2->m_nPedFlags = param_2->m_nPedFlags | 0x4000;
     }
@@ -443,7 +443,7 @@ void CPhoneBoothList::Func_4586d0() {
         CAnimBlendAssociation* iVar9 = GetAssociation(iVar8->m_rwObject, 0x93);
         if ((iVar9 == 0) || (iVar9->blendAmount <= 0.5f)) {
             CPad* pad0 = CPad::GetPad(0);
-            pad0->field_10e = pad0->field_10e & 0xffbf;
+            pad0->DisablePlayerControls = pad0->DisablePlayerControls & 0xffbf;
             if (iVar8->m_pedState == 0x13) {
                 iVar8->SetPedState(1);
             }
@@ -541,7 +541,7 @@ void CPhoneBoothList::Func_4586d0() {
                                         ((CPlaceable*)(intptr_t)iVar8)->SetHeading(ang);
                                         ((CPed*)(intptr_t)iVar8)->SetPedState(0x13);
                                         CPad* pad = CPad::GetPad(0);
-                                        pad->field_10e = pad->field_10e | 0x40;
+                                        pad->DisablePlayerControls = pad->DisablePlayerControls | 0x40;
                                         gCamera.SetWideScreenOn();
                                         curPlayer->MakePlayerSafe(1, 1e+04f);
                                         CAnimBlendAssociation* assoc = CAnimManager::BlendAnimation((void*)(intptr_t) (uintptr_t)iVar8->m_rwObject, 0, 0x91, 4.0f);

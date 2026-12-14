@@ -11,11 +11,11 @@ CTaskComplexWaitForDryWeather::CTaskComplexWaitForDryWeather() {}
 // 0x654b90
 int CTaskComplexWaitForDryWeather::GetTaskType() { return 236; }
 
-extern float g_d0d074;  // 0xd0d074
+extern float gRain;  // 0xd0d074
 
 // 0x654bb0
 CTask* CTaskComplexWaitForDryWeather::CreateNextSubTask(CPed* p) {
-    if (!(g_d0d074 >= 0.20000000298023224)) return 0;
+    if (!(gRain >= 0.20000000298023224)) return 0;
     return CreateFirstSubTask(p);
 }
 

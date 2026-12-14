@@ -38,8 +38,9 @@ int Func_5fa5a0(short type) {
     return -1;
 }
 
+// name: Android CGangs::Initialise (same weapon table)
 // 0x5fa680
-int Func_5fa680() {
+int InitialiseGangs() {
     gGangs[0].m_nGangWeapons[0] = 22;
     gGangs[0].m_nGangWeapons[1] = 28;
     gGangs[0].m_nGangWeapons[2] = 0;
@@ -81,7 +82,7 @@ void CParamBlock_5fa438::Func_5fa740(float a0) { field_14 = a0; }
 int Func_5fa770(int a0, int a1) { return GetWeaponInfo_7771e0(a0, a1)->m_nReqStatLevel; }
 
 // 0x5fa7c0
-CPedStat* Func_5fa7c0(int a0) { return &gPedStats_c98f84[a0]; }
+CPedStat* Func_5fa7c0(int a0) { return &gPedStats[a0]; }
 
 // 0x5fa820
 void CWeapon::SetWeaponAmmoInClip(int ammo) { inClip = ammo; }

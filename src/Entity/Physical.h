@@ -81,8 +81,8 @@ public:
     void UpdateAttachedPosition();                                                                                                  // 0x557f10  (from World.cpp) (name from behaviour)
     // Names from gta-reversed's CPhysical, paired by offset (both layouts are 0x138 bytes): m_fVelocityFrequency,
     // m_pCollisionList, m_pMovingList, m_nContactSurface, m_fContactSurfaceBrightness,
-    // and m_vecCentreOfMass at +0xa4..+0xac. It has field_38 unnamed too.
-    float field_38;          // +0x38 100.0 in the ctor
+    // and m_vecCentreOfMass at +0xa4..+0xac. Its field_38 is m_fPrevDistFromCam here (Android).
+    float m_fPrevDistFromCam;          // +0x38 100.0 in the ctor; name: Android CPhysical::m_fPrevDistFromCam
     unsigned int m_lastCollisionTime; // +0x3c (name from behaviour) gTimeMs of the last collision
     union {
         unsigned m_physicalFlags; // +0x40 flags (2 in the ctor; 0x20 / 0x2000 stop ApplyMoveSpeed) (name from behaviour)

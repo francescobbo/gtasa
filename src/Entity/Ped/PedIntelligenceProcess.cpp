@@ -39,13 +39,13 @@
 #include "CollisionTests.h"
 #include "World.h"
 CDecisionMakers* gDecisionMakers; // 0xc97e78
-extern CAcquaintance* gPedRelations_c98f80; // 0xc98f80
+extern CAcquaintance* gPedTypes; // 0xc98f80
 // ---- CPedIntelligence (placeholder layout: raw offsets) per-frame processing
 ObjectPool<CPedIntelligence>* gPedIntelPool; // 0xc018d8
 class CTask;
 struct CIntelSub2_623;
 CTask* GetScriptedBrainTask(void* ped);                                          // 0x657d00 (Tasks/TaskTypes/TaskComplexUseMobilePhone.cpp)
-int g_c97e80; // 0xc97e80
+int gDeadPedWalkingTimer; // 0xc97e80 name: Android CEventScanner::m_sDeadPedWalkingTimer
 bool Func_60dae0(CPed* ped);                                            // 0x60dae0
 bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
 int gScanIntervalMs = 500; // 0x94571c scan interval (ms)
@@ -121,7 +121,7 @@ CPedIntelligence* AllocatePedIntelligenceAtHandle(int unused, int handle) {
 
 // ---- decision files (data\\decision\\allowed\\*.ped / *.grp)
 void* operator_new_8535ae(unsigned size);           // 0x8535ae
-extern unsigned char g_c97e28[20];                  // 0xc97e28: type of each maker
+extern unsigned char gDecisionMakerTypes[20];                  // 0xc97e28: type of each maker
 FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
 int FileClose(FILE* f);                             // 0x548970
 void SetWorkDir(const char* dir);                   // 0x548760
@@ -278,9 +278,10 @@ void CPedAcquaintanceScanner::Func_6240a0(CPed* ped, int type, void* list, int n
 }
 
 
+// name: Android CDecisionMakerTypesFileLoader::ReStart (ReInitGameObjectVariables order)
 // 0x624350
-// Removes decision makers 10..19 (the default slots), creating the table on first use.
-void Func_624350() {
+// Removes decision makers 10..19 (the script-loaded mission slots), creating the table on first use.
+void ReStartDecisionMakers() {
     int i = 10, n = 10;
     do {
         if (!gDecisionMakers)
@@ -392,11 +393,11 @@ void CEventScanner::ScanForEvents(CPed* pped) {
             pped->m_intelligence->GetEventGroup()->Add(&ev, 0);
         }
     }
-    if (pped->m_fHealth <= 0.0f && ped->IsAlive() && gTimeMs > (unsigned)g_c97e80) {
+    if (pped->m_fHealth <= 0.0f && ped->IsAlive() && gTimeMs > (unsigned)gDeadPedWalkingTimer) {
         CEventDamage ev(0, 0, 0x37, 3, 0, false, false);
         if (!pped->m_intelligence->GetEventGroup()->Func_4b2d00(&ev)) {
             GenerateDamageEvent(pped, 0, 0x36, 10, 3, 0);
-            g_c97e80 = gTimeMs + 2000;
+            gDeadPedWalkingTimer = gTimeMs + 2000;
         }
     }
 }

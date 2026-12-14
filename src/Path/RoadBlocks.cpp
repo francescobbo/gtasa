@@ -48,16 +48,16 @@ void JoinCarWithRoadSystem(CVehicle* v);                                        
 void SetClumpPluginInt(void* rwObj, int a1);                                                    // 0x767200
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50 (World.cpp)
 
-extern float gTimeStep_c0fd4c; // 0xc0fd4c
+extern float gTimeStepNonClipped; // 0xc0fd4c
 
 // road blocks while wanted in a vehicle: a 16th of the road block nodes (0xabaf30, count 0xabaf20, done
 // flags 0xabadd8) per frame within 90 m get a block across the road (two around a median, or one spanning
 // to a matching node within 30 m with no line-of-sight hit); then one of the 16 queued blocks (0xabb448,
 // 0x1c each) is placed once the player is back within 90 m
-int gNumRoadBlockNodes_abaf20; // 0xabaf20
+int gNumRoadBlocks; // 0xabaf20 name: Android CRoadBlocks::NumRoadBlocks
 char gRoadBlockDone[0x145]; // 0xabadd8
 char gRoadBlocksActive; // 0xabaf24
-CQueuedRoadBlock gQueuedRoadBlocks_abb448[16]; // 0xabb448
+CQueuedRoadBlock gScriptRoadBlocks[16]; // 0xabb448 name: Android CRoadBlocks::aScriptRoadBlocks
 
 static CVector Add_467(const CVector& p, const CVector& d, float s) {
     CVector r;
@@ -325,7 +325,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                             gFireManager.StartFire((CPhysical*)veh, 0, 2.8f, 1, 60000, 2);
                             CFire* fire = veh->m_pFire;
                             if (fire) {
-                                fire->field_21 = 0x5c;
+                                fire->m_RemovalDist = 0x5c;
                             }
                         }
                     }
@@ -348,7 +348,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                     gFireManager.StartFire((CPhysical*)obj, 0, 2.8f, 1, 60000, 2);
                     CFire* fire = obj->m_fire;
                     if (fire) {
-                        fire->field_21 = 0x5c;
+                        fire->m_RemovalDist = 0x5c;
                     }
                 }
             }
@@ -447,7 +447,7 @@ void GenerateRoadBlocks() {
         int lo = (int)((gFrameCounter & 0xf) * 0x145) / 16;
         int hi = (int)((gFrameCounter & 0xf) * 0x145 + 0x145) / 16;
         gRoadBlocksActive = 1;
-        for (int i = lo; i < (gNumRoadBlockNodes_abaf20 < hi ? gNumRoadBlockNodes_abaf20 : hi); i++) {
+        for (int i = lo; i < (gNumRoadBlocks < hi ? gNumRoadBlocks : hi); i++) {
             unsigned addr = gRoadBlockNodes[i].Raw();
             CPathNode* base = gPaths.m_pPathNodes[addr & 0xffff];
             if (!base)
@@ -490,7 +490,7 @@ void GenerateRoadBlocks() {
                     continue;
                 }
                 int j;
-                for (j = 0; j < gNumRoadBlockNodes_abaf20; j++) {
+                for (j = 0; j < gNumRoadBlocks; j++) {
                     unsigned addr2 = gRoadBlockNodes[j].Raw();
                     if (i == j || gRoadBlockDone[j] || !gPaths.m_pPathNodes[addr2 & 0xffff])
                         continue;
@@ -534,7 +534,7 @@ void GenerateRoadBlocks() {
                     gRoadBlockDone[j] = 1;
                     break;
                 }
-                if (j != gNumRoadBlockNodes_abaf20)
+                if (j != gNumRoadBlocks)
                     continue;
                 float h = (float)(width * 0.5);
                 CVector e = Add_467(node->GetPos(), dir, -h);
@@ -546,7 +546,7 @@ void GenerateRoadBlocks() {
             gRoadBlockDone[i] = 0;
         }
     }
-    CQueuedRoadBlock* q = &gQueuedRoadBlocks_abb448[gFrameCounter & 0xf];
+    CQueuedRoadBlock* q = &gScriptRoadBlocks[gFrameCounter & 0xf];
     if (!q->used)
         return;
     CVector t;

@@ -65,8 +65,6 @@
 #include "rw_api.h"
 #include "World.h"
 #include "MenuMgr.h"
-#define RD(p, o) (*(int*)((char*)(p) + (o)))
-#define RF(p, o) (*(float*)((char*)(p) + (o)))
 // Boundary: unproven: objmap medium (run 0x73eab0-0x74c880: shadows, lights, post effects). Split by theme into address runs; RealTimeShadow owns the 0x89cbd0.. globals.
 
 extern float gFlt_943ff0;
@@ -80,20 +78,20 @@ void PushCurrentTxd();
 void SetCurrentTxd(int slot);
 void PopCurrentTxd();
 extern int gScreenH;
-extern RwRaster* g_cdb208;
+extern RwRaster* gRasterFrontBuffer;
 void SaveRenderStates();
 void SetRenderStates();
 void RestoreRenderStates();
 int Im2DRenderPrimitive(int type, void* verts, int n);
 extern int gD_cdb08c;
 extern int gD_cdb090;
-extern char g_cdb1e6;
+extern char gNightVision;
 extern int g_cdb230;
-extern char g_cdb1e7;
+extern char gInfraredVision;
 extern char gPfxFade;
-extern char g_cdb1eb;
-extern char g_94bd45;
-extern float g_cdb21c;
+extern char gCCTV;
+extern char gWaterFogScript;
+extern float gNightVisionSwitchOnFXCount;
 extern float gTimeStep;
 void AddDirectionalLight(void* world, float dx, float dy, float dz, float r, float g, float b);
 extern int g_cdb220;
@@ -115,10 +113,10 @@ unsigned TimerFreq();
 CVector* FindPlayerSpeed(int player);
 extern float g_93f8ac;
 extern char g_94d1bb;
-extern char g_bd6f3e;
-extern float g_d0d074;
+extern char gCutsceneProcessing;
+extern float gRain;
 extern float gCamWaterDepth;
-extern char g_ce94eb;
+extern char gSnapShotActive;
 extern char gStatNameBuf[356];
 bool WheelEffectsInterior();
 bool PlayerNoRain();
@@ -140,14 +138,14 @@ void CalcClumpBoundingSphere_761e80(RwObject* clump, float* sphere, char useLtm)
 extern unsigned char gPlayerIndex;
 void StoreRealTimeShadow_747400(CPhysical* e, float a2, float a3, float a4, float a5, float a6, float a7);
 extern unsigned short gScanCode;
-extern void* gShadowTextures_cdb2f0[12];
+extern void* gShadowTextures[12];
 void ReserveShadowBatch_747a70(int nIdx, int nVerts, unsigned short** idx, CIm3DVertex** verts);
 void CommitShadowBatch_746f10();
 void ColModelGetTrianglePlanes(class CColModel* col);
 extern CSurfaceInfos gSurfaceInfos;
 bool TestSphereTriangle(const float* s, const CCompressedVector* verts, const CColTriangle* tri, const CColTrianglePlane* plane);
 void ClearScanCodes();
-extern char g_bd6f3d;
+extern char gCutsceneRunning;
 extern float gWeatherA;
 void Func_753b70();
 void FlushSpriteBatch();
@@ -185,7 +183,7 @@ void Func_740360(char a0);
 void Func_7404a0();
 void Func_7405f0();
 void Func_7421d0(unsigned char a);
-void Func_740290();
+void ScriptResetForEffects();
 void NightVision_740370(int unused);
 void ScanLines_742220();
 void Func_73f080();
@@ -210,7 +208,7 @@ void Func_743490();
 void ApplyVideoMode();
 void RenderPostEffects();
 void Func_742fd0();
-void Func_7437b0();
+void SetupBackBufferVertex();
 void Func_743a50();
 void UpdateRainEffects();
 RpAtomic* RenderAtomicWithDefaultCallback(RpAtomic* atomic, void* data);
@@ -243,15 +241,15 @@ void InitRtShadowRange_89cda0();
 
 extern CStaticShadow gStaticShadows_ce4f30[48];
 extern CIm2DVertex gCameraRasterQuad[4];
-extern char g_cdb1e8;
+extern char gHeatHazeFX;
 extern unsigned char g_cdb201_d;
-extern char g_cdb1eb;
+extern char gCCTV;
 extern float g_cda790;
 extern char g_cdb1e5;
-extern char g_cdb1e6;
-extern char g_cdb1e7;
+extern char gNightVision;
+extern char gInfraredVision;
 extern float g_94d1d4;
-extern RwRaster* g_cdb208;
+extern RwRaster* gRasterFrontBuffer;
 extern float gF_cdb080;
 extern float gF_cdb084;
 extern RwRaster* gD_cdb088;
@@ -313,7 +311,7 @@ extern unsigned gRadLimit_94d228;
 extern char gHeatHazeForce_cdb1f5;
 extern char gHeatHaze1_94d1b9;
 extern char gHeatHaze2_94d1ba;
-extern char g_bd6f3d;
+extern char gCutsceneRunning;
 extern float g_94d1e0;
 extern int gNightVisionPasses_94d1dc;
 extern int gNightVisionGrain_94d1d8;
@@ -342,7 +340,7 @@ extern float gUnderWaterYScale_94d260;
 extern int gUnderWaterN_94d258;
 extern float gUnderWaterA_94d264;
 extern float gUnderWaterB_94d268;
-extern char g_d16229;
+extern char gTakePhoto;
 extern char gPhotoFlag;
 extern char gPhotoPending_cdb241;
 extern char gPhotoSave_cdb240;
@@ -379,14 +377,14 @@ CRealTimeShadowManager gRealTimeShadows; // 0xcdb260 (its cameras: 0xcdb2a4 and 
 float gTc_c0d0a8[16]; // 0xc0d0a8
 float gTc_c0d068[16]; // 0xc0d068
 float gTc[16]; // 0xc0d1a8
-float gTc_c0d168[16]; // 0xc0d168
+float gShadowFrontY[16]; // 0xc0d168 name: Android CTimeCycle::m_fShadowFrontY (StoreRealTimeShadow argument order)
 float gTc_c0d128[16]; // 0xc0d128
 float gTc_c0d0e8[16]; // 0xc0d0e8
-void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0 car, ped, heli, bike, rcbaron, exp, headlight(1), blood, hand, wincrack, lamp
+void* gShadowTextures[12]; // 0xcdb2f0 car, ped, heli, bike, rcbaron, exp, headlight(1), blood, hand, wincrack, lamp
 float g_cd8bd4 = g_94d184 * 10.0; // 0xcd8bd4
 float g_94d334 = 0.0004f; // 0x94d334
 float g_cdb218 = g_94d334 * 10.0; // 0xcdb218
-float g_cdb21c = g_94d1e0; // 0xcdb21c
+float gNightVisionSwitchOnFXCount = g_94d1e0; // 0xcdb21c name: Android CPostEffects::m_fNightVisionSwitchOnFXCount
 int g_cdb220 = gScreenW / 640.0 * 24.0; // 0xcdb220
 int g_cdb224 = gScreenH / 448.0 * 24.0; // 0xcdb224
 int g_cdb228 = gScreenW / 640.0 * 24.0; // 0xcdb228
@@ -917,10 +915,10 @@ void* CShadowCamera::ApplyGradient(RwRaster* raster) {
     return (void*)raster;
 }
 
-// the scalar dtor's body (0x745f40): this is a CRealTimeShadow (0x745040 inline, then the two
-// cameras' dtors, 0x744ae0)
+// destructor: Destroy (0x745040 inline), then the two cameras' 0x744ae0 (written out: CShadowCamera has no dtor
+// of its own here); called by the scalar deleting dtor 0x745f40 and by CRealTimeShadowManager::Shutdown
 // 0x745ae0
-void CRealTimeShadow::Func_745ae0() {
+CRealTimeShadow::~CRealTimeShadow() {
     Destroy();
     blurCam.Destroy();
     cam.Destroy();
@@ -1049,7 +1047,7 @@ extern unsigned char gPlayerIndex;  // 0xc100bc
 // a free shadow for the entity (the player's is always shadow 0); none while the player drives fast
 // 0x745f40
 CRealTimeShadow* CRealTimeShadow::Func_745f40(char a0) {
-    Func_745ae0();
+    this->~CRealTimeShadow();
     if ((a0 & 1)) {
         operator delete(this);
     }
@@ -1107,8 +1105,7 @@ void CRealTimeShadowManager::Shutdown() {
         for (int i = 0; i < 16; i++) {
             CRealTimeShadow* s = shadows[i];
             if (s) {
-                s->Func_745ae0();
-                operator delete(s);
+                delete s;
             }
             shadows[i] = 0;
         }
@@ -1149,7 +1146,7 @@ void CRealTimeShadowManager::Update() {
         }
         shadows[i]->Update();
         int t = gTimeCycleIndex;
-        StoreRealTimeShadow_747400(shadows[i]->owner, gTc_c0d0a8[t], gTc_c0d068[t], gTc[t], gTc_c0d168[t],
+        StoreRealTimeShadow_747400(shadows[i]->owner, gTc_c0d0a8[t], gTc_c0d068[t], gTc[t], gShadowFrontY[t],
                                    gTc_c0d128[t], gTc_c0d0e8[t]);
     }
     for (int i = 0; i < 16; i++)
@@ -1214,7 +1211,7 @@ void CRealTimeShadowManager::DoShadowThisFrame(CPhysical* e) {
 // 0x746350
 void Func_746350(int) {} // empty; its callers push one argument and pop it (0x443481, 0x489d20)
 
-extern void* gShadowTextures_cdb2f0[12];   // 0xcdb2f0: car, ped, heli, bike, rcbaron, exp, headlight(1), blood, hand, wincrack, lamp
+extern void* gShadowTextures[12];   // 0xcdb2f0: car, ped, heli, bike, rcbaron, exp, headlight(1), blood, hand, wincrack, lamp
 extern short gShadowIndices_cdb2b8[24];    // 0xcdb2b8
 extern CPolyBunch* gShadowPolyFree;        // 0xcdb2e8
 
@@ -1228,7 +1225,7 @@ float CColTrianglePlane::Func_7463a0() { return (float)(normalY * 0.000244140625
 // 0x89cbd0 target: ??__Eg_cd8bd4@@YAXXZ
 // 0x89cbf0 target: ??__Eg_cdb218@@YAXXZ
 extern float g_94d1e0;            // 0x94d1e0
-// 0x89cc10 target: ??__Eg_cdb21c@@YAXXZ
+// 0x89cc10 target: ??__EgNightVisionSwitchOnFXCount@@YAXXZ
 // 0x89cc20 target: ??__Eg_cdb220@@YAXXZ
 extern int gScreenH;                    // 0xca3db4
 // 0x89cc40 target: ??__Eg_cdb224@@YAXXZ

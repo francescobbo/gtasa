@@ -6,7 +6,7 @@ public:
     void Init();                                  // 0x77b020
     void SetBrightness(float brightness, bool force); // 0x77b0b0
     int m_enabled;       // +0x0: the device reports full-screen gamma or gamma calibration
-    float field_4;       // +0x4: set to a constant (0x8a1e20) by Init
+    float field_4;       // +0x4: 0.5f stored by Init and WinMain, never read (no name: no evidence)
     float m_applied;     // +0x8: applied value
     float m_requested;   // +0xc: requested value
 };

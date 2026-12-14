@@ -500,15 +500,15 @@ void CMonsterTruck::SetupSuspensionLines() {
     tHandlingData* x;
 
     field_998 = ((CVehicleModelInfo*)mi)->m_fWheelSizeFront * (float)0.5;
-    if (d->field_10 == 0) {
-        d->field_7 |= 1;
-        d->field_6 = 4;
-        d->field_10 = (char*)RwMalloc(4 * sizeof(CColDisk), 0);
-    } else if (!(d->field_7 & 1)) {
-        RwFree(d->field_10);
-        d->field_7 |= 1;
-        d->field_6 = 4;
-        d->field_10 = (char*)RwMalloc(4 * sizeof(CColDisk), 0);
+    if (d->m_pDisks == 0) {
+        d->m_flags |= 1;
+        d->m_nNoOfLines = 4;
+        d->m_pDisks = (CColDisk*)RwMalloc(4 * sizeof(CColDisk), 0);
+    } else if (!(d->m_flags & 1)) {
+        RwFree(d->m_pDisks);
+        d->m_flags |= 1;
+        d->m_nNoOfLines = 4;
+        d->m_pDisks = (CColDisk*)RwMalloc(4 * sizeof(CColDisk), 0);
     }
 
     x = param_1->m_pHandling;
@@ -752,7 +752,7 @@ int CMonsterTruck::ProcessEntityCollision(CEntity* other, CColPoint* colPoints) 
     }
     int count = 0;
     if ((m_physicalFlags & 0x9000) != 0 || (other->m_typeStatus & 7) == 3) {
-        colA->m_pColData->field_6 = 0;
+        colA->m_pColData->m_nNoOfLines = 0;
     }
     if (other->m_matrix == 0) {
         other->AllocateMatrix();
@@ -762,8 +762,8 @@ int CMonsterTruck::ProcessEntityCollision(CEntity* other, CColPoint* colPoints) 
     CColModel* colB = other->GetColModel();
     int numPoints = ProcessColModels_417140(mA, colA, (CMatrix*)other->m_matrix, colB, colPoints,
                                             m_wheelColPoint, dist, false);
-    if (colA->m_pColData->field_6 == 0) {
-        colA->m_pColData->field_6 = 4;
+    if (colA->m_pColData->m_nNoOfLines == 0) {
+        colA->m_pColData->m_nNoOfLines = 4;
     } else {
         for (int i = 0; i < 4; i++) {
             char* rec = (char*)&m_wheelColPoint[i] + 8; // per-wheel record, stride 0x2c (unnamed)
@@ -829,13 +829,13 @@ CMonsterTruck::CMonsterTruck(int model, int createdBy) : CAutomobile(model, crea
     CColData* colData = colModel->m_pColData;
     this->field_998 = (float)(mi->m_fWheelSizeFront * 0.5);
     if (colData->m_pDisks == NULL) {
-        colData->field_7 |= 1;
-        colData->field_6 = 4;
+        colData->m_flags |= 1;
+        colData->m_nNoOfLines = 4;
         colData->m_pDisks = (CColDisk*)RwMalloc(0x90, 0);
-    } else if (!(colData->field_7 & 1)) {
+    } else if (!(colData->m_flags & 1)) {
         RwFree(colData->m_pDisks);
-        colData->field_7 |= 1;
-        colData->field_6 = 4;
+        colData->m_flags |= 1;
+        colData->m_nNoOfLines = 4;
         colData->m_pDisks = (CColDisk*)RwMalloc(0x90, 0);
     }
     CVector wheelPos; // [ebp-0x40]: GetWheelPosn output

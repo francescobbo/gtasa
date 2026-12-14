@@ -3,7 +3,7 @@
 #include "Matrix.h"
 class CEntity;
 class CObject;
-// CEscalator: one escalator record, 0x150 bytes; 32 of them at 0xccef50 (gRecs_ccef50 in Font.cpp).
+// CEscalator: one escalator record, 0x150 bytes; 32 of them at 0xccef50 (gEscalators in Font.cpp).
 // Name from gta-reversed (source/game_sa/Escalator.h, VALIDATE_SIZE 0x150): its member at each offset below
 // has the same size and place, and its AddThisOne / Update are the methods at 0x734cb0 / 0x735340 by behaviour.
 // Field names are the ones the code uses (+0x78 is gta-reversed m_Exist, +0x79 m_StepObjectsCreated,
@@ -31,4 +31,4 @@ public:
     CObject* objects[42]; // +0xa8 the step objects (CObject: the steps are made with new CObject)
 };
 typedef char CEscalator_size_check[sizeof(CEscalator) == 0x150 || sizeof(void*) != 4 ? 1 : -1];
-extern CEscalator gRecs_ccef50[32]; // 0xccef50
+extern CEscalator gEscalators[32]; // 0xccef50

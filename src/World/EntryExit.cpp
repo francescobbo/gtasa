@@ -40,12 +40,12 @@ inline CTaskSimpleUninterruptable::CTaskSimpleUninterruptable() {}
 float g_914680 = 1.0f; // 0x914680
 float g_914684 = 1.0f; // 0x914684
 float g_914688 = 3.0f; // 0x914688
-extern CEntryExit* gEntryExitStack_9e2200[4];         // 0x9e2200 (the entry/exit stack, defined in save/SaveGame.cpp)
-extern char g_9e2210;                                // 0x9e2210
+extern CEntryExit* gEntryExitStack[4];         // 0x9e2200 (the entry/exit stack, defined in save/SaveGame.cpp)
+extern char gBurglaryHousesEnabled;                                // 0x9e2210
 char g_9e2211; // 0x9e2211
 CEntity* g_9e2298; // 0x9e2298
 CEntryExit* gCurrentEntryExit; // 0x9e229c (the owner's type: EntryExitManager.cpp)
-int g_9e22a4; // 0x9e22a4
+int gEntryExitState; // 0x9e22a4 name: Android CEntryExitManager::ms_exitEnterState
 extern CEntryExit* gEntryExitActive;                               // 0x9e22ac
 char g_9e22c0[8]; // 0x9e22c0
 float g_9e22c8; // 0x9e22c8
@@ -60,7 +60,7 @@ unsigned char g_9e22f2; // 0x9e22f2
 unsigned char g_9e22f3; // 0x9e22f3
 CEntryExit* g_9e22f8; // 0x9e22f8
 unsigned int g_9e22fc; // 0x9e22fc
-extern char g_c07783;                                // 0xc07783
+extern char gLoadingPriority;                                // 0xc07783
 float g_ca6da4[7]; // 0xca6da4
 extern CText gText;           // 0x949960
 
@@ -68,12 +68,12 @@ void SetIplExtraPos(const CVector* pos); // 0x4045f0
 void SetPopulationEnabled(char on); // 0x407cd0
 void ClearStreamingFlags(unsigned char mask); // 0x407ce0
 extern void AddModelsToRequestList_40e5a0(float* pos, int flags);                                                                                                                 // 0x40e5a0
-extern void LoadAllRequestedModels_40fc00(bool onlyPriority);                                                                                                                            // 0x40fc00
-extern void LoadScene_40fd60(float* pos);                                                                                                                        // 0x40fd60
+extern void LoadAllRequestedModels(bool onlyPriority);                                                                                                                            // 0x40fc00
+extern void StreamingLoadScene(float* pos);                                                                                                                        // 0x40fd60
 void Func_41b0f0(CVector* param_1); // 0x41b0f0
 extern void Func_440e00(CEntryExit* ee);                                                                                                                        // 0x440e00
 extern void Func_441770();                                                                                                                                 // 0x441770
-extern void Func_441810();                                                                                                                                 // 0x441810
+extern void ResetAreaCodeForVisibleObjects();                                                                                                                                 // 0x441810
 int FindEntryExit(const char* name, unsigned char want, unsigned char reject); // 0x441a80
 extern void RemoveEntryExit(int idx);                                                                                                                          // 0x4428b0
 extern void Func_44d3c0();                                                                                                                                 // 0x44d3c0
@@ -192,9 +192,10 @@ void Func_441b00(CEntryExit* entryExit) {
     }
 }
 
+// name: Android CEntryExitManager::EnableBurglaryHouses (flag 0x1000)
 // 0x441cc0
-void Func_441cc0(char flag) {
-    g_9e2210 = flag;
+void EnableBurglaryHouses(char flag) {
+    gBurglaryHousesEnabled = flag;
     int i = gEntryExits->size;
     if (i != 0) {
         int off = i * 0x3c;
@@ -334,7 +335,7 @@ void Func_442910(CEntryExit* entryExit) {
         g_9e22cc = -1000000.0f;
     }
     if (gEntryExitActive == 0) {
-        g_9e22a0 = 0;
+        gEntryExitStackPosn = 0;
         CVector pos;
         FindPlayerCoors_560ce0(&pos, 0);
         g_9e22e0 = pos.x;
@@ -372,7 +373,7 @@ void Func_442a00(void* arg) {
 
 // 0x442b40
 bool CEntryExit::TransitionStarted(CPed* pd) {
-    if ((this->m_Flags & 0x4000) == 0 || g_9e22a4 != 0 ||
+    if ((this->m_Flags & 0x4000) == 0 || gEntryExitState != 0 ||
         GetIsTimeInRange(this->m_TimeOn, this->m_TimeOff) == 0) {
         return false;
     }
@@ -461,7 +462,7 @@ bool CEntryExit::TransitionStarted(CPed* pd) {
         }
     }
     CPad* playerInfo = CPad::GetPad(0);
-    playerInfo->field_10e |= 8;
+    playerInfo->DisablePlayerControls |= 8;
     if ((pd->m_nPedFlags & 0x100) == 0) {
         CTask* task = new CTaskSimpleUninterruptable();
         CEventScriptCommand ev2(3, task, false);
@@ -485,14 +486,14 @@ bool CEntryExit::TransitionFinished(CPed* ped) {
         Func_41b0f0((CVector*)destPos);
         SetIplExtraPos((CVector*)destPos);
         if (g_9e2211 != 0) {
-            g_c07783 = 0;
+            gLoadingPriority = 0;
             AddModelsToRequestList_40e5a0(destPos, 0x20);
             gCurrentEntryExit->RequestObjectsInFrustum();
             gPaths.SetPathsNeededAtPosition(destPos);
         }
-        if (g_9e22a4 == 0) {
+        if (gEntryExitState == 0) {
             Func_441770();
-            g_9e22a4 = 1;
+            gEntryExitState = 1;
             gCurrArea = (unsigned char)gCurrentEntryExit->field_32;
             CPedGroup* h = FindPedGroupOf(ped);
             if (h == 0) {
@@ -507,12 +508,12 @@ bool CEntryExit::TransitionFinished(CPed* ped) {
             h->intel.AddEvent(&evg);
             return false;
         }
-        if (g_9e22a4 != 1) {
-            if (g_9e22a4 == 2) {
+        if (gEntryExitState != 1) {
+            if (gEntryExitState == 2) {
                 if (gCamera.GetFading() != 0) {
                     return false;
                 }
-                g_9e22a4 = 3;
+                gEntryExitState = 3;
             }
             goto finish_transition;
         }
@@ -520,25 +521,25 @@ bool CEntryExit::TransitionFinished(CPed* ped) {
         if (task == 0 || task->GetTaskType() != 0x3a4) {
             gCamera.RestoreWithJumpCut(0, 0, 0);
             gCamera.Fade(1.0f, 0);
-            g_9e22a4 = 2;
+            gEntryExitState = 2;
         }
         textKey = this->GetEntryExitToDisplayNameOf();
     } else {
-        if (g_9e22a4 != 0) {
-            if (g_9e22a4 == 2) {
+        if (gEntryExitState != 0) {
+            if (gEntryExitState == 2) {
                 if (gCamera.GetFading() != 0) {
                     return false;
                 }
-                g_9e22a4 = 3;
+                gEntryExitState = 3;
                 return false;
             }
             gCurrArea = (unsigned char)gCurrentEntryExit->field_32;
-            g_9e22b4 = 0;
+            gNumVisibleEntryExitEntities = 0;
             goto finish_transition;
         }
         gCamera.RestoreWithJumpCut(0, 0, 0);
         gCamera.Fade(0.5f, 0);
-        g_9e22a4 = 2;
+        gEntryExitState = 2;
         CPedGroup* h = FindPedGroupOf(ped);
         if (h != 0) {
             // `new CEventLeaderEntryExit(ped)` is the original's form (EH state around the ctor) but scores lower here for now
@@ -553,8 +554,8 @@ bool CEntryExit::TransitionFinished(CPed* ped) {
             return false;
         }
         // the original indexes the entry/exit stack at 0x9e2200 as [n + 0x9e21fc] / [n + 0x9e21f8] (= [n-1] / [n-2])
-        if (this->field_32 != 0 && g_9e22a0 > 1 && gEntryExitStack_9e2200[g_9e22a0 - 1] == gCurrentEntryExit) {
-            textKey = gEntryExitStack_9e2200[g_9e22a0 - 2]->m_Name; // the text key is the entry's name (+0)
+        if (this->field_32 != 0 && gEntryExitStackPosn > 1 && gEntryExitStack[gEntryExitStackPosn - 1] == gCurrentEntryExit) {
+            textKey = gEntryExitStack[gEntryExitStackPosn - 2]->m_Name; // the text key is the entry's name (+0)
         }
     }
     if (textKey != 0) {
@@ -572,7 +573,7 @@ finish_transition:
     Func_440e00(this);
     ped->m_nThirdPedFlags |= 0x4000000;
     CPad* playerInfo = CPad::GetPad(0);
-    playerInfo->field_10e &= 0xfff7;
+    playerInfo->DisablePlayerControls &= 0xfff7;
     Func_5bc2b0(ped);
     if ((this->m_Flags & 0x200) != 0) {
         gCurrentEntryExit->m_Flags &= 0xdfff;
@@ -580,25 +581,25 @@ finish_transition:
     }
     gCamera.SetPosnV((CVector*)destPos);
     gCamera.Func_518230();
-    CAudioZones::Update(true, destPos[0], destPos[1], destPos[2]);
+    CAudioZones::Update(true, CVector(destPos[0], destPos[1], destPos[2]));
     Func_724300();
     Func_44d3c0();
-    Func_441810();
+    ResetAreaCodeForVisibleObjects();
     g_interiorMan.SetEntryExitPtr(this);
     Func_62fd70();
     this->RequestAmbientPeds();
-    LoadAllRequestedModels_40fc00(0);
+    LoadAllRequestedModels(0);
     SuspendCounter();
     if (gCurrArea == 0) {
         RwCameraSetFarClipPlane(gCamera.m_pRwCamera, Func_57a4c0(*(CVector*)destPos));
     }
     gCurrentEntryExit->RequestObjectsInFrustum();
-    LoadScene_40fd60(destPos);
-    LoadAllRequestedModels_40fc00(0);
+    StreamingLoadScene(destPos);
+    LoadAllRequestedModels(0);
     this->Func_4412c0(destPos);
     if (g_interiorMan.Update()) {
         SetPopulationEnabled(0);
-        LoadScene_40fd60(destPos);
+        StreamingLoadScene(destPos);
         SetPopulationEnabled(1);
     }
     ResumeCounter();

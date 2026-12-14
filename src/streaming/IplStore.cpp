@@ -31,7 +31,7 @@ CIplPool* gIplPool; // 0x95bbbc
 // Unit 0x4045f0-0x4063e0 (split from Core/Rect.cpp; start: low objmap boundary, behaviour agrees): IPL store
 // (slots, lod arrays, required IPLs, loading).
 // IPL file slots (0x34 bytes, from 0x405b90): bounds, name +0x10, building / dummy id ranges, flags.
-void** gLodArrays_95bb18[40]; // 0x95bb18
+void** gEntityIndexArrays[40]; // 0x95bb18 name: Android IplStore.cpp static ppEntityIndexArray[40]
 int gNumLodArrays; // 0x95bb10
 
 CVector gIplExtraPosV_95bbc8 = CVector(0.0f, 0.0f, 0.0f); // 0x95bbc8
@@ -101,12 +101,12 @@ void SetIplsRequired_404760(float* pos, int area) {
 
 // 0x404810
 int NewLodArray_404810(int n) {
-    gLodArrays_95bb18[gNumLodArrays++] = new void*[n]; // one entity pointer per element (operator new[] 0x852ef2)
+    gEntityIndexArrays[gNumLodArrays++] = new void*[n]; // one entity pointer per element (operator new[] 0x852ef2)
     return gNumLodArrays - 1;
 }
 
 // 0x404850
-void** GetLodArray_404850(int i) { return gLodArrays_95bb18[i]; }
+void** GetLodArray_404850(int i) { return gEntityIndexArrays[i]; }
 
 // pool members, out of line here (ObjectPool<CIplDef> is instantiated below, at 0x405a60)
 // 0x404880 target: ?GetIndex@?$ObjectPool@VCIplDef@@@@QAEHPAVCIplDef@@@Z
@@ -169,7 +169,7 @@ int FindIplSlot(const char* name) {
 
 bool ColAccelIsCached();                        // 0x5cd100
 void RequestModel_408b00(int id, int flags);    // 0x408b00
-void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
+void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
 CIplDef* GetCachedIplDef(CIplDef* out, int slot); // 0x5cd520
 void** gIplEntityEnd_95bb0c; // 0x95bb0c where the streamed IPLs append entities
 void WorldRemove(class CEntity* e);                         // 0x57c480
@@ -308,21 +308,21 @@ int SetupIplEntities(const char* file, int lodArray, void** end) {
             }
             p = gIplPool;
         }
-        LoadAllRequestedModels_40fc00(false);
+        LoadAllRequestedModels(false);
     }
     int added = (int)(gIplEntityEnd_95bb0c - end);
     gIplEntityEnd_95bb0c = 0;
     return added;
 }
 
-void RemoveModel_408cd0(int id); // 0x408cd0
+void StreamingRemoveModel(int id); // 0x408cd0
 // unloads the streamed IPLs that use this lod array (they are loaded again when needed)
 // 0x405210
 void RemoveRelatedIpls(int lodArray) {
     for (int i = 0; i < gIplPool->GetSize(); i++) {
         CIplDef* d = gIplPool->GetAt(i);
         if (d && d->field_2a == lodArray)
-            RemoveModel_408cd0(i + 0x62a7);
+            StreamingRemoveModel(i + 0x62a7);
     }
 }
 
@@ -385,7 +385,7 @@ void LoadIpls(CVector pos, char noLookAhead) {
             continue;
         if (!b->field_2e) {
             if (b->loaded) {
-                RemoveModel_408cd0(i + 0x62a7);
+                StreamingRemoveModel(i + 0x62a7);
                 if (b->ignoreWhenDeleted)
                     b->disableDynamicStreaming = 1;
             }
@@ -420,7 +420,7 @@ void LoadIplsNow(float* pos) {
             if (!gCamera.GetScreenFadeStatus())
                 gMenu.ShowMessage("LOADCOL", 0, 0);
             SuspendCounter();
-            LoadAllRequestedModels_40fc00(true);
+            LoadAllRequestedModels(true);
             ResumeCounter();
         }
         b->field_2e = 0;
@@ -477,7 +477,7 @@ void RemoveUnneededIpls_405810() {
     for (int i = 1; i < 0x100; i++) {
         CIplDef* d = gIplPool->GetAt(i);
         if (d && !(gStreamingInfo[i + 0x62a7].flags & 6))
-            RemoveModel_408cd0(i + 0x62a7);
+            StreamingRemoveModel(i + 0x62a7);
     }
 }
 
@@ -493,8 +493,8 @@ void LoadMissingIplBounds() {
             continue;
         if (!ColAccelIsCached()) {
             RequestModel_408b00(i + 0x62a7, 0x18);
-            LoadAllRequestedModels_40fc00(true);
-            RemoveModel_408cd0(i + 0x62a7);
+            LoadAllRequestedModels(true);
+            StreamingRemoveModel(i + 0x62a7);
         } else {
             CIplDef c;
             CIplDef t = *GetCachedIplDef(&c, i);
@@ -517,7 +517,7 @@ void RequestIplAndIgnore(int slot) {
 // 0x405990
 void RemoveIplAndIgnore(int slot) {
     CIplDef* d = gIplPool->flags[slot].free ? 0 : &gIplPool->objects[slot];
-    RemoveModel_408cd0(slot + 0x62a7);
+    StreamingRemoveModel(slot + 0x62a7);
     d->disableDynamicStreaming = 1;
     d->ignoreWhenDeleted = 0;
 }
@@ -609,7 +609,7 @@ bool LoadIplAndBounds_405cc0(int slot, char* data, int size) {
     bool inInst = false;
     char** lods = 0;
     if (d->field_2a != -1)
-        lods = (char**)gLodArrays_95bb18[d->field_2a];
+        lods = (char**)gEntityIndexArrays[d->field_2a];
     if (!strncmp(data, "bnry", 4)) {
         CIplBinaryHeader* hdr = (CIplBinaryHeader*)data;
         short n = hdr->numInstances;
@@ -693,7 +693,7 @@ void ShutdownIplStore() {
     }
     gIplPool = 0;
     for (int i = 0; i < gNumLodArrays; i++)
-        operator delete[](gLodArrays_95bb18[i]);
+        operator delete[](gEntityIndexArrays[i]);
     gNumLodArrays = 0;
     delete gIplQuadTree;
     gIplQuadTree = 0;
@@ -721,7 +721,7 @@ bool LoadIpl_406140(int slot, char* data, int size) {
     bool inInst = false;
     char** lods = 0;
     if (d->field_2a != -1)
-        lods = (char**)gLodArrays_95bb18[d->field_2a];
+        lods = (char**)gEntityIndexArrays[d->field_2a];
     if (!strncmp(data, "bnry", 4)) {
         CIplBinaryHeader* hdr = (CIplBinaryHeader*)data;
         if (hdr->numInstances > 0) {

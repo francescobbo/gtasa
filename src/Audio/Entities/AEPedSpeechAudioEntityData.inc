@@ -1223,7 +1223,7 @@ unsigned short gSpeechRows_936c38[360][8] = {
     355, 65535, 65535, 13,    65535, 65535, 3000,  0, 356,   65535, 65535, 14,    65535, 65535, 10000, 0,
     357, 65535, 65535, 3,     65535, 65535, 2000,  0, 358,   65535, 65535, 5,     65535, 65535, 3000,  0,
     360, 65535, 65535, 65535, 65535, 65535, 7000,  0, 65535, 65535, 65535, 65535, 65535, 65535, 65535}; // 0x936c38
-unsigned g_abf018;                                                                                      // 0xabf018
+unsigned gLastMissionPassedTime; // 0xabf018 name: Android CTheScripts::LastMissionPassedTime
 const char* gPedVoiceTypes[6] = {"PED_TYPE_GEN",  "PED_TYPE_EMG", "PED_TYPE_PLAYER",
                                         "PED_TYPE_GANG", "PED_TYPE_GFD", "PED_TYPE_SPC"}; // 0x9382d8
 char gVoicesGen[209][0x14] =

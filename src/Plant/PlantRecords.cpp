@@ -28,15 +28,15 @@
 #include "rw_api.h"
 #include "WaterLevel.h"
 
-extern class CPlantColEntEntry* g_c908e8_5f; // 0xc908e8
-extern class CPlantColEntEntry* g_c908ec_5f; // 0xc908ec
+extern class CPlantColEntEntry* gUnusedColEntListHead; // 0xc908e8
+extern class CPlantColEntEntry* gCloseColEntListHead; // 0xc908ec
 extern CSurfaceInfos gSurfaceInfos; // 0xc0c750
 extern CPlantLocTri* gPlantFree54_c908d4; // 0xc908d4
 extern CPlantLocTri* gPlantLists_c908d8[4]; // 0xc908d8
 
 // 0x5f7270
 CPlantColEntEntry* FindPlantRecordForEntity(CEntity* entity) {
-    for (CPlantColEntEntry* record = g_c908ec_5f; record; record = record->m_next) {
+    for (CPlantColEntEntry* record = gCloseColEntListHead; record; record = record->m_next) {
         if (record->m_entity == entity)
             return record;
     }
@@ -124,7 +124,7 @@ void CPlantLocTri::Func_5f7440() {
     field_42 = 0;
     field_44 = 0;
     if (m_flags & 4)
-        g_c44d20.Func_5bb430(this);
+        gProcObjMan.Func_5bb430(this);
     if ((m_flags & 2) && !(m_flags & 1)) {
         MoveRec_5f7(gPlantLists_c908d8[3], gPlantFree54_c908d4, this);
         m_flags &= 0xf8;
@@ -152,7 +152,7 @@ CPlantColEntEntry* CPlantColEntEntry::AddEntry(CEntity* e) {
     m_tris = (CPlantLocTri**)RwMalloc(count * sizeof(CPlantLocTri*), 0);
     for (int i = 0; i < count; i++)
         m_tris[i] = 0;
-    MoveRec_5f7(g_c908e8_5f, g_c908ec_5f, this);
+    MoveRec_5f7(gUnusedColEntListHead, gCloseColEntListHead, this);
     return this;
 }
 
@@ -172,7 +172,7 @@ void CPlantColEntEntry::ReleaseEntry() {
         m_entity->CleanUpOldReference((CEntity**)this);
         m_entity = 0;
     }
-    MoveRec_5f7(g_c908ec_5f, g_c908e8_5f, this);
+    MoveRec_5f7(gCloseColEntListHead, gUnusedColEntListHead, this);
 }
 
 // flag 0x200 (+0x12) when a collision face has a surface with procedural objects
@@ -204,9 +204,9 @@ bool SetProcObjFlag(CBaseModelInfo* mi) {
 // 0x5f7210
 int IsPlantTriangleVisible(CPlantLocTri* obj) {
     float radius = obj->m_radius;
-    if (gCamera.IsSphereVisibleM((CVector*)&obj->field_0[9], radius, &gCamera.field_a4c) != 0)
+    if (gCamera.IsSphereVisibleM((CVector*)&obj->field_0[9], radius, &gCamera.m_matInverse) != 0)
         return 1;
-    if (gCamera.m_bMirrorActive != 0 && gCamera.IsSphereVisibleM((CVector*)&obj->field_0[9], radius, &gCamera.field_a94) != 0)
+    if (gCamera.m_bMirrorActive != 0 && gCamera.IsSphereVisibleM((CVector*)&obj->field_0[9], radius, &gCamera.m_matMirrorInverse) != 0)
         return 1;
     return 0;
 }

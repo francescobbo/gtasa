@@ -69,7 +69,7 @@ void CUserTracks::SetScanState(int a0) { m_scanState = a0; }
 
 // 0x4ff3d0
 void CUserTracks::Shutdown() {
-    if (field_18 && this->m_pTracks)
+    if (m_bTracksLoaded && this->m_pTracks)
         RwFree(this->m_pTracks);
     CAEWMADecoder::Shutdown();
     CAEQTDecoder::Shutdown();
@@ -167,30 +167,30 @@ char* CUserTracks::LoadTrackFilename(volatile intptr_t track) {
 // 0x4ff700
 int CUserTracks::SelectTrackIndex() {
     unsigned short count = m_nTracks;
-    if (!count || gMenu.field_ac < 0 || (gMenu.field_ac > 1 && gMenu.field_ac != 2))
+    if (!count || gMenu.m_PrefsPlayMode < 0 || (gMenu.m_PrefsPlayMode > 1 && gMenu.m_PrefsPlayMode != 2))
         return -1;
-    if (gMenu.field_ac > 1) {
-        gMenu.field_a8 = (int)(((unsigned)gMenu.field_a8 + 1) % count);
-        while (IsTrackRemoved(gMenu.field_a8))
-            gMenu.field_a8 = (int)(((unsigned)gMenu.field_a8 + 1) % (unsigned)m_nTracks);
-        return gMenu.field_a8;
+    if (gMenu.m_PrefsPlayMode > 1) {
+        gMenu.m_PrefsLastUserTrackID = (int)(((unsigned)gMenu.m_PrefsLastUserTrackID + 1) % count);
+        while (IsTrackRemoved(gMenu.m_PrefsLastUserTrackID))
+            gMenu.m_PrefsLastUserTrackID = (int)(((unsigned)gMenu.m_PrefsLastUserTrackID + 1) % (unsigned)m_nTracks);
+        return gMenu.m_PrefsLastUserTrackID;
     }
     int track;
     do {
         int last = m_nTracks;
         track = RandomTrackIndex(0, last - 1);
-    } while (track == gMenu.field_a8 || IsTrackRemoved(track));
-    gMenu.field_a8 = track;
+    } while (track == gMenu.m_PrefsLastUserTrackID || IsTrackRemoved(track));
+    gMenu.m_PrefsLastUserTrackID = track;
     return track;
 }
 
 // 0x4ff7b0
-char CUserTracks::GetPlayMode() { return gMenu.field_ac; }
+char CUserTracks::GetPlayMode() { return gMenu.m_PrefsPlayMode; }
 
 // 0x4ff7c0
 void CUserTracks::SetCurrentTrackIndex(int a0) {
     if (a0 != -1) {
-        gMenu.field_a8 = a0;
+        gMenu.m_PrefsLastUserTrackID = a0;
     }
 }
 
@@ -259,7 +259,7 @@ UserTrackEntry** Func_4ff9d0(UserTrackEntry** p0, UserTrackEntry** p1, UserTrack
 bool CUserTracks::Initialise() {
     unsigned char ok = LoadUserTracks();
     field_19 = ok;
-    field_18 = ok;
+    m_bTracksLoaded = ok;
     struct {
         int v;
     } zero = {};
@@ -277,7 +277,7 @@ bool CUserTracks::Initialise() {
 
 // 0x4ffa40
 CAEStreamingDecoder* CUserTracks::OpenTrack(int track) {
-    if (!field_18)
+    if (!m_bTracksLoaded)
         return 0;
     if (track >= 0 && track < m_nTracks &&
         m_decoderOk[m_pTracks[track].decoder]) {
@@ -569,7 +569,7 @@ DWORD WINAPI ThreadProc_5002f0(LPVOID param) {
     }
     FileClose(index);
     SetWorkDir("");
-    gMenu.field_a8 = 0;
+    gMenu.m_PrefsLastUserTrackID = 0;
     scan->m_scanState = 2;
     CoUninitialize();
     return 0;

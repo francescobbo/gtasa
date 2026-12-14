@@ -40,6 +40,7 @@
 #include "CollisionTests.h"
 #include "events/EventGlobalGroup.h"
 #include "Glass.h"
+#include "GameLogic.h"
 
 // This unit inlines the dtor (0x5faa00 is its out-of-line copy, in PedMethods.cpp): the local CEventSoundQuiet in Func_6442c0 inlines it.
 inline CEventSoundQuiet::~CEventSoundQuiet() {
@@ -77,7 +78,7 @@ extern CAudioEngine AudioEngine;                                                
 float GetStatModifier(int stat);                                                                                                                        // 0x570260
 void RequestModel_408b00(int id, int flags);                                                                                                        // 0x408b00
 void FindObjectsInRange_57dc80(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
-extern CColModel gColModel_ca505c;                                                                                                             // 0xca505c the strike's col model (TaskComplexKillPedSubTasks.cpp)
+extern CColModel gStrikeColModel;                                                                                                             // 0xca505c the strike's col model (TaskComplexKillPedSubTasks.cpp)
 extern int g_946710[3];                                                                                                                             // 0x946710 (300, 400, 500)
 float g_946738 = 0.96f; // 0x946738 (0.96)
 unsigned Func_41cbe0();                                                                                  // 0x41cbe0 the time step in ms
@@ -86,7 +87,6 @@ float gFightTurnToRange = 2.0f; // 0x946bac (2.0) the turn-to range of a targetl
 float gFightFacingTolerance = 0.2617994f; // 0x946734 (15 degrees) the facing tolerance of the fighting control
 void GetObjectOutlinePlanes(float z, CEntity* e, CVector* normals, float* dists);                        // 0x60f550 box side planes
 int FindObjectOutlineSide(const CVector* point, CEntity* entity);                                        // 0x60f970 side of the entity's box
-int CGameLogic_IsCoopGameGoingOn();                                                                                       // 0x444000
 extern CEntity* gIgnoredEntity;                                                                    // 0xc100b0 skipped by the line-of-sight tests
 static inline CVector* EntityPos(void* e) {
     CPlaceable* p = (CPlaceable*)e;
@@ -638,7 +638,7 @@ bool CTaskComplexKillPedOnFootArmed::LineOfSightClearForAttack(CPed* ped) {
     GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, ped->GetCurrentWeaponSkill());
     float range = 9.0f; // compared with squared distances (sic)
     unsigned interval = 10000;
-    if (*((char*)&ped->field_2e + 1) // +0x2f
+    if (ped->m_areaCode
         || (m_target && m_target->IsPlayer() && (gCurrArea != 0 || ped->m_createdBy == 2))) {
         interval = 5000;
         if (g_bffc28.m_eProcLevel < 2)
@@ -792,7 +792,7 @@ void CTaskSimpleGangDriveBy::SetupStaticAnimForPlayer(CPed* ped) {
             case 3: m_nRequiredAnimID = m_bSeatRHS ? 0xeb : 0xe8; break;
         }
     }
-    if (!CGameLogic_IsCoopGameGoingOn())
+    if (!CGameLogic::IsCoopGameGoingOn())
         gCamera.SetNewPlayerWeaponMode(0x37, 0, 0);
     if (ped->m_playerData)
         ped->m_playerData->m_nPlayerFlags |= 8;
@@ -1151,7 +1151,7 @@ bool CTaskSimpleFight::ProcessPed(CPed* p) {
                     unsigned char level = cb->hitLevel[combo_move];
                     if (level != 7) {
                         CVector v;
-                        MultiplyMatrixWithVector(&v, (CMatrix*)((CPlaceable*)ped)->m_matrix, (CVector*)gMeleeLevels_ca5008[level]);
+                        MultiplyMatrixWithVector(&v, (CMatrix*)((CPlaceable*)ped)->m_matrix, (CVector*)gFightHitOffsets[level]);
                         if (combo_move == 4) {
                             v.x = gTimeStep * ped->m_vecMoveSpeed.x + v.x;
                             v.y = v.y + ped->m_vecMoveSpeed.y * gTimeStep;
@@ -1298,7 +1298,7 @@ bool CTaskSimpleUseGun::ProcessPed(CPed* p) {
                 CMeleeCombo* cb = &gMeleeCombos[12]; // the gun-fire "combo": strike times rangeA, hit levels hitLevel
                 if (0.9f < an->blendAmount && 0.0f <= an->blendDelta && cb->rangeA[dk] < an->currentTime && an->currentTime - an->timeStep < cb->rangeA[dk]) {
                     CVector v;
-                    MultiplyMatrixWithVector(&v, (CMatrix*)((CPlaceable*)ped)->m_matrix, (CVector*)gMeleeLevels_ca5008[cb->hitLevel[dk]]);
+                    MultiplyMatrixWithVector(&v, (CMatrix*)((CPlaceable*)ped)->m_matrix, (CVector*)gFightHitOffsets[cb->hitLevel[dk]]);
                     CTaskSimpleFight strike(field_1c, 0xb, 20000);
                     strike.m_nComboSet = 0x10;
                     strike.combo_move = dk;
@@ -2276,7 +2276,7 @@ bool CTaskSimpleFight::Func_6442c0(CPed* ped, CVector* pos) {
                 e->m_placement.UpdateMatrix(e->m_matrix);
             }
             CMatrixLink* m = e->m_matrix;
-            if (ProcessColModels_417140(&mat, &gColModel_ca505c, m, e->GetColModel(), g_c2e008, 0, 0, 0) > 0) {
+            if (ProcessColModels_417140(&mat, &gStrikeColModel, m, e->GetColModel(), g_c2e008, 0, 0, 0) > 0) {
                 if (veh)
                     Func_63ca30(ped, veh, &g_c2e008[0].point, &g_c2e008[0].normal, (char)g_c2e008[0].field_24[0], (char)g_c2e008[0].surfaceB);
                 else if (obj)

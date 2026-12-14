@@ -69,7 +69,7 @@ public:
     ~CPedGroupIntelligence() { Flush(); }
     CPedGroupIntelligence() throw();                                                             // 0x6129f0
     void Flush();                                                                        // 0x612da0
-    void Func_612d90(int a0);                                                            // 0x612d90 sets field_298
+    void Func_612d90(int a0);                                                            // 0x612d90 sets m_iDecisionMaker
     bool AddEvent(CEvent* e);                                                            // 0x612ef0
     void SetDefaultTaskAllocatorType(int t);                                             // 0x617720
     void SetTask_612fe0(CPed* p, CTask* t, CPedTaskPair* pairs, int slot, bool force);   // 0x612fe0 a copy of t for p's pair (kept when force is clear and the type is the same)
@@ -101,7 +101,7 @@ public:
     void FlushTasks_614450();                                                            // 0x614450 the +0xc and +0xac pair tasks deleted
     CPedGroup* group;                                                                    // +0x0
     CEvent* m_CurrentEvent;                                                                     // +0x4 owned (gta-reversed, by use)
-    CEvent* field_8;                                                                     // +0x8 owned
+    CEvent* m_pHighestPriorityEvent;                                                                     // +0x8 owned; name: Android CPedGroupIntelligence::m_pHighestPriorityEvent
     CPedTaskPair pairs_c[8];                                                             // +0xc
     CPedTaskPair pairs_ac[8];                                                            // +0xac
     CPedTaskPair pairs_14c[8];                                                           // +0x14c
@@ -109,8 +109,8 @@ public:
     CPedGroupDefaultTaskAllocator* defaultAllocator;                                     // +0x28c
     class CTaskAllocator* m_PrimaryTaskAllocator;                                                     // +0x290 owned (gta-reversed, by use)
     class CTaskAllocator* m_EventResponseTaskAllocator;                                                     // +0x294 owned (made by 0x618090 for the event) (gta-reversed, by use)
-    int field_298;                                                                       // +0x298
-    int field_29c;                                                                       // +0x29c
+    int m_iDecisionMaker;                                                                       // +0x298; name: Android CPedGroupIntelligence::m_iDecisionMaker (Flush stores -1)
+    int m_iSequenceTaskID;                                                                       // +0x29c; name: Android CPedGroupIntelligence::m_iSequenceTaskID (Flush stores -1)
 };
 typedef char CPedGroupIntelligence_size_check[sizeof(CPedGroupIntelligence) == 0x2a0 || sizeof(void*) != 4 ? 1 : -1];
 
@@ -147,5 +147,5 @@ bool PedsInSameGroup(CPed* a, CPed* b);       // 0x613ac0
 bool Func_6135b0(CPedGroup* g, CPed* leader); // 0x6135b0 the group may attack (+0x2d0, or a weapon 0x76dcb0 fails)
 void RemoveGroup(int i);                      // 0x617430 an active group flushed and freed
 void RemoveAllFollowers(int i);               // 0x617470 an active group's followers removed
-void FlushAllGroups_617520();                 // 0x617520 every group's 0x617390
+void CleanUpPedGroupsForShutDown();                 // 0x617520 every group's 0x617390
 int AddPedGroup();                            // 0x6173e0 a free group (flushed), -1 when all in use

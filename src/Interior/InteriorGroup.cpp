@@ -70,7 +70,7 @@ static float BitsFloat(int i) {
     return u.f;
 }
 void StreamSpecialPeds(int a0);                        // 0x40cc20
-void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
+void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
 static inline void EnsureMatrix_5a74b0(CPlaceable* obj) {
     obj->AllocateMatrix();                                  // 0x560570
     obj->m_placement.UpdateMatrix((CMatrix*)obj->m_matrix); // 0x5600f0
@@ -539,7 +539,7 @@ void InteriorGroup_c::SetupHousePeds() {
     CPed** piVar6;
 
     StreamSpecialPeds(0);
-    LoadAllRequestedModels_40fc00(false);
+    LoadAllRequestedModels(false);
     CEntity* ent = param_1->m_pEntity;
     this->m_numPeds = 0;
     if (ent->m_matrix == 0) {
@@ -723,7 +723,7 @@ bool InteriorGroup_c::FindClosestInteriorInfo(int kind, float x, float y, float 
 // 0x5aa820
 void InteriorGroup_c::SetupOfficePeds() {
     StreamSpecialPeds(2);
-    LoadAllRequestedModels_40fc00(false);
+    LoadAllRequestedModels(false);
     m_numPeds = 0;
 }
 
@@ -744,7 +744,7 @@ void InteriorGroup_c::SetupShopPeds() {
     int pedType;
 
     StreamSpecialPeds(1);
-    LoadAllRequestedModels_40fc00(false);
+    LoadAllRequestedModels(false);
     m_numPeds = 0;
     count = (2 - (int)((float)((rand() & 0xffff) * 3.0517578125e-5) * -3.0)) * (int)this->m_numInteriors + 1;
     for (i = 0; i < count; i++) {

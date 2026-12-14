@@ -32,19 +32,19 @@ public:
 typedef char CColModel_size_check[sizeof(CColModel) == 0x30 || sizeof(void*) != 4 ? 1 : -1];
 
 // The global col models (units 0x41b0e0 and 0x719630 construct them; each has its own static initializer).
-extern CColModel gColModel_9e057c; // 0x9e057c clump (hier) models' col model (0x5ce6c0)
+extern CColModel gColModelBBox; // 0x9e057c clump (hier) models' col model (0x5ce6c0)
 extern CColModel gCutColModels[20]; // 0x9e05b0 the special models 300..319 (0x30 each)
-extern CColModel gColModel_9e0970; // 0x9e0970 ped models' col model (0x5d1e20)
-extern CColModel gColModel_9e09a0; // 0x9e09a0 used while aiming (Ped.cpp)
-extern CColModel gColModel_9e09d0; // 0x9e09d0 eight generic models, 0x30 apart (CModelInfo::Initialise 0x4d0a90 indexes them as one array)
-extern CColModel gColModel_9e0a00; // 0x9e0a00
-extern CColModel gColModel_9e0a30; // 0x9e0a30
-extern CColModel gColModel_9e0a60; // 0x9e0a60
-extern CColModel gColModel_9e0a90; // 0x9e0a90
-extern CColModel gColModel_9e0ac0; // 0x9e0ac0
-extern CColModel gColModel_9e0af0; // 0x9e0af0
-extern CColModel gColModel_9e0b20; // 0x9e0b20
-extern CColModel gColModel_9e0b50; // 0x9e0b50 weapon models' col model (0x5ce640)
+extern CColModel gColModelPed1; // 0x9e0970 ped models' col model (0x5d1e20)
+extern CColModel gColModelPed2; // 0x9e09a0 used while aiming (Ped.cpp)
+extern CColModel gColModelDoor1; // 0x9e09d0 eight generic models, 0x30 apart (CModelInfo::Initialise 0x4d0a90 indexes them as one array)
+extern CColModel gColModelBumper1; // 0x9e0a00
+extern CColModel gColModelPanel1; // 0x9e0a30
+extern CColModel gColModelBonnet1; // 0x9e0a60
+extern CColModel gColModelBoot1; // 0x9e0a90
+extern CColModel gColModelWheel1; // 0x9e0ac0
+extern CColModel gColModelBodyPart1; // 0x9e0af0
+extern CColModel gColModelBodyPart2; // 0x9e0b20
+extern CColModel gColModelWeapon; // 0x9e0b50 weapon models' col model (0x5ce640)
 extern CColModel gColModel[4];     // 0xcb9338 per-vehicle col models (index at vehicle +0x48b)
 
 // Collision file loaders of the four COL versions (names from gta-reversed's CFileLoader::LoadCollisionModel / ...Ver2 / ...Ver3 / ...Ver4;

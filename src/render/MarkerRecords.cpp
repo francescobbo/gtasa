@@ -63,7 +63,7 @@ void PopCurrentTxd();
 extern float gTimeStep;
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);
 CVector* FindPlayerCoors_560f20(int player);
-extern char g_ce94eb;
+extern char gSnapShotActive;
 extern int gScreenH;
 extern float gTimeScale;
 extern char gStatNameBuf[356];
@@ -76,13 +76,13 @@ void Font_736d30(unsigned char a);
 extern int gNumTempVerts;
 extern int gNumTempIndices;
 void Func_551d80();
-void ShutdownMarkers3d_74eb10();
+void ShutdownMarkers3d();
 extern CAudioEngine AudioEngine;
-extern void* gShadowTextures_cdb2f0[12];
+extern void* gShadowTextures[12];
 extern float gMarkerPhase;
 void SetDir(const char* dir);
 void RequestModel_408b00(int id, int flags);
-void LoadAllRequestedModels_40fc00(bool onlyPriority);
+void LoadAllRequestedModels(bool onlyPriority);
 RpAtomic* SetAtomicColour_74d490(RpAtomic* atomic, void* data);
 extern int gNumActiveMarkers;
 extern char g_ce94e8;
@@ -99,8 +99,8 @@ void Func_762a80(float brightness);
 void Func_762ae0();
 extern int gMirrorFlags;
 extern int gMirrorsOn;
-extern char g_ce94ea;
-extern void* gFinishFlagTex_ce94f4;
+extern char gLiftCam;
+extern void* gFinishFlagTex;
 extern RwRaster* gMirrorRaster;
 extern RwRaster* gMirrorZRaster;
 void Func_74f530(CMatrix* m, float px, float py, float pz, float qx, float qy, float qz);
@@ -145,7 +145,7 @@ void Func_74e580();
 void FlushMarkerBuffer_74e5f0();
 void CreateMirrorRasters_74f480();
 void Func_74f530(CMatrix* m, float px, float py, float pz, float qx, float qy, float qz);
-void Func_74f780();
+void ShutdownSpecialFX();
 void Func_74f7e0(int weaponType);
 void Func_750390();
 void Func_750400();
@@ -163,7 +163,7 @@ RpAtomic* SetAtomicColour_74d490(RpAtomic* atomic, void* data);
 void RenderDiamonds_74f600();
 RpAtomic* Func_74ead0(RpAtomic* atomic, void* data);
 void Func_74eaf0(void* clump);
-void ShutdownMarkers3d_74eb10();
+void ShutdownMarkers3d();
 RpAtomic* GetAtomic_74e650(RpAtomic* atomic, void* data);
 void Render3dMarkers();
 void Func_74d500(float x, float y, float z, float size, int r, int g, int b, int a, float dx, float dy, float dz);
@@ -185,19 +185,19 @@ extern CRegisteredMotionBlurStreak gMotionBlurStreaks[4];
 extern CQueuedMarker gQueuedMarkers_ce9920[32];
 extern tUser3dMarker gUser3dMarkers[5];
 extern tDirectionArrow gDirectionArrows[5];
-extern void* gSkidTexture_ce6888;
+extern void* gSkidTexture;
 extern short gSkidIndices_ce67c8[96];
 extern float gMarkerPhase;
-extern char g_ce94eb;
+extern char gSnapShotActive;
 extern float gTimeScale;
 extern RwRaster* gMirrorRaster;
 extern RwRaster* gMirrorZRaster;
 extern int gMirrorFlags;
 extern int gMirrorsOn;
-extern CIm3DVertex gFrameQuad_ce9410[4];
-extern short gFrameQuadIdx_ce94a0[12];
-extern int g_ce94e0_752;
-extern int g_ce94dc_752;
+extern CIm3DVertex gStreakVertices[4];
+extern short gStreakIndexList[12];
+extern int gNumBrightLights;
+extern int gNumShinyTexts;
 extern float gArrowV_94d3dc[6];
 extern float gArrowU_94d3f4[6];
 extern short gArrowIdx_94d40c[12];
@@ -221,19 +221,19 @@ extern C3dMarker gMarkerArray[32];
 
 // Ownership inferred from monotone .bss order between surrounding globals.
 int gNumActiveMarkers; // 0xce94bc
-int g_ce94dc_752; // 0xce94dc
-int g_ce94e0_752; // 0xce94e0
+int gNumShinyTexts; // 0xce94dc name: Android CShinyTexts::NumShinyTexts
+int gNumBrightLights; // 0xce94e0 name: Android CBrightLights::NumBrightLights
 float gMarkerPhase; // 0xce94e4 (gMarkerPhase)
-char g_ce94e9; // 0xce94e9
-char g_ce94eb; // 0xce94eb
+char gVideoCam; // 0xce94e9 name: Android CSpecialFX::bVideoCam
+char gSnapShotActive; // 0xce94eb name: Android CSpecialFX::bSnapShotActive
 CCheckpoint gCheckPtArray[32]; // 0xcebf20
 void* gMarkerClumps[7]; // 0xce94c0
-unsigned int g_ce94f0; // 0xce94f0
+unsigned int gSnapShotFrames; // 0xce94f0 name: Android CSpecialFX::SnapShotFrames
 bool gMirrorsInit; // 0xce9505
 char g_ce94e8; // 0xce94e8
 int g_ce94b8_74e; // 0xce94b8
-char g_ce94ea; // 0xce94ea
-void* gFinishFlagTex_ce94f4; // 0xce94f4
+char gLiftCam; // 0xce94ea name: Android CSpecialFX::bLiftCam
+void* gFinishFlagTex; // 0xce94f4 name: Android gpFinishFlagTex
 float gMarkerAmbient_ced20c[4]; // 0xced20c
 float gMarkerDirectional_ced1fc[4]; // 0xced1fc
 
@@ -257,7 +257,7 @@ RpClump* MakeMarkerClump_751(const char* model) {
     int id;
     CBaseModelInfo* mi = GetModelInfoByName(model, &id);
     RequestModel_408b00(id, 2);
-    LoadAllRequestedModels_40fc00(false);
+    LoadAllRequestedModels(false);
     RpAtomic* atomic = (RpAtomic*)mi->CreateInstance();
     mi->AddRef();
     RpClump* clump = RpClumpCreate();
@@ -400,7 +400,7 @@ void UpdateMovingMarkers_74ee20() {
         }
     }
 }
-extern char g_ce94eb;                    // 0xce94eb
+extern char gSnapShotActive;                    // 0xce94eb
 extern int gScreenH;                     // 0xca3db4
 extern float gTimeScale;                 // 0xc0fd58
 extern char gStatNameBuf[356];                  // 0xbfe9b0
@@ -524,7 +524,7 @@ void Func_74f530(CMatrix* m, float px, float py, float pz, float qx, float qy, f
     m->at = (t = CrossProduct(m->up, m->right));
 }
 
-void ShutdownMarkers3d_74eb10();    // 0x74eb10
+void ShutdownMarkers3d();    // 0x74eb10
 // renders the active diamonds (the diamond_3 clump at 0xce94d4), bobbing by sin(phase) / 4
 // 0x74f600
 void RenderDiamonds_74f600() {
@@ -568,12 +568,13 @@ void Func_762b20();                           // 0x762b20 (directional light on)
 void SetAmbientColour(const float* rgba);     // 0x762c00
 void SetDirectionalColour(const float* rgba); // 0x762c20
 // markers, the finish flag texture and the mirror rasters released
+// name: Android CSpecialFX::Shutdown (C3dMarkers::Shutdown, finish flag, CMirrors::ShutDown)
 // 0x74f780
-void Func_74f780() {
-    ShutdownMarkers3d_74eb10();
-    if (gFinishFlagTex_ce94f4) {
-        RwTextureDestroy((RwTexture *)gFinishFlagTex_ce94f4);
-        gFinishFlagTex_ce94f4 = 0;
+void ShutdownSpecialFX() {
+    ShutdownMarkers3d();
+    if (gFinishFlagTex) {
+        RwTextureDestroy((RwTexture *)gFinishFlagTex);
+        gFinishFlagTex = 0;
     }
     if (gMirrorRaster) {
         RwRasterDestroy(gMirrorRaster);

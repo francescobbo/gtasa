@@ -307,8 +307,8 @@ void Func_42d290(CVehicle* v_) {
     v->m_autoPilot.field_25 = oa <= to->m_wAreaId && (to->m_wAreaId != oa || on <= to->m_wNodeId) ? 1 : (char)-1;
 }
 
-extern char g_bd6f3d;                             // 0xbd6f3d
-extern char g_9e0c00; // 0x9e0c00 frames until the initial burst of cars
+extern char gCutsceneRunning;                             // 0xbd6f3d
+extern char gCountDownToCarsAtStart; // 0x9e0c00 frames until the initial burst of cars
 extern float g_9e0bfc; // 0x9e0bfc a countdown in seconds
 extern float gTimeStep;                           // 0xc0fd50
 unsigned gPrevTimeInMs; // 0xc0fd6c
@@ -1542,11 +1542,11 @@ char Func_4317b0_41e(CEntity* v_, CVector* destination, int, int water) {
 
 // --- 0x431fb0 and what it calls (declarations by address; conventions from the call sites)
 extern unsigned char gPlayerIndex; // 0xc100bc
-extern float g_9141a4;                   // 0x9141a4
+extern float gCarDensityMultiplier;                   // 0x9141a4
 extern int g_9141a8; // 0x9141a8
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);     // 0x560ce0
-extern char gFlag_9141ac;                                      // 0x9141ac
-extern int g_c3099c;                                           // 0xc3099c
+extern char gAllowEmergencyServicesToBeCreated;                                      // 0x9141ac
+extern int gZonesCurrLevel;                                           // 0xc3099c
 extern unsigned g_9e0bf0; // 0x9e0bf0
 extern unsigned g_9e0bf4; // 0x9e0bf4
 int GangWarFightingGoingOn(); // 0x446950
@@ -1558,13 +1558,13 @@ CAutomobile* Draft_42d630(int modelIndex, CVector target); // 0x42d630
 
 // 0x431910
 void Func_431910() {
-    if (!gFlag_9141ac || GangWarFightingGoingOn())
+    if (!gAllowEmergencyServicesToBeCreated || GangWarFightingGoingOn())
         return;
 
     CPed* playerPed = (CPed*)FindPlayerPed(-1);
     CPlayerPedData* wantedPtr = playerPed->m_playerData;
     CWanted* wanted = wantedPtr ? wantedPtr->m_pWanted : 0;
-    if (wanted->m_WantedLevel > 3 || gCurrArea != 0 || g_c3099c == 0)
+    if (wanted->m_WantedLevel > 3 || gCurrArea != 0 || gZonesCurrLevel == 0)
         return;
     if (gCarCounts[6] + gCarCounts[5] + gCarCounts[3] + gCarCounts[2] + gCarCounts[1] + gCarCounts[0] > g_9141a8)
         return;
@@ -1701,8 +1701,8 @@ void Func_431b80(CVehicle* vehicle) {
     }
     v->m_autoPilot.m_ucCarMissionModeCounter = 0;
 }
-extern char g_bffc15; // 0xbffc15
-extern char g_bffc14; // 0xbffc14
+extern char gbLARiots_NoPoliceCars; // 0xbffc15
+extern char gbLARiots; // 0xbffc14
 extern char g_9e0c02; // 0x9e0c02
 CVector* FindPlayerCoors_560f20(int player);     // 0x560f20
 CVector* FindPlayerSpeed(int player);                 // 0x560d60

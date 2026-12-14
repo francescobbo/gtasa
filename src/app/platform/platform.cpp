@@ -13,23 +13,23 @@
 
 // Unit 0x637310-0x638000 (split from Entity/Ped/PlayerPedControl.cpp; start: medium objmap boundary): platform event
 // dispatcher used by WinMain (message ids 0x15..0x26 from WinMain's calls), its handlers and the settings block at 0xca3dac.
-int Func_54f000(int msg, void* arg);      // 0x54f000: game-side handler, 2 = not handled
+int AppEventHandler(int msg, void* arg);      // 0x54f000: game-side handler, 2 = not handled
 int SelectVideoDevice();                // 0x77a220
-void Func_779910();                     // 0x779910
+void psTerminate();                     // 0x779910
 int Func_77b340();                      // 0x77b340
-RwMemoryFunctions* Func_779510();       // 0x779510
-int Func_779520();                      // 0x779520: returns 1
-void Func_779530();                     // 0x779530
-int Func_637b20(HWND hWnd);             // 0x637b20 (below)
+RwMemoryFunctions* psGetMemoryFunctions();       // 0x779510
+int psInstallFileSystem();                      // 0x779520: returns 1
+void psNativeTextureSupport();                     // 0x779530
+int RsRwInitialize(HWND hWnd);             // 0x637b20 (below)
 
 // Block of globals at 0xca3dac (see SingleInstance.cpp); names from usage only.
 extern const char* gWindowTitle; // 0xca3dac
 extern int gScreenH;             // 0xca3db4 (height?)
-extern int gField_ca3db8;        // 0xca3db8 (frame rate? WinMain's timer is 1000 / this)
+extern int gMaxFPS;        // 0xca3db8 (frame rate? WinMain's timer is 1000 / this)
 extern int gQuitFlag;             // 0xca3dbc quit flag
-int gField_ca3dc4; // 0xca3dc4
-int gField_ca3dd0; // 0xca3dd0
-int gField_ca3ddc; // 0xca3ddc
+int gKeyboardInputDeviceType; // 0xca3dc4 name: Android RsInitialize RsGlobal.keyboard.inputDeviceType (= rsKEYBOARD 0)
+int gMouseInputDeviceType; // 0xca3dd0 name: Android RsInitialize RsGlobal.mouse.inputDeviceType (= rsMOUSE 1)
+int gPadInputDeviceType; // 0xca3ddc name: Android RsInitialize RsGlobal.pad.inputDeviceType (= rsPAD 2)
 int gVmsFlag = 1; // 0x946604 , cleared by the "-vms" command-line option
 
 typedef int (*InputHandler)(int event, void* param);
@@ -61,18 +61,19 @@ int SetInputHandler(int device, InputHandler h) {
     return 0;
 }
 
-int Func_637a10(int msg, void* arg);
+int RsEventHandler(int msg, void* arg);
 
 // Internal event-1 adapter; the native copy takes its argument in EAX.
 // 0x637360
 static int Func_637360(void* arg) {
-    Func_637a10(2, arg);
+    RsEventHandler(2, arg);
     return 1;
 }
 
 // Command-line option "-vms": clears 0x946604. Argument in eax (file-local convention).
+// name: Android skeleton rsPreInitCommandLine ("-vms")
 // 0x637380
-static int Func_637380(const char* arg) {
+static int rsPreInitCommandLine(const char* arg) {
     if (strcmp(arg, "-vms") == 0) {
         gVmsFlag = 0;
         return 1;
@@ -95,8 +96,9 @@ int SendKeyboardEvent_6373e0(int msg, void* arg) {
     return 2;
 }
 
+// name: Android skeleton RsPadEventHandler
 // 0x637400
-int SendKeyboardEvent_637400(int msg, void* arg) {
+int RsPadEventHandler(int msg, void* arg) {
     if (gPadHandlerSet)
         return gPadHandler(msg, arg);
     return 2;
@@ -109,37 +111,39 @@ char* Func_637430(const char* path) {
     return CopyPathWithBackslashes_779460(path);
 }
 
+// name: Android skeleton RsRwTerminate
 // 0x637440
-void Func_637440() {
+void RsRwTerminate() {
     RwEngineStop();
     RwEngineClose();
     RwEngineTerm();
 }
 
 // Defaults of the settings block: title, 640x480, 30, flags.
+// name: Android skeleton RsInitialize ("GTA: San Andreas")
 // 0x637460
-int Func_637460() {
+int RsInitialize() {
     gWindowTitle = "GTA: San Andreas";
     gScreenW = 640;
     gScreenH = 480;
-    gField_ca3db8 = 30;
+    gMaxFPS = 30;
     gQuitFlag = 0;
-    gField_ca3dc4 = 0;
+    gKeyboardInputDeviceType = 0;
     gKeyboardHandler = 0;
     gKeyboardHandlerSet = 0;
-    gField_ca3dd0 = 1;
+    gMouseInputDeviceType = 1;
     gMouseHandler = 0;
     gMouseHandlerSet = 0;
-    gField_ca3ddc = 2;
+    gPadInputDeviceType = 2;
     gPadHandler = 0;
     gPadHandlerSet = 0;
     return Func_77b340();
 }
 
-float gVec_9465d0[3] = {1.0f}; // 0x9465d0 (see below)
-float gVec_9465dc[3] = {0.0f, 1.0f}; // 0x9465dc (see below)
+float gXaxis[3] = {1.0f}; // 0x9465d0 (see below) name: Android skeleton.cpp static Xaxis
+float gYaxis[3] = {0.0f, 1.0f}; // 0x9465dc (see below) name: Android skeleton.cpp static Yaxis
 char Func_779500();                            // 0x779500
-float gVec_9465e8[3] = {0.0f, 0.0f, 1.0f}; // 0x9465e8
+float gZaxis[3] = {0.0f, 0.0f, 1.0f}; // 0x9465e8 name: Android skeleton.cpp static Zaxis
 
 // 0x6374d0
 // Draft: string calls go through DAT_00d23664 slots, assumed to be strcpy/strlen/strcat/sprintf (unverified).
@@ -179,7 +183,7 @@ void Func_6377a0(RwCamera* obj, float* param_1, float* outVec, float* outFloat) 
     outVec[0] = ltm->pos.x;
     outVec[1] = ltm->pos.y;
     outVec[2] = ltm->pos.z;
-    float fVar1 = ltm->at.z * gVec_9465dc[2] + ltm->at.y * gVec_9465dc[1] + ltm->at.x * gVec_9465dc[0];
+    float fVar1 = ltm->at.z * gYaxis[2] + ltm->at.y * gYaxis[1] + ltm->at.x * gYaxis[0];
     float local_8 = 1.0f;
     if (fVar1 <= 1.0f) {
         local_8 = fVar1;
@@ -189,11 +193,11 @@ void Func_6377a0(RwCamera* obj, float* param_1, float* outVec, float* outFloat) 
     float local_c = acos(local_8); // 0x854db0 = __CIacos (tools/exe/build.py)
     *param_1 = (float)90.0 - (local_c * (float)180.0) / (float)3.1415927410125732;
     float v[3];
-    v[0] = ltm->at.x - local_8 * gVec_9465dc[0];
-    v[1] = ltm->at.y - gVec_9465dc[1] * local_8;
-    v[2] = ltm->at.z - local_8 * gVec_9465dc[2];
+    v[0] = ltm->at.x - local_8 * gYaxis[0];
+    v[1] = ltm->at.y - gYaxis[1] * local_8;
+    v[2] = ltm->at.z - local_8 * gYaxis[2];
     RwV3dNormalize((RwV3d *)v, (const RwV3d *)v);
-    float d2 = gVec_9465e8[1] * v[1] + gVec_9465e8[0] * v[0] + gVec_9465e8[2] * v[2];
+    float d2 = gZaxis[1] * v[1] + gZaxis[0] * v[0] + gZaxis[2] * v[2];
     float c2 = 1.0f;
     if (d2 <= 1.0f) {
         c2 = d2;
@@ -203,7 +207,7 @@ void Func_6377a0(RwCamera* obj, float* param_1, float* outVec, float* outFloat) 
     double t = acos(c2);
     fVar1 = ((float)t * (float)180.0) / (float)3.1415927410125732;
     *outFloat = fVar1;
-    float dot = gVec_9465d0[2] * v[2] + gVec_9465d0[0] * v[0] + gVec_9465d0[1] * v[1];
+    float dot = gXaxis[2] * v[2] + gXaxis[0] * v[0] + gXaxis[1] * v[1];
     if ((float)0.0 <= dot)
         return;
     *outFloat = -fVar1;
@@ -212,24 +216,25 @@ void Func_6377a0(RwCamera* obj, float* param_1, float* outVec, float* outFloat) 
 // Dispatcher: the game-side handler first; what it leaves (2) is handled here. 0x1e also sets the
 // quit flag.
 // 0x637a10
-int Func_637a10(int msg, void* arg) {
-    int r = Func_54f000(msg, arg);
+int RsEventHandler(int msg, void* arg) {
+    int r = AppEventHandler(msg, arg);
     if (msg == 0x1e)
         gQuitFlag = 1;
     if (r != 2)
         return r;
     switch (msg) {
-        case 0x17: return SelectVideoDevice() != 0;
-        case 0x01: return Func_637360(arg);
+        case 0x17: r = SelectVideoDevice() != 0; break;
+        case 0x01: r = Func_637360(arg); break;
         case 0x03:
-        case 0x0a: return 1;
-        case 0x25: return Func_637380((const char*)arg) != 0;
-        case 0x16: Func_637440(); return 1;
-        case 0x15: return Func_637b20((HWND)arg) != 0;
-        case 0x19: Func_779910(); return 1;
-        case 0x18: return Func_637460() != 0;
+        case 0x0a: r = 1; break;
+        case 0x25: r = rsPreInitCommandLine((const char*)arg) != 0; break;
+        case 0x16: RsRwTerminate(); r = 1; break;
+        case 0x15: r = RsRwInitialize((HWND)arg) != 0; break;
+        case 0x19: psTerminate(); r = 1; break;
+        case 0x18: r = RsInitialize() != 0; break;
+        default: r = 2; break;
     }
-    return 2;
+    return r;
 }
 
 // Engine start-up for the window (event 0x15): 0x8279b0 with 0x779510() and 0x400000, then events 3,
@@ -242,27 +247,28 @@ CPointListOwner* CPointListOwner::Func_637fd0() {
 
 // 0x77a220), 0x8276b0; on failure undoes with 0x827740 / 0x827970 (RwEngineInit / Open / Start, Close / Term:
 // the RW 3.6 library functions at those addresses, see include/rw_api.h).
+// name: Android skeleton RsRwInitialize
 // 0x637b20
-int Func_637b20(HWND hWnd) {
-    if (!RwEngineInit(Func_779510(), 0, 0x400000))
+int RsRwInitialize(HWND hWnd) {
+    if (!RwEngineInit(psGetMemoryFunctions(), 0, 0x400000))
         return 0;
-    Func_54f000(3, 0);
-    Func_779520();
-    int r = Func_54f000(9, 0);
+    AppEventHandler(3, 0);
+    psInstallFileSystem();
+    int r = AppEventHandler(9, 0);
     if (r != 2 && !r)
         return 0;
-    r = Func_54f000(4, 0);
+    r = AppEventHandler(4, 0);
     if (r != 2 && !r)
         return 0;
     RwEngineOpenParams param;
     param.displayID = hWnd;
     if (RwEngineOpen(&param)) {
-        r = Func_54f000(0x17, hWnd);
+        r = AppEventHandler(0x17, hWnd);
         if (r == 2)
             r = SelectVideoDevice() != 0;
         if (r && RwEngineStart()) {
-            Func_54f000(0xa, 0);
-            Func_779530();
+            AppEventHandler(0xa, 0);
+            psNativeTextureSupport();
             RwTextureSetMipmapping(1);
             RwTextureSetAutoMipmapping(1);
             return 1;
@@ -300,8 +306,8 @@ CPtrListDouble gList; // 0xca3e04 (Entity/Ped/PedSlots.cpp: the entities near th
 int gGlobalDraft_946600 = -1; // 0x946600
 int g_ca3dec; // 0xca3dec
 CViewPreset* gViewPresets; // 0xca3de8
-extern float gVec_9465d0[3];                                                         // 0x9465d0 (rotation axis)
-extern float gVec_9465dc[3];                                                         // 0x9465dc (rotation axis)
+extern float gXaxis[3];                                                         // 0x9465d0 (rotation axis)
+extern float gYaxis[3];                                                         // 0x9465dc (rotation axis)
 
 
 // 0x637600
@@ -317,8 +323,8 @@ unsigned int GlobalBulkCall_637600(RwCamera* param_1, int param_2) {
         node = node->next;
 
     RwFrameSetIdentity(frame);
-    RwFrameRotate(frame, (const RwV3d *)gVec_9465d0, -node->values[3], (RwOpCombineType)0);
-    RwFrameRotate(frame, (const RwV3d *)gVec_9465dc, node->values[4], (RwOpCombineType)2);
+    RwFrameRotate(frame, (const RwV3d *)gXaxis, -node->values[3], (RwOpCombineType)0);
+    RwFrameRotate(frame, (const RwV3d *)gYaxis, node->values[4], (RwOpCombineType)2);
     RwFrameTranslate(frame, (const RwV3d *)node->values, (RwOpCombineType)2);
     RwFrameUpdateObjects(frame);
     RwCameraSetNearClipPlane(param_1, node->values[5]);

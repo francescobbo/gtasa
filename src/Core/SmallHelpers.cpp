@@ -5,7 +5,7 @@
 // the creating-damaged flag, a model flag test). Their own objects are not known; grouped by address run.
 void SetupAtomicPipeline(RpAtomic* atomic, int a);              // 0x5f2cd0
 void SetupClumpAtomicPipelines_5f2dc0(RpClump* clump, int pipeline); // 0x5f2dc0
-extern float gTimeStep_c0fd4c;                                  // 0xc0fd4c
+extern float gTimeStepNonClipped;                                  // 0xc0fd4c
 extern char gCreatingDamaged;                                   // 0xb12810
 
 // 0x5420d0
@@ -15,7 +15,7 @@ void Func_5420d0(RpAtomic* a0, int a1) { SetupAtomicPipeline(a0, a1); } // both 
 void Func_5420e0(RpClump* clump, int pipeline) { SetupClumpAtomicPipelines_5f2dc0(clump, pipeline); }
 
 // 0x5421e0
-float Func_5421e0() { return gTimeStep_c0fd4c / 50.0; }
+float Func_5421e0() { return gTimeStepNonClipped / 50.0; }
 
 // 0x542390
 void Func_542390(char a0) { gCreatingDamaged = a0; }

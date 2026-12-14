@@ -13,7 +13,7 @@
 #include "QuadTreeNode.h"
 
 void RequestModel_408b00(int id, int flags);         // 0x408b00
-void RemoveModel_408cd0(int id);                     // 0x408cd0
+void StreamingRemoveModel(int id);                     // 0x408cd0
 
 // 0x4044d0
 bool IsModelLoaded_4044d0(int id) { return gStreamingInfo[id].loadState == 1; }
@@ -26,7 +26,7 @@ int GetModelFlags_4044f0(int id) { return gStreamingInfo[id].flags; }
 void RequestIpl_404510(int i, int flags) { RequestModel_408b00(i + 0x62a7, flags); }
 
 // 0x404530
-void RemoveIpl_404530(int i) { RemoveModel_408cd0(i + 0x62a7); }
+void RemoveIpl_404530(int i) { StreamingRemoveModel(i + 0x62a7); }
 
 // 0x404550
 int GetIplFlags_404550(int i) { return gStreamingInfo[i + 0x62a7].flags; }

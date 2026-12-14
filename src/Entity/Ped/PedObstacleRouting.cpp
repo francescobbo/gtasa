@@ -1311,7 +1311,7 @@ void Func_60fad0(CEntity* ped, CEntity* e, CColSphere* out) {
             best = d2;
     }
     float r = sqrtf(best);
-    out->Set_41aa80(r * 1.1f, c, 0, 0, (unsigned char)0xff);
+    out->Set(r * 1.1f, c, 0, 0, (unsigned char)0xff);
 }
 
 // Planes through the outline's centre and each corner, used to classify directions.

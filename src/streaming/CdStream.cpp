@@ -12,9 +12,9 @@ char g_fileNames[32][64]; // 0x95bc90 , cleared per slot on close (name inferred
 
 // Streaming state set up by 0x406c40 (names from usage).
 DWORD g_fileFlags; // 0x95bbd8 CreateFile flags, FILE_FLAG_OVERLAPPED (| NO_BUFFERING)
-int gField_95bbdc; // 0x95bbdc
+int gCdStreamThreaded; // 0x95bbdc name from behaviour: set after the first test read; reads go to the reader thread when set
 int gOverlappedReadsOk; // 0x95bbe0 overlapped reads work
-CStreamChannel* gp_95bbf4; // 0x95bbf4
+CStreamChannel* gCdStreamReadInfo; // 0x95bbf4 name: Android eecdstream static gpReadInfo (one per channel)
 int* gCdStreamQueue; // 0x95bbe4 ring of queued channel numbers
 int gCdStreamQueueRead; // 0x95bbe8 ring read index
 int gCdStreamQueueWrite; // 0x95bbec ring write index
@@ -24,7 +24,7 @@ DWORD gCdStreamThreadId; // 0x95bbf8 reader thread id
 HANDLE gCdStreamThread; // 0x95bc00 reader thread
 unsigned g_95c490; // 0x95c490 end of the last request (pos + count)
 int gCdStreamChannelCount; // 0x95bc04 channel count
-int gField_95bc88; // 0x95bc88
+int gCdNumOpenFiles; // 0x95bc88 name from behaviour: SyncAllChannels closes file slots below it; only ever set to 0
 
 void* RwMallocAlign(unsigned int size, unsigned int align, unsigned int hint); // 0x778710 (rw_api.h: RwUInt32)
 void RwFreeAlign(void* p);                            // 0x778740
@@ -37,20 +37,20 @@ DWORD GetFileSizeSlot0() { return GetFileSize(g_fileHandles[0], NULL); }
 // channel status: 0xff busy, 0xfa queued, else the last read status (cleared), 0 when idle
 // 0x4063f0
 void CloseStreamChannels() {
-    if (gField_95bbdc) {
+    if (gCdStreamThreaded) {
         LocalFree(gCdStreamQueue);
         CloseHandle(gCdStreamSemaphore);
         CloseHandle(gCdStreamThread);
         for (int i = 0; i < gCdStreamChannelCount; ++i)
-            CloseHandle(gp_95bbf4[i].hSync);
+            CloseHandle(gCdStreamReadInfo[i].hSync);
     }
-    LocalFree(gp_95bbf4);
+    LocalFree(gCdStreamReadInfo);
 }
 
 // 0x406460
 unsigned CdStreamGetStatus(int ch) {
-    CStreamChannel* c = &gp_95bbf4[ch];
-    if (!gField_95bbdc) {
+    CStreamChannel* c = &gCdStreamReadInfo[ch];
+    if (!gCdStreamThreaded) {
         if (gOverlappedReadsOk)
             return WaitForSingleObjectEx(c->hFile, 0, TRUE) ? 0xff : 0;
         return 0;
@@ -74,8 +74,8 @@ unsigned CdStreamGetLastPosn_4064d0() { return g_95c490; }
 // waits for the channel's read; returns its status (0 ok, 0xfe error)
 // 0x4064e0
 unsigned CdStreamSync_4064e0(int ch) {
-    CStreamChannel* c = &gp_95bbf4[ch];
-    if (gField_95bbdc) {
+    CStreamChannel* c = &gCdStreamReadInfo[ch];
+    if (gCdStreamThreaded) {
         if (c->count) {
             c->waiting = 1;
             // The original waits INFINITE. Its check-then-flag races with the reader thread's
@@ -94,7 +94,7 @@ unsigned CdStreamSync_4064e0(int ch) {
     }
     if (gOverlappedReadsOk && c->hFile) {
         DWORD n;
-        return GetOverlappedResult(c->hFile, &gp_95bbf4[ch].ov, &n, TRUE) == 1 ? 0 : 0xfe;
+        return GetOverlappedResult(c->hFile, &gCdStreamReadInfo[ch].ov, &n, TRUE) == 1 ? 0 : 0xfe;
     }
     return 0;
 }
@@ -135,16 +135,16 @@ DWORD WINAPI CdStreamThread(LPVOID) {
     for (;;) {
         WaitForSingleObject(gCdStreamSemaphore, INFINITE);
         int ch = gCdStreamQueueRead == gCdStreamQueueWrite ? -1 : gCdStreamQueue[gCdStreamQueueRead];
-        CStreamChannel* c = &gp_95bbf4[ch];
+        CStreamChannel* c = &gCdStreamReadInfo[ch];
         c->busy = 1;
         if (c->status == 0) {
             if (gOverlappedReadsOk) {
-                gp_95bbf4[ch].ov.Offset = c->sector << 11;
-                if (ReadFile(c->hFile, c->buf, c->count << 11, NULL, &gp_95bbf4[ch].ov) == 1)
+                gCdStreamReadInfo[ch].ov.Offset = c->sector << 11;
+                if (ReadFile(c->hFile, c->buf, c->count << 11, NULL, &gCdStreamReadInfo[ch].ov) == 1)
                     c->status = 0;
                 else if (GetLastError() == ERROR_IO_PENDING) {
                     DWORD n;
-                    c->status = GetOverlappedResult(c->hFile, &gp_95bbf4[ch].ov, &n, TRUE) == 1 ? 0 : 0xfe;
+                    c->status = GetOverlappedResult(c->hFile, &gCdStreamReadInfo[ch].ov, &n, TRUE) == 1 ? 0 : 0xfe;
                 } else
                     c->status = 0xfe;
             } else {
@@ -167,8 +167,8 @@ DWORD WINAPI CdStreamThread(LPVOID) {
 // 0x406730
 void SyncAllChannels() {
     for (int i = 0; i < gCdStreamChannelCount; i++) {
-        CStreamChannel* c = &gp_95bbf4[i];
-        if (gField_95bbdc) {
+        CStreamChannel* c = &gCdStreamReadInfo[i];
+        if (gCdStreamThreaded) {
             if (c->count) {
                 c->waiting = 1;
                 while (WaitForSingleObject(c->hSync, 10) == WAIT_TIMEOUT) { // see CdStreamSync_4064e0
@@ -181,17 +181,17 @@ void SyncAllChannels() {
             c->busy = 0;
         } else if (gOverlappedReadsOk && c->hFile) {
             DWORD n;
-            GetOverlappedResult(c->hFile, &gp_95bbf4[i].ov, &n, TRUE);
+            GetOverlappedResult(c->hFile, &gCdStreamReadInfo[i].ov, &n, TRUE);
         }
     }
-    for (int i = 0; i < gField_95bc88; i++) {
+    for (int i = 0; i < gCdNumOpenFiles; i++) {
         SetLastError(0);
         if (g_fileHandles[i])
             CloseHandle(g_fileHandles[i]);
         g_fileHandles[i] = NULL;
         g_fileNames[i][0] = 0;
     }
-    gField_95bc88 = 0;
+    gCdNumOpenFiles = 0;
 }
 // Opens name (read, shared, OPEN_EXISTING, g_fileFlags | FILE_FLAG_RANDOM_ACCESS | READONLY) in
 // the first free slot, keeps a copy of the name; returns slot << 24 (the id CloseFileById takes),
@@ -229,8 +229,8 @@ bool CloseFileById(int id) {
 void StartReaderThread() {
     SetLastError(0);
     for (int i = 0; i < gCdStreamChannelCount; i++) {
-        gp_95bbf4[i].hSync = CreateSemaphoreA(NULL, 0, 2, NULL);
-        if (!gp_95bbf4[i].hSync) {
+        gCdStreamReadInfo[i].hSync = CreateSemaphoreA(NULL, 0, 2, NULL);
+        if (!gCdStreamReadInfo[i].hSync) {
             printf("%s: failed to create sync semaphore\n", "cdvd_stream");
             return;
         }
@@ -257,13 +257,13 @@ void StartReaderThread() {
 // channel: queued for a reader thread (0x95bbdc set), overlapped, or a plain blocking read.
 // 0x406af0
 int ReadSectors(int ch, void* buf, unsigned pos, int count) {
-    CStreamChannel* c = &gp_95bbf4[ch];
+    CStreamChannel* c = &gCdStreamReadInfo[ch];
     HANDLE h = g_fileHandles[pos >> 24];
     g_95c490 = pos + count;
     unsigned sector = pos & 0xffffff;
     c->hFile = h;
     SetLastError(0);
-    if (gField_95bbdc) {
+    if (gCdStreamThreaded) {
         if (c->count || c->busy)
             return 0;
         c->status = 0;
@@ -278,8 +278,8 @@ int ReadSectors(int ch, void* buf, unsigned pos, int count) {
         return 1;
     }
     if (gOverlappedReadsOk) {
-        gp_95bbf4[ch].ov.Offset = sector << 11;
-        if (ReadFile(h, buf, count << 11, NULL, &gp_95bbf4[ch].ov))
+        gCdStreamReadInfo[ch].ov.Offset = sector << 11;
+        if (ReadFile(h, buf, count << 11, NULL, &gCdStreamReadInfo[ch].ov))
             return 1;
         if (GetLastError() == ERROR_IO_PENDING)
             return 1;
@@ -306,16 +306,16 @@ void Func_406c40(int channels) {
         flags = FILE_FLAG_NO_BUFFERING;
     gOverlappedReadsOk = 1;
     g_fileFlags = flags | FILE_FLAG_OVERLAPPED;
-    gField_95bbdc = 0;
+    gCdStreamThreaded = 0;
     void* buf = RwMallocAlign(0x800, bytesPerSector, 0);
     SetLastError(0);
-    gField_95bc88 = 0;
+    gCdNumOpenFiles = 0;
     gCdStreamChannelCount = channels;
-    gp_95bbf4 = (CStreamChannel*)LocalAlloc(LMEM_ZEROINIT, channels * sizeof(CStreamChannel));
+    gCdStreamReadInfo = (CStreamChannel*)LocalAlloc(LMEM_ZEROINIT, channels * sizeof(CStreamChannel));
     OpenFileSlot("MODELS\\GTA3.IMG", 0);
     int r = ReadSectors(0, buf, 0, 1);
     SyncAllChannels();
-    gField_95bbdc = 1;
+    gCdStreamThreaded = 1;
     if (r != 1) {
         g_fileFlags &= ~FILE_FLAG_OVERLAPPED;
         gOverlappedReadsOk = 0;

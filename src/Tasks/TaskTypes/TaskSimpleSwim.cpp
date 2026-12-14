@@ -104,8 +104,8 @@ void CTaskSimpleSwim::Func_6b57f0(CPed* ped) {
         return;
     }
     CPad* pad = ped->GetPad();
-    float sx = (float)(int)pad->Func_550650();
-    float sy = (float)(int)pad->Func_550700();
+    float sx = (float)(int)pad->GetPedWalkLeftRight();
+    float sy = (float)(int)pad->GetPedWalkUpDown();
     float lx = sx * 0.0078125;
     float ly = sy * 0.0078125;
     float len = sqrtf(lx * lx + ly * ly); // 0x853d40
@@ -113,9 +113,9 @@ void CTaskSimpleSwim::Func_6b57f0(CPed* ped) {
     float pitch = ly;
     short& state = this->m_nSwimState;
     if (state < 2) {
-        if (pad->Func_5511a0()) {
+        if (pad->JumpJustDown()) {
             state = 5;
-        } else if (pad->Func_550c60(ped)) {
+        } else if (pad->WeaponJustDown(ped)) {
             state = 3;
             ped->m_playerData->m_fMoveBlendRatio = 0.0f;
         }
@@ -173,7 +173,7 @@ void CTaskSimpleSwim::Func_6b57f0(CPed* ped) {
             other = true;
             if (len >= 0.0f) {
                 float a = GetRadianAngleBetweenPoints_54cae0(0.0f, 0.0f, -turn, pitch);
-                a = LimitAngle(a - gCamera.field_150);
+                a = LimitAngle(a - gCamera.Orientation);
                 CVector dir;
                 dir.x = -sin(a); // 0x854480
                 dir.y = cos(a);  // 0x854350

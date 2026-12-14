@@ -1,4 +1,4 @@
-// Boundary: unproven: menu table helpers (gMenus_c36470, row and column setters) and the CVector2D division at 0x59f870, address run 0x59eca0-0x59f8b0
+// Boundary: unproven: menu table helpers (gScriptMenuPanels, row and column setters) and the CVector2D division at 0x59f870, address run 0x59eca0-0x59f8b0
 
 #include "Common.h"
 #include "Maths.h"
@@ -66,6 +66,7 @@
 #include "rw_api.h"
 #include "Stats.h"
 #include "Font.h"
+#include "GameLogic.h"
 extern int gSaveSlotState [8];
 extern char gGxtBuf [552];
 extern CMouseControllerState gMouseCur;
@@ -74,26 +75,26 @@ extern CHudColours gHudColours;
 extern CGammaControl gGammaControl;
 extern int gScreenW;
 extern unsigned gTime2;
-extern char g_c354bb;
-extern unsigned short gTimerFlash_c354bc [4];
-extern char g_c354d2_9b9;
-extern char g_c354d3;
-extern float gArr_c3550c [7];
-extern char g_c35528;
-extern unsigned char gB_c35529;
-extern char gField_c3552b;
-extern const char* gField_c35574;
-extern const char* g_c35588;
-extern short gW_c35594;
-extern char gField_c35596;
-extern short gW_c35598;
-extern char gArr_c355a8 [0x190];
-extern char gArr_c35738 [0x190];
-extern char gArr_c358c8 [0x190];
-extern char g_c35de8[7][0x80]; // 0xc35de8 (7 text slots of 0x80; slot 5 is also copied to 0xc35a68 + 5 * 0x80)
-extern char gArr_c36168 [0x190];
+extern char gHudDontDisplayAreaName;
+extern unsigned short gCounterFlashFrames [4];
+extern char gHudDontDisplayVehicleName;
+extern char gHudForceDisplayWithCounters;
+extern float gBigMessageInUse [7];
+extern char gHudDontDisplayRadar;
+extern unsigned char gWantsToDraw3dMarkers;
+extern char gHelpMessagePermanent;
+extern const char* gVehicleNameToPrint;
+extern const char* gHudVehicleName;
+extern short gHelpMessageStatMax;
+extern char gHelpMessageQuick;
+extern short gHelpMessageStatId;
+extern char gHelpMessageToPrint [0x190];
+extern char gLastHelpMessage [0x190];
+extern char gHelpMessage [0x190];
+extern char gBigMessage[7][0x80]; // 0xc35de8 (7 text slots of 0x80; slot 5 is also copied to 0xc35a68 + 5 * 0x80)
+extern char gHudMessage [0x190];
 extern const char* gHudZoneNameNext;
-extern unsigned char g_cb92d3;
+extern unsigned char gEnableMouseFlying;
 extern char gMsg[8]; // 0x9e3aa4
 
 // (the object at 0xc33938), then HUD colours and loading screens (0x59c7a0-; maybe another object).
@@ -104,12 +105,12 @@ extern bool g_counterSuspendEnabled;  // 0xc0fd38
 // ---- merged from the exe bring-up (build/exe/pending) ----
 extern CAudioEngine AudioEngine;          // 0x93c998
 extern MenuPage gMenuPages[44];
-extern unsigned char g_bffbe0;
+extern unsigned char gMissionPackGame;
 extern CText gText;                 // 0x949960
-extern float g_bfc05c;
+extern float gMouseAccelHorzntl;
 extern char gField_c33931;
 extern char g_cb92d2;
-extern float g_940130;
+extern float gLodDistScale;
 float Func_737a70(const char* s, bool a, bool b); // 0x737a70: string width
 extern CText gText;      // 0x949960
 #define gTime2 gTime2
@@ -118,14 +119,14 @@ extern unsigned char gPlayerIndex;
 extern float gTimeScale;                         // 0xc0fd58
 extern float gTimeStep;                          // 0xc0fd50
 extern float gTimeStepMin;                       // 0xc0fd48
-extern float gF_c0fd44;                          // 0xc0fd44
+extern float gGameFPS;                          // 0xc0fd44
 extern unsigned char gUserPause;
 extern unsigned char gCodePause;                 // 0xc0fd39
-extern unsigned gPrevTimeInMs_c0fd60;            // 0xc0fd60
-extern int g_c0fd64;                             // 0xc0fd64
-extern int g_c0fd68;                             // 0xc0fd68
-extern int g_c0fd5c;                             // 0xc0fd5c
-extern int g_c0fd70;                             // 0xc0fd70
+extern unsigned gPPPPrevTimeInMs;            // 0xc0fd60
+extern int gPPPrevTimeInMs;                             // 0xc0fd64
+extern int gPPrevTimeInMs;                             // 0xc0fd68
+extern int gPrevTimeInMsNonClipped;                             // 0xc0fd5c
+extern int gTimeInMsNonClipped;                             // 0xc0fd70
 extern __int64 (*g_pfnReadCounter)();            // 0xc0fd20
 extern __int64 gCounterStart;                    // 0xc0fd30
 int FileRead(FILE* f, void* buf, int size);      // 0x5488f0
@@ -133,49 +134,49 @@ bool FileSeek(FILE* f, int offset, int origin); // 0x548930
 void SetWorkDir(const char* dir);                // 0x548760
 void SetUserFilesWorkDir();                      // 0x548800
 extern unsigned char gPlayerIndex; // 0xc100bc
-extern unsigned char gB_c354ba;
-extern unsigned char gCounterOn_c354c4 [4];
+extern unsigned char gClockShownLastFrame;
+extern unsigned char gCounterOnLastFrame [4];
 extern unsigned gBreathBarDueTime; // 0xc3552c (last time the breath bar was due)
-extern int gD_c35530;
-extern int g_c35534;
-extern int g_c35538;
-extern int g_c3553c;
-extern int g_c35540;
-extern int gD_c35544;
-extern int gD_c35548;
-extern int gD_c3554c;
-extern int gD_c35550;
-extern int g_c35554;
-extern int g_c35558;
-extern int g_c3555c;
-extern int g_c35560;
-extern int g_c35564;
-extern int g_c35568;
-extern int g_c3556c;
-extern int g_c35570;
+extern int gHudDrawClock;
+extern int gWeaponState;
+extern int gWeaponFadeTimer;
+extern int gWeaponTimer;
+extern int gLastWeapon;
+extern int gWantedState;
+extern int gWantedFadeTimer;
+extern int gWantedTimer;
+extern int gLastWanted;
+extern int gDisplayScoreState;
+extern int gDisplayScoreFadeTimer;
+extern int gDisplayScoreTimer;
+extern int gLastDisplayScore;
+extern int gEnergyLostState;
+extern int gEnergyLostFadeTimer;
+extern int gEnergyLostTimer;
+extern int gLastTimeEnergyLost;
 extern int gVehNameState;
 extern int gVehNameFade;
 extern int gVehNameTime;
-extern const char* gVehNameLast_c35584;
+extern const char* gLastVehicleName;
 extern int gHelpState;             // 0xc3559c
 extern int gHelpFade;
 extern int gHelpTime;
-extern int g_c35a58;
-extern int g_c35a60;
-extern const char* g_c362f8_596;
-extern float g_9409e8;
+extern int gZoneState;
+extern int gZoneNameTimer;
+extern const char* gLastZoneName;
+extern float gHelpBoxWidth;
 extern float gHelpYOff;
-extern float g_c354c8;
-extern float gF_c354cc;
+extern float gOddJob2OffTimer;
+extern float gOddJob2XOffset;
 extern float gHelpLines;
-extern float g_c35590;
-extern short gW_c354b8;
-extern short gW_c354d0;
+extern float gHelpMessageStatValue;
+extern short gClockFlashFrames;
+extern short gOddJob2Timer;
 extern short gFlashItem;
-extern short g_c36304;
-extern int g_c35a60;              // 0xc35a60
-extern int g_c35a58;              // 0xc35a58
-extern float g_c35590;            // 0xc35590
+extern short gOddJob2On;
+extern int gZoneNameTimer;              // 0xc35a60
+extern int gZoneState;              // 0xc35a58
+extern float gHelpMessageStatValue;            // 0xc35590
 extern float gHelpLines;          // 0xc3558c
 extern int gHelpTime;             // 0xc355a4
 extern int gHelpFade;             // 0xc355a0
@@ -189,7 +190,7 @@ extern CSprite2d gFistSprite[6];                       // 0xc3630c
 extern int gScreenH;
 extern int gLoadingScreenIndex;
 extern bool gLoadingFading;
-extern bool gField_c3642e;
+extern bool gLoadingScreenFading;
 extern bool gField_c3642f;
 extern bool gField_c36432;
 extern unsigned char gLoadingAlpha;
@@ -200,7 +201,7 @@ void AddTxdRef(int slot);                              // 0x766060
 void PushCurrentTxd();                                 // 0x765cd0
 void SetCurrentTxd(int slot);                          // 0x766020
 void PopCurrentTxd();                                  // 0x765ce0
-DWORD Func_637260();                                   // 0x637260: time in ms
+DWORD RsTimer();                                   // 0x637260: time in ms
 extern bool gLoadingInited;
 extern float gLoadingLastTime;
 void SetDefaultRenderStates();                      // 0x7615a0: default render states
@@ -209,7 +210,7 @@ void DrawLoadingBar();                      // 0x59cc50: loading bar
 void ShowFrame(RwCamera* cam);             // 0x637290: show the frame
 extern int gLoadingScreenIndex;          // 0x940a04
 extern bool gLoadingFading;              // 0xc3642c
-extern bool gField_c3642e;               // 0xc3642e
+extern bool gLoadingScreenFading;               // 0xc3642e
 extern unsigned char gLoadingAlpha;      // 0xc36430
 static void RenderLoadingFrame() {
     if (!RwCameraBeginUpdate(gRwCamera))
@@ -222,15 +223,15 @@ static void RenderLoadingFrame() {
     RwCameraEndUpdate(gRwCamera);
     ShowFrame(gRwCamera);
 }
-extern float gTimeStep_c0fd4c;    // 0xc0fd4c: frame time / 20 ms
-extern char g_ce94eb;             // 0xce94eb
-void Func_57a6a0(float ticks);    // (Timer.cpp)
+extern float gTimeStepNonClipped;    // 0xc0fd4c: frame time / 20 ms
+extern char gSnapShotActive;             // 0xce94eb
+void UpdateTimerVariables(float ticks);    // (Timer.cpp)
 void StreamingEnableTimer();      // (Timer.cpp)
 extern int gScreenH;                      // 0xca3db4: screen height
 void StreamingDisableTimer();             // 0x57a8b0
 void MakeSpaceFor(unsigned size);         // 0x40f2e0: make streaming space
-void Func_407e80();                       // 0x407e80
-void Func_407e90();                       // 0x407e90
+void ImGonnaUseStreamingMemory();                       // 0x407e80
+void IHaveUsedStreamingMemory();                       // 0x407e90
 void Func_54c2f0(int a, bool flush);      // 0x54c2f0
 void PushCurrentTxd();                    // 0x765cd0
 void PopCurrentTxd();                     // 0x765ce0
@@ -244,7 +245,7 @@ extern tSpriteNameMask gFrontendSprites1_9408e0[13];
 // 0x940998 (FRONTEN_pc.TXD)
 extern tSpriteNameMask gFrontendSpritesPc_940998[2];
 // 0x940948 (FRONTEN2.TXD)
-extern tSpriteNameMask gFrontendSprites2_940948[8];
+extern tSpriteNameMask gFrontendSprites2[8];
 __forceinline static void LoadSprites_586ad0(const char* slotName, const char* file, tSpriteNameMask* names, int n, CSprite2d* sprites) {
     PushCurrentTxd();
     int slot = FindTxdSlot(slotName);
@@ -254,7 +255,7 @@ __forceinline static void LoadSprites_586ad0(const char* slotName, const char* f
     AddTxdRef(slot);
     SetCurrentTxd(slot);
     for (int i = 0; i < n; i++) {
-        sprites[i].Func_7569f0(names[i].name, names[i].mask);
+        sprites[i].SetTextureWithMask(names[i].name, names[i].mask);
         sprites[i].SetAddressing(3);
     }
     PopCurrentTxd();
@@ -269,16 +270,16 @@ __declspec(noinline) void Func_594c80(const char* a, int b);   // 0x594c80
 extern CAudioEngine AudioEngine;                 // 0x93c998
 void RemoveTxd(int slot);                              // 0x7664d0
 extern char gMenuBackgroundSet; // 0xc35454 background set in use (0 = frontend2)
-extern tSpriteNameMask gFrontendSprites3_940988[2];
+extern tSpriteNameMask gFrontendSprites3[2];
 void Func_54d6c0(); // 0x54d6c0
 void Func_54d6e0(); // 0x54d6e0
 extern float gMouseSensitivityMin_9409a8;
-static __forceinline bool PadJust_5874d0(CPad* p, short CPad::*now, short CPad::*old) { return p->*now && !(p->*old); }
+static __forceinline bool PadJust_5874d0(CPad* p, short CControllerState::*b) { return p->NewState.*b && !(p->OldState.*b); }
 extern CAudioEngine AudioEngine; // 0x93c998
 void RequestRadarSection(int x, int y);     // 0x5a1e20: request radar tile
 void RemoveRadarSection(int x, int y);     // 0x5a1e70: remove radar tile
 void LoadRequestedModels();         // 0x40f5b0
-void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
+void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
 void Func_764920(int a);       // 0x764920
 void Func_7646e0(int a);       // 0x7646e0
 extern int gLastCountedPage;
@@ -300,12 +301,12 @@ void Func_736e40(unsigned char a);                                              
 short GetNumberLines_738050(float x, float y, const char* s);                                 // 0x738050
 void GxtStrcpy(const char* src, char* dst);                                            // 0x735c40
 void InsertNumbers(const char* s, int n0, int n1, int n2, int n3, int n4, int n5, char* out); // 0x6cb9c0
-extern char gCdMessage_94998c [2660];
+extern char gCdMessage [2660];
 extern CAudioEngine AudioEngine;    // 0x93c998
-extern char g_c007a2;                     // 0xc007a2
+extern char gInvertControls;                     // 0xc007a2
 void ClearKeyboardStates();                                                           // 0x54fcc0: clear keyboard states
 void ClearMouseStates();                                                           // 0x5526e0: clear mouse states
-bool Func_779d00();                                                           // 0x779d00: exclusive video mode
+bool IsVideoModeExclusive();                                                           // 0x779d00: exclusive video mode
 void ReleaseMouseDevice();                                                           // 0x77ade0: release the mouse device
 HRESULT CreateMouseDevice(bool exclusive);                                    // 0x77ab60
 void Func_59d750(unsigned char i);                                            // 0x59d750
@@ -317,10 +318,9 @@ extern unsigned g_c35470;
 extern short g_c3546c;
 extern char g_c35468;
 extern char gCheated;                                                         // 0x9e0cb4
-#define PADD(p, o) (*(int*)((char*)(p) + (o)))
 void Func_779cc0(int mode);             // 0x779cc0
 void Func_5a2e50();                    // 0x5a2e50
-void Func_552b40();                    // 0x552b40
+void StopPadsShaking();                    // 0x552b40
 void Func_57a900(); // 0x57a900: pause the timer
 void Func_5a2c80();                                  // 0x5a2c80
 const CVector* FindMapPlayerPosition(int player);    // 0x560fe0
@@ -337,7 +337,12 @@ void Func_736e40(unsigned char enable);              // 0x736e40
 extern CPlaceName gPauseMapZone;                     // 0xc0fed8
 extern char gMapTilesVisible;
 extern unsigned gMapTilesStart;
-extern char g_abbe21[6]; // 0xabbe21: six flags (cleared by the loop in InitScripts)
+extern char gHideAllFrontEndMapBlips; // 0xabbe21
+extern char gRadarShowBlipOnAllLevels; // 0xabbe22
+extern char gRadarZoomValue; // 0xabbe23
+extern char gPlayerIsOffTheMap; // 0xabbe24
+extern char gRiotIntensity; // 0xabbe25
+extern char gPlayerHasMetDebbieHarry; // 0xabbe26
 extern short gRadarLegendSprites_5a3[175];           // 0xc36498
 extern unsigned short gRadarLegendCount_5a3;         // 0xc36838
 bool LoadSlot(int slot);                         // 0x5ecdb0: load slot
@@ -362,7 +367,7 @@ void RwFree(void* p);                                         // 0x778680
 extern char gGxtBuf2[552];               // 0xca7a20
 extern char gStatNameBuf[356];               // 0xbfe9b0
 extern char g_cb92d2;                 // 0xcb92d2
-extern float g_bfc05c;                // 0xbfc05c
+extern float gMouseAccelHorzntl;                // 0xbfc05c
 #define SW gScreenW
 #define SH gScreenH
 #define SCX(v, k) (SW != 640 ? (float)(SW * (k)) : (v))
@@ -370,7 +375,7 @@ extern float g_bfc05c;                // 0xbfc05c
 static const char* OnOff_58d120(char v) { return v ? "FEM_ON" : "FEM_OFF"; }
 void Func_736da0(float a);             // 0x736da0
 void Sprite2dInitPerFrame();           // 0x756aa0
-void Func_737110();                    // 0x737110
+void InitFontPerFrame();                    // 0x737110
 void SetDefaultRenderStates();                    // 0x7615a0
 extern unsigned char gPageBackgroundSprite;
 extern unsigned g_c35488;
@@ -381,7 +386,7 @@ extern int g_9409cc;
 extern int g_9409c8;
 extern char g_9409c6;
 int RsCameraBeginUpdate(RwCamera* cam);    // 0x6372a0
-void Func_7569a0();                    // 0x7569a0
+void SetRecipNearClip();                    // 0x7569a0
 void RenderFontBuffer();               // 0x737150: render the text buffer
 extern CUserTracks gUserTracks; // 0xbfaf34
 int FileWrite(FILE* f, const void* buf, int size); // 0x548910
@@ -417,7 +422,7 @@ static bool IsSliderAction_593ec0(unsigned char a) {
 int* Func_551ef0(int* key); // 0x551ef0: keyboard key pressed now
 void ApplyVideoMode();                     // 0x743af0: apply the video mode
 int FileGetSize(FILE* f); // 0x548980
-int Func_637a10(int event, void* param); // 0x637a10
+int RsEventHandler(int event, void* param); // 0x637a10
 extern unsigned gBindingPromptTime_c35490;
 extern bool gBindingPromptVisible_c3548d;
 extern unsigned gHelpTextFadeTime_c35494;
@@ -443,36 +448,36 @@ static int BindingActionForRow(int label, bool vehicle, bool pad) {
 }
 extern unsigned gBindingRepeatTime_c354a0;
 void RemoveTxdSlot(int slot);                    // 0x766310
-extern int g_c35a58;     // 0xc35a58
-extern char g_bd6f3d;                                                                             // 0xbd6f3d
+extern int gZoneState;     // 0xc35a58
+extern char gCutsceneRunning;                                                                             // 0xbd6f3d
 extern int gHelpState;                                                                            // 0xc3559c (permanent)
-extern float g_c35590;                                                                            // 0xc35590
+extern float gHelpMessageStatValue;                                                                            // 0xc35590
 void GxtStrncpy(char* dst, const char* src, unsigned short n);                                    // 0x6cb690 (copies at most n)
 void ExpandKeyTokens(char* s);                                                                    // 0x6cbc50
 bool GxtStrncmp(const char* a, const char* b, unsigned short n);                                  // 0x6cb700
 void AddToBrief(const char* text, int n1, int n2, int n3, int n4, int n5, int n6, const char* s); // 0x6cb890
 extern char g_c35a68_595[0x380]; // 0xc35a68 (parallel to 0xc35de8: 7 slots of 0x80)
-extern float g_c354c8;            // 0xc354c8
-extern short g_c36304;            // 0xc36304
+extern float gOddJob2OffTimer;            // 0xc354c8
+extern short gOddJob2On;            // 0xc36304
 extern short gFlashItem;                  // 0xc36300 (the HUD item flashing: 3 armour, 4 health)
 float GetStatModifier(int which); // 0x570260
 #define WSLOT_595(p) (&(p)->m_weapons[(p)->m_currentWeaponSlot])
 struct CWeaponInfo;
 extern char gStatNameBuf[356];                               // 0xbfe9b0
-extern char g_d16229;                   // 0xd16229
-extern char g_bd6f3e;                   // 0xbd6f3e
-extern char g_abb8eb;                   // 0xabb8eb
+extern char gTakePhoto;                   // 0xd16229
+extern char gCutsceneProcessing;                   // 0xbd6f3e
+extern char gDrawSubtitlesBeforeFade;                   // 0xabb8eb
 void Func_596e00();                     // 0x596e00
 void Func_5985a0(int a);                // 0x5985a0
 void Func_598790();                     // 0x598790
 void Func_5998d0();                     // 0x5998d0
 void Func_5992a0(int a);                // 0x5992a0
 extern const char* gDisplayedName;
-extern int g_c35a58;                    // 0xc35a58: state 0 off, 1 hold, 2 fade in, 3 fade out, 4 fade to next
+extern int gZoneState;                    // 0xc35a58: state 0 off, 1 hold, 2 fade in, 3 fade out, 4 fade to next
 extern int gNameFade; // 0xc35a5c fade (0..1000)
-extern int g_c35a60;                    // 0xc35a60: time shown (ms)
-extern char g_abbe20;
-extern int g_9e22a4;                    // 0x9e22a4
+extern int gZoneNameTimer;                    // 0xc35a60: time shown (ms)
+extern char gDisplayHud;
+extern int gEntryExitState;                    // 0x9e22a4
 extern int gVehNameState;               // 0xc35578
 extern int gScreenH;                    // 0xca3db4
 unsigned Func_41cbe0();        // 0x41cbe0: frame time (ms)
@@ -496,24 +501,23 @@ extern int gHelpState;                     // 0xc3559c: 0 off, 1 shown, 2 fade i
 extern int gHelpTime;                      // 0xc355a4 (ms shown)
 extern int gHelpFade;                      // 0xc355a0 (0..600)
 extern float gHelpLines;                   // 0xc3558c (lines + 3: seconds to show)
-extern float g_c35590;                     // 0xc35590
-extern float g_9409e8;                     // 0x9409e8 (box width, 200 by default)
+extern float gHelpMessageStatValue;                     // 0xc35590
+extern float gHelpBoxWidth;                     // 0x9409e8 (box width, 200 by default)
 extern float gHelpYOff;                    // 0x9409ec
 extern float gTimeStep;                    // 0xc0fd50
-extern char g_bd6f3d;                      // 0xbd6f3d
+extern char gCutsceneRunning;                      // 0xbd6f3d
 extern char gStatNameBuf[356];                    // 0xbfe9b0
 void Func_736da0(float a);                 // 0x736da0
 float Func_56f540(unsigned short stat);   // 0x56f540
-int CGameLogic_IsCoopGameGoingOn();              // 0x444000
-extern char g_bd6f3d;           // 0xbd6f3d
+extern char gCutsceneRunning;           // 0xbd6f3d
 extern char gSubtitleDrawnInCutscene; // 0xc36324 (the subtitle was drawn in a cutscene)
-extern char g_abbe37;           // 0xabbe37 (script-set subtitle position)
+extern char gUseMessageFormatting;           // 0xabbe37 (script-set subtitle position)
 extern char g_c36302; // 0xc36302 (a wider HUD element shown)
 extern float g_c354f0_598; // 0xc354f0 (slide position)
 extern float g_c354d4_598; // 0xc354d4 (alpha)
 extern float g_c354dc_599; // 0xc354dc (text alpha)
 extern float gTimeStep;    // 0xc0fd50
-extern char g_abb8f6;                  // 0xabb8f6 (which pass draws the style 3 text)
+extern char gDrawOddJobTitleBeforeFade;                  // 0xabb8f6 (which pass draws the style 3 text)
 static __forceinline void BigMsgFont_599(float sx, float sy, float wrap, unsigned char style, unsigned char colour) {
     Font_736e90(0, 0);
     FontSetBackground(0);
@@ -535,9 +539,9 @@ extern float gNearClip;                                                         
 extern char gStarsShown_c36338;
 extern unsigned char gChaosColour_c36354[3]; // 0xc36354 (rgb)
 struct CTask;
-extern float g_bfc054;                                 // 0xbfc054 (the scope centre, screen fraction)
-extern float g_bfc050;                                 // 0xbfc050
-extern int g_abbe14; // 0xabbe14 (crosshair forced: 2 the textured one)
+extern float g3rdPersonCHairMultX;                                 // 0xbfc054 (the scope centre, screen fraction)
+extern float g3rdPersonCHairMultY;                                 // 0xbfc050
+extern int gDrawCrossHair; // 0xabbe14 (crosshair forced: 2 the textured one)
 extern float gNearClip;                                // 0xccef2c (sprite near z)
 #define Set_59a(rc, l, t, r, b) (rc.left = (l), rc.top = (t), rc.right = (r), rc.bottom = (b))
 #define CAMMODE_59A (gCamera.m_cams[gCamera.m_nActiveCam].m_nMode)
@@ -548,18 +552,18 @@ static inline int Weapon_59a(CPlayerPed* p) {
 #define WEAPON_59A(p) Weapon_59a(p)
 extern unsigned char gClockMinutes; // 0xbfd4c6
 extern unsigned char gClockHours;   // 0xbfd4c7
-extern int g_c35534;                                           // 0xc35534 weapon
-extern int g_c35538;                                           // 0xc35538
-extern int g_c3553c;                                           // 0xc3553c
-extern int g_c35540;                                           // 0xc35540 (the weapon type shown)
-extern int g_c35554;                                           // 0xc35554 money
-extern int g_c35558;                                           // 0xc35558
-extern int g_c3555c;                                           // 0xc3555c
-extern int g_c35560;                                           // 0xc35560 (the money shown)
-extern int g_c35564;                                           // 0xc35564 health/armour/breath
-extern int g_c35568;                                           // 0xc35568
-extern int g_c3556c;                                           // 0xc3556c
-extern int g_c35570;                                           // 0xc35570 (the value shown)
+extern int gWeaponState;                                           // 0xc35534 weapon
+extern int gWeaponFadeTimer;                                           // 0xc35538
+extern int gWeaponTimer;                                           // 0xc3553c
+extern int gLastWeapon;                                           // 0xc35540 (the weapon type shown)
+extern int gDisplayScoreState;                                           // 0xc35554 money
+extern int gDisplayScoreFadeTimer;                                           // 0xc35558
+extern int gDisplayScoreTimer;                                           // 0xc3555c
+extern int gLastDisplayScore;                                           // 0xc35560 (the money shown)
+extern int gEnergyLostState;                                           // 0xc35564 health/armour/breath
+extern int gEnergyLostFadeTimer;                                           // 0xc35568
+extern int gEnergyLostTimer;                                           // 0xc3556c
+extern int gLastTimeEnergyLost;                                           // 0xc35570 (the value shown)
 void Func_595410(int player, int x, int y);              // 0x595410
 void Func_5951d0(int player, int x, int y);              // 0x5951d0
 void Func_5952f0(int player, int x, int y);              // 0x5952f0
@@ -608,7 +612,7 @@ void Func_595580(CPed* ped, int x, int y, float alpha); // 0x595580
         alpha = 255.0f;
 extern char g_c36302;         // 0xc36302
 extern char g_c36339_59c;
-char g_c3647b; // 0xc3647b
+char gNumMenusInUse; // 0xc3647b name: Android CMenuSystem::num_menus_in_use
 void Func_59a7f0();           // 0x59a7f0
 void Func_59b2f0();           // 0x59b2f0
 void Func_59a0f0();           // 0x59a0f0
@@ -626,14 +630,14 @@ extern "C" void __movsb(unsigned char*, const unsigned char*, size_t);
 extern char gLoadingTitle_c363d8 [0x50];
 extern char gLoadingText_c36388 [0x50];
 extern bool gLoadingInited; // 0xc36428
-extern char g_c36429;
-extern char g_c3642a;
-extern float g_c36438;
-extern float g_c3643c;
+extern char gLoadingScreenWantToPause;
+extern char gLoadingScreenPaused;
+extern float gLoadingScreenClockTimeOnPause;
+extern float gLoadingScreenPauseTime;
 extern char g_c3642d_59c;
 extern float gLoadingProgress;
 extern float gLoadingBarTime_c36448;
-extern float g_c3643c;                     // 0xc3643c
+extern float gLoadingScreenPauseTime;                     // 0xc3643c
 extern char g_c36378 [16];
 void RemoveTxdSlot(int slot);          // 0x766310
 extern int gLoadingCount_940a08; // 0x940a08 loading steps so far (0x8c in all)
@@ -641,8 +645,8 @@ extern int gLoadingFirst_940a0c;
 extern float gLoadingProgress;   // 0xc36440: percent
 extern float gLoadingLastTime;   // 0xc3644c: seconds
 DWORD GetTimeMsPrecise();        // 0x779260
-extern CMenuPanel* gMenus_c36470 [2];
-char gMenuUsed_c36478[2]; // 0xc36478
+extern CMenuPanel* gScriptMenuPanels [2];
+char gMenuInUse[2]; // 0xc36478 name: Android CMenuSystem::MenuInUse
 void Func_59ea50_59f(unsigned char menu, char a, char b, char c, char d, char e, char f, char g, char h, char i,
                      char j, char k, char l); // 0x59ea50 (rows enabled)
 void Func_59f170_59f(unsigned char menu);     // 0x59f170
@@ -653,8 +657,8 @@ extern float g_9409fc;
 extern float g_940a1c;
 extern char gStatNameBuf[356]; // 0xbfe9b0 scratch string buffer
 void FontRender();     // 0x737b80 (jumps to 0x737150, RenderFontBuffer)
-void Func_77aa40();     // 0x77aa40
-void Func_552d70();     // 0x552d70
+void ProcessWindowMessages();     // 0x77aa40
+void UpdatePads();     // 0x552d70
 extern int gQuitFlag; // 0xca3dbc (0: no CD)
 int GxtStrlen(const char* s); // 0x6cb670
 unsigned Func_41cbe0(); // 0x41cbe0
@@ -667,7 +671,7 @@ void Func_59e7c0(unsigned char menu, char active); // 0x59e7c0
 static inline void FixSelection_59e(unsigned char menu) {
     CMenuPanel* m;
     for (;;) {
-        m = gMenus_c36470[menu];
+        m = gScriptMenuPanels[menu];
         int r = m->m_nSelectedRow;
         if (m->m_abRowSelectable[r] && m->m_aaacRowTitles[0][r][0] || r >= (unsigned char)m->m_nNumRows)
             break;
@@ -676,35 +680,35 @@ static inline void FixSelection_59e(unsigned char menu) {
     if (m->m_nSelectedRow >= (unsigned char)m->m_nNumRows) {
         m->m_nSelectedRow = 0;
         for (;;) {
-            m = gMenus_c36470[menu];
+            m = gScriptMenuPanels[menu];
             int r = m->m_nSelectedRow;
             if (m->m_abRowSelectable[r] && m->m_aaacRowTitles[0][r][0] || r >= (unsigned char)m->m_nNumRows)
                 break;
             m->m_nSelectedRow++;
         }
     }
-    m = gMenus_c36470[menu];
+    m = gScriptMenuPanels[menu];
     if (m->m_nSelectedRow >= (unsigned char)m->m_nNumRows)
         m->m_nSelectedRow = 0;
 }
 static __forceinline void FixSelectionInl_59e(unsigned char menu) {
     CMenuPanel* m;
     for (;;) {
-        m = gMenus_c36470[menu];
+        m = gScriptMenuPanels[menu];
         if (m->m_abRowSelectable[m->m_nSelectedRow] && m->m_aaacRowTitles[0][m->m_nSelectedRow][0] || m->m_nSelectedRow >= (unsigned char)m->m_nNumRows)
             break;
-        gMenus_c36470[menu]->m_nSelectedRow++;
+        gScriptMenuPanels[menu]->m_nSelectedRow++;
     }
     if (m->m_nSelectedRow >= (unsigned char)m->m_nNumRows) {
         m->m_nSelectedRow = 0;
         for (;;) {
-            m = gMenus_c36470[menu];
+            m = gScriptMenuPanels[menu];
             if (m->m_abRowSelectable[m->m_nSelectedRow] && m->m_aaacRowTitles[0][m->m_nSelectedRow][0] || m->m_nSelectedRow >= (unsigned char)m->m_nNumRows)
                 break;
-            gMenus_c36470[menu]->m_nSelectedRow++;
+            gScriptMenuPanels[menu]->m_nSelectedRow++;
         }
     }
-    m = gMenus_c36470[menu];
+    m = gScriptMenuPanels[menu];
     if (m->m_nSelectedRow >= (unsigned char)m->m_nNumRows)
         m->m_nSelectedRow = 0;
 }
@@ -719,7 +723,7 @@ static inline void CountRows_59e(CMenuPanel* m) {
         }
     }
 }
-unsigned gCarColours[128]; // 0xbc5bc0 (RGB); 128 entries: the gap to the next global (g_bc5dc1) is 128 * 4 + 1
+unsigned gCarColours[128]; // 0xbc5bc0 (RGB); 128 entries: the gap to the next global (gDeadCode_bc5dc1) is 128 * 4 + 1
 static inline bool RowSelectable_59d(CMenuPanel* m, int r) { return m->m_abRowSelectable[r] && m->m_aaacRowTitles[0][r][0]; }
 static inline CRGBA HudColourFaded_59e(int i, unsigned char fade) {
     unsigned* colours = gHudColours.m_colours;
@@ -765,17 +769,17 @@ void Func_59de10(unsigned char menu, char active);
 
 // 0x59eca0
 void Func_59eca0(unsigned char menu, unsigned char row, char flag) {
-    gMenus_c36470[menu]->m_abRowAlreadyBought[row] = flag;
-    gMenus_c36470[menu]->m_abRowSelectable[row] = 1;
+    gScriptMenuPanels[menu]->m_abRowAlreadyBought[row] = flag;
+    gScriptMenuPanels[menu]->m_abRowSelectable[row] = 1;
 }
 
 // 0x59ed20
-void Func_59ed20(unsigned char menu, char value) { gMenus_c36470[menu]->m_abColumnInteractive[1] = value; }
+void Func_59ed20(unsigned char menu, char value) { gScriptMenuPanels[menu]->m_abColumnInteractive[1] = value; }
 
 // 0x59ed40
 void Func_59ed40(unsigned char menu, float* x, float* y) {
-    *x = gMenus_c36470[menu]->m_vPosnX;
-    *y = gMenus_c36470[menu]->m_vPosnY;
+    *x = gScriptMenuPanels[menu]->m_vPosnX;
+    *y = gScriptMenuPanels[menu]->m_vPosnY;
 }
 
 // a menu's column (head and 12 row labels, NULL = empty); its row numbers -1; column 0 sets the row
@@ -802,7 +806,7 @@ void Func_59ee90(unsigned char menu, unsigned char col, const char* head, const 
             *(dst) = 0;             \
         }                           \
     } while (0)
-    CMenuPanel* m = gMenus_c36470[menu];
+    CMenuPanel* m = gScriptMenuPanels[menu];
     COPY_OR_EMPTY(m->m_aacColumnHeaders[col], head);
     char* lab = m->m_aaacRowTitles[col][0];
     COPY_OR_EMPTY(lab + 0 * 10, r0);
@@ -837,27 +841,27 @@ void Func_59ee90(unsigned char menu, unsigned char col, const char* head, const 
 
 // 0x59f0e0
 void Func_59f0e0_9db(unsigned char menu, unsigned char col, unsigned short width) {
-    gMenus_c36470[menu]->m_afColumnWidth[col] = width;
+    gScriptMenuPanels[menu]->m_afColumnWidth[col] = width;
 }
 
 // 0x59f110
 void Func_59f110_8d6(unsigned char menu, unsigned char col, unsigned char value) {
-    gMenus_c36470[menu]->m_anColumnAlignment[col] = value;
+    gScriptMenuPanels[menu]->m_anColumnAlignment[col] = value;
 }
 
 // 0x59f130
 void Func_59f130(unsigned char menu, unsigned char col, unsigned char value) {
-    gMenus_c36470[menu]->m_anColumnHeaderAlignment[col] = value;
+    gScriptMenuPanels[menu]->m_anColumnHeaderAlignment[col] = value;
 }
 
 // 0x59f150
 void Func_59f150_90e(unsigned char menu, unsigned char value) {
-    gMenus_c36470[menu]->m_nSelectedRow = value;
+    gScriptMenuPanels[menu]->m_nSelectedRow = value;
 }
 
 // 0x59f330
 unsigned char Func_59f330_a22(unsigned char menu, unsigned char index) {
-    return (unsigned char)gMenus_c36470[menu]->m_anUsedCarColors[index];
+    return (unsigned char)gScriptMenuPanels[menu]->m_anUsedCarColors[index];
 }
 
 // a new script menu (id = the count 0xc3647b): type 0 a list (title, up to 4 columns of width w), type 1 a
@@ -866,54 +870,54 @@ unsigned char Func_59f330_a22(unsigned char menu, unsigned char index) {
 // 0x59f3d0
 char Func_59f3d0(unsigned char type, const char* title, float x, float y, float w, unsigned char cols, char interactive,
                  char background, char align) {
-    unsigned char id = (unsigned char)g_c3647b;
-    gMenus_c36470[id] = (CMenuPanel*)::operator new(sizeof(CMenuPanel));
-    gMenuUsed_c36478[id] = 1;
-    gMenus_c36470[id]->m_nType = type;
+    unsigned char id = (unsigned char)gNumMenusInUse;
+    gScriptMenuPanels[id] = (CMenuPanel*)::operator new(sizeof(CMenuPanel));
+    gMenuInUse[id] = 1;
+    gScriptMenuPanels[id]->m_nType = type;
     switch (type) {
         case 0: {
-            gMenus_c36470[id]->m_nNumRows = 0;
-            gMenus_c36470[id]->m_nNumColumns = cols < 4 ? cols : 4;
-            gMenus_c36470[id]->m_nSelectedRow = 0;
-            gMenus_c36470[id]->m_abColumnInteractive[0] = interactive;
-            gMenus_c36470[id]->m_abColumnInteractive[1] = 1;
-            gMenus_c36470[id]->m_vPosnX = x;
-            gMenus_c36470[id]->m_vPosnY = y;
-            gMenus_c36470[id]->m_bColumnBackground = background != 0;
+            gScriptMenuPanels[id]->m_nNumRows = 0;
+            gScriptMenuPanels[id]->m_nNumColumns = cols < 4 ? cols : 4;
+            gScriptMenuPanels[id]->m_nSelectedRow = 0;
+            gScriptMenuPanels[id]->m_abColumnInteractive[0] = interactive;
+            gScriptMenuPanels[id]->m_abColumnInteractive[1] = 1;
+            gScriptMenuPanels[id]->m_vPosnX = x;
+            gScriptMenuPanels[id]->m_vPosnY = y;
+            gScriptMenuPanels[id]->m_bColumnBackground = background != 0;
             if (title)
-                strcpy(gMenus_c36470[id]->m_szTitle, title);
+                strcpy(gScriptMenuPanels[id]->m_szTitle, title);
             else
-                gMenus_c36470[id]->m_szTitle[0] = 0;
-            gMenus_c36470[id]->m_nAcceptedRow = (char)0x9d;
+                gScriptMenuPanels[id]->m_szTitle[0] = 0;
+            gScriptMenuPanels[id]->m_nAcceptedRow = (char)0x9d;
             Func_59ea50_59f(id, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1);
             int k = 0;
             for (int c = 0; c < 4; c++) {
-                gMenus_c36470[id]->m_afColumnWidth[c] = w;
-                gMenus_c36470[id]->m_anColumnAlignment[c] = align;
-                gMenus_c36470[id]->m_anColumnHeaderAlignment[c] = (char)0xff;
-                gMenus_c36470[id]->m_aacColumnHeaders[c][0] = 0;
+                gScriptMenuPanels[id]->m_afColumnWidth[c] = w;
+                gScriptMenuPanels[id]->m_anColumnAlignment[c] = align;
+                gScriptMenuPanels[id]->m_anColumnHeaderAlignment[c] = (char)0xff;
+                gScriptMenuPanels[id]->m_aacColumnHeaders[c][0] = 0;
                 for (int r = 0; r < 12; r++, k += 10) {
-                    gMenus_c36470[id]->m_aaacRowTitles[c][r][0] = 0;
-                    gMenus_c36470[id]->m_abRowAlreadyBought[r] = 0;
+                    gScriptMenuPanels[id]->m_aaacRowTitles[c][r][0] = 0;
+                    gScriptMenuPanels[id]->m_abRowAlreadyBought[r] = 0;
                 }
             }
             break;
         }
         case 1:
-            gMenus_c36470[id]->m_afColumnWidth[0] = w;
-            gMenus_c36470[id]->m_bColumnBackground = background != 0;
-            gMenus_c36470[id]->m_abColumnInteractive[0] = interactive;
-            gMenus_c36470[id]->m_abColumnInteractive[1] = 1;
-            gMenus_c36470[id]->m_nNumColumns = cols < 8 ? cols : 8;
-            gMenus_c36470[id]->m_vPosnX = x;
-            gMenus_c36470[id]->m_vPosnY = y;
-            gMenus_c36470[id]->m_nAcceptedRow = (char)0x9d;
-            gMenus_c36470[id]->m_nSelectedRow = 0;
-            gMenus_c36470[id]->m_nNumRows = (char)(gMenus_c36470[id]->m_nNumColumns * gMenus_c36470[id]->m_nNumColumns);
+            gScriptMenuPanels[id]->m_afColumnWidth[0] = w;
+            gScriptMenuPanels[id]->m_bColumnBackground = background != 0;
+            gScriptMenuPanels[id]->m_abColumnInteractive[0] = interactive;
+            gScriptMenuPanels[id]->m_abColumnInteractive[1] = 1;
+            gScriptMenuPanels[id]->m_nNumColumns = cols < 8 ? cols : 8;
+            gScriptMenuPanels[id]->m_vPosnX = x;
+            gScriptMenuPanels[id]->m_vPosnY = y;
+            gScriptMenuPanels[id]->m_nAcceptedRow = (char)0x9d;
+            gScriptMenuPanels[id]->m_nSelectedRow = 0;
+            gScriptMenuPanels[id]->m_nNumRows = (char)(gScriptMenuPanels[id]->m_nNumColumns * gScriptMenuPanels[id]->m_nNumColumns);
             Func_59f170_59f(id);
             break;
     }
-    g_c3647b++;
+    gNumMenusInUse++;
     return id;
 }
 
@@ -924,10 +928,10 @@ char Func_59f3d0(unsigned char type, const char* title, float x, float y, float 
 // 0x59ecd0
 void Func_59ecd0(unsigned char menu, unsigned char col, const char* text) {
     if (text) {
-        strcpy(gMenus_c36470[menu]->m_aacColumnHeaders[col], text);
+        strcpy(gScriptMenuPanels[menu]->m_aacColumnHeaders[col], text);
         return;
     }
-    gMenus_c36470[menu]->m_aacColumnHeaders[col][0] = 0;
+    gScriptMenuPanels[menu]->m_aacColumnHeaders[col][0] = 0;
 }
 
 
@@ -936,7 +940,7 @@ void Func_59ecd0(unsigned char menu, unsigned char col, const char* text) {
 // 0x59ed70
 void Func_59ed70(unsigned char menu, unsigned char col, unsigned char row, const char* text) {
     int i = col * 12 + row;
-    CMenuPanel** pm = &gMenus_c36470[menu];
+    CMenuPanel** pm = &gScriptMenuPanels[menu];
     if (text)
         strcpy((*pm)->m_aaacRowTitles[0][i], text);
     else
@@ -951,7 +955,7 @@ void Func_59ed70(unsigned char menu, unsigned char col, unsigned char row, const
 // 0x59ee00
 void Func_59ee00(unsigned char menu, unsigned char col, unsigned char row, const char* text, int n0, int n1) {
     int i = col * 12 + row;
-    CMenuPanel** pm = &gMenus_c36470[menu];
+    CMenuPanel** pm = &gScriptMenuPanels[menu];
     if (text)
         strcpy((*pm)->m_aaacRowTitles[0][i], text);
     else
@@ -996,7 +1000,7 @@ void Func_59f170_59f(unsigned char menu) {
         }
         total++;
         memcpy(&taken[n], &c, 4);
-        gMenus_c36470[menu]->m_anUsedCarColors[n] = idx;
+        gScriptMenuPanels[menu]->m_anUsedCarColors[n] = idx;
         n++;
         idx = 0;
     } while (total < 0x41);
@@ -1004,21 +1008,22 @@ void Func_59f170_59f(unsigned char menu) {
 
 // every script menu deleted
 
+// name: Android CMenuSystem::Initialise (same body)
 // 0x59f350
-void Func_59f350() {
+void InitialiseMenuSystem() {
     for (unsigned i = 0; i < 2; i++) {
-        if (!gMenuUsed_c36478[i])
+        if (!gMenuInUse[i])
             continue;
         unsigned char k = (unsigned char)i;
-        if (!gMenuUsed_c36478[k])
+        if (!gMenuInUse[k])
             continue;
-        operator delete(gMenus_c36470[k]);
-        --g_c3647b;
-        gMenuUsed_c36478[k] = 0;
+        operator delete(gScriptMenuPanels[k]);
+        --gNumMenusInUse;
+        gMenuInUse[k] = 0;
         char c = 0;
         gActiveScriptMenu = c;
-        if (gMenuUsed_c36478[0] == c) {
-            while (c < 2 && !gMenuUsed_c36478[++c]);
+        if (gMenuInUse[0] == c) {
+            while (c < 2 && !gMenuInUse[++c]);
             gActiveScriptMenu = c;
             if (c == 2)
                 gActiveScriptMenu = 0;
@@ -1031,7 +1036,7 @@ void Func_59f350() {
 
 // 0x59f670
 void Func_59f670(unsigned char menu) {
-    switch ((unsigned char)gMenus_c36470[menu]->m_nType) {
+    switch ((unsigned char)gScriptMenuPanels[menu]->m_nType) {
         case 0:
             Func_59d820(menu);
             break;
@@ -1045,7 +1050,7 @@ void Func_59f670(unsigned char menu) {
 
 // 0x59f6b0
 void Func_59f6b0(unsigned char menu, char active) {
-    switch ((unsigned char)gMenus_c36470[menu]->m_nType) {
+    switch ((unsigned char)gScriptMenuPanels[menu]->m_nType) {
         case 0:
             Func_59de10(menu, active);
             break;
@@ -1064,37 +1069,37 @@ void Func_59f6f0(int a) {
     if (id == -99) {
         unsigned char act = (unsigned char)gActiveScriptMenu;
         for (unsigned char i = 0; i < 2; i++) {
-            if (i != (char)act && gMenuUsed_c36478[i]) {
-                if (gMenus_c36470[i]->m_nType == 0) {
+            if (i != (char)act && gMenuInUse[i]) {
+                if (gScriptMenuPanels[i]->m_nType == 0) {
                     Func_59de10(i, 0);
                     act = (unsigned char)gActiveScriptMenu;
-                } else if (gMenus_c36470[i]->m_nType == 1) {
+                } else if (gScriptMenuPanels[i]->m_nType == 1) {
                     Func_59e7c0(i, 0);
                     act = (unsigned char)gActiveScriptMenu;
                 }
             }
         }
-        if (!gMenuUsed_c36478[(char)act])
+        if (!gMenuInUse[(char)act])
             return;
-        if (gMenus_c36470[act]->m_nType == 0) {
+        if (gScriptMenuPanels[act]->m_nType == 0) {
             Func_59de10(act, 1);
             act = (unsigned char)gActiveScriptMenu;
-        } else if (gMenus_c36470[act]->m_nType == 1) {
+        } else if (gScriptMenuPanels[act]->m_nType == 1) {
             Func_59e7c0(act, 1);
             act = (unsigned char)gActiveScriptMenu;
         }
-        if (gMenus_c36470[(char)act]->m_abColumnInteractive[0]) {
-            if (gMenus_c36470[act]->m_nType == 0)
+        if (gScriptMenuPanels[(char)act]->m_abColumnInteractive[0]) {
+            if (gScriptMenuPanels[act]->m_nType == 0)
                 Func_59d820(act);
-            else if (gMenus_c36470[act]->m_nType == 1)
+            else if (gScriptMenuPanels[act]->m_nType == 1)
                 Func_59dbf0(act);
         }
-    } else if (gMenuUsed_c36478[id]) {
-        if (gMenus_c36470[(unsigned char)a]->m_nType == 0)
+    } else if (gMenuInUse[id]) {
+        if (gScriptMenuPanels[(unsigned char)a]->m_nType == 0)
             Func_59de10((unsigned char)a, 1);
-        else if (gMenus_c36470[(unsigned char)a]->m_nType == 1)
+        else if (gScriptMenuPanels[(unsigned char)a]->m_nType == 1)
             Func_59e7c0((unsigned char)a, 1);
-        if (gMenus_c36470[id]->m_abColumnInteractive[0])
+        if (gScriptMenuPanels[id]->m_abColumnInteractive[0])
             Func_59f670((unsigned char)a);
     }
 }

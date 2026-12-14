@@ -60,13 +60,13 @@ int FileRead(FILE* f, void* buf, int size);         // 0x5488f0
 int FileClose(FILE* f);                             // 0x548970
 extern char gRoadBlocksActive;                      // 0xabaf24 (byte: road blocks active)
 extern char gRoadBlockDone[0x145];                  // 0xabadd8
-extern int gNumRoadBlockNodes_abaf20;               // 0xabaf20
+extern int gNumRoadBlocks;               // 0xabaf20
 extern CNodeAddress gRoadBlockNodes[325];                 // 0xabaf30 (defined below)
 // every road block car record's first byte cleared
 // 0x4658a0
 void Func_4658a0() {
     for (int i = 0; i < 16; i++)
-        gQueuedRoadBlocks_abb448[i].used = 0;
+        gScriptRoadBlocks[i].used = 0;
 }
 
 
@@ -135,19 +135,19 @@ void InitRoadBlocks() {
     gRoadBlocksActive = 0;
     memset(gRoadBlockDone, 1, 0x145);
     FILE* f = FileOpen("data\\paths\\roadblox.dat", "rb");
-    FileRead(f, &gNumRoadBlockNodes_abaf20, 4);
+    FileRead(f, &gNumRoadBlocks, 4);
     FileRead(f, gRoadBlockNodes, 0x514);
     FileClose(f);
     for (int i = 0; i < 16; i++)
-        gQueuedRoadBlocks_abb448[i].used = 0;
+        gScriptRoadBlocks[i].used = 0;
 }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_914b34 = 0.0004f; // 0x914b34
-// 0x8995a0 target: ??__Eg_abaf28@@YAXXZ
-float g_abaf28 = g_914b34 * 10.0; // 0xabaf28
+float gAccelConstTaskComplexWanderCop = 0.0004f; // 0x914b34
+// 0x8995a0 target: ??__EgAccelConstX10TaskComplexWanderCop@@YAXXZ
+float gAccelConstX10TaskComplexWanderCop = gAccelConstTaskComplexWanderCop * 10.0; // 0xabaf28
 
 // static initializer: 325 elements whose inline ctor sets a short to -1 (the road block nodes)
 // 0x8995c0 target: ??__EgRoadBlockNodes@@YAXXZ
@@ -158,10 +158,10 @@ CNodeAddress gRoadBlockNodes[325]; // 0xabaf30 (gta-reversed CRoadBlocks::RoadBl
 void Func_4657f0(float param_1, float param_2, float param_3, float param_4, float param_5, float param_6, unsigned char param_7) {
     int i;
     for (i = 0; i < 16; i++)
-        if (!gQueuedRoadBlocks_abb448[i].used)
+        if (!gScriptRoadBlocks[i].used)
             break;
     if (i < 16) {
-        CQueuedRoadBlock* q = &gQueuedRoadBlocks_abb448[i];
+        CQueuedRoadBlock* q = &gScriptRoadBlocks[i];
         q->a.x = param_1;
         q->a.y = param_2;
         q->a.z = param_3;
@@ -286,23 +286,23 @@ LAB_00465da0:
         int local_2c_i = 0;
         float local_40 = local_2c / denom;
         if (veh->m_nNumPedsForRoadBlock != '\0') {
-            int local_30 = param_2 * 0x18;
+            int local_30 = param_2 * 6;
             do {
                 float* pfVar15;
                 CVector* puVar12;
                 CMatrixLink* uVar5;
                 if (local_11 == '\0') {
                     pfVar15 = local_58;
-                    local_58[0] = *(float*)((char*)local_ac + local_30) * local_40;
-                    local_58[1] = *(float*)((char*)local_ac + local_30 + 4) * local_40;
-                    local_58[2] = local_40 * *(float*)((char*)local_ac + local_30 + 8);
+                    local_58[0] = local_ac[local_30] * local_40;
+                    local_58[1] = local_ac[local_30 + 1] * local_40;
+                    local_58[2] = local_40 * local_ac[local_30 + 2];
                     uVar5 = veh->m_matrix;
                     puVar12 = &local_124;
                 } else {
                     pfVar15 = local_64;
-                    local_64[0] = *(float*)((char*)local_f4 + local_30) * local_40;
-                    local_64[1] = *(float*)((char*)local_f4 + local_30 + 4) * local_40;
-                    local_64[2] = local_40 * *(float*)((char*)local_f4 + local_30 + 8);
+                    local_64[0] = local_f4[local_30] * local_40;
+                    local_64[1] = local_f4[local_30 + 1] * local_40;
+                    local_64[2] = local_40 * local_f4[local_30 + 2];
                     uVar5 = veh->m_matrix;
                     puVar12 = &local_118;
                 }
@@ -391,7 +391,7 @@ LAB_00465da0:
                 CTaskComplexKillPedOnFoot* uVar5b = new CTaskComplexKillPedOnFoot((CPed*)FindPlayerPed(-1), -1, 0, 0, 0, 1);
                 CEventScriptCommand ev(3, (CTask*)(intptr_t)uVar5b, false);
                 obj->m_intelligence->GetEventGroup()->Add((CEvent*)&ev, false);
-                local_30 = local_30 + 0xc;
+                local_30 = local_30 + 3;
                 local_2c_i = local_2c_i + 1;
             } while (local_2c_i < (int)veh->m_nNumPedsForRoadBlock);
         }

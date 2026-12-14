@@ -39,7 +39,7 @@ public:
     float RowMin(int row);                                                                                                                // 0x451270  (from Entity/Vehicle/CarRoadLinks.cpp)
     CVector* NodeCoors_454110(CVector* out, int node, bool* ok);                                                                          // 0x454110
     bool Func_5ef120();                                                                                                                   // 0x5ef120 save the +0x3568 records
-    bool Func_5ef160();                                                                                                                   // 0x5ef160 load them
+    bool Load();                                                                                                                   // 0x5ef160 load them
     // from PathFind.cpp (the former CPathFind_456, CObj_9e6a90, CMoreBulkView_44a000, CGlobalBulkView_44a000 and a placeholder of PathFind.cpp)
     void Func_450940();                                                           // 0x450940 clear
     void AddNodeToList(CPathNode* record, unsigned short key);                   // 0x450ad0 insert into the hash table at +4 (gta-reversed, by behaviour)
@@ -58,7 +58,7 @@ public:
     void SetPathsNeededAtPosition(float* pos);                                                                                                                                            // 0x451650 (thiscall on gPaths, ecx unused) (gta-reversed, by behaviour)
     CVector* Func_455060(CVector* out, float x0, float x1, float y0, float y1, float z0, float z1); // 0x455060 (sorted box) (from Scripts/StreamedScripts.cpp)
     void ReleaseRequestedNodes();                                                                                                                                                    // 0x451680 (gta-reversed, by behaviour)
-    void Func_451fa0();                                                                                                                                                      // 0x451fa0
+    void ReInit();                                                                                                                                                      // 0x451fa0
     uintptr_t MarkRoadNodeAsDontWander(unsigned int x, unsigned int y, unsigned int z);                                                                                                // 0x454080 set flag bit 2 on the node closest to the point (x, y, z as float bits) (gta-reversed, by behaviour)
     void LoadPathFindData(int area);                                                                                                                                              // 0x456d30 (gta-reversed, by behaviour)
     void UpdateStreaming(char force);                                                                                                                                                                                                                   // 0x454630

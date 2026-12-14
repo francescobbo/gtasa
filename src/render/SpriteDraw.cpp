@@ -470,8 +470,8 @@ float Func_755250() {
     CVector v;
     v.x = (gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos())->x;
     v.y = (gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos())->y;
-    v.x = v.x + gCamera.field_dc * 3000.0;
-    v.y = v.y + gCamera.field_e0 * 3000.0;
+    v.x = v.x + gCamera.CamFrontXNorm * 3000.0;
+    v.y = v.y + gCamera.CamFrontYNorm * 3000.0;
     v.z = 0.0f;
     CVector out;
     CVector t = *MultiplyMatrixWithVector(&out, &gCamera.m_mViewMatrix, &v);

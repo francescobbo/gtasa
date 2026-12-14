@@ -55,20 +55,21 @@
 #include "tReplayBulletBlock.h"
 #include "World.h"
 #include "MenuMgr.h"
+#include "Game.h"
 // Ownership inferred from monotone .bss order between surrounding globals.
 char gReplayMode;          // 0xabaa48
 extern char gStatNameBuf[356]; // 0xbfe9b0 (Stats.cpp)
-extern int gPedTypeCounts_c9bf78[21]; // 0xc9bf78
+extern int gPedTypeCounts[21]; // 0xc9bf78
 extern int gScreenW; // 0xca3db0
 extern int gScreenH; // 0xca3db4
-extern unsigned char g_ccef37; // 0xccef37 (debug replay keys)
+extern unsigned char gFadeValue; // 0xccef37 (debug replay keys)
 extern float gUnderWaterness; // 0xd0d07c
 extern float gInterp; // 0xd0d05c
 extern short gNewWeather; // 0xd0d06c (the record keeps the low bytes)
-extern char g_ce94ea; // 0xce94ea
+extern char gLiftCam; // 0xce94ea
 extern char gDebugReplayKeys;        // 0x914ac4
 
-extern unsigned char g_bfc060;                           // 0xbfc060
+extern unsigned char gbFirstPersonRunThisFrame;                           // 0xbfc060
 CAnimBlendAssociation* RpAnimBlendClumpGetMainAssociation(RwObject* clump, CAnimBlendAssociation** second, float* blend); // 0x4e0820
 CAnimBlendAssociation* RpAnimBlendClumpGetMainPartialAssociation(RwObject* clump);                                        // 0x4e08b0
 void FontSetScale(float w, float h);                         // 0x736c00
@@ -76,23 +77,23 @@ void Font_736d80(float a);                                   // 0x736d80
 void FontSetColor(CRGBA c);                           // 0x736ca0
 void PrintString(float x, float y, const char* s);           // 0x738180
 extern CText gText; // 0x949960
-extern CCamera* g_9f74c4_45f; // 0x9f74c4 (defined below)
+extern CCamera* gReplaySavedCamera; // 0x9f74c4 (defined below)
 extern char gDebugReplayKeys;           // 0x914ac4
 
 void StorePedAnimation_45f6d0(CPed* ped, tReplayAnimState* out); // 0x45f6d0
-extern char g_bd6f3e; // 0xbd6f3e
-extern int g_9e22a4;                                    // 0x9e22a4
+extern char gCutsceneProcessing; // 0xbd6f3e
+extern int gEntryExitState;                                    // 0x9e22a4
 void Func_464d40();                                        // 0x464d40 playback step
 void RecordThisFrame_462de0();                             // 0x462de0
 void Func_464970(int a, float b, float c, float d, int e); // 0x464970
 void Func_4609b0();                                        // 0x4609b0
 void Func_464c20();                                        // 0x464c20 (loads replay.rep)
-void Func_463900();                                        // 0x463900 finish playback
-void Func_462c70();                                        // 0x462c70
+void FinishReplayPlayback();                                        // 0x463900 finish playback
+void InitReplay();                                        // 0x462c70
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 extern char gReplayBufferState[8];                  // 0x9f7540: 1 full, 2 current
 extern unsigned char gPlayerIndex;                         // 0xc100bc
-void Func_4619f0();                                        // 0x4619f0 (below)
+void ClearReplayRecordedFlags();                                        // 0x4619f0 (below)
 void RecordPed_460fb0(char* ped, int index); // 0x460fb0
 
 void Func_462d80(); // 0x462d80 (the buffer is full)
@@ -101,12 +102,12 @@ void DeleteClumpAssociationsByFlags(RwObject* clump, int flags); // 0x4e0730
 extern CPlayerInfo gReplayPlayerInfo; // 0xabaa60 the replay's saved copy of gPlayerInfos[0]
 extern float gTimeScale;          // 0xc0fd58
 extern float gTimeStep;          // 0xc0fd50
-extern unsigned gPrevTimeInMs_c0fd60;       // 0xc0fd60
-extern float gTimeStep_c0fd4c;          // 0xc0fd4c
-extern int g_c0fd68;            // 0xc0fd68
-extern int g_c0fd70;            // 0xc0fd70
-extern int g_c0fd64;            // 0xc0fd64
-extern int g_bffbdc;            // 0xbffbdc
+extern unsigned gPPPPrevTimeInMs;       // 0xc0fd60
+extern float gTimeStepNonClipped;          // 0xc0fd4c
+extern int gPPrevTimeInMs;            // 0xc0fd68
+extern int gTimeInMsNonClipped;            // 0xc0fd70
+extern int gPPPrevTimeInMs;            // 0xc0fd64
+extern int gCurrLevel;            // 0xbffbdc
 
 void Func_5b34c0(unsigned int param_1, CAutomobile* param_2, unsigned int param_3);                                                  // 0x5b34c0 (Core/Matrix.cpp)
 void WorldRemove(void* ent);                                                                                                // 0x57c480
@@ -119,13 +120,13 @@ int FileWrite(FILE* f, const void* buf, int size);   // 0x548910
 int FileClose(FILE* f);                              // 0x548970
 void SetWorkDir(const char* dir);                                                                                          // 0x548760
 void RequestModel_408b00(int model, int flags);                                                                                     // 0x408b00
-void LoadAllRequestedModels_40fc00(bool onlyPriority);                                                                                                 // 0x40fc00
+void LoadAllRequestedModels(bool onlyPriority);                                                                                                 // 0x40fc00
 void* Func_6009a0(int size, int poolIdx);                                                                                   // 0x6009a0
 void Func_5bc1d0(CPed* ped, char a1);                                                                                     // 0x5bc1d0
 void* operator_new_852ef2(unsigned int sz);                                                                                         // 0x852ef2
 void SetTimeOfDay(unsigned char hours, unsigned char minutes, char dayOfWeek);                                               // 0x53b260 (Camera.cpp)
 void LoadCollisionAroundCamera();                                                                                                         // 0x410790
-void LoadScene_40fd60(float* pos);                                                                                              // 0x40fd60
+void StreamingLoadScene(float* pos);                                                                                              // 0x40fd60
 void Func_74e1a0();                                                                                                         // 0x74e1a0
 void Func_74e180();                                                                                                         // 0x74e180
 void Func_75a5f0();                                                                                                         // 0x75a5f0
@@ -134,7 +135,7 @@ void ClearSkidmarks();                               // 0x74c940
 void Func_775fc0_445();                                    // 0x775fc0
 void InitFxRecords_769590();                                    // 0x769590
 void Func_734ac0();                                       // 0x734ac0
-void Func_734230(float a0);           // 0x734230
+void SetFOV(float a0);           // 0x734230
 
 // Forward declarations for internal drafted functions
 void Func_4610f0(CPed* param_1, float param_2, tReplayCursor* param_3);
@@ -146,21 +147,22 @@ CPed* Func_461bd0();
 void Func_461ff0();
 __declspec(noinline) bool Func_462670(unsigned int param_1);
 __declspec(noinline) bool Func_462780(unsigned int param_1);
-void Func_463580();
+void RestoreStateAfterPlayback();
 void Func_4637d0();
 void Func_463850();
 void Func_463a40();
 unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* param_3);
 extern char gReplayMode;
-int g_9f7534_462; // 0x9f7534
-char* g_9f7538_462; // 0x9f7538
+// names of the gReplay* globals: behaviour (Android has no replay code)
+int gReplayRecordOffset; // 0x9f7534 write offset of the record into gReplayRecordBuffer
+char* gReplayRecordBuffer; // 0x9f7538 the 100000-byte buffer being recorded
 char gDebugReplayKeys = 1; // 0x914ac4 (debug replay keys)
 extern short gOldWeather; // 0xd0d070 (the record keeps the low bytes)
-extern char g_ce94e9; // 0xce94e9
+extern char gVideoCam; // 0xce94e9
 
 // Unit 0x45f3e0-0x464ef0 (split from unit_44ac20.cpp; start: medium objmap boundary).
-int g_9f7210[140]; // 0x9f7210
-int g_9f7058[110]; // 0x9f7058
+int gReplayPedSlots[140]; // 0x9f7210 recorded ped pool index -> ped pool slot in playback
+int gReplayVehicleSlots[110]; // 0x9f7058 recorded vehicle pool index -> vehicle pool slot in playback
 static float Clamp4_45f(float v) {
     if (4.0 < v)
         return 4.0f;
@@ -177,28 +179,28 @@ static __forceinline unsigned char PackClamped_45f(float v, float max, double sc
 
 unsigned int gBlinkCounter; // 0xababf0 blink counter (32-bit slot, masked to 16 bits)
 tReplayCursor gReplayCursor; // 0x9f7528 (off, base, bufIdx: ReplayCursor.h)
-int g_9f74c0_462; // 0x9f74c0 (cleared with g_9f74cc..g_9f74d8 and g_9f74c4_45f by 0x462c70; no other code)
-int g_9f74cc_462; // 0x9f74cc
-int g_9f74d0_462; // 0x9f74d0
-int g_9f74d4_462; // 0x9f74d4
-int g_9f74d8_462; // 0x9f74d8
-char g_9f753c_462; // 0x9f753c
+int gDeadCode_9f74c0; // 0x9f74c0 (cleared with gDeadCode_9f74cc..gDeadCode_9f74d8 and gReplaySavedCamera by 0x462c70; no other code)
+int gDeadCode_9f74cc; // 0x9f74cc
+int gDeadCode_9f74d0; // 0x9f74d0
+int gDeadCode_9f74d4; // 0x9f74d4
+int gDeadCode_9f74d8; // 0x9f74d8
+char gReplayRecordBufferIndex; // 0x9f753c index (0..7) of gReplayRecordBuffer in gReplayBuffer
 char gReplayBufferState[8]; // 0x9f7540
 char gReplayBuffer[800000]; // 0x9f7548
-char g_9f74ad_462; // 0x9f74ad
-char g_9f7047_462; // 0x9f7047
-int g_9f749c_462; // 0x9f749c
+char gReplayLoadedFromFile; // 0x9f74ad set after the replay file is read; FinishReplayPlayback then resets the replay
+char gReplayLoadedScene; // 0x9f7047 playback loaded the scene at the replay; FinishReplayPlayback reloads the saved camera's
+int gReplayFreeCamFrames; // 0x9f749c 60 frames of mouse camera after mouse input in playback
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_914abc = 0.0004f; // 0x914abc
-unsigned gLastRecord_9f7504; // 0x9f7504
+float gAccelConstReplay = 0.0004f; // 0x914abc
+unsigned gReplayLastRecordTime; // 0x9f7504 gTimeMs of the last recorded frame (one every 27 ms)
 // the vehicle's virtual at vtable +0xbc (slot 47 = CVehicle::GetRideAnimData, 0x6d4180); this unit reads its result as a vector
 static CVector* CallVfunc_bc_462(CVehicle* v) { return (CVector*)v->GetRideAnimData(); }
 
-// 0x899540 target: ??__Eg_9f7038@@YAXXZ
-float g_9f7038 = g_914abc * 10.0; // 0x9f7038
+// 0x899540 target: ??__EgAccelConstX10Replay@@YAXXZ
+float gAccelConstX10Replay = gAccelConstReplay * 10.0; // 0x9f7038
 
 // Record size by type; inlined into Func_461a70 in the original.
 static __forceinline unsigned int ReplaySize_460eb0(unsigned char t) {
@@ -230,7 +232,7 @@ static __forceinline unsigned int ReplaySize_460eb0(unsigned char t) {
 // ---- Drafted functions (29) ----
 
 // Externs for drafted functions
-int g_9f7054_45f[1]; // 0x9f7054
+int gReplaySavedPedTypeCount1; // 0x9f7054 name: behaviour (the replay saves gPedTypeCounts[1] here before playback and restores it after)
 char g_9f74b7_45f; // 0x9f74b7
 float g_9f7050_45f; // 0x9f7050
 float g_9f704c_45f; // 0x9f704c
@@ -240,28 +242,29 @@ float g_9f74f0_45f; // 0x9f74f0
 float g_9f74ec_45f; // 0x9f74ec
 char g_9f74ac_45f; // 0x9f74ac
 char g_9f7045_45f; // 0x9f7045
-char g_9f7046_45f; // 0x9f7046
+// gReplaySaved*: the game state 0x463a40 saves before playback and RestoreStateAfterPlayback restores
+char gReplaySavedCurrArea; // 0x9f7046
 float g_9f74a0_45f; // 0x9f74a0
 float g_9f74a4_45f; // 0x9f74a4
 float g_9f74a8_45f; // 0x9f74a8
-CCamera* g_9f74c4_45f; // 0x9f74c4 the saved copy of gCamera
-float g_9f7500_45f; // 0x9f7500
-unsigned int g_9f751c_45f; // 0x9f751c
-float g_9f74fc_45f; // 0x9f74fc
-unsigned int g_9f7510_45f; // 0x9f7510
-float g_9f74f8_45f; // 0x9f74f8
-unsigned int g_9f7524_45f; // 0x9f7524
-unsigned int g_9f7518_45f; // 0x9f7518
-unsigned int g_9f7520_45f; // 0x9f7520
-unsigned int g_9f750c_45f; // 0x9f750c
-unsigned int g_9f7514_45f; // 0x9f7514
-unsigned int g_9f7508_45f; // 0x9f7508
-char g_9f74ae_45f; // 0x9f74ae
-char g_9f74af_45f; // 0x9f74af
-float g_9f74b0_45f; // 0x9f74b0
-short g_9f74b8_45f; // 0x9f74b8
-short g_9f74b4_45f; // 0x9f74b4
-unsigned int g_9f7440_45f[19]; // 0x9f7440 19 entries: next global of ours at 0x9f748c = 0x9f7440 + 19 * 4
+CCamera* gReplaySavedCamera; // 0x9f74c4 the saved copy of gCamera
+float gReplaySavedTimeScale; // 0x9f7500
+unsigned int gReplaySavedPrevTimeInMs; // 0x9f751c
+float gReplaySavedTimeStep; // 0x9f74fc
+unsigned int gReplaySavedPPPPrevTimeInMs; // 0x9f7510 name: behaviour (the replay saves this timer value before playback and restores it after)
+float gReplaySavedTimeStepNonClipped; // 0x9f74f8 name: behaviour (the replay saves this timer value before playback and restores it after)
+unsigned int gReplaySavedTimeMs; // 0x9f7524
+unsigned int gReplaySavedPPrevTimeInMs; // 0x9f7518 name: behaviour (the replay saves this timer value before playback and restores it after)
+unsigned int gReplaySavedTimeInMsNonClipped; // 0x9f7520 name: behaviour (the replay saves this timer value before playback and restores it after)
+unsigned int gReplaySavedTime2; // 0x9f750c name: behaviour (the replay saves this timer value before playback and restores it after)
+unsigned int gReplaySavedPPPrevTimeInMs; // 0x9f7514 name: behaviour (the replay saves this timer value before playback and restores it after)
+unsigned int gReplaySavedFrameCounter; // 0x9f7508
+char gReplaySavedClockMinutes; // 0x9f74ae
+char gReplaySavedClockHours; // 0x9f74af
+float gReplaySavedInterp; // 0x9f74b0
+short gReplaySavedOldWeather; // 0x9f74b8
+short gReplaySavedNewWeather; // 0x9f74b4
+unsigned int gReplaySavedPedTypeCounts[19]; // 0x9f7440 19 entries: next global of ours at 0x9f748c = 0x9f7440 + 19 * 4
 float g_9f7498_45f; // 0x9f7498
 float g_9f7494_45f; // 0x9f7494
 float g_9f7490_45f; // 0x9f7490
@@ -511,7 +514,7 @@ void tReplayVehicleBlock::StoreVehicle(CVehicle* v, int index) {
     physicalFlags ^= ((char)(f >> 7) * 2 ^ physicalFlags) & 2;
     physicalFlags ^= ((char)(f >> 30) * 4 ^ physicalFlags) & 4;
     physicalFlags ^= ((char)(f >> 31) * 8 ^ physicalFlags) & 8;
-    if (v == FindPlayerVehicle(-1, false) && g_bfc060)
+    if (v == FindPlayerVehicle(-1, false) && gbFirstPersonRunThisFrame)
         physicalFlags &= 0xfd;
     if (v->m_modelIndex == 0x1b0)
         steerAngle = (char)(int)(a->m_fDoomVerticalRotation * 40.764328002929688);
@@ -731,16 +734,16 @@ void Func_4609b0() {
 char Func_460aa0() { return gReplayMode != 1; }
 
 // 0x460ab0
-int Func_460ab0(int a0) { return g_9f7210[a0]; }
+int Func_460ab0(int a0) { return gReplayPedSlots[a0]; }
 
 // 0x460ac0
-int Func_460ac0(int a0) { return g_9f7058[a0]; }
+int Func_460ac0(int a0) { return gReplayVehicleSlots[a0]; }
 
 // 0x460ad0
-bool Func_460ad0(int a0) { return g_9f7210[a0] >= 0; }
+bool Func_460ad0(int a0) { return gReplayPedSlots[a0] >= 0; }
 
 // 0x460af0
-bool Func_460af0(int a0) { return g_9f7058[a0] >= 0; }
+bool Func_460af0(int a0) { return gReplayVehicleSlots[a0] >= 0; }
 
 // 0x460b10
 void CPlayerPedData::Func_460b10(const CPlayerPedData* src) {
@@ -876,7 +879,7 @@ template int ObjectPool<CPed>::GetIndex(CPed*);
 void RecordPed_460fb0(CPed* p, int index) {
     // written out: through ReplayWriteCur the compiler loads the buffer first, the original the offset
     // raw: the replay byte stream
-    tReplayPedUpdateBlock* b = (tReplayPedUpdateBlock*)(g_9f7538_462 + g_9f7534_462);
+    tReplayPedUpdateBlock* b = (tReplayPedUpdateBlock*)(gReplayRecordBuffer + gReplayRecordOffset);
     b->poolRef = (char)index;
     b->type = 4;
     b->heading = (char)(int)(p->m_fCurrentRotation * 40.764328002929688);
@@ -886,7 +889,7 @@ void RecordPed_460fb0(CPed* p, int index) {
     b->flags.isTalking = p->m_flags >> 7;
     b->flags.stillOnValidPoly = p->m_flags >> 30;
     b->flags.usesCollision = p->m_flags >> 31;
-    if (p == (CPed*)FindPlayerPed(-1) && g_bfc060)
+    if (p == (CPed*)FindPlayerPed(-1) && gbFirstPersonRunThisFrame)
         b->flags.isTalking = 0;
     if ((p->m_nPedFlags & 0x100) && p->m_pVehicle) {
         CVehicle* v = p->m_pVehicle;
@@ -896,7 +899,7 @@ void RecordPed_460fb0(CPed* p, int index) {
         b->vehicleIndex = 0;
     b->weaponModel = (short)p->m_nWeaponModelId;
     StorePedAnimation_45f6d0(p, &b->animState);
-    g_9f7534_462 += 0x34;
+    gReplayRecordOffset += 0x34;
 }
 
 // 0x4610f0
@@ -925,7 +928,7 @@ void Func_4610f0(CPed* param_1, float param_2, tReplayCursor* param_3) {
         } else {
             if (*vehRef != 0)
                 (*vehRef)->CleanUpOldReference((CEntity**)vehRef);
-            int slot = g_9f7054_45f[rec->vehicleIndex];
+            int slot = gReplayVehicleSlots[rec->vehicleIndex - 1];
             CVehicle* veh = (!gVehiclePool->flags[slot].free) ? &gVehiclePool->objects[slot] : 0;
             *vehRef = veh;
             if (veh != 0) {
@@ -996,7 +999,7 @@ void tReplayTrainBlock::ExtractTrainUpdateData(CTrain* v, float param_3) {
         CTrain** ref = &v->m_pPrevCarriage;
         if (*ref != 0)
             (*ref)->CleanUpOldReference((CEntity**)ref);
-        int slot = g_9f7054_45f[this->prevCarriageRef];
+        int slot = gReplayVehicleSlots[this->prevCarriageRef - 1];
         CTrain* veh = (!gVehiclePool->flags[slot].free) ? (CTrain*)&gVehiclePool->objects[slot] : 0;
         *ref = veh;
         if (veh != 0)
@@ -1006,7 +1009,7 @@ void tReplayTrainBlock::ExtractTrainUpdateData(CTrain* v, float param_3) {
         CTrain** ref = &v->m_pNextCarriage;
         if (*ref != 0)
             (*ref)->CleanUpOldReference((CEntity**)ref);
-        int slot = g_9f7054_45f[this->nextCarriageRef];
+        int slot = gReplayVehicleSlots[this->nextCarriageRef - 1];
         CTrain* veh = (!gVehiclePool->flags[slot].free) ? (CTrain*)&gVehiclePool->objects[slot] : 0;
         *ref = veh;
         if (veh != 0)
@@ -1016,13 +1019,13 @@ void tReplayTrainBlock::ExtractTrainUpdateData(CTrain* v, float param_3) {
 
 // 0x461500
 CPed* Func_461500(tReplayPedBlock* rec, char param_2, const tReplayClothesBlock* clothes) {
-    int slot = g_9f7210[(unsigned char)rec->poolRef];
+    int slot = gReplayPedSlots[(unsigned char)rec->poolRef];
     if (slot < 0 || (!gPedPool->flags[slot].free && ((CPed*)(&gPedPool->objects[slot])) != 0))
         return 0;
 
     if (rec->pedType == 0 && param_2 != 0) {
         RequestModel_408b00(rec->modelId, 0);
-        LoadAllRequestedModels_40fc00(false);
+        LoadAllRequestedModels(false);
     }
     if (gStreamingInfo[rec->modelId].loadState != 1) {
         RequestModel_408b00(rec->modelId, 0);
@@ -1031,13 +1034,13 @@ CPed* Func_461500(tReplayPedBlock* rec, char param_2, const tReplayClothesBlock*
 
     CPed* ped = 0;
     if (rec->pedType == 0) {
-        ped = (CPed*)new (g_9f7210[(unsigned char)rec->poolRef] << 8) CPlayerPed(0, 1);
+        ped = (CPed*)new (gReplayPedSlots[(unsigned char)rec->poolRef] << 8) CPlayerPed(0, 1);
         Func_460e30(ped->m_playerData->m_pPedClothesDesc, clothes);
         Func_5bc1d0(ped, 1);
     } else {
         if (param_2 != 0)
             return 0;
-        ped = (CPed*)new (g_9f7210[(unsigned char)rec->poolRef] << 8) CCivilianPed((unsigned char)rec->pedType, rec->modelId);
+        ped = (CPed*)new (gReplayPedSlots[(unsigned char)rec->poolRef] << 8) CCivilianPed((unsigned char)rec->pedType, rec->modelId);
     }
 
     ped->m_nFourthPedFlags |= 0x200000u;
@@ -1053,22 +1056,22 @@ CPed* Func_461500(tReplayPedBlock* rec, char param_2, const tReplayClothesBlock*
 void Func_4616c0() {
     RwFrame* frame = gCamera.m_pRwCamera->object.object.parent;
     if (g_9f74b7_45f == 1) {
-        gCamera.field_974.pos.x = g_9f7050_45f;
-        gCamera.field_974.pos.y = g_9f704c_45f;
-        gCamera.field_974.pos.z = g_9f7048_45f + 15.0f;
-        gCamera.field_974.up.x = 0.0f;
-        gCamera.field_974.up.y = 0.0f;
-        gCamera.field_974.up.z = -1.0f;
-        gCamera.field_974.at.x = 0.0f;
-        gCamera.field_974.at.y = 1.0f;
-        gCamera.field_974.at.z = 0.0f;
-        gCamera.field_974.right.x = 1.0f;
-        gCamera.field_974.right.y = 0.0f;
-        gCamera.field_974.right.z = 0.0f;
+        gCamera.m_cameraMatrix.pos.x = g_9f7050_45f;
+        gCamera.m_cameraMatrix.pos.y = g_9f704c_45f;
+        gCamera.m_cameraMatrix.pos.z = g_9f7048_45f + 15.0f;
+        gCamera.m_cameraMatrix.up.x = 0.0f;
+        gCamera.m_cameraMatrix.up.y = 0.0f;
+        gCamera.m_cameraMatrix.up.z = -1.0f;
+        gCamera.m_cameraMatrix.at.x = 0.0f;
+        gCamera.m_cameraMatrix.at.y = 1.0f;
+        gCamera.m_cameraMatrix.at.z = 0.0f;
+        gCamera.m_cameraMatrix.right.x = 1.0f;
+        gCamera.m_cameraMatrix.right.y = 0.0f;
+        gCamera.m_cameraMatrix.right.z = 0.0f;
     } else if (g_9f74b7_45f == 2) {
-        gCamera.field_974.pos.x = g_9f74f4_45f;
-        gCamera.field_974.pos.y = g_9f74f0_45f;
-        gCamera.field_974.pos.z = g_9f74ec_45f;
+        gCamera.m_cameraMatrix.pos.x = g_9f74f4_45f;
+        gCamera.m_cameraMatrix.pos.y = g_9f74f0_45f;
+        gCamera.m_cameraMatrix.pos.z = g_9f74ec_45f;
         CVector fwd;
         fwd.x = g_9f7050_45f - g_9f74f4_45f;
         fwd.y = g_9f704c_45f - g_9f74f0_45f;
@@ -1086,34 +1089,34 @@ void Func_4616c0() {
         up.y = u->y;
         up.z = u->z;
         up.Normalise();
-        gCamera.field_974.up.x = fwd.x;
-        gCamera.field_974.up.y = fwd.y;
-        gCamera.field_974.up.z = fwd.z;
-        gCamera.field_974.at.x = up.x;
-        gCamera.field_974.at.y = up.y;
-        gCamera.field_974.at.z = up.z;
-        gCamera.field_974.right.x = right.x;
-        gCamera.field_974.right.y = right.y;
-        gCamera.field_974.right.z = right.z;
+        gCamera.m_cameraMatrix.up.x = fwd.x;
+        gCamera.m_cameraMatrix.up.y = fwd.y;
+        gCamera.m_cameraMatrix.up.z = fwd.z;
+        gCamera.m_cameraMatrix.at.x = up.x;
+        gCamera.m_cameraMatrix.at.y = up.y;
+        gCamera.m_cameraMatrix.at.z = up.z;
+        gCamera.m_cameraMatrix.right.x = right.x;
+        gCamera.m_cameraMatrix.right.y = right.y;
+        gCamera.m_cameraMatrix.right.z = right.z;
     }
     if (g_9f74b7_45f == 1 || g_9f74b7_45f == 2) {
-        frame->modelling.pos.x = gCamera.field_974.pos.x;
-        frame->modelling.pos.y = gCamera.field_974.pos.y;
-        frame->modelling.pos.z = gCamera.field_974.pos.z;
-        frame->modelling.at.x = gCamera.field_974.up.x;
-        frame->modelling.at.y = gCamera.field_974.up.y;
-        frame->modelling.at.z = gCamera.field_974.up.z;
-        frame->modelling.up.x = gCamera.field_974.at.x;
-        frame->modelling.up.y = gCamera.field_974.at.y;
-        frame->modelling.up.z = gCamera.field_974.at.z;
-        frame->modelling.right.x = gCamera.field_974.right.x;
-        frame->modelling.right.y = gCamera.field_974.right.y;
-        frame->modelling.right.z = gCamera.field_974.right.z;
+        frame->modelling.pos.x = gCamera.m_cameraMatrix.pos.x;
+        frame->modelling.pos.y = gCamera.m_cameraMatrix.pos.y;
+        frame->modelling.pos.z = gCamera.m_cameraMatrix.pos.z;
+        frame->modelling.at.x = gCamera.m_cameraMatrix.up.x;
+        frame->modelling.at.y = gCamera.m_cameraMatrix.up.y;
+        frame->modelling.at.z = gCamera.m_cameraMatrix.up.z;
+        frame->modelling.up.x = gCamera.m_cameraMatrix.at.x;
+        frame->modelling.up.y = gCamera.m_cameraMatrix.at.y;
+        frame->modelling.up.z = gCamera.m_cameraMatrix.at.z;
+        frame->modelling.right.x = gCamera.m_cameraMatrix.right.x;
+        frame->modelling.right.y = gCamera.m_cameraMatrix.right.y;
+        frame->modelling.right.z = gCamera.m_cameraMatrix.right.z;
     }
     CVector* camPos = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
-    gCamera.field_908.x = camPos->x;
-    gCamera.field_908.y = camPos->y;
-    gCamera.field_908.z = camPos->z;
+    gCamera.m_vecGameCamPos.x = camPos->x;
+    gCamera.m_vecGameCamPos.y = camPos->y;
+    gCamera.m_vecGameCamPos.z = camPos->z;
     gCamera.CalculateDerivedValues(false, true);
     RwMatrixUpdate(&frame->modelling);
     RwFrameUpdateObjects(frame);
@@ -1146,8 +1149,9 @@ void Func_461940() {
 }
 
 // a replay buffer was started: every ped's flag 0x2000 (+0x470) and every vehicle's flag 4 (+0x42b) cleared
+// name: behaviour: clears the "recorded in this buffer" flags (ped 0x2000, set when RecordThisFrame writes its full record; vehicle byte 3 bit 4) at each buffer switch
 // 0x4619f0
-void Func_4619f0() {
+void ClearReplayRecordedFlags() {
     ObjectPool<CPed>* peds = gPedPool;
     for (int i = peds->size; i;) {
         i--;
@@ -1191,7 +1195,7 @@ void Func_461a70() {
             }
         }
     }
-    LoadAllRequestedModels_40fc00(false);
+    LoadAllRequestedModels(false);
 }
 
 // 0x461bd0
@@ -1208,7 +1212,7 @@ CPed* Func_461bd0() {
                     if (playerPed == 0)
                         playerPed = Func_461500(tReplayCursor::At<tReplayPedBlock>(buf, off), 1, &tReplayCursor::At<tReplayPlayerPedBlock>(buf, off)->clothes);
                 } else if (type == 4 && playerPed != 0) {
-                    int slot = g_9f7210[tReplayCursor::At<tReplayPedUpdateBlock>(buf, off)->poolRef];
+                    int slot = gReplayPedSlots[tReplayCursor::At<tReplayPedUpdateBlock>(buf, off)->poolRef];
                     if (slot >= 0) {
                         CPed* ped = ((CPed*)((!gPedPool->flags[slot].free) ? &gPedPool->objects[slot] : 0));
                         if (ped == playerPed) {
@@ -1260,7 +1264,7 @@ void Func_461ff0() {
         CPad::GetPad(0);
         float dy = gMouseCur.y * 0.005f;
         if (ABS461(dx) > 0.01f || ABS461(dy) > 0.01f) {
-            if (g_9f749c_462 == 0) {
+            if (gReplayFreeCamFrames == 0) {
                 CVector* camPos = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
                 CVector ppos;
                 CVector* pp = FindPlayerCoors_560ce0(&ppos, -1);
@@ -1274,12 +1278,12 @@ void Func_461ff0() {
                 CVector ppos2, ppos3;
                 g_9f74a8_45f = atan2(camPos->y - FindPlayerCoors_560ce0(&ppos2, -1)->y, camPos->x - FindPlayerCoors_560ce0(&ppos3, -1)->x);
             }
-            g_9f749c_462 = 0x3c;
+            gReplayFreeCamFrames = 0x3c;
         }
         if (g_9f7045_45f == 0) {
-            if (g_9f749c_462 != 0) {
+            if (gReplayFreeCamFrames != 0) {
                 g_9f74a8_45f += dx;
-                g_9f749c_462--;
+                gReplayFreeCamFrames--;
                 CPad::GetPad(0);
                 if (gMouseCur.lmb != 0 && (CPad::GetPad(0), gMouseCur.rmb != 0)) {
                     g_9f74a0_45f += dy * 2.0f;
@@ -1328,41 +1332,41 @@ void Func_461ff0() {
                 up.y = u->y;
                 up.z = u->z;
                 up.Normalise();
-                gCamera.field_974.pos.x = cam.x;
-                gCamera.field_974.pos.y = cam.y;
-                gCamera.field_974.pos.z = cam.z;
-                gCamera.field_974.up.x = fwd.x;
-                gCamera.field_974.up.y = fwd.y;
-                gCamera.field_974.up.z = fwd.z;
-                gCamera.field_974.at.x = up.x;
-                gCamera.field_974.at.y = up.y;
-                gCamera.field_974.at.z = up.z;
-                gCamera.field_974.right.x = right.x;
-                gCamera.field_974.right.y = right.y;
-                gCamera.field_974.right.z = right.z;
-                frame->modelling.pos.x = gCamera.field_974.pos.x;
-                frame->modelling.pos.y = gCamera.field_974.pos.y;
-                frame->modelling.pos.z = gCamera.field_974.pos.z;
-                frame->modelling.at.x = gCamera.field_974.up.x;
-                frame->modelling.at.y = gCamera.field_974.up.y;
-                frame->modelling.at.z = gCamera.field_974.up.z;
-                frame->modelling.up.x = gCamera.field_974.at.x;
-                frame->modelling.up.y = gCamera.field_974.at.y;
-                frame->modelling.up.z = gCamera.field_974.at.z;
-                frame->modelling.right.x = gCamera.field_974.right.x;
-                frame->modelling.right.y = gCamera.field_974.right.y;
-                frame->modelling.right.z = gCamera.field_974.right.z;
+                gCamera.m_cameraMatrix.pos.x = cam.x;
+                gCamera.m_cameraMatrix.pos.y = cam.y;
+                gCamera.m_cameraMatrix.pos.z = cam.z;
+                gCamera.m_cameraMatrix.up.x = fwd.x;
+                gCamera.m_cameraMatrix.up.y = fwd.y;
+                gCamera.m_cameraMatrix.up.z = fwd.z;
+                gCamera.m_cameraMatrix.at.x = up.x;
+                gCamera.m_cameraMatrix.at.y = up.y;
+                gCamera.m_cameraMatrix.at.z = up.z;
+                gCamera.m_cameraMatrix.right.x = right.x;
+                gCamera.m_cameraMatrix.right.y = right.y;
+                gCamera.m_cameraMatrix.right.z = right.z;
+                frame->modelling.pos.x = gCamera.m_cameraMatrix.pos.x;
+                frame->modelling.pos.y = gCamera.m_cameraMatrix.pos.y;
+                frame->modelling.pos.z = gCamera.m_cameraMatrix.pos.z;
+                frame->modelling.at.x = gCamera.m_cameraMatrix.up.x;
+                frame->modelling.at.y = gCamera.m_cameraMatrix.up.y;
+                frame->modelling.at.z = gCamera.m_cameraMatrix.up.z;
+                frame->modelling.up.x = gCamera.m_cameraMatrix.at.x;
+                frame->modelling.up.y = gCamera.m_cameraMatrix.at.y;
+                frame->modelling.up.z = gCamera.m_cameraMatrix.at.z;
+                frame->modelling.right.x = gCamera.m_cameraMatrix.right.x;
+                frame->modelling.right.y = gCamera.m_cameraMatrix.right.y;
+                frame->modelling.right.z = gCamera.m_cameraMatrix.right.z;
                 gCamera.CalculateDerivedValues(false, true);
                 RwMatrixUpdate(&frame->modelling);
                 RwFrameUpdateObjects(frame);
                 RwFrameOrthoNormalize(frame);
             }
         } else {
-            g_9f749c_462 = 0;
+            gReplayFreeCamFrames = 0;
         }
     }
     RwCameraSetNearClipPlane(gRwCamera, 70.0f);
-    if (g_9f749c_462 != 0) {
+    if (gReplayFreeCamFrames != 0) {
         CPed* p = (CPed*)FindPlayerPed(-1);
         if (p)
             p->m_flags |= 0x80u;
@@ -1423,15 +1427,15 @@ CPlayerInfo* CPlayerInfo::Func_462910(const CPlayerInfo* src) {
     m_ped = src->m_ped;
     m_PlayerData.Func_460b10(&src->m_PlayerData);
     m_pRemoteVehicle = src->m_pRemoteVehicle;
-    m_pParachute = src->m_pParachute;
+    pSpecCar = src->pSpecCar;
     m_nMoney = src->m_nMoney;
     m_nDisplayMoney = src->m_nDisplayMoney;
     m_nCollectablesPickedUp = src->m_nCollectablesPickedUp;
     m_nTotalNumCollectables = src->m_nTotalNumCollectables;
-    field_c8 = src->field_c8;
-    field_cc = src->field_cc;
+    nLastBumpPlayerCarTimer = src->nLastBumpPlayerCarTimer;
+    TaxiTimer = src->TaxiTimer;
     m_nVehicleTimeCounter = src->m_nVehicleTimeCounter;
-    field_d4 = src->field_d4;
+    bTaxiTimerScore = src->bTaxiTimerScore;
     m_enterExitLatch = src->m_enterExitLatch;
     m_pLastTargetVehicle = src->m_pLastTargetVehicle;
     m_nPlayerState = src->m_nPlayerState;
@@ -1441,17 +1445,17 @@ CPlayerInfo* CPlayerInfo::Func_462910(const CPlayerInfo* src) {
     m_nTimeOfRemoteVehicleExplosion = src->m_nTimeOfRemoteVehicleExplosion;
     m_nLastTimeEnergyLost = src->m_nLastTimeEnergyLost;
     m_nLastTimeArmourLost = src->m_nLastTimeArmourLost;
-    field_ec = src->field_ec;
-    field_f0 = src->field_f0;
-    field_f4 = src->field_f4;
-    field_f8 = src->field_f8;
-    field_fc = src->field_fc;
+    LastTimeBigGunFired = src->LastTimeBigGunFired;
+    TimesUpsideDownInARow = src->TimesUpsideDownInARow;
+    TimesStuckInARow = src->TimesStuckInARow;
+    nCarTwoWheelCounter = src->nCarTwoWheelCounter;
+    fCarTwoWheelDist = src->fCarTwoWheelDist;
     m_nCarLess3WheelCounter = src->m_nCarLess3WheelCounter;
-    field_104 = src->field_104;
-    field_108 = src->field_108;
-    field_10c = src->field_10c;
-    field_110 = src->field_110;
-    field_114 = src->field_114;
+    nBikeRearWheelCounter = src->nBikeRearWheelCounter;
+    fBikeRearWheelDist = src->fBikeRearWheelDist;
+    nBikeFrontWheelCounter = src->nBikeFrontWheelCounter;
+    fBikeFrontWheelDist = src->fBikeFrontWheelDist;
+    nTempBufferCounter = src->nTempBufferCounter;
     m_nBestCarTwoWheelsTimeMs = src->m_nBestCarTwoWheelsTimeMs;
     m_fBestCarTwoWheelsDistM = src->m_fBestCarTwoWheelsDistM;
     m_nBestBikeWheelieTimeMs = src->m_nBestBikeWheelieTimeMs;
@@ -1460,8 +1464,8 @@ CPlayerInfo* CPlayerInfo::Func_462910(const CPlayerInfo* src) {
     m_fBestBikeStoppieDistM = src->m_fBestBikeStoppieDistM;
     m_nCarDensityForCurrentZone = src->m_nCarDensityForCurrentZone;
     m_fRoadDensityAroundPlayer = src->m_fRoadDensityAroundPlayer;
-    field_138 = src->field_138;
-    field_13c = src->field_13c;
+    TimeOfLastCarExplosionCaused = src->TimeOfLastCarExplosionCaused;
+    ExplosionMultiplier = src->ExplosionMultiplier;
     m_nHavocCaused = src->m_nHavocCaused;
     m_nNumHoursDidntEat = src->m_nNumHoursDidntEat;
     field_146 = src->field_146;
@@ -1486,28 +1490,29 @@ CPlayerInfo* CPlayerInfo::Func_462910(const CPlayerInfo* src) {
 }
 
 // cutscene / replay-ish state reset; clears a ped flag (0x2000 at +0x470) and a vehicle flag (4 at +0x42b)
+// name: behaviour: full reset of the replay state (buffers, cursor, mode, flags); called once at startup by CGame::Init2
 // 0x462c70
-void Func_462c70() {
+void InitReplay() {
     ObjectPool<CPed>* peds = gPedPool;
     memset(gReplayBufferState, 0, 8);
-    g_9f7534_462 = 0;
+    gReplayRecordOffset = 0;
     gReplayCursor.off = 0;
     gReplayCursor.base = 0;
     gReplayCursor.bufIdx = 0;
     gReplayMode = 0;
-    g_9f74d8_462 = 0;
-    g_9f74d4_462 = 0;
-    g_9f74d0_462 = 0;
-    g_9f74cc_462 = 0;
-    g_9f74c4_45f = 0;
-    g_9f74c0_462 = 0;
-    g_9f753c_462 = 0;
-    g_9f7538_462 = gReplayBuffer;
+    gDeadCode_9f74d8 = 0;
+    gDeadCode_9f74d4 = 0;
+    gDeadCode_9f74d0 = 0;
+    gDeadCode_9f74cc = 0;
+    gReplaySavedCamera = 0;
+    gDeadCode_9f74c0 = 0;
+    gReplayRecordBufferIndex = 0;
+    gReplayRecordBuffer = gReplayBuffer;
     gReplayBufferState[0] = 2;
     gReplayBuffer[0] = 0;
-    g_9f74ad_462 = 0;
-    g_9f7047_462 = 0;
-    g_9f749c_462 = 0;
+    gReplayLoadedFromFile = 0;
+    gReplayLoadedScene = 0;
+    gReplayFreeCamFrames = 0;
     gDebugReplayKeys = 1;
     for (int i = peds->size; i;) {
         i--;
@@ -1530,14 +1535,14 @@ void Func_462c70() {
 
 // 0x462d80
 void Func_462d80() {
-    g_9f7538_462[g_9f7534_462] = 0;
-    gReplayBufferState[(unsigned char)g_9f753c_462] = 1;
-    g_9f753c_462 = (char)(((unsigned char)g_9f753c_462 + 1) % 8);
-    gReplayBufferState[(unsigned char)g_9f753c_462] = 2;
-    g_9f7538_462 = gReplayBuffer + (unsigned char)g_9f753c_462 * 100000;
-    g_9f7534_462 = 0;
-    g_9f7538_462[0] = 0;
-    Func_4619f0();
+    gReplayRecordBuffer[gReplayRecordOffset] = 0;
+    gReplayBufferState[(unsigned char)gReplayRecordBufferIndex] = 1;
+    gReplayRecordBufferIndex = (char)(((unsigned char)gReplayRecordBufferIndex + 1) % 8);
+    gReplayBufferState[(unsigned char)gReplayRecordBufferIndex] = 2;
+    gReplayRecordBuffer = gReplayBuffer + (unsigned char)gReplayRecordBufferIndex * 100000;
+    gReplayRecordOffset = 0;
+    gReplayRecordBuffer[0] = 0;
+    ClearReplayRecordedFlags();
 }
 // one replay frame: switches to the next 100000-byte buffer when this frame would not fit, then writes
 // the camera / player (5), two state records (6, 7), the time (9), every vehicle by type, every ped (3
@@ -1587,41 +1592,41 @@ void RecordThisFrame_462de0() {
     for (int i = 0; i < 16; i++)
         if (gBulletTraces[i].m_bExists)
             size += 0x1c;
-    if ((unsigned)(g_9f7534_462 + 0x14 + size) > 100000) {
-        g_9f7538_462[g_9f7534_462] = 0;
-        gReplayBufferState[(unsigned char)g_9f753c_462] = 1;
-        g_9f753c_462 = (char)(((unsigned char)g_9f753c_462 + 1) % 8);
-        gReplayBufferState[(unsigned char)g_9f753c_462] = 2;
-        g_9f7538_462 = gReplayBuffer + (unsigned char)g_9f753c_462 * 100000;
-        g_9f7534_462 = 0;
-        g_9f7538_462[0] = 0;
-        Func_4619f0();
+    if ((unsigned)(gReplayRecordOffset + 0x14 + size) > 100000) {
+        gReplayRecordBuffer[gReplayRecordOffset] = 0;
+        gReplayBufferState[(unsigned char)gReplayRecordBufferIndex] = 1;
+        gReplayRecordBufferIndex = (char)(((unsigned char)gReplayRecordBufferIndex + 1) % 8);
+        gReplayBufferState[(unsigned char)gReplayRecordBufferIndex] = 2;
+        gReplayRecordBuffer = gReplayBuffer + (unsigned char)gReplayRecordBufferIndex * 100000;
+        gReplayRecordOffset = 0;
+        gReplayRecordBuffer[0] = 0;
+        ClearReplayRecordedFlags();
     }
     tReplayCameraFrameBlock* cf = ReplayWriteCur<tReplayCameraFrameBlock>();
     cf->type = 5;
-    cf->matrix.CopyOnlyMatrix(&gCamera.field_974);
+    cf->matrix.CopyOnlyMatrix(&gCamera.m_cameraMatrix);
     CVector t;
     cf->playerX = FindPlayerCoors_560ce0(&t, -1)->x;
     cf->playerY = FindPlayerCoors_560ce0(&t, -1)->y;
     cf->playerZ = FindPlayerCoors_560ce0(&t, -1)->z;
     cf->underwaterness = gUnderWaterness;
     cf->remoteVehicle = gPlayerInfos[gPlayerIndex].m_pRemoteVehicle != 0;
-    g_9f7534_462 += 0x5c;
+    gReplayRecordOffset += 0x5c;
     tReplayClockBlock* r = ReplayWriteCur<tReplayClockBlock>();
     r->type = 6;
     r->hours = gClockHours;
     r->minutes = gClockMinutes;
-    g_9f7534_462 += 4;
+    gReplayRecordOffset += 4;
     tReplayWeatherBlock* wb = ReplayWriteCur<tReplayWeatherBlock>();
     wb->type = 7;
     wb->oldWeather = (char)gOldWeather;
     wb->newWeather = (char)gNewWeather;
     wb->interp = gInterp;
-    g_9f7534_462 += 8;
+    gReplayRecordOffset += 8;
     tReplayTimeMsBlock* tm = ReplayWriteCur<tReplayTimeMsBlock>();
     tm->type = 9;
     tm->timeMs = gTimeMs;
-    g_9f7534_462 += 8;
+    gReplayRecordOffset += 8;
     for (int i = 0; i < vehs->size; i++) {
         CAutomobile* v = (CAutomobile*)&vehs->objects[i];
         if (vehs->flags[i].free || !v || !v->m_rwObject)
@@ -1637,24 +1642,24 @@ void RecordThisFrame_462de0() {
             case 0xb:
                 b->type = 1;
                 rec->StoreVehicle(v, i);
-                g_9f7534_462 += 0x34;
+                gReplayRecordOffset += 0x34;
                 break;
             case 3:
                 b->type = 0x10;
                 rec->StoreVehicle(v, i);
                 ((tReplayHeliBlock*)rec)->rotorSpeed = v->m_wheelSpeed[1];
-                g_9f7534_462 += 0x38;
+                gReplayRecordOffset += 0x38;
                 break;
             case 4:
                 b->type = 0x11;
                 rec->StoreVehicle(v, i);
                 ((tReplayPlaneBlock*)rec)->field_38 = ((CPlane*)v)->field_9c8;
                 ((tReplayPlaneBlock*)rec)->propSpeed = ((CPlane*)v)->m_fPropSpeed;
-                g_9f7534_462 += 0x3c;
+                gReplayRecordOffset += 0x3c;
                 break;
             case 6:
                 ((tReplayTrainBlock*)rec)->StoreTrain((CTrain*)v, i);
-                g_9f7534_462 += 0x4c;
+                gReplayRecordOffset += 0x4c;
                 break;
             case 9:
                 // sic: the original keeps one shared steer conversion (bikeSteer) for both bike subtypes
@@ -1670,7 +1675,7 @@ void RecordThisFrame_462de0() {
                 bikeSteerY = CallVfunc_bc_462((CVehicle*)v)->y;
             bikeSteer:
                 ((tReplayBikeBlock*)rec)->steerAngle = (char)(int)(bikeSteerY * 50.0);
-                g_9f7534_462 += 0x38;
+                gReplayRecordOffset += 0x38;
                 break;
         }
     }
@@ -1686,10 +1691,10 @@ void RecordThisFrame_462de0() {
             if ((unsigned short)(p->m_modelIndex - 0x122) <= 10)
                 b->modelId = 7;
             b->pedType = (char)p->m_pedType;
-            g_9f7534_462 += 8;
+            gReplayRecordOffset += 8;
             if (p->IsPlayer()) {
                 MakeRecord13_460db0(p->m_playerData->m_pPedClothesDesc, ReplayWriteCur<tReplayClothesBlock>());
-                g_9f7534_462 += 0x78;
+                gReplayRecordOffset += 0x78;
             }
             p->m_nSecondPedFlags |= 0x2000;
         }
@@ -1704,32 +1709,32 @@ void RecordThisFrame_462de0() {
         b->index = (unsigned char)i;
         b->start = s->m_vecStart;
         b->end = s->m_vecEnd;
-        g_9f7534_462 += 0x1c;
+        gReplayRecordOffset += 0x1c;
     }
     tReplayCameraBlock* cb = ReplayWriteCur<tReplayCameraBlock>();
     cb->type = 0xc;
     cb->field_4 = gCamera.m_nCamShakeStart;
     cb->field_8 = gCamera.m_fCamShakeForce;
-    cb->flags ^= (cb->flags ^ g_ce94e9) & 1;
-    cb->flags ^= (g_ce94ea * 2 ^ cb->flags) & 2;
+    cb->flags ^= (cb->flags ^ gVideoCam) & 1;
+    cb->flags ^= (gLiftCam * 2 ^ cb->flags) & 2;
     cb->area = (char)gCurrArea;
-    g_9f7534_462 += 0x10;
-    g_9f7538_462[g_9f7534_462] = 8;
-    g_9f7534_462 += 4;
-    g_9f7538_462[g_9f7534_462] = 0;
+    gReplayRecordOffset += 0x10;
+    gReplayRecordBuffer[gReplayRecordOffset] = 8;
+    gReplayRecordOffset += 4;
+    gReplayRecordBuffer[gReplayRecordOffset] = 0;
 }
 // while recording, a record 0xd with the vehicle's pool index
 // 0x4633e0
 void RecordVehicleDeleted(CVehicle* v) {
     if (gReplayMode != 0)
         return;
-    if ((unsigned)(g_9f7534_462 + 4) > 99984)
+    if ((unsigned)(gReplayRecordOffset + 4) > 99984)
         Func_462d80();
     tReplayRemoveBlock* b = ReplayWriteCur<tReplayRemoveBlock>();
     b->type = 0xd;
     b->index = (short)((int)((CVehiclePoolSlot*)v - gVehiclePool->objects));
-    g_9f7534_462 += 4;
-    g_9f7538_462[g_9f7534_462] = 0;
+    gReplayRecordOffset += 4;
+    gReplayRecordBuffer[gReplayRecordOffset] = 0;
 }
 
 // while recording, a record 0xe with the ped's pool index
@@ -1737,24 +1742,25 @@ void RecordVehicleDeleted(CVehicle* v) {
 void RecordPedDeleted(CPed* p) {
     if (gReplayMode != 0)
         return;
-    if ((unsigned)(g_9f7534_462 + 4) > 99984)
+    if ((unsigned)(gReplayRecordOffset + 4) > 99984)
         Func_462d80();
     tReplayRemoveBlock* b = ReplayWriteCur<tReplayRemoveBlock>();
     b->type = 0xe;
     b->index = (short)gPedPool->GetIndex(p);
-    g_9f7534_462 += 4;
-    g_9f7538_462[g_9f7534_462] = 0;
+    gReplayRecordOffset += 4;
+    gReplayRecordBuffer[gReplayRecordOffset] = 0;
 }
 
+// name: behaviour: empties the replay buffers unless a playback is running
 // 0x4634c0
-void Func_4634c0() {
+void EmptyReplayBuffer() {
     if (gReplayMode == 1)
         return;
     ObjectPool<CPed>* peds = gPedPool;
-    memset(gReplayBufferState, 0, 8); // all 8 bytes, as in Func_462c70
-    g_9f7534_462 = 0;
-    g_9f753c_462 = 0;
-    g_9f7538_462 = gReplayBuffer;
+    memset(gReplayBufferState, 0, 8); // all 8 bytes, as in InitReplay
+    gReplayRecordOffset = 0;
+    gReplayRecordBufferIndex = 0;
+    gReplayRecordBuffer = gReplayBuffer;
     gReplayBufferState[0] = 2;
     gReplayBuffer[0] = 0;
     for (int i = peds->size; i;) {
@@ -1776,8 +1782,9 @@ void Func_4634c0() {
     }
 }
 
+// name: behaviour: after a playback, deletes the replay-created peds/vehicles, re-adds the rest and restores the saved camera, player info, clock, timers and weather
 // 0x463580
-void Func_463580() {
+void RestoreStateAfterPlayback() {
     for (int i = 0; i < gPedPool->size; i++) {
         if (!gPedPool->flags[i].free) {
             CPed* p = ((CPed*)(&gPedPool->objects[i]));
@@ -1807,42 +1814,42 @@ void Func_463580() {
             }
         }
     }
-    memcpy(&gCamera, g_9f74c4_45f, sizeof(CCamera));
-    operator delete(g_9f74c4_45f);
-    g_9f74c4_45f = 0;
+    memcpy(&gCamera, gReplaySavedCamera, sizeof(CCamera));
+    operator delete(gReplaySavedCamera);
+    gReplaySavedCamera = 0;
     gPlayerInfos[0].Func_462910(&gReplayPlayerInfo);
-    gTimeScale = g_9f7500_45f;
-    gPrevTimeInMs = g_9f751c_45f;
-    gTimeStep = g_9f74fc_45f;
-    gPrevTimeInMs_c0fd60 = g_9f7510_45f;
-    gTimeStep_c0fd4c = g_9f74f8_45f;
-    gTimeMs = g_9f7524_45f;
-    g_9f74ae_45f++;
-    g_c0fd68 = g_9f7518_45f;
-    g_c0fd70 = g_9f7520_45f;
-    gTime2 = g_9f750c_45f;
-    g_c0fd64 = g_9f7514_45f;
+    gTimeScale = gReplaySavedTimeScale;
+    gPrevTimeInMs = gReplaySavedPrevTimeInMs;
+    gTimeStep = gReplaySavedTimeStep;
+    gPPPPrevTimeInMs = gReplaySavedPPPPrevTimeInMs;
+    gTimeStepNonClipped = gReplaySavedTimeStepNonClipped;
+    gTimeMs = gReplaySavedTimeMs;
+    gReplaySavedClockMinutes++;
+    gPPrevTimeInMs = gReplaySavedPPrevTimeInMs;
+    gTimeInMsNonClipped = gReplaySavedTimeInMsNonClipped;
+    gTime2 = gReplaySavedTime2;
+    gPPPrevTimeInMs = gReplaySavedPPPrevTimeInMs;
     gReplayPlayerInfo.m_PlayerData.m_pWanted = 0;
     gReplayPlayerInfo.m_PlayerData.m_pPedClothesDesc = 0;
     gReplayPlayerInfo.m_PlayerData.m_pArrestingCop = 0;
     gReplayPlayerInfo.m_pSkinTexture = 0;
-    gFrameCounter = g_9f7508_45f;
-    SetTimeOfDay(g_9f74af_45f, g_9f74ae_45f, 0);
-    gInterp = g_9f74b0_45f;
-    gOldWeather = g_9f74b8_45f;
-    gNewWeather = g_9f74b4_45f;
-    gCurrArea = (unsigned char)g_9f7046_45f;
-    (gPedTypeCounts_c9bf78 + 1)[0] = (unsigned int)g_9f7054_45f[0];
+    gFrameCounter = gReplaySavedFrameCounter;
+    SetTimeOfDay(gReplaySavedClockHours, gReplaySavedClockMinutes, 0);
+    gInterp = gReplaySavedInterp;
+    gOldWeather = gReplaySavedOldWeather;
+    gNewWeather = gReplaySavedNewWeather;
+    gCurrArea = (unsigned char)gReplaySavedCurrArea;
+    (gPedTypeCounts + 1)[0] = (unsigned int)gReplaySavedPedTypeCount1;
     for (int k = 0; k < 4; k++) {
-        (gPedTypeCounts_c9bf78 + 1)[1 + k] = g_9f7440_45f[k];
-        (gPedTypeCounts_c9bf78 + 1)[16 + k] = g_9f7440_45f[15 + k];
+        (gPedTypeCounts + 1)[1 + k] = gReplaySavedPedTypeCounts[k];
+        (gPedTypeCounts + 1)[16 + k] = gReplaySavedPedTypeCounts[15 + k];
     }
 }
 
 // 0x4637d0
 void Func_4637d0() {
     for (int i = 0; i < 0x8c; i++)
-        g_9f7210[i] = -1;
+        gReplayPedSlots[i] = -1;
     int dst = 0;
     for (int slot = 0; slot < 0x8c; slot++) {
         if (!gPedPool->GetAt(slot)) {
@@ -1851,7 +1858,7 @@ void Func_4637d0() {
                 if (dst >= 0x8c)
                     return;
             }
-            g_9f7210[dst] = slot;
+            gReplayPedSlots[dst] = slot;
             dst++;
             if (dst >= 0x8c)
                 return;
@@ -1863,7 +1870,7 @@ void Func_4637d0() {
 void Func_463850() {
     int dst = 0;
     for (int i = 0; i < 0x6e; i++)
-        g_9f7058[i] = -1;
+        gReplayVehicleSlots[i] = -1;
     for (int slot = 0; slot < 0x6e; slot++) {
         if (!gVehiclePool->GetAt(slot)) {
             while (!Func_462780(dst)) {
@@ -1871,7 +1878,7 @@ void Func_463850() {
                 if (dst >= 0x6e)
                     return;
             }
-            g_9f7058[dst] = slot;
+            gReplayVehicleSlots[dst] = slot;
             dst++;
             if (dst >= 0x6e)
                 return;
@@ -1879,22 +1886,23 @@ void Func_463850() {
     }
 }
 
+// name: behaviour: ends a playback (restore state, reload scene, camera fade, volumes)
 // 0x463900
-void Func_463900() {
+void FinishReplayPlayback() {
     if (gReplayMode != 1)
         return;
-    Func_463580();
+    RestoreStateAfterPlayback();
     gReplayMode = 0;
-    if (g_9f7047_462 != 0) {
+    if (gReplayLoadedScene != 0) {
         float pos[3] = {g_9f7498_45f, g_9f7494_45f, g_9f7490_45f};
-        g_bffbdc = GetLevelFromPosition_585c80(pos);
+        gCurrLevel = GetLevelFromPosition(pos);
         LoadCollisionAroundCamera();
-        LoadScene_40fd60((float*)pos);
+        StreamingLoadScene((float*)pos);
     }
-    g_9f7047_462 = 0;
-    if (g_9f74ad_462 != 0) {
-        Func_462c70();
-        Func_4619f0();
+    gReplayLoadedScene = 0;
+    if (gReplayLoadedFromFile != 0) {
+        InitReplay();
+        ClearReplayRecordedFlags();
     }
     gCamera.RestoreWithJumpCut(0, 0, 0);
     gCamera.Fade(0.0f, 0);
@@ -1911,52 +1919,52 @@ void Func_463900() {
 
 // 0x463a40
 void Func_463a40() {
-    g_9f74c4_45f = (CCamera*)operator_new_852ef2(sizeof(CCamera));
-    memcpy(g_9f74c4_45f, &gCamera, sizeof(CCamera));
+    gReplaySavedCamera = (CCamera*)operator_new_852ef2(sizeof(CCamera));
+    memcpy(gReplaySavedCamera, &gCamera, sizeof(CCamera));
     gReplayPlayerInfo.Func_462910(&gPlayerInfos[0]);
-    g_9f7500_45f = gTimeScale;
+    gReplaySavedTimeScale = gTimeScale;
     gPlayerInfos[0].m_PlayerData.m_pWanted = 0;
     gPlayerInfos[0].m_PlayerData.m_pPedClothesDesc = 0;
-    g_9f74fc_45f = gTimeStep;
+    gReplaySavedTimeStep = gTimeStep;
     gPlayerInfos[0].m_PlayerData.m_pArrestingCop = 0;
     gPlayerInfos[0].m_pSkinTexture = 0;
-    g_9f74f8_45f = gTimeStep_c0fd4c;
+    gReplaySavedTimeStepNonClipped = gTimeStepNonClipped;
     gPlayerInfos[0].m_PlayerData.m_nMeleeWeaponAnimReferenced = 0;
     gPlayerInfos[0].m_PlayerData.m_nMeleeWeaponAnimReferencedExtra = 0;
-    g_9f74b0_45f = gInterp;
-    g_9f7524_45f = gTimeMs;
-    g_9f7520_45f = g_c0fd70;
-    g_9f751c_45f = gPrevTimeInMs;
-    g_9f7518_45f = g_c0fd68;
-    g_9f7514_45f = g_c0fd64;
-    g_9f7510_45f = gPrevTimeInMs_c0fd60;
-    g_9f750c_45f = gTime2;
-    g_9f7508_45f = gFrameCounter;
-    g_9f74af_45f = gClockHours;
-    g_9f74ae_45f = gClockMinutes;
-    g_9f74b8_45f = gOldWeather;
-    g_9f74b4_45f = gNewWeather;
+    gReplaySavedInterp = gInterp;
+    gReplaySavedTimeMs = gTimeMs;
+    gReplaySavedTimeInMsNonClipped = gTimeInMsNonClipped;
+    gReplaySavedPrevTimeInMs = gPrevTimeInMs;
+    gReplaySavedPPrevTimeInMs = gPPrevTimeInMs;
+    gReplaySavedPPPrevTimeInMs = gPPPrevTimeInMs;
+    gReplaySavedPPPPrevTimeInMs = gPPPPrevTimeInMs;
+    gReplaySavedTime2 = gTime2;
+    gReplaySavedFrameCounter = gFrameCounter;
+    gReplaySavedClockHours = gClockHours;
+    gReplaySavedClockMinutes = gClockMinutes;
+    gReplaySavedOldWeather = gOldWeather;
+    gReplaySavedNewWeather = gNewWeather;
     // copied in the original's order (high end, middle, low end)
-    g_9f7440_45f[18] = (gPedTypeCounts_c9bf78 + 1)[19];
-    g_9f7440_45f[17] = (gPedTypeCounts_c9bf78 + 1)[18];
-    g_9f7440_45f[16] = (gPedTypeCounts_c9bf78 + 1)[17];
-    g_9f7440_45f[15] = (gPedTypeCounts_c9bf78 + 1)[16];
-    g_9f7440_45f[4] = (gPedTypeCounts_c9bf78 + 1)[5];
-    g_9f7440_45f[5] = (gPedTypeCounts_c9bf78 + 1)[6];
-    g_9f7440_45f[6] = (gPedTypeCounts_c9bf78 + 1)[7];
-    g_9f7440_45f[7] = (gPedTypeCounts_c9bf78 + 1)[8];
-    g_9f7440_45f[8] = (gPedTypeCounts_c9bf78 + 1)[9];
-    g_9f7440_45f[9] = (gPedTypeCounts_c9bf78 + 1)[10];
-    g_9f7440_45f[10] = (gPedTypeCounts_c9bf78 + 1)[11];
-    g_9f7440_45f[11] = (gPedTypeCounts_c9bf78 + 1)[12];
-    g_9f7440_45f[12] = (gPedTypeCounts_c9bf78 + 1)[13];
-    g_9f7440_45f[13] = (gPedTypeCounts_c9bf78 + 1)[14];
-    g_9f7440_45f[14] = (gPedTypeCounts_c9bf78 + 1)[15];
-    g_9f7440_45f[3] = (gPedTypeCounts_c9bf78 + 1)[4];
-    g_9f7440_45f[2] = (gPedTypeCounts_c9bf78 + 1)[3];
-    g_9f7440_45f[1] = (gPedTypeCounts_c9bf78 + 1)[2];
-    g_9f7440_45f[0] = (gPedTypeCounts_c9bf78 + 1)[1];
-    g_9f7054_45f[0] = (gPedTypeCounts_c9bf78 + 1)[0];
+    gReplaySavedPedTypeCounts[18] = (gPedTypeCounts + 1)[19];
+    gReplaySavedPedTypeCounts[17] = (gPedTypeCounts + 1)[18];
+    gReplaySavedPedTypeCounts[16] = (gPedTypeCounts + 1)[17];
+    gReplaySavedPedTypeCounts[15] = (gPedTypeCounts + 1)[16];
+    gReplaySavedPedTypeCounts[4] = (gPedTypeCounts + 1)[5];
+    gReplaySavedPedTypeCounts[5] = (gPedTypeCounts + 1)[6];
+    gReplaySavedPedTypeCounts[6] = (gPedTypeCounts + 1)[7];
+    gReplaySavedPedTypeCounts[7] = (gPedTypeCounts + 1)[8];
+    gReplaySavedPedTypeCounts[8] = (gPedTypeCounts + 1)[9];
+    gReplaySavedPedTypeCounts[9] = (gPedTypeCounts + 1)[10];
+    gReplaySavedPedTypeCounts[10] = (gPedTypeCounts + 1)[11];
+    gReplaySavedPedTypeCounts[11] = (gPedTypeCounts + 1)[12];
+    gReplaySavedPedTypeCounts[12] = (gPedTypeCounts + 1)[13];
+    gReplaySavedPedTypeCounts[13] = (gPedTypeCounts + 1)[14];
+    gReplaySavedPedTypeCounts[14] = (gPedTypeCounts + 1)[15];
+    gReplaySavedPedTypeCounts[3] = (gPedTypeCounts + 1)[4];
+    gReplaySavedPedTypeCounts[2] = (gPedTypeCounts + 1)[3];
+    gReplaySavedPedTypeCounts[1] = (gPedTypeCounts + 1)[2];
+    gReplaySavedPedTypeCounts[0] = (gPedTypeCounts + 1)[1];
+    gReplaySavedPedTypeCount1 = (gPedTypeCounts + 1)[0];
 }
 
 // 0x463c50
@@ -1974,7 +1982,7 @@ unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* pa
             case 0: {
                 unsigned char bufIdx = param_1->bufIdx;
                 if (gReplayBufferState[bufIdx] == 2) {
-                    Func_463900();
+                    FinishReplayPlayback();
                     return 1;
                 }
                 bufIdx = (unsigned char)((bufIdx + 1) % 8);
@@ -1984,7 +1992,7 @@ unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* pa
                 break;
             }
             case 1: {
-                int slot = g_9f7058[(unsigned char)(char)rec->poolRef];
+                int slot = gReplayVehicleSlots[(unsigned char)(char)rec->poolRef];
                 if (!gVehiclePool->GetAt(slot)) {
                     short model = rec->modelId;
                     if (gStreamingInfo[model].loadState != 1) {
@@ -2030,7 +2038,7 @@ unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* pa
                         }
                     }
                 }
-                slot = g_9f7058[(unsigned char)(char)rec->poolRef];
+                slot = gReplayVehicleSlots[(unsigned char)(char)rec->poolRef];
                 if (!gVehiclePool->flags[slot].free && &gVehiclePool->objects[slot] != 0) {
                     CVehicle* v = &gVehiclePool->objects[slot];
                     ((tReplayVehicleBlock*)rec)->ExtractVehicleUpdateData((CAutomobile*)v, param_2);
@@ -2039,7 +2047,7 @@ unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* pa
                 break;
             }
             case 2: {
-                int slot = g_9f7058[(unsigned char)(char)rec->poolRef];
+                int slot = gReplayVehicleSlots[(unsigned char)(char)rec->poolRef];
                 if (!gVehiclePool->GetAt(slot)) {
                     short model = rec->modelId;
                     if (gStreamingInfo[model].loadState == 1) {
@@ -2057,7 +2065,7 @@ unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* pa
                         RequestModel_408b00(model, 0);
                     }
                 }
-                slot = g_9f7058[(unsigned char)(char)rec->poolRef];
+                slot = gReplayVehicleSlots[(unsigned char)(char)rec->poolRef];
                 if (!gVehiclePool->flags[slot].free && &gVehiclePool->objects[slot] != 0) {
                     CVehicle* v = &gVehiclePool->objects[slot];
                     ((tReplayBmxBlock*)rec)->ExtractBmxUpdateData((CBike*)v, param_2);
@@ -2070,7 +2078,7 @@ unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* pa
                 param_1->off += 8;
                 break;
             case 4: {
-                int slot = g_9f7210[(unsigned char)(char)rec->poolRef];
+                int slot = gReplayPedSlots[(unsigned char)(char)rec->poolRef];
                 if (slot < 0) {
                     param_1->off += 0x34;
                 } else {
@@ -2081,7 +2089,7 @@ unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* pa
             }
             case 5: {
                 float inv = 1.0f - param_2;
-                float* camRows = &gCamera.field_974.right.x;
+                float* camRows = &gCamera.m_cameraMatrix.right.x;
                 for (int k = 0; k < 4; k++) {
                     camRows[k * 4 + 0] *= inv;
                     camRows[k * 4 + 1] *= inv;
@@ -2095,20 +2103,20 @@ unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* pa
                     mRows[k * 4 + 1] *= param_2;
                     mRows[k * 4 + 2] *= param_2;
                 }
-                gCamera.field_974.Func_5b1250(&m);
+                gCamera.m_cameraMatrix.Func_5b1250(&m);
                 RwFrame* frame = gCamera.m_pRwCamera->object.object.parent;
-                frame->modelling.pos.x = gCamera.field_974.pos.x;
-                frame->modelling.pos.y = gCamera.field_974.pos.y;
-                frame->modelling.pos.z = gCamera.field_974.pos.z;
-                frame->modelling.at.x = gCamera.field_974.up.x;
-                frame->modelling.at.y = gCamera.field_974.up.y;
-                frame->modelling.at.z = gCamera.field_974.up.z;
-                frame->modelling.up.x = gCamera.field_974.at.x;
-                frame->modelling.up.y = gCamera.field_974.at.y;
-                frame->modelling.up.z = gCamera.field_974.at.z;
-                frame->modelling.right.x = gCamera.field_974.right.x;
-                frame->modelling.right.y = gCamera.field_974.right.y;
-                frame->modelling.right.z = gCamera.field_974.right.z;
+                frame->modelling.pos.x = gCamera.m_cameraMatrix.pos.x;
+                frame->modelling.pos.y = gCamera.m_cameraMatrix.pos.y;
+                frame->modelling.pos.z = gCamera.m_cameraMatrix.pos.z;
+                frame->modelling.at.x = gCamera.m_cameraMatrix.up.x;
+                frame->modelling.at.y = gCamera.m_cameraMatrix.up.y;
+                frame->modelling.at.z = gCamera.m_cameraMatrix.up.z;
+                frame->modelling.up.x = gCamera.m_cameraMatrix.at.x;
+                frame->modelling.up.y = gCamera.m_cameraMatrix.at.y;
+                frame->modelling.up.z = gCamera.m_cameraMatrix.at.z;
+                frame->modelling.right.x = gCamera.m_cameraMatrix.right.x;
+                frame->modelling.right.y = gCamera.m_cameraMatrix.right.y;
+                frame->modelling.right.z = gCamera.m_cameraMatrix.right.z;
                 g_9f7050_45f = g_9f7050_45f * inv + cr->playerX * param_2;
                 g_9f704c_45f = g_9f704c_45f * inv + cr->playerY * param_2;
                 g_9f7048_45f = g_9f7048_45f * inv + cr->playerZ * param_2;
@@ -2144,13 +2152,13 @@ unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* pa
             case 0xc:
                 gCamera.m_nCamShakeStart = ((tReplayCameraBlock*)rec)->field_4;
                 gCamera.m_fCamShakeForce = ((tReplayCameraBlock*)rec)->field_8;
-                g_ce94e9 = ((tReplayCameraBlock*)rec)->flags & 1;
-                g_ce94ea = (((tReplayCameraBlock*)rec)->flags >> 1) & 1;
+                gVideoCam = ((tReplayCameraBlock*)rec)->flags & 1;
+                gLiftCam = (((tReplayCameraBlock*)rec)->flags >> 1) & 1;
                 gCurrArea = ((tReplayCameraBlock*)rec)->area;
                 param_1->off += 0x10;
                 break;
             case 0xd: {
-                int slot = g_9f7058[((tReplayRemoveBlock*)rec)->index];
+                int slot = gReplayVehicleSlots[((tReplayRemoveBlock*)rec)->index];
                 if (slot >= 0 && !gVehiclePool->flags[slot].free) {
                     CVehicle* v = &gVehiclePool->objects[slot];
                     if (v) {
@@ -2162,7 +2170,7 @@ unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* pa
                 break;
             }
             case 0xe: {
-                int slot = g_9f7210[((tReplayRemoveBlock*)rec)->index];
+                int slot = gReplayPedSlots[((tReplayRemoveBlock*)rec)->index];
                 if (slot >= 0 && !gPedPool->flags[slot].free) {
                     CPed* p = ((CPed*)(&gPedPool->objects[slot]));
                     if (p) {
@@ -2174,7 +2182,7 @@ unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* pa
                 break;
             }
             case 0xf: {
-                int slot = g_9f7058[(unsigned char)(char)rec->poolRef];
+                int slot = gReplayVehicleSlots[(unsigned char)(char)rec->poolRef];
                 if (!gVehiclePool->GetAt(slot)) {
                     short model = rec->modelId;
                     if (gStreamingInfo[model].loadState == 1) {
@@ -2192,7 +2200,7 @@ unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* pa
                         RequestModel_408b00(model, 0);
                     }
                 }
-                slot = g_9f7058[(unsigned char)(char)rec->poolRef];
+                slot = gReplayVehicleSlots[(unsigned char)(char)rec->poolRef];
                 if (!gVehiclePool->flags[slot].free && &gVehiclePool->objects[slot] != 0) {
                     CVehicle* v = &gVehiclePool->objects[slot];
                     ((tReplayBikeBlock*)rec)->ExtractBikeUpdateData((CBike*)v, param_2);
@@ -2201,7 +2209,7 @@ unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* pa
                 break;
             }
             case 0x10: {
-                int slot = g_9f7058[(unsigned char)(char)rec->poolRef];
+                int slot = gReplayVehicleSlots[(unsigned char)(char)rec->poolRef];
                 if (!gVehiclePool->GetAt(slot)) {
                     short model = rec->modelId;
                     if (gStreamingInfo[model].loadState == 1) {
@@ -2219,7 +2227,7 @@ unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* pa
                         RequestModel_408b00(model, 0);
                     }
                 }
-                slot = g_9f7058[(unsigned char)(char)rec->poolRef];
+                slot = gReplayVehicleSlots[(unsigned char)(char)rec->poolRef];
                 if (!gVehiclePool->flags[slot].free && &gVehiclePool->objects[slot] != 0) {
                     CHeli* v = (CHeli*)&gVehiclePool->objects[slot];
                     ((tReplayVehicleBlock*)rec)->ExtractVehicleUpdateData(v, param_2);
@@ -2229,7 +2237,7 @@ unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* pa
                 break;
             }
             case 0x11: {
-                int slot = g_9f7058[(unsigned char)(char)rec->poolRef];
+                int slot = gReplayVehicleSlots[(unsigned char)(char)rec->poolRef];
                 if (!gVehiclePool->GetAt(slot)) {
                     short model = rec->modelId;
                     if (gStreamingInfo[model].loadState == 1) {
@@ -2247,7 +2255,7 @@ unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* pa
                         RequestModel_408b00(model, 0);
                     }
                 }
-                slot = g_9f7058[(unsigned char)(char)rec->poolRef];
+                slot = gReplayVehicleSlots[(unsigned char)(char)rec->poolRef];
                 if (!gVehiclePool->flags[slot].free && &gVehiclePool->objects[slot] != 0) {
                     CPlane* v = (CPlane*)&gVehiclePool->objects[slot];
                     ((tReplayVehicleBlock*)rec)->ExtractVehicleUpdateData(v, param_2);
@@ -2258,7 +2266,7 @@ unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* pa
                 break;
             }
             case 0x12: {
-                int slot = g_9f7058[(unsigned char)(char)rec->poolRef];
+                int slot = gReplayVehicleSlots[(unsigned char)(char)rec->poolRef];
                 if (!gVehiclePool->GetAt(slot)) {
                     short model = rec->modelId;
                     if (gStreamingInfo[model].loadState == 1) {
@@ -2276,7 +2284,7 @@ unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* pa
                         RequestModel_408b00(model, 0);
                     }
                 }
-                slot = g_9f7058[(unsigned char)(char)rec->poolRef];
+                slot = gReplayVehicleSlots[(unsigned char)(char)rec->poolRef];
                 if (!gVehiclePool->flags[slot].free && &gVehiclePool->objects[slot] != 0) {
                     CVehicle* v = &gVehiclePool->objects[slot];
                     rec->ExtractTrainUpdateData((CTrain*)v, param_2);
@@ -2304,16 +2312,16 @@ void Func_464970(int a, float b, float c, float d, int e) {
     gReplayMode = 1;
     g_9f74ec_45f = d;
     g_9f74b7_45f = (char)a;
-    g_9f74ad_462 = 0;
+    gReplayLoadedFromFile = 0;
     g_9f74ac_45f = 1;
-    g_9f749c_462 = 0;
+    gReplayFreeCamFrames = 0;
     if (FindPlayerVehicle(-1, false) != 0) {
         g_9f748c_45f = AERadioTrackManager.GetCurrentRadioStationID();
         AudioEngine.StopRadio(0, 0);
     } else {
         g_9f748c_45f = 0;
     }
-    g_9f7046_45f = (char)gCurrArea;
+    gReplaySavedCurrArea = (char)gCurrArea;
     int i = 0;
     while (i < 8 && gReplayBufferState[i] != 2)
         i++;
@@ -2334,24 +2342,24 @@ void Func_464970(int a, float b, float c, float d, int e) {
     Func_461a70();
     gPlayerInfos[0].m_ped = (CPlayerPed*)Func_461bd0();
     if ((char)e == 0) {
-        g_9f7047_462 = 1;
+        gReplayLoadedScene = 1;
         g_9f7498_45f = (gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos())->x;
         g_9f7494_45f = (gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos())->y;
         CVector* camPos = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
         g_9f7490_45f = camPos->z;
         Func_461eb0(&pos);
-        g_bffbdc = GetLevelFromPosition_585c80(&pos.x);
+        gCurrLevel = GetLevelFromPosition(&pos.x);
         LoadCollisionAroundCamera();
-        LoadScene_40fd60(&pos.x);
+        StreamingLoadScene(&pos.x);
     } else {
-        g_9f7047_462 = 0;
+        gReplayLoadedScene = 0;
     }
     Func_775fc0_445();
     InitFxRecords_769590();
     Func_734ac0();
     gFireManager.DestroyAllFxSystems();
     gCamera.Func_5180a0();
-    Func_734230(70.0f);
+    SetFOV(70.0f);
     gCamera.RestoreWithJumpCut(0, 0, 0);
     gCamera.Fade(0.0f, 0);
     gCamera.ProcessFade();
@@ -2397,7 +2405,7 @@ void Func_464c20() {
         FileClose(f);
         SetWorkDir("");
         Func_464970(0, 0.0f, 0.0f, 0.0f, 0);
-        g_9f74ad_462 = 1;
+        gReplayLoadedFromFile = 1;
         g_9f74ac_45f = 1;
         Func_461a70();
     }
@@ -2420,22 +2428,22 @@ void Func_464d40() {
 // stop a replay; in cutscenes, menus and the like playback ends and 0x462c70 runs
 // 0x464da0
 void UpdateReplay() {
-    if (g_bd6f3e || (*(short*)&CPad::GetPad(0)->field_10e) || gMenu.field_5c || g_9e22a4) {
+    if (gCutsceneProcessing || (*(short*)&CPad::GetPad(0)->DisablePlayerControls) || gMenu.InOptionsMenu || gEntryExitState) {
         if (gReplayMode == 1)
-            Func_463900();
-        Func_462c70();
+            FinishReplayPlayback();
+        InitReplay();
         return;
     }
     if (gCodePause || gUserPause)
         return;
     if (gReplayMode == 0) {
-        if (gTimeMs - gLastRecord_9f7504 > 0x1a) {
-            gLastRecord_9f7504 = gTimeMs;
+        if (gTimeMs - gReplayLastRecordTime > 0x1a) {
+            gReplayLastRecordTime = gTimeMs;
             RecordThisFrame_462de0();
         }
     } else if (gReplayMode == 1)
         Func_464d40();
-    if (g_ccef37 || !gDebugReplayKeys)
+    if (gFadeValue || !gDebugReplayKeys)
         return;
     if (gReplayMode == 0) {
         if (gControls.GetIsKeyboardKeyJustDown(0x3e9))
@@ -2445,5 +2453,5 @@ void UpdateReplay() {
         else if (gControls.GetIsKeyboardKeyJustDown(0x3eb))
             Func_464c20();
     } else if (gReplayMode == 1 && (gControls.GetIsKeyboardKeyJustDown(0x3e9) || gControls.GetIsKeyboardKeyJustDown(0x3eb)))
-        Func_463900();
+        FinishReplayPlayback();
 }

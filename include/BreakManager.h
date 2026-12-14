@@ -32,13 +32,13 @@ struct CBreakObject {
 };
 typedef char CBreakObject_size_check[sizeof(CBreakObject) == 0x20 || sizeof(void*) != 4 ? 1 : -1];
 struct CBreakManager {
-    bool Func_5b5110();                                       // 0x5b5110 (no state; a method only because the callers pass this)
-    void Func_5b5120();                                       // 0x5b5120
+    bool Init();                                       // 0x5b5110 (no state; a method only because the callers pass this)
+    void Exit();                                       // 0x5b5120
     bool Add(CObject* o, CVector* v, float f, int a); // 0x5b58a0 a free entry (+0x1 clear) set up for o
-    void Func_5b55e0();                                       // 0x5b55e0 (called on the manager 0xc41308; strides the 0x20-byte groups)
+    void ResetAll();                                       // 0x5b55e0 (called on the manager 0xc41308; strides the 0x20-byte groups)
     void Update(float t);                                     // 0x5b5130
     void Render(char pass);                                   // 0x5b53b0
     CBreakObject groups[64];                               // +0x0
 };
 typedef char CBreakManager_size_check[sizeof(CBreakManager) == 0x800 || sizeof(void*) != 4 ? 1 : -1];
-extern CBreakManager gBreakMgr_5b5110; // 0xc41308
+extern CBreakManager gBreakMan; // 0xc41308

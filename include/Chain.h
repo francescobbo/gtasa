@@ -19,17 +19,17 @@ public:
     CVector pos[32];         // +0x0
     CVector speed[32];       // +0x180
     intptr_t id;             // +0x300 the owner's address as a number (SetupChain 0x56d120 compares it)
-    float field_304;         // +0x304
-    float field_308;         // +0x308
+    float GroundHeight;         // +0x304; name: Android CRope::GroundHeight (SetupRope stores 0, the ground z of point 0 later)
+    float m_RopeLength;         // +0x308; name: Android CRope::m_RopeLength (10 / 50 / 68 / 20 by type)
     float segLength;         // +0x30c
     CEntity* attached;       // +0x310 (registered reference)
     CObject* object;         // +0x314 (0x56c180)
     CEntity* held;           // +0x318 what the hook carries (registered reference)
-    float field_31c;         // +0x31c 0.9 when attached to a vehicle (type 2), else 0.5
+    float m_fWinchHeight;         // +0x31c 0.9 when attached to a vehicle (type 2), else 0.5; name: Android CRope::m_fWinchHeight
     unsigned time;           // +0x320 0 or a time (0xc0fd74 based)
     unsigned char count;     // +0x324
     unsigned char type;      // +0x325 0 = unused
-    unsigned char field_326; // +0x326
+    unsigned char m_WinchDisabled; // +0x326; name: Android CRope::m_WinchDisabled (60 frames after a release, counted down)
     unsigned char flags;     // +0x327 bit 0 set up, bit 2 from the caller
 };
 typedef char CChain_size_check[sizeof(CChain) == 0x328 || sizeof(void*) != 4 ? 1 : -1];

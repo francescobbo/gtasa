@@ -69,7 +69,7 @@ static float BitsFloat(int i) {
     return u.f;
 }
 void StreamSpecialPeds(int a0);                        // 0x40cc20
-void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
+void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
 static inline void EnsureMatrix_5a74b0(CPlaceable* obj) {
     obj->AllocateMatrix();                                  // 0x560570
     obj->m_placement.UpdateMatrix((CMatrix*)obj->m_matrix); // 0x5600f0
@@ -262,9 +262,9 @@ void FurnitureGroup_c::Exit() {
     FurnitureSubGroup_c* iVar1;
 
     for (iVar1 = (FurnitureSubGroup_c*)m_list.head; iVar1 != 0; iVar1 = (FurnitureSubGroup_c*)iVar1->m_pair.next) {
-        iVar1->m_list.Func_4b03c0();
+        iVar1->m_list.RemoveAll();
     }
-    m_list.Func_4b03c0();
+    m_list.RemoveAll();
     return;
 }
 
@@ -324,14 +324,14 @@ FurnitureManager_c::FurnitureManager_c() {}
 
 // 0x5a6630
 void FurnitureManager_c::Exit() {
-    m_freeList.Func_4b03c0();
+    m_freeList.RemoveAll();
     FurnitureGroup_c* param_1 = m_groups;
     int iVar2 = 9;
     do {
         for (FurnitureSubGroup_c* iVar1 = (FurnitureSubGroup_c*)param_1->m_list.head; iVar1 != 0; iVar1 = (FurnitureSubGroup_c*)iVar1->m_pair.next) {
-            iVar1->m_list.Func_4b03c0();
+            iVar1->m_list.RemoveAll();
         }
-        param_1->m_list.Func_4b03c0();
+        param_1->m_list.RemoveAll();
         param_1++;
         iVar2--;
     } while (iVar2 != 0);

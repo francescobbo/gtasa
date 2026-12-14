@@ -2372,9 +2372,9 @@ void CTaskSimpleCarCloseDoorFromOutside::StartAnim_6709e0(CPed* ped) {
         unsigned char flagB = 0;
         if (veh->m_nVehicleType == 0 && ((CAutomobile*)veh)->m_damageManager.GetEngineStatus() >= 0xe1)
             flagB = 1;
-        bool stick = padp->field_0 != 0 || padp->field_2 != 0 || padp->field_10 != 0 || padp->field_12 != 0 || padp->field_14 != 0;
-        bool c1 = padp->field_10e == 0 && veh->m_nDoorLock != 6 &&
-                  (padp->GetTarget() || stick || padp->field_16 != 0);
+        bool stick = padp->NewState.LeftStickX != 0 || padp->NewState.LeftStickY != 0 || padp->NewState.DPadUp != 0 || padp->NewState.DPadDown != 0 || padp->NewState.DPadLeft != 0;
+        bool c1 = padp->DisablePlayerControls == 0 && veh->m_nDoorLock != 6 &&
+                  (padp->GetTarget() || stick || padp->NewState.DPadRight != 0);
         if (c1 || veh->m_pFire != 0 || flagB) {
             if (veh->m_nVehicleType == 0) {
                 CDamageManager* h = &((CAutomobile*)veh)->m_damageManager;

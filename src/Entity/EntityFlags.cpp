@@ -1,4 +1,5 @@
 // Boundary: unproven: objmap low; CEntity flag setters, CPhysical flags, CEntryInfoNode and CColData helpers at 0x552e00-0x553130
+#include "ColLine.h"
 #include "Common.h"
 #include "ShadowLights.h"
 #include "ColourSet_577.h"
@@ -99,9 +100,9 @@
 #include "RwHelpers.h"
 class CEntity;
 class CPed;
-extern float g_ccef24;                                   // 0xccef24
+extern float gLODDistance;                                   // 0xccef24
 float Func_734240();                                   // 0x734240
-extern float g_ccef30;                                 // 0xccef30
+extern float gAspectRatio;                                 // 0xccef30
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
 void Sprite2dInitPerFrame();                                           // 0x756aa0
 void Func_541b70();                                                    // 0x541b70
@@ -118,17 +119,17 @@ void FontRender();                                     // 0x737b80
 void Func_541b70();                                    // 0x541b70
 void Func_761290();                                    // 0x761290
 void ShowFrame(RwCamera* cam);                           // 0x637290: show raster
-extern float g_ccef30;                                 // 0xccef30: aspect ratio
+extern float gAspectRatio;                                 // 0xccef30: aspect ratio
 extern int gScreenH;                                             // 0xca3db4
 extern CAudioEngine AudioEngine;                          // 0x93c998
 extern int gScreenH;                         // 0xca3db4
 void FontRender();                        // 0x737b80
-extern char g_bd6f3d;               // 0xbd6f3d
+extern char gCutsceneRunning;               // 0xbd6f3d
 extern float gTimeStep; // 0xc0fd50
 extern float gTimeStep;        // 0xc0fd50
-extern char g_bd6f3d;            // 0xbd6f3d
+extern char gCutsceneRunning;            // 0xbd6f3d
 extern int gScreenH;             // 0xca3db4
-extern float g_ccef24;           // 0xccef24
+extern float gLODDistance;           // 0xccef24
 
 
 struct RwRect;
@@ -137,9 +138,9 @@ struct RwRect;
 
 // 0x552e30
 int CColData::GetLineCount() {
-    if (this->field_7 & 1)
+    if (this->m_flags & 1)
         return 0;
-    return this->field_6;
+    return this->m_nNoOfLines;
 }
 
 // 0x552eb0
@@ -234,8 +235,8 @@ CVector Func_552e00(const CVector* a, const CVector* b) {
 }
 
 // 0x552e40
-char* CColData::Func_552e40(int param_2) {
-    return this->field_10 + param_2 * 0x20;
+CColLine* CColData::Func_552e40(int param_2) {
+    return &this->m_pLines[param_2];
 }
 
 struct Obj_552e50 {

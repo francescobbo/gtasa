@@ -179,7 +179,7 @@ void CPedPotentialCollisionScanner::Func_622b40(CPed* ped, CEntity* a) {
         if (!(DotProduct(d, ped->m_matrix->up) > 0.0f))
             continue;
         CColSphere sp;
-        sp.Set_41aa80(0.7f, *(o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement), 0, 0, (char)0xff);
+        sp.Set(0.7f, *(o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement), 0, 0, (char)0xff);
         CVector i1, i2;
         if (sp.IntersectLine(ped->Func_4701d0(), target, &i1, &i2)) {
             float d2 = d.MagnitudeSqr();

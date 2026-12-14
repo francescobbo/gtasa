@@ -105,9 +105,9 @@ float gDraft_93fd58 = 5.9604645e-8f; // 0x93fd58
 float gDraft_bfff24; // 0xbfff24
 class CEntity;
 class CPed;
-extern float g_ccef24;                                   // 0xccef24
+extern float gLODDistance;                                   // 0xccef24
 void Func_54b8e0();                                      // 0x54b8e0
-void Func_637440();              // 0x637440
+void RsRwTerminate();              // 0x637440
 void Sprite2dInitPerFrame();                                           // 0x756aa0
 void Func_541b70();                                                    // 0x541b70
 void Func_761290();                                                    // 0x761290
@@ -139,12 +139,12 @@ void RenderFogEffect_73f370(); // 0x73f370
 extern int gScreenH;                         // 0xca3db4
 void FontRender();                        // 0x737b80
 bool Func_54db10(unsigned short r, unsigned short g, unsigned short b, unsigned short r2, unsigned short g2, unsigned short b2, short a); // 0x54db10 begin the frame
-extern char g_bd6f3d;               // 0xbd6f3d
+extern char gCutsceneRunning;               // 0xbd6f3d
 extern float gTimeStep; // 0xc0fd50
 extern float gTimeStep;        // 0xc0fd50
-extern char g_bd6f3d;            // 0xbd6f3d
+extern char gCutsceneRunning;            // 0xbd6f3d
 extern int gScreenH;             // 0xca3db4
-extern float g_ccef24;           // 0xccef24
+extern float gLODDistance;           // 0xccef24
 extern char gRenderingMirror;            // 0xce9504
 RwImage* RsGrabScreen(RwCamera* camera);     // 0x637980
 float Func_755250();                       // 0x755250
@@ -153,15 +153,16 @@ void Func_734b80();                 // 0x734b80 (the plane trails pass: calls Re
 
 
 int AttachPlugins();                                      // 0x54dbf0
-void Func_54dc90();                                       // 0x54dc90
+void Terminate3D();                                       // 0x54dc90
 struct RwRect;
 void CameraSize(RwCamera* cam, RwRect* rect, float viewWindow, float aspect); // 0x763d50
 
 
 
 float gFov = 45.0f; // 0x94cc04 , an angle in degrees (times pi/360, then tan)
+// name: Android Terminate3D (ShutdownRenderWare + RsRwTerminate)
 // 0x54dc90
-void Func_54dc90() {
+void Terminate3D() {
     Func_54b8e0();
     if (gGammaSaved) {
         IDirect3DDevice9* device = (IDirect3DDevice9*)RwD3D9GetCurrentD3DDevice();
@@ -169,7 +170,7 @@ void Func_54dc90() {
             device->SetGammaRamp(0, D3DSGR_CALIBRATE, &gSavedGamma);
         gGammaSaved = false;
     }
-    Func_637440();
+    RsRwTerminate();
 }
 
 // Plugin attach calls (event 9, RenderWare RwEngineInit..Open time). RenderWare 3.6 functions
@@ -187,7 +188,7 @@ int Func_763ca0();  // 0x763ca0
 
 void Func_736da0(float a);                             // 0x736da0
 float Func_734240();                                   // 0x734240
-extern float g_ccef30;                                 // 0xccef30
+extern float gAspectRatio;                                 // 0xccef30
 void Func_766fe0(RwCamera* cam);                           // 0x766fe0
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
 // 0x54da10
@@ -196,7 +197,7 @@ bool BeginClearedFrame(char r, char g, char b, char r2, char g2, char b2, short 
     Func_736da0(255.0f);
     unsigned char clear[4] = {(unsigned char)r, (unsigned char)g, (unsigned char)b, (unsigned char)a};
     unsigned char fill[4] = {(unsigned char)r2, (unsigned char)g2, (unsigned char)b2, (unsigned char)a};
-    float aspect = g_ccef30;
+    float aspect = gAspectRatio;
     float t = (gFov * (PI / 360.0f));
     CameraSize(gRwCamera, 0, tan(t), aspect);
     Func_766fe0(gRwCamera);
@@ -222,7 +223,7 @@ void RenderSkyBackdrop();   // 0x72c930
 bool Func_54db10(unsigned short, unsigned short, unsigned short, unsigned short, unsigned short, unsigned short, short) {
     float t = (gFov * (PI / 360.0f));
     Func_734240();
-    CameraSize(gRwCamera, 0, tan(t), g_ccef30);
+    CameraSize(gRwCamera, 0, tan(t), gAspectRatio);
     Func_766fe0(gRwCamera);
     RwCameraClear(gRwCamera, (RwRGBA *)gClearColours, 6);
     if (!RsCameraBeginUpdate(gRwCamera))
@@ -287,7 +288,7 @@ void FontRender();                                     // 0x737b80
 void Func_541b70();                                    // 0x541b70
 void Func_761290();                                    // 0x761290
 void ShowFrame(RwCamera* cam);                           // 0x637290: show raster
-extern float g_ccef30;                                 // 0xccef30: aspect ratio
+extern float gAspectRatio;                                 // 0xccef30: aspect ratio
 
 extern int gScreenH;                                             // 0xca3db4
 extern CAudioEngine AudioEngine;                          // 0x93c998
@@ -408,7 +409,7 @@ RwCamera* Draft_54dcd0(RwCamera* param_1, int param_2, int param_3) {
     Func_7531a0();
     Func_56cdc0();
     Func_45e5a0();
-    if (g_cb9044 != 0 || NumberOfScriptSearchLights != 0) {
+    if (gNumberOfSearchLights != 0 || NumberOfScriptSearchLights != 0) {
         Func_6f8f40();
         Func_6fc590();
         Func_499910();

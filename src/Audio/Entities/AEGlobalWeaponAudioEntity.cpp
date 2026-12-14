@@ -16,14 +16,16 @@
 float gSpeeds_91e754[3] = {1.08f, 1.0f, 0.92f}; // 0x91e754
 float g_91e76c = 0.0004f; // 0x91e76c
 // 0x91e778..0x91e787 are four scalars, not an array: +4 is a float (3.3f) between the times
-unsigned gTime_91e778 = 6500; // 0x91e778
-float gF_91e77c = 3.3f; // 0x91e77c
-unsigned gTime_91e780 = 5000; // 0x91e780
-unsigned gTime_91e784 = 5000; // 0x91e784
-int gCount_bf0980; // 0xbf0980
-int gType_bf0984; // 0xbf0984
-int gDelay_bf0988; // 0xbf0988
-int gState_bf098c; // 0xbf098c
+// names (this block, gFogHorn*/gWaterfall* below, gAmbience*): Android CAEGlobalWeaponAudioEntity::ServiceAmbientGunFire's
+// statics (GunShots, Weapon, Delay, State, LastTime, vFogHornPosition*, vWaterfallPosition*, AE_FOG_HORN_*, AE_WATERFALL_*)
+unsigned gSecondFogHornDelay = 6500; // 0x91e778
+float gFogHornVolumeDec = 3.3f; // 0x91e77c
+unsigned gFogHornFullVolumeLength = 5000; // 0x91e780
+unsigned gFogHornLength = 5000; // 0x91e784
+int gAmbientGunShots; // 0xbf0980
+int gAmbientGunWeapon; // 0xbf0984
+int gAmbientGunDelay; // 0xbf0988
+int gAmbienceState; // 0xbf098c
 // Inline sound setter emitted by Service.
 // 0x4e9a60 target: ?SetRollOffFactor@CAESound@@QAEXM@Z
 
@@ -124,45 +126,45 @@ void CAEGlobalWeaponAudioEntity::ProjectileFire(int type, CEntity* entity, int e
 
 // 0x4e9d60
 void CAEGlobalWeaponAudioEntity::Service() {
-    if (!(gStatic_bf09d0 & 1)) {
-        gStatic_bf09d0 |= 1;
-        gLastTime_bf09cc = gTimeMs;
+    if (!(gAmbienceStaticInitFlags & 1)) {
+        gAmbienceStaticInitFlags |= 1;
+        gAmbienceLastTime = gTimeMs;
     }
     CAESound s;
-    if (!(gStatic_bf09d0 & 2)) {
-        gPt_bf09c0.x = -2683.0f;
-        gPt_bf09c0.y = 1445.0f;
-        gPt_bf09c0.z = 37.0f;
-        gStatic_bf09d0 |= 2;
+    if (!(gAmbienceStaticInitFlags & 2)) {
+        gFogHornPosition.x = -2683.0f;
+        gFogHornPosition.y = 1445.0f;
+        gFogHornPosition.z = 37.0f;
+        gAmbienceStaticInitFlags |= 2;
     }
-    if (!(gStatic_bf09d0 & 4)) {
-        gPt_bf09b4.x = -2683.0f;
-        gPt_bf09b4.y = 1804.0f;
-        gPt_bf09b4.z = 69.0f;
-        gStatic_bf09d0 |= 4;
+    if (!(gAmbienceStaticInitFlags & 4)) {
+        gFogHornPosition2.x = -2683.0f;
+        gFogHornPosition2.y = 1804.0f;
+        gFogHornPosition2.z = 69.0f;
+        gAmbienceStaticInitFlags |= 4;
     }
-    if (!(gStatic_bf09d0 & 8)) {
-        gStatic_bf09d0 |= 8;
-        gPt_bf09a8.x = 2075.3f;
-        gPt_bf09a8.y = 1925.9f;
-        gPt_bf09a8.z = 13.0f;
+    if (!(gAmbienceStaticInitFlags & 8)) {
+        gAmbienceStaticInitFlags |= 8;
+        gWaterfallPosition1.x = 2075.3f;
+        gWaterfallPosition1.y = 1925.9f;
+        gWaterfallPosition1.z = 13.0f;
     }
-    if (!(gStatic_bf09d0 & 0x10)) {
-        gStatic_bf09d0 |= 0x10;
-        gPt_bf099c.x = 2085.8f;
-        gPt_bf099c.y = 1905.5f;
-        gPt_bf099c.z = 11.3f;
+    if (!(gAmbienceStaticInitFlags & 0x10)) {
+        gAmbienceStaticInitFlags |= 0x10;
+        gWaterfallPosition2.x = 2085.8f;
+        gWaterfallPosition2.y = 1905.5f;
+        gWaterfallPosition2.z = 11.3f;
     }
-    if (!(gStatic_bf09d0 & 0x20)) {
-        gStatic_bf09d0 |= 0x20;
-        gPt_bf0990.x = 2091.5f;
-        gPt_bf0990.y = 1888.9f;
-        gPt_bf0990.z = 11.1f;
+    if (!(gAmbienceStaticInitFlags & 0x20)) {
+        gAmbienceStaticInitFlags |= 0x20;
+        gWaterfallPosition3.x = 2091.5f;
+        gWaterfallPosition3.y = 1888.9f;
+        gWaterfallPosition3.z = 11.1f;
     }
     // sic: the first call (0x513970 inside 0x513b50) comes before the entity exists, with this == 0, so
     // this is only read where the original reads it
 #define PLANE (this->m_Physical)
-    switch (gState_bf098c) {
+    switch (gAmbienceState) {
         case 0:
             if (gWeatherRegion == 1) {
                 if (gFrameCounter & 0x3ff)
@@ -175,43 +177,43 @@ void CAEGlobalWeaponAudioEntity::Service() {
                 PlPos_4e9(plane)->y += sinf(a) * r;
                 float z = PosZ_4e9(plane)->z;
                 PosZ_4e9(plane)->z = (z < 20.0f) ? z : 20.0f;
-                gState_bf098c = 1;
-                PickAmbientGunFire(&gCount_bf0980, &gType_bf0984, &gDelay_bf0988);
+                gAmbienceState = 1;
+                PickAmbientGunFire(&gAmbientGunShots, &gAmbientGunWeapon, &gAmbientGunDelay);
             } else if (gWeatherRegion != 3) {
                 if (gWeatherRegion != 4 && 0.5f <= gLowFog && !(gFrameCounter & 0x3ff)) {
-                    if (Dist2_4e9(CamPos_4e9(), &gPt_bf09c0) < gGate_91e7a8 && AEAudioHardware.IsSoundBankLoaded(0x3b, 0) && !gGateSound) {
-                        s.Initialise(0x11, 0xd, this, gPt_bf09c0, gGate_91e7a4, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
-                        (&s)->m_Speed = gGate_91e7a0;
-                        s.SetRollOffFactor(gGate_91e79c);
-                        s.field_56 = 4;
+                    if (Dist2_4e9(CamPos_4e9(), &gFogHornPosition) < gFogHornRadiusSqr && AEAudioHardware.IsSoundBankLoaded(0x3b, 0) && !gGateSound) {
+                        s.Initialise(0x11, 0xd, this, gFogHornPosition, gFogHornVolume, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+                        (&s)->m_Speed = gFogHornFreq;
+                        s.SetRollOffFactor(gFogHornRollOff);
+                        s.m_Flags = 4;
                         gGateSound = AESoundManager.RequestNewSound(&s);
-                        gLastTime_bf09cc = gTimeMs;
-                        gState_bf098c = 2;
+                        gAmbienceLastTime = gTimeMs;
+                        gAmbienceState = 2;
                     }
                 }
             } else {
-                if (Dist2_4e9(CamPos_4e9(), &gPt_bf099c) < gPlane_91e798 && AEAudioHardware.IsSoundBankLoaded(0x27, 2) && !gPlaneSounds[0] && !gPlaneSounds[1] && !gPlaneSounds[2]) {
-                    s.Initialise(2, 3, this, gPt_bf09a8, gPlane_91e794, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
-                    (&s)->m_Speed = gPlane_91e790;
-                    s.SetRollOffFactor(gPlane_91e78c);
-                    s.field_56 = 4;
+                if (Dist2_4e9(CamPos_4e9(), &gWaterfallPosition2) < gWaterfallRadiusSqr && AEAudioHardware.IsSoundBankLoaded(0x27, 2) && !gPlaneSounds[0] && !gPlaneSounds[1] && !gPlaneSounds[2]) {
+                    s.Initialise(2, 3, this, gWaterfallPosition1, gWaterfallVolume, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+                    (&s)->m_Speed = gWaterfallFreq;
+                    s.SetRollOffFactor(gWaterfallRollOff);
+                    s.m_Flags = 4;
                     gPlaneSounds[0] = AESoundManager.RequestNewSound(&s);
-                    s.Initialise(2, 3, this, gPt_bf099c, gPlane_91e794, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
-                    (&s)->m_Speed = gPlane_91e788 + gPlane_91e790;
-                    s.SetRollOffFactor(gPlane_91e78c);
-                    s.field_56 = 4;
+                    s.Initialise(2, 3, this, gWaterfallPosition2, gWaterfallVolume, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+                    (&s)->m_Speed = gWaterfallAntiphaseFreq + gWaterfallFreq;
+                    s.SetRollOffFactor(gWaterfallRollOff);
+                    s.m_Flags = 4;
                     gPlaneSounds[1] = AESoundManager.RequestNewSound(&s);
-                    s.Initialise(2, 3, this, gPt_bf0990, gPlane_91e794, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
-                    (&s)->m_Speed = gPlane_91e790 - gPlane_91e788;
-                    s.SetRollOffFactor(gPlane_91e78c);
-                    s.field_56 = 4;
+                    s.Initialise(2, 3, this, gWaterfallPosition3, gWaterfallVolume, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+                    (&s)->m_Speed = gWaterfallFreq - gWaterfallAntiphaseFreq;
+                    s.SetRollOffFactor(gWaterfallRollOff);
+                    s.m_Flags = 4;
                     gPlaneSounds[2] = AESoundManager.RequestNewSound(&s);
-                    gState_bf098c = 5;
+                    gAmbienceState = 5;
                 }
             }
             break;
         case 1: {
-            if (gTimeMs < gDelay_bf0988 + gLastTime_bf09cc)
+            if (gTimeMs < gAmbientGunDelay + gAmbienceLastTime)
                 break;
             CVector pc;
             CVector* p = FindPlayerCoors_560ce0(&pc, -1);
@@ -219,62 +221,62 @@ void CAEGlobalWeaponAudioEntity::Service() {
             CVector d = CVector(p->x - q->x, p->y - q->y, p->z - q->z);
             if (24.0f < (&d)->Magnitude()) {
                 PLANE->m_typeStatus = PLANE->m_typeStatus & 0xfe | 6;
-                AudioEngine.ReportWeaponEvent(0x91, gType_bf0984, (CEntity*)PLANE);
-                if (--gCount_bf0980) {
-                    if (gType_bf0984 == 0x16)
-                        gDelay_bf0988 = RandomTrackIndex(500, 0x4b0);
-                    else if (gType_bf0984 == 0x1e)
-                        gDelay_bf0988 = RandomTrackIndex(0x5a, 0x1c2);
-                    gLastTime_bf09cc = gTimeMs;
+                AudioEngine.ReportWeaponEvent(0x91, gAmbientGunWeapon, (CEntity*)PLANE);
+                if (--gAmbientGunShots) {
+                    if (gAmbientGunWeapon == 0x16)
+                        gAmbientGunDelay = RandomTrackIndex(500, 0x4b0);
+                    else if (gAmbientGunWeapon == 0x1e)
+                        gAmbientGunDelay = RandomTrackIndex(0x5a, 0x1c2);
+                    gAmbienceLastTime = gTimeMs;
                     break;
                 }
                 if (RandomRange(0, 100) < 0x28) {
-                    PickAmbientGunFire(&gCount_bf0980, &gType_bf0984, &gDelay_bf0988);
-                    gLastTime_bf09cc = gTimeMs;
+                    PickAmbientGunFire(&gAmbientGunShots, &gAmbientGunWeapon, &gAmbientGunDelay);
+                    gAmbienceLastTime = gTimeMs;
                     break;
                 }
             }
-            gState_bf098c = 0;
-            gLastTime_bf09cc = gTimeMs;
+            gAmbienceState = 0;
+            gAmbienceLastTime = gTimeMs;
             break;
         }
         case 2:
-            if (gTime_91e784 + gLastTime_bf09cc < gTimeMs) {
+            if (gFogHornLength + gAmbienceLastTime < gTimeMs) {
                 if (gGateSound)
                     gGateSound->StopSound();
-                gState_bf098c = 3;
+                gAmbienceState = 3;
                 break;
             }
             goto fade;
         case 3:
-            if (gTime_91e778 + gLastTime_bf09cc < gTimeMs && AEAudioHardware.IsSoundBankLoaded(0x3b, 0) && !gGateSound) {
-                s.Initialise(0x11, 0xd, this, gPt_bf09b4, gGate_91e7a4, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
-                (&s)->m_Speed = gGate_91e774;
-                s.SetRollOffFactor(gGate_91e79c);
-                s.field_56 = 4;
+            if (gSecondFogHornDelay + gAmbienceLastTime < gTimeMs && AEAudioHardware.IsSoundBankLoaded(0x3b, 0) && !gGateSound) {
+                s.Initialise(0x11, 0xd, this, gFogHornPosition2, gFogHornVolume, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+                (&s)->m_Speed = gFogHornFreq2;
+                s.SetRollOffFactor(gFogHornRollOff);
+                s.m_Flags = 4;
                 gGateSound = AESoundManager.RequestNewSound(&s);
-                gLastTime_bf09cc = gTimeMs;
-                gState_bf098c = 4;
+                gAmbienceLastTime = gTimeMs;
+                gAmbienceState = 4;
             }
             break;
         case 4:
-            if (gTime_91e784 + gLastTime_bf09cc < gTimeMs) {
+            if (gFogHornLength + gAmbienceLastTime < gTimeMs) {
                 if (gGateSound)
                     gGateSound->StopSound();
-                gState_bf098c = 0;
+                gAmbienceState = 0;
                 break;
             }
         fade:
-            if (gTime_91e780 + gLastTime_bf09cc < gTimeMs && gGateSound)
-                gGateSound->m_Volume -= gF_91e77c;
+            if (gFogHornFullVolumeLength + gAmbienceLastTime < gTimeMs && gGateSound)
+                gGateSound->m_Volume -= gFogHornVolumeDec;
             break;
         case 5:
-            if (gWeatherRegion == 3 && !(gPlane_91e798 < Dist2_4e9(CamPos_4e9(), &gPt_bf099c)))
+            if (gWeatherRegion == 3 && !(gWaterfallRadiusSqr < Dist2_4e9(CamPos_4e9(), &gWaterfallPosition2)))
                 break;
             for (int i = 0; i < 3; i++)
                 if (gPlaneSounds[i])
                     gPlaneSounds[i]->StopSound();
-            gState_bf098c = 0;
+            gAmbienceState = 0;
             break;
     }
 #undef PLANE
@@ -306,25 +308,25 @@ void CAEGlobalWeaponAudioEntity::AddAudioEvent(int event, int a1, CEntity* a2) {
 float g_bf097c = g_91e76c * 10.0; // 0xbf097c
 
 // Owned settings / state (original initial image).
-CVector gPt_bf09c0 = CVector(0.0f, 0.0f, 0.0f);                     // 0xbf09c0
-CVector gPt_bf09b4 = CVector(0.0f, 0.0f, 0.0f);                     // 0xbf09b4
-CVector gPt_bf09a8 = CVector(0.0f, 0.0f, 0.0f);                     // 0xbf09a8
-CVector gPt_bf099c = CVector(0.0f, 0.0f, 0.0f);                     // 0xbf099c
-CVector gPt_bf0990 = CVector(0.0f, 0.0f, 0.0f);                     // 0xbf0990
-float gGate_91e79c = 60.0f;                  // 0x91e79c
-float gGate_91e7a0 = 1.0f;                   // 0x91e7a0
-float gGate_91e7a4 = 12.0f;                  // 0x91e7a4
-float gGate_91e7a8 = 4000000.0f;             // 0x91e7a8
-float gGate_91e774 = 1.2f;    // 0x91e774
-float gPlane_91e788 = 0.01f; // 0x91e788
-float gPlane_91e78c = 2.5f;                  // 0x91e78c
-float gPlane_91e790 = 1.0f;                  // 0x91e790
-float gPlane_91e794 = -3.0f;                 // 0x91e794
-float gPlane_91e798 = 10000.0f;              // 0x91e798
+CVector gFogHornPosition = CVector(0.0f, 0.0f, 0.0f);                     // 0xbf09c0
+CVector gFogHornPosition2 = CVector(0.0f, 0.0f, 0.0f);                     // 0xbf09b4
+CVector gWaterfallPosition1 = CVector(0.0f, 0.0f, 0.0f);                     // 0xbf09a8
+CVector gWaterfallPosition2 = CVector(0.0f, 0.0f, 0.0f);                     // 0xbf099c
+CVector gWaterfallPosition3 = CVector(0.0f, 0.0f, 0.0f);                     // 0xbf0990
+float gFogHornRollOff = 60.0f;                  // 0x91e79c
+float gFogHornFreq = 1.0f;                   // 0x91e7a0
+float gFogHornVolume = 12.0f;                  // 0x91e7a4
+float gFogHornRadiusSqr = 4000000.0f;             // 0x91e7a8
+float gFogHornFreq2 = 1.2f;    // 0x91e774
+float gWaterfallAntiphaseFreq = 0.01f; // 0x91e788
+float gWaterfallRollOff = 2.5f;                  // 0x91e78c
+float gWaterfallFreq = 1.0f;                  // 0x91e790
+float gWaterfallVolume = -3.0f;                 // 0x91e794
+float gWaterfallRadiusSqr = 10000.0f;              // 0x91e798
 
 CAESound* gGateSound = 0;       // 0xbf0978
 CAESound* gPlaneSounds[3] = {}; // 0xbf096c
 
-unsigned gLastTime_bf09cc = 0; // 0xbf09cc
+unsigned gAmbienceLastTime = 0; // 0xbf09cc
 
-unsigned gStatic_bf09d0 = 0; // 0xbf09d0
+unsigned gAmbienceStaticInitFlags = 0; // 0xbf09d0 (name: behaviour, the init-guard bits of those statics)

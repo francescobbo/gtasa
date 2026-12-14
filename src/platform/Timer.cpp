@@ -18,11 +18,13 @@ unsigned gCounterPerMs; // 0xc0fd24
 unsigned g_counterSuspendDepth; // 0xc0fd3c
 
 // Unit 0x57a570-0x57abf0 (split from FindPlayer.cpp; start: high objmap boundary): performance-counter timing.
-int g_c0fd5c; // 0xc0fd5c
-unsigned gPrevTimeInMs_c0fd60; // 0xc0fd60
-int g_c0fd64; // 0xc0fd64
-int g_c0fd68; // 0xc0fd68
-int g_c0fd70; // 0xc0fd70
+// names of gPrevTimeInMsNonClipped..gTimeInMsNonClipped, gSlowMotionScale, gGameFPS, gSlowMotionActive,
+// gTimeStepNonClipped: Android CTimer statics (m_snPPPPreviousTimeInMilliseconds, game_FPS, ...; same Initialise/Update)
+int gPrevTimeInMsNonClipped; // 0xc0fd5c
+unsigned gPPPPrevTimeInMs; // 0xc0fd60
+int gPPPrevTimeInMs; // 0xc0fd64
+int gPPrevTimeInMs; // 0xc0fd68
+int gTimeInMsNonClipped; // 0xc0fd70
 unsigned gTimeMs; // 0xc0fd74 game time in ms
 
 // The pointer at 0xc0fd20 is called like QueryPerformanceCounter's 64-bit result (edx:eax).
@@ -34,19 +36,19 @@ bool g_counterSuspendEnabled; // 0xc0fd38
 extern float gTimeScale;              // 0xc0fd58
 extern float gTimeStep;               // 0xc0fd50
 extern float gTimeStepMin;            // 0xc0fd48
-float gF_c0fd54; // 0xc0fd54
-float gF_c0fd44; // 0xc0fd44
+float gSlowMotionScale; // 0xc0fd54
+float gGameFPS; // 0xc0fd44
 extern unsigned char gUserPause;       // 0xc0fd3a
 extern unsigned char gCodePause;      // 0xc0fd39
-char g_c0fd7c; // 0xc0fd7c
-extern char gFlag_c0fd7d;             // 0xc0fd7d
-extern int g_c0fd64;                  // 0xc0fd64
-extern int g_c0fd68;                  // 0xc0fd68
-extern int g_c0fd5c;                  // 0xc0fd5c
-extern int g_c0fd70;                  // 0xc0fd70
+char gSlowMotionActive; // 0xc0fd7c
+extern char gSkipProcessThisFrame;             // 0xc0fd7d
+extern int gPPPrevTimeInMs;                  // 0xc0fd64
+extern int gPPrevTimeInMs;                  // 0xc0fd68
+extern int gPrevTimeInMsNonClipped;                  // 0xc0fd5c
+extern int gTimeInMsNonClipped;                  // 0xc0fd70
 extern __int64 gCounterStart;         // 0xc0fd30
 __int64 GetPerformanceCounter();      // 0x57a570
-__int64 Func_57a590();                // 0x57a590: fallback counter (no performance counter)
+__int64 GetMillisecondTime();                // 0x57a590: fallback counter (no performance counter)
 
 // 0x57a570
 __int64 GetPerformanceCounter() {
@@ -57,58 +59,61 @@ __int64 GetPerformanceCounter() {
 
 // Resets the timer state; counter = QueryPerformanceCounter with frequency / 1000 ticks per ms,
 // or the fallback at one tick per ms.
+// name: Android CTimer::Initialise
 // 0x57a5b0
-void Func_57a5b0() {
+void InitialiseTimer() {
     gTimeScale = 1.0f;
     gUserPause = 0;
     gTimeStep = 1.0f;
     gCodePause = 0;
     gTimeStepMin = 1.0f;
-    g_c0fd7c = 0;
-    gFlag_c0fd7d = 0;
-    gF_c0fd54 = -1.0f;
-    gPrevTimeInMs_c0fd60 = 0;
-    g_c0fd64 = 0;
-    g_c0fd68 = 0;
-    gF_c0fd44 = 0.0f;
+    gSlowMotionActive = 0;
+    gSkipProcessThisFrame = 0;
+    gSlowMotionScale = -1.0f;
+    gPPPPrevTimeInMs = 0;
+    gPPPrevTimeInMs = 0;
+    gPPrevTimeInMs = 0;
+    gGameFPS = 0.0f;
     gPrevTimeInMs = 0;
-    g_c0fd5c = 0;
+    gPrevTimeInMsNonClipped = 0;
     gTimeMs = 0;
     gFrameCounter = 0;
     g_counterSuspendDepth = 0;
     g_counterSuspendEnabled = 0;
-    g_c0fd70 = 1;
+    gTimeInMsNonClipped = 1;
     gTime2 = 1;
     LARGE_INTEGER f;
     if (QueryPerformanceFrequency(&f)) {
         g_pfnReadCounter = GetPerformanceCounter;
         gCounterPerMs = f.LowPart / 1000;
     } else {
-        g_pfnReadCounter = Func_57a590;
+        g_pfnReadCounter = GetMillisecondTime;
         gCounterPerMs = 1;
     }
     gCounterStart = g_pfnReadCounter();
 }
 
 // Nested suspend: the outermost call records the counter (names from behaviour).
+// name: Android CTimer::Shutdown
 // 0x57a690
-void Func_57a690() { g_counterSuspendEnabled = 0; }
+void ShutdownTimer() { g_counterSuspendEnabled = 0; }
 
-float gTimeStep_c0fd4c; // 0xc0fd4c frame time / 20 ms
-extern char g_ce94eb;          // 0xce94eb
+float gTimeStepNonClipped; // 0xc0fd4c frame time / 20 ms
+extern char gSnapShotActive;          // 0xce94eb
 // advances the game clock by `ticks` counter ticks; time step clamped to [0.01, 3] (1e-5 floor on the copy)
+// name: Android CTimer::UpdateVariables
 // 0x57a6a0
-void Func_57a6a0(float ticks) {
+void UpdateTimerVariables(float ticks) {
     float ms = ticks / gCounterPerMs;
-    g_c0fd70 = (int)(unsigned)(ms + (unsigned)g_c0fd70);
-    gTimeStep_c0fd4c = (float)(ms / 20.0);
+    gTimeInMsNonClipped = (int)(unsigned)(ms + (unsigned)gTimeInMsNonClipped);
+    gTimeStepNonClipped = (float)(ms / 20.0);
     unsigned step = (unsigned)ms;
     if (step > 300)
         step = 300;
     gTimeMs += step;
-    if (gTimeStep_c0fd4c < 0.01f && !gUserPause && !gCodePause && !g_ce94eb)
-        gTimeStep_c0fd4c = 0.01f;
-    float v = gTimeStep_c0fd4c;
+    if (gTimeStepNonClipped < 0.01f && !gUserPause && !gCodePause && !gSnapShotActive)
+        gTimeStepNonClipped = 0.01f;
+    float v = gTimeStepNonClipped;
     gTimeStepMin = gTimeStep;
     if (v >= 3.0f)
         v = 3.0f;
@@ -141,12 +146,12 @@ DWORD TimerRead() {
 
 // 0x57a8b0
 void StreamingDisableTimer() {
-    gPrevTimeInMs_c0fd60 = gTimeMs;
-    g_c0fd64 = gTimeMs;
-    g_c0fd68 = gTimeMs;
+    gPPPPrevTimeInMs = gTimeMs;
+    gPPPrevTimeInMs = gTimeMs;
+    gPPrevTimeInMs = gTimeMs;
     gPrevTimeInMs = gTimeMs;
     g_counterSuspendEnabled = 0;
-    g_c0fd5c = g_c0fd70;
+    gPrevTimeInMsNonClipped = gTimeInMsNonClipped;
 }
 
 // time scale below 1 (slow motion)
@@ -168,12 +173,12 @@ void StreamingEnableTimer() {
     if (!g_pfnReadCounter)
         return;
     g_counterSuspendEnabled = true;
-    gF_c0fd44 = (float)(1000.0 / (float)(unsigned)(g_c0fd70 - g_c0fd5c));
-    gPrevTimeInMs_c0fd60 = g_c0fd64;
-    g_c0fd64 = g_c0fd68;
-    g_c0fd68 = gPrevTimeInMs;
+    gGameFPS = (float)(1000.0 / (float)(unsigned)(gTimeInMsNonClipped - gPrevTimeInMsNonClipped));
+    gPPPPrevTimeInMs = gPPPrevTimeInMs;
+    gPPPrevTimeInMs = gPPrevTimeInMs;
+    gPPrevTimeInMs = gPrevTimeInMs;
     gPrevTimeInMs = gTimeMs;
-    g_c0fd5c = g_c0fd70;
+    gPrevTimeInMsNonClipped = gTimeInMsNonClipped;
     __int64 now = g_pfnReadCounter();
     float delta = (float)(unsigned __int64)(now - gCounterStart);
     if (!gUserPause && !gCodePause)
@@ -182,7 +187,7 @@ void StreamingEnableTimer() {
     gTime2 = (int)(unsigned)((double)delta / (float)gCounterPerMs + gTime2);
     if (gUserPause || gCodePause)
         delta = 0.0f;
-    Func_57a6a0(delta);
+    UpdateTimerVariables(delta);
     gFrameCounter++;
 }
 
@@ -213,13 +218,14 @@ void CPlaceName::Func_57ab70() {
     Func_594c80(name, 0);
 }
 
-DWORD Func_637260(); // 0x637260: time in ms
+DWORD RsTimer(); // 0x637260: time in ms
 
 // 0x57aba0
 void CPlaceName::ClearZone() { m_pZone = 0; }
 
+// name: Android GetMillisecondTime (RsTimer as a 64-bit value)
 // 0x57a590
-__int64 Func_57a590() { return Func_637260(); }
+__int64 GetMillisecondTime() { return RsTimer(); }
 
 // gCounterPerMs as unsigned (wraps negative values by 2^32), times 20, truncated to int.
 // Float conversion selects retail's DWORD 2^32 correction; the unsigned cast uses its inline FISTP truncation.

@@ -3,7 +3,7 @@
 struct CTxdDef {
     unsigned GetHash(); // 0x765da0
     void* txd;     // +0x0 the RwTexDictionary
-    short field_4; // +0x4 reference count
+    short refCount; // +0x4 reference count; name: Android TxdDef::refCount
     short parent;  // +0x6, -1 = none
     unsigned hash; // +0x8, HashKeyUpper of the name
 };

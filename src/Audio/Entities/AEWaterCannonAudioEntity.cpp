@@ -64,7 +64,7 @@ void CAEWaterCannonAudioEntity::Service() {
     if (!AEAudioHardware.IsSoundBankLoaded(0x3b, 0) || !AEAudioHardware.IsSoundBankLoaded(0x27, 2))
         return;
     int cur = wc->m_nSectionsCount;
-    if (((char*)wc->field_30c)[cur] && wc->m_nId)
+    if (wc->aPointsUsed[cur] && wc->m_nId)
         on = 1;
     float* k = gWaterCannon_93c5cc;
     UpdateGenericWaterCannonSound(on, 0, 0, 0, k[1], k[0], wc->m_sectionPoint[cur], k[2]);

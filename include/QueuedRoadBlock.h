@@ -5,4 +5,4 @@ struct CQueuedRoadBlock {
     CVector a, b;
     char used, armed, flag, pad;
 };
-extern CQueuedRoadBlock gQueuedRoadBlocks_abb448[16]; // 0xabb448
+extern CQueuedRoadBlock gScriptRoadBlocks[16]; // 0xabb448

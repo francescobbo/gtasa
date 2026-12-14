@@ -448,8 +448,8 @@ void StartPlaybackRecordedCar(CVehicle* veh, int path, int a, int b);           
 int FindNearestEntryExit(const float* pos, float r, int area);                                                 // 0x441ff0
 CEntryExit* Func_4419a0(int a0);                                                                               // 0x4419a0
 void FindObjectsInRange_57dc80(CVector*, float, bool, short*, short, CEntity**, bool, bool, bool, bool, bool); // 0x57dc80
-extern float g_abbe1c;                                                                                         // 0xabbe1c
-extern float g_abbe18;                                                                                         // 0xabbe18
+extern float gCameraHeadingWhenPlayerIsAttached;                                                                                         // 0xabbe1c
+extern float gCameraHeadingStepWhenPlayerIsAttached;                                                                                         // 0xabbe18
 void CreateBirds_72a1f0(CVector p, CVector target, int n, int type, bool checkLine);                           // 0x72a1f0
 void Func_449450(unsigned char param_1);                                                                       // 0x449450
 int Func_446930();                                                                                             // 0x446930

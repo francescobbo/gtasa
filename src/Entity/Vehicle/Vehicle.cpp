@@ -101,6 +101,7 @@
 #include "WeaponProjectiles.h"
 #include "rw_api.h"
 #include "CollisionTests.h"
+#include "GameLogic.h"
 
 // This unit inlines the dtor (0x63bb50 is its out-of-line copy, in TaskSimpleFightCombo.cpp): it saw an inline definition.
 inline CEventVehicleDamageWeapon::~CEventVehicleDamageWeapon() {}
@@ -109,11 +110,11 @@ float gHydraulics_6ce[4][10]; // 0xcb9230 4 rows: GetSpecialColModel loop i < 4 
 char g_cb92d0;              // 0xcb92d0
 char g_cb92d1;              // 0xcb92d1
 char g_cb92d2; // 0xcb92d2
-unsigned char g_cb92d3; // 0xcb92d3
+unsigned char gEnableMouseFlying; // 0xcb92d3 name: Android CVehicle::m_bEnableMouseFlying (statics order)
 int d6c_cb92d4; // 0xcb92d4
-char g_cb92e8; // 0xcb92e8
+char gForceVehicleLightsOff; // 0xcb92e8 name: Android CVehicle::ms_forceVehicleLightsOff
 extern int gCarCounts[7]; // 0x9e0bd4
-extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0
+extern void* gShadowTextures[12]; // 0xcdb2f0
 unsigned short gModelId_93ffe4 = 65535; // 0x93ffe4
 unsigned short gModel_93ffec = 65535; // 0x93ffec
 float g_94ba14 = 0.006f; // 0x94ba14
@@ -136,7 +137,6 @@ char g_cb92e9; // 0xcb92e9 a byte (cmp byte ptr at 0x70eea4)
 unsigned int g_cb92ec; // 0xcb92ec
 
 class CPad;
-int CGameLogic_IsCoopGameGoingOn(); // 0x444000
 unsigned Func_41cbe0();              // 0x41cbe0
 bool BloodOn();                     // 0x54d750
 float gTimeStep; // 0xc0fd50
@@ -507,7 +507,7 @@ void CVehicle::SetDriver(CPed* pedp) {
     ((CPhysical*)this)->ApplyTurnForce(f, p);
 }
 
-void SetModelIsDeletable_40a060(int id); // 0x40a060
+void SetModelIsDeletable(int id); // 0x40a060
 // the driver (+0x460) gets out: status abandoned, the engine off unless keepEngine or the driver is a
 // player; the player gets the golf club (caddy) or the police car's shotgun (when its flag 0x80 of
 // +0x428 is set) when loaded; the reference is dropped
@@ -524,7 +524,7 @@ void CVehicle::RemoveDriver(int keepEngine) {
             if (gStreamingInfo[0x14d].loadState == 1) {
                 if (p->CanPickUpWeapon(2, 1))
                     (*drv)->GiveWeapon(2, 1, 1);
-                SetModelIsDeletable_40a060(0x14d);
+                SetModelIsDeletable(0x14d);
             }
         } else if ((unsigned)(m - 0x254) <= 3 && gStreamingInfo[0x15d].loadState == 1) {
             if (m_vehicleFlagBytes[0] & 0x80) {
@@ -536,7 +536,7 @@ void CVehicle::RemoveDriver(int keepEngine) {
                     m_vehicleFlagBytes[0] &= 0x7f;
                 }
             }
-            SetModelIsDeletable_40a060(0x15d);
+            SetModelIsDeletable(0x15d);
         }
     }
     if (*drv)
@@ -731,7 +731,7 @@ void CVehicle::ExtinguishCarFire() {
     }
     CFire*& fire = this->m_pFire;
     if (fire) {
-        fire->field_0 &= 0xfd;
+        fire->m_flags &= 0xfd;
         fire->Func_549220();
         fire = 0;
     }
@@ -1549,8 +1549,8 @@ void CVehicle::ProcessOpenDoor(CPed* ped, int component, int group, int animatio
         case 0x166:
             {
                 CVehicleAnimGroup* g = &gVehicleAnimGroups[m_pHandling->m_nAnimGroup];
-                start = g->field_20[0];
-                end = g->field_30[0];
+                start = g->m_processDoorStartTimes[0];
+                end = g->m_processDoorStopTimes[0];
             }
             if (progress > start && progress < end) {
                 float duration = end - start;
@@ -1569,8 +1569,8 @@ void CVehicle::ProcessOpenDoor(CPed* ped, int component, int group, int animatio
         case 0x172:
             {
                 CVehicleAnimGroup* g = &gVehicleAnimGroups[m_pHandling->m_nAnimGroup];
-                closeStart = g->field_20[1];
-                closeEnd = g->field_30[1];
+                closeStart = g->m_processDoorStartTimes[1];
+                closeEnd = g->m_processDoorStopTimes[1];
             }
             if (progress > closeStart && progress < closeEnd) {
                 float duration = closeEnd - closeStart;
@@ -1589,8 +1589,8 @@ void CVehicle::ProcessOpenDoor(CPed* ped, int component, int group, int animatio
         case 0x178:
             {
                 CVehicleAnimGroup* g = &gVehicleAnimGroups[m_pHandling->m_nAnimGroup];
-                start = g->field_20[2];
-                end = g->field_30[2];
+                start = g->m_processDoorStartTimes[2];
+                end = g->m_processDoorStopTimes[2];
             }
             if (progress > start && progress < end) {
                 float duration = end - start;
@@ -1619,8 +1619,8 @@ void CVehicle::ProcessOpenDoor(CPed* ped, int component, int group, int animatio
         case 0x17f:
             {
                 CVehicleAnimGroup* g = &gVehicleAnimGroups[m_pHandling->m_nAnimGroup];
-                closeStart = g->field_20[3];
-                closeEnd = g->field_30[3];
+                closeStart = g->m_processDoorStartTimes[3];
+                closeEnd = g->m_processDoorStopTimes[3];
             }
             if (progress > closeStart && progress < closeEnd) {
                 float duration = closeEnd - closeStart;
@@ -2166,13 +2166,13 @@ void CVehicle::ProcessWheel(CVector* fwd, CVector* right, CVector* speed, CVecto
             float st = fabsf(this->m_gasPedal);
             if (st < 0.01f) {
                 if (this->m_nVehicleType == 9)
-                    brake = (float)(gHandlingMgr.field_0[1] * 0.6000000238418579 / (handling->m_fMass + 200.0));
+                    brake = (float)(gHandlingMgr.m_fWheelFriction * 0.6000000238418579 / (handling->m_fMass + 200.0));
                 else if (this->m_nVehicleSubType == 4)
                     brake = 0.0f;
                 else if (handling->m_fMass < 500.0)
-                    brake = (float)(gHandlingMgr.field_0[1] * 0.1f / handling->m_fMass);
+                    brake = (float)(gHandlingMgr.m_fWheelFriction * 0.1f / handling->m_fMass);
                 else {
-                    double b = gHandlingMgr.field_0[1];
+                    double b = gHandlingMgr.m_fWheelFriction;
                     if (this->m_modelIndex == 0x1b9)
                         b = b * 0.20000000298023224;
                     brake = (float)(b / handling->m_fMass);
@@ -2351,12 +2351,12 @@ void CVehicle::ProcessBikeWheel(CVector* fwd, CVector* right, CVector* speed, CV
         if (!gBikeWheelBraking_711 && ABS_DVL(this->m_gasPedal) < 0.01f) {
             if (this->m_nVehicleSubType == 10) {
                 if (-0.05000000074505806 < forward && forward < 0.05000000074505806)
-                    brake = (float)(gHandlingMgr.field_0[1] * 0.5 / (this->m_pHandling->m_fMass + 200.0));
+                    brake = (float)(gHandlingMgr.m_fWheelFriction * 0.5 / (this->m_pHandling->m_fMass + 200.0));
             } else if (this->m_nVehicleType == 9) {
-                brake = (float)(gHandlingMgr.field_0[1] * 0.6000000238418579 /
+                brake = (float)(gHandlingMgr.m_fWheelFriction * 0.6000000238418579 /
                                 (this->m_pHandling->m_fMass + 200.0));
             } else {
-                double brakeScale = gHandlingMgr.field_0[1];
+                double brakeScale = gHandlingMgr.m_fWheelFriction;
                 if (this->m_pHandling->m_fMass < 500.0 || this->m_modelIndex == 0x1b9)
                     brakeScale *= 0.20000000298023224;
                 brake = (float)(brakeScale / this->m_pHandling->m_fMass);
@@ -2552,7 +2552,7 @@ bool CVehicle::GetSpecialColModel() {
 }
 
 extern CSurfaceInfos gSurfaceInfos;                                                       // 0xc0c750
-extern float g_d0d074;                                                                    // 0xd0d074
+extern float gRain;                                                                    // 0xd0d074
 extern float gWetRoads;                                                                    // 0xd0d058
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 float RandomFloat(float lo, float hi);                                                    // 0x41cc40
@@ -2683,7 +2683,7 @@ void CVehicle::Func_718490() {
 // 0x70cd90
 void CVehicle::UpdateDirt(void* point) {
     float& dirt = this->m_fDirtLevel;
-    if (gSurfaceInfos.IsWater(((unsigned char*)point)[0x23]) || g_d0d074 >= (double)0.2f) {
+    if (gSurfaceInfos.IsWater(((unsigned char*)point)[0x23]) || gRain >= (double)0.2f) {
         if (dirt > 1.0f)
             dirt = (float)(dirt - gTimeStep * (double)0.01f);
         return;
@@ -3032,7 +3032,7 @@ CEntity* CVehicle::QueryPickedUpEntityWithWinch() {
 
 // 0x70df80
 void CVehicle::SetRopeHeightForHeli(float value) {
-    gChains[FindRecord((intptr_t)this + 0x1d)].field_31c = value;
+    gChains[FindRecord((intptr_t)this + 0x1d)].m_fWinchHeight = value;
 }
 
 // 0x71cff0
@@ -3195,14 +3195,14 @@ bool WaterCreatureManager_c::Init() {
 }
 
 void WorldRemove(class CEntity* e); // 0x57c480
-tWaterCreatureInfo gEntryTypes_94bbf8[7] = { // 0x94bbf8: by type, ids 0..6 from GetRandomWaterCreatureId
-    {&gModelId_93fed4, 1, 20, {0, 0}, {4.0f, 10.0f, 0.5f, 3.0f, 1.0f, 3.5f, 0.1f, 0.005f, 8.0f}},
-    {&g_93fedc, 1, 20, {0, 0}, {4.0f, 10.0f, 0.5f, 3.0f, 1.0f, 3.5f, 0.1f, 0.005f, 8.0f}},
-    {&g_93fee4, 1, 20, {0, 0}, {4.0f, 10.0f, 0.5f, 3.0f, 1.0f, 3.5f, 0.1f, 0.005f, 8.0f}},
-    {&gModelId_93fecc, 10, 25, {0, 0}, {0.0f, 20.0f, 0.5f, 5.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}},
-    {&gModelId_93fed0, 10, 25, {0, 0}, {0.0f, 20.0f, 0.5f, 5.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}},
-    {&gModelId_93feec, 1, 2, {0, 0}, {6.0f, 20.0f, 3.0f, 6.0f, 2.0f, 5.0f, 0.07f, 0.005f, 12.0f}},
-    {&gModelId_93fef0, 1, 1, {0, 0}, {8.0f, 30.0f, 8.0f, 10.0f, 4.0f, 7.0f, 0.05f, 0.005f, 20.0f}},
+tWaterCreatureInfo gWaterCreatureInfos[7] = { // 0x94bbf8 (name: Android WaterCreatureManager_c::ms_waterCreatureInfos): by type, ids 0..6 from GetRandomWaterCreatureId
+    {&gModelFish1Single, 1, 20, {0, 0}, {4.0f, 10.0f, 0.5f, 3.0f, 1.0f, 3.5f, 0.1f, 0.005f, 8.0f}},
+    {&gModelFish2Single, 1, 20, {0, 0}, {4.0f, 10.0f, 0.5f, 3.0f, 1.0f, 3.5f, 0.1f, 0.005f, 8.0f}},
+    {&gModelFish3Single, 1, 20, {0, 0}, {4.0f, 10.0f, 0.5f, 3.0f, 1.0f, 3.5f, 0.1f, 0.005f, 8.0f}},
+    {&gModelJellyfish, 10, 25, {0, 0}, {0.0f, 20.0f, 0.5f, 5.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}},
+    {&gModelJellyfish01, 10, 25, {0, 0}, {0.0f, 20.0f, 0.5f, 5.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}},
+    {&gModelTurtle, 1, 2, {0, 0}, {6.0f, 20.0f, 3.0f, 6.0f, 2.0f, 5.0f, 0.07f, 0.005f, 12.0f}},
+    {&gModelDolphin, 1, 1, {0, 0}, {8.0f, 30.0f, 8.0f, 10.0f, 4.0f, 7.0f, 0.05f, 0.005f, 20.0f}},
 };
 bool Func_724f70_71e(CVector* p, float* depth, float* waterZ, float* groundZ); // 0x724f70
 int RandomRange(int lo, int hi);                                 // 0x407320
@@ -3234,7 +3234,7 @@ void WaterCreatureManager_c::Update(float t) {
         if (!gCamera.IsSphereVisible(&p, 3.0f) && Func_724f70_71e(&p, &level, &b, 0) && level > 4.5f) {
             int type = GetRandomWaterCreatureId();
             if (CanAddWaterCreatureAtPos(type, p)) {
-                tWaterCreatureInfo info = gEntryTypes_94bbf8[type];
+                tWaterCreatureInfo info = gWaterCreatureInfos[type];
                 int rnd = RandomRange(info.minCount, info.maxCount);
                 int n = freeList.Func_4b03d0() < rnd ? freeList.Func_4b03d0() : rnd;
                 CListLink* leader = 0;
@@ -3329,7 +3329,7 @@ bool CVehicle::DoHeadLightEffect(int index, CMatrix* matrix, bool right, bool di
         bool train = vehicle->m_nVehicleSubType == 6 && vehicle->m_modelIndex != 0x1c1;
         bool cool = (v->m_pHandling->m_nHandlingFlags & 0x400000) != 0;
         uintptr_t id = (uintptr_t)vehicle + (unsigned)right + index * 2;
-        float farClip = (float)(gCamera.field_f0 * 150.0);
+        float farClip = (float)(gCamera.LODDistMultiplier * 150.0);
         if ((train ? 0.85f : 0.9f) < angle && distance < 40.0f) {
             unsigned char yellow = cool ? 150 : 160;
             RegisterCorona(id + 4, vehicle, yellow, yellow, cool ? 195 : 140, 255, &position,
@@ -3385,7 +3385,7 @@ bool CVehicle::DoTailLightEffect(int index, CMatrix* matrix, bool right, bool di
     else if (lights)
         red = (int)(brightness * 96.0);
     uintptr_t id = (uintptr_t)vehicle + (unsigned)right + 8 + index * 2;
-    float farClip = (float)(gCamera.field_f0 * 150.0);
+    float farClip = (float)(gCamera.LODDistMultiplier * 150.0);
     RegisterCorona(id, vehicle, (unsigned char)red, 0, 0, 128, &position, size, farClip, 1, 0, 1, 0, 0,
                    angle, 0, 0.5f, 0, 15.0f, 0, 0);
     return braking || lights;
@@ -3512,7 +3512,7 @@ void CVehicle::DoHeadLightReflectionSingle(CMatrix* matrix, bool right) {
     point.z += 2.0f;
     point.x += side.x * offset.x;
     point.y += side.y * offset.x;
-    StoreVehicleLightShadow_74bdc0(vehicle, (intptr_t)vehicle + 0x16, gShadowTextures_cdb2f0[7], &point,
+    StoreVehicleLightShadow_74bdc0(vehicle, (intptr_t)vehicle + 0x16, gShadowTextures[7], &point,
                                    front.x * length, front.y * length, front.y * halfWidth, -front.x * halfWidth, 45, 45, 45, 7.0f);
 }
 
@@ -3528,7 +3528,7 @@ void CVehicle::DoHeadLightReflectionTwin(CMatrix* matrix) {
     point.x += front.x * distance;
     point.y += front.y * distance;
     point.z += 2.0f;
-    StoreVehicleLightShadow_74bdc0(vehicle, (intptr_t)vehicle + 0x16, gShadowTextures_cdb2f0[6], &point,
+    StoreVehicleLightShadow_74bdc0(vehicle, (intptr_t)vehicle + 0x16, gShadowTextures[6], &point,
                                    front.x * length, front.y * length, front.y * halfWidth, -front.x * halfWidth, 45, 45, 45, 7.0f);
 }
 
@@ -3547,14 +3547,14 @@ void CVehicle::DoHeadLightReflection(CMatrix* matrix, unsigned char mode, bool l
         DoHeadLightReflectionSingle(matrix, true);
 }
 
-extern char g_cb92e8;                  // 0xcb92e8
+extern char gForceVehicleLightsOff;                  // 0xcb92e8
 float gVehicleBrakeLightR_71b = 0.1f; // 0x94bbec
 float gVehicleBrakeLightG_71b = 0.02f; // 0x94bbf0
 float gVehicleBrakeLightB_71b = 0.02f; // 0x94bbf4
 
 // 0x71be90
 void CVehicle::DoVehicleLights(CMatrix* matrix, unsigned mode) {
-    if (g_cb92e8)
+    if (gForceVehicleLightsOff)
         return;
     CVehicle* vehicle = this;
     CAutomobile* v = (CAutomobile*)this;
@@ -3665,7 +3665,7 @@ void CVehicle::DoVehicleLights(CMatrix* matrix, unsigned mode) {
                                    (v->m_pHandling->m_nHandlingFlags & 0x400000) ? 150 : 160,
                                    (v->m_pHandling->m_nHandlingFlags & 0x400000) ? 195 : 140, 255, &position,
                                    (vehicle->m_nVehicleSubType == 6 && vehicle->m_modelIndex != 0x1c1) ? 0.3f : 0.075f,
-                                   (float)(gCamera.field_f0 * 150.0), 4, 0, 0, 0, 0, angle, 0, 0.3f, 0, 15.0f, 0, 0);
+                                   (float)(gCamera.LODDistMultiplier * 150.0), 4, 0, 0, 0, 0, angle, 0, 0.3f, 0, 15.0f, 0, 0);
                 }
                 float brightness = (float)(angle * 0.5 + (double)0.3f);
                 float size = (float)(angle * gHeadlampCoronaScale_71ad * (1.0 - distance / 150.0));
@@ -3682,7 +3682,7 @@ void CVehicle::DoVehicleLights(CMatrix* matrix, unsigned mode) {
                     redGreen = (int)(210.0 * brightness);
                 int blue = (int)(((v->m_pHandling->m_nHandlingFlags & 0x400000) ? 255.0 : 195.0) * brightness);
                 RegisterCorona((uintptr_t)vehicle + 3, vehicle, redGreen, redGreen, blue, 128, &position, size,
-                               (float)(gCamera.field_f0 * 150.0), 1, 0, 1, 0, 0, angle, 0, 0.5f, 0, 15.0f, 0, 0);
+                               (float)(gCamera.LODDistMultiplier * 150.0), 1, 0, 1, 0, 0, angle, 0, 0.5f, 0, 15.0f, 0, 0);
             }
         }
     }
@@ -3712,7 +3712,7 @@ void CVehicle::DoVehicleLights(CMatrix* matrix, unsigned mode) {
                                    (v->m_pHandling->m_nHandlingFlags & 0x400000) ? 150 : 160,
                                    (v->m_pHandling->m_nHandlingFlags & 0x400000) ? 195 : 140, 255, &position,
                                    (vehicle->m_nVehicleSubType == 6 && vehicle->m_modelIndex != 0x1c1) ? 0.3f : 0.075f,
-                                   (float)(gCamera.field_f0 * 150.0), 4, 0, 0, 0, 0, angle, 0, 0.3f, 0, 15.0f, 0, 0);
+                                   (float)(gCamera.LODDistMultiplier * 150.0), 4, 0, 0, 0, 0, angle, 0, 0.3f, 0, 15.0f, 0, 0);
                 }
                 float brightness = (float)(angle * 0.5 + (double)0.3f);
                 float size = (float)(angle * gHeadlampCoronaScale_71ad * (1.0 - distance / 150.0));
@@ -3729,7 +3729,7 @@ void CVehicle::DoVehicleLights(CMatrix* matrix, unsigned mode) {
                     redGreen = (int)(210.0 * brightness);
                 int blue = (int)(((v->m_pHandling->m_nHandlingFlags & 0x400000) ? 255.0 : 195.0) * brightness);
                 RegisterCorona((uintptr_t)vehicle + 2, vehicle, redGreen, redGreen, blue, 128, &position, size,
-                               (float)(gCamera.field_f0 * 150.0), 1, 0, 1, 0, 0, angle, 0, 0.5f, 0, 15.0f, 0, 0);
+                               (float)(gCamera.LODDistMultiplier * 150.0), 1, 0, 1, 0, 0, angle, 0, 0.5f, 0, 15.0f, 0, 0);
             }
         }
     }
@@ -3782,14 +3782,14 @@ void CVehicle::ProcessSirenAndHorn(bool enabled) {
         case 598:
         case 599:
         case 601: {
-            int index = gPads[0].field_116;
+            int index = gPads[0].HornHistoryIndex;
             int previous = (index + 4) % 5;
-            if (gPads[0].field_111[index]) {
-                if (gPads[0].field_111[previous] && gPads[0].field_111[(index + 3) % 5]) {
+            if (gPads[0].HornHistory[index]) {
+                if (gPads[0].HornHistory[previous] && gPads[0].HornHistory[(index + 3) % 5]) {
                     horn = 1;
                     return;
                 }
-            } else if (gPads[0].field_111[previous] && !gPads[0].field_111[(index + 1) % 5]) {
+            } else if (gPads[0].HornHistory[previous] && !gPads[0].HornHistory[(index + 1) % 5]) {
                 horn = 0;
                 m_vehicleLowerFlagBytes[1] ^= 0x80;
                 return;
@@ -3898,7 +3898,7 @@ float CVehicleAnimGroup::GetAnimTime_71e3d0(int animation) {
 // first sequence of its anim (index 0..6: 0x167, 0x169, 0x16b, 0x175, 0x177, 0x17a, 0x17b)
 // 0x71e460
 CVector CVehicleAnimGroup::GetEntryPoint_71e460(int index) {
-    CVector* p = (CVector*)field_40 + index;
+    CVector* p = (CVector*)m_offsets + index;
     float sum = p->x * p->x + p->y * p->y + p->z * p->z;
     if (sum == 0.0f) {
         int anim;
@@ -4238,7 +4238,7 @@ void CVehicle::Func_70bd20() {
     unsigned int uVar1;
     int iVar2 = 0;
     if (((intptr_t)this->m_driver) != 0) {
-        uVar1 = CGameLogic_IsCoopGameGoingOn();
+        uVar1 = CGameLogic::IsCoopGameGoingOn();
         if ((char)uVar1 == '\0') {
             CDarkel::RegisterKillByPlayer(this->m_driver, 0x33, '\0', 0);
         }
@@ -4252,7 +4252,7 @@ void CVehicle::Func_70bd20() {
         CPed** piVar3 = this->m_passengers;
         do {
             if (*piVar3 != 0) {
-                uVar1 = CGameLogic_IsCoopGameGoingOn();
+                uVar1 = CGameLogic::IsCoopGameGoingOn();
                 if ((char)uVar1 == '\0') {
                     CDarkel::RegisterKillByPlayer(*piVar3, 0x33, '\0', 0);
                 }
@@ -4523,12 +4523,12 @@ CEntity* CVehicle::Func_71daa0(unsigned char* param_2, unsigned int* param_3) {
     switch (this->m_modelIndex) {
         case 0x1a9:
         case 0x240:
-            uVar8 = ((CPad*)((intptr_t)(void*)pvVar7))->Func_5509a0();
+            uVar8 = ((CPad*)((intptr_t)(void*)pvVar7))->GetCarGunFired();
             if ((short)uVar8 == 2) {
                 *param_2 = 1;
                 return 0;
             }
-            sVar4 = pvVar7->GetCarGunFired();
+            sVar4 = pvVar7->CarGunJustDown();
             if (sVar4 == 1) {
                 *param_3 = 1;
                 return 0;
@@ -4544,18 +4544,18 @@ CEntity* CVehicle::Func_71daa0(unsigned char* param_2, unsigned int* param_3) {
         case 0x1e7:
         case 0x1f1:
         case 0x224:
-            uVar8 = ((CPad*)((intptr_t)(void*)pvVar7))->Func_5509a0();
+            uVar8 = ((CPad*)((intptr_t)(void*)pvVar7))->GetCarGunFired();
             if ((short)uVar8 == 2) {
                 *param_2 = 1;
             }
             if (((this->m_modelIndex == 0x1d0) && (g_cb92d0 != '\0')) &&
-                (g_bfc063 != '\0' &&(uVar8 = ((CPad*)((intptr_t)(void*)pvVar7))->Func_5509a0(), (short)uVar8 == 1))) {
+                (g_bfc063 != '\0' &&(uVar8 = ((CPad*)((intptr_t)(void*)pvVar7))->GetCarGunFired(), (short)uVar8 == 1))) {
                 *param_2 = (unsigned char)uVar8;
             }
             *param_3 = 0;
             return 0;
         case 0x1dc:
-            uVar8 = ((CPad*)((intptr_t)(void*)pvVar7))->Func_5509a0();
+            uVar8 = ((CPad*)((intptr_t)(void*)pvVar7))->GetCarGunFired();
             if ((short)uVar8 == 2) {
                 *param_2 = 1;
                 *param_3 = 0;
@@ -4565,7 +4565,7 @@ CEntity* CVehicle::Func_71daa0(unsigned char* param_2, unsigned int* param_3) {
         case 0x208:
             *param_3 = 0;
             uVar8 = gTimeMs;
-            sVar4 = pvVar7->GetCarGunFired();
+            sVar4 = pvVar7->CarGunJustDown();
             if ((sVar4 == 1) && (this->m_nGunFiringTime + 2000U < gTimeMs)) {
                 CMatrix* mtx = this->m_matrix;
                 pfVar10 = mtx ? &mtx->pos : param_1->m_placement.GetPos();
@@ -4578,7 +4578,7 @@ CEntity* CVehicle::Func_71daa0(unsigned char* param_2, unsigned int* param_3) {
                 AddProjectile_76aeb0(param_1, 0x3a, at, 0.0f, &mtx->up, 0);
                 this->m_nGunFiringTime = gTimeMs;
             }
-            sVar4 = pvVar7->GetCarGunFired();
+            sVar4 = pvVar7->CarGunJustDown();
             if (sVar4 != 2) {
                 uVar9 = ((CPad*)((intptr_t)(void*)pvVar7))->GetEnterTargeting();
                 if ((char)uVar9 != '\0') {
@@ -4831,7 +4831,7 @@ void CVehicle::Func_7181a0() {
                 local_50.x = local_8c.x - local_68.x;
                 local_50.y = local_8c.y - local_68.y;
                 local_50.z = local_8c.z - local_68.z;
-                iVar4 = (int)(g_d0d074 * -2.0); // fld rain; fmul -2.0; _ftol2_sse (0x853e30); expression from the asm
+                iVar4 = (int)(gRain * -2.0); // fld rain; fmul -2.0; _ftol2_sse (0x853e30); expression from the asm
                 iVar4 = 1 - iVar4;
                 if (0 < iVar4) {
                     local_94 = 1.0 - 0.0;
@@ -4978,7 +4978,7 @@ void DraftFunc_70ad60_70c3a0(CVehicle* param_1) {
     CPed** piVar3;
 
     if (param_1->m_driver != 0) {
-        cVar1 = CGameLogic_IsCoopGameGoingOn();
+        cVar1 = CGameLogic::IsCoopGameGoingOn();
         if (cVar1 == '\0') {
             CDarkel::RegisterKillByPlayer(param_1->m_driver, 0x37, 0, 0);
         }
@@ -4989,7 +4989,7 @@ void DraftFunc_70ad60_70c3a0(CVehicle* param_1) {
         piVar3 = param_1->m_passengers;
         do {
             if (*piVar3 != 0) {
-                cVar1 = CGameLogic_IsCoopGameGoingOn();
+                cVar1 = CGameLogic::IsCoopGameGoingOn();
                 if (cVar1 == '\0') {
                     CDarkel::RegisterKillByPlayer(*piVar3, 0x37, 0, 0);
                 }
@@ -5148,8 +5148,8 @@ void __fastcall DraftFunc_70ad60_70ddb0(CVehicle* param_1) {
         float local_c = bVar1 == 3 ? -0.2f : -0.6f;
         iVar2 = FindRecord(key);
         if (iVar2 >= 0) {
-            double t = (double)gChains[iVar2].field_31c * 32.0;
-            double ba = (double)gChains[iVar2].field_308 * (double)gChains[iVar2].field_31c;
+            double t = (double)gChains[iVar2].m_fWinchHeight * 32.0;
+            double ba = (double)gChains[iVar2].m_RopeLength * (double)gChains[iVar2].m_fWinchHeight;
             int n = (int)t;
             local_c = (float)((ba - gChains[iVar2].segLength * n) + local_c);
             uVar3 = n;
@@ -5916,7 +5916,7 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
             fVar16 = (float)((fVar18 * (-1.0)) / (double)(float)fVar19);
             param_4 = 0.0;
             if (pad != 0) {
-                sVar8 = pad->Func_550590();
+                sVar8 = pad->GetSteeringUpDown();
                 param_4 = (float)(int)sVar8 * (float)-1.0 * (float)0.0078125;
             }
             pMat = param_1->m_matrix;
@@ -5962,7 +5962,7 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
                 param_3 = (float)(int)sVar8 * (float)0.0078125;
             }
             if ((-9999.99f == param_4) && (param_4 = 0.0, pad != 0)) {
-                sVar8 = pad->Func_550590();
+                sVar8 = pad->GetSteeringUpDown();
                 param_4 = (float)(int)sVar8 * (float)0.0078125;
                 sVar8 = pad->GetCarGunUpDown();
                 local_2c = fabs((float)(int)sVar8);
@@ -6542,7 +6542,7 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
             }
             if (g_cb9048 == '\0') {
                 if ((-9999.99f == param_4) && (param_4 = 0.0, pad != 0)) {
-                    sVar8 = pad->Func_550590();
+                    sVar8 = pad->GetSteeringUpDown();
                     param_4 = (float)(int)sVar8 * (float)0.0078125;
                 }
                 if ((-9999.99f == param_5) && (param_5 = 0.0, pad != 0)) {
@@ -6564,7 +6564,7 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
                 }
             } else {
                 if ((-9999.99f == param_4) && (param_4 = 0.0, pad != 0)) {
-                    sVar8 = pad->Func_550590();
+                    sVar8 = pad->GetSteeringUpDown();
                     param_4 = (float)(int)sVar8 * (float)0.0078125;
                 }
                 if ((-9999.99f == param_5) && (param_5 = 0.0, pad != 0)) {
@@ -8492,7 +8492,7 @@ bool __fastcall DraftFunc_70ad60_71d3a0(CHeli* self, int /*edx*/, CVector center
     gColModel_cb93f8.SetBox(&boxMin, &boxMax);
     gColModel_cb93f8.m_boundSphere.Set(range, center); // 0xcb9410
     gColModel_cb93f8.m_pColData = &gColData_cb9428; // 0xcb9424
-    gColSphere_cb9324.Set_41aa80(range, center, 0, 0, 0xff);
+    gColSphere_cb9324.Set(range, center, 0, 0, 0xff);
     gColData_cb9428.m_pSpheres = &gColSphere_cb9324; // 0xcb9430
     gColData_cb9428.m_nNumSpheres = 1;
     MultiplyMatrixWithVector(&local, mat, &center);
@@ -8717,7 +8717,7 @@ void WaterCreatureManager_c::Exit() {
         gNumTempObjects += 0xffff;
         node = next;
     }
-    freeList.Func_4b03c0();
+    freeList.RemoveAll();
 }
 
 // 0x71e790
@@ -8789,7 +8789,7 @@ bool WaterCreature_c::Init(int param_2, CVector* p, CListLink* leader, float par
     if (0x95 < gNumTempObjects) {
         return 0;
     }
-    info = gEntryTypes_94bbf8[param_2];
+    info = gWaterCreatureInfos[param_2];
     if (param_4 == 0) {
         fVar3 = (param_5 - param_6) + (float)2.0;
         fVar2 = param_5 - (float)50.0;
@@ -8896,7 +8896,7 @@ bool WaterCreatureManager_c::CanAddWaterCreatureAtPos(int type, CVector p) {
     tWaterCreatureInfo info;
 
     iVar1 = (CFxListItem*)this->usedList.head;
-    info = gEntryTypes_94bbf8[param_2];
+    info = gWaterCreatureInfos[param_2];
     do {
         do {
             node = (WaterCreature_c*)iVar1;
@@ -8949,7 +8949,7 @@ void WaterCreature_c::Update(float param_2) {
     bool turned; // a new heading was drawn this frame
 
     follow = this->m_pFollowedCreature;
-    info = gEntryTypes_94bbf8[(unsigned int)this->m_nCreatureType];
+    info = gWaterCreatureInfos[(unsigned int)this->m_nCreatureType];
     if (follow != 0) {
         fobj = follow->m_pObject;
         if (fobj->m_matrix != 0) {

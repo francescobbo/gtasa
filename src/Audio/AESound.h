@@ -121,10 +121,7 @@ struct CAESound {
     float m_PrevCamDist;        // +0x4c
     float m_Doppler;            // +0x50
     unsigned char m_FrameDelay; // +0x54
-    union {
-        short m_Flags;
-        short field_56;
-    }; // +0x56 flags (field_56: the old name, still used by src/Audio/unit_4e9ad7.cpp)
+    short m_Flags; // +0x56 flags (was field_56, a union alias of it)
     short m_IsInUse;              // +0x58 in use
     short m_IsAudioHardwareAware; // +0x5a
     short m_PlayTime;             // +0x5c play position

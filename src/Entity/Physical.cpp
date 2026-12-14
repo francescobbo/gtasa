@@ -83,7 +83,7 @@ CPhysical::CPhysical() {
     *(CVector*)&m_vecLastCollisionImpactVelocity.x = z6;
     CVector z7 = CVector(0.0f, 0.0f, 0.0f);
     *(CVector*)&m_vecLastCollisionPosn.x = z7;
-    field_38 = 100.0f;
+    m_fPrevDistFromCam = 100.0f;
     CVector z8 = CVector(0.0f, 0.0f, 0.0f);
     m_movedDistance = 0.0f;
     m_attachQuatW = 0.0f;
@@ -916,8 +916,8 @@ void CPhysical::DetachFromEntityWithPush(float a, float b, float strength, bool 
         CColModel* col = GetColModel();
         CColData* data = col->m_pColData;
         if (data) {
-            int saved = (char)data->field_6;
-            data->field_6 = 0;
+            int saved = (char)data->m_nNoOfLines;
+            data->m_nNoOfLines = 0;
             if (!to->m_matrix) {
                 to->AllocateMatrix();
                 to->m_placement.UpdateMatrix(to->m_matrix);
@@ -930,7 +930,7 @@ void CPhysical::DetachFromEntityWithPush(float a, float b, float strength, bool 
                 m_ignoredCollisionEntity = (CEntity*)((intptr_t)to);
             else if (((intptr_t)m_ignoredCollisionEntity) == (intptr_t)to)
                 m_ignoredCollisionEntity = (CEntity*)(intptr_t)0;
-            data->field_6 = saved;
+            data->m_nNoOfLines = saved;
         } else if (((intptr_t)m_ignoredCollisionEntity) == (intptr_t)to)
             m_ignoredCollisionEntity = (CEntity*)(intptr_t)0;
     } else

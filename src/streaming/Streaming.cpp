@@ -57,17 +57,17 @@ extern unsigned short gPedGroupModels[57][21]; // 0xc9c6b0
 CImgSlot gImgs[8]; // 0x95c4d0
 CStreamingChannel gChannels[2]; // 0x95c650
 CStreamingInfo gStreamingInfo[26316]; // 0x95c8a0
-int g_914074 = 0x186a000; // 0x914074
+int gMemoryAvailable = 0x186a000; // 0x914074 name: Android CStreaming::ms_memoryAvailable (= 25600000)
 CStreamingInfo* gRequestedListTail; // 0x95c83c
 CStreamingInfo* gRequestedListHead; // 0x95c840
 char* gStreamingBuffers[2]; // 0x95c890
 int gMemoryUsed; // 0x95c898
 CStreamingInfo* gStreamingInfoBase; // 0x9dd090
-int g_9dd09c_40a; // 0x9dd09c
+int gTimeBeforeChangeVehicles; // 0x9dd09c name: Android streaming.cpp gTimeBeforeChangeVehicles
 char gLoadingBigModel; // 0x95c4cc
-char g_c07783; // 0xc07783
+char gLoadingPriority; // 0xc07783 name: Android CRenderer::m_loadingPriority (IsVeryBusy, the renderer's request pass)
 int g_9140b8[4] = {-1, 274, 276, 275}; // 0x9140b8 4 entries: loop bound 4 at 0x40a780 (index 0 is -1)
-int g_c3099c; // 0xc3099c
+int gZonesCurrLevel; // 0xc3099c name: Android CTheZones::m_CurrLevel (GetLevelFromPosition of the player)
 int g_9140a8[4] = {-1, 416, 416, 416}; // 0x9140a8 4 entries: loop bound 4 at 0x40a780
 int g_9140d8[4] = {-1, 277, 279, 278}; // 0x9140d8 4 entries: loop bound 4 at 0x40ac30
 int g_9140c8[4] = {-1, 407, 407, 407}; // 0x9140c8 4 entries: loop bound 4 at 0x40ac30
@@ -89,7 +89,7 @@ __declspec(noinline) void RequestModel_408b00(int id, int flags);               
 __declspec(noinline) bool IsCarModelNeededInCurrentZone_408080(unsigned model); // 0x408080 (below)
 __declspec(noinline) void RequestAnim(int block, int flags);                    // 0x4072c0 (below)
 __declspec(noinline) void* GetTxdOfSlot_4086a0(int slot);                       // 0x4086a0 (below)
-__declspec(noinline) void SetModelIsDeletable_40a060(int id);                   // 0x40a060 (below)
+__declspec(noinline) void SetModelIsDeletable(int id);                   // 0x40a060 (below)
 
 // 0x407200
 char CStreamingRequestTable::Func_407200(int a0) { return field_4[a0].field_0; }
@@ -172,7 +172,7 @@ void IncrementScanCode() {
 
 // any of the special car-group flags (0x408080) set
 // 0x407530
-void Func_407530(char a0) { g_c07783 = a0; }
+void Func_407530(char a0) { gLoadingPriority = a0; }
 
 // 0x4075b0
 // CVehicleModelInfo (include/VehicleModelInfo.h): the asm stores a dword at +0x3c + 4*a0 (+0x3c..+0x48,
@@ -248,14 +248,14 @@ int gChannelError; // 0x95c780
 int ReadSectors(int ch, void* buf, unsigned pos, int count); // 0x406af0
 unsigned CdStreamGetStatus(int ch);                          // 0x406460
 bool ProcessLoadingChannel_40f330(int ch);                   // 0x40f330
-void Func_552b40();                                          // 0x552b40
-void Func_59cbe0();                                          // 0x59cbe0
-void CdStreamRead();                                         // 0x59cbf0
-extern char g_c07783;                                        // 0xc07783
+void StopPadsShaking();                                          // 0x552b40
+void PauseLoadingScreen();                                          // 0x59cbe0
+void ContinueLoadingScreen();                                         // 0x59cbf0
+extern char gLoadingPriority;                                        // 0xc07783
 int gNumRequests; // 0x95c89c
 // 0x4078a0
 int IsVeryBusy() { // name: gta-reversed CStreaming::IsVeryBusy (same body: loading priority or more than 5 requests)
-    if (!g_c07783 && gNumRequests <= 5)
+    if (!gLoadingPriority && gNumRequests <= 5)
         return 0;
     return 1;
 }
@@ -263,9 +263,9 @@ int IsVeryBusy() { // name: gta-reversed CStreaming::IsVeryBusy (same body: load
 // a read failed: shows CDERROR and retries the channel until it loads
 // 0x4078c0
 void RetryLoadFile_4078c0(int ch) {
-    Func_552b40();
+    StopPadsShaking();
     if (gChannelError != -1) {
-        Func_59cbe0();
+        PauseLoadingScreen();
         if (gChannelError == -1)
             goto done;
         while (gChannelError != -1) {
@@ -298,7 +298,7 @@ void RetryLoadFile_4078c0(int ch) {
         }
     }
 done:
-    CdStreamRead();
+    ContinueLoadingScreen();
 }
 
 static CStreamingInfo* NextInList_407(CStreamingInfo* s) {
@@ -378,11 +378,13 @@ bool IsAnimBlockUsed_407d70(int block) {
     return false;
 }
 
+// name: Android CStreaming::ImGonnaUseStreamingMemory (empty, cutscene callers)
 // 0x407e80
-void Func_407e80() {}
+void ImGonnaUseStreamingMemory() {}
 
+// name: Android CStreaming::IHaveUsedStreamingMemory (empty, cutscene callers)
 // 0x407e90
-void Func_407e90() {}
+void IHaveUsedStreamingMemory() {}
 
 __declspec(noinline) bool Func_40e1a0(int flags); // 0x40e1a0: remove a least-used model
 int gGta3ImgSlot; // 0x95c4a0 GTA3.IMG slot
@@ -397,15 +399,15 @@ static int AddImage_408720(const char* name) {
         }
     return 0;
 }
-extern int g_c98fe4;                      // 0xc98fe4
+extern int gPopCycleCurrentTimeIndex;                      // 0xc98fe4
 int gCopCars[5] = {599, 596, 597, 598, 523}; // 0x914080
 int gCopPeds[5] = {283, 280, 281, 282, 284}; // 0x914094
-extern int g_c3099c;                      // 0xc3099c
-char g_9dd09a; // 0x9dd09a
+extern int gZonesCurrLevel;                      // 0xc3099c
+char gGenerateCopsOnBikes; // 0x9dd09a name: Android streaming.cpp gGenerateCopsOnBikes
 // a loaded cop ped model: the current level's, else the first loaded of the first 4; -1 if none
 // 0x407ea0
 int GetLoadedCopPed() {
-    int m = gCopPeds[g_c3099c];
+    int m = gCopPeds[gZonesCurrLevel];
     if (gStreamingInfo[m].loadState == 1)
         return m;
     for (int i = 0; i < 4; i++)
@@ -418,8 +420,8 @@ int GetLoadedCopPed() {
 // level's, then any of the first 5 (4 without the 5th); -1 if none
 // 0x407ef0
 int GetLoadedCopCar(int noFifth) {
-    int lvl = g_c3099c;
-    if (g_9dd09a && !noFifth && gStreamingInfo[gCopPeds[4]].loadState == 1 && gStreamingInfo[gCopCars[4]].loadState == 1)
+    int lvl = gZonesCurrLevel;
+    if (gGenerateCopsOnBikes && !noFifth && gStreamingInfo[gCopPeds[4]].loadState == 1 && gStreamingInfo[gCopCars[4]].loadState == 1)
         return gCopCars[4];
     int car = gCopCars[lvl];
     if (gStreamingInfo[gCopPeds[lvl]].loadState == 1 && gStreamingInfo[car].loadState == 1)
@@ -433,21 +435,22 @@ int GetLoadedCopCar(int noFifth) {
     return -1;
 }
 
-char g_9dd09b; // 0x9dd09b
+char gDisableCopsOnBikes; // 0x9dd09b name: Android streaming.cpp gDisableCopsOnBikes
+// name: Android CStreaming::DisableCopBikes
 // 0x407fb0
-void Func_407fb0(char a0) { g_9dd09b = a0; }
+void DisableCopBikes(char a0) { gDisableCopsOnBikes = a0; }
 
 int gRegionalPedModels_408[6] = {262, 261, 220, 234, 182, 206}; // 0x9140e8
 int gRegionalPedModelIndex_408; // 0x9dd0ec
 
 // 0x407fc0
-int Func_407fc0() { return g_9140b8[g_c3099c]; }
+int Func_407fc0() { return g_9140b8[gZonesCurrLevel]; }
 
 // 0x407fd0
-int Func_407fd0() { return g_9140a8[g_c3099c]; }
+int Func_407fd0() { return g_9140a8[gZonesCurrLevel]; }
 
 // 0x407fe0
-int Func_407fe0() { return g_9140d8[g_c3099c]; }
+int Func_407fe0() { return g_9140d8[gZonesCurrLevel]; }
 
 // 0x408000
 int GetRegionalPedModel() {
@@ -456,7 +459,7 @@ int GetRegionalPedModel() {
     if (gStreamingInfo[model].loadState)
         return model;
 
-    int level = g_c3099c;
+    int level = gZonesCurrLevel;
     if (level) {
         float randomFraction = (float)((rand() & 0xffff) * (1.0 / 32768.0));
         index = level * 2 - (int)(randomFraction * -2.0) - 2;
@@ -468,7 +471,7 @@ int GetRegionalPedModel() {
 // cars the current zone may spawn: forced groups by the special flags, else any car group with a
 // weight now (0..17), or a gang group of the zone (18..27)
 // 0x408070
-int Func_408070() { return g_9140c8[g_c3099c]; }
+int Func_408070() { return g_9140c8[gZonesCurrLevel]; }
 
 // 0x408080
 bool IsCarModelNeededInCurrentZone_408080(unsigned model) {
@@ -491,8 +494,8 @@ bool IsCarModelNeededInCurrentZone_408080(unsigned model) {
         return IsModelInGroup_4070f0(0x20, model);
     if (gCheatActive[70])
         return IsModelInGroup_4070f0(0x21, model);
-    int groupSet = g_c98fe4;
-    int groupIndex = g_c98fe0 + groupSet * 2;
+    int groupSet = gPopCycleCurrentTimeIndex;
+    int groupIndex = gPopCycleCurrentTimeOfWeek + groupSet * 2;
     unsigned char zoneType = zone->m_popFlags;
     int g = 0;
     unsigned char* w = gPedGroupChances + ((zoneType & 0x1f) + groupIndex * 0x14) * 0x12;
@@ -645,7 +648,7 @@ static void Instance_408(Node* n) {
 }
 
 // Ownership inferred from monotone .bss order between Streaming-owned globals.
-CDirectory* g_95c4c8;           // 0x95c4c8
+CDirectory* gExtraObjectsDir;           // 0x95c4c8 name: Android CStreaming::ms_pExtraObjectsDir
 char g_95c4cf;                 // 0x95c4cf
 int g_95c784_5d3;              // 0x95c784
 int g_95c788_5d3;              // 0x95c788
@@ -654,11 +657,12 @@ int gMaxEntrySize;             // 0x95c88c
 int g_9dd094_5d3;              // 0x9dd094
 
 // Frees the streaming buffer and the extra-object directory.
+// name: Android CStreaming::Shutdown
 // 0x408850
-void ShutdownStreaming_408850() {
+void ShutdownStreaming() {
     RwFreeAlign(gStreamingBuffers[0]);
     gMaxEntrySize = 0;
-    delete g_95c4c8;
+    delete gExtraObjectsDir;
 }
 
 // rw objects for the loaded entities of this area in the streaming square around pos
@@ -755,8 +759,9 @@ void RemoveAnimBlock_4de0d0(int block); // 0x4de0d0
 extern CStreamedScripts gStreamedScripts; // 0xabf4d0
 void Func_761230();                                           // 0x761230
 // unloads a model id (whatever it is), takes it off the lists and channels
-// 0x408cd0 target: ?RemoveModel_408cd0@@YAXH@Z
-__declspec(noinline) void RemoveModel_408cd0(int id) {
+// name: Android CStreaming::RemoveModel (RemoveModel is taken by a comment)
+// 0x408cd0 target: ?StreamingRemoveModel@@YAXH@Z
+__declspec(noinline) void StreamingRemoveModel(int id) {
     if (!gStreamingInfo[id].loadState)
         return;
     if (gStreamingInfo[id].loadState == 1) {
@@ -821,15 +826,15 @@ __declspec(noinline) void RemoveModel_408cd0(int id) {
     gStreamingInfo[id].loadState = 0;
 }
 
-char g_bd6f3e; // 0xbd6f3e
+char gCutsceneProcessing; // 0xbd6f3e name: Android CCutsceneMgr::ms_cutsceneProcessing (Initialise's store order)
 // 0x40d380
-void RemoveTxdAndModels_40d380(int slot) { RemoveModel_408cd0(slot + 20000); }
+void RemoveTxdAndModels_40d380(int slot) { StreamingRemoveModel(slot + 20000); }
 
 // 0x40d3a0
-void Func_40d3a0(int block) { RemoveModel_408cd0(block + 0x63e7); }
+void Func_40d3a0(int block) { StreamingRemoveModel(block + 0x63e7); }
 
 // 0x40d3c0
-void ClearStreamedScriptFlag_40d3c0(int script) { RemoveModel_408cd0(script + 0x6676); }
+void ClearStreamedScriptFlag_40d3c0(int script) { StreamingRemoveModel(script + 0x6676); }
 
 // 0x95c93c = gStreamingInfo[7].loadState: used through the array (one name, no alias assumption)
 bool FinishLoadClumpFile(void* stream, int id);                                  // 0x547500
@@ -881,7 +886,7 @@ bool FinishLoadingLargeFile_409050(char* buf, int id) {
     gMemoryUsed += gStreamingInfo[id].cdSize * 0x800;
     gStreamingInfo[id].loadState = 1;
     if (!ok) {
-        RemoveModel_408cd0(id);
+        StreamingRemoveModel(id);
         RequestModel_408b00(id, gStreamingInfo[id].flags);
         return false;
     }
@@ -929,7 +934,7 @@ int GetNextFileOnCd_4091c0(unsigned pos, bool onlyPriority) {
                             continue;
                         }
                     }
-                } else if ((unsigned)(id - 0x63e7) < 0xb4 && (g_bd6f3e || gStreamingInfo[7].loadState != 1)) {
+                } else if ((unsigned)(id - 0x63e7) < 0xb4 && (gCutsceneProcessing || gStreamingInfo[7].loadState != 1)) {
                     s = nx;
                     continue;
                 }
@@ -966,8 +971,9 @@ static void DeleteRwObjects_409(Node* n) {
     }
 }
 // every streamed entity of the world drops its rw object (not flagged 0x2400: kept / big buildings)
+// name: Android CStreaming::DeleteAllRwObjects
 // 0x409450
-void DeleteAllRwObjects_409450() {
+void DeleteAllRwObjects() {
     for (int y = 0; y < 120; y++)
         for (int x = 0; x < 120; x++) {
             int cy = y > 0 ? y : 0;
@@ -998,8 +1004,9 @@ void RequestDummyModelsNear_4097e0(float* pos) {
 }
 
 CLinkList<CEntity*> gRwObjectList; // 0x9dd0b8 entities with a RW object
+// name: Android CStreaming::RemoveBigBuildings
 // 0x409750
-void RemoveUnusedBuildingModels_409750() {
+void RemoveBigBuildings() {
     ObjectPool<CBuilding>* pool = gBuildingPool;
     for (int i = pool->size; i;) {
         --i;
@@ -1009,7 +1016,7 @@ void RemoveUnusedBuildingModels_409750() {
             if (!(entity->m_flags & 0x2000)) {
                 entity->DeleteRwObject();
                 if (!model->m_nRefCount)
-                    RemoveModel_408cd0(entity->m_modelIndex);
+                    StreamingRemoveModel(entity->m_modelIndex);
             }
         }
     }
@@ -1119,7 +1126,7 @@ bool RemoveUnusedSectorModels_409db0(CPtrList* list, int limit) {
                     if (gStreamingInfo[model].next != -1 && ((intptr_t)((CPed*)FindPlayerPed(-1))->m_pContactEntity) != (intptr_t)entity) {
                         entity->DeleteRwObject();
                         if (!gModelInfos[model]->m_nRefCount) {
-                            RemoveModel_408cd0(model);
+                            StreamingRemoveModel(model);
                             if (gMemoryUsed < limit)
                                 return true;
                         }
@@ -1150,7 +1157,7 @@ bool RemoveNonvisibleSectorModels_409e50(CPtrList* list, int limit) {
                     if (gStreamingInfo[model].next != -1) {
                         entity->DeleteRwObject();
                         if (!gModelInfos[model]->m_nRefCount) {
-                            RemoveModel_408cd0(model);
+                            StreamingRemoveModel(model);
                             if (gMemoryUsed < limit)
                                 return true;
                         }
@@ -1211,15 +1218,16 @@ extern CStreamedScripts gStreamedScripts;                          // 0xabf4d0
 // CStreamingInfo::ClearFlag inline (Android name; out of line at 0x407240): the pointer form makes the compiler
 // finish the index * 20 first and keep the flags in dl (0x40a060)
 static inline void ClearModelFlag(CStreamingInfo* s, unsigned char f) { s->flags &= ~f; }
+// name: Android CStreaming::SetModelIsDeletable
 // 0x40a060
-void SetModelIsDeletable_40a060(int id) {
+void SetModelIsDeletable(int id) {
     ClearModelFlag(&gStreamingInfo[id], 2);
     if (!(gStreamingInfo[id].flags & 4)) {
         if (gStreamingInfo[id].loadState == 1) {
             if (gStreamingInfo[id].next == -1)
                 gStreamingInfo[id].AddToList(gLoadedList);
         } else if (!(gStreamingInfo[id].flags & 8))
-            RemoveModel_408cd0(id);
+            StreamingRemoveModel(id);
     }
 }
 
@@ -1233,7 +1241,7 @@ void SetModelTxdIsDeletable(int id) {
             if (gStreamingInfo[t].next == -1)
                 gStreamingInfo[t].AddToList(gLoadedList);
         } else if (!(gStreamingInfo[t].flags & 8))
-            RemoveModel_408cd0(t);
+            StreamingRemoveModel(t);
     }
 }
 
@@ -1255,7 +1263,7 @@ void ClearModelFlag4(int id) {
                 if (gStreamingInfo[id].next == -1)
                     gStreamingInfo[id].AddToList(gLoadedList);
             } else if (!(gStreamingInfo[id].flags & 8))
-                RemoveModel_408cd0(id);
+                StreamingRemoveModel(id);
         }
         if (id >= 20000)
             break;
@@ -1307,12 +1315,12 @@ void RequestSpecialModel(int id, const char* name, int flags) {
     int txd;
     if (other && (txd = other->m_nTxdIndex) != -1 && (!gTxdPool->flags[txd].free ? gTxdPool->objects[txd].txd : 0)) {
         AddTxdRef(txd);
-        RemoveModel_408cd0(id);
+        StreamingRemoveModel(id);
         RemoveTxdRef(txd);
     } else
-        RemoveModel_408cd0(id);
+        StreamingRemoveModel(id);
     unsigned offset, size;
-    g_95c4c8->FindItem(name, &offset, &size);
+    gExtraObjectsDir->FindItem(name, &offset, &size);
     mi->ClearTexDictionary();
     mi->SetTexDictionary(FindTxdSlot(name) == -1 ? "generic" : name);
     gStreamingInfo[id].cdOffset = offset & 0xffffff;
@@ -1332,7 +1340,7 @@ void RequestFile(int id, unsigned pos, int size, int img, int flags) {
         RequestModel_408b00(id, flags);
         return;
     }
-    RemoveModel_408cd0(id);
+    StreamingRemoveModel(id);
     gStreamingInfo[id].cdOffset = full & 0xffffff;
     gStreamingInfo[id].cdSize = size;
     gStreamingInfo[id].img = img;
@@ -1348,11 +1356,11 @@ void Func_40a5b0() {
 
 extern int gCopCars[5];         // 0x914080
 extern int gCopPeds[5];         // 0x914094
-extern char g_9dd09a;           // 0x9dd09a
-extern char g_9dd09b;           // 0x9dd09b
+extern char gGenerateCopsOnBikes;           // 0x9dd09a
+extern char gDisableCopsOnBikes;           // 0x9dd09b
 // keeps the cop ped and car of the level loaded (with wanted level <= 2 the level switches to the
 // country-cop set 4 now and then), the other levels' ones may go
-// SetModelIsDeletable_40a060 as the original inlines it in StreamCopModels (streaming index id)
+// SetModelIsDeletable as the original inlines it in StreamCopModels (streaming index id)
 static __forceinline void IsDeletableInline_40a5e0(int id) {
     CStreamingInfo& s = gStreamingInfo[id];
     s.flags &= 0xfd;
@@ -1361,7 +1369,7 @@ static __forceinline void IsDeletableInline_40a5e0(int id) {
             if (s.next == -1)
                 s.AddToList(gLoadedList);
         } else if (!(s.flags & 8))
-            RemoveModel_408cd0(id);
+            StreamingRemoveModel(id);
     }
 }
 
@@ -1370,15 +1378,15 @@ void StreamCopModels_40a5e0(int level) {
     unsigned now;
     if (gCurrArea)
         return;
-    if (!FindPlayerWanted(-1) || FindPlayerWanted(-1)->m_WantedLevel >= 3 || !level || g_9dd09b)
-        g_9dd09a = 0;
+    if (!FindPlayerWanted(-1) || FindPlayerWanted(-1)->m_WantedLevel >= 3 || !level || gDisableCopsOnBikes)
+        gGenerateCopsOnBikes = 0;
     else {
         now = gTimeMs;
-        if (g_9dd09c_40a < now) {
-            g_9dd09a = !g_9dd09a;
-            g_9dd09c_40a = RandomRange(30000, 50000) + now;
+        if (gTimeBeforeChangeVehicles < now) {
+            gGenerateCopsOnBikes = !gGenerateCopsOnBikes;
+            gTimeBeforeChangeVehicles = RandomRange(30000, 50000) + now;
         }
-        if (g_9dd09a)
+        if (gGenerateCopsOnBikes)
             level = 4;
     }
     if (gStreamingInfo[gCopPeds[level]].loadState == 1 &&
@@ -1386,10 +1394,10 @@ void StreamCopModels_40a5e0(int level) {
         for (int i = 0; i < 4; i++) {
             if (i != level) {
                 if (level != 4) {
-                    SetModelIsDeletable_40a060(gCopPeds[i]);
+                    SetModelIsDeletable(gCopPeds[i]);
                     SetModelTxdIsDeletable(gCopPeds[i]);
                 }
-                SetModelIsDeletable_40a060(gCopCars[i]);
+                SetModelIsDeletable(gCopCars[i]);
                 IsDeletableInline_40a5e0(gModelInfos[gCopCars[i]]->m_nTxdIndex + 20000);
             }
         }
@@ -1426,7 +1434,7 @@ void ResortCarLists();                            // 0x40bc10
 extern CIdList gAppropriateCars;                    // 0xc9bd50
 int gLastZoneType_9dd0f4; // 0x9dd0f4
 extern CIdList gSpecialCars;                        // 0xc9bcf0
-char g_9dd098; // 0x9dd098
+char gBoatsNeeded; // 0x9dd098 name: Android CStreaming::m_bBoatsNeeded
 int gLastAltModel_9dd0f0; // 0x9dd0f0
 int ChooseCarModelFromGroup(int group);             // 0x422ae0
 int ChooseCarGroup();                                    // 0x62ddf0
@@ -1442,7 +1450,7 @@ short gGangCarsLoaded_95c794; // 0x95c794 gang bit mask
 int g_9dd0b0_40b; // 0x9dd0b0
 extern int gPedModelSlots[8];                   // 0x95c7e8
 extern int gNumPedModels;                       // 0x95c79c
-int g_95c808; // 0x95c808
+int gCurrentZoneType; // 0x95c808 name: Android CStreaming::ms_currentZoneType
 int gPedSwapTimer_9dd0a8; // 0x9dd0a8
 int gGangSwapTimer_9dd0ac; // 0x9dd0ac
 int ChoosePedModel();                           // 0x62d9c0
@@ -1453,15 +1461,15 @@ void StreamZonePeds(CVector*) { // the caller passes the player position (0x40f9
     CZoneInfo* zone = gCurrentZoneInfo;
     if (!zone || AnySpecialCarFlag_4075e0())
         return;
-    if ((zone->m_popFlags & 0x1f) != g_95c808) {
+    if ((zone->m_popFlags & 0x1f) != gCurrentZoneType) {
         int n = gNumPedModels;
         for (int* p = gPedModelSlots; p < gPedModelSlots + 8; p++)
             if (*p >= 0) {
-                SetModelIsDeletable_40a060(*p);
+                SetModelIsDeletable(*p);
                 SetModelTxdIsDeletable(*p);
                 *p = -1;
             }
-        g_95c808 = gCurrentZoneInfo->m_popFlags & 0x1f;
+        gCurrentZoneType = gCurrentZoneInfo->m_popFlags & 0x1f;
         gNumPedModels = 0;
         if (n < 4)
             n = 4;
@@ -1491,7 +1499,7 @@ void StreamZonePeds(CVector*) { // the caller passes the player position (0x40f9
                 RequestModel_408b00(m, 10);
                 gStreamingInfo[m].flags &= 0xfd;
                 if (gNumPedModels == 8) {
-                    SetModelIsDeletable_40a060(old);
+                    SetModelIsDeletable(old);
                     SetModelTxdIsDeletable(old);
                     gPedModelSlots[k] = -1;
                 } else
@@ -1523,7 +1531,7 @@ void StreamZonePeds(CVector*) { // the caller passes the player position (0x40f9
             if (k == oa || k == ob) {
                 if (k == na || k == nb)
                     continue;
-                SetModelIsDeletable_40a060(gPedGroupModels[g][k]);
+                SetModelIsDeletable(gPedGroupModels[g][k]);
                 SetModelTxdIsDeletable(gPedGroupModels[g][k]);
             } else if (k == na || k == nb)
                 RequestModel_408b00(gPedGroupModels[g][k], 2);
@@ -1564,7 +1572,7 @@ void StreamGangs(CVector*) { // the caller passes an argument (0x40c62c)
             gGangPedsLoaded |= bit;
         } else if (!(bit & mask) && (bit & gGangPedsLoaded)) {
             for (int k = 0; k < gGroupCounts[g]; k++) {
-                SetModelIsDeletable_40a060(gPedGroupModels[g][k]);
+                SetModelIsDeletable(gPedGroupModels[g][k]);
                 SetModelTxdIsDeletable(gPedGroupModels[g][k]);
             }
             gGangPedsLoaded &= ~bit;
@@ -1590,7 +1598,7 @@ void StreamGangs(CVector*) { // the caller passes an argument (0x40c62c)
                             if (gCarGroupModels[18 + j][n] != 2000 && gCarGroupModels[18 + j][n] == car)
                                 used = true;
                 if (!used) {
-                    SetModelIsDeletable_40a060(car);
+                    SetModelIsDeletable(car);
                     SetModelTxdIsDeletable(car);
                 }
             }
@@ -1624,7 +1632,7 @@ void ResortCarLists() {
 
 extern int gPedModelSlots[8]; // 0x95c7e8
 extern int gNumPedModels;     // 0x95c79c
-extern int g_95c808;          // 0x95c808
+extern int gCurrentZoneType;          // 0x95c808
 static void IsDeletableInline_40ca80(int id);
 static void TxdIsDeletableInline_40a780(int model);
 // the loaded population and gang ped models are made deletable, model 7 is requested
@@ -1644,7 +1652,7 @@ void RemoveAllPedModels() {
                 IsDeletableInline_40ca80(gPedGroupModels[*g][k]);
                 TxdIsDeletableInline_40a780(gPedGroupModels[*g][k]);
             }
-    g_95c808 = -1;
+    gCurrentZoneType = -1;
     gGangPedsLoaded = 0;
     gGangCarsLoaded_95c794 = 0;
 }
@@ -1691,7 +1699,7 @@ void Func_40c4a0() {
     else if (gCheatActive[70])
         id = ChooseCarModelFromGroup(0x21);
     else {
-        if (g_9dd098 && (gSpecialCars.CountMembers() < 2 || (gSpecialCars.CountMembers() <= 2 && (rand() & 7) == 3))) {
+        if (gBoatsNeeded && (gSpecialCars.CountMembers() < 2 || (gSpecialCars.CountMembers() <= 2 && (rand() & 7) == 3))) {
             id = ChooseCarModelFromGroup(0x1d);
             if (id >= 0)
                 goto found;
@@ -1747,13 +1755,13 @@ void StreamVehiclesAndPeds_40c600(CVector* a) {
 }
 
 // 0x95ea0c / 0x95eef8 / 0x95ea84 / 0x95ea70 = gStreamingInfo[427 / 490 / 433 / 432].loadState (one name)
-extern char g_c0fee4;                     // 0xc0fee4
+extern char gUseNewsHeliInAdditionToPolice;                     // 0xc0fee4
 extern float g_c9bce8;                    // 0xc9bce8
 extern short gWeatherRegion;              // 0xd0d064
 extern int g_945e10;                      // 0x945e10
 int g_9dd0f8_40c6; // 0x9dd0f8
 extern CIdList gLoadedVehicles;  // 0x95c80c
-int g_914078 = 12; // 0x914078
+int gDesiredNumVehiclesLoaded = 12; // 0x914078 name: Android CStreaming::desiredNumVehiclesLoaded
 char g_95c4ce; // 0x95c4ce
 char g_95c4cd_40c6; // 0x95c4cd
 // the four model ids at 0x93ff6c, +4, +8, +c: 16-bit words at 4-byte steps (asm: movzx word ptr; the writer
@@ -1766,42 +1774,42 @@ unsigned short gModelId_93ff78 = 65535; // 0x93ff78
 // of group 0x945e10 chosen by zone flags, more cars when few are loaded, and the four models of 0x93ff6c
 // 0x40c670
 void StreamWantedAndZoneModels_40c670() {
-    StreamCopModels_40a5e0(g_c3099c);
+    StreamCopModels_40a5e0(gZonesCurrLevel);
     if ((char)FindPlayerWanted(-1)->AreSwatRequired()) {
         RequestModel_408b00(0x1ab, 2);
         RequestModel_408b00(0x11d, 2);
     } else {
-        SetModelIsDeletable_40a060(0x1ab);
+        SetModelIsDeletable(0x1ab);
         if (gStreamingInfo[427].loadState != 1)
-            SetModelIsDeletable_40a060(0x11d);
+            SetModelIsDeletable(0x11d);
     }
     if ((char)FindPlayerWanted(-1)->AreFbiRequired()) {
         RequestModel_408b00(0x1ea, 2);
         RequestModel_408b00(0x11e, 2);
     } else {
-        SetModelIsDeletable_40a060(0x1ea);
+        SetModelIsDeletable(0x1ea);
         if (gStreamingInfo[490].loadState != 1)
-            SetModelIsDeletable_40a060(0x11e);
+            SetModelIsDeletable(0x11e);
     }
     if ((char)FindPlayerWanted(-1)->AreArmyRequired()) {
         RequestModel_408b00(0x1b0, 2);
         RequestModel_408b00(0x1b1, 2);
         RequestModel_408b00(0x11f, 2);
     } else {
-        SetModelIsDeletable_40a060(0x1b1);
-        SetModelIsDeletable_40a060(0x1b0);
+        SetModelIsDeletable(0x1b1);
+        SetModelIsDeletable(0x1b0);
         if (gStreamingInfo[433].loadState != 1 && gStreamingInfo[432].loadState != 1)
-            SetModelIsDeletable_40a060(0x11f);
+            SetModelIsDeletable(0x11f);
     }
     if (FindPlayerWanted(-1)->NumOfHelisRequired() > 0) {
         RequestModel_408b00(0x1f1, 2);
-        if (FindPlayerWanted(-1)->NumOfHelisRequired() > 1 && g_c0fee4)
+        if (FindPlayerWanted(-1)->NumOfHelisRequired() > 1 && gUseNewsHeliInAdditionToPolice)
             RequestModel_408b00(0x1e8, 2);
         else
-            SetModelIsDeletable_40a060(0x1e8);
+            SetModelIsDeletable(0x1e8);
     } else {
-        SetModelIsDeletable_40a060(0x1e8);
-        SetModelIsDeletable_40a060(0x1f1);
+        SetModelIsDeletable(0x1e8);
+        SetModelIsDeletable(0x1f1);
     }
     int want = -1;
     if (g_c9bce8 > 0.03f) {
@@ -1818,7 +1826,7 @@ void StreamWantedAndZoneModels_40c670() {
         if (k == want)
             RequestModel_408b00(gPedGroupModels[g_945e10][k], 2);
         else {
-            // SetModelIsDeletable_40a060 and CStreamingInfo::AddToList, inlined here as in the original
+            // SetModelIsDeletable and CStreamingInfo::AddToList, inlined here as in the original
             int id = gPedGroupModels[g_945e10][k];
             CStreamingInfo& s = gStreamingInfo[id];
             s.flags &= 0xfd;
@@ -1832,13 +1840,13 @@ void StreamWantedAndZoneModels_40c670() {
                         gStreamingInfoBase[s.next].prev = (short)self;
                     }
                 } else if (!(s.flags & 8))
-                    RemoveModel_408cd0(id);
+                    StreamingRemoveModel(id);
             }
         }
     }
     if (g_9dd0f8_40c6 >= 0)
         g_9dd0f8_40c6--;
-    else if (gLoadedVehicles.CountMembers() <= g_914078 && gCurrentZoneInfo) {
+    else if (gLoadedVehicles.CountMembers() <= gDesiredNumVehiclesLoaded && gCurrentZoneInfo) {
         Func_40c4a0();
         g_9dd0f8_40c6 = 350;
     }
@@ -1849,10 +1857,10 @@ void StreamWantedAndZoneModels_40c670() {
         RequestModel_408b00(gModelId_93ff78, 2);
         g_95c4cd_40c6 = 1;
     } else if (g_95c4cd_40c6) {
-        RemoveModel_408cd0(g_93ff6c);
-        RemoveModel_408cd0(gModelId_93ff70);
-        RemoveModel_408cd0(gModelId_93ff74);
-        RemoveModel_408cd0(gModelId_93ff78);
+        StreamingRemoveModel(g_93ff6c);
+        StreamingRemoveModel(gModelId_93ff70);
+        StreamingRemoveModel(gModelId_93ff74);
+        StreamingRemoveModel(gModelId_93ff78);
         g_95c4cd_40c6 = 0;
     }
     g_95c4ce = 0;
@@ -1862,7 +1870,7 @@ void StreamWantedAndZoneModels_40c670() {
 // 0x40ca50
 void MaybeSetModelDeletable(int id) {
     if ((((CVehicleModelInfo*)gModelInfos[id])->field_4e & 1) && (rand() & 1))
-        SetModelIsDeletable_40a060(id);
+        SetModelIsDeletable(id);
 }
 
 // every model on the list (walking +2 from 0x95c83c to 0x95c840) without flags 0x1e is removed
@@ -1873,7 +1881,7 @@ void RemoveUnflaggedRequests_40d3e0() {
         int id = (int)(s - gStreamingInfo);
         CStreamingInfo* nx = s->prev == -1 ? 0 : &gStreamingInfoBase[s->prev];
         if (!(s->flags & 0x1e))
-            RemoveModel_408cd0(id);
+            StreamingRemoveModel(id);
         s = nx;
     }
 }
@@ -1890,7 +1898,7 @@ void ProcessEntitiesInSectorList_40d470(CPtrList* list, float x, float y, float 
         CBaseModelInfo* mi = WantedModel_40d(e);
         if (!mi)
             continue;
-        float lod = mi->m_fDrawDistance * gCamera.field_f0;
+        float lod = mi->m_fDrawDistance * gCamera.LODDistMultiplier;
         float d2max = lod * lod;
         if (r2 < d2max)
             d2max = r2;
@@ -1978,7 +1986,7 @@ bool ConvertBufferToObject_40d890(char* buf, int id) {
         if (parent != -1 && !GetTxdOfSlot_4086a0(parent))
             goto fail_rerequest;
         if (!(s.flags & 0xe) && !IsTxdUsedByRequests_409ef0(slot)) {
-            RemoveModel_408cd0(id);
+            StreamingRemoveModel(id);
             RwStreamClose((RwStream *)st, &mem);
             return false;
         }
@@ -2001,7 +2009,7 @@ bool ConvertBufferToObject_40d890(char* buf, int id) {
         gPaths.LoadNodes(st, id - 0x63a7);
     else if (id < 0x649b) {
         if (!(s.flags & 0xe) && !IsAnimBlockUsed_407d70(id - 0x63e7)) {
-            RemoveModel_408cd0(id);
+            StreamingRemoveModel(id);
             RwStreamClose((RwStream *)st, &mem);
             return false;
         }
@@ -2029,7 +2037,7 @@ done:
     }
     return true;
 fail_rerequest:
-    RemoveModel_408cd0(id);
+    StreamingRemoveModel(id);
     RequestModel_408b00(id, s.flags);
     RwStreamClose((RwStream *)st, &mem);
     return false;
@@ -2050,7 +2058,7 @@ void RequestModelStream_40dd60(int ch) {
     while (!(gStreamingInfo[id].flags & 0xe) &&
            (((unsigned)(id - 20000) < 5000 && !IsTxdUsedByRequests_409ef0(id - 20000)) ||
             ((unsigned)(id - 0x63e7) < 0xb4 && !IsAnimBlockUsed_407d70(id - 0x63e7)))) {
-        RemoveModel_408cd0(id);
+        StreamingRemoveModel(id);
         if (gStreamingInfo[id].cdSize) {
             pos = gImgs[gStreamingInfo[id].img].handle + gStreamingInfo[id].cdOffset;
             size = gStreamingInfo[id].cdSize;
@@ -2095,7 +2103,7 @@ void RequestModelStream_40dd60(int ch) {
         } else if ((unsigned)(id - 0x63e7) > 0xb3) {
             if (haveCar && size >= 0xc9)
                 break;
-        } else if (g_bd6f3e || gStreamingInfo[7].loadState != 1)
+        } else if (gCutsceneProcessing || gStreamingInfo[7].loadState != 1)
             break;
         gChannels[ch].offsets[n] = total;
         gChannels[ch].modelIds[n] = id;
@@ -2191,18 +2199,18 @@ void AddModelsToRequestList_40e5a0(float* pos, int flags) {
 // frees streaming memory until `size` more bytes fit
 // 0x40f2e0
 void MakeSpaceFor(unsigned size) {
-    if (gMemoryUsed < g_914074 - size)
+    if (gMemoryUsed < gMemoryAvailable - size)
         return;
     do {
         if (!Func_40e1a0(0x20)) {
-            DeleteRwObjectsBehindCamera(g_914074 - size);
+            DeleteRwObjectsBehindCamera(gMemoryAvailable - size);
             return;
         }
-    } while (gMemoryUsed >= g_914074 - size);
+    } while (gMemoryUsed >= gMemoryAvailable - size);
 }
 
 extern CIdList gLoadedVehicles;    // 0x95c80c
-extern int g_914078;                      // 0x914078
+extern int gDesiredNumVehiclesLoaded;                      // 0x914078
 bool RemoveLoadedVehicle_40d220();        // 0x40d220
 int GetTxdNumRefs_766100(int slot);       // 0x766100
 void RemoveTxdAndModels_40d380(int slot); // 0x40d380
@@ -2226,10 +2234,10 @@ bool ProcessLoadingChannel_40f330(int ch) {
                     continue;
                 int size = gStreamingInfo[id].cdSize;
                 if (id < 20000 && gModelInfos[id]->GetModelType() == 6 &&
-                    gLoadedVehicles.CountMembers() >= g_914078 && !RemoveLoadedVehicle_40d220() &&
+                    gLoadedVehicles.CountMembers() >= gDesiredNumVehiclesLoaded && !RemoveLoadedVehicle_40d220() &&
                     !(gStreamingInfo[id].flags & 6)) {
                     int txd = gModelInfos[id]->m_nTxdIndex;
-                    RemoveModel_408cd0(id);
+                    StreamingRemoveModel(id);
                     if (!(gStreamingInfo[id].flags & 6)) {
                         if (!GetTxdNumRefs_766100(txd))
                             RemoveTxdAndModels_40d380(txd);
@@ -2312,12 +2320,12 @@ void FlushChannels_40f660() {
         ProcessLoadingChannel_40f330(1);
 }
 
-char gLoadingAll_9dd100; // 0x9dd100
+char gInsideLoadAll; // 0x9dd100 name: Android LoadAllRequestedModels' static bInsideLoadAll
 // CPlaceable::GetPosition (0x404b30) as the original inlines it
 static __forceinline CVector* PosOf_40f8(CPlaceable* p) { return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement; }
 static __forceinline CVector* CamPos_40f8() { return PosOf_40f8(&gCamera); }
 extern char g_c07781;                                            // 0xc07781
-extern char g_bd6f3e;                                       // 0xbd6f3e
+extern char gCutsceneProcessing;                                       // 0xbd6f3e
 extern char g_95c4cf;                                       // 0x95c4cf
 char gIplLoadingDisabled; // 0x95c796
 void RequestLodsAround_40d730(CVector* pos, int flags);       // 0x40d730
@@ -2334,7 +2342,7 @@ void RemoveRequestedModels() {
     CStreamingInfo* current = NextInList_407(gRequestedListHead);
     while (current != gRequestedListTail) {
         CStreamingInfo* next = NextInList_407(current);
-        RemoveModel_408cd0(current - gStreamingInfo);
+        StreamingRemoveModel(current - gStreamingInfo);
         current = next;
     }
     FlushChannels_40f660();
@@ -2349,7 +2357,7 @@ void Update() {
         return;
     float h = gCamera.CalculateGroundHeight(0);
     h = CamPos_40f8()->z - h;
-    if (!gIplLoadingDisabled && !g_c07783) {
+    if (!gIplLoadingDisabled && !gLoadingPriority) {
         if (h < 50.0f) {
             if (g_c07781)
                 AddModelsToRequestList_40e5a0(&CamPos_40f8()->x, 0);
@@ -2357,12 +2365,12 @@ void Update() {
             RequestLodsAround_40d730(CamPos_40f8(), 0);
     }
     if ((gFrameCounter & 0x7f) == 0x6a) {
-        g_9dd098 = 0;
+        gBoatsNeeded = 0;
         if (CamPos_40f8()->z < 500.0f)
-            g_9dd098 = gPaths.IsWaterNodeNearby(*CamPos_40f8(), 80.0f);
+            gBoatsNeeded = gPaths.IsWaterNodeNearby(*CamPos_40f8(), 80.0f);
     }
     CVector tmp;
-    if (!gIplLoadingDisabled && !g_bd6f3e && gCurrArea == 0 && gReplayMode != 1 && h < 50.0f) {
+    if (!gIplLoadingDisabled && !gCutsceneProcessing && gCurrArea == 0 && gReplayMode != 1 && h < 50.0f) {
         StreamVehiclesAndPeds_40c600(FindPlayerCoors_560ce0(&tmp, -1));
         if (!(char)IsVeryBusy()) { // retail tests AL
             StreamWantedAndZoneModels_40c670();
@@ -2403,12 +2411,13 @@ void LoadAndFormatStreamingStats_40fb50() {
 }
 
 // loads everything requested (or only the priority requests), alternating the two channels
+// name: Android CStreaming::LoadAllRequestedModels
 // 0x40fc00
-void LoadAllRequestedModels_40fc00(bool onlyPriority) {
+void LoadAllRequestedModels(bool onlyPriority) {
     int ch = 0;
-    if (gLoadingAll_9dd100)
+    if (gInsideLoadAll)
         return;
-    gLoadingAll_9dd100 = 1;
+    gInsideLoadAll = 1;
     FlushChannels_40f660();
     int left = 10;
     if (gNumRequests * 2 >= 10)
@@ -2444,22 +2453,23 @@ void LoadAllRequestedModels_40fc00(bool onlyPriority) {
         left--;
     }
     FlushChannels_40f660();
-    gLoadingAll_9dd100 = 0;
+    gInsideLoadAll = 0;
 }
 
-char gLoadingScene_9dd099; // 0x9dd099
-extern char g_c07783;                                    // 0xc07783
+char gLoadingScene; // 0x9dd099 name: Android streaming.cpp bLoadingScene
+extern char gLoadingPriority;                                    // 0xc07783
 extern char gPopulationEnabled;                          // 0x91407c
 void RadarStreamAround(float* pos);                      // 0x5a2b80
 int ChooseCarGroup();                                    // 0x62ddf0
 void CreatePopulationAround();                           // 0x633fc0
 // load everything around pos now: drop requests not needed, buildings / IPLs, models, paths, cars of
 // a new zone, then the population
+// name: Android CStreaming::LoadScene (LoadScene is taken by a comment)
 // 0x40fd60
-void LoadScene_40fd60(float* pos) {
-    int level = GetLevelFromPosition_585c80(pos);
+void StreamingLoadScene(float* pos) {
+    int level = GetLevelFromPosition(pos);
     float player[3] = {0, 0, 0};
-    gLoadingScene_9dd099 = 1;
+    gLoadingScene = 1;
     if (gPlayerInfos[0].m_ped) {
         CVector t;
         *(CVector*)player = *FindPlayerCoors_560ce0(&t, -1); // 12-byte copy
@@ -2469,14 +2479,14 @@ void LoadScene_40fd60(float* pos) {
         int id = (int)(i - gStreamingInfo);
         CStreamingInfo* n = i->prev == -1 ? 0 : &gStreamingInfoBase[i->prev];
         if (!(i->flags & 0x3e))
-            RemoveModel_408cd0(id);
+            StreamingRemoveModel(id);
         i = n;
     }
-    g_c07783 = 0;
-    DeleteAllRwObjects_409450();
+    gLoadingPriority = 0;
+    DeleteAllRwObjects();
     RequestDummyModelsNear_4097e0(pos);
     LoadIpls(*(CVector*)pos, 1);
-    LoadAllRequestedModels_40fc00(false);
+    LoadAllRequestedModels(false);
     AddModelsToRequestList_40e5a0(pos, 0x20);
     RadarStreamAround(pos);
     gPaths.LoadSceneForPathNodes(pos[0], pos[1], pos[2]);
@@ -2492,11 +2502,11 @@ void LoadScene_40fd60(float* pos) {
         }
         StreamCopModels_40a5e0(level);
     }
-    LoadAllRequestedModels_40fc00(false);
+    LoadAllRequestedModels(false);
     InstanceLoadedModels_408890(pos);
     for (int k = 0; k < 26316; k++) // every model's streaming info: (0x9dd096 - 0x95c8a6) / 0x14 = gStreamingInfo's 26316 entries
         gStreamingInfo[k].flags &= 0xdf;
-    gLoadingScene_9dd099 = 0;
+    gLoadingScene = 0;
     if (gPlayerInfos[0].m_ped)
         CreatePopulationAround();
 }
@@ -2504,15 +2514,15 @@ void LoadScene_40fd60(float* pos) {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_91406c = 0.0004f; // 0x91406c
-// 0x898fc0 target: ??__Eg_95bbc4@@YAXXZ
-float g_95bbc4 = g_91406c * 10.0; // 0x95bbc4
+float gAccelConstStreaming = 0.0004f; // 0x91406c
+// 0x898fc0 target: ??__EgAccelConstX10Streaming@@YAXXZ
+float gAccelConstX10Streaming = gAccelConstStreaming * 10.0; // 0x95bbc4
 float g_91410c = 0.0004f; // 0x91410c
 // 0x898fe0 target: ??__Eg_9dd0b4@@YAXXZ
 float g_9dd0b4 = g_91410c * 10.0; // 0x9dd0b4
 
 CStreamingInfo* g_95c844; // 0x95c844
-extern char g_9dd098;                           // 0x9dd098
+extern char gBoatsNeeded;                           // 0x9dd098
 extern CIdList gSpecialCars;               // 0xc9bcf0
 extern float gEvictBigScale;                    // 0x940134
 
@@ -2522,13 +2532,13 @@ static short StreamedModelReferences_40e(int id) {
 
 // 0x40c1c0
 bool RemoveLoadedPed_40c1c0() {
-    if (g_95c808 == -1 || AnySpecialCarFlag_4075e0())
+    if (gCurrentZoneType == -1 || AnySpecialCarFlag_4075e0())
         return false;
     for (int i = 0; i < 8; ++i) {
         int id = gPedModelSlots[i];
         if (id >= 0 && gStreamingInfo[id].loadState == 1 &&
             !(gStreamingInfo[id].flags & 6) && !StreamedModelReferences_40e(id)) {
-            RemoveModel_408cd0(id);
+            StreamingRemoveModel(id);
             return true;
         }
     }
@@ -2540,7 +2550,7 @@ __forceinline static bool RemoveVehicleFromList_40d(CIdList& list) {
         int id = list.Get(i);
         if (!StreamedModelReferences_40e(id) && !(gStreamingInfo[id].flags & 6) &&
             gStreamingInfo[id].loadState == 1) {
-            RemoveModel_408cd0(id);
+            StreamingRemoveModel(id);
             return true;
         }
     }
@@ -2552,7 +2562,7 @@ __declspec(noinline) bool RemoveLoadedVehicle_40d220() {
     if (RemoveVehicleFromList_40d(gInappropriateCars))
         return true;
     int keep = 0;
-    if (g_9dd098)
+    if (gBoatsNeeded)
         keep = 2;
     if (gSpecialCars.CountMembers() > keep &&
         RemoveVehicleFromList_40d(gSpecialCars))
@@ -2574,7 +2584,7 @@ bool RemoveDistantStreamingObject_409ba0(bool requireOnScreen, unsigned char fla
             continue;
         int id = entity->m_modelIndex;
         CBaseModelInfo* model = gModelInfos[id]; // char*: the typed field read changes the schedule (0x409ba0)
-        float lodRange = model->m_fDrawDistance * gCamera.field_f0;
+        float lodRange = model->m_fDrawDistance * gCamera.LODDistMultiplier;
         if (entity->m_flags & 0x100)
             lodRange *= gEvictBigScale;
         CEntity* lod = entity->m_lod;
@@ -2586,7 +2596,7 @@ bool RemoveDistantStreamingObject_409ba0(bool requireOnScreen, unsigned char fla
         delta.z = position->z - cam->z;
         float distance = sqrt(delta.MagnitudeSqr());
         unsigned char area = entity->m_areaCode;
-        if (!gLoadingScene_9dd099 && (!requireOnScreen || entity->IsOnScreen()) &&
+        if (!gLoadingScene && (!requireOnScreen || entity->IsOnScreen()) &&
             (area == gCurrArea || area == 0xd) && distance <= lodRange + 20.0 &&
             distance <= model->m_pColModel->m_boundSphere.m_radius + farClip)
             continue;
@@ -2597,15 +2607,16 @@ bool RemoveDistantStreamingObject_409ba0(bool requireOnScreen, unsigned char fla
             continue;
         entity->DeleteRwObject();
         if (!StreamedModelReferences_40e(id)) {
-            RemoveModel_408cd0(id);
+            StreamingRemoveModel(id);
             return true;
         }
     }
     return false;
 }
 
+// name: Android CStreaming::RemoveAllUnusedModels
 // 0x40e150
-void RemoveUnusedModels_40e150() {
+void RemoveAllUnusedModels() {
     int remaining = 50;
     do {
         RemoveLoadedVehicle_40d220();
@@ -2613,7 +2624,7 @@ void RemoveUnusedModels_40e150() {
     CStreamingInfo* info = gStreamingInfo + 1000;
     for (int id = 1000; id < 20000; ++id, ++info) {
         if (info->loadState == 1 && !gModelInfos[id]->m_nRefCount) {
-            RemoveModel_408cd0(id);
+            StreamingRemoveModel(id);
             info->flags = 0;
         }
     }
@@ -2638,7 +2649,7 @@ __declspec(noinline) bool Func_40e1a0(int flags) {
         else if (id >= 0x6676)
             removable = !gStreamedScripts.entries[id - 0x6676].m_NumberOfUsers;
         if (removable) {
-            RemoveModel_408cd0(id);
+            StreamingRemoveModel(id);
             return true;
         }
     }
@@ -2648,7 +2659,7 @@ __declspec(noinline) bool Func_40e1a0(int flags) {
         if (gLoadedVehicles.CountMembers() >= 5 && RemoveLoadedVehicle_40d220())
             return true;
     }
-    if (!gLoadingScene_9dd099) {
+    if (!gLoadingScene) {
         if (RemoveDistantStreamingObject_409ba0(false, (unsigned char)flags))
             return true;
         if (gNumPedModels >= 5 && RemoveLoadedPed_40c1c0())
@@ -2748,7 +2759,7 @@ void ReRequestChannelModels_4093f0(int ch) {
         if (id == -1)
             continue;
         unsigned char flags = gStreamingInfo[id].flags;
-        RemoveModel_408cd0(id);
+        StreamingRemoveModel(id);
         RequestModel_408b00(id, flags);
     }
 }
@@ -2806,11 +2817,11 @@ unsigned char* RequestSpecialModel_40a450(int id, const char* name, int flags) {
         gStreamingInfo[id].flags |= 0x80;
         return &gStreamingInfo[id].flags; // sic: the original's other path leaves eax as it is
     }
-    RemoveModel_408cd0(id);
+    StreamingRemoveModel(id);
     mi->m_nKey = HashKeyUpper(name);
     mi->m_nFlags |= 0x200;
     unsigned pos, size;
-    g_95c4c8->FindItem(name, &pos, &size);
+    gExtraObjectsDir->FindItem(name, &pos, &size);
     gStreamingInfo[id].cdOffset = pos & 0xffffff;
     gStreamingInfo[id].cdSize = size;
     gStreamingInfo[id].img = pos >> 24;
@@ -2819,7 +2830,7 @@ unsigned char* RequestSpecialModel_40a450(int id, const char* name, int flags) {
 }
 
 bool Func_62db30(int model); // 0x62db30
-void SetModelIsDeletable_40a060(int id);
+void SetModelIsDeletable(int id);
 // the population ped slots let go of their models (and txds); with a zone, only models 0x62db30 rejects
 // 0x40c220
 void ReleasePedSlots() {
@@ -2828,7 +2839,7 @@ void ReleasePedSlots() {
             int* p = &gPedModelSlots[i];
             if (*p < 0 || Func_62db30(*p))
                 continue;
-            SetModelIsDeletable_40a060(*p);
+            SetModelIsDeletable(*p);
             int t = gModelInfos[*p]->m_nTxdIndex + 20000;
             CStreamingInfo& u = gStreamingInfo[t];
             u.flags &= 0xfd;
@@ -2837,7 +2848,7 @@ void ReleasePedSlots() {
                     if (u.next == -1)
                         u.AddToList(gLoadedList);
                 } else if (!(u.flags & 8))
-                    RemoveModel_408cd0(t);
+                    StreamingRemoveModel(t);
             }
             gNumPedModels--;
             *p = -1;
@@ -2856,7 +2867,7 @@ void ReleasePedSlots() {
                 if (s.next == -1)
                     s.AddToList(gLoadedList);
             } else if (!(s.flags & 8))
-                RemoveModel_408cd0(id);
+                StreamingRemoveModel(id);
         }
         int t = gModelInfos[*p]->m_nTxdIndex + 20000;
         CStreamingInfo& u = gStreamingInfo[t];
@@ -2866,7 +2877,7 @@ void ReleasePedSlots() {
                 if (u.next == -1)
                     u.AddToList(gLoadedList);
             } else if (!(u.flags & 8))
-                RemoveModel_408cd0(t);
+                StreamingRemoveModel(t);
         }
         *p = -1;
     }
@@ -2876,7 +2887,7 @@ void ReleasePedSlots() {
 
 // special character slot i (model 0x122 + i) may be removed again
 // 0x40c3e0
-// SetModelIsDeletable_40a060 inlined with id = i + 0x122 (as in the original)
+// SetModelIsDeletable inlined with id = i + 0x122 (as in the original)
 void SetSpecialCharIsDeletable_40c3e0(int i) {
     int id = i + 0x122;
     ClearModelFlag(&gStreamingInfo[id], 2);
@@ -2885,11 +2896,11 @@ void SetSpecialCharIsDeletable_40c3e0(int i) {
             if (gStreamingInfo[id].next == -1)
                 gStreamingInfo[id].AddToList(gLoadedList);
         } else if (!(gStreamingInfo[id].flags & 8))
-            RemoveModel_408cd0(id);
+            StreamingRemoveModel(id);
     }
 }
 
-// SetModelIsDeletable_40a060 as the original inlines it here (streaming index id)
+// SetModelIsDeletable as the original inlines it here (streaming index id)
 static void IsDeletableInline_40ca80(int id) {
     CStreamingInfo& s = gStreamingInfo[id];
     s.flags &= 0xfd;
@@ -2898,7 +2909,7 @@ static void IsDeletableInline_40ca80(int id) {
             if (s.next == -1)
                 s.AddToList(gLoadedList);
         } else if (!(s.flags & 8))
-            RemoveModel_408cd0(id);
+            StreamingRemoveModel(id);
     }
 }
 
@@ -2916,7 +2927,7 @@ static void IsDeletableInlineAdd_40cfd0(int id) {
                 gStreamingInfoBase[s.next].prev = (short)self;
             }
         } else if (!(s.flags & 8))
-            RemoveModel_408cd0(id);
+            StreamingRemoveModel(id);
     }
 }
 
@@ -2985,7 +2996,7 @@ void SetPedSlots(int* models) {
         int id = gPedModelSlots[i];
         if (models[i] < 0) {
             if (models[i] == -2 && id >= 0) {
-                SetModelIsDeletable_40a060(id);
+                SetModelIsDeletable(id);
                 IsDeletableInline_40ca80(gModelInfos[id]->m_nTxdIndex + 20000);
                 gNumPedModels--;
                 gPedModelSlots[i] = -1;
@@ -3060,7 +3071,7 @@ bool RemoveUnusedTxds_40e440(int limit) {
         CTxdDef* d = &gTxdPool->objects[i];
         if (!d || !d->txd || GetTxdNumRefs_766100(i) || IsTxdUsedByRequests_409ef0(i))
             continue;
-        RemoveModel_408cd0(i + 20000);
+        StreamingRemoveModel(i + 20000);
         if (gMemoryUsed < limit)
             return true;
     }
@@ -3076,7 +3087,7 @@ bool RemoveLoadedTxds_40e4c0(int limit) {
         CStreamingInfo* prev = s->prev == -1 ? 0 : &gStreamingInfoBase[s->prev];
         int txd = id - 20000;
         if ((unsigned)txd <= 4999 && !(s->flags & 0x20) && !GetTxdNumRefs_766100(txd)) {
-            RemoveModel_408cd0(txd + 20000);
+            StreamingRemoveModel(txd + 20000);
             if (gMemoryUsed < limit)
                 return true;
         }
@@ -3085,37 +3096,38 @@ bool RemoveLoadedTxds_40e4c0(int limit) {
     return false;
 }
 
-extern char g_9dd09a; // 0x9dd09a
-extern char g_9dd09b; // 0x9dd09b
+extern char gGenerateCopsOnBikes; // 0x9dd09a
+extern char gDisableCopsOnBikes; // 0x9dd09b
 // everything streamed goes: requests, rw objects, unused models, flag 4, scripts, the special slots
 // (their names cleared)
+// name: Android CStreaming::ReInit
 // 0x40f760
-void RemoveAllStreamedModels_40f760() {
+void ReInitStreaming() {
     gStreamedScripts.ReInitialise();
     RemoveRequestedModels();
-    DeleteAllRwObjects_409450();
-    RemoveUnusedModels_40e150();
+    DeleteAllRwObjects();
+    RemoveAllUnusedModels();
     for (int id = 0; id < 26316; id++)
         if (gStreamingInfo[id].flags & 4)
             ClearModelFlag4(id);
     for (int i = 0; i < 0x52; i++)
-        RemoveModel_408cd0(i + 0x6676);
+        StreamingRemoveModel(i + 0x6676);
     gIplLoadingDisabled = 0;
-    g_95c808 = -1;
-    g_9dd098 = 0;
-    g_9dd09a = 0;
-    g_9dd09b = 0;
-    g_9dd09c_40a = 0;
+    gCurrentZoneType = -1;
+    gBoatsNeeded = 0;
+    gGenerateCopsOnBikes = 0;
+    gDisableCopsOnBikes = 0;
+    gTimeBeforeChangeVehicles = 0;
     for (int id = 0x122; id < 300; id++) {
-        RemoveModel_408cd0(id);
+        StreamingRemoveModel(id);
         gModelInfos[id]->m_nKey = HashKeyUpper("");
     }
     for (int id = 0x180; id < 0x18a; id++) {
-        RemoveModel_408cd0(id);
+        StreamingRemoveModel(id);
         gModelInfos[id]->m_nKey = HashKeyUpper("");
     }
     for (int id = 300; id < 0x140; id++) {
-        RemoveModel_408cd0(id);
+        StreamingRemoveModel(id);
         gModelInfos[id]->m_nKey = HashKeyUpper("");
     }
 }
@@ -3132,13 +3144,13 @@ static void TxdIsDeletableInline_40a780(int model) {
             if (s.next == -1)
                 s.AddToList(gLoadedList);
         } else if (!(s.flags & 8))
-            RemoveModel_408cd0(t);
+            StreamingRemoveModel(t);
     }
 }
 
 // 0x40a780
 bool StreamCopModels_40a780(char load) {
-    int level = g_c3099c;
+    int level = gZonesCurrLevel;
     for (int i = 1; i < 4; i++) {
         IsDeletableInline_40ca80(g_9140b8[i]);
         TxdIsDeletableInline_40a780(g_9140b8[i]);
@@ -3159,7 +3171,7 @@ bool StreamCopModels_40a780(char load) {
 // the same for the pairs at 0x9140c8 / 0x9140d8
 // 0x40ac30
 bool StreamCopModels2_40ac30(char load) {
-    int level = g_c3099c;
+    int level = gZonesCurrLevel;
     for (int i = 1; i < 4; i++) {
         IsDeletableInline_40ca80(g_9140d8[i]);
         TxdIsDeletableInline_40a780(g_9140d8[i]);
@@ -3189,8 +3201,8 @@ void DeleteRwObjectsBehindCamera(int limit) {
     int px = (int)floor((float)(cam->x / 50.0 + 60.0));
     cam = CamPos_40f8();
     int py = (int)floor((float)(cam->y / 50.0 + 60.0));
-    float fx = gCamera.field_974.up.x;
-    float fy = gCamera.field_974.up.y;
+    float fx = gCamera.m_cameraMatrix.up.x;
+    float fy = gCamera.m_cameraMatrix.up.y;
     int start, end, step;
     if (fabs(fx) <= fabs(fy)) {
         int x0 = px - 10 > 0 ? px - 10 : 0;

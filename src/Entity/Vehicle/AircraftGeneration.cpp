@@ -27,10 +27,10 @@
 #include "Camera.h"
 int gLastPlaneTime; // 0xcb918c
 
-extern char g_94b3e8;                              // 0x94b3e8 (generation enabled)
+extern char gGenPlaneActive;                              // 0x94b3e8 (generation enabled)
 int gPlaneState; // 0xcb9188 (1: a model is chosen, create when loaded)
 int gPlaneModel_cb9184; // 0xcb9184
-extern char g_bd6f3e;                              // 0xbd6f3e
+extern char gCutsceneProcessing;                              // 0xbd6f3e
 extern char g_c98fcc; // 0xc98fcc
 extern short gWeatherRegion;                       // 0xd0d064
 int CountAircraft_7018c0();                        // 0x7018c0
@@ -45,7 +45,7 @@ void FindPlaneCreationCoors_702(CVector* pos, CVector* dir, float* angle, float*
 void JoinCarWithRoadSystem(CVehicle* v);            // 0x4314d0
 void WorldAdd(CEntity* e);                        // 0x57c410
 CVector* FindPlayerCoors_560ce0(CVector* out, int n); // 0x560ce0
-void SetModelIsDeletable_40a060(int id); // 0x40a060
+void SetModelIsDeletable(int id); // 0x40a060
 void SetModelTxdIsDeletable(int id); // 0x40a0c0
 static __forceinline CVector EntPos_702(CHeli* e) { return *(e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement); }
 
@@ -79,9 +79,9 @@ void FindPlaneCreationCoors_702(CVector* pos, CVector* dir, float* angle, float*
         q[1] = src->y;
         q[2] = src->z;
         float t3 = (float)((double)(rand() & 0x1f) + 20.0);
-        float o0 = t3 * gCamera.field_974.up.x;
-        float o1 = gCamera.field_974.up.y * t3;
-        float o2 = t3 * gCamera.field_974.up.z;
+        float o0 = t3 * gCamera.m_cameraMatrix.up.x;
+        float o1 = gCamera.m_cameraMatrix.up.y * t3;
+        float o2 = t3 * gCamera.m_cameraMatrix.up.z;
         q[0] = q[0] + o0;
         q[1] = q[1] + o1;
         q[2] = q[2] + o2 + *speed;
@@ -98,7 +98,7 @@ void FindPlaneCreationCoors_702(CVector* pos, CVector* dir, float* angle, float*
             gScanCode = 1;
         }
         CColSphere sphere;
-        sphere.Set_41aa80(15.0f, *pos, 0, 0, 0xff);
+        sphere.Set(15.0f, *pos, 0, 0, 0xff);
         if (IsLineOfSightClear(pos, (CVector*)far, 1, 0, 0, 0, 0, 0, 0)) {
             char b1[28];
             if (!TestSphereSectorBuildings((int)pos->x, (int)pos->y, b1, &sphere.m_center.x, &sphere, &sphere)) // 0x853e30 = _ftol
@@ -123,7 +123,7 @@ static __forceinline bool PlayerVehicleKind35_702() {
 // in other regions (not when flying one, not in bad weather 0x13)
 // 0x702200
 void PlaneGeneration() {
-    if ((gFrameCounter & 0x1f) != 0x1e || !g_94b3e8)
+    if ((gFrameCounter & 0x1f) != 0x1e || !gGenPlaneActive)
         return;
     int n = CountAircraft_7018c0();
     if (gPlaneState != 0) {
@@ -231,14 +231,14 @@ void PlaneGeneration() {
             }
             pl->SetGearUp();
             ((CVehicle*)pl)->SetEngineOn(1);
-            SetModelIsDeletable_40a060(gPlaneModel_cb9184);
+            SetModelIsDeletable(gPlaneModel_cb9184);
             SetModelTxdIsDeletable(gPlaneModel_cb9184);
         }
         gLastPlaneTime = gTimeMs;
         gPlaneState = 0;
         return;
     }
-    if (gCurrArea != 0 || n >= 5 || Func_701910() || g_bd6f3e) {
+    if (gCurrArea != 0 || n >= 5 || Func_701910() || gCutsceneProcessing) {
         gLastPlaneTime = gTimeMs;
         return;
     }

@@ -1655,7 +1655,7 @@ object, the other name becomes an element / field of it.
   indices per station, not five ints. Existing reset/initialise code still clears all 20 bytes.
   Named track kinds/playback states, radio selection helpers, retuning helpers and behaviour-backed
   lookup tables. Table names describe their use; they are not claims of original symbol recovery.
-- Corrected 0x4f3260 to `CPad::IsRadioTrackSkipPressed`: its caller passes GetPad(0), and its +0x2e /
+- Corrected 0x4f3260 to `CPad::RadioTrackSkipJustDown`: its caller passes GetPad(0), and its +0x2e /
   +0x5e halfwords are the new/old controller button states. It remains emitted in this source.
   The dead +0x5c halfword setter at 0x4f7890 is now inferred `CAESound::SetPlayTime`; its layout fits,
   but there are no surviving direct callers, so this owner/name remains explicitly provisional.

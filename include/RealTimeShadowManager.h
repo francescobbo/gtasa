@@ -67,7 +67,7 @@ struct CRealTimeShadow {
     void DrawDebug(int slot, int); // 0x745da0 ret 8: second arg never read
     bool SetShadowedObject(CPhysical* e);
     void* Update();
-    void Func_745ae0();                        // 0x745ae0 the body of the scalar dtor: Destroy, then both cameras
+    ~CRealTimeShadow();                        // 0x745ae0 Destroy, then both cameras
     CRealTimeShadow* Func_745f40(char a0); // 0x745f40 scalar deleting dtor
 };
 typedef char CRealTimeShadow_745_size_check[sizeof(CRealTimeShadow) == 0x4c || sizeof(void*) != 4 ? 1 : -1];

@@ -192,7 +192,7 @@ void CTrailer::PreRender() {
     CAutomobile::PreRender();
     CColData* colData = gModelInfos[this->m_modelIndex]->m_pColModel->m_pColData; // colmodel +0x2c
     CMatrix local_6c; // Ghidra split it into local_6c[48], two floats (its pos.x / pos.y) and local_2c / local_28 (the attached rw matrix and its owner flag, cleared by the inline ctor)
-    if (((this->m_aCarNodes[20] != 0) && ('\x04' < colData->field_6)) &&
+    if (((this->m_aCarNodes[20] != 0) && ('\x04' < colData->m_nNoOfLines)) &&
         ((this->m_vecMoveSpeed.x != 0.0 ||
            (((this->m_vecMoveSpeed.y != 0.0 || (this->m_vecMoveSpeed.z != 0.0)) ||
               (this->m_vecTurnSpeed.x != 0.0)) ||
@@ -347,7 +347,7 @@ int CTrailer::ProcessEntityCollision(CEntity* other, CColPoint* param3) {
     int local_93f584 = 0;
     unsigned char bVar6 = other->m_typeStatus & 7;
     if ((this->m_physicalFlags & 0x9000) != 0 || bVar6 == 3 || bVar6 == 2) {
-        local_8->field_6 = 0;
+        local_8->m_nNoOfLines = 0;
     }
     short sVar12 = -1;
     short sVar5 = -1;
@@ -371,8 +371,8 @@ int CTrailer::ProcessEntityCollision(CEntity* other, CColPoint* param3) {
     if (sVar12 > -1) local_8->m_nNumTriangles = sVar12;
     if (sVar5 > -1) other->GetColModel()->m_pColData->m_nNumTriangles = sVar5;
 
-    if (local_8->field_6 == 0) {
-        local_8->field_6 = 6;
+    if (local_8->m_nNoOfLines == 0) {
+        local_8->m_nNoOfLines = 6;
     } else {
         // first loop: the four contact points against this->+0x7d4..0x7e0
         float* f7d4 = m_fWheelsSuspensionCompression;
@@ -507,7 +507,7 @@ void CTrailer::SetupSuspensionLines() {
         return;
     }
     if (blk->m_pLines == 0) {
-        blk->field_6 = 6;
+        blk->m_nNoOfLines = 6;
         blk->m_pLines = (CColLine*)RwMalloc(6 * sizeof(CColLine), 0);
     }
     CColLine* lines = blk->m_pLines; // 6 records: the four wheels' suspension lines, then two more (0x80..0xbf)

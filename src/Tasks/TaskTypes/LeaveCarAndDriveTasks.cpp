@@ -43,7 +43,7 @@ inline CTaskComplexEnterCarAsPassenger::CTaskComplexEnterCarAsPassenger(CVehicle
 // in-car idle helpers of CTaskSimpleCarDrive (0x666ea0..0x6675d0)
 float RandomFloat(float lo, float hi);                                                  // 0x41cc40
 int RandomRange(int lo, int hi);                                                        // 0x407320
-extern float g_d0d074;                                                                  // 0xd0d074
+extern float gRain;                                                                  // 0xd0d074
 extern const CVector g_8b9c00_667 = CVector(0.0f, 0.0f, 1.0f);                                                      // 0x8b9c00 (0, 0, 1)
 extern const CVector g_8b9c0c_667 = CVector(1.0f, 0.0f, 0.0f);                                                      // 0x8b9c0c (1, 0, 0)
 extern const CVector g_8b9c18_667 = CVector(0.0f, 0.0f, 1.0f);                                                      // 0x8b9c18 (0, 0, 1)
@@ -175,7 +175,7 @@ void CTaskSimpleCarDrive::PlayInCarIdleAnims(CPed* ped, bool a, float distSq) {
     if (ped->IsPlayer())
         return;
     CVehicle* v = ped->m_pVehicle;
-    if (0.0f < g_d0d074) {
+    if (0.0f < gRain) {
         v->ClearWindowOpenFlag(10);
         ped->m_pVehicle->ClearWindowOpenFlag(8);
         ped->m_pVehicle->ClearWindowOpenFlag(11);

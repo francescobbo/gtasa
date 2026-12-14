@@ -62,6 +62,7 @@
 #include "LinkList.h"
 #include "rw_api.h"
 #include "MenuMgr.h"
+#include "Game.h"
 unsigned short g_93fd80 = 65535; // 0x93fd80
 unsigned short g_93fd88 = 65535; // 0x93fd88
 unsigned short g_93fd8c = 65535; // 0x93fd8c
@@ -108,16 +109,16 @@ unsigned short gModelId_93feb4 = 65535; // 0x93feb4
 unsigned short g_93feb8 = 65535; // 0x93feb8
 unsigned short gModelId_93fec4 = 65535; // 0x93fec4
 unsigned short gModelId_93fec8 = 65535; // 0x93fec8
-unsigned short gModelId_93fecc = 65535; // 0x93fecc
-unsigned short gModelId_93fed0 = 65535; // 0x93fed0
-unsigned short gModelId_93fed4 = 65535; // 0x93fed4
+unsigned short gModelJellyfish = 65535; // 0x93fecc name: Android MI_JELLYFISH (0x5d040a matches "jellyfish")
+unsigned short gModelJellyfish01 = 65535; // 0x93fed0 name: Android MI_JELLYFISH01
+unsigned short gModelFish1Single = 65535; // 0x93fed4 name: Android MI_FISH1SINGLE
 unsigned short g_93fed8 = 65535; // 0x93fed8
-unsigned short g_93fedc = 65535; // 0x93fedc
+unsigned short gModelFish2Single = 65535; // 0x93fedc name: Android MI_FISH2SINGLE
 unsigned short g_93fee0 = 65535; // 0x93fee0
-unsigned short g_93fee4 = 65535; // 0x93fee4
+unsigned short gModelFish3Single = 65535; // 0x93fee4 name: Android MI_FISH3SINGLE
 unsigned short gModelId_93fee8 = 65535; // 0x93fee8
-unsigned short gModelId_93feec = 65535; // 0x93feec
-unsigned short gModelId_93fef0 = 65535; // 0x93fef0
+unsigned short gModelTurtle = 65535; // 0x93feec name: Android MI_TURTLE
+unsigned short gModelDolphin = 65535; // 0x93fef0 name: Android MI_DOLPHIN
 unsigned short g_93fef4 = 65535; // 0x93fef4
 unsigned short g_93fef8 = 65535; // 0x93fef8
 unsigned short gModelId_93ff04 = 65535; // 0x93ff04
@@ -140,7 +141,7 @@ unsigned short gModelB = 65535; // 0x940008
 unsigned short gModelD = 65535; // 0x94000c
 extern unsigned short g_currFurnitureId; // 0xc384f0
 extern unsigned short g_currSubGroupId; // 0xc384f4
-CPedStat* gPedStats_c98f84; // 0xc98f84
+CPedStat* gPedStats; // 0xc98f84 name: Android CPedStats::ms_apPedStats
 RpLight* gExtraLights[6]; // 0xd13c48
 
 // Unit 0x5d7270-0x5df790 (split from Collision/BoxOwner.cpp; start: low, by behaviour): anim group data, game
@@ -161,10 +162,10 @@ char gVersionString[0x40]; // 0xbffee0
 
 
 extern CText gText; // 0x949960
-int Func_5f1840();  // 0x5f1840
-bool Func_5f9690(); // 0x5f9690
-int Func_5f3990();  // 0x5f3990
-void Func_57a5b0(); // 0x57a5b0
+int InitialiseCarFXRenderer();  // 0x5f1840
+bool InitialiseGrassRenderer(); // 0x5f9690
+int InitialiseBuildingRenderer();  // 0x5f3990
+void InitialiseTimer(); // 0x57a5b0
 
 // RenderWare 3.6 (library code); shapes like RpLightCreate / RpLightSetColor / RpLightSetRadius /
 // RwFrameCreate / object set frame / RwFrameRotate / RpWorldAddLight (from memory, unverified).
@@ -198,16 +199,16 @@ void AddTxdRef(int slot);                 // 0x766060
 void PushCurrentTxd();                    // 0x765cd0
 void SetCurrentTxd(int slot);             // 0x766020
 void PopCurrentTxd();                     // 0x765ce0
-void Func_5948e0();                       // 0x5948e0
+void ReInitialiseHud();                       // 0x5948e0
 extern CSprite2d gFistSprite[6];  // 0xc3630c
 tSpriteNameMask gHudSpriteNames[6] = {{"fist", "fistm"}, {"siteM16", "siteM16m"}, {"siterocket", "siterocketm"}, {"radardisc", "radardiscA"}, {"radarRingPlane", "radarRingPlaneA"}, {"SkipIcon", "SkipIconA"}}; // 0x943f4c
 
 // 0xbfc448 (the main camera object, set up with the RenderWare camera by 0x5dac70). Its layout
 // isn't reconstructed yet: fields are written by offset (B/W/D/F = byte/short/int/float at this+off).
-extern float g_bfc050;                         // 0xbfc050
-extern float g_bfc054;                         // 0xbfc054
-extern float g_bfc058;                        // 0xbfc058
-extern float g_bfc05c;                         // 0xbfc05c
+extern float g3rdPersonCHairMultY;                         // 0xbfc050
+extern float g3rdPersonCHairMultX;                         // 0xbfc054
+extern float gMouseAccelVertical;                        // 0xbfc058
+extern float gMouseAccelHorzntl;                         // 0xbfc05c
 
 #define B(o) (*(unsigned char*)(this_ + (o)))
 #define W(o) (*(short*)(this_ + (o)))
@@ -235,7 +236,7 @@ extern RwMatrix* gTmpMatrixA;                                            // 0xbf
 extern RwMatrix* gTmpMatrixB;                                            // 0xbffbf4
 rwD3D9DeviceRestoreCallBack gPrevResetCallback; // 0xc5d104: the device-restore callback that was installed before (0x5dac70)
 
-int Func_637b20(HWND hWnd); // 0x637b20 (app/platform/platform.cpp)
+int RsRwInitialize(HWND hWnd); // 0x637b20 (app/platform/platform.cpp)
 bool Func_5dac70();        // 0x5dac70
 
 // 0x5d7360
@@ -302,39 +303,40 @@ void Func_5d7540() {
 bool Func_5d7570() { return true; }
 
 // State 5 start: reloads the text, then three init steps; false if one fails (WinMain then quits).
+// name: Android CGame::InitialiseEssentialsAfterRW (same calls)
 // 0x5d7580
-bool InitialiseGamePipelines() {
+bool CGame::InitialiseEssentialsAfterRW() {
     gText.Load(false);
-    if (!Func_5f1840())
+    if (!InitialiseCarFXRenderer())
         return false;
-    if (!Func_5f9690())
+    if (!InitialiseGrassRenderer())
         return false;
-    if (!Func_5f3990())
+    if (!InitialiseBuildingRenderer())
         return false;
-    Func_57a5b0();
+    InitialiseTimer();
     return true;
 }
 
 void AddParticles();                                                 // 0x586780 (placeholder names from the loading-screen captions)
 void LinkEntryExits();                                               // 0x441b50
 extern CPlayerInfo gPlayerInfos[2];          // 0xc100d0
-extern char g_cceee0;                           // 0xcceee0
-extern float g_ccef24;                      // 0xccef24
+extern char gCreditsGoing;                           // 0xcceee0
+extern float gLODDistance;                      // 0xccef24
 void Func_54f140();                             // 0x54f140
 void InitClothes();                             // 0x5bbf40
 void WaterLevelInitialise();                    // 0x7254a0
-void Func_734230(float f);                      // 0x734230
+void SetFOV(float f);                      // 0x734230
 bool InitPlateTextures();                       // 0x732200
 void Func_408200();                             // 0x408200
 void Func_40e580();                             // 0x40e580
-void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
+void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
 void LoadAnimFiles();                           // 0x4df6c0
 void Func_40a5b0();                             // 0x40a5b0
-void Func_5fac50();                             // 0x5fac50
+void InitialisePed();                             // 0x5fac50
 void Func_5691f0();                             // 0x5691f0
 void InitRadar();                               // 0x5a5800
 void LoadRadarTextures();                       // 0x59f8b0
-void Func_76d610();                             // 0x76d610
+void InitialiseWeapons();                             // 0x76d610
 void InitRoadBlocks();                          // 0x465b10
 void InitPopulation();                          // 0x62e7d0
 void InitCoronas();                             // 0x72f420
@@ -344,28 +346,29 @@ void InitSkidmarks();                           // 0x74c880
 void InitLights();                              // 0x738350
 void InitGarages();                             // 0x44bb60
 void InitScripts();                             // 0x46dbb0
-int Func_5fa680();                              // 0x5fa680
-char Func_53ae90(int a0); // 0x53ae90
-int Func_6f8e10();                              // 0x6f8e10
-void Func_6f52c0();                             // 0x6f52c0
+int InitialiseGangs();                              // 0x5fa680
+char InitialiseClock(int a0); // 0x53ae90
+int InitHelis();                              // 0x6f8e10
+void InitCranes();                             // 0x6f52c0
 void InitObjGroups();                           // 0x735310
-void Func_43f6f0();                             // 0x43f6f0
+void InitDarkel();                             // 0x43f6f0
 void LoadGridRefs();                            // 0x73b050
 void InitStats();                               // 0x572b60
 void InitClouds();                              // 0x72bbe0
 void InitCheckpoints();                         // 0x752ff0
-void Func_56bed0();                             // 0x56bed0
+void InitRopes();                             // 0x56bed0
 void InitScriptSounds();                        // 0x75b090
 void Func_41cac0();                             // 0x41cac0
 void InitScriptMarkers();                       // 0x6174c0
 void Func_4ba430();                             // 0x4ba430
 void Func_4ba560();                             // 0x4ba560
-void Func_462c70();                             // 0x462c70
+void InitReplay();                             // 0x462c70
 void LoadShopPrices();                          // 0x4a2350
 // game initialise, step 2: particles, paths, players, water, streaming, animations, peds, scripts and
 // the remaining subsystems (captions from the loading screen)
+// name: Android CGame::Init2 (same loading-screen texts and calls)
 // 0x5d75c0
-bool Func_5d75c0(const char*) {
+bool CGame::Init2(const char*) {
     LoadingScreen("Loading the Game", "Add Particles", 0);
     AddParticles();
     LinkEntryExits();
@@ -378,27 +381,27 @@ bool Func_5d75c0(const char*) {
     LoadingScreen("Loading the Game", "Setup water", 0);
     InitClothes();
     WaterLevelInitialise();
-    Func_734230(120.0f);
-    g_ccef24 = 500.0f;
+    SetFOV(120.0f);
+    gLODDistance = 500.0f;
     if (!InitPlateTextures())
         return false;
     LoadingScreen("Loading the Game", "Setup streaming", 0);
     Func_408200();
     Func_40e580();
-    LoadAllRequestedModels_40fc00(false);
+    LoadAllRequestedModels(false);
     LoadingScreen("Loading the Game", "Load animations", 0);
     LoadAnimFiles();
     LoadingScreen("Loading the Game", "Setup streaming", 0);
     Func_40a5b0();
-    LoadAllRequestedModels_40fc00(false);
+    LoadAllRequestedModels(false);
     LoadingScreen("Loading the Game", "Ped Init", 0);
-    Func_5fac50();
+    InitialisePed();
     Func_5691f0();
     LoadingScreen("Loading the Game", "Setup game variables", 0);
     InitRadar();
     LoadRadarTextures();
     LoadingScreen(0, 0, 0);
-    Func_76d610();
+    InitialiseWeapons();
     InitRoadBlocks();
     LoadingScreen(0, 0, 0);
     InitPopulation();
@@ -413,45 +416,46 @@ bool Func_5d75c0(const char*) {
     InitGarages();
     LoadingScreen("Loading the Game", "Load scripts", 0);
     InitScripts();
-    Func_5fa680();
+    InitialiseGangs();
     LoadingScreen("Loading the Game", "Setup game variables", 0);
-    Func_53ae90(1000);
-    Func_6f8e10();
-    Func_6f52c0();
+    InitialiseClock(1000);
+    InitHelis();
+    InitCranes();
     LoadingScreen(0, 0, 0);
     InitObjGroups();
-    Func_43f6f0();
+    InitDarkel();
     LoadingScreen(0, 0, 0);
     LoadGridRefs();
     InitStats();
     InitClouds();
     InitCheckpoints();
     LoadingScreen(0, 0, 0);
-    Func_56bed0();
+    InitRopes();
     InitScriptSounds();
     Func_41cac0();
     InitScriptMarkers();
     Func_4ba430();
     Func_4ba560();
     LoadingScreen(0, 0, 0);
-    g_cceee0 = 0;
-    Func_462c70();
+    gCreditsGoing = 0;
+    InitReplay();
     LoadShopPrices();
     LoadingScreen(0, 0, 0);
     return true;
 }
 
-void Func_764d40(char on); // 0x764d40
+void SetD3DResourcePooling(char on); // 0x764d40
 // "Load scene": both pads cleared, then the procedural interiors and three more inits
+// name: Android CGame::Init3 (same loading-screen texts and calls)
 // 0x5d7830
-bool Func_5d7830(const char* dat) { // dat: the caller (0x54ba3a) pushes it; not read
+bool CGame::Init3(const char* dat) { // dat: the caller (0x54ba3a) pushes it; not read
     LoadingScreen("Loading the Game", "Load scene", 0);
     CPad::GetPad(0)->Clear(true, true);
     CPad::GetPad(1)->Clear(true, true);
-    Func_764d40(1);
+    SetD3DResourcePooling(1);
     LoadingScreen("Loading the Game", "Procedural Interiors", 0);
     g_interiorMan.Init();
-    g_c44d20.Init();
+    gProcObjMan.Init();
     g_waterCreatureMan.Init();
     gRealTimeShadows.Init();
     return true;
@@ -507,8 +511,8 @@ bool LoadFonts(bool force) {
         AddTxdRef(slot);
         PushCurrentTxd();
         SetCurrentTxd(slot);
-        gFontSprites[0].Func_7569f0("font2", "font2m");
-        gFontSprites[1].Func_7569f0("font1", "font1m");
+        gFontSprites[0].SetTextureWithMask("font2", "font2m");
+        gFontSprites[1].SetTextureWithMask("font1", "font1m");
         if (!LoadFontValues())
             return false;
         FontSetScale(1.0f, 1.0f);
@@ -534,10 +538,10 @@ bool LoadFonts(bool force) {
         AddTxdRef(slot);
         PushCurrentTxd();
         SetCurrentTxd(slot);
-        gButtonSprites[1].Func_7569f0("up", "upA");
-        gButtonSprites[2].Func_7569f0("down", "downA");
-        gButtonSprites[3].Func_7569f0("left", "leftA");
-        gButtonSprites[4].Func_7569f0("right", "rightA");
+        gButtonSprites[1].SetTextureWithMask("up", "upA");
+        gButtonSprites[2].SetTextureWithMask("down", "downA");
+        gButtonSprites[3].SetTextureWithMask("left", "leftA");
+        gButtonSprites[4].SetTextureWithMask("right", "rightA");
         PopCurrentTxd();
     }
     if (!force)
@@ -554,9 +558,9 @@ void LoadHudTextures() {
     PushCurrentTxd();
     SetCurrentTxd(slot);
     for (unsigned short i = 0; i < 6; i++) // a narrow counter: the original counts down from 6 beside the two pointers
-        gFistSprite[i].Func_7569f0(gHudSpriteNames[i].name, gHudSpriteNames[i].mask);
+        gFistSprite[i].SetTextureWithMask(gHudSpriteNames[i].name, gHudSpriteNames[i].mask);
     PopCurrentTxd();
-    Func_5948e0();
+    ReInitialiseHud();
 }
 
 // ---- 0x5d7d50: temporary collision models (spheres 0x41aa60/0x41aa80, boxes 0x40ffa0/0x4100c0,
@@ -566,25 +570,26 @@ void LoadHudTextures() {
 #define LF(o) (*(float*)(frame + 0x100 - (o)))
 #define LD(o) (*(int*)(frame + 0x100 - (o)))
 
+// name: Android CTempColModels::Initialise (first call of InitialiseCoreDataAfterRW)
 // 0x5d7d50
-void Func_5d7d50() {
+void InitialiseTempColModels() {
     CVector a, b; // a: frame+0xe8, b: frame+0xf4 (the two CVectors of the original's stack)
     CColData* d; // the model's data, loaded once per model (esi)
     b.x = 0.0f;
     b.y = 0.0f;
     b.z = 0.0f;
-    gColModel_9e057c.m_boundSphere.Set(2.0f, b);
+    gColModelBBox.m_boundSphere.Set(2.0f, b);
     b.x = 2.0f;
     b.y = 2.0f;
     b.z = 2.0f;
     a.x = -2.0f;
     a.y = -2.0f;
     a.z = -2.0f;
-    gColModel_9e057c.SetBox(&a, &b);
+    gColModelBBox.SetBox(&a, &b);
     a.x = 0.0f;
     a.y = 0.0f;
     a.z = 0.0f;
-    gColModel_9e057c.m_colSlot = 0;
+    gColModelBBox.m_colSlot = 0;
     gCutColModels[0].m_boundSphere.Set(2.0f, a);
     a.x = 2.0f;
     a.y = 2.0f;
@@ -642,20 +647,20 @@ void Func_5d7d50() {
     b.z = -2.0f;
     gCutColModels[4].SetBox(&b, &a);
     gCutColModels[4].m_colSlot = 0;
-    gColModel_9e0970.AllocateData(0x3, 0, 0x2, 0, 0, 0);
-    d = gColModel_9e0970.m_pColData;
+    gColModelPed1.AllocateData(0x3, 0, 0x2, 0, 0, 0);
+    d = gColModelPed1.m_pColData;
     a.x = 0.0f;
     a.y = 0.0f;
     a.z = -0.19999999f;
-    d->m_pSpheres->Set_41aa80(0.35f, a, 0x3e, 0, 0xff);
+    d->m_pSpheres->Set(0.35f, a, 0x3e, 0, 0xff);
     a.x = 0.0f;
     a.y = 0.0f;
     a.z = 0.20000005f;
-    d->m_pSpheres[1].Set_41aa80(0.35f, a, 0x3e, 0x1, 0xff);
+    d->m_pSpheres[1].Set(0.35f, a, 0x3e, 0x1, 0xff);
     a.x = 0.0f;
     a.y = 0.0f;
     a.z = 0.6f;
-    d->m_pSpheres[2].Set_41aa80(0.35f, a, 0x3e, 0x2, 0xff);
+    d->m_pSpheres[2].Set(0.35f, a, 0x3e, 0x2, 0xff);
     a.x = 0.0f;
     a.y = 0.0f;
     a.z = -1.0f;
@@ -673,54 +678,54 @@ void Func_5d7d50() {
     a.x = 0.0f;
     a.y = 0.0f;
     a.z = 0.0f;
-    d->field_6 = 0;
-    gColModel_9e0970.m_boundSphere.Set(1.0f, a);
+    d->m_nNoOfLines = 0;
+    gColModelPed1.m_boundSphere.Set(1.0f, a);
     a.x = 0.35f;
     a.y = 0.35f;
     a.z = 0.95f;
     b.x = -0.35f;
     b.y = -0.35f;
     b.z = -1.0f;
-    gColModel_9e0970.SetBox(&b, &a);
-    gColModel_9e0970.m_colSlot = 0;
-    gColModel_9e09a0.AllocateData(0x9, 0, 0x2, 0, 0, 0);
-    d = gColModel_9e09a0.m_pColData;
+    gColModelPed1.SetBox(&b, &a);
+    gColModelPed1.m_colSlot = 0;
+    gColModelPed2.AllocateData(0x9, 0, 0x2, 0, 0, 0);
+    d = gColModelPed2.m_pColData;
     a.x = 0.0f;
     a.y = 0.0f;
     a.z = -0.19999999f;
-    d->m_pSpheres[0].Set_41aa80(0.35f, a, 0x3e, 0, 0xff);
+    d->m_pSpheres[0].Set(0.35f, a, 0x3e, 0, 0xff);
     a.x = 0.0f;
     a.y = 0.0f;
     a.z = 0.20000005f;
-    d->m_pSpheres[1].Set_41aa80(0.35f, a, 0x3e, 0x1, 0xff);
+    d->m_pSpheres[1].Set(0.35f, a, 0x3e, 0x1, 0xff);
     a.x = 0.0f;
     a.y = 0.0f;
     a.z = 0.6f;
-    d->m_pSpheres[2].Set_41aa80(0.35f, a, 0x3e, 0x2, 0xff);
+    d->m_pSpheres[2].Set(0.35f, a, 0x3e, 0x2, 0xff);
     a.x = 0.18f;
     a.y = 0.35f;
     a.z = 0.75f;
-    d->m_pSpheres[3].Set_41aa80(0.13f, a, 0x3e, 0x6, 0xff);
+    d->m_pSpheres[3].Set(0.13f, a, 0x3e, 0x6, 0xff);
     a.x = 0.18f;
     a.y = 0.5f;
     a.z = 0.75f;
-    d->m_pSpheres[4].Set_41aa80(0.13f, a, 0x3e, 0x6, 0xff);
+    d->m_pSpheres[4].Set(0.13f, a, 0x3e, 0x6, 0xff);
     a.x = -0.18f;
     a.y = 0.35f;
     a.z = 0.75f;
-    d->m_pSpheres[5].Set_41aa80(0.13f, a, 0x3e, 0x5, 0xff);
+    d->m_pSpheres[5].Set(0.13f, a, 0x3e, 0x5, 0xff);
     a.x = -0.18f;
     a.y = 0.5f;
     a.z = 0.75f;
-    d->m_pSpheres[6].Set_41aa80(0.13f, a, 0x3e, 0x5, 0xff);
+    d->m_pSpheres[6].Set(0.13f, a, 0x3e, 0x5, 0xff);
     a.x = 0.0f;
     a.y = 0.5f;
     a.z = 0.45000005f;
-    d->m_pSpheres[7].Set_41aa80(0.2f, a, 0x3e, 0x8, 0xff);
+    d->m_pSpheres[7].Set(0.2f, a, 0x3e, 0x8, 0xff);
     a.x = 0.0f;
     a.y = 0.55f;
     a.z = 0.20000005f;
-    d->m_pSpheres[8].Set_41aa80(0.35f, a, 0x3e, 0x4, 0xff);
+    d->m_pSpheres[8].Set(0.35f, a, 0x3e, 0x4, 0xff);
     a.x = 0.0f;
     a.y = 0.0f;
     a.z = -1.0f;
@@ -738,241 +743,241 @@ void Func_5d7d50() {
     a.x = 0.0f;
     a.y = 0.0f;
     a.z = 0.0f;
-    d->field_6 = 0;
-    gColModel_9e09a0.m_boundSphere.Set(1.0f, a);
+    d->m_nNoOfLines = 0;
+    gColModelPed2.m_boundSphere.Set(1.0f, a);
     a.x = 0.35f;
     a.y = 0.9f;
     a.z = 0.95f;
     b.x = -0.35f;
     b.y = -0.35f;
     b.z = -1.0f;
-    gColModel_9e09a0.SetBox(&b, &a);
-    gColModel_9e09a0.m_colSlot = 0;
-    gColModel_9e09d0.AllocateData(0x3, 0, 0, 0, 0, 0);
-    d = gColModel_9e09d0.m_pColData;
+    gColModelPed2.SetBox(&b, &a);
+    gColModelPed2.m_colSlot = 0;
+    gColModelDoor1.AllocateData(0x3, 0, 0, 0, 0, 0);
+    d = gColModelDoor1.m_pColData;
     a.x = 0.0f;
     a.y = -0.25f;
     a.z = -0.35f;
-    d->m_pSpheres->Set_41aa80(0.15f, a, 0x40, 0, 0xff);
+    d->m_pSpheres->Set(0.15f, a, 0x40, 0, 0xff);
     a.x = 0.0f;
     a.y = -0.95f;
     a.z = -0.35f;
-    d->m_pSpheres[1].Set_41aa80(0.15f, a, 0x40, 0, 0xff);
+    d->m_pSpheres[1].Set(0.15f, a, 0x40, 0, 0xff);
     a.x = 0.0f;
     a.y = -0.6f;
     a.z = 0.25f;
-    d->m_pSpheres[2].Set_41aa80(0.25f, a, 0x40, 0, 0xff);
+    d->m_pSpheres[2].Set(0.25f, a, 0x40, 0, 0xff);
     a.x = 0.0f;
     a.y = -0.6f;
     a.z = 0.0f;
-    gColModel_9e09d0.m_boundSphere.Set(1.5f, a);
+    gColModelDoor1.m_boundSphere.Set(1.5f, a);
     a.x = 0.3f;
     a.y = -1.2f;
     a.z = 0.6f;
     b.x = -0.3f;
     b.y = 0.0f;
     b.z = -0.6f;
-    gColModel_9e09d0.SetBox(&b, &a);
-    gColModel_9e09d0.m_colSlot = 0;
-    gColModel_9e0a00.AllocateData(0x4, 0, 0, 0, 0, 0);
-    d = gColModel_9e0a00.m_pColData;
+    gColModelDoor1.SetBox(&b, &a);
+    gColModelDoor1.m_colSlot = 0;
+    gColModelBumper1.AllocateData(0x4, 0, 0, 0, 0, 0);
+    d = gColModelBumper1.m_pColData;
     a.x = 0.85f;
     a.y = -0.05f;
     a.z = 0.0f;
-    d->m_pSpheres->Set_41aa80(0.15f, a, 0x40, 0, 0xff);
+    d->m_pSpheres->Set(0.15f, a, 0x40, 0, 0xff);
     a.x = 0.4f;
     a.y = 0.05f;
     a.z = 0.0f;
-    d->m_pSpheres[1].Set_41aa80(0.15f, a, 0x40, 0, 0xff);
+    d->m_pSpheres[1].Set(0.15f, a, 0x40, 0, 0xff);
     a.x = -0.4f;
     a.y = 0.05f;
     a.z = 0.0f;
-    d->m_pSpheres[2].Set_41aa80(0.15f, a, 0x40, 0, 0xff);
+    d->m_pSpheres[2].Set(0.15f, a, 0x40, 0, 0xff);
     a.x = -0.85f;
     a.y = -0.05f;
     a.z = 0.0f;
-    d->m_pSpheres[3].Set_41aa80(0.15f, a, 0x40, 0, 0xff);
+    d->m_pSpheres[3].Set(0.15f, a, 0x40, 0, 0xff);
     a.x = 0.0f;
     a.y = 0.0f;
     a.z = 0.0f;
-    gColModel_9e0a00.m_boundSphere.Set(2.2f, a);
+    gColModelBumper1.m_boundSphere.Set(2.2f, a);
     a.x = 1.2f;
     a.y = 0.3f;
     a.z = 0.2f;
     b.x = -1.2f;
     b.y = -0.3f;
     b.z = -0.2f;
-    gColModel_9e0a00.SetBox(&b, &a);
-    gColModel_9e0a00.m_colSlot = 0;
-    gColModel_9e0a30.AllocateData(0x4, 0, 0, 0, 0, 0);
-    d = gColModel_9e0a30.m_pColData;
+    gColModelBumper1.SetBox(&b, &a);
+    gColModelBumper1.m_colSlot = 0;
+    gColModelPanel1.AllocateData(0x4, 0, 0, 0, 0, 0);
+    d = gColModelPanel1.m_pColData;
     a.x = 0.15f;
     a.y = 0.45f;
     a.z = 0.0f;
-    d->m_pSpheres->Set_41aa80(0.15f, a, 0x40, 0, 0xff);
+    d->m_pSpheres->Set(0.15f, a, 0x40, 0, 0xff);
     a.x = 0.15f;
     a.y = -0.45f;
     a.z = 0.0f;
-    d->m_pSpheres[1].Set_41aa80(0.15f, a, 0x40, 0, 0xff);
+    d->m_pSpheres[1].Set(0.15f, a, 0x40, 0, 0xff);
     a.x = -0.15f;
     a.y = -0.45f;
     a.z = 0.0f;
-    d->m_pSpheres[2].Set_41aa80(0.15f, a, 0x40, 0, 0xff);
+    d->m_pSpheres[2].Set(0.15f, a, 0x40, 0, 0xff);
     a.x = -0.15f;
     a.y = 0.45f;
     a.z = 0.0f;
-    d->m_pSpheres[3].Set_41aa80(0.15f, a, 0x40, 0, 0xff);
+    d->m_pSpheres[3].Set(0.15f, a, 0x40, 0, 0xff);
     a.x = 0.0f;
     a.y = 0.0f;
     a.z = 0.0f;
-    gColModel_9e0a30.m_boundSphere.Set(1.4f, a);
+    gColModelPanel1.m_boundSphere.Set(1.4f, a);
     a.x = 0.3f;
     a.y = 0.6f;
     a.z = 0.15f;
     b.x = -0.3f;
     b.y = -0.6f;
     b.z = -0.15f;
-    gColModel_9e0a30.SetBox(&b, &a);
-    gColModel_9e0a30.m_colSlot = 0;
-    gColModel_9e0a60.AllocateData(0x4, 0, 0, 0, 0, 0);
-    d = gColModel_9e0a60.m_pColData;
+    gColModelPanel1.SetBox(&b, &a);
+    gColModelPanel1.m_colSlot = 0;
+    gColModelBonnet1.AllocateData(0x4, 0, 0, 0, 0, 0);
+    d = gColModelBonnet1.m_pColData;
     a.x = -0.4f;
     a.y = 0.1f;
     a.z = 0.0f;
-    d->m_pSpheres->Set_41aa80(0.2f, a, 0x40, 0, 0xff);
+    d->m_pSpheres->Set(0.2f, a, 0x40, 0, 0xff);
     a.x = -0.4f;
     a.y = 0.9f;
     a.z = 0.0f;
-    d->m_pSpheres[1].Set_41aa80(0.2f, a, 0x40, 0, 0xff);
+    d->m_pSpheres[1].Set(0.2f, a, 0x40, 0, 0xff);
     a.x = 0.4f;
     a.y = 0.1f;
     a.z = 0.0f;
-    d->m_pSpheres[2].Set_41aa80(0.2f, a, 0x40, 0, 0xff);
+    d->m_pSpheres[2].Set(0.2f, a, 0x40, 0, 0xff);
     a.x = 0.4f;
     a.y = 0.9f;
     a.z = 0.0f;
-    d->m_pSpheres[3].Set_41aa80(0.2f, a, 0x40, 0, 0xff);
+    d->m_pSpheres[3].Set(0.2f, a, 0x40, 0, 0xff);
     a.x = 0.0f;
     a.y = 0.5f;
     a.z = 0.0f;
-    gColModel_9e0a60.m_boundSphere.Set(1.7f, a);
+    gColModelBonnet1.m_boundSphere.Set(1.7f, a);
     a.x = 0.7f;
     a.y = 1.2f;
     a.z = 0.3f;
     b.x = -0.7f;
     b.y = -0.2f;
     b.z = -0.3f;
-    gColModel_9e0a60.SetBox(&b, &a);
-    gColModel_9e0a60.m_colSlot = 0;
-    gColModel_9e0a90.AllocateData(0x4, 0, 0, 0, 0, 0);
-    d = gColModel_9e0a90.m_pColData;
+    gColModelBonnet1.SetBox(&b, &a);
+    gColModelBonnet1.m_colSlot = 0;
+    gColModelBoot1.AllocateData(0x4, 0, 0, 0, 0, 0);
+    d = gColModelBoot1.m_pColData;
     a.x = -0.4f;
     a.y = -0.1f;
     a.z = 0.0f;
-    d->m_pSpheres->Set_41aa80(0.2f, a, 0x40, 0, 0xff);
+    d->m_pSpheres->Set(0.2f, a, 0x40, 0, 0xff);
     a.x = -0.4f;
     a.y = -0.6f;
     a.z = 0.0f;
-    d->m_pSpheres[1].Set_41aa80(0.2f, a, 0x40, 0, 0xff);
+    d->m_pSpheres[1].Set(0.2f, a, 0x40, 0, 0xff);
     a.x = 0.4f;
     a.y = -0.1f;
     a.z = 0.0f;
-    d->m_pSpheres[2].Set_41aa80(0.2f, a, 0x40, 0, 0xff);
+    d->m_pSpheres[2].Set(0.2f, a, 0x40, 0, 0xff);
     a.x = 0.4f;
     a.y = -0.6f;
     a.z = 0.0f;
-    d->m_pSpheres[3].Set_41aa80(0.2f, a, 0x40, 0, 0xff);
+    d->m_pSpheres[3].Set(0.2f, a, 0x40, 0, 0xff);
     a.x = 0.0f;
     a.y = -0.4f;
     a.z = 0.0f;
-    gColModel_9e0a90.m_boundSphere.Set(1.4f, a);
+    gColModelBoot1.m_boundSphere.Set(1.4f, a);
     a.x = 0.7f;
     a.y = 0.2f;
     a.z = 0.3f;
     b.x = -0.7f;
     b.y = -0.9f;
     b.z = -0.3f;
-    gColModel_9e0a90.SetBox(&b, &a);
-    gColModel_9e0a90.m_colSlot = 0;
-    gColModel_9e0ac0.AllocateData(0x2, 0, 0, 0, 0, 0);
-    d = gColModel_9e0ac0.m_pColData;
+    gColModelBoot1.SetBox(&b, &a);
+    gColModelBoot1.m_colSlot = 0;
+    gColModelWheel1.AllocateData(0x2, 0, 0, 0, 0, 0);
+    d = gColModelWheel1.m_pColData;
     a.x = -0.3f;
     a.y = 0.0f;
     a.z = 0.0f;
-    d->m_pSpheres->Set_41aa80(0.35f, a, 0x3c, 0, 0xff);
+    d->m_pSpheres->Set(0.35f, a, 0x3c, 0, 0xff);
     a.x = 0.3f;
     a.y = 0.0f;
     a.z = 0.0f;
-    d->m_pSpheres[1].Set_41aa80(0.35f, a, 0x3c, 0, 0xff);
+    d->m_pSpheres[1].Set(0.35f, a, 0x3c, 0, 0xff);
     a.x = 0.0f;
     a.y = 0.0f;
     a.z = 0.0f;
-    gColModel_9e0ac0.m_boundSphere.Set(1.4f, a);
+    gColModelWheel1.m_boundSphere.Set(1.4f, a);
     a.x = 0.7f;
     a.y = 0.4f;
     a.z = 0.4f;
     b.x = -0.7f;
     b.y = -0.4f;
     b.z = -0.4f;
-    gColModel_9e0ac0.SetBox(&b, &a);
-    gColModel_9e0ac0.m_colSlot = 0;
-    gColModel_9e0af0.AllocateData(0x2, 0, 0, 0, 0, 0);
-    d = gColModel_9e0af0.m_pColData;
+    gColModelWheel1.SetBox(&b, &a);
+    gColModelWheel1.m_colSlot = 0;
+    gColModelBodyPart1.AllocateData(0x2, 0, 0, 0, 0, 0);
+    d = gColModelBodyPart1.m_pColData;
     a.x = 0.0f;
     a.y = 0.0f;
     a.z = 0.0f;
-    d->m_pSpheres->Set_41aa80(0.2f, a, 0x3e, 0, 0xff);
+    d->m_pSpheres->Set(0.2f, a, 0x3e, 0, 0xff);
     a.x = 0.8f;
     a.y = 0.0f;
     a.z = 0.0f;
-    d->m_pSpheres[1].Set_41aa80(0.2f, a, 0x3e, 0, 0xff);
+    d->m_pSpheres[1].Set(0.2f, a, 0x3e, 0, 0xff);
     a.x = 0.4f;
     a.y = 0.0f;
     a.z = 0.0f;
-    gColModel_9e0af0.m_boundSphere.Set(0.7f, a);
+    gColModelBodyPart1.m_boundSphere.Set(0.7f, a);
     a.x = 1.1f;
     a.y = 0.3f;
     a.z = 0.3f;
     b.x = -0.3f;
     b.y = -0.3f;
     b.z = -0.3f;
-    gColModel_9e0af0.SetBox(&b, &a);
-    gColModel_9e0af0.m_colSlot = 0;
-    gColModel_9e0b20.AllocateData(0x2, 0, 0, 0, 0, 0);
-    d = gColModel_9e0b20.m_pColData;
+    gColModelBodyPart1.SetBox(&b, &a);
+    gColModelBodyPart1.m_colSlot = 0;
+    gColModelBodyPart2.AllocateData(0x2, 0, 0, 0, 0, 0);
+    d = gColModelBodyPart2.m_pColData;
     a.x = 0.0f;
     a.y = 0.0f;
     a.z = 0.0f;
-    d->m_pSpheres->Set_41aa80(0.15f, a, 0x3e, 0, 0xff);
+    d->m_pSpheres->Set(0.15f, a, 0x3e, 0, 0xff);
     a.x = 0.5f;
     a.y = 0.0f;
     a.z = 0.0f;
-    d->m_pSpheres[1].Set_41aa80(0.15f, a, 0x3e, 0, 0xff);
+    d->m_pSpheres[1].Set(0.15f, a, 0x3e, 0, 0xff);
     a.x = 0.25f;
     a.y = 0.0f;
     a.z = 0.0f;
-    gColModel_9e0b20.m_boundSphere.Set(0.5f, a);
+    gColModelBodyPart2.m_boundSphere.Set(0.5f, a);
     a.x = 0.7f;
     a.y = 0.2f;
     a.z = 0.2f;
     b.x = -0.2f;
     b.y = -0.2f;
     b.z = -0.2f;
-    gColModel_9e0b20.SetBox(&b, &a);
-    gColModel_9e0b50.m_boundSphere.m_radius = 0.25f;
-    gColModel_9e0b20.m_colSlot = 0;
+    gColModelBodyPart2.SetBox(&b, &a);
+    gColModelWeapon.m_boundSphere.m_radius = 0.25f;
+    gColModelBodyPart2.m_colSlot = 0;
     b.x = -0.25f;
     b.y = -0.25f;
     b.z = -0.25f;
-    gColModel_9e0b50.m_vecMin.x = b.x;
-    gColModel_9e0b50.m_vecMin.y = b.y;
+    gColModelWeapon.m_vecMin.x = b.x;
+    gColModelWeapon.m_vecMin.y = b.y;
     b.x = 0.25f;
     b.y = 0.25f;
     b.z = 0.25f;
-    gColModel_9e0b50.m_vecMin.z = b.z;
-    gColModel_9e0b50.m_vecMax.x = b.x;
-    gColModel_9e0b50.m_vecMax.y = b.y;
-    gColModel_9e0b50.m_vecMax.z = b.z;
+    gColModelWeapon.m_vecMin.z = b.z;
+    gColModelWeapon.m_vecMax.x = b.x;
+    gColModelWeapon.m_vecMax.y = b.y;
+    gColModelWeapon.m_vecMax.z = b.z;
 }
 
 // Ped stats (DATA\PEDSTATS.DAT): 43 entries of 0x34 bytes; pointer at 0xc98f84. Layout by offset.
@@ -980,8 +985,9 @@ FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
 int FileClose(FILE* f);                             // 0x548970
 char* LoadLine(FILE* f);                            // 0x547000
 // reads DATA\PEDSTATS.DAT into the ped stats entries
+// name: Android CPedStats::LoadPedStats (PEDSTATS.DAT)
 // 0x5d8d50
-void Func_5d8d50() {
+void LoadPedStats() {
     char name[0x20];
     float f1c, f20, f28, f2c;
     int b24, b25, b26, b27, w30, b32;
@@ -991,25 +997,25 @@ void Func_5d8d50() {
         if (line[0] == '#' || line[0] == 0)
             continue;
         sscanf(line, "%s %f %f %d %d %d %d %f %f %d %d", name, &f1c, &f20, &b24, &b25, &b26, &b27, &f28, &f2c, &w30, &b32);
-        gPedStats_c98f84[i].m_nId = i;
-        strcpy(gPedStats_c98f84[i].m_acName, name);
-        gPedStats_c98f84[i].m_fFleeDistance = f1c;
-        gPedStats_c98f84[i].m_fHeadingChangeRate = f20;
-        gPedStats_c98f84[i].m_nFear = (unsigned char)b24;
-        gPedStats_c98f84[i].m_nTemper = (unsigned char)b25;
-        gPedStats_c98f84[i].m_nLawfulness = (unsigned char)b26;
-        gPedStats_c98f84[i].m_nSexiness = (unsigned char)b27;
-        gPedStats_c98f84[i].m_fAttackStrength = f28;
-        gPedStats_c98f84[i].m_fDefendWeakness = f2c;
-        gPedStats_c98f84[i].m_flags = (short)w30;
-        gPedStats_c98f84[i].m_nDefaultDecisionMaker = (unsigned char)b32;
+        gPedStats[i].m_nId = i;
+        strcpy(gPedStats[i].m_acName, name);
+        gPedStats[i].m_fFleeDistance = f1c;
+        gPedStats[i].m_fHeadingChangeRate = f20;
+        gPedStats[i].m_nFear = (unsigned char)b24;
+        gPedStats[i].m_nTemper = (unsigned char)b25;
+        gPedStats[i].m_nLawfulness = (unsigned char)b26;
+        gPedStats[i].m_nSexiness = (unsigned char)b27;
+        gPedStats[i].m_fAttackStrength = f28;
+        gPedStats[i].m_fDefendWeakness = f2c;
+        gPedStats[i].m_flags = (short)w30;
+        gPedStats[i].m_nDefaultDecisionMaker = (unsigned char)b32;
         i++;
     }
     FileClose(f);
 }
 
 // ---- decision makers (see 0x5dcab0)
-extern unsigned char g_c97e28[20];               // 0xc97e28: type of each maker
+extern unsigned char gDecisionMakerTypes[20];               // 0xc97e28: type of each maker
 bool FileReadLine(FILE* f, char* buf, int size); // 0x548950
 void SetWorkDir(const char* dir);                // 0x548760
 // event name -> index map from data\\decision\\<name>
@@ -1033,61 +1039,63 @@ void CDecisionMakers::LoadEventMap(int* map, const char* name) {
 }
 
 // ---- 0x5d8f70: DATA\\TIMECYC.DAT, 23 weathers x 8 hours per field (arrays [hour][weather]).
-unsigned char gTimeCyc_c0f5d8[8][23]; // 0xc0f5d8
-unsigned char gTimeCyc_c0f520[8][23]; // 0xc0f520
-unsigned char gTimeCyc_c0f468[8][23]; // 0xc0f468
-unsigned char gTimeCyc_c0f3b0[8][23]; // 0xc0f3b0
-unsigned char gTimeCyc_c0f2f8[8][23]; // 0xc0f2f8
-unsigned char gTimeCyc_c0f240[8][23]; // 0xc0f240
+// names: Android CTimeCycle::m_n<X> / m_f<X> -> gTimeCyc<X>, matched by sscanf column (CTimeCycle::Initialise)
+unsigned char gTimeCycAmbientRed[8][23]; // 0xc0f5d8
+unsigned char gTimeCycAmbientGreen[8][23]; // 0xc0f520
+unsigned char gTimeCycAmbientBlue[8][23]; // 0xc0f468
+unsigned char gTimeCycAmbientRedObj[8][23]; // 0xc0f3b0
+unsigned char gTimeCycAmbientGreenObj[8][23]; // 0xc0f2f8
+unsigned char gTimeCycAmbientBlueObj[8][23]; // 0xc0f240
 unsigned char gTimeCyc[8][23]; // 0xc0f188
-unsigned char gTimeCyc_c0f0d0[8][23]; // 0xc0f0d0
-unsigned char gTimeCyc_c0f018[8][23]; // 0xc0f018
-unsigned char gTimeCyc_c0ef60[8][23]; // 0xc0ef60
-unsigned char gTimeCyc_c0eea8[8][23]; // 0xc0eea8
-unsigned char gTimeCyc_c0edf0[8][23]; // 0xc0edf0
-unsigned char gTimeCyc_c0ed38[8][23]; // 0xc0ed38
-unsigned char gTimeCyc_c0ec80[8][23]; // 0xc0ec80
-unsigned char gTimeCyc_c0ebc8[8][23]; // 0xc0ebc8
-unsigned char gTimeCyc_c0eb10[8][23]; // 0xc0eb10
-unsigned char gTimeCyc_c0ea58[8][23]; // 0xc0ea58
-unsigned char gTimeCyc_c0e9a0[8][23]; // 0xc0e9a0
-signed char gTimeCyc_c0e8e8[8][23]; // 0xc0e8e8
-signed char gTimeCyc_c0e830[8][23]; // 0xc0e830
-signed char gTimeCyc_c0e778[8][23]; // 0xc0e778
-unsigned char gTimeCyc_c0e6c0[8][23]; // 0xc0e6c0
-unsigned char gTimeCyc_c0e608[8][23]; // 0xc0e608
-unsigned char gTimeCyc_c0e550[8][23]; // 0xc0e550
-short gTimeCyc_c0e3e0[8][23]; // 0xc0e3e0
-short gTimeCyc_c0e270[8][23]; // 0xc0e270
-unsigned char gTimeCyc_c0e1b8[8][23]; // 0xc0e1b8
-unsigned char gTimeCyc_c0e100[8][23]; // 0xc0e100
-unsigned char gTimeCyc_c0e048[8][23]; // 0xc0e048
-unsigned char gTimeCyc_c0df90[8][23]; // 0xc0df90
-unsigned char gTimeCyc_c0ded8[8][23]; // 0xc0ded8
-unsigned char gTimeCyc_c0de20[8][23]; // 0xc0de20
-unsigned char gTimeCyc_c0dd68[8][23]; // 0xc0dd68
-unsigned char gTimeCyc_c0dcb0[8][23]; // 0xc0dcb0
-unsigned char gTimeCyc_c0dbf8[8][23]; // 0xc0dbf8
-unsigned char gTimeCyc_c0db40[8][23]; // 0xc0db40
-unsigned char gTimeCyc_c0da88[8][23]; // 0xc0da88
-unsigned char gTimeCyc_c0d9d0[8][23]; // 0xc0d9d0
-unsigned char gTimeCyc_c0d918[8][23]; // 0xc0d918
-unsigned char gTimeCyc_c0d860[8][23]; // 0xc0d860
-unsigned char gTimeCyc_c0d6f0[8][23]; // 0xc0d6f0
-unsigned char gTimeCyc_c0d638[8][23]; // 0xc0d638
-unsigned char gTimeCyc_c0d580[8][23]; // 0xc0d580
-unsigned char gTimeCyc_c0d7a8[8][23]; // 0xc0d7a8
-unsigned char gTimeCyc_c0d4c8[8][23]; // 0xc0d4c8
-unsigned char gTimeCyc_c0d410[8][23]; // 0xc0d410
-unsigned char gTimeCyc_c0d358[8][23]; // 0xc0d358
-unsigned char gTimeCyc_c0d2a0[8][23]; // 0xc0d2a0
-unsigned char gTimeCyc_c0d1e8[8][23]; // 0xc0d1e8
+unsigned char gTimeCycSkyTopGreen[8][23]; // 0xc0f0d0
+unsigned char gSkyTopBlue[8][23]; // 0xc0f018 name: Android CTimeCycle::m_nSkyTopBlue
+unsigned char gTimeCycSkyBottomRed[8][23]; // 0xc0ef60
+unsigned char gTimeCycSkyBottomGreen[8][23]; // 0xc0eea8
+unsigned char gTimeCycSkyBottomBlue[8][23]; // 0xc0edf0
+unsigned char gTimeCycSunCoreRed[8][23]; // 0xc0ed38
+unsigned char gTimeCycSunCoreGreen[8][23]; // 0xc0ec80
+unsigned char gTimeCycSunCoreBlue[8][23]; // 0xc0ebc8
+unsigned char gTimeCycSunCoronaRed[8][23]; // 0xc0eb10
+unsigned char gTimeCycSunCoronaGreen[8][23]; // 0xc0ea58
+unsigned char gTimeCycSunCoronaBlue[8][23]; // 0xc0e9a0
+signed char gTimeCycSunSize[8][23]; // 0xc0e8e8
+signed char gTimeCycSpriteSize[8][23]; // 0xc0e830
+signed char gTimeCycSpriteBrightness[8][23]; // 0xc0e778
+unsigned char gTimeCycShadowStrength[8][23]; // 0xc0e6c0
+unsigned char gTimeCycLightShadowStrength[8][23]; // 0xc0e608
+unsigned char gTimeCycPoleShadowStrength[8][23]; // 0xc0e550
+short gTimeCycFarClip[8][23]; // 0xc0e3e0
+short gTimeCycFogStart[8][23]; // 0xc0e270
+unsigned char gTimeCycLightsOnGroundBrightness[8][23]; // 0xc0e1b8
+unsigned char gTimeCycLowCloudsRed[8][23]; // 0xc0e100
+unsigned char gTimeCycLowCloudsGreen[8][23]; // 0xc0e048
+unsigned char gTimeCycLowCloudsBlue[8][23]; // 0xc0df90
+unsigned char gTimeCycFluffyCloudsBottomRed[8][23]; // 0xc0ded8
+unsigned char gTimeCycFluffyCloudsBottomGreen[8][23]; // 0xc0de20
+unsigned char gTimeCycFluffyCloudsBottomBlue[8][23]; // 0xc0dd68
+unsigned char gTimeCycWaterRed[8][23]; // 0xc0dcb0
+unsigned char gTimeCycWaterGreen[8][23]; // 0xc0dbf8
+unsigned char gTimeCycWaterBlue[8][23]; // 0xc0db40
+unsigned char gTimeCycWaterAlpha[8][23]; // 0xc0da88
+unsigned char gTimeCycPostFx1Red[8][23]; // 0xc0d9d0
+unsigned char gTimeCycPostFx1Green[8][23]; // 0xc0d918
+unsigned char gTimeCycPostFx1Blue[8][23]; // 0xc0d860
+unsigned char gTimeCycPostFx2Red[8][23]; // 0xc0d6f0
+unsigned char gTimeCycPostFx2Green[8][23]; // 0xc0d638
+unsigned char gTimeCycPostFx2Blue[8][23]; // 0xc0d580
+unsigned char gTimeCycPostFx1Alpha[8][23]; // 0xc0d7a8
+unsigned char gTimeCycPostFx2Alpha[8][23]; // 0xc0d4c8
+unsigned char gTimeCycCloudAlpha[8][23]; // 0xc0d410
+unsigned char gTimeCycHighLightMinIntensity[8][23]; // 0xc0d358
+unsigned char gTimeCycWaterFogAlpha[8][23]; // 0xc0d2a0
+unsigned char gTimeCycDirectionalMult[8][23]; // 0xc0d1e8
 CVector gTimeCycVec; // 0xc0f74c direction from the two angles below, normalised
-extern int g_c0d060;                         // 0xc0d060
-extern int g_c0f694;                         // 0xc0f694
+extern int gFogReduction;                         // 0xc0d060
+extern int gExtraColourOn;                         // 0xc0f694
 
+// name: Android CTimeCycle::Initialise (TIMECYC.DAT)
 // 0x5d8f70
-void Func_5d8f70(int) {
+void InitialiseTimeCycle(int) {
     SetWorkDir("DATA");
     FILE* f = FileOpen("TIMECYC.DAT", "rb");
     SetWorkDir("");
@@ -1099,55 +1107,55 @@ void Func_5d8f70(int) {
             float v21, v22, v23, v27, v28, v29, v36, v37, v38, v39, v40, v41, v42, v43, v44, v45, v46, v47, v48, v51;
             sscanf(line, "%d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %f %f %f %d %d %d %f %f %f %d %d %d %d %d %d %f %f %f %f  %f %f %f %f  %f %f %f %f %f %d %d %f",
                    &v0, &v1, &v2, &v3, &v4, &v5, &v6, &v7, &v8, &v9, &v10, &v11, &v12, &v13, &v14, &v15, &v16, &v17, &v18, &v19, &v20, &v21, &v22, &v23, &v24, &v25, &v26, &v27, &v28, &v29, &v30, &v31, &v32, &v33, &v34, &v35, &v36, &v37, &v38, &v39, &v40, &v41, &v42, &v43, &v44, &v45, &v46, &v47, &v48, &v49, &v50, &v51);
-            gTimeCyc_c0f5d8[h][w] = (unsigned char)v0;
-            gTimeCyc_c0f520[h][w] = (unsigned char)v1;
-            gTimeCyc_c0f468[h][w] = (unsigned char)v2;
-            gTimeCyc_c0f3b0[h][w] = (unsigned char)v3;
-            gTimeCyc_c0f2f8[h][w] = (unsigned char)v4;
-            gTimeCyc_c0f240[h][w] = (unsigned char)v5;
+            gTimeCycAmbientRed[h][w] = (unsigned char)v0;
+            gTimeCycAmbientGreen[h][w] = (unsigned char)v1;
+            gTimeCycAmbientBlue[h][w] = (unsigned char)v2;
+            gTimeCycAmbientRedObj[h][w] = (unsigned char)v3;
+            gTimeCycAmbientGreenObj[h][w] = (unsigned char)v4;
+            gTimeCycAmbientBlueObj[h][w] = (unsigned char)v5;
             gTimeCyc[h][w] = (unsigned char)v9;
-            gTimeCyc_c0f0d0[h][w] = (unsigned char)v10;
-            gTimeCyc_c0f018[h][w] = (unsigned char)v11;
-            gTimeCyc_c0ef60[h][w] = (unsigned char)v12;
-            gTimeCyc_c0eea8[h][w] = (unsigned char)v13;
-            gTimeCyc_c0edf0[h][w] = (unsigned char)v14;
-            gTimeCyc_c0ed38[h][w] = (unsigned char)v15;
-            gTimeCyc_c0ec80[h][w] = (unsigned char)v16;
-            gTimeCyc_c0ebc8[h][w] = (unsigned char)v17;
-            gTimeCyc_c0eb10[h][w] = (unsigned char)v18;
-            gTimeCyc_c0ea58[h][w] = (unsigned char)v19;
-            gTimeCyc_c0e9a0[h][w] = (unsigned char)v20;
-            gTimeCyc_c0e8e8[h][w] = (unsigned char)(int)(v21 * 10.0 + 0.5);
-            gTimeCyc_c0e830[h][w] = (unsigned char)(int)(v22 * 10.0 + 0.5);
-            gTimeCyc_c0e778[h][w] = (unsigned char)(int)(v23 * 10.0 + 0.5);
-            gTimeCyc_c0e6c0[h][w] = (unsigned char)v24;
-            gTimeCyc_c0e608[h][w] = (unsigned char)v25;
-            gTimeCyc_c0e550[h][w] = (unsigned char)v26;
-            gTimeCyc_c0e3e0[h][w] = (short)(int)v27;
-            gTimeCyc_c0e270[h][w] = (short)(int)v28;
-            gTimeCyc_c0e1b8[h][w] = (unsigned char)(int)(v29 * 10.0 + 0.5);
-            gTimeCyc_c0e100[h][w] = (unsigned char)v30;
-            gTimeCyc_c0e048[h][w] = (unsigned char)v31;
-            gTimeCyc_c0df90[h][w] = (unsigned char)v32;
-            gTimeCyc_c0ded8[h][w] = (unsigned char)v33;
-            gTimeCyc_c0de20[h][w] = (unsigned char)v34;
-            gTimeCyc_c0dd68[h][w] = (unsigned char)v35;
-            gTimeCyc_c0dcb0[h][w] = (unsigned char)(int)v36;
-            gTimeCyc_c0dbf8[h][w] = (unsigned char)(int)v37;
-            gTimeCyc_c0db40[h][w] = (unsigned char)(int)v38;
-            gTimeCyc_c0da88[h][w] = (unsigned char)(int)v39;
-            gTimeCyc_c0d9d0[h][w] = (unsigned char)(int)v41;
-            gTimeCyc_c0d918[h][w] = (unsigned char)(int)v42;
-            gTimeCyc_c0d860[h][w] = (unsigned char)(int)v43;
-            gTimeCyc_c0d6f0[h][w] = (unsigned char)(int)v45;
-            gTimeCyc_c0d638[h][w] = (unsigned char)(int)v46;
-            gTimeCyc_c0d580[h][w] = (unsigned char)(int)v47;
-            gTimeCyc_c0d7a8[h][w] = (unsigned char)(int)(v40 * 2.0);
-            gTimeCyc_c0d4c8[h][w] = (unsigned char)(int)(v44 * 2.0);
-            gTimeCyc_c0d410[h][w] = (unsigned char)(int)v48;
-            gTimeCyc_c0d358[h][w] = (unsigned char)v49;
-            gTimeCyc_c0d2a0[h][w] = (unsigned char)v50;
-            gTimeCyc_c0d1e8[h][w] = (unsigned char)(int)((unsigned char)(int)v51 * 100.0);
+            gTimeCycSkyTopGreen[h][w] = (unsigned char)v10;
+            gSkyTopBlue[h][w] = (unsigned char)v11;
+            gTimeCycSkyBottomRed[h][w] = (unsigned char)v12;
+            gTimeCycSkyBottomGreen[h][w] = (unsigned char)v13;
+            gTimeCycSkyBottomBlue[h][w] = (unsigned char)v14;
+            gTimeCycSunCoreRed[h][w] = (unsigned char)v15;
+            gTimeCycSunCoreGreen[h][w] = (unsigned char)v16;
+            gTimeCycSunCoreBlue[h][w] = (unsigned char)v17;
+            gTimeCycSunCoronaRed[h][w] = (unsigned char)v18;
+            gTimeCycSunCoronaGreen[h][w] = (unsigned char)v19;
+            gTimeCycSunCoronaBlue[h][w] = (unsigned char)v20;
+            gTimeCycSunSize[h][w] = (unsigned char)(int)(v21 * 10.0 + 0.5);
+            gTimeCycSpriteSize[h][w] = (unsigned char)(int)(v22 * 10.0 + 0.5);
+            gTimeCycSpriteBrightness[h][w] = (unsigned char)(int)(v23 * 10.0 + 0.5);
+            gTimeCycShadowStrength[h][w] = (unsigned char)v24;
+            gTimeCycLightShadowStrength[h][w] = (unsigned char)v25;
+            gTimeCycPoleShadowStrength[h][w] = (unsigned char)v26;
+            gTimeCycFarClip[h][w] = (short)(int)v27;
+            gTimeCycFogStart[h][w] = (short)(int)v28;
+            gTimeCycLightsOnGroundBrightness[h][w] = (unsigned char)(int)(v29 * 10.0 + 0.5);
+            gTimeCycLowCloudsRed[h][w] = (unsigned char)v30;
+            gTimeCycLowCloudsGreen[h][w] = (unsigned char)v31;
+            gTimeCycLowCloudsBlue[h][w] = (unsigned char)v32;
+            gTimeCycFluffyCloudsBottomRed[h][w] = (unsigned char)v33;
+            gTimeCycFluffyCloudsBottomGreen[h][w] = (unsigned char)v34;
+            gTimeCycFluffyCloudsBottomBlue[h][w] = (unsigned char)v35;
+            gTimeCycWaterRed[h][w] = (unsigned char)(int)v36;
+            gTimeCycWaterGreen[h][w] = (unsigned char)(int)v37;
+            gTimeCycWaterBlue[h][w] = (unsigned char)(int)v38;
+            gTimeCycWaterAlpha[h][w] = (unsigned char)(int)v39;
+            gTimeCycPostFx1Red[h][w] = (unsigned char)(int)v41;
+            gTimeCycPostFx1Green[h][w] = (unsigned char)(int)v42;
+            gTimeCycPostFx1Blue[h][w] = (unsigned char)(int)v43;
+            gTimeCycPostFx2Red[h][w] = (unsigned char)(int)v45;
+            gTimeCycPostFx2Green[h][w] = (unsigned char)(int)v46;
+            gTimeCycPostFx2Blue[h][w] = (unsigned char)(int)v47;
+            gTimeCycPostFx1Alpha[h][w] = (unsigned char)(int)(v40 * 2.0);
+            gTimeCycPostFx2Alpha[h][w] = (unsigned char)(int)(v44 * 2.0);
+            gTimeCycCloudAlpha[h][w] = (unsigned char)(int)v48;
+            gTimeCycHighLightMinIntensity[h][w] = (unsigned char)v49;
+            gTimeCycWaterFogAlpha[h][w] = (unsigned char)v50;
+            gTimeCycDirectionalMult[h][w] = (unsigned char)(int)((unsigned char)(int)v51 * 100.0);
         }
     }
     FileClose(f);
@@ -1156,22 +1164,23 @@ void Func_5d8f70(int) {
     gTimeCycVec.y = (float)sin(-(double)(PI * 3.0f / 4.0f)) * c;
     gTimeCycVec.z = (float)sin((double)QUARTER_PI);
     gTimeCycVec.Normalise();
-    g_c0d060 = 0;
-    g_c0f694 = 0;
+    gFogReduction = 0;
+    gExtraColourOn = 0;
 }
 
 // ---- 0x5d95f0: DATA\POPCYCLE.DAT: per zone type (20), day type (2) and time slot (12): six bytes
 // of settings and 18 ped group percentages (rescaled to sum to 100).
 extern unsigned char gPopCyc[12][2][20];              // 0xc9bb08
 extern unsigned char gPopCycle[12][2][20];       // 0xc9b928
-extern unsigned char gPopCyc_c9b748[12][2][20];       // 0xc9b748
-extern unsigned char gPopCyc_c9b568[12][2][20];       // 0xc9b568
-extern unsigned char gPopCyc_c9b388[12][2][20];       // 0xc9b388
-extern int g_c98fe4;                                  // 0xc98fe4
-extern int g_c98fdc;                                  // 0xc98fdc
+extern unsigned char gPopCyclePercDealers[12][2][20];       // 0xc9b748
+extern unsigned char gPopCyclePercGang[12][2][20];       // 0xc9b568
+extern unsigned char gPopCyclePercCops[12][2][20];       // 0xc9b388
+extern int gPopCycleCurrentTimeIndex;                                  // 0xc98fe4
+extern int gPopCycleCurrentZoneType;                                  // 0xc98fdc
 
+// name: Android CPopCycle::Initialise (POPCYCLE.DAT)
 // 0x5d95f0
-void Func_5d95f0() {
+void InitialisePopCycle() {
     SetWorkDir("DATA");
     FILE* f = FileOpen("POPCYCLE.DAT", "rb");
     SetWorkDir("");
@@ -1186,9 +1195,9 @@ void Func_5d95f0() {
                        &a[12], &a[13], &a[14], &a[15], &a[16], &a[17], &a[18], &a[19], &a[20], &a[21], &a[22], &a[23]);
                 gPopCyc[slot][day][zone] = (unsigned char)a[0];
                 gPopCycle[slot][day][zone] = (unsigned char)a[1];
-                gPopCyc_c9b748[slot][day][zone] = (unsigned char)a[2];
-                gPopCyc_c9b568[slot][day][zone] = (unsigned char)a[3];
-                gPopCyc_c9b388[slot][day][zone] = (unsigned char)a[4];
+                gPopCyclePercDealers[slot][day][zone] = (unsigned char)a[2];
+                gPopCyclePercGang[slot][day][zone] = (unsigned char)a[3];
+                gPopCyclePercCops[slot][day][zone] = (unsigned char)a[4];
                 gPedCountTable[slot][day][zone] = (unsigned char)a[5];
                 unsigned char* g = ((unsigned char(*)[2][20][18])&gPedGroupChances)[slot][day][zone];
                 int sum = 0;
@@ -1211,10 +1220,10 @@ void Func_5d95f0() {
             }
         }
     }
-    g_c98fe4 = 0;
-    g_c98fe0 = 0;
+    gPopCycleCurrentTimeIndex = 0;
+    gPopCycleCurrentTimeOfWeek = 0;
     gCurrentZoneInfo = 0;
-    g_c98fdc = -1;
+    gPopCycleCurrentZoneType = -1;
     FileClose(f);
 }
 
@@ -1222,14 +1231,14 @@ void Func_5d95f0() {
 // the reference at +0x958 is taken from 0x560da0(-1, 0) (called twice, sic) or the record
 // 0xc100d0[0xc100bc]. Transcribed store by store, not matched.
 // 0x5d99d0
-void CCamera::Func_5d99d0() {
-    memset(&field_18, 0, 0xd60);
+void CCamera::Init() {
+    memset(&m_bAboveGroundTrainNodesLoaded, 0, 0xd60);
     this->m_pRwCamera = 0;
     gCamera.InitialiseScriptableComponents();
     this->m_fPositionAlongSpline = 0.0f;
-    this->field_27 = 0;
-    this->field_3e = 0;
-    this->field_1c = 0;
+    this->m_bPlayerWasOnBike = 0;
+    this->m_1rstPersonRunCloseToAWall = 0;
+    this->m_bCameraJustRestored = 0;
     m_cams[0].Init();
     m_cams[1].Init();
     m_cams[2].Init();
@@ -1238,13 +1247,13 @@ void CCamera::Func_5d99d0() {
     m_cams[1].m_nMode = 0x4;
     m_cams[0].m_fTargetZoomGroundOne = -0.55f; // +0xdc
     m_cams[0].m_nMode = 0x4;
-    this->field_41 = 0;
-    this->field_42 = 0;
+    this->m_bEnable1rstPersonCamCntrlsScript = 0;
+    this->m_bAllow1rstPersonWeaponsCamera = 0;
     this->m_bCooperativeCamMode = 0;
     this->m_bAllowShootingWith2PlayersInCar = 1; // the 0x1000000 dword (little endian: +0x44 = 1)
     m_cams[0].m_fTargetZoomGroundTwo = 1.5f; // +0xe0
-    this->field_40 = 0;
-    this->field_2d = 0;
+    this->m_bVehicleSuspenHigh = 0;
+    this->m_bMoveCamToAvoidGeom = 0;
     m_cams[0].m_fTargetZoomGroundThree = 3.6f; // +0xe4
     m_cams[0].m_fTargetZoomOneZExtra = 0.06f; // +0xe8
     m_cams[0].m_fTargetZoomTwoZExtra = -0.1f; // +0xec
@@ -1253,7 +1262,7 @@ void CCamera::Func_5d99d0() {
     m_cams[0].m_fTargetZoomZCloseIn = 0.900407f; // +0xf8
     ClearPlayerWeaponMode();
     m_cams[0].m_fCamBufferedHeight = 0.0f;
-    this->field_22 = 0;
+    this->m_bInATunnelAndABigVehicle = 0;
     m_cams[0].m_fCamBufferedHeightSpeed = 0.0f;
     m_cams[0].m_pCamTargetEntity = 0;
     m_cams[1].m_fCamBufferedHeight = 0.0f;
@@ -1266,7 +1275,7 @@ void CCamera::Func_5d99d0() {
     m_cams[1].m_bCamLookingAtVector = 0;
     m_cams[2].m_fPlayerVelocity = 0.0f;
     m_cams[2].m_bCamLookingAtVector = 0;
-    this->field_3f = 0;
+    this->m_bHeadBob = 0;
     this->m_fFractionInterToStopMoving = 0.25f;
     this->m_nCamShakeStart = 0;
     this->m_nModeObbeCamIsInForCar = 0x1e;
@@ -1274,32 +1283,32 @@ void CCamera::Func_5d99d0() {
     this->m_bWaitForInterpolToFinish = 0;
     this->m_fGaitSwayBuffer = 0.85f;
     this->m_fCamShakeForce = 0.0f;
-    this->field_18 = 0;
+    this->m_bAboveGroundTrainNodesLoaded = 0;
     this->m_fNearClipScript = 0.9f;
     this->m_fFOV_Wide_Screen = 0.0f;
-    this->field_c0 = 0.0f;
-    this->field_bc = 0.0f;
+    this->m_fCarZoomSmoothed = 0.0f;
+    this->m_fCarZoomTotal = 0.0f;
     this->m_pToGarageWeAreIn = 0;
-    this->field_b8 = 0.0f;
+    this->m_fCarZoomBase = 0.0f;
     this->m_pToGarageWeAreInForHackAvoidFirstPerson = 0;
-    this->field_d4 = 0.0f;
-    this->field_25 = 0;
+    this->m_fPedZoomSmoothed = 0.0f;
+    this->m_bIgnoreFadingStuffForMusic = 0;
     this->m_bPlayerIsInGarage = 0;
-    this->field_d0 = 0.0f;
+    this->m_fPedZoomTotal = 0.0f;
     this->m_bJustCameOutOfGarage = 0;
-    this->field_cc = 0.0f;
+    this->m_fPedZoomBase = 0.0f;
     this->m_bDoingSpecialInterp = 0;
-    this->field_50 = 0;
-    this->field_19 = 0;
+    this->m_bScriptParametersSetForInterPol = 0;
+    this->m_bBelowGroundTrainNodesLoaded = 0;
     this->m_nModeForTwoPlayersSeparateCars = 0x32;
     this->m_nModeForTwoPlayersSameCarShootingAllowed = 0x31;
     this->m_nModeForTwoPlayersSameCarShootingNotAllowed = 3;
     this->m_nModeForTwoPlayersNotBothInCar = 0x30;
-    this->field_3d = 0;
-    this->field_30 = 0;
+    this->m_WideScreenOn = 0;
+    this->m_bRestoreByJumpCut = 0;
     this->m_bUseNearClipScript = 0;
     this->m_nCarZoom = 0x2;
-    this->field_c8 = 0x2;
+    this->m_nPedZoom = 0x2;
     this->m_pFollowedEntity = 0;
     if (!FindPlayerVehicle(-1, false))
         this->m_pFollowedEntity = (CEntity*)gPlayerInfos[gPlayerIndex].m_ped;
@@ -1307,79 +1316,79 @@ void CCamera::Func_5d99d0() {
         this->m_pFollowedEntity = (CEntity*)FindPlayerVehicle(-1, false);
     if (this->m_pFollowedEntity)
         this->m_pFollowedEntity->RegisterReference(&m_pFollowedEntity);
-    this->field_23 = 0;
+    this->m_bInitialNodeFound = 0;
     this->m_fScreenReductionPercentage = 0.0f;
-    this->field_3c = 0;
-    this->field_3d = 0;
-    this->field_148 = 0.0f;
-    this->field_56 = 0;
-    this->field_154 = 1.0f;
+    this->m_bWantsToSwitchWidescreenOff = 0;
+    this->m_WideScreenOn = 0;
+    this->m_ScreenReductionSpeed = 0.0f;
+    this->WorldViewerBeingUsed = 0;
+    this->PlayerExhaustion = 1.0f;
     this->m_fPedOrientForBehindOrInFront = 0.0f;
     if (!gMenu.m_bStartGameLoading) {
         this->m_bFading = 0;
-        g_ccef37 = 0;
+        gFadeValue = 0;
         this->m_fFadeAlpha = 0.0f;
         this->m_fTimeToFadeMusic = 0.0f;
         this->m_bMusicFading = 0;
         this->m_fEffectsFaderScalingFactor = 0.0f;
-        g_bfc05c = 0.0025f;
-        g_bfc058 = 0.0015f;
+        gMouseAccelHorzntl = 0.0025f;
+        gMouseAccelVertical = 0.0015f;
     }
     if (gMenu.m_bStartGameLoading == 1)
         this->m_fTimeToFadeMusic = 0.0f;
     this->m_fPedZoomValueScript = 0.0f;
     this->m_fCarZoomValueScript = 0.0f;
     this->m_fFovForTrain = 70.0f;
-    this->field_33 = 0;
+    this->m_bStartingSpline = 0;
     this->m_nTypeOfSwitch = 0x1;
     this->m_nModeToGoTo = 0x4;
     this->m_bJust_Switched = 0;
     this->m_bUseSpecialFovTrain = 0;
-    this->field_37 = 0;
+    this->m_bUseTransitionBeta = 0;
     this->m_bUseScriptZoomValuePed = 0;
     this->m_bUseScriptZoomValueCar = 0;
-    field_974.Func_5b1320(1.0f);
-    this->field_34 = 0;
-    this->field_24 = 0;
+    m_cameraMatrix.Func_5b1320(1.0f);
+    this->m_bTargetJustBeenOnTrain = 0;
+    this->m_bInitialNoNodeStaticsSet = 0;
     this->m_nLongestTimeInMill = 0x1388;
-    this->field_6c = 0;
-    this->field_21 = 0;
-    this->field_70 = 0;
-    this->field_74 = 0;
-    this->field_f0 = 1.0f;
+    this->m_uiTimeLastChange = 0;
+    this->m_bIdleOn = 0;
+    this->m_uiTimeWeLeftIdle_StillNoInput = 0;
+    this->m_uiTimeWeEnteredIdle = 0;
+    this->LODDistMultiplier = 1.0f;
     this->m_bCamDirectlyBehind = 0;
     this->m_bCamDirectlyInFront = 0;
     this->m_nMotionBlur = 0;
     this->m_bGarageFixedCamPositionSet = 0;
     SetMotionBlur(0xff, 0xff, 0xff, 0, 0);
-    this->field_1e = 0;
-    this->field_54 = 0;
-    this->field_a8 = 0x6;
-    this->field_ac = 0;
+    this->m_bCullZoneChecksOn = 0;
+    this->m_bFailedCullZoneTestPreviously = 0;
+    this->m_iCheckCullZoneThisNumFrames = 0x6;
+    this->m_iZoneCullFrameNumWereAt = 0;
     this->m_fCameraAverageSpeed = 0.0f;
     this->m_fCameraSpeedSoFar = 0.0f;
-    this->field_83c.x = 0;
-    this->field_83c.y = 0.0f;
-    this->field_83c.z = 0.0f;
+    this->m_PreviousCameraPosition.x = 0;
+    this->m_PreviousCameraPosition.y = 0.0f;
+    this->m_PreviousCameraPosition.z = 0.0f;
     this->m_nWorkOutSpeedThisNumFrames = 0x4;
     this->m_nNumFramesSoFar = 0;
-    this->field_29 = 0x1;
+    this->m_bJustInitalised = 0x1;
     this->m_bTransitionState = 0;
     this->m_nTimeTransitionStart = 0;
     this->m_bLookingAtPlayer = 0x1;
     this->m_bLookingAtVector = 0;
-    g_bfc054 = 0.53f;
-    g_bfc050 = 0.4f;
+    g3rdPersonCHairMultX = 0.53f;
+    g3rdPersonCHairMultY = 0.4f;
     this->m_fAvoidTheGeometryProbsTimer = 0.0f;
-    this->field_168 = 0;
-    g_93ea10 = 0x1;
+    this->m_nAvoidTheGeometryProbsDirn = 0;
+    gPlayerPedVisible = 0x1;
     m_bResetOldMatrix = 0x1;
 }
 
 AnimAssocDefinition* NewAnimBlockDesc_4ddd20(const char* group, const char* block, int modelType, unsigned count, void* defs); // 0x4ddd20
 void AddAnimToGroup_4dde00(AnimAssocDefinition* d, const char* anim); // 0x4dde00
-extern AnimDescriptor gAnimDefs_917830[191];                                                                 // 0x917830 191 entries: gap to 0x917e28 (another table, string pointers) / sizeof 8
-char* gPedAnimNames_943c38[191] = { // 0x943c38 animation names of the "default" (ped) group; owner: the .data after the cutscene unit's (0x9436e8) and before this unit's 0x943f40, provisional
+extern AnimDescriptor gStdAnimDescs[191];                                                                 // 0x917830 191 entries: gap to 0x917e28 (another table, string pointers) / sizeof 8
+char* gStdAnimations[191] = { // 0x943c38 name: Android aStdAnimations; animation names of the "default" (ped) group; owner: the .data after the cutscene unit's (0x9436e8) and before this unit's 0x943f40, provisional
     "Walk_civi",
     "run_civi",
     "sprint_panic",
@@ -1586,7 +1595,7 @@ void Func_5d9dd0() {
             continue;
         if (!inGroup) {
             sscanf(l, "%s %s %s %d", group, block, type, &count);
-            desc = NewAnimBlockDesc_4ddd20(group, block, 7, count, gAnimDefs_917830);
+            desc = NewAnimBlockDesc_4ddd20(group, block, 7, count, gStdAnimDescs);
             inGroup = true;
         } else if (sscanf(l, "%s", anim) == 1) {
             if (!strcmp(anim, "end"))
@@ -1681,16 +1690,16 @@ void Func_5d9f00() {
     g_93fec0 = 0xffff;
     gModelId_93fec4 = 0xffff;
     gModelId_93fec8 = 0xffff;
-    gModelId_93fecc = 0xffff;
-    gModelId_93fed0 = 0xffff;
-    gModelId_93fed4 = 0xffff;
+    gModelJellyfish = 0xffff;
+    gModelJellyfish01 = 0xffff;
+    gModelFish1Single = 0xffff;
     g_93fed8 = 0xffff;
-    g_93fedc = 0xffff;
+    gModelFish2Single = 0xffff;
     g_93fee0 = 0xffff;
-    g_93fee4 = 0xffff;
+    gModelFish3Single = 0xffff;
     gModelId_93fee8 = 0xffff;
-    gModelId_93feec = 0xffff;
-    gModelId_93fef0 = 0xffff;
+    gModelTurtle = 0xffff;
+    gModelDolphin = 0xffff;
     g_93fef4 = 0xffff;
     g_93fef8 = 0xffff;
     gModelId_93fefc = 0xffff;
@@ -1720,7 +1729,7 @@ void Func_5d9f00() {
     gModelD = 0xffff;
 }
 
-extern int g_914078;      // 0x914078: streamed vehicles
+extern int gDesiredNumVehiclesLoaded;      // 0x914078: streamed vehicles
 extern char gDontBuildPaths; // 0x9e6a6e don't build paths
 extern float g_94d290;    // 0x94d290
 extern float gPfxPedMax;  // 0x94d294
@@ -1741,12 +1750,12 @@ void Func_5da210() {
         char* key = strtok(l, " ,\t");
         char* v = strtok(0, " ,\t");
         if (!_stricmp(key, "memory") && !devkit)
-            g_914074 = atoi(v) << 10;
+            gMemoryAvailable = atoi(v) << 10;
         else if (!_stricmp(key, "devkit_memory")) {
-            g_914074 = atoi(v) << 10;
+            gMemoryAvailable = atoi(v) << 10;
             devkit = true;
         } else if (!_stricmp(key, "vehicles"))
-            g_914078 = atoi(v);
+            gDesiredNumVehiclesLoaded = atoi(v);
         else if (!_stricmp(key, "dontbuildpaths"))
             gDontBuildPaths = 1;
         else if (!_stricmp(key, "pe_lightchangerate"))
@@ -1920,10 +1929,10 @@ CVehicleAnimGroup::CVehicleAnimGroup() {
     flags = 0;
     for (int i = 0; i < 5; i++) {
         generalTiming[i] = 0.0f;
-        field_40[i][0] = field_40[i][1] = field_40[i][2] = 0.0f;
+        m_offsets[i][0] = m_offsets[i][1] = m_offsets[i][2] = 0.0f;
     }
     for (int i = 0; i < 4; i++)
-        field_20[i] = field_30[i] = 0.0f;
+        m_processDoorStartTimes[i] = m_processDoorStopTimes[i] = 0.0f;
 }
 
 // CopyAnimGroup is in another object file (VehicleAnimGroup.cpp): `this` is reloaded after the call.
@@ -1959,7 +1968,7 @@ bool Func_5dac70() {
     gRwCamera = cam;
     if (!cam)
         return false;
-    gCamera.Func_5d99d0();
+    gCamera.Init();
     gCamera.SetRwCamera(gRwCamera);
     RwCameraSetFarClipPlane(gRwCamera, 2000.0f);
     RwCameraSetNearClipPlane(gRwCamera, 0.9f);
@@ -1987,7 +1996,7 @@ bool Func_5dac70() {
     return true;
 }
 
-void LoadScene_40fd60(float* pos); // 0x40fd60
+void StreamingLoadScene(float* pos); // 0x40fd60
 
 // 0x5dae30
 // Reads the first line of playercoords.txt ("%f%f%f") and moves the player's ped there.
@@ -1998,7 +2007,7 @@ void Func_5dae30() {
         if (sscanf(LoadLine(f), "%f%f%f", &v.x, &v.y, &v.z) == 3) {
             CPlaceable* ped = *(CPlaceable**)gPlayerInfos;
             if (ped) {
-                LoadScene_40fd60(&v.x);
+                StreamingLoadScene(&v.x);
                 ped->SetPosnV(&v);
             }
         }
@@ -2015,8 +2024,9 @@ int FileClose(FILE* f);                             // 0x548970
 void SetWorkDir(const char* dir);                   // 0x548760
 char* LoadLine(FILE* f);                            // 0x547000
 
+// name: Android cHandlingDataMgr::LoadHandlingData (HANDLING.CFG)
 // 0x5daeb0
-void CHandlingMgr::Func_5daeb0() {
+void CHandlingMgr::LoadHandlingData() {
     CHandlingMgr* mgr = this;
     CHandlingMgr* self = this;
     SetWorkDir("DATA");
@@ -2061,7 +2071,7 @@ void CHandlingMgr::Func_5daeb0() {
                     }
                 }
             }
-            mgr->Func_6f8860(bike);
+            mgr->ConvertBikeDataToGameUnits(bike);
         } else if (line[0] == '$') {
             // flying row ('$'): 21 columns, contiguous floats after the id
             unsigned char k = 0;
@@ -2102,7 +2112,7 @@ void CHandlingMgr::Func_5daeb0() {
             for (char* tok = strtok(line, delim); tok; tok = strtok(0, delim), k++) {
                 if (k == 1) {
                     int i = mgr->FindHandlingNameIndex(tok, gVehicleNames, 0xe, 0xd2);
-                    boat = mgr->Func_6f8920(i);
+                    boat = mgr->GetBoatPointer(i);
                     boat->m_nVehicleId = i;
                 } else if (k >= 2 && k <= 15) {
                     float v = (float)atof(tok);
@@ -2198,22 +2208,22 @@ void CHandlingMgr::Func_5daeb0() {
                     case 35: car->m_nAnimGroup = (char)atoi(tok); break;
                 }
             }
-            mgr->Func_6f85b0(car);
+            mgr->ConvertDataToGameUnits(car);
         }
     }
     FileClose(f);
 }
 
-float gMeleeLevels_ca5008[7][3]; // 0xca5008: 7 levels (melee.dat; the next global is 0xca505c); 0x5dc450 initialises only 5 (sic)
+float gFightHitOffsets[7][3]; // 0xca5008 name: Android CTaskSimpleFight::m_aHitOffset: 7 levels (melee.dat; the next global is 0xca505c); 0x5dc450 initialises only 5 (sic)
 char MeleeHitLevel_5da970(const char* s);               // 0x5da970
 short MeleeAnimId_5da9c0(int v);                        // 0x5da9c0
-extern int g_bc6120;                                    // 0xbc6120: anim groups in use
+extern int gNumAnimAssocDefinitions;                                    // 0xbc6120: anim groups in use
 char* LoadLine(FILE* f);                                // 0x547000
 int FindWeaponType(const char* name);                   // 0x7772a0
 int GetMeleeSkill(const char* s);                       // 0x63d510
-extern int g_bc6120;                                    // 0xbc6120
+extern int gNumAnimAssocDefinitions;                                    // 0xbc6120
 static __forceinline int FindAnimGroup_5db(const char* n) {
-    for (int i = 0; i < g_bc6120; i++)
+    for (int i = 0; i < gNumAnimAssocDefinitions; i++)
         if (!strcmp(n, CAnimManager::GetAnimGroupName(i)))
             return i;
     return -1;
@@ -2342,7 +2352,7 @@ void LoadWeaponData_5dbd50() {
             int s1, s2, s3, s4;
             sscanf(l, "%s %s %f %f %f %f %d %d %d %d", tag, group, &a, &b, &c, &d, &s1, &s2, &s3, &s4);
             int g = 0;
-            while (g < g_bc6120 && strcmp(group, CAnimManager::GetAnimGroupName(g)))
+            while (g < gNumAnimAssocDefinitions && strcmp(group, CAnimManager::GetAnimGroupName(g)))
                 g++;
             WeaponEffectRecord* r = &gWeaponEffects_d162e8[g - 11];
             r->field_10 = (short)s1;
@@ -2388,9 +2398,9 @@ void Func_5dc450() {
         m.field_4c = 100.0f;
     }
     for (int i = 0; i < 5; i++) {
-        gMeleeLevels_ca5008[i][0] = 0.0f;
-        gMeleeLevels_ca5008[i][1] = 0.75f;
-        gMeleeLevels_ca5008[i][2] = 0.0f;
+        gFightHitOffsets[i][0] = 0.0f;
+        gFightHitOffsets[i][1] = 0.75f;
+        gFightHitOffsets[i][2] = 0.0f;
     }
     FILE* f = FileOpen("DATA\\melee.dat", "rb");
     char inCombo = 0, inLevels = 0;
@@ -2419,9 +2429,9 @@ void Func_5dc450() {
         if (inLevels) {
             float a = 0.0f, b = 0.75f, c = 0.0f;
             sscanf(l, "%s %f %f %f", key, &a, &b, &c);
-            gMeleeLevels_ca5008[line][0] = a;
-            gMeleeLevels_ca5008[line][1] = b;
-            gMeleeLevels_ca5008[line][2] = c;
+            gFightHitOffsets[line][0] = a;
+            gFightHitOffsets[line][1] = b;
+            gFightHitOffsets[line][2] = c;
             line++;
             continue;
         }
@@ -2431,7 +2441,7 @@ void Func_5dc450() {
         switch (line++) {
             case 0:
                 sscanf(l, "%s %s", key, str);
-                for (int i = 0; i < g_bc6120; i++)
+                for (int i = 0; i < gNumAnimAssocDefinitions; i++)
                     if (!strcmp(str, CAnimManager::GetAnimGroupName(i))) {
                         m.animGroup = i;
                         break;
@@ -2481,23 +2491,24 @@ template void CLinkList<CAnimBlendHierarchy*>::Init(int);
 extern CLinkList<CAnimBlendHierarchy*> gAnimCache; // 0xbd6210
 
 // Event 0x15 (window handle): 0x637b20, then 0x5dac70.
+// name: Android Initialise3D (RsRwInitialize then CGame::InitialiseRenderWare)
 // 0x5dca20
-int Func_5dca20(HWND hWnd) {
-    if (Func_637b20(hWnd))
+int Initialise3D(HWND hWnd) {
+    if (RsRwInitialize(hWnd))
         return Func_5dac70();
     return 0;
 }
 
-void Func_5d7d50(); // 0x5d7d50 (above)
+void InitialiseTempColModels(); // 0x5d7d50 (above)
 
-void Func_5dd1c0();      // 0x5dd1c0
-void Func_5d8f70(int a); // 0x5d8f70
-void Func_5d95f0();      // 0x5d95f0
-void Func_45e7f0();      // 0x45e7f0
+void InitialisePedStats();      // 0x5dd1c0
+void InitialiseTimeCycle(int a); // 0x5d8f70
+void InitialisePopCycle();      // 0x5d95f0
+void InitVehicleRecordingAtStartOfGame();      // 0x45e7f0
 extern CSurfaceInfos gSurfaceInfos; // 0xc0c750
 extern CAudioEngine AudioEngine;         // 0x93c998
 
-void Func_5d8d50(); // 0x5d8d50
+void LoadPedStats(); // 0x5d8d50
 // ---- 0x5dcab0: loads the default decision makers (*.ped / *.grp files, names from the strings).
 // The 0xf1c0-byte singleton at 0xc97e78 holds tables of 41 entries of 0x3c bytes.
 void RemoveDecisionMaker(int i);                                       // 0x624030
@@ -2544,51 +2555,51 @@ void Func_566000(); // 0x566000
 void Func_5603b0(); // 0x5603b0
 void Func_54cf20(); // 0x54cf20
 void InitAtStartOfGame(); // 0x443e60
-void Func_446780(); // 0x446780
+void InitGangWarsAtStartOfGame(); // 0x446780
 void InitConversations(); // 0x43cd50
-void Func_43d0e0(); // 0x43d0e0
+void ClearPedToPlayerConversations(); // 0x43d0e0
 void Func_5687e0(); // 0x5687e0
 void Func_568ca0(); // 0x568ca0
 int Func_541b50();  // 0x541b50
 void Func_4a3090(); // 0x4a3090
-void Func_75cad0(); // 0x75cad0
-void Func_638000(); // 0x638000
+void InitWeather(); // 0x75cad0
+void InitCover(); // 0x638000
 void Func_75fe80(); // 0x75fe80
 void Func_73be00(); // 0x73be00
 void Func_414940(); // 0x414940
 void Func_72a1c0(); // 0x72a1c0
 void Func_4423b0(); // 0x4423b0
 void Func_4a2d80(); // 0x4a2d80
-void Func_49f480(); // 0x49f480
+void InitSetPieces(); // 0x49f480
 void Func_586200(); // 0x586200
-void Func_57abf0(); // 0x57abf0
+void InitUserDisplay(); // 0x57abf0
 void InitMessages(); // 0x6cc7e0
-void Func_45dbd0(); // 0x45dbd0
-void Func_464ef0(); // 0x464ef0
+void InitVehicleRecording(); // 0x45dbd0
+void InitRestart(); // 0x464ef0
 void Func_57c3d0(); // 0x57c3d0
 void Func_5d9dd0(); // 0x5d9dd0
 void Func_4dfba0(); // 0x4dfba0
 void Func_4224e0(); // 0x4224e0
 void Func_5d9f00(); // 0x5d9f00
 void Func_4d0a90(); // 0x4d0a90
-void Func_6f45e0(); // 0x6f45e0
+void InitCarGenerators(); // 0x6f45e0
 void Func_44a000(); // 0x44a000
 void Func_408720(); // 0x408720
 void Func_5da210(); // 0x5da210
 void Func_450b90();             // 0x450b90
 void Func_5dc450();             // 0x5dc450
-void Func_43a850();             // 0x43a850
-void Func_764d40(char on); // 0x764d40
+void ResetCheats();             // 0x43a850
+void SetD3DResourcePooling(char on); // 0x764d40
 bool Func_5f9900();                          // 0x5f9900
 bool InitRoadSignFont();                          // 0x732ea0
 void ClearPrintsAndBriefs(bool keep); // 0x6cc7a0
 void CreateEmptyTxd(int slot);               // 0x765fe0
-char g_bffbbc_5dd[32]; // 0xbffbbc level list file name (32 bytes: next global g_bffbdc at +0x20, original ref at +0x1c)
-extern int g_bffbdc;                     // 0xbffbdc
-int g_bffbb8; // 0xbffbb8 "generic" dictionary slot
-extern int g_bc6120;                         // 0xbc6120
+char gDatFile[32]; // 0xbffbbc name: Android CGame::aDatFile; level list file name (32 bytes: next global gCurrLevel at +0x20, original ref at +0x1c)
+extern int gCurrLevel;                     // 0xbffbdc
+int gGameTxdSlot; // 0xbffbb8 "generic" dictionary slot; name: Android gameTxdSlot
+extern int gNumAnimAssocDefinitions;                         // 0xbc6120
 extern int gNumAnimations;                   // 0xbc6124
-extern int g_bc6128;                         // 0xbc6128
+extern int gNumAnimBlocks;                         // 0xbc6128
 void LoadWeaponData_5dbd50();                // 0x5dbd50
 // weapon info init: defaults, then DATA\WEAPON.DAT
 // 0x5dcf10
@@ -2643,52 +2654,53 @@ void InitWeaponInfo() {
 }
 
 // game initialise, step 1: dictionaries "generic" / "particle", pools, world and the subsystems
+// name: Android CGame::Init1 (same calls: generic/particle txds, CGameLogic, conversations, ...)
 // 0x5dd000
-bool Func_5dd000(const char* dat) {
+bool CGame::Init1(const char* dat) {
     Func_5b10e0();
-    strcpy(g_bffbbc_5dd, dat);
+    strcpy(gDatFile, dat);
     Func_566000();
     Func_5603b0();
     Func_54cf20();
-    Func_764d40(0);
-    g_bffbdc = 0;
+    SetD3DResourcePooling(0);
+    gCurrLevel = 0;
     gCurrArea = 0;
-    g_bffbb8 = AddTxdSlot("generic");
-    CreateEmptyTxd(g_bffbb8);
-    AddTxdRef(g_bffbb8);
+    gGameTxdSlot = AddTxdSlot("generic");
+    CreateEmptyTxd(gGameTxdSlot);
+    AddTxdRef(gGameTxdSlot);
     int particle = AddTxdSlot("particle");
     LoadTxd(particle, "MODELS\\PARTICLE.TXD");
     AddTxdRef(particle);
-    SetCurrentTxd(g_bffbb8);
+    SetCurrentTxd(gGameTxdSlot);
     InitAtStartOfGame();
-    Func_446780();
+    InitGangWarsAtStartOfGame();
     InitConversations();
-    Func_43d0e0();
+    ClearPedToPlayerConversations();
     Func_5687e0();
     if (!Func_5f9900() || !InitRoadSignFont())
         return false;
     Func_568ca0();
     Func_541b50();
     Func_4a3090();
-    Func_75cad0();
-    Func_638000();
+    InitWeather();
+    InitCover();
     Func_75fe80();
     Func_73be00();
     Func_414940();
     Func_72a1c0();
     Func_4423b0();
     Func_4a2d80();
-    Func_49f480();
+    InitSetPieces();
     Func_586200();
-    Func_57abf0();
+    InitUserDisplay();
     InitMessages();
     ClearPrintsAndBriefs(0);
-    Func_45dbd0();
-    Func_464ef0();
+    InitVehicleRecording();
+    InitRestart();
     Func_57c3d0();
     gNumAnimations = 0;
-    g_bc6128 = 0;
-    g_bc6120 = 0x76;
+    gNumAnimBlocks = 0;
+    gNumAnimAssocDefinitions = 0x76;
     gAnimCache.Init(0x32);
     Func_5d9dd0();
     CAnimManager::RegisterAnimBlock("ped");
@@ -2697,7 +2709,7 @@ bool Func_5dd000(const char* dat) {
     Func_5d9f00();
     Func_4d0a90();
     CPickups::Init();
-    Func_6f45e0();
+    InitCarGenerators();
     Func_44a000();
     CAudioZones::Init();
     Func_408720();
@@ -2705,50 +2717,52 @@ bool Func_5dd000(const char* dat) {
     gPaths.Func_450940();
     Func_450b90();
     Func_5dc450();
-    Func_43a850();
+    ResetCheats();
     gFx.Func_4a5030();
     return true;
 }
 
+// name: Android CPedStats::Initialise
 // 0x5dd1c0
-void Func_5dd1c0() {
-    gPedStats_c98f84 = new CPedStat[43];
+void InitialisePedStats() {
+    gPedStats = new CPedStat[43];
     for (int i = 0; i < 43; i++) {
-        gPedStats_c98f84[i].m_nId = 0;
-        gPedStats_c98f84[i].m_fFleeDistance = 20.0f;
-        gPedStats_c98f84[i].m_fHeadingChangeRate = 15.0f;
-        gPedStats_c98f84[i].m_nFear = 50;
-        gPedStats_c98f84[i].m_nTemper = 50;
-        gPedStats_c98f84[i].m_nLawfulness = 50;
-        gPedStats_c98f84[i].m_nSexiness = 50;
-        gPedStats_c98f84[i].m_fAttackStrength = 1.0f;
-        gPedStats_c98f84[i].m_fDefendWeakness = 1.0f;
-        gPedStats_c98f84[i].m_flags = 0;
-        gPedStats_c98f84[i].m_nDefaultDecisionMaker = 0;
+        gPedStats[i].m_nId = 0;
+        gPedStats[i].m_fFleeDistance = 20.0f;
+        gPedStats[i].m_fHeadingChangeRate = 15.0f;
+        gPedStats[i].m_nFear = 50;
+        gPedStats[i].m_nTemper = 50;
+        gPedStats[i].m_nLawfulness = 50;
+        gPedStats[i].m_nSexiness = 50;
+        gPedStats[i].m_fAttackStrength = 1.0f;
+        gPedStats[i].m_fDefendWeakness = 1.0f;
+        gPedStats[i].m_flags = 0;
+        gPedStats[i].m_nDefaultDecisionMaker = 0;
     }
-    Func_5d8d50();
+    LoadPedStats();
     Func_5dcab0();
 }
 
 // State 5 game initialisation (first part): a sequence of subsystem inits; false at the first
 // one that fails. 0x5daeb0 runs on 0xcaca10 before its first float is overwritten (sic order).
+// name: Android CGame::InitialiseCoreDataAfterRW (same calls)
 // 0x5dd290
-bool Func_5dd290() {
-    Func_5d7d50();
-    gHandlingMgr.Func_5daeb0();
-    gHandlingMgr.field_0[0] = 0.1f;
-    gHandlingMgr.field_0[1] = 0.9f;
-    gHandlingMgr.field_0[2] = 1.0f;
-    gHandlingMgr.field_0[3] = 0.8f;
-    gHandlingMgr.field_0[4] = 0.98f;
+bool InitialiseCoreDataAfterRW() {
+    InitialiseTempColModels();
+    gHandlingMgr.LoadHandlingData();
+    gHandlingMgr.m_fCoefficientOfRestitution = 0.1f;
+    gHandlingMgr.m_fWheelFriction = 0.9f;
+    gHandlingMgr.m_aResistanceTable[0] = 1.0f;
+    gHandlingMgr.m_aResistanceTable[1] = 0.8f;
+    gHandlingMgr.m_aResistanceTable[2] = 0.98f;
     gSurfaceInfos.Initialise();
-    Func_5dd1c0();
-    Func_5d8f70(0);
-    Func_5d95f0();
-    Func_45e7f0();
-    if (!AudioEngine.Initialise() || !gBreakMgr_5b5110.Func_5b5110() || !gBonePool.Func_635000())
+    InitialisePedStats();
+    InitialiseTimeCycle(0);
+    InitialisePopCycle();
+    InitVehicleRecordingAtStartOfGame();
+    if (!AudioEngine.Initialise() || !gBreakMan.Init() || !gBonePool.Init())
         return false;
-    return !gIkMgr.Func_635e00();
+    return !gIkMgr.Init();
 }
 
 // ---- Procedural interior furniture (data\furnitur.dat): GROUP / SUBGROUP / ITEM lines. The
@@ -2759,10 +2773,10 @@ char* LoadLine(FILE* f);                                 // 0x547000
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_943f40 = 0.0004f; // 0x943f40
+float gAccelConstGameStartup = 0.0004f; // 0x943f40
 
-// 0x89b820 target: ??__Eg_c5d100@@YAXXZ
-float g_c5d100 = g_943f40 * 10.0; // 0xc5d100
+// 0x89b820 target: ??__EgAccelConstX10GameStartup@@YAXXZ
+float gAccelConstX10GameStartup = gAccelConstGameStartup * 10.0; // 0xc5d100
 float g_943f88 = 0.0004f; // 0x943f88
 // 0x89b840 target: ??__Eg_c5d108@@YAXXZ
 float g_c5d108 = g_943f88 * 10.0; // 0xc5d108
@@ -2876,14 +2890,15 @@ void Func_5dab20(int idx, const CVehicleAnimGroup* src) {
     gVehicleAnimGroups[idx].CopyAnimGroup(src);
 }
 
+// name: Android cHandlingDataMgr::Initialise (same body)
 // 0x5dca70
-void CHandlingMgr::Func_5dca70() {
-    Func_5daeb0();
-    field_0[0] = 0.1f;
-    field_0[1] = 0.9f;
-    field_0[2] = 1.0f;
-    field_0[3] = 0.8f;
-    field_0[4] = 0.98f;
+void CHandlingMgr::Initialise() {
+    LoadHandlingData();
+    m_fCoefficientOfRestitution = 0.1f;
+    m_fWheelFriction = 0.9f;
+    m_aResistanceTable[0] = 1.0f;
+    m_aResistanceTable[1] = 0.8f;
+    m_aResistanceTable[2] = 0.98f;
 }
 
 // 0x89ae60 target: ??__EgPlayerInfos@@YAXXZ

@@ -97,16 +97,16 @@
 #include "rw_api.h"
 #include "TextFunctions.h"
 #include "RwHelpers.h"
+#include "Game.h"
 class CEntity;
 class CPed;
 int RandomRange(int lo, int hi);                                                                                                                                             // 0x407320
 int GetScriptThingHandle_488ad0(int index, unsigned char type);                                                                                                              // 0x488ad0
 void ReportCrime(int type, CEntity* victim, CPed* by);                                                                                                                       // 0x541920
 bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b);                                                                               // 0x722bc0
-extern float g_ccef24;                                   // 0xccef24
-void Draft_54ba50();                                     // 0x54ba50
+extern float gLODDistance;                                   // 0xccef24
 float Func_734240();                                   // 0x734240
-extern float g_ccef30;                                 // 0xccef30
+extern float gAspectRatio;                                 // 0xccef30
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
 void Sprite2dInitPerFrame();                                           // 0x756aa0
 void Func_541b70();                                                    // 0x541b70
@@ -123,12 +123,12 @@ void FontRender();                                     // 0x737b80
 void Func_541b70();                                    // 0x541b70
 void Func_761290();                                    // 0x761290
 void ShowFrame(RwCamera* cam);                           // 0x637290: show raster
-extern float g_ccef30;                                 // 0xccef30: aspect ratio
+extern float gAspectRatio;                                 // 0xccef30: aspect ratio
 extern int gScreenH;                                             // 0xca3db4
 extern CAudioEngine AudioEngine;                          // 0x93c998
 extern int gScreenH;                         // 0xca3db4
 void FontRender();                        // 0x737b80
-extern char g_bd6f3d;               // 0xbd6f3d
+extern char gCutsceneRunning;               // 0xbd6f3d
 extern float gTimeStep; // 0xc0fd50
 extern float gTimeStep;        // 0xc0fd50
 
@@ -153,21 +153,21 @@ void CFireMgr::Init() {
         r->pos.x = 0.0f;
         r->pos.y = 0.0f;
         r->pos.z = 0.0f;
-        r->field_18 = 0;
-        r->field_10 = 0;
+        r->m_nTimeToBurn = 0;
+        r->m_pEntityOnFire = 0;
         r->m_EntityStartedFire = 0;
-        r->field_24 = 0;
-        r->field_20 = 0x64; // two byte stores: the compiler merges them into the original's single imm16 store
-        r->field_21 = 0x3c;
-        r->field_2 = 1;
-        r->field_0 = (r->field_0 & 0xfc) | 0x14;
-        r->field_1c = 1.0f;
-        r->field_0 &= 0xf7;
+        r->m_fxSysPtr = 0;
+        r->m_nNumGenerationsAllowed = 0x64; // two byte stores: the compiler merges them into the original's single imm16 store
+        r->m_RemovalDist = 0x3c;
+        r->ScriptReferenceIndex = 1;
+        r->m_flags = (r->m_flags & 0xfc) | 0x14;
+        r->m_Strength = 1.0f;
+        r->m_flags &= 0xf7;
     }
-    field_960 = 999999;
+    m_nMaxGenerationsAllowed = 999999;
 }
 
-unsigned char g_bfee48[1024]; // 0xbfee48 32 x 32 bytes
+unsigned char gFireGrid[1024]; // 0xbfee48 32 x 32 bytes
 // steps down one cell (by the frame counter) of the 32 x 32 byte map: 4 -> 0, 5 / 6 -> 4 / 5
 // the active record nearest pos in 2d, without flag 8 / flag 2 as asked, not on a ped (+0x10 type 3)
 // 0x548eb0
@@ -176,13 +176,13 @@ CFire* CFireMgr::Func_548eb0(CVector* pos, bool skip8, bool skip2) {
     CFire* r = 0;
     for (int i = 0; i < 60; i++) {
         CFire* f = &records[i];
-        if (!(f->field_0 & 1))
+        if (!(f->m_flags & 1))
             continue;
-        if (skip2 && (f->field_0 & 2))
+        if (skip2 && (f->m_flags & 2))
             continue;
-        if (skip8 && (f->field_0 & 8))
+        if (skip8 && (f->m_flags & 8))
             continue;
-        CEntity* e = f->field_10;
+        CEntity* e = f->m_pEntityOnFire;
         if (e && ((char)e->m_typeStatus & 7) == 3)
             continue;
         float dx = f->pos.x - pos->x;
@@ -198,24 +198,24 @@ CFire* CFireMgr::Func_548eb0(CVector* pos, bool skip8, bool skip2) {
 
 // 0x549220 target: ?Func_549220@CFire@@QAEXXZ
 __declspec(noinline) void CFire::Func_549220() {
-    if (!(field_0 & 1))
+    if (!(m_flags & 1))
         return;
-    field_18 = 0;
-    field_0 = field_0 & 0xf6 | 0x10;
-    if (field_24) {
-        field_24->Kill();
-        field_24 = 0;
+    m_nTimeToBurn = 0;
+    m_flags = m_flags & 0xf6 | 0x10;
+    if (m_fxSysPtr) {
+        m_fxSysPtr->Kill();
+        m_fxSysPtr = 0;
     }
-    CEntity* e = field_10;
+    CEntity* e = m_pEntityOnFire;
     if (e) {
         unsigned char t = (char)e->m_typeStatus & 7;
         if (t == 3)
             ((CPed*)e)->m_pFire = 0;
         else if (t == 2)
             ((CVehicle*)e)->m_pFire = 0;
-        if (field_10)
-            field_10->CleanUpOldReference((CEntity**)&field_10);
-        field_10 = 0;
+        if (m_pEntityOnFire)
+            m_pEntityOnFire->CleanUpOldReference((CEntity**)&m_pEntityOnFire);
+        m_pEntityOnFire = 0;
     }
 }
 
@@ -225,7 +225,7 @@ int CFireMgr::CountActiveUnmarkedFires() {
     CFire* fire = records;
     int remaining = 60;
     do {
-        if ((fire->field_0 & 1) && !(fire->field_0 & 2))
+        if ((fire->m_flags & 1) && !(fire->m_flags & 2))
             ++count;
         ++fire;
     } while (--remaining);
@@ -237,10 +237,10 @@ void CFireMgr::ExtinguishPoint(float x, float y, float z, float r) {
     CFire* f = records;
     int n = 60;
     do {
-        if (f->field_0 & 1) {
+        if (f->m_flags & 1) {
             float d = (y - f->pos.y) * (y - f->pos.y) + (x - f->pos.x) * (x - f->pos.x) + (z - f->pos.z) * (z - f->pos.z);
             if (d < r * r) {
-                f->field_0 &= 0xfd;
+                f->m_flags &= 0xfd;
                 f->Func_549220();
             }
         }
@@ -251,8 +251,8 @@ void CFireMgr::ExtinguishPoint(float x, float y, float z, float r) {
 // 0x549540
 void CFireMgr::ClearMarkedFire(short slot) {
     CFire* fire = &records[slot];
-    if (fire->field_0 & 2) {
-        fire->field_0 &= 0xfd;
+    if (fire->m_flags & 2) {
+        fire->m_flags &= 0xfd;
         fire->Func_549220();
     }
 }
@@ -261,16 +261,16 @@ void CFireMgr::ClearMarkedFire(short slot) {
 // 0x5495e0
 void CFireMgr::ClearAllScriptFireFlags() {
     for (int i = 0; i < 0x3c; i++)
-        records[i].field_0 &= 0xfd;
+        records[i].m_flags &= 0xfd;
 }
 
 // 0x5495f0
 CFire* CFireMgr::SetFireFlagBit2(short slot, unsigned char enabled) {
     if (enabled) {
-        records[slot].field_0 |= 4;
+        records[slot].m_flags |= 4;
         return &records[slot];
     }
-    records[slot].field_0 &= 0xfb;
+    records[slot].m_flags &= 0xfb;
     return &records[slot];
 }
 
@@ -281,7 +281,7 @@ CVector* CFireMgr::GetFirePosition(short slot) { return &records[slot].pos; }
 void UpdateFireGridCell() {
     unsigned x = gFrameCounter & 31;
     unsigned y = (gFrameCounter >> 5) & 31;
-    unsigned char (*grid)[32] = (unsigned char (*)[32])g_bfee48; // the 32 x 32 view: a switch on grid[x][y] gives the original's registers
+    unsigned char (*grid)[32] = (unsigned char (*)[32])gFireGrid; // the 32 x 32 view: a switch on grid[x][y] gives the original's registers
     switch (grid[x][y]) {
     case 5:
     case 6:
@@ -299,17 +299,17 @@ CFire::CFire() {
     zero.x = 0.0f;
     zero.y = 0.0f;
     zero.z = 0.0f;
-    this->field_2 = 1;
+    this->ScriptReferenceIndex = 1;
     this->pos = zero;
-    this->field_1c = 1.0f;
-    unsigned char f = this->field_0 & 0xf4 | 0x14;
-    this->field_18 = 0;
-    this->field_10 = 0;
+    this->m_Strength = 1.0f;
+    unsigned char f = this->m_flags & 0xf4 | 0x14;
+    this->m_nTimeToBurn = 0;
+    this->m_pEntityOnFire = 0;
     this->m_EntityStartedFire = 0;
-    this->field_0 = f;
-    this->field_24 = 0;
-    this->field_20 = 0x64; // two byte stores: the compiler merges them into the original's single imm16 store
-    this->field_21 = 0x3c;
+    this->m_flags = f;
+    this->m_fxSysPtr = 0;
+    this->m_nNumGenerationsAllowed = 0x64; // two byte stores: the compiler merges them into the original's single imm16 store
+    this->m_RemovalDist = 0x3c;
 }
 
 // 0x89abe0 target: ??__EgStatic_89abe0@@YAXXZ
@@ -336,18 +336,18 @@ CVector* CVehicleModelInfo::GetDummyPos(int param_2) {
 // 0x548b00
 void CFire::Func_548b00() {
     CVector zero = CVector(0.0f, 0.0f, 0.0f);
-    this->field_2 = 1;
+    this->ScriptReferenceIndex = 1;
     this->pos = zero;
-    this->field_1c = 1.0f;
-    unsigned char flags = this->field_0 & 0xf4 | 0x14; // the ctor's flags store (+0x0)
-    this->field_18 = 0;
-    this->field_10 = 0;
+    this->m_Strength = 1.0f;
+    unsigned char flags = this->m_flags & 0xf4 | 0x14; // the ctor's flags store (+0x0)
+    this->m_nTimeToBurn = 0;
+    this->m_pEntityOnFire = 0;
     this->m_EntityStartedFire = 0;
-    this->field_0 = flags;
-    this->field_24 = 0;
+    this->m_flags = flags;
+    this->m_fxSysPtr = 0;
     // two byte stores: matches the original's single imm16 store
-    this->field_20 = 0x64;
-    this->field_21 = 0x3c;
+    this->m_nNumGenerationsAllowed = 0x64;
+    this->m_RemovalDist = 0x3c;
 }
 
 // 0x5496e0
@@ -426,18 +426,18 @@ bool CFireMgr::Extinguish(CVector p, float r, float a) {
     rec = &param_1->records[0];
     local_8 = 0x3c;
     do {
-        if ((rec->field_0 & 1) != 0) {
+        if ((rec->m_flags & 1) != 0) {
             pfVar1 = &rec->pos.x;
             local_c = param_5 * param_5;
             if ((param_4 - rec->pos.z) * (param_4 - rec->pos.z) +
                     (param_2 - *pfVar1) * (param_2 - *pfVar1) +
                     (param_3 - rec->pos.y) * (param_3 - rec->pos.y) <
                 local_c) {
-                local_10 = rec->field_1c;
+                local_10 = rec->m_Strength;
                 local_1c.x = *pfVar1;
                 local_1c.y = rec->pos.y;
                 local_1c.z = rec->pos.z;
-                rec->field_1c = rec->field_1c - (param_6 / (float)50.0) * gTimeStep;
+                rec->m_Strength = rec->m_Strength - (param_6 / (float)50.0) * gTimeStep;
                 uVar3 = rand();
                 local_c = (float)((uVar3 & 0xff) - 0x80);
                 local_1c.x = (float)(int)local_c * (float)0.009999999776482582 + local_1c.x;
@@ -456,10 +456,10 @@ bool CFireMgr::Extinguish(CVector p, float r, float a) {
                 CFxPrtMult prt((float)1.0, (float)1.0, (float)1.0, 0.6f, 0.75f, (float)0.0, 0.4f);
                 gFx.prt_smokeII_3_expand->AddParticle(&local_1c, &local_28, (float)0.0, &prt, (-1.0f), 1.2f, 0.6f, false);
                 gFx.prt_smokeII_3_expand->AddParticle(&local_1c, &local_34, (float)0.0, &prt, (-1.0f), 1.2f, 0.6f, false);
-                rec->field_0 = rec->field_0 | 8;
-                if (rec->field_1c >= 0.0) {
+                rec->m_flags = rec->m_flags | 8;
+                if (rec->m_Strength >= 0.0) {
                     iVar4 = (int)local_c; // _ftol of the float at [ebp-0xc]
-                    iVar5 = (int)rec->field_1c; // _ftol of [esi]
+                    iVar5 = (int)rec->m_Strength; // _ftol of [esi]
                     if (iVar4 != iVar5) {
                         rec->Draft_5491a0((void*)pfVar1, 0);
                     }
@@ -478,30 +478,30 @@ bool CFireMgr::Extinguish(CVector p, float r, float a) {
 // ---- Rough first drafts for 41 unstarted functions in Pad.cpp ----
 
 short NumberOfScriptSearchLights; // 0xb02d9c
-extern char g_bd6f3d;            // 0xbd6f3d
-extern unsigned char g_bfee48[1024]; // 0xbfee48
-char g_c100bb; // 0xc100bb
+extern char gCutsceneRunning;            // 0xbd6f3d
+extern unsigned char gFireGrid[1024]; // 0xbfee48
+char gDoingCarCollisions; // 0xc100bb name: Android CWorld::bDoingCarCollisions (cleared in ReInitGameObjectVariables)
 extern int gScreenH;             // 0xca3db4
-extern float g_ccef24;           // 0xccef24
+extern float gLODDistance;           // 0xccef24
 
-// Thiscall targets of Draft_54ba50 / Draft_54c7c0: the object each one takes in ecx is cast from the global.
+// Thiscall targets of CGame::ReInitGameObjectVariables / CGame::Shutdown: the object each one takes in ecx is cast from the global.
 
 // 0x5491a0
 void CFire::Draft_5491a0(void* pos, RwMatrix* mat) {
-    if (this->field_24 != 0) {
-        this->field_24->Kill();
-        this->field_24 = 0;
+    if (this->m_fxSysPtr != 0) {
+        this->m_fxSysPtr->Kill();
+        this->m_fxSysPtr = 0;
     }
     CFxSystem* fx;
-    if (this->field_1c <= 1.0f) {
+    if (this->m_Strength <= 1.0f) {
         fx = gFxManager.CreateFxSystemByName("fire", (CVector*)pos, mat, 1);
     } else {
-        if (2.0f < this->field_1c)
+        if (2.0f < this->m_Strength)
             fx = gFxManager.CreateFxSystemByName("fire_large", (CVector*)pos, mat, 1);
         else
             fx = gFxManager.CreateFxSystemByName("fire_med", (CVector*)pos, mat, 1);
     }
-    this->field_24 = fx;
+    this->m_fxSysPtr = fx;
     if (fx != 0) {
         fx->Play();
     }
@@ -509,34 +509,34 @@ void CFire::Draft_5491a0(void* pos, RwMatrix* mat) {
 
 // 0x549520
 bool CFireMgr::IsScriptFireExtinguished(short slot) {
-    return (records[slot].field_0 & 1) ? false : true;
+    return (records[slot].m_flags & 1) ? false : true;
 }
 
 // 0x549560
 void CFireMgr::RemoveAllScriptFires() {
     CFire* p = records;
     for (int i = 0; i < 0x3c; i++, p++) {
-        unsigned char flags = p->field_0;
+        unsigned char flags = p->m_flags;
         if (flags & 2) {
             flags &= 0xfd;
-            p->field_0 = flags;
+            p->m_flags = flags;
             if (flags & 1) {
-                p->field_18 = 0;
-                p->field_0 = (flags & 0xf6) | 0x10;
-                if (p->field_24 != 0) {
-                    p->field_24->Kill();
-                    p->field_24 = 0;
+                p->m_nTimeToBurn = 0;
+                p->m_flags = (flags & 0xf6) | 0x10;
+                if (p->m_fxSysPtr != 0) {
+                    p->m_fxSysPtr->Kill();
+                    p->m_fxSysPtr = 0;
                 }
-                CEntity* ent = p->field_10;
+                CEntity* ent = p->m_pEntityOnFire;
                 if (ent != 0) {
                     unsigned char t = ent->m_typeStatus & 7;
                     if (t == 3)
                         ((CPed*)ent)->m_pFire = 0;
                     else if (t == 2)
                         ((CVehicle*)ent)->m_pFire = 0;
-                    if (p->field_10 != 0)
-                        p->field_10->CleanUpOldReference(&p->field_10);
-                    p->field_10 = 0;
+                    if (p->m_pEntityOnFire != 0)
+                        p->m_pEntityOnFire->CleanUpOldReference(&p->m_pEntityOnFire);
+                    p->m_pEntityOnFire = 0;
                 }
             }
         }
@@ -549,7 +549,7 @@ int CFireMgr::GetNumFiresInRange(CVector* pos, float radius) {
     int count = 0;
     int i = 0x3c;
     do {
-        if ((p->field_0 & 1) && !(p->field_0 & 2)) {
+        if ((p->m_flags & 1) && !(p->m_flags & 2)) {
             volatile float px = pos->x;
             volatile float py = pos->y;
             volatile float ex = p->pos.x;
@@ -568,29 +568,29 @@ int CFireMgr::GetNumFiresInRange(CVector* pos, float radius) {
 void CFireMgr::DestroyAllFxSystems() {
     CFire* p = records;
     for (int i = 0; i < 0x3c; i++, p++) {
-        if ((p->field_0 & 1) && p->field_24 != 0) {
-            gFxManager.DestroyFxSystem(p->field_24);
-            p->field_24 = 0;
+        if ((p->m_flags & 1) && p->m_fxSysPtr != 0) {
+            gFxManager.DestroyFxSystem(p->m_fxSysPtr);
+            p->m_fxSysPtr = 0;
         }
     }
 }
 
 // the inlined start of CFire::Draft_5491a0 (CreateFxSysForStrength)
 static __forceinline void StartFx_5499e0(CFire* f, CVector* pos) {
-    if (f->field_24 != 0) {
-        f->field_24->Kill();
-        f->field_24 = 0;
+    if (f->m_fxSysPtr != 0) {
+        f->m_fxSysPtr->Kill();
+        f->m_fxSysPtr = 0;
     }
     CFxSystem* fx;
-    if (1.0f < f->field_1c) {
-        if (2.0f < f->field_1c)
+    if (1.0f < f->m_Strength) {
+        if (2.0f < f->m_Strength)
             fx = gFxManager.CreateFxSystemByName("fire_large", pos, (RwMatrix_fx*)0, 1);
         else
             fx = gFxManager.CreateFxSystemByName("fire_med", pos, (RwMatrix_fx*)0, 1);
     } else {
         fx = gFxManager.CreateFxSystemByName("fire", pos, (RwMatrix_fx*)0, 1);
     }
-    f->field_24 = fx;
+    f->m_fxSysPtr = fx;
     if (fx != 0)
         fx->Play();
 }
@@ -599,7 +599,7 @@ void CFireMgr::CreateAllFxSystems() {
     CFire* p = records;
     int i = 0x3c;
     do {
-        if ((p->field_0 & 1) && p->field_24 == 0)
+        if ((p->m_flags & 1) && p->m_fxSysPtr == 0)
             StartFx_5499e0(p, &p->pos);
         p++;
     } while (--i);
@@ -610,26 +610,26 @@ void CFireMgr::Shutdown() { // clears the script flag and extinguishes every act
     CFire* r = records;
     int n = 0x3c;
     do {
-        r->field_0 &= 0xfd;
-        unsigned char b = r->field_0;
+        r->m_flags &= 0xfd;
+        unsigned char b = r->m_flags;
         if (b & 1) {
-            CFxSystem* fx = r->field_24;
-            r->field_18 = 0;
-            r->field_0 = b & 0xf6 | 0x10;
+            CFxSystem* fx = r->m_fxSysPtr;
+            r->m_nTimeToBurn = 0;
+            r->m_flags = b & 0xf6 | 0x10;
             if (fx != 0) {
                 fx->Kill();
-                r->field_24 = 0;
+                r->m_fxSysPtr = 0;
             }
-            CEntity* ent = r->field_10;
+            CEntity* ent = r->m_pEntityOnFire;
             if (ent != 0) {
                 unsigned char t = ent->m_typeStatus & 7;
                 if (t == 3)
                     ((CPed*)ent)->m_pFire = 0;
                 else if (t == 2)
                     ((CVehicle*)ent)->m_pFire = 0;
-                if (r->field_10 != 0)
-                    r->field_10->CleanUpOldReference(&r->field_10);
-                r->field_10 = 0;
+                if (r->m_pEntityOnFire != 0)
+                    r->m_pEntityOnFire->CleanUpOldReference(&r->m_pEntityOnFire);
+                r->m_pEntityOnFire = 0;
             }
         }
         r++;
@@ -639,31 +639,31 @@ void CFireMgr::Shutdown() { // clears the script flag and extinguishes every act
 // 0x549b70
 CFire* CFireMgr::GetNextFreeFire(bool force) {
     for (int i = 0; i < 0x3c; i++) {
-        if ((records[i].field_0 & 3) == 0)
+        if ((records[i].m_flags & 3) == 0)
             return &records[i];
     }
     if (force) {
         for (int i = 0; i < 0x3c; i++) {
             CFire* p = &records[i];
-            if (((p->field_0 & 2) == 0) || ((p->field_0 & 0x10) == 0)) {
-                p->field_0 &= 0xfd;
-                if (p->field_0 & 1) {
-                    p->field_18 = 0;
-                    p->field_0 = (p->field_0 & 0xf6) | 0x10;
-                    if (p->field_24 != 0) {
-                        p->field_24->Kill();
-                        p->field_24 = 0;
+            if (((p->m_flags & 2) == 0) || ((p->m_flags & 0x10) == 0)) {
+                p->m_flags &= 0xfd;
+                if (p->m_flags & 1) {
+                    p->m_nTimeToBurn = 0;
+                    p->m_flags = (p->m_flags & 0xf6) | 0x10;
+                    if (p->m_fxSysPtr != 0) {
+                        p->m_fxSysPtr->Kill();
+                        p->m_fxSysPtr = 0;
                     }
-                    CEntity* ent = p->field_10;
+                    CEntity* ent = p->m_pEntityOnFire;
                     if (ent != 0) {
                         unsigned char t = ent->m_typeStatus & 7;
                         if (t == 3)
                             ((CPed*)ent)->m_pFire = 0;
                         else if (t == 2)
                             ((CVehicle*)ent)->m_pFire = 0;
-                        if (p->field_10 != 0)
-                            p->field_10->CleanUpOldReference(&p->field_10);
-                        p->field_10 = 0;
+                        if (p->m_pEntityOnFire != 0)
+                            p->m_pEntityOnFire->CleanUpOldReference(&p->m_pEntityOnFire);
+                        p->m_pEntityOnFire = 0;
                     }
                 }
                 return p;
@@ -682,9 +682,9 @@ CFire* CFireMgr::StartFireAt(CVector pos, float size, int a5, CEntity* creatorRe
     if (GetWaterLevelNoWaves_722bc0(x, y, z, &waterZ, 0, 0) && z < waterZ)
         return 0;
     for (int i = 0; i < 0x3c; i++) {
-        if ((records[i].field_0 & 3) == 0) {
+        if ((records[i].m_flags & 3) == 0) {
             CFire* p = &records[i];
-            p->field_0 = (p->field_0 & 0xfd) | 0x15;
+            p->m_flags = (p->m_flags & 0xfd) | 0x15;
             p->pos.x = x;
             p->pos.y = y;
             p->pos.z = z;
@@ -696,19 +696,19 @@ CFire* CFireMgr::StartFireAt(CVector pos, float size, int a5, CEntity* creatorRe
             float fNow = (float)now;
             if (now < 0)
                 fNow += 4.2949673e+09f;
-            p->field_18 = (int)(fNow + fTime * (((float)rnd / (float)32767.0) * (float)0.2999999523162842 + (float)1.0));
-            if (p->field_10 != 0)
-                p->field_10->CleanUpOldReference(&p->field_10);
-            p->field_0 &= 0xf7;
-            p->field_10 = 0;
+            p->m_nTimeToBurn = (int)(fNow + fTime * (((float)rnd / (float)32767.0) * (float)0.2999999523162842 + (float)1.0));
+            if (p->m_pEntityOnFire != 0)
+                p->m_pEntityOnFire->CleanUpOldReference(&p->m_pEntityOnFire);
+            p->m_flags &= 0xf7;
+            p->m_pEntityOnFire = 0;
             if (p->m_EntityStartedFire != 0)
                 p->m_EntityStartedFire->CleanUpOldReference(&p->m_EntityStartedFire);
             p->m_EntityStartedFire = (CEntity*)(intptr_t)(void*)creator;
             int g = (int)gen;
-            if (gFireManager.field_960 <= gen)
-                g = gFireManager.field_960;
-            p->field_20 = (unsigned char)g;
-            p->field_1c = 1.0f;
+            if (gFireManager.m_nMaxGenerationsAllowed <= gen)
+                g = gFireManager.m_nMaxGenerationsAllowed;
+            p->m_nNumGenerationsAllowed = (unsigned char)g;
+            p->m_Strength = 1.0f;
             if (creator != 0)
                 creator->RegisterReference(&p->m_EntityStartedFire);
             p->Draft_5491a0(&p->pos, 0);
@@ -742,7 +742,7 @@ CFire* CFireMgr::StartFire(CPhysical* entityP, CEntity* creatorP, float size, in
         return 0;
     }
     int i = 0;
-    while ((records[i].field_0 & 3) != 0) {
+    while ((records[i].m_flags & 3) != 0) {
         i++;
         if (i >= 0x3c)
             return 0;
@@ -766,31 +766,31 @@ CFire* CFireMgr::StartFire(CPhysical* entityP, CEntity* creatorP, float size, in
         ((CObject*)entity)->m_fire = p;
     }
     float* pos = entity->m_matrix ? &entity->m_matrix->pos.x : &entity->m_placement.x;
-    p->field_1c = 1.0f;
+    p->m_Strength = 1.0f;
     p->pos.x = pos[0];
     p->pos.y = pos[1];
-    p->field_0 = (p->field_0 & 0xf5) | 0x11;
+    p->m_flags = (p->m_flags & 0xf5) | 0x11;
     p->pos.z = pos[2];
     if (((entity->m_typeStatus & 7) == 3) && ((CPed*)entity)->IsPlayer()) {
-        p->field_18 = gTimeMs + 0x91d;
+        p->m_nTimeToBurn = gTimeMs + 0x91d;
     } else if ((entity->m_typeStatus & 7) == 2) {
-        p->field_18 = RandomRange(0, 1000) + 3000 + gTimeMs;
+        p->m_nTimeToBurn = RandomRange(0, 1000) + 3000 + gTimeMs;
     } else {
-        p->field_18 = RandomRange(0, 1000) + gTimeMs + time;
+        p->m_nTimeToBurn = RandomRange(0, 1000) + gTimeMs + time;
     }
-    if (p->field_10 != 0)
-        p->field_10->CleanUpOldReference(&p->field_10);
-    p->field_10 = entity;
-    entity->RegisterReference(&p->field_10);
+    if (p->m_pEntityOnFire != 0)
+        p->m_pEntityOnFire->CleanUpOldReference(&p->m_pEntityOnFire);
+    p->m_pEntityOnFire = entity;
+    entity->RegisterReference(&p->m_pEntityOnFire);
     if (p->m_EntityStartedFire != 0)
         p->m_EntityStartedFire->CleanUpOldReference(&p->m_EntityStartedFire);
     p->m_EntityStartedFire = (CEntity*)(intptr_t)creator;
     if (creator != 0)
         creator->RegisterReference(&p->m_EntityStartedFire);
-    p->field_0 |= 4;
-    if (gFireManager.field_960 <= (char)gen)
-        gen = (unsigned char)gFireManager.field_960;
-    p->field_20 = gen;
+    p->m_flags |= 4;
+    if (gFireManager.m_nMaxGenerationsAllowed <= (char)gen)
+        gen = (unsigned char)gFireManager.m_nMaxGenerationsAllowed;
+    p->m_nNumGenerationsAllowed = gen;
     p->Draft_5491a0(&p->pos, 0);
     return p;
 }
@@ -805,13 +805,13 @@ int CFireMgr::StartScriptFire(CVector* posV, CPhysical* entityP, float a3, int a
         if (t == 3) {
             CFire* f = ((CPed*)entity)->m_pFire;
             if (f != 0) {
-                f->field_0 &= 0xfd;
+                f->m_flags &= 0xfd;
                 f->Func_549220();
             }
         } else if (t == 2) {
             CFire* f = ((CVehicle*)entity)->m_pFire;
             if (f != 0) {
-                f->field_0 &= 0xfd;
+                f->m_flags &= 0xfd;
                 f->Func_549220();
             }
             if (((CVehicle*)entity)->m_nVehicleType == 0 && (unsigned int)((CAutomobile*)entity)->m_damageManager.GetEngineStatus() > 0xe0)
@@ -821,24 +821,24 @@ int CFireMgr::StartScriptFire(CVector* posV, CPhysical* entityP, float a3, int a
     CFire* p = GetNextFreeFire(true);
     if (p == 0)
         return -1;
-    p->field_0 |= 7;
+    p->m_flags |= 7;
     p->pos.x = pos->x;
     p->pos.y = pos->y;
-    p->field_0 = (p->field_0 & 0xf7) | 0x10;
+    p->m_flags = (p->m_flags & 0xf7) | 0x10;
     p->pos.z = pos->z;
     int g = (int)gen;
-    if (gFireManager.field_960 <= gen)
-        g = gFireManager.field_960;
-    p->field_20 = (unsigned char)g;
-    if (p->field_10 != 0)
-        p->field_10->CleanUpOldReference(&p->field_10);
-    p->field_10 = entity;
+    if (gFireManager.m_nMaxGenerationsAllowed <= gen)
+        g = gFireManager.m_nMaxGenerationsAllowed;
+    p->m_nNumGenerationsAllowed = (unsigned char)g;
+    if (p->m_pEntityOnFire != 0)
+        p->m_pEntityOnFire->CleanUpOldReference(&p->m_pEntityOnFire);
+    p->m_pEntityOnFire = entity;
     if (entity != 0)
-        entity->RegisterReference(&p->field_10);
+        entity->RegisterReference(&p->m_pEntityOnFire);
     if (p->m_EntityStartedFire != 0)
         p->m_EntityStartedFire->CleanUpOldReference(&p->m_EntityStartedFire);
     p->m_EntityStartedFire = 0;
-    p->field_1c = (float)size;
+    p->m_Strength = (float)size;
     float localPos[3] = {0.0f, 0.0f, 0.0f};
     float* fxPos = &pos->x;
     bool createFx = true;
@@ -870,12 +870,12 @@ int CFireMgr::StartScriptFire(CVector* posV, CPhysical* entityP, float a3, int a
 // 0x54a170
 char StartFireAt(CVector pos, int gen, int a5, char script, float dist) {
     char ret = 0;
-    unsigned char* cell = g_bfee48 + (((int)pos.x & 0x1f) << 5) + ((int)pos.y & 0x1f);
+    unsigned char* cell = gFireGrid + (((int)pos.x & 0x1f) << 5) + ((int)pos.y & 0x1f);
     if (*cell != 0)
         return ret;
     int freeCount = 0;
     for (CFire* p = gFireManager.records; (intptr_t)p < (intptr_t)(gFireManager.records + 0x3c); p++) {
-        if ((p->field_0 & 1) == 0 && ++freeCount >= 6)
+        if ((p->m_flags & 1) == 0 && ++freeCount >= 6)
             goto found;
     }
     return 0;
@@ -891,6 +891,6 @@ found:
     CFire* f = gFireManager.StartFireAt(startPos, 0.8f, 1, 0, 20000, gen, ret == 0);
     if (!f)
         return 0;
-    f->field_0 = ((ret & 1) << 1) | (f->field_0 & 0xed);
+    f->m_flags = ((ret & 1) << 1) | (f->m_flags & 0xed);
     return 1;
 }

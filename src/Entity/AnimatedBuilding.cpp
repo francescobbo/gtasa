@@ -54,12 +54,12 @@ __forceinline static void LoadColVer234_548(const char* buf, int size, CColModel
     CColData* d = data;
     d->m_nNumSpheres = h->numSpheres;
     d->m_nNumBoxes = h->numBoxes;
-    d->field_6 = h->field_2e;
+    d->m_nNoOfLines = h->field_2e;
     d->m_nNumTriangles = h->numTriangles;
-    d->field_7 &= 0xfe;
+    d->m_flags &= 0xfe;
     if (ver == 2)
-        d->field_7 &= 0xfb;
-    d->field_7 ^= ((flags >> 2) ^ d->field_7) & 2;
+        d->m_flags &= 0xfb;
+    d->m_flags ^= ((flags >> 2) ^ d->m_flags) & 2;
     int base = (int)sizeof(CColData) - hdr - 0x1c; // the arrays sit after the CColData in the block, after the header in the file
     if (ver >= 3)
         d->m_nNumShadowTriangles = h->numShadowTriangles;
@@ -70,7 +70,7 @@ __forceinline static void LoadColVer234_548(const char* buf, int size, CColModel
     d->m_pTriangles = (CColTriangle*)RebaseCol_548(block, h->trianglesOffset, base);
     if (ver == 2) {
         d->m_pTrianglePlanes = 0;
-        d->field_7 &= 0xfb;
+        d->m_flags &= 0xfb;
         d->m_pShadowVertices = 0;
         d->m_pShadowTriangles = 0;
         d->m_nNumShadowVertices = 0;
@@ -78,10 +78,10 @@ __forceinline static void LoadColVer234_548(const char* buf, int size, CColModel
         d->m_pShadowVertices = RebaseCol_548(block, h->shadowVerticesOffset, base);
         d->m_pShadowTriangles = RebaseCol_548(block, h->shadowTrianglesOffset, base);
         if (h->shadowTrianglesOffset && h->shadowVerticesOffset && h->numShadowTriangles > 0)
-            d->field_7 |= 4;
+            d->m_flags |= 4;
         else
-            d->field_7 &= 0xfb;
-        if (!(d->field_7 & 4))
+            d->m_flags &= 0xfb;
+        if (!(d->m_flags & 4))
             d->m_nNumShadowVertices = 0;
         else
             d->m_nNumShadowVertices = d->CountShadowVertices();

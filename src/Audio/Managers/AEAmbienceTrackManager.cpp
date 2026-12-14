@@ -69,7 +69,7 @@ void CAEAmbienceTrackManager::StartTrackPlayback() {
 // the speed (0 while paused / in the menu)
 // 0x4e0fd0
 void CAEAmbienceTrackManager::CheckForPause() {
-    float v = (!gUserPause && !gCodePause && !gMenu.field_e5) ? m_FreqFactor : 0.0f;
+    float v = (!gUserPause && !gCodePause && !gMenu.m_MainMenu) ? m_FreqFactor : 0.0f;
     AEAudioHardware.SetChannelFrequencyScalingFactor((unsigned short&)m_HwClientHandle, 0, v);
     AEAudioHardware.SetChannelFrequencyScalingFactor((unsigned short&)m_HwClientHandle, 0, v);
 }
@@ -98,10 +98,10 @@ void CAEAmbienceTrackManager::UpdateAmbienceTrackAndVolume() {
         track = special;
         m_StartAmbienceAtBeginning = 1;
         (char&)m_OverrideRadio = 1;
-    } else if (g_d0d044 > 0.0f) {
+    } else if (gSandstorm > 0.0f) {
         if (!gCurrArea && !PlayerNoRain() && !WheelEffectsInterior()) {
             track = 0xa7;
-            vol = (float)(log10(g_d0d044) * 20.0 - 6.0);
+            vol = (float)(log10(gSandstorm) * 20.0 - 6.0);
         }
         level = true;
     }
@@ -337,7 +337,7 @@ chosen:
 // stream state with the channel's state (-2 ready, -6 stopped, -7 failed)
 // 0x4e1900
 void CAEAmbienceTrackManager::Service(int streamState) {
-    if (!AudioEngine.IsCutsceneTrackActive() && !gUserPause && !gCodePause && !gMenu.field_e5)
+    if (!AudioEngine.IsCutsceneTrackActive() && !gUserPause && !gCodePause && !gMenu.m_MainMenu)
         UpdateAmbienceTrackAndVolume();
     switch (m_AmbienceStatus) {
         case 0: {

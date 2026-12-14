@@ -27,7 +27,7 @@
 #include "PedIntelligence.h"
 #include "C2dEffect.h"
 #include "Formation.h"
-int g_ca3df4_638; // 0xca3df4
+int gNumCoverPoints; // 0xca3df4 name: Android CCover::m_NumPoints
 
 // Unit 0x638000-0x6399c0 (split from Entity/Ped/PlayerPedControl.cpp; start: medium objmap boundary; objmap's object
 // runs on to 0x63d6f0).
@@ -40,9 +40,10 @@ CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 char* Func_6c7bf0(CTask* a0, char* p1, char* p2);             // 0x6c7bf0 clears both flags
 
 
+// name: Android CCover::Init (count 0, list flushed, 100 points cleared)
 // 0x638000
-void Func_638000() {
-    g_ca3df4_638 = 0;
+void InitCover() {
+    gNumCoverPoints = 0;
     gList.Flush();
     for (int i = 0; i < 100; i++)
         gCoverPoints[i].used = 0;
@@ -55,7 +56,7 @@ void Func_638030(CEntity* e) {
         if (r->used && e == r->entity) {
             if (r->entity)
                 r->entity->CleanUpOldReference((CEntity**)&r->entity);
-            g_ca3df4_638--;
+            gNumCoverPoints--;
             r->used = 0;
             r->entity = 0;
         }
@@ -65,7 +66,7 @@ void Func_638030(CEntity* e) {
 // adds a record unless one of the same type/entity/position exists or one lies too close
 // 0x638870
 void Func_638870(int type, CEntity* e, CVector* pos, char a, unsigned char b) {
-    if (g_ca3df4_638 >= 100)
+    if (gNumCoverPoints >= 100)
         return;
     for (int i = 0; i < 100; i++) {
         CCoverPoint* r = &gCoverPoints[i];
@@ -103,7 +104,7 @@ void Func_638870(int type, CEntity* e, CVector* pos, char a, unsigned char b) {
     int i = 0;
     while (gCoverPoints[i].used)
         i++;
-    g_ca3df4_638++;
+    gNumCoverPoints++;
     CCoverPoint* r = &gCoverPoints[i];
     r->used = (char)type;
     r->field_2 = b;
@@ -182,7 +183,7 @@ CCoverPoint* Func_638c60(CEntity* param_1, float* param_2, char param_3) {
     for (int i = 0; i < 100; i++) {
         CCoverPoint* r = &gCoverPoints[i];
         if ((unsigned char)(r->used - 1) < 3 && r->entity == 0) {
-            g_ca3df4_638--;
+            gNumCoverPoints--;
             r->used = 0;
         }
         if (r->used != 0) {
@@ -354,7 +355,7 @@ void Func_6391f0() {
             default:
                 continue;
         }
-        g_ca3df4_638--;
+        gNumCoverPoints--;
         r->used = 0;
     }
     unsigned phase = gFrameCounter & 0x1f;
@@ -663,7 +664,7 @@ void ReleaseOrphanedCoverPoint(CCoverPoint* point) {
         case 3:
             if (!point->entity) {
                 point->used = 0;
-                --g_ca3df4_638;
+                --gNumCoverPoints;
             }
     }
 }
@@ -751,7 +752,7 @@ unsigned char Func_638730(CCoverPoint* rec, float x, float y, float z) {
     }
     if ((unsigned char)(rec->used - 1) < 3 && rec->entity == 0) {
         rec->used = 0;
-        g_ca3df4_638--;
+        gNumCoverPoints--;
     }
     if (rec->used == 0) {
         return 0;

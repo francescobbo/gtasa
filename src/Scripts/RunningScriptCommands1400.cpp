@@ -47,8 +47,13 @@
 #include "Scripted2dEffects.h"
 #include "UnidentifiedObjects.h"
 #include "PedAttractorManager.h"
-extern char g_abbe21[6]; // 0xabbe21
-extern int gPedTypeCounts_c9bf78[21]; // 0xc9bf78
+extern char gHideAllFrontEndMapBlips; // 0xabbe21
+extern char gRadarShowBlipOnAllLevels; // 0xabbe22
+extern char gRadarZoomValue; // 0xabbe23
+extern char gPlayerIsOffTheMap; // 0xabbe24
+extern char gRiotIntensity; // 0xabbe25
+extern char gPlayerHasMetDebbieHarry; // 0xabbe26
+extern int gPedTypeCounts[21]; // 0xc9bf78
 // Boundary: one dispatcher function per file (the object boundary is unproven; the head globals are shared by the extern lines).
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 
@@ -574,11 +579,11 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
         }
         case 0x57e: // flag 0xabbe24 = param != 0
             CollectParameters(1);
-            g_abbe21[3] = gScriptParams[0].iParam != 0;
+            gPlayerIsOffTheMap = gScriptParams[0].iParam != 0;
             return 0;
         case 0x581: // flag 0xc35528 = param == 0
             CollectParameters(1);
-            g_c35528 = gScriptParams[0].iParam == 0;
+            gHudDontDisplayRadar = gScriptParams[0].iParam == 0;
             return 0;
         case 0x5a4: { // angle (degrees) between the 2d vectors (x1, y1) and (x2, y2)
             CollectParameters(4);
@@ -620,13 +625,13 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             IncrementStat_572cd0(0x93, 1.0f);
             IncrementStat_572cd0(0xb1, Func_56f540(0xb0));
             SetStatValue(0xb0, 0.0f);
-            g_abf018 = gTimeMs;
+            gLastMissionPassedTime = gTimeMs;
             return 0;
         case 0x59a: // 0x494820: UpdateCompareFlag(0), return 0
             UpdateCompareFlag(0);
             return 0;
         case 0x5a0: // 0x494a62: UpdateCompareFlag(flag byte 0xbfc49e != 0), return 0
-            UpdateCompareFlag(gCamera.field_56 != 0);
+            UpdateCompareFlag(gCamera.WorldViewerBeingUsed != 0);
             return 0;
         case 0x59e: { // next value of the shuffled list 0xabbba0 (wrapping)
             short i = gShuffleNext_abb9fc_lb;

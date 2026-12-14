@@ -58,10 +58,10 @@ unsigned short g_93fe1c = 65535; // 0x93fe1c
 
 // Unit 0x57c2e0-0x585a10 (split from FindPlayer.cpp; start: low objmap boundary): world add / remove and more.
 char g_c100b4; // 0xc100b4
-char g_c100b5; // 0xc100b5
+char gProcessCutsceneOnly; // 0xc100b5 name: Android CWorld::bProcessCutsceneOnly
 char bForceProcessControl; // 0xc100b6 name: gta-reversed CWorld::bForceProcessControl (set around the second pass over postponed moving entities)
 extern char g_c100ba;             // 0xc100ba
-extern char g_c100bb;             // 0xc100bb
+extern char gDoingCarCollisions;             // 0xc100bb
 void Func_405f90();               // 0x405f90
 extern CText gText;               // 0x949960
 float g_c100ac; // 0xc100ac
@@ -93,13 +93,13 @@ void Func_57c3b0() {
 // 0x57c3d0
 void Func_57c3d0() {
     g_c100ac = 0.0f;
-    g_c100bb = 0;
+    gDoingCarCollisions = 0;
     g_c100ba = 0;
     g_c100b9 = 0;
     g_c100b8 = 0;
     g_c100b7 = 0;
     bForceProcessControl = 0;
-    g_c100b5 = 0;
+    gProcessCutsceneOnly = 0;
     g_c100b4 = 0;
     gIgnoredEntity = 0;
     Func_405f90();
@@ -190,13 +190,13 @@ void MarkCollidableEntitiesScanned_57c580(CPtrNode** list) {
     }
 }
 
-extern char gFlag_c0fd7d;             // 0xc0fd7d
+extern char gSkipProcessThisFrame;             // 0xc0fd7d
 extern CPtrListDouble gListMovingEntityPtrs;     // 0xc100cc (defined below)
 extern CPtrListDouble gListObjectsWithControlCode; // 0xc2e000 (defined below)
 // unless 0xc0fd7d is set: 0x61dd90 for every ped in the list at 0xc100cc
 // 0x57c620
 void Func_57c620() {
-    if (gFlag_c0fd7d)
+    if (gSkipProcessThisFrame)
         return;
     for (CPtrNodeDouble* n = gListMovingEntityPtrs.first; n;) {
         CEntity* e = (CEntity*)n->item;
@@ -890,7 +890,7 @@ bool Func_5801d0(CPtrNode** list, CColLine* line, CColPoint* colPoint, float* di
             tmpData.m_pSpheres = (CColSphere*)sphereBuf;
             wheels = true;
             tmpModel.m_pColData = &tmpData;
-            tmpData.field_6 = 0;
+            tmpData.m_nNoOfLines = 0;
             tmpData.m_nNumSpheres = 6;
             tmpData.m_nNumBoxes = 0;
             tmpData.m_nNumTriangles = 0;
@@ -1017,9 +1017,9 @@ void UpdateCarRecordings();         // 0x45ec20
 void Func_6cc840();                 // 0x6cc840
 void ProcessScriptedTaskRecords();                 // 0x624f50
 void ProcessPedGroups();            // 0x6184a0
-extern char g_bd6f3d;                   // 0xbd6f3d
+extern char gCutsceneRunning;                   // 0xbd6f3d
 extern char g_c100b4;                   // 0xc100b4
-extern char g_c100b5;                   // 0xc100b5
+extern char gProcessCutsceneOnly;                   // 0xc100b5
 extern char bForceProcessControl;       // 0xc100b6
 extern char g_c100ba;                   // 0xc100ba
 extern float gTimeStep;                 // 0xc0fd50
@@ -1168,7 +1168,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
             CVector localCenter;
             localCenter = Multiply3x3_VM(negD, *e->m_matrix);
             CColSphere sph;
-            sph.Set_41aa80(dist, localCenter, 0, 0, 0xff);
+            sph.Set(dist, localCenter, 0, 0, 0xff);
             CColBox box;
             box.Set(*(const CVector*)e->GetColModel(), e->GetColModel()->m_vecMax, 0, 0, 0xff);
             float minDistSq = 1e+05f;
@@ -1343,7 +1343,7 @@ void Func_581770() {
     GetEventGlobalGroup()->Flush(0);
     if (!(gFrameCounter & 0x3f))
         PruneAllReferences();
-    if (g_c100b5 && g_bd6f3d) {
+    if (gProcessCutsceneOnly && gCutsceneRunning) {
         for (CEntity** p = gCutsceneObjects; (intptr_t)p < (intptr_t)(gCutsceneObjects + 50); p++) { // sic: signed compare in the original
             CEntity* e = *p;
             if (e && ((CCutsceneObject*)e)->m_pCollisionList.first) {
@@ -1634,7 +1634,7 @@ void Func_5b8ae0(CVector centre, float radius); // 0x5b8ae0
 extern CFireMgr gFireManager;                              // 0xbff250
 void Func_57fba0(float x, float y, float z, float radius); // 0x57fba0
 void Func_7697b0(float x, float y, float z, float r);      // 0x7697b0
-void Func_76cc60();                                        // 0x76cc60
+void RemoveAllProjectiles();                                        // 0x76cc60
 void Func_746ee0();                                        // 0x746ee0
 static inline CVector* EntPos_583(CPhysical* e) {
     return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
@@ -1711,7 +1711,7 @@ void ClearArea(CVector* centre, float radius, bool a3) {
     Func_57fba0(centre->x, centre->y, centre->z, radius);
     Func_7697b0(centre->x, centre->y, centre->z, radius);
     if (a3) {
-        Func_76cc60();
+        RemoveAllProjectiles();
         Func_746ee0();
     }
     CPickups::RemoveUnnecessaryPickups(centre, radius);
@@ -2155,11 +2155,11 @@ int gNumColPoints_c100c4; // 0xc100c4 hits stored in gColPoints_c2e588 (max 32)
 extern int gCutsceneState;         // 0xbd6f38
 extern char gStatNameBuf[356];                // 0xbfe9b0 debug message buffer
 void ShutdownIplStore();                    // 0x406060
-void Func_634370();                    // 0x634370
-void Func_567550();                    // 0x567550
-void Func_4e0060();                    // 0x4e0060
-void Func_5b8a00();                    // 0x5b8a00
-void Func_5b8a70();                    // 0x5b8a70
+void ConvertAllObjectsToDummyObjects();                    // 0x634370
+void CheckPoolsEmpty();                    // 0x567550
+void DeleteCutsceneData();                    // 0x4e0060
+void DeleteAllTempObjects();                    // 0x5b8a00
+void DeleteAllMissionObjects();                    // 0x5b8a70
 
 // line test along a sector list collecting every hit (not just the nearest) into the col point array
 // at 0xc2e588; after a hit the line goes on from the hit point (0.1 further) through the same entity
@@ -2366,8 +2366,9 @@ void Func_57cf00(CPtrNode** list, float x1, float y1, float x2, float y2) {
 
 // everything out of the world: the lod lists, repeat sectors and sectors deleted, the lists
 // checked (messages only), the moving / object lists flushed, the players' data freed
+// name: Android CWorld::ShutDown (CIplStore::Shutdown, lod/repeat lists)
 // 0x57d250
-void Func_57d250() {
+void ShutdownWorld() {
     ShutdownIplStore();
     for (CPtrNode** s = &gLodLists[0].head; (intptr_t)s < (intptr_t)&gLodLists[30 * 30]; s++)
         DeleteList_57c(*s);
@@ -2416,14 +2417,15 @@ void Func_57d250() {
 
 // before a new game: cutscene cleared (when running), several systems reset, every vehicle and
 // ped of the repeat sectors deleted
+// name: Android CWorld::ClearForRestart
 // 0x57d5d0
-void Func_57d5d0() {
+void ClearWorldForRestart() {
     if (gCutsceneState == 2)
-        Func_4e0060();
-    Func_76cc60();
-    Func_5b8a00();
-    Func_5b8a70();
-    Func_634370();
+        DeleteCutsceneData();
+    RemoveAllProjectiles();
+    DeleteAllTempObjects();
+    DeleteAllMissionObjects();
+    ConvertAllObjectsToDummyObjects();
     // the first sector is always below the end, so the loop has no entry test
     CPtrNode** r = RepeatHeads(0);
     do {
@@ -2432,7 +2434,7 @@ void Func_57d5d0() {
         r += 3;
     } while ((intptr_t)r < (intptr_t)&gRepeatSectors[256]);
     CPickups::ReInit();
-    Func_567550();
+    CheckPoolsEmpty();
 }
 
 // every collidable building of the sectors covering the box marked as scanned (new scan code)

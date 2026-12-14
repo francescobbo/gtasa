@@ -1918,7 +1918,7 @@ bool FindSphereDetour(CEntity* entity, CColSphere* sphere, CVector* from,
 // 0x67f3c0
 void CTaskComplexWalkRoundFire::FindDetourPoint(CPed* ped, CVector* out) {
     CColSphere sphere;
-    sphere.Set_41aa80(fireRadius, fireCenter, 0, 0, 0xff);
+    sphere.Set(fireRadius, fireCenter, 0, 0, 0xff);
     CVector clipped;
     FindSphereDetour(ped, &sphere, &start, &destination, &clipped, out);
 }

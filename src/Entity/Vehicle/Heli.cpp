@@ -40,7 +40,7 @@
 #include "MouseState.h"
 extern int gCarCounts[7]; // 0x9e0bd4
 extern int d6c_cb92d4; // 0xcb92d4
-char g_94b360 = 1; // 0x94b360
+char gPoliceHelisAllowed = 1; // 0x94b360 name: Android CHeli::bPoliceHelisAllowed
 
 RwObject* FindRenderableComponentAtomic(RwObject* atomic, void* out); // 0x6ce120 (callback for 0x825a10)
 // 0x6f8bd0
@@ -103,16 +103,17 @@ void CHeli::Render() {
 // 0x6f8e00
 void CHeli::SetupDamageAfterLoad() { m_vehicleFlagBytes[2] &= 0xfe; }
 
+// name: Android CHeli::InitHelis
 // 0x6f8e10
-int Func_6f8e10() {
+int InitHelis() {
     gHeliSearchLights[0].m_vecOrigin.x = 0.0f;
     gHelis[0] = 0;
     gHeliSearchLights[0].m_vecOrigin.y = 0.0f;
     gHelis[1] = 0;
     gHeliSearchLights[0].m_vecOrigin.z = 0.0f;
-    g_cb9044 = 0;
+    gNumberOfSearchLights = 0;
     gHeliSearchLights[0].m_vecTarget.x = 0.0f;
-    g_94b360 = 1;
+    gPoliceHelisAllowed = 1;
     gHeliSearchLights[0].m_vecTarget.y = 0.0f;
     gHeliSearchLights[0].m_vecTarget.z = 0.0f;
     gHeliSearchLights[0].m_fTargetRadius = 0.0f;
@@ -166,7 +167,7 @@ CVector CHeli::Func_6f9080(int slot) {
 }
 
 // 0x6f9120
-void Func_6f9120(char a0) { g_94b360 = a0; }
+void Func_6f9120(char a0) { gPoliceHelisAllowed = a0; }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
@@ -181,7 +182,7 @@ float g_cb904c = g_94b374 * 10.0; // 0xcb904c
 // 0x6f8e90
 void Func_6f8e90(CVector* origin, CVector* target, float radius, float power, uintptr_t coronaIndex, unsigned char param_6, unsigned char drawShadow) {
     // the component order only approximates the original's temporaries (y, z of the origin first); not matched
-    int i = g_cb9044;
+    int i = gNumberOfSearchLights;
     float oy = origin->y;
     float oz = origin->z;
     tHeliLight* l = &gHeliSearchLights[i];
@@ -191,7 +192,7 @@ void Func_6f8e90(CVector* origin, CVector* target, float radius, float power, ui
     l->m_vecOrigin.y = oy;
     l->m_vecOrigin.z = oz;
     l->m_vecTarget.x = target->x;
-    g_cb9044 = i + 1;
+    gNumberOfSearchLights = i + 1;
     l->m_vecTarget.y = ty;
     l->m_vecTarget.z = tz;
     l->m_fTargetRadius = radius;
@@ -336,9 +337,9 @@ void CHeli::ProcessControlInputs(int a0) {
     s = pad->GetAccelerate();
     s7 = pad->GetBrake();
     this->m_fAccelerationBreakStatus = (float)((int)s - (int)s7) / 255.0;
-    if (g_bfc063 == 0 || g_cb92d3 == 0) {
+    if (g_bfc063 == 0 || gEnableMouseFlying == 0) {
         d6c_cb92d4 = 0;
-        s = pad->Func_550590();
+        s = pad->GetSteeringUpDown();
         this->field_990 = (float)(int)s * 0.0078125;
         s = pad->GetSteeringLeftRight();
     } else {
@@ -347,7 +348,7 @@ void CHeli::ProcessControlInputs(int a0) {
         LAB_6f92c5:
             d6c_cb92d4 = 2;
             p = CPad::GetPad(param_2);
-            if (p->field_2c == 0) {
+            if (p->NewState.m_bVehicleMouseLook == 0) {
                 CPad::GetPad(param_2);
                 this->field_994 -= gMouseCur.x * 0.0024999999441206455;
                 CPad::GetPad(param_2);
@@ -362,14 +363,14 @@ void CHeli::ProcessControlInputs(int a0) {
         if (((0.0f < Abs_6f8(this->field_994)) || (0.0f < Abs_6f8(this->field_990))) && d6c_cb92d4 == 2) {
             s = CPad::GetPad(param_2)->GetSteeringLeftRight();
             if (s == 0) {
-                s = CPad::GetPad(param_2)->Func_550590();
+                s = CPad::GetPad(param_2)->GetSteeringUpDown();
                 if (s == 0) goto LAB_6f92c5;
             }
         }
         s = pad->GetSteeringLeftRight();
-        if (s == 0 && (s = pad->Func_550590()) == 0 && d6c_cb92d4 == 2) goto LAB_6f93e2;
+        if (s == 0 && (s = pad->GetSteeringUpDown()) == 0 && d6c_cb92d4 == 2) goto LAB_6f93e2;
         d6c_cb92d4 = 0;
-        s = pad->Func_550590();
+        s = pad->GetSteeringUpDown();
         this->field_990 = (float)(int)s * 0.0078125;
         s = pad->GetSteeringLeftRight();
     }
@@ -413,7 +414,7 @@ LAB_6f93e2:
     self->m_steerAngle = 0.0f;
     this->m_brakePedal = 1.0f;
     self->m_gasPedal = 0.0f;
-    if (pad->field_10e != 0) {
+    if (pad->DisablePlayerControls != 0) {
         ((CPed*)FindPlayerPed(-1))->Func_6290b0();
         len = sqrt(this->m_vecMoveSpeed.x * this->m_vecMoveSpeed.x + this->m_vecMoveSpeed.y * this->m_vecMoveSpeed.y +
                           this->m_vecMoveSpeed.z * this->m_vecMoveSpeed.z);
@@ -727,7 +728,7 @@ void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g
 void StoreShadowToBeRendered(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
                              short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist,
                              unsigned char drawOnWater, float scale, void* realTime, unsigned char drawOnBuildings); // 0x746960
-extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0
+extern void* gShadowTextures[12]; // 0xcdb2f0
 extern float gFlt_943ff0;                // 0x943ff0
 extern int gNumTempVerts;                // 0xced22c
 extern int gNumTempIndices;              // 0xced2a0
@@ -885,7 +886,7 @@ void Func_6fa220(uintptr_t id, CVector origin, CVector target, float targetRadiu
                 float strength = (1.0 - dist * 0.03999999910593033) * power;
                 power = strength * 0.5;
                 unsigned char rg = (unsigned char)(int)(power * 200.0);
-                StoreShadowToBeRendered(2, gShadowTextures_cdb2f0[5], &spot, ax, ay, bx, by, (short)(power * 128.0), rg, rg,
+                StoreShadowToBeRendered(2, gShadowTextures[5], &spot, ax, ay, bx, by, (short)(power * 128.0), rg, rg,
                                         (unsigned char)(int)(power * 255.0), 15.0f, 1, 1.0f, 0, 0);
             }
         }
@@ -1085,7 +1086,7 @@ unsigned char __fastcall Func_6fb260(CHeli* self) {
 // 0x6fb5d0 and 0x6fb920: callees and data. Thiscall callees live in one dummy class (MSVC rejects
 // __thiscall on free functions); the object pointer is passed as `this`.
 extern unsigned char gPlayerIndex;                                                                      // 0xc100bc (player index)
-extern char g_c0fee4;                                                                               // 0xc0fee4
+extern char gUseNewsHeliInAdditionToPolice;                                                                               // 0xc0fee4
 bool PlayerNoRain();                                                                               // 0x7608e0
 bool AddExplosion(CEntity* victim, CEntity* creator, int type, CVector at, int time, unsigned char makeSound, float camShake,
                   char invisible); // 0x769940
@@ -1112,7 +1113,7 @@ void CHeli::BlowUpCar(CEntity* damager, bool noEffect) {
         int r = rand();
         IncrementStat_572cd0(0x7d, (float)(r % 6000 + 4000));
     }
-    if (this->m_modelIndex == 0x1e8) g_c0fee4 = 0;
+    if (this->m_modelIndex == 0x1e8) gUseNewsHeliInAdditionToPolice = 0;
     if (((char)self->m_typeStatus & 0xf8) == 0) {
         self->m_flags &= 0xffffff7e;
         this->m_vecMoveSpeed.z = 0.0f;

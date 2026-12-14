@@ -29,6 +29,7 @@
 #include "Clothes.h"
 #include "PedModelInfo.h"
 #include "AnimBlendHierarchy.h"
+#include "GameLogic.h"
 // This unit inlines the ctor and dtor (0x6119b0, 0x6119d0 are their out-of-line copies, in PedGroupTaskAllocation.cpp): it saw inline definitions.
 inline CEventPlayerCommandToGroupAttack::CEventPlayerCommandToGroupAttack(CPed* target) : CEventPlayerCommandToGroup(0, target) {}
 inline CEventPlayerCommandToGroupAttack::~CEventPlayerCommandToGroupAttack() {}
@@ -41,7 +42,6 @@ class CCamera;
 extern float gTimeScale; // 0xc0fd58
 void RemoveGroup(int i); // 0x617430
 
-int CGameLogic_IsCoopGameGoingOn();                 // 0x444000
 float GetStatModifier(int stat);   // 0x570260 (a stat as float)
 extern float gTimeStep;            // 0xc0fd50 time step
 float g_945b20_626[4][8] = { // 0x945b20 (8 floats, 0x20 bytes per move type; 4 rows: 0x945ba0 holds the 0.0003125f, 0.02f, 27.777779f run that recurs after many units' data)
@@ -94,7 +94,7 @@ CPad* CPed::GetPad() {
 
 // 0x626110
 bool CPed::Func_626110() {
-    if (g_9e2307 || CGameLogic_IsCoopGameGoingOn())
+    if (gGameLogicGameState || CGameLogic::IsCoopGameGoingOn())
         return false;
     if (!IsPedInControl() && m_pedState != 0x32)
         return false;

@@ -58,39 +58,39 @@
 #include "ScriptModelList.h"
 #include "StreamedScripts.h"
 #include "WaitingForBrain.h"    // gWaitingEntities (0xabf020): entity, short brain index
+#include "GameLogic.h"
 // Ownership inferred from monotone .bss order between surrounding globals.
-int g_9e230c; // 0x9e230c restart count
-int g_9e2310[16]; // 0x9e2310
+int gNumAfterDeathStartPoints; // 0x9e230c restart count; name: Android CGameLogic::NumAfterDeathStartPoints
+int gAfterDeathStartPointOrientations[16]; // 0x9e2310 name: Android CGameLogic::AfterDeathStartPointOrientations (same Save/Load order)
 char g_9e2366_562; // 0x9e2366
 extern char gCheatActive[0x5c]; // 0x9e0c58
 
 // Unit 0x443e60-0x44a000 (split from unit_44ac20.cpp; start: low objmap boundary, behaviour agrees): game-logic
 // state (0x4441f0) and more.
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
-extern char g_9e2306;                                      // 0x9e2306
-extern int g_9e230c;                                       // 0x9e230c
+extern char gScriptCoopGameGoingOn;                                      // 0x9e2306
+extern int gNumAfterDeathStartPoints;                                       // 0x9e230c
 
-__declspec(noinline) int CGameLogic_IsCoopGameGoingOn(); // the original calls it (not inlined)
 
 extern int gGameLogicState; // 0x9e2358
 
-extern char g_bffc14;                                                                                // 0xbffc14
+extern char gbLARiots;                                                                                // 0xbffc14
 bool TestSegments2D(float px, float py, float dx, float dy, float qx, float qy, float ex, float ey); // 0x412340
 
 float Func_56f540(unsigned short stat); // 0x56f540
 // game logic per frame (CGameLogic::Update-like; name unproven): two-player distance warnings, player
 // wasted (state 1) / busted (state 2) / too far apart (3) / 4, then the respawn after the fade
-extern char g_bd6f3e;                                                                                 // 0xbd6f3e
+extern char gCutsceneProcessing;                                                                                 // 0xbd6f3e
 extern char gByte;                                                                                    // 0x9146a0 wasted costs money
-extern char gByte_9146a1;                                                                             // 0x9146a1 busted costs money
-extern char g_9146a2;                                                                                 // 0x9146a2
-extern char g_ababfa;                                                                                 // 0xababfa
-extern char g_ababf9;                                                                                 // 0xababf9
+extern char gPenaltyForArrestApplies;                                                                             // 0x9146a1 busted costs money
+extern char gLimitPlayerDistance;                                                                                 // 0x9146a2
+extern char gFadeInAfterNextDeath;                                                                                 // 0xababfa
+extern char gFadeInAfterNextArrest;                                                                                 // 0xababf9
 extern unsigned char gPlayerIndex;                                                                    // 0xc100bc
-extern float g_9e2300;                                                                                // 0x9e2300 restart heading (radians)
-extern CVector g_9e244c;                                                                              // 0x9e244c restart position
-extern char g_9e0c00;                                                                                 // 0x9e0c00
-extern char g_c9bd1f;                                                                                 // 0xc9bd1f
+extern float g2PlayerStartHeading;                                                                                // 0x9e2300 restart heading (radians)
+extern CVector g2PlayerStartLocation;                                                                              // 0x9e244c restart position
+extern char gCountDownToCarsAtStart;                                                                                 // 0x9e0c00
+extern char gCountDownToPedsAtStart;                                                                                 // 0xc9bd1f
 extern CText gText;                                                                                   // 0x949960
 void SetHelpMessage(const char* text, char quick, bool permanent, bool addToBrief);                   // 0x594cb0
 void PrintBig(const char* text, unsigned time, unsigned short style);                                 // 0x6ccc90
@@ -124,7 +124,7 @@ void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e); // 0x48b
 void SuspendCounter();                                                  // 0x57a7e0
 void ResumeCounter();                                                   // 0x57a810
 void LoadSceneCollision(CVector* pos);                                  // 0x40ff50
-void LoadScene_40fd60(float* pos);                                      // 0x40fd60
+void StreamingLoadScene(float* pos);                                      // 0x40fd60
 float FindGroundZFor2DCoord(float x, float y);                          // 0x5829f0
 void SetHelpMessage_595090(const char* s);                              // 0x595090
 void SetStatValue(unsigned short stat, float value);                    // 0x570900
@@ -134,8 +134,8 @@ void Func_585ee0(bool off); // 0x585ee0
 void ClearBlip(unsigned type, int entity); // 0x5a52d0
 CTask* GetWanderTaskByPedType(CPed* ped);  // 0x69ece0
 
-extern int g_9e2604;                                                                              // 0x9e2604
-extern float g_9e25fc;                                                                            // 0x9e25fc
+extern int gGangWarsState;                                                                              // 0x9e2604
+extern float gGangWarsProvocation;                                                                            // 0x9e25fc
 unsigned CalculateTimeTillNextAttack();                                                           // 0x446c80
 int ReleasePedsInAttackWave(char blips, char wander);                                             // 0x448b40 (count of peds released; defined above)
 void MakeEnemyGainInfluenceInZone(int gang, int amount);                                          // 0x448ed0
@@ -161,14 +161,14 @@ void AddToBrief(const char* text, int n1, int n2, int n3, int n4, int n5, int n6
 
 extern unsigned gCarColours[128]; // 0xbc5bc0 (RGBA)
 
-extern float g_9e25fc;             // 0x9e25fc
+extern float gGangWarsProvocation;             // 0x9e25fc
 extern unsigned char gPlayerIndex; // 0xc100bc
 
 bool Func_469de0();    // 0x469de0
-extern float g_9e25fc; // 0x9e25fc
-extern char g_9e2633;  // 0x9e2633
+extern float gGangWarsProvocation; // 0x9e25fc
+extern char gCanTriggerGangWarWhenOnAMission;  // 0x9e2633
 
-extern float g_9e25e8;                      // 0x9e25e8
+extern float gGangWarsTimeTillNextAttack;                      // 0x9e25e8
 unsigned int CalculateTimeTillNextAttack(); // 0x446c80
 void EndGangWar(char);                      // 0x4493d0
 
@@ -179,7 +179,7 @@ void EndGangWar(char);                      // 0x4493d0
 extern unsigned char gClockHours;     // 0xbfd4c7
 extern unsigned char gClockMinutes;   // 0xbfd4c6
 extern unsigned char gClockDayOfWeek; // 0xbfd4c3
-extern int g_9e22a0;                  // 0x9e22a0
+extern int gEntryExitStackPosn;                  // 0x9e22a0
 extern int gPedTypeGroups[30];        // 0x945d98
 extern short gGroupCounts[60];        // 0xc9c018
 
@@ -205,7 +205,7 @@ void WorldAdd(class CEntity* e);                                                
 void Func_5951b0();                                                                                     // 0x5951b0
 void StreamZonePeds(CVector*);                                                                          // 0x40b0e0
 void Func_578940(char);                                                                                 // 0x578940
-void Func_740290();                                                                                     // 0x740290
+void ScriptResetForEffects();                                                                                     // 0x740290
 void Func_5bc2b0(CPed* ped);                                                                            // 0x5bc2b0
 void Func_724300();                                                                                     // 0x724300
 void InitRandomOrder(int);                                                                              // 0x422900
@@ -237,7 +237,7 @@ void Func_73b830(); // 0x73b830
 
 #define B_(a) (*(char*)(a))
 
-extern int gPedTypeCounts_c9bf78[21]; // 0xc9bf78
+extern int gPedTypeCounts[21]; // 0xc9bf78
 // script engine state is a large set of globals; they are addressed by original address here
 // (each is an extern array starting at the given address)
 extern int gMissionLocals[0x400];                              // 0xac02d0
@@ -246,11 +246,11 @@ extern int gMissionOffsets[200];                               // 0xabbe48
 extern tScriptSphere gScriptSpheres[16];                       // 0xb08bc0 (0x18 each)
 extern CEntity* gObjects[20];                                  // 0xabc350 invisible entities
 extern char gHelpFlag;                                         // 0xabb9fa
-extern unsigned g_abf018;                                      // 0xabf018
+extern unsigned gLastMissionPassedTime;                                      // 0xabf018
 extern unsigned short gScriptTextIndex;                        // 0xabc4d8 (declared the same in Font.cpp)
 extern unsigned short gNumUsedObjects;                         // 0xabc4dc
 extern unsigned short gScriptRectIndex;                        // 0xabc4cc
-extern unsigned char g_bffbe0;                                 // 0xbffbe0
+extern unsigned char gMissionPackGame;                                 // 0xbffbe0
 extern char gStatNameBuf[356];                                 // 0xbfe9b0
 extern CStreamedScripts gStreamedScripts;                      // 0xabf4d0
 extern CText gText;                                            // 0x949960 (the GXT text table; CText::Load 0x6cdba0)
@@ -265,8 +265,8 @@ void RemoveTxd(int slot);                                      // 0x7664d0
 void ReadUsedObjects();                                        // 0x48bc30
 void ResolveUsedObjects();                                     // 0x48bc80
 void ReadMissionInfo();                                        // 0x48bcd0
-int Func_46f730();                                             // 0x46f730
-int Func_46f860();                                             // 0x46f860
+int ClearAllSuppressedCarModels();                                             // 0x46f730
+int ClearAllVehicleModelsBlockedByScript();                                             // 0x46f860
 void InitScriptPairs();                                        // 0x476180
 void InitScriptRecords();                                      // 0x479fe0
 void InitScriptEffects();                                      // 0x729e50
@@ -279,7 +279,7 @@ extern CRunningScript* gActiveScripts;                         // 0xb02d98
 extern CRunningScript* gIdleScripts;                           // 0xac02cc
 CRunningScript* StartNewScript_469cb0(char* ip);               // 0x469cb0 (script space address)
 void RequestSpecialModel(int id, const char* name, int flags); // 0x40a1a0
-void LoadAllRequestedModels_40fc00(bool onlyPriority);         // 0x40fc00
+void LoadAllRequestedModels(bool onlyPriority);         // 0x40fc00
 void SetupPlayerPed(int idx);                                  // 0x62aca0
 void DeactivatePlayerPed(int idx);                             // 0x6260a0
 void ReactivatePlayerPed(int idx);                             // 0x6260c0
@@ -327,9 +327,9 @@ void Func_585ee0(bool off);                                    // 0x585ee0
 void ClearSpecificZonesToTriggerGangWar();                     // 0x446f00
 void Func_44bb30(char a0);                                     // 0x44bb30
 void Func_4658a0();                                            // 0x4658a0
-void Func_407fb0(char a0);                                     // 0x407fb0
+void DisableCopBikes(char a0);                                     // 0x407fb0
 void Func_45e7a0();                                            // 0x45e7a0
-void Func_740290();                                            // 0x740290
+void ScriptResetForEffects();                                            // 0x740290
 void Func_578940(char a0);                                     // 0x578940
 void ReleaseWeather();                                         // 0x75cb70
 void SetSpecialCharDeletable(int slot);                        // 0x40c440
@@ -348,40 +348,40 @@ void RemoveScriptCheckpoint(int h);                            // 0x4990c0
 void ReleaseScriptTxd();                                       // 0x46ab90
 int GetPedTypeBit(int a0);                                     // 0x6251d0
 void Func_6253e0(int a, int b);                                // 0x6253e0
-extern char g_9e2631;                                          // 0x9e2631
-extern float g_945cb0;                                         // 0x945cb0
-extern float g_9141a4;                                         // 0x9141a4
-extern int g_945cb4;                                           // 0x945cb4
-extern char g_c9d00c;                                          // 0xc9d00c
-extern char g_9e3a75;                                          // 0x9e3a75
-extern char g_d13785;                                          // 0xd13785
-extern float g_93f200;                                         // 0x93f200
-extern char g_bfc061;                                          // 0xbfc061
-extern int g_abbe14;                                           // 0xabbe14
-extern char g_ce94ea;                                          // 0xce94ea
-extern char g_9e2212;                                          // 0x9e2212
+extern char gGangWarsTrainingMission;                                          // 0x9e2631
+extern float gPedDensityMultiplier;                                         // 0x945cb0
+extern float gCarDensityMultiplier;                                         // 0x9141a4
+extern int gAllRandomPedsThisType;                                           // 0x945cb4
+extern char gDontCreateRandomCops;                                          // 0xc9d00c
+extern char gNoResprays;                                          // 0x9e3a75
+extern char gMilitaryZonesDisabled;                                          // 0xd13785
+extern float gCurDistForCam;                                         // 0x93f200
+extern char gAllowScriptedFixedCameraCollision;                                          // 0xbfc061
+extern int gDrawCrossHair;                                           // 0xabbe14
+extern char gLiftCam;                                          // 0xce94ea
+extern char gEntryExitsDisabled;                                          // 0x9e2212
 extern char gIplLoadingDisabled;                               // 0x95c796
 extern short gFlashItem;                                       // 0xc36300
-extern float g_abbe1c;                                         // 0xabbe1c
-extern float g_abbe18;                                         // 0xabbe18
-extern char g_abbe20;                                          // 0xabbe20
+extern float gCameraHeadingWhenPlayerIsAttached;                                         // 0xabbe1c
+extern float gCameraHeadingStepWhenPlayerIsAttached;                                         // 0xabbe18
+extern char gDisplayHud;                                          // 0xabbe20
 extern char gChainUp;                                          // 0xabb9ff
 extern char gChainDown;                                        // 0xabb9fe
 extern char gMissionActive;                                    // 0xabbe2a
-extern char g_abbe2b;                                          // 0xabbe2b
-extern int gMainScriptSize_abbe40;                             // 0xabbe40
-extern int gLargestMission_abbe3c;                             // 0xabbe3c
-extern short gNumMissions_abbe38;                              // 0xabbe38
+extern char gUsingAMultiScriptFile;                                          // 0xabbe2b
+extern int gMainScriptSize;                             // 0xabbe40
+extern int gLargestMissionScriptSize;                             // 0xabbe3c
+extern short gNumberOfMissionScripts;                              // 0xabbe38
 extern short gNumExclusive;                                    // 0xabbe34
-extern int gLargestExclusive_abbe30;                           // 0xabbe30
-extern char g_abbe27;                                          // 0xabbe27
-extern char g_940296;                                          // 0x940296
+extern int gLargestNumberOfMissionScriptLocalVariables;                           // 0xabbe30
+extern char gDisplayNonMiniGameHelpMessages;                                          // 0xabbe27
+extern char gShowUpdateStats;                                          // 0x940296
 extern float gHearingRangeOverride;                            // 0x9158a4
-extern char g_cb92e8;                                          // 0xcb92e8
-extern float g_9409e8;                                         // 0x9409e8
+extern char gForceVehicleLightsOff;                                          // 0xcb92e8
+extern float gHelpBoxWidth;                                         // 0x9409e8
 extern char gFlag;                                             // 0xabbe28
 extern unsigned char gPlayerIndex;                             // 0xc100bc
-extern float gTimeStep_c0fd4c;                                 // 0xc0fd4c
+extern float gTimeStepNonClipped;                                 // 0xc0fd4c
 void DrawScriptSpheres();                                      // 0x486570
 void ProcessAllSearchLights();                                 // 0x4994b0
 void ProcessWaitingForScriptBrain();                           // 0x472670
@@ -397,17 +397,17 @@ void Func_44d000();
 void Func_44d3c0();
 bool Func_469de0();
 extern CWeapon gSavedWeapons[13];
-extern int g_9e22a0;
-unsigned char g_9e2307; // 0x9e2307
-int g_9e2360;           // 0x9e2360
-unsigned int g_9e2368;  // 0x9e2368
-unsigned int g_9e236c;  // 0x9e236c
+extern int gEntryExitStackPosn;
+unsigned char gGameLogicGameState; // 0x9e2307 name: Android CGameLogic::GameState (InitAtStartOfGame order)
+int gTimeOfLastEvent;           // 0x9e2360 name: Android CGameLogic::TimeOfLastEvent
+unsigned int gPrintFocusHelpTimer;  // 0x9e2368 name: Android CGameLogic::nPrintFocusHelpTimer
+unsigned int gPrintFocusHelpCounter;  // 0x9e236c name: Android CGameLogic::nPrintFocusHelpCounter
 int gGameLogicState;    // 0x9e2358
-char g_9e2364;          // 0x9e2364
+char gActivePlayers;          // 0x9e2364 name: Android CGameLogic::ActivePlayers
 
-CEntity* gSkipVehicle_9e2350_4442;                                                                                                                                                                                                                                     // 0x9e2350 (0: any)
-float gArea1_914730[10][3] = {3000.0f, 535.0f, 0.0f, 1759.0f, 576.0f, 0.0f, 989.0f, 693.0f, 0.0f, -128.0f, 490.0f, 0.0f, -845.0f, 707.0f, 0.0f, -1477.0f, 1677.0f, 0.0f, -2154.0f, 2497.0f, 0.0f, -2971.0f, 2180.0f, 0.0f, -3000.0f, 3000.0f, 0.0f, 3000.0f, 3000.0f}; // 0x914730
-float gArea2_9146c0[9][3] = {28.0f, -3000.0f, 0.0f, -30.0f, -1280.0f, 0.0f, -148.0f, -911.0f, 0.0f, -487.0f, -372.0f, 0.0f, -1028.0f, -424.0f, 0.0f, -1145.0f, 479.0f, 0.0f, -1461.0f, 1488.0f, 0.0f, -3000.0f, 1668.0f, 0.0f, -3000.0f, -3000.0f};                    // 0x9146c0
+CEntity* gSkipVehicle;                                                                                                                                                                                                                                     // 0x9e2350 (0: any) name: Android CGameLogic::SkipVehicle
+float gAreaLasVegas[10][3] = {3000.0f, 535.0f, 0.0f, 1759.0f, 576.0f, 0.0f, 989.0f, 693.0f, 0.0f, -128.0f, 490.0f, 0.0f, -845.0f, 707.0f, 0.0f, -1477.0f, 1677.0f, 0.0f, -2154.0f, 2497.0f, 0.0f, -2971.0f, 2180.0f, 0.0f, -3000.0f, 3000.0f, 0.0f, 3000.0f, 3000.0f}; // 0x914730 name: Android gamelogic.cpp static AreaLasVegas[10]
+float gAreaSanFran[9][3] = {28.0f, -3000.0f, 0.0f, -30.0f, -1280.0f, 0.0f, -148.0f, -911.0f, 0.0f, -487.0f, -372.0f, 0.0f, -1028.0f, -424.0f, 0.0f, -1145.0f, 479.0f, 0.0f, -1461.0f, 1488.0f, 0.0f, -3000.0f, 1668.0f, 0.0f, -3000.0f, -3000.0f};                    // 0x9146c0 name: Android gamelogic.cpp static AreaSanFran[9]
 
 static __forceinline void ConsiderTrainRestriction_444(double x, double y, const CVector& position, const CVector& velocity,
                                                        char bothDirections, CVector* out, float& closest) {
@@ -430,7 +430,7 @@ static __forceinline float HeadingInline_445(CPlaceable* p) {
     return p->m_placement.heading;
 }
 
-char g_9146a2 = 1;                   // 0x9146a2
+char gLimitPlayerDistance = 1;                   // 0x9146a2 name: Android CGameLogic::bLimitPlayerDistance
 float gLastTwoPlayerDistance;        // 0x9e25c4 last two-player distance
 float gTwoPlayerMaxDistance = 20.0f; // 0x9146a4 two-player max distance (20)
 
@@ -486,8 +486,8 @@ static __forceinline void RestartPlayer_445(int kind, CVector& t, CVector& pos, 
     else
         Func_465390(pos, &rp, &heading);
     if (gPlayerInfos[0].m_ped && gPlayerInfos[1].m_ped) {
-        heading = g_9e2300 * 180.0 / PI;
-        rp = g_9e244c;
+        heading = g2PlayerStartHeading * 180.0 / PI;
+        rp = g2PlayerStartLocation;
         RestorePedsWeapons(FindPlayerPed(0));
     }
     Remove2ndPlayerIfPresent();
@@ -501,11 +501,11 @@ static __forceinline void RestartPlayer_445(int kind, CVector& t, CVector& pos, 
     SortOutStreamingAndMemory(p, ((CPlaceable*)ped)->GetHeading());
     gCamera.m_fCamShakeForce = 0.0f;
     gCamera.SetMotionBlur(0, 0, 0, 0, 0);
-    CPad::GetPad(0)->Func_550510(0);
+    CPad::GetPad(0)->StopShaking(0);
     Func_568dc0();
-    g_9e0c00 = 10;
-    g_c9bd1f = 10;
-    (*(short*)&CPad::GetPad(gPlayerIndex)->field_10e) = 0;
+    gCountDownToCarsAtStart = 10;
+    gCountDownToPedsAtStart = 10;
+    (*(short*)&CPad::GetPad(gPlayerIndex)->DisablePlayerControls) = 0;
 }
 
 // wasted / busted cost: money (+0xb8) down by fine, not below 0 (skipped once when +0x151/+0x152 is set)
@@ -534,18 +534,18 @@ static __forceinline CVector Neg_445(const CVector& a) {
     r.z = -a.z;
     return r;
 }
-char g_9e2306; // 0x9e2306
+char gScriptCoopGameGoingOn; // 0x9e2306 name: Android CGameLogic::bScriptCoopGameGoingOn
 
 // 0x443e60
 void InitAtStartOfGame() {
-    g_9e2364 = 1;
+    gActivePlayers = 1;
     gGameLogicState = 0;
-    g_9e230c = 0;
-    g_9e2307 = 0;
-    g_9e2360 = 0;
-    g_9e2368 = 0;
-    g_9e236c = 0;
-    g_9e2306 = 0;
+    gNumAfterDeathStartPoints = 0;
+    gGameLogicGameState = 0;
+    gTimeOfLastEvent = 0;
+    gPrintFocusHelpTimer = 0;
+    gPrintFocusHelpCounter = 0;
+    gScriptCoopGameGoingOn = 0;
 }
 
 // 0x443e90
@@ -554,8 +554,8 @@ void Func_443e90() {
 
     iVar1 = gTimeMs;
     gPlayerInfos[gPlayerIndex].m_nPlayerState = 1;
-    g_9e2307 = 1;
-    g_9e2360 = iVar1 + -0xbb9;
+    gGameLogicGameState = 1;
+    gTimeOfLastEvent = iVar1 + -0xbb9;
     gCamera.RestoreWithJumpCut('\0', '\0', '\0');
     gCamera.Fade(4.0f, 0);
     return;
@@ -593,7 +593,7 @@ void Func_443ef0(int param_1, float param_2, float param_3, float param_4) {
     return;
 }
 // 0x444000
-int CGameLogic_IsCoopGameGoingOn() {
+int CGameLogic::IsCoopGameGoingOn() {
     if (gPlayerInfos[0].m_ped && gPlayerInfos[1].m_ped) {
         return 1;
     }
@@ -603,7 +603,7 @@ int CGameLogic_IsCoopGameGoingOn() {
 // 0x444030
 void Remove2ndPlayerIfPresent() {
     if (gPlayerInfos[1].m_ped != 0) {
-        gPlayerInfos[1].m_ped->GetPad()->Func_550510(1); // one expression: the 1 is pushed before the first call
+        gPlayerInfos[1].m_ped->GetPad()->StopShaking(1); // one expression: the 1 is pushed before the first call
         WorldRemove((CEntity*)gPlayerInfos[1].m_ped);
         if (gPlayerInfos[1].m_ped != 0) {
             delete gPlayerInfos[1].m_ped;
@@ -626,7 +626,7 @@ void SortOutStreamingAndMemory(CVector* pos, float heading) {
     Func_54c670(1);
     LoadSceneCollision(pos);
     Func_56be00(pos, heading, 0x20);
-    LoadScene_40fd60(&pos->x);
+    StreamingLoadScene(&pos->x);
     StreamingEnableTimer();
 }
 
@@ -665,7 +665,7 @@ void ResetGameLogicState(char keep) {
         gCamera.Fade(0.5f, 1);
     }
     gGameLogicState = 0;
-    CPad::GetPad(0)->field_10e &= 0xfeff;
+    CPad::GetPad(0)->DisablePlayerControls &= 0xfeff;
 }
 // the "skip" prompt may show: outside, in game-logic state 1 or 4, in a car / bike / boat-like vehicle
 // (kinds 9, 0, 1, 2, 10; the given one if set), or in state 4 with the player's intelligence 0x61d410 task
@@ -678,7 +678,7 @@ bool SkipCanBeActivated() {
         return false;
     // the original looks the vehicle up again for each kind test (no cached local)
     if (FindPlayerVehicle(-1, false) && (FindPlayerVehicle(-1, false)->m_nVehicleSubType == 9 || FindPlayerVehicle(-1, false)->m_nVehicleSubType == 0 || FindPlayerVehicle(-1, false)->m_nVehicleSubType == 1 || FindPlayerVehicle(-1, false)->m_nVehicleSubType == 2 || FindPlayerVehicle(-1, false)->m_nVehicleSubType == 10)) {
-        if (!gSkipVehicle_9e2350_4442 || gSkipVehicle_9e2350_4442 == FindPlayerVehicle(-1, false))
+        if (!gSkipVehicle || gSkipVehicle == FindPlayerVehicle(-1, false))
             return true;
     }
     if (gGameLogicState == 4 && ((CPedIntelligence*)(*(char**)&FindPlayerPed(-1)->m_intelligence))->GetTaskSwim())
@@ -729,7 +729,7 @@ void CheckRestrictedAreas(char force) {
         return;
     if (Func_56f540(0xb5) < 1.0f) {
         CVector* p = FindPlayerCoors_560ce0(&t, -1);
-        if (IsPointWithinLineArea(&gArea1_914730[0][0], 10, p->x, p->y, p->z)) {
+        if (IsPointWithinLineArea(&gAreaLasVegas[0][0], 10, p->x, p->y, p->z)) {
             ((CPed*)FindPlayerPed(-1))->SetWantedLevel(4);
             if (force)
                 FindPlayerWanted(-1)->m_LastTimeWantedLevelChanged = 0;
@@ -737,7 +737,7 @@ void CheckRestrictedAreas(char force) {
     }
     if (Func_56f540(0xb5) <= 0.0f) {
         CVector* p = FindPlayerCoors_560ce0(&t, -1);
-        if (IsPointWithinLineArea(&gArea2_9146c0[0][0], 9, p->x, p->y, p->z)) {
+        if (IsPointWithinLineArea(&gAreaSanFran[0][0], 9, p->x, p->y, p->z)) {
             ((CPed*)FindPlayerPed(-1))->SetWantedLevel(4);
             if (force)
                 FindPlayerWanted(-1)->m_LastTimeWantedLevelChanged = 0;
@@ -799,7 +799,7 @@ bool IsPlayerInSpecialArea() {
         return false;
     if (gCheatActive[69])
         return true;
-    if (!g_bffc14)
+    if (!gbLARiots)
         return false;
     CVector p;
     FindPlayerCoors_560ce0(&p, -1);
@@ -862,7 +862,7 @@ CWeapon::CWeapon() {
 }
 // 0x444bb0
 bool Func_444bb0(CPed* ped, CVector dir, float f) {
-    if (!gPlayerInfos[0].m_ped || !gPlayerInfos[1].m_ped || !g_9146a2)
+    if (!gPlayerInfos[0].m_ped || !gPlayerInfos[1].m_ped || !gLimitPlayerDistance)
         return true;
     if ((unsigned)g_9146a8 < 2) {
         if ((CPlayerPed*)ped == gPlayerInfos[g_9146a8].m_ped)
@@ -911,7 +911,7 @@ void RestorePlayerStuffDuringResurrection(CPlayerPed* ped, float x, float y, flo
         gCamera.Fade(0.5f, 1);
     }
     gGameLogicState = 0;
-    CPad::GetPad(0)->field_10e &= 0xfeff;
+    CPad::GetPad(0)->DisablePlayerControls &= 0xfeff;
     if (ped->m_fHealth <= 0.0f) {
         Func_573df0();
     }
@@ -931,7 +931,7 @@ void RestorePlayerStuffDuringResurrection(CPlayerPed* ped, float x, float y, flo
     ped->ResetSprintEnergy();
     CFire* fire = ped->m_pFire;
     if (fire != 0) {
-        fire->field_0 &= 0xfd;
+        fire->m_flags &= 0xfd;
         fire->Func_549220();
         ped->m_pFire = 0;
     }
@@ -978,9 +978,9 @@ void RestorePlayerStuffDuringResurrection(CPlayerPed* ped, float x, float y, flo
     ped->ResetTurnSpeed();
     ped->m_areaCode = 0;
     ped->m_pEnex = 0;
-    g_9e22a0 = 0;
+    gEntryExitStackPosn = 0;
     gCurrArea = 0;
-    g_c9d00e_d = 0;
+    gInPoliceStation = 0;
     DeleteRwObjectsNotInArea(0);
     gCamera.SetCameraDirectlyBehindForFollowPed();
     gCamera.Func_518230();
@@ -994,14 +994,14 @@ void RestorePlayerStuffDuringResurrection(CPlayerPed* ped, float x, float y, flo
     StreamZonePeds(&pos);
     g_cdb201_d = 0;
     Func_578940(0);
-    Func_740290();
+    ScriptResetForEffects();
     if (ped->m_playerData->m_pPedClothesDesc->field_0[9] == 0) {
         Func_5bc2b0(ped);
     } else {
         ped->m_playerData->m_pPedClothesDesc->Func_5bbec0(0, 0, 0x11); // this = the player data's clothes (+0x4)
         Func_5bc1d0(ped, 0);
     }
-    CAudioZones::Update(1, x, y, z);
+    CAudioZones::Update(1, CVector(x, y, z));
     AudioEngine.StopPoliceScanner(1); // the original passes ecx = 0x93c998 (AudioEngine), not gCamera
     Func_724300();
     gCamera.m_fDistToWavyWater = 99999.9f;
@@ -1014,14 +1014,14 @@ void SetUpSkip(CVector pos, float heading, unsigned char flag, CVehiclePoolSlot*
         gCamera.Fade(0.5f, 1);
     }
     gGameLogicState = 0;
-    CPad::GetPad(0)->field_10e &= 0xfeff;
+    CPad::GetPad(0)->DisablePlayerControls &= 0xfeff;
     gSkipHeading_9e235c = heading;
     gGameLogicState = flag ? 4 : 1;
     gSkipPos_9e2374 = pos;
     gSkipTimer_9e2354 = gTimeMs;
-    gSkipVehicle_9e2350_4442 = (CEntity*)veh;
+    gSkipVehicle = (CEntity*)veh;
     if (veh != 0) {
-        ((CEntity*)veh)->RegisterReference(&gSkipVehicle_9e2350_4442);
+        ((CEntity*)veh)->RegisterReference(&gSkipVehicle);
     }
     g_9e2305_445 = arg7;
 }
@@ -1049,13 +1049,13 @@ sw:
             if (!SkipCanBeActivated())
                 return;
             CPad* pad = CPad::GetPad(0);
-            if (!pad->field_16 || pad->field_46)
+            if (!pad->NewState.DPadRight || pad->OldState.DPadRight)
                 return;
             CPlayerPed* ped = FindPlayerPed(-1);
             if (ped->m_intelligence->GetTaskManager()->FindActiveTaskByType(0x2c0))
                 return;
             gGameLogicState = 2;
-            CPad::GetPad(0)->field_10e |= 0x100;
+            CPad::GetPad(0)->DisablePlayerControls |= 0x100;
             gCamera.RestoreWithJumpCut(0, 0, 0);
             gCamera.Fade(2.5f, 0);
             gSkipTimer_9e2354 = gTimeMs + 3000;
@@ -1067,7 +1067,7 @@ sw:
                 return;
             SuspendCounter();
             LoadSceneCollision(&gSkipPos_9e2374);
-            LoadScene_40fd60(&gSkipPos_9e2374.x);
+            StreamingLoadScene(&gSkipPos_9e2374.x);
             CVector t;
             CVector* p = FindPlayerCoors_560ce0(&t, -1);
             float dx = gSkipPos_9e2374.x - p->x, dy = gSkipPos_9e2374.y - p->y;
@@ -1101,7 +1101,7 @@ sw:
             CGameLogic_PassTime((int)(d / 20.0 + 23.0));
             if (g_9e2305_445) {
                 gGameLogicState = 5;
-                CPad::GetPad(0)->field_10e &= 0xfeff;
+                CPad::GetPad(0)->DisablePlayerControls &= 0xfeff;
                 return;
             }
             gCamera.RestoreWithJumpCut(0, 0, 0);
@@ -1112,7 +1112,7 @@ sw:
         case 3:
             if (gTimeMs > gSkipTimer_9e2354) {
                 gGameLogicState = 0;
-                CPad::GetPad(0)->field_10e &= 0xfeff;
+                CPad::GetPad(0)->DisablePlayerControls &= 0xfeff;
             }
             return;
     }
@@ -1185,14 +1185,14 @@ void ResetStuffUponResurrection() {
     SortOutStreamingAndMemory(p2, h);
     gCamera.m_fCamShakeForce = 0.0f;
     gCamera.SetMotionBlur(0, 0, 0, 0, 0);
-    CPad::GetPad(0)->Func_550510(0);
+    CPad::GetPad(0)->StopShaking(0);
     Func_568dc0();
-    g_9e0c00 = 10;
-    g_c9bd1f = 10;
-    CPad::GetPad(gPlayerIndex)->field_10e = 0;
+    gCountDownToCarsAtStart = 10;
+    gCountDownToPedsAtStart = 10;
+    CPad::GetPad(gPlayerIndex)->DisablePlayerControls = 0;
     ped2->RemoveAllWeapons();
-    g_9e2307 = 0;
-    g_9e2360 = 0;
+    gGameLogicGameState = 0;
+    gTimeOfLastEvent = 0;
 }
 
 // 0x445920
@@ -1202,7 +1202,7 @@ void UpdateGameLogic() {
     Func_572640(0);
     Func_572980();
     CheckRestrictedAreas(0);
-    if (g_bd6f3e)
+    if (gCutsceneProcessing)
         return;
     // sic: a bool local (an inlined helper in the original) keeps `||` layout: skip block first
     bool noPair = !gPlayerInfos[0].m_ped || !gPlayerInfos[1].m_ped;
@@ -1214,27 +1214,27 @@ void UpdateGameLogic() {
         CVector df = Sub_445(*b, *a);
         float d = sqrt(df.x * df.x + df.y * df.y);
         if (d > 100.0) {
-            if (g_9e2307 != 3) {
-                g_9e2307 = 3;
-                g_9e2360 = gTimeMs;
+            if (gGameLogicGameState != 3) {
+                gGameLogicGameState = 3;
+                gTimeOfLastEvent = gTimeMs;
             }
         } else if (85.0f < d && gLastTwoPlayerDistance <= 85.0f)
             SetHelpMessage(gText.Get("WRN_2P"), 0, 0, 0);
-        else if (gTwoPlayerMaxDistance < d && g_9e236c < 5) {
+        else if (gTwoPlayerMaxDistance < d && gPrintFocusHelpCounter < 5) {
             if (gLastTwoPlayerDistance <= gTwoPlayerMaxDistance) {
-                if (gTimeMs > g_9e2368) {
+                if (gTimeMs > gPrintFocusHelpTimer) {
                     SetHelpMessage(gText.Get("WRN1_2P"), 0, 0, 0);
-                    g_9e2368 = gTimeMs + 15000;
-                    g_9e236c += 1;
+                    gPrintFocusHelpTimer = gTimeMs + 15000;
+                    gPrintFocusHelpCounter += 1;
                 }
-            } else if (gTimeMs > g_9e2368) {
+            } else if (gTimeMs > gPrintFocusHelpTimer) {
                 SetHelpMessage(gText.Get("WRN2_2P"), 0, 0, 0);
-                g_9e2368 = gTimeMs + 60000;
-                g_9e236c += 1;
+                gPrintFocusHelpTimer = gTimeMs + 60000;
+                gPrintFocusHelpCounter += 1;
             }
         }
-        if (g_9146a8 != 2 && g_9e2368 > 0)
-            g_9e2368 = gTimeMs + 30000;
+        if (g_9146a8 != 2 && gPrintFocusHelpTimer > 0)
+            gPrintFocusHelpTimer = gTimeMs + 30000;
         gLastTwoPlayerDistance = d;
     }
     for (int i = 0; i < 2; i++) {
@@ -1248,8 +1248,8 @@ void UpdateGameLogic() {
         if (st == 0x37 || (st == 0x36 && (ped->m_nFourthPedFlags & 0x20))) {
             ped->ClearAdrenaline();
             pi->KillPlayer();
-            g_9e2307 = 1;
-            g_9e2360 = gTimeMs;
+            gGameLogicGameState = 1;
+            gTimeOfLastEvent = gTimeMs;
         }
         ped = pi->m_ped;
         st = ped->m_pedState;
@@ -1257,9 +1257,9 @@ void UpdateGameLogic() {
             ped->ClearAdrenaline();
             pi->ArrestPlayer();
             ((CPed*)pi->m_ped)->Say(0xf, 0x8fc, 1.0f, 1, 1, 1);
-            g_9e2307 = 2;
-            g_9e2360 = gTimeMs;
-            if (i == 1 && !g_c35de8[2][0]) {
+            gGameLogicGameState = 2;
+            gTimeOfLastEvent = gTimeMs;
+            if (i == 1 && !gBigMessage[2][0]) {
                 const char* busted = gText.Get("BUSTED");
                 PrintBig(busted, 5000, 2);
             }
@@ -1267,14 +1267,14 @@ void UpdateGameLogic() {
     }
     CPlayerInfo* pi = &gPlayerInfos[0];
     CVector t1, t2, t3;
-    switch (g_9e2307) {
+    switch (gGameLogicGameState) {
         unsigned el1;
         case 1:
             Func_775fc0_445();
-            el1 = gTimeMs - g_9e2360;
+            el1 = gTimeMs - gTimeOfLastEvent;
             if (el1 <= 3000)
                 break;
-            if (gPrevTimeInMs - g_9e2360 <= 3000) {
+            if (gPrevTimeInMs - gTimeOfLastEvent <= 3000) {
                 gCamera.RestoreWithJumpCut(0, 0, 0);
                 gCamera.Fade(2.0f, 0);
             }
@@ -1287,10 +1287,10 @@ void UpdateGameLogic() {
                     TakeMoney_445(100);
             }
             pi->m_nPlayerState = 0;
-            g_9e2307 = 0;
+            gGameLogicGameState = 0;
             RestartPlayer_445(1, t1, pos, rp, heading);
-            if (!g_ababfa)
-                g_ababfa = 1;
+            if (!gFadeInAfterNextDeath)
+                gFadeInAfterNextDeath = 1;
             else {
                 gCamera.RestoreWithJumpCut(0, 0, 0);
                 gCamera.Fade(3.0f, 1);
@@ -1298,8 +1298,8 @@ void UpdateGameLogic() {
             break;
         case 2: {
             Func_775fc0_445();
-            unsigned el = gTimeMs - g_9e2360;
-            if (el > 3000 && gPrevTimeInMs - g_9e2360 <= 3000) {
+            unsigned el = gTimeMs - gTimeOfLastEvent;
+            if (el > 3000 && gPrevTimeInMs - gTimeOfLastEvent <= 3000) {
                 gCamera.RestoreWithJumpCut(0, 0, 0);
                 gCamera.Fade(2.0f, 0);
             }
@@ -1313,7 +1313,7 @@ void UpdateGameLogic() {
             if (el < 4000 || gCamera.m_bFading)
                 break;
             pi->m_nPlayerState = 0;
-            g_9e2307 = 0;
+            gGameLogicGameState = 0;
             if (!gPlayerInfos[0].m_ped || !gPlayerInfos[1].m_ped) {
                 int fine;
                 switch (pi->m_PlayerData.m_pWanted->m_WantedLevel) {
@@ -1324,7 +1324,7 @@ void UpdateGameLogic() {
                     case 6: fine = 1500; break;
                     default: fine = 100; break;
                 }
-                if (gByte_9146a1) {
+                if (gPenaltyForArrestApplies) {
                     if (pi->m_bGetOutOfJailFree)
                         pi->m_bGetOutOfJailFree = 0;
                     else
@@ -1332,8 +1332,8 @@ void UpdateGameLogic() {
                 }
             }
             RestartPlayer_445(2, t2, pos, rp, heading);
-            if (!g_ababf9)
-                g_ababf9 = 1;
+            if (!gFadeInAfterNextArrest)
+                gFadeInAfterNextArrest = 1;
             else {
                 gCamera.RestoreWithJumpCut(0, 0, 0);
                 gCamera.Fade(3.0f, 1);
@@ -1342,22 +1342,22 @@ void UpdateGameLogic() {
         }
         case 3:
         case 4:
-            if (gTimeMs - g_9e2360 <= 3000)
+            if (gTimeMs - gTimeOfLastEvent <= 3000)
                 break;
-            if (gPrevTimeInMs - g_9e2360 <= 3000) {
+            if (gPrevTimeInMs - gTimeOfLastEvent <= 3000) {
                 gCamera.RestoreWithJumpCut(0, 0, 0);
                 gCamera.Fade(2.0f, 0);
             }
             if (gCamera.m_bFading)
                 break;
             pi->m_nPlayerState = 0;
-            g_9e2307 = 0;
+            gGameLogicGameState = 0;
             RestartPlayer_445(3, t3, pos, rp, heading);
             gCamera.RestoreWithJumpCut(0, 0, 0);
             gCamera.Fade(3.0f, 1);
             break;
     }
-    if (g_9146a2 && gPlayerInfos[0].m_ped && gPlayerInfos[1].m_ped) {
+    if (gLimitPlayerDistance && gPlayerInfos[0].m_ped && gPlayerInfos[1].m_ped) {
         float d = sqrt((PosOf_445((CPed*)gPlayerInfos[0].m_ped)->y - PosOfD_445(gPlayerInfos[1].m_ped)->y) * (PosOf_445((CPed*)gPlayerInfos[0].m_ped)->y - PosOfD_445(gPlayerInfos[1].m_ped)->y) +
                               (PosOf_445((CPed*)gPlayerInfos[0].m_ped)->x - PosOfD_445(gPlayerInfos[1].m_ped)->x) * (PosOf_445((CPed*)gPlayerInfos[0].m_ped)->x - PosOfD_445(gPlayerInfos[1].m_ped)->x));
         if (d > gTwoPlayerMaxDistance) {

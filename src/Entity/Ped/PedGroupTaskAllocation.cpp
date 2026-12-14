@@ -645,8 +645,8 @@ void CPedGroupDefaultTaskAllocatorSitInLeaderCar::AllocateDefaultTasks(CPedGroup
 
 // 0x6129f0
 CPedGroupIntelligence::CPedGroupIntelligence() throw() {
-    field_298 = -1;
-    field_29c = -1;
+    m_iDecisionMaker = -1;
+    m_iSequenceTaskID = -1;
     for (int i = 0; i < 8; i++) {
         pairs_c[i].ped = 0;
         pairs_c[i].task = 0;
@@ -663,7 +663,7 @@ CPedGroupIntelligence::CPedGroupIntelligence() throw() {
 }
 
 // 0x612d90
-void CPedGroupIntelligence::Func_612d90(int a0) { field_298 = a0; }
+void CPedGroupIntelligence::Func_612d90(int a0) { m_iDecisionMaker = a0; }
 
 // 0x612da0
 void CPedGroupIntelligence::Flush() {
@@ -673,26 +673,26 @@ void CPedGroupIntelligence::Flush() {
         pairs_1ec[i].Flush();
         pairs_14c[i].Flush();
     }
-    if (field_8 == m_CurrentEvent) {
-        if (field_8)
-            delete field_8;
+    if (m_pHighestPriorityEvent == m_CurrentEvent) {
+        if (m_pHighestPriorityEvent)
+            delete m_pHighestPriorityEvent;
         m_CurrentEvent = 0;
     } else {
         if (m_CurrentEvent)
             delete m_CurrentEvent;
         m_CurrentEvent = 0;
-        if (field_8)
-            delete field_8;
+        if (m_pHighestPriorityEvent)
+            delete m_pHighestPriorityEvent;
     }
-    field_8 = 0;
+    m_pHighestPriorityEvent = 0;
     if (m_PrimaryTaskAllocator)
         delete m_PrimaryTaskAllocator;
     m_PrimaryTaskAllocator = 0;
     if (m_EventResponseTaskAllocator)
         delete m_EventResponseTaskAllocator;
     m_EventResponseTaskAllocator = 0;
-    field_298 = -1;
-    field_29c = -1;
+    m_iDecisionMaker = -1;
+    m_iSequenceTaskID = -1;
 }
 
 // a group event (type 0x2f) for this group, kept (as a clone) when it beats the current one
@@ -714,15 +714,15 @@ bool CPedGroupIntelligence::AddEvent(CEvent* e) {
         if (!((CEventEditableResponse*)in)->WillRespond())
             return false;
     }
-    if (!field_8) {
-        field_8 = e->Clone();
+    if (!m_pHighestPriorityEvent) {
+        m_pHighestPriorityEvent = e->Clone();
         return true;
     }
-    if (!((CEventGroupEvent*)e)->BaseEventTakesPriorityOverBaseEvent(field_8))
+    if (!((CEventGroupEvent*)e)->BaseEventTakesPriorityOverBaseEvent(m_pHighestPriorityEvent))
         return false;
-    if (field_8)
-        delete field_8;
-    field_8 = e->Clone();
+    if (m_pHighestPriorityEvent)
+        delete m_pHighestPriorityEvent;
+    m_pHighestPriorityEvent = e->Clone();
     return true;
 }
 

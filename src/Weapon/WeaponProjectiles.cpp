@@ -1,7 +1,7 @@
 #include "AEExplosionAudioEntity.h"
 // Boundary: one original object, proven by the dynamic initialisers: the thunks 0x89cf50, 0x89cf70, 0x89cf90,
 // 0x89cfa0, 0x89cfc0, 0x89cfe0, 0x89d000 and 0x89e0f0 / 0x89e110 define g_d14250, g_d143d0, gExplosionAudio_76a,
-// g_d14c18, g_d150f0, g_d1622c and gColModel_d16230 in one sequence. Named by its largest part (projectiles,
+// g_d14c18, g_d150f0, g_d1622c and gPelletTestCol in one sequence. Named by its largest part (projectiles,
 // bullets and explosions); CWeapon, CWeaponInfo and CVehicle functions are in the same object.
 #include "tasks/TaskSimpleClasses.h"
 #include "LoadMonitor.h"
@@ -78,14 +78,15 @@
 #include "Projectile.h"
 #include "ScriptEffects.h"
 #include "AnimBlendAggregate.h"
+#include "GameLogic.h"
 // Ownership inferred from monotone .bss order between surrounding globals.
-char g_d16229; // 0xd16229
-extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0
+char gTakePhoto; // 0xd16229 name: Android CWeapon::ms_bTakePhoto (InitialiseWeapons, TakePhotograph, PostEffects)
+extern void* gShadowTextures[12]; // 0xcdb2f0
 CBulletInfo gBulletInfos_d14260[8]; // 0xd14260
 CExplosion g_d143d8[16]; // 0xd143d8
-CProjectileInfo gFxRecords_d14c20[32]; // 0xd14c20
+CProjectileInfo gProjectileInfo[32]; // 0xd14c20 name: Android gaProjectileInfo
 CShotInfo g_d150f8[100]; // 0xd150f8
-CObject* gFxState_d14b98[32]; // 0xd14b98
+CObject* gProjectiles[32]; // 0xd14b98 name: Android CProjectileInfo::ms_apProjectile
 float gShotRandTab_d150a0[20]; // 0xd150a0
 
 // clears an owner reference (ped, type 3) once that ped is no longer alive
@@ -96,11 +97,13 @@ static inline void ForgetDeadOwner_76(CEntity*& owner) {
 // Unit 0x768cb0-0x775da0 (split from Entity/Vehicle/VehicleRender.cpp; start: medium objmap boundary): fx records, CWeapon
 // and more; likely several objects.
 // 8 records of 0x2c at 0xd14260: type +0 = 0x16, +4 / +8 / +0xc cleared (placeholder)
+// name: Android CWeapon::ShutdownWeapons order: CBulletInfo::Shutdown
 // 0x768d70
-void Func_768d70() {}
+void ShutdownBulletInfos() {}
 
+// name: Android CWeapon::ShutdownWeapons order: CExplosion::Shutdown
 // 0x769660
-void Func_769660() {}
+void ShutdownExplosions() {}
 
 
 // 0x769690
@@ -136,8 +139,9 @@ float CWeaponInfo::Func_76ce00() { return m_fSpread; }
 // 0x76ce10
 CWeaponInfo* CWeaponInfo::Func_76ce10() { return this; }
 
+// name: Android CWeapon::ShutdownWeapons order: CShotInfo::Shutdown
 // 0x76ced0
-void Func_76ced0() {}
+void ShutdownShotInfos() {}
 
 
 // 0x76cee0
@@ -451,7 +455,6 @@ bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float*
 void TriggerExplosion(CVector* pos, float radius, float damage, CEntity* victim, CEntity* creator, bool big,
                                  float f); // 0x5847d0
 void IncrementStat_572cd0(unsigned short stat, float v);       // 0x572cd0
-int CGameLogic_IsCoopGameGoingOn();                         // 0x444000 gta-reversed CGameLogic::IsCoopGameGoingOn
 extern CAEExplosionAudioEntity gExplosionAudio_76a;   // 0x94d908
 
 // the explosion's fx: at pos, or relative to the victim's frame (none when the victim has no rw object)
@@ -697,7 +700,7 @@ bool AddExplosion(CEntity* victim, CEntity* creator, int type, CVector at, int t
     sp.x = at.x;
     sp.y = at.y;
     sp.z = at.z + 5.0;
-    AddPermanentShadow_746680(1, gShadowTextures_cdb2f0[2], &sp, 8.0f, 0.0f, 0.0f, -8.0f, 200, 0, 0, 0, 10.0f, 30000, 1.0f);
+    AddPermanentShadow_746680(1, gShadowTextures[2], &sp, 8.0f, 0.0f, 0.0f, -8.0f, 200, 0, 0, 0, 10.0f, 30000, 1.0f);
     if (e->damage != 0.0f && e->startTime == 0)
         TriggerExplosion(&at, e->radius, e->damage, victim, creator,
                                     type == 2 || type == 5 || type == 8 || type == 9 || type == 10, e->f24);
@@ -711,7 +714,7 @@ bool AddExplosion(CEntity* victim, CEntity* creator, int type, CVector at, int t
         camShake = 0.6f;
     gCamera.CamShake(camShake, at.x, at.y, at.z);
     CPad::GetPad(0)->StartShake_Distance(300, 0x80, at.x, at.y, at.z);
-    if (CGameLogic_IsCoopGameGoingOn())
+    if (CGameLogic::IsCoopGameGoingOn())
         CPad::GetPad(1)->StartShake_Distance(300, 0x80, at.x, at.y, at.z);
     return true;
 }
@@ -719,13 +722,13 @@ bool AddExplosion(CEntity* victim, CEntity* creator, int type, CVector at, int t
 // 0x76acc0
 void InitFxRecords_76acc0() {
     for (int i = 0; i < 32; i++)
-        gFxState_d14b98[i] = 0;
+        gProjectiles[i] = 0;
     for (int i = 0; i < (0xd150a0 - 0xd14c20) / 0x24; i++) {
-        gFxRecords_d14c20[i].type = 0x10;
-        gFxRecords_d14c20[i].owner = 0;
-        gFxRecords_d14c20[i].endTime = 0;
-        gFxRecords_d14c20[i].active = 0;
-        gFxRecords_d14c20[i].fx = 0;
+        gProjectileInfo[i].type = 0x10;
+        gProjectileInfo[i].owner = 0;
+        gProjectileInfo[i].endTime = 0;
+        gProjectileInfo[i].active = 0;
+        gProjectileInfo[i].fx = 0;
     }
 }
 
@@ -743,7 +746,7 @@ void CProjectileInfo::Func_76ad90(bool destroy) {
     }
 }
 // 0x76ae00
-CProjectileInfo* Func_76ae00(int i) { return &gFxRecords_d14c20[i]; }
+CProjectileInfo* Func_76ae00(int i) { return &gProjectileInfo[i]; }
 // the 0x769940 call takes the position by value (3 dwords, copied into its argument block)
 // 0x76ae20
 // the explosion kind for the fx type 0x10 / 0x27 (0), 0x12 (1) or 0x13 / 0x14 (2); other types make none.
@@ -898,7 +901,7 @@ bool AddProjectile_76aeb0(CEntity* creator, int type, CVector pos, float force, 
             break;
     }
     int i = 0;
-    while (gFxRecords_d14c20[i].active && i < 32)
+    while (gProjectileInfo[i].active && i < 32)
         i++;
     if (i == 32)
         return false;
@@ -907,63 +910,63 @@ bool AddProjectile_76aeb0(CEntity* creator, int type, CVector pos, float force, 
         case 0x11:
         case 0x12:
         case 0x27:
-            gFxState_d14b98[i] = new CProjectile(GetWeaponInfo_7771e0(type, 1)->model);
-            if (gFxState_d14b98[i]) {
-                CColModel* col = gModelInfos[gFxState_d14b98[i]->m_modelIndex]->m_pColModel;
+            gProjectiles[i] = new CProjectile(GetWeaponInfo_7771e0(type, 1)->model);
+            if (gProjectiles[i]) {
+                CColModel* col = gModelInfos[gProjectiles[i]->m_modelIndex]->m_pColModel;
                 CColData* data = col->m_pColData;
                 if (!data) {
                     col->AllocateData(1, 0, 0, 0, 0, false);
-                    col->m_pColData->m_pSpheres[0].Set_41aa80((float)(col->m_boundSphere.m_radius * 0.75),
+                    col->m_pColData->m_pSpheres[0].Set((float)(col->m_boundSphere.m_radius * 0.75),
                                                                 col->m_boundSphere.m_center, 0x38, 0, 0xff);
                 } else if (data->m_nNumSpheres == 0 && !data->m_pSpheres) {
                     data->m_nNumSpheres = 1;
                     data->m_pSpheres = (CColSphere*)RwMalloc(0x14, 0);
-                    data->m_pSpheres[0].Set_41aa80((float)(col->m_boundSphere.m_radius * 0.75),
+                    data->m_pSpheres[0].Set((float)(col->m_boundSphere.m_radius * 0.75),
                                                    col->m_boundSphere.m_center, 0x38, 0, 0xff);
                 }
             }
             break;
         case 0x13:
         case 0x14:
-            gFxState_d14b98[i] = new CProjectile(GetWeaponInfo_7771e0(type, 1)->model);
+            gProjectiles[i] = new CProjectile(GetWeaponInfo_7771e0(type, 1)->model);
             break;
         case 0x15:
-            gFxState_d14b98[i] = new CProjectile(GetWeaponInfo_7771e0(type, 1)->model);
+            gProjectiles[i] = new CProjectile(GetWeaponInfo_7771e0(type, 1)->model);
             break;
         case 0x3a:
-            gFxState_d14b98[i] = new CProjectile(g_93ffe8);
-            if (gFxState_d14b98[i])
-                gFxState_d14b98[i]->m_airResistance = 0.9f;
+            gProjectiles[i] = new CProjectile(g_93ffe8);
+            if (gProjectiles[i])
+                gProjectiles[i]->m_airResistance = 0.9f;
             break;
     }
-    if (!gFxState_d14b98[i])
+    if (!gProjectiles[i])
         return false;
-    CProjectileInfo* r = &gFxRecords_d14c20[i];
+    CProjectileInfo* r = &gProjectileInfo[i];
     r->type = type;
     r->owner = creator;
     creator->RegisterReference(&r->owner);
-    gFxState_d14b98[i]->SetMatrix_560620(&m);
-    gFxState_d14b98[i]->m_vecMoveSpeed = vel;
-    gFxState_d14b98[i]->m_physicalFlags ^= (gravity * 2 ^ gFxState_d14b98[i]->m_physicalFlags) & 2;
+    gProjectiles[i]->SetMatrix_560620(&m);
+    gProjectiles[i]->m_vecMoveSpeed = vel;
+    gProjectiles[i]->m_physicalFlags ^= (gravity * 2 ^ gProjectiles[i]->m_physicalFlags) & 2;
     r->endTime = time;
-    gFxState_d14b98[i]->m_elasticity = elasticity;
+    gProjectiles[i]->m_elasticity = elasticity;
     if (objectData == 5)
-        gFxState_d14b98[i]->m_objectData = &gObjectData[4];
+        gProjectiles[i]->m_objectData = &gObjectData[4];
     r->target = target;
     if (target)
         target->RegisterReference(&r->target);
     r->active = 1;
-    WorldAdd(gFxState_d14b98[i]);
-    CObject** slot = &gFxState_d14b98[i];
+    WorldAdd(gProjectiles[i]);
+    CObject** slot = &gProjectiles[i];
     (*slot)->RegisterReference((CEntity**)slot);
-    CObject* o = gFxState_d14b98[i];
+    CObject* o = gProjectiles[i];
     r->lastPos = o->m_matrix ? o->m_matrix->pos : *o->m_placement.GetPos();
     if (type == 0x13 || type == 0x14) {
     } else if (type == 0x11) {
         CVector zero;
         zero.x = zero.y = zero.z = 0.0f;
-        if (gFxState_d14b98[i]->m_rwObject) {
-            RwMatrix* mt = &gFxState_d14b98[i]->m_rwObject->parent->modelling;
+        if (gProjectiles[i]->m_rwObject) {
+            RwMatrix* mt = &gProjectiles[i]->m_rwObject->parent->modelling;
             if (mt) {
                 r->fx = gFxManager.CreateFxSystemByName("teargasAD", &zero, mt, false);
                 if (r->fx)
@@ -971,15 +974,15 @@ bool AddProjectile_76aeb0(CEntity* creator, int type, CVector pos, float force, 
             }
         }
     }
-    gFxState_d14b98[i]->m_physicalFlags |= 0x10000000;
-    gFxState_d14b98[i]->m_ignoredCollisionEntity = creator;
+    gProjectiles[i]->m_physicalFlags |= 0x10000000;
+    gProjectiles[i]->m_ignoredCollisionEntity = creator;
     if (creator) {
         int t = creator->m_typeStatus & 7;
         if ((t == 2 || t == 3 || t == 4) && !((CPhysical*)creator)->m_ignoredCollisionEntity)
             ((CPhysical*)creator)->m_ignoredCollisionEntity = creator; // sic: the creator itself, as the original
     }
     if (type == 0x14) {
-        int idx = (CCutsceneObject*)gFxState_d14b98[i] - gObjectPool->objects;
+        int idx = (CCutsceneObject*)gProjectiles[i] - gObjectPool->objects;
         int blip = SetEntityBlip(3, gObjectPool->GetFlagsByte(idx) + (idx << 8), 0xff0000ff, 2, "CODEPRJ");
         ChangeBlipScale(blip, 1);
         if (creator == FindPlayerPed(-1) || creator == FindPlayerVehicle(-1, false))
@@ -987,7 +990,7 @@ bool AddProjectile_76aeb0(CEntity* creator, int type, CVector pos, float force, 
         else
             ChangeBlipColour(blip, 0xff0000ff);
     }
-    AudioEngine.ReportWeaponEvent(0x94, type, gFxState_d14b98[i]);
+    AudioEngine.ReportWeaponEvent(0x94, type, gProjectiles[i]);
     return true;
 }
 // 0x76cae0
@@ -996,8 +999,8 @@ bool AddProjectile_76aeb0(CEntity* creator, int type, CVector pos, float force, 
 bool Func_76cae0(float x1, float x2, float y1, float y2, float z1, float z2, int destroy) {
     bool hit = false;
     for (int i = 0; i < 32; i++) {
-        CProjectileInfo* r = &gFxRecords_d14c20[i];
-        CObject* obj = gFxState_d14b98[i];
+        CProjectileInfo* r = &gProjectileInfo[i];
+        CObject* obj = gProjectiles[i];
         if (!r->active || r->type < 0x10 || r->type > 0x14)
             continue;
         CVector* p = obj->m_matrix ? &obj->m_matrix->pos : (CVector*)&obj->m_placement;
@@ -1019,11 +1022,12 @@ bool Func_76cae0(float x1, float x2, float y1, float y2, float z1, float z2, int
     return hit;
 }
 // every active projectile removed: its effect, script references, the object
+// name: Android CProjectileInfo::RemoveAllProjectiles (same body)
 // 0x76cc60
-void Func_76cc60() {
+void RemoveAllProjectiles() {
     for (int i = 0; i < 32; i++) {
-        CObject* obj = gFxState_d14b98[i];
-        CProjectileInfo* r = &gFxRecords_d14c20[i];
+        CObject* obj = gProjectiles[i];
+        CProjectileInfo* r = &gProjectileInfo[i];
         if (!r->active)
             continue;
         r->active = 0;
@@ -1044,19 +1048,19 @@ void Func_76cc60() {
 // 0x76cd00
 bool Func_76cd00(CObject* obj) {
     for (int i = 0; i < 32; i++) {
-        if (gFxState_d14b98[i] != obj || !gFxRecords_d14c20[i].active)
+        if (gProjectiles[i] != obj || !gProjectileInfo[i].active)
             continue;
-        gFxRecords_d14c20[i].active = 0;
-        if (gFxRecords_d14c20[i].fx) {
-            ((CFxSystem*)gFxRecords_d14c20[i].fx)->Kill();
-            gFxRecords_d14c20[i].fx = 0;
+        gProjectileInfo[i].active = 0;
+        if (gProjectileInfo[i].fx) {
+            ((CFxSystem*)gProjectileInfo[i].fx)->Kill();
+            gProjectileInfo[i].fx = 0;
         }
-        int idx = (CCutsceneObject*)gFxState_d14b98[i] - gObjectPool->objects;
+        int idx = (CCutsceneObject*)gProjectiles[i] - gObjectPool->objects;
         ClearBlip(3, gObjectPool->GetFlagsByte(idx) + (idx << 8));
-        WorldRemove(gFxState_d14b98[i]);
-        if (gFxState_d14b98[i])
-            delete gFxState_d14b98[i];
-        gFxState_d14b98[i] = 0;
+        WorldRemove(gProjectiles[i]);
+        if (gProjectiles[i])
+            delete gProjectiles[i];
+        gProjectiles[i] = 0;
         return true;
     }
     return false;
@@ -1207,10 +1211,10 @@ void UpdateExplosions_76a6d0() {
 // 0x76b9f0
 void Func_76b9f0() {
     for (int i = 0; i < 32; i++) {
-        CProjectileInfo* r = &gFxRecords_d14c20[i];
+        CProjectileInfo* r = &gProjectileInfo[i];
         if (!r->active)
             continue;
-        CObject* obj = gFxState_d14b98[i];
+        CObject* obj = gProjectiles[i];
         if (r->type != 0x27)
             continue;
         AddExplosion(0, r->owner, 0, *EntPos_76d(obj), 0, 1, -1.0f, 0);
@@ -1275,8 +1279,8 @@ void UpdateProjectiles_76bc90() {
     if (gReplayMode == 1)
         return;
     for (int i = 0; i < 32; i++) {
-        CPhysical* obj = gFxState_d14b98[i];
-        CProjectileInfo* r = &gFxRecords_d14c20[i];
+        CPhysical* obj = gProjectiles[i];
+        CProjectileInfo* r = &gProjectileInfo[i];
         if (!r->active)
             continue;
         if ((obj->m_physicalFlags & 0x100) && r->fx) {
@@ -1407,11 +1411,11 @@ void UpdateProjectiles_76bc90() {
                 float flareBest = 0.0f;
                 CEntity* flare = 0;
                 for (int j = 0; j < 32; j++) {
-                    if (gFxRecords_d14c20[j].type == 0x3a && gFxRecords_d14c20[j].active) {
-                        float v = EvaluateTargetForHeatSeekingMissile_76b(gFxState_d14b98[j], &ahead, &fwd, 1.2f,
+                    if (gProjectileInfo[j].type == 0x3a && gProjectileInfo[j].active) {
+                        float v = EvaluateTargetForHeatSeekingMissile_76b(gProjectiles[j], &ahead, &fwd, 1.2f,
                                                                           1, 0);
                         if (v >= flareBest) {
-                            flare = gFxState_d14b98[j];
+                            flare = gProjectiles[j];
                             flareBest = v;
                         }
                     }
@@ -1598,17 +1602,18 @@ void Func_76d130() {
 }
 
 void InitWeaponInfo();           // 0x5dcf10
-char g_d16228_76d; // 0xd16228
-extern char g_d16229;            // 0xd16229
+char gPhotographHasBeenTaken; // 0xd16228 name: Android CWeapon::ms_bPhotographHasBeenTaken
+extern char gTakePhoto;            // 0xd16229
+// name: Android CWeapon::InitialiseWeapons (same callees)
 // 0x76d610
-void Func_76d610() {
+void InitialiseWeapons() {
     InitWeaponInfo();
     InitFxRecords_76ce20();
     InitFxRecordsThunk_769930();
     InitFxRecords_76acc0();
     InitFxRecords_768cb0();
-    g_d16228_76d = 0;
-    g_d16229 = 0;
+    gPhotographHasBeenTaken = 0;
+    gTakePhoto = 0;
 }
 // 0x76d670
 void Func_76d670() {
@@ -2047,8 +2052,8 @@ static CVector* CamPos_76f190() {
 // the point the line of sight starts from: the camera plus a fixed offset along the camera basis
 static CVector CamOffset_76f190() {
     CVector* c = CamPos_76f190();
-    CVector o = CVector(c->x + gCamera.field_974.up.x * 2.0, c->y + gCamera.field_974.up.y * 2.0,
-                 c->z + gCamera.field_974.up.z * 2.0);
+    CVector o = CVector(c->x + gCamera.m_cameraMatrix.up.x * 2.0, c->y + gCamera.m_cameraMatrix.up.y * 2.0,
+                 c->z + gCamera.m_cameraMatrix.up.z * 2.0);
     return o;
 }
 // does the line of sight from `from` to `to` reach nothing but `self`
@@ -2070,8 +2075,8 @@ bool CWeapon::TakePhotograph(CPed* param_1, CVector* ent) { // thiscall in the o
     if (gCamera.m_cams[gCamera.m_nActiveCam].GetMode() != 0x2e)                                             // draft: the asm's mode read is not checked
         return 0;
     CPickups::PictureTaken();
-    g_d16228_76d = 1;
-    g_d16229 = 1;
+    gPhotographHasBeenTaken = 1;
+    gTakePhoto = 1;
     IncrementStat_572cd0(0xa6, 1.0f);
     CColPoint cp;
     ObjectPool<CPed>* pool = gPedPool;
@@ -2136,20 +2141,20 @@ bool CWeapon::TakePhotograph(CPed* param_1, CVector* ent) { // thiscall in the o
 float gPelletSpreadScale = 1.3f; // 0x94d9d4 scales the shotgun pellet spread radius (name from behaviour)
 // name from gta-reversed (by behaviour, signature): CWeapon::SetUpPelletCol(numPellets, owner, victim, point, colPoint, outMatrix)
 // 0x76f6f0
-// shotgun pellet spread: fills gColModel_d16230 (a sphere of radius 2.5h and n lines on a ring of radius
+// shotgun pellet spread: fills gPelletTestCol (a sphere of radius 2.5h and n lines on a ring of radius
 // 0.2h..h around the shot direction) and writes the basis of the shot into out. from = the shot's start,
 // colPoint = the hit (its point and normal). n = pellets, owner = the shooter.
 void __stdcall SetUpPelletCol(int n, CEntity* owner, CEntity* hit, float* from, CColPoint* colPoint, CMatrix* out) { // ret 0x18
-    extern CColModel gColModel_d16230; // 0xd16230
+    extern CColModel gPelletTestCol; // 0xd16230
     extern float g_c100ac;             // 0xc100ac
     CVector dir;
-    if (!gColModel_d16230.m_pColData) {
-        gColModel_d16230.AllocateData(0, 0, 15, 0, 0, false);
-        gColModel_d16230.m_boundSphere.m_radius = 1.0f;
-        gColModel_d16230.m_colSlot = 0;
-        gColModel_d16230.m_boundSphere.m_center = V3_76aeb0(0.0f, 0.0f, 0.0f);
+    if (!gPelletTestCol.m_pColData) {
+        gPelletTestCol.AllocateData(0, 0, 15, 0, 0, false);
+        gPelletTestCol.m_boundSphere.m_radius = 1.0f;
+        gPelletTestCol.m_colSlot = 0;
+        gPelletTestCol.m_boundSphere.m_center = V3_76aeb0(0.0f, 0.0f, 0.0f);
     }
-    CColData* d = gColModel_d16230.m_pColData;
+    CColData* d = gPelletTestCol.m_pColData;
     dir.x = colPoint->point.x - from[0];
     dir.y = colPoint->point.y - from[1];
     dir.z = colPoint->point.z - from[2];
@@ -2176,10 +2181,10 @@ void __stdcall SetUpPelletCol(int n, CEntity* owner, CEntity* hit, float* from, 
         p.y = 2.0f * h;
         d->m_pLines[i].end = p;
     }
-    d->field_6 = (signed char)n;
-    gColModel_d16230.m_boundSphere.m_radius = 2.5 * h;
-    gColModel_d16230.m_vecMin = V3_76aeb0(-h, -2.0 * h, -h);
-    gColModel_d16230.m_vecMax = V3_76aeb0(h, 2.0f * h, h);
+    d->m_nNoOfLines = (signed char)n;
+    gPelletTestCol.m_boundSphere.m_radius = 2.5 * h;
+    gPelletTestCol.m_vecMin = V3_76aeb0(-h, -2.0 * h, -h);
+    gPelletTestCol.m_vecMax = V3_76aeb0(h, 2.0f * h, h);
 
     if ((hit->m_typeStatus & 7) == 1) {
         CVector* nrm = &colPoint->normal;
@@ -2617,9 +2622,9 @@ void CVehicle::DoDriveByShootings() {
     if (GetWeaponInfo_7771e0(weapon->type, 1)->slot != 4)
         return;
     if (vehicle->m_nVehicleSubType == 10) {
-        if (pad->Func_5509a0() == 1)
+        if (pad->GetCarGunFired() == 1)
             fire = true;
-    } else if (pad->Func_5509a0())
+    } else if (pad->GetCarGunFired())
         fire = true;
     int group = 0;
     int leftAnim, rightAnim, backAnim;
@@ -2642,7 +2647,7 @@ void CVehicle::DoDriveByShootings() {
     weapon->Update(0);
     CCam& cam = gCamera.m_cams[gCamera.m_nActiveCam];
     unsigned short mode = cam.m_nMode;
-    if (mode == 1 || gCamera.field_2f || mode == 0x31) {
+    if (mode == 1 || gCamera.m_bObbeCinematicCarCamOn || mode == 0x31) {
         if (pad->GetLookLeft())
             left = true;
         if (pad->GetLookRight())
@@ -2720,9 +2725,9 @@ float g_94d9f8 = 0.0004f; // 0x94d9f8
 float g_d1622c = g_94d9f8 * 10.0; // 0xd1622c
 
 // global collision models (static initializers)
-// 0x89d000 target: ??__EgColModel_d16230@@YAXXZ
-// 0x89e110 target: ??__FgColModel_d16230@@YAXXZ
-CColModel gColModel_d16230; // 0xd16230
+// 0x89d000 target: ??__EgPelletTestCol@@YAXXZ
+// 0x89e110 target: ??__FgPelletTestCol@@YAXXZ
+CColModel gPelletTestCol; // 0xd16230 name: Android CWeapon::ms_PelletTestCol
 
 
 // 0x76d0c0
@@ -3513,7 +3518,7 @@ void CVehicle::Func_772770() {
     CPed* owner = this->m_driver;
     if (owner && owner->m_pedType == 1)
         pad = CPad::GetPad(1);
-    if (pad->Func_5509a0() && !(m_vehicleFlagBytes[2] & 0x80)) {
+    if (pad->GetCarGunFired() && !(m_vehicleFlagBytes[2] & 0x80)) {
         FireVehicleWeapon();
         return;
     }
@@ -3551,7 +3556,7 @@ void CheckForShootingVehicleOccupant_768(CEntity** hit, CColPoint* cp, int weapo
             RwV3dTransformPoints(&p, &p, 1, &RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier)[bone]);
             CVector c = CVector(p.x, p.y, p.z + 0.1f);
             CColSphere sphere;
-            sphere.Set_41aa80(0.2f, c, 0, 9, 0xff);
+            sphere.Set(0.2f, c, 0, 9, 0xff);
             if (ProcessLineSphere(&line.start.x, &sphere.m_center.x, cp, &minT)) {
                 *hit = vh->m_driver;
                 found = true;
@@ -3568,7 +3573,7 @@ void CheckForShootingVehicleOccupant_768(CEntity** hit, CColPoint* cp, int weapo
         RwV3dTransformPoints(&p, &p, 1, &RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier)[bone]);
         CVector c = CVector(p.x, p.y, p.z + 0.1f);
         CColSphere sphere;
-        sphere.Set_41aa80(0.2f, c, 0, 9, 0xff); // one call (0x7729d6), as the original
+        sphere.Set(0.2f, c, 0, 9, 0xff); // one call (0x7729d6), as the original
         if (ProcessLineSphere(&line.start.x, &sphere.m_center.x, cp, &minT)) {
             *hit = *pp;
             found = true;
@@ -4117,7 +4122,7 @@ afterFlash:
                 hit->AllocateMatrix();                        // 0x560570
                 hit->m_placement.UpdateMatrix(hit->m_matrix); // 0x5600f0
             }
-            ProcessColModels_417140(&m, &gColModel_d16230, hit->m_matrix, cm, g_c2e008, g_c2e008, dists, 0);
+            ProcessColModels_417140(&m, &gPelletTestCol, hit->m_matrix, cm, g_c2e008, g_c2e008, dists, 0);
             int hits = 0;
             int last = 0;
             int i = 0;
@@ -4532,7 +4537,7 @@ char CWeapon::Fire(CPed* arg2, CVector* arg3, CVector* arg4, CEntity* arg5, CVec
         flag = true;
         break;
     case 0x22:
-        if (ownerCar == 0 || ownerCar->m_pedType != 0 || gCamera.field_830 != 7)
+        if (ownerCar == 0 || ownerCar->m_pedType != 0 || gCamera.PlayerWeaponMode.Mode != 7)
             result = FireInstantHit(arg2, arg3, dir, arg5, arg6, 0, false, true);
         else
             result = FireSniper(arg2, arg5, arg6);
@@ -4547,7 +4552,7 @@ char CWeapon::Fire(CPed* arg2, CVector* arg3, CVector* arg4, CEntity* arg5, CVec
     case 0x20:
     case 0x21:
     case 0x26:
-        if (ownerCar == 0 || ownerCar->m_pedType != 0 || (gCamera.field_830 != 0x22 && gCamera.field_830 != 0x2d)) {
+        if (ownerCar == 0 || ownerCar->m_pedType != 0 || (gCamera.PlayerWeaponMode.Mode != 0x22 && gCamera.PlayerWeaponMode.Mode != 0x2d)) {
             result = FireInstantHit(arg2, arg3, dir, arg5, arg6, arg7, false, true);
             if (ownerCar != 0) {
                 if ((ownerCar->m_nPedFlags & 0x100) != 0) {

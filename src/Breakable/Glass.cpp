@@ -1,8 +1,6 @@
 #include "Placeable.h"
 #include "ColourSet_577.h"
 #include "rw_min.h"
-#include "RdataConsts.h"
-#include "Fire.h"
 #include "AudioEngine.h"
 #include "Vector.h"
 #include <windows.h>
@@ -36,10 +34,10 @@
 #include "Sector.h"
 #include "Camera.h"
 #include "DataGlobalsC.h"
-extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0
+extern void* gShadowTextures[12]; // 0xcdb2f0
 
 // Unit 0x738350-0x73b280 (split from Entity/Vehicle/VehicleRender.cpp; start: medium objmap boundary): lights.
-float gLightCentres_cd20c8[10]; // 0xcd20c8
+float gCentersWithTriangle[10]; // 0xcd20c8 name: Android glass.cpp CentersWithTriangle
 float gLightShapes[5][6] = {0.0f, 0.0f, 0.0f, 1.0f, 0.4f, 0.5f, 0.0f, 1.0f, 1.0f, 1.0f, 0.4f, 0.5f, 0.0f, 0.0f, 0.4f, 0.5f, 0.7f, 0.0f, 0.7f, 0.0f, 0.4f, 0.5f, 1.0f, 1.0f, 0.7f, 0.0f, 1.0f, 1.0f, 1.0f}; // 0x94d078 three 2d corners per shape
 // light records cleared; the averages of the three corner points of five light shapes
 // 0x738350
@@ -47,16 +45,16 @@ void InitLights() {
     for (int i = 0; i < 45; i++)
         gGlassPanes[i].active = 0;
     float k = 3.0f;
-    gLightCentres_cd20c8[0] = (gLightShapes[0][2] + gLightShapes[0][0] + gLightShapes[0][4]) / k;
-    gLightCentres_cd20c8[1] = (gLightShapes[0][3] + gLightShapes[0][1] + gLightShapes[0][5]) / k;
-    gLightCentres_cd20c8[2] = (gLightShapes[1][0] + gLightShapes[1][2] + gLightShapes[1][4]) / k;
-    gLightCentres_cd20c8[3] = (gLightShapes[1][1] + gLightShapes[1][3] + gLightShapes[1][5]) / k;
-    gLightCentres_cd20c8[4] = (gLightShapes[2][0] + gLightShapes[2][2] + gLightShapes[2][4]) / k;
-    gLightCentres_cd20c8[5] = (gLightShapes[2][1] + gLightShapes[2][3] + gLightShapes[2][5]) / k;
-    gLightCentres_cd20c8[6] = (gLightShapes[3][0] + gLightShapes[3][2] + gLightShapes[3][4]) / k;
-    gLightCentres_cd20c8[7] = (gLightShapes[3][1] + gLightShapes[3][3] + gLightShapes[3][5]) / k;
-    gLightCentres_cd20c8[8] = (gLightShapes[4][0] + gLightShapes[4][2] + gLightShapes[4][4]) / k;
-    gLightCentres_cd20c8[9] = (gLightShapes[4][1] + gLightShapes[4][3] + gLightShapes[4][5]) / k;
+    gCentersWithTriangle[0] = (gLightShapes[0][2] + gLightShapes[0][0] + gLightShapes[0][4]) / k;
+    gCentersWithTriangle[1] = (gLightShapes[0][3] + gLightShapes[0][1] + gLightShapes[0][5]) / k;
+    gCentersWithTriangle[2] = (gLightShapes[1][0] + gLightShapes[1][2] + gLightShapes[1][4]) / k;
+    gCentersWithTriangle[3] = (gLightShapes[1][1] + gLightShapes[1][3] + gLightShapes[1][5]) / k;
+    gCentersWithTriangle[4] = (gLightShapes[2][0] + gLightShapes[2][2] + gLightShapes[2][4]) / k;
+    gCentersWithTriangle[5] = (gLightShapes[2][1] + gLightShapes[2][3] + gLightShapes[2][5]) / k;
+    gCentersWithTriangle[6] = (gLightShapes[3][0] + gLightShapes[3][2] + gLightShapes[3][4]) / k;
+    gCentersWithTriangle[7] = (gLightShapes[3][1] + gLightShapes[3][3] + gLightShapes[3][5]) / k;
+    gCentersWithTriangle[8] = (gLightShapes[4][0] + gLightShapes[4][2] + gLightShapes[4][4]) / k;
+    gCentersWithTriangle[9] = (gLightShapes[4][1] + gLightShapes[4][3] + gLightShapes[4][5]) / k;
 }
 extern float gTimeStep;                                                      // 0xc0fd50
 extern CAudioEngine AudioEngine;                                                  // 0x93c998
@@ -131,7 +129,7 @@ void Func_738740(CEntity* e) {
 // alpha from the camera direction reflected about the normal n: (r.x + r.y - r.z) * 0.57, to the 6th power
 // 0x738760
 unsigned char Func_738760(const CVector* n) {
-    CVector c = gCamera.field_974.up;
+    CVector c = gCamera.m_cameraMatrix.up;
     float d = c.y * n->y + c.x * n->x + c.z * n->z;
     d = d + d;
     CVector r;
@@ -247,7 +245,7 @@ FILE* FileOpen(const char* name, const char* mode);                      // 0x54
 char* LoadLine(FILE* f);                                                 // 0x547000
 int FileClose(FILE* f);                                                  // 0x548970
 char gGridRefNames_cd3530[100][0x20]; // 0xcd3530 (100: index col * 10 + row, col < 10 and row < 10 in Func_73b240)
-extern float gLightCentres_cd20c8[10];                                   // 0xcd20c8
+extern float gCentersWithTriangle[10];                                   // 0xcd20c8
 int gNumVerts_cd20c0; // 0xcd20c0
 int gNumIndices_cd20c4; // 0xcd20c4
 int gNumVerts_cd20b8; // 0xcd20b8
@@ -291,9 +289,9 @@ void CFallingGlassPane::Render() {
     v[2].v = 0.6f;
     CVector c, r, corner[3];
     for (int k = 0; k < 3; k++) {
-        c.x = gLightShapes[shape][k * 2] - gLightCentres_cd20c8[shape * 2];
+        c.x = gLightShapes[shape][k * 2] - gCentersWithTriangle[shape * 2];
         c.y = 0.0f;
-        c.z = gLightShapes[shape][k * 2 + 1] - gLightCentres_cd20c8[shape * 2 + 1];
+        c.z = gLightShapes[shape][k * 2 + 1] - gCentersWithTriangle[shape * 2 + 1];
         corner[k] = *MultiplyMatrixWithVector(&r, &m, &c);
     }
     v = &gTempVerts[gNumVerts_cd20c0];
@@ -400,7 +398,7 @@ void Func_739380(int mode, CVector pos, CVector s1, CVector s2, CVector speed, C
                 CVector up = (t = CrossProduct(m.right, m.at));
                 up.Normalise();
                 m.up = up;
-                float cy = gLightCentres_cd20c8[k * 2 + 1], cx = gLightCentres_cd20c8[k * 2];
+                float cy = gCentersWithTriangle[k * 2 + 1], cx = gCentersWithTriangle[k * 2];
                 m.pos.x = pos.x + s1.x / len1 * (o1 + step1 * cy) + s2.x / len2 * (o2 + step2 * cx);
                 m.pos.y = s2.y / len2 * (step2 * cx + o2) + s1.y / len1 * (cy * step1 + o1) + pos.y;
                 m.pos.z = s1.z / len1 * (cy * step1 + o1) + pos.z + s2.z / len2 * (cx * step2 + o2);
@@ -883,7 +881,7 @@ void Func_738840() {
         return;
     RwRenderStateSet(10, 2);
     RwRenderStateSet(0xb, 2);
-    RwRenderStateSet(1, ((RwTexture*)gShadowTextures_cdb2f0[5])->raster);
+    RwRenderStateSet(1, ((RwTexture*)gShadowTextures[5])->raster);
     if (RwIm3DTransform(gTempVerts, gNumVerts_cd20c0, 0, 1)) {
         RwIm3DRenderIndexedPrimitive(3, gTempIndices, gNumIndices_cd20c4);
         RwIm3DEnd();
@@ -899,7 +897,7 @@ extern int gNumIndices_cd20bc;      // 0xcd20bc
 void Func_7388d0() {
     if (gNumVerts_cd20b8 == 0x400)
         return;
-    RwRenderStateSet(1, ((RwTexture*)gShadowTextures_cdb2f0[10])->raster);
+    RwRenderStateSet(1, ((RwTexture*)gShadowTextures[10])->raster);
     RwRenderStateSet(10, 5);
     RwRenderStateSet(0xb, 6);
     if (RwIm3DTransform(&gTempVerts[0x400], gNumVerts_cd20b8 - 0x400, 0, 1)) {
@@ -917,7 +915,7 @@ int gNumIndices_cd20b4; // 0xcd20b4
 void Func_738970() {
     if (gNumVerts_cd20b0 == 0x600)
         return;
-    RwRenderStateSet(1, ((RwTexture*)gShadowTextures_cdb2f0[6])->raster);
+    RwRenderStateSet(1, ((RwTexture*)gShadowTextures[6])->raster);
     RwRenderStateSet(10, 5);
     RwRenderStateSet(0xb, 6);
     if (RwIm3DTransform(&gTempVerts[0x600], gNumVerts_cd20b0 - 0x600, 0, 1)) {

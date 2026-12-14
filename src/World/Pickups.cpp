@@ -54,7 +54,8 @@
 #include "HudMessages.h"
 #include "WaterLevel.h"
 #include "WeaponProjectiles.h"
-extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0
+#include "GameLogic.h"
+extern void* gShadowTextures[12]; // 0xcdb2f0
 unsigned short gModel_93fe54 = 65535; // 0x93fe54
 unsigned short gModel_93fe78 = 65535; // 0x93fe78
 tPickupMessage ms_Messages[16]; // 0x9f0098
@@ -84,7 +85,7 @@ int gNumPlayBackFiles; // 0x9f7030
 // Unit 0x458e20-0x45f3e0 (split from unit_44ac20.cpp; start: low objmap boundary, after the path-node
 // accessors): pickups (0x459b80..0x45b650), car recordings (0x45e5b0).
 int ms_PickUpsCollected[20]; // 0x9f0040
-char g_914870_458 = 10; // 0x914870
+char gPickupDisplayHelpMessage = 10; // 0x914870 name: Android CPickups::DisplayHelpMessage
 // 0x458e20
 void CPickups::Init() {
     ms_NumMessages = 0;
@@ -96,7 +97,7 @@ void CPickups::Init() {
     for (int i = 0; i < 20; i++)
         ms_PickUpsCollected[i] = 0;
     ms_CollectedPickUpIndex = 0;
-    g_914870_458 = 10;
+    gPickupDisplayHelpMessage = 10;
 }
 
 extern int ms_PickUpsCollected[20];             // 0x9f0040
@@ -136,11 +137,10 @@ bool CPickups::IsPickUpPickedUp(int v) {
     return false;
 }
 
-extern char g_bd6f3d;                           // 0xbd6f3d
+extern char gCutsceneRunning;                           // 0xbd6f3d
 bool Func_469de0();                             // 0x469de0
 char Func_54d7c0();                             // 0x54d7c0
 bool Func_54d720();                             // 0x54d720
-int CGameLogic_IsCoopGameGoingOn();                              // 0x444000
 char Func_76dd30(int a);                        // 0x76dd30
 unsigned short gDefaultAmmo_914878[48] = {0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 8, 8, 8, 8, 4, 4, 30, 10, 10, 15, 10, 10, 60, 60, 80, 80, 60, 20, 10, 4, 3, 100, 500, 5, 1, 500, 500, 36, 0, 0, 1}; // 0x914878
 // (not for type 1) a weapon pickup of slot 3, 4 or 5 gives the ped its weapon with the stored ammo (or,
@@ -180,7 +180,7 @@ void CPickup::GetRidOfObjects() {
 // model 0x93fe7c)
 // 0x4590c0
 bool CPickup::PickUpShouldBeInvisible() {
-    if (g_bd6f3d)
+    if (gCutsceneRunning)
         return true;
     if (m_nModelIndex == gModel_93fe5c && (Func_469de0() || CDarkel::FrenzyOnGoing() || !Func_54d7c0()))
         return true;
@@ -200,9 +200,9 @@ bool CPickup::PickUpShouldBeInvisible() {
         if (v.Magnitude2D() < 10.0f)
             return true;
     }
-    if (gCamera.field_3d && m_nPickupType != 0x10 && m_nModelIndex != 0x16e)
+    if (gCamera.m_WideScreenOn && m_nPickupType != 0x10 && m_nModelIndex != 0x16e)
         return true;
-    if (CGameLogic_IsCoopGameGoingOn() && !Func_76dd30(CPickups::WeaponForModel(m_nModelIndex)))
+    if (CGameLogic::IsCoopGameGoingOn() && !Func_76dd30(CPickups::WeaponForModel(m_nModelIndex)))
         return true;
     return false;
 }
@@ -704,8 +704,8 @@ char g_9f0038_45b; // 0x9f0038
 CVehicle* g_9f0034_45b; // 0x9f0034
 CVector g_9f5064_45b; // 0x9f5064
 unsigned g_9f0030_45b; // 0x9f0030
-CVector g_9e244c; // 0x9e244c
-float g_9e2300; // 0x9e2300
+CVector g2PlayerStartLocation; // 0x9e244c name: Android CGameLogic::vec2PlayerStartLocation
+float g2PlayerStartHeading; // 0x9e2300 name: Android CGameLogic::f2PlayerStartHeading
 char Func_594c10();                                                                                         // 0x594c10
 int Func_458cd0(int slot);                                                                                  // 0x458cd0
 char Func_54d7c0();                                                                                         // 0x54d7c0
@@ -904,7 +904,7 @@ bool CPickup::Update(CPlayerPed* ped, CVehicle* vehicle, int player) {
         if (m_pObject->m_objectFlags & 0x2000000)
             touch = false;
         // the original asks the ped for its pad twice here (test, then field_10e)
-        if (pedp->GetPad() && pedp->GetPad()->field_10e && ((CEntity*)m_pObject)->m_modelIndex == 0x172)
+        if (pedp->GetPad() && pedp->GetPad()->DisablePlayerControls && ((CEntity*)m_pObject)->m_modelIndex == 0x172)
             goto done;
         if (!touch)
             goto done;
@@ -933,7 +933,7 @@ bool CPickup::Update(CPlayerPed* ped, CVehicle* vehicle, int player) {
                         }
                         if (!CPickups::PlayerCanPickUpThisWeaponTypeAtThisMoment(wt))
                             touch = false;
-                        else if (!CPad::GetPad(0)->GetTarget() && g_914870_458 && !(m_nFlags & 4)) {
+                        else if (!CPad::GetPad(0)->GetTarget() && gPickupDisplayHelpMessage && !(m_nFlags & 4)) {
                             const char* key = 0;
                             switch (CPad::GetPad(0)->Mode) {
                                 case 0:
@@ -943,8 +943,8 @@ bool CPickup::Update(CPlayerPed* ped, CVehicle* vehicle, int player) {
                             }
                             if (key)
                                 SetHelpMessage(gText.Get(key), 0, 0, 0);
-                            if (g_914870_458)
-                                g_914870_458--;
+                            if (gPickupDisplayHelpMessage)
+                                gPickupDisplayHelpMessage--;
                             m_nFlags |= 4;
                         }
                         if (!g_9f505c)
@@ -1085,15 +1085,15 @@ bool CPickup::Update(CPlayerPed* ped, CVehicle* vehicle, int player) {
                 goto message;
             }
             case 0x15:
-                if (CPad::GetPad(1)->GetTouchedTimeDelta() < 500) {
+                if (CPad::GetPad(1)->InputHowLongAgo() < 500) {
                     gHudOn = 1;
                     AudioEngine.ReportFrontendAudioEvent(7, 0.0f, 1.0f);
                     collected = true;
                     Remove();
                     SetHelpMessage(0, 1, 0, 0);
                     CVector t;
-                    g_9e244c = *FindPlayerCoors_560ce0(&t, -1);
-                    g_9e2300 = ((CPlaceable*)FindPlayerPed(-1))->GetHeading();
+                    g2PlayerStartLocation = *FindPlayerCoors_560ce0(&t, -1);
+                    g2PlayerStartHeading = ((CPlaceable*)FindPlayerPed(-1))->GetHeading();
                     break;
                 }
                 if (m_nFlags & 4)
@@ -1191,8 +1191,9 @@ void CMatrix::ScaleRotation_45db80(float s) {
     }
 }
 
+// name: Android CVehicleRecording::Init (same body)
 // 0x45dbd0
-void Func_45dbd0() {
+void InitVehicleRecording() {
     memset(gPlaybackPaused, 0, sizeof(gPlaybackPaused));
     memset(gPlaybackGoingOn, 0, sizeof(gPlaybackGoingOn));
     for (int i = 0; i < 16; i++)
@@ -1205,7 +1206,7 @@ void Func_45dbd0() {
     }
 }
 
-void RemoveModel_408cd0(int id);   // 0x408cd0
+void StreamingRemoveModel(int id);   // 0x408cd0
 // the playback slot ends: its vehicle (+0x424 = -1, +0x40 bit 2 cleared) released; the recording's
 // user count drops, at 0 its data is freed and its streaming entry (index + 0x649b) removed
 // 0x45dd00
@@ -1222,7 +1223,7 @@ void StopPlayback_45dd00(int slot) {
     if (!--gStreamingArray[rec].m_nRefCount) {
         RwFree(gStreamingArray[rec].m_pData);
         gStreamingArray[rec].m_pData = 0;
-        RemoveModel_408cd0(rec + 0x649b);
+        StreamingRemoveModel(rec + 0x649b);
     }
 }
 
@@ -1263,7 +1264,7 @@ void Func_45e7a0() {
         if (r->m_pData && !(unsigned char)r->m_nRefCount) {
             RwFree(r->m_pData);
             r->m_pData = 0;
-            RemoveModel_408cd0(i + 0x649b);
+            StreamingRemoveModel(i + 0x649b);
         }
     }
 }
@@ -1296,8 +1297,9 @@ void RequestCarRecording(int n) { RequestModel_408b00(FindCarRecording_45e(n) + 
 // 0x45e690
 bool HasCarRecordingBeenLoaded(int n) { return gStreamingArray[FindCarRecording_45e(n)].m_pData != 0; }
 
+// name: Android CVehicleRecording::InitAtStartOfGame (Init inlined)
 // 0x45e7f0
-void Func_45e7f0() {
+void InitVehicleRecordingAtStartOfGame() {
     for (int i = 0; i < 475; i++)
         gStreamingArray[i].m_pData = 0;
     memset(gPlaybackPaused, 0, sizeof(gPlaybackPaused));
@@ -1375,7 +1377,7 @@ stop:
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
 float g_914864 = 0.0004f; // 0x914864
 // car recording playback: 16 slots (VehicleRecording.h); frames are 0x20 bytes with the time (ms) at +0
-extern unsigned gPrevTimeInMs_c0fd60;                        // 0xc0fd60 (the previous frame's), unsigned: fild + fadd fix-up at 0x45ec84
+extern unsigned gPPPPrevTimeInMs;                        // 0xc0fd60 (the previous frame's), unsigned: fild + fadd fix-up at 0x45ec84
 void StopPlayback_45dd00(int slot);                          // 0x45dd00
 void StopPlaybackOfVehicle(CVehicle* v);                     // 0x45e9c0
 void RestoreFrame_45e0c0(CVehicle* v, CVehicleStateEachFrame* frame, bool stop);   // 0x45e0c0
@@ -1395,10 +1397,10 @@ void UpdateCarRecordings() {
         if (gUseCarAI[i])
             continue;
         if (!gPlaybackPaused[i]) {
-            float dt = (float)(gTimeMs - gPrevTimeInMs_c0fd60);
+            float dt = (float)(gTimeMs - gPPPPrevTimeInMs);
             if (500.0 < dt * gPlaybackSpeed[i] * 0.25)
                 printf("That's a really big step\n");
-            dt = (float)(gTimeMs - gPrevTimeInMs_c0fd60);
+            dt = (float)(gTimeMs - gPPPPrevTimeInMs);
             gPlaybackRunningTime[i] = dt * gPlaybackSpeed[i] * 0.25 + gPlaybackRunningTime[i];
         }
         CVehicleStateEachFrame* base = gPlaybackBuffer[i];
@@ -1888,14 +1890,15 @@ void CPickups::DetonateMinesHitByGunShot(const CVector& param_1, const CVector& 
     return;
 }
 
+// name: Android CVehicleRecording::ShutDown (same body)
 // 0x45dcc0
 // frees every car recording slot still holding data and removes its streaming entry
-void Func_45dcc0() {
+void ShutDownVehicleRecording() {
     for (int i = 0; i < 475; i++) {
         if (gStreamingArray[i].m_pData) {
             RwFree(gStreamingArray[i].m_pData);
             gStreamingArray[i].m_pData = 0;
-            RemoveModel_408cd0(i + 0x649b);
+            StreamingRemoveModel(i + 0x649b);
         }
     }
 }
@@ -1908,7 +1911,7 @@ void Func_45e6d0(int param_1) {
         if (p->m_nNumber == param_1 && p->m_pData != 0 && p->m_nRefCount == 0) {
             RwFree(p->m_pData);
             p->m_pData = 0;
-            RemoveModel_408cd0(i + 0x649b);
+            StreamingRemoveModel(i + 0x649b);
         }
     }
     return;
@@ -2062,7 +2065,7 @@ void CPickups::DoCollectableEffects(CEntity* entity) {
         float factor = (float)(0.5 + sn * 0.5);
         float intensity = (float)(((14.0 - dist) * factor) / 14.0);
         unsigned char c = (unsigned char)(int)(intensity * 255.0);
-        StoreStaticShadow((uintptr_t)entity, 2, gShadowTextures_cdb2f0[5], &pos, 2.0f, 0.0f, 0.0f, -2.0f,
+        StoreStaticShadow((uintptr_t)entity, 2, gShadowTextures[5], &pos, 2.0f, 0.0f, 0.0f, -2.0f,
                          0, c, c, c, 4.0f, 1.0f, 40.0f, false, 0.0f);
         RegisterCorona((uintptr_t)entity, 0, c, c, c, 255, &pos, 0.6f, 40.0f, 9,
                        0, 0, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 0);
@@ -2093,7 +2096,7 @@ void CPickups::DoMineEffects(CEntity* entity) {
         float factor = (float)(0.5 + sn * 0.5);
         float intensity = (float)(((20.0 - dist) * factor) / 20.0);
         unsigned char c = (unsigned char)(int)(intensity * 64.0);
-        StoreStaticShadow((uintptr_t)entity, 2, gShadowTextures_cdb2f0[5], &pos, 2.0f, 0.0f, 0.0f, -2.0f,
+        StoreStaticShadow((uintptr_t)entity, 2, gShadowTextures[5], &pos, 2.0f, 0.0f, 0.0f, -2.0f,
                          0, c, 0, 0, 4.0f, 1.0f, 40.0f, false, 0.0f);
         RegisterCorona((uintptr_t)entity, 0, c, 0, 0, 255, &pos, 0.6f, 40.0f, 9,
                        0, 0, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 0);
@@ -2212,8 +2215,8 @@ void CPickups::PictureTaken() {
         float dz = pos.z - cam.z;
         float dist = sqrtf(dx * dx + dy * dy + dz * dz);
         if (dist < (90.0 / gCamera.FindCamFOV()) * 20.0) {
-            if (gCamera.IsSphereVisibleM(&pos, 0.2f, &gCamera.field_a4c) ||
-                (gCamera.m_bMirrorActive && gCamera.IsSphereVisibleM(&pos, 0.2f, &gCamera.field_a94))) {
+            if (gCamera.IsSphereVisibleM(&pos, 0.2f, &gCamera.m_matInverse) ||
+                (gCamera.m_bMirrorActive && gCamera.IsSphereVisibleM(&pos, 0.2f, &gCamera.m_matMirrorInverse))) {
                 if (dist < bestDist) {
                     bestDist = dist;
                     bestIdx = i;
@@ -2484,7 +2487,7 @@ void Func_45eb10(CVehiclePoolSlot* vehicle) {
         if (entry->m_nRefCount == 0) {
             RwFree(entry->m_pData);
             entry->m_pData = 0;
-            RemoveModel_408cd0(recSlot + 0x649b);
+            StreamingRemoveModel(recSlot + 0x649b);
         }
     }
 }

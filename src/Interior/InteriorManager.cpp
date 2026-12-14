@@ -69,7 +69,7 @@ static float BitsFloat(int i) {
     return u.f;
 }
 void StreamSpecialPeds(int a0);                        // 0x40cc20
-void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
+void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
 static inline void EnsureMatrix_5a74b0(CPlaceable* obj) {
     obj->AllocateMatrix();                                  // 0x560570
     obj->m_placement.UpdateMatrix((CMatrix*)obj->m_matrix); // 0x5600f0
@@ -172,7 +172,7 @@ bool InteriorManager_c::IsGroupActive(int id) {
 // 0x5ae220
 bool InteriorManager_c::HasInteriorHadStealDataSetup(Interior_c* p) {
     for (int i = 0; i < m_InteriorCount; i++) {
-        if (field_42a8[i] == p->field_8)
+        if (m_stealInfoSetupIds[i] == p->field_8)
             return true;
     }
     return false;
@@ -326,10 +326,8 @@ void InteriorManager_c::SetEntryExitPtr(CEntryExit* exit) {
             (this->m_EnExRect.right != exit->m_entranceRect.right)) {
             this->m_ObjectCount = 0;
             this->m_InteriorCount = 0;
-            this->field_472c = 0x1010101;
-            this->field_4730 = 0x1010101;
-            this->field_4734 = 0x1010101;
-            this->field_4738 = 0x1010101;
+            for (int i = 0; i < 16; i++)
+                m_PedFlags[i] = 1;
         }
         this->m_EnEx = exit;
         this->m_EnExRect = exit->m_entranceRect;
@@ -500,9 +498,9 @@ void InteriorManager_c::Exit() {
     for (InteriorGroup_c* n = (InteriorGroup_c*)m_InteriorGroupList.head; n; n = n->Next()) {
         n->Exit();
     }
-    (&m_InteriorGroupList)->Func_4b03c0();
-    (&m_InteriorPool)->Func_4b03c0();
-    (&m_InteriorGroupPool)->Func_4b03c0();
+    (&m_InteriorGroupList)->RemoveAll();
+    (&m_InteriorPool)->RemoveAll();
+    (&m_InteriorGroupPool)->RemoveAll();
     g_furnitureMan.Exit();
 }
 

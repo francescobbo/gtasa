@@ -56,14 +56,14 @@ int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni); // 0x76
 CIm2DVertex gSpriteVerts[8]; // 0xd0bac0
 float gSpriteNearZ; // 0xd0bab8
 float gSpriteRecipZ; // 0xd0babc
-int gField_d0bab0; // 0xd0bab0
-int gField_d0bab4; // 0xd0bab4
+int gSprite2dNextBufferIndex; // 0xd0bab0 name: Android CSprite2d::nextBufferIndex
+int gSprite2dNextBufferVertex; // 0xd0bab4 name: Android CSprite2d::nextBufferVertex
 
 // Per-frame values: screen z and 1 / near plane of the main camera.
 // 0x756aa0
 void Sprite2dInitPerFrame() {
-    gField_d0bab4 = 0;
-    gField_d0bab0 = 0;
+    gSprite2dNextBufferVertex = 0;
+    gSprite2dNextBufferIndex = 0;
     gSpriteRecipZ = 1.0f / gRwCamera->nearPlane;
     gSpriteNearZ = gRwEngineInstance->dOpenDevice.zBufferNear;
 }
@@ -118,12 +118,12 @@ void SetSpriteMaskVertices_757430(int count, const float* positions, float z) {
 // draws the queued glyph quads
 // 0x756b20 target: ?FlushSpriteBuffer_756b20@@YAXXZ
 __declspec(noinline) void FlushSpriteBuffer_756b20() { // 0x757d90 jumps here
-    if (gField_d0bab4 <= 0)
+    if (gSprite2dNextBufferVertex <= 0)
         return;
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(9, (void*)(intptr_t)2);
-    Im2DRenderIndexed(3, gQuadVerts, gField_d0bab4, gTempIndices, gField_d0bab0);
-    gField_d0bab4 = 0;
-    gField_d0bab0 = 0;
+    Im2DRenderIndexed(3, gQuadVerts, gSprite2dNextBufferVertex, gTempIndices, gSprite2dNextBufferIndex);
+    gSprite2dNextBufferVertex = 0;
+    gSprite2dNextBufferIndex = 0;
 }
 
 // The quad's vertices for a rectangle; colours per corner (top left, top right, bottom right,
@@ -319,18 +319,18 @@ CSprite2d::~CSprite2d() { Delete(); }
 // 0x757d90
 void SetSpriteQuad_757d90(const CRect& rc, const unsigned char* c, float u0, float v0, float u1, float v1,
                           float u2, float v2, float u3, float v3) {
-    int b = gField_d0bab4;
+    int b = gSprite2dNextBufferVertex;
     SetQuadVertices_757520(&gQuadVerts[b], rc, c, c, c, c, u0, v0, u1, v1, u2, v2, u3, v3);
-    unsigned short* i = &gTempIndices[gField_d0bab0];
+    unsigned short* i = &gTempIndices[gSprite2dNextBufferIndex];
     i[0] = (unsigned short)b;
     i[1] = (unsigned short)(b + 1);
     i[2] = (unsigned short)(b + 2);
     i[3] = (unsigned short)(b + 3);
     i[4] = (unsigned short)b;
     i[5] = (unsigned short)(b + 2);
-    gField_d0bab4 += 4;
-    gField_d0bab0 += 6;
-    if (gField_d0bab4 > 0x5fc || gField_d0bab0 > 0xffa)
+    gSprite2dNextBufferVertex += 4;
+    gSprite2dNextBufferIndex += 6;
+    if (gSprite2dNextBufferVertex > 0x5fc || gSprite2dNextBufferIndex > 0xffa)
         FlushSpriteBuffer_756b20();
 }
 

@@ -16,11 +16,11 @@
 unsigned int g_cb9048; // 0xcb9048
 tHeliLight gHeliSearchLights[4]; // 0xcb9050
 CHeli* gHelis[2]; // 0xcb903c
-int g_cb9044; // 0xcb9044
+int gNumberOfSearchLights; // 0xcb9044 name: Android CHeli::NumberOfSearchLights
 
 unsigned gNextHeliTime_cb9038; // 0xcb9038
-extern char g_94b360;                                  // 0x94b360
-extern char g_c0fee4;                                  // 0xc0fee4
+extern char gPoliceHelisAllowed;                                  // 0x94b360
+extern char gUseNewsHeliInAdditionToPolice;                                  // 0xc0fee4
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 CHeli* Func_6fad60(CPlayerPed* ped, bool police);           // 0x6fad60 creates a helicopter
 bool PlayerNoRain();                                   // 0x7608e0
@@ -34,7 +34,7 @@ static inline bool HeliGone_6fc(CHeli* h) {
 void UpdateHelis() {
     int count = 0;
     bool police = false;
-    g_cb9044 = 0;
+    gNumberOfSearchLights = 0;
     int allowed = FindPlayerWanted(-1)->NumOfHelisRequired();
     if (gHelis[0]) {
         count = 1;
@@ -48,7 +48,7 @@ void UpdateHelis() {
     }
     if (PlayerNoRain() || gCurrArea != 0)
         allowed = 0;
-    if (!g_94b360)
+    if (!gPoliceHelisAllowed)
         allowed = 0;
     if (gOldWeather == 0x13 || gNewWeather == 0x13)
         allowed = 0;
@@ -58,7 +58,7 @@ void UpdateHelis() {
     if (gHelis[1] && gHelis[1]->m_modelIndex == 0x1e8)
         makePolice = false;
     char enabled;
-    if (!g_c0fee4) {
+    if (!gUseNewsHeliInAdditionToPolice) {
         makePolice = false;
         enabled = gStreamingInfo[497].loadState;
     } else
@@ -116,11 +116,11 @@ void UpdateHelis() {
 
 void Func_6fa220(uintptr_t, CVector, CVector, float, float, unsigned char, unsigned char, CVector*, CVector*, CVector*, unsigned int, float, float, float, float); // 0x6fa220 (cdecl; the vectors by value)
 
-// calls 0x6fa220 for each of the g_cb9044 entries (per-entry fields +0x00..+0x40)
+// calls 0x6fa220 for each of the gNumberOfSearchLights entries (per-entry fields +0x00..+0x40)
 // 0x6fc590
 void Func_6fc590() {
     unsigned char i = 0;
-    if ((unsigned int)g_cb9044 > 0) {
+    if ((unsigned int)gNumberOfSearchLights > 0) {
         do {
             Func_6fa220(gHeliSearchLights[i].m_nCoronaIndex, gHeliSearchLights[i].m_vecOrigin, gHeliSearchLights[i].m_vecTarget,
                         gHeliSearchLights[i].m_fTargetRadius, gHeliSearchLights[i].m_fPower,
@@ -128,6 +128,6 @@ void Func_6fc590() {
                         &gHeliSearchLights[i].m_vecUseless[0], &gHeliSearchLights[i].m_vecUseless[1], &gHeliSearchLights[i].m_vecUseless[2],
                         0, 0.05f, 0.0f, 0.0f, 1.0f);
             i = i + 1;
-        } while ((unsigned int)i < (unsigned int)g_cb9044);
+        } while ((unsigned int)i < (unsigned int)gNumberOfSearchLights);
     }
 }

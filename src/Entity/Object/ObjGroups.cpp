@@ -43,10 +43,10 @@ FILE* FileOpen(const char* name, const char* mode);
 int FileClose(FILE* f);
 void SetWorkDir(const char* dir);
 char* LoadLine(FILE* f);
-extern float g_ccef30;
+extern float gAspectRatio;
 extern unsigned char gClockHours;
 void UpdateCoronaCoors_731010(uintptr_t id, CVector* pos, float farClip, float angle);
-extern float g_d0d074;
+extern float gRain;
 extern float gWeatherA;
 extern float gWeatherB;
 void WorldRemove(class CEntity* e);
@@ -74,7 +74,7 @@ int GxtStrlen(const char* s);
 void ExpandKeyTokens(char* s);
 extern char gStatNameBuf[356];
 int ProcessString_737b90(char draw, float x0, float y, const char* s);
-void RemoveAllObjGroups_734c30();
+void ShutdownEscalators();
 
 float Func_734240();
 void Func_7342d0();
@@ -83,8 +83,8 @@ void RenderPlaneTrails();
 void ClearPlaneTrails_734540();
 void Func_734ac0();
 void Func_734b80();
-void RemoveAllObjGroups_734c30();
-void Func_734fa0();
+void ShutdownEscalators();
+void ShutdownMovingThings();
 void InitObjGroups();
 static inline void UpdateStep_735(CObject* o);
 void Func_735bc0();
@@ -125,7 +125,7 @@ void Font_736ef0(unsigned char a);
 unsigned char Func_736f30(unsigned char c);
 float ScriptTextCharWidth(unsigned char c);
 float FontCharWidth(unsigned char c);
-void Func_737110();
+void InitFontPerFrame();
 void RenderFontBuffer();
 void PrintStringPart_737440(float x, float y, const char* start, const char* end, float spacing);
 float Func_737a70(const char* s, bool full, bool scriptText);
@@ -138,13 +138,13 @@ void PrintString(float x, float y, const char* s);
 void PrintStringFromBottom_738290(float x, float y, const char* s);
 
 extern CPlaneTrail gPlaneTrails_cd1950[3];
-extern CFontRun gRunState_cd2078;
+extern CFontRun gFontRenderState;
 extern unsigned short gModelId_93fefc;
 extern unsigned short gModelId_93ff00;
-extern char gFontBuffer_cd1c58[0x200];
+extern char gFontBuffer[0x200];
 extern CFontDetails gFontDetails;
 extern unsigned char gFontProps[2][0xd2];
-extern CEscalator gRecs_ccef50[32];
+extern CEscalator gEscalators[32];
 extern short gLineIndices_94cf18[38];
 extern char gDeletingObjects;
 extern char* gFontBufferPtr;
@@ -164,7 +164,7 @@ extern CSprite2d gButtonSprites[15];
 // 0x734b90
 void CEntity::Func_734b90() {
     for (int i = 0; i < 32; i++) {
-        CEscalator* r = &gRecs_ccef50[i];
+        CEscalator* r = &gEscalators[i];
         if (!r->active || r->id != this)
             continue;
         if (r->created) {
@@ -184,10 +184,11 @@ void CEntity::Func_734b90() {
     }
 }
 // the same for every group (also clearing +0x78)
+// name: Android CEscalators::Shutdown (SwitchOff inlined)
 // 0x734c30
-void RemoveAllObjGroups_734c30() {
+void ShutdownEscalators() {
     for (int g = 0; g < 32; g++) {
-        CEscalator* r = &gRecs_ccef50[g];
+        CEscalator* r = &gEscalators[g];
         if (!r->created)
             continue;
         for (int i = 0; i < r->count[1] + r->count[2] + r->count[0]; i++) {
@@ -253,15 +254,16 @@ void CEscalator::AddThisOne(const CVector& a, const CVector& b, const CVector& c
     owner->RegisterReference(&id);
 }
 
+// name: Android CMovingThings::Shutdown (only calls CEscalators::Shutdown; in CGame::Shutdown after StuntJumps)
 // 0x734fa0
-void Func_734fa0() { RemoveAllObjGroups_734c30(); }
+void ShutdownMovingThings() { ShutdownEscalators(); }
 
 // a free record set up
 // 0x734fe0
 void Func_734fe0(CVector* a, CVector* b, CVector* c, CVector* d, bool flag, CEntity* owner) {
     for (int i = 0; i < 32; i++) {
-        if (!gRecs_ccef50[i].active) {
-            gRecs_ccef50[i].AddThisOne(*a, *b, *c, *d, flag, owner);
+        if (!gEscalators[i].active) {
+            gEscalators[i].AddThisOne(*a, *b, *c, *d, flag, owner);
             return;
         }
     }
@@ -271,9 +273,9 @@ void Func_734fe0(CVector* a, CVector* b, CVector* c, CVector* d, bool flag, CEnt
 void InitObjGroups() {
     ClearPlaneTrails_734540();
     ClearSomething_73eab0();
-    RemoveAllObjGroups_734c30();
+    ShutdownEscalators();
     for (int g = 0; g < 32; g++)
-        gRecs_ccef50[g].SwitchOff();
+        gEscalators[g].SwitchOff();
 }
 extern float gTimeStep;                          // 0xc0fd50
 void WorldAdd(CEntity* e);                       // 0x57c410
@@ -441,8 +443,8 @@ void Func_735bc0() {
     if (gReplayMode == 1)
         return;
     for (int i = 0; i < 32; i++)
-        if (gRecs_ccef50[i].active)
-            gRecs_ccef50[i].Update();
+        if (gEscalators[i].active)
+            gEscalators[i].Update();
 }
 
 // Separate retail leaf entries return incoming ECX without accessing storage.

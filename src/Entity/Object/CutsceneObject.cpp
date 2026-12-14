@@ -131,7 +131,7 @@ void Func_747290(CEntity* e, float a, float b, float c, float d, float e2, float
 extern float gTc_c0d0a8[16];                                                           // 0xc0d0a8
 extern float gTc_c0d068[16];                                                           // 0xc0d068
 extern float gTc[16];                                                                  // 0xc0d1a8
-extern float gTc_c0d168[16];                                                           // 0xc0d168
+extern float gShadowFrontY[16];                                                           // 0xc0d168
 extern float gTc_c0d128[16];                                                           // 0xc0d128
 extern float gTc_c0d0e8[16];                                                           // 0xc0d0e8
 void Func_5fb660(RwObject* clump);                                                       // 0x5fb660
@@ -155,7 +155,7 @@ void CCutsceneObject::PreRender() {
     gRealTimeShadows.DoShadowThisFrame((CPhysical*)this);
     if (m_shadow == 0) {
         int i = gTimeCycleIndex;
-        Func_747290(this, gTc_c0d0a8[i], gTc_c0d068[i], gTc[i], gTc_c0d168[i], gTc_c0d128[i], gTc_c0d0e8[i]);
+        Func_747290(this, gTc_c0d0a8[i], gTc_c0d068[i], gTc[i], gShadowFrontY[i], gTc_c0d128[i], gTc_c0d0e8[i]);
     }
     if (m_modelIndex == 1) {
         Func_5fb660(m_rwObject);

@@ -71,11 +71,11 @@ void CAEWeatherAudioEntity::Func_511fc0(int ev) {
 // 0x5109c0
 void CAEWeatherAudioEntity::StaticReset() {
     gRainAudioVolume = -100.0f;
-    if (g_93c6b8.m_IsInUse) {
-        g_93c6b8.StopSoundAndForget();
+    if (gRainSoundL.m_IsInUse) {
+        gRainSoundL.StopSoundAndForget();
     }
-    if (g_93c760.m_IsInUse) {
-        g_93c760.StopSoundAndForget();
+    if (gRainSoundR.m_IsInUse) {
+        gRainSoundR.StopSoundAndForget();
         return;
     }
 }
@@ -128,10 +128,10 @@ void CAEWeatherAudioEntity::Func_510a00() {
         }
     }
     float level;
-    if (!(g_d0d074 <= 0.0f) && !PlayerNoRain() && !WheelEffectsInterior() && gCurrArea == 0) {
+    if (!(gRain <= 0.0f) && !PlayerNoRain() && !WheelEffectsInterior() && gCurrArea == 0) {
         if (!(gRainAudioVolume > -50.0))
             gRainAudioVolume = -50.0f;
-        double r = NonnegativeRainInput(g_d0d074 - (double)0.2f);
+        double r = NonnegativeRainInput(gRain - (double)0.2f);
         float v = (float)(r / (double)0.8f);
         float l = log10f(v);
         double t = l * 20.0;
@@ -147,22 +147,22 @@ void CAEWeatherAudioEntity::Func_510a00() {
     }
     if (level == -100.0 && gRainAudioVolume <= -50.0) {
         gRainAudioVolume = -100.0f;
-        if (g_93c6b8.m_IsInUse)
-            g_93c6b8.StopSoundAndForget();
-        if (g_93c760.m_IsInUse)
-            g_93c760.StopSoundAndForget();
+        if (gRainSoundL.m_IsInUse)
+            gRainSoundL.StopSoundAndForget();
+        if (gRainSoundR.m_IsInUse)
+            gRainSoundR.StopSoundAndForget();
         return;
     }
-    if (!g_93c6b8.m_IsInUse) {
+    if (!gRainSoundL.m_IsInUse) {
         if (!AEAudioHardware.IsSoundBankLoaded(0x69, 6)) {
             AEAudioHardware.LoadSoundBank(0x69, 6);
             return;
         }
-        g_93c6b8.Initialise(6, 1, 0, this, 0x41, 0x15e, 0, 0);
-        g_93c6b8.PlayTwinLoopSound(a, gRainAudioVolume, 1.0f, 1.0f, 1.0f, 0x23);
+        gRainSoundL.Initialise(6, 1, 0, this, 0x41, 0x15e, 0, 0);
+        gRainSoundL.PlayTwinLoopSound(a, gRainAudioVolume, 1.0f, 1.0f, 1.0f, 0x23);
     } else {
-        g_93c6b8.UpdateTwinLoopSound(a, gRainAudioVolume, 1.0f);
-        if (g_93c6b8.DoSoundsSwitchThisFrame()) {
+        gRainSoundL.UpdateTwinLoopSound(a, gRainAudioVolume, 1.0f);
+        if (gRainSoundL.DoSoundsSwitchThisFrame()) {
             short idx = (short)(g_93c69c + 1);
             if (idx > 11)
                 idx = 2;
@@ -175,17 +175,17 @@ void CAEWeatherAudioEntity::Func_510a00() {
             g_93c69c = idx;
         }
     }
-    if (!g_93c760.m_IsInUse) {
+    if (!gRainSoundR.m_IsInUse) {
         if (!AEAudioHardware.IsSoundBankLoaded(0x69, 6)) {
             AEAudioHardware.LoadSoundBank(0x69, 6);
             return;
         }
-        g_93c760.Initialise(6, 0, 1, this, 0x41, 0x15e, 0x32, 0x32);
-        g_93c760.PlayTwinLoopSound(b, gRainAudioVolume, 1.0f, 1.0f, 1.0f, 0x23);
+        gRainSoundR.Initialise(6, 0, 1, this, 0x41, 0x15e, 0x32, 0x32);
+        gRainSoundR.PlayTwinLoopSound(b, gRainAudioVolume, 1.0f, 1.0f, 1.0f, 0x23);
         return;
     }
-    g_93c760.UpdateTwinLoopSound(b, gRainAudioVolume, 1.0f);
-    if (g_93c760.DoSoundsSwitchThisFrame()) {
+    gRainSoundR.UpdateTwinLoopSound(b, gRainAudioVolume, 1.0f);
+    if (gRainSoundR.DoSoundsSwitchThisFrame()) {
         short idx = (short)(g_93c69c + 1);
         if (idx > 11)
             idx = 2;

@@ -88,6 +88,10 @@ def main():
     a = sys.argv[1:]
     if "-f" not in a:
         sys.exit(__doc__)
+    if "--apply" in a:  # held from the parse to the write: the edit positions come from the parse
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import rename
+        _lock = rename.tree_lock()  # noqa: F841 (held until the process ends)
     want = {}
     for l in open(a[a.index("-f") + 1]):
         l = l.split("#")[0].split()

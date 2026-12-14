@@ -57,7 +57,7 @@ void CTaskSimpleGoTo::LookBeyondTarget(CPed* ped) {
         return;
     if ((&ped->m_intelligence->m_TaskMgr)->GetTaskSecondary(5))
         return;
-    if (ped == (CPed*)FindPlayerPed(-1) && !pad->field_10e)
+    if (ped == (CPed*)FindPlayerPed(-1) && !pad->DisablePlayerControls)
         return;
     if (m_Parent && (m_Parent->GetTaskType() == 0x395 || m_Parent->GetTaskType() == 0x3ab))
         return;

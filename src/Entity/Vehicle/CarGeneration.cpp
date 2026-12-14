@@ -63,7 +63,7 @@
 #include "World.h"
 #include "Task.h"
 // definitions of globals that the original unit defined in its preamble
-extern int gLastCopCar_9e0bf8; // 0x9e0bf8
+extern int gLastTimeLawEnforcerCreated; // 0x9e0bf8
 struct CZone* gPlayerZone; // 0xc98fd4
 
 
@@ -116,11 +116,11 @@ void Func_42ef00_434(CEntity* other, CEntity* veh, float* speed, float cruise); 
 // 0x465b80 (6 or 7 by 0x70c4c0) and lose the flag
 void RemoveDistantCars();
 
-extern float g_9141a4;                   // 0x9141a4
+extern float gCarDensityMultiplier;                   // 0x9141a4
 extern int g_9141a8; // 0x9141a8
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);     // 0x560ce0
-extern char gFlag_9141ac;                                      // 0x9141ac
-extern int g_c3099c;                                           // 0xc3099c
+extern char gAllowEmergencyServicesToBeCreated;                                      // 0x9141ac
+extern int gZonesCurrLevel;                                           // 0xc3099c
 extern unsigned g_9e0bf0; // 0x9e0bf0
 extern unsigned g_9e0bf4; // 0x9e0bf4
 int GangWarFightingGoingOn(); // 0x446950
@@ -168,8 +168,8 @@ static float VehHeight_431(CVehicle* v);
 
 extern int g_9141a8; // 0x9141a8
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);     // 0x560ce0
-extern char gFlag_9141ac;                                      // 0x9141ac
-extern int g_c3099c;                                           // 0xc3099c
+extern char gAllowEmergencyServicesToBeCreated;                                      // 0x9141ac
+extern int gZonesCurrLevel;                                           // 0xc3099c
 extern unsigned g_9e0bf0; // 0x9e0bf0
 extern unsigned g_9e0bf4; // 0x9e0bf4
 int GangWarFightingGoingOn(); // 0x446950
@@ -296,8 +296,8 @@ void MaybeSetModelDeletable(int id);                                     // 0x40
 // the vehicle's virtual at vtable +0xd4 (slot 53 = CVehicle::GetHeightAboveRoad, 0x6f21c0): a height above its base
 static float VehHeight_431(CVehicle* v);
 
-extern char g_bffc15; // 0xbffc15
-extern char g_bffc14; // 0xbffc14
+extern char gbLARiots_NoPoliceCars; // 0xbffc15
+extern char gbLARiots; // 0xbffc14
 extern char g_9e0c02; // 0x9e0c02
 CVector* FindPlayerCoors_560f20(int player);     // 0x560f20
 CVector* FindPlayerSpeed(int player);                 // 0x560d60
@@ -454,7 +454,7 @@ void MaybeSetModelDeletable(int id);                                     // 0x40
 // the vehicle's virtual at vtable +0xd4 (slot 53 = CVehicle::GetHeightAboveRoad, 0x6f21c0): a height above its base
 static float VehHeight_431(CVehicle* v);
 
-extern int g_c98fdc; // 0xc98fdc
+extern int gPopCycleCurrentZoneType; // 0xc98fdc
 void Draft_42b6c0(CHeli* veh, float targetAngle, float dist, char flag); // 0x42b6c0
 
 // Unit 0x427520-0x439140 (start: low objmap boundary, cut by affinity): car generation (behaviour; names ours).
@@ -657,7 +657,7 @@ void MaybeSetModelDeletable(int id);                                     // 0x40
 // the vehicle's virtual at vtable +0xd4 (slot 53 = CVehicle::GetHeightAboveRoad, 0x6f21c0): a height above its base
 static float VehHeight_431(CVehicle* v);
 
-extern char g_bffc14; // 0xbffc14
+extern char gbLARiots; // 0xbffc14
 extern char g_9e0c02; // 0x9e0c02
 CVector* FindPlayerCoors_560f20(int player);     // 0x560f20
 CVector* FindPlayerSpeed(int player);                 // 0x560d60
@@ -758,7 +758,7 @@ void GenerateOneRandomCar_431fb0() {
     char lookingDown = 0, startMoving = 0, gangZone = 0;
     CVector pc = *FindPlayerCoors_560f20(gPlayerIndex);
     CVector ps = *FindPlayerSpeed(-1);
-    float density = g_9141a4;
+    float density = gCarDensityMultiplier;
     int total = gCarCounts[6] + gCarCounts[5] + gCarCounts[2] + gCarCounts[1] + gCarCounts[0];
     if (Func_7608a0())
         density = (float)(density * 0.6000000238418579);
@@ -769,7 +769,7 @@ void GenerateOneRandomCar_431fb0() {
         return;
     int model, type;
     CWanted* w = FindPlayerWanted(-1);
-    if (w->m_WantedLevel > 1 && gCarCounts[1] < (unsigned char)(char)FindPlayerWanted(-1)->field_1a && (unsigned char)(char)FindPlayerWanted(-1)->m_NumCopsInPursuit < (unsigned char)(char)FindPlayerWanted(-1)->m_MaxCopsInPursuit && !gCurrArea && !GangWarFightingGoingOn() && (FindPlayerWanted(-1)->m_WantedLevel > 3 || (FindPlayerWanted(-1)->m_WantedLevel > 2 && gTimeMs > gLastCopCar_9e0bf8 + 5000) || gTimeMs > gLastCopCar_9e0bf8 + 8000)) {
+    if (w->m_WantedLevel > 1 && gCarCounts[1] < (unsigned char)(char)FindPlayerWanted(-1)->field_1a && (unsigned char)(char)FindPlayerWanted(-1)->m_NumCopsInPursuit < (unsigned char)(char)FindPlayerWanted(-1)->m_MaxCopsInPursuit && !gCurrArea && !GangWarFightingGoingOn() && (FindPlayerWanted(-1)->m_WantedLevel > 3 || (FindPlayerWanted(-1)->m_WantedLevel > 2 && gTimeMs > gLastTimeLawEnforcerCreated + 5000) || gTimeMs > gLastTimeLawEnforcerCreated + 8000)) {
         model = ChoosePoliceCarModel(0);
         type = 0xd;
     } else {
@@ -779,14 +779,14 @@ void GenerateOneRandomCar_431fb0() {
         if ((type == 0xd || type == 0x18) && FindPlayerWanted(-1)->m_WantedLevel >= 1)
             return;
     }
-    if (IsPlayerInSpecialArea() && !g_bffc15 && (char)(rand() & 0x7f) < 0x37) {
+    if (IsPlayerInSpecialArea() && !gbLARiots_NoPoliceCars && (char)(rand() & 0x7f) < 0x37) {
         model = ChoosePoliceCarModel(0);
         type = 0xd;
     }
     // spawn direction (dx, dy), the cone (angle) and whether behind counts (flag)
     float dx, dy, angle;
     int flag = 0;
-    if (gCamera.field_974.up.z < -0.9f) {
+    if (gCamera.m_cameraMatrix.up.z < -0.9f) {
         lookingDown = 1;
         dx = dy = 0.707f;
         angle = -1.0f;
@@ -835,8 +835,8 @@ void GenerateOneRandomCar_431fb0() {
                     break;
             }
         } else {
-            dx = gCamera.field_dc;
-            dy = gCamera.field_e0;
+            dx = gCamera.CamFrontXNorm;
+            dy = gCamera.CamFrontYNorm;
             angle = 0.707f;
             flag = (gFrameCounter & 1) ? 0 : 1;
         }
@@ -844,7 +844,7 @@ void GenerateOneRandomCar_431fb0() {
     bool notCopWanted = !(type == 0xd && FindPlayerWanted(-1)->m_WantedLevel >= 1);
     CVector pos;
     float t = dy;
-    if (!FindSpawnPoint(pc, dx, dy, angle, flag, (float)(gCamera.field_f4 * 160.0), 38.0f, &pos, (CNodeAddress*)&nodeA, (CNodeAddress*)&nodeB, &t,
+    if (!FindSpawnPoint(pc, dx, dy, angle, flag, (float)(gCamera.GenerationDistMultiplier * 160.0), 38.0f, &pos, (CNodeAddress*)&nodeA, (CNodeAddress*)&nodeB, &t,
                                notCopWanted, 0))
         return;
     CPathNode* na = NodeOf_431(nodeA);
@@ -897,7 +897,7 @@ void GenerateOneRandomCar_431fb0() {
     if (gPlayerZone) {
         int zt = GetZoneInfo(&pos.x, 0)->m_popFlags & 0x1f;
         if (zt >= 0x11 && zt <= 0x13) {
-            if (zt != g_c98fdc)
+            if (zt != gPopCycleCurrentZoneType)
                 return;
             gangZone = 1;
         }
@@ -1200,7 +1200,7 @@ void GenerateOneRandomCar_431fb0() {
         float lim = (float)v->m_nExtendedRemovalRange;
         if (!(lim < 170.0))
             lim = 170.0f;
-        if (gCamera.field_f4 * lim < dist || gCamera.field_f4 * 150.0 > dist) {
+        if (gCamera.GenerationDistMultiplier * lim < dist || gCamera.GenerationDistMultiplier * 150.0 > dist) {
             Delete_431(v);
             return;
         }
@@ -1209,7 +1209,7 @@ void GenerateOneRandomCar_431fb0() {
         c.x = cp->x - vp->x;
         c.y = cp->y - vp->y;
         c.z = cp->z - vp->z;
-        if (gCamera.field_f4 * 120.0 > c.Magnitude2D() || lookingDown || v->m_modelIndex == 0x1e4) {
+        if (gCamera.GenerationDistMultiplier * 120.0 > c.Magnitude2D() || lookingDown || v->m_modelIndex == 0x1e4) {
             Delete_431(v);
             return;
         }
@@ -1238,7 +1238,7 @@ void GenerateOneRandomCar_431fb0() {
     if (IsPlayerInSpecialArea())
         v->m_fHealth = (float)(rand() % 1000);
     if (type == 0xd)
-        gLastCopCar_9e0bf8 = gTimeMs;
+        gLastTimeLawEnforcerCreated = gTimeMs;
     if (v->m_modelIndex == 0x1c9) {
         st = (st & 7) | 0x18;
         v->m_autoPilot.m_nCarDrivingStyle = 2;
@@ -1264,7 +1264,7 @@ void GenerateOneRandomCar_431fb0() {
             g_9e0bfc = RandomFloat(600.0f, 1200.0f);
     } else if (startMoving) {
         short mm = v->m_modelIndex;
-        if ((mm == 0x1cf || mm == 0x1cd || mm == 0x209 || mm == 0x20a || mm == 0x245 || mm == 0x24a) && !g_bffc14 && RandomRange(0, 7) == 0 && Draft_42e580(v, type))
+        if ((mm == 0x1cf || mm == 0x1cd || mm == 0x209 || mm == 0x20a || mm == 0x245 || mm == 0x24a) && !gbLARiots && RandomRange(0, 7) == 0 && Draft_42e580(v, type))
             SetUpCarOccupants(v, type, 1, 1, 0, 0x63);
         else {
             SetUpCarOccupants(v, type, 1, 1, 0, 0x63);
@@ -1410,7 +1410,7 @@ void RemoveCarsIfThePoolGetsFull() {
             continue;
         short k = 0;
         for (;;) {
-            if (g_9e0bc4[k] == v)
+            if (gCarsToKeep[k] == v)
                 break;
             if (++k >= 2)
                 break;

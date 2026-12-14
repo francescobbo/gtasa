@@ -71,9 +71,9 @@ static inline float* PosOf_439140(CPlaceable* e) {
 
 void SteerTowardDestination(CVehicle* vehicle, CEntity* ignore, float x, float y, float* steer, float* gas, float* brake, char* handbrake); // 0x435500
 // declarations of the functions and externs of the original unit (one line each, no member functions)
-void Func_43b630();
-void Func_43bb10();
-void Func_43c4e0();
+void BeachPartyCheat();
+void FunhouseCheat();
+void CountrysideInvasionCheat();
 void ReleaseWeather();
 extern float gTimeScale;
 void UpdateVehicleRoadCollision_423650(CVehicle* vehicle); // 0x423650
@@ -110,32 +110,32 @@ CVector* FindPlayerSpeed(int player);
 CPhysical* Func_560df0_41e(int player);
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v);
 void Draft_435f40(CVehicle* veh, float* steer, float* gas, float* brake, char* handbrake); // 0x435f40
-extern void (*gCheatFuncs_9142d8[0x5c])();
+extern void (*gCheatFunctions[0x5c])();
 extern char gCheatActive[0x5c];
-extern char g_bd6f3d;
+extern char gCutsceneRunning;
 extern char gCheated;
 unsigned GetUppercaseKey(const char* s);
 extern CText gText;
 void IncrementStat_572cd0(unsigned short stat, float v);
 void SetPedSlots(int* models);
-void BulkCall_43c1f0();
+void EverybodyAttacksPlayerCheat();
 void MoreBulkCall_43b160();
 void Func_5bc1d0(CPed*, char);
 void RequestModel_408b00(int, int);
 void ResortCarLists();
-void SetModelIsDeletable_40a060(int);
+void SetModelIsDeletable(int);
 int GetPedTypeBit(int a0);
 void SetStatValue(unsigned short stat, float v);
-extern char g_c9d00b;
-extern float g_d0d074;
+extern char gOnlyCreateRandomGangMembers;
+extern float gRain;
 extern float gWind;
 extern unsigned short gModel_93fe44;
 extern CAudioEngine AudioEngine;
 void RequestModel_408b00(int model, int flags);
-void LoadAllRequestedModels_40fc00(bool onlyPriority);
-void SetModelIsDeletable_40a060(int model);
+void LoadAllRequestedModels(bool onlyPriority);
+void SetModelIsDeletable(int model);
 void SetModelTxdIsDeletable(int model);
-extern int g_9e0cd4;
+extern int gAwkwardSayStatus;
 void ReleasePlayerConversation();
 extern unsigned char gClockHours;
 float Func_56f540(unsigned short stat);
@@ -727,7 +727,7 @@ void DriveBikeAI(CVehicle* vehicle) {
     }
 }
 
-extern void (*gCheatFuncs_9142d8[0x5c])(); // 0x9142d8
+extern void (*gCheatFunctions[0x5c])(); // 0x9142d8
 char gCheatActive[0x5c]; // 0x9e0c58
 
 // Small out-of-line accessors recovered from retail; original owning type is unestablished.

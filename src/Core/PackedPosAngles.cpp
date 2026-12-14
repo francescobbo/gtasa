@@ -116,8 +116,9 @@ int Func_73b7c0(RwCamera* cam) { return 1; }
 
 extern float gTimeScale; // 0xc0fd58
 extern float gShakeStrength; // 0xcd4240
+// name: Android CMBlur::MotionBlurClose returns TRUE; next to SetDrunkBlur clamp; same slot in CGame::Shutdown
 // 0x73b7d0
-int Func_73b7d0() { return 1; }
+int MotionBlurClose() { return 1; }
 
 // the camera shake strength, clamped to 0..1
 // 0x73b7e0

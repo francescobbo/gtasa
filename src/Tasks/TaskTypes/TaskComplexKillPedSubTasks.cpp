@@ -71,12 +71,12 @@ float g_946768 = 0.0004f; // 0x946768
 float g_ca4ff0 = g_946768 * 10.0; // 0xca4ff0
 
 // global collision models (static initializers)
-// 0x89bf40 target: ??__EgColModel_ca505c@@YAXXZ
-// 0x89dd40 target: ??__FgColModel_ca505c@@YAXXZ
-CColModel gColModel_ca505c; // 0xca505c
+// 0x89bf40 target: ??__EgStrikeColModel@@YAXXZ
+// 0x89dd40 target: ??__FgStrikeColModel@@YAXXZ
+CColModel gStrikeColModel; // 0xca505c name: Android CTaskSimpleFight::m_sStrikeColModel
 // the collision data the model above points to (+0x2c, set by the fight code at 0x63cf50)
-// 0x89bf60 target: ??__EgColData_ca508c@@YAXXZ
-CColData gColData_ca508c; // 0xca508c
+// 0x89bf60 target: ??__EgStrikeColData@@YAXXZ
+CColData gStrikeColData; // 0xca508c name: Android CTaskSimpleFight::m_sStrikeColData
 
 // ---- bulk pass: the rest of the unit, in address order ----
 
@@ -429,7 +429,7 @@ CTask* CTaskComplexReactToAttack::CreateFirstSubTask(CPed* p) {
     field_c = 0;
     if (ped->IsPlayer() && field_10 > 9) {
         CPad* pad = CPad::GetPad(0);
-        if (pad->field_10e == 0 && (pad->GetTarget() || pad->field_0 || pad->field_2 || pad->field_10 || pad->field_12 || pad->field_14 || pad->field_16))
+        if (pad->DisablePlayerControls == 0 && (pad->GetTarget() || pad->NewState.LeftStickX || pad->NewState.LeftStickY || pad->NewState.DPadUp || pad->NewState.DPadDown || pad->NewState.DPadLeft || pad->NewState.DPadRight))
             return new CTaskSimpleNone;
     }
     if (field_20 == 3) {

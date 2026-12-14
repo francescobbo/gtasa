@@ -1,7 +1,7 @@
 #pragma once
 // Scalar globals of .data/.bss shared by several units: one type and one declaration per address.
 // Type = what the original does with it (movzx/movsx width, signedness of the compares), else the units' majority.
-extern int g_914074; // 0x914074
+extern int gMemoryAvailable; // 0x914074
 extern unsigned char g_914117; // 0x914117
 extern unsigned char g_91411c; // 0x91411c
 extern unsigned char g_91411e; // 0x91411e
@@ -9,8 +9,8 @@ extern int g_9146a8; // 0x9146a8
 extern unsigned int gForbiddenNode; // 0x914840
 extern char g_916448; // 0x916448
 extern char g_916449; // 0x916449
-extern unsigned char g_93ea10; // 0x93ea10
-extern signed char gB_93ea11; // 0x93ea11 (a signed count: the camera's help message counter, compared with 0 as signed)
+extern unsigned char gPlayerPedVisible; // 0x93ea10
+extern signed char gbCineyCamMessageDisplayed; // 0x93ea11 (a signed count: the camera's help message counter, compared with 0 as signed)
 extern int g_93ea14; // 0x93ea14
 extern unsigned int g_93eb14_534; // 0x93eb14
 extern unsigned int g_93ec84_52a; // 0x93ec84
@@ -97,16 +97,16 @@ extern unsigned short g_93febc; // 0x93febc
 extern unsigned short g_93fec0; // 0x93fec0
 extern unsigned short gModelId_93fec4; // 0x93fec4
 extern unsigned short gModelId_93fec8; // 0x93fec8
-extern unsigned short gModelId_93fecc; // 0x93fecc
-extern unsigned short gModelId_93fed0; // 0x93fed0
-extern unsigned short gModelId_93fed4; // 0x93fed4
+extern unsigned short gModelJellyfish; // 0x93fecc
+extern unsigned short gModelJellyfish01; // 0x93fed0
+extern unsigned short gModelFish1Single; // 0x93fed4
 extern unsigned short g_93fed8; // 0x93fed8
-extern unsigned short g_93fedc; // 0x93fedc
+extern unsigned short gModelFish2Single; // 0x93fedc
 extern unsigned short g_93fee0; // 0x93fee0
-extern unsigned short g_93fee4; // 0x93fee4
+extern unsigned short gModelFish3Single; // 0x93fee4
 extern unsigned short gModelId_93fee8; // 0x93fee8
-extern unsigned short gModelId_93feec; // 0x93feec
-extern unsigned short gModelId_93fef0; // 0x93fef0
+extern unsigned short gModelTurtle; // 0x93feec
+extern unsigned short gModelDolphin; // 0x93fef0
 extern unsigned short g_93fef4; // 0x93fef4
 extern unsigned short g_93fef8; // 0x93fef8
 extern unsigned short gModelId_93fefc; // 0x93fefc
@@ -167,27 +167,27 @@ extern unsigned short gModelA; // 0x940000
 extern unsigned short g_940004; // 0x940004
 extern unsigned short gModelB; // 0x940008
 extern unsigned short gModelD; // 0x94000c
-extern int g_940880; // 0x940880
+extern int gMaximumWantedLevel; // 0x940880
 extern unsigned char g_9435be; // 0x9435be
-extern int gPlugin_943ff8; // 0x943ff8
+extern int gEnvMapPluginOffset; // 0x943ff8
 extern int gPlugin_943ffc; // 0x943ffc
 extern int gMemoryUsed; // 0x95c898
-extern int g_9dd09c_40a; // 0x9dd09c
-extern char g_9e0554; // 0x9e0554
-extern int gLastCopCar_9e0bf8; // 0x9e0bf8
+extern int gTimeBeforeChangeVehicles; // 0x9dd09c
+extern char gCheckCollisionPosn; // 0x9e0554
+extern int gLastTimeLawEnforcerCreated; // 0x9e0bf8
 extern char gCheatActive[0x5c]; // 0x9e0c58 one flag per cheat (cleared at 0x43a850)
-extern int g_9e22a0; // 0x9e22a0
-extern unsigned int g_9e22b4; // 0x9e22b4
-extern unsigned char g_9e2307; // 0x9e2307
-extern int g_9e2360; // 0x9e2360
-extern unsigned int g_9e2368; // 0x9e2368
-extern unsigned int g_9e236c; // 0x9e236c
-extern unsigned char g_9e2630; // 0x9e2630
+extern int gEntryExitStackPosn; // 0x9e22a0
+extern unsigned int gNumVisibleEntryExitEntities; // 0x9e22b4
+extern unsigned char gGameLogicGameState; // 0x9e2307
+extern int gTimeOfLastEvent; // 0x9e2360
+extern unsigned int gPrintFocusHelpTimer; // 0x9e2368
+extern unsigned int gPrintFocusHelpCounter; // 0x9e236c
+extern unsigned char gGangWarsActive; // 0x9e2630
 extern char g_9e2632; // 0x9e2632
-extern char g_9e2633; // 0x9e2633
-extern int g_9e2634; // 0x9e2634
-extern int g_9e3a70_44a; // 0x9e3a70
-extern unsigned int gNumGarages_9e3ab4; // 0x9e3ab4
+extern char gCanTriggerGangWarWhenOnAMission; // 0x9e2633
+extern int gGangWarsNumSpecificZones; // 0x9e2634
+extern int gGarageLastTimeHelpMessage; // 0x9e3a70
+extern unsigned int gNumGarages; // 0x9e3ab4
 extern char g_bfc063; // 0xbfc063
 extern char g_9ef5ed; // 0x9ef5ed
 extern class CPhoneBooth* g_9ef5f0; // 0x9ef5f0
@@ -200,21 +200,21 @@ extern CPlayerPed* gD44a_9ef5e8; // 0x9ef5e8
 extern unsigned char gD44a_9ef5ec; // 0x9ef5ec
 extern unsigned short ms_CollectedPickUpIndex; // 0x9f003c
 extern unsigned short ms_NumMessages; // 0x9f0090
-extern unsigned short gNumListB_abac10; // 0xabac10
+extern unsigned short gNumPoliceRestarts; // 0xabac10
 extern unsigned short g_abb8e8; // 0xabb8e8
 extern short g_abb8f4; // 0xabb8f4
-extern short gNumScriptThings3_abb9f8_4990; // 0xabb9f8
-extern short g_abc4d0; // 0xabc4d0
-extern short g_abc4d4; // 0xabc4d4
+extern short gNumberOfScriptCheckpoints; // 0xabb9f8
+extern short gMessageWidth; // 0xabc4d0
+extern short gMessageCentre; // 0xabc4d4
 extern int g_b12014_4a2; // 0xb12014
-extern unsigned int g_b12018_4a2; // 0xb12018
+extern unsigned int gNumPriceModifiers; // 0xb12018
 extern unsigned int gPreRenderCount; // 0xb12588
-extern int g_b1258c; // 0xb1258c
-extern char gUSJLanded_b120c1; // 0xb120c1
-extern int gUSJTimer_b120c4; // 0xb120c4
-extern int gUSJState_b120c8; // 0xb120c8
+extern int gNumTagged; // 0xb1258c
+extern char gStuntJumpHitReward; // 0xb120c1
+extern int gStuntJumpTimer; // 0xb120c4
+extern int gStuntJumpState; // 0xb120c8
 extern int gUSJCount; // 0xb120cc
-extern unsigned int gUSJDone_b120d0; // 0xb120d0
+extern unsigned int gNumStuntJumpsCompleted; // 0xb120d0
 extern int g_bfc07c; // 0xbfc07c
 // .data / .bss of the vehicle code (Vehicle.cpp)
 extern unsigned short g_94a3f4; // 0x94a3f4

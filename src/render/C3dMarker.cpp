@@ -63,7 +63,7 @@ void PopCurrentTxd();
 extern float gTimeStep;
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);
 CVector* FindPlayerCoors_560f20(int player);
-extern char g_ce94eb;
+extern char gSnapShotActive;
 extern int gScreenH;
 extern float gTimeScale;
 extern char gStatNameBuf[356];
@@ -76,13 +76,13 @@ void Font_736d30(unsigned char a);
 extern int gNumTempVerts;
 extern int gNumTempIndices;
 void Func_551d80();
-void ShutdownMarkers3d_74eb10();
+void ShutdownMarkers3d();
 extern CAudioEngine AudioEngine;
-extern void* gShadowTextures_cdb2f0[12];
+extern void* gShadowTextures[12];
 extern float gMarkerPhase;
 void SetDir(const char* dir);
 void RequestModel_408b00(int id, int flags);
-void LoadAllRequestedModels_40fc00(bool onlyPriority);
+void LoadAllRequestedModels(bool onlyPriority);
 RpAtomic* SetAtomicColour_74d490(RpAtomic* atomic, void* data);
 extern int gNumActiveMarkers;
 extern char g_ce94e8;
@@ -99,8 +99,8 @@ void Func_762a80(float brightness);
 void Func_762ae0();
 extern int gMirrorFlags;
 extern int gMirrorsOn;
-extern char g_ce94ea;
-extern void* gFinishFlagTex_ce94f4;
+extern char gLiftCam;
+extern void* gFinishFlagTex;
 extern RwRaster* gMirrorRaster;
 extern RwRaster* gMirrorZRaster;
 void Func_74f530(CMatrix* m, float px, float py, float pz, float qx, float qy, float qz);
@@ -145,7 +145,7 @@ void Func_74e580();
 void FlushMarkerBuffer_74e5f0();
 void CreateMirrorRasters_74f480();
 void Func_74f530(CMatrix* m, float px, float py, float pz, float qx, float qy, float qz);
-void Func_74f780();
+void ShutdownSpecialFX();
 void Func_74f7e0(int weaponType);
 void Func_750390();
 void Func_750400();
@@ -163,7 +163,7 @@ RpAtomic* SetAtomicColour_74d490(RpAtomic* atomic, void* data);
 void RenderDiamonds_74f600();
 RpAtomic* Func_74ead0(RpAtomic* atomic, void* data);
 void Func_74eaf0(void* clump);
-void ShutdownMarkers3d_74eb10();
+void ShutdownMarkers3d();
 RpAtomic* GetAtomic_74e650(RpAtomic* atomic, void* data);
 void Render3dMarkers();
 void Func_74d500(float x, float y, float z, float size, int r, int g, int b, int a, float dx, float dy, float dz);
@@ -186,25 +186,25 @@ extern CBulletTrace gBulletTraces[16];
 extern CQueuedMarker gQueuedMarkers_ce9920[32];
 extern CCheckpoint gCheckPtArray[32];
 extern void* gMarkerClumps[7];
-extern unsigned int g_ce94f0;
+extern unsigned int gSnapShotFrames;
 extern bool gMirrorsInit;
-extern void* gSkidTexture_ce6888;
+extern void* gSkidTexture;
 extern short gSkidIndices_ce67c8[96];
 extern float gMarkerPhase;
-extern char g_ce94eb;
+extern char gSnapShotActive;
 extern float gTimeScale;
 extern char g_ce94e8;
 extern int g_ce94b8_74e;
-extern char g_ce94ea;
+extern char gLiftCam;
 extern RwRaster* gMirrorRaster;
 extern RwRaster* gMirrorZRaster;
-extern void* gFinishFlagTex_ce94f4;
+extern void* gFinishFlagTex;
 extern int gMirrorFlags;
 extern int gMirrorsOn;
-extern CIm3DVertex gFrameQuad_ce9410[4];
-extern short gFrameQuadIdx_ce94a0[12];
-extern int g_ce94e0_752;
-extern int g_ce94dc_752;
+extern CIm3DVertex gStreakVertices[4];
+extern short gStreakIndexList[12];
+extern int gNumBrightLights;
+extern int gNumShinyTexts;
 extern float gArrowV_94d3dc[6];
 extern float gArrowU_94d3f4[6];
 extern short gArrowIdx_94d40c[12];
@@ -392,9 +392,9 @@ void DirectionArrowsDraw_74d5a0() {
 
 extern int gMirrorFlags;                                                                  // 0xce9400
 extern int gMirrorsOn;                                                                    // 0xce9500
-extern char g_ce94ea;                                                                     // 0xce94ea
-extern char g_ce94eb;                                                                     // 0xce94eb
-extern void* gFinishFlagTex_ce94f4;                                                       // 0xce94f4
+extern char gLiftCam;                                                                     // 0xce94ea
+extern char gSnapShotActive;                                                                     // 0xce94eb
+extern void* gFinishFlagTex;                                                       // 0xce94f4
 extern RwRaster* gMirrorRaster;                                                               // 0xce94f8
 extern RwRaster* gMirrorZRaster;                                                              // 0xce94fc
 void Func_74f530(CMatrix* m, float px, float py, float pz, float qx, float qy, float qz); // 0x74f530
@@ -402,7 +402,7 @@ void Func_74f530(CMatrix* m, float px, float py, float pz, float qx, float qy, f
 // overlays, and the white camera flash after a photo
 // 0x74d9f0
 void RenderScreenEffects() {
-    if (g_ce94e9) {
+    if (gVideoCam) {
         FontSetScale((float)(gScreenW / 640.0 * 1.5), (float)(gScreenH / 448.0 * 1.5));
         Font_736e90(0, 0);
         Font_736e80(1);
@@ -414,7 +414,7 @@ void RenderScreenEffects() {
         PrintString((float)(gScreenW * 8 / 10), (float)(gScreenH * 8 / 10), gGxtBuf);
         ScanLines_74d(0, 100, 100, 0x3c);
     }
-    if (g_ce94ea) {
+    if (gLiftCam) {
         FontSetScale((float)(gScreenW / 640.0 * 1.5), (float)(gScreenH / 448.0 * 1.5));
         Font_736e90(0, 0);
         Font_736ef0(1);
@@ -434,12 +434,12 @@ void RenderScreenEffects() {
             DrawRect(r, c);
         }
     }
-    if (g_ce94eb) {
-        unsigned n = ++g_ce94f0;
+    if (gSnapShotActive) {
+        unsigned n = ++gSnapShotFrames;
         gCamera.m_cams[gCamera.m_nActiveCam].m_fAlphaSpeed = 0.0f;
         gCamera.m_cams[gCamera.m_nActiveCam].m_fBetaSpeed = 0.0f;
         if (n > 0x14) {
-            g_ce94eb = 0;
+            gSnapShotActive = 0;
             gTimeScale = 1.0f;
             return;
         }
@@ -482,8 +482,8 @@ static __forceinline void ScanLines_74d(unsigned char c, unsigned char g, unsign
 }
 // 0x74e180
 void Func_74e180() {
-    if (g_ce94eb) {
-        g_ce94eb = 0;
+    if (gSnapShotActive) {
+        gSnapShotActive = 0;
         gTimeScale = 1.0f;
     }
 }
@@ -548,17 +548,17 @@ void CRegisteredMotionBlurStreak::Render() {
         if (m_acRenderHistory[k] && m_acRenderHistory[k + 1]) {
             int a1 = (int)((c + 0x55) / 3 * m_color.a / 255.0);
             int a2 = (int)(c / 3 * m_color.a / 255.0);
-            gFrameQuad_ce9410[0].color = ((m_color.r | a1 << 8) << 8 | m_color.g) << 8 | m_color.b;
-            gFrameQuad_ce9410[1].color = ((m_color.r | a1 << 8) << 8 | m_color.g) << 8 | m_color.b;
-            gFrameQuad_ce9410[2].color = ((m_color.r | a2 << 8) << 8 | m_color.g) << 8 | m_color.b;
-            gFrameQuad_ce9410[3].color = ((m_color.r | a2 << 8) << 8 | m_color.g) << 8 | m_color.b;
-            gFrameQuad_ce9410[0].pos = av[k];
-            gFrameQuad_ce9410[1].pos = bv[k];
-            gFrameQuad_ce9410[2].pos = av[k + 1];
-            gFrameQuad_ce9410[3].pos = bv[k + 1];
+            gStreakVertices[0].color = ((m_color.r | a1 << 8) << 8 | m_color.g) << 8 | m_color.b;
+            gStreakVertices[1].color = ((m_color.r | a1 << 8) << 8 | m_color.g) << 8 | m_color.b;
+            gStreakVertices[2].color = ((m_color.r | a2 << 8) << 8 | m_color.g) << 8 | m_color.b;
+            gStreakVertices[3].color = ((m_color.r | a2 << 8) << 8 | m_color.g) << 8 | m_color.b;
+            gStreakVertices[0].pos = av[k];
+            gStreakVertices[1].pos = bv[k];
+            gStreakVertices[2].pos = av[k + 1];
+            gStreakVertices[3].pos = bv[k + 1];
             Func_551d80();
-            if (RwIm3DTransform(gFrameQuad_ce9410, 4, 0, 1)) {
-                RwIm3DRenderIndexedPrimitive(3, gFrameQuadIdx_ce94a0, 12);
+            if (RwIm3DTransform(gStreakVertices, 4, 0, 1)) {
+                RwIm3DRenderIndexedPrimitive(3, gStreakIndexList, 12);
                 RwIm3DEnd();
             }
         }
@@ -736,8 +736,9 @@ void Func_74eaf0(void* clump) {
 }
 
 // every marker's object released; the 7 marker clumps (shared ones once) released
+// name: Android C3dMarkers::Shutdown
 // 0x74eb10
-void ShutdownMarkers3d_74eb10() {
+void ShutdownMarkers3d() {
     for (int i = 0; i < 32; i++) {
         C3dMarker* m = &gMarkerArray[i];
         if (m->atomic) {

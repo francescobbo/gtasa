@@ -70,7 +70,7 @@ void SetUpCarOccupants(CVehicle* veh, int a, int b, int c, int d, int e);
 CPed* AddPed(int type, int model, CVector* p, bool a);
 int RandomRange(int lo, int hi);
 void SetClumpPluginInt(void* clump, int a);
-extern char g_bd6f3e;
+extern char gCutsceneProcessing;
 extern float gTimeStep;
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal);
 extern char gVehicleNames[2940];
@@ -81,9 +81,9 @@ float Func_54c9d0(float param_1);
 
 int AddCarGenerator(float x, float y, float z, float angle, int model, short c1, short c2, unsigned char force, unsigned char alarm, unsigned char lock, unsigned short minDelay, unsigned short maxDelay, unsigned char ipl, unsigned char flag2);
 void RemoveCarGeneratorsForIpl(unsigned char ipl);
-void Func_6f45e0();
+void InitCarGenerators();
 void Process_6f5240();
-void Func_6f52c0();
+void InitCranes();
 void Func_6f52e0();
 bool Func_6f52f0();
 bool Func_6f5300(CVehicle*);
@@ -92,7 +92,7 @@ void __stdcall Func_6f8540(tHandlingData* o);
 bool __stdcall Func_6f5330(int a0, unsigned int* a1, char* a2);
 
 extern unsigned char gGeneratorsForced;
-extern unsigned char g_ca8971;
+extern unsigned char gCarGenProcessCounter;
 extern CSpecialPlateHandler gSpecialPlateHandler;
 extern CCarGenerator gCarGenerators[500];
 extern int gNumCarGenerators;
@@ -187,8 +187,9 @@ void __stdcall Func_6f8540(tHandlingData* o) {
 }
 
 // derived car handling values
+// name: Android cHandlingDataMgr::ConvertDataToGameUnits
 // 0x6f85b0
-void CHandlingMgr::Func_6f85b0(tHandlingData* p) {
+void CHandlingMgr::ConvertDataToGameUnits(tHandlingData* p) {
     tHandlingData* car = p;
     int gears = car->m_nPercentSubmerged & 0xff; // sic: the name of the local is Ghidra's; +0x20 is the percent submerged
     float a = car->m_transmissionData.m_EngineAcceleration * 0.0004f;
@@ -250,8 +251,9 @@ void CHandlingMgr::Func_6f87e0(tBikeHandlingData* bike) {
     bike->m_fStoppieAng = asin(bike->m_fStoppieAng) * 180.0 / PI;
 }
 
+// name: Android cHandlingDataMgr::ConvertBikeDataToGameUnits
 // 0x6f8860
-void CHandlingMgr::Func_6f8860(tBikeHandlingData* bike) {
+void CHandlingMgr::ConvertBikeDataToGameUnits(tBikeHandlingData* bike) {
     bike->m_fMaxLean = sinf((float)(bike->m_fMaxLean * PI / 180.0));
     bike->m_fFullAnimLean = (float)(bike->m_fFullAnimLean * PI / 180.0);
     bike->m_fWheelieAng = sinf((float)(bike->m_fWheelieAng * PI / 180.0));
@@ -267,8 +269,9 @@ tFlyingHandlingData* CHandlingMgr::Func_6f88f0(unsigned char i) {
 }
 
 // boat handling entry for a vehicle id (0xaf..0xba), else the first entry
+// name: Android cHandlingDataMgr::GetBoatPointer
 // 0x6f8920
-tBoatHandlingData* CHandlingMgr::Func_6f8920(int index) {
+tBoatHandlingData* CHandlingMgr::GetBoatPointer(int index) {
     unsigned char i = (unsigned char)index;
     if ((unsigned char)(i + 0x51) <= 0xb)
         return &m_aBoatHandling[i - 0xaf];

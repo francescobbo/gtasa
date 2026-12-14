@@ -55,10 +55,10 @@
 #include "StreamingInfo_407.h"
 #include "TheScripts.h"
 CWaitingForBrain gWaitingEntities[0x96]; // 0xabf020
-int gListA_abc2b0[0x28]; // 0xabc2b0
-int gListB_abc260[0x14]; // 0xabc260
+int gSuppressedVehicleModels[0x28]; // 0xabc2b0
+int gVehicleModelsBlockedByScript[0x14]; // 0xabc260
 extern int g_b11b60[300]; // 0xb11b60
-char g_94bd45 = 1; // 0x94bd45
+char gWaterFogScript = 1; // 0x94bd45 name: Android CWaterLevel::m_bWaterFogScript
 
 
 
@@ -122,56 +122,56 @@ bool IsGlassModel(CEntity* e) {
 }
 
 // 0x46f720
-void Func_46f720(char a0) { g_94bd45 = a0; }
+void Func_46f720(char a0) { gWaterFogScript = a0; }
 
 // 0x46f730
-int Func_46f730() {
-    gListA_abc2b0[0] = -1;
-    gListA_abc2b0[1] = -1;
-    gListA_abc2b0[2] = -1;
-    gListA_abc2b0[3] = -1;
-    gListA_abc2b0[4] = -1;
-    gListA_abc2b0[5] = -1;
-    gListA_abc2b0[6] = -1;
-    gListA_abc2b0[7] = -1;
-    gListA_abc2b0[8] = -1;
-    gListA_abc2b0[9] = -1;
-    gListA_abc2b0[10] = -1;
-    gListA_abc2b0[11] = -1;
-    gListA_abc2b0[12] = -1;
-    gListA_abc2b0[13] = -1;
-    gListA_abc2b0[14] = -1;
-    gListA_abc2b0[15] = -1;
-    gListA_abc2b0[16] = -1;
-    gListA_abc2b0[17] = -1;
-    gListA_abc2b0[18] = -1;
-    gListA_abc2b0[19] = -1;
-    gListA_abc2b0[20] = -1;
-    gListA_abc2b0[21] = -1;
-    gListA_abc2b0[22] = -1;
-    gListA_abc2b0[23] = -1;
-    gListA_abc2b0[24] = -1;
-    gListA_abc2b0[25] = -1;
-    gListA_abc2b0[26] = -1;
-    gListA_abc2b0[27] = -1;
-    gListA_abc2b0[28] = -1;
-    gListA_abc2b0[29] = -1;
-    gListA_abc2b0[30] = -1;
-    gListA_abc2b0[31] = -1;
-    gListA_abc2b0[32] = -1;
-    gListA_abc2b0[33] = -1;
-    gListA_abc2b0[34] = -1;
-    gListA_abc2b0[35] = -1;
-    gListA_abc2b0[36] = -1;
-    gListA_abc2b0[37] = -1;
-    gListA_abc2b0[38] = -1;
-    gListA_abc2b0[39] = -1;
+int ClearAllSuppressedCarModels() {
+    gSuppressedVehicleModels[0] = -1;
+    gSuppressedVehicleModels[1] = -1;
+    gSuppressedVehicleModels[2] = -1;
+    gSuppressedVehicleModels[3] = -1;
+    gSuppressedVehicleModels[4] = -1;
+    gSuppressedVehicleModels[5] = -1;
+    gSuppressedVehicleModels[6] = -1;
+    gSuppressedVehicleModels[7] = -1;
+    gSuppressedVehicleModels[8] = -1;
+    gSuppressedVehicleModels[9] = -1;
+    gSuppressedVehicleModels[10] = -1;
+    gSuppressedVehicleModels[11] = -1;
+    gSuppressedVehicleModels[12] = -1;
+    gSuppressedVehicleModels[13] = -1;
+    gSuppressedVehicleModels[14] = -1;
+    gSuppressedVehicleModels[15] = -1;
+    gSuppressedVehicleModels[16] = -1;
+    gSuppressedVehicleModels[17] = -1;
+    gSuppressedVehicleModels[18] = -1;
+    gSuppressedVehicleModels[19] = -1;
+    gSuppressedVehicleModels[20] = -1;
+    gSuppressedVehicleModels[21] = -1;
+    gSuppressedVehicleModels[22] = -1;
+    gSuppressedVehicleModels[23] = -1;
+    gSuppressedVehicleModels[24] = -1;
+    gSuppressedVehicleModels[25] = -1;
+    gSuppressedVehicleModels[26] = -1;
+    gSuppressedVehicleModels[27] = -1;
+    gSuppressedVehicleModels[28] = -1;
+    gSuppressedVehicleModels[29] = -1;
+    gSuppressedVehicleModels[30] = -1;
+    gSuppressedVehicleModels[31] = -1;
+    gSuppressedVehicleModels[32] = -1;
+    gSuppressedVehicleModels[33] = -1;
+    gSuppressedVehicleModels[34] = -1;
+    gSuppressedVehicleModels[35] = -1;
+    gSuppressedVehicleModels[36] = -1;
+    gSuppressedVehicleModels[37] = -1;
+    gSuppressedVehicleModels[38] = -1;
+    gSuppressedVehicleModels[39] = -1;
     return -1;
 }
 
 // 0x46f800
-void Func_46f800(int a0) {
-    int* p = (&gListA_abc2b0[0]);
+void RemoveFromSuppressedCarModelArray(int a0) {
+    int* p = (&gSuppressedVehicleModels[0]);
     int i;
     for (i = 0; i < 40; i++, p++) {
         if (*p == a0) {
@@ -181,49 +181,49 @@ void Func_46f800(int a0) {
 }
 
 // 0x46f830
-bool IsInListA_46f830(int v) {
+bool HasCarModelBeenSuppressed(int v) {
     for (unsigned char i = 0; i < 0x28; i++)
-        if (gListA_abc2b0[i] == v)
+        if (gSuppressedVehicleModels[i] == v)
             return true;
     return false;
 }
 
 // 0x46f900
-bool IsInListB_46f900(int v) {
+bool HasVehicleModelBeenBlockedByScript(int v) {
     for (unsigned char i = 0; i < 0x14; i++)
-        if (gListB_abc260[i] == v)
+        if (gVehicleModelsBlockedByScript[i] == v)
             return true;
     return false;
 }
 
 // 0x46f860
-int Func_46f860() {
-    gListB_abc260[0] = -1;
-    gListB_abc260[1] = -1;
-    gListB_abc260[2] = -1;
-    gListB_abc260[3] = -1;
-    gListB_abc260[4] = -1;
-    gListB_abc260[5] = -1;
-    gListB_abc260[6] = -1;
-    gListB_abc260[7] = -1;
-    gListB_abc260[8] = -1;
-    gListB_abc260[9] = -1;
-    gListB_abc260[10] = -1;
-    gListB_abc260[11] = -1;
-    gListB_abc260[12] = -1;
-    gListB_abc260[13] = -1;
-    gListB_abc260[14] = -1;
-    gListB_abc260[15] = -1;
-    gListB_abc260[16] = -1;
-    gListB_abc260[17] = -1;
-    gListB_abc260[18] = -1;
-    gListB_abc260[19] = -1;
+int ClearAllVehicleModelsBlockedByScript() {
+    gVehicleModelsBlockedByScript[0] = -1;
+    gVehicleModelsBlockedByScript[1] = -1;
+    gVehicleModelsBlockedByScript[2] = -1;
+    gVehicleModelsBlockedByScript[3] = -1;
+    gVehicleModelsBlockedByScript[4] = -1;
+    gVehicleModelsBlockedByScript[5] = -1;
+    gVehicleModelsBlockedByScript[6] = -1;
+    gVehicleModelsBlockedByScript[7] = -1;
+    gVehicleModelsBlockedByScript[8] = -1;
+    gVehicleModelsBlockedByScript[9] = -1;
+    gVehicleModelsBlockedByScript[10] = -1;
+    gVehicleModelsBlockedByScript[11] = -1;
+    gVehicleModelsBlockedByScript[12] = -1;
+    gVehicleModelsBlockedByScript[13] = -1;
+    gVehicleModelsBlockedByScript[14] = -1;
+    gVehicleModelsBlockedByScript[15] = -1;
+    gVehicleModelsBlockedByScript[16] = -1;
+    gVehicleModelsBlockedByScript[17] = -1;
+    gVehicleModelsBlockedByScript[18] = -1;
+    gVehicleModelsBlockedByScript[19] = -1;
     return -1;
 }
 
 // 0x46f8d0
-void Func_46f8d0(int a0) {
-    int* p = (&gListB_abc260[0]);
+void RemoveFromVehicleModelsBlockedByScript(int a0) {
+    int* p = (&gVehicleModelsBlockedByScript[0]);
     int i;
     for (i = 0; i < 20; i++, p++) {
         if (*p == a0) {
@@ -557,39 +557,39 @@ void CRunningScript::Func_470360(int command) {
 }
 
 // 0x4705e0
-void AddToListA_4705e0(int value) {
+void AddToSuppressedCarModelArray(int value) {
     for (unsigned char i = 0; i < 0x28; ++i)
-        if (gListA_abc2b0[i] == value)
+        if (gSuppressedVehicleModels[i] == value)
             return;
     unsigned char i = 0;
     bool found = false;
     do {
         if (found)
             break;
-        if (gListA_abc2b0[i] == -1)
+        if (gSuppressedVehicleModels[i] == -1)
             found = true;
         else
             ++i;
     } while (i < 0x28);
-    gListA_abc2b0[i] = value; // sic: the original also writes when the list is full.
+    gSuppressedVehicleModels[i] = value; // sic: the original also writes when the list is full.
 }
 
 // 0x470640
-void AddToListB_470640(int value) {
+void AddToVehicleModelsBlockedByScript(int value) {
     for (unsigned char i = 0; i < 0x14; ++i)
-        if (gListB_abc260[i] == value)
+        if (gVehicleModelsBlockedByScript[i] == value)
             return;
     unsigned char i = 0;
     bool found = false;
     do {
         if (found)
             break;
-        if (gListB_abc260[i] == -1)
+        if (gVehicleModelsBlockedByScript[i] == -1)
             found = true;
         else
             ++i;
     } while (i < 0x14);
-    gListB_abc260[i] = value; // sic: the original also writes when the list is full.
+    gVehicleModelsBlockedByScript[i] = value; // sic: the original also writes when the list is full.
 }
 
 // 0x4706a0
@@ -709,7 +709,7 @@ unsigned char* Func_4a0d20(int key);                      // 0x4a0d20
 void Func_4a1fe0(int id, int unused);                     // 0x4a1fe0 (Fx/CFx.cpp)
 void Func_4a11d0();                                       // 0x4a11d0
 extern int gChainControl;         // 0xc09ad8
-extern char g_94bd45;             // 0x94bd45
+extern char gWaterFogScript;             // 0x94bd45
 extern int g_945740;              // 0x945740
 // commands 1900-1999; written lazily: a command not written yet stops at its original case label
 // declarations for commands 0x770-0x7a6 (part 1)
@@ -1208,7 +1208,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             ReadTextLabel(name, 8);
             CollectParameters(1);
             short z = (short)GetNavZoneIndexByName(name, 2);
-            unsigned short zi = gNavigZones_c309a0[z].m_ZoneInfoIndex;
+            unsigned short zi = gNavigationZoneArray[z].m_ZoneInfoIndex;
             gScriptParams[0].iParam = gZoneInfos[zi].GangStrength[gScriptParams[0].iParam];
             StoreParameters(1);
             return 0;
@@ -1254,7 +1254,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         case 0x79f: // 0xc09ad8 = 1 / 2 / 0, 0x94bd45 = 0 / 0 / 1
             gChainControl = command == 0x79d ? 1 : command == 0x79e ? 2
                                                                     : 0;
-            g_94bd45 = command == 0x79f;
+            gWaterFogScript = command == 0x79f;
             return 0;
         case 0x7a3: { // task 0x6c32b0 (ped, target ped, a, b)
             CollectParameters(4);
@@ -1319,24 +1319,24 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         case 0x7b1: { // audio 0x513350 record (param <0, >0 or 0) -> 3 values (-1 when none)
             CollectParameters(1);
             int p = gScriptParams[0].iParam;
-            int* c = AudioEngine.GetBeatInfo(); // dwords: c[n] is the dword at +0x(4n)
-            if (!c[0x28]) { // +0xa0
+            tBeatInfo* c = AudioEngine.GetBeatInfo();
+            if (!c->bBeatInfoPresent) {
                 gScriptParams[0].iParam = gScriptParams[1].iParam = gScriptParams[2].iParam = -1;
             } else if (p != 0) {
                 int k = p < 0 ? p + 10 : p + 9;
-                gScriptParams[0].iParam = c[k * 2];
-                gScriptParams[1].iParam = c[k * 2 + 1];
-                gScriptParams[2].iParam = c[0x2a]; // +0xa8
+                gScriptParams[0].iParam = c->BeatWindow[k].Time;
+                gScriptParams[1].iParam = c->BeatWindow[k].Type;
+                gScriptParams[2].iParam = c->BeatNumber;
             } else {
-                int e = c[0x14], a = c[0x12]; // +0x50, +0x48
-                if (e && c[0x2a] && !((e < 0 ? -e : e) > (a < 0 ? -a : a))) {
+                int e = c->BeatWindow[10].Time, a = c->BeatWindow[9].Time;
+                if (e && c->BeatNumber && !((e < 0 ? -e : e) > (a < 0 ? -a : a))) {
                     gScriptParams[0].iParam = e;
-                    gScriptParams[1].iParam = c[0x15]; // +0x54
-                    gScriptParams[2].iParam = c[0x2a];
+                    gScriptParams[1].iParam = c->BeatWindow[10].Type;
+                    gScriptParams[2].iParam = c->BeatNumber;
                 } else {
                     gScriptParams[0].iParam = a;
-                    gScriptParams[1].iParam = c[0x13]; // +0x4c
-                    gScriptParams[2].iParam = c[0x2a] - 1;
+                    gScriptParams[1].iParam = c->BeatWindow[9].Type;
+                    gScriptParams[2].iParam = c->BeatNumber - 1;
                 }
             }
             StoreParameters(3);
@@ -1344,7 +1344,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         }
         case 0x7cc: // pad (index) +0x119 = !param
             CollectParameters(2);
-            CPad::GetPad(gScriptParams[0].iParam)->m_bDisablePlayerEnterCar = gScriptParams[1].iParam ? 0 : 1;
+            CPad::GetPad(gScriptParams[0].iParam)->bDisablePlayerEnterCar = gScriptParams[1].iParam ? 0 : 1;
             return 0;
         case 0x7af: // get player group (player) -> group handle
             CollectParameters(1);
@@ -1357,7 +1357,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             CollectParameters(2);
             short i = (short)GetNavZoneIndexByName(name, 2);
             if (i >= 0)
-                gZoneInfos[(unsigned short)gNavigZones_c309a0[i].m_ZoneInfoIndex].GangStrength[gScriptParams[0].iParam] = (char)gScriptParams[1].iParam;
+                gZoneInfos[(unsigned short)gNavigationZoneArray[i].m_ZoneInfoIndex].GangStrength[gScriptParams[0].iParam] = (char)gScriptParams[1].iParam;
             return 0;
         }
         case 0x76f: // is 0xca7340 set

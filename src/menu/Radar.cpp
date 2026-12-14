@@ -46,8 +46,9 @@
 #include "PlayerPed.h"
 #include "MarkerQueue.h"
 #include "MenuMgr.h"
-tRadarTrace gBlips_c36858[175]; // 0xc36858
-int gRadarTxds_c365f8[12*12]; // 0xc365f8
+#include "GameLogic.h"
+tRadarTrace gRadarTraces[175]; // 0xc36858 name: Android CRadar::ms_RadarTrace
+int gRadarTxds[12*12]; // 0xc365f8
 
 // Unit 0x59f8b0-0x5a6240 (split from FindPlayer.cpp; start: low objmap boundary, behaviour agrees): radar.
 extern unsigned char gPlayerIndex; // 0xc100bc: current player index
@@ -61,7 +62,12 @@ void Func_5a2c80();                           // 0x5a2c80
 float* Func_5610d0(float* out, int player);   // 0x5610d0: player position
 void WorldToRadar(float* radar, float* world); // 0x5a06c0: world -> radar
 float Func_5a0420(float* v);                  // 0x5a0420
-extern char g_abbe21[6]; // 0xabbe21: six flags (cleared by the loop in InitScripts)
+extern char gHideAllFrontEndMapBlips; // 0xabbe21
+extern char gRadarShowBlipOnAllLevels; // 0xabbe22
+extern char gRadarZoomValue; // 0xabbe23
+extern char gPlayerIsOffTheMap; // 0xabbe24
+extern char gRiotIntensity; // 0xabbe25
+extern char gPlayerHasMetDebbieHarry; // 0xabbe26
 
 // 0x943158: radar blip texture and mask names (64 entries; mask is "" in all of them)
 RadarBlipTextureName gRadarBlipNames_943158[64] = {
@@ -142,7 +148,7 @@ void LoadRadarTextures() {
     PushCurrentTxd();
     SetCurrentTxd(FindTxdSlot("hud"));
     for (int i = 0; i < 64; i++)
-        gRadarSprites[i].Func_7569b0(gRadarBlipNames_943158[i].name);
+        gRadarSprites[i].SetTexture(gRadarBlipNames_943158[i].name);
     PopCurrentTxd();
 }
 
@@ -152,7 +158,7 @@ int GetActualBlipArrayIndex(int handle) {
     if (handle == -1)
         return -1;
     int i = handle & 0xffff;
-    if ((short)((unsigned)handle >> 16) != (short)gBlips_c36858[i].m_nCounter || !(gBlips_c36858[i].m_flags & 2))
+    if ((short)((unsigned)handle >> 16) != (short)gRadarTraces[i].m_nCounter || !(gRadarTraces[i].m_flags & 2))
         return -1;
     return i;
 }
@@ -169,16 +175,16 @@ void Func_5a07b0(CVector2D* p0, CVector2D* p1, int a2, int a3) {
 // 0x5a09f0
 int SetCoordBlip(unsigned char type, CVector pos, int unused, unsigned char display, const char* name) { // name: the callers push the script name (or a code), never read
     unsigned i = 0;
-    if (gBlips_c36858[0].m_flags & 2) {
+    if (gRadarTraces[0].m_flags & 2) {
         do {
             if (i * 0x28 >= 7000)
                 return -1;
             i++;
-        } while (gBlips_c36858[i].m_flags & 2);
+        } while (gRadarTraces[i].m_flags & 2);
         if (i >= 175)
             return -1;
     }
-    tRadarTrace& b = gBlips_c36858[i];
+    tRadarTrace& b = gRadarTraces[i];
     b.m_fSphereRadius = 1.0f;
     b.m_flags = b.m_flags & 0xf3 | 3;
     b.m_vPosition = pos;
@@ -204,7 +210,7 @@ int SetShortRangeCoordBlip(unsigned char type, CVector pos, int unused, unsigned
     int h = SetCoordBlip(type, pos, unused, display, (const char*)a5);
     if (h == -1)
         return -1;
-    gBlips_c36858[GetActualBlipArrayIndex(h)].m_flags |= 4;
+    gRadarTraces[GetActualBlipArrayIndex(h)].m_flags |= 4;
     return h;
 }
 
@@ -213,16 +219,16 @@ int SetShortRangeCoordBlip(unsigned char type, CVector pos, int unused, unsigned
 // 0x5a0b70
 int SetEntityBlip(int type, int entity, int unused, int display, const char* unusedName) {
     unsigned i = 0;
-    if (gBlips_c36858[0].m_flags & 2) {
+    if (gRadarTraces[0].m_flags & 2) {
         do {
             if (i * 0x28 >= 7000)
                 return -1;
             i++;
-        } while (gBlips_c36858[i].m_flags & 2);
+        } while (gRadarTraces[i].m_flags & 2);
         if (i >= 175)
             return -1;
     }
-    tRadarTrace& b = gBlips_c36858[i];
+    tRadarTrace& b = gRadarTraces[i];
     b.m_type ^= (b.m_type ^ (char)(type << 2)) & 0x3c;
     char t = b.m_type;
     b.m_nColour = type == 2 || type == 1 ? 7 : 1;
@@ -250,21 +256,21 @@ void ChangeBlipScale(int handle, int scale) {
     if (gMenu.m_bDrawingMap)
         scale = 1;
     if (i != -1)
-        gBlips_c36858[i].m_nBlipSize = (short)scale;
+        gRadarTraces[i].m_nBlipSize = (short)scale;
 }
 
 // 0x5a0f00
 void ChangeBlipDisplay(int handle, unsigned char display) {
     int i = GetActualBlipArrayIndex(handle);
     if (i != -1)
-        gBlips_c36858[i].m_type ^= (gBlips_c36858[i].m_type ^ display) & 3;
+        gRadarTraces[i].m_type ^= (gRadarTraces[i].m_type ^ display) & 3;
 }
 
 // 0x5a0f50
 void SetBlipSprite(int handle, char v) {
     int i = GetActualBlipArrayIndex(handle);
     if (i != -1)
-        gBlips_c36858[i].m_nBlipSprite = v;
+        gRadarTraces[i].m_nBlipSprite = v;
 }
 
 // blip flag +0x25 bit 3
@@ -272,7 +278,7 @@ void SetBlipSprite(int handle, char v) {
 void Func_5a10a0(int handle, char on) {
     int i = GetActualBlipArrayIndex(handle);
     if (i != -1)
-        gBlips_c36858[i].m_flags ^= (gBlips_c36858[i].m_flags ^ on << 3) & 8;
+        gRadarTraces[i].m_flags ^= (gRadarTraces[i].m_flags ^ on << 3) & 8;
 }
 
 extern int gScreenH;                                          // 0xca3db4
@@ -334,7 +340,7 @@ unsigned GetRadarTraceColour_5a19e0(int colour, char bright, char friendly) {
     return colour; // the original returns eax, still the colour
 }
 
-void RemoveModel_408cd0(int id);       // 0x408cd0
+void StreamingRemoveModel(int id);       // 0x408cd0
 void RequestModel_408b00(int id, int flags);  // 0x408b00
 
 static inline bool ClipRadarTileCoords(int& x, int& y) {
@@ -359,8 +365,8 @@ static inline bool ClipRadarTileCoords(int& x, int& y) {
 void RequestRadarSection(int x, int y) {
     if (!ClipRadarTileCoords(x, y)) {
         int n = x + y * 12;
-        if (gRadarTxds_c365f8[n] != -1)
-            RequestModel_408b00(gRadarTxds_c365f8[n] + 20000, 10);
+        if (gRadarTxds[n] != -1)
+            RequestModel_408b00(gRadarTxds[n] + 20000, 10);
     }
 }
 
@@ -368,8 +374,8 @@ void RequestRadarSection(int x, int y) {
 void RemoveRadarSection(int x, int y) {
     if (x >= 0 && x < 12 && y >= 0 && y < 12) {
         int n = x + y * 12;
-        if (gRadarTxds_c365f8[n] != -1)
-            RemoveModel_408cd0(gRadarTxds_c365f8[n] + 20000);
+        if (gRadarTxds[n] != -1)
+            StreamingRemoveModel(gRadarTxds[n] + 20000);
     }
 }
 
@@ -378,10 +384,10 @@ void RemoveRadarSection(int x, int y) {
 void StreamRadarSections_5a1f10(int x, int y) {
     for (int i = 0; i < 12; i++)
         for (int j = 0; j < 12; j++) {
-            int id = gRadarTxds_c365f8[i + j * 12];
+            int id = gRadarTxds[i + j * 12];
             if (i < x - 1 || x + 1 < i || j < y - 1 || y + 1 < j) {
                 if (id != -1)
-                    RemoveModel_408cd0(id + 20000);
+                    StreamingRemoveModel(id + 20000);
             } else if (id != -1)
                 RequestModel_408b00(id + 20000, 10);
         }
@@ -422,7 +428,7 @@ void Func_5a2e50() {
     Func_5a2c80();
     float pos[3];
     Func_5610d0(pos, 0);
-    if (g_abbe21[0] || g_abbe21[3])
+    if (gHideAllFrontEndMapBlips || gPlayerIsOffTheMap)
         pos[0] = pos[1] = 0.0f;
     float w[2] = {pos[0], pos[1]};
     float r[2];
@@ -447,7 +453,7 @@ static CVector* EntPos_5a2(CEntity* e) {
 // 0x5a2f10
 void DrawBlipMarkers() {
     for (unsigned i = 0; i < 175; i++) {
-        tRadarTrace* b = &gBlips_c36858[i];
+        tRadarTrace* b = &gRadarTraces[i];
         unsigned char fl = b->m_flags;
         if (!(fl & 2))
             continue;
@@ -526,7 +532,6 @@ void DrawBlipMarkers() {
 
 void Func_5a0810();                            // 0x5a0810
 CVector* FindPlayerSpeed(int player);          // 0x560d60
-int CGameLogic_IsCoopGameGoingOn();                             // 0x444000 (two players)
 float gRadarCentreX; // 0xc383b0 radar centre x
 float gRadarCentreY; // 0xc383b4 radar centre y
 void Func_5a3cd0();                            // 0x5a3cd0
@@ -539,7 +544,7 @@ void Func_5a3fb0() {
     Func_5a0810();
     float r;
     if (!FindPlayerVehicle(-1, false) || gPlayerInfos[gPlayerIndex].IsPlayerInRemoteMode()) {
-        r = g_abbe21[2] ? (float)(180 - g_abbe21[2]) : 180.0f;
+        r = gRadarZoomValue ? (float)(180 - gRadarZoomValue) : 180.0f;
     } else if (FindPlayerVehicle(-1, false) && FindPlayerVehicle(-1, false)->m_nVehicleSubType == 4 &&
                FindPlayerVehicle(-1, false)->m_modelIndex != 0x21b) {
         CVehicle* v = FindPlayerVehicle(-1, false);
@@ -564,7 +569,7 @@ void Func_5a3fb0() {
     }
     gRadarRange = r;
     CVector t;
-    if (!CGameLogic_IsCoopGameGoingOn()) {
+    if (!CGameLogic::IsCoopGameGoingOn()) {
         Func_5610d0(&t.x, 0);
         gRadarCentreX = t.x;
         gRadarCentreY = t.y;
@@ -592,7 +597,7 @@ void Func_5a3fb0() {
 // 0x5a52d0
 void ClearBlip(unsigned type, int entity) {
     for (int i = 0; i < 175; i++) {
-        tRadarTrace* b = &gBlips_c36858[i];
+        tRadarTrace* b = &gRadarTraces[i];
         if ((((unsigned char)b->m_type >> 2 & 0xf) == type) && b->m_nEntityHandle == entity) {
             b->m_fSphereRadius = 1.0f;
             b->m_nBlipSize = 1;
@@ -610,24 +615,24 @@ void Func_5a5520(int handle) {
     int i = GetActualBlipArrayIndex(handle);
     if (i == -1 || i < 0 || i >= 175)
         return;
-    gBlips_c36858[i].m_fSphereRadius = 1.0f;
-    gBlips_c36858[i].m_type &= 0xc0;
-    gBlips_c36858[i].m_nBlipSize = 1;
-    gBlips_c36858[i].m_entryExit = 0;
-    gBlips_c36858[i].m_nBlipSprite = 0;
-    gBlips_c36858[i].m_flags = 1;
+    gRadarTraces[i].m_fSphereRadius = 1.0f;
+    gRadarTraces[i].m_type &= 0xc0;
+    gRadarTraces[i].m_nBlipSize = 1;
+    gRadarTraces[i].m_entryExit = 0;
+    gRadarTraces[i].m_nBlipSprite = 0;
+    gRadarTraces[i].m_flags = 1;
 }
 
-int g_c36480_5a5; // 0xc36480
-int g_c36484_5a5; // 0xc36484
+unsigned char gAirstripLocation; // 0xc36480 name: Android CRadar::airstrip_location (uint8)
+int gAirstripBlip; // 0xc36484 name: Android CRadar::airstrip_blip
 extern float gRadarRange;            // 0xc36494
 // radar init: blips cleared, the radar tile dictionaries ("radarNN")
 // 0x5a5800
 void InitRadar() {
-    g_c36484_5a5 = 0;
-    g_c36480_5a5 = 0;
+    gAirstripBlip = 0;
+    gAirstripLocation = 0;
     for (int i = 0; i < 0xaf; i++) {
-        tRadarTrace* b = &gBlips_c36858[i];
+        tRadarTrace* b = &gRadarTraces[i];
         b->m_type &= 0xc0;
         b->m_fSphereRadius = 1.0f;
         b->m_nBlipSize = 1;
@@ -640,7 +645,7 @@ void InitRadar() {
     char name[16];
     for (int i = 0; i < 0x90; i++) {
         sprintf(name, "radar%02d", i);
-        gRadarTxds_c365f8[i] = FindTxdSlot(name);
+        gRadarTxds[i] = FindTxdSlot(name);
     }
 }
 
@@ -655,8 +660,8 @@ char Func_5a0d20(int sprite, char layer);                                       
 void Func_5a1bf0(float x, float y);                                                               // 0x5a1bf0
 void Func_5a1ac0(CSprite2d* s, float x, float y, float angle, int w, int h, CRGBA c); // 0x5a1ac0
 float Func_561100(int player);                                                                    // 0x561100: heading
-float g_c36488; // 0xc36488 radar rotation (cos?)
-float g_c3648c; // 0xc3648c radar rotation (sin?)
+float gRadarTransformCos; // 0xc36488 radar rotation cos (name: Android Radar.cpp gTransformCos; 1 when north-up, 0x5a0829)
+float gRadarTransformSin; // 0xc3648c radar rotation sin (name: Android Radar.cpp gTransformSin; 0 when north-up)
 float gRadarAngle; // 0xc36490 radar angle
 
 extern CIm2DVertex gSpriteVerts[8];                                            // 0xd0bac0
@@ -702,12 +707,12 @@ void RadarToScreen(float* screen, float* radar) {
 
 // 0x5a06c0
 void WorldToRadar(float* radar, float* world) {
-    float c = g_c36488;
-    float s = g_c3648c;
+    float c = gRadarTransformCos;
+    float s = gRadarTransformSin;
     float k = (float)(1.0 / gRadarRange);
     float dx = (world[0] - gRadarCentreX) * k;
     float dy = (world[1] - gRadarCentreY) * k;
-    radar[0] = dy * g_c3648c + dx * g_c36488;
+    radar[0] = dy * gRadarTransformSin + dx * gRadarTransformCos;
     radar[1] = c * dy - s * dx;
 }
 
@@ -727,8 +732,8 @@ static inline CMatrixLink* PlaceableMatrix(CPlaceable* p) {
 // 0x5a0810
 void Func_5a0810() {
     if (gMenu.m_bDrawingMap) {
-        g_c3648c = 0.0f;
-        g_c36488 = 1.0f;
+        gRadarTransformSin = 0.0f;
+        gRadarTransformCos = 1.0f;
         return;
     }
     int state = gCamera.Func_5175b0();
@@ -738,8 +743,8 @@ void Func_5a0810() {
         angle = matrix ? atan2f(-matrix->up.x, matrix->up.y) : gCamera.m_placement.heading;
         gRadarAngle = angle;
         // The original repeats the sin/cos pair in this branch (its own return path).
-        g_c3648c = sinf(angle);
-        g_c36488 = cosf(angle);
+        gRadarTransformSin = sinf(angle);
+        gRadarTransformCos = cosf(angle);
         return;
     } else {
         CCam& active = gCamera.m_cams[gCamera.m_nActiveCam];
@@ -760,8 +765,8 @@ void Func_5a0810() {
         }
         angle = atan2f(-direction.x, direction.y);
     }
-    g_c3648c = sinf(angle);
-    g_c36488 = cosf(angle);
+    gRadarTransformSin = sinf(angle);
+    gRadarTransformCos = cosf(angle);
     gRadarAngle = angle;
 }
 
@@ -846,8 +851,8 @@ void Func_5a2660(float* rect, const CRGBA& color, char clip) { // the original t
     for (int k = 0; k < 4; k++) {
         float dx = (corner[k][0] - cx) * inv;
         float dy = (corner[k][1] - cy) * inv;
-        tile[k].x = g_c3648c * dy + g_c36488 * dx;
-        tile[k].y = g_c36488 * dy - g_c3648c * dx;
+        tile[k].x = gRadarTransformSin * dy + gRadarTransformCos * dx;
+        tile[k].y = gRadarTransformCos * dy - gRadarTransformSin * dx;
     }
     RadarPoint clipped[8];
     int n = ClipRadarTile_5a2330(clipped, tile);
@@ -855,8 +860,8 @@ void Func_5a2660(float* rect, const CRGBA& color, char clip) { // the original t
         return;
     float world[8][2], scr[8][2], uv[8][2];
     for (int k = 0; k < n; k++) {
-        world[k][0] = (g_c36488 * clipped[k].x - g_c3648c * clipped[k].y) * gRadarRange + cx;
-        world[k][1] = gRadarRange * (g_c36488 * clipped[k].y + clipped[k].x * g_c3648c) + cy;
+        world[k][0] = (gRadarTransformCos * clipped[k].x - gRadarTransformSin * clipped[k].y) * gRadarRange + cx;
+        world[k][1] = gRadarRange * (gRadarTransformCos * clipped[k].y + clipped[k].x * gRadarTransformSin) + cy;
         RadarToScreen(scr[k], &clipped[k].x);
         uv[k][0] = world[k][0];
         uv[k][1] = world[k][1];
@@ -912,7 +917,7 @@ void SetSpriteVertices(const CRect& rect, const CRGBA& bl, const CRGBA& br,
 void DrawRadarMapTile(int x, int y, CRect rect) {
     if (x < 0 || x >= 12 || y < 0 || y >= 12)
         return;
-    const int slot = gRadarTxds_c365f8[x + 12 * y];
+    const int slot = gRadarTxds[x + 12 * y];
     if (slot == -1)
         return;
     CTxdDef* txd = gTxdPool->GetAt(slot);
@@ -933,8 +938,8 @@ void DrawRadarTile_5a3570(int x, int y) {
     RadarTileCorners_5a2040(x, y, world);
     bool ocean = x < 0 || x >= 12 || y < 0 || y >= 12;
     void** texture = 0;
-    if (!ocean && !g_abbe21[3]) {
-        int slot = gRadarTxds_c365f8[x + 12 * y];
+    if (!ocean && !gPlayerIsOffTheMap) {
+        int slot = gRadarTxds[x + 12 * y];
         if (slot == -1)
             return;
         CTxdDef* txd = gTxdPool->GetAt(slot);
@@ -955,21 +960,21 @@ void DrawRadarTile_5a3570(int x, int y) {
     float west = (float)(x * 500 - 3000);
     float north = (float)((12 - y) * 500 - 3000);
     for (int i = 0; i < count; ++i) {
-        float wx = (g_c36488 * clipped[i].x - g_c3648c * clipped[i].y) * gRadarRange + gRadarCentreX;
-        float wy = (g_c36488 * clipped[i].y + g_c3648c * clipped[i].x) * gRadarRange + gRadarCentreY;
+        float wx = (gRadarTransformCos * clipped[i].x - gRadarTransformSin * clipped[i].y) * gRadarRange + gRadarCentreX;
+        float wy = (gRadarTransformCos * clipped[i].y + gRadarTransformSin * clipped[i].x) * gRadarRange + gRadarCentreY;
         uv[i].x = (float)((wx - west) * (double)0.002f);
         uv[i].y = (float)((north - wy) * (double)0.002f);
         RadarToScreen(&screen[i].x, &clipped[i].x);
     }
     RadarRenderState(1, texture ? (uintptr_t)*texture : 0);
-    unsigned char shade = g_abbe21[3] ? 204 : 255;
+    unsigned char shade = gPlayerIsOffTheMap ? 204 : 255;
     CRGBA color = ocean ? CRGBA(111, 137, 170, 255) : CRGBA(shade, shade, shade, 255);
     SetTexturedSpriteVertices_757010(count, &screen[0].x, &uv[0].x, color);
     if (count > 2)
         Im2DRenderPrimitive(5, gSpriteVerts, count);
 }
 
-extern CZone gNavigZones_c309a0[380]; // 0xc309a0
+extern CZone gNavigationZoneArray[380]; // 0xc309a0
 bool IsZoneInfoListed(CZoneInfo* info); // 0x446e80
 float gRadarTerritoryBounds_5a3[4]; // 0xc384c4
 unsigned gRadarTerritoryBoundsInit_5a3; // 0xc384d4
@@ -987,9 +992,9 @@ void DrawRadarTerritories_5a3a80(int arg) {
         gRadarTerritoryBounds_5a3[1] = -1000000.0f;
         gRadarTerritoryBounds_5a3[2] = -1000000.0f;
     }
-    if (g_9e2630 && gMenu.m_ShowGangAreaBlips) {
-        for (int i = 0; i < g_c30934; i++) {
-            const CZone& zone = gNavigZones_c309a0[i];
+    if (gGangWarsActive && gMenu.m_ShowGangAreaBlips) {
+        for (int i = 0; i < gTotalNumberOfNavigationZones; i++) {
+            const CZone& zone = gNavigationZoneArray[i];
             unsigned short index = zone.m_ZoneInfoIndex;
             if (!index)
                 continue;
@@ -1048,10 +1053,10 @@ void Func_5a3cd0() {
         // a green band across the radar at the aircraft's pitch (the radar rotation is zeroed meanwhile)
         CVector position;
         Func_5610d0(&position.x, 0);
-        float savedSin = g_c3648c;
-        float savedCos = g_c36488;
-        g_c3648c = sinf(PI);
-        g_c36488 = cosf(PI);
+        float savedSin = gRadarTransformSin;
+        float savedCos = gRadarTransformCos;
+        gRadarTransformSin = sinf(PI);
+        gRadarTransformCos = cosf(PI);
         float pitch = atan2f(-FindPlayerVehicle(-1, false)->m_matrix->up.z, FindPlayerVehicle(-1, false)->m_matrix->at.z);
         float band[4];
         band[0] = (float)(position.x - 1000.0);
@@ -1059,8 +1064,8 @@ void Func_5a3cd0() {
         band[2] = (float)(position.x + 1000.0);
         band[3] = (position.y - (float)(pitch * 180.0 / PI * 2));
         Func_5a2660(band, CRGBA(20, 175, 20, 200), 0);
-        g_c3648c = savedSin;
-        g_c36488 = savedCos;
+        gRadarTransformSin = savedSin;
+        gRadarTransformCos = savedCos;
     }
     RadarRenderState(6, 0);
 }
@@ -1199,8 +1204,8 @@ bool Func_585a70(float x, float y); // 0x585a70
 
 // 0x5a0cc0
 bool RadarBlipZoneVisible_5a0cc0(int index) {
-    if (gMenu.m_bDrawingMap && (gBlips_c36858[index].m_flags & 4) && g_c2eff4 < 80 &&
-        !Func_585a70(gBlips_c36858[index].m_vPosition.x, gBlips_c36858[index].m_vPosition.y))
+    if (gMenu.m_bDrawingMap && (gRadarTraces[index].m_flags & 4) && gZonesRevealed < 80 &&
+        !Func_585a70(gRadarTraces[index].m_vPosition.x, gRadarTraces[index].m_vPosition.y))
         return false;
     return true;
 }
@@ -1463,9 +1468,9 @@ void AddRadarLegendMarker_5a2d10(char marker, int index) {
         return;
     signed char id = (signed char)index;
     if (marker) {
-        switch ((unsigned char)gBlips_c36858[index].m_type >> 2 & 0xf) {
+        switch ((unsigned char)gRadarTraces[index].m_type >> 2 & 0xf) {
             case 1:
-            case 2: id = ((unsigned char)gBlips_c36858[index].m_flags >> 3 & 1) | 0xfc; break;
+            case 2: id = ((unsigned char)gRadarTraces[index].m_flags >> 3 & 1) | 0xfc; break;
             case 4: id |= 0xff; break;
             case 3: id = -2; break;
             default: id = -5; break;
@@ -1485,15 +1490,15 @@ void AddRadarLegendMarker_5a2d10(char marker, int index) {
     gRadarLegendSprites_5a3[gRadarLegendCount_5a3++] = legend;
     if (!marker)
         return;
-    unsigned char flags = gBlips_c36858[index].m_flags;
-    unsigned color = GetRadarTraceColour_5a19e0(gBlips_c36858[index].m_nColour, flags & 1, flags >> 3 & 1);
+    unsigned char flags = gRadarTraces[index].m_flags;
+    unsigned color = GetRadarTraceColour_5a19e0(gRadarTraces[index].m_nColour, flags & 1, flags >> 3 & 1);
     CRGBA c((unsigned char)(color >> 24), (unsigned char)(color >> 16), (unsigned char)(color >> 8), 0xff);
     static_cast<CRGBA&>(gBlipLegendColours[-id]) = c;
 }
 
 // 0x5a4220
 void Func_5a4220(int index, char pass) {
-    tRadarTrace* blip = &gBlips_c36858[index];
+    tRadarTrace* blip = &gRadarTraces[index];
     if ((blip->m_type & 0x3c) == 0x14 && Func_469de0())
         return;
     unsigned flags = (unsigned char)blip->m_flags;
@@ -1518,7 +1523,7 @@ void Func_5a4220(int index, char pass) {
     WorldToRadar(&radar.x, &position.x);
     float length = Func_5a0420(&radar.x);
     unsigned char alpha = RadarBlipAlpha_5a0580(length);
-    if (g_abbe21[2])
+    if (gRadarZoomValue)
         length = 255.0f;
     if (!(flags & 0x20))
         alpha = (unsigned char)color;
@@ -1586,14 +1591,14 @@ void DrawRadarCircle_757890(float* centre, float radius, const CRGBA& color, int
 // things), the runway markers (sprites 56, 57) or the height marker
 // 0x5a44b0
 void Func_5a44b0(int index, char pass) {
-    tRadarTrace* blip = &gBlips_c36858[index];
+    tRadarTrace* blip = &gRadarTraces[index];
     CEntity* entity = 0;
     tScriptSearchlight* thing = 0;
     char runway = 0;
     CVector position;
     RadarPoint radar, screen;
     float runwayDistance;
-    unsigned char r = (unsigned char)g_c36480_5a5;
+    unsigned char r = gAirstripLocation;
     switch ((unsigned char)blip->m_type >> 2 & 0xf) {
         case 1:
             entity = (CEntity*)gVehiclePool->GetAtRef(blip->m_nEntityHandle);
@@ -1714,7 +1719,7 @@ void Func_5a44b0(int index, char pass) {
     if ((blip->m_flags & 4) && length > 1.0f && !gMenu.m_bDrawingMap)
         return;
     int type = (unsigned char)blip->m_type >> 2 & 0xf;
-    if (g_abbe21[2] && !FindPlayerVehicle(-1, false) && type != 3 && type != 7) {
+    if (gRadarZoomValue && !FindPlayerVehicle(-1, false) && type != 3 && type != 7) {
         if (pass)
             return;
         if (!(blip->m_flags & 0x10) &&((CVector2D*)&radar)->Magnitude() > 1.0f)
@@ -1729,11 +1734,11 @@ void Func_5a44b0(int index, char pass) {
         Func_5610d0(&player.x, 0);
         int height;
         if (z - 2.0 > player.z) {
-            if (!g_abbe21[1])
+            if (!gRadarShowBlipOnAllLevels)
                 return;
             height = 0;
         } else if (z + 4.0 < player.z) {
-            if (!g_abbe21[1])
+            if (!gRadarShowBlipOnAllLevels)
                 return;
             height = 1;
         } else {
@@ -1786,7 +1791,7 @@ void Func_5a44b0(int index, char pass) {
         WorldToRadar(&radar.x, &at.x);
         Func_5a0420(&radar.x);
         RadarToScreen(&screen.x, &radar.x);
-        unsigned char rr = (unsigned char)g_c36480_5a5;
+        unsigned char rr = gAirstripLocation;
         if (gMenu.m_bDrawingMap) {
             float heading = gRadarRunways_5a5[rr][2];
             if (rr != 1)
@@ -1829,9 +1834,9 @@ void Func_5a44b0(int index, char pass) {
 void Func_5a55a0() {
     if (!FindPlayerVehicle(-1, false) || FindPlayerVehicle(-1, false)->m_nVehicleSubType != 4 ||
         FindPlayerVehicle(-1, false)->m_modelIndex == 0x21b) {
-        if (g_c36484_5a5) {
-            Func_5a5520(g_c36484_5a5);
-            g_c36484_5a5 = 0;
+        if (gAirstripBlip) {
+            Func_5a5520(gAirstripBlip);
+            gAirstripBlip = 0;
         }
         return;
     }
@@ -1856,15 +1861,15 @@ void Func_5a55a0() {
                 break;
             }
         }
-        if (g_c36480_5a5 != runway && g_c36484_5a5) {
-            Func_5a5520(g_c36484_5a5);
-            g_c36480_5a5 = runway;
-            g_c36484_5a5 = 0;
+        if (gAirstripLocation != runway && gAirstripBlip) {
+            Func_5a5520(gAirstripBlip);
+            gAirstripLocation = runway;
+            gAirstripBlip = 0;
         }
     }
-    if (!g_c36484_5a5) {
-        CVector position = CVector(gRadarRunways_5a5[g_c36480_5a5][0], gRadarRunways_5a5[g_c36480_5a5][1], 0.0f);
-        g_c36484_5a5 = SetCoordBlip(8, position, 0, 2, "CODEAIR"); // 0x8b1b40
+    if (!gAirstripBlip) {
+        CVector position = CVector(gRadarRunways_5a5[gAirstripLocation][0], gRadarRunways_5a5[gAirstripLocation][1], 0.0f);
+        gAirstripBlip = SetCoordBlip(8, position, 0, 2, "CODEAIR"); // 0x8b1b40
     }
 }
 
@@ -1930,7 +1935,7 @@ void Func_5a59f0() {
     do {
         for (unsigned char layer = 1; layer <= 3; layer++) {
             for (int i = 0; i < 175; i++) {
-                tRadarTrace* b = &gBlips_c36858[i];
+                tRadarTrace* b = &gRadarTraces[i];
                 if (!(b->m_flags & 2))
                     continue;
                 switch (b->m_type >> 2 & 0xf) {
@@ -2037,7 +2042,7 @@ void Func_5a59f0() {
                     }
                     case 6:
                     case 8:
-                        if (layer == 3 && (!g_abbe21[3] || !gMenu.m_bDrawingMap))
+                        if (layer == 3 && (!gPlayerIsOffTheMap || !gMenu.m_bDrawingMap))
                             Func_5a44b0(i, pass);
                         break;
                 }
@@ -2045,7 +2050,7 @@ void Func_5a59f0() {
         }
         // the waypoints (the original runs the same sprite switch on 0x29: drawn inside and outside)
         for (int i = 0; i < 175; i++) {
-            tRadarTrace* b = &gBlips_c36858[i];
+            tRadarTrace* b = &gRadarTraces[i];
             if ((b->m_flags & 2) && (unsigned char)((b->m_type >> 2 & 0xf) - 4) <= 1 && b->m_nBlipSprite == 0x29) {
                 if (!gCurrArea)
                     FindPlayerPed(-1);
@@ -2118,8 +2123,8 @@ CRGBAOutOfLine gBlipLegendColours[6]; // 0xc36840
 // 0x89d8b0 target: ??__FgRadarSprites@@YAXXZ
 CSprite2d gRadarSprites[64]; // 0xc383b8
 
-extern float g_c36488;  // 0xc36488
-extern float g_c3648c;  // 0xc3648c
+extern float gRadarTransformCos;  // 0xc36488
+extern float gRadarTransformSin;  // 0xc3648c
 extern float gRadarRange;  // 0xc36494
 extern float gRadarCentreX;  // 0xc383b0
 extern float gRadarCentreY;  // 0xc383b4
@@ -2129,9 +2134,9 @@ void Func_5a0740(float* param_1, float* param_2) {
     float fVar1;
     float fVar2;
 
-    fVar2 = g_c3648c;
-    fVar1 = g_c36488;
-    *param_1 = g_c36488 * *param_2 - g_c3648c * param_2[1];
+    fVar2 = gRadarTransformSin;
+    fVar1 = gRadarTransformCos;
+    *param_1 = gRadarTransformCos * *param_2 - gRadarTransformSin * param_2[1];
     param_1[1] = fVar1 * param_2[1] + *param_2 * fVar2;
     fVar2 = gRadarRange;
     *param_1 = gRadarRange * *param_1;
@@ -2231,51 +2236,52 @@ unsigned int Func_5a20c0(float* param_1, float* param_2, float* param_3) {
 
 // 0x59f900
 unsigned int Func_59f900(unsigned int param_1) {
-    if (gBlips_c36858[param_1].m_nCounter < 0xfffe) {
-        gBlips_c36858[param_1].m_nCounter++;
+    if (gRadarTraces[param_1].m_nCounter < 0xfffe) {
+        gRadarTraces[param_1].m_nCounter++;
     } else {
-        gBlips_c36858[param_1].m_nCounter = 1;
+        gRadarTraces[param_1].m_nCounter = 1;
     }
-    return ((unsigned int)gBlips_c36858[param_1].m_nCounter << 16) | param_1;
+    return ((unsigned int)gRadarTraces[param_1].m_nCounter << 16) | param_1;
 }
 
 // 0x5a5280
 void Func_5a5280(unsigned int param_1) {
     if (param_1 <= 0xae) {
-        gBlips_c36858[param_1].m_fSphereRadius = 1.0f;
-        gBlips_c36858[param_1].m_nBlipSize = 1;
-        gBlips_c36858[param_1].m_entryExit = 0;
-        gBlips_c36858[param_1].m_type &= 0xc0;
-        gBlips_c36858[param_1].m_nBlipSprite = 0;
-        gBlips_c36858[param_1].m_flags = 1;
+        gRadarTraces[param_1].m_fSphereRadius = 1.0f;
+        gRadarTraces[param_1].m_nBlipSize = 1;
+        gRadarTraces[param_1].m_entryExit = 0;
+        gRadarTraces[param_1].m_type &= 0xc0;
+        gRadarTraces[param_1].m_nBlipSprite = 0;
+        gRadarTraces[param_1].m_flags = 1;
     }
 }
 
 
 
 
+// name: Android CRadar::RemoveRadarSections (12 x 12 tiles)
 // 0x5a1eb0
-void Func_5a1eb0() {
+void RemoveRadarSections() {
     int* piVar1;
     unsigned int uVar2;
     int* piVar3;
     unsigned int local_8;
 
-    piVar1 = gRadarTxds_c365f8;
+    piVar1 = gRadarTxds;
     local_8 = 0;
     do {
         uVar2 = 0;
         piVar3 = piVar1;
         do {
             if (((local_8 <= 0x2c) && (uVar2 <= 0xb)) && (*piVar3 != -1)) {
-                RemoveModel_408cd0((*piVar3 + 20000));
+                StreamingRemoveModel((*piVar3 + 20000));
             }
             uVar2 = uVar2 + 1;
             piVar3 = piVar3 + 0xc;
         } while ((int)uVar2 < 0xc);
         local_8 = local_8 + 4;
         piVar1 = piVar1 + 1;
-    } while ((intptr_t)piVar1 < (intptr_t)(gRadarTxds_c365f8 + 12));
+    } while ((intptr_t)piVar1 < (intptr_t)(gRadarTxds + 12));
     return;
 }
 
@@ -2284,15 +2290,15 @@ void Func_5a1eb0() {
 void ChangeBlipColour(unsigned handle, int colour) {
     int i = GetActualBlipArrayIndex(handle);
     if (i != -1)
-        gBlips_c36858[i].m_nColour = colour;
+        gRadarTraces[i].m_nColour = colour;
 }
 
 // 0x5a0e40
 void Func_5a0e40(unsigned handle, int on) {
     int i = GetActualBlipArrayIndex(handle);
     if (i != -1) {
-        if (on == 1) gBlips_c36858[i].m_flags &= ~1;
-        else gBlips_c36858[i].m_flags |= 1;
+        if (on == 1) gRadarTraces[i].m_flags &= ~1;
+        else gRadarTraces[i].m_flags |= 1;
     }
 }
 
@@ -2300,7 +2306,7 @@ void Func_5a0e40(unsigned handle, int on) {
 void Func_5a0f90(unsigned handle, char v) {
     int i = GetActualBlipArrayIndex(handle);
     if (i != -1)
-        gBlips_c36858[i].m_flags ^= (unsigned char)((v << 4) ^ gBlips_c36858[i].m_flags) & 0x10;
+        gRadarTraces[i].m_flags ^= (unsigned char)((v << 4) ^ gRadarTraces[i].m_flags) & 0x10;
 }
 
 // 0x5a0fe0
@@ -2308,17 +2314,17 @@ void Func_5a0f90(unsigned handle, char v) {
 void Func_5a0fe0(unsigned handle, char v) {
     int i = GetActualBlipArrayIndex(handle);
     if (i != -1)
-        gBlips_c36858[i].m_flags ^= (unsigned char)((v << 5) ^ gBlips_c36858[i].m_flags) & 0x20;
+        gRadarTraces[i].m_flags ^= (unsigned char)((v << 5) ^ gRadarTraces[i].m_flags) & 0x20;
 }
 
 // 0x5a1030
 // Two-bit field at +0x25 (bits 6-7) set from the argument when it is 0..2 and the record's type field (+0x26, bits 2-5) is 4.
 void SetCoordBlipAppearance(unsigned handle, char v) {
     int i = GetActualBlipArrayIndex(handle);
-    if (i != -1 && ((gBlips_c36858[i].m_type >> 2) & 0xf) == 4) {
+    if (i != -1 && ((gRadarTraces[i].m_type >> 2) & 0xf) == 4) {
         unsigned char c = (unsigned char)v;
         if (c <= 2)
-            gBlips_c36858[i].m_flags = (gBlips_c36858[i].m_flags & 0x3f) | (unsigned char)(c << 6);
+            gRadarTraces[i].m_flags = (gRadarTraces[i].m_flags & 0x3f) | (unsigned char)(c << 6);
     }
 }
 
@@ -2327,27 +2333,28 @@ void SetCoordBlipAppearance(unsigned handle, char v) {
 void SetBlipEntryExit(int handle, CEntryExit* value) { // name from gta-reversed (CRadar::SetBlipEntryExit: m_pEntryExit at +0x20)
     int i = GetActualBlipArrayIndex(handle);
     if (i != -1)
-        gBlips_c36858[i].m_entryExit = value;
+        gRadarTraces[i].m_entryExit = value;
 }
 
+// name: Android CRadar::Shutdown (sprites, then RemoveRadarSections inlined)
 // 0x5a2c00
 // Frees the 64 radar sprites, then removes the streamed model of every radar tile slot
 // (-1 = empty). Loop shape kept close to the original's pointer walk.
 
-void Func_5a2c00() {
+void ShutdownRadar() {
     for (int i = 0; i < 64; i++) gRadarSprites[i].DeleteTexture();
-    int* piVar1 = gRadarTxds_c365f8;
+    int* piVar1 = gRadarTxds;
     unsigned local = 0;
     do {
         unsigned y = 0;
         int* piVar4 = piVar1;
         do {
             if (local <= 0x2c && y <= 11 && *piVar4 != -1)
-                RemoveModel_408cd0(*piVar4 + 20000);
+                StreamingRemoveModel(*piVar4 + 20000);
             y++;
             piVar4 += 12;
         } while ((int)y < 12);
         local += 4;
         piVar1++;
-    } while ((intptr_t)piVar1 < (intptr_t)(gRadarTxds_c365f8 + 12));
+    } while ((intptr_t)piVar1 < (intptr_t)(gRadarTxds + 12));
 }

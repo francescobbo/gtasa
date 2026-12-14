@@ -1,49 +1,33 @@
-#include "ScriptParam.h"
-#include "Maths.h"
-#include "StuckCarCheck.h"
-#include <new>
-#include "RdataConsts.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "RunningScript.h"
 #include "DecisionMakers.h"
 #include "Pools.h"
-#include "PS2Keyboard.h"
 #include "TaskManager.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Vector.h"
-#include "AnimManager.h"
-#include "RGBA.h"
-#include "Vehicle.h"
 #include "PlayerInfo.h"
-#include "PlayerPed.h"
 #include "PedGroup.h"
 #include "TheScriptsData.h"
 #include "Task.h"
 #include "Glass.h"
 #include "PedRelations.h"
-#include "Cheats.h"
 #include "Conversations.h"
-#include "MissionCleanup.h"
-#include "PatrolRoute.h"
 #include "BreakManager.h"
 #include "PedIntelligence.h"
-#include "Automobile.h"
-#include "Heli.h"
-#include "Plane.h"
 #include "Ped.h"
-#include <string.h>
 #include "Brains.h"
-#include "PopulationCounts.h"
-#include "ZoneInfo.h"
-#include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
 #include "DataGlobals.h"
-#include "AnimManager.h"
 #include "WaitingForBrain.h"                 // gWaitingEntities (0xabf020): entity, short brain index
 #include "StreamingInfo_407.h"
 #include "Task.h"
-extern char g_abbe21[6]; // 0xabbe21
-extern int gPedTypeCounts_c9bf78[21]; // 0xc9bf78
+extern char gHideAllFrontEndMapBlips; // 0xabbe21
+extern char gRadarShowBlipOnAllLevels; // 0xabbe22
+extern char gRadarZoomValue; // 0xabbe23
+extern char gPlayerIsOffTheMap; // 0xabbe24
+extern char gRiotIntensity; // 0xabbe25
+extern char gPlayerHasMetDebbieHarry; // 0xabbe26
+extern int gPedTypeCounts[21]; // 0xc9bf78
 extern int gScreenW; // 0xca3db0
 extern int gScreenH; // 0xca3db4
 // CBrains: start / request of script brains, and the waiting-for-brain list, at 0x4724f0-0x472670 (class proven by the names).

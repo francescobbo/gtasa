@@ -59,8 +59,9 @@ bool ColAccelIsCached(); // 0x5cd100
 // resolved from the original unit (declarations of names used by this file)
 float Func_634b00(float a0, float a1); // 0x634b00
 
+// name: behaviour: an empty printf-style debug output; 31 callers pass "Running on a %s", "with MMX", "refresh %d"
 // 0x421900
-void Func_421900(const char* fmt, ...) {}
+void DebugPrintf(const char* fmt, ...) {}
 
 // 0x421910
 float Func_421910(float a) { return atanf(a); } // calls __CIatan (0x854700), same body as 0x4218c0
@@ -224,10 +225,10 @@ bool CCamera::IsSphereVisibleM(CVector* c, float r, void* m) {
 // second one (+0xa94)
 // 0x421f00
 bool CCamera::IsSphereVisible(CVector* c, float r) {
-    if (IsSphereVisibleM(c, r, &field_a4c))
+    if (IsSphereVisibleM(c, r, &m_matInverse))
         return true;
     if (m_bMirrorActive)
-        return IsSphereVisibleM(c, r, &field_a94);
+        return IsSphereVisibleM(c, r, &m_matMirrorInverse);
     return false;
 }
 

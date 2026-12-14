@@ -76,14 +76,14 @@
 
 // Boundary: unproven: game clock and time of day (0x53ae90-0x53b260), named by the clock globals it uses (gClockHours, gClockMinutes, ...); contiguous run between the camera and the controller config.
 extern char gCheatActive[0x5c]; // 0x9e0c58
-extern unsigned char g_bfd4bd; // 0xbfd4bd
-extern char g_bfd4be;          // 0xbfd4be
-extern char g_bfd4bf;          // 0xbfd4bf
+extern unsigned char gStoredGameClockMinutes; // 0xbfd4bd
+extern char gStoredGameClockHours;          // 0xbfd4be
+extern char gStoredGameClockDays;          // 0xbfd4bf
 short g_bfd4c0; // 0xbfd4c0
-extern unsigned char g_bfd4c2; // 0xbfd4c2
-extern char g_bfd4bc;          // 0xbfd4bc
+extern unsigned char gStoredGameClockMonths; // 0xbfd4c2
+extern char gClockHasBeenStored;          // 0xbfd4bc
 int gClockLastTick; // 0xbfd4cc
-int g_bfd4d0; // 0xbfd4d0
+int gMsPerGameMinute; // 0xbfd4d0 name: Android CClock::ms_nMillisecondsPerGameMinute
 unsigned char gClockMonth; // 0xbfd4c9
 unsigned char gClockDay; // 0xbfd4c8
 unsigned char gClockHours; // 0xbfd4c7
@@ -96,16 +96,17 @@ extern unsigned char gClockDayOfWeek; // 0xbfd4c3
 extern unsigned char gClockDay; // 0xbfd4c8
 extern unsigned char gClockMonth; // 0xbfd4c9
 
+// name: Android CClock::Initialise
 // 0x53ae90
-char Func_53ae90(int a0) {
-    g_bfd4d0 = a0;
+char InitialiseClock(int a0) {
+    gMsPerGameMinute = a0;
     gClockMonth = 1;
     gClockDay = 1;
     gClockLastTick = gTimeMs;
     gClockHours = 12;
     gClockMinutes = 0;
     gClockSeconds = 0;
-    g_bfd4bc = 0;
+    gClockHasBeenStored = 0;
     gClockDayOfWeek = 4;
     return 0;
 }
@@ -169,9 +170,9 @@ bool GetIsTimeInRange(unsigned char on, unsigned char off) {
 // hours, days (stat 0x86 += 1), weekday and month; then the seconds from the remainder
 // 0x53b020
 void Func_53b020() {
-    if (((int)(gTimeMs - gClockLastTick) > g_bfd4d0 || gCheatActive[11]) && !gCheatActive[55] && !gCheatActive[56]) {
+    if (((int)(gTimeMs - gClockLastTick) > gMsPerGameMinute || gCheatActive[11]) && !gCheatActive[55] && !gCheatActive[56]) {
         gClockMinutes++;
-        gClockLastTick += g_bfd4d0;
+        gClockLastTick += gMsPerGameMinute;
         if (gCheatActive[11])
             gClockLastTick = gTimeMs;
         if (gClockMinutes >= 60) {
@@ -194,25 +195,25 @@ void Func_53b020() {
             }
         }
     }
-    gClockSeconds = (unsigned short)((gTimeMs - gClockLastTick) * 60 / (unsigned)g_bfd4d0);
+    gClockSeconds = (unsigned short)((gTimeMs - gClockLastTick) * 60 / (unsigned)gMsPerGameMinute);
 }
 
 // 0x53b130
 void StoreClock() {
-    g_bfd4c2 = gClockMonth;
-    g_bfd4bf = gClockDay;
-    g_bfd4be = gClockHours;
-    g_bfd4bd = gClockMinutes;
+    gStoredGameClockMonths = gClockMonth;
+    gStoredGameClockDays = gClockDay;
+    gStoredGameClockHours = gClockHours;
+    gStoredGameClockMinutes = gClockMinutes;
     g_bfd4c0 = gClockSeconds;
-    g_bfd4bc = 1;
+    gClockHasBeenStored = 1;
 }
 
 // 0x53b180
 void Func_53b180() {
-    gClockMonth = g_bfd4c2;
-    gClockDay = g_bfd4bf;
-    gClockHours = g_bfd4be;
-    gClockMinutes = g_bfd4bd;
+    gClockMonth = gStoredGameClockMonths;
+    gClockDay = gStoredGameClockDays;
+    gClockHours = gStoredGameClockHours;
+    gClockMinutes = gStoredGameClockMinutes;
     gClockSeconds = g_bfd4c0;
 }
 

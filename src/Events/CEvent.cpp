@@ -57,10 +57,10 @@ extern const int g_8b764c;                                      // 0x8b764c
 #define INTEL(p) (((CPed*)(p))->GetIntelligence())
 #define TASKMGR(p) (&INTEL(p)->m_TaskMgr)
 #define ALIVE(p) (((CPed*)(p))->IsAlive())
-extern float g_d0d074;     // 0xd0d074
+extern float gRain;     // 0xd0d074
 int Func_4c5610(CEvent*); // 0x4c5610
-void Func_4b3a70();        // 0x4b3a70
-void Func_4b3c00();        // 0x4b3c00
+void FlushInformFriendsEvents();        // 0x4b3a70
+void FlushInformGroupEvents();        // 0x4b3c00
 
 extern CDelayedEvent gDelayedEvents[8]; // 0xb12728 scripted ped events: ped, event, time
 extern CDelayedGroupEvent gDelayedGroupEvents[8]; // 0xb12788 scripted vehicle events: ped, group, event, time
@@ -87,8 +87,6 @@ template struct ObjectPool<CEventPoolSlot>;
 
 int GetPedGroupIndex(void* g);  // 0x613a50
 
-template <class T>
-static inline T& At_4bb(void* base, int off) { return *(T*)((char*)base + off); }
 
 static inline void* Func_61d2d0_4bb(CPed* ped) { return ped->GetIntelligence()->GetTaskFighting(); }
 
@@ -231,7 +229,7 @@ float CEventDamage::Func_4b3420() { return DamageResponse(this)->field_4 + Damag
 
 // 0x4b36b0
 int Func_4b36b0() {
-    if (0.20000000298023224 <= g_d0d074) {
+    if (0.20000000298023224 <= gRain) {
         return 1;
     }
     return 0;
@@ -328,8 +326,9 @@ bool InformFriendsEventQueueAdd(CEntity* ped, CEvent* event) {
     return true;
 }
 // scripted ped events (8 of 0xc at 0xb12728: ped, event, id): references dropped, events deleted
+// name: Android CInformFriendsEventQueue::Flush, CGame::Shutdown order
 // 0x4b3a70
-void Func_4b3a70() {
+void FlushInformFriendsEvents() {
     for (int i = 0; i < 8; i++) {
         gDelayedEvents[i].Flush();
     }
@@ -378,8 +377,9 @@ void CDelayedGroupEvent::Set(CPed* ped, CPedGroup* a, CEvent* e, int delay) {
 }
 
 // scripted vehicle events (8 of 0x10 at 0xb12788: vehicle, -, event, id)
+// name: Android CInformGroupEventQueue::Flush, CGame::Shutdown order
 // 0x4b3c00
-void Func_4b3c00() {
+void FlushInformGroupEvents() {
     for (int i = 0; i < 8; i++) {
         gDelayedGroupEvents[i].Flush();
     }
@@ -1640,7 +1640,7 @@ bool CEventVehicleToSteal::AffectsPed(void* p) {
     if ((intptr_t)m_vehicle == ((intptr_t)((CPed*)FindPlayerPed(-1))->m_pVehicle)) {
         if (Func_469de0())
             return false;
-        if (CPad::GetPad(0)->field_10e & 0x20)
+        if (CPad::GetPad(0)->DisablePlayerControls & 0x20)
             return false;
     }
     if ((ped->m_pedType == 0x14 && ((intptr_t)ped->m_pVehicle) != (intptr_t)m_vehicle) || (ped->m_pedType == 6 && (intptr_t)m_vehicle == ((intptr_t)ped->m_pVehicle)))
@@ -2616,7 +2616,7 @@ CDelayedEvent::~CDelayedEvent() {
 }
 
 // 0x4ba430
-void Func_4ba430() { Func_4b3a70(); }
+void Func_4ba430() { FlushInformFriendsEvents(); }
 
 // 0x4ba440
 CDelayedGroupEvent::~CDelayedGroupEvent() {
@@ -2659,7 +2659,7 @@ void CDelayedGroupEvent::Process() {
 float gHearingRangeOverride = -1.0f; // 0x9158a4 a hearing range override (-1)
 
 // 0x4ba560
-void Func_4ba560() { Func_4b3c00(); }
+void Func_4ba560() { FlushInformGroupEvents(); }
 
 // group events whose time (+0xc) has come: a copy of each goes, wrapped in a CEventGroupEvent for
 // the ped, to its active group's intelligence (+0x30); then the slot is cleared
@@ -3957,7 +3957,7 @@ bool CEventPotentialWalkIntoFire::AffectsPed(void* p) {
     if (!t || !Func_6399d0(t))
         return false;
     CColSphere sphere;
-    sphere.Set_41aa80(m_radius, *(const CVector*)&m_firePos, 0, 0, 0xff);
+    sphere.Set(m_radius, *(const CVector*)&m_firePos, 0, 0, 0xff);
     CVector* from = ((CPed*)p)->m_matrix ? &((CPed*)p)->m_matrix->pos : (CVector*)&((CPed*)p)->m_placement;
     CVector in, out;
     return sphere.IntersectLine(from, &((CTaskSimpleGoTo*)t)->m_vecTargetPoint, &in, &out);

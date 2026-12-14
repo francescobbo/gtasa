@@ -59,4 +59,4 @@ struct tWaterCreatureInfo {
     float params[9];         // +0x8
 };
 typedef char tWaterCreatureInfo_size_check[sizeof(tWaterCreatureInfo) == 0x2c || sizeof(void*) != 4 ? 1 : -1];
-extern tWaterCreatureInfo gEntryTypes_94bbf8[7]; // 0x94bbf8
+extern tWaterCreatureInfo gWaterCreatureInfos[7]; // 0x94bbf8

@@ -99,14 +99,15 @@ float CPed::Func_5fac00(float a0) {
     return m_vecTurnSpeed.y += a0;
 }
 
+// name: Android CPed::Initialise (CPedType::Initialise + anim offsets), "Ped Init" step
 // 0x5fac50
-void Func_5fac50() {
+void InitialisePed() {
     InitPedRelations();
     InitInteriorAnimOffsets();
 }
 
 // 0x5fac60
-void CPed::Func_5fac60(int a0) { m_pedStats = gPedStats_c98f84 + a0; }
+void CPed::Func_5fac60(int a0) { m_pedStats = gPedStats + a0; }
 
 // 0x5fac90
 void CPed::DeleteRwObject() { CPhysical::DeleteRwObject(); }

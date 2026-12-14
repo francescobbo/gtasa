@@ -29,7 +29,7 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 int Func_5bbe40();                             // 0x5bbe40 the player's body type: 54 normal, 55 fat, 56 muscular
 void RequestModel_408b00(int, int);                   // 0x408b00
-void SetModelIsDeletable_40a060(int);                 // 0x40a060
+void SetModelIsDeletable(int);                 // 0x40a060
 void SetStatValue(unsigned short stat, float v); // 0x570900 (Stats.cpp)
 void Func_5bc1d0(CPed* ped, char keepFatMuscle); // 0x5bc1d0
 
@@ -298,15 +298,15 @@ void Func_5bc020() {
     int r2 = CAnimManager::GetAnimationBlockIndex("muscular");
     if (r0 == 55) {
         RequestModel_408b00(r1 + 25575, 18);
-        SetModelIsDeletable_40a060(r2 + 25575);
+        SetModelIsDeletable(r2 + 25575);
         return;
     }
     if (r0 == 56) {
         RequestModel_408b00(r2 + 25575, 18);
-        SetModelIsDeletable_40a060(r1 + 25575);
+        SetModelIsDeletable(r1 + 25575);
     } else {
-        SetModelIsDeletable_40a060(r2 + 25575);
-        SetModelIsDeletable_40a060(r1 + 25575);
+        SetModelIsDeletable(r2 + 25575);
+        SetModelIsDeletable(r1 + 25575);
     }
 }
 
@@ -323,7 +323,7 @@ int Func_5bc0b0() {
 void SuspendCounter(); // 0x57a7e0
 void ResumeCounter();  // 0x57a810
 void* Func_5bf730(void* clump, void* txd, CClothes* desc, CClothesPrev* old, int a4); // 0x5bf730
-void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
+void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
 // rebuilds the model's clump from the clothes description desc (old: the previous one)
 // 0x5bc0e0
 void Func_5bc0e0(int model, CClothes* desc, CClothesPrev* old, int a3) {
@@ -338,7 +338,7 @@ void Func_5bc0e0(int model, CClothes* desc, CClothesPrev* old, int a3) {
         mi->DeleteRwObject();
         mi->SetClump((RpClump*)clump);
         mi->RemoveTexDictionaryRef();
-        LoadAllRequestedModels_40fc00(true);
+        LoadAllRequestedModels(true);
     }
     ResumeCounter();
 }
@@ -675,7 +675,7 @@ void Func_5bcc10(CClothes* descArg, int a1) {
 void Func_5bcf10(int n) {
     while (n != 0) {
         n--;
-        SetModelIsDeletable_40a060(n + 0x180);
+        SetModelIsDeletable(n + 0x180);
     }
 }
 
@@ -719,9 +719,9 @@ void Func_5bd020(void* clump, int i) {
     gBoneIds_c4a320[i][n] = 0xffff;
 }
 
-void LoadAllRequestedModels_40fc00(bool onlyPriority);                                                                   // 0x40fc00
+void LoadAllRequestedModels(bool onlyPriority);                                                                   // 0x40fc00
 void LoadRequestedModels();                                                                                           // 0x40f5b0
-void RemoveModel_408cd0(int id);                                                                                             // 0x408cd0
+void StreamingRemoveModel(int id);                                                                                             // 0x408cd0
 void* GetFirstTexture(void* txd);                                                                                     // 0x7617b0
 RpGeometry* Func_5bd0b0(void* clump, const char* a, const char* b, const char* c, float wa, float wb, float wc); // 0x5bd0b0
 void Func_7814a0_5bd(void* geom);                                                                                    // 0x7814a0: RW internal (rpgeometry): increments the geometry's refCount (+0xe, inc word); RpGeometryAddRef is not in the 3.6 SDK headers
@@ -840,7 +840,7 @@ void Func_5be000(void** out, unsigned* keys, float wNormal, float wFat, float wM
         int offset, size;
         gPlayerImgDir.FindItem_541de0(AppendKey(keys[i], ".DFF"), &offset, &size);
         RequestFile(id, offset, size, gPlayerImg, 0x12);
-        LoadAllRequestedModels_40fc00(true);
+        LoadAllRequestedModels(true);
         if (id + 1 - 0x180 < 10 && keys[i + 1]) {
             gModelInfos[id + 1]->m_nFlags |= 0x200;
             int offset2, size2;
@@ -851,7 +851,7 @@ void Func_5be000(void** out, unsigned* keys, float wNormal, float wFat, float wM
         CBaseModelInfo* mi = gModelInfos[id];
         out[i] = Func_5bd0b0(mi->m_pRwObject, "normal", "fat", "ripped", wNormal, wFat, wMuscle);
         Func_5bd020(mi->m_pRwObject, i);
-        RemoveModel_408cd0(id);
+        StreamingRemoveModel(id);
     }
 }
 
@@ -1031,7 +1031,7 @@ RwTexture* Func_5beb10(RwTexture* tex, int slot, unsigned key, int* nextSlot) {
         *nextSlot = -1;
         return tex;
     }
-    LoadAllRequestedModels_40fc00(true);
+    LoadAllRequestedModels(true);
     if (key) {
         *nextSlot = Func_5bc980(key);
         LoadRequestedModels();
@@ -1043,7 +1043,7 @@ RwTexture* Func_5beb10(RwTexture* tex, int slot, unsigned key, int* nextSlot) {
         Func_5be260(tex, t);
     else
         tex = CopyTexture_5be1e0(t);
-    RemoveModel_408cd0(slot + 20000);
+    StreamingRemoveModel(slot + 20000);
     return tex;
 }
 
@@ -1084,7 +1084,7 @@ void Func_5bebe0(void* txd, unsigned* keys, float wNormal, float wFat, float wMu
         wNormal = wFat + wNormal;
         wFat = 0.0f;
     }
-    LoadAllRequestedModels_40fc00(true);
+    LoadAllRequestedModels(true);
     int clothesSlot = Func_5bc980(keys[0]);
     LoadRequestedModels();
     void* t = Txd_5be(torsoSlot);
@@ -1097,12 +1097,12 @@ void Func_5bebe0(void* txd, unsigned* keys, float wNormal, float wFat, float wMu
         RwTextureDestroy(tattoo);
     } else
         Func_5be4a0(torso, fatT, ripT, wNormal, wFat, wMuscle, 0x6c);
-    RemoveModel_408cd0(torsoSlot + 20000);
+    StreamingRemoveModel(torsoSlot + 20000);
     int legsSlot;
     Func_5beb10(torso, clothesSlot, HashKeyUpper(gClothesNames_943648[1]), &legsSlot);
     RwTextureSetName(torso, gClothesTexNames_943678[0]);
     RwTexDictionaryAddTexture((RwTexDictionary *)txd, torso);
-    LoadAllRequestedModels_40fc00(true);
+    LoadAllRequestedModels(true);
     clothesSlot = Func_5bc980(keys[2]);
     LoadRequestedModels();
     t = Txd_5be(legsSlot);
@@ -1111,13 +1111,13 @@ void Func_5bebe0(void* txd, unsigned* keys, float wNormal, float wFat, float wMu
     ripT = RwTexDictionaryFindNamedTexture((RwTexDictionary *)t, gClothesNames_943648[9]);
     RwTexture* legs = CopyTexture_5be1e0(base);
     Func_5be4a0(legs, fatT, ripT, wNormal, wFat, wMuscle, 0x6c);
-    RemoveModel_408cd0(legsSlot + 20000);
+    StreamingRemoveModel(legsSlot + 20000);
     int faceSlot;
     unsigned faceKey = keys[1] ? keys[1] : HashKeyUpper(gClothesNames_943648[2]);
     Func_5beb10(legs, clothesSlot, faceKey, &faceSlot);
     RwTextureSetName(legs, gClothesTexNames_943678[3]);
     RwTexDictionaryAddTexture((RwTexDictionary *)txd, legs);
-    LoadAllRequestedModels_40fc00(true);
+    LoadAllRequestedModels(true);
     int feetSlot = keys[3] ? Func_5bc980(keys[3]) : Func_5bc980(HashKeyUpper(gClothesNames_943648[3]));
     LoadRequestedModels();
     t = Txd_5be(faceSlot);
@@ -1130,7 +1130,7 @@ void Func_5bebe0(void* txd, unsigned* keys, float wNormal, float wFat, float wMu
             Func_5be2d0(face, faceFat, (wMuscle + wNormal) / (wFat + wMuscle + wNormal), wFat / (wMuscle + wNormal + wFat), 0x6c);
     } else
         face = CopyTexture_5be1e0((RwTexture*)GetFirstTexture(t));
-    RemoveModel_408cd0(faceSlot + 20000);
+    StreamingRemoveModel(faceSlot + 20000);
     RwTextureSetName(face, gClothesTexNames_943678[1]);
     RwTexDictionaryAddTexture((RwTexDictionary *)txd, face);
     int s4, s8;
@@ -1160,9 +1160,9 @@ void Func_5bebe0(void* txd, unsigned* keys, float wNormal, float wFat, float wMu
         RwTexDictionaryAddTexture((RwTexDictionary *)txd, c);
     }
     if (s4 != -1) {
-        LoadAllRequestedModels_40fc00(true);
+        LoadAllRequestedModels(true);
         RwTexture* last = CopyTexture_5be1e0((RwTexture*)GetFirstTexture(Txd_5be(s4)));
-        RemoveModel_408cd0(s4 + 20000);
+        StreamingRemoveModel(s4 + 20000);
         RwTextureSetName(last, gClothesTexNames_943678[9]);
         RwTexDictionaryAddTexture((RwTexDictionary *)txd, last);
     }

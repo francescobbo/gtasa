@@ -102,9 +102,9 @@ static CVector* CameraPos_54b() {
 }
 unsigned char gDraft_940014 = 1; // 0x940014
 unsigned char gDraft_c007a3; // 0xc007a3
-extern float g_ccef24;                                   // 0xccef24
+extern float gLODDistance;                                   // 0xccef24
 float Func_734240();                                   // 0x734240
-extern float g_ccef30;                                 // 0xccef30
+extern float gAspectRatio;                                 // 0xccef30
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
 void Sprite2dInitPerFrame();                                           // 0x756aa0
 void Func_541b70();                                                    // 0x541b70
@@ -114,7 +114,7 @@ extern int gScreenH;                                                   // 0xca3d
 void Func_7612a0();         // 0x7612a0
 float Func_734240();         // 0x734240
 void Sprite2dInitPerFrame(); // 0x756aa0
-void Func_552d70();          // 0x552d70
+void UpdatePads();          // 0x552d70
 extern CAudioEngine AudioEngine;               // 0x93c998
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0: begin frame
 void Func_7612a0();                                    // 0x7612a0
@@ -122,17 +122,17 @@ void FontRender();                                     // 0x737b80
 void Func_541b70();                                    // 0x541b70
 void Func_761290();                                    // 0x761290
 void ShowFrame(RwCamera* cam);                           // 0x637290: show raster
-extern float g_ccef30;                                 // 0xccef30: aspect ratio
+extern float gAspectRatio;                                 // 0xccef30: aspect ratio
 extern int gScreenH;                                             // 0xca3db4
 extern CAudioEngine AudioEngine;                          // 0x93c998
 extern int gScreenH;                         // 0xca3db4
 void FontRender();                        // 0x737b80
 extern float gTimeStep;        // 0xc0fd50
-extern char g_bd6f3d;            // 0xbd6f3d
-extern char g_c007a2;            // 0xc007a2
+extern char gCutsceneRunning;            // 0xbd6f3d
+extern char gInvertControls;            // 0xc007a2
 extern int gScreenH;             // 0xca3db4
-extern float g_ccef24;           // 0xccef24
-bool Func_779d00();                       // 0x779d00: current video mode is exclusive (fullscreen)?
+extern float gLODDistance;           // 0xccef24
+bool IsVideoModeExclusive();                       // 0x779d00: current video mode is exclusive (fullscreen)?
 HRESULT CreateMouseDevice(bool exclusive); // 0x77ab60 (platform/PlatformHelpers.cpp)
 
 void Func_552b60();             // 0x552b60
@@ -149,7 +149,7 @@ CPad gPads[2]; // 0xc007e8
 CMouseSettings gMouseSettings; // 0xc33930
 RpWorld* gWorld; // 0xca3da4
 RwCamera* gRwCamera; // 0xca3da8
-char g_ccef34; // 0xccef34
+char gFadeRed; // 0xccef34 name: Android CDraw::FadeRed (CCamera::SetFadeColour's first argument)
 
 // real callees of the draft calls (definitions elsewhere; one declaration per line)
 class CEntity;
@@ -169,34 +169,40 @@ void Func_54f8e0(char value) { gDebugKeyboardPad = value; }
 // 0x54f8f0
 void Func_54f8f0(char value) { gField_c007a1 = value; }
 
-// 0x54f930 target: ?Func_54f930@CPad@@QAE_NXZ
-__declspec(noinline) bool CPad::Func_54f930() {
-    return this->m_NewLeftShoulder1 && !this->m_OldLeftShoulder1;
+// name: Android CPad::LeftShoulder1JustDown (same body)
+// 0x54f930 target: ?LeftShoulder1JustDown@CPad@@QAE_NXZ
+__declspec(noinline) bool CPad::LeftShoulder1JustDown() {
+    return this->NewState.LeftShoulder1 && !this->OldState.LeftShoulder1;
 }
 
+// name: Android CPad::RightShoulder1JustDown (same body)
 // 0x54f990
-bool CPad::Func_54f990() {
-    return this->m_NewRightShoulder1 && !this->m_OldRightShoulder1;
+bool CPad::RightShoulder1JustDown() {
+    return this->NewState.RightShoulder1 && !this->OldState.RightShoulder1;
 }
 
+// name: Android CPad::DPadUpJustDown (same body)
 // 0x54f9d0
-bool CPad::Func_54f9d0() {
-    return this->field_10 && !this->m_OldDPadUp;
+bool CPad::DPadUpJustDown() {
+    return this->NewState.DPadUp && !this->OldState.DPadUp;
 }
 
+// name: Android CPad::ButtonCircleJustDown (ButtonCircle new && !old)
 // 0x54faf0
-bool CPad::Func_54faf0() {
-    return this->field_22 && !this->field_52;
+bool CPad::ButtonCircleJustDown() {
+    return this->NewState.ButtonCircle && !this->OldState.ButtonCircle;
 }
 
+// name: Android CPad::SetInputOccured (LastTimeTouched = now; same body)
 // 0x54fce0
-void CPad::SetTouched() {
-    this->m_lastTouchedTime = gTimeMs;
+void CPad::SetInputOccured() {
+    this->LastTimeTouched = gTimeMs;
 }
 
+// name: Android CPad::InputHowLongAgo (now - LastTimeTouched; same body)
 // 0x54fcf0
-int CPad::GetTouchedTimeDelta() {
-    return gTimeMs - this->m_lastTouchedTime;
+int CPad::InputHowLongAgo() {
+    return gTimeMs - this->LastTimeTouched;
 }
 
 // any stick, button or d-pad input?
@@ -268,8 +274,9 @@ bool CMouseControllerState::HasInput() {
 
 // Mouse capabilities (creating the mouse device first if needed, exclusive in a fullscreen mode
 // unless 0xc33994): buttons and whether there is a third axis.
+// name: Android CMousePointerStateHelper::GetMouseSetUp (ReinitControls passes it to InitDefaultControlConfigMouse)
 // 0x54fd90
-CMouseControllerState CMouseSettings::Func_54fd90() {
+CMouseControllerState CMouseSettings::GetMouseSetUp() {
     CMouseControllerState r;
     r.z = 0.0f;
     r.lmb = 0, r.rmb = 0, r.mmb = 0, r.wheelUp = 0; // buttons 1..3 present, wheel up
@@ -278,17 +285,17 @@ CMouseControllerState CMouseSettings::Func_54fd90() {
     r.x1 = 0;
     r.y = 0.0f;
     r.x2 = 0;
-    if (!gp_ca3dc0->field_1c) {
+    if (!gRsGlobalPs->diMouse) {
         bool exclusive = false;
-        if (!gMenu.field_5c && Func_779d00())
+        if (!gMenu.InOptionsMenu && IsVideoModeExclusive())
             exclusive = true;
         CreateMouseDevice(exclusive);
-        if (!gp_ca3dc0->field_1c)
+        if (!gRsGlobalPs->diMouse)
             return r;
     }
     DIDEVCAPS caps;
     caps.dwSize = sizeof(caps);
-    gp_ca3dc0->field_1c->GetCapabilities(&caps);
+    gRsGlobalPs->diMouse->GetCapabilities(&caps);
     switch (caps.dwButtons) {
         case 3:
         case 4:
@@ -315,19 +322,19 @@ HRESULT GetMouseState(DIMOUSESTATE2* st);         // 0x77ad30
 void CPad::UpdateMouse() {
     if (!IsForegroundApp())
         return;
-    if (!gPlatform.field_1c) {
+    if (!gPlatform.diMouse) {
         bool exclusive = false;
-        if (!gMenu.field_5c && Func_779d00())
+        if (!gMenu.InOptionsMenu && IsVideoModeExclusive())
             exclusive = true;
         CreateMouseDevice(exclusive);
-        if (!gPlatform.field_1c)
+        if (!gPlatform.diMouse)
             return;
     }
     DIMOUSESTATE2 st;
     if (FAILED(GetMouseState(&st)))
         return;
     int sx = 1, sy = 1;
-    if (!gMenu.field_5c) {
+    if (!gMenu.InOptionsMenu) {
         if (gMouseSettings.invert[1])
             sy = -1;
         if (gMouseSettings.invert[0])
@@ -350,10 +357,10 @@ void CPad::UpdateMouse() {
     gMouseOld = gMouseCur;
     gMouseCur = gMouseNew;
     if (gMouseCur.HasInput())
-        this->m_lastTouchedTime = gTimeMs;
+        this->LastTimeTouched = gTimeMs;
 }
 
-CControllerState gReconciled_c00a50; // 0xc00a50
+CControllerState gReconState; // 0xc00a50 name: Android CPad::ReconcileTwoControllersInput static ReconState
 static short CombineAxis_550010(short a, short b) {
     short r = 0;
     if (a >= 0 && b >= 0)
@@ -366,9 +373,10 @@ static short CombineAxis_550010(short a, short b) {
 }
 // merges two controller states: buttons or'ed (0xff), sticks by the larger deflection (0 if opposed);
 // a d-pad direction against the stick cancels both
+// name: Android CPad::ReconcileTwoControllersInput (merges two controller states)
 // 0x550010
-CControllerState* CPad::Reconcile(CControllerState* out, CControllerState* a, CControllerState* b) {
-    CControllerState& r = gReconciled_c00a50;
+CControllerState* CPad::ReconcileTwoControllersInput(CControllerState* out, CControllerState* a, CControllerState* b) {
+    CControllerState& r = gReconState;
     for (int i = 0; i < 24; i++)
         r.w[i] = 0;
     static const unsigned char btn[] = {4, 5, 6, 7, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 23, 22};
@@ -392,33 +400,35 @@ CControllerState* CPad::Reconcile(CControllerState* out, CControllerState* a, CC
     return out;
 }
 
+// name: Android CPad::SetDrunkInputDelay (same body)
 // 0x550470
-void CPad::Func_550470(int a) { DrunkDrivingBufferUsed = a; }
+void CPad::SetDrunkInputDelay(int a) { DrunkDrivingBufferUsed = a; }
 
-extern char g_bd6f3d;               // 0xbd6f3d
+extern char gCutsceneRunning;               // 0xbd6f3d
 // pad shake: freq 0 stops it; otherwise (unless a stronger one still runs) the longer duration and its
 // frequency (+0x10c / +0x110), the frequency and end time (+0x130 / +0x12c) of this one
 // 0x550480
 void CPad::StartShake(int dur, unsigned char freq, int time) { // dur is an int: CBike::ProcessControl passes one (the stored value is the short)
-    if (!gMenu.field_20 || g_bd6f3d)
+    if (!gMenu.field_20 || gCutsceneRunning)
         return;
     if (!freq) {
         this->ShakeDur = 0;
         this->ShakeFreq = 0;
         return;
     }
-    if (gTimeMs < this->field_12c && freq <= this->NoShakeFreq)
+    if (gTimeMs < this->NoShakeBeforeThis && freq <= this->NoShakeFreq)
         return;
     if ((short)dur > this->ShakeDur) {
         this->ShakeDur = (short)dur;
         this->ShakeFreq = freq;
     }
     this->NoShakeFreq = freq;
-    this->field_12c = gTimeMs + time;
+    this->NoShakeBeforeThis = gTimeMs + time;
 }
 
+// name: Android CPad::StopShaking (empty, as Android's; GameLogic calls GetPad(0)->StopShaking(0) at the same places)
 // 0x550510
-void CPad::Func_550510(int) {}
+void CPad::StopShaking(int) {}
 
 // &gPads[i] (pads, by the WinMain unit's use).
 // noinline: the original's callers call it
@@ -428,7 +438,7 @@ __declspec(noinline) CPad* CPad::GetPad(int i) { return &gPads[i]; }
 // the left stick x (+0x0) stored as the newest +0x60 entry; returns the entry the +0x74 index picks
 // 0x550550
 short CPad::GetSteeringLeftRight() {
-    if (this->field_10e)
+    if (this->DisablePlayerControls)
         return 0;
     switch (this->Mode) {
         case 0: break;
@@ -437,38 +447,40 @@ short CPad::GetSteeringLeftRight() {
         case 3: break;
         default: return 0;
     }
-    this->m_leftStickXHistory[0] = this->field_0;
-    return this->m_leftStickXHistory[this->DrunkDrivingBufferUsed];
+    this->SteeringLeftRightBuffer[0] = this->NewState.LeftStickX;
+    return this->SteeringLeftRightBuffer[this->DrunkDrivingBufferUsed];
 }
 
 // the left stick y (+0x2) in pad modes 0-3
+// name: Android CPad::GetSteeringUpDown (the left stick y; Android's bikes, planes, quad bike lean/pitch call it at the same places)
 // 0x550590
-short CPad::Func_550590() {
-    if (this->field_10e)
+short CPad::GetSteeringUpDown() {
+    if (this->DisablePlayerControls)
         return 0;
     switch (this->Mode) {
-        case 0: return this->field_2;
-        case 1: return this->field_2;
-        case 2: return this->field_2;
-        case 3: return this->field_2;
+        case 0: return this->NewState.LeftStickY;
+        case 1: return this->NewState.LeftStickY;
+        case 2: return this->NewState.LeftStickY;
+        case 3: return this->NewState.LeftStickY;
     }
     return 0;
 }
 
+// name: Android CPad::GetPedWalkLeftRight (the left stick x, Android's fallback GetLeftStickX; same callers: jump, swim, player on foot)
 // 0x550650
-short CPad::Func_550650() {
-    if (this->field_10e)
+short CPad::GetPedWalkLeftRight() {
+    if (this->DisablePlayerControls)
         return 0;
     // four separate case bodies: identical bodies fold to a non-table switch, the original keeps a jump table
     switch (this->Mode) {
         case 0:
-            return this->field_0;
+            return this->NewState.LeftStickX;
         case 1:
-            return this->field_0;
+            return this->NewState.LeftStickX;
         case 2:
-            return this->field_0;
+            return this->NewState.LeftStickX;
         case 3:
-            return this->field_0;
+            return this->NewState.LeftStickX;
         default:
             return 0;
     }
@@ -479,15 +491,16 @@ short g_c00a84; // 0xc00a84
 short g_c00a88; // 0xc00a88
 short g_c00a8c; // 0xc00a8c
 // pad state words: new state +0x0, old +0x30 (shorts), mode +0x10a, disabled +0x10e
+// name: Android CPad::GetPedWalkUpDown (the left stick y, Android's fallback GetLeftStickY; same callers)
 // 0x550700
-short CPad::Func_550700() {
-    if (this->field_10e)
+short CPad::GetPedWalkUpDown() {
+    if (this->DisablePlayerControls)
         return 0;
     switch (this->Mode) {
-        case 0: return this->field_2;
-        case 1: return this->field_2;
-        case 2: return this->field_2;
-        case 3: return this->field_2;
+        case 0: return this->NewState.LeftStickY;
+        case 1: return this->NewState.LeftStickY;
+        case 2: return this->NewState.LeftStickY;
+        case 3: return this->NewState.LeftStickY;
     }
     return 0;
 }
@@ -495,81 +508,84 @@ short CPad::Func_550700() {
 // button +0xa held (now and last frame) and +0xe not (now nor last frame)
 // 0x5507b0
 bool CPad::GetLookLeft() {
-    if (this->field_10e)
+    if (this->DisablePlayerControls)
         return false;
-    if (this->m_NewLeftShoulder2 && !this->m_OldLeftShoulder2)
+    if (this->NewState.LeftShoulder2 && !this->OldState.LeftShoulder2)
         return false;
-    if (!this->m_NewRightShoulder2 && this->m_OldRightShoulder2)
+    if (!this->NewState.RightShoulder2 && this->OldState.RightShoulder2)
         return false;
-    return this->m_NewLeftShoulder2 && !this->m_NewRightShoulder2;
+    return this->NewState.LeftShoulder2 && !this->NewState.RightShoulder2;
 }
 
 // the same with +0xe and +0xa swapped
 // 0x5507f0
 bool CPad::GetLookRight() {
-    if (this->field_10e)
+    if (this->DisablePlayerControls)
         return false;
-    if (this->m_NewRightShoulder2 && !this->m_OldRightShoulder2)
+    if (this->NewState.RightShoulder2 && !this->OldState.RightShoulder2)
         return false;
-    if (!this->m_NewLeftShoulder2 && this->m_OldLeftShoulder2)
+    if (!this->NewState.LeftShoulder2 && this->OldState.LeftShoulder2)
         return false;
-    return this->m_NewRightShoulder2 && !this->m_NewLeftShoulder2;
+    return this->NewState.RightShoulder2 && !this->NewState.LeftShoulder2;
 }
 
 // both buttons +0xa and +0xe held, now or last frame (+0x3a, +0x3e)
 // 0x550850
 bool CPad::GetLookBehindForCar() {
-    if (this->field_10e)
+    if (this->DisablePlayerControls)
         return false;
-    bool a = this->m_NewLeftShoulder2 || this->m_OldLeftShoulder2;
-    bool b = this->m_NewRightShoulder2 || this->m_OldRightShoulder2;
+    bool a = this->NewState.LeftShoulder2 || this->OldState.LeftShoulder2;
+    bool b = this->NewState.RightShoulder2 || this->OldState.RightShoulder2;
     return a && b;
 }
 
+// name: Android CPad::GetLookBehindForPed (ShockButtonR held; LookAroundLeftRight 0x5518b0 inlines it where Android calls it)
 // 0x5508a0
-bool CPad::Func_5508a0() {
-    if (this->field_10e)
+bool CPad::GetLookBehindForPed() {
+    if (this->DisablePlayerControls)
         return false;
-    return this->field_26 ? true : false;
+    return this->NewState.ShockButtonR ? true : false;
 }
 
 // 0x5508c0
 bool CPad::GetHorn() {
-    if (!this->field_10e) {
+    if (!this->DisablePlayerControls) {
         switch (this->Mode) {
             case 0:
             case 3:
-                return this->field_24 ? true : false;
+                return this->NewState.ShockButtonL ? true : false;
             case 1:
-                return this->m_NewLeftShoulder1 ? true : false;
+                return this->NewState.LeftShoulder1 ? true : false;
             case 2:
-                return this->m_NewRightShoulder1 ? true : false;
+                return this->NewState.RightShoulder1 ? true : false;
         }
     }
     return false;
 }
 
+// name: Android CPad::GetHydraulicJump (ShockButtonR; Android calls it in the automobile hydraulics code)
 // 0x550980
-bool CPad::Func_550980() {
-    if (field_10e)
+bool CPad::GetHydraulicJump() {
+    if (DisablePlayerControls)
         return false;
-    return this->field_26 ? true : false;
+    return this->NewState.ShockButtonR ? true : false;
 }
 
+// name: Android CPad::CarGunJustDown (the just-pressed form of GetCarGunFired 0x5509a0; Android calls it at the same places: remote detonation, crane release)
 // 0x5509f0
-short CPad::GetCarGunFired() {
-    if (!this->field_10e) {
+short CPad::CarGunJustDown() {
+    if (!this->DisablePlayerControls) {
         switch (this->Mode) {
             case 0:
             case 1:
             case 2:
-                if (this->field_22 && !this->field_52)
+                if (this->NewState.ButtonCircle && !this->OldState.ButtonCircle)
                     return 1;
-                if (!this->m_bDisablePlayerFireWeaponWithL1 && Func_54f930())
+                if (!this->bDisablePlayerFireWeaponWithL1 && LeftShoulder1JustDown())
                     return 2;
                 break;
             case 3:
-                if (this->m_NewRightShoulder1 && !this->m_OldRightShoulder1)
+                if (this->NewState.RightShoulder1 && !this->OldState.RightShoulder1)
                     return 1;
                 break;
         }
@@ -579,16 +595,16 @@ short CPad::GetCarGunFired() {
 
 // 0x550a50
 short CPad::GetHandBrake() {
-    if (this->field_10e)
+    if (this->DisablePlayerControls)
         return 0;
     switch (this->Mode) {
         case 0:
         case 1:
-            return this->m_NewRightShoulder1;
+            return this->NewState.RightShoulder1;
         case 2:
-            return this->field_1e;
+            return this->NewState.ButtonTriangle;
         case 3:
-            return this->m_NewLeftShoulder1;
+            return this->NewState.LeftShoulder1;
     }
     return 0;
 }
@@ -596,43 +612,44 @@ short CPad::GetHandBrake() {
 // the button at +0x1e (mode 2: +0x8) held; false while the pad is disabled (+0x10e) or +0x119 is set
 // 0x550ae0
 bool CPad::GetExitVehicle() {
-    if (this->field_10e || this->m_bDisablePlayerEnterCar)
+    if (this->DisablePlayerControls || this->bDisablePlayerEnterCar)
         return false;
     switch (this->Mode) {
         case 0:
         case 1:
         case 3:
-            return this->field_1e ? true : false;
+            return this->NewState.ButtonTriangle ? true : false;
         case 2:
-            return this->m_NewLeftShoulder1 ? true : false;
+            return this->NewState.LeftShoulder1 ? true : false;
     }
     return false;
 }
 
 // 0x550b30
 bool CPad::ExitVehicleJustDown() {
-    if (this->field_10e)
+    if (this->DisablePlayerControls)
         return false;
-    if (this->m_bDisablePlayerEnterCar)
+    if (this->bDisablePlayerEnterCar)
         return false;
     switch (this->Mode) {
         case 0:
         case 1:
         case 3:
-            return this->field_1e && !this->field_4e;
+            return this->NewState.ButtonTriangle && !this->OldState.ButtonTriangle;
         case 2:
-            return Func_54f930();
+            return LeftShoulder1JustDown();
     }
     return false;
 }
 
 // a button by mode (0, 1: +0x22 just pressed, or with the ped aiming / using task 0x3fe / on
 // something, also 0x54f930; 2: 0x4dfb60; 3: 0x54f990); none while disabled or flagged +0x11b
+// name: Android CPad::WeaponJustDown (the just-pressed form of GetWeapon 0x550b90, same bDisablePlayerFireWeapon test)
 // 0x550c60
-bool CPad::Func_550c60(CPed* ped) {
-    if (this->field_10e)
+bool CPad::WeaponJustDown(CPed* ped) {
+    if (this->DisablePlayerControls)
         return false;
-    if (this->m_bDisablePlayerFireWeapon)
+    if (this->bDisablePlayerFireWeapon)
         return false;
     bool alt = false;
     if (ped) {
@@ -647,32 +664,32 @@ bool CPad::Func_550c60(CPed* ped) {
                 alt = true;
         }
     }
-    if (this->m_bDisablePlayerFireWeaponWithL1)
+    if (this->bDisablePlayerFireWeaponWithL1)
         alt = false;
     switch (this->Mode) {
         case 0:
         case 1:
-            if (Func_54faf0() || (alt && Func_54f930()))
+            if (ButtonCircleJustDown() || (alt && LeftShoulder1JustDown()))
                 return true;
             return false;
         case 2:
-            return Func_4dfb60();
+            return ButtonCrossJustDown();
         case 3:
-            return Func_54f990();
+            return RightShoulder1JustDown();
     }
     return false;
 }
 
 // 0x550a90
 short CPad::GetBrake() {
-    if (this->field_10e)
+    if (this->DisablePlayerControls)
         return 0;
     switch (this->Mode) {
-        case 0: return this->field_1c;
-        case 1: return this->field_1c;
-        case 2: return this->field_1c;
+        case 0: return this->NewState.ButtonSquare;
+        case 1: return this->NewState.ButtonSquare;
+        case 2: return this->NewState.ButtonSquare;
         case 3: {
-            int v = (short)this->m_NewRightStickY * 2;
+            int v = (short)this->NewState.RightStickY * 2;
             return (short)(v < 0 ? 0 : v);
         }
     }
@@ -682,36 +699,37 @@ short CPad::GetBrake() {
 // 1..4 by which of four buttons was pressed (2..4 only with b), else 0
 // 0x550db0
 char CPad::MeleeAttackJustDown(bool b) {
-    if (!this->field_10e) {
-        if (this->field_22 && !this->field_52)
+    if (!this->DisablePlayerControls) {
+        if (this->NewState.ButtonCircle && !this->OldState.ButtonCircle)
             return 1;
         if (b) {
-            if (this->field_20 && !this->field_50)
+            if (this->NewState.ButtonCross && !this->OldState.ButtonCross)
                 return 2;
-            if (this->field_1c)
+            if (this->NewState.ButtonSquare)
                 return 3;
-            if (Func_54fad0())
+            if (ButtonTriangleJustDown())
                 return 4;
         }
     }
     return 0;
 }
 
+// name: Android CPad::ButtonTriangleJustDown (ButtonTriangle new && !old; same body)
 // 0x54fad0
-bool CPad::Func_54fad0() {
-    return this->field_1e && !this->field_4e;
+bool CPad::ButtonTriangleJustDown() {
+    return this->NewState.ButtonTriangle && !this->OldState.ButtonTriangle;
 }
 
 // 0x550e10
 short CPad::GetAccelerate() {
-    if (this->field_10e)
+    if (this->DisablePlayerControls)
         return 0;
     switch (this->Mode) {
-        case 0: return this->field_20;
-        case 1: return this->field_20;
-        case 2: return this->field_20;
+        case 0: return this->NewState.ButtonCross;
+        case 1: return this->NewState.ButtonCross;
+        case 2: return this->NewState.ButtonCross;
         case 3: {
-            int v = -(short)this->m_NewRightStickY * 2;
+            int v = -(short)this->NewState.RightStickY * 2;
             return (short)(v < 0 ? 0 : v);
         }
     }
@@ -720,128 +738,133 @@ short CPad::GetAccelerate() {
 
 // 0x550e60
 bool CPad::GetAccelerateJustDown() {
-    if (this->field_10e)
+    if (this->DisablePlayerControls)
         return false;
     switch (this->Mode) {
-        case 0: return this->field_20 && !this->field_50 ? 1 : 0;
-        case 1: return this->field_20 && !this->field_50 ? 1 : 0;
-        case 2: return this->field_20 && !this->field_50 ? 1 : 0;
+        case 0: return this->NewState.ButtonCross && !this->OldState.ButtonCross ? 1 : 0;
+        case 1: return this->NewState.ButtonCross && !this->OldState.ButtonCross ? 1 : 0;
+        case 2: return this->NewState.ButtonCross && !this->OldState.ButtonCross ? 1 : 0;
         case 3:
-            return this->m_NewRightStickY && !this->field_36 ? 1 : 0;
+            return this->NewState.RightStickY && !this->OldState.RightStickY ? 1 : 0;
     }
     return false;
 }
 
 // just pressed: +0x1a (mode 1: +0x10)
+// name: behaviour: the other direction of CycleCameraModeDownJustDown (Select, mode 1 DPadUp; the car zoom goes down by one); Android has only the Down one
 // 0x550ec0
-bool CPad::Func_550ec0() {
+bool CPad::CycleCameraModeUpJustDown() {
     switch (this->Mode) {
         case 0:
         case 2:
         case 3:
-            return this->field_1a && !this->field_4a;
+            return this->NewState.Select && !this->OldState.Select;
         case 1:
-            return this->field_10 && !this->m_OldDPadUp;
+            return this->NewState.DPadUp && !this->OldState.DPadUp;
     }
     return false;
 }
 
 // just pressed: +0x12 in mode 1
+// name: Android CPad::CycleCameraModeDownJustDown (DPadDown in mode 1; Android uses it to cycle the car zoom up, as our caller does)
 // 0x550f20
-bool CPad::Func_550f20() {
+bool CPad::CycleCameraModeDownJustDown() {
     switch (this->Mode) {
         case 0:
         case 2:
         case 3:
             return false;
         case 1:
-            return this->field_12 && !this->field_42;
+            return this->NewState.DPadDown && !this->OldState.DPadDown;
     }
     return false;
 }
 
 // either of the two above
+// name: behaviour: CycleCameraModeUpJustDown || CycleCameraModeDownJustDown; no Android counterpart
 // 0x550f60
-bool CPad::Func_550f60() {
-    return Func_550ec0() || Func_550f20();
+bool CPad::CycleCameraModeJustDown() {
+    return CycleCameraModeUpJustDown() || CycleCameraModeDownJustDown();
 }
 
 // 0x550fe0
 bool CPad::NextStationJustUp() {
-    if (field_10e)
+    if (DisablePlayerControls)
         return false;
-    return !this->field_10 && this->m_OldDPadUp;
+    return !this->NewState.DPadUp && this->OldState.DPadUp;
 }
 
 // 0x551010
 bool CPad::LastStationJustUp() {
-    if (field_10e)
+    if (DisablePlayerControls)
         return false;
-    return !field_12 && field_42;
+    return !NewState.DPadDown && OldState.DPadDown;
 }
 
 // 0x551040
 bool CPad::CycleWeaponLeftJustDown() {
-    if (this->field_10e)
+    if (this->DisablePlayerControls)
         return false;
-    if (this->m_bDisablePlayerCycleWeapon)
+    if (this->bDisablePlayerCycleWeapon)
         return false;
-    return this->m_NewLeftShoulder2 && !this->m_OldLeftShoulder2;
+    return this->NewState.LeftShoulder2 && !this->OldState.LeftShoulder2;
 }
 
 // 0x551070
 bool CPad::CycleWeaponRightJustDown() {
-    if (this->field_10e)
+    if (this->DisablePlayerControls)
         return false;
-    if (this->m_bDisablePlayerCycleWeapon)
+    if (this->bDisablePlayerCycleWeapon)
         return false;
-    return this->m_NewRightShoulder2 && !this->m_OldRightShoulder2;
+    return this->NewState.RightShoulder2 && !this->OldState.RightShoulder2;
 }
 
 // 0x5510a0
 bool CPad::GetTarget() {
-    if (!this->field_10e) {
+    if (!this->DisablePlayerControls) {
         int m = this->Mode;
         if (m >= 0) {
             if (m > 2) {
                 if (m == 3)
-                    return this->m_NewLeftShoulder1 ? true : false;
+                    return this->NewState.LeftShoulder1 ? true : false;
             } else
-                return this->m_NewRightShoulder1 ? true : false;
+                return this->NewState.RightShoulder1 ? true : false;
         }
     }
     return false;
 }
 
+// name: Android CPad::DuckJustDown (ShockButtonL just pressed, bDisablePlayerDuck as Android's; Android takes a CPed*)
 // 0x551150
-bool CPad::Func_551150() {
-    if (this->field_10e)
+bool CPad::DuckJustDown() {
+    if (this->DisablePlayerControls)
         return false;
-    if (this->m_bDisablePlayerDuck)
+    if (this->bDisablePlayerDuck)
         return false;
-    return this->field_24 && !this->field_54;
+    return this->NewState.ShockButtonL && !this->OldState.ShockButtonL;
 }
 
+// name: Android CPad::JumpJustDown (ButtonSquare just pressed, bDisablePlayerJump as Android's)
 // 0x5511a0
-bool CPad::Func_5511a0() {
-    if (this->field_10e)
+bool CPad::JumpJustDown() {
+    if (this->DisablePlayerControls)
         return false;
-    if (this->m_bDisablePlayerJump)
+    if (this->bDisablePlayerJump)
         return false;
-    return this->field_1c && !this->field_4c;
+    return this->NewState.ButtonSquare && !this->OldState.ButtonSquare;
 }
 
 // 0x5511d0
 bool CPad::GetSprint() {
-    if (this->field_10e)
+    if (this->DisablePlayerControls)
         return false;
     switch (this->Mode) {
         case 0:
         case 1:
         case 3:
-            return this->field_20 ? true : false;
+            return this->NewState.ButtonCross ? true : false;
         case 2:
-            return this->field_22 ? true : false;
+            return this->NewState.ButtonCircle ? true : false;
     }
     return false;
 }
@@ -849,40 +872,42 @@ bool CPad::GetSprint() {
 // as 0x5511d0, on the press only (not held in the old state)
 // 0x551220
 bool CPad::SprintJustDown() {
-    if (this->field_10e)
+    if (this->DisablePlayerControls)
         return false;
     switch (this->Mode) {
         case 0:
         case 1:
         case 3:
-            return this->field_20 && !this->field_50;
+            return this->NewState.ButtonCross && !this->OldState.ButtonCross;
         case 2:
-            return this->field_22 && !this->field_52;
+            return this->NewState.ButtonCircle && !this->OldState.ButtonCircle;
     }
     return false;
 }
 
 // the skip button (+8) held, unless the pad is disabled (+0x10e / +0x11f), in a mode above 3, or the ped
 // is busy (intelligence 0x61d310, or its simplest active task is 0x3fe)
+// name: Android CPad::ShiftTargetLeftJustDown (LeftShoulder2 just pressed; Android's lock-on target switch calls it at the same place)
 // 0x551280
-bool CPad::Func_551280() {
-    if (field_10e)
+bool CPad::ShiftTargetLeftJustDown() {
+    if (DisablePlayerControls)
         return false;
-    return this->m_NewLeftShoulder2 && !this->m_OldLeftShoulder2;
+    return this->NewState.LeftShoulder2 && !this->OldState.LeftShoulder2;
 }
 
+// name: Android CPad::ShiftTargetRightJustDown (RightShoulder2 just pressed; the pair of ShiftTargetLeftJustDown)
 // 0x5512b0
-bool CPad::Func_5512b0() {
-    if (field_10e)
+bool CPad::ShiftTargetRightJustDown() {
+    if (DisablePlayerControls)
         return false;
-    return this->m_NewRightShoulder2 && !this->m_OldRightShoulder2;
+    return this->NewState.RightShoulder2 && !this->OldState.RightShoulder2;
 }
 
 // 0x5512e0
 short CPad::GetDisplayVitalStats(CPed* ped) {
-    if (this->field_10e)
+    if (this->DisablePlayerControls)
         return 0;
-    if (this->m_bDisablePlayerDisplayVitalStats)
+    if (this->bDisablePlayerDisplayVitalStats)
         return 0;
     bool busy = false;
     if (ped) {
@@ -896,13 +921,13 @@ short CPad::GetDisplayVitalStats(CPed* ped) {
     }
     if (this->Mode > 3 || busy)
         return 0;
-    return 0 != this->m_NewLeftShoulder1;
+    return 0 != this->NewState.LeftShoulder1;
 }
 
 // edge detectors on pad 1's left stick (past +-15 after being within +-5); `this` is unused
 // 0x551380
 bool CPad::StickUpJustPushed() {
-    short v = gPads[0].field_2;
+    short v = gPads[0].NewState.LeftStickY;
     if (v < -15 && g_c00a80 >= -5) {
         g_c00a80 = v;
         return true;
@@ -913,7 +938,7 @@ bool CPad::StickUpJustPushed() {
 
 // 0x5513b0
 bool CPad::StickDownJustPushed() {
-    short v = gPads[0].field_2;
+    short v = gPads[0].NewState.LeftStickY;
     if (v > 15 && g_c00a84 <= 5) {
         g_c00a84 = v;
         return true;
@@ -924,7 +949,7 @@ bool CPad::StickDownJustPushed() {
 
 // 0x5513e0
 bool CPad::StickLeftJustPushed() {
-    short v = gPads[0].field_0;
+    short v = gPads[0].NewState.LeftStickX;
     if (v < -15 && g_c00a88 >= -5) {
         g_c00a88 = v;
         return true;
@@ -935,7 +960,7 @@ bool CPad::StickLeftJustPushed() {
 
 // 0x551410
 bool CPad::StickRightJustPushed() {
-    short v = gPads[0].field_0;
+    short v = gPads[0].NewState.LeftStickX;
     if (v > 15 && g_c00a8c <= 5) {
         g_c00a8c = v;
         return true;
@@ -946,44 +971,45 @@ bool CPad::StickRightJustPushed() {
 
 // 0x5514a0
 bool CPad::CollectPickupJustDown() {
-    if (this->field_10e)
+    if (this->DisablePlayerControls)
         return false;
     switch (this->Mode) {
         case 0:
         case 1:
-            return this->m_NewLeftShoulder1 && !this->m_OldLeftShoulder1;
+            return this->NewState.LeftShoulder1 && !this->OldState.LeftShoulder1;
         case 2:
-            return this->field_1e && !this->field_4e;
+            return this->NewState.ButtonTriangle && !this->OldState.ButtonTriangle;
         case 3:
-            return this->field_22 && !this->field_52;
+            return this->NewState.ButtonCircle && !this->OldState.ButtonCircle;
     }
     return false;
 }
 
 // a pad button by control mode (+0x10a: 0/1 +0x8, 2 +0x1e, 3 +0x22); none while disabled (+0x10e)
+// name: Android CPad::GetForceCameraBehindPlayer (Android's CPlayerPed code tests it with AimWeaponLeftRight, as ours does)
 // 0x551510
-bool CPad::Func_551510() {
-    if (this->field_10e)
+bool CPad::GetForceCameraBehindPlayer() {
+    if (this->DisablePlayerControls)
         return false;
     switch (this->Mode) {
         case 0:
         case 1:
-            if (this->m_NewLeftShoulder1)
+            if (this->NewState.LeftShoulder1)
                 return true;
             return false;
         case 2:
-            if (this->field_1e)
+            if (this->NewState.ButtonTriangle)
                 return true;
             return false;
         case 3:
-            if (this->field_22)
+            if (this->NewState.ButtonCircle)
                 return true;
             return false;
     }
     return false;
 }
 
-char g_c007a2; // 0xc007a2 (invert)
+char gInvertControls; // 0xc007a2 (invert) name: behaviour: toggled by menu action 22 (Android enum MENUOPT_ONOFF_INVERT_CONTROLS), negates the look y axis
 // a ped on foot or a vehicle passenger also steers with the left stick when it is deflected more
 static bool UsesBothSticks_551(CPed* ped) {
     if (g_bfc063 || !ped)
@@ -998,39 +1024,42 @@ static bool UsesBothSticks_551(CPed* ped) {
 // right stick x (+0x4), or the left one (+0x0) when larger for such a ped
 // 0x551a80
 short CPad::AimWeaponLeftRight(CPed* ped) {
-    if (this->field_10e)
+    if (this->DisablePlayerControls)
         return 0;
-    short r = (short)this->m_NewRightStickX, l = this->field_0;
+    short r = (short)this->NewState.RightStickX, l = this->NewState.LeftStickX;
     if (UsesBothSticks_551(ped) && fabs((float)l) > fabs((float)r))
         r = l;
     return r;
 }
 
 // right stick y (+0x6) the same way (+0x2), negated with 0xc007a2
+// name: Android CPad::AimWeaponUpDown (the y pair of AimWeaponLeftRight, inverted with the invert-look option as Android's)
 // 0x551b10
-short CPad::Func_551b10(CPed* ped) {
-    if (this->field_10e)
+short CPad::AimWeaponUpDown(CPed* ped) {
+    if (this->DisablePlayerControls)
         return 0;
-    short r = (short)this->m_NewRightStickY, l = this->field_2;
+    short r = (short)this->NewState.RightStickY, l = this->NewState.LeftStickY;
     if (UsesBothSticks_551(ped) && fabs((float)l) > fabs((float)r))
         r = l;
-    if (g_c007a2)
+    if (gInvertControls)
         r = -r;
     return r;
 }
 
+// name: Android CPad::GetGroupControlForward (DPadUp held; the group recruit control)
 // 0x551bf0
-bool CPad::Func_551bf0() {
-    if (this->field_10e)
+bool CPad::GetGroupControlForward() {
+    if (this->DisablePlayerControls)
         return false;
-    return this->field_10 ? true : false;
+    return this->NewState.DPadUp ? true : false;
 }
 
+// name: Android CPad::GetGroupControlBack (DPadDown held; the group disband control)
 // 0x551c10
-bool CPad::Func_551c10() {
-    if (this->field_10e)
+bool CPad::GetGroupControlBack() {
+    if (this->DisablePlayerControls)
         return false;
-    return this->field_12 ? true : false;
+    return this->NewState.DPadDown ? true : false;
 }
 
 // Pad reset: zeroes the record (field by field in the original) except +0x108 (only with b),
@@ -1103,7 +1132,7 @@ int* Func_551ef0(int* key) {
 // 0x5524d0
 void CPad::Clear(bool a, bool b) {
     memset(this, 0, 0x60);
-    memset(&this->m_leftStickXHistory, 0, 0xa8);
+    memset(&this->SteeringLeftRightBuffer, 0, 0xa8);
     gNewKeyState.Clear();
     gOldKeyState.Clear();
     gTempKeyState.Clear();
@@ -1111,15 +1140,15 @@ void CPad::Clear(bool a, bool b) {
     gMouseOld.ClearButtons();
     gMouseNew.ClearButtons();
     if (b)
-        this->field_108 = 0;
+        this->Phase = 0;
     this->ShakeDur = 0;
     this->ShakeFreq = 0;
     if (a) {
-        this->field_10e = 0;
-        memset(&this->m_bDisablePlayerEnterCar, 0, 7);
+        this->DisablePlayerControls = 0;
+        memset(&this->bDisablePlayerEnterCar, 0, 7);
     }
-    memset(&this->field_111, 0, 8); // bytes +0x111..+0x118
-    memset(&this->m_lastTouchedTime, 0, 0x10);
+    memset(&this->HornHistory, 0, 8); // bytes +0x111..+0x118
+    memset(&this->LastTimeTouched, 0, 0x10);
     this->NoShakeFreq = 0;
 }
 
@@ -1157,15 +1186,15 @@ void CPad::Update(int index) {
     CControllerState* st = &NewState;
     OldState = NewState;
     CControllerState tmp;
-    *st = *Reconcile(&tmp, &PCTempKeyState, &PCTempJoyState);
-    *st = *Reconcile(&tmp, &PCTempMouseState, st);
-    memset(data->field_78, 0, 0x90);
+    *st = *ReconcileTwoControllersInput(&tmp, &PCTempKeyState, &PCTempJoyState);
+    *st = *ReconcileTwoControllersInput(&tmp, &PCTempMouseState, st);
+    memset(data->PCTempKeyState.w, 0, 0x90);
     if (st->HasInput())
-        data->m_lastTouchedTime = gTimeMs;
-    if (++data->field_116 >= 5)
-        data->field_116 = 0;
+        data->LastTimeTouched = gTimeMs;
+    if (++data->HornHistoryIndex >= 5)
+        data->HornHistoryIndex = 0;
     bool b = false;
-    if (!(short)data->field_10e) {
+    if (!(short)data->DisablePlayerControls) {
         switch (this->Mode) {
             case 0:
             case 3: b = st->w[0x12] != 0; break;
@@ -1173,15 +1202,16 @@ void CPad::Update(int index) {
             case 2: b = st->w[6] != 0; break;
         }
     }
-    data->field_111[data->field_116] = b;
+    data->HornHistory[data->HornHistoryIndex] = b;
     for (int i = 9; i > 0; i--)
-        data->m_leftStickXHistory[i] = data->m_leftStickXHistory[(i - 1)];
-    if ((unsigned char)data->m_JustOutOfFrontEnd)
-        data->m_JustOutOfFrontEnd--;
+        data->SteeringLeftRightBuffer[i] = data->SteeringLeftRightBuffer[(i - 1)];
+    if ((unsigned char)data->JustOutOfFrontEnd)
+        data->JustOutOfFrontEnd--;
 }
 
+// name: Android CPad::StopPadsShaking (empty there too; same callers: RetryLoadFile, player safe state, restart)
 // 0x552b40
-void Func_552b40() {}
+void StopPadsShaking() {}
 
 // Both pads Clear(true, true) (inlined in the original), then two flags. Behaviourally equal.
 // 0x552b50
@@ -1195,29 +1225,32 @@ void Func_552b60() {
     gField_c007a1 = 0;
 }
 
-HRESULT Func_77c950(int pad); // 0x77c950: poll joystick
+HRESULT PollJoystick(int pad); // 0x77c950: poll joystick
+// name: Android CPad::ConversationYesJustDown (DPadRight released; Android tests yes before no at the same place)
 // 0x551c30
-bool CPad::Func_551c30() {
-    if (field_10e)
+bool CPad::ConversationYesJustDown() {
+    if (DisablePlayerControls)
         return false;
-    return !this->field_16 && this->field_46;
+    return !this->NewState.DPadRight && this->OldState.DPadRight;
 }
 
+// name: Android CPad::ConversationNoJustDown (DPadLeft released)
 // 0x551c60
-bool CPad::Func_551c60() {
-    if (field_10e)
+bool CPad::ConversationNoJustDown() {
+    if (DisablePlayerControls)
         return false;
-    return !this->field_14 && this->field_44;
+    return !this->NewState.DPadLeft && this->OldState.DPadLeft;
 }
 
 // per-frame pad update: mouse, joystick, controller config, both pads; keyboard states shift
+// name: Android CPad::UpdatePads
 // 0x552d70
-void Func_552d70() {
+void UpdatePads() {
     gPads[0].UpdateMouse();
-    Func_77c950(0);
-    gControls.Func_53bfb0();
-    gControls.Func_540600();
-    gControls.Func_540990();
+    PollJoystick(0);
+    gControls.ClearSimButtonPressCheckers();
+    gControls.AffectPadFromKeyBoard();
+    gControls.AffectPadFromMouse();
     gPads[0].Update(0);
     gPads[1].Update(1);
     gOldKeyState = gNewKeyState;
@@ -1226,52 +1259,52 @@ void Func_552d70() {
 
 extern float gTimeStep; // 0xc0fd50
 // 0x552df0
-void UpdatePads_552df0() { Func_552d70(); }
+void UpdatePads_552df0() { UpdatePads(); }
 
 // 0x5505d0
 short CPad::GetCarGunUpDown() {
-    if (field_10e)
+    if (DisablePlayerControls)
         return 0;
     switch (Mode) {
     case 0:
     case 1:
     case 2:
-        return m_NewRightStickY;
+        return NewState.RightStickY;
     case 3:
-        return (field_10 - field_12) / 2;
+        return (NewState.DPadUp - NewState.DPadDown) / 2;
     }
     return 0;
 }
 
 // 0x550610
 short CPad::GetCarGunLeftRight() {
-    if (field_10e)
+    if (DisablePlayerControls)
         return 0;
     switch (Mode) {
     case 0:
     case 1:
     case 2:
-        return m_NewRightStickX;
+        return NewState.RightStickX;
     case 3:
-        return (field_16 - field_14) / 2;
+        return (NewState.DPadRight - NewState.DPadLeft) / 2;
     }
     return 0;
 }
 
 // 0x550d60
 unsigned char CPad::GetMeleeAttack(char param_2) {
-    if (this->field_10e == 0) {
-        if (this->field_22 != 0) {
+    if (this->DisablePlayerControls == 0) {
+        if (this->NewState.ButtonCircle != 0) {
             return 1;
         }
         if (param_2 != '\0') {
-            if (this->field_20 != 0) {
+            if (this->NewState.ButtonCross != 0) {
                 return 2;
             }
-            if (this->field_1c != 0) {
+            if (this->NewState.ButtonSquare != 0) {
                 return 3;
             }
-            if (this->field_1e != 0) {
+            if (this->NewState.ButtonTriangle != 0) {
                 return 4;
             }
         }
@@ -1279,85 +1312,90 @@ unsigned char CPad::GetMeleeAttack(char param_2) {
     return 0;
 }
 
+// name: Android CPad::GetDuck (ShockButtonL held, bDisablePlayerDuck as Android's)
 // 0x551130
-bool CPad::Func_551130() {
-    if (this->field_10e != 0) return false;
-    if (this->m_bDisablePlayerDuck) return false;
-    if (this->field_24) return true; // +0x24
+bool CPad::GetDuck() {
+    if (this->DisablePlayerControls != 0) return false;
+    if (this->bDisablePlayerDuck) return false;
+    if (this->NewState.ShockButtonL) return true; // +0x24
     return false;
 }
 
+// name: Android CPad::GetJump (ButtonSquare held, bDisablePlayerJump as Android's)
 // 0x551180
-bool CPad::Func_551180() {
-    if (this->field_10e != 0) return false;
-    if (this->m_bDisablePlayerJump != 0) return false;
-    if (this->field_1c) return true;
+bool CPad::GetJump() {
+    if (this->DisablePlayerControls != 0) return false;
+    if (this->bDisablePlayerJump != 0) return false;
+    if (this->NewState.ButtonSquare) return true;
     return false;
 }
 
+// name: behaviour: as FirstPersonWalkUpDown, the x axis; no Android counterpart (touch build)
 // 0x551810
-unsigned int CPad::Func_551810(CPed* ped) {
+unsigned int CPad::FirstPersonWalkLeftRight(CPed* ped) {
     unsigned int uVar1;
 
     uVar1 = 0;
-    if ((field_10e == 0) && (gDraft_c007a3 != '\0' || (g_bfc063 != '\0'))) {
+    if ((DisablePlayerControls == 0) && (gDraft_c007a3 != '\0' || (g_bfc063 != '\0'))) {
         if ((ped != 0) && (ped->m_attachedTo != 0)) {
             return 0;
         }
         if (gDraft_940014 != '\0') {
-            return (unsigned short)field_0;
+            return (unsigned short)NewState.LeftStickX;
         }
-        uVar1 = this->m_NewRightStickX;
+        uVar1 = (unsigned short)this->NewState.RightStickX;
     }
     return uVar1;
 }
 
+// name: behaviour: the stick that is not the aim stick (0x940014 picks), only in first-person weapon mode (PlayerControlZeldaWeapon); no Android counterpart (touch build)
 // 0x551860
-unsigned int CPad::GetPedWalkUpDown(CPed* ped) {
+unsigned int CPad::FirstPersonWalkUpDown(CPed* ped) {
     unsigned int uVar1;
 
     uVar1 = 0;
-    if ((this->field_10e == 0) && (gDraft_c007a3 != '\0' || (g_bfc063 != '\0'))) {
+    if ((this->DisablePlayerControls == 0) && (gDraft_c007a3 != '\0' || (g_bfc063 != '\0'))) {
         if ((ped != 0) && (ped->m_attachedTo != 0)) {
             return 0;
         }
         if (gDraft_940014 != '\0') {
-            return (unsigned short)this->field_2;
+            return (unsigned short)this->NewState.LeftStickY;
         }
-        uVar1 = this->m_NewRightStickY; // +0x6
+        uVar1 = (unsigned short)this->NewState.RightStickY; // +0x6
     }
     return uVar1;
 }
 
 // 0x550910
 bool CPad::HornJustDown() {
-    if (this->field_10e != 0)
+    if (this->DisablePlayerControls != 0)
         return false;
     switch (this->Mode) {
         case 0:
         case 3:
-            return (this->field_24 != 0) && (this->field_54 == 0);
+            return (this->NewState.ShockButtonL != 0) && (this->OldState.ShockButtonL == 0);
         case 1:
-            return (this->m_NewLeftShoulder1 != 0) && (this->m_OldLeftShoulder1 == 0);
+            return (this->NewState.LeftShoulder1 != 0) && (this->OldState.LeftShoulder1 == 0);
         case 2:
-            return (this->m_NewRightShoulder1 != 0) && (this->m_OldRightShoulder1 == 0);
+            return (this->NewState.RightShoulder1 != 0) && (this->OldState.RightShoulder1 == 0);
         default:
             return false;
     }
 }
 
+// name: Android CPad::GetCarGunFired (held; returns 1 or 2 like Android's, tested == 1 in the weapon code at the same place)
 // 0x5509a0
-short CPad::Func_5509a0() {
-    if (this->field_10e == 0) {
+short CPad::GetCarGunFired() {
+    if (this->DisablePlayerControls == 0) {
         int mode = this->Mode;
         if (mode >= 0) {
             if (mode > 2) {
-                if (mode == 3 && this->m_NewRightShoulder1 != 0)
+                if (mode == 3 && this->NewState.RightShoulder1 != 0)
                     return 1;
             } else {
-                if (this->field_22 != 0)
+                if (this->NewState.ButtonCircle != 0)
                     return 1;
-                if (this->m_bDisablePlayerFireWeaponWithL1 == 0 && this->m_NewLeftShoulder1 != 0)
+                if (this->bDisablePlayerFireWeaponWithL1 == 0 && this->NewState.LeftShoulder1 != 0)
                     return 2;
             }
         }
@@ -1368,9 +1406,9 @@ short CPad::Func_5509a0() {
 // 0x550b90
 int CPad::GetWeapon(CPed* ped_) {
     CPed* ped = ped_;
-    if (this->field_10e != 0)
+    if (this->DisablePlayerControls != 0)
         return 0;
-    if (this->m_bDisablePlayerFireWeapon != 0)
+    if (this->bDisablePlayerFireWeapon != 0)
         return 0;
     bool useAlt = false;
     if (ped) {
@@ -1386,20 +1424,20 @@ int CPad::GetWeapon(CPed* ped_) {
                 useAlt = true;
         }
     }
-    if (this->m_bDisablePlayerFireWeaponWithL1 != 0)
+    if (this->bDisablePlayerFireWeaponWithL1 != 0)
         useAlt = false;
     int r = 0;
     switch (this->Mode) {
         case 0:
         case 1:
-            r = (int)this->field_22;
+            r = (int)this->NewState.ButtonCircle;
             if (useAlt)
-                r += (int)this->m_NewLeftShoulder1;
+                r += (int)this->NewState.LeftShoulder1;
             break;
         case 2:
-            return (int)this->field_20;
+            return (int)this->NewState.ButtonCross;
         case 3:
-            r = (int)this->m_NewRightShoulder1;
+            r = (int)this->NewState.RightShoulder1;
             break;
     }
     return r;
@@ -1407,30 +1445,30 @@ int CPad::GetWeapon(CPed* ped_) {
 
 // 0x5510e0
 bool CPad::GetEnterTargeting() {
-    if (this->field_10e != 0)
+    if (this->DisablePlayerControls != 0)
         return false;
     switch (this->Mode) {
         case 0:
         case 1:
         case 2:
-            return (this->m_NewRightShoulder1 != 0) && (this->m_OldRightShoulder1 == 0);
+            return (this->NewState.RightShoulder1 != 0) && (this->OldState.RightShoulder1 == 0);
         case 3:
-            return (this->m_NewLeftShoulder1 != 0) && (this->m_OldLeftShoulder1 == 0);
+            return (this->NewState.LeftShoulder1 != 0) && (this->OldState.LeftShoulder1 == 0);
     }
     return false;
 }
 
 // 0x551560
 bool CPad::SniperZoomIn() {
-    if (this->field_10e != 0)
+    if (this->DisablePlayerControls != 0)
         return false;
     switch (this->Mode) {
         case 0:
         case 1:
         case 3:
-            return (this->m_NewLeftShoulder2 != 0) || (this->field_1c != 0);
+            return (this->NewState.LeftShoulder2 != 0) || (this->NewState.ButtonSquare != 0);
         case 2:
-            return this->field_1e ? true : false;
+            return this->NewState.ButtonTriangle ? true : false;
         default:
             return false;
     }
@@ -1438,30 +1476,31 @@ bool CPad::SniperZoomIn() {
 
 // 0x5515b0
 bool CPad::SniperZoomOut() {
-    if (this->field_10e != 0)
+    if (this->DisablePlayerControls != 0)
         return false;
     switch (this->Mode) {
         case 0:
         case 1:
         case 3:
-            return (this->m_NewRightShoulder2 != 0) || (this->field_20 != 0);
+            return (this->NewState.RightShoulder2 != 0) || (this->NewState.ButtonCross != 0);
         case 2:
-            return this->field_1c ? true : false;
+            return this->NewState.ButtonSquare ? true : false;
         default:
             return false;
     }
 }
 
+// name: behaviour: the aim stick of the first-person weapon cameras (M16_1stPerson, Rocket), dead zone 35 scaled to +-128; Android's LookAroundLeftRight is 0x5518b0; no Android counterpart (touch build)
 // 0x551600
-unsigned short CPad::LookAroundLeftRight(CPed* ped) {
-    if (this->field_10e == 0) {
+unsigned short CPad::FirstPersonAimLeftRight(CPed* ped) {
+    if (this->DisablePlayerControls == 0) {
         short s3, s2;
         if (gDraft_940014 != 0) {
-            s3 = (short)this->m_NewRightStickX;
-            s2 = this->field_0;
+            s3 = (short)this->NewState.RightStickX;
+            s2 = this->NewState.LeftStickX;
         } else {
-            s3 = this->field_0;
-            s2 = (short)this->m_NewRightStickX;
+            s3 = this->NewState.LeftStickX;
+            s2 = (short)this->NewState.RightStickX;
         }
         // the original compares in both branches (the condition is not merged)
         if (g_bfc063 == 0) {
@@ -1484,16 +1523,17 @@ unsigned short CPad::LookAroundLeftRight(CPed* ped) {
     return 0;
 }
 
+// name: behaviour: as FirstPersonAimLeftRight, the y axis (inverted with 0xc007a2); no Android counterpart (touch build)
 // 0x551700
-short CPad::LookAroundUpDown(CPed* ped) {
-    if (this->field_10e == 0) {
+short CPad::FirstPersonAimUpDown(CPed* ped) {
+    if (this->DisablePlayerControls == 0) {
         short s3, s2;
         if (gDraft_940014 != 0) {
-            s3 = (short)this->m_NewRightStickY;
-            s2 = this->field_2;
+            s3 = (short)this->NewState.RightStickY;
+            s2 = this->NewState.LeftStickY;
         } else {
-            s3 = this->field_2;
-            s2 = (short)this->m_NewRightStickY;
+            s3 = this->NewState.LeftStickY;
+            s2 = (short)this->NewState.RightStickY;
         }
         // the original compares in both branches (the condition is not merged)
         if (g_bfc063 == 0) {
@@ -1507,7 +1547,7 @@ short CPad::LookAroundUpDown(CPed* ped) {
                     s3 = s2;
             }
         }
-        if (g_c007a2 != 0)
+        if (gInvertControls != 0)
             s3 = -s3;
         float f = (float)(int)s3;
         if (fabsf(f) > 35.0f) {
@@ -1520,11 +1560,12 @@ short CPad::LookAroundUpDown(CPed* ped) {
 
 static inline bool Draft_5518b0_nz(short v) { return v != 0; } // bool temp, matches setne/test
 
+// name: Android CPad::LookAroundLeftRight (same body: pad 0 right stick x, > 100 and not GetLookBehindForPed, else the 3rd-person mouse cam > 50 * 0.5)
 // 0x5518b0
-short CPad::Func_5518b0() {
-    float f = (float)(int)(short)gPads[0].m_NewRightStickX; // sic: read as a signed word, the field is unsigned
+short CPad::LookAroundLeftRight() {
+    float f = (float)(int)(short)gPads[0].NewState.RightStickX; // sic: read as a signed word, the field is unsigned
     float af = f < 0.0f ? -f : f;
-    if (100.0 < af && !(this->field_10e == 0 ? Draft_5518b0_nz(this->field_26) : false)) {
+    if (100.0 < af && !(this->DisablePlayerControls == 0 ? Draft_5518b0_nz(this->NewState.ShockButtonR) : false)) {
         return (int)(f > 0.0f ? (f - 100.0) + 50.0 : (100.0 + f) - 50.0);
     }
     if (gCamera.m_cams[0].Using3rdPersonMouseCam() != 0) {
@@ -1535,14 +1576,15 @@ short CPad::Func_5518b0() {
     return 0;
 }
 
+// name: Android CPad::LookAroundUpDown (same body: the y of LookAroundLeftRight, inverted)
 // 0x5519c0
-int CPad::Func_5519c0() {
-    short s = gPads[0].m_NewRightStickY;
-    if (g_c007a2 != 0)
+int CPad::LookAroundUpDown() {
+    short s = gPads[0].NewState.RightStickY;
+    if (gInvertControls != 0)
         s = -s;
     int absS = s < 0 ? -s : s;
     if (absS > 100) {
-        if (this->field_10e != 0 || this->field_26 == 0) {
+        if (this->DisablePlayerControls != 0 || this->NewState.ShockButtonR == 0) {
             if (s > 0)
                 return s - 0x32;
             return s + 0x32;
@@ -1592,7 +1634,7 @@ char* Draft_551d90(char* param_1, int param_2) {
 
 // 0x552730
 void CPad::StartShake_Distance(short param_2, unsigned char param_3, float x, float y, float z) {
-    if (gMenu.field_20 != 0 && g_bd6f3d == 0) {
+    if (gMenu.field_20 != 0 && gCutsceneRunning == 0) {
         // six copies of the camera position: the original reads each term through its own register
         CVector* c1 = CameraPos_54b();
         CVector* c2 = CameraPos_54b();
@@ -1623,7 +1665,7 @@ static __forceinline float Draft_552810_Dist2(const float* a, const float* b, co
 
 // 0x552810
 void CPad::StartShake_Train(float param_2, float param_3) {
-    if (gMenu.field_20 != 0 && g_bd6f3d == 0) {
+    if (gMenu.field_20 != 0 && gCutsceneRunning == 0) {
         if (FindPlayerVehicle(-1, false) == 0 || FindPlayerVehicle(-1, false)->m_nVehicleType != 6) {
             float* camPos = gCamera.m_matrix ? &gCamera.m_matrix->pos.x : &gCamera.m_placement.x;
             param_3 = Draft_552810_Dist2(camPos, camPos, camPos, camPos, param_2, param_3);

@@ -9,19 +9,19 @@ void ScriptDebugLine3D(float x1, float y1, float z1, float x2, float y2, float z
 void ShowRadarMarker(CVector position, unsigned color, float scale) {
     CVector outer, inner;
 
-    outer = position + (scale * 1.4f) * gCamera.field_974.at;
-    inner = position + (scale * 0.5f) * gCamera.field_974.at;
+    outer = position + (scale * 1.4f) * gCamera.m_cameraMatrix.at;
+    inner = position + (scale * 0.5f) * gCamera.m_cameraMatrix.at;
     ScriptDebugLine3D(outer.x, outer.y, outer.z, inner.x, inner.y, inner.z, color, color);
 
-    outer = position - (scale * 1.4f) * gCamera.field_974.at;
-    inner = position - (scale * 0.5f) * gCamera.field_974.at;
+    outer = position - (scale * 1.4f) * gCamera.m_cameraMatrix.at;
+    inner = position - (scale * 0.5f) * gCamera.m_cameraMatrix.at;
     ScriptDebugLine3D(outer.x, outer.y, outer.z, inner.x, inner.y, inner.z, color, color);
 
-    outer = position + (scale * 1.4f) * gCamera.field_974.right;
-    inner = position + (scale * 0.5f) * gCamera.field_974.right;
+    outer = position + (scale * 1.4f) * gCamera.m_cameraMatrix.right;
+    inner = position + (scale * 0.5f) * gCamera.m_cameraMatrix.right;
     ScriptDebugLine3D(outer.x, outer.y, outer.z, inner.x, inner.y, inner.z, color, color);
 
-    outer = position - (scale * 1.4f) * gCamera.field_974.right;
-    inner = position - (scale * 0.5f) * gCamera.field_974.right;
+    outer = position - (scale * 1.4f) * gCamera.m_cameraMatrix.right;
+    inner = position - (scale * 0.5f) * gCamera.m_cameraMatrix.right;
     ScriptDebugLine3D(outer.x, outer.y, outer.z, inner.x, inner.y, inner.z, color, color);
 }

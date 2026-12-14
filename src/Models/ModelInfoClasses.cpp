@@ -200,9 +200,9 @@ char CWeaponModelInfo::GetModelType() { return 4; }
 // 0x4cf820
 char CPedModelInfo::GetModelType() { return 7; }
 
-C2dEffectStore g2dEffectStore_bc3a20; // 0xbc3a20
+C2dEffectStore g2dEffectStore; // 0xbc3a20 name: Android ms_2dEffectStore
 // 0x4cfac0
-C2dEffectStore* Get2dEffectStore() { return &g2dEffectStore_bc3a20; }
+C2dEffectStore* Get2dEffectStore() { return &g2dEffectStore; }
 
 // vehicle model (type 6) of vehicle class 5 / 0
 // 0x4cfad0
@@ -219,123 +219,68 @@ bool IsModelOfType(int id) {
     return false;
 }
 
-// Store wrappers share the count at +0 and the inline backing array beginning at +4.
-// 0x4cfe00
-void CModelInfoSlot::Func_4cfe00() { field_0 = 0; }
-
-// 0x4cfe10
-void* CModelInfoSlot::Func_4cfe10() {
-    char* p = (char*)this + 4 + field_0 * 0x20;
-    field_0++;
-    return p;
-}
-
-// 0x4cfe20
-void CModelInfoSlot::Func_4cfe20(int a0) { field_0 = a0; }
-
-// 0x4cfe60
-void CModelInfoSlot::Func_4cfe60() { field_0 = 0; }
-
-// 0x4cfe70
-void* CModelInfoSlot::Func_4cfe70() {
-    char* p = (char*)this + 4 + field_0 * 0x24;
-    field_0++;
-    return p;
-}
-
-// 0x4cfe80
-void CModelInfoSlot::Func_4cfe80(int a0) { field_0 = a0; }
-
-// 0x4cfec0
-void CModelInfoSlot::Func_4cfec0() { field_0 = 0; }
-
-// 0x4cfed0
-void* CModelInfoSlot::Func_4cfed0() {
-    char* p = (char*)this + 4 + field_0 * 0x24;
-    field_0++;
-    return p;
-}
-
-// 0x4cfee0
-void CModelInfoSlot::Func_4cfee0(int a0) { field_0 = a0; }
-
-// 0x4cff20
-void CModelInfoSlot::Func_4cff20() { field_0 = 0; }
-
-// 0x4cff30
-void* CModelInfoSlot::Func_4cff30() {
-    char* p = (char*)this + 4 + field_0 * 0x24;
-    field_0++;
-    return p;
-}
-
-// 0x4cff40
-void CModelInfoSlot::Func_4cff40(int a0) { field_0 = a0; }
-
-// 0x4cff80
-void CModelInfoSlot::Func_4cff80() { field_0 = 0; }
-
-// 0x4cff90
-void* CModelInfoSlot::Func_4cff90() {
-    char* p = (char*)this + 4 + field_0 * 0x28;
-    field_0++;
-    return p;
-}
-
-// 0x4cffa0
-void CModelInfoSlot::Func_4cffa0(int a0) { field_0 = a0; }
-
-// 0x4cffe0
-void CModelInfoSlot::Func_4cffe0() { field_0 = 0; }
-
-// 0x4cfff0
-void* CModelInfoSlot::Func_4cfff0() {
-    char* p = (char*)this + 4 + field_0 * 0x28;
-    field_0++;
-    return p;
-}
-
-// 0x4d0000
-void CModelInfoSlot::Func_4d0000(int a0) { field_0 = a0; }
-
-// 0x4d0040
-void CModelInfoSlot::Func_4d0040() { field_0 = 0; }
-
-// 0x4d0050
-void* CModelInfoSlot::Func_4d0050() {
-    char* p = (char*)this + 4 + field_0 * 0x24;
-    field_0++;
-    return p;
-}
-
-// 0x4d0060
-void CModelInfoSlot::Func_4d0060(int a0) { field_0 = a0; }
-
-// 0x4d00a0
-void CModelInfoSlot::Func_4d00a0() { field_0 = 0; }
-
-// 0x4d00b0
-void* CModelInfoSlot::Func_4d00b0() {
-    char* p = (char*)this + 4 + field_0 * 0x308;
-    field_0++;
-    return p;
-}
-
-// 0x4d00d0
-void CModelInfoSlot::Func_4d00d0(int a0) { field_0 = a0; }
-
-// 0x4d00e0
-void CModelInfoSlot::Func_4d00e0() { field_0 = 0; }
-
-// 0x4d00f0
-void* CModelInfoSlot::Func_4d00f0() {
-    char* p = (char*)this + 4 + field_0 * 0x44;
-    field_0++;
-    return p;
-}
-
-// 0x4d0110
-void CModelInfoSlot::Func_4d0110(int a0) { field_0 = a0; }
+// CStore<T, n>::Init / GetNextItem / SetItemsUsed of the nine model info stores, in store order (names: Android
+// Templates/Store.h). Never called in the exe: template code the linker kept.
+#define STORE_INIT(Store) void Store::Init() { count = 0; }
+#define STORE_NEXT(Store, T) T* Store::GetNextItem() { return &items[count++]; }
+#define STORE_SETUSED(Store) void Store::SetItemsUsed(int num) { count = num; }
+// 0x4cfe00 target: ?Init@CAtomicStore_b260c8@@QAEXXZ
+STORE_INIT(CAtomicStore_b260c8)
+// 0x4cfe10 target: ?GetNextItem@CAtomicStore_b260c8@@QAEPAVCAtomicModelInfo@@XZ
+STORE_NEXT(CAtomicStore_b260c8, CAtomicModelInfo)
+// 0x4cfe20 target: ?SetItemsUsed@CAtomicStore_b260c8@@QAEXH@Z
+STORE_SETUSED(CAtomicStore_b260c8)
+// 0x4cfe60 target: ?Init@CDamageAtomicStore_b936d0@@QAEXXZ
+STORE_INIT(CDamageAtomicStore_b936d0)
+// 0x4cfe70 target: ?GetNextItem@CDamageAtomicStore_b936d0@@QAEPAVCDamageAtomicModelInfo@@XZ
+STORE_NEXT(CDamageAtomicStore_b936d0, CDamageAtomicModelInfo)
+// 0x4cfe80 target: ?SetItemsUsed@CDamageAtomicStore_b936d0@@QAEXH@Z
+STORE_SETUSED(CDamageAtomicStore_b936d0)
+// 0x4cfec0 target: ?Init@CLodAtomicStore_b940ac@@QAEXXZ
+STORE_INIT(CLodAtomicStore_b940ac)
+// 0x4cfed0 target: ?GetNextItem@CLodAtomicStore_b940ac@@QAEPAVCLodAtomicModelInfo@@XZ
+STORE_NEXT(CLodAtomicStore_b940ac, CLodAtomicModelInfo)
+// 0x4cfee0 target: ?SetItemsUsed@CLodAtomicStore_b940ac@@QAEXH@Z
+STORE_SETUSED(CLodAtomicStore_b940ac)
+// 0x4cff20 target: ?Init@CTimeStore_b940d8@@QAEXXZ
+STORE_INIT(CTimeStore_b940d8)
+// 0x4cff30 target: ?GetNextItem@CTimeStore_b940d8@@QAEPAVCTimeModelInfo@@XZ
+STORE_NEXT(CTimeStore_b940d8, CTimeModelInfo)
+// 0x4cff40 target: ?SetItemsUsed@CTimeStore_b940d8@@QAEXH@Z
+STORE_SETUSED(CTimeStore_b940d8)
+// 0x4cff80 target: ?Init@CLodTimeStore_b2609c@@QAEXXZ
+STORE_INIT(CLodTimeStore_b2609c)
+// 0x4cff90 target: ?GetNextItem@CLodTimeStore_b2609c@@QAEPAVCLodTimeModelInfo@@XZ
+STORE_NEXT(CLodTimeStore_b2609c, CLodTimeModelInfo)
+// 0x4cffa0 target: ?SetItemsUsed@CLodTimeStore_b2609c@@QAEXH@Z
+STORE_SETUSED(CLodTimeStore_b2609c)
+// 0x4cffe0 target: ?Init@CWeaponStore_b958a0@@QAEXXZ
+STORE_INIT(CWeaponStore_b958a0)
+// 0x4cfff0 target: ?GetNextItem@CWeaponStore_b958a0@@QAEPAVCWeaponModelInfo@@XZ
+STORE_NEXT(CWeaponStore_b958a0, CWeaponModelInfo)
+// 0x4d0000 target: ?SetItemsUsed@CWeaponStore_b958a0@@QAEXH@Z
+STORE_SETUSED(CWeaponStore_b958a0)
+// 0x4d0040 target: ?Init@CClumpStore_b960a0@@QAEXXZ
+STORE_INIT(CClumpStore_b960a0)
+// 0x4d0050 target: ?GetNextItem@CClumpStore_b960a0@@QAEPAVCClumpModelInfo@@XZ
+STORE_NEXT(CClumpStore_b960a0, CClumpModelInfo)
+// 0x4d0060 target: ?SetItemsUsed@CClumpStore_b960a0@@QAEXH@Z
+STORE_SETUSED(CClumpStore_b960a0)
+// 0x4d00a0 target: ?Init@CVehicleStore_b96d98@@QAEXXZ
+STORE_INIT(CVehicleStore_b96d98)
+// 0x4d00b0 target: ?GetNextItem@CVehicleStore_b96d98@@QAEPAVCVehicleModelInfo@@XZ
+STORE_NEXT(CVehicleStore_b96d98, CVehicleModelInfo)
+// 0x4d00d0 target: ?SetItemsUsed@CVehicleStore_b96d98@@QAEXH@Z
+STORE_SETUSED(CVehicleStore_b96d98)
+// 0x4d00e0 target: ?Init@CPedStore_bbf040@@QAEXXZ
+STORE_INIT(CPedStore_bbf040)
+// 0x4d00f0 target: ?GetNextItem@CPedStore_bbf040@@QAEPAVCPedModelInfo@@XZ
+STORE_NEXT(CPedStore_bbf040, CPedModelInfo)
+// 0x4d0110 target: ?SetItemsUsed@CPedStore_bbf040@@QAEXH@Z
+STORE_SETUSED(CPedStore_bbf040)
+#undef STORE_INIT
+#undef STORE_NEXT
+#undef STORE_SETUSED
 
 // 0x4d0120
 void CModelInfoSlot::Func_4d0120() { field_0 = 0; }
@@ -487,34 +432,34 @@ CPedModelInfo::~CPedModelInfo() {
 // the vehicle model's dtor is inline (VehicleModelInfo.h); this is the out-of-line copy the store array's dtor loop calls
 // 0x4cf980 target: ??1CVehicleModelInfo@@UAE@XZ
 
-
-// 0x899b10 target: ??__EgAtomicStore_b260c8@@YAXXZ
-// 0x89d3f0 target: ??__FgAtomicStore_b260c8@@YAXXZ
-CAtomicStore_b260c8 gAtomicStore_b260c8; // 0xb260c8
-// 0x899b50 target: ??__EgDamageAtomicStore_b936d0@@YAXXZ
-// 0x89d410 target: ??__FgDamageAtomicStore_b936d0@@YAXXZ
-CDamageAtomicStore_b936d0 gDamageAtomicStore_b936d0; // 0xb936d0
-// 0x899b80 target: ??__EgLodAtomicStore_b940ac@@YAXXZ
-// 0x89d430 target: ??__FgLodAtomicStore_b940ac@@YAXXZ
-CLodAtomicStore_b940ac gLodAtomicStore_b940ac; // 0xb940ac
-// 0x899bb0 target: ??__EgTimeStore_b940d8@@YAXXZ
-// 0x89d450 target: ??__FgTimeStore_b940d8@@YAXXZ
-CTimeStore_b940d8 gTimeStore_b940d8; // 0xb940d8
-// 0x899bf0 target: ??__EgLodTimeStore_b2609c@@YAXXZ
-// 0x89d470 target: ??__FgLodTimeStore_b2609c@@YAXXZ
-CLodTimeStore_b2609c gLodTimeStore_b2609c; // 0xb2609c
-// 0x899c20 target: ??__EgWeaponStore_b958a0@@YAXXZ
-// 0x89d490 target: ??__FgWeaponStore_b958a0@@YAXXZ
-CWeaponStore_b958a0 gWeaponStore_b958a0; // 0xb958a0
-// 0x899c50 target: ??__EgClumpStore_b960a0@@YAXXZ
-// 0x89d4b0 target: ??__FgClumpStore_b960a0@@YAXXZ
-CClumpStore_b960a0 gClumpStore_b960a0; // 0xb960a0
-// 0x899c80 target: ??__EgVehicleStore_b96d98@@YAXXZ
-// 0x89d4d0 target: ??__FgVehicleStore_b96d98@@YAXXZ
-CVehicleStore_b96d98 gVehicleStore_b96d98; // 0xb96d98
-// 0x899cc0 target: ??__EgPedStore_bbf040@@YAXXZ
-// 0x89d4f0 target: ??__FgPedStore_bbf040@@YAXXZ
-CPedStore_bbf040 gPedStore_bbf040; // 0xbbf040
+// names: Android ModelInfo.cpp ms_<x>ModelStore (ms_lodModelStore = gLodAtomicModelStore)
+// 0x899b10 target: ??__EgAtomicModelStore@@YAXXZ
+// 0x89d3f0 target: ??__FgAtomicModelStore@@YAXXZ
+CAtomicStore_b260c8 gAtomicModelStore; // 0xb260c8
+// 0x899b50 target: ??__EgDamageAtomicModelStore@@YAXXZ
+// 0x89d410 target: ??__FgDamageAtomicModelStore@@YAXXZ
+CDamageAtomicStore_b936d0 gDamageAtomicModelStore; // 0xb936d0
+// 0x899b80 target: ??__EgLodAtomicModelStore@@YAXXZ
+// 0x89d430 target: ??__FgLodAtomicModelStore@@YAXXZ
+CLodAtomicStore_b940ac gLodAtomicModelStore; // 0xb940ac
+// 0x899bb0 target: ??__EgTimeModelStore@@YAXXZ
+// 0x89d450 target: ??__FgTimeModelStore@@YAXXZ
+CTimeStore_b940d8 gTimeModelStore; // 0xb940d8
+// 0x899bf0 target: ??__EgLodTimeModelStore@@YAXXZ
+// 0x89d470 target: ??__FgLodTimeModelStore@@YAXXZ
+CLodTimeStore_b2609c gLodTimeModelStore; // 0xb2609c
+// 0x899c20 target: ??__EgWeaponModelStore@@YAXXZ
+// 0x89d490 target: ??__FgWeaponModelStore@@YAXXZ
+CWeaponStore_b958a0 gWeaponModelStore; // 0xb958a0
+// 0x899c50 target: ??__EgClumpModelStore@@YAXXZ
+// 0x89d4b0 target: ??__FgClumpModelStore@@YAXXZ
+CClumpStore_b960a0 gClumpModelStore; // 0xb960a0
+// 0x899c80 target: ??__EgVehicleModelStore@@YAXXZ
+// 0x89d4d0 target: ??__FgVehicleModelStore@@YAXXZ
+CVehicleStore_b96d98 gVehicleModelStore; // 0xb96d98
+// 0x899cc0 target: ??__EgPedModelStore@@YAXXZ
+// 0x89d4f0 target: ??__FgPedModelStore@@YAXXZ
+CPedStore_bbf040 gPedModelStore; // 0xbbf040
 
 int FindTxdSlot(const char* name); // 0x765ea0
 int AddTxdSlot(const char* name);  // 0x7662c0
@@ -524,89 +469,89 @@ int AddTxdSlot(const char* name);  // 0x7662c0
 void Func_4d0a90() {
     for (int i = 0; i < 20000; i++)
         gModelInfos[i] = 0;
-    gDamageAtomicStore_b936d0.count = 0;
-    gLodAtomicStore_b940ac.count = 0;
-    gTimeStore_b940d8.count = 0;
-    gLodTimeStore_b2609c.count = 0;
-    gWeaponStore_b958a0.count = 0;
-    gClumpStore_b960a0.count = 0;
-    gVehicleStore_b96d98.count = 0;
-    gPedStore_bbf040.count = 0;
-    g2dEffectStore_bc3a20.count = 0;
-    gAtomicStore_b260c8.count = 1;
+    gDamageAtomicModelStore.count = 0;
+    gLodAtomicModelStore.count = 0;
+    gTimeModelStore.count = 0;
+    gLodTimeModelStore.count = 0;
+    gWeaponModelStore.count = 0;
+    gClumpModelStore.count = 0;
+    gVehicleModelStore.count = 0;
+    gPedModelStore.count = 0;
+    g2dEffectStore.count = 0;
+    gAtomicModelStore.count = 1;
     // unrolled: the original has eight explicit iterations (0x4d0abf-0x4d0b3c is one block, no
     // backward branch), each with its own generic col model literal 0x30 apart
     CAtomicModelInfo* m;
-    m = &gAtomicStore_b260c8.items[0];          m->Init(); gModelInfos[374] = m; m->SetColModel(&gColModel_9e09d0 + 0, false); m->SetTexDictionary("generic"); m->m_fDrawDistance = 80.0f;
-    m = &gAtomicStore_b260c8.items[gAtomicStore_b260c8.count++]; m->Init(); gModelInfos[375] = m; m->SetColModel(&gColModel_9e09d0 + 1, false); m->SetTexDictionary("generic"); m->m_fDrawDistance = 80.0f;
-    m = &gAtomicStore_b260c8.items[gAtomicStore_b260c8.count++]; m->Init(); gModelInfos[376] = m; m->SetColModel(&gColModel_9e09d0 + 2, false); m->SetTexDictionary("generic"); m->m_fDrawDistance = 80.0f;
-    m = &gAtomicStore_b260c8.items[gAtomicStore_b260c8.count++]; m->Init(); gModelInfos[377] = m; m->SetColModel(&gColModel_9e09d0 + 3, false); m->SetTexDictionary("generic"); m->m_fDrawDistance = 80.0f;
-    m = &gAtomicStore_b260c8.items[gAtomicStore_b260c8.count++]; m->Init(); gModelInfos[378] = m; m->SetColModel(&gColModel_9e09d0 + 4, false); m->SetTexDictionary("generic"); m->m_fDrawDistance = 80.0f;
-    m = &gAtomicStore_b260c8.items[gAtomicStore_b260c8.count++]; m->Init(); gModelInfos[379] = m; m->SetColModel(&gColModel_9e09d0 + 5, false); m->SetTexDictionary("generic"); m->m_fDrawDistance = 80.0f;
-    m = &gAtomicStore_b260c8.items[gAtomicStore_b260c8.count++]; m->Init(); gModelInfos[380] = m; m->SetColModel(&gColModel_9e09d0 + 6, false); m->SetTexDictionary("generic"); m->m_fDrawDistance = 80.0f;
-    m = &gAtomicStore_b260c8.items[gAtomicStore_b260c8.count++]; m->Init(); gModelInfos[381] = m; m->SetColModel(&gColModel_9e09d0 + 7, false); m->SetTexDictionary("generic"); m->m_fDrawDistance = 80.0f;
+    m = &gAtomicModelStore.items[0];          m->Init(); gModelInfos[374] = m; m->SetColModel(&gColModelDoor1 + 0, false); m->SetTexDictionary("generic"); m->m_fDrawDistance = 80.0f;
+    m = &gAtomicModelStore.items[gAtomicModelStore.count++]; m->Init(); gModelInfos[375] = m; m->SetColModel(&gColModelDoor1 + 1, false); m->SetTexDictionary("generic"); m->m_fDrawDistance = 80.0f;
+    m = &gAtomicModelStore.items[gAtomicModelStore.count++]; m->Init(); gModelInfos[376] = m; m->SetColModel(&gColModelDoor1 + 2, false); m->SetTexDictionary("generic"); m->m_fDrawDistance = 80.0f;
+    m = &gAtomicModelStore.items[gAtomicModelStore.count++]; m->Init(); gModelInfos[377] = m; m->SetColModel(&gColModelDoor1 + 3, false); m->SetTexDictionary("generic"); m->m_fDrawDistance = 80.0f;
+    m = &gAtomicModelStore.items[gAtomicModelStore.count++]; m->Init(); gModelInfos[378] = m; m->SetColModel(&gColModelDoor1 + 4, false); m->SetTexDictionary("generic"); m->m_fDrawDistance = 80.0f;
+    m = &gAtomicModelStore.items[gAtomicModelStore.count++]; m->Init(); gModelInfos[379] = m; m->SetColModel(&gColModelDoor1 + 5, false); m->SetTexDictionary("generic"); m->m_fDrawDistance = 80.0f;
+    m = &gAtomicModelStore.items[gAtomicModelStore.count++]; m->Init(); gModelInfos[380] = m; m->SetColModel(&gColModelDoor1 + 6, false); m->SetTexDictionary("generic"); m->m_fDrawDistance = 80.0f;
+    m = &gAtomicModelStore.items[gAtomicModelStore.count++]; m->Init(); gModelInfos[381] = m; m->SetColModel(&gColModelDoor1 + 7, false); m->SetTexDictionary("generic"); m->m_fDrawDistance = 80.0f;
 }
 
 // CModelInfo::Add<type>Model: next store slot, Init (slot 6), registered under id
 // 0x4d0810
 CAtomicModelInfo* AddAtomicModel_4d0810(int id) {
-    CAtomicModelInfo* m = &gAtomicStore_b260c8.items[gAtomicStore_b260c8.count++];
+    CAtomicModelInfo* m = &gAtomicModelStore.items[gAtomicModelStore.count++];
     m->Init();
     gModelInfos[id] = m;
     return m;
 }
 // 0x4d0850
 CDamageAtomicModelInfo* AddDamageAtomicModel_4d0850(int id) {
-    CDamageAtomicModelInfo* m = &gDamageAtomicStore_b936d0.items[gDamageAtomicStore_b936d0.count++];
+    CDamageAtomicModelInfo* m = &gDamageAtomicModelStore.items[gDamageAtomicModelStore.count++];
     m->Init();
     gModelInfos[id] = m;
     return m;
 }
 // 0x4d0890
 CLodAtomicModelInfo* AddLodAtomicModel_4d0890(int id) {
-    CLodAtomicModelInfo* m = &gLodAtomicStore_b940ac.items[gLodAtomicStore_b940ac.count++];
+    CLodAtomicModelInfo* m = &gLodAtomicModelStore.items[gLodAtomicModelStore.count++];
     m->Init();
     gModelInfos[id] = m;
     return m;
 }
 // 0x4d08d0
 CTimeModelInfo* AddTimeModel_4d08d0(int id) {
-    CTimeModelInfo* m = &gTimeStore_b940d8.items[gTimeStore_b940d8.count++];
+    CTimeModelInfo* m = &gTimeModelStore.items[gTimeModelStore.count++];
     m->Init();
     gModelInfos[id] = m;
     return m;
 }
 // 0x4d0910
 CLodTimeModelInfo* AddLodTimeModel_4d0910(int id) {
-    CLodTimeModelInfo* m = &gLodTimeStore_b2609c.items[gLodTimeStore_b2609c.count++];
+    CLodTimeModelInfo* m = &gLodTimeModelStore.items[gLodTimeModelStore.count++];
     m->Init();
     gModelInfos[id] = m;
     return m;
 }
 // 0x4d0950
 CWeaponModelInfo* AddWeaponModel_4d0950(int id) {
-    CWeaponModelInfo* m = &gWeaponStore_b958a0.items[gWeaponStore_b958a0.count++];
+    CWeaponModelInfo* m = &gWeaponModelStore.items[gWeaponModelStore.count++];
     m->Init();
     gModelInfos[id] = m;
     return m;
 }
 // 0x4d0990
 CClumpModelInfo* AddClumpModel_4d0990(int id) {
-    CClumpModelInfo* m = &gClumpStore_b960a0.items[gClumpStore_b960a0.count++];
+    CClumpModelInfo* m = &gClumpModelStore.items[gClumpModelStore.count++];
     m->Init();
     gModelInfos[id] = m;
     return m;
 }
 // 0x4d09d0
 CVehicleModelInfo* AddVehicleModel_4d09d0(int id) {
-    CVehicleModelInfo* m = &gVehicleStore_b96d98.items[gVehicleStore_b96d98.count++];
+    CVehicleModelInfo* m = &gVehicleModelStore.items[gVehicleModelStore.count++];
     m->Init();
     gModelInfos[id] = m;
     return m;
 }
 // 0x4d0a10
 CPedModelInfo* AddPedModel_4d0a10(int id) {
-    CPedModelInfo* m = &gPedStore_bbf040.items[gPedStore_bbf040.count++];
+    CPedModelInfo* m = &gPedModelStore.items[gPedModelStore.count++];
     m->Init();
     gModelInfos[id] = m;
     return m;
@@ -1212,28 +1157,29 @@ void C2dEffectStore::ForAll(void (C2dEffect::*fn)()) {
 // (the scalar deleting dtors 0x4d0340.. are the compiler's ??_G of each class, annotated at its dtor above)
 
 // shuts down every model info (slot 7) and 2d effect, then empties the stores
+// name: Android CModelInfo::ShutDown
 // 0x4d05e0
-void ShutdownModelInfos_4d05e0() {
-    gAtomicStore_b260c8.ForAll(&CBaseModelInfo::Shutdown);
-    gDamageAtomicStore_b936d0.ForAll(&CBaseModelInfo::Shutdown);
-    gLodAtomicStore_b940ac.ForAll(&CBaseModelInfo::Shutdown);
-    gTimeStore_b940d8.ForAll(&CBaseModelInfo::Shutdown);
-    gLodTimeStore_b2609c.ForAll(&CBaseModelInfo::Shutdown);
-    gWeaponStore_b958a0.ForAll(&CBaseModelInfo::Shutdown);
-    gClumpStore_b960a0.ForAll(&CBaseModelInfo::Shutdown);
-    gVehicleStore_b96d98.ForAll(&CBaseModelInfo::Shutdown);
-    gPedStore_bbf040.ForAll(&CBaseModelInfo::Shutdown);
-    g2dEffectStore_bc3a20.ForAll(&C2dEffect::Shutdown_4cf830);
-    gAtomicStore_b260c8.count = 0;
-    gDamageAtomicStore_b936d0.count = 0;
-    gLodAtomicStore_b940ac.count = 0;
-    gTimeStore_b940d8.count = 0;
-    gLodTimeStore_b2609c.count = 0;
-    gWeaponStore_b958a0.count = 0;
-    gClumpStore_b960a0.count = 0;
-    gVehicleStore_b96d98.count = 0;
-    gPedStore_bbf040.count = 0;
-    g2dEffectStore_bc3a20.count = 0;
+void ShutdownModelInfos() {
+    gAtomicModelStore.ForAll(&CBaseModelInfo::Shutdown);
+    gDamageAtomicModelStore.ForAll(&CBaseModelInfo::Shutdown);
+    gLodAtomicModelStore.ForAll(&CBaseModelInfo::Shutdown);
+    gTimeModelStore.ForAll(&CBaseModelInfo::Shutdown);
+    gLodTimeModelStore.ForAll(&CBaseModelInfo::Shutdown);
+    gWeaponModelStore.ForAll(&CBaseModelInfo::Shutdown);
+    gClumpModelStore.ForAll(&CBaseModelInfo::Shutdown);
+    gVehicleModelStore.ForAll(&CBaseModelInfo::Shutdown);
+    gPedModelStore.ForAll(&CBaseModelInfo::Shutdown);
+    g2dEffectStore.ForAll(&C2dEffect::Shutdown_4cf830);
+    gAtomicModelStore.count = 0;
+    gDamageAtomicModelStore.count = 0;
+    gLodAtomicModelStore.count = 0;
+    gTimeModelStore.count = 0;
+    gLodTimeModelStore.count = 0;
+    gWeaponModelStore.count = 0;
+    gClumpModelStore.count = 0;
+    gVehicleModelStore.count = 0;
+    gPedModelStore.count = 0;
+    g2dEffectStore.count = 0;
 }
 
 // 0x4d0d40

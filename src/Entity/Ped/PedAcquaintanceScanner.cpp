@@ -86,7 +86,7 @@ bool CPedAcquaintanceScanner::Func_623150(CPed* ped, int type, CPed* other) {
 }
 
 // ---- decision makers: add (see 0x5dcab0)
-extern unsigned char g_c97e28[20]; // 0xc97e28: type of each maker
+extern unsigned char gDecisionMakerTypes[20]; // 0xc97e28: type of each maker
 
 // a ped's response to an event type: from its decision maker (intelligence +0xb4, or +0xb8 when
 // a is set): -2 the third default, -1 the mission (createdBy 2) or random-ped default

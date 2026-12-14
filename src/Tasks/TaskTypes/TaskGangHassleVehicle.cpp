@@ -122,7 +122,7 @@ bool Func_686ed0();                                  // 0x686ed0 the gangs anim 
 void RequestModel_408b00(int id, int flags);         // 0x408b00
 int ChooseStareGesture(CPed* ped, CEntity* held);    // 0x686dd0
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
-extern CColModel gColModel_ca505c; // 0xca505c the fight's col model (Tasks/TaskTypes/TaskComplexKillPedSubTasks.cpp)
+extern CColModel gStrikeColModel; // 0xca505c the fight's col model (Tasks/TaskTypes/TaskComplexKillPedSubTasks.cpp)
 
 // (in Tasks/TaskTypes/TaskSocialInteractions.cpp's range, after the deleting dtor; slot 10 of the vtable emitted here)
 // 0x68c370
@@ -281,7 +281,7 @@ CTask* CTaskGangHassleVehicle::ControlSubTask(CPed* p) {
             fight.m_nComboSet = 4;
             fight.combo_move = 1;
             fight.m_nLastCommand = 0xb;
-            if (ProcessColModels_417140(&m, &gColModel_ca505c, m_Vehicle->m_matrix, m_Vehicle->GetColModel(), g_c2e008, 0, 0, 0) > 0)
+            if (ProcessColModels_417140(&m, &gStrikeColModel, m_Vehicle->m_matrix, m_Vehicle->GetColModel(), g_c2e008, 0, 0, 0) > 0)
                 fight.Func_63ca30(ped, m_Vehicle, &g_c2e008[0].point, &g_c2e008[0].normal, g_c2e008[0].field_24[0], g_c2e008[0].surfaceB);
             m_Vehicle->m_fHealth = health;
             m_Vehicle->m_vehicleAudio.AddAudioEvent(0x6c, 0.0f);

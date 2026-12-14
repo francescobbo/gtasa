@@ -487,12 +487,12 @@ float g_bfb084 = g_93c6ac * 10.0; // 0xbfb084
 // 0x89a7e0 target: ??__Eg_bfb0a0@@YAXXZ
 float g_bfb0a0 = g_93c98c * 10.0; // 0xbfb0a0
 
-// 0x89a7c0 target: ??__Eg_93c6b8@@YAXXZ
-// 0x89d5e0 target: ??__Fg_93c6b8@@YAXXZ
-CAETwinLoopSoundEntity g_93c6b8; // 0x93c6b8
-// 0x89a7d0 target: ??__Eg_93c760@@YAXXZ
-// 0x89d5f0 target: ??__Fg_93c760@@YAXXZ
-CAETwinLoopSoundEntity g_93c760; // 0x93c760
+// 0x89a7c0 target: ??__EgRainSoundL@@YAXXZ
+// 0x89d5e0 target: ??__FgRainSoundL@@YAXXZ
+CAETwinLoopSoundEntity gRainSoundL; // 0x93c6b8 name: Android CAEWeatherAudioEntity::m_sRainSoundL
+// 0x89a7d0 target: ??__EgRainSoundR@@YAXXZ
+// 0x89d5f0 target: ??__FgRainSoundR@@YAXXZ
+CAETwinLoopSoundEntity gRainSoundR; // 0x93c760 name: Android CAEWeatherAudioEntity::m_sRainSoundR
 
 // Unit 0x5101a0-0x5105d8: CAEWeaponAudioEntity's sound update callback.
 

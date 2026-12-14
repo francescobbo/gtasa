@@ -43,10 +43,10 @@ FILE* FileOpen(const char* name, const char* mode);
 int FileClose(FILE* f);
 void SetWorkDir(const char* dir);
 char* LoadLine(FILE* f);
-extern float g_ccef30;
+extern float gAspectRatio;
 extern unsigned char gClockHours;
 void UpdateCoronaCoors_731010(uintptr_t id, CVector* pos, float farClip, float angle);
-extern float g_d0d074;
+extern float gRain;
 extern float gWeatherA;
 extern float gWeatherB;
 void WorldRemove(class CEntity* e);
@@ -74,7 +74,7 @@ int GxtStrlen(const char* s);
 void ExpandKeyTokens(char* s);
 extern char gStatNameBuf[356];
 int ProcessString_737b90(char draw, float x0, float y, const char* s);
-void RemoveAllObjGroups_734c30();
+void ShutdownEscalators();
 
 float Func_734240();
 void Func_7342d0();
@@ -83,8 +83,8 @@ void RenderPlaneTrails();
 void ClearPlaneTrails_734540();
 void Func_734ac0();
 void Func_734b80();
-void RemoveAllObjGroups_734c30();
-void Func_734fa0();
+void ShutdownEscalators();
+void ShutdownMovingThings();
 void InitObjGroups();
 void Func_735bc0();
 void GxtStrcpy(const char* src, char* dst);
@@ -124,7 +124,7 @@ void Font_736ef0(unsigned char a);
 unsigned char Func_736f30(unsigned char c);
 float ScriptTextCharWidth(unsigned char c);
 float FontCharWidth(unsigned char c);
-void Func_737110();
+void InitFontPerFrame();
 void RenderFontBuffer();
 void PrintStringPart_737440(float x, float y, const char* start, const char* end, float spacing);
 float Func_737a70(const char* s, bool full, bool scriptText);
@@ -147,13 +147,13 @@ extern CSprite2d gButtonSprites[15];
 // Ownership inferred from monotone .bss order between surrounding globals.
 bool gFontsLoaded; // 0xcd1c56
 CPlaneTrail gPlaneTrails_cd1950[3]; // 0xcd1950
-CFontRun gRunState_cd2078; // 0xcd2078
+CFontRun gFontRenderState; // 0xcd2078 name: Android CFont::RenderState
 unsigned short gModelId_93fefc = 65535; // 0x93fefc
 unsigned short gModelId_93ff00 = 65535; // 0x93ff00
-char gFontBuffer_cd1c58[0x200]; // 0xcd1c58: up to the next global (0xcd1e58); the queue flushes when a string would pass +0x1cc, so a header (0x30) plus string can reach +0x1fc
+char gFontBuffer[0x200]; // 0xcd1c58 (name: Android font.cpp fontBuffer): up to the next global (0xcd1e58); the queue flushes when a string would pass +0x1cc, so a header (0x30) plus string can reach +0x1fc
 CFontDetails gFontDetails; // 0xcd2038
 unsigned char gFontProps[2][0xd2]; // 0xcd1e58
-CEscalator gRecs_ccef50[32]; // 0xccef50
+CEscalator gEscalators[32]; // 0xccef50 name: Android CEscalators::aArray
 short gLineIndices_94cf18[38] = {0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15, 16, -10486, 14755, -10486, 15523, 14564, 16862}; // 0x94cf18 (0 1 1 2 2 3 ...)
 char gDeletingObjects; // 0xccef44
 char* gFontBufferPtr; // 0xcd1c50
@@ -165,15 +165,15 @@ float g_ccef48 = g_94cf64 * 10.0; // 0xccef48
 float Func_734240() {
     // Force the separate x87 store and reload used by the original.
     if (gMenu.m_bWidescreenOn) {
-        g_ccef30 = 1.6161615f;
-        return static_cast<const volatile float&>(g_ccef30);
+        gAspectRatio = 1.6161615f;
+        return static_cast<const volatile float&>(gAspectRatio);
     }
-    if (gCamera.field_3d) {
-        g_ccef30 = 1.1363636f;
-        return static_cast<const volatile float&>(g_ccef30);
+    if (gCamera.m_WideScreenOn) {
+        gAspectRatio = 1.1363636f;
+        return static_cast<const volatile float&>(gAspectRatio);
     }
-    g_ccef30 = 1.2121211f;
-    return static_cast<const volatile float&>(g_ccef30);
+    gAspectRatio = 1.2121211f;
+    return static_cast<const volatile float&>(gAspectRatio);
 }
 
 // 0x734290
@@ -263,7 +263,7 @@ void RenderPlaneTrails() {
     float f2 = 1.0f - gWeatherA;
     if (b < f2)
         f2 = b;
-    float f3 = 1.0f - g_d0d074;
+    float f3 = 1.0f - gRain;
     if (!(f2 < f3))
         f2 = f3;
     unsigned short m = gCurColours_c0f6a0.m_nSkyBottomRed > gCurColours_c0f6a0.m_nSkyBottomGreen ? gCurColours_c0f6a0.m_nSkyBottomRed : gCurColours_c0f6a0.m_nSkyBottomGreen;
@@ -332,7 +332,7 @@ void Func_7346d0() {
     }
 }
 
-extern float g_d0d074;         // 0xd0d074
+extern float gRain;         // 0xd0d074
 extern float gWeatherA;        // 0xd0d050
 extern float gWeatherB;        // 0xd0d054
 // 0x734ac0
@@ -364,9 +364,9 @@ extern char gDeletingObjects;       // 0xccef44 (set while deleting)
 void WorldRemove(class CEntity* e);          // 0x57c480
 // 0x89ca90 target: ??__Eg_ccef48@@YAXXZ
 
-void RemoveAllObjGroups_734c30(); // 0x734c30
-// 0x89cab0 target: ??__EgRecs_ccef50@@YAXXZ
-// 0x89dfa0 target: ??__FgRecs_ccef50@@YAXXZ
+void ShutdownEscalators(); // 0x734c30
+// 0x89cab0 target: ??__EgEscalators@@YAXXZ
+// 0x89dfa0 target: ??__FgEscalators@@YAXXZ
 
 // Separate retail leaf entries return incoming ECX without accessing storage.
 // The fastcall adapters preserve observed ABI; original class ownership is unestablished.

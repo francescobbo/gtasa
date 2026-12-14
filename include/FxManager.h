@@ -19,9 +19,9 @@ public:
     int GetFxQuality();            // 0x4a4ff0 (the getter of field_54)
     int Func_4a0930(int i);        // 0x4a0930 [this+0x5c] + i * 0x20 + 0xb4: dead (no caller, no vtable), the class is a guess
     void Func_4a4c10();
-    void Func_4a4df0();
+    void ExitStaticSystems();
     bool Func_4a5030();
-    void Func_4a5080();
+    void Reset();
     void Func_4a4ef0(RwMatrix* outMatrix, CVector* pos, CVector* dir);                            // 0x4a4ef0
     void Func_4a5de0(CVector* pos, unsigned char* rgba, float size, int n);                       // 0x4a5de0
     void Func_4a6020(CVector* pos, unsigned* color, float size, int n);                           // 0x4a6020
@@ -46,8 +46,8 @@ public:
     void Func_4a53f0(CVector* pos, CVector* dir, int count, float speed);                 // 0x4a53f0 (prt_blood burst)
     void Func_4a7a70(CEntity* entity, const char* name, CVector* offset, RwMatrix_fx* rwMatrix);
     void Func_4a7b10(CEntity* entity);
-    void Func_4a7b60(); // 0x4a7b60
-    void Func_4a7bb0();
+    void ExitEntitySystems(); // 0x4a7b60
+    void Exit();
     CFxSystem* prt_blood;            // +0x0
     CFxSystem* prt_boatsplash;       // +0x4
     CFxSystem* prt_bubble;           // +0x8

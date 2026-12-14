@@ -18,5 +18,5 @@ public:
     unsigned m_bits[5];                             // +0x0 (0x14 per ped type at *0xc98f80)
 };
 typedef char CAcquaintance_size_check[sizeof(CAcquaintance) == 0x14 || sizeof(void*) != 4 ? 1 : -1];
-extern CAcquaintance* gPedRelations_c98f80; // 0xc98f80 one record of 0x14 per ped type
-CAcquaintance* GetPedDecisionMaker(int pedType); // 0x625370 the ped type's record of gPedRelations_c98f80
+extern CAcquaintance* gPedTypes; // 0xc98f80 one record of 0x14 per ped type
+CAcquaintance* GetPedDecisionMaker(int pedType); // 0x625370 the ped type's record of gPedTypes

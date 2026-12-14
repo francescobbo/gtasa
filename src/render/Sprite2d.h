@@ -11,9 +11,9 @@ public:
     ~CSprite2d();     // the same code as Delete (757d70; the original's linker folded them): Sprite2d.cpp
     void Delete();    // 0x757d70
     void SetRenderState(); // 0x757660 the sprite's raster as the current texture (none without a texture); name from gta-reversed
-    void Func_7569f0(const char* name, const char* mask); // 0x7569f0 (loads the texture + mask by name; GameStartup.cpp)
+    void SetTextureWithMask(const char* name, const char* mask); // 0x7569f0 (loads the texture + mask by name; GameStartup.cpp)
     void DeleteTexture();                                 // 0x756980 destroys the texture and clears the pointer (Sprite2dTexture.cpp)
-    void Func_7569b0(const char* name);                   // 0x7569b0 loads the texture by name (Sprite2dTexture.cpp)
+    void SetTexture(const char* name);                   // 0x7569b0 loads the texture by name (Sprite2dTexture.cpp)
     void* SetAddressing(int mode);                        // 0x756a60 (Sprite2dTexture.cpp)
     void* SetAddressingUV(int u, int v);                  // 0x756a20 (Sprite2dTexture.cpp)
     // drawing (src/render/Sprite2d.cpp; CRect is forward declared, include Rect.h to call)
@@ -30,7 +30,7 @@ public:
 typedef char CSprite2d_size_check[sizeof(CSprite2d) == 0x4 || sizeof(void*) != 4 ? 1 : -1];
 extern CSprite2d gFontSprites[2]; // 0xcd20a8 the two font sprites (font2 / font2m, font1 / font1m: 0x5d7ad0)
 extern CSprite2d gButtonSprites[15]; // 0xcd1ffc the button sprites (names from gta-reversed's CFont::ButtonSprite); 1..4 are up, down, left, right (0x5d7ad0)
-// a texture name and its mask name: the arguments of CSprite2d::Func_7569f0 as the front end's tables hold them
+// a texture name and its mask name: the arguments of CSprite2d::SetTextureWithMask as the front end's tables hold them
 struct tSpriteNameMask {
     const char* name;
     const char* mask;

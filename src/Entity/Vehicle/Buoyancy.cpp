@@ -71,7 +71,7 @@ void SetUpCarOccupants(CVehicle* veh, int a, int b, int c, int d, int e);
 CPed* AddPed(int type, int model, CVector* p, bool a);
 int RandomRange(int lo, int hi);
 void SetClumpPluginInt(void* clump, int a);
-extern char g_bd6f3e;
+extern char gCutsceneProcessing;
 extern float gTimeStep;
 double g_8a2270 = 0.7f; // 0x8a2270: widened float threshold used by CalcBuoyancyForce
 double g_8a1dd8 = 0.0; // 0x8a1dd8: zero compare used by CalcBuoyancyForce
@@ -84,9 +84,9 @@ float Func_54c9d0(float param_1);
 
 int AddCarGenerator(float x, float y, float z, float angle, int model, short c1, short c2, unsigned char force, unsigned char alarm, unsigned char lock, unsigned short minDelay, unsigned short maxDelay, unsigned char ipl, unsigned char flag2);
 void RemoveCarGeneratorsForIpl(unsigned char ipl);
-void Func_6f45e0();
+void InitCarGenerators();
 void Process_6f5240();
-void Func_6f52c0();
+void InitCranes();
 void Func_6f52e0();
 bool Func_6f52f0();
 bool Func_6f5300(CVehicle*);
@@ -95,7 +95,7 @@ void __stdcall Func_6f8540(tHandlingData* o);
 bool __stdcall Func_6f5330(int a0, unsigned int* a1, char* a2);
 
 extern unsigned char gGeneratorsForced;
-extern unsigned char g_ca8971;
+extern unsigned char gCarGenProcessCounter;
 extern CSpecialPlateHandler gSpecialPlateHandler;
 extern CCarGenerator gCarGenerators[500];
 extern int gNumCarGenerators;

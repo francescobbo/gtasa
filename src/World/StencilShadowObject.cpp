@@ -8,8 +8,8 @@
 #include "Vector.h"
 
 // the record list heads (Weather.cpp defines them)
-extern CStencilShadowObject* gFreeRecs_d0bba0; // 0xd0bba0
-extern struct CStencilShadowObject* gRecUsed_d0bba4; // 0xd0bba4
+extern CStencilShadowObject* gStencilShadowFreeList; // 0xd0bba0
+extern struct CStencilShadowObject* gStencilShadowUsedList; // 0xd0bba4
 // moves rec from the list *from to the front of *to (Weather.cpp)
 void MoveRec_759870(CStencilShadowObject** from, CStencilShadowObject** to, CStencilShadowObject* rec); // 0x759870
 
@@ -20,7 +20,7 @@ CStencilShadowObject* CStencilShadowObject::Init_759f90(CEntity* id, unsigned ch
     if (kind == 0 || kind > 2)
         return 0;
     CColData* sd = id->GetColModel()->m_pColData;
-    if (!sd || !(sd->field_7 & 4))
+    if (!sd || !(sd->m_flags & 4))
         return 0;
     int n = sd->m_nNumShadowTriangles;
     if (n <= 0)
@@ -32,6 +32,6 @@ CStencilShadowObject* CStencilShadowObject::Init_759f90(CEntity* id, unsigned ch
     fc = 0;
     data = (CVector*)RwMalloc(f8 * sizeof(CVector), 0);
     this->id->RegisterReference((CEntity**)this);
-    MoveRec_759870(&gFreeRecs_d0bba0, &gRecUsed_d0bba4, this);
+    MoveRec_759870(&gStencilShadowFreeList, &gStencilShadowUsedList, this);
     return this;
 }

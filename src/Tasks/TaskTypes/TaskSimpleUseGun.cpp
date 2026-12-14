@@ -455,10 +455,10 @@ void CTaskSimpleUseGun::RemoveStanceAnims(CPed* ped, float unused0_f) {
          (pvVar7 != 0 || (pvVar6 != 0 || pvVar5 != 0)))) {
         bVar3 = param_2->IsPlayer();
         if ((bVar3 && (pad = ((CPlayerPed*)param_2)->GetPad(), pad != 0)) &&
-            (sVar4 = pad->Func_550700(), 50.0 < (double)(int)sVar4 ||
-                                          ((sVar4 = pad->Func_550700(), (double)(int)sVar4 < -50.0 ||
-                                                                          (sVar4 = pad->Func_550650(), 50.0 < (double)(int)sVar4)) ||
-                                            (sVar4 = pad->Func_550650(), (double)(int)sVar4 < -50.0)))) {
+            (sVar4 = pad->GetPedWalkUpDown(), 50.0 < (double)(int)sVar4 ||
+                                          ((sVar4 = pad->GetPedWalkUpDown(), (double)(int)sVar4 < -50.0 ||
+                                                                          (sVar4 = pad->GetPedWalkLeftRight(), 50.0 < (double)(int)sVar4)) ||
+                                            (sVar4 = pad->GetPedWalkLeftRight(), (double)(int)sVar4 < -50.0)))) {
             pvVar5 = CAnimManager::BlendAnimation(param_2->m_rwObject, param_2->m_animGroup, 0, 8.0f);
             pvVar5->flags = pvVar5->flags | 1;
             param_2->SetMoveState(4);

@@ -48,8 +48,13 @@
 #include "PlayerPed.h"
 #include "PlayerPedData.h"
 #include "PedAttractorManager.h"
-extern char g_abbe21[6]; // 0xabbe21
-extern int gPedTypeCounts_c9bf78[21]; // 0xc9bf78
+extern char gHideAllFrontEndMapBlips; // 0xabbe21
+extern char gRadarShowBlipOnAllLevels; // 0xabbe22
+extern char gRadarZoomValue; // 0xabbe23
+extern char gPlayerIsOffTheMap; // 0xabbe24
+extern char gRiotIntensity; // 0xabbe25
+extern char gPlayerHasMetDebbieHarry; // 0xabbe26
+extern int gPedTypeCounts[21]; // 0xc9bf78
 // Boundary: one dispatcher function per file (the object boundary is unproven; the head globals are shared by the extern lines).
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 

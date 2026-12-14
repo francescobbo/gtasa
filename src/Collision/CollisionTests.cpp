@@ -95,7 +95,7 @@ void CColLine::Set(const CVector& a_, const CVector& b_) {
 }
 
 void Func_41c180();      // 0x41c180
-int g_9dd14c_414; // 0x9dd14c
+int gCollisionInMemory; // 0x9dd14c name: Android CCollision::ms_collisionInMemory (CCollision::Init)
 
 // 0x410140
 float Func_410140(float a0) { return (a0 * a0); }
@@ -247,7 +247,7 @@ void UncompressVector_4101a0(CVector* out, const short* in) {
 // with flag 2 (+7) the dword before the array at +0x18, else 0
 // 0x410340
 int CColData::GetNumFaceGroups() {
-    if (field_7 & 2)
+    if (m_flags & 2)
         return GetFaceGroupTail()->count;
     return 0;
 }
@@ -1105,7 +1105,7 @@ template void CLinkList<CColData*>::Init(int);
 // 0x414940
 void Func_414940() {
     gColDataPlanesList.Init(0x32);
-    g_9dd14c_414 = 0;
+    gCollisionInMemory = 0;
     Func_41c180();
 }
 // the col data's triangle planes: an existing link moves to the front of the used list; else a free link
@@ -1933,15 +1933,15 @@ int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel*
     for (int i = 0; i < (short)dB->m_nNumSpheres; i++)
         if (TestSphereBox(&gColSpheresB_9deea8[i].m_center.x, &cmA->m_vecMin.x))
             gColSphereIdxB_9deca8[nSphB++] = i;
-    if (!nSphA && !dA->field_6 && !nSphB)
+    if (!nSphA && !dA->m_nNoOfLines && !nSphB)
         return 0;
 
     int nDiskB = 0;
-    if ((dB->field_7 & 1) && dB->field_6) {
-        for (int i = 0; i < dB->field_6; i++)
+    if ((dB->m_flags & 1) && dB->m_nNoOfLines) {
+        for (int i = 0; i < dB->m_nNoOfLines; i++)
             DiskToSpace_417(gColSpheresB_9deea8 + ((short)dB->m_nNumSpheres + i), dB->m_pDisks + i, &gColMatBtoA_9e04a8);
         int* idx = gColSphereIdxB_9deca8; // sic: overwrites the sphere list from its start, disk numbers unshifted
-        for (int i = 0; i < dB->field_6; i++)
+        for (int i = 0; i < dB->m_nNoOfLines; i++)
             if (TestSphereBox(&gColSpheresB_9deea8[(short)dB->m_nNumSpheres + i].m_center.x, &cmA->m_vecMin.x)) {
                 nDiskB++;
                 *idx++ = i;
@@ -1960,7 +1960,7 @@ int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel*
     CColTrianglePlane* planesB = (CColTrianglePlane*)dB->m_pTrianglePlanes;
     int nTriB = 0;
     if ((short)dB->m_nNumTriangles) {
-        if (dB->field_7 & 2) {
+        if (dB->m_flags & 2) {
             // triangle sections (0x1c: box, first +0x18, last +0x1a) stored backwards before the triangles
             for (int s = 0; s < dB->GetNumFaceGroups(); s++) {
                 const CColFaceGroup* sec = dB->GetFaceGroup(s);
@@ -1998,7 +1998,7 @@ int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel*
             const float* o;
             if (idx < (short)dB->m_nNumSpheres)
                 o = &dB->m_pSpheres[idx].m_center.x;
-            else if ((dB->field_7 & 1) && dB->field_6)
+            else if ((dB->m_flags & 1) && dB->m_nNoOfLines)
                 o = &dB->m_pDisks[idx - (short)dB->m_nNumSpheres].start.x;
             else
                 continue;
@@ -2043,14 +2043,14 @@ int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel*
     }
 
     // A's lines or disks against B
-    if (!(dA->field_7 & 1)) {
-        for (int i = 0; i < dA->field_6; i++) {
+    if (!(dA->m_flags & 1)) {
+        for (int i = 0; i < dA->m_nNoOfLines; i++) {
             CColLine* l = dA->m_pLines + i;
             gColLinesA_9de038[i].start = *MultiplyMatrixWithVector(&t, &gColMatAtoB_9e04f0, &l->start);
             gColLinesA_9de038[i].end = *MultiplyMatrixWithVector(&t, &gColMatAtoB_9e04f0, &l->end);
         }
         int nLines = 0;
-        for (int i = 0; i < dA->field_6; i++) {
+        for (int i = 0; i < dA->m_nNoOfLines; i++) {
             gColLineIdx_9ddff8[i] = i;
             nLines = i + 1;
         }
@@ -2074,12 +2074,12 @@ int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel*
                 PointToWorld_417(linePoints + gColLineIdx_9ddff8[k], mB);
         }
     } else {
-        for (int i = 0; i < dA->field_6; i++)
+        for (int i = 0; i < dA->m_nNoOfLines; i++)
             dA->m_pDisks[i].start.z = lineDists[i]; // the disk centre's z from the line distance
-        for (int i = 0; i < dA->field_6; i++)
+        for (int i = 0; i < dA->m_nNoOfLines; i++)
             DiskToSpace_417(gColSpheresA_9dfaa8 + i, dA->m_pDisks + i, &gColMatAtoB_9e04f0);
         CColPoint* cp = (points + n);
-        for (int i = 0; i < dA->field_6; i++) {
+        for (int i = 0; i < dA->m_nNoOfLines; i++) {
             const CColDisk* disk = dA->m_pDisks + i;
             const float* s = &gColSpheresA_9dfaa8[i].m_center.x;
             CColPoint* lp = linePoints + i;
@@ -2301,8 +2301,8 @@ bool TestSphereEntity_418950(void* sphere_, void* p_, CEntity* ent) {
     CVector* b = MultiplyMatrixWithVector(&t1, &inv, &world.end);
     CColLine local(*MultiplyMatrixWithVector(&t2, &inv, &world.start), *b);
     CColSphere sa, sb;
-    sa.Set_41aa80(sphere[3], local.start, 0, 0, 0xff);
-    sb.Set_41aa80(sphere[3], local.end, 0, 0, 0xff);
+    sa.Set(sphere[3], local.start, 0, 0, 0xff);
+    sb.Set(sphere[3], local.end, 0, 0, 0xff);
     CColModel* cm = e->GetColModel();
     CColData* data = cm->m_pColData;
     if (!data)
@@ -2322,7 +2322,7 @@ bool TestSphereEntity_418950(void* sphere_, void* p_, CEntity* ent) {
     CColTrianglePlane* planes = (CColTrianglePlane*)data->m_pTrianglePlanes;
     CColTriangle* tris = data->m_pTriangles;
     if ((short)data->m_nNumTriangles) {
-        if (!((char)data->field_7 & 2)) {
+        if (!((char)data->m_flags & 2)) {
             for (int i = (short)data->m_nNumTriangles - 1; i >= 0; i--) {
                 CColTriangle* tri = tris + i;
                 CColTrianglePlane* pl = planes + i;
@@ -2392,7 +2392,7 @@ bool TestSphereSectorBuildings(int x, int y, void* unused, const float* sphere, 
         float r = gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
         CVector c;
         CColSphere s;
-        s.Set_41aa80(r, *e->GetBoundCentre(&c), 0, 0, 0xff);
+        s.Set(r, *e->GetBoundCentre(&c), 0, 0, 0xff);
         if ((unsigned char)TestSphereSphere_4107d0(sphere, &s.m_center.x) && TestSphereEntity_418950(a, b, e))
             hit = true;
     }
@@ -2450,7 +2450,7 @@ bool TestSphereSectorVehicles_419350(int x, int y, void* unused, const float* sp
         float r = gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
         CVector c;
         CColSphere s;
-        s.Set_41aa80(r, *e->GetBoundCentre(&c), 0, 0, 0xff);
+        s.Set(r, *e->GetBoundCentre(&c), 0, 0, 0xff);
         if (TestSphereSphere_4107d0(sphere, &s.m_center.x) && TestSphereEntity_418950(a, b, e))
             hit = true;
     }
@@ -2471,7 +2471,7 @@ bool TestSphereSectorObjects_419550(int x, int y, void* unused, const float* sph
         float r = gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
         CVector c;
         CColSphere s;
-        s.Set_41aa80(r, *e->GetBoundCentre(&c), 0, 0, 0xff);
+        s.Set(r, *e->GetBoundCentre(&c), 0, 0, 0xff);
         if ((unsigned char)TestSphereSphere_4107d0(sphere, &s.m_center.x) && TestSphereEntity_418950(a, b, e))
             hit = true;
     }
@@ -2506,7 +2506,7 @@ bool TestSphereSweepWorld_419630(const float* sphere, const float* p) {
     c.y = half.y + box[1];
     c.z = half.z + box[2];
     CColSphere s;
-    s.Set_41aa80(sqrt(d.x * d.x + d.y * d.y + d.z * d.z) * 0.5, c, 0, 0, 0xff);
+    s.Set(sqrt(d.x * d.x + d.y * d.y + d.z * d.z) * 0.5, c, 0, 0, 0xff);
     float t = box[0] / 50.0 + 60.0;
     int x0 = (int)floor(t);
     x0 = x0 > 0 ? x0 : 0;
@@ -2633,13 +2633,13 @@ float g_9dd160 = g_914130 * 10.0; // 0x9dd160
 
 void LoadCollisionAt(CVector pos, char noLookAhead); // 0x41b5f0
 void LoadIpls(CVector pos, char noLookAhead);   // 0x405270
-void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
+void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
 // collision and IPLs around pos requested, then everything loaded
 // 0x40ff50
 void LoadSceneCollision(CVector* pos) {
     LoadCollisionAt(*pos, 1);
     LoadIpls(*pos, 1);
-    LoadAllRequestedModels_40fc00(false);
+    LoadAllRequestedModels(false);
 }
 
 // 0x4102b0 target: ??D@YA?AUCVector@@ABU0@M@Z
@@ -2697,8 +2697,8 @@ CTask* CPedIntelligence::FindTaskByType_410760(int type) { return m_TaskMgr.Find
 // collision around the camera (area 0) requested and loaded
 // 0x410790
 void LoadCollisionAroundCamera() {
-    LoadCollisionAt(gCamera.field_974.pos, 0);
-    LoadAllRequestedModels_40fc00(false);
+    LoadCollisionAt(gCamera.m_cameraMatrix.pos, 0);
+    LoadAllRequestedModels(false);
 }
 
 // p inside the triangle tri[0..2] (barycentric test, p assumed in the plane)
@@ -2963,8 +2963,9 @@ template void CLinkList<CColData*>::Remove(CLinkNode<CColData*>*);
 
 void Func_41c260_4149(); // 0x41c260
 // every col model's triangle planes freed, then the planes list
+// name: Android CCollision::Shutdown (same body)
 // 0x414960
-void ShutdownCollision_414960() {
+void ShutdownCollision() {
     for (CLinkNode<CColData*>* n = gColDataPlanesList.usedTail.prev; n != &gColDataPlanesList.usedHead; n = n->prev)
         if (n->data)
             n->data->RemoveTrianglePlanes();
@@ -3007,7 +3008,7 @@ bool TestSphereEntity_418ff0(const float* unused, CEntity* ent) {
     CColTrianglePlane* planes = (CColTrianglePlane*)data->m_pTrianglePlanes;
     if (!(short)data->m_nNumTriangles)
         return false;
-    if (!((char)data->field_7 & 2)) {
+    if (!((char)data->m_flags & 2)) {
         for (int i = (short)data->m_nNumTriangles - 1; i >= 0; i--)
             if (TestSphereTriangle(s, verts, tris + i, planes + i))
                 return true;

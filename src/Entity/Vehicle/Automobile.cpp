@@ -540,7 +540,7 @@ void CAutomobile::NitrousControl(int a0) {
         this->m_nNitroBoosts = 0;
     } else if (this->m_fTireTemperature == 1.0f && this->m_nNitroBoosts > 0) {
         if ((m_typeStatus & 0xf8) != 0x18 &&
-            (!pad || !pad->Func_5509a0() || pad->GetLookLeft() || pad->GetLookRight() || pad->GetLookBehindForCar()))
+            (!pad || !pad->GetCarGunFired() || pad->GetLookLeft() || pad->GetLookRight() || pad->GetLookBehindForCar()))
             goto killFx;
         {
             signed char c = this->m_nNitroBoosts;
@@ -1080,8 +1080,8 @@ void CAutomobile::SetupSuspensionLines() {
     CColData* data = col->m_pColData;
     bool allocated = false;
     if (!data->m_pLines) {
-        data->field_6 = m_modelIndex == 0x1b0 ? 12 : 4;
-        data->m_pLines = (CColLine*)RwMalloc(data->field_6 * sizeof(CColLine), 0);
+        data->m_nNoOfLines = m_modelIndex == 0x1b0 ? 12 : 4;
+        data->m_pLines = (CColLine*)RwMalloc(data->m_nNoOfLines * sizeof(CColLine), 0);
         allocated = true;
     }
     tHandlingData* hd = this->m_pHandling;
@@ -1158,13 +1158,13 @@ void CAutomobile::SetupSuspensionLines() {
             for (int n = 1; n <= 4; n++) {
                 float b = (float)n * 0.20000000298023224;
                 float a = 1.0f - b;
-                CColLine* L = (CColLine*)data->field_10;
+                CColLine* L = data->m_pLines;
                 k++;
                 CColLine* o = &L[3 + k];
                 o->start.x = L[base].start.x * a + L[base + 1].start.x * b;
                 o->start.y = L[base].start.y * a + L[base + 1].start.y * b;
                 o->start.z = L[base].start.z * a + L[base + 1].start.z * b;
-                L = (CColLine*)data->field_10;
+                L = data->m_pLines;
                 o = &L[3 + k];
                 o->end.x = L[base].end.x * a + L[base + 1].end.x * b;
                 o->end.y = L[base].end.y * a + L[base + 1].end.y * b;
@@ -2366,7 +2366,7 @@ void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g
                     CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
                     char checkObstacles, char unk, float angle, char longDistance, float nearClip,
                     char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
-extern float g_d0d074;                                        // 0xd0d074
+extern float gRain;                                        // 0xd0d074
 extern short g_94a404;                                        // 0x94a404
 float g_94a3fc = 0.4f; // 0x94a3fc
 float g_94a43c = 0.00555556f; // 0x94a43c
@@ -2462,7 +2462,7 @@ void CAutomobile::PreRender() {
                              k == 0 ? 5 : 6, this->m_wheelSkidmarkType[w], f, s);
         }
     }
-    if (!WheelEffectsInterior() && !PlayerNoRain() && fabs(fwd) < 20.0f && 0.02f < g_d0d074 && !gCurrArea)
+    if (!WheelEffectsInterior() && !PlayerNoRain() && fabs(fwd) < 20.0f && 0.02f < gRain && !gCurrArea)
         veh->Func_7181a0();
     if ((this->m_vehicleFlagBytes[0] & 0x10) && !(this->m_pHandling->m_nModelFlags & 0x1000) && fwd < 130.0f && !(this->m_vehicleFlagBytes[3] & 0x40) && !(this->m_vehicleLowerFlagBytes[2] & 0x80))
         veh->Func_718490();
@@ -2585,11 +2585,11 @@ void CAutomobile::PreRender() {
                     switch (((gTimeMs + i * 0x40) >> 8) & 3) {
                         case 0:
                             RegisterCorona((uintptr_t)this + i + 0x15, this, r1, z1, z1, 0xff, &q, 0.4f,
-                                           (float)(gCamera.field_f0 * 150.0), 0, 0, 0, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 1);
+                                           (float)(gCamera.LODDistMultiplier * 150.0), 0, 0, 0, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 1);
                             break;
                         case 2:
                             RegisterCorona((uintptr_t)this + i + 0x15, this, r2, g2, b2, 0xff, &q, 0.4f,
-                                           (float)(gCamera.field_f0 * 150.0), 0, 0, 0, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 1);
+                                           (float)(gCamera.LODDistMultiplier * 150.0), 0, 0, 0, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 1);
                             break;
                     }
                 }
@@ -2606,7 +2606,7 @@ void CAutomobile::PreRender() {
                 CVector p;
                 MultiplyMatrixWithVector(&p, m_matrix, &off);
                 unsigned char c = (unsigned char)(int)((float)(gCurColours_c0f6a0.m_fSpriteBrightness / 10.0) * 100.0);
-                float farClip = (float)(gCamera.field_f0 * 150.0);
+                float farClip = (float)(gCamera.LODDistMultiplier * 150.0);
                 RegisterCorona((uintptr_t)this + 0x11, this, c, c, 0, 0xff, &off, 0.8f, farClip, 1, 0, 1, 0, 0, 0.0f, 0,
                                1.5f, 0, 15.0f, 0, 1);
                 CVector dir = CVector(0.0f, 0.0f, 0.0f);
@@ -2625,7 +2625,7 @@ void CAutomobile::PreRender() {
                     CVector* f = gCamera.GetForward(&cf);
                     float d = m->up.x * f->x + m->up.y * f->y + m->up.z * f->z;
                     if (d < 0.0f) {
-                        float farClip = (float)(gCamera.field_f0 * 150.0);
+                        float farClip = (float)(gCamera.LODDistMultiplier * 150.0);
                         RegisterCorona((uintptr_t)this + 0x15, this, 0, 0, 0xff, 0xff, &off, 0.4f, farClip, 0, 0, 0, 0, 0,
                                        0.0f, 0, 1.5f, 0, 15.0f, 0, 1);
                     }
@@ -2917,7 +2917,7 @@ int CAutomobile::ProcessEntityCollision(CEntity* other, CColPoint* cps) {
         this->m_vehicleFlagBytes[3] |= 1;
     CColModel* col = GetColModel();
     CColData* data = col->m_pColData;
-    signed char numLines = data->field_6;
+    signed char numLines = data->m_nNoOfLines;
     int wheelHits = 0;
     float ratios[4], oldRatios[4];
     for (int i = 0; i < 4; i++) {
@@ -2937,7 +2937,7 @@ int CAutomobile::ProcessEntityCollision(CEntity* other, CColPoint* cps) {
     }
     if ((m_physicalFlags & 0x9000) || (other->m_typeStatus & 7) == 3 ||
         ((unsigned short)m == 0xfffe && (other->m_typeStatus & 7) == 2))
-        data->field_6 = 0; // no suspension lines against this one
+        data->m_nNoOfLines = 0; // no suspension lines against this one
     int savedThis = -1, savedOther = -1;
     if (this->m_pTowingVehicle == other || this->m_pVehicleBeingTowed == other) {
         // towing: no spheres between the two
@@ -2960,8 +2960,8 @@ int CAutomobile::ProcessEntityCollision(CEntity* other, CColPoint* cps) {
         other->GetColModel()->m_pColData->m_nNumTriangles = (short)savedOther;
     if (savedThis >= 0)
         data->m_nNumTriangles = (unsigned short)savedThis;
-    if (!data->field_6) {
-        data->field_6 = numLines;
+    if (!data->m_nNoOfLines) {
+        data->m_nNoOfLines = numLines;
     } else {
         for (int i = 0; i < 4; i++) {
             if (ratios[i] < 1.0f && ratios[i] < this->m_fWheelsSuspensionCompression[i]) {
@@ -3786,7 +3786,7 @@ void CAutomobile::ProcessControl() {
             m_exhaustNitroFxSystem[1] = 0;
         }
     }
-    if (FindPlayerVehicle(-1, false) == this && CPad::GetPad(0)->GetCarGunFired()) {
+    if (FindPlayerVehicle(-1, false) == this && CPad::GetPad(0)->CarGunJustDown()) {
         unsigned char b = m_bombFlags;
         if ((b & 7) == 1) {
             m_bombFlags = (b & 0xfc) | 4;
@@ -3813,7 +3813,7 @@ void CAutomobile::ProcessControl() {
             onGround = true;
         CPhysical::ProcessControl();
         if (m_modelIndex == 0x1cc) {
-            tBoatHandlingData* fh = gHandlingMgr.Func_6f8920((short)((CVehicleModelInfo*)gModelInfos[0x1cc])->m_nHandlingId);
+            tBoatHandlingData* fh = gHandlingMgr.GetBoatPointer((short)((CVehicleModelInfo*)gModelInfos[0x1cc])->m_nHandlingId);
             ((CBike*)this)->ProcessBoatControl(fh, &m_fDoomVerticalRotation, flag1c, onGround);
             if (m_physicalFlags & 0x100)
                 m_physicalFlags |= 0x8000000;
@@ -3857,7 +3857,7 @@ void CAutomobile::ProcessControl() {
                 pts[i] = MakeVector(cp->x - pos->x, cp->y - pos->y, cp->z - pos->z);
             } else {
                 CVector tmp;
-                if (colData->field_7 & 1) {
+                if (colData->m_flags & 1) {
                     CColDisk* d = &colData->m_pDisks[i];
                     pts[i] = d->start;
                     pts[i].z = pts[i].z - d->startRadius;
@@ -4338,7 +4338,7 @@ flagsDone:
                 unsigned f = this->m_nHandlingFlags;
                 if (f & 0x10000) {
                     CColData* data = col->m_pColData;
-                    if (this->m_autoPilot.m_nCarMission && data && data->field_6 > 0) {
+                    if (this->m_autoPilot.m_nCarMission && data && data->m_nNoOfLines > 0) {
                         CColLine* l = data->m_pLines;
                         f |= 8;
                         m_vecCentreOfMass.y = (l[1].start.y + l->start.y) * 0.5;
@@ -4393,7 +4393,7 @@ flagsDone:
     bool remote = false;
     switch (m_typeStatus >> 3) {
         case 8:
-            if (CPad::GetPad(0)->GetCarGunFired() && !g_cb92d0) {
+            if (CPad::GetPad(0)->CarGunJustDown() && !g_cb92d0) {
                 BlowUpCar(FindPlayerPed(-1), 0);
                 Func_45f3e0(1);
             }
@@ -4471,7 +4471,7 @@ flagsDone:
                         q = 1.0f;
                     float c = m_turnMass * q * k;
                     float sx = pad->GetSteeringLeftRight() * 0.0078125;
-                    float sy = pad->Func_550590() * 0.0078125;
+                    float sy = pad->GetSteeringUpDown() * 0.0078125;
                     if (g_bfc063 && fabsf(sx) < 0.05f && fabsf(sy) < 0.05f) {
                         float v = gMouseCur.x * 0.019999999552965164;
                         if (v < -1.5)
@@ -4891,7 +4891,7 @@ float d6c_94a530 = 0.9f; // 0x94a530
 float d6c_94a534 = 0.9f; // 0x94a534
 extern char g_95c4ce;           // 0x95c4ce
 extern int gGameLogicState;            // 0x9e2358
-extern char g_c0fee4;           // 0xc0fee4
+extern char gUseNewsHeliInAdditionToPolice;           // 0xc0fee4
 float d6c_ca82a8; // 0xca82a8
 extern char g_cb92d2;           // 0xcb92d2
 
@@ -5126,20 +5126,20 @@ bool CAutomobile::SetUpWheelColModel(CColModel* colModel) {
     float rFront = mi->m_fWheelSizeFront * (float)0.5;
     float rRear = mi->m_fWheelSizeRear * (float)0.5;
     mat.Attach(&this->m_aCarNodes[5]->modelling, false);
-    spheres[0].Set_41aa80(rFront, mat.pos, 0x43, 0xd, 0xff);
+    spheres[0].Set(rFront, mat.pos, 0x43, 0xd, 0xff);
     mat.Attach(&this->m_aCarNodes[7]->modelling, false);
-    spheres[1].Set_41aa80(rRear, mat.pos, 0x43, 0xf, 0xff);
+    spheres[1].Set(rRear, mat.pos, 0x43, 0xf, 0xff);
     mat.Attach(&this->m_aCarNodes[2]->modelling, false);
-    spheres[2].Set_41aa80(rFront, mat.pos, 0x43, 0xe, 0xff);
+    spheres[2].Set(rFront, mat.pos, 0x43, 0xe, 0xff);
     mat.Attach(&this->m_aCarNodes[4]->modelling, false);
-    spheres[3].Set_41aa80(rRear, mat.pos, 0x43, 0x10, 0xff);
+    spheres[3].Set(rRear, mat.pos, 0x43, 0x10, 0xff);
     if (this->m_aCarNodes[6] == 0 || this->m_aCarNodes[3] == 0) {
         colData->m_nNumSpheres = 4;
     } else {
         mat.Attach(&this->m_aCarNodes[6]->modelling, false);
-        spheres[4].Set_41aa80(rRear, mat.pos, 0x43, 0xf, 0xff);
+        spheres[4].Set(rRear, mat.pos, 0x43, 0xf, 0xff);
         mat.Attach(&this->m_aCarNodes[3]->modelling, false);
-        spheres[5].Set_41aa80(rRear, mat.pos, 0x43, 0x10, 0xff);
+        spheres[5].Set(rRear, mat.pos, 0x43, 0x10, 0xff);
         colData->m_nNumSpheres = 6;
     }
     return true;
@@ -5655,11 +5655,11 @@ void CAutomobile::ProcessControlInputs(int a0) {
         }
         if (mouseSteer) {
             CPad* padRaw = CPad::GetPad(padIdx);
-            if (padRaw->field_2c == 0) {
+            if (padRaw->NewState.m_bVehicleMouseLook == 0) {
                 this->m_fRawSteerAngle -= gMouseCur.x * (float)0.0035000001080334187;
             }
             d6c_cb92d4 = 2;
-            if (fabs(this->m_fRawSteerAngle) < 0.7f || CPad::GetPad(padIdx)->field_2c != 0) {
+            if (fabs(this->m_fRawSteerAngle) < 0.7f || CPad::GetPad(padIdx)->NewState.m_bVehicleMouseLook != 0) {
                 this->m_fRawSteerAngle *= (float)pow(0.85, (double)gTimeStep);
             }
         } else if (CPad::GetPad(padIdx)->GetSteeringLeftRight() != 0 || d6c_cb92d4 != 2) {
@@ -5681,7 +5681,7 @@ void CAutomobile::ProcessControlInputs(int a0) {
         int tid = task->GetTaskType();
         if (tid == 0x3fe && gCamera.m_cams[0].GetMode() == 0x37) {
             CPad* padRaw = CPad::GetPad(padIdx);
-            gas = (float)((int)padRaw->m_NewRightShoulder2 - (int)padRaw->m_NewLeftShoulder2) / (float)255.0;
+            gas = (float)((int)padRaw->NewState.RightShoulder2 - (int)padRaw->NewState.LeftShoulder2) / (float)255.0;
         }
     }
     if (this->m_modelIndex == -2 && gas < 0.0f) {
@@ -5766,7 +5766,7 @@ void CAutomobile::ProcessControlInputs(int a0) {
     }
 
     CPad* pad0 = CPad::GetPad(0);
-    if ((pad0->field_10e != 0 && gGameLogicState != 2) || pad0->m_bApplyBrakes != 0) {
+    if ((pad0->DisablePlayerControls != 0 && gGameLogicState != 2) || pad0->bApplyBrakes != 0) {
         this->m_vehicleFlagBytes[0] |= 0x20;
         this->m_brakePedal = 1.0f;
         this->m_gasPedal = 0.0f;
@@ -5911,7 +5911,7 @@ void CAutomobile::Func_6dc760(CRepeatSector* a0) {
 // 0x6dcef0
 void CAutomobile::TankControl() {
     if (this->m_modelIndex == 0x234 && (this->m_typeStatus & 0xf8) == 0x40) {
-        if (CPad::GetPad(0)->GetCarGunFired() == 0) return;
+        if (CPad::GetPad(0)->CarGunJustDown() == 0) return;
         if (gTimeMs <= (this->m_nGunFiringTime + d6c_94a424)) return;
         // the local weapon (ctor 0x76df20 at ebp-0x7c); the original runs no destructor, as in CVehicle::Func_70ad60
         char weaponMem[sizeof(CWeapon)];
@@ -5937,7 +5937,7 @@ void CAutomobile::TankControl() {
     }
     if ((this->m_typeStatus & 0xf8) != 0) return;
     if (this->m_modelIndex != 0x1b0) return;
-    if (g_9e2307 != 0) return;
+    if (gGameLogicGameState != 0) return;
     if (this->m_driver == 0) return;
     if (!this->m_driver->IsPlayer()) return;
     if (this->m_driver->GetPad() == 0) return;
@@ -5997,9 +5997,9 @@ void CAutomobile::TankControl() {
         this->m_fDoomHorizontalRotation = -0.122173056f;
     }
 
-    if (CPad::GetPad(0)->GetCarGunFired() != 0 &&
-        (gPlayerInfos[gPlayerIndex].field_ec + 800u < gTimeMs)) {
-        gPlayerInfos[gPlayerIndex].field_ec = gTimeMs;
+    if (CPad::GetPad(0)->CarGunJustDown() != 0 &&
+        (gPlayerInfos[gPlayerIndex].LastTimeBigGunFired + 800u < gTimeMs)) {
+        gPlayerInfos[gPlayerIndex].LastTimeBigGunFired = gTimeMs;
         CVector dir;
         dir.x = (float)-sin((double)this->m_fDoomVerticalRotation);
         dir.y = (float)cos((double)this->m_fDoomVerticalRotation);
@@ -6364,7 +6364,7 @@ void CAutomobile::BlowUpCar(CEntity* damager, bool noEffect) {
         IncrementStat_572cd0(0x7d, (float)(rand() % 6000 + 4000));
     }
     if (this->m_modelIndex == 0x1e8) {
-        g_c0fee4 = 0;
+        gUseNewsHeliInAdditionToPolice = 0;
     }
     this->m_vecMoveSpeed.z += 0.12999999523162842;
     this->m_physicalFlags |= 0x20000000;
@@ -6441,7 +6441,7 @@ void CAutomobile::BlowUpCarCutSceneNoExtras(int a0, int a1, int a2, int a3) {
         }
     }
     if (this->m_modelIndex == 0x1e8) {
-        g_c0fee4 = 0;
+        gUseNewsHeliInAdditionToPolice = 0;
     }
     if (param_4 == 0) {
         this->m_vecMoveSpeed.z += 0.12999999523162842;

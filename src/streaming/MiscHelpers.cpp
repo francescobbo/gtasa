@@ -47,7 +47,7 @@ float Abs_406e90(float a0) { return fabs(a0); }
 // 0x406f30 target: ?MagnitudeSqr@CVector@@QBEMXZ
 
 // 0x406f70
-float CBaseModelInfo::Func_406f70() { return (m_fDrawDistance * gCamera.field_f0); }
+float CBaseModelInfo::Func_406f70() { return (m_fDrawDistance * gCamera.LODDistMultiplier); }
 
 // 0x406f90
 void CBaseModelInfo::Func_406f90(char a0) { m_nAlpha = a0; }

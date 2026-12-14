@@ -1,4 +1,4 @@
-// Boundary: unproven: objmap low; game flag bytes gFlag_bffed8..a and their getters, sky colour setters, state helpers at 0x54c250-0x54d8f0
+// Boundary: unproven: objmap low; game flag bytes gNastyGame..a and their getters, sky colour setters, state helpers at 0x54c250-0x54d8f0
 #include "Common.h"
 #include "ShadowLights.h"
 #include "ColourSet_577.h"
@@ -101,11 +101,11 @@
 float g_93f80c = 0.0004f; // 0x93f80c
 class CEntity;
 class CPed;
-extern float g_ccef24;                                   // 0xccef24
+extern float gLODDistance;                                   // 0xccef24
 void Func_7646e0(int n);                                 // 0x7646e0
 void Func_764920(int n);                                 // 0x764920
 float Func_734240();                                   // 0x734240
-extern float g_ccef30;                                 // 0xccef30
+extern float gAspectRatio;                                 // 0xccef30
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
 void Func_7612a0();         // 0x7612a0
 float Func_734240();         // 0x734240
@@ -117,17 +117,17 @@ void FontRender();                                     // 0x737b80
 void Func_541b70();                                    // 0x541b70
 void Func_761290();                                    // 0x761290
 void ShowFrame(RwCamera* cam);                           // 0x637290: show raster
-extern float g_ccef30;                                 // 0xccef30: aspect ratio
+extern float gAspectRatio;                                 // 0xccef30: aspect ratio
 extern int gScreenH;                                             // 0xca3db4
 extern CAudioEngine AudioEngine;                          // 0x93c998
 extern int gScreenH;                         // 0xca3db4
 void FontRender();                        // 0x737b80
-extern char g_bd6f3d;               // 0xbd6f3d
+extern char gCutsceneRunning;               // 0xbd6f3d
 extern float gTimeStep; // 0xc0fd50
 extern float gTimeStep;        // 0xc0fd50
-extern char g_bd6f3d;            // 0xbd6f3d
+extern char gCutsceneRunning;            // 0xbd6f3d
 extern int gScreenH;             // 0xca3db4
-extern float g_ccef24;           // 0xccef24
+extern float gLODDistance;           // 0xccef24
 
 
 struct RwRect;
@@ -158,43 +158,44 @@ void Func_54c670(int) {
 
 // Three flags set together by 0x54d6a0..0x54d700 (0x77a670 picks one from the system languages:
 // German -> 0x54d700, French -> 0x54d6e0).
-char gFlag_bffed8; // 0xbffed8
-char gFlag_bffed9; // 0xbffed9
-char gFlag_bffeda; // 0xbffeda
+// names: Android CLocalisation::nastyGame / germanGame / frenchGame (same setters)
+char gNastyGame; // 0xbffed8
+char gGermanGame; // 0xbffed9
+char gFrenchGame; // 0xbffeda
 // 0x54d6a0
 void Func_54d6a0() {
-    gFlag_bffed8 = 1;
-    gFlag_bffed9 = 0;
-    gFlag_bffeda = 0;
+    gNastyGame = 1;
+    gGermanGame = 0;
+    gFrenchGame = 0;
 }
 
 // 0x54d6c0
 void Func_54d6c0() {
-    gFlag_bffed8 = 1;
-    gFlag_bffeda = 0;
-    gFlag_bffed9 = 0;
+    gNastyGame = 1;
+    gFrenchGame = 0;
+    gGermanGame = 0;
 }
 
 // 0x54d6e0
 void Func_54d6e0() {
-    gFlag_bffeda = 1;
-    gFlag_bffed9 = 0;
-    gFlag_bffed8 = 1;
+    gFrenchGame = 1;
+    gGermanGame = 0;
+    gNastyGame = 1;
 }
 
 // 0x54d700
 void Func_54d700() {
-    gFlag_bffed9 = 1;
-    gFlag_bffeda = 0;
-    gFlag_bffed8 = 0;
+    gGermanGame = 1;
+    gFrenchGame = 0;
+    gNastyGame = 0;
 }
 
 // 0x54d720
-bool Func_54d720() { return gFlag_bffed9 ? true : false; }
+bool Func_54d720() { return gGermanGame ? true : false; }
 
 
 // 0x54d740
-bool IsMetric() { return gMenu.field_84 ? true : false; }
+bool IsMetric() { return gMenu.m_PrefsLanguage ? true : false; }
 
 // 0x54d750
 bool BloodOn() { return true; }
@@ -203,22 +204,22 @@ bool BloodOn() { return true; }
 bool Func_54d790() { return true; }
 
 // 0x54d7a0
-bool GetIsOnScreenComplex() { return gFlag_bffed8 ? true : false; }
+bool GetIsOnScreenComplex() { return gNastyGame ? true : false; }
 
 // 0x54d7b0
-bool Func_54d7b0() { return gFlag_bffed8 ? true : false; }
+bool Func_54d7b0() { return gNastyGame ? true : false; }
 
 // 0x54d7c0
-char Func_54d7c0() { return (char)(gFlag_bffed8 ? true : false); }
+char Func_54d7c0() { return (char)(gNastyGame ? true : false); }
 
 // 0x54d7d0
-bool Func_54d7d0() { return gFlag_bffed8 ? true : false; }
+bool Func_54d7d0() { return gNastyGame ? true : false; }
 
 // 0x54d7e0
-bool Func_54d7e0() { return gFlag_bffed8 ? true : false; }
+bool Func_54d7e0() { return gNastyGame ? true : false; }
 
 // 0x54d7f0
-bool Func_54d7f0() { return gFlag_bffed8 ? true : false; }
+bool Func_54d7f0() { return gNastyGame ? true : false; }
 
 void Sprite2dInitPerFrame();                                           // 0x756aa0
 void Func_541b70();                                                    // 0x541b70

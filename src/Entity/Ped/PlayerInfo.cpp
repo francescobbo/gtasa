@@ -49,6 +49,7 @@
 #include "PedAttractor.h"
 #include "PoolClasses.h"
 #include "StreamingInfo_407.h"
+#include "GameLogic.h"
 void SetHelpMessage(const char* text, char quick, bool permanent, bool addToBrief); // 0x594cb0
 void SetBigMessage(char* text, unsigned short slot);                               // 0x5950f0
 int Func_56f630();                                            // 0x56f630
@@ -57,9 +58,9 @@ void DisplayStatUpdate(int how, unsigned stat, float value); // 0x572370 the sta
 class CEntity;
 class CPed;
 struct RwRect;
-extern float g_ccef24;                                   // 0xccef24
+extern float gLODDistance;                                   // 0xccef24
 float Func_734240();                                   // 0x734240
-extern float g_ccef30;                                 // 0xccef30
+extern float gAspectRatio;                                 // 0xccef30
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
 void Sprite2dInitPerFrame();                                           // 0x756aa0
 void Func_541b70();                                                    // 0x541b70
@@ -77,21 +78,20 @@ void FontRender();                                     // 0x737b80
 void Func_541b70();                                    // 0x541b70
 void Func_761290();                                    // 0x761290
 void ShowFrame(RwCamera* cam);                           // 0x637290: show raster
-extern float g_ccef30;                                 // 0xccef30: aspect ratio
+extern float gAspectRatio;                                 // 0xccef30: aspect ratio
 extern int gScreenH;                                             // 0xca3db4
 extern CAudioEngine AudioEngine;                          // 0x93c998
 extern int gScreenH;                         // 0xca3db4
 void FontRender();                        // 0x737b80
-extern char g_bd6f3d;               // 0xbd6f3d
+extern char gCutsceneRunning;               // 0xbd6f3d
 extern float gTimeStep; // 0xc0fd50
 extern float gTimeStep;        // 0xc0fd50
-extern char g_bd6f3d;            // 0xbd6f3d
-extern char g_c007a2;            // 0xc007a2
+extern char gCutsceneRunning;            // 0xbd6f3d
+extern char gInvertControls;            // 0xc007a2
 extern int gScreenH;             // 0xca3db4
-extern float g_ccef24;           // 0xccef24
+extern float gLODDistance;           // 0xccef24
 void StreamingDisableTimer();              // 0x57a8b0
-bool CGameLogic_IsCoopGameGoingOn();               // 0x444000
-void SetModelIsDeletable_40a060(int id); // 0x40a060
+void SetModelIsDeletable(int id); // 0x40a060
 extern int gScreenH;              // 0xca3db4
 float GetStatModifier(int which); // 0x570260
 void PrintBig(const char* text, unsigned time, unsigned short style); // 0x6ccc90
@@ -269,8 +269,8 @@ char CPlayerInfo::IsWasted() { return m_nPlayerState == 1; }
 // 0x561260
 char CPlayerInfo::IsBusted() { return m_nPlayerState == 2; }
 
-extern char g_c3647b;                                 // 0xc3647b
-extern char g_bd6f3d;                                 // 0xbd6f3d
+extern char gNumMenusInUse;                                 // 0xc3647b
+extern char gCutsceneRunning;                                 // 0xbd6f3d
 extern unsigned char gClockHours;                     // 0xbfd4c7 (the clock hour, judging by the once-per-change counter)
 char g_c017fc; // 0xc017fc
 unsigned char g_c017fd; // 0xc017fd
@@ -285,7 +285,7 @@ void CPlayerInfo::WorkOutEnergyFromHunger() {
         return;
     static unsigned char lastHour = gClockHours; // 0xc017fe
     field_146 = 0;
-    if (CPad::GetPad(0)->field_10e || g_c3647b || gCamera.field_3d || g_bd6f3d || CGameLogic_IsCoopGameGoingOn() || m_pRemoteVehicle)
+    if (CPad::GetPad(0)->DisablePlayerControls || gNumMenusInUse || gCamera.m_WideScreenOn || gCutsceneRunning || (CGameLogic::IsCoopGameGoingOn() & 0xff) || m_pRemoteVehicle)
         return;
     CPed* ped = (CPed*)m_ped;
     if (!ped || ped->m_attachedTo)
@@ -332,11 +332,11 @@ void CPlayerInfo::Func_561580(CEntity* v) {}
 
 extern CFireMgr gFireManager;                              // 0xbff250
 void Func_57fea0();                                        // 0x57fea0
-void Func_552b40();                                        // 0x552b40
+void StopPadsShaking();                                        // 0x552b40
 void Func_57fb50(bool on);                                 // 0x57fb50
 void Func_57fba0(float x, float y, float z, float radius); // 0x57fba0
 void Func_7697b0(float x, float y, float z, float r);      // 0x7697b0
-void Func_76cc60();                                        // 0x76cc60
+void RemoveAllProjectiles();                                        // 0x76cc60
 void Func_45f6b0();                                        // 0x45f6b0
 void Func_45f6c0();                                        // 0x45f6c0
 // the player's (vehicle's) position
@@ -356,8 +356,8 @@ void CPlayerInfo::MakePlayerSafe(char on, float radius) {
     if (on) {
         p1->m_Flags |= 4;
         Func_57fea0();
-        pad->field_10e |= 0x20;
-        Func_552b40();
+        pad->DisablePlayerControls |= 0x20;
+        StopPadsShaking();
         ((CPed*)m_ped)->m_physicalFlags |= 0x400000;
         ((CPed*)m_ped)->m_physicalFlags |= 0x40000;
         ((CPed*)m_ped)->m_physicalFlags |= 0x80000;
@@ -373,7 +373,7 @@ void CPlayerInfo::MakePlayerSafe(char on, float radius) {
         gFireManager.ExtinguishPoint(v->x, v->y, v->z, radius);
         v = PlayerPos_561((CPed*)m_ped);
         Func_7697b0(v->x, v->y, v->z, 4000.0f);
-        Func_76cc60();
+        RemoveAllProjectiles();
         Func_57fb50(0);
         v = PlayerPos_561((CPed*)m_ped);
         Func_57fba0(v->x, v->y, v->z, radius);
@@ -382,7 +382,7 @@ void CPlayerInfo::MakePlayerSafe(char on, float radius) {
         return;
     }
     p1->m_Flags &= ~4;
-    pad->field_10e &= 0xffdf;
+    pad->DisablePlayerControls &= 0xffdf;
     ((CPed*)m_ped)->m_physicalFlags &= ~0x400000u;
     ((CPed*)m_ped)->m_physicalFlags &= ~0x40000u;
     ((CPed*)m_ped)->m_physicalFlags &= ~0x80000u;
@@ -395,8 +395,8 @@ void CPlayerInfo::MakePlayerSafe(char on, float radius) {
 }
 
 extern float gTimeStep;                  // 0xc0fd50
-extern char g_c007a2;                    // 0xc007a2
-extern float g_ccef30;                   // 0xccef30
+extern char gInvertControls;                    // 0xc007a2
+extern float gAspectRatio;                   // 0xccef30
 // a crosshair moved by the pad; on fire, a camera weapon (type 0x1f, 5000 shots) fires from the
 // camera through it (the ped's +0x470 bit 25 is cleared meanwhile)
 unsigned Func_41cbe0();               // 0x41cbe0
@@ -416,7 +416,7 @@ void CPlayerInfo::DestroyTexture() {
 
 // 0x5618d0
 void CPlayerInfo::StreamParachuteWeapon(int a) {
-    if (!CGameLogic_IsCoopGameGoingOn()) {
+    if (!(CGameLogic::IsCoopGameGoingOn() & 0xff)) {
         if ((char)a) {
             CPlayerPed* p = m_ped;
             CVehicle* v;
@@ -442,7 +442,7 @@ void CPlayerInfo::StreamParachuteWeapon(int a) {
     } else if ((char)a)
         return;
     if (m_bParachuteReferenced) {
-        SetModelIsDeletable_40a060(0x173);
+        SetModelIsDeletable(0x173);
         m_bParachuteReferenced = 0;
         m_nRequireParachuteTimer = 0;
     }
@@ -511,21 +511,21 @@ void CPlayerData::Func_562070() {
 void CPlayerInfo::Clear() {
     m_ped = 0;
     m_pRemoteVehicle = 0;
-    if (m_pParachute) {
-        m_pParachute->m_physicalFlags &= 0xfbffffff;
-        m_pParachute = 0;
+    if (pSpecCar) {
+        pSpecCar->m_physicalFlags &= 0xfbffffff;
+        pSpecCar = 0;
     }
     m_fRoadDensityAroundPlayer = 1.0f;
     m_nDisplayMoney = 0;
     m_nMoney = 0;
     m_nCarDensityForCurrentZone = 0;
     m_nPlayerState = m_bAfterRemoteVehicleExplosion = m_bCreateRemoteVehicleExplosion = m_bFadeAfterRemoteVehicleExplosion = 0; // the asm clears these four byte fields with one dword store
-    field_d4 = m_enterExitLatch = 0;
-    field_cc = 0;
-    field_fc = 0;
-    field_108 = 0;
+    bTaxiTimerScore = m_enterExitLatch = 0;
+    TaxiTimer = 0;
+    fCarTwoWheelDist = 0;
+    fBikeRearWheelDist = 0;
     m_nVehicleTimeCounter = gTimeMs;
-    field_110 = 0;
+    fBikeFrontWheelDist = 0;
     m_nCollectablesPickedUp = 0;
     m_fBestCarTwoWheelsDistM = 0;
     m_nTotalNumCollectables = 3;
@@ -533,14 +533,14 @@ void CPlayerInfo::Clear() {
     m_nLastTimeEnergyLost = 0;
     m_fBestBikeStoppieDistM = 0;
     m_nLastTimeArmourLost = 0;
-    field_ec = 0;
-    field_f4 = 0;
-    field_f0 = 0;
-    field_f8 = 0;
+    LastTimeBigGunFired = 0;
+    TimesStuckInARow = 0;
+    TimesUpsideDownInARow = 0;
+    nCarTwoWheelCounter = 0;
     m_nCarLess3WheelCounter = 0;
-    field_104 = 0;
-    field_10c = 0;
-    field_114 = 0;
+    nBikeRearWheelCounter = 0;
+    nBikeFrontWheelCounter = 0;
+    nTempBufferCounter = 0;
     m_nBestCarTwoWheelsTimeMs = 0;
     m_nBestBikeWheelieTimeMs = 0;
     m_nBestBikeStoppieTimeMs = 0;
@@ -548,8 +548,8 @@ void CPlayerInfo::Clear() {
     m_bFireProof = 0;
     *(int*)&m_nMaxHealth = 0x6464; // sic: one dword store over m_nMaxHealth, m_nMaxArmour, m_bGetOutOfJailFree, m_bFreeHealthCare (four byte stores compile to four)
     m_bCanDoDriveBy = 1;
-    field_138 = 0;
-    field_13c = 0;
+    TimeOfLastCarExplosionCaused = 0;
+    ExplosionMultiplier = 0;
     m_nHavocCaused = 0;
     gPlayerInfos[gPlayerIndex].m_nNumHoursDidntEat = 0;
     m_fCurrentChaseValue = 0;
@@ -558,9 +558,9 @@ void CPlayerInfo::Clear() {
     m_crosshair.on = 0;
     m_nRequireParachuteTimer = 0;
     if (m_bParachuteReferenced) {
-        CGameLogic_IsCoopGameGoingOn();
+        CGameLogic::IsCoopGameGoingOn();
         if (m_bParachuteReferenced) {
-            SetModelIsDeletable_40a060(0x173);
+            SetModelIsDeletable(0x173);
             m_bParachuteReferenced = 0;
             m_nRequireParachuteTimer = 0;
         }
@@ -686,7 +686,7 @@ static inline CPedIntelligence* Intel_562(CPed* ped) { return ped->m_intelligenc
 void Func_56bb20(RwMatrix* m, int flags); // 0x56bb20
 void StreamingDisableTimer();             // 0x57a8b0
 void StreamingEnableTimer();              // 0x57a920
-void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
+void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
 
 // 0x5626e0
 void CPlayerInfo::Func_5626e0(int player) {
@@ -695,14 +695,14 @@ void CPlayerInfo::Func_5626e0(int player) {
     CPad* pad = CPad::GetPad(player);
     CPed* ped = (CPed*)m_ped;
     CVehicle* veh;
-    if (field_d4 && (ped->m_nPedFlags & 0x100) && (veh = ped->m_pVehicle, veh->m_modelIndex == 0x1a4 || veh->m_modelIndex == 0x1b6) && veh->m_driver == ped && veh->m_nNumPassengers > 0) {
-        unsigned dt = gTimeMs - field_cc;
+    if (bTaxiTimerScore && (ped->m_nPedFlags & 0x100) && (veh = ped->m_pVehicle, veh->m_modelIndex == 0x1a4 || veh->m_modelIndex == 0x1b6) && veh->m_driver == ped && veh->m_nNumPassengers > 0) {
+        unsigned dt = gTimeMs - TaxiTimer;
         if (dt >= 1000) {
             m_nMoney += dt / 1000;
-            field_cc = dt / 1000 * 1000 + field_cc;
+            TaxiTimer = dt / 1000 * 1000 + TaxiTimer;
         }
     } else
-        field_cc = gTimeMs;
+        TaxiTimer = gTimeMs;
 
     ped = (CPed*)m_ped;
     veh = (ped->m_nPedFlags & 0x100) ? ped->m_pVehicle : 0;
@@ -719,23 +719,23 @@ void CPlayerInfo::Func_5626e0(int player) {
                          ((secondPairRaised && wheels[0] < 1.0f && wheels[1] < 1.0f) ||
                           (firstPairRaised && wheels[2] < 1.0f && wheels[3] < 1.0f));
         if (balancing) {
-            field_f8 += Func_41cbe0();
-            field_fc += veh->m_movedDistance;
-            float grace = (float)field_114 - Func_41cbe0() * 0.5f;
-            field_114 = grace < 0.0f ? 0 : (unsigned)grace;
-        } else if (onePairRaised && field_f8 && field_114 < 500) {
-            field_114 += Func_41cbe0();
-        } else if (onePairRaised || field_f8) {
-            unsigned duration = field_f8;
+            nCarTwoWheelCounter += Func_41cbe0();
+            fCarTwoWheelDist += veh->m_movedDistance;
+            float grace = (float)nTempBufferCounter - Func_41cbe0() * 0.5f;
+            nTempBufferCounter = grace < 0.0f ? 0 : (unsigned)grace;
+        } else if (onePairRaised && nCarTwoWheelCounter && nTempBufferCounter < 500) {
+            nTempBufferCounter += Func_41cbe0();
+        } else if (onePairRaised || nCarTwoWheelCounter) {
+            unsigned duration = nCarTwoWheelCounter;
             if (duration >= 2000) {
                 m_nBestCarTwoWheelsTimeMs = duration;
-                m_fBestCarTwoWheelsDistM = field_fc;
+                m_fBestCarTwoWheelsDistM = fCarTwoWheelDist;
                 Func_572f40(0x13, (float)(duration / 1000));
-                Func_572f40(0xc, field_fc);
+                Func_572f40(0xc, fCarTwoWheelDist);
             }
-            field_f8 = field_fc = field_114 = 0;
+            nCarTwoWheelCounter = fCarTwoWheelDist = nTempBufferCounter = 0;
         }
-        field_104 = field_10c = 0;
+        nBikeRearWheelCounter = nBikeFrontWheelCounter = 0;
     } else {
         if (veh && veh->m_nVehicleType == 9) {
             // a bike: wheels 0/1 (+0x720) both up = wheelie (+0x104 ms, +0x108 distance), wheels 2/3
@@ -744,63 +744,63 @@ void CPlayerInfo::Func_5626e0(int player) {
             float* w = ((CBike*)veh)->m_previousCompression;
             float zero = veh->m_collisionImpulse;
             bool ended = false; // the shared tail at 0x562fd2
-            if (w[0] == 1.0f && w[1] == 1.0f && field_10c == 0) {
+            if (w[0] == 1.0f && w[1] == 1.0f && nBikeFrontWheelCounter == 0) {
                 if (w[2] < 1.0f || (w[3] < 1.0f && zero == 0.0f)) {
-                    field_104 += Func_41cbe0();
-                    field_108 += veh->m_movedDistance;
-                    float grace = (float)field_114 - (float)Func_41cbe0() * 0.2000000029802322f;
-                    field_f8 = 0;
+                    nBikeRearWheelCounter += Func_41cbe0();
+                    fBikeRearWheelDist += veh->m_movedDistance;
+                    float grace = (float)nTempBufferCounter - (float)Func_41cbe0() * 0.2000000029802322f;
+                    nCarTwoWheelCounter = 0;
                     m_nCarLess3WheelCounter = 0;
-                    field_114 = grace < 0.0f ? 0 : (unsigned)(__int64)grace;
-                } else if (field_104 && field_114 < 500) {
-                    field_114 += Func_41cbe0();
-                    field_f8 = 0;
+                    nTempBufferCounter = grace < 0.0f ? 0 : (unsigned)(__int64)grace;
+                } else if (nBikeRearWheelCounter && nTempBufferCounter < 500) {
+                    nTempBufferCounter += Func_41cbe0();
+                    nCarTwoWheelCounter = 0;
                     m_nCarLess3WheelCounter = 0;
                 } else
                     ended = true;
-            } else if (field_104)
+            } else if (nBikeRearWheelCounter)
                 ended = true;
             else if (w[2] == 1.0f && w[3] == 1.0f) {
                 if (w[0] < 1.0f || (w[1] < 1.0f && zero == 0.0f)) {
-                    field_10c += Func_41cbe0();
-                    field_110 += veh->m_movedDistance;
-                    float grace = (float)field_114 - (float)Func_41cbe0() * 0.2000000029802322f;
-                    field_f8 = 0;
+                    nBikeFrontWheelCounter += Func_41cbe0();
+                    fBikeFrontWheelDist += veh->m_movedDistance;
+                    float grace = (float)nTempBufferCounter - (float)Func_41cbe0() * 0.2000000029802322f;
+                    nCarTwoWheelCounter = 0;
                     m_nCarLess3WheelCounter = 0;
-                    field_114 = grace < 0.0f ? 0 : (unsigned)(__int64)grace;
-                } else if (field_10c && field_114 < 500) {
-                    field_114 += Func_41cbe0();
-                    field_f8 = 0;
+                    nTempBufferCounter = grace < 0.0f ? 0 : (unsigned)(__int64)grace;
+                } else if (nBikeFrontWheelCounter && nTempBufferCounter < 500) {
+                    nTempBufferCounter += Func_41cbe0();
+                    nCarTwoWheelCounter = 0;
                     m_nCarLess3WheelCounter = 0;
                 } else
                     goto stoppieEnd;
             } else {
             stoppieEnd:
-                unsigned t = field_10c;
+                unsigned t = nBikeFrontWheelCounter;
                 if (t >= 2000) {
-                    m_fBestBikeStoppieDistM = field_110;
+                    m_fBestBikeStoppieDistM = fBikeFrontWheelDist;
                     m_nBestBikeStoppieTimeMs = t;
                     Func_572f40(0x12, (float)(t / 1000));
-                    Func_572f40(0xb, field_110);
+                    Func_572f40(0xb, fBikeFrontWheelDist);
                 }
-                field_110 = 0.0f;
-                field_10c = 0;
-                field_114 = field_f8 = m_nCarLess3WheelCounter = 0;
+                fBikeFrontWheelDist = 0.0f;
+                nBikeFrontWheelCounter = 0;
+                nTempBufferCounter = nCarTwoWheelCounter = m_nCarLess3WheelCounter = 0;
             }
             if (ended) {
-                unsigned t = field_104;
+                unsigned t = nBikeRearWheelCounter;
                 if (t >= 5000) {
-                    m_fBestBikeWheelieDistM = field_108;
+                    m_fBestBikeWheelieDistM = fBikeRearWheelDist;
                     m_nBestBikeWheelieTimeMs = t;
                     Func_572f40(0x11, (float)(t / 1000));
-                    Func_572f40(0xa, field_108);
+                    Func_572f40(0xa, fBikeRearWheelDist);
                 }
-                field_108 = 0.0f;
-                field_104 = 0;
-                field_114 = field_f8 = m_nCarLess3WheelCounter = 0;
+                fBikeRearWheelDist = 0.0f;
+                nBikeRearWheelCounter = 0;
+                nTempBufferCounter = nCarTwoWheelCounter = m_nCarLess3WheelCounter = 0;
             }
         } else
-            field_f8 = m_nCarLess3WheelCounter = field_104 = field_10c = field_114 = 0;
+            nCarTwoWheelCounter = m_nCarLess3WheelCounter = nBikeRearWheelCounter = nBikeFrontWheelCounter = nTempBufferCounter = 0;
     }
 
     WorkOutEnergyFromHunger();
@@ -823,9 +823,9 @@ void CPlayerInfo::Func_5626e0(int player) {
     if ((((CPed*)m_ped)->m_nPedFlags & 0x100) && !(Func_56f540(0xdf) < 400.0))
         StreamParachuteWeapon(1);
     else if (m_bParachuteReferenced) {
-        CGameLogic_IsCoopGameGoingOn();
+        CGameLogic::IsCoopGameGoingOn();
         if (m_bParachuteReferenced) {
-            SetModelIsDeletable_40a060(0x173);
+            SetModelIsDeletable(0x173);
             m_bParachuteReferenced = 0;
             m_nRequireParachuteTimer = 0;
         }
@@ -1037,10 +1037,10 @@ enterExitDone:
                 gCamera.Func_518230();
                 gCamera.RestoreWithJumpCut(0, 0, 0);
                 gCamera.Fade(1.0f, 1);
-                gCamera.Func_5397c0();
+                gCamera.Process();
                 StreamingDisableTimer();
                 Func_56bb20(0, 0);
-                LoadAllRequestedModels_40fc00(0);
+                LoadAllRequestedModels(0);
                 StreamingEnableTimer();
             }
             m_bAfterRemoteVehicleExplosion = 0;
@@ -1067,10 +1067,10 @@ enterExitDone:
             ((CVector*)(&currentVehicle->m_vecMoveSpeed.x))->Magnitude() < (double)0.05f &&
             (currentVehicle->m_nVehicleType == 0 || currentVehicle->m_nVehicleType == 5) &&
             !(currentVehicle->m_physicalFlags & 0x100)) {
-            field_f0 += currentVehicle->m_matrix->at.z < -0.5f ? 2 : 1;
+            TimesUpsideDownInARow += currentVehicle->m_matrix->at.z < -0.5f ? 2 : 1;
         } else
-            field_f0 = 0;
-        if (field_f0 > 6 && (currentVehicle->m_vehicleFlagBytes[2] & 0x20)) {
+            TimesUpsideDownInARow = 0;
+        if (TimesUpsideDownInARow > 6 && (currentVehicle->m_vehicleFlagBytes[2] & 0x20)) {
             CPlayerPed* vp = gPlayerInfos[gPlayerIndex].m_ped;
             CVehicle* v = vp && (vp->m_nPedFlags & 0x100) ? vp->m_pVehicle : 0;
             v->m_fHealth = v->m_fHealth > 249.0 ? 249.0f : v->m_fHealth; // cap at 249 (compiled as a select)
@@ -1120,7 +1120,7 @@ enterExitDone:
     } else if (0.0f < cur->m_movedDistance) {
         CPedIntelligence* in = ((CPed*)m_ped)->m_intelligence;
         if (in->GetTaskSwim()) {
-            if (CPad::GetPad(0)->Func_550650() || CPad::GetPad(0)->GetAccelerate())
+            if (CPad::GetPad(0)->GetPedWalkLeftRight() || CPad::GetPad(0)->GetAccelerate())
                 IncrementStat_572cd0(0x1a, gPlayerInfos[gPlayerIndex].m_ped->m_movedDistance);
         } else if (((CPed*)m_ped)->m_intelligence->GetTaskJetPack())
             IncrementStat_572cd0(0xad, (float)(gTimeStep * 16.0));

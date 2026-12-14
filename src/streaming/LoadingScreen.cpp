@@ -97,25 +97,25 @@
 #include "rw_api.h"
 #include "TextFunctions.h"
 #include "RwHelpers.h"
+#include "Game.h"
 extern char gClearColours[8];
 extern float gFov;
-char g_ccef35; // 0xccef35 (fade colour g)
-char g_ccef36; // 0xccef36 (fade colour b)
-extern char g_cceee0; // 0xcceee0
-extern char g_ca3c74; // 0xca3c74
-extern char g_ca3c75; // 0xca3c75
+char gFadeGreen; // 0xccef35 (fade colour g) name: Android CDraw::FadeGreen
+char gFadeBlue; // 0xccef36 (fade colour b) name: Android CDraw::FadeBlue
+extern char gCreditsGoing; // 0xcceee0
+extern char gJustLoadedDontFadeInYet; // 0xca3c74
+extern char gStillToFadeOut; // 0xca3c75
 extern unsigned g_ca3c78_54e; // 0xca3c78
 unsigned g_946378_54e = 1750; // 0x946378 1750
-short g_bfff20_54e; // 0xbfff20
+short gDeadCode_bfff20; // 0xbfff20
 extern CRealTimeShadowManager gRealTimeShadows; // 0xcdb260
 class CEntity;
 class CPed;
-extern float g_ccef24;                                   // 0xccef24
+extern float gLODDistance;                                   // 0xccef24
 DWORD TimerRead();                                       // 0x57a890
 unsigned TimerFreq();                                    // 0x57a840
-bool Func_54b9e0(const char* dat);                       // 0x54b9e0
 float Func_734240();                                   // 0x734240
-extern float g_ccef30;                                 // 0xccef30
+extern float gAspectRatio;                                 // 0xccef30
 void Func_766fe0(RwCamera* cam);                           // 0x766fe0
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
 void Sprite2dInitPerFrame();                                           // 0x756aa0
@@ -126,10 +126,10 @@ extern int gScreenH;                                                   // 0xca3d
 void Func_7612a0();         // 0x7612a0
 float Func_734240();         // 0x734240
 void StreamingEnableTimer(); // 0x57a920
-void Func_7569a0();          // 0x7569a0
+void SetRecipNearClip();          // 0x7569a0
 void Sprite2dInitPerFrame(); // 0x756aa0
-void Func_737110();          // 0x737110
-void Func_552d70();          // 0x552d70
+void InitFontPerFrame();          // 0x737110
+void UpdatePads();          // 0x552d70
 extern CAudioEngine AudioEngine;               // 0x93c998
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0: begin frame
 void Func_7612a0();                                    // 0x7612a0
@@ -142,7 +142,7 @@ void Func_541b70();                                    // 0x541b70
 void Func_761290();                                    // 0x761290
 void ShowFrame(RwCamera* cam);                           // 0x637290: show raster
 extern int gQuitFlag;                                   // 0xca3dbc
-extern float g_ccef30;                                 // 0xccef30: aspect ratio
+extern float gAspectRatio;                                 // 0xccef30: aspect ratio
 extern int gScreenH;                                             // 0xca3db4
 extern CAudioEngine AudioEngine;                          // 0x93c998
 void SetLoadingText_59cb00(const char* title, const char* text); // 0x59cb00
@@ -151,25 +151,25 @@ bool Func_54db10(unsigned short r, unsigned short g, unsigned short b, unsigned 
 void DrawMirror();                                                                                                                        // 0x7527d0
 void Func_54e2b0();                                                                                                                       // 0x54e2b0
 void RenderPedWeapons();                                                                                                                  // 0x7676a0
-extern char g_bd6f3d;               // 0xbd6f3d
+extern char gCutsceneRunning;               // 0xbd6f3d
 extern float gTimeStep; // 0xc0fd50
 extern float gTimeStep;        // 0xc0fd50
-extern char g_bd6f3d;            // 0xbd6f3d
+extern char gCutsceneRunning;            // 0xbd6f3d
 extern int gScreenH;             // 0xca3db4
-extern float g_ccef24;           // 0xccef24
+extern float gLODDistance;           // 0xccef24
 extern char gRenderingMirror;            // 0xce9504
 
 
-bool Func_54b8c0();                                       // 0x54b8c0
-void Func_54b990();                                       // 0x54b990
+bool InitialiseOnceBeforeRW();                                       // 0x54b8c0
+void FinalShutdown();                                       // 0x54b990
 int AttachPlugins();                                      // 0x54dbf0
-void Func_54dc90();                                       // 0x54dc90
-void Func_54ecc0(void* arg);                              // 0x54ecc0
-int Func_5dca20(HWND arg);                               // 0x5dca20
+void Terminate3D();                                       // 0x54dc90
+void Idle(void* arg);                              // 0x54ecc0
+int Initialise3D(HWND arg);                               // 0x5dca20
 struct RwRect;
 void CameraSize(RwCamera* cam, RwRect* rect, float viewWindow, float aspect); // 0x763d50
 int InstallInputHandlers();                               // 0x7780e0 (Entity/Vehicle/VehicleRender.cpp)
-int Func_637460();                                        // 0x637460 (Entity/Ped/PlayerPedControl.cpp): settings defaults
+int RsInitialize();                                        // 0x637460 (Entity/Ped/PlayerPedControl.cpp): settings defaults
 
 
 
@@ -200,8 +200,8 @@ void RenderSunReflection();                         // 0x7305b0
 bool RenderStencilShadows();                        // 0x75a140
 extern int gMirrorsOn;                              // 0xce9500
 char gRenderingMirror; // 0xce9504
-float g_93fd70_54e = 5.9604645e-8f; // 0x93fd70
-float g_93fd74_54e = 2.0f; // 0x93fd74
+float gSmallestZUnit = 5.9604645e-8f; // 0x93fd70
+float gDegreeShadowZBufferFix = 2.0f; // 0x93fd74
 // the 3d scene: the world, then (with the near plane pulled in) the effects drawn close up
 // 0x54e2b0
 void Func_54e2b0() {
@@ -223,7 +223,7 @@ void Func_54e2b0() {
     Func_569a80();
     RenderCoronaReflections();
     Func_569b30();
-    gBreakMgr_5b5110.Render(0);
+    gBreakMan.Render(0);
     Func_569250();
     if (!underWater) {
         RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
@@ -232,7 +232,7 @@ void Func_54e2b0() {
     }
     Func_569210();
     if (!gRenderingMirror) {
-        float k = g_93fd70_54e * g_93fd74_54e; // load order: the original loads 0x93fd74 (2.0) first
+        float k = gSmallestZUnit * gDegreeShadowZBufferFix; // load order: the original loads 0x93fd74 (2.0) first
         float n = gRwCamera->nearPlane;
         float v = gCamera.m_cams[gCamera.m_nActiveCam].m_vecFront.z;
         // `v > 0.0f ? 0.0f : -v` in the same local: the jne / `fstp st(0)` fall-through is this spelling (a
@@ -251,7 +251,7 @@ void Func_54e2b0() {
         RwCameraSetNearClipPlane(gRwCamera, n);
         RwCameraBeginUpdate(gRwCamera);
     }
-    gBreakMgr_5b5110.Render(1);
+    gBreakMan.Render(1);
     Func_5f7860();
     RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
     if (!gMirrorsOn) {
@@ -307,14 +307,14 @@ void Func_54e510() {
     RenderWaterFog();
     RenderLowFog();
     RenderVolumetricClouds();
-    if (g_cb9044 || NumberOfScriptSearchLights) {
+    if (gNumberOfSearchLights || NumberOfScriptSearchLights) {
         Func_6f8f40();
         Func_6fc590();
         Func_499910();
         Func_6f8ff0();
     }
     RenderWeaponEffects();
-    if (gReplayMode != 1 && !(*(short*)&CPad::GetPad(0)->field_10e))
+    if (gReplayMode != 1 && !(*(short*)&CPad::GetPad(0)->DisablePlayerControls))
         FindPlayerPed(-1)->RenderAimedAtPedMarker();
     Func_7531a0();
     Func_45e5a0();
@@ -343,7 +343,7 @@ void Func_54e5d0() {
     DisplayReplayText();
     Func_62d150();
     CPickups::RenderPickUpText();
-    if (gCamera.field_3d && !gMenu.m_bWidescreenOn)
+    if (gCamera.m_WideScreenOn && !gMenu.m_bWidescreenOn)
         gCamera.DrawBorders_521770();
     CPlayerPed* ped = FindPlayerPed(-1);
     int weapon; // sic: no ped means the original reads an uninitialised local here
@@ -395,12 +395,13 @@ void Func_54e5d0() {
 }
 
 // state 8 of WinMain: initialise the game
+// name: Android InitialiseGame (CGame::Initialise("DATA\\GTA.DAT"), AudioEngine.Restart)
 // 0x54e920
-void Func_54e920() {
-    g_bfff20_54e = 0x61;
-    Func_54b9e0("DATA\\GTA.DAT");
+void InitialiseGame() {
+    gDeadCode_bfff20 = 0x61;
+    CGame::Initialise("DATA\\GTA.DAT");
     AudioEngine.Restart();
-    if (gMenu.field_60)
+    if (gMenu.WantsToLoad)
         gMenu.m_bStartGameLoading = 1;
 }
 
@@ -409,13 +410,13 @@ void Func_54e920() {
 void Func_54e9a0() {
     if (gUserPause || gCodePause)
         return;
-    if (g_ca3c74 == 1) {
+    if (gJustLoadedDontFadeInYet == 1) {
         g_ca3c78_54e = gTimeMs;
-        g_ca3c74 = 0;
+        gJustLoadedDontFadeInYet = 0;
     }
-    if (g_ca3c75 == 1) {
+    if (gStillToFadeOut == 1) {
         if (gTimeMs - g_ca3c78_54e > g_946378_54e) {
-            g_ca3c75 = 0;
+            gStillToFadeOut = 0;
             gCamera.Fade(3.0f, 1);
             gCamera.ProcessFade();
             gCamera.ProcessMusicFade();
@@ -425,18 +426,18 @@ void Func_54e9a0() {
             gCamera.ProcessFade();
         }
     }
-    if (!g_ccef37)
+    if (!gFadeValue)
         return;
-    int a = g_ccef37;
+    int a = gFadeValue;
     CRGBA c;
     if (gCamera.m_bFadeTargetIsSplashScreen) {
         c.r = c.g = c.b = c.a = 0;
     } else if (!a) {
         c.r = c.g = c.b = c.a = 0;
     } else {
-        c.r = (unsigned char)(((unsigned char)g_ccef34 * a) / a);
-        c.g = (unsigned char)(((unsigned char)g_ccef35 * a) / a);
-        c.b = (unsigned char)(((unsigned char)g_ccef36 * a) / a);
+        c.r = (unsigned char)(((unsigned char)gFadeRed * a) / a);
+        c.g = (unsigned char)(((unsigned char)gFadeGreen * a) / a);
+        c.b = (unsigned char)(((unsigned char)gFadeBlue * a) / a);
         c.a = (unsigned char)(a < 0 ? 0 : a); // a is never negative; the original's compare is kept for its shape
     }
     CRect r;
@@ -448,36 +449,37 @@ void Func_54e9a0() {
 }
 
 // Front-end frame (dispatcher event 0x1b): update the menu, then draw it.
+// name: Android FrontendIdle
 // 0x54eaf0
-void Func_54eaf0() {
+void FrontendIdle() {
     Func_734240();
     StreamingEnableTimer();
-    Func_7569a0();
+    SetRecipNearClip();
     Sprite2dInitPerFrame();
-    Func_737110();
-    Func_552d70();
+    InitFontPerFrame();
+    UpdatePads();
     if (gMenu.m_bActivateMenuNextFrame)
-        gMenu.field_5c = 1;
+        gMenu.InOptionsMenu = 1;
     gMenu.ProcessMenu();
     if (gQuitFlag)
         return;
     AudioEngine.Service();
     float a = gFov * (PI / 360.0f);
     float t = tan(a);
-    CameraSize(gRwCamera, 0, t, g_ccef30);
+    CameraSize(gRwCamera, 0, t, gAspectRatio);
     Func_766fe0(gRwCamera);
     RwCameraClear(gRwCamera, (RwRGBA *)gClearColours, 2);
     if (!RsCameraBeginUpdate(gRwCamera))
         return;
     Func_7612a0();
-    if (gMenu.field_5c)
+    if (gMenu.InOptionsMenu)
         gMenu.DrawFrontEnd();
     Func_7782d0();
     Func_54e9a0();
     Func_599b80();
     Func_6cc9a0(0);
     FontRender();
-    if (g_cceee0 && !gMenu.field_5c)
+    if (gCreditsGoing && !gMenu.InOptionsMenu)
         Func_5c0870();
     FontRender();
     Func_541b70();
@@ -489,8 +491,8 @@ void Func_54eaf0() {
 unsigned gLastFrameTime; // 0xbfff48 last frame time
 unsigned gMinFrameTime = 10; // 0x93fd78 minimum frame time
 extern int gNumPointLights;           // 0xcda008
-void Func_54bc50();                   // 0x54bc50
-void Func_6372f0(CVector2D* v);          // 0x6372f0
+void ProcessGameStep();                   // 0x54bc50
+void RsMouseSetPos(CVector2D* v);          // 0x6372f0
 void Func_56b890();                      // 0x56b890 (the game-world update)
 void Func_569980();                      // 0x569980
 void Func_57c620();                      // 0x57c620
@@ -510,28 +512,28 @@ void Func_54e5d0();                       // 0x54e5d0
 // Game frame (dispatcher event 0x1a): frame limiter, timers and updates; with arg, the world update
 // and render (or the menu frame while the front end or a save load is up), then the 2d layers.
 // 0x54ecc0
-void Func_54ecc0(void* arg) {
+void Idle(void* arg) {
     TimerRead();
     TimerFreq();
     while (TimerRead() / TimerFreq() - gLastFrameTime < gMinFrameTime);
     gLastFrameTime = TimerRead() / TimerFreq();
     StreamingEnableTimer();
     Sprite2dInitPerFrame();
-    Func_737110();
+    InitFontPerFrame();
     gNumPointLights = 0;
-    Func_54bc50();
+    ProcessGameStep();
     AudioEngine.Service();
     SetLightsFromTimeCycle(gWorld);
     if (!arg)
         return;
-    if (!gMenu.field_60 && !gMenu.m_bStartGameLoading) {
+    if (!gMenu.WantsToLoad && !gMenu.m_bStartGameLoading) {
         bool menuFrame = true;
-        if (!gMenu.field_5c) {
+        if (!gMenu.InOptionsMenu) {
             if (gCamera.GetScreenFadeStatus() != 2) {
                 CVector2D v;
                 v.x = gScreenW * 0.5f;
                 v.y = (float)(0.5 * gScreenH);
-                Func_6372f0(&v);
+                RsMouseSetPos(&v);
                 Func_56b890();
                 Func_569980();
                 Func_57c620();
@@ -561,33 +563,33 @@ void Func_54ecc0(void* arg) {
                 gCamera.RenderMotionBlur();
                 Func_54e5d0();
                 menuFrame = false;
-            } else if (gMenu.field_60 || gMenu.m_bStartGameLoading)
+            } else if (gMenu.WantsToLoad || gMenu.m_bStartGameLoading)
                 menuFrame = false;
         }
         if (menuFrame) {
             Func_734240();
             float t = tan((gFov * (PI / 360.0f))); // half-angle rounded to float (0x54eef8)
-            CameraSize(gRwCamera, 0, t, g_ccef30);
+            CameraSize(gRwCamera, 0, t, gAspectRatio);
             Func_766fe0(gRwCamera);
             RwCameraClear(gRwCamera, (RwRGBA *)gClearColours, 2);
             if (!RsCameraBeginUpdate(gRwCamera))
                 return;
         }
     }
-    if (gMenu.field_5c)
+    if (gMenu.InOptionsMenu)
         gMenu.DrawFrontEnd();
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, 0); // render state 1 = 0
     Func_54e9a0();
     Func_599b80();
     Func_6cc9a0(0);
     FontRender();
-    if (g_cceee0) {
-        if (!gMenu.field_5c)
+    if (gCreditsGoing) {
+        if (!gMenu.InOptionsMenu)
             Func_5c0870();
-        if (g_cceee0 && !gMenu.field_5c)
+        if (gCreditsGoing && !gMenu.InOptionsMenu)
             Func_5c0870();
     }
-    if (!gMenu.field_60 && !gMenu.m_bStartGameLoading) {
+    if (!gMenu.WantsToLoad && !gMenu.m_bStartGameLoading) {
         Func_541b70();
         Func_761290();
         RwCameraEndUpdate(gRwCamera);
@@ -597,23 +599,23 @@ void Func_54ecc0(void* arg) {
 
 // Game-side event handler, called first by the dispatcher 0x637a10; returns 2 for events it leaves.
 // 0x54f000
-int Func_54f000(int msg, void* arg) {
+int AppEventHandler(int msg, void* arg) {
     switch (msg) {
         case 0x18:
-            Func_54b8c0();
-            return Func_637460() != 0;
+            InitialiseOnceBeforeRW();
+            return RsInitialize() != 0;
         case 0x00:
             // tan of half the angle; 4:3 aspect
             CameraSize(gRwCamera, (RwRect*)arg, tanf(gFov * (PI / 360.0f)), 4.0f / 3.0f);
         case 0x26:
             return 1;
-        case 0x15: return Func_5dca20((HWND)arg) != 0;
-        case 0x16: Func_54dc90(); return 1;
-        case 0x19: Func_54b990(); return 1;
+        case 0x15: return Initialise3D((HWND)arg) != 0;
+        case 0x16: Terminate3D(); return 1;
+        case 0x19: FinalShutdown(); return 1;
         case 0x09: return AttachPlugins() != 0;
         case 0x04: InstallInputHandlers(); return 1;
-        case 0x1a: Func_54ecc0(arg); return 1;
-        case 0x1b: Func_54eaf0(); return 1;
+        case 0x1a: Idle(arg); return 1;
+        case 0x1b: FrontendIdle(); return 1;
     }
     return 2;
 }

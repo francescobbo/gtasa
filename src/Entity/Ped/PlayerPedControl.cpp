@@ -44,6 +44,7 @@
 #include "PlayerInfo.h"
 #include "Wanted.h"
 #include "World.h"
+#include "GameLogic.h"
 
 // This unit inlines the ctor and the dtor (0x6119b0 and 0x6119d0 are their out-of-line copies, in PedGroupTaskAllocation.cpp): it saw inline definitions.
 inline CEventPlayerCommandToGroupAttack::CEventPlayerCommandToGroupAttack(CPed* target) : CEventPlayerCommandToGroup(0, target) {}
@@ -239,7 +240,7 @@ void CPlayerPed::Func_627780() {
         }
     } else {
         // no move input, no sprint: the pad turn anims (0x89 / 0x8a), then the idle / aim-less anims
-        if (GetPad()->Func_551510() && GetPad()->AimWeaponLeftRight(0) &&
+        if (GetPad()->GetForceCameraBehindPlayer() && GetPad()->AimWeaponLeftRight(0) &&
             (unsigned short)gCamera.m_cams[gCamera.m_nActiveCam].GetMode() == 4) {
             CAnimBlendAssociation* turn;
             if ((double)GetPad()->AimWeaponLeftRight(0) < 0.0) {
@@ -770,9 +771,8 @@ void CPlayerPed::SetInitialState(bool groupMember) {
 class CTask;
 bool Func_625f00();                                             // 0x625f00
 unsigned GetRealFrameMilliseconds();                                         // 0x468270
-int CGameLogic_IsCoopGameGoingOn();                                              // 0x444000
 int GetPedTypeBit(int pedType);                                 // 0x6251d0 the ped type's bit
-extern float gTimeStep_c0fd4c;  // 0xc0fd4c
+extern float gTimeStepNonClipped;  // 0xc0fd4c
 static inline CPedGroupIntelligence* GroupIntel_62a5(CPlayerPedData* pd) { return &gPedGroups[pd->m_nPlayerGroup].intel; }
 static inline CPedGroupMembership* GroupMembers_62a5(CPlayerPedData* pd) { return &gPedGroups[pd->m_nPlayerGroup].membership; }
 
@@ -788,9 +788,9 @@ void CPlayerPed::Func_62a550(CPad* p) {
     if (g_bfc063 && !tgt)
         tgt = m_p3rdPersonMouseTarget;
     if (!FindPlayerVehicle(-1, false)) {
-if (pad->Func_551bf0()) {
+if (pad->GetGroupControlForward()) {
             CPlayerPedData* pd = m_playerData;
-            pd->m_nPadUpPressedInMilliseconds += (short)(int)(gTimeStep_c0fd4c / 50.0 * 1000.0);
+            pd->m_nPadUpPressedInMilliseconds += (short)(int)(gTimeStepNonClipped / 50.0 * 1000.0);
             pd = m_playerData;
             if (pd->m_nPadUpPressedInMilliseconds == 1200 && !(pd->m_nPlayerFlags & 0x100))
                 (this)->DisbandPlayerGroup();
@@ -832,7 +832,7 @@ if (pad->Func_551bf0()) {
     if (m_playerData->m_nPlayerFlags & 0x100)
         return;
     if (!FindPlayerVehicle(-1, false)) {
-if (pad->Func_551c10()) {
+if (pad->GetGroupControlBack()) {
             CPlayerPedData* pd = m_playerData;
             pd->m_nPadDownPressedInMilliseconds += GetRealFrameMilliseconds();
             if (m_playerData->m_nPadDownPressedInMilliseconds >= 1200)
@@ -960,13 +960,13 @@ void CPlayerPed::Func_62adb0(CPad* p) {
     CPlayerPedData* pd = m_playerData;
     if (!m_pTargetedObject && !(pd->m_nPlayerFlags & 8) && !pd->m_bDontAllowWeaponChange && !(pd->m_nPlayerFlags & 0x800)) {
         if (pad->CycleWeaponRightJustDown()) {
-            short m = gCamera.field_830;
+            short m = gCamera.PlayerWeaponMode.Mode;
             if (m != 0x22 && m != 0x2a && m != 7 && m != 0x27 && m != 8 && m != 0x28 && m != 0x33 && m != 0x34 && m != 0x2e) {
                 m_playerData->m_nChosenWeapon = m_currentWeaponSlot + 1;
                 for (; (char)m_playerData->m_nChosenWeapon < 13; m_playerData->m_nChosenWeapon++) {
                     if (m_weapons[(char)m_playerData->m_nChosenWeapon].type &&
                         m_weapons[(char)m_playerData->m_nChosenWeapon].HasWeaponAmmoToBeUsed()) {
-                        if (!(CGameLogic_IsCoopGameGoingOn() & 0xff))
+                        if (!(CGameLogic::IsCoopGameGoingOn() & 0xff))
                             goto picked;
                         if ((&m_weapons[((char)m_playerData->m_nChosenWeapon)])->Func_771290())
                             goto picked;
@@ -975,7 +975,7 @@ void CPlayerPed::Func_62adb0(CPad* p) {
                 m_playerData->m_nChosenWeapon = 0;
             }
         } else if (pad->CycleWeaponLeftJustDown()) {
-            short m = gCamera.field_830;
+            short m = gCamera.PlayerWeaponMode.Mode;
             if (m != 0x22 && m != 7 && m != 8 && m != 0x33 && m != 0x2e) {
                 m_playerData->m_nChosenWeapon = m_currentWeaponSlot - 1;
                 for (;;) {
@@ -985,7 +985,7 @@ void CPlayerPed::Func_62adb0(CPad* p) {
                         break;
                     if (m_weapons[(char)m_playerData->m_nChosenWeapon].type &&
                         m_weapons[(char)m_playerData->m_nChosenWeapon].HasWeaponAmmoToBeUsed()) {
-                        if (!(CGameLogic_IsCoopGameGoingOn() & 0xff))
+                        if (!(CGameLogic::IsCoopGameGoingOn() & 0xff))
                             break;
                         if ((&m_weapons[((char)m_playerData->m_nChosenWeapon)])->Func_771290())
                             break;
@@ -1003,7 +1003,7 @@ picked:
     if (m_weapons[m_currentWeaponSlot].total > 0)
         goto change;
     {
-        short m = gCamera.field_830;
+        short m = gCamera.PlayerWeaponMode.Mode;
         if (m == 0x22 || m == 7 || m == 8 || m == 0x33)
             return;
     }
@@ -1238,7 +1238,7 @@ void CPlayerPed::ProcessControl() {
         return;
     }
     if (pad) {
-        if (pad->Func_550c60(this)) {
+        if (pad->WeaponJustDown(this)) {
             int t = m_weapons[m_currentWeaponSlot].type;
             if ((!gCamera.Using1stPersonWeaponMode() || m_weapons[m_currentWeaponSlot].state == 3) && !m_intelligence->GetTaskSwim()) {
                 if (t == 0x22)
@@ -1310,9 +1310,9 @@ void CPlayerPed::ProcessControl() {
         self->UpdateRpHAnim();
     if (m_nPedFlags & 0x100) {
         CPad* p0 = CPad::GetPad(0);
-        if (p0->field_12 && !p0->field_42)
+        if (p0->NewState.DPadDown && !p0->OldState.DPadDown)
             m_playerData->m_bPlayersGangActive = 0;
-        else if (CPad::GetPad(0)->Func_54f9d0())
+        else if (CPad::GetPad(0)->DPadUpJustDown())
             m_playerData->m_bPlayersGangActive = 1;
     }
     // how far under water (+0x8e, 0..100)
@@ -1386,8 +1386,8 @@ CPed* CPed::Func_629540() {
     CPlayerPedData* pd = this->m_playerData;
     CVector origin;
     FindPlayerCoors_560ce0(&origin, -1);
-    float probe[3] = {origin.x + gCamera.field_974.up.x * (float)100.0,
-                      origin.y + gCamera.field_974.up.y * (float)100.0,
+    float probe[3] = {origin.x + gCamera.m_cameraMatrix.up.x * (float)100.0,
+                      origin.y + gCamera.m_cameraMatrix.up.y * (float)100.0,
                       0.0f};
     float best = 99999.9f;
     ObjectPool<CPed>* pool = gPedPool;
@@ -1653,9 +1653,9 @@ bool CPed::AcquireTarget() {
         pad = CPad::GetPad(1);
     else
         pad = 0;
-    float a = (float)fabs((double)pad->Func_550650());
-    if (a > 60.0 || (a = (float)fabs((double)pad->Func_550700())) > 60.0) {
-        float t = GetRadianAngleBetweenPoints_54cae0(0.0f, 0.0f, (float)-pad->Func_550650(), (float)pad->Func_550700()) - gCamera.field_150;
+    float a = (float)fabs((double)pad->GetPedWalkLeftRight());
+    if (a > 60.0 || (a = (float)fabs((double)pad->GetPedWalkUpDown())) > 60.0) {
+        float t = GetRadianAngleBetweenPoints_54cae0(0.0f, 0.0f, (float)-pad->GetPedWalkLeftRight(), (float)pad->GetPedWalkUpDown()) - gCamera.Orientation;
         heading = LimitAngle((float)(t + 1.5707963705062866));
     }
     if (self->m_weapons[self->m_currentWeaponSlot].type == 0x29) {
@@ -1800,7 +1800,7 @@ bool CPed::AcquireTarget() {
             } while (i != 0);
         }
     }
-    if (CGameLogic_IsCoopGameGoingOn() & 0xff) {
+    if (CGameLogic::IsCoopGameGoingOn() & 0xff) {
         ObjectPool<CVehiclePoolSlot>* pool = gVehiclePool;
         int i = pool->size;
         if (i != 0) {
@@ -1857,7 +1857,7 @@ void CPed::SwitchTarget(CEntity* target, int wantNegative) {
         CVector* cameraPos = gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement;
         heading = GetATanOfXY(targetPos->x - cameraPos->x, targetPos->y - cameraPos->y);
     } else {
-        heading = GetATanOfXY(gCamera.field_974.up.x, gCamera.field_974.up.y);
+        heading = GetATanOfXY(gCamera.m_cameraMatrix.up.x, gCamera.m_cameraMatrix.up.y);
     }
 
     // The ped pool is traversed from the last slot down, as in the original.
@@ -1910,7 +1910,7 @@ void CPed::SwitchTarget(CEntity* target, int wantNegative) {
     }
 
     // Vehicles are candidates only in cooperative play.
-    if (CGameLogic_IsCoopGameGoingOn() & 0xff) {
+    if (CGameLogic::IsCoopGameGoingOn() & 0xff) {
         ObjectPool<CVehiclePoolSlot>* vehicles = gVehiclePool;
         for (int i = vehicles->size - 1; i >= 0; --i) {
             if (vehicles->flags[i].free)

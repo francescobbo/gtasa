@@ -63,7 +63,7 @@ public:
     char m_IsSpeechForScriptsDisabled; // +0x9a
     char m_IsFrontend;                 // +0x9b played directly as a 2D sound
     char m_IsForcedAudible;            // +0x9c copied to the slot's ForceAudible
-    CAESound* field_a0; // +0xa0 the speech sound (object pointer: calls; m_Sound in gta-reversed)
+    CAESound* m_pSound; // +0xa0 the speech sound (object pointer: calls; m_Sound in gta-reversed); name: Android CAEPedSpeechAudioEntity::m_pSound
     short m_SoundID;    // +0xa4 sound of the playing speech, -1 none
     short m_BankID;     // +0xa6 its sound bank
     short m_speechSlot; // +0xa8 index into the speech slots at 0xbf1258 (0x1c bytes each; name from behaviour)

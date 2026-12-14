@@ -304,7 +304,7 @@ void CNearbyFireScanner::Func_620380(CPed* ped) {
         CTask* g = ped->GetIntelligence()->m_TaskMgr.GetSimplestActiveTask();
         if (g && Func_6399d0(g) && fire && d2 < 16.0f && fabs(d.z) < 2.0f) {
             CVector* fpos = &fire->pos;
-            CEventPotentialWalkIntoFire ev(*fpos, fire->field_1c, move);
+            CEventPotentialWalkIntoFire ev(*fpos, fire->m_Strength, move);
             ped->GetIntelligence()->GetEventGroup()->Add(&ev, 0);
         }
     }

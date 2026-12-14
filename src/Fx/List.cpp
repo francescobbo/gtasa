@@ -69,8 +69,9 @@ CListLink* CList::RemoveHead() {
     return 0;
 }
 
+// name: Android List_c::RemoveAll
 // 0x4b03c0
-void CList::Func_4b03c0() {
+void CList::RemoveAll() {
     head = 0;
     tail = 0;
     count = 0;

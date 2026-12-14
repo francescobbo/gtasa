@@ -32,6 +32,6 @@ public:
 };
 typedef char CSetPiece_size_check[sizeof(CSetPiece) == 0x20 || sizeof(void*) != 4 ? 1 : -1];
 
-extern CSetPiece g_b0d068[210]; // 0xb0d068 (gta-reversed: CSetPieces::aSetPieces)
-extern int g_b0d05c;            // 0xb0d05c the number of entries used (gta-reversed: CSetPieces::NumSetPieces)
-extern char g_b0d058;           // 0xb0d058 cleared with the count (gta-reversed: CSetPieces::bDebug)
+extern CSetPiece gSetPieces[210]; // 0xb0d068 (gta-reversed: CSetPieces::aSetPieces)
+extern int gNumSetPieces;            // 0xb0d05c the number of entries used (gta-reversed: CSetPieces::NumSetPieces)
+extern char gSetPiecesDebug;           // 0xb0d058 cleared with the count (gta-reversed: CSetPieces::bDebug)

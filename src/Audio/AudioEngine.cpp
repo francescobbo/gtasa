@@ -212,15 +212,15 @@ void CAudioEngine::PlayPreloadedBeatTrack(char a) {
 void CAudioEngine::StopBeatTrack() { StopCutsceneTrack(1); }
 
 // 0x513350
-int* CAudioEngine::GetBeatInfo() {
-    AEAudioHardware.GetBeatInfo(&field_8);
-    return &field_8;
+tBeatInfo* CAudioEngine::GetBeatInfo() {
+    AEAudioHardware.GetBeatInfo(&m_BeatInfo);
+    return &m_BeatInfo;
 }
 
 // 0x513370
 char CAudioEngine::IsBeatInfoPresent() {
-    AEAudioHardware.GetBeatInfo(&field_8);
-    return field_a8 != 0;
+    AEAudioHardware.GetBeatInfo(&m_BeatInfo);
+    return m_BeatInfo.bBeatInfoPresent != 0;
 }
 
 // 0x513390
@@ -324,14 +324,14 @@ void CAudioEngine::ResumeAllSounds() { AEAudioHardware.ResumeAllSounds(); }
 
 // 0x513710
 CAEScriptAudioEntity::CAEScriptAudioEntity() {
-    *(&field_84) = 0.0f;
+    *(&m_fCraneVolume) = 0.0f;
     m_LastMiniGameLoopTriggerTimeMs = 0;
     m_CraneFrequencyScaling = 1.0f;
-    field_7e = 0;
+    m_nMeshGateTriggerCount = 0;
     m_Crane = (void*)(intptr_t)0;
-    field_7c = 0;
-    field_7d = 0; // the original: one word store over +0x7c / +0x7d
-    *(&field_8c) = 0.0f;
+    m_bMiniGameOneShotTriggered = 0;
+    m_bInACrane = 0; // the original: one word store over +0x7c / +0x7d
+    *(&m_fMissionSoundEnvelopePhase) = 0.0f;
 }
 
 // 0x5137d0 target: ??0CAEGlobalWeaponAudioEntity@@QAE@XZ
@@ -362,7 +362,7 @@ void CAudioEngine::Service() {
         m_globalWeaponAudio->Service();
     m_collisionAudio.Service();
     if (!gUserPause && !gCodePause) {
-        if (g_bd6f3d)
+        if (gCutsceneRunning)
             AEAudioHardware.SetStreamFaderScalingFactor(0.0f);
         else
             AEAudioHardware.SetStreamFaderScalingFactor(1.0f);

@@ -19,4 +19,4 @@ struct CFontRun {
     char pad_2f;
 };
 typedef char CFontRun_size_check[sizeof(CFontRun) == 0x30 || sizeof(void*) != 4 ? 1 : -1];
-extern CFontRun gRunState_cd2078; // 0xcd2078: run being drawn
+extern CFontRun gFontRenderState; // 0xcd2078: run being drawn

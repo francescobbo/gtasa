@@ -29,19 +29,18 @@ public:
     CColData* Copy(const CColData* o);   // 0x419e70 deep copy (arrays reallocated when the counts differ)
     void GetVertex(CVector* out, int i); // 0x41a380  (from CustomPipelines.cpp)
     void GetShadowVertex(CVector* out, int i); // 0x41a3d0 the same for the shadow mesh (+0x28)
-    char* Func_552e40(int i);            // 0x552e40 &record i (+0x10 + i * 0x20)
+    class CColLine* Func_552e40(int i);        // 0x552e40 &m_pLines[i]
     union {
         char field_0[6];
         struct {
             unsigned short m_nNumSpheres, m_nNumBoxes, m_nNumTriangles;
         }; // +0x0/+0x2/+0x4
     };
-    signed char field_6;   // +0x6 record count (0x552e30)
-    unsigned char field_7; // +0x7 flags (0x552e30)
+    signed char m_nNoOfLines;   // +0x6 record count (0x552e30); name: Android CCollisionData::m_nNoOfLines (union with m_nNoOfDisks)
+    unsigned char m_flags; // +0x7 flags (0x552e30); name: behaviour (the byte of Android CCollisionData's bits m_useDisksNotLines 1, m_useColModelSections 2, m_hasShadowTris 4)
     class CColSphere* m_pSpheres; // +0x8
     class CColBox* m_pBoxes;      // +0xc
     union {
-        char* field_10;           // +0x10 0x20-byte records (two points: +0, +0x10; 0x55ee80)
         class CColLine* m_pLines; // +0x10 gta-reversed (CCollisionData::m_pLines; the vehicles' suspension lines)
         class CColDisk* m_pDisks; // +0x10 0x24-byte disks (MonsterTruck.cpp 0x6fca90: four, 0x90 bytes)
     };

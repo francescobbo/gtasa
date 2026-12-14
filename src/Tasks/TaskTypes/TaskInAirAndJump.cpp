@@ -85,10 +85,10 @@ float g_948e1c = 1.4f;                                     // 0x948e1c
 void Func_6a4720(CAnimBlendAssociation* anim, void* data); // 0x6a4720
 float GetStatModifier(int which);                          // 0x570260
 // the CEventSoundQuiet (RTTI) built on the stack: ctor and dtor only
-extern CColModel gColModel_ca6c40; // 0xca6c40
-extern CColModel gColModel_ca6c70; // 0xca6c70
-extern CColModel gColModel_ca6ca0; // 0xca6ca0
-extern CColModel gColModel_ca6cd0; // 0xca6cd0
+extern CColModel gClimbColModel; // 0xca6c40
+extern CColModel gStandupColModel; // 0xca6c70
+extern CColModel gVaultColModel; // 0xca6ca0
+extern CColModel gFindEdgeColModel; // 0xca6cd0
 
 bool BloodOn(); // 0x54d750
 
@@ -250,7 +250,7 @@ void* GetAnimHierarchyFromSkinClump(void* clump);                               
 void AddPermanentShadow_746680(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
                                short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist,
                                unsigned life, float scale); // 0x746680 (Shadows.h)
-extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0 (the shadow texture at [8] = 0xcdb310)
+extern void* gShadowTextures[12]; // 0xcdb2f0 (the shadow texture at [8] = 0xcdb310)
 
 // 0x6a5290
 bool CTaskSimpleJump::MakeAbortable(CPed* ped, int priority, CEvent* ev) {
@@ -347,7 +347,7 @@ void CTaskSimpleJump::Launch(CPed* ped) { // name from gta-reversed
             float sx = (float)(A.x * 0.14000000059604645);
             float fy = (float)(B.y * 0.25999999046325684); // 0x8b6f58
             float fx = (float)(B.x * 0.25999999046325684);
-            AddPermanentShadow_746680(1, gShadowTextures_cdb2f0[8], &V, fx, fy, sx, sy, 0xff, 0xff, 0, 0, 4.0f, 3000, 1.0f);
+            AddPermanentShadow_746680(1, gShadowTextures[8], &V, fx, fy, sx, sy, 0xff, 0xff, 0, 0, 4.0f, 3000, 1.0f);
 
             V.x = 0.0f;
             V.y = 0.0f;
@@ -360,7 +360,7 @@ void CTaskSimpleJump::Launch(CPed* ped) { // name from gta-reversed
             V.x = cx + V.x;
             V.y = cy + V.y;
             V.z = cz + V.z;
-            AddPermanentShadow_746680(1, gShadowTextures_cdb2f0[8], &V, fx, fy, sx, sy, 0xff, 0xff, 0, 0, 4.0f, 3000, 1.0f);
+            AddPermanentShadow_746680(1, gShadowTextures[8], &V, fx, fy, sx, sy, 0xff, 0xff, 0, 0, 4.0f, 3000, 1.0f);
 
             if ((unsigned)p->m_nDeathTimeMS > 40u) {
                 p->m_nDeathTimeMS -= 40;
@@ -411,12 +411,13 @@ CTaskSimpleClimb::CTaskSimpleClimb(CEntity* handhold, float* pos, float heading,
 // 0x6a58e0
 int CTaskSimpleClimb::GetTaskType() { return 254; }
 
+// name: Android CTaskSimpleClimb::Shutdown (4 col models)
 // 0x6a5970
-void Func_6a5970() {
-    gColModel_ca6c40.RemoveCollisionVolumes();
-    gColModel_ca6c70.RemoveCollisionVolumes();
-    gColModel_ca6ca0.RemoveCollisionVolumes();
-    gColModel_ca6cd0.RemoveCollisionVolumes();
+void ShutdownClimb() {
+    gClimbColModel.RemoveCollisionVolumes();
+    gStandupColModel.RemoveCollisionVolumes();
+    gVaultColModel.RemoveCollisionVolumes();
+    gFindEdgeColModel.RemoveCollisionVolumes();
 }
 
 // 0x6a59a0
@@ -601,266 +602,266 @@ void CTaskSimpleClimb::GetCameraStickModifier(CPed* ped, float* pitch, float* he
 // 0x6a5ff0
 int Func_6a5ff0() {
     CVector c, mn, mx;
-    gColModel_ca6c40.AllocateData(0x16, 0, 0, 0, 0, 0);
-    CColSphere* sp = gColModel_ca6c40.m_pColData->m_pSpheres;
+    gClimbColModel.AllocateData(0x16, 0, 0, 0, 0, 0);
+    CColSphere* sp = gClimbColModel.m_pColData->m_pSpheres;
     c.x = 0;
     c.y = -0.06f;
     c.z = 1.2f;
-    sp[0].Set_41aa80(0.4f, c, 0, 0, 0xff);
+    sp[0].Set(0.4f, c, 0, 0, 0xff);
     c.x = 0;
     c.y = -0.06f;
     c.z = 1.7f;
-    sp[1].Set_41aa80(0.4f, c, 1, 1, 0xff);
+    sp[1].Set(0.4f, c, 1, 1, 0xff);
     c.x = 0;
     c.y = -0.06f;
     c.z = 2.2f;
-    sp[2].Set_41aa80(0.4f, c, 2, 2, 0xff);
+    sp[2].Set(0.4f, c, 2, 2, 0xff);
     c.x = 0;
     c.y = -0.06f;
     c.z = 2.5f;
-    sp[3].Set_41aa80(0.4f, c, 3, 3, 0xff);
+    sp[3].Set(0.4f, c, 3, 3, 0xff);
     c.x = 0;
     c.y = 0.5f;
     c.z = 2.9f;
-    sp[4].Set_41aa80(0.4f, c, 4, 4, 0xff);
+    sp[4].Set(0.4f, c, 4, 4, 0xff);
     c.x = 0;
     c.y = 0.5f;
     c.z = 2.4f;
-    sp[5].Set_41aa80(0.4f, c, 5, 5, 0xff);
+    sp[5].Set(0.4f, c, 5, 5, 0xff);
     c.x = 0;
     c.y = 0.5f;
     c.z = 1.9f;
-    sp[6].Set_41aa80(0.4f, c, 6, 6, 0xff);
+    sp[6].Set(0.4f, c, 6, 6, 0xff);
     c.x = 0;
     c.y = 0.5f;
     c.z = 1.4f;
-    sp[7].Set_41aa80(0.4f, c, 7, 7, 0xff);
+    sp[7].Set(0.4f, c, 7, 7, 0xff);
     c.x = 0;
     c.y = 0.5f;
     c.z = 0.9f;
-    sp[8].Set_41aa80(0.4f, c, 8, 8, 0xff);
+    sp[8].Set(0.4f, c, 8, 8, 0xff);
     c.x = 0;
     c.y = 0.5f;
     c.z = 0.4f;
-    sp[9].Set_41aa80(0.4f, c, 9, 9, 0xff);
+    sp[9].Set(0.4f, c, 9, 9, 0xff);
     c.x = 0;
     c.y = 1.0f;
     c.z = 2.9f;
-    sp[10].Set_41aa80(0.4f, c, 10, 10, 0xff);
+    sp[10].Set(0.4f, c, 10, 10, 0xff);
     c.x = 0;
     c.y = 1.0f;
     c.z = 2.4f;
-    sp[11].Set_41aa80(0.4f, c, 0xb, 0xb, 0xff);
+    sp[11].Set(0.4f, c, 0xb, 0xb, 0xff);
     c.x = 0;
     c.y = 1.0f;
     c.z = 1.9f;
-    sp[12].Set_41aa80(0.4f, c, 0xc, 0xc, 0xff);
+    sp[12].Set(0.4f, c, 0xc, 0xc, 0xff);
     c.x = 0;
     c.y = 1.0f;
     c.z = 1.4f;
-    sp[13].Set_41aa80(0.4f, c, 0xd, 0xd, 0xff);
+    sp[13].Set(0.4f, c, 0xd, 0xd, 0xff);
     c.x = 0;
     c.y = 1.0f;
     c.z = 0.9f;
-    sp[14].Set_41aa80(0.4f, c, 0xe, 0xe, 0xff);
+    sp[14].Set(0.4f, c, 0xe, 0xe, 0xff);
     c.x = 0;
     c.y = 1.0f;
     c.z = 0.4f;
-    sp[15].Set_41aa80(0.4f, c, 0xf, 0xf, 0xff);
+    sp[15].Set(0.4f, c, 0xf, 0xf, 0xff);
     c.x = 0;
     c.y = 1.5f;
     c.z = 2.9f;
-    sp[16].Set_41aa80(0.4f, c, 0x10, 0x10, 0xff);
+    sp[16].Set(0.4f, c, 0x10, 0x10, 0xff);
     c.x = 0;
     c.y = 1.5f;
     c.z = 2.4f;
-    sp[17].Set_41aa80(0.4f, c, 0x11, 0x11, 0xff);
+    sp[17].Set(0.4f, c, 0x11, 0x11, 0xff);
     c.x = 0;
     c.y = 1.5f;
     c.z = 1.9f;
-    sp[18].Set_41aa80(0.4f, c, 0x12, 0x12, 0xff);
+    sp[18].Set(0.4f, c, 0x12, 0x12, 0xff);
     c.x = 0;
     c.y = 1.5f;
     c.z = 1.4f;
-    sp[19].Set_41aa80(0.4f, c, 0x13, 0x13, 0xff);
+    sp[19].Set(0.4f, c, 0x13, 0x13, 0xff);
     c.x = 0;
     c.y = 1.5f;
     c.z = 0.9f;
-    sp[20].Set_41aa80(0.4f, c, 0x14, 0x14, 0xff);
+    sp[20].Set(0.4f, c, 0x14, 0x14, 0xff);
     c.x = 0;
     c.y = 1.5f;
     c.z = 0.4f;
-    sp[21].Set_41aa80(0.4f, c, 0x15, 0x15, 0xff);
+    sp[21].Set(0.4f, c, 0x15, 0x15, 0xff);
     c.x = 0;
     c.y = 0.75f;
     c.z = 1.65f;
-    gColModel_ca6c40.m_boundSphere.Set(2.02f, c);
+    gClimbColModel.m_boundSphere.Set(2.02f, c);
     mx.x = 0.4f;
     mx.y = 1.9f;
     mx.z = 3.3f;
     mn.x = -0.4f;
     mn.y = -0.46f;
     mn.z = 0;
-    gColModel_ca6c40.SetBox(&mn, &mx);
-    gColModel_ca6c40.m_colSlot = 0; // the slot byte (+0x28): a byte store
-    gColModel_ca6c70.AllocateData(7, 0, 0, 0, 0, 0);
-    sp = gColModel_ca6c70.m_pColData->m_pSpheres;
+    gClimbColModel.SetBox(&mn, &mx);
+    gClimbColModel.m_colSlot = 0; // the slot byte (+0x28): a byte store
+    gStandupColModel.AllocateData(7, 0, 0, 0, 0, 0);
+    sp = gStandupColModel.m_pColData->m_pSpheres;
     c.x = 0;
     c.y = 0.6f;
     c.z = 1.75f;
-    sp[0].Set_41aa80(0.35f, c, 0, 0, 0xff);
+    sp[0].Set(0.35f, c, 0, 0, 0xff);
     c.x = 0;
     c.y = 0.6f;
     c.z = 1.3f;
-    sp[1].Set_41aa80(0.35f, c, 1, 1, 0xff);
+    sp[1].Set(0.35f, c, 1, 1, 0xff);
     c.x = 0;
     c.y = 0.6f;
     c.z = 0.85f;
-    sp[2].Set_41aa80(0.35f, c, 2, 2, 0xff);
+    sp[2].Set(0.35f, c, 2, 2, 0xff);
     c.x = 0;
     c.y = 0.3f;
     c.z = 0.65f;
-    sp[3].Set_41aa80(0.35f, c, 3, 3, 0xff);
+    sp[3].Set(0.35f, c, 3, 3, 0xff);
     c.x = 0;
     c.y = 0;
     c.z = 0.5f;
-    sp[4].Set_41aa80(0.35f, c, 4, 4, 0xff);
+    sp[4].Set(0.35f, c, 4, 4, 0xff);
     c.x = 0;
     c.y = 0;
     c.z = 0.1f;
-    sp[5].Set_41aa80(0.35f, c, 5, 5, 0xff);
+    sp[5].Set(0.35f, c, 5, 5, 0xff);
     c.x = 0;
     c.y = 0;
     c.z = -0.3f;
-    sp[6].Set_41aa80(0.35f, c, 6, 6, 0xff);
+    sp[6].Set(0.35f, c, 6, 6, 0xff);
     c.x = 0;
     c.y = 0.3f;
     c.z = 0.7f;
-    gColModel_ca6c70.m_boundSphere.Set(1.5f, c);
+    gStandupColModel.m_boundSphere.Set(1.5f, c);
     mx.x = 0.35f;
     mx.y = 0.95f;
     mx.z = 2.1f;
     mn.x = -0.35f;
     mn.y = -0.35f;
     mn.z = -0.65f;
-    gColModel_ca6c70.SetBox(&mn, &mx);
-    gColModel_ca6c70.m_colSlot = 0; // the slot byte (+0x28): a byte store
-    gColModel_ca6ca0.AllocateData(6, 0, 0, 0, 0, 0);
-    sp = gColModel_ca6ca0.m_pColData->m_pSpheres;
+    gStandupColModel.SetBox(&mn, &mx);
+    gStandupColModel.m_colSlot = 0; // the slot byte (+0x28): a byte store
+    gVaultColModel.AllocateData(6, 0, 0, 0, 0, 0);
+    sp = gVaultColModel.m_pColData->m_pSpheres;
     c.x = 0;
     c.y = 1.1f;
     c.z = -0.2f;
-    sp[0].Set_41aa80(0.3f, c, 0, 0, 0xff);
+    sp[0].Set(0.3f, c, 0, 0, 0xff);
     c.x = 0;
     c.y = 1.1f;
     c.z = 0.2f;
-    sp[1].Set_41aa80(0.3f, c, 1, 1, 0xff);
+    sp[1].Set(0.3f, c, 1, 1, 0xff);
     c.x = 0;
     c.y = 1.1f;
     c.z = 0.6f;
-    sp[2].Set_41aa80(0.3f, c, 2, 2, 0xff);
+    sp[2].Set(0.3f, c, 2, 2, 0xff);
     c.x = 0;
     c.y = 0.7f;
     c.z = 0.6f;
-    sp[3].Set_41aa80(0.3f, c, 3, 3, 0xff);
+    sp[3].Set(0.3f, c, 3, 3, 0xff);
     c.x = 0;
     c.y = 0.35f;
     c.z = 0.6f;
-    sp[4].Set_41aa80(0.3f, c, 4, 4, 0xff);
+    sp[4].Set(0.3f, c, 4, 4, 0xff);
     c.x = 0;
     c.y = 0;
     c.z = 0.6f;
-    sp[5].Set_41aa80(0.3f, c, 5, 5, 0xff);
+    sp[5].Set(0.3f, c, 5, 5, 0xff);
     c.x = 0;
     c.y = 0.5f;
     c.z = 0.1f;
-    gColModel_ca6ca0.m_boundSphere.Set(1.15f, c);
+    gVaultColModel.m_boundSphere.Set(1.15f, c);
     mx.x = 0.35f;
     mx.y = 1.3f;
     mx.z = 0.85f;
     mn.x = -0.35f;
     mn.y = -0.35f;
     mn.z = -0.6f;
-    gColModel_ca6ca0.SetBox(&mn, &mx);
-    gColModel_ca6ca0.m_colSlot = 0; // the slot byte (+0x28): a byte store
-    gColModel_ca6cd0.AllocateData(0x10, 0, 0, 0, 0, 0);
-    sp = gColModel_ca6cd0.m_pColData->m_pSpheres;
+    gVaultColModel.SetBox(&mn, &mx);
+    gVaultColModel.m_colSlot = 0; // the slot byte (+0x28): a byte store
+    gFindEdgeColModel.AllocateData(0x10, 0, 0, 0, 0, 0);
+    sp = gFindEdgeColModel.m_pColData->m_pSpheres;
     c.x = 0;
     c.y = -0.5f;
     c.z = 0.5f;
-    sp[0].Set_41aa80(0.3f, c, 0, 0, 0xff);
+    sp[0].Set(0.3f, c, 0, 0, 0xff);
     c.x = 0;
     c.y = -0.5f;
     c.z = 0.3f;
-    sp[1].Set_41aa80(0.3f, c, 1, 1, 0xff);
+    sp[1].Set(0.3f, c, 1, 1, 0xff);
     c.x = 0;
     c.y = -0.5f;
     c.z = 0.1f;
-    sp[2].Set_41aa80(0.3f, c, 2, 2, 0xff);
+    sp[2].Set(0.3f, c, 2, 2, 0xff);
     c.x = 0;
     c.y = -0.5f;
     c.z = -0.1f;
-    sp[3].Set_41aa80(0.3f, c, 3, 3, 0xff);
+    sp[3].Set(0.3f, c, 3, 3, 0xff);
     c.x = 0;
     c.y = -0.3f;
     c.z = 0.5f;
-    sp[4].Set_41aa80(0.3f, c, 4, 4, 0xff);
+    sp[4].Set(0.3f, c, 4, 4, 0xff);
     c.x = 0;
     c.y = -0.3f;
     c.z = 0.3f;
-    sp[5].Set_41aa80(0.3f, c, 5, 5, 0xff);
+    sp[5].Set(0.3f, c, 5, 5, 0xff);
     c.x = 0;
     c.y = -0.3f;
     c.z = 0.1f;
-    sp[6].Set_41aa80(0.3f, c, 6, 6, 0xff);
+    sp[6].Set(0.3f, c, 6, 6, 0xff);
     c.x = 0;
     c.y = -0.3f;
     c.z = -0.1f;
-    sp[7].Set_41aa80(0.3f, c, 7, 7, 0xff);
+    sp[7].Set(0.3f, c, 7, 7, 0xff);
     c.x = 0;
     c.y = -0.1f;
     c.z = 0.5f;
-    sp[8].Set_41aa80(0.3f, c, 8, 8, 0xff);
+    sp[8].Set(0.3f, c, 8, 8, 0xff);
     c.x = 0;
     c.y = -0.1f;
     c.z = 0.3f;
-    sp[9].Set_41aa80(0.3f, c, 9, 9, 0xff);
+    sp[9].Set(0.3f, c, 9, 9, 0xff);
     c.x = 0;
     c.y = -0.1f;
     c.z = 0.1f;
-    sp[10].Set_41aa80(0.3f, c, 10, 10, 0xff);
+    sp[10].Set(0.3f, c, 10, 10, 0xff);
     c.x = 0;
     c.y = -0.1f;
     c.z = -0.1f;
-    sp[11].Set_41aa80(0.3f, c, 0xb, 0xb, 0xff);
+    sp[11].Set(0.3f, c, 0xb, 0xb, 0xff);
     c.x = 0;
     c.y = 0.1f;
     c.z = 0.5f;
-    sp[12].Set_41aa80(0.3f, c, 0xc, 0xc, 0xff);
+    sp[12].Set(0.3f, c, 0xc, 0xc, 0xff);
     c.x = 0;
     c.y = 0.1f;
     c.z = 0.3f;
-    sp[13].Set_41aa80(0.3f, c, 0xd, 0xd, 0xff);
+    sp[13].Set(0.3f, c, 0xd, 0xd, 0xff);
     c.x = 0;
     c.y = 0.1f;
     c.z = 0.1f;
-    sp[14].Set_41aa80(0.3f, c, 0xe, 0xe, 0xff);
+    sp[14].Set(0.3f, c, 0xe, 0xe, 0xff);
     c.x = 0;
     c.y = 0.1f;
     c.z = -0.1f;
-    sp[15].Set_41aa80(0.3f, c, 0xf, 0xf, 0xff);
+    sp[15].Set(0.3f, c, 0xf, 0xf, 0xff);
     c.x = 0;
     c.y = -0.2f;
     c.z = 0.2f;
-    gColModel_ca6cd0.m_boundSphere.Set(0.9f, c);
+    gFindEdgeColModel.m_boundSphere.Set(0.9f, c);
     mx.x = 0.3f;
     mx.y = 0.4f;
     mx.z = 0.8f;
     mn.x = -0.3f;
     mn.y = -0.8f;
     mn.z = -0.4f;
-    gColModel_ca6cd0.SetBox(&mn, &mx);
-    gColModel_ca6cd0.m_colSlot = 0; // the slot byte (+0x28): a byte store
+    gFindEdgeColModel.SetBox(&mn, &mx);
+    gFindEdgeColModel.m_colSlot = 0; // the slot byte (+0x28): a byte store
     return 1;
 }
 
@@ -1161,13 +1162,13 @@ CTask* CTaskComplexStuckInAir::ControlSubTask(CPed* p) {
             }
             if (ped->m_playerData) {
                 CPad* pad = ped->GetPad();
-                float x = (float)pad->Func_550650();
-                float y = (float)pad->Func_550700();
+                float x = (float)pad->GetPedWalkLeftRight();
+                float y = (float)pad->GetPedWalkUpDown();
                 if (fabsf(x) > 0.0f || fabsf(y) > 0.0f) {
-                    float a = GetRadianAngleBetweenPoints_54cae0(0.0f, 0.0f, -x, y) - gCamera.field_150;
+                    float a = GetRadianAngleBetweenPoints_54cae0(0.0f, 0.0f, -x, y) - gCamera.Orientation;
                     ped->m_fAimingRotation = LimitAngle(a);
                 }
-                if (pad->Func_5511a0()) {
+                if (pad->JumpJustDown()) {
                     ped->m_nPedFlags |= 1;
                     ped->m_intelligence->m_pedStuckChecker.count = 0; // the original stores one dword over count and state
                     ped->m_intelligence->m_pedStuckChecker.state = 0;
@@ -1241,7 +1242,7 @@ CTask* CTaskSimpleJetPack::Clone() { return new CTaskSimpleJetPack((int*)&m_Targ
 CTask* CTaskComplexStuckInAir::Clone() { return new CTaskComplexStuckInAir(); }
 
 CEntity* GetTouchingVehicle(CPed* ped);                     // 0x624b60 a vehicle touching the ped, or 0
-CColPoint g_ca66c0_6a8[32];                                 // 0xca66c0 col points: 32 x 0x2c (peek: next referenced 0xca6c40 = gColModel_ca6c40)
+CColPoint g_ca66c0_6a8[32];                                 // 0xca66c0 col points: 32 x 0x2c (peek: next referenced 0xca6c40 = gClimbColModel)
 extern float gTimeStep;                                     // 0xc0fd50 time step
 void Func_6a3770(CAnimBlendAssociation* assoc, void* data); // 0x6a3770 (Tasks/TaskTypes/TaskGetUp.cpp)
 void Func_6a3de0(CAnimBlendAssociation* a0, void* d);       // 0x6a3de0 CTaskSimpleFall's anim finish callback
@@ -1274,7 +1275,7 @@ bool CTaskSimpleGetUp::StartGetUpAnim(CPed* p) {
             if (!(dmg > 0.0f))
                 return false;
         } else {
-            if (!(*(short*)&CPad::GetPad(0)->field_10e))
+            if (!(*(short*)&CPad::GetPad(0)->DisablePlayerControls))
                 return false;
             dmg = 1000.0f;
         }
@@ -1428,7 +1429,7 @@ CTask* CTaskComplexInAirAndLand::CreateNextSubTask(CPed* p) {
                 CAnimBlendAssociation* anim = ((CTaskSimpleInAir*)m_pSubTask)->m_pAnim;
                 if (anim && anim->animId == 9)
                     t = new CTaskSimpleLand(10);
-                else if (1.5f < ped->m_playerData->m_fMoveBlendRatio && pad && (0.0f != (float)pad->Func_550650() || 0.0f != (float)pad->Func_550700()))
+                else if (1.5f < ped->m_playerData->m_fMoveBlendRatio && pad && (0.0f != (float)pad->GetPedWalkLeftRight() || 0.0f != (float)pad->GetPedWalkUpDown()))
                     t = new CTaskSimpleLand(0x77);
                 else
                     t = new CTaskSimpleLand(0x7a);
@@ -1576,7 +1577,7 @@ float __CIpow();                                                                
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
 float LimitAngle(float a);                                                        // 0x54ca40
 char GetLookBehindForCar();                                                       // 0x550850 (gta-reversed, by behaviour)
-char Func_551180();                                                               // 0x551180
+char GetJump();                                                               // 0x551180
 char GetSprint();                                                                 // 0x5511d0 (gta-reversed, by behaviour)
 char GetLookLeft();                                                               // 0x5507b0 (gta-reversed, by behaviour)
 char GetLookRight();                                                              // 0x5507f0 (gta-reversed, by behaviour)
@@ -1607,7 +1608,7 @@ float g_948e48 = 0.01f;       // 0x948e48 (0x3c23d70a)
 float g_948e4c = 0.98f;       // 0x948e4c
 
 // Scans one sector list (list->first = {entity, next} nodes) for an entity the ped's probe model touches
-// (the probe is gColModel_ca6c40, or ca6c70 for wantC, ca6ca0 for wantA). wantC / wantA: return the first
+// (the probe is gClimbColModel, or ca6c70 for wantC, ca6ca0 for wantA). wantC / wantA: return the first
 // entity touched. Otherwise the contact is turned into outPos / *outHeading / *outKind (found = the entity)
 // and 1 is returned when the contact is a blocking one (the ped's own piece 0..3, 4, 0xa, see below).
 extern CSurfaceInfos gSurfaceInfos; // 0xc0c750
@@ -1841,9 +1842,9 @@ CEntity* Func_6a9c80(CPtrList* list, CPed* ped, CVector* outPos, float* outHeadi
     int skill = 0;
     if (ped->m_playerData != 0 && ped->m_intelligence->GetTaskSwim() == 0)
         skill = (int)GetStatModifier(0);
-    CColModel* base = &gColModel_ca6c40;
-    if (wantC) base = &gColModel_ca6c70;
-    else if (wantA) base = &gColModel_ca6ca0;
+    CColModel* base = &gClimbColModel;
+    if (wantC) base = &gStandupColModel;
+    else if (wantA) base = &gVaultColModel;
     CVector t;
     CVector centre = *MultiplyMatrixWithVector(&t, ped->m_matrix, &base->m_boundSphere.m_center);
     float radius = base->m_boundSphere.m_radius;
@@ -1955,7 +1956,7 @@ CEntity* Func_6a9c80(CPtrList* list, CPed* ped, CVector* outPos, float* outHeadi
                         // the same contact once more with the probe moved to the contact point (ca6cd0)
                         mat = *ped->m_matrix;
                         mat.SetTranslationFromVector(&cp->point);
-                        if (ProcessColModels_417140(&mat, &gColModel_ca6cd0, e->GetMatrix(), e->GetColModel(), g_c2e008, 0, 0, false) > 0) {
+                        if (ProcessColModels_417140(&mat, &gFindEdgeColModel, e->GetMatrix(), e->GetColModel(), g_c2e008, 0, 0, false) > 0) {
                             n = cp->normal;
                             if (n.x > 0.05f || n.x < -0.05f || n.y > 0.05f || n.y < -0.05f) {
                                 CVector* pp = ped->GetPosition();
@@ -2068,8 +2069,8 @@ void CTaskSimpleJetPack::Func_6aa5a0(CPed* ped) {
         DropJetPack(ped);
         return;
     }
-    float fVar1 = (float)pad->Func_550650();
-    float local18 = (float)pad->Func_550700();
+    float fVar1 = (float)pad->GetPedWalkLeftRight();
+    float local18 = (float)pad->GetPedWalkUpDown();
     float speed = sqrtf(fVar1 * fVar1 + local18 * local18);
     float fVar8 = speed / 60.0;
     if (g_bfc063 != 0 && (ped->m_nPedFlags & 1) == 0) {
@@ -2122,7 +2123,7 @@ void CTaskSimpleJetPack::Func_6aa5a0(CPed* ped) {
             ped->m_playerData->m_fMoveBlendRatio = 0.0f;
         } else {
             float a = GetRadianAngleBetweenPoints_54cae0(0, 0, -fVar1, local18);
-            ped->m_fAimingRotation = LimitAngle(a - gCamera.field_150);
+            ped->m_fAimingRotation = LimitAngle(a - gCamera.Orientation);
             this->field_14 = g_948e30 * -0.75 * fVar8 * 0.46875;
         }
     }
@@ -2183,7 +2184,7 @@ void CTaskSimpleJetPack::Func_6aa5a0(CPed* ped) {
         strafe_decay = false;
     } else {
         this->m_ThrustStop = 0;
-        if (pad->Func_551180())
+        if (pad->GetJump())
             this->m_ThrustFwd = -1;
         else
             this->m_ThrustFwd = pad->GetSprint() != 0;
@@ -2445,7 +2446,7 @@ bool CTaskSimpleFall::ProcessPed(CPed* p) {
         if ((unsigned)m_nCurrentDownTime > (dt = (unsigned)(gTimeStep / 50.0 * 1000.0))) {
             m_nCurrentDownTime -= dt;
             if ((unsigned)m_nCurrentDownTime > (unsigned)g_948ddc && ped->IsPlayer() && !(ped->m_nThirdPedFlags & 0x40) && ped->m_pedState != 0x3f &&
-                ped->GetPad() && ped->GetPad()->field_10e == 0)
+                ped->GetPad() && ped->GetPad()->DisablePlayerControls == 0)
                 m_nCurrentDownTime = g_948ddc - Func_41cbe0();
             return false;
         }
@@ -2523,12 +2524,12 @@ static __forceinline void SetPosn_6abe(CPed* p, float x, float y, float z) { // 
 
 // 0x6abe20
 // Finds the entity the ped could stand on / bump into around (pos + the ped's forward * 10): scans the world
-// sectors under the probe sphere (gColModel_ca6c40: one 0x6a9c80 call on the sector list, two on the repeat
+// sectors under the probe sphere (gClimbColModel: one 0x6a9c80 call on the sector list, two on the repeat
 // sector's lists). a8 (optional) is the position the ped is moved to for the scan. For a vehicle, ped or
 // object (types 2..4) the result point is moved into that entity's frame and *f turned by its heading.
 CEntity* Func_6abe20(CPed* ped, CVector* pos, float* f, unsigned char* b, int a5, bool a6, bool a7,
                      CVector* a8) {
-    if (gColModel_ca6c40.m_pColData == 0) Func_6a5ff0(); // the init flag (+0x2c) is the col data that Func_6a5ff0 allocates
+    if (gClimbColModel.m_pColData == 0) Func_6a5ff0(); // the init flag (+0x2c) is the col data that Func_6a5ff0 allocates
     CPed* pd = ped;
     CVector saved = pd->m_matrix ? pd->m_matrix->pos : *pd->m_placement.GetPos();
     if (a8) SetPosn_6abe(pd, a8->x, a8->y, a8->z);
@@ -2542,11 +2543,11 @@ CEntity* Func_6abe20(CPed* ped, CVector* pos, float* f, unsigned char* b, int a5
     pos->z += oz;
     CEntity* best = 0;
     CVector c;
-    MultiplyMatrixWithVector(&c, pd->m_matrix, &gColModel_ca6c40.m_boundSphere.m_center);
-    int x0 = SectorOf_6abe(c.x - gColModel_ca6c40.m_boundSphere.m_radius);
-    int y0 = SectorOf_6abe(c.y - gColModel_ca6c40.m_boundSphere.m_radius);
-    int x1 = SectorOf_6abe(gColModel_ca6c40.m_boundSphere.m_radius + c.x);
-    int y1 = SectorOf_6abe(gColModel_ca6c40.m_boundSphere.m_radius + c.y);
+    MultiplyMatrixWithVector(&c, pd->m_matrix, &gClimbColModel.m_boundSphere.m_center);
+    int x0 = SectorOf_6abe(c.x - gClimbColModel.m_boundSphere.m_radius);
+    int y0 = SectorOf_6abe(c.y - gClimbColModel.m_boundSphere.m_radius);
+    int x1 = SectorOf_6abe(gClimbColModel.m_boundSphere.m_radius + c.x);
+    int y1 = SectorOf_6abe(gClimbColModel.m_boundSphere.m_radius + c.y);
     if (gScanCode < 0xffff) {
         gScanCode++;
     } else {
@@ -2671,24 +2672,24 @@ float g_ca66b8 = g_948e74 * 10.0; // 0xca66b8
 
 // global collision models (static initializers)
 
-// 0x89c1b0 target: ??__EgColModel_ca6c40@@YAXXZ
+// 0x89c1b0 target: ??__EgClimbColModel@@YAXXZ
 
-// 0x89c1d0 target: ??__EgColModel_ca6c70@@YAXXZ
+// 0x89c1d0 target: ??__EgStandupColModel@@YAXXZ
 
-// 0x89c1f0 target: ??__EgColModel_ca6ca0@@YAXXZ
+// 0x89c1f0 target: ??__EgVaultColModel@@YAXXZ
 
-// 0x89c210 target: ??__EgColModel_ca6cd0@@YAXXZ
+// 0x89c210 target: ??__EgFindEdgeColModel@@YAXXZ
 
-// 0x89ddc0 target: ??__FgColModel_ca6c40@@YAXXZ
-CColModel gColModel_ca6c40; // 0xca6c40
+// 0x89ddc0 target: ??__FgClimbColModel@@YAXXZ
+CColModel gClimbColModel; // 0xca6c40 name: Android CTaskSimpleClimb::ms_ClimbColModel (22 spheres, radius 2.02)
 
-// 0x89ddd0 target: ??__FgColModel_ca6c70@@YAXXZ
-CColModel gColModel_ca6c70; // 0xca6c70
+// 0x89ddd0 target: ??__FgStandupColModel@@YAXXZ
+CColModel gStandupColModel; // 0xca6c70 name: Android CTaskSimpleClimb::ms_StandupColModel
 
-// 0x89dde0 target: ??__FgColModel_ca6ca0@@YAXXZ
-CColModel gColModel_ca6ca0; // 0xca6ca0
+// 0x89dde0 target: ??__FgVaultColModel@@YAXXZ
+CColModel gVaultColModel; // 0xca6ca0 name: Android CTaskSimpleClimb::ms_VaultColModel
 
-// 0x89ddf0 target: ??__FgColModel_ca6cd0@@YAXXZ
-CColModel gColModel_ca6cd0; // 0xca6cd0
+// 0x89ddf0 target: ??__FgFindEdgeColModel@@YAXXZ
+CColModel gFindEdgeColModel; // 0xca6cd0 name: Android CTaskSimpleClimb::ms_FindEdgeColModel
 
 // 0x89de00 target: ??__Fmat@?1??Func_6a9c80@@YAPAVCEntity@@PAVCPtrList@@PAVCPed@@PAUCVector@@PAMPAEDDD@Z@YAXXZ

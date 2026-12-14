@@ -103,13 +103,13 @@
 void ProcessScripts();                                               // 0x46ef30
 void Sprite2dInitPerFrame();   // 0x756aa0
 void ProcessScripts();                          // 0x46ef30
-extern char g_bd6f3d;                           // 0xbd6f3d
+extern char gCutsceneRunning;                           // 0xbd6f3d
 extern float gTimeStep;                      // 0xc0fd50
 class CEntity;
 class CPed;
-extern float g_ccef24;                                   // 0xccef24
+extern float gLODDistance;                                   // 0xccef24
 float Func_734240();                                   // 0x734240
-extern float g_ccef30;                                 // 0xccef30
+extern float gAspectRatio;                                 // 0xccef30
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
 void Sprite2dInitPerFrame();                                           // 0x756aa0
 void Func_541b70();                                                    // 0x541b70
@@ -126,17 +126,17 @@ void FontRender();                                     // 0x737b80
 void Func_541b70();                                    // 0x541b70
 void Func_761290();                                    // 0x761290
 void ShowFrame(RwCamera* cam);                           // 0x637290: show raster
-extern float g_ccef30;                                 // 0xccef30: aspect ratio
+extern float gAspectRatio;                                 // 0xccef30: aspect ratio
 extern int gScreenH;                                             // 0xca3db4
 extern CAudioEngine AudioEngine;                          // 0x93c998
 extern int gScreenH;                         // 0xca3db4
 void FontRender();                        // 0x737b80
-extern char g_bd6f3d;               // 0xbd6f3d
+extern char gCutsceneRunning;               // 0xbd6f3d
 extern float gTimeStep; // 0xc0fd50
-extern char g_bd6f3d;            // 0xbd6f3d
+extern char gCutsceneRunning;            // 0xbd6f3d
 extern int gScreenH;             // 0xca3db4
-extern float g_ccef24;           // 0xccef24
-extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0
+extern float gLODDistance;           // 0xccef24
+extern void* gShadowTextures[12]; // 0xcdb2f0
 
 // ---- one record's frame (0x54a290). Record (0x28): field_0 +0 (1 active, 2 script, 8, 0x10), position
 // +4, entity on fire +0x10 (a reference), creator +0x14, end time +0x18, strength +0x1c (grows
@@ -154,12 +154,12 @@ static __forceinline void SetOnFireFromPlayerNear_54a2(CFire* f) { // the origin
 // timed; goes out when its time is up and it is out of sight (script fires keep burning)
 // 0x54a290
 void CFire::ProcessFire() {
-    float old = field_1c;
-    float nw = gTimeStep * 0.0020000000949949026 + field_1c > 3.0 ? 3.0 : gTimeStep * 0.0020000000949949026 + field_1c;
-    field_1c = nw;
+    float old = m_Strength;
+    float nw = gTimeStep * 0.0020000000949949026 + m_Strength > 3.0 ? 3.0 : gTimeStep * 0.0020000000949949026 + m_Strength;
+    m_Strength = nw;
     if ((int)old != (int)nw)
-        field_1c = old;
-    CPed* e = (CPed*)field_10;
+        m_Strength = old;
+    CPed* e = (CPed*)m_pEntityOnFire;
     if (e) {
         pos = *EntityPos_54a2(e);
         unsigned char type = (char)e->m_typeStatus & 7;
@@ -182,11 +182,11 @@ void CFire::ProcessFire() {
                 Func_549220();
                 return;
             }
-            if (!(field_0 & 2)) {
+            if (!(m_flags & 2)) {
                 CVector z = CVector(0.0f, 0.0f, 0.0f);
                 ((CVehicle*)e)->InflictDamage(m_EntityStartedFire, 0x25, (float)(gTimeStep * 1.2000000476837158), z);
             }
-            CVehicle* v = (CVehicle*)field_10;
+            CVehicle* v = (CVehicle*)m_pEntityOnFire;
             if (!v->m_nVehicleType) {
                 CVector* eng = ((CVehicleModelInfo*)gModelInfos[v->m_modelIndex])->m_pVehicleStruct->m_avDummyPos;
                 CVector o = *eng;
@@ -195,14 +195,14 @@ void CFire::ProcessFire() {
                 pos = *MultiplyMatrixWithVector(&out, ((CPlaceable*)v)->GetMatrix(), &o);
             }
         }
-        if (field_24) {
-            CPhysical* v = (CPhysical*)field_10;
+        if (m_fxSysPtr) {
+            CPhysical* v = (CPhysical*)m_pEntityOnFire;
             float t = gTimeStep + gTimeStep;
             CVector p = CVector(pos.x + t * v->m_vecMoveSpeed.x, pos.y + v->m_vecMoveSpeed.y * t, pos.z + t * v->m_vecMoveSpeed.z);
-            field_24->Func_4b1ca0(&p);
+            m_fxSysPtr->Func_4b1ca0(&p);
         }
     }
-    if ((!field_10 || ((char)field_10->m_typeStatus & 7) != 2) && !FindPlayerVehicle(-1, false) && !FindPlayerPed(-1)->m_pFire && !(FindPlayerPed(-1)->m_physicalFlags & 0x80000) && !FindPlayerPed(-1)->m_attachedTo) {
+    if ((!m_pEntityOnFire || ((char)m_pEntityOnFire->m_typeStatus & 7) != 2) && !FindPlayerVehicle(-1, false) && !FindPlayerPed(-1)->m_pFire && !(FindPlayerPed(-1)->m_physicalFlags & 0x80000) && !FindPlayerPed(-1)->m_attachedTo) {
         CVector* pp = EntityPos_54a2(FindPlayerPed(-1));
         float dx = pp->x - pos.x, dy = pp->y - pos.y, dz = pp->z - pos.z;
         if (dz * dz + dx * dx + dy * dy < 1.2f)
@@ -244,10 +244,10 @@ void CFire::ProcessFire() {
                 ((CObject*)o)->ObjectFireDamage((float)(gTimeStep * 8.0), m_EntityStartedFire);
         }
     }
-    if ((signed char)field_20 > 0 && !(rand() & 0x7f)) {
+    if ((signed char)m_nNumGenerationsAllowed > 0 && !(rand() & 0x7f)) {
         int n = 0;
         for (int i = 0; i < 60; i++)
-            if (gFireManager.records[i].field_0 & 1)
+            if (gFireManager.records[i].m_flags & 1)
                 n++;
         if (n < 25) {
             float r1 = (float)(rand() / 32767.0);
@@ -256,13 +256,13 @@ void CFire::ProcessFire() {
             d.Normalise();
             float dist = (float)((float)(rand() / 32767.0) + 2.0);
             CVector p = CVector(pos.x + d.x * dist, pos.y + d.y * dist, (float)(pos.z + dist * d.z + 2.0));
-            StartFireAt(p, (unsigned char)(field_20 - 1), 0, field_0 >> 1 & 1, 10.0f);
+            StartFireAt(p, (unsigned char)(m_nNumGenerationsAllowed - 1), 0, m_flags >> 1 & 1, 10.0f);
         }
     }
-    if (field_1c <= 2.0f && field_20 && !(rand() & 0xf)) {
+    if (m_Strength <= 2.0f && m_nNumGenerationsAllowed && !(rand() & 0xf)) {
         float u = (float)((unsigned short)rand() * 3.0517578125e-05);
         CFire* o = &gFireManager.records[(int)(u * 60.0)];
-        if (o != this && (o->field_0 & 1) && !(o->field_0 & 2) && o->field_1c <= 1.0f) {
+        if (o != this && (o->m_flags & 1) && !(o->m_flags & 2) && o->m_Strength <= 1.0f) {
             CVector d = CVector(pos.x - o->pos.x, pos.y - o->pos.y, pos.z - o->pos.z);
             if (d.Magnitude() < 3.5) {
                 CVector a = CVector((float)(o->pos.x * 0.30000001192092896), (float)(o->pos.y * 0.30000001192092896), (float)(0.30000001192092896 * o->pos.z));
@@ -270,37 +270,37 @@ void CFire::ProcessFire() {
                 pos.x = c.x + a.x;
                 pos.y = c.y + a.y;
                 pos.z = c.z + a.z;
-                field_1c = (float)(field_1c + 1.0);
+                m_Strength = (float)(m_Strength + 1.0);
                 unsigned t = gTimeMs + 7000;
-                if ((unsigned)field_18 > t)
-                    t = field_18;
-                field_18 = t;
+                if ((unsigned)m_nTimeToBurn > t)
+                    t = m_nTimeToBurn;
+                m_nTimeToBurn = t;
                 this->Draft_5491a0(&pos, 0);
-                signed char g = (signed char)field_20;
-                if (g >= (signed char)o->field_20)
-                    g = (signed char)o->field_20;
-                field_20 = g;
+                signed char g = (signed char)m_nNumGenerationsAllowed;
+                if (g >= (signed char)o->m_nNumGenerationsAllowed)
+                    g = (signed char)o->m_nNumGenerationsAllowed;
+                m_nNumGenerationsAllowed = g;
                 o->Func_549220();
             }
         }
     }
-    if (field_24) {
-        float frac = field_1c - (int)field_1c;
-        float t = (float)((double)(field_18 - gTimeMs) / 3500.0);
-        field_24->SetConstTime(1, t <= frac ? t : frac);
+    if (m_fxSysPtr) {
+        float frac = m_Strength - (int)m_Strength;
+        float t = (float)((double)(m_nTimeToBurn - gTimeMs) / 3500.0);
+        m_fxSysPtr->SetConstTime(1, t <= frac ? t : frac);
     }
     bool light;
-    if (gTimeMs < (unsigned)field_18) {
+    if (gTimeMs < (unsigned)m_nTimeToBurn) {
         float* c = gCamera.m_matrix ? &gCamera.m_matrix->pos.x : (&gCamera.m_placement.x);
         float dx = c[0] - pos.x, dy = c[1] - pos.y;
         float dist = sqrtf(dx * dx + dy * dy);
-        light = (float)field_21 > dist || (field_0 & 2);
+        light = (float)m_RemovalDist > dist || (m_flags & 2);
     } else
-        light = (field_0 & 2) != 0;
+        light = (m_flags & 2) != 0;
     if (!light) {
-        if (1.0f < field_1c) {
-            field_1c = (float)(field_1c - 1.0);
-            field_18 = gTimeMs + 7000;
+        if (1.0f < m_Strength) {
+            m_Strength = (float)(m_Strength - 1.0);
+            m_nTimeToBurn = gTimeMs + 7000;
             this->Draft_5491a0(&pos, 0);
             return;
         }
@@ -342,7 +342,7 @@ __declspec(noinline) void CFireMgr::Func_54ac90() {
     if (gReplayMode == 1)
         return;
     for (int i = 0; i < 60; i++)
-        if (records[i].field_0 & 1)
+        if (records[i].m_flags & 1)
             records[i].ProcessFire();
     if (IsPlayerInSpecialArea() && gTimeMs / 500 != gPrevTimeInMs / 500) {
         bool found;
@@ -395,7 +395,7 @@ __declspec(noinline) void CFireMgr::Func_54ac90() {
     {
         int k = 60;
         do {
-            if (r->field_0 & 1)
+            if (r->m_flags & 1)
                 remaining++;
             r++;
         } while (--k);
@@ -406,43 +406,43 @@ __declspec(noinline) void CFireMgr::Func_54ac90() {
         float best = -1.0f;
         int bi = -1;
         for (int i = 0; i < 60; i += 6) {
-            if (!used[i] && (records[i].field_0 & 1) && records[i].field_1c > best) {
-                best = records[i].field_1c;
+            if (!used[i] && (records[i].m_flags & 1) && records[i].m_Strength > best) {
+                best = records[i].m_Strength;
                 bi = i;
             }
-            if (!used[i + 1] && (records[i + 1].field_0 & 1) && records[i + 1].field_1c > best) {
-                best = records[i + 1].field_1c;
+            if (!used[i + 1] && (records[i + 1].m_flags & 1) && records[i + 1].m_Strength > best) {
+                best = records[i + 1].m_Strength;
                 bi = i + 1;
             }
-            if (!used[i + 2] && (records[i + 2].field_0 & 1) && records[i + 2].field_1c > best) {
-                best = records[i + 2].field_1c;
+            if (!used[i + 2] && (records[i + 2].m_flags & 1) && records[i + 2].m_Strength > best) {
+                best = records[i + 2].m_Strength;
                 bi = i + 2;
             }
-            if (!used[i + 3] && (records[i + 3].field_0 & 1) && records[i + 3].field_1c > best) {
+            if (!used[i + 3] && (records[i + 3].m_flags & 1) && records[i + 3].m_Strength > best) {
                 bi = i + 3;
-                best = records[i + 3].field_1c;
+                best = records[i + 3].m_Strength;
             }
-            if (!used[i + 4] && (records[i + 4].field_0 & 1) && records[i + 4].field_1c > best) {
+            if (!used[i + 4] && (records[i + 4].m_flags & 1) && records[i + 4].m_Strength > best) {
                 bi = i + 4;
-                best = records[i + 4].field_1c;
+                best = records[i + 4].m_Strength;
             }
-            if (!used[i + 5] && (records[i + 5].field_0 & 1) && records[i + 5].field_1c > best) {
+            if (!used[i + 5] && (records[i + 5].m_flags & 1) && records[i + 5].m_Strength > best) {
                 bi = i + 5;
-                best = records[i + 5].field_1c;
+                best = records[i + 5].m_Strength;
             }
         }
         float sum = 0.0f;
         int cnt = 0;
         for (int i = 0; i < 60; i++) {
-            if (!used[i] && (records[i].field_0 & 1)) {
+            if (!used[i] && (records[i].m_flags & 1)) {
                 CVector* bp = &records[bi].pos;
                 CVector diff; // z not set (only x, y are used)
                 diff.x = records[i].pos.x - bp->x;
                 diff.y = records[i].pos.y - bp->y;
                 float len = sqrtf(diff.x * diff.x + diff.y * diff.y);
                 if (len < 6.0f) {
-                    sum = records[i].field_1c + sum;
-                    float cl = ceil(records[i].field_1c);
+                    sum = records[i].m_Strength + sum;
+                    float cl = ceil(records[i].m_Strength);
                     cnt += (int)cl;
                     remaining--;
                     used[i] = 1;
@@ -456,7 +456,7 @@ __declspec(noinline) void CFireMgr::Func_54ac90() {
             CVector sp = rec->pos;
             f = (float)(f * 0.3999999761581421 + 0.6000000238418579);
             sp.z = (float)(sp.z + 5.0);
-            StoreStaticShadow((uintptr_t)rec, 2, gShadowTextures_cdb2f0[5], &sp, (float)(size * 1.2000000476837158), 0.0f, 0.0f, (float)(-size * 1.2000000476837158), 0,
+            StoreStaticShadow((uintptr_t)rec, 2, gShadowTextures[5], &sp, (float)(size * 1.2000000476837158), 0.0f, 0.0f, (float)(-size * 1.2000000476837158), 0,
                               (unsigned char)(g_93f814_54a * f), (unsigned char)(g_93f815_54a * f),
                               (unsigned char)(g_93f816_54a * f), 10.0f, 1.0f, 40.0f, 0, 0.0f);
             if (sum > 6.0f) {
@@ -483,7 +483,7 @@ __declspec(noinline) void CFireMgr::Func_54ac90() {
                 RegisterCorona((uintptr_t)rec + 1, 0, (unsigned char)(g_93f814_54a * f), (unsigned char)(g_93f815_54a * f),
                                (unsigned char)(g_93f816_54a * f), 0xff, &cp, csz, 70.0f, 1, 0, 0, 0, 0, 0.0f, 0, 1.5f, 0,
                                15.0f, 0, 0);
-                CVector rt = gCamera.field_974.right;
+                CVector rt = gCamera.m_cameraMatrix.right;
                 cp.z = (float)(cp.z - 2.0);
                 rt.z = 0.0f;
                 rt.Normalise();
@@ -506,4 +506,4 @@ __declspec(noinline) void CFireMgr::Func_54ac90() {
     } while (remaining > 0);
 }
 
-float g_ccef24; // 0xccef24
+float gLODDistance; // 0xccef24 name: Android CDraw::ms_fLODDistance (CGame init sets 500)

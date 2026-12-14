@@ -512,8 +512,9 @@ void RemoveAllFollowers(int i) {
 }
 
 // every group flushed (0x617390 inlined)
+// name: Android CPedGroups::CleanUpForShutDown
 // 0x617520
-void FlushAllGroups_617520() {
+void CleanUpPedGroupsForShutDown() {
     for (unsigned int i = 0; i < 8; i++)
         gPedGroups[i].Flush_617390();
 }
@@ -775,30 +776,30 @@ void CPedGroupIntelligence::Process() {
         }
     }
     CEvent* repeat = 0;
-    if (field_8) {
+    if (m_pHighestPriorityEvent) {
         bool replace = !m_CurrentEvent;
         if (!replace) {
-            CEvent* in8 = ((CEventGroupEvent*)field_8)->m_GroupEvent;
+            CEvent* in8 = ((CEventGroupEvent*)m_pHighestPriorityEvent)->m_GroupEvent;
             CEvent* in4 = ((CEventGroupEvent*)m_CurrentEvent)->m_GroupEvent;
             int t8 = in8->GetEventType();
-            if ((t8 != in4->GetEventType() || in8->CanBeInterruptedBySameEvent()) && ((CEventGroupEvent*)field_8)->BaseEventTakesPriorityOverBaseEvent(m_CurrentEvent))
+            if ((t8 != in4->GetEventType() || in8->CanBeInterruptedBySameEvent()) && ((CEventGroupEvent*)m_pHighestPriorityEvent)->BaseEventTakesPriorityOverBaseEvent(m_CurrentEvent))
                 replace = true;
         }
         if (replace) {
             if (m_CurrentEvent)
                 delete m_CurrentEvent;
-            m_CurrentEvent = field_8;
-            field_8 = 0;
+            m_CurrentEvent = m_pHighestPriorityEvent;
+            m_pHighestPriorityEvent = 0;
             if (m_EventResponseTaskAllocator)
                 delete m_EventResponseTaskAllocator;
             m_EventResponseTaskAllocator = 0;
             m_EventResponseTaskAllocator = ComputeEventResponseTasks();
         } else {
-            CEvent* in8 = ((CEventGroupEvent*)field_8)->m_GroupEvent;
+            CEvent* in8 = ((CEventGroupEvent*)m_pHighestPriorityEvent)->m_GroupEvent;
             CEvent* in4 = ((CEventGroupEvent*)m_CurrentEvent)->m_GroupEvent;
             int t8 = in8->GetEventType();
-            if (t8 == in4->GetEventType() && ((CEventGroupEvent*)field_8)->m_GroupEvent->CanBeInterruptedBySameEvent())
-                repeat = field_8->Clone();
+            if (t8 == in4->GetEventType() && ((CEventGroupEvent*)m_pHighestPriorityEvent)->m_GroupEvent->CanBeInterruptedBySameEvent())
+                repeat = m_pHighestPriorityEvent->Clone();
         }
     }
     if (m_PrimaryTaskAllocator && !m_PrimaryTaskAllocator->ProcessGroup(this)) {
@@ -806,9 +807,9 @@ void CPedGroupIntelligence::Process() {
             delete m_PrimaryTaskAllocator;
         m_PrimaryTaskAllocator = 0;
     }
-    if (field_8 && m_CurrentEvent != field_8) {
-        delete field_8;
-        field_8 = 0;
+    if (m_pHighestPriorityEvent && m_CurrentEvent != m_pHighestPriorityEvent) {
+        delete m_pHighestPriorityEvent;
+        m_pHighestPriorityEvent = 0;
     }
     if (!m_PrimaryTaskAllocator && m_CurrentEvent && m_EventResponseTaskAllocator)
         m_EventResponseTaskAllocator->ProcessGroup(this);
@@ -856,7 +857,7 @@ void ProcessPedGroups() {
     }
     for (int i = 0; i < 8; i++)
         if (gPedGroupActive[i] && !gPedGroups[i].field_2d0)
-            gPedGroups[i].intel.field_298 = v;
+            gPedGroups[i].intel.m_iDecisionMaker = v;
 done:
     g_c96770 = Func_469de0() != 0;
     if (!g_c96770)
@@ -1511,7 +1512,7 @@ char CPlacer_6196d0::Func_6186a0(int a0, int a1, CVector* a2, int type) {
     int g = AddPedGroup();
     if (g < 0)
         return 0;
-    if (gCamera.IsSphereVisibleM(p, 3.0f, &gCamera.field_a4c) || (gCamera.m_bMirrorActive && gCamera.IsSphereVisibleM(p, 3.0f, &gCamera.field_a94))) {
+    if (gCamera.IsSphereVisibleM(p, 3.0f, &gCamera.m_matInverse) || (gCamera.m_bMirrorActive && gCamera.IsSphereVisibleM(p, 3.0f, &gCamera.m_matMirrorInverse))) {
         CVector* pp = EntityPos_617((CPed*)FindPlayerPed(-1));
         float dx = p->x - pp->x, dy = p->y - pp->y;
         if (sqrt(dx * dx + dy * dy) < Func_62f090() * 42.5)

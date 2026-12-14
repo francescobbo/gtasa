@@ -470,7 +470,7 @@ check_finish:
                 float tNext = anim->timeStep + anim->currentTime;
                 float dur = anim->hier->totalTime;
                 if (dur <= tNext) {
-                    if (!m_HasToForceClimb && (!pad || !pad->Func_551180())) {
+                    if (!m_HasToForceClimb && (!pad || !pad->GetJump())) {
                         climb->StartAnim(p);
                     } else {
                         m_HeightForAnim++;
@@ -481,7 +481,7 @@ check_finish:
                 break;
             }
             case 0x81:
-                if (m_HasToForceClimb || !pad || pad->Func_551180())
+                if (m_HasToForceClimb || !pad || pad->GetJump())
                     advance = true;
                 break;
             case 0x82:
@@ -498,7 +498,7 @@ check_finish:
             }
             default:
                 if (anim->hier->totalTime == anim->currentTime) {
-                    if ((pad && pad->Func_5511a0()) || m_HasToForceClimb)
+                    if ((pad && pad->JumpJustDown()) || m_HasToForceClimb)
                         advance = true;
                 }
                 break;

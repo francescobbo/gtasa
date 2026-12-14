@@ -28,6 +28,7 @@
 #include "Camera.h"
 #include "events/EventGlobalGroup.h"
 #include "CarEnterExit.h"
+#include "GameLogic.h"
 extern char gCheatActive[0x5c]; // 0x9e0c58
 void Func_4680f0(CPointRoute*);                     // 0x4680f0
 
@@ -175,7 +176,6 @@ extern CUpsideDownCarCheck gScrB;   // 0xac029c
 unsigned Func_41cbe0();    // 0x41cbe0 the frame's time step (ms)
 int Func_65d7f0(int group, int id);                             // 0x65d7f0 the anim of a vehicle anim group
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);          // 0x4e07c0 the clump's anim by id
-int CGameLogic_IsCoopGameGoingOn();                                                  // 0x444000
 int RandomRange(int lo, int hi);                                    // 0x407320
 
 // Both helpers are inlined at their three/two sites in 0x669290 (the original has no calls to them:
@@ -559,7 +559,7 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed* p) {
             field_5c |= 0x10;
         }
         ProcessBopping(ped, true);
-        if (ped->IsPlayer() && CGameLogic_IsCoopGameGoingOn() && ped->m_weapons[4].type && ped->m_weapons[4].total > 0 && (*veh)->CanPedLeanOut(ped) && gCamera.m_cams[gCamera.m_nActiveCam].GetMode() == 0x31) {
+        if (ped->IsPlayer() && CGameLogic::IsCoopGameGoingOn() && ped->m_weapons[4].type && ped->m_weapons[4].total > 0 && (*veh)->CanPedLeanOut(ped) && gCamera.m_cams[gCamera.m_nActiveCam].GetMode() == 0x31) {
             char notRear = 1;
             if ((*veh)->m_passengers[1] == ped)
                 notRear = 0;

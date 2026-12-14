@@ -1,5 +1,6 @@
 #pragma once
 #include "AEStreamThread.h"
+#include "BeatInfo.h"
 #include <dsound.h>
 #ifdef PlaySound
 #undef PlaySound // WinMM macro conflicts with the hardware method
@@ -64,7 +65,7 @@ public:
     void Terminate();                                                                                 // 0x4e3d50
     void Service();                                                                                   // 0x4e3e40 per-frame service
     char IsUserTrack();                                                                               // 0x4e3420
-    void GetBeatInfo(int* out);                                                                       // 0x4e3430 the beat info (0x2b dwords from +0xf64)
+    void GetBeatInfo(tBeatInfo* out);                                                                       // 0x4e3430 the beat info (0x2b dwords from +0xf64)
     void EnableBassEq();                                                                              // 0x4e3a10
     int AllocateChannels(unsigned short n);                                                           // 0x5d40a0: allocate n channels  (from unit_5d4090.cpp)
     char m_bInitialised;                                                                              // +0x0000
@@ -107,10 +108,7 @@ public:
     CAEStreamingChannel* m_pStreamingChannel; // +0x0e10
     CAEStreamThread m_streamThread;           // +0x0e14
     CAEAudioChannel* m_aChannels[64];         // +0x0e64
-    int m_aBeats[20][2];                      // +0x0f64: relative time, type
-    int m_bBeatInfoPresent;                   // +0x1004
-    int m_nCurrentBeatType;                   // +0x1008
-    int m_nNextBeatIndex;                     // +0x100c
+    tBeatInfo gBeatInfo;                      // +0x0f64 name: Android CAEAudioHardware::gBeatInfo
     char m_nPlayingTrackFlags;                // +0x1010
     char m_bStartTrackPlayback;               // +0x1011
 };

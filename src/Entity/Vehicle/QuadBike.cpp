@@ -38,7 +38,7 @@ extern char gUseCarAI[16]; // 0x9f50c0
 
 // Callees (free functions; receivers noted where the original is a thiscall on something else).
 double __CIpow();                                         // 0x854b20 (x87 result)
-short __fastcall Func_550590(char* pad, int);                 // 0x550590 CPad member (ecx = Func_550530 result)
+short __fastcall GetSteeringUpDown(char* pad, int);                 // 0x550590 CPad member (ecx = Func_550530 result)
 unsigned __fastcall FindActiveTaskByType(void* mgr, int, int type);    // 0x6ad8f0 FindTaskByType (ecx = ped intelligence + 4)
 
 // 0x702b60
@@ -158,7 +158,7 @@ void CQuadBike::ProcessControlInputs(int param_2) {
     CAutomobile::ProcessControlInputs(param_2); // 0x6dbd20, a direct call
     if (g_bfc063 == 0 || g_cb92d2 == 0) {
         local_8 = gTimeStep;
-        sVar2 = CPad::GetPad(param_2 & 0xff)->Func_550590();
+        sVar2 = CPad::GetPad(param_2 & 0xff)->GetSteeringUpDown();
     LAB_00703129:
         fVar1 = ((float)-(int)sVar2 * 0.0078125 - this->m_RideAnimData.leanFwd) * 0.20000000298023224 * local_8 +
                 this->m_RideAnimData.leanFwd;
@@ -169,27 +169,27 @@ void CQuadBike::ProcessControlInputs(int param_2) {
             if (AbsF(this->m_fRawSteerAngle) > 0.0f && d6c_cb92d4 == 2) {
                 sVar2 = CPad::GetPad(uVar4)->GetSteeringLeftRight();
                 if (sVar2 == 0) {
-                    sVar2 = CPad::GetPad(uVar4)->Func_550590();
+                    sVar2 = CPad::GetPad(uVar4)->GetSteeringUpDown();
                     if (sVar2 == 0) goto LAB_0070307f;
                 }
             }
-            sVar2 = CPad::GetPad(uVar4)->Func_550590();
+            sVar2 = CPad::GetPad(uVar4)->GetSteeringUpDown();
             if (sVar2 == 0 && d6c_cb92d4 == 2) goto LAB_0070314a;
             local_8 = gTimeStep;
             d6c_cb92d4 = 0;
-            sVar2 = CPad::GetPad(uVar4)->Func_550590();
+            sVar2 = CPad::GetPad(uVar4)->GetSteeringUpDown();
             goto LAB_00703129;
         }
     LAB_0070307f:
         d6c_cb92d4 = 2;
         iVar3 = CPad::GetPad(uVar4);
-        if (iVar3->field_2c == 0) {
+        if (iVar3->NewState.m_bVehicleMouseLook == 0) {
             CPad::GetPad(uVar4);
             this->m_RideAnimData.leanFwd = this->m_RideAnimData.leanFwd - gMouseCur.y * 0.0035000001080334187;
         }
         if (0.35f <= AbsF(this->m_RideAnimData.leanFwd)) {
             iVar3 = CPad::GetPad(uVar4);
-            if (iVar3->field_2c == 0) goto LAB_0070314a;
+            if (iVar3->NewState.m_bVehicleMouseLook == 0) goto LAB_0070314a;
         }
         fVar5 = pow((double)0.98f, (double)gTimeStep);
         fVar1 = (float)fVar5 * this->m_RideAnimData.leanFwd;
@@ -202,7 +202,7 @@ LAB_0070314a:
     }
     this->m_RideAnimData.leanFwd = fVar1;
     iVar3 = CPad::GetPad(param_2 & 0xff);
-    if ((short)iVar3->field_10e != 0) {
+    if ((short)iVar3->DisablePlayerControls != 0) {
         this->m_RideAnimData.leanFwd = 0.0f; // +0x99c is m_RideAnimData +0x10 (a zero word either way)
     }
 }

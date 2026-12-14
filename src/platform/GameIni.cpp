@@ -100,9 +100,9 @@
 #include "FileIO.h"
 class CEntity;
 class CPed;
-extern float g_ccef24;                                   // 0xccef24
+extern float gLODDistance;                                   // 0xccef24
 float Func_734240();                                   // 0x734240
-extern float g_ccef30;                                 // 0xccef30
+extern float gAspectRatio;                                 // 0xccef30
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
 void Sprite2dInitPerFrame();                                           // 0x756aa0
 void Func_541b70();                                                    // 0x541b70
@@ -119,17 +119,17 @@ void FontRender();                                     // 0x737b80
 void Func_541b70();                                    // 0x541b70
 void Func_761290();                                    // 0x761290
 void ShowFrame(RwCamera* cam);                           // 0x637290: show raster
-extern float g_ccef30;                                 // 0xccef30: aspect ratio
+extern float gAspectRatio;                                 // 0xccef30: aspect ratio
 extern int gScreenH;                                             // 0xca3db4
 extern CAudioEngine AudioEngine;                          // 0x93c998
 extern int gScreenH;                         // 0xca3db4
 void FontRender();                        // 0x737b80
-extern char g_bd6f3d;               // 0xbd6f3d
+extern char gCutsceneRunning;               // 0xbd6f3d
 extern float gTimeStep; // 0xc0fd50
 extern float gTimeStep;        // 0xc0fd50
-extern char g_bd6f3d;            // 0xbd6f3d
+extern char gCutsceneRunning;            // 0xbd6f3d
 extern int gScreenH;             // 0xca3db4
-extern float g_ccef24;           // 0xccef24
+extern float gLODDistance;           // 0xccef24
 
 
 struct RwRect;
@@ -140,7 +140,7 @@ extern char gStatNameBuf[356];    // 0xbfe9b0
 float g_93f8b4_54c = 1.0f; // 0x93f8b4
 float g_93f8b8_54c = 1.0f; // 0x93f8b8
 extern int g_9141a8;       // 0x9141a8
-extern int g_945cb8;       // 0x945cb8
+extern int gMaxNumberOfPedsInUse;       // 0x945cb8
 // 0x54cf20
 void Func_54cf20() {
     SetWorkDir("");
@@ -156,6 +156,6 @@ void Func_54cf20() {
         if (3.0 < g_93f8b8_54c) g_93f8b8_54c = 3.0f;
         FileClose(f);
     }
-    g_945cb8 = 0x19;
+    gMaxNumberOfPedsInUse = 0x19;
     g_9141a8 = 0xc;
 }

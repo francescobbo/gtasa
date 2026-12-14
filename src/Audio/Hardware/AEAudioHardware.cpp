@@ -1,14 +1,9 @@
-#include "Common.h"
 #include "AEAudioUtility.h"
-#include "AEAudioPlatform.h"
 #include "AEAudioGameState.h"
 #include "AEAudioData.h"
-#include "Camera.h"
 #include "AEAudioHardware.h"
-#include "AESoundManager.h"
 #include "AEUserTracks.h"
 #include "AudioEngine.h"
-#include "AudioZones.h"
 // Audio hardware and emitted inline helpers; boundaries remain provisional.
 // Names follow gta-reversed v1.0 where behavior agrees; layouts are Steam v3.0.
 // Includes sound setters and loader deleting destructor emissions.
@@ -17,7 +12,6 @@
 #include <mmsystem.h>
 #include <dsound.h>
 #include <objbase.h>
-#include <stdlib.h>
 #include "AEAudioEntity.h"
 #include "AEAudioChannel.h"
 #include "AESmoothFadeThread.h"
@@ -25,15 +19,11 @@
 #include <float.h>
 #include "Vector.h"
 #include "Entity.h"
-#include "PlayerPed.h"
 #include <string.h>
-#include "AEStreamingDecoder.h"
 #include "AESound.h"
 #include "AEMP3TrackLoader.h"
 #include "AEMP3BankLoader.h"
 #include "StaticObjects.h"
-#include "Timer.h"
-#include "Zone.h"
 #include "PsGlobal.h"
 #include "utils.h"
 #include "MenuMgr.h"
@@ -458,10 +448,10 @@ char CAEAudioHardware::IsUserTrack() { return m_streamThread.IsUserTrack(); }
 // the beats of the playing stream around its play position: up to 10 passed (+0xf64..) and 10 coming
 // (+0xfb4..), copied with the flags behind them to out
 // 0x4e3430
-void CAEAudioHardware::GetBeatInfo(int* beatInfo) {
+void CAEAudioHardware::GetBeatInfo(tBeatInfo* beatInfo) {
     if (m_streamThread.IsUserTrack() || m_streamThread.GetActiveTrackID() == -1) {
-        m_bBeatInfoPresent = 0;
-        memset(m_aBeats, 0, sizeof(m_aBeats));
+        gBeatInfo.bBeatInfoPresent = 0;
+        memset(gBeatInfo.BeatWindow, 0, sizeof(gBeatInfo.BeatWindow));
     } else {
         CAEStreamingChannel* streamingChannel = m_pStreamingChannel;
         int* trackBeats = (int*)streamingChannel->GetTrackHeader();
@@ -469,51 +459,49 @@ void CAEAudioHardware::GetBeatInfo(int* beatInfo) {
         int beatIndex = 0;
         if (playTime < 0 || trackBeats[0] < 0) {
             if (playTime != -7) {
-                m_bBeatInfoPresent = 0;
-                memset(m_aBeats, 0, sizeof(m_aBeats));
+                gBeatInfo.bBeatInfoPresent = 0;
+                memset(gBeatInfo.BeatWindow, 0, sizeof(gBeatInfo.BeatWindow));
             }
         } else {
-            int previousBeatIndex = m_nNextBeatIndex;
+            int previousBeatIndex = gBeatInfo.BeatNumber;
             if (previousBeatIndex >= 0) {
                 playTime -= 50;
                 if (playTime < 0)
                     playTime = 0;
             }
-            m_nCurrentBeatType = 0;
-            m_bBeatInfoPresent = 1;
-            m_nNextBeatIndex = -1;
-            memset(m_aBeats, 0, sizeof(m_aBeats));
+            gBeatInfo.BeatTypeThisFrame = 0;
+            gBeatInfo.bBeatInfoPresent = 1;
+            gBeatInfo.BeatNumber = -1;
+            memset(gBeatInfo.BeatWindow, 0, sizeof(gBeatInfo.BeatWindow));
             while (trackBeats[beatIndex * 2] < playTime && trackBeats[beatIndex * 2 + 1] > 0)
                 beatIndex++;
             if (trackBeats[beatIndex * 2 + 1] > 0) {
                 if (beatIndex != previousBeatIndex && beatIndex > 0)
-                    m_nCurrentBeatType = trackBeats[beatIndex * 2 - 1];
+                    gBeatInfo.BeatTypeThisFrame = trackBeats[beatIndex * 2 - 1];
                 for (int i = 1; i <= 10; i++) {
                     if (beatIndex - i >= 0) {
-                        m_aBeats[10 - i][0] = trackBeats[(beatIndex - i) * 2] - playTime;
-                        m_aBeats[10 - i][1] = trackBeats[(beatIndex - i) * 2 + 1];
+                        gBeatInfo.BeatWindow[10 - i].Time = trackBeats[(beatIndex - i) * 2] - playTime;
+                        gBeatInfo.BeatWindow[10 - i].Type = trackBeats[(beatIndex - i) * 2 + 1];
                     }
                 }
                 for (int i = 0; i < 10; i++) {
                     if (beatIndex + i < 1000 && trackBeats[(beatIndex + i) * 2 + 1] > 0) {
-                        m_aBeats[10 + i][0] = trackBeats[(beatIndex + i) * 2] - playTime;
-                        m_aBeats[10 + i][1] = trackBeats[(beatIndex + i) * 2 + 1];
+                        gBeatInfo.BeatWindow[10 + i].Time = trackBeats[(beatIndex + i) * 2] - playTime;
+                        gBeatInfo.BeatWindow[10 + i].Type = trackBeats[(beatIndex + i) * 2 + 1];
                     }
                 }
-                m_nNextBeatIndex = beatIndex;
+                gBeatInfo.BeatNumber = beatIndex;
             } else if (beatIndex > 0) {
                 for (int i = 1; i <= 10; i++) {
                     if (beatIndex - i >= 0) {
-                        m_aBeats[10 - i][0] = trackBeats[(beatIndex - i) * 2] - playTime;
-                        m_aBeats[10 - i][1] = trackBeats[(beatIndex - i) * 2 + 1];
+                        gBeatInfo.BeatWindow[10 - i].Time = trackBeats[(beatIndex - i) * 2] - playTime;
+                        gBeatInfo.BeatWindow[10 - i].Type = trackBeats[(beatIndex - i) * 2 + 1];
                     }
                 }
             }
         }
     }
-    int* source = &m_aBeats[0][0];
-    for (int i = 0; i < 0x2b; i++)
-        *beatInfo++ = *source++;
+    *beatInfo = gBeatInfo;
 }
 
 // 0x4e3990
@@ -715,7 +703,7 @@ bool CAEAudioHardware::Initialise() {
         return false;
     m_dsCaps.dwSize = sizeof(DSCAPS);
     (*ds)->GetCaps(&m_dsCaps);
-    if (FAILED((*ds)->SetCooperativeLevel(gp_ca3dc0->hWnd, DSSCL_PRIORITY)))
+    if (FAILED((*ds)->SetCooperativeLevel(gRsGlobalPs->hWnd, DSSCL_PRIORITY)))
         return false;
     if (!InitDirectSoundListener(2, 48000, 16))
         return false;
@@ -741,7 +729,7 @@ bool CAEAudioHardware::Initialise() {
     m_aChannels[0] = m_pStreamingChannel;
     m_pStreamingChannel->SetVolume(-100.0f);
     m_aChannelFlags[0] = 0x37;
-    if (gMenu.field_c1) {
+    if (gMenu.m_PrefsAutoMediaScan) {
         gUserTracks.ScanUserTracks();
         for (;;) {
             int st = gUserTracks.m_scanState;

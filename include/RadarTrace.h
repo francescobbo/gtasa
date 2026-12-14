@@ -24,4 +24,4 @@ public:
 };
 typedef char tRadarTrace_size_check[sizeof(tRadarTrace) == 0x28 || sizeof(void*) != 4 ? 1 : -1];
 
-extern tRadarTrace gBlips_c36858[175]; // 0xc36858 (gta-reversed CRadar::ms_RadarTrace)
+extern tRadarTrace gRadarTraces[175]; // 0xc36858 (gta-reversed CRadar::ms_RadarTrace)

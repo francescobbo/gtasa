@@ -77,7 +77,7 @@ void CAtomicModelInfo::Init() { CBaseModelInfo::Init(); }
 
 // 0x4ce460
 RwObject* CBaseModelInfo::Func_4ce460(float a0) {
-    if (a0 < m_fDrawDistance * gCamera.field_f0) {
+    if (a0 < m_fDrawDistance * gCamera.LODDistMultiplier) {
         return m_pRwObject;
     }
     return 0;

@@ -39,13 +39,13 @@
 #include "CollisionTests.h"
 #include "World.h"
 extern CDecisionMakers* gDecisionMakers; // 0xc97e78
-extern CAcquaintance* gPedRelations_c98f80; // 0xc98f80
+extern CAcquaintance* gPedTypes; // 0xc98f80
 // ---- CPedIntelligence (placeholder layout: raw offsets) per-frame processing
 extern ObjectPool<CPedIntelligence>* gPedIntelPool; // 0xc018d8
 class CTask;
 struct CIntelSub2_623;
 CTask* GetScriptedBrainTask(void* ped);                                          // 0x657d00 (Tasks/TaskTypes/TaskComplexUseMobilePhone.cpp)
-extern int g_c97e80; // 0xc97e80
+extern int gDeadPedWalkingTimer; // 0xc97e80
 bool Func_60dae0(CPed* ped);                                            // 0x60dae0
 bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
 extern int gScanIntervalMs; // 0x94571c scan interval (ms)

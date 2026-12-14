@@ -4,10 +4,10 @@
 
 // 0x5d4b30
 void InitialisePoliceScannerState() {
-    g_bf1304 = 0.0f;
-    g_bf135c = 0;
-    g_bf1309 = 0;
-    g_bf1358 = 0;
-    g_bf1354 = 0;
+    gScannerVolumeOffset = 0.0f;
+    gNextNewScannerDialogueTime = 0;
+    gScannerDisabled = 0;
+    gScannerPlaybackState = 0;
+    gScannerPSControlling = 0;
     gScannerCurrentReport = 0;
 }

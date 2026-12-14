@@ -89,28 +89,28 @@ void CAudioZones::SwitchAudioZone(const char* name, unsigned char on) {
 // the active audio zones (up to 10 spheres, 10 boxes) at (x, y, z): when forced, every 16th frame or
 // after moving 20 units
 // 0x5146d0
-void CAudioZones::Update(bool force, float x, float y, float z) {
+void CAudioZones::Update(bool force, CVector pos) {
     if (!force && (gFrameCounter & 0xf) != 6) {
-        float dx = x - gAudioZonePos_bfc034[0], dy = y - gAudioZonePos_bfc034[1], dz = z - gAudioZonePos_bfc034[2];
+        float dx = pos.x - gAudioZonePos_bfc034[0], dy = pos.y - gAudioZonePos_bfc034[1], dz = pos.z - gAudioZonePos_bfc034[2];
         if (sqrt(dy * dy + dx * dx + dz * dz) < 20.0f)
             return;
     }
-    gAudioZonePos_bfc034[0] = x;
-    gAudioZonePos_bfc034[1] = y;
-    gAudioZonePos_bfc034[2] = z;
+    gAudioZonePos_bfc034[0] = pos.x;
+    gAudioZonePos_bfc034[1] = pos.y;
+    gAudioZonePos_bfc034[2] = pos.z;
     gNumActiveAudioSpheres = 0;
     gNumActiveAudioBoxes = 0;
     for (int i = 0; i < gNumAudioSpheres; i++) {
         tAudioZoneSphere* s = &gAudioSpheres_bfbfe0[i];
         if (s->m_Flags & 1) {
-            float dx = x - s->m_Centre.x, dy = y - s->m_Centre.y, dz = z - s->m_Centre.z;
+            float dx = pos.x - s->m_Centre.x, dy = pos.y - s->m_Centre.y, dz = pos.z - s->m_Centre.z;
             if (sqrt(dy * dy + dx * dx + dz * dz) < s->m_fRadius && gNumActiveAudioSpheres < 10)
                 gActiveAudioSphereIndices[gNumActiveAudioSpheres++] = i;
         }
     }
     for (int i = 0; i < gNumAudioBoxes; i++) {
         tAudioZoneBox* b = &gAudioBoxes_bfb110[i];
-        if ((b->m_Flags & 1) && b->m_Min[0] * 0.125 < x && x < b->m_Max[0] * 0.125 && b->m_Min[1] * 0.125 < y && y < b->m_Max[1] * 0.125 && b->m_Min[2] * 0.125 < z && z < b->m_Max[2] * 0.125 && gNumActiveAudioBoxes < 10)
+        if ((b->m_Flags & 1) && b->m_Min[0] * 0.125 < pos.x && pos.x < b->m_Max[0] * 0.125 && b->m_Min[1] * 0.125 < pos.y && pos.y < b->m_Max[1] * 0.125 && b->m_Min[2] * 0.125 < pos.z && pos.z < b->m_Max[2] * 0.125 && gNumActiveAudioBoxes < 10)
             gActiveAudioBoxIndices[gNumActiveAudioBoxes++] = i;
     }
 }

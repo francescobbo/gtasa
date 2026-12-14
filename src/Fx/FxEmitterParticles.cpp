@@ -75,7 +75,7 @@ void FxEmitter_c::AddParticleMat(RwMatrix_fx* mat, CVector* vel, float time, CFx
 }
 
 extern float gWind;    // 0xd0d040 wind strength
-extern float g_d0d074; // 0xd0d074
+extern float gRain; // 0xd0d074
 // this frame's share of the emission rate (faded out between the prim's near and far camera distance),
 // emitted while the weather is inside the infos' ranges
 // 0x4aae50
@@ -93,7 +93,7 @@ void FxEmitter_c::CreateParticles(float time, float dt) {
     else
         fade = 1.0f - (m_system->m_camDist - nearDist) / (farDist - nearDist);
     m_emitted = ev.m_count * fade * rateMult + m_emitted;
-    if (ev.m_weather[0] > gWind || ev.m_weather[1] < gWind || ev.m_weather[2] > g_d0d074 || ev.m_weather[3] < g_d0d074 ||
+    if (ev.m_weather[0] > gWind || ev.m_weather[1] < gWind || ev.m_weather[2] > gRain || ev.m_weather[3] < gRain ||
         m_emitted < 1.0f)
         return;
     RwMatrix_fx* m = gFxManager.FxRwMatrixCreate();

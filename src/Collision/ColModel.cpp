@@ -39,8 +39,8 @@ CColData::CColData() {
     m_nNumSpheres = 0;
     m_nNumBoxes = 0;
     m_nNumTriangles = 0;
-    field_6 = 0;
-    field_7 &= 0xf8;
+    m_nNoOfLines = 0;
+    m_flags &= 0xf8;
     m_pSpheres = 0;
     m_pBoxes = 0;
     m_pLines = 0;
@@ -64,7 +64,7 @@ void CColData::RemoveVolumes() {
     if (m_pShadowTriangles) RwFree(m_pShadowTriangles);
     if (m_pShadowVertices) RwFree(m_pShadowVertices);
     ColDataFreePlanes(this);
-    field_6 = 0;
+    m_nNoOfLines = 0;
     m_pSpheres = 0;
     m_pLines = 0;
     m_pBoxes = 0;
@@ -103,22 +103,22 @@ CColData* CColData::Copy(const CColData* o) {
         for (int i = 0; i < m_nNumSpheres; i++)
             memcpy(m_pSpheres + i, o->m_pSpheres + i, sizeof(CColSphere));
     }
-    int boxSize = (o->field_7 & 1) ? sizeof(CColDisk) : sizeof(CColLine);
-    if (!o->field_6) {
-        field_6 = 0;
-        if (field_10) RwFree(field_10);
-        field_10 = 0;
+    int boxSize = (o->m_flags & 1) ? sizeof(CColDisk) : sizeof(CColLine);
+    if (!o->m_nNoOfLines) {
+        m_nNoOfLines = 0;
+        if (m_pLines) RwFree(m_pLines);
+        m_pLines = 0;
     } else {
-        if (field_6 != o->field_6 || (field_7 & 1) != (o->field_7 & 1)) {
-            field_6 = o->field_6;
-            if (field_10) RwFree(field_10);
-            field_10 = (char*)RwMalloc(field_6 * boxSize, 0);
+        if (m_nNoOfLines != o->m_nNoOfLines || (m_flags & 1) != (o->m_flags & 1)) {
+            m_nNoOfLines = o->m_nNoOfLines;
+            if (m_pLines) RwFree(m_pLines);
+            m_pLines = (CColLine*)RwMalloc(m_nNoOfLines * boxSize, 0);
         }
-        for (int i = 0; i < field_6; i++)
-            memcpy(field_10 + i * boxSize, o->field_10 + i * boxSize, boxSize);
+        for (int i = 0; i < m_nNoOfLines; i++)
+            memcpy((char*)m_pLines + i * boxSize, (char*)o->m_pLines + i * boxSize, boxSize); // lines or disks: boxSize is the element's sizeof
     }
-    field_7 ^= (field_7 ^ o->field_7) & 1;
-    field_7 ^= (o->field_7 ^ field_7) & 4;
+    m_flags ^= (m_flags ^ o->m_flags) & 1;
+    m_flags ^= (o->m_flags ^ m_flags) & 4;
     if (!o->m_nNumBoxes) {
         m_nNumBoxes = 0;
         if (m_pBoxes) RwFree(m_pBoxes);
@@ -152,7 +152,7 @@ CColData* CColData::Copy(const CColData* o) {
         }
         memcpy(m_pTriangles, o->m_pTriangles, m_nNumTriangles * sizeof(CColTriangle));
     }
-    if (o->m_nNumShadowTriangles && (o->field_7 & 4)) {
+    if (o->m_nNumShadowTriangles && (o->m_flags & 4)) {
         int nv = MaxIndex_419((const CColTriangle*)o->m_pShadowTriangles, o->m_nNumShadowTriangles);
         if (m_pShadowVertices) RwFree(m_pShadowVertices);
         if (nv) {
@@ -282,15 +282,15 @@ void CColModel::AllocateData(int spheres, int boxes, int lines, int verts, int t
     m_pColData = (CColData*)raw;
     CColData* base = m_pColData;
     m_pColData->m_nNumSpheres = (short)spheres;
-    m_pColData->field_6 = (unsigned char)lines;
+    m_pColData->m_nNoOfLines = (unsigned char)lines;
     m_pColData->m_nNumBoxes = (short)boxes;
     m_pColData->m_nNumTriangles = (short)tris;
     m_pColData->m_pSpheres = (CColSphere*)(base + 1); // the spheres follow the header
     if (lines) {
-        m_pColData->field_10 = raw + o;
+        m_pColData->m_pLines = (CColLine*)(raw + o);
         o += disks ? lines * sizeof(CColDisk) : lines * sizeof(CColLine);
     } else
-        m_pColData->field_10 = 0;
+        m_pColData->m_pLines = 0;
     if (boxes) {
         // raw: the arrays sit one after the other in the one block allocated for the collision data
         m_pColData->m_pBoxes = (CColBox*)(raw + o);
@@ -305,7 +305,7 @@ void CColModel::AllocateData(int spheres, int boxes, int lines, int verts, int t
     // raw: the same block
     m_pColData->m_pTriangles = tris ? (CColTriangle*)(raw + o) : 0;
     m_pColData->m_pTrianglePlanes = 0;
-    m_pColData->field_7 = (m_pColData->field_7 & ~1) | (disks & 1);
+    m_pColData->m_flags = (m_pColData->m_flags & ~1) | (disks & 1);
 }
 
 // 0x41a730
@@ -358,7 +358,7 @@ CColModel::CColModel() {
     m_flags = (m_flags & 0xfc) | 4;
 }
 
-ObjectPool<CColModel>* gColModelPool_c018bc; // 0xc018bc
+ObjectPool<CColModel>* gColModelPool; // 0xc018bc name: Android CPools::ms_pColModelPool
 
 // col model pool New (see include/Pool.h)
 // 0x41a920 target: ?New@?$ObjectPool@VCColModel@@@@QAEPAVCColModel@@XZ
@@ -370,11 +370,11 @@ template void ObjectPool<CColModel>::Delete(CColModel*);
 
 // CColModel operator new: from the col model pool
 // 0x41a9b0 target: ??2CColModel@@SAPAXI@Z
-void* CColModel::operator new(size_t) { return gColModelPool_c018bc->New(); }
+void* CColModel::operator new(size_t) { return gColModelPool->New(); }
 
 // CColModel operator delete: back to the col model pool
 // 0x41a9c0 target: ??3CColModel@@SAXPAX@Z
-void CColModel::operator delete(void* p) { gColModelPool_c018bc->Delete((CColModel*)p); }
+void CColModel::operator delete(void* p) { gColModelPool->Delete((CColModel*)p); }
 
 // col point copy: position, normal, surface / piece / light of both sides, depth
 // 0x41aa00
@@ -395,8 +395,8 @@ void CSphere::Set(float r, const CVector& c) {
     m_center = c;
 }
 
-// 0x41aa80 target: ?Set_41aa80@CColSphere@@QAEXMABUCVector@@EEE@Z
-void CColSphere::Set_41aa80(float r, const CVector& c, unsigned char m, unsigned char f, unsigned char l) {
+// 0x41aa80 target: ?Set@CColSphere@@QAEXMABUCVector@@EEE@Z
+void CColSphere::Set(float r, const CVector& c, unsigned char m, unsigned char f, unsigned char l) {
     m_radius = r;
     m_center = c;
     m_Surface.m_nMaterial = m;
@@ -425,7 +425,7 @@ void CColDisk::Set(float startRadius, const CVector& start, const CVector& end, 
 // 0x41ab70 target: ??XCVector@@QAEAAU0@M@Z
 
 void RequestModel_408b00(int id, int flags);         // 0x408b00
-void RemoveModel_408cd0(int id);                     // 0x408cd0
+void StreamingRemoveModel(int id);                     // 0x408cd0
 
 // 0x41aba0
 bool CColSphere::IntersectRay(const CVector* from, const CVector* dir, CVector* in, CVector* out) {

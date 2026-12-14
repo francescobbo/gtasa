@@ -791,7 +791,7 @@ CTask* CTaskComplexUseMobilePhone::ControlSubTask(CPed* p) {
 }
 
 bool Func_62f140(int model);                       // 0x62f140 the model swims (Entity/Ped/PedPopulation.cpp)
-extern int g_9e22a4;                               // 0x9e22a4
+extern int gEntryExitState;                               // 0x9e22a4
 
 // 0x657430
 bool CTaskComplexUseGoggles::MakeAbortable(CPed* a, int b, CEvent* c) { return m_pSubTask->MakeAbortable(a, b, c); }
@@ -933,7 +933,7 @@ CTaskSimpleWaitUntilAreaCodesMatch::~CTaskSimpleWaitUntilAreaCodesMatch() {
 bool CTaskSimpleWaitUntilAreaCodesMatch::ProcessPed(CPed* p) {
     if (!m_pedToWaitFor)
         return true;
-    if (g_9e22a4) {
+    if (gEntryExitState) {
         if (!(p->m_nPedFlags & 0x100))
             return CTaskSimpleStandStill::ProcessPed(p);
         return false;
@@ -958,7 +958,7 @@ bool CTaskSimpleWaitUntilLeaderAreaCodesMatch::MakeAbortable(CPed* p, int b, CEv
 bool CTaskSimpleWaitUntilLeaderAreaCodesMatch::ProcessPed(CPed* p) {
     CPed* ped = p;
     bool done;
-    if (!m_pedToWaitFor || (!g_9e22a4 && m_pedToWaitFor->m_areaCode == ped->m_areaCode)) {
+    if (!m_pedToWaitFor || (!gEntryExitState && m_pedToWaitFor->m_areaCode == ped->m_areaCode)) {
         ped->m_flags |= 1;
         return true;
     }

@@ -95,7 +95,7 @@ int GxtStrlen(const char* s);                                                   
 char gKeyName_bfe80c[0x32]; // 0xbfe80c
 char gKeyName_bfe7ec[0x20]; // 0xbfe7ec
 extern char g_bfe7cc[0x20];                                                            // 0xbfe7cc
-void Func_77bd20(LPARAM* key, int down); // 0x77bd20
+void SendShiftKeyEvents(LPARAM* key, int down); // 0x77bd20
 extern char gDebugKeyboardPad;                 // 0xc007a0
 int FileRead(FILE* f, void* buf, int size);     // 0x5488f0
 float GetATanOfXY(float x, float y); // 0x54cbd0 (the angle of (x, y))
@@ -107,27 +107,27 @@ CControllerConfig gControls;        // 0xbfd4e0
 // Mouse binding in slot 2 with priority = (bindings used) + 1; no renumbering (inlined in the original).
 static void SetMouseBinding(CControllerConfig* c, int action, int button) {
     int n = 0;
-    if (c->field_b78[action][0].key != 0x420) n = 1;
-    if (c->field_b78[action][1].key != 0x420) n++;
-    if (c->field_b78[action][2].key != 0) n++;
-    if (c->field_b78[action][3].key != 0) n++;
-    c->field_b78[action][2].priority = n + 1;
-    c->field_b78[action][2].key = button;
+    if (c->ConfigurationForAction[action][0].key != 0x420) n = 1;
+    if (c->ConfigurationForAction[action][1].key != 0x420) n++;
+    if (c->ConfigurationForAction[action][2].key != 0) n++;
+    if (c->ConfigurationForAction[action][3].key != 0) n++;
+    c->ConfigurationForAction[action][2].priority = n + 1;
+    c->ConfigurationForAction[action][2].key = button;
 }
 
 // The last binding of each block stores the key before the priority in the original (sic).
 static void SetMouseBindingLast(CControllerConfig* c, int action, int button) {
     int n = 0;
-    if (c->field_b78[action][0].key != 0x420) n = 1;
-    if (c->field_b78[action][1].key != 0x420) n++;
-    if (c->field_b78[action][2].key != 0) n++;
-    if (c->field_b78[action][3].key != 0) n++;
-    c->field_b78[action][2].key = button;
-    c->field_b78[action][2].priority = n + 1;
+    if (c->ConfigurationForAction[action][0].key != 0x420) n = 1;
+    if (c->ConfigurationForAction[action][1].key != 0x420) n++;
+    if (c->ConfigurationForAction[action][2].key != 0) n++;
+    if (c->ConfigurationForAction[action][3].key != 0) n++;
+    c->ConfigurationForAction[action][2].key = button;
+    c->ConfigurationForAction[action][2].priority = n + 1;
 }
 
 // the key is re-read for each use (an accessor in the original?); reading it once into a local doesn't match
-static inline int GetKey_53e(CControllerConfig* c, int action, int type) { return c->field_b78[action][type].key; }
+static inline int GetKey_53e(CControllerConfig* c, int action, int type) { return c->ConfigurationForAction[action][type].key; }
 
 // one bound key (slot 0/1 keyboard, 2 mouse) is down: feed the pad state at stateOffset
 __forceinline void CControllerConfig::ApplyKey_540600(int key, int slot, CControllerState CPad::* stateMember) {
@@ -137,7 +137,7 @@ __forceinline void CControllerConfig::ApplyKey_540600(int key, int slot, CContro
         CPlayerPed* ped = FindPlayerPed(-1);
         if (ped && ped->m_pedState == 0x32) {
             inCar = true;
-            if (pad->field_10e)
+            if (pad->DisablePlayerControls)
                 inCar = false;
         }
     }
@@ -148,32 +148,33 @@ __forceinline void CControllerConfig::ApplyKey_540600(int key, int slot, CContro
     if (!pad)
         return;
     if (inCar) {
-        Func_53dcf0(key, slot, st);
-        if (field_b78[10][slot].key == key)
+        AffectControllerStateOn_ButtonDown_Driving(key, slot, st);
+        if (ConfigurationForAction[10][slot].key == key)
             st->w[0xf] = 0xff;
     } else {
-        Func_53e090(key, slot, st);
+        AffectControllerStateOn_ButtonDown_FirstAndThirdPersonOnly(key, slot, st);
         if (special)
-            Func_53df90(key, slot, st);
+            AffectControllerStateOn_ButtonDown_FirstPersonOnly(key, slot, st);
         else {
-            Func_53dfe0(key, slot, st);
-            if (field_b78[10][slot].key == key)
+            AffectControllerStateOn_ButtonDown_ThirdPersonOnly(key, slot, st);
+            if (ConfigurationForAction[10][slot].key == key)
                 st->w[0xf] = 0xff;
         }
     }
-    Func_53e2d0(key, slot, st);
+    AffectControllerStateOn_ButtonDown_AllStates(key, slot, st);
 }
 
 // writes the bindings: for each slot 0..3, every action's index then its 8-byte binding
+// name: Android CControllerConfigManager::GetJoyButtonJustDown
 // 0x53b320
-int CControllerConfig::Func_53b320() {
+int CControllerConfig::GetJoyButtonJustDown() {
     for (int i = 0; i < 16; ++i) {
-        if (!field_22c) {
+        if (!m_bPadPolled) {
             if ((m_NewJoyState[0x30 + i] & 0x80) && !(m_OldJoyState[0x30 + i] & 0x80))
                 return i + 1;
         } else {
             unsigned mask = 1u << i;
-            if ((field_228 & mask) && !(field_224 & mask))
+            if ((m_NewXInputButtons & mask) && !(m_OldXInputButtons & mask))
                 return i + 1;
         }
     }
@@ -188,7 +189,7 @@ void CControllerConfig::Func_53b370(FILE* f) {
     for (int slot = 0; slot < 4; slot++)
         for (int i = 0; i < 0x3b; i++) {
             FileWrite(f, &i, 4);
-            FileWrite(f, &gControls.field_b78[i][slot], 8);
+            FileWrite(f, &gControls.ConfigurationForAction[i][slot], 8);
         }
 }
 
@@ -350,71 +351,71 @@ void __stdcall Draft_53bbc0(int param_1, int param_2) {
     if ((param_1 != 0) && (iVar1 = CPad::GetPad(param_2), iVar1 != 0)) {
         switch (param_1) {
             case 5:
-                iVar1->field_b2 = 0xff;
+                iVar1->PCTempJoyState.LeftShoulder2 = 0xff;
                 break;
             case 6:
-                iVar1->field_b6 = 0xff;
+                iVar1->PCTempJoyState.RightShoulder2 = 0xff;
                 break;
             case 7:
-                iVar1->field_b0 = 0xff;
+                iVar1->PCTempJoyState.LeftShoulder1 = 0xff;
                 break;
             case 8:
-                iVar1->field_b4 = 0xff;
+                iVar1->PCTempJoyState.RightShoulder1 = 0xff;
                 break;
             case 9:
-                iVar1->field_c2 = 0xff;
+                iVar1->PCTempJoyState.Select = 0xff;
                 break;
             case 10:
-                iVar1->field_cc = 0xff;
+                iVar1->PCTempJoyState.ShockButtonL = 0xff;
                 break;
             case 0xb:
-                iVar1->field_ce = 0xff;
+                iVar1->PCTempJoyState.ShockButtonR = 0xff;
                 break;
             case 0xc:
                 if (param_2 == 1) {
-                    iVar1->field_c0 = 0xff;
+                    iVar1->PCTempJoyState.Start = 0xff;
                 }
                 break;
             case 0xd:
-                iVar1->field_b8 = 0xff;
+                iVar1->PCTempJoyState.DPadUp = 0xff;
                 break;
             case 0xe:
-                iVar1->field_be = 0xff;
+                iVar1->PCTempJoyState.DPadRight = 0xff;
                 break;
             case 0xf:
-                iVar1->field_ba = 0xff;
+                iVar1->PCTempJoyState.DPadDown = 0xff;
                 break;
             case 0x10:
-                iVar1->field_bc = 0xff;
+                iVar1->PCTempJoyState.DPadLeft = 0xff;
         }
         if ((gPad0VendorId == 0x3427) && (gPad0ProductId == 0x1190)) {
             switch (param_1) {
                 case 1:
-                    iVar1->field_c6 = 0xff;
+                    iVar1->PCTempJoyState.ButtonTriangle = 0xff;
                     return;
                 case 2:
-                    iVar1->field_ca = 0xff;
+                    iVar1->PCTempJoyState.ButtonCircle = 0xff;
                     return;
                 case 3:
-                    iVar1->field_c8 = 0xff;
+                    iVar1->PCTempJoyState.ButtonCross = 0xff;
                     return;
                 case 4:
-                    iVar1->field_c4 = 0xff;
+                    iVar1->PCTempJoyState.ButtonSquare = 0xff;
                     return;
             }
         } else {
             switch (param_1) {
                 case 1:
-                    iVar1->field_ca = 0xff;
+                    iVar1->PCTempJoyState.ButtonCircle = 0xff;
                     break;
                 case 2:
-                    iVar1->field_c8 = 0xff;
+                    iVar1->PCTempJoyState.ButtonCross = 0xff;
                     return;
                 case 3:
-                    iVar1->field_c4 = 0xff;
+                    iVar1->PCTempJoyState.ButtonSquare = 0xff;
                     return;
                 case 4:
-                    iVar1->field_c6 = 0xff;
+                    iVar1->PCTempJoyState.ButtonTriangle = 0xff;
                     return;
             }
         }
@@ -429,71 +430,71 @@ void __stdcall Draft_53bde0(int param_1, int param_2) {
     if ((param_1 != 0) && (iVar1 = CPad::GetPad(param_2), iVar1 != 0)) {
         switch (param_1) {
             case 5:
-                iVar1->field_b2 = 0;
+                iVar1->PCTempJoyState.LeftShoulder2 = 0;
                 break;
             case 6:
-                iVar1->field_b6 = 0;
+                iVar1->PCTempJoyState.RightShoulder2 = 0;
                 break;
             case 7:
-                iVar1->field_b0 = 0;
+                iVar1->PCTempJoyState.LeftShoulder1 = 0;
                 break;
             case 8:
-                iVar1->field_b4 = 0;
+                iVar1->PCTempJoyState.RightShoulder1 = 0;
                 break;
             case 9:
-                iVar1->field_c2 = 0;
+                iVar1->PCTempJoyState.Select = 0;
                 break;
             case 10:
-                iVar1->field_cc = 0;
+                iVar1->PCTempJoyState.ShockButtonL = 0;
                 break;
             case 0xb:
-                iVar1->field_ce = 0;
+                iVar1->PCTempJoyState.ShockButtonR = 0;
                 break;
             case 0xc:
                 if (param_2 == 1) {
-                    iVar1->field_c0 = 0;
+                    iVar1->PCTempJoyState.Start = 0;
                 }
                 break;
             case 0xd:
-                iVar1->field_b8 = 0;
+                iVar1->PCTempJoyState.DPadUp = 0;
                 break;
             case 0xe:
-                iVar1->field_be = 0;
+                iVar1->PCTempJoyState.DPadRight = 0;
                 break;
             case 0xf:
-                iVar1->field_ba = 0;
+                iVar1->PCTempJoyState.DPadDown = 0;
                 break;
             case 0x10:
-                iVar1->field_bc = 0;
+                iVar1->PCTempJoyState.DPadLeft = 0;
         }
         if ((gPad0VendorId == 0x3427) && (gPad0ProductId == 0x1190)) {
             switch (param_1) {
                 case 1:
-                    iVar1->field_c6 = 0;
+                    iVar1->PCTempJoyState.ButtonTriangle = 0;
                     return;
                 case 2:
-                    iVar1->field_ca = 0;
+                    iVar1->PCTempJoyState.ButtonCircle = 0;
                     return;
                 case 3:
-                    iVar1->field_c8 = 0;
+                    iVar1->PCTempJoyState.ButtonCross = 0;
                     return;
                 case 4:
-                    iVar1->field_c4 = 0;
+                    iVar1->PCTempJoyState.ButtonSquare = 0;
                     return;
             }
         } else {
             switch (param_1) {
                 case 1:
-                    iVar1->field_ca = 0;
+                    iVar1->PCTempJoyState.ButtonCircle = 0;
                     break;
                 case 2:
-                    iVar1->field_c8 = 0;
+                    iVar1->PCTempJoyState.ButtonCross = 0;
                     return;
                 case 3:
-                    iVar1->field_c4 = 0;
+                    iVar1->PCTempJoyState.ButtonSquare = 0;
                     return;
                 case 4:
-                    iVar1->field_c6 = 0;
+                    iVar1->PCTempJoyState.ButtonTriangle = 0;
                     return;
             }
         }
@@ -501,19 +502,21 @@ void __stdcall Draft_53bde0(int param_1, int param_2) {
     return;
 }
 
+// name: Android CControllerConfigManager::ClearSimButtonPressCheckers
 // 0x53bfb0
-void CControllerConfig::Func_53bfb0() {
+void CControllerConfig::ClearSimButtonPressCheckers() {
     char zero = 0;
     for (int j = 0; j < 4; ++j) {
-        field_12d8[0][j] = zero;
-        field_12d8[1][j] = zero;
-        field_12d8[2][j] = zero;
-        field_12d8[3][j] = zero;
+        m_bStickMovementBothDown[0][j] = zero;
+        m_bStickMovementBothDown[1][j] = zero;
+        m_bStickMovementBothDown[2][j] = zero;
+        m_bStickMovementBothDown[3][j] = zero;
     }
 }
 
+// name: Android CControllerConfigManager::GetIsKeyboardKeyDown
 // 0x53bfd0
-bool CControllerConfig::Func_53bfd0(int key) {
+bool CControllerConfig::GetIsKeyboardKeyDown(int key) {
     if (key < 0xff) {
         CPad::GetPad(0);
         if (gNewKeyState.standardKeys[key])
@@ -1048,8 +1051,9 @@ char CControllerConfig::GetIsKeyboardKeyJustDown(int key) {
 }
 
 // mouse binding 1..7 = left, middle, right, wheel up, wheel down, x1, x2 -> byte in the mouse state (gMouseCur, 0xc007b8)
+// name: Android CControllerConfigManager::GetIsMouseButtonDown
 // 0x53d1b0
-bool CControllerConfig::Func_53d1b0(int key) {
+bool CControllerConfig::GetIsMouseButtonDown(int key) {
     switch (key) {
         case 1:
             CPad::GetPad(0);
@@ -1083,8 +1087,9 @@ bool CControllerConfig::Func_53d1b0(int key) {
     return false;
 }
 
+// name: Android CControllerConfigManager::GetIsMouseButtonUp
 // 0x53d2a0
-bool CControllerConfig::Func_53d2a0(int key) {
+bool CControllerConfig::GetIsMouseButtonUp(int key) {
     switch (key) {
         case 1:
             CPad::GetPad(0);
@@ -1257,7 +1262,7 @@ int __stdcall Draft_53d570(unsigned int param_1) {
 // Name of the mouse button bound to action (slot 2), from the GXT, or 0.
 // 0x53d620
 char* CControllerConfig::Func_53d620(int action) {
-    switch (field_b78[action][2].key) {
+    switch (ConfigurationForAction[action][2].key) {
         case 1: return gText.Get("FEC_MSL");
         case 2: return gText.Get("FEC_MSM");
         case 3: return gText.Get("FEC_MSR");
@@ -1271,7 +1276,7 @@ char* CControllerConfig::Func_53d620(int action) {
 
 // 0x53d6f0
 char* CControllerConfig::Func_53d6f0(int action) {
-    int key = field_b78[action][3].key;
+    int key = ConfigurationForAction[action][3].key;
     if (!key)
         return 0;
     InsertNumbers(gText.Get("FEC_JBO"), key, -1, -1, -1, -1, -1, g_bfe7cc);
@@ -1281,16 +1286,16 @@ char* CControllerConfig::Func_53d6f0(int action) {
 // 0x53d740
 char CControllerConfig::GetNumOfSettingsForAction(int action) {
     int n = 0;
-    if (field_b78[action][0].key != 0x420) n = 1;
-    if (field_b78[action][1].key != 0x420) n++;
-    if (field_b78[action][2].key != 0) n++;
-    if (field_b78[action][3].key != 0) n++;
+    if (ConfigurationForAction[action][0].key != 0x420) n = 1;
+    if (ConfigurationForAction[action][1].key != 0x420) n++;
+    if (ConfigurationForAction[action][2].key != 0) n++;
+    if (ConfigurationForAction[action][3].key != 0) n++;
     return (char)n;
 }
 
 // 0x53d790
 int CControllerConfig::BindingKey(int action, int slot) {
-    return field_b78[action][slot].key;
+    return ConfigurationForAction[action][slot].key;
 }
 
 // 0x53d7b0
@@ -1299,10 +1304,10 @@ void CControllerConfig::Func_53d7b0(int unused0) {
     int i = 0;
     unsigned int mask = 1;
     do {
-        if (field_22c == 0) {
+        if (m_bPadPolled == 0) {
             if (m_NewJoyState[0x30 + i] & 0x80) goto set;
         } else {
-            if (this->field_228 & mask) goto set;
+            if (this->m_NewXInputButtons & mask) goto set;
         }
         field_b65[i] = 0;
         goto next;
@@ -1327,31 +1332,32 @@ const char* CControllerConfig::Func_53d820(int a0) {
 
 // 0x53d850
 int CControllerConfig::GetMouseBindingKey(int action) {
-    return field_b78[action][2].key;
+    return ConfigurationForAction[action][2].key;
 }
 
 // 0x53d870
 void CControllerConfig::SetMouseButtonAssociatedWithAction(int action, int button) {
     unsigned int n = 0;
-    if (field_b78[action][0].key != 0x420) n = 1;
-    if (field_b78[action][1].key != 0x420) {
+    if (ConfigurationForAction[action][0].key != 0x420) n = 1;
+    if (ConfigurationForAction[action][1].key != 0x420) {
         n = n + 1;
     }
-    if (field_b78[action][2].key != 0) {
+    if (ConfigurationForAction[action][2].key != 0) {
         n = n + 1;
     }
-    if (field_b78[action][3].key != 0) {
+    if (ConfigurationForAction[action][3].key != 0) {
         n = n + 1;
     }
-    field_b78[action][2].key = button;
-    field_b78[action][2].priority = n + 1;
+    ConfigurationForAction[action][2].key = button;
+    ConfigurationForAction[action][2].priority = n + 1;
 }
 
 // Renumbers the priorities of one action's four bindings: for each rank 1..4 that no binding
 // has, the binding with the lowest higher priority takes it.
+// name: Android CControllerConfigManager::ResetSettingOrder
 // 0x53d8d0
-void CControllerConfig::Func_53d8d0(int action) {
-    CControllerBinding* b = field_b78[action];
+void CControllerConfig::ResetSettingOrder(int action) {
+    CControllerBinding* b = ConfigurationForAction[action];
     for (int rank = 1; rank < 5; rank++) {
         bool have = false;
         for (int k = 0; k < 4; k++)
@@ -1374,10 +1380,11 @@ void CControllerConfig::Func_53d8d0(int action) {
 }
 
 // Default mouse bindings for the buttons / wheel the mouse has (codes 1..5).
+// name: Android CControllerConfigManager::InitDefaultControlConfigMouse
 // 0x53d9f0
-void CControllerConfig::Func_53d9f0(const CMouseControllerState& mouse, bool unused) {
+void CControllerConfig::InitDefaultControlConfigMouse(const CMouseControllerState& mouse, bool unused) {
     if (mouse.lmb) {
-        field_12e8 = 1;
+        MouseFoundInitSet = 1;
         SetMouseBinding(this, 0x0, 1);
         SetMouseBindingLast(this, 0x12, 1);
     }
@@ -1401,253 +1408,258 @@ void CControllerConfig::Func_53d9f0(const CMouseControllerState& mouse, bool unu
 
 // Pad-state helpers for key down (0x53dcf0..0x53e2d0) and up (0x53e380): each sets the shorts of the
 // pad state for the actions bound to key in slot; see 0x53e090 for the stick axes.
+// name: Android CControllerConfigManager::AffectControllerStateOn_ButtonDown_Driving
 // 0x53dcf0
-void CControllerConfig::Func_53dcf0(int key, int slot, CControllerState* state) {
+void CControllerConfig::AffectControllerStateOn_ButtonDown_Driving(int key, int slot, CControllerState* state) {
     short* s = state->w;
-    if (field_b78[0x12][slot].key == key)
+    if (ConfigurationForAction[0x12][slot].key == key)
         s[0x11] = 0xff;
-    if (field_b78[0x13][slot].key == key)
+    if (ConfigurationForAction[0x13][slot].key == key)
         s[4] = 0xff;
-    if (field_b78[0x24][slot].key == key) {
+    if (ConfigurationForAction[0x24][slot].key == key) {
         s[5] = 0xff;
         s[7] = 0xff;
     }
-    if (field_b78[0x22][slot].key == key)
+    if (ConfigurationForAction[0x22][slot].key == key)
         s[5] = 0xff;
-    if (field_b78[0x23][slot].key == key)
+    if (ConfigurationForAction[0x23][slot].key == key)
         s[7] = 0xff;
-    if (field_b78[0x25][slot].key == key)
+    if (ConfigurationForAction[0x25][slot].key == key)
         s[0x16] = 0xff;
-    if (field_b78[0x1d][slot].key == key)
+    if (ConfigurationForAction[0x1d][slot].key == key)
         s[0x12] = 0xff;
-    if (field_b78[0x1f][slot].key == key)
+    if (ConfigurationForAction[0x1f][slot].key == key)
         s[6] = 0xff;
-    if (field_b78[0x18][slot].key == key)
+    if (ConfigurationForAction[0x18][slot].key == key)
         s[0x10] = 0xff;
-    if (field_b78[0x19][slot].key == key)
+    if (ConfigurationForAction[0x19][slot].key == key)
         s[0xe] = 0xff;
-    if (field_b78[0x16][slot].key == key) {
-        if (field_12d8[1][slot]) {
+    if (ConfigurationForAction[0x16][slot].key == key) {
+        if (m_bStickMovementBothDown[1][slot]) {
             s[1] = 0;
-            field_12d8[1][slot] = 1;
+            m_bStickMovementBothDown[1][slot] = 1;
         } else
             s[1] = -128;
     }
-    if (field_b78[0x17][slot].key == key) {
-        if (field_12d8[1][slot]) {
+    if (ConfigurationForAction[0x17][slot].key == key) {
+        if (m_bStickMovementBothDown[1][slot]) {
             s[1] = 0;
-            field_12d8[1][slot] = 1;
+            m_bStickMovementBothDown[1][slot] = 1;
         } else
             s[1] = 128;
     }
-    if (field_b78[0x14][slot].key == key) {
-        if (field_12d8[0][slot]) {
+    if (ConfigurationForAction[0x14][slot].key == key) {
+        if (m_bStickMovementBothDown[0][slot]) {
             s[0] = 0;
-            field_12d8[0][slot] = 1;
+            m_bStickMovementBothDown[0][slot] = 1;
         } else
             s[0] = -128;
     }
-    if (field_b78[0x15][slot].key == key) {
-        if (field_12d8[0][slot]) {
+    if (ConfigurationForAction[0x15][slot].key == key) {
+        if (m_bStickMovementBothDown[0][slot]) {
             s[0] = 0;
-            field_12d8[0][slot] = 1;
+            m_bStickMovementBothDown[0][slot] = 1;
         } else
             s[0] = 128;
     }
-    if (field_b78[0x1a][slot].key == key)
+    if (ConfigurationForAction[0x1a][slot].key == key)
         s[8] = 0xff;
-    if (field_b78[0x1b][slot].key == key)
+    if (ConfigurationForAction[0x1b][slot].key == key)
         s[9] = 0xff;
-    if (field_b78[0x1c][slot].key == key)
+    if (ConfigurationForAction[0x1c][slot].key == key)
         s[0x17] = 0xff;
-    if (field_b78[0x1e][slot].key == key)
+    if (ConfigurationForAction[0x1e][slot].key == key)
         s[0x13] = 0xff;
-    if (field_b78[0x26][slot].key == key) {
-        if (s[2] == 128 || field_12d8[2][slot]) {
+    if (ConfigurationForAction[0x26][slot].key == key) {
+        if (s[2] == 128 || m_bStickMovementBothDown[2][slot]) {
             s[2] = 0;
-            field_12d8[2][slot] = 1;
+            m_bStickMovementBothDown[2][slot] = 1;
         } else
             s[2] = -128;
     }
-    if (field_b78[0x27][slot].key == key) {
-        if (s[2] == -128 || field_12d8[2][slot]) {
+    if (ConfigurationForAction[0x27][slot].key == key) {
+        if (s[2] == -128 || m_bStickMovementBothDown[2][slot]) {
             s[2] = 0;
-            field_12d8[2][slot] = 1;
+            m_bStickMovementBothDown[2][slot] = 1;
         } else
             s[2] = 128;
     }
-    if (field_b78[0x28][slot].key == key) {
-        if (s[3] == -128 || field_12d8[3][slot]) {
+    if (ConfigurationForAction[0x28][slot].key == key) {
+        if (s[3] == -128 || m_bStickMovementBothDown[3][slot]) {
             s[3] = 0;
-            field_12d8[3][slot] = 1;
+            m_bStickMovementBothDown[3][slot] = 1;
         } else
             s[3] = 128;
     }
-    if (field_b78[0x29][slot].key == key) {
-        if (s[3] == 128 || field_12d8[3][slot]) {
+    if (ConfigurationForAction[0x29][slot].key == key) {
+        if (s[3] == 128 || m_bStickMovementBothDown[3][slot]) {
             s[3] = 0;
-            field_12d8[3][slot] = 1;
+            m_bStickMovementBothDown[3][slot] = 1;
         } else
             s[3] = -128;
     }
 }
 
+// name: Android CControllerConfigManager::AffectControllerStateOn_ButtonDown_FirstPersonOnly
 // 0x53df90
-void CControllerConfig::Func_53df90(int key, int slot, CControllerState* state) {
+void CControllerConfig::AffectControllerStateOn_ButtonDown_FirstPersonOnly(int key, int slot, CControllerState* state) {
     short* s = state->w;
-    if (field_b78[8][slot].key == key)
+    if (ConfigurationForAction[8][slot].key == key)
         s[0xe] = 0xff;
-    if (field_b78[9][slot].key == key)
+    if (ConfigurationForAction[9][slot].key == key)
         s[0x10] = 0xff;
-    if (field_b78[0xf][slot].key == key)
+    if (ConfigurationForAction[0xf][slot].key == key)
         s[0x12] = 0xff;
 }
 
+// name: Android CControllerConfigManager::AffectControllerStateOn_ButtonDown_ThirdPersonOnly
 // 0x53dfe0
-void CControllerConfig::Func_53dfe0(int key, int slot, CControllerState* state) {
+void CControllerConfig::AffectControllerStateOn_ButtonDown_ThirdPersonOnly(int key, int slot, CControllerState* state) {
     short* s = state->w;
-    if (field_b78[0xe][slot].key == key)
+    if (ConfigurationForAction[0xe][slot].key == key)
         s[0x13] = 0xff;
-    if (field_b78[0xc][slot].key == key)
+    if (ConfigurationForAction[0xc][slot].key == key)
         s[0xe] = 0xff;
-    if (field_b78[0x10][slot].key == key)
+    if (ConfigurationForAction[0x10][slot].key == key)
         s[4] = 0xff;
-    if (field_b78[3][slot].key == key)
+    if (ConfigurationForAction[3][slot].key == key)
         s[5] = 0xff;
-    if (field_b78[2][slot].key == key)
+    if (ConfigurationForAction[2][slot].key == key)
         s[7] = 0xff;
-    if (field_b78[0xd][slot].key == key)
+    if (ConfigurationForAction[0xd][slot].key == key)
         s[0x10] = 0xff;
-    if (field_b78[0xf][slot].key == key)
+    if (ConfigurationForAction[0xf][slot].key == key)
         s[0x12] = 0xff;
-    if (gMenu.field_cc == 1 && field_b78[0x2c][slot].key == key)
+    if (gMenu.m_ControlMethod == 1 && ConfigurationForAction[0x2c][slot].key == key)
         s[4] = 0xff;
 }
 
 // Key down for the on-foot actions: sets the pad state's shorts for actions bound to key in slot.
-// The stick pairs use field_12d8[axis][slot]: pressing the second direction while the first is held
+// The stick pairs use m_bStickMovementBothDown[axis][slot]: pressing the second direction while the first is held
 // (flag set, or the opposite value already there for 0x20/0x21, 0x33/0x34) centres the axis and sets the flag.
+// name: Android CControllerConfigManager::AffectControllerStateOn_ButtonDown_FirstAndThirdPersonOnly
 // 0x53e090
-void CControllerConfig::Func_53e090(int key, int slot, CControllerState* state) {
+void CControllerConfig::AffectControllerStateOn_ButtonDown_FirstAndThirdPersonOnly(int key, int slot, CControllerState* state) {
     CPad::GetPad(0);
     short* s = state->w;
-    if (field_b78[0][slot].key == key)
+    if (ConfigurationForAction[0][slot].key == key)
         s[0x11] = 0xff;
-    if (field_b78[1][slot].key == key)
+    if (ConfigurationForAction[1][slot].key == key)
         s[4] = 0xff;
-    if (field_b78[0x2d][slot].key == key)
+    if (ConfigurationForAction[0x2d][slot].key == key)
         s[6] = 0xff;
-    if (field_b78[4][slot].key == key) {
-        if (field_12d8[1][slot]) {
+    if (ConfigurationForAction[4][slot].key == key) {
+        if (m_bStickMovementBothDown[1][slot]) {
             s[1] = 0;
-            field_12d8[1][slot] = 1;
+            m_bStickMovementBothDown[1][slot] = 1;
         } else
             s[1] = -128;
     }
-    if (field_b78[5][slot].key == key) {
-        if (field_12d8[1][slot]) {
+    if (ConfigurationForAction[5][slot].key == key) {
+        if (m_bStickMovementBothDown[1][slot]) {
             s[1] = 0;
-            field_12d8[1][slot] = 1;
+            m_bStickMovementBothDown[1][slot] = 1;
         } else
             s[1] = 128;
     }
-    if (field_b78[6][slot].key == key) {
-        if (field_12d8[0][slot]) {
+    if (ConfigurationForAction[6][slot].key == key) {
+        if (m_bStickMovementBothDown[0][slot]) {
             s[0] = 0;
-            field_12d8[0][slot] = 1;
+            m_bStickMovementBothDown[0][slot] = 1;
         } else
             s[0] = -128;
     }
-    if (field_b78[7][slot].key == key) {
-        if (field_12d8[0][slot]) {
+    if (ConfigurationForAction[7][slot].key == key) {
+        if (m_bStickMovementBothDown[0][slot]) {
             s[0] = 0;
-            field_12d8[0][slot] = 1;
+            m_bStickMovementBothDown[0][slot] = 1;
         } else
             s[0] = 128;
     }
-    if (field_b78[0x11][slot].key == key)
+    if (ConfigurationForAction[0x11][slot].key == key)
         s[0x15] = 0xff;
-    if (field_b78[0x31][slot].key == key) {
+    if (ConfigurationForAction[0x31][slot].key == key) {
         if (s[9]) {
             s[9] = 0;
             s[8] = 0;
         } else
             s[8] = 0xff;
     }
-    if (field_b78[0x32][slot].key == key) {
+    if (ConfigurationForAction[0x32][slot].key == key) {
         if (s[8]) {
             s[9] = 0;
             s[8] = 0;
         } else
             s[9] = 0xff;
     }
-    if (field_b78[0x20][slot].key == key) {
-        if (s[2] == 128 || field_12d8[2][slot]) {
+    if (ConfigurationForAction[0x20][slot].key == key) {
+        if (s[2] == 128 || m_bStickMovementBothDown[2][slot]) {
             s[2] = 0;
-            field_12d8[2][slot] = 1;
+            m_bStickMovementBothDown[2][slot] = 1;
         } else
             s[2] = -128;
     }
-    if (field_b78[0x21][slot].key == key) {
-        if (s[2] == -128 || field_12d8[2][slot]) {
+    if (ConfigurationForAction[0x21][slot].key == key) {
+        if (s[2] == -128 || m_bStickMovementBothDown[2][slot]) {
             s[2] = 0;
-            field_12d8[2][slot] = 1;
+            m_bStickMovementBothDown[2][slot] = 1;
         } else
             s[2] = 128;
     }
-    if (gMenu.field_cc == 1) {
-        if (field_b78[0x33][slot].key == key) {
-            if (s[3] == -128 || field_12d8[3][slot]) {
+    if (gMenu.m_ControlMethod == 1) {
+        if (ConfigurationForAction[0x33][slot].key == key) {
+            if (s[3] == -128 || m_bStickMovementBothDown[3][slot]) {
                 s[3] = 0;
-                field_12d8[3][slot] = 1;
+                m_bStickMovementBothDown[3][slot] = 1;
             } else
                 s[3] = 128;
         }
-        if (field_b78[0x34][slot].key == key) {
-            if (s[3] == 128 || field_12d8[3][slot]) {
+        if (ConfigurationForAction[0x34][slot].key == key) {
+            if (s[3] == 128 || m_bStickMovementBothDown[3][slot]) {
                 s[3] = 0;
-                field_12d8[3][slot] = 1;
+                m_bStickMovementBothDown[3][slot] = 1;
             } else
                 s[3] = -128;
         }
     }
 }
 
+// name: Android CControllerConfigManager::AffectControllerStateOn_ButtonDown_AllStates
 // 0x53e2d0
-void CControllerConfig::Func_53e2d0(int key, int slot, CControllerState* state) {
+void CControllerConfig::AffectControllerStateOn_ButtonDown_AllStates(int key, int slot, CControllerState* state) {
     short* s = state->w;
-    if (field_b78[0xb][slot].key == key)
+    if (ConfigurationForAction[0xb][slot].key == key)
         s[0xd] = 0xff;
-    if (field_b78[0x30][slot].key == key) {
+    if (ConfigurationForAction[0x30][slot].key == key) {
         if (s[0xb]) {
             s[0xa] = 0;
             s[0xb] = 0;
         } else
             s[0xa] = 0xff;
     }
-    if (field_b78[0x2f][slot].key == key) {
+    if (ConfigurationForAction[0x2f][slot].key == key) {
         if (s[0xa]) {
             s[0xa] = 0;
             s[0xb] = 0;
         } else
             s[0xb] = 0xff;
     }
-    if (field_b78[0x2e][slot].key == key)
+    if (ConfigurationForAction[0x2e][slot].key == key)
         s[0x14] = 0xff;
 }
 
 // 0x53e350
 void CControllerConfig::Func_53e350(int key, int slot, void* state) {
-    if (field_b78[10][slot].key == key)
+    if (ConfigurationForAction[10][slot].key == key)
         ((short*)state)[0xf] = 0xff;
 }
 
 // 0x53e380
 void CControllerConfig::Func_53e380(int key, int slot, void* state) {
     short* s = (short*)state;
-    if (field_b78[0x2e][slot].key == key)
+    if (ConfigurationForAction[0x2e][slot].key == key)
         s[0x14] = 0;
-    if (field_b78[0x25][slot].key == key)
+    if (ConfigurationForAction[0x25][slot].key == key)
         s[0x16] = 0;
 }
 
@@ -1656,23 +1668,23 @@ void CControllerConfig::Func_53e380(int key, int slot, void* state) {
 void CControllerConfig::Func_53e3c0(int action, int slot) {
     switch (slot) {
         case 0:
-            field_b78[action][slot].key = 0x420;
-            field_b78[action][slot].priority = 0;
+            ConfigurationForAction[action][slot].key = 0x420;
+            ConfigurationForAction[action][slot].priority = 0;
             break;
         case 1:
-            field_b78[action][slot].key = 0x420;
-            field_b78[action][slot].priority = 0;
+            ConfigurationForAction[action][slot].key = 0x420;
+            ConfigurationForAction[action][slot].priority = 0;
             break;
         case 2:
-            field_b78[action][slot].key = 0;
-            field_b78[action][slot].priority = 0;
+            ConfigurationForAction[action][slot].key = 0;
+            ConfigurationForAction[action][slot].priority = 0;
             break;
         case 3:
-            field_b78[action][slot].key = 0;
-            field_b78[action][slot].priority = 0;
+            ConfigurationForAction[action][slot].key = 0;
+            ConfigurationForAction[action][slot].priority = 0;
             break;
     }
-    Func_53d8d0(action);
+    ResetSettingOrder(action);
 }
 
 // Name of the keyboard key bound to action in slot type (0/1): the character itself, or a GXT "FEC_*" text; 0 if none.
@@ -1690,12 +1702,12 @@ char* CControllerConfig::Func_53e440(int action, int type) {
         if (c == ' ')
             return gText.Get("FEC_SPC");
         if (c == '^') {
-            if (gMenu.field_80 == 2) {
+            if (gMenu.m_PrefsKeyboardLanguage == 2) {
                 gKeyName_bfe80c[0] = '|';
                 gKeyName_bfe80c[1] = 0;
                 return gKeyName_bfe80c;
             }
-        } else if (c == (char)0xb2 && gMenu.field_80 == 1) {
+        } else if (c == (char)0xb2 && gMenu.m_PrefsKeyboardLanguage == 1) {
             gKeyName_bfe80c[0] = '2';
             gKeyName_bfe80c[1] = 0;
             return gKeyName_bfe80c;
@@ -1774,13 +1786,13 @@ char* CControllerConfig::Func_53e440(int action, int type) {
 // 0x53ea30
 void CControllerConfig::Func_53ea30(unsigned short action, char* out, int size) {
     char* s;
-    if (gMenu.field_cc && field_b78[action][3].key) {
-        InsertNumbers(gText.Get("FEC_JBO"), field_b78[action][3].key, -1, -1, -1, -1, -1, g_bfe7cc);
+    if (gMenu.m_ControlMethod && ConfigurationForAction[action][3].key) {
+        InsertNumbers(gText.Get("FEC_JBO"), ConfigurationForAction[action][3].key, -1, -1, -1, -1, -1, g_bfe7cc);
         s = g_bfe7cc;
-    } else if (!gMenu.field_cc && (s = Func_53d620(action)) != 0) {
+    } else if (!gMenu.m_ControlMethod && (s = Func_53d620(action)) != 0) {
     } else if ((s = Func_53e440(action, 0)) == 0 && (s = Func_53e440(action, 1)) == 0) {
-        if (field_b78[action][3].key) {
-            InsertNumbers(gText.Get("FEC_JBO"), field_b78[action][3].key, -1, -1, -1, -1, -1, g_bfe7cc);
+        if (ConfigurationForAction[action][3].key) {
+            InsertNumbers(gText.Get("FEC_JBO"), ConfigurationForAction[action][3].key, -1, -1, -1, -1, -1, g_bfe7cc);
             s = g_bfe7cc;
         } else {
             s = Func_53d620(action);
@@ -1792,42 +1804,44 @@ void CControllerConfig::Func_53ea30(unsigned short action, char* out, int size) 
 
 // Binds key to slot of action, with priority = (bindings already used) + 1, after renumbering.
 // Unused = key 0x420 in slots 0 and 1, 0 in slots 2 and 3 (see 0x53eb60).
+// name: Android CControllerConfigManager::SetControllerKeyAssociatedWithAction
 // 0x53eaf0
-void CControllerConfig::Func_53eaf0(int action, int key, int slot) {
-    Func_53d8d0(action);
+void CControllerConfig::SetControllerKeyAssociatedWithAction(int action, int key, int slot) {
+    ResetSettingOrder(action);
     int n = 0;
-    if (field_b78[action][0].key != 0x420) n = 1;
-    if (field_b78[action][1].key != 0x420) n++;
-    if (field_b78[action][2].key != 0) n++;
-    if (field_b78[action][3].key != 0) n++;
-    field_b78[action][slot].key = key;
-    field_b78[action][slot].priority = n + 1;
+    if (ConfigurationForAction[action][0].key != 0x420) n = 1;
+    if (ConfigurationForAction[action][1].key != 0x420) n++;
+    if (ConfigurationForAction[action][2].key != 0) n++;
+    if (ConfigurationForAction[action][3].key != 0) n++;
+    ConfigurationForAction[action][slot].key = key;
+    ConfigurationForAction[action][slot].priority = n + 1;
 }
 
 // Default bindings: slots 0 and 1 key 0x420 / priority 0, slots 2 and 3 cleared, then renumbered.
+// name: Android CControllerConfigManager::MakeControllerActionsBlank
 // 0x53eb60
-void CControllerConfig::Func_53eb60() {
+void CControllerConfig::MakeControllerActionsBlank() {
     for (int slot = 0; slot < 4; slot++) {
         for (int i = 0; i < 0x3b; i++) {
             switch (slot) {
                 case 0:
-                    field_b78[i][0].key = 0x420;
-                    field_b78[i][0].priority = 0;
+                    ConfigurationForAction[i][0].key = 0x420;
+                    ConfigurationForAction[i][0].priority = 0;
                     break;
                 case 1:
-                    field_b78[i][1].key = 0x420;
-                    field_b78[i][1].priority = 0;
+                    ConfigurationForAction[i][1].key = 0x420;
+                    ConfigurationForAction[i][1].priority = 0;
                     break;
                 case 2:
-                    field_b78[i][2].key = 0;
-                    field_b78[i][2].priority = 0;
+                    ConfigurationForAction[i][2].key = 0;
+                    ConfigurationForAction[i][2].priority = 0;
                     break;
                 case 3:
-                    field_b78[i][3].key = 0;
-                    field_b78[i][3].priority = 0;
+                    ConfigurationForAction[i][3].key = 0;
+                    ConfigurationForAction[i][3].priority = 0;
                     break;
             }
-            Func_53d8d0(i);
+            ResetSettingOrder(i);
         }
     }
 }
@@ -1835,8 +1849,9 @@ void CControllerConfig::Func_53eb60() {
 // Binding block of gta_sa.set (file positioned after the header; version >= 7): false if any of
 // the 4 x 0x3b 12-byte records does not start with its action index; else resets to defaults and
 // reads the other 8 bytes of each record into the table at +0xb78. True also when there is nothing to read.
+// name: Android CControllerConfigManager::LoadSettings (same "THIS FILE IS NOT VALID YET" check)
 // 0x53ebf0
-bool CControllerConfig::Func_53ebf0(FILE* f) {
+bool CControllerConfig::LoadSettings(FILE* f) {
     char header[0x34];
     int version = 0;
     if (!f)
@@ -1858,225 +1873,227 @@ bool CControllerConfig::Func_53ebf0(FILE* f) {
         }
     }
     FileSeek(f, 4, SEEK_SET);
-    Func_53eb60();
+    MakeControllerActionsBlank();
     for (int slot = 0; slot < 4; slot++) {
         for (int i = 0; i < 0x3b; i++) {
             FileSeek(f, 4, SEEK_CUR);
-            FileRead(f, &field_b78[i][slot], 8); // into the table at +0xb78 (0xbfe058 + 8 * slot + 0x20 * i)
+            FileRead(f, &ConfigurationForAction[i][slot], 8); // into the table at +0xb78 (0xbfe058 + 8 * slot + 0x20 * i)
         }
     }
     return true;
 }
 
 // Default keyboard bindings (keys are the game's key codes: letters as ASCII, specials 0x3e8+),
-// with AZERTY / QWERTZ variants; then clears field_12d8. The original inlines most of the
+// with AZERTY / QWERTZ variants; then clears m_bStickMovementBothDown. The original inlines most of the
 // 0x53eaf0 calls.
+// name: Android CControllerConfigManager::InitDefaultControlConfiguration
 // 0x53ed00
-void CControllerConfig::Func_53ed00() {
-    Func_53eaf0(0x4, 0x3fb, 0);
-    Func_53eaf0(0x5, 0x3fc, 0);
-    Func_53eaf0(0x6, 0x3fd, 0);
-    Func_53eaf0(0x7, 0x3fe, 0);
-    if (gMenu.field_80 == 2) { // German (QWERTZ): Y and Z swapped
-        Func_53eaf0(0x2f, 0x5a, 0);
-        Func_53eaf0(0x8, 0x59, 1);
+void CControllerConfig::InitDefaultControlConfiguration() {
+    SetControllerKeyAssociatedWithAction(0x4, 0x3fb, 0);
+    SetControllerKeyAssociatedWithAction(0x5, 0x3fc, 0);
+    SetControllerKeyAssociatedWithAction(0x6, 0x3fd, 0);
+    SetControllerKeyAssociatedWithAction(0x7, 0x3fe, 0);
+    if (gMenu.m_PrefsKeyboardLanguage == 2) { // German (QWERTZ): Y and Z swapped
+        SetControllerKeyAssociatedWithAction(0x2f, 0x5a, 0);
+        SetControllerKeyAssociatedWithAction(0x8, 0x59, 1);
     } else {
-        Func_53eaf0(0x2f, 0x59, 0);
-        Func_53eaf0(0x8, 0x58, 1);
+        SetControllerKeyAssociatedWithAction(0x2f, 0x59, 0);
+        SetControllerKeyAssociatedWithAction(0x8, 0x58, 1);
     }
-    if (gMenu.field_80 == 1) { // French (AZERTY)
-        Func_53eaf0(0x4, 0x5a, 1);
-        Func_53eaf0(0x6, 0x51, 1);
-        Func_53eaf0(0x3, 0x41, 0);
-        Func_53eaf0(0x9, 0x57, 1);
+    if (gMenu.m_PrefsKeyboardLanguage == 1) { // French (AZERTY)
+        SetControllerKeyAssociatedWithAction(0x4, 0x5a, 1);
+        SetControllerKeyAssociatedWithAction(0x6, 0x51, 1);
+        SetControllerKeyAssociatedWithAction(0x3, 0x41, 0);
+        SetControllerKeyAssociatedWithAction(0x9, 0x57, 1);
     } else {
-        Func_53eaf0(0x4, 0x57, 1);
-        Func_53eaf0(0x6, 0x41, 1);
-        Func_53eaf0(0x3, 0x51, 0);
-        Func_53eaf0(0x9, 0x5a, 1);
+        SetControllerKeyAssociatedWithAction(0x4, 0x57, 1);
+        SetControllerKeyAssociatedWithAction(0x6, 0x41, 1);
+        SetControllerKeyAssociatedWithAction(0x3, 0x51, 0);
+        SetControllerKeyAssociatedWithAction(0x9, 0x5a, 1);
     }
-    Func_53eaf0(0x5, 0x53, 1);
-    Func_53eaf0(0x7, 0x44, 1);
-    Func_53eaf0(0x2, 0x45, 0);
-    Func_53eaf0(0x2, 0x40f, 1);
-    Func_53eaf0(0x3, 0x403, 1);
-    Func_53eaf0(0x0, 0x40e, 0);
-    Func_53eaf0(0x0, 0x419, 1);
-    Func_53eaf0(0x8, 0x3f9, 0);
-    Func_53eaf0(0x9, 0x3fa, 0);
-    Func_53eaf0(0x1, 0x5c, 0);
-    Func_53eaf0(0x31, 0x47, 0);
-    Func_53eaf0(0x32, 0x48, 0);
-    Func_53eaf0(0x30, 0x4e, 0);
-    Func_53eaf0(0xa, 0x46, 1);
-    Func_53eaf0(0xa, 0x415, 0);
-    Func_53eaf0(0xb, 0x56, 0);
-    Func_53eaf0(0xb, 0x3f7, 1);
-    Func_53eaf0(0xc, 0x416, 0);
-    Func_53eaf0(0xc, 0x41a, 1);
-    Func_53eaf0(0xd, 0x20, 0);
-    Func_53eaf0(0xf, 0x43, 0);
-    Func_53eaf0(0x10, 0x413, 0);
-    Func_53eaf0(0x11, 0x41b, 0);
-    Func_53eaf0(0x2d, 0x3f6, 0);
-    Func_53eaf0(0x2d, 0x414, 1);
-    Func_53eaf0(0x20, 0x407, 0);
-    Func_53eaf0(0x21, 0x40a, 0);
-    Func_53eaf0(0x33, 0x405, 0);
-    Func_53eaf0(0x34, 0x40c, 0);
-    Func_53eaf0(0x2c, 0x23, 0);
-    Func_53eaf0(0xe, 0x404, 0);
-    Func_53eaf0(0x16, 0x3fb, 0);
-    Func_53eaf0(0x17, 0x3fc, 0);
-    Func_53eaf0(0x1a, 0x3f5, 0);
-    if (gMenu.field_80 == 1) {
-        Func_53eaf0(0x14, 0x51, 0);
-        Func_53eaf0(0x22, 0x41, 0);
-        Func_53eaf0(0x1a, 0x60, 1);
-        Func_53eaf0(0x1e, 0xe9, 0);
-        Func_53eaf0(0x18, 0x5a, 0);
+    SetControllerKeyAssociatedWithAction(0x5, 0x53, 1);
+    SetControllerKeyAssociatedWithAction(0x7, 0x44, 1);
+    SetControllerKeyAssociatedWithAction(0x2, 0x45, 0);
+    SetControllerKeyAssociatedWithAction(0x2, 0x40f, 1);
+    SetControllerKeyAssociatedWithAction(0x3, 0x403, 1);
+    SetControllerKeyAssociatedWithAction(0x0, 0x40e, 0);
+    SetControllerKeyAssociatedWithAction(0x0, 0x419, 1);
+    SetControllerKeyAssociatedWithAction(0x8, 0x3f9, 0);
+    SetControllerKeyAssociatedWithAction(0x9, 0x3fa, 0);
+    SetControllerKeyAssociatedWithAction(0x1, 0x5c, 0);
+    SetControllerKeyAssociatedWithAction(0x31, 0x47, 0);
+    SetControllerKeyAssociatedWithAction(0x32, 0x48, 0);
+    SetControllerKeyAssociatedWithAction(0x30, 0x4e, 0);
+    SetControllerKeyAssociatedWithAction(0xa, 0x46, 1);
+    SetControllerKeyAssociatedWithAction(0xa, 0x415, 0);
+    SetControllerKeyAssociatedWithAction(0xb, 0x56, 0);
+    SetControllerKeyAssociatedWithAction(0xb, 0x3f7, 1);
+    SetControllerKeyAssociatedWithAction(0xc, 0x416, 0);
+    SetControllerKeyAssociatedWithAction(0xc, 0x41a, 1);
+    SetControllerKeyAssociatedWithAction(0xd, 0x20, 0);
+    SetControllerKeyAssociatedWithAction(0xf, 0x43, 0);
+    SetControllerKeyAssociatedWithAction(0x10, 0x413, 0);
+    SetControllerKeyAssociatedWithAction(0x11, 0x41b, 0);
+    SetControllerKeyAssociatedWithAction(0x2d, 0x3f6, 0);
+    SetControllerKeyAssociatedWithAction(0x2d, 0x414, 1);
+    SetControllerKeyAssociatedWithAction(0x20, 0x407, 0);
+    SetControllerKeyAssociatedWithAction(0x21, 0x40a, 0);
+    SetControllerKeyAssociatedWithAction(0x33, 0x405, 0);
+    SetControllerKeyAssociatedWithAction(0x34, 0x40c, 0);
+    SetControllerKeyAssociatedWithAction(0x2c, 0x23, 0);
+    SetControllerKeyAssociatedWithAction(0xe, 0x404, 0);
+    SetControllerKeyAssociatedWithAction(0x16, 0x3fb, 0);
+    SetControllerKeyAssociatedWithAction(0x17, 0x3fc, 0);
+    SetControllerKeyAssociatedWithAction(0x1a, 0x3f5, 0);
+    if (gMenu.m_PrefsKeyboardLanguage == 1) {
+        SetControllerKeyAssociatedWithAction(0x14, 0x51, 0);
+        SetControllerKeyAssociatedWithAction(0x22, 0x41, 0);
+        SetControllerKeyAssociatedWithAction(0x1a, 0x60, 1);
+        SetControllerKeyAssociatedWithAction(0x1e, 0xe9, 0);
+        SetControllerKeyAssociatedWithAction(0x18, 0x5a, 0);
     } else {
-        Func_53eaf0(0x14, 0x41, 0);
-        Func_53eaf0(0x22, 0x51, 0);
-        Func_53eaf0(0x1a, 0x34, 1);
-        Func_53eaf0(0x1e, 0x32, 0);
-        Func_53eaf0(0x18, 0x57, 0);
+        SetControllerKeyAssociatedWithAction(0x14, 0x41, 0);
+        SetControllerKeyAssociatedWithAction(0x22, 0x51, 0);
+        SetControllerKeyAssociatedWithAction(0x1a, 0x34, 1);
+        SetControllerKeyAssociatedWithAction(0x1e, 0x32, 0);
+        SetControllerKeyAssociatedWithAction(0x18, 0x57, 0);
     }
-    Func_53eaf0(0x1e, 0x401, 1);
-    Func_53eaf0(0x12, 0x41a, 0);
-    Func_53eaf0(0x12, 0x41b, 1);
-    Func_53eaf0(0x13, 0x419, 0);
-    Func_53eaf0(0x13, 0x40e, 1);
-    Func_53eaf0(0x19, 0x53, 0);
-    Func_53eaf0(0x15, 0x44, 0);
-    Func_53eaf0(0x14, 0x3fd, 1);
-    Func_53eaf0(0x15, 0x3fe, 1);
-    Func_53eaf0(0x1d, 0x414, 0);
-    Func_53eaf0(0x1d, 0x48, 1);
-    Func_53eaf0(0x1f, 0x20, 0);
-    Func_53eaf0(0x1f, 0x41a, 1);
-    Func_53eaf0(0x23, 0x45, 0);
-    Func_53eaf0(0x26, 0x407, 0);
-    Func_53eaf0(0x27, 0x40a, 0);
-    Func_53eaf0(0x28, 0x405, 0);
-    Func_53eaf0(0x29, 0x40c, 0);
-    Func_53eaf0(0x28, 0x3f8, 1);
-    Func_53eaf0(0x29, 0x3f6, 1);
-    Func_53eaf0(0x1c, 0x3ed, 0);
-    Func_53eaf0(0x1b, 0x3f6, 0);
-    Func_53eaf0(0x1b, 0x52, 1);
-    Func_53eaf0(0x2a, 0x5b, 0);
-    Func_53eaf0(0x2b, 0x5d, 0);
+    SetControllerKeyAssociatedWithAction(0x1e, 0x401, 1);
+    SetControllerKeyAssociatedWithAction(0x12, 0x41a, 0);
+    SetControllerKeyAssociatedWithAction(0x12, 0x41b, 1);
+    SetControllerKeyAssociatedWithAction(0x13, 0x419, 0);
+    SetControllerKeyAssociatedWithAction(0x13, 0x40e, 1);
+    SetControllerKeyAssociatedWithAction(0x19, 0x53, 0);
+    SetControllerKeyAssociatedWithAction(0x15, 0x44, 0);
+    SetControllerKeyAssociatedWithAction(0x14, 0x3fd, 1);
+    SetControllerKeyAssociatedWithAction(0x15, 0x3fe, 1);
+    SetControllerKeyAssociatedWithAction(0x1d, 0x414, 0);
+    SetControllerKeyAssociatedWithAction(0x1d, 0x48, 1);
+    SetControllerKeyAssociatedWithAction(0x1f, 0x20, 0);
+    SetControllerKeyAssociatedWithAction(0x1f, 0x41a, 1);
+    SetControllerKeyAssociatedWithAction(0x23, 0x45, 0);
+    SetControllerKeyAssociatedWithAction(0x26, 0x407, 0);
+    SetControllerKeyAssociatedWithAction(0x27, 0x40a, 0);
+    SetControllerKeyAssociatedWithAction(0x28, 0x405, 0);
+    SetControllerKeyAssociatedWithAction(0x29, 0x40c, 0);
+    SetControllerKeyAssociatedWithAction(0x28, 0x3f8, 1);
+    SetControllerKeyAssociatedWithAction(0x29, 0x3f6, 1);
+    SetControllerKeyAssociatedWithAction(0x1c, 0x3ed, 0);
+    SetControllerKeyAssociatedWithAction(0x1b, 0x3f6, 0);
+    SetControllerKeyAssociatedWithAction(0x1b, 0x52, 1);
+    SetControllerKeyAssociatedWithAction(0x2a, 0x5b, 0);
+    SetControllerKeyAssociatedWithAction(0x2b, 0x5d, 0);
     for (int i = 0; i < 4; i++) {
-        field_12d8[0][i] = 0;
-        field_12d8[1][i] = 0;
-        field_12d8[2][i] = 0;
-        field_12d8[3][i] = 0;
+        m_bStickMovementBothDown[0][i] = 0;
+        m_bStickMovementBothDown[1][i] = 0;
+        m_bStickMovementBothDown[2][i] = 0;
+        m_bStickMovementBothDown[3][i] = 0;
     }
 }
 
 // Default joystick bindings (slot 3) for a pad with the given number of buttons (at most 16; each case
 // falls through to the lower buttons); one layout for the pad with vendor 0x3427 / product 0x1190, another for the rest.
+// name: Android CControllerConfigManager::InitDefaultControlConfigJoyPad (same 0x3427/0x1190 pad)
 // 0x53ff90
-void CControllerConfig::Func_53ff90(int buttons) {
+void CControllerConfig::InitDefaultControlConfigJoyPad(int buttons) {
     m_bJoyJustInitialised = 1;
     if ((unsigned)buttons > 16)
         buttons = 16;
     if (gPad0VendorId == 0x3427 && gPad0ProductId == 0x1190) {
         switch (buttons) {
             case 16:
-                Func_53eaf0(0x30, 16, 3);
+                SetControllerKeyAssociatedWithAction(0x30, 16, 3);
             case 15:
-                Func_53eaf0(0x32, 15, 3);
-                Func_53eaf0(0x1b, 15, 3);
+                SetControllerKeyAssociatedWithAction(0x32, 15, 3);
+                SetControllerKeyAssociatedWithAction(0x1b, 15, 3);
             case 14:
-                Func_53eaf0(0x2f, 14, 3);
+                SetControllerKeyAssociatedWithAction(0x2f, 14, 3);
             case 13:
-                Func_53eaf0(0x31, 13, 3);
-                Func_53eaf0(0x1a, 13, 3);
+                SetControllerKeyAssociatedWithAction(0x31, 13, 3);
+                SetControllerKeyAssociatedWithAction(0x1a, 13, 3);
             case 12:
             case 11:
-                Func_53eaf0(0xe, 11, 3);
-                Func_53eaf0(0x1e, 11, 3);
+                SetControllerKeyAssociatedWithAction(0xe, 11, 3);
+                SetControllerKeyAssociatedWithAction(0x1e, 11, 3);
             case 10:
-                Func_53eaf0(0x1d, 10, 3);
-                Func_53eaf0(0xf, 10, 3);
+                SetControllerKeyAssociatedWithAction(0x1d, 10, 3);
+                SetControllerKeyAssociatedWithAction(0xf, 10, 3);
             case 9:
-                Func_53eaf0(0xb, 9, 3);
+                SetControllerKeyAssociatedWithAction(0xb, 9, 3);
             case 8:
-                Func_53eaf0(0x1f, 8, 3);
-                Func_53eaf0(0x2d, 8, 3);
+                SetControllerKeyAssociatedWithAction(0x1f, 8, 3);
+                SetControllerKeyAssociatedWithAction(0x2d, 8, 3);
             case 7:
-                Func_53eaf0(0x10, 7, 3);
-                Func_53eaf0(0x1, 7, 3);
-                Func_53eaf0(0x13, 7, 3);
+                SetControllerKeyAssociatedWithAction(0x10, 7, 3);
+                SetControllerKeyAssociatedWithAction(0x1, 7, 3);
+                SetControllerKeyAssociatedWithAction(0x13, 7, 3);
             case 6:
-                Func_53eaf0(0x2, 6, 3);
-                Func_53eaf0(0x23, 6, 3);
+                SetControllerKeyAssociatedWithAction(0x2, 6, 3);
+                SetControllerKeyAssociatedWithAction(0x23, 6, 3);
             case 5:
-                Func_53eaf0(0x3, 5, 3);
-                Func_53eaf0(0x22, 5, 3);
+                SetControllerKeyAssociatedWithAction(0x3, 5, 3);
+                SetControllerKeyAssociatedWithAction(0x22, 5, 3);
             case 4:
-                Func_53eaf0(0x19, 4, 3);
-                Func_53eaf0(0xc, 4, 3);
-                Func_53eaf0(0x8, 4, 3);
+                SetControllerKeyAssociatedWithAction(0x19, 4, 3);
+                SetControllerKeyAssociatedWithAction(0xc, 4, 3);
+                SetControllerKeyAssociatedWithAction(0x8, 4, 3);
             case 3:
-                Func_53eaf0(0x18, 3, 3);
-                Func_53eaf0(0xd, 3, 3);
-                Func_53eaf0(0x9, 3, 3);
+                SetControllerKeyAssociatedWithAction(0x18, 3, 3);
+                SetControllerKeyAssociatedWithAction(0xd, 3, 3);
+                SetControllerKeyAssociatedWithAction(0x9, 3, 3);
             case 2:
-                Func_53eaf0(0x0, 2, 3);
-                Func_53eaf0(0x12, 2, 3);
+                SetControllerKeyAssociatedWithAction(0x0, 2, 3);
+                SetControllerKeyAssociatedWithAction(0x12, 2, 3);
             case 1:
-                Func_53eaf0(0xa, 1, 3);
+                SetControllerKeyAssociatedWithAction(0xa, 1, 3);
         }
     } else {
         switch (buttons) {
             case 16:
-                Func_53eaf0(0x30, 16, 3);
+                SetControllerKeyAssociatedWithAction(0x30, 16, 3);
             case 15:
-                Func_53eaf0(0x32, 15, 3);
-                Func_53eaf0(0x1b, 15, 3);
+                SetControllerKeyAssociatedWithAction(0x32, 15, 3);
+                SetControllerKeyAssociatedWithAction(0x1b, 15, 3);
             case 14:
-                Func_53eaf0(0x2f, 14, 3);
+                SetControllerKeyAssociatedWithAction(0x2f, 14, 3);
             case 13:
-                Func_53eaf0(0x31, 13, 3);
-                Func_53eaf0(0x1a, 13, 3);
+                SetControllerKeyAssociatedWithAction(0x31, 13, 3);
+                SetControllerKeyAssociatedWithAction(0x1a, 13, 3);
             case 12:
             case 11:
-                Func_53eaf0(0xe, 11, 3);
-                Func_53eaf0(0x1e, 11, 3);
+                SetControllerKeyAssociatedWithAction(0xe, 11, 3);
+                SetControllerKeyAssociatedWithAction(0x1e, 11, 3);
             case 10:
-                Func_53eaf0(0x1d, 10, 3);
-                Func_53eaf0(0xf, 10, 3);
+                SetControllerKeyAssociatedWithAction(0x1d, 10, 3);
+                SetControllerKeyAssociatedWithAction(0xf, 10, 3);
             case 9:
-                Func_53eaf0(0xb, 9, 3);
+                SetControllerKeyAssociatedWithAction(0xb, 9, 3);
             case 8:
-                Func_53eaf0(0x1f, 8, 3);
-                Func_53eaf0(0x2d, 8, 3);
+                SetControllerKeyAssociatedWithAction(0x1f, 8, 3);
+                SetControllerKeyAssociatedWithAction(0x2d, 8, 3);
             case 7:
-                Func_53eaf0(0x10, 7, 3);
-                Func_53eaf0(0x1, 7, 3);
-                Func_53eaf0(0x13, 7, 3);
+                SetControllerKeyAssociatedWithAction(0x10, 7, 3);
+                SetControllerKeyAssociatedWithAction(0x1, 7, 3);
+                SetControllerKeyAssociatedWithAction(0x13, 7, 3);
             case 6:
-                Func_53eaf0(0x2, 6, 3);
-                Func_53eaf0(0x23, 6, 3);
+                SetControllerKeyAssociatedWithAction(0x2, 6, 3);
+                SetControllerKeyAssociatedWithAction(0x23, 6, 3);
             case 5:
-                Func_53eaf0(0x3, 5, 3);
-                Func_53eaf0(0x22, 5, 3);
+                SetControllerKeyAssociatedWithAction(0x3, 5, 3);
+                SetControllerKeyAssociatedWithAction(0x22, 5, 3);
             case 4:
-                Func_53eaf0(0xa, 4, 3);
+                SetControllerKeyAssociatedWithAction(0xa, 4, 3);
             case 3:
-                Func_53eaf0(0x19, 3, 3);
-                Func_53eaf0(0xc, 3, 3);
-                Func_53eaf0(0x8, 3, 3);
+                SetControllerKeyAssociatedWithAction(0x19, 3, 3);
+                SetControllerKeyAssociatedWithAction(0xc, 3, 3);
+                SetControllerKeyAssociatedWithAction(0x8, 3, 3);
             case 2:
-                Func_53eaf0(0x18, 2, 3);
-                Func_53eaf0(0xd, 2, 3);
-                Func_53eaf0(0x9, 2, 3);
+                SetControllerKeyAssociatedWithAction(0x18, 2, 3);
+                SetControllerKeyAssociatedWithAction(0xd, 2, 3);
+                SetControllerKeyAssociatedWithAction(0x9, 2, 3);
             case 1:
-                Func_53eaf0(0x0, 1, 3);
-                Func_53eaf0(0x12, 1, 3);
+                SetControllerKeyAssociatedWithAction(0x0, 1, 3);
+                SetControllerKeyAssociatedWithAction(0x12, 1, 3);
         }
     }
 }
@@ -2110,7 +2127,7 @@ void CControllerConfig::Func_540360(int param_1, unsigned int param_2) {
         CPlayerPed* pPlayer;
         if (((iVar5 != 0) && ((pPlayer = FindPlayerPed(0xffffffff)) != 0)) &&
             (pPlayer->m_pedState == 0x32)) {
-            *((unsigned char*)&param_2 + 3) = (iVar4->field_10e == 0);
+            *((unsigned char*)&param_2 + 3) = (iVar4->DisablePlayerControls == 0);
         }
         sVar1 = gCamera.m_cams[gCamera.m_nActiveCam].GetMode();
         if (((((sVar1 == 0x10) || (sVar1 == 7)) || (sVar1 == 8)) || (sVar1 == 0x33 || (sVar1 == 0x22))) || (sVar1 == 0x2e)) {
@@ -2132,23 +2149,23 @@ void CControllerConfig::Func_540360(int param_1, unsigned int param_2) {
         }
         if (iVar4 != 0) {
             if (*((unsigned char*)&param_2 + 3) == 0) {
-                this->Func_53e090(param_1, uVar3, uVar6);
+                this->AffectControllerStateOn_ButtonDown_FirstAndThirdPersonOnly(param_1, uVar3, uVar6);
                 if (bVar2) {
-                    this->Func_53df90(param_1, uVar3, uVar6);
-                    this->Func_53e2d0(param_1, uVar3, uVar6);
+                    this->AffectControllerStateOn_ButtonDown_FirstPersonOnly(param_1, uVar3, uVar6);
+                    this->AffectControllerStateOn_ButtonDown_AllStates(param_1, uVar3, uVar6);
                     return;
                 }
-                this->Func_53dfe0(param_1, uVar3, uVar6);
-                if (((CControllerBinding*)field_b78)[40 + uVar3].key == param_1) {
+                this->AffectControllerStateOn_ButtonDown_ThirdPersonOnly(param_1, uVar3, uVar6);
+                if (((CControllerBinding*)ConfigurationForAction)[40 + uVar3].key == param_1) {
                     uVar6->w[0xf] = 0xff;
                 }
             } else {
-                this->Func_53dcf0(param_1, uVar3, uVar6);
-                if (((CControllerBinding*)field_b78)[40 + uVar3].key == param_1) {
+                this->AffectControllerStateOn_ButtonDown_Driving(param_1, uVar3, uVar6);
+                if (((CControllerBinding*)ConfigurationForAction)[40 + uVar3].key == param_1) {
                     uVar6->w[0xf] = 0xff;
                 }
             }
-            this->Func_53e2d0(param_1, uVar3, uVar6);
+            this->AffectControllerStateOn_ButtonDown_AllStates(param_1, uVar3, uVar6);
         }
     }
     return;
@@ -2176,60 +2193,62 @@ void CControllerConfig::Func_540520(int param_2, unsigned int param_3) {
         default:
             break; // sic: the original uses the key code itself as the state here (no such slot exists)
     }
-    if (bVar1 && (intptr_t)CPad::GetPad(0) != 0 && !gMenu.field_5c) {
-        if (((CControllerBinding*)field_b78)[184 + param_3].key == param_2)
+    if (bVar1 && (intptr_t)CPad::GetPad(0) != 0 && !gMenu.InOptionsMenu) {
+        if (((CControllerBinding*)ConfigurationForAction)[184 + param_3].key == param_2)
             esi->w[0x14] = 0;
-        if (((CControllerBinding*)field_b78)[148 + param_3].key == param_2)
+        if (((CControllerBinding*)ConfigurationForAction)[148 + param_3].key == param_2)
             esi->w[0x16] = 0;
     }
 }
 
 // keyboard -> pad for each of the 0x3b actions (both keyboard slots); keys 0x420 = none
+// name: Android CControllerConfigManager::AffectPadFromKeyBoard
 // 0x540600
-void CControllerConfig::Func_540600() {
+void CControllerConfig::AffectPadFromKeyBoard() {
     LPARAM kb;
     bool enabled = false;
-    Func_77bd20(&kb, 0);
-    if (!gDebugKeyboardPad && !gMenu.field_5c) enabled = true;
+    SendShiftKeyEvents(&kb, 0);
+    if (!gDebugKeyboardPad && !gMenu.InOptionsMenu) enabled = true;
     for (int i = 0; i < 0x3b; i++) {
-        int k1 = field_b78[i][0].key;
-        if (Func_53bfd0(k1) && enabled && k1 != 0x420)
+        int k1 = ConfigurationForAction[i][0].key;
+        if (GetIsKeyboardKeyDown(k1) && enabled && k1 != 0x420)
             ApplyKey_540600(k1, 0, &CPad::PCTempKeyState);
-        int k2 = field_b78[i][1].key;
-        if (Func_53bfd0(k2) && enabled && k2 != 0x420)
+        int k2 = ConfigurationForAction[i][1].key;
+        if (GetIsKeyboardKeyDown(k2) && enabled && k2 != 0x420)
             ApplyKey_540600(k2, 1, &CPad::PCTempKeyState);
-        bool k1Down = Func_53bfd0(k1); // one call, reused: the original tests k1 once here
+        bool k1Down = GetIsKeyboardKeyDown(k1); // one call, reused: the original tests k1 once here
         int k = k1Down ? k2 : k1;
         int a = k1Down ? 1 : 0;
-        if (a && Func_53bfd0(k2))
+        if (a && GetIsKeyboardKeyDown(k2))
             continue;
         if (k == 0x420)
             continue;
         CPad* pad = CPad::GetPad(0);
-        if (CPad::GetPad(0) && !gMenu.field_5c) {
-            if (field_b78[0x2e][a].key == k)
-                pad->field_a0 = 0;
-            if (field_b78[0x25][a].key == k)
-                pad->field_a4 = 0;
+        if (CPad::GetPad(0) && !gMenu.InOptionsMenu) {
+            if (ConfigurationForAction[0x2e][a].key == k)
+                pad->PCTempKeyState.m_bChatIndicated = 0;
+            if (ConfigurationForAction[0x25][a].key == k)
+                pad->PCTempKeyState.m_bVehicleMouseLook = 0;
         }
     }
 }
 
 // mouse -> pad (slot 2), state at +0xd8
+// name: Android CControllerConfigManager::AffectPadFromMouse
 // 0x540990
-void CControllerConfig::Func_540990() {
-    bool enabled = !gDebugKeyboardPad && !gMenu.field_5c;
+void CControllerConfig::AffectPadFromMouse() {
+    bool enabled = !gDebugKeyboardPad && !gMenu.InOptionsMenu;
     for (int i = 0; i < 0x3b; i++) {
-        int k = field_b78[i][2].key;
-        if (Func_53d1b0(k) && enabled && k)
+        int k = ConfigurationForAction[i][2].key;
+        if (GetIsMouseButtonDown(k) && enabled && k)
             ApplyKey_540600(k, 2, &CPad::PCTempMouseState);
-        if (Func_53d2a0(k)) {
+        if (GetIsMouseButtonUp(k)) {
             CPad* pad = CPad::GetPad(0);
-            if (k && CPad::GetPad(0) && !gMenu.field_5c) {
-                if (field_b78[0x2e][2].key == k)
-                    pad->field_100 = 0;
-                if (field_b78[0x25][2].key == k)
-                    pad->field_104 = 0;
+            if (k && CPad::GetPad(0) && !gMenu.InOptionsMenu) {
+                if (ConfigurationForAction[0x2e][2].key == k)
+                    pad->PCTempMouseState.m_bChatIndicated = 0;
+                if (ConfigurationForAction[0x25][2].key == k)
+                    pad->PCTempMouseState.m_bVehicleMouseLook = 0;
             }
         }
     }
@@ -2251,22 +2270,22 @@ void CControllerConfig::Func_540b70(int param_2, int param_3, int param_4) {
             goto switchD_00540b84_default;
     }
     {
-        if (param_3 == param_1->field_b78[11][param_4].key) {
+        if (param_3 == param_1->ConfigurationForAction[11][param_4].key) {
             param_1->Func_53e3c0(0xb, param_4);
         }
-        if (param_3 == param_1->field_b78[46][param_4].key) {
+        if (param_3 == param_1->ConfigurationForAction[46][param_4].key) {
             param_1->Func_53e3c0(0x2e, param_4);
         }
-        if (param_3 == param_1->field_b78[55][param_4].key) {
+        if (param_3 == param_1->ConfigurationForAction[55][param_4].key) {
             param_1->Func_53e3c0(0x37, param_4);
         }
-        if (param_3 == param_1->field_b78[54][param_4].key) {
+        if (param_3 == param_1->ConfigurationForAction[54][param_4].key) {
             param_1->Func_53e3c0(0x36, param_4);
         }
-        if (param_3 == param_1->field_b78[56][param_4].key) {
+        if (param_3 == param_1->ConfigurationForAction[56][param_4].key) {
             param_1->Func_53e3c0(0x38, param_4);
         }
-        if (param_3 == param_1->field_b78[57][param_4].key) {
+        if (param_3 == param_1->ConfigurationForAction[57][param_4].key) {
             param_1->Func_53e3c0(0x39, param_4);
         }
     }
@@ -2291,50 +2310,50 @@ void CControllerConfig::Func_540c30(int param_2, int param_3, int param_4) {
             goto switchD_00540c44_default;
     }
     {
-        if (param_3 == param_1->field_b78[6][param_4].key) {
+        if (param_3 == param_1->ConfigurationForAction[6][param_4].key) {
             param_1->Func_53e3c0(6, param_4);
         }
-        if (param_3 == param_1->field_b78[7][param_4].key) {
+        if (param_3 == param_1->ConfigurationForAction[7][param_4].key) {
             param_1->Func_53e3c0(7, param_4);
         }
-        if (param_3 == param_1->field_b78[49][param_4].key) {
+        if (param_3 == param_1->ConfigurationForAction[49][param_4].key) {
             param_1->Func_53e3c0(0x31, param_4);
         }
-        if (param_3 == param_1->field_b78[50][param_4].key) {
+        if (param_3 == param_1->ConfigurationForAction[50][param_4].key) {
             param_1->Func_53e3c0(0x32, param_4);
         }
-        if (param_3 == param_1->field_b78[48][param_4].key) {
+        if (param_3 == param_1->ConfigurationForAction[48][param_4].key) {
             param_1->Func_53e3c0(0x30, param_4);
         }
-        if (param_3 == param_1->field_b78[47][param_4].key) {
+        if (param_3 == param_1->ConfigurationForAction[47][param_4].key) {
             param_1->Func_53e3c0(0x2f, param_4);
         }
-        if (param_3 == param_1->field_b78[3][param_4].key) {
+        if (param_3 == param_1->ConfigurationForAction[3][param_4].key) {
             param_1->Func_53e3c0(3, param_4);
         }
-        if (param_3 == param_1->field_b78[2][param_4].key) {
+        if (param_3 == param_1->ConfigurationForAction[2][param_4].key) {
             param_1->Func_53e3c0(2, param_4);
         }
-        if (param_3 == param_1->field_b78[12][param_4].key) {
+        if (param_3 == param_1->ConfigurationForAction[12][param_4].key) {
             param_1->Func_53e3c0(0xc, param_4);
         }
-        if (param_3 == param_1->field_b78[13][param_4].key) {
+        if (param_3 == param_1->ConfigurationForAction[13][param_4].key) {
             param_1->Func_53e3c0(0xd, param_4);
         }
-        if (param_3 == param_1->field_b78[14][param_4].key) {
+        if (param_3 == param_1->ConfigurationForAction[14][param_4].key) {
             param_1->Func_53e3c0(0xe, param_4);
         }
-        if (param_3 == param_1->field_b78[15][param_4].key) {
+        if (param_3 == param_1->ConfigurationForAction[15][param_4].key) {
             param_1->Func_53e3c0(0xf, param_4);
         }
-        if ((param_3 == param_1->field_b78[16][param_4].key) &&
-            ((param_2 != 1 && (gMenu.field_cc == '\x01')) || (gMenu.field_cc == '\0'))) {
+        if ((param_3 == param_1->ConfigurationForAction[16][param_4].key) &&
+            ((param_2 != 1 && (gMenu.m_ControlMethod == '\x01')) || (gMenu.m_ControlMethod == '\0'))) {
             param_1->Func_53e3c0(0x10, param_4);
         }
-        if (param_3 == param_1->field_b78[17][param_4].key) {
+        if (param_3 == param_1->ConfigurationForAction[17][param_4].key) {
             param_1->Func_53e3c0(0x11, param_4);
         }
-        if ((gMenu.field_cc == '\x01') && (param_3 == param_1->field_b78[44][param_4].key)) {
+        if ((gMenu.m_ControlMethod == '\x01') && (param_3 == param_1->ConfigurationForAction[44][param_4].key)) {
             param_1->Func_53e3c0(0x2c, param_4);
         }
     }
@@ -2361,33 +2380,33 @@ void CControllerConfig::Func_540db0(int param_2, int param_3, int param_4) {
             goto switchD_00540dc4_default;
     }
     {
-        if ((param_3 == param_1->field_b78[1][param_4].key) &&
-            ((param_2 != 0x10 && (gMenu.field_cc == '\x01')) || (gMenu.field_cc == '\0'))) {
+        if ((param_3 == param_1->ConfigurationForAction[1][param_4].key) &&
+            ((param_2 != 0x10 && (gMenu.m_ControlMethod == '\x01')) || (gMenu.m_ControlMethod == '\0'))) {
             param_1->Func_53e3c0(1, param_4);
         }
-        if (param_3 == param_1->field_b78[0][param_4].key) {
+        if (param_3 == param_1->ConfigurationForAction[0][param_4].key) {
             param_1->Func_53e3c0(0, param_4);
         }
-        if (param_3 == param_1->field_b78[45][param_4].key) {
+        if (param_3 == param_1->ConfigurationForAction[45][param_4].key) {
             param_1->Func_53e3c0(0x2d, param_4);
         }
-        if (param_3 == param_1->field_b78[4][param_4].key) {
+        if (param_3 == param_1->ConfigurationForAction[4][param_4].key) {
             param_1->Func_53e3c0(4, param_4);
         }
-        if (param_3 == param_1->field_b78[5][param_4].key) {
+        if (param_3 == param_1->ConfigurationForAction[5][param_4].key) {
             param_1->Func_53e3c0(5, param_4);
         }
-        if (gMenu.field_cc == '\x01') {
-            if (param_3 == param_1->field_b78[32][param_4].key) {
+        if (gMenu.m_ControlMethod == '\x01') {
+            if (param_3 == param_1->ConfigurationForAction[32][param_4].key) {
                 param_1->Func_53e3c0(0x20, param_4);
             }
-            if (param_3 == param_1->field_b78[33][param_4].key) {
+            if (param_3 == param_1->ConfigurationForAction[33][param_4].key) {
                 param_1->Func_53e3c0(0x21, param_4);
             }
-            if (param_3 == param_1->field_b78[52][param_4].key) {
+            if (param_3 == param_1->ConfigurationForAction[52][param_4].key) {
                 param_1->Func_53e3c0(0x34, param_4);
             }
-            if (param_3 == param_1->field_b78[51][param_4].key) {
+            if (param_3 == param_1->ConfigurationForAction[51][param_4].key) {
                 param_1->Func_53e3c0(0x33, param_4);
             }
         }
@@ -2413,70 +2432,70 @@ void CControllerConfig::Func_540ec0(int param_2, int param_3, int param_4) {
             goto switchD_00540ed4_default;
     }
     {
-        if (param_3 == param_1->field_b78[19][param_4].key) {
+        if (param_3 == param_1->ConfigurationForAction[19][param_4].key) {
             param_1->Func_53e3c0(0x13, param_4);
         }
-        if (param_3 == param_1->field_b78[18][param_4].key) {
+        if (param_3 == param_1->ConfigurationForAction[18][param_4].key) {
             param_1->Func_53e3c0(0x12, param_4);
         }
-        if (param_3 == param_1->field_b78[20][param_4].key) {
+        if (param_3 == param_1->ConfigurationForAction[20][param_4].key) {
             param_1->Func_53e3c0(0x14, param_4);
         }
-        if (param_3 == param_1->field_b78[21][param_4].key) {
+        if (param_3 == param_1->ConfigurationForAction[21][param_4].key) {
             param_1->Func_53e3c0(0x15, param_4);
         }
-        if (param_3 == param_1->field_b78[22][param_4].key) {
+        if (param_3 == param_1->ConfigurationForAction[22][param_4].key) {
             param_1->Func_53e3c0(0x16, param_4);
         }
-        if (param_3 == param_1->field_b78[23][param_4].key) {
+        if (param_3 == param_1->ConfigurationForAction[23][param_4].key) {
             param_1->Func_53e3c0(0x17, param_4);
         }
-        if (param_3 == param_1->field_b78[24][param_4].key) {
+        if (param_3 == param_1->ConfigurationForAction[24][param_4].key) {
             param_1->Func_53e3c0(0x18, param_4);
         }
-        if (param_3 == param_1->field_b78[25][param_4].key) {
+        if (param_3 == param_1->ConfigurationForAction[25][param_4].key) {
             param_1->Func_53e3c0(0x19, param_4);
         }
-        if (param_3 == param_1->field_b78[26][param_4].key) {
+        if (param_3 == param_1->ConfigurationForAction[26][param_4].key) {
             param_1->Func_53e3c0(0x1a, param_4);
         }
-        if (param_3 == param_1->field_b78[27][param_4].key) {
+        if (param_3 == param_1->ConfigurationForAction[27][param_4].key) {
             param_1->Func_53e3c0(0x1b, param_4);
         }
-        if (param_3 == param_1->field_b78[28][param_4].key) {
+        if (param_3 == param_1->ConfigurationForAction[28][param_4].key) {
             param_1->Func_53e3c0(0x1c, param_4);
         }
-        if (param_3 == param_1->field_b78[29][param_4].key) {
+        if (param_3 == param_1->ConfigurationForAction[29][param_4].key) {
             param_1->Func_53e3c0(0x1d, param_4);
         }
-        if (param_3 == param_1->field_b78[30][param_4].key) {
+        if (param_3 == param_1->ConfigurationForAction[30][param_4].key) {
             param_1->Func_53e3c0(0x1e, param_4);
         }
-        if (param_3 == param_1->field_b78[31][param_4].key) {
+        if (param_3 == param_1->ConfigurationForAction[31][param_4].key) {
             param_1->Func_53e3c0(0x1f, param_4);
         }
-        if (param_3 == param_1->field_b78[34][param_4].key) {
+        if (param_3 == param_1->ConfigurationForAction[34][param_4].key) {
             param_1->Func_53e3c0(0x22, param_4);
         }
-        if (param_3 == param_1->field_b78[35][param_4].key) {
+        if (param_3 == param_1->ConfigurationForAction[35][param_4].key) {
             param_1->Func_53e3c0(0x23, param_4);
         }
-        if (param_3 == param_1->field_b78[36][param_4].key) {
+        if (param_3 == param_1->ConfigurationForAction[36][param_4].key) {
             param_1->Func_53e3c0(0x24, param_4);
         }
-        if (param_3 == param_1->field_b78[37][param_4].key) {
+        if (param_3 == param_1->ConfigurationForAction[37][param_4].key) {
             param_1->Func_53e3c0(0x25, param_4);
         }
-        if (param_3 == param_1->field_b78[38][param_4].key) {
+        if (param_3 == param_1->ConfigurationForAction[38][param_4].key) {
             param_1->Func_53e3c0(0x26, param_4);
         }
-        if (param_3 == param_1->field_b78[39][param_4].key) {
+        if (param_3 == param_1->ConfigurationForAction[39][param_4].key) {
             param_1->Func_53e3c0(0x27, param_4);
         }
-        if (param_3 == param_1->field_b78[40][param_4].key) {
+        if (param_3 == param_1->ConfigurationForAction[40][param_4].key) {
             param_1->Func_53e3c0(0x28, param_4);
         }
-        if (param_3 == param_1->field_b78[41][param_4].key) {
+        if (param_3 == param_1->ConfigurationForAction[41][param_4].key) {
             param_1->Func_53e3c0(0x29, param_4);
         }
     }
@@ -2506,7 +2525,7 @@ void CControllerConfig::ClearConflictingAction10(int param_2, int param_3, int p
         default:
             return;
     }
-    if (param_3 == param_1->field_b78[10][param_4].key) {
+    if (param_3 == param_1->ConfigurationForAction[10][param_4].key) {
         param_1->Func_53e3c0(10, param_4);
     }
 }
@@ -2527,10 +2546,10 @@ void CControllerConfig::Func_541110(int param_2, int param_3, int param_4) {
         default:
             return;
     }
-    if (param_3 == param_1->field_b78[8][param_4].key) {
+    if (param_3 == param_1->ConfigurationForAction[8][param_4].key) {
         param_1->Func_53e3c0(8, param_4);
     }
-    if (param_3 == param_1->field_b78[9][param_4].key) {
+    if (param_3 == param_1->ConfigurationForAction[9][param_4].key) {
         param_1->Func_53e3c0(9, param_4);
     }
 }
@@ -2640,7 +2659,7 @@ void CControllerConfig::RemoveBindingConflicts(int action, int key, int slot) {
 
 // 0x541370
 char* CControllerConfig::BindingLabel(int action, int rank) {
-    CControllerBinding* binding = field_b78[action];
+    CControllerBinding* binding = ConfigurationForAction[action];
     for (int slot = 0; slot < 4; ++slot) {
         if (binding[slot].priority != rank)
             continue;
@@ -2657,9 +2676,9 @@ char* CControllerConfig::BindingLabel(int action, int rank) {
 // 0x5413e0
 char* CControllerConfig::Func_5413e0(int action) {
     int i = 0;
-    Func_53d8d0(action);
+    ResetSettingOrder(action);
     do {
-        if (field_b78[action][i].priority != 0) {
+        if (ConfigurationForAction[action][i].priority != 0) {
             return Func_53e440(action, i);
         }
         i = i + 1;
@@ -2670,7 +2689,7 @@ char* CControllerConfig::Func_5413e0(int action) {
 // the constructor out of line: the bindings cleared, the mouse flag, then the three default fills
 // 0x541430
 CControllerConfig* CControllerConfig::Func_541430() {
-    CControllerBinding* b = &field_b78[0][0];
+    CControllerBinding* b = &ConfigurationForAction[0][0];
     int n = 0xeb;
     do {
         b->key = 0;
@@ -2679,9 +2698,9 @@ CControllerConfig* CControllerConfig::Func_541430() {
         n = n - 1;
     } while (n >= 0);
     m_bJoyJustInitialised = 0;
-    field_12e8 = 0;
-    Func_53eb60();
-    Func_53ed00();
+    MouseFoundInitSet = 0;
+    MakeControllerActionsBlank();
+    InitDefaultControlConfiguration();
     Func_53b3d0();
     return this;
 }
@@ -2689,78 +2708,79 @@ CControllerConfig* CControllerConfig::Func_541430() {
 // All default bindings (keyboard, mouse, then pad slot 3: a layout for the pad with VID/PID
 // 0x3427/0x1190, another one otherwise; or 0x53ff90 by button count when this+0x22c is clear and
 // pad 0 exists).
+// name: Android CControllerConfigManager::ReinitControls (PC adds the joypad part)
 // 0x541470
-void CControllerConfig::Func_541470() {
-    gControls.Func_53eb60();
-    gControls.Func_53ed00();
-    gControls.Func_53d9f0(gMouseSettings.Func_54fd90(), gMenu.field_cc == 0);
-    if (!field_22c && gPad0HasDevice) {
+void CControllerConfig::ReinitControls() {
+    gControls.MakeControllerActionsBlank();
+    gControls.InitDefaultControlConfiguration();
+    gControls.InitDefaultControlConfigMouse(gMouseSettings.GetMouseSetUp(), gMenu.m_ControlMethod == 0);
+    if (!m_bPadPolled && gPad0HasDevice) {
         DIDEVCAPS caps;
         caps.dwSize = sizeof(caps);
-        gp_ca3dc0->field_20->GetCapabilities(&caps);
-        gControls.Func_53ff90(caps.dwButtons);
+        gRsGlobalPs->diJoy1->GetCapabilities(&caps);
+        gControls.InitDefaultControlConfigJoyPad(caps.dwButtons);
         return;
     }
     gControls.m_bJoyJustInitialised = 1;
     if (gPad0VendorId == 0x3427 && gPad0ProductId == 0x1190) {
-        gControls.Func_53eaf0(0x30, 0x10, 3);
-        gControls.Func_53eaf0(0x32, 0xf, 3);
-        gControls.Func_53eaf0(0x1b, 0xf, 3);
-        gControls.Func_53eaf0(0x2f, 0xe, 3);
-        gControls.Func_53eaf0(0x31, 0xd, 3);
-        gControls.Func_53eaf0(0x1a, 0xd, 3);
-        gControls.Func_53eaf0(0xe, 0xb, 3);
-        gControls.Func_53eaf0(0x1e, 0xb, 3);
-        gControls.Func_53eaf0(0x1d, 0xa, 3);
-        gControls.Func_53eaf0(0xf, 0xa, 3);
-        gControls.Func_53eaf0(0xb, 0x9, 3);
-        gControls.Func_53eaf0(0x1f, 0x8, 3);
-        gControls.Func_53eaf0(0x2d, 0x8, 3);
-        gControls.Func_53eaf0(0x10, 0x7, 3);
-        gControls.Func_53eaf0(0x1, 0x7, 3);
-        gControls.Func_53eaf0(0x13, 0x7, 3);
-        gControls.Func_53eaf0(0x2, 0x6, 3);
-        gControls.Func_53eaf0(0x23, 0x6, 3);
-        gControls.Func_53eaf0(0x3, 0x5, 3);
-        gControls.Func_53eaf0(0x22, 0x5, 3);
-        gControls.Func_53eaf0(0x19, 0x4, 3);
-        gControls.Func_53eaf0(0xc, 0x4, 3);
-        gControls.Func_53eaf0(0x8, 0x4, 3);
-        gControls.Func_53eaf0(0x18, 0x3, 3);
-        gControls.Func_53eaf0(0xd, 0x3, 3);
-        gControls.Func_53eaf0(0x9, 0x3, 3);
-        gControls.Func_53eaf0(0x0, 0x2, 3);
-        gControls.Func_53eaf0(0x12, 0x2, 3);
-        gControls.Func_53eaf0(0xa, 0x1, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0x30, 0x10, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0x32, 0xf, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0x1b, 0xf, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0x2f, 0xe, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0x31, 0xd, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0x1a, 0xd, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0xe, 0xb, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0x1e, 0xb, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0x1d, 0xa, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0xf, 0xa, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0xb, 0x9, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0x1f, 0x8, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0x2d, 0x8, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0x10, 0x7, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0x1, 0x7, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0x13, 0x7, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0x2, 0x6, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0x23, 0x6, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0x3, 0x5, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0x22, 0x5, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0x19, 0x4, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0xc, 0x4, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0x8, 0x4, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0x18, 0x3, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0xd, 0x3, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0x9, 0x3, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0x0, 0x2, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0x12, 0x2, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0xa, 0x1, 3);
     } else {
-        gControls.Func_53eaf0(0x30, 0x10, 3);
-        gControls.Func_53eaf0(0x32, 0xf, 3);
-        gControls.Func_53eaf0(0x1b, 0xf, 3);
-        gControls.Func_53eaf0(0x2f, 0xe, 3);
-        gControls.Func_53eaf0(0x31, 0xd, 3);
-        gControls.Func_53eaf0(0x1a, 0xd, 3);
-        gControls.Func_53eaf0(0xe, 0xb, 3);
-        gControls.Func_53eaf0(0x1e, 0xb, 3);
-        gControls.Func_53eaf0(0x1d, 0xa, 3);
-        gControls.Func_53eaf0(0xf, 0xa, 3);
-        gControls.Func_53eaf0(0xb, 0x9, 3);
-        gControls.Func_53eaf0(0x1f, 0x8, 3);
-        gControls.Func_53eaf0(0x2d, 0x8, 3);
-        gControls.Func_53eaf0(0x10, 0x7, 3);
-        gControls.Func_53eaf0(0x1, 0x7, 3);
-        gControls.Func_53eaf0(0x13, 0x7, 3);
-        gControls.Func_53eaf0(0x2, 0x6, 3);
-        gControls.Func_53eaf0(0x23, 0x6, 3);
-        gControls.Func_53eaf0(0x3, 0x5, 3);
-        gControls.Func_53eaf0(0x22, 0x5, 3);
-        gControls.Func_53eaf0(0xa, 0x4, 3);
-        gControls.Func_53eaf0(0x19, 0x3, 3);
-        gControls.Func_53eaf0(0xc, 0x3, 3);
-        gControls.Func_53eaf0(0x8, 0x3, 3);
-        gControls.Func_53eaf0(0x18, 0x2, 3);
-        gControls.Func_53eaf0(0xd, 0x2, 3);
-        gControls.Func_53eaf0(0x9, 0x2, 3);
-        gControls.Func_53eaf0(0x0, 0x1, 3);
-        gControls.Func_53eaf0(0x12, 0x1, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0x30, 0x10, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0x32, 0xf, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0x1b, 0xf, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0x2f, 0xe, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0x31, 0xd, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0x1a, 0xd, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0xe, 0xb, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0x1e, 0xb, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0x1d, 0xa, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0xf, 0xa, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0xb, 0x9, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0x1f, 0x8, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0x2d, 0x8, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0x10, 0x7, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0x1, 0x7, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0x13, 0x7, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0x2, 0x6, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0x23, 0x6, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0x3, 0x5, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0x22, 0x5, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0xa, 0x4, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0x19, 0x3, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0xc, 0x3, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0x8, 0x3, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0x18, 0x2, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0xd, 0x2, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0x9, 0x2, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0x0, 0x1, 3);
+        gControls.SetControllerKeyAssociatedWithAction(0x12, 0x1, 3);
     }
 }

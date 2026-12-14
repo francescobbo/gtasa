@@ -61,7 +61,7 @@
 #include "PathFind.h"
 #include "SurfaceInfos.h"
 extern char gCheatActive[0x5c]; // 0x9e0c58
-extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0
+extern void* gShadowTextures[12]; // 0xcdb2f0
 tTagDesc gTagDesc[150]; // 0xb120d8
 unsigned short g_93fd7c = 65535; // 0x93fd7c
 unsigned short g_93fd84 = 65535; // 0x93fd84
@@ -69,20 +69,20 @@ unsigned short g_93fd90 = 65535; // 0x93fd90
 unsigned short g_93fd94 = 65535; // 0x93fd94
 unsigned short g_93fd98 = 65535; // 0x93fd98
 unsigned short g_93fd9c = 65535; // 0x93fd9c
-char g_b0d058; // 0xb0d058
-int g_b0d05c; // 0xb0d05c
+char gSetPiecesDebug; // 0xb0d058 name: Android CSetPieces::bDebug
+int gNumSetPieces; // 0xb0d05c name: Android CSetPieces::NumSetPieces
 int g_b12014_4a2; // 0xb12014
-unsigned int g_b12018_4a2; // 0xb12018
-ObjectPool<CStuntJump>* gPool_b120b8; // 0xb120b8
-CStuntJump* gUSJCurrent_b120bc; // 0xb120bc
-char gUSJLanded_b120c1; // 0xb120c1
-int gUSJTimer_b120c4; // 0xb120c4
-int gUSJState_b120c8; // 0xb120c8
+unsigned int gNumPriceModifiers; // 0xb12018 name: Android CShopping::ms_numPriceModifiers
+ObjectPool<CStuntJump>* gStuntJumpPool; // 0xb120b8 name: Android CStuntJumpManager::mp_poolStuntJumps
+CStuntJump* gActiveStuntJump; // 0xb120bc name: Android CStuntJumpManager::mp_Active
+char gStuntJumpHitReward; // 0xb120c1 name: Android CStuntJumpManager::m_bHitReward
+int gStuntJumpTimer; // 0xb120c4 name: Android CStuntJumpManager::m_iTimer
+int gStuntJumpState; // 0xb120c8 name: Android CStuntJumpManager::m_jumpState
 int gUSJCount; // 0xb120cc
-unsigned int gUSJDone_b120d0; // 0xb120d0
+unsigned int gNumStuntJumpsCompleted; // 0xb120d0 name: Android CStuntJumpManager::m_iNumCompleted
 unsigned int gPreRenderCount; // 0xb12588
-int g_b1258c; // 0xb1258c
-const char* gShopTypeNames_9151f0[11] = {"None", "CarMods", "CarPaintJobs", "Furniture", "Clothes", "Haircuts", "Tattoos", "Gifts", "Food", "Weapons", "Property"}; // 0x9151f0 None, CarMods, ... Property
+int gNumTagged; // 0xb1258c name: Android CTagManager::ms_numTagged
+const char* gShopSectionNames[11] = {"None", "CarMods", "CarPaintJobs", "Furniture", "Clothes", "Haircuts", "Tattoos", "Gifts", "Food", "Weapons", "Property"}; // 0x9151f0 None, CarMods, ... Property; name: Android CShopping::ms_sectionNames
 unsigned short Func_766a40(void* atomic); // 0x766a40
 int g_b0eae4; // 0xb0eae4
 char g_b120c0; // 0xb120c0
@@ -91,37 +91,38 @@ extern float gWind;    // 0xd0d040 wind strength
 
 // 210 elements of 0x20 (0xb0d068, count at 0xb0d05c): a rectangle and three 2d points, x 4, as shorts
 
+// name: Android CSetPieces::Init, 210 = NUM_SETPIECES, ShutDownForRestart order
 // 0x49f480
-void Func_49f480() {
-    g_b0d05c = 0;
-    g_b0d058 = 0;
+void InitSetPieces() {
+    gNumSetPieces = 0;
+    gSetPiecesDebug = 0;
 }
 
 // adds an entry (rectangle of the two corners, then three points); ignored when the 210 are used
 // 0x49f490
 void Func_49f490(char a0, float x1, float y1, float x2, float y2, float ax, float ay, float bx, float by,
                  float cx, float cy, float dx, float dy) {
-    int i = g_b0d05c;
+    int i = gNumSetPieces;
     if (i >= 210)
         return;
-    g_b0d068[i].m_nType = a0;
+    gSetPieces[i].m_nType = a0;
     float minY = y1 < y2 ? y1 : y2;
     float minX = x1 < x2 ? x1 : x2;
-    g_b0d068[i].m_minX = (short)(minX * 4.0);
-    g_b0d068[i].m_minY = (short)(minY * 4.0);
+    gSetPieces[i].m_minX = (short)(minX * 4.0);
+    gSetPieces[i].m_minY = (short)(minY * 4.0);
     float maxY = y1 > y2 ? y1 : y2;
     float maxX = x1 > x2 ? x1 : x2;
-    g_b0d068[i].m_maxX = (short)(maxX * 4.0);
-    g_b0d068[i].m_maxY = (short)(maxY * 4.0);
-    g_b0d068[i].m_spawnCoord1[0] = (short)(ax * 4.0);
-    g_b0d068[i].m_spawnCoord1[1] = (short)(ay * 4.0);
-    g_b0d068[i].m_targetCoord1[0] = (short)(bx * 4.0);
-    g_b0d068[i].m_targetCoord1[1] = (short)(by * 4.0);
-    g_b0d068[i].m_spawnCoord2[0] = (short)(cx * 4.0);
-    g_b0d068[i].m_spawnCoord2[1] = (short)(cy * 4.0);
-    g_b0d068[i].m_targetCoord2[0] = (short)(dx * 4.0);
-    g_b0d068[i].m_targetCoord2[1] = (short)(dy * 4.0);
-    g_b0d05c = i + 1;
+    gSetPieces[i].m_maxX = (short)(maxX * 4.0);
+    gSetPieces[i].m_maxY = (short)(maxY * 4.0);
+    gSetPieces[i].m_spawnCoord1[0] = (short)(ax * 4.0);
+    gSetPieces[i].m_spawnCoord1[1] = (short)(ay * 4.0);
+    gSetPieces[i].m_targetCoord1[0] = (short)(bx * 4.0);
+    gSetPieces[i].m_targetCoord1[1] = (short)(by * 4.0);
+    gSetPieces[i].m_spawnCoord2[0] = (short)(cx * 4.0);
+    gSetPieces[i].m_spawnCoord2[1] = (short)(cy * 4.0);
+    gSetPieces[i].m_targetCoord2[0] = (short)(dx * 4.0);
+    gSetPieces[i].m_targetCoord2[1] = (short)(dy * 4.0);
+    gNumSetPieces = i + 1;
 }
 
 // world / spawn helpers used by the roadblock-style entries below (other slices; signatures from their definitions)
@@ -389,12 +390,12 @@ void CSetPiece::Update() {
 // 0x4a0890
 void Func_4a0890() {
     int k = gFrameCounter & 7;
-    for (int i = g_b0d05c * k / 8; i < g_b0d05c * (k + 1) / 8; i++)
-        g_b0d068[i].Update();
+    for (int i = gNumSetPieces * k / 8; i < gNumSetPieces * (k + 1) / 8; i++)
+        gSetPieces[i].Update();
 }
 
 // 0x4a0900
-const char* Func_4a0900(int a0) { return gShopTypeNames_9151f0[a0]; }
+const char* Func_4a0900(int a0) { return gShopSectionNames[a0]; }
 
 // 0x4a0930
 int CFx::Func_4a0930(int a0) { return m_numTris + (a0 << 5) + 180; }
@@ -402,7 +403,7 @@ int CFx::Func_4a0930(int a0) { return m_numTris + (a0 << 5) + 180; }
 // 0x4a0960
 int Func_4a0960(const char* a0) {
     for (int i = 0; i < 11; i++) {
-        if (!_stricmp(a0, gShopTypeNames_9151f0[i])) {
+        if (!_stricmp(a0, gShopSectionNames[i])) {
             return i;
         }
     }
@@ -544,7 +545,7 @@ void Func_4a1180(int a0) { g_b0eae4 = a0; }
 
 char g_b0eac1_4a2; // 0xb0eac1
 int gShopItemIds_b0f5d8[0x230]; // 0xb0f5d8
-char gShopItemFlags_b0eae8[0x230]; // 0xb0eae8
+char gHasBought[0x230]; // 0xb0eae8 name: Android CShopping::ms_bHasBought
 extern unsigned char gPlayerIndex; // 0xc100bc
 extern CClothes gSavedClothes;          // 0xb12040 (the player's clothes saved before the shop; 0x78 bytes, gta-reversed CPedClothesDesc)
 // saves a 0x78-byte block of the current player's ped (+0x480, its +0x4) and sets the flag 0xb0eac1
@@ -558,8 +559,8 @@ void Func_4a1190() {
 
 short g_b0eac4[15]; // 0xb0eac4 15 model slots (-1 = none)
 signed char g_b0eaa8[25]; // 0xb0eaa8 25 flags (> 0 = set)
-void SetModelIsDeletable_40a060(int modelId);                                 // 0x40a060
-void LoadAllRequestedModels_40fc00(bool onlyPriority);                        // 0x40fc00
+void SetModelIsDeletable(int modelId);                                 // 0x40a060
+void LoadAllRequestedModels(bool onlyPriority);                        // 0x40fc00
 void RequestVehicleUpgrade(int id, int flags);                     // 0x409010
 
 // 0x4a1350
@@ -573,11 +574,11 @@ void Func_4a1350_96c() {
         if (g_b0eac4[i] != -1)
             RequestVehicleUpgrade(g_b0eac4[i], 10);
     }
-    LoadAllRequestedModels_40fc00(false);
+    LoadAllRequestedModels(false);
     v->Func_71d8c0();
     for (int i = 0; i < 15; i++)
         if (g_b0eac4[i] != -1)
-            SetModelIsDeletable_40a060(g_b0eac4[i]);
+            SetModelIsDeletable(g_b0eac4[i]);
     if (v->m_nVehicleType == 0) {
         for (int i = 0; i < 25; i++) {
             signed char c = g_b0eaa8[i];
@@ -617,23 +618,23 @@ static inline int FindShopItem_4a1(int id) {
     return -1;
 }
 // 0x4a15a0
-void Func_4a15a0(int id) { gShopItemFlags_b0eae8[FindShopItem_4a1(id)] = true; }
+void Func_4a15a0(int id) { gHasBought[FindShopItem_4a1(id)] = true; }
 
 FILE* FileOpen(const char* name, const char* mode);  // 0x5488a0
 int FileClose(FILE* f);                              // 0x548970
 unsigned HashKeyUpper(const char* s);                // 0x54d090
 int FindWeaponType(const char* name);                // 0x7772a0
 CBaseModelInfo* GetModelInfoByName(const char* name, int* id); // 0x4cf9a0
-int gNumShopPrices_b11b58; // 0xb11b58
+int gNumBuyableItems; // 0xb11b58 name: Android CShopping::ms_numBuyableItems
 signed char gShopItemStats_b0ed18[0x230][4]; // 0xb0ed18 stat, value, stat, value
 
 // forward declarations for the 0x4a1b80 / 0x4a1fe0 drafts (defined further down in this file or in other units)
-char gString[24]; // 0xb12020 current shop name (24: the next global is g_b12038)
-int g_b12038; // 0xb12038 count of entries written to g_b11b60
+char gString[24]; // 0xb12020 current shop name (24: the next global is gNumItemsInShop)
+int gNumItemsInShop; // 0xb12038 (name: Android CShopping::ms_numItemsInShop) count of entries written to g_b11b60
 int g_b11b60[300]; // 0xb11b60 result list
-unsigned int gNextDraft_b12010; // 0xb12010
+unsigned int gPriceSectionLoaded; // 0xb12010 name: Android CShopping::ms_priceSectionLoaded
 ShopLayoutEntry g_b0ff38_ent[300]; // 0xb0ff38 layout table, 0x18-byte entries (id first, value at +4); 300 entries: gap to next global 0xb11b58 = 7200 bytes
-int g_b0fe98[20][2]; // 0xb0fe98 8-byte entries (id, value); 20 entries: gap to next global 0xb0ff38 = 160 bytes
+int gPriceModifiers[20][2]; // 0xb0fe98 (name: Android CShopping::ms_priceModifiers) 8-byte entries (id, value); 20 entries: gap to next global 0xb0ff38 = 160 bytes
 void AddSignedStatDelta(int stat, float value); // 0x573ee0
 void SuspendCounter();                          // 0x57a7e0
 void ResumeCounter();                           // 0x57a810
@@ -652,12 +653,12 @@ void Func_4a1b80(char* name) {
     if (_stricmp(name, gString) == 0)
         return;
     strcpy(gString, name);
-    g_b12038 = 0;
+    gNumItemsInShop = 0;
     if (_stricmp("bought", name) == 0) {
         for (int i = 0; i < g_b12014_4a2; i++) {
             ShopLayoutEntry* slot = g_b0ff38_ent + i;
-            if (gShopItemFlags_b0eae8[FindShopItem_4a1(slot->id)])
-                g_b11b60[g_b12038++] = slot->id;
+            if (gHasBought[FindShopItem_4a1(slot->id)])
+                g_b11b60[gNumItemsInShop++] = slot->id;
         }
         return;
     }
@@ -676,10 +677,10 @@ void Func_4a1b80(char* name) {
             strcpy(buf, strtok(NULL, " \t"));
             Func_4a1850_lb8(buf);
         } else if (!strcmp(tok, "item")) {
-            unsigned int id = ResolveNameToKey(strtok(NULL, " \t"), (int)gNextDraft_b12010);
-            if (gNextDraft_b12010 == 1 && !Func_4a0f90((int)id, FindPlayerVehicle(-1, false)))
+            unsigned int id = ResolveNameToKey(strtok(NULL, " \t"), (int)gPriceSectionLoaded);
+            if (gPriceSectionLoaded == 1 && !Func_4a0f90((int)id, FindPlayerVehicle(-1, false)))
                 continue;
-            g_b11b60[g_b12038++] = id;
+            g_b11b60[gNumItemsInShop++] = id;
         }
     }
     FileClose(f);
@@ -687,11 +688,11 @@ void Func_4a1b80(char* name) {
 }
 
 extern float g_91521c_tbl[7]; // 0x91521c (defined below)
-extern int g_c3099c;          // 0xc3099c
+extern int gZonesCurrLevel;          // 0xc3099c
 
 // 0x4a1fe0
 // Applies the purchase of layout entry `id`: charges the player, applies the item's stat
-// modifiers, then does the per-category effect (switch on gNextDraft_b12010).
+// modifiers, then does the per-category effect (switch on gPriceSectionLoaded).
 void Func_4a1fe0(int id, int unused) { // the script caller (0x4711e8) pushes a second argument (0)
     int slotIdx = 0;
     if (g_b12014_4a2 > 0) {
@@ -711,14 +712,14 @@ void Func_4a1fe0(int id, int unused) { // the script caller (0x4711e8) pushes a 
     if (g_b0eac1_4a2)
         block = gSavedClothes.field_0;
 
-    int price = (int)((double)slot->field_4 * g_91521c_tbl[g_c3099c]);
+    int price = (int)((double)slot->field_4 * g_91521c_tbl[gZonesCurrLevel]);
     gPlayerInfos[player].m_nMoney -= price;
     Func_4a1ef0(gShopItemStats_b0ed18[shopIdx][0], gShopItemStats_b0ed18[shopIdx][1]);
     Func_4a1ef0(gShopItemStats_b0ed18[shopIdx][2], gShopItemStats_b0ed18[shopIdx][3]);
     AddSignedStatDelta(0x3e, (float)price);
-    gShopItemFlags_b0eae8[shopIdx] = 1;
+    gHasBought[shopIdx] = 1;
 
-    switch (gNextDraft_b12010) {
+    switch (gPriceSectionLoaded) {
         case 1:
             AddSignedStatDelta(0x37, (float)price);
             Func_4a1060();
@@ -774,17 +775,17 @@ void LoadShopPrices() {
     int type = 0;
     int id;
     g_b12014_4a2 = 0;
-    g_b12018_4a2 = 0;
-    gNumShopPrices_b11b58 = 0;
+    gNumPriceModifiers = 0;
+    gNumBuyableItems = 0;
     g_b0eac1_4a2 = 0;
     for (int i = 0; i < 0x230; i++)
         gShopItemIds_b0f5d8[i] = 0;
-    memset(gShopItemFlags_b0eae8, 0, 0x230);
+    memset(gHasBought, 0, 0x230);
     FILE* f = FileOpen("data\\shopping.dat", "r");
     FindShopSection_4a0df0(f, "prices");
-    gNumShopPrices_b11b58 = 0;
+    gNumBuyableItems = 0;
     for (char* sec = NextShopSection_4a0e90(f); sec; sec = NextShopSection_4a0e90(f)) {
-        for (type = 0; _stricmp(sec, gShopTypeNames_9151f0[type]);)
+        for (type = 0; _stricmp(sec, gShopSectionNames[type]);)
             if (++type > 10) {
                 type = -1;
                 break;
@@ -803,9 +804,9 @@ void LoadShopPrices() {
                 id = -1;
                 GetModelInfoByName(t, &id);
             }
-            int n = gNumShopPrices_b11b58;
+            int n = gNumBuyableItems;
             gShopItemIds_b0f5d8[n] = id;
-            gShopItemFlags_b0eae8[n] = 0;
+            gHasBought[n] = 0;
             strtok(0, " \t,");
             if (type > 3) {
                 if (type < 7) {
@@ -818,12 +819,12 @@ void LoadShopPrices() {
             char* v1 = strtok(0, " \t,");
             char* s2 = strtok(0, " \t,");
             char* v2 = strtok(0, " \t,");
-            n = gNumShopPrices_b11b58;
+            n = gNumBuyableItems;
             gShopItemStats_b0ed18[n][0] = (signed char)GetShopStatIndex_4a0a70(s1);
             gShopItemStats_b0ed18[n][2] = (signed char)GetShopStatIndex_4a0a70(s2);
-            gShopItemStats_b0ed18[gNumShopPrices_b11b58][1] = (signed char)atoi(v1);
-            gShopItemStats_b0ed18[gNumShopPrices_b11b58][3] = (signed char)atoi(v2);
-            gNumShopPrices_b11b58++;
+            gShopItemStats_b0ed18[gNumBuyableItems][1] = (signed char)atoi(v1);
+            gShopItemStats_b0ed18[gNumBuyableItems][3] = (signed char)atoi(v2);
+            gNumBuyableItems++;
         }
     }
     FileClose(f);
@@ -867,12 +868,12 @@ extern CText gText;                                                             
 // jump camera; reward when it lands in the landing box
 // 0x4a2820
 void Func_4a2820() {
-    if (!gPool_b120b8 || gReplayMode == 1)
+    if (!gStuntJumpPool || gReplayMode == 1)
         return;
     CPlayerPed* ped = FindPlayerPed(-1);
     CPlayerInfo& info = gPlayerInfos[gPlayerIndex];
     CVehicle* veh = ped->m_pVehicle;
-    switch (gUSJState_b120c8) {
+    switch (gStuntJumpState) {
         case 0: {
             if (!g_b120c0 || info.m_nPlayerState || !(ped->m_nPedFlags & 0x100) || !veh)
                 return;
@@ -883,16 +884,16 @@ void Func_4a2820() {
             float speed = ((CPhysical*)veh)->m_vecMoveSpeed.Magnitude() * 50.0;
             if (speed < 20.0f)
                 return;
-            ObjectPool<CStuntJump>* pool = gPool_b120b8;
+            ObjectPool<CStuntJump>* pool = gStuntJumpPool;
             for (int i = 0; i < 0x100; i++) {
                 if (pool->flags[i].free)
                     continue;
                 CStuntJump* j = pool->GetAt(i);
                 if (j->start.IsPointInside(((CPlaceable*)veh)->GetPosition())) {
-                    gUSJState_b120c8 = 1;
-                    gUSJCurrent_b120bc = j;
-                    gUSJTimer_b120c4 = 0;
-                    gUSJLanded_b120c1 = 0;
+                    gStuntJumpState = 1;
+                    gActiveStuntJump = j;
+                    gStuntJumpTimer = 0;
+                    gStuntJumpHitReward = 0;
                     if (!j->found) {
                         j->found = 1;
                         IncrementStat_572cd0(0x90, 1.0f);
@@ -900,22 +901,22 @@ void Func_4a2820() {
                     gTimeScale = 0.3f;
                     CVector zero;
                     zero.x = zero.y = zero.z = 0.0f;
-                    gCamera.SetCamPositionForFixedMode(&gUSJCurrent_b120bc->camera, &zero);
+                    gCamera.SetCamPositionForFixedMode(&gActiveStuntJump->camera, &zero);
                     gCamera.TakeControl((CPhysical*)veh, 0xf, 2, 1);
-                    pool = gPool_b120b8;
+                    pool = gStuntJumpPool;
                 }
             }
             return;
         }
         case 1: {
-            if (!gUSJCurrent_b120bc) {
-                gUSJState_b120c8 = 0;
+            if (!gActiveStuntJump) {
+                gStuntJumpState = 0;
                 return;
             }
             bool end = false;
             int before;
-            if ((char)veh->m_numCollidedEntities && gUSJTimer_b120c4 >= 100) {
-                gUSJState_b120c8 = 2;
+            if ((char)veh->m_numCollidedEntities && gStuntJumpTimer >= 100) {
+                gStuntJumpState = 2;
                 before = 0;
             } else {
                 if (info.m_nPlayerState)
@@ -924,16 +925,16 @@ void Func_4a2820() {
                     end = true;
                 if (((char)veh->m_typeStatus & 0xf8) == 0x28 || ((char)veh->m_vehicleFlagBytes[3] & 0x40) || (veh->m_physicalFlags & 0x100))
                     end = true;
-                if (gUSJCurrent_b120bc->end.IsPointInside(((CPlaceable*)veh)->m_matrix ? &((CPlaceable*)veh)->m_matrix->pos : (CVector*)&((CPlaceable*)veh)->m_placement)) // GetPosition (0x404b30) inlined here
-                    gUSJLanded_b120c1 = 1;
+                if (gActiveStuntJump->end.IsPointInside(((CPlaceable*)veh)->m_matrix ? &((CPlaceable*)veh)->m_matrix->pos : (CVector*)&((CPlaceable*)veh)->m_placement)) // GetPosition (0x404b30) inlined here
+                    gStuntJumpHitReward = 1;
                 if (end) {
-                    gUSJState_b120c8 = 2;
+                    gStuntJumpState = 2;
                     before = 0;
                 } else
-                    before = gUSJTimer_b120c4;
+                    before = gStuntJumpTimer;
             }
-            gUSJTimer_b120c4 = before + Func_41cbe0();
-            if (gUSJTimer_b120c4 > 1000 && before <= 1000 && FindPlayerVehicle(-1, false)) {
+            gStuntJumpTimer = before + Func_41cbe0();
+            if (gStuntJumpTimer > 1000 && before <= 1000 && FindPlayerVehicle(-1, false)) {
                 CPed* p = FindPlayerVehicle(-1, false)->PickRandomPassenger();
                 if (p)
                     p->Say(0x25, 0, 1.0f, 0, 0, 0);
@@ -941,29 +942,29 @@ void Func_4a2820() {
             return;
         }
         case 2: {
-            gUSJTimer_b120c4 += Func_41cbe0();
-            if (gUSJTimer_b120c4 < 300)
+            gStuntJumpTimer += Func_41cbe0();
+            if (gStuntJumpTimer < 300)
                 return;
             gTimeScale = 1.0f;
             gCamera.Func_518230();
-            if (gUSJLanded_b120c1 && !gUSJCurrent_b120bc->done) {
-                gUSJCurrent_b120bc->done = 1;
-                gUSJDone_b120d0++;
+            if (gStuntJumpHitReward && !gActiveStuntJump->done) {
+                gActiveStuntJump->done = 1;
+                gNumStuntJumpsCompleted++;
                 IncrementStat_572cd0(0x91, 1.0f);
-                int reward = gUSJDone_b120d0 == gUSJCount ? 10000 : gUSJCurrent_b120bc->reward;
+                int reward = gNumStuntJumpsCompleted == gUSJCount ? 10000 : gActiveStuntJump->reward;
                 info.m_nMoney += reward;
                 AudioEngine.ReportFrontendAudioEvent(0x2b, 0.0f, 1.0f);
                 char* t = gText.Get("USJ");
                 if (t)
                     Func_6ccd40(t, 5000, 4);
-                if (gUSJDone_b120d0 == gUSJCount && (t = gText.Get("USJ_ALL")) != 0)
+                if (gNumStuntJumpsCompleted == gUSJCount && (t = gText.Get("USJ_ALL")) != 0)
                     SetHelpMessage(t, 0, 0, 0);
                 t = gText.Get("REWARD");
                 if (t)
                     Func_6cc080(t, 6000, 5, reward, -1, -1, -1, -1, -1);
             }
-            gUSJState_b120c8 = 0;
-            gUSJCurrent_b120bc = 0;
+            gStuntJumpState = 0;
+            gActiveStuntJump = 0;
             return;
         }
     }
@@ -997,7 +998,7 @@ void Func_4a2d80() {
             p->flags[i].free = 1;
         }
     }
-    gPool_b120b8 = p;
+    gStuntJumpPool = p;
     g_b120c0 = 1;
 }
 
@@ -1007,9 +1008,9 @@ template CStuntJump* ObjectPool<CStuntJump>::New();
 // adds an entry to the 0xb120b8 pool; its index, -1 when there is no pool or it is full
 // 0x4a2f50
 int Func_4a2f50(CBox* a, CBox* b, CVector* c, int d) {
-    if (!gPool_b120b8)
+    if (!gStuntJumpPool)
         return -1;
-    CStuntJump* p = gPool_b120b8->New();
+    CStuntJump* p = gStuntJumpPool->New();
     if (!p)
         return -1;
     p->start = *a;
@@ -1019,7 +1020,7 @@ int Func_4a2f50(CBox* a, CBox* b, CVector* c, int d) {
     p->done = 0;
     p->found = 0;
     gUSJCount++;
-    return p - gPool_b120b8->objects;
+    return p - gStuntJumpPool->objects;
 }
 
 // 0x4a2ea0 target: ?ScalarDeleting@?$ObjectPool@UCStuntJump@@@@QAEPAU1@D@Z
@@ -1027,7 +1028,7 @@ int Func_4a2f50(CBox* a, CBox* b, CVector* c, int d) {
 // 0x4a3090
 void Func_4a3090() {
     gPreRenderCount = 0;
-    g_b1258c = 0;
+    gNumTagged = 0;
 }
 
 // 0x4a30d0
@@ -1041,19 +1042,20 @@ void AddPreRenderEntity_4a30d0(CEntity* e) {
 void ShutdownStuntJumps() {
     // `delete pool` with the pool's destructor (Flush): the inlined scalar deleting destructor keeps the
     // original's unused edi save; Flush + operator delete written out does not
-    if (gPool_b120b8)
-        gPool_b120b8->ScalarDeleting(1);
-    gPool_b120b8 = 0;
+    if (gStuntJumpPool)
+        gStuntJumpPool->ScalarDeleting(1);
+    gStuntJumpPool = 0;
 }
 
+// name: Android CTagManager::ShutdownForRestart
 // 0x4a30a0
-void Func_4a30a0() {
+void ShutdownTagsForRestart() {
     int i = gPreRenderCount;
     while (i != 0) {
         i--;
         gTagDesc[i].Alpha = 0;
     }
-    g_b1258c = 0;
+    gNumTagged = 0;
 }
 
 // model info view: slot 1 (0x4cea50 / atomic 0x4cf590) returns the atomic info, slot 9 the type (1 atomic), flags at +0x12
@@ -1088,7 +1090,7 @@ void SetupBreakableGlass(CEntity* e) {
 }
 
 // 0x4a3220
-int Func_4a3220() { return (int)((float)(unsigned)g_b1258c / (float)gPreRenderCount * 100.0); }
+int Func_4a3220() { return (int)((float)(unsigned)gNumTagged / (float)gPreRenderCount * 100.0); }
 
 int gTagMaterialColour_b12590; // 0xb12590
 // graffiti tag atomic: first material colour from the tag state, geometry flag 0x40 (modulate colour)
@@ -1334,7 +1336,7 @@ void Func_4a4050(CPlaceable* e) {
     unsigned state = Func_4a3a70(e) == 1 ? (unsigned char)Func_4a3810() : (unsigned char)Func_4a3860();
     CBaseModelInfo* mi = gModelInfos[model];
     m = GetMatrix_4a3(e);
-    float d = m->up.y * gCamera.field_974.up.y + gCamera.field_974.up.x * m->up.x + m->up.z * gCamera.field_974.up.z;
+    float d = m->up.y * gCamera.m_cameraMatrix.up.y + gCamera.m_cameraMatrix.up.x * m->up.x + m->up.z * gCamera.m_cameraMatrix.up.z;
     bool facing = 0.0f < d;
     CVector sum;
     sum.x = sum.y = sum.z = 0.0f;
@@ -1378,7 +1380,7 @@ void Func_4a4050(CPlaceable* e) {
             }
             if (g_d0cffc > 0.05f) {
                 float k = (float)(gCurColours_c0f6a0.m_fLightsOnGroundBrightness / 10.0);
-                StoreStaticShadow((uintptr_t)e, 2, gShadowTextures_cdb2f0[5], &sum, 8.0f, 0.0f, 0.0f, -8.0f, 0x80,
+                StoreStaticShadow((uintptr_t)e, 2, gShadowTextures[5], &sum, 8.0f, 0.0f, 0.0f, -8.0f, 0x80,
                                   (unsigned char)(int)(gLightR_91526c[state] * g_d0cffc * k * 0.125),
                                   (unsigned char)(int)(gLightG_915270[state] * g_d0cffc * k * 0.125),
                                   (unsigned char)(int)(gLightB_b12598[state] * g_d0cffc * k * 0.125), 12.0f, 1.0f,
@@ -1465,8 +1467,9 @@ void CFx::Func_4a4c10() {
     prt_glass = gFxManager.CreateFxSystemByName("prt_glass", &zero, 0, true);
 }
 
+// name: Android Fx_c::ExitStaticSystems (same prt_ list)
 // 0x4a4df0
-void CFx::Func_4a4df0() {
+void CFx::ExitStaticSystems() {
     gFxManager.DestroyFxSystem(prt_blood);
     gFxManager.DestroyFxSystem(prt_boatsplash);
     gFxManager.DestroyFxSystem(prt_bubble);
@@ -1543,9 +1546,10 @@ bool CFx::Func_4a5030() {
     return true;
 }
 
+// name: Android Fx_c::Reset (DestroyAllFxSystems + InitStaticSystems)
 // 0x4a5080
-void CFx::Func_4a5080() {
-    gFxManager.Func_4b0e40();
+void CFx::Reset() {
+    gFxManager.DestroyAllFxSystems();
     Func_4a4c10();
 }
 
@@ -2227,10 +2231,11 @@ void CFx::Func_4a7b10(CEntity* entity) {
     }
 }
 
+// name: Android Fx_c::Exit (ExitEntitySystems, ExitStaticSystems, g_fxMan.Exit)
 // 0x4a7bb0
-void CFx::Func_4a7bb0() {
-    Func_4a7b60();
-    Func_4a4df0();
+void CFx::Exit() {
+    ExitEntitySystems();
+    ExitStaticSystems();
     gFxManager.Func_4b1020();
 }
 
@@ -2387,8 +2392,8 @@ float g_b1270c = g_915838 * 10.0; // 0xb1270c
 CFx gFx; // 0xb125e0
 
 // static initializer: 210 elements of 0x20, the inline ctor clears +0x1c and +0
-// 0x899880 target: ??__Eg_b0d068@@YAXXZ
-CSetPiece g_b0d068[210]; // 0xb0d068
+// 0x899880 target: ??__EgSetPieces@@YAXXZ
+CSetPiece gSetPieces[210]; // 0xb0d068 name: Android CSetPieces::aSetPieces
 
 
 // 0x4a0a30
@@ -2407,15 +2412,16 @@ unsigned int Func_4a0a30(int param_1) {
 // 0x4a2720 target: ?GetIndex@?$ObjectPool@UCStuntJump@@@@QAEHPAUCStuntJump@@@Z
 template int ObjectPool<CStuntJump>::GetIndex(CStuntJump* p);
 
+// name: Android CStuntJumpManager::ShutdownForRestart
 // 0x4a2f00
-void Func_4a2f00() {
-    ((CStuntJumpPool*)gPool_b120b8)->ResetFlags();
-    gUSJCurrent_b120bc = 0;
-    gUSJLanded_b120c1 = 0;
-    gUSJTimer_b120c4 = 0;
-    gUSJState_b120c8 = 0;
+void ShutdownStuntJumpsForRestart() {
+    ((CStuntJumpPool*)gStuntJumpPool)->ResetFlags();
+    gActiveStuntJump = 0;
+    gStuntJumpHitReward = 0;
+    gStuntJumpTimer = 0;
+    gStuntJumpState = 0;
     gUSJCount = 0;
-    gUSJDone_b120d0 = 0;
+    gNumStuntJumpsCompleted = 0;
 }
 
 // 0x4a39a0
@@ -2430,11 +2436,11 @@ unsigned int Func_4a39a0(float param_1) {
 CBaseModelInfo* GetModelInfoByName(const char* name, int* id); // 0x4cf9a0
 int FindWeaponType(const char* name);         // 0x7772a0
 unsigned int HashKeyUpper(unsigned char*); // 0x54d090
-void SetModelIsDeletable_40a060(int);                    // 0x40a060
+void SetModelIsDeletable(int);                    // 0x40a060
 
 // 0x4a0910
 void Func_4a0910(int param_1) {
-    SetModelIsDeletable_40a060((param_1 + 0x63e7));
+    SetModelIsDeletable((param_1 + 0x63e7));
     return;
 }
 
@@ -2486,15 +2492,15 @@ void Func_4a0c50(int param_1) {
     int iVar2;
 
     iVar1 = 0;
-    if (0 < (int)g_b12018_4a2) {
+    if (0 < (int)gNumPriceModifiers) {
         do {
-            if (param_1 == g_b0fe98[iVar1][0]) break;
+            if (param_1 == gPriceModifiers[iVar1][0]) break;
             iVar1 = iVar1 + 1;
-        } while (iVar1 < (int)g_b12018_4a2);
+        } while (iVar1 < (int)gNumPriceModifiers);
     }
-    if ((iVar1 != g_b12018_4a2) && (iVar2 = g_b12018_4a2 + -1, g_b12018_4a2 = iVar2, 0 < iVar2)) {
-        g_b0fe98[iVar1][0] = g_b0fe98[iVar2][0];
-        g_b0fe98[iVar1][1] = g_b0fe98[iVar2][1];
+    if ((iVar1 != gNumPriceModifiers) && (iVar2 = gNumPriceModifiers + -1, gNumPriceModifiers = iVar2, 0 < iVar2)) {
+        gPriceModifiers[iVar1][0] = gPriceModifiers[iVar2][0];
+        gPriceModifiers[iVar1][1] = gPriceModifiers[iVar2][1];
     }
     return;
 }
@@ -2607,12 +2613,12 @@ void Func_4a3460(float* param_1, unsigned char param_2) { // CTagManager::SetAlp
             gTagDesc[iVar3].Alpha = param_2;
         }
     }
-    g_b1258c = 0;
+    gNumTagged = 0;
     iVar3 = gPreRenderCount;
     while (iVar3 != 0) {
         iVar3 = iVar3 + -1;
         if (0xe4 < gTagDesc[iVar3].Alpha) {
-            g_b1258c = g_b1258c + 1;
+            gNumTagged = gNumTagged + 1;
         }
     }
     return;
@@ -2641,31 +2647,31 @@ unsigned short Func_4a36e0(float param_1, float param_2, float param_3, float pa
 void Func_4a3260() {
     int iVar1;
 
-    g_b1258c = 0;
+    gNumTagged = 0;
     iVar1 = gPreRenderCount;
     while (iVar1 != 0) {
         iVar1 = iVar1 + -1;
         if (0xe4 < gTagDesc[iVar1].Alpha) {
-            g_b1258c = g_b1258c + 1;
+            gNumTagged = gNumTagged + 1;
         }
     }
     return;
 }
 
-extern unsigned int gNextDraft_b12010;  // 0xb12010
-void SetModelIsDeletable_40a060(int);          // 0x40a060
+extern unsigned int gPriceSectionLoaded;  // 0xb12010
+void SetModelIsDeletable(int);          // 0x40a060
 
 // 0x4a0db0
 void Func_4a0db0() {
     int iVar1;
 
     gString[0] = 0;
-    const char* p = gShopTypeNames_9151f0[gNextDraft_b12010]; // local only to match the register
+    const char* p = gShopSectionNames[gPriceSectionLoaded]; // local only to match the register
     iVar1 = CAnimManager::GetAnimationBlockIndex(p);
     if (iVar1 != -1) {
-        SetModelIsDeletable_40a060((iVar1 + 0x63e7));
+        SetModelIsDeletable((iVar1 + 0x63e7));
     }
-    gNextDraft_b12010 = 0;
+    gPriceSectionLoaded = 0;
     return;
 }
 
@@ -2725,21 +2731,21 @@ void Func_4a1dc0(int param_1, unsigned int param_2) {
     int iVar2;
     ShopLayoutEntry* piVar3;
 
-    iVar2 = g_b12018_4a2;
+    iVar2 = gNumPriceModifiers;
     iVar1 = 0;
-    if (0 < g_b12018_4a2) {
+    if (0 < gNumPriceModifiers) {
         do {
-            if (param_1 == g_b0fe98[iVar1][0]) {
-                g_b0fe98[iVar1][1] = param_2;
+            if (param_1 == gPriceModifiers[iVar1][0]) {
+                gPriceModifiers[iVar1][1] = param_2;
                 break;
             }
             iVar1 = iVar1 + 1;
-        } while (iVar1 < g_b12018_4a2);
+        } while (iVar1 < gNumPriceModifiers);
     }
     if (iVar1 == iVar2) {
-        g_b0fe98[iVar2][0] = param_1;
-        g_b0fe98[iVar2][1] = param_2;
-        g_b12018_4a2 = iVar2 + 1;
+        gPriceModifiers[iVar2][0] = param_1;
+        gPriceModifiers[iVar2][1] = param_2;
+        gNumPriceModifiers = iVar2 + 1;
     }
     iVar2 = 0;
     if (0 < g_b12014_4a2) {
@@ -2762,7 +2768,7 @@ bool BloodOn(); // 0x54d750
 void AddPermanentShadow_746680(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
                                short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist,
                                unsigned life, float scale); // 0x746680
-extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0
+extern void* gShadowTextures[12]; // 0xcdb2f0
 unsigned char gBranchAddress_b0eae2; // 0xb0eae2
 void* GetModelInfoByName(void*, int*);      // 0x4cf9a0
 void Func_4a0c50(int);               // 0x4a0c50
@@ -2846,7 +2852,7 @@ void Func_4a1e40(const char* param_1, char* param_2) {
 
     iVar2 = 0;
     do {
-        iVar1 = _stricmp((const char*)param_2, gShopTypeNames_9151f0[iVar2]);
+        iVar1 = _stricmp((const char*)param_2, gShopSectionNames[iVar2]);
         if (iVar1 == 0) {
             if (((iVar2 == 4) || (iVar2 == 6)) || (iVar2 == 5)) {
                 iVar2 = (int)HashKeyUpper(param_1);
@@ -2879,7 +2885,7 @@ void Func_4a25b0(const char* param_1, char* param_2, unsigned int param_3) {
 
     iVar2 = 0;
     do {
-        iVar1 = _stricmp((const char*)param_2, gShopTypeNames_9151f0[iVar2]);
+        iVar1 = _stricmp((const char*)param_2, gShopSectionNames[iVar2]);
         if (iVar1 == 0) {
             if (((iVar2 == 4) || (iVar2 == 6)) || (iVar2 == 5)) {
                 iVar2 = (int)HashKeyUpper(param_1);
@@ -2983,12 +2989,12 @@ void CFx::AddBlood(CVector* pos, CVector* dir, int param_4, float param_5) {
             local_14.z = local_14.z + 1.0;
             if (uVar5 == 5) {
                 uVar5 = rand();
-                AddPermanentShadow_746680(1, gShadowTextures_cdb2f0[8], &local_14, 0.1f, 0.0f, 0.0f, -0.1f, 0xff, 0xc8, 0, 0, 4.0f, (uVar5 & 0xfff) + 0x7d0, 1.0f);
+                AddPermanentShadow_746680(1, gShadowTextures[8], &local_14, 0.1f, 0.0f, 0.0f, -0.1f, 0xff, 0xc8, 0, 0, 4.0f, (uVar5 & 0xfff) + 0x7d0, 1.0f);
                 return;
             }
             if (uVar5 == 2) {
                 uVar5 = rand();
-                AddPermanentShadow_746680(1, gShadowTextures_cdb2f0[8], &local_14, 0.2f, 0.0f, 0.0f, -0.2f, 0xff, 0xc8, 0, 0, 4.0f, (uVar5 & 0xfff) + 0x1f40, 1.0f);
+                AddPermanentShadow_746680(1, gShadowTextures[8], &local_14, 0.2f, 0.0f, 0.0f, -0.2f, 0xff, 0xc8, 0, 0, 4.0f, (uVar5 & 0xfff) + 0x1f40, 1.0f);
             }
         }
     }
@@ -3024,20 +3030,20 @@ void Func_4a3340(CEntity* param_1, unsigned char param_2) { // CTagManager::SetA
     }
     tag->Alpha = param_2;
     int numTags = gPreRenderCount;
-    g_b1258c = 0;
+    gNumTagged = 0;
     int i = numTags;
     while (i != 0) {
         i = i + -1;
         if (0xe4 < gTagDesc[i].Alpha) {
-            g_b1258c = g_b1258c + 1;
+            gNumTagged = gNumTagged + 1;
         }
     }
-    if (justTagged && (gCamera.field_3d == '\0')) {
-        if (g_b1258c == numTags) {
+    if (justTagged && (gCamera.m_WideScreenOn == '\0')) {
+        if (gNumTagged == numTags) {
             ShowGarageMessage_44aa80("TAG_ALL",(short)(-1), (unsigned short)5000, (short)(-1));
             return;
         }
-        ShowGarageMessage_44aa80("TAG_ONE",((short)g_b1258c), (unsigned short)5000, ((short)numTags));
+        ShowGarageMessage_44aa80("TAG_ONE",((short)gNumTagged), (unsigned short)5000, ((short)numTags));
     }
     return;
 }
@@ -3050,7 +3056,7 @@ float Func_4a7bd0(float arg0) {
 }
 
 float g_91521c_tbl[7] = {1.0f, 1.0f, 1.0f, 1.2f, 0.0003125f, 0.02f, 27.777779f}; // 0x91521c
-extern int g_c3099c;         // 0xc3099c
+extern int gZonesCurrLevel;         // 0xc3099c
 
 // 0x4a09a0
 int Func_4a09a0(int key) {
@@ -3073,7 +3079,7 @@ int Func_4a0cd0(int key) {
     }
     i = -1;
 found:
-    return (int)(g_b0ff38_ent[i].field_4 * g_91521c_tbl[g_c3099c]); // 0x853e30 is _ftol, not sqrt
+    return (int)(g_b0ff38_ent[i].field_4 * g_91521c_tbl[gZonesCurrLevel]); // 0x853e30 is _ftol, not sqrt
 }
 
 // 0x4a0d20
@@ -3109,35 +3115,36 @@ char Func_4a1570(int id) {
             goto found;
     i = -1; // sic: the original reads the flag byte at index -1 when the id is unknown
 found:
-    return gShopItemFlags_b0eae8[i];
+    return gHasBought[i];
 }
 
+// name: Android CShopping::ShutdownForRestart (560 bought flags)
 // 0x4a15d0
-void Func_4a15d0() {
-    void* d = (void*)gShopTypeNames_9151f0[gNextDraft_b12010];
+void ShutdownShoppingForRestart() {
+    void* d = (void*)gShopSectionNames[gPriceSectionLoaded];
     gString[0] = 0;
     int r = CAnimManager::GetAnimationBlockIndex((const char*)d);
     if (r != -1)
-        SetModelIsDeletable_40a060(r + 0x63e7);
-    gNextDraft_b12010 = 0;
-    g_b12018_4a2 = 0;
-    memset(gShopItemFlags_b0eae8, 0, 0x230);
+        SetModelIsDeletable(r + 0x63e7);
+    gPriceSectionLoaded = 0;
+    gNumPriceModifiers = 0;
+    memset(gHasBought, 0, 0x230);
 }
 
 void SuspendCounter();                                // 0x57a7e0
 void ResumeCounter();                                 // 0x57a810
 void RequestModel_408b00(int id, int flags);          // 0x408b00
-extern int g_b12038;                              // 0xb12038
+extern int gNumItemsInShop;                              // 0xb12038
 
 // 0x4a1630
 void Func_4a1630() {
     FILE* f = FileOpen("data\\shopping.dat", "r");
     FindShopSection_4a0df0(f, "prices");
-    gNumShopPrices_b11b58 = 0;
+    gNumBuyableItems = 0;
     for (const char* sec = NextShopSection_4a0e90(f); sec; sec = NextShopSection_4a0e90(f)) {
         int type = -1;
         for (int i = 0; i < 11; i++) {
-            if (!_stricmp(sec, gShopTypeNames_9151f0[i])) {
+            if (!_stricmp(sec, gShopSectionNames[i])) {
                 type = i;
                 break;
             }
@@ -3157,9 +3164,9 @@ void Func_4a1630() {
                 id = -1;
                 GetModelInfoByName(name, &id);
             }
-            int n = gNumShopPrices_b11b58;
+            int n = gNumBuyableItems;
             gShopItemIds_b0f5d8[n] = id;
-            gShopItemFlags_b0eae8[n] = 0;
+            gHasBought[n] = 0;
             strtok(0, " \t,");
             if (type >= 4 && type <= 6) {
                 strtok(0, " \t,");
@@ -3175,7 +3182,7 @@ void Func_4a1630() {
             gShopItemStats_b0ed18[n][2] = (signed char)GetShopStatIndex_4a0a70(c);
             gShopItemStats_b0ed18[n][1] = (signed char)atoi(b);
             gShopItemStats_b0ed18[n][3] = (signed char)atoi(d);
-            gNumShopPrices_b11b58 = n + 1;
+            gNumBuyableItems = n + 1;
         }
     }
     FileClose(f);
@@ -3185,21 +3192,21 @@ void Func_4a1630() {
 void Func_4a1850_lb8(const char* name) {
     int type = -1;
     for (int i = 0; i < 11; i++) {
-        if (!_stricmp(name, gShopTypeNames_9151f0[i])) {
+        if (!_stricmp(name, gShopSectionNames[i])) {
             type = i;
             break;
         }
     }
-    if (type == (int)gNextDraft_b12010)
+    if (type == (int)gPriceSectionLoaded)
         return;
-    if (gNextDraft_b12010) {
-        int r = CAnimManager::GetAnimationBlockIndex(gShopTypeNames_9151f0[gNextDraft_b12010]);
+    if (gPriceSectionLoaded) {
+        int r = CAnimManager::GetAnimationBlockIndex(gShopSectionNames[gPriceSectionLoaded]);
         if (r != -1)
-            SetModelIsDeletable_40a060(r + 0x63e7);
+            SetModelIsDeletable(r + 0x63e7);
     }
-    gNextDraft_b12010 = type;
+    gPriceSectionLoaded = type;
     g_b12014_4a2 = 0;
-    g_b12038 = 0;
+    gNumItemsInShop = 0;
     SuspendCounter();
     FILE* f = FileOpen("data\\shopping.dat", "r");
     if (FindShopSection_4a0df0(f, "prices"))
@@ -3210,12 +3217,12 @@ void Func_4a1850_lb8(const char* name) {
         if (l[0] == 'e' && l[1] == 'n' && l[2] == 'd')
             break;
         char* tok = strtok(l, " \t,");
-        int key = ResolveNameToKey(tok, (int)gNextDraft_b12010);
+        int key = ResolveNameToKey(tok, (int)gPriceSectionLoaded);
         int cnt = g_b12014_4a2;
         ShopLayoutEntry* row = &g_b0ff38_ent[cnt];
         row->id = key;
         strncpy((char*)row->name, strtok(0, " \t,"), 8);
-        switch ((int)gNextDraft_b12010) {
+        switch ((int)gPriceSectionLoaded) {
             case 4:
             case 5: {
                 char* a = strtok(0, " \t,");
@@ -3238,16 +3245,16 @@ void Func_4a1850_lb8(const char* name) {
         for (int i = 0; i < 4; i++)
             strtok(0, " \t,");
         row->field_4 = atoi(strtok(0, " \t,"));
-        for (int i = 0; i < g_b12018_4a2; i++)
-            if (row->id == g_b0fe98[i][0])
-                row->field_4 = g_b0fe98[i][1];
+        for (int i = 0; i < gNumPriceModifiers; i++)
+            if (row->id == gPriceModifiers[i][0])
+                row->field_4 = gPriceModifiers[i][1];
         g_b12014_4a2++;
     }
     FileClose(f);
-    int r = CAnimManager::GetAnimationBlockIndex(gShopTypeNames_9151f0[gNextDraft_b12010]);
+    int r = CAnimManager::GetAnimationBlockIndex(gShopSectionNames[gPriceSectionLoaded]);
     if (r != -1) {
         RequestModel_408b00(r + 0x63e7, 0x1a);
-        LoadAllRequestedModels_40fc00(true);
+        LoadAllRequestedModels(true);
     }
     ResumeCounter();
 }
@@ -3260,8 +3267,9 @@ unsigned char Func_4a3410(CEntity* e) {
     return FindPreRender_4a31(e)->Alpha; // sic: dereferences null when not found
 }
 
+// name: Android Fx_c::ExitEntitySystems
 // 0x4a7b60
-void CFx::Func_4a7b60() {
+void CFx::ExitEntitySystems() {
     FxEntitySystem* next;
     for (FxEntitySystem* n = (FxEntitySystem*)m_entityFx.head; n; n = next) {
         next = (FxEntitySystem*)n->next;

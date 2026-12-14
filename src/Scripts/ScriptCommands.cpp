@@ -67,7 +67,7 @@
 #define B_(a) (*(char*)(a))
 #include "WaitingForBrain.h"                 // gWaitingEntities (0xabf020): entity, short brain index
 #include "TextFunctions.h" // 0x6ccaa0 PrintMessageNow
-extern int gPedTypeCounts_c9bf78[21]; // 0xc9bf78
+extern int gPedTypeCounts[21]; // 0xc9bf78
 // script engine state is a large set of globals; they are addressed by original address here
 // (each is an extern array starting at the given address)
 extern int gMissionLocals[0x400];         // 0xac02d0
@@ -76,11 +76,11 @@ extern int gMissionOffsets[200];          // 0xabbe48
 extern tScriptSphere gScriptSpheres[16];           // 0xb08bc0 (0x18 each)
 extern CEntity* gObjects[20];             // 0xabc350 invisible entities
 extern char gHelpFlag;                          // 0xabb9fa
-extern unsigned g_abf018; // 0xabf018
+extern unsigned gLastMissionPassedTime; // 0xabf018
 extern unsigned short gScriptTextIndex;    // 0xabc4d8 (declared the same in Font.cpp)
 extern unsigned short gNumUsedObjects;            // 0xabc4dc
 extern unsigned short gScriptRectIndex;            // 0xabc4cc
-extern unsigned char g_bffbe0;            // 0xbffbe0
+extern unsigned char gMissionPackGame;            // 0xbffbe0
 extern char gStatNameBuf[356];                   // 0xbfe9b0
 extern CStreamedScripts gStreamedScripts;           // 0xabf4d0
 extern CText gText;                                 // 0x949960 (the GXT text table; CText::Load 0x6cdba0)
@@ -95,8 +95,8 @@ void RemoveTxd(int slot);                           // 0x7664d0
 void ReadUsedObjects();                             // 0x48bc30
 void ResolveUsedObjects();                          // 0x48bc80
 void ReadMissionInfo();                             // 0x48bcd0
-int Func_46f730();                                  // 0x46f730
-int Func_46f860();                                 // 0x46f860
+int ClearAllSuppressedCarModels();                                  // 0x46f730
+int ClearAllVehicleModelsBlockedByScript();                                 // 0x46f860
 void InitScriptPairs();                             // 0x476180
 void InitScriptRecords();                           // 0x479fe0
 void InitScriptEffects();                           // 0x729e50
@@ -109,7 +109,7 @@ extern CRunningScript* gActiveScripts;                                          
 extern CRunningScript* gIdleScripts;                                                          // 0xac02cc
 CRunningScript* StartNewScript_469cb0(char* ip);                                              // 0x469cb0 (script space address)
 void RequestSpecialModel(int id, const char* name, int flags); // 0x40a1a0
-void LoadAllRequestedModels_40fc00(bool onlyPriority);                // 0x40fc00
+void LoadAllRequestedModels(bool onlyPriority);                // 0x40fc00
 void SetupPlayerPed(int idx);                                  // 0x62aca0
 void DeactivatePlayerPed(int idx);                             // 0x6260a0
 void ReactivatePlayerPed(int idx);                             // 0x6260c0
@@ -159,9 +159,9 @@ void Func_585ee0(bool off);                                 // 0x585ee0
 void ClearSpecificZonesToTriggerGangWar();                                         // 0x446f00
 void Func_44bb30(char a0);                                  // 0x44bb30
 void Func_4658a0();                                         // 0x4658a0
-void Func_407fb0(char a0);                                  // 0x407fb0
+void DisableCopBikes(char a0);                                  // 0x407fb0
 void Func_45e7a0();                                         // 0x45e7a0
-void Func_740290();                                         // 0x740290
+void ScriptResetForEffects();                                         // 0x740290
 void Func_578940(char a0);                                  // 0x578940
 void ReleaseWeather();                                         // 0x75cb70
 void SetSpecialCharDeletable(int slot);                     // 0x40c440
@@ -180,40 +180,40 @@ void RemoveScriptCheckpoint(int h);                                    // 0x4990
 void ReleaseScriptTxd();                                         // 0x46ab90
 int GetPedTypeBit(int a0);                                  // 0x6251d0
 void Func_6253e0(int a, int b);                             // 0x6253e0
-extern char g_9e2631;                       // 0x9e2631
-extern float g_945cb0;                      // 0x945cb0
-extern float g_9141a4;                      // 0x9141a4
-extern int g_945cb4;                        // 0x945cb4
-extern char g_c9d00c;                       // 0xc9d00c
-extern char g_9e3a75;                       // 0x9e3a75
-extern char g_d13785;                       // 0xd13785
-extern float g_93f200;                      // 0x93f200
-extern char g_bfc061;                       // 0xbfc061
-extern int g_abbe14;                        // 0xabbe14
-extern char g_ce94ea;                       // 0xce94ea
-extern char g_9e2212;                       // 0x9e2212
+extern char gGangWarsTrainingMission;                       // 0x9e2631
+extern float gPedDensityMultiplier;                      // 0x945cb0
+extern float gCarDensityMultiplier;                      // 0x9141a4
+extern int gAllRandomPedsThisType;                        // 0x945cb4
+extern char gDontCreateRandomCops;                       // 0xc9d00c
+extern char gNoResprays;                       // 0x9e3a75
+extern char gMilitaryZonesDisabled;                       // 0xd13785
+extern float gCurDistForCam;                      // 0x93f200
+extern char gAllowScriptedFixedCameraCollision;                       // 0xbfc061
+extern int gDrawCrossHair;                        // 0xabbe14
+extern char gLiftCam;                       // 0xce94ea
+extern char gEntryExitsDisabled;                       // 0x9e2212
 extern char gIplLoadingDisabled;            // 0x95c796
 extern short gFlashItem;                    // 0xc36300
-extern float g_abbe1c;                 // 0xabbe1c
-extern float g_abbe18;                 // 0xabbe18
-extern char g_abbe20;                       // 0xabbe20
+extern float gCameraHeadingWhenPlayerIsAttached;                 // 0xabbe1c
+extern float gCameraHeadingStepWhenPlayerIsAttached;                 // 0xabbe18
+extern char gDisplayHud;                       // 0xabbe20
 extern char gChainUp;                       // 0xabb9ff
 extern char gChainDown;                     // 0xabb9fe
 extern char gMissionActive;                       // 0xabbe2a
-extern char g_abbe2b;                       // 0xabbe2b
-extern int gMainScriptSize_abbe40;          // 0xabbe40
-extern int gLargestMission_abbe3c;          // 0xabbe3c
-extern short gNumMissions_abbe38;           // 0xabbe38
+extern char gUsingAMultiScriptFile;                       // 0xabbe2b
+extern int gMainScriptSize;          // 0xabbe40
+extern int gLargestMissionScriptSize;          // 0xabbe3c
+extern short gNumberOfMissionScripts;           // 0xabbe38
 extern short gNumExclusive;                 // 0xabbe34
-extern int gLargestExclusive_abbe30;        // 0xabbe30
-extern char g_abbe27;                       // 0xabbe27
-extern char g_940296;                       // 0x940296
+extern int gLargestNumberOfMissionScriptLocalVariables;        // 0xabbe30
+extern char gDisplayNonMiniGameHelpMessages;                       // 0xabbe27
+extern char gShowUpdateStats;                       // 0x940296
 extern float gHearingRangeOverride;                 // 0x9158a4
-extern char g_cb92e8;                       // 0xcb92e8
-extern float g_9409e8;                      // 0x9409e8
+extern char gForceVehicleLightsOff;                       // 0xcb92e8
+extern float gHelpBoxWidth;                      // 0x9409e8
 extern char gFlag;                          // 0xabbe28
 extern unsigned char gPlayerIndex;          // 0xc100bc
-extern float gTimeStep_c0fd4c;                 // 0xc0fd4c
+extern float gTimeStepNonClipped;                 // 0xc0fd4c
 void DrawScriptSpheres();                      // 0x486570
 void ProcessAllSearchLights();                   // 0x4994b0
 void ProcessWaitingForScriptBrain();           // 0x472670
@@ -226,8 +226,8 @@ typedef char (CRunningScript::*CommandFn_46e)(int command);
 // commands 200-299; written lazily: a command not written yet stops at its original case label
 void RemoveKeptCar(CEntity* v); // 0x425690
 CRunningScript* StartNewScript_469cb0(char* ip);
-extern char g_abbe36_46d3;
-extern int g_abbe44_46d3;
+extern char gStoreVehicleWasRandom;
+extern int gStoreVehicleIndex;
 extern CRunningScript* gIdleScripts;
 extern CRunningScript* gActiveScripts;
 extern char gScriptSpace[0x41ac8];
@@ -430,7 +430,7 @@ char CRunningScript::ProcessCommands0To99(int command) {
             int idx = gScriptParams[0].iParam;
             if (gStreamingInfo[0].loadState != 1) {
                 RequestSpecialModel(0, "player", 0x1a);
-                LoadAllRequestedModels_40fc00(true);
+                LoadAllRequestedModels(true);
             }
             SetupPlayerPed(idx);
             CPlayerInfo* info = &gPlayerInfos[idx];
@@ -727,7 +727,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
             if (missionCleanup)
                 ped->m_flags |= 0x40000;
             WorldAdd((CEntity*)ped);
-            (gPedTypeCounts_c9bf78 + 1)[0]++;
+            (gPedTypeCounts + 1)[0]++;
             gScriptParams[0].iParam = PedHandle_46e2(ped);
             StoreParameters(1);
             if (missionCleanup)
@@ -1095,31 +1095,31 @@ char CRunningScript::ProcessCommands200To299(int command) {
             CVehicle* veh = (ped->m_nPedFlags & 0x100) ? ped->m_pVehicle : 0;
             int idx = gVehiclePool->GetIndex((CVehiclePoolSlot*)veh);
             int handle = gVehiclePool->GetFlagsByte(idx) + (idx << 8);
-            if (handle != g_abbe44_46d3 && missionCleanup) {
-                CVehicle* old = (CVehicle*)gVehiclePool->GetAtRef(g_abbe44_46d3);
+            if (handle != gStoreVehicleIndex && missionCleanup) {
+                CVehicle* old = (CVehicle*)gVehiclePool->GetAtRef(gStoreVehicleIndex);
                 if (old) {
                     RemoveKeptCar((CEntity*)old);
-                    if ((char)old->m_nCreatedBy == 2 && g_abbe36_46d3) {
+                    if ((char)old->m_nCreatedBy == 2 && gStoreVehicleWasRandom) {
                         old->SetVehicleCreatedBy(1);
                         old->m_vehicleFlagBytes[0] &= 0xf7;
-                        MissionCleanUp.Remove(g_abbe44_46d3, 1);
+                        MissionCleanUp.Remove(gStoreVehicleIndex, 1);
                     }
                 }
-                g_abbe44_46d3 = handle;
+                gStoreVehicleIndex = handle;
                 switch ((char)veh->m_nCreatedBy) {
                     case 1:
                     case 3:
                         veh->SetVehicleCreatedBy(2);
-                        g_abbe36_46d3 = 1;
-                        MissionCleanUp.Add(g_abbe44_46d3, 1);
+                        gStoreVehicleWasRandom = 1;
+                        MissionCleanUp.Add(gStoreVehicleIndex, 1);
                         break;
                     case 2:
                     case 4:
-                        g_abbe36_46d3 = 0;
+                        gStoreVehicleWasRandom = 0;
                         break;
                 }
             }
-            gScriptParams[0].iParam = g_abbe44_46d3;
+            gScriptParams[0].iParam = gStoreVehicleIndex;
             StoreParameters(1);
             return 0;
         }
@@ -1144,7 +1144,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
         }
         case 0xe1: // is button pressed (pad, button), not while pad 0 is disabled (+0x117)
             CollectParameters(2);
-            UpdateCompareFlag(this->GetPadState((unsigned short)gScriptParams[0].iParam, (unsigned short)gScriptParams[1].iParam) != 0 && !CPad::GetPad(0)->m_JustOutOfFrontEnd);
+            UpdateCompareFlag(this->GetPadState((unsigned short)gScriptParams[0].iParam, (unsigned short)gScriptParams[1].iParam) != 0 && !CPad::GetPad(0)->JustOutOfFrontEnd);
             return 0;
         case 0xe2: // pad (index) button (n): the button's state becomes param 0
             CollectParameters(2);
@@ -1271,7 +1271,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
                 task.ProcessPed(ped);
             }
             WorldAdd((CEntity*)ped);
-            (gPedTypeCounts_c9bf78 + 1)[0]++;
+            (gPedTypeCounts + 1)[0]++;
             gScriptParams[0].iParam = PedHandle_46e2(ped);
             StoreParameters(1);
             if (missionCleanup)

@@ -1,6 +1,6 @@
 #pragma once
 // gta-reversed's CAECutsceneTrackManager: plays cutscene / mission tracks (the object at 0x91e68c).
-// Methods as the units use them; fields not known yet (size 0x30 as gta-reversed's).
+// Methods as the units use them (size 0x30 as gta-reversed's).
 class CAECutsceneTrackManager {
 public:
     bool Initialise(unsigned channel);       // 0x5d4430
@@ -20,9 +20,9 @@ public:
     int m_nAudioChannel;  // +0x4
     int m_nStatus;        // +0x8
     int m_nTrackId;       // +0xc
-    int field_10;         // +0x10
+    int m_nRequestedPlayingTrackId;         // +0x10; name: Android CAECutsceneTrackManager::m_RequestedSettings.PlayingTrackID (Initialise stores -1)
     int m_nStartPosition; // +0x14
-    int field_18;         // +0x18
+    int m_nRequestedTrackLengthMs;         // +0x18; name: Android CAECutsceneTrackManager::m_RequestedSettings.TrackLengthMs (Initialise stores 0)
     char m_bIsUserTrack;  // +0x1c
     char pad_1d[7];
     int m_nPlayingTrackId; // +0x24

@@ -34,7 +34,7 @@ public:
     static void RegisterAudioBox(const char* name, short id, bool on, float x1, float y1, float z1, float x2, float y2,
                                  float z2);                          // 0x514570
     static void SwitchAudioZone(const char* name, unsigned char on); // 0x514630
-    static void Update(bool force, float x, float y, float z);       // 0x5146d0
+    static void Update(bool force, CVector pos);       // 0x5146d0
 };
 
 extern tAudioZoneSphere gAudioSpheres_bfbfe0[3]; // 0xbfbfe0

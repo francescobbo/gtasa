@@ -22,8 +22,8 @@
 #include "ControllerConfig.h"
 #include "rw_api.h"
 PsGlobal gPlatform; // 0xd18ae8
-PsGlobal* gp_ca3dc0; // 0xca3dc0
-IGraphBuilder* gMovie_d1dc34; // 0xd1dc34
+PsGlobal* gRsGlobalPs; // 0xca3dc0 name: Android skeleton RsGlobal.ps (RsGlobal: appName 0xca3dac .. maxFPS 0xca3db8, quit, ps)
+IGraphBuilder* gGraphBuilder; // 0xd1dc34 name: DirectShow API (the filter graph CoCreateInstance makes; RenderFile, QueryInterface)
 
 // The COM out-parameter of CoCreateInstance / QueryInterface: the address of an interface pointer as void**.
 template <class T> static inline void** ComOut(T*& p) { return (void**)&p; }
@@ -36,16 +36,16 @@ template <class T> static inline void** ComOut(T*& p) { return (void**)&p; }
 // 0x77ab60
 HRESULT CreateMouseDevice(bool exclusive) {
     DWORD level = (exclusive ? DISCL_EXCLUSIVE : DISCL_NONEXCLUSIVE) | DISCL_FOREGROUND;
-    HRESULT hr = gp_ca3dc0->field_18->CreateDevice(GUID_SysMouse, &gp_ca3dc0->field_1c, NULL);
+    HRESULT hr = gRsGlobalPs->diInterface->CreateDevice(GUID_SysMouse, &gRsGlobalPs->diMouse, NULL);
     if (FAILED(hr))
         return hr;
-    hr = gp_ca3dc0->field_1c->SetDataFormat(&c_dfDIMouse2);
+    hr = gRsGlobalPs->diMouse->SetDataFormat(&c_dfDIMouse2);
     if (FAILED(hr))
         return hr;
-    hr = gp_ca3dc0->field_1c->SetCooperativeLevel(gp_ca3dc0->hWnd, level);
+    hr = gRsGlobalPs->diMouse->SetCooperativeLevel(gRsGlobalPs->hWnd, level);
     if (FAILED(hr))
         return hr;
-    gp_ca3dc0->field_1c->Acquire();
+    gRsGlobalPs->diMouse->Acquire();
     return S_OK;
 }
 
@@ -88,32 +88,32 @@ int gPadCount; // 0xd1dfb0
 // mouse state (DIMOUSESTATE2); reacquires while the device reports E_ACCESSDENIED... (0x8007001e)
 // 0x77ad30
 HRESULT GetMouseState(DIMOUSESTATE2* st) {
-    if (!gp_ca3dc0->field_1c)
+    if (!gRsGlobalPs->diMouse)
         return 1;
     memset(st, 0, sizeof(*st));
-    if (SUCCEEDED(gp_ca3dc0->field_1c->GetDeviceState(sizeof(*st), st)))
+    if (SUCCEEDED(gRsGlobalPs->diMouse->GetDeviceState(sizeof(*st), st)))
         return 0;
-    while (gp_ca3dc0->field_1c->Acquire() == (HRESULT)0x8007001e);
+    while (gRsGlobalPs->diMouse->Acquire() == (HRESULT)0x8007001e);
     memset(st, 0, sizeof(*st));
-    return gp_ca3dc0->field_1c->GetDeviceState(sizeof(*st), st);
+    return gRsGlobalPs->diMouse->GetDeviceState(sizeof(*st), st);
 }
 
 // unacquires and releases the mouse device
 // 0x77ade0
 void ReleaseMouseDevice() {
-    if (!gp_ca3dc0->field_1c)
+    if (!gRsGlobalPs->diMouse)
         return;
-    gp_ca3dc0->field_1c->Unacquire();
-    gp_ca3dc0->field_1c->Release();
-    gp_ca3dc0->field_1c = 0;
+    gRsGlobalPs->diMouse->Unacquire();
+    gRsGlobalPs->diMouse->Release();
+    gRsGlobalPs->diMouse = 0;
 }
 
 // releases the DirectInput interface (+0x18; the name is from an earlier reading, the object is IDirectInput8A)
 // 0x77ae90
 void ReleaseMovieObject() {
-    if (gp_ca3dc0->field_18) {
-        gp_ca3dc0->field_18->Release();
-        gp_ca3dc0->field_18 = 0;
+    if (gRsGlobalPs->diInterface) {
+        gRsGlobalPs->diInterface->Release();
+        gRsGlobalPs->diInterface = 0;
     }
 }
 
@@ -123,17 +123,17 @@ void ReleaseMovieObject() {
 BOOL CALLBACK EnumPadCallback(LPCDIDEVICEINSTANCEA inst, LPVOID) {
     IDirectInputDevice8A** slot = NULL;
     if (gPadCount == 0)
-        slot = &gp_ca3dc0->field_20;
+        slot = &gRsGlobalPs->diJoy1;
     else if (gPadCount == 1)
-        slot = &gp_ca3dc0->field_24;
-    if (gp_ca3dc0->field_18->CreateDevice(inst->guidInstance, slot, NULL) != DI_OK)
+        slot = &gRsGlobalPs->diJoy2;
+    if (gRsGlobalPs->diInterface->CreateDevice(inst->guidInstance, slot, NULL) != DI_OK)
         return DIENUM_CONTINUE;
     if ((*slot)->SetDataFormat(&c_dfDIJoystick2) != DI_OK) {
         (*slot)->Release(); // sic: the pointer stays
         return DIENUM_CONTINUE;
     }
     gPadCount++;
-    if ((*slot)->SetCooperativeLevel(gp_ca3dc0->hWnd, DISCL_NONEXCLUSIVE | DISCL_FOREGROUND) != DI_OK) {
+    if ((*slot)->SetCooperativeLevel(gRsGlobalPs->hWnd, DISCL_NONEXCLUSIVE | DISCL_FOREGROUND) != DI_OK) {
         (*slot)->Release();
         return DIENUM_CONTINUE;
     }
@@ -181,7 +181,7 @@ int Func_77aff0(int* p0) { return *p0 & -0x20000001; } // a flags word without b
 extern CText gText; // 0x949960
 
 
-void Func_421900(const char* fmt, ...);             // 0x421900: empty (debug printf, format strings only)
+void DebugPrintf(const char* fmt, ...);             // 0x421900: empty (debug printf, format strings only)
 void Func_548680();                                 // 0x548680 (Pad.cpp): current directory
 char* GetUserFilesDir();                            // 0x778fa0 (Entity/Vehicle/VehicleRender.cpp)
 void Func_636e30(const char* dir);                  // 0x636e30
@@ -295,10 +295,10 @@ char* FindGameCdDrive() {
 
 // Bit test: is any bit of the table entry at 0x94db2c[idx] set in the ushort at +4 of the object.
 // Names unknown; the table (0x94db2c) is a placeholder and p points at the object (a short flag word at +4).
-extern unsigned gPadMask_94db2c[14]; // 0x94db2c
+extern unsigned gXInputButtonMasks[14]; // 0x94db2c
 // 0x77b300
 bool Func_77b300(unsigned short* p, int idx) {
-    if (gPadMask_94db2c[idx] & p[2])
+    if (gXInputButtonMasks[idx] & p[2])
         return true;
     return false;
 }
@@ -307,14 +307,14 @@ bool Func_77b300(unsigned short* p, int idx) {
 // message box and 0 on Win95, old DirectX or 0x7798b0 failing. Names from the strings.
 // 0x77b340
 int Func_77b340() {
-    gPlatform.field_10 = 0.0f;
-    gPlatform.field_c = 0.0f;
-    gPlatform.field_8 = 0;
-    gPlatform.field_18 = 0;
-    gPlatform.field_1c = 0;
-    gPlatform.field_20 = 0;
-    gPlatform.field_24 = 0;
-    gp_ca3dc0 = &gPlatform;
+    gPlatform.lastMousePosY = 0.0f;
+    gPlatform.lastMousePosX = 0.0f;
+    gPlatform.fullScreen = 0;
+    gPlatform.diInterface = 0;
+    gPlatform.diMouse = 0;
+    gPlatform.diJoy1 = 0;
+    gPlatform.diJoy2 = 0;
+    gRsGlobalPs = &gPlatform;
     Func_548680();
     Func_636e30(GetUserFilesDir());
     DetectLanguage();
@@ -327,27 +327,27 @@ int Func_77b340() {
     gOsType = 0;
     if (vi.dwPlatformId == VER_PLATFORM_WIN32_NT) {
         if (vi.dwMajorVersion == 4) {
-            Func_421900("Operating System is WinNT\n");
+            DebugPrintf("Operating System is WinNT\n");
             gOsType = 2;
         } else if (vi.dwMajorVersion == 5) {
-            Func_421900("Operating System is Win2000\n");
+            DebugPrintf("Operating System is Win2000\n");
             gOsType = 3;
         } else if (vi.dwMajorVersion > 5) {
-            Func_421900("Operating System is WinXP or greater\n");
+            DebugPrintf("Operating System is WinXP or greater\n");
             gOsType = 4;
         }
     } else if (vi.dwPlatformId == VER_PLATFORM_WIN32_WINDOWS) {
         if (vi.dwMajorVersion > 4 || (vi.dwMajorVersion == 4 && vi.dwMinorVersion > 0)) {
-            Func_421900("Operating System is Win98\n");
+            DebugPrintf("Operating System is Win98\n");
             gOsType = 1;
         } else {
-            Func_421900("Operating System is Win95\n");
+            DebugPrintf("Operating System is Win95\n");
             gOsType = 0;
         }
     }
     gMenu.LoadSettings();
     gDxVersion = GetDirectXVersion();
-    Func_421900("DirectX version 0x%x\n", gDxVersion);
+    DebugPrintf("DirectX version 0x%x\n", gDxVersion);
     if (gOsType == 0) {
         MessageBoxA(NULL, gText.Get("WIN_95"), gText.Get("WIN_TTL"), 0);
         return 0;
@@ -367,108 +367,109 @@ int Func_77b340() {
         MessageBoxA(NULL, gText.Get("WIN_NSC"), gText.Get("WIN_TTL"), MB_ICONWARNING);
         return 0;
     }
-    Func_421900("Physical memory size %d\n", gTotalPhys);
-    Func_421900("Available physical memory %d\n", gAvailPhys);
-    Func_421900("Video memory size %d\n", gVideoMem);
-    Func_421900("Available video memory %d\n", gAvailVideoMem);
+    DebugPrintf("Physical memory size %d\n", gTotalPhys);
+    DebugPrintf("Available physical memory %d\n", gAvailPhys);
+    DebugPrintf("Video memory size %d\n", gVideoMem);
+    DebugPrintf("Available video memory %d\n", gAvailVideoMem);
     gText.Unload(0);
     return 1;
 }
 
 // 0x8bee9c: CLSID_FilterGraph (from the error text)
-extern const GUID gClsid_8bee9c = {0xe436ebb3, 0x524f, 0x11ce, {0x9f, 0x53, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}};
+extern const GUID gClsidFilterGraph = {0xe436ebb3, 0x524f, 0x11ce, {0x9f, 0x53, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}};
 // 0x8d2f2c: IID_IGraphBuilder
-extern const GUID gIid_8d2f2c = {0x56a868a9, 0x0ad4, 0x11ce, {0xb0, 0x3a, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}};
+extern const GUID gIidGraphBuilder = {0x56a868a9, 0x0ad4, 0x11ce, {0xb0, 0x3a, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}};
 // 0x8be78c: IID_IMediaControl
-extern const GUID gIid_8be78c = {0x56a868b1, 0x0ad4, 0x11ce, {0xb0, 0x3a, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}};
+extern const GUID gIidMediaControl = {0x56a868b1, 0x0ad4, 0x11ce, {0xb0, 0x3a, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}};
 // 0x8be7ac: IID_IMediaEventEx
-extern const GUID gIid_8be7ac = {0x56a868c0, 0x0ad4, 0x11ce, {0xb0, 0x3a, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}};
+extern const GUID gIidMediaEventEx = {0x56a868c0, 0x0ad4, 0x11ce, {0xb0, 0x3a, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}};
 // 0x8d2ffc: IID_IMediaSeeking (bytes 36b73880-c2c8-11cf-8b46-00805f6cef60)
-extern const GUID gIid_8d2ffc = {0x36b73880, 0xc2c8, 0x11cf, {0x8b, 0x46, 0x00, 0x80, 0x5f, 0x6c, 0xef, 0x60}};
+extern const GUID gIidMediaSeeking = {0x36b73880, 0xc2c8, 0x11cf, {0x8b, 0x46, 0x00, 0x80, 0x5f, 0x6c, 0xef, 0x60}};
 // 0x8be7dc: IID_IVideoWindow
-extern const GUID gIid_8be7dc = {0x56a868b4, 0x0ad4, 0x11ce, {0xb0, 0x3a, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}};
-int Func_77a820();               // 0x77a820
+extern const GUID gIidVideoWindow = {0x56a868b4, 0x0ad4, 0x11ce, {0xb0, 0x3a, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}};
+int SetVideoWindowPosition();               // 0x77a820
 
 // Plays a movie full-window as a child of the game window: builds the DirectShow graph, puts it
 // in the window and runs it. Each failure prints its HRESULT and returns. The format texts are
 // cut where the dumped rodata stopped, so their tails are not checked.
+// name: DirectShow: the error texts (pGB/pMC/pME/pVW) are those of the DX SDK PlayWnd sample
 // 0x77b5d0
-void Func_77b5d0(int, const char* movie) {
+void PlayMovieInWindow(int, const char* movie) {
     WCHAR wFileName[0x100];
     HRESULT hr;
-    UpdateWindow(gp_ca3dc0->hWnd);
+    UpdateWindow(gRsGlobalPs->hWnd);
     MultiByteToWideChar(0, 0, movie, -1, wFileName, 0xff);
     hr = CoInitialize(NULL);
     if (hr < 0) {
-        Func_421900("FAILED(hr=0x%x) in CoInitialize(", hr);
+        DebugPrintf("FAILED(hr=0x%x) in CoInitialize(", hr);
         return;
     }
-    hr = CoCreateInstance(gClsid_8bee9c, NULL, 3, gIid_8d2f2c, ComOut(gMovie_d1dc34));
+    hr = CoCreateInstance(gClsidFilterGraph, NULL, 3, gIidGraphBuilder, ComOut(gGraphBuilder));
     if (hr < 0) {
-        Func_421900("FAILED(hr=0x%x) in CoCreateInstance(CLSID_Filter", hr);
+        DebugPrintf("FAILED(hr=0x%x) in CoCreateInstance(CLSID_Filter", hr);
         return;
     }
-    hr = gMovie_d1dc34->RenderFile(wFileName, NULL);
+    hr = gGraphBuilder->RenderFile(wFileName, NULL);
     if (hr < 0) {
-        Func_421900("FAILED(hr=0x%x) in pGB->RenderFile(&wFileName[0]", hr);
+        DebugPrintf("FAILED(hr=0x%x) in pGB->RenderFile(&wFileName[0]", hr);
         return;
     }
-    hr = gMovie_d1dc34->QueryInterface(gIid_8be78c, ComOut(gMediaControl));
+    hr = gGraphBuilder->QueryInterface(gIidMediaControl, ComOut(gMediaControl));
     if (hr < 0) {
-        Func_421900("FAILED(hr=0x%x) in pGB->QueryInterface(IID_IMedi", hr);
+        DebugPrintf("FAILED(hr=0x%x) in pGB->QueryInterface(IID_IMedi", hr);
         return;
     }
-    hr = gMovie_d1dc34->QueryInterface(gIid_8be7ac, ComOut(gMovie_d1dc3c));
+    hr = gGraphBuilder->QueryInterface(gIidMediaEventEx, ComOut(gMediaEvent));
     if (hr < 0) {
-        Func_421900("FAILED(hr=0x%x) in pGB->QueryInterface(IID_IMedi", hr);
+        DebugPrintf("FAILED(hr=0x%x) in pGB->QueryInterface(IID_IMedi", hr);
         return;
     }
-    hr = gMovie_d1dc34->QueryInterface(gIid_8d2ffc, ComOut(gMovie_d1dc44));
+    hr = gGraphBuilder->QueryInterface(gIidMediaSeeking, ComOut(gMediaSeeking));
     if (hr < 0) {
-        Func_421900("FAILED(hr=0x%x) in pGB->QueryInterface(IID_IMedi", hr);
+        DebugPrintf("FAILED(hr=0x%x) in pGB->QueryInterface(IID_IMedi", hr);
         return;
     }
-    hr = gMovie_d1dc34->QueryInterface(gIid_8be7dc, ComOut(gMovie_d1dc40));
+    hr = gGraphBuilder->QueryInterface(gIidVideoWindow, ComOut(gVideoWindow));
     if (hr < 0) {
-        Func_421900("FAILED(hr=0x%x) in pGB->QueryInterface(IID_IVide", hr);
+        DebugPrintf("FAILED(hr=0x%x) in pGB->QueryInterface(IID_IVide", hr);
         return;
     }
     // put_WindowStyle 0x46000000 = WS_CHILD|WS_CLIPSIBLINGS|WS_CLIPCHILDREN
-    hr = gMovie_d1dc40->put_Owner((OAHWND)(intptr_t)gp_ca3dc0->hWnd);
+    hr = gVideoWindow->put_Owner((OAHWND)(intptr_t)gRsGlobalPs->hWnd);
     if (hr < 0) {
-        Func_421900("FAILED(hr=0x%x) in pVW->put_Owner((OAHWND) PSGLOBAL", hr);
+        DebugPrintf("FAILED(hr=0x%x) in pVW->put_Owner((OAHWND) PSGLOBAL", hr);
         return;
     }
-    hr = gMovie_d1dc40->put_WindowStyle(0x46000000);
+    hr = gVideoWindow->put_WindowStyle(0x46000000);
     if (hr < 0) {
-        Func_421900("FAILED(hr=0x%x) in pVW->put_WindowStyle(WS_CHILD", hr);
+        DebugPrintf("FAILED(hr=0x%x) in pVW->put_WindowStyle(WS_CHILD", hr);
         return;
     }
     // notify message 0x40d
-    hr = gMovie_d1dc3c->SetNotifyWindow((OAHWND)(intptr_t)gp_ca3dc0->hWnd, 0x40d, 0);
+    hr = gMediaEvent->SetNotifyWindow((OAHWND)(intptr_t)gRsGlobalPs->hWnd, 0x40d, 0);
     if (hr < 0) {
-        Func_421900("FAILED(hr=0x%x) in pME->SetNotifyWindow((OAHWND)", hr);
+        DebugPrintf("FAILED(hr=0x%x) in pME->SetNotifyWindow((OAHWND)", hr);
         return;
     }
-    Func_77a820();
+    SetVideoWindowPosition();
     hr = gMediaControl->Run();
     if (hr < 0) {
-        Func_421900("FAILED(hr=0x%x) in pMC->Run()...\n", hr);
+        DebugPrintf("FAILED(hr=0x%x) in pMC->Run()...\n", hr);
         return;
     }
-    SetFocus(gp_ca3dc0->hWnd);
+    SetFocus(gRsGlobalPs->hWnd);
 }
 
 // Enumerates attached game controllers and sets up their axes; 1 if there is none.
 // 0x77b7f0
 HRESULT InitPads() {
-    HRESULT hr = gp_ca3dc0->field_18->EnumDevices(DI8DEVCLASS_GAMECTRL, EnumPadCallback, NULL, DIEDFL_ATTACHEDONLY);
+    HRESULT hr = gRsGlobalPs->diInterface->EnumDevices(DI8DEVCLASS_GAMECTRL, EnumPadCallback, NULL, DIEDFL_ATTACHEDONLY);
     if (hr != DI_OK)
         return hr;
-    LPDIRECTINPUTDEVICE8 pad = gp_ca3dc0->field_20;
+    LPDIRECTINPUTDEVICE8 pad = gRsGlobalPs->diJoy1;
     if (pad) {
         SetPadAxisRanges(pad, 0);
-        LPDIRECTINPUTDEVICE8 pad2 = gp_ca3dc0->field_24;
+        LPDIRECTINPUTDEVICE8 pad2 = gRsGlobalPs->diJoy2;
         if (pad2)
             SetPadAxisRanges(pad2, 1);
         return 0;
@@ -480,8 +481,9 @@ int SendKeyboardEvent(int msg, void* arg); // 0x6373c0
 extern int gOsType;                        // 0xd18ac8
 extern int gOsType;                        // 0xd18ac8: 1 = shift reported as one key
 // Windows virtual key (+ lParam extended bit) to the engine's key code (0x420 = none)
+// name: behaviour: Windows virtual key (+ extended bit) to engine key code
 // 0x77b850
-bool Func_77b850(LPARAM* key, LPARAM lParam, WPARAM vk) {
+bool TranslateVirtualKey(LPARAM* key, LPARAM lParam, WPARAM vk) {
     bool ext = (lParam & 0x1000000) != 0;
     *key = 0x420;
     if (vk >= 0x70 && vk <= 0x7b) { // F1..F12
@@ -541,8 +543,9 @@ bool Func_77b850(LPARAM* key, LPARAM lParam, WPARAM vk) {
 }
 
 // left/right shift down (0x1c) and up (0x1d) events; *key is the key code (0x416/0x417, 0x420 none)
+// name: behaviour: sends key-down (0x1c) / key-up (0x1d) events for left/right Shift from GetKeyState
 // 0x77bd20
-void Func_77bd20(LPARAM* key, int down) {
+void SendShiftKeyEvents(LPARAM* key, int down) {
     if (gOsType == 1)
         return;
     *key = 0x420;
@@ -601,26 +604,27 @@ void Func_77be10(float v) {
     dev->SetGammaRamp(0, D3DSGR_CALIBRATE, &gGammaRamp);
 }
 
-extern unsigned gPadMask_94db2c[14];   // 0x94db2c: 14 button masks, 4 bytes apart up to 0x94db60
+extern unsigned gXInputButtonMasks[14];   // 0x94db2c: 14 button masks, 4 bytes apart up to 0x94db60
 float gPadRX; // 0xd18b10
 float gPadRY; // 0xd18b14
 float gPadLX; // 0xd18b18
 float gPadLY; // 0xd18b1c
 
-// Flag bit set by each mask in gPadMask_94db2c, in table order.
+// Flag bit set by each mask in gXInputButtonMasks, in table order.
 static const unsigned kPadFlag[14] = {0x2, 0x1, 0x4, 0x8, 0x800, 0x100, 0x10, 0x20, 0x1000, 0x4000, 0x8000, 0x2000, 0x200, 0x400};
 
 // XInput state to the pad flags (buttons, triggers over a threshold, shift keys) and the stick
 // values. Returns 1. The pad index is unused.
+// name: behaviour: converts an XINPUT_STATE into pad flags and stick values
 // 0x77bf30
-int Func_77bf30(int, XINPUT_STATE* st) {
+int ProcessXInputState(int, XINPUT_STATE* st) {
     if (gControls.m_bJoyJustInitialised == 1) { // the first byte of gControls (0xbfd4e0): 1 until the first poll
-        gControls.field_224 = 0;
-        gControls.field_228 = 0;
+        gControls.m_OldXInputButtons = 0;
+        gControls.m_NewXInputButtons = 0;
         gControls.m_bJoyJustInitialised = 0;
     } else
-        gControls.field_224 = gControls.field_228;
-    gControls.field_22c = 1;
+        gControls.m_OldXInputButtons = gControls.m_NewXInputButtons;
+    gControls.m_bPadPolled = 1;
 
     gPadLX = (float)(st->Gamepad.sThumbLX * 0.000030517578125);
     gPadLY = (float)(st->Gamepad.sThumbLY * -0.000030517578125);
@@ -629,23 +633,23 @@ int Func_77bf30(int, XINPUT_STATE* st) {
 
     unsigned cur = 0;
     for (int i = 0; i < 14; i++)
-        if (gPadMask_94db2c[i] & st->Gamepad.wButtons)
+        if (gXInputButtonMasks[i] & st->Gamepad.wButtons)
             cur |= kPadFlag[i];
     // triggers: the comparisons as the asm makes them (LT/K1 <= K2 sets 0x40, RT/K1 > K2 sets 0x80)
     if (0.75 >= st->Gamepad.bLeftTrigger / 255.0)
         cur |= 0x40;
     if (st->Gamepad.bRightTrigger / 255.0 > 0.75)
         cur |= 0x80;
-    gControls.field_228 = cur;
+    gControls.m_NewXInputButtons = cur;
 
     // Shift keys: entry 4 (0x800) down sends 0x1c, up sends 0x1d, key code 1000.
     int key;
-    if (gPadMask_94db2c[4] & st->Gamepad.wButtons) {
-        if (!(gControls.field_224 & 0x800)) {
+    if (gXInputButtonMasks[4] & st->Gamepad.wButtons) {
+        if (!(gControls.m_OldXInputButtons & 0x800)) {
             key = 1000;
             SendKeyboardEvent(0x1c, &key);
         }
-    } else if (gControls.field_224 & 0x800) {
+    } else if (gControls.m_OldXInputButtons & 0x800) {
         key = 1000;
         SendKeyboardEvent(0x1d, &key);
     }

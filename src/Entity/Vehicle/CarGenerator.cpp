@@ -70,7 +70,7 @@ void SetUpCarOccupants(CVehicle* veh, int a, int b, int c, int d, int e);
 CPed* AddPed(int type, int model, CVector* p, bool a);
 int RandomRange(int lo, int hi);
 void SetClumpPluginInt(void* clump, int a);
-extern char g_bd6f3e;
+extern char gCutsceneProcessing;
 extern float gTimeStep;
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal);
 extern char gVehicleNames[2940];
@@ -81,9 +81,9 @@ float Func_54c9d0(float param_1);
 
 int AddCarGenerator(float x, float y, float z, float angle, int model, short c1, short c2, unsigned char force, unsigned char alarm, unsigned char lock, unsigned short minDelay, unsigned short maxDelay, unsigned char ipl, unsigned char flag2);
 void RemoveCarGeneratorsForIpl(unsigned char ipl);
-void Func_6f45e0();
+void InitCarGenerators();
 void Process_6f5240();
-void Func_6f52c0();
+void InitCranes();
 void Func_6f52e0();
 bool Func_6f52f0();
 bool Func_6f5300(CVehicle*);
@@ -132,7 +132,7 @@ extern float g_cac924;
 extern unsigned int g_cac928;
 
 unsigned char gGeneratorsForced; // 0xca8970
-unsigned char g_ca8971; // 0xca8971
+unsigned char gCarGenProcessCounter; // 0xca8971 name: Android CTheCarGenerators::ProcessCounter
 CSpecialPlateHandler gSpecialPlateHandler; // 0xca8978
 CCarGenerator gCarGenerators[500]; // 0xca8a70
 int gNumCarGenerators; // 0xca8974
@@ -149,19 +149,19 @@ void CCarGenerator::Func_6f3e80(float a0) { m_nAngle = (unsigned char)(int)(a0 *
 float CTrainNode::Func_6f3ec0() { return z * 0.125; }
 
 // 0x6f3ee0
-float CCarGenerator::Func_6f3ee0() { return field_6 * 0.125; }
+float CCarGenerator::Func_6f3ee0() { return nY * 0.125; }
 
 // 0x6f3f00
-float CCarGenerator::Func_6f3f00() { return field_8 * 0.125; }
+float CCarGenerator::Func_6f3f00() { return nZ * 0.125; }
 
 // 0x6f3f20
 void CTrainNode::Func_6f3f20(float a0) { z = (int)(a0 * 8.0); }
 
 // 0x6f3f40
-void CCarGenerator::Func_6f3f40(float a0) { field_6 = (int)(a0 * 8.0); }
+void CCarGenerator::Func_6f3f40(float a0) { nY = (int)(a0 * 8.0); }
 
 // 0x6f3f60
-void CCarGenerator::Func_6f3f60(float a0) { field_8 = (int)(a0 * 8.0); }
+void CCarGenerator::Func_6f3f60(float a0) { nZ = (int)(a0 * 8.0); }
 
 // the name stored for `id` copied to `out` ("" if none); its index or -1
 // 0x6f3fa0
@@ -212,9 +212,9 @@ bool Func_73e3d0(CVector p, float r);      // 0x73e3d0
 
 // 0x6f40c0
 void CCarGenerator::Func_6f40c0(float a0, float a1, float a2, float a3, short a4, short a5, short a6, unsigned char a7, unsigned char a8, unsigned char a9, unsigned short a10, unsigned short a11, unsigned char a12, unsigned char a13) {
-    field_4 = (short)(int)(a0 * 8.0);
-    field_6 = (short)(int)(a1 * 8.0);
-    field_8 = (short)(int)(a2 * 8.0);
+    nX = (short)(int)(a0 * 8.0);
+    nY = (short)(int)(a1 * 8.0);
+    nZ = (short)(int)(a2 * 8.0);
     float f = (float)(a3 * 0.01745329238474369);
     m_nAngle = (char)(int)(f * 40.7436637878418);
     m_nModelId = a4;
@@ -230,7 +230,7 @@ void CCarGenerator::Func_6f40c0(float a0, float a1, float a2, float a3, short a4
     m_nVehicleHandle = -1;
     count = 0;
     m_nIplId = (char)a12;
-    field_1d = 1;
+    m_used = 1;
 }
 
 // whether the generator may create its vehicle now: player in range (and not looking at a vehicle
@@ -238,30 +238,30 @@ void CCarGenerator::Func_6f40c0(float a0, float a1, float a2, float a3, short a4
 // 0x6f41c0
 bool CCarGenerator::CheckIfWithinRangeOfAnyPlayers() {
     CVector* pp = FindPlayerCoors_560f20(gPlayerIndex);
-    float gx = field_4 * 0.125;
+    float gx = nX * 0.125;
     float dx = pp->x - gx;
-    float gy = field_6 * 0.125;
+    float gy = nY * 0.125;
     float dy = pp->y - gy;
-    float gz = field_8 * 0.125;
+    float gz = nZ * 0.125;
     float dz = fabsf(pp->z - gz);
     bool visible = false;
     if (dz > 50.0)
         return false;
     float dist = sqrtf(dx * dx + dy * dy);
-    if (m_nModelId > 0 && ((CVehicleModelInfo*)gModelInfos[m_nModelId])->m_nVehicleType == 5 && dist < gCamera.field_f4 * 240.0) {
+    if (m_nModelId > 0 && ((CVehicleModelInfo*)gModelInfos[m_nModelId])->m_nVehicleType == 5 && dist < gCamera.GenerationDistMultiplier * 240.0) {
         CVector c;
         c.x = gx;
         c.y = gy;
         c.z = gz;
         if (gCamera.IsSphereVisible(&c, 0.0f)) {
-            c.x = (float)(field_4 * 0.125);
-            c.y = (float)(field_6 * 0.125);
-            c.z = (float)(field_8 * 0.125);
+            c.x = (float)(nX * 0.125);
+            c.y = (float)(nY * 0.125);
+            c.z = (float)(nZ * 0.125);
             if (!Func_73e3d0(c, 0.0f))
                 visible = true;
         }
     }
-    if (!(dist < gCamera.field_f4 * 160.0) && !visible) {
+    if (!(dist < gCamera.GenerationDistMultiplier * 160.0) && !visible) {
         if (m_nFlags & 1)
             m_nFlags &= ~1;
         return false;
@@ -269,12 +269,12 @@ bool CCarGenerator::CheckIfWithinRangeOfAnyPlayers() {
     if (!gGeneratorsForced) {
         if (m_nFlags & 1)
             return false;
-        gz = field_8 * 0.125;
+        gz = nZ * 0.125;
         if (950.0 <= gz && gCurrArea == 0)
             return false;
         if (950.0 > gz && gCurrArea != 0)
             return false;
-        if (gCamera.field_f4 * 160.0 - 20.0 > dist && !(m_nFlags & 2))
+        if (gCamera.GenerationDistMultiplier * 160.0 - 20.0 > dist && !(m_nFlags & 2))
             return false;
         CVector* sp = FindPlayerSpeed(-1);
         float dot = sp->y * dy + sp->x * dx;
@@ -294,11 +294,11 @@ int AddCarGenerator(float x, float y, float z, float angle, int model, short c1,
         return -1;
     for (int i = 0; i < 500; i++) {
         CCarGenerator* g = &gCarGenerators[i];
-        if (g->field_1d)
+        if (g->m_used)
             continue;
-        g->field_4 = (short)(x * 8.0);
-        g->field_6 = (short)(y * 8.0);
-        g->field_8 = (short)(z * 8.0);
+        g->nX = (short)(x * 8.0);
+        g->nY = (short)(y * 8.0);
+        g->nZ = (short)(z * 8.0);
         g->m_nModelId = (short)model;
         g->m_nAngle = (unsigned char)(int)(angle * (PI / 180.0f) * 40.743663787841797);
         g->m_nPrimaryColor = c1 == -1 ? 0xff : (unsigned char)c1;
@@ -313,7 +313,7 @@ int AddCarGenerator(float x, float y, float z, float angle, int model, short c1,
         gNumCarGenerators++;
         g->m_nFlags = (unsigned char)((((flag2 & 1) * 8) | (force & 1)) * 2) | (g->m_nFlags & 0xe4);
         g->m_nIplId = ipl;
-        g->field_1d = 1;
+        g->m_used = 1;
         return i;
     }
     return -1;
@@ -324,16 +324,17 @@ int AddCarGenerator(float x, float y, float z, float angle, int model, short c1,
 void RemoveCarGeneratorsForIpl(unsigned char ipl) {
     for (int i = 0; i < 500; i++)
         if (gCarGenerators[i].m_nIplId == ipl) {
-            gCarGenerators[i].field_1d = 0;
+            gCarGenerators[i].m_used = 0;
             gCarGenerators[i].m_nIplId = 0;
             gNumCarGenerators--;
         }
 }
 
+// name: Android CTheCarGenerators::Init (same body)
 // 0x6f45e0
-void Func_6f45e0() {
+void InitCarGenerators() {
     gNumCarGenerators = 0;
-    g_ca8971 = 0;
+    gCarGenProcessCounter = 0;
     gGeneratorsForced = 0;
     gSpecialPlateHandler.m_nCount = 0;
     for (int i = 0; i < 15; i++) {
@@ -341,7 +342,7 @@ void Func_6f45e0() {
         gSpecialPlateHandler.m_plateTextEntries[i].m_szPlateText[0] = 0;
     }
     for (int i = 0; i < 500; i++)
-        gCarGenerators[i].field_1d = 0; // 0xca8a70 + 0x1d = 0xca8a8d
+        gCarGenerators[i].m_used = 0; // 0xca8a70 + 0x1d = 0xca8a8d
 }
 
 // 0x6f4630
@@ -363,9 +364,9 @@ bool CCarGenerator::CheckForBlockage(int modelId) {
     CColModel* col = gModelInfos[modelId]->m_pColModel;
     float radius = col ? col->m_boundSphere.m_radius : 2.0f;
     CVector pos;
-    pos.x = field_4 * 0.125;
-    pos.y = field_6 * 0.125;
-    pos.z = field_8 * 0.125;
+    pos.x = nX * 0.125;
+    pos.y = nY * 0.125;
+    pos.z = nZ * 0.125;
     short n;
     CEntity* list[8];
     FindObjectsInRange(&pos, radius, true, &n, 8, list, false, true, true, false, false);
@@ -374,14 +375,14 @@ bool CCarGenerator::CheckForBlockage(int modelId) {
         CColModel* ecol = gModelInfos[e->m_modelIndex]->m_pColModel;
         if (gModelInfos[modelId]->m_pColModel) {
             CColModel* mcol = gModelInfos[modelId]->m_pColModel;
-            float gz = field_8 * 0.125;
+            float gz = nZ * 0.125;
             if (EntityPos_6f4(e)->z + ecol->m_vecMax.z + 1.0 > gz + mcol->m_vecMin.z &&
                 EntityPos_6f4(e)->z + ecol->m_vecMin.z - 1.0 < gz + mcol->m_vecMax.z) {
                 m_nFlags |= 1;
                 return true;
             }
         } else {
-            float gz = field_8 * 0.125;
+            float gz = nZ * 0.125;
             if (EntityPos_6f4(e)->z + ecol->m_vecMax.z + 1.0 > gz - 1.0 && EntityPos_6f4(e)->z + ecol->m_vecMin.z - 1.0 < gz + 1.0) {
                 m_nFlags |= 1;
                 return true;
@@ -470,15 +471,15 @@ void CCarGenerator::DoInternalProcessing() {
                 // sic: for an unexpected vehicle type retail leaves v uninitialized and then uses it.
                 break;
         }
-        z = (float)(this->field_8 * 0.125);
+        z = (float)(this->nZ * 0.125);
         if (z <= -100.0)
-            z = FindGroundZFor2DCoord((float)(field_4 * 0.125), (float)(field_6 * 0.125));
+            z = FindGroundZFor2DCoord((float)(nX * 0.125), (float)(nY * 0.125));
         v->m_nExtendedRemovalRange = 0xff;
     } else {
         CVector pt;
-        float top = (float)(this->field_8 * 0.125);
-        pt.x = field_4 * 0.125;
-        pt.y = field_6 * 0.125;
+        float top = (float)(this->nZ * 0.125);
+        pt.x = nX * 0.125;
+        pt.y = nY * 0.125;
         pt.z = top <= -100.0 ? 1000.0f : (float)(top + 1.0);
         CColPoint cp;
         CEntity* hit;
@@ -531,7 +532,7 @@ void CCarGenerator::DoInternalProcessing() {
     vh->m_vehicleFlagBytes[0] &= 0xef;
     float h = vh->GetDistanceFromCentreOfMassToBase();
     h = h + z;
-    vh->SetPosn((float)(field_4 * 0.125), (float)(field_6 * 0.125), h);
+    vh->SetPosn((float)(nX * 0.125), (float)(nY * 0.125), h);
     vh->SetOrientation(0.0f, 0.0f, (float)(m_nAngle * 0.02454369328916073));
     vh->m_typeStatus = (vh->m_typeStatus & 7) | 0x20;
     vh->m_nDoorLock = 1;
@@ -605,7 +606,7 @@ void CCarGenerator::DoInternalProcessing() {
     m_nNextGenTime = gTimeMs + 4;
 }
 
-extern char g_bd6f3e;                         // 0xbd6f3e
+extern char gCutsceneProcessing;                         // 0xbd6f3e
 // creates the vehicle when due and allowed; once the player has taken it over (status 0), the next
 // attempt is a minute later
 // 0x6f51a0
@@ -634,19 +635,20 @@ void CCarGenerator::Process() {
 // a quarter of the generators per frame, unless the player is in a vehicle or scripts are off
 // 0x6f5240
 void Process_6f5240() {
-    if (Func_560e30(-1) != 0 || g_bd6f3e != 0 || gReplayMode == 1)
+    if (Func_560e30(-1) != 0 || gCutsceneProcessing != 0 || gReplayMode == 1)
         return;
-    if (++g_ca8971 == 4)
-        g_ca8971 = 0;
-    for (int i = g_ca8971; i < 500; i += 4)
-        if (gCarGenerators[i].field_1d)
+    if (++gCarGenProcessCounter == 4)
+        gCarGenProcessCounter = 0;
+    for (int i = gCarGenProcessCounter; i < 500; i += 4)
+        if (gCarGenerators[i].m_used)
             gCarGenerators[i].Process();
     if (gGeneratorsForced > 0)
         gGeneratorsForced--;
 }
 
+// name: Android CCranes::InitCranes (ReInitGameObjectVariables order)
 // 0x6f52c0
-void Func_6f52c0() {}
+void InitCranes() {}
 
 // 0x6f52e0
 void Func_6f52e0() {}

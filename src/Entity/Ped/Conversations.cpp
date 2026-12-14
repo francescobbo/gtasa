@@ -1,16 +1,12 @@
 // Boundary: unproven: objmap low confidence (0x43cc30-0x43f700); scripted pedestrian conversations and path helpers (address run).
 
 #include "Common.h"
-#include "Acquaintance.h"
 #include "DataGlobals.h"
 #include "Pool.h"
 #include "Text.h"
 #include "Vehicle.h"
-#include "Automobile.h"
 #include "Plane.h"
-#include "Bike.h"
 #include "Ped.h"
-#include "AEAudioPlatform.h"
 #include "events/EventClasses.h"
 #include "EventGroup.h"
 #include "tasks/TaskSimpleClasses.h"
@@ -21,31 +17,18 @@
 #include "Timer.h"
 #include "PathFind.h"
 #include "PlayerInfo.h"
-#include "PlayerPed.h"
-#include "DataGlobalsC.h"
 #include "Pools.h"
-#include "KeyboardState.h"
-#include "ColModel.h"
 #include "BaseModelInfo.h"
 #include <math.h>
 #include "Task.h"
-#include "Streaming.h"
 #include "PedRelations.h"
-#include "Weather.h"
 #include "Pickups.h"
 #include "Wanted.h"
 #include "Maths.h"
-#include "Trailer.h"
 #include "Darkel.h"
 #include "World.h"
 #include "TheScripts.h"
-#include "MonsterTruck.h"
-#include "QuadBike.h"
-#include "Boat.h"
 #include "Bmx.h"
-#include "RdataConsts.h"
-#include "StreamingInfo_407.h"
-#include "StaticObjects.h"
 #include "RGBAEmptyDtor.h"
 #include "AudioEngine.h"
 #include "Pad.h"
@@ -56,21 +39,19 @@
 #include "PedGroup.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Heli.h"
-#include <new>
-#include "Cheats.h"
 #include "Conversations.h"
 // definitions of globals that the original unit defined in its preamble
 CConversationForPed gConversations[14]; // 0x9e0ce0
 CTempConversationNode gTempConversationNodes[12]; // 0x9e0e68
 CConversationNode gConversationNodes[50]; // 0x9e1078
-int g_9e0cd4; // 0x9e0cd4
+int gAwkwardSayStatus; // 0x9e0cd4 name: Android CConversations::m_AwkwardSayStatus
 
 extern int gSettingUpConversationNumNodes;
 extern CEntity* gSettingUpConversationPed;
 // declarations of the functions and externs of the original unit (one line each, no member functions)
-void Func_43b630();
-void Func_43bb10();
-void Func_43c4e0();
+void BeachPartyCheat();
+void FunhouseCheat();
+void CountrysideInvasionCheat();
 void ReleaseWeather();
 extern float gTimeScale;
 void UpdateVehicleRoadCollision_423650(CVehicle* vehicle);
@@ -107,32 +88,32 @@ CVector* FindPlayerSpeed(int player);
 CPhysical* Func_560df0_41e(int player);
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v);
 void Draft_435f40(CVehicle* veh, float* steer, float* gas, float* brake, char* handbrake);
-extern void (*gCheatFuncs_9142d8[0x5c])();
+extern void (*gCheatFunctions[0x5c])();
 extern char gCheatActive[0x5c];
-extern char g_bd6f3d;
+extern char gCutsceneRunning;
 extern char gCheated;
 unsigned GetUppercaseKey(const char* s);
 extern CText gText;
 void IncrementStat_572cd0(unsigned short stat, float v);
 void SetPedSlots(int* models);
-void BulkCall_43c1f0();
+void EverybodyAttacksPlayerCheat();
 void MoreBulkCall_43b160();
 void Func_5bc1d0(CPed*, char);
 void RequestModel_408b00(int, int);
 void ResortCarLists();
-void SetModelIsDeletable_40a060(int);
+void SetModelIsDeletable(int);
 int GetPedTypeBit(int a0);
 void SetStatValue(unsigned short stat, float v);
-extern char g_c9d00b;
-extern float g_d0d074;
+extern char gOnlyCreateRandomGangMembers;
+extern float gRain;
 extern float gWind;
 extern unsigned short gModel_93fe44;
 extern CAudioEngine AudioEngine;
 void RequestModel_408b00(int model, int flags);
-void LoadAllRequestedModels_40fc00(bool onlyPriority);
-void SetModelIsDeletable_40a060(int model);
+void LoadAllRequestedModels(bool onlyPriority);
+void SetModelIsDeletable(int model);
 void SetModelTxdIsDeletable(int model);
-extern int g_9e0cd4;
+extern int gAwkwardSayStatus;
 void ReleasePlayerConversation();
 extern unsigned char gClockHours;
 float Func_56f540(unsigned short stat);
@@ -160,7 +141,7 @@ CEvent* CPedIntelligence::GetEventOfType(int type) {
 }
 
 char gSettingUpConversation; // 0x9e0cc2 (CConversations::m_SettingUpConversation)
-extern int g_9e0cd4;                 // 0x9e0cd4 (CConversations::m_AwkwardSayStatus)
+extern int gAwkwardSayStatus;                 // 0x9e0cd4 (CConversations::m_AwkwardSayStatus)
 
 // clears the node and (first) its yes / no subtrees
 // 0x43cca0
@@ -192,18 +173,18 @@ void InitConversations() {
     for (i = 0; i < 50; i++)
         gConversationNodes[i].Clear();
     gSettingUpConversation = 0;
-    g_9e0cd4 = 0;
+    gAwkwardSayStatus = 0;
 }
 
 // 0x43cdb0
 void Func_43cdb0(int a0, CPed* a1) {
     AudioEngine.PreloadMissionAudio(0, a0);
     AudioEngine.AttachMissionAudioToPed(0, a1);
-    g_9e0cd4 = 1;
+    gAwkwardSayStatus = 1;
 }
 
-int g_9e1528_43d; // 0x9e1528
-int g_9e0cc4_43d; // 0x9e0cc4
+int gPedToPlayerConversationState; // 0x9e1528 name: Android CPedToPlayerConversations::m_State
+int gTimeOfLastPlayerConversation; // 0x9e0cc4 name: Android CPedToPlayerConversations::m_TimeOfLastPlayerConversation
 CEntity* gConversationPartner; // 0x9e0cd0 (the conversation partner, a registered reference)
 void ReleasePlayerConversation(); // 0x4ee7d0
 
@@ -301,21 +282,22 @@ bool AnyRecordInUse_43d0c0() {
     return false;
 }
 
+// name: Android CPedToPlayerConversations::Clear (same body; follows CConversations::Clear in CGame::Init1)
 // 0x43d0e0
-void Func_43d0e0() {
-    if (g_9e1528_43d) {
+void ClearPedToPlayerConversations() {
+    if (gPedToPlayerConversationState) {
         ReleasePlayerConversation();
-        g_9e1528_43d = 0;
+        gPedToPlayerConversationState = 0;
     }
     gConversationPartner = 0;
-    g_9e0cc4_43d = 0;
+    gTimeOfLastPlayerConversation = 0;
 }
 
 // ends a ped-to-player conversation (state 0, the partner and the player released)
 // 0x43d110
 void EndConversation_43d110() {
     CPed* player = ((CPed*)FindPlayerPed(-1));
-    g_9e1528_43d = 0;
+    gPedToPlayerConversationState = 0;
     ReleasePlayerConversation();
     if (gConversationPartner)
         ((CPed*)gConversationPartner)->EnableSpeech();
@@ -634,9 +616,9 @@ void UpdatePedToPlayerConversations() {
         gPlayerLastVehicle->RegisterReference(&gPlayerLastVehicle);
     }
     CPed* conv = (CPed*)gConversationPartner;
-    switch (g_9e1528_43d) {
+    switch (gPedToPlayerConversationState) {
         case 0: {
-            if (gTimeMs <= (unsigned)g_9e0cc4_43d + 30000 || FindPlayerVehicle(-1, false))
+            if (gTimeMs <= (unsigned)gTimeOfLastPlayerConversation + 30000 || FindPlayerVehicle(-1, false))
                 return;
             if (((CPed*)FindPlayerPed(-1))->GetWantedLevel() || AnyRecordInUse_43d0c0() || !player->CanTalkToPlayer(1))
                 return;
@@ -682,10 +664,10 @@ void UpdatePedToPlayerConversations() {
                 short line;
                 if (PickLine_43d(ped, player, &line)) {
                     ped->Say(line, 0, 1.0f, 1, 0, 0);
-                    g_9e1528_43d = 1;
+                    gPedToPlayerConversationState = 1;
                     gConversationPartner = ped;
                     ped->RegisterReference(&gConversationPartner);
-                    g_9e0cc4_43d = gTimeMs;
+                    gTimeOfLastPlayerConversation = gTimeMs;
                     g_9e0cc8_43d = gTimeMs;
                     ped->DisableSpeech(0);
                     gIkMgr.LookAt("Ped2Pl_Conversation", ped, player, 100000, 5, 0, 0, 0.25f, 500, 8, 0);
@@ -703,7 +685,7 @@ void UpdatePedToPlayerConversations() {
             if (!conv)
                 break;
             if (gTimeMs > (unsigned)g_9e0cc8_43d + 4000) {
-                g_9e1528_43d = 0;
+                gPedToPlayerConversationState = 0;
                 ReleasePlayerConversation();
                 conv->EnableSpeech();
                 if (gIkMgr.Func_635f30(player))
@@ -715,7 +697,7 @@ void UpdatePedToPlayerConversations() {
                     ((CPed*)gConversationPartner)->Say(0x38, 0, 1.0f, 0, 0, 0);
                 return;
             }
-            if (CPad::GetPad(0)->Func_551c30()) { // the player answers yes
+            if (CPad::GetPad(0)->ConversationYesJustDown()) { // the player answers yes
                 if (!g_9e0cc1_43d) {
                     player->Say(Func_43cc30(((CPed*)gConversationPartner)->m_pedType) ? 0x83 : 0x84, 0, 1.0f, 1, 0, 0);
                 } else {
@@ -730,11 +712,11 @@ void UpdatePedToPlayerConversations() {
                     if ((unsigned)g_9e0ccc_43d < 8)
                         player->Say(kYes[g_9e0ccc_43d], 0, 1.0f, 1, 0, 0);
                 }
-                g_9e1528_43d = 3;
+                gPedToPlayerConversationState = 3;
                 g_9e0cc8_43d = gTimeMs;
                 return;
             }
-            if (!CPad::GetPad(0)->Func_551c60()) // nor no
+            if (!CPad::GetPad(0)->ConversationNoJustDown()) // nor no
                 return;
             if (g_9e0cc1_43d) {
                 if (g_9e0ccc_43d == 8 || g_9e0ccc_43d == 9) {
@@ -743,14 +725,14 @@ void UpdatePedToPlayerConversations() {
                     return;
                 }
                 player->Say(Func_43cc30(((CPed*)gConversationPartner)->m_pedType) ? 0x83 : 0x84, 0, 1.0f, 1, 0, 0);
-                g_9e1528_43d = 2;
+                gPedToPlayerConversationState = 2;
                 g_9e0cc8_43d = gTimeMs;
                 return;
             }
             player->Say(Func_43cc30(((CPed*)gConversationPartner)->m_pedType) ? 0x87 : 0x88, 0, 1.0f, 1, 0, 0);
             if (((CPed*)gConversationPartner)->m_pedType != 8 && RandomRange(0, 100) < 40)
                 AttackPlayer_43d(player);
-            g_9e1528_43d = 3;
+            gPedToPlayerConversationState = 3;
             g_9e0cc8_43d = gTimeMs;
             return;
         }
@@ -760,7 +742,7 @@ void UpdatePedToPlayerConversations() {
             if (gTimeMs <= (unsigned)g_9e0cc8_43d + 3000 || conv->IsSpeaking())
                 return;
             conv->Say(0x85, 0, 1.0f, 1, 0, 0);
-            g_9e1528_43d = 3;
+            gPedToPlayerConversationState = 3;
             g_9e0cc8_43d = gTimeMs;
             return;
         case 3:
@@ -772,7 +754,7 @@ void UpdatePedToPlayerConversations() {
             return;
     }
     // no partner any more
-    g_9e1528_43d = 0;
+    gPedToPlayerConversationState = 0;
     ReleasePlayerConversation();
     if (gIkMgr.Func_635f30(player))
         gIkMgr.AbortLookAt(player, 0xfa);
@@ -795,7 +777,7 @@ void CConversationForPed::Update() {
         status = 0;
         return;
     }
-    if (gTimeMs > last + 10000 || (status == 1 && (gTimeMs > t + 4000 || CPad::GetPad(0)->Func_551c60() || CPad::GetPad(0)->Func_551c30()))) {
+    if (gTimeMs > last + 10000 || (status == 1 && (gTimeMs > t + 4000 || CPad::GetPad(0)->ConversationNoJustDown() || CPad::GetPad(0)->ConversationYesJustDown()))) {
         // say the node
         if (!suppressSubtitles) {
             ClearScriptTimers();
@@ -809,8 +791,8 @@ void CConversationForPed::Update() {
         status = 2;
         t = gTimeMs;
     } else if (t + 400 < gTimeMs && (status == 2 || status == 3 || status == 0)) {
-        bool no = CPad::GetPad(0)->Func_551c60() && gConversationNodes[node].no >= 0;
-        if (!no && !(CPad::GetPad(0)->Func_551c30() && gConversationNodes[node].yes >= 0))
+        bool no = CPad::GetPad(0)->ConversationNoJustDown() && gConversationNodes[node].no >= 0;
+        if (!no && !(CPad::GetPad(0)->ConversationYesJustDown() && gConversationNodes[node].yes >= 0))
             goto end;
         if (!suppressSubtitles) {
             ClearScriptTimers();
@@ -850,17 +832,17 @@ end:
 // state 1 waits for 0x513440 (then 0x513450, state 2), state 2 for 0x513460; otherwise every record updates
 // 0x43ec60
 void UpdateRecords() {
-    switch (g_9e0cd4) {
+    switch (gAwkwardSayStatus) {
         case 1:
             if (AudioEngine.GetMissionAudioLoadingStatus(0) == 1) {
                 AudioEngine.PlayLoadedMissionAudio(0);
-                g_9e0cd4 = 2;
+                gAwkwardSayStatus = 2;
             }
             return;
         case 2:
             if (!AudioEngine.IsMissionAudioSampleFinished(0))
                 return;
-            g_9e0cd4 = 0;
+            gAwkwardSayStatus = 0;
     }
     // Signed address comparison reproduces retail's JL at the end of the scan.
     for (CConversationForPed* r = gConversations; (intptr_t)r < (intptr_t)(gConversations + 14); r++)
@@ -1012,13 +994,14 @@ short CDarkel::Status; // 0x9e21f4
 // 0x43f6b0
 CRGBAOutOfLine::~CRGBAOutOfLine() {}
 
+// name: Android CDarkel::Init (same body)
 // 0x43f6f0
-void Func_43f6f0() { CDarkel::Status = 0; } // CDarkel::Init (name from gta-reversed)
+void InitDarkel() { CDarkel::Status = 0; } // CDarkel::Init (name from gta-reversed)
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_9145c4 = 0.0004f; // 0x9145c4
+float gAccelConstConversations = 0.0004f; // 0x9145c4
 
-// 0x899290 target: ??__Eg_9e0cbc@@YAXXZ
-float g_9e0cbc = g_9145c4 * 10.0; // 0x9e0cbc
+// 0x899290 target: ??__EgAccelConstX10Conversations@@YAXXZ
+float gAccelConstX10Conversations = gAccelConstConversations * 10.0; // 0x9e0cbc

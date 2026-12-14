@@ -65,8 +65,6 @@
 #include "rw_api.h"
 #include "World.h"
 #include "MenuMgr.h"
-#define RD(p, o) (*(int*)((char*)(p) + (o)))
-#define RF(p, o) (*(float*)((char*)(p) + (o)))
 // Boundary: unproven: objmap medium (run 0x73eab0-0x74c880: shadows, lights, post effects). Split by theme into address runs; RealTimeShadow owns the 0x89cbd0.. globals.
 void RenderOneXLUSprite_Rotate_Aspect(float x, float y, float z, float w, float h, unsigned char r, unsigned char g, unsigned char b, short a, float rhw, float rot, unsigned char a2); // 0x7557e0
 
@@ -81,20 +79,20 @@ void PushCurrentTxd();
 void SetCurrentTxd(int slot);
 void PopCurrentTxd();
 extern int gScreenH;
-extern RwRaster* g_cdb208;
+extern RwRaster* gRasterFrontBuffer;
 void SaveRenderStates();
 void SetRenderStates();
 void RestoreRenderStates();
 int Im2DRenderPrimitive(int type, void* verts, int n);
 extern int gD_cdb08c;
 extern int gD_cdb090;
-extern char g_cdb1e6;
+extern char gNightVision;
 extern int g_cdb230;
-extern char g_cdb1e7;
+extern char gInfraredVision;
 extern char gPfxFade;
-extern char g_cdb1eb;
-extern char g_94bd45;
-extern float g_cdb21c;
+extern char gCCTV;
+extern char gWaterFogScript;
+extern float gNightVisionSwitchOnFXCount;
 extern float gTimeStep;
 void AddDirectionalLight(void* world, float dx, float dy, float dz, float r, float g, float b);
 extern int g_cdb220;
@@ -116,10 +114,10 @@ unsigned TimerFreq();
 CVector* FindPlayerSpeed(int player);
 extern float g_93f8ac;
 extern char g_94d1bb;
-extern char g_bd6f3e;
-extern float g_d0d074;
+extern char gCutsceneProcessing;
+extern float gRain;
 extern float gCamWaterDepth;
-extern char g_ce94eb;
+extern char gSnapShotActive;
 extern char gStatNameBuf[356];
 bool WheelEffectsInterior();
 bool PlayerNoRain();
@@ -141,14 +139,14 @@ void CalcClumpBoundingSphere_761e80(RwObject* clump, float* sphere, char useLtm)
 extern unsigned char gPlayerIndex;
 void StoreRealTimeShadow_747400(CPhysical* e, float a2, float a3, float a4, float a5, float a6, float a7);
 extern unsigned short gScanCode;
-extern void* gShadowTextures_cdb2f0[12];
+extern void* gShadowTextures[12];
 void ReserveShadowBatch_747a70(int nIdx, int nVerts, unsigned short** idx, CIm3DVertex** verts);
 void CommitShadowBatch_746f10();
 void ColModelGetTrianglePlanes(class CColModel* col);
 extern CSurfaceInfos gSurfaceInfos;
 bool TestSphereTriangle(const float* s, const CCompressedVector* verts, const CColTriangle* tri, const CColTrianglePlane* plane);
 void ClearScanCodes();
-extern char g_bd6f3d;
+extern char gCutsceneRunning;
 extern float gWeatherA;
 void Func_753b70();
 void FlushSpriteBatch();
@@ -186,7 +184,7 @@ void Func_740360(char a0);
 void Func_7404a0();
 void Func_7405f0();
 void Func_7421d0(unsigned char a);
-void Func_740290();
+void ScriptResetForEffects();
 void NightVision_740370(int unused);
 void ScanLines_742220();
 void Func_73f080();
@@ -211,7 +209,7 @@ void Func_743490();
 void ApplyVideoMode();
 void RenderPostEffects();
 void Func_742fd0();
-void Func_7437b0();
+void SetupBackBufferVertex();
 void Func_743a50();
 void UpdateRainEffects();
 RpAtomic* RenderAtomicWithDefaultCallback(RpAtomic* atomic, void* data);
@@ -283,7 +281,7 @@ extern unsigned gRadLimit_94d228;
 extern char gHeatHazeForce_cdb1f5;
 extern char gHeatHaze1_94d1b9;
 extern char gHeatHaze2_94d1ba;
-extern char g_bd6f3d;
+extern char gCutsceneRunning;
 extern float g_94d1e0;
 extern int gNightVisionPasses_94d1dc;
 extern int gNightVisionGrain_94d1d8;
@@ -312,7 +310,7 @@ extern float gUnderWaterYScale_94d260;
 extern int gUnderWaterN_94d258;
 extern float gUnderWaterA_94d264;
 extern float gUnderWaterB_94d268;
-extern char g_d16229;
+extern char gTakePhoto;
 extern char gPhotoFlag;
 extern char gPhotoPending_cdb241;
 extern char gPhotoSave_cdb240;
@@ -323,10 +321,10 @@ extern CRealTimeShadowManager gRealTimeShadows;
 extern float gTc_c0d0a8[16];
 extern float gTc_c0d068[16];
 extern float gTc[16];
-extern float gTc_c0d168[16];
+extern float gShadowFrontY[16];
 extern float gTc_c0d128[16];
 extern float gTc_c0d0e8[16];
-extern void* gShadowTextures_cdb2f0[12];
+extern void* gShadowTextures[12];
 extern float gFogSizes_94d190[8];
 extern CPolyBunch* gShadowPolyFree;
 extern int gReservedIndices_cdb320;
@@ -347,7 +345,7 @@ extern float g_94d184;
 extern float g_cd8bd4;
 extern float g_94d334;
 extern float g_cdb218;
-extern float g_cdb21c;
+extern float gNightVisionSwitchOnFXCount;
 extern int g_cdb220;
 extern int g_cdb224;
 extern int g_cdb228;
@@ -371,15 +369,15 @@ char gGrain_cdb1da; // 0xcdb1da
 CStaticShadow gStaticShadows_ce4f30[48]; // 0xce4f30
 CIm2DVertex gCameraRasterQuad[4]; // 0xcdb008 (the camera raster's screen quad, 0x7437b0)
 struct RwRaster* gCameraRaster; // 0xcdb1e0
-char g_cdb1e8; // 0xcdb1e8
+char gHeatHazeFX; // 0xcdb1e8 name: Android CPostEffects::m_bHeatHazeFX
 extern unsigned char g_cdb201_d; // 0xcdb201
-extern char g_cdb1eb; // 0xcdb1eb
+extern char gCCTV; // 0xcdb1eb
 float g_cda790; // 0xcda790
 char g_cdb1e5; // 0xcdb1e5
-char g_cdb1e6; // 0xcdb1e6
-char g_cdb1e7; // 0xcdb1e7
+char gNightVision; // 0xcdb1e6 name: Android CPostEffects::m_bNightVision
+char gInfraredVision; // 0xcdb1e7 name: Android CPostEffects::m_bInfraredVision
 float g_94d1d4 = 1.0f; // 0x94d1d4
-RwRaster* g_cdb208; // 0xcdb208
+RwRaster* gRasterFrontBuffer; // 0xcdb208 name: Android PostEffects.cpp pRasterFrontBuffer
 float gF_cdb080; // 0xcdb080
 float gF_cdb084; // 0xcdb084
 RwRaster* gD_cdb088; // 0xcdb088
@@ -575,7 +573,7 @@ void AddDirectionalLight(void* world, float dx, float dy, float dz, float r, flo
 // (re3 CPointLights::RenderFogEffect)
 // 0x73f370
 void RenderFogEffect_73f370() {
-    if (g_bd6f3d)
+    if (gCutsceneRunning)
         return;
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
@@ -583,7 +581,7 @@ void RenderFogEffect_73f370() {
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
     RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDONE);
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDONE);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, ((RwTexture*)gCloudTex_cca0a8)->raster);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, ((RwTexture*)gCloudTex)->raster);
     Func_753b70();
     for (int i = 0; i < gNumPointLights; i++) {
         CPointLight& l = gPointLights_cda010[i];

@@ -63,7 +63,7 @@ void PopCurrentTxd();
 extern float gTimeStep;
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);
 CVector* FindPlayerCoors_560f20(int player);
-extern char g_ce94eb;
+extern char gSnapShotActive;
 extern int gScreenH;
 extern float gTimeScale;
 extern char gStatNameBuf[356];
@@ -76,13 +76,13 @@ void Font_736d30(unsigned char a);
 extern int gNumTempVerts;
 extern int gNumTempIndices;
 void Func_551d80();
-void ShutdownMarkers3d_74eb10();
+void ShutdownMarkers3d();
 extern CAudioEngine AudioEngine;
-extern void* gShadowTextures_cdb2f0[12];
+extern void* gShadowTextures[12];
 extern float gMarkerPhase;
 void SetDir(const char* dir);
 void RequestModel_408b00(int id, int flags);
-void LoadAllRequestedModels_40fc00(bool onlyPriority);
+void LoadAllRequestedModels(bool onlyPriority);
 RpAtomic* SetAtomicColour_74d490(RpAtomic* atomic, void* data);
 extern int gNumActiveMarkers;
 extern char g_ce94e8;
@@ -99,8 +99,8 @@ void Func_762a80(float brightness);
 void Func_762ae0();
 extern int gMirrorFlags;
 extern int gMirrorsOn;
-extern char g_ce94ea;
-extern void* gFinishFlagTex_ce94f4;
+extern char gLiftCam;
+extern void* gFinishFlagTex;
 extern RwRaster* gMirrorRaster;
 extern RwRaster* gMirrorZRaster;
 void Func_74f530(CMatrix* m, float px, float py, float pz, float qx, float qy, float qz);
@@ -144,7 +144,7 @@ void Func_74e580();
 void FlushMarkerBuffer_74e5f0();
 void CreateMirrorRasters_74f480();
 void Func_74f530(CMatrix* m, float px, float py, float pz, float qx, float qy, float qz);
-void Func_74f780();
+void ShutdownSpecialFX();
 void Func_74f7e0(int weaponType);
 void Func_750390();
 void Func_750400();
@@ -163,7 +163,7 @@ RpAtomic* SetAtomicColour_74d490(RpAtomic* atomic, void* data);
 void RenderDiamonds_74f600();
 RpAtomic* Func_74ead0(RpAtomic* atomic, void* data);
 void Func_74eaf0(void* clump);
-void ShutdownMarkers3d_74eb10();
+void ShutdownMarkers3d();
 RpAtomic* GetAtomic_74e650(RpAtomic* atomic, void* data);
 void Render3dMarkers();
 static inline void SizeAndAlpha_751(C3dMarker* m, unsigned short type, float dist, float size, unsigned char a);
@@ -185,19 +185,19 @@ extern CCheckpoint gCheckPtArray[32];
 extern tUser3dMarker gUser3dMarkers[5];
 extern tDirectionArrow gDirectionArrows[5];
 extern void* gMarkerClumps[7];
-extern unsigned int g_ce94f0;
+extern unsigned int gSnapShotFrames;
 extern bool gMirrorsInit;
-extern void* gSkidTexture_ce6888;
+extern void* gSkidTexture;
 extern short gSkidIndices_ce67c8[96];
 extern float gMarkerPhase;
-extern char g_ce94eb;
+extern char gSnapShotActive;
 extern float gTimeScale;
 extern char g_ce94e8;
 extern int g_ce94b8_74e;
-extern char g_ce94ea;
+extern char gLiftCam;
 extern RwRaster* gMirrorRaster;
 extern RwRaster* gMirrorZRaster;
-extern void* gFinishFlagTex_ce94f4;
+extern void* gFinishFlagTex;
 extern int gMirrorFlags;
 extern int gMirrorsOn;
 extern unsigned char gMarkerColour_ce9408[4];
@@ -219,10 +219,10 @@ extern C3dMarker gMarkerArray[32];
 CQueuedQuad gQueuedQuads_cea020[32]; // 0xcea020
 CBulletTrace gBulletTraces[16]; // 0xce9510
 CQueuedMarker gQueuedMarkers_ce9920[32]; // 0xce9920
-CIm3DVertex gFrameQuad_ce9410[4]; // 0xce9410
-short gFrameQuadIdx_ce94a0[12]; // 0xce94a0 (12 indices; 0x752ff0 stores them as 6 dwords)
-extern int g_ce94e0_752; // 0xce94e0
-extern int g_ce94dc_752; // 0xce94dc
+CIm3DVertex gStreakVertices[4]; // 0xce9410 name: Android CSpecialFX::Init's StreakVertices
+short gStreakIndexList[12]; // 0xce94a0 name: Android StreakIndexList (12 indices; 0x752ff0 stores them as 6 dwords)
+extern int gNumBrightLights; // 0xce94e0
+extern int gNumShinyTexts; // 0xce94dc
 float gArrowV_94d3dc[6] = {-0.09f, 0.09f, 0.162f, 0.09f, -0.09f, -0.162f}; // 0x94d3dc
 float gArrowU_94d3f4[6] = {0.162f, 0.162f, 0.0f, -0.162f, -0.162f}; // 0x94d3f4
 short gArrowIdx_94d40c[12] = {0, 1, 5, 1, 2, 3, 1, 3, 4, 1, 4, 5}; // 0x94d40c
@@ -264,15 +264,15 @@ void AddBulletLine(CVector* start, CVector* end, float width, unsigned duration,
     d1.x = start->x - cam->x;
     d1.y = start->y - cam->y;
     d1.z = start->z - cam->z;
-    float f1 = d1.y * gCamera.field_974.up.y + d1.x * gCamera.field_974.up.x + d1.z * gCamera.field_974.up.z;
-    float r1 = d1.y * gCamera.field_974.right.y + d1.x * gCamera.field_974.right.x + d1.z * gCamera.field_974.right.z;
-    float a1 = d1.y * gCamera.field_974.at.y + d1.x * gCamera.field_974.at.x + d1.z * gCamera.field_974.at.z;
+    float f1 = d1.y * gCamera.m_cameraMatrix.up.y + d1.x * gCamera.m_cameraMatrix.up.x + d1.z * gCamera.m_cameraMatrix.up.z;
+    float r1 = d1.y * gCamera.m_cameraMatrix.right.y + d1.x * gCamera.m_cameraMatrix.right.x + d1.z * gCamera.m_cameraMatrix.right.z;
+    float a1 = d1.y * gCamera.m_cameraMatrix.at.y + d1.x * gCamera.m_cameraMatrix.at.x + d1.z * gCamera.m_cameraMatrix.at.z;
     d2.x = end->x - cam->x;
     d2.y = end->y - cam->y;
     d2.z = end->z - cam->z;
-    float f2 = d2.y * gCamera.field_974.up.y + d2.x * gCamera.field_974.up.x + d2.z * gCamera.field_974.up.z;
-    float r2 = d2.y * gCamera.field_974.right.y + d2.x * gCamera.field_974.right.x + d2.z * gCamera.field_974.right.z;
-    float a2 = d2.y * gCamera.field_974.at.y + d2.x * gCamera.field_974.at.x + d2.z * gCamera.field_974.at.z;
+    float f2 = d2.y * gCamera.m_cameraMatrix.up.y + d2.x * gCamera.m_cameraMatrix.up.x + d2.z * gCamera.m_cameraMatrix.up.z;
+    float r2 = d2.y * gCamera.m_cameraMatrix.right.y + d2.x * gCamera.m_cameraMatrix.right.x + d2.z * gCamera.m_cameraMatrix.right.z;
+    float a2 = d2.y * gCamera.m_cameraMatrix.at.y + d2.x * gCamera.m_cameraMatrix.at.x + d2.z * gCamera.m_cameraMatrix.at.z;
     if (!(f1 * f2 < 0.0))
         return;
     float af1 = f1 < 0.0f ? -f1 : f1;
@@ -422,17 +422,17 @@ void RenderFrameRecs() {
             int a1 = (int)((lc / 3 * c[3]) / 255.0);
             unsigned c0 = ((a0 << 8 | c[0]) << 8 | c[1]) << 8 | c[2];
             unsigned c1 = ((a1 << 8 | c[0]) << 8 | c[1]) << 8 | c[2];
-            gFrameQuad_ce9410[0].pos = a[i];
-            gFrameQuad_ce9410[1].pos = b[i];
-            gFrameQuad_ce9410[2].pos = a[i + 1];
-            gFrameQuad_ce9410[3].pos = b[i + 1];
-            gFrameQuad_ce9410[0].color = c0;
-            gFrameQuad_ce9410[1].color = c0;
-            gFrameQuad_ce9410[2].color = c1;
-            gFrameQuad_ce9410[3].color = c1;
+            gStreakVertices[0].pos = a[i];
+            gStreakVertices[1].pos = b[i];
+            gStreakVertices[2].pos = a[i + 1];
+            gStreakVertices[3].pos = b[i + 1];
+            gStreakVertices[0].color = c0;
+            gStreakVertices[1].color = c0;
+            gStreakVertices[2].color = c1;
+            gStreakVertices[3].color = c1;
             Func_551d80();
-            if (RwIm3DTransform(gFrameQuad_ce9410, 4, 0, 1)) {
-                RwIm3DRenderIndexedPrimitive(3, gFrameQuadIdx_ce94a0, 0xc);
+            if (RwIm3DTransform(gStreakVertices, 4, 0, 1)) {
+                RwIm3DRenderIndexedPrimitive(3, gStreakIndexList, 0xc);
                 RwIm3DEnd();
             }
         }
@@ -448,7 +448,7 @@ extern CAudioEngine AudioEngine;       // 0x93c998
 // 8-sided disc; flickering colours, fading out beyond 45
 // 0x750700
 void RenderQueuedMarkers() {
-        if (!g_ce94e0_752)
+        if (!gNumBrightLights)
         return;
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
@@ -458,7 +458,7 @@ void RenderQueuedMarkers() {
     RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
     gNumTempIndices = 0;
     gNumTempVerts = 0;
-    for (int i = 0; i < g_ce94e0_752; i++) {
+    for (int i = 0; i < gNumBrightLights; i++) {
         CQueuedMarker* m = &gQueuedMarkers_ce9920[i];
         if ((gNumTempIndices > 0xfd8 || gNumTempVerts > 0x7d8) && gNumTempIndices)
             FlushMarkerBatch_750();
@@ -536,21 +536,21 @@ void RenderQueuedMarkers() {
     if (gNumTempIndices)
         FlushMarkerBatch_750();
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 0);
-    g_ce94e0_752 = 0;
+    gNumBrightLights = 0;
 }
 
-extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0 (RealTimeShadow.cpp; [9]: the queued quads' texture)
+extern void* gShadowTextures[12]; // 0xcdb2f0 (RealTimeShadow.cpp; [9]: the queued quads' texture)
 // queues a marker when type is set, fewer than 32 are queued and it is within 60 (fov scaled)
 // 0x750d70
 void QueueMarker_750d70(float x, float y, float z, float rx, float ry, float rz, float ux, float uy, float uz,
                         float wx, float wy, float wz, unsigned char type, unsigned char b35, unsigned char b36,
                         unsigned char b37) {
-    if (!type || g_ce94e0_752 >= 32)
+    if (!type || gNumBrightLights >= 32)
         return;
     CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     float dx = x - c->x, dy = y - c->y, dz = z - c->z;
-    CQueuedMarker* m = &gQueuedMarkers_ce9920[g_ce94e0_752];
-    m->dist = sqrtf(dy * dy + dx * dx + dz * dz) / gCamera.field_f0;
+    CQueuedMarker* m = &gQueuedMarkers_ce9920[gNumBrightLights];
+    m->dist = sqrtf(dy * dy + dx * dx + dz * dz) / gCamera.LODDistMultiplier;
     if (!(m->dist <= 60.0))
         return;
     m->pos.x = x;
@@ -569,7 +569,7 @@ void QueueMarker_750d70(float x, float y, float z, float rx, float ry, float rz,
     m->b35 = b35;
     m->b36 = b36;
     m->b37 = b37;
-    g_ce94e0_752++;
+    gNumBrightLights++;
 }
 static void FlushMarkerBatch_750() {
     Func_551d80();
@@ -584,7 +584,7 @@ static void FlushMarkerBatch_750() {
 // 0x750ec0
 void RenderQueuedQuads() {
         void* tex = 0;
-    if (!g_ce94dc_752)
+    if (!gNumShinyTexts)
         return;
     RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
@@ -592,16 +592,16 @@ void RenderQueuedQuads() {
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDONE);
     gNumTempIndices = 0;
     gNumTempVerts = 0;
-    for (int i = 0; i < g_ce94dc_752; i++) {
+    for (int i = 0; i < gNumShinyTexts; i++) {
         if ((gNumTempIndices > 0xfc0 || gNumTempVerts > 0x7c0) && gNumTempIndices)
             FlushMarkerBatch_750();
         CQueuedQuad* q = &gQueuedQuads_cea020[i];
         if (q->type != 1)
             continue;
-        if (tex != gShadowTextures_cdb2f0[9]) {
+        if (tex != gShadowTextures[9]) {
             FlushMarkerBuffer_74e5f0();
-            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, ((RwTexture*)gShadowTextures_cdb2f0[9])->raster);
-            tex = gShadowTextures_cdb2f0[9];
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, ((RwTexture*)gShadowTextures[9])->raster);
+            tex = gShadowTextures[9];
         }
         unsigned col = (((unsigned)q->r | 0xffffff00) << 8 | q->g) << 8 | q->b;
         int n = gNumTempVerts;
@@ -624,7 +624,7 @@ void RenderQueuedQuads() {
     }
     if (gNumTempIndices)
         FlushMarkerBatch_750();
-    g_ce94dc_752 = 0;
+    gNumShinyTexts = 0;
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 0);
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
     RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
@@ -637,7 +637,7 @@ void RenderQueuedQuads() {
 void QueueQuad_7511e0(CVector p0, CVector p1, CVector p2, CVector p3, float u0, float v0, float u1, float v1, float u2,
                       float v2, float u3, float v3, unsigned char type, unsigned char r, unsigned char g,
                       unsigned char b, float maxDist) {
-    int n = g_ce94dc_752;
+    int n = gNumShinyTexts;
     if (n >= 32)
         return;
     CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
@@ -669,13 +669,13 @@ void QueueQuad_7511e0(CVector p0, CVector p1, CVector p2, CVector p3, float u0, 
         q->g = (unsigned char)(int)(q->g * f);
         q->b = (unsigned char)(int)(f * q->b);
     }
-    g_ce94dc_752 = n + 1;
+    gNumShinyTexts = n + 1;
 }
 
 extern float gMarkerPhase;                           // 0xce94e4
 void SetDir(const char* dir);                        // 0x5486c0
 void RequestModel_408b00(int id, int flags);         // 0x408b00
-void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
+void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
 // unless already done at this (short) x / y: the ground z (less 0.05 size) when within 100 of
 // (px, py) and the collision there is loaded
 // 0x751420
@@ -788,7 +788,7 @@ void Render3dMarkers() {
     for (C3dMarker* mk = gMarkerArray; mk < gMarkerArray + 32; mk++) {
         if (mk->m_IsActive) { // +0x53 (not `placed` at +0x52: sic, the original tests the byte after it)
             if (mk->dist < 150.0f || g_ce94e8 || mk->type == 4)
-                if (gCamera.IsSphereVisibleM(&mk->mat.pos, 2.0f, &gCamera.field_a4c))
+                if (gCamera.IsSphereVisibleM(&mk->mat.pos, 2.0f, &gCamera.m_matInverse))
                     mk->Render();
             gNumActiveMarkers++;
             mk->placed = 0;
@@ -1006,7 +1006,7 @@ void CCheckpoint::Render() {
             top.z = m->m_Pos.z + 3.0;
             bool arrow = false;
             if (m->m_Type == 1) {
-                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, ((RwTexture*)gFinishFlagTex_ce94f4)->raster);
+                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, ((RwTexture*)gFinishFlagTex)->raster);
                 RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
                 RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
                 RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
@@ -1199,40 +1199,40 @@ void InitCheckpoints() {
         gUser3dMarkers[k].m_bIsUsed = false;
     for (int k = 0; k < 5; k++)
         gDirectionArrows[k].m_bIsUsed = false;
-    gFrameQuad_ce9410[0].u = 0.0f;
-    gFrameQuad_ce9410[0].v = 0.0f;
-    gFrameQuad_ce9410[1].u = 1.0f;
-    gFrameQuad_ce9410[3].u = 1.0f;
-    gFrameQuad_ce9410[1].v = 0.0f;
-    gFrameQuad_ce9410[2].u = 0.0f;
-    gFrameQuad_ce9410[2].v = 0.0f;
-    gFrameQuad_ce9410[3].v = 0.0f;
-    gFrameQuadIdx_ce94a0[0] = 0;
-    gFrameQuadIdx_ce94a0[1] = 1;
-    gFrameQuadIdx_ce94a0[2] = 2;
-    gFrameQuadIdx_ce94a0[3] = 1;
-    gFrameQuadIdx_ce94a0[4] = 3;
-    gFrameQuadIdx_ce94a0[5] = 2;
-    gFrameQuadIdx_ce94a0[6] = 0;
-    gFrameQuadIdx_ce94a0[7] = 2;
-    gFrameQuadIdx_ce94a0[8] = 1;
-    gFrameQuadIdx_ce94a0[9] = 1;
-    gFrameQuadIdx_ce94a0[10] = 2;
-    gFrameQuadIdx_ce94a0[11] = 3;
+    gStreakVertices[0].u = 0.0f;
+    gStreakVertices[0].v = 0.0f;
+    gStreakVertices[1].u = 1.0f;
+    gStreakVertices[3].u = 1.0f;
+    gStreakVertices[1].v = 0.0f;
+    gStreakVertices[2].u = 0.0f;
+    gStreakVertices[2].v = 0.0f;
+    gStreakVertices[3].v = 0.0f;
+    gStreakIndexList[0] = 0;
+    gStreakIndexList[1] = 1;
+    gStreakIndexList[2] = 2;
+    gStreakIndexList[3] = 1;
+    gStreakIndexList[4] = 3;
+    gStreakIndexList[5] = 2;
+    gStreakIndexList[6] = 0;
+    gStreakIndexList[7] = 2;
+    gStreakIndexList[8] = 1;
+    gStreakIndexList[9] = 1;
+    gStreakIndexList[10] = 2;
+    gStreakIndexList[11] = 3;
     for (int i = 0; i < 4; i++)
         gMotionBlurStreaks[i].m_nId = 0;
-    g_ce94e0_752 = 0;
-    g_ce94dc_752 = 0;
+    gNumBrightLights = 0;
+    gNumShinyTexts = 0;
     InitMarkers3d_751540();
     InitMarkerRecs_74ec80();
-    g_ce94e9 = 0;
-    g_ce94ea = 0;
-    g_ce94f0 = 0;
-    g_ce94eb = 0;
+    gVideoCam = 0;
+    gLiftCam = 0;
+    gSnapShotFrames = 0;
+    gSnapShotActive = 0;
     PushCurrentTxd();
     SetCurrentTxd(FindTxdSlot("particle"));
-    if (!gFinishFlagTex_ce94f4)
-        gFinishFlagTex_ce94f4 = RwTextureRead("finishFlag", 0);
+    if (!gFinishFlagTex)
+        gFinishFlagTex = RwTextureRead("finishFlag", 0);
     PopCurrentTxd();
     if (gMirrorRaster) {
         RwRasterDestroy(gMirrorRaster);

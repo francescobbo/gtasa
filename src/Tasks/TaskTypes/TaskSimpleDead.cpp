@@ -18,7 +18,7 @@
 #include "Shadows.h"
 #include "events/EventGlobalGroup.h"
 #include "CarEnterExit.h"
-extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0
+extern void* gShadowTextures[12]; // 0xcdb2f0
 bool BloodOn();                                                                                // 0x54d750
 bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b); // 0x722bc0
 bool StoreStaticShadow(uintptr_t id, unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx,
@@ -154,10 +154,10 @@ bool CTaskSimpleDead::ProcessPed(CPed* p) {
             if (!(field_c & 4) && BloodOn()) {
                 if (dt < 5000) {
                     float v = (float)dt;
-                    StoreStaticShadow((uintptr_t)this + 0x11, 1, gShadowTextures_cdb2f0[8], &pos, (float)(v * 0.0001500000071246177), 0.0f,
+                    StoreStaticShadow((uintptr_t)this + 0x11, 1, gShadowTextures[8], &pos, (float)(v * 0.0001500000071246177), 0.0f,
                                       0.0f, (float)(v * -0.0001500000071246177), 0xff, 0xc8, 0, 0, 4.0f, 1.0f, 40.0f, 0, 0.0f);
                 } else {
-                    AddPermanentShadow_746680(1, gShadowTextures_cdb2f0[8], &pos, 0.75000006f, 0.0f, 0.0f, -0.75000006f, 0xff, 0xc8, 0, 0, 4.0f, 40000, 1.0f);
+                    AddPermanentShadow_746680(1, gShadowTextures[8], &pos, 0.75000006f, 0.0f, 0.0f, -0.75000006f, 0xff, 0xc8, 0, 0, 4.0f, 40000, 1.0f);
                     field_c |= 4;
                 }
             }

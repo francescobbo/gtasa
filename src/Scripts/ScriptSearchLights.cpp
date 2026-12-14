@@ -55,7 +55,7 @@ static inline CVector MakeVector(float x, float y, float z) {
 tScriptCheckpoint gScrN[0x14]; // 0xabba00
 tScriptEffectSystem gScriptFx[0x20]; // 0xabbaa0
 tScriptSearchlight ScriptSearchLightArray[8]; // 0xb0c6c0
-short gNumScriptThings3_abb9f8_4990; // 0xabb9f8
+short gNumberOfScriptCheckpoints; // 0xabb9f8 name: Android CTheScripts::NumberOfScriptCheckpoints
 typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset> CSeekRadiusAngle_4986; // vtable 0x8a3c4c
 
 // 0x498940
@@ -305,7 +305,7 @@ unsigned int Func_498fb0(float x, float y, float z, float toX, float toY, float 
     r = 0xff;
 switchD_00499040_default:
     CCheckpoint* pCheckpoint = Func_74f0c0(handle, (short)type, &pos, &to, radius, r, g, b, a, (short)0x400, 0.075f, (short)0);
-    gNumScriptThings3_abb9f8_4990 = gNumScriptThings3_abb9f8_4990 + 1;
+    gNumberOfScriptCheckpoints = gNumberOfScriptCheckpoints + 1;
     gScrN[i].m_Checkpoint = pCheckpoint;
     return (unsigned int)handle;
 }
@@ -321,7 +321,7 @@ void RemoveScriptCheckpoint(int handle) {
         Func_74f3a0(d->m_ID, d->m_Type);
     // The count is decremented as an unsigned short (mov eax,0xffff; add word,ax); a short gives dec.
     // The global is declared short in other units, so only this use is unsigned.
-    --*(unsigned short*)&gNumScriptThings3_abb9f8_4990;
+    --*(unsigned short*)&gNumberOfScriptCheckpoints;
     gScrN[i].m_Checkpoint = 0;
 }
 

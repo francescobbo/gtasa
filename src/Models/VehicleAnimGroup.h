@@ -24,13 +24,13 @@ public:
         };
     };
     float generalTiming[5]; // +0xc (gta-reversed sVehAnimGroupGeneralTiming: get in, jump out, get out, car jack, fall out). 0x66a5e0 / 0x66a5f0 store single bytes at +0x14 / +0x15 of it
-    float field_20[4]; // +0x20 (0x66a530 / 0x66a4b0 index it; [0]: 0x673d40 the open-door anim time where the door starts to move)
-    float field_30[4]; // +0x30 (0x66a530)
-    float field_40[5][3]; // +0x40 (gta-reversed m_aVecDoorOffsets: five of its seven vectors are known here, zeroed by the constructor 0x5daa30)
+    float m_processDoorStartTimes[4]; // +0x20 (0x66a530 / 0x66a4b0 index it; [0]: 0x673d40 the open-door anim time where the door starts to move); name: Android CVehicleAnimGroup::m_processDoorStartTimes
+    float m_processDoorStopTimes[4]; // +0x30 (0x66a530); name: Android CVehicleAnimGroup::m_processDoorStopTimes
+    float m_offsets[5][3]; // +0x40 (gta-reversed m_aVecDoorOffsets: five of its seven vectors are known here, zeroed by the constructor 0x5daa30); name: Android CVehicleAnimGroup::m_offsets (CVector[7] there)
     char pad_7c[0x18];
     void Func_66a5e0(char a0);                        // 0x66a5e0
     void Func_66a5f0(char a0);                        // 0x66a5f0
-    float* Func_66a4b0(int a0, float* p1, float* p2); // 0x66a4b0 (*p1 = field_20[a0], *p2 = field_30[a0])
+    float* Func_66a4b0(int a0, float* p1, float* p2); // 0x66a4b0 (*p1 = m_processDoorStartTimes[a0], *p2 = m_processDoorStopTimes[a0])
 };
 typedef char CVehicleAnimGroup_size_check[sizeof(CVehicleAnimGroup) == 0x94 || sizeof(void*) != 4 ? 1 : -1]; // imul 0x94 at 0xcb9468
 extern CVehicleAnimGroup gVehicleAnimGroups[30];                                                             // 0xcb9468 30 entries: the gap to g_cba5c0 (0xcba5c0) is 30 * 0x94 (index: handling +0xde)

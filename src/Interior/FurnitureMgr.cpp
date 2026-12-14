@@ -108,16 +108,16 @@ extern unsigned short gModelId_93feb4; // 0x93feb4
 extern unsigned short g_93feb8; // 0x93feb8
 extern unsigned short gModelId_93fec4; // 0x93fec4
 extern unsigned short gModelId_93fec8; // 0x93fec8
-extern unsigned short gModelId_93fecc; // 0x93fecc
-extern unsigned short gModelId_93fed0; // 0x93fed0
-extern unsigned short gModelId_93fed4; // 0x93fed4
+extern unsigned short gModelJellyfish; // 0x93fecc
+extern unsigned short gModelJellyfish01; // 0x93fed0
+extern unsigned short gModelFish1Single; // 0x93fed4
 extern unsigned short g_93fed8; // 0x93fed8
-extern unsigned short g_93fedc; // 0x93fedc
+extern unsigned short gModelFish2Single; // 0x93fedc
 extern unsigned short g_93fee0; // 0x93fee0
-extern unsigned short g_93fee4; // 0x93fee4
+extern unsigned short gModelFish3Single; // 0x93fee4
 extern unsigned short gModelId_93fee8; // 0x93fee8
-extern unsigned short gModelId_93feec; // 0x93feec
-extern unsigned short gModelId_93fef0; // 0x93fef0
+extern unsigned short gModelTurtle; // 0x93feec
+extern unsigned short gModelDolphin; // 0x93fef0
 extern unsigned short g_93fef4; // 0x93fef4
 extern unsigned short g_93fef8; // 0x93fef8
 extern unsigned short gModelId_93ff04; // 0x93ff04
@@ -140,7 +140,7 @@ extern unsigned short gModelB; // 0x940008
 extern unsigned short gModelD; // 0x94000c
 unsigned short g_currFurnitureId; // 0xc384f0
 unsigned short g_currSubGroupId; // 0xc384f4
-extern CPedStat* gPedStats_c98f84; // 0xc98f84
+extern CPedStat* gPedStats; // 0xc98f84
 extern RpLight* gExtraLights[6]; // 0xd13c48
 
 // Unit 0x5d7270-0x5df790 (split from Collision/BoxOwner.cpp; start: low, by behaviour): anim group data, game
@@ -161,10 +161,10 @@ extern char gVersionString[0x40]; // 0xbffee0
 
 
 extern CText gText; // 0x949960
-int Func_5f1840();  // 0x5f1840
-bool Func_5f9690(); // 0x5f9690
-int Func_5f3990();  // 0x5f3990
-void Func_57a5b0(); // 0x57a5b0
+int InitialiseCarFXRenderer();  // 0x5f1840
+bool InitialiseGrassRenderer(); // 0x5f9690
+int InitialiseBuildingRenderer();  // 0x5f3990
+void InitialiseTimer(); // 0x57a5b0
 
 // RenderWare 3.6 (library code); shapes like RpLightCreate / RpLightSetColor / RpLightSetRadius /
 // RwFrameCreate / object set frame / RwFrameRotate / RpWorldAddLight (from memory, unverified).
@@ -198,7 +198,7 @@ void AddTxdRef(int slot);                 // 0x766060
 void PushCurrentTxd();                    // 0x765cd0
 void SetCurrentTxd(int slot);             // 0x766020
 void PopCurrentTxd();                     // 0x765ce0
-void Func_5948e0();                       // 0x5948e0
+void ReInitialiseHud();                       // 0x5948e0
 extern CSprite2d gFistSprite[6];  // 0xc3630c
 extern tSpriteNameMask gHudSpriteNames[6]; // 0x943f4c
 
@@ -394,7 +394,8 @@ void FurnitureManager_c::Init() {
 
 // 0x5de7d0
 bool InteriorManager_c::Init() {
-    this->field_4750 = 0x100;
+    m_IsFrozen = 0;
+    m_IsActive = 1;
     m_ArePedsEnabled = 1;
     Interior_c* in = m_Interiors;
     for (int i = 8; i != 0; i--) {
@@ -409,18 +410,16 @@ bool InteriorManager_c::Init() {
     }
     g_currSubGroupId = 0;
     g_currFurnitureId = 0;
-    for (FurnitureItem* n = g_furnitureMan.m_nodes; n < g_furnitureMan.m_nodes + 0x200; n++)
-        g_furnitureMan.m_freeList.AddToFront((CListLink*)n);
-    for (FurnitureGroup_c* g = g_furnitureMan.m_groups; g < g_furnitureMan.m_groups + 9; g++)
-        g->Init(); // asm 0x5de860: ecx = the group
+    for (int i = 0; i < 0x200; i++) // FurnitureManager_c::Init, inlined (Android: index loops)
+        g_furnitureMan.m_freeList.AddToFront((CListLink*)&g_furnitureMan.m_nodes[i]);
+    for (int i = 0; i < 9; i++)
+        g_furnitureMan.m_groups[i].Init();
     g_furnitureMan.LoadFurniture();
     this->m_EnEx = 0;
     this->m_InteriorCount = 0;
     this->m_ObjectCount = 0;
-    this->field_472c = 0x1010101;
-    this->field_4730 = 0x1010101;
-    this->field_4734 = 0x1010101;
-    this->field_4738 = 0x1010101;
+    for (int i = 0; i < 16; i++)
+        m_PedFlags[i] = 1;
     this->m_TimeLastPickupsGenerated = 0xfffd40e0;
     return true;
 }

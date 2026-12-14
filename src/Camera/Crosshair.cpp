@@ -59,8 +59,8 @@ extern void* gCoronaTextures[10]; // 0xccdf98
 extern int gScreenW;              // 0xca3db0
 extern int gScreenH;              // 0xca3db4
 extern float gTimeStep;                  // 0xc0fd50
-extern char g_c007a2;                    // 0xc007a2
-extern float g_ccef30;                   // 0xccef30
+extern char gInvertControls;                    // 0xc007a2
+extern float gAspectRatio;                   // 0xccef30
 void Func_517000(CCamera* cam, float f); // 0x517000
 void RwTextureDestroy(void* tex); // 0x828060
 void RwTextureDestroy(void* t);               // 0x828060
@@ -133,11 +133,11 @@ void CCrosshair::Func_561a10(int player, CPad* pad) {
     float step = gTimeStep;
     x = pad->GetSteeringLeftRight() * step / 3000.0 + x;
     step = gTimeStep;
-    if (g_c007a2)
-        y = pad->Func_550590() * step / 3000.0 + y;
+    if (gInvertControls)
+        y = pad->GetSteeringUpDown() * step / 3000.0 + y;
     else {
         double old = y;
-        y = (float)(old - pad->Func_550590() * step / 3000.0);
+        y = (float)(old - pad->GetSteeringUpDown() * step / 3000.0);
     }
     if (0.9f < x)
         x = 0.9f;
@@ -147,20 +147,20 @@ void CCrosshair::Func_561a10(int player, CPad* pad) {
         y = 0.9f;
     if (y < -0.9f)
         y = -0.9f;
-    if (!pad->Func_5509a0())
+    if (!pad->GetCarGunFired())
         return;
     Func_517000(&gCamera, 0.2f);
     float t = tanf((float)(gCamera.FindCamFOV() * 0.0174532924f * 0.5));
-    float s = t * y / g_ccef30;
-    CVector up = CVector(s * gCamera.field_974.at.x, gCamera.field_974.at.y * s, s * gCamera.field_974.at.z);
+    float s = t * y / gAspectRatio;
+    CVector up = CVector(s * gCamera.m_cameraMatrix.at.x, gCamera.m_cameraMatrix.at.y * s, s * gCamera.m_cameraMatrix.at.z);
     t = tanf((float)(gCamera.FindCamFOV() * 0.0174532924f * 0.5));
     float xx = x;
-    CVector r = CVector(xx * gCamera.field_974.right.x, gCamera.field_974.right.y * xx, xx * gCamera.field_974.right.z);
+    CVector r = CVector(xx * gCamera.m_cameraMatrix.right.x, gCamera.m_cameraMatrix.right.y * xx, xx * gCamera.m_cameraMatrix.right.z);
     CVector r2 = CVector(r.x * t, r.y * t, t * r.z);
-    CVector f = CVector(gCamera.field_974.up.x - r2.x, gCamera.field_974.up.y - r2.y, gCamera.field_974.up.z - r2.z);
+    CVector f = CVector(gCamera.m_cameraMatrix.up.x - r2.x, gCamera.m_cameraMatrix.up.y - r2.y, gCamera.m_cameraMatrix.up.z - r2.z);
     CVector dir = CVector(f.x - up.x, f.y - up.y, f.z - up.z);
-    CVector target = CVector((float)(dir.x * 200.0) + gCamera.field_974.pos.x, (float)(dir.y * 200.0) + gCamera.field_974.pos.y,
-                      gCamera.field_974.pos.z + (float)(dir.z * 200.0));
+    CVector target = CVector((float)(dir.x * 200.0) + gCamera.m_cameraMatrix.pos.x, (float)(dir.y * 200.0) + gCamera.m_cameraMatrix.pos.y,
+                      gCamera.m_cameraMatrix.pos.z + (float)(dir.z * 200.0));
     CWeapon w(0x1f, 5000);
     CVector src = *(gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());
     CPlayerPed* ped = gPlayerInfos[player].m_ped;

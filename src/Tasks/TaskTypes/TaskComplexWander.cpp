@@ -406,7 +406,7 @@ void CTaskComplexAvoidOtherPedWhileWandering::Func_693bd0(CColSphere* sphere, CP
     }
     float r = sqrtf(best);
     r = r + 1.05f;
-    out->Set_41aa80(r, c, 0, 0, 0xff);
+    out->Set(r, c, 0, 0, 0xff);
 }
 
 // 0x693f50
@@ -424,7 +424,7 @@ void CTaskComplexAvoidOtherPedWhileWandering::ComputeRouteRoundSphere(CEntity* e
 // 0x693fe0
 void CTaskComplexAvoidOtherPedWhileWandering::StartLookAt(CPed* ped) {
     CPad* pad = CPad::GetPad(0);
-    if (ped == FindPlayerPed(-1) && !pad->field_10e)
+    if (ped == FindPlayerPed(-1) && !pad->DisablePlayerControls)
         return;
     if (!((CEntity*)ped)->IsOnScreen() || (field_5c & 1) || gIkMgr.Func_635f70(ped))
         return;
@@ -1072,7 +1072,7 @@ bool CTaskSimpleGoToPoint::ProcessPed(CPed* p) {
             ped->SetMoveState(move_state);
             if (ped->IsPlayer()) {
                 CPlayerPed* pl = (CPlayerPed*)ped;
-                if ((*(short*)&CPad::GetPad(0)->field_10e)) {
+                if ((*(short*)&CPad::GetPad(0)->DisablePlayerControls)) {
                     pl->SetPlayerMoveBlendRatio(0);
                     pl->Func_627780();
                 } else {
@@ -2116,7 +2116,7 @@ bool CTaskComplexAvoidOtherPedWhileWandering::NearbyPedsInSphere(CPed* ped, CCol
         CPed* e = cands[i];
         if (e) {
             CColSphere s;
-            s.Set_41aa80(1.05f, *(e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement), 0, 0, 0xff);
+            s.Set(1.05f, *(e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement), 0, 0, 0xff);
             if (sphere->IntersectSphere(&s)) {
                 for (int j = 0; j < 16; j++) {
                     if (!group[j]) {
@@ -2137,7 +2137,7 @@ void CTaskComplexAvoidOtherPedWhileWandering::ComputeAvoidSphere(CPed* ped, CCol
     CPedIntelligence* intel = ped->m_intelligence;
     CEntity* other = (CEntity*)m_PedToAvoid;
     CVector* p = other->m_matrix ? &other->m_matrix->pos : (CVector*)&other->m_placement;
-    sphere->Set_41aa80(1.05f, *p, 0, 0, 0xff);
+    sphere->Set(1.05f, *p, 0, 0, 0xff);
     CPed* group[16];
     for (int z = 0; z < 16; z++) // the original stores 16 zero words (no memset call)
         group[z] = 0;
@@ -3251,7 +3251,7 @@ CTaskComplexAvoidEntity::CTaskComplexAvoidEntity(int moveState, CEntity* entity,
 // 0x6942d0
 void CTaskComplexAvoidEntity::LookBeyondTarget(CPed* ped) {
     CPad* pad = CPad::GetPad(0);
-    if (ped == FindPlayerPed(-1) && !pad->field_10e)
+    if (ped == FindPlayerPed(-1) && !pad->DisablePlayerControls)
         return;
     if (!((CEntity*)ped)->IsOnScreen() || (looking & 1) || gIkMgr.Func_635f70(ped))
         return;
@@ -3352,7 +3352,7 @@ void CTaskComplexAvoidEntity::Func_6997f0(CColSphere* sphere, CEntity** e) {
         }
     }
     float r = sqrt(best);
-    sphere->Set_41aa80((r + 0.7f), c, 0, 0, 0xff);
+    sphere->Set((r + 0.7f), c, 0, 0, 0xff);
 }
 
 // 0x699cb0
@@ -3528,7 +3528,7 @@ CTaskComplexGotoDoorAndOpen::~CTaskComplexGotoDoorAndOpen() {
     if (field_c)
         field_c->CleanUpOldReference((CEntity**)&field_c);
     if (field_34 & 8)
-        CPad::GetPad(0)->field_10e &= ~8;
+        CPad::GetPad(0)->DisablePlayerControls &= ~8;
 }
 
 // 0x695510
@@ -3551,7 +3551,7 @@ CTask* CTaskComplexGotoDoorAndOpen::Clone() {
 CTask* CTaskComplexGotoDoorAndOpen::CreateFirstSubTask(CPed* p) {
     CPed* ped = p;
     if (ped->IsPlayer()) {
-        CPad::GetPad(0)->field_10e |= 8;
+        CPad::GetPad(0)->DisablePlayerControls |= 8;
         field_34 |= 8;
     }
     CEventAreaCodes ev(ped);
@@ -3610,7 +3610,7 @@ CTask* CTaskComplexGotoDoorAndOpen::CreateNextSubTask(CPed* p) {
     if (m_pSubTask->GetTaskType() == 0x384) {
         if (field_34 & 2) {
             if (ped->IsPlayer())
-                CPad::GetPad(0)->field_10e |= 8;
+                CPad::GetPad(0)->DisablePlayerControls |= 8;
             return 0;
         }
         CTaskManager* mgr = &ped->m_intelligence->m_TaskMgr;
@@ -3639,7 +3639,7 @@ CTask* CTaskComplexGotoDoorAndOpen::ControlSubTask(CPed* p) {
 abort:
     if (m_pSubTask->MakeAbortable(ped, 1, 0)) {
         if (ped->IsPlayer())
-            CPad::GetPad(0)->field_10e |= 8;
+            CPad::GetPad(0)->DisablePlayerControls |= 8;
         return 0;
     }
     return m_pSubTask;

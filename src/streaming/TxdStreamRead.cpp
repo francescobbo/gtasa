@@ -42,7 +42,7 @@ unsigned TimerFreq();                                                           
 extern int gWinMainState;  // 0xd19020: WinMain state
 int gTexReadCount; // 0xd14000
 float gTexReadAvg; // 0xd13ffc average seconds per texture (state 8 only)
-bool gField_d1400c; // 0xd1400c anisotropic filtering wanted
+bool gAnisotropySupported; // 0xd1400c anisotropic filtering wanted (name: set from D3DPRASTERCAPS_ANISOTROPY in WinMain)
 
 
 // 0x7650c0
@@ -77,7 +77,7 @@ void* Func_7650e0(void* stream) {
         tex->filter = 2;
     else if (tex->filter == 3)
         tex->filter = 4;
-    if (gField_d1400c && RpAnisotTextureGetMaxAnisotropy(tex) >= 1 && gFx.GetFxQuality() >= 2)
+    if (gAnisotropySupported && RpAnisotTextureGetMaxAnisotropy(tex) >= 1 && gFx.GetFxQuality() >= 2)
         RpAnisotTextureSetMaxAnisotropy(tex, (unsigned char)RpAnisotGetMaxSupportedMaxAnisotropy());
     return tex;
 }
@@ -121,7 +121,7 @@ void* ReadTxdFromStream(void* stream) {
                 tex->filter = 2;
             else if (tex->filter == 3)
                 tex->filter = 4;
-            if (gField_d1400c && RpAnisotTextureGetMaxAnisotropy(tex) >= 1 && gFx.GetFxQuality() >= 2)
+            if (gAnisotropySupported && RpAnisotTextureGetMaxAnisotropy(tex) >= 1 && gFx.GetFxQuality() >= 2)
                 RpAnisotTextureSetMaxAnisotropy(tex, (unsigned char)RpAnisotGetMaxSupportedMaxAnisotropy());
             RwTexDictionaryAddTexture((RwTexDictionary *)txd, tex);
         }
@@ -157,7 +157,7 @@ static bool ReadTxdTexture_765(void* stream, void* txd) {
         tex->filter = 2;
     else if (tex->filter == 3)
         tex->filter = 4;
-    if (gField_d1400c && RpAnisotTextureGetMaxAnisotropy(tex) >= 1 && gFx.GetFxQuality() >= 2)
+    if (gAnisotropySupported && RpAnisotTextureGetMaxAnisotropy(tex) >= 1 && gFx.GetFxQuality() >= 2)
         RpAnisotTextureSetMaxAnisotropy(tex, (unsigned char)RpAnisotGetMaxSupportedMaxAnisotropy());
     RwTexDictionaryAddTexture((RwTexDictionary *)txd, tex);
     return true;

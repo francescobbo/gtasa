@@ -100,19 +100,19 @@
 #include "GameFlags.h"
 #include "TextFunctions.h"
 #include "RwHelpers.h"
+#include "Game.h"
 class CEntity;
-bool Func_54b8c0();                                       // 0x54b8c0
-void Func_54b990();                                       // 0x54b990
-extern float g_ccef24;                                   // 0xccef24
+bool InitialiseOnceBeforeRW();                                       // 0x54b8c0
+void FinalShutdown();                                       // 0x54b990
+extern float gLODDistance;                                   // 0xccef24
 void Func_7646e0(int n);                                 // 0x7646e0
 void Func_764920(int n);                                 // 0x764920
 DWORD TimerRead();                                       // 0x57a890
 unsigned TimerFreq();                                    // 0x57a840
 void Func_54b8e0();                                      // 0x54b8e0
-bool Func_54b9e0(const char* dat);                       // 0x54b9e0
 void* RwMemoryMove(void* a0);                            // 0x778760
 float Func_734240();                                   // 0x734240
-extern float g_ccef30;                                 // 0xccef30
+extern float gAspectRatio;                                 // 0xccef30
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
 void Sprite2dInitPerFrame();                                           // 0x756aa0
 void Func_541b70();                                                    // 0x541b70
@@ -121,10 +121,10 @@ void ShowFrame(RwCamera* cam);                                           // 0x63
 extern int gScreenH;                                                   // 0xca3db4
 void Func_7612a0();         // 0x7612a0
 float Func_734240();         // 0x734240
-void Func_7569a0();          // 0x7569a0
+void SetRecipNearClip();          // 0x7569a0
 void Sprite2dInitPerFrame(); // 0x756aa0
-void Func_737110();          // 0x737110
-void Func_552d70();          // 0x552d70
+void InitFontPerFrame();          // 0x737110
+void UpdatePads();          // 0x552d70
 extern CAudioEngine AudioEngine;               // 0x93c998
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0: begin frame
 void Func_7612a0();                                    // 0x7612a0
@@ -132,17 +132,17 @@ void FontRender();                                     // 0x737b80
 void Func_541b70();                                    // 0x541b70
 void Func_761290();                                    // 0x761290
 void ShowFrame(RwCamera* cam);                           // 0x637290: show raster
-extern float g_ccef30;                                 // 0xccef30: aspect ratio
+extern float gAspectRatio;                                 // 0xccef30: aspect ratio
 extern int gScreenH;                                             // 0xca3db4
 extern CAudioEngine AudioEngine;                          // 0x93c998
 extern int gScreenH;                         // 0xca3db4
 void FontRender();                        // 0x737b80
-void Func_54bc50();                   // 0x54bc50
-extern char g_bd6f3d;               // 0xbd6f3d
+void ProcessGameStep();                   // 0x54bc50
+extern char gCutsceneRunning;               // 0xbd6f3d
 extern float gTimeStep; // 0xc0fd50
-extern char g_bd6f3d;            // 0xbd6f3d
+extern char gCutsceneRunning;            // 0xbd6f3d
 extern int gScreenH;             // 0xca3db4
-extern float g_ccef24;           // 0xccef24
+extern float gLODDistance;           // 0xccef24
 void Func_548680();                        // 0x548680
 void Func_406c40(int channels); // 0x406c40 (Core/Rect.cpp): file/stream setup
 void Func_552b60();             // 0x552b60
@@ -155,10 +155,11 @@ extern float gTimeStep;        // 0xc0fd50
 static CVector* EntityPos_54a2(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 
 // 0x54b850
-void Func_54b850(float value) { g_ccef24 = value; }
+void Func_54b850(float value) { gLODDistance = value; }
 
+// name: Android CGame::InitialiseOnceBeforeRW
 // 0x54b8c0
-bool Func_54b8c0() {
+bool InitialiseOnceBeforeRW() {
     Func_7785f0();
     Func_548680();
     Func_406c40(5);
@@ -207,8 +208,9 @@ void FreePedStats();                        // 0x6251f0
 extern CText gText;                         // 0x949960
 void CloseStreamChannels();                 // 0x4063f0
 
+// name: Android CGame::FinalShutdown
 // 0x54b990
-void Func_54b990() {
+void FinalShutdown() {
     gPaths.UnloadAll();
     FreeSharedCollision();
     FreeTextureDictionaryPool();
@@ -220,55 +222,54 @@ void Func_54b990() {
 
 
 // Sets 0xc3396b unless 0xc33a1d or 0xc33994 (called from the window procedure).
+// name: behaviour: WM_SETFOCUS handler, opens the menu on the next frame
 // 0x54b9c0
-void Func_54b9c0() {
-    if (!gMenu.field_e5 && !gMenu.field_5c)
+void ActivateMenuOnFocus() {
+    if (!gMenu.m_MainMenu && !gMenu.InOptionsMenu)
         gMenu.m_bActivateMenuNextFrame = 1;
 }
 
 void Func_7646e0(int n);                                             // 0x7646e0
 void Func_764920(int n);                                             // 0x764920
-bool Func_5dd000(const char* dat);                                   // 0x5dd000
-void Func_5cd7d0();                                                  // 0x5cd7d0
-void LoadLevel_5d3d30(const char* dat);                              // 0x5d3d30: IDE / IPL / ... list file
+void startCache();                                                  // 0x5cd7d0
+void LoadLevel(const char* dat);                              // 0x5d3d30: IDE / IPL / ... list file
 void EndColAccelCache();                                             // 0x5cd110
-bool Func_5d75c0(const char* dat);                                   // 0x5d75c0
-bool Func_7587d0();                                                  // 0x7587d0
+bool InitStencilShadowObjects();                                                  // 0x7587d0
 void LoadingScreen(const char* title, const char* text, const char*); // 0x54e240
-void Func_469dd0();                                                  // 0x469dd0
+void StartTestScript();                                                  // 0x469dd0
 void ProcessScripts();                                               // 0x46ef30
-bool Func_5d7830(const char* dat);                                   // 0x5d7830
 // new game: loads the level list (DEFAULT.DAT, then dat) and starts the scripts
+// name: Android CGame::Initialise(pDatFile)
 // 0x54b9e0
-bool Func_54b9e0(const char* dat) {
-    Func_5dd000(dat);
-    Func_5cd7d0();
-    LoadLevel_5d3d30("DATA\\DEFAULT.DAT");
-    LoadLevel_5d3d30(dat);
+bool CGame::Initialise(const char* dat) {
+    Init1(dat);
+    startCache();
+    LoadLevel("DATA\\DEFAULT.DAT");
+    LoadLevel(dat);
     EndColAccelCache();
-    Func_5d75c0(dat);
-    Func_7587d0();
+    Init2(dat);
+    InitStencilShadowObjects();
     LoadingScreen("Loading the Game", "Start script", 0);
-    Func_469dd0();
+    StartTestScript();
     ProcessScripts();
-    gCamera.Func_5397c0();
-    Func_5d7830(dat);
+    gCamera.Process();
+    Init3(dat);
     return true;
 }
 
 // ---- game process (placeholders for the subsystems it updates, by address)
 DWORD TimerRead();      // 0x57a890
 unsigned TimerFreq(); // 0x57a840
-void Func_552d70();            // 0x552d70
-void Func_7569a0();            // 0x7569a0
+void UpdatePads();            // 0x552d70
+void SetRecipNearClip();            // 0x7569a0
 void Sprite2dInitPerFrame();   // 0x756aa0
-void Func_737110();            // 0x737110
+void InitFontPerFrame();            // 0x737110
 void Update();                 // 0x40f870
 void Func_4dfe90();            // 0x4dfe90
-extern char g_bd6f3e;          // 0xbd6f3e
+extern char gCutsceneProcessing;          // 0xbd6f3e
 void Func_586900();            // 0x586900
 void Func_6391f0();            // 0x6391f0
-extern int g_d0d108;                            // 0xd0d108
+extern int gNumWindModifiers;                            // 0xd0d108
 void DoCheats();                                // 0x43bf50
 void Func_53b020();                             // 0x53b020
 void UpdateWeather_75df20();                      // 0x75df20
@@ -283,7 +284,7 @@ void UpdateFireGridCell();                             // 0x549960
 void Func_4a0890();                             // 0x4a0890
 void Func_6345c0(char generate);                // 0x6345c0
 void Func_76d670();                             // 0x76d670
-extern char g_bd6f3d;                           // 0xbd6f3d
+extern char gCutsceneRunning;                           // 0xbd6f3d
 void Process_6f5240();                          // 0x6f5240
 void Func_6f52e0();                             // 0x6f52e0
 void Func_72b400();                             // 0x72b400
@@ -292,7 +293,7 @@ void Func_75c8c0();                             // 0x75c8c0
 void Func_57adb0();                             // 0x57adb0
 void UpdateReplay();                             // 0x464da0
 void Func_581770();                             // 0x581770
-char gFlag_c0fd7d; // 0xc0fd7d
+char gSkipProcessThisFrame; // 0xc0fd7d name: Android CTimer::bSkipProcessThisFrame
 void Update_4256d0();                           // 0x4256d0
 void UpdateGarages_450010();                      // 0x450010
 void UpdateEntryExits();                             // 0x443960
@@ -313,10 +314,10 @@ void Func_41cad0();                          // 0x41cad0
 void Func_731140();                          // 0x731140
 void UpdateCoronas();                          // 0x72f7f0
 void UpdatePermanentShadows();                          // 0x74c2a0
-bool Func_5f8f00(CVector* pos);              // 0x5f8f00
+bool UpdatePlantMgr(CVector* pos);              // 0x5f8f00
 void Func_5f3b40();                          // 0x5f3b40
 extern float gTc[16];                          // 0xc0d1a8
-extern float gTc_c0d168[16];                   // 0xc0d168
+extern float gShadowFrontY[16];                   // 0xc0d168
 bool SetNormalisedDir(CVector* v);           // 0x759800
 bool UpdateStencilShadows(CVector* pos);     // 0x75ad60
 void GenerateRandomCars();                   // 0x4366a0
@@ -332,24 +333,24 @@ static unsigned Ms_54b() { return TimerRead() / TimerFreq(); }
 // One game step: input, the front end, then (unless paused) every world system in a fixed order;
 // the streaming update gets 1 when the earlier work took under 4 ms
 // 0x54bc50
-void Func_54bc50() {
-    Func_552d70();
+void ProcessGameStep() {
+    UpdatePads();
     g_bffc28.BeginFrame();
     unsigned t0 = Ms_54b();
     Update();
     unsigned dt = Ms_54b() - t0;
     Func_4dfe90();
-    if (!g_bd6f3e && !gCodePause)
+    if (!gCutsceneProcessing && !gCodePause)
         gMenu.ProcessMenu();
     Func_586900();
     Func_6391f0();
     CVector* cp = CameraPos_54b();
-    CAudioZones::Update(false, cp->x, cp->y, cp->z);
-    g_d0d108 = 0;
+    CAudioZones::Update(false, *cp);
+    gNumWindModifiers = 0;
     if (!gUserPause && !gCodePause) {
-        Func_7569a0();
+        SetRecipNearClip();
         Sprite2dInitPerFrame();
-        Func_737110();
+        InitFontPerFrame();
         DoCheats();
         Func_53b020();
         UpdateWeather_75df20();
@@ -372,7 +373,7 @@ void Func_54bc50() {
         } else
             Func_6345c0(0);
         Func_76d670();
-        if (!g_bd6f3d)
+        if (!gCutsceneRunning)
             Process_6f5240();
         if (gReplayMode != 1)
             Func_6f52e0();
@@ -383,7 +384,7 @@ void Func_54bc50() {
         UpdateReplay();
         Func_581770();
         g_bffc28.EndFrame();
-        if (!gFlag_c0fd7d) {
+        if (!gSkipProcessThisFrame) {
             CPickups::Update();
             Update_4256d0();
             UpdateGarages_450010();
@@ -399,7 +400,7 @@ void Func_54bc50() {
         if (g_c97e88.field_12c & 1)
             g_c97e88.ScanForNearbyEntities();
         if (Func_460aa0())
-            gCamera.Func_5397c0();
+            gCamera.Process();
         else
             gCamera.ProcessFade();
         Func_7609e0();
@@ -413,11 +414,11 @@ void Func_54bc50() {
         Func_731140();
         UpdateCoronas();
         UpdatePermanentShadows();
-        Func_5f8f00(CameraPos_54b());
+        UpdatePlantMgr(CameraPos_54b());
         Func_5f3b40();
         CVector v;
         v.x = (float)(gTc[gTimeCycleIndex] * 2.0);
-        v.y = (float)(2.0 * gTc_c0d168[gTimeCycleIndex]);
+        v.y = (float)(2.0 * gShadowFrontY[gTimeCycleIndex]);
         v.z = -1.5f;
         SetNormalisedDir(&v);
         UpdateStencilShadows(CameraPos_54b());
@@ -429,9 +430,9 @@ void Func_54bc50() {
             RemoveCarsIfThePoolGetsFull();
         }
         gFx.Func_4a4be0((RwCamera_fx*)gCamera.m_pRwCamera, (float)(gTimeStep / 50.0));
-        gBreakMgr_5b5110.Update(gTimeStep);
+        gBreakMan.Update(gTimeStep);
         g_interiorMan.Update();
-        g_c44d20.Func_5ba320();
+        gProcObjMan.Func_5ba320();
         g_waterCreatureMan.Update((float)(gTimeStep / 50.0));
     }
     UpdateWater();

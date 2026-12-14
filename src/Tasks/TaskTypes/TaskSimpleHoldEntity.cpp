@@ -488,22 +488,22 @@ CTask* CTaskComplexGoPickUpEntity::ControlSubTask(CPed* p) {
             }
             CPad* pad;
             if (ped->m_playerData != 0 && (pad = ped->GetPad()) != 0) {
-                short padX = pad->Func_550650();
-                short padY = pad->Func_550700();
+                short padX = pad->GetPedWalkLeftRight();
+                short padY = pad->GetPedWalkUpDown();
                 float padXY[2] = {(float)padX, (float)padY};
                 float fVar11 = ((CVector2D*)padXY)->Magnitude();
                 float fVar3 = 0.0078125;
                 float* pedPos = PosOf_6bed10(ped);
                 CTaskComplexGoToPointAndStandStill* goTo = (CTaskComplexGoToPointAndStandStill*)m_pSubTask;
                 float fVar1 = (float)atan2((double)-(goTo->m_vecTargetPoint.x - pedPos[0]), (double)(goTo->m_vecTargetPoint.y - pedPos[1])); // the heading to the go-to target
-                float angle = GetRadianAngleBetweenPoints_54cae0(0, 0, -(float)padX, (float)padY) - gCamera.field_150;
+                float angle = GetRadianAngleBetweenPoints_54cae0(0, 0, -(float)padX, (float)padY) - gCamera.Orientation;
                 if (angle <= fVar1 + 3.1415927410125732) {
                     if (angle < fVar1 - 3.1415927410125732)
                         angle += 6.2831854820251465;
                 } else {
                     angle -= 6.2831854820251465;
                 }
-                if (pad->Func_5511a0() != 0 || pad->SprintJustDown() != 0 ||
+                if (pad->JumpJustDown() != 0 || pad->SprintJustDown() != 0 ||
                     (0.75f < fVar11 * fVar3 && 0.7853981852531433 < angle - fVar1)) {
                     m_pSubTask->MakeAbortable(p, 1, nullptr);
                     return nullptr;

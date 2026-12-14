@@ -2,7 +2,6 @@
 #include "RwD3D9Raster.h"
 #include "Vector.h"
 #include "Maths.h"
-#include "RdataConsts.h"
 #include <math.h>
 #include <new>
 #include "BreakManager.h"
@@ -12,7 +11,6 @@
 #include "ColModel.h"
 #include "Object.h"
 #include "ObjectInfo.h"
-#include "StaticObjects.h"
 #include "RwGlobals.h"
 #include "Fx.h"
 #include "BaseModelInfo.h"
@@ -191,18 +189,20 @@ void CBreakObject::Func_5b4cc0(float dt) { // thiscall (ecx = the group), ret 4;
     param_1->frames += 1;
 }
 
+// name: Android BreakManager_c::Init (same body; called by CGame::InitialiseCoreDataAfterRW)
 // 0x5b5110
-bool CBreakManager::Func_5b5110() { return true; }
+bool CBreakManager::Init() { return true; }
 
+// name: Android BreakManager_c::Exit (empty; first call of CGame::Shutdown)
 // 0x5b5120
-void CBreakManager::Func_5b5120() {}
+void CBreakManager::Exit() {}
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_9434e4 = 0.0004f; // 0x9434e4
-// 0x89b550 target: ??__Eg_c412f4@@YAXXZ
-float g_c412f4 = g_9434e4 * 10.0; // 0xc412f4
+float gAccelConstBreakManager = 0.0004f; // 0x9434e4
+// 0x89b550 target: ??__EgAccelConstX10BreakManager@@YAXXZ
+float gAccelConstX10BreakManager = gAccelConstBreakManager * 10.0; // 0xc412f4
 float g_94356c = 0.0004f; // 0x94356c
 // 0x89b5a0 target: ??__Eg_c41b08@@YAXXZ
 float g_c41b08 = g_94356c * 10.0; // 0xc41b08
@@ -213,9 +213,9 @@ CBreakObject::CBreakObject() {
     active = 0;
     pieces = 0;
 }
-// 0x89b570 target: ??__EgBreakMgr_5b5110@@YAXXZ
-// 0x89d990 target: ??__FgBreakMgr_5b5110@@YAXXZ
-CBreakManager gBreakMgr_5b5110; // 0xc41308
+// 0x89b570 target: ??__EgBreakMan@@YAXXZ
+// 0x89d990 target: ??__FgBreakMan@@YAXXZ
+CBreakManager gBreakMan; // 0xc41308 name: Android g_breakMan
 
 // the piece is below the group's ground level: hand it to the bounce (0x5b48c0) with the group's normal
 // 0x5b4c80
@@ -756,9 +756,10 @@ void CBreakObject::Func_5b4f20(char drawPass) {
 }
 
 
+// name: Android BreakManager_c::ResetAll (same body; called by CGame::ShutDownForRestart)
 // 0x5b55e0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBreakManager::Func_5b55e0() {
+void CBreakManager::ResetAll() {
     int local_8 = 0;
     CBreakObject* group = &groups[0];
     do {

@@ -172,26 +172,28 @@ void* Func_778a50(void* p, unsigned size) {
 // 0x778d30
 float Func_778d30(float a0, float a1) { return pow(a0, a1); }
 
+// name: Android CPad::GetAltJustDown (left or right Alt just pressed: key codes 0x41b/0x41c, GXT key names FEC_LAL/FEC_RAL)
 // 0x778d50
-bool CPad::Func_778d50() { // `this` unused; a bool expression is built in eax (mov eax,1 / xor eax,eax), callers test al
+bool CPad::GetAltJustDown() { // `this` unused; a bool expression is built in eax (mov eax,1 / xor eax,eax), callers test al
     return (gNewKeyState.extended[39] && !gOldKeyState.extended[39]) || (gNewKeyState.extended[40] && !gOldKeyState.extended[40]);
 }
 
+// name: Android CPad::GetTabJustDown (Tab just pressed: key code 0x413, GXT key name FEC_TAB)
 // 0x778d90
-bool CPad::Func_778d90() { // `this` unused
+bool CPad::GetTabJustDown() { // `this` unused
     return gNewKeyState.extended[31] && !gOldKeyState.extended[31];
 }
 
 int gLiveBlockCount; // 0xd189a0 live block count
 int gLiveBlockBytes; // 0xd189a4 live block bytes (incl. 0x10 header)
-extern char g_bd6f3e;                     // 0xbd6f3e
+extern char gCutsceneProcessing;                     // 0xbd6f3e
 void MakeSpaceFor(unsigned bytes); // 0x40f2e0
 void Func_4dfc70();                       // 0x4dfc70
 
 // 0x7788f0
 void Func_7788f0(unsigned limit, int param) {
     int before = gMemoryUsed;
-    MakeSpaceFor((g_914074 - gMemoryUsed) + 0x3e800);
+    MakeSpaceFor((gMemoryAvailable - gMemoryUsed) + 0x3e800);
     if (param > 10) {
         Func_54c2f0(1, 0);
     } else if (param > 6) {
@@ -199,7 +201,7 @@ void Func_7788f0(unsigned limit, int param) {
     }
     if (before == gMemoryUsed && param > 12 && gPool_d189a8.m_FreeListEnd.m_Prev->m_nSize < limit) {
         Func_54c2f0(1, 1);
-        if (g_bd6f3e) {
+        if (gCutsceneProcessing) {
             Func_4dfc70();
         }
     }

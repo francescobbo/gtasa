@@ -1159,7 +1159,7 @@ void CBaseModelInfo::Func_4ce290(int a0) {
 
 // 0x4ce2b0
 int CBaseModelInfo::IsWithinDrawDistance(float a0) {
-    if (a0 < m_fDrawDistance * gCamera.field_f0) {
+    if (a0 < m_fDrawDistance * gCamera.LODDistMultiplier) {
         return 1;
     }
     return 0;

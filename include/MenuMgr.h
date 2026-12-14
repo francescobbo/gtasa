@@ -22,7 +22,7 @@ public:
     // the rest of the object (layout from 0x590720 only), written for menu/MenuMgr.cpp
     CMenuMgr();                                                                              // 0x588010
     ~CMenuMgr();                                                                             // 0x58d0c0
-    void Func_590410();                                                                           // 0x590410
+    void ShowNoCDMessage();                                                                           // 0x590410
     void Func_586e80(int a); // 0x586e80
     void Func_587770(char page);
     void Func_587960(char b);                                        // radar map tiles for the map page
@@ -42,7 +42,7 @@ public:
     __declspec(noinline) void SaveSettings();                         // 0x590490: save settings
     void Func_587690(char lr);                                       // 0x587690
     void Func_58a600(int page, const char* title, const char* text); // 0x58a600: message page
-    void Func_5882f0();                                              // 0x5882f0
+    void UnloadTextures();                                              // 0x5882f0
     void Func_588190();                                              // 0x588190: menu opening state
     void Func_590350();                                              // 0x590350
     void LoadFrontendTextures();                                              // 0x586ad0: load the front-end textures
@@ -116,15 +116,15 @@ public:
     char m_nRadioStation;  // +0x52 (gta-reversed, by use)
     char pad_53; // +0x53
     int m_nCurrentScreenItem; // +0x54 (gta-reversed m_nCurrentScreenItem, by use: the option index into gMenuPages_940a32)
-    unsigned char field_58; // +0x58
+    unsigned char ExitToOS; // +0x58 name: Android CMenuManager::ExitToOS (after CurrentOption there; unused on Android; here set by ShowNoCDMessage 0x590410 to quit, WinMain exits on it)
     unsigned char m_bDrawingMap; // +0x59 (set at the start of the map page's draw 0x588dc0, cleared at its end) (gta-reversed, by use)
     unsigned char field_5a; // +0x5a (cleared as a short together with +0x5b)
     unsigned char m_bAllStreamingStuffLoaded; // +0x5b (gta-reversed, by use)
-    unsigned char field_5c; // +0x5c (flag; read by ProcessMenu)
+    unsigned char InOptionsMenu; // +0x5c (flag; read by ProcessMenu) the menu is up; name: Android CMenuManager::InOptionsMenu (same test with the map screen in the title draw)
     unsigned char m_bStartGameLoading; // +0x5d (0xc33995; cleared together with +0x5e as one word) (gta-reversed, by use)
     unsigned char field_5e; // +0x5e
     unsigned char field_5f; // +0x5f (cleared as a short together with +0x60)
-    unsigned char field_60; // +0x60
+    unsigned char WantsToLoad; // +0x60 a save is to be loaded; name: Android CMobileMenu::WantsToLoad (same use in CGame::InitialiseWhenRestarting)
     char pad_61[3]; // +0x61
     float m_fMapZoom; // +0x64 (gta-reversed m_fMapZoom, by use: 300 at the map reset, zoom in 0x588dc0)
     float m_vMapOriginX; // +0x68 (gta-reversed m_vMapOrigin.x, by use: centre of the map)
@@ -133,42 +133,42 @@ public:
     float m_vMousePosY; // +0x74 (gta-reversed m_vMousePos.y)
     unsigned char field_78; // +0x78 (full map page: 0x588dc0 tests it)
     char pad_79[3]; // +0x79
-    int field_7c; // +0x7c
-    int field_80; // +0x80
-    char field_84; // +0x84
-    char field_85; // +0x85 (Func_587940 compares it with field_84 and copies field_84 into it; the case 0x24 store writes 0x9d)
+    int OS_Language; // +0x7c name: Android CMenuManager::OS_Language (InitialiseLanguage)
+    int m_PrefsKeyboardLanguage; // +0x80 name: Android CMenuManager::m_PrefsKeyboardLanguage (InitialiseLanguage, the AZERTY/QWERTZ tests)
+    char m_PrefsLanguage; // +0x84 name: Android CMenuManager::m_PrefsLanguage (InitialiseLanguage)
+    char m_previousLanguage; // +0x85 (Func_587940 compares it with m_PrefsLanguage and copies m_PrefsLanguage into it; the case 0x24 store writes 0x9d); name: Android CMenuManager::m_previousLanguage
     char pad_86[0x2]; // +0x86
-    int field_88; // +0x88 (Func_586e80 tests it against 1 and 2; the ctor zeroes it)
-    char field_8c; // +0x8c
+    int m_SystemLanguage; // +0x88 (Func_586e80 tests it against 1 and 2; the ctor zeroes it); name: Android CMenuManager::m_SystemLanguage (InitialiseChangedLanguageSettings)
+    char LoadedLanguage; // +0x8c name: Android CMenuManager::LoadedLanguage (set by the settings load; by position)
     char pad_8d[0x3]; // +0x8d
     int m_controlsSelectedRow;     // +0x90 selected row of the controls screen (0x592790 draws 25 / 16 / 22 rows; 0x590b70, 0x592ff0, 0x5933b0 store it); no name proved
     char pad_94[4];    // +0x94
     char* m_pJpegSource; // +0x98 the JPEG compress plugin's memory source (Plugins/JPegCompressPlugin/JPegFrontEnd.cpp; name by behaviour)
     char pad_9c[0xc];  // +0x9c
-    int field_a8;     // +0xa8
-    char field_ac;    // +0xac
+    int m_PrefsLastUserTrackID; // +0xa8 name: Android CMenuManager::m_PrefsLastUserTrackID (by position, before m_PrefsPlayMode; saved, zeroed)
+    char m_PrefsPlayMode; // +0xac name: Android CMenuManager::m_PrefsPlayMode (FEA_PR1..3)
     unsigned char m_onOffOptions[6]; // +0xad six on/off options (the display page items 0x2f..0x34, toggled by case 0x2f..0x34; saved one byte each)
     unsigned char m_RedefiningControls; // +0xb3 eControlMode in gta-reversed (name by use: 0 foot, 1 vehicle; the controls page)
     unsigned char m_DisplayTheMouse;    // +0xb4 bool in gta-reversed (name by use: set when the mouse moves, cleared by a key)
     char pad_b5[0x3];                   // +0xb5
     int m_nMousePosX;                   // +0xb8 gta-reversed m_nMousePosX (the menu's mouse x, clamped; read by 0x590320)
     int m_nMousePosY;                   // +0xbc gta-reversed m_nMousePosY (the menu's mouse y, clamped)
-    unsigned char field_c0;    // +0xc0 (0/1: the mipmapping toggle, the 0x2b option of the display page)
-    unsigned char field_c1;    // +0xc1 (0/1: a toggle, read and flipped by the controls/display pages)
+    unsigned char m_PrefsMipMap; // +0xc0 (0/1: the mipmapping toggle, the 0x2b option of the display page); name: Android CMenuManager::m_PrefsMipMap
+    unsigned char m_PrefsAutoMediaScan; // +0xc1 (0/1: a toggle, read and flipped by the controls/display pages); name: Android CMenuManager::m_PrefsAutoMediaScan (the user tracks scan in AEAudioHardware)
     char pad_c2[0x2];
-    int field_c4;  // +0xc4
-    int field_c8;  // +0xc8
-    unsigned char field_cc; // +0xcc (0/1 toggle; the pad and display pages read it unsigned)
+    int m_PrefsAntiAliasing; // +0xc4 name: Android CMenuManager::m_PrefsAntiAliasing (RwD3D9ChangeMultiSamplingLevels)
+    int m_PrefsAntiAliasingDisp; // +0xc8 name: Android CMenuManager::m_PrefsAntiAliasingDisp (FED_AAS logic)
+    unsigned char m_ControlMethod; // +0xcc (0/1 toggle; the pad and display pages read it unsigned); name: Android CMenuManager::m_ControlMethod (1 = joypad)
     char pad_cd[0x3];
-    int field_d0; // +0xd0
-    int field_d4; // +0xd4
-    int field_d8; // +0xd8
+    int m_PrefsResolution; // +0xd0 name: Android CMenuManager::m_PrefsResolution (FED_RES logic)
+    int m_PrefsResolutionDisp; // +0xd4 name: Android CMenuManager::m_PrefsResolutionDisp (FED_RES logic)
+    int m_PrefsSubSystem; // +0xd8 name: Android CMenuManager::m_PrefsSubSystem (by position; saved, zeroed)
     int m_mouseXUnclamped; // +0xdc int, mouse X before the clamp; copied to +0xb8 (menu/MenuMgr.cpp)
     int m_mouseYUnclamped; // +0xe0 int, mouse Y before the clamp; copied to +0xbc (menu/MenuMgr.cpp)
-    unsigned char field_e4; // +0xe4 (an on/off byte: read unsigned by OnOff_58d120 and the toggle)
-    unsigned char field_e5; // +0xe5 (flag: 1 in the ctor 0x588010; picks the key-name set and the start page, by use)
+    unsigned char m_PrefsSavePhotosToGallery; // +0xe4 (an on/off byte: read unsigned by OnOff_58d120 and the toggle); name: Android CMenuManager::m_PrefsSavePhotosToGallery (CPostEffects photo save)
+    unsigned char m_MainMenu; // +0xe5 (flag: 1 in the ctor 0x588010; picks the key-name set and the start page); name: Android CMenuManager::m_MainMenu
     unsigned char m_nPlayerNumber; // +0xe6 gta-reversed name (by use: the index of every CPad::GetPad call here)
-    char field_e7; // +0xe7
+    char bFrontEnd_ReloadObrTxtGxt; // +0xe7 name: Android CMenuManager::bFrontEnd_ReloadObrTxtGxt (InitialiseChangedLanguageSettings, ChangeLanguage)
     int field_e8;                  // +0xe8 int, set to 0 by the menu code (menu/MenuMgr.cpp)
     int* m_pKeyPressedCode;                 // +0xec a pointer to an int (set to this+0x38 = m_KeyPressedCode, or 0; read with *field_ec)
     unsigned char field_f0;        // +0xf0 flag byte, set to 1 and to 0 in menu/MenuMgr.cpp, tested as a bool

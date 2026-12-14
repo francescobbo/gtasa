@@ -204,7 +204,7 @@ int CBike::ProcessEntityCollision(CEntity* other, CColPoint* pointsValue) {
     float previous[4];
     memcpy(previous, ratios, sizeof previous);
     if (m_physicalFlags & 0x9000 || otherType == 3)
-        data->field_6 = 0;
+        data->m_nNoOfLines = 0;
     if (!other->m_matrix) {
         other->AllocateMatrix();
         other->m_placement.UpdateMatrix(other->m_matrix);
@@ -217,7 +217,7 @@ int CBike::ProcessEntityCollision(CEntity* other, CColPoint* pointsValue) {
     if (rider && m_nTestPedCollision) {
         CColModel* riderCol = rider->GetColModel();
         gBikeRiderCollisionInit_ca8890 |= 1;
-        if (!riderCol->m_pColData->field_6) {
+        if (!riderCol->m_pColData->m_nNoOfLines) {
             CMatrix riderMatrix(*m_matrix);
             CVehicleModelInfo* model = (CVehicleModelInfo*)gModelInfos[m_modelIndex];
             CVector* dummy = model->m_pVehicleStruct->m_avDummyPos;
@@ -247,8 +247,8 @@ int CBike::ProcessEntityCollision(CEntity* other, CColPoint* pointsValue) {
     }
 
     int wheelHits = 0;
-    if (!data->field_6)
-        data->field_6 = 4;
+    if (!data->m_nNoOfLines)
+        data->m_nNoOfLines = 4;
     else {
         for (int wheel = 0; wheel < 4; ++wheel) {
             if (!(ratios[wheel] < 1.0f && ratios[wheel] < previous[wheel]))
@@ -359,7 +359,7 @@ CBike::CBike(int model, unsigned char createdBy) : CVehicle(createdBy) {
     CColLine*& lines = colData->m_pLines;
     const float uninitialisedLine = 99999.99f;
     if (!lines) {
-        colData->field_6 = 4;
+        colData->m_nNoOfLines = 4;
         lines = (CColLine*)RwMalloc(4 * sizeof(CColLine), 0);
         lines[1].start.z = uninitialisedLine;
     }
@@ -446,7 +446,7 @@ bool CBike::ProcessAI(int* flags) {
                     this->DoDriveByShootings();
                 DoSoftGroundResistance(flags);
             }
-            if (CPad::GetPad(0)->GetCarGunFired())
+            if (CPad::GetPad(0)->CarGunJustDown())
                 ActivateBomb();
             break;
         case 1:
@@ -563,8 +563,8 @@ void CBike::ProcessControlInputs(int a0) {
         bool mouse = true;
         if (gMouseCur.x == 0.0f && (CPad::GetPad(padIndex), gMouseCur.y == 0.0f)) {
             if (!(0.0f < fabsf(steer)) || d6c_cb92d4 != 2 ||
-                CPad::GetPad(padIndex)->GetSteeringLeftRight() || CPad::GetPad(padIndex)->Func_550590()) {
-                if (!CPad::GetPad(padIndex)->GetSteeringLeftRight() && !CPad::GetPad(padIndex)->Func_550590() &&
+                CPad::GetPad(padIndex)->GetSteeringLeftRight() || CPad::GetPad(padIndex)->GetSteeringUpDown()) {
+                if (!CPad::GetPad(padIndex)->GetSteeringLeftRight() && !CPad::GetPad(padIndex)->GetSteeringUpDown() &&
                     d6c_cb92d4 == 2)
                     goto clamp;
                 mouse = false;
@@ -572,15 +572,15 @@ void CBike::ProcessControlInputs(int a0) {
         }
         if (mouse) {
             d6c_cb92d4 = 2;
-            if (!CPad::GetPad(padIndex)->field_2c) {
+            if (!CPad::GetPad(padIndex)->NewState.m_bVehicleMouseLook) {
                 CPad::GetPad(padIndex);
                 steer = (float)(steer - gMouseCur.x * 0.0035000001080334187);
                 CPad::GetPad(padIndex);
                 lean = (float)(lean - gMouseCur.y * 0.0035000001080334187);
             }
-            if (fabsf(steer) < 0.35f || CPad::GetPad(padIndex)->field_2c)
+            if (fabsf(steer) < 0.35f || CPad::GetPad(padIndex)->NewState.m_bVehicleMouseLook)
                 steer *= (float)pow((double)0.98f, (double)gTimeStep);
-            if (fabsf(lean) < 0.35f || CPad::GetPad(padIndex)->field_2c)
+            if (fabsf(lean) < 0.35f || CPad::GetPad(padIndex)->NewState.m_bVehicleMouseLook)
                 lean *= (float)pow((double)0.98f, (double)gTimeStep);
             goto clamp;
         }
@@ -590,7 +590,7 @@ void CBike::ProcessControlInputs(int a0) {
         float step = gTimeStep;
         steer = (float)((-CPad::GetPad(padIndex)->GetSteeringLeftRight() / 128.0 - steer) * 0.2f * step + steer);
         step = gTimeStep;
-        lean = (float)((-CPad::GetPad(padIndex)->Func_550590() / 128.0 - lean) * 0.2f * step + lean);
+        lean = (float)((-CPad::GetPad(padIndex)->GetSteeringUpDown() / 128.0 - lean) * 0.2f * step + lean);
     }
 clamp:
     if (steer <= -1.0f)
@@ -638,7 +638,7 @@ clamp:
         else
             this->m_steerAngle = (this->m_steerAngle - 0.03f);
     }
-    if (CPad::GetPad(0)->field_10e && gGameLogicState != 2) {
+    if (CPad::GetPad(0)->DisablePlayerControls && gGameLogicState != 2) {
         input |= 0x20;
         brake = 1.0f;
         gas = 0.0f;

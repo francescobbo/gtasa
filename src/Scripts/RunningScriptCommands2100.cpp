@@ -56,6 +56,7 @@
 #include "World.h"
 #include "events/EventGlobalGroup.h"
 #include "TheZones.h"
+#include "GameLogic.h"
 extern int gOpenSequence; // 0x946bb8 (the sequence being built, -1 none)
 // Script commands 2100-2199 (CRunningScript::ProcessCommands2100To2199 at 0x4762c0). Boundary: the dispatcher is one
 // function; the object boundary is unproven (neighbours by address: StreamedScripts.cpp, RunningScriptCommands2000.cpp).
@@ -75,7 +76,7 @@ static CCutsceneObject* ObjAtHandle_836(int h) {
     return gObjectPool->GetAtRef(h);
 }
 extern CStreamedScripts gStreamedScripts;                           // 0xabf4d0
-extern int g_c3099c;                                                // 0xc3099c
+extern int gZonesCurrLevel;                                                // 0xc3099c
 int GetNavZoneIndexByName(const char* name, int type);              // 0x586840 zone index by name
 unsigned HashKeyUpper(const char* s);                               // 0x54d090
 void Func_4a15a0(int id);                                           // 0x4a15a0
@@ -97,8 +98,8 @@ void StartPlaybackRecordedCar(CVehicle* veh, int path, int a, int b);           
 int FindNearestEntryExit(const float* pos, float r, int area);                                                 // 0x441ff0
 CEntryExit* Func_4419a0(int a0);                                                                               // 0x4419a0
 void FindObjectsInRange_57dc80(CVector*, float, bool, short*, short, CEntity**, bool, bool, bool, bool, bool); // 0x57dc80
-extern float g_abbe1c;                                                                                         // 0xabbe1c
-extern float g_abbe18;                                                                                         // 0xabbe18
+extern float gCameraHeadingWhenPlayerIsAttached;                                                                                         // 0xabbe1c
+extern float gCameraHeadingStepWhenPlayerIsAttached;                                                                                         // 0xabbe18
 void CreateBirds_72a1f0(CVector p, CVector target, int n, int type, bool checkLine);                           // 0x72a1f0
 void Func_449450(unsigned char param_1);                                                                       // 0x449450
 int Func_446930();                                                                                             // 0x446930
@@ -262,7 +263,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
                 int v = -1;
                 if (gScriptParams[1].iParam != -1)
                     v = GetActualScriptThingIndex(gScriptParams[1].iParam, 4);
-                gPedGroups[g].intel.field_29c = v;
+                gPedGroups[g].intel.m_iSequenceTaskID = v;
             }
             return 0;
         }
@@ -475,8 +476,8 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             return 0;
         case 0x858: // 0xabbe1c, 0xabbe18 = param 1, param 2 in radians
             CollectParameters(3);
-            g_abbe1c = (float)(gScriptParams[1].fParam * PI / 180.0);
-            g_abbe18 = (float)(PI * gScriptParams[2].fParam / 180.0);
+            gCameraHeadingWhenPlayerIsAttached = (float)(gScriptParams[1].fParam * PI / 180.0);
+            gCameraHeadingStepWhenPlayerIsAttached = (float)(PI * gScriptParams[2].fParam / 180.0);
             return 0;
         case 0x85a: { // condition: 0x431b00(param 0, x, y, z)
             CollectParameters(4);
@@ -505,7 +506,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             return 0;
         case 0x861: // condition: 0xabbe18 == 0
             CollectParameters(1);
-            UpdateCompareFlag(g_abbe18 == 0.0f);
+            UpdateCompareFlag(gCameraHeadingStepWhenPlayerIsAttached == 0.0f);
             return 0;
         case 0x864: { // the nearest entry/exit within radius of (x, y): its flag 0x100 (+0x30) and its pair's = param 3
             CollectParameters(4);
@@ -658,9 +659,9 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
         case 0x881: // pad (param 0) +0x11b = param 1 ? 0 : 1
             CollectParameters(2);
             if (gScriptParams[1].iParam)
-                CPad::GetPad(gScriptParams[0].iParam)->m_bDisablePlayerFireWeapon = false;
+                CPad::GetPad(gScriptParams[0].iParam)->bDisablePlayerFireWeapon = false;
             else
-                CPad::GetPad(gScriptParams[0].iParam)->m_bDisablePlayerFireWeapon = true;
+                CPad::GetPad(gScriptParams[0].iParam)->bDisablePlayerFireWeapon = true;
             return 0;
         case 0x850: { // ped (param 0) task: follow the footsteps of ped (param 1)
             CollectParameters(2);
@@ -713,7 +714,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
                 return 0;
             p->m_pEnex = (void*)(intptr_t)0;
             if (p->IsPlayer()) {
-                g_9e22a0 = 0;
+                gEntryExitStackPosn = 0;
                 Func_578940(0);
             }
             return 0;
@@ -750,7 +751,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
         }
         case 0x842: // (1 ignored) -> the current level
             CollectParameters(1);
-            gScriptParams[0].iParam = g_c3099c;
+            gScriptParams[0].iParam = gZonesCurrLevel;
             StoreParameters(1);
             return 0;
         case 0x845: // condition: local text label (kind 1) == "" (strcmp), asm 0x476869
@@ -769,7 +770,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             short i = (short)GetNavZoneIndexByName(name, 2);
             if (i < 0)
                 return 0;
-            unsigned char* z = &gZoneInfos[(unsigned short)gNavigZones_c309a0[i].m_ZoneInfoIndex].PopRaces;
+            unsigned char* z = &gZoneInfos[(unsigned short)gNavigationZoneArray[i].m_ZoneInfoIndex].PopRaces;
             *z ^= (*z ^ (char)gScriptParams[0].iParam) & 0xf;
             return 0;
         }
@@ -810,9 +811,8 @@ extern unsigned short gScriptTextIndex;                         // 0xabc4d8 (cur
 extern float gHydraulics_6ce[4][10];                            // 0xcb9230 (Entity/Vehicle/AutomobileHydraulics.cpp; +0x18..+0x24: the four values of script 0x7f5)
 class CEntity;
 extern int gChainControl;                                                                // 0xc09ad8
-extern char g_94bd45;                                                                    // 0x94bd45
-extern char g_abbe20;                                                                    // 0xabbe20
-int CGameLogic_IsCoopGameGoingOn();                                                      // 0x444000
+extern char gWaterFogScript;                                                                    // 0x94bd45
+extern char gDisplayHud;                                                                    // 0xabbe20
 CVector* Multiply3x3_MV(CVector* out, void* m, CVector* v);                              // 0x5b3260 rotation only
 float FindGroundZFor2DCoord(float x, float y);                                           // 0x5829f0
 void MarkPlaybackArea(CVector pos, float radius, CPhysical* vehicle, bool onlyVehicles); // 0x706960 (Train.cpp)

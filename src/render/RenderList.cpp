@@ -58,6 +58,7 @@
 #include "World.h"
 #include "rw_api.h"
 #include "Weather.h"
+#include "GameLogic.h"
 extern char gCheatActive[0x5c]; // 0x9e0c58
 extern unsigned short gModel_93ff50;
 extern unsigned short gModel_93ff54;
@@ -65,17 +66,17 @@ extern unsigned short gModel_93ff58;
 extern unsigned short gModel_93ff60;
 
 // references, stats (messages, reactions, values), surface infos; likely several objects.
-extern int g_c0bef0 [100];
-extern float g_c0c5a8 [0x52];
-extern int gIntStats_c0c228[0xdf]; // 0xc0c228 the int stats, stat 0x78 and up
+extern int gTimesMissionAttempted [100];
+extern float gStatTypesFloat [0x52];
+extern int gStatTypesInt[0xdf]; // 0xc0c228 the int stats, stat 0x78 and up
 extern unsigned short gClockSeconds; // 0xbfd4c4
 extern unsigned char gClockMinutes;  // 0xbfd4c6
 extern unsigned char gClockHours;    // 0xbfd4c7
 void Func_762b10();                  // 0x762b10
 void Func_762be0();                  // 0x762be0
 void Func_768040();                  // 0x768040
-extern float g_c0d054;               // 0xc0d054
-extern int g_c0f694;                 // 0xc0f694
+extern float gExtraColourInter;               // 0xc0d054
+extern int gExtraColourOn;                 // 0xc0f694
 extern int gChainControl;
 extern CChain gChains[8]; // 0xc09ae0 (defined below)
 FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
@@ -101,8 +102,8 @@ void Func_7405f0();             // 0x7405f0
 bool PickupSpecialCoronaZone(); // 0x742760
 void Func_742710();             // 0x742710
 void Func_742740();             // 0x742740
-extern char g_cdb1e6;           // 0xcdb1e6
-extern char g_cdb1e7;           // 0xcdb1e7
+extern char gNightVision;           // 0xcdb1e6
+extern char gInfraredVision;           // 0xcdb1e7
 bool GetIsTimeInRange(unsigned char on, unsigned char off); // 0x53aff0
 extern CEntity* gEntity;
 bool AddToRenderList(CEntity* e, float a); // 0x768c10
@@ -136,12 +137,12 @@ extern CVector gStreamPos;                   // 0xc09aac
 int gStreamFlags_c07784; // 0xc07784
 void Func_569780(CEntity* e, float d);              // 0x569780
 extern int gMirrorsOn;                              // 0xce9500
-extern unsigned char g_bfc060; // 0xbfc060
+extern unsigned char gbFirstPersonRunThisFrame; // 0xbfc060
 extern char gReplayMode; // 0xabaa48
 extern CEntity* gListD[160];                           // 0xc077c0 (up to 0x95)
 extern int gNumLodList;                      // 0xc07798
 extern char gIplLoadingDisabled; // 0x95c796
-extern char g_c07783; // 0xc07783
+extern char gLoadingPriority; // 0xc07783
 extern int gNumRequests;                            // 0x95c89c
 char g_c09aa0; // 0xc09aa0
 char g_c07780; // 0xc07780
@@ -212,7 +213,7 @@ extern float gTimeStep;                                                         
 extern int gChainControl;                                                                                       // 0xc09ad8 which of the types 4-7 the player controls (1-4)
 extern char gChainUp;
 extern char gChainDown;
-extern char g_abb9fb;                                                                                           // 0xabb9fb
+extern char gEnableCraneRelease;                                                                                           // 0xabb9fb
 extern float gChainK0_9401f4;
 extern float gChainK1_9401f8;
 extern unsigned short gModel_93ffbc;
@@ -233,9 +234,9 @@ static inline void Grab_56d(CChain* c, CEntity* e) {
 }
 static inline void Shorten_56d(CChain* c, float rise) {
     if (rise > 0) {
-        float v = c->field_31c - rise / c->field_308 - c->segLength / c->field_308;
-        c->field_31c = v;
-        c->field_31c = v > 0.01f ? v : 0.01f;
+        float v = c->m_fWinchHeight - rise / c->m_RopeLength - c->segLength / c->m_RopeLength;
+        c->m_fWinchHeight = v;
+        c->m_fWinchHeight = v > 0.01f ? v : 0.01f;
     }
 }
 extern int gRadioStats [14];
@@ -244,12 +245,12 @@ extern float g_94083c;
 extern float g_940838;
 char Func_594c10();                                                                           // 0x594c10
 extern CText gText;                                                                           // 0x949960
-extern char g_940296;
-extern char g_bd6f3e;                                                                         // 0xbd6f3e
-extern char g_c3647b;                                                                         // 0xc3647b
+extern char gShowUpdateStats;
+extern char gCutsceneProcessing;                                                                         // 0xbd6f3e
+extern char gNumMenusInUse;                                                                         // 0xc3647b
 extern unsigned gNumStatMessages_c0c6f8;
-extern char gStatMessageShown_c0c6fc;
-extern CStatDisplayEntry gStatMessages_c0b428 [0x80];
+extern char gStatMessageShown;
+extern CStatDisplayEntry gStatMessages [0x80];
 __declspec(noinline) void CheckStatMessages_56fed0();
 enum StatReaction {
     STATREACT_RunStatAmount = 3,
@@ -273,7 +274,7 @@ enum StatReaction {
     STATREACT_ExerciseInterval = 42,
     STATREACT_LungStatInterval = 45,
 };
-extern float gStatReactions_c0c138[0x3c]; // 0xc0c138 one per stat line of AR_STATS.DAT (runs to gIntStats_c0c228)
+extern float gStatReactions_c0c138[0x3c]; // 0xc0c138 one per stat line of AR_STATS.DAT (runs to gStatTypesInt)
 extern float g_9407cc;
 extern float g_9407d0;
 extern float g_9407d4;
@@ -304,12 +305,12 @@ extern float g_940834;
 void CheckStatMessages_56fed0(); // 0x56fed0
 void IncrementStat_572cd0(unsigned short stat, float v); // 0x572cd0
 void Func_594e20(char plus, short a, float b, float time);           // 0x594e20
-extern int gIntStats_c0c228 [0xdf];
+extern int gStatTypesInt [0xdf];
 extern float g_9e263c;                   // 0x9e263c
 extern unsigned char gPlayerIndex;            // 0xc100bc
 int Func_4a3220();                            // 0x4a3220
 unsigned char UpdateIfChangeExceeds40(float* p, float v); // 0x56fd00
-extern int gIntStats_c0c228[0xdf];                         // 0xc0c228
+extern int gStatTypesInt[0xdf];                         // 0xc0c228
 extern int gStatsB[32];                             // 0xc0c0b8 (to 0xc0c138)
 extern char gStatsC[8];                             // 0xc0bc28 (a mission pack name, or empty)
 extern unsigned gStatTimers[11]; // 0xc0c700 stat timers in ms (to 0xc0c72c)
@@ -508,57 +509,57 @@ static const char* const sSurfaceNames_574070[179] = {
     "HAY_BALE",
     "GORE",
     "RAILTRACK"};
-extern unsigned char gTimeCyc_c0f5d8[8][23]; // 0xc0f5d8
-extern unsigned char gTimeCyc_c0f520[8][23]; // 0xc0f520
-extern unsigned char gTimeCyc_c0f468[8][23]; // 0xc0f468
-extern unsigned char gTimeCyc_c0f3b0[8][23]; // 0xc0f3b0
-extern unsigned char gTimeCyc_c0f2f8[8][23]; // 0xc0f2f8
-extern unsigned char gTimeCyc_c0f240[8][23]; // 0xc0f240
+extern unsigned char gTimeCycAmbientRed[8][23]; // 0xc0f5d8
+extern unsigned char gTimeCycAmbientGreen[8][23]; // 0xc0f520
+extern unsigned char gTimeCycAmbientBlue[8][23]; // 0xc0f468
+extern unsigned char gTimeCycAmbientRedObj[8][23]; // 0xc0f3b0
+extern unsigned char gTimeCycAmbientGreenObj[8][23]; // 0xc0f2f8
+extern unsigned char gTimeCycAmbientBlueObj[8][23]; // 0xc0f240
 extern unsigned char gTimeCyc[8][23];        // 0xc0f188
-extern unsigned char gTimeCyc_c0f0d0[8][23]; // 0xc0f0d0
-extern unsigned char gTimeCyc_c0f018[8][23]; // 0xc0f018
-extern unsigned char gTimeCyc_c0ef60[8][23]; // 0xc0ef60
-extern unsigned char gTimeCyc_c0eea8[8][23]; // 0xc0eea8
-extern unsigned char gTimeCyc_c0edf0[8][23]; // 0xc0edf0
-extern unsigned char gTimeCyc_c0ed38[8][23]; // 0xc0ed38
-extern unsigned char gTimeCyc_c0ec80[8][23]; // 0xc0ec80
-extern unsigned char gTimeCyc_c0ebc8[8][23]; // 0xc0ebc8
-extern unsigned char gTimeCyc_c0eb10[8][23]; // 0xc0eb10
-extern unsigned char gTimeCyc_c0ea58[8][23]; // 0xc0ea58
-extern unsigned char gTimeCyc_c0e9a0[8][23]; // 0xc0e9a0
-extern signed char gTimeCyc_c0e8e8[8][23];   // 0xc0e8e8
-extern signed char gTimeCyc_c0e830[8][23];   // 0xc0e830
-extern signed char gTimeCyc_c0e778[8][23];   // 0xc0e778
-extern unsigned char gTimeCyc_c0e6c0[8][23]; // 0xc0e6c0
-extern unsigned char gTimeCyc_c0e608[8][23]; // 0xc0e608
-extern unsigned char gTimeCyc_c0e550[8][23]; // 0xc0e550
-extern short gTimeCyc_c0e3e0[8][23];         // 0xc0e3e0
-extern short gTimeCyc_c0e270[8][23];         // 0xc0e270
-extern unsigned char gTimeCyc_c0e1b8[8][23]; // 0xc0e1b8
-extern unsigned char gTimeCyc_c0e100[8][23]; // 0xc0e100
-extern unsigned char gTimeCyc_c0e048[8][23]; // 0xc0e048
-extern unsigned char gTimeCyc_c0df90[8][23]; // 0xc0df90
-extern unsigned char gTimeCyc_c0ded8[8][23]; // 0xc0ded8
-extern unsigned char gTimeCyc_c0de20[8][23]; // 0xc0de20
-extern unsigned char gTimeCyc_c0dd68[8][23]; // 0xc0dd68
-extern unsigned char gTimeCyc_c0dcb0[8][23]; // 0xc0dcb0
-extern unsigned char gTimeCyc_c0dbf8[8][23]; // 0xc0dbf8
-extern unsigned char gTimeCyc_c0db40[8][23]; // 0xc0db40
-extern unsigned char gTimeCyc_c0da88[8][23]; // 0xc0da88
-extern unsigned char gTimeCyc_c0d9d0[8][23]; // 0xc0d9d0
-extern unsigned char gTimeCyc_c0d918[8][23]; // 0xc0d918
-extern unsigned char gTimeCyc_c0d860[8][23]; // 0xc0d860
-extern unsigned char gTimeCyc_c0d7a8[8][23]; // 0xc0d7a8
-extern unsigned char gTimeCyc_c0d6f0[8][23]; // 0xc0d6f0
-extern unsigned char gTimeCyc_c0d638[8][23]; // 0xc0d638
-extern unsigned char gTimeCyc_c0d580[8][23]; // 0xc0d580
-extern unsigned char gTimeCyc_c0d4c8[8][23]; // 0xc0d4c8
-extern unsigned char gTimeCyc_c0d410[8][23]; // 0xc0d410
-extern unsigned char gTimeCyc_c0d358[8][23]; // 0xc0d358
-extern unsigned char gTimeCyc_c0d2a0[8][23]; // 0xc0d2a0
-extern unsigned char gTimeCyc_c0d1e8[8][23]; // 0xc0d1e8
-extern int g_c0d05c; // 0xc0d05c
-extern int g_c0d058; // 0xc0d058
+extern unsigned char gTimeCycSkyTopGreen[8][23]; // 0xc0f0d0
+extern unsigned char gSkyTopBlue[8][23]; // 0xc0f018
+extern unsigned char gTimeCycSkyBottomRed[8][23]; // 0xc0ef60
+extern unsigned char gTimeCycSkyBottomGreen[8][23]; // 0xc0eea8
+extern unsigned char gTimeCycSkyBottomBlue[8][23]; // 0xc0edf0
+extern unsigned char gTimeCycSunCoreRed[8][23]; // 0xc0ed38
+extern unsigned char gTimeCycSunCoreGreen[8][23]; // 0xc0ec80
+extern unsigned char gTimeCycSunCoreBlue[8][23]; // 0xc0ebc8
+extern unsigned char gTimeCycSunCoronaRed[8][23]; // 0xc0eb10
+extern unsigned char gTimeCycSunCoronaGreen[8][23]; // 0xc0ea58
+extern unsigned char gTimeCycSunCoronaBlue[8][23]; // 0xc0e9a0
+extern signed char gTimeCycSunSize[8][23];   // 0xc0e8e8
+extern signed char gTimeCycSpriteSize[8][23];   // 0xc0e830
+extern signed char gTimeCycSpriteBrightness[8][23];   // 0xc0e778
+extern unsigned char gTimeCycShadowStrength[8][23]; // 0xc0e6c0
+extern unsigned char gTimeCycLightShadowStrength[8][23]; // 0xc0e608
+extern unsigned char gTimeCycPoleShadowStrength[8][23]; // 0xc0e550
+extern short gTimeCycFarClip[8][23];         // 0xc0e3e0
+extern short gTimeCycFogStart[8][23];         // 0xc0e270
+extern unsigned char gTimeCycLightsOnGroundBrightness[8][23]; // 0xc0e1b8
+extern unsigned char gTimeCycLowCloudsRed[8][23]; // 0xc0e100
+extern unsigned char gTimeCycLowCloudsGreen[8][23]; // 0xc0e048
+extern unsigned char gTimeCycLowCloudsBlue[8][23]; // 0xc0df90
+extern unsigned char gTimeCycFluffyCloudsBottomRed[8][23]; // 0xc0ded8
+extern unsigned char gTimeCycFluffyCloudsBottomGreen[8][23]; // 0xc0de20
+extern unsigned char gTimeCycFluffyCloudsBottomBlue[8][23]; // 0xc0dd68
+extern unsigned char gTimeCycWaterRed[8][23]; // 0xc0dcb0
+extern unsigned char gTimeCycWaterGreen[8][23]; // 0xc0dbf8
+extern unsigned char gTimeCycWaterBlue[8][23]; // 0xc0db40
+extern unsigned char gTimeCycWaterAlpha[8][23]; // 0xc0da88
+extern unsigned char gTimeCycPostFx1Red[8][23]; // 0xc0d9d0
+extern unsigned char gTimeCycPostFx1Green[8][23]; // 0xc0d918
+extern unsigned char gTimeCycPostFx1Blue[8][23]; // 0xc0d860
+extern unsigned char gTimeCycPostFx1Alpha[8][23]; // 0xc0d7a8
+extern unsigned char gTimeCycPostFx2Red[8][23]; // 0xc0d6f0
+extern unsigned char gTimeCycPostFx2Green[8][23]; // 0xc0d638
+extern unsigned char gTimeCycPostFx2Blue[8][23]; // 0xc0d580
+extern unsigned char gTimeCycPostFx2Alpha[8][23]; // 0xc0d4c8
+extern unsigned char gTimeCycCloudAlpha[8][23]; // 0xc0d410
+extern unsigned char gTimeCycHighLightMinIntensity[8][23]; // 0xc0d358
+extern unsigned char gTimeCycWaterFogAlpha[8][23]; // 0xc0d2a0
+extern unsigned char gTimeCycDirectionalMult[8][23]; // 0xc0d1e8
+extern int gExtraColour; // 0xc0d05c
+extern int gExtraColourWeatherType; // 0xc0d058
 extern float g_940114;
 extern float g_940128;
 extern float g_940150;
@@ -570,7 +571,6 @@ extern unsigned int gBranchDraft_c0c72c;
 extern unsigned int gBranchDraft_c0c730;
 extern unsigned int gBranchDraft_c0c738;
 extern unsigned int gBranchDraft_c0c73c;
-int CGameLogic_IsCoopGameGoingOn();                             // 0x444000
 int GetSkillStatIndex(int);                                           // 0x777250
 void ClearScanCodes();                                                     // 0x57c660
 CVector* MultiplyMatrixWithVector(CVector* p0, CMatrix* p1, CVector* p2);               // 0x5b3320
@@ -628,7 +628,7 @@ bool IsEntityInRange(CEntity* e, float* pos, float range) {
     p.z -= pos[2];
     float d = sqrt(p.x * p.x + p.y * p.y + p.z * p.z);
     float r = gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
-    if (d <= r + range && d < mi->m_fDrawDistance * gCamera.field_f0)
+    if (d <= r + range && d < mi->m_fDrawDistance * gCamera.LODDistMultiplier)
         return true;
     return false;
 }
@@ -655,7 +655,7 @@ bool CObject::SetupLighting() {
 int Func_56a060(CEntity* e, CBaseModelInfo* mi, float dist, bool timeOk) {
     float margin = 20.0f;
     CEntity* lod = e->m_lod;
-    float lodDist = mi->m_fDrawDistance * gCamera.field_f0;
+    float lodDist = mi->m_fDrawDistance * gCamera.LODDistMultiplier;
     float draw = mi->m_pColModel->m_boundSphere.m_radius + gStreamRange;
     if (!(draw <= lodDist))
         draw = lodDist;
@@ -748,13 +748,13 @@ int Func_56a350(CEntity* e, float* dist) {
         return 0;
     if (!atomic) {
         if (MiType_56a(mi) != 5 && MiType_56a(mi) != 4) {
-            if ((CEntity*)FindPlayerVehicle(-1, false) == e && g_bfc060 && gReplayMode != 1) {
+            if ((CEntity*)FindPlayerVehicle(-1, false) == e && gbFirstPersonRunThisFrame && gReplayMode != 1) {
                 int mode = gCamera.m_cams[gCamera.m_nActiveCam].m_nDirectionWasLooking;
                 if (!(FindPlayerVehicle(-1, false)->m_nVehicleType == 9 && (((CBike*)FindPlayerVehicle(-1, false))->m_bikeFlags & 0x80))) {
                     if (mode == 3)
                         return 2;
                     short m = e->m_modelIndex;
-                    if (m == 0x1b0 || m == 0x1b5 || gCamera.field_22)
+                    if (m == 0x1b0 || m == 0x1b5 || gCamera.m_bInATunnelAndABigVehicle)
                         return 2;
                     bool skip = false;
                     if (mode == 0) {
@@ -816,7 +816,7 @@ int Func_56a350(CEntity* e, float* dist) {
     float d = sqrtf(dy * dy + dx * dx + dz * dz);
     *dist = d;
     if (300.0f < d) {
-        float fd = mi->m_fDrawDistance * gCamera.field_f0;
+        float fd = mi->m_fDrawDistance * gCamera.LODDistMultiplier;
         if (300.0 < fd && d < fd + 20.0)
             *dist = (float)(fd - 300.0) + d;
     }
@@ -938,12 +938,12 @@ void Func_56a9b0(int x, int y) {
                     if (!gIplLoadingDisabled && e->IsOnScreen() && !g_c09aa0) {
                         bool req;
                         if (gStreamingInfo[e->m_modelIndex].loadState == 1)
-                            req = inView || !(g_c07783 && gNumRequests > 0);
+                            req = inView || !(gLoadingPriority && gNumRequests > 0);
                         else if (!e->IsOccluded() && inView) {
-                            g_c07783 = 1;
+                            gLoadingPriority = 1;
                             req = true;
                         } else
-                            req = !(g_c07783 && gNumRequests > 0);
+                            req = !(gLoadingPriority && gNumRequests > 0);
                         if (req)
                             RequestModel_408b00(e->m_modelIndex,0);
                     }
@@ -1028,12 +1028,12 @@ void Func_56b1d0() {
     }
     CVector* cp = CamPos_56b1();
     float dx = cp->x - gPrevCamPos_c09ac4.x, dy = cp->y - gPrevCamPos_c09ac4.y, dz = cp->z - gPrevCamPos_c09ac4.z;
-    if (dx * dx + dy * dy + dz * dz < 16.0f && gCamera.field_974.up.y * gPrevCamFwd_c09ab8.y + gCamera.field_974.up.x * gPrevCamFwd_c09ab8.x + gCamera.field_974.up.z * gPrevCamFwd_c09ab8.z > 0.98f)
+    if (dx * dx + dy * dy + dz * dz < 16.0f && gCamera.m_cameraMatrix.up.y * gPrevCamFwd_c09ab8.y + gCamera.m_cameraMatrix.up.x * gPrevCamFwd_c09ab8.x + gCamera.m_cameraMatrix.up.z * gPrevCamFwd_c09ab8.z > 0.98f)
         g_c07782 = 1;
     else
         g_c07782 = 0;
     gPrevCamPos_c09ac4 = *CamPos_56b1();
-    gPrevCamFwd_c09ab8 = gCamera.field_974.up;
+    gPrevCamFwd_c09ab8 = gCamera.m_cameraMatrix.up;
     float inv = 1.0f / farDist;
     static const int near_[4] = {5, 6, 9, 10}, src[4] = {1, 2, 3, 4}, narrow[4] = {7, 8, 11, 12};
     for (int k = 0; k < 4; k++) {
@@ -1048,7 +1048,7 @@ void Func_56b1d0() {
         w[2] = n[2];
     }
     RwV3dTransformPoints((RwV3d *)v[0], (const RwV3d *)v[0], 13, &frame->modelling);
-    g_c07783 = 0;
+    gLoadingPriority = 0;
     float poly[10];
     static const int nearPoly[5] = {0, 5, 6, 9, 10}, farPoly[5] = {0, 1, 2, 3, 4};
     for (int k = 0; k < 5; k++) {
@@ -1092,7 +1092,7 @@ void RequestModelsInList_56b730(CPtrNode** list) {
         p.z -= gStreamPos.z;
         float d = (float)sqrt((double)(p.x * p.x + p.y * p.y + p.z * p.z));
         float r = gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
-        if (d <= r + range && d < mi->m_fDrawDistance * gCamera.field_f0)
+        if (d <= r + range && d < mi->m_fDrawDistance * gCamera.LODDistMultiplier)
             RequestModel_408b00(e->m_modelIndex,gStreamFlags_c07784);
     }
 }
@@ -1243,8 +1243,9 @@ void Func_56be00(CVector* pos, float heading, int unused) { // unused: every cal
     Func_56bb20((RwMatrix*)m, 0x20);
 }
 
+// name: Android CRopes::Init (8 ropes type=0, crane control=0)
 // 0x56bed0
-void Func_56bed0() {
+void InitRopes() {
     gChains[0].type = 0;
     gChains[1].type = 0;
     gChains[2].type = 0;

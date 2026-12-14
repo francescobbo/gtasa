@@ -15,48 +15,48 @@ class CControllerConfig {
 public:
     CControllerConfig() {
         m_bJoyJustInitialised = 0;
-        field_12e8 = 0;
-        Func_53eb60();
-        Func_53ed00();
+        MouseFoundInitSet = 0;
+        MakeControllerActionsBlank();
+        InitDefaultControlConfiguration();
         Func_53b3d0();
     }
     int GetMouseBindingKey(int action); // 0x53d850
-    __declspec(noinline) void Func_53d8d0(int action);
+    __declspec(noinline) void ResetSettingOrder(int action);
     char* Func_53d620(int action);
     char* Func_53d6f0(int action);
     char* BindingLabel(int action, int rank);
     char* Func_53e440(int action, int type);
     void Func_53ea30(unsigned short action, char* out, int size); // 0x53ea30
-    void Func_53eaf0(int action, int key, int slot);
-    void Func_53ed00(); // 0x53ed00
-    void Func_53d9f0(const struct CMouseControllerState& mouse, bool unused); // 0x53d9f0 default mouse bindings for the buttons the mouse has (MouseState.h)
-    void Func_541470(); // 0x541470
-    void Func_53ff90(int buttons); // 0x53ff90
-    void Func_53eb60(); // 0x53eb60
+    void SetControllerKeyAssociatedWithAction(int action, int key, int slot);
+    void InitDefaultControlConfiguration(); // 0x53ed00
+    void InitDefaultControlConfigMouse(const struct CMouseControllerState& mouse, bool unused); // 0x53d9f0 default mouse bindings for the buttons the mouse has (MouseState.h)
+    void ReinitControls(); // 0x541470
+    void InitDefaultControlConfigJoyPad(int buttons); // 0x53ff90
+    void MakeControllerActionsBlank(); // 0x53eb60
     void Func_53bb30(int a0, char a1); // 0x53bb30
     char Func_53d810(int a0);          // 0x53d810
     const char* Func_53d820(int a0);           // 0x53d820
     void Func_53b3d0();                // 0x53b3d0
     void Func_53b370(FILE* f);
-    int Func_53b320(); // 0x53b320
+    int GetJoyButtonJustDown(); // 0x53b320
     int BindingKey(int action, int slot);
     void RemoveBindingConflicts(int action, int key, int slot);
-    bool Func_53ebf0(FILE* f); // 0x53ebf0
-    void Func_53bfb0();
-    __declspec(noinline) bool Func_53bfd0(int key);                        // 0x53bfd0: keyboard key down
-    bool Func_53d1b0(int key);                                             // 0x53d1b0: mouse button down
-    bool Func_53d2a0(int key);                                             // 0x53d2a0: mouse button released?
-    __declspec(noinline) void Func_53dcf0(int key, int slot, CControllerState* state); // 0x53dcf0
-    void Func_53df90(int key, int slot, CControllerState* state);                      // 0x53df90
-    void Func_53dfe0(int key, int slot, CControllerState* state);                      // 0x53dfe0
-    __declspec(noinline) void Func_53e090(int key, int slot, CControllerState* state); // 0x53e090
-    void Func_53e2d0(int key, int slot, CControllerState* state);                      // 0x53e2d0
+    bool LoadSettings(FILE* f); // 0x53ebf0
+    void ClearSimButtonPressCheckers();
+    __declspec(noinline) bool GetIsKeyboardKeyDown(int key);                        // 0x53bfd0: keyboard key down
+    bool GetIsMouseButtonDown(int key);                                             // 0x53d1b0: mouse button down
+    bool GetIsMouseButtonUp(int key);                                             // 0x53d2a0: mouse button released?
+    __declspec(noinline) void AffectControllerStateOn_ButtonDown_Driving(int key, int slot, CControllerState* state); // 0x53dcf0
+    void AffectControllerStateOn_ButtonDown_FirstPersonOnly(int key, int slot, CControllerState* state);                      // 0x53df90
+    void AffectControllerStateOn_ButtonDown_ThirdPersonOnly(int key, int slot, CControllerState* state);                      // 0x53dfe0
+    __declspec(noinline) void AffectControllerStateOn_ButtonDown_FirstAndThirdPersonOnly(int key, int slot, CControllerState* state); // 0x53e090
+    void AffectControllerStateOn_ButtonDown_AllStates(int key, int slot, CControllerState* state);                      // 0x53e2d0
     void Func_53e350(int key, int slot, void* state);
     void Func_53e380(int key, int slot, void* state);
     void Func_53e3c0(int action, int slot);
     void ApplyKey_540600(int key, int slot, CControllerState CPad::* stateMember);
-    void Func_540600();
-    void Func_540990();
+    void AffectPadFromKeyBoard();
+    void AffectPadFromMouse();
     void Func_540360(int key, unsigned int slot); // 0x540360
     void Func_540520(int key, unsigned int slot); // 0x540520
     void Func_53d7b0(int); // 0x53d7b0 (called from InputHandlers.cpp)
@@ -76,14 +76,14 @@ public:
     char pad_1[3];
     unsigned char m_OldJoyState[0x110];   // +0x4 the previous joystick state (a DIJOYSTATE2: WinMain.cpp reads it there) (gta-reversed, by use)
     unsigned char m_NewJoyState[0x110]; // +0x114 the current joystick state (rgbButtons from +0x30: 0x53d7b0) (gta-reversed, by use)
-    unsigned field_224;             // +0x224 button bits, the earlier state (0x53b320 tests `field_228 & m && !(field_224 & m)`)
-    unsigned field_228;             // +0x228 button bits, the later state
-    char field_22c;                 // +0x22c zero: the buttons come from the joystick states (+0x4 / +0x114); nonzero: from the bits at +0x224 / +0x228. Set to 1 by every pad poll (0x77bf30 XInput, 0x77c950 DirectInput; was gPadValid)
+    unsigned m_OldXInputButtons; // +0x224 button bits, the earlier state (0x53b320 tests `m_NewXInputButtons & m && !(m_OldXInputButtons & m)`); name: behaviour, the previous XInput poll (0x77bf30), like Android m_OldJoyState
+    unsigned m_NewXInputButtons; // +0x228 button bits, the later state; name: behaviour, the current XInput poll (0x77bf30), like Android m_NewJoyState
+    char m_bPadPolled; // +0x22c zero: the buttons come from the joystick states (+0x4 / +0x114); nonzero: from the bits at +0x224 / +0x228. Set to 1 by every pad poll (0x77bf30 XInput, 0x77c950 DirectInput; was gPadValid); name: behaviour
     char field_22d[59][0x28];   // +0x22d: 59 text buffers of 0x28 bytes, 0x28 apart (slot k at +0x22d + 0x28 k, up to +0xb65); the GXT label copies of 0x53b3d0 fill the slots they use
     unsigned char field_b65[0x11];  // +0xb65 one flag per pad button (0x53d7b0)
     char pad_b76[0xb78 - 0xb76];
-    CControllerBinding field_b78[0x3b][4]; // +0xb78
-    char field_12d8[4][4];                 // +0x12d8, cleared by 0x53ed00
-    char field_12e8;                       // +0x12e8: mouse has button 1
+    CControllerBinding ConfigurationForAction[0x3b][4]; // +0xb78 name: Android CControllerConfigManager::ConfigurationForAction
+    char m_bStickMovementBothDown[4][4]; // +0x12d8, cleared by 0x53ed00; [0..3] = Android m_bStickL_X_Rgh_Lft_MovementBothDown, m_bStickL_Up_Dwn_, m_bStickR_X_Rgh_Lft_, m_bStickR_Up_Dwn_ (same use in AffectControllerStateOn_ButtonDown_Driving); one array here, name: ours
+    char MouseFoundInitSet; // +0x12e8: mouse has button 1; name: Android CControllerConfigManager::MouseFoundInitSet (set in InitDefaultControlConfigMouse, cleared in the ctor)
 };
 extern CControllerConfig gControls; // 0xbfd4e0

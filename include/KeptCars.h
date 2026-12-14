@@ -3,4 +3,4 @@
 // (gKeptCarTimes_4255 / g_9e0bbc_4256 / g_9e0bc0_4256 in CarCtrl.cpp). Set by Func_4255a0, cleared by RemoveKeptCar
 // and Func_4256c0; IsKeptCar (0x425660) tests them. Declared once here: CarCtrl.cpp and Entity/Vehicle/CarRoadLinks.cpp use it.
 class CVehicle;
-extern CVehicle* g_9e0bc4[2]; // 0x9e0bc4
+extern CVehicle* gCarsToKeep[2]; // 0x9e0bc4

@@ -48,8 +48,9 @@ void Func_655130() {
 }
 
 // Func_655130 without the gOpenSequence reset
+// name: Android CTaskSequences::CleanUpForShutdown
 // 0x6551a0
-void DraftCall_6551a0() {
+void CleanUpTaskSequencesForShutdown() {
     volatile int r = 0; // original keeps the counter in its frame slot
     CTaskComplexSequence* rec = gSequences;
     do {

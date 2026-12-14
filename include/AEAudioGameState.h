@@ -18,21 +18,17 @@ struct CVector;
 
 extern int gNumRequests;                         // 0x95c89c
 extern char gReplayMode;                         // 0xabaa48
-extern unsigned g_abf018;                        // 0xabf018
-extern char g_bd6f3d;                            // 0xbd6f3d
+extern unsigned gLastMissionPassedTime;                        // 0xabf018
+extern char gCutsceneRunning;                            // 0xbd6f3d
 extern CAESmoothFadeThread gVolumeFader;         // 0xbd7f78
 extern LARGE_INTEGER gAudioPerformanceFrequency; // 0xbd8798
 extern unsigned __int64 gAudioStartTimeMs;       // 0xbd87a0
-extern float g_bd87a8;                           // 0xbd87a8
-extern float g_bd87ac;                           // 0xbd87ac
-extern float g_bd87b0;                           // 0xbd87b0
-extern float g_bd87b4;                           // 0xbd87b4
-extern float g_bd87b8[48][2];                    // 0xbd87b8
+extern float gLogLookup[50][2];                         // 0xbd87a8 (ratio, dB)
 extern char gFireSpeedIndex_bf0968;              // 0xbf0968
-extern int gCount_bf0980;                        // 0xbf0980
-extern int gType_bf0984;                         // 0xbf0984
-extern int gDelay_bf0988;                        // 0xbf0988
-extern int gState_bf098c;                        // 0xbf098c
+extern int gAmbientGunShots;                        // 0xbf0980
+extern int gAmbientGunWeapon;                         // 0xbf0984
+extern int gAmbientGunDelay;                        // 0xbf0988
+extern int gAmbienceState;                        // 0xbf098c
 extern float gPlayerBicyclePreviousCrankAngle;   // 0xbfb074
 extern float gWindAddB_bfb088;                   // 0xbfb088
 extern CEntity* gWindHitB_bfb08c;                // 0xbfb08c
@@ -49,8 +45,8 @@ extern int gScreenW;                             // 0xca3db0
 extern int gScreenH;                             // 0xca3db4
 extern unsigned gLightningFlashLength;           // 0xd0d018
 extern float gWind_d0d03c;                       // 0xd0d03c
-extern float g_d0d044;                           // 0xd0d044
+extern float gSandstorm;                           // 0xd0d044
 extern float gLowFog;                            // 0xd0d04c
 extern short gWeatherRegion;                     // 0xd0d064
-extern float g_d0d074;                           // 0xd0d074
+extern float gRain;                           // 0xd0d074
 extern float gUnderWaterness;                    // 0xd0d07c

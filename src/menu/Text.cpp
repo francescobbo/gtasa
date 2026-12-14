@@ -23,7 +23,7 @@ char gGxtBuf2[552]; // 0xca7a20
 char gGxtBuf[552]; // 0xca7c48
 tPreviousBrief gPreviousBriefs[0x14]; // 0xca70c0
 tMessage gOnscreenTimers[8]; // 0xca7340
-tMessage gArr_ca74c0[7][4]; // 0xca74c0
+tMessage gBigMessages[7][4]; // 0xca74c0 name: Android CMessages::BIGMessages
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 
 // ---- Text (GXT) tables at 0x949960 and the clear functions below (from the exe bring-up).
@@ -45,7 +45,7 @@ char gGxtAnsiBuf[256]; // 0xca7e78
 // 0x89de50 target: ??__FgText@@YAXXZ
 CText gText; // 0x949960
 char gMissingText[0x19]; // 0xca7a00 returned for unknown keys
-extern unsigned char g_bffbe0;                                                                    // 0xbffbe0
+extern unsigned char gMissionPackGame;                                                                    // 0xbffbe0
 void RemoveBigMessage(char* text);                                                                     // 0x6cc5e0
 void AddToBrief(const char* text, int n1, int n2, int n3, int n4, int n5, int n6, const char* s); // 0x6cb890
 void ExpandKeyTokens(char* s);                                                                    // 0x6cbc50
@@ -138,8 +138,8 @@ void ClearPrints(bool keep) {
         if (keep && (g == 1 || g == 4))
             continue;
         for (unsigned short i = 0; i < 4; i++) {
-            gArr_ca74c0[g][i].Text = 0;
-            gArr_ca74c0[g][i].StringToInsert = 0;
+            gBigMessages[g][i].Text = 0;
+            gBigMessages[g][i].StringToInsert = 0;
         }
     }
     for (unsigned short i = 0; i < 8; i++) {
@@ -353,17 +353,17 @@ void Func_6cc080(const char* text, int time, unsigned short style, int n1, int n
     ExpandKeyTokens(buf);
     for (char* p = buf; *p; p++) // sic: strlen(buf), result unused
         ;
-    gArr_ca74c0[style][0].Text = (char*)text;
-    gArr_ca74c0[style][0].Flags = 0;
-    gArr_ca74c0[style][0].VisibleTime = time;
-    gArr_ca74c0[style][0].CreatedAtMS = gTimeMs;
-    gArr_ca74c0[style][0].num[0] = n1;
-    gArr_ca74c0[style][0].num[1] = n2;
-    gArr_ca74c0[style][0].num[2] = n3;
-    gArr_ca74c0[style][0].num[3] = n4;
-    gArr_ca74c0[style][0].num[4] = n5;
-    gArr_ca74c0[style][0].num[5] = n6;
-    gArr_ca74c0[style][0].StringToInsert = 0;
+    gBigMessages[style][0].Text = (char*)text;
+    gBigMessages[style][0].Flags = 0;
+    gBigMessages[style][0].VisibleTime = time;
+    gBigMessages[style][0].CreatedAtMS = gTimeMs;
+    gBigMessages[style][0].num[0] = n1;
+    gBigMessages[style][0].num[1] = n2;
+    gBigMessages[style][0].num[2] = n3;
+    gBigMessages[style][0].num[3] = n4;
+    gBigMessages[style][0].num[4] = n5;
+    gBigMessages[style][0].num[5] = n6;
+    gBigMessages[style][0].StringToInsert = 0;
 }
 
 // every queued message (0xca7340) with this text removed, the queue moved up; when it was the first,
@@ -425,10 +425,10 @@ void Func_6cc460(const char* text) {
 // clears message group g (its first text goes through 0x6cc5e0)
 // 0x6cc760
 void Func_6cc760(int g) {
-    if (gArr_ca74c0[g][0].Text)
-        RemoveBigMessage(gArr_ca74c0[g][0].Text);
-    g_c35de8[g][0] = 0;
-    gArr_c3550c[g] = 0.0f;
+    if (gBigMessages[g][0].Text)
+        RemoveBigMessage(gBigMessages[g][0].Text);
+    gBigMessage[g][0] = 0;
+    gBigMessageInUse[g] = 0.0f;
 }
 
 // 0x6cc7a0
@@ -442,14 +442,14 @@ void ClearPrintsAndBriefs(bool keep) {
 }
 
 void SetHelpMessage_595090(const char* s);    // 0x595090
-extern char g_abb8eb;                         // 0xabb8eb
+extern char gDrawSubtitlesBeforeFade;                         // 0xabb8eb
 // clears every message slot
 // 0x6cc7e0
 void InitMessages() {
     for (unsigned short g = 0; g < 7; g++) {
         for (unsigned short i = 0; i < 4; i++) {
-            gArr_ca74c0[g][i].Text = 0;
-            gArr_ca74c0[g][i].StringToInsert = 0;
+            gBigMessages[g][i].Text = 0;
+            gBigMessages[g][i].StringToInsert = 0;
         }
     }
     for (unsigned short i = 0; i < 8; i++) {
@@ -466,7 +466,7 @@ void InitMessages() {
 // expired messages: each group's queue and the brief queue move up one record
 // 0x6cc840
 void Func_6cc840() {
-    tMessage* all = &gArr_ca74c0[0][0];
+    tMessage* all = &gBigMessages[0][0];
     short k = 0;
     for (int g = 0; g < 7; g++) {
         tMessage* head = &all[g * 4];
@@ -502,7 +502,7 @@ void Func_6cc840() {
 void Func_6cc9a0(char all) {
     char s[400];
     if (all) {
-        tMessage* m = gArr_ca74c0[0];
+        tMessage* m = gBigMessages[0];
         unsigned short i = 0;
         do {
             InsertNumbers(m->Text, m->num[0], m->num[1], m->num[2], m->num[3], m->num[4], m->num[5], s);
@@ -513,7 +513,7 @@ void Func_6cc9a0(char all) {
             m += 4;
         } while (i < 7);
     }
-    if (all == g_abb8eb) {
+    if (all == gDrawSubtitlesBeforeFade) {
         InsertNumbers(gOnscreenTimers[0].Text, gOnscreenTimers[0].num[0], gOnscreenTimers[0].num[1], gOnscreenTimers[0].num[2],
                       gOnscreenTimers[0].num[3], gOnscreenTimers[0].num[4], gOnscreenTimers[0].num[5], s);
         InsertString(s, gOnscreenTimers[0].StringToInsert);
@@ -585,17 +585,17 @@ void PrintBig(const char* text, unsigned time, unsigned short style) {
     GxtStrncpy(buf, text, 0x190);
     ExpandKeyTokens(buf);
     for (char* c = buf; *c; c++);
-    gArr_ca74c0[style][0].Flags = 0;
-    gArr_ca74c0[style][0].VisibleTime = time;
-    gArr_ca74c0[style][0].Text = (char*)text;
-    gArr_ca74c0[style][0].CreatedAtMS = gTimeMs;
-    gArr_ca74c0[style][0].num[0] = -1;
-    gArr_ca74c0[style][0].num[1] = -1;
-    gArr_ca74c0[style][0].num[2] = -1;
-    gArr_ca74c0[style][0].num[3] = -1;
-    gArr_ca74c0[style][0].num[4] = -1;
-    gArr_ca74c0[style][0].num[5] = -1;
-    gArr_ca74c0[style][0].StringToInsert = 0;
+    gBigMessages[style][0].Flags = 0;
+    gBigMessages[style][0].VisibleTime = time;
+    gBigMessages[style][0].Text = (char*)text;
+    gBigMessages[style][0].CreatedAtMS = gTimeMs;
+    gBigMessages[style][0].num[0] = -1;
+    gBigMessages[style][0].num[1] = -1;
+    gBigMessages[style][0].num[2] = -1;
+    gBigMessages[style][0].num[3] = -1;
+    gBigMessages[style][0].num[4] = -1;
+    gBigMessages[style][0].num[5] = -1;
+    gBigMessages[style][0].StringToInsert = 0;
 }
 
 // 0x6ccf10
@@ -704,7 +704,7 @@ void CText::GetNameOfLoadedMissionText(char* out) {
 // mission tables; nothing when the name is not in the TABL
 // 0x6cd5a0
 void CText::LoadMissionText(const char* name) {
-    if (g_bffbe0)
+    if (gMissionPackGame)
         return;
     ClearPrintsAndBriefs(true);
     if (m_MissionKeyArray.m_data) {
@@ -735,7 +735,7 @@ void CText::LoadMissionText(const char* name) {
         return;
     SetWorkDir("TEXT");
     char file[20];
-    switch (gMenu.field_84) {
+    switch (gMenu.m_PrefsLanguage) {
         case 0: strcpy(file, "AMERICAN.GXT"); break;
         case 1: strcpy(file, "FRENCH.GXT"); break;
         case 2: strcpy(file, "GERMAN.GXT"); break;
@@ -840,7 +840,7 @@ char* CText::Get(const char* key) {
     CKeyArray::Key* k = m_MainKeyArray.BinarySearch(hash, m_MainKeyArray.m_data, 0, (unsigned short)(m_MainKeyArray.m_size - 1));
     if (!k) {
         bool found = false;
-        if ((g_bffbe0 && m_bIsMissionPackLoaded) || (m_bIsMissionTextOffsetsLoaded && m_bIsMissionPackLoaded)) {
+        if ((gMissionPackGame && m_bIsMissionPackLoaded) || (m_bIsMissionTextOffsetsLoaded && m_bIsMissionPackLoaded)) {
             char* t = m_MissionKeyArray.Search(key, &found);
             if (found)
                 return t;
@@ -867,7 +867,7 @@ void CText::Load(bool keepMissionPack) {
     m_bIsMissionTextOffsetsLoaded = false;
     Unload(keepMissionPack);
     SetWorkDir("TEXT");
-    switch (gMenu.field_84) {
+    switch (gMenu.m_PrefsLanguage) {
         case 0: sprintf(name, "AMERICAN.GXT"); break;
         case 1: sprintf(name, "FRENCH.GXT"); break;
         case 2: sprintf(name, "GERMAN.GXT"); break;
@@ -909,8 +909,8 @@ void CText::Load(bool keepMissionPack) {
     strcpy(m_szCdErrorText, GxtToAnsi(Get("CDERROR"), 0));
     m_bCdErrorLoaded = true;
     SetWorkDir("");
-    if (!keepMissionPack && g_bffbe0 && !m_bIsMissionPackLoaded) {
-        while (!m_bIsMissionPackLoaded && g_bffbe0 > 0) {
+    if (!keepMissionPack && gMissionPackGame && !m_bIsMissionPackLoaded) {
+        while (!m_bIsMissionPackLoaded && gMissionPackGame > 0) {
             if (gMenu.CheckMissionPackValidMenu()) {
                 SuspendCounter();
                 LoadMissionPackText();
@@ -1048,19 +1048,19 @@ void Func_6cc150(char* text, int time, unsigned short style, int n1, int n2, int
     for (char* p = buf; *p; p++) // sic: strlen(buf), result unused
         ;
     for (short i = 0; i < 4; i++) {
-        if (!gArr_ca74c0[style][i].Text) {
+        if (!gBigMessages[style][i].Text) {
             if (i < 4) {
-                gArr_ca74c0[style][i].Text = text;
-                gArr_ca74c0[style][i].Flags = 0;
-                gArr_ca74c0[style][i].VisibleTime = time;
-                gArr_ca74c0[style][i].CreatedAtMS = gTimeMs;
-                gArr_ca74c0[style][i].num[0] = n1;
-                gArr_ca74c0[style][i].num[1] = n2;
-                gArr_ca74c0[style][i].num[2] = n3;
-                gArr_ca74c0[style][i].num[3] = n4;
-                gArr_ca74c0[style][i].num[4] = n5;
-                gArr_ca74c0[style][i].num[5] = n6;
-                gArr_ca74c0[style][i].StringToInsert = 0;
+                gBigMessages[style][i].Text = text;
+                gBigMessages[style][i].Flags = 0;
+                gBigMessages[style][i].VisibleTime = time;
+                gBigMessages[style][i].CreatedAtMS = gTimeMs;
+                gBigMessages[style][i].num[0] = n1;
+                gBigMessages[style][i].num[1] = n2;
+                gBigMessages[style][i].num[2] = n3;
+                gBigMessages[style][i].num[3] = n4;
+                gBigMessages[style][i].num[4] = n5;
+                gBigMessages[style][i].num[5] = n6;
+                gBigMessages[style][i].StringToInsert = 0;
             }
             return;
         }
@@ -1117,7 +1117,7 @@ void RemoveBigMessage(char* text) {
                 break;
             if (found)
                 break;
-            char* t = gArr_ca74c0[style][i].Text;
+            char* t = gBigMessages[style][i].Text;
             if (t && *t == *text) {
                 const char* a = t;
                 ptrdiff_t d = text - t;
@@ -1143,16 +1143,16 @@ void RemoveBigMessage(char* text) {
         } while (style < 7);
         if (found) {
             if (i == 0) {
-                gArr_ca74c0[style][0].Text = 0;
-                for (i = 0; i < 3 && gArr_ca74c0[style][i + 1].Text; i++)
-                    gArr_ca74c0[style][i] = gArr_ca74c0[style][i + 1];
-                gArr_ca74c0[style][i].Text = 0;
-                gArr_ca74c0[style][0].CreatedAtMS = gTimeMs;
+                gBigMessages[style][0].Text = 0;
+                for (i = 0; i < 3 && gBigMessages[style][i + 1].Text; i++)
+                    gBigMessages[style][i] = gBigMessages[style][i + 1];
+                gBigMessages[style][i].Text = 0;
+                gBigMessages[style][0].CreatedAtMS = gTimeMs;
             } else {
-                gArr_ca74c0[style][i].Text = 0;
-                for (; i < 3 && gArr_ca74c0[style][i + 1].Text; i++)
-                    gArr_ca74c0[style][i] = gArr_ca74c0[style][i + 1];
-                gArr_ca74c0[style][i].Text = 0;
+                gBigMessages[style][i].Text = 0;
+                for (; i < 3 && gBigMessages[style][i + 1].Text; i++)
+                    gBigMessages[style][i] = gBigMessages[style][i + 1];
+                gBigMessages[style][i].Text = 0;
             }
         }
     } while (again);
@@ -1167,19 +1167,19 @@ void Func_6ccd40(char* text, int time, unsigned short style) {
     for (char* p = buf; *p; p++) // sic: strlen(buf), result unused
         ;
     for (short i = 0; i < 4; i++) {
-        if (!gArr_ca74c0[style][i].Text) {
+        if (!gBigMessages[style][i].Text) {
             if (i < 4) {
-                gArr_ca74c0[style][i].Text = text;
-                gArr_ca74c0[style][i].Flags = 0;
-                gArr_ca74c0[style][i].VisibleTime = time;
-                gArr_ca74c0[style][i].CreatedAtMS = gTimeMs;
-                gArr_ca74c0[style][i].num[0] = -1;
-                gArr_ca74c0[style][i].num[1] = -1;
-                gArr_ca74c0[style][i].num[2] = -1;
-                gArr_ca74c0[style][i].num[3] = -1;
-                gArr_ca74c0[style][i].num[4] = -1;
-                gArr_ca74c0[style][i].num[5] = -1;
-                gArr_ca74c0[style][i].StringToInsert = 0;
+                gBigMessages[style][i].Text = text;
+                gBigMessages[style][i].Flags = 0;
+                gBigMessages[style][i].VisibleTime = time;
+                gBigMessages[style][i].CreatedAtMS = gTimeMs;
+                gBigMessages[style][i].num[0] = -1;
+                gBigMessages[style][i].num[1] = -1;
+                gBigMessages[style][i].num[2] = -1;
+                gBigMessages[style][i].num[3] = -1;
+                gBigMessages[style][i].num[4] = -1;
+                gBigMessages[style][i].num[5] = -1;
+                gBigMessages[style][i].StringToInsert = 0;
             }
             return;
         }
@@ -1267,7 +1267,7 @@ void CText::LoadMissionPackText() {
     bool gotData = false;
     SetUserFilesWorkDir();
     char file[52];
-    sprintf(file, "MPACK//MPACK%d//TEXT.GXT", g_bffbe0);
+    sprintf(file, "MPACK//MPACK%d//TEXT.GXT", gMissionPackGame);
     FILE* f = FileOpen(file, "rb");
     char hdr[2];
     if ((intptr_t)f > 0 && FileRead(f, hdr, 2) == 2 && FileRead(f, hdr, 2) == 2) {

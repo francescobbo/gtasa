@@ -68,7 +68,7 @@ bool CTaskSimpleAchieveHeading::MakeAbortable(CPed* p, int priority, CEvent* ev)
 void CTaskSimpleAchieveHeading::SetUpIK(CPed* p) {
     CPed* ped = p;
     CPad* pad = CPad::GetPad(0);
-    if (ped == (CPed*)FindPlayerPed(-1) && !pad->field_10e)
+    if (ped == (CPed*)FindPlayerPed(-1) && !pad->DisablePlayerControls)
         return;
     if (!((CEntity*)ped)->IsOnScreen() || (field_14 & 1) || gIkMgr.Func_635f70(ped))
         return;

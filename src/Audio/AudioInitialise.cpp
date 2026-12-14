@@ -30,11 +30,8 @@
 #include "AECutsceneTrackManager.h"
 #include "Timer.h"
 unsigned __int64 gAudioStartTimeMs; // 0xbd87a0
-float g_bd87a8; // 0xbd87a8
-float g_bd87ac; // 0xbd87ac
-float g_bd87b0; // 0xbd87b0
-float g_bd87b4; // 0xbd87b4
-float g_bd87b8[48][2]; // 0xbd87b8
+// name: Android CAEAudioUtility::m_sfLogLookup[50][2] (StaticInitialise), split into these five here
+float gLogLookup[50][2]; // 0xbd87a8 name: Android CAEAudioUtility::m_sfLogLookup (ratio, dB)
 
 // Audio initialisation helpers and engine startup (0x5d4090-0x5d4d60).
 
@@ -144,8 +141,8 @@ bool CAECutsceneTrackManager::Initialise(unsigned int channel) {
     m_bIsUserTrack = 0;
     m_nStartPosition = 0;
     m_nTrackId = -1;
-    field_10 = -1;
-    field_18 = 0;
+    m_nRequestedPlayingTrackId = -1;
+    m_nRequestedTrackLengthMs = 0;
     m_nStatus = 8;
     return true;
 }
@@ -193,15 +190,15 @@ bool CAESoundManager::Initialise() {
 
 // 0x5d4620
 void InitialiseAudioTimeAndAttenuation() {
-    g_bd87a8 = 0.0f;
-    g_bd87ac = -100.0f;
-    g_bd87b0 = 1e-05f;
-    float* p = g_bd87b8[0];
+    gLogLookup[0][0] = 0.0f;
+    gLogLookup[0][1] = -100.0f;
+    gLogLookup[1][0] = 1e-05f;
+    float* p = gLogLookup[2];
     for (int i = 0x2f, n = 0x30; n; i--, n--, p += 2) {
         float v = (float)pow(1.2000000476837158, (double)i);
         v = (float)(10.0 / v);
         *p = v;
-        g_bd87b4 = log10(v); // the original stores to this one address on every pass
+        gLogLookup[1][1] = log10(v); // sic: [1][1] on every pass (as in Android)
     }
     if (!QueryPerformanceFrequency(&gAudioPerformanceFrequency))
         GetLastError();
@@ -231,28 +228,28 @@ void InitialisePedSpeechState() {
         slot->ForceAudible = 0;
         slot++;
     } while (--n);
-    short* recent = &gRecentSpeech_bf0a50[0][1];
+    short* recent = &gPhraseMemory[0][1];
     int nRecent = 0x96;
     do {
         recent[-1] = -1;
         *recent = -1;
         recent += 2;
     } while (--nRecent);
-    g_bf0a4c = 0;
+    gNextSpeechSlot = 0;
     CAEPedSpeechAudioEntity::Reset();
-    int* timer = g_bf0ca8;
+    int* timer = gGlobalSpeechContextNextPlayTime;
     int nTimer = 0x168;
     do {
         int now = (int&)gTimeMs; // read before the call, as the original does
         *timer++ = now + RandomTrackIndex(3000, 7000);
     } while (--nTimer);
-    gConversationSlotFirst_bf0a40 = -1;
-    g_bf0a48 = 0;
-    g_bf0a44 = 0;
-    gConversationSlotSecond_bf0a3c = -1;
-    g_bf0a38 = 0;
-    g_bf0a1a = 0;
-    g_bf0a17 = 0;
+    gConversationPedSlot1 = -1;
+    gConversationPed1 = 0;
+    gConversationPed2 = 0;
+    gConversationPedSlot2 = -1;
+    gPlayerConversationPed = 0;
+    gPedConversationHappening = 0;
+    gPlayerConversationHappening = 0;
     short* line = &gConversationLines[0][1];
     int nLines = 4;
     do {
@@ -260,15 +257,15 @@ void InitialisePedSpeechState() {
         *line = -1;
         line += 2;
     } while (--nLines);
-    g_bf0a4c = 0;
-    g_bf0a1c = -1;
-    g_bf0a16 = 0;
-    g_bf0a13 = 0;
+    gNextSpeechSlot = 0;
+    gCJBasicMood = -1;
+    gAllSpeechDisabled = 0;
+    gAPlayerSpeaking = 0;
     gPedSpeechPlaying = 0;
-    g_bf0a20 = 0;
-    g_bf0a18 = -1;
-    g_bf0a14 = -1;
-    g_bf0a10 = -1;
+    gCJMoodOverrideTime = 0;
+    gCJGangBanging = -1;
+    gCJFat = -1;
+    gCJWellDressed = -1;
 }
 
 // 0x5d4840
@@ -344,11 +341,11 @@ void CAECollisionAudioEntity::Initialise() {
 
 void InitialisePoliceScannerState(); // 0x5d4b30
 
-void Func_59cbe0();  // 0x59cbe0
-void CdStreamRead(); // 0x59cbf0
+void PauseLoadingScreen();  // 0x59cbe0
+void ContinueLoadingScreen(); // 0x59cbf0
 // 0x5d4b60
 bool CAudioEngine::Initialise() {
-    Func_59cbe0();
+    PauseLoadingScreen();
     if (!AEAudioHardware.Initialise())
         return false;
     int slot;
@@ -380,9 +377,9 @@ bool CAudioEngine::Initialise() {
     AECutsceneTrackManager.m_bPaused = 0;
     AECutsceneTrackManager.m_bIsUserTrack = 0;
     AECutsceneTrackManager.m_nTrackId = -1;
-    AECutsceneTrackManager.field_10 = -1;
+    AECutsceneTrackManager.m_nRequestedPlayingTrackId = -1;
     AECutsceneTrackManager.m_nStartPosition = 0;
-    AECutsceneTrackManager.field_18 = 0;
+    AECutsceneTrackManager.m_nRequestedTrackLengthMs = 0;
     AEAmbienceTrackManager.m_Volume = -100.0f;
     AEAmbienceTrackManager.m_HwClientHandle = m_nAudioHardwareHandle;
     AEAmbienceTrackManager.m_FreqFactor = 1.0f;
@@ -418,6 +415,6 @@ bool CAudioEngine::Initialise() {
     m_nCurrentRadioStationId = 0xff;
     m_bPlayingMissionCompleteTrack = 0;
     m_bStoppingMissionCompleteTrack = 0;
-    CdStreamRead();
+    ContinueLoadingScreen();
     return true;
 }

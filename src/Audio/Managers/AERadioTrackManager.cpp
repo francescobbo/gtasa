@@ -35,16 +35,17 @@ unsigned char gCodePause; // 0xc0fd39
 // Radio manager and inline emissions; original object boundaries remain provisional.
 // The pad query at 0x4f3260 is emitted here but belongs to CPad.
 
+// name: Android CPad::RadioTrackSkipJustDown (m_bRadioTrackSkip new && !old)
 // 0x4f3260
-int CPad::IsRadioTrackSkipPressed() {
-    if (m_NewRadioTrackSkip && !m_OldRadioTrackSkip) {
+int CPad::RadioTrackSkipJustDown() {
+    if (NewState.m_bRadioTrackSkip && !OldState.m_bRadioTrackSkip) {
         return 1;
     }
     return 0;
 }
 
 // tracks that never play (cut content ranges)
-// Steam-only (the 1.0 exe has nothing between CPad::IsRadioTrackSkipPressed 0x4e7f20 and
+// Steam-only (the 1.0 exe has nothing between CPad::RadioTrackSkipJustDown 0x4e7f20 and
 // CAERadioTrackManager::Reset 0x4e7f80, its neighbours here): true for the music tracks removed from later
 // releases. Each range starts at a song in gta-reversed's 1.0 gRadioMusicTracks (294 = Playback FM's 10th,
 // 513 / 527 = K-DST's 1st / 3rd, ...); the 14 ranges cover 17 songs. Name from that behaviour.
@@ -651,7 +652,7 @@ void FontRender();                                  // 0x737b80
 // the station name while retuning (for 2.5 s after the radio starts), centred at the top
 // 0x4f5510
 void CAERadioTrackManager::DisplayRadioStationName() {
-    if (gUserPause || gCodePause || gCamera.field_3d)
+    if (gUserPause || gCodePause || gCamera.m_WideScreenOn)
         return;
     if (!FindPlayerVehicle(-1, false) || gReplayMode == 1)
         return;
@@ -697,7 +698,7 @@ void CAERadioTrackManager::UpdateRadioVolumes() {
     if (!((gUserPause || gCodePause) && m_EnabledInPauseMode)) {
         if (IsSlowMotionActive())
             vol = -100.0f;
-        else if (gCamera.field_3d)
+        else if (gCamera.m_WideScreenOn)
             vol = -16.0f;
         else if (AEAudioHardware.GetEffectsMasterScalingFactor() > 0.0f && AEAudioHardware.GetMusicMasterScalingFactor() > 0.0f) {
             bool duck = gPedSpeechPlaying != 0;
@@ -963,7 +964,7 @@ void CAERadioTrackManager::CheckForTrackConcatenation() {
     if (m_ActiveSettings.TrackQueue[1] == -1) {
         char st = m_ActiveSettings.StationID;
         if (st == 0xc) {
-            if (!gMenu.field_ac && RandomBool(0.33f)) {
+            if (!gMenu.m_PrefsPlayMode && RandomBool(0.33f)) {
                 settings.TrackQueue[n] = ChooseAdvertIndex(0xc);
                 settings.TrackTypes[n] = RADIO_TRACK_ADVERT;
                 n++;
@@ -1157,7 +1158,7 @@ bool CAERadioTrackManager::TrackRadioStation(char station, int skipTrack) {
         if (m_RadioStates[12].TrackQueue[0] != -1 && m_RadioStates[12].TrackTypes[0] == 7)
             gUserTracks.SetCurrentTrackIndex(m_RadioStates[12].TrackQueue[0]);
         QueueUpTracksForStation(0xc, &n, RADIO_TRACK_MUSIC, settings);
-        if (gMenu.field_ac || !RandomBool(0.33f))
+        if (gMenu.m_PrefsPlayMode || !RandomBool(0.33f))
             goto done;
         kindNext = 1;
     } else {
@@ -1212,7 +1213,7 @@ void CAERadioTrackManager::ChooseTracksForStation(char station) {
         if (station == 0xc) {
             QueueUpTracksForStation(0xc, &n, RADIO_TRACK_MUSIC, settings);
             QueueUpTracksForStation(0xc, &n, RADIO_TRACK_MUSIC, settings);
-            if (!gMenu.field_ac && RandomBool(0.33f))
+            if (!gMenu.m_PrefsPlayMode && RandomBool(0.33f))
                 QueueUpTracksForStation(0xc, &n, RADIO_TRACK_ADVERT, settings);
             return;
         }
@@ -1509,7 +1510,7 @@ service:
                 m_ActiveSettings.CurrTrackIdx = m_ActiveSettings.PrevTrackIdx;
             }
             if (m_ActiveSettings.StationID == 0xc && (m_ActiveSettings.TrackTypes[0] == RADIO_TRACK_USER || !gUserTracks.GetPlayMode())) {
-                if (CPad::GetPad(0)->IsRadioTrackSkipPressed()) {
+                if (CPad::GetPad(0)->RadioTrackSkipJustDown()) {
                     StopRadio(0, 1);
                     while (IsRadioOn()) {
                         Service(AEAudioHardware.GetTrackPlayTime());

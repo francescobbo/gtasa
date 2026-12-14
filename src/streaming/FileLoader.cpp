@@ -66,7 +66,7 @@ unsigned short gModel_93fff4 = 65535; // 0x93fff4
 
 // Unit 0x5cddb0-0x5d4090 (split from Collision/BoxOwner.cpp; start: low objmap boundary, behaviour agrees): data file
 // loading (loading screen file, IDE/IPL sections, car mods / colours, cd directory, LoadLevel).
-extern int g_c510cc; // 0xc510cc
+extern int gColAccelCacheState; // 0xc510cc
 
 FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
 int FileRead(FILE* f, void* buf, int size);         // 0x5488f0
@@ -304,7 +304,7 @@ int LoadWeaponObject_5ce640(const char* l) {
     m->m_fDrawDistance = dist;
     m->SetTexDictionary(txd);
     m->SetAnimFile(anim);
-    m->SetColModel(&gColModel_9e0b50, false);
+    m->SetColModel(&gColModelWeapon, false);
     return id;
 }
 
@@ -319,7 +319,7 @@ int LoadClumpObject_5ce6c0(const char* l) {
     CBaseModelInfo* m = (CBaseModelInfo*)AddClumpModel_4d0990(id);
     m->m_nKey = HashKeyUpper(model);
     m->SetTexDictionary(txd);
-    m->SetColModel(&gColModel_9e057c, false);
+    m->SetColModel(&gColModelBBox, false);
     return id;
 }
 
@@ -723,7 +723,7 @@ void Func_5cf8a0(int extra) { // extra: the number of entities SetupIplEntities 
             continue;
         }
         CEntity* e = (CEntity*)gInstances[i];
-        if ((char)e->m_numLodChildren || gModelInfos[e->m_modelIndex]->m_fDrawDistance * gCamera.field_f0 > 300.0f)
+        if ((char)e->m_numLodChildren || gModelInfos[e->m_modelIndex]->m_fDrawDistance * gCamera.LODDistMultiplier > 300.0f)
             e->MarkAsLodEntity(); // sets flags 0x10100 (clears bit 0) and a model flag
         n = gNumInstances;
         CEntity* l = e->m_lod;
@@ -923,16 +923,16 @@ void Func_5cfec0() {
     GetModelId_4cfa50("beachball", &g_93fec0);
     GetModelId_4cfa50("sandcastle1", &gModelId_93fec4);
     GetModelId_4cfa50("sandcastle2", &gModelId_93fec8);
-    GetModelId_4cfa50("jellyfish", &gModelId_93fecc);
-    GetModelId_4cfa50("jellyfish01", &gModelId_93fed0);
-    GetModelId_4cfa50("fish1single", &gModelId_93fed4);
+    GetModelId_4cfa50("jellyfish", &gModelJellyfish);
+    GetModelId_4cfa50("jellyfish01", &gModelJellyfish01);
+    GetModelId_4cfa50("fish1single", &gModelFish1Single);
     GetModelId_4cfa50("fish1s", &g_93fed8);
-    GetModelId_4cfa50("fish2single", &g_93fedc);
+    GetModelId_4cfa50("fish2single", &gModelFish2Single);
     GetModelId_4cfa50("fish2s", &g_93fee0);
-    GetModelId_4cfa50("fish3single", &g_93fee4);
+    GetModelId_4cfa50("fish3single", &gModelFish3Single);
     GetModelId_4cfa50("fish3s", &gModelId_93fee8);
-    GetModelId_4cfa50("turtle", &gModelId_93feec);
-    GetModelId_4cfa50("dolphin", &gModelId_93fef0);
+    GetModelId_4cfa50("turtle", &gModelTurtle);
+    GetModelId_4cfa50("dolphin", &gModelDolphin);
     GetModelId_4cfa50("shark", &g_93fef4);
     GetModelId_4cfa50("submarine", &g_93fef8);
     GetModelId_4cfa50("Esc_step", &gModelId_93fefc);
@@ -1325,7 +1325,7 @@ int LoadVehicleObject_5d1570(const char* l) {
 }
 
 CPedModelInfo* AddPedModel_4d0a10(int id);           // 0x4d0a10
-extern int g_bc6120;                                 // 0xbc6120: anim groups in use
+extern int gNumAnimAssocDefinitions;                                 // 0xbc6120: anim groups in use
 int FindPedType(const char* name);                   // 0x6250f0
 unsigned short FindPedStat_625270(const char* name); // 0x625270
 char PedClassFromName_5d1360(const char* name);      // 0x5d1360
@@ -1336,18 +1336,18 @@ int FindVoice_4eeb80(const char* name, short type);  // 0x4eeb80
 int LoadPedObject_5d1e20(const char* l) {
     char model[24], txd[24], type[24], stat[24], group[24], anims[16], voiceType[20], voice1[60], voice2[60];
     int id = -1, cars1, cars2, radio1, radio2;
-    int groups = g_bc6120;
+    int groups = gNumAnimAssocDefinitions;
     sscanf(l, "%d %s %s %s %s %s %x %x %s %d %d %s %s %s", &id, model, txd, type, stat, group, &cars1, &cars2,
            anims, &radio1, &radio2, voiceType, voice1, voice2);
     CPedModelInfo* m = AddPedModel_4d0a10(id);
     m->m_nKey = HashKeyUpper(model);
     ((CBaseModelInfo*)m)->SetTexDictionary(txd);
     ((CBaseModelInfo*)m)->SetAnimFile(anims);
-    ((CBaseModelInfo*)m)->SetColModel(&gColModel_9e0970, false);
+    ((CBaseModelInfo*)m)->SetColModel(&gColModelPed1, false);
     m->m_nPedType = FindPedType(type);
     m->m_nStatType = FindPedStat_625270(stat);
     int g = groups;
-    for (int i = 0; i < g_bc6120; i++)
+    for (int i = 0; i < gNumAnimAssocDefinitions; i++)
         if (!strcmp(group, CAnimManager::GetAnimGroupName(i))) {
             g = i;
             break;
@@ -1542,7 +1542,7 @@ void Load2dEffect_5d2050(const char* l) {
     PopCurrentTxd();
 }
 
-extern CDirectory* g_95c4c8;                               // 0x95c4c8 directory entries without a model
+extern CDirectory* gExtraObjectsDir;                               // 0x95c4c8 directory entries without a model
 extern CStreamedScripts gStreamedScripts;                  // 0xabf4d0
 extern unsigned gImgPositions_95c874[6];                   // 0x95c874: same declaration as Streaming.cpp
 extern unsigned gImgSize;                                  // 0x95c850: size of GTA3.IMG (bytes, then sectors)
@@ -1632,7 +1632,7 @@ void LoadCdDirectory_5d2be0() {
             if (!_strnicmp(ext, "DFF", 3)) {
                 if (!GetModelInfoByName(e.name, &id)) {
                     e.offset |= img << 0x18;
-                    g_95c4c8->Add(&e);
+                    gExtraObjectsDir->Add(&e);
                     prev = -1;
                     continue;
                 }
@@ -1778,11 +1778,11 @@ extern char g_95c4cf;                                             // 0x95c4cf
 extern int gNumPedModels;                                         // 0x95c79c
 extern int gPedModelSlots[8];                                     // 0x95c7e8
 extern int gGroupCursor[18];                                      // 0x95c7a0
-extern int g_95c808;                                              // 0x95c808
+extern int gCurrentZoneType;                                              // 0x95c808
 extern short gGangPedsLoaded;                                     // 0x95c798
 extern int g_95c790_5d3;                                          // 0x95c790
 extern int gNumPriorityRequests;                                  // 0x95c78c
-extern int g_914078;                                              // 0x914078
+extern int gDesiredNumVehiclesLoaded;                                              // 0x914078
 extern int g_9dd094_5d3;                                          // 0x9dd094
 extern CLinkList<CEntity*> gRwObjectList;                         // 0x9dd0b8
 void LoadCdDirectory_5d2be0();                                    // 0x5d2be0
@@ -1938,8 +1938,8 @@ void Func_5d3740() {
         gPedModelSlots[i] = -1;
     for (int i = 0; i < 18; i++)
         gGroupCursor[i] = 0;
-    g_95c4c8 = new CDirectory(0x226);
-    g_95c808 = -1;
+    gExtraObjectsDir = new CDirectory(0x226);
+    gCurrentZoneType = -1;
     gGangPedsLoaded = 0;
     g_95c790_5d3 = -1;
     gNumPriorityRequests = 0;
@@ -1950,8 +1950,8 @@ void Func_5d3740() {
     gStreamingBuffers[0] = (char*)RwMallocAlign(gMaxEntrySize << 0xb, 0x800, 0);
     gMaxEntrySize /= 2;
     gStreamingBuffers[1] = gStreamingBuffers[0] + gMaxEntrySize * 0x800;
-    g_914074 = 0x3200000;
-    g_914078 = 0x16;
+    gMemoryAvailable = 0x3200000;
+    gDesiredNumVehiclesLoaded = 0x16;
     CLinkList<CEntity*>& l = gRwObjectList;
     l.nodes = new CLinkNode<CEntity*>[1000];
     l.usedHead.next = &l.usedTail;
@@ -2007,8 +2007,9 @@ void Func_5d3b60() {
 
 // the level list file (DATA\DEFAULT.DAT, DATA\GTA.DAT): texture dictionaries, IMG archives, col /
 // model / hier files, IDEs and IPLs (the first IPL first sets up object data, vehicles, streaming)
+// name: Android CFileLoader::LoadLevel
 // 0x5d3d30
-void LoadLevel_5d3d30(const char* file) {
+void LoadLevel(const char* file) {
     char name[64];
     void* txd = RwTexDictionaryGetCurrent();
     bool setup = false;
@@ -2091,9 +2092,9 @@ void LoadLevel_5d3d30(const char* file) {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_943c1c = 0.0004f; // 0x943c1c
-// 0x89b7e0 target: ??__Eg_c510e8@@YAXXZ
-float g_c510e8 = g_943c1c * 10.0; // 0xc510e8
+float gAccelConstFileLoader = 0.0004f; // 0x943c1c
+// 0x89b7e0 target: ??__EgAccelConstX10FileLoader@@YAXXZ
+float gAccelConstX10FileLoader = gAccelConstFileLoader * 10.0; // 0xc510e8
 float g_943c30 = 0.0004f;         // 0x943c30
 // 0x89b800 target: ??__Eg_c5d0f8@@YAXXZ
 float g_c5d0f8 = g_943c30 * 10.0; // 0xc5d0f8
@@ -2221,7 +2222,7 @@ void Func_5d0880(const char* path, int img) {
                     int modelId;
                     if (GetModelInfoByName(rec.name, &modelId) == 0) {
                         rec.offset |= img << 24;
-                        g_95c4c8->Add(&rec);
+                        gExtraObjectsDir->Add(&rec);
                         ok = false;
                     } else {
                         id = modelId;

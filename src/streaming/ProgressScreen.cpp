@@ -32,8 +32,8 @@
 
 // Callees and data of Func_765890 (draft; placeholders, addresses in comments).
 bool BeginClearedFrame(char r, char g, char b, char r2, char g2, char b2, short a);           // 0x54da10
-void Func_77aa40();                                                            // 0x77aa40
-void Func_737110();                                                            // 0x737110
+void ProcessWindowMessages();                                                            // 0x77aa40
+void InitFontPerFrame();                                                            // 0x737110
 void SetDefaultRenderStates();                                                            // 0x7615a0
 void DrawLoadingScreen();                                                            // 0x59c870
 void Font_736e90(unsigned char a, unsigned char b);                                                // 0x736e90
@@ -53,10 +53,10 @@ extern int gScreenH;              // 0xca3db4: timer tick (int)
 void Func_765890(int a, int b, const char* c) {
     float f8, fc, f10, f14, f18, fx;
     CRGBA tmpc; // the original builds each colour in one stack slot (the constructor at 72f340 returns the object)
-    Func_77aa40();
+    ProcessWindowMessages();
     if (!BeginClearedFrame(0, 0, 0, 0, 0, 0, 0xff))
         return;
-    Func_737110();
+    InitFontPerFrame();
     SetDefaultRenderStates();
     DrawLoadingScreen();
     f18 = (float)200.0 * ((float)gScreenW / (float)640.0);

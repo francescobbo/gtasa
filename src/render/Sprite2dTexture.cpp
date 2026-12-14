@@ -34,12 +34,14 @@ void CSprite2d::DeleteTexture() {
     }
 }
 
+// name: Android CSprite2d::SetRecipNearClip, empty, FrontendIdle order
 // 0x7569a0
-void Func_7569a0() {}
+void SetRecipNearClip() {}
 
 // Sprite texture by name (no mask), destroying the previous one.
+// name: Android CSprite2d::SetTexture(name)
 // 0x7569b0
-void CSprite2d::Func_7569b0(const char* name) {
+void CSprite2d::SetTexture(const char* name) {
     if (m_pTexture) {
         RwTextureDestroy((RwTexture *)m_pTexture);
         m_pTexture = 0;
@@ -49,8 +51,9 @@ void CSprite2d::Func_7569b0(const char* name) {
 }
 
 // Sprite m_pTexture by name and mask from the current texture dictionary (both needed).
+// name: Android CSprite2d::SetTexture(name, mask)
 // 0x7569f0
-void CSprite2d::Func_7569f0(const char* name, const char* mask) {
+void CSprite2d::SetTextureWithMask(const char* name, const char* mask) {
     if (name && mask)
         m_pTexture = RwTextureRead(name, mask);
 }

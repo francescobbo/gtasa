@@ -27,13 +27,13 @@ struct ScannerReportSound {
 // Availability test recovered from the original unit; name describes behavior, class ownership unresolved.
 // 0x4f1e80
 bool IsPoliceScannerAvailable() {
-    if (g_bf1358)
+    if (gScannerPlaybackState)
         return false;
-    if (gTimeMs < g_bf135c)
+    if (gTimeMs < gNextNewScannerDialogueTime)
         return false;
-    if (gCamera.field_3d)
+    if (gCamera.m_WideScreenOn)
         return false;
-    bool enabled = !g_bf1309;
+    bool enabled = !gScannerDisabled;
     return enabled;
 }
 
@@ -42,13 +42,13 @@ bool IsPoliceScannerAvailable() {
 // 0x4f1eb0
 void Func_4f1eb0() {
     AudioEngine.ReportFrontendAudioEvent(0x30, 0.0f, 1.0f);
-    g_bf1304 = 0.0f;
-    g_bf135c = gTimeMs + g_938388;
-    g_bf1358 = 0;
+    gScannerVolumeOffset = 0.0f;
+    gNextNewScannerDialogueTime = gTimeMs + g_938388;
+    gScannerPlaybackState = 0;
     unsigned short one = 1;
     gScannerSlotStateWords.words[0] = gScannerSlotStateWords.words[1] = one | (one << 16);
     gScannerSlotStateWords.state[4] = one;
-    g_bf1354 = 0;
+    gScannerPSControlling = 0;
     gScannerCurrentReport = 0;
     g_bf1308 = 0;
     int i = 0;
@@ -97,12 +97,12 @@ void Func_4f1f50() {
         i += 2;
     }
     if (done)
-        g_bf1358 = 4;
+        gScannerPlaybackState = 4;
 }
 
 // 0x4f2120
 void CAEPoliceScannerAudioEntity::Reset() {
-    if (g_bf1358) {
+    if (gScannerPlaybackState) {
         g_bf1308 = 1;
         if (g_bf130c) {
             g_bf130c->StopSoundAndForget();
@@ -129,7 +129,7 @@ void CAEPoliceScannerAudioEntity::PlayNextDialogueSound() {
     for (; i < 5; i++) {
         if (state[i] != 3)
             continue;
-        float vol = (float)gFrontendVolumes[0xa4] + g_bf1304;
+        float vol = (float)gFrontendVolumes[0xa4] + gScannerVolumeOffset;
         s.Initialise(i + 0x21, gScannerCurrentReport[i * 2 + 1], this, origin, vol, 1.0f, 1.0f, 1.0f, false, 0,
                      0.0f, 0);
         s.m_Event = 0xa4;
@@ -138,11 +138,11 @@ void CAEPoliceScannerAudioEntity::PlayNextDialogueSound() {
         g_bf130c = AESoundManager.RequestNewSound(&s);
         if (g_bf130c) {
             state[i] = 5;
-            g_bf1358 = 7;
+            gScannerPlaybackState = 7;
         }
         return;
     }
-    AudioEngine.ReportFrontendAudioEvent(0x31, g_bf1360 + g_bf1304, 1.0f);
+    AudioEngine.ReportFrontendAudioEvent(0x31, g_bf1360 + gScannerVolumeOffset, 1.0f);
     AudioEngine.ReportFrontendAudioEvent(0x30, 0.0f, 1.0f);
     if (g_bf1310 == 0) {
         g_bf1310 = 1;
@@ -155,15 +155,15 @@ void CAEPoliceScannerAudioEntity::PlayNextDialogueSound() {
         } while (--n);
         g_bf1314 = gTimeMs + g_938390;
         g_bf1318 = 0;
-        g_bf1358 = 2;
+        gScannerPlaybackState = 2;
     } else
         Func_4f1eb0();
 }
 
 // 0x4f2420
 void CAEPoliceScannerAudioEntity::DisableScanner(char a0, int a1) {
-    g_bf1309 = 1;
-    if (a0 && g_bf1358 && g_bf1354) {
+    gScannerDisabled = 1;
+    if (a0 && gScannerPlaybackState && gScannerPSControlling) {
         StopScanner(a1);
         return;
     }
@@ -182,7 +182,7 @@ float g_bf1300 = g_938380 * 10.0; // 0xbf1300
 // the two lists of a report, unless one is going on
 // 0x4f1de0
 void PopulateScannerDialogueLists(int* a, int* b) {
-    if (g_bf1358)
+    if (gScannerPlaybackState)
         return;
     for (short i = 0; i < 5; i++) {
         gScannerReportIntro.Pairs[i] = a[i];
@@ -210,12 +210,12 @@ void CAEPoliceScannerAudioEntity::PrepSlots() {
 
 // clears the flag DisableScanner (0x4f2420) sets
 // 0x4f2040
-void CAEPoliceScannerAudioEntity::EnableScanner() { g_bf1309 = 0; }
+void CAEPoliceScannerAudioEntity::EnableScanner() { gScannerDisabled = 0; }
 
 // a report going on is cut (its sound stopped when stopNow)
 // 0x4f2050
 void CAEPoliceScannerAudioEntity::StopScanner(int stopNow) {
-    if (!g_bf1358)
+    if (!gScannerPlaybackState)
         return;
     g_bf1308 = 1;
     if (!(char)stopNow)
@@ -229,7 +229,7 @@ void CAEPoliceScannerAudioEntity::StopScanner(int stopNow) {
 
 // 0x4f2090
 CAEPoliceScannerAudioEntity::~CAEPoliceScannerAudioEntity() {
-    if (g_bf1354 == this && g_bf1358) {
+    if (gScannerPSControlling == this && gScannerPlaybackState) {
         g_bf1308 = 1;
         if (g_bf130c) {
             g_bf130c->StopSoundAndForget();
@@ -241,17 +241,17 @@ CAEPoliceScannerAudioEntity::~CAEPoliceScannerAudioEntity() {
 
 // 0x4f2160
 void CAEPoliceScannerAudioEntity::PlayPoliceScannerDialogue(short* a, short* b) {
-    if (g_bf1358)
+    if (gScannerPlaybackState)
         return;
     unsigned now = gTimeMs;
-    if (now < g_bf135c || gCamera.field_3d || g_bf1309)
+    if (now < gNextNewScannerDialogueTime || gCamera.m_WideScreenOn || gScannerDisabled)
         return;
     PopulateScannerDialogueLists((int*)a, (int*)b);
-    g_bf1354 = this;
+    gScannerPSControlling = this;
     g_bf1310 = 0;
     gScannerCurrentReport = gScannerReportIntro.IDs;
     PrepSlots(); // the original's call: this in ecx
-    g_bf1358 = 2;
+    gScannerPlaybackState = 2;
     g_bf1318 = now + g_93838c;
     g_bf1314 = now + g_938390;
 }
@@ -361,12 +361,12 @@ if (ped->m_intelligence->GetTaskSwim()) {
 // (0xbf1308, forced by 0xbfc485) resets it
 // 0x4f28c0
 void CAEPoliceScannerAudioEntity::Service() {
-    if (gCamera.field_3d && g_bf1358)
+    if (gCamera.m_WideScreenOn && gScannerPlaybackState)
         g_bf1308 = 1;
     // Matching: bind the delay early, but retain its native load after the frontend callbacks.
     const unsigned& startDelay = g_93839c;
     char abortRequested = g_bf1308;
-    switch (g_bf1358) {
+    switch (gScannerPlaybackState) {
         case 0:
             return;
         case 1:
@@ -395,11 +395,11 @@ void CAEPoliceScannerAudioEntity::Service() {
             }
             if (gTimeMs < g_bf1318)
                 return;
-            g_bf1304 = gVehicleAudioRadioDriver ? 0.0f : g_9383a4;
-            AudioEngine.ReportFrontendAudioEvent(0x31, g_bf1360 + g_bf1304, 1.0f);
-            AudioEngine.ReportFrontendAudioEvent(0x2f, g_9383a0 + g_bf1304, 1.0f);
+            gScannerVolumeOffset = gVehicleAudioRadioDriver ? 0.0f : g_9383a4;
+            AudioEngine.ReportFrontendAudioEvent(0x31, g_bf1360 + gScannerVolumeOffset, 1.0f);
+            AudioEngine.ReportFrontendAudioEvent(0x2f, g_9383a0 + gScannerVolumeOffset, 1.0f);
             g_bf1318 = gTimeMs + startDelay;
-            g_bf1358 = 5;
+            gScannerPlaybackState = 5;
             return;
         }
         case 5:
@@ -409,10 +409,10 @@ void CAEPoliceScannerAudioEntity::Service() {
             }
             if (gTimeMs < g_bf1318)
                 return;
-            if (!g_bf1354)
+            if (!gScannerPSControlling)
                 return;
-            g_bf1358 = 7;
-            g_bf1354->PlayNextDialogueSound();
+            gScannerPlaybackState = 7;
+            gScannerPSControlling->PlayNextDialogueSound();
             return;
     }
 }
@@ -426,7 +426,7 @@ void CAEPoliceScannerAudioEntity::UpdateParameters(CAESound* sound, short playPo
     if (pos == -1) {
         g_bf130c = 0;
         if (g_bf1308) {
-            if (!g_bf1358)
+            if (!gScannerPlaybackState)
                 return;
             g_bf1308 = 1;
             Func_4f1eb0();

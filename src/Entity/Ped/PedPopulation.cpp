@@ -75,9 +75,9 @@ short gPedGroupCounts[36]; // 0xc9bfd0 36 entries: gap to gGroupCounts (0xc9c018
 short gGroupCounts[60]; // 0xc9c018
 unsigned short gCarGroupModels[34][23]; // 0xc9c090 23 car models per popcycle group (2000: none); 18..27 the gangs' cars
 unsigned short gPedGroupModels[57][21]; // 0xc9c6b0
-char g_c9d00a; // 0xc9d00a
+char gDontCreateRandomGangMembers; // 0xc9d00a name: Android CPopulation::m_bDontCreateRandomGangMembers
 int g_c9d010_604; // 0xc9d010 (peds with flag 0x470 bit 16)
-int gPedTypeCounts_c9bf78[21]; // 0xc9bf78 live peds per category (indexed by ped type)
+int gPedTypeCounts[21]; // 0xc9bf78 live peds per category (indexed by ped type)
 extern char gCheatActive[0x5c]; // 0x9e0c58
 unsigned char gPedGroupChances[8640]; // 0xc98fe8
 CIdList gGangCars[11]; // 0xc9bd80
@@ -93,7 +93,7 @@ CBaseModelInfo* gModelInfos[20000]; // 0xb12818
 int gCurrArea; // 0xbffbe4
 CZoneInfo* gCurrentZoneInfo; // 0xc98fd8
 unsigned char gPedCountTable[12][2][20]; // 0xc9b1a8
-unsigned char g_c9d00e_d; // 0xc9d00e
+unsigned char gInPoliceStation; // 0xc9d00e name: Android CPopulation::bInPoliceStation
 float g_c98fb0; // 0xc98fb0 quotas
 float g_c98fb4; // 0xc98fb4 quotas
 float g_c98fb8; // 0xc98fb8 quotas
@@ -102,8 +102,8 @@ extern float g_c98fb0; // 0xc98fb0
 extern float g_c98fb4; // 0xc98fb4
 extern float g_c98fb8; // 0xc98fb8
 extern float g_c9bce8; // 0xc9bce8
-char g_c9d00b; // 0xc9d00b
-char g_c9d00c; // 0xc9d00c
+char gOnlyCreateRandomGangMembers; // 0xc9d00b name: Android CPopulation::m_bOnlyCreateRandomGangMembers
+char gDontCreateRandomCops; // 0xc9d00c name: Android CPopulation::m_bDontCreateRandomCops
 char gPlayerNearBigRoad; // 0xc9d00d
 float g_c98fa0; // 0xc98fa0
 float g_c98fa4; // 0xc98fa4
@@ -116,9 +116,9 @@ extern float g_c9bce8; // 0xc9bce8
 float g_ca6dc0; // 0xca6dc0 the partner offset
 float g_ca6dc4; // 0xca6dc4 the partner offset
 extern int gPedModelSlots[8];            // 0x95c7e8 eight ped model slots
-int g_c98fdc; // 0xc98fdc (population table indices)
-int g_c98fe0; // 0xc98fe0 (population table indices)
-int g_c98fe4; // 0xc98fe4 (population table indices)
+int gPopCycleCurrentZoneType; // 0xc98fdc (population table indices) name: Android CPopCycle::m_nCurrentZoneType
+int gPopCycleCurrentTimeOfWeek; // 0xc98fe0 (population table indices) name: Android CPopCycle::m_nCurrentTimeOfWeek
+int gPopCycleCurrentTimeIndex; // 0xc98fe4 (population table indices) name: Android CPopCycle::m_nCurrentTimeIndex
 extern ObjectPool<CDummy>* gDummyPool;                                  // 0xc018b8
 extern unsigned char gPlayerIndex;                                              // 0xc100bc
 CVector* FindPlayerCoors_560f20(int player);                                    // 0x560f20 (int: the callee tests the sign of the dword, slice3)
@@ -127,7 +127,7 @@ void Func_633ef0(CEntity* dummy, CVector* player);                              
 void Func_62fa50(CPed* ped, CVector* player);                                   // 0x62fa50
 extern short gWeatherRegion;                                                    // 0xd0d064
 int g_c9d014; // 0xc9d014
-extern char g_bd6f3e;                                                           // 0xbd6f3e
+extern char gCutsceneProcessing;                                                           // 0xbd6f3e
 void Func_6340c0();                                                             // 0x6340c0
 bool AnySpecialCarFlag_4075e0();                                                // 0x4075e0
 void RequestModel_408b00(int id, int flags);                                    // 0x408b00
@@ -143,12 +143,12 @@ void Func_633af0();                                                             
 float Func_62f090();                                                            // 0x62f090
 bool Func_632500(float a, float b, float c, float d);                           // 0x632500
 int Func_6337f0(CVector pos, float a, float b, float c, float d, int e, int f); // 0x6337f0
-float g_945cb0 = 1.0f; // 0x945cb0
-char g_c9bd1e_62e; // 0xc9bd1e
-char g_c9bd1f; // 0xc9bd1f
-extern int g_945cb4;              // 0x945cb4
-int g_945cb8 = 25; // 0x945cb8
-int g_945cbc = 40; // 0x945cbc
+float gPedDensityMultiplier = 1.0f; // 0x945cb0 name: Android CPopulation::PedDensityMultiplier
+char gZoneChangeHasHappened; // 0xc9bd1e name: Android CPopulation::bZoneChangeHasHappened (cleared in Initialise, never read, as here)
+char gCountDownToPedsAtStart; // 0xc9bd1f name: Android CPopulation::m_CountDownToPedsAtStart
+extern int gAllRandomPedsThisType;              // 0x945cb4
+int gMaxNumberOfPedsInUse = 25; // 0x945cb8 name: Android CPopulation::MaxNumberOfPedsInUse
+int gNumberOfPedsInUseInterior = 40; // 0x945cbc name: Android CPopulation::NumberOfPedsInUseInterior
 void LoadPedGroups();             // 0x5da5e0
 void LoadCarGroups();             // 0x5da7b0
 
@@ -180,7 +180,7 @@ int Func_62d160() {
     float best = 0.0f;
     int g = 0;
     for (int i = 0; i < 10; i++) {
-        float v = (float)(d[i] / sum - (float)(gPedTypeCounts_c9bf78 + 7)[i] / g_c98fb8);
+        float v = (float)(d[i] / sum - (float)(gPedTypeCounts + 7)[i] / g_c98fb8);
         if (i == 0) {
             if (0.0f < v)
                 best = v;
@@ -208,7 +208,7 @@ static inline float Scaled_62d4(float v) {
 bool Func_62d4d0(int* type, int* model, bool noGangs, bool noCops) {
     if (!gCurrentZoneInfo)
         return false;
-    if (g_c9d00e_d) {
+    if (gInPoliceStation) {
         float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
         if ((int)(r * 100.0) < 0x46) {
             *type = 6;
@@ -216,23 +216,23 @@ bool Func_62d4d0(int* type, int* model, bool noGangs, bool noCops) {
             return true;
         }
     }
-    float dealers = g_c9bce8 - (gPedTypeCounts_c9bf78 + 6)[0];
-    float gangCount = (float)((gPedTypeCounts_c9bf78 + 6)[1] + 0.0);
+    float dealers = g_c9bce8 - (gPedTypeCounts + 6)[0];
+    float gangCount = (float)((gPedTypeCounts + 6)[1] + 0.0);
     for (int i = 2; i <= 10; i++)
-        gangCount = gangCount + (gPedTypeCounts_c9bf78 + 6)[i];
+        gangCount = gangCount + (gPedTypeCounts + 6)[i];
     float gangs = g_c98fb8 - gangCount;
-    if (g_c9d00b)
+    if (gOnlyCreateRandomGangMembers)
         gangs = 50.0f;
-    if (g_c9d00a || noGangs)
+    if (gDontCreateRandomGangMembers || noGangs)
         gangs = -10.0f;
-    float cops = g_c98fb4 - gPedTypeCounts_c9bf78[18];
+    float cops = g_c98fb4 - gPedTypeCounts[18];
     if (GangWarFightingGoingOn() & 0xff)
         cops = -10.0f;
-    if (g_c9d00c || noCops)
+    if (gDontCreateRandomCops || noCops)
         cops = -10.0f;
     if (gCurrentZoneInfo && (gCurrentZoneInfo->m_popFlags & 0x80))
         cops = -10.0f;
-    float civs = g_c98fb0 - (gPedTypeCounts_c9bf78[19] + gPedTypeCounts_c9bf78[20]);
+    float civs = g_c98fb0 - (gPedTypeCounts[19] + gPedTypeCounts[20]);
     civs = Scaled_62d4(civs);
     cops = Scaled_62d4(cops);
     dealers = Scaled_62d4(dealers);
@@ -273,7 +273,7 @@ bool Func_62d4d0(int* type, int* model, bool noGangs, bool noCops) {
             } else {
                 *model = -1;
             }
-            if (g_c9d00b)
+            if (gOnlyCreateRandomGangMembers)
                 return false;
             gangs = 0.0f;
             continue;
@@ -301,7 +301,7 @@ int ChoosePedModel() {
     for (int tries = 0;;) {
         float r = (float)(rand() & 0xffff) * 3.0517578125e-05;
         int v = (int)(r * 100.0);
-        unsigned char* q = &gPedGroupChances[((gCurrentZoneInfo->m_popFlags & 0x1f) + (g_c98fe0 + g_c98fe4 * 2) * 0x14) * 0x12];
+        unsigned char* q = &gPedGroupChances[((gCurrentZoneInfo->m_popFlags & 0x1f) + (gPopCycleCurrentTimeOfWeek + gPopCycleCurrentTimeIndex * 2) * 0x14) * 0x12];
         int kind = 0;
         while (*q <= v) {
             v -= *q;
@@ -335,7 +335,7 @@ bool Func_62db30(int model) {
     int flags = zone->PopRaces & 0xf;
     if (bar && !(flags & (1 << (bar - 1))))
         return false;
-    unsigned char* q = &gPedGroupChances[((zone->m_popFlags & 0x1f) + (g_c98fe4 * 2 + g_c98fe0) * 0x14) * 0x12];
+    unsigned char* q = &gPedGroupChances[((zone->m_popFlags & 0x1f) + (gPopCycleCurrentTimeIndex * 2 + gPopCycleCurrentTimeOfWeek) * 0x14) * 0x12];
     for (int kind = 0; kind < 0x12; kind++, q++) {
         if (*q <= 0)
             continue;
@@ -359,14 +359,14 @@ bool IsModelInGroupOfType(int model, int type) {
     return false;
 }
 
-extern float g_d0d074;                 // 0xd0d074
+extern float gRain;                 // 0xd0d074
 bool Func_469de0();                    // 0x469de0
 // the table's ped count scaled down by sqrt(0xd0d074) (not while the player drives 0x1a4 / 0x1b6
 // with 0x469de0, nor with 0x43fa60)
 // 0x62dcf0
 int Func_62dcf0() {
-    int n = gPedCountTable[g_c98fe4][g_c98fe0][g_c98fdc];
-    float f = sqrtf(g_d0d074);
+    int n = gPedCountTable[gPopCycleCurrentTimeIndex][gPopCycleCurrentTimeOfWeek][gPopCycleCurrentZoneType];
+    float f = sqrtf(gRain);
     f = (float)(1.0 - f * 0.7999999970197678);
     if (Func_469de0()) {
         CPed* p = (CPed*)FindPlayerPed(-1);
@@ -386,7 +386,7 @@ int Func_62dcf0() {
 int ChooseCarGroup() {
     float r = (float)(rand() & 0xffff) * 3.0517578125e-05;
     int v = (int)(r * 100.0);
-    unsigned char* q = &gPedGroupChances[((gCurrentZoneInfo->m_popFlags & 0x1f) + (g_c98fe0 + g_c98fe4 * 2) * 0x14) * 0x12];
+    unsigned char* q = &gPedGroupChances[((gCurrentZoneInfo->m_popFlags & 0x1f) + (gPopCycleCurrentTimeOfWeek + gPopCycleCurrentTimeIndex * 2) * 0x14) * 0x12];
     int i = 0;
     while (*q < v) {
         v -= *q;
@@ -400,10 +400,10 @@ float g_945c5c_62d[15] = {0.05f, 0.2f, 0.3f, 0.35f, 0.4f, 0.5f, 0.55f, 0.6f, 0.6
 // once a minute: each record with a level above 10 may raise its counter (up to 15)
 // 0x62de90
 void Func_62de90() {
-    if (!g_9e2630 || gTimeMs / 60000 == gPrevTimeInMs / 60000)
+    if (!gGangWarsActive || gTimeMs / 60000 == gPrevTimeInMs / 60000)
         return;
     CZoneInfo* z = gZoneInfos;
-    for (int i = 0; i < g_c2eff0; i++, z++) {
+    for (int i = 0; i < gTotalNumberOfZoneInfos; i++, z++) {
         if (z->GangStrength[1] > 10 || z->GangStrength[0] > 10 || z->GangStrength[2] > 10) {
             int k = z->DealerStrength;
             if (z->DealerStrength >= 0xe)
@@ -455,9 +455,9 @@ float g_c98fbc_62e1; // 0xc98fbc shares
 float g_c98fc0_62e1; // 0xc98fc0 shares
 float g_c98fc4_62e1; // 0xc98fc4 shares
 float g_c98fc8_62e1; // 0xc98fc8 shares
-unsigned char gPopCyc_c9b388[12][2][20]; // 0xc9b388
-unsigned char gPopCyc_c9b568[12][2][20]; // 0xc9b568
-unsigned char gPopCyc_c9b748[12][2][20]; // 0xc9b748
+unsigned char gPopCyclePercCops[12][2][20]; // 0xc9b388 name: Android CPopCycle::m_nPercCops
+unsigned char gPopCyclePercGang[12][2][20]; // 0xc9b568 name: Android CPopCycle::m_nPercGang
+unsigned char gPopCyclePercDealers[12][2][20]; // 0xc9b748 name: Android CPopCycle::m_nPercDealers
 unsigned char gPopCycle[12][2][20]; // 0xc9b928
 unsigned char gPopCyc[12][2][20]; // 0xc9bb08
 extern float gFlt_943ff0;                                                     // 0x943ff0
@@ -507,12 +507,12 @@ void Func_62e150() {
     } else {
         g_c98fbc_62e1 = 1.0f - g_c98fc8_62e1 - g_c98fc4_62e1 - g_c98fc0_62e1;
     }
-    float dealers = (float)(gPopCyc_c9b748[g_c98fe4][g_c98fe0][g_c98fdc] * g_c98fc8_62e1 * (double)0.01f);
-    float gangs = (float)(gPopCyc_c9b568[g_c98fe4][g_c98fe0][g_c98fdc] * g_c98fc4_62e1 * (double)0.01f);
-    float cops = (float)(gPopCyc_c9b388[g_c98fe4][g_c98fe0][g_c98fdc] * g_c98fc0_62e1 * (double)0.01f);
-    float civs = (float)(gPedCountTable[g_c98fe4][g_c98fe0][g_c98fdc] * g_c98fbc_62e1 * (double)0.01f);
+    float dealers = (float)(gPopCyclePercDealers[gPopCycleCurrentTimeIndex][gPopCycleCurrentTimeOfWeek][gPopCycleCurrentZoneType] * g_c98fc8_62e1 * (double)0.01f);
+    float gangs = (float)(gPopCyclePercGang[gPopCycleCurrentTimeIndex][gPopCycleCurrentTimeOfWeek][gPopCycleCurrentZoneType] * g_c98fc4_62e1 * (double)0.01f);
+    float cops = (float)(gPopCyclePercCops[gPopCycleCurrentTimeIndex][gPopCycleCurrentTimeOfWeek][gPopCycleCurrentZoneType] * g_c98fc0_62e1 * (double)0.01f);
+    float civs = (float)(gPedCountTable[gPopCycleCurrentTimeIndex][gPopCycleCurrentTimeOfWeek][gPopCycleCurrentZoneType] * g_c98fbc_62e1 * (double)0.01f);
     float civs2 = (float)(Func_62dcf0() * g_c98fbc_62e1 * (double)0.01f);
-    int limit = gPopCyc[g_c98fe4][g_c98fe0][g_c98fdc];
+    int limit = gPopCyc[gPopCycleCurrentTimeIndex][gPopCycleCurrentTimeOfWeek][gPopCycleCurrentZoneType];
     if (IsPlayerInSpecialArea() && limit <= 0x14)
         limit = 0x14;
     float w = 1.0f - gFlt_943ff0;
@@ -530,7 +530,7 @@ void Func_62e150() {
     g_c98fb8 = gangs * L;
     g_c98fb4 = cops * L;
     g_c98fb0 = civs2 * L;
-    float M = (float)gPopCycle[g_c98fe4][g_c98fe0][g_c98fdc];
+    float M = (float)gPopCycle[gPopCycleCurrentTimeIndex][gPopCycleCurrentTimeOfWeek][gPopCycleCurrentZoneType];
     g_c98fac = dealers * M;
     g_c98fa8 = gangs * M;
     g_c98fa4 = cops * M;
@@ -549,19 +549,19 @@ void Func_62e5a0() {
     unsigned char h = gClockHours;
     switch (gClockDayOfWeek) {
         case 0:
-        case 7: g_c98fe0 = 1; break;
-        case 1: g_c98fe0 = h < 20; break;
+        case 7: gPopCycleCurrentTimeOfWeek = 1; break;
+        case 1: gPopCycleCurrentTimeOfWeek = h < 20; break;
         case 2:
         case 3:
         case 4:
-        case 5: g_c98fe0 = 0; break;
-        case 6: g_c98fe0 = h >= 20; break;
+        case 5: gPopCycleCurrentTimeOfWeek = 0; break;
+        case 6: gPopCycleCurrentTimeOfWeek = h >= 20; break;
     }
-    g_c98fe4 = h >> 1;
+    gPopCycleCurrentTimeIndex = h >> 1;
     CVector p = *FindPlayerCoors_560f20(gPlayerIndex);
     if (p.z < 950.0 || !gCurrentZoneInfo) {
         gCurrentZoneInfo = GetZoneInfo(&p.x, &gPlayerZone);
-        g_c98fdc = gCurrentZoneInfo->m_popFlags & 0x1f;
+        gPopCycleCurrentZoneType = gCurrentZoneInfo->m_popFlags & 0x1f;
     }
     Func_62e150();
     Func_62de90();
@@ -587,20 +587,20 @@ int Func_62e760() {
 // population init: counters cleared, the ped and car groups
 // 0x62e7d0
 void InitPopulation() {
-    g_945cb0 = 1.0f;
+    gPedDensityMultiplier = 1.0f;
     for (int i = 0; i < 20; i++)
         if (i != 5) // 0xc9bf90 is not one of them
-            (gPedTypeCounts_c9bf78 + 1)[i] = 0;
-    g_c9bd1f = 5;
-    g_c9bd1e_62e = 0;
-    g_945cb4 = -1;
-    g_945cb8 = 0x19;
-    g_945cbc = 0x28;
-    g_c9d00a = 0;
-    g_c9d00b = 0;
-    g_c9d00c = 0;
+            (gPedTypeCounts + 1)[i] = 0;
+    gCountDownToPedsAtStart = 5;
+    gZoneChangeHasHappened = 0;
+    gAllRandomPedsThisType = -1;
+    gMaxNumberOfPedsInUse = 0x19;
+    gNumberOfPedsInUseInterior = 0x28;
+    gDontCreateRandomGangMembers = 0;
+    gOnlyCreateRandomGangMembers = 0;
+    gDontCreateRandomCops = 0;
     gPlayerNearBigRoad = 0;
-    g_c9d00e_d = 0;
+    gInPoliceStation = 0;
     LoadPedGroups();
     LoadCarGroups();
 }
@@ -748,10 +748,10 @@ void PedStatsInit(CPed* pedBytes, char remove) {
     }
     switch (type) {
         case 4:
-        case 20: gPedTypeCounts_c9bf78[20] += d; break;
+        case 20: gPedTypeCounts[20] += d; break;
         case 5:
-        case 22: gPedTypeCounts_c9bf78[19] += d; break;
-        case 6: gPedTypeCounts_c9bf78[18] += d; break;
+        case 22: gPedTypeCounts[19] += d; break;
+        case 6: gPedTypeCounts[18] += d; break;
         case 7:
         case 8:
         case 9:
@@ -762,11 +762,11 @@ void PedStatsInit(CPed* pedBytes, char remove) {
         case 14:
         case 15:
         case 16:
-            gPedTypeCounts_c9bf78[type] += d;
+            gPedTypeCounts[type] += d;
             break;
-        case 17: gPedTypeCounts_c9bf78[6] += d; break;
+        case 17: gPedTypeCounts[6] += d; break;
         case 18:
-        case 19: gPedTypeCounts_c9bf78[17] += d; break;
+        case 19: gPedTypeCounts[17] += d; break;
     }
 }
 
@@ -844,11 +844,11 @@ int Func_62f2f0(int model) {
 }
 
 // the special vehicle's driver models (see 0x62f2f0) become deletable again
-void SetModelIsDeletable_40a060(int id); // 0x40a060
+void SetModelIsDeletable(int id); // 0x40a060
 void SetModelTxdIsDeletable(int id); // 0x40a0c0
 int GetRegionalPedModel();           // 0x408000
 static inline void Release_62f(int id) {
-    SetModelIsDeletable_40a060(id);
+    SetModelIsDeletable(id);
     SetModelTxdIsDeletable(id);
 }
 // 0x62f3d0
@@ -916,8 +916,8 @@ int CIdList::CountMembers() {
     return n;
 }
 
-bool IsInListA_46f830(int v);              // 0x46f830
-bool IsInListB_46f900(int v);              // 0x46f900
+bool HasCarModelBeenSuppressed(int v);              // 0x46f830
+bool HasVehicleModelBeenBlockedByScript(int v);              // 0x46f900
 int IsModelLoadedAndListed_408270(int id); // 0x408270
 // a random model of the list weighted by the model infos' +0x52 (only kinds 0..2 and 8 when
 // filtered), up to 10 tries for one not in use; -1 for none
@@ -965,7 +965,7 @@ int CIdList::ChooseModel(char lowWanted, char filtered) {
             id = filtered ? sel[k] : ids[k];
             f = ((CVehicleModelInfo*)gModelInfos[id])->field_52;
         }
-        if (!IsInListA_46f830(id) && !IsInListB_46f900(id) && !(char)IsModelLoadedAndListed_408270(id) && (!lowWanted || gModelInfos[id]->m_nRefCount < 3))
+        if (!HasCarModelBeenSuppressed(id) && !HasVehicleModelBeenBlockedByScript(id) && !(char)IsModelLoadedAndListed_408270(id) && (!lowWanted || gModelInfos[id]->m_nRefCount < 3))
             return id;
     }
     return -1;
@@ -1022,9 +1022,9 @@ void Func_62fa50(CPed* ped, CVector* centre) {
             d = (float)(d - 30.0);
         else if ((ped->m_nSecondPedFlags & 0x400000) && ped->m_VehDeadInFrontOf)
             d = 0.0f;
-        if (gCamera.field_f4 * 65.0 * Func_62f090() < (double)d)
+        if (gCamera.GenerationDistMultiplier * 65.0 * Func_62f090() < (double)d)
             goto offscreen;
-        if (!(ped->m_nSecondPedFlags & 0x40) && Func_62f090() * 54.5 * gCamera.field_f4 < (double)d)
+        if (!(ped->m_nSecondPedFlags & 0x40) && Func_62f090() * 54.5 * gCamera.GenerationDistMultiplier < (double)d)
             goto offscreen;
         if (!(Func_62f090() * 25.0 < (double)d)) {
             ped->m_nTimeTillWeNeedThisPed = gTimeMs + (t == 6 ? 10000 : 4000);
@@ -1297,14 +1297,14 @@ placed:
 __declspec(noinline) bool Func_62e100(int model); // 0x62e100
 bool Func_62eac0(int model, const char* name);              // 0x62eac0
 bool Func_62e930(int a, int b);                   // 0x62e930
-extern int g_945cbc;                              // 0x945cbc
-extern float g_d0d074;                            // 0xd0d074
+extern int gNumberOfPedsInUseInterior;                              // 0x945cbc
+extern float gRain;                            // 0xd0d074
 // a loaded ped model of the eight slots matching the filters, lowest use count first (3 rounds,
 // 5 in interiors, 7 without a6); -1, or 7 without a6
 // 0x630b50
 int ChooseCivilianModel(char a0, char a1, int a2, int a3, int a4, char a5, char a6, char a7, char* name) {
     int rounds = 3;
-    if (gCurrArea && g_945cbc > 0x14)
+    if (gCurrArea && gNumberOfPedsInUseInterior > 0x14)
         rounds = 5;
     if (!a6)
         rounds = 7;
@@ -1332,7 +1332,7 @@ int ChooseCivilianModel(char a0, char a1, int a2, int a3, int a4, char a5, char 
                 continue;
             if (a4 >= 0 && !Func_62e930(mi->m_nStatType, a4))
                 continue;
-            if (!(g_d0d074 < 0.1f) && (mi->m_nStatType == 0x26 || mi->m_nStatType == 0x27))
+            if (!(gRain < 0.1f) && (mi->m_nStatType == 0x26 || mi->m_nStatType == 0x27))
                 continue;
             return m;
         }
@@ -1371,8 +1371,8 @@ static void DeletePed_62d(CPed* ped) {
 // Draft: spawns a ped at pos (param_1) for requester param_2 when the spot is free; 0 when refused.
 // The ped and its event objects are freed again on every refusal path.
 void* Func_630840(float* param_1, CEntity* param_2) {
-    if (gCamera.IsSphereVisibleM((CVector*)param_1, 2.0f, &gCamera.field_a4c) ||
-        (gCamera.m_bMirrorActive && gCamera.IsSphereVisibleM((CVector*)param_1, 2.0f, &gCamera.field_a94))) {
+    if (gCamera.IsSphereVisibleM((CVector*)param_1, 2.0f, &gCamera.m_matInverse) ||
+        (gCamera.m_bMirrorActive && gCamera.IsSphereVisibleM((CVector*)param_1, 2.0f, &gCamera.m_matMirrorInverse))) {
         CPed* pl = (CPed*)FindPlayerPed(-1);
         CVector* pf = pl->m_matrix == 0 ? pl->m_placement.GetPos() : &pl->m_matrix->pos;
         float dy = param_1[1] - pf->y;
@@ -1493,7 +1493,7 @@ int Func_407fc0();                                             // 0x407fc0
 int Func_407fe0();                                             // 0x407fe0
 int ComputeTargetDoorToEnterAsPassenger(CVehicle* veh, int seat);                      // 0x6758b0
 bool Func_676970(CPed* ped, CVehicle* veh, int door, bool driver); // 0x676970
-extern float g_d0d074;                                         // 0xd0d074 rain
+extern float gRain;                                         // 0xd0d074 rain
 // a ped (driver when driver is set) put into veh: a special vehicle's own model, a fixed type for
 // the emergency / service models, a model of the population slots for 0x23a, the gang (type 14..23)
 // ones, else 0x630e10's; seat < 0 for no door; as a mission occupant (type 20) when mission
@@ -1693,7 +1693,7 @@ CPed* Func_631570(CVehicle* vehicle, bool driver, int pedType, int seat, bool co
             goto check;
         case 0x23a: {
             int rounds = 3;
-            if (gCurrArea && g_945cbc > 0x14)
+            if (gCurrArea && gNumberOfPedsInUseInterior > 0x14)
                 rounds = 5;
             for (int use = 0; use < rounds; use++)
                 for (int* slot = gPedModelSlots; slot < gPedModelSlots + 8; slot++) {
@@ -1707,7 +1707,7 @@ CPed* Func_631570(CVehicle* vehicle, bool driver, int pedType, int seat, bool co
                         continue;
                     if (gCurrArea && (unsigned)(mi->m_nPedType - 6) <= 0x10)
                         continue;
-                    if (!(g_d0d074 < 0.1f) && (mi->m_nStatType == 0x26 || mi->m_nStatType == 0x27))
+                    if (!(gRain < 0.1f) && (mi->m_nStatType == 0x26 || mi->m_nStatType == 0x27))
                         continue;
                     model = m;
                     type = mi->m_nPedType;
@@ -1876,10 +1876,10 @@ bool Func_631fc0(int model, C2dEffectAttractor* fx, CVector pos, CEntity* e, int
 
 // 0x6319b0
 // Draft: only in area 4. Finds the first streamed model slot of the current level (3 or 5 levels,
-// by g_945cbc) that passes the type test, then calls 0x6196d0 with its type and a random offset.
+// by gNumberOfPedsInUseInterior) that passes the type test, then calls 0x6196d0 with its type and a random offset.
 void Func_6319b0(CVector* param_1) {
     if (gCurrArea != 4) return;
-    int n = (g_945cbc > 0x14) ? 5 : 3;
+    int n = (gNumberOfPedsInUseInterior > 0x14) ? 5 : 3;
     int slot = -1;
     bool found = false;
     for (int lvl = 0; lvl < n && !found; lvl++) {
@@ -1891,7 +1891,7 @@ void Func_6319b0(CVector* param_1) {
             int type = ((CPedModelInfo*)d)->m_nPedType;
             // area 0: the 0x62e100 result decides; otherwise only the type range counts
             bool test = (gCurrArea == 0) ? Func_62e100(s) : ((unsigned)(type - 6) > 0x10u);
-            if (test && (g_d0d074 < 0.1f || (type != 0x26 && type != 0x27))) {
+            if (test && (gRain < 0.1f || (type != 0x26 && type != 0x27))) {
                 slot = s;
                 found = true;
             }
@@ -2021,7 +2021,7 @@ CWeaponInfo* GetWeaponInfo_7771e0(int type, char skill);                        
 /* gCarCounts[3] */                                                                                                                    // 0x9e0be0
 /* gCarCounts[5] */                                                                                                                    // 0x9e0be8
 /* gCarCounts[6] */                                                                                                                    // 0x9e0bec
-extern float g_9141a4;                                                                                                                      // 0x9141a4
+extern float gCarDensityMultiplier;                                                                                                                      // 0x9141a4
 extern int g_9141a8;                                                                                                                        // 0x9141a8
 extern unsigned char gClockHours;                                                                                                          // 0xbfd4c7 clock hours
 
@@ -2070,12 +2070,12 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
     CWanted* wanted = pp->m_playerData ? pp->m_playerData->m_pWanted : 0;
     if (wanted->m_WantedLevel > 2) {
         CWanted* w = ((CPed*)rec->m_ped)->m_playerData ? ((CPed*)rec->m_ped)->m_playerData->m_pWanted : 0;
-        if (gPedTypeCounts_c9bf78[18] < w->m_MaxCopsInPursuit && !GangWarFightingGoingOn() && !(((CPed*)rec->m_ped)->m_nPedFlags & 0x100)) {
+        if (gPedTypeCounts[18] < w->m_MaxCopsInPursuit && !GangWarFightingGoingOn() && !(((CPed*)rec->m_ped)->m_nPedFlags & 0x100)) {
             CWanted* w2 = ((CPed*)rec->m_ped)->m_playerData ? ((CPed*)rec->m_ped)->m_playerData->m_pWanted : 0;
             bool go = false;
             if (gCarCounts[1] >= w2->field_1a)
                 go = true;
-            else if ((float)(unsigned short)rec->m_nCarDensityForCurrentZone * g_9141a4 <= (float)gCarCounts[0])
+            else if ((float)(unsigned short)rec->m_nCarDensityForCurrentZone * gCarDensityMultiplier <= (float)gCarCounts[0])
                 go = true;
             else if (gCarCounts[6] + gCarCounts[5] + gCarCounts[3] + gCarCounts[2] + gCarCounts[0] + gCarCounts[1] >= g_9141a8)
                 go = true;
@@ -2086,17 +2086,17 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
             }
         }
     }
-    if (IsPlayerInSpecialArea() && g_945cb0 > (double)0.1f && gPedTypeCounts_c9bf78[18] < 1)
+    if (IsPlayerInSpecialArea() && gPedDensityMultiplier > (double)0.1f && gPedTypeCounts[18] < 1)
         force = true;
-    float budget = (float)g_945cb8;
+    float budget = (float)gMaxNumberOfPedsInUse;
     CDarkel::FrenzyOnGoing();
     float sum = g_c98fb8 + g_c9bce8 + g_c98fb4 + g_c98fb0;
     budget = budget < sum ? budget : sum;
     if (gCurrArea)
-        budget = (float)g_945cbc;
+        budget = (float)gNumberOfPedsInUseInterior;
     float mult = Func_7608b0() ? 0.6f : 1.0f;
-    budget = mult * g_945cb0 * budget;
-    float cur = (float)gPedTypeCounts_c9bf78[2];
+    budget = mult * gPedDensityMultiplier * budget;
+    float cur = (float)gPedTypeCounts[2];
     if (budget > cur)
         underBudget = true;
     int type, model, count;
@@ -2112,8 +2112,8 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
                 type = ((CPedModelInfo*)gModelInfos[model1])->m_nPedType;
             }
         }
-        if (g_945cb4 > 0)
-            type = g_945cb4;
+        if (gAllRandomPedsThisType > 0)
+            type = gAllRandomPedsThisType;
         if ((unsigned)(type - 7) <= 9)
             count = Func_62e760();
         else
@@ -2491,7 +2491,7 @@ int Func_6337f0(CVector pos, float seenLo, float seenHi, float lo, float hi, int
             if (!(a < dist) || !(b > dist))
                 continue;
             int model;
-            if (g_c9d00e_d && RandomRange(0, 100) <= 0x46 && Func_62eac0(GetLoadedCopPed(), fx->m_szScriptName)) {
+            if (gInPoliceStation && RandomRange(0, 100) <= 0x46 && Func_62eac0(GetLoadedCopPed(), fx->m_szScriptName)) {
                 model = GetLoadedCopPed();
                 mode = 1;
             } else
@@ -2512,7 +2512,7 @@ int Func_6337f0(CVector pos, float seenLo, float seenHi, float lo, float hi, int
 // the population totals refreshed and up to 100 peds added, then cars, around the player
 // 0x633af0
 void Func_633af0() {
-    int* c = gPedTypeCounts_c9bf78;
+    int* c = gPedTypeCounts;
     for (int n = 100; n; n--) {
         c[4] = c[19] + c[20];
         c[3] = c[7] + c[8] + c[9] + c[10] + c[11] + c[12] + c[13] + c[14] + c[15] + c[16];
@@ -2707,10 +2707,10 @@ void Func_634220() {
 }
 
 // draft callees and constants for 0x6343d0 (its Ghidra draft is in the unit's notes)
-extern int g_bc6120;                         // 0xbc6120 model-info count (scan limit)
+extern int gNumAnimAssocDefinitions;                         // 0xbc6120 model-info count (scan limit)
 void Func_62fd70();                          // 0x62fd70
 void LoadCollisionAt(CVector pos, char noLookAhead); // 0x41b5f0
-void LoadAllRequestedModels_40fc00(bool onlyPriority);              // 0x40fc00
+void LoadAllRequestedModels(bool onlyPriority);              // 0x40fc00
 
 // 0x6343d0
 void Func_6343d0(int count, CVector at) { // at by value: the caller copies a CVector
@@ -2718,7 +2718,7 @@ void Func_6343d0(int count, CVector at) { // at by value: the caller copies a CV
     CVector start = at;
     Func_62fd70();
     LoadCollisionAt(start, 1);
-    LoadAllRequestedModels_40fc00(false);
+    LoadAllRequestedModels(false);
     if (count <= 0) return;
     int n = Func_6337f0(start, 0.0f, 150.0f, 0.0f, 150.0f, 7,
                         (int)((double)count * 0.949999988079071));
@@ -2739,24 +2739,24 @@ void Func_6343d0(int count, CVector at) { // at by value: the caller copies a CV
         // a "jogger" model becomes a "man" when the ped's model is the jogger slot
         int idx = 0;
         bool hit = false;
-        if (g_bc6120 > 0) {
+        if (gNumAnimAssocDefinitions > 0) {
             do {
                 if (hit) break;
                 const char* nm = CAnimManager::GetAnimGroupName(idx);
                 if (_stricmp("jogger", nm) == 0) hit = true;
                 else idx++;
-            } while (idx < g_bc6120);
+            } while (idx < gNumAnimAssocDefinitions);
         }
         if (ped->m_animGroup == idx) {
             idx = 0;
             hit = false;
-            if (g_bc6120 > 0) {
+            if (gNumAnimAssocDefinitions > 0) {
                 do {
                     if (hit) break;
                     const char* nm = CAnimManager::GetAnimGroupName(idx);
                     if (_stricmp("man", nm) == 0) hit = true;
                     else idx++;
-                } while (idx < g_bc6120);
+                } while (idx < gNumAnimAssocDefinitions);
                 if (hit) ped->m_animGroup = idx;
             }
         }
@@ -2782,21 +2782,21 @@ void Func_6345c0(char generate) {
         return;
     Func_6340c0();
     Func_634220();
-    if (g_c9bd1f) {
-        if (--g_c9bd1f == 0)
+    if (gCountDownToPedsAtStart) {
+        if (--gCountDownToPedsAtStart == 0)
             Func_633af0();
         return;
     }
-    int* n = (gPedTypeCounts_c9bf78 + 1);
+    int* n = (gPedTypeCounts + 1);
     n[3] = n[18] + n[19];
     n[2] = n[6] + n[7] + n[8] + n[9] + n[10] + n[11] + n[12] + n[13] + n[14] + n[15];
     n[1] = n[16] + n[17] + n[2] + n[3];
-    if (g_bd6f3e || !generate)
+    if (gCutsceneProcessing || !generate)
         return;
-    if (Func_632500(gCamera.field_f4 * 42.5 * Func_62f090(), gCamera.field_f4 * 50.5 * Func_62f090(),
+    if (Func_632500(gCamera.GenerationDistMultiplier * 42.5 * Func_62f090(), gCamera.GenerationDistMultiplier * 50.5 * Func_62f090(),
                     Func_62f090() * 25.0 - 10.0, Func_62f090() * 25.0)) {
         CVector* p = FindPlayerCoors_560f20(gPlayerIndex);
-        Func_6337f0(*p, gCamera.field_f4 * 42.5 * Func_62f090(), gCamera.field_f4 * 50.5 * Func_62f090(),
+        Func_6337f0(*p, gCamera.GenerationDistMultiplier * 42.5 * Func_62f090(), gCamera.GenerationDistMultiplier * 50.5 * Func_62f090(),
                     Func_62f090() * 25.0 - 10.0, Func_62f090() * 25.0, (gCurrArea != 0) * 8 - 1, 1);
     }
 }
@@ -2918,7 +2918,7 @@ bool CBitFlagSetters::IsBitSet(unsigned bit) {
 
 // 0x62ddc0
 int Func_62ddc0(int param_1) {
-    return gPedGroupChances[(g_c98fdc + (g_c98fe4 * 2 + (unsigned int)g_c98fe0) * 0x14) * 0x12 + param_1];
+    return gPedGroupChances[(gPopCycleCurrentZoneType + (gPopCycleCurrentTimeIndex * 2 + (unsigned int)gPopCycleCurrentTimeOfWeek) * 0x14) * 0x12 + param_1];
 }
 
 // 0x62de70
@@ -2955,21 +2955,21 @@ bool Func_62ee20(int param_1) {
     }
 }
 
-extern int g_945cb8;      // 0x945cb8 (int)
-extern float g_945cb0;    // 0x945cb0
-extern int g_945cbc;      // 0x945cbc
+extern int gMaxNumberOfPedsInUse;      // 0x945cb8 (int)
+extern float gPedDensityMultiplier;    // 0x945cb0
+extern int gNumberOfPedsInUseInterior;      // 0x945cbc
        void WorldRemove(CEntity* e); // 0x57c480
 
 // 0x62fcf0
 int Func_62fcf0() {
-    float v = (float)g_945cb8;
+    float v = (float)gMaxNumberOfPedsInUse;
     float m = v < g_c98fb0 ? v : g_c98fb0;
     int a = (int)m;
     float s = Func_7608b0() ? 0.6f : 1.0f;
-    int b = (int)(g_945cb0 * s * (float)a);
-    if (gCurrArea != 0) b = g_945cbc;
+    int b = (int)(gPedDensityMultiplier * s * (float)a);
+    if (gCurrArea != 0) b = gNumberOfPedsInUseInterior;
     // this order makes the compiler subtract [19] first, as the original does
-    return b - gPedTypeCounts_c9bf78[20] - gPedTypeCounts_c9bf78[19] + 2;
+    return b - gPedTypeCounts[20] - gPedTypeCounts[19] + 2;
 }
 
 // 0x62fd70
@@ -2989,8 +2989,9 @@ void Func_62fd70() {
     }
 }
 
+// name: Android CPopulation::ConvertAllObjectsToDummyObjects (same body)
 // 0x634370
-void Func_634370() {
+void ConvertAllObjectsToDummyObjects() {
     ObjectPool<CCutsceneObject>* pool = gObjectPool;
     int i = pool->size;
     if (!i)

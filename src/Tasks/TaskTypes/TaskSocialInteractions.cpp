@@ -37,6 +37,7 @@
 #include "AEPedSpeechAudioEntity.h"
 #include "CarEnterExit.h" // 0x674f20 Func_674f20: the door's world position
 #include "Camera.h"
+#include "GameLogic.h"
 extern char gCheatActive[0x5c]; // 0x9e0c58
 
 // This unit inlines the ctor (0x6864f0 is its out-of-line copy, in another unit): it saw an inline definition.
@@ -578,7 +579,6 @@ CTaskComplexProstituteSolicit::CTaskComplexProstituteSolicit(CPed* a) {
 int CTaskComplexProstituteSolicit::GetTaskType() { return 1309; }
 
 bool Func_469de0();            // 0x469de0
-int CGameLogic_IsCoopGameGoingOn();             // 0x444000
 
 // 0x68a4a0
 bool Func_68a4a0(CPed* ped, CPed* other) {
@@ -613,7 +613,7 @@ bool Func_68a4a0(CPed* ped, CPed* other) {
     v.z = bp->z - pp->z;
     if (!(v.MagnitudeSqr() <= 100.0)) return false;
     if (Func_469de0()) return false;
-    if (CGameLogic_IsCoopGameGoingOn()) return false;
+    if (CGameLogic::IsCoopGameGoingOn()) return false;
     return true;
 }
 
@@ -1866,7 +1866,7 @@ CTask* CTaskComplexProstituteSolicit::CreateNextSubTask(CPed* p_param_2) {
 
 // Draft helpers for 0x68ff70 (callee shapes guessed; the x87 distance tests are read, not verified).
 extern float gTimeStep;                                                                            // 0xc0fd50 (time step)
-// 0x551c60 is CPad::Func_551c60 (Pad.h): the call below passes gPads[0] as this                                                   // 0x551c60
+// 0x551c60 is CPad::ConversationNoJustDown (Pad.h): the call below passes gPads[0] as this                                                   // 0x551c60
 void IncrementStat_572cd0(unsigned short stat, float v);                                                   // 0x572cd0 (IncrementStat)
 
 // 0x68ff70
@@ -1905,12 +1905,12 @@ CTask* CTaskComplexProstituteSolicit::ControlSubTask(CPed* p_param_2) {
     }
 
     if (SlotCall4_688(sub) == 0xcb) {
-        if (gPads[0].Func_551c30()) {
+        if (gPads[0].ConversationYesJustDown()) {
             F |= 0x400;
             if (ped) ((CPed*)(intptr_t)ped)->Say(0xc4, 0, 1.0f, 0, 0, 0);
             return self->CreateNextSubTask(param_2);
         }
-        if (!gPads[0].Func_551c60()) return this->m_pSubTask;
+        if (!gPads[0].ConversationNoJustDown()) return this->m_pSubTask;
         if (ped) ((CPed*)(intptr_t)ped)->Say(0xc3, 0, 1.0f, 0, 0, 0);
         F |= 4;
         return this->m_pSubTask;

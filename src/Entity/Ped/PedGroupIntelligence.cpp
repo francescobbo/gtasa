@@ -227,7 +227,7 @@ CTaskAllocator* Func_614640(CEvent* e, CPedGroup* g, CPed* p) {
         return 0;
 
     unsigned maxN = veh->m_nMaxPassengers;
-    int fieldWord = in->field_29c;
+    int fieldWord = in->m_iSequenceTaskID;
 
     // members[0..6] whose 0x484 flag is 2 first, then the others
     CPed* cand[7] = {0, 0, 0, 0, 0, 0, 0};

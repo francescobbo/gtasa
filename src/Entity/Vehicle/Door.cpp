@@ -71,7 +71,7 @@ void SetUpCarOccupants(CVehicle* veh, int a, int b, int c, int d, int e);
 CPed* AddPed(int type, int model, CVector* p, bool a);
 int RandomRange(int lo, int hi);
 void SetClumpPluginInt(void* clump, int a);
-extern char g_bd6f3e;
+extern char gCutsceneProcessing;
 extern float gTimeStep;
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal);
 extern char gVehicleNames[2940];
@@ -82,9 +82,9 @@ float Func_54c9d0(float param_1);
 
 int AddCarGenerator(float x, float y, float z, float angle, int model, short c1, short c2, unsigned char force, unsigned char alarm, unsigned char lock, unsigned short minDelay, unsigned short maxDelay, unsigned char ipl, unsigned char flag2);
 void RemoveCarGeneratorsForIpl(unsigned char ipl);
-void Func_6f45e0();
+void InitCarGenerators();
 void Process_6f5240();
-void Func_6f52c0();
+void InitCranes();
 void Func_6f52e0();
 bool Func_6f52f0();
 bool Func_6f5300(CVehicle*);
@@ -93,7 +93,7 @@ void __stdcall Func_6f8540(tHandlingData* o);
 bool __stdcall Func_6f5330(int a0, unsigned int* a1, char* a2);
 
 extern unsigned char gGeneratorsForced;
-extern unsigned char g_ca8971;
+extern unsigned char gCarGenProcessCounter;
 extern CSpecialPlateHandler gSpecialPlateHandler;
 extern CCarGenerator gCarGenerators[500];
 extern int gNumCarGenerators;
@@ -205,7 +205,7 @@ bool CDoor::Process(CAutomobile* automobile, CVector* previousMove, CVector* pre
         } else
             speed = (float)(speed * (double)0.97f);
     } else {
-        bool reacts = !gCamera.field_3d && (vehicleType != 0 || (char)vehicle->m_nNumContactWheels);
+        bool reacts = !gCamera.m_WideScreenOn && (vehicleType != 0 || (char)vehicle->m_nNumContactWheels);
         speed = (float)(speed + impulse * (reacts ? (double)0.025f : 0.0));
         float damping = (float)pow((double)(reacts ? 0.98f : 0.95f), (double)step);
         speed *= damping;
@@ -319,7 +319,6 @@ bool CDoor::IsClosed() {
 
 // ---- Handling data set-up (called from the HANDLING.CFG reader 0x5daeb0). Layouts by offset.
 // (Entity/Vehicle/VehicleRender.cpp)
-#define HF(p, o) (*(float*)((char*)(p) + (o)))
 
 // ---- floating (object at 0xc1c890 in its callers; placeholder), layouts by offset
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30

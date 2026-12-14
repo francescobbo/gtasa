@@ -63,15 +63,15 @@ extern const int g_8b764c;                                      // 0x8b764c
 #define INTEL(p) (((CPed*)(p))->GetIntelligence())
 #define TASKMGR(p) (&INTEL(p)->m_TaskMgr)
 #define ALIVE(p) (((CPed*)(p))->IsAlive())
-extern float g_d0d074;     // 0xd0d074
+extern float gRain;     // 0xd0d074
 int Func_4c5610(CEvent*); // 0x4c5610
-void Func_4b3a70();        // 0x4b3a70
-void Func_4b3c00();        // 0x4b3c00
+void FlushInformFriendsEvents();        // 0x4b3a70
+void FlushInformGroupEvents();        // 0x4b3c00
 
 extern float g_9158a8;             // 0x9158a8
 int Func_4b36b0();
-void Func_4b3a70();
-void Func_4b3c00();
+void FlushInformFriendsEvents();
+void FlushInformGroupEvents();
 
 int Func_61e110(CPed* a, CPed* b); // 0x61e110 either respects / likes the other
 

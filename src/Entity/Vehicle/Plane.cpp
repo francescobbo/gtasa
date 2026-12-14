@@ -34,7 +34,7 @@
 #include "ColLine.h"
 #include "MouseState.h"
 extern int gCarCounts[7]; // 0x9e0bd4
-char g_94b3e8 = 1; // 0x94b3e8
+char gGenPlaneActive = 1; // 0x94b3e8 name: Android CPlane::GenPlane_Active
 extern int gPlaneState;    // 0xcb9188
 
 // Callees of the 0x6fdb00 family (signatures guessed; see each draft).
@@ -186,7 +186,7 @@ void CPlane::ProcessControl() {
             uVar2 = 1;
         }
         CPad* e = CPad::GetPad(uVar2);
-        if (e->field_26 != 0 && e->field_56 == 0) {
+        if (e->NewState.ShockButtonR != 0 && e->OldState.ShockButtonR == 0) {
             b->field_a00 = b->field_a00 == 0;
         }
     }
@@ -768,11 +768,12 @@ void CPlane::SetGearDown() {
     m_damageManager.m_anWheelsStatus[3] = 0;
 }
 
+// name: Android CPlane::InitPlaneGenerationAndRemoval, same 3 stores, same caller
 // 0x6ffb30
-void Func_6ffb30() {
+void InitPlaneGenerationAndRemoval() {
     gPlaneState = 0;
     gLastPlaneTime = 0;
-    g_94b3e8 = 1;
+    gGenPlaneActive = 1;
 }
 
 // --- drafts for 0x6ffb80, 0x700590, 0x701310 (Ghidra-based; placeholder names, not matching yet) ---
@@ -781,28 +782,29 @@ extern float gPropSpeedMin;
 extern float gPropSpeedIdle;
 extern float gPropSpeedMax;
 extern float gPropSpeedRate;
-float g_94b40c = 0.75f; // 0x94b40c
-float g_94b410 = 500.0f; // 0x94b410
-float g_94b414 = 10000.0f; // 0x94b414
-float g_94b418 = 5000.0f; // 0x94b418
-float g_94b474 = 0.25f; // 0x94b474
-float g_94b478 = 10.0f; // 0x94b478
-float g_94b47c = 0.002f; // 0x94b47c
-float g_94b480 = 0.05f; // 0x94b480
-float g_94b484 = 10.0f; // 0x94b484
-float g_94b488 = 0.002f; // 0x94b488
-float g_94b48c = 0.05f; // 0x94b48c
-float g_94b490 = 10.0f; // 0x94b490
-float g_94b494 = 0.002f; // 0x94b494
-float g_94b498 = 0.05f; // 0x94b498
-float g_94b49c = 0.2f; // 0x94b49c
-int g_94b4a0 = 2500; // 0x94b4a0
-float g_94b4a4 = 0.8f; // 0x94b4a4
-extern unsigned char g_cb92d3;
+// names: Android Planes.cpp (PLANE_DAMAGE_*, the ProcessFlyingCarStuff statics PLANE_{ROLL,PITCH,YAW,THROTTLE}_DAMAGE_*,
+// HARRIER_HOVER_THRUST_MULT): same values, same uses
+float gPlaneDamageWaveCounterVar = 0.75f; // 0x94b40c name: Android PLANE_DAMAGE_WAVE_COUNTER_VAR
+float gPlaneDamageThreshhold = 500.0f; // 0x94b410 name: Android PLANE_DAMAGE_THRESHHOLD
+float gPlaneDamageScaleMass = 10000.0f; // 0x94b414 name: Android PLANE_DAMAGE_SCALE_MASS
+float gPlaneDamageDestroyThreshhold = 5000.0f; // 0x94b418 name: Android PLANE_DAMAGE_DESTROY_THRESHHOLD
+float gHarrierHoverThrustMult = 0.25f; // 0x94b474 name: Android HARRIER_HOVER_THRUST_MULT
+float gPlaneRollDamageBounceMult = 10.0f; // 0x94b478 name: Android PLANE_ROLL_DAMAGE_BOUNCEMULT
+float gPlaneRollDamageBounceVar = 0.002f; // 0x94b47c name: Android PLANE_ROLL_DAMAGE_BOUNCEVAR
+float gPlaneRollDamageVar = 0.05f; // 0x94b480 name: Android PLANE_ROLL_DAMAGE_VAR
+float gPlanePitchDamageBounceMult = 10.0f; // 0x94b484 name: Android PLANE_PITCH_DAMAGE_BOUNCEMULT
+float gPlanePitchDamageBounceVar = 0.002f; // 0x94b488 name: Android PLANE_PITCH_DAMAGE_BOUNCEVAR
+float gPlanePitchDamageVar = 0.05f; // 0x94b48c name: Android PLANE_PITCH_DAMAGE_VAR
+float gPlaneYawDamageBounceMult = 10.0f; // 0x94b490 name: Android PLANE_YAW_DAMAGE_BOUNCEMULT
+float gPlaneYawDamageBounceVar = 0.002f; // 0x94b494 name: Android PLANE_YAW_DAMAGE_BOUNCEVAR
+float gPlaneYawDamageVar = 0.05f; // 0x94b498 name: Android PLANE_YAW_DAMAGE_VAR
+float gPlaneThrottleDamageMult = 0.2f; // 0x94b49c name: Android PLANE_THROTTLE_DAMAGE_MULT
+int gPlaneThrottleWavePeriod = 2500; // 0x94b4a0 name: Android PLANE_THROTTLE_WAVE_PERIOD
+float gPlaneThrottleDamageVar = 0.8f; // 0x94b4a4 name: Android PLANE_THROTTLE_DAMAGE_VAR
+extern unsigned char gEnableMouseFlying;
 extern int d6c_cb92d4; // 0xcb92d4 (defined in Heli.cpp)
 
 double __CIpow();      // 0x854b20
-float g_8bd090 = 0.3f; // 0x8bd090 (name unknown)
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b3320
 // 0x6ffb80
 void CPlane::ProcessControlInputs(int a0) {
@@ -813,12 +815,12 @@ void CPlane::ProcessControlInputs(int a0) {
     CMatrixLink* m = s->m_matrix;
     fVar2 = m->up.z * s->m_vecMoveSpeed.z + m->up.x * s->m_vecMoveSpeed.x + m->up.y * s->m_vecMoveSpeed.y;
     short s7;
-    if (g_bfc063 == 0 || g_cb92d3 == 0) {
+    if (g_bfc063 == 0 || gEnableMouseFlying == 0) {
         d6c_cb92d4 = 0;
         s7 = CPad::GetPad(p2)->GetSteeringLeftRight();
         s->field_990 = ((float)s7 * 0.0078125 - s->field_990) * 0.20000000298023224 * fVar1 + s->field_990;
         local_c = gTimeStep;
-        s7 = CPad::GetPad(p2)->Func_550590();
+        s7 = CPad::GetPad(p2)->GetSteeringUpDown();
         fVar1 = ((float)s7 * 0.0078125 - s->field_98c) * 0.20000000298023224 * local_c + s->field_98c;
         s->field_98c = fVar1;
         goto LAB_6ffe80;
@@ -828,13 +830,13 @@ void CPlane::ProcessControlInputs(int a0) {
         if (((0.0f < fabsf(s->field_990)) || (0.0f < fabsf(s->field_98c))) && d6c_cb92d4 == 2) {
             s7 = CPad::GetPad(p2)->GetSteeringLeftRight();
             if (s7 == 0) {
-                s7 = CPad::GetPad(p2)->Func_550590();
+                s7 = CPad::GetPad(p2)->GetSteeringUpDown();
                 if (s7 == 0) goto LAB_6ffd16;
             }
         }
         s7 = CPad::GetPad(p2)->GetSteeringLeftRight();
         if (s7 == 0) {
-            s7 = CPad::GetPad(p2)->Func_550590();
+            s7 = CPad::GetPad(p2)->GetSteeringUpDown();
             if (s7 == 0 && d6c_cb92d4 == 2) goto LAB_6ffe80;
         }
         fVar1 = gTimeStep;
@@ -842,7 +844,7 @@ void CPlane::ProcessControlInputs(int a0) {
         s7 = CPad::GetPad(p2)->GetSteeringLeftRight();
         s->field_990 = ((float)s7 * 0.0078125 - s->field_990) * 0.20000000298023224 * fVar1 + s->field_990;
         local_c = gTimeStep;
-        s7 = CPad::GetPad(p2)->Func_550590();
+        s7 = CPad::GetPad(p2)->GetSteeringUpDown();
         fVar1 = ((float)s7 * 0.0078125 - s->field_98c) * 0.20000000298023224 * local_c + s->field_98c;
         s->field_98c = fVar1;
         goto LAB_6ffe80;
@@ -851,7 +853,7 @@ LAB_6ffd16:
     d6c_cb92d4 = 2;
     {
         CPad* pad = CPad::GetPad(p2);
-        if (pad->field_2c == 0) {
+        if (pad->NewState.m_bVehicleMouseLook == 0) {
             CPad::GetPad(p2);
             s->field_990 = gMouseCur.x * 0.001500000013038516 + s->field_990;
             CPad::GetPad(p2);
@@ -915,7 +917,7 @@ LAB_6ffe80:
     {
         CPad* pad = CPad::GetPad(p2);
         fVar1 = gTimeStep;
-        if (pad->field_26 == 0 || pad->field_56 != 0 || s->m_fWheelsSuspensionCompression[0] != 1.0f ||
+        if (pad->NewState.ShockButtonR == 0 || pad->OldState.ShockButtonR != 0 || s->m_fWheelsSuspensionCompression[0] != 1.0f ||
             s->m_fWheelsSuspensionCompression[1] != 1.0f || s->m_fWheelsSuspensionCompression[2] != 1.0f || s->m_fWheelsSuspensionCompression[3] != 1.0f ||
             1.0f <= ((CVehicle*)s)->m_pFlyingHandlingData->m_fGearUpR || s->m_modelIndex == 0x1d0) {
             if (0.0f <= s->m_LandingGearAngle) {
@@ -991,7 +993,7 @@ LAB_7004c1:
     s->m_brakePedal = fVar2;
     {
         CPad* pad = CPad::GetPad(p2);
-        if (pad->field_10e != 0) {
+        if (pad->DisablePlayerControls != 0) {
             s->m_vehicleFlagBytes[0] = s->m_vehicleFlagBytes[0] | 0x20;
             s->m_brakePedal = 1.0f;
             s->m_gasPedal = 0;
@@ -1031,8 +1033,8 @@ void CPlane::Vfunc68() {
     if ((gTimeStep < 0.0f) != (gTimeStep == 0.0f))
         return;
     unsigned int iVar7 = (unsigned int)((gTimeStep / 50.0) * 1000.0); // inline fistp: an unsigned conversion
-    float lo = 1.0f - g_94b40c;
-    float hi = g_94b40c + 1.0f;
+    float lo = 1.0f - gPlaneDamageWaveCounterVar;
+    float hi = gPlaneDamageWaveCounterVar + 1.0f;
     int iVar6 = rand();
     s->m_planeDamageWave += (unsigned int)((float)iVar7 * (lo + (float)(iVar6 / 32767.0) * (hi - lo)));
 
@@ -1071,42 +1073,42 @@ void CPlane::Vfunc68() {
                 case 0xe:
                 case 0xf: {
                     if (0.0f < s->m_fAccelerationBreakStatus) {
-                        float lo2 = 1.0f - g_94b4a4;
-                        float hi2 = g_94b4a4 + 1.0f;
+                        float lo2 = 1.0f - gPlaneThrottleDamageVar;
+                        float hi2 = gPlaneThrottleDamageVar + 1.0f;
                         float t = (float)rand() / 32767.0;
                         float fc = (float)cnt;
                         float a = (float)s->m_planeDamageWave;
                         if (s->m_planeDamageWave < 0)
                             a += 4294967300.0f;
-                        float b = (float)g_94b4a0;
-                        if (g_94b4a0 < 0)
+                        float b = (float)gPlaneThrottleWavePeriod;
+                        if (gPlaneThrottleWavePeriod < 0)
                             b += 4294967300.0f;
                         float sn = sin((float)((a * 6.2831854820251465) / b));
                         float w = lo2 + t * (hi2 - lo2);
-                        s->m_fAccelerationBreakStatus = fc * g_94b49c * fc * gTimeStep * w * (sn - 1.0) + s->m_fAccelerationBreakStatus;
+                        s->m_fAccelerationBreakStatus = fc * gPlaneThrottleDamageMult * fc * gTimeStep * w * (sn - 1.0) + s->m_fAccelerationBreakStatus;
                     }
                     local_93f584 = (float)cnt * 0.5;
                     break;
                 }
                 case 0x10: {
                     s->m_fLeftRightSkid = (1.0f - (float)cnt * 0.20000000298023224) * s->m_fLeftRightSkid;
-                    float lo3 = -g_94b498;
-                    float hi3 = g_94b498;
+                    float lo3 = -gPlaneYawDamageVar;
+                    float hi3 = gPlaneYawDamageVar;
                     float t = (float)rand() / 32767.0;
                     float cur = (float)(cnt * cnt) * local_10 * (lo3 + t * (hi3 - lo3)) * gTimeStep + s->m_fLeftRightSkid;
                     s->m_fLeftRightSkid = cur;
                     if (iVar13 >= 0) {
-                        float lo4 = -g_94b494;
+                        float lo4 = -gPlaneYawDamageBounceVar;
                         float t2 = (float)rand() / 32767.0;
-                        float v = lo4 + t2 * (g_94b494 - lo4);
+                        float v = lo4 + t2 * (gPlaneYawDamageBounceVar - lo4);
                         CPanel* slot = &s->m_panels[iVar13]; // iVar13 is 0..3: the 4th entry is past the 3 declared panels (sic)
                         slot->angularVelocity.y = v * (float)(cnt * cnt) * local_10 * gTimeStep + slot->angularVelocity.y;
                         if (local_30 == 0x13) {
-                            fx = slot->rotation.y * g_94b490 + fx;
+                            fx = slot->rotation.y * gPlaneYawDamageBounceMult + fx;
                             local_93f584 = (float)cnt;
                             break;
                         }
-                        fx = fx - slot->rotation.y * g_94b490;
+                        fx = fx - slot->rotation.y * gPlaneYawDamageBounceMult;
                     }
                     local_93f584 = (float)cnt;
                     break;
@@ -1114,20 +1116,20 @@ void CPlane::Vfunc68() {
                 case 0x11:
                 case 0x12: {
                     s->field_98c = (1.0f - (float)cnt * 0.20000000298023224) * s->field_98c;
-                    float lo3 = -g_94b48c;
+                    float lo3 = -gPlanePitchDamageVar;
                     float t = (float)rand() / 32767.0;
-                    float cur = (float)(cnt * cnt) * local_10 * (lo3 + t * (g_94b48c - lo3)) * gTimeStep + s->field_98c;
+                    float cur = (float)(cnt * cnt) * local_10 * (lo3 + t * (gPlanePitchDamageVar - lo3)) * gTimeStep + s->field_98c;
                     s->field_98c = cur;
                     if (iVar13 >= 0) {
-                        float lo4 = -g_94b488;
+                        float lo4 = -gPlanePitchDamageBounceVar;
                         float t2 = (float)rand() / 32767.0;
-                        float v = lo4 + t2 * (g_94b488 - lo4);
+                        float v = lo4 + t2 * (gPlanePitchDamageBounceVar - lo4);
                         CPanel* slot = &s->m_panels[iVar13]; // iVar13 is 0..3: the 4th entry is past the 3 declared panels (sic)
                         slot->angularVelocity.y = v * (float)(cnt * cnt) * local_10 * gTimeStep + slot->angularVelocity.y;
                         if (local_30 == 0x13)
-                            fy = slot->rotation.y * g_94b484 + fy;
+                            fy = slot->rotation.y * gPlanePitchDamageBounceMult + fy;
                         else
-                            fy = fy - slot->rotation.y * g_94b484;
+                            fy = fy - slot->rotation.y * gPlanePitchDamageBounceMult;
                     }
                     local_93f584 = (float)cnt * 0.15000000596046448;
                     break;
@@ -1135,20 +1137,20 @@ void CPlane::Vfunc68() {
                 case 0x13:
                 case 0x14: {
                     s->field_990 = (1.0f - (float)cnt * 0.20000000298023224) * s->field_990;
-                    float lo3 = -g_94b480;
+                    float lo3 = -gPlaneRollDamageVar;
                     float t = (float)rand() / 32767.0;
-                    float cur = (float)(cnt * cnt) * local_10 * (lo3 + t * (g_94b480 - lo3)) * gTimeStep + s->field_990;
+                    float cur = (float)(cnt * cnt) * local_10 * (lo3 + t * (gPlaneRollDamageVar - lo3)) * gTimeStep + s->field_990;
                     s->field_990 = cur;
                     if (iVar13 >= 0) {
-                        float lo4 = -g_94b47c;
+                        float lo4 = -gPlaneRollDamageBounceVar;
                         float t2 = (float)rand() / 32767.0;
-                        float v = lo4 + t2 * (g_94b47c - lo4);
+                        float v = lo4 + t2 * (gPlaneRollDamageBounceVar - lo4);
                         CPanel* slot = &s->m_panels[iVar13]; // iVar13 is 0..3: the 4th entry is past the 3 declared panels (sic)
                         slot->angularVelocity.y = v * (float)(cnt * cnt) * local_10 * gTimeStep + slot->angularVelocity.y;
                         if (local_30 == 0x13)
-                            fz = slot->rotation.y * g_94b478 + fz;
+                            fz = slot->rotation.y * gPlaneRollDamageBounceMult + fz;
                         else
-                            fz = fz - slot->rotation.y * g_94b478;
+                            fz = fz - slot->rotation.y * gPlaneRollDamageBounceMult;
                     }
                     local_93f584 = (float)cnt * 0.25;
                     break;
@@ -1162,7 +1164,7 @@ void CPlane::Vfunc68() {
                 continue;
             if ((s->m_vehicleFlagBytes[3] & 0x40) != 0)
                 continue;
-            if (!(g_8bd090 < local_10) && (rand() & 7) != 0)
+            if (!(0.3f < local_10) && (rand() & 7) != 0) // 0x8bd090
                 continue;
             float* cam = gCamera.m_matrix ? &gCamera.m_matrix->pos.x : &gCamera.m_placement.x;
             CVector* pp = ((CPlaceable*)s)->GetPosition();
@@ -1268,7 +1270,7 @@ void CPlane::Vfunc68() {
             tFlyingHandlingData* saved = ((CVehicle*)s)->m_pFlyingHandlingData;
             ((CVehicle*)s)->m_pFlyingHandlingData = gHandlingMgr.Func_6f88f0((unsigned char)(short)((CVehicleModelInfo*)gModelInfos[0x1a9])->m_nHandlingId); // model 425 (0xb12ebc = gModelInfos[0x1a9])
             if (s->m_fAccelerationBreakStatus > 0.0f || (s->m_nNumContactWheels < 4 && ((int)s->m_physicalFlags & 0x8000000) == 0)) {
-                float fVar3 = s->m_fAccelerationBreakStatus * g_94b474;
+                float fVar3 = s->m_fAccelerationBreakStatus * gHarrierHoverThrustMult;
                 ((CVehicle*)s)->Func_712740(6, fx, fy, -fz, fVar3);
             }
             ((CVehicle*)s)->m_pFlyingHandlingData = saved;
@@ -1286,9 +1288,9 @@ void CPlane::VehicleDamage(float p2, unsigned short p3, CEntity* damager, CVecto
     float p6; // a float local here (assigned before its first read)
     CPlane* s = this;
     float local_93f584 = 0.333f; // the literal 0x8bc5b8 (shared with CAutomobile::VehicleDamage)
-    float local_10 = g_94b410;
+    float local_10 = gPlaneDamageThreshhold;
     char local_5 = 0;
-    float local_c = g_94b418;
+    float local_c = gPlaneDamageDestroyThreshhold;
     (void)p3;
     if (s->m_modelIndex == 0x21b) {
         ((CAutomobile*)this)->CAutomobile::VehicleDamage(p2, p3, damager, position, normal, p7);
@@ -1301,7 +1303,7 @@ void CPlane::VehicleDamage(float p2, unsigned short p3, CEntity* damager, CVecto
         if (p2 == 0.0f) {
             p2 = s->m_collisionImpulse; // asm: fld dword [+0xd8]
             local_93f584 = 1.0f;
-            float fVar3 = s->m_mass / g_94b414; // asm: fld dword [+0x8c]
+            float fVar3 = s->m_mass / gPlaneDamageScaleMass; // asm: fld dword [+0x8c]
             fVar1 = fVar3;
             if (fVar3 < 1.0)
                 fVar1 = 1.0f;
@@ -1316,9 +1318,8 @@ void CPlane::VehicleDamage(float p2, unsigned short p3, CEntity* damager, CVecto
             if ((intptr_t)s->m_collisionEntity != 0 && (fVar1 = local_93f584, (((CPlane*)(intptr_t)s->m_collisionEntity)->m_typeStatus & 7) == 3))
                 return;
         } else {
-            unsigned int u = (unsigned int)p2 & 0xffffff; // shortcut: Ghidra masks the float's bits
-            p2 = (float)u;
-            char c = ((CVehicle*)this)->CanVehicleBeDamaged(p4, p7, (char*)&p2 + 3);
+            char damaged; // the original keeps it in p2's stack slot (p2 is not read again before it is set)
+            char c = ((CVehicle*)this)->CanVehicleBeDamaged(p4, p7, &damaged);
             if (c == 0)
                 return;
             if (p7 != 0x13 && p7 != 0x14 && p7 != 0x15 && p7 != 0x33)
@@ -1458,7 +1459,7 @@ bool Func_701910() {
 }
 
 void WorldRemove(class CEntity* e); // 0x57c480
-extern char g_94b3e8;      // 0x94b3e8
+extern char gGenPlaneActive;      // 0x94b3e8
 // switching off (when on): every vehicle of kind 3 / 4 (+0x594) with +0x4a4 == 1 removed and deleted
 // 0x701a30
 bool Func_701a30() {
@@ -1480,7 +1481,7 @@ bool Func_701a30() {
 
 // 0x701af0
 void Func_701af0(char on) {
-    if (g_94b3e8 && !on) {
+    if (gGenPlaneActive && !on) {
         for (int i = gVehiclePool->size; i != 0;) {
             i--;
             CVehiclePoolSlot* v = gVehiclePool->GetAt(i);
@@ -1493,7 +1494,7 @@ void Func_701af0(char on) {
             }
         }
     }
-    g_94b3e8 = on;
+    gGenPlaneActive = on;
 }
 
 // Callees and globals of 0x701bb0 (signatures from the asm; placeholder names).

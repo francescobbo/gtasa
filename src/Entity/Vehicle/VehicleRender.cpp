@@ -1,7 +1,7 @@
 #include "AEVehicleAudioEntity.h"
 // Boundary: unproven: objmap low confidence (run 0x70a21d-0x70ad60). CVehicle render, lighting and remap functions
 // (dominant class), with four fragments the objmap places in this run: CTrailer::Func_70a950, the CRideAnimData
-// and CAEVehicleAudioEntity destructors, and the free functions UsesKartDriveAnims, Func_70a930, Func_70a9a0.
+// and CAEVehicleAudioEntity destructors, and the free functions UsesKartDriveAnims, Func_70a930, ShutdownVehicle.
 #include "Vehicle.h"
 #include "Trailer.h"
 #include "Transmission.h"
@@ -166,8 +166,9 @@ int CVehicle::GetDirtLevel() {
     return (unsigned)m_fDirtLevel & 15;
 }
 
+// name: Android CVehicle::Shutdown (4 special col models)
 // 0x70a9a0
-void Func_70a9a0() {
+void ShutdownVehicle() {
     for (CColModel* p = gColModel; (intptr_t)p < (intptr_t)(gColModel + 4); p++) { // signed compare: the original's
         if (p->m_pColData != 0)
             p->RemoveCollisionVolumes();

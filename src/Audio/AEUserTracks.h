@@ -36,7 +36,7 @@ public:
     void* m_hScanThread;    // +0xc
     int m_scanState;        // +0x10 0 idle, 1 scanning, 2 done, 3 failed (0x5002f0)
     UserTrackEntry* m_pTracks; // +0x14 sa-utrax.dat, 12-byte entries
-    unsigned char field_18; // +0x18 = user tracks loaded
+    unsigned char m_bTracksLoaded; // +0x18 = user tracks loaded; name: behaviour (LoadUserTracks' result; Shutdown and OpenTrack test it)
     unsigned char field_19; // +0x19 = user tracks loaded
     unsigned short m_nTracks; // +0x1a (unsigned: the original's compares use ja/jb; was gUserTrackCount)
 };

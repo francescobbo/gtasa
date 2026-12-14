@@ -19,11 +19,11 @@ int GetPipelineId(RpAtomic* atomic);                    // 0x763d10
 void Func_5f1d60();                                     // 0x5f1d60
 void Func_5f25b0(int a0);                               // 0x5f25b0
 RwRGBA* GetExtraColours_5f2940(RpGeometry* geo);        // 0x5f2940
-int Func_5f2bd0();                                      // 0x5f2bd0
+int CreateBuildingDNPipe();                                      // 0x5f2bd0
 RpAtomic* SetVcolPipeline_5f2c90(RpAtomic* atomic);     // 0x5f2c90
 int Func_5f2de0();                                      // 0x5f2de0
-void Func_5f2e80();                                     // 0x5f2e80
-int Func_5f3850();                                      // 0x5f3850
+void DestroyBuildingPipe();                                     // 0x5f2e80
+int CreateBuildingPipe();                                      // 0x5f3850
 RpAtomic* SetBuildingPipeline_5f3910(RpAtomic* atomic); // 0x5f3910
 
 // 0x5f3950
@@ -32,16 +32,18 @@ void Func_5f3950(float a0) { gFlt_943ff0 = a0; }
 // 0x5f3960
 void Func_5f3960(float a0) { gFlt_943ff0 = a0; }
 
+// name: Android CCustomBuildingRenderer::Initialise
 // 0x5f3990
-int Func_5f3990() {
-    if (!Func_5f3850())
+int InitialiseBuildingRenderer() {
+    if (!CreateBuildingPipe())
         return 0;
-    return Func_5f2bd0() != 0;
+    return CreateBuildingDNPipe() != 0;
 }
 
+// name: Android CCustomBuildingRenderer::Shutdown
 // 0x5f39b0
-void Func_5f39b0() {
-    Func_5f2e80();
+void ShutdownBuildingRenderer() {
+    DestroyBuildingPipe();
     Func_5f1d60();
 }
 

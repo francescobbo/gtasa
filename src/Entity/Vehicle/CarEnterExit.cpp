@@ -390,7 +390,7 @@ CPed* Func_675780(CVehicle* veh, int door) {
 }
 
 void RequestModel_408b00(int id, int flags);   // 0x408b00
-void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
+void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
 // Ownership inferred from monotone .bss order between surrounding globals.
 float gAnimOffsets_ca6430[4][3]; // 0xca6430 root translation of the interior anims (0x151, 0x154, 0x148, 0x157)
 char gSeatOffsetsDone_ca6410; // 0xca6410
@@ -529,16 +529,16 @@ bool Func_675960(CPed* ped, CVehicle* vehicle, unsigned startTime, CTask* sub) {
     }
     if (vehicle->m_pFire)
         return true;
-    if (pad->field_10e)
+    if (pad->DisablePlayerControls)
         return false;
     if (instant) {
         if (pad->MeleeAttackJustDown(false))
             return true;
     } else if (!(500.0f < (float)(gTimeMs - startTime)))
         return false;
-    float x = (float)pad->Func_550650();
-    float y = (float)pad->Func_550700();
-    float a = GetRadianAngleBetweenPoints_54cae0(0.0f, 0.0f, -x, y) - gCamera.field_150;
+    float x = (float)pad->GetPedWalkLeftRight();
+    float y = (float)pad->GetPedWalkUpDown();
+    float a = GetRadianAngleBetweenPoints_54cae0(0.0f, 0.0f, -x, y) - gCamera.Orientation;
     float mag = (float)(sqrt(x * x + y * y) * 0.0078125);
     if (heading + PI < a)
         a = (a - TWO_PI);
@@ -616,7 +616,7 @@ void InitInteriorAnimOffsets() {
     int office = CAnimManager::GetAnimationBlockIndex("int_office");
     RequestModel_408b00(office + 0x63e7, 8);
     RequestModel_408b00(house + 0x63e7, 8);
-    LoadAllRequestedModels_40fc00(false);
+    LoadAllRequestedModels(false);
     CAnimManager::AddAnimBlockRef(office);
     CAnimManager::AddAnimBlockRef(house);
     CAnimBlendHierarchy* h = CAnimManager::GetAnimAssociation(0, 0x70)->hier;

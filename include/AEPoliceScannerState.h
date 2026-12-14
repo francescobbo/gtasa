@@ -15,9 +15,9 @@ extern char gScannerZoneDir_938b78[194];      // 0x938b78
 extern short gScannerVehSfx_938c40[46];       // 0x938c40
 extern char gScannerVehColoured_938c9c[46];   // 0x938c9c
 extern short gScannerColourSfx_938cd0[127];   // 0x938cd0
-extern float g_bf1304;                        // 0xbf1304
+extern float gScannerVolumeOffset;                        // 0xbf1304
 extern char g_bf1308;                         // 0xbf1308
-extern char g_bf1309;                         // 0xbf1309
+extern char gScannerDisabled;                         // 0xbf1309
 extern CAESound* g_bf130c;                    // 0xbf130c
 extern short g_bf1310;                        // 0xbf1310
 extern unsigned g_bf1314;                     // 0xbf1314
@@ -31,9 +31,9 @@ union tScannerSlotStates {
 extern tScannerSlotStates gScannerSlotStateWords; // 0xbf1320
 extern tScannerReportBuffer gScannerReportTail; // 0xbf132c
 extern tScannerReportBuffer gScannerReportIntro; // 0xbf1340
-extern CAEPoliceScannerAudioEntity* g_bf1354; // 0xbf1354
-extern short g_bf1358;                        // 0xbf1358
-extern unsigned g_bf135c;                     // 0xbf135c
+extern CAEPoliceScannerAudioEntity* gScannerPSControlling; // 0xbf1354
+extern short gScannerPlaybackState;                        // 0xbf1358
+extern unsigned gNextNewScannerDialogueTime;                     // 0xbf135c
 extern float g_bf1360;                        // 0xbf1360
 extern float g_938380;                        // 0x938380
 extern unsigned g_938388;                     // 0x938388

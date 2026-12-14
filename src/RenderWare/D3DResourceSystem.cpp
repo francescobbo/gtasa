@@ -143,7 +143,7 @@ void DestroyCameraAndRasters(RwCamera* camera) {
 // Texture pools: entry 0 at 0xd13c78 makes new textures (0x764030), entries 1.. keep released
 // square textures by (format, size, levels) for reuse. Layout from 0x764610 and 0x764a50.
 // (D3DTextureBuffer.h; entry 0 of the table holds the textures of any format and size)
-D3DTextureBuffer gTexPools_d13c78[17]; // 0xd13c78
+D3DTextureBuffer gTexPools[17]; // 0xd13c78
 int gNumTexPools; // 0xd13c70
 extern IDirect3DDevice9* gDevice;   // 0xd23768
 
@@ -207,7 +207,7 @@ HRESULT CreatePooledTexture(int w, int h, int levels, D3DFORMAT fmt, void** out)
     if (w == h && gNumTexPools > 1) {
         float fw = (float)w;
         for (int i = 1; i < gNumTexPools; i++) {
-            D3DTextureBuffer* p = &gTexPools_d13c78[i];
+            D3DTextureBuffer* p = &gTexPools[i];
             if ((float)p->m_Width == fw && levels == p->m_Levels && fmt == p->m_Format) {
                 IDirect3DTexture9* tex = 0;
                 if (p->m_NumTextures) {
@@ -221,7 +221,7 @@ HRESULT CreatePooledTexture(int w, int h, int levels, D3DFORMAT fmt, void** out)
             }
         }
     }
-    *out = gTexPools_d13c78[0].Pop(fmt, w, h, levels);
+    *out = gTexPools[0].Pop(fmt, w, h, levels);
     if (*out)
         return S_OK;
 create:
@@ -231,8 +231,8 @@ create:
 // The index buffer lists (D3DIndexDataBuffer.h): 16 size classes of 100 indices and the one for the bigger ones;
 // each starts with room for 16.
 extern int gNumTexPools;                         // 0xd13c70
-char g_94d86c = 1; // 0x94d86c
-D3DIndexDataBuffer gEntries_d13e58[17]; // 0xd13e58
+char gD3DResourcePooling = 1; // 0x94d86c name: behaviour: set by SetD3DResourcePooling, tested before a released texture / index buffer goes to a pool
+D3DIndexDataBuffer gIndexBufferPools[17]; // 0xd13e58 name: behaviour: the index buffer pools by size class
 
 // 0x764420
 void D3DIndexDataBuffer::Resize(int capacity) {
@@ -285,7 +285,7 @@ void Func_7646e0(int n) {
     int misses = 0;
     int i = gTexPoolCursor_d13ff0;
     while (n && misses < gNumTexPools) {
-        D3DTextureBuffer& l = gTexPools_d13c78[i];
+        D3DTextureBuffer& l = gTexPools[i];
         if (l.m_NumTextures) {
             gTexPoolCursor_d13ff0 = i;
             l.m_NumTexturesCounter--;
@@ -309,7 +309,7 @@ void Func_7646e0(int n) {
 // 0x764b60
 void FreeD3dPools_54b() {
     for (int i = 0; i < gNumTexPools; ++i) {
-        D3DTextureBuffer& list = gTexPools_d13c78[i];
+        D3DTextureBuffer& list = gTexPools[i];
         for (int j = 0; j < list.m_NumTextures; ++j)
             list.m_Textures[j]->Release();
         list.m_NumTextures = 0;
@@ -319,7 +319,7 @@ void FreeD3dPools_54b() {
     }
     gNumTexPools = 0;
     for (int i = 0; i < 16; ++i) {
-        D3DIndexDataBuffer& list = gEntries_d13e58[i];
+        D3DIndexDataBuffer& list = gIndexBufferPools[i];
         for (int j = 0; j < list.m_NumIndexBuffers; ++j)
             list.m_IndexBuffers[j]->Release();
         list.m_NumIndexBuffers = 0;
@@ -327,22 +327,23 @@ void FreeD3dPools_54b() {
         delete[] list.m_IndexBuffers;
         list.m_IndexBuffers = 0;
     }
-    D3DIndexDataBuffer& list = gEntries_d13e58[16]; // the buffer for the big ones (was a second declaration of its list at 0xd13fe0)
+    D3DIndexDataBuffer& list = gIndexBufferPools[16]; // the buffer for the big ones (was a second declaration of its list at 0xd13fe0)
     for (int i = 0; i < list.m_NumIndexBuffers; ++i)
         list.m_IndexBuffers[i]->Release();
     list.m_NumIndexBuffers = 0;
     list.m_NumIndexBuffersCounter = 0;
     delete[] list.m_IndexBuffers;
     list.m_IndexBuffers = 0;
-    g_94d86c = 0;
+    gD3DResourcePooling = 0;
 }
 
 // Releases every texture of the pools, the index-buffer entries and the large index buffers, keeping their
 // arrays (the counts are cleared). D3DResourceSystem::Shutdown (gta-reversed, by behaviour).
+// name: behaviour: releases every pooled texture / index buffer
 // 0x764c70
-void Func_764c70() {
+void ReleasePooledD3DResources() {
     for (int i = 0; i < gNumTexPools; ++i) {
-        D3DTextureBuffer& list = gTexPools_d13c78[i];
+        D3DTextureBuffer& list = gTexPools[i];
         for (int j = 0; j < list.m_NumTextures; ++j)
             list.m_Textures[j]->Release();
         list.m_NumTextures = 0;
@@ -350,13 +351,13 @@ void Func_764c70() {
     }
     gNumTexPools = 0;
     for (int i = 0; i < 16; ++i) {
-        D3DIndexDataBuffer& list = gEntries_d13e58[i];
+        D3DIndexDataBuffer& list = gIndexBufferPools[i];
         for (int j = 0; j < list.m_NumIndexBuffers; ++j)
             list.m_IndexBuffers[j]->Release();
         list.m_NumIndexBuffers = 0;
         list.m_NumIndexBuffersCounter = 0;
     }
-    D3DIndexDataBuffer& list = gEntries_d13e58[16];
+    D3DIndexDataBuffer& list = gIndexBufferPools[16];
     for (int i = 0; i < list.m_NumIndexBuffers; ++i)
         list.m_IndexBuffers[i]->Release();
     list.m_NumIndexBuffers = 0;
@@ -370,7 +371,7 @@ HRESULT CreateIndexBuffer_764880(int n, int unused, IDirect3DIndexBuffer9** out)
     int k = (n - 1) / 100;
     int size = (k + 1) * 100;
     if (k < 16) {
-        D3DIndexDataBuffer* e = &gEntries_d13e58[k];
+        D3DIndexDataBuffer* e = &gIndexBufferPools[k];
         IDirect3DIndexBuffer9* b;
         if (e->m_NumIndexBuffers) {
             e->m_NumIndexBuffersCounter--;
@@ -384,7 +385,7 @@ HRESULT CreateIndexBuffer_764880(int n, int unused, IDirect3DIndexBuffer9** out)
             return S_OK;
         }
     } else {
-        *out = gEntries_d13e58[16].Pop(size);
+        *out = gIndexBufferPools[16].Pop(size);
         if (*out)
             return S_OK;
     }
@@ -398,7 +399,7 @@ void Func_764920(int n) {
     int misses = 0;
     if (!n)
         return;
-    D3DIndexDataBuffer& first = gEntries_d13e58[16];
+    D3DIndexDataBuffer& first = gIndexBufferPools[16];
     while (first.m_NumIndexBuffers) {
         first.m_NumIndexBuffersCounter--;
         IUnknown* p = first.m_IndexBuffers[--first.m_NumIndexBuffers];
@@ -409,7 +410,7 @@ void Func_764920(int n) {
             return;
     }
     while (n && misses < 16) {
-        D3DIndexDataBuffer& l = gEntries_d13e58[gPoolCursor_d13ff4];
+        D3DIndexDataBuffer& l = gIndexBufferPools[gPoolCursor_d13ff4];
         if (l.m_NumIndexBuffers) {
             l.m_NumIndexBuffersCounter--;
             IUnknown* p = l.m_IndexBuffers[--l.m_NumIndexBuffers];
@@ -429,34 +430,35 @@ void Func_764920(int n) {
 // 0x764a50
 void Func_764a50() {
     gNumTexPools = 1;
-    g_94d86c = 1;
-    gTexPools_d13c78[0].m_Format = (D3DFORMAT)0;
-    gTexPools_d13c78[0].m_Width = 0;
-    gTexPools_d13c78[0].m_Levels = -1;
-    gTexPools_d13c78[0].m_Textures = new IDirect3DTexture9*[16];
-    gTexPools_d13c78[0].m_Capacity = 0x10;
-    gTexPools_d13c78[0].m_NumTextures = 0;
-    gTexPools_d13c78[0].m_NumTexturesCounter = 0;
+    gD3DResourcePooling = 1;
+    gTexPools[0].m_Format = (D3DFORMAT)0;
+    gTexPools[0].m_Width = 0;
+    gTexPools[0].m_Levels = -1;
+    gTexPools[0].m_Textures = new IDirect3DTexture9*[16];
+    gTexPools[0].m_Capacity = 0x10;
+    gTexPools[0].m_NumTextures = 0;
+    gTexPools[0].m_NumTexturesCounter = 0;
     int v = 100;
     for (int i = 0; i < 16; i++, v += 100) {
-        gEntries_d13e58[i].m_Format = (D3DFORMAT)0x65;
-        gEntries_d13e58[i].m_MaxNumIndices = v;
-        gEntries_d13e58[i].m_IndexBuffers = new IDirect3DIndexBuffer9*[16];
-        gEntries_d13e58[i].m_Capacity = 0x10;
-        gEntries_d13e58[i].m_NumIndexBuffers = 0;
-        gEntries_d13e58[i].m_NumIndexBuffersCounter = 0;
+        gIndexBufferPools[i].m_Format = (D3DFORMAT)0x65;
+        gIndexBufferPools[i].m_MaxNumIndices = v;
+        gIndexBufferPools[i].m_IndexBuffers = new IDirect3DIndexBuffer9*[16];
+        gIndexBufferPools[i].m_Capacity = 0x10;
+        gIndexBufferPools[i].m_NumIndexBuffers = 0;
+        gIndexBufferPools[i].m_NumIndexBuffersCounter = 0;
     }
-    gEntries_d13e58[16].m_Format = (D3DFORMAT)0x65;
-    gEntries_d13e58[16].m_MaxNumIndices = 0;
-    gEntries_d13e58[16].m_IndexBuffers = new IDirect3DIndexBuffer9*[16];
-    gEntries_d13e58[16].m_NumIndexBuffers = 0;
-    gEntries_d13e58[16].m_NumIndexBuffersCounter = 0;
-    gEntries_d13e58[16].m_Capacity = 0x10;
+    gIndexBufferPools[16].m_Format = (D3DFORMAT)0x65;
+    gIndexBufferPools[16].m_MaxNumIndices = 0;
+    gIndexBufferPools[16].m_IndexBuffers = new IDirect3DIndexBuffer9*[16];
+    gIndexBufferPools[16].m_NumIndexBuffers = 0;
+    gIndexBufferPools[16].m_NumIndexBuffersCounter = 0;
+    gIndexBufferPools[16].m_Capacity = 0x10;
 }
 
-extern char g_94d86c; // 0x94d86c: texture pooling on
+extern char gD3DResourcePooling; // 0x94d86c: texture pooling on
+// name: behaviour: sets the flag ReleasePooledTexture/ReleaseIndexBuffer test to pool
 // 0x764d40
-void Func_764d40(char on) { g_94d86c = on; }
+void SetD3DResourcePooling(char on) { gD3DResourcePooling = on; }
 
 // Push t while count < capacity. The original also reads and writes the counter back (kept volatile: a no-op).
 // 0x764d50
@@ -487,7 +489,7 @@ void CGrowableIntArray::Func_764db0(int a0) {
 // 0x764df0
 void ReleasePooledTexture_764df0(IDirect3DTexture9* t) {
     int lv = 1;
-    if (g_94d86c) {
+    if (gD3DResourcePooling) {
         if (t->GetLevelCount() > 1)
             lv = 0;
         D3DSURFACE_DESC d;
@@ -495,7 +497,7 @@ void ReleasePooledTexture_764df0(IDirect3DTexture9* t) {
         if (d.Width == d.Height && gNumTexPools > 1) {
             float fw = (float)d.Width;
             for (int i = 1; i < gNumTexPools; i++) {
-                D3DTextureBuffer* p = &gTexPools_d13c78[i];
+                D3DTextureBuffer* p = &gTexPools[i];
                 if ((float)p->m_Width == fw && d.Format == p->m_Format && lv == p->m_Levels) {
                     p->m_NumTexturesCounter++;
                     if (p->m_NumTextures < p->m_Capacity) {
@@ -510,7 +512,7 @@ void ReleasePooledTexture_764df0(IDirect3DTexture9* t) {
         }
         if (gNumTexPools < 0x11 && d.Width == d.Height && d.Width >= 0x20) {
             if (d.Width <= 0x100) {
-                D3DTextureBuffer* p = &gTexPools_d13c78[gNumTexPools];
+                D3DTextureBuffer* p = &gTexPools[gNumTexPools];
                 p->Setup(d.Format, d.Width, lv, 0x10);
                 p->m_NumTexturesCounter++;
                 if (p->m_NumTextures < p->m_Capacity)
@@ -519,7 +521,7 @@ void ReleasePooledTexture_764df0(IDirect3DTexture9* t) {
                 return;
             }
         } else if (d.Width <= 0x100 && d.Height <= 0x100) {
-            D3DTextureBuffer* p = &gTexPools_d13c78[0];
+            D3DTextureBuffer* p = &gTexPools[0];
             p->m_NumTexturesCounter++;
             if (p->m_NumTextures >= p->m_Capacity) {
                 p->Resize(p->m_Capacity * 2);
@@ -537,13 +539,13 @@ void ReleasePooledTexture_764df0(IDirect3DTexture9* t) {
 // released first and still pooled, as in the original
 // 0x764fd0
 void ReleaseIndexBuffer(IDirect3DIndexBuffer9* b) {
-    if (!g_94d86c)
+    if (!gD3DResourcePooling)
         b->Release();
     D3DINDEXBUFFER_DESC d;
     b->GetDesc(&d);
     unsigned k = ((d.Size >> 1) - 1) / 100;
     if (k < 16) {
-        D3DIndexDataBuffer* e = &gEntries_d13e58[k];
+        D3DIndexDataBuffer* e = &gIndexBufferPools[k];
         int n = e->m_NumIndexBuffers;
         e->m_NumIndexBuffersCounter += 1;
         if (n >= e->m_Capacity) {
@@ -555,7 +557,7 @@ void ReleaseIndexBuffer(IDirect3DIndexBuffer9* b) {
         e->m_IndexBuffers[n] = b;
         e->m_NumIndexBuffers += 1;
     } else {
-        D3DIndexDataBuffer* e = &gEntries_d13e58[16];
+        D3DIndexDataBuffer* e = &gIndexBufferPools[16];
         e->m_NumIndexBuffersCounter += 1;
         if (e->m_NumIndexBuffers >= e->m_Capacity) {
             e->Resize(e->m_Capacity * 2);
@@ -765,7 +767,7 @@ int Func_764760() {
     int idx = n;
     do {
         idx--;
-        D3DTextureBuffer* pool = &gTexPools_d13c78[idx];
+        D3DTextureBuffer* pool = &gTexPools[idx];
         D3DSURFACE_DESC buf;
         int sub = 0;
         if (pool->m_Format == 0) {
@@ -802,6 +804,6 @@ int Func_764760() {
 int Func_7649d0() {
     int total = 0;
     for (int i = 0; i < 17; i++)
-        total += gEntries_d13e58[i].GetTotalDataSize();
+        total += gIndexBufferPools[i].GetTotalDataSize();
     return total;
 }
