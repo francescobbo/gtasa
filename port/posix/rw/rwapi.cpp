@@ -1192,6 +1192,7 @@ static void PortSetFullscreenWindow(bool on) {
     } else if (sWindowedMode >= 0) {
         gPortMode = sWindowedMode;
     }
+    if (!on) SDL_SetWindowFullscreenMode(*gPortWindowSlot, nullptr);  // the display goes back to the desktop's mode
     SDL_SetWindowFullscreen(*gPortWindowSlot, on);
 #endif
 }
@@ -1265,11 +1266,30 @@ RwBool PortChangeVideoMode(RwInt32 mode) {
         return 1;
     }
 #ifdef RW_GL3
-    // The game asks again for the mode it started in (after the intro movies): a fullscreen window stays so. Another
-    // mode, chosen in the menu, leaves fullscreen as before.
-    if (gPortWindowSlot && *gPortWindowSlot && (SDL_GetWindowFlags(*gPortWindowSlot) & SDL_WINDOW_FULLSCREEN) &&
-        mode == sWindowedMode)
-        return 1;
+    // A fullscreen window stays so. The mode the game started in (it asks again after the intro movies) is the
+    // desktop's size: nothing changes. Another mode, chosen in the menu, switches the display to that size when the
+    // display offers it (the desktop's own size: back to the desktop mode); the window goes back to it when it
+    // leaves fullscreen.
+    if (gPortWindowSlot && *gPortWindowSlot && (SDL_GetWindowFlags(*gPortWindowSlot) & SDL_WINDOW_FULLSCREEN)) {
+        if (mode == sWindowedMode) return 1;
+        const PortVideoMode& m = PortModes()[(size_t)mode];
+        const PortVideoMode& desktop = PortModes()[0];
+        const SDL_DisplayMode* found = nullptr;
+        int n = 0;
+        SDL_DisplayMode** dm = SDL_GetFullscreenDisplayModes(SDL_GetPrimaryDisplay(), &n);  // the highest refresh rate first
+        for (int i = 0; dm && i < n && !found; i++)
+            if (dm[i]->w == m.width && dm[i]->h == m.height) found = dm[i];
+        bool native = m.width == desktop.width && m.height == desktop.height;
+        if (m.flags && (found || native)) {
+            SDL_SetWindowFullscreenMode(*gPortWindowSlot, native ? nullptr : found);
+            SDL_SyncWindow(*gPortWindowSlot);
+            sWindowedMode = mode;
+            gPortMode = native ? 0 : mode;
+            SDL_free(dm);
+            return 1;
+        }
+        SDL_free(dm);
+    }
 #endif
     gPortMode = mode;
 #ifdef RW_GL3
@@ -1437,3 +1457,65 @@ char port_rpUVAnimDictSchema[0x40];
 // src/Core/Matrix.cpp declares RwMatrixDestroy with C linkage (extern "C" int RwMatrixDestroy(void*))
 extern "C" int port_RwMatrixDestroy_C(void* m) __asm__(PORT_ASM_NAME("RwMatrixDestroy"));
 int port_RwMatrixDestroy_C(void* m) { return RwMatrixDestroy((RwMatrix*)m); }
+
+// ---- the PlayStation face buttons for the help texts ----
+// The PC game keeps the PS2 font code for ~x~ ~o~ ~q~ ~t~ (button sprites 5..8) but not their art: PCBTNS.TXD holds only
+// the four arrows. These are drawn here, as round buttons with the symbol in the PlayStation colours.
+// which: 0 cross, 1 circle, 2 square, 3 triangle. Returns an RwTexture* (64x64, linear, clamped).
+namespace {
+float SegDist(float px, float py, float ax, float ay, float bx, float by) {
+    float dx = bx - ax, dy = by - ay;
+    float t = ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy);
+    t = t < 0 ? 0 : (t > 1 ? 1 : t);
+    float cx = ax + t * dx - px, cy = ay + t * dy - py;
+    return sqrtf(cx * cx + cy * cy);
+}
+float Cover(float d) {  // 1 inside (d <= -0.5), 0 outside (d >= 0.5), anti-aliased between
+    float c = 0.5f - d;
+    return c < 0 ? 0 : (c > 1 ? 1 : c);
+}
+}  // namespace
+extern "C" void* PortMakeButtonIcon(int which) {
+    static const unsigned char kColor[4][3] = {{0x7c, 0xa8, 0xe8}, {0xe8, 0x5c, 0x64}, {0xe8, 0x9c, 0xc8}, {0x3c, 0xd0, 0xa0}};
+    const int N = 64;
+    RwRaster* ras = RwRasterCreate(N, N, 32, 0x0504);  // rwRASTERTYPETEXTURE | rwRASTERFORMAT8888
+    if (!ras) return nullptr;
+    unsigned char* px = RwRasterLock(ras, 0, 2);  // rwRASTERLOCKWRITE; B G R A in memory
+    if (!px) return nullptr;
+    const float c = (N - 1) / 2.0f, th = 5.5f;
+    for (int y = 0; y < N; y++)
+        for (int x = 0; x < N; x++) {
+            float fx = (float)x - c, fy = (float)y - c;
+            float r = sqrtf(fx * fx + fy * fy);
+            float disc = Cover(r - 30.0f), rim = Cover(r - 30.0f) - Cover(r - 27.0f);
+            float d;  // distance to the symbol's centre line
+            switch (which) {
+                case 0: d = fminf(SegDist(fx, fy, -13, -13, 13, 13), SegDist(fx, fy, -13, 13, 13, -13)); break;
+                case 1: d = fabsf(r - 14.0f); break;
+                case 2: d = fminf(fminf(SegDist(fx, fy, -13, -13, 13, -13), SegDist(fx, fy, 13, -13, 13, 13)),
+                                  fminf(SegDist(fx, fy, 13, 13, -13, 13), SegDist(fx, fy, -13, 13, -13, -13))); break;
+                default: d = fminf(fminf(SegDist(fx, fy, 0, -15, 15, 11), SegDist(fx, fy, 15, 11, -15, 11)),
+                                   SegDist(fx, fy, -15, 11, 0, -15)); break;
+            }
+            float sym = Cover(d - th / 2);
+            // dark disc, light rim, coloured symbol on top
+            float col[3] = {0x30, 0x30, 0x34};
+            for (int k = 0; k < 3; k++) {
+                col[k] = col[k] * (1 - rim) + 0xc0 * rim;
+                col[k] = col[k] * (1 - sym) + kColor[which][k] * sym;
+            }
+            unsigned char* o = px + ((size_t)y * N + x) * 4;
+            o[0] = (unsigned char)col[2];
+            o[1] = (unsigned char)col[1];
+            o[2] = (unsigned char)col[0];
+            o[3] = (unsigned char)(disc * 255.0f);
+        }
+    RwRasterUnlock(ras);
+    RwTexture* tex = RwTextureCreate(ras);
+    if (!tex) return nullptr;
+    rw::Texture* t = (rw::Texture*)tex;
+    t->setFilter(rw::Texture::LINEAR);
+    t->setAddressU(rw::Texture::CLAMP);
+    t->setAddressV(rw::Texture::CLAMP);
+    return tex;
+}
