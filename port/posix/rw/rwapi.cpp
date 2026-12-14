@@ -1498,8 +1498,9 @@ extern "C" void* PortMakeButtonIcon(int which) {
                 case 1: d = fabsf(r - 14.0f); break;
                 case 2: d = fminf(fminf(SegDist(fx, fy, -13, -13, 13, -13), SegDist(fx, fy, 13, -13, 13, 13)),
                                   fminf(SegDist(fx, fy, 13, 13, -13, 13), SegDist(fx, fy, -13, 13, -13, -13))); break;
-                default: d = fminf(fminf(SegDist(fx, fy, 0, -15, 15, 11), SegDist(fx, fy, 15, 11, -15, 11)),
-                                   SegDist(fx, fy, -15, 11, 0, -15)); break;
+                // the apex is at +y: the first row of the texture is the bottom of the quad here (the game draws the raster flipped)
+                default: d = fminf(fminf(SegDist(fx, fy, 0, 15, 15, -11), SegDist(fx, fy, 15, -11, -15, -11)),
+                                   SegDist(fx, fy, -15, -11, 0, 15)); break;
             }
             float sym = Cover(d - th / 2);
             // dark disc, light rim, coloured symbol on top
