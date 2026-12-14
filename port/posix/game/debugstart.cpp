@@ -35,11 +35,11 @@ int PortFrameRate() {
 #include "PedIntelligence.h"
 
 extern int gWinMainState;             // 0xd19020: WinMain state (7 front end, 9 game running)
-extern unsigned char g_bffbe0;        // 0xbffbe0: mission pack of the game the menu starts (0 = main game)
+extern unsigned char gMissionPackGame;        // 0xbffbe0: mission pack of the game the menu starts (0 = main game)
 bool LoadSlot(int slot);           // 0x5ecdb0: checks a slot's save file and clears the RW objects for its load
 char __stdcall SaveSlot(char s);   // 0x636e50: saves into slot s (0-based); 2 = failed
 void DeleteRwObjectsNotInArea(int area);  // 0x409870
-extern void LoadScene_40fd60(float* pos); // 0x40fd60
+extern void StreamingLoadScene(float* pos); // 0x40fd60
 void StreamingDisableTimer();         // 0x57a8b0
 void StreamingEnableTimer();          // 0x57a920
 extern unsigned gTimeMs;              // 0xc0fd74: game time (ms)
@@ -105,7 +105,7 @@ unsigned gFreeSince;  // game time since the player is in control with no missio
 // The boot front end: WinMain state 7 runs the menu (0x637a10 with 0x1b) until it closes (field_5c clear) or a
 // load is asked (field_60); these do what the menu's pages do, once the menu is open.
 void StartFromFrontEnd() {
-    if (gStartDone || gWinMainState != 7 || !gMenu.field_5c) return;
+    if (gStartDone || gWinMainState != 7 || !gMenu.InOptionsMenu) return;
     gStartDone = true;
     if (const char* s = getenv("GTA_LOAD_SLOT")) {
         int slot = atoi(s) - 1;
@@ -113,14 +113,14 @@ void StartFromFrontEnd() {
         gMenu.m_SelectedSlot = (unsigned char)slot;
         if (!LoadSlot(slot)) { fprintf(stderr, "[port] GTA_LOAD_SLOT=%d: no valid save in that slot\n", slot + 1); return; }
         // the menu's load page (0x58c9c0, page 13); field_e5 is set at boot, so no 0x586f50 there
-        if (!gMenu.field_e5) gMenu.Func_586f50();
+        if (!gMenu.m_MainMenu) gMenu.Func_586f50();
         gMenu.m_bDontDrawFrontEnd = 1;
-        g_bffbe0 = 0;
-        gMenu.field_60 = 1;
+        gMissionPackGame = 0;
+        gMenu.WantsToLoad = 1;
         fprintf(stderr, "[port] GTA_LOAD_SLOT: loading slot %d\n", slot + 1);
     } else if (getenv("GTA_NEWGAME")) {
         // the menu's New Game page at boot (src/menu/MenuMgr.cpp: page 6 with field_e5 set)
-        g_bffbe0 = 0;
+        gMissionPackGame = 0;
         gMenu.Func_586f50();
         gMenu.m_bDontDrawFrontEnd = 1;  // as the page-6 action at boot (field_e5 set)
         fprintf(stderr, "[port] GTA_NEWGAME: new game\n");
@@ -149,7 +149,7 @@ void Teleport() {
     // the safehouse wake-up with the controls off (0x1b4 -> CPlayerInfo::MakePlayerSafe: pad +0x10e bit 0x20),
     // and it would put the player back in the house
     // and no mission (a new game: the intro mission's cutscene would put the player back too)
-    if (!player || gMenu.field_5c || CPad::GetPad(0)->field_10e || gMissionActive) { gFreeSince = 0; return; }
+    if (!player || gMenu.InOptionsMenu || CPad::GetPad(0)->DisablePlayerControls || gMissionActive) { gFreeSince = 0; return; }
     // 3 s: a new game has a moment in control before the main script launches the intro mission
     if (!gFreeSince) gFreeSince = gTimeMs ? gTimeMs : 1;
     if (gTimeMs - gFreeSince < 3000) return;
@@ -162,7 +162,7 @@ void Teleport() {
     ped->m_areaCode = (unsigned char)area;
     DeleteRwObjectsNotInArea(area);
     StreamingDisableTimer();
-    LoadScene_40fd60(p);
+    StreamingLoadScene(p);
     StreamingEnableTimer();
     if (p[2] <= -100.0f) p[2] = FindGroundZFor2DCoord(p[0], p[1]) + 1.0f;
     // out of a vehicle first, as the script's warp of a char from a car (0x362) does; the vehicle stays

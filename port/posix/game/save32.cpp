@@ -17,7 +17,7 @@
 #include "RunningScript.h"
 
 bool Func_5eccb0(void* data, int size);  // 0x5eccb0: appends to the save buffer
-bool Func_5ecd30(void* data, int size);  // 0x5ecd30: takes from the load buffer
+bool LoadDataFromWorkBuffer(void* data, int size);  // 0x5ecd30: takes from the load buffer
 
 namespace {
 
@@ -78,7 +78,7 @@ bool Save32Write(const CVehicleSaveStructure& s) {
 }
 bool Save32Read(CVehicleSaveStructure& s) {
     CVehicleSaveStructure_File32 f;
-    if (!Func_5ecd30(&f, sizeof f)) return false;
+    if (!LoadDataFromWorkBuffer(&f, sizeof f)) return false;
     MatrixFrom32(f.m_matrix, s.m_matrix);
     memcpy(&s.pad_48, &f.pad_48, kVehicleTail);
     return true;
@@ -93,7 +93,7 @@ bool Save32Write(const CPedSaveStructure& s) {
 }
 bool Save32Read(CPedSaveStructure& s) {
     CPedSaveStructure_File32 f;
-    if (!Func_5ecd30(&f, sizeof f)) return false;
+    if (!LoadDataFromWorkBuffer(&f, sizeof f)) return false;
     memcpy(&s.m_pos, &f, kPedHead);
     for (int i = 0; i < 13; i++) WeaponFrom32(f.m_weapons[i], s.m_weapons[i]);
     memcpy(&s.m_CreatedBy, &f.m_CreatedBy, kPedTail);
@@ -109,7 +109,7 @@ bool Save32Write(const CPickup& p) {
 }
 bool Save32Read(CPickup& p) {
     CPickup_File32 f;
-    if (!Func_5ecd30(&f, sizeof f)) return false;
+    if (!LoadDataFromWorkBuffer(&f, sizeof f)) return false;
     p.m_fRevenueValue = f.m_fRevenueValue;
     p.m_pObject = FromLow32<CObject>(f.m_pObject_slot);
     memcpy(&p.m_nAmmo, &f.m_nAmmo, kPickupTail);
@@ -125,7 +125,7 @@ bool Save32Write(const tRadarTrace& b) {
 }
 bool Save32Read(tRadarTrace& b) {
     tRadarTrace_File32 f;
-    if (!Func_5ecd30(&f, sizeof f)) return false;
+    if (!LoadDataFromWorkBuffer(&f, sizeof f)) return false;
     memcpy(&b, &f, kBlipHead);
     b.m_entryExit = FromLow32<CEntryExit>(f.m_entryExit_slot);
     memcpy(&b.m_nBlipSprite, &f.m_nBlipSprite, kBlipTail);
@@ -145,7 +145,7 @@ bool Save32Write(const CRunningScript& s) {
 }
 bool Save32Read(CRunningScript& s) {
     CRunningScript_File32 f;
-    if (!Func_5ecd30(&f, sizeof f)) return false;
+    if (!LoadDataFromWorkBuffer(&f, sizeof f)) return false;
     s.next = FromLow32<CRunningScript>(f.next_slot);  // the loader puts its own links back
     s.prev = FromLow32<CRunningScript>(f.prev_slot);
     memcpy(s.name, f.name, sizeof f.name);
