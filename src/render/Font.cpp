@@ -303,6 +303,12 @@ void FreeFontSprites_54b(bool buttonsOnly) {
     }
     for (int i = 0; i < 4; ++i)
         gButtonSprites[1 + i].DeleteTexture();
+#ifdef GTA_PORT
+    // the face button icons the port draws (slots 5..8, GameStartup.cpp): freed here, or the static destructors
+    // destroy them at exit, after the engine is gone
+    for (int i = 5; i <= 8; ++i)
+        gButtonSprites[i].DeleteTexture();
+#endif
     RemoveTxdSlot(FindTxdSlot("ps2btns"));
     if (!buttonsOnly)
         gFontsLoaded = false;
