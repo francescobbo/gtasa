@@ -2176,6 +2176,22 @@ void UpdateClumpAnim(RwObject* clump, float ts, bool onScreen) {
     nodes[n] = 0;
     data->frames->flags |= 0x80;
     bool resetKeys = (data->frames->flags >> 5) & 1;
+#ifdef GTA_PORT
+    // An update in which no listed animation has any blend weight sets every bone to the identity rotation: the
+    // skeleton's bind pose, the model lying flat. The original does this too, for one frame: the player's
+    // sprint -> run change (CPlayerPed::Func_627780 removes the sprint anim with blendDelta -1000 and only sets the
+    // blends of the walk and run anims on the next call). The port keeps the last pose for that update instead.
+    bool anyWeight = false;
+    for (int i = 0; i < n && !anyWeight; i++)
+        if (nodes[i]->assoc->blendAmount > 0.0f)
+            anyWeight = true;
+    if (n > 0 && !anyWeight) {
+        if (data->pedPosition) {
+            data->pedPosition[0] = 0.0f; // no root motion in this update
+            data->pedPosition[1] = 0.0f;
+        }
+    } else
+#endif
     if (data->frames->flags & 0x40) {
         if (IsSkinned_4dd(clump))
             data->ForAllFrames(FrameUpdateCompressedCB_4dd0a0, list);
