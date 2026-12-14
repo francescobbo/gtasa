@@ -152,8 +152,8 @@ bool Func_76cee0(CEntity* p1, int p2, float p3, float p4, float p5, float p6, fl
     if (g_d150f8[0].active) {
         char* pc = &g_d150f8[0].active;
         do {
-            if (pc >= &g_d150f8[0].active + 0x1130) break; // sic: the scan stops at 0xd16250 = past the table end (relative: a normal build lays the table elsewhere)
-            pc += 0x2c;
+            if (pc >= &g_d150f8[0].active + 100 * sizeof(CShotInfo)) break; // sic: the scan stops at 0xd16250 = past the table end (relative: a normal build lays the table elsewhere)
+            pc += sizeof(CShotInfo); // sizeof, not 0x2c: the struct grows with 64-bit pointers
             i++;
         } while (*pc);
         if (i == 100) return false;
@@ -234,7 +234,7 @@ bool AddBullet_768d80(CEntity* owner, int weapon, CVector pos, CVector speed) {
         do {
             if ((intptr_t)p >= (intptr_t)&gBulletInfos_d14260[8].active)
                 break;
-            p += 0x2c;
+            p += sizeof(CBulletInfo); // sizeof, not 0x2c: the struct grows with 64-bit pointers
             i++;
         } while (*p);
         if (i == 8)

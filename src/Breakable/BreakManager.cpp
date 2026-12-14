@@ -866,7 +866,7 @@ bool CBreakManager::Add(CObject* o, CVector* v, float f, int a) {
             break;
         }
         i++;
-        p += 0x20;
+        p += sizeof(CBreakObject); // sizeof, not 0x20: the struct grows with its 64-bit pointer
     } while (i < 0x40);
     if (g && g->Func_5b5660(o, v, f, a))
         return true;
