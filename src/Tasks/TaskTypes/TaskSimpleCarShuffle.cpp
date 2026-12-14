@@ -61,7 +61,7 @@ bool CTaskSimpleCarShuffle::SetPedPosition(void* p) {
             return true;
         }
     }
-    m_LineUpUtility->Func_677940(ped, m_Car, assoc);
+    m_LineUpUtility->ProcessPed(ped, m_Car, assoc);
     return true;
 }
 

@@ -826,8 +826,9 @@ float ColTop_56d(CEntity* e) {
 // one step of a chain: points fall and swing, the hook object (and what it holds) follows the last point,
 // the player can wind it (types 1-3, the controlled one of 4-7) and pick up vehicles / peds / objects
 
+// name: Android CRope::Update() (our CChain = CRope)
 // 0x56da80
-void CChain::Func_56da80() {
+void CChain::Update() {
     CChain* c = this;
     CVector v; // one local for the hook's new position, the speeds and the grab target (as the original)
     float damp = powf(0.8f, gTimeStep);

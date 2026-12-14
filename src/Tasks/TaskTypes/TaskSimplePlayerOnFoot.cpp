@@ -698,8 +698,9 @@ char IsOtherPlayerPed(const CPed* ped); // 0x444dd0 (GangWars.cpp)
 unsigned Func_41cbe0(); // 0x41cbe0
 // Fight movement from the stick while 0x61d2d0 is active.
 // The shared command tail follows the original branch structure.
+// name from Android CTaskSimplePlayerOnFoot::PlayerControlFighter (fight movement from the stick; ProcessPed calls it while the fight task runs)
 // 0x6b4150
-void CTaskSimplePlayerOnFoot::Func_6b4150(CPed* p) {
+void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPed* p) {
     CPed* ped = p;
     CTaskSimpleFight* fight = (CTaskSimpleFight*)ped->GetIntelligence()->GetTaskFighting();
     if (!fight)
@@ -1044,7 +1045,7 @@ weapon:
             }
         }
     }
-    ((CPlayerPed*)ped)->Func_627780();
+    ((CPlayerPed*)ped)->SetRealMoveAnim();
     GetAssociation(ped->m_rwObject, 0xb);
     GetAssociation(ped->m_rwObject, 0xc);
     if (pad->DuckJustDown() && Func_6c0940(ped)) {
@@ -1086,7 +1087,7 @@ bool CTaskSimplePlayerOnFoot::ProcessPed(CPed* p) {
     if (ped->m_nPedFlags & 0x4000000)
         PlayerControlDucked(ped);
     else if (in->GetTaskFighting() && !b)
-        Func_6b4150(ped);
+        PlayerControlFighter(ped);
     else if (in->GetTaskUseGun() && ((CTaskSimpleUseGun*)in->GetTaskUseGun())->weapon_info && !((((CTaskSimpleUseGun*)in->GetTaskUseGun())->weapon_info->flags >> 1) & 1))
         PlayerControlZeldaWeapon(ped);
     else

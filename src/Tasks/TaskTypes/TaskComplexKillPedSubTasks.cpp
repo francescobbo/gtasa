@@ -1114,12 +1114,13 @@ float DotProduct(const CVector& a, const CVector& b);                           
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
 unsigned short g_946bb0 = 250; // 0x946bb0 the word passed to 0x5fb420
 
+// name from Android CTaskSimpleGangDriveBy::FireGun (hand-bone muzzle, aim point on the vehicle box by side, gun flash 250)
 // 0x648900
 // Fires the drive-by shot. The aim line runs from the muzzle (the weapon's fire offset through the ped's hand bone) to the
 // target (the camera's aim line for a player in cam modes 0x31 / 0x37, else the target entity / offset). The aim point is
 // where that line leaves the vehicle's bounding box on the side the ped shoots to (right, left, back, else front), or the
 // muzzle when the line does not head that way.
-void CTaskSimpleGangDriveBy::Func_648900(CPed* ped) {
+void CTaskSimpleGangDriveBy::FireGun(CPed* ped) {
     CVector muzzle = m_pWeaponInfo->m_vecFireOffset;
     void* hier = GetAnimHierarchyFromSkinClump(ped->m_rwObject);
     int bone = RpHAnimIDGetIndex((RpHAnimHierarchy *)hier, ped->m_apBones[6]->nodeId);

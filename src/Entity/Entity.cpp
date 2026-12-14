@@ -1250,7 +1250,7 @@ void CEntity::UpdateAnim() {
 RpMaterial* Func_5426f0_545(RpMaterial* material, void* data);                                         // 0x5426f0
 void SetupClumpAtomicPipelines_5f2dc0(RpClump* clump, int pipeline);                                       // 0x5f2dc0
 float gNearestTreeDist_9435c0 = 999999.9f; // 0x9435c0
-void Func_4a4050(CPlaceable* e);                                                                       // 0x4a4050
+void DisplayActualLight(CPlaceable* e);                                                                       // 0x4a4050
 void StoreShadowForPole_74c090(CEntity* e, float x, float y, float z, float height, float width, int id); // 0x74c090
 void StoreShadowToBeRendered(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
                              short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist,
@@ -1400,18 +1400,18 @@ void CEntity::PreRender() {
     // pole shadows (and the 0x4a4050 effect) of some models
     CEntity* e = this;
     if (id == g_93fd7c) {
-        Func_4a4050(this);
+        DisplayActualLight(this);
         StoreShadowForPole_74c090(e, 2.957f, 0.147f, 0.0f, 16.0f, 0.4f, 0);
     } else if (id == g_93fd80)
-        Func_4a4050(this);
+        DisplayActualLight(this);
     else if (id == g_93fd84) {
-        Func_4a4050(this);
+        DisplayActualLight(this);
         StoreShadowForPole_74c090(e, 4.81f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
     } else if (id == g_93fd8c) {
-        Func_4a4050(this);
+        DisplayActualLight(this);
         StoreShadowForPole_74c090(e, 7.503f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
     } else if (id == g_93fd90 || id == g_93fd94 || id == g_93fd9c || id == g_93fd98)
-        Func_4a4050(this);
+        DisplayActualLight(this);
     else if (id == g_93fda0)
         StoreShadowForPole_74c090(e, 0.744f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
     else if (id == g_93fda4)
@@ -1421,7 +1421,7 @@ void CEntity::PreRender() {
     else if (id == g_93fdac)
         StoreShadowForPole_74c090(e, 0.0f, -0.048f, 0.0f, 16.0f, 0.4f, 0);
     else if (id == g_93fd88) {
-        Func_4a4050(this);
+        DisplayActualLight(this);
         StoreShadowForPole_74c090(e, 7.5f, 0.2f, 0.0f, 16.0f, 0.4f, 0);
     }
 }

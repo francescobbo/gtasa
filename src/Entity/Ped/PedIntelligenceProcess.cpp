@@ -477,12 +477,12 @@ CEntity* GetTouchingVehicle(CPed* ped) {
     // The original calls ProcessColModels from two branches (same arguments): a vehicle kind other than 0,
     // or the flag 0x4 in byte 1, runs the test; otherwise the vehicle is returned as it is.
     if (veh->m_nVehicleSubType != 0)
-        return ProcessColModels_417140(ped->m_matrix, gModelInfos[ped->m_modelIndex]->m_pColModel, e->m_matrix,
+        return ProcessColModels(ped->m_matrix, gModelInfos[ped->m_modelIndex]->m_pColModel, e->m_matrix,
                                        gModelInfos[e->m_modelIndex]->m_pColModel, gColPoints, 0, 0, false)
                    ? e
                    : 0;
     if (veh->m_vehicleFlagBytes[1] & 4)
-        return ProcessColModels_417140(ped->m_matrix, gModelInfos[ped->m_modelIndex]->m_pColModel, e->m_matrix,
+        return ProcessColModels(ped->m_matrix, gModelInfos[ped->m_modelIndex]->m_pColModel, e->m_matrix,
                                        gModelInfos[e->m_modelIndex]->m_pColModel, gColPoints, 0, 0, false)
                    ? e
                    : 0;

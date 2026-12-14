@@ -141,7 +141,7 @@ CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v);        
 void Func_634220();                                                             // 0x634220
 void Func_633af0();                                                             // 0x633af0
 float Func_62f090();                                                            // 0x62f090
-bool Func_632500(float a, float b, float c, float d);                           // 0x632500
+bool AddToPopulation(float a, float b, float c, float d);                           // 0x632500
 int Func_6337f0(CVector pos, float a, float b, float c, float d, int e, int f); // 0x6337f0
 float gPedDensityMultiplier = 1.0f; // 0x945cb0 name: Android CPopulation::PedDensityMultiplier
 char gZoneChangeHasHappened; // 0xc9bd1e name: Android CPopulation::bZoneChangeHasHappened (cleared in Initialise, never read, as here)
@@ -1119,7 +1119,7 @@ bool Func_62fe50(CEntity* e) {
                     e->AllocateMatrix();
                     e->m_placement.UpdateMatrix(e->m_matrix);
                 }
-                if (ProcessColModels_417140(e->m_matrix, col, om, o->GetColModel(), colPoints, 0, 0, 0) > 0)
+                if (ProcessColModels(e->m_matrix, col, om, o->GetColModel(), colPoints, 0, 0, 0) > 0)
                     return false;
             }
         }
@@ -1412,7 +1412,7 @@ void* Func_630840(float* param_1, CEntity* param_2) {
         CColPoint buf[32]; // 1408 bytes
         CEntity* req = param_2;
         CColModel* pedCol = gModelInfos[ped->m_modelIndex]->m_pColModel;
-        if (ProcessColModels_417140((CMatrix*)req->m_matrix, req->GetColModel(), (CMatrix*)ped->m_matrix, pedCol, buf, 0, 0, 0) == 0) {
+        if (ProcessColModels((CMatrix*)req->m_matrix, req->GetColModel(), (CMatrix*)ped->m_matrix, pedCol, buf, 0, 0, 0) == 0) {
             SetClumpPluginInt(ped->m_rwObject, 0);
             return ped;
         }
@@ -2052,8 +2052,9 @@ void Func_632470(CEntity* obj) {
 
 // adds a ped (or a group: gang members, a couple, a family) on a path node between the two ranges
 // round the player; true when below the population budget
+// name: Android CPopulation::AddToPopulation(minRad, maxRad, minRadClose, maxRadClose)
 // 0x632500
-bool Func_632500(float near1, float near2, float far1, float far2) {
+bool AddToPopulation(float near1, float near2, float far1, float far2) {
     CPlayerInfo* rec = &gPlayerInfos[gPlayerIndex];
     int model1 = -1;
     int model2 = -1;
@@ -2519,7 +2520,7 @@ void Func_633af0() {
         c[2] = c[17] - c[5] + c[18] + c[3] + c[4];
         float b = (float)(Func_62f090() * 50.5);
         float d = (float)(Func_62f090() * 50.5);
-        Func_632500(10.0f, d, 10.0f, b);
+        AddToPopulation(10.0f, d, 10.0f, b);
     }
     CVector* p = FindPlayerCoors_560f20(gPlayerIndex);
     float b = (float)(Func_62f090() * 50.5);
@@ -2793,7 +2794,7 @@ void Func_6345c0(char generate) {
     n[1] = n[16] + n[17] + n[2] + n[3];
     if (gCutsceneProcessing || !generate)
         return;
-    if (Func_632500(gCamera.GenerationDistMultiplier * 42.5 * Func_62f090(), gCamera.GenerationDistMultiplier * 50.5 * Func_62f090(),
+    if (AddToPopulation(gCamera.GenerationDistMultiplier * 42.5 * Func_62f090(), gCamera.GenerationDistMultiplier * 50.5 * Func_62f090(),
                     Func_62f090() * 25.0 - 10.0, Func_62f090() * 25.0)) {
         CVector* p = FindPlayerCoors_560f20(gPlayerIndex);
         Func_6337f0(*p, gCamera.GenerationDistMultiplier * 42.5 * Func_62f090(), gCamera.GenerationDistMultiplier * 50.5 * Func_62f090(),

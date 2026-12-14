@@ -563,8 +563,9 @@ static void DraftUseGunTail(CTaskSimpleUseGun* self, CPed* p) {
         gIkMgr.Func_6360a0(1, p, 0xfa);
 }
 
+// name from Android CTaskSimpleUseGun::AimGun (arm IK flags, target bone, LookAt "TaskUseGun")
 // 0x63e8d0
-void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
+void CTaskSimpleUseGun::AimGun(CPed* ped) {
     CPed* p = ped;
     unsigned int dflt = g_946744; // float 1.0f when the reset flag is set
     unsigned int dflt2 = g_946748;

@@ -47,7 +47,7 @@ struct CVector;
 int Func_60dca0(CPhysical* e, CVector* dir); // 0x60dca0
 class CEntity;
 struct CVector;
-bool Func_60ddc0(float z, CEntity* e, CVector* corners); // 0x60ddc0 e's outline (4 corners) at height z
+bool ComputeEntityBoundingBoxCornersUncached(float z, CEntity* e, CVector* corners); // 0x60ddc0 e's outline (4 corners) at height z
 CVector* Func_60e980(float, CEntity*, CVector*, float*); // 0x60e980
 
 struct CVector;
@@ -823,8 +823,9 @@ int Func_60dca0(CPhysical* e, CVector* dir) {
 
 // e's ground outline at height z: 4 corners of its (0.35 enlarged) box seen from above; tall
 // objects use only the col boxes / spheres within 1 of z
+// name: Android CPedGeometryAnalyser::ComputeEntityBoundingBoxCornersUncached(height, entity, corners)
 // 0x60ddc0
-bool Func_60ddc0(float z, CEntity* e, CVector* corners) {
+bool ComputeEntityBoundingBoxCornersUncached(float z, CEntity* e, CVector* corners) {
     if (e->m_type == 1 && (e->m_flags & 0x400000) && g_interiorMan.GetBoundingBox(e, corners)) {
         corners[0].z = z;
         corners[1].z = z;
@@ -991,7 +992,7 @@ bool TestLineOfSightColModel(const float* line, const CMatrix* m, const CColMode
 // 0x60e940
 void Func_60e940(float z, CEntity* e, CVector* normals, float* dists) {
     CVector corners[4];
-    Func_60ddc0(z, e, corners);
+    ComputeEntityBoundingBoxCornersUncached(z, e, corners);
     Func_60d430(z, corners, normals, dists);
 }
 
@@ -1169,13 +1170,13 @@ CPed* Func_60f450(CVector* p) {
 int Func_60f510(CPed* a0, CPhysical* p1) { return Func_60dca0((CPhysical*)a0, &p1->m_vecMoveSpeed); }
 
 // 0x60f530
-bool Func_60f530(float a0, CVehicle* a1, CVector* a2) { return Func_60ddc0(a0, (CEntity*)a1, a2); }
+bool Func_60f530(float a0, CVehicle* a1, CVector* a2) { return ComputeEntityBoundingBoxCornersUncached(a0, (CEntity*)a1, a2); }
 
 // edge normals and plane distances of e's outline at height z
 // 0x60f550
 void GetObjectOutlinePlanes(float z, CEntity* e, CVector* normals, float* dists) {
     CVector corners[4];
-    Func_60ddc0(z, e, corners);
+    ComputeEntityBoundingBoxCornersUncached(z, e, corners);
     Func_60d430(z, corners, normals, dists);
 }
 
@@ -1188,7 +1189,7 @@ void Func_60f5f0(CEntity* ped, CEntity* e, CVector* out) {
     CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     float z = pp->z;
     CVector corners[4];
-    Func_60ddc0(z, e, corners);
+    ComputeEntityBoundingBoxCornersUncached(z, e, corners);
     CVector normals[4];
     float dists[4];
     Func_60d430(z, corners, normals, dists);
@@ -1223,7 +1224,7 @@ bool Func_60f700(CEntity* ped, CVector* p, CEntity* e) {
     CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     float z = pp->z;
     CVector corners[4];
-    Func_60ddc0(z, e, corners);
+    ComputeEntityBoundingBoxCornersUncached(z, e, corners);
     CVector normals[4];
     float dists[4];
     Func_60d430(z, corners, normals, dists);
@@ -1253,7 +1254,7 @@ bool Func_60f820(CEntity* e, CVector* p, float r) {
     float half = (float)(r * 0.5);
     float z = (e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement)->z;
     CVector corners[4];
-    Func_60ddc0(z, e, corners);
+    ComputeEntityBoundingBoxCornersUncached(z, e, corners);
     CVector normals[4];
     float dists[4];
     Func_60d430(z, corners, normals, dists);
@@ -1270,14 +1271,14 @@ bool Func_60f820(CEntity* e, CVector* p, float r) {
 // 0x60f9b0
 void Func_60f9b0(float z, CEntity* e, CVector* out) {
     CVector corners[4];
-    Func_60ddc0(z, e, corners);
+    ComputeEntityBoundingBoxCornersUncached(z, e, corners);
     Func_60d3c0(z, corners, out);
 }
 
 // 0x60fa90
 void Func_60fa90(float z, CEntity* e, CVector* out) {
     CVector corners[4];
-    Func_60ddc0(z, e, corners);
+    ComputeEntityBoundingBoxCornersUncached(z, e, corners);
     Func_60d3c0(z, corners, out);
 }
 
@@ -1286,11 +1287,11 @@ void Func_60fa90(float z, CEntity* e, CVector* out) {
 void Func_60fad0(CEntity* ped, CEntity* e, CColSphere* out) {
     CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     CVector a[4];
-    Func_60ddc0(pp->z, e, a);
+    ComputeEntityBoundingBoxCornersUncached(pp->z, e, a);
     pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     float z = pp->z;
     CVector b[4];
-    Func_60ddc0(z, e, b);
+    ComputeEntityBoundingBoxCornersUncached(z, e, b);
     CVector c;
     c.z = z;
     c.x = b[0].x + 0.0f;
@@ -1364,7 +1365,7 @@ void GetAttachedEntitySideDirections_67e(CPhysical* entity, CVector* directions)
 // 0x60e980
 CVector* Func_60e980(float z, CEntity* entity, CVector* normals, float* offsets) {
     CVector corners[4];
-    Func_60ddc0(z, entity, corners);
+    ComputeEntityBoundingBoxCornersUncached(z, entity, corners);
     CVector centre = CVector(0.0f, 0.0f, z);
     for (int i = 0; i < 4; ++i) {
         centre.x += corners[i].x;
@@ -1419,7 +1420,7 @@ bool Func_60ea20(const CVector* point, const CVector* corners, CVector* closest)
 // 0x60f5b0
 bool NearestObjectOutlinePoint(const CVector* point, CEntity* entity, CVector* closest) {
     CVector corners[4];
-    Func_60ddc0(point->z, entity, corners);
+    ComputeEntityBoundingBoxCornersUncached(point->z, entity, corners);
     return Func_60ea20(point, corners, closest);
 }
 
@@ -1435,7 +1436,7 @@ int FindObjectOutlineSide(const CVector* point, CEntity* entity) {
 bool NearestObjectOutlinePointToPed(CEntity* subject, CEntity* entity, CVector* closest) {
     const CVector* point = subject->m_matrix ? &subject->m_matrix->pos : (CVector*)&subject->m_placement;
     CVector corners[4];
-    Func_60ddc0(point->z, entity, corners);
+    ComputeEntityBoundingBoxCornersUncached(point->z, entity, corners);
     return Func_60ea20(point, corners, closest);
 }
 
@@ -1489,8 +1490,9 @@ static float DetourLength_60fd(const CVector* path, int count) {
     return length;
 }
 
+// name: Android CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox(ped, start, entity, target, route, dir)
 // 0x60fd00
-unsigned char Func_60fd00(CEntity* ped, const CVector* from, CEntity* obstacle, const CVector* to,
+unsigned char ComputeRouteRoundEntityBoundingBox(CEntity* ped, const CVector* from, CEntity* obstacle, const CVector* to,
                           CPointRoute* route, int direction) {
     route->count = 0;
     float z = (ped->m_matrix ? ped->m_matrix->pos : *reinterpret_cast<CVector*>(&ped->m_placement)).z;
@@ -1498,7 +1500,7 @@ unsigned char Func_60fd00(CEntity* ped, const CVector* from, CEntity* obstacle, 
     float offsets[4];
     float savedMargin = g_945314;
     g_945314 = 0.2f;
-    Func_60ddc0(z, obstacle, corners);
+    ComputeEntityBoundingBoxCornersUncached(z, obstacle, corners);
     Func_60d430(z, corners, normals, offsets);
     g_945314 = savedMargin;
     for (int i = 0; i < 4; ++i)
@@ -1510,7 +1512,7 @@ unsigned char Func_60fd00(CEntity* ped, const CVector* from, CEntity* obstacle, 
     Func_60e980(z, obstacle, sectors, sectorOffsets);
     if (Func_60d200(from, sectors, sectorOffsets) == Func_60d200(to, sectors, sectorOffsets))
         return 0;
-    Func_60ddc0(z, obstacle, corners);
+    ComputeEntityBoundingBoxCornersUncached(z, obstacle, corners);
     Func_60d430(z, corners, normals, offsets);
     CVector a = *from, b = *to, delta = b - a;
     bool touches = false;
@@ -1619,7 +1621,7 @@ unsigned char Func_60fd00(CEntity* ped, const CVector* from, CEntity* obstacle, 
 unsigned char BuildObjectDetour(CPed* ped, CEntity* obstacle, void* to, void* route, int direction) {
     CEntity* entity = static_cast<CEntity*>(ped);
     CVector* from = entity->m_matrix ? &entity->m_matrix->pos : reinterpret_cast<CVector*>(&entity->m_placement);
-    return Func_60fd00(entity, from, obstacle, static_cast<CVector*>(to),
+    return ComputeRouteRoundEntityBoundingBox(entity, from, obstacle, static_cast<CVector*>(to),
                        static_cast<CPointRoute*>(route), direction);
 }
 
@@ -1643,7 +1645,7 @@ bool Func_610fd0(CEntity* ped, CVector* target, CEntity* e, float* len) {
     pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     float z = pp->z;
     CVector corners[4];
-    Func_60ddc0(z, e, corners);
+    ComputeEntityBoundingBoxCornersUncached(z, e, corners);
     CVector normals[4];
     float dists[4];
     Func_60d430(z, corners, normals, dists);

@@ -1808,7 +1808,8 @@ static bool AnimNeedsBlendIn_6e5(CAnimBlendAssociation* anim) {
 // (0xc4 / 0xc5 by +0x14), pitch (0xc7 / 0xc6 by +0x18, from wheelies, braking and gas); spinning or
 // reversing fast throws the riders off; fast riding twists two of the rider's frames at random
 // 0x6e5ab0
-void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, tBikeHandlingData* bikeHandling, int a4) {
+// name: Android CBike::ProcessRiderAnims(ped, vehicle, rideData, bikeHandling, flags) (static there)
+void ProcessRiderAnims(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, tBikeHandlingData* bikeHandling, int a4) {
     CVehicle* v = vehicle;
     bool player = ped->IsPlayer();
     CBike* bmx = 0; // sic: the name says bmx, the type test is "a bike" (9)
@@ -2077,7 +2078,8 @@ static void MoveArm_6e6(void* hier, CMatrix* handlebar, CVector grip, const int*
 }
 
 // 0x6e6780
-void CBike::Func_6e6780(CPed* ped) {
+// name: Android CBike::FixHandsToBars(ped)
+void CBike::FixHandsToBars(CPed* ped) {
     if (!m_nFixRightHand && !m_nFixLeftHand)
         return;
     CMatrix handlebar;

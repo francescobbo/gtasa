@@ -1190,7 +1190,7 @@ public:
     void SetupStaticAnimForPlayer(CPed* ped);                  // 0x6418c0 the drive-by anim (+0x24) from the camera's aim relative to the vehicle (gta-reversed, by behaviour)
     bool CheckIfThereNoObstaclesForFiring(CPed* ped, CVector* target); // 0x641aa0 line of sight to the target (rechecked on a timer) (gta-reversed, by behaviour)
     bool Func_648750(CPed* ped);                  // 0x648750
-    void Func_648900(CPed* ped);                  // 0x648900
+    void FireGun(CPed* ped);                  // 0x648900
     void Func_648fd0(CPed* ped);                  // 0x648fd0
     void SetupStaticAnimForNPC(CPed* ped);                  // 0x6481d0 the side to shoot at (+0x24 anim, +0xb shoot, +0xf 7: give up) (gta-reversed, by behaviour)
     char m_bIsFinished;                                 // +0x8 (gta-reversed, by use)
@@ -1628,8 +1628,8 @@ public:
     bool MakeAbortable(CPed*, int, CEvent*);
     bool ProcessPed(CPed*);      // 0x6ac2f0
     bool ProcessAnims(CPed* ped); // 0x6a6e50 (gta-reversed, by behaviour)
-    void Func_6aa5a0(CPed* ped); // 0x6aa5a0
-    void Func_6aadd0(CPed* ped); // 0x6aadd0
+    void ProcessControlInput(CPed* ped); // 0x6aa5a0
+    void ProcessThrust(CPed* ped); // 0x6aadd0
     char m_bIsFinished; // +0x8 aborted (set by MakeAbortable 0x6aa4d0) (gta-reversed, by use)
     char field_9;                   // +0x9 (the ctor clears +0x9..+0xb)
     char field_a;                   // +0xa
@@ -1822,7 +1822,7 @@ public:
     bool ProcessPed(CPed* ped);                            // 0x6b5570
     void ProcessPlayerWeapon(CPed* ped);                           // 0x6b2610 (gta-reversed, by behaviour)
     void PlayIdleAnimations(CPed* ped);                           // 0x6b3ee0 (gta-reversed, by behaviour)
-    void Func_6b4150(CPed* ped);                           // 0x6b4150
+    void PlayerControlFighter(CPed* ped);                           // 0x6b4150
     void PlayerControlZeldaWeapon(CPed* ped);                           // 0x6b4900 (gta-reversed, by behaviour)
     void PlayerControlDucked(CPed* ped);                           // 0x6b4c50 (gta-reversed, by behaviour)
     void PlayerControlZelda(CPed* ped, char noJump);              // 0x6b50f0 (gta-reversed, by behaviour)
@@ -2078,9 +2078,9 @@ public:
     bool MakeAbortable(CPed*, int, CEvent*);
     bool ProcessPed(CPed*);                      // 0x6b8390
     void Func_6b64c0(CPed* ped);                 // 0x6b64c0
-    void Func_6b57f0(CPed* ped);                 // 0x6b57f0
-    void Func_6b6900(CPed* ped);                 // 0x6b6900
-    void Func_6b7190(CPed* ped);                 // 0x6b7190
+    void ProcessControlInput(CPed* ped);                 // 0x6b57f0
+    void ProcessSwimAnims(CPed* ped);                 // 0x6b6900
+    void ProcessSwimmingResistance(CPed* ped);                 // 0x6b7190
     void StartRipplesFx(int unused, float* parent); // 0x6b7a70 starts the water ripples fx
     void StopRipplesFx();                          // 0x6b7ac0 kills the fx
     void Func_6b7ae0(CPed* ped);                 // 0x6b7ae0
@@ -2240,7 +2240,7 @@ public:
     void Func_63e6f0(CPed* ped, int hand);                                            // 0x63e6f0
     void Func_645130(CPed* ped, CEntity* target, CVector v, int unused, short b); // 0x645130 a new target / command
     void Func_6452c0(CPed* ped);                                                      // 0x6452c0 the pending anim state (+0xf) started
-    void Func_63e8d0(CPed* ped);                                                      // 0x63e8d0
+    void AimGun(CPed* ped);                                                      // 0x63e8d0
     void SetMoveAnim(CPed* ped);                                                      // 0x63df70 (gta-reversed, by behaviour)
     bool SetPedPosition(void* p);                                                     // 0x645250
     bool ProcessPed(CPed* p);                                                         // 0x64b640

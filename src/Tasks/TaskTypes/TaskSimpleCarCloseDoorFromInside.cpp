@@ -49,7 +49,7 @@ CTaskSimpleCarCloseDoorFromInside::~CTaskSimpleCarCloseDoorFromInside() {
 
 // 0x66b400
 bool CTaskSimpleCarCloseDoorFromInside::SetPedPosition(void* p0) {
-    field_18->Func_677940((CPed*)p0, field_10, (void*)(intptr_t)field_c);
+    field_18->ProcessPed((CPed*)p0, field_10, (void*)(intptr_t)field_c);
     return true;
 }
 

@@ -579,8 +579,9 @@ extern CSurfaceInfos gSurfaceInfos;        // 0xc0c750
 void ColModelGetTrianglePlanes(class CColModel* col); // 0x417100
 // a vehicle's windscreen breaks: the first two glass triangles of its col model, measured along two
 // directions in the plane of the first one; pieces from the corner nearest both, with its speed
+// name: Android CGlass::CarWindscreenShatters: first two glass triangles of the col model, same steps
 // 0x739f50
-void Func_739f50(CPhysical* veh, int) {
+void CarWindscreenShatters(CPhysical* veh, int) {
     CColModel* col = veh->GetColModel();
     CColData* data = col->m_pColData;
     CColTriangle* first = 0;

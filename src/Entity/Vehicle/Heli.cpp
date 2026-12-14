@@ -488,7 +488,7 @@ void CHeli::Vfunc68() {
         } else {
             mode = 2;
         }
-        ((CVehicle*)self)->Func_712740(mode, this->field_98c, this->field_990, this->field_994, this->m_fAccelerationBreakStatus);
+        ((CVehicle*)self)->FlyingControl(mode, this->field_98c, this->field_990, this->field_994, this->m_fAccelerationBreakStatus);
     }
 
 LAB_6f9915:
@@ -738,7 +738,8 @@ extern int gNumTempIndices;              // 0xced2a0
 // baseRadius at the origin to a circle of targetRadius around the far point, cut at the target's height, drawn as
 // an Im3D strip; returns the target (clipped by the world), and two rim points relative to it; with drawShadow
 // also the light's spot as a shadow near the camera. clip, a10 and the last three floats are not read.
-void Func_6fa220(uintptr_t id, CVector origin, CVector target, float targetRadius, float power, unsigned char clip,
+// name: Android CHeli::SearchLightCone(id, position, target, radius, brightness, ...) (static there)
+void SearchLightCone(uintptr_t id, CVector origin, CVector target, float targetRadius, float power, unsigned char clip,
                  unsigned char drawShadow, CVector* outTarget, CVector* outRimA, CVector* outRimB, unsigned int a10,
                  float baseRadius, float a12, float a13, float a14) {
     CVector dir = CVector(target.x - origin.x, target.y - origin.y, target.z - origin.z);

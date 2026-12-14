@@ -14,7 +14,7 @@ public:
     CFire* SetFireFlagBit2(short slot, unsigned char enabled);                             // 0x5495f0
     void ClearMarkedFire(short slot);                                                      // 0x549540
     int CountActiveUnmarkedFires();                                                        // 0x548e90
-    void Func_54ac90();                                                                    // 0x54ac90 per-frame update (partly written, see Pad.cpp)
+    void Update();                                                                    // 0x54ac90 per-frame update (partly written, see Pad.cpp)
     bool Extinguish(CVector p, float r, float a);                                          // 0x549300 (from WeaponProjectiles.cpp)
     void ExtinguishPoint(float x, float y, float z, float r);                                // 0x549280 puts out the records within r
     CFire* Func_548eb0(CVector* pos, bool skip8, bool skip2);                              // 0x548eb0 nearest active record in 2d (not on a ped)

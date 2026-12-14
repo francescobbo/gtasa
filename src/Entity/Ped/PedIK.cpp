@@ -62,7 +62,7 @@ __declspec(noinline) class CTaskAllocator* Func_617e50(CEvent* e, CPedGroup* g);
 // script-created 3d markers / search lights (8 of 0x2d4 at 0xc96788): active flags at 0xc96768
 // ---- group event responses (0x617e50): per event type, the response task (+0xe) against the
 // event's ped (+0x14), as a task allocator
-class CTaskAllocator* Func_614640(CEvent* e, CPedGroup* g, CPed* p); // 0x614640
+class CTaskAllocator* ComputeResponseLeaderEnteredCarAsDriver(CEvent* e, CPedGroup* g, CPed* p); // 0x614640
 class CTaskAllocator* Func_614eb0(CEvent* e, CPedGroup* g, CPed* p); // 0x614eb0
 class CTaskAllocator* Func_6152d0(CEvent* e, CPedGroup* g, CPed* p); // 0x6152d0
 class CTaskAllocator* Func_615490(CEvent* e, CPedGroup* g, CPed* p); // 0x615490
@@ -1485,7 +1485,7 @@ class CTaskAllocator* Func_617e50(CEvent* ge, CPedGroup* g) {
         case 0x27: return Func_616ee0(e, g, p);
         case 0x29:
         case 0x49: return Func_617cd0(e, g, p);
-        case 0x36: return Func_614640(e, g, p);
+        case 0x36: return ComputeResponseLeaderEnteredCarAsDriver(e, g, p);
         case 0x37: return Func_614eb0(e, g, p);
         case 0x39: return Func_6152d0(e, g, p);
         case 0x47:

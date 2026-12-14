@@ -106,7 +106,7 @@ public:
     void FixDoor(int a0, int a1);     // 0x6d12d0
     void FixPanel(int a0, int a1);     // 0x6d13b0
     void CloseAllDoors();                   // 0x6d2270
-    void Func_6dc760(CRepeatSector* a0);           // 0x6dc760
+    void MakeTyresMuddySectorList(CRepeatSector* a0);           // 0x6dc760
     void Func_6e28b0();                   // 0x6e28b0
     void BlowUpCarsInPath();                   // 0x6dd820
     void PopBoot();                   // 0x6de070

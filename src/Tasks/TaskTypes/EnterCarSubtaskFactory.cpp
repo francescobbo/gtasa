@@ -295,7 +295,7 @@ CTask* CTaskComplexEnterCar::CreateNextSubTask(CPed* p) {
                 if (ped->IsPlayer()) {
                     ped->m_playerData->m_fMoveBlendRatio = 0.0f;
                     ped->SetMoveState(1);
-                    ((CPlayerPed*)ped)->Func_627780();
+                    ((CPlayerPed*)ped)->SetRealMoveAnim();
                 } else {
                     ped->SetMoveState(1);
                     ped->Vfunc23();

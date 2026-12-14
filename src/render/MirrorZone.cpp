@@ -123,7 +123,7 @@ int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni);
 extern float gFlt_943ff0;
 extern float gNearClip;
 extern float gFov;
-C3dMarker* PlaceMarker_751860(intptr_t id, unsigned short type, CVector* pos, float size, unsigned char r, unsigned char g, unsigned char b, unsigned char a, unsigned short pulse, float pulseFrac, short rotRate, float nx, float ny, float nz, bool zCheck);
+C3dMarker* PlaceMarker(intptr_t id, unsigned short type, CVector* pos, float size, unsigned char r, unsigned char g, unsigned char b, unsigned char a, unsigned short pulse, float pulseFrac, short rotRate, float nx, float ny, float nz, bool zCheck);
 int RsCameraBeginUpdate(RwCamera* cam); // 0x6372a0
 void InitSkidmarks();
 void ShutdownSkidmarks();
@@ -246,9 +246,9 @@ void PlaceMarkerCone(intptr_t id, CVector* pos, float size, unsigned char r, uns
     if (m >= 1.600000023841858) {
         a = gMarkerConeAlpha;
         if (e)
-            PlaceMarker_751860(id, 5, pos, size, r, g, b, a, pulse, pulseFrac, 0, 0.0f, 0.0f, 0.0f, false);
+            PlaceMarker(id, 5, pos, size, r, g, b, a, pulse, pulseFrac, 0, 0.0f, 0.0f, 0.0f, false);
         else
-            PlaceMarker_751860(id, 6, pos, size, r, g, b, a, pulse, pulseFrac, 0, 0.0f, 0.0f, 0.0f, false);
+            PlaceMarker(id, 6, pos, size, r, g, b, a, pulse, pulseFrac, 0, 0.0f, 0.0f, 0.0f, false);
     }
 }
 // picks the mirror zone at the camera (none in a heli / plane: vehicle types 3, 4); zones with flag 2

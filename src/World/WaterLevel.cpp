@@ -743,10 +743,11 @@ void FlushWater_721cf0();                                                       
 void WorldAdd(class CEntity* e);                                                        // 0x57c410 WorldAdd
 int gWaterLightingIndex_cbbff8; // 0xcbbff8
 
+// name: Android CWaterLevel::RenderHighDetailWaterTriangle_OneLayer (called once per WaterLayer 0/1)
 // 0x722df0
 // draft: a grid of water cells between two edges (x0..x1 at y0 ... ), one row per step of the
 // 500-unit block grid; mode 0/1/2 picks the texture layer (0 big scroll, 1 small, 2 flat far layer)
-void Func_722df0(float p1, int p2, float p3, float p4, float p5, int p6, float p7, int p8, float p9, float p10,
+void RenderHighDetailWaterTriangle_OneLayer(float p1, int p2, float p3, float p4, float p5, int p6, float p7, int p8, float p9, float p10,
                  float p11, int p12, float p13, int p14, float p15, float p16, float p17, int p18, int p19, int p20,
                  int p21, int p22) {
     gWaterLightingIndex_cbbff8 = 0;
@@ -1116,8 +1117,9 @@ void CalcWaterWaveLighting_721500(int x, int y, float bigWave, float smallWave, 
     *glare = (float)(highlight * gSunGlare);
 }
 
+// name: Android CWaterLevel::RenderHighDetailWaterRectangle_OneLayer (called once per WaterLayer 0/1)
 // 0x7237b0
-void RenderWaterGrid_7237b0(int x0, int x1, int y0, int y1, CRenPar a, CRenPar b, CRenPar c,
+void RenderHighDetailWaterRectangle_OneLayer(int x0, int x1, int y0, int y1, CRenPar a, CRenPar b, CRenPar c,
                             CRenPar d, int pass, int, int, int nx, int ny) {
     gWaterLightingIndex_cbbff8 = 0;
     FlushWater_721cf0();
@@ -1907,7 +1909,7 @@ void SplitWaterRectY_726f90(int at, int x0, int x1, int y0, int y1, CRenPar a, C
     RenderWaterRect_7265a0(x0, x1, at, y1, left, right, c, d);
 }
 
-void RenderWaterGrid_7237b0(int x0, int x1, int y0, int y1, CRenPar a, CRenPar b, CRenPar c,
+void RenderHighDetailWaterRectangle_OneLayer(int x0, int x1, int y0, int y1, CRenPar a, CRenPar b, CRenPar c,
                             CRenPar d, int pass, int numTriangles, int numVertices, int nx, int ny); // 0x7237b0
 
 // 0x725cf0
@@ -1929,8 +1931,8 @@ void RenderDetailedWaterRect_725cf0(int x0, int x1, int y0, int y1, CRenPar a, C
     int numVertices = (nx + 1) * (ny + 1);
     if (numTriangles * 3 < 0x1000 && numVertices < 0x800) {
         AddWaterRect_725050(x0, ylo, x1, yhi);
-        RenderWaterGrid_7237b0(x0, x1, y0, y1, a, b, c, d, 0, numTriangles, numVertices, nx, ny);
-        RenderWaterGrid_7237b0(x0, x1, y0, y1, a, b, c, d, 1, numTriangles, numVertices, nx, ny);
+        RenderHighDetailWaterRectangle_OneLayer(x0, x1, y0, y1, a, b, c, d, 0, numTriangles, numVertices, nx, ny);
+        RenderHighDetailWaterRectangle_OneLayer(x0, x1, y0, y1, a, b, c, d, 1, numTriangles, numVertices, nx, ny);
     } else if (nx <= ny) {
         SplitWaterRectY_726f90(ylo + (ny / 2) * 2, x0, x1, y0, y1, a, b, c, d);
     } else {
@@ -2167,8 +2169,9 @@ static inline float WakeZ_7247(float x, float y, float phase, float amp, float b
 }
 // one wake segment from edge a-b (alpha a1) to edge d-c (alpha a2), as 4 quads along it, waving with
 // the wind, into the temp buffer (flushed first when nearly full)
+// name: Android CWaterLevel::RenderWakeSegment (same 9 parameters, 4 slices)
 // 0x7247d0
-void AddWakeSegment_7247d0(float* a, float* b, float* c, float* d, float* w1, float* w2, float* a1, float* a2,
+void RenderWakeSegment(float* a, float* b, float* c, float* d, float* w1, float* w2, float* a1, float* a2,
                            float* z) {
     float phase = (float)((gTimeMs & 0xfff) * 0.0015339355450123549);
     for (int k = 0; k < 4; k++) {
@@ -2301,7 +2304,7 @@ void RenderBoatWakes_7271a0() {
             if (dist > 50.0)
                 alpha1 *= (float)((80.0 - dist) / 30.0);
             if (ok)
-                AddWakeSegment_7247d0(q0, q1, q2, q3, &width0, &width1, &alpha0, &alpha1, &z);
+                RenderWakeSegment(q0, q1, q2, q3, &width0, &width1, &alpha0, &alpha1, &z);
             pdx = dx;
             pdy = dy;
             count = e->m_NumWakeCoords;
@@ -2381,7 +2384,7 @@ bool BulkCall_724eb0(float* param_1, unsigned int* param_2, unsigned char* param
     return false;
 }
 
-// draft: centroid visibility test, then either the two triangle leaves (Func_722df0) or a split (not matched)
+// draft: centroid visibility test, then either the two triangle leaves (RenderHighDetailWaterTriangle_OneLayer) or a split (not matched)
 // 0x7275e0
 void SubdivideWaterTriangle_7275e0(int x0, int y0, CRenPar a, int x1, int y1, CRenPar b, int x2, int y2,
                                    CRenPar c) {
@@ -2404,11 +2407,11 @@ void SubdivideWaterTriangle_7275e0(int x0, int y0, CRenPar a, int x1, int y1, CR
         cnt = step;
     cnt += local8 + tris;
     if (sq * 3 < 0x1000 && cnt < 0x800) {
-        // arg types follow the existing Func_722df0 prototype; x values are converted to float (unverified)
-        Func_722df0((float)x0, y0, a.z, a.bigWaves, a.smallWaves, a.flow, (float)x1, y1, b.z,
+        // arg types follow the existing RenderHighDetailWaterTriangle_OneLayer prototype; x values are converted to float (unverified)
+        RenderHighDetailWaterTriangle_OneLayer((float)x0, y0, a.z, a.bigWaves, a.smallWaves, a.flow, (float)x1, y1, b.z,
                     b.bigWaves, b.smallWaves, b.flow, (float)x2, y2, c.z, c.bigWaves, c.smallWaves,
                     c.flow, 0, sq, cnt, h);
-        Func_722df0((float)x0, y0, a.z, a.bigWaves, a.smallWaves, a.flow, (float)x1, y1, b.z,
+        RenderHighDetailWaterTriangle_OneLayer((float)x0, y0, a.z, a.bigWaves, a.smallWaves, a.flow, (float)x1, y1, b.z,
                     b.bigWaves, b.smallWaves, b.flow, (float)x2, y2, c.z, c.bigWaves, c.smallWaves,
                     c.flow, 1, sq, cnt, h);
         return;
@@ -2477,7 +2480,7 @@ void RenderWaterTriangleLeaf_727860(int x0, int y0, CRenPar a, int x1, int y1, C
 
 // draft: splits the triangle at the horizontal line y = at (the clip edge that 0x727c30 crossed), into
 // triangles and a rect as the original does; the blends are approximate and not matched.
-void SplitWaterTriangleY_727fb0(int at, int x0, int y0, CRenPar a, int x1, int y1, CRenPar b, int x2,
+void SplitWaterTriangleAlongYLine(int at, int x0, int y0, CRenPar a, int x1, int y1, CRenPar b, int x2,
                                 int y2, CRenPar c);
 // draft: clips the triangle against the water area and dispatches to a split, a leaf or the subdivision
 // (the original's y0 >= y2 path uses the same calls; its rect corner order is not checked here)
@@ -2503,19 +2506,20 @@ void RenderWaterTriangle_727c30(int x0, int y0, CRenPar a, int x1, int y1, CRenP
         return;
     }
     if (yMax > gWaterMaxY_cbbfe8) {
-        SplitWaterTriangleY_727fb0(gWaterMaxY_cbbfe8, x0, y0, a, x1, y1, b, x2, y2, c);
+        SplitWaterTriangleAlongYLine(gWaterMaxY_cbbfe8, x0, y0, a, x1, y1, b, x2, y2, c);
         return;
     }
     if (yMin < gWaterMinY_cbbfec) {
-        SplitWaterTriangleY_727fb0(gWaterMinY_cbbfec, x0, y0, a, x1, y1, b, x2, y2, c);
+        SplitWaterTriangleAlongYLine(gWaterMinY_cbbfec, x0, y0, a, x1, y1, b, x2, y2, c);
         return;
     }
     SubdivideWaterTriangle_7275e0(x0, y0, a, x1, y1, b, x2, y2, c);
 }
 
 // draft (see above); the original's y0 >= y2 path is not modelled separately
+// name: Android CWaterLevel::SplitWaterTriangleAlongYLine
 // 0x727fb0
-void SplitWaterTriangleY_727fb0(int at, int x0, int y0, CRenPar a, int x1, int y1, CRenPar b, int x2,
+void SplitWaterTriangleAlongYLine(int at, int x0, int y0, CRenPar a, int x1, int y1, CRenPar b, int x2,
                                 int y2, CRenPar c) {
     int dy = at - y0;
     int span = y2 - y0;

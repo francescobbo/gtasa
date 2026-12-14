@@ -77,7 +77,7 @@ void CountrysideInvasionCheat();
 void ReleaseWeather();
 extern float gTimeScale;
 void UpdateVehicleRoadCollision_423650(CVehicle* vehicle); // 0x423650
-void SteerAlongPath_436da0(CVehicle* vehicle, float* steer, float* gas, float* brake, char* handbrake); // 0x436da0
+void SteerAICarWithPhysicsFollowPath(CVehicle* vehicle, float* steer, float* gas, float* brake, char* handbrake); // 0x436da0
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);
 void Func_434e70_4367(CVehicle* v);
 float Func_429a70_41e(CVehicle* v);
@@ -87,7 +87,7 @@ void Draft_42c2f0(CHeli* veh); // 0x42c2f0
 void SetPlaneHeadingToDestination(CVehicle* param_1); // 0x424ea0
 void Draft_4312e0(CHeli* veh); // 0x4312e0
 void Func_42b390(CVehicle* param_1); // 0x42b390
-void Func_424610(CVehicle* obj);
+void FlyAIPlaneInCertainDirection(CVehicle* obj);
 void Func_424f10(CVehicle* param_1); // 0x424f10
 void Func_42c410(CHeli* p0); // 0x42c410
 void Draft_42c440(CHeli* veh);
@@ -103,7 +103,7 @@ void Draft_4362e0(CVehicle* veh, float* steer, float* gas, float* brake, char* h
 void Draft_42a680(CVehicle* veh_, float tx, float ty, float* steer, float* gas, float* brake);
 void Draft_42a8e0(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake);
 void Draft_42ac00(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake);
-void Draft_437e00(CBmx* veh_, float* steer, float* gas, float* brake, char* handbrake); // 0x437e00
+void SteerAICarWithPhysicsFollowPath_Racing(CBmx* veh_, float* steer, float* gas, float* brake, char* handbrake); // 0x437e00
 void Draft_434f80(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake); // 0x434f80
 void Func_423fc0(CPhysical* p1, unsigned* out0, float* out1, float* out2, char* out3); // 0x423fc0
 CVector* FindPlayerSpeed(int player);
@@ -178,7 +178,8 @@ void Draft_4359f0(CVehicle* veh, CPhysical* target, float offX, float offY,
 class CBmx;
 
 // 0x439140
-void SetVehicleMissionInputs_439140(CVehicle* vehicle, float* steer, float* gas, float* brake, char* handbrake) {
+// name: Android CCarCtrl::SteerAICarWithPhysics_OnlyMission (the mission switch, same arguments)
+void SteerAICarWithPhysics_OnlyMission(CVehicle* vehicle, float* steer, float* gas, float* brake, char* handbrake) {
     CVehicle* bytes = vehicle;
     int mission = (signed char)bytes->m_autoPilot.m_nCarMission;
     switch (mission) {
@@ -205,7 +206,7 @@ void SetVehicleMissionInputs_439140(CVehicle* vehicle, float* steer, float* gas,
         case 0x42:
         case 0x43:
         case 0x44:
-            SteerAlongPath_436da0(vehicle, steer, gas, brake, handbrake);
+            SteerAICarWithPhysicsFollowPath(vehicle, steer, gas, brake, handbrake);
             return;
         case 9:
         case 0xd:
@@ -239,7 +240,7 @@ void SetVehicleMissionInputs_439140(CVehicle* vehicle, float* steer, float* gas,
         case 0x38: Draft_4312e0((CHeli*)bytes); return;
         case 0x23:
         case 0x3b: Func_42b390(bytes); return;
-        case 0x24: Func_424610(bytes); return;
+        case 0x24: FlyAIPlaneInCertainDirection(bytes); return;
         case 0x25: Func_424f10(bytes); return;
         case 0x26: Func_42c410((CHeli*)bytes); return;
         case 0x27:
@@ -387,7 +388,7 @@ void SetVehicleMissionInputs_439140(CVehicle* vehicle, float* steer, float* gas,
                          steer, gas, brake, handbrake);
             return;
         }
-        case 0x21: Draft_437e00((CBmx*)bytes, steer, gas, brake, handbrake); return;
+        case 0x21: SteerAICarWithPhysicsFollowPath_Racing((CBmx*)bytes, steer, gas, brake, handbrake); return;
         case 0x22: Draft_434f80(bytes, steer, gas, brake, handbrake); return;
         case 0x2c: { // meet the player: stop within 10, else aim for the end of the player's car nearer to us
             float* vp = PosOf_439140(bytes);
@@ -569,7 +570,7 @@ void DriveBikeAI(CVehicle* vehicle) {
                 }
                 break;
             case 3: { // reverse: drive the route backwards, hesitating while it is still rolling forward
-                SetVehicleMissionInputs_439140(vehicle, &steer, &gas, &brake, &handbrake);
+                SteerAICarWithPhysics_OnlyMission(vehicle, &steer, &gas, &brake, &handbrake);
                 steer = -steer;
                 handbrake = 0;
                 float speed = DotProduct(*(CVector*)&vehicle->m_vecMoveSpeed.x, vehicle->m_matrix->up);
@@ -706,12 +707,12 @@ void DriveBikeAI(CVehicle* vehicle) {
             case 0x12:
                 if (gTimeMs > actionEnd)
                     action = 0;
-                SetVehicleMissionInputs_439140(vehicle, &steer, &gas, &brake, &handbrake);
+                SteerAICarWithPhysics_OnlyMission(vehicle, &steer, &gas, &brake, &handbrake);
                 break;
             case 2:
             case 0xc:
             default:
-                SetVehicleMissionInputs_439140(vehicle, &steer, &gas, &brake, &handbrake);
+                SteerAICarWithPhysics_OnlyMission(vehicle, &steer, &gas, &brake, &handbrake);
                 break;
         }
     }

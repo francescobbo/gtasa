@@ -7123,7 +7123,7 @@ void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e) {
         }
         CMatrix* mo = (CMatrix*)o->m_matrix;
         CMatrix* me = (CMatrix*)e->m_matrix;
-        int hits = ProcessColModels_417140(me, cm, mo, o->GetColModel(), gColPoints_b0cac0, 0, 0, 0);
+        int hits = ProcessColModels(me, cm, mo, o->GetColModel(), gColPoints_b0cac0, 0, 0, 0);
         if (lines > 0.0f)
             data->m_nNoOfLines = (char)(int)lines;
         if (hits <= 0)

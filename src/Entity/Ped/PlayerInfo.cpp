@@ -688,8 +688,9 @@ void StreamingDisableTimer();             // 0x57a8b0
 void StreamingEnableTimer();              // 0x57a920
 void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
 
+// name: Android CPlayerInfo::Process(int)
 // 0x5626e0
-void CPlayerInfo::Func_5626e0(int player) {
+void CPlayerInfo::Process(int player) {
     if (gReplayMode == 1)
         return;
     CPad* pad = CPad::GetPad(player);

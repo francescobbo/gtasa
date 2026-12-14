@@ -65,7 +65,7 @@ public:
             float f30;
             char b34;
         } t10;
-        struct { // type 5, no name yet (Load2dEffect_5d2050). The original scans +0x10 as an int with sscanf, which
+        struct { // type 5, no name yet (Load2dEffect). The original scans +0x10 as an int with sscanf, which
                  // overlaps +0x11..+0x13; those three are stored again afterwards, so the loader scans into a local
             char field_10;
             char field_11;

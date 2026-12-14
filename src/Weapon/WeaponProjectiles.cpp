@@ -258,8 +258,9 @@ bool AddBullet_768d80(CEntity* owner, int weapon, CVector pos, CVector speed) {
 // moves the bullets half a time step, testing the line for hits: damage / blood / tyre bursts / impacts /
 // object damage on what is hit, then the bullet ends (also outside +-3000 and after its time); sniper
 // bullets also leave a trace (re3 CBulletInfo::Update)
+// name: Android CBulletInfo::Update
 // 0x768e40
-void UpdateBullets_768e40() {
+void UpdateBullets() {
     CEntity* hit = 0; // not reset per bullet, as in the original
     for (int i = 0; i < 8; i++) {
         CBulletInfo* r = &gBulletInfos_d14260[i];
@@ -778,8 +779,9 @@ static inline CVector V3_76aeb0(float x, float y, float z) {
 // placed and thrown by type (grenades / teargas / molotovs from the creator's heading, rockets along the
 // camera, the direction or the creator's matrix, satchels / flares with the creator), the heat seeker's
 // blip (name: gta-reversed CProjectileInfo::AddProjectile, 1.0 0x737c80: the same 6 parameters and bool result)
+// name: Android CProjectileInfo::AddProjectile
 // 0x76aeb0
-bool AddProjectile_76aeb0(CEntity* creator, int type, CVector pos, float force, CVector* dir, CEntity* target) {
+bool AddProjectile(CEntity* creator, int type, CVector pos, float force, CVector* dir, CEntity* target) {
     CMatrix m;
     float elasticity = 0.75f;
     unsigned char gravity = 1;
@@ -1274,8 +1276,9 @@ static __forceinline bool RocketLosClear_76b(CProjectileInfo* r, CPhysical* obj)
     return clear;
 }
 
+// name: Android CProjectileInfo::Update
 // 0x76bc90
-void UpdateProjectiles_76bc90() {
+void UpdateProjectiles() {
     if (gReplayMode == 1)
         return;
     for (int i = 0; i < 32; i++) {
@@ -1619,8 +1622,8 @@ void InitialiseWeapons() {
 void Func_76d670() {
     Func_76d130();
     UpdateExplosions_76a6d0();
-    UpdateProjectiles_76bc90();
-    UpdateBullets_768e40();
+    UpdateProjectiles();
+    UpdateBullets();
 }
 
 // 0x76d690
@@ -3281,10 +3284,11 @@ bool CWeapon::Func_771be0(CEntity* owner, float* from, CEntity* target, float* a
 // ---- 0x772770-0x772d40: the ped's fire / aim timers, the heat-seeking target search and the weapon's
 // fire state. Member stubs live in local structs (CWeapon / CPed headers are not edited).
 float Func_56f8c0();               // 0x56f8c0
+// name: Android CWeapon::FireInstantHitFromCar: same (vehicle, left, right), bike driver's hand bone origin, range
 // 0x772010
 // Driver drive-by muzzle and destination, including vehicle motion and random dispersion.
 // Vector temporaries preserve retail's float rounding before each addition.
-bool CWeapon::Func_772010(CVehicle* vehicle, bool left, bool right) {
+bool CWeapon::FireInstantHitFromCar(CVehicle* vehicle, bool left, bool right) {
     CVehicle* ped = vehicle;
     CWeaponInfo* info = GetWeaponInfo_7771e0(type, 1);
     CVehicleModelInfo* b = (CVehicleModelInfo*)gModelInfos[vehicle->m_modelIndex];
@@ -3670,7 +3674,7 @@ bool CWeapon::Func_772d40(CVehicle* vehicle, bool left, bool right) {
         return false;
     if (w->inClip <= 0)
         return false;
-    if (!Func_772010(vehicle, left, right))
+    if (!FireInstantHitFromCar(vehicle, left, right))
         return true;
     if (ped->m_driver)
         ped->m_driver->m_weaponAudio.Func_4f1c70(0x91);
@@ -4122,7 +4126,7 @@ afterFlash:
                 hit->AllocateMatrix();                        // 0x560570
                 hit->m_placement.UpdateMatrix(hit->m_matrix); // 0x5600f0
             }
-            ProcessColModels_417140(&m, &gPelletTestCol, hit->m_matrix, cm, g_c2e008, g_c2e008, dists, 0);
+            ProcessColModels(&m, &gPelletTestCol, hit->m_matrix, cm, g_c2e008, g_c2e008, dists, 0);
             int hits = 0;
             int last = 0;
             int i = 0;
@@ -4329,7 +4333,7 @@ unsigned char CWeapon::FireProjectile(CEntity* owner, CVector* pos, CEntity* tar
             from = a1;
             from.z = az - 0.40000000596046448;
             if (!TestSphereAgainstWorld(from, 0.3f, 0, false, false, true, false, false, false)) {
-                AddProjectile_76aeb0(owner, projType, from, 0.0f, 0, target);
+                AddProjectile(owner, projType, from, 0.0f, 0, target);
             } else {
                 AddTypedExplosion_76ae20(owner, projType, *pos);
             }
@@ -4343,9 +4347,9 @@ unsigned char CWeapon::FireProjectile(CEntity* owner, CVector* pos, CEntity* tar
             CVector n0 = CVector(dx, dy, dz);
             d = n0;
             d.Normalise(); // 0x5b3380
-            AddProjectile_76aeb0(owner, 0x13, *pos, force, &d, target);
+            AddProjectile(owner, 0x13, *pos, force, &d, target);
         } else {
-            AddProjectile_76aeb0(owner, projType, *pos, force, 0, target);
+            AddProjectile(owner, projType, *pos, force, 0, target);
         }
     }
     gIgnoredEntity = 0;

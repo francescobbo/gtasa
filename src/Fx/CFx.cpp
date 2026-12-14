@@ -1323,8 +1323,9 @@ static inline CVector V_4a4(float x, float y, float z) {
 // a traffic light object: coronas and markers for its light effects facing the camera, a point light
 // and a shadow at their centre, and the pedestrian light quad of the pedestrian-light models
 // (behavioural; the original keeps the ped light corners in function statics b125a0-b125d0)
+// name from Android CTrafficLights::DisplayActualLight (up.z < 0.96 / damaged return, traffic light model set, car light state, coronas)
 // 0x4a4050
-void Func_4a4050(CPlaceable* e) {
+void DisplayActualLight(CPlaceable* e) {
     unsigned char markerBase = 1;
     CEntity* ent = (CEntity*)e; // the traffic light object
     CMatrix* m = GetMatrix_4a3(e);

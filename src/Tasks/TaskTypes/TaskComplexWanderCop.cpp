@@ -182,8 +182,9 @@ void SetClumpPluginInt(void*, int);                                             
 void SetPendingWeapon(int, int);                                                                                   // 0x604eb0
 void WorldAdd(CEntity* e);                                                                              // 0x57c410
 
+// name from Android CRoadBlocks::GenerateRoadBlockPedsForCar (same 6 position tables, van models, cop/gang ped type)
 // 0x465b80
-bool Func_465b80(CVehicle* param_1, int param_2, int param_3) {
+bool GenerateRoadBlockPedsForCar(CVehicle* param_1, int param_2, int param_3) {
     CVector local_124;
     CVector local_118;
     float local_f4[18];

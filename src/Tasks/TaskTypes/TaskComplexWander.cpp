@@ -1074,7 +1074,7 @@ bool CTaskSimpleGoToPoint::ProcessPed(CPed* p) {
                 CPlayerPed* pl = (CPlayerPed*)ped;
                 if ((*(short*)&CPad::GetPad(0)->DisablePlayerControls)) {
                     pl->SetPlayerMoveBlendRatio(0);
-                    pl->Func_627780();
+                    pl->SetRealMoveAnim();
                 } else {
                     bool walk = false;
                     CWeaponInfo* wi = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1);
@@ -1095,10 +1095,10 @@ bool CTaskSimpleGoToPoint::ProcessPed(CPed* p) {
                         ped->SetMoveState(6);
                     if (bit0) { // the original has one call pair per branch (0x697553 / 0x697563)
                         pl->SetPlayerMoveBlendRatio(&m_vecTargetPoint);
-                        pl->Func_627780();
+                        pl->SetRealMoveAnim();
                     } else {
                         pl->SetPlayerMoveBlendRatio(0);
-                        pl->Func_627780();
+                        pl->SetRealMoveAnim();
                     }
                 }
             } else {

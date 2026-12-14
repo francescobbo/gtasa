@@ -211,7 +211,7 @@ int CBike::ProcessEntityCollision(CEntity* other, CColPoint* pointsValue) {
     }
     CColModel* otherCol = other->GetColModel();
     CColPoint* wheelPoints = m_wheelColPoints;
-    int count = ProcessColModels_417140(m_matrix, col, other->m_matrix, otherCol, points,
+    int count = ProcessColModels(m_matrix, col, other->m_matrix, otherCol, points,
                                         wheelPoints, ratios, false);
     CPed* rider = this->m_driver;
     if (rider && m_nTestPedCollision) {
@@ -230,7 +230,7 @@ int CBike::ProcessEntityCollision(CEntity* other, CColPoint* pointsValue) {
                 other->AllocateMatrix();
                 other->m_placement.UpdateMatrix(other->m_matrix);
             }
-            int hits = ProcessColModels_417140(&riderMatrix, rider->GetColModel(), other->m_matrix,
+            int hits = ProcessColModels(&riderMatrix, rider->GetColModel(), other->m_matrix,
                                                other->GetColModel(), gBikeRiderCollisionPoints_ca8310, 0, 0, false);
             if (hits > 0 && m_nTestPedCollision == 1)
                 m_nTestPedCollision = 0;
@@ -695,12 +695,12 @@ void CBike::Teleport(CVector pos, char param_5) {
     return;
 }
 
-void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, tBikeHandlingData* bikeHandling, int a4); // 0x6e5ab0
+void ProcessRiderAnims(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, tBikeHandlingData* bikeHandling, int a4); // 0x6e5ab0
 
 // 0x6ee060
 void CBike::ProcessDrivingAnims(CPed* param_2, int unused0) {
     if (((m_flags & 0x20000) == 0) || ((m_typeStatus & 0xf8) == 0)) {
-        Func_6e5ab0((CPed*)((intptr_t)param_2), (CVehicle*)this, (CRideAnimData*)&m_rideAnimGroup, m_BikeHandling, 0);
+        ProcessRiderAnims((CPed*)((intptr_t)param_2), (CVehicle*)this, (CRideAnimData*)&m_rideAnimGroup, m_BikeHandling, 0);
     }
     return;
 }
@@ -864,7 +864,7 @@ void CBike::PreRender() {
             if (m_bMoreSkidMarks[wheel])
                 effects += 2;
             float leanSide = m_leanAngle <= 0.0f ? 1.0f : -1.0f;
-            this->Func_718b30(m_wheelState[wheel], m_wheelStatus[wheel], m_previousCompression[line], speed, &m_wheelColPoints[line], &pos, leanSide, wheel, m_wheelSurface[wheel], (char*)&m_bWheelBloody[wheel], effects);
+            this->AddSingleWheelParticles(m_wheelState[wheel], m_wheelStatus[wheel], m_previousCompression[line], speed, &m_wheelColPoints[line], &pos, leanSide, wheel, m_wheelSurface[wheel], (char*)&m_bWheelBloody[wheel], effects);
         }
     }
     m_bLeanMatrixCalculated = 0;

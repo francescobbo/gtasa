@@ -1473,7 +1473,7 @@ bool CTaskSimpleUseGun::ProcessPed(CPed* p) {
                     field_e = 1;
             }
             if (field_10 != 0 && field_10 < 4 && field_e == 0) {
-                Func_63e8d0(ped);
+                AimGun(ped);
                 goto flags;
             }
         }
@@ -1558,7 +1558,7 @@ bool CTaskSimpleGangDriveBy::ProcessPed(CPed* p) {
     if (Func_648750(ped)) {
         CAnimBlendAssociation* an = m_pAnimAssoc;
         if ((an->flags & 1) && g_946758 < an->currentTime && an->currentTime - an->timeStep <= g_946758 && (m_nLastCommand == 2 || m_nLastCommand == 3))
-            Func_648900(ped);
+            FireGun(ped);
         an = m_pAnimAssoc;
         bool playing = (an->flags & 1) != 0;
         if (playing || m_nAttackTimer > 0 || (m_nNextCommand != 2 && m_nNextCommand != 3) || (an->hier->totalTime <= an->currentTime && an->blendDelta < 0.0f)) {
@@ -2276,7 +2276,7 @@ bool CTaskSimpleFight::Func_6442c0(CPed* ped, CVector* pos) {
                 e->m_placement.UpdateMatrix(e->m_matrix);
             }
             CMatrixLink* m = e->m_matrix;
-            if (ProcessColModels_417140(&mat, &gStrikeColModel, m, e->GetColModel(), g_c2e008, 0, 0, 0) > 0) {
+            if (ProcessColModels(&mat, &gStrikeColModel, m, e->GetColModel(), g_c2e008, 0, 0, 0) > 0) {
                 if (veh)
                     Func_63ca30(ped, veh, &g_c2e008[0].point, &g_c2e008[0].normal, (char)g_c2e008[0].field_24[0], (char)g_c2e008[0].surfaceB);
                 else if (obj)

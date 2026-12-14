@@ -26,7 +26,7 @@ public:
     void Func_627620(char a, float f);                           // 0x627620  (from Automobile.cpp)
     void UpdatePlayerInfo();                                          // 0x6261d0 (Replay.cpp calls it on the player ped after its anim group changed)
     float GetButtonSprintResults(int a);                                    // 0x627570  (from Entity/Ped/PlayerPedControl.cpp) (gta-reversed, by behaviour)
-    void Func_627780();                                          // 0x627780  (from Entity/Ped/PlayerPedControl.cpp)
+    void SetRealMoveAnim();                                          // 0x627780  (from Entity/Ped/PlayerPedControl.cpp)
     void SetPlayerMoveBlendRatio(CVector* target);                           // 0x629410  (from Entity/Ped/PlayerPedControl.cpp) (gta-reversed, by behaviour)
     float Func_6272f0(int type);                                 // 0x6272f0  (from unit_6939c0.cpp)
     void DisbandPlayerGroup();                                          // 0x626d00  (from Entity/Ped/PlayerPedControl.cpp) (gta-reversed, by behaviour)

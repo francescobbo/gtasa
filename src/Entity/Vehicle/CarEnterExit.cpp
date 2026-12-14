@@ -1195,7 +1195,8 @@ static inline float AnimRatio_6749(CAnimBlendAssociation* a) { return a->current
 // get-out anims 0x175..0x179 back to the ped's heading; else position and heading (or for cars early in
 // the anim the matrix from 0x676350 in the vehicle's frame)
 // 0x677940
-void CLineUp::Func_677940(CPed* ped, CVehicle* vehicle, void* assocArg) {
+// name: Android CTaskUtilityLineUpPedWithCar::ProcessPed(ped, vehicle, anim): same heading logic (upside down, windscreen door)
+void CLineUp::ProcessPed(CPed* ped, CVehicle* vehicle, void* assocArg) {
     CAnimBlendAssociation* assoc = (CAnimBlendAssociation*)assocArg;
     CPed* p = ped;
     CPlaceable* veh = (CPlaceable*)vehicle;

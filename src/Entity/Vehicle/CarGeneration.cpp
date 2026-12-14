@@ -96,7 +96,7 @@ static float VehHeight_431(CVehicle* v) { return v->GetHeightAboveRoad(); }
 // compare and negates in the branch (`fld st(0) / fsubrp` here, `fchs` in the original).
 #define ABS_431(x) ((x) < 0.0f ? 0.0f - (x) : (x))
 
-bool SteeringFootprintsIntersect_422c80(float heading, const CVector* originX, const CVector* axisX,
+bool TestForThisAngle(float heading, const CVector* originX, const CVector* axisX,
                                         const CVector* originY, const CVector* axisY, const CVector* obstacleOriginX, const CVector* obstacleAxisX,
                                         const CVector* obstacleOriginY, const CVector* obstacleAxisY, float vx, float vy, float speed,
                                         bool obstacleWider);
@@ -104,7 +104,7 @@ bool SteeringFootprintsIntersect_422c80(float heading, const CVector* originX, c
 // resolved from the original unit (declarations of names used by this file)
 CVector* FindPlayerCoors_560f20(int player); // 0x560f20
 extern unsigned char gPlayerIndex;          // 0xc100bc
-bool Func_465b80(CVehicle* param_1, int param_2, int param_3); // 0x465b80
+bool GenerateRoadBlockPedsForCar(CVehicle* param_1, int param_2, int param_3); // 0x465b80
 // every vehicle: distant ones removed; those with flag 0x10 of +0x42a within 54.5 m (2D) of the player get
 // resolved from the original unit (declarations of names used by this file)
 float DistAlongLine2D(float px, float py, float dx, float dy, float x, float y); // 0x4114d0
@@ -216,15 +216,15 @@ static float VehHeight_431(CVehicle* v);
 
 extern float g_c98fa8; // 0xc98fa8
 extern float g_c98fac; // 0xc98fac
-void GenerateOneRandomCar_431fb0();
+void GenerateOneRandomCar();
 
 extern float g_c98fac; // 0xc98fac
-void GenerateOneRandomCar_431fb0();
+void GenerateOneRandomCar();
 
 extern float g_c98fa4; // 0xc98fa4
 extern float g_c98fa8; // 0xc98fa8
 extern float g_c98fac; // 0xc98fac
-void GenerateOneRandomCar_431fb0();
+void GenerateOneRandomCar();
 
 int GangWarFightingGoingOn(); // 0x446950
 bool StreamCopModels_40a780(char load);                        // 0x40a780
@@ -337,14 +337,14 @@ static float VehHeight_431(CVehicle* v);
 
 bool IsPlayerInSpecialArea();                     // 0x4449a0
 float RandomFloat(float lo, float hi);            // 0x41cc40
-void GenerateOneRandomCar_431fb0();               // 0x431fb0
+void GenerateOneRandomCar();               // 0x431fb0
 void TrainGeneration();                           // 0x707c20
 void PlaneGeneration();                           // 0x702200
 void Func_431910();                           // 0x431910
 void RemoveDistantCar(CVehicle* v);                   // 0x426990
 CVector* FindPlayerCoors_560f20(int player); // 0x560f20
 extern unsigned char gPlayerIndex;          // 0xc100bc
-bool Func_465b80(CVehicle* param_1, int param_2, int param_3); // 0x465b80
+bool GenerateRoadBlockPedsForCar(CVehicle* param_1, int param_2, int param_3); // 0x465b80
 // every vehicle: distant ones removed; those with flag 0x10 of +0x42a within 54.5 m (2D) of the player get
 // 0x465b80 (6 or 7 by 0x70c4c0) and lose the flag
 void RemoveDistantCars();
@@ -455,7 +455,7 @@ void MaybeSetModelDeletable(int id);                                     // 0x40
 static float VehHeight_431(CVehicle* v);
 
 extern int gPopCycleCurrentZoneType; // 0xc98fdc
-void Draft_42b6c0(CHeli* veh, float targetAngle, float dist, char flag); // 0x42b6c0
+void FlyAIHeliInCertainDirection(CHeli* veh, float targetAngle, float dist, char flag); // 0x42b6c0
 
 // Unit 0x427520-0x439140 (start: low objmap boundary, cut by affinity): car generation (behaviour; names ours).
 
@@ -483,14 +483,14 @@ void MaybeSetModelDeletable(int id);                                     // 0x40
 static float VehHeight_431(CVehicle* v);
 
 float RandomFloat(float lo, float hi);            // 0x41cc40
-void GenerateOneRandomCar_431fb0();               // 0x431fb0
+void GenerateOneRandomCar();               // 0x431fb0
 void TrainGeneration();                           // 0x707c20
 void PlaneGeneration();                           // 0x702200
 void Func_431910();                           // 0x431910
 void RemoveDistantCar(CVehicle* v);                   // 0x426990
 CVector* FindPlayerCoors_560f20(int player); // 0x560f20
 extern unsigned char gPlayerIndex;          // 0xc100bc
-bool Func_465b80(CVehicle* param_1, int param_2, int param_3); // 0x465b80
+bool GenerateRoadBlockPedsForCar(CVehicle* param_1, int param_2, int param_3); // 0x465b80
 // every vehicle: distant ones removed; those with flag 0x10 of +0x42a within 54.5 m (2D) of the player get
 // 0x465b80 (6 or 7 by 0x70c4c0) and lose the flag
 void RemoveDistantCars();
@@ -580,7 +580,7 @@ void MaybeSetModelDeletable(int id);                                     // 0x40
 // the vehicle's virtual at vtable +0xd4 (slot 53 = CVehicle::GetHeightAboveRoad, 0x6f21c0): a height above its base
 static float VehHeight_431(CVehicle* v);
 
-void Func_42fcf0(CVehicle* v_); // 0x42fcf0
+void PickNextNodeRandomly(CVehicle* v_); // 0x42fcf0
 
 float GetFactor(char v);                                                                           // 0x425920
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
@@ -637,14 +637,14 @@ extern unsigned gTimeMs; // 0xc0fd74
 bool DontCreateCivilians(); // 0x446840
 bool IsPlayerInSpecialArea();                     // 0x4449a0
 float RandomFloat(float lo, float hi);            // 0x41cc40
-void GenerateOneRandomCar_431fb0();               // 0x431fb0
+void GenerateOneRandomCar();               // 0x431fb0
 void TrainGeneration();                           // 0x707c20
 void PlaneGeneration();                           // 0x702200
 void Func_431910();                           // 0x431910
 void RemoveDistantCar(CVehicle* v);                   // 0x426990
 CVector* FindPlayerCoors_560f20(int player); // 0x560f20
 extern unsigned char gPlayerIndex;          // 0xc100bc
-bool Func_465b80(CVehicle* param_1, int param_2, int param_3); // 0x465b80
+bool GenerateRoadBlockPedsForCar(CVehicle* param_1, int param_2, int param_3); // 0x465b80
 // every vehicle: distant ones removed; those with flag 0x10 of +0x42a within 54.5 m (2D) of the player get
 // 0x465b80 (6 or 7 by 0x70c4c0) and lose the flag
 void RemoveDistantCars();
@@ -751,7 +751,8 @@ void MaybeSetModelDeletable(int id);                                     // 0x40
 static float VehHeight_431(CVehicle* v);
 
 // 0x431fb0
-void GenerateOneRandomCar_431fb0() {
+// name: Android CCarCtrl::GenerateOneRandomCar (same role: picks and creates one traffic car)
+void GenerateOneRandomCar() {
     CAutoPilotNodeAddress nodeA, nodeB;
     nodeA.m_wAreaId = 0xffff;
     nodeB.m_wAreaId = 0xffff;
@@ -1061,7 +1062,7 @@ void GenerateOneRandomCar_431fb0() {
             g.z = pos.z - p0.z;
             p = ((g.Magnitude2D() + el) / (el + d1));
         } else {
-            Func_42fcf0(v);
+            PickNextNodeRandomly(v);
             n0 = v->m_autoPilot.m_currentAddress;
             p0 = NodeOf_431(n0)->GetPos();
             lo = ((CAutoPilotNodeAddress*)gPaths.m_pNaviNodes[v->m_autoPilot.m_nNextPathNodeInfo >> 10] + (v->m_autoPilot.m_nNextPathNodeInfo & 0x3ff))->ToVector();
@@ -1436,7 +1437,7 @@ void RemoveCarsIfThePoolGetsFull() {
 }
 
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
-bool Func_4288a0_434(CVehicle* v, float tx, float ty, float tz, CEntity* target); // 0x4288a0 (route to a target; the entity argument is unused)
+bool PickNextNodeToChaseCar(CVehicle* v, float tx, float ty, float tz, CEntity* target); // 0x4288a0 (route to a target; the entity argument is unused)
 CVehicle* SlowVehicleAtPathNode(CVehicle* p0); // 0x425790
 
 // other vehicles (using collision, flag 1 of +0x1c) in the box, within 10 m in height and 3 m of the

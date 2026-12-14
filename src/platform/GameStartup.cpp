@@ -2230,8 +2230,9 @@ static __forceinline int FindAnimGroup_5db(const char* n) {
 }
 // DATA\WEAPON.DAT: "£" melee lines, "$" gun lines (per skill level for the pistol..sniper range),
 // "%" aim offsets per anim group, up to ENDWEAPONDATA. Weapon infos are 0x70 at 0xd164e8.
+// name: Android CWeaponInfo::LoadWeaponData
 // 0x5dbd50
-void LoadWeaponData_5dbd50() {
+void LoadWeaponData() {
     FILE* f = FileOpen("DATA\\WEAPON.DAT", "rb");
     int idx = 0; // the original's [ebp-0xc], kept across lines: a '$' line with a skill outside 0..3 reuses the last index
     for (char* l = LoadLine(f); l; l = LoadLine(f)) {
@@ -2551,7 +2552,7 @@ void Func_5dcab0() {
 }
 
 void Func_5b10e0(); // 0x5b10e0
-void Func_566000(); // 0x566000
+void InitialisePools(); // 0x566000
 void Func_5603b0(); // 0x5603b0
 void Func_54cf20(); // 0x54cf20
 void InitAtStartOfGame(); // 0x443e60
@@ -2600,7 +2601,7 @@ int gGameTxdSlot; // 0xbffbb8 "generic" dictionary slot; name: Android gameTxdSl
 extern int gNumAnimAssocDefinitions;                         // 0xbc6120
 extern int gNumAnimations;                   // 0xbc6124
 extern int gNumAnimBlocks;                         // 0xbc6128
-void LoadWeaponData_5dbd50();                // 0x5dbd50
+void LoadWeaponData();                // 0x5dbd50
 // weapon info init: defaults, then DATA\WEAPON.DAT
 // 0x5dcf10
 void InitWeaponInfo() {
@@ -2650,7 +2651,7 @@ void InitWeaponInfo() {
         r->field_16 = 0;
         r->field_c = 0.0f;
     }
-    LoadWeaponData_5dbd50();
+    LoadWeaponData();
 }
 
 // game initialise, step 1: dictionaries "generic" / "particle", pools, world and the subsystems
@@ -2659,7 +2660,7 @@ void InitWeaponInfo() {
 bool CGame::Init1(const char* dat) {
     Func_5b10e0();
     strcpy(gDatFile, dat);
-    Func_566000();
+    InitialisePools();
     Func_5603b0();
     Func_54cf20();
     SetD3DResourcePooling(0);

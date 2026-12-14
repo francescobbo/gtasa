@@ -20,7 +20,7 @@
 #include "MouseState.h"
 extern char gCheatActive[0x5c]; // 0x9e0c58
 class CQuadBike;
-void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, tBikeHandlingData* bikeHandling, int a4); // 0x6e5ab0
+void ProcessRiderAnims(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, tBikeHandlingData* bikeHandling, int a4); // 0x6e5ab0
 RpAtomic* SetAtomicRenderByFlags(RpAtomic* atomic, void* data);                                          // 0x4d1a10 RpClump atomic callback
 
 // Draft helpers for raw field access (offsets are the asm's, byte offsets from the object base).
@@ -213,7 +213,7 @@ void CQuadBike::Vfunc70() { CAutomobile::Vfunc70(); }
 // 0x7031d0
 void CQuadBike::ProcessDrivingAnims(CPed* a0, int a1) {
     if (!(m_flags & 0x20000)) {
-        Func_6e5ab0(a0, this, &m_RideAnimData, m_BikeHandling, 0);
+        ProcessRiderAnims(a0, this, &m_RideAnimData, m_BikeHandling, 0);
         return;
     }
 }

@@ -121,8 +121,8 @@ extern char gSnapShotActive;
 extern char gStatNameBuf[356];
 bool WheelEffectsInterior();
 bool PlayerNoRain();
-void Radiosity_741220(unsigned limit, int filterPasses, int renderPasses, int alpha);
-void HeatHaze_740920(float intensity, bool mask);
+void Radiosity(unsigned limit, int filterPasses, int renderPasses, int alpha);
+void HeatHazeFX(float intensity, bool mask);
 void SpeedFx_742390(float speed);
 void Wobble_742c40(unsigned col, float amp, float step, int unused, float speed, float freq);
 void SuspendCounter();
@@ -193,8 +193,8 @@ float IntPow(float x, int n);
 void Func_7404e0(CPed* ped);
 void Func_7405d0();
 void Func_740610();
-void HeatHaze_740920(float intensity, bool mask);
-void Radiosity_741220(unsigned limit, int filterPasses, int renderPasses, int alpha);
+void HeatHazeFX(float intensity, bool mask);
+void Radiosity(unsigned limit, int filterPasses, int renderPasses, int alpha);
 void SpeedFx_742390(float speed);
 void Func_742710();
 void Func_742740();
@@ -219,7 +219,7 @@ void SetRenderStates();
 void RestoreRenderStates();
 void ShutdownShadows();
 void GeneratePolysForStaticShadow_74af30(short i);
-void RenderFogEffect_73f370();
+void RenderFogEffect();
 void StoreShadowForPole_74c090(CEntity* e, float x, float y, float z, float height, float width, int id);
 void UpdateStaticShadows();
 void SetRenderStatesForShadowType_746a20(unsigned char type);
@@ -991,8 +991,9 @@ void ColModelGetTrianglePlanes(class CColModel* col); // 0x417100
 // that faces up (|n.z| > 0.1) inside the rectangle's bounds and the z range [pos.z - zDist, pos.z]; the
 // pieces go straight into the shadow batch (polys 0) or into polygons on *polys; *light gets the last
 // triangle's lighting (re3 CShadows::CastShadowEntityXY)
+// name: Android CShadows::CastShadowEntityXY (same parameter list)
 // 0x747e70
-void CastShadowOnEntity_747e70(CEntity* e, float minX, float minY, float maxX, float maxY, CVector* pos, float fx, float fy,
+void CastShadowEntityXY(CEntity* e, float minX, float minY, float maxX, float maxY, CVector* pos, float fx, float fy,
                                float sx, float sy, int intensity, int r, int g, int b, float zDist, float scale,
                                CPolyBunch** polys, char* light, int type) {
     CColModel* colModel = gModelInfos[e->m_modelIndex]->m_pColModel;
@@ -1142,7 +1143,7 @@ void CastShadowOnSectorList_749c10(CPtrList* list, float minX, float minY, float
                                    CPolyBunch** polys, char* flag, int unk) {
     CPtrNode* n = list->head;
     while (CEntity* e = NextShadowEntity_749(n, minX, minY, maxX, maxY, pos, zDist, true))
-        CastShadowOnEntity_747e70(e, minX, minY, maxX, maxY, pos, fx, fy, sx, sy, r, g, b, a, zDist, scale, polys, flag,
+        CastShadowEntityXY(e, minX, minY, maxX, maxY, pos, fx, fy, sx, sy, r, g, b, a, zDist, scale, polys, flag,
                                   unk);
 }
 // the same as 0x749c10 without the +0x1e bit 0 test (for shadows that also fall on buildings)
@@ -1152,7 +1153,7 @@ void CastShadowOnSectorListBuildings_749de0(CPtrList* list, float minX, float mi
                                             float zDist, float scale, CPolyBunch** polys, char* flag, int type) {
     CPtrNode* n = list->head;
     while (CEntity* e = NextShadowEntity_749(n, minX, minY, maxX, maxY, pos, zDist, true, false))
-        CastShadowOnEntity_747e70(e, minX, minY, maxX, maxY, pos, fx, fy, sx, sy, intensity, r, g, b, zDist, scale,
+        CastShadowEntityXY(e, minX, minY, maxX, maxY, pos, fx, fy, sx, sy, intensity, r, g, b, zDist, scale,
                                   polys, flag, type);
 }
 void CastRtShadowOnEntity_749840(CEntity* e, CVector* pos, float fx, float fy, float sx, float sy, int alpha, int g, int b,

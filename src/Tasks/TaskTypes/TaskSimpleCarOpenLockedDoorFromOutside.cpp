@@ -51,7 +51,7 @@ bool CTaskSimpleCarOpenLockedDoorFromOutside::MakeAbortable(CPed* p0, int a1, CE
 
 // 0x66b170
 bool CTaskSimpleCarOpenLockedDoorFromOutside::SetPedPosition(void* ped) {
-    line_up->Func_677940((CPed*)ped, m_veh, m_anim);
+    line_up->ProcessPed((CPed*)ped, m_veh, m_anim);
     return true;
 }
 

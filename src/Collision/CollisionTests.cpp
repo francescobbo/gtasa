@@ -564,8 +564,9 @@ static __forceinline void LineBoxFace_411b(const float* l, const float* b, int a
 }
 // the line (start +0, end +0x10) against a box (min, max, surface +0x18, light +0x1a): a start inside
 // gives 0x410850's point at t 0; else the nearest face crossing earlier than *minT fills the col point
+// name: Android CCollision::ProcessLineBox
 // 0x411bd0
-bool ProcessLineBox_411bd0(const float* l, const CColBox* box, CColPoint* cp, float* minT) {
+bool ProcessLineBox(const float* l, const CColBox* box, CColPoint* cp, float* minT) {
     const float* b = &box->m_min.x;
     float best = 1.0f;
     if (b[0] < l[0] && b[1] < l[1] && b[2] < l[2] && l[0] < b[3] && l[1] < b[4] && l[2] < b[5]) {
@@ -1153,7 +1154,7 @@ void ColDataFreePlanes(CColData* d) {
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
 float g_914130 = 0.0004f; // 0x914130
 extern unsigned short gScanCode;             // 0xc100c0
-bool TestSphereEntity_418950(void* a, void* b, CEntity* e); // 0x418950
+bool SphereCastVsEntity(void* a, void* b, CEntity* e); // 0x418950
 // sphere a against sphere b, if nearer than *minDistSq: col point on a towards b, normal from b, depth
 // 0x414b00
 bool ProcessSphereSphere_414b00(const float* a, const float* b, CColPoint* cp, float* minDistSq) {
@@ -1307,8 +1308,9 @@ bool TestSphereTriangle(const float* s, const CCompressedVector* verts, const CC
 // the same as 0x414c50 with a col point: when the nearest triangle point is within the radius and its
 // squared distance below *minDistSq, the col point gets it, the normal towards the centre, the sphere's
 // surface/piece/light and the triangle's surface (+0x23; +0x24 = 0, +0x25 untouched) and the depth
+// name: Android CCollision::ProcessSphereTriangle
 // 0x415290
-bool ProcessSphereTriangle_415290(const float* s, const char* verts, const CColTriangle* tri, const char* plane, CColPoint* cp, float* minDistSq) {
+bool ProcessSphereTriangle(const float* s, const char* verts, const CColTriangle* tri, const char* plane, CColPoint* cp, float* minDistSq) {
     SphereTriFrame f;
     PlaneDist_414c(f, s, (const CColTrianglePlane*)plane);
     float apd = fabs(f.pd);
@@ -1396,7 +1398,7 @@ unsigned gStoredTriGuard_9dd590; // 0x9dd590 init guard of the function static b
 CStoredCollPoly gStoredTri_9dd564; // 0x9dd564
 #define gStoredTriSet_9dd588 (gStoredTri_9dd564.valid)                                                                               // 0x9dd588 (set by 0x412b10): one name with the array (no alias assumption)
 bool ProcessLineSphere(const float* line, const char* sphere, CColPoint* cp, float* minT);                                                     // 0x411500 (alias)
-bool ProcessLineBox_411bd0(const float* line, const CColBox* box, CColPoint* cp, float* minT);                                                       // 0x411bd0
+bool ProcessLineBox(const float* line, const CColBox* box, CColPoint* cp, float* minT);                                                       // 0x411bd0
 bool ProcessLineTriangle_412b10(const float* line, const CCompressedVector* verts, const CColTriangle* tri, const char* plane, CColPoint* cp, float* minT, CStoredCollPoly* stored); // 0x412b10
 CVector* Multiply3x3_MV(CVector* p0, CMatrix* p1, CVector* p2); // 0x5b3260 rotation only
 CVector* MultiplyMatrixWithVector(CVector* p0, CMatrix* p1, CVector* p2); // 0x5b3320
@@ -1506,7 +1508,7 @@ bool ProcessLineOfSightColModel2(const float* line, const CMatrix* m, const CCol
     for (int i = 0; i < (short)data->m_nNumBoxes; i++) {
         CColBox* b = data->m_pBoxes + i;
         if (!SkipSurface_415(seeThrough, shootThrough, b->m_Surface.m_nMaterial))
-            ProcessLineBox_411bd0(&l->start.x, b, cp, &t);
+            ProcessLineBox(&l->start.x, b, cp, &t);
     }
     ColDataGetTrianglePlanes_4149b0(data);
     for (int i = 0; i < (short)data->m_nNumTriangles; i++) {
@@ -1555,7 +1557,7 @@ bool ProcessLineOfSightColModel(const float* line, const CMatrix* m, const CColM
     for (int i = 0; i < (short)data->m_nNumBoxes; i++) {
         CColBox* b = data->m_pBoxes + i;
         if (!seeThrough || !gSurfaceInfos.IsSeeThrough(b->m_Surface.m_nMaterial))
-            ProcessLineBox_411bd0(l, b, cp, &t);
+            ProcessLineBox(l, b, cp, &t);
     }
     ColDataGetTrianglePlanes_4149b0(data);
     gStoredTriSet_9dd588 = 0;
@@ -1889,10 +1891,11 @@ void Func_417120(CColModel* p0) {
     }
 }
 
-// 0x89d170 target: ??__FgColMatAtoB_9e04f0@?1??ProcessColModels_417140@@YAHPAVCMatrix@@PAVCColModel@@01PAVCColPoint@@2PAM_N@Z@YAXXZ
-// 0x89d160 target: ??__FgColMatBtoA_9e04a8@?1??ProcessColModels_417140@@YAHPAVCMatrix@@PAVCColModel@@01PAVCColPoint@@2PAM_N@Z@YAXXZ
+// 0x89d170 target: ??__FgColMatAtoB_9e04f0@?1??ProcessColModels@@YAHPAVCMatrix@@PAVCColModel@@01PAVCColPoint@@2PAM_N@Z@YAXXZ
+// 0x89d160 target: ??__FgColMatBtoA_9e04a8@?1??ProcessColModels@@YAHPAVCMatrix@@PAVCColModel@@01PAVCColPoint@@2PAM_N@Z@YAXXZ
+// name: Android CCollision::ProcessColModels
 // 0x417140
-int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel* cmB, CColPoint* points, CColPoint* linePoints, float* lineDists, bool split) {
+int ProcessColModels(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel* cmB, CColPoint* points, CColPoint* linePoints, float* lineDists, bool split) {
     static CColSphere gColSpheresA_9dfaa8[128]; // 0x9dfaa8 A's spheres (or disks) in B's space (guard 0x9e0538 bit 1)
     static CColSphere gColSpheresB_9deea8[128]; // 0x9deea8 B's spheres, then B's disks, in A's space (bit 2)
     static CColLine gColLinesA_9de038[16];      // 0x9de038 A's lines in B's space (bit 4)
@@ -2022,7 +2025,7 @@ int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel*
         cp = points + n;
         for (int j = 0; j < nTriB; j++) {
             int ti = gColTriIdxB_9de248[j];
-            if (ProcessSphereTriangle_415290(s, (char*)dB->m_pVertices, dB->m_pTriangles + ti, (char*)dB->m_pTrianglePlanes + ti * 10, cp, &minD)) {
+            if (ProcessSphereTriangle(s, (char*)dB->m_pVertices, dB->m_pTriangles + ti, (char*)dB->m_pTrianglePlanes + ti * 10, cp, &minD)) {
                 if (!split || sphA->m_Surface.m_nPiece > 2 || n >= 31)
                     hit = true;
                 else {
@@ -2063,7 +2066,7 @@ int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel*
                 if (ProcessLineSphere(l, &dB->m_pSpheres[gColSphereIdxB_9deca8[j]].m_center.x, lp, &lineDists[li]))
                     gColLineHit_9de238[k] = 1;
             for (int j = 0; j < nBoxB; j++)
-                if (ProcessLineBox_411bd0(l, dB->m_pBoxes + gColBoxIdxB_9deba8[j], lp, &lineDists[li]))
+                if (ProcessLineBox(l, dB->m_pBoxes + gColBoxIdxB_9deba8[j], lp, &lineDists[li]))
                     gColLineHit_9de238[k] = 1;
             for (int j = 0; j < nTriB; j++) {
                 int ti = gColTriIdxB_9de248[j];
@@ -2138,7 +2141,7 @@ int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel*
             for (int j = 0; j < nTriB; j++) {
                 int ti = gColTriIdxB_9de248[j];
                 tcp.field_28 = -1.0f;
-                if (ProcessSphereTriangle_415290(s, (char*)dB->m_pVertices, dB->m_pTriangles + ti, (char*)dB->m_pTrianglePlanes + ti * 10, &tcp, &minD)) {
+                if (ProcessSphereTriangle(s, (char*)dB->m_pVertices, dB->m_pTriangles + ti, (char*)dB->m_pTrianglePlanes + ti * 10, &tcp, &minD)) {
                     const CColTrianglePlane* pl = planesB + ti;
                     float nx = pl->normalX * 0.000244140625;
                     float ny = pl->normalY * 0.000244140625;
@@ -2196,7 +2199,7 @@ int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel*
                 const float* s = &gColSpheresB_9deea8[gColSphereIdxB_9deca8[k]].m_center.x;
                 for (int j = 0; j < nTriA; j++) {
                     int ti = gColTriIdxA_9dd698[j];
-                    if (ProcessSphereTriangle_415290(s, (char*)dA->m_pVertices, dA->m_pTriangles + ti, (char*)dA->m_pTrianglePlanes + ti * 10, cp, &minD))
+                    if (ProcessSphereTriangle(s, (char*)dA->m_pVertices, dA->m_pTriangles + ti, (char*)dA->m_pTrianglePlanes + ti * 10, cp, &minD))
                         hit = true;
                 }
                 if (hit) {
@@ -2284,8 +2287,9 @@ static __forceinline bool AddSweepHit_4189(CSphereSweepCandidate* list, char& fi
 // the sphere moving from its centre to p against one entity's col model (in model space): spheres,
 // triangles (both faces when 0x9dd15c is set and the face is near vertical) and boxes hit are added to the
 // sweep list; true when the list is full or something was added
+// name: Android CCollision::SphereCastVsEntity(pA, pB, entity): the moving sphere against one entity
 // 0x418950
-bool TestSphereEntity_418950(void* sphere_, void* p_, CEntity* ent) {
+bool SphereCastVsEntity(void* sphere_, void* p_, CEntity* ent) {
     const float* sphere = (const float*)sphere_;
     const CVector& p = *(const CVector*)p_;
     CEntity* e = ent;
@@ -2393,7 +2397,7 @@ bool TestSphereSectorBuildings(int x, int y, void* unused, const float* sphere, 
         CVector c;
         CColSphere s;
         s.Set(r, *e->GetBoundCentre(&c), 0, 0, 0xff);
-        if ((unsigned char)TestSphereSphere_4107d0(sphere, &s.m_center.x) && TestSphereEntity_418950(a, b, e))
+        if ((unsigned char)TestSphereSphere_4107d0(sphere, &s.m_center.x) && SphereCastVsEntity(a, b, e))
             hit = true;
     }
     return hit;
@@ -2451,7 +2455,7 @@ bool TestSphereSectorVehicles_419350(int x, int y, void* unused, const float* sp
         CVector c;
         CColSphere s;
         s.Set(r, *e->GetBoundCentre(&c), 0, 0, 0xff);
-        if (TestSphereSphere_4107d0(sphere, &s.m_center.x) && TestSphereEntity_418950(a, b, e))
+        if (TestSphereSphere_4107d0(sphere, &s.m_center.x) && SphereCastVsEntity(a, b, e))
             hit = true;
     }
     return hit;
@@ -2472,7 +2476,7 @@ bool TestSphereSectorObjects_419550(int x, int y, void* unused, const float* sph
         CVector c;
         CColSphere s;
         s.Set(r, *e->GetBoundCentre(&c), 0, 0, 0xff);
-        if ((unsigned char)TestSphereSphere_4107d0(sphere, &s.m_center.x) && TestSphereEntity_418950(a, b, e))
+        if ((unsigned char)TestSphereSphere_4107d0(sphere, &s.m_center.x) && SphereCastVsEntity(a, b, e))
             hit = true;
     }
     return hit;

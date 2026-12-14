@@ -16,7 +16,7 @@
 
 int FindObjectOutlineSide(const CVector* point, CEntity* entity);
 void GetObjectOutlinePlanes(float z, CEntity* e, CVector* normals, float* dists);
-unsigned char Func_60fd00(CEntity* ped, const CVector* from, CEntity* obstacle, const CVector* to, CPointRoute* route, int direction);
+unsigned char ComputeRouteRoundEntityBoundingBox(CEntity* ped, const CVector* from, CEntity* obstacle, const CVector* to, CPointRoute* route, int direction);
 void GetObjectOutlinePlanes(float z, CEntity* entity, CVector* normals, float* distances);
 extern char gCheatActive[0x5c]; // 0x9e0c58
 // the ped intelligence's task manager (+0x4) as used here (placeholder; unit_6ac4b8.cpp)
@@ -117,7 +117,7 @@ void CTaskComplexGoToCarDoorAndStandStill::ComputeRouteToDoor(CPed* ped) {
     to.z = door->z + n->z * d;
     CPointRoute around;
     around.count = 0;
-    Func_60fd00((CEntity*)ped, &from, veh, &to, &around, 0);
+    ComputeRouteRoundEntityBoundingBox((CEntity*)ped, &from, veh, &to, &around, 0);
     this->m_RouteToDoor->Add(from);
     for (int i = 0; i < around.count; i++)
         this->m_RouteToDoor->Add(around.points[i]);
@@ -247,7 +247,7 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::ControlSubTask(CPed* p) {
 
 int FindObjectOutlineSide(const CVector* point, CEntity* entity);                                     // 0x60f970 side of the entity's box
 void GetObjectOutlinePlanes(float z, CEntity* e, CVector* normals, float* dists);                     // 0x60f550 box side planes
-unsigned char Func_60fd00(CEntity* ped, const CVector* from, CEntity* obstacle, const CVector* to,
+unsigned char ComputeRouteRoundEntityBoundingBox(CEntity* ped, const CVector* from, CEntity* obstacle, const CVector* to,
                           CPointRoute* route, int direction); // 0x60fd00 route round the obstacle
 
 // 0x673630

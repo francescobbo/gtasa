@@ -97,7 +97,7 @@ public:
     bool Func_76dcb0();                                                                                                  // 0x76dcb0 the weapon info (skill 1) +0 is 0
     void Initialise(int type, int ammo, CPed* ped);                                                                      // 0x76df90
     void Update(CPed* owner);                                                                                            // 0x770c00 fire / reload state, reload sounds, the effect
-    bool Func_772010(CVehicle* vehicle, bool left, bool right);                                                          // 0x772010 the shot's origin and direction, spawns it (from WeaponProjectiles.cpp)
+    bool FireInstantHitFromCar(CVehicle* vehicle, bool left, bool right);                                                          // 0x772010 the shot's origin and direction, spawns it (from WeaponProjectiles.cpp)
     bool Func_772d40(CVehicle* vehicle, bool left, bool right);                                                       // 0x772d40  (from WeaponProjectiles.cpp)
     void StopWeaponEffect();                                                                                                  // 0x76de50  (from Entity/Ped/PlayerPedControl.cpp) (gta-reversed, by behaviour)
     bool HasWeaponAmmoToBeUsed();                                                                                                  // 0x76dda0  (from Entity/Ped/PlayerPedControl.cpp) (gta-reversed, by behaviour)

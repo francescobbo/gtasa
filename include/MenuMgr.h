@@ -29,14 +29,14 @@ public:
     void ProcessMenu();                                              // menu process
     void ProcessUserInput();                                              // 0x593ec0: user input
     void Func_592ff0(char* a, char* b);                              // 0x592ff0
-    void Func_58b040(char* a, char* b);                              // 0x58b040
+    void AdditionalOptionInput(char* a, char* b);                              // 0x58b040
     void MapPageInput_58b040();                                      // map page branch of 0x58b040
     void Func_591c50();                                              // 0x591c50
     bool RedefineControl();                                              // 0x592560: redefining a control (waits for a key)
     void Func_591980(int kind);                                      // 0x591980
     void Func_58ac40(char lr, char* back, char enter);               // 0x58ac40
     __declspec(noinline) void SwitchPage(int page);                 // 0x587310: switch page
-    bool Func_590b70(char lr, char enter);                           // 0x590b70
+    bool ProcessPCMenuOptions(char lr, char enter);                           // 0x590b70
     void Func_5913b0();                                              // 0x5913b0
     void Func_586f50();                                              // 0x586f50
     __declspec(noinline) void SaveSettings();                         // 0x590490: save settings
@@ -61,12 +61,12 @@ public:
     void Func_5876e0();                                     // 0x5876e0
     void DrawBackgroundAndPage();                                     // 0x58f510: draw the background and the page
     float ScaleX(float x);                             // x scaled from 640 to the screen width
-    void Func_588dc0();                                     // 0x588dc0: map page
-    void Func_592790(unsigned short top, bool measureOnly);
-    void Func_5933b0();                                                                            // 0x5933b0
+    void PrintMap();                                     // 0x588dc0: map page
+    void DrawControllerBound(unsigned short top, bool measureOnly);
+    void DrawControllerSetupScreen();                                                                            // 0x5933b0
     void Func_5916e0();                                                                            // 0x5916e0
-    void Func_58d120(bool a);                                                                      // 0x58d120: standard pages
-    void Func_5885a0();                                                                            // 0x5885a0: stats page
+    void DrawStandardMenus(bool a);                                                                      // 0x58d120: standard pages
+    void PrintStats();                                                                            // 0x5885a0: stats page
     void Func_589ee0();                                                                            // 0x589ee0: briefs page
     void Func_5883c0();                                                                            // 0x5883c0
     void Func_591750(int a);                                                                       // 0x591750: controls list

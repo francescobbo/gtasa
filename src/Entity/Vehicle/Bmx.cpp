@@ -150,7 +150,7 @@ void CBmx::ProcessControl() {
     }
 }
 
-void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, tBikeHandlingData* bikeHandling, int a4); // 0x6e5ab0
+void ProcessRiderAnims(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, tBikeHandlingData* bikeHandling, int a4); // 0x6e5ab0
 extern float gTimeStep;                                                             // 0xc0fd50
 
 static bool BmxAnimNeedsBlendIn_6ee(CAnimBlendAssociation* anim) {
@@ -285,7 +285,7 @@ void CBmx::ProcessDrivingAnims(CPed* a0, int a1) {
                 this->m_animLeanLeft = (float)(this->m_animLeanLeft * 0.949999988079071);
                 this->m_animLeanFwd = (float)(0.949999988079071 * this->m_animLeanFwd);
             } else
-                Func_6e5ab0(ped, this, (CRideAnimData*)&this->m_rideAnimGroup, this->m_BikeHandling, 0);
+                ProcessRiderAnims(ped, this, (CRideAnimData*)&this->m_rideAnimGroup, this->m_BikeHandling, 0);
             CAnimBlendAssociation* driving = pedal ? pedal : sprint;
             crank = driving ? BmxAnimPhase_6ee(driving) : 0.0f;
             if (animC4 && animC4->blendAmount > (double)0.1f) {
@@ -476,7 +476,7 @@ void CBmx::PreRender() {
             CColPoint* point = &m_wheelColPoints[ray];
             float offset = (float)(GetColModel()->m_vecMin.z * (double)0.8f * sinf(lean));
             CVector position = *(CVector*)point + offset * m_matrix->right;
-            this->Func_718b30(m_wheelState[wheel], m_wheelStatus[wheel],
+            this->AddSingleWheelParticles(m_wheelState[wheel], m_wheelStatus[wheel],
                                   contact[ray], speed, ((void*)point), &position, lean > 0.0f ? -1.0f : 1.0f,
                                   wheel, m_wheelSurface[wheel], flags, effects);
         }

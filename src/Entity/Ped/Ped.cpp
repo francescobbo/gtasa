@@ -149,7 +149,7 @@ int CPed::ProcessEntityCollision(CEntity* a0, CColPoint* a1) {
     }
     CMatrix* em = e->m_matrix;
     CMatrix* mm = m_matrix;
-    int n = ProcessColModels_417140(mm, colModel, em, ((CEntity*)e)->GetColModel(), cps, lineCp, dist, seaBed);
+    int n = ProcessColModels(mm, colModel, em, ((CEntity*)e)->GetColModel(), cps, lineCp, dist, seaBed);
     float oldZ = m_matrix->pos.z;
     float* lp = &lineCp[0].point.x;
     if (!ground)
@@ -300,7 +300,7 @@ int CPed::ProcessEntityCollision(CEntity* a0, CColPoint* a1) {
                 e->m_placement.UpdateMatrix(e->m_matrix);
             }
             CMatrix* m2 = e->m_matrix;
-            n = ProcessColModels_417140(m_matrix, colModel, m2, ((CEntity*)e)->GetColModel(), cps, 0, 0, false);
+            n = ProcessColModels(m_matrix, colModel, m2, ((CEntity*)e)->GetColModel(), cps, 0, 0, false);
         }
     }
 points:
@@ -2585,7 +2585,7 @@ void CPed::ProcessControl() {
         if (veh) {
             CColModel* vcol = gModelInfos[veh->m_modelIndex]->m_pColModel;
             CColModel* mcol = gModelInfos[m_modelIndex]->m_pColModel;
-            int n = ProcessColModels_417140(m_matrix, mcol, veh->m_matrix, vcol, gColPoints_c96190_605, 0, 0, false);
+            int n = ProcessColModels(m_matrix, mcol, veh->m_matrix, vcol, gColPoints_c96190_605, 0, 0, false);
             if (!n) {
                 m_nSecondPedFlags &= 0x7fffffff;
                 m_ignoredCollisionEntity = (CEntity*)(intptr_t)0;

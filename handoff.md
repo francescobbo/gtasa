@@ -763,7 +763,7 @@ all source/header bytes equal the live campaign tree. Compiler flags were unchan
 - COFF verifies all 117 symbols have exactly one external definition in their
   selected owner across the affected objects. Batch02: 446 extracted functions,
   no byte changes, no lost matches. Batch03: 2,498 extracted functions, zero
-  lost matches; only Weather::UpdateWeather_75df20 changes two opcode bytes
+  lost matches; only Weather::UpdateWeather changes two opcode bytes
   (mov di,[gOldWeather] becomes movzx edi,word ptr [gOldWeather]). Size stays
   3,920 bytes and equal-byte count stays 1,153; no new raw match. Four annotated
   functions were unextractable on both sides. Source snapshots, before/after
@@ -1074,7 +1074,7 @@ all source/header bytes equal the live campaign tree. Compiler flags were unchan
   the unit's reported findings fall 55 -> 34 (measurement correction, NOT 21
   source-code wins). All 25 initially reported EXTRA targets were false.
 - Restored the unaddressed EnterExitButton_562 helper's body to its original
-  internal position in CPlayerInfo::Func_5626e0. All 19 helper early returns map
+  internal position in CPlayerInfo::Process. All 19 helper early returns map
   to enterExitDone, original rejoin 0x563a17; scoped ped argument stays local.
   Removed its unused declaration. Source-move check confirms body preserved
   apart from the explicit getter change and mapped exits.

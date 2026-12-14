@@ -6,7 +6,7 @@ class CColPoint;
 struct CStoredCollPoly;
 struct CVector;
 
-int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel* cmB, CColPoint* points, CColPoint* linePoints,
+int ProcessColModels(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel* cmB, CColPoint* points, CColPoint* linePoints,
                             float* lineDists, bool split); // 0x417140
 // the line against a col model in matrix m; stored (when set): the triangle hit, in world space
 bool ProcessLineOfSightColModel(const float* line, const CMatrix* m, const CColModel* cm, CColPoint* cp, float* minT, char seeThrough,

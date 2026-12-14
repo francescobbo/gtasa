@@ -272,7 +272,7 @@ void Func_6391f0();            // 0x6391f0
 extern int gNumWindModifiers;                            // 0xd0d108
 void DoCheats();                                // 0x43bf50
 void Func_53b020();                             // 0x53b020
-void UpdateWeather_75df20();                      // 0x75df20
+void UpdateWeather();                      // 0x75df20
 void ProcessScripts();                          // 0x46ef30
 void Func_410780();                             // 0x410780
 void Func_705b80();                             // 0x705b80
@@ -353,7 +353,7 @@ void ProcessGameStep() {
         InitFontPerFrame();
         DoCheats();
         Func_53b020();
-        UpdateWeather_75df20();
+        UpdateWeather();
         ProcessScripts();
         Func_410780();
         gPaths.UpdateStreaming(0);
@@ -365,7 +365,7 @@ void ProcessGameStep() {
         Func_57b460();
         UpdateFireGridCell();
         Func_4a0890();
-        gFireManager.Func_54ac90();
+        gFireManager.Update();
         if (dt < 4) {
             unsigned t1 = Ms_54b();
             Func_6345c0(1);

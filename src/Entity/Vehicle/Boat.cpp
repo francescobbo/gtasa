@@ -1175,9 +1175,9 @@ void CBoat::ProcessControl() {
         if (gPropSpeedMin < this->m_EngineSpeed ||
             0.05 < this->m_vecMoveSpeed.x * this->m_vecMoveSpeed.x + this->m_vecMoveSpeed.y * this->m_vecMoveSpeed.y +
                        this->m_vecMoveSpeed.z * this->m_vecMoveSpeed.z)
-            ((CVehicle*)this)->Func_712740(3, -9999.99f, -9999.99f, -9999.99f, -9999.99f);
+            ((CVehicle*)this)->FlyingControl(3, -9999.99f, -9999.99f, -9999.99f, -9999.99f);
     } else if (gCheatActive[0x23]) {
-        ((CVehicle*)this)->Func_712740(5, -9999.99f, -9999.99f, -9999.99f, -9999.99f);
+        ((CVehicle*)this)->FlyingControl(5, -9999.99f, -9999.99f, -9999.99f, -9999.99f);
     }
 
     // anchored: the boat holds its heading

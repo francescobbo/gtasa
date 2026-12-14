@@ -151,12 +151,12 @@ int LoadTimeObject_5ce4a0(const char* l);                              // 0x5ce4
 int LoadWeaponObject_5ce640(const char* l);                            // 0x5ce640: weap
 int LoadClumpObject_5ce6c0(const char* l);                             // 0x5ce6c0: hier
 int LoadAnimatedClump_5ce740(const char* l);                           // 0x5ce740: anim
-int LoadVehicleObject_5d1570(const char* l);                           // 0x5d1570: cars
+int LoadVehicleObject(const char* l);                           // 0x5d1570: cars
 int LoadPedObject_5d1e20(const char* l);                               // 0x5d1e20: peds
 int LoadPathHeader_5ce850(const char* l, int* type);                   // 0x5ce850: path
 void LoadPedPathNode_5ce880(const char* l, int id, int i);             // 0x5ce880
 void LoadCarPathNode_5cea20(const char* l, int id, int i, bool water); // 0x5cea20
-void Load2dEffect_5d2050(const char* l);                               // 0x5d2050: 2dfx
+void Load2dEffect(const char* l);                               // 0x5d2050: 2dfx
 void LoadTxdParent_5d1fc0(const char* l);                              // 0x5d1fc0: txdp
 // base model info flags (+0x12) from the IDE flags
 // 0x5ce030
@@ -1228,8 +1228,9 @@ void Func_5d1440(const char* path) {
 
 // cars line (vehicles.ide): "id model txd type handling gamename anims class frq flags comprules
 // wheelid wheelfront wheelrear upgradeclass"; the txd's parent is "vehicle"
+// name: Android CFileLoader::LoadVehicleObject
 // 0x5d1570
-int LoadVehicleObject_5d1570(const char* l) {
+int LoadVehicleObject(const char* l) {
     float front = 1.0f, rear = 1.0f;
     int id = -1, upgrade = -1, frq, flags, comprules, wheel;
     char model[24], txd[24], type[8], handling[16], name[32], anims[16], cls[16];
@@ -1394,8 +1395,9 @@ void LoadTxdParent_5d1fc0(const char* l) {
 
 // 2dfx line: "id x y z type ..." appends a 0x40-byte 2d effect to the model (lights, particles,
 // ped attractors, enter/exits, road signs, triggers, cover points, escalators)
+// name: Android CFileLoader::Load2dEffect
 // 0x5d2050
-void Load2dEffect_5d2050(const char* l) {
+void Load2dEffect(const char* l) {
     int id, type;
     float x, y, z;
     sscanf(l, "%d %f %f %f %d", &id, &x, &y, &z, &type);
@@ -1722,7 +1724,7 @@ void LoadObjectTypes_5d3070(const char* file) {
             case 4: id = LoadWeaponObject_5ce640(l); break;
             case 5: id = LoadClumpObject_5ce6c0(l); break;
             case 6: id = LoadAnimatedClump_5ce740(l); break;
-            case 7: id = LoadVehicleObject_5d1570(l); break;
+            case 7: id = LoadVehicleObject(l); break;
             case 8: id = LoadPedObject_5d1e20(l); break;
             case 9:
                 if (node == -1) {
@@ -1739,7 +1741,7 @@ void LoadObjectTypes_5d3070(const char* file) {
                         node = -1;
                 }
                 continue;
-            case 10: Load2dEffect_5d2050(l); continue;
+            case 10: Load2dEffect(l); continue;
             case 11: LoadTxdParent_5d1fc0(l); continue;
             default: continue;
         }

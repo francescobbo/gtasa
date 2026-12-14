@@ -330,7 +330,7 @@ float Func_5a0420(float* radar);                     // 0x5a0420
 void RadarToScreen(float* screen, float* radar);       // 0x5a0620
 void DrawRadarMapTile(int x, int y, CRect rect);     // 0x5a3950
 void DrawRadarTerritories_5a3a80(int map);           // 0x5a3a80
-void Func_5a59f0();                                  // 0x5a59f0
+void DrawBlips();                                  // 0x5a59f0
 bool Func_585a70(float x, float y);                  // 0x585a70
 void DrawRadarLegendEntry(int x, int y, int sprite); // 0x59f980
 void Func_59f6f0(int sprite);                        // 0x59f6f0
@@ -484,7 +484,7 @@ extern int gScreenH;                    // 0xca3db4
 unsigned Func_41cbe0();        // 0x41cbe0: frame time (ms)
 void Func_736c90(float a);              // 0x736c90
 void Func_5a3fb0();                 // 0x5a3fb0: radar map
-void Func_5a59f0();                 // 0x5a59f0: radar blips
+void DrawBlips();                 // 0x5a59f0: radar blips
 static CVector* EntPos_5966(CPlaceable* e) {
     return e->m_matrix ? &e->m_matrix->pos : e->m_placement.GetPos();
 }
@@ -614,17 +614,17 @@ void Func_595580(CPed* ped, int x, int y, float alpha); // 0x595580
 extern char g_c36302;         // 0xc36302
 char g_c36339_59c; // 0xc36339
 extern char gNumMenusInUse;
-void Func_59a7f0();           // 0x59a7f0
-void Func_59b2f0();           // 0x59b2f0
-void Func_59a0f0();           // 0x59a0f0
+void DrawCrossHairs();           // 0x59a7f0
+void DrawPlayerInfo();           // 0x59b2f0
+void DrawWanted();           // 0x59a0f0
 void Func_597240();           // 0x597240
 void Func_597560();           // 0x597560
-void Func_595890();           // 0x595890
-void Func_5966f0();           // 0x5966f0
+void DrawVitalStats();           // 0x595890
+void DrawRadar();           // 0x5966f0
 void Func_596520();           // 0x596520
 void DrawBlipMarkers();       // 0x5a2f10
 void Func_59f6f0(int a);      // 0x59f6f0
-void Func_597b40();           // 0x597b40
+void DrawHelpText();           // 0x597b40
 void Func_598c10();           // 0x598c10
 bool SkipCanBeActivated();           // 0x444250
 extern "C" void __movsb(unsigned char*, const unsigned char*, size_t);
@@ -667,7 +667,7 @@ extern float gFadeStartTime;
 extern float gLoadingStartTime;
 extern bool gField_c36431_59c;
 void Func_59d820(unsigned char menu);              // 0x59d820
-void Func_59de10(unsigned char menu, char active); // 0x59de10
+void DisplayStandardMenu(unsigned char menu, char active); // 0x59de10
 void Func_59e7c0(unsigned char menu, char active); // 0x59e7c0
 static inline void FixSelection_59e(unsigned char menu) {
     CMenuPanel* m;
@@ -770,10 +770,11 @@ void Func_595580(CPed* ped, int x, int y, float alpha);
 void Func_5952f0(int player, int x, int y);
 void Func_596520();
 void Func_59f6f0(int a);
-void Func_595890();
+void DrawVitalStats();
 
+// name: Android CHud::DrawRadar (entry/exit state check, radar flash)
 // 0x5966f0
-void Func_5966f0() {
+void DrawRadar() {
     if (gEntryExitState == 1 || gEntryExitState == 2 || gMenu.field_24 == 2 || (gFlashItem == 8 && !(gFrameCounter & 8)))
         return;
     RwRenderStateSet(9, 2);
@@ -863,7 +864,7 @@ void Func_5966f0() {
         r.bottom = (float)(y0 + h * 76.0 * 0.5);
         gFistSprite[3].DrawTexturedRect(r, CRGBA(0, 0, 0, 0xff));
     }
-    Func_5a59f0();
+    DrawBlips();
 }
 #undef VEH_5966
 
@@ -1159,8 +1160,9 @@ void Func_597560() {
 // the help box (top left): a new text fades in (with the help sound), shows (lines + 3) s (3 s when quick;
 // kept while permanent), fades out or into the next; with a stat id the stat name, a +/- bar and the text
 
+// name: Android CHud::DrawHelpText (same slot in CHud::Draw order)
 // 0x597b40
-void Func_597b40() {
+void DrawHelpText() {
     if (!gHelpMessage[0]) {
         gHelpState = 0;
         goto empty;
@@ -1709,8 +1711,9 @@ void Func_599ee0(CPed* ped, int x, int y, float alpha) {
 // the level flashes during the 2 s after the last crime; stars above it flash in the "chaos" colour (up to
 // +0x30) or show as a faint outline
 
+// name: Android CWidgetPlayerInfo::DrawWanted
 // 0x59a0f0
-void Func_59a0f0() {
+void DrawWanted() {
     int level = FindPlayerWanted(-1)->m_WantedLevel;
     int chaos = FindPlayerWanted(-1)->m_WantedLevelBeforeParole;
     float alpha = 255.0f;
@@ -1817,8 +1820,9 @@ void Func_59a0f0() {
 // the crosshair: the sniper scope (4 mirrored quarters of sprite 0xc36310 around the scope centre), the
 // weapon model's "CROSSHAIR" texture or the default one at the screen centre, or the plain 4-quarter ring
 
+// name: Android CHud::DrawCrossHairs (first part drawn by CHud::Draw)
 // 0x59a7f0
-void Func_59a7f0() {
+void DrawCrossHairs() {
     CRect rc;
     CPlayerPed* ped = gPlayerInfos[gPlayerIndex].m_ped;
     short mode = CAMMODE_59A;
@@ -1951,8 +1955,9 @@ done:
 // the player info: the clock, the health/armour/breath bars, the money and the weapon icon/ammo (for both
 // players), each faded in when its value changes
 
+// name: Android CWidgetPlayerInfo (Draw: clock, bars, money, weapon)
 // 0x59b2f0
-void Func_59b2f0() {
+void DrawPlayerInfo() {
     unsigned short gxt[100];
     char str[200];
     CPlayerPed* ped = gPlayerInfos[gPlayerIndex].m_ped;
@@ -2128,10 +2133,10 @@ void Func_59c440() {
     RwRenderStateSet(0x1d, 5);
     RwRenderStateSet(0x1e, 0);
     if (!gCamera.m_WideScreenOn) {
-        Func_59a7f0();
+        DrawCrossHairs();
         if (gMenu.m_bHudOn && gDisplayHud) {
-            Func_59b2f0();
-            Func_59a0f0();
+            DrawPlayerInfo();
+            DrawWanted();
         }
         if (!gHudDontDisplayVehicleName)
             Func_597240();
@@ -2140,10 +2145,10 @@ void Func_59c440() {
     if (!gHudDontDisplayRadar && !gCamera.m_WideScreenOn) {
         if (CPad::GetPad(0)->GetDisplayVitalStats(FindPlayerPed(-1)) &&!FindPlayerVehicle(-1, false)) {
             g_c36302 = 1;
-            Func_595890();
+            DrawVitalStats();
         } else {
             g_c36302 = 0;
-            Func_5966f0();
+            DrawRadar();
         }
         if (SkipCanBeActivated() && !g_c36302) {
             Func_596520();
@@ -2165,7 +2170,7 @@ void Func_59c440() {
     }
     if (gDrawSubtitlesBeforeFade)
         Func_598790();
-    Func_597b40();
+    DrawHelpText();
     Func_5992a0(1);
     Func_598c10();
     Func_599020();

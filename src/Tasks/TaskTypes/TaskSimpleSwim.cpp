@@ -93,12 +93,13 @@ static __forceinline float Clamp1(float v) { return v < -1.0 ? -1.0f : (v > 1.0 
 static __forceinline float WrapPi(float v) { return v > 3.1415927f ? (v - 6.2831855f) : (v < -3.1415927f ? (v + 6.2831855f) : v); }
 CEntity* Func_6ac4c0(CPed* ped, CVector* pos, float* f, unsigned char* b, int a4); // 0x6ac4c0
 
+// name from Android CTaskSimpleSwim::ProcessControlInput (pad stick, jump/dive buttons set the swim state)
 // 0x6b57f0
 // The ped-side swim movement (read from the asm at 0x6b57f0..0x6b64a5): the stick gives (lx, ly, len); the state
 // (+0xa: 0..2 swimming, 3 / 5 stopped, 4 the camera-steered dive) steers the ped's heading and the body rotations
 // (+0x24 pitch, +0x28 / +0x30 / +0x2c), then everything is damped. The asm duplicates the +0x28/+0x30/+0x2c block
 // in both stick paths of state 4; it is written once here. Not matched.
-void CTaskSimpleSwim::Func_6b57f0(CPed* ped) {
+void CTaskSimpleSwim::ProcessControlInput(CPed* ped) {
     if (!field_8 || !m_bAnimBlockRefAdded) {
         ped->m_playerData->m_fMoveBlendRatio = 0.0f;
         return;
@@ -390,9 +391,10 @@ float g_949228 = -35.0f; // 0x949228 (-35.0)
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 void RequestModel_408b00(int id, int flags);                                             // 0x408b00
 
+// name from Android CTaskSimpleSwim::ProcessSwimAnims (idle swim anim blend, weapon fx kill, underwater check)
 // 0x6b6900
 // Swim anim blending for the ped, driven by the task state (+0xa).
-void CTaskSimpleSwim::Func_6b6900(CPed* ped) {
+void CTaskSimpleSwim::ProcessSwimAnims(CPed* ped) {
     CPed* p = ped;
     CAnimBlendAssociation* a = GetAssociation(p->m_rwObject, 0xe);
     if (!field_8) {
@@ -613,11 +615,12 @@ float g_ca6d68[7]; // 0xca6d68 (a 3-float vector)
 unsigned char g_ca6d84; // 0xca6d84 (bit 0: the one-time init of 0x6b7ae0 is done)
 static float Abs6b(float f) { return f < 0.0f ? -f : f; }
 
+// name from Android CTaskSimpleSwim::ProcessSwimmingResistance (per-state water speed from the swim anims)
 // 0x6b7190
 // Draft, not matched. Per-frame swim motion of the ped: a stroke vector (from the ped's +0x4d8 / +0x4dc
 // speeds and its frame) is blended into the ped's +0x44..+0x4c, and the ped is kept on the water
 // surface. The state (+0xa) picks the vector; the water-surface and climb logic follows.
-void CTaskSimpleSwim::Func_6b7190(CPed* ped) {
+void CTaskSimpleSwim::ProcessSwimmingResistance(CPed* ped) {
     CPed* p = ped;
     float vx = 0.0f, vy = 0.0f, vz = 0.0f;
     float k = (-1.0f);
@@ -1066,7 +1069,7 @@ bool CTaskSimpleSwim::ProcessPed(CPed* p) {
                 if (1.0f < ped->m_playerData->m_fMoveBlendRatio)
                     ped->m_playerData->m_fMoveBlendRatio = 1.0f;
             } else {
-                Func_6b57f0(ped);
+                ProcessControlInput(ped);
                 m_nTimeStep = 0;
             }
             v = 1.0f;
@@ -1096,8 +1099,8 @@ bool CTaskSimpleSwim::ProcessPed(CPed* p) {
                 ped->GetIntelligence()->GetEventGroup()->Add(&ev, false);
             }
         }
-        Func_6b6900(ped);
-        Func_6b7190(ped);
+        ProcessSwimAnims(ped);
+        ProcessSwimmingResistance(ped);
         Func_6b7ae0(ped);
         return false;
     }

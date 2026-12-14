@@ -13,7 +13,7 @@ public:
     ~CWaterCannon(); // 0x75af20 (the audio entity's destructor)
     void Func_75af80();                            // 0x75af80 resets the state, inits the audio entity
     void Update_NewInput(const CVector* a, const CVector* b);  // 0x75b030 (gta-reversed, by behaviour)
-    void Func_75b290();                            // 0x75b290
+    void Render();                            // 0x75b290
     void Func_75ba00();                            // 0x75ba00
     void Func_75c770(int frame);                   // 0x75c770 one record's particle step (ret 4; no caller)
     CAutomobile* m_nId;       // +0x0 the automobile that uses the record (by use: Func_75b160 stores its CAutomobile* id here, 0 = free)

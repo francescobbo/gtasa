@@ -120,8 +120,8 @@ extern char gSnapShotActive;
 extern char gStatNameBuf[356];
 bool WheelEffectsInterior();
 bool PlayerNoRain();
-void Radiosity_741220(unsigned limit, int filterPasses, int renderPasses, int alpha);
-void HeatHaze_740920(float intensity, bool mask);
+void Radiosity(unsigned limit, int filterPasses, int renderPasses, int alpha);
+void HeatHazeFX(float intensity, bool mask);
 void SpeedFx_742390(float speed);
 void Wobble_742c40(unsigned col, float amp, float step, int unused, float speed, float freq);
 void SuspendCounter();
@@ -195,8 +195,8 @@ void Func_7404e0(CPed* ped);
 void Func_7405d0();
 void Func_740610();
 static inline int RandRange_740(int lo, int hi);
-void HeatHaze_740920(float intensity, bool mask);
-void Radiosity_741220(unsigned limit, int filterPasses, int renderPasses, int alpha);
+void HeatHazeFX(float intensity, bool mask);
+void Radiosity(unsigned limit, int filterPasses, int renderPasses, int alpha);
 void SpeedFx_742390(float speed);
 void Func_742710();
 void Func_742740();
@@ -223,7 +223,7 @@ void SetRenderStates();
 void RestoreRenderStates();
 void ShutdownShadows();
 void GeneratePolysForStaticShadow_74af30(short i);
-void RenderFogEffect_73f370();
+void RenderFogEffect();
 void StoreShadowForPole_74c090(CEntity* e, float x, float y, float z, float height, float width, int id);
 void UpdateStaticShadows();
 void SetRenderStatesForShadowType_746a20(unsigned char type);
@@ -773,8 +773,9 @@ static inline int RandRange_740(int lo, int hi) {
 // heat haze: 180 blocks of the screen copy (0x740610 sizes and positions) drawn displaced and rising
 // (x jitter by 0xcdb1f0); with `mask` the alpha mask from the fx is drawn first and the whole raster
 // is used with it (0xcdb1e9 set elsewhere)
+// name: Android CPostEffects::HeatHazeFX(intensity, alphaMaskMode)
 // 0x740920
-void HeatHaze_740920(float intensity, bool mask) {
+void HeatHazeFX(float intensity, bool mask) {
     bool stencil = gRwCamera->frameBuffer->depth != 0x10;
     if (mask) {
         unsigned col = 0;
@@ -950,8 +951,9 @@ extern int gRadH;          // 0xcdb238
 // radiosity: the screen copy in the raster at 0xcdb208 shrunk filterPasses times (halving), darkened by
 // limit (alpha 0x80 grey), then stretched back renderPasses times with alpha `alpha`
 // (name and parameters: re3 CPostEffects::Radiosity is the VC counterpart)
+// name: Android CPostEffects::Radiosity (same 4 parameters)
 // 0x741220
-void Radiosity_741220(unsigned limit, int filterPasses, int renderPasses, int alpha) {
+void Radiosity(unsigned limit, int filterPasses, int renderPasses, int alpha) {
     int w = gRadW, h = gRadH;
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERNEAREST);
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
@@ -1549,8 +1551,8 @@ extern char gSnapShotActive;                      // 0xce94eb
 extern char gStatNameBuf[356];                    // 0xbfe9b0
 bool WheelEffectsInterior();                              // 0x7608d0
 bool PlayerNoRain();                                      // 0x7608e0
-void Radiosity_741220(unsigned limit, int filterPasses, int renderPasses, int alpha);
-void HeatHaze_740920(float intensity, bool mask);
+void Radiosity(unsigned limit, int filterPasses, int renderPasses, int alpha);
+void HeatHazeFX(float intensity, bool mask);
 void SpeedFx_742390(float speed);
 void Wobble_742c40(unsigned col, float amp, float step, int unused, float speed, float freq);
 void SuspendCounter();                      // 0x57a7e0
@@ -1718,7 +1720,7 @@ void RenderPostEffects() {
         Func_7428d0(col1, col2);
     if (gPfxFade && !gNightVision && !gInfraredVision) {
         Func_7421d0(g_cdb230); // int: the asm reads the dword (0x7443b0)
-        Radiosity_741220(gRadLimit_94d228, 0, 2, 0xff);
+        Radiosity(gRadLimit_94d228, 0, 2, 0xff);
     }
     if (gHeatHazeForce_cdb1f5)
         Func_73fcc0(1.0f);
@@ -1772,7 +1774,7 @@ after:
         Grain_742a50(gInfraredGrain_94d1e4, 1);
     }
     if (g_cdb1f6 && !gPfxFade)
-        Radiosity_741220(gRadUseTc_cdb1fc ? gRadLimitA_94d240 : gCurColours_c0f6a0.m_nHighLightMinIntensity, gRadArg2_94d238, gRadArg3_94d23c,
+        Radiosity(gRadUseTc_cdb1fc ? gRadLimitA_94d240 : gCurColours_c0f6a0.m_nHighLightMinIntensity, gRadArg2_94d238, gRadArg3_94d23c,
                          gRadArg4_94d244);
     if (g_cdb1ff || gRainGrainLevel_cdb248) {
         if ((float)gRainGrainLevel_cdb248 < gRain * 128.0)
@@ -1794,16 +1796,16 @@ after:
             goto ripples;
         if (!(gUnderWaterLevel <= gUnderWaterness)) {
             if (gHeatHazeTc_d0d02c > 0.0f) {
-                HeatHaze_740920(gHeatHazeTcAmount_d0d028, false);
+                HeatHazeFX(gHeatHazeTcAmount_d0d028, false);
                 goto ripples;
             }
             if (!gFxManager.field_b8)
                 goto ripples;
-            HeatHaze_740920(1.0f, true);
+            HeatHazeFX(1.0f, true);
             goto ripples;
         }
     }
-    HeatHaze_740920(1.0f, false);
+    HeatHazeFX(1.0f, false);
 ripples:
     if (!g_cdb201_d && gUnderWaterLevel > gUnderWaterness)
         gUnderWaterTime_cdb244 = 0.0f;

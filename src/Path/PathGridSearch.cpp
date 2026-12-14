@@ -350,8 +350,9 @@ void Func_457720(CPtrListDouble* param_1, char* param_2, float* param_3) {
     }
 }
 
+// name: Android CPedPath::CalcPedRoute: 28 m grid of 40x40 nodes 0.7 apart, step costs 5 / 7, route written to a CVector list
 // 0x457a40
-unsigned int Func_457a40(char param_1, float param_2, float param_3, float param_4, float param_5, float param_6,
+unsigned int CalcPedRoute(char param_1, float param_2, float param_3, float param_4, float param_5, float param_6,
                          float param_7, CVector* param_8, short* param_9, short param_10) {
     SearchGridCell grid[0x28 * 0x28];
     SearchGridCell buckets[0x1a0]; // the original's array is 8 bytes longer; its first 8 bytes are never used

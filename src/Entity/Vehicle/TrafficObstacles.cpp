@@ -147,7 +147,7 @@ static float WrapSteeringAngle_434(float angle) {
     return angle;
 }
 
-bool SteeringFootprintsIntersect_422c80(float heading, const CVector* originX, const CVector* axisX,
+bool TestForThisAngle(float heading, const CVector* originX, const CVector* axisX,
                                         const CVector* originY, const CVector* axisY, const CVector* obstacleOriginX, const CVector* obstacleAxisX,
                                         const CVector* obstacleOriginY, const CVector* obstacleAxisY, float vx, float vy, float speed,
                                         bool obstacleWider);
@@ -299,7 +299,7 @@ void Func_427d40(CEntity* obstacle, CVehicle* vehicle, float* left, float* right
     const double fullTurn = TWO_PI;
     const double step = (PI * 6.0f / 180.0f);
     for (int i = 0; i < 8; ++i) {
-        if (!SteeringFootprintsIntersect_422c80(*left, &own.horizontalOrigin, &own.horizontalAxis,
+        if (!TestForThisAngle(*left, &own.horizontalOrigin, &own.horizontalAxis,
                                                 &own.verticalOrigin, &own.verticalAxis, &other.horizontalOrigin, &other.horizontalAxis,
                                                 &other.verticalOrigin, &other.verticalAxis, vx, vy, speed, obstacleWider))
             break;
@@ -308,7 +308,7 @@ void Func_427d40(CEntity* obstacle, CVehicle* vehicle, float* left, float* right
             *left = (float)(*left + fullTurn);
     }
     for (int i = 0; i < 8; ++i) {
-        if (!SteeringFootprintsIntersect_422c80(*right, &own.horizontalOrigin, &own.horizontalAxis,
+        if (!TestForThisAngle(*right, &own.horizontalOrigin, &own.horizontalAxis,
                                                 &own.verticalOrigin, &own.verticalAxis, &other.horizontalOrigin, &other.horizontalAxis,
                                                 &other.verticalOrigin, &other.verticalAxis, vx, vy, speed, obstacleWider))
             break;

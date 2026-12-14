@@ -135,7 +135,7 @@ void Func_6f8ff0();            // 0x6f8ff0
 void RenderWeaponEffects();    // 0x776040
 void Func_7531a0();            // 0x7531a0
 void Func_45e5a0();            // 0x45e5a0
-void RenderFogEffect_73f370(); // 0x73f370
+void RenderFogEffect(); // 0x73f370
 extern int gScreenH;                         // 0xca3db4
 void FontRender();                        // 0x737b80
 bool Func_54db10(unsigned short r, unsigned short g, unsigned short b, unsigned short r2, unsigned short g2, unsigned short b2, short a); // 0x54db10 begin the frame
@@ -417,7 +417,7 @@ RwCamera* Draft_54dcd0(RwCamera* param_1, int param_2, int param_3) {
     }
     RenderSkidmarks();
     RenderWeaponEffects();
-    RenderFogEffect_73f370();
+    RenderFogEffect();
     Func_7342d0();
     gFx.Func_4a4c00((RwCamera_fx*)gCamera.m_pRwCamera, 0);
     RwCameraEndUpdate(gRwCamera);

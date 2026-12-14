@@ -599,8 +599,9 @@ void CTaskSimpleClimb::GetCameraStickModifier(CPed* ped, float* pitch, float* he
     }
 }
 
+// name from Android CTaskSimpleClimb::CreateColModel (static: fills the climb col model's spheres; ScanToGrab calls it when the col data is missing)
 // 0x6a5ff0
-int Func_6a5ff0() {
+int CTaskSimpleClimb_CreateColModel() {
     CVector c, mn, mx;
     gClimbColModel.AllocateData(0x16, 0, 0, 0, 0, 0);
     CColSphere* sp = gClimbColModel.m_pColData->m_pSpheres;
@@ -925,7 +926,7 @@ bool CTaskSimpleJetPack::ProcessAnims(CPed* ped) {
         return false;
     if (ped->m_nPedFlags & 1) {
         if (ped->IsPlayer())
-            ((CPlayerPed*)ped)->Func_627780();
+            ((CPlayerPed*)ped)->SetRealMoveAnim();
     } else {
         CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, 4.0f);
         ped->SetMoveState(1);
@@ -1261,7 +1262,7 @@ bool CTaskSimpleGetUp::StartGetUpAnim(CPed* p) {
             goto getup;
         if (!((ped->m_randomSeed + gFrameCounter - 3) & 7)) {
             CEntity* e = ped->m_ignoredCollisionEntity;
-            if (ProcessColModels_417140(ped->m_matrix, gModelInfos[ped->m_modelIndex]->m_pColModel,
+            if (ProcessColModels(ped->m_matrix, gModelInfos[ped->m_modelIndex]->m_pColModel,
                                         e->GetMatrix(), gModelInfos[e->m_modelIndex]->m_pColModel,
                                         g_ca66c0_6a8, 0, 0, false) <= 0)
                 goto getup;
@@ -1833,8 +1834,9 @@ static void JetBall_6ab(CTaskSimpleJetPack* t, RwObject* clump, const char* name
 // finished (+0x8) the two fx systems (+0x64, +0x68) are killed; +0x3c keeps the heading
 // behavioural (the original inlines both jet balls)
 
+// name from Android CTaskSimpleClimb::ScanToGrabSectorList (same arguments; called once per sector list by ScanToGrab, with the static CMatrix matTestForEdge)
 // 0x6a9c80
-CEntity* Func_6a9c80(CPtrList* list, CPed* ped, CVector* outPos, float* outHeading, unsigned char* outKind,
+CEntity* CTaskSimpleClimb_ScanToGrabSectorList(CPtrList* list, CPed* ped, CVector* outPos, float* outHeading, unsigned char* outKind,
                      char wantB, char wantC, char wantA) {
     static CMatrix mat; // 0xca6d10 (guard 0xca6d58 bit 1, atexit dtor 0x89de00)
     CEntity* found = 0;
@@ -1893,7 +1895,7 @@ CEntity* Func_6a9c80(CPtrList* list, CPed* ped, CVector* outPos, float* outHeadi
             e->m_placement.UpdateMatrix(e->m_matrix);
         }
         int ret = 0; // 0 keep scanning, 1 return 1, 2 return the entity
-        if (ProcessColModels_417140(ped->m_matrix, base, e->m_matrix, e->GetColModel(), g_c2e008, 0, 0, false) > 0) {
+        if (ProcessColModels(ped->m_matrix, base, e->m_matrix, e->GetColModel(), g_c2e008, 0, 0, false) > 0) {
             if (wantC || wantA) {
                 ret = 2;
             } else {
@@ -1956,7 +1958,7 @@ CEntity* Func_6a9c80(CPtrList* list, CPed* ped, CVector* outPos, float* outHeadi
                         // the same contact once more with the probe moved to the contact point (ca6cd0)
                         mat = *ped->m_matrix;
                         mat.SetTranslationFromVector(&cp->point);
-                        if (ProcessColModels_417140(&mat, &gFindEdgeColModel, e->GetMatrix(), e->GetColModel(), g_c2e008, 0, 0, false) > 0) {
+                        if (ProcessColModels(&mat, &gFindEdgeColModel, e->GetMatrix(), e->GetColModel(), g_c2e008, 0, 0, false) > 0) {
                             n = cp->normal;
                             if (n.x > 0.05f || n.x < -0.05f || n.y > 0.05f || n.y < -0.05f) {
                                 CVector* pp = ped->GetPosition();
@@ -2051,10 +2053,11 @@ bool CTaskSimpleJetPack::MakeAbortable(CPed* p, int, CEvent* ev) {
     return true;
 }
 
+// name from Android CTaskSimpleJetPack::ProcessControlInput (pad stick, weapon, drops the jetpack on exit vehicle); called before ProcessThrust in ProcessPed
 // 0x6aa5a0
 // draft of CTaskSimpleJetPack's per-frame speed/steering update (the asm's two
 // branches are kept as separate blocks; the last tail is simplified).
-void CTaskSimpleJetPack::Func_6aa5a0(CPed* ped) {
+void CTaskSimpleJetPack::ProcessControlInput(CPed* ped) {
     CPed* p = ped;
     CPad* pad = ped->GetPad();
     unsigned int handle = (unsigned int)p->m_weapons[ped->m_currentWeaponSlot].type;
@@ -2228,10 +2231,11 @@ static void ApplyForce_6aa(CPed* ped, float x, float y, float z) { // 0x5539e0
     ped->ApplyMoveForce(f);
 }
 
+// name from Android CTaskSimpleJetPack::ProcessThrust (0.008 * mass hover force, stop braking, thrust angle)
 // 0x6aadd0
 // CTaskSimpleJetPack: thrust forces on the ped, the lean angles (+0x18/+0x1c) with their velocities
 // (+0x24/+0x28), drag on the ped's velocity and the jetpack sound (names from behaviour).
-void CTaskSimpleJetPack::Func_6aadd0(CPed* ped) {
+void CTaskSimpleJetPack::ProcessThrust(CPed* ped) {
     float ox = ped->m_vecMoveSpeed.x, oy = ped->m_vecMoveSpeed.y, oz = ped->m_vecMoveSpeed.z;
     if (this->m_ThrustStop) {
         // cancel gravity: at * 0.008 * mass * timestep
@@ -2529,7 +2533,7 @@ static __forceinline void SetPosn_6abe(CPed* p, float x, float y, float z) { // 
 // object (types 2..4) the result point is moved into that entity's frame and *f turned by its heading.
 CEntity* Func_6abe20(CPed* ped, CVector* pos, float* f, unsigned char* b, int a5, bool a6, bool a7,
                      CVector* a8) {
-    if (gClimbColModel.m_pColData == 0) Func_6a5ff0(); // the init flag (+0x2c) is the col data that Func_6a5ff0 allocates
+    if (gClimbColModel.m_pColData == 0) CTaskSimpleClimb_CreateColModel(); // the init flag (+0x2c) is the col data that CTaskSimpleClimb_CreateColModel allocates
     CPed* pd = ped;
     CVector saved = pd->m_matrix ? pd->m_matrix->pos : *pd->m_placement.GetPos();
     if (a8) SetPosn_6abe(pd, a8->x, a8->y, a8->z);
@@ -2559,9 +2563,9 @@ CEntity* Func_6abe20(CPed* ped, CVector* pos, float* f, unsigned char* b, int a5
             int cy = ClampSector_6abe(y);
             int cx = ClampSector_6abe(x);
             CRepeatSector* rep = &gRepeatSectors[(y & 15) * 16 + (x & 15)];
-            CEntity* r1 = Func_6a9c80(&gSectors[cy * 120 + cx].buildings, pd, pos, f, b, a5, a6, a7);
-            CEntity* r2 = Func_6a9c80(rep->lists[2].AsPtrList(), pd, pos, f, b, a5, a6, a7);
-            if (!r2) r2 = Func_6a9c80(rep->lists[0].AsPtrList(), pd, pos, f, b, a5, a6, a7);
+            CEntity* r1 = CTaskSimpleClimb_ScanToGrabSectorList(&gSectors[cy * 120 + cx].buildings, pd, pos, f, b, a5, a6, a7);
+            CEntity* r2 = CTaskSimpleClimb_ScanToGrabSectorList(rep->lists[2].AsPtrList(), pd, pos, f, b, a5, a6, a7);
+            if (!r2) r2 = CTaskSimpleClimb_ScanToGrabSectorList(rep->lists[0].AsPtrList(), pd, pos, f, b, a5, a6, a7);
             if ((intptr_t)r1 == 1 || (intptr_t)r2 == 1) return 0; // sic: the ped is not put back
             if (r2) r1 = r2;
             if (r1) {
@@ -2654,9 +2658,9 @@ bool CTaskSimpleJetPack::ProcessPed(CPed* p) {
             if (ped->m_playerData)
                 ped->m_playerData->m_fMoveBlendRatio = 0.0f;
         } else if (ped->IsPlayer()) {
-            Func_6aa5a0(ped);
+            ProcessControlInput(ped);
         }
-        Func_6aadd0(ped);
+        ProcessThrust(ped);
         if (t->m_ThrustFwd > 0 || fabs(t->m_ThrustStrafe) > 0.1f)
             ped->m_nPedFlags &= ~1u;
     }
@@ -2692,4 +2696,4 @@ CColModel gVaultColModel; // 0xca6ca0 name: Android CTaskSimpleClimb::ms_VaultCo
 // 0x89ddf0 target: ??__FgFindEdgeColModel@@YAXXZ
 CColModel gFindEdgeColModel; // 0xca6cd0 name: Android CTaskSimpleClimb::ms_FindEdgeColModel
 
-// 0x89de00 target: ??__Fmat@?1??Func_6a9c80@@YAPAVCEntity@@PAVCPtrList@@PAVCPed@@PAUCVector@@PAMPAEDDD@Z@YAXXZ
+// 0x89de00 target: ??__Fmat@?1??CTaskSimpleClimb_ScanToGrabSectorList@@YAPAVCEntity@@PAVCPtrList@@PAVCPed@@PAUCVector@@PAMPAEDDD@Z@YAXXZ

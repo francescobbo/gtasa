@@ -11,7 +11,7 @@ public:
     static void operator delete(void* bike) { VehicleDelete_71d2e0(bike); }
     virtual ~CBike();
     CBike(int model, unsigned char createdBy); // 0x6ee0a0
-    void Func_6e6780(CPed* ped);                                                                               // 0x6e6780 the rider's hands moved to the handlebar grips
+    void FixHandsToBars(CPed* ped);                                                                               // 0x6e6780 the rider's hands moved to the handlebar grips
     void ApplyBuoyancy();                                                                                     // 0x6e4740 (name from behaviour)
     void DoSoftGroundResistance(int* flags);                                                                  // 0x6e5500 drag on loose surfaces (Entity/Vehicle/BikeControl.cpp); name: gta-reversed
     virtual void SetModelIndex(int id);                                                                        // 0x6e71a0

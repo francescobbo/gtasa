@@ -770,7 +770,7 @@ CEntity* Func_57f3f0(CPtrNode** list, CVector centre, float radius, CEntity* ign
             e->m_placement.UpdateMatrix(e->m_matrix);
         }
         CMatrix* em = e->m_matrix;
-        if (ProcessColModels_417140(&m, &col, em, e->GetColModel(), gColPoints_c2e588, 0, 0, false)) {
+        if (ProcessColModels(&m, &col, em, e->GetColModel(), gColPoints_c2e588, 0, 0, false)) {
             col.m_pColData = 0;
             return e;
         }
@@ -1057,8 +1057,9 @@ float DotProduct(const CVector& a, const CVector& b); // 0x410150
 void ReportCrime(int type, CEntity* victim, CPed* by); // 0x541920
 bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0 cdecl
 
+// name from Android CWorld::TriggerExplosionSectorList (called for the three repeat-sector lists by TriggerExplosion)
 // 0x580a90
-void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEntity* ignore, CEntity* creator,
+void TriggerExplosionSectorList(CPtrNode** list, CVector* pos, float radius, float force, CEntity* ignore, CEntity* creator,
                  bool a6, float a7) {
     CPtrNode* node = *list;
     while (node != 0) {
@@ -1470,7 +1471,7 @@ void Func_581770() {
     Func_6cc840();
     for (int i = 0; i < 2; i++)
         if (gPlayerInfos[i].m_ped)
-            gPlayerInfos[i].Func_5626e0(i);
+            gPlayerInfos[i].Process(i);
     ProcessScriptedTaskRecords();
     ProcessPedGroups();
     if ((gFrameCounter & 7) == 1)
@@ -3057,7 +3058,7 @@ CEntity* Func_582770(int model, CVector* pos, float radius, bool flat, bool buil
     return found;
 }
 
-void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEntity* ignore, CEntity* creator,
+void TriggerExplosionSectorList(CPtrNode** list, CVector* pos, float radius, float force, CEntity* ignore, CEntity* creator,
                  bool a6, float a7); // 0x580a90
 // an explosion's push on the vehicles, peds and objects of the repeat sectors within radius of pos
 // 0x5847d0
@@ -3068,9 +3069,9 @@ void TriggerExplosion(CVector* pos, float radius, float force, CEntity* ignore, 
     for (int y = Sector_582(pos->y - radius); y <= y2; y++) {
         for (int x = x1; x <= x2; x++) {
             CPtrNode** r = RepeatHeads((x & 15) + (y & 15) * 16);
-            Func_580a90(&r[0], pos, radius, force, ignore, creator, a5, a6);
-            Func_580a90(&r[1], pos, radius, force, ignore, creator, a5, a6);
-            Func_580a90(&r[2], pos, radius, force, ignore, creator, a5, a6);
+            TriggerExplosionSectorList(&r[0], pos, radius, force, ignore, creator, a5, a6);
+            TriggerExplosionSectorList(&r[1], pos, radius, force, ignore, creator, a5, a6);
+            TriggerExplosionSectorList(&r[2], pos, radius, force, ignore, creator, a5, a6);
         }
     }
 }

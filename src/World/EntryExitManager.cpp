@@ -385,7 +385,7 @@ void RestoreStateAfterPlayback();
 void Func_4637d0();
 void Func_463850();
 void Func_463a40();
-unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* param_3);
+unsigned int PlayBackThisFrame(tReplayCursor* param_1, float param_2, unsigned int* param_3);
 int gEntryExitStackPosn;                          // 0x9e22a0 name: Android CEntryExitManager::ms_entryExitStackPosn
 ObjectPool<CEntryExit>* gEntryExits;   // 0x9e22b0
 unsigned int gNumVisibleEntryExitEntities;                 // 0x9e22b4 name: Android CEntryExitManager::ms_numVisibleEntities

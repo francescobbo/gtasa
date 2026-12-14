@@ -59,7 +59,7 @@ bool CTaskSimpleCarGetIn::MakeAbortable(CPed* p0, int a1, CEvent* p2) {
 
 // 0x66b7d0
 bool CTaskSimpleCarGetIn::SetPedPosition(void* p) {
-    m_lineUpTask->Func_677940((CPed*)p, m_veh, (void*)m_anim);
+    m_lineUpTask->ProcessPed((CPed*)p, m_veh, (void*)m_anim);
     return true;
 }
 

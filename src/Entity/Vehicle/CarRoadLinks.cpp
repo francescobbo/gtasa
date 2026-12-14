@@ -185,7 +185,7 @@ bool CheckRouteNodesLoaded(CVehicle* vehicle); // 0x4239c0
 float Ext_423a40(CBmx* v, unsigned short link);                                                                                                                                             // 0x423a40
 void Func_423b60(float x1, float y1, float dx1, float dy1, float x2, float y2, float dx2, float dy2, float* ox, float* oy);                                                                  // 0x423b60
 void Ext_423bf0(CBmx* v, unsigned short link, char dir, float* angle, float x, float y);                                                                                                    // 0x423bf0
-void Func_424610(CVehicle* v);                                                                                                                                                                   // 0x424610
+void FlyAIPlaneInCertainDirection(CVehicle* v);                                                                                                                                                                   // 0x424610
 void Func_425080(CHeli* vehicle, float a2, CVector target, int a5); // 0x425080
 char Func_4317b0_41e(CEntity* v, CVector* destination, int a3, int a4);                                                                                                                                    // 0x4317b0
 float AvoidSteeringObstacles(CPlaceable* v, CEntity* a2, float targetAngle, float curAngle, float weight);                                                                                                         // 0x4347f0
@@ -211,7 +211,7 @@ bool CheckRouteNodesLoaded(CVehicle* vehicle); // 0x4239c0
 float Ext_423a40(CBmx* v, unsigned short link);                                                                                                                                             // 0x423a40
 void Func_423b60(float x1, float y1, float dx1, float dy1, float x2, float y2, float dx2, float dy2, float* ox, float* oy);                                                                  // 0x423b60
 void Ext_423bf0(CBmx* v, unsigned short link, char dir, float* angle, float x, float y);                                                                                                    // 0x423bf0
-void Func_424610(CVehicle* v);                                                                                                                                                                   // 0x424610
+void FlyAIPlaneInCertainDirection(CVehicle* v);                                                                                                                                                                   // 0x424610
 void Func_425080(CHeli* vehicle, float a2, CVector target, int a5); // 0x425080
 char Func_4317b0_41e(CEntity* v, CVector* destination, int a3, int a4);                                                                                                                                    // 0x4317b0
 float AvoidSteeringObstacles(CPlaceable* v, CEntity* a2, float targetAngle, float curAngle, float weight);                                                                                                         // 0x4347f0
@@ -235,7 +235,7 @@ float TrafficCornerEntry_427520(CEntity* moving, CEntity* target, float dx, floa
 
 CVehicle* SlowVehicleAtPathNode(CVehicle* p0); // 0x425790
 
-bool Func_429140_434(CVehicle* vehicle_);
+bool PickNextNodeToFollowPath(CVehicle* vehicle_);
 
 void Draft_42b4a0(CHeli* veh);                  // 0x42b4a0
 
@@ -243,7 +243,7 @@ void Func_431280(CVehicle* param_1);
 
 void Draft_42d070(CHeli* veh, CEntity* target);                             // 0x42d070
 CAutomobile* Draft_42d630(int modelIndex, CVector target);                        // 0x42d630
-unsigned short Draft_429af0(CBmx* veh, unsigned short link1, unsigned short link2, unsigned short link3,
+unsigned short DealWithBend_Racing(CBmx* veh, unsigned short link1, unsigned short link2, unsigned short link3,
                             unsigned short link4, char dir1, char dir2, char dir3, char dir4,
                             float speed, float* outAngle, float* outSpeedFactor, float* outTurnAngle,
                             float* outDist, float* outCorner); // 0x429af0
@@ -316,14 +316,14 @@ extern unsigned gTimeMs; // 0xc0fd74
 bool DontCreateCivilians(); // 0x446840
 bool IsPlayerInSpecialArea();                     // 0x4449a0
 float RandomFloat(float lo, float hi);            // 0x41cc40
-void GenerateOneRandomCar_431fb0();               // 0x431fb0
+void GenerateOneRandomCar();               // 0x431fb0
 void TrainGeneration();                           // 0x707c20
 void PlaneGeneration();                           // 0x702200
 void Func_431910();                           // 0x431910
 void RemoveDistantCar(CVehicle* v);                   // 0x426990
 CVector* FindPlayerCoors_560f20(int player); // 0x560f20
 extern unsigned char gPlayerIndex;          // 0xc100bc
-bool Func_465b80(CVehicle* param_1, int param_2, int param_3); // 0x465b80
+bool GenerateRoadBlockPedsForCar(CVehicle* param_1, int param_2, int param_3); // 0x465b80
 
 // 0x42d630
 CAutomobile* Draft_42d630(int modelIndex, CVector target) {
@@ -770,7 +770,7 @@ void RemoveDistantCars() {
         CVector* q = v->m_matrix ? &v->m_matrix->pos : v->m_placement.GetPos();
         float d = sqrt((q->y - c.y) * (q->y - c.y) + (q->x - c.x) * (q->x - c.x));
         if (d < 54.5) {
-            Func_465b80(v,v->m_nPedsPositionForRoadBlock, v->IsLawEnforcementVehicle() ? 6 : 7);
+            GenerateRoadBlockPedsForCar(v,v->m_nPedsPositionForRoadBlock, v->IsLawEnforcementVehicle() ? 6 : 7);
             v->m_vehicleFlagBytes[2] &= 0xef;
         }
     }
@@ -913,7 +913,7 @@ static SteeringFootprint BuildSteeringFootprint(CEntity* entity, float dx, float
 }
 
 // defined in src/Entity/Vehicle/CarCtrl.cpp (0x422c80); declared here
-bool SteeringFootprintsIntersect_422c80(float heading, const CVector* originX, const CVector* axisX,
+bool TestForThisAngle(float heading, const CVector* originX, const CVector* axisX,
                                         const CVector* originY, const CVector* axisY, const CVector* obstacleOriginX, const CVector* obstacleAxisX,
                                         const CVector* obstacleOriginY, const CVector* obstacleAxisY, float vx, float vy, float speed,
                                         bool obstacleWider);
@@ -1103,7 +1103,8 @@ static CCarPathLink* CarLink_42f(unsigned short l) { return &gPaths.m_pNaviNodes
 // lane's turn direction, then any not back and not into a 0x20 area, then any with lanes our way, else
 // back; node types 1 / 2 / 10 / 9 set temp actions, then lanes, directions and the time to the node
 // 0x42fcf0
-void Func_42fcf0(CVehicle* v_) {
+// name: Android CCarCtrl::PickNextNodeRandomly; it is the default branch of the node strategy switch (0x434cd0)
+void PickNextNodeRandomly(CVehicle* v_) {
     CVehicle* v = v_;
     char oneWay = 0;
     if ((unsigned short)v->m_nForcedRandomRouteSeed)
@@ -1321,7 +1322,8 @@ static __forceinline float GroundHeight_430(CVehicle* v, float x, float y, float
 // length (0.95 of its bounding box) around the target, both ends on the ground, the matrix rebuilt from
 // them, the position above the road, the turn speed from the heading change (clamped to +-0.5)
 // 0x430be0
-void Func_430be0(CVehicle* v, CVector* target) {
+// name: Android CCarCtrl::DragCarToPoint(vehicle, coors): 0.95 of the model length, line/sphere test, FramesFloating > 16 widens the height range
+void DragCarToPoint(CVehicle* v, CVector* target) {
     CVehicle* v_t = v;
     CColModel* cm = gModelInfos[v_t->m_modelIndex]->m_pColModel;
     float len = (float)((cm->m_vecMax.y - cm->m_vecMin.y) * 0.949999988079071);
@@ -1404,11 +1406,11 @@ void Func_431280(CVehicle* param_1) {
 
 float GetATanOfXY(float, float);           // 0x54cbd0
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);     // 0x560ce0
-void Func_424610(CVehicle* v);                     // 0x424610
+void FlyAIPlaneInCertainDirection(CVehicle* v);                     // 0x424610
 void Draft_42aeb0(CVehicle* veh, CVehicle* other);                // 0x42aeb0
 void Draft_42b0f0(CVehicle* veh, CEntity* target);                // 0x42b0f0
 void Draft_42b1d0(CVehicle* veh, CEntity* target);                // 0x42b1d0
-void Draft_42b6c0(CHeli* veh, float targetAngle, float dist, char flag); // 0x42b6c0
+void FlyAIHeliInCertainDirection(CHeli* veh, float targetAngle, float dist, char flag); // 0x42b6c0
 
 // 0x4312e0
 void Draft_4312e0(CHeli* veh) {
@@ -1444,7 +1446,7 @@ void Draft_4312e0(CHeli* veh) {
             veh->m_autoPilot.m_nCarMission = 0x17;
         angle += (float)PI;
     }
-    Draft_42b6c0(veh,angle, dist, 0);
+    FlyAIHeliInCertainDirection(veh,angle, dist, 0);
     CEntity* pv = (CEntity*)Func_560df0_41e(-1);
     Draft_42b0f0(veh, pv);
     CEntity* pv2 = (CEntity*)Func_560df0_41e(-1);

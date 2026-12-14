@@ -55,7 +55,7 @@ extern tScriptSearchlight ScriptSearchLightArray[8]; // 0xb0c6c0 (defined in Scr
 extern short gNumberOfScriptCheckpoints; // 0xabb9f8 (defined in ScriptSearchLights.cpp)
 typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset> CSeekRadiusAngle_4986; // vtable 0x8a3c4c
 bool IsPointWithinSearchLight(CVector* p, int idx); // 0x498c60
-void Func_6fa220(uintptr_t, CVector, CVector, float, float, unsigned char, unsigned char, CVector*, CVector*, CVector*, unsigned int, float, float, float, float); // 0x6fa220 (cdecl; the vectors by value)
+void SearchLightCone(uintptr_t, CVector, CVector, float, float, unsigned char, unsigned char, CVector*, CVector*, CVector*, unsigned int, float, float, float, float); // 0x6fa220 (cdecl; the vectors by value)
 
 // const-reference view of IsPointWithinSearchLight (0x498c60): lets the caller pass a CVector temporary
 static inline bool IsPointWithinSearchLightRef_4993c0(const CVector& p, int idx) { return IsPointWithinSearchLight((CVector*)&p, idx); }
@@ -203,7 +203,7 @@ void Func_499910() {
         if (ScriptSearchLightArray[i].m_bUsed != '\0') {
             pvVar5 = ScriptSearchLightArray[i].m_AttachedEntity;
             if ((pvVar5 == 0) && (pvVar5 = ScriptSearchLightArray[i].m_Bulb, pvVar5 == 0)) {
-                Func_6fa220(uVar3, ScriptSearchLightArray[i].m_Origin, ScriptSearchLightArray[i].m_Target, ScriptSearchLightArray[i].m_fTargetRadius, 1.0f, ScriptSearchLightArray[i].m_bClipIfColliding, ScriptSearchLightArray[i].m_bEnableShadow, &ScriptSearchLightArray[i].m_TargetSpot, &ScriptSearchLightArray[i].vf64, &ScriptSearchLightArray[i].vf70, 1, ScriptSearchLightArray[i].m_fBaseRadius, 0.0f, 0.0f, 1.0f);
+                SearchLightCone(uVar3, ScriptSearchLightArray[i].m_Origin, ScriptSearchLightArray[i].m_Target, ScriptSearchLightArray[i].m_fTargetRadius, 1.0f, ScriptSearchLightArray[i].m_bClipIfColliding, ScriptSearchLightArray[i].m_bEnableShadow, &ScriptSearchLightArray[i].m_TargetSpot, &ScriptSearchLightArray[i].vf64, &ScriptSearchLightArray[i].vf70, 1, ScriptSearchLightArray[i].m_fBaseRadius, 0.0f, 0.0f, 1.0f);
             } else {
                 local_14 = ScriptSearchLightArray[i].m_Origin;
                 if (pvVar5->m_matrix == 0) {
@@ -221,7 +221,7 @@ void Func_499910() {
                 local_14.x = pfVar2->x + local_14.x;
                 local_14.y = pfVar2->y + local_14.y;
                 local_14.z = pfVar2->z + local_14.z;
-                Func_6fa220(uVar3, local_14, ScriptSearchLightArray[i].m_Target, ScriptSearchLightArray[i].m_fTargetRadius, 1.0f, ScriptSearchLightArray[i].m_bClipIfColliding, ScriptSearchLightArray[i].m_bEnableShadow, &ScriptSearchLightArray[i].m_TargetSpot, &ScriptSearchLightArray[i].vf64, &ScriptSearchLightArray[i].vf70, 1, ScriptSearchLightArray[i].m_fBaseRadius, 0.0f, 0.0f, 1.0f);
+                SearchLightCone(uVar3, local_14, ScriptSearchLightArray[i].m_Target, ScriptSearchLightArray[i].m_fTargetRadius, 1.0f, ScriptSearchLightArray[i].m_bClipIfColliding, ScriptSearchLightArray[i].m_bEnableShadow, &ScriptSearchLightArray[i].m_TargetSpot, &ScriptSearchLightArray[i].vf64, &ScriptSearchLightArray[i].vf70, 1, ScriptSearchLightArray[i].m_fBaseRadius, 0.0f, 0.0f, 1.0f);
             }
         }
         i++;

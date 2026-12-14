@@ -299,8 +299,9 @@ __forceinline static bool BuildShadowVolume_758(CStencilShadowObject* rec, float
     return true; // inv's dtor (0x5b1130) runs at the scope's end, once
 }
 // a vehicle's shadow volume (5 units long, 40 for helicopters and planes)
-// 0x7588e0 target: ?BuildVehicleShadow_7588e0@@YA_NPAUCStencilShadowObject@@PAUCVector@@@Z
-__declspec(noinline) bool BuildVehicleShadow_7588e0(CStencilShadowObject* rec, CVector*) {
+// name: by behaviour (vehicle shadow volume); no Android counterpart
+// 0x7588e0 target: ?BuildVehicleShadow@@YA_NPAUCStencilShadowObject@@PAUCVector@@@Z
+__declspec(noinline) bool BuildVehicleShadow(CStencilShadowObject* rec, CVector*) {
     CVehicle* e = (CVehicle*)rec->id;
     float len = 5.0f;
     if (e->m_type == 2 && (e->m_nVehicleSubType == 4 || e->m_nVehicleSubType == 3))
@@ -308,8 +309,9 @@ __declspec(noinline) bool BuildVehicleShadow_7588e0(CStencilShadowObject* rec, C
     return BuildShadowVolume_758(rec, len, true);
 }
 // a world object's shadow volume (60 units long)
-// 0x759070 target: ?BuildObjectShadow_759070@@YA_NPAUCStencilShadowObject@@PAUCVector@@@Z
-__declspec(noinline) bool BuildObjectShadow_759070(CStencilShadowObject* rec, CVector*) { return BuildShadowVolume_758(rec, 60.0f, false); }
+// name: by behaviour (object shadow volume); no Android counterpart
+// 0x759070 target: ?BuildObjectShadow@@YA_NPAUCStencilShadowObject@@PAUCVector@@@Z
+__declspec(noinline) bool BuildObjectShadow(CStencilShadowObject* rec, CVector*) { return BuildShadowVolume_758(rec, 60.0f, false); }
 
 extern CVector gDir; // 0x94d4c8
 // 0x759800
@@ -670,8 +672,9 @@ void Func_75a4c0(char kind) {
 // keeps the records of entities within 50 (2500 squared) of p, drops gone or far ones, and adds
 // vehicles and world objects (model type 1, this area) near p; false when out of records. With
 // `purge` only records of gone entities are dropped.
+// name: by behaviour (shadow record list); no Android counterpart
 // 0x75a600
-bool UpdateShadowRecs_75a600(CVector* p, bool purge) {
+bool UpdateShadowRecs(CVector* p, bool purge) {
     if (purge) {
         for (CStencilShadowObject* r = gStencilShadowUsedList; r;) {
             CStencilShadowObject* next = r->next;
@@ -779,7 +782,7 @@ bool UpdateStencilShadows(CVector* p) {
     if (gFx.GetFxQuality() < 1 || gRwCamera->frameBuffer->depth < 0x20)
         return false;
     gShadowFrame_d0c2b9++;
-    UpdateShadowRecs_75a600(p, (gShadowFrame_d0c2b9 & 7) != 0);
+    UpdateShadowRecs(p, (gShadowFrame_d0c2b9 & 7) != 0);
     gShadowEdges_d0bba8 = (short*)RwMalloc(0x6000, 0);
     gShadowLocal_d0bbac = (CVector*)RwMalloc(0x6000, 0);
     gShadowWorld_d0bbb0 = (CVector*)RwMalloc(0x6000, 0);
@@ -788,10 +791,10 @@ bool UpdateStencilShadows(CVector* p) {
         CStencilShadowObject* next = r->next;
         if (r->kind == 1) {
             if ((k & 3) == gShadowObjTurn_d0c2b8)
-                BuildObjectShadow_759070(r, p);
+                BuildObjectShadow(r, p);
             k++;
         } else if (r->kind == 2)
-            BuildVehicleShadow_7588e0(r, p);
+            BuildVehicleShadow(r, p);
         r = next;
     }
     gShadowObjTurn_d0c2b8 = (gShadowObjTurn_d0c2b8 + 1) & 3;
@@ -888,11 +891,12 @@ static inline float RandomInRange_75b(float min, float max) {
     return r * (max - min) + min;
 }
 
+// name: Android CWaterCannon::Render (draws the stream)
 // 0x75b290
 // draws the stream: walks the points backwards from the newest, one quad strip (three crossed widths, the first
 // facing the camera) per close pair; the first pair whose segment hits the world splashes (two particles, the
 // audio entity's splash info) and ends the walk
-void CWaterCannon::Func_75b290() {
+void CWaterCannon::Render() {
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)0);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)1);
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)1);
@@ -1094,7 +1098,7 @@ void Func_75bf50() {
     do {
         r->m_audio.ClearSplashInfo();
         if (r->m_nId)
-            r->Func_75b290();
+            r->Render();
         r++;
     } while (--n);
 }
@@ -1767,8 +1771,9 @@ static inline float MoveTowards_75d(float cur, float target, float step) {
 
 // per-frame weather: hour change picks the next type, lightning, rain / fog / cloud / sandstorm /
 // wind / sunniness blends, then rain effects, 0x75dcf0 and the weather audio
+// name: Android CWeather::Update
 // 0x75df20
-void UpdateWeather_75df20() {
+void UpdateWeather() {
     if (!(gFrameCounter & 0xf))
         SetWeatherRegion_75cc60(0);
     if (gReplayMode != 1) {

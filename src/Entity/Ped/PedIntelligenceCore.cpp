@@ -506,7 +506,7 @@ void CPedIntelligence::ProcessAfterPreRender() {
     }
     CPed* p = m_pPed;
     if ((p->m_nPedFlags & 0x100) && p->m_pVehicle && p->m_pVehicle->m_nVehicleType == 9)
-        ((CBike*)p->m_pVehicle)->Func_6e6780(p);
+        ((CBike*)p->m_pVehicle)->FixHandsToBars(p);
     g_bffc28.EndTimer(0);
 }
 

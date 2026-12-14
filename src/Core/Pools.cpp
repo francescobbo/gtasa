@@ -16,7 +16,7 @@
 
 // Unit 0x566000-0x567fe0 (split from FindPlayer.cpp; start: low objmap boundary): pools, ptr node pools.
 class CPS2Keyboard;
-// The 17 pool pointers, 0xc0189c-0xc018dc (the order of Func_566000's stores). The two list-node pools are
+// The 17 pool pointers, 0xc0189c-0xc018dc (the order of InitialisePools's stores). The two list-node pools are
 // defined here; the others where their users define them (names ours).
 ObjectPool<CPtrNode>* gPtrNodeSinglePool;       // 0xc0189c
 ObjectPool<CPtrNodeDouble>* gPtrNodeDoublePool; // 0xc018a0
@@ -30,8 +30,9 @@ extern ObjectPool<CPedIntelligence>* gPedIntelPool;         // 0xc018d8
 
 // creates the entity / task / event pools (gta-reversed: CPools::Initialise): each pool constructor is
 // inlined after its `new` (PoolClasses.h), the element size is sizeof(slot type)
+// name: Android CPools::Initialise(): the same 17 pools
 // 0x566000
-void Func_566000() {
+void InitialisePools() {
     gPtrNodeSinglePool = new CPtrNodePool(70000, 0);
     gPtrNodeDoublePool = new CPtrNodeDoublePool(3200, 0);
     gEntryInfoPool_546 = new CEntryInfoNodePool(500, 0);

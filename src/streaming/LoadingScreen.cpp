@@ -284,7 +284,7 @@ void Func_6f8ff0();            // 0x6f8ff0
 void RenderWeaponEffects();    // 0x776040
 void Func_7531a0();            // 0x7531a0
 void Func_45e5a0();            // 0x45e5a0
-void RenderFogEffect_73f370(); // 0x73f370
+void RenderFogEffect(); // 0x73f370
 void Func_569dd0();            // 0x569dd0
 void RenderPostEffects();      // 0x743b00
 const char* gSplashTextureNames[4] = {0, "splash1", "splash2", "splash3"}; // 0x93fd60 the splash texture names by index
@@ -317,7 +317,7 @@ void Func_54e510() {
         FindPlayerPed(-1)->RenderAimedAtPedMarker();
     Func_7531a0();
     Func_45e5a0();
-    RenderFogEffect_73f370();
+    RenderFogEffect();
     Func_569dd0();
     RenderPostEffects();
 }

@@ -743,7 +743,7 @@ void CObject::ProcessSamSite() {
             d.y = 2.0f;
             d.z = 4.0f;
             CVector t;
-            AddProjectile_76aeb0(this, 0x14, *MultiplyMatrixWithVector(&t, m_matrix, &d), 0.0f, &dir, target);
+            AddProjectile(this, 0x14, *MultiplyMatrixWithVector(&t, m_matrix, &d), 0.0f, &dir, target);
         }
     }
 }

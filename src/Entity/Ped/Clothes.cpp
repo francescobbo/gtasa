@@ -723,7 +723,7 @@ void LoadAllRequestedModels(bool onlyPriority);                                 
 void LoadRequestedModels();                                                                                           // 0x40f5b0
 void StreamingRemoveModel(int id);                                                                                             // 0x408cd0
 void* GetFirstTexture(void* txd);                                                                                     // 0x7617b0
-RpGeometry* Func_5bd0b0(void* clump, const char* a, const char* b, const char* c, float wa, float wb, float wc); // 0x5bd0b0
+RpGeometry* BlendGeometry3(void* clump, const char* a, const char* b, const char* c, float wa, float wb, float wc); // 0x5bd0b0
 void Func_7814a0_5bd(void* geom);                                                                                    // 0x7814a0: RW internal (rpgeometry): increments the geometry's refCount (+0xe, inc word); RpGeometryAddRef is not in the 3.6 SDK headers
 // adds weight w of bone b to the up to 8 accumulated bones (past the 8th: into acc[8], sic)
 static inline void AddBoneWeight_5bd(unsigned char* idx, float* acc, unsigned char b, float w) {
@@ -744,8 +744,9 @@ static inline void AddBoneWeight_5bd(unsigned char* idx, float* acc, unsigned ch
 // the atomics a, b and c of clump (by frame name) blended into a's geometry by the weights: positions,
 // normals (renormalised), uvs and skin weights (the four largest bones by order of appearance);
 // returns a's geometry
+// name: Android CClothesBuilder::BlendGeometry(clump, name1, name2, name3, r1, r2, r3); '3' keeps the overloads apart
 // 0x5bd0b0
-RpGeometry* Func_5bd0b0(void* clump, const char* a, const char* b, const char* c, float wa, float wb, float wc) {
+RpGeometry* BlendGeometry3(void* clump, const char* a, const char* b, const char* c, float wa, float wb, float wc) {
     RpGeometry* geom[3];
     char* atomic[3];
     float* uv[3];
@@ -849,7 +850,7 @@ void Func_5be000(void** out, unsigned* keys, float wNormal, float wFat, float wM
             LoadRequestedModels();
         }
         CBaseModelInfo* mi = gModelInfos[id];
-        out[i] = Func_5bd0b0(mi->m_pRwObject, "normal", "fat", "ripped", wNormal, wFat, wMuscle);
+        out[i] = BlendGeometry3(mi->m_pRwObject, "normal", "fat", "ripped", wNormal, wFat, wMuscle);
         Func_5bd020(mi->m_pRwObject, i);
         StreamingRemoveModel(id);
     }
@@ -1056,7 +1057,7 @@ char gRebuildFatMuscle_9436a0 = 1; // 0x9436a0
 char gRebuildModels_9436a1 = 1; // 0x9436a1
 char gRebuildTextures_9436a2 = 1; // 0x9436a2
 void Func_5bcc10(CClothes* desc, int a1);                                                                                   // 0x5bcc10
-void Func_5bebe0(void* txd, unsigned* texKeys, float wNormal, float wFat, float wMuscle);                                   // 0x5bebe0
+void ConstructTextures(void* txd, unsigned* texKeys, float wNormal, float wFat, float wMuscle);                                   // 0x5bebe0
 void* GetFirstAtomic(void* clump);                                                                                          // 0x761690
 void Func_5bf2c0(RpHAnimHierarchy* hier, RpGeometry** geomOut, RwMatrixWeights** weightsOut, RwUInt32** indicesOut, int n, void** geoms, RpMaterial** mats); // 0x5bf2c0
 RwTexture* Func_5bcbf0(RwTexture* a0, void* data);                                                                          // 0x5bcbf0
@@ -1067,8 +1068,9 @@ static void* Txd_5be(int slot) {
 }
 // the player's skin textures into txd: torso (with the tattoos of texture slots 4-12) and legs blended by
 // the body weights, face, then the clothes textures of slots 0-3 and 13-17 over them
+// name: Android CClothesBuilder::ConstructTextures(txd, keys, normal, fatness, strength)
 // 0x5bebe0
-void Func_5bebe0(void* txd, unsigned* keys, float wNormal, float wFat, float wMuscle) {
+void ConstructTextures(void* txd, unsigned* keys, float wNormal, float wFat, float wMuscle) {
     RwTexture* tattoo = 0;
     int slot = Func_5bc980(keys[4]);
     LoadRequestedModels();
@@ -1494,7 +1496,7 @@ void* Func_5bf730(void* clump, void* txd, CClothes* desc, CClothesPrev* old, int
     Func_5bca10(&local, &fat, &muscle, &normal);
     if ((gRebuildTextures_9436a2 || gRebuildFatMuscle_9436a0) && !(char)a4) {
         RwTexDictionaryForAllTextures((const RwTexDictionary *)txd, Func_5bcbf0, 0);
-        Func_5bebe0(txd, (unsigned*)&local.field_0[10], normal, fat, muscle);
+        ConstructTextures(txd, (unsigned*)&local.field_0[10], normal, fat, muscle);
     }
     RpMaterial* mats[10];
     for (int i = 0; i < 10; i++) {

@@ -57,7 +57,7 @@ bool CTaskSimplePickUpBike::MakeAbortable(CPed* p0, int a1, CEvent* p2) {
 
 // 0x66b2d0
 bool CTaskSimplePickUpBike::SetPedPosition(void* p) {
-    m_lineUpUtil->Func_677940((CPed*)p, m_veh, m_anim);
+    m_lineUpUtil->ProcessPed((CPed*)p, m_veh, m_anim);
     return true;
 }
 

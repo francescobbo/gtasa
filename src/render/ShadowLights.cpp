@@ -121,8 +121,8 @@ extern char gSnapShotActive;
 extern char gStatNameBuf[356];
 bool WheelEffectsInterior();
 bool PlayerNoRain();
-void Radiosity_741220(unsigned limit, int filterPasses, int renderPasses, int alpha);
-void HeatHaze_740920(float intensity, bool mask);
+void Radiosity(unsigned limit, int filterPasses, int renderPasses, int alpha);
+void HeatHazeFX(float intensity, bool mask);
 void SpeedFx_742390(float speed);
 void Wobble_742c40(unsigned col, float amp, float step, int unused, float speed, float freq);
 void SuspendCounter();
@@ -193,8 +193,8 @@ float IntPow(float x, int n);
 void Func_7404e0(CPed* ped);
 void Func_7405d0();
 void Func_740610();
-void HeatHaze_740920(float intensity, bool mask);
-void Radiosity_741220(unsigned limit, int filterPasses, int renderPasses, int alpha);
+void HeatHazeFX(float intensity, bool mask);
+void Radiosity(unsigned limit, int filterPasses, int renderPasses, int alpha);
 void SpeedFx_742390(float speed);
 void Func_742710();
 void Func_742740();
@@ -219,7 +219,7 @@ void SetRenderStates();
 void RestoreRenderStates();
 void ShutdownShadows();
 void GeneratePolysForStaticShadow_74af30(short i);
-void RenderFogEffect_73f370();
+void RenderFogEffect();
 void StoreShadowForPole_74c090(CEntity* e, float x, float y, float z, float height, float width, int id);
 void UpdateStaticShadows();
 void SetRenderStatesForShadowType_746a20(unsigned char type);
@@ -571,8 +571,9 @@ void AddDirectionalLight(void* world, float dx, float dy, float dz, float r, flo
 // fog sprites around this frame's fog lights: along directional lights (12 long, 5 wide), in a disc
 // under point lights (radius 9, or 3 for always-fog lights); a pseudo random half of a 4 / 2 unit grid
 // (re3 CPointLights::RenderFogEffect)
+// name: Android CPointLights::RenderFogEffect
 // 0x73f370
-void RenderFogEffect_73f370() {
+void RenderFogEffect() {
     if (gCutsceneRunning)
         return;
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);

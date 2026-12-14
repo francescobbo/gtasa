@@ -847,8 +847,9 @@ bool HasCutsceneFinished() {
 
 // loads <name>.CUT from ANIM\CUTS.IMG: models, animations, texts, attachments, removals, particle
 // effects, the extra colours; requests the models (state 1); without a file straight to 0x5caa90
+// name from Android CCutsceneMgr::LoadCutsceneData_preload (finale audio preload, cutscene models reset, density/extra colour saved)
 // 0x5cb4b0
-void Func_5cb4b0() {
+void LoadCutsceneData_preload() {
     if (_stricmp(gCutsceneName_c50f7c, "finale")) {
         for (CCutAudioEntry* a = gCutAudio_9436e8; a->name; a++)
             if (!_stricmp(gCutsceneName_c50f7c, a->name)) {
@@ -1171,7 +1172,7 @@ void Func_5cc3e0(const char* name) {
     Func_407d60();
     Func_54c670(1);
     strcpy(gCutsceneName_c50f7c, name);
-    Func_5cb4b0();
+    LoadCutsceneData_preload();
     ResumeCounter();
 }
 

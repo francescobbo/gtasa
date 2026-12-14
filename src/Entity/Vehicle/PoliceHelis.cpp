@@ -114,7 +114,7 @@ void UpdateHelis() {
     }
 }
 
-void Func_6fa220(uintptr_t, CVector, CVector, float, float, unsigned char, unsigned char, CVector*, CVector*, CVector*, unsigned int, float, float, float, float); // 0x6fa220 (cdecl; the vectors by value)
+void SearchLightCone(uintptr_t, CVector, CVector, float, float, unsigned char, unsigned char, CVector*, CVector*, CVector*, unsigned int, float, float, float, float); // 0x6fa220 (cdecl; the vectors by value)
 
 // calls 0x6fa220 for each of the gNumberOfSearchLights entries (per-entry fields +0x00..+0x40)
 // 0x6fc590
@@ -122,7 +122,7 @@ void Func_6fc590() {
     unsigned char i = 0;
     if ((unsigned int)gNumberOfSearchLights > 0) {
         do {
-            Func_6fa220(gHeliSearchLights[i].m_nCoronaIndex, gHeliSearchLights[i].m_vecOrigin, gHeliSearchLights[i].m_vecTarget,
+            SearchLightCone(gHeliSearchLights[i].m_nCoronaIndex, gHeliSearchLights[i].m_vecOrigin, gHeliSearchLights[i].m_vecTarget,
                         gHeliSearchLights[i].m_fTargetRadius, gHeliSearchLights[i].m_fPower,
                         gHeliSearchLights[i].field_24, gHeliSearchLights[i].m_bDrawShadow,
                         &gHeliSearchLights[i].m_vecUseless[0], &gHeliSearchLights[i].m_vecUseless[1], &gHeliSearchLights[i].m_vecUseless[2],

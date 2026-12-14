@@ -116,7 +116,7 @@ static __forceinline float WrapSteeringAngle_434(float angle) {
     return angle;
 }
 
-bool SteeringFootprintsIntersect_422c80(float heading, const CVector* originX, const CVector* axisX,
+bool TestForThisAngle(float heading, const CVector* originX, const CVector* axisX,
                                         const CVector* originY, const CVector* axisY, const CVector* obstacleOriginX, const CVector* obstacleAxisX,
                                         const CVector* obstacleOriginY, const CVector* obstacleAxisY, float vx, float vy, float speed,
                                         bool obstacleWider);
@@ -139,14 +139,14 @@ void ScanSteeringPeds_42f(CPtrNode** list, CVehicle* vehicle, CEntity* ignore,
 void ScanSteeringObjects_42f(CPtrNode** list, CVehicle* vehicle,
                              float x1, float y1, float x2, float y2, float* left, float* right); // 0x42f780
 
-bool Func_4288a0_434(CVehicle* v, float tx, float ty, float tz, CEntity* target); // 0x4288a0 (route to a target; the entity argument is unused)
+bool PickNextNodeToChaseCar(CVehicle* v, float tx, float ty, float tz, CEntity* target); // 0x4288a0 (route to a target; the entity argument is unused)
 CVehicle* SlowVehicleAtPathNode(CVehicle* p0); // 0x425790
 
-bool Func_429140_434(CVehicle* vehicle_);
+bool PickNextNodeToFollowPath(CVehicle* vehicle_);
 
-bool Func_429140_434(CVehicle* vehicle_);
+bool PickNextNodeToFollowPath(CVehicle* vehicle_);
 
-void Func_42fcf0(CVehicle* v_);
+void PickNextNodeRandomly(CVehicle* v_);
 
 void JoinCarWithRoadSystem(CVehicle* v);
 
@@ -178,7 +178,7 @@ bool CheckRouteNodesLoaded(CVehicle* vehicle); // 0x4239c0
 float Ext_423a40(CBmx* v, unsigned short link);                                                                                                                                             // 0x423a40
 void Func_423b60(float x1, float y1, float dx1, float dy1, float x2, float y2, float dx2, float dy2, float* ox, float* oy);                                                                  // 0x423b60
 void Ext_423bf0(CBmx* v, unsigned short link, char dir, float* angle, float x, float y);                                                                                                    // 0x423bf0
-void Func_424610(CVehicle* v);                                                                                                                                                                   // 0x424610
+void FlyAIPlaneInCertainDirection(CVehicle* v);                                                                                                                                                                   // 0x424610
 void Func_425080(CHeli* vehicle, float a2, CVector target, int a5); // 0x425080
 char Func_4317b0_41e(CEntity* v, CVector* destination, int a3, int a4);                                                                                                                                    // 0x4317b0
 float AvoidSteeringObstacles(CPlaceable* v, CEntity* a2, float targetAngle, float curAngle, float weight);                                                                                                         // 0x4347f0
@@ -203,14 +203,14 @@ extern unsigned gTimeMs; // 0xc0fd74
 bool DontCreateCivilians(); // 0x446840
 bool IsPlayerInSpecialArea();                     // 0x4449a0
 float RandomFloat(float lo, float hi);            // 0x41cc40
-void GenerateOneRandomCar_431fb0();               // 0x431fb0
+void GenerateOneRandomCar();               // 0x431fb0
 void TrainGeneration();                           // 0x707c20
 void PlaneGeneration();                           // 0x702200
 void Func_431910();                           // 0x431910
 void RemoveDistantCar(CVehicle* v);                   // 0x426990
 CVector* FindPlayerCoors_560f20(int player); // 0x560f20
 extern unsigned char gPlayerIndex;          // 0xc100bc
-bool Func_465b80(CVehicle* param_1, int param_2, int param_3); // 0x465b80
+bool GenerateRoadBlockPedsForCar(CVehicle* param_1, int param_2, int param_3); // 0x465b80
 // every vehicle: distant ones removed; those with flag 0x10 of +0x42a within 54.5 m (2D) of the player get
 // 0x465b80 (6 or 7 by 0x70c4c0) and lose the flag
 void RemoveDistantCars();
@@ -223,14 +223,14 @@ extern unsigned gTimeMs; // 0xc0fd74
 bool DontCreateCivilians(); // 0x446840
 bool IsPlayerInSpecialArea();                     // 0x4449a0
 float RandomFloat(float lo, float hi);            // 0x41cc40
-void GenerateOneRandomCar_431fb0();               // 0x431fb0
+void GenerateOneRandomCar();               // 0x431fb0
 void TrainGeneration();                           // 0x707c20
 void PlaneGeneration();                           // 0x702200
 void Func_431910();                           // 0x431910
 void RemoveDistantCar(CVehicle* v);                   // 0x426990
 CVector* FindPlayerCoors_560f20(int player); // 0x560f20
 extern unsigned char gPlayerIndex;          // 0xc100bc
-bool Func_465b80(CVehicle* param_1, int param_2, int param_3); // 0x465b80
+bool GenerateRoadBlockPedsForCar(CVehicle* param_1, int param_2, int param_3); // 0x465b80
 // every vehicle: distant ones removed; those with flag 0x10 of +0x42a within 54.5 m (2D) of the player get
 // 0x465b80 (6 or 7 by 0x70c4c0) and lose the flag
 void RemoveDistantCars();
@@ -238,14 +238,14 @@ void RemoveDistantCars();
 bool DontCreateCivilians(); // 0x446840
 bool IsPlayerInSpecialArea();                     // 0x4449a0
 float RandomFloat(float lo, float hi);            // 0x41cc40
-void GenerateOneRandomCar_431fb0();               // 0x431fb0
+void GenerateOneRandomCar();               // 0x431fb0
 void TrainGeneration();                           // 0x707c20
 void PlaneGeneration();                           // 0x702200
 void Func_431910();                           // 0x431910
 void RemoveDistantCar(CVehicle* v);                   // 0x426990
 CVector* FindPlayerCoors_560f20(int player); // 0x560f20
 extern unsigned char gPlayerIndex;          // 0xc100bc
-bool Func_465b80(CVehicle* param_1, int param_2, int param_3); // 0x465b80
+bool GenerateRoadBlockPedsForCar(CVehicle* param_1, int param_2, int param_3); // 0x465b80
 // every vehicle: distant ones removed; those with flag 0x10 of +0x42a within 54.5 m (2D) of the player get
 // 0x465b80 (6 or 7 by 0x70c4c0) and lose the flag
 void RemoveDistantCars();
@@ -257,53 +257,53 @@ extern unsigned gTimeMs; // 0xc0fd74
 bool DontCreateCivilians(); // 0x446840
 bool IsPlayerInSpecialArea();                     // 0x4449a0
 float RandomFloat(float lo, float hi);            // 0x41cc40
-void GenerateOneRandomCar_431fb0();               // 0x431fb0
+void GenerateOneRandomCar();               // 0x431fb0
 void TrainGeneration();                           // 0x707c20
 void PlaneGeneration();                           // 0x702200
 void Func_431910();                           // 0x431910
 void RemoveDistantCar(CVehicle* v);                   // 0x426990
 CVector* FindPlayerCoors_560f20(int player); // 0x560f20
 extern unsigned char gPlayerIndex;          // 0xc100bc
-bool Func_465b80(CVehicle* param_1, int param_2, int param_3); // 0x465b80
+bool GenerateRoadBlockPedsForCar(CVehicle* param_1, int param_2, int param_3); // 0x465b80
 // every vehicle: distant ones removed; those with flag 0x10 of +0x42a within 54.5 m (2D) of the player get
 // 0x465b80 (6 or 7 by 0x70c4c0) and lose the flag
 void RemoveDistantCars();
 
 bool IsPlayerInSpecialArea();                     // 0x4449a0
 float RandomFloat(float lo, float hi);            // 0x41cc40
-void GenerateOneRandomCar_431fb0();               // 0x431fb0
+void GenerateOneRandomCar();               // 0x431fb0
 void TrainGeneration();                           // 0x707c20
 void PlaneGeneration();                           // 0x702200
 void Func_431910();                           // 0x431910
 void RemoveDistantCar(CVehicle* v);                   // 0x426990
 CVector* FindPlayerCoors_560f20(int player); // 0x560f20
 extern unsigned char gPlayerIndex;          // 0xc100bc
-bool Func_465b80(CVehicle* param_1, int param_2, int param_3); // 0x465b80
+bool GenerateRoadBlockPedsForCar(CVehicle* param_1, int param_2, int param_3); // 0x465b80
 // every vehicle: distant ones removed; those with flag 0x10 of +0x42a within 54.5 m (2D) of the player get
 // 0x465b80 (6 or 7 by 0x70c4c0) and lose the flag
 void RemoveDistantCars();
 
 float RandomFloat(float lo, float hi);            // 0x41cc40
-void GenerateOneRandomCar_431fb0();               // 0x431fb0
+void GenerateOneRandomCar();               // 0x431fb0
 void TrainGeneration();                           // 0x707c20
 void PlaneGeneration();                           // 0x702200
 void Func_431910();                           // 0x431910
 void RemoveDistantCar(CVehicle* v);                   // 0x426990
 CVector* FindPlayerCoors_560f20(int player); // 0x560f20
 extern unsigned char gPlayerIndex;          // 0xc100bc
-bool Func_465b80(CVehicle* param_1, int param_2, int param_3); // 0x465b80
+bool GenerateRoadBlockPedsForCar(CVehicle* param_1, int param_2, int param_3); // 0x465b80
 // every vehicle: distant ones removed; those with flag 0x10 of +0x42a within 54.5 m (2D) of the player get
 // 0x465b80 (6 or 7 by 0x70c4c0) and lose the flag
 void RemoveDistantCars();
 
-void GenerateOneRandomCar_431fb0();               // 0x431fb0
+void GenerateOneRandomCar();               // 0x431fb0
 void TrainGeneration();                           // 0x707c20
 void PlaneGeneration();                           // 0x702200
 void Func_431910();                           // 0x431910
 void RemoveDistantCar(CVehicle* v);                   // 0x426990
 CVector* FindPlayerCoors_560f20(int player); // 0x560f20
 extern unsigned char gPlayerIndex;          // 0xc100bc
-bool Func_465b80(CVehicle* param_1, int param_2, int param_3); // 0x465b80
+bool GenerateRoadBlockPedsForCar(CVehicle* param_1, int param_2, int param_3); // 0x465b80
 // every vehicle: distant ones removed; those with flag 0x10 of +0x42a within 54.5 m (2D) of the player get
 // 0x465b80 (6 or 7 by 0x70c4c0) and lose the flag
 void RemoveDistantCars();
@@ -314,7 +314,7 @@ void Func_431910();                           // 0x431910
 void RemoveDistantCar(CVehicle* v);                   // 0x426990
 CVector* FindPlayerCoors_560f20(int player); // 0x560f20
 extern unsigned char gPlayerIndex;          // 0xc100bc
-bool Func_465b80(CVehicle* param_1, int param_2, int param_3); // 0x465b80
+bool GenerateRoadBlockPedsForCar(CVehicle* param_1, int param_2, int param_3); // 0x465b80
 // every vehicle: distant ones removed; those with flag 0x10 of +0x42a within 54.5 m (2D) of the player get
 // 0x465b80 (6 or 7 by 0x70c4c0) and lose the flag
 void RemoveDistantCars();
@@ -324,7 +324,7 @@ void Func_431910();                           // 0x431910
 void RemoveDistantCar(CVehicle* v);                   // 0x426990
 CVector* FindPlayerCoors_560f20(int player); // 0x560f20
 extern unsigned char gPlayerIndex;          // 0xc100bc
-bool Func_465b80(CVehicle* param_1, int param_2, int param_3); // 0x465b80
+bool GenerateRoadBlockPedsForCar(CVehicle* param_1, int param_2, int param_3); // 0x465b80
 // every vehicle: distant ones removed; those with flag 0x10 of +0x42a within 54.5 m (2D) of the player get
 // 0x465b80 (6 or 7 by 0x70c4c0) and lose the flag
 void RemoveDistantCars();
@@ -333,7 +333,7 @@ void Func_431910();                           // 0x431910
 void RemoveDistantCar(CVehicle* v);                   // 0x426990
 CVector* FindPlayerCoors_560f20(int player); // 0x560f20
 extern unsigned char gPlayerIndex;          // 0xc100bc
-bool Func_465b80(CVehicle* param_1, int param_2, int param_3); // 0x465b80
+bool GenerateRoadBlockPedsForCar(CVehicle* param_1, int param_2, int param_3); // 0x465b80
 // every vehicle: distant ones removed; those with flag 0x10 of +0x42a within 54.5 m (2D) of the player get
 // 0x465b80 (6 or 7 by 0x70c4c0) and lose the flag
 void RemoveDistantCars();
@@ -366,7 +366,7 @@ void ScanForPedDanger(CVehicle* veh);
 
 void Func_42f300(CPtrNode** list, CEntity* v, float x1, float y1, float x2, float y2, float* speed, float cruise);
 
-unsigned short Draft_429af0(CBmx* veh, unsigned short link1, unsigned short link2, unsigned short link3,
+unsigned short DealWithBend_Racing(CBmx* veh, unsigned short link1, unsigned short link2, unsigned short link3,
                             unsigned short link4, char dir1, char dir2, char dir3, char dir4,
                             float speed, float* outAngle, float* outSpeedFactor, float* outTurnAngle,
                             float* outDist, float* outCorner); // 0x429af0
@@ -462,11 +462,11 @@ bool Func_434cd0(CVehicle* v_) {
             CVector t3;
             p.y = FindPlayerCoors_560ce0(&t3, -1)->y;
             p.x = a->x;
-            return Func_4288a0_434(v, p.x, p.y, p.z, e);
+            return PickNextNodeToChaseCar(v, p.x, p.y, p.z, e);
         }
         case 8:
         case 12:
-            return Func_429140_434(v);
+            return PickNextNodeToFollowPath(v);
         case 0xf:
         case 0x11:
         case 0x34:
@@ -478,10 +478,10 @@ bool Func_434cd0(CVehicle* v_) {
         case 0x44: {
             CEntity* e = v->m_autoPilot.m_TargetEntity;
             CVector p = *Pos_42f((CPlaceable*)e);
-            return Func_4288a0_434(v, p.x, p.y, p.z, e);
+            return PickNextNodeToChaseCar(v, p.x, p.y, p.z, e);
         }
     }
-    Func_42fcf0(v);
+    PickNextNodeRandomly(v);
     return false;
 }
 
@@ -926,11 +926,11 @@ void GenerateRandomCars() {
     g_9e0bfc = g_9e0bfc - (float)(gTimeStep / 50.0);
     if (gCarCounts[0] < 0x2d) {
         if (!gCountDownToCarsAtStart) {
-            GenerateOneRandomCar_431fb0();
-            GenerateOneRandomCar_431fb0();
+            GenerateOneRandomCar();
+            GenerateOneRandomCar();
         } else if (!--gCountDownToCarsAtStart) {
             for (int i = 100; i; i--)
-                GenerateOneRandomCar_431fb0();
+                GenerateOneRandomCar();
             gGeneratorsForced = 0x14;
         }
     }
@@ -987,7 +987,7 @@ void SetCarCoordinates(CVehicle* veh, float x, float y, float z, int b, char add
 bool CheckRouteNodesLoaded(CVehicle* vehicle); // 0x4239c0
 void Func_436c40(CVehicle* v);               // 0x436c40
 bool Func_434cd0(CVehicle* v);               // 0x434cd0
-void Func_430be0(CVehicle* v, CVector* pos); // 0x430be0
+void DragCarToPoint(CVehicle* v, CVector* pos); // 0x430be0
 
 
 float GetATanOfXY(float x, float y);
@@ -1124,7 +1124,8 @@ __forceinline static CVector RouteLanePosition_436(CCarPathLink* link, const CVe
 }
 
 // 0x436da0
-void SteerAlongPath_436da0(CVehicle* vehicle, float* steer, float* gas, float* brake, char* handbrake) {
+// name: Android CCarCtrl::SteerAICarWithPhysicsFollowPath (node check first, lane offsets)
+void SteerAICarWithPhysicsFollowPath(CVehicle* vehicle, float* steer, float* gas, float* brake, char* handbrake) {
     CVehicle* v = vehicle;
     if (CheckRouteNodesLoaded(v))
         return;
@@ -1320,7 +1321,8 @@ void SteerAlongPath_436da0(CVehicle* vehicle, float* steer, float* gas, float* b
 }
 
 // 0x437e00
-void Draft_437e00(CBmx* veh_, float* steer, float* gas, float* brake, char* handbrake) {
+// name: Android CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing (no lane offsets, DealWithBend_Racing; mission 0x21)
+void SteerAICarWithPhysicsFollowPath_Racing(CBmx* veh_, float* steer, float* gas, float* brake, char* handbrake) {
     CBmx* veh = veh_;
     char clamped = 0;
     if (CheckRouteNodesLoaded((CVehicle*)veh))
@@ -1437,7 +1439,7 @@ void Draft_437e00(CBmx* veh_, float* steer, float* gas, float* brake, char* hand
     float corner[3] = {0.0f, 0.0f, 0.0f};
     short turnLink = -1;
     for (int i = 0; i < 4; ++i) {
-        if (Draft_429af0(veh, links[i], links[i + 1], links[i + 2], links[i + 3],
+        if (DealWithBend_Racing(veh, links[i], links[i + 1], links[i + 2], links[i + 3],
                          dirs[i], dirs[i + 1], dirs[i + 2], dirs[i + 3],
                          fwdSpd, &desiredAngle, &speedFactor, &turnAngle, &turnDist, corner)) {
             turnLink = (short)links[i];
@@ -1617,7 +1619,7 @@ void MoveSimpleBike(CVehicle* v_) {
     CVector pos, speed;
     PathPositionAndSpeed(&pa, &pb, &da, &db, t, v->m_autoPilot.field_10, &pos, &speed);
     pos.z = 15.0f;
-    Func_430be0(v, &pos);
+    DragCarToPoint(v, &pos);
     float s = (float)0.01666666753590107;
     speed.x *= s;
     speed.y *= s;

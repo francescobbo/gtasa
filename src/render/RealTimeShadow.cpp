@@ -120,8 +120,8 @@ extern char gSnapShotActive;
 extern char gStatNameBuf[356];
 bool WheelEffectsInterior();
 bool PlayerNoRain();
-void Radiosity_741220(unsigned limit, int filterPasses, int renderPasses, int alpha);
-void HeatHaze_740920(float intensity, bool mask);
+void Radiosity(unsigned limit, int filterPasses, int renderPasses, int alpha);
+void HeatHazeFX(float intensity, bool mask);
 void SpeedFx_742390(float speed);
 void Wobble_742c40(unsigned col, float amp, float step, int unused, float speed, float freq);
 void SuspendCounter();
@@ -192,8 +192,8 @@ float IntPow(float x, int n);
 void Func_7404e0(CPed* ped);
 void Func_7405d0();
 void Func_740610();
-void HeatHaze_740920(float intensity, bool mask);
-void Radiosity_741220(unsigned limit, int filterPasses, int renderPasses, int alpha);
+void HeatHazeFX(float intensity, bool mask);
+void Radiosity(unsigned limit, int filterPasses, int renderPasses, int alpha);
 void SpeedFx_742390(float speed);
 void Func_742710();
 void Func_742740();
@@ -218,7 +218,7 @@ void SetRenderStates();
 void RestoreRenderStates();
 void ShutdownShadows();
 void GeneratePolysForStaticShadow_74af30(short i);
-void RenderFogEffect_73f370();
+void RenderFogEffect();
 void StoreShadowForPole_74c090(CEntity* e, float x, float y, float z, float height, float width, int id);
 void UpdateStaticShadows();
 void SetRenderStatesForShadowType_746a20(unsigned char type);
@@ -1155,7 +1155,7 @@ void CRealTimeShadowManager::Update() {
 
 // static shadows (48 of 0x40 at 0xce4f30, gStaticShadows_ce4f30's records)
 extern unsigned short gScanCode;                     // 0xc100c0
-void CastShadowOnEntity_747e70(CEntity* e, float minX, float minY, float maxX, float maxY, CVector* pos, float fx, float fy,
+void CastShadowEntityXY(CEntity* e, float minX, float minY, float maxX, float maxY, CVector* pos, float fx, float fy,
                                float sx, float sy, int intensity, int r, int g, int b, float zDist, float scale,
                                CPolyBunch** polys, char* light, int type);
 void CastRtShadowOnEntity_749840(CEntity* e, CVector* pos, float fx, float fy, float sx, float sy, int r, int g, int b,

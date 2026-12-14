@@ -34,7 +34,7 @@ public:
     bool ApplySoftCollision(CEntity* other, CColPoint* colPoint, float* a);                                         // 0x5547c0 (name from behaviour)
     bool ApplyBuildingCollision(CEntity* other, CColPoint* colPoint, float* a, CVector* moveOut, CVector* turnOut); // 0x555cd0 (name from behaviour)
     bool ApplyFriction(float f, CColPoint* colPoint);                                                               // 0x5563b0 (name from behaviour)
-    bool Func_55b230(CEntity* other, void* colPoint, float* a, float* b);                                      // 0x55b230
+    bool ApplySoftCollisionBetween(CEntity* other, void* colPoint, float* a, float* b);                                      // 0x55b230
     void ApplyMoveForce(CVector f);                                                                            // 0x5539e0 (a move impulse) (name from behaviour)
     void ApplyMoveForceXYZ(float x, float y, float z);                                                         // 0x4b32e0 ApplyMoveForce with a built vector
     void ApplyFrictionMoveForce(CVector f);                                                                    // 0x554020 (the same into the push move speed +0x5c) (name from behaviour)

@@ -814,8 +814,9 @@ float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a5
 // places the marker `id` of `type` at pos this frame (the same one again, a free one, or for types
 // 0, 3, 5, 6 the farthest one beyond this distance); types 5 / 6 bob (pos is changed), types 0 / 5 shrink
 // under a roof; 0 for an unknown type or no marker
+// name: Android C3dMarkers::PlaceMarker (same parameters)
 // 0x751860
-C3dMarker* PlaceMarker_751860(intptr_t id, unsigned short type, CVector* pos, float size, unsigned char r,
+C3dMarker* PlaceMarker(intptr_t id, unsigned short type, CVector* pos, float size, unsigned char r,
                                   unsigned char g, unsigned char b, unsigned char a, unsigned short pulse,
                                   float pulseFrac, short rotRate, float nx, float ny, float nz, bool zCheck) {
     CVector player = *FindPlayerCoors_560f20(0);
@@ -976,7 +977,7 @@ void Func_762ae0();                           // 0x762ae0 (lights back)
 // 0x752240
 void PlaceMarkerSet(intptr_t id, unsigned short type, CVector* pos, float size, unsigned char r, unsigned char g,
                     unsigned char b, unsigned char a, unsigned short pulse, float pulseFrac, short rotateRate) {
-    PlaceMarker_751860(id, type, pos, size, r, g, b, (unsigned char)(int)(a / 3.0f), pulse, pulseFrac, 1, 0.0f,
+    PlaceMarker(id, type, pos, size, r, g, b, (unsigned char)(int)(a / 3.0f), pulse, pulseFrac, 1, 0.0f,
                        0.0f, 0.0f, false);
 }
 #pragma fenv_access(off)
@@ -1023,7 +1024,7 @@ void CCheckpoint::Render() {
             } else {
                 arrow = true;
             }
-            PlaceMarker_751860(m->m_ID, 2, &m->m_Pos, m->m_Size * 1.5, (unsigned char)(int)r, (unsigned char)g, (unsigned char)b,
+            PlaceMarker(m->m_ID, 2, &m->m_Pos, m->m_Size * 1.5, (unsigned char)(int)r, (unsigned char)g, (unsigned char)b,
                                0x80, m->m_PulsePeriod, m->m_PulseFraction, 1, 0.0f, 0.0f, 0.0f, zCheck);
             if (arrow && m->m_Type == 0)
                 Func_74d500(m->m_Pos.x, m->m_Pos.y, m->m_Pos.z, m->m_Size / 1.6f, 0xff, 0x40, 0x40, 0xff, -m->m_Fwd.x, -m->m_Fwd.y,
@@ -1036,7 +1037,7 @@ void CCheckpoint::Render() {
             float dx = pp->x - m->m_Pos.x, dy = pp->y - m->m_Pos.y, dz = pp->z - m->m_Pos.z;
             float d = sqrt(dz * dz + dx * dx + dy * dy);
             if (m->m_Size + m->m_Size <= d)
-                PlaceMarker_751860(m->m_ID, 4, &m->m_Pos, m->m_Size, m->m_Colour.r, m->m_Colour.g, m->m_Colour.b, m->m_Colour.a, m->m_PulsePeriod, m->m_PulseFraction, m->m_RotateRate,
+                PlaceMarker(m->m_ID, 4, &m->m_Pos, m->m_Size, m->m_Colour.r, m->m_Colour.g, m->m_Colour.b, m->m_Colour.a, m->m_PulsePeriod, m->m_PulseFraction, m->m_RotateRate,
                                    m->m_Fwd.x, m->m_Fwd.y, m->m_Fwd.z, false);
             break;
         }
@@ -1047,7 +1048,7 @@ void CCheckpoint::Render() {
                 p.x = m->m_Pos.x + m->m_MultiSize * (f * m->m_Fwd.x);
                 p.y = m->m_Pos.y + m->m_MultiSize * (m->m_Fwd.y * f);
                 p.z = m->m_Pos.z + m->m_MultiSize * (f * m->m_Fwd.z);
-                PlaceMarker_751860(m->m_ID, 4, &p, m->m_Size, m->m_Colour.r, m->m_Colour.g, m->m_Colour.b, (unsigned char)(m->m_Colour.a - k * 0x10), m->m_PulsePeriod,
+                PlaceMarker(m->m_ID, 4, &p, m->m_Size, m->m_Colour.r, m->m_Colour.g, m->m_Colour.b, (unsigned char)(m->m_Colour.a - k * 0x10), m->m_PulsePeriod,
                                    m->m_PulseFraction, m->m_RotateRate, m->m_Fwd.x, m->m_Fwd.y, m->m_Fwd.z, false);
             }
             // fall through
@@ -1055,7 +1056,7 @@ void CCheckpoint::Render() {
         case 5:
         case 7:
         case 8:
-            PlaceMarker_751860(m->m_ID, 4, &m->m_Pos, m->m_Size, m->m_Colour.r, m->m_Colour.g, m->m_Colour.b, m->m_Colour.a, m->m_PulsePeriod, m->m_PulseFraction, m->m_RotateRate,
+            PlaceMarker(m->m_ID, 4, &m->m_Pos, m->m_Size, m->m_Colour.r, m->m_Colour.g, m->m_Colour.b, m->m_Colour.a, m->m_PulsePeriod, m->m_PulseFraction, m->m_RotateRate,
                                m->m_Fwd.x, m->m_Fwd.y, m->m_Fwd.z, false);
             break;
     }

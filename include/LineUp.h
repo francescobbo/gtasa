@@ -9,7 +9,7 @@ class CAnimBlendAssociation;
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CLineUp {
 public:
-    void Func_677940(CPed* ped, CVehicle* veh, void* assoc); // 0x677940  (from TaskSimpleCarAlign.cpp)
+    void ProcessPed(CPed* ped, CVehicle* veh, void* assoc); // 0x677940  (from TaskSimpleCarAlign.cpp)
     // Same object as CDriveTarget (DriveTarget.h: ctor 0x676300, same 0x1c layout, ctor arguments mode / door);
     // merging the two names is a tree-wide rename of the task headers (left).
     CVector Func_676350(CVehicle* veh, float scale, CAnimBlendAssociation* assoc); // 0x676350

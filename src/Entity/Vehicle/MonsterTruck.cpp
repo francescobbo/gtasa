@@ -745,7 +745,7 @@ int CMonsterTruck::ProcessEntityCollision(CEntity* other, CColPoint* colPoints) 
         this->m_vehicleFlagBytes[3] |= 1;
     }
     CColModel* colA = GetColModel();
-    // The wheel positions at entry. ProcessColModels_417140 writes the line distances into the same array.
+    // The wheel positions at entry. ProcessColModels writes the line distances into the same array.
     float dist[4];
     for (int i = 0; i < 4; i++) {
         dist[i] = this->m_wheelPosition[i];
@@ -760,7 +760,7 @@ int CMonsterTruck::ProcessEntityCollision(CEntity* other, CColPoint* colPoints) 
     }
     CMatrix* mA = (CMatrix*)this->m_matrix;
     CColModel* colB = other->GetColModel();
-    int numPoints = ProcessColModels_417140(mA, colA, (CMatrix*)other->m_matrix, colB, colPoints,
+    int numPoints = ProcessColModels(mA, colA, (CMatrix*)other->m_matrix, colB, colPoints,
                                             m_wheelColPoint, dist, false);
     if (colA->m_pColData->m_nNoOfLines == 0) {
         colA->m_pColData->m_nNoOfLines = 4;

@@ -65,7 +65,7 @@ public:
     void UpdatePassengerList();                                                                             // 0x70cb80
     int HasActiveAlarm();                                                                           // 0x5005e0
     float ProcessWheelRotation(int type, CVector* a, CVector* b, float c);                                   // 0x70b200 (from Automobile.cpp) (gta-reversed, by behaviour)
-    int Func_718b30(int a0, int dmgState, float a2, float speed, void* colPoint, CVector* pos, float side, int wheel, int a8, char* a9, int state); // 0x718b30 a wheel's skid marks / smoke (from Automobile.cpp)
+    int AddSingleWheelParticles(int a0, int dmgState, float a2, float speed, void* colPoint, CVector* pos, float side, int wheel, int a8, char* a9, int state); // 0x718b30 a wheel's skid marks / smoke (from Automobile.cpp)
     void Func_7181a0();                                                                             // 0x7181a0 (from Automobile.cpp)
     void Func_718490();                                                                             // 0x718490 (from Automobile.cpp)
     void AddDamagedVehicleParticles();                                                                             // 0x70cc20 (from Automobile.cpp)
@@ -82,7 +82,7 @@ public:
     void SetF2ndSteerAngle(float a0);                                                                   // 0x6cdeb0 sets m_f2ndSteerAngle (out-of-line inline setter, no caller)
     bool Func_450e40();                                                                             // 0x450e40
     int Func_70b040();                                                                              // 0x70b040
-    void Func_712740(int a0, float a1, float a2, float a3, float a4);                               // 0x712740
+    void FlyingControl(int a0, float a1, float a2, float a3, float a4);                               // 0x712740
     void UpdateComponentTilt(RwFrame* frame, float heightA, float heightB, CVector anchor, bool flip); // 0x715cf0
     virtual ~CVehicle();
     virtual void SetModelIndex(int id);                                             // 0x710b50

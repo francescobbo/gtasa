@@ -151,7 +151,7 @@ void RestoreStateAfterPlayback();
 void Func_4637d0();
 void Func_463850();
 void Func_463a40();
-unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* param_3);
+unsigned int PlayBackThisFrame(tReplayCursor* param_1, float param_2, unsigned int* param_3);
 extern char gReplayMode;
 // names of the gReplay* globals: behaviour (Android has no replay code)
 int gReplayRecordOffset; // 0x9f7534 write offset of the record into gReplayRecordBuffer
@@ -1967,8 +1967,9 @@ void Func_463a40() {
     gReplaySavedPedTypeCount1 = (gPedTypeCounts + 1)[0];
 }
 
+// name from behaviour (no Android counterpart): plays back the records of one replay frame, 1 when the replay ends
 // 0x463c50
-unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* param_3) {
+unsigned int PlayBackThisFrame(tReplayCursor* param_1, float param_2, unsigned int* param_3) {
     Func_74e1a0();
     for (;;) {
         tReplayTrainBlock* rec = param_1->Cur<tReplayTrainBlock>();
@@ -2371,7 +2372,7 @@ bool Func_464bd0(unsigned int param_1) {
     unsigned int t = 0;
     if (param_1 != 0) {
         do {
-            if ((char)Func_463c50(&gReplayCursor, 1.0f, &t) != 0)
+            if ((char)PlayBackThisFrame(&gReplayCursor, 1.0f, &t) != 0)
                 return 0;
         } while (t < param_1);
     }
@@ -2414,7 +2415,7 @@ void Func_464c20() {
 
 // 0x464d40
 void Func_464d40() {
-    if ((char)Func_463c50(&gReplayCursor, 1.0f, 0) != 0) {
+    if ((char)PlayBackThisFrame(&gReplayCursor, 1.0f, 0) != 0) {
         AudioEngine.SetEffectsMasterVolume(gMenu.m_nSfxVolume);
         AudioEngine.SetMusicMasterVolume(gMenu.m_nRadioVolume);
         return;

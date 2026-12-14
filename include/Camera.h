@@ -78,8 +78,8 @@ public:
     void ProcessMusicFade();                                                       // 0x517e30: sound fade step
     __declspec(noinline) void RestoreWithJumpCut(char a, char b, char c);     // 0x518690  (from GangWars.cpp)
     double Find3rdPersonQuickAimPitch();                                                     // 0x517410 (gta-reversed, by behaviour)
-    bool Func_52adc0(int a, int b);                           // 0x52adc0
-    void Func_520e50(float* a, float* b, float* c, float d);                  // 0x520e50
+    bool IsItTimeForNewcam(int a, int b);                           // 0x52adc0
+    void AvoidTheGeometry(float* a, float* b, float* c, float d);                  // 0x520e50
     void Init();                                                       // 0x5d99d0
     void TakeControlWithSpline(short a);                                                // 0x519280 (gta-reversed, by behaviour)
     void VectorMoveLinear(CVector* end, CVector* start, float dur, bool smooth);   // 0x519960
@@ -167,7 +167,7 @@ public:
     void Func_479e00(char a0); // 0x479e00 field_cee = a0
     void Func_479e10(char a0); // 0x479e10 field_ced = a0
     bool Func_521880(float range, CVector at, float* start, float* end);         // 0x521880 (ecx = 0xbfc448 at every caller; the aim line)
-    bool Func_52bac0(unsigned int action);                                                                 // 0x52bac0 (ecx = the camera at 0x53474b..; reads +0x958 and the player ped)
+    bool TryToStartNewCamMode(unsigned int action);                                                                 // 0x52bac0 (ecx = the camera at 0x53474b..; reads +0x958 and the player ped)
     unsigned char m_bAboveGroundTrainNodesLoaded; // +0x18 (CCamera::Init clears from here on: memset(+0x18, 0, 0xd60)); name: Android CCamera::m_bAboveGroundTrainNodesLoaded
     unsigned char m_bBelowGroundTrainNodesLoaded; // +0x19; name: Android CCamera::m_bBelowGroundTrainNodesLoaded
     unsigned char m_bCamDirectlyBehind; // +0x1a (the camera's flags, set by the look-back / aim modes)

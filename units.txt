@@ -201,7 +201,7 @@
 00548680 00548a80   16  wip   src/streaming/FileIO.cpp  file and work-dir helpers (fopen wrappers, SetDir, gCurrentDir); Boundary: unproven: objmap medium
 005483f0 00548680    2  wip   src/streaming/LevelLoad.cpp  col buffer loader and object instance loader; Boundary: unproven: objmap high at 0x5483f0; interleaved in the file split
 00548a80 0054a290   37  wip   src/Fx/Fire.cpp  CFire / CFireMgr (ceil stubs and GetDummyPos included); Boundary: unproven: objmap medium/low
-0054a290 0054b850    3  wip   src/Fx/FireUpdate.cpp  CFire::ProcessFire, CFireMgr::Func_54ac90; Boundary: unproven: objmap high at 0x54a290
+0054a290 0054b850    3  wip   src/Fx/FireUpdate.cpp  CFire::ProcessFire, CFireMgr::Update; Boundary: unproven: objmap high at 0x54a290
 0054b850 0054c190    8  wip   src/platform/GameStep.cpp  game shutdown / new game (0x54b9e0), one game step (0x54bc50 matched, audio zone position by value) and helpers; Boundary: unproven: objmap low
 0054bfe0 0054c010      1  wip   Collision/ColTriangleMove.cpp  ColQuery triangle pointer move (0x54bfe0); called from 0x54c010 in ColQuery.cpp; split out by the inlining trial (unproven boundary)
 0054c190 0054c800   17  wip   src/Core/PtrVec.cpp  CPtrIter / CPtrVec helpers and Draft_ functions in this run (interleaved with Maths and GameFlags); Boundary: unproven

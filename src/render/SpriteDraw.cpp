@@ -343,8 +343,9 @@ static inline unsigned GradColour_754(float t, unsigned char r1, unsigned char g
            (unsigned)(unsigned char)(int)(t * g1 + u * g2) << 8 | (unsigned char)(int)(t * b1 + u * b2);
 }
 // a rotated screen sprite with a colour gradient (c1 towards (dx, dy), c2 away)
+// name: Android CSprite::RenderOneXLUSprite_Rotate_2Colours (same 16 parameters)
 // 0x7548d0
-void DrawSpriteGradient_7548d0(float x, float y, float z, float w, float h, unsigned char r1, unsigned char g1,
+void RenderOneXLUSprite_Rotate_2Colours(float x, float y, float z, float w, float h, unsigned char r1, unsigned char g1,
                                unsigned char b1, unsigned char r2, unsigned char g2, unsigned char b2, float dx,
                                float dy, float recipz, float angle, unsigned char a) {
     float s = sinf(angle);
@@ -593,10 +594,11 @@ void Sprite_755b00(float x, float y, float z, float w, float h, unsigned char r,
     AddSpriteToBatch_755(px, py, u, t, z, recipz, SpriteColour_755(r, g, b, intensity, a));
 }
 
-// the batched form of DrawSpriteGradient_7548d0: the same corners and colour gradient, buffered for Flush
+// the batched form of RenderOneXLUSprite_Rotate_2Colours: the same corners and colour gradient, buffered for Flush
 // (the per-vertex depth comes from the clip planes as in RenderOneXLUSprite_Rotate_Aspect)
+// name: Android CSprite::RenderBufferedOneXLUSprite_Rotate_2Colours
 // 0x755e20
-void Func_755e20(float x, float y, float z, float w, float h, unsigned char r1, unsigned char g1, unsigned char b1,
+void RenderBufferedOneXLUSprite_Rotate_2Colours(float x, float y, float z, float w, float h, unsigned char r1, unsigned char g1, unsigned char b1,
                  unsigned char r2, unsigned char g2, unsigned char b2, float dx, float dy, float recipz,
                  float angle, unsigned char a) {
     gBatchFlag_d0baac = 0;

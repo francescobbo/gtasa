@@ -74,8 +74,9 @@ static void DeleteAssociation_627(CAnimBlendAssociation* association) {
 }
 
 // Player movement animation branches needed by the intro and ordinary on-foot movement.
+// name: Android CPlayerPed::SetRealMoveAnim(), called last by SetPlayerMoveBlendRatio
 // 0x627780
-void CPlayerPed::Func_627780() {
+void CPlayerPed::SetRealMoveAnim() {
     RwObject*& clump = this->m_rwObject;
     CAnimBlendAssociation* walk = GetAssociation(clump, 0);
     CAnimBlendAssociation* run = GetAssociation(clump, 1);
@@ -638,7 +639,7 @@ void CPlayerPed::SetPlayerMoveBlendRatio(CVector* target) {
             default: ped->m_playerData->m_fMoveBlendRatio = 0.0f; break;
         }
     }
-    Func_627780();
+    SetRealMoveAnim();
 }
 
 float __fastcall Func_7772e0(CWeaponInfo* info);                                   // 0x7772e0 the weapon's reach
@@ -741,7 +742,7 @@ void CPlayerPed::SetInitialState(bool groupMember) {
     this->m_animGroup = 0x36;
     if (data)
         data->m_nPlayerFlags &= ~2u;
-    this->Func_627780();
+    this->SetRealMoveAnim();
     this->m_pedStats->m_nTemper = 0x32;
     if (this->m_attachedTo && !(this->m_flags & 1))
         this->m_flags |= 1;

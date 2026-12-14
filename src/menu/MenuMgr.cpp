@@ -622,7 +622,7 @@ float Func_5a0420(float* radar);                     // 0x5a0420
 void RadarToScreen(float* screen, float* radar);       // 0x5a0620
 void DrawRadarMapTile(int x, int y, CRect rect);     // 0x5a3950
 void DrawRadarTerritories_5a3a80(int map);           // 0x5a3a80
-void Func_5a59f0();                                  // 0x5a59f0
+void DrawBlips();                                  // 0x5a59f0
 bool Func_585a70(float x, float y);                  // 0x585a70
 void DrawRadarLegendEntry(int x, int y, int sprite); // 0x59f980
 void Func_59f6f0(int sprite);                        // 0x59f6f0
@@ -779,7 +779,7 @@ extern int gScreenH;                    // 0xca3db4
 unsigned Func_41cbe0();        // 0x41cbe0: frame time (ms)
 void Func_736c90(float a);              // 0x736c90
 void Func_5a3fb0();                 // 0x5a3fb0: radar map
-void Func_5a59f0();                 // 0x5a59f0: radar blips
+void DrawBlips();                 // 0x5a59f0: radar blips
 static CVector* EntPos_5966(CPlaceable* e) {
     return e->m_matrix ? &e->m_matrix->pos : e->m_placement.GetPos();
 }
@@ -909,17 +909,17 @@ void Func_595580(CPed* ped, int x, int y, float alpha); // 0x595580
 extern char g_c36302;         // 0xc36302
 extern char g_c36339_59c;
 extern char gNumMenusInUse;
-void Func_59a7f0();           // 0x59a7f0
-void Func_59b2f0();           // 0x59b2f0
-void Func_59a0f0();           // 0x59a0f0
+void DrawCrossHairs();           // 0x59a7f0
+void DrawPlayerInfo();           // 0x59b2f0
+void DrawWanted();           // 0x59a0f0
 void Func_597240();           // 0x597240
 void Func_597560();           // 0x597560
-void Func_595890();           // 0x595890
-void Func_5966f0();           // 0x5966f0
+void DrawVitalStats();           // 0x595890
+void DrawRadar();           // 0x5966f0
 void Func_596520();           // 0x596520
 void DrawBlipMarkers();       // 0x5a2f10
 void Func_59f6f0(int a);      // 0x59f6f0
-void Func_597b40();           // 0x597b40
+void DrawHelpText();           // 0x597b40
 void Func_598c10();           // 0x598c10
 bool SkipCanBeActivated();           // 0x444250
 extern "C" void __movsb(unsigned char*, const unsigned char*, size_t);
@@ -962,7 +962,7 @@ extern float gFadeStartTime;
 extern float gLoadingStartTime;
 extern bool gField_c36431_59c;
 void Func_59d820(unsigned char menu);              // 0x59d820
-void Func_59de10(unsigned char menu, char active); // 0x59de10
+void DisplayStandardMenu(unsigned char menu, char active); // 0x59de10
 void Func_59e7c0(unsigned char menu, char active); // 0x59e7c0
 static inline void FixSelection_59e(unsigned char menu) {
     CMenuPanel* m;
@@ -1646,8 +1646,9 @@ void CMenuMgr::UnloadTextures() {
 }
 
 
+// name: Android CMenuManager::PrintMap
 // 0x588dc0
-void CMenuMgr::Func_588dc0() {
+void CMenuMgr::PrintMap() {
     CPad::GetPad(this->m_nPlayerNumber);
     if (gNewKeyState.standardKeys[90] || (CPad::GetPad(this->m_nPlayerNumber), gNewKeyState.standardKeys[122])) {
         this->field_78 = 0;
@@ -1749,7 +1750,7 @@ void CMenuMgr::Func_588dc0() {
             }
         }
         if (!gHideAllFrontEndMapBlips && !gPlayerIsOffTheMap)
-            Func_5a59f0();
+            DrawBlips();
     }
 
     if (fullMap) {
@@ -2017,7 +2018,7 @@ start:
 
 // 0x58ac40
 void CMenuMgr::Func_58ac40(char lr, char* back, char enter) {
-    if (Func_590b70(lr, enter))
+    if (ProcessPCMenuOptions(lr, enter))
         return;
     int page = this->m_nCurrentScreen;
     int sel = this->m_nCurrentScreenItem;
@@ -2165,8 +2166,9 @@ void CMenuMgr::Func_58ac40(char lr, char* back, char enter) {
 
 // extra input for page 0 (pause stats: accept), 2 (briefs: scroll) and 5 (map)
 
+// name: Android CMenuManager::AdditionalOptionInput(bool* up, bool* down), brief-page scroll
 // 0x58b040
-void CMenuMgr::Func_58b040(char* up, char* down) {
+void CMenuMgr::AdditionalOptionInput(char* up, char* down) {
     char page = this->m_nCurrentScreen;
     if (page == 0) {
         CPad::GetPad(this->m_nPlayerNumber);
@@ -2280,8 +2282,9 @@ msg:
 // purple, dark grey, dark red, dark green, cream, nightvision green, blue, yellow; 0xAABBGGRR)
 // shortcut: the atexit registration of the trivial dtor 0x89d850 is left out, upgrade if exit cleanup is written
 
+// name: Android CMenuManager::DrawStandardMenus(bool)
 // 0x58d120
-void CMenuMgr::Func_58d120(bool drawTitle) {
+void CMenuMgr::DrawStandardMenus(bool drawTitle) {
     float textY = 0.0f;
     char sliderInput = 1;
     FontSetBackground(0, 0);
@@ -2293,7 +2296,7 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
     bool title = true;
     switch (this->m_nCurrentScreen) {
         case 0:
-            Func_5885a0();
+            PrintStats();
             break;
         case 2:
             Func_589ee0();
@@ -2819,17 +2822,17 @@ void CMenuMgr::DrawBackgroundAndPage() {
         sprites[gPageBackgroundSprite].DrawTexturedRect(bg, CRGBA(0xff, 0xff, 0xff, 0xff));
     if (this->m_nCurrentScreen == 5) {
         float z = this->m_fMapZoom, x = this->m_vMapOriginX, y = this->m_vMapOriginY;
-        Func_588dc0();
+        PrintMap();
         this->m_fMapZoom = z;
         this->m_vMapOriginX = x;
         this->m_vMapOriginY = y;
     }
     if (this->m_nCurrentScreen == 0x26)
-        Func_5933b0();
+        DrawControllerSetupScreen();
     else if (this->m_nCurrentScreen == 0x2b)
         Func_5916e0();
     else
-        Func_58d120(true);
+        DrawStandardMenus(true);
     char err = this->field_1ae6;
     if (err) {
         if (!(g_c35488 & 1)) {
@@ -3395,8 +3398,9 @@ __forceinline void CMenuMgr::MapPageInput_58b040() {
 // joystick button pressed
 // settings actions of the selected entry (enter, or left/right with lr = +-1); false = not a setting
 
+// name: Android CMenuManager::ProcessPCMenuOptions(LeftRight, Enter)
 // 0x590b70
-bool CMenuMgr::Func_590b70(char lr, char enter) {
+bool CMenuMgr::ProcessPCMenuOptions(char lr, char enter) {
     switch (gMenuPages[this->m_nCurrentScreen].rows[this->m_nCurrentScreenItem].action) {
         case 6:
             this->field_1ae7 = 1;
@@ -3876,8 +3880,9 @@ bool CMenuMgr::RedefineControl() {
 
 // Draws the bindings, selection highlight and rebind prompt for the current control page.
 
+// name: Android CMenuManager::DrawControllerBound(69, bool): the same two calls
 // 0x592790
-void CMenuMgr::Func_592790(unsigned short top, bool measureOnly) {
+void CMenuMgr::DrawControllerBound(unsigned short top, bool measureOnly) {
     bool vehicle = this->m_RedefiningControls == 1;
     bool pad = this->m_ControlMethod != 0;
     int rows = vehicle ? 25 : pad ? 16
@@ -4014,15 +4019,16 @@ void CMenuMgr::Func_592ff0(char* enter, char* back) {
             this->field_1ae6 = 3;
         } else {
             this->m_RedefiningControls = !this->m_RedefiningControls;
-            Func_592790(69, true);
+            DrawControllerBound(69, true);
             if (!this->field_1ae5)
                 this->field_1ae6 = this->m_RedefiningControls ? 2 : 1;
         }
     }
 }
 
+// name: Android CMenuManager::DrawControllerSetupScreen
 // 0x5933b0
-void CMenuMgr::Func_5933b0() {
+void CMenuMgr::DrawControllerSetupScreen() {
     const bool vehicle = this->m_RedefiningControls == 1;
     const bool pad = this->m_ControlMethod != 0;
     const char* labels[] = {
@@ -4082,7 +4088,7 @@ void CMenuMgr::Func_5933b0() {
         PrintString(ScaleX(40.0f), y, gText.Get(labels[order[row]]));
     }
 
-    Func_592790(69, false);
+    DrawControllerBound(69, false);
     const char* back = gText.Get("FEDS_TB");
     if (!this->field_1b05) {
         FontSetScale(ScaleX(0.7f), ScaleY(1.0f));
@@ -4165,7 +4171,7 @@ void CMenuMgr::ProcessUserInput() {
             Func_592ff0(&enter, &goBack);
     } else {
         if (Func_587ad0() > 1) {
-            Func_58b040(&up, &down);
+            AdditionalOptionInput(&up, &down);
             if (Func_587540())
                 down = 1, this->m_DisplayTheMouse = 0;
             else if (Func_5874d0())
@@ -4710,8 +4716,9 @@ void CMenuMgr::Func_589ee0() {
 // the stats page (+0x54, at most 8): its lines scrolling (+4 speed, +0 direction) and wrapping, faded in
 // and out at the top and bottom, values as text or as a bar; the criminal rating at the top right
 
+// name: Android CMenuManager::PrintStats (stats page)
 // 0x5885a0
-void CMenuMgr::Func_5885a0() {
+void CMenuMgr::PrintStats() {
     float pf = (float)this->m_nCurrentScreenItem;
     if (pf >= 8.0f)
         pf = 8.0f;

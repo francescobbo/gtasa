@@ -2744,7 +2744,8 @@ int CVehicle::AddSurfaceParticles(void* point, int slow, int force, bool wet) {
 }
 
 // 0x718b30
-int CVehicle::Func_718b30(int surface, int damage, float contact, float speed, void* point,
+// name: Android CVehicle::AddSingleWheelParticles (11 arguments in the same order)
+int CVehicle::AddSingleWheelParticles(int surface, int damage, float contact, float speed, void* point,
                           CVector* position, float, int wheel, int state, char* flags, int effects) {
     CVehicle* playerVehicle = FindPlayerVehicle(-1, false);
     CVehicle* vehicle = this;
@@ -4484,7 +4485,7 @@ void CVehicle::Func_71aa30(int param_2, char param_3) {
         pos.y = delta.y + pos.y;
         pos.z = delta.z + pos.z;
         this->field_4a9 = ((bVar1 == 0) * '\x04' ^ bVar8) & 0xc ^ bVar8;
-        AddProjectile_76aeb0(param_1, 0x15, pos, 0.0f, &mtx->up, 0);
+        AddProjectile(param_1, 0x15, pos, 0.0f, &mtx->up, 0);
         if (((this->m_driver != 0) &&
              (bVar2 = this->m_driver->IsPlayer(), bVar2)) &&
             (iVar6 = this->m_driver->m_pedType, iVar6 == 0 || (iVar6 == 1))) {
@@ -4575,7 +4576,7 @@ CEntity* CVehicle::Func_71daa0(unsigned char* param_2, unsigned int* param_3) {
                 at.x = pfVar10->x + mtx->at.x * fVar2 + mtx->up.x * fVar1;
                 at.y = pfVar10->y + mtx->up.y * fVar1 + mtx->at.y * fVar2;
                 at.z = pfVar10->z + fVar1 * mtx->up.z + fVar2 * mtx->at.z;
-                AddProjectile_76aeb0(param_1, 0x3a, at, 0.0f, &mtx->up, 0);
+                AddProjectile(param_1, 0x3a, at, 0.0f, &mtx->up, 0);
                 this->m_nGunFiringTime = gTimeMs;
             }
             sVar4 = pvVar7->CarGunJustDown();
@@ -5791,7 +5792,8 @@ void CVehicle::KillPedsGettingInVehicle() {
 }
 
 // 0x712740
-void CVehicle::Func_712740(int param_2, float param_3, float param_4, float param_5, float param_6) {
+// name: Android CVehicle::FlyingControl(flightModel, yaw, pitch, roll, ...); callers pass modes 1/3/5/6 (plane, boat, heli)
+void CVehicle::FlyingControl(int param_2, float param_3, float param_4, float param_5, float param_6) {
     CVehicle* param_1 = (CVehicle*)((intptr_t)this);
     float fVar1;
     float fVar2;
@@ -6849,7 +6851,7 @@ bool CVehicle::BladeColSectorList(CPtrList* sectorList, CColModel* bladeCol, CMa
             ((CPlaceable*)entity)->AllocateMatrix();
             entity->m_placement.UpdateMatrix(entity->m_matrix);
         }
-        int numPoints = ProcessColModels_417140(mat, bladeCol, entity->m_matrix, entityCol, g_c2e008, 0, (float*)0, 0);
+        int numPoints = ProcessColModels(mat, bladeCol, entity->m_matrix, entityCol, g_c2e008, 0, (float*)0, 0);
         if (numPoints < 1)
             continue;
         if ((entity->m_typeStatus & 7) == 3) {
@@ -7716,7 +7718,8 @@ void CVehicle::DoBoatSplashes(float param_2) {
 }
 
 // 0x7179b0
-void __fastcall DraftFunc_70ad60_7179b0(CVehicle* param_1) {
+// name: Android CVehicle::DoSunGlare (car appearance only, sun + camera vector glare triangles); this = ecx
+void __fastcall DoSunGlare(CVehicle* param_1) {
     CColTriangle* pTri;
     short* psVar2;
     short* psVar3;
@@ -8387,7 +8390,7 @@ void CVehicle::Func_71a820(CEntity* param_2, int param_3, char param_4) {
         base.x = base.x + v[0];
         base.y = base.y + v[1];
         base.z = base.z + v[2];
-        AddProjectile_76aeb0(this, 0x14, base, gTimeStep, &U, param_2);
+        AddProjectile(this, 0x14, base, gTimeStep, &U, param_2);
         if (this->m_driver != 0 && this->m_driver->IsPlayer()) {
             int type = this->m_driver->m_pedType;
             if (type == 0 || type == 1) {

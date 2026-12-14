@@ -478,7 +478,7 @@ CTaskSimpleCarSlowDragPedOut::~CTaskSimpleCarSlowDragPedOut() {
 
 // 0x66d1b0
 bool CTaskSimpleCarSlowDragPedOut::SetPedPosition(void* p0) {
-    field_18->Func_677940((CPed*)p0, m_Vehicle, m_AnimAssoc);
+    field_18->ProcessPed((CPed*)p0, m_Vehicle, m_AnimAssoc);
     return true;
 }
 
@@ -839,7 +839,7 @@ bool CTaskSimpleCarSetPedInAsPassenger::ProcessPed(CPed* p) {
     Func_675e30(ped);
     Func_675e70(m_TargetVehicle, ped, 0);
     if (!m_WarpingInToCar)
-        m_Utility->Func_677940(ped, m_TargetVehicle, 0);
+        m_Utility->ProcessPed(ped, m_TargetVehicle, 0);
     (&ped->m_intelligence->m_TaskMgr)->SetTask(new CTaskSimpleCarDrive(m_TargetVehicle, m_Utility, 0), 4, 0);
     return true;
 }
@@ -1332,7 +1332,7 @@ CTaskSimpleCarGetOut::~CTaskSimpleCarGetOut() {
 bool CTaskSimpleCarGetOut::SetPedPosition(void* p) {
     CAnimBlendAssociation* a = field_c;
     if (a && a->blendAmount != 0.0f) {
-        m_taskLineUp->Func_677940((CPed*)p, m_veh, (void*)a);
+        m_taskLineUp->ProcessPed((CPed*)p, m_veh, (void*)a);
         return true;
     }
     ((CPed*)p)->SetPositionInVehicle();
@@ -1713,7 +1713,7 @@ bool CTaskSimpleCarFallOut::SetPedPosition(void* p) {
             ((CPed*)p)->SetPositionInVehicle();
             return true;
         }
-        m_LineUpUtility->Func_677940((CPed*)p, field_10, (void*)m_Anim);
+        m_LineUpUtility->ProcessPed((CPed*)p, field_10, (void*)m_Anim);
     }
     return true;
 }
@@ -2474,14 +2474,14 @@ bool CTaskSimpleCarSlowBeDraggedOut::SetPedPosition(void* p) {
             return true;
         }
         if (field_c) {
-            m_LineUpUtility->Func_677940(ped, field_10, (void*)field_c);
+            m_LineUpUtility->ProcessPed(ped, field_10, (void*)field_c);
             return true;
         }
         int group, anim;
         GetAnimIds_66d400(&group, &anim);
         field_c = GetAssociation(ped->m_rwObject, anim);
         if (field_c)
-            m_LineUpUtility->Func_677940(ped, field_10, (void*)field_c);
+            m_LineUpUtility->ProcessPed(ped, field_10, (void*)field_c);
         field_c = 0;
     }
     return true;

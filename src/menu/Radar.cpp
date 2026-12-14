@@ -654,7 +654,7 @@ void Func_5a55a0();                                                             
 void RadarToScreen(float* screen, float* radar);                                                    // 0x5a0620: radar -> screen
 void Func_5a04b0(float* x, float* y);                                                             // 0x5a04b0
 void Func_5a32f0(int sprite, float x, float y, unsigned char alpha);                              // 0x5a32f0
-void Func_5a44b0(int blip, char pass);                                                            // 0x5a44b0: entity blip
+void DrawEntityBlip(int blip, char pass);                                                            // 0x5a44b0: entity blip
 void Func_5a4220(int blip, char pass);                                                            // 0x5a4220: coordinate blip
 char Func_5a0d20(int sprite, char layer);                                                         // 0x5a0d20
 void Func_5a1bf0(float x, float y);                                                               // 0x5a1bf0
@@ -1589,8 +1589,9 @@ void DrawRadarCircle_757890(float* centre, float radius, const CRGBA& color, int
 // script thing, pickup; the runway approach marker walks towards the runway), the 3d marker, then on the
 // radar: the sprite (pass 1), or (pass 0) an arrow (0xabbe23 with the player on foot), a circle (script
 // things), the runway markers (sprites 56, 57) or the height marker
+// name: Android CRadar::DrawEntityBlip
 // 0x5a44b0
-void Func_5a44b0(int index, char pass) {
+void DrawEntityBlip(int index, char pass) {
     tRadarTrace* blip = &gRadarTraces[index];
     CEntity* entity = 0;
     tScriptSearchlight* thing = 0;
@@ -1844,7 +1845,7 @@ void Func_5a55a0() {
         float distances[4];
         for (int i = 0; i < 4; ++i) {
             // The original takes four GetPosition results per runway (FindPlayerVehicle is called for each).
-            // The expression is the one the asm computes (the same as the runway block of Func_5a44b0),
+            // The expression is the one the asm computes (the same as the runway block of DrawEntityBlip),
             // not the dx*dx + dy*dy the earlier source had.
             float* rw = gRadarRunways_5a5[i];
             CVector* a = PlaceablePos((CEntity*)FindPlayerVehicle(-1, false));
@@ -1876,8 +1877,9 @@ void Func_5a55a0() {
 // the radar blips: the north sprite (4) or, on the map page, the cursor cross lines; the blips in two
 // passes of three layers (by sprite, inside or outside), the waypoints (sprite 0x29) last in each pass;
 // then the player's position (map page) or each player's arrow (not in a plane, the 0x21b one excepted)
+// name: Android CRadar::DrawBlips
 // 0x5a59f0
-void Func_5a59f0() {
+void DrawBlips() {
     float fh = (float)gScreenH;
     double ky = fh / 448.0 * 60.0;
     int y0 = (int)ky, y1 = (int)(fh - ky);
@@ -2037,13 +2039,13 @@ void Func_5a59f0() {
                                     continue;
                             }
                         }
-                        Func_5a44b0(i, pass);
+                        DrawEntityBlip(i, pass);
                         break;
                     }
                     case 6:
                     case 8:
                         if (layer == 3 && (!gPlayerIsOffTheMap || !gMenu.m_bDrawingMap))
-                            Func_5a44b0(i, pass);
+                            DrawEntityBlip(i, pass);
                         break;
                 }
             }

@@ -835,7 +835,7 @@ void ProcessRecords_56f490() {
         return;
     for (CChain* r = gChains; (intptr_t)r < (intptr_t)(gChains + 8); r++) // retail uses JL
         if (r->type)
-            r->Func_56da80();
+            r->Update();
 }
 
 // 0x56f4c0

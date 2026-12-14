@@ -1716,7 +1716,7 @@ void CAutomobile::Vfunc68() {
         return;
     if (!(gTimeStep > 0.0f))
         return;
-    Func_712740(3, -9999.99f, -9999.99f, -9999.99f, -9999.99f);
+    FlyingControl(3, -9999.99f, -9999.99f, -9999.99f, -9999.99f);
 }
 
 RwObject* FindRenderableComponentAtomic(RwObject* atomic, void* out);                         // 0x6ce120
@@ -1877,7 +1877,7 @@ CPhysical* CAutomobile::SpawnFlyingComponent(int node, int type) {
     CMatrix* vehicleMatrix = m_matrix;
     CColModel* partCollision = gModelInfos[component->m_modelIndex]->m_pColModel;
     CMatrix* partMatrix = component->m_matrix;
-    if (ProcessColModels_417140(partMatrix, partCollision, vehicleMatrix, GetColModel(),
+    if (ProcessColModels(partMatrix, partCollision, vehicleMatrix, GetColModel(),
                                 g_c2e008, 0, 0, false) > 0)
         component->m_ignoredCollisionEntity = (CEntity*)((intptr_t)this);
     if (m_physicalFlags & 0x20000000)
@@ -2439,7 +2439,7 @@ void CAutomobile::PreRender() {
                     s += 2;
                 float side = (i == 0 || i == 1) ? -1.0f : 1.0f;
                 CColPoint* cp = &m_wheelColPoint[i];
-                veh->Func_718b30(this->m_WheelStates[i], dm->GetWheelStatus(i), this->m_fWheelsSuspensionCompressionPrev[i], speed, ((void*)cp),
+                veh->AddSingleWheelParticles(this->m_WheelStates[i], dm->GetWheelStatus(i), this->m_fWheelsSuspensionCompressionPrev[i], speed, ((void*)cp),
                                  (CVector*)cp, side, i, this->m_wheelSkidmarkType[i], f, s);
             }
         }
@@ -2458,7 +2458,7 @@ void CAutomobile::PreRender() {
             p.x = cp->x + (float)(m->up.x * 2.0);
             p.y = cp->y + (float)(m->up.y * 2.0);
             p.z = cp->z + (float)(m->up.z * 2.0);
-            veh->Func_718b30(this->m_WheelStates[w], dm->GetWheelStatus(w), this->m_fWheelsSuspensionCompressionPrev[w], speed, cp, &p, 1.0f,
+            veh->AddSingleWheelParticles(this->m_WheelStates[w], dm->GetWheelStatus(w), this->m_fWheelsSuspensionCompressionPrev[w], speed, cp, &p, 1.0f,
                              k == 0 ? 5 : 6, this->m_wheelSkidmarkType[w], f, s);
         }
     }
@@ -2952,7 +2952,7 @@ int CAutomobile::ProcessEntityCollision(CEntity* other, CColPoint* cps) {
             other->AllocateMatrix();
             other->m_placement.UpdateMatrix(other->m_matrix);
         }
-        n = ProcessColModels_417140(m_matrix, col, other->m_matrix, other->GetColModel(), cps, gWheelColPoints_6db, ratios, 0);
+        n = ProcessColModels(m_matrix, col, other->m_matrix, other->GetColModel(), cps, gWheelColPoints_6db, ratios, 0);
     } else {
         n = 0;
     }
@@ -4902,7 +4902,7 @@ void ReportCrime(int a, CEntity* b, CPed* c);                    // 0x541920
 extern CFireMgr gFireManager;                                   // 0xbff250 (StartFire 0x549da0 is called on it)
 void IncrementStat_572cd0(unsigned short stat, float v);        // 0x572cd0
 void* Func_5b90b0(unsigned int size);                                                                                   // 0x5b90b0
-void Func_739f50(CPhysical* veh, int unused);                                                                                                                                   // 0x739f50
+void CarWindscreenShatters(CPhysical* veh, int unused);                                                                                                                                   // 0x739f50
 void d6c_766980(RwObject* clump, int flags);                                                                                                                            // 0x766980
 void Func_7701d0(CEntity* e, CPed* ped, float* from, float* to); // 0x7701d0 (WeaponProjectiles.cpp)
 
@@ -5787,7 +5787,8 @@ void CAutomobile::ProcessControlInputs(int a0) {
 }
 
 // 0x6dc760
-void CAutomobile::Func_6dc760(CRepeatSector* a0) {
+// name: Android CPed::MakeTyresMuddySectorList(list). Here 'this' is the dead ped (TaskSimpleDead casts the ped to CAutomobile for 0x6e28b0)
+void CAutomobile::MakeTyresMuddySectorList(CRepeatSector* a0) {
     CPtrNodeDouble* node = a0->lists[0].first; // the vehicle list (the first word of the sector's list)
     CAutomobile* car = 0;
     CBike* bike = 0;
@@ -6290,7 +6291,7 @@ void CAutomobile::SetPanelDamage(int param_2, char param_3) {
                 if (param_3 == 0) {
                     SpawnFlyingComponent(node, 5);
                 } else if (param_2 == 4) {
-                    Func_739f50(this, 0);
+                    CarWindscreenShatters(this, 0);
                 }
                 SetComponentVisibility(this->m_aCarNodes[node], 0);
             }
@@ -6517,7 +6518,7 @@ void CAutomobile::Func_6e28b0() {
     for (int y = y0; y <= y1; ++y) {
         for (int x = x0; x <= x1; ++x) {
             CRepeatSector* list = &gRepeatSectors[(y & 0xf) * 16 + (x & 0xf)];
-            Func_6dc760(list);
+            MakeTyresMuddySectorList(list);
         }
     }
 }

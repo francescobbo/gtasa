@@ -124,7 +124,7 @@ extern float gFlt_943ff0;
 extern float gNearClip;
 extern float gFov;
 void DrawQuad_752(const CVector* q);
-C3dMarker* PlaceMarker_751860(intptr_t id, unsigned short type, CVector* pos, float size, unsigned char r, unsigned char g, unsigned char b, unsigned char a, unsigned short pulse, float pulseFrac, short rotRate, float nx, float ny, float nz, bool zCheck);
+C3dMarker* PlaceMarker(intptr_t id, unsigned short type, CVector* pos, float size, unsigned char r, unsigned char g, unsigned char b, unsigned char a, unsigned short pulse, float pulseFrac, short rotRate, float nx, float ny, float nz, bool zCheck);
 void InitSkidmarks();
 void ShutdownSkidmarks();
 void ClearSkidmarks();

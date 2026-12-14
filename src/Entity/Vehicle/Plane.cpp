@@ -1256,7 +1256,7 @@ void CPlane::Vfunc68() {
     }
     if (s->m_modelIndex == 0x1d0) {
         if (bVar5 == 0 && (s->m_vehicleFlagBytes[0] & 0x10) != 0) {
-            ((CVehicle*)s)->Func_712740(1, fx, fy, fz, s->m_fAccelerationBreakStatus);
+            ((CVehicle*)s)->FlyingControl(1, fx, fy, fz, s->m_fAccelerationBreakStatus);
             return;
         }
     } else if ((s->m_vehicleFlagBytes[0] & 0x10) != 0) {
@@ -1271,12 +1271,12 @@ void CPlane::Vfunc68() {
             ((CVehicle*)s)->m_pFlyingHandlingData = gHandlingMgr.Func_6f88f0((unsigned char)(short)((CVehicleModelInfo*)gModelInfos[0x1a9])->m_nHandlingId); // model 425 (0xb12ebc = gModelInfos[0x1a9])
             if (s->m_fAccelerationBreakStatus > 0.0f || (s->m_nNumContactWheels < 4 && ((int)s->m_physicalFlags & 0x8000000) == 0)) {
                 float fVar3 = s->m_fAccelerationBreakStatus * gHarrierHoverThrustMult;
-                ((CVehicle*)s)->Func_712740(6, fx, fy, -fz, fVar3);
+                ((CVehicle*)s)->FlyingControl(6, fx, fy, -fz, fVar3);
             }
             ((CVehicle*)s)->m_pFlyingHandlingData = saved;
             return;
         }
-        ((CVehicle*)s)->Func_712740(3, fx, fy, fz, s->m_fAccelerationBreakStatus);
+        ((CVehicle*)s)->FlyingControl(3, fx, fy, fz, s->m_fAccelerationBreakStatus);
     }
 }
 int RandomRange(int lo, int hi);                   // 0x407320

@@ -400,7 +400,7 @@ bool CTaskSimpleCarDrive::SetPedPosition(void* p) {
             if (a)
                 break;
         }
-        ((CLineUp*)m_pTaskUtilityLineUpPedWithCar)->Func_677940(ped, m_pVehicle, ((void*)a)); // the 0x1c drive target is the line-up object of 0x677940
+        ((CLineUp*)m_pTaskUtilityLineUpPedWithCar)->ProcessPed(ped, m_pVehicle, ((void*)a)); // the 0x1c drive target is the line-up object of 0x677940
         CDriveTarget* t = m_pTaskUtilityLineUpPedWithCar;
         if (t) {
             delete t;

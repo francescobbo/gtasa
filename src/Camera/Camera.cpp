@@ -5496,8 +5496,9 @@ CPed* CCam::Func_520c10(CVector* param_2_v) {
     return target;
 }
 
+// name: Android CCamera::AvoidTheGeometry(camPos, targetPos, result, fov)
 // 0x520e50
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void CCamera::Func_520e50(float* param_2, float* param_3, float* param_4, float param_5) {
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void CCamera::AvoidTheGeometry(float* param_2, float* param_3, float* param_4, float param_5) {
     CCamera* param_1 = this;
     float fParam2; // the float that param_2's slot holds after the pointer reads (0.0 / 1.0 bits)
     float fVar1;
@@ -6596,7 +6597,7 @@ bool CCam::IsTimeToExitThisDWCineyCamMode(int param_1, float* param_2, float* pa
     }
     {
         CVector local_10 = param_1->m_vecCamFixedModeSource;
-        gCamera.Func_520e50(&local_10.x, &param_1->m_vecTargetCoorsForFudgeInter.x, &param_1->m_vecSource.x, this->m_fFOV);
+        gCamera.AvoidTheGeometry(&local_10.x, &param_1->m_vecTargetCoorsForFudgeInter.x, &param_1->m_vecSource.x, this->m_fFOV);
     }
     param_1->m_vecFront.z = param_1->m_vecFront.z + param_1->m_fSyphonModeTargetZOffSet;
     param_1->GetVectorsReadyForRW();
@@ -7343,7 +7344,7 @@ LAB_00525746:
                 local_14.z = local_2c.z;
                 local_14.x = local_2c.x;
                 local_14.y = local_2c.y;
-                gCamera.Func_520e50(&local_14.x, (&local_44.x), (float*)((void*)pfVar3), param_1->m_fFOV);
+                gCamera.AvoidTheGeometry(&local_14.x, (&local_44.x), (float*)((void*)pfVar3), param_1->m_fFOV);
                 local_14.x = local_44.x - *pfVar3;
                 local_14.y = local_44.y - param_1->m_vecSource.y;
                 local_14.z = local_44.z - param_1->m_vecSource.z;
@@ -7425,7 +7426,7 @@ LAB_00525746:
         local_14.x = param_1->m_vecSource.x;
         local_14.y = param_1->m_vecSource.y;
         local_14.z = param_1->m_vecSource.z;
-        gCamera.Func_520e50(&local_14.x, (&local_44.x), &param_1->m_vecSource.x, param_1->m_fFOV);
+        gCamera.AvoidTheGeometry(&local_14.x, (&local_44.x), &param_1->m_vecSource.x, param_1->m_fFOV);
         return true;
     }
     gDraft_DAT_00bfc08c = 0;
@@ -7505,7 +7506,7 @@ LAB_00525971:
             *pfVar3 = local_2c.x;
             param_1->m_vecSource.y = local_2c.y;
             param_1->m_vecSource.z = local_2c.z;
-            gCamera.Func_520e50(&local_14.x, (&local_44.x), (float*)((void*)pfVar3), param_1->m_fFOV);
+            gCamera.AvoidTheGeometry(&local_14.x, (&local_44.x), (float*)((void*)pfVar3), param_1->m_fFOV);
             local_14.x = local_44.x - *pfVar3;
             pfVar3 = &param_1->m_vecFront.x;
             local_14.y = local_44.y - param_1->m_vecSource.y;
@@ -7926,7 +7927,7 @@ LAB_00525971:
     local_64.y = local_18;
     param_1->m_vecSource.z = fVar9;
     local_64.z = fVar9;
-    gCamera.Func_520e50((&local_64.x), (&local_34.x), (float*)((void*)(&param_1->m_vecSource.x)), this->m_fFOV);
+    gCamera.AvoidTheGeometry((&local_64.x), (&local_34.x), (float*)((void*)(&param_1->m_vecSource.x)), this->m_fFOV);
     gCamera.m_bMoveCamToAvoidGeom = 0;
     return;
 }
@@ -8218,7 +8219,7 @@ LAB_00525971:
         param_1->m_vecTargetCoorsForFudgeInter.z = local_38.z;
         v54.y = this->m_vecSource.y;
         v54.z = this->m_vecSource.z;
-        gCamera.Func_520e50(&v54.x, &param_1->m_vecTargetCoorsForFudgeInter.x, &pfVar10->x, this->m_fFOV);
+        gCamera.AvoidTheGeometry(&v54.x, &param_1->m_vecTargetCoorsForFudgeInter.x, &pfVar10->x, this->m_fFOV);
         local_3c = pfVar10->x - local_38.x;
         local_18 = param_1->m_vecSource.y - local_38.y;
         fVar15 = cos(local_48);
@@ -8311,7 +8312,7 @@ LAB_00525971:
             unsigned char wskill = ((CPed*)((intptr_t)iVar14))->GetCurrentWeaponSkill();
             driveBy.m_pWeaponInfo = GetWeaponInfo_7771e0(wtype, wskill);
             driveBy.field_14 = (char)quadrant;
-            driveBy.Func_648900((CPed*)(intptr_t)iVar14);
+            driveBy.FireGun((CPed*)(intptr_t)iVar14);
             Func_517000(&gCamera, gDraft__DAT_0093f460);
         }
     }
@@ -9642,8 +9643,9 @@ void CCam::Process_Fixed(CVector* t, float, float, float) {
     }
 }
 
+// name: Android CCamera::IsItTimeForNewcam(MovieCamMode, TimeWhenStarted)
 // 0x52adc0
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ bool CCamera::Func_52adc0(int param_2, int param_3) {
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ bool CCamera::IsItTimeForNewcam(int param_2, int param_3) {
     CCamera* param_1 = this;
     float fVar1;
     char cVar2;
@@ -10068,8 +10070,9 @@ switchD_0052ae58_caseD_9:
     return false;
 }
 
+// name: Android CCamera::TryToStartNewCamMode(int MovieCamMode)
 // 0x52bac0
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ bool CCamera::Func_52bac0(unsigned int param_2) {
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ bool CCamera::TryToStartNewCamMode(unsigned int param_2) {
     CCamera* param_1 = this; // the draft kept `this` in a float: its (int) reads below were 0
     char cVar1;
     CVehicle* iVar2;
@@ -11130,8 +11133,9 @@ bool CCamera::Func_52d7c0(CVector* a, CVector* b) {
     return hit;
 }
 
+// name: Android CCam::LookBehind() (CCam::Process calls it for LOOKING_BEHIND)
 // 0x52dde0
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ unsigned int CCam::Func_52dde0() {
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ unsigned int CCam::LookBehind() {
     CCam* param_1 = this;
     CVector* pfVar1;
     float fVar2;
@@ -11403,8 +11407,9 @@ LAB_0052de19:
     return 1;
 }
 
+// name: Android CCam::LookRight(bool bIsRight) (LookLeft = LookRight(false))
 // 0x52e610
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ unsigned char CCam::Func_52e610(char param_2) {
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ unsigned char CCam::LookRight(char param_2) {
     CCam* param_1 = this;
     float _param_2 = 0.0f;
     short sVar2;
@@ -13715,7 +13720,7 @@ void CCamera::Func_534690() {
         g_bfc070 = 1;
         if (g_bfc062_536 == '\0') goto LAB_00534710;
     }
-    cVar1 = ((CCamera*)(intptr_t)(this))->Func_52adc0((&gDraft_DAT_0093eeac)[f634], gDraft_DAT_00bfd498);
+    cVar1 = ((CCamera*)(intptr_t)(this))->IsItTimeForNewcam((&gDraft_DAT_0093eeac)[f634], gDraft_DAT_00bfd498);
     if (cVar1 == '\0') {
         this->m_nModeObbeCamIsInForCar = f634;
         g_bfc062_536 = 1;
@@ -13728,7 +13733,7 @@ LAB_00534710:
     } else if (10 < f634) {
         f634 = 0;
     }
-    cVar1 = (int)Func_52bac0((&gDraft_DAT_0093eeac)[f634]);
+    cVar1 = (int)TryToStartNewCamMode((&gDraft_DAT_0093eeac)[f634]);
     for (; (cVar1 == '\0' && (iVar3 < 0xc)); iVar3 = iVar3 + 1) {
         f634 = (ea13 + f634) % 0xb;
         if (f634 < 0) {
@@ -13736,12 +13741,12 @@ LAB_00534710:
         } else if (10 < f634) {
             f634 = 0;
         }
-        cVar1 = (int)Func_52bac0((&gDraft_DAT_0093eeac)[f634]);
+        cVar1 = (int)TryToStartNewCamMode((&gDraft_DAT_0093eeac)[f634]);
     }
     gDraft_DAT_00bfd498 = gTimeMs;
     if (10 < iVar3) {
         f634 = 0xb;
-        Func_52bac0(gDraft_DAT_0093eed8);
+        TryToStartNewCamMode(gDraft_DAT_0093eed8);
         this->m_nModeObbeCamIsInForCar = f634;
         g_bfc062_536 = 1;
         return;
@@ -13766,7 +13771,7 @@ void CCamera::Func_534810() {
         g_bfc070 = 1;
         if (g_bfc062_536 == '\0') goto LAB_00534890;
     }
-    char cVar1 = ((CCamera*)(intptr_t)(this))->Func_52adc0((&gDraft_DAT_0093eedc)[f638], gDraft_DAT_00bfd49c);
+    char cVar1 = ((CCamera*)(intptr_t)(this))->IsItTimeForNewcam((&gDraft_DAT_0093eedc)[f638], gDraft_DAT_00bfd49c);
     if (cVar1 == '\0') {
         this->m_nModeObbeCamIsInForCar = f638;
         g_bfc062_536 = 1;
@@ -13779,7 +13784,7 @@ LAB_00534890:
     } else if (5 < f638) {
         f638 = 0;
     }
-    cVar1 = (int)Func_52bac0((&gDraft_DAT_0093eedc)[f638]);
+    cVar1 = (int)TryToStartNewCamMode((&gDraft_DAT_0093eedc)[f638]);
     for (; (cVar1 == '\0' && (iVar3 < 7)); iVar3 = iVar3 + 1) {
         f638 = (ea13 + f638) % 6;
         if (f638 < 0) {
@@ -13787,12 +13792,12 @@ LAB_00534890:
         } else if (5 < f638) {
             f638 = 0;
         }
-        cVar1 = (int)Func_52bac0((&gDraft_DAT_0093eedc)[f638]);
+        cVar1 = (int)TryToStartNewCamMode((&gDraft_DAT_0093eedc)[f638]);
     }
     gDraft_DAT_00bfd49c = gTimeMs;
     if (5 < iVar3) {
         f638 = 6;
-        Func_52bac0(gDraft_DAT_0093eef4);
+        TryToStartNewCamMode(gDraft_DAT_0093eef4);
         this->m_nModeObbeCamIsInForCar = f638;
         g_bfc062_536 = 1;
         return;
@@ -13816,7 +13821,7 @@ void CCamera::Func_534990() {
         if (g_bfc062_536 == '\0') goto LAB_534a19;
     }
     if (!Draft_517f90()) {
-        if ((char)this->Func_52adc0((&gDraft_DAT_0093eef8)[gDraft_DAT_0093f63c], gDraft_DAT_00bfd4a0) == 0)
+        if ((char)this->IsItTimeForNewcam((&gDraft_DAT_0093eef8)[gDraft_DAT_0093f63c], gDraft_DAT_00bfd4a0) == 0)
             goto LAB_534aea;
     }
 LAB_534a19:
@@ -13826,7 +13831,7 @@ LAB_534a19:
     } else if (gDraft_DAT_0093f63c > 6) {
         gDraft_DAT_0093f63c = 0;
     }
-    if (Func_52bac0((&gDraft_DAT_0093eef8)[gDraft_DAT_0093f63c]))
+    if (TryToStartNewCamMode((&gDraft_DAT_0093eef8)[gDraft_DAT_0093f63c]))
         goto LAB_534b0b;
     for (;;) {
         if (iVar3 > 7) break;
@@ -13837,14 +13842,14 @@ LAB_534a19:
             gDraft_DAT_0093f63c = 0;
         }
         iVar3 = iVar3 + one;
-        if (Func_52bac0((&gDraft_DAT_0093eef8)[gDraft_DAT_0093f63c])) {
+        if (TryToStartNewCamMode((&gDraft_DAT_0093eef8)[gDraft_DAT_0093f63c])) {
             if (iVar3 < 7) goto LAB_534b0b;
             break;
         }
     }
     gDraft_DAT_0093f63c = 7;
     if ((short)param_1->m_cams[(unsigned int)this->m_nActiveCam].m_nMode != 0x12) {
-        Func_52bac0(0x1d);
+        TryToStartNewCamMode(0x1d);
         gDraft_DAT_00bfd4a0 = gTimeMs;
     }
 LAB_534aea:
@@ -13868,7 +13873,7 @@ void CCamera::Func_534b20() {
         if (g_bfc062_536 == '\0') goto LAB_534ba9;
     }
     if (!Draft_517f90()) {
-        if ((char)this->Func_52adc0((&gDraft_DAT_0093ef18)[gDraft_DAT_0093f640], gDraft_DAT_00bfd4a4) == 0)
+        if ((char)this->IsItTimeForNewcam((&gDraft_DAT_0093ef18)[gDraft_DAT_0093f640], gDraft_DAT_00bfd4a4) == 0)
             goto LAB_534c7a;
     }
 LAB_534ba9:
@@ -13878,7 +13883,7 @@ LAB_534ba9:
     } else if (gDraft_DAT_0093f640 > 5) {
         gDraft_DAT_0093f640 = 0;
     }
-    if (Func_52bac0((&gDraft_DAT_0093ef18)[gDraft_DAT_0093f640]))
+    if (TryToStartNewCamMode((&gDraft_DAT_0093ef18)[gDraft_DAT_0093f640]))
         goto LAB_534c8a;
 LAB_534bf1:
     if (iVar3 > 6) goto LAB_534c41;
@@ -13889,12 +13894,12 @@ LAB_534bf1:
         gDraft_DAT_0093f640 = 0;
     }
     iVar3 = iVar3 + one;
-    if (!Func_52bac0((&gDraft_DAT_0093ef18)[gDraft_DAT_0093f640])) goto LAB_534bf1;
+    if (!TryToStartNewCamMode((&gDraft_DAT_0093ef18)[gDraft_DAT_0093f640])) goto LAB_534bf1;
     if (iVar3 < 6) goto LAB_534c8a;
 LAB_534c41:
     gDraft_DAT_0093f640 = 6;
     if ((short)param_1->m_cams[(unsigned int)this->m_nActiveCam].m_nMode != 0x12) {
-        Func_52bac0(0x1d);
+        TryToStartNewCamMode(0x1d);
         gDraft_DAT_00bfd4a4 = gTimeMs;
     }
 LAB_534c7a:
@@ -13917,7 +13922,7 @@ void CCamera::Func_534cb0() {
         g_bfc070 = (unsigned char)one;
         if (g_bfc062_536 == '\0') goto LAB_534d30;
     }
-    if (this->Func_52adc0((&gDraft_DAT_0093ef34)[gDraft_DAT_0093f644], gDraft_DAT_00bfd4a8) == 0)
+    if (this->IsItTimeForNewcam((&gDraft_DAT_0093ef34)[gDraft_DAT_0093f644], gDraft_DAT_00bfd4a8) == 0)
         goto LAB_534e01;
 LAB_534d30:
     gDraft_DAT_0093f644 = ((int)gDraft_DAT_0093ea13 + gDraft_DAT_0093f644) % 3;
@@ -13926,7 +13931,7 @@ LAB_534d30:
     } else if (gDraft_DAT_0093f644 > 2) {
         gDraft_DAT_0093f644 = 0;
     }
-    if (Func_52bac0((&gDraft_DAT_0093ef34)[gDraft_DAT_0093f644]))
+    if (TryToStartNewCamMode((&gDraft_DAT_0093ef34)[gDraft_DAT_0093f644]))
         goto LAB_534e01;
     while (iVar3 <= 3) {
         gDraft_DAT_0093f644 = ((int)gDraft_DAT_0093ea13 + gDraft_DAT_0093f644) % 3;
@@ -13936,14 +13941,14 @@ LAB_534d30:
             gDraft_DAT_0093f644 = 0;
         }
         iVar3 = iVar3 + one;
-        if (Func_52bac0((&gDraft_DAT_0093ef34)[gDraft_DAT_0093f644])) {
+        if (TryToStartNewCamMode((&gDraft_DAT_0093ef34)[gDraft_DAT_0093f644])) {
             if (iVar3 < 3) goto LAB_534e01;
             break;
         }
     }
     gDraft_DAT_0093f644 = 3;
     if ((short)param_1->m_cams[(unsigned int)this->m_nActiveCam].m_nMode != 0x12) {
-        Func_52bac0(0x1d);
+        TryToStartNewCamMode(0x1d);
         gDraft_DAT_00bfd4a8 = gTimeMs;
     }
 LAB_534e01:
@@ -14222,11 +14227,11 @@ void CCam::Process() {
     m_bLookingBehind = 0;
     if (&gCamera.m_cams[gCamera.m_nActiveCam] == this) {
         if (g_93ea14 == 0)
-            Func_52dde0();
+            LookBehind();
         else if (g_93ea14 == 1)
-            Func_52e610(0);
+            LookRight(0);
         else if (g_93ea14 == 2)
-            Func_52e610(1);
+            LookRight(1);
         this->m_nDirectionWasLooking = g_93ea14;
     }
     if (gCamera.m_bFOVLerpProcessed) {

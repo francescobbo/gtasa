@@ -215,8 +215,9 @@ static inline void SetTaskInline_614(CPedTaskPair* pairs, CPed* p, CTask* task) 
 
 // the event e's (leader entered a car as driver) response: the members enter it as passengers (a sequence
 // per member when the car's mission sequence is set), the leader and the members then drive; always 0
+// name: event type 0x36 = CEventLeaderEnteredCarAsDriver (RTTI class cast in the body)
 // 0x614640
-CTaskAllocator* Func_614640(CEvent* e, CPedGroup* g, CPed* p) {
+CTaskAllocator* ComputeResponseLeaderEnteredCarAsDriver(CEvent* e, CPedGroup* g, CPed* p) {
     (void)p;
     CPedGroupMembership* m = &g->membership;
     CPedGroupIntelligence* in = &g->intel;

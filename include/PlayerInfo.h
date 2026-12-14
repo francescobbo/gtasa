@@ -27,7 +27,7 @@ public:
     void SetPlayerSkin(char* name);          // 0x5647a0 name from gta-reversed: copies the skin name, drops the old skin texture, loads the new
     void Clear();                            // 0x562170 (from GameStartup.cpp)
     CPlayerInfo* Func_462910(const CPlayerInfo* src); // 0x462910 member-wise copy of src (a CPlayerInfo) into this, written as a word copy (src.m_PlayerData: 0x460b10)
-    void Func_5626e0(int player);            // 0x5626e0 (from PoolInstances.cpp, World.cpp 0x57da00)
+    void Process(int player);            // 0x5626e0 (from PoolInstances.cpp, World.cpp 0x57da00)
     CPlayerInfo();                           // 0x5648d0 (from PoolInstances.cpp)
     ~CPlayerInfo();                          // 0x45f670 the member's destructor (0x5647f0) at +4 (Replay.cpp)
     void WorkOutEnergyFromHunger();                      // 0x561310 (gta-reversed, by behaviour)

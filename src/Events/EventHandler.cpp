@@ -1830,8 +1830,9 @@ done:
 }
 
 // the response task (+0xe) of e to the ped other: attractors, cowering, fleeing, fighting, ...
+// name from Android CEventHandler::ComputePersonalityResponseToDamage (switch on the response task type, kill-or-flee choices); caller is ComputeDamageResponse
 // 0x4c8db0
-void CEventHandler::Response_4c8db0(CEvent* ev, CEntity* other) {
+void CEventHandler::ComputePersonalityResponseToDamage(CEvent* ev, CEntity* other) {
     CTask* t;
     // case order = the order of the original's `new` sites (its EH state numbers 0..0x16)
     switch (((CEventEditableResponse*)ev)->field_e) {
@@ -2128,12 +2129,12 @@ void CEventHandler::ComputeDamageResponse(CEvent* ev, CTask* active, CTask* simp
             return;
         if (!ev->GetSourceEntity() || (ev->GetSourceEntity()->m_typeStatus & 7) != 3)
             return;
-        Response_4c8db0(ev, ev->GetSourceEntity());
+        ComputePersonalityResponseToDamage(ev, ev->GetSourceEntity());
         return;
     }
 toward:
     if (by && (by->m_typeStatus & 7) == 3)
-        Response_4c8db0(ev, by);
+        ComputePersonalityResponseToDamage(ev, by);
 }
 
 // a gun aimed at this ped by other (+0x14) (not for players): keep fleeing / threatening if the

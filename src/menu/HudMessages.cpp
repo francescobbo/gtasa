@@ -311,7 +311,7 @@ float Func_5a0420(float* radar);                     // 0x5a0420
 void RadarToScreen(float* screen, float* radar);       // 0x5a0620
 void DrawRadarMapTile(int x, int y, CRect rect);     // 0x5a3950
 void DrawRadarTerritories_5a3a80(int map);           // 0x5a3a80
-void Func_5a59f0();                                  // 0x5a59f0
+void DrawBlips();                                  // 0x5a59f0
 bool Func_585a70(float x, float y);                  // 0x585a70
 void DrawRadarLegendEntry(int x, int y, int sprite); // 0x59f980
 void Func_59f6f0(int sprite);                        // 0x59f6f0
@@ -465,7 +465,7 @@ extern int gScreenH;                    // 0xca3db4
 unsigned Func_41cbe0();        // 0x41cbe0: frame time (ms)
 void Func_736c90(float a);              // 0x736c90
 void Func_5a3fb0();                 // 0x5a3fb0: radar map
-void Func_5a59f0();                 // 0x5a59f0: radar blips
+void DrawBlips();                 // 0x5a59f0: radar blips
 static CVector* EntPos_5966(CPlaceable* e) {
     return e->m_matrix ? &e->m_matrix->pos : e->m_placement.GetPos();
 }
@@ -595,17 +595,17 @@ void Func_595580(CPed* ped, int x, int y, float alpha); // 0x595580
 extern char g_c36302;         // 0xc36302
 extern char g_c36339_59c;
 extern char gNumMenusInUse;
-void Func_59a7f0();           // 0x59a7f0
-void Func_59b2f0();           // 0x59b2f0
-void Func_59a0f0();           // 0x59a0f0
+void DrawCrossHairs();           // 0x59a7f0
+void DrawPlayerInfo();           // 0x59b2f0
+void DrawWanted();           // 0x59a0f0
 void Func_597240();           // 0x597240
 void Func_597560();           // 0x597560
-void Func_595890();           // 0x595890
-void Func_5966f0();           // 0x5966f0
+void DrawVitalStats();           // 0x595890
+void DrawRadar();           // 0x5966f0
 void Func_596520();           // 0x596520
 void DrawBlipMarkers();       // 0x5a2f10
 void Func_59f6f0(int a);      // 0x59f6f0
-void Func_597b40();           // 0x597b40
+void DrawHelpText();           // 0x597b40
 void Func_598c10();           // 0x598c10
 bool SkipCanBeActivated();           // 0x444250
 extern "C" void __movsb(unsigned char*, const unsigned char*, size_t);
@@ -648,7 +648,7 @@ extern float gFadeStartTime;
 extern float gLoadingStartTime;
 extern bool gField_c36431_59c;
 void Func_59d820(unsigned char menu);              // 0x59d820
-void Func_59de10(unsigned char menu, char active); // 0x59de10
+void DisplayStandardMenu(unsigned char menu, char active); // 0x59de10
 void Func_59e7c0(unsigned char menu, char active); // 0x59e7c0
 static inline void FixSelection_59e(unsigned char menu) {
     CMenuPanel* m;
@@ -1152,11 +1152,11 @@ void Func_596520() {
     PrintString(xx * 64.0 * 0.5 + xx * 54.0, (sh - 104.0 * yy - yy * 85.0 + 64.0 * yy) - 2.0 * yy, s);
 }
 
-// the fade of a HUD item (0 weapon, 1 health/armour/breath, 2 money, 3 wanted): state (0 off, 1 shown,
-// 2 fading in, 3 fading out, 5 forced), timer, shown time; force fades it in; the alpha (0-255)
+// the vital stats window ("FEH_STA", drawn while the pad shows them): name from Android CHud::DrawVitalStats,
+// which CHud::Draw calls when GetDisplayVitalStats is set
 
 // 0x595890
-void Func_595890() {
+void DrawVitalStats() {
     if (gReplayMode == 1 || gCamera.m_WideScreenOn)
         return;
     CPlayerPed* ped = FindPlayerPed(-1);

@@ -925,7 +925,7 @@ void CPhysical::DetachFromEntityWithPush(float a, float b, float strength, bool 
             CMatrix* m2 = to->m_matrix;
             CMatrix* m1 = m_matrix;
 
-            if (ProcessColModels_417140(m1, col, m2, to->GetColModel(), g_c2e008, 0, 0, 0))
+            if (ProcessColModels(m1, col, m2, to->GetColModel(), g_c2e008, 0, 0, 0))
 
                 m_ignoredCollisionEntity = (CEntity*)((intptr_t)to);
             else if (((intptr_t)m_ignoredCollisionEntity) == (intptr_t)to)
@@ -1737,7 +1737,7 @@ int CPhysical::ProcessEntityCollision(CEntity* other, CColPoint* a1) {
     CMatrix* m2 = other->m_matrix;
     CColModel* col = gModelInfos[m_modelIndex]->m_pColModel;
     CMatrix* m1 = m_matrix;
-    int n = ProcessColModels_417140(m1, col, m2, other->GetColModel(), a1, 0, 0, false);
+    int n = ProcessColModels(m1, col, m2, other->GetColModel(), a1, 0, 0, false);
     if (n > 0) {
         AddCollidedEntity(other);
         if (other->m_type != 1)
@@ -2695,8 +2695,9 @@ static __forceinline void ScaleVehicleContact_55b(CPhysical* body, CVector& forc
     }
 }
 
+// name from Android CPhysical::ApplySoftCollision(CPhysical*, CColPoint&, float&, float&) (same mass multipliers, standing-on flags); 'Between' keeps it distinct from the 3-argument overload at 0x5547c0
 // 0x55b230
-bool CPhysical::Func_55b230(CEntity* entity, void* contact, float* a, float* b) {
+bool CPhysical::ApplySoftCollisionBetween(CEntity* entity, void* contact, float* a, float* b) {
     CPhysical* other = static_cast<CPhysical*>(entity);
     unsigned char* surfaces = static_cast<unsigned char*>(contact);
     bool linearA = (m_physicalFlags & 0x10) != 0;
@@ -2920,7 +2921,7 @@ static __forceinline void CollideMoving_55c(CPhysical* self, CEntity* e, CColPoi
             }
         } else {
             (*count)++;
-            self->Func_55b230(e, cp, a, b);
+            self->ApplySoftCollisionBetween(e, cp, a, b);
             if (InRange13to16_55c(cp->field_24[0]))
                 ((CPhysical*)e)->RecordCollision(*b, self, cp, -1.0f);
         }
@@ -3009,7 +3010,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                                     RecordCollision(a, e, cp, 1.0f);
                                 } else {
                                     count++;
-                                    Func_55b230(e, cp, &a, &b);
+                                    ApplySoftCollisionBetween(e, cp, &a, &b);
                                     if (!InRange13to16_55c(cp->field_24[0]))
                                         continue;
                                 }

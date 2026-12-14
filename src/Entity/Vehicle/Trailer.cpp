@@ -366,7 +366,7 @@ int CTrailer::ProcessEntityCollision(CEntity* other, CColPoint* param3) {
     CMatrix* local_93f578 = this->m_matrix;
     int local_c;
     CColPoint local_144[6]; // 4 contact points then 2 more
-    local_c = ProcessColModels_417140(local_93f578, local_10, other->m_matrix,
+    local_c = ProcessColModels(local_93f578, local_10, other->m_matrix,
                                       other->GetColModel(), param3, local_144, ratios, false);
     if (sVar12 > -1) local_8->m_nNumTriangles = sVar12;
     if (sVar5 > -1) other->GetColModel()->m_pColData->m_nNumTriangles = sVar5;
