@@ -281,6 +281,9 @@ MenuPage gMenuPages[44] = { // 0x940a28: pages of 0xe2 bytes (title, previous sc
         {43, "FED_MIP", 12, 27, 0, 0, 0, 1, 0},
         {44, "FED_AAS", 12, 27, 0, 0, 0, 1, 0},
         {56, "FED_RES", 12, 27, 0, 0, 0, 1, 0},
+#ifdef GTA_PORT
+        {66, "FED_FSC", 12, 27, 0, 0, 0, 1, 0}, // port: Fullscreen on / off (Cmd/Alt+Enter does the same)
+#endif
         {2, "FEDS_TB", 11, 4, 0, 320, 360, 3, 0},
     }},
     {"FEH_LAN", 33, 3, { // 28
@@ -660,6 +663,9 @@ extern char gStatNameBuf[356];               // 0xbfe9b0
 #define SH gScreenH
 #define SCX(v, k) (SW != 640 ? (float)(SW * (k)) : (v))
 #define SCY(v, k) (SH != 448 ? (float)(SH * (k)) : (v))
+#ifdef GTA_PORT
+extern "C" bool PortIsFullscreen(); // port/posix/rw/rwapi.cpp
+#endif
 static const char* OnOff_58d120(char v) { return v ? "FEM_ON" : "FEM_OFF"; }
 void Func_736da0(float a);             // 0x736da0
 void Sprite2dInitPerFrame();           // 0x756aa0
@@ -2465,6 +2471,11 @@ void CMenuMgr::DrawStandardMenus(bool drawTitle) {
                     value = gText.Get(fx[q]);
                 break;
             }
+#ifdef GTA_PORT
+            case 0x42:
+                value = gText.Get(OnOff_58d120(PortIsFullscreen()));
+                break;
+#endif
             case 0x2b:
                 value = gText.Get(OnOff_58d120(this->m_PrefsMipMap));
                 if (!this->m_MainMenu)
@@ -3385,6 +3396,9 @@ __forceinline void CMenuMgr::MapPageInput_58b040() {
     gMenu.m_bDrawingMap = 0;
 }
 
+#ifdef GTA_PORT
+extern "C" void PortToggleFullscreen(); // port/posix/rw/rwapi.cpp: Cmd/Alt+Enter and the Fullscreen option
+#endif
 // joystick button pressed
 // settings actions of the selected entry (enter, or left/right with lr = +-1); false = not a setting
 
@@ -3436,6 +3450,11 @@ bool CMenuMgr::ProcessPCMenuOptions(char lr, char enter) {
             SaveSettings();
             return true;
         }
+#ifdef GTA_PORT
+        case 0x42:
+            PortToggleFullscreen();
+            return true;
+#endif
         case 0x2b:
             if (!this->m_MainMenu)
                 return true;

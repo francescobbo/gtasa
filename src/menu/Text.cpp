@@ -896,6 +896,10 @@ char* CText::Get(const char* key) {
     CKeyArray::Key* k = m_MainKeyArray.BinarySearch(hash, m_MainKeyArray.m_data, 0, (unsigned short)(m_MainKeyArray.m_size - 1));
     if (!k) {
         bool found = false;
+#ifdef GTA_PORT
+        if (!strcmp(key, "FED_FSC")) // the port's Fullscreen option: no text in the GXT files
+            return (char*)"Fullscreen";
+#endif
         if ((gMissionPackGame && m_bIsMissionPackLoaded) || (m_bIsMissionTextOffsetsLoaded && m_bIsMissionPackLoaded)) {
             char* t = m_MissionKeyArray.Search(key, &found);
             if (found)

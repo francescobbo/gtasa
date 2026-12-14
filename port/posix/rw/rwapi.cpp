@@ -19,6 +19,7 @@
 #include <string.h>
 #include <strings.h>
 #include <array>
+#include <algorithm>
 #include <vector>
 #include <utility>
 
@@ -312,6 +313,7 @@ RwBool RwEngineOpen(RwEngineOpenParams* params) {
 #endif
 }
 static void PortModeSize(int* w, int* h);  // the video modes, below
+extern "C" void PortApplyFullscreenPreference();  // below
 RwBool RwEngineStart() {
 #ifdef RW_GL3
     // Antialiasing is fixed at start: the window's GL context is multisampled (GTA_MSAA=2/4/8). The game's own menu
@@ -329,6 +331,8 @@ RwBool RwEngineStart() {
         int w = 0, h = 0;
         PortModeSize(&w, &h);
         if (w) SDL_SetWindowSize(*gPortWindowSlot, w, h);
+        PortApplyFullscreenPreference();  // the window exists now: the saved choice, or fullscreen
+        SDL_SyncWindow(*gPortWindowSlot);
         SDL_GetWindowSizeInPixels(*gPortWindowSlot, &w, &h);
         gDevice = port::d3d::CreateDevice(*gPortWindowSlot, w, h);
     }
@@ -1102,8 +1106,23 @@ const std::vector<PortVideoMode>& PortModes() {
     static const int kSizes[][2] = {{640, 480},   {800, 600},   {1024, 768},  {1280, 720},  {1280, 960},
                                     {1280, 1024}, {1366, 768},  {1600, 900},  {1600, 1200}, {1920, 1080},
                                     {1920, 1200}, {2560, 1440}};
-    for (auto& z : kSizes)
-        if (z[0] <= dw && z[1] <= dh) gPortModes.push_back({z[0], z[1], 32, 1});
+    // the sizes of the list above and the ones the display itself offers (SDL), each once, up to the desktop's size
+    std::vector<std::pair<int, int>> sizes;
+    for (auto& z : kSizes) sizes.push_back({z[0], z[1]});
+    sizes.push_back({dw, dh});  // the desktop's own size
+#ifdef RW_GL3
+    if (SDL_WasInit(SDL_INIT_VIDEO)) {
+        int n = 0;
+        SDL_DisplayMode** dm = SDL_GetFullscreenDisplayModes(SDL_GetPrimaryDisplay(), &n);
+        for (int i = 0; dm && i < n; i++) sizes.push_back({dm[i]->w, dm[i]->h});
+        SDL_free(dm);
+    }
+#endif
+    std::sort(sizes.begin(), sizes.end());
+    sizes.erase(std::unique(sizes.begin(), sizes.end()), sizes.end());
+    for (auto& z : sizes)
+        if (z.first >= 640 && z.second >= 480 && z.first <= dw && z.second <= dh)
+            gPortModes.push_back({z.first, z.second, 32, 1});
     return gPortModes;
 }
 }  // namespace
@@ -1161,11 +1180,11 @@ extern "C" int PortWindowResized() {  // 1 if a size the game already had change
 // Cmd/Alt+Enter (platform/input.cpp): fullscreen on the desktop's resolution. While fullscreen the current mode is
 // the desktop mode 0 (not exclusive): an exclusive mode makes the game size its camera to the mode's size where it
 // passes no rectangle (CameraSize 0x763d50), a second picture at the old size. Leaving restores the mode.
-extern "C" void PortToggleFullscreen() {
+static void PortSetFullscreenWindow(bool on) {
 #ifdef RW_GL3
     if (!gPortWindowSlot || !*gPortWindowSlot) return;
     static int sWindowedMode = -1;
-    bool on = !(SDL_GetWindowFlags(*gPortWindowSlot) & SDL_WINDOW_FULLSCREEN);
+    if (on == !!(SDL_GetWindowFlags(*gPortWindowSlot) & SDL_WINDOW_FULLSCREEN)) return;
     if (on) {
         sWindowedMode = gPortMode;
         gPortMode = 0;
@@ -1173,6 +1192,51 @@ extern "C" void PortToggleFullscreen() {
         gPortMode = sWindowedMode;
     }
     SDL_SetWindowFullscreen(*gPortWindowSlot, on);
+#endif
+}
+
+// Whether the window starts fullscreen is kept apart from gta_sa.set (its layout is the game's): one line
+// "fullscreen=0|1" in gta_sa_port.set next to it. Without the file: fullscreen.
+static std::string PortPrefPath() {
+    const char* home = getenv("HOME");
+    return std::string(home ? home : ".") + "/Documents/GTA San Andreas User Files/gta_sa_port.set";
+}
+static bool PortReadFullscreenPref() {
+    bool on = true;
+    if (FILE* f = fopen(PortPrefPath().c_str(), "r")) {
+        char line[64];
+        while (fgets(line, sizeof line, f))
+            if (!strncmp(line, "fullscreen=", 11)) on = atoi(line + 11) != 0;
+        fclose(f);
+    }
+    return on;
+}
+static void PortWriteFullscreenPref(bool on) {
+    if (FILE* f = fopen(PortPrefPath().c_str(), "w")) {
+        fprintf(f, "fullscreen=%d\n", on ? 1 : 0);
+        fclose(f);
+    }
+}
+extern "C" bool PortIsFullscreen();
+
+extern "C" void PortToggleFullscreen() {
+    bool on = !PortIsFullscreen();
+    PortSetFullscreenWindow(on);
+    PortWriteFullscreenPref(on);
+}
+
+// Called once the video mode is set (Win32Platform.cpp): the saved choice, or fullscreen. Not in autokeys runs.
+extern "C" void PortApplyFullscreenPreference() {
+    if (getenv("GTA_AUTOKEYS")) return;
+    PortSetFullscreenWindow(PortReadFullscreenPref());
+}
+
+// The Fullscreen option of the display menu shows this.
+extern "C" bool PortIsFullscreen() {
+#ifdef RW_GL3
+    return gPortWindowSlot && *gPortWindowSlot && (SDL_GetWindowFlags(*gPortWindowSlot) & SDL_WINDOW_FULLSCREEN);
+#else
+    return false;
 #endif
 }
 

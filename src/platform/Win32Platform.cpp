@@ -462,8 +462,14 @@ char** GetVideoModeNames() {
         RwEngineGetVideoModeInfo(&vm, i);
         if (vm.flags & 1) {
             float aspect = (float)vm.height / vm.width;
+#ifdef GTA_PORT
+            // any aspect: the display's own size (a laptop panel is none of the four below) must be in the list
+            (void)aspect;
+            if (vm.width >= 640 && vm.height >= 480 &&
+#else
             if (vm.width >= 640 && vm.height >= 480 &&
                 (aspect == 0.75f || aspect == 0.6f || aspect == 0.625f || aspect == 0.5625f) &&
+#endif
                 ((vm.width == 640 && vm.height == 480) ||
                  (gVideoMem >> 6) - vm.depth * vm.width * vm.height / 8 / 64 > 0xb4000)) {
                 char* name = (char*)MemCalloc(100, 1, 0);
@@ -495,6 +501,7 @@ unsigned gDeviceSelectTscLow; // 0xd1dc68 rdtsc low (name by behaviour, as above
 int gMultipleSubSystems; // 0xd1dc78 more than one subsystem (name by behaviour: RwEngineGetNumSubSystems > 1)
 int gVideoMode = -1; // 0x94db24
 extern int gUseDefaultVideoMode;                                 // 0x94db14: insist on 800x600x32 fullscreen
+
 bool gMode32Bit; // 0xd1dc28 32-bit mode
 
 extern int gWindowActive;     // 0x94db20: window active (set by the window procedure)
@@ -643,8 +650,16 @@ int SelectVideoDevice() {
                         return 0;
                     }
                     RwEngineGetVideoModeInfo(&vm, gVideoMode);
+#ifdef GTA_PORT
+                    // no saved resolution: the display's native size, 32-bit (mode 0 is the desktop's size, not exclusive)
+                    RwVideoMode desktop;
+                    RwEngineGetVideoModeInfo(&desktop, 0);
+                    if (!gUseDefaultVideoMode ||
+                        (vm.width == desktop.width && vm.height == desktop.height && vm.depth == 32 && (vm.flags & 1)))
+#else
                     if (!gUseDefaultVideoMode ||
                         (vm.width == 800 && vm.height == 600 && vm.depth == 32 && (vm.flags & 1)))
+#endif
                         found = true;
                     else
                         gVideoMode++;
