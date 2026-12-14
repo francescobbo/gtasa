@@ -2244,10 +2244,7 @@ void PlantMgrScanTriangles(CPlantColEntEntry* r, CVector* cam, int a2, int first
         CVector dc = *cam - c;
         CVector m01 = (d0 + d1) * 0.5f;
         CVector m12 = (d1 + d2) * 0.5f;
-        // The separate Sum preserves the original x87 load order for the last midpoint.
-        CVector sum;
-        sum.Sum(d2, d0);
-        CVector m20 = sum * 0.5f;
+        CVector m20 = (d2 + d0) * 0.5f;
         if (!(DotProduct(d0, d0) < rangeSq ||
               DotProduct(d1, d1) < rangeSq ||
               DotProduct(d2, d2) < rangeSq ||

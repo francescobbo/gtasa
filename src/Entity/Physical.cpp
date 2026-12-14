@@ -2467,8 +2467,8 @@ bool CPhysical::ApplyCollision(CPhysical* pPhysical, CColPoint& colPoint, float&
                             pObject->m_objectFlags |= 0x40;
                         } else if ((pObject->m_modelIndex == gModel_93fdd0 || pObject->m_modelIndex == gModel_93fdd4) &&
                                    !(pObject->m_objectFlags & 0x40)) {
-                            CVector* op = pObject->m_matrix ? &pObject->m_matrix->pos : (CVector*)&pObject->m_placement;
                             int rr = rand();
+                            CVector* op = pObject->m_matrix ? &pObject->m_matrix->pos : (CVector*)&pObject->m_placement;
                             CPickups::CreateSomeMoney(*op, rr % 100);
                             pObject->m_objectFlags |= 0x40;
                         } else if ((pObject->m_typeStatus & 7) == 4 && !pObject->m_objectData->causesExplosion)
@@ -2552,6 +2552,7 @@ bool CPhysical::ApplyCollision(CPhysical* pPhysical, CColPoint& colPoint, float&
             }
             return true;
         }
+        return false;
     } else if ((m_physicalFlags >> 4) & 1) {
         vecOffsetB = colPoint.point - pPhysical->m_matrix->pos;
         {

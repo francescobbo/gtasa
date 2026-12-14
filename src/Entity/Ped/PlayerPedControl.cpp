@@ -1190,7 +1190,7 @@ void CPlayerPed::ProcessControl() {
         } else if (tt == 2) {
             CVehicle* v = (CVehicle*)tgt;
             health = (float)(v->m_fHealth / 1000.0);
-            CVector offset = (v->m_vecTurnSpeed + v->m_vecMoveSpeed) * gTimeStep;
+            CVector offset = (v->m_vecMoveSpeed + v->m_vecTurnSpeed) * gTimeStep;
             pos = *PLACEABLE_POS(v) + offset;
         } else if (tt == 4) {
             CObject* o = (CObject*)tgt;

@@ -53,13 +53,7 @@ struct CVector : public RwV3d {
         z -= v.z;
         return *this;
     }
-    CVector operator-() const {
-        CVector r;
-        r.x = -x;
-        r.y = -y;
-        r.z = -z;
-        return r;
-    }
+    CVector operator-() const { return CVector(-x, -y, -z); }
     CVector& operator*=(float f) { // 0x41ab70
         x = x * f;
         y = y * f;
@@ -106,33 +100,18 @@ inline float DotProduct(const CVector& a, const CVector& b) { // 0x410150
     return a.y * b.y + a.x * b.x + a.z * b.z;
 }
 
+// + - * build the result with the 3-float constructor, as Android's CVector (debug info) does
 inline CVector operator+(const CVector& a, const CVector& b) { // 0x410200
-    CVector r;
-    r.x = a.x + b.x;
-    r.y = a.y + b.y;
-    r.z = a.z + b.z;
-    return r;
+    return CVector(a.x + b.x, a.y + b.y, a.z + b.z);
 }
 inline CVector operator-(const CVector& a, const CVector& b) { // 0x410240
-    CVector r;
-    r.x = a.x - b.x;
-    r.y = a.y - b.y;
-    r.z = a.z - b.z;
-    return r;
+    return CVector(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 inline CVector operator*(float f, const CVector& v) { // 0x410280
-    CVector r;
-    r.x = f * v.x;
-    r.y = f * v.y;
-    r.z = f * v.z;
-    return r;
+    return CVector(f * v.x, f * v.y, f * v.z);
 }
 inline CVector operator*(const CVector& v, float f) { // 0x4102b0
-    CVector r;
-    r.x = v.x * f;
-    r.y = v.y * f;
-    r.z = v.z * f;
-    return r;
+    return f * v;
 }
 CVector operator/(const CVector& v, float f); // 0x4102e0 (out of line in the original: the callers call it)
 
