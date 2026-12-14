@@ -133,7 +133,6 @@ addr	size	score	function	source	android
 0x4fbf30	2984	23.1%	CAESoundManager::Service	src/Audio/Managers/AESoundManager.cpp	Audio/AESoundManager.cpp:541
 0x4476d0	2975	25.2%	CreateAttackWave	src/World/GangWars.cpp	
 0x64da60	2973	18.0%	CTaskComplexKillPedOnFootArmed::CreateNextSubTask	src/Tasks/TaskTypes/TaskComplexDestroyCarSubTasks.cpp	Task/TaskAttack.cpp:4827
-0x54ac90	2954	91.3%	CFireMgr::Update	src/Fx/FireUpdate.cpp	
 0x6cef60	2943	24.8%	CAutomobile::UpdateMovingCollision	src/Entity/Vehicle/AutomobileHydraulics.cpp	Vehicles/Automobile.cpp:872
 0x60ddc0	2930	16.4%	ComputeEntityBoundingBoxCornersUncached	src/Entity/Ped/PedObstacleRouting.cpp	
 0x58f510	2879	38.2%	CMenuMgr::DrawBackgroundAndPage	src/menu/MenuMgr.cpp	

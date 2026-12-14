@@ -1214,6 +1214,11 @@ operands with weight `SU / n / hash`; the larger is evaluated first, a tie keeps
   multiple of 1024).
 - A key is taken at the first reference. `float w; w = 0.0f;` at the top of the function gives `w` an early key;
   put a dead reference where it used to be declared so the keys after it stay.
+- Fields of a struct local get one key each, in first-reference order. A dot product evaluated y-term first
+  where the original does x first: dead stores `v.y = 0.0f; v.z = 0.0f;` before the real assignment give y and z
+  earlier keys without changing code. Moving the real statements reorders the code instead (0x54ac90).
+  A swap that no source spelling of the expression changes (`a * b` vs `b * a`) is a key problem: run
+  `c2.py <addr> solve sorts`; it named the dead `float f = 0.0f;` at the top that fixed five `g * f` sites.
 - Loop preheader order: source assignments (`float* p = a;`) come first, then the pointers the optimiser makes for
   `b[i]`, in creation order. Two source pointers with the same stride are merged into one plus a difference
   (`[ecx+ebx]`); if the original keeps two registers, one is source-level and the other is an index. The one

@@ -298,6 +298,7 @@ static inline CVector Sub_54a(const CVector& a, const CVector& b) {
 // name from Android CFireManager::Update (ProcessFire per active fire, riot fire / riot_smoke every 500 ms)
 // 0x54ac90 target: ?Update@CFireMgr@@QAEXXZ
 __declspec(noinline) void CFireMgr::Update() {
+    float f = 0.0f; // dead store, only to match: an early symbol key puts g * f in the original's operand order
     if (gReplayMode == 1)
         return;
     for (int i = 0; i < 60; i++)
@@ -329,6 +330,8 @@ __declspec(noinline) void CFireMgr::Update() {
         d.y = ty;
         d.z = tz;
         d.Normalise();
+        fwd.y = 0.0f; // dead stores, only to match: field keys y, z before x give the dot product's x-term first
+        fwd.z = 0.0f;
         if (gCamera.m_matrix) {
             fwd = gCamera.m_matrix->up;
         } else {
@@ -410,7 +413,7 @@ __declspec(noinline) void CFireMgr::Update() {
         }
         if (sum > 4.0f && cnt != 0) {
             float size = 7.0 < sum - 6.0 + 3.0 ? 7.0 : sum - 6.0 + 3.0;
-            float f = (float)(rand() / 32767.0);
+            f = (float)(rand() / 32767.0);
             CFire* rec = &records[bi];
             CVector sp = rec->pos;
             f = (float)(f * 0.3999999761581421 + 0.6000000238418579);
