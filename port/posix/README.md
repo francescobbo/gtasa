@@ -20,6 +20,16 @@ the game folder. The path must be at most 96 bytes (the game's root buffer is 12
 build/macos/cmake/gta_sa --game-dir ~/Projects/gta-sa
 ```
 
+Test runs without playing up to a scene: environment variables, listed at the top of `game/debugstart.cpp`
+(`GTA_LOAD_SLOT`, `GTA_TELEPORT`, `GTA_SKIPSCENES`, `GTA_POSLOG`, `GTA_MISSION_TP`, `GTA_NOPAUSE`, ...) and
+`GTA_AUTOKEYS` for timed keys (`platform/input.cpp`). Example: Sweet's next mission from save slot 1, its scenes
+skipped, the game still running while another window has the focus:
+
+```
+GTA_NOPAUSE=1 GTA_SKIPSCENES=1 GTA_POSLOG=1 GTA_LOAD_SLOT=1 GTA_TELEPORT='$1848' \
+  GTA_AUTOKEYS="wait:3000,enter,wait:2000,enter" build/macos/cmake/gta_sa --game-dir ~/Projects/gta-sa
+```
+
 Configure with `-DGTA_LIBRW_GL3=ON` to draw (the default backend is librw's null one).
 
 Needs `brew install sdl3 libvorbis`. libjpeg is built from `third_party/jpeg-6b` (the system one is another
