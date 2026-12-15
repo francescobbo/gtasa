@@ -14,11 +14,28 @@ ROOT = Path(__file__).resolve().parents[2]
 
 @unittest.skipUnless(os.environ.get("C2_LIVE") == "1", "requires c2scope, MSVC and the game")
 class JointTests(unittest.TestCase):
-    def test_bike_frame_replay(self):
+    def setUp(self):
         self.enterContext(patch.object(sys, "path", [str(ROOT / "tools"), str(ROOT / "tools/tests"), *sys.path]))
-        from bike_fixture import restore_bike
         self.enterContext(warnings.catch_warnings())
         warnings.filterwarnings("ignore", category=ResourceWarning, module="^(match|stackmap)$")
+
+    def test_damping_copy(self):
+        from bike_fixture import restore_bike
+        import c2
+        work = Path(self.enterContext(tempfile.TemporaryDirectory(dir=ROOT / "build")))
+        src = restore_bike(work)
+        report = work / "copies.json"
+        self.enterContext(patch.object(c2, "OUT", str(work)))
+        args = ["--src", str(src), "--name", "gBikeAngular", "--at", "6e7ca8", "--json", str(report)]
+        self.assertEqual(c2.one(0x6e7b10, "copies", args), 0)
+        copy, = json.loads(report.read_text())
+        self.assertEqual(copy["lower"], [0, 4, 8])
+        for stage in ("peeps", "schedule", "emit"):
+            self.assertEqual(copy[stage], dict(loads=[0, 4, 8], stores=[0, 4, 8]))
+        self.assertEqual(copy["target"], dict(base=0x94a578, loads=[8, 0, 4], stores=[8, 0, 4]))
+
+    def test_bike_frame_replay(self):
+        from bike_fixture import restore_bike
         import c2
         work = Path(self.enterContext(tempfile.TemporaryDirectory(dir=ROOT / "build")))
         # Restore the 4,283-instruction near miss in a private copy. The three

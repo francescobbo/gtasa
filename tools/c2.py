@@ -18,7 +18,7 @@ Usage: c2.py list                           discover Python tools and Rust binar
        c2.py <addr> realize try-regs [--src FILE] [--dry-run] [--top N] [--out DIR] [--json FILE]   swapped callee-saved registers
        c2.py <addr> realize try-constants [--at VA] [--src FILE] [--dry-run] [--top N] [--out DIR] [--json FILE]   duplicated x87 constant loads
        c2.py <addr> realize try-lifetimes [--src FILE] [--dry-run] [--top N] [--out DIR] [--json FILE]   reuse vectors or split output pointers
-       c2.py <addr> realize try-x87 [--at VA] [--combine | --protect | --pools | --joint | --inline] [--getters HEADER] [--android-dwarf armv7|arm64] [--src FILE] [--bundle FILE] [--dry-run] [--top N] [--out DIR]
+       c2.py <addr> realize try-x87 [--at VA] [--combine | --protect | --pools | --joint | --walk | --inline] [--getters HEADER] [--android-dwarf armv7|arm64] [--src FILE] [--bundle FILE] [--dry-run] [--top N] [--out DIR]
                                                  rank source edits for one x87 swap or combine edits across sites
        c2.py <addr> loadcse | constregs | icount | feshape | framefields | lift | il2c | judge
        c2.py <addr> helpersweep | rwsweep | regroles | sulever
@@ -42,6 +42,7 @@ Usage: c2.py list                           discover Python tools and Rust binar
        c2.py <addr> use-audit [--src FILE] [--elided | --off OFF[,OFF] | --elem NAME]   every AddStackElement count
                                                  (always +1) against our listing's refs (c2uses.py)
        c2.py <addr> il [--src FILE] [ARGS]       compiler IL at pass entry; --at PASS[,PASS] and --grep RE filter it
+       c2.py <addr> copies [--line N] [--at VA]    unrolled block copies from Lower to emission, vs original global loads
        c2.py <addr> colours [--src FILE] [--col C] [--elem RE] [--min-size N]   every frame colour in final order:
                                                  offset, size, uses, sort key, members, the element that opened
                                                  it and, per older colour it could have joined by size, the
@@ -270,7 +271,7 @@ def slot_search(addr, variant, d, args, img, solve):
 
 
 SOURCE_TOOLS = {
-    "fields": "c2fields",
+    "fields": "c2fields", "copies": "c2copy",
     "x87": "c2x87", "x87round": "x87round", "fpp": "c2fpp", "force": "c2force",
     "sched": "c2sched", "schedwant": "schedwant", "trace": "c2trace", "scratch-trace": "c2scratch",
     "inline": "symkeys", "solve": "c2solve", "il2c": "il2c",
@@ -288,7 +289,7 @@ ANDROID_UNITS = {"BikeControl": "Bike"}
 def source_command(mode, addr, d, src, fn, args, img):
     tool = SOURCE_TOOLS[mode]
     before, extra = [], []
-    compare = mode in ("fields", "force", "icount", "lift", "judge", "regroles", "helpersweep", "rwsweep", "solve", "effectmine")
+    compare = mode in ("copies", "fields", "force", "icount", "lift", "judge", "regroles", "helpersweep", "rwsweep", "solve", "effectmine")
     if mode == "x87round":
         extra = img
     elif mode == "fpp" and "--at-orig" in args:

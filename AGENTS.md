@@ -77,6 +77,8 @@ Finishing a task, reporting progress, reaching MATCH or committing does not trig
    Try `python3 -I tools/c2.py <addr> realize try-x87 --at VA --out build/candidates/<addr>`
    for one site. For multiple swaps, **start with** `python3 -I tools/c2.py <addr> realize try-x87 --combine --top 1 --out build/candidates/<addr>`.
    Shared operands make isolated edits interfere. See the [six-swap replay](docs/c2.md#solving-the-six-swaps-together).
+   For optimizer temporaries (`$o`), use [`try-x87 --walk --top 1`](docs/c2.md#replaying-optimizer-temporaries)
+   to balance edits in compiler visit order and compare aligned losses.
    If only EAX/ECX/EDX differ when passing local addresses, run
    `python3 -I tools/c2.py <addr> realize why-scratch` to locate the first wrong pick.
    For a guarded member call taking addresses of same-typed pointer locals, try

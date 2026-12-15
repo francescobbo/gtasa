@@ -88,6 +88,10 @@ class C2Tests(unittest.TestCase):
                                     "--", *c2.FLAGS)
             c2.one(0x1234, "il", ["--diff", "PassA,PassB"])
             self.assertIn("PassA,PassB", call.call_args.args)
+            c2.one(0x1234, "copies", ["--name", "vec", "--at", "1238", "--json", "copies.json"])
+            call.assert_called_with("c2copy", "u.cpp", "--func", "?F", "--asm-vs", "orig.s",
+                                    "--name", "vec", "--at", "1238", "--json",
+                                    str(Path("copies.json").absolute()), "--", *c2.FLAGS)
             for mode in ("schedwant", "force", "icount", "regroles"):
                 c2.one(0x1234, mode, [])
                 self.assertEqual(call.call_args.args[4:8], ("--asm-vs", "orig.s", "--asm-func", "?F"))

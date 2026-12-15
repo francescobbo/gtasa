@@ -8,15 +8,14 @@ the diary is in `handoff.md` and `git log --grep ProcessControl`.
 
 ### Returning to the bike after the CVector changes
 
-The original match is historical. The cleaned-up function uses the shared vector operators and
-Android's inline getters. The Steam build computes the speed twice at 0x6eb000 and 0x6eb030,
-where Android reuses one result. Preserve both evaluations.
+The cleaned-up function reached MATCH again on 2026-12-16 with the shared
+vector operators and Android's inline getters. All 14,484 bytes and 351
+relocations match. The Steam build computes the speed twice at 0x6eb000 and
+0x6eb030, where Android reuses one result. Preserve both evaluations.
 
-The current version reaches 4,294/4,297 exact aligned instructions and 99.98% positional
-byte agreement. The body (14,484 bytes), frame (408 bytes), canonical instruction
-counts and x87 instruction order match. Only the damping copy differs. The three
-store displacements show up in the byte comparison and the three corresponding
-loads show up in `score.py --relocs`.
+At `e94a81d3`, 4,294 of 4,297 instructions matched. Three store displacements
+differed in the damping copy and three corresponding loads differed in
+`score.py --relocs`.
 Check indexed array accesses manually because
 `python3 -I tools/c2.py 6e7b10 want --diag` misses them.
 
@@ -115,8 +114,16 @@ wheelie multiplier before the first direct time step reference. This gives
 the original time step load followed by the multiplier.
 
 Check `python3 -I tools/score.py 6e7b10 --relocs` as well as instruction order.
-The three remaining relocation differences are the damping copy at 0x6e7ca8.
-It reads x/y/z where Steam reads z/x/y, with corresponding stores.
+To inspect the three damping copy differences at 0x6e7ca8, first run
+`git show e94a81d3:src/Entity/Vehicle/BikeControl.cpp > build/bike-before.cpp`.
+`python3 -I tools/c2.py 6e7b10 copies --src build/bike-before.cpp --name gBikeAngular --at 6e7ca8`
+traces the single 12-byte assignment at IL offset 44. MSVC creates moves
+at offsets 0, 4, 8 and retains that order through emission. Steam reads
+and writes offsets 8, 0, 4. Direct initialization, assignment, construction
+from the RenderWare base, a const reference and whole-vector `memcpy` all
+followed the same 0, 4, 8 path in ProcessControl. MSVC 16's ordinary
+unrolled copy loop increments the offset by the transfer width. Look for
+a different input to Lower before adjusting the scheduler.
 `python3 -I tools/c2.py 6e7b10 sched --all` shows the three load/store
 pairs already ordered x/y/z before scheduling (region 13, lexical positions
 4–9). The scheduler interleaves them with the damping scale and matrix setup.
@@ -130,9 +137,50 @@ the otherwise dead z store. This experiment gives zero relocation differences
 with `python3 -I tools/score.py 6e7b10 --relocs FILE.cpp`, but only 4,186
 exact instructions. The split creates two extra field symbols before `angular`
 (`_damping+8.b4` and `_damping+0.b8`). The separate force adds another local
-before the first rotation. Compare those symbols and the later x87 orders
-before pursuing this route. Keep the ordinary Android vector copy in source
-until the rest of the function can be preserved.
+before the first rotation.
+
+The [split-copy fixture](../tools/tests/bike_split.patch) recovers **4,279 of
+4,297** instructions with the correct 14,484 bytes, 0x198 frame and no missing
+or extra instructions by shape. Reproduce it on a copy of the unit:
+
+```sh
+mkdir -p build/bike-split
+file=build/bike-split/BikeControl.cpp
+cp src/Entity/Vehicle/BikeControl.cpp "$file"
+patch -l -s -f "$file" tools/tests/bike_split.patch
+python3 -I tools/score.py 6e7b10 --nonexact --try "$file"
+python3 -I tools/score.py 6e7b10 --relocs "$file"
+```
+
+Removing the bike flags, centre and compression aliases compensates for the
+three extra early symbols. Bind the wheel speed reference immediately before
+the axle array. A value local for stoppie speed, the front rotation call,
+the rear right-axis accessor and the scalar order in the burnout force also
+affect earlier x87 choices. Compare the allocation streams after inlining.
+
+The five remaining x87 sites are the second turn offset (0x6e804c), averaged
+turn speed (0x6e8225), ground normal (0x6e924f), first front projection
+(0x6e97c2, first visible difference at 0x6e97b1) and stoppie damping
+(0x6eb2dc). Only the last one produces a relocation diagnostic, at 0x6eb2e2.
+Frame replay alone cannot change the two optimizer temporaries at 0x6e8225.
+Replacing the early wheelie lean reference with a turn speed reference for
+the x component gets 4,281 but reverses the two global loads at 0x6eb0d0
+and 0x6eb0d6. Keep checking those targets even on an improved score.
+The successful route starts with the 4,279 fixture. Run [optimizer replay](c2.md#replaying-optimizer-temporaries)
+to group the first angular product and use compound subtraction for rear wheel
+speed. MSVC visits the airborne front-wheel update **before** the first
+projection and the airborne rear-wheel update **between** the two projections.
+The first candidate fixed both 0x6e804c and 0x6e97c2 with no aligned x87 losses
+(4,288). Its seven-byte shortening made positional agreement fall below 49%.
+
+Writing `inverseCount * m_groundNormal` restored the size (4,291). The remaining
+optimizer keys at 0x6eb2dc and 0x6e8225 needed shifts of +1 and +2 respectively.
+Group the y damping product and the y sum in the second turn offset, then
+remove the two groups in brake and front brake bias to cancel the shift before
+the wheels. That left just 0x6e92ae (4,295). Use `Multiply3x3_MV` directly for
+the suspension end point and `RotateVectorTo` for the first front wheel.
+Moving those inline allocations across the dot product fixed the final pair
+without disturbing the other sites.
 
 ## The one rule
 

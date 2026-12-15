@@ -778,30 +778,30 @@ void CBike::ProcessControl() {
     if (status == 2)
         return;
 
-    unsigned char& bikeFlags = m_bikeFlags;
-    if ((bikeFlags & 0x10) &&
+    if ((m_bikeFlags & 0x10) &&
         (fabsf(m_matrix->right.z) > 0.35f || fabsf(m_matrix->up.z) > 0.5f))
-        bikeFlags &= ~0x10;
+        m_bikeFlags &= ~0x10;
 
+    CVector damping;
     // The early initialization gives the resting lean blend its x87 evaluation order at 0x6e85c3.
     float restWeight = 0.0f;
     tHandlingData*& handling = m_pHandling;
-    if (!(flags & 2) && !(bikeFlags & 0x18)) {
-        const CVector& centre = handling->m_vecCentreOfMass;
-        m_vecCentreOfMass.x = centre.x;
-        m_vecCentreOfMass.y = centre.y;
+    if (!(flags & 2) && !(m_bikeFlags & 0x18)) {
+        m_vecCentreOfMass.x = m_pHandling->m_vecCentreOfMass.x;
+        m_vecCentreOfMass.y = m_pHandling->m_vecCentreOfMass.y;
         tBikeHandlingData* bikeHandling = m_BikeHandling;
         m_vecCentreOfMass.z = bikeHandling->m_fNoPlayerCOMz;
     } else {
         float dampingScale = 1.0f;
-        CVector damping = gBikeAngularDamping_94a578;
+        // Steam copies z before x and y. The wheel calls keep this whole vector live.
+        memcpy(&damping.z, &gBikeAngularDamping_94a578.z, sizeof(float));
+        memcpy(&damping, &gBikeAngularDamping_94a578, 2 * sizeof(float));
         CVector angular = Multiply3x3_VM(m_vecTurnSpeed, *m_matrix);
         if ((m_typeStatus >> 3) == 0) {
-            float* compression = m_suspensionCompression;
-            if (compression[0] >= 1.0f && compression[1] >= 1.0f) {
+            if (m_suspensionCompression[0] >= 1.0f && m_suspensionCompression[1] >= 1.0f) {
                 dampingScale = 100.0f;
                 float stat = (float)(GetStatModifier(13) * (double)0.2f);
-                if ((compression[2] < 1.0f || compression[3] < 1.0f) && m_matrix->up.z > 0.0f) {
+                if ((m_suspensionCompression[2] < 1.0f || m_suspensionCompression[3] < 1.0f) && m_matrix->up.z > 0.0f) {
                     CMatrix* mm = m_matrix;
                     damping.x -= stat * fabsf(m_BikeHandling->m_fWheelieAng - mm->up.z) > (double)0.05f
                                      ? (double)0.05f
@@ -820,31 +820,32 @@ void CBike::ProcessControl() {
             }
         }
 
-        damping.x = damping.x * (1.0f / (angular.x * dampingScale * angular.x + 1.0f));
-        damping.y = (1.0f / (1000.0f * angular.y * angular.y + 1.0f)) * damping.y;
+        // These groupings and the turn offset below preserve MSVC x87 operand order.
+        damping.x = damping.x * (1.0f / ((angular.x * dampingScale) * angular.x + 1.0f));
+        damping.y = (1.0f / ((1000.0f * angular.y) * angular.y + 1.0f)) * damping.y;
         damping.x = pow(damping.x, CTimer::GetTimeStep());
         damping.y = pow(damping.y, CTimer::GetTimeStep());
         float rightDelta = angular.x * damping.x - angular.x;
         float forwardDelta = angular.y * damping.y - angular.y;
         CMatrix* matrix = m_matrix;
+        CVector turnForce;
         // Each rotation and its force offset share one stack slot at -0x38.
         {
-            damping = -1.0f * matrix->at * forwardDelta * m_turnMass;
+            turnForce = -1.0f * matrix->at * forwardDelta * m_turnMass;
             CVector turnOffset;
             const CVector& rotatedCentre = *RotateVectorTo(&turnOffset, *matrix, m_vecCentreOfMass);
             turnOffset.Set(rotatedCentre.x + matrix->right.x, rotatedCentre.y + matrix->right.y, rotatedCentre.z + matrix->right.z);
-            ApplyTurnForce(damping, turnOffset);
+            ApplyTurnForce(turnForce, turnOffset);
         }
         matrix = m_matrix;
         const CVector& up = matrix->at;
-        damping = up * rightDelta * m_turnMass;
+        turnForce = up * rightDelta * m_turnMass;
         {
             CVector turnOffset;
             const CVector& rotatedCentre = *RotateVectorTo(&turnOffset, *matrix, m_vecCentreOfMass);
             const CVector& forwardAxis = matrix->up;
-            // Reading x directly preserves the x87 operand order at 0x6e804c.
-            turnOffset.Set(matrix->up.x + rotatedCentre.x, forwardAxis.y + rotatedCentre.y, forwardAxis.z + rotatedCentre.z);
-            ApplyTurnForce(damping, turnOffset);
+            turnOffset.Set(matrix->up.x + rotatedCentre.x, (forwardAxis.y + rotatedCentre.y), forwardAxis.z + rotatedCentre.z);
+            ApplyTurnForce(turnForce, turnOffset);
         }
         status = m_status;
         if (status != 0) {
@@ -856,7 +857,7 @@ void CBike::ProcessControl() {
     const float& wheelieLean = gBikeWheelieLean_94a5d8;
     CVector motion;
     bool rest = false;
-    if (!(bool)((m_flags >> 4) & 1) && (status == 4 || status == 5) && !(bikeFlags & 8)) {
+    if (!(bool)((m_flags >> 4) & 1) && (status == 4 || status == 5) && !(m_bikeFlags & 8)) {
         // The original tests the last suspension line four times (sic).
         bool forcedRest = false;
         if (!(m_vehicleFlagBytes[3] & 1) && m_vecMoveSpeed.x == 0.0f &&
@@ -873,7 +874,6 @@ void CBike::ProcessControl() {
         motion.Set(averagedSpeed.x + m_vecMoveSpeed.x, averagedSpeed.y + m_vecMoveSpeed.y, averagedSpeed.z + m_vecMoveSpeed.z);
         averagedSpeed = motion / 2.0f;
         CVector& averagedTurn = m_vecTorque;
-        // The direct x read also determines the operand order at 0x6e8225.
         motion.Set(m_vecTorque.x + m_vecTurnSpeed.x, averagedTurn.y + m_vecTurnSpeed.y, averagedTurn.z + m_vecTurnSpeed.z);
         averagedTurn = motion / 2.0f;
         // The PC build calls the out-of-line MagnitudeSqr for both averages (0x6e82ab, 0x6e82d8).
@@ -916,7 +916,7 @@ void CBike::ProcessControl() {
         fabsf(DotProduct(m_vecLastCollisionImpactVelocity, m_matrix->GetRight())) > 0.5f &&
         m_vecMoveSpeed.MagnitudeSqr() < (double)0.1f)
         horizontalForce = true;
-    else if (bikeFlags & 8)
+    else if (m_bikeFlags & 8)
         horizontalForce = true;
 
     // End the world-up vector's lifetime before taking the address of the
@@ -925,7 +925,7 @@ void CBike::ProcessControl() {
         CVector worldUp;
         if (rest) {
             SkipPhysics();
-            unsigned char tilt = bikeFlags >> 4;
+            unsigned char tilt = m_bikeFlags >> 4;
             m_vehicleFlagBytes[3] &= 0xde;
 
             if ((tilt & 1) && m_leanInput < (PI / 9.0f))
@@ -948,7 +948,7 @@ void CBike::ProcessControl() {
             } else if (flags & 2) {
                 goto steeringDone;
             }
-            if (!(bikeFlags & 0x18)) {
+            if (!(m_bikeFlags & 0x18)) {
                 float& steer = m_steerAngle;
                 if (m_matrix->right.z < 0.0f) {
                     if (steer > -0.4363323152065277)
@@ -976,7 +976,7 @@ void CBike::ProcessControl() {
                             if (DotProduct(m_vecMoveSpeed, mm->up) > 0.25f) {
                                 float push = (float)(m_mass * (double)0.2f * (double)0.008f * gTimeStep);
                                 ApplyMoveForce(push * m_matrix->up);
-                                bikeFlags |= 0x20;
+                                m_bikeFlags |= 0x20;
                             }
                         }
                     }
@@ -1049,7 +1049,7 @@ void CBike::ProcessControl() {
                     CColLine* line = lines + i;
                     suspMatrix = m_matrix;
                     CVector rotated;
-                    points[i] = *RotateVectorTo(&rotated, *suspMatrix, line->end);
+                    points[i] = *Multiply3x3_MV(&rotated, suspMatrix, &line->end);
                 }
             }
             {
@@ -1122,12 +1122,12 @@ void CBike::ProcessControl() {
             float forwardSpeed = DotProduct(m_vecMoveSpeed, GetMatrixRef().up);
             float drive = handling->m_transmissionData.CalcDriveAcceleration(&m_gasPedal, &m_currentGear, &m_gearChangeTime, &forwardSpeed, 0, 0, m_rearWheelContact, gCheatActive[28]);
             drive /= m_fVelocityFrequency;
-            float brake = (handling->m_fBrakeDeceleration * m_brakePedal) * gTimeStep;
+            float brake = handling->m_fBrakeDeceleration * m_brakePedal * gTimeStep;
             bool plain = (m_typeStatus >> 3) != 0 && (m_typeStatus >> 3) != 8 && (handling->m_nHandlingFlags & 8);
             // Initialize before the grip biases for the front projection and tyre grip x87 load orders.
             float frontProjection = 0.0f;
             float wheelAdhesion = 0.0f;
-            float frontBrakeBias = plain ? 1.0f : (2.0f * handling->m_fBrakeBias);
+            float frontBrakeBias = plain ? 1.0f : 2.0f * handling->m_fBrakeBias;
             rearBrakeBias = plain ? 1.0f : 2.0f * (1.0f - handling->m_fBrakeBias);
             float frontGripBias = plain ? 1.0f : 2.0f * handling->m_fTractionBias;
             float rearGripBias = plain ? 1.0f : 2.0f - frontGripBias;
@@ -1155,7 +1155,7 @@ void CBike::ProcessControl() {
             if (m_nNoOfContactWheels != 0) {
                 float count = m_nNoOfContactWheels;
                 float inverseCount = 1.0f / count;
-                m_groundNormal = m_groundNormal * inverseCount;
+                m_groundNormal = inverseCount * m_groundNormal;
                 if (DotProduct(m_groundNormal, m_matrix->at) < -0.5f) {
                     m_groundNormal *= -1.0f;
                 }
@@ -1163,7 +1163,9 @@ void CBike::ProcessControl() {
                 m_groundNormal = CVector(0.0f, 0.0f, 1.0f);
             }
             const unsigned char frontLine = m_suspensionCompression[0] < m_suspensionCompression[1] ? 0 : 1;
-            CVector wheelSpeed, axles[2];
+            // Reuse the damping slot to match. Each wheel overwrites it before reading.
+            CVector& wheelSpeed = damping;
+            CVector axles[2];
             axles[0].x = 0.0f;
             axles[0].y = lines[0].start.y;
             float wheelDiameter = ((CVehicleModelInfo*)model)->m_fWheelSizeFront;
@@ -1189,7 +1191,7 @@ void CBike::ProcessControl() {
             grip = (float)(m_gripScale * gBikeGripScale * handling->m_fTractionMultiplier * 0.25);
             const float& steer = m_steerAngle;
             status = m_status;
-            if (status != 0 && (bikeFlags & 0x10) && !(bikeFlags & 8)) {
+            if (status != 0 && (m_bikeFlags & 0x10) && !(m_bikeFlags & 8)) {
                 if (lean < (PI / 9.0f))
                     lean = (float)(lean + gTimeStep * (double)(PI * 3.0f / 360.0f));
             } else if (fabsf(m_vecMoveSpeed.x) < 0.01f && fabsf(m_vecMoveSpeed.y) < 0.01f && steer == 0.0f) {
@@ -1217,7 +1219,6 @@ void CBike::ProcessControl() {
                     steeringScale = 1.0f;
                 if ((m_typeStatus & 0xf8) != 0)
                     steeringScale = 1.0f;
-                // These parentheses preserve the x87 operand order in the first front projection.
                 lean = (steer * steeringScale);
             }
             // The handling flags cannot overlap the saved velocity. This lets MSVC
@@ -1291,7 +1292,7 @@ void CBike::ProcessControl() {
                     float rearAxleGrip = grip;
                     float rearAxleBrake = brake;
                     CVector forward = m_matrix->up;
-                    CVector right = m_matrix->right;
+                    CVector right = m_matrix->GetRight();
                     const CVector& normal = m_wheelColPoints[rearLine].normal;
                     float normalProjection = DotProduct(forward, normal);
                     forward -= normalProjection * normal;
@@ -1313,7 +1314,7 @@ void CBike::ProcessControl() {
                         } else if (m_burnout < 1.0f && m_gasPedal > 0.75f) {
                             rearAxleGrip *= m_burnout;
                             float force = (1.0f - m_burnout) * steer * turnMass * -0.0007f;
-                            ApplyTurnForce(points[2], force * m_matrix->right * gTimeStep); // sic: the original passes the point first
+                            ApplyTurnForce(points[2], m_matrix->right * force * gTimeStep); // sic: the original passes the point first
                         }
                     }
                     if (gBikeWheelDrive_6e > 0.0f && brake > 0.0f)
@@ -1352,7 +1353,7 @@ void CBike::ProcessControl() {
                     else if (drive != 0.0f) {
                         if (drive > 0.0f) {
                             if (m_wheelSpeed[1] < 1.0f)
-                                m_wheelSpeed[1] = (float)(m_wheelSpeed[1] - (double)0.1f);
+                                m_wheelSpeed[1] -= (double)0.1f;
                         } else if (m_wheelSpeed[1] > -1.0f) {
                             m_wheelSpeed[1] = (float)(m_wheelSpeed[1] + (double)0.05f);
                         }
@@ -1440,8 +1441,8 @@ void CBike::ProcessControl() {
             }
             CMatrix* lm;
             float& target = m_leanTarget;
-            if (!(flags & 2) && !(bikeFlags & 8)) {
-                if (bikeFlags & 0x10) {
+            if (!(flags & 2) && !(m_bikeFlags & 8)) {
+                if (m_bikeFlags & 0x10) {
                     weight = pow(0.97f, gTimeStep);
                     lm = m_matrix;
                     float angle = asin(lm->right.z);
@@ -1588,7 +1589,7 @@ void CBike::ProcessControl() {
             m_vecTurnSpeed.z = 0.0f;
         }
 
-        if (!(flags & 2) && !(bikeFlags & 0x18))
+        if (!(flags & 2) && !(m_bikeFlags & 0x18))
             return;
         float alignment = DotProduct(m_groundNormal, m_matrix->right);
         if (alignment > 1.0f)
@@ -1602,7 +1603,7 @@ void CBike::ProcessControl() {
         const CVector& rightAxis = m_matrix->right;
         if (flags & 2) {
             ApplyTurnForce(alignment * -0.07f * m_turnMass * vertical * gTimeStep, centre + rightAxis);
-            bikeFlags &= 0xef;
+            m_bikeFlags &= 0xef;
         } else {
             ApplyTurnForce(alignment * -0.1f * m_turnMass * vertical * gTimeStep, centre + rightAxis);
         }
@@ -1647,7 +1648,7 @@ void CBike::ProcessControl() {
         } else if (error < -0.15f) {
             error = -0.3f - error > 0.0f ? 0.0f : -0.3f - error;
         }
-        const float& speed = sqrtf(m_vecMoveSpeed.MagnitudeSqr());
+        float speed = sqrtf(m_vecMoveSpeed.MagnitudeSqr());
         float limit = speed > 0.1f ? 0.1f : speed;
         error = m_BikeHandling->m_fStoppieStabMult * limit * error;
         error *= GetStatModifier(12);
