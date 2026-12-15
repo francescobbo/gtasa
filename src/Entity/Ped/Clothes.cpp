@@ -992,11 +992,11 @@ void Func_5be6f0(RwTexture* tex, RwTexture* fatTex, RwTexture* rippedTex, float 
     ResumeCounter();
 }
 
+// The first 1024 bytes hold the 256-colour palette. The tree uses the rest.
 void Func_5c01c0(char* p, int n); // 0x5c01c0
-char g_d1a028[7168]; // 0xd1a028
 // 0x5bea30
 void Func_5bea30(int a0) {
-    Func_5c01c0(g_d1a028, 0x3c00);
+    Func_5c01c0(&gColPluginBuf.bytes[1024], 0x3c00);
     g_c4ece4.Func_5c0000(a0);
 }
 
@@ -1380,7 +1380,6 @@ void Func_7786f0();                           // 0x7786f0
 void Func_778700();                           // 0x778700
 void Func_5bfce0();                           // 0x5bfce0
 void Func_5c01c0(char* buf, int n);           // 0x5c01c0
-extern char g_d1a028[7168];                           // 0xd1a028
 
 // 0x5bf5e0
 // Draft (Ghidra-based): rebuilds the 256-entry palette at gColPluginBuf from raster data.
@@ -1398,7 +1397,7 @@ void Func_5bf5e0(RwRaster** param_1, int param_2) {
     Func_7786f0();
     local_8 = (unsigned char*)RwRasterLock(iVar2, 0, 2);
     puVar4 = (int*)RwRasterLockPalette(iVar2, 2);
-    Func_5c01c0(g_d1a028, 0x3c00);
+    Func_5c01c0(&gColPluginBuf.bytes[1024], 0x3c00);
     g_c4ece4.Func_5c0000(0x100);
     iVar6 = 0;
     pbVar7 = local_8;

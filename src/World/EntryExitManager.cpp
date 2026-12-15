@@ -400,7 +400,6 @@ float gAccelConstX10EntryExitManager = gAccelConstEntryExitManager * 10.0; // 0x
 unsigned int gGlobalDraft_9e2214; // 0x9e2214
 CEntity* g_9e2218[32];            // 0x9e2218
 
-CEntity* gCastDraft_d19d28[192]; // 0xd19d28
 CQuadTreeNode* gEntryExitTree;   // 0x9e22a8
 CEntryExit* gEntryExitActive;    // 0x9e22ac (the entry exit being used)
 char gEntryExitsDisabled;                   // 0x9e2212 name: Android CEntryExitManager::ms_bDisabled
@@ -628,7 +627,7 @@ void Func_441770() {
     int iVar4;
     CEntity** piVar5;
 
-    piVar5 = gCastDraft_d19d28;
+    piVar5 = &gColPluginBuf.entities[64];
     iVar2 = Func_56ae40(piVar5, 6.0f, (RwMatrix*)0);
     pvVar3 = FindPlayerPed(-1);
     iVar4 = 0;

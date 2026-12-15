@@ -592,7 +592,6 @@ void Func_736e40(unsigned char a);                                              
 short GetNumberLines_738050(float x, float y, const char* s);                                 // 0x738050
 void GxtStrcpy(const char* src, char* dst);                                            // 0x735c40
 void InsertNumbers(const char* s, int n0, int n1, int n2, int n3, int n4, int n5, char* out); // 0x6cb9c0
-char gCdMessage[2660]; // 0x94998c name: the NOCD/OPENCD/WRONGCD/CDERROR message text (Android CText::LoadedCDErrorText use)
 extern CAudioEngine AudioEngine;    // 0x93c998
 extern char gInvertControls;                     // 0xc007a2
 void ClearKeyboardStates();                                                           // 0x54fcc0: clear keyboard states
@@ -1565,7 +1564,7 @@ void CMenuMgr::ShowMessageBox(const char* key, int value) {
     if (!gText.m_bCdErrorLoaded &&
         (_stricmp("NOCD", key) || _stricmp("OPENCD", key) ||
          _stricmp("WRONGCD", key) || _stricmp("CDERROR", key)))
-        GxtStrcpy(gCdMessage, const_cast<char*>(text));
+        GxtStrcpy(gText.m_szCdErrorText, const_cast<char*>(text));
     PrintString(x, (float)y, text);
 }
 

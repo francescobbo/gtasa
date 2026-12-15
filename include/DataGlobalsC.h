@@ -132,6 +132,7 @@ extern union CScratchBuf_ColPlugin {
     char bytes[0x4000];
     int ints[0x1000];
     void* ptrs[0x1000];
+    CEntity* entities[0x1000]; // entry/exit visibility scan starts at pointer slot 64
     char* pairs[0x1000]; // the renderer's lod (entity, distance) pairs from [6] and from [0x800] (Stats.cpp)
 } gColPluginBuf; // 0xd19c28
 extern struct IMediaControl* gMediaControl; // 0xd1dc38 the movie's IMediaControl (DirectShow; slots Run/Pause/Stop/GetState)

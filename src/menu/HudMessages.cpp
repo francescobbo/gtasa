@@ -282,7 +282,6 @@ void Func_736e40(unsigned char a);                                              
 short GetNumberLines_738050(float x, float y, const char* s);                                 // 0x738050
 void GxtStrcpy(const char* src, char* dst);                                            // 0x735c40
 void InsertNumbers(const char* s, int n0, int n1, int n2, int n3, int n4, int n5, char* out); // 0x6cb9c0
-extern char gCdMessage [2660];
 extern CAudioEngine AudioEngine;    // 0x93c998
 extern char gInvertControls;                     // 0xc007a2
 void ClearKeyboardStates();                                                           // 0x54fcc0: clear keyboard states
