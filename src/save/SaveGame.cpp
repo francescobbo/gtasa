@@ -2557,12 +2557,12 @@ template bool ObjectPool<CEntryExit>::IsValidPtr(CEntryExit* p);
 
 // 0x5f1450
 bool CPed::Save() {
-    CPedSaveStructure s;
 #ifdef GTA_PORT
     int size = sizeof(CPedSaveStructure_File32); // file32: the record's size in the file
 #else
-    int size = sizeof(s);
+    int size = sizeof(CPedSaveStructure);
 #endif
+    CPedSaveStructure s;
     s.Construct(this);
     Func_5eccb0(&size, 4);
 #ifdef GTA_PORT

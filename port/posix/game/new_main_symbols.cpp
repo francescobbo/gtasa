@@ -24,6 +24,7 @@ float __CIatan2() { gta_port_todo(__FILE__, __LINE__, "__CIatan2 x87 operands (Q
 
 #include "Vector.h"
 float RwV3dLength(const CVector* v) { return sqrtf(v->x * v->x + v->y * v->y + v->z * v->z); }  // 0x8222d0 (CVector overload)
+float CVector::MagnitudeSqrCall() const { return MagnitudeSqr(); }  // 0x406f30
 
 void PruneReferences_568(CEntity* e) { e->PruneReferences(); }  // 0x568d80
 

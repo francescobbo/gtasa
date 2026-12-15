@@ -392,6 +392,8 @@ typedef struct tagWINDOWPLACEMENT {
 #define CB_SETCURSEL 0x014E
 #define CB_GETITEMDATA 0x0150
 #define CB_SETITEMDATA 0x0151
+#define CBN_SELCHANGE 1
+#define BN_CLICKED 0
 
 #define VK_LBUTTON 0x01
 #define VK_RBUTTON 0x02
