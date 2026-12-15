@@ -12773,7 +12773,7 @@ void CCam::Process_FollowCar_SA(CVector* ThisCamsTarget, float TargetOrientation
     } else if (veh->m_nVehicleSubType == 5)
         kind = 4;
 
-    float dist = gCamera.m_fCarZoomSmoothed + CAR_CAM_SETTING(1);
+    float dist = (gCamera.m_fCarZoomSmoothed + CAR_CAM_SETTING(1));
     int typeIdx = 0;
     gCamera.GetArrPosForVehicleType(veh->GetVehicleAppearance(), &typeIdx);
     float alphaOffset = 0.0f;
@@ -12816,7 +12816,7 @@ void CCam::Process_FollowCar_SA(CVector* ThisCamsTarget, float TargetOrientation
         sBlendExtraPos = 0.0f;
     length *= gCamera.m_VehicleTweakLenMod;
     dist += length;
-    float nearDist = CAR_CAM_SETTING(3) * length;
+    float nearDist = (CAR_CAM_SETTING(3) * length);
     if (veh->GetVehicleAppearance() == 3 && ((char)veh->m_typeStatus & 0xf8) != 0x40) {
         target += veh->m_matrix->at * fTestShiftHeliCamTarget * height;
     } else {
@@ -12844,7 +12844,7 @@ void CCam::Process_FollowCar_SA(CVector* ThisCamsTarget, float TargetOrientation
         }
         if (m_fFOV > 70.0f) {
             float p = pow(CAR_FOV_FADE_MULT, gTimeStep);
-            m_fFOV = (float)((m_fFOV - 70.0) * p + 70.0);
+            m_fFOV = (m_fFOV - 70.0) * p + 70.0;
         }
         if (m_fFOV > 100.0)
             m_fFOV = 100.0f;
@@ -12860,7 +12860,7 @@ void CCam::Process_FollowCar_SA(CVector* ThisCamsTarget, float TargetOrientation
         if (!gCamera.m_bJustCameOutOfGarage && !bScriptSetAngles) {
             m_fVerticalAngle = 0.0f;
             float hd = veh->m_matrix ? atan2(-veh->m_matrix->up.x, veh->m_matrix->up.y) : veh->m_placement.heading;
-            hd = (hd - HALF_PI);
+            hd -= HALF_PI;
             m_fHorizontalAngle = hd;
             if (gCamera.m_bCamDirectlyInFront)
                 m_fHorizontalAngle = (hd + PI);
@@ -12868,8 +12868,8 @@ void CCam::Process_FollowCar_SA(CVector* ThisCamsTarget, float TargetOrientation
         m_fBetaSpeed = 0.0f;
         m_fAlphaSpeed = 0.0f;
         m_fDistance = 1000.0f;
-        m_vecFront = CVector(-cos(m_fHorizontalAngle) * cos(m_fVerticalAngle),
-                             -sin(m_fHorizontalAngle) * cos(m_fVerticalAngle), sin(m_fVerticalAngle));
+        m_vecFront = CVector(((-cos(m_fHorizontalAngle)) * cos(m_fVerticalAngle)),
+                             (-sin(m_fHorizontalAngle) * cos(m_fVerticalAngle)), sin(m_fVerticalAngle));
         m_avecTargetHistoryPos[0] = target - lookDist * m_vecFront;
         m_anTargetHistoryTime[0] = gTimeMs;
         m_avecTargetHistoryPos[1] = target - dist * m_vecFront;
@@ -12880,26 +12880,31 @@ void CCam::Process_FollowCar_SA(CVector* ThisCamsTarget, float TargetOrientation
 
     m_vecFront = target - m_avecTargetHistoryPos[0];
     m_vecFront.Normalise();
-    float curDist = (target - m_avecTargetHistoryPos[1]).Magnitude();
+    // Component stores preserve the x87 load order in Magnitude.
+    CVector delta;
+    delta.x = (target.x - m_avecTargetHistoryPos[1].x);
+    delta.y = (target.y - m_avecTargetHistoryPos[1].y);
+    delta.z = target.z - m_avecTargetHistoryPos[1].z;
+    float curDist = delta.Magnitude();
 
-    // Use the current camera heading when the vehicle is moving too slowly.
+    CVector& mv = veh->m_vecMoveSpeed;
     float targetDiff = 0.0f;
     float diffMult = 0.0f;
     float diffCap = 0.0f;
     float my = 0.0f;
     float mx = 0.0f;
     float reach = 0.0f;
+    // Use the current camera heading when the vehicle is moving too slowly.
     float curBeta = (atan2(-m_vecFront.x, m_vecFront.y) - HALF_PI);
     if (curBeta < -PI)
         curBeta = (curBeta + TWO_PI);
-    CVector& mv = veh->m_vecMoveSpeed;
     float velBeta = 0.0f;
     if (mv.Magnitude2D() > 0.02f)
         velBeta = (atan2(-mv.x, mv.y) - HALF_PI);
     else
         velBeta = curBeta;
     if (velBeta > curBeta + PI)
-        velBeta = (velBeta - TWO_PI);
+        velBeta = velBeta - TWO_PI;
     else if (velBeta < curBeta - PI)
         velBeta = (velBeta + TWO_PI);
 
@@ -12916,7 +12921,7 @@ void CCam::Process_FollowCar_SA(CVector* ThisCamsTarget, float TargetOrientation
         targetDiff = -diffCap;
     curBeta += targetDiff;
     if (curBeta > m_fHorizontalAngle + PI)
-        curBeta = (curBeta - TWO_PI);
+        curBeta -= TWO_PI;
     else if (curBeta < m_fHorizontalAngle - PI)
         curBeta = (curBeta + TWO_PI);
     float dt = 1.0f > gTimeStep ? 1.0f : gTimeStep;
@@ -12958,7 +12963,7 @@ void CCam::Process_FollowCar_SA(CVector* ThisCamsTarget, float TargetOrientation
             }
         }
     }
-    targetAlpha = targetAlpha - alphaOffset;
+    targetAlpha = (targetAlpha - alphaOffset);
     if (targetAlpha > maxAlpha)
         targetAlpha = maxAlpha;
     else if (targetAlpha < -CAR_CAM_SETTING(14))
@@ -13007,10 +13012,12 @@ void CCam::Process_FollowCar_SA(CVector* ThisCamsTarget, float TargetOrientation
 
     // Mouse input moves heading and pitch directly.
     static float gVehicleMouseLookTimeLeft; // 0xbfd490
+    // Binding this reference here keeps the time step first in the x87 multiply at 0x5336df.
+    const float& yawSpeed = m_fBetaSpeed;
     bool mouse = false;
     if (gUseMouse3rdPerson && !pad->DisablePlayerControls) {
         my = (gMouseCur.y * 2.0f);
-        mx = -gMouseCur.x * 2.0f;
+        mx = (-gMouseCur.x * 2.0f);
         char lock =
             veh->m_nVehicleSubType == 4 || veh->m_nVehicleSubType == 3 ? gEnableMouseFlying : gEnableMouseSteering;
         if ((mx == 0.0f && my == 0.0f) || (!pad->NewState.m_bVehicleMouseLook && lock)) {
@@ -13045,12 +13052,9 @@ void CCam::Process_FollowCar_SA(CVector* ThisCamsTarget, float TargetOrientation
             m_fVerticalAngle < maxAlpha - PROSTITUTE_CAM_ALPHA_ANGLE ? gTimeStep * PROSTITUTE_CAM_ALPHA_RATE : 0.0f;
 
     if (autoAlpha) {
-        bool level = true;
         if (gLastCamMode != 0x12)
             gAcquiredAlpha = 0;
-        else if (gAcquiredAlpha)
-            level = false;
-        if (level && fabs(alphaOffset + m_fVerticalAngle) > 0.05f)
+        if (!gAcquiredAlpha && fabs(alphaOffset + m_fVerticalAngle) > 0.05f)
             dAlpha = (-alphaOffset - m_fVerticalAngle) * gStickAlphaFix;
         else
             gAcquiredAlpha = 1;
@@ -13070,9 +13074,9 @@ void CCam::Process_FollowCar_SA(CVector* ThisCamsTarget, float TargetOrientation
     if (fabs(m_fBetaSpeed) < gFollowCarBetaSpeedMin)
         m_fBetaSpeed = 0.0f;
     if (mouse)
-        m_fHorizontalAngle = m_fHorizontalAngle + dBeta;
+        m_fHorizontalAngle = (m_fHorizontalAngle + dBeta);
     else
-        m_fHorizontalAngle = gTimeStep * m_fBetaSpeed + m_fHorizontalAngle;
+        m_fHorizontalAngle = gTimeStep * yawSpeed + m_fHorizontalAngle;
     if (gCamera.m_bJustCameOutOfGarage)
         m_fHorizontalAngle = (GetATanOfXY(m_vecFront.x, m_vecFront.y) + PI);
     if (m_fHorizontalAngle > PI)

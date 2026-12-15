@@ -1427,6 +1427,17 @@ LIFO free lists, so dead-local padding does not cancel the shift). Score a candi
 window (non-exact originals plus our extra instructions), keep what zeroes its window, and combine the kept
 candidates by a compiled search (process pool: `score.run` is Python-bound, 12 variants in ~2 s).
 
+## A late multiply through a member reference (CCam::Process_FollowCar_SA, 0x5321c0)
+
+At 0x5336df the original loads the time step before multiplying by the heading speed.
+The direct member expression shared a compiler temporary with the earlier speed blend.
+Changing that temporary's key disturbed the blend. Binding a local `const float&` to
+the member before the mouse flag gives just the last multiply its own operand key.
+The reference observes the speed writes in between. A value copy would be stale.
+The winning frame key was divisible by eight. Moving the reference past the flag
+reverses the two loads. Check the actual key and weight with c2scope before choosing
+the declaration position.
+
 ## Operand order: parentheses and early keys (CBike::ProcessControl, 2026-12-03)
 
 In `CCamera::TryToStartNewCamMode` (0x52bac0), the final four differing bytes were a reversed
