@@ -1442,6 +1442,24 @@ The winning frame key was divisible by eight. Moving the reference past the flag
 reverses the two loads. Check the actual key and weight with c2scope before choosing
 the declaration position.
 
+## CCam::Process_FollowPed_SA (0x530790)
+
+- For an ESI/EDI swap across calls, start with `reg-blame this` and
+  `rasim need` on the two competing values. In FollowPed, the first GP
+  pass gave `this` priority 373 and the source pointer 362. Binding
+  `m_vecFront` by reference for the calculations after the history reset
+  lowered the former to 349 in the trial build. That fixed 222 instructions.
+- For an extra `fld1`, check both `regs --all-classes --why _real@3f800000`
+  and `il --at '@Spillcosts@12'`. The two OPENTERLOADs on the arms of
+  the timestep clamp became a single load at 0x531321 when the earlier
+  swim multiplier and slope clamp used a named `static const float` equal
+  to 1.0f. An ordinary local constant folded back into the shared literal.
+  The double form changed the slope calculation.
+- For the IK look-at point, `colours` showed a third 12-byte slot and
+  `lod-why` traced the overlap to the call to GetForward. Reusing the
+  player forward vector for the point restored the 0x6c frame. The
+  restricted pointer preserves the order of the three matrix loads.
+
 ## Operand order: parentheses and early keys (CBike::ProcessControl, 2026-12-03)
 
 In `CCamera::TryToStartNewCamMode` (0x52bac0), the final four differing bytes were a reversed
@@ -2023,6 +2041,41 @@ Assigning the result in each case and returning it after the switch fixed the re
 Keep the explicit default assignment too. Letting the incoming result fall through unchanged
 shortened the function by 12 bytes.
 
+### Opposite x87 operand orders in one vector scale
+
+In `CCam::Process_AimWeapon` (0x52ed00) the final blend loads the scalar first for X
+(0x5304ca) and the component first for Y (0x5304d9). Check both with
+`python3 -I tools/c2.py 52ed00 fields --all`. The scalar's sort weight must fall
+between the two component weights. Swapping the vector and scalar in C++ can leave
+both sorts unchanged.
+
+Try [`realize try-x87 --pools --top 1`](c2.md#replaying-x87-symbol-pools)
+before manually grouping constants. It replays the allocation stream and checks
+the proposed order against the other x87 sorts.
+
+The static vector's X field was created during inlining. Y came later, when MSVC
+scanned address-taken objects. Naming the stick threshold, idle angle and heading
+limit as local `static const float` values filled the remaining slots in a group
+of 32 global symbol keys. Y started a new group at key 3808. The resulting weights
+were 172957 for X, 173310 for the scalar and 187422 for Y. One more named constant
+moved the allocation boundary again and lost the match. Check the actual keys and
+the new weights when applying this elsewhere.
+
+Also check `score.py 52ed00 --relocs`. Two multiplies involving the time step
+looked exact with addresses masked, but the globals were reversed. Reading the
+time step through an inline accessor delayed creation of its symbol and fixed both.
+
+### One reversed multiply in an unrolled loop
+
+At `0x519e30`, MSVC emits six copies of the sphere test per iteration. Only the
+first Z multiply was reversed. `fields` found no paired sort. Loading the radius
+into a local before the dot product and naming the dot result separately fixed it.
+Try the two declarations together when either one alone leaves a swap.
+At `0x523a30`, binding the center and dot result by const reference preserved
+the other sphere tests. Check relocated operands too. Reversing the source order
+of the initial clip product fixed the globals at `0x523a96` and `0x523aa2` while
+leaving the masked bytes unchanged.
+
 - **x87 operand order of a commutative op is a symbol-key sort** (`HydraulicControl`, `0x6ce1a0`): MSVC
   orders `a * b` by the operands' symbol keys (higher key first); source order does not matter. A global's key
   is made at its first mention in the function. To put the time step first in `ts * k`, read it through an
@@ -2034,3 +2087,11 @@ shortened the function by 12 bytes.
 - **Port from `../gtasa-android-matching` first** for functions it has: its DWARF-based shape and locals took
   `0x6ce1a0` (3.5 KB) from 11% to 99.5% instructions before any tuning. The PC build inlines `CMaths::Max`, reads
   wheel scale through `Func_6ce0b0`, and uses float tweak values widened to double (`0.4f`, not `0.4`).
+- **Inline accessor calls set x87 operand orders** (`ProcessSuspension`, `0x6de250`): each inline expansion
+  makes frame symbols (`this`, parameters), which shift the symbol keys of later operands. Where Android reads
+  `GetMatrix().GetForward()`, a direct `m_matrix->up` sorted two multiplies the wrong way; small
+  `__forceinline` accessors fixed both. `c2.py <addr> symkeys levers` names the wrong sorts and the edit kind
+  (`add:frame@...` = more symbols before that point). When every solver answer flips other sorts, the source
+  shape is still wrong: compare with Android first.
+- **A by-value declaration of an out-pointer helper** (`Multiply3x3`, 0x5b3260, same ABI) fixed the scratch
+  registers of the copy-out after the call where `*Multiply3x3_MV(&tmp, m, &v)` did not (`0x6de250`).

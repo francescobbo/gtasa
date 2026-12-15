@@ -1,6 +1,6 @@
 #pragma once
 // Four 0x1c-byte records at 0x93eb48 (the table ends at 0x93ebb8, where the next declared global starts).
-// CCam::Process_AimWeapon (0x52ed00) reads record i (aim state 0..3, the int it keeps in iVar10) at
+// CCam::Process_AimWeapon (0x52ed00) reads record i (nAimType, 0..3) at
 // 0x93eb48 + i * 0x1c; the offsets below are the ones its code reads (base + 0x0 .. + 0x18). Names from Android AIMWEAPON_SETTING_* in Core/Camera.cpp.
 struct CCamAimRecord {
     float dist;  // +0x0 (0x93eb48 + i * 0x1c)

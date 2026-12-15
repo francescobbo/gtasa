@@ -33,6 +33,7 @@ public:
     bool HornJustDown();                                                                 // 0x550910  (from Entity/Vehicle/AutomobileHydraulics.cpp); name: Android CPad (buttons and disable flags agree)
     bool GetHydraulicJump();                                                                 // 0x550980 name: Android CPad::GetHydraulicJump (see the definition)
     static CPad* GetPad(int i);                                                         // 0x550530
+    void ClearMouseHistory();                                                          // 0x5526e0
     void StartShake_Distance(short dur, unsigned char freq, float x, float y, float z); // 0x552730 gta-reversed name (only near the camera); name: Android CPad (same role)
     void StartShake(int dur, unsigned char freq, int c);                          // 0x550480  (from TheScripts.cpp); name: gta-reversed CPad::StartShake(int16 time, uint8 frequency, uint32 arg2) (CBike rumble on impact/roughness); name: Android CPad (same role)
     short GetPedWalkUpDown();                                                                // 0x550700 name: Android CPad::GetPedWalkUpDown (see the definition)
@@ -136,5 +137,3 @@ public:
 };
 typedef char CPad_size_check[sizeof(CPad) == 0x134 || sizeof(void*) != 4 ? 1 : -1];
 extern CPad gPads[2]; // 0xc007e8 the two pads (GetPad 0x550530 indexes it)
-
-void ClearMouseStates(); // 0x5526e0: clear mouse states

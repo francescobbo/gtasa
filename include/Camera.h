@@ -26,6 +26,12 @@ struct CVehicleCamTweak {
         m_PitchMod = 0.0f;
     }
     ~CVehicleCamTweak(); // 0x515d60
+    void Set(int modelId, float len, float targetZ, float pitch) {
+        m_ModelId = modelId;
+        m_LenMod = len;
+        m_TargetZMod = targetZ;
+        m_PitchMod = pitch;
+    }
     int m_ModelId;
     float m_LenMod, m_TargetZMod, m_PitchMod;
 };
@@ -81,7 +87,7 @@ public:
     void ProcessFade();                                                       // 0x517d00: fade step
     void ProcessMusicFade();                                                       // 0x517e30: sound fade step
     __declspec(noinline) void SetFadeColour(char a, char b, char c);     // 0x518690  (from GangWars.cpp)
-    double Find3rdPersonQuickAimPitch();                                                     // 0x517410 (gta-reversed, by behaviour)
+    float Find3rdPersonQuickAimPitch();                                                      // 0x517410
     bool IsItTimeForNewcam(int a, int b);                           // 0x52adc0
     void AvoidTheGeometry(float* a, float* b, float* c, float d);                  // 0x520e50
     void Init();                                                       // 0x5d99d0
@@ -101,8 +107,8 @@ public:
     void CalculateDerivedValues(bool a0, bool a1);                                        // 0x521f00  (from Camera.cpp)
     void CameraPedModeSpecialCases();                                                       // 0x522b30  (from Camera.cpp) (gta-reversed, by behaviour)
     void CalculateFrustumPlanes(bool second);                                            // 0x521d00 the frustum planes
-    void ImproveNearClip(CEntity* veh, CEntity* ped, CVector* a, CVector* b);           // 0x523a30 near clip plane for the frame
-    bool CameraColDetAndReact(CVector* a, CVector* b);                                 // 0x52d7c0 pulls a towards b when a swept sphere hits
+    void ImproveNearClip(CEntity* vehicle, CEntity* ped, CVector* pSource, CVector* pTarget); // 0x523a30
+    bool CameraColDetAndReact(CVector* pSource, CVector* pVecTargetCoords); // 0x52d7c0
     void ProcessVectorTrackLinearScript();                                                       // 0x5233d0  (from Camera.cpp)
     void ProcessVectorMoveLinearScript();                                                       // 0x523440  (from Camera.cpp)
     void ProcessFOVLerpScript();                                                       // 0x5234b0  (from Camera.cpp)

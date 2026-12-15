@@ -23,6 +23,6 @@ bool ProcessLineOfSightColModel(const float* line, const CMatrix* m, const CColM
                                 char unused, CStoredCollPoly* stored); // 0x4162c0
 
 extern unsigned char gTopSphereCastTest; // 0x9dd15d
-bool RemovePedsFromSweep(const CVector* pos, const CVector* dir); // 0x413980 (the original pushes a 3rd arg, unused)
+bool RemovePedsFromSweep(const CVector* pos, const CVector* dir, float* nearestDist); // 0x413980
 void ClearTempEntities(); // 0x413b90
 bool CameraConeCastVsWorldCollision(const float* from, const float* to, float* frac, float a); // 0x4199c0 Android CCollision, called by ConeCastCollisionResolve

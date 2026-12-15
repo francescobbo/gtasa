@@ -1147,7 +1147,7 @@ void CPad::Clear(bool a, bool b) {
 
 // mouse states (new, current, old): buttons cleared, axes kept
 // 0x5526e0
-void ClearMouseStates() {
+void CPad::ClearMouseHistory() {
     gMouseNew.lmb = 0;
     gMouseNew.rmb = 0;
     gMouseNew.mmb = 0;

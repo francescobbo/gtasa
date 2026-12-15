@@ -877,12 +877,12 @@ int g_9dd10c; // 0x9dd10c
 int g_9dd110; // 0x9dd110
 int g_9dd114; // 0x9dd114
 extern unsigned short gScanCode;           // 0xc100c0
-double GetNearestDistanceOfPedSphereToCameraNearClip(CEntity* param_1); // 0x519e30
+float GetNearestDistanceOfPedSphereToCameraNearClip(CPed* pPed); // 0x519e30
 // peds (flag 0x80 of +0x1c) in the sectors of the last sweep (0x419630) within 0x93f208 (2D) of pos are
 // taken off the collision (flag cleared, kept in the temp list 0x9dd118 for 0x413b90), with an entity of
 // their intelligence (0x61d390 +8)
 // 0x413980
-bool RemovePedsFromSweep(const CVector* pos, const CVector* dir) {
+bool RemovePedsFromSweep(const CVector* pos, const CVector* dir, float* /*nearestDist*/) {
     if (!CCollision::bCamCollideWithPeds)
         return false;
     bool any = false;
@@ -908,7 +908,7 @@ bool RemovePedsFromSweep(const CVector* pos, const CVector* dir) {
                 float dx = pos->x - bc->x;
                 float dy = pos->y - bc->y;
                 float dd = dx * dx + dy * dy;
-                if (!(r2 > dd) || !(GetNearestDistanceOfPedSphereToCameraNearClip(e) <= 0.0f))
+                if (!(r2 > dd) || !(GetNearestDistanceOfPedSphereToCameraNearClip((CPed*)e) <= 0.0f))
                     continue;
                 gTempEntities_9dd118[gNumTempEntities_9dd154] = e;
                 e->RegisterReference(&gTempEntities_9dd118[gNumTempEntities_9dd154]);
@@ -2922,7 +2922,7 @@ bool RemovePedsFromSweepSector_4137f0(int x, int y, const CVector* pos, const CV
         CVector* bc = ((CPed*)e)->GetBoundCentre(&c);
         float dx = pos->x - bc->x;
         float dy = pos->y - bc->y;
-        if (!(dx * dx + dy * dy < r2) || !(GetNearestDistanceOfPedSphereToCameraNearClip(e) <= 0.0f))
+        if (!(dx * dx + dy * dy < r2) || !(GetNearestDistanceOfPedSphereToCameraNearClip((CPed*)e) <= 0.0f))
             continue;
         gTempEntities_9dd118[gNumTempEntities_9dd154] = e;
         e->RegisterReference(&gTempEntities_9dd118[gNumTempEntities_9dd154]);

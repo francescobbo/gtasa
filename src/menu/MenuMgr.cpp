@@ -1916,8 +1916,7 @@ do_toggle:
         CPad::GetPad(this->m_nPlayerNumber)->Clear(false, true);
         CPad::GetPad(this->m_nPlayerNumber);
         ClearKeyboardStates();
-        CPad::GetPad(this->m_nPlayerNumber);
-        ClearMouseStates();
+        CPad::GetPad(this->m_nPlayerNumber)->ClearMouseHistory();
         if (IsVideoModeExclusive()) {
             ReleaseMouseDevice();
             CreateMouseDevice(true);
@@ -1961,8 +1960,7 @@ do_toggle:
         CPad::GetPad(this->m_nPlayerNumber)->Clear(false, true);
         CPad::GetPad(this->m_nPlayerNumber);
         ClearKeyboardStates();
-        CPad::GetPad(this->m_nPlayerNumber);
-        ClearMouseStates();
+        CPad::GetPad(this->m_nPlayerNumber)->ClearMouseHistory();
         if (IsVideoModeExclusive()) {
             ReleaseMouseDevice();
             CreateMouseDevice(false);

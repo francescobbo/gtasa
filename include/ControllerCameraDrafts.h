@@ -53,8 +53,8 @@ inline double __CIfmod(double x = 0.0, double y = 0.0) { return fmod(x, y); }
 
 // External globals referenced by drafted functions
 extern signed char gCinematicModeSwitchDir;     // 0x93ea13
-extern unsigned int ACQUIRED_FREEAIM_STATIC_LIM_A;    // 0x93ebbc
-extern unsigned int ACQUIRED_FREEAIM_STATIC_LIM_B;    // 0x93ebc0
+extern int ACQUIRED_FREEAIM_STATIC_LIM_A;    // 0x93ebbc
+extern int ACQUIRED_FREEAIM_STATIC_LIM_B;    // 0x93ebc0
 extern unsigned int nFadeControlThreshhold;    // 0x93ee58
 extern unsigned int gLastFrameProcessedDWCineyCam;    // 0x93f218
 extern unsigned int gDWCineyCamStartTime;    // 0x93f21c
@@ -132,7 +132,7 @@ extern float gPlaneCam1MinDistToGround;          // 0x93f500
 extern float gLookSideNearClip;          // 0x93f598
 extern float gFreeAimTargetTapTime;          // 0x93f59c
 extern float gExtinguisherAimAngle;          // 0x94d9b8
-extern float gLastEnterTargetingTime;          // 0xbfc084
+extern unsigned int gLastEnterTargetingTime;   // 0xbfc084
 extern float gPedClipDist;          // 0xbfc09c
 extern float gFirstPersonPedResetOnlyFloat1;          // 0xbfd34c
 extern float gFirstPersonPedResetOnlyFloat2;          // 0xbfd350

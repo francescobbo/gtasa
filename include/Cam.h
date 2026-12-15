@@ -71,7 +71,7 @@ public:
     bool Process_DW_PlaneCam3(int a);                                                                                                                                                                                                                       // 0x52a750  (from Camera.cpp)
     unsigned int LookBehind();                                                                                                                                                                                                                                 // 0x52dde0  (from Camera.cpp)
     unsigned char LookRight(char a);                                                                                                                                                                                                                          // 0x52e610  (from Camera.cpp)
-    void Process_AimWeapon(CVector* t, float h, float a, float s);                                                                                                                                                                                                    // 0x52ed00  (from Camera.cpp)
+    void Process_AimWeapon(CVector* ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);                                                                                                                                                  // 0x52ed00
     void Process_FollowPed_SA(CVector* t, float h, float a, float s, bool f);                                                                                                                                                                                            // 0x530790  (from Camera.cpp)
     void Process_FollowCar_SA(CVector* t, float h, float a, float s, bool f);                                                                                                                                                                                            // 0x5321c0  (from Camera.cpp)
     void Process_Cam_TwoPlayer();                                                                                                                                                                                                                                         // 0x533d20  (from Camera.cpp)
@@ -108,10 +108,7 @@ public:
     unsigned short m_nMode; // +0xc gta-reversed (paired by offset: the 12 flag bytes come first); scripts 0xa25 read it
     char pad_e[2];
     unsigned int m_nFinishTime; // +0x10 the cutscene length in ms (0x5187e0)
-    char m_nDoCollisionChecksOnFrameNum; // +0x14 set by SetRollAndCollisionFrame (its 2nd argument)
-    unsigned char m_collisionFrameByte1; // +0x15
-    unsigned char m_collisionFrameByte2; // +0x16
-    unsigned char m_collisionFrameByte3; // +0x17
+    int m_nDoCollisionChecksOnFrameNum; // +0x14 full-width comparison in Process, as in Android
     int m_nDoCollisionCheckEveryNumOfFrames; // +0x18
     int m_nFrameNumWereAt; // +0x1c
     int m_nRunningVectorArrayPos; // +0x20

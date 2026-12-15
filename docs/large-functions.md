@@ -138,6 +138,16 @@ half-day job.
 
 ### 3. Registers and instruction order
 
+Try `realize try-lifetimes --top 1` before reordering locals when the frame
+has an extra 12-byte vector slot or a shared output pointer swaps slots with
+a spill. When a local x87 fix introduces swaps elsewhere, use
+`realize try-x87 --protect --top 1` to balance grouping in optimizer order.
+See the [FollowPed examples](c2.md#protecting-x87-sorts-and-reusing-vector-storage).
+
+For a callee-saved register swap, try `realize try-regs`. For an x87 constant loaded
+on both sides of a branch, try `realize try-constants`. The [FollowPed replays](c2.md#recovering-registers-and-constant-loads)
+show how to test the first proposal with stock MSVC before exploring more variants.
+
 - **Callee-saved registers:** which value is live across what. A pointer local kept alive too long took
   `edi` here; a `bool` needed a byte register and so could not have `edi`.
 - **Order of independent loads and stores = aliasing the compiler assumed.** `schedwant.py` names the

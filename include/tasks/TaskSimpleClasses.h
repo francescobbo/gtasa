@@ -843,6 +843,16 @@ public:
 class CPlayerPed;
 class CTaskSimpleClimb : public CTaskSimple { // vtable 0x8bb7ec
 public:
+    // Android TaskJumpFall.h
+    static float ms_fHangingOffsetHorz;
+    static float ms_fHangingOffsetVert;
+    static float ms_fAtEdgeOffsetHorz;
+    static float ms_fAtEdgeOffsetVert;
+    static float ms_fStandUpOffsetHorz;
+    static float ms_fStandUpOffsetVert;
+    static float ms_fVaultOffsetHorz;
+    static float ms_fVaultOffsetVert;
+
     CTaskSimpleClimb(CEntity*, float*, float, unsigned char, unsigned char, unsigned char); // 0x6a5840
 #ifdef GTA_PORT
     inline ~CTaskSimpleClimb(); // port: not the key function, so the vtable comes from one unit only (TaskInAirAndJump.cpp)
@@ -864,19 +874,17 @@ public:
     unsigned char m_HeightForAnim; // +0xd (gta-reversed, by use)
     signed char m_HeightForPos; // +0xe (climb state: ProcessPed copies +0xd here, then tests it as signed (>= 1, 3, 5); no gta-reversed name fits)
     unsigned char m_SurfaceType; // +0xf (gta-reversed, by use)
-    signed char field_10; // +0x10 (the ctor 0x6a5840 stores -1)
+    signed char m_nFallAfterVault; // +0x10 Android TaskJumpFall.h, -1 until the first ground check
     char pad_11[0x3];
     float m_HandholdHeading; // +0x14 (gta-reversed, by use)
-    float handhold_x; // +0x18 handhold x (the ctor copies the float bits of pos[0])
-    float handhold_y; // +0x1c handhold y (ProcessPed in unit_6ac4b8.cpp reads it as float; the ctor stores the int bits of pos[1])
-    float handhold_z; // +0x20 handhold z (same)
+    CVector m_vecHandholdPos; // +0x18 Android TaskJumpFall.h
     CEntity* m_ClimbEntity; // +0x24 (gta-reversed, by use)
     short m_GetToPosCounter; // +0x28 timer (unit_6ac4b8.cpp ProcessPed adds GetTimeElapsedInMilliseconds and tests > 1000 / > 500) (gta-reversed, by use)
     char pad_2a[0x2]; // +0x2a
     CAnimBlendAssociation* m_Anim; // +0x2c anim association (CAnimBlendAssociation; the ctor stores 0, the dtor calls Func_4d8df0 on it) (gta-reversed, by use)
 public:
-    void GetCameraTargetPos(CPlayerPed* ped, CVector* pos); // 0x6a5aa0  (from Camera.cpp) (gta-reversed, by behaviour)
-    void GetCameraStickModifier(CPed* ped, float* pitch, float* heading, float* ud, float* lr); // 0x6a5cf0 camera steering while climbing (gta-reversed, by behaviour)
+    void GetCameraTargetPos(CPed* pPed, CVector& vecTarget); // 0x6a5aa0
+    void GetCameraStickModifier(CPed* pPed, float& fAlpha, float& fBeta, float& fStickAlpha, float& fStickBeta); // 0x6a5cf0
 };
 
 class CTaskSimpleCower : public CTaskSimpleRunAnim { // vtable 0x8a3968

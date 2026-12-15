@@ -3212,163 +3212,162 @@ void CAutomobile::AutomobileSetup() {
         ((CPlane*)this)->m_planeCreationHeading = GetATanOfXY(m_matrix->up.x, m_matrix->up.y);
 }
 
-// the suspension: spring and damping forces per wheel (the bulldozer-like model 0x1b0 runs it for its extra lines);
-// a torque that rights the car when it stands on two wheels of one side
+// the by-value view of Multiply3x3_MV (same ABI: hidden result pointer); ProcessSuspension's register picks
+// match only with it
+CVector Multiply3x3(const CMatrix& m, const CVector& v); // 0x5b3260
+// Android's GetMatrix().GetRight() / GetForward() / GetUp() as inline calls: their symbols set the x87 operand
+// orders in ProcessSuspension (c2scope symkeys levers); a direct m_matrix->field read does not match
+static __forceinline CVector& SusRight(CMatrix& m) { return m.right; }
+static __forceinline CVector& SusFwd(CMatrix& m) { return m.up; }
+static __forceinline CVector& SusUp(CMatrix& m) { return m.at; }
+static __forceinline CMatrix& SusMat(CAutomobile* a) { return *a->m_matrix; }
+// the suspension: spring and damping forces per wheel (the Rhino, model 0x1b0, runs it three times, the later
+// passes with its middle wheels: the rear doors' extra wheel positions and collision lines 4-11); a force that
+// rolls a car stuck on one side back onto its wheels. Shape and local names from the Android build (DWARF).
 // 0x6de250
 void CAutomobile::ProcessSuspension() {
-    float spring[4] = {0.0f, 0.0f, 0.0f, 0.0f};
-    int passes = 1;
-    float r[4];
-    for (int i = 0; i < 4; i++)
-        r[i] = this->m_fWheelsSuspensionCompression[i];
-    CMatrix* m = m_matrix;
-    float fwd = fabsf(m_vecMoveSpeed.y * m->up.y + m_vecMoveSpeed.x * m->up.x + m_vecMoveSpeed.z * m->up.z);
+    float aWheelSpringForces[4] = {0.0f, 0.0f, 0.0f, 0.0f};
+    float aWheelRatios[4] = {m_fWheelsSuspensionCompression[0], m_fWheelsSuspensionCompression[1],
+                             m_fWheelsSuspensionCompression[2], m_fWheelsSuspensionCompression[3]};
+    CVector aWheelSpeeds[4];
+    CVector aWheelDirections[4];
+    CVector aWheelOffsets[4];
+
+    float fForwardSpeed = fabsf(DotProduct(m_vecMoveSpeed, SusFwd(SusMat(this))));
+
+    int nLoops = 1;
     if (m_modelIndex == 0x1b0 && gReplayMode != 1)
-        passes = 3;
-    CVector dirs[4], pts[4], speeds[4];
-    CPhysical* ph = this;
-    do {
+        nLoops = 3;
+
+    while (nLoops > 0) {
+        const CVector& vecUp = SusUp(SusMat(this));
         for (int i = 0; i < 4; i++) {
-            CVector* at = &m_matrix->at;
-            dirs[i].x = at->x * -1.0;
-            dirs[i].y = at->y * -1.0;
-            dirs[i].z = at->z * -1.0;
-            if (r[i] < 1.0f) {
-                CVector* pos = GetPosition();
-                CVector* cp = &this->m_wheelColPoint[i].point;
-                pts[i].x = cp->x - pos->x;
-                pts[i].y = cp->y - pos->y;
-                pts[i].z = cp->z - pos->z;
-            } else {
-                pts[i].x = pts[i].y = pts[i].z = 0.0f;
-            }
-        }
-        for (int i = 0; i < 4; i++) {
-            if (!(r[i] < 1.0f))
-                continue;
-            float bias = this->m_pHandling->m_fSuspensionBiasBetweenFrontAndRear;
-            if (i == 1 || i == 3)
-                bias = 1.0f - bias;
-            unsigned f = this->m_nHandlingFlags;
-            if ((f & 0x10000) && (f & 0x20000) && (f & 8) && (m_typeStatus & 0xf8) == 0x18)
-                bias = 0.5f;
-            float force = this->m_pHandling->m_fSuspensionForceLevel;
-            if ((f & 0x20000) && fabsf(fwd) < 0.15f) {
-                if (f & 0x10000)
-                    force = force * 1.5;
-            } else if (m_modelIndex == 0x21b) {
-                force = (fabsf(((CPlane*)this)->m_fAccelerationBreakStatus) * 0.25 + 1.0) * force;
-            }
-            if (!gCheatActive[34] && m_modelIndex != 0x21b)
-                ph->ApplySpringCollision(force, &dirs[i], &pts[i], r[i], bias, &this->m_wheelColPoint[i].normal, &spring[i]);
+            aWheelDirections[i] = -1.0f * vecUp;
+
+            if (aWheelRatios[i] < 1.0f)
+                aWheelOffsets[i] = m_wheelColPoint[i].point - *GetPosition();
             else
-                ph->ApplySpringForce(force, &dirs[i], &pts[i], r[i], bias, &spring[i]);
+                aWheelOffsets[i] = CVector(0.0f, 0.0f, 0.0f);
         }
+
         for (int i = 0; i < 4; i++) {
-            CVector tmp;
-            speeds[i] = *GetSpeedAtPoint(&tmp, pts[i]);
-            CPhysical* other = (CPhysical*)this->m_apWheelCollisionEntity[i];
-            if (other) {
-                CVector* s = other->GetSpeedAtPoint(&tmp, this->m_vWheelCollisionPos[i]);
-                speeds[i].x = speeds[i].x - s->x;
-                speeds[i].y = speeds[i].y - s->y;
-                speeds[i].z = speeds[i].z - s->z;
-            }
-            CVector* n = &this->m_wheelColPoint[i].normal;
-            if (this->m_fWheelsSuspensionCompression[i] < 1.0f && 0.35f < n->z) {
-                dirs[i].x = -n->x;
-                dirs[i].y = -n->y;
-                dirs[i].z = -n->z;
+            if (aWheelRatios[i] < 1.0f) {
+                float fSusBias = m_pHandling->m_fSuspensionBiasBetweenFrontAndRear;
+                if (i == 1 || i == 3)
+                    fSusBias = 1.0f - fSusBias;
+
+                if ((m_nHandlingFlags & 0x10000) && (m_nHandlingFlags & 0x20000) && (m_nHandlingFlags & 8) &&
+                    (m_typeStatus & 0xf8) == 0x18)
+                    fSusBias = 0.5f;
+
+                float fSusForce = m_pHandling->m_fSuspensionForceLevel;
+                if ((m_nHandlingFlags & 0x20000) && fabsf(fForwardSpeed) < 0.15f) {
+                    if (m_nHandlingFlags & 0x10000)
+                        fSusForce *= 1.5f;
+                } else if (m_modelIndex == 0x21b) {
+                    fSusForce *= 1.0f + 0.25f * fabsf(((CPlane*)this)->m_fAccelerationBreakStatus);
+                }
+
+                if (gCheatActive[34] || m_modelIndex == 0x21b)
+                    ApplySpringForce(fSusForce, &aWheelDirections[i], &aWheelOffsets[i], aWheelRatios[i], fSusBias,
+                                     &aWheelSpringForces[i]);
+                else
+                    ApplySpringCollision(fSusForce, &aWheelDirections[i], &aWheelOffsets[i], aWheelRatios[i], fSusBias,
+                                         &m_wheelColPoint[i].normal, &aWheelSpringForces[i]);
             }
         }
+
         for (int i = 0; i < 4; i++) {
-            float damp = this->m_pHandling->m_fSuspensionDampingLevel;
-            if ((this->m_nHandlingFlags & 0x20000) && damp > 0.1f && fabsf(fwd) < 0.15f)
-                damp = 0.1f;
-            if (r[i] < 0.9999899864196777 && !(this->m_autoFlags & 0x80))
-                ph->ApplySpringDamping(damp, spring[i], &dirs[i], &pts[i], &speeds[i]);
+            aWheelSpeeds[i] = GetSpeedAtPoint(aWheelOffsets[i]);
+            if (m_apWheelCollisionEntity[i])
+                aWheelSpeeds[i] -= ((CPhysical*)m_apWheelCollisionEntity[i])->GetSpeedAtPoint(m_vWheelCollisionPos[i]);
+
+            if (m_fWheelsSuspensionCompression[i] < 1.0f && m_wheelColPoint[i].normal.z > 0.35f)
+                aWheelDirections[i] = -m_wheelColPoint[i].normal;
         }
-        passes--;
-        if (m_modelIndex == 0x1b0 && passes > 0) {
-            CColData* data = GetColModel()->m_pColData;
-            int line[4] = {4, 7, 8, 0xb};
-            if (passes == 2) {
-                r[0] = this->m_doors[4].m_openAngle;
-                r[1] = this->m_doors[4].m_prevAngle;
-                r[2] = this->m_doors[5].m_openAngle;
-                r[3] = this->m_doors[5].m_prevAngle;
-            } else if (passes == 1) {
-                line[0] = 5;
-                line[1] = 6;
-                line[2] = 9;
-                line[3] = 0xa;
-                r[0] = this->m_doors[4].m_closedAngle;
-                r[1] = this->m_doors[4].m_angle;
-                r[2] = this->m_doors[5].m_closedAngle;
-                r[3] = this->m_doors[5].m_angle;
-            } else {
+
+        for (int i = 0; i < 4; i++) {
+            float fSusDamping = m_pHandling->m_fSuspensionDampingLevel;
+            if ((m_nHandlingFlags & 0x20000) && fSusDamping > 0.1f && fabsf(fForwardSpeed) < 0.15f)
+                fSusDamping = 0.1f;
+
+            if (aWheelRatios[i] < 0.99999f && !(m_autoFlags & 0x80))
+                ApplySpringDamping(fSusDamping, aWheelSpringForces[i], &aWheelDirections[i], &aWheelOffsets[i],
+                                   &aWheelSpeeds[i]);
+        }
+
+        nLoops--;
+
+        if (m_modelIndex == 0x1b0 && nLoops > 0) {
+            CColData* pColData = GetColModel()->m_pColData;
+            float fDummy1, fDummy2;
+            int nLineIndex[4] = {4, 7, 8, 11};
+
+            // CDoor::GetExtraWheelPositions, inlined
+            if (nLoops == 2) {
+                aWheelRatios[0] = m_doors[4].m_openAngle;
+                fDummy1 = m_doors[4].m_closedAngle;
+                fDummy2 = m_doors[4].m_angle;
+                aWheelRatios[1] = m_doors[4].m_prevAngle;
+                aWheelRatios[2] = m_doors[5].m_openAngle;
+                fDummy1 = m_doors[5].m_closedAngle;
+                fDummy2 = m_doors[5].m_angle;
+                aWheelRatios[3] = m_doors[5].m_prevAngle;
+            } else if (nLoops == 1) {
+                fDummy1 = m_doors[4].m_openAngle;
+                aWheelRatios[0] = m_doors[4].m_closedAngle;
+                aWheelRatios[1] = m_doors[4].m_angle;
+                fDummy2 = m_doors[4].m_prevAngle;
+                fDummy1 = m_doors[5].m_openAngle;
+                aWheelRatios[2] = m_doors[5].m_closedAngle;
+                aWheelRatios[3] = m_doors[5].m_angle;
+                fDummy2 = m_doors[5].m_prevAngle;
+                nLineIndex[0] = 5;
+                nLineIndex[1] = 6;
+                nLineIndex[2] = 9;
+                nLineIndex[3] = 10;
+            } else
                 continue;
-            }
-            for (int k = 0; k < 4; k++) {
-                float len = -r[k] * this->m_aSuspensionLineLength[k];
-                CVector* p0 = &data->m_pLines[line[k]].start;
-                CVector p, tmp;
-                p.x = p0->x + 0.0f;
-                p.y = p0->y + 0.0f;
-                p.z = p0->z + len;
-                pts[k] = p;
-                pts[k] = *Multiply3x3_MV(&tmp, m_matrix, &pts[k]); // sic: overwritten by the next pass
-                float q = 1.0f - this->m_aSuspensionSpringLength[k] / this->m_aSuspensionLineLength[k];
-                r[k] = (r[k] - q) / (1.0f - q);
+
+            for (int i = 0; i < 4; i++) {
+                aWheelOffsets[i] = pColData->m_pLines[nLineIndex[i]].start +
+                                   CVector(0.0f, 0.0f, -aWheelRatios[i] * m_aSuspensionLineLength[i]);
+                aWheelOffsets[i] = Multiply3x3(SusMat(this), aWheelOffsets[i]);
+                fDummy1 = 1.0f - m_aSuspensionSpringLength[i] / m_aSuspensionLineLength[i];
+                aWheelRatios[i] = (aWheelRatios[i] - fDummy1) / (1.0f - fDummy1);
             }
         }
-    } while (passes > 0);
-    // standing on the two wheels of one side: a righting torque
-    float side = -1111.1f;
-    float lim = 0.02f;
-    float k = g_94a428;
-    unsigned char st = m_typeStatus >> 3;
-    if (st != 0 && st != 8) {
-        lim = 0.04f;
-        k = k + k;
     }
-    if (fwd < lim && this->m_fWheelsSuspensionCompression[0] == 1.0f && this->m_fWheelsSuspensionCompression[1] == 1.0f && (this->m_fWheelsSuspensionCompression[2] < 1.0f || this->m_fWheelsSuspensionCompression[3] < 1.0f))
-        side = 1.0f;
-    else if (fwd < lim && this->m_fWheelsSuspensionCompression[2] == 1.0f && this->m_fWheelsSuspensionCompression[3] == 1.0f && (this->m_fWheelsSuspensionCompression[0] < 1.0f || this->m_fWheelsSuspensionCompression[1] < 1.0f))
-        side = -1.0f;
-    if (!(side > -1000.0))
-        return;
-    CVector z, c;
-    z.x = 0.0f;
-    z.y = 0.0f;
-    z.z = 1.0f;
-    c = CrossProduct(m_matrix->up, z);
-    CMatrix* mt = m_matrix;
-    float d = fabsf(mt->right.y * c.y + mt->right.x * c.x + mt->right.z * c.z);
-    if (!(d < 0.6f))
-        return;
-    double kk = k * side;
-    float t = kk * m_turnMass;
-    CVector force, point;
-    force.x = t * mt->at.x;
-    force.y = mt->at.y * t;
-    force.z = t * mt->at.z;
-    float w = gModelInfos[m_modelIndex]->m_pColModel->m_vecMax.x;
-    point.x = w * mt->right.x;
-    point.y = mt->right.y * w;
-    point.z = w * mt->right.z;
-    ApplyTurnForce(force, point);
-    CVector z2, c2;
-    z2.x = 0.0f;
-    z2.y = 0.0f;
-    z2.z = 1.0f;
-    CVector* cr = (&(c2 = CrossProduct(z2, m_matrix->up)));
-    float u = m_mass * kk;
-    CVector push;
-    push.x = u * cr->x;
-    push.y = cr->y * u;
-    push.z = u * cr->z;
-    ApplyMoveForce(push);
+
+    static const float BILLS_EXTENSION_LIMIT = 1.0f; // Android name; named only to match (a separate x87 constant)
+    float fRoll = -1111.1f;
+    float fSpeedLimit = 0.02f;
+    float fRollForce = g_94a428;
+    if ((m_typeStatus >> 3) != 0 && (m_typeStatus >> 3) != 8) {
+        fSpeedLimit = 0.04f;
+        fRollForce *= 2.0f;
+    }
+
+    if (fForwardSpeed < fSpeedLimit && m_fWheelsSuspensionCompression[0] == BILLS_EXTENSION_LIMIT &&
+        m_fWheelsSuspensionCompression[1] == BILLS_EXTENSION_LIMIT &&
+        (m_fWheelsSuspensionCompression[2] < BILLS_EXTENSION_LIMIT || m_fWheelsSuspensionCompression[3] < BILLS_EXTENSION_LIMIT)) {
+        fRoll = 1.0f;
+    } else if (fForwardSpeed < fSpeedLimit && m_fWheelsSuspensionCompression[2] == BILLS_EXTENSION_LIMIT &&
+               m_fWheelsSuspensionCompression[3] == BILLS_EXTENSION_LIMIT &&
+               (m_fWheelsSuspensionCompression[0] < BILLS_EXTENSION_LIMIT || m_fWheelsSuspensionCompression[1] < BILLS_EXTENSION_LIMIT)) {
+        fRoll = -1.0f;
+    }
+
+    if (fRoll > -1000.0) {
+        CVector vecTempRight = CrossProduct(SusFwd(SusMat(this)), CVector(0.0f, 0.0f, 1.0f));
+        if (fabsf(DotProduct(SusRight(SusMat(this)), vecTempRight)) < 0.6f) {
+            CVector vecRollForce = fRollForce * fRoll * m_turnMass * SusUp(SusMat(this));
+            CVector vecRollPoint = gModelInfos[m_modelIndex]->m_pColModel->m_vecMax.x * SusRight(SusMat(this));
+            ApplyTurnForce(vecRollForce, vecRollPoint);
+            vecRollForce = fRollForce * fRoll * m_mass * CrossProduct(CVector(0.0f, 0.0f, 1.0f), SusFwd(SusMat(this)));
+            ApplyMoveForce(vecRollForce);
+        }
+    }
 }
 
 // 0x6def80

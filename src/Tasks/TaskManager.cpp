@@ -32,8 +32,8 @@ int g_948de0 = 10; // 0x948de0 (10)
 CEntity* Func_6ac4c0(CPed* ped, CVector* pos, float* f, unsigned char* b, int a4); // 0x6ac4c0
 CEntity* Func_6abe20(CPed* ped, CVector* pos, float* f, unsigned char* b, int a5, bool a6, bool a7,
                          CVector* a8); // 0x6abe20
-float g_ca66b0; // 0xca66b0
-float g_948e0c = -0.4f; // 0x948e0c (-0.4)
+float CTaskSimpleClimb::ms_fAtEdgeOffsetVert; // 0xca66b0
+float CTaskSimpleClimb::ms_fAtEdgeOffsetHorz = -0.4f; // 0x948e0c (-0.4)
 // an entity found by 0x6abe20 for pos; for a vehicle, ped or object (types 2..4) the point is moved
 // into the entity's frame and f is turned by its heading. A second search from 0.4 behind that point
 // (raised by 0xca66b0) that finds something sets *f to -9999.9 and returns 0
@@ -54,9 +54,9 @@ CEntity* Func_6ac4c0(CPed* ped, CVector* pos, float* f, unsigned char* b, int a4
         float h = e->m_matrix ? atan2(-e->m_matrix->up.x, e->m_matrix->up.y) : e->m_placement.heading;
         heading += h;
     }
-    p.x = p.x - sinf(heading) * g_948e0c;
-    p.y = cosf(heading) * g_948e0c + p.y;
-    p.z = g_ca66b0 + p.z;
+    p.x = p.x - sinf(heading) * CTaskSimpleClimb::ms_fAtEdgeOffsetHorz;
+    p.y = cosf(heading) * CTaskSimpleClimb::ms_fAtEdgeOffsetHorz + p.y;
+    p.z = CTaskSimpleClimb::ms_fAtEdgeOffsetVert + p.z;
     CVector out;
     float f2;
     unsigned char b2;
@@ -70,9 +70,9 @@ CEntity* Func_6ac4c0(CPed* ped, CVector* pos, float* f, unsigned char* b, int a4
 // 0x6ac610
 bool CTaskSimpleClimb::TestForVault(CPed* ped, CVector* pos, float heading) {
     CVector p = *pos;
-    p.x = p.x - sinf(heading) * g_948e0c;
-    p.y = cosf(heading) * g_948e0c + p.y;
-    p.z = g_ca66b0 + p.z;
+    p.x = p.x - sinf(heading) * CTaskSimpleClimb::ms_fAtEdgeOffsetHorz;
+    p.y = cosf(heading) * CTaskSimpleClimb::ms_fAtEdgeOffsetHorz + p.y;
+    p.z = CTaskSimpleClimb::ms_fAtEdgeOffsetVert + p.z;
     if ((m_ClimbEntity->m_type & 7) != 2) {
         CVector out;
         float f2;
@@ -85,9 +85,9 @@ bool CTaskSimpleClimb::TestForVault(CPed* ped, CVector* pos, float heading) {
 // 0x6ac6c0
 bool __stdcall Func_6ac6c0(CPed* ped, CVector* pos, float heading) {
     CVector p = *pos;
-    p.x = p.x - sinf(heading) * g_948e0c;
-    p.y = cosf(heading) * g_948e0c + p.y;
-    p.z = g_ca66b0 + p.z;
+    p.x = p.x - sinf(heading) * CTaskSimpleClimb::ms_fAtEdgeOffsetHorz;
+    p.y = cosf(heading) * CTaskSimpleClimb::ms_fAtEdgeOffsetHorz + p.y;
+    p.z = CTaskSimpleClimb::ms_fAtEdgeOffsetVert + p.z;
     CVector out;
     float f2;
     unsigned char b2;
@@ -212,14 +212,10 @@ bool CTaskSimpleInAir::ProcessPed(CPed* p) {
     return false;
 }
 
-float g_948e04 = -0.4f; // 0x948e04
-float g_948e08 = -1.1f; // 0x948e08
-extern float g_948e10;                                // 0x948e10
-extern float g_948e14;                                // 0x948e14
-extern float g_948e18;                                // 0x948e18
+float CTaskSimpleClimb::ms_fHangingOffsetHorz = -0.4f; // 0x948e04
+float CTaskSimpleClimb::ms_fHangingOffsetVert = -1.1f; // 0x948e08
 float g_949068_6ac = -0.05f; // 0x949068
 float g_94906c_6ac = 0.02f; // 0x94906c
-extern float g_ca66b4;                                // 0xca66b4
 
 // 0x6acd70
 bool CTaskSimpleJump::ProcessPed(CPed* p) {
@@ -293,9 +289,9 @@ bool CTaskSimpleClimb::ProcessPed(CPed* p) {
 
     float heading = this->m_HandholdHeading;
     CVector climbPos;
-    climbPos.x = this->handhold_x;
-    climbPos.y = this->handhold_y;
-    climbPos.z = this->handhold_z;
+    climbPos.x = m_vecHandholdPos.x;
+    climbPos.y = m_vecHandholdPos.y;
+    climbPos.z = m_vecHandholdPos.z;
 
     target = this->m_ClimbEntity;
     unsigned char t = target->m_type & 7;
@@ -326,21 +322,21 @@ bool CTaskSimpleClimb::ProcessPed(CPed* p) {
         switch (state) {
             case 1:
             case 2:
-                offHoriz = g_948e04;
-                offZ = g_948e08;
+                offHoriz = CTaskSimpleClimb::ms_fHangingOffsetHorz;
+                offZ = CTaskSimpleClimb::ms_fHangingOffsetVert;
                 break;
             case 3:
             case 5:
-                offHoriz = g_948e0c;
-                offZ = g_ca66b0;
+                offHoriz = CTaskSimpleClimb::ms_fAtEdgeOffsetHorz;
+                offZ = CTaskSimpleClimb::ms_fAtEdgeOffsetVert;
                 break;
             case 4:
-                offHoriz = g_948e10;
-                offZ = g_948e14;
+                offHoriz = CTaskSimpleClimb::ms_fStandUpOffsetHorz;
+                offZ = CTaskSimpleClimb::ms_fStandUpOffsetVert;
                 break;
             case 6:
-                offHoriz = g_948e18;
-                offZ = g_ca66b4;
+                offHoriz = CTaskSimpleClimb::ms_fVaultOffsetHorz;
+                offZ = CTaskSimpleClimb::ms_fVaultOffsetVert;
                 break;
         }
 

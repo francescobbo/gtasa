@@ -396,16 +396,16 @@ CTaskSimpleClimb::CTaskSimpleClimb(CEntity* handhold, float* pos, float heading,
     m_ClimbEntity = (CEntity*)((intptr_t)handhold);
     this->m_Anim = 0;
     if (handhold) handhold->RegisterReference((CEntity**)&m_ClimbEntity);
-    handhold_x = pos[0];
-    this->handhold_y = pos[1];
+    m_vecHandholdPos.x = pos[0];
+    m_vecHandholdPos.y = pos[1];
     m_HandholdHeading = heading;
-    this->handhold_z = pos[2]; // pos holds floats (the caller's CVector); the ctor copies one
+    m_vecHandholdPos.z = pos[2];
     m_SurfaceType = surface;
     m_HasToForceClimb = a;
     this->m_HeightForPos = 0;
     this->m_GetToPosCounter = 0;
     m_HeightForAnim = height;
-    this->field_10 = (char)0xff;
+    m_nFallAfterVault = -1;
 }
 
 // 0x6a58e0
@@ -443,159 +443,145 @@ void Func_6a5a90(CAnimBlendAssociation*, void* data) {
     p1->m_Anim = 0;
 }
 
-extern float g_948e04;                                                  // 0x948e04
-extern float g_948e08;                                                  // 0x948e08
-extern float g_948e0c;                                                  // 0x948e0c
-float g_948e10 = 0.15f;                                                 // 0x948e10
-float g_948e14 = 1.0f;                                                  // 0x948e14
-float g_948e18 = 0.5f;                                                  // 0x948e18
-extern float g_ca66b0;                                                  // 0xca66b0
-float g_ca66b4;                                                         // 0xca66b4
-CVector* MultiplyMatrixWithVector(CVector* out, void* obj, CVector* v); // 0x5b3320
+float CTaskSimpleClimb::ms_fStandUpOffsetHorz = 0.15f; // 0x948e10
+float CTaskSimpleClimb::ms_fStandUpOffsetVert = 1.0f; // 0x948e14
+float CTaskSimpleClimb::ms_fVaultOffsetHorz = 0.5f; // 0x948e18
+float CTaskSimpleClimb::ms_fVaultOffsetVert; // 0xca66b4
+
+// Android TaskJumpFall.cpp names, IDs from the switch at 0x6a5aef and the stick checks.
+enum {
+    ANIM_STD_FALL_GLIDE = 121,
+    ANIM_STD_CLIMB_IDLE = 129,
+    ANIM_STD_CLIMB_PULLUP = 130,
+    ANIM_STD_CLIMB_STANDUP = 131,
+    ANIM_STD_CLIMB_STANDFINISH = 132,
+    ANIM_STD_CLIMB_VAULTOVER = 133,
+    ANIM_STD_CLIMB_VAULTFINISH = 134
+};
 
 // 0x6a5aa0
-void CTaskSimpleClimb::GetCameraTargetPos(CPlayerPed* ped, CVector* pos) {
-    CVector* src = ped->m_matrix ? &ped->m_matrix->pos : ped->m_placement.GetPos();
-    *pos = *src;
-    CAnimBlendAssociation* t = this->m_Anim;
-    if (!t) return;
-    float x = t->currentTime / t->hier->totalTime;
-    int k = (int)t->animId - 121;
-    if ((unsigned)k > 13) return;
-    // k through the table at 0x6a5ce0: 0 -> E, 10 -> A, 11 -> B, 12 -> D, 13 -> C, 1..9 and 14+ -> return
-    float Ar, Rv;
-    switch (k) {
-        case 10: // A
-            Ar = g_948e04 * (1.0f - x) + g_948e0c * x;
-            Rv = g_948e08 * (1.0f - x) + g_ca66b0 * x;
-            break;
-        case 11: // B
-            Ar = g_948e0c * (1.0f - x) + g_948e10 * x;
-            Rv = g_ca66b0 * (1.0f - x) + g_948e14 * x;
-            break;
-        case 13: // C
-            Ar = g_948e0c * (1.0f - x) + g_948e18 * x;
-            Rv = g_ca66b0 * (1.0f - x) + g_ca66b4 * x;
-            break;
-        case 12: // D
-            Ar = g_948e10;
-            Rv = g_948e14;
-            break;
-        case 0: // E
-            Ar = g_948e18;
-            Rv = g_ca66b4;
-            break;
-        default:
-            return;
-    }
-    CVector V;
-    V.x = this->handhold_x;
-    V.y = this->handhold_y;
-    V.z = this->handhold_z;
-    float P = this->m_HandholdHeading;
-    CEntity* b = this->m_ClimbEntity;
-    if (((char)b->m_typeStatus & 7) > 1 && ((char)b->m_typeStatus & 7) < 5) {
-        if (!b->m_matrix) {
-            b->AllocateMatrix();
-            b->m_placement.UpdateMatrix(b->m_matrix);
+void CTaskSimpleClimb::GetCameraTargetPos(CPed* pPed, CVector& vecTarget) {
+    vecTarget = *PLACEABLE_POS(pPed);
+
+    if (m_Anim) {
+        float fAnimProgress = m_Anim->currentTime / m_Anim->hier->totalTime;
+        CVector vecDiff;
+
+        switch (m_Anim->animId) {
+            case ANIM_STD_CLIMB_PULLUP:
+                vecDiff.x = fAnimProgress * ms_fAtEdgeOffsetHorz;
+                vecDiff.z = fAnimProgress * ms_fAtEdgeOffsetVert;
+
+                vecDiff.x += (1.0f - fAnimProgress) * ms_fHangingOffsetHorz;
+                vecDiff.z += (1.0f - fAnimProgress) * ms_fHangingOffsetVert;
+                break;
+            case ANIM_STD_CLIMB_STANDUP:
+                vecDiff.x = fAnimProgress * ms_fStandUpOffsetHorz;
+                vecDiff.z = fAnimProgress * ms_fStandUpOffsetVert;
+
+                vecDiff.x += (1.0f - fAnimProgress) * ms_fAtEdgeOffsetHorz;
+                vecDiff.z += (1.0f - fAnimProgress) * ms_fAtEdgeOffsetVert;
+                break;
+            case ANIM_STD_CLIMB_VAULTOVER:
+                vecDiff.x = fAnimProgress * ms_fVaultOffsetHorz;
+                vecDiff.z = fAnimProgress * ms_fVaultOffsetVert;
+
+                vecDiff.x += (1.0f - fAnimProgress) * ms_fAtEdgeOffsetHorz;
+                vecDiff.z += (1.0f - fAnimProgress) * ms_fAtEdgeOffsetVert;
+                break;
+            case ANIM_STD_CLIMB_STANDFINISH:
+                vecDiff.x = ms_fStandUpOffsetHorz;
+                vecDiff.z = ms_fStandUpOffsetVert;
+                break;
+            case ANIM_STD_FALL_GLIDE:
+            case ANIM_STD_CLIMB_VAULTFINISH:
+                vecDiff.x = ms_fVaultOffsetHorz;
+                vecDiff.z = ms_fVaultOffsetVert;
+                break;
+            default:
+                return;
         }
-        CVector out;
-        V = *MultiplyMatrixWithVector(&out, b->m_matrix, &V);
-        CEntity* c = this->m_ClimbEntity;
-        float q;
-        if (c->m_matrix) {
-            q = atan2(-c->m_matrix->up.x, c->m_matrix->up.y);
-        } else {
-            q = c->m_placement.heading;
+
+        float fTempHoldHeading = m_HandholdHeading;
+        CVector vecTempHoldPos = m_vecHandholdPos;
+        CEntity* entity = m_ClimbEntity;
+        if ((entity->m_typeStatus & 7) > 1 && (entity->m_typeStatus & 7) < 5) {
+            if (!entity->m_matrix) {
+                entity->AllocateMatrix();
+                entity->m_placement.UpdateMatrix(entity->m_matrix);
+            }
+            CMatrix* matrix = entity->m_matrix;
+            CVector transformed;
+            vecTempHoldPos = *MultiplyMatrixWithVector(&transformed, matrix, &vecTempHoldPos);
+            CEntity* climbEntity = m_ClimbEntity;
+            float heading = climbEntity->m_matrix
+                                ? (float)atan2(-climbEntity->m_matrix->up.x, climbEntity->m_matrix->up.y)
+                                : climbEntity->m_placement.heading;
+            fTempHoldHeading += heading;
         }
-        P = P + q;
+
+        vecTarget = vecTempHoldPos;
+        vecTarget.x -= vecDiff.x * sinf(fTempHoldHeading);
+        vecTarget.y += vecDiff.x * cosf(fTempHoldHeading);
+        vecTarget.z += vecDiff.z;
     }
-    *pos = V;
-    float S = sinf(P);
-    pos->x = (float)((double)pos->x - (double)(S * Ar));
-    P = cosf(P);
-    pos->y = pos->y + P * Ar;
-    pos->z = pos->z + Rv;
 }
 
+static inline float ClimbMax(float a, float b) { return a > b ? a : b; }
+
 // 0x6a5cf0
-void CTaskSimpleClimb::GetCameraStickModifier(CPed* ped, float* pitch, float* heading, float* ud, float* lr) {
-    CAnimBlendAssociation* t = m_Anim; // the caller's getter 0x61d520 only returns a task of type 254 (climb)
-    if (!t) return;
-    short type = t->animId;
-    if (type == 0x85) {
-        // The first pass measures the drop beyond the handhold once. Keep the signed
-        // sentinel check: ProcessPed initializes this to -1 and later calls reuse it.
-        if (field_10 < 0) {
-            CVector handhold;
-            handhold.x = handhold_x;
-            handhold.y = handhold_y;
-            handhold.z = handhold_z;
-            float angle = m_HandholdHeading;
+void CTaskSimpleClimb::GetCameraStickModifier(CPed* pPed, float& fAlpha, float& fBeta, float& fStickAlpha, float& fStickBeta) {
+    if (m_Anim && m_Anim->animId == ANIM_STD_CLIMB_VAULTOVER) {
+        if (m_nFallAfterVault < 0) {
+            float fTempHoldHeading = m_HandholdHeading;
+            CVector vecTargetPos = m_vecHandholdPos;
             CEntity* entity = m_ClimbEntity;
-            unsigned char entityType = entity->m_typeStatus & 7;
-            if (entityType > 1 && entityType < 5) {
+            if ((entity->m_typeStatus & 7) > 1 && (entity->m_typeStatus & 7) < 5) {
                 if (!entity->m_matrix) {
                     entity->AllocateMatrix();
                     entity->m_placement.UpdateMatrix(entity->m_matrix);
                 }
+                // The separate matrix pointer keeps the load in edi in the original build.
+                CMatrix* matrix = entity->m_matrix;
                 CVector transformed;
-                handhold = *MultiplyMatrixWithVector(&transformed, entity->m_matrix, &handhold);
-                angle += entity->GetHeading();
+                vecTargetPos = *MultiplyMatrixWithVector(&transformed, matrix, &vecTargetPos);
+                fTempHoldHeading += m_ClimbEntity->GetHeading();
             }
 
-            float s = sinf(angle);
-            float c = cosf(angle);
-            CVector pos;
-            pos.x = handhold.x - s * 0.5f;
-            pos.y = handhold.y + c * 0.5f;
-            pos.z = handhold.z + g_ca66b4;
-            CColPoint colPoint;
-            CEntity* hit = 0;
-            if (ProcessVerticalLine(&pos, pos.z - 3.0f, &colPoint, &hit, true, true, false, true, false, false, 0)) {
-                float drop = pos.z - colPoint.point.z - 1.0f;
-                if (!(drop >= 0.0f))
-                    drop = 0.0f;
-                field_10 = (signed char)(int)(drop * 10.0f);
-            } else {
-                field_10 = 20;
-            }
+            vecTargetPos.x -= sinf(fTempHoldHeading) * ms_fVaultOffsetHorz;
+            vecTargetPos.y += cosf(fTempHoldHeading) * ms_fVaultOffsetHorz;
+            vecTargetPos.z += ms_fVaultOffsetVert;
+
+            CColPoint colPointStand;
+            CEntity* pStandEnt = 0;
+            if (ProcessVerticalLine(&vecTargetPos, vecTargetPos.z - 3.0f, &colPointStand, &pStandEnt,
+                                    true, true, false, true, false, false, 0))
+                m_nFallAfterVault = (signed char)(ClimbMax(0.0f, vecTargetPos.z - colPointStand.point.z - 1.0f) * 10.0f);
+            else
+                m_nFallAfterVault = 20;
         }
 
-        float minPitch = field_10 > 8 ? -0.6f : -0.1f;
-        if (*pitch > minPitch) {
-            float stick = (*pitch - minPitch) * -0.05f;
-            if (stick < -0.05f)
-                stick = -0.05f;
-            *ud = stick;
-        }
-        return;
-    }
-    if (type == 0x81) {
-        // This animation keeps the camera side-facing relative to the ped, then
-        // nudges horizontal stick input only when the camera is beyond that angle.
-        float pedHeading;
-        if (ped->m_matrix)
-            pedHeading = (float)atan2(-ped->m_matrix->up.x, ped->m_matrix->up.y);
-        else
-            pedHeading = ped->m_placement.heading;
-        // These operands are doubles in the original x87 sequence; fHeading is
-        // stored as a float between the initial subtraction and the wrap tests.
-        float fHeading = pedHeading - 1.5707963705062866;
-        if (fHeading > *heading + 3.1415927410125732)
-            fHeading -= 6.2831854820251465;
-        else if (fHeading < *heading - 3.1415927410125732)
-            fHeading += 6.2831854820251465;
+        float fAlphaTarget = -0.1f;
+        if (m_nFallAfterVault > 8)
+            fAlphaTarget = -0.6f;
+        if (fAlpha > fAlphaTarget)
+            fStickAlpha = ClimbMax(-0.05f, (fAlpha - fAlphaTarget) * -0.05f);
+    } else if (m_Anim && m_Anim->animId == ANIM_STD_CLIMB_IDLE) {
+        float heading = pPed->m_matrix ? (float)atan2(-pPed->m_matrix->up.x, pPed->m_matrix->up.y) : pPed->m_placement.heading;
+        float fPedBeta = heading - HALF_PI;
+        if (fPedBeta > fBeta + PI)
+            fPedBeta -= TWO_PI;
+        else if (fPedBeta < fBeta - PI)
+            fPedBeta += TWO_PI;
 
-        if (fHeading > *heading + 1.5707963705062866 + 0.20000000298023224) {
-            *lr = 0.02f;
-        } else if (fHeading > *heading + 1.5707963705062866 && *lr < 0.0f) {
-            *lr = 0.0f;
-        } else if (fHeading < *heading - 1.5707963705062866 - 0.20000000298023224) {
-            *lr = -0.02f;
-        } else if (fHeading < *heading - 1.5707963705062866 && *lr > 0.0f) {
-            *lr = 0.0f;
-        }
+        if (fPedBeta > fBeta + HALF_PI + 0.2f)
+            fStickBeta = 0.02f;
+        else if (fPedBeta > fBeta + HALF_PI && fStickBeta < 0.0f)
+            fStickBeta = 0.0f;
+        else if (fPedBeta < fBeta - HALF_PI - 0.2f)
+            fStickBeta = -0.02f;
+        else if (fPedBeta < fBeta - HALF_PI && fStickBeta > 0.0f)
+            fStickBeta = 0.0f;
     }
 }
 
@@ -1234,7 +1220,7 @@ CTask* CTaskSimpleJump::Clone() {
 // frame): no get-up, a damage event (weapon 0x32) instead; else the get-up anim (0x73 when one with flag
 
 // 0x6a81c0
-CTask* CTaskSimpleClimb::Clone() { return new CTaskSimpleClimb(m_ClimbEntity, &handhold_x, m_HandholdHeading, m_SurfaceType, m_HeightForAnim, m_HasToForceClimb); }
+CTask* CTaskSimpleClimb::Clone() { return new CTaskSimpleClimb(m_ClimbEntity, &m_vecHandholdPos.x, m_HandholdHeading, m_SurfaceType, m_HeightForAnim, m_HasToForceClimb); }
 
 // 0x6a8240
 CTask* CTaskSimpleJetPack::Clone() { return new CTaskSimpleJetPack((int*)&m_TargetPos, m_CruiseHeight, m_HoverTime, m_TargetEntity); }
