@@ -87,8 +87,9 @@ void CTaskSimpleFall::ProcessFall(CPed* ped) {
     }
 }
 
+// name: gta-reversed CTaskSimpleFall::FinishFallAnimCB (paired by behaviour: the fall anim's finish callback)
 // 0x6a3de0
-void Func_6a3de0(CAnimBlendAssociation* a0, void* d) {
+void FinishFallAnimCB(CAnimBlendAssociation* a0, void* d) {
     CTaskSimpleFall* p1 = (CTaskSimpleFall*)d;
     p1->m_pAnim = 0;
     p1->m_bIsFinished = 1;

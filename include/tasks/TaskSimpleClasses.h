@@ -1093,7 +1093,7 @@ public:
             m_pAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
         }
     }
-    void Func_6a8690(CPed* ped);           // 0x6a8690
+    void StartAnim(CPed* ped);             // 0x6a8690 (gta-reversed CTaskSimpleFall::StartAnim, paired by behaviour)
     void ProcessFall(CPed* ped);           // 0x6a3c00 (gta-reversed, by behaviour)
     char m_bIsFinished;                          // +0x8 (gta-reversed, by use)
     char pad_9[0x3];

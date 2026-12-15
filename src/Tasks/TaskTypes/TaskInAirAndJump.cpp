@@ -1246,7 +1246,7 @@ CEntity* GetTouchingVehicle(CPed* ped);                     // 0x624b60 a vehicl
 CColPoint g_ca66c0_6a8[32];                                 // 0xca66c0 col points: 32 x 0x2c (peek: next referenced 0xca6c40 = gClimbColModel)
 extern float gTimeStep;                                     // 0xc0fd50 time step
 void Func_6a3770(CAnimBlendAssociation* assoc, void* data); // 0x6a3770 (Tasks/TaskTypes/TaskGetUp.cpp)
-void Func_6a3de0(CAnimBlendAssociation* a0, void* d);       // 0x6a3de0 CTaskSimpleFall's anim finish callback
+void FinishFallAnimCB(CAnimBlendAssociation* a0, void* d);       // 0x6a3de0 CTaskSimpleFall's anim finish callback
 static __forceinline CTask* StandStillFor_6a75e0(CPed* p) {
     p->m_nPedFlags |= 1;
     return new CTaskSimpleStandStill(5000, false, false, 8.0f);
@@ -1310,7 +1310,7 @@ CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
 // sic: the original returns bool in al; the header says void and the caller ignores it
 
 // 0x6a8690
-void CTaskSimpleFall::Func_6a8690(CPed* ped) {
+void CTaskSimpleFall::StartAnim(CPed* ped) {
     RwObject* clump = ped->m_rwObject;
     if (ped->m_attachedTo) return;
     CAnimBlendAssociation* a;
@@ -1318,7 +1318,7 @@ void CTaskSimpleFall::Func_6a8690(CPed* ped) {
         m_pAnim = GetAssociation(clump, 0x69);
         if (!m_pAnim) m_pAnim = GetAssociation(clump, 0x6a);
         a = m_pAnim;
-        if (a) a->SetFinishCallback(Func_6a3de0, this);
+        if (a) a->SetFinishCallback(FinishFallAnimCB, this);
         return;
     }
     m_pAnim = GetAssociation(clump, m_nAnimId);
@@ -1329,14 +1329,14 @@ void CTaskSimpleFall::Func_6a8690(CPed* ped) {
         a->blendDelta = 8.0f;
         a->flags |= 5;
         a->flags &= 0xfff7;
-        a->SetFinishCallback(Func_6a3de0, this);
+        a->SetFinishCallback(FinishFallAnimCB, this);
         return;
     }
     CAnimBlendAssociation* b = CAnimManager::BlendAnimation(((void*)clump), m_nAnimGroup, m_nAnimId, 8.0f);
     m_pAnim = b;
     b->flags |= 4;
     b->flags &= 0xfff7;
-    b->SetFinishCallback(Func_6a3de0, this);
+    b->SetFinishCallback(FinishFallAnimCB, this);
     if (m_nAnimId == 0x6a) b->SetCurrentTime(0.4f);
 }
 
@@ -1405,7 +1405,7 @@ CTask* CTaskComplexInAirAndLand::CreateNextSubTask(CPed* p) {
             }
             if (air->m_pAnim && air->m_pAnim->animId == 0x78) {
                 if (air->m_fMinZSpeed < -0.4f)
-                    t = new CTaskSimpleFall(0x1a, 700, 0);
+                    t = new CTaskSimpleFall(0x1a, 0, 700); // anim 0x1a, group 0, 700 ms down (0x6a8aca: push 0x2bc, push edi = 0, push 0x1a)
                 else
                     t = new CTaskSimpleLand(0x7b);
                 ped->m_audio.Func_4ed9e0(0x3b, 0.0f, 1.0f, 0, 0, 0, 0);
@@ -2458,7 +2458,7 @@ bool CTaskSimpleFall::ProcessPed(CPed* p) {
         return true;
     }
     if (!m_pAnim && !m_bIsFinished)
-        Func_6a8690(ped);
+        StartAnim(ped);
     ProcessFall(ped);
     return false;
 }

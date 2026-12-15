@@ -31,7 +31,7 @@ void Func_63f930(CAnimBlendAssociation* assoc, void* data); // 0x63f930
 void Func_63fb70(CAnimBlendAssociation* assoc, void* data); // 0x63fb70
 void Func_6406c0(CAnimBlendAssociation* assoc, void* data); // 0x6406c0
 void Func_6a3770(CAnimBlendAssociation* assoc, void* data); // 0x6a3770
-void Func_6a3de0(CAnimBlendAssociation* assoc, void* data); // 0x6a3de0
+void FinishFallAnimCB(CAnimBlendAssociation* assoc, void* data); // 0x6a3de0
 void Func_6a5740(CAnimBlendAssociation* assoc, void* data); // 0x6a5740
 void Func_651e20(CAnimBlendAssociation* assoc, void* data); // 0x651e20
 void Func_6531f0(CAnimBlendAssociation* assoc, void* data); // 0x6531f0
@@ -75,7 +75,7 @@ AnimBlendCallback gAnimBlendCallbacks[45] = { // 0x943410 (45 entries: FindIndex
     Func_63fb70,
     Func_6406c0,
     Func_6a3770,
-    Func_6a3de0,
+    FinishFallAnimCB,
     Func_6a5740,
     Func_651e20,
     Func_6531f0,
