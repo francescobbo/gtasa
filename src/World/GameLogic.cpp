@@ -838,12 +838,7 @@ void RestorePedsWeapons(CPlayerPed* ped) {
     } while ((intptr_t)slot < (intptr_t)(gSavedWeapons + 13));
 }
 
-// 0x444b40
-float CPlaceable::GetHeading() {
-    if (m_matrix)
-        return atan2(-m_matrix->up.x, m_matrix->up.y);
-    return m_placement.heading;
-}
+// 0x444b40 target: ?GetHeading@CPlaceable@@QAEMXZ
 
 // 0x444b70
 CWeapon* CWeapon::Func_444b70(CWeapon* p0) {

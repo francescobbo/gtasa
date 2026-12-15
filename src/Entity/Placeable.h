@@ -81,6 +81,14 @@ public:
 typedef char CMatrixLink_size_check[sizeof(CMatrixLink) == 0x54 || sizeof(void*) != 4 ? 1 : -1];
 typedef char CPlaceable_size_check[sizeof(CPlaceable) == 0x18 || sizeof(void*) != 4 ? 1 : -1];
 
+// Android also defines this in Placeable.h. CamControl needs the body visible
+// even at an out-of-line call so MSVC knows the requested mode survives it.
+inline float CPlaceable::GetHeading() {
+    if (m_matrix)
+        return atan2(-m_matrix->up.x, m_matrix->up.y);
+    return m_placement.heading;
+}
+
 // The position of a placeable (or anything with m_matrix / m_placement): the matrix's once it has one, else the
 // placement's. The original inlines this at every use (0x404b30 and 0x4701d0 are its only out-of-line copies,
 // see GetPosition). A macro, not an inline function: after about a dozen uses in one function MSVC stops

@@ -538,10 +538,11 @@ float g_93f654_536 = 2.0f; // 0x93f654 2
 float g_93f650_536 = 3.0f; // 0x93f650
 float g_93f64c_536 = 4.0f; // 0x93f64c
 float g_93eafc_536 = 30.0f; // 0x93eafc
-char g_bfd4b5_536; // 0xbfd4b5
-char g_bfd4b4_536; // 0xbfd4b4
-int g_bfd4b0_536; // 0xbfd4b0
-int g_bfd4ac_536; // 0xbfd4ac
+// CamControl statics named by Android Camera.cpp lines 8964-8966 and 10159.
+static bool gPlaceForFixedWhenSniperFound; // 0xbfd4b5
+static bool gPreviouslyArrested; // 0xbfd4b4
+static int gLastPedState; // 0xbfd4b0
+static int gPickedArrestMode; // 0xbfd4ac
 char g_bfc062_536; // 0xbfc062
 char g_c33928; // 0xc33928
 extern char g_94d1bb;                                                                            // 0x94d1bb
@@ -1167,7 +1168,7 @@ void CCamera::CopyCameraMatrixToRWCam(bool keepMatrix) {
 }
 
 // 0x517a80
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void __stdcall Draft_517a80(float param_1, float param_2, float param_3, float param_4, CMatrix* param_5, float* param_6) {
+void __stdcall Draft_517a80(float param_1, float param_2, float param_3, float param_4, CMatrix* param_5, float* param_6) {
     float fVar1;
     float fVar2;
     float fVar3;
@@ -2213,7 +2214,7 @@ void CCamera::ProcessVectorMoveLinear(float t) {
 }
 
 // 0x519da0
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void CCamera::ProcessFOVLerp(float param_2) {
+void CCamera::ProcessFOVLerp(float param_2) {
     CCamera* param_1 = this;
     double fVar1;
 
@@ -2380,7 +2381,7 @@ void CCamShakeEntry_94::Func_51a240(float t) {
 }
 
 // 0x51a6c0
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void CCam::Finalise_DW_CineyCams(float* param_2, float* param_3, float param_4_f, float param_5_f, float param_6_f, float param_7_f) {
+void CCam::Finalise_DW_CineyCams(float* param_2, float* param_3, float param_4_f, float param_5_f, float param_6_f, float param_7_f) {
     unsigned int param_7 = *(unsigned int*)&param_7_f;
     unsigned int param_5 = *(unsigned int*)&param_5_f;
     unsigned int param_4 = *(unsigned int*)&param_4_f;
@@ -2705,7 +2706,7 @@ void CIdleCam::Init() {
 }
 
 // 0x51b130
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void CIdleCam::FinaliseIdleCamera(float param_2, float param_3, float param_4) {
+void CIdleCam::FinaliseIdleCamera(float param_2, float param_3, float param_4) {
     CIdleCam* param_1 = this;
     CCam* iVar1;
     float uVar2;
@@ -2822,7 +2823,7 @@ void CIdleCam::GetLookAtPositionOnTarget(CEntity* param_1, CVector* param_2) {
 }
 
 // 0x51b570
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void CCam::Process_1rstPersonPedOnPC(CVector* param_2_v, float param_3, float, float) {
+void CCam::Process_1rstPersonPedOnPC(CVector* param_2_v, float param_3, float, float) {
     CCam* param_1 = this;
     float fVar1;
     float fVar2;
@@ -3110,7 +3111,7 @@ LAB_0051be3e:
 }
 
 // 0x51be80
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void CCam::Process_Editor(CVector*, float, float, float) {
+void CCam::Process_Editor(CVector*, float, float, float) {
     CCam* param_1 = this;
     float fVar1;
     float fVar2;
@@ -3294,7 +3295,7 @@ LAB_0051c075:
 }
 
 // 0x51c3f0
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void CCam::Process_FollowPedWithMouse(CVector* param_2, float param_3, float, float) {
+void CCam::Process_FollowPedWithMouse(CVector* param_2, float param_3, float, float) {
     CCam* param_1 = this;
     float* pfVar1;
     float fVar2;
@@ -3604,7 +3605,7 @@ LAB_0051c752:
 }
 
 // 0x51d100
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void CCam::Process_M16_1stPerson(CVector* param_2_v, float, float, float) {
+void CCam::Process_M16_1stPerson(CVector* param_2_v, float, float, float) {
     CCam* param_1 = this;
     float fVar1;
     float fVar2;
@@ -4288,7 +4289,7 @@ LAB_0051e7a1:
 }
 
 // 0x51e840
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void CCam::Process_Rocket(CVector*, float, float, float, char in_stack_00000014) { // ret 0x14: only the fifth arg is read
+void CCam::Process_Rocket(CVector*, float, float, float, char in_stack_00000014) { // ret 0x14: only the fifth arg is read
     CCam* param_1 = this;
     unsigned char bVar1;
     CPed* iVar2;
@@ -4793,7 +4794,7 @@ LAB_0051f616:
 }
 
 // 0x51f890
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void CCam::Process_AttachedCam() {
+void CCam::Process_AttachedCam() {
     CCam* param_1 = this;
     float fVar1;
     char cVar2;
@@ -5108,7 +5109,7 @@ void CCam::Func_520050(float param_1, float* param_2, float* param_3, float* par
 }
 
 // 0x5202c0
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void CCam::Process_Cam_TwoPlayer_Separate_Cars() {
+void CCam::Process_Cam_TwoPlayer_Separate_Cars() {
     CCam* param_1 = this;
     CVehicle* iVar1;
     CVehicle* iVar2;
@@ -5330,7 +5331,7 @@ void CCam::Func_520050(float param_1, float* param_2, float* param_3, float* par
 }
 
 // 0x520960
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void CCam::Process_Cam_TwoPlayer_Separate_Cars_TopDown() {
+void CCam::Process_Cam_TwoPlayer_Separate_Cars_TopDown() {
     CCam* param_1 = this;
     float fVar1;
     float fVar2;
@@ -5499,7 +5500,7 @@ CPed* CCam::Func_520c10(CVector* param_2_v) {
 
 // name: Android CCamera::AvoidTheGeometry(camPos, targetPos, result, fov)
 // 0x520e50
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void CCamera::AvoidTheGeometry(float* param_2, float* param_3, float* param_4, float param_5) {
+void CCamera::AvoidTheGeometry(float* param_2, float* param_3, float* param_4, float param_5) {
     CCamera* param_1 = this;
     float fParam2; // the float that param_2's slot holds after the pointer reads (0.0 / 1.0 bits)
     float fVar1;
@@ -6089,7 +6090,7 @@ void CCamera::CameraPedModeSpecialCases() {
 }
 
 // 0x522d20
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ unsigned int CCam::Func_522d20(CEntity* param_1, CEntity* param_2, float* param_3, float* param_4) {
+unsigned int CCam::Func_522d20(CEntity* param_1, CEntity* param_2, float* param_3, float* param_4) {
     float* pfVar3;
     CVector origin;
     CVector d;
@@ -6163,7 +6164,7 @@ void CCamera::CameraPedModeSpecialCases() {
 }
 
 // 0x522f90
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ bool CCam::Func_522f90(CEntity* param_1, CEntity* param_2, float* param_3, float* param_4) {
+bool CCam::Func_522f90(CEntity* param_1, CEntity* param_2, float* param_3, float* param_4) {
     float fVar1;
     float fVar2;
     float fVar3;
@@ -6191,7 +6192,7 @@ void CCamera::CameraPedModeSpecialCases() {
 }
 
 // 0x523100
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ bool CCam::Func_523100(CEntity* param_1, CEntity* param_2, float* param_3, float* param_4) {
+bool CCam::Func_523100(CEntity* param_1, CEntity* param_2, float* param_3, float* param_4) {
     CEntity** piVar1;
     CBike* iVar2;
     float fVar3;
@@ -6575,7 +6576,7 @@ bool CCam::IsTimeToExitThisDWCineyCamMode(int param_1, float* param_2, float* pa
 }
 
 // 0x524550
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void CCam::Process_SpecialFixedForSyphon(CVector* param_2_v, float, float, float) {
+void CCam::Process_SpecialFixedForSyphon(CVector* param_2_v, float, float, float) {
     float* param_2 = &param_2_v->x;
     CCam* param_1 = this;
     float fVar1;
@@ -6764,7 +6765,7 @@ LAB_005249ad:
 }
 
 // 0x524aa0
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ double CIdleCam::ProcessSlerp(float* param_2, float* param_3) {
+double CIdleCam::ProcessSlerp(float* param_2, float* param_3) {
     CCam* iVar1;
     float fVar2;
     float fVar3;
@@ -6842,7 +6843,7 @@ LAB_005249ad:
 }
 
 // 0x524cf0
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void CIdleCam::ProcessFOVZoom(float param_2) {
+void CIdleCam::ProcessFOVZoom(float param_2) {
     CEntity* uVar1;
     char cVar2;
     CEntity* iVar3;
@@ -6964,7 +6965,7 @@ LAB_00524ec9:
 }
 
 // 0x525070
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void CCam::Process_1stPerson(CVector* param_2_v, float param_3_f, float param_4_f, float param_5_f) {
+void CCam::Process_1stPerson(CVector* param_2_v, float param_3_f, float param_4_f, float param_5_f) {
     unsigned int param_5 = *(unsigned int*)&param_5_f;
     unsigned int param_4 = *(unsigned int*)&param_4_f;
     unsigned int param_3 = *(unsigned int*)&param_3_f;
@@ -7187,7 +7188,7 @@ LAB_00525746:
 }
 
 // 0x525760
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ bool CCam::ProcessArrestCamOne() {
+bool CCam::ProcessArrestCamOne() {
     CCam* param_1 = this;
     char cVar1;
     float* pfVar3;
@@ -7734,7 +7735,7 @@ LAB_00525971:
 }
 
 // 0x526710
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void CCam::ProcessPedsDeadBaby() {
+void CCam::ProcessPedsDeadBaby() {
     CCam* param_1 = this;
     CMatrixLink** piVar1;
     float fVar2;
@@ -7934,7 +7935,7 @@ LAB_00525971:
 }
 
 // 0x526c90
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void CCam::Process_Cam_TwoPlayer_InCarAndShooting() {
+void CCam::Process_Cam_TwoPlayer_InCarAndShooting() {
     CCam* param_1 = this;
     float fVar1;
     float fVar2;
@@ -8628,7 +8629,7 @@ LAB_005287ba:
 }
 
 // 0x528820
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ bool CCam::Process_DW_CamManCam(int) {
+bool CCam::Process_DW_CamManCam(int) {
     CCam* param_1 = this;
     float fVar1;
     CBike* iEnt_528820; /* the entity pointer: the draft kept it in a float, whose (int) read is 0 */
@@ -8846,7 +8847,7 @@ LAB_005287ba:
 }
 
 // 0x528f70
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ bool CCam::Process_DW_BirdyCam(int) {
+bool CCam::Process_DW_BirdyCam(int) {
     CCam* param_1 = this;
     char cVar1;
     CColModel* pColModel;
@@ -9150,7 +9151,7 @@ LAB_00529602:
 }
 
 // 0x5298b0
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ bool CCam::Process_DW_PlaneSpotterCam(int) {
+bool CCam::Process_DW_PlaneSpotterCam(int) {
     CCam* param_1 = this;
     float fVar1;
     float fVar2;
@@ -9274,7 +9275,7 @@ LAB_00529602:
 }
 
 // 0x529e00
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ bool CCam::Process_DW_PlaneCam1(int) {
+bool CCam::Process_DW_PlaneCam1(int) {
     CCam* param_1 = this;
     CColPoint local_f4;
     CColPoint local_c8;
@@ -9381,7 +9382,7 @@ LAB_00529602:
 }
 
 // 0x52a2b0
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ bool CCam::Process_DW_PlaneCam2(int) {
+bool CCam::Process_DW_PlaneCam2(int) {
     CCam* param_1 = this;
     CColPoint local_f4;
     CColPoint local_c8;
@@ -9489,7 +9490,7 @@ LAB_00529602:
 }
 
 // 0x52a750
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ bool CCam::Process_DW_PlaneCam3(int) {
+bool CCam::Process_DW_PlaneCam3(int) {
     CCam* param_1 = this;
     char cVar1;
     int iVar2;
@@ -9646,7 +9647,7 @@ void CCam::Process_Fixed(CVector* t, float, float, float) {
 
 // name: Android CCamera::IsItTimeForNewcam(MovieCamMode, TimeWhenStarted)
 // 0x52adc0
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ bool CCamera::IsItTimeForNewcam(int param_2, int param_3) {
+bool CCamera::IsItTimeForNewcam(int param_2, int param_3) {
     CCamera* param_1 = this;
     float fVar1;
     char cVar2;
@@ -10073,7 +10074,7 @@ switchD_0052ae58_caseD_9:
 
 // name: Android CCamera::TryToStartNewCamMode(int MovieCamMode)
 // 0x52bac0
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ bool CCamera::TryToStartNewCamMode(unsigned int param_2) {
+bool CCamera::TryToStartNewCamMode(unsigned int param_2) {
     CCamera* param_1 = this; // the draft kept `this` in a float: its (int) reads below were 0
     char cVar1;
     CVehicle* iVar2;
@@ -11136,7 +11137,7 @@ bool CCamera::Func_52d7c0(CVector* a, CVector* b) {
 
 // name: Android CCam::LookBehind() (CCam::Process calls it for LOOKING_BEHIND)
 // 0x52dde0
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ unsigned int CCam::LookBehind() {
+unsigned int CCam::LookBehind() {
     CCam* param_1 = this;
     CVector* pfVar1;
     float fVar2;
@@ -11410,7 +11411,7 @@ LAB_0052de19:
 
 // name: Android CCam::LookRight(bool bIsRight) (LookLeft = LookRight(false))
 // 0x52e610
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ unsigned char CCam::LookRight(char param_2) {
+unsigned char CCam::LookRight(char param_2) {
     CCam* param_1 = this;
     float _param_2 = 0.0f;
     short sVar2;
@@ -11687,7 +11688,7 @@ LAB_0052e64a:
 }
 
 // 0x52ed00
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void CCam::Process_AimWeapon(CVector* param_2_v, float, float, float) {
+void CCam::Process_AimWeapon(CVector* param_2_v, float, float, float) {
     float* param_2 = &param_2_v->x;
     float fAimVal; // the float the draft kept in param_2's bits after the vector reads (0x52ed00)
     CCam* param_1 = this;
@@ -13417,7 +13418,7 @@ void CCam::Process_FollowCar_SA(CVector* t, float h, float a, float s, bool f) {
 }
 
 // 0x533d20
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void CCam::Process_Cam_TwoPlayer() {
+void CCam::Process_Cam_TwoPlayer() {
     CCam* param_1 = this;
     CVector* puVar1;
     char cVar4;
@@ -14405,10 +14406,11 @@ void CCamera::CamControl() {
                                     exitDir.Normalise();
                                     float maxZoneDim = ZABS_536(ax) + ZABS_536(bx) > ZABS_536(ay) + ZABS_536(by)
                                         ? ZABS_536(ax) + ZABS_536(bx) : ZABS_536(ay) + ZABS_536(by);
-                                    // Scale before selecting the matrix or placement position, as in Steam.
+                                    // Read Y before computing the scale to match both x87 multiplies.
+                                    float dy = exitDir.y;
                                     float exitDistance = maxZoneDim + maxZoneDim;
-                                    CVector delta = exitDistance * exitDir;
-                                    CVector exitPos = *PLACEABLE_POS(m_pFollowedEntity) + delta;
+                                    CVector delta(exitDistance * exitDir.x, exitDistance * dy, exitDistance * exitDir.z);
+                                    CVector exitPos = *CamPos_536(m_pFollowedEntity) + delta;
                                     bool clear = IsLineOfSightClear(PLACEABLE_POS(m_pFollowedEntity), &exitPos, 1, 0, 0, 0, 0, 0, 1);
                                     if (!clear) {
                                         delta = exitDistance * exitDir;
@@ -14438,21 +14440,15 @@ void CCamera::CamControl() {
                             GroundZ(playerPosition.x, playerPosition.y, playerPosition.z, &found, 0); // sic: result unused
                             doorFront.z = 0.0f;
                             doorFront.Normalise();
-                            doorPos1.x = 0.0f;
-                            doorPos1.y = 0.0f;
-                            doorPos1.z = 0.0f;
-                            doorPos2.x = 0.0f;
-                            doorPos2.y = 0.0f;
-                            doorPos2.z = 0.0f;
+                            doorPos1.Set(0.0f, 0.0f, 0.0f);
+                            doorPos2.Set(0.0f, 0.0f, 0.0f);
                             if (d1) {
                                 doorPos1 = *PLACEABLE_POS(d1->m_pDummyObject);
-                                CVector direction = d1->m_pDummyObject->GetMatrix()->right;
-                                doorDir = direction;
+                                doorDir = d1->m_pDummyObject->GetMatrix()->right;
                             }
                             if (d2) {
                                 doorPos2 = *PLACEABLE_POS(d2->m_pDummyObject);
-                                CVector direction = d2->m_pDummyObject->GetMatrix()->right;
-                                doorDir = direction;
+                                doorDir = d2->m_pDummyObject->GetMatrix()->right;
                             }
                             if (d1) {
                                 if (d2) {
@@ -14468,7 +14464,9 @@ void CCamera::CamControl() {
                                 doorDir.Normalise();
                             }
                             cameraPos = cameraPos + doorDir * g_93f664_536;
-                            cameraPos.z = cameraPos.z + g_93f660_536;
+                            // Read X and Y explicitly to keep the x87 operand order.
+                            float height = cameraPos.z + g_93f660_536;
+                            cameraPos.Set(cameraPos.x, cameraPos.y, height);
                             CVector zero(0.0f, 0.0f, 0.0f);
                             SetCamPositionForFixedMode(&cameraPos, &zero);
                             m_bGarageFixedCamPositionSet = 1;
@@ -14491,7 +14489,7 @@ void CCamera::CamControl() {
                 int idx = 0;
                 GetArrPosForVehicleType(((CVehicle*)m_pFollowedEntity)->Func_70b040(), &idx);
                 int zoom = m_nCarZoom;
-                if (zoom == 0 && !m_bPlayerIsInGarage) {
+                if (m_nCarZoom == 0 && !m_bPlayerIsInGarage) {
                     m_fCarZoomBase = 0.0f;
                     gModeThisFrame = 0x10;
                 } else if (zoom == 1)
@@ -14602,7 +14600,9 @@ void CCamera::CamControl() {
                             if (garage) {
                                 CObject* d1;
                                 CObject* d2;
-                                garage->FindDoorsWithGarage(&d1, &d2);
+                                // The guard guarantees &d2. Repeating the field test keeps
+                                // MSVC's EAX/EDX order for the two addresses at 0x537287.
+                                garage->FindDoorsWithGarage(&d1, m_pToGarageWeAreIn ? &d2 : &d1);
                                 if (d1) {
                                     doorIndex = 1;
                                     doorOne.x = EntPos_536(d1)[0];
@@ -14675,7 +14675,10 @@ void CCamera::CamControl() {
                                         else
                                             w = ZABS_536(ay) + ZABS_536(by);
                                         garageDistance = (float)(w * (double)0.7f + 3.75);
-                                        cameraPos = garageDistance * doorFront + garageCenter;
+                                        // Keep the component sums here and at doorTwo for the x87 operand order.
+                                        const CVector& offset = garageDistance * doorFront;
+                                        cameraPos = CVector(offset.x + garageCenter.x, offset.y + garageCenter.y,
+                                                            offset.z + garageCenter.z);
                                     } else
                                         cameraPos = doorOne + 3.75f * doorFront;
                                 } else {
@@ -14684,7 +14687,8 @@ void CCamera::CamControl() {
                                 }
                             } else {
                                 doorFront.Normalise();
-                                cameraPos = doorTwo + garageDistance * doorFront;
+                                const CVector& offset = garageDistance * doorFront;
+                                cameraPos = CVector(doorTwo.x + offset.x, doorTwo.y + offset.y, doorTwo.z + offset.z);
                             }
                             if (m_nPedZoom == 4 && !cullZone) {
                                 cameraPos = garageCenter;
@@ -14709,13 +14713,11 @@ void CCamera::CamControl() {
                             garage->FindDoorsWithGarage(&e1, &e2);
                             if (e1) {
                                 doorPos1 = *PLACEABLE_POS(e1->m_pDummyObject);
-                                CVector direction = e1->m_pDummyObject->GetMatrix()->right;
-                                doorDir = direction;
+                                doorDir = e1->m_pDummyObject->GetMatrix()->right;
                             }
                             if (e2) {
                                 doorPos2 = *PLACEABLE_POS(e2->m_pDummyObject);
-                                CVector direction = e2->m_pDummyObject->GetMatrix()->right;
-                                doorDir = direction;
+                                doorDir = e2->m_pDummyObject->GetMatrix()->right;
                             }
                             if (e1) {
                                 if (e2)
@@ -14730,10 +14732,11 @@ void CCamera::CamControl() {
                                 doorDir.z = 0.0f;
                                 doorDir.Normalise();
                             }
-                            // Expand the scale to load the distance first at 0x537af4.
-                            cameraPos = cameraBase + CVector(doorDir.x * g_93f658_536,
-                                                             doorDir.y * g_93f658_536,
-                                                             doorDir.z * g_93f658_536);
+                            // Keep X separate and read Y through the reference for the x87 loads at 0x537af4 and 0x537b02.
+                            float dx = doorDir.x * g_93f658_536;
+                            const CVector& dir = doorDir;
+                            CVector delta(dx, dir.y * g_93f658_536, dir.z * g_93f658_536);
+                            cameraPos = CVector(delta.x + cameraBase.x, cameraBase.y + delta.y, cameraBase.z + delta.z);
                             cameraPos.z = cameraPos.z + g_93f654_536;
                             CVector zero(0.0f, 0.0f, 0.0f);
                             SetCamPositionForFixedMode(&cameraPos, &zero);
@@ -14778,7 +14781,7 @@ void CCamera::CamControl() {
                             targetDyingOrDead = true;
                             limit = g_93f650_536;
                         }
-                        float dist = sqrtf(aim.y * aim.y + aim.x * aim.x);
+                        float dist = sqrtf(aim.x * aim.x + aim.y * aim.y);
                         float heading = GetATanOfXY(cam.x, cam.y);
                         GetATanOfXY(aim.x, aim.y); // sic: result unused
                         float offset = 0.0f; // ebp-0x90
@@ -14794,7 +14797,7 @@ void CCamera::CamControl() {
                             }
                         }
                         if (gModeThisFrame == 0x23) {
-                            if (!g_bfd4b5_536) {
+                            if (!gPlaceForFixedWhenSniperFound) {
                                 CEntity* t = m_pFollowedEntity;
                                 CEntity* hit = 0;
                                 CColPoint colPoint;
@@ -14810,10 +14813,10 @@ void CCamera::CamControl() {
                                     CVector zero(0.0f, 0.0f, 0.0f);
                                     SetCamPositionForFixedMode(&v, &zero);
                                 }
-                                g_bfd4b5_536 = 1;
+                                gPlaceForFixedWhenSniperFound = true;
                             }
                         } else
-                            g_bfd4b5_536 = 0;
+                            gPlaceForFixedWhenSniperFound = false;
                         goto after_select;
                     }
                     if (gPlayerInfos[gPlayerIndex].m_ped->m_pedState == 0x18 && gModeThisFrame != 0x25 && !m_cams[m_nActiveCam].Func_516350())
@@ -14846,23 +14849,23 @@ after_select:
     {
         int state = gPlayerInfos[gPlayerIndex].m_ped->m_pedState;
         if (state == 0x3f)
-            g_bfd4b4_536 = 1;
-        else if (g_bfd4b4_536) {
+            gPreviouslyArrested = true;
+        else if (gPreviouslyArrested) {
             justLeftArrestState = true;
-            g_bfd4b4_536 = 0;
+            gPreviouslyArrested = false;
         }
-        if (g_bfd4b0_536 != 0x3f && state == 0x3f) {
+        if (gLastPedState != 0x3f && state == 0x3f) {
             if (m_nCarZoom || m_pFollowedEntity->m_type != 2)
                 justArrested = 1;
         } else
             justArrested = 0; // redundant reset for the separate false path at 0x538100
-        g_bfd4b0_536 = state;
+        gLastPedState = state;
         if (justArrested == 1) {
             gModeThisFrame = 0x20;
-            g_bfd4ac_536 = 0x20;
+            gPickedArrestMode = 0x20;
             m_cams[m_nActiveCam].m_bResetStatics = 1;
         } else if (state == 0x3f)
-            gModeThisFrame = (short)g_bfd4ac_536;
+            gModeThisFrame = (short)gPickedArrestMode;
     }
     if (gPlayerInfos[gPlayerIndex].m_ped->m_pedState == 0x37) {
         m_bObbeCinematicCarCamOn = 0;
@@ -14982,7 +14985,6 @@ after_37:
     if (m_bLookingAtPlayer == 1) {
         {
             // ---- following the player: decide whether the mode change is a cut (modeChange) ----
-            short cm;
             if (gModeThisFrame == 1 || gModeThisFrame == 0x10 || gModeThisFrame == 0x25)
                 modeChange = 1;
             else if (gModeThisFrame == 0x12 || gModeThisFrame == 0x16) {
@@ -15027,25 +15029,21 @@ after_37:
                     }
                     if (g_bfc063)
                         modeChange = 0;
-                    goto check_30;
-                }
-                modeChange = 1;
+                } else
+                    modeChange = 1;
             }
-            // The four two-player comparisons share a single cut store at 0x5389bf.
-            if ((gModeThisFrame == 0x30 && (cm = (short)m_cams[m_nActiveCam].m_nMode) != 0x31) ||
-                (gModeThisFrame == 0x31 && (cm = (short)m_cams[m_nActiveCam].m_nMode) != 0x30))
-                goto cut_now;
-        check_30:
-            cm = (short)m_cams[m_nActiveCam].m_nMode;
-            if ((cm == 0x30 && gModeThisFrame != 0x31) || (cm == 0x31 && gModeThisFrame != 0x30)) {
-            cut_now:
+            // Read the mode at each test as in Android. Caching it here adds a jump at 0x5389af.
+            if ((gModeThisFrame == 0x30 && m_cams[m_nActiveCam].GetMode() != 0x31) ||
+                (gModeThisFrame == 0x31 && m_cams[m_nActiveCam].GetMode() != 0x30) ||
+                (m_cams[m_nActiveCam].GetMode() == 0x30 && gModeThisFrame != 0x31) ||
+                (m_cams[m_nActiveCam].GetMode() == 0x31 && gModeThisFrame != 0x30)) {
                 modeChange = 1;
             }
             if (gModeThisFrame == 1) {
-                if (cm == 0x25 || cm == 0x1d)
+                if (m_cams[m_nActiveCam].GetMode() == 0x25 || m_cams[m_nActiveCam].GetMode() == 0x1d)
                     modeChange = 0;
             } else if (gModeThisFrame == 0x25) {
-                if (cm == 1 || cm == 0x1d)
+                if (m_cams[m_nActiveCam].GetMode() == 1 || m_cams[m_nActiveCam].GetMode() == 0x1d)
                     modeChange = 0;
             }
             {
@@ -15053,11 +15051,19 @@ after_37:
                 if (special && m_pFollowedEntity->m_type == 3)
                     modeChange = 1;
                 else if (gModeThisFrame == 0xf && m_bPlayerIsInGarage == 1) {
-                    if ((cm == 7 || cm == 0x2d || cm == 8 || cm == 0x33 || cm == 0x22 || cm == 0x25 || cullZone || cm == 0x10 || cm == 0x27 || cm == 0x28 || cm == 0x34 || cm == 0x2a || cm == 0x2b || cm == 0x29 || cm == 0x2e) && m_pFollowedEntity && m_pFollowedEntity->m_type == 2)
+                    if ((m_cams[m_nActiveCam].GetMode() == 7 || m_cams[m_nActiveCam].GetMode() == 0x2d ||
+                         m_cams[m_nActiveCam].GetMode() == 8 || m_cams[m_nActiveCam].GetMode() == 0x33 ||
+                         m_cams[m_nActiveCam].GetMode() == 0x22 || m_cams[m_nActiveCam].GetMode() == 0x25 ||
+                         cullZone || m_cams[m_nActiveCam].GetMode() == 0x10 ||
+                         m_cams[m_nActiveCam].GetMode() == 0x27 || m_cams[m_nActiveCam].GetMode() == 0x28 ||
+                         m_cams[m_nActiveCam].GetMode() == 0x34 || m_cams[m_nActiveCam].GetMode() == 0x2a ||
+                         m_cams[m_nActiveCam].GetMode() == 0x2b || m_cams[m_nActiveCam].GetMode() == 0x29 ||
+                         m_cams[m_nActiveCam].GetMode() == 0x2e) &&
+                        m_pFollowedEntity && m_pFollowedEntity->m_type == 2)
                         modeChange = 1;
                 } else if (gModeThisFrame == 4) {
                     bool turned = false;
-                    if (cm == 0x35 && ((CPed*)m_pFollowedEntity)->CanWeRunAndFireWithWeapon() && !(((CPed*)m_pFollowedEntity)->m_nPedFlags & 0x4000000)) {
+                    if (m_cams[m_nActiveCam].GetMode() == 0x35 && ((CPed*)m_pFollowedEntity)->CanWeRunAndFireWithWeapon() && !(((CPed*)m_pFollowedEntity)->m_nPedFlags & 0x4000000)) {
                         CEntity* t = m_pFollowedEntity;
                         float a = (t->GetHeading() - HALF_PI);
                         const float& cur = m_cams[m_nActiveCam].m_fHorizontalAngle;
@@ -15073,7 +15079,7 @@ after_37:
                             m_bJustCameOutOfGarage = 1;
                         }
                     }
-                    cm = (short)m_cams[m_nActiveCam].m_nMode;
+                    short cm = m_cams[m_nActiveCam].GetMode();
                     if ((cm == 0x10 || cm == 7 || cm == 0x22 || cm == 8 || cm == 0x33 || cm == 0x1d || cm == 0x20 || cm == 0x21 || cm == 0x1e || cm == 0x27 || cm == 0x28 || cm == 0x34 || cm == 0x2a || cm == 0x2b || cm == 0x29 || cm == 0x2d || cm == 1 || cm == 0x25 || cm == 0x2e || turned || justLeftArrestState) && !m_bJustCameOutOfGarage) {
                         if (cm == 7 || cm == 8 || cm == 0x33 || cm == 0x22 || cm == 0x10 || cm == 0x27 || cm == 0x28 || cm == 0x34 || cm == 0x2a || cm == 0x2b || cm == 0x29 || cm == 0x2d || cm == 0x2e) {
                             float h = (GetATanOfXY(m_cams[m_nActiveCam].m_vecFront.x, m_cams[m_nActiveCam].m_vecFront.y) - HALF_PI);
@@ -15082,7 +15088,7 @@ after_37:
                         }
                         m_bUseTransitionBeta = 1;
                         modeChange = 1;
-                        if ((short)m_cams[m_nActiveCam].m_nMode == 0x25) {
+                        if (m_cams[m_nActiveCam].GetMode() == 0x25) {
                             CPed* player = FindPlayerPed(-1);
                             CVector d = m_cams[m_nActiveCam].m_vecSource - *PLACEABLE_POS(player);
                             d.z = 0.0f;
@@ -15091,13 +15097,13 @@ after_37:
                             d.x = 0.001f;
                             d.y = 1.0f;
                             m_cams[m_nActiveCam].m_fTransitionBeta = GetATanOfXY(d.x, d.y);
-                        } else
-                            m_cams[m_nActiveCam].m_fTransitionBeta =
-                                (GetATanOfXY(m_cams[m_nActiveCam].m_vecFront.x, m_cams[m_nActiveCam].m_vecFront.y) + PI);
+                        } else {
+                            m_cams[m_nActiveCam].m_fTransitionBeta = (GetATanOfXY(m_cams[m_nActiveCam].m_vecFront.x, m_cams[m_nActiveCam].m_vecFront.y) + PI);
+                        }
                     }
                 } else if (gModeThisFrame == 0x26 || gModeThisFrame == 0x20 || gModeThisFrame == 0x21 || gModeThisFrame == 0x1d)
                     modeChange = 1;
-                else if (cm == 0x1d)
+                else if (m_cams[m_nActiveCam].GetMode() == 0x1d)
                     modeChange = 1;
             }
         }

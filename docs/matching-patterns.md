@@ -879,6 +879,118 @@ meaningless until the structure lines up; track mnemonic alignment (difflib over
   instructions and lost five (3,969/4,019 exact, 75.22% bytes). The remaining
   11 bytes come from two BX loads, shorter register comparisons and an extra
   jump after 0x5389ad.
+- **Internal linkage also affects instruction scheduling.** Android's
+  `ThePickedArrestMode` (Camera.cpp:8965) is a static local. Giving the
+  corresponding file-scope integer at 0xbfd4ac internal linkage lets the
+  active-camera load and multiply at 0x53810c precede the mode assignment
+  to EDI and the store at 0x53811b.
+  Changing the source order of the stores alone did not reproduce that sequence.
+  Evaluating the aiming distance as x² + y² also restores the loads at 0x537dac.
+  Together these gained four instructions without losing any (3,973/4,019).
+  For the two-player cut, compare c2scope IL at `dop2_PreLowerGlobalOpts` and
+  the first `FgDoEarlyLateFlowOptsOnce`. On the path with current mode 0x30
+  and requested mode 0x31, the latter already jumps to the mode mismatch test
+  at 0x538e20. Steam falls through to the next comparison at 0x5389af.
+- **Check what the compiler knows about earlier calls before tuning registers.**
+  Android defines `GetHeading` in Placeable.h. With only a declaration visible,
+  the MSVC register allocator's IL has an `OPENTERLOAD` of the requested mode
+  right after the heading calculation at 0x538866. Sharing the definition in
+  Placeable.h keeps the actual call to 0x444b40, removes the two BX loads and
+  restores the memory comparisons and CX load. This fixes 28 instructions and
+  allows the Android control flow without a special jump out of the aiming block.
+  Using `GetMode()` at each comparison until the follow-ped block also removes
+  the five-byte jump at 0x5389af. Caching the mode earlier in the four-way
+  test reintroduces the jump or an extra register copy. The result is 14,256
+  bytes, frame 0xc0, shape 0/0, 3,999/4,019 exact (99.80% bytes). The remaining
+  differences are eight x87 operand pairs and the two LEA/push pairs at 0x537287.
+  Check branch targets separately even when the shape and instruction counts
+  match. At 0x536af4 the cached zoom let MSVC skip ahead to 0x536b43 on the
+  garage path. Reading `m_nCarZoom` for the zero test and using the cached
+  value for the later comparisons restores the branch to 0x536b0c. Only the
+  displacement byte changed in the code, leaving 28 differing bytes.
+- **Check folded x87 loads as well as the sorts paired by c2scope.**
+  At 3,999 exact, `c2.py 536010 solve sorts` paired 65 operations and
+  reported five reversed adds. Three more differences were multiplies
+  where one operand became a memory operand in the final x87 code.
+  At 0x5365fe and 0x536688 Steam duplicates ST(0) and multiplies by
+  the Y component in memory. Reading `exitDir.y` before `exitDistance`
+  and expanding the first scale into a vector constructor fixes both,
+  even though the second scale still uses the vector operator. Using
+  `CamPos_536` for the first addition and `Set` for the two door positions
+  keeps the later scale at 0x537af4 in order. The X addition at 0x53662a
+  now has reversed operands. Net result is 4,001/4,019 exact and 24
+  differing bytes, with seven x87 pairs and the door pointer registers left.
+  On that build, `c2.py 536010 solve x87` pairs 72 operations, 65 already
+  correct. The seven swaps account for 20 bytes in the compiled object,
+  including the folded multiply at 0x537b05. The two vehicle multiplies
+  are now included among the correct pairs.
+- At 4,001 exact, `c2.py 536010 scratch --steps 3 --beam 6 --keep-known`
+  suggests `ins:398` for the door pointers. The last word of the position
+  passed to the garage test uses EAX at 0x537229 (pick 397). The next
+  candidate is ECX, already holding the garage, so the two address loads
+  take EDX then EAX. In this build, forcing just `scratch:t11362=eax`
+  for diagnosis also restores the second load and both pushes. The next
+  vector copy starts with EAX busy, so it still takes ECX. This isolates
+  the four bytes at 0x537288, 0x53728a, 0x53728c and 0x53728e. The forced
+  object is only a diagnostic. Naming the door addresses, changing their
+  declaration order and introducing a named position before the garage
+  test all left the same register order with stock MSVC.
+- **A later local can change operand order earlier in the function.**
+  On the same build, `c2.py 536010 solve x87 --n 1,2,3,4,5,6,7,8`
+  predicted that eight extra frame symbols before `inGarage` would fix
+  0x53662a and 0x5374ae. MSVC assigns keys to the caller's symbols before
+  expanding the earlier vector operations. Spell out the three component
+  stores for each zero vector around the sniper camera line-of-sight
+  test and bind the active camera's front vector by reference at both
+  heading calculations. The separate stores matter. Chaining them
+  loses four exact instructions. Stock MSVC gained all eight predicted
+  bytes, reaching 4,005/4,019 exact with 16 bytes left. The remaining
+  x87 pairs start at 0x536a21, 0x537899, 0x537b02, 0x537b1c and 0x537b31.
+  Refresh the scratch trace after changing symbols. Pick 398 now uses
+  `t11371`. Forcing it to EAX still affects only the four door bytes.
+- **Control which component the compiler sees first.** On the 4,005
+  build the eight-symbol search found no improvement. In the ped garage
+  path, computing the X product separately and using a reference for Y
+  and Z fixes the multiply at 0x537b05. Naming the offset vector and
+  writing the additions component by component fixes the two later
+  adds. Put the offset first for X and the base first for Y and Z.
+  At 0x537899, expanding the second door sum alone reverses the earlier
+  sum at 0x5377d8. Expand both, binding the scaled vectors by const
+  reference. These changes also allow the ordinary zero vector
+  constructors and direct front reads again. The combined build gains
+  eight instructions without losing any. At 4,013/4,019 only the Y
+  addition at 0x536a21 (two displacements) and the four door pointer
+  register bytes remain.
+* For that last Y pair, `c2.py 536010 fields --at 536a21` traced the
+  field of `cameraPos` to a post-inline allocation two keys after the
+  scaled direction's Y. Reading Y explicitly with `cameraPos.Set` moves
+  it earlier. The replay also flagged two multiplies at 0x53747b and
+  0x537505, and the stock compile reversed both. Removing all four
+  intermediate door direction copies and naming the adjusted height
+  before `Set` preserves the multiply orders and the earlier X addition
+  at 0x53662a. That leaves only four register bytes at 4,015/4,019.
+* On the four-byte near miss, `c2.py 536010 realize why-scratch --pick 398` traced those registers
+  back to the last word of the by-value position at 0x537229. A diagnostic
+  run keeping EAX at pick 397 without advancing the cursor reproduced all
+  14,256 bytes under the matcher's relocation mask. Stock cl rotated
+  to ECX there, so the two door addresses get EDX then EAX. A useful trap
+  when trying to insert a hidden pick is to store the garage test result
+  in a short and use that value to clear both flags on the false path.
+  The resulting `movzx` into EDX disappears after allocation and the door
+  registers match, but the preceding vector copy swaps EAX and ECX. Check
+  the whole interval from 0x537215 through 0x53728e and re-read pick IDs
+  after each change.
+* **MATCH, 14,256 bytes.** Reduce the two calls and intervening guards
+  to a small function that reproduces the same vector copy and reversed
+  door addresses. Compile hundreds of variants as separate functions in
+  each unit and compare the entire interval. The successful edit was in
+  the second argument, `m_pToGarageWeAreIn ? &d2 : &d1`. The outer test
+  of the cached garage pointer already guarantees the true arm. Repeating
+  the field read lets MSVC eliminate the branch but changes how it assigns
+  the address register. The final trace has no scratch pick for `&d2`
+  (EAX), leaving pick 398 to put `&d1` in EDX. Testing the cached local
+  in the ternary instead failed. Stock cl changed only the four intended
+  bytes of code across the unit.
 
 ### Resolve repeated call targets by their return values
 
