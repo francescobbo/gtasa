@@ -26,14 +26,6 @@
 #include "Sprite2d.h"
 #include "FxManager.h"
 #include "AEAudioGameState.h"
-float g_d0bad4; // 0xd0bad4
-float g_d0bad8; // 0xd0bad8
-float g_d0baf0; // 0xd0baf0
-float g_d0baf4; // 0xd0baf4
-float g_d0bb0c; // 0xd0bb0c
-float g_d0bb10; // 0xd0bb10
-float g_d0bb28; // 0xd0bb28
-float g_d0bb2c; // 0xd0bb2c
 void RwTextureDestroy(void* tex); // 0x828060
 
 // Unit 0x756aa0-0x7587d0 (split from Entity/Vehicle/VehicleRender.cpp; start: low objmap boundary, behaviour agrees): 2d sprites
@@ -294,14 +286,14 @@ void CSprite2d::DrawWithBilinearOffset(const CRect& rc, const CRGBA& c) {
 // queues a textured quad (two triangles) for 0x756b20
 // 0x757ce0
 void Func_757ce0(float a0, float a1) {
-    g_d0bad4 = g_d0bad4 + 1.0f / (a0 * 2.0);
-    g_d0bad8 = g_d0bad8 + 1.0f / (2.0 * a1);
-    g_d0baf0 = g_d0baf0 + 1.0f / (a0 * 2.0);
-    g_d0baf4 = g_d0baf4 + 1.0f / (2.0 * a1);
-    g_d0bb0c = g_d0bb0c + 1.0f / (a0 * 2.0);
-    g_d0bb10 = g_d0bb10 + 1.0f / (2.0 * a1);
-    g_d0bb28 = 1.0f / (a0 * 2.0) + g_d0bb28;
-    g_d0bb2c = 1.0f / (2.0 * a1) + g_d0bb2c;
+    gSpriteVerts[0].u = gSpriteVerts[0].u + 1.0f / (a0 * 2.0);
+    gSpriteVerts[0].v = gSpriteVerts[0].v + 1.0f / (2.0 * a1);
+    gSpriteVerts[1].u = gSpriteVerts[1].u + 1.0f / (a0 * 2.0);
+    gSpriteVerts[1].v = gSpriteVerts[1].v + 1.0f / (2.0 * a1);
+    gSpriteVerts[2].u = gSpriteVerts[2].u + 1.0f / (a0 * 2.0);
+    gSpriteVerts[2].v = gSpriteVerts[2].v + 1.0f / (2.0 * a1);
+    gSpriteVerts[3].u = 1.0f / (a0 * 2.0) + gSpriteVerts[3].u;
+    gSpriteVerts[3].v = 1.0f / (2.0 * a1) + gSpriteVerts[3].v;
 }
 
 // 0x757d70

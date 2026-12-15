@@ -75,10 +75,6 @@ int gDisplayDepth; // 0xd283b4
 int gZBufferDepth; // 0xd283bc
 DWORD gCaps2; // 0xd283cc
 unsigned char gTextureCapsByte; // 0xd283fc
-D3DFORMAT gDisplayFormat; // 0xd28508
-D3DMULTISAMPLE_TYPE gMultiSample; // 0xd28510
-DWORD gMultiSampleQuality; // 0xd28514
-D3DFORMAT gDepthFormat; // 0xd28528
 IDirect3DDevice9* gDevice; // 0xd23768
 HWND gDeviceWindow; // 0xd2375c
 void* gDefaultDepthSurface; // 0xd2376c
@@ -860,14 +856,14 @@ int CreateCameraTextureRaster(RwRaster* r, CRasterExt* ext) {
     if (SUCCEEDED(hr))
         return 1;
     if (ext->cube & 0xf) // sic: the retry drops D3DUSAGE_RENDERTARGET
-        hr = gDevice->CreateCubeTexture(r->width, levels, mip, gDisplayFormat, D3DPOOL_DEFAULT,
+        hr = gDevice->CreateCubeTexture(r->width, levels, mip, gPresentParams.BackBufferFormat, D3DPOOL_DEFAULT,
                                         (IDirect3DCubeTexture9**)&ext->texture, NULL);
     else
-        hr = gDevice->CreateTexture(r->width, r->height, levels, mip, gDisplayFormat, D3DPOOL_DEFAULT,
+        hr = gDevice->CreateTexture(r->width, r->height, levels, mip, gPresentParams.BackBufferFormat, D3DPOOL_DEFAULT,
                                     (IDirect3DTexture9**)&ext->texture, NULL);
     if (FAILED(hr))
         return 0;
-    r->format = gFormatEntries[gDisplayFormat].b[3];
+    r->format = gFormatEntries[gPresentParams.BackBufferFormat].b[3];
     r->depth = gDisplayDepth;
     return 1;
 }
@@ -965,7 +961,7 @@ int CheckTextureFormat(D3DFORMAT f) {
 int CheckRenderTargetFormat(D3DFORMAT f) {
     HRESULT hr = gD3D->CheckDeviceFormat(gAdapter, gDeviceType, gAdapterFormat, D3DUSAGE_RENDERTARGET, D3DRTYPE_TEXTURE, f);
     if (SUCCEEDED(hr))
-        hr = gD3D->CheckDepthStencilMatch(gAdapter, gDeviceType, gAdapterFormat, f, gDepthFormat);
+        hr = gD3D->CheckDepthStencilMatch(gAdapter, gDeviceType, gAdapterFormat, f, gPresentParams.AutoDepthStencilFormat);
     return SUCCEEDED(hr);
 }
 
@@ -1097,7 +1093,7 @@ int SelectRasterFormat(RwRaster* r, unsigned flags) {
             r->format = (unsigned char)(fmt >> 8);
             return 1;
         case 2: {
-            unsigned disp = gFormatEntries[gDisplayFormat].display.format;
+            unsigned disp = gFormatEntries[gPresentParams.BackBufferFormat].display.format;
             if (!(fmt & 0xf00))
                 fmt = disp;
             else if (disp != fmt)
@@ -1145,7 +1141,7 @@ int RestoreDefaultPoolRasters() {
             continue;
         }
         unsigned fmt = r->format << 8;
-        unsigned char* info = gFormatEntries[gDisplayFormat].b;
+        unsigned char* info = gFormatEntries[gPresentParams.BackBufferFormat].b;
         switch (r->type) {
             case 0:
             case 4:
@@ -1174,14 +1170,14 @@ int RestoreDefaultPoolRasters() {
                 if (hr == D3DERR_OUTOFVIDEOMEMORY)
                     break;
                 if (ext->cube & 0xf)
-                    hr = gDevice->CreateCubeTexture(r->width, levels, mip, gDisplayFormat, D3DPOOL_DEFAULT,
+                    hr = gDevice->CreateCubeTexture(r->width, levels, mip, gPresentParams.BackBufferFormat, D3DPOOL_DEFAULT,
                                                     (IDirect3DCubeTexture9**)&ext->texture, NULL);
                 else
-                    hr = gDevice->CreateTexture(r->width, r->height, levels, mip, gDisplayFormat, D3DPOOL_DEFAULT,
+                    hr = gDevice->CreateTexture(r->width, r->height, levels, mip, gPresentParams.BackBufferFormat, D3DPOOL_DEFAULT,
                                                 (IDirect3DTexture9**)&ext->texture, NULL);
                 r->format = info[3];
                 r->depth = info[1];
-                ext->d3dFormat = gDisplayFormat;
+                ext->d3dFormat = gPresentParams.BackBufferFormat;
                 ext->alpha = info[0];
                 break;
             }
@@ -1199,7 +1195,7 @@ int RestoreDefaultPoolRasters() {
                     }
                     int h = r->height >= 1 ? r->height : 1;
                     int w = r->width >= 1 ? r->width : 1;
-                    hr = gDevice->CreateDepthStencilSurface(w, h, ext->d3dFormat, gMultiSample, gMultiSampleQuality, FALSE,
+                    hr = gDevice->CreateDepthStencilSurface(w, h, ext->d3dFormat, gPresentParams.MultiSampleType, gPresentParams.MultiSampleQuality, FALSE,
                                                             (IDirect3DSurface9**)&ext->texture, NULL);
                 } else {
                     RECT rc;
@@ -1207,7 +1203,7 @@ int RestoreDefaultPoolRasters() {
                     r->width = rc.right;
                     r->height = rc.bottom;
                     ext->texture = gDefaultDepthSurface;
-                    ext->d3dFormat = gDepthFormat;
+                    ext->d3dFormat = gPresentParams.AutoDepthStencilFormat;
                 }
                 break;
             case 2:
@@ -1234,7 +1230,7 @@ int RestoreDefaultPoolRasters() {
                         r->height = (UINT)r->height * gPresentParams.BackBufferHeight / gRasterRefHeight;
                     r->depth = info[1];
                     r->format = info[3];
-                    ext->d3dFormat = gDisplayFormat;
+                    ext->d3dFormat = gPresentParams.BackBufferFormat;
                     ext->alpha = info[0];
                 }
                 break;
@@ -1271,7 +1267,7 @@ int CreateZBufferRaster(RwRaster* r, CRasterExt* ext) {
         return 1;
     }
     gDevice->EvictManagedResources();
-    HRESULT hr = gDevice->CreateDepthStencilSurface(r->width, r->height, ext->d3dFormat, gMultiSample, gMultiSampleQuality,
+    HRESULT hr = gDevice->CreateDepthStencilSurface(r->width, r->height, ext->d3dFormat, gPresentParams.MultiSampleType, gPresentParams.MultiSampleQuality,
                                                     FALSE, (IDirect3DSurface9**)&ext->texture, NULL);
     if (hr == D3DERR_OUTOFVIDEOMEMORY)
         return 0;
@@ -1328,7 +1324,7 @@ int RasterCreate(void* unused, RwRaster* r, unsigned flags) {
             GetClientRect(gDeviceWindow, &rc);
             if (!(r->flags & 0x80) && (rc.right < r->width || rc.bottom < r->height))
                 return 0;
-            switch (gDisplayFormat) {
+            switch (gPresentParams.BackBufferFormat) {
                 case D3DFMT_A8R8G8B8:
                 case D3DFMT_X8R8G8B8:
                 case D3DFMT_A2R10G10B10: r->depth = 32; break;
@@ -1342,7 +1338,7 @@ int RasterCreate(void* unused, RwRaster* r, unsigned flags) {
             r->pixels = 0;
             r->origWidth = r->width;
             r->origHeight = r->height;
-            ext->d3dFormat = gDisplayFormat;
+            ext->d3dFormat = gPresentParams.BackBufferFormat;
             break;
         }
         default:
@@ -1804,7 +1800,7 @@ int CheckCubeRenderTargetFormat_4d5fe0(D3DFORMAT f) {
     D3DFORMAT adapter = gAdapterFormat;
     HRESULT hr = gD3D->CheckDeviceFormat(gAdapter, gDeviceType, adapter, D3DUSAGE_RENDERTARGET, D3DRTYPE_CUBETEXTURE, f);
     if (SUCCEEDED(hr))
-        hr = gD3D->CheckDepthStencilMatch(gAdapter, gDeviceType, adapter, f, gDepthFormat);
+        hr = gD3D->CheckDepthStencilMatch(gAdapter, gDeviceType, adapter, f, gPresentParams.AutoDepthStencilFormat);
     return SUCCEEDED(hr);
 }
 
@@ -1927,7 +1923,7 @@ unsigned SelectFormat_4d62a0(int type, unsigned flags) {
             break;
         case 2:
             if (!(flags & 0xf00))
-                return gFormatEntries[gDisplayFormat].display.format;
+                return gFormatEntries[gPresentParams.BackBufferFormat].display.format;
             break;
         case 5: {
             unsigned sel = flags & 0xf00;

@@ -1,4 +1,5 @@
 #define DIRECTINPUT_VERSION 0x0800
+#include "JoyStruct.h"
 #include "Common.h"
 #include "ColourSet_577.h"
 #include "ColPoint.h"
@@ -79,9 +80,6 @@ CKeyboardState gNewKeyState; // 0xc00530
 extern CText gText;         // 0x949960
 int FileRead(FILE* f, void* buf, int size);      // 0x5488f0
 bool FileSeek(FILE* f, int offset, int origin); // 0x548930
-bool gPad0HasDevice; // 0xd1dc94
-DWORD gPad0VendorId; // 0xd1dc98
-DWORD gPad0ProductId; // 0xd1dc9c
 void GxtStrcpy(const char* src, char* dst);                        // 0x735c40
 void GxtStrncpy(char* dst, const char* src, unsigned short n); // 0x6cb690
 // the action names (GXT strings of 0x28 bytes from +0x22d, index (offset - 0x22d) / 0x28)
@@ -387,7 +385,7 @@ void __stdcall Draft_53bbc0(int param_1, int param_2) {
             case 0x10:
                 iVar1->PCTempJoyState.DPadLeft = 0xff;
         }
-        if ((gPad0VendorId == 0x3427) && (gPad0ProductId == 0x1190)) {
+        if ((AllValidWinJoys.JoyStickNum[0].wVendorID == 0x3427) && (AllValidWinJoys.JoyStickNum[0].wProductID == 0x1190)) {
             switch (param_1) {
                 case 1:
                     iVar1->PCTempJoyState.ButtonTriangle = 0xff;
@@ -466,7 +464,7 @@ void __stdcall Draft_53bde0(int param_1, int param_2) {
             case 0x10:
                 iVar1->PCTempJoyState.DPadLeft = 0;
         }
-        if ((gPad0VendorId == 0x3427) && (gPad0ProductId == 0x1190)) {
+        if ((AllValidWinJoys.JoyStickNum[0].wVendorID == 0x3427) && (AllValidWinJoys.JoyStickNum[0].wProductID == 0x1190)) {
             switch (param_1) {
                 case 1:
                     iVar1->PCTempJoyState.ButtonTriangle = 0;
@@ -1993,7 +1991,7 @@ void CControllerConfig::InitDefaultControlConfigJoyPad(int buttons) {
     m_bJoyJustInitialised = 1;
     if ((unsigned)buttons > 16)
         buttons = 16;
-    if (gPad0VendorId == 0x3427 && gPad0ProductId == 0x1190) {
+    if (AllValidWinJoys.JoyStickNum[0].wVendorID == 0x3427 && AllValidWinJoys.JoyStickNum[0].wProductID == 0x1190) {
         switch (buttons) {
             case 16:
                 SetControllerKeyAssociatedWithAction(0x30, 16, 3);
@@ -2693,7 +2691,7 @@ void CControllerConfig::ReinitControls() {
     gControls.MakeControllerActionsBlank();
     gControls.InitDefaultControlConfiguration();
     gControls.InitDefaultControlConfigMouse(gMouseSettings.GetMouseSetUp(), gMenu.m_ControlMethod == 0);
-    if (!m_bPadPolled && gPad0HasDevice) {
+    if (!m_bPadPolled && AllValidWinJoys.JoyStickNum[0].bJoyAttachedToPort) {
         DIDEVCAPS caps;
         caps.dwSize = sizeof(caps);
         gRsGlobalPs->diJoy1->GetCapabilities(&caps);
@@ -2701,7 +2699,7 @@ void CControllerConfig::ReinitControls() {
         return;
     }
     gControls.m_bJoyJustInitialised = 1;
-    if (gPad0VendorId == 0x3427 && gPad0ProductId == 0x1190) {
+    if (AllValidWinJoys.JoyStickNum[0].wVendorID == 0x3427 && AllValidWinJoys.JoyStickNum[0].wProductID == 0x1190) {
         gControls.SetControllerKeyAssociatedWithAction(0x30, 0x10, 3);
         gControls.SetControllerKeyAssociatedWithAction(0x32, 0xf, 3);
         gControls.SetControllerKeyAssociatedWithAction(0x1b, 0xf, 3);
