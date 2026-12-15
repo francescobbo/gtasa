@@ -230,6 +230,20 @@ void ParseAutoKeys() {
     }
 }
 
+// a letter key held for holdMs from now, queued with the GTA_AUTOKEYS steps (game/debugstart.cpp's GTA_CAR_TP_KEYS)
+void QueueKey(char letter, int holdMs) {
+    Uint64 now = SDL_GetTicks();
+    if (!gAutoStart) gAutoStart = now;
+    UINT vk = (UINT)(letter >= 'a' && letter <= 'z' ? letter - 'a' + 'A' : letter);
+    AutoStep down{now - gAutoStart, vk, false, false, 0, {}};
+    AutoStep up{now - gAutoStart + (Uint64)holdMs, vk, false, true, 0, {}};
+    for (const AutoStep& st : {down, up}) {
+        size_t i = gAutoNext;
+        while (i < gAuto.size() && gAuto[i].at <= st.at) i++;
+        gAuto.insert(gAuto.begin() + i, st);
+    }
+}
+
 void RunAutoKeys() {
     if (!gAutoParsed) ParseAutoKeys();
     if (gAutoNext >= gAuto.size() || !gMainWindow) return;
@@ -331,6 +345,9 @@ void Pump() {
             Post(WM_SETFOCUS, 0, 0);
             break;
         case SDL_EVENT_WINDOW_FOCUS_LOST:
+            // GTA_NOPAUSE=1 (port only): the game does not learn that its window lost focus, so it keeps running
+            // (the game sleeps while inactive): for scripted test runs while the desktop is in use
+            if (static const bool noPause = getenv("GTA_NOPAUSE") && *getenv("GTA_NOPAUSE") == '1'; noPause) break;
             Post(WM_ACTIVATEAPP, 0, 0);
             Post(WM_ACTIVATE, WA_INACTIVE, 0);
             Post(WM_KILLFOCUS, 0, 0);
@@ -419,6 +436,8 @@ struct DirectInput final : IDirectInput8A {
 };
 
 }  // namespace
+
+void PortQueueKey(char letter, int holdMs) { QueueKey(letter, holdMs); }
 
 extern "C" int PortWindowResized();  // rw/rwapi.cpp: device back buffer, then WM_SIZE; 1 if the size changed
 int RwEngineGetCurrentVideoMode();  // rw/rwapi.cpp

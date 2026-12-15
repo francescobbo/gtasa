@@ -5,11 +5,19 @@
 //   GTA_TELEPORT=x,y,z[,area] once the game runs, put the player there, on foot (z <= -100: on the ground); or a name
 //                             below; or $N: the point in the script globals at byte N (x, y, z), such as a mission
 //                             marker: $1836 = INTRO1 (the INT thread starts it there, on foot), $1860 = INTRO2,
-//                             $1848 = SWEET1 (decoded from main.scm)
+//                             $1848 = Sweet's marker: his next mission (decoded from main.scm)
 //   F9 in game                save at once into slot GTA_SAVE_SLOT (default 8), wherever the player is: the game's
 //                             own save (0x636e50) without the safehouse script. Save between missions: a save made
 //                             during a mission does not bring the mission back.
-//   autokey tp:x/y/z[/area]   the same during the run (also a name or $N), with the same wait
+//   autokey tp:x/y/z[/area]   the same during the run (also a name or $N, or x y z with spaces), with the same wait
+//   GTA_POSLOG=1              once a second: the player's position, area, health, breath, the water level there, the
+//                             cutscene state, the running mission and the player's car; GTA_POSLOG_MODEL=<id> adds
+//                             every car of that model
+//   GTA_SKIPSCENES=1          skip cutscenes (Enter) and a mission's scripted scenes (Space and W: pad button 16)
+//   GTA_MISSION_TP=x y z      in a mission (started from its marker), once its opening cutscene is over: a teleport
+//                             there; then GTA_CAR_TP=x y z moves the player's car once the next scripted scene is
+//                             over, and GTA_CAR_TP_KEYS=<letter>*<ms> holds a key (s*2500: reverse into a garage)
+//   GTA_NOPAUSE=1             (platform/input.cpp) the game keeps running while its window has no focus
 //   F10 in game               pass the running story mission: the mission script jumps to its own "passed" routine
 //                             (flags, reward, next mission), then its cleanup, as if the player had finished it
 //
@@ -30,6 +38,8 @@ int PortFrameRate() {
 #include "Zone.h"
 #include "Vector.h"
 #include "PlayerPed.h"
+#include "Vehicle.h"
+#include "Pools.h"
 #include "Pad.h"
 #include "RunningScript.h"
 #include "PedIntelligence.h"
@@ -137,10 +147,16 @@ bool ParseTeleport(const char* s, float* p, int* area) {
         memcpy(p, gScriptSpace + at, 12);
         return true;
     }
-    return sscanf(s, "%f,%f,%f,%d", &p[0], &p[1], &p[2], area) >= 3;
+    // "x,y,z[,area]", or with spaces in place of the commas (GTA_AUTOKEYS splits its list on commas)
+    char buf[96];
+    snprintf(buf, sizeof buf, "%s", s);
+    for (char* c = buf; *c; c++)
+        if (*c == ' ') *c = ',';
+    return sscanf(buf, "%f,%f,%f,%d", &p[0], &p[1], &p[2], area) >= 3;
 }
 
 // as the script commands do it: area (0x4bb), load scene (0x3cb), then the ped's position
+bool gTeleportInMission; // GTA_MISSION_TP: this teleport runs although a mission runs
 void Teleport() {
     const char* s = gTeleportTo[0] ? gTeleportTo : getenv("GTA_TELEPORT");
     if (!s || gTeleportDone) return;
@@ -149,7 +165,7 @@ void Teleport() {
     // the safehouse wake-up with the controls off (0x1b4 -> CPlayerInfo::MakePlayerSafe: pad +0x10e bit 0x20),
     // and it would put the player back in the house
     // and no mission (a new game: the intro mission's cutscene would put the player back too)
-    if (!player || gMenu.InOptionsMenu || CPad::GetPad(0)->DisablePlayerControls || gMissionActive) { gFreeSince = 0; return; }
+    if (!player || gMenu.InOptionsMenu || CPad::GetPad(0)->DisablePlayerControls || (gMissionActive && !gTeleportInMission)) { gFreeSince = 0; return; }
     // 3 s: a new game has a moment in control before the main script launches the intro mission
     if (!gFreeSince) gFreeSince = gTimeMs ? gTimeMs : 1;
     if (gTimeMs - gFreeSince < 3000) return;
@@ -237,11 +253,115 @@ void PortDebugRequestTeleport(const char* to) {
     gFreeSince = 0;
 }
 
+// GTA_POSLOG=1: once a second of game time, the player's position, breath and vehicle, and the water level the
+// game finds there (0x725b30), to see where a run goes wrong without the screen
+bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
+static void PosLog() {
+    static const bool on = getenv("GTA_POSLOG") && *getenv("GTA_POSLOG") == '1';
+    static unsigned last;
+    if (!on || gTimeMs - last < 1000) return;
+    last = gTimeMs;
+    CPlayerPed* ped = FindPlayerPed(-1);
+    if (!ped) return;
+    CVector p = *ped->GetPosition();
+    float level = 0.0f;
+    bool water = GetWaterLevel(p.x, p.y, p.z, &level, false, nullptr);
+    fprintf(stderr, "[port] POS t=%u ped %.2f, %.2f, %.2f area %d health %.0f breath %.0f water %s%.2f cutscene %d",
+            gTimeMs, p.x, p.y, p.z, (int)ped->m_areaCode, ped->m_fHealth,
+            ped->m_playerData ? ped->m_playerData->m_fBreath : -1.0f, water ? "" : "none ", level, gCutsceneState);
+    for (CRunningScript* s = gActiveScripts; s; s = s->next)
+        if (s->isMission) fprintf(stderr, " mission %.8s", s->name);
+    if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle) {
+        CVehicle* v = ped->m_pVehicle;
+        CVector q = *v->GetPosition();
+        fprintf(stderr, " | veh model %d %.2f, %.2f, %.2f status %d flags3 %#x phys %#x", (int)v->m_modelIndex, q.x, q.y,
+                q.z, ((unsigned char)v->m_typeStatus) >> 3, (unsigned char)v->m_vehicleFlagBytes[3],
+                (unsigned)v->m_physicalFlags);
+    }
+    fprintf(stderr, "\n");
+    // and every vehicle of model GTA_POSLOG_MODEL (CESAR1: Cesar's car is 567)
+    static const int watch = getenv("GTA_POSLOG_MODEL") ? atoi(getenv("GTA_POSLOG_MODEL")) : -1;
+    for (int i = 0; watch >= 0 && i < gVehiclePool->size; i++) {
+        CVehicle* v = (CVehicle*)gVehiclePool->GetAt(i);
+        if (!v || v->m_modelIndex != watch) continue;
+        CVector q = *v->GetPosition();
+        fprintf(stderr, "[port] POS   veh#%d model %d %.2f, %.2f, %.2f speed %.3f status %d flags3 %#x phys %#x flags %#x health %.0f\n",
+                i, watch, q.x, q.y, q.z, v->m_vecMoveSpeed.z, ((unsigned char)v->m_typeStatus) >> 3,
+                (unsigned char)v->m_vehicleFlagBytes[3], (unsigned)v->m_physicalFlags, (unsigned)v->m_flags,
+                v->m_fHealth);
+    }
+}
+
+void SetCarCoordinates(CVehicle* veh, float x, float y, float z, int a, char b); // 0x4367a0
+void PortQueueKey(char letter, int holdMs); // platform/input.cpp
+// GTA_SKIPSCENES=1: every 0.5 s, Enter while a cutscene runs; Space and W (pad button 16, which scripted scenes
+// test for a skip) while a mission holds the player's controls
+static void SkipScenes() {
+    static const bool on = getenv("GTA_SKIPSCENES") && *getenv("GTA_SKIPSCENES") == '1';
+    static unsigned last;
+    if (!on || gTimeMs - last < 500) return;
+    last = gTimeMs;
+    if (gCutsceneState == 2)
+        PortQueueKey('\r', 100);
+    else if (gMissionActive && CPad::GetPad(0)->DisablePlayerControls) {
+        PortQueueKey(' ', 100);
+        PortQueueKey('w', 100);
+    }
+}
+
+// GTA_MISSION_TP=<x y z>: a mission started (from its marker, e.g. a save and GTA_TELEPORT='$1848' for Sweet's):
+// 3 s after its opening cutscene, a teleport there, which runs although a mission runs (to its next trigger).
+// GTA_CAR_TP=<x y z>: then, once the player has had control for 3 s in a car (a scripted scene with a recorded car is
+// over), the player's car moved there (as script command 0xab); GTA_CAR_TP_KEYS=<letter>*<ms>: then that key held
+// (s*2500: reverse, e.g. into a mod garage)
+static void MissionSteps() {
+    static int step;
+    if (step == 0 && gMissionActive) step = 1;
+    if (step == 1) {
+        static const char* tp = getenv("GTA_MISSION_TP");
+        static unsigned freeSince;
+        if (!tp) return;
+        if (gCutsceneState) { freeSince = 0; return; }
+        if (!freeSince) freeSince = gTimeMs;
+        if (gTimeMs - freeSince < 3000) return;
+        fprintf(stderr, "[port] GTA_MISSION_TP: %s\n", tp);
+        gTeleportInMission = true;
+        PortDebugRequestTeleport(tp);
+        step = 2;
+        return;
+    }
+    if (step == 2) {
+        static const char* carTp = getenv("GTA_CAR_TP");
+        static unsigned carAt;
+        if (!carTp) return;
+        CPlayerPed* pl = FindPlayerPed(-1);
+        if (!pl || CPad::GetPad(0)->DisablePlayerControls || !(pl->m_nPedFlags & 0x100) || !pl->m_pVehicle) {
+            carAt = 0;
+            return;
+        }
+        if (!carAt) carAt = gTimeMs + 3000;
+        if (gTimeMs < carAt) return;
+        step = 3;
+        float p[3];
+        int area;
+        if (!ParseTeleport(carTp, p, &area)) {
+            fprintf(stderr, "[port] GTA_CAR_TP=%s: want x y z\n", carTp);
+            return;
+        }
+        SetCarCoordinates(pl->m_pVehicle, p[0], p[1], p[2], 0, 1);
+        fprintf(stderr, "[port] GTA_CAR_TP: %.2f %.2f %.2f\n", p[0], p[1], p[2]);
+        if (const char* k = getenv("GTA_CAR_TP_KEYS"); k && k[0] && k[1] == '*') PortQueueKey(k[0], atoi(k + 2));
+    }
+}
+
 void PortDebugFrame() {
     StartFromFrontEnd();
     if (gWinMainState == 9) {
         Teleport();
         SaveNow();
         PassMission();
+        MissionSteps();
+        SkipScenes();
+        PosLog();
     }
 }
