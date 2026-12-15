@@ -9,6 +9,10 @@ struct CRealTimeShadow;
 class CColPoint;
 class CPhysical : public CEntity { // vtable 0x8ae7c4
 public:
+    float GetDistanceTravelled() { return m_movedDistance; }
+    float GetDamageImpulseMagnitude() const { return m_collisionImpulse; }
+    CEntity* GetDamageEntity() const { return m_collisionEntity; }
+
     void SetPhysicalFlagBit25_553040(unsigned char value); // 0x553040
     unsigned GetPhysicalFlagBit23_553030();                // 0x553030
     void SetElasticity_553020(float value);                // 0x553020

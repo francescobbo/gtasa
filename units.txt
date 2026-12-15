@@ -568,7 +568,7 @@
 006cdfd0 006ce0a7      5  class CEventVehicleDamageCollision  CEventVehicleDamageCollision
 006ce0a7 006cfae0      6  ?     Entity/Vehicle/AutomobileHydraulics.cpp  (unproven: objmap floats; model-info getters, model nodes, hydraulics, moving collision; 0x6ce1a0 HydraulicControl MATCH (Android shape), 0x6cef60 open)
 006cfae0 006e3e57    108  class CAutomobile  CAutomobile; eight additional automobile methods match; door dispatch and tilt queries match; bonnet detachment 0x6d8450 matches; flying-component spawn 0x6d6670 implemented; static vehicle vector initializer 0x89c5a0 matches
-006e3e57 006eb39e     48  wip   Entity/Vehicle/BikeControl.cpp  (49 annotated, 28 match; 0x6e3e90 CHandlingMgr accessor and 0x6e3ec0 RwObject callback merged in from Entity/Vehicle/BikeControl.cpp) CBike, including contact cleanup (0x6e4ec0) and ProcessControl (0x6e7b10, MATCH, 14484 bytes)
+006e3e57 006eb39e     48  wip   Entity/Vehicle/BikeControl.cpp  (49 annotated, 35 match; 0x6e3e90 CHandlingMgr accessor and 0x6e3ec0 RwObject callback merged in from Entity/Vehicle/BikeControl.cpp) CBike, including contact cleanup (0x6e4ec0) and ProcessControl (0x6e7b10, 14453/14484 bytes, shape 0/0, see docs/large-functions.md)
 006eb39e 006ee540     12  wip   Entity/Vehicle/Bike.cpp  CBike constructor and placement on the road
 006ee540 006f0f6c     14  class CBmx  CBmx [src/Entity/Vehicle/Bmx.cpp]
 006f0f6c 006f0fc0      1  wip   RenderWare/RwObjectCallback.cpp  0x6f0fa0 RwObject callback (unproven, named by content)

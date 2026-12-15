@@ -6,6 +6,40 @@ and about 85 commits from "exact size" to MATCH. Much of that went into working 
 into the last 1.5%. This is the order to use next time. Details of each pattern are in `matching-patterns.md`;
 the diary is in `handoff.md` and `git log --grep ProcessControl`.
 
+### Returning to the bike after the CVector changes
+
+The original match is historical. The cleaned-up function uses the shared vector operators and
+Android's inline getters. The Steam build computes the speed twice at 0x6eb000 and 0x6eb030,
+where Android reuses one result. Preserve both evaluations.
+
+The cleanup reached 4,156/4,297 exact aligned instructions with zero missing or extra canonical
+instructions. Resume at the frame phase. `python3 -I tools/c2.py 6e7b10 want --diag` sees the
+correct 408-byte frame, but misses indexed array accesses. Check `slots` against these offsets:
+
+| Value | Current EBP offset | Steam EBP offset |
+|---|---:|---:|
+| Stoppie forward vector | -0xfc | -0xcc |
+| World up vector | -0x138 | -0xd8 |
+| Contact points | -0xf0 | -0x108 |
+| Contact speeds | -0x12c | -0x138 |
+
+Steam also uses -0xcc and -0xd8 for the sum and quotient in both speed averages at 0x6e81c5
+and 0x6e8237. In the compiler's exception handling model, the last scope contributes both
+stoppie vectors to the set of locals that earlier calls may read. This makes them live at the
+two division calls. Removing four conflicts in the model puts all eight elements at the target
+offsets without moving anything else. The source change that produces this is still open.
+Check the element IDs with `slots` before replaying after edits.
+
+```sh
+python3 -I tools/c2.py 6e7b10 slots
+python3 -I tools/c2.py 6e7b10 pas-why '#331' '#332'
+python3 -I tools/c2.py 6e7b10 what 'conf-:#331,#332' 'conf-:#331,#333' 'conf-:#338,#341' 'conf-:#338,#342'
+```
+
+Check `python3 -I tools/score.py 6e7b10 --relocs` before tackling x87 order. The damping copy
+at 0x6e7ca8 reads x/y/z where Steam reads z/x/y, with corresponding stores. At 0x6eb0d0
+Steam loads the time step before the wheelie lean multiplier. Address masking hides these load differences.
+
 ## The one rule
 
 The compiler works in stages, and each stage decides from function-wide counts made by the stage before it.

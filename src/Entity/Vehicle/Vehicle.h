@@ -19,6 +19,8 @@ struct RpAtomic;
 struct RwTexture;
 class CVehicle : public CPhysical { // vtable 0x8bd82c
 public:
+    float GetGasPedal() const { return m_gasPedal; }
+
     // the slots that hold a registered vehicle (CPlayerInfo::m_pRemoteVehicle ...) are CVehicle*: the same calls as CEntity's, through the slot's address
     using CEntity::RegisterReference;
     using CEntity::CleanUpOldReference;
