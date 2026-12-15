@@ -25,6 +25,13 @@ float __CIatan2() { gta_port_todo(__FILE__, __LINE__, "__CIatan2 x87 operands (Q
 #include "Vector.h"
 float RwV3dLength(const CVector* v) { return sqrtf(v->x * v->x + v->y * v->y + v->z * v->z); }  // 0x8222d0 (CVector overload)
 float CVector::MagnitudeSqrCall() const { return MagnitudeSqr(); }  // 0x406f30
+#include "Matrix.h"
+CVector* Multiply3x3_MV(CVector* out, CMatrix* m, CVector* v);  // 0x5b3260
+// 0x5b3260 by value (Automobile.cpp's name for ProcessSuspension): the same function
+CVector Multiply3x3(const CMatrix& m, const CVector& v) {
+    CVector r;
+    return *Multiply3x3_MV(&r, const_cast<CMatrix*>(&m), const_cast<CVector*>(&v));
+}
 
 void PruneReferences_568(CEntity* e) { e->PruneReferences(); }  // 0x568d80
 
