@@ -125,9 +125,9 @@ void CTaskSimpleSwim::ProcessControlInput(CPed* ped) {
         if (m_fStateChanger >= 0.0f)
             m_fStateChanger = 0.0f;
     } else if (state == 4) {
-        if (g_bfc063) {
+        if (gUseMouse3rdPerson) {
             CVector v = gCamera.m_cams[gCamera.m_nActiveCam].m_vecFront;
-            if (gCamera.Func_5175b0() != 3) {
+            if (gCamera.GetLookDirection() != 3) {
                 v.x = v.x * -1.0;
                 v.y = v.y * -1.0;
                 v.z = 0.0f;
@@ -150,7 +150,7 @@ void CTaskSimpleSwim::ProcessControlInput(CPed* ped) {
             m_fTurningRotationY += 0.04f * turn * gTimeStep;
             m_fAimingRotation += 0.08f * turn * gTimeStep;
         }
-        if (g_bfc063 || len > 0.0f) {
+        if (gUseMouse3rdPerson || len > 0.0f) {
             if (m_fStateChanger == 0.0f || pitch > 0.0f)
                 m_fRotationX += 0.02f * pitch * gTimeStep;
             float q = Clamp1(2.0f * m_fTurningRotationY);
@@ -200,10 +200,10 @@ void CTaskSimpleSwim::ProcessControlInput(CPed* ped) {
                 }
             }
         }
-        if (g_bfc063) {
+        if (gUseMouse3rdPerson) {
             CVector& f = gCamera.m_cams[gCamera.m_nActiveCam].m_vecFront;
             ped->m_fAimingRotation = (float)atan2((double)-f.x, (double)f.y); // 0x8547ea
-            if (gCamera.Func_5175b0() != 3)
+            if (gCamera.GetLookDirection() != 3)
                 ped->m_fAimingRotation = WrapPi(ped->m_fAimingRotation + 3.1415927f - 0.0f) ; // PI turned: the asm adds PI, then removes 2PI above PI
             float want = -pitch;
             CPlayerPedData* m = ped->m_playerData;
@@ -1047,7 +1047,7 @@ bool CTaskSimpleSwim::ProcessPed(CPed* p) {
             float v;
             if (m_nTimeStep > 0 && m_nSwimState != 4) {
                 Func_6b64c0(ped);
-                unsigned t = Func_41cbe0();
+                unsigned t = GetTimeElapsedInMilliseconds();
                 if (m_nTimeStep > t)
                     m_nTimeStep -= t;
                 else

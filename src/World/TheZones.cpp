@@ -258,12 +258,12 @@ static void UpperZoneName_586(char* s) {
             *s -= 0x20;
 }
 // a zone from an IPL zone line: types 0/1 are navigation zones, 3 map zones (names upper-cased, 7 chars)
-CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
+CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 // the player's level (0xc3099c); outside interiors the map square under the player becomes visited
 // 0x5863a0
 void Func_5863a0() {
     CVector pos;
-    FindPlayerCoors_560ce0(&pos, -1);
+    FindPlayerCoors(&pos, -1);
     gZonesCurrLevel = GetLevelFromPosition(&pos.x);
     if (gPlayerIsOffTheMap || gCurrArea || Func_585a70(pos.x, pos.y))
         return;

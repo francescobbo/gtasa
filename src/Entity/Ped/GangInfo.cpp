@@ -10,7 +10,7 @@
 #include "Vector2D.h"
 #include "PedIK.h"
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
-#include "Weapon.h" // CWeaponInfo* GetWeaponInfo_7771e0(int type, char skill) // 0x7771e0
+#include "Weapon.h" // CWeaponInfo* GetWeaponInfo(int type, char skill) // 0x7771e0
 
 
 
@@ -79,7 +79,7 @@ void CParamBlock_5fa438::Func_5fa730(float a0) { field_8 = a0; }
 void CParamBlock_5fa438::Func_5fa740(float a0) { field_14 = a0; }
 
 // 0x5fa770
-int Func_5fa770(int a0, int a1) { return GetWeaponInfo_7771e0(a0, a1)->m_nReqStatLevel; }
+int Func_5fa770(int a0, int a1) { return GetWeaponInfo(a0, a1)->m_nReqStatLevel; }
 
 // 0x5fa7c0
 CPedStat* Func_5fa7c0(int a0) { return &gPedStats[a0]; }

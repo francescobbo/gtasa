@@ -48,7 +48,7 @@ void IKChain_c::Func_635630() {
         } else {
             RwMatrix* m = ent->m_rwObject ? &ent->m_rwObject->parent->modelling : 0;
             if (this->m_OffsetBone != -1) {
-                ((CPed*)ent)->GetBonePosition_600510(target, this->m_OffsetBone, false);
+                ((CPed*)ent)->GetBonePosition(target, this->m_OffsetBone, false);
                 if (m) {
                     CVector v;
                     RwV3dTransformVector(&v, &m_offsetPos, m);

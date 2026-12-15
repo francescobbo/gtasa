@@ -76,7 +76,7 @@ void CTaskAllocatorKillOnFoot::AllocateTasks(CPedGroupIntelligence* a0) {
     members.BuildListFromGroup_NoLeader(&intel->group->membership);
     if (intel->group->membership.GetLeader() && intel->group->membership.GetLeader()->IsPlayer())
         members.RemovePedsThatDontListenToPlayer();
-    if (gForcePlaceAroundCover || (target && !target->m_weapons[target->m_currentWeaponSlot].Func_76dcb0())) {
+    if (gForcePlaceAroundCover || (target && !target->m_weapons[target->m_currentWeaponSlot].IsTypeMelee())) {
         placed.Func_6c8480(&members);
         CVector* p = Pos_6c9(target);
         CFormation::FindCoverPoints(p->x, p->y, p->z, 30.0f);
@@ -366,7 +366,7 @@ void CTaskAllocatorKillThreatsDriveby::AllocateTasks(CPedGroupIntelligence* a0) 
                 intel->SetTask_614150(p, true, &kpg, false, &none, -1);
             }
         }
-        g_c97e88.Add(0x18, m->GetLeader());
+        gInterestingEvents.Add(0x18, m->GetLeader());
         return;
     }
     for (int g = 0; g < 8; g++) {
@@ -389,7 +389,7 @@ void CTaskAllocatorKillThreatsDriveby::AllocateTasks(CPedGroupIntelligence* a0) 
             intel->SetTask_614150(p, true, &seq, false, &none, -1);
         }
     }
-    g_c97e88.Add(0x17, m->GetLeader());
+    gInterestingEvents.Add(0x17, m->GetLeader());
 }
 
 // 0x6caab0 target: ??1CTaskAllocatorAttack@@UAE@XZ
@@ -451,7 +451,7 @@ void CTaskAllocatorKillThreatsBasic::AllocateTasks(CPedGroupIntelligence* a0) {
         }
         what = 24;
     }
-    g_c97e88.Add(what, m->GetLeader());
+    gInterestingEvents.Add(what, m->GetLeader());
 }
 
 // the same, but armed members whose weapon 0x76dcb0 fails seek cover until the target is dead
@@ -470,7 +470,7 @@ void CTaskAllocatorKillThreatsBasicRandomGroup::AllocateTasks(CPedGroupIntellige
         for (int i = 0; i < 8; i++) {
             CPed* ped = m->GetMember(i);
             if (ped && !ped->IsPlayer()) {
-                if (ped->m_weapons[ped->m_currentWeaponSlot].Func_76dcb0() && !target->m_weapons[target->m_currentWeaponSlot].Func_76dcb0()) {
+                if (ped->m_weapons[ped->m_currentWeaponSlot].IsTypeMelee() && !target->m_weapons[target->m_currentWeaponSlot].IsTypeMelee()) {
                     CTaskComplexSeekCoverUntilTargetDead cover(target);
                     CTaskSimpleNone none;
                     intel->SetTask_614150(ped, true, &cover, false, &none, -1);
@@ -495,7 +495,7 @@ void CTaskAllocatorKillThreatsBasicRandomGroup::AllocateTasks(CPedGroupIntellige
         for (int i = 0; i < 8; i++) {
             CPed* ped = m->GetMember(i);
             if (ped && !ped->IsPlayer()) {
-                if (ped->m_weapons[ped->m_currentWeaponSlot].Func_76dcb0() && !target->m_weapons[target->m_currentWeaponSlot].Func_76dcb0()) {
+                if (ped->m_weapons[ped->m_currentWeaponSlot].IsTypeMelee() && !target->m_weapons[target->m_currentWeaponSlot].IsTypeMelee()) {
                     CTaskComplexSeekCoverUntilTargetDead cover(g);
                     CTaskSimpleNone none;
                     intel->SetTask_614150(ped, true, &cover, false, &none, -1);
@@ -508,7 +508,7 @@ void CTaskAllocatorKillThreatsBasicRandomGroup::AllocateTasks(CPedGroupIntellige
         }
         what = 24;
     }
-    g_c97e88.Add(what, m->GetLeader());
+    gInterestingEvents.Add(what, m->GetLeader());
 }
 
 template struct ObjectPool<CTaskAllocatorPoolSlot>;

@@ -4,7 +4,7 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CClothes {
 public:
-    bool Func_5bb6b0(int a);                                             // 0x5bb6b0  (from Conversations.cpp)
+    bool HasVisibleNewHairCut(int a);                                             // 0x5bb6b0  (from Conversations.cpp)
     bool HasVisibleTattoo();                                                  // 0x5bb710  (from Conversations.cpp)
     void Func_5bbef0(const char* tex, const char* model, int slot);      // 0x5bbef0  (from Scripts/StreamedScripts.cpp)
     __declspec(noinline) CClothes();                                     // 0x5bbeb0 (calls Init)

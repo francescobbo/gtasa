@@ -72,7 +72,7 @@ extern float gTimeStep;
 extern short gWeatherRegion;
 int RandomRange(int lo, int hi);
 float RandomFloat(float lo, float hi);
-bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b);
+bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b);
 extern float gWind;
 bool TestLineSphere(const float* line, const float* sphere);
 extern int gNumTempVerts;
@@ -98,7 +98,7 @@ bool PlayerNoRain();
 void SaveRenderStates();
 void SetRenderStates();
 void RestoreRenderStates();
-CVector* FindPlayerCoors_560ce0(CVector* out, int n);
+CVector* FindPlayerCoors(CVector* out, int n);
 bool VectorsDiffer(const CVector* a, const CVector* b);
 extern int gNumCoronas;
 extern CRegisteredCorona gCoronas_ccdfd8[64];
@@ -421,7 +421,7 @@ void UpdateBirds() {
                 p.y = cosf(a) * dist + cam.y;
                 p.z = z;
                 float lvl;
-                if (!GetWaterLevelNoWaves_722bc0(p.x, p.y, p.z, &lvl, 0, 0) || z > lvl + 4.0) {
+                if (!GetWaterLevelNoWaves(p.x, p.y, p.z, &lvl, 0, 0) || z > lvl + 4.0) {
                     CVector d = gCamera.m_cameraMatrix.up;
                     d.z = 0.0f;
                     d.Normalise();

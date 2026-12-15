@@ -827,13 +827,13 @@ void GetMapGridCell(float x, float y, char* col, char* row) {
     *row = 9 - (unsigned char)((3000.0 + y) / 600.0);
 }
 
-CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
+CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 // the same for the player
 // 0x73b180
 void GetPlayerGridCell(char* col, char* row) {
     CVector a, b;
-    FindPlayerCoors_560ce0(&a, -1);
-    CVector* p = FindPlayerCoors_560ce0(&b, -1);
+    FindPlayerCoors(&a, -1);
+    CVector* p = FindPlayerCoors(&b, -1);
     float y = p->y;
     *col = (char)(int)((p->x + 3000.0) / 600.0);
     *row = 9 - (char)(int)((3000.0 + y) / 600.0);
@@ -956,7 +956,7 @@ void Func_73a930() {
     RwRenderStateSet(8, 0);
     RwRenderStateSet(9, 2);
     RwRenderStateSet(0xe, 1);
-    RwRenderStateSet(0xf, (((unsigned)gCurColours_c0f6a0.m_nSkyBottomRed | 0xffffff00) << 8 | gCurColours_c0f6a0.m_nSkyBottomGreen) << 8 | gCurColours_c0f6a0.m_nSkyBottomBlue);
+    RwRenderStateSet(0xf, (((unsigned)gCurColours.m_nSkyBottomRed | 0xffffff00) << 8 | gCurColours.m_nSkyBottomGreen) << 8 | gCurColours.m_nSkyBottomBlue);
     RwRenderStateSet(10, 2);
     RwRenderStateSet(0xb, 2);
     RwRenderStateSet(0xc, 1);

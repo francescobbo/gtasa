@@ -420,7 +420,7 @@ void Func_54e9a0() {
             gCamera.ProcessFade();
             gCamera.ProcessMusicFade();
         } else {
-            gCamera.RestoreWithJumpCut(0, 0, 0);
+            gCamera.SetFadeColour(0, 0, 0);
             gCamera.Fade(0.0f, 0);
             gCamera.ProcessFade();
         }
@@ -540,18 +540,18 @@ void Idle(void* arg) {
                 RenderMirror();
                 bool ok;
                 if (gLightningFlash) {
-                    gCurColours_c0f6a0.m_nSkyBottomRed = 0xff;
-                    gCurColours_c0f6a0.m_nSkyBottomGreen = 0xff;
-                    gCurColours_c0f6a0.m_nSkyBottomBlue = 0xff;
+                    gCurColours.m_nSkyBottomRed = 0xff;
+                    gCurColours.m_nSkyBottomGreen = 0xff;
+                    gCurColours.m_nSkyBottomBlue = 0xff;
                     ok = Func_54db10(0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff);
                 } else
-                    ok = Func_54db10(gCurColours_c0f6a0.m_nSkyTopRed, gCurColours_c0f6a0.m_nSkyTopGreen, gCurColours_c0f6a0.m_nSkyTopBlue, gCurColours_c0f6a0.m_nSkyBottomRed,
-                                     gCurColours_c0f6a0.m_nSkyBottomGreen, gCurColours_c0f6a0.m_nSkyBottomBlue, 0xff);
+                    ok = Func_54db10(gCurColours.m_nSkyTopRed, gCurColours.m_nSkyTopGreen, gCurColours.m_nSkyTopBlue, gCurColours.m_nSkyBottomRed,
+                                     gCurColours.m_nSkyBottomGreen, gCurColours.m_nSkyBottomBlue, 0xff);
                 if (!ok)
                     return;
                 Func_7612a0();
-                RwCameraSetFarClipPlane(gRwCamera, gCurColours_c0f6a0.m_fFarClip);
-                gRwCamera->fogPlane = gCurColours_c0f6a0.m_fFogStart;
+                RwCameraSetFarClipPlane(gRwCamera, gCurColours.m_fFarClip);
+                gRwCamera->fogPlane = gCurColours.m_fFogStart;
                 DrawMirror();
                 Func_54e2b0();
                 RenderPedWeapons();

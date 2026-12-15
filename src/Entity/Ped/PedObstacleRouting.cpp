@@ -723,7 +723,7 @@ bool Func_60dae0(CPed* ped) {
     if (ped->m_nPedFlags & 0x100)
         return false;
     CPedIntelligence* intel = ped->m_intelligence;
-    if ((&intel->m_TaskMgr)->Func_6ad8d0()) {
+    if ((&intel->m_TaskMgr)->GetActiveTask()) {
         if (intel->GetTaskSwim())
             return false;
         if (intel->GetTaskJetPack())
@@ -732,8 +732,8 @@ bool Func_60dae0(CPed* ped) {
             return false;
     }
     bool special = false;
-    if ((&ped->m_intelligence->m_TaskMgr)->Func_6ad8d0()) {
-        CTask* t = (&ped->m_intelligence->m_TaskMgr)->Func_6ad8d0();
+    if ((&ped->m_intelligence->m_TaskMgr)->GetActiveTask()) {
+        CTask* t = (&ped->m_intelligence->m_TaskMgr)->GetActiveTask();
         if (t->GetTaskType() == 0xd3)
             special = true;
     }

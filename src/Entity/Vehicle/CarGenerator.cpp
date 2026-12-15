@@ -58,7 +58,7 @@ CVector* FindPlayerCoors_560f20(int player);
 CVector* FindPlayerSpeed(int player);
 CVehicle* Func_560e30(int player);
 bool Func_73e3d0(CVector p, float r);
-CVector* FindPlayerCoors_560ce0(CVector* out, int player);
+CVector* FindPlayerCoors(CVector* out, int player);
 extern unsigned char gClockHours;
 extern CIdList gAppropriateCars;
 CZoneInfo* GetZoneInfo(float* pos, CZone** zone);
@@ -393,7 +393,7 @@ bool CCarGenerator::CheckForBlockage(int modelId) {
 }
 
 // ---- 0x6f4810: creates the generator's vehicle (callees by address, layouts by offset)
-CVector* FindPlayerCoors_560ce0(CVector* out, int player);                                        // 0x560ce0
+CVector* FindPlayerCoors(CVector* out, int player);                                        // 0x560ce0
 extern unsigned char gClockHours;                                                             // 0xbfd4c7
 extern CIdList gAppropriateCars;            // 0xc9bd50
 CZoneInfo* GetZoneInfo(float* pos, CZone** zone); // 0x585e90
@@ -419,7 +419,7 @@ void CCarGenerator::DoInternalProcessing() {
             mi = -m_nModelId;
         } else {
             CVector pp;
-            FindPlayerCoors_560ce0(&pp, -1);
+            FindPlayerCoors(&pp, -1);
             GetZoneInfo(&pp.x, 0);
             mi = gAppropriateCars.ChooseModel(1, 1);
             if (mi < 0)

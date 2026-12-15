@@ -34,7 +34,7 @@ static inline void Func_5b7ee0(CEntity* self, float f, CVector* pos, CVector* no
     ((CObject*)self)->TakeDamage(f, pos, normal, by, type);
 }
 bool Func_54d790(); // 0x54d790 (Pad.cpp; this in ecx is ignored)
-static inline void GetBonePosition(CEntity* self, CVector* pos, int a, int b) { ((CPed*)self)->GetBonePosition_600510(pos, a, b != 0); }
+static inline void GetBonePosition(CEntity* self, CVector* pos, int a, int b) { ((CPed*)self)->GetBonePosition(pos, a, b != 0); }
 // 0x5fbea0 is CPed::IsAlive (Ped.h); the caller tests the target as a ped (see the type test above)
 static inline bool Func_5fbea0(CEntity* self) { return ((CPed*)self)->IsAlive(); }
 static inline bool IsPlayer(CPed* self) { return self->IsPlayer(); }

@@ -52,4 +52,4 @@ struct CColourSet {
     void Interpolate(CColourSet* a, CColourSet* b, float fa, float fb, bool skipSome); // 0x578010
 };
 typedef char CColourSet_size_check[sizeof(CColourSet) == 0xac || sizeof(void*) != 4 ? 1 : -1];
-extern CColourSet gCurColours_c0f6a0; // 0xc0f6a0 the current colours (TimeCycle.cpp)
+extern CColourSet gCurColours; // 0xc0f6a0 the current colours (TimeCycle.cpp)

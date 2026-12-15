@@ -115,7 +115,7 @@ void DeactivatePlayerPed(int idx);                             // 0x6260a0
 void ReactivatePlayerPed(int idx);                             // 0x6260c0
 float FindGroundZFor2DCoord(float x, float y);                 // 0x5829f0
 void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e); // 0x48bfe0
-void Func_517000(CCamera* camera, float strength);              // 0x517000 (cdecl)
+void CamShakeNoPos(CCamera* camera, float strength);              // 0x517000 (cdecl)
 CTask* SetScriptedBrainTask(CPed* ped, void* task); // 0x657c60
 typedef char CSequence_46ad_size_check[sizeof(CTaskComplexSequence) == 0x40 || sizeof(void*) != 4 ? 1 : -1];
 extern int gOpenSequence;                      // 0x946bb8
@@ -272,7 +272,7 @@ char CRunningScript::ProcessCommands0To99(int command) {
             return 0;
         case 0x03: // shake cam (ms * 0.001)
             CollectParameters(1);
-            Func_517000(&gCamera,(float)(gScriptParams[0].iParam * 0.0010000000474974513));
+            CamShakeNoPos(&gCamera,(float)(gScriptParams[0].iParam * 0.0010000000474974513));
             return 0;
         case 0x04:
         case 0x06: // V = N (int)

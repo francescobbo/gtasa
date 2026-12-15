@@ -90,7 +90,7 @@ extern float gTimeStep;
 extern short gWeatherRegion;
 int RandomRange(int lo, int hi);
 float RandomFloat(float lo, float hi);
-bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b);
+bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b);
 extern float gWind;
 bool TestLineSphere(const float* line, const float* sphere);
 extern int gNumTempVerts;
@@ -116,7 +116,7 @@ bool PlayerNoRain();
 void SaveRenderStates();
 void SetRenderStates();
 void RestoreRenderStates();
-CVector* FindPlayerCoors_560ce0(CVector* out, int n);
+CVector* FindPlayerCoors(CVector* out, int n);
 bool VectorsDiffer(const CVector* a, const CVector* b);
 extern int gNumCoronas;
 extern CRegisteredCorona gCoronas_ccdfd8[64];
@@ -569,9 +569,9 @@ clouds:
         float v = gWeatherA < gWeatherB ? gWeatherB : gWeatherA;
         float x = v < gWeatherC_d0d048 ? gWeatherC_d0d048 : v;
         float s = 1.0f - x;
-        unsigned char r = (unsigned char)(int)(s * gCurColours_c0f6a0.m_nLowCloudsRed);
-        unsigned char g = (unsigned char)(int)(gCurColours_c0f6a0.m_nLowCloudsGreen * s);
-        unsigned char b = (unsigned char)(int)(gCurColours_c0f6a0.m_nLowCloudsBlue * s);
+        unsigned char r = (unsigned char)(int)(s * gCurColours.m_nLowCloudsRed);
+        unsigned char g = (unsigned char)(int)(gCurColours.m_nLowCloudsGreen * s);
+        unsigned char b = (unsigned char)(int)(gCurColours.m_nLowCloudsBlue * s);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, ((RwTexture*)gCloudTex)->raster);
         CMatrixLink* m = gCamera.m_matrix;
         if (m) {
@@ -674,9 +674,9 @@ void RenderSkyBackdrop() {
     if (!(gWeatherA < t))
         t = gWeatherA;
     float s = 1.0f - t;
-    unsigned char mr = (unsigned char)(int)(gFogCol.r * s + gCurColours_c0f6a0.m_nSkyBottomRed * t);
-    unsigned char mg = (unsigned char)(int)(gFogCol.g * s + gCurColours_c0f6a0.m_nSkyBottomGreen * t);
-    unsigned char mb = (unsigned char)(int)(gFogCol.b * s + gCurColours_c0f6a0.m_nSkyBottomBlue * t);
+    unsigned char mr = (unsigned char)(int)(gFogCol.r * s + gCurColours.m_nSkyBottomRed * t);
+    unsigned char mg = (unsigned char)(int)(gFogCol.g * s + gCurColours.m_nSkyBottomGreen * t);
+    unsigned char mb = (unsigned char)(int)(gFogCol.b * s + gCurColours.m_nSkyBottomBlue * t);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, 0);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 0);
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
@@ -693,10 +693,10 @@ void RenderSkyBackdrop() {
     float l0[3] = {f.x - R[0], f.y - R[1], 0.0f}, r0[3] = {f.x + R[0], f.y + R[1], 0.0f};
     float l1[3] = {f.x - R[0], f.y - R[1], -0.1f}, r1[3] = {f.x + R[0], f.y + R[1], -0.1f};
     float l3[3] = {f.x - R[0], f.y - R[1], -0.3f}, r3[3] = {f.x + R[0], f.y + R[1], -0.3f};
-    unsigned char tr = (unsigned char)gCurColours_c0f6a0.m_nSkyTopRed, tg = (unsigned char)gCurColours_c0f6a0.m_nSkyTopGreen,
-                  tb = (unsigned char)gCurColours_c0f6a0.m_nSkyTopBlue;
-    unsigned char br = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomRed, bg = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomGreen,
-                  bb = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomBlue;
+    unsigned char tr = (unsigned char)gCurColours.m_nSkyTopRed, tg = (unsigned char)gCurColours.m_nSkyTopGreen,
+                  tb = (unsigned char)gCurColours.m_nSkyTopBlue;
+    unsigned char br = (unsigned char)gCurColours.m_nSkyBottomRed, bg = (unsigned char)gCurColours.m_nSkyBottomGreen,
+                  bb = (unsigned char)gCurColours.m_nSkyBottomBlue;
     SkyQuad_72c(&cam, l5, r5, l0, r0, tr, tg, tb, br, bg, bb);
     SkyQuad_72c(&cam, l0, r0, l1, r1, br, bg, bb, br, bg, bb);
     SkyQuad_72c(&cam, l1, r1, l3, r3, br, bg, bb, mr, mg, mb);
@@ -732,7 +732,7 @@ static inline bool ClearWeather_72b(short w) { return w == 0 || w == 2 || w == 1
 // (cf. re3 CClouds::RenderBottomFromHeight)
 // 0x72d710
 void RenderCloudBottoms() {
-    int r = gCurColours_c0f6a0.m_nFluffyCloudsBottomRed, g = gCurColours_c0f6a0.m_nFluffyCloudsBottomGreen, b = gCurColours_c0f6a0.m_nFluffyCloudsBottomBlue;
+    int r = gCurColours.m_nFluffyCloudsBottomRed, g = gCurColours.m_nFluffyCloudsBottomGreen, b = gCurColours.m_nFluffyCloudsBottomBlue;
     double rr = r + r + 20.0, gg = g * 1.5, bb = b * 1.5;
     int r2 = (int)(255.0 < rr ? 255.0 : rr);
     int g2 = (int)(255.0 < gg ? 255.0 : gg);
@@ -754,7 +754,7 @@ void RenderCloudBottoms() {
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(10, (void*)(intptr_t)5);
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xb, (void*)(intptr_t)6);
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, ((RwTexture*)gCloudMaskedTex)->raster);
-    int alpha = (int)gCurColours_c0f6a0.m_fCloudAlpha;
+    int alpha = (int)gCurColours.m_fCloudAlpha;
     double range = (double)(hi - lo);
     if (alpha) {
         gNumTempIndices = 0;
@@ -960,7 +960,7 @@ void RenderVolumetricClouds() {
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(9, (void*)(intptr_t)2);
     CVehicle* veh = FindPlayerVehicle(-1, false);
     CVector pl;
-    FindPlayerCoors_560ce0(&pl, -1);
+    FindPlayerCoors(&pl, -1);
     bool moved = false;
     if (VectorsDiffer(&cam, &gLastCamPos_ccdf84))
         moved = true;
@@ -987,8 +987,8 @@ void RenderVolumetricClouds() {
         p.z = RandomFloat(-50.0f, 50.0f) + p.z;
         CreateClouds_72e1e0(&p);
     }
-    int grey = (gCurColours_c0f6a0.m_nSkyBottomBlue + gCurColours_c0f6a0.m_nSkyBottomGreen + gCurColours_c0f6a0.m_nSkyBottomRed + gCurColours_c0f6a0.m_nSkyTopBlue + gCurColours_c0f6a0.m_nSkyTopGreen +
-                gCurColours_c0f6a0.m_nSkyTopRed) /
+    int grey = (gCurColours.m_nSkyBottomBlue + gCurColours.m_nSkyBottomGreen + gCurColours.m_nSkyBottomRed + gCurColours.m_nSkyTopBlue + gCurColours.m_nSkyTopGreen +
+                gCurColours.m_nSkyTopRed) /
                    6 +
                0x40;
     if (grey > 0xff)
@@ -1104,11 +1104,11 @@ void RenderLowFog() {
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)1);
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, ((RwTexture*)gCloudMaskedTex)->raster);
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(9, (void*)(intptr_t)2);
-    unsigned r = gCurColours_c0f6a0.m_nSkyBottomRed + 0x84;
+    unsigned r = gCurColours.m_nSkyBottomRed + 0x84;
     if (r > 0xff) r = 0xff;
-    unsigned g = gCurColours_c0f6a0.m_nSkyBottomGreen + 0x84;
+    unsigned g = gCurColours.m_nSkyBottomGreen + 0x84;
     if (g > 0xff) g = 0xff;
-    unsigned b = gCurColours_c0f6a0.m_nSkyBottomBlue + 0x84;
+    unsigned b = gCurColours.m_nSkyBottomBlue + 0x84;
     if (b > 0xff) b = 0xff;
     int n = 0;
     CIm3DVertex* v = gTempVerts;
@@ -1181,7 +1181,7 @@ void RenderLowFog() {
     FogBallsStep_72eda0();
 }
 
-CVector* FindPlayerCoors_560ce0(CVector* out, int n);       // 0x560ce0
+CVector* FindPlayerCoors(CVector* out, int n);       // 0x560ce0
 bool VectorsDiffer(const CVector* a, const CVector* b); // 0x46fd70
 float RandomFloat(float lo, float hi);                  // 0x41cc40
 

@@ -66,13 +66,13 @@ bool CEventSoundQuiet::CanBeInterruptedBySameEvent() { return true; }
 int CEventSoundQuiet::GetEventPriority() { return 8; }
 
 // 0x5fab30
-float Func_5fab30() { return gCurColours_c0f6a0.m_fIllumination * 255.0 * 0.00390625; }
+float Func_5fab30() { return gCurColours.m_fIllumination * 255.0 * 0.00390625; }
 
 // 0x5fab50
-float Func_5fab50() { return gCurColours_c0f6a0.m_fIllumination * 255.0 * 0.00390625; }
+float Func_5fab50() { return gCurColours.m_fIllumination * 255.0 * 0.00390625; }
 
 // 0x5fab70
-float Func_5fab70() { return (float)(gCurColours_c0f6a0.m_fIllumination * 255.0 * 0.00390625); }
+float Func_5fab70() { return (float)(gCurColours.m_fIllumination * 255.0 * 0.00390625); }
 
 // Owner unknown: these accessors alone establish the two fields.
 struct Obj_5fab90 {
@@ -260,7 +260,7 @@ void CPed::RemoveHeadClump() {
 }
 
 // 0x5fb2d0
-int CPed::GetWeaponSlot(int a0) { return GetWeaponInfo_7771e0(a0, 1)->slot; }
+int CPed::GetWeaponSlot(int a0) { return GetWeaponInfo(a0, 1)->slot; }
 
 void* GetFirstObject(void* frame);            // 0x761730
 void SetAtomicAlpha(void* atomic, int alpha); // 0x70caf0
@@ -349,13 +349,13 @@ void Func_5fb660(RwObject* clump) {
     memcpy(tw, BoneMatrix_5fb(hier, 0x20), 0x40);
     CMatrix a(tw, false);
     CMatrix ref(BoneMatrix_5fb(hier, 0x1f), false);
-    CMatrix refInv = Func_5b2530(&ref);
+    CMatrix refInv = InvertByValue(&ref);
     TwistPass_5fb(a, ref, refInv);
     tw = BoneMatrix_5fb(hier, 0x12d);
     memcpy(tw, BoneMatrix_5fb(hier, 0x16), 0x40);
     a.Attach(tw, false);
     ref.Attach(BoneMatrix_5fb(hier, 0x15), false);
-    refInv = Func_5b2530(&ref);
+    refInv = InvertByValue(&ref);
     TwistPass_5fb(a, ref, refInv);
     refInv.~CMatrix();
     ref.~CMatrix();
@@ -558,7 +558,7 @@ void CPed::AddWeaponAmmo(int param_2, int param_3) {
     unsigned int uVar3;
     int iVar5;
 
-    CWeaponInfo* info = GetWeaponInfo_7771e0(((short)param_2), '\x01');
+    CWeaponInfo* info = GetWeaponInfo(((short)param_2), '\x01');
     uVar3 = (unsigned int)info->slot;
     if (uVar3 != 0xffffffff) {
         piVar2 = &param_1->m_weapons[uVar3].total;
@@ -582,7 +582,7 @@ void CPed::Func_5fb360(unsigned int param_2, int param_3) {
     CWeaponInfo* info;
     int iVar3;
 
-    info = GetWeaponInfo_7771e0(((short)param_2), '\x01');
+    info = GetWeaponInfo(((short)param_2), '\x01');
     if (info->slot != -1) {
         // sic: the typed m_weapons[slot] form scores 13%, the offset form it replaced scored 56%
         CWeapon* w = &param_1->m_weapons[info->slot];
@@ -688,9 +688,9 @@ void CPed::SetLookTarget(CEntity* param_2) {
 }
 
 // 0x5fb3e0
-// Returns whether slot GetWeaponInfo_7771e0(param_2, 1)->slot names param_2 in the table at +0x5a0 (stride 28).
+// Returns whether slot GetWeaponInfo(param_2, 1)->slot names param_2 in the table at +0x5a0 (stride 28).
 bool CPed::Func_5fb3e0(int param_2) {
-    int idx = GetWeaponInfo_7771e0(param_2, 1)->slot;
+    int idx = GetWeaponInfo(param_2, 1)->slot;
     if (idx != -1) {
         if (m_weapons[idx].type == param_2)
             return true;
@@ -795,7 +795,7 @@ void CPed::PositionOnAttachedEntity() {
     (void)acc;
     ((CMatrix*)seg)->SetRotateZ(m_fCurrentRotation - h);
     *(CMatrix*)mat = *(CMatrix*)mat * *(CMatrix*)seg;
-    this->SetMatrix_560620((CMatrix*)mat);
+    this->SetMatrix((CMatrix*)mat);
     CEntity* a2 = this->m_attachedTo;
     unsigned char bVar6 = a2->m_typeStatus & 7;
     if (bVar6 == 2 || bVar6 == 4) {

@@ -151,7 +151,7 @@ static void PushOffVehicle(CPed* ped, CVehicle* veh, double right, double at) {
     ped->ApplyMoveForce(f);
 }
 
-bool Func_625400(int pedType); // 0x625400
+bool PoliceDontCareAboutCrimesAgainstPedType(int pedType); // 0x625400
 
 static inline CVector* EntityPos(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 
@@ -587,7 +587,7 @@ bool CEventPedCollisionWithPed::AffectsPed(void* ped) {
         if (other && other->GetTaskType() == mine->GetTaskType())
             return false;
     }
-    if (TASKMGR(ped)->Func_6ad8d0() && TASKMGR(ped)->Func_6ad8d0()->GetTaskType() == 0x395 && ((CTaskComplexAvoidOtherPedWhileWandering*)TASKMGR(ped)->Func_6ad8d0())->m_PedToAvoid == m_victim)
+    if (TASKMGR(ped)->GetActiveTask() && TASKMGR(ped)->GetActiveTask()->GetTaskType() == 0x395 && ((CTaskComplexAvoidOtherPedWhileWandering*)TASKMGR(ped)->GetActiveTask())->m_PedToAvoid == m_victim)
         return false;
     CTask* t = TASKMGR(ped)->FindActiveTaskByType(0x3e8);
     if (t && ((CTaskComplexKillPedOnFoot*)t)->m_PedToKill == m_victim && TASKMGR(ped)->FindActiveTaskByType(0x3fb))
@@ -1586,7 +1586,7 @@ bool CEventAttractor::AffectsPed(void* ped) {
             return false;
     }
     CPedIntelligence* in = INTEL(ped); // a local: `lea ecx,[ecx+0x4]` for the task manager, not `add`
-    CTask* t = in->m_TaskMgr.Func_6ad8d0();
+    CTask* t = in->m_TaskMgr.GetActiveTask();
     if (t && !m_bAvoidLookingAtAttractor && t->GetTaskType() == 0xe9)
         return false;
     if (m_2dEffect->u.t3.b34 == 4 && !(char)Func_4b36b0()) // (char): the original tests al only
@@ -2030,7 +2030,7 @@ bool CEventGunAimedAt::IsCriminalEvent() {
 // 0x4b82a0
 void CEventGunAimedAt::ReportCriminalEvent(CPed* p) {
     if (IsCriminalEvent())
-        Func_625400(p->m_pedType);
+        PoliceDontCareAboutCrimesAgainstPedType(p->m_pedType);
 }
 
 // 0x4b82d0
@@ -2091,7 +2091,7 @@ bool CEventScriptCommand::TakesPriorityOver(CEvent* other) {
 
 // 0x4b84f0
 bool CEventInAir::AffectsPed(void* ped) {
-    CTask* t = TASKMGR(ped)->Func_6ad8d0();
+    CTask* t = TASKMGR(ped)->GetActiveTask();
     if (t && (t->GetTaskType() == 0x6c || t->GetTaskType() == 0x201 || t->GetTaskType() == 0xf0))
         return false;
     t = TASKMGR(ped)->GetSimplestActiveTask();
@@ -2190,7 +2190,7 @@ bool CEventVehicleOnFire::Func_4b8ae0(CPed* ped) {
         return false;
     if (ped->GetIntelligence()->GetEventHandler()->GetCurrentEventType() == 6 && ((CEventVehicleOnFire*)ped->GetIntelligence()->GetEventHandler()->history.GetCurrentEvent())->m_vehicle == m_vehicle)
         return false;
-    CTask* t = ped->GetIntelligence()->GetTaskManager()->Func_6ad8d0();
+    CTask* t = ped->GetIntelligence()->GetTaskManager()->GetActiveTask();
     if (t && t->GetTaskType() == 0x259)
         return false;
     return true;
@@ -2219,7 +2219,7 @@ bool CEventHitByWaterCannon::AffectsPed(void* p) {
     CPed* ped = (CPed*)p;
     if (!ped->IsAlive())
         return false;
-    CTask* t = ped->GetIntelligence()->GetTaskManager()->Func_6ad8d0();
+    CTask* t = ped->GetIntelligence()->GetTaskManager()->GetActiveTask();
     if (t && t->GetTaskType() == 0xd0)
         return false;
     return true;
@@ -2243,7 +2243,7 @@ CEventInWater::~CEventInWater() {}
 // 0x4b8ce0
 bool CEventInWater::AffectsPed(void* p) {
     CPed* ped = (CPed*)p;
-    CTask* t = ped->GetIntelligence()->GetTaskManager()->Func_6ad8d0();
+    CTask* t = ped->GetIntelligence()->GetTaskManager()->GetActiveTask();
     if (!ped->IsPlayer() && t && t->GetTaskType() == 0x10c)
         return false;
     return ped->IsAlive() ? true : false;
@@ -2811,7 +2811,7 @@ bool CEventVehicleCollision::AffectsPed(void* p) {
                 return false;
         }
     }
-    CTask* t = ped->GetIntelligence()->GetTaskManager()->Func_6ad8d0();
+    CTask* t = ped->GetIntelligence()->GetTaskManager()->GetActiveTask();
     if (t) {
         if (t->GetTaskType() == 508) {
             CTaskComplexWalkRoundCar* walk = (CTaskComplexWalkRoundCar*)t;
@@ -2883,7 +2883,7 @@ void CEventDamage::ReportCriminalEvent(CPed* p) {
     CPed* ped = p;
     if (!IsCriminalEvent() || !m_pSourceEntity)
         return;
-    bool police = Func_625400(ped->m_pedType);
+    bool police = PoliceDontCareAboutCrimesAgainstPedType(ped->m_pedType);
     int crime;
     CVector* pos;
     if (m_weaponType < 10) {
@@ -2935,7 +2935,7 @@ bool CEventDamage::AffectsPed(void* p) {
             return false;
     }
     if (((CPed*)ped)->m_nFourthPedFlags & 1) {
-        CWeaponInfo* rowp = GetWeaponInfo_7771e0(ev->m_weaponType, 1);
+        CWeaponInfo* rowp = GetWeaponInfo(ev->m_weaponType, 1);
         if (rowp->fireType == 1) {
             int s = ev->m_pedPieceType;
             if (s == 3 || s == 4)
@@ -2954,8 +2954,8 @@ bool CEventDamage::AffectsPed(void* p) {
                 return false;
         }
         by = ev->m_pSourceEntity;
-        if (by && ((char)by->m_typeStatus & 7) == 3 && TaskMgrOf_4bb((CPed*)by)->Func_6ad8d0()) {
-            CTask* t2 = TaskMgrOf_4bb((CPed*)by)->Func_6ad8d0();
+        if (by && ((char)by->m_typeStatus & 7) == 3 && TaskMgrOf_4bb((CPed*)by)->GetActiveTask()) {
+            CTask* t2 = TaskMgrOf_4bb((CPed*)by)->GetActiveTask();
             if (t2->GetTaskType() == 0x403) {
                 float* pf6 = ped->m_matrix ? &ped->m_matrix->pos.x : &ped->m_placement.x;
                 float* pf5 = by->m_matrix ? &by->m_matrix->pos.x : &by->m_placement.x;
@@ -2994,9 +2994,9 @@ bool CEventDamage::AffectsPedGroup(CPedGroup* g) {
     CEntity* src = m_pSourceEntity;
     if (!src || src->m_type != 3)
         return true;
-    if (!((CPed*)m_pSourceEntity)->GetIntelligence()->GetTaskManager()->Func_6ad8d0())
+    if (!((CPed*)m_pSourceEntity)->GetIntelligence()->GetTaskManager()->GetActiveTask())
         return true;
-    if (((CPed*)m_pSourceEntity)->GetIntelligence()->GetTaskManager()->Func_6ad8d0()->GetTaskType() != 0x403)
+    if (((CPed*)m_pSourceEntity)->GetIntelligence()->GetTaskManager()->GetActiveTask()->GetTaskType() != 0x403)
         return true;
     bool result = false;
     CPedGroupMembership* m = &g->membership;
@@ -3046,8 +3046,8 @@ void CEventDamage::ComputeDeathAnim(CPed* ped, int a) {
     ev->m_nAnimID = 0xf;
     if (p->m_nPedFlags & 0x100)
         goto set_bf;
-    if (flag && TaskMgrOf_4bb(p)->Func_6ad8d0()) {
-        vt = TaskMgrOf_4bb(p)->Func_6ad8d0();
+    if (flag && TaskMgrOf_4bb(p)->GetActiveTask()) {
+        vt = TaskMgrOf_4bb(p)->GetActiveTask();
         if (!vt->MakeAbortable(p, 1, (CEvent*)ev))
             goto set_bf;
     }
@@ -3058,7 +3058,7 @@ void CEventDamage::ComputeDeathAnim(CPed* ped, int a) {
     }
     if (ev->m_pSourceEntity && ((char)ev->m_pSourceEntity->m_typeStatus & 7) == 3)
         iv7 = (CTask*)Func_61d2d0_4bb((CPed*)ev->m_pSourceEntity);
-    p->GetBonePosition_600510((CVector*)vec, 5, false);
+    p->GetBonePosition((CVector*)vec, 5, false);
     {
         float* pp = p->m_matrix ? &p->m_matrix->pos.x : &p->m_placement.x;
         if (vec[2] < pp[2] - 0.20000000298023224 && TaskMgrOf_4bb(p)->GetSimplestActiveTask()) {
@@ -3236,7 +3236,7 @@ void CEventDamage::ComputeDamageAnim(CPed* ped, int a) {
     (void)flag;
 
     if ((p->m_nPedFlags & 0x100) && (intptr_t)p->m_pVehicle != 0) {
-        CWeaponInfo* row = GetWeaponInfo_7771e0(t, 1);
+        CWeaponInfo* row = GetWeaponInfo(t, 1);
         if ((row->fireType == 0 && t != 0 && t != 1 && t != 0x2e) || row->m_nDamage > 0x32)
             ev->m_bFallDown = 1;
         ev->m_nAnimID = 0xbf;
@@ -3258,7 +3258,7 @@ void CEventDamage::ComputeDamageAnim(CPed* ped, int a) {
         }
     }
     cc = ev->m_ucDirection;
-    p->GetBonePosition_600510((CVector*)vec, 5, false);
+    p->GetBonePosition((CVector*)vec, 5, false);
     CTask* piv = TaskMgrOf_4bb(p)->GetSimplestActiveTask();
     {
         float* pp = p->m_matrix ? &p->m_matrix->pos.x : &p->m_placement.x;
@@ -3267,7 +3267,7 @@ void CEventDamage::ComputeDamageAnim(CPed* ped, int a) {
         if (cond) {
             if (ev->m_pedPieceType == 3) {
                 bVar14 = false;
-                if (tk18 == 0 || tk18->field_10 != 5) {
+                if (tk18 == 0 || tk18->m_nLastCommand != 5) {
                     if (hi6 && !p->IsPlayer())
                         bVar14 = true;
                 } else {
@@ -3317,7 +3317,7 @@ L_bdcd:
                 ev->m_bFallDown = 1;
             goto L_c28d;
         }
-        if (tk18 && tk18->field_10 == 5) {
+        if (tk18 && tk18->m_nLastCommand == 5) {
             ev->m_fAnimBlend = 16.0f;
             ev->m_nAnimGroup = gMeleeCombos[0].animGroup;
             ev->m_nAnimID = 0xdc;
@@ -3398,8 +3398,8 @@ L_bdcd:
         ev->m_nAnimID = 0xbf;
     }
 L_c28d:
-    if (flag && TaskMgrOf_4bb(p)->Func_6ad8d0()) {
-        CTask* vt = TaskMgrOf_4bb(p)->Func_6ad8d0();
+    if (flag && TaskMgrOf_4bb(p)->GetActiveTask()) {
+        CTask* vt = TaskMgrOf_4bb(p)->GetActiveTask();
         if (!vt->MakeAbortable(p, 1, (CEvent*)ev)) {
             ev->m_bFallDown = 0;
             ev->m_nAnimGroup = 0;
@@ -3452,7 +3452,7 @@ bool CEventPotentialWalkIntoObject::AffectsPed(void* ped) {
     if (!(0.01f <= bounds->m_vecMax.x - bounds->m_vecMin.x && 0.01f <= bounds->m_vecMax.y - bounds->m_vecMin.y &&
           0.01f <= bounds->m_vecMax.z - bounds->m_vecMin.z))
         return false;
-    CTask* task = INTEL(ped)->m_TaskMgr.Func_6ad8d0();
+    CTask* task = INTEL(ped)->m_TaskMgr.GetActiveTask();
     if (!task)
         return true;
     if (task->GetTaskType() == 0x3ab && ((CTaskComplexAvoidEntity*)task)->field_c == m_object)
@@ -3615,7 +3615,7 @@ void CEventKnockOffBike::ReportCriminalEvent(CPed* p) {
 // 0x4bcba0
 bool CEventGunAimedAt::AffectsPed(void* p) {
     CPed* ped = (CPed*)p;
-    if (!ped->IsPlayer() && !(ped->GetIntelligence()->m_TaskMgr.Func_6ad8d0() && ped->GetIntelligence()->m_TaskMgr.Func_6ad8d0()->GetTaskType() == 0x259) && m_AimedBy) {
+    if (!ped->IsPlayer() && !(ped->GetIntelligence()->m_TaskMgr.GetActiveTask() && ped->GetIntelligence()->m_TaskMgr.GetActiveTask()->GetTaskType() == 0x259) && m_AimedBy) {
         CEntity* e = (CEntity*)m_AimedBy;
         CVector* pos = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
         if (ped->GetIntelligence()->IsInSeeingRange(pos) && ped->IsAlive() && !PedsInSameGroup(ped, m_AimedBy)) {
@@ -3663,7 +3663,7 @@ void CEventVehicleDamage::ReportCriminalEvent(CPed* p) {
     CPed* ped = p;
     if (!IsCriminalEvent() || !m_attacker)
         return;
-    bool police = Func_625400(ped->m_pedType);
+    bool police = PoliceDontCareAboutCrimesAgainstPedType(ped->m_pedType);
     if (ped->m_pedType != 6)
         return;
     CEntity* e = m_attacker;

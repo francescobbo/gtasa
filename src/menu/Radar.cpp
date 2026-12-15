@@ -573,11 +573,11 @@ void Func_5a3fb0() {
         Func_5610d0(&t.x, 0);
         gRadarCentreX = t.x;
         gRadarCentreY = t.y;
-    } else if (g_9146a8 == 0) {
+    } else if (g2PlayerPedInFocus == 0) {
         CVector* q = (CVector*)Func_5610d0(&t.x, 0);
         gRadarCentreX = q->x;
         gRadarCentreY = q->y;
-    } else if (g_9146a8 == 1) {
+    } else if (g2PlayerPedInFocus == 1) {
         CVector* q = (CVector*)Func_5610d0(&t.x, 1);
         gRadarCentreX = q->x;
         gRadarCentreY = q->y;
@@ -742,7 +742,7 @@ void Func_5a0810() {
         gRadarTransformCos = 1.0f;
         return;
     }
-    int state = gCamera.Func_5175b0();
+    int state = gCamera.GetLookDirection();
     float angle;
     if (state == 3) {
         CMatrix* matrix = gCamera.m_matrix;
@@ -765,7 +765,7 @@ void Func_5a0810() {
             direction.y = pos->y - active.m_vecSourceBeforeLookBehind.y;
             direction.z = pos->z - active.m_vecSourceBeforeLookBehind.z;
         }
-        if (!gCamera.Func_5175b0()) {
+        if (!gCamera.GetLookDirection()) {
             direction = PlaceableMatrix(target)->up;
             direction.Normalise();
         }

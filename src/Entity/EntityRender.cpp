@@ -303,7 +303,7 @@ extern float g_94082c;
 extern float g_940830;
 extern float g_940834;
 void CheckStatMessages_56fed0(); // 0x56fed0
-void IncrementStat_572cd0(unsigned short stat, float v); // 0x572cd0
+void IncrementStat(unsigned short stat, float v); // 0x572cd0
 void Func_594e20(char plus, short a, float b, float time);           // 0x594e20
 extern int gStatTypesInt [0xdf];
 extern float g_9e263c;                   // 0x9e263c
@@ -315,7 +315,7 @@ extern int gStatsB[32];                             // 0xc0c0b8 (to 0xc0c138)
 extern char gStatsC[8];                             // 0xc0bc28 (a mission pack name, or empty)
 extern unsigned gStatTimers[11]; // 0xc0c700 stat timers in ms (to 0xc0c72c)
 extern CAudioEngine AudioEngine;                      // 0x93c998
-CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
+CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 extern CEntity* gLastVehicle_c0c744; // 0xc0c744 (registered reference)
 extern unsigned char gPlayerIndex;      // 0xc100bc
 void Func_573e70(int n);                // 0x573e70
@@ -325,10 +325,10 @@ extern float gTimeStep;                    // 0xc0fd50
 static unsigned ExerciseFrameMilliseconds_573() {
     return (unsigned)(__int64)(gTimeStep / 50.0 * 1000.0);
 }
-__declspec(noinline) void IncrementStat_572cd0(unsigned short stat, float v);
+__declspec(noinline) void IncrementStat(unsigned short stat, float v);
 __declspec(noinline) void DisplayStatUpdate(int how, unsigned stat, float value);
 extern float gTimeStep;                         // 0xc0fd50
-unsigned Func_41cbe0();                               // 0x41cbe0
+unsigned GetTimeElapsedInMilliseconds();                               // 0x41cbe0
 static const char* const sSurfaceNames_574070[179] = {
     "DEFAULT",
     "TARMAC",
@@ -576,7 +576,7 @@ void ClearScanCodes();                                                     // 0x
 CVector* MultiplyMatrixWithVector(CVector* p0, CMatrix* p1, CVector* p2);               // 0x5b3320
 char* GxtToAnsi(const char* text, unsigned char skip);                            // 0x6cd190
 bool IsMetric();                                                           // 0x54d740
-bool Func_54d720();                                                         // 0x54d720
+bool GermanGame();                                                         // 0x54d720
 void UpperGxtStr(char* dst);                                               // 0x736ab0
 void GxtStrcpy(const char* src, char* dst);                               // 0x735c40
 extern CAudioEngine AudioEngine;                                                // 0x93c998
@@ -1010,7 +1010,7 @@ void Func_569b30() {
                     if (((CVehicle*)e)->m_nVehicleType == 5) {
                         short mode = gCamera.m_cams[gCamera.m_nActiveCam].GetMode();
                         int k;
-                        if (!(mode == 0xe || (mode == 0x10 && (k = gCamera.Func_5175b0()) != 3 && gCamera.Func_5175b0() != 0)) && GetClumpPluginInt(e->m_rwObject) == 0xff)
+                        if (!(mode == 0xe || (mode == 0x10 && (k = gCamera.GetLookDirection()) != 3 && gCamera.GetLookDirection() != 0)) && GetClumpPluginInt(e->m_rwObject) == 0xff)
                             byAlpha = false;
                     } else if (((CPhysical*)e)->m_physicalFlags & 0x8000000)
                         byAlpha = false;

@@ -98,7 +98,7 @@ extern float g_d0d090;                                           // 0xd0d090
 extern float gHydraulics_6ce[4][10]; // 0xcb9230 (Entity/Vehicle/AutomobileHydraulics.cpp)
 CSurfaceInfos gSurfaceInfos; // 0xc0c750
 bool Func_4258f0(float x, float y);                              // 0x4258f0
-unsigned Func_41cbe0();                                          // 0x41cbe0
+unsigned GetTimeElapsedInMilliseconds();                                          // 0x41cbe0
 void ShowGarageMessage_44aa80(const char* key, short num1, unsigned short time, short num2); // 0x44aa80
 void Func_41e650(CVehicle* v);                                   // 0x41e650
 void ScanForPedDanger(CVehicle* v);                              // 0x42ecb0
@@ -116,7 +116,7 @@ float g_94a3f0 = 0.08f; // 0x94a3f0
 extern float g_94b9ec;                                          // 0x94b9ec
 extern unsigned char gPlayerIndex;                              // 0xc100bc
 CVector* FindPlayerSpeed(int player);                           // 0x560d60
-CVector* FindPlayerCoors_560ce0(CVector* out, int player);      // 0x560ce0
+CVector* FindPlayerCoors(CVector* out, int player);      // 0x560ce0
 float GetStatModifier(int which);                               // 0x570260
 float Func_41e2d0(CVehicle* v, CVector* p);                    // 0x41e2d0 (Collision/ColStore.cpp)
 void Func_45f3e0(unsigned char a0);                            // 0x45f3e0 (Replay.cpp)
@@ -131,7 +131,7 @@ CColPoint gWheelColPoints_6db[4]; // 0xca8088 the suspension lines' col points
 float g_ca82a4; // 0xca82a4
 unsigned short g_94a3f4 = 20000; // 0x94a3f4 tow arm: fully up
 unsigned short gTowArmLowAngle = 10000; // 0x94a3f8 tow arm: lowest while towing
-void FindObjectsInRange_57dc80(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
+void FindObjectsByPositionInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
                                bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x57dc80
 // --- effects ---
 extern unsigned gCarColours[128];  // 0xbc5bc0 (rgba by colour index)
@@ -345,7 +345,7 @@ void CAutomobile::Render() {
     }
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x1e, (void*)(intptr_t)saved);
     unsigned short id = m_modelIndex;
-    if (id != 0x1b9 && id != 0xfffe && id != 0x1b0 && !(this->m_vehicleLowerFlagBytes[0] & 0x80) && Func_70b040() != 3) {
+    if (id != 0x1b9 && id != 0xfffe && id != 0x1b0 && !(this->m_vehicleLowerFlagBytes[0] & 0x80) && GetVehicleAppearance() != 3) {
         if (this->m_nRenderLightsFlags & 1)
             ((CBike*)this)->RenderLights(0, m_matrix, 1);
         if (this->m_nRenderLightsFlags & 2)
@@ -626,7 +626,7 @@ void CAutomobile::TowTruckControl() {
         return;
     short n;
     CEntity* list[16];
-    FindObjectsInRange_57dc80(&hitch, 10.0f, 1, &n, 16, list, 0, 1, 0, 0, 0);
+    FindObjectsByPositionInRange(&hitch, 10.0f, 1, &n, 16, list, 0, 1, 0, 0, 0);
     for (short i = 0; i < n; i++) {
         CAutomobile* v = (CAutomobile*)list[i];
         if (v == this)
@@ -1107,8 +1107,8 @@ void CAutomobile::SetupSuspensionLines() {
         m_aSuspensionSpringLength[i] = hd->m_fSuspensionUpperLimit - hd->m_fSuspensionLowerLimit;
         m_aSuspensionLineLength[i] = l->start.z - l->end.z;
     }
-    if (Func_70b040() != 5)
-        Func_70b040(); // sic: both results unused
+    if (GetVehicleAppearance() != 5)
+        GetVehicleAppearance(); // sic: both results unused
     CColLine* lines = data->m_pLines;
     hd = this->m_pHandling;
     float bias = hd->m_fSuspensionForceLevel * 4.0;
@@ -1295,7 +1295,7 @@ void CAutomobile::ProcessCarOnFireAndExplode(char a0) {
         if (!m_pFireParticle && this->m_nVehicleSubType != 4 && this->m_nVehicleSubType != 3)
             fire = 1;
         if (this->m_nVehicleSubType != 4 && this->m_nVehicleSubType != 3) {
-            float t = (float)Func_41cbe0() + this->m_fBurnTimer;
+            float t = (float)GetTimeElapsedInMilliseconds() + this->m_fBurnTimer;
             this->m_fBurnTimer = t;
             if (t > 5000.0f)
                 BlowUpCar(this->field_928, 0);
@@ -1310,9 +1310,9 @@ void CAutomobile::ProcessCarOnFireAndExplode(char a0) {
                 if (m == 0x1d0 || m == 0x1d1 || m == 0x1f5 || m == 0x1b9 || m == 0x234)
                     isSmall = true;
                 if (this->m_fireParticleCounter != 1 && !isSmall)
-                    this->m_fBurnTimer = (float)Func_41cbe0() * 0.2f + this->m_fBurnTimer;
+                    this->m_fBurnTimer = (float)GetTimeElapsedInMilliseconds() * 0.2f + this->m_fBurnTimer;
                 else
-                    this->m_fBurnTimer = (float)Func_41cbe0() + this->m_fBurnTimer;
+                    this->m_fBurnTimer = (float)GetTimeElapsedInMilliseconds() + this->m_fBurnTimer;
                 if (!(this->m_fBurnTimer > 5000.0f)) {
                     CFxPrtMult mult(0.0f, 0.0f, 0.0f, 0.4f, 1.0f, 1.0f, 0.3f);
                     float hi = 0.5f;
@@ -1647,7 +1647,7 @@ notBuilding:
                     if (p)
                         p->Say((o->m_typeStatus & 7) == 3 ? 0x24 : 0x1d, 0, 1.0f, 0, 0, 0);
                 }
-                g_c97e88.Add(0x11, (CPed*)this);
+                gInterestingEvents.Add(0x11, (CPed*)this);
             }
             short oldHealth = (short)this->m_fHealth;
             float h = this->m_fHealth;
@@ -2567,7 +2567,7 @@ void CAutomobile::PreRender() {
                 CVector dir = CVector(0.0f, 0.0f, 0.0f);
                 AddLight(0, lp, dir, 10.0f, (float)(lr / 200.0), (float)(lg / 200.0),
                          (float)(lb / 200.0), 0, 1, 0);
-                float br = (float)(gCurColours_c0f6a0.m_fSpriteBrightness / 10.0);
+                float br = (float)(gCurColours.m_fSpriteBrightness / 10.0);
                 r1 = (unsigned char)(r1 * br);
                 unsigned char z1 = (unsigned char)(0.0f * br); // the first colour's green and blue
                 r2 = (unsigned char)(r2 * br);
@@ -2605,7 +2605,7 @@ void CAutomobile::PreRender() {
                 off.z = m_modelIndex == 0x1a4 ? 0.95f : 0.85f;
                 CVector p;
                 MultiplyMatrixWithVector(&p, m_matrix, &off);
-                unsigned char c = (unsigned char)(int)((float)(gCurColours_c0f6a0.m_fSpriteBrightness / 10.0) * 100.0);
+                unsigned char c = (unsigned char)(int)((float)(gCurColours.m_fSpriteBrightness / 10.0) * 100.0);
                 float farClip = (float)(gCamera.LODDistMultiplier * 150.0);
                 RegisterCorona((uintptr_t)this + 0x11, this, c, c, 0, 0xff, &off, 0.8f, farClip, 1, 0, 1, 0, 0, 0.0f, 0,
                                1.5f, 0, 15.0f, 0, 1);
@@ -2634,7 +2634,7 @@ void CAutomobile::PreRender() {
             break;
     }
     id = m_modelIndex;
-    if (id != 0x1b9 && id != 0xfffe && id != 0x1b0 && !(this->m_vehicleLowerFlagBytes[0] & 0x80) && Func_70b040() != 3)
+    if (id != 0x1b9 && id != 0xfffe && id != 0x1b0 && !(this->m_vehicleLowerFlagBytes[0] & 0x80) && GetVehicleAppearance() != 3)
         veh->DoVehicleLights(m_matrix, (m_modelIndex == 0x214 || m_modelIndex == 0x1d7) ? 0 : 3);
     if ((CAutomobile*)FindPlayerVehicle(-1, false) != this || !gCamera.GetLookingForwardFirstPerson())
         UpdateBmxVehicleShadow(this, ((this->m_vehicleLowerFlagBytes[0] & 0x80) && this->m_nVehicleSubType != 0) ? 4 : 0);
@@ -3890,7 +3890,7 @@ void CAutomobile::ProcessControl() {
                 unsigned t = m_nBusDoorTimerEnd;
                 if (t) {
                     if (t > (unsigned)(gTimeStep / 50.0 * 1000.0))
-                        m_nBusDoorTimerEnd = t - Func_41cbe0();
+                        m_nBusDoorTimerEnd = t - GetTimeElapsedInMilliseconds();
                     else
                         m_nBusDoorTimerEnd = 0;
                 } else {
@@ -4316,7 +4316,7 @@ bool CAutomobile::ProcessAI(int* flags) {
                 } else {
                     CVector* pos = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
                     CVector tmp;
-                    CVector* pc = FindPlayerCoors_560ce0(&tmp, -1);
+                    CVector* pc = FindPlayerCoors(&tmp, -1);
                     CVector d;
                     d.x = pos->x - pc->x;
                     d.y = pos->y - pc->y;
@@ -4399,7 +4399,7 @@ flagsDone:
             }
             if (m_modelIndex == 0x1b9 && !g_cb92d1) {
                 CVector tmp;
-                FindPlayerCoors_560ce0(&tmp, -1); // sic: unused
+                FindPlayerCoors(&tmp, -1); // sic: unused
                 if (RcbanditCheckHitWheels() || (m_physicalFlags & 0x100)) {
                     Func_45f3e0(1);
                     BlowUpCar(FindPlayerPed(-1), 0);
@@ -4472,7 +4472,7 @@ flagsDone:
                     float c = m_turnMass * q * k;
                     float sx = pad->GetSteeringLeftRight() * 0.0078125;
                     float sy = pad->GetSteeringUpDown() * 0.0078125;
-                    if (g_bfc063 && fabsf(sx) < 0.05f && fabsf(sy) < 0.05f) {
+                    if (gUseMouse3rdPerson && fabsf(sx) < 0.05f && fabsf(sy) < 0.05f) {
                         float v = gMouseCur.x * 0.019999999552965164;
                         if (v < -1.5)
                             v = -1.5f;
@@ -4893,14 +4893,14 @@ extern char g_95c4ce;           // 0x95c4ce
 extern int gGameLogicState;            // 0x9e2358
 extern char gUseNewsHeliInAdditionToPolice;           // 0xc0fee4
 float d6c_ca82a8; // 0xca82a8
-extern char g_cb92d2;           // 0xcb92d2
+extern char gEnableMouseSteering;           // 0xcb92d2
 
 void SetOrientation(int a, int b, int c);                           // 0x43bee0
 bool Func_444bb0(CPed* ped, CVector dir, float f);            // 0x444bb0
 RpAtomic* SetAtomicRenderByFlags(RpAtomic* atomic, void* data);                                   // 0x4d1a10
 void ReportCrime(int a, CEntity* b, CPed* c);                    // 0x541920
 extern CFireMgr gFireManager;                                   // 0xbff250 (StartFire 0x549da0 is called on it)
-void IncrementStat_572cd0(unsigned short stat, float v);        // 0x572cd0
+void IncrementStat(unsigned short stat, float v);        // 0x572cd0
 void* Func_5b90b0(unsigned int size);                                                                                   // 0x5b90b0
 void CarWindscreenShatters(CPhysical* veh, int unused);                                                                                                                                   // 0x739f50
 void d6c_766980(RwObject* clump, int flags);                                                                                                                            // 0x766980
@@ -5159,7 +5159,7 @@ bool CAutomobile::BurstTyre(int a0, int a1) {
         CDamageManager* dm = &m_damageManager;
         if (dm->GetWheelStatus(wheel) == 0) {
             dm->SetWheelStatus(wheel, 1);
-            IncrementStat_572cd0(0x81, 1.0f);
+            IncrementStat(0x81, 1.0f);
             GetVehicleAudio().AddAudioEvent(0x5a, 0.0f);
             if ((this->m_typeStatus & 0xf8) == 0x10) {
                 SlowVehicleAtPathNode(this);
@@ -5552,7 +5552,7 @@ void CAutomobile::ProcessHarvester() {
         }
         if (GetIsOnScreenComplex() && modelId >= 0) {
             CObject* obj = new CObject(modelId, true);
-            obj->SetMatrix_560620(m);
+            obj->SetMatrix(m);
             obj->SetPosnV(&pos);
             obj->m_vecMoveSpeed.x = vel.x;
             obj->m_vecMoveSpeed.y = vel.y;
@@ -5642,7 +5642,7 @@ void CAutomobile::ProcessControlInputs(int a0) {
         }
     }
 
-    if (g_bfc063 == 0 || g_cb92d2 == 0) {
+    if (gUseMouse3rdPerson == 0 || gEnableMouseSteering == 0) {
         short steer = CPad::GetPad(padIdx)->GetSteeringLeftRight();
         this->m_fRawSteerAngle = ((float)-(int)steer * (float)0.0078125 - this->m_fRawSteerAngle) * (float)0.20000000298023224 * gTimeStep + this->m_fRawSteerAngle;
         d6c_cb92d4 = 0;
@@ -6362,7 +6362,7 @@ void CAutomobile::BlowUpCar(CEntity* damager, bool noEffect) {
     if (damager == FindPlayerPed(-1) || damager == FindPlayerVehicle(-1, false)) {
         gPlayerInfos[gPlayerIndex].m_nHavocCaused += 0x14;
         gPlayerInfos[gPlayerIndex].m_fCurrentChaseValue += 10.0;
-        IncrementStat_572cd0(0x7d, (float)(rand() % 6000 + 4000));
+        IncrementStat(0x7d, (float)(rand() % 6000 + 4000));
     }
     if (this->m_modelIndex == 0x1e8) {
         gUseNewsHeliInAdditionToPolice = 0;

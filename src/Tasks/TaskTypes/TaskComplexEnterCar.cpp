@@ -96,7 +96,7 @@ float gEnterCarCamPitch_9475fc = -0.17453294f;                      // 0x9475fc 
 // (offset by the ped's side, by pi for mode 1), clamped to the mode's maximum, and lower *ud above the pitch limit.
 
 // 0x65dbc0
-void CTaskComplexEnterCar::Func_65dbc0(CPed* ped, float dist, float* pitch, float* heading, float* ud, float* lr) {
+void CTaskComplexEnterCar::GetCameraStickModifier(CPed* ped, float dist, float* pitch, float* heading, float* ud, float* lr) {
     if (!m_Car || m_Car->m_nVehicleSubType == 3)
         return;
     CPad* pad = CPad::GetPad(0);

@@ -122,8 +122,8 @@ extern char gNoResprays;                                                        
 extern int gLastResprayGarage;                                                      // 0x9e3a6c
 extern unsigned char gPlayerIndex;                                            // 0xc100bc
 extern unsigned gCarColours[128];                                                   // 0xbc5bc0 (RGBA)
-CVector* FindPlayerCoors_560ce0(CVector* out, int player);                             // 0x560ce0
-void IncrementStat_572cd0(unsigned short stat, float v);                                   // 0x572cd0
+CVector* FindPlayerCoors(CVector* out, int player);                             // 0x560ce0
+void IncrementStat(unsigned short stat, float v);                                   // 0x572cd0
 float Func_56f540(unsigned short stat);                                            // 0x56f540
 void SetStatValue(unsigned short stat, float v);                                    // 0x570900
 void RequestModel_408b00(int id, int flags);                                           // 0x408b00
@@ -151,7 +151,7 @@ void StreamingRemoveModel(int id); // 0x408cd0
 extern char g_9e6a6f;                                         // 0x9e6a6f: extra position pending
 extern unsigned gPrevTimeInMs; // 0xc0fd6c
 extern unsigned gTimeMs; // 0xc0fd74
-CVector* FindPlayerCoors_560ce0(CVector* out, int player);                         // 0x560ce0
+CVector* FindPlayerCoors(CVector* out, int player);                         // 0x560ce0
 void RequestModel_408b00(int id, int flags);                                       // 0x408b00
 void StreamingRemoveModel(int id);                                                       // 0x408cd0
 float DistSqPointSegment(const CVector& a, const CVector& b, const CVector& p); // 0x411230
@@ -437,7 +437,7 @@ void CPhoneBoothList::Func_4586d0() {
     CPlayerInfo* curPlayer = &gPlayerInfos[gPlayerIndex];
     if ((g_9ef5ed != '\0') && (g_9ef5f4 < gTimeMs)) {
         curPlayer->MakePlayerSafe(0, 1e+04f);
-        gCamera.Func_5188d0();
+        gCamera.SetWideScreenOff();
         g_9ef5ed = '\0';
         g_9ef5f0 = 0;
         CAnimBlendAssociation* iVar9 = GetAssociation(iVar8->m_rwObject, 0x93);

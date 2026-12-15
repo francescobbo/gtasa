@@ -184,7 +184,7 @@ int IsVeryBusy();                                              // 0x4078a0
 bool IsPlayerInSpecialArea();                                  // 0x4449a0
 int Func_61e110(CPed* a, CPed* b);                             // 0x61e110 either respects / likes the other
 int RandomRange(int lo, int hi);                               // 0x407320
-CWeaponInfo* GetWeaponInfo_7771e0(int type, char skill);          // 0x7771e0
+CWeaponInfo* GetWeaponInfo(int type, char skill);          // 0x7771e0
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
 float LimitAngle(float a);                                     // 0x54ca40
 extern float gTimeStep;                                        // 0xc0fd50
@@ -489,14 +489,14 @@ bool CTaskComplexWanderStandard::WillChat(CPed* a, CPed* b) {
 
 // 0x694740
 void CTaskComplexWanderStandard::SetNextMinScanTime(CPed* ped) {
-    CTask* t = ped->m_intelligence->m_TaskMgr.Func_6ad8d0();
+    CTask* t = ped->m_intelligence->m_TaskMgr.GetActiveTask();
     if (!t)
         return;
     if (t->GetTaskType() != GetTaskType())
         return;
     if (((CTaskComplexWander*)t)->GetWanderType() != GetWanderType())
         return;
-    CTask* a = ped->m_intelligence->m_TaskMgr.Func_6ad8d0();
+    CTask* a = ped->m_intelligence->m_TaskMgr.GetActiveTask();
     ((CTaskComplexWanderStandard*)a)->min_next_scan_time = gTimeMs + 100000;
 }
 
@@ -606,9 +606,9 @@ bool CTaskComplexWanderCop::Func_694b60(CPed* ped) {
         int t = o->m_pedType;
         if (!((unsigned)(t - 7) <= 9 || (t == 0x14 && o != m_pLastCriminalPedLookedFor)))
             continue;
-        if (!(&o->m_intelligence->m_TaskMgr)->Func_6ad8d0())
+        if (!(&o->m_intelligence->m_TaskMgr)->GetActiveTask())
             continue;
-        CTask* a = (&o->m_intelligence->m_TaskMgr)->Func_6ad8d0();
+        CTask* a = (&o->m_intelligence->m_TaskMgr)->GetActiveTask();
         if (a->GetTaskType() != GetTaskType())
             continue;
         CVector* op = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
@@ -1077,7 +1077,7 @@ bool CTaskSimpleGoToPoint::ProcessPed(CPed* p) {
                     pl->SetRealMoveAnim();
                 } else {
                     bool walk = false;
-                    CWeaponInfo* wi = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1);
+                    CWeaponInfo* wi = GetWeaponInfo(ped->m_weapons[ped->m_currentWeaponSlot].type, 1);
                     if (!(wi->flags >> 9 & 1)) {
                         CTask* t = intel->GetTaskHold(0);
                         if (!t || !((CTaskSimpleHoldEntity*)intel->GetTaskHold(0))->m_pAnimBlendAssociation) {
@@ -1627,9 +1627,9 @@ bool CTaskComplexWanderStandard::LookForChatPartners(CPed* ped) {
         if (!o || !gSurfaceInfos.IsPavement(o->m_nContactSurface))
             continue;
         CTaskManager* otm = &o->m_intelligence->m_TaskMgr;
-        if (!otm->Func_6ad8d0())
+        if (!otm->GetActiveTask())
             continue;
-        if (otm->Func_6ad8d0()->GetTaskType() != GetTaskType())
+        if (otm->GetActiveTask()->GetTaskType() != GetTaskType())
             continue;
         CPedIntelligence* pi = ped->m_intelligence;
         CPedIntelligence* oi = o->m_intelligence;
@@ -2912,7 +2912,7 @@ CTask* CTaskComplexGoToPointAndStandStillTimed::ControlSubTask(CPed* p) {
 CTask* CTaskComplexGoToPointAiming::CreateFirstSubTask(CPed* p) {
     CPed* ped = p;
     m_newTargetSet &= ~1;
-    CWeaponInfo* info = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, ped->GetCurrentWeaponSkill());
+    CWeaponInfo* info = GetWeaponInfo(ped->m_weapons[ped->m_currentWeaponSlot].type, ped->GetCurrentWeaponSkill());
     CTaskManager* mgr = &ped->m_intelligence->m_TaskMgr;
     if ((info->flags >> 1) & 1) {
         if (!mgr->GetTaskSecondary(0)) {
@@ -4027,7 +4027,7 @@ void __fastcall Func_69db60(CFollowNodeRouteTarget* self, int, CPed* ped) {
                 }
                 if ((unsigned)(b->timerLength + b->timerStart) <= gTimeMs) {
                     int who = ped->m_weapons[ped->m_currentWeaponSlot].type;
-                    CWeaponInfo* r = GetWeaponInfo_7771e0(who, (char)ped->GetCurrentWeaponSkill());
+                    CWeaponInfo* r = GetWeaponInfo(who, (char)ped->GetCurrentWeaponSkill());
                     if (((r->flags >> 1) & 1) != 0) {
                         b->timerStart = gTimeMs;
                         b->timerLength = gWanderNewSubTaskTime;
@@ -4048,7 +4048,7 @@ void __fastcall Func_69db60(CFollowNodeRouteTarget* self, int, CPed* ped) {
                 }
                 if (gTimeMs < (unsigned)(b->timerLength + b->timerStart)) {
                     ((CTaskSimpleUseGun*)self)->Func_63db60(ped, b->m_pTarget, 3);
-                } else if (((CTaskSimpleUseGun*)t)->field_10 == 3) {
+                } else if (((CTaskSimpleUseGun*)t)->m_nLastCommand == 3) {
                     b->timerStart = gTimeMs;
                     b->timerLength = gWanderRepeatSubTaskTime;
                     b->timerSet = 1;

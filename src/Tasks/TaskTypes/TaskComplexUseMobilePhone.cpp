@@ -451,7 +451,7 @@ CTask* CTaskComplexSitDownThenIdleThenStandUp::CreateNextSubTask(CPed* ped) {
 // ped's +0x474 bit 21 is cleared
 // 0x65b640
 CTask* CTaskComplexUseAttractor::CreateFirstSubTask(CPed* ped) {
-    g_c97e88.Add(3, ped);
+    gInterestingEvents.Add(3, ped);
     CTask* t = 0;
     CPedAttractor* a = m_attractor;
     switch (a->GetType()) {
@@ -1085,7 +1085,7 @@ CTask* CTaskComplexUseScriptedBrain::ControlSubTask(CPed* ped) {
     return m_pSubTask;
 }
 
-void IncrementStat_572cd0(unsigned short stat, float v);                                              // 0x572cd0
+void IncrementStat(unsigned short stat, float v);                                              // 0x572cd0
 void Func_651e20(CAnimBlendAssociation* anim, void* task);                                                      // 0x651e20 the death anim's finish callback
 void Func_653fe0(CAnimBlendAssociation* anim, void* task);                                      // 0x653fe0 the turn anim's finish callback
 
@@ -1315,7 +1315,7 @@ CTask* CTaskComplexDieInCar::CreateFirstSubTask(CPed* p) {
     if (!(ped->m_nFourthPedFlags & 0x80) && m_nWeaponType != 0x33 && vtype != 4 && vtype != 3) {
         if (veh->CanPedStepOutCar(0))
             return new CTaskComplexLeaveCarAndDie(ped->m_pVehicle, 0, 0);
-        if (ped->m_pVehicle->Func_70b040() != 1 || ped->m_pVehicle->m_driver != ped)
+        if (ped->m_pVehicle->GetVehicleAppearance() != 1 || ped->m_pVehicle->m_driver != ped)
             return CreateSubTask(0xd6, ped);
         Func_651f80(ped->m_pVehicle);
         timer.start = gTimeMs;
@@ -1513,7 +1513,7 @@ CTask* CTaskComplexWaitForBus::CreateFirstSubTask(CPed* p) { return new CTaskSim
 CTask* CTaskComplexSunbathe::CreateNextSubTask(CPed* p) {
     CPed* ped = p;
     if (ped->m_pedType == 0x16 || ped->m_pedType == 5)
-        g_c97e88.Add(2, ped);
+        gInterestingEvents.Add(2, ped);
     CTask* r = 0;
     int now = gTimeMs;
     switch (m_pSubTask->GetTaskType()) {
@@ -1928,7 +1928,7 @@ CTask* CTaskComplexUseClosestFreeScriptedAttractor::CreateFirstSubTask(CPed* ped
     char* fx = FindClosestScriptAttractor_656bf0(ped);
     if (!fx)
         return 0;
-    g_c97e88.Add(3, ped);
+    gInterestingEvents.Add(3, ped);
     switch (field_c) {
         case 4:
             return new CTaskComplexUseEffect((C2dEffectAttractor*)fx, 0);
@@ -2011,7 +2011,7 @@ bool CTaskSimpleDrown::ProcessPed(CPed* p) {
         ped->SetPedState(0x36);
         ped->m_nPedFlags &= ~0x200u;
         if (ped == (CPed*)FindPlayerPed(-1))
-            IncrementStat_572cd0(0xaa, 1.0f);
+            IncrementStat(0xaa, 1.0f);
         m_bShouldExecute = 0;
     }
     return CTaskSimpleDie::ProcessPed(p);

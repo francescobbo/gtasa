@@ -10,7 +10,7 @@ struct CCullZone {
     short bx, by;        // +0x8 second edge vector
     short zBottom, zTop; // +0xc
     unsigned short flags; // +0x10
-    CVector* Func_75fea0(CVector* out);                    // 0x75fea0 the zone's centre (written to out, returned)
+    CVector* FindCenter(CVector* out);                    // 0x75fea0 the zone's centre (written to out, returned)
     void Func_75ff20(CVector* lo, CVector* hi);            // 0x75ff20 the zone's bounding box (min, max)
     bool Func_760010(float x, float y, float z);           // 0x760010 is (x, y, z) inside the zone
 };

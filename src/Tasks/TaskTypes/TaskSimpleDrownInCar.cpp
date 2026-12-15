@@ -8,7 +8,7 @@
 #include "PedIntelligence.h"
 #include "EventGroup.h"
 #include "events/EventClasses.h"
-void IncrementStat_572cd0(unsigned short stat, float v); // 0x572cd0
+void IncrementStat(unsigned short stat, float v); // 0x572cd0
 
 // 0x652200
 CTaskSimpleDrownInCar::CTaskSimpleDrownInCar() {}
@@ -28,7 +28,7 @@ bool CTaskSimpleDrownInCar::ProcessPed(CPed* p) {
     ped->SetPedState(0x36);
     ped->m_nPedFlags &= ~0x200u;
     if (ped == (CPed*)FindPlayerPed(-1))
-        IncrementStat_572cd0(0xaa, 1.0f);
+        IncrementStat(0xaa, 1.0f);
     if (ped == (CPed*)FindPlayerPed(-1)) {
         CVehicle* veh = ped->m_pVehicle;
         veh->m_typeStatus = (veh->m_typeStatus & 7) | 0x48;

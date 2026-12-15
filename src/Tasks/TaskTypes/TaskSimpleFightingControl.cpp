@@ -13,7 +13,7 @@
 #include "Timer.h"
 #include "MeleeCombo.h"
 
-unsigned Func_41cbe0();                   // 0x41cbe0 the time step in ms
+unsigned GetTimeElapsedInMilliseconds();                   // 0x41cbe0 the time step in ms
 int RandomRange(int lo, int hi);          // 0x407320
 
 // 0x63d6f0
@@ -118,7 +118,7 @@ bool CTaskSimpleFightingControl::ProcessPed(CPed* p) {
         field_20 = RandomRange(500, 2000);
         move = 2;
     } else if (field_20) {
-        unsigned dt = Func_41cbe0();
+        unsigned dt = GetTimeElapsedInMilliseconds();
         if ((unsigned)field_20 > dt)
             field_20 -= dt;
         else

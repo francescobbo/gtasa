@@ -1,4 +1,4 @@
-// Boundary: CMatrix (Matrix.h) with CCompressedMatrix (CompressedMatrix.h: Decompress, Compress) in the same run: one address run 0x5b0b80-0x5b27a0. Kept as one object because Func_5b2530 (CMatrix by value) needs the CMatrix destructor 0x5b1130 and InvertMatrix from the same translation unit (splitting them lost MATCH)
+// Boundary: CMatrix (Matrix.h) with CCompressedMatrix (CompressedMatrix.h: Decompress, Compress) in the same run: one address run 0x5b0b80-0x5b27a0. Kept as one object because InvertByValue (CMatrix by value) needs the CMatrix destructor 0x5b1130 and InvertMatrix from the same translation unit (splitting them lost MATCH)
 
 #include "Vector.h"
 #include "rw_min.h"
@@ -213,7 +213,7 @@ void CMatrix::Detach() {
 }
 
 // 0x5b1180
-CMatrix* CMatrix::Func_5b1180(CMatrix* p0) {
+CMatrix* CMatrix::UpdateMatrix(CMatrix* p0) {
     right.x = p0->right.x;
     right.y = p0->right.y;
     right.z = p0->right.z;
@@ -757,7 +757,7 @@ void CMatrix::AttachAndUpdateRwMatrix(RwMatrix* rw, bool owns) {
 // out =the inverse of m (through a local built by 0x5b1b70), returned by value
 
 // 0x5b2530
-CMatrix Func_5b2530(CMatrix* m) {
+CMatrix InvertByValue(CMatrix* m) {
     CMatrix t;
     return *InvertMatrix(m, &t);
 }

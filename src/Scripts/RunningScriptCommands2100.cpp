@@ -97,7 +97,7 @@ bool Draft_431b00(int modelIndex, CVector pos);                                 
 void StartPlaybackRecordedCar(CVehicle* veh, int path, int a, int b);                                          // 0x45ef80
 int FindNearestEntryExit(const float* pos, float r, int area);                                                 // 0x441ff0
 CEntryExit* Func_4419a0(int a0);                                                                               // 0x4419a0
-void FindObjectsInRange_57dc80(CVector*, float, bool, short*, short, CEntity**, bool, bool, bool, bool, bool); // 0x57dc80
+void FindObjectsByPositionInRange(CVector*, float, bool, short*, short, CEntity**, bool, bool, bool, bool, bool); // 0x57dc80
 extern float gCameraHeadingWhenPlayerIsAttached;                                                                                         // 0xabbe1c
 extern float gCameraHeadingStepWhenPlayerIsAttached;                                                                                         // 0xabbe18
 void CreateBirds_72a1f0(CVector p, CVector target, int n, int type, bool checkLine);                           // 0x72a1f0
@@ -539,7 +539,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             float best = r + r;
             short count;
             CEntity* buf[16];
-            FindObjectsInRange_57dc80(&c, r, true, &count, 0x10, buf, false, false, false, true, false);
+            FindObjectsByPositionInRange(&c, r, true, &count, 0x10, buf, false, false, false, true, false);
             for (unsigned i = 0; i < (unsigned)count; i++) {
                 CEntity* o = buf[i];
                 if (((char)o->m_typeStatus & 7) != 4 || !(((CObject*)o)->m_objectFlags & 0x2000))
@@ -572,7 +572,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             if ((p->m_nPedFlags & 0x100) && v)
                 pos = *(v->m_matrix ? &v->m_matrix->pos : (CVector*)&v->m_placement);
             else
-                p->GetBonePosition_600510(&pos, 1, false);
+                p->GetBonePosition(&pos, 1, false);
             gScriptParams[0].fParam = pos.x;
             gScriptParams[1].fParam = pos.y;
             gScriptParams[2].fParam = pos.z;

@@ -675,8 +675,8 @@ void CObject::ProcessSamSite() {
     float heading = GetATanOfXY(m_matrix->up.x, m_matrix->up.y);
     float diff;
     if (FindPlayerVehicle(-1, false) &&
-        FindPlayerVehicle(-1, false)->Func_70b040() != 2 &&
-        FindPlayerVehicle(-1, false)->Func_70b040() != 1)
+        FindPlayerVehicle(-1, false)->GetVehicleAppearance() != 2 &&
+        FindPlayerVehicle(-1, false)->GetVehicleAppearance() != 1)
         target = (CEntity*)FindPlayerVehicle(-1, false);
     else if (((CPed*)FindPlayerPed(-1))->m_intelligence->GetTaskJetPack())
         target = (CEntity*)FindPlayerPed(-1);
@@ -1246,7 +1246,7 @@ CObject::CObject(CDummyObject* d) {
             e->AllocateMatrix();
             e->m_placement.UpdateMatrix(e->m_matrix);
         }
-        SetMatrix_560620(e->m_matrix);
+        SetMatrix(e->m_matrix);
     }
     e->DetachFromRwObject();
     Init();

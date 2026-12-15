@@ -90,7 +90,7 @@ void Func_4609b0();                                        // 0x4609b0
 void Func_464c20();                                        // 0x464c20 (loads replay.rep)
 void FinishReplayPlayback();                                        // 0x463900 finish playback
 void InitReplay();                                        // 0x462c70
-CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
+CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 extern char gReplayBufferState[8];                  // 0x9f7540: 1 full, 2 current
 extern unsigned char gPlayerIndex;                         // 0xc100bc
 void ClearReplayRecordedFlags();                                        // 0x4619f0 (below)
@@ -1267,7 +1267,7 @@ void Func_461ff0() {
             if (gReplayFreeCamFrames == 0) {
                 CVector* camPos = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
                 CVector ppos;
-                CVector* pp = FindPlayerCoors_560ce0(&ppos, -1);
+                CVector* pp = FindPlayerCoors(&ppos, -1);
                 CVector d;
                 d.x = pp->x - camPos->x;
                 d.y = pp->y - camPos->y;
@@ -1276,7 +1276,7 @@ void Func_461ff0() {
                 g_9f74a0_45f = dist;
                 g_9f74a0_45f = Clamp461(g_9f74a0_45f);
                 CVector ppos2, ppos3;
-                g_9f74a8_45f = atan2(camPos->y - FindPlayerCoors_560ce0(&ppos2, -1)->y, camPos->x - FindPlayerCoors_560ce0(&ppos3, -1)->x);
+                g_9f74a8_45f = atan2(camPos->y - FindPlayerCoors(&ppos2, -1)->y, camPos->x - FindPlayerCoors(&ppos3, -1)->x);
             }
             gReplayFreeCamFrames = 0x3c;
         }
@@ -1606,9 +1606,9 @@ void RecordThisFrame_462de0() {
     cf->type = 5;
     cf->matrix.CopyOnlyMatrix(&gCamera.m_cameraMatrix);
     CVector t;
-    cf->playerX = FindPlayerCoors_560ce0(&t, -1)->x;
-    cf->playerY = FindPlayerCoors_560ce0(&t, -1)->y;
-    cf->playerZ = FindPlayerCoors_560ce0(&t, -1)->z;
+    cf->playerX = FindPlayerCoors(&t, -1)->x;
+    cf->playerY = FindPlayerCoors(&t, -1)->y;
+    cf->playerZ = FindPlayerCoors(&t, -1)->z;
     cf->underwaterness = gUnderWaterness;
     cf->remoteVehicle = gPlayerInfos[gPlayerIndex].m_pRemoteVehicle != 0;
     gReplayRecordOffset += 0x5c;
@@ -1904,7 +1904,7 @@ void FinishReplayPlayback() {
         InitReplay();
         ClearReplayRecordedFlags();
     }
-    gCamera.RestoreWithJumpCut(0, 0, 0);
+    gCamera.SetFadeColour(0, 0, 0);
     gCamera.Fade(0.0f, 0);
     gCamera.ProcessFade();
     gCamera.Fade(1.0f, 1);
@@ -2359,9 +2359,9 @@ void Func_464970(int a, float b, float c, float d, int e) {
     InitFxRecords_769590();
     Func_734ac0();
     gFireManager.DestroyAllFxSystems();
-    gCamera.Func_5180a0();
+    gCamera.Restore();
     SetFOV(70.0f);
-    gCamera.RestoreWithJumpCut(0, 0, 0);
+    gCamera.SetFadeColour(0, 0, 0);
     gCamera.Fade(0.0f, 0);
     gCamera.ProcessFade();
     gCamera.Fade(1.5f, 1);

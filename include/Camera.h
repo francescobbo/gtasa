@@ -17,24 +17,23 @@ struct CCamPathSplines {
     float* m_pArrPathData;
 };
 // 0x10-byte element of the camera's array at +0xcf4 (defaults from its ctor 0x51adf0). Name and members from
-// gta-reversed (CamTweak, CCamera::m_aCamTweak[5]; the flag after the array is its
-// m_bCameraVehicleTweaksInitialized, filled per model by 0x516990).
-struct CamTweak {
-    CamTweak() { // 0x51adf0
-        ModelID = -1;
-        Dist = 1.0f;
-        Alt = 1.0f;
-        Angle = 0.0f;
+// Android Core/Camera.h (nested there in CCamera). Filled per model by 0x516990.
+struct CVehicleCamTweak {
+    CVehicleCamTweak() { // 0x51adf0
+        m_ModelId = -1;
+        m_LenMod = 1.0f;
+        m_TargetZMod = 1.0f;
+        m_PitchMod = 0.0f;
     }
-    ~CamTweak(); // 0x515d60
-    int ModelID;
-    float Dist, Alt, Angle;
+    ~CVehicleCamTweak(); // 0x515d60
+    int m_ModelId;
+    float m_LenMod, m_TargetZMod, m_PitchMod;
 };
 // 0xbfc448, the camera object. Methods by address; most camera functions still use local
 // placeholder structs with raw offsets (B/W/D/F in Camera.cpp).
 // Names from gta-reversed (CCamera): its bool/uint field order agrees with ours up to m_aCams (+0x174: the
 // 0x59 active-cam byte and the 0x78/0x7c transition times match), so the fields up to there carry its names;
-// the methods renamed from Func_<addr> have the same arguments and behaviour as theirs.
+// for the Android correspondence see docs/camera-names.md.
 class CPed;
 // A camera mode with its duration and zoom limits (0xc bytes). Name and members: Android Core/Camera.h.
 struct CQueuedMode {
@@ -49,10 +48,10 @@ class CCamera : public CPlaceable {
 public:
     __declspec(noinline) int GetFadingDirection();                                                         // 0x517500
     bool GetLookingLRBFirstPerson();                                                                             // 0x517580 the active sub-camera is in mode 16 (gta-reversed, by behaviour)
-    void Func_518450(CVector* p0);                                                                  // 0x518450
+    void SetCamCutSceneOffSet(CVector* p0);                                                                  // 0x518450
     __declspec(noinline) void SetPercentAlongCutScene(float pct);                                               // 0x5187e0
-    void Func_519530(CEntity* ped);                                                                    // 0x519530
-    void Func_5195a0(CPed* p0);                                                                     // 0x5195a0
+    void CameraGenericModeSpecialCases(CEntity* ped);                                                                    // 0x519530
+    void CameraPedAimModeSpecialCases(CPed* p0);                                                                     // 0x5195a0
     void ProcessScriptedCommands();                                                                             // 0x5239e0 (gta-reversed, by behaviour)
     bool ConeCastCollisionResolve(CVector* a, CVector* b, CVector* out, float r, float p, float* frac);          // 0x527c60 (gta-reversed, by behaviour)
     void TakeControlAttachToEntity(CEntity* a, CEntity* veh, float* off, float* look, float f, unsigned short s, int mode); // 0x5190d0
@@ -61,22 +60,22 @@ public:
     void SetCameraDirectlyInFrontForFollowPed_CamOnAString();                                                                             // 0x5184c0 (gta-reversed, by behaviour)
     void AddShake(float duration, int unused0, int unused1, int unused2, int unused3); // 0x523380 starts the blend 0x519a60 runs (ca0 = 1, c90 = 1.0, c94 = now, c98 = now + duration) (gta-reversed, by behaviour)
     void LerpFOV(float a, float b, float c, unsigned char d);                                  // 0x519ab0
-    void Func_518500(CEntity* entity);                                                                 // 0x518500 gta-reversed SetCameraDirectlyBehindForFollowPed_ForAPed_CamOnAString; 0x5185a0 is its ...InFront_... twin
+    void SetCameraDirectlyBehindForFollowPed_ForAPed_CamOnAString(CEntity* entity);                                                                 // 0x518500 gta-reversed SetCameraDirectlyBehindForFollowPed_ForAPed_CamOnAString; 0x5185a0 is its ...InFront_... twin
     void SetCameraDirectlyInFrontForFollowPed_ForAPed_CamOnAString(CPed* ped);                                                                  // 0x5185a0 (gta-reversed, by behaviour)
-    float GetSourceHeightAboveGround_523a00();                                                      // 0x523a00
+    float GetRoughDistanceToGround();                                                      // 0x523a00
     CCamera();                                                                                      // 0x527ae0
     void CamShake(float strength, float x, float y, float z);                                       // 0x517080 gta-reversed name
     ~CCamera();                                                                                     // 0x516f00
     void InitialiseScriptableComponents();
     void SetRwCamera(RwCamera* rwCamera);
-    void HandleCameraMotionForDucking(CPed* ped, CVector* source, CVector* target, char flag); // 0x5198a0 raises both z by the ducking offset it eases towards (name from gta-reversed: same behaviour)
-    void Func_518960(unsigned int mode);                                     // 0x518960 gta-reversed SetZoomValueCamStringScript (the camera's first sub-camera target)
+    void HandleCameraMotionForDuckingDuringAim(CPed* ped, CVector* source, CVector* target, char flag); // 0x5198a0 raises both z by the ducking offset it eases towards (Android Core/Camera.cpp)
+    void SetZoomValueCamStringScript(unsigned int mode);                                     // 0x518960 gta-reversed SetZoomValueCamStringScript (the camera's first sub-camera target)
     void Fade(float time, short dir);                                         // 0x5172f0: start a screen fade (dir 1 = to clear)
-    void GetScreenRect_517220(struct CRect* r);                               // 0x517220 the picture area (without the widescreen borders)
+    void GetScreenRect(struct CRect* r);                               // 0x517220 the picture area (without the widescreen borders)
     void DrawBorders();                                                // 0x521770 the black widescreen borders
     void ProcessFade();                                                       // 0x517d00: fade step
     void ProcessMusicFade();                                                       // 0x517e30: sound fade step
-    __declspec(noinline) void RestoreWithJumpCut(char a, char b, char c);     // 0x518690  (from GangWars.cpp)
+    __declspec(noinline) void SetFadeColour(char a, char b, char c);     // 0x518690  (from GangWars.cpp)
     double Find3rdPersonQuickAimPitch();                                                     // 0x517410 (gta-reversed, by behaviour)
     bool IsItTimeForNewcam(int a, int b);                           // 0x52adc0
     void AvoidTheGeometry(float* a, float* b, float* c, float d);                  // 0x520e50
@@ -88,46 +87,46 @@ public:
     void ProcessVectorMoveLinear(float t);                                                // 0x519c90
     void ProcessFOVLerp(float t);                                                // 0x519da0
     void ResetDuckingSystem(CEntity* ped);                                              // 0x519710 (gta-reversed, by behaviour)
-    void Func_5197b0(CEntity* ped, CVector* a, CVector* b, bool noBlend);        // 0x5197b0
-    void Func_523520(float t);                                                // 0x523520
+    void HandleCameraMotionForDucking(CEntity* ped, CVector* a, CVector* b, bool noBlend);        // 0x5197b0
+    void ProcessShakeAtTime(float t);                                                // 0x523520
     void CopyCameraMatrixToRWCam(bool a0);                                                // 0x5176c0  (from Camera.cpp) (gta-reversed, by behaviour)
     void ProcessWideScreenOn();                                                       // 0x518000  (from Camera.cpp) (gta-reversed, by behaviour)
-    void Func_518a40(CVector* pos, CVector* target, CVector* up, float* fov); // 0x518a40  (from Camera.cpp)
+    void StoreValuesDuringInterPol(CVector* pos, CVector* target, CVector* up, float* fov); // 0x518a40  (from Camera.cpp)
     void UpdateTargetEntity();                                                       // 0x518b30  (from Camera.cpp) (gta-reversed, by behaviour)
     void CalculateDerivedValues(bool a0, bool a1);                                        // 0x521f00  (from Camera.cpp)
     void CameraPedModeSpecialCases();                                                       // 0x522b30  (from Camera.cpp) (gta-reversed, by behaviour)
     void CalculateFrustumPlanes(bool second);                                            // 0x521d00 the frustum planes
     void ImproveNearClip(CEntity* veh, CEntity* ped, CVector* a, CVector* b);           // 0x523a30 near clip plane for the frame
-    bool Func_52d7c0(CVector* a, CVector* b);                                 // 0x52d7c0 pulls a towards b when a swept sphere hits
-    void Func_5233d0();                                                       // 0x5233d0  (from Camera.cpp)
-    void Func_523440();                                                       // 0x523440  (from Camera.cpp)
-    void Func_5234b0();                                                       // 0x5234b0  (from Camera.cpp)
-    void Func_527d90();                                                       // 0x527d90  (from Camera.cpp)
+    bool CameraColDetAndReact(CVector* a, CVector* b);                                 // 0x52d7c0 pulls a towards b when a swept sphere hits
+    void ProcessVectorTrackLinearScript();                                                       // 0x5233d0  (from Camera.cpp)
+    void ProcessVectorMoveLinearScript();                                                       // 0x523440  (from Camera.cpp)
+    void ProcessFOVLerpScript();                                                       // 0x5234b0  (from Camera.cpp)
+    void ProcessShake();                                                       // 0x527d90  (from Camera.cpp)
     void CamControl();                                                        // 0x536010 per-frame mode selection (gta-reversed CCamera::CamControl)
     // callees of CamControl, declared by address (defined in Camera.cpp under other placeholder classes)
     __declspec(noinline) void StartTransition(int mode);                           // 0x522050
     bool GetArrPosForVehicleType(int type, int* idx);                                      // 0x517620 (gta-reversed, by behaviour)
-    void Func_534b20();                                                        // 0x534b20
-    void Func_534990();                                                        // 0x534990
-    void Func_534cb0();                                                        // 0x534cb0
-    void Func_534810();                                                        // 0x534810
-    void Func_534690();                                                        // 0x534690
+    void ProcessObbeCinemaCameraPlane();                                                        // 0x534b20
+    void ProcessObbeCinemaCameraHeli();                                                        // 0x534990
+    void ProcessObbeCinemaCameraBoat();                                                        // 0x534cb0
+    void ProcessObbeCinemaCameraTrain();                                                        // 0x534810
+    void ProcessObbeCinemaCameraCar();                                                        // 0x534690
     void Process();                                                        // 0x5397c0  (from Camera.cpp)
     unsigned GetCutSceneFinishTime();                                                    // 0x5174a0  (from Cutscene.cpp) (gta-reversed, by behaviour)
     int GetScreenFadeStatus();                                                         // 0x517530  (from Cutscene.cpp) (gta-reversed, by behaviour)
-    void Func_518230();                                                        // 0x518230  (from Cutscene.cpp)
-    void Func_5188d0();                                                        // 0x5188d0  (from Cutscene.cpp)
+    void RestoreWithJumpCut();                                                        // 0x518230  (from Cutscene.cpp)
+    void SetWideScreenOff();                                                        // 0x5188d0  (from Cutscene.cpp)
     __declspec(noinline) void DeleteCutSceneCamDataMemory();                                   // 0x5ca000  (from Cutscene.cpp)
     __declspec(noinline) void LoadCutsceneSplines(FILE* f);                            // 0x5ca030 reads the cutscene camera splines into m_arrPathArray
     __declspec(noinline) void ClearPlayerWeaponMode();                                   // 0x5171e0  (from Entity/Ped/PlayerPedControl.cpp)
     bool Using1stPersonWeaponMode();                                                        // 0x518770  (from Entity/Ped/PlayerPedControl.cpp) (gta-reversed, by behaviour)
     short SetNewPlayerWeaponMode(short a0, short a1, short a2);                           // 0x518740 camera mode  (from TaskSimplePlayerOnFoot.cpp) (gta-reversed, by behaviour)
-    void Func_5192b0(CVector* v);                                              // 0x5192b0 aim target  (from TaskSimplePlayerOnFoot.cpp)
+    void UpdateAimingCoors(CVector* v);                                              // 0x5192b0 aim target  (from TaskSimplePlayerOnFoot.cpp)
     char IsExtraEntityToIgnore(CEntity* e);                                              // 0x519690  (from Collision/CollisionTests.cpp) (gta-reversed, by behaviour)
     bool IsSphereVisibleM(CVector* c, float r, void* m);                       // 0x421df0 (own name: overloads with two addresses resolve to neither)  (from CarCtrl.cpp)
     bool IsSphereVisible(CVector* c, float r);                                 // 0x421f00  (from CarCtrl.cpp)
     bool Func_74d2b0(CVector* c, float r);                                     // 0x74d2b0 0x421df0 with the matrix at +0xa4c
-    int Func_5175b0();                                                         // 0x5175b0  (from CarCtrl.cpp)
+    int GetLookDirection();                                                         // 0x5175b0  (from CarCtrl.cpp)
     __declspec(noinline) void SetMotionBlur(int a, int b, int c, int d, int e);  // 0x5186d0  (from GangWars.cpp)
     void SetCameraDirectlyBehindForFollowPed();                                // 0x518480  (from TheScripts.cpp)
     __declspec(noinline) void SetCamPositionForFixedMode(void* pos, void* zero);              // 0x518640  (from Fx/CFx.cpp)
@@ -144,18 +143,18 @@ public:
     __declspec(noinline) float GetPositionAlongSpline();                                  // 0x5176a0
     __declspec(noinline) void SetZoomValueFollowPedScript(short a0);                           // 0x518900
     __declspec(noinline) void StartCooperativeCamMode();                                   // 0x518a10
-    __declspec(noinline) char Func_518a30(char a0);                            // 0x518a30
+    __declspec(noinline) char AllowShootingWith2PlayersInCar(char a0);                            // 0x518a30
     __declspec(noinline) void RandomizeCamSettings();                                   // 0x51a9c0 scales the five settings at +0x18..+0x28 by random factors (the receiver is the 0x9c-byte settings record at 0xbfd238 that 0x51aaf0 fills)
     __declspec(noinline) void SetDefaultCamSettings();                                // 0x51aaf0 the defaults of the camera settings
     void StartTransitionWhenNotFinishedInter(int a0);                             // 0x522b20
     __declspec(noinline) void SetNearClipScript(float a0);                           // 0x518720  (from Cutscene.cpp)
     __declspec(noinline) void FinishCutscene();                                   // 0x521860  (from Cutscene.cpp)
-    CVector* Func_517570();                                                    // 0x517570 (camera position)  (from CopPed.cpp)
+    CVector* GetGameCamPosition();                                                    // 0x517570 (camera position)  (from CopPed.cpp)
     bool GetLookingForwardFirstPerson();                                                        // 0x5175f0  (from Automobile.cpp) (gta-reversed, by behaviour)
     void AddShakeSimple(float dur, int a, float target);                          // 0x519a60  (from TheScripts.cpp)
     void DealWithMirrorBeforeConstructRenderList(bool on, float x, float y, float z, float w, CMatrix* m); // 0x517c50  (from MirrorZone.cpp) (gta-reversed, by behaviour)
     void SetParametersForScriptInterpolation(float a, float b, int c);                                 // 0x5187b0  (from TheScripts.cpp) (gta-reversed, by behaviour)
-    void Func_5180a0();                                                        // 0x5180a0  (from TheScripts.cpp)
+    void Restore();                                                        // 0x5180a0  (from TheScripts.cpp)
     void SetWideScreenOn();                                                        // 0x5188c0  (from TheScripts.cpp) (gta-reversed, by behaviour)
     void TakeControlNoEntity(CVector* v, short a, int mode);                           // 0x519060  (from TheScripts.cpp) (gta-reversed, by behaviour)
     int VectorTrackRunning(); // 0x47a110 the time is not past field_c60 (gta-reversed, by behaviour)
@@ -165,7 +164,7 @@ public:
     void Func_479df0(char a0); // 0x479df0 field_cef = a0
     void Func_479e00(char a0); // 0x479e00 field_cee = a0
     void Func_479e10(char a0); // 0x479e10 field_ced = a0
-    bool Func_521880(float range, CVector at, float* start, float* end);         // 0x521880 (ecx = 0xbfc448 at every caller; the aim line)
+    bool Find3rdPersonCamTargetVector(float range, CVector at, float* start, float* end);         // 0x521880 (ecx = 0xbfc448 at every caller; the aim line)
     bool TryToStartNewCamMode(unsigned int action);                                                                 // 0x52bac0 (ecx = the camera at 0x53474b..; reads +0x958 and the player ped)
     unsigned char m_bAboveGroundTrainNodesLoaded; // +0x18 (CCamera::Init clears from here on: memset(+0x18, 0, 0xd60)); name: Android CCamera::m_bAboveGroundTrainNodesLoaded
     unsigned char m_bBelowGroundTrainNodesLoaded; // +0x19; name: Android CCamera::m_bBelowGroundTrainNodesLoaded
@@ -174,8 +173,8 @@ public:
     unsigned char m_bCameraJustRestored; // +0x1c; name: Android CCamera::m_bCameraJustRestored
     unsigned char m_bCutsceneFinished; // +0x1d
     unsigned char m_bCullZoneChecksOn; // +0x1e; name: Android CCamera::m_bCullZoneChecksOn
-    unsigned char field_1f; // +0x1f (a 16-bit store at +0x1f also writes +0x20, Camera.cpp CamControl); PC only (Android has no byte here): set when the ped idles 2850 ms after m_uiFirstPersonCamLastInputTime, forces mode 0x10; not named
-    unsigned char field_20; // +0x20 PC only (cleared by CamControl); not named
+    unsigned char m_bFirstPersonOnFoot; // +0x1f (a 16-bit store at +0x1f also writes +0x20, Camera.cpp CamControl); PC only, forces mode 0x10 until input or the 2850 ms timeout
+    unsigned char m_bFirstPersonExitedForTargeting; // +0x20 PC only, set by GetEnterTargeting in CamControl
     unsigned char m_bIdleOn; // +0x21; name: Android CCamera::m_bIdleOn
     unsigned char m_bInATunnelAndABigVehicle; // +0x22; name: Android CCamera::m_bInATunnelAndABigVehicle
     unsigned char m_bInitialNodeFound; // +0x23; name: Android CCamera::m_bInitialNodeFound
@@ -223,7 +222,7 @@ public:
     unsigned char m_bFading; // +0x51
     unsigned char m_bMusicFading; // +0x52 (gta-reversed, by use)
     unsigned char m_bMusicFadedOut; // +0x53
-    unsigned char m_bFailedCullZoneTestPreviously; // +0x54 flag (set from Func_760840() when m_bCullZoneChecksOn == 1, read by the zoom code in 0x536010; Android: the CCullZones::CamCloseInForPlayer result); name: Android CCamera::m_bFailedCullZoneTestPreviously
+    unsigned char m_bFailedCullZoneTestPreviously; // +0x54 flag (set from CamCloseInForPlayer() when m_bCullZoneChecksOn == 1, read by the zoom code in 0x536010; Android: the CCullZones::CamCloseInForPlayer result); name: Android CCamera::m_bFailedCullZoneTestPreviously
     unsigned char m_bFadeTargetIsSplashScreen; // +0x55
     unsigned char WorldViewerBeingUsed; // +0x56 (the reset at 0x5d99d0 clears it); name: Android CCamera::WorldViewerBeingUsed
     unsigned char m_uiTransitionJUSTStarted; // +0x57 (set to 1 by 0x522050); name: Android CCamera::m_uiTransitionJUSTStarted
@@ -291,7 +290,7 @@ public:
     float m_fScreenReductionPercentage; // +0x144 (gta-reversed name; 30 while widescreen, 0x5397c0)
     float m_ScreenReductionSpeed; // +0x148 (the reset 0x5d99d0 sets 0); name: Android CCamera::m_ScreenReductionSpeed
     float m_fCamVerticalAngle; // +0x14c a sub-camera's vertical angle, stored by its process code in Camera.cpp (name by behaviour)
-    float Orientation; // +0x150 (0x5397c0 keeps it plus pi as a heading; not named); name: Android CCamera::Orientation
+    float Orientation; // +0x150 (0x5397c0 keeps it plus pi as a heading; name inferred); name: Android CCamera::Orientation
     float PlayerExhaustion; // +0x154 (the reset 0x5d99d0 sets 1.0); name: Android CCamera::PlayerExhaustion
     float SoundDistUp; // +0x158 (CameraPedModeSpecialCases 0x522b30: the blend of SoundDistUpAsReadOld and SoundDistUpAsRead); name: Android CCamera::SoundDistUp
     float SoundDistUpAsRead; // +0x15c (the ground height above the ped, set by 0x522b30 every 12th frame); name: Android CCamera::SoundDistUpAsRead
@@ -301,7 +300,7 @@ public:
     char pad_16a[2];                             // +0x16a
     float m_fWideScreenReductionAmount; // +0x16c (gta-reversed name; 1.0 while widescreen)
     float m_fStartingFOVForInterPol; // +0x170 (gta-reversed name)
-    CCam m_cams[3]; // +0x174 (0x238 bytes each)
+    CCam m_cams[3]; // +0x174 (0x238 bytes each), Android CCamera::Cams[3]
     CGarage* m_pToGarageWeAreIn; // +0x81c a garage the camera is in (cast to the garage record, 0x536..); zeroed by 0x5d99d0
     CGarage* m_pToGarageWeAreInForHackAvoidFirstPerson; // +0x820 (zeroed by 0x5d99d0)
     CQueuedMode m_PlayerMode;           // +0x824 name: Android CCamera::m_PlayerMode (0x536010 uses Mode when non-zero)
@@ -410,13 +409,15 @@ public:
     unsigned char m_bCameraPersistTrack; // +0xcef
     unsigned char m_bCinemaCamera; // +0xcf0
     char pad_cf1[3];
-    CamTweak field_cf4[5]; // +0xcf4 (gta-reversed m_aCamTweak)
+    CVehicleCamTweak m_VehicleTweaks[5]; // +0xcf4 (gta-reversed m_aCamTweak)
     unsigned char m_bCameraVehicleTweaksInitialized;     // +0xd44 per-model vehicle settings filled (0x516990)
-    float field_d48;             // +0xd48 current entry (0x516a80)
-    float field_d4c;             // +0xd4c
-    float field_d50;             // +0xd50
-    int field_d54;               // +0xd54 model of the current entry
-    int field_d58;               // +0xd58 unused (gta-reversed: field_D58..field_D74); the object is 0xd78 bytes: 0x463a40 allocates 0xd78
+    float m_VehicleTweakLenMod;             // +0xd48 current entry (0x516a80)
+    float m_VehicleTweakTargetZMod;             // +0xd4c
+    float m_VehicleTweakPitchMod;             // +0xd50
+    int m_VehicleTweakLastModelId;               // +0xd54 model of the current entry
+    // Android Core/Camera.h ends with 0x20 bytes of FOV lock-on state after m_VehicleTweakLastModelId.
+    // Steam copies the whole tail but has no known individual accesses. Keep the opaque words.
+    int field_d58;               // +0xd58 0x463a40 allocates 0xd78 bytes
     int field_d5c;               // +0xd5c and copies exactly 0x35e dwords from gCamera (0xbfc448), the next global (gSavedCameraMatrix) starts at 0xbfd1c0
     int field_d60;               // +0xd60
     int field_d64;               // +0xd64
@@ -428,40 +429,40 @@ public:
 typedef char CCamera_size_check[sizeof(CCamera) == 0xd78 || sizeof(void*) != 4 ? 1 : -1];
 
 // A 0x94-byte entry of the camera shake table at 0xbfc0c0 (6 entries by its static initializer, indexed by CCamera +0xca0).
-// Name from behaviour (no RTTI/string): 0x51a240 integrates three angles with random pushes towards 0
+// Name and fields from Android Core/Camera.h (ang and vel split into components). 0x51a240 integrates three angles with random pushes towards 0
 // and builds a rotation matrix from them; 0x523520 turns the active camera's front/up by it.
 // Layout from 0x51a180, 0x51a240, 0x524370, 0x523520 (SetEntry): +0 angles, +0xc their limits, +0x18 random
 // push range, +0x24 angular speed, +0x30 damping, +0x3c a CMatrix (0x5247a0 clears its +0x40/+0x44),
 // +0x84/+0x88 push scale range, +0x8c kick period, +0x90 kick size.
-struct CCamShakeEntry_94 {
-    float field_0, field_4, field_8;         // +0x0 angles
-    CVector field_c;                         // +0xc limits (x, y, z: +0xc, +0x10, +0x14)
-    CVector field_18;                        // +0x18 random push range (x, y, z: +0x18, +0x1c, +0x20)
-    float field_24, field_28, field_2c;      // +0x24 angular speed
-    CVector field_30;                        // +0x30 damping (x, y, z: +0x30, +0x34, +0x38)
-    CMatrix field_3c;                     // +0x3c the shake rotation (0x51a240); the first entry's is 0xbfc0fc
-    float field_84;                          // +0x84
-    float field_88;                          // +0x88
-    int field_8c;                            // +0x8c
-    float field_90;                          // +0x90
-    CCamShakeEntry_94();                     // 0x5247a0
-    ~CCamShakeEntry_94();                    // 0x515d70 (only the matrix at +0x3c is destroyed)
-    void Func_524370();                      // 0x524370 sets the defaults
-    __declspec(noinline) void Func_51a180(); // 0x51a180 clears the angles, picks the speed at random
-    void Func_51a240(float t);               // 0x51a240
+struct CHandShaker {
+    float angX, angY, angZ;         // +0x0 angles
+    CVector lim;                         // +0xc limits (x, y, z: +0xc, +0x10, +0x14)
+    CVector motion;                        // +0x18 random push range (x, y, z: +0x18, +0x1c, +0x20)
+    float velX, velY, velZ;      // +0x24 angular speed
+    CVector slow;                        // +0x30 damping (x, y, z: +0x30, +0x34, +0x38)
+    CMatrix resultMat;                     // +0x3c the shake rotation (0x51a240); the first entry's is 0xbfc0fc
+    float scaleReactionMin;                          // +0x84
+    float scaleReactionMax;                          // +0x88
+    int twitchFreq;                            // +0x8c
+    float twitchVel;                          // +0x90
+    CHandShaker();                     // 0x5247a0
+    ~CHandShaker();                    // 0x515d70 (only the matrix at +0x3c is destroyed)
+    void SetDefaults();                      // 0x524370 sets the defaults
+    __declspec(noinline) void Reset(); // 0x51a180 clears the angles, picks the speed at random
+    void Process(float t);               // 0x51a240
 };
-typedef char CCamShakeEntry_94_size_check[sizeof(CCamShakeEntry_94) == 0x94 || sizeof(void*) != 4 ? 1 : -1];
+typedef char CHandShaker_size_check[sizeof(CHandShaker) == 0x94 || sizeof(void*) != 4 ? 1 : -1];
 // One 0x18-byte record of the camera zoom table at 0x93ef60 (selected by 0x519310 / 0x519420 / 0x519470;
-// used by the camera's sphere sweep 0x52d7c0 and near clip 0x519340). Name inferred from that behaviour.
-struct CCamZoomRecord {
-    float field_0;  // +0x0 scales the swept sphere's radius
-    float field_4;  // +0x4 upper limit of that radius
-    float field_8;  // +0x8
-    float field_c;  // +0xc compared with the kept fraction
-    float field_10; // +0x10 near clip distance
-    float field_14; // +0x14 times the time step
+// used by the camera's sphere sweep 0x52d7c0 and near clip 0x519340). Name and fields from Android Core/Camera.h.
+struct SCamColVars {
+    float camRad;  // +0x0 scales the swept sphere's radius
+    float maxCamRad;  // +0x4 upper limit of that radius
+    float camMinDist;  // +0x8
+    float distToModClipping;  // +0xc compared with the kept fraction
+    float clippingDistance; // +0x10 near clip distance
+    float speedZoomOut; // +0x14 times the time step
 };
-typedef char CCamZoomRecord_size_check[sizeof(CCamZoomRecord) == 0x18 || sizeof(void*) != 4 ? 1 : -1];
-extern CCamZoomRecord g_93ef60[28];  // 0x93ef60 28 entries: the next global of ours (0x93f200) starts after 0x2a0 bytes = 28 * 0x18
-extern CCamZoomRecord* g_bfc444;   // 0xbfc444 the current record of the table at 0x93ef60 (0x519420)
+typedef char SCamColVars_size_check[sizeof(SCamColVars) == 0x18 || sizeof(void*) != 4 ? 1 : -1];
+extern SCamColVars gCamColVars[28];  // 0x93ef60 28 entries: the next global of ours (0x93f200) starts after 0x2a0 bytes = 28 * 0x18
+extern SCamColVars* gpCamColVars;   // 0xbfc444 the current record of the table at 0x93ef60 (0x519420)
 extern CCamera gCamera; // 0xbfc448

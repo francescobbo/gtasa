@@ -32,7 +32,7 @@ char g_94b4a8 = 1; // 0x94b4a8
 float g_94b4c4 = 0.995f; // 0x94b4c4
 float g_94b4c8 = 0.995f; // 0x94b4c8
 float g_94b4cc = 1.0f; // 0x94b4cc
-extern char g_cb92d2;   // 0xcb92d2
+extern char gEnableMouseSteering;   // 0xcb92d2
 extern float gTimeStep;  // 0xc0fd50
 extern char gUseCarAI[16]; // 0x9f50c0
 
@@ -156,7 +156,7 @@ void CQuadBike::ProcessControlInputs(int param_2) {
     float local_8;
 
     CAutomobile::ProcessControlInputs(param_2); // 0x6dbd20, a direct call
-    if (g_bfc063 == 0 || g_cb92d2 == 0) {
+    if (gUseMouse3rdPerson == 0 || gEnableMouseSteering == 0) {
         local_8 = gTimeStep;
         sVar2 = CPad::GetPad(param_2 & 0xff)->GetSteeringUpDown();
     LAB_00703129:
@@ -333,7 +333,7 @@ bool CQuadBike::ProcessAI(int* flags) {
                 if (this->m_fWheelsSuspensionCompression[0] == 1.0f && this->m_fWheelsSuspensionCompression[1] == 1.0f &&
                     this->m_fWheelsSuspensionCompression[2] == 1.0f && this->m_fWheelsSuspensionCompression[3] == 1.0f && local != 0) {
                     param_2 = (float)local->GetSteeringLeftRight() * 0.0078125;
-                    if (g_bfc063 != 0 && AbsF(param_2) < 0.05000000074505806) {
+                    if (gUseMouse3rdPerson != 0 && AbsF(param_2) < 0.05000000074505806) {
                         param_2 = gMouseCur.x * 0.009999999776482582;
                         if (param_2 < -1.5)
                             param_2 = -1.5f;

@@ -628,7 +628,7 @@ int gSavedWeaponTypes_c4eda4[13]; // 0xc4eda4
 int gSavedWeaponAmmo_c4ed70[13]; // 0xc4ed70
 void SetModelIsDeletable(int id);       // 0x40a060
 void ClearModelFlag4(int id);                          // 0x40a130
-CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
+CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 void StreamZonePeds(CVector* pos);                     // 0x40b0e0
 void SetLoadSceneArg(int a);                           // 0x407cb0
 // ends the cutscene: time cycle back, hidden entities back, effects and objects gone, animations
@@ -676,8 +676,8 @@ void Func_5cac20() {
     g_c4fd30[0][0] = 0;
     gNumUncompressedAnims = 0;
     if (gCutCamLoaded) {
-        gCamera.Func_518230();
-        gCamera.Func_5188d0();
+        gCamera.RestoreWithJumpCut();
+        gCamera.SetWideScreenOff();
         gCamera.DeleteCutSceneCamDataMemory();
     }
     ClearIplExtraPos();
@@ -703,12 +703,12 @@ void Func_5cac20() {
         gCutsceneLoaded = 0;
         CPlayerPed* ped = FindPlayerPed(-1);
         for (int i = 0; i < gNumSavedWeapons_c4ed6c; i++) {
-            int model = GetWeaponInfo_7771e0(gSavedWeaponTypes_c4eda4[i], 1)->model;
+            int model = GetWeaponInfo(gSavedWeaponTypes_c4eda4[i], 1)->model;
             unsigned char flags = gStreamingInfo[model].flags;
             RequestModel_408b00(model, 2);
             LoadAllRequestedModels(false);
-            if (GetWeaponInfo_7771e0(gSavedWeaponTypes_c4eda4[i], 1)->model2 != -1) {
-                RequestModel_408b00(GetWeaponInfo_7771e0(gSavedWeaponTypes_c4eda4[i], 1)->model2, 0);
+            if (GetWeaponInfo(gSavedWeaponTypes_c4eda4[i], 1)->model2 != -1) {
+                RequestModel_408b00(GetWeaponInfo(gSavedWeaponTypes_c4eda4[i], 1)->model2, 0);
                 LoadAllRequestedModels(false);
             }
             if (!(flags & 2))
@@ -722,7 +722,7 @@ void Func_5cac20() {
             ClearModelFlag4(gCutModelIds_c50230[i]);
     ClearModelFlag4(1);
     CVector p;
-    StreamZonePeds(FindPlayerCoors_560ce0(&p, -1));
+    StreamZonePeds(FindPlayerCoors(&p, -1));
     ResumeCounter();
     SetLoadSceneArg(1);
     CPad::GetPad(0)->JustOutOfFrontEnd = 1;
@@ -1184,7 +1184,7 @@ void Func_5cc460() {
     g_c51050 = 1;
     if (!gCutCamLoaded)
         return;
-    gCamera.Func_518450(&g_c51090_la);
+    gCamera.SetCamCutSceneOffSet(&g_c51090_la);
     gCamera.TakeControlWithSpline(2);
     gCamera.SetWideScreenOn();
     SetHelpMessage(0, 1, 0, 0);

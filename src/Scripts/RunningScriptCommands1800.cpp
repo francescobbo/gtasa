@@ -722,7 +722,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
                 CVehicle* v = (CVehicle*)pool->GetAt(i);
                 if (!v)
                     continue;
-                int k = v->Func_70b040();
+                int k = v->GetVehicleAppearance();
                 if (k != 1 && k != 2)
                     continue;
                 if (v->m_vehicleFlagBytes[0] & 1)

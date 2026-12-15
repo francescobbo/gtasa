@@ -498,7 +498,7 @@ void CBike::SetupSuspensionLines() {
 }
 
 float Func_56f8c0();                                         // 0x56f8c0
-bool Func_760850();                          // 0x760850
+bool CamStairsForPlayer();                          // 0x760850
 
 // a collision's impulse (by its direction against the bike's axes) knocks the rider (and passenger) off:
 // CEventKnockOffBike (weapon 0x31) to each; false when nobody fell
@@ -519,7 +519,7 @@ bool ApplyBikeImpact(CVehicle* bike, float impulse, unsigned short piece, CEntit
     if (!(1e+01f < damage))
         return false;
     CTaskManager* tasks = driver->m_intelligence->GetTaskManager();
-    if (tasks->Func_6ad8d0() && tasks->Func_6ad8d0()->GetTaskType() == 0x3fe &&
+    if (tasks->GetActiveTask() && tasks->GetActiveTask()->GetTaskType() == 0x3fe &&
         driver->m_pedType != 6)
         return false;
 
@@ -565,7 +565,7 @@ bool ApplyBikeImpact(CVehicle* bike, float impulse, unsigned short piece, CEntit
     driver = bike->m_driver;
     damage = (float)((rightAbs * (double)0.45f + upAbs * k + ahead * front - behind * back) * damage);
     bool knocked;
-    if (driver->IsPlayer() && Func_760850() && Func_760500()) {
+    if (driver->IsPlayer() && CamStairsForPlayer() && FindZoneWithStairsAttributeForPlayer()) {
         damage = 0.0f;
         knocked = false;
     } else

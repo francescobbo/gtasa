@@ -157,7 +157,7 @@ void SetLightsFromTimeCycle(void*) { // the argument is not read (the caller pas
         RpLightSetColor(gAmbientLight, (const RwRGBAReal *)gAmbientCol);
     }
     if (gDirLight) {
-        float c = (float)(gCurColours_c0f6a0.m_fIllumination * 255.0 * 0.00390625);
+        float c = (float)(gCurColours.m_fIllumination * 255.0 * 0.00390625);
         c = c * gLightMult;
         gDirCol_d13c0c[0] = c;
         gDirCol_d13c0c[1] = c;

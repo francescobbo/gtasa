@@ -53,7 +53,7 @@ int FindAttachedEntitySide_67e(CPed* ped, CPhysical* entity); // 0x60fa40
 
 extern unsigned char gPlayerIndex;                // 0xc100bc: current player index
 void Func_6139a0();                                // 0x6139a0
-void IncrementStat_572cd0(unsigned short stat, float v);  // 0x572cd0
+void IncrementStat(unsigned short stat, float v);  // 0x572cd0
 extern float g_9484d4;           // 0x9484d4
 extern const int g_8ba7a4; // 0x8ba7a4 (1000000, .rdata int) defined in Tasks/TaskTypes/TaskComplexFlee.cpp (a definition here folds the constant into pushes at 0x4c2c10)
 

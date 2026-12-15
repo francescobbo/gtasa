@@ -1,0 +1,83 @@
+# Camera names in Steam and Android
+
+The reference is `../gtasa-android-matching` at `3522df15`. Paths below start at
+`src/Code`. Use the Android names to interpret the Steam code. Offsets and sizes
+below are from the Steam build.
+
+## Two levels of camera state
+
+`CCamera` derives from `CPlaceable`. The global `gCamera` at 0xbfc448 corresponds
+to Android's `TheCamera`. It owns three `CCam` objects at +0x174, each 0x238 bytes.
+Android declares `CCam Cams[3]` in `Core/Camera.h`. Steam's active index at
++0x59 selects a slot in `m_cams`. For example, the first source vector is at
+0xbfc448 + 0x174 + 0x19c = 0xbfc758.
+
+`CCamera::CamControl` (0x536010) selects the mode. `CCamera::Process` (0x5397c0)
+coordinates the frame and transitions. `CCam::Process` (0x534e40) dispatches
+the selected slot's mode and updates its vectors. Both classes have code in
+Camera.cpp. The file split alone doesn't establish ownership.
+
+## Records and spelling differences
+
+| Steam source | Android source | Evidence |
+| --- | --- | --- |
+| `CHandShaker` (formerly `CCamShakeEntry_94`) | `CHandShaker` | `Core/Camera.h` and the six `gHandShaker` entries. Reset, Process and SetDefaults agree at 0x51a180, 0x51a240 and 0x524370. Steam keeps ang and vel as separate floats per axis. |
+| `CHeliCamSettings` (formerly `CCamSettings`) | `CHeliCamSettings` | `Core/Camera.cpp` defines `gHCM[1]`. The defaults and random factors agree at 0x51aaf0 and 0x51a9c0. Steam still declares those functions on CCamera and casts the receiver. |
+| `SCamColVars` (formerly `CCamZoomRecord`) | `SCamColVars` | `Core/Camera.h` gives six floats per row. The 28 rows at 0x93ef60 control collision radius, clipping and zoom recovery. |
+| `CVehicleCamTweak` (formerly `CamTweak`) | `CCamera::CVehicleCamTweak` | Five records at +0xcf4. The model ID selects length, target height and pitch modifiers at 0x516a80. |
+| `CCamAimRecord` | Row of `AIMWEAPON_SETTINGS[4][7]` | `Core/Camera.cpp` uses AIMWEAPON_SETTING_* indices. Steam uses the same seven values at 0x93eb48, stride 0x1c. |
+| `CCullZone` | `CAttributeZone` | `Renderer/zonecull.h` returns this type from FindZoneWithStairsAttributeForPlayer. Steam flattens the embedded CZoneDef and flags. |
+| `CColData` | `CCollisionData` | `Collision/ColModel.h` declares CColModel::m_pColData. |
+| `CVehicleStructure` | `CVehicleModelInfo::CVehicleStructure` | Nested in Android's `ModelInfo/VehicleModelInfo.h`. |
+| `RwMatrix` | `RwMatrix` | Android's RenderWare SDK names the underlying struct RwMatrixTag. |
+
+The other explicit type names in Camera.cpp have the same spelling in Android.
+This checks names only, without assuming matching layouts or signatures.
+
+- Camera and events — CIdleCam, CCamPathSplines, CQueuedMode, TInterestingEvent.
+- World and actors — CEntity, CPhysical, CPlaceable, CObject, CGarage, CPed,
+  CPedIntelligence, CPedModelInfo, CPlayerPed, CPlayerPedData, CAutomobile,
+  CBike, CVehicle, CVehicleModelInfo, CWeaponInfo.
+- Tasks — CTask, CTaskManager, CTaskComplexEnterCar, CTaskComplexProstituteSolicit,
+  CTaskSimpleArrestPed, CTaskSimpleClimb, CTaskSimpleDuck, CTaskSimpleGangDriveBy,
+  CTaskSimpleHoldEntity, CTaskSimpleSwim, CTaskSimpleUseGun.
+- Maths, collision and rendering — CVector, CMatrix, CMatrixLink, CRect, CRGBA,
+  CColModel, CColPoint, CColSphere, RpHAnimHierarchy, RwCamera, RwFrame.
+- Other systems — CAudioEngine, CGameLogic, CPad, CText.
+
+## Limits of the names
+
+- Only Android source order after DoAverageOnVector distinguishes the two
+  return-true bodies at 0x51ad70 and 0x51ad80. Their names are tentative.
+- The six ResetOnlyFloat variables in the first-person, M16 and rocket modes
+  have observed zero stores. Their original purpose is unknown.
+- The Steam declarations of CAM_BUMPED_SWING_PERIOD and CAM_BUMPED_END_TIME
+  still use float. Android uses integers 800 and 600. Steam uses integer
+  division by memory (fidiv at 0x51d90f) and integer addition (0x51d9ad).
+  The rocket flag at 0xbfd378 has a byte store at 0x51e8ac. Correcting those
+  types would change compiled code and needs a separate matching pass.
+- Steam copies the 0x20 bytes at +0xd58 through +0xd77 as part of the full
+  object at 0x463a40. Android's corresponding tail after the vehicle tweaks
+  contains FOV lock-on state. No individual Steam accesses have established
+  those fields, so their offset names remain in Camera.h.
+- At 0x51ad90 the constant world-up vector agrees with Android
+  `CSimpleTransform::GetUp` in Placeable.h. The current Steam declaration on
+  CCam preserves the existing calling convention. The name describes the
+  operation, and the Steam owner remains uncertain.
+
+## Shared names and storage
+
+- `SetFadeColour` (0x518690) takes RGB and writes the fade components.
+  `RestoreWithJumpCut` (0x518230) selects switch type 2 and restores the
+  player target. `Restore` (0x5180a0) selects switch type 1.
+- `HandleCameraMotionForDucking` (0x5197b0) and
+  `HandleCameraMotionForDuckingDuringAim` (0x5198a0) follow the separate
+  offset calculations in Android. The four duck status bytes stay together
+  in Steam. Index 1 is the abort flag from Task/TaskSecondary.h.
+- The two idle-camera aliases at 0x93f2f8 and 0x93f364 are members at +0x28
+  and +0x94. The wheel getter reads gMouseCur.z and the three water getters
+  read gCurColours.m_fWater. These six accesses use the existing objects.
+- Android keeps gbExitCam as an array. Steam's reconstructed symbols still
+  identify the individual slots by index. The first five floats at 0x93ead4
+  match ZmThreeAlphaOffset. The next five floats in the same Steam declaration
+  correspond to Android's adjacent syphon tuning values.

@@ -2,18 +2,18 @@
 // Scalar globals of .data/.bss shared by several units: one type and one declaration per address.
 // Type = what the original does with it (movzx/movsx width, signedness of the compares), else the units' majority.
 extern int gMemoryAvailable; // 0x914074
-extern unsigned char g_914117; // 0x914117
-extern unsigned char g_91411c; // 0x91411c
-extern unsigned char g_91411e; // 0x91411e
-extern int g_9146a8; // 0x9146a8
+extern unsigned char gCamCollideWithVehicles; // 0x914117
+extern unsigned char gCamCollideWithObjects; // 0x91411c
+extern unsigned char gCamCollideWithPeds; // 0x91411e
+extern int g2PlayerPedInFocus; // 0x9146a8
 extern unsigned int gForbiddenNode; // 0x914840
 extern char g_916448; // 0x916448
 extern char g_916449; // 0x916449
 extern unsigned char gPlayerPedVisible; // 0x93ea10
 extern signed char gbCineyCamMessageDisplayed; // 0x93ea11 (a signed count: the camera's help message counter, compared with 0 as signed)
-extern int g_93ea14; // 0x93ea14
-extern unsigned int g_93eb14_534; // 0x93eb14
-extern unsigned int g_93ec84_52a; // 0x93ec84
+extern int DirectionIsLooking; // 0x93ea14
+extern unsigned int gDWLastModeForCineyCam; // 0x93eb14
+extern unsigned int BOAT_UNDERWATER_CAM_BLUR; // 0x93ec84
 extern unsigned short g_93fd7c; // 0x93fd7c
 extern unsigned short g_93fd80; // 0x93fd80
 extern unsigned short g_93fd84; // 0x93fd84
@@ -188,7 +188,7 @@ extern char gCanTriggerGangWarWhenOnAMission; // 0x9e2633
 extern int gGangWarsNumSpecificZones; // 0x9e2634
 extern int gGarageLastTimeHelpMessage; // 0x9e3a70
 extern unsigned int gNumGarages; // 0x9e3ab4
-extern char g_bfc063; // 0xbfc063
+extern char gUseMouse3rdPerson; // 0xbfc063
 extern char g_9ef5ed; // 0x9ef5ed
 extern class CPhoneBooth* g_9ef5f0; // 0x9ef5f0
 extern int g_9e6518; // 0x9e6518
@@ -215,7 +215,7 @@ extern int gStuntJumpTimer; // 0xb120c4
 extern int gStuntJumpState; // 0xb120c8
 extern int gUSJCount; // 0xb120cc
 extern unsigned int gNumStuntJumpsCompleted; // 0xb120d0
-extern int g_bfc07c; // 0xbfc07c
+extern int gbCineyCamProcessedOnFrame; // 0xbfc07c
 // .data / .bss of the vehicle code (Vehicle.cpp)
 extern unsigned short g_94a3f4; // 0x94a3f4
 extern short g_94b3f0; // 0x94b3f0

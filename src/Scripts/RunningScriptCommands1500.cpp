@@ -62,7 +62,7 @@ float Func_56f8c0();                                        // 0x56f8c0
 extern const int gStandStillTime;                    // 0x8b89c4
 void WorldRemove(class CEntity* e);                                  // 0x57c480
 void WorldAdd(class CEntity* e);                                     // 0x57c410
-void IncrementStat_572cd0(unsigned short stat, float v);    // 0x572cd0
+void IncrementStat(unsigned short stat, float v);    // 0x572cd0
 float Func_56f540(unsigned short a0);                       // 0x56f540
 void SetStatValue(unsigned short stat, float v);            // 0x570900
 // the original calls CTaskComplexGoToPointAndStandStillTimed's inline ctor out of line here (0x691db0):
@@ -685,7 +685,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
         }
         case 0x624: // increment int stat (stat, value) with the HUD message
             CollectParameters(2);
-            IncrementStat_572cd0((unsigned short)gScriptParams[0].iParam, gScriptParams[1].fParam);
+            IncrementStat((unsigned short)gScriptParams[0].iParam, gScriptParams[1].fParam);
             DisplayStatUpdate(1, gScriptParams[0].iParam, gScriptParams[1].fParam);
             return 0;
         case 0x626: // decrement stat (stat, value) with the HUD message
@@ -854,7 +854,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
         }
         case 0x623: // increment int stat
             CollectParameters(2);
-            IncrementStat_572cd0((unsigned short)gScriptParams[0].iParam, (float)gScriptParams[1].iParam);
+            IncrementStat((unsigned short)gScriptParams[0].iParam, (float)gScriptParams[1].iParam);
             DisplayStatUpdate(1, gScriptParams[0].iParam, (float)gScriptParams[1].iParam);
             return 0;
         case 0x625: // decrement int stat

@@ -70,7 +70,7 @@ CInterestingEvents::CInterestingEvents() {
     m_fRadius = 30.0f;
     m_nInterestingEvent = (char)0xff;
     m_nLastScanTimeUpdate = 0;
-    field_12c = (field_12c & 0xfe) | 0xe;
+    m_scanFlags = (m_scanFlags & 0xfe) | 0xe;
     m_CurrentFrameCounter = gFrameCounter - 1;
     for (int i = 0; i < 8; i++) {
         refs[i].field_0 = 0;
@@ -147,7 +147,7 @@ CInterestingEvents::CInterestingEvents() {
 
 // 0x61e970
 void CInterestingEvents::Add(int what, CPed* ped) {
-    if (!(field_12c & 1) || !ped)
+    if (!(m_scanFlags & 1) || !ped)
         return;
     CVector cam = gCamera.m_cams[gCamera.m_nActiveCam].m_vecSource;
     if (m_CurrentFrameCounter != (int)gFrameCounter) {
@@ -184,7 +184,7 @@ void CInterestingEvents::Add(int what, CPed* ped) {
     float d2 = dist.x * dist.x + dist.y * dist.y;
     if (!(d2 <= r2))
         return;
-    if (field_12c & 2) {
+    if (m_scanFlags & 2) {
         float dot = field_148.x * cam.x + cam.y * field_148.y + cam.z * field_148.z;
         float c = -dot;
         q = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
@@ -221,7 +221,7 @@ void CInterestingEvents::Add(int what, CPed* ped) {
     e->entity = ped;
     e->field_4 = now;
     ped->RegisterReference((CEntity**)&e->entity);
-    if (field_12c & 8)
+    if (m_scanFlags & 8)
         counts[what] = (times[what] >> 1) + now;
     else
         counts[what] = now;
@@ -320,7 +320,7 @@ TInterestingEvent* CInterestingEvents::GetInterestingEvent() {
     TInterestingEvent* slots = refs;
     unsigned int now = gTimeMs;
     signed char cur;
-    if ((field_12c & 4) && (cur = (signed char)m_nInterestingEvent) != -1) {
+    if ((m_scanFlags & 4) && (cur = (signed char)m_nInterestingEvent) != -1) {
         TInterestingEvent* s = &slots[cur];
         if (s->entity != 0 && now < (unsigned int)times[s->field_0] + s->field_4)
             return s;

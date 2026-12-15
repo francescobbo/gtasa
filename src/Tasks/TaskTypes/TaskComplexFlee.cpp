@@ -96,7 +96,7 @@ CTask* CTaskComplexFleeEntity::CreateNextSubTask(CPed* p0) {
 
 // 0x6836a0
 CTask* CTaskComplexFleeEntity::CreateFirstSubTask(CPed* ped) {
-    g_c97e88.Add(0xd, ped);
+    gInterestingEvents.Add(0xd, ped);
     if (!gIkMgr.Func_635f30(ped)) {
         int prio = this->m_entity->m_type == 3 ? 5 : -1;
         gIkMgr.LookAt("TaskFleeEntity", ped, this->m_entity, 3000, prio, 0, 1, 0.25f, 500, 3, 0);
@@ -349,7 +349,7 @@ CTask* CTaskComplexSmartFleeEntity::CreateFirstSubTask(CPed* p) {
     if (!m_fleeFrom)
         return 0;
     CPed* ped = p;
-    g_c97e88.Add(13, ped);
+    gInterestingEvents.Add(13, ped);
     if (!(ped->m_nPedFlags & 0x100) && !gIkMgr.Func_635f30(ped)) {
         CEntity* e = m_fleeFrom;
         gIkMgr.LookAt("TaskSmartFleeEntity", ped, e, 3000, (e->m_typeStatus & 7) == 3 ? 5 : -1,
@@ -385,7 +385,7 @@ CTask* CTaskComplexFleeShooting::ControlSubTask(CPed* p0) {
             if ((this->start_time + this->field_4c) <= gTimeMs) {
                 int weapon = ped->m_weapons[ped->m_currentWeaponSlot].type;
                 unsigned char r = ped->GetCurrentWeaponSkill();
-                CWeaponInfo* info = GetWeaponInfo_7771e0(weapon, (char)r);
+                CWeaponInfo* info = GetWeaponInfo(weapon, (char)r);
                 if ((info->flags >> 1) & 1) {
                     this->start_time = gTimeMs;
                     this->field_4c = this->shoot_time;
@@ -402,7 +402,7 @@ CTask* CTaskComplexFleeShooting::ControlSubTask(CPed* p0) {
             int mode = 3;
             if (!this->field_50 || gTimeMs < (this->start_time + this->field_4c)) {
                 mode = 3;
-            } else if (((CTaskSimpleUseGun*)sec)->field_10 == 3) {
+            } else if (((CTaskSimpleUseGun*)sec)->m_nLastCommand == 3) {
                 this->start_time = gTimeMs;
                 this->field_4c = this->shoot_recover_time;
                 this->field_50 = 1;

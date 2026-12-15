@@ -302,9 +302,9 @@ void Func_6f8ff0() {
 // Draft callees and globals for 0x6f9160 / 0x6f9710 (conventions and types not verified).
 extern float gTimeStep;          // 0xc0fd50
 float __CIpow();                       // 0x854b20 (x87 return)
-void IncrementStat_572cd0(unsigned short stat, float v); // 0x572cd0
-CPhysical* Func_560df0_41e(int player);                         // 0x560df0
-bool GetWaterLevelNoWaves_722bc0(float, float, float, float*, float*, float*); // 0x722bc0
+void IncrementStat(unsigned short stat, float v); // 0x572cd0
+CPhysical* FindPlayerEntity(int player);                         // 0x560df0
+bool GetWaterLevelNoWaves(float, float, float, float*, float*, float*); // 0x722bc0
 void d6c_766980(RwObject* clump, int flags);                 // 0x766980
 void Func_75ef10(float a, float b, float c, int d, float f);      // 0x75ef10
 
@@ -337,7 +337,7 @@ void CHeli::ProcessControlInputs(int a0) {
     s = pad->GetAccelerate();
     s7 = pad->GetBrake();
     this->m_fAccelerationBreakStatus = (float)((int)s - (int)s7) / 255.0;
-    if (g_bfc063 == 0 || gEnableMouseFlying == 0) {
+    if (gUseMouse3rdPerson == 0 || gEnableMouseFlying == 0) {
         d6c_cb92d4 = 0;
         s = pad->GetSteeringUpDown();
         this->field_990 = (float)(int)s * 0.0078125;
@@ -1061,7 +1061,7 @@ unsigned char __fastcall Func_6fb260(CHeli* self) {
         return 0;
     }
     float level = 0.0f;
-    if (GetWaterLevelNoWaves_722bc0(P[0], P[1], P[2], &level, 0, 0) && !((double)gz > (double)level)) {
+    if (GetWaterLevelNoWaves(P[0], P[1], P[2], &level, 0, 0) && !((double)gz > (double)level)) {
         ((CMatrix*)mat)->~CMatrix();
         return 0;
     }
@@ -1112,7 +1112,7 @@ void CHeli::BlowUpCar(CEntity* damager, bool noEffect) {
         player.m_nHavocCaused += 0x14;
         player.m_fCurrentChaseValue = (float)(player.m_fCurrentChaseValue + 10.0);
         int r = rand();
-        IncrementStat_572cd0(0x7d, (float)(r % 6000 + 4000));
+        IncrementStat(0x7d, (float)(r % 6000 + 4000));
     }
     if (this->m_modelIndex == 0x1e8) gUseNewsHeliInAdditionToPolice = 0;
     if (((char)self->m_typeStatus & 0xf8) == 0) {
@@ -1233,7 +1233,7 @@ void CHeli::ProcessControl() {
         if (sel == 1) {
             bl = 1;
             fl = 1;
-            edi = (CPlaceable*)Func_560df0_41e(-1);
+            edi = (CPlaceable*)FindPlayerEntity(-1);
         } else {
             CEntity* a41c = this->m_autoPilot.m_TargetEntity;
             if ((char)self->m_autoPilot.m_nCarMission == 0x27 && a41c && (self->field_988 & 2)) {
@@ -1405,7 +1405,7 @@ void CHeli::ProcessControl() {
     // 0x6fc0e3: tail, shared by every path above.
     if ((char)self->m_autoPilot.m_nCarMission == 0x28 && self->field_9b9 > 0) {
         Func_6fb260(self);
-        g_c97e88.Add(0x1a, (CPed*)self);
+        gInterestingEvents.Add(0x1a, (CPed*)self);
     }
     // the four ropes (field_9ba[i]: frames left): rope i (id: the heli's address + i) hangs from the slot's
     // offset; on its last frame its top gets the heli's speed at that offset (z cleared)
@@ -1423,12 +1423,12 @@ void CHeli::ProcessControl() {
     }
     DraftFunc_70ad60_70ddb0(self);
     self->Func_71dfd0();
-    if (g_c97e88.field_12c & 1) {
+    if (gInterestingEvents.m_scanFlags & 1) {
         float steps = gTimeStep / 50.0;
         float chance = steps / 10.0;
         if (fl)
             chance = chance + chance;
         if (RandomFloat_6fc(0.0f, 1.0f) < chance)
-            g_c97e88.Add(0x15, (CPed*)self);
+            gInterestingEvents.Add(0x15, (CPed*)self);
     }
 }

@@ -101,7 +101,7 @@ extern char gInvertControls;                    // 0xc007a2
 extern float gAspectRatio;                   // 0xccef30
 void RwTextureDestroy(void* tex); // 0x828060
 void RwTextureDestroy(void* t);               // 0x828060
-CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
+CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 CVehicle* Func_560e30(int player);                         // 0x560e30
 void StreamingDisableTimer();             // 0x57a8b0
 void StreamingEnableTimer();              // 0x57a920
@@ -114,7 +114,7 @@ static inline CVector* PosOf_560a(CPlaceable* e) {
 }
 
 // 0x560ce0
-CVector* FindPlayerCoors_560ce0(CVector* out, int player) {
+CVector* FindPlayerCoors(CVector* out, int player) {
     if (player < 0)
         player = gPlayerIndex;
     CPlayerPed* p = gPlayerInfos[player].m_ped;
@@ -158,7 +158,7 @@ CVehicle* FindPlayerVehicle(int i, bool b) {
 
 // Returns the player's current vehicle when occupied, otherwise the player ped.
 // 0x560df0
-CPhysical* Func_560df0_41e(int player) {
+CPhysical* FindPlayerEntity(int player) {
     if (player < 0)
         player = gPlayerIndex;
     CPlayerPed* ped = gPlayerInfos[player].m_ped;

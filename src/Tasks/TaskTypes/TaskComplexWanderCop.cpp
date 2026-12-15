@@ -384,7 +384,7 @@ LAB_00465da0:
                     }
                     if (iVar8b != 0) {
                         obj->SetPendingWeapon(iVar8b, 0x61a9);
-                        CWeaponInfo* info = GetWeaponInfo_7771e0(iVar8b, 1);
+                        CWeaponInfo* info = GetWeaponInfo(iVar8b, 1);
                         obj->SetCurrentWeaponSlot(((unsigned int)info->slot));
                     }
                 }

@@ -181,7 +181,7 @@ void CTaskSimpleGiveCPR::ReviveDeadPed(CPed* ped) {
     if (victim) {
         acc->m_bIsRevived = 1;
         if (!(victim->m_nPedFlags & 0x8000)) {
-            g_c97e88.Add(0xb, victim);
+            gInterestingEvents.Add(0xb, victim);
             CEventRevived ev;
             victim->GetIntelligence()->GetEventGroup()->Add(&ev, false);
         }
@@ -208,8 +208,8 @@ bool CTaskSimpleGiveCPR::MakeAbortable(CPed* a, int b, CEvent* c) {
 float CTaskComplexTreatAccident::ComputeHeading(CPed* p) {
     CPed* ped = p;
     CVector a, b;
-    m_pAccident->m_pPed->GetBonePosition_600510(&a, 5, false);
-    m_pAccident->m_pPed->GetBonePosition_600510(&b, 1, false);
+    m_pAccident->m_pPed->GetBonePosition(&a, 5, false);
+    m_pAccident->m_pPed->GetBonePosition(&b, 1, false);
     float x = (b.x + a.x) * 0.5;
     float y = (b.y + a.y) * 0.5;
     CVector* pos = PosOf(ped);
@@ -255,8 +255,8 @@ void CTaskComplexMedicTreatInjuredPed::Func_67ff40(CVector* pos, CAccident* exce
 void CTaskComplexMedicTreatInjuredPed::CalcTargetPosWithOffset(CPed* ped, CPed* v) {
     CPed* victim = v;
     CVector a, b;
-    victim->GetBonePosition_600510(&a, 0x29, false);
-    victim->GetBonePosition_600510(&b, 0x33, false);
+    victim->GetBonePosition(&a, 0x29, false);
+    victim->GetBonePosition(&b, 0x33, false);
     CVector sum;
     sum.x = b.x + a.x;
     sum.y = b.y + a.y;
@@ -701,7 +701,7 @@ CTask* CTaskComplexMedicTreatInjuredPed::CreateNextSubTask(CPed* p) {
             return CreateDealWithNextAccidentTask(ped, m_pAccident);
         }
         case 0x2c0:
-            g_c97e88.Add(0xc, ped);
+            gInterestingEvents.Add(0xc, ped);
             if (m_bIsDriver) {
                 if (m_pAccident->m_pPed && m_pAccident->m_bIsTreated) {
                     CalcTargetPosWithOffset(ped, m_pAccident->m_pPed);
@@ -787,7 +787,7 @@ CTask* CTaskComplexMedicTreatInjuredPed::ControlSubTask(CPed* p) {
                     if (m_pVehicle->IsPassenger(m_pPartnerMedic))
                         return CreateSubTask(0x2c7);
                 } else if (!m_bLeftCarOnce && m_pPartnerMedic) {
-                    CTaskComplexMedicTreatInjuredPed* t = (CTaskComplexMedicTreatInjuredPed*)m_pPartnerMedic->GetIntelligence()->GetTaskManager()->Func_6ad8d0();
+                    CTaskComplexMedicTreatInjuredPed* t = (CTaskComplexMedicTreatInjuredPed*)m_pPartnerMedic->GetIntelligence()->GetTaskManager()->GetActiveTask();
                     if (t && t->GetTaskType() == 100 && t->m_pAccident && t->m_pAccident->m_pPed) {
                         m_vecAccidentPosition.x = t->m_vecAccidentPosition.x;
                         m_vecAccidentPosition.y = t->m_vecAccidentPosition.y;

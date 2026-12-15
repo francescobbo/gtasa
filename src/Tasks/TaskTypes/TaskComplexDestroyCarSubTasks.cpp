@@ -109,9 +109,9 @@ CTask* CTaskComplexKillPedOnFootMelee::CreateNextSubTask(CPed* p) {
 // 0x64d5b0
 CTask* CTaskComplexKillPedOnFootMelee::CreateFirstSubTask(CPed* p) {
     CPed* ped = p;
-    g_c97e88.Add(0x13, ped);
+    gInterestingEvents.Add(0x13, ped);
     m_bNewTarget = 0;
-    GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1);
+    GetWeaponInfo(ped->m_weapons[ped->m_currentWeaponSlot].type, 1);
     if (m_target != 0) {
         Func_640ff0(ped);
         float* pf = (ped->m_matrix == 0) ? &ped->m_placement.x
@@ -143,7 +143,7 @@ CTask* CTaskComplexKillPedOnFootArmed::CreateFirstSubTask(CPed* p) {
     CPed* ped = p;
     field_34 = 0; // sic: the original clears +0x34 here (the draft cleared m_competence at +0x30)
     unsigned char skill = ped->GetCurrentWeaponSkill();
-    CWeaponInfo* info = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, skill);
+    CWeaponInfo* info = GetWeaponInfo(ped->m_weapons[ped->m_currentWeaponSlot].type, skill);
     if (m_target == 0) {
         return 0;
     }
@@ -158,7 +158,7 @@ CTask* CTaskComplexKillPedOnFootArmed::CreateFirstSubTask(CPed* p) {
     float dist2 = dx * dx + dy * dy + dz * dz; // stored as a float at [ebp-0x10] (0x64d851)
     float dist = sqrtf(dist2);
     // sic: the original stores the target's weapon test as a byte ([ebp+0xb]); its weapon has no fire type 0
-    bool tNoFire = !target->m_weapons[target->m_currentWeaponSlot].Func_76dcb0();
+    bool tNoFire = !target->m_weapons[target->m_currentWeaponSlot].IsTypeMelee();
     if (!(ped->m_nPedFlags & 0x200000) && (DraftCall_00853e0c() & 1) && m_competence > 0) {
         bool inRange = (dist > 30.0 /* 0x8a1d48 */) || (dist > 6.0f /* 0x8a2460 */ && tNoFire);
         if (inRange) {
@@ -218,9 +218,9 @@ CTask* CTaskComplexKillPedOnFootArmed::CreateNextSubTask(CPed* p) {
     }
     CTask* result = 0; // [ebp-0x14]
     int subType = 0;
-    bool tNoFire = !m_target->m_weapons[m_target->m_currentWeaponSlot].Func_76dcb0(); // [ebp-0xd]
+    bool tNoFire = !m_target->m_weapons[m_target->m_currentWeaponSlot].IsTypeMelee(); // [ebp-0xd]
     unsigned char skill = ped->GetCurrentWeaponSkill();
-    CWeaponInfo* info = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, skill);
+    CWeaponInfo* info = GetWeaponInfo(ped->m_weapons[ped->m_currentWeaponSlot].type, skill);
     float range = info->m_fTargetRange; // [ebp-0x18]
     float* pf = (ped->m_matrix == 0) ? &ped->m_placement.x : &ped->m_matrix->pos.x;
     float* tf = (m_target->m_matrix == 0) ? &m_target->m_placement.x : &m_target->m_matrix->pos.x;
@@ -273,7 +273,7 @@ CTask* CTaskComplexKillPedOnFootArmed::CreateNextSubTask(CPed* p) {
         }
         // Original block at 0x64dc42 (not a function entry).
         skill = ped->GetCurrentWeaponSkill();
-        info = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, skill);
+        info = GetWeaponInfo(ped->m_weapons[ped->m_currentWeaponSlot].type, skill);
         float* pf2 = (ped->m_matrix == 0) ? &ped->m_placement.x : &ped->m_matrix->pos.x;
         float* tf2 = (m_target->m_matrix == 0) ? &m_target->m_placement.x : &m_target->m_matrix->pos.x;
         CVector d;
@@ -544,7 +544,7 @@ extern unsigned gTimeMs;                         // 0xc0fd74
 CTask* CTaskComplexKillPedOnFootArmed::ControlSubTask(CPed* p) {
     CTask* sub = m_pSubTask;                                                  // [ebp-0x4]: the sub task on entry
     unsigned char skill = p->GetCurrentWeaponSkill();                         // 0x602970
-    CWeaponInfo* info = GetWeaponInfo_7771e0(p->m_weapons[p->m_currentWeaponSlot].type, skill); // 0x7771e0
+    CWeaponInfo* info = GetWeaponInfo(p->m_weapons[p->m_currentWeaponSlot].type, skill); // 0x7771e0
     if (field_34 != 0) {
         return CreateFirstSubTask(p);
     }
@@ -776,7 +776,7 @@ CTask* CTaskComplexDestroyCar::CreateNextSubTask(CPed* p) {
         return 0;
     }
     if (r == 0x2c0) {
-        if (!CurWeapon_64d340(p)->Func_76dcb0())
+        if (!CurWeapon_64d340(p)->IsTypeMelee())
             return new CTaskComplexDestroyCarArmed(this->m_VehicleToDestroy, this->field_14,
                                this->field_18, this->field_1c);
         return new CTaskComplexDestroyCarMelee(this->m_VehicleToDestroy);
@@ -784,7 +784,7 @@ CTask* CTaskComplexDestroyCar::CreateNextSubTask(CPed* p) {
     if (r == 0xd0 || r != 0x2bf) {
         return 0;
     }
-    if (!CurWeapon_64d340(p)->Func_76dcb0())
+    if (!CurWeapon_64d340(p)->IsTypeMelee())
         return new CTaskComplexDestroyCarArmed(this->m_VehicleToDestroy, this->field_14,
                            this->field_18, this->field_1c);
     return new CTaskComplexDestroyCarMelee(this->m_VehicleToDestroy);
@@ -798,7 +798,7 @@ CTask* CTaskComplexDestroyCar::CreateFirstSubTask(CPed* p) {
     }
     CPed* ped = p;
     if ((intptr_t)ped->m_pVehicle == 0 || (ped->m_nPedFlags & 0x100) == 0) {
-        if (!CurWeapon_64d340(p)->Func_76dcb0())
+        if (!CurWeapon_64d340(p)->IsTypeMelee())
             return new CTaskComplexDestroyCarArmed(this->m_VehicleToDestroy, this->field_14,
                                this->field_18, this->field_1c);
         return new CTaskComplexDestroyCarMelee(this->m_VehicleToDestroy);
@@ -810,7 +810,7 @@ CTask* CTaskComplexDestroyCar::CreateFirstSubTask(CPed* p) {
 CTask* CTaskComplexDestroyCarMelee::CreateFirstSubTask(CPed* p) {
     CPed* ped = p;
     m_HasNewTarget = 0;
-    GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1);
+    GetWeaponInfo(ped->m_weapons[ped->m_currentWeaponSlot].type, 1);
     Func_6497b0((CEntity*)ped);
     CMatrixLink* pedPos = ped->m_matrix;
     CVector* pfv = pedPos == 0 ? (CVector*)&ped->m_placement : &pedPos->pos;
@@ -969,7 +969,7 @@ CTask* CTaskComplexDestroyCarArmed::CreateNextSubTask(CPed* p) {
     if (ped->m_nPedFlags & 0x200000) {
         int wtype = ped->m_weapons[(signed char)ped->m_currentWeaponSlot].type;
         unsigned char skill = ped->GetCurrentWeaponSkill();
-        CWeaponInfo* info = GetWeaponInfo_7771e0(wtype, (char)skill);
+        CWeaponInfo* info = GetWeaponInfo(wtype, (char)skill);
         float range = info->m_fTargetRange;
         // DistSq_64d340 inlined (the original has no call here)
         CMatrixLink* vm = ((CPhysical*)veh)->m_matrix;
@@ -1001,7 +1001,7 @@ CTask* CTaskComplexDestroyCarArmed::CreateFirstSubTask(CPed* p) {
     field_c = 0;
     int wtype = ped->m_weapons[(signed char)ped->m_currentWeaponSlot].type;
     unsigned char skill = ped->GetCurrentWeaponSkill();
-    GetWeaponInfo_7771e0(wtype, (char)skill); // asm calls it, result unused
+    GetWeaponInfo(wtype, (char)skill); // asm calls it, result unused
     CalculateSearchPositionAndRanges(ped);
     if (this->m_fWeaponRangeClamped < this->m_PedVehDist) {
         if (ped->m_nPedFlags & 0x200000) {
@@ -1051,7 +1051,7 @@ CTask* CTaskComplexRoadRage::CreateFirstSubTask(CPed* p) {
     if (!skipAnim) {
         ped->SetCurrentWeapon(cVar3);
     }
-    g_c97e88.Add(0x12, ped);
+    gInterestingEvents.Add(0x12, ped);
     if ((tgt->m_nPedFlags & 0x100) == 0) {
         return (CTask*)Func_649fe0(this, 0, 1000, ped);
     }

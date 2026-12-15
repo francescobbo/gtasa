@@ -737,7 +737,7 @@ static __forceinline void SetEntityQuat_p2(CPhysical* e, int* p) { // the origin
     float pos[3] = {src[0], src[1], src[2]};
     {
         CMatrix m(&rw, false);
-        pl->SetMatrix_560620(&m);
+        pl->SetMatrix(&m);
     }
     pl->SetPosnV((CVector*)pos);
 }
@@ -1216,7 +1216,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         case 0x781:
         case 0x782: { // weapon info (type) +0xc / slot (+0x14)
             CollectParameters(1);
-            CWeaponInfo* w = GetWeaponInfo_7771e0(gScriptParams[0].iParam, 1);
+            CWeaponInfo* w = GetWeaponInfo(gScriptParams[0].iParam, 1);
             gScriptParams[0].iParam = command == 0x781 ? w->model : w->slot;
             StoreParameters(1);
             return 0;

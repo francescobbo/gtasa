@@ -218,7 +218,7 @@ void ReleasePedSlots();                             // 0x40c220
 void ClearSpecificZonesToTriggerGangWar();                             // 0x446f00
 void ShutdownRopes();                             // 0x56d0b0
 void EndGangWar(char);                         // 0x4493d0
-void IncrementStat_572cd0(unsigned short stat, float v); // 0x572cd0
+void IncrementStat(unsigned short stat, float v); // 0x572cd0
 void CGameLogic_PassTime(int a);                        // 0x444150
 
 // name: Android CGenericGameStorage::DoGameSpecificStuffAfterSucessLoad (same callees)
@@ -255,7 +255,7 @@ void Func_636d30() {
     }
     gPlayerInfos[0].m_ped->m_fHealth = (float)v;
     EndGangWar(0);
-    IncrementStat_572cd0(0x88, 1.0f);
+    IncrementStat(0x88, 1.0f);
     CGameLogic_PassTime(0x168);
     gPlayerInfos[gPlayerIndex].m_nNumHoursDidntEat = 0;
     FindPlayerPed(-1)->ResetSprintEnergy();

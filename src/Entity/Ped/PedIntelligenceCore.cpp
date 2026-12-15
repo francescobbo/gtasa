@@ -576,7 +576,7 @@ __declspec(noinline) bool CPedIntelligence::IsInterestingEntity(CEntity* a0) {
 
 // the IK manager at 0xca21e0 (class in Ragdoll/IkMgr.cpp)
 int RandomRange(int lo, int hi); // 0x407320
-void FindObjectsInRange_57dc80(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
+void FindObjectsByPositionInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
                                bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x57dc80
 // now and then (1 in 100) a look at one of the interesting entities (+0x288) within 15
 
@@ -602,7 +602,7 @@ busy:
     int n = 0;
     CEntity* e = (CEntity*)m_pPed;
     CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
-    FindObjectsInRange_57dc80(p, 15.0f, 0, &count, 0x400, found, 0, 1, 1, 1, 0);
+    FindObjectsByPositionInRange(p, 15.0f, 0, &count, 0x400, found, 0, 1, 1, 1, 0);
     for (int k = 0; k < (int)count; k++) {
         CEntity* f = found[k];
         if (IsInterestingEntity(f))
@@ -774,7 +774,7 @@ bool CPedIntelligence::TestForStealthKill(CEntity* e, bool flag) {
     bonePos.x = 0.0f;
     bonePos.y = 0.0f;
     bonePos.z = 0.0f;
-    ped->GetBonePosition_600510(&bonePos, 5, 0);
+    ped->GetBonePosition(&bonePos, 5, 0);
     if (!(ped->m_nPedFlags & 0x4000000) && !(ped->m_fHealth < 1.0f)) {
         CVector* pedPos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
         if (pedPos->z <= bonePos.z) {
@@ -790,7 +790,7 @@ bool CPedIntelligence::TestForStealthKill(CEntity* e, bool flag) {
                 double maxDist = (double)g_94575c;
                 if (delta.MagnitudeSqr() <= maxDist * maxDist && DotProduct(delta, ped->m_matrix->up) >= 0.0f) {
                     CTaskManager* pedTm = &ped->m_intelligence->m_TaskMgr;
-                    CTask* active = pedTm->Func_6ad8d0();
+                    CTask* active = pedTm->GetActiveTask();
                     if (active && active->GetTaskType() == 1000 && ((CTaskComplexKillPedOnFoot*)active)->m_PedToKill == me)
                         return false;
                     CEvent* ev = ped->GetIntelligence()->GetEventHandler()->history.GetCurrentEvent();

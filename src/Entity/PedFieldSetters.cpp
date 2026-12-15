@@ -64,7 +64,7 @@ float Func_56f8c0();                                        // 0x56f8c0
 extern const int gStandStillTime;                    // 0x8b89c4
 void WorldRemove(class CEntity* e);                                  // 0x57c480
 void WorldAdd(class CEntity* e);                                     // 0x57c410
-void IncrementStat_572cd0(unsigned short stat, float v);    // 0x572cd0
+void IncrementStat(unsigned short stat, float v);    // 0x572cd0
 float Func_56f540(unsigned short a0);                       // 0x56f540
 void SetStatValue(unsigned short stat, float v);            // 0x570900
 // the original calls CTaskComplexGoToPointAndStandStillTimed's inline ctor out of line here (0x691db0):

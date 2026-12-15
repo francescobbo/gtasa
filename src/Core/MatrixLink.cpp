@@ -50,7 +50,7 @@ void CMatrixLinkList::Init(int n) {
 void Func_5603b0() { gMatrixLinks.Init(900); }
 
 // 0x560620
-void CPlaceable::SetMatrix_560620(CMatrix* m) {
+void CPlaceable::SetMatrix(CMatrix* m) {
     if (!m_matrix) {
         if (m->at.z == 1.0f) {
             CSimpleTransform t;

@@ -266,11 +266,11 @@ void RenderPlaneTrails() {
     float f3 = 1.0f - gRain;
     if (!(f2 < f3))
         f2 = f3;
-    unsigned short m = gCurColours_c0f6a0.m_nSkyBottomRed > gCurColours_c0f6a0.m_nSkyBottomGreen ? gCurColours_c0f6a0.m_nSkyBottomRed : gCurColours_c0f6a0.m_nSkyBottomGreen;
-    if (m > gCurColours_c0f6a0.m_nSkyBottomBlue)
-        m = gCurColours_c0f6a0.m_nSkyBottomRed > gCurColours_c0f6a0.m_nSkyBottomGreen ? gCurColours_c0f6a0.m_nSkyBottomRed : gCurColours_c0f6a0.m_nSkyBottomGreen;
+    unsigned short m = gCurColours.m_nSkyBottomRed > gCurColours.m_nSkyBottomGreen ? gCurColours.m_nSkyBottomRed : gCurColours.m_nSkyBottomGreen;
+    if (m > gCurColours.m_nSkyBottomBlue)
+        m = gCurColours.m_nSkyBottomRed > gCurColours.m_nSkyBottomGreen ? gCurColours.m_nSkyBottomRed : gCurColours.m_nSkyBottomGreen;
     else
-        m = gCurColours_c0f6a0.m_nSkyBottomBlue;
+        m = gCurColours.m_nSkyBottomBlue;
     float s = (float)(m * 0.00390625);
     if (!(s > f2))
         f2 = s;

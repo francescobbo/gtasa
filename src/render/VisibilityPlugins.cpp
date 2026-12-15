@@ -795,7 +795,7 @@ void RenderPedWeapons() {
         RwFrameUpdateObjects(frame);
         RpClumpRender((RpClump *)ped->m_pWeaponObject);
         int t = ped->m_weapons[(signed char)ped->m_currentWeaponSlot].type;
-        if (GetWeaponInfo_7771e0(t, ped->GetCurrentWeaponSkill())->flags >> 11 & 1) {
+        if (GetWeaponInfo(t, ped->GetCurrentWeaponSkill())->flags >> 11 & 1) {
             RwMatrix* l = RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)h) + RpHAnimIDGetIndex((RpHAnimHierarchy *)h, 0x22);
             memcpy(&frame->modelling,l, 0x40);
             RwMatrixRotate(&frame->modelling,&gLeftGunAxis_94d8a8, 180.0f, (RwOpCombineType)1);

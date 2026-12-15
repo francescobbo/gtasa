@@ -191,7 +191,7 @@ void Func_54d700() {
 }
 
 // 0x54d720
-bool Func_54d720() { return gGermanGame ? true : false; }
+bool GermanGame() { return gGermanGame ? true : false; }
 
 
 // 0x54d740
@@ -228,13 +228,13 @@ void ShowFrame(RwCamera* cam);                                           // 0x63
 extern int gScreenH;                                                   // 0xca3db4
 // begins a frame cleared to (r, g, b) and, with alpha, covered by a rectangle of (r2, g2, b2, a)
 // 0x54d8d0
-void Func_54d8d0(unsigned short red) { gCurColours_c0f6a0.m_nSkyBottomRed = red; }
+void Func_54d8d0(unsigned short red) { gCurColours.m_nSkyBottomRed = red; }
 
 // 0x54d8e0
-void Func_54d8e0(unsigned short green) { gCurColours_c0f6a0.m_nSkyBottomGreen = green; }
+void Func_54d8e0(unsigned short green) { gCurColours.m_nSkyBottomGreen = green; }
 
 // 0x54d8f0
-void Func_54d8f0(unsigned short blue) { gCurColours_c0f6a0.m_nSkyBottomBlue = blue; }
+void Func_54d8f0(unsigned short blue) { gCurColours.m_nSkyBottomBlue = blue; }
 // 0x89aaf0 target: ??__Eg_bfed38@@YAXXZ
 float g_bfed38 = g_93f80c * 10.0; // 0xbfed38
 float g_93f824 = 0.0004f; // 0x93f824

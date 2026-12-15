@@ -538,7 +538,7 @@ bool CBike::ProcessAI(int* flags) {
 }
 
 // the rider's pad (0x550530, Pad.cpp): stick, pedal and button readers
-extern char g_cb92d2;                  // 0xcb92d2
+extern char gEnableMouseSteering;                  // 0xcb92d2
 float gBikeSteerSquared_ca8894; // 0xca8894
 extern int gGameLogicState;            // 0x9e2358
 
@@ -558,7 +558,7 @@ void CBike::ProcessControlInputs(int a0) {
     else
         input ^= (((CPad::GetPad(padIndex)->GetHandBrake() != 0) << 5) ^ input) & 0x20;
 
-    if (g_bfc063 && g_cb92d2) {
+    if (gUseMouse3rdPerson && gEnableMouseSteering) {
         CPad::GetPad(padIndex);
         bool mouse = true;
         if (gMouseCur.x == 0.0f && (CPad::GetPad(padIndex), gMouseCur.y == 0.0f)) {
@@ -884,7 +884,7 @@ void CBike::PreRender() {
         redAt.z = 0.3f;
         unsigned t = gTimeMs & 0x1ff;
         unsigned char red, blue = 0xff;
-        unsigned char level = (unsigned char)(int)(gCurColours_c0f6a0.m_fSpriteBrightness / 10.0 * 255.0);
+        unsigned char level = (unsigned char)(int)(gCurColours.m_fSpriteBrightness / 10.0 * 255.0);
         if (t < 0x100) {
             red = (unsigned char)t;
             blue -= red;

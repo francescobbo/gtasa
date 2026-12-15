@@ -379,7 +379,7 @@ void CGame::InitialiseWhenRestarting() {
                     gMenu.ShowMessage("FED_LFL", 1, 0);
             }
             gMissionPackGame = 0;
-            gCamera.RestoreWithJumpCut(0, 0, 0);
+            gCamera.SetFadeColour(0, 0, 0);
             CGame::ShutDownForRestart();
             StreamingDisableTimer();
             InitialiseTimer();

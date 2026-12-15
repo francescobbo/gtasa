@@ -328,7 +328,7 @@ void Draft_42c440(CHeli* veh) {
                     target->m_typeStatus = ((char)target->m_typeStatus & 7) | 0x18;
                 }
             } else if (type == 3) {
-                CTask* task = ((CPed*)target)->GetIntelligence()->GetTaskManager()->Func_6ad8d0();
+                CTask* task = ((CPed*)target)->GetIntelligence()->GetTaskManager()->GetActiveTask();
                 if (task && task->GetTaskType() == 0x390)
                     ((CTaskComplexWander*)task)->m_nMoveState = 7; // +0xc (task type 0x390 is CTaskComplexWander)
             }
@@ -385,8 +385,8 @@ void Func_42ca30(CVehicle* param_1) {
         pfVar5 = &iVar2->m_placement.x;
     }
     // pfVar5 + 1 is the y of the position in both cases (the matrix pos or the placement), read below
-    pfVar3 = FindPlayerCoors_560ce0(&local_c, -1);
-    pvVar4 = FindPlayerCoors_560ce0(&local_18, -1);
+    pfVar3 = FindPlayerCoors(&local_c, -1);
+    pvVar4 = FindPlayerCoors(&local_18, -1);
     fVar6 = (long double)GetATanOfXY((pfVar3->x - *pfVar5), (pvVar4->y - pfVar5[1]));
     FlyAIHeliInCertainDirection((CHeli*)iVar2,(float)(fVar6 + (long double)3.1415927410125732), 1000.0f, '\0');
     return;
@@ -422,8 +422,8 @@ void SteerTowardDestination(CVehicle* v, CEntity* a2, float x, float y, float* s
 void StopPlayback_45dd00(int slot);                                                                                                                                                                   // 0x45dd00
 char Func_4a38e0(CVehicle* v);                                                                                                                                                                   // 0x4a38e0
 float GetATanOfXY(float x, float y);                                                                                                                                                         // 0x54cbd0
-CVector* FindPlayerCoors_560ce0(CVector* out, int player);                                                                                                                                                  // 0x560ce0
-CPhysical* Func_560df0_41e(int player);                                                                                                                                                              // 0x560df0
+CVector* FindPlayerCoors(CVector* out, int player);                                                                                                                                                  // 0x560ce0
+CPhysical* FindPlayerEntity(int player);                                                                                                                                                              // 0x560df0
 CVector* FindPlayerCoors_560f20(int player);                                                                                                                                                              // 0x560f20
 void WorldAdd(void* ent);                                                                                                                                                                 // 0x57c410
 CVector* MultiplyMatrixWithVector(CVector* p0, CMatrix* p1, CVector* p2); // 0x5b3320

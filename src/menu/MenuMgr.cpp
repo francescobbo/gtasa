@@ -373,7 +373,7 @@ unsigned char gMissionPackGame; // 0xbffbe0 name: Android CGame::bMissionPackGam
 extern CText gText;                 // 0x949960
 float gMouseAccelHorzntl; // 0xbfc05c name: Android CCamera::m_fMouseAccelHorzntl (set to 0.0025f)
 // 0xc33931 is gMouseSettings.invert[1] (MouseState.h): one name for the byte (the menu's toggle used a second variable that the mouse look never read)
-extern char g_cb92d2; // 0xcb92d2
+extern char gEnableMouseSteering; // 0xcb92d2
 float gLodDistScale = 1.2f; // 0x940130 name: Android CRenderer::ms_lodDistScale
 float Func_737a70(const char* s, bool a, bool b); // 0x737a70: string width
 extern CText gText;      // 0x949960
@@ -660,7 +660,7 @@ void* MemCalloc(size_t n, size_t size, unsigned int hint);   // 0x7786b0 (Memory
 void RwFree(void* p);                                         // 0x778680
 extern char gGxtBuf2[552];               // 0xca7a20
 extern char gStatNameBuf[356];               // 0xbfe9b0
-extern char g_cb92d2;                 // 0xcb92d2
+extern char gEnableMouseSteering;                 // 0xcb92d2
 extern float gMouseAccelHorzntl;                // 0xbfc05c
 #define SW gScreenW
 #define SH gScreenH
@@ -776,7 +776,7 @@ extern char gDisplayHud;
 extern int gEntryExitState;                    // 0x9e22a4
 extern int gVehNameState;               // 0xc35578
 extern int gScreenH;                    // 0xca3db4
-unsigned Func_41cbe0();        // 0x41cbe0: frame time (ms)
+unsigned GetTimeElapsedInMilliseconds();        // 0x41cbe0: frame time (ms)
 void Func_736c90(float a);              // 0x736c90
 void Func_5a3fb0();                 // 0x5a3fb0: radar map
 void DrawBlips();                 // 0x5a59f0: radar blips
@@ -883,7 +883,7 @@ void Func_595580(CPed* ped, int x, int y, float alpha); // 0x595580
                 }                                          \
                 break;                                     \
             case 2:                                        \
-                fade += Func_41cbe0();            \
+                fade += GetTimeElapsedInMilliseconds();            \
                 if (1000.0 < fade) {                       \
                     fade = 1000;                           \
                     state = 1;                             \
@@ -891,7 +891,7 @@ void Func_595580(CPed* ped, int x, int y, float alpha); // 0x595580
                 ALPHA;                                     \
                 break;                                     \
             case 3:                                        \
-                fade -= Func_41cbe0();            \
+                fade -= GetTimeElapsedInMilliseconds();            \
                 if (fade < 0.0f) {                         \
                     fade = 0;                              \
                     state = 0;                             \
@@ -957,7 +957,7 @@ void ProcessWindowMessages();     // 0x77aa40
 void UpdatePads();     // 0x552d70
 extern int gQuitFlag; // 0xca3dbc (0: no CD)
 int GxtStrlen(const char* s); // 0x6cb670
-unsigned Func_41cbe0(); // 0x41cbe0
+unsigned GetTimeElapsedInMilliseconds(); // 0x41cbe0
 extern float gFadeStartTime;
 extern float gLoadingStartTime;
 extern bool gField_c36431_59c;
@@ -1136,7 +1136,7 @@ void CMenuMgr::Func_586f50() {
     Func_572640(1);
     gCheated = 0;
     Func_594c80(0, 1);
-    gCamera.RestoreWithJumpCut(0, 0, 0);
+    gCamera.SetFadeColour(0, 0, 0);
     gCamera.Fade(0.0f, 0);
     gCamera.ProcessFade();
     gCamera.Fade(2.0f, 1);
@@ -1432,9 +1432,9 @@ void CMenuMgr::Func_587770(char page) {
         case 0x24:
             m_ControlMethod = 0;
             gMouseAccelHorzntl = 0.0025f;
-            g_bfc063 = 1;
+            gUseMouse3rdPerson = 1;
             gMouseSettings.invert[1] = 0;
-            g_cb92d2 = 1;
+            gEnableMouseSteering = 1;
             gEnableMouseFlying = 1;
             m_onOffOptions[0] = 0;
             m_onOffOptions[1] = 0;
@@ -1951,7 +1951,7 @@ do_toggle:
             CPed* ped = (CPed*)FindPlayerPed(-1);
             signed char t = ped->m_currentWeaponSlot;
             if (ped->m_weapons[t].type != 0x2b || (unsigned)ped->m_weapons[t].field_10 <= gTimeMs) {
-                gCamera.RestoreWithJumpCut(0, 0, 0);
+                gCamera.SetFadeColour(0, 0, 0);
                 gCamera.Fade(0.0f, 0);
                 gCamera.ProcessFade();
                 gCamera.Fade(0.2f, 1);
@@ -2524,7 +2524,7 @@ void CMenuMgr::DrawStandardMenus(bool drawTitle) {
                 else if (this->m_ControlMethod == 1) value = gText.Get("FET_CCN");
                 break;
             case 0x3b:
-                value = gText.Get(OnOff_58d120(g_cb92d2));
+                value = gText.Get(OnOff_58d120(gEnableMouseSteering));
                 if (this->m_ControlMethod == 1)
                     FontSetColor(CRGBA(0xe, 0x1e, 0x2f, 0xff));
                 break;
@@ -3030,7 +3030,7 @@ void CMenuMgr::SaveSettings() {
         gControls.Func_53b370(f);
         FileWrite(f, &gMouseAccelHorzntl, 4);
         FileWrite(f, &gMouseSettings.invert[1], 1);
-        FileWrite(f, &g_cb92d2, 1);
+        FileWrite(f, &gEnableMouseSteering, 1);
         FileWrite(f, &gEnableMouseFlying, 1);
         FileWrite(f, &m_nSfxVolume, 1);
         FileWrite(f, &m_nRadioVolume, 1);
@@ -3098,7 +3098,7 @@ void CMenuMgr::LoadSettings() {
             if (version >= 7 && gControls.LoadSettings(f)) {
                 FileRead(f, &gMouseAccelHorzntl, 4);
                 FileRead(f, &gMouseSettings.invert[1], 1);
-                FileRead(f, &g_cb92d2, 1);
+                FileRead(f, &gEnableMouseSteering, 1);
                 FileRead(f, &gEnableMouseFlying, 1);
                 FileRead(f, &m_nSfxVolume, 1);
                 FileRead(f, &m_nRadioVolume, 1);
@@ -3134,7 +3134,7 @@ void CMenuMgr::LoadSettings() {
                 FileRead(f, &m_PrefsSubSystem, 4);
                 FileRead(f, &m3, 1);
                 if (m1 == 0x54 && m2 == 0x1d && m3 == 0x5f) {
-                    g_bfc063 = m_ControlMethod == 0;
+                    gUseMouse3rdPerson = m_ControlMethod == 0;
                     gLodDistScale = field_40;
                     gFx.Func_4a4fe0(v10);
                     gGammaControl.SetBrightness(field_3c * 0.001953125, true);
@@ -3545,16 +3545,16 @@ bool CMenuMgr::ProcessPCMenuOptions(char lr, char enter) {
         case 0x3a:
             if (this->m_ControlMethod == 1) {
                 this->m_ControlMethod = 0;
-                g_bfc063 = 1;
+                gUseMouse3rdPerson = 1;
             } else {
                 this->m_ControlMethod = 1;
-                g_bfc063 = 0;
+                gUseMouse3rdPerson = 0;
             }
             SaveSettings();
             return true;
         case 0x3b:
             if (!this->m_ControlMethod) {
-                g_cb92d2 = !g_cb92d2;
+                gEnableMouseSteering = !gEnableMouseSteering;
                 SaveSettings();
             }
             return true;
@@ -4353,7 +4353,7 @@ __forceinline CMenuMgr::CMenuMgr() {
     this->OS_Language = 9;
     this->m_PrefsLastUserTrackID = 0;
     this->m_ControlMethod = 0;
-    g_bfc063 = 1;
+    gUseMouse3rdPerson = 1;
     this->m_nMousePosX = this->m_mouseXUnclamped;
     this->m_controlsSelectedRow = 0;
     this->m_MainMenu = 1;

@@ -56,7 +56,7 @@ extern char gCheatActive[0x5c]; // 0x9e0c58
 
 // Unit 0x443e60-0x44a000 (split from unit_44ac20.cpp; start: low objmap boundary, behaviour agrees): game-logic
 // state (0x4441f0) and more.
-CVector* FindPlayerCoors_560ce0(CVector* out, int player);           // 0x560ce0
+CVector* FindPlayerCoors(CVector* out, int player);           // 0x560ce0
 extern char gScriptCoopGameGoingOn;       // 0x9e2306
 extern int gNumAfterDeathStartPoints;        // 0x9e230c
 
@@ -141,7 +141,7 @@ void StartDefensiveGangWar();                                                   
 bool CreateDefendingGroup(int unused);                                                            // 0x448290 (the callers push an argument it never reads)
 void StrengthenPlayerInfluenceInZone(int a);                                                                     // 0x448e50
 void DecrementStat(unsigned short stat, float v);                                                            // 0x570810
-unsigned Func_41cbe0();                                                                  // 0x41cbe0 the frame time in ms
+unsigned GetTimeElapsedInMilliseconds();                                                                  // 0x41cbe0 the frame time in ms
 void ChangeBlipDisplay(int handle, unsigned char display);                                              // 0x5a0f00
 void Func_5a5520(int blip);                                                                       // 0x5a5520
 void StreamGangs(CVector*);                                                                            // 0x40b630
@@ -184,9 +184,9 @@ void Func_407d60();                                                        // 0x
 void Func_54c670(int);                                                     // 0x54c670
 void Func_56be00(CVector* pos, float heading, int unused);                 // 0x56be00 (every caller pushes a third int)
 void StreamingEnableTimer();                                                        // 0x57a920
-void IncrementStat_572cd0(unsigned short stat, float v);                                              // 0x572cd0
+void IncrementStat(unsigned short stat, float v);                                              // 0x572cd0
 void SetTimeOfDay(unsigned char hours, unsigned char minutes, char dayOfWeek); // 0x53b260
-// GetWeaponInfo_7771e0 (0x7771e0) is declared in Weapon.h                                        // 0x7771e0
+// GetWeaponInfo (0x7771e0) is declared in Weapon.h                                        // 0x7771e0
 void __stdcall Func_573df0();                                                // 0x573df0 (never reads ecx: a plain stdcall)
 void DeleteRwObjectsNotInArea(int);                                                     // 0x409870
 void Func_44d000();                                                        // 0x44d000
@@ -431,7 +431,7 @@ bool PickZoneToAttack() {
                                     gAttackPos_9e2654.y = (float)((int)zone->y2 + (int)zone->y1) * (float)0.5;
                                     gAttackPos_9e2654.z = 1e+01f;
                                     CVector tmp;
-                                    CVector* p = FindPlayerCoors_560ce0(&tmp, -1);
+                                    CVector* p = FindPlayerCoors(&tmp, -1);
                                     float dx = gAttackPos_9e2654.x - p->x;
                                     float dy = gAttackPos_9e2654.y - p->y;
                                     float d = sqrt(dx * dx + dy * dy);
@@ -454,7 +454,7 @@ void AddGangNearPosition(unsigned* mask) {
     if (!gGangWarsState2)
         return;
     CVector t;
-    CVector* p = FindPlayerCoors_560ce0(&t, -1);
+    CVector* p = FindPlayerCoors(&t, -1);
     float dx = p->x - gAttackPos_9e2654.x;
     float dy = p->y - gAttackPos_9e2654.y;
     if (sqrt(dy * dy + dx * dx) < 150.0f)
@@ -593,7 +593,7 @@ void StartDefensiveGangWar() {
         SetHelpMessage(gText.Get("GW_ATK"), 1, 0, 1);
         gGangWarsState2 = 1;
         CVector tmp;
-        CVector* p = FindPlayerCoors_560ce0(&tmp, -1);
+        CVector* p = FindPlayerCoors(&tmp, -1);
         CVector d; // 12 bytes in the original frame (z unused)
         d.x = p->x - gAttackPos_9e2654.x;
         d.y = p->y - gAttackPos_9e2654.y;
@@ -697,7 +697,7 @@ void TellGangMembersTo(int mode) {
 // 0x4476d0
 bool CreateAttackWave(int difficulty, int wave) {
     CVector playerPos;
-    FindPlayerCoors_560ce0(&playerPos, -1);
+    FindPlayerCoors(&playerPos, -1);
     CPlayerPed* playerPed = FindPlayerPed(-1);
     if (gCurrArea != 0 || playerPos.z > (float)950.0) {
         return false;
@@ -875,13 +875,13 @@ bool CreateAttackWave(int difficulty, int wave) {
             int carModel = Func_632290(gGangIndex);
             if (carModel >= 0 && gStreamingInfo[carModel].loadState == 1) {
                 CVector p;
-                FindPlayerCoors_560ce0(&p, -1);
+                FindPlayerCoors(&p, -1);
                 g_9e25c8_d = (CVehicle*)Draft_42d630(carModel, p);
                 if (g_9e25c8_d != 0) {
                     g_9e25c8_d->RegisterReference(&g_9e25c8_d);
                     CVector p2;
                     // sic: the original pushes only these two of the four arguments (the callee reads the other two off the caller's stack)
-                    Func_4317b0_41e((CEntity*)g_9e25c8_d, FindPlayerCoors_560ce0(&p2, -1), 0, 0);
+                    Func_4317b0_41e((CEntity*)g_9e25c8_d, FindPlayerCoors(&p2, -1), 0, 0);
                     g_9e25c8_d->m_vehicleLowerFlagBytes[1] |= 8; // +0x42d
                     g_9e25c8_d->m_autoPilot.m_nCarMission = 0x3d;
                     g_9e25c8_d->m_autoPilot.m_nCruiseSpeed = 10;
@@ -947,7 +947,7 @@ bool CreateDefendingGroup(int unused) {
     nodePos.z = (float)(int)nodePtr->field_c * scale;
 
     CVector playerPos;
-    FindPlayerCoors_560ce0(&playerPos, -1);
+    FindPlayerCoors(&playerPos, -1);
     float dx = nodePos.x - playerPos.x;
     float dy = nodePos.y - playerPos.y;
     if (sqrt(dx * dx + dy * dy) <= 4e+01f) {
@@ -1023,7 +1023,7 @@ bool CreateDefendingGroup(int unused) {
         cPos.y = (float)(int)cNodePtr->field_a * scale;
         cPos.z = (float)(int)cNodePtr->field_c * scale;
         CVector p;
-        FindPlayerCoors_560ce0(&p, -1);
+        FindPlayerCoors(&p, -1);
         float cdx = p.x - cPos.x;
         float cdy = p.y - cPos.y;
         if (sqrt(cdx * cdx + cdy * cdy) > (float)25.0) {
@@ -1072,7 +1072,7 @@ bool AttackWaveOvercome() {
                     alive++;
                     CVector* pPos = PosOf_445(ped);
                     CVector playerPos;
-                    CVector* pp = FindPlayerCoors_560ce0(&playerPos, -1);
+                    CVector* pp = FindPlayerCoors(&playerPos, -1);
                     CVector delta; // only x and y contribute to the original 2D distance
                     delta.x = pPos->x - pp->x;
                     delta.y = pPos->y - pp->y;
@@ -1158,7 +1158,7 @@ bool MakePlayerGainInfluenceInZone(float factor) {
         }
     }
     if (!wasOurs && g_9e262c[1] != 0 && (int)g_9e262c[1] >= (int)g_9e262c[2] + (int)g_9e262c[0])
-        IncrementStat_572cd0(0xea, 1.0f);
+        IncrementStat(0xea, 1.0f);
     return remaining == 0;
 }
 
@@ -1176,7 +1176,7 @@ void StrengthenPlayerInfluenceInZone(int amount) {
     if (!wasOurs) {
         int now = g_9e262c[1];
         if (now != 0 && now >= (int)g_9e262c[2] + (int)g_9e262c[0])
-            IncrementStat_572cd0(0xea, 1.0f);
+            IncrementStat(0xea, 1.0f);
     }
 }
 
@@ -1191,7 +1191,7 @@ void MakeEnemyGainInfluenceInZone(int gang, int amount) {
         if (wasOurs) {
             int n = g_9e262c[1];
             if (n == 0 || n < g_9e262c[2] + g_9e262c[0])
-                IncrementStat_572cd0(0xeb, 1.0f);
+                IncrementStat(0xeb, 1.0f);
         }
     }
 }
@@ -1199,7 +1199,7 @@ void MakeEnemyGainInfluenceInZone(int gang, int amount) {
 // 0x448f50
 void StartOffensiveGangWar() {
     CVector tmp;
-    CVector* p = FindPlayerCoors_560ce0(&tmp, -1);
+    CVector* p = FindPlayerCoors(&tmp, -1);
     gOffensiveStartPos = *p;
     CZoneInfo* info = GetZoneInfo(&gOffensiveStartPos.x, &gGangZone);
     g_9e2620 = g_9e263c;
@@ -1265,7 +1265,7 @@ void DoStuffWhenPlayerVictorious() {
     GangMessage_4495("GW_YRS", "GW_YRS");
     gGangWarsProvocation = 0.0f;
     TellGangMembersTo(1);
-    IncrementStat_572cd0(0x44, 45.0f);
+    IncrementStat(0x44, 45.0f);
     Func_585ee0(0);
     float nextTime = gGangWarsTimeTillNextAttack - (float)240000.0;
     if (nextTime > (float)30000.0)
@@ -1386,13 +1386,13 @@ void UpdateGangWars() {
     if (gGangWarsState != 0) {
         // the player stays within 50 m of the zone rectangle (or indoors)
         bool inside = true;
-        if ((double)gGangZone->x1 - 50.0 > FindPlayerCoors_560ce0(&c1, -1)->x)
+        if ((double)gGangZone->x1 - 50.0 > FindPlayerCoors(&c1, -1)->x)
             inside = false;
-        else if ((double)gGangZone->x2 + 50.0 < FindPlayerCoors_560ce0(&c2, -1)->x)
+        else if ((double)gGangZone->x2 + 50.0 < FindPlayerCoors(&c2, -1)->x)
             inside = false;
-        else if ((double)gGangZone->y1 - 50.0 > FindPlayerCoors_560ce0(&c3, -1)->y)
+        else if ((double)gGangZone->y1 - 50.0 > FindPlayerCoors(&c3, -1)->y)
             inside = false;
-        else if ((double)gGangZone->y2 + 50.0 < FindPlayerCoors_560ce0(&c4, -1)->y)
+        else if ((double)gGangZone->y2 + 50.0 < FindPlayerCoors(&c4, -1)->y)
             inside = false;
         if (gCurrArea != 0 || inside)
             gGangZoneLastSeen = gTimeMs;
@@ -1418,7 +1418,7 @@ void UpdateGangWars() {
         }
     }
     bool clamp = true;
-    if (gGangWarsState == 0 && !Func_469de0() && FindPlayerCoors_560ce0(&c4, -1)->z <= 950.0)
+    if (gGangWarsState == 0 && !Func_469de0() && FindPlayerCoors(&c4, -1)->z <= 950.0)
         clamp = false;
     if (clamp && gGangWarsTimeTillNextAttack <= 30000.0)
         gGangWarsTimeTillNextAttack = 30000.0f;
@@ -1431,15 +1431,15 @@ void UpdateGangWars() {
             if (gGangWarsState == 0) {
                 double e = gGangWarsTimeTillNextAttack;
                 if (gWeatherRegion == 1)
-                    gGangWarsTimeTillNextAttack = (float)(e - (double)Func_41cbe0());
+                    gGangWarsTimeTillNextAttack = (float)(e - (double)GetTimeElapsedInMilliseconds());
                 else
-                    gGangWarsTimeTillNextAttack = (float)(e - (double)Func_41cbe0() * 0.05999999865889549);
+                    gGangWarsTimeTillNextAttack = (float)(e - (double)GetTimeElapsedInMilliseconds() * 0.05999999865889549);
             }
             if (!(0.0f <= gGangWarsTimeTillNextAttack))
                 StartDefensiveGangWar();
             break;
         case 1: {
-            CVector* p = FindPlayerCoors_560ce0(&c4, -1);
+            CVector* p = FindPlayerCoors(&c4, -1);
             float dx = p->x - gAttackPos_9e2654.x, dy = p->y - gAttackPos_9e2654.y;
             if (sqrt(dy * dy + dx * dx) < 70.0f) {
                 if (CreateDefendingGroup(0)) {
@@ -1448,7 +1448,7 @@ void UpdateGangWars() {
                 }
                 break;
             }
-            g_9e25e4 -= Func_41cbe0();
+            g_9e25e4 -= GetTimeElapsedInMilliseconds();
             if (g_9e25e4 >= 0)
                 break;
             PrintMessageNow(gText.Get("GW_NOSH"), 4500, 1, 1);
@@ -1471,7 +1471,7 @@ void UpdateGangWars() {
                 ReleasePedsInAttackWave(1, 0);
                 break;
             }
-            g_9e25e4 -= Func_41cbe0();
+            g_9e25e4 -= GetTimeElapsedInMilliseconds();
             if (g_9e25e4 >= 0)
                 break;
             gGangWarsState2 = 0;
@@ -1504,12 +1504,12 @@ void UpdateGangWars() {
     }
     if (!gGangWarsState2)
         return;
-    CVector* p = FindPlayerCoors_560ce0(&c4, -1);
+    CVector* p = FindPlayerCoors(&c4, -1);
     float dx = p->x - gAttackPos_9e2654.x, dy = p->y - gAttackPos_9e2654.y;
     if (!(sqrt(dx * dx + dy * dy) < 150.0f))
         g_9e2632 = 0;
     else if (!g_9e2632) {
-        StreamGangs(FindPlayerCoors_560ce0(&c4, -1));
+        StreamGangs(FindPlayerCoors(&c4, -1));
         g_9e2632 = 1;
     }
 }

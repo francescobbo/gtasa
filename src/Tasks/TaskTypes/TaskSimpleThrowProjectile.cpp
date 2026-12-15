@@ -116,7 +116,7 @@ void CTaskSimpleThrowProjectile::Func_63f430(char a, CEntity* b, CVector* c) {
 // 0x64c2b0
 bool CTaskSimpleThrowProjectile::ProcessPed(CPed* p) {
     CPed* ped = p;
-    CWeaponInfo* wi = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1);
+    CWeaponInfo* wi = GetWeaponInfo(ped->m_weapons[ped->m_currentWeaponSlot].type, 1);
     if (m_bIsFinished || !((wi->flags >> 8) & 1))
         return true;
     if (!m_Anim) {

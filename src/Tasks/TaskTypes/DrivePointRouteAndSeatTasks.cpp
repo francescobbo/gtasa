@@ -173,7 +173,7 @@ CTask* CTaskComplexEnterCarAsPassenger::Clone() {
 }
 // ---- 0x669290 CTaskSimpleCarDrive::ProcessPed (process)
 extern CUpsideDownCarCheck gScrB;   // 0xac029c
-unsigned Func_41cbe0();    // 0x41cbe0 the frame's time step (ms)
+unsigned GetTimeElapsedInMilliseconds();    // 0x41cbe0 the frame's time step (ms)
 int Func_65d7f0(int group, int id);                             // 0x65d7f0 the anim of a vehicle anim group
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);          // 0x4e07c0 the clump's anim by id
 int RandomRange(int lo, int hi);                                    // 0x407320
@@ -497,7 +497,7 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed* p) {
         if (ped != pl && (FindPlayerPed(-1)->m_nPedFlags & 0x100) && ((intptr_t)FindPlayerPed(-1)->m_pVehicle) == (intptr_t)*veh)
             ped->Say(0x22, 0, 1.0f, 0, 0, 0);
         if (!group || (&group->membership)->IsLeader(ped)) {
-            m_nTimePassedSinceCarUpSideDown += Func_41cbe0();
+            m_nTimePassedSinceCarUpSideDown += GetTimeElapsedInMilliseconds();
             if ((unsigned)m_nTimePassedSinceCarUpSideDown > 2000) {
                 CEventCarUpsideDown ev(*veh);
                 ped->m_intelligence->GetEventGroup()->Add(&ev, 0);

@@ -91,7 +91,7 @@ extern unsigned char gMissionPackGame;
 extern CText gText;                 // 0x949960
 extern float gMouseAccelHorzntl;
 extern char gField_c33931;
-extern char g_cb92d2;
+extern char gEnableMouseSteering;
 extern float gLodDistScale;
 float Func_737a70(const char* s, bool a, bool b); // 0x737a70: string width
 extern CText gText;      // 0x949960
@@ -348,7 +348,7 @@ void* MemCalloc(size_t n, size_t size, unsigned int hint);   // 0x7786b0 (Memory
 void RwFree(void* p);                                         // 0x778680
 extern char gGxtBuf2[552];               // 0xca7a20
 extern char gStatNameBuf[356];               // 0xbfe9b0
-extern char g_cb92d2;                 // 0xcb92d2
+extern char gEnableMouseSteering;                 // 0xcb92d2
 extern float gMouseAccelHorzntl;                // 0xbfc05c
 #define SW gScreenW
 #define SH gScreenH
@@ -462,7 +462,7 @@ extern char gDisplayHud;
 extern int gEntryExitState;                    // 0x9e22a4
 extern int gVehNameState;               // 0xc35578
 extern int gScreenH;                    // 0xca3db4
-unsigned Func_41cbe0();        // 0x41cbe0: frame time (ms)
+unsigned GetTimeElapsedInMilliseconds();        // 0x41cbe0: frame time (ms)
 void Func_736c90(float a);              // 0x736c90
 void Func_5a3fb0();                 // 0x5a3fb0: radar map
 void DrawBlips();                 // 0x5a59f0: radar blips
@@ -569,7 +569,7 @@ void Func_595580(CPed* ped, int x, int y, float alpha); // 0x595580
                 }                                          \
                 break;                                     \
             case 2:                                        \
-                fade += Func_41cbe0();            \
+                fade += GetTimeElapsedInMilliseconds();            \
                 if (1000.0 < fade) {                       \
                     fade = 1000;                           \
                     state = 1;                             \
@@ -577,7 +577,7 @@ void Func_595580(CPed* ped, int x, int y, float alpha); // 0x595580
                 ALPHA;                                     \
                 break;                                     \
             case 3:                                        \
-                fade -= Func_41cbe0();            \
+                fade -= GetTimeElapsedInMilliseconds();            \
                 if (fade < 0.0f) {                         \
                     fade = 0;                              \
                     state = 0;                             \
@@ -643,7 +643,7 @@ void ProcessWindowMessages();     // 0x77aa40
 void UpdatePads();     // 0x552d70
 extern int gQuitFlag; // 0xca3dbc (0: no CD)
 int GxtStrlen(const char* s); // 0x6cb670
-unsigned Func_41cbe0(); // 0x41cbe0
+unsigned GetTimeElapsedInMilliseconds(); // 0x41cbe0
 extern float gFadeStartTime;
 extern float gLoadingStartTime;
 extern bool gField_c36431_59c;
@@ -1001,7 +1001,7 @@ void Func_595410(int player, int x, int y) {
 // 0x595580
 void Func_595580(CPed* ped, int x, int y, float alpha) {
     int type = WSLOT_595(ped)->type;
-    int clipSize = GetWeaponInfo_7771e0(type, ped->GetCurrentWeaponSkill())->clipSize;
+    int clipSize = GetWeaponInfo(type, ped->GetCurrentWeaponSkill())->clipSize;
     int total = WSLOT_595(ped)->total;
     if (clipSize >= 2 && clipSize < 1000) {
         if (WSLOT_595(ped)->type == 0x25) {
@@ -1030,8 +1030,8 @@ void Func_595580(CPed* ped, int x, int y, float alpha) {
     float left = total - WSLOT_595(ped)->inClip;
     if (left <= 9999.0 && left != 9999.0f && !CDarkel::FrenzyOnGoing()) {
         int t = WSLOT_595(ped)->type;
-        if (t != 0 && t != 0x28 && (unsigned)(t - 10) > 5 && t != 0x2e && GetWeaponInfo_7771e0(t, 1)->fireType != 5 &&
-            GetWeaponInfo_7771e0(WSLOT_595(ped)->type, 1)->slot > 1) {
+        if (t != 0 && t != 0x28 && (unsigned)(t - 10) > 5 && t != 0x2e && GetWeaponInfo(t, 1)->fireType != 5 &&
+            GetWeaponInfo(WSLOT_595(ped)->type, 1)->slot > 1) {
             CRGBA c;
             FontSetColor(*gHudColours.GetRGB(&c, 3, (unsigned char)alpha));
             PrintString((float)x, (float)y, gGxtBuf);

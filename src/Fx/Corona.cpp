@@ -72,7 +72,7 @@ extern float gTimeStep;
 extern short gWeatherRegion;
 int RandomRange(int lo, int hi);
 float RandomFloat(float lo, float hi);
-bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b);
+bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b);
 extern float gWind;
 bool TestLineSphere(const float* line, const float* sphere);
 extern int gNumTempVerts;
@@ -98,7 +98,7 @@ bool PlayerNoRain();
 void SaveRenderStates();
 void SetRenderStates();
 void RestoreRenderStates();
-CVector* FindPlayerCoors_560ce0(CVector* out, int n);
+CVector* FindPlayerCoors(CVector* out, int n);
 bool VectorsDiffer(const CVector* a, const CVector* b);
 extern int gNumCoronas;
 extern CRegisteredCorona gCoronas_ccdfd8[64];
@@ -374,13 +374,13 @@ CRGBA::CRGBA(unsigned char r_, unsigned char g_, unsigned char b_, unsigned char
     a = a_;
 }
 // 0x72f360
-unsigned short Func_72f360() { return gCurColours_c0f6a0.m_nSunCoronaRed; }
+unsigned short Func_72f360() { return gCurColours.m_nSunCoronaRed; }
 
 // 0x72f370
-unsigned short Func_72f370() { return gCurColours_c0f6a0.m_nSunCoronaGreen; }
+unsigned short Func_72f370() { return gCurColours.m_nSunCoronaGreen; }
 
 // 0x72f380
-unsigned short Func_72f380() { return gCurColours_c0f6a0.m_nSunCoronaBlue; }
+unsigned short Func_72f380() { return gCurColours.m_nSunCoronaBlue; }
 
 int FindTxdSlot(const char* name);                           // 0x765ea0
 void PushCurrentTxd();                                       // 0x765cd0
@@ -392,7 +392,7 @@ void SetCurrentTxd(int slot);                                // 0x766020
 void PopCurrentTxd();                                        // 0x765ce0
 // 0x72f390
 float Func_72f390() {
-    return gCurColours_c0f6a0.m_fSunSize / 10.0;
+    return gCurColours.m_fSunSize / 10.0;
 }
 
 // corona textures from the particle dictionary; every corona slot free
@@ -528,7 +528,7 @@ void UpdateCoronas() {
         state |= 2;
     if (cam.m_bLookingBehind)
         state |= 4;
-    if (gCamera.Func_5175b0() == 0)
+    if (gCamera.GetLookDirection() == 0)
         state |= 8;
     if (state == gCamState_cceed8) {
         int n = gCamChangedFrames_ccdfcc - 1;
@@ -799,9 +799,9 @@ void RenderSunReflection() {
     f = FadeByCameraDist_730510(2372.0f, -1854.0f, 0.0f, 350.0f) * f;
     f = FadeByCameraDist_730510(-1633.0f, 106.0f, 0.0f, 250.0f) * f;
     f = (float)(f * 0.25);
-    unsigned char r = (unsigned char)(int)((gCurColours_c0f6a0.m_nSunCoreRed + gCurColours_c0f6a0.m_nSunCoronaRed) * f);
-    unsigned char g = (unsigned char)(int)((gCurColours_c0f6a0.m_nSunCoreGreen + gCurColours_c0f6a0.m_nSunCoronaGreen) * f);
-    unsigned char b = (unsigned char)(int)(f * (gCurColours_c0f6a0.m_nSunCoreBlue + gCurColours_c0f6a0.m_nSunCoronaBlue));
+    unsigned char r = (unsigned char)(int)((gCurColours.m_nSunCoreRed + gCurColours.m_nSunCoronaRed) * f);
+    unsigned char g = (unsigned char)(int)((gCurColours.m_nSunCoreGreen + gCurColours.m_nSunCoronaGreen) * f);
+    unsigned char b = (unsigned char)(int)(f * (gCurColours.m_nSunCoreBlue + gCurColours.m_nSunCoronaBlue));
     CVector* cp = CamPos_72b();
     float px = (float)(sun[0] * 40.0) + cp->x;
     float py = cp->y + (float)(sun[1] * 40.0);
@@ -1027,14 +1027,14 @@ void Func_731140() {
     if (!Func_54c250())
         return;
     if (-0.1f < gSunDirs[gTimeCycleIndex][2]) {
-        float size = (float)(gCurColours_c0f6a0.m_fSunSize / 10.0 * 27.334999084472656);
-        RegisterCorona_730ca0(1, 0, (unsigned char)gCurColours_c0f6a0.m_nSunCoreRed, (unsigned char)gCurColours_c0f6a0.m_nSunCoreGreen,
-                              (unsigned char)gCurColours_c0f6a0.m_nSunCoreBlue, 0xff, &p, size, 999999.9f, gCoronaTextures[0], 0, 0,
+        float size = (float)(gCurColours.m_fSunSize / 10.0 * 27.334999084472656);
+        RegisterCorona_730ca0(1, 0, (unsigned char)gCurColours.m_nSunCoreRed, (unsigned char)gCurColours.m_nSunCoreGreen,
+                              (unsigned char)gCurColours.m_nSunCoreBlue, 0xff, &p, size, 999999.9f, gCoronaTextures[0], 0, 0,
                               0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 0);
         if (0.0f < gSunDirs[gTimeCycleIndex][2] && gCurrArea == 0) {
-            size = (float)(gCurColours_c0f6a0.m_fSunSize / 10.0 * 60.0);
-            RegisterCorona_730ca0(2, 0, (unsigned char)gCurColours_c0f6a0.m_nSunCoronaRed, (unsigned char)gCurColours_c0f6a0.m_nSunCoronaGreen,
-                                  (unsigned char)gCurColours_c0f6a0.m_nSunCoronaBlue, 0xff, &p, size, 999999.9f, gCoronaTextures[0],
+            size = (float)(gCurColours.m_fSunSize / 10.0 * 60.0);
+            RegisterCorona_730ca0(2, 0, (unsigned char)gCurColours.m_nSunCoronaRed, (unsigned char)gCurColours.m_nSunCoronaGreen,
+                                  (unsigned char)gCurColours.m_nSunCoronaBlue, 0xff, &p, size, 999999.9f, gCoronaTextures[0],
                                   1, 0, 1, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 0);
         }
     }
@@ -1115,9 +1115,9 @@ void CEntity::ProcessLightsForEntity() {
                     pos.y = tc.y + pos.y;
                     pos.z = tc.z + pos.z;
                     RegisterCorona(((uintptr_t)eb + u + 0x21), 0,
-                                   (unsigned char)(int)(f * (gCurColours_c0f6a0.m_nSunCoreRed + 0x1fe) / 3.0),
-                                   (unsigned char)(int)((gCurColours_c0f6a0.m_nSunCoreGreen + 0x1fe) * f / 3.0),
-                                   (unsigned char)(int)(f * (gCurColours_c0f6a0.m_nSunCoreBlue + 0x1fe) / 3.0),
+                                   (unsigned char)(int)(f * (gCurColours.m_nSunCoreRed + 0x1fe) / 3.0),
+                                   (unsigned char)(int)((gCurColours.m_nSunCoreGreen + 0x1fe) * f / 3.0),
+                                   (unsigned char)(int)(f * (gCurColours.m_nSunCoreBlue + 0x1fe) / 3.0),
                                    0xff, &pos, (float)(sqrtf(dist) * (gSunGlare * 0.5)), 120.0f, 0, 0, 0,
                                    0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 0);
                 }
@@ -1278,7 +1278,7 @@ void CEntity::ProcessLightsForEntity() {
                 intensity = (float)(intensity * 1.9f);
                 sizeMul = 2.0f;
             }
-            float lm = (float)(gCurColours_c0f6a0.m_fSpriteBrightness / 10.0);
+            float lm = (float)(gCurColours.m_fSpriteBrightness / 10.0);
             intensity = lm * intensity;
             RegisterCorona_730ca0(((uintptr_t)eb + u), 0, (unsigned char)(int)(fx->r * intensity),
                                   (unsigned char)(int)(fx->g * intensity), (unsigned char)(int)(intensity * fx->b),

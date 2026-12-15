@@ -81,7 +81,7 @@ public:
     float GetF2ndSteerAngle();                                                                            // 0x6cdec0 gets m_f2ndSteerAngle (next to the setter, no caller)
     void SetF2ndSteerAngle(float a0);                                                                   // 0x6cdeb0 sets m_f2ndSteerAngle (out-of-line inline setter, no caller)
     bool Func_450e40();                                                                             // 0x450e40
-    int Func_70b040();                                                                              // 0x70b040
+    int GetVehicleAppearance();                                                                              // 0x70b040
     void FlyingControl(int a0, float a1, float a2, float a3, float a4);                               // 0x712740
     void UpdateComponentTilt(RwFrame* frame, float heightA, float heightB, CVector anchor, bool flip); // 0x715cf0
     virtual ~CVehicle();

@@ -102,7 +102,7 @@ void CTaskSimpleUseGun::Func_6452c0(CPed* ped) {
         duck = ped->GetIntelligence()->GetTaskDuck(1);
     CWeaponInfo* info = weapon_info;
     if (field_2c) {
-        if (field_f == 7 && -8.0f < field_2c->blendDelta && 0.0f < field_2c->blendAmount && field_10 < 4)
+        if (field_f == 7 && -8.0f < field_2c->blendDelta && 0.0f < field_2c->blendAmount && m_nLastCommand < 4)
             field_2c->blendDelta = -8.0f;
         field_2c->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
         field_2c = 0;
@@ -120,8 +120,8 @@ void CTaskSimpleUseGun::Func_6452c0(CPed* ped) {
                 else
                     ready = !duck || !((CTaskSimpleDuck*)duck)->IsTaskInUseByOtherTasks();
                 if (!ready) {
-                    if (field_10 == 2 || field_10 == 3)
-                        field_10 = 1;
+                    if (m_nLastCommand == 2 || m_nLastCommand == 3)
+                        m_nLastCommand = 1;
                     return;
                 }
             } else if (duck && ((CTaskSimpleDuck*)duck)->StopFireGun()) {
@@ -131,7 +131,7 @@ void CTaskSimpleUseGun::Func_6452c0(CPed* ped) {
                 field_36 = field_34;
             int id = ((ped->m_nPedFlags & 0x4000000) && (info->flags & 0x2000)) ? 0xe1 : 0xe0;
             field_2c = CAnimManager::BlendAnimation(ped->m_rwObject, info->animGroup, id, 8.0f);
-            if (field_10 == 4 && (info->flags & 0x4000)) {
+            if (m_nLastCommand == 4 && (info->flags & 0x4000)) {
                 field_2c->SetCurrentTime(info->Func_625970((ped->m_nPedFlags >> 26) & 1));
                 field_2c->flags &= 0xfffe;
             }
@@ -141,7 +141,7 @@ void CTaskSimpleUseGun::Func_6452c0(CPed* ped) {
         case 4: {
             if (duck && ((CTaskSimpleDuck*)duck)->StopFireGun())
                 return;
-            if (field_10 != 4)
+            if (m_nLastCommand != 4)
                 field_36 = (info->flags & 0x800) ? 2 : 1;
             if (field_36 > 0) {
                 int id = ((ped->m_nPedFlags & 0x4000000) && (info->flags & 0x2000)) ? 0xe3 : 0xe2;
@@ -170,7 +170,7 @@ void CTaskSimpleUseGun::Func_6452c0(CPed* ped) {
             m_IsFinished = 1;
             break;
     }
-    field_10 = field_f;
+    m_nLastCommand = field_f;
     field_f = 0;
 }
 
@@ -238,7 +238,7 @@ bool CTaskSimpleGunControl::ProcessPed(CPed* p) {
         }
     }
     if (!haveInfo)
-        info = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, ped->GetCurrentWeaponSkill());
+        info = GetWeaponInfo(ped->m_weapons[ped->m_currentWeaponSlot].type, ped->GetCurrentWeaponSkill());
     if (ped->m_weapons[ped->m_currentWeaponSlot].state == 2 && (info->flags & 0x1000)) {
         res = 4;
     } else {
@@ -275,13 +275,13 @@ bool CTaskSimpleGunControl::ProcessPed(CPed* p) {
                     if (ug)
                         ug->field_34 = m_burstAmmoCnt;
                 } else {
-                    if (m_nextAtkTimeMs == (unsigned)-1 && ug && ug->field_10 != 3)
+                    if (m_nextAtkTimeMs == (unsigned)-1 && ug && ug->m_nLastCommand != 3)
                         m_nextAtkTimeMs = 0;
                     res = 1;
                 }
                 break;
             case 4:
-                if (ug && ug->field_10 == 4) {
+                if (ug && ug->m_nLastCommand == 4) {
                     res = 6;
                     m_firingTask = 6;
                 } else {
@@ -304,7 +304,7 @@ bool CTaskSimpleGunControl::ProcessPed(CPed* p) {
     if (flag || m_leisureDurMs == 0) {
         if (!ug || (m_firingTask == 6 && ug->m_IsFinished)) {
             field_8 = 1;
-        } else if (ug->m_HasFiredGun && ug->field_10 != 2 && ug->field_10 != 3) {
+        } else if (ug->m_HasFiredGun && ug->m_nLastCommand != 2 && ug->m_nLastCommand != 3) {
             ug->field_38 = 2;
             ug->m_HasFiredGun = 0;
             field_8 = 1;
@@ -357,7 +357,7 @@ bool CTaskSimpleGunControl::ProcessPed(CPed* p) {
     float d2 = d.x * d.x + d.y * d.y + d.z * d.z;
     if (ug) {
         bool aim;
-        if (6.0f > d2 && !(ug->field_10 == 3 && !(info->flags & 0x20)))
+        if (6.0f > d2 && !(ug->m_nLastCommand == 3 && !(info->flags & 0x20)))
             aim = true;
         else
             aim = flag;
@@ -378,7 +378,7 @@ void ThrowAnimFinishCB(CAnimBlendAssociation* assoc, void* task); // 0x63f4b0
 
 // 0x645ee0
 void CTaskSimpleThrowProjectile::StartThrowAnim(CPed* ped) {
-    CWeaponInfo* info = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1);
+    CWeaponInfo* info = GetWeaponInfo(ped->m_weapons[ped->m_currentWeaponSlot].type, 1);
     int id;
     float blend;
     if (!field_9) {
@@ -581,7 +581,7 @@ CTask* CTaskComplexKillPedOnFoot::ControlSubTask(CPed* p) {
         switch (m_pSubTask->GetTaskType()) {
             case 0x3e9: {
                 ((CTaskComplexKillPedOnFootMelee*)m_pSubTask)->field_30 = field_c & 1;
-                if (!ped->m_weapons[ped->m_currentWeaponSlot].Func_76dcb0()) {
+                if (!ped->m_weapons[ped->m_currentWeaponSlot].IsTypeMelee()) {
                     next = 0x3ea;
                     break;
                 }
@@ -628,7 +628,7 @@ CTask* CTaskComplexKillPedOnFoot::ControlSubTask(CPed* p) {
             }
             case 0x3ea: {
                 ((CTaskComplexKillPedOnFootArmed*)m_pSubTask)->m_bShotFiredByPlayer = field_c & 1;
-                if (ped->m_weapons[ped->m_currentWeaponSlot].Func_76dcb0() && !ped->IsPlayer()) {
+                if (ped->m_weapons[ped->m_currentWeaponSlot].IsTypeMelee() && !ped->IsPlayer()) {
                     next = 0x3e9;
                 } else if (ped->m_weapons[ped->m_currentWeaponSlot].total == 0 && !ped->IsPlayer()) {
                     int i;
@@ -669,7 +669,7 @@ CTask* CTaskComplexKillPedOnFoot::ControlSubTask(CPed* p) {
             case 0x3eb: {
                 CPed* t = m_PedToKill;
                 if (!(t->m_nPedFlags & 0x100)) {
-                    next = ped->m_weapons[ped->m_currentWeaponSlot].Func_76dcb0() ? 0x3e9 : 0x3ea;
+                    next = ped->m_weapons[ped->m_currentWeaponSlot].IsTypeMelee() ? 0x3e9 : 0x3ea;
                     break;
                 }
                 CVehicle* veh = t->m_pVehicle;
@@ -817,7 +817,7 @@ CTask* CTaskComplexKillPedOnFootMelee::ControlSubTask(CPed* p) {
 
 // 0x647ae0
 CTask* CTaskComplexKillPedOnFootArmed::CreateSubTask(int type, CPed* ped) {
-    CWeaponInfo* info = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, ped->GetCurrentWeaponSkill());
+    CWeaponInfo* info = GetWeaponInfo(ped->m_weapons[ped->m_currentWeaponSlot].type, ped->GetCurrentWeaponSkill());
     switch (type) {
         case 0x19f:
             return new CTaskSimpleDuck(0, (unsigned short)m_lengthOfDuck, -1);
@@ -1151,7 +1151,7 @@ void CTaskSimpleGangDriveBy::FireGun(CPed* ped) {
             return;
         }
         CVector start;
-        gCamera.Func_521880(range, muzzle, &start.x, &aim.x);
+        gCamera.Find3rdPersonCamTargetVector(range, muzzle, &start.x, &aim.x);
         aim.x = aim.x - muzzle.x;
         aim.y = aim.y - muzzle.y;
         aim.z = aim.z - muzzle.z;
@@ -1180,7 +1180,7 @@ void CTaskSimpleGangDriveBy::FireGun(CPed* ped) {
     CMatrix* vm;
     float d;
     unsigned short animId = m_pAnimAssoc ? (unsigned short)m_pAnimAssoc->animId : 0;
-    if ((m_pAnimAssoc && (animId == 0xe7 || animId == 0xec)) || field_14 == 1) {
+    if ((m_pAnimAssoc && (animId == 0xe7 || animId == 0xec)) || m_nFakeShootDirn == 1) {
         // right side: the plane x = min.x - 0.2 in the vehicle's frame
         vm = ped->m_pVehicle->m_matrix;
         d = vm->right.y * aim.y + vm->right.x * aim.x + vm->right.z * aim.z;
@@ -1193,7 +1193,7 @@ void CTaskSimpleGangDriveBy::FireGun(CPed* ped) {
             aimPoint.y = aim.y * f + muzzle.y;
             aimPoint.z = aim.z * f + muzzle.z;
         }
-    } else if ((m_pAnimAssoc && (animId == 0xeb || animId == 0xe8)) || field_14 == 3) {
+    } else if ((m_pAnimAssoc && (animId == 0xeb || animId == 0xe8)) || m_nFakeShootDirn == 3) {
         // left side: the plane x = max.x + 0.2
         vm = ped->m_pVehicle->m_matrix;
         d = vm->right.y * aim.y + vm->right.x * aim.x + vm->right.z * aim.z;
@@ -1205,7 +1205,7 @@ void CTaskSimpleGangDriveBy::FireGun(CPed* ped) {
             aimPoint.y = aim.y * f + muzzle.y;
             aimPoint.z = aim.z * f + muzzle.z;
         }
-    } else if ((m_pAnimAssoc && (animId == 0xea || animId == 0xee)) || field_14 == 2) {
+    } else if ((m_pAnimAssoc && (animId == 0xea || animId == 0xee)) || m_nFakeShootDirn == 2) {
         // back: the plane y = min.y - 0.2 (the matrix's up row is the vehicle's heading)
         vm = ped->m_pVehicle->m_matrix;
         d = vm->up.y * aim.y + vm->up.x * aim.x + vm->up.z * aim.z;
@@ -1278,14 +1278,14 @@ void CTaskSimpleGangDriveBy::Func_648fd0(CPed* ped) {
         }
         CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
         CVector w = CVector(pp->x, pp->y, (float)(pp->z + 0.699999988079071));
-        gCamera.Func_521880(range, w, &w.x, &off.x);
+        gCamera.Find3rdPersonCamTargetVector(range, w, &w.x, &off.x);
     } else {
         CEntity* t = m_pTargetEntity;
         bool zero = m_vecCoords.x == 0.0f && m_vecCoords.y == 0.0f && m_vecCoords.z == 0.0f;
         if (t) {
             if (zero) {
                 if ((t->m_typeStatus & 7) == 3) {
-                    ((CPed*)t)->GetBonePosition_600510(&off, 3, false);
+                    ((CPed*)t)->GetBonePosition(&off, 3, false);
                 } else {
                     CVector* tp = t->m_matrix ? &t->m_matrix->pos : (CVector*)&t->m_placement;
                     off = *tp;
@@ -1304,7 +1304,7 @@ void CTaskSimpleGangDriveBy::Func_648fd0(CPed* ped) {
         }
     }
     CVector bone = CVector(0.0f, 0.0f, 0.0f);
-    ped->GetBonePosition_600510(&bone, 0x16, false);
+    ped->GetBonePosition(&bone, 0x16, false);
     CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     bone.x = pp->x;
     bone.y = pp->y;
@@ -1366,7 +1366,7 @@ CTask* CTaskComplexDestroyCar::ControlSubTask(CPed* p) {
     if (type == 0x3ec) {
         int idx = ped->m_currentWeaponSlot;
         CWeapon* w = &ped->m_weapons[idx];
-        if (w->Func_76dcb0())
+        if (w->IsTypeMelee())
             return m_pSubTask;
         next = 0x3ed;
     } else if (type == 0x3ed) {
@@ -1464,7 +1464,7 @@ void CTaskComplexDestroyCarArmed::CalculateSearchPositionAndRanges(CPed* p) {
     m_PedVehDist = sqrt(field_14[6] * field_14[6] + field_14[7] * field_14[7] + field_14[8] * field_14[8]);
     CPed* ped = p;
     int weapon = ped->m_weapons[ped->m_currentWeaponSlot].type;
-    CWeaponInfo* info = GetWeaponInfo_7771e0(weapon, ped->GetCurrentWeaponSkill());
+    CWeaponInfo* info = GetWeaponInfo(weapon, ped->GetCurrentWeaponSkill());
     float range = (float)(info->range * 0.5);
     field_14[9] = range;
     float w = (float)(range * 0.8999999761581421);
@@ -1512,7 +1512,7 @@ void* CTaskComplexDestroyCarArmed::Func_649c20(int a, CPed* p) {
         return 0;
     CPed* ped = p;
     int weapon = ped->m_weapons[ped->m_currentWeaponSlot].type;
-    CWeaponInfo* info = GetWeaponInfo_7771e0(weapon, ped->GetCurrentWeaponSkill());
+    CWeaponInfo* info = GetWeaponInfo(weapon, ped->GetCurrentWeaponSkill());
     if ((info->flags >> 8 & 1) == 0)
         return new CTaskSimpleGunControl((CEntity*)m_VehToDestroy, 0);
     return new CTaskSimpleThrowControl((CEntity*)m_VehToDestroy, 0);
@@ -1784,7 +1784,7 @@ CTask* CTaskComplexKillPedOnFoot::CreateNextSubTask(CPed* p) {
             ped->SetCurrentWeapon(0x16);
             ped->SetMoveState(1);
         }
-        if (!ped->m_weapons[ped->m_currentWeaponSlot].Func_76dcb0()) {
+        if (!ped->m_weapons[ped->m_currentWeaponSlot].IsTypeMelee()) {
             return new CTaskComplexKillPedOnFootArmed(m_PedToKill, 0, 0, 0, 0);
         }
         return new CTaskComplexKillPedOnFootMelee(m_PedToKill);
@@ -1817,7 +1817,7 @@ CTask* CTaskComplexKillPedOnFoot::CreateNextSubTask(CPed* p) {
     if (((CTaskComplexDragPedFromCar*)m_pSubTask)->flag_10_2) { // the sub task has type 0x2bf (drag ped from car)
         return new CTaskComplexDestroyCar(m_PedToKill->m_pVehicle, 0, 0, 0);
     }
-    if (ped->m_weapons[ped->m_currentWeaponSlot].Func_76dcb0()) {
+    if (ped->m_weapons[ped->m_currentWeaponSlot].IsTypeMelee()) {
         return 0;
     }
     return 0;
@@ -1872,7 +1872,7 @@ CTask* CTaskComplexKillPedOnFoot::CreateFirstSubTask(CPed* p) {
                 } else if (!veh->CanPedOpenLocks(ped)) {
                     destroy = true;
                 } else if (veh->m_nVehicleType == 9 &&
-                           !ped->m_weapons[ped->m_currentWeaponSlot].Func_76dcb0()) {
+                           !ped->m_weapons[ped->m_currentWeaponSlot].IsTypeMelee()) {
                     destroy = true;
                 } else if (veh->m_nVehicleType == 5) {
                     destroy = true;
@@ -1897,7 +1897,7 @@ CTask* CTaskComplexKillPedOnFoot::CreateFirstSubTask(CPed* p) {
                 }
             }
         } else {
-            if (ped->m_weapons[ped->m_currentWeaponSlot].Func_76dcb0()) {
+            if (ped->m_weapons[ped->m_currentWeaponSlot].IsTypeMelee()) {
                 result = new CTaskComplexKillPedOnFootMelee(m_PedToKill);
                 timer_start = gTimeMs;
                 timer_duration = 2000;

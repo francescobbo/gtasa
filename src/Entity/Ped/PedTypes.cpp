@@ -89,7 +89,7 @@ void ProcessScriptedTaskRecords() {
                         continue;
                 } else {
                     CTaskManager* tm = ped->m_intelligence->GetTaskManager();
-                    if (tm->Func_6ad8d0() == r->m_task) {
+                    if (tm->GetActiveTask() == r->m_task) {
                         r->m_status = 1;
                         continue;
                     }

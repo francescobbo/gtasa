@@ -56,7 +56,7 @@ void ReleaseWeather();
 extern float gTimeScale;
 void UpdateVehicleRoadCollision_423650(CVehicle* vehicle);
 void SteerAICarWithPhysicsFollowPath(CVehicle* vehicle, float* steer, float* gas, float* brake, char* handbrake);
-CVector* FindPlayerCoors_560ce0(CVector* out, int player);
+CVector* FindPlayerCoors(CVector* out, int player);
 void Func_434e70_4367(CVehicle* v);
 float Func_429a70_41e(CVehicle* v);
 extern char gUseCarAI[16];
@@ -85,7 +85,7 @@ void SteerAICarWithPhysicsFollowPath_Racing(CBmx* veh_, float* steer, float* gas
 void Draft_434f80(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake);
 void Func_423fc0(CPhysical* p1, unsigned* out0, float* out1, float* out2, char* out3);
 CVector* FindPlayerSpeed(int player);
-CPhysical* Func_560df0_41e(int player);
+CPhysical* FindPlayerEntity(int player);
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v);
 void Draft_435f40(CVehicle* veh, float* steer, float* gas, float* brake, char* handbrake);
 extern void (*gCheatFunctions[0x5c])();
@@ -94,7 +94,7 @@ extern char gCutsceneRunning;
 extern char gCheated;
 unsigned GetUppercaseKey(const char* s);
 extern CText gText;
-void IncrementStat_572cd0(unsigned short stat, float v);
+void IncrementStat(unsigned short stat, float v);
 void SetPedSlots(int* models);
 void EverybodyAttacksPlayerCheat();
 void MoreBulkCall_43b160();
@@ -341,7 +341,7 @@ CEntity* gPlayerLastVehicle; // 0x9e1534 (the player's last vehicle, a registere
 int gPedScanIndex; // 0x9e1530 ped pool scan index
 extern float gWind;                                        // 0xd0d040 (rain)
 extern unsigned char gClockHours;                          // 0xbfd4c7
-CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
+CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 float Func_56f540(unsigned short stat);                    // 0x56f540
 int RandomRange(int lo, int hi);                           // 0x407320
 bool RequestPlayerConversation(CPed* ped);                           // 0x4ee730
@@ -414,7 +414,7 @@ static bool PickLine_43d(CPed* ped, CPed* player, short* line) {
         case 2: {
             int v = (int)(Func_56f540(0x42) + (seed & 0x1ff) - 256.0);
             char** d = (*(char***)&((CPed*)FindPlayerPed(-1))->m_playerData);
-            if (!((CClothes*)d[1])->Func_5bb6b0(0))
+            if (!((CClothes*)d[1])->HasVisibleNewHairCut(0))
                 return false;
             if (v > 500) {
                 if (!RequestPlayerConversation(ped))
@@ -505,7 +505,7 @@ bool CConversationForPed::IsPlayerInPositionForConversation(int checkGroup) {
     const CVector& partnerPos = partnerPed->m_matrix ? partnerPed->m_matrix->pos
                                                      : *partnerPed->m_placement.GetPos();
     CVector tmp;
-    const CVector& playerPos = *FindPlayerCoors_560ce0(&tmp, -1);
+    const CVector& playerPos = *FindPlayerCoors(&tmp, -1);
     float x = playerPos.x - partnerPos.x;
     float y = playerPos.y - partnerPos.y;
     float z = playerPos.z - partnerPos.z;
@@ -647,7 +647,7 @@ void UpdatePedToPlayerConversations() {
                     continue;
                 pp = PosOf_43d(ped);
                 CVector t;
-                q = FindPlayerCoors_560ce0(&t, -1);
+                q = FindPlayerCoors(&t, -1);
                 CVector e;
                 e.x = pp->x - q->x;
                 e.y = pp->y - q->y;

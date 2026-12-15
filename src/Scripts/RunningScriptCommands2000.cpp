@@ -94,7 +94,7 @@ bool Draft_431b00(int modelIndex, CVector pos);                                 
 void StartPlaybackRecordedCar(CVehicle* veh, int path, int a, int b);                                             // 0x45ef80
 int FindNearestEntryExit(const float* pos, float r, int area);                                             // 0x441ff0
 CEntryExit* Func_4419a0(int a0);                                                                                      // 0x4419a0
-void FindObjectsInRange_57dc80(CVector*, float, bool, short*, short, CEntity**, bool, bool, bool, bool, bool); // 0x57dc80
+void FindObjectsByPositionInRange(CVector*, float, bool, short*, short, CEntity**, bool, bool, bool, bool, bool); // 0x57dc80
 extern float gCameraHeadingWhenPlayerIsAttached;                                                                                    // 0xabbe1c
 extern float gCameraHeadingStepWhenPlayerIsAttached;                                                                                    // 0xabbe18
 void CreateBirds_72a1f0(CVector p, CVector target, int n, int type, bool checkLine);                           // 0x72a1f0
@@ -582,7 +582,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             CPlayerPed* ped = rec->m_ped;
             bool r = false;
             if (ped->m_nPedFlags & 0x100) {
-                if (ped->m_pVehicle->Func_70b040() == 2 &&
+                if (ped->m_pVehicle->GetVehicleAppearance() == 2 &&
                     (command == 0x7f1 ? rec->nBikeRearWheelCounter : rec->nBikeFrontWheelCounter) > 0)
                     r = true;
             }

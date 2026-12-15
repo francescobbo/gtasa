@@ -148,7 +148,7 @@ void ShutdownShotInfos() {}
 // CShotInfo::AddShot (gta-reversed): the creator, the weapon type, the start and the end of the shot
 bool Func_76cee0(CEntity* p1, int p2, float p3, float p4, float p5, float p6, float p7, float p8) {
     int i = 0;
-    CWeaponInfo* ent = GetWeaponInfo_7771e0(p2, 1);
+    CWeaponInfo* ent = GetWeaponInfo(p2, 1);
     if (g_d150f8[0].active) {
         char* pc = &g_d150f8[0].active;
         do {
@@ -242,7 +242,7 @@ bool AddBullet_768d80(CEntity* owner, int weapon, CVector pos, CVector speed) {
     }
     gBulletInfos_d14260[i].owner = owner;
     gBulletInfos_d14260[i].weapon = weapon;
-    short damage = GetWeaponInfo_7771e0(weapon, 1)->m_nDamage;
+    short damage = GetWeaponInfo(weapon, 1)->m_nDamage;
     gBulletInfos_d14260[i].pos.x = pos.x;
     gBulletInfos_d14260[i].speed.x = speed.x;
     gBulletInfos_d14260[i].damage = damage;
@@ -452,10 +452,10 @@ __declspec(noinline) void InitFxRecordsThunk_769930() { InitFxRecords_769590(); 
 // the explosion records (gta-reversed CExplosion), callees of AddExplosion
 extern CFxManager gFxManager;                                                           // 0xb12650 keep extern: the class has a constructor, its initializer is not written yet
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit);                         // 0x582a50
-bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b); // 0x722bc0
+bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b); // 0x722bc0
 void TriggerExplosion(CVector* pos, float radius, float damage, CEntity* victim, CEntity* creator, bool big,
                                  float f); // 0x5847d0
-void IncrementStat_572cd0(unsigned short stat, float v);       // 0x572cd0
+void IncrementStat(unsigned short stat, float v);       // 0x572cd0
 extern CAEExplosionAudioEntity gExplosionAudio_76a;   // 0x94d908
 
 // the explosion's fx: at pos, or relative to the victim's frame (none when the victim has no rw object)
@@ -552,7 +552,7 @@ bool AddExplosion(CEntity* victim, CEntity* creator, int type, CVector at, int t
             if (found)
                 at.z = g;
             float water;
-            if (GetWaterLevelNoWaves_722bc0(at.x, at.y, at.z, &water, 0, 0) && at.z < water) {
+            if (GetWaterLevelNoWaves(at.x, at.y, at.z, &water, 0, 0) && at.z < water) {
                 noFire = true;
                 break;
             }
@@ -657,7 +657,7 @@ bool AddExplosion(CEntity* victim, CEntity* creator, int type, CVector at, int t
         }
     }
     if (victim)
-        g_c97e88.Add(0x1b, (CPed*)victim);
+        gInterestingEvents.Add(0x1b, (CPed*)victim);
     if (noFire) {
         e->active = 0;
         return false;
@@ -694,7 +694,7 @@ bool AddExplosion(CEntity* victim, CEntity* creator, int type, CVector at, int t
             }
         }
         if (creator && (creator->m_typeStatus & 7) == 3 && ((CPed*)creator)->m_pedType == 0)
-            IncrementStat_572cd0(0xd8, 1.0f); // fires started
+            IncrementStat(0xd8, 1.0f); // fires started
     }
 
     CVector sp;
@@ -912,7 +912,7 @@ bool AddProjectile(CEntity* creator, int type, CVector pos, float force, CVector
         case 0x11:
         case 0x12:
         case 0x27:
-            gProjectiles[i] = new CProjectile(GetWeaponInfo_7771e0(type, 1)->model);
+            gProjectiles[i] = new CProjectile(GetWeaponInfo(type, 1)->model);
             if (gProjectiles[i]) {
                 CColModel* col = gModelInfos[gProjectiles[i]->m_modelIndex]->m_pColModel;
                 CColData* data = col->m_pColData;
@@ -930,10 +930,10 @@ bool AddProjectile(CEntity* creator, int type, CVector pos, float force, CVector
             break;
         case 0x13:
         case 0x14:
-            gProjectiles[i] = new CProjectile(GetWeaponInfo_7771e0(type, 1)->model);
+            gProjectiles[i] = new CProjectile(GetWeaponInfo(type, 1)->model);
             break;
         case 0x15:
-            gProjectiles[i] = new CProjectile(GetWeaponInfo_7771e0(type, 1)->model);
+            gProjectiles[i] = new CProjectile(GetWeaponInfo(type, 1)->model);
             break;
         case 0x3a:
             gProjectiles[i] = new CProjectile(g_93ffe8);
@@ -947,7 +947,7 @@ bool AddProjectile(CEntity* creator, int type, CVector pos, float force, CVector
     r->type = type;
     r->owner = creator;
     creator->RegisterReference(&r->owner);
-    gProjectiles[i]->SetMatrix_560620(&m);
+    gProjectiles[i]->SetMatrix(&m);
     gProjectiles[i]->m_vecMoveSpeed = vel;
     gProjectiles[i]->m_physicalFlags ^= (gravity * 2 ^ gProjectiles[i]->m_physicalFlags) & 2;
     r->endTime = time;
@@ -1521,7 +1521,7 @@ void Func_76d130() {
         ForgetDeadOwner_76(r->owner);
         if (!r->active)
             continue;
-        CWeaponInfo* info = GetWeaponInfo_7771e0(r->weaponType, 1);
+        CWeaponInfo* info = GetWeaponInfo(r->weaponType, 1);
         unsigned flags = info->flags;
         if (r->endTime < (float)gTimeMs)
             r->active = 0;
@@ -1627,10 +1627,10 @@ void Func_76d670() {
 
 // 0x76d690
 void CWeapon::Shutdown() {
-    int m = GetWeaponInfo_7771e0(type, 1)->model;
+    int m = GetWeaponInfo(type, 1)->model;
     if (m != -1)
         gModelInfos[m]->RemoveRef();
-    m = GetWeaponInfo_7771e0(type, 1)->model2;
+    m = GetWeaponInfo(type, 1)->model2;
     if (m != -1)
         gModelInfos[m]->RemoveRef();
     type = 0;
@@ -1644,7 +1644,7 @@ void CWeapon::Shutdown() {
 void CWeapon::Reload(CPed* ped) {
     if (!total)
         return;
-    int clip = (ped ? GetWeaponInfo_7771e0(type, ped->GetWeaponSkill(type)) : GetWeaponInfo_7771e0(type, 1))->clipSize;
+    int clip = (ped ? GetWeaponInfo(type, ped->GetWeaponSkill(type)) : GetWeaponInfo(type, 1))->clipSize;
     if ((unsigned)total < (unsigned)clip)
         inClip = total;
     else
@@ -1652,7 +1652,7 @@ void CWeapon::Reload(CPed* ped) {
 }
 
 // 0x76dcb0
-bool CWeapon::Func_76dcb0() { return GetWeaponInfo_7771e0(type, 1)->fireType == 0; }
+bool CWeapon::IsTypeMelee() { return GetWeaponInfo(type, 1)->fireType == 0; }
 
 // 0x76de70
 // a value for the weapon's target pair: 1.0 unless a or b is a vehicle or ped in the odd state the
@@ -1695,15 +1695,15 @@ void CWeapon::Initialise(int t, int ammo, CPed* ped) {
     total = ammo;
     inClip = 0;
     if (ammo) {
-        int clip = (ped ? GetWeaponInfo_7771e0(type, ped->GetWeaponSkill(type)) : GetWeaponInfo_7771e0(type, 1))->clipSize;
+        int clip = (ped ? GetWeaponInfo(type, ped->GetWeaponSkill(type)) : GetWeaponInfo(type, 1))->clipSize;
         if ((unsigned)total < (unsigned)clip)
             inClip = total;
         else
             inClip = clip;
     }
     field_10 = 0;
-    int m = GetWeaponInfo_7771e0(type, 1)->model;
-    int m2 = GetWeaponInfo_7771e0(type, 1)->model2;
+    int m = GetWeaponInfo(type, 1)->model;
+    int m2 = GetWeaponInfo(type, 1)->model2;
     if (m != -1)
         gModelInfos[m]->AddRef();
     if (m2 != -1)
@@ -1743,7 +1743,7 @@ void CWeapon::FireAreaEffect_76e050(CVehicle* ownerArg, void* origin, void* dirA
 }
 
 int gMoonSize = 3; // 0x94c71c (a 0..7 counter)
-void Func_517000(CCamera* a, float b);            // 0x517000
+void CamShakeNoPos(CCamera* a, float b);            // 0x517000
 
 float Func_56f540(unsigned short stat);                                      // 0x56f540
 void Func_573cb0(unsigned int weapon);                                       // 0x573cb0
@@ -1756,9 +1756,9 @@ void Func_7531f0(CVector* from, CVector* to, int unused, CEntity* shooter); // 0
 // 0x76e1d0
 void CWeapon::DoBulletImpact(CEntity* owner, CEntity* victim, CVector* start, CVector* end, CColPoint* cp,
                              int incremental) {
-    CWeaponInfo* info = GetWeaponInfo_7771e0(type, 1);
+    CWeaponInfo* info = GetWeaponInfo(type, 1);
     if (owner && (owner->m_typeStatus & 7) == 3)
-        info = GetWeaponInfo_7771e0(type, ((CPed*)owner)->GetCurrentWeaponSkill());
+        info = GetWeaponInfo(type, ((CPed*)owner)->GetCurrentWeaponSkill());
     CPed* player = 0;
     if (owner && (owner->m_typeStatus & 7) == 3 && ((CPed*)owner)->IsPlayer()) {
         player = (CPed*)owner;
@@ -1785,7 +1785,7 @@ void CWeapon::DoBulletImpact(CEntity* owner, CEntity* victim, CVector* start, CV
             unsigned char vt = victim->m_typeStatus & 7;
             if (vt == 3 || vt == 2 || vt == 4) {
                 if (Func_56f540(0x80) <= Func_56f540(0x7e))
-                    IncrementStat_572cd0(0x80, 1.0f);
+                    IncrementStat(0x80, 1.0f);
             }
             if (type >= 0x16 && type <= 0x20 && (owner->m_typeStatus & 7) == 3) {
                 bool hit = false;
@@ -2002,7 +2002,7 @@ bool CWeapon::FireSniper(CPed* ped, CEntity* a2, CVector* a3) { // a2, a3: unuse
             mode != 0x27 && mode != 0x28 && mode != 0x34)
             return 0;
     }
-    GetWeaponInfo_7771e0(type, 1);
+    GetWeaponInfo(type, 1);
     CCam& cam = gCamera.m_cams[gCamera.m_nActiveCam];
     CVector from = *cam.GetSource();
     CVector dir = cam.m_vecFront;
@@ -2025,7 +2025,7 @@ bool CWeapon::FireSniper(CPed* ped, CEntity* a2, CVector* a3) { // a2, a3: unuse
         float y = p2[1];
         float z = p1[2];
         CPad::GetPad(ped598)->StartShake_Distance(0xf0, 0x80, x, y, z); // 0x550530 then 0x552730
-        Func_517000(&gCamera, 0.2f);
+        CamShakeNoPos(&gCamera, 0.2f);
     }
     unsigned char mt = ped->m_typeStatus & 7;
     if (mt == 3 || (mt == 2 && ((CVehicle*)ped)->m_driver)) // sic: the owner is a vehicle for type 2
@@ -2037,12 +2037,12 @@ bool CWeapon::FireSniper(CPed* ped, CEntity* a2, CVector* a3) { // a2, a3: unuse
     CVector a1 = CVector(from.x + dir.x * 40.0, from.y + dir.y * 40.0, from.z + dir.z * 40.0);
     CEventGunShotWhizzedBy ev2((CEntity*)ped, from, a1, type == 0x17 || type == 0x11); // the constructor at 4b9910 (dtor 0x4b9a10)
     GetEventGlobalGroup()->Add(&ev2, false);
-    g_c97e88.Add(0x16, ped);
+    gInterestingEvents.Add(0x16, ped);
     return 1;
 }
 
 // draft callees of 0x76f190 / 0x76f6f0 / 0x76fb50 (not yet typed)
-void IncrementStat_572cd0(unsigned short stat, float v);                           // 0x572cd0
+void IncrementStat(unsigned short stat, float v);                           // 0x572cd0
 bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear); // 0x7539f0
 extern int gScreenH;                          // 0xca3db4
 
@@ -2079,7 +2079,7 @@ bool CWeapon::TakePhotograph(CPed* param_1, CVector* ent) { // thiscall in the o
     CPickups::PictureTaken();
     gPhotographHasBeenTaken = 1;
     gTakePhoto = 1;
-    IncrementStat_572cd0(0xa6, 1.0f);
+    IncrementStat(0xa6, 1.0f);
     CColPoint cp;
     ObjectPool<CPed>* pool = gPedPool;
     for (int i = pool->size; i != 0;) {
@@ -2093,7 +2093,7 @@ bool CWeapon::TakePhotograph(CPed* param_1, CVector* ent) { // thiscall in the o
         if (sqrtf(d.x * d.x + d.y * d.y + d.z * d.z) >= 125.0)
             continue;
         CVector ray;
-        rec->GetBonePosition_600510(&ray, 5, false);
+        rec->GetBonePosition(&ray, 5, false);
         CVector sc;
         float sw, sh;
         if (!CalcScreenCoors(&ray, &sc, &sw, &sh, false, true))
@@ -2236,12 +2236,12 @@ extern CEntity* gIgnoredEntity;           // 0xc100b0 skipped by the line-of-sig
 // vehicle), then the line from start to end is probed and the hit (a ped, a vehicle, ...) is handled by DoBulletImpact
 void CWeapon::Func_76fb50(CVector start, CVector end, CVehicle* ped, CPed* owner460) { // thiscall, ret 0x20
     CWeapon* self = this;
-    GetWeaponInfo_7771e0(self->type, 1); // the original calls it and drops the result
+    GetWeaponInfo(self->type, 1); // the original calls it and drops the result
     CEntity* hitEnt = 0;
     ReportCrime(1, FindPlayerPed(-1), FindPlayerPed(-1));
     CEventGunShot ev1(owner460 ? (CEntity*)owner460 : (CEntity*)ped, start, end, self->type == 0x17 || self->type == 0x11);
     GetEventGlobalGroup()->Add(&ev1, false);
-    g_c97e88.Add(0x16, owner460);
+    gInterestingEvents.Add(0x16, owner460);
     CVector zero = CVector(0.0f, 0.0f, 0.0f);
     AddLight(0, start, zero, 3.0f, 0.25f, 0.22f, 0.0f, 0, 0, 0);
     g_c100b7 = 1;
@@ -2254,7 +2254,7 @@ void CWeapon::Func_76fb50(CVector start, CVector end, CVehicle* ped, CPed* owner
     self->DoBulletImpact(owner460, hitEnt, &start, &end, &hit, 0);
 }
 
-void FindObjectsInRange_57dc80(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
+void FindObjectsByPositionInRange(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
 float DistToLine(const CVector* a, const CVector* b, const CVector* p); // 0x415cd0
 // the owner's and the candidate's matrix allocated on first use (CPlaceable::GetMatrix, inlined by the original)
 static inline CVector* EntPosAlloc_76fd20(CPlaceable* p) {
@@ -2274,7 +2274,7 @@ void DoDoomAiming(CPed* owner, float* from, float* to) {
     float len = sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
     CEntity* list[16];
     short n = 0;
-    FindObjectsInRange_57dc80((CVector*)from, len, 1, &n, 0xf, list, 0, 1, 1, 0, 0);
+    FindObjectsByPositionInRange((CVector*)from, len, 1, &n, 0xf, list, 0, 1, 1, 0, 0);
     float best = 10000.0f;
     short bestIdx = 0;
     for (short i = 0; i < n; i++) {
@@ -2334,7 +2334,7 @@ void Func_7701d0(CEntity* owner, CPed* other, float* from, float* to) {
     float len = sqrtf(dx * dx + dy * dy + dz * dz);                        // 0x853d40
     CEntity* list[16];
     short n = 0;
-    FindObjectsInRange_57dc80((CVector*)from, len, 1, &n, 0xf, list, 0, 0, 1, 0, 0);
+    FindObjectsByPositionInRange((CVector*)from, len, 1, &n, 0xf, list, 0, 0, 1, 0, 0);
     float ratio = dz / sqrtf(dz * dz + dx * dx + dy * dy);                 // 0x853d40 (2nd); own expression so it is not CSE'd with len
     float best = 10000.0f;
     short bestIdx = 0;
@@ -2404,10 +2404,10 @@ void DoDriveByAutoAiming(CPlayerPed* owner, CVehicle* skip, float* from, float* 
         return;
     CEntity* list[32];
     short count = 0;
-    FindObjectsInRange_57dc80((CVector*)from, len, 1, &count, 0x10, list, 0, 0, 1, 0, 0);
+    FindObjectsByPositionInRange((CVector*)from, len, 1, &count, 0x10, list, 0, 0, 1, 0, 0);
     if (secondPass) {
         short count2 = 0;
-        FindObjectsInRange_57dc80((CVector*)from, len, 1, &count2, 0x10, list + count, 0, 1, 0, 0, 0);
+        FindObjectsByPositionInRange((CVector*)from, len, 1, &count2, 0x10, list + count, 0, 1, 0, 0, 0);
         count = count + count2;
     }
     float best = 10000.0f;
@@ -2531,7 +2531,7 @@ static inline void ReloadSound_770(CPed* owner, unsigned t, int ev) {
 void CWeapon::Update(CPed* ped) {
     CPed* owner = ped;
     unsigned char skill = owner ? owner->GetWeaponSkill(type) : 1;
-    CWeaponInfo* info = GetWeaponInfo_7771e0(type, skill);
+    CWeaponInfo* info = GetWeaponInfo(type, skill);
     switch (state) {
         case 1:
             if (owner && (type == 0x1b || type == 0x19)) {
@@ -2621,7 +2621,7 @@ void CVehicle::DoDriveByShootings() {
     if (!pad)
         return;
     CWeapon* weapon = &ped->m_weapons[0] + ped->m_currentWeaponSlot;
-    if (GetWeaponInfo_7771e0(weapon->type, 1)->slot != 4)
+    if (GetWeaponInfo(weapon->type, 1)->slot != 4)
         return;
     if (vehicle->m_nVehicleSubType == 10) {
         if (pad->GetCarGunFired() == 1)
@@ -2686,7 +2686,7 @@ void CVehicle::DoDriveByShootings() {
         return;
     }
     if (weapon->total) {
-        short clip = GetWeaponInfo_7771e0(weapon->type, 1)->clipSize;
+        short clip = GetWeaponInfo(weapon->type, 1)->clipSize;
         if ((unsigned)weapon->total < (unsigned)(int)clip)
             weapon->inClip = weapon->total;
         else
@@ -2805,7 +2805,7 @@ L832:
     if (by == FindPlayerPed(-1)) ReportCrime(2, ped, (CPed*)by);
     calc.ComputeDamageResponse((CEntity*)ped, &evt.response, true);
     {
-        CWeaponInfo* info = GetWeaponInfo_7771e0(weapon, 1);
+        CWeaponInfo* info = GetWeaponInfo(weapon, 1);
         if (info->fireType != 0) {
             if (weapon != 0x36 || !by || (by->m_typeStatus & 7) != 4) goto L98e;
         }
@@ -2842,7 +2842,7 @@ L98e:
     bool bl = false;
     if (by && (by->m_typeStatus & 7) == 3) {
         CTaskManager* intel = ((CPed*)by)->m_intelligence->GetTaskManager();
-        CTask* p = intel->Func_6ad8d0();
+        CTask* p = intel->GetActiveTask();
         if (p && p->GetTaskType() == 0x403)
             bl = true;
         else if (weapon == 0x17)
@@ -2853,8 +2853,8 @@ L98e:
         if (!(ped->m_fHealth > 0.0f)) goto La22;
         {
             CTaskManager* intel = ped->m_intelligence->GetTaskManager();
-            if (!intel->Func_6ad8d0()) goto La22;
-            CTask* task = intel->Func_6ad8d0();
+            if (!intel->GetActiveTask()) goto La22;
+            CTask* task = intel->GetActiveTask();
             if (task->GetTaskType() == 0x3fe) goto END;
         }
     }
@@ -2873,7 +2873,7 @@ void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g
 // thiscall, ret 8; draft
 // 0x76da70
 bool CWeapon::Func_76da70(CVector* out, float* outDist) {
-    CWeaponInfo* info = GetWeaponInfo_7771e0(type, 1);
+    CWeaponInfo* info = GetWeaponInfo(type, 1);
     float scale = info->range;
     unsigned char idx = gCamera.m_nActiveCam;
     CCam& t = gCamera.m_cams[idx];
@@ -2972,7 +2972,7 @@ CWeapon::CWeapon(int t, int ammo) {
         total = 99999;
     inClip = 0;
     if (total != 0) {
-        CWeaponInfo* info = GetWeaponInfo_7771e0(t, 1);
+        CWeaponInfo* info = GetWeaponInfo(t, 1);
         if ((unsigned)total < (unsigned)(int)info->clipSize)
             inClip = total;
         else
@@ -3065,7 +3065,7 @@ void Func_770fe0(CVector* a, CVector* b, unsigned c) {
 // 0x7715e0
 // draft: nearest entity of the two pools (0x7c4 and 0xa18 entries) within radius p3 of (p4, p5, p6) whose
 // screen position is nearer than the best so far; writes the normalised screen offset to p7 / p8
-CPed* Func_7715e0(float sx, float sy, float radius, CVector centre, float* outX, float* outY) { // centre by value: every caller copies a CVector
+CPed* FindNearestTargetEntityWithScreenCoors(float sx, float sy, float radius, CVector centre, float* outX, float* outY) { // centre by value: every caller copies a CVector
     ObjectPool<CPed>* pool = gPedPool;
     float screenW = gScreenW;
     float screenH = gScreenH;
@@ -3204,7 +3204,7 @@ void CWeapon::Func_771a90(CVector pos, CVector dir) { // thiscall, ret 0x18
 // target (an entity) or aim (a point); either may be null. Sets the fire direction, spawns the shot through 0x76cee0
 // and the flame / spray through 0x771a90, and rolls the flamethrower's extra fire chance.
 bool CWeapon::Func_771be0(CEntity* owner, float* from, CEntity* target, float* aim) { // thiscall, ret 0x10
-    CWeaponInfo* info = GetWeaponInfo_7771e0(type, 1);
+    CWeaponInfo* info = GetWeaponInfo(type, 1);
     CVector org = CVector(from[0], from[1], from[2]);
     CVector l20;
     CVector dv;
@@ -3223,7 +3223,7 @@ bool CWeapon::Func_771be0(CEntity* owner, float* from, CEntity* target, float* a
             if ((target->m_typeStatus & 7) != 3) {
                 src = &EntPos_76d(target)->x;
             } else {
-                ((CPed*)target)->GetBonePosition_600510(&l20, 3, false); // 0x600510
+                ((CPed*)target)->GetBonePosition(&l20, 3, false); // 0x600510
                 src = 0;
             }
         }
@@ -3248,7 +3248,7 @@ bool CWeapon::Func_771be0(CEntity* owner, float* from, CEntity* target, float* a
         if (owner == player && gCamera.m_cams[0].Using3rdPersonMouseCam()) {
             CVector a;
             CVector b;
-            gCamera.Func_521880(info->range, org, &a.x, &b.x);
+            gCamera.Find3rdPersonCamTargetVector(info->range, org, &a.x, &b.x);
             float inv = 1.0f / info->range;
             dv.x = inv * (b.x - a.x);
             dv.y = inv * (b.y - a.y);
@@ -3274,7 +3274,7 @@ bool CWeapon::Func_771be0(CEntity* owner, float* from, CEntity* target, float* a
         float f = ((float)rand() / 32767.0) * 2.5 + 3.5;
         CVector p = CVector(f * dv.x + org.x, f * dv.y + org.y, f * dv.z + org.z + 0.5);
         if (StartFireAt(p, 0, 1, 0, 2.3f))
-            IncrementStat_572cd0(0xd8, 1.0f);
+            IncrementStat(0xd8, 1.0f);
     }
     ReportCrime(1, 0, (CPed*)owner);
     return true;
@@ -3289,7 +3289,7 @@ float Func_56f8c0();               // 0x56f8c0
 // Vector temporaries preserve retail's float rounding before each addition.
 bool CWeapon::FireInstantHitFromCar(CVehicle* vehicle, bool left, bool right) {
     CVehicle* ped = vehicle;
-    CWeaponInfo* info = GetWeaponInfo_7771e0(type, 1);
+    CWeaponInfo* info = GetWeaponInfo(type, 1);
     CVehicleModelInfo* b = (CVehicleModelInfo*)gModelInfos[vehicle->m_modelIndex];
     CVector l3c;
     CVector l30;
@@ -3689,7 +3689,7 @@ bool CWeapon::Func_772d40(CVehicle* vehicle, bool left, bool right) {
         if (w->total != 0) {
             w->state = 2;
             unsigned t = gTimeMs;
-            CWeaponInfo* info = GetWeaponInfo_7771e0(w->type, 1);
+            CWeaponInfo* info = GetWeaponInfo(w->type, 1);
             w->field_10 = info->GetWeaponReloadTime() + t;
         }
     } else {
@@ -3724,7 +3724,7 @@ static inline float Range_e30(CWeaponInfo* i) { return i->range; }
 // gunshot events and the muzzle effects. (gta-reversed: CWeapon::FireInstantHit; the arguments follow its order)
 bool CWeapon::FireInstantHit(CEntity* owner, CVector* from, CVector* to, CEntity* target, CVector* c, CVector* d,
                           bool p6, bool p7) {
-    CWeaponInfo* info = GetWeaponInfo_7771e0(
+    CWeaponInfo* info = GetWeaponInfo(
         type, owner && ((char)owner->m_typeStatus & 7) == 3 ? ((CPed*)owner)->GetWeaponSkill(type) : 1);
     CVector end = CVector(0.0f, 0.0f, 0.0f);
     CVector muzzle = *to;
@@ -3782,7 +3782,7 @@ bool CWeapon::FireInstantHit(CEntity* owner, CVector* from, CVector* to, CEntity
             unsigned short mode = gCamera.m_cams[gCamera.m_nActiveCam].m_nMode;
             if (mode != 0x35 && mode != 0x37 && mode != 0x41 && mode != 0x31)
                 goto general;
-            gCamera.Func_521880((float)(Range_e30(info) * 3.0), start, &t34.x, &end.x); // 0x521880
+            gCamera.Find3rdPersonCamTargetVector((float)(Range_e30(info) * 3.0), start, &t34.x, &end.x); // 0x521880
             dir = Sub_e30(end, start);
             dir.Normalise(); // 0x5b3380
             if (accuracy != 0.0f) {
@@ -3795,7 +3795,7 @@ bool CWeapon::FireInstantHit(CEntity* owner, CVector* from, CVector* to, CEntity
                     t50 = (xf0 = CrossProduct(gCamera.m_cams[0].m_vecFront, t44));
                     t50.Normalise();
                 } else if (gCamera.m_cams[0].m_nMode == 0x31) {
-                    gCamera.m_cams[0].Func_520c10(&x6c);
+                    gCamera.m_cams[0].Get_TwoPlayer_AimVector(&x6c);
                     t44 = gCamera.m_cams[0].m_vecUp;
                     t50 = (xf0 = CrossProduct(gCamera.m_cams[0].m_vecFront, t44));
                     t50.Normalise();
@@ -3850,7 +3850,7 @@ bool CWeapon::FireInstantHit(CEntity* owner, CVector* from, CVector* to, CEntity
                 } else {
                     pd = ped->m_playerData;
                     if (pd == 0) {
-                        ((CPed*)target)->GetBonePosition_600510(&end, 3, false);
+                        ((CPed*)target)->GetBonePosition(&end, 3, false);
                     } else {
                         end.x = pd->m_vecTargetBoneOffset[0];
                         end.y = pd->m_vecTargetBoneOffset[1];
@@ -4024,7 +4024,7 @@ events:
     GetEventGlobalGroup()->Add(&ev1, false);
     CEventGunShotWhizzedBy ev2(owner, start, end, type == 0x17);
     GetEventGlobalGroup()->Add(&ev2, false);
-    g_c97e88.Add(0x16, (CPed*)owner);
+    gInterestingEvents.Add(0x16, (CPed*)owner);
     if (ped)
         ped->IsPlayer();
     start = *from;
@@ -4355,10 +4355,10 @@ unsigned char CWeapon::FireProjectile(CEntity* owner, CVector* pos, CEntity* tar
     unsigned char ts = owner->m_typeStatus & 7;
     if (ts == 3) {
         ReportCrime(0x11, owner, (CPed*)owner);
-        g_c97e88.Add(0x16, (CPed*)owner);
+        gInterestingEvents.Add(0x16, (CPed*)owner);
     } else if (ts == 2 && ((CVehicle*)owner)->m_driver) {
         ReportCrime(1, owner, ((CVehicle*)owner)->m_driver);
-        g_c97e88.Add(0x16, ((CVehicle*)owner)->m_driver);
+        gInterestingEvents.Add(0x16, ((CVehicle*)owner)->m_driver);
     }
     CVector epv;
     if (target)
@@ -4392,7 +4392,7 @@ char CWeapon::FireM16_1stPerson(CEntity* owner) { // thiscall (ecx = the weapon)
         type != 0x2a && type != 0x27 && type != 0x28 && type != 0x34 && type != 0x2d)
         return 0;
 
-    CWeaponInfo* info = GetWeaponInfo_7771e0(this->type, 1);
+    CWeaponInfo* info = GetWeaponInfo(this->type, 1);
     float from[3], to[3], dir[3];
     CColPoint hitp; // the original's 0x2c-byte colpoint at [ebp-0x68]
     float range;
@@ -4487,11 +4487,11 @@ char CWeapon::Fire(CPed* arg2, CVector* arg3, CVector* arg4, CEntity* arg5, CVec
     zero.x = 0.0f;
     zero.y = 0.0f;
     zero.z = 0.6f;
-    CWeaponInfo* info = GetWeaponInfo_7771e0(this->type, 1);
+    CWeaponInfo* info = GetWeaponInfo(this->type, 1);
     CPed* ownerCar = 0;
     if (arg2 != 0 && (arg2->m_typeStatus & 7) == 3) {
         ownerCar = arg2;
-        info = GetWeaponInfo_7771e0(this->type, arg2->GetWeaponSkill(this->type));
+        info = GetWeaponInfo(this->type, arg2->GetWeaponSkill(this->type));
     }
     if (arg3 == 0) {
         if (!arg2->m_matrix) {
@@ -4504,7 +4504,7 @@ char CWeapon::Fire(CPed* arg2, CVector* arg3, CVector* arg4, CEntity* arg5, CVec
     } else {
         dir = arg4;
     }
-    if (this->field_14b != 0) {
+    if (this->m_bFirstPersonWeaponModeSelected != 0) {
         float heading;
         if (arg2->m_matrix)
             heading = atan2(-arg2->m_matrix->up.x, arg2->m_matrix->up.y);
@@ -4524,7 +4524,7 @@ char CWeapon::Fire(CPed* arg2, CVector* arg3, CVector* arg4, CEntity* arg5, CVec
             return 0;
         if (st == 2)
             return 0;
-        int cap = GetWeaponInfo_7771e0(this->type, 1)->clipSize;
+        int cap = GetWeaponInfo(this->type, 1)->clipSize;
         if ((unsigned)this->total < (unsigned)cap)
             this->inClip = this->total;
         else
@@ -4559,8 +4559,8 @@ char CWeapon::Fire(CPed* arg2, CVector* arg3, CVector* arg4, CEntity* arg5, CVec
             result = FireInstantHit(arg2, arg3, dir, arg5, arg6, arg7, false, true);
             if (ownerCar != 0) {
                 if ((ownerCar->m_nPedFlags & 0x100) != 0) {
-                    if (ownerCar->m_intelligence->GetTaskManager()->Func_6ad8d0() != 0 &&
-                        ownerCar->m_intelligence->GetTaskManager()->Func_6ad8d0()->GetTaskType() == 0x3fe)
+                    if (ownerCar->m_intelligence->GetTaskManager()->GetActiveTask() != 0 &&
+                        ownerCar->m_intelligence->GetTaskManager()->GetActiveTask()->GetTaskType() == 0x3fe)
                         flag = false;
                 } else
                     flag = false;
@@ -4667,7 +4667,7 @@ Lafter:
         case 0x21:
         case 0x22:
         case 0x26:
-            IncrementStat_572cd0(0x7e, 1.0f);
+            IncrementStat(0x7e, 1.0f);
             break;
         case 0x10:
         case 0x12:
@@ -4676,7 +4676,7 @@ Lafter:
         case 0x24:
         case 0x27:
         case 0x28:
-            IncrementStat_572cd0(0x7f, 1.0f);
+            IncrementStat(0x7f, 1.0f);
             break;
         default:
             break;

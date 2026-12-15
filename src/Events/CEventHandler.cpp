@@ -51,7 +51,7 @@ int FindAttachedEntitySide_67e(CPed* ped, CPhysical* entity); // 0x60fa40
 
 extern unsigned char gPlayerIndex;                // 0xc100bc: current player index
 void Func_6139a0();                                // 0x6139a0
-void IncrementStat_572cd0(unsigned short stat, float v);  // 0x572cd0
+void IncrementStat(unsigned short stat, float v);  // 0x572cd0
 extern float g_9484d4;           // 0x9484d4
 extern const int g_8ba7a4; // 0x8ba7a4 (1000000, .rdata int) defined in Tasks/TaskTypes/TaskComplexFlee.cpp (a definition here folds the constant into pushes at 0x4c2c10)
 
@@ -113,7 +113,7 @@ void CEventHandler::ComputePlayerCollisionWithPedResponse(CEvent* ev, CTask* act
     int mine = e->m_movestate;
     int theirs = e->m_victimMoveState;
     CTask* task24 = 0;
-    if (other->m_intelligence->m_TaskMgr.Func_6ad8d0() && other->m_intelligence->m_TaskMgr.Func_6ad8d0()->GetTaskType() == 0x391) {
+    if (other->m_intelligence->m_TaskMgr.GetActiveTask() && other->m_intelligence->m_TaskMgr.GetActiveTask()->GetTaskType() == 0x391) {
         m_SayTask = new CTaskSimpleSay(0x1c, -1);
         goto done;
     }
@@ -218,7 +218,7 @@ void Func_4c23f0(CPed* victim, CEntity* by, int c, int d) {
             return;
         }
         if ((by->m_typeStatus & 7) == 2 && by == FindPlayerVehicle(-1, false)) {
-            IncrementStat_572cd0(0x79, 1.0f);
+            IncrementStat(0x79, 1.0f);
             return;
         }
     }
@@ -258,7 +258,7 @@ void CEventHandler::ComputeDeadPedResponse(CEvent* ev, CTask* active, CTask* sim
         unsigned short mode = cam->m_nMode;
         if (mode == 7 || mode == 0x2e || mode == 8 || mode == 0x33 || mode == 0x22 || mode == 0x10 || mode == 0x2d)
             return;
-        if (cam->Func_516350())
+        if (cam->GetWeaponFirstPersonOn())
             return;
         gIkMgr.LookAt("CompDeadPedResp", ped, (CEntity*)dead, 500, 5, 0, true, 0.25f, 500, 3, 0);
         return;
@@ -361,7 +361,7 @@ void CEventHandler::ComputeSexyVehicleResponse(CEvent* ev, CTask* active, CTask*
     CEntity* veh = ((CEventSexyVehicle*)ev)->field_c;
     if (!veh)
         return;
-    g_c97e88.Add(8, (CPed*)veh);
+    gInterestingEvents.Add(8, (CPed*)veh);
     m_EventResponseTask = new CTaskSimpleStandStill(5000, false, false, 8.0f);
     gIkMgr.LookAt("CompSexyVhclResp", ped, veh, 5000, -1, 0, true, 0.25f, 500, 3, 0);
 }
@@ -549,7 +549,7 @@ void CEventHandler::ComputeKnockOffBikeResponse(CEvent* ev, CTask* active, CTask
     // the ped must be the driver (+0x460) or a passenger (+0x464..+0x46c)
     if (((CVehicle*)bike)->m_driver != ped && ((CVehicle*)bike)->m_passengers[0] != ped && ((CVehicle*)bike)->m_passengers[1] != ped && ((CVehicle*)bike)->m_passengers[2] != ped)
         return;
-    g_c97e88.Add(0x10, ped);
+    gInterestingEvents.Add(0x10, ped);
     if (!kob->SetPedSafePosition(ped)) {
         if (ped->m_nPedFlags & 0x100)
             ((CEntity*)ped)->m_flags &= ~1;
@@ -1192,7 +1192,7 @@ bool Func_4c5680(CPed* p, CEntity* other, CEvent* e) {
     if (theirs) {
         if (!mine)
             return false;
-        if (mine->Func_76dcb0() && !theirs->Func_76dcb0())
+        if (mine->IsTypeMelee() && !theirs->IsTypeMelee())
             return false;
     }
     return true;

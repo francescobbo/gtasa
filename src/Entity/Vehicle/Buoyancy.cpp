@@ -59,7 +59,7 @@ CVector* FindPlayerCoors_560f20(int player);
 CVector* FindPlayerSpeed(int player);
 CVehicle* Func_560e30(int player);
 bool Func_73e3d0(CVector p, float r);
-CVector* FindPlayerCoors_560ce0(CVector* out, int player);
+CVector* FindPlayerCoors(CVector* out, int player);
 extern unsigned char gClockHours;
 extern CIdList gAppropriateCars;
 CZoneInfo* GetZoneInfo(float* pos, CZone** zone);

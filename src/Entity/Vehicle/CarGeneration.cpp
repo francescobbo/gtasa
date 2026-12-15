@@ -118,7 +118,7 @@ void RemoveDistantCars();
 
 extern float gCarDensityMultiplier;                   // 0x9141a4
 extern int g_9141a8; // 0x9141a8
-CVector* FindPlayerCoors_560ce0(CVector* out, int player);     // 0x560ce0
+CVector* FindPlayerCoors(CVector* out, int player);     // 0x560ce0
 extern char gAllowEmergencyServicesToBeCreated;                                      // 0x9141ac
 extern int gZonesCurrLevel;                                           // 0xc3099c
 extern unsigned g_9e0bf0; // 0x9e0bf0
@@ -167,7 +167,7 @@ void MaybeSetModelDeletable(int id);                                     // 0x40
 static float VehHeight_431(CVehicle* v);
 
 extern int g_9141a8; // 0x9141a8
-CVector* FindPlayerCoors_560ce0(CVector* out, int player);     // 0x560ce0
+CVector* FindPlayerCoors(CVector* out, int player);     // 0x560ce0
 extern char gAllowEmergencyServicesToBeCreated;                                      // 0x9141ac
 extern int gZonesCurrLevel;                                           // 0xc3099c
 extern unsigned g_9e0bf0; // 0x9e0bf0
@@ -917,7 +917,7 @@ void GenerateOneRandomCar() {
             cruise = (unsigned char)(int)r;
         } else {
             cruise = Func_41d940(v);
-            v->m_autoPilot.m_nCarMission = v->Func_70b040() == 2 ? Func_41d8f0() : Func_41d880();
+            v->m_autoPilot.m_nCarMission = v->GetVehicleAppearance() == 2 ? Func_41d8f0() : Func_41d880();
             v->m_autoPilot.m_nCarDrivingStyle = 2;
         }
         if (model == 0x1ea)
@@ -960,7 +960,7 @@ void GenerateOneRandomCar() {
     if (IsPlayerInSpecialArea())
         chance = 0x50;
     else {
-        int vt = v->Func_70b040();
+        int vt = v->GetVehicleAppearance();
         chance = vt == 2 ? 0x32 : vt == 4 ? 10
                                           : 200;
     }
@@ -1436,7 +1436,7 @@ void RemoveCarsIfThePoolGetsFull() {
     }
 }
 
-CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
+CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 bool PickNextNodeToChaseCar(CVehicle* v, float tx, float ty, float tz, CEntity* target); // 0x4288a0 (route to a target; the entity argument is unused)
 CVehicle* SlowVehicleAtPathNode(CVehicle* p0); // 0x425790
 

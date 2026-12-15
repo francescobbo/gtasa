@@ -815,7 +815,7 @@ void CPlane::ProcessControlInputs(int a0) {
     CMatrixLink* m = s->m_matrix;
     fVar2 = m->up.z * s->m_vecMoveSpeed.z + m->up.x * s->m_vecMoveSpeed.x + m->up.y * s->m_vecMoveSpeed.y;
     short s7;
-    if (g_bfc063 == 0 || gEnableMouseFlying == 0) {
+    if (gUseMouse3rdPerson == 0 || gEnableMouseFlying == 0) {
         d6c_cb92d4 = 0;
         s7 = CPad::GetPad(p2)->GetSteeringLeftRight();
         s->field_990 = ((float)s7 * 0.0078125 - s->field_990) * 0.20000000298023224 * fVar1 + s->field_990;
@@ -1498,7 +1498,7 @@ void Func_701af0(char on) {
 }
 
 // Callees and globals of 0x701bb0 (signatures from the asm; placeholder names).
-void IncrementStat_572cd0(unsigned short stat, float v);                                // 0x572cd0
+void IncrementStat(unsigned short stat, float v);                                // 0x572cd0
 void d6c_766980(RwObject* clump, int flags);                                                // 0x766980
 void RwFrameForAllObjects(void* obj, void* fn, void* out);                                      // 0x825a10
 RwObject* FindRenderableComponentAtomic(RwObject* atomic, void* out);                                                   // 0x6ce120 (callback)
@@ -1522,7 +1522,7 @@ void CPlane::BlowUpCar(CEntity* damager, bool noEffect) {
         info.m_fCurrentChaseValue = (float)(info.m_fCurrentChaseValue + 10.0);
         int r = rand();
         int stat = r % 6000 + 4000;
-        IncrementStat_572cd0(0x7d,(float)stat);
+        IncrementStat(0x7d,(float)stat);
     }
     if ((p->m_typeStatus & 0xf8) == 0) {
         for (int i = 0; i < 9; i++) {

@@ -74,7 +74,7 @@ bool CClothes::Func_5bb690() {
 // 0x5bb6b0
 // model slot 9 is the balaclava, texture slot 1 the head (or afro when a == 1): whether this
 // clothes description can take a texture; field_0[8] must be clear
-bool CClothes::Func_5bb6b0(int a) {
+bool CClothes::HasVisibleNewHairCut(int a) {
     int v = field_0[9];
     if (v == (int)HashKeyUpper("balaclava")) return false;
     v = field_0[1];

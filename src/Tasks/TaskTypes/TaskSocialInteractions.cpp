@@ -569,7 +569,7 @@ CTaskComplexProstituteSolicit::CTaskComplexProstituteSolicit(CPed* a) {
     field_24 = 0;
     field_28 = 0x352;
     field_2a = 0;
-    field_2c = (field_2c & 0xe2c0) | 0x2c0;
+    m_solicitFlags = (m_solicitFlags & 0xe2c0) | 0x2c0;
     client = (CPed*)(intptr_t)a;
     client->RegisterReference((CEntity**)&client);
 }
@@ -589,7 +589,7 @@ bool Func_68a4a0(CPed* ped, CPed* other) {
         return false;
     CPed* t = other->m_playerData->m_pCurrentProstitutePed;
     if (t != 0 && t != p) return false;
-    if (other->m_pVehicle->Func_70b040() != 1) return false;
+    if (other->m_pVehicle->GetVehicleAppearance() != 1) return false;
     CVehicle* c = other->m_pVehicle;
     if (c->IsUpsideDown()) return false;
     if (c->IsOnItsSide()) return false;
@@ -626,7 +626,7 @@ void Func_68a630() {
     CTaskComplexProstituteSolicit* e = (CTaskComplexProstituteSolicit*)p->m_intelligence->Func_61d280(0x51d);
     if (!e)
         return;
-    e->field_2c |= 4;
+    e->m_solicitFlags |= 4;
     e->field_2a = 0;
 }
 
@@ -1640,8 +1640,8 @@ CTaskComplexProstituteSolicit::~CTaskComplexProstituteSolicit() {
             ((CEntity*)iVar1)->CleanUpOldReference((CEntity**)puVar3);
             *puVar3 = 0;
         }
-        if ((this->field_2c & 0x100) != 0) {
-            this->field_2c = this->field_2c & 0xfeff;
+        if ((this->m_solicitFlags & 0x100) != 0) {
+            this->m_solicitFlags = this->m_solicitFlags & 0xfeff;
         }
     }
 }
@@ -1760,7 +1760,7 @@ CTask* CTaskComplexProstituteSolicit::CreateSubTask(int param_2, CPed* param_3) 
         return iVar1;
     }
     if (param_2 == 0x2d5) {
-        this->field_2c = (this->field_2c & 0xfffd) | 1;
+        this->m_solicitFlags = (this->m_solicitFlags & 0xfffd) | 1;
         return new CTaskComplexCarDrive(this->client->m_pVehicle);
     }
     if (param_2 == 0xcb) {
@@ -1784,7 +1784,7 @@ CTask* CTaskComplexProstituteSolicit::CreateFirstSubTask(CPed* p_param_2) {
     float* puVar4;
 
     if (!Func_68a4a0(param_2, this->client)) {
-        this->field_2c = this->field_2c | 4;
+        this->m_solicitFlags = this->m_solicitFlags | 4;
         return (CTask*)(intptr_t)0;
     }
     iVar1 = this->client->m_pVehicle;
@@ -1818,12 +1818,12 @@ CTask* CTaskComplexProstituteSolicit::CreateFirstSubTask(CPed* p_param_2) {
 CTask* CTaskComplexProstituteSolicit::CreateNextSubTask(CPed* p_param_2) {
     CPed* param_2 = p_param_2;
     if (this->client == 0) return (CTask*)(intptr_t)0;
-    if ((char)Func_68a4a0((CPed*)(intptr_t)param_2, this->client) == 0) this->field_2c |= 4;
+    if ((char)Func_68a4a0((CPed*)(intptr_t)param_2, this->client) == 0) this->m_solicitFlags |= 4;
     int id = SlotCall4_688(this->m_pSubTask);
     if (id < 0x2d6) {
         if (id != 0x2d5) {
             if (id == 0xcb) {
-                if (this->field_2c & 0x400) {
+                if (this->m_solicitFlags & 0x400) {
                     if (gCheatActive[90] == 0) {
                         if (FindPlayerPed(-1)->GetPlayerInfoForThisPlayerPed()->m_nMoney < 0x14) {
                             ClearPrints(0);
@@ -1867,7 +1867,7 @@ CTask* CTaskComplexProstituteSolicit::CreateNextSubTask(CPed* p_param_2) {
 // Draft helpers for 0x68ff70 (callee shapes guessed; the x87 distance tests are read, not verified).
 extern float gTimeStep;                                                                            // 0xc0fd50 (time step)
 // 0x551c60 is CPad::ConversationNoJustDown (Pad.h): the call below passes gPads[0] as this                                                   // 0x551c60
-void IncrementStat_572cd0(unsigned short stat, float v);                                                   // 0x572cd0 (IncrementStat)
+void IncrementStat(unsigned short stat, float v);                                                   // 0x572cd0 (IncrementStat)
 
 // 0x68ff70
 // Draft, partial: the top-level flow (timer, slot dispatch, the 0x2d5 and 0x38b/0x2bc branches) follows the asm.
@@ -1875,7 +1875,7 @@ void IncrementStat_572cd0(unsigned short stat, float v);                        
 CTask* CTaskComplexProstituteSolicit::ControlSubTask(CPed* p_param_2) {
     CPed* param_2 = p_param_2;
     CTaskComplexProstituteSolicit* self = this;
-    unsigned short& F = this->field_2c;
+    unsigned short& F = this->m_solicitFlags;
     unsigned short& TM = this->field_2a;
     CTask* sub = this->m_pSubTask;
     CPed* ped = this->client; // an untyped base for the raw reads below (tools type it)
@@ -1999,7 +1999,7 @@ CTask* CTaskComplexProstituteSolicit::ControlSubTask(CPed* p_param_2) {
     if (F & 0x40) {
         F &= 0xffbf;
         TM = 0x3a98;
-        IncrementStat_572cd0(0xbe, 1.0f);
+        IncrementStat(0xbe, 1.0f);
     }
     bool pad = gPads[0].GetAccelerate() != 0 || gPads[0].GetBrake() != 0;
     unsigned t = rand();
@@ -2081,7 +2081,7 @@ CTask* CTaskComplexProstituteSolicit::ControlSubTask(CPed* p_param_2) {
         b->m_nMoney += 2;
     } else if (b->m_nMoney >= 2) {
         b->m_nMoney -= 2;
-        IncrementStat_572cd0(0x21, 1.0f);
+        IncrementStat(0x21, 1.0f);
         param_2->m_nMoneyCount += 1;
     } else {
         b->m_nMoney = 0;
@@ -2105,7 +2105,7 @@ void __stdcall Func_689b40(CPed* p) {
 bool CTaskComplexProstituteSolicit::MakeAbortable(CPed* a, int b, CEvent* c) {
     CTask* obj = this->m_pSubTask;
     bool r = obj->MakeAbortable(a, b, c);
-    if (r) field_2c &= 0xfeff;
+    if (r) m_solicitFlags &= 0xfeff;
     return r;
 }
 

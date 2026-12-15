@@ -326,7 +326,7 @@ CTask* CTaskComplexWaitForBackup::CreateNextSubTask(CPed* p) {
     if (type < 903) {
         if (type == 902) {
             CWeapon* w = &ped->m_weapons[ped->m_currentWeaponSlot];
-            if (GetWeaponInfo_7771e0(w->type, 1)->fireType == 1)
+            if (GetWeaponInfo(w->type, 1)->fireType == 1)
                 return new CTaskSimpleGunControl(m_aggressor, (CVector*)0, (CVector*)0, (unsigned char)1, (short)100, 2000);
         } else {
             if (type == 202) {

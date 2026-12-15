@@ -36,7 +36,7 @@ CCoverPoint gCoverPoints[100]; // 0xca3e08
 class CTask;
 extern unsigned short gScanCode;                   // 0xc100c0
 void ClearScanCodes();                             // 0x57c660 (called when the scan code wraps)
-CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
+CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 char* Func_6c7bf0(CTask* a0, char* p1, char* p2);             // 0x6c7bf0 clears both flags
 
 
@@ -153,7 +153,7 @@ void Func_638aa0(CEntity* e) {
 // 0x638bc0
 bool Func_638bc0(CEntity* e) {
     CVector tmp;
-    CVector* pp = FindPlayerCoors_560ce0(&tmp, -1);
+    CVector* pp = FindPlayerCoors(&tmp, -1);
     CVector c;
     CVector* bc = e->GetBoundCentre(&c);
     float dx = bc->x - pp->x;
@@ -374,7 +374,7 @@ void Func_6391f0() {
                 continue;
             CVector* vp = v->m_matrix ? &v->m_matrix->pos : (CVector*)&v->m_placement;
             CVector tmp;
-            CVector* pp = FindPlayerCoors_560ce0(&tmp, -1);
+            CVector* pp = FindPlayerCoors(&tmp, -1);
             float dx = pp->x - vp->x;
             float dy = pp->y - vp->y;
             float d = sqrt(dx * dx + dy * dy);
@@ -392,7 +392,7 @@ void Func_6391f0() {
                 continue;
             CVector* op = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
             CVector tmp;
-            CVector* pp = FindPlayerCoors_560ce0(&tmp, -1);
+            CVector* pp = FindPlayerCoors(&tmp, -1);
             float dx = pp->x - op->x;
             float dy = pp->y - op->y;
             float d = sqrt(dx * dx + dy * dy);
@@ -418,10 +418,10 @@ void Func_6391f0() {
         if (FindPlayerVehicle(-1, false))
             return;
         CVector tmp;
-        float x0 = FindPlayerCoors_560ce0(&tmp, -1)->x - 30.0;
-        float y0 = FindPlayerCoors_560ce0(&tmp, -1)->y - 30.0;
-        float x1 = FindPlayerCoors_560ce0(&tmp, -1)->x + 30.0;
-        float y1 = FindPlayerCoors_560ce0(&tmp, -1)->y + 30.0;
+        float x0 = FindPlayerCoors(&tmp, -1)->x - 30.0;
+        float y0 = FindPlayerCoors(&tmp, -1)->y - 30.0;
+        float x1 = FindPlayerCoors(&tmp, -1)->x + 30.0;
+        float y1 = FindPlayerCoors(&tmp, -1)->y + 30.0;
         float t = x0 / 50.0 + 60.0;
         t = floor(t);
         int ix0 = (int)t;
@@ -501,7 +501,7 @@ void CPedSlots::Update(CPed* ped) {
             break;
         }
     }
-    CTask* t = (&ped->m_intelligence->m_TaskMgr)->Func_6ad8d0();
+    CTask* t = (&ped->m_intelligence->m_TaskMgr)->GetActiveTask();
     if (!t)
         return;
     bool a = false, b = false;

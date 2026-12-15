@@ -83,7 +83,7 @@ CTaskSimpleFight::~CTaskSimpleFight() {
 // 0x63bc20
 int CTaskSimpleDuck::IsTaskInUseByOtherTasks() {
     if (field_1c == 0.0f && field_20 == 0.0f && m_DuckAnim &&
-        !(m_DuckAnim->blendAmount < 1.0f) && !field_18[1] && m_ShotWhizzingCounter <= 0)
+        !(m_DuckAnim->blendAmount < 1.0f) && !m_duckFlags[1] && m_ShotWhizzingCounter <= 0)
         return 0;
     return 1;
 }
@@ -91,7 +91,7 @@ int CTaskSimpleDuck::IsTaskInUseByOtherTasks() {
 // 0x63bc70
 int CTaskSimpleDuck::StopFireGun() {
     if (field_1c == 0.0f && m_DuckAnim && !(m_DuckAnim->blendAmount < 1.0f) &&
-        !field_18[1] && m_ShotWhizzingCounter <= 0)
+        !m_duckFlags[1] && m_ShotWhizzingCounter <= 0)
         return false;
     return true;
 }
@@ -134,7 +134,7 @@ char CTaskSimpleFight::PickCombo(CPed* ped, int a3) {
             return '\0';
         }
     }
-    puVar2 = GetWeaponInfo_7771e0(((short)(unsigned int)param_2->m_weapons[ped->m_currentWeaponSlot].type), '\x01');
+    puVar2 = GetWeaponInfo(((short)(unsigned int)param_2->m_weapons[ped->m_currentWeaponSlot].type), '\x01');
     cStack0000000b = puVar2->m_nBaseCombo;
     if (param_3 == '\f') {
         cStack0000000b = ped->m_nFightingStyle;
@@ -335,7 +335,7 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
     short param_6 = (short)arg6;
     CPed* saved = param_2;
     if (arg3->IsPlayer()) {
-        CTask* piVar3 = param_3->m_intelligence->GetTaskManager()->Func_6ad8d0();
+        CTask* piVar3 = param_3->m_intelligence->GetTaskManager()->GetActiveTask();
         int r = piVar3->GetTaskType();
         if (r == 0xcd) return 0;
     }
@@ -353,7 +353,7 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
             return (CPed*)0;
         }
     }
-    GetWeaponInfo_7771e0((int)(unsigned int)param_2->m_weapons[arg2->m_currentWeaponSlot].type, 1);
+    GetWeaponInfo((int)(unsigned int)param_2->m_weapons[arg2->m_currentWeaponSlot].type, 1);
     int iVar4 = this->m_nComboSet - 4;
     unsigned int uVar6 = (int)Func_63bfa0(param_2); // the damage: the function returns it in st0
     this->field_14 = 0xff;

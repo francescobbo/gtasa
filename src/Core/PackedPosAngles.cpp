@@ -109,10 +109,10 @@ void Func_73b640(int x1, int y1, int x2, int y2, unsigned char r1, unsigned char
 // Returns 1 (called with the main RenderWare camera by 0x518880).
 // empty; the caller (0x518880) passes the RenderWare camera and the six blur values
 // 0x73b7b0
-void Func_73b7b0(void* rwCam, int a, int b, int c, int d, int e, int f) {}
+void MotionBlurRender(void* rwCam, int a, int b, int c, int d, int e, int f) {}
 
 // 0x73b7c0
-int Func_73b7c0(RwCamera* cam) { return 1; }
+int MotionBlurOpen(RwCamera* cam) { return 1; }
 
 extern float gTimeScale; // 0xc0fd58
 extern float gShakeStrength; // 0xcd4240

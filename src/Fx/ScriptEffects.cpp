@@ -72,7 +72,7 @@ extern float gTimeStep;
 extern short gWeatherRegion;
 int RandomRange(int lo, int hi);
 float RandomFloat(float lo, float hi);
-bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b);
+bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b);
 extern float gWind;
 bool TestLineSphere(const float* line, const float* sphere);
 extern int gNumTempVerts;
@@ -98,7 +98,7 @@ bool PlayerNoRain();
 void SaveRenderStates();
 void SetRenderStates();
 void RestoreRenderStates();
-CVector* FindPlayerCoors_560ce0(CVector* out, int n);
+CVector* FindPlayerCoors(CVector* out, int n);
 bool VectorsDiffer(const CVector* a, const CVector* b);
 extern int gNumCoronas;
 extern CRegisteredCorona gCoronas_ccdfd8[64];
@@ -749,7 +749,7 @@ extern float gTimeStep;                                                         
 extern short gWeatherRegion;                                                                   // 0xd0d064
 int RandomRange(int lo, int hi);                                                               // 0x407320
 float RandomFloat(float lo, float hi);                                                         // 0x41cc40
-bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b); // 0x722bc0
+bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b); // 0x722bc0
 
 // 0x89c9b0 target: ??__Eg_cc60d4@@YAXXZ
 // 0x89c9d0 target: ??__EgScriptedUserLists@@YAXXZ

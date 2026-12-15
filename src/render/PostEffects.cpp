@@ -112,7 +112,7 @@ DWORD TimerRead();
 unsigned TimerFreq();
 CVector* FindPlayerSpeed(int player);
 extern float g_93f8ac;
-extern char g_94d1bb;
+extern char gSpeedFXUserFlagCurrentFrame;
 extern char gCutsceneProcessing;
 extern float gRain;
 extern float gCamWaterDepth;
@@ -158,8 +158,8 @@ extern CPermanentShadow gPermShadows_ce5b30[48];
 float Func_5b5f80(unsigned char packed, float scale);
 extern CPolyBunch* gShadowPolyFree;
 extern short gShadowIndices_cdb2b8[24];
-CVector* FindPlayerCoors_560ce0(CVector* out, int player);
-bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b);
+CVector* FindPlayerCoors(CVector* out, int player);
+bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b);
 void Func_722b90(int x, int y, float* z, float a, float b);
 float DistToLine(const CVector* a, const CVector* b, const CVector* p);
 extern float g_94d1e0;
@@ -1519,7 +1519,7 @@ void Func_743490() {
         if (gSpeedFxRadius_cdb214 > 160.0f)
             gSpeedFxRadius_cdb214 = 160.0f;
     }
-    unsigned char r = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomRed, g = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomGreen, b = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomBlue;
+    unsigned char r = (unsigned char)gCurColours.m_nSkyBottomRed, g = (unsigned char)gCurColours.m_nSkyBottomGreen, b = (unsigned char)gCurColours.m_nSkyBottomBlue;
     for (int i = 0; i < 10; i++) {
         float a = (float)((gSpeedFxAngle_cdb20c + (float)(i * 36.0)) * PI / 180.0);
         float y = (float)(sin(a) * (float)(gSpeedFxRadius_cdb214 + hh * 0.5) + hh - h * 0.5);
@@ -1541,7 +1541,7 @@ extern char gNightVision;                      // 0xcdb1e6
 extern char gInfraredVision;                      // 0xcdb1e7
 extern float g_93f8ac;                     // 0x93f8ac
 extern char gPfxFade;                      // 0xcdb1ea
-extern char g_94d1bb;                      // 0x94d1bb
+extern char gSpeedFXUserFlagCurrentFrame;                      // 0x94d1bb
 extern char gCutsceneProcessing;                      // 0xbd6f3e
 extern char g_cdb1e5;                      // 0xcdb1e5
 extern float gRain;                     // 0xd0d074
@@ -1679,8 +1679,8 @@ void RenderPostEffects() {
         Func_743490();
     unsigned char c1[4], c2[4];
     for (int i = 0; i < 4; i++) {
-        c1[i] = (unsigned char)(int)gCurColours_c0f6a0.m_fPostFx[i];
-        c2[i] = (unsigned char)(int)gCurColours_c0f6a0.m_fPostFx[4 + i];
+        c1[i] = (unsigned char)(int)gCurColours.m_fPostFx[i];
+        c2[i] = (unsigned char)(int)gCurColours.m_fPostFx[4 + i];
     }
     if (gNightVision) {
         c1[0] = c1[1] = c1[2] = 0x40;
@@ -1724,7 +1724,7 @@ void RenderPostEffects() {
     }
     if (gHeatHazeForce_cdb1f5)
         Func_73fcc0(1.0f);
-    if (gHeatHaze1_94d1b9 && gHeatHaze2_94d1ba && g_94d1bb) {
+    if (gHeatHaze1_94d1b9 && gHeatHaze2_94d1ba && gSpeedFXUserFlagCurrentFrame) {
         CVehicle* v = FindPlayerVehicle(-1, false);
         bool ok = true;
         float amount;
@@ -1755,7 +1755,7 @@ void RenderPostEffects() {
     }
 after:
     gHeatHazeAmount_cdb1f8_pfx = 0.0f;
-    g_94d1bb = 1;
+    gSpeedFXUserFlagCurrentFrame = 1;
     g_cdb1e5 = 0;
     char skip = 0;
     if (gCutsceneRunning || gCutsceneProcessing) {
@@ -1774,7 +1774,7 @@ after:
         Grain_742a50(gInfraredGrain_94d1e4, 1);
     }
     if (g_cdb1f6 && !gPfxFade)
-        Radiosity(gRadUseTc_cdb1fc ? gRadLimitA_94d240 : gCurColours_c0f6a0.m_nHighLightMinIntensity, gRadArg2_94d238, gRadArg3_94d23c,
+        Radiosity(gRadUseTc_cdb1fc ? gRadLimitA_94d240 : gCurColours.m_nHighLightMinIntensity, gRadArg2_94d238, gRadArg3_94d23c,
                          gRadArg4_94d244);
     if (g_cdb1ff || gRainGrainLevel_cdb248) {
         if ((float)gRainGrainLevel_cdb248 < gRain * 128.0)

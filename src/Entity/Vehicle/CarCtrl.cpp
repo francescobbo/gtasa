@@ -361,7 +361,7 @@ void Ext_423bf0(CBmx* vehicle, unsigned short link, char dir, float* angle, floa
 }
 
 CVector* FindPlayerSpeed(int player); // 0x560d60
-CPhysical* Func_560df0_41e(int player);       // 0x560df0
+CPhysical* FindPlayerEntity(int player);       // 0x560df0
 // 0x5b3380 CVector::Normalise on a vector held in three scalar locals
 static inline void Norm3(float& x, float& y, float& z) {
     CVector v = CVector(x, y, z);
@@ -370,7 +370,7 @@ static inline void Norm3(float& x, float& y, float& z) {
     y = v.y;
     z = v.z;
 }
-CVector* FindPlayerCoors_560ce0(CVector* out, int player);                                        // 0x560ce0
+CVector* FindPlayerCoors(CVector* out, int player);                                        // 0x560ce0
 float g_9142a8[6] = {0.10471976f, 0.05235988f, 0.0f, -0.34906587f, -0.69813174f, -1.0471976f}; // 0x9142a8
 
 // 0x423fc0
@@ -381,7 +381,7 @@ void Func_423fc0(CPhysical* p1, unsigned* out0, float* out1, float* out2, char* 
     *out3 = 0;
     CVector* spd = FindPlayerSpeed(-1);
     float vx = spd->x, vy = spd->y, vz = spd->z;
-    CPlaceable* pe = (CPlaceable*)Func_560df0_41e(-1);
+    CPlaceable* pe = (CPlaceable*)FindPlayerEntity(-1);
     if (pe->m_matrix == 0) {
         pe->AllocateMatrix();
         pe->m_placement.UpdateMatrix(pe->m_matrix);
@@ -400,7 +400,7 @@ void Func_423fc0(CPhysical* p1, unsigned* out0, float* out1, float* out2, char* 
     float* pp = &p1->m_matrix->pos.x;
     if (p1->m_matrix == 0)
         pp = &p1->m_placement.x;
-    CVector* cp = FindPlayerCoors_560ce0(nullptr, -1);
+    CVector* cp = FindPlayerCoors(nullptr, -1);
     float dx = cp->x - pp[0];
     float dy = cp->y - pp[1];
     float dz = cp->z - pp[2];
@@ -412,7 +412,7 @@ void Func_423fc0(CPhysical* p1, unsigned* out0, float* out1, float* out2, char* 
         pp = &p1->m_matrix->pos.x;
         if (p1->m_matrix == 0)
             pp = &p1->m_placement.x;
-        cp = FindPlayerCoors_560ce0(nullptr, -1);
+        cp = FindPlayerCoors(nullptr, -1);
         float fv = by * p1->m_vecMoveSpeed.y + bx * p1->m_vecMoveSpeed.x + bz * p1->m_vecMoveSpeed.z;
         t = ((cp->y - pp[1]) * by + (cp->x - pp[0]) * bx + (cp->z - pp[2]) * bz + t * (bz * (float)0.0 + bx * vx + by * vy)) - fv * t;
         if (t <= 0.0f) {
@@ -1111,14 +1111,14 @@ void Func_4256c0() {
     gCarsToKeep[1] = 0;
 }
 
-CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
+CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 // every 64 frames, with the player below 950 m, the two flags expire 3 minutes after they were set
 // 0x4256d0
 void Update_4256d0() {
     if ((gFrameCounter & 0x3f) != 0x13)
         return;
     CVector t;
-    if (!(FindPlayerCoors_560ce0(&t, -1)->z < 950.0))
+    if (!(FindPlayerCoors(&t, -1)->z < 950.0))
         return;
     if (gCarsToKeep[0] && gTimeMs > gKeptCarTimes_4255[0] + 180000)
         gCarsToKeep[0] = 0;
@@ -1526,7 +1526,7 @@ void RemoveDistantCar(CVehicle* v) {
         float dist = sqrt(dy * dy + dx * dx);
         float range;
         CCam* cam = &gCamera.m_cams[gCamera.m_nActiveCam];
-        if (((CEntity*)v)->IsOnScreen() || cam->m_bLookingLeft || cam->m_bLookingRight || cam->m_bLookingBehind || !gCamera.Func_5175b0() || veh->m_nCreatedBy == 3 || veh->m_modelIndex == 0x1a0 || veh->m_modelIndex == 0x197 || (veh->m_vehicleFlagBytes[0] & 1) || (veh->m_vehicleFlagBytes[3] & 2) || gTimeMs < veh->m_nTimeTillWeNeedThisCar || (veh->m_vehicleLowerFlagBytes[0] & 0x40))
+        if (((CEntity*)v)->IsOnScreen() || cam->m_bLookingLeft || cam->m_bLookingRight || cam->m_bLookingBehind || !gCamera.GetLookDirection() || veh->m_nCreatedBy == 3 || veh->m_modelIndex == 0x1a0 || veh->m_modelIndex == 0x197 || (veh->m_vehicleFlagBytes[0] & 1) || (veh->m_vehicleFlagBytes[3] & 2) || gTimeMs < veh->m_nTimeTillWeNeedThisCar || (veh->m_vehicleLowerFlagBytes[0] & 0x40))
             range = gCamera.GenerationDistMultiplier * 170.0f;
         else
             range = 45.0f;

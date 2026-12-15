@@ -36,7 +36,7 @@ public:
     char pad_7d;
     unsigned short times[29]; // +0x7e (gta-reversed m_nDelays)
     int counts[29];           // +0xb8 (gta-reversed m_nEndsOfTime)
-    unsigned char field_12c;  // +0x12c flags (bit 0: the scan is on)
+    unsigned char m_scanFlags;  // +0x12c flags (bit 0: the scan is on)
     char pad_12d[3];
     int m_CurrentFrameCounter;     // +0x130 frame counter of the last scan (gta-reversed, by use)
     int m_nLastScanTimeUpdate;     // +0x134 time of the last scan (gta-reversed, by use)
@@ -48,4 +48,4 @@ public:
 };
 typedef char CInterestingEvents_size_check[sizeof(CInterestingEvents) == 0x158 || sizeof(void*) != 4 ? 1 : -1];
 // 0xc97e88 (the global object; its constructor and destructor run from 0x89bc20 / 0x89dc20)
-extern CInterestingEvents g_c97e88; // 0xc97e88
+extern CInterestingEvents gInterestingEvents; // 0xc97e88

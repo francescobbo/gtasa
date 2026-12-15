@@ -314,11 +314,11 @@ void CPedGroupIntelligence::FlushPairTasksOf(CPedTaskPair* pairs, CPed* p) {
 bool Func_6135b0(CPedGroup* g, CPed* leader) {
     if (g->field_2d0 == 1)
         return true;
-    if (leader->m_weapons[leader->m_currentWeaponSlot].Func_76dcb0())
+    if (leader->m_weapons[leader->m_currentWeaponSlot].IsTypeMelee())
         return true;
     for (int i = 0; i < 8; i++) {
         CPed* m = g->membership.members[i];
-        if (m && !m->m_weapons[m->m_currentWeaponSlot].Func_76dcb0())
+        if (m && !m->m_weapons[m->m_currentWeaponSlot].IsTypeMelee())
             return true;
     }
     return false;

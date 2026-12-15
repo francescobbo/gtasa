@@ -552,13 +552,13 @@ bool CTaskSimpleDuck::MakeAbortable(CPed* a, int b, CEvent* c) {
             m_MoveAnim = 0;
         }
         ped->m_nPedFlags &= 0xfbffffffu;
-        field_18[2] = 1;
+        m_duckFlags[2] = 1;
         return true;
     }
     if (b == 1 && m_ShotWhizzingCounter > -1 && c != nullptr && c->GetEventType() == 0x31 &&
         ((CEventEditableResponse*)c)->field_e == 0x137 && c->GetSourceEntity() != 0) {
         ped->m_nPedFlags &= 0xfbffffffu;
-        field_18[2] = 1;
+        m_duckFlags[2] = 1;
         return true;
     }
     short taskType14 = m_MoveAnim ? m_MoveAnim->animId : 0;
@@ -592,12 +592,12 @@ bool CTaskSimpleDuck::MakeAbortable(CPed* a, int b, CEvent* c) {
         if (ped->GetIntelligence()->GetTaskUseGun() != 0)
             ((CTaskSimpleUseGun*)ped->GetIntelligence()->GetTaskUseGun())->ClearAnim(ped);
         if (b == 1) {
-            field_18[0] = 1;
+            m_duckFlags[0] = 1;
             ped->m_nPedFlags &= 0xfbffffffu;
-            field_18[2] = 1;
+            m_duckFlags[2] = 1;
             return true;
         }
-        field_18[1] = 1;
+        m_duckFlags[1] = 1;
     }
     return false;
 }
@@ -606,7 +606,7 @@ extern float gTimeStep; // 0xc0fd50 frame time step (declared again below)
 
 // 0x6c06f0
 bool CTaskSimpleDuck::ControlDuckMove(float a, float b) {
-    field_18[3] = 1;
+    m_duckFlags[3] = 1;
     if (field_1c != 1.0f && field_1c != -1.0f) {
         float limit = gTimeStep * 0.07000000029802322;
         float d = b - field_20;
@@ -630,7 +630,7 @@ bool CTaskSimpleDuck::ControlDuckMove(float a, float b) {
 
 // 0x6c07e0
 void CTaskSimpleDuck::ForceStopMove() {
-    field_18[3] = 1;
+    m_duckFlags[3] = 1;
     field_20 = 0.0f;
 }
 
@@ -648,7 +648,7 @@ bool Func_6c0940(CPed* ped) {
     if (ped->IsPlayer() && ped->m_nMoveState >= 6)
         return false;
     int type = ped->m_weapons[ped->m_currentWeaponSlot].type;
-    CWeaponInfo* info = GetWeaponInfo_7771e0(type, ped->GetCurrentWeaponSkill());
+    CWeaponInfo* info = GetWeaponInfo(type, ped->GetCurrentWeaponSkill());
     if (info->fireType == 0 || info->fireType == 5)
         return true;
     if (ped->m_weapons[ped->m_currentWeaponSlot].type == 0x29)
@@ -833,14 +833,14 @@ void Func_6c0880(CAnimBlendAssociation* param_1, void* data); // 0x6c0880 anim f
 // 0x6c2a30
 bool CTaskSimpleDuck::ProcessPed(CPed* p) {
     CPed* ped = p;
-    if (field_18[0] || ped->m_fHealth < 1.0f) {
-        if (!field_18[1])
+    if (m_duckFlags[0] || ped->m_fHealth < 1.0f) {
+        if (!m_duckFlags[1])
             MakeAbortable(ped, 1, 0);
-        if (!field_18[2])
+        if (!m_duckFlags[2])
             ped->m_nPedFlags &= ~0x4000000;
         return true;
     }
-    if (field_18[2]) {
+    if (m_duckFlags[2]) {
         CTask* b;
         CTask* a = ped->m_intelligence->m_TaskMgr.GetSimplestActiveTask();
         if (a && a->GetTaskType() != 0x19f)
@@ -857,18 +857,18 @@ bool CTaskSimpleDuck::ProcessPed(CPed* p) {
         if (ped->GetIntelligence()->GetTaskUseGun())
             ((CTaskSimpleUseGun*)ped->GetIntelligence()->GetTaskUseGun())->ClearAnim(ped);
         ped->m_nPedFlags |= 0x4000000;
-        field_18[2] = 0;
+        m_duckFlags[2] = 0;
     } else if (!(ped->m_nPedFlags & 0x4000000)) {
-        field_18[0] = 1;
+        m_duckFlags[0] = 1;
     }
-    if (field_18[1])
+    if (m_duckFlags[1])
         return false;
-    if (field_18[3]) {
+    if (m_duckFlags[3]) {
         field_25 = 4;
         if (m_LengthOfDuck && gTimeMs > m_LengthOfDuck + m_StartTime)
             MakeAbortable(ped, 0, 0);
         if (m_ShotWhizzingCounter > 0)
-            m_ShotWhizzingCounter = m_LengthOfDuck - Func_41cbe0();
+            m_ShotWhizzingCounter = m_LengthOfDuck - GetTimeElapsedInMilliseconds();
         if (!m_DuckAnim) {
             CAnimBlendAssociation* e = GetAssociation(ped->m_rwObject, 0xa);
             if (e)
@@ -894,7 +894,7 @@ bool CTaskSimpleDuck::ProcessPed(CPed* p) {
                 Func_6c1fe0(ped);
         }
         if (m_DuckControlType == 2)
-            field_18[3] = 0;
+            m_duckFlags[3] = 0;
     } else if (field_25-- == 0) {
         if (MakeAbortable(ped, 1, 0)) {
             ped->m_nPedFlags &= ~0x4000000;
@@ -1229,7 +1229,7 @@ bool CTaskSimpleHoldEntity::SetPedPosition(void* p) {
             h->AllocateMatrix();
             h->m_placement.UpdateMatrix(h->m_matrix);
         }
-        h->m_matrix->Func_5b1180((CMatrix*)bone);
+        h->m_matrix->UpdateMatrix((CMatrix*)bone);
         m_pEntityToHold->SetPosnV(&v);
     } else {
         CVector off;
@@ -1298,13 +1298,13 @@ void CTaskSimpleDuck::StartCountDown(unsigned char frames, bool limit) {
 
 // 0x6c0820
 unsigned char CTaskSimpleDuck::SetControlType(char param_2) {
-    if (this->field_18[0] != '\0' || this->field_18[1] != '\0')
+    if (this->m_duckFlags[0] != '\0' || this->m_duckFlags[1] != '\0')
         return 0;
     if (param_2 == '\x04')
         this->m_LengthOfDuck = 0;
     this->m_StartTime = gTimeMs;
     this->m_DuckControlType = param_2;
-    this->field_18[3] = 1;
+    this->m_duckFlags[3] = 1;
     return 1;
 }
 
@@ -1540,10 +1540,10 @@ CTaskSimplePutDownEntity::CTaskSimplePutDownEntity()
 
 // 0x6c0290
 CTaskSimpleDuck::CTaskSimpleDuck(char a, unsigned short time, short b) {
-    field_18[0] = 0;
-    field_18[1] = 0;
-    field_18[2] = 1;
-    field_18[3] = 1;
+    m_duckFlags[0] = 0;
+    m_duckFlags[1] = 0;
+    m_duckFlags[2] = 1;
+    m_duckFlags[3] = 1;
     // the move command (a CVector2D in the Android source, assigned with its inline operator=) is stored through a
     // pointer: direct member stores are scheduled before the vtable store
     float* v = &field_1c;
@@ -1578,10 +1578,10 @@ void Func_6c0880(CAnimBlendAssociation* param_1, void* data) {
         case 0x8d:
             param_2->m_DuckAnim = 0;
             if (param_2->m_MoveAnim != 0) {
-                if (param_2->field_18[1] != '\0') {
+                if (param_2->m_duckFlags[1] != '\0') {
                     return;
                 }
-                param_2->field_18[0] = 1;
+                param_2->m_duckFlags[0] = 1;
                 return;
             }
             goto LAB_006c08cd;
@@ -1593,9 +1593,9 @@ void Func_6c0880(CAnimBlendAssociation* param_1, void* data) {
             param_2->field_1c = 0;
         switchD_006c08a6_caseD_38:
             param_2->m_MoveAnim = 0;
-            if (param_2->field_18[1] != '\0') {
+            if (param_2->m_duckFlags[1] != '\0') {
             LAB_006c08cd:
-                param_2->field_18[0] = 1;
+                param_2->m_duckFlags[0] = 1;
             }
         switchD_006c08a6_caseD_3c:
             return;
@@ -1632,8 +1632,8 @@ void CTaskSimpleDuck::AbortBecauseOfOtherDuck(CPed* unused0) {
         this->m_MoveAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
         this->m_MoveAnim = 0;
     }
-    this->field_18[0] = 1;
-    this->field_18[2] = 1; // +0x1a
+    this->m_duckFlags[0] = 1;
+    this->m_duckFlags[2] = 1; // +0x1a
     return;
 }
 
@@ -1644,9 +1644,9 @@ CTaskSimpleDuck* CTaskSimpleDuck::Func_6c0680(CPed* param_2) {
     CTaskSimpleDuck* param_1 = this;
     short sVar1;
 
-    if (this->field_18[2] != '\0') {
+    if (this->m_duckFlags[2] != '\0') {
         param_2->m_nPedFlags = param_2->m_nPedFlags | 0x4000000;
-        this->field_18[2] = 0;
+        this->m_duckFlags[2] = 0;
     }
     this->m_StartTime = gTimeMs;
     if (-1 < this->m_ShotWhizzingCounter) {

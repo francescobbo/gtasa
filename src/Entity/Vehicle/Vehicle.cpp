@@ -109,7 +109,7 @@ inline CEventVehicleDamageWeapon::~CEventVehicleDamageWeapon() {}
 float gHydraulics_6ce[4][10]; // 0xcb9230 4 rows: GetSpecialColModel loop i < 4 (slot index 0..3); per hydraulics slot (vehicle +0x48b): heights up/low (normal, raised,
 char g_cb92d0;              // 0xcb92d0
 char g_cb92d1;              // 0xcb92d1
-char g_cb92d2; // 0xcb92d2
+char gEnableMouseSteering; // 0xcb92d2
 unsigned char gEnableMouseFlying; // 0xcb92d3 name: Android CVehicle::m_bEnableMouseFlying (statics order)
 int d6c_cb92d4; // 0xcb92d4
 char gForceVehicleLightsOff; // 0xcb92e8 name: Android CVehicle::ms_forceVehicleLightsOff
@@ -137,7 +137,7 @@ char g_cb92e9; // 0xcb92e9 a byte (cmp byte ptr at 0x70eea4)
 unsigned int g_cb92ec; // 0xcb92ec
 
 class CPad;
-unsigned Func_41cbe0();              // 0x41cbe0
+unsigned GetTimeElapsedInMilliseconds();              // 0x41cbe0
 bool BloodOn();                     // 0x54d750
 float gTimeStep; // 0xc0fd50
 // CVector is an aggregate (C++03): the original's CVector(x, y, z) temporaries for the by-value arguments
@@ -157,14 +157,14 @@ void ReportCrime(int, CEntity*, CPed*);                                         
 float LimitAngle(float);                                                                                       // 0x54ca40
 float GetRadianAngleBetweenPoints_54cae0(float, float, float, float);                                          // 0x54cae0
 float Func_56f8c0();                                                                                           // 0x56f8c0
-void IncrementStat_572cd0(unsigned short, float);                                                              // 0x572cd0
+void IncrementStat(unsigned short, float);                                                              // 0x572cd0
 void ClearScanCodes();                                                                                         // 0x57c660
 void Func_5bc1d0(CPed*, char);                                                                                // 0x5bc1d0
 CPed* AddPed(int, int, CVector*, bool);                                                                        // 0x6301e0
 int ComputeTargetDoorToEnterAsPassenger(CVehicle*, int);                                                                               // 0x6758b0
 bool Func_676970(CPed*, CVehicle*, int, bool);                                                                 // 0x676970
-void Func_775f30(int, CVector, unsigned char, unsigned char, unsigned char, unsigned char, float, char);       // 0x775f30
-void Func_775fd0_534(int);                                                                                     // 0x775fd0
+void MarkTarget(int, CVector, unsigned char, unsigned char, unsigned char, unsigned char, float, char);       // 0x775f30
+void ClearCrossHairImmediately(int);                                                                                     // 0x775fd0
 
 // Ghidra-draft leftovers: pseudo-C idioms of the unreconstructed (non-matching) functions below. Their
 // arguments live on the x87 stack (st0/st1) in the original; the drafts cannot pass them, so each CRT
@@ -253,7 +253,7 @@ unsigned char CVehicle::GetCollisionSubSteps(char* a0, char* a1) {
 // CVehicle placeholder views (this = vehicle); offsets from the code
 // a handling flag nibble (+0xcc bits 24-27 of the handling at +0x384) as 1..5, else 0
 // 0x70b040
-int CVehicle::Func_70b040() {
+int CVehicle::GetVehicleAppearance() {
     switch (this->m_pHandling->m_nModelFlags & 0xf000000) {
         case 0:
             return 1;
@@ -480,7 +480,7 @@ void CVehicle::SetDriver(CPed* pedp) {
                     RequestModel_408b00(0x14d, 2);
                 break;
             case 0x24c:
-                IncrementStat_572cd0(0xf5, 40.0f);
+                IncrementStat(0xf5, 40.0f);
                 break;
         }
     }
@@ -2927,7 +2927,7 @@ void CVehicle::ProcessDrivingAnims(CPed* a0, int a1) {
         }
     }
     if (!((char)v->m_vehicleFlagBytes[1] & 8) && 0.0f > this->m_gasPedal && !look &&
-        this->Func_70b040() != 3 && this->Func_70b040() != 5) {
+        this->GetVehicleAppearance() != 3 && this->GetVehicleAppearance() != 5) {
         if (cam->GetMode() == 0x10 && cam->m_nDirectionWasLooking == 1)
             return;
         if (a3n) {
@@ -4550,7 +4550,7 @@ CEntity* CVehicle::Func_71daa0(unsigned char* param_2, unsigned int* param_3) {
                 *param_2 = 1;
             }
             if (((this->m_modelIndex == 0x1d0) && (g_cb92d0 != '\0')) &&
-                (g_bfc063 != '\0' &&(uVar8 = ((CPad*)((intptr_t)(void*)pvVar7))->GetCarGunFired(), (short)uVar8 == 1))) {
+                (gUseMouse3rdPerson != '\0' &&(uVar8 = ((CPad*)((intptr_t)(void*)pvVar7))->GetCarGunFired(), (short)uVar8 == 1))) {
                 *param_2 = (unsigned char)uVar8;
             }
             *param_3 = 0;
@@ -4660,7 +4660,7 @@ void CVehicle::Func_71dfd0() {
     if (((this->m_nVehicleSubType == 4) &&
          (pvVar1 = FindPlayerVehicle((-1), false), this == pvVar1)) &&
         (((CPlane*)this)->m_FireMissilePressedTime == 0)) {
-        Func_775fd0_534(0);
+        ClearCrossHairImmediately(0);
     }
     if ((this->m_physicalFlags & 0x20000000) == 0) {
         uVar4 = 0;
@@ -5611,7 +5611,7 @@ void CVehicle::InflictDamage(CEntity* damager, int param_3, float param_4, CVect
             (m_typeStatus & 0xf8) != 0x28) {
             gPlayerInfos[gPlayerIndex].m_nHavocCaused += 2;
             gPlayerInfos[gPlayerIndex].m_fCurrentChaseValue += 1.0;
-            IncrementStat_572cd0(0x7d, (float)(rand() % 0x14 + 5));
+            IncrementStat(0x7d, (float)(rand() % 0x14 + 5));
         }
     }
     if (damager && (damager->m_typeStatus & 7) == 3 && (m_nVehicleType == 0 || m_nVehicleType == 9)) {
@@ -5646,7 +5646,7 @@ void CVehicle::InflictDamage(CEntity* damager, int param_3, float param_4, CVect
             if (m_nVehicleType == 9) {
                 BurstTyre((unsigned char)(Func_711c40(at.x, at.y) + '\r'), 0);
             } else {
-                int iVar6 = Func_70b040();
+                int iVar6 = GetVehicleAppearance();
                 if (iVar6 == 1) {
                     BurstTyre((unsigned char)(Func_711c40(at.x, at.y) + '\r'), iVar6);
                 }
@@ -6239,7 +6239,7 @@ void CVehicle::FlyingControl(int param_2, float param_3, float param_4, float pa
             iVar12 = param_1->m_nVehicleSubType;
             fVar16 = (float)-1.0;
             if ((iVar12 == 4) && (0.34906587f < (float)fVar19 * fVar16)) {
-                iVar13 = Func_41cbe0();
+                iVar13 = GetTimeElapsedInMilliseconds();
                 ((CPlane*)param_1)->m_StallCounter = ((CPlane*)param_1)->m_StallCounter + iVar13;
             }
             fh = param_1->m_pFlyingHandlingData;
@@ -6946,14 +6946,14 @@ bool CVehicle::BladeColSectorList(CPtrList* sectorList, CColModel* bladeCol, CMa
                 (g_cb92ec < gTimeMs || gTimeMs < (unsigned int)((int)g_cb92ec + -2000))) {
                 bool report = false;
                 if (this->m_typeStatus >> 3 == 0) {
-                    CVector* cam = gCamera.Func_517570();
+                    CVector* cam = gCamera.GetGameCamPosition();
                     point.x = point.x - cam->x;
                     point.y = point.y - cam->y;
                     point.z = point.z - cam->z;
                     point.Normalise();
                     float scale = (float)4.0;
                     CVector offset = CVector(point.x * scale, point.y * scale, scale * point.z);
-                    cam = gCamera.Func_517570();
+                    cam = gCamera.GetGameCamPosition();
                     point.x = offset.x + cam->x;
                     point.y = cam->y + offset.y;
                     point.z = cam->z + offset.z;
@@ -7807,7 +7807,7 @@ void __fastcall DoSunGlare(CVehicle* param_1) {
     local_b4 = param_1;
     // the matrix the call below leaves in place (the original keeps it in edx, read before the call)
     pMtx = param_1->m_matrix;
-    uVar19 = param_1->Func_70b040();
+    uVar19 = param_1->GetVehicleAppearance();
     if ((int)uVar19 != 1) {
         return;
     }
@@ -7874,9 +7874,9 @@ void __fastcall DoSunGlare(CVehicle* param_1) {
         local_10 = local_10 * (float)0.800000011920929;
         fVar4 = gSunGlare * local_10;
         // the original narrows the double product straight to a byte (inline fistp, truncating)
-        colR = (unsigned char)(signed char)(((double)(gCurColours_c0f6a0.m_nSunCoreRed + 0x1fe) * fVar4) / 3.0);
-        colG = (unsigned char)(signed char)(((double)(gCurColours_c0f6a0.m_nSunCoreGreen + 0x1fe) * fVar4) / 3.0);
-        colB = (unsigned char)(signed char)(((double)(gCurColours_c0f6a0.m_nSunCoreBlue + 0x1fe) * fVar4) / 3.0);
+        colR = (unsigned char)(signed char)(((double)(gCurColours.m_nSunCoreRed + 0x1fe) * fVar4) / 3.0);
+        colG = (unsigned char)(signed char)(((double)(gCurColours.m_nSunCoreGreen + 0x1fe) * fVar4) / 3.0);
+        colB = (unsigned char)(signed char)(((double)(gCurColours.m_nSunCoreBlue + 0x1fe) * fVar4) / 3.0);
         pCol = ((CEntity*)param_1)->GetColModel()->m_pColData;
         ColDataGetTrianglePlanes_4149b0(pCol);
         if ((short)pCol->m_nNumTriangles + -2 < 0) {
@@ -8341,11 +8341,11 @@ CEntity* CVehicle::ScanAndMarkTargetForHeatSeekingMissile(CEntity* param_2) {
         if (iVar4->m_matrix == 0) {
             puVar8 = iVar4->m_placement.GetPos();
         }
-        Func_775f30(0, *puVar8, 0xff, 0xff, 0xff, 100, 1.3f, 1);
+        MarkTarget(0, *puVar8, 0xff, 0xff, 0xff, 100, 1.3f, 1);
         return iVar4;
     }
 LAB_0071a7a8:
-    Func_775fd0_534(0);
+    ClearCrossHairImmediately(0);
     return iVar4;
 }
 

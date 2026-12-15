@@ -589,7 +589,7 @@ bool RenderStencilShadows() {
     CRect r;
     r.left = 0.0f;
     r.top = 0.0f;
-    c.a = (unsigned char)((gCurColours_c0f6a0.field_48_32 * c.a) >> 8);
+    c.a = (unsigned char)((gCurColours.field_48_32 * c.a) >> 8);
     r.right = (float)gScreenW;
     r.bottom = (float)gScreenH;
     DrawRect(r, c);
@@ -1937,9 +1937,9 @@ void UpdateWeather() {
 
     // heat haze from 0xc0f740 (percent), latched above 94 until it falls to 0
     gWaterFogDensity_d0d088 = 0.0f;
-    float heat = gCurColours_c0f6a0.field_a0_32 / 100.0;
-    if (gCurColours_c0f6a0.field_a0_32 == 0 || gCurColours_c0f6a0.field_a0_32 < 0x5f) {
-        if (gCurColours_c0f6a0.field_a0_32 == 0)
+    float heat = gCurColours.field_a0_32 / 100.0;
+    if (gCurColours.field_a0_32 == 0 || gCurColours.field_a0_32 < 0x5f) {
+        if (gCurColours.field_a0_32 == 0)
             g_d0d0fc = 0.0f;
         if (!g_d0d0f8) {
             if (g_d0d0fc < heat)
@@ -2416,13 +2416,13 @@ CCullZoneReflection* Func_7603b0(CVector p) {
     return 0;
 }
 
-CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
+CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 
 // the first plain cull zone with flag 2 containing the player
 // 0x760500
-CCullZone* Func_760500() {
+CCullZone* FindZoneWithStairsAttributeForPlayer() {
     CVector p;
-    FindPlayerCoors_560ce0(&p, -1);
+    FindPlayerCoors(&p, -1);
     for (int i = 0; i < gNumCullZones; i++)
         if ((gCullZones_d0dc08[i].flags & 2) && InZone_760(&gCullZones_d0dc08[i], p))
             return &gCullZones_d0dc08[i];
@@ -2464,9 +2464,9 @@ void AddMirrorZone(const CVector* c, float ax, float ay, float zb, float bx, flo
 // The cull-zone attribute bits in effect at the player / camera (0xd13770, 0xd13774; cleared by
 // 0x75fe80 through int views), one accessor per bit.
 // 0x760840
-bool Func_760840() { return ((unsigned char)g_d13770 & 0x1) ? true : false; }
+bool CamCloseInForPlayer() { return ((unsigned char)g_d13770 & 0x1) ? true : false; }
 // 0x760850
-bool Func_760850() { return ((unsigned char)g_d13770 & 0x2) ? true : false; }
+bool CamStairsForPlayer() { return ((unsigned char)g_d13770 & 0x2) ? true : false; }
 // 0x760880
 bool Func_760880() { return ((g_d13770 & 0x100) != 0) ? true : false; }
 // 0x7608a0
@@ -2502,10 +2502,10 @@ void Func_7609e0() {
     CVector tmp;
     switch (gFrameCounter & 7) {
         case 2:
-            gUnderWaterFlags_75d = Func_760130(*gCamera.Func_517570());
+            gUnderWaterFlags_75d = Func_760130(*gCamera.GetGameCamPosition());
             break;
         case 6:
-            g_d13770 = Func_760130(*FindPlayerCoors_560ce0(&tmp, -1));
+            g_d13770 = Func_760130(*FindPlayerCoors(&tmp, -1));
             if (!gMilitaryZonesDisabled && (g_d13770 & 0x1000) && ((CPed*)FindPlayerPed(-1))->IsAlive())
                 ((CPed*)FindPlayerPed(-1))->RaiseWantedLevel(5);
             break;
@@ -2598,11 +2598,11 @@ CWaterCannon::~CWaterCannon() {}
 // 0x89e0b0 target: ??__FgWaterCannons@@YAXXZ
 CWaterCannon gWaterCannons[3]; // 0xd0c498 name: Android CWaterCannons::aCannons
 
-CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
+CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 // 0x75cdc0
 void Func_75cdc0() {
     CVector p;
-    FindPlayerCoors_560ce0(&p, -1);
+    FindPlayerCoors(&p, -1);
     SetWeatherRegion_75cc60(&p);
     signed char* c;
     switch (gWeatherRegion) {
@@ -2648,8 +2648,8 @@ float Func_75f160(float* a, float* b) {
     return (b[0] - a[0]) / (b[1] - a[1]);
 }
 
-// 0x75fea0 target: ?Func_75fea0@CCullZone@@QAEPAUCVector@@PAU2@@Z
-CVector* CCullZone::Func_75fea0(CVector* out) {
+// 0x75fea0 target: ?FindCenter@CCullZone@@QAEPAUCVector@@PAU2@@Z
+CVector* CCullZone::FindCenter(CVector* out) {
     float h = 0.5f;
     out->x = (float)bx * h + (float)x + (float)ax * h;
     out->y = (float)by * h + (float)y + (float)ay * h;
@@ -2658,7 +2658,7 @@ CVector* CCullZone::Func_75fea0(CVector* out) {
 }
 
 // 0x760860
-unsigned char Func_760860() { return (((unsigned char)g_d13770 & 0x4) != 0); }
+unsigned char Cam1stPersonForPlayer() { return (((unsigned char)g_d13770 & 0x4) != 0); }
 
 // 0x760870
 unsigned char Func_760870() { return (((unsigned char)g_d13770 & 0x10) != 0); }

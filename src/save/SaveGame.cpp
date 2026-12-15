@@ -1007,7 +1007,7 @@ void CVehicleSaveStructure::Construct(CVehicle* v) {
 
 // 0x5ede60
 void CVehicleSaveStructure::Extract(CVehicle* v) {
-    v->SetMatrix_560620(&m_matrix);
+    v->SetMatrix(&m_matrix);
     v->m_nPrimaryColor = m_nPrimaryColor;
     v->m_nSecondaryColor = m_nSecondaryColor;
     v->m_nTertiaryColor = m_nTertiaryColor;
@@ -1691,7 +1691,7 @@ bool CPlayerInfo::Func_5ef730() {
 }
 
 float Func_56f540(unsigned short stat);           // 0x56f540
-void IncrementStat_572cd0(unsigned short stat, float v); // 0x572cd0
+void IncrementStat(unsigned short stat, float v); // 0x572cd0
 void SetStatValue(unsigned short stat, float v);  // 0x570900
 bool Func_56f5c0();                               // 0x56f5c0
 extern float gStatTypesFloat[0x52];                      // 0xc0c5a8 (float stats, 0x148 bytes)
@@ -1703,7 +1703,7 @@ extern CStatDisplayEntry gStatMessages[0x80]; // 0xc0b428 (the shown byte of eac
 
 // 0x5ef7b0
 bool Func_5ef7b0() {
-    IncrementStat_572cd0(0xb1, Func_56f540(0xb0));
+    IncrementStat(0xb1, Func_56f540(0xb0));
     SetStatValue(0xb0, 0.0f);
     Func_5eccb0(gStatTypesFloat, 0x148);
     Func_5eccb0(gStatTypesInt, 0x37c);
@@ -1959,7 +1959,7 @@ void CPedSaveStructure::Construct(CPed* ped) {
         m_weapons[i] = ped->m_weapons[i];
 }
 
-CWeaponInfo* GetWeaponInfo_7771e0(int type, char skill); // 0x7771e0
+CWeaponInfo* GetWeaponInfo(int type, char skill); // 0x7771e0
 
 // 0x5f0190
 void CPedSaveStructure::Extract(CPed* ped) {
@@ -1981,12 +1981,12 @@ void CPedSaveStructure::Extract(CPed* ped) {
     for (int i = 0; i < 13; i++) {
         CWeapon* w = &m_weapons[i];
         if (w->type) {
-            CWeaponInfo* info = GetWeaponInfo_7771e0(w->type, 1);
+            CWeaponInfo* info = GetWeaponInfo(w->type, 1);
             if (info->model != -1) {
                 RequestModel_408b00(info->model, 8);
                 LoadAllRequestedModels(false);
             }
-            info = GetWeaponInfo_7771e0(w->type, 1);
+            info = GetWeaponInfo(w->type, 1);
             if (info->model2 != -1) {
                 RequestModel_408b00(info->model2, 8);
                 LoadAllRequestedModels(false);

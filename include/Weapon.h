@@ -7,7 +7,7 @@ class CEntity;
 class CColPoint;
 struct CVector;
 
-// weapon info record: 80 of 0x70 at 0xd164e8 (GetWeaponInfo_7771e0)
+// weapon info record: 80 of 0x70 at 0xd164e8 (GetWeaponInfo)
 struct CWeaponInfo {
     CWeaponInfo();  // 0x7771b0 empty
     ~CWeaponInfo(); // 0x7771c0 empty
@@ -68,7 +68,7 @@ struct CWeaponInfo {
 typedef char CWeaponInfo_size_check[sizeof(CWeaponInfo) == 0x70 || sizeof(void*) != 4 ? 1 : -1];
 extern CWeaponInfo gWeaponInfos[80]; // 0xd164e8 (CWeaponInfo::aWeaponInfo in gta-reversed)
 // skill 0..3 picks record type + 25 / type / type + 36 / type + 47
-CWeaponInfo* GetWeaponInfo_7771e0(int type, char skill); // 0x7771e0
+CWeaponInfo* GetWeaponInfo(int type, char skill); // 0x7771e0
 
 // a ped's weapon slot (CPed +0x5a0, 13 of them)
 class CWeapon {
@@ -81,7 +81,7 @@ public:
     ~CWeapon();                                                                                                          // 0x443df0 out of line, empty
     void Func_443dc0(CWeapon* p0);                                                                                       // 0x443dc0 copies type..field_10 (the five dwords before field_14)
     CWeapon* Func_444b70(CWeapon* p0);                                                                                   // 0x444b70 the same, returns this
-    void Func_443e00(char a0);                                                                                           // 0x443e00 field_14b = a0
+    void Func_443e00(char a0);                                                                                           // 0x443e00 m_bFirstPersonWeaponModeSelected = a0
     CWeapon(int type, int ammo) throw();                                                                                         // 0x76df20
     bool FireInstantHit(CEntity* owner, CVector* a, CVector* b, CEntity* target, CVector* c, CVector* d, bool p6, bool p7); // 0x772e30 (fires)
     void FireAreaEffect_76e050(CVehicle* owner, void* origin, void* dir, float a);                                                  // 0x76e050
@@ -94,7 +94,7 @@ public:
     void Func_76fb50(CVector start, CVector end, CVehicle* vehicle, CPed* owner); // 0x76fb50 weapon in ECX, ret 0x20
     void Shutdown();                                                                                              // 0x76d690 drops the weapon: model refs released, slot cleared
     void Reload(CPed* ped);                                                                                              // 0x76dc60 fills the clip from the total (clip size at the ped's skill)
-    bool Func_76dcb0();                                                                                                  // 0x76dcb0 the weapon info (skill 1) +0 is 0
+    bool IsTypeMelee();                                                                                                  // 0x76dcb0 the weapon info (skill 1) +0 is 0
     void Initialise(int type, int ammo, CPed* ped);                                                                      // 0x76df90
     void Update(CPed* owner);                                                                                            // 0x770c00 fire / reload state, reload sounds, the effect
     bool FireInstantHitFromCar(CVehicle* vehicle, bool left, bool right);                                                          // 0x772010 the shot's origin and direction, spawns it (from WeaponProjectiles.cpp)
@@ -113,7 +113,7 @@ public:
     union {
         short field_14; // +0x14 (cleared as a short by the ctor)
         struct {
-            char field_14b; // +0x14
+            char m_bFirstPersonWeaponModeSelected; // +0x14 Android GetFirstPersonWeaponMode
             char field_15;  // +0x15
         };
     };

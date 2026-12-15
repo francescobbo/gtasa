@@ -179,7 +179,7 @@ CTask* CTaskComplexCopInCar::Clone() { return new CTaskComplexCopInCar(field_c, 
 // the player's wanted record (0x560f00 returns it here, see the call to 0x57be20 on it)
 // Drafts for 0x6b8cf0, 0x6b8e00, 0x6b9200. Callees that take their object in ecx are wrapped
 // in one struct per object type, as the rest of this file does.
-CWeaponInfo* GetWeaponInfo_7771e0(int type, char skill);  // 0x7771e0
+CWeaponInfo* GetWeaponInfo(int type, char skill);  // 0x7771e0
 
 // the ped's current subtask slot: [ped + 0x5a0 + index * 0x1c], index = signed byte at +0x718
 // (m_weapons[index] is a CWeapon of 0x1c bytes; its first dword is the slot's type)
@@ -197,8 +197,8 @@ void CTaskComplexPolicePursuit::Func_6b8cf0(CPed* ped) {
         if ((intptr_t)FindPlayerPed(-1)->m_standingOnEntity != 0) return;
         if (ped->m_pedState == 0x31) return;
         if (ped->Func_5fb3e0(3)) {
-            if (GetWeaponInfo_7771e0(CurrentSlot_6b8810((CPed*)FindPlayerPed(-1)), 1)->fireType != 1 &&
-                GetWeaponInfo_7771e0(CurrentSlot_6b8810((CPed*)FindPlayerPed(-1)), 1)->fireType != 2) {
+            if (GetWeaponInfo(CurrentSlot_6b8810((CPed*)FindPlayerPed(-1)), 1)->fireType != 1 &&
+                GetWeaponInfo(CurrentSlot_6b8810((CPed*)FindPlayerPed(-1)), 1)->fireType != 2) {
                 ped->SetCurrentWeapon(3);
                 return;
             }
@@ -445,10 +445,10 @@ static float DistXY_6b8810(CPed* a, CPed* b) { // the asm builds pos(a) - pos(b)
     float d[3] = {pa[0] - pb[0], pa[1] - pb[1], pa[2] - pb[2]};
     return ((CVector*)d)->MagnitudeSqr();
 }
-// Function at 0x76dcb0 is CWeapon::Func_76dcb0 (thiscall, bool) on the ped's current weapon slot
+// Function at 0x76dcb0 is CWeapon::IsTypeMelee (thiscall, bool) on the ped's current weapon slot
 static inline bool CurWeapon_76dcb0(CPed* ped) {
     CPed* p = (CPed*)(intptr_t)ped;
-    return p->m_weapons[p->m_currentWeaponSlot].Func_76dcb0();
+    return p->m_weapons[p->m_currentWeaponSlot].IsTypeMelee();
 }
 // 0x6baa60
 // The pursuit's subtask factory (field_14 = the ped to arrest). The 0x38b seek keeps the model's bound radius
@@ -752,7 +752,7 @@ bool CTaskSimpleArrestPed::ProcessPed(CPed* p) {
     if (m_bFinished)
         return false;
     if (!m_Assoc) {
-        if (ped->m_weapons[ped->m_currentWeaponSlot].Func_76dcb0()) {
+        if (ped->m_weapons[ped->m_currentWeaponSlot].IsTypeMelee()) {
             ped->GiveWeapon(0x16, 10, 0);
             ped->SetCurrentWeapon(0x16);
         }
@@ -761,7 +761,7 @@ bool CTaskSimpleArrestPed::ProcessPed(CPed* p) {
     }
     CVector pos;
     if (m_Ped)
-        m_Ped->GetBonePosition_600510(&pos, 3, false);
+        m_Ped->GetBonePosition(&pos, 3, false);
     float h = GetRadianAngleBetweenPoints_54cae0(pos.x, pos.y, (ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement)->x,
                                                  (ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement)->y);
     ped->m_fAimingRotation = h;
@@ -1105,7 +1105,7 @@ LAB_006bb488:
     }
     if (ped->m_pVehicle && (ped->m_nPedFlags & 0x100))
         ped->m_pVehicle->m_vehicleLowerFlagBytes[1] |= 0x80;
-    g_c97e88.Add(0x19, ped);
+    gInterestingEvents.Add(0x19, ped);
     return result;
 }
 

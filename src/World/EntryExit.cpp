@@ -279,7 +279,7 @@ CEntity* Func_442170(CEntryExit* ee, float radius) {
     CEntity* entities[100];
     CEntity* best = 0;
     short count;
-    FindObjectsInRange_57dc80(&center, radius, false, &count, 100, entities, false, false, false, true, false);
+    FindObjectsByPositionInRange(&center, radius, false, &count, 100, entities, false, false, false, true, false);
     while (count != 0) {
         --count;
         CEntity* ce = entities[count];
@@ -326,7 +326,7 @@ void Func_442910(CEntryExit* entryExit) {
     if (gEntryExitActive == 0) {
         gEntryExitStackPosn = 0;
         CVector pos;
-        FindPlayerCoors_560ce0(&pos, 0);
+        FindPlayerCoors(&pos, 0);
         g_9e22e0 = pos.x;
         g_9e22e4 = pos.y;
         g_9e22e8 = pos.z;
@@ -508,7 +508,7 @@ bool CEntryExit::TransitionFinished(CPed* ped) {
         }
         CTask* task = ped->m_intelligence->m_TaskMgr.primary[3];
         if (task == 0 || task->GetTaskType() != 0x3a4) {
-            gCamera.RestoreWithJumpCut(0, 0, 0);
+            gCamera.SetFadeColour(0, 0, 0);
             gCamera.Fade(1.0f, 0);
             gEntryExitState = 2;
         }
@@ -526,7 +526,7 @@ bool CEntryExit::TransitionFinished(CPed* ped) {
             gNumVisibleEntryExitEntities = 0;
             goto finish_transition;
         }
-        gCamera.RestoreWithJumpCut(0, 0, 0);
+        gCamera.SetFadeColour(0, 0, 0);
         gCamera.Fade(0.5f, 0);
         gEntryExitState = 2;
         CPedGroup* h = FindPedGroupOf(ped);
@@ -569,7 +569,7 @@ finish_transition:
         return true;
     }
     gCamera.SetPosnV((CVector*)destPos);
-    gCamera.Func_518230();
+    gCamera.RestoreWithJumpCut();
     CAudioZones::Update(true, CVector(destPos[0], destPos[1], destPos[2]));
     Func_724300();
     Func_44d3c0();

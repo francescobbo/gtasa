@@ -26,7 +26,7 @@ struct CSimpleTransform {                        // 0x10
 // point v transformed by a simple transform t (rotation about z by heading, then translation)
 void TransformSimple(CVector* out, const CSimpleTransform* t, const CVector* v); // 0x55fe30
 void Func_55fff0(CVector* out, int n, CSimpleTransform* t, CVector* in); // 0x55fff0 n vectors rotated by t's heading
-void Func_55fac0(CVector* out, int n, CMatrix* m, CVector* in);          // 0x55fac0 n vectors through the matrix (Physical.cpp)
+void TransformVectors(CVector* out, int n, CMatrix* m, CVector* in);          // 0x55fac0 n vectors through the matrix (Physical.cpp)
 class CPlaceable;
 // a CMatrix in the list at 0xc01600, with its owner and list links (FindPlayer.cpp 0x55fcb0, 0x55fcc0)
 struct CMatrixLink : CMatrix {
@@ -73,7 +73,7 @@ public:
     void SetOrientation(float x, float y, float z);                                       // 0x43bee0
     bool IsWithinArea(float x1, float y1, float x2, float y2);                     // 0x5601c0 position inside the 2d box (corners in any order)
     bool IsWithinArea_560290(float x1, float y1, float z1, float x2, float y2, float z2); // 0x560290 the same in 3d
-    void SetMatrix_560620(CMatrix* m);                                                    // 0x560620 the placement when m is upright (at.z 1) and there's no matrix yet, else the matrix
+    void SetMatrix(CMatrix* m);                                                    // 0x560620 the placement when m is upright (at.z 1) and there's no matrix yet, else the matrix
     CVector* GetForward(CVector* out);                                                    // 0x41dbf0  (from Cheats.cpp)
     CSimpleTransform m_placement;                                                         // +0x4
     CMatrixLink* m_matrix;                                                                // +0x14 (0 until allocated)

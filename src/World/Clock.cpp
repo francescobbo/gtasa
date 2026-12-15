@@ -37,7 +37,7 @@
 #include "BaseModelInfo.h"
 #include "StaticObjects.h"
 #include "Camera.h"
-#include "CCamSettings.h"
+#include "CHeliCamSettings.h"
 #include "ControllerCameraDrafts.h"
 #include "RecordBuffer.h"
 #include "PlayerInfo.h"
@@ -91,7 +91,7 @@ unsigned char gClockMinutes; // 0xbfd4c6
 unsigned short gClockSeconds; // 0xbfd4c4
 unsigned char gClockDayOfWeek; // 0xbfd4c3
 extern int gClockLastTick;            // 0xbfd4cc
-void IncrementStat_572cd0(unsigned short stat, float v); // 0x572cd0
+void IncrementStat(unsigned short stat, float v); // 0x572cd0
 extern unsigned char gClockDayOfWeek; // 0xbfd4c3
 extern unsigned char gClockDay; // 0xbfd4c8
 extern unsigned char gClockMonth; // 0xbfd4c9
@@ -185,7 +185,7 @@ void Func_53b020() {
                     gClockDayOfWeek = 1;
                 else
                     gClockDayOfWeek++;
-                IncrementStat_572cd0(0x86, 1.0f);
+                IncrementStat(0x86, 1.0f);
                 if (gClockDay >= gDaysInMonth[gClockMonth - 1]) {
                     gClockDay = 1;
                     gClockMonth++;

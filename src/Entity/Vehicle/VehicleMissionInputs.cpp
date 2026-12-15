@@ -78,7 +78,7 @@ void ReleaseWeather();
 extern float gTimeScale;
 void UpdateVehicleRoadCollision_423650(CVehicle* vehicle); // 0x423650
 void SteerAICarWithPhysicsFollowPath(CVehicle* vehicle, float* steer, float* gas, float* brake, char* handbrake); // 0x436da0
-CVector* FindPlayerCoors_560ce0(CVector* out, int player);
+CVector* FindPlayerCoors(CVector* out, int player);
 void Func_434e70_4367(CVehicle* v);
 float Func_429a70_41e(CVehicle* v);
 extern char gUseCarAI[16];
@@ -107,7 +107,7 @@ void SteerAICarWithPhysicsFollowPath_Racing(CBmx* veh_, float* steer, float* gas
 void Draft_434f80(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake); // 0x434f80
 void Func_423fc0(CPhysical* p1, unsigned* out0, float* out1, float* out2, char* out3); // 0x423fc0
 CVector* FindPlayerSpeed(int player);
-CPhysical* Func_560df0_41e(int player);
+CPhysical* FindPlayerEntity(int player);
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v);
 void Draft_435f40(CVehicle* veh, float* steer, float* gas, float* brake, char* handbrake); // 0x435f40
 extern void (*gCheatFunctions[0x5c])();
@@ -116,7 +116,7 @@ extern char gCutsceneRunning;
 extern char gCheated;
 unsigned GetUppercaseKey(const char* s);
 extern CText gText;
-void IncrementStat_572cd0(unsigned short stat, float v);
+void IncrementStat(unsigned short stat, float v);
 void SetPedSlots(int* models);
 void EverybodyAttacksPlayerCheat();
 void MoreBulkCall_43b160();
@@ -225,8 +225,8 @@ void SteerAICarWithPhysics_OnlyMission(CVehicle* vehicle, float* steer, float* g
         }
         case 0x19: {
             CVector playerX, playerY;
-            float x = FindPlayerCoors_560ce0(&playerX, -1)->x;
-            float y = FindPlayerCoors_560ce0(&playerY, -1)->y;
+            float x = FindPlayerCoors(&playerX, -1)->x;
+            float y = FindPlayerCoors(&playerY, -1)->y;
             SteerTowardDestination(bytes, 0, x, y, steer, gas, brake, handbrake);
             return;
         }
@@ -260,7 +260,7 @@ void SteerAICarWithPhysics_OnlyMission(CVehicle* vehicle, float* steer, float* g
         case 0x3f: Func_431280(bytes); return;
         case 3: { // follow the player's vehicle: drive beside it, slow down / speed up with it
             CVector tgt;
-            FindPlayerCoors_560ce0(&tgt, -1);
+            FindPlayerCoors(&tgt, -1);
             if (FindPlayerVehicle(-1, false)) {
                 CVehicle* pv = FindPlayerVehicle(-1, false);
                 float dot = DotProduct(pv->m_matrix->up, bytes->m_matrix->up);
@@ -320,21 +320,21 @@ void SteerAICarWithPhysics_OnlyMission(CVehicle* vehicle, float* steer, float* g
         case 5: {
             CVector* speed1 = FindPlayerSpeed(-1);
             CVector c1;
-            CVector* pos1 = FindPlayerCoors_560ce0(&c1, -1);
+            CVector* pos1 = FindPlayerCoors(&c1, -1);
             float vy = FindPlayerSpeed(-1)->y;
             CVector c2;
-            float ty = FindPlayerCoors_560ce0(&c2, -1)->y;
-            Draft_4358d0(bytes, Func_560df0_41e(-1), pos1->x, ty, speed1->x, vy,
+            float ty = FindPlayerCoors(&c2, -1)->y;
+            Draft_4358d0(bytes, FindPlayerEntity(-1), pos1->x, ty, speed1->x, vy,
                          steer, gas, brake, handbrake);
             return;
         }
         case 6: {
             CVector* speed1 = FindPlayerSpeed(-1);
             CVector c1;
-            CVector* pos1 = FindPlayerCoors_560ce0(&c1, -1);
+            CVector* pos1 = FindPlayerCoors(&c1, -1);
             float vy = FindPlayerSpeed(-1)->y;
             CVector c2;
-            float ty = FindPlayerCoors_560ce0(&c2, -1)->y;
+            float ty = FindPlayerCoors(&c2, -1)->y;
             Draft_42a420(bytes, pos1->x, ty, speed1->x, vy, steer, gas, brake, handbrake);
             return;
         }
@@ -393,7 +393,7 @@ void SteerAICarWithPhysics_OnlyMission(CVehicle* vehicle, float* steer, float* g
         case 0x2c: { // meet the player: stop within 10, else aim for the end of the player's car nearer to us
             float* vp = PosOf_439140(bytes);
             CVector c0;
-            CVector* pp = FindPlayerCoors_560ce0(&c0, -1);
+            CVector* pp = FindPlayerCoors(&c0, -1);
             CVector diff;
             diff.x = pp->x - vp[0];
             diff.y = pp->y - vp[1];
@@ -406,10 +406,10 @@ void SteerAICarWithPhysics_OnlyMission(CVehicle* vehicle, float* steer, float* g
                 return;
             }
             CVector tgt;
-            FindPlayerCoors_560ce0(&tgt, -1);
+            FindPlayerCoors(&tgt, -1);
             if (FindPlayerVehicle(-1, false)) {
                 CVector c1;
-                float dx = PosOf_439140(bytes)[0] - FindPlayerCoors_560ce0(&c1, -1)->x;
+                float dx = PosOf_439140(bytes)[0] - FindPlayerCoors(&c1, -1)->x;
                 CMatrix* m1 = FindPlayerVehicle(-1, false)->m_matrix;
                 CMatrix* m2 = FindPlayerVehicle(-1, false)->m_matrix;
                 if (dx * m1->up.x + dx * m2->up.y > 0.0) { // sic: both terms use the x difference

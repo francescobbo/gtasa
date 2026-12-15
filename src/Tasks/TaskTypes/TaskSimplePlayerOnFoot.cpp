@@ -129,7 +129,7 @@ bool Func_6269c0(CEntity* e);                                        // 0x6269c0
 bool Func_54d790();                                                  // 0x54d790
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v);     // 0x5b3320
 char g_949286 = 1; // 0x949286
-float g_94d9b8 = -0.34906587f; // 0x94d9b8
+float gExtinguisherAimAngle = -0.34906587f; // 0x94d9b8
 static inline CVector* PosOf_6b26(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 
 // In the final look test MSVC reuses each matrix register for its position.
@@ -157,7 +157,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPed* p) {
     CPad* pad = ped->GetPad();
     CWeapon* active = &ped->GetActiveWeapon();
     int weaponType = active->type;
-    CWeaponInfo* info = GetWeaponInfo_7771e0(weaponType, ped->GetCurrentWeaponSkill());
+    CWeaponInfo* info = GetWeaponInfo(weaponType, ped->GetCurrentWeaponSkill());
     CPlayerPedData* data = ped->m_playerData;
     if ((data->m_nPlayerFlags & 4) && !ped->m_pTargetedObject) {
         gCamera.ClearPlayerWeaponMode();
@@ -165,13 +165,13 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPed* p) {
         Func_775fa0(type);
     }
     ped->m_nWeaponAccuracy = ((unsigned char)info->flags & 1) ? 95 : 100;
-    if (pad->WeaponJustDown(ped) && (ped->m_pTargetedObject || (g_bfc063 && ((CPlayerPed*)ped)->m_p3rdPersonMouseTarget)))
+    if (pad->WeaponJustDown(ped) && (ped->m_pTargetedObject || (gUseMouse3rdPerson && ((CPlayerPed*)ped)->m_p3rdPersonMouseTarget)))
         ((CPlayerPed*)ped)->Func_62aac0();
     // Naming this test and the camera vector z below keeps the x87 operand order.
     bool canAim = !ped->m_pFire && WeaponFlag(info, 2);
     if (canAim) {
         unsigned frame; // Keep the frame read inside the short-circuit test for register allocation.
-        if (pad->GetEnterTargeting() || gCamera.field_20 || (pad->GetTarget() && (frame = m_FrameCounter) < gFrameCounter - 1)) {
+        if (pad->GetEnterTargeting() || gCamera.m_bFirstPersonExitedForTargeting || (pad->GetTarget() && (frame = m_FrameCounter) < gFrameCounter - 1)) {
             int t = ped->GetActiveWeapon().type;
             if (t == 0x23)
                 gCamera.SetNewPlayerWeaponMode(8, 0, 0);
@@ -219,7 +219,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPed* p) {
         } else {
             if (ped->m_pTargetedObject && ped->m_pTargetedObject->m_type == 3)
                 tgt = ped->m_pTargetedObject;
-            if (!ped->m_pTargetedObject && g_bfc063 && ((CPlayerPed*)ped)->m_p3rdPersonMouseTarget)
+            if (!ped->m_pTargetedObject && gUseMouse3rdPerson && ((CPlayerPed*)ped)->m_p3rdPersonMouseTarget)
                 tgt = ((CPlayerPed*)ped)->m_p3rdPersonMouseTarget;
             // Preserve the two animation block reads and MSVC register choices.
             CAnimBlock* block;
@@ -278,7 +278,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPed* p) {
                     active = &ped->GetActiveWeapon();
                     weaponType = active->GetWeaponType();
                     // Keep the shift separate so MSVC tests AL.
-                    unsigned flags = GetWeaponInfo_7771e0(weaponType, 1)->flags >> 9;
+                    unsigned flags = GetWeaponInfo(weaponType, 1)->flags >> 9;
                     if (flags & 1)
                         mode = 0xb;
                 }
@@ -368,7 +368,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPed* p) {
                 }
                 if (!pad->GetTarget()) {
                     if (ped->GetActiveWeapon().type == 0x2a)
-                        ped->GetPlayerData()->m_fLookPitch = -g_94d9b8;
+                        ped->GetPlayerData()->m_fLookPitch = -gExtinguisherAimAngle;
                     else
                         ped->GetPlayerData()->m_fLookPitch = 0.0f;
                 }
@@ -447,8 +447,8 @@ tail:
     if (pad->GetTarget() && (char)(aimData = ped->m_playerData)->m_nChosenWeapon == ped->m_currentWeaponSlot && (ped->m_nMoveState != 7 || info->fireType == 0) && !gCamera.Using1stPersonWeaponMode()) {
         if (((unsigned char)info->flags & 1) && !((data = ped->m_playerData)->m_nPlayerFlags & 8)) {
             if (!ped->m_pTargetedObject) {
-                if (!g_bfc063) {
-                    if (pad->GetEnterTargeting() || gCamera.field_20 || m_FrameCounter < gFrameCounter - 1)
+                if (!gUseMouse3rdPerson) {
+                    if (pad->GetEnterTargeting() || gCamera.m_bFirstPersonExitedForTargeting || m_FrameCounter < gFrameCounter - 1)
                         ped->AcquireTarget();
                 } else {
                     ped->ClearWeaponTarget();
@@ -463,7 +463,7 @@ tail:
                     // Naming the second read keeps MSVC from folding both state checks into one load.
                     CPed* tp;
                     target = ped->m_pTargetedObject;
-                    if (!target || g_bfc063 == 1) {
+                    if (!target || gUseMouse3rdPerson == 1) {
                         drop = true;
                     } else if (ped->m_pTargetedObject && ped->m_pTargetedObject->m_type == 3 &&
                                (!Func_6269c0(ped->m_pTargetedObject) ||
@@ -476,7 +476,7 @@ tail:
                     } else if (!(ped->m_nPedFlags & 0x40)) {
                         active = &ped->GetActiveWeapon();
                         int currentType = active->type;
-                        if (!(GetWeaponInfo_7771e0(currentType, ped->GetCurrentWeaponSkill())->flags & 1))
+                        if (!(GetWeaponInfo(currentType, ped->GetCurrentWeaponSkill())->flags & 1))
                             drop = true;
                     }
                 }
@@ -492,7 +492,7 @@ tail:
                 }
                 CWeapon& current = ped->GetActiveWeapon();
                 int currentType = current.type;
-                if (GetWeaponInfo_7771e0(currentType, 1)->fireType == 1) {
+                if (GetWeaponInfo(currentType, 1)->fireType == 1) {
                     CPed* tp = (CPed*)ped->m_pTargetedObject;
                     if (tp && tp->m_type == 3 && tp->m_intelligence->IsInSeeingRange(PosOf_6b26(ped))) {
                         CTask* tt = tp->GetIntelligence()->GetActivePrimaryTask();
@@ -516,7 +516,7 @@ tail:
             }
             if (!ped->m_pTargetedObject)
                 ped->m_playerData->m_nPlayerFlags |= 8;
-        } else if (((data = ped->m_playerData)->m_nPlayerFlags & 8) && ((unsigned char)info->flags & 1) && (pad->ShiftTargetLeftJustDown() || pad->ShiftTargetRightJustDown()) && !g_bfc063) {
+        } else if (((data = ped->m_playerData)->m_nPlayerFlags & 8) && ((unsigned char)info->flags & 1) && (pad->ShiftTargetLeftJustDown() || pad->ShiftTargetRightJustDown()) && !gUseMouse3rdPerson) {
             if (ped->m_pTargetedObject) {
                 if (pad->ShiftTargetLeftJustDown())
                     ped->SwitchTarget(target = ped->m_pTargetedObject, 1);
@@ -527,7 +527,7 @@ tail:
             }
         } else if (WeaponFlag(info, 3) && !ped->m_pTargetedObject && !(ped->m_playerData->m_nPlayerFlags & 8)) {
             ped->m_playerData->m_nPlayerFlags |= 8;
-        } else if (g_bfc063 && ((data = ped->m_playerData)->m_nPlayerFlags & 8)) {
+        } else if (gUseMouse3rdPerson && ((data = ped->m_playerData)->m_nPlayerFlags & 8)) {
             bool aiming = true;
             if (info->fireType == 0)
                 aiming = false;
@@ -540,7 +540,7 @@ tail:
             ped->m_playerData->m_nPlayerFlags &= ~8;
         gCamera.SetNewPlayerWeaponMode(0x35, 0, 0);
         if (ped->m_pTargetedObject) {
-            gCamera.Func_5192b0(PosOf_6b26(ped->m_pTargetedObject));
+            gCamera.UpdateAimingCoors(PosOf_6b26(ped->m_pTargetedObject));
         } else {
             CVector v = ped->m_matrix->up;
             data = ped->m_playerData;
@@ -554,7 +554,7 @@ tail:
             v.x = v.x + pp->x;
             v.y = pp->y + v.y;
             v.z = pp->z + v.z;
-            gCamera.Func_5192b0(&v);
+            gCamera.UpdateAimingCoors(&v);
         }
         if (!ped->GetIntelligence()->m_TaskMgr.GetTaskSecondary(0)) {
             CTask* task = new CTaskSimpleUseGun(target = ped->m_pTargetedObject, CVector(0, 0, 0), 1, 1, 0);
@@ -695,7 +695,7 @@ void CTaskSimplePlayerOnFoot::PlayIdleAnimations(CPed* p) {
 // the walk control from the stick (move blend, heading from the camera), sprint/jump states
 // draft decls for 0x6b4150 / 0x6b4900 / 0x6b4c50 (placed above the functions)
 char IsOtherPlayerPed(const CPed* ped); // 0x444dd0 (GangWars.cpp)
-unsigned Func_41cbe0(); // 0x41cbe0
+unsigned GetTimeElapsedInMilliseconds(); // 0x41cbe0
 // Fight movement from the stick while 0x61d2d0 is active.
 // The shared command tail follows the original branch structure.
 // name from Android CTaskSimplePlayerOnFoot::PlayerControlFighter (fight movement from the stick; ProcessPed calls it while the fight task runs)
@@ -705,7 +705,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPed* p) {
     CTaskSimpleFight* fight = (CTaskSimpleFight*)ped->GetIntelligence()->GetTaskFighting();
     if (!fight)
         return;
-    int wiFirst = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->fireType;
+    int wiFirst = GetWeaponInfo(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->fireType;
     bool armed = false;
     if (wiFirst != 0) armed = true;
     CPad* pad = ped->GetPad();
@@ -736,7 +736,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPed* p) {
                 stick.x = stick.y = 0.0f;
             }
         }
-    } else if (ped->m_pTargetedObject != 0 || (g_bfc063 && pad->GetTarget())) {
+    } else if (ped->m_pTargetedObject != 0 || (gUseMouse3rdPerson && pad->GetTarget())) {
         square = stick.x * stick.x + stick.y * stick.y;
         mag = sqrtf(square);
         if (mag > 0.0f) {
@@ -751,7 +751,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPed* p) {
         }
     }
 
-    if (ped->m_pTargetedObject != 0 || (g_bfc063 && pad->GetTarget())) {
+    if (ped->m_pTargetedObject != 0 || (gUseMouse3rdPerson && pad->GetTarget())) {
         delta = stick.y - ped->m_playerData->m_vecFightMovementY;
         if (fabsf(delta) > maxStep) {
             if (delta > 0.0f) ped->m_playerData->m_vecFightMovementY += maxStep;
@@ -805,7 +805,7 @@ targetRun:
         }
 
         if (!ped->m_pTargetedObject && stick.y <= 0.0f && fight->m_nLastCommand < 0xb)
-            field_10 = (unsigned)field_10 + Func_41cbe0();
+            field_10 = (unsigned)field_10 + GetTimeElapsedInMilliseconds();
         else
             field_10 = 0;
         if (!pad->GetSprint() && !pad->GetDuck() && !armed && !(stick.y > 0.0f) && (float)(unsigned)field_10 < 2000.0)
@@ -909,7 +909,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlDucked(CPed* p) {
     if (!duck)
         return;
     CPad* pad = ped->GetPad();
-    if (duck->field_18[0] != 0 || duck->field_18[1] != 0)
+    if (duck->m_duckFlags[0] != 0 || duck->m_duckFlags[1] != 0)
         return;
 
     float x = 0.0078125f * (float)pad->GetPedWalkLeftRight();
@@ -948,7 +948,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlDucked(CPed* p) {
 
     CVector2D move(x, y);
     bool targeted = pad->GetTarget();
-    bool melee = targeted && ped->GetActiveWeapon().Func_76dcb0();
+    bool melee = targeted && ped->GetActiveWeapon().IsTypeMelee();
     if (!targeted || melee) {
         if (speed > 0.0f) {
             float heading = LimitAngle(GetRadianAngleBetweenPoints_54cae0(0.0f, 0.0f, -x, y) - gCamera.Orientation);
@@ -1030,7 +1030,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlZelda(CPed* p, char noJump) {
             *blend = speed;
     }
 weapon:
-    if (!((GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->flags >> 9) & 1)) {
+    if (!((GetWeaponInfo(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->flags >> 9) & 1)) {
         CEntity* v = ped->m_standingOnEntity;
         if (!v || !(((CPhysical*)v)->m_physicalFlags & 4) || (((CPhysical*)v)->m_physicalFlags & 8)) {
             CPedIntelligence* in = ped->GetIntelligence();
@@ -1055,12 +1055,12 @@ weapon:
     } else if (noJump) {
         goto idle;
     }
-    if (!(ped->m_nPedFlags & 0x200) && !((GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->flags >> 9) & 1) && pad->JumpJustDown() && !pad->GetTarget() && !ped->m_attachedTo) {
+    if (!(ped->m_nPedFlags & 0x200) && !((GetWeaponInfo(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->flags >> 9) & 1) && pad->JumpJustDown() && !pad->GetTarget() && !ped->m_attachedTo) {
         unsigned short mode = gCamera.m_cams[gCamera.m_nActiveCam].m_nMode;
         if (mode != 7 && mode != 8 && mode != 0x33 && mode != 0x22 && mode != 0x2d && mode != 0x2e) {
             ((CPlayerPed*)ped)->ClearWeaponTarget();
             CTaskManager* tm = &ped->m_intelligence->m_TaskMgr;
-            if (tm->Func_6ad8d0() && tm->Func_6ad8d0()->GetTaskType() != 0xd3)
+            if (tm->GetActiveTask() && tm->GetActiveTask()->GetTaskType() != 0xd3)
                 tm->SetTask(new CTaskComplexJump(0), 3, 0);
         }
     }

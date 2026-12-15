@@ -144,7 +144,7 @@ void CCopPed::ProcessControl() {
         top.y = p->y + 0.0f;
         top.z = (float)(p->z + 0.699999988079071);
         CColPoint colPoint;
-        ProcessLineOfSight(gCamera.Func_517570(), &top, &colPoint, &hit, 1, 0, 0, 0, 0, 0, 0, 0);
+        ProcessLineOfSight(gCamera.GetGameCamPosition(), &top, &colPoint, &hit, 1, 0, 0, 0, 0, 0, 0, 0);
         if (!hit)
             return;
     }

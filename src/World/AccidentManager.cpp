@@ -37,7 +37,7 @@
 #include "BaseModelInfo.h"
 #include "StaticObjects.h"
 #include "Camera.h"
-#include "CCamSettings.h"
+#include "CHeliCamSettings.h"
 #include "ControllerCameraDrafts.h"
 #include "RecordBuffer.h"
 #include "PlayerInfo.h"
@@ -76,7 +76,7 @@
 
 // Boundary: CAccidentManager (0x515a10-0x515c20, one run of Cam.cpp; accident objects, global gAccidentManager).
 extern float gProbeGroundZ; // 0xbfd3a0 ground z (hit z, or the bbox bottom of a small hit model), >= 0
-extern CCamShakeEntry_94 gCamTable_bfc0c0_5235[6];                  // 0xbfc0c0: six CCamShakeEntry_94 entries (see 0x51a240; the static initializer's count)
+extern CHandShaker gHandShaker[6];                  // 0xbfc0c0: six CHandShaker entries (see 0x51a240; the static initializer's count)
 CAccidentManager* gAccidentManager; // 0xbfc040
 
 // 0x515a10

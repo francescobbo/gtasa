@@ -44,7 +44,7 @@ void RequestModel_408b00(int id, int flags);       // 0x408b00
 void FindPlaneCreationCoors_702(CVector* pos, CVector* dir, float* angle, float* speed, bool military); // 0x701f90
 void JoinCarWithRoadSystem(CVehicle* v);            // 0x4314d0
 void WorldAdd(CEntity* e);                        // 0x57c410
-CVector* FindPlayerCoors_560ce0(CVector* out, int n); // 0x560ce0
+CVector* FindPlayerCoors(CVector* out, int n); // 0x560ce0
 void SetModelIsDeletable(int id); // 0x40a060
 void SetModelTxdIsDeletable(int id); // 0x40a0c0
 static __forceinline CVector EntPos_702(CHeli* e) { return *(e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement); }
@@ -64,7 +64,7 @@ void FindPlaneCreationCoors_702(CVector* pos, CVector* dir, float* angle, float*
     for (int i = 0; i < 500; i += 10) {
         float t = (float)((double)(rand() % 360) * 3.1415927410125732 / 180.0);
         CVector buf1;
-        CVector* src = FindPlayerCoors_560ce0(&buf1, -1);
+        CVector* src = FindPlayerCoors(&buf1, -1);
         p[0] = src->x;
         p[1] = src->y;
         p[2] = src->z;
@@ -74,7 +74,7 @@ void FindPlaneCreationCoors_702(CVector* pos, CVector* dir, float* angle, float*
         p[1] += t2 * scale;
         p[2] += *speed;
         CVector buf2;
-        src = FindPlayerCoors_560ce0(&buf2, -1);
+        src = FindPlayerCoors(&buf2, -1);
         q[0] = src->x;
         q[1] = src->y;
         q[2] = src->z;
@@ -113,9 +113,9 @@ void FindPlaneCreationCoors_702(CVector* pos, CVector* dir, float* angle, float*
 static __forceinline bool PlayerVehicleKind35_702() {
     if (!FindPlayerVehicle(-1, false))
         return false;
-    if (FindPlayerVehicle(-1, false)->Func_70b040() == 3)
+    if (FindPlayerVehicle(-1, false)->GetVehicleAppearance() == 3)
         return true;
-    return FindPlayerVehicle(-1, false)->Func_70b040() == 5;
+    return FindPlayerVehicle(-1, false)->GetVehicleAppearance() == 5;
 }
 
 // every 32 frames: creates the chosen aircraft once its model is loaded, or chooses one: a police
@@ -158,7 +158,7 @@ void PlaneGeneration() {
             int r = rand() % 2;
             if (r == 0) {
                 CVector pp;
-                CVector* q = FindPlayerCoors_560ce0(&pp, -1);
+                CVector* q = FindPlayerCoors(&pp, -1);
                 CVector qv;
                 qv.x = q->x;
                 qv.y = q->y;
@@ -174,7 +174,7 @@ void PlaneGeneration() {
                 }
             } else if (r == 1) {
                 CVector pp;
-                CVector* q = FindPlayerCoors_560ce0(&pp, -1);
+                CVector* q = FindPlayerCoors(&pp, -1);
                 CVector qv;
                 qv.x = q->x;
                 qv.y = q->y;

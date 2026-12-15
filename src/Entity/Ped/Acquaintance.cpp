@@ -54,7 +54,7 @@ void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, sho
 CAcquaintance::~CAcquaintance() {}
 
 // 0x625400
-bool Func_625400(int a0) {
+bool PoliceDontCareAboutCrimesAgainstPedType(int a0) {
     return (a0 >= 7 && a0 <= 16) || a0 == 20 || a0 == 17;
 }
 

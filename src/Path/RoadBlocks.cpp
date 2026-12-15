@@ -35,7 +35,7 @@
 #include "RGBA.h"
 #include "PathFind.h"
 extern CNodeAddress gRoadBlockNodes[325]; // 0xabaf30 (gta-reversed RoadBlockNodes)
-CVector* FindPlayerCoors_560ce0(CVector* out, int player);                // 0x560ce0
+CVector* FindPlayerCoors(CVector* out, int player);                // 0x560ce0
 bool GetRoadBlockNodeInfo(unsigned node, float* width, CVector* dir); // 0x4658c0
 void CreateRoadBlockBetween_467(CVector a, CVector b, char flag);         // 0x466360
 
@@ -95,7 +95,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
     perp.Normalise();
 
     CVector playerPos;
-    CVector* pPos = FindPlayerCoors_560ce0(&playerPos, -1);
+    CVector* pPos = FindPlayerCoors(&playerPos, -1);
     float dot = perp.x * (pPos->x - mid.x) + perp.y * (pPos->y - mid.y) + perp.z * (pPos->z - mid.z);
     if (dot < 0.0f) {
         float neg = (float)-1.0;
@@ -304,7 +304,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                         if (!orientedPerp[i]) {
                             CVector* vPos = vMat ? &vMat->pos : veh->m_placement.GetPos();
                             CVector pTmp;
-                            CVector* pp = FindPlayerCoors_560ce0(&pTmp, -1);
+                            CVector* pp = FindPlayerCoors(&pTmp, -1);
                             float sideDot = vMat->right.x * (vPos->x - pp->x) + vMat->right.y * (vPos->y - pp->y) + vMat->right.z * (vPos->z - pp->z);
                             veh->m_nPedsPositionForRoadBlock = (sideDot >= 0.0f) ? 1 : 0;
                         } else {
@@ -455,12 +455,12 @@ void GenerateRoadBlocks() {
             CPathNode* node = base + (addr >> 16);
             CVector t;
             float nx = (float)(node->field_8 * 0.125);
-            float dx = FindPlayerCoors_560ce0(&t, -1)->x - nx;
+            float dx = FindPlayerCoors(&t, -1)->x - nx;
             float ny, dy;
             if (dx <= -90.0f || !(dx < 90.0f))
                 goto far;
             ny = (float)(node->field_a * 0.125);
-            dy = FindPlayerCoors_560ce0(&t, -1)->y - ny;
+            dy = FindPlayerCoors(&t, -1)->y - ny;
             if (dy <= -90.0f || 90.0f <= dy)
                 goto far;
             if (!(sqrt(dx * dx + dy * dy) < 90.0f))
@@ -554,7 +554,7 @@ void GenerateRoadBlocks() {
     mid.x = (q->a.x + q->b.x) * 0.5;
     mid.y = (q->a.y + q->b.y) * 0.5;
     mid.z = 0.5 * (q->a.z + q->b.z);
-    CVector* p = FindPlayerCoors_560ce0(&t, -1);
+    CVector* p = FindPlayerCoors(&t, -1);
     float dx = mid.x - p->x, dy = mid.y - p->y, dz = mid.z - p->z;
     float d = sqrt(dx * dx + dy * dy + dz * dz);
     if (90.0f <= d)

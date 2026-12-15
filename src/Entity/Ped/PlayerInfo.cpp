@@ -399,7 +399,7 @@ extern char gInvertControls;                    // 0xc007a2
 extern float gAspectRatio;                   // 0xccef30
 // a crosshair moved by the pad; on fire, a camera weapon (type 0x1f, 5000 shots) fires from the
 // camera through it (the ped's +0x470 bit 25 is cleared meanwhile)
-unsigned Func_41cbe0();               // 0x41cbe0
+unsigned GetTimeElapsedInMilliseconds();               // 0x41cbe0
 void RequestModel_408b00(int id, int flags); // 0x408b00
 // model 0x173 (requested) while the player is in a vehicle of +0x594 type 3 / 4 high enough above 0x521af0,
 // with a 5 s hold in +0x18c; removed again otherwise
@@ -421,7 +421,7 @@ void CPlayerInfo::StreamParachuteWeapon(int a) {
             CPlayerPed* p = m_ped;
             CVehicle* v;
             if (p && (p->m_nPedFlags & 0x100) && (v = p->m_pVehicle) != 0 && (v->m_nVehicleSubType == 4 || v->m_nVehicleSubType == 3)) {
-                unsigned dt = Func_41cbe0();
+                unsigned dt = GetTimeElapsedInMilliseconds();
                 if (dt < (unsigned)m_nRequireParachuteTimer)
                     m_nRequireParachuteTimer -= dt;
                 else {
@@ -668,11 +668,11 @@ void CPlayerInfo::LoadPlayerSkin() {
 char g_9400d8 = 1; // 0x9400d8
 char g_9400d9 = 1; // 0x9400d9
 CVector gLastPos_c0188c; // 0xc0188c
-void IncrementStat_572cd0(unsigned short stat, float v); // 0x572cd0
+void IncrementStat(unsigned short stat, float v); // 0x572cd0
 bool Func_469de0();                                    // 0x469de0
 unsigned char Func_760870();                           // 0x760870
 bool Func_760880();                                    // 0x760880
-CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
+CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 void Func_572f40(unsigned short stat, float value);    // 0x572f40
 CVehicle* Func_560e30(int player);                         // 0x560e30
 void UpdateDrivingStat_562(CVehicle* vehicle);         // 0x5737b0
@@ -709,7 +709,7 @@ void CPlayerInfo::Process(int player) {
     veh = (ped->m_nPedFlags & 0x100) ? ped->m_pVehicle : 0;
     if (veh && veh->m_nVehicleType == 0) {
         if (((CAutomobile*)veh)->m_nNumContactWheels < 3)
-            m_nCarLess3WheelCounter += Func_41cbe0();
+            m_nCarLess3WheelCounter += GetTimeElapsedInMilliseconds();
         else
             m_nCarLess3WheelCounter = 0;
         float* wheels = ((CAutomobile*)veh)->m_fWheelsSuspensionCompressionPrev;
@@ -720,12 +720,12 @@ void CPlayerInfo::Process(int player) {
                          ((secondPairRaised && wheels[0] < 1.0f && wheels[1] < 1.0f) ||
                           (firstPairRaised && wheels[2] < 1.0f && wheels[3] < 1.0f));
         if (balancing) {
-            nCarTwoWheelCounter += Func_41cbe0();
+            nCarTwoWheelCounter += GetTimeElapsedInMilliseconds();
             fCarTwoWheelDist += veh->m_movedDistance;
-            float grace = (float)nTempBufferCounter - Func_41cbe0() * 0.5f;
+            float grace = (float)nTempBufferCounter - GetTimeElapsedInMilliseconds() * 0.5f;
             nTempBufferCounter = grace < 0.0f ? 0 : (unsigned)grace;
         } else if (onePairRaised && nCarTwoWheelCounter && nTempBufferCounter < 500) {
-            nTempBufferCounter += Func_41cbe0();
+            nTempBufferCounter += GetTimeElapsedInMilliseconds();
         } else if (onePairRaised || nCarTwoWheelCounter) {
             unsigned duration = nCarTwoWheelCounter;
             if (duration >= 2000) {
@@ -747,14 +747,14 @@ void CPlayerInfo::Process(int player) {
             bool ended = false; // the shared tail at 0x562fd2
             if (w[0] == 1.0f && w[1] == 1.0f && nBikeFrontWheelCounter == 0) {
                 if (w[2] < 1.0f || (w[3] < 1.0f && zero == 0.0f)) {
-                    nBikeRearWheelCounter += Func_41cbe0();
+                    nBikeRearWheelCounter += GetTimeElapsedInMilliseconds();
                     fBikeRearWheelDist += veh->m_movedDistance;
-                    float grace = (float)nTempBufferCounter - (float)Func_41cbe0() * 0.2000000029802322f;
+                    float grace = (float)nTempBufferCounter - (float)GetTimeElapsedInMilliseconds() * 0.2000000029802322f;
                     nCarTwoWheelCounter = 0;
                     m_nCarLess3WheelCounter = 0;
                     nTempBufferCounter = grace < 0.0f ? 0 : (unsigned)(__int64)grace;
                 } else if (nBikeRearWheelCounter && nTempBufferCounter < 500) {
-                    nTempBufferCounter += Func_41cbe0();
+                    nTempBufferCounter += GetTimeElapsedInMilliseconds();
                     nCarTwoWheelCounter = 0;
                     m_nCarLess3WheelCounter = 0;
                 } else
@@ -763,14 +763,14 @@ void CPlayerInfo::Process(int player) {
                 ended = true;
             else if (w[2] == 1.0f && w[3] == 1.0f) {
                 if (w[0] < 1.0f || (w[1] < 1.0f && zero == 0.0f)) {
-                    nBikeFrontWheelCounter += Func_41cbe0();
+                    nBikeFrontWheelCounter += GetTimeElapsedInMilliseconds();
                     fBikeFrontWheelDist += veh->m_movedDistance;
-                    float grace = (float)nTempBufferCounter - (float)Func_41cbe0() * 0.2000000029802322f;
+                    float grace = (float)nTempBufferCounter - (float)GetTimeElapsedInMilliseconds() * 0.2000000029802322f;
                     nCarTwoWheelCounter = 0;
                     m_nCarLess3WheelCounter = 0;
                     nTempBufferCounter = grace < 0.0f ? 0 : (unsigned)(__int64)grace;
                 } else if (nBikeFrontWheelCounter && nTempBufferCounter < 500) {
-                    nTempBufferCounter += Func_41cbe0();
+                    nTempBufferCounter += GetTimeElapsedInMilliseconds();
                     nCarTwoWheelCounter = 0;
                     m_nCarLess3WheelCounter = 0;
                 } else
@@ -869,7 +869,7 @@ void CPlayerInfo::Process(int player) {
             unsigned char status = (unsigned char)(char)veh->m_typeStatus >> 3;
             if (status == 5 || status == 6 || veh->m_nDoorLock == 4)
                 goto enterExitDone;
-            CTask* active = TaskMgr_562((CPed*)m_ped)->Func_6ad8d0();
+            CTask* active = TaskMgr_562((CPed*)m_ped)->GetActiveTask();
             if (active && !active->MakeAbortable((CPed*)m_ped, 1, 0)) {
                 m_enterExitLatch = 1;
                 goto enterExitDone;
@@ -907,7 +907,7 @@ void CPlayerInfo::Process(int player) {
         if (t390 && ((CTaskComplex*)t390)->m_pSubTask)
             goto enterExitDone;
         if (pickUp) {
-            CTask* active = TaskMgr_562((CPed*)m_ped)->Func_6ad8d0();
+            CTask* active = TaskMgr_562((CPed*)m_ped)->GetActiveTask();
             if (active && !active->MakeAbortable((CPed*)m_ped, 1, 0))
                 goto enterExitDone;
             CTask* t = new CTaskComplexGoPickUpEntity(pickUp, 0x51);
@@ -950,12 +950,12 @@ void CPlayerInfo::Process(int player) {
             // 0x56399d: boats, only without a driver
             if (veh->m_driver)
                 goto enterExitDone;
-            CTask* active = TaskMgr_562((CPed*)m_ped)->Func_6ad8d0();
+            CTask* active = TaskMgr_562((CPed*)m_ped)->GetActiveTask();
             if (active && !active->MakeAbortable((CPed*)m_ped, 1, 0))
                 goto enterExitDone;
             t = new CTaskComplexEnterCarAsDriver(veh);
         } else {
-            CTask* active = TaskMgr_562((CPed*)m_ped)->Func_6ad8d0();
+            CTask* active = TaskMgr_562((CPed*)m_ped)->GetActiveTask();
             if (active) {
                 bool redirected = false;
                 if (active->GetTaskType() == 0x10c && Intel_562((CPed*)m_ped)->GetTaskSwim()) {
@@ -1030,13 +1030,13 @@ enterExitDone:
     if (m_bAfterRemoteVehicleExplosion) {
         unsigned sinceBlast = gTimeMs - m_nTimeOfRemoteVehicleExplosion;
         if (gPrevTimeInMs - m_nTimeOfRemoteVehicleExplosion < 1000 && sinceBlast >= 1000 && !m_nPlayerState && m_bFadeAfterRemoteVehicleExplosion) {
-            gCamera.RestoreWithJumpCut(0, 0, 0);
+            gCamera.SetFadeColour(0, 0, 0);
             gCamera.Fade(1.0f, 0);
         }
         if (sinceBlast > 2000) {
             if (!m_nPlayerState && m_bFadeAfterRemoteVehicleExplosion) {
-                gCamera.Func_518230();
-                gCamera.RestoreWithJumpCut(0, 0, 0);
+                gCamera.RestoreWithJumpCut();
+                gCamera.SetFadeColour(0, 0, 0);
                 gCamera.Fade(1.0f, 1);
                 gCamera.Process();
                 StreamingDisableTimer();
@@ -1088,21 +1088,21 @@ enterExitDone:
         int subtype = currentVehicle->m_nVehicleSubType;
         int kind = 0;
         if (currentVehicle->m_modelIndex == 0x1c9)
-            IncrementStat_572cd0(7, distance);
+            IncrementStat(7, distance);
         else if (subtype == 10)
-            IncrementStat_572cd0(0x1b, distance);
+            IncrementStat(0x1b, distance);
         else {
-            kind = currentVehicle->Func_70b040();
+            kind = currentVehicle->GetVehicleAppearance();
             static const unsigned short stats[] = {0, 4, 5, 8, 6, 9};
             if (kind)
-                IncrementStat_572cd0(stats[kind], distance);
+                IncrementStat(stats[kind], distance);
             if ((kind == 3 || kind == 5) &&
                 ((CVector*)(&currentVehicle->m_vecMoveSpeed.x))->Magnitude() > (double)0.2f)
-                IncrementStat_572cd0(0xa9, (float)(gTimeStep * 16.0));
+                IncrementStat(0xa9, (float)(gTimeStep * 16.0));
         }
         if (!Func_560e30(-1) &&
             ((CVector*)(&currentVehicle->m_vecMoveSpeed.x))->MagnitudeSqr() > 0.0f) {
-            kind = currentVehicle->Func_70b040();
+            kind = currentVehicle->GetVehicleAppearance();
             switch (kind) {
                 case 2:
                     if (subtype != 10)
@@ -1122,11 +1122,11 @@ enterExitDone:
         CPedIntelligence* in = ((CPed*)m_ped)->m_intelligence;
         if (in->GetTaskSwim()) {
             if (CPad::GetPad(0)->GetPedWalkLeftRight() || CPad::GetPad(0)->GetAccelerate())
-                IncrementStat_572cd0(0x1a, gPlayerInfos[gPlayerIndex].m_ped->m_movedDistance);
+                IncrementStat(0x1a, gPlayerInfos[gPlayerIndex].m_ped->m_movedDistance);
         } else if (((CPed*)m_ped)->m_intelligence->GetTaskJetPack())
-            IncrementStat_572cd0(0xad, (float)(gTimeStep * 16.0));
+            IncrementStat(0xad, (float)(gTimeStep * 16.0));
         else
-            IncrementStat_572cd0(3, gPlayerInfos[gPlayerIndex].m_ped->m_movedDistance);
+            IncrementStat(3, gPlayerInfos[gPlayerIndex].m_ped->m_movedDistance);
     }
 
     CWanted* pd = ((CPed*)m_ped)->m_playerData ? ((CPed*)m_ped)->m_playerData->m_pWanted : 0;
@@ -1136,14 +1136,14 @@ enterExitDone:
         float target = 0.0f;
         if ((int)gTimeMs / 20000 != gPrevTimeInMs / 20000) {
             CVector p, q;
-            FindPlayerCoors_560ce0(&p, -1);
+            FindPlayerCoors(&p, -1);
             CVector dv = CVector(gLastPos_c0188c.x - p.x, gLastPos_c0188c.y - p.y, gLastPos_c0188c.z - p.z);
             float dist = sqrtf(dv.x * dv.x + dv.y * dv.y + dv.z * dv.z);
             g_9400d9 = 0;
             if (!(dist < 10.0f))
                 g_9400d9 = 1;
-            gLastPos_c0188c = *FindPlayerCoors_560ce0(&p, -1);
-            CVector pos = *FindPlayerCoors_560ce0(&q, -1);
+            gLastPos_c0188c = *FindPlayerCoors(&p, -1);
+            CVector pos = *FindPlayerCoors(&q, -1);
             CNodeAddress n = gPaths.FindNodeClosestToCoors(pos, 0, 60.0f, 1, 0, 0, 0, 0);
             g_9400d8 = n.m_wAreaId != 0xffff;
         }
@@ -1208,7 +1208,7 @@ void CPlayerInfo::ArrestPlayer() {
         m_nPlayerState = 2;
         m_nBustedAudioStatus = 0;
         CDarkel::ResetOnPlayerDeath();
-        IncrementStat_572cd0((unsigned short)0x85, (float)1.0);
+        IncrementStat((unsigned short)0x85, (float)1.0);
         EndGangWar('\0');
     }
     return;
@@ -1225,7 +1225,7 @@ void CPlayerInfo::KillPlayer() {
     CDarkel::ResetOnPlayerDeath();
     char* text = gText.Get("DEAD");
     PrintBig(text, 4000, 2);
-    IncrementStat_572cd0(0x87, 1.0f);
+    IncrementStat(0x87, 1.0f);
     EndGangWar(0);
 }
 

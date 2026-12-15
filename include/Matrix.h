@@ -7,14 +7,14 @@ struct RwMatrix; // rw_min.h
 class CMatrix {
 public:
     void RotateByVector(const CVector* angles); // 0x552eb0
-    CMatrix() { m_attached = 0; m_ownsAttached = 0; } // inline: guarded statics (ProcessColModels, CTaskSimpleClimb_ScanToGrabSectorList) and locals (InterpolateFrame_45e1b0, Func_5b2530) clear +0x40/+0x44
+    CMatrix() { m_attached = 0; m_ownsAttached = 0; } // inline: guarded statics (ProcessColModels, CTaskSimpleClimb_ScanToGrabSectorList) and locals (InterpolateFrame_45e1b0, InvertByValue) clear +0x40/+0x44
     explicit CMatrix(float s) { Func_5b1320(s); }                   // inline: the uniform scale only (the static initializer 0x89ac70 at 0xc015b8; 0x55fc00 is another copy that also clears the attached rw matrix)
     CMatrix(RwMatrix* rw, bool owns);                                 // 0x5b2770 (attached = 0, then Attach)
     CMatrix(const CMatrix& m);                                      // 0x5b2440 the copy ctor (attached 0)
     ~CMatrix();                                                     // 0x5b1130 destroys the attached rw matrix it owns
     void ConvertToEulerAngles(float* x, float* y, float* z, unsigned order); // 0x5b0b80 Euler angles (Shoemake order code) (gta-reversed, by behaviour)
     void ConvertFromEulerAngles(float x, float y, float z, unsigned order);    // 0x5b0e10 rotation from Euler angles (gta-reversed, by behaviour)
-    CMatrix* Func_5b1180(CMatrix* m);                               // 0x5b1180 copies m's rows, returns m
+    CMatrix* UpdateMatrix(CMatrix* m);                               // 0x5b1180 copies m's rows, returns m
     void UpdateRwMatrix(RwMatrix* rw);                               // 0x5b11d0 rows into the rw matrix
     CMatrix* Func_5b1250(CMatrix* m);                               // 0x5b1250 adds m's rows
     void Func_43a7b0(float x, float y, float z);                    // 0x43a7b0 adds (x, y, z) to pos
@@ -97,7 +97,7 @@ inline CVector* RotateVectorTo(CVector* out, const CMatrix& m, const CVector& v)
 inline CVector operator*(const CMatrix& m, const CVector& v) { return MultiplyMatrixWithVector(m, v); }
 CMatrix* InvertMatrix(CMatrix* m, CMatrix* out); // 0x5b1b70 out = inverse of the rigid transform m
 inline void Invert(const CMatrix& m, CMatrix& out) { InvertMatrix((CMatrix*)&m, &out); }
-CMatrix Func_5b2530(CMatrix* m); // 0x5b2530 the inverse returned by value
+CMatrix InvertByValue(CMatrix* m); // 0x5b2530 the inverse returned by value
 CMatrix operator*(const CMatrix& a, const CMatrix& b);      // 0x5b2590 the same function as the original declared it (gta-reversed: operator*)
 // the inverse is built in the storage of m itself, then copy-constructed over it (no second local in the original)
 struct CMatrixInverse {

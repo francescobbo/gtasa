@@ -320,7 +320,7 @@ void CPedList::Func_6c83b0(int pedType) {
 void CPedList::Func_6c8480(CPedList* from) {
     for (int i = 0; i < from->count; i++) {
         CPed* p = from->peds[i];
-        if (!p->m_weapons[p->m_currentWeaponSlot].Func_76dcb0()) {
+        if (!p->m_weapons[p->m_currentWeaponSlot].IsTypeMelee()) {
             if (count < 30) {
                 peds[count] = from->peds[i];
                 count++;

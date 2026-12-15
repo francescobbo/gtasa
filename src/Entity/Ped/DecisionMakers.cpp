@@ -31,7 +31,7 @@
 #include "Sprite2d.h"
 #include "TheScriptsData.h"
 extern CNodeAddress gRoadBlockNodes[325];                             // 0xabaf30 (gta-reversed RoadBlockNodes)
-CVector* FindPlayerCoors_560ce0(CVector* out, int player);            // 0x560ce0
+CVector* FindPlayerCoors(CVector* out, int player);            // 0x560ce0
 bool GetRoadBlockNodeInfo(unsigned node, float* width, CVector* dir); // 0x4658c0
 void CreateRoadBlockBetween_467(CVector a, CVector b, char flag);     // 0x466360
 

@@ -107,7 +107,7 @@ public:
     void ProcessFootsteps();                                                                                 // 0x601ba0 (name from behaviour)
     void UpdateHeadingAndLean();                                                                             // 0x600f10 (name from behaviour)
     void AddFootstepEffects(int foot, int a);                                                                // 0x601700 (a footstep: 1 left / 0 right) (name from behaviour)
-    void GetBonePosition_600510(CVector* out, int bone, bool update);                                        // 0x600510
+    void GetBonePosition(CVector* out, int bone, bool update);                                        // 0x600510
     unsigned char GetWeaponSkill(int type);                                                                  // 0x5ff890 (name from use: the skill argument of 0x7771e0)
     void Func_5ff940(int a0, char a1);                                                                       // 0x5ff940
     void RemoveWeaponModel(int model);                                                                       // 0x5ff6a0 (name from behaviour)

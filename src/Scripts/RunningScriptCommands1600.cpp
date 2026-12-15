@@ -434,7 +434,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             if (h != -1) {
                 CPed* ped = gPedPool->GetAtRef(h);
                 int type = ped->m_weapons[ped->m_currentWeaponSlot].type;
-                CWeaponInfo* wi = GetWeaponInfo_7771e0(type, 1);
+                CWeaponInfo* wi = GetWeaponInfo(type, 1);
                 if (wi->flags >> 8 & 1) { // the weapon throws
                     t = new CTaskSimpleThrowControl(0, &pos);
                 }

@@ -21,7 +21,7 @@ int gNumberOfSearchLights; // 0xcb9044 name: Android CHeli::NumberOfSearchLights
 unsigned gNextHeliTime_cb9038; // 0xcb9038
 extern char gPoliceHelisAllowed;                                  // 0x94b360
 extern char gUseNewsHeliInAdditionToPolice;                                  // 0xc0fee4
-CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
+CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 CHeli* Func_6fad60(CPlayerPed* ped, bool police);           // 0x6fad60 creates a helicopter
 bool PlayerNoRain();                                   // 0x7608e0
 static inline bool HeliGone_6fc(CHeli* h) {
@@ -85,7 +85,7 @@ void UpdateHelis() {
         } else if (h->m_autoPilot.m_nCarMission == '*') {
             CVector* p = h->m_matrix ? &h->m_matrix->pos : h->m_placement.GetPos();
             CVector pp;
-            FindPlayerCoors_560ce0(&pp, -1);
+            FindPlayerCoors(&pp, -1);
             float dx = pp.x - p->x;
             float dy = pp.y - p->y;
             float dz = pp.z - p->z;

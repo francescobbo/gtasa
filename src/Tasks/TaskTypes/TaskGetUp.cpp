@@ -52,7 +52,7 @@ CTaskSimpleGetUp::~CTaskSimpleGetUp() {
     }
 }
 
-unsigned Func_41cbe0();  // 0x41cbe0
+unsigned GetTimeElapsedInMilliseconds();  // 0x41cbe0
 // 0x6a3660
 bool CTaskSimpleGetUp::MakeAbortable(CPed* ped, int b, CEvent* c) {
     if (b == 2) {
@@ -71,7 +71,7 @@ bool CTaskSimpleGetUp::MakeAbortable(CPed* ped, int b, CEvent* c) {
             } else {
                 int d = (int)(gTimeMs - ed->m_nStartTime);
                 double t1 = d < 0 ? (double)d + 4294967300.0f : (double)d;
-                int r = Func_41cbe0();
+                int r = GetTimeElapsedInMilliseconds();
                 double t2 = r < 0 ? (double)r + 4294967300.0f : (double)r;
                 if (t2 * 3.0 < t1) bVar3 = true;
             }

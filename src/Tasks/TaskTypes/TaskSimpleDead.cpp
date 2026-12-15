@@ -20,7 +20,7 @@
 #include "CarEnterExit.h"
 extern void* gShadowTextures[12]; // 0xcdb2f0
 bool BloodOn();                                                                                // 0x54d750
-bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b); // 0x722bc0
+bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b); // 0x722bc0
 bool StoreStaticShadow(uintptr_t id, unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx,
                        float sy, short intensity, unsigned char r, unsigned char g, unsigned char b,
                        float zDist, float scale, float drawDist, char temporary, float upDist); // 0x74b1d0
@@ -65,7 +65,7 @@ bool CTaskSimpleDead::ProcessPed(CPed* p) {
         if (!(field_c & 2) && !ped->m_standingOnEntity && !isPlayer)
             ped->m_flags &= ~1u;
         ped->m_fHealth = 0.0f;
-        ped->RemoveWeaponModel(GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->model);
+        ped->RemoveWeaponModel(GetWeaponInfo(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->model);
         ped->m_currentWeaponSlot = 0;
         if (!ped->IsPlayer()) {
             ped->Func_60bf60(0, -1000.0f);
@@ -145,7 +145,7 @@ bool CTaskSimpleDead::ProcessPed(CPed* p) {
             if (dt <= gTimeMs - gPrevTimeInMs) {
                 float* q = ped->m_matrix ? &ped->m_matrix->pos.x : &ped->m_placement.x;
                 float level;
-                if (GetWaterLevelNoWaves_722bc0(q[0], q[1], q[2], &level, 0, 0)) {
+                if (GetWaterLevelNoWaves(q[0], q[1], q[2], &level, 0, 0)) {
                     float* r = ped->m_matrix ? &ped->m_matrix->pos.x : &ped->m_placement.x;
                     if (!(level < r[2]))
                         field_c |= 4;

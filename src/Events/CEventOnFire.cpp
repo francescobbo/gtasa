@@ -71,7 +71,7 @@ bool CEventOnFire::AffectsPed(void* p) {
     CPed* ped = (CPed*)p;
     if (!ped->m_pFire || (ped->m_physicalFlags & 0x80000))
         return false;
-    CTask* t = ped->GetIntelligence()->GetTaskManager()->Func_6ad8d0();
+    CTask* t = ped->GetIntelligence()->GetTaskManager()->GetActiveTask();
     if (t && t->GetTaskType() == 0xfa)
         return false;
     t = ped->GetIntelligence()->GetTaskManager()->GetTaskSecondary(4);

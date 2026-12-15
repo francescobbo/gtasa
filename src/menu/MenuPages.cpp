@@ -109,7 +109,7 @@ extern unsigned char gMissionPackGame;
 extern CText gText;                 // 0x949960
 extern float gMouseAccelHorzntl;
 extern char gField_c33931;
-extern char g_cb92d2;
+extern char gEnableMouseSteering;
 extern float gLodDistScale;
 float Func_737a70(const char* s, bool a, bool b); // 0x737a70: string width
 extern CText gText;      // 0x949960
@@ -367,7 +367,7 @@ void* MemCalloc(size_t n, size_t size, unsigned int hint);   // 0x7786b0 (Memory
 void RwFree(void* p);                                         // 0x778680
 extern char gGxtBuf2[552];               // 0xca7a20
 extern char gStatNameBuf[356];               // 0xbfe9b0
-extern char g_cb92d2;                 // 0xcb92d2
+extern char gEnableMouseSteering;                 // 0xcb92d2
 extern float gMouseAccelHorzntl;                // 0xbfc05c
 #define SW gScreenW
 #define SH gScreenH
@@ -481,7 +481,7 @@ char gDisplayHud; // 0xabbe20 name: Android CTheScripts::bDisplayHud
 extern int gEntryExitState;                    // 0x9e22a4
 extern int gVehNameState;               // 0xc35578
 extern int gScreenH;                    // 0xca3db4
-unsigned Func_41cbe0();        // 0x41cbe0: frame time (ms)
+unsigned GetTimeElapsedInMilliseconds();        // 0x41cbe0: frame time (ms)
 void Func_736c90(float a);              // 0x736c90
 void Func_5a3fb0();                 // 0x5a3fb0: radar map
 void DrawBlips();                 // 0x5a59f0: radar blips
@@ -588,7 +588,7 @@ void Func_595580(CPed* ped, int x, int y, float alpha); // 0x595580
                 }                                          \
                 break;                                     \
             case 2:                                        \
-                fade += Func_41cbe0();            \
+                fade += GetTimeElapsedInMilliseconds();            \
                 if (1000.0 < fade) {                       \
                     fade = 1000;                           \
                     state = 1;                             \
@@ -596,7 +596,7 @@ void Func_595580(CPed* ped, int x, int y, float alpha); // 0x595580
                 ALPHA;                                     \
                 break;                                     \
             case 3:                                        \
-                fade -= Func_41cbe0();            \
+                fade -= GetTimeElapsedInMilliseconds();            \
                 if (fade < 0.0f) {                         \
                     fade = 0;                              \
                     state = 0;                             \
@@ -662,7 +662,7 @@ void ProcessWindowMessages();     // 0x77aa40
 void UpdatePads();     // 0x552d70
 extern int gQuitFlag; // 0xca3dbc (0: no CD)
 int GxtStrlen(const char* s); // 0x6cb670
-unsigned Func_41cbe0(); // 0x41cbe0
+unsigned GetTimeElapsedInMilliseconds(); // 0x41cbe0
 extern float gFadeStartTime;
 extern float gLoadingStartTime;
 extern bool gField_c36431_59c;
@@ -910,7 +910,7 @@ void Func_596e00() {
             goto draw;
         case 2:
             if (!gCamera.GetFading() && gCamera.GetScreenFadeStatus() != 2)
-                gNameFade += Func_41cbe0();
+                gNameFade += GetTimeElapsedInMilliseconds();
             if ((double)gNameFade > 1000.0) {
                 gNameFade = 1000;
                 gZoneState = 1;
@@ -923,7 +923,7 @@ void Func_596e00() {
             break;
         case 3:
             if (!gCamera.GetFading() && gCamera.GetScreenFadeStatus() != 2)
-                gNameFade -= Func_41cbe0();
+                gNameFade -= GetTimeElapsedInMilliseconds();
             if ((float)gNameFade < 0.0f) {
                 gNameFade = 0;
                 gZoneState = 0;
@@ -934,7 +934,7 @@ void Func_596e00() {
             }
             break;
         case 4:
-            gNameFade -= Func_41cbe0();
+            gNameFade -= GetTimeElapsedInMilliseconds();
             if ((float)gNameFade < 0.0f) {
                 gNameFade = 0;
                 gZoneState = 2;
@@ -950,7 +950,7 @@ draw:
         gZoneState = 3;
         return;
     }
-    gZoneNameTimer += Func_41cbe0();
+    gZoneNameTimer += GetTimeElapsedInMilliseconds();
     FontSetProportional(1);
     FontSetBackground(0, 0);
     Func_736c20((float)SW / (float)640.0 * (float)1.2, (float)gScreenH / (float)448.0 * (float)1.9);
@@ -1012,7 +1012,7 @@ void Func_597240() {
             alpha = 255.0f;
             break;
         case 2:
-            gVehNameFade += Func_41cbe0();
+            gVehNameFade += GetTimeElapsedInMilliseconds();
             if (1000.0 < (float)gVehNameFade) {
                 gVehNameFade = 1000;
                 gVehNameState = 1;
@@ -1020,7 +1020,7 @@ void Func_597240() {
             alpha = (float)(gVehNameFade / 1000.0 * 255.0);
             break;
         case 3:
-            gVehNameFade -= Func_41cbe0();
+            gVehNameFade -= GetTimeElapsedInMilliseconds();
             if (gVehNameFade < 0) {
                 gVehNameState = 0;
                 gVehNameFade = 0;
@@ -1028,7 +1028,7 @@ void Func_597240() {
             alpha = (float)(gVehNameFade / 1000.0 * 255.0);
             break;
         case 4:
-            gVehNameFade -= Func_41cbe0();
+            gVehNameFade -= GetTimeElapsedInMilliseconds();
             if (gVehNameFade < 0) {
                 gVehNameTime = 0;
                 gVehNameState = 2;
@@ -1216,7 +1216,7 @@ void DrawHelpText() {
         case 2:
             if (gCamera.m_WideScreenOn)
                 break;
-            gHelpFade += Func_41cbe0() * 2;
+            gHelpFade += GetTimeElapsedInMilliseconds() * 2;
             if ((float)gHelpFade > 0.0f) {
                 gHelpState = 1;
                 gHelpFade = 0;
@@ -1224,7 +1224,7 @@ void DrawHelpText() {
             alpha = (float)((float)gHelpFade / 1000.0 * 200.0);
             break;
         case 3:
-            gHelpFade -= Func_41cbe0() * 2;
+            gHelpFade -= GetTimeElapsedInMilliseconds() * 2;
             if ((float)gHelpFade < 0.0f || gCamera.m_WideScreenOn) {
                 gHelpState = 0;
                 gHelpFade = 0;
@@ -1232,7 +1232,7 @@ void DrawHelpText() {
             alpha = (float)((float)gHelpFade / 1000.0 * 200.0);
             break;
         case 4:
-            gHelpFade -= Func_41cbe0() * 2;
+            gHelpFade -= GetTimeElapsedInMilliseconds() * 2;
             if ((float)gHelpFade < 0.0f) {
                 GxtStrncpy(gHelpMessageToPrint, gLastHelpMessage, 0x190);
                 gHelpFade = 0;
@@ -1478,7 +1478,7 @@ void Func_598c10() {
         gBigMessageInUse[0] = gTimeStep + gBigMessageInUse[0];
         if (!(gBigMessageInUse[0] < 120.0)) {
             gBigMessageInUse[0] = 120.0f;
-            g_c354d4_598 = (float)(g_c354d4_598 - (float)Func_41cbe0() * 0.30000001192092896);
+            g_c354d4_598 = (float)(g_c354d4_598 - (float)GetTimeElapsedInMilliseconds() * 0.30000001192092896);
         }
         if (!(0.0f < g_c354d4_598)) {
             g_c354d4_598 = 0.0f;
@@ -1572,7 +1572,7 @@ void Func_5992a0(int a) {
             }
             break;
         case 2:
-            gOddJob2Timer += (short)Func_41cbe0();
+            gOddJob2Timer += (short)GetTimeElapsedInMilliseconds();
             if (gOddJob2Timer > 1500)
                 gOddJob2On = 3;
             break;
@@ -1630,7 +1630,7 @@ void Func_5998d0() {
             gBigMessageInUse[1] = gTimeStep + gBigMessageInUse[1];
             if (gBigMessageInUse[1] >= 120.0) {
                 gBigMessageInUse[1] = 120.0f;
-                g_c354d8_599 = (g_c354d8_599 - (float)Func_41cbe0());
+                g_c354d8_599 = (g_c354d8_599 - (float)GetTimeElapsedInMilliseconds());
             }
             if (g_c354d8_599 <= 0.0f) {
                 g_c354d8_599 = 0.0f;
@@ -1678,7 +1678,7 @@ void Func_599b80() {
 // 0x599ee0
 void Func_599ee0(CPed* ped, int x, int y, float alpha) {
     RwRenderStateSet(9, 2);
-    int model = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->model;
+    int model = GetWeaponInfo(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->model;
     if (model > 0) {
         CBaseModelInfo* mi = gModelInfos[model];
         int txd = mi->m_nTxdIndex;
@@ -1738,7 +1738,7 @@ void DrawWanted() {
                 }
                 break;
             case 2:
-                fade += Func_41cbe0();
+                fade += GetTimeElapsedInMilliseconds();
                 if (1000.0 < (float)fade) {
                     fade = 1000;
                     state = 1;
@@ -1746,7 +1746,7 @@ void DrawWanted() {
                 alpha = (float)(fade / 1000.0 * 255.0);
                 break;
             case 3:
-                fade -= Func_41cbe0();
+                fade -= GetTimeElapsedInMilliseconds();
                 if (!((float)fade >= 0.0f)) {
                     fade = 0;
                     state = 0;
@@ -1833,7 +1833,7 @@ void DrawCrossHairs() {
             (FindPlayerVehicle(-1, false)->m_modelIndex == 0x208 ||
              FindPlayerVehicle(-1, false)->m_modelIndex == 0x1a9))
             show = true;
-        if (CAMMODE_59A != 0x10 && ped && !ped->m_weapons[ped->m_currentWeaponSlot].Func_76dcb0())
+        if (CAMMODE_59A != 0x10 && ped && !ped->m_weapons[ped->m_currentWeaponSlot].IsTypeMelee())
             show = true;
     }
     mode = CAMMODE_59A;
@@ -1893,7 +1893,7 @@ void DrawCrossHairs() {
                 h = SH / 448.0 * 210.0;
             }
             oy = ox = 0.0f;
-            int model = GetWeaponInfo_7771e0(WEAPON_59A(ped), 1)->model;
+            int model = GetWeaponInfo(WEAPON_59A(ped), 1)->model;
             if (model <= 0)
                 goto done;
             CBaseModelInfo* mi = gModelInfos[model];
@@ -2118,7 +2118,7 @@ void DrawPlayerInfo() {
 
 // 0x59c440
 void Func_59c440() {
-    if (gReplayMode == 1 || gTakePhoto || gMenu.m_bActivateMenuNextFrame || g_bfc07c == gFrameCounter)
+    if (gReplayMode == 1 || gTakePhoto || gMenu.m_bActivateMenuNextFrame || gbCineyCamProcessedOnFrame == gFrameCounter)
         return;
     RwRenderStateSet(9, 1);
     RwRenderStateSet(0xc, 0);
@@ -2219,14 +2219,14 @@ float Func_599c70(int item, int force) {
             timer = 3000;
         }
     } else if (state == 2) {
-        timer += Func_41cbe0();
+        timer += GetTimeElapsedInMilliseconds();
         if ((float)timer >= 1000.0) {
             timer = 1000;
             state = 1;
         }
         alpha = (float)(timer / 1000.0 * 255.0);
     } else if (state == 3) {
-        timer -= Func_41cbe0();
+        timer -= GetTimeElapsedInMilliseconds();
         if ((float)timer <= 0.0f) {
             timer = 0;
             state = 0;

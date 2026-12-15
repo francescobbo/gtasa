@@ -179,12 +179,12 @@
 00514c50 00515a10     25  wip   src/app/BugstarInterface.cpp  CBugstarMessage (0x514c50, include/Unk_514c50.h) and CBugstarInterface (0x515120-0x5158e0); 20/25 match (split from BugstarInterface.cpp + Cam.cpp; the bugstar object starts at 0x514c50)
 00515a10 00515c40      5  wip   src/World/AccidentManager.cpp  CAccidentManager (0x515a10-0x515c20); 2/5 match (split from Cam.cpp)
 00515c40 00515d10      6  wip   src/Camera/Cam.cpp  CCam helpers at 0x515c40-0x515cf0 (gNearClip/gFarClip setters, math wrappers): contiguous run, 0x515d10 starts the next file. Cam.cpp total 18/27 match
-00515d10 00515ed0      2  wip   src/Camera/Camera.cpp  CamTweak / CCamShakeEntry_94 dtor stubs (0x515d10-0x515d70), part of the 0x516ff4 object run. Camera.cpp total 121/210 match
+00515d10 00515ed0      2  wip   src/Camera/Camera.cpp  CVehicleCamTweak / CHandShaker dtor stubs (0x515d10-0x515d70), part of the 0x516ff4 object run. Camera.cpp total 121/210 match
 00515ed0 00516050      3  wip   src/Camera/Cam.cpp  CCam helpers through 0x515f90. Additional starts from 0x515f20 absent from functions.tsv
 00516050 00516190      1  wip   src/Camera/Camera.cpp  Android WellBufferMe. CamControl retains DI across 0x536d61 with the body visible
 00516190 00516350      4  wip   src/Camera/Cam.cpp  CCam helpers through GetVectorsReadyForRW
-00516350 00516380      1  done  src/Camera/Camera.cpp  CCam::Func_516350 (Android GetWeaponFirstPersonOn). Seeing its body keeps DI live across the call at 0x537c95 in CamControl
-00516380 00516f00     11  wip   src/Camera/Cam.cpp  CCam and CIdleCam functions through 0x516ee0. The original calls CIdleCam::Func_516700 out of line
+00516350 00516380      1  done  src/Camera/Camera.cpp  CCam::GetWeaponFirstPersonOn (Android GetWeaponFirstPersonOn). Seeing its body keeps DI live across the call at 0x537c95 in CamControl
+00516380 00516f00     11  wip   src/Camera/Cam.cpp  CCam and CIdleCam functions through 0x516ee0. The original calls CIdleCam::Reset out of line
 00516f00 0053ae90    180  wip   src/Camera/Camera.cpp  CCamera (dtor 0x516f00) and CCam / CIdleCam functions of Camera.cpp (0x516f00-0x5397c0), one object run, dominant class CCamera. Camera.cpp total 122/210 match. CamControl 0x536010 MATCH (14256 bytes). GetHeading visible as in Android Placeable.h.
 0053ae90 0053b320      9  wip   src/World/Clock.cpp  game clock and time of day (0x53ae90-0x53b260); 8/9 match; named by the clock globals it uses (unproven object boundary)
 0053b320 005418d0     56  wip   src/platform/ControllerConfig.cpp  CControllerConfig (0x53b320-0x541470) and its binding tables; 50/56 match
@@ -266,7 +266,7 @@
 005af210 005b0410     12  wip   src/Interior/InteriorOffice.cpp  unproven: Interior_c office furnishing (FurnishOffice and placers) plus Func_5b03b0; 2/12 match
 005b0410 005b0420      1  done  src/Interior/InteriorShopCeiling.cpp  Interior_c::Shop_FurnishCeiling (empty, MATCH): FurnishOffice (0x5afdb0) calls it, our build inlined it in InteriorOffice.cpp, so it is a unit boundary
 005b0420 005b0b80      4  wip   src/Interior/InteriorShop.cpp  unproven: Interior_c shop furnishing (FurnishShop, Shop_FurnishEdges, Shop_FurnishAisles, Shop_AddShelfInfo); 0/4 match
-005b0b80 005b27a0     44  wip   src/Core/Matrix.cpp  CMatrix (Matrix.h) with CCompressedMatrix (Decompress, Compress) in one run; kept together because Func_5b2530 needs the CMatrix dtor and InvertMatrix of the same TU; 33/44 match
+005b0b80 005b27a0     44  wip   src/Core/Matrix.cpp  CMatrix (Matrix.h) with CCompressedMatrix (Decompress, Compress) in one run; kept together because InvertByValue needs the CMatrix dtor and InvertMatrix of the same TU; 33/44 match
 005b27a0 005b3160     10  wip   src/Core/Quaternion.cpp  CQuaternion (Quaternion.h); 7/10 match; also 0x4dbc80 CQuaternion::Normalise (unproven boundary: the aggregate's 0x4dd2a0 calls it, our build inlined it)
 005b3160 005b3470      8  wip   src/Core/Vector.cpp  CVector helpers (matrix x vector, CrossProductTo, Normalise); FromMultiply3x3/NormaliseAndMag header-defined, emitted copies 0x5b31c0/0x5b33f0 pending (accepted MATCH losses); remaining 6 MATCH; CrossProductTo (0x5b3220) is called from CCompressedMatrix::Decompress in Matrix.cpp
 005b3470 005b3620      6  wip   src/Core/AnimBlendCallbacks.cpp  unproven: the animation callback table gAnimBlendCallbacks (0x943410) and its users; 5/6 match

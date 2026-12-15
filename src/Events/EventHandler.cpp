@@ -530,9 +530,9 @@ void CEventHandler::ComputePedThreatResponse(CEvent* ev, CTask* active, CTask* s
                 return;
             // two calls, as the original: the ped and the weapon index are read again for the second
             // (0x4cb8ee fireType, then 0x4cb8ff reloads the ped, 0x4cb91d the range)
-            if (GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->fireType != 1)
+            if (GetWeaponInfo(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->fireType != 1)
                 return;
-            float range = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->m_fTargetRange; // +0x4 (0x4cb924 fld [eax+4])
+            float range = GetWeaponInfo(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->m_fTargetRange; // +0x4 (0x4cb924 fld [eax+4])
             float r = ped->m_intelligence->GetPedFOVRange() + 5.0; // the double at 0x8a1f28 (0x4cb938 fadd qword)
             if (!(r > range))
                 r = range;
@@ -809,7 +809,7 @@ void CEventHandler::HandleEvent(CEvent* e, CTask* task) {
     m_AttackTask = 0;
     m_SayTask = 0;
     m_PartialAnimTask = 0;
-    CTask* active = ped->GetIntelligence()->GetTaskManager()->Func_6ad8d0();
+    CTask* active = ped->GetIntelligence()->GetTaskManager()->GetActiveTask();
     CTask* simplest = active ? ped->GetIntelligence()->GetTaskManager()->GetSimplestActiveTask() : 0;
     e->GetEventType();
     switch (e->GetEventType()) {
@@ -1101,7 +1101,7 @@ void CEventHandler::HandleEvents() {
     }
     if (h.IsPriorityOverRecorded(ev)) {
         bool ok = true;
-        CTask* t = tm->Func_6ad8d0();
+        CTask* t = tm->GetActiveTask();
         if (t && !t->MakeAbortable(ped, 1, ev))
             ok = false;
         else
@@ -1337,7 +1337,7 @@ void CEventHandler::ComputePedEnteredVehicleResponse(CEvent* ev, CTask* active, 
         m_EventResponseTask = t;
         return;
     }
-    g_c97e88.Add(0x14, (CPed*)veh);
+    gInterestingEvents.Add(0x14, (CPed*)veh);
     int door = e->field_1c;
     int delay = RandomRange(300, 600);
     switch (e->field_e) {
@@ -1796,7 +1796,7 @@ void CEventHandler::ComputePedCollisionWithPlayerResponse(CEvent* ev, CTask* act
         m_SayTask = Say_4c6();
     } else {
         CTaskManager* otm = other->m_intelligence->GetTaskManager();
-        if (otm->Func_6ad8d0() && otm->Func_6ad8d0()->GetTaskType() == 0x391 && RandomFloat(0.0f, 1.0f) < 0.25f) {
+        if (otm->GetActiveTask() && otm->GetActiveTask()->GetTaskType() == 0x391 && RandomFloat(0.0f, 1.0f) < 0.25f) {
             float r = RandomFloat(0.0f, 1.0f);
             if (r < 0.33f)
                 Look_4c7(me, other);
@@ -1968,7 +1968,7 @@ void CEventHandler::ComputeDamageResponse(CEvent* ev, CTask* active, CTask* simp
         unsigned char b14 = 0;
         int i18 = 0;
         if (weapon == 0x31 || weapon == 0x32)
-            g_c97e88.Add(0xf, ped);
+            gInterestingEvents.Add(0xf, ped);
         bool inCar = (me->m_nPedFlags >> 8) & 1;
         CPed* p = ped;
         if (inCar && ped->m_pVehicle && (ped->m_pVehicle->m_nVehicleType == 9 || ped->m_pVehicle->m_nVehicleSubType == 2)) {
@@ -2034,7 +2034,7 @@ void CEventHandler::ComputeDamageResponse(CEvent* ev, CTask* active, CTask* simp
                 b = !((CTaskSimpleStealthKill*)active)->m_bKeepTargetAlive;
             m_EventResponseTask = new CTaskComplexDie(weapon, e->m_nAnimGroup, e->m_nAnimID, e->m_fAnimBlend, e->m_fAnimSpeed, b, animChosen,
                                            i18, b14);
-            g_c97e88.Add(0x1c, ped);
+            gInterestingEvents.Add(0x1c, ped);
             CTask* t0 = ped->m_intelligence->m_TaskMgr.primary[0];
             if (t0 && (t0->GetTaskType() != 0x107 || (weapon != 0x29 && weapon != 0x2a && weapon != 0x11)))
                 ped->m_intelligence->AddTaskPhysResponse(0, 0);
@@ -2072,9 +2072,9 @@ void CEventHandler::ComputeDamageResponse(CEvent* ev, CTask* active, CTask* simp
             if ((by->m_typeStatus & 7) == 3) {
                 attacker = (CPed*)by;
                 CTaskManager* tm = &((CPed*)by)->m_intelligence->m_TaskMgr;
-                if (tm->Func_6ad8d0() && tm->Func_6ad8d0()->GetTaskType() == 0x403) {
+                if (tm->GetActiveTask() && tm->GetActiveTask()->GetTaskType() == 0x403) {
                     CTaskSimpleStealthKill* t = new CTaskSimpleStealthKill(0, by,
-                                                                           ((CTaskSimpleStealthKill*)tm->Func_6ad8d0())->m_animGrpId);
+                                                                           ((CTaskSimpleStealthKill*)tm->GetActiveTask())->m_animGrpId);
                     m_PhysicalResponseTask = t;
                     me->SetPedState(0x38);
                     return;
@@ -2082,7 +2082,7 @@ void CEventHandler::ComputeDamageResponse(CEvent* ev, CTask* active, CTask* simp
             }
             if (e->m_nAnimID == 0xbf)
                 e->ComputeDamageAnim(me, 0);
-            if ((weapon == 0x29 || weapon == 0x2a || weapon == 0x11) && (!ped->m_intelligence->GetTaskUseGun() || ((CTaskSimpleUseGun*)ped->m_intelligence->GetTaskUseGun())->field_10 != 5)) {
+            if ((weapon == 0x29 || weapon == 0x2a || weapon == 0x11) && (!ped->m_intelligence->GetTaskUseGun() || ((CTaskSimpleUseGun*)ped->m_intelligence->GetTaskUseGun())->m_nLastCommand != 5)) {
                 CTask* t0 = ped->m_intelligence->m_TaskMgr.primary[0];
                 if (t0 && t0->GetTaskType() == 0x107) {
                     ((CTaskSimpleChoking*)t0)->SetAttacker(me, attacker, weapon == 0x11);
@@ -2157,7 +2157,7 @@ void CEventHandler::ComputeGunAimedAtResponse(CEvent* ev, CTask* active, CTask* 
             return;
         }
     }
-    if (ped->m_createdBy == 1 && !(me->m_nPedFlags & 0x100) && !me->m_weapons[me->m_currentWeaponSlot].Func_76dcb0() && other && other->IsPlayer() && !(char)ped->m_intelligence->IsFriendlyWith(other))
+    if (ped->m_createdBy == 1 && !(me->m_nPedFlags & 0x100) && !me->m_weapons[me->m_currentWeaponSlot].IsTypeMelee() && other && other->IsPlayer() && !(char)ped->m_intelligence->IsFriendlyWith(other))
         e->field_e = 1000;
     CTask* t;
     switch (e->field_e) {

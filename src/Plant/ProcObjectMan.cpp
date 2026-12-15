@@ -411,7 +411,7 @@ CProcObjectListItem* CProcSurfaceInfo::Func_5ba580(float x, float y, float z, fl
         tf[13] = py;
         tf[14] = pz;
         o->AllocateStaticMatrix();   // 0x5604d0
-        o->SetMatrix_560620(&tm);    // 0x560620
+        o->SetMatrix(&tm);    // 0x560620
         node->field_10 = 1;
         gProcObjMan.m_numAllocatedMatrices++;
     } else {

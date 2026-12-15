@@ -2330,7 +2330,7 @@ extern char g_95c4cf;                                       // 0x95c4cf
 char gIplLoadingDisabled; // 0x95c796
 void RequestLodsAround_40d730(CVector* pos, int flags);       // 0x40d730
 void AddModelsToRequestList_40e5a0(float* pos, int flags);      // 0x40e5a0
-CVector* FindPlayerCoors_560ce0(CVector* out, int player);       // 0x560ce0
+CVector* FindPlayerCoors(CVector* out, int player);       // 0x560ce0
 void StreamZonePeds(CVector* unused);                            // 0x40b0e0
 void LoadCollisionNow(CVector* pos);                             // 0x41b840
 void Func_41b0f0(CVector* pos);                                 // 0x41b0f0
@@ -2371,15 +2371,15 @@ void Update() {
     }
     CVector tmp;
     if (!gIplLoadingDisabled && !gCutsceneProcessing && gCurrArea == 0 && gReplayMode != 1 && h < 50.0f) {
-        StreamVehiclesAndPeds_40c600(FindPlayerCoors_560ce0(&tmp, -1));
+        StreamVehiclesAndPeds_40c600(FindPlayerCoors(&tmp, -1));
         if (!(char)IsVeryBusy()) { // retail tests AL
             StreamWantedAndZoneModels_40c670();
-            StreamZonePeds(FindPlayerCoors_560ce0(&tmp, -1));
+            StreamZonePeds(FindPlayerCoors(&tmp, -1));
         }
     }
     LoadRequestedModels();
     CVector pos;
-    FindPlayerCoors_560ce0(&pos, -1);
+    FindPlayerCoors(&pos, -1);
     if (gPlayerInfos[0].m_pRemoteVehicle) {
         Func_41b0f0(&pos);
         LoadCollisionAt(*PosOf_40f8(gPlayerInfos[0].m_pRemoteVehicle), 0);
@@ -2472,7 +2472,7 @@ void StreamingLoadScene(float* pos) {
     gLoadingScene = 1;
     if (gPlayerInfos[0].m_ped) {
         CVector t;
-        *(CVector*)player = *FindPlayerCoors_560ce0(&t, -1); // 12-byte copy
+        *(CVector*)player = *FindPlayerCoors(&t, -1); // 12-byte copy
     }
     CStreamingInfo* i = gRequestedListTail->prev == -1 ? 0 : &gStreamingInfoBase[gRequestedListTail->prev];
     while (i != gRequestedListHead) {

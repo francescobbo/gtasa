@@ -1180,9 +1180,9 @@ static void SetPedMatrixFromQuat_6749(CPed* ped, RtQuat* q, CVector* pos) {
     CMatrix m;
     m.m_attached = 0;
     m.m_ownsAttached = 0;
-    m.Func_5b1180(&rot);
+    m.UpdateMatrix(&rot);
     m.pos = *pos;
-    ((CPlaceable*)ped)->SetMatrix_560620(&m);
+    ((CPlaceable*)ped)->SetMatrix(&m);
     m.~CMatrix();
 }
 // anim progress (time / total) of the assoc
@@ -1418,7 +1418,7 @@ void CLineUp::ProcessPed(CPed* ped, CVehicle* vehicle, void* assocArg) {
         m.pos.x += w.x;
         m.pos.y += w.y;
         m.pos.z += w.z;
-        ((CPlaceable*)ped)->SetMatrix_560620(&m);
+        ((CPlaceable*)ped)->SetMatrix(&m);
     }
 }
 
@@ -1439,7 +1439,7 @@ bool Func_678d90(CPed* ped, CVehicle* vehicle, CVector* outPos, int* outDoor) {
     if ((vehicle->m_nVehicleType == 9 && vehicle->m_nVehicleSubType != 10) || vehicle->m_nVehicleSubType == 2) {
         driverSeat = 0;
         passengerSeat = 0;
-        CTask* active = ped->m_intelligence->GetTaskManager()->Func_6ad8d0();
+        CTask* active = ped->m_intelligence->GetTaskManager()->GetActiveTask();
         if (active->GetTaskType() != 0x2bc && fabsf(vehicle->m_matrix->right.z) < 0.1f) {
             CVector* vp = PosOf_6749((CPlaceable*)veh);
             CVector* pp = PosOf_6749((CPlaceable*)p);

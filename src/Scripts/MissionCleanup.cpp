@@ -158,7 +158,7 @@ void SetupPlayerPed(int idx);                                  // 0x62aca0
 void DeactivatePlayerPed(int idx);                             // 0x6260a0
 void ReactivatePlayerPed(int idx);                             // 0x6260c0
 float FindGroundZFor2DCoord(float x, float y);                 // 0x5829f0
-void Func_517000(CCamera* camera, float strength);             // 0x517000 (cdecl)
+void CamShakeNoPos(CCamera* camera, float strength);             // 0x517000 (cdecl)
 typedef char CSequence_46ad_size_check[sizeof(CTaskComplexSequence) == 0x40 || sizeof(void*) != 4 ? 1 : -1];
 extern int gOpenSequence; // 0x946bb8
 
@@ -456,7 +456,7 @@ void CMissionCleanup::Process() {
     gPaths.UnMarkAllRoadNodesAsDontWander();
     gPaths.TidyUpNodeSwitchesAfterMission();
     Func_45e7a0();
-    gCamera.Func_5188d0();
+    gCamera.SetWideScreenOff();
     // the original stores these as two dwords (0x46d4c9)
     gCamera.m_nModeForTwoPlayersSeparateCars = 0x32;
     gCamera.m_nModeForTwoPlayersSameCarShootingAllowed = 0x31;
@@ -567,7 +567,7 @@ void CMissionCleanup::Process() {
     gHelpBoxWidth = 200.0f;
     if (!gFlag) {
         if (!gPlayerInfos[gPlayerIndex].m_pRemoteVehicle)
-            gCamera.Func_5180a0();
+            gCamera.Restore();
         CPlayerPedData* pd = gPlayerInfos[0].m_ped->m_playerData;
         (pd ? *(char**)pd : 0)[0x1e] &= 0xfe;
         pd = gPlayerInfos[0].m_ped->m_playerData;

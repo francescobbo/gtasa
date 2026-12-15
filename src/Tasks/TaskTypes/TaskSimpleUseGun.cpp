@@ -27,7 +27,7 @@ CTaskSimpleUseGun::CTaskSimpleUseGun(CEntity* target, CVector v, char a, short b
     this->field_c = 0;
     this->field_d = 0;
     field_e = 0;
-    field_10 = -1;
+    m_nLastCommand = -1;
     field_14 = 0.0f;
     field_18 = 0.0f;
     field_1c = target;
@@ -100,7 +100,7 @@ void CTaskSimpleUseGun::AbortIK(CPed* ped) {
 // 0x63dbc0
 bool CTaskSimpleUseGun::Func_63dbc0() {
     m_IsInControl = 1;
-    if (field_10 < 2) {
+    if (m_nLastCommand < 2) {
         if (field_f < 2) {
             field_f = 6;
             return true;
@@ -148,7 +148,7 @@ void UseGunAnimFinishCB(CAnimBlendAssociation* param_1, void* task) {
     CTaskSimpleUseGun* param_2 = (CTaskSimpleUseGun*)task;
     if (((param_2->field_36 > 0) &&
          ((param_1->animId == 0xe2 || (param_1->animId == 0xe3)) &&
-           (param_2->field_10 == '\x04'))) &&
+           (param_2->m_nLastCommand == '\x04'))) &&
         (param_2->field_f < '\x06')) {
         param_2->field_f = 4;
     }
@@ -175,8 +175,8 @@ void CTaskSimpleUseGun::ClearAnim(CPed* ped) {
         this->field_2c->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
     }
     this->field_2c = 0;
-    if (this->field_10 < '\x06') {
-        this->field_10 = 0;
+    if (this->m_nLastCommand < '\x06') {
+        this->m_nLastCommand = 0;
     }
     param_1->AbortIK((CPed*)(uintptr_t)((intptr_t)param_2));
     return;
@@ -214,7 +214,7 @@ bool Func_63dd30(CPed* ped, CEntity* target) {
         cand = target;
     }
     CTaskSimpleUseGun* t = (CTaskSimpleUseGun*)intel->GetTaskUseGun();
-    if (t && t->field_10 == 5) return false;
+    if (t && t->m_nLastCommand == 5) return false;
     for (; slot < 0x10; ++slot) {
         CPed* c = (CPed*)cand;
         cand = 0;
@@ -223,7 +223,7 @@ bool Func_63dd30(CPed* ped, CEntity* target) {
             if (!c) continue;
         }
         float buf[3];
-        c->GetBonePosition_600510((CVector*)buf, 5, false);
+        c->GetBonePosition((CVector*)buf, 5, false);
         if (!c->IsAlive()) continue;
         CVector* ref = ((CPlaceable*)p)->GetPosition();
         if (!(ref->z < buf[2] && ref->z + (float)1.5 > buf[2])) continue;
@@ -262,7 +262,7 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed* ped) {
     CAnimBlendAssociation* h35 = GetAssociation(clump, 0x35);
     if (ped->m_nPedFlags & 0x4000000) {
         CTaskSimpleDuck* duck = (CTaskSimpleDuck*)ped->m_intelligence->GetTaskDuck(1);
-        char kind = this->field_10;
+        char kind = this->m_nLastCommand;
         if (duck && (kind == 2 || kind == 3 || kind == 4))
             duck->ForceStopMove();
         field_14 = 0.0f;
@@ -272,7 +272,7 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed* ped) {
     }
     float local_93f578, local_93f584 = 1.0f, local_c;
     if (this->m_HasMoveControl == 0 ||
-        (this->field_10 == 2 && (this->weapon_info->flags >> 5 & 1) == 0)) {
+        (this->m_nLastCommand == 2 && (this->weapon_info->flags >> 5 & 1) == 0)) {
         local_93f578 = 0.0f;
         local_c = 0.0f;
     } else {
@@ -347,7 +347,7 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed* ped) {
                 h32->speed = this->weapon_info->m_fMoveSpeed * local_c;
                 h32->flags |= 1;
             }
-            if (this->field_10 == 1 && this->field_2c) {
+            if (this->m_nLastCommand == 1 && this->field_2c) {
                 CAnimBlendAssociation* n = this->field_2c;
                 // asm 0x63e455..0x63e467: bails only for delta < 0 (delta == 0 still fades out)
                 if (n->blendAmount > 0.0f && n->blendDelta >= 0.0f &&
@@ -520,13 +520,13 @@ void CTaskSimpleUseGun::Func_63e6f0(CPed* ped, int hand) {
         }
     } else {
         if ((char)param_3 == '\0') {
-            param_2->GetBonePosition_600510(&local_10, 0x18, false);
+            param_2->GetBonePosition(&local_10, 0x18, false);
             local_10.z = local_1c.z + (float)0.15000000596046448 + local_10.z;
             param_2->GetTransformedBonePosition(&local_1c, 0x18, false);
             if ((ped->m_pedIK.m_flags >> 2 & 1) == 0) goto LAB_0063e819;
             uVar5 = 1;
         } else {
-            param_2->GetBonePosition_600510(&local_10, 0x22, false);
+            param_2->GetBonePosition(&local_10, 0x22, false);
             local_10.z = local_1c.z + (float)0.15000000596046448 + local_10.z;
             param_2->GetTransformedBonePosition(&local_1c, 0x22, false);
             if ((ped->m_pedIK.m_flags >> 2 & 1) == 0) goto LAB_0063e819;
@@ -591,7 +591,7 @@ void CTaskSimpleUseGun::AimGun(CPed* ped) {
             CPlayerPedData* p480 = ped->m_playerData;
             if (!p480) {
                 // asm 0x63e997: ecx is the target here, so bone 3 of the target (not of the shooter)
-                ((CPed*)tgt)->GetBonePosition_600510((CVector*)v, 3, false);
+                ((CPed*)tgt)->GetBonePosition((CVector*)v, 3, false);
             } else {
                 v[0] = p480->m_vecTargetBoneOffset[0];
                 v[1] = p480->m_vecTargetBoneOffset[1];
@@ -652,7 +652,7 @@ void CTaskSimpleUseGun::AimGun(CPed* ped) {
         lv[1] = pf->y + 0.0f;
         lv[2] = pf->z + (float)0.699999988079071;
         char local24[12];
-        gCamera.Func_521880(20.0f, *(CVector*)lv, (float*)local24, lv);
+        gCamera.Find3rdPersonCamTargetVector(20.0f, *(CVector*)lv, (float*)local24, lv);
         if (0.9800000190734863 < this->field_2c->blendAmount) {
             gIkMgr.LookAt("TaskUseGun", ped, 0, 0x98967f, -1, (CVector*)lv, 1, 0.25f, 0xfa, 3, 0);
             this->field_3a = 1;

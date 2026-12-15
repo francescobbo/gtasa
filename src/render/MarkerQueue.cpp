@@ -61,7 +61,7 @@ void PushCurrentTxd();
 void SetCurrentTxd(int slot);
 void PopCurrentTxd();
 extern float gTimeStep;
-CVector* FindPlayerCoors_560ce0(CVector* out, int player);
+CVector* FindPlayerCoors(CVector* out, int player);
 CVector* FindPlayerCoors_560f20(int player);
 extern char gSnapShotActive;
 extern int gScreenH;
@@ -94,7 +94,7 @@ void SetAtomicRenderCB(RpAtomic* atomic, RpAtomicCallBackRender cb);
 void DirectionArrowsDraw_74d5a0();
 bool HasCollisionLoaded(float* pos, int area);
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit);
-bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b);
+bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b);
 void Func_762a80(float brightness);
 void Func_762ae0();
 extern int gMirrorFlags;
@@ -406,7 +406,7 @@ void RenderFrameRecs() {
             RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
             RwRenderStateSet(rwRENDERSTATEFOGENABLE, 1);
             RwRenderStateSet(
-                0xf, (((unsigned)gCurColours_c0f6a0.m_nSkyBottomRed | 0xffffff00) << 8 | gCurColours_c0f6a0.m_nSkyBottomGreen) << 8 | gCurColours_c0f6a0.m_nSkyBottomBlue);
+                0xf, (((unsigned)gCurColours.m_nSkyBottomRed | 0xffffff00) << 8 | gCurColours.m_nSkyBottomGreen) << 8 | gCurColours.m_nSkyBottomBlue);
             RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
             RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, 0);
@@ -696,7 +696,7 @@ void C3dMarker::FixGroundZ(float px, float py, float pz, float size) {
 }
 
 CVector* FindPlayerCoors_560f20(int player);                                                   // 0x560f20
-bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b); // 0x722bc0
+bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b); // 0x722bc0
 
 // the stdSize from size by distance (types 0, 3, 5, 6: down to 70% within 25) and the alpha (not
 // type 3: fades from 12 beyond the size down to 65% at size + 1)
@@ -873,7 +873,7 @@ C3dMarker* PlaceMarker(intptr_t id, unsigned short type, CVector* pos, float siz
         m->Init(id, type, size, r, g, b, a, pulse, pulseFrac, rotRate);
         if (type == 1) {
             float wz;
-            if (GetWaterLevelNoWaves_722bc0(m->mat.pos.x, m->mat.pos.y, m->mat.pos.z, &wz, 0, 0) && m->mat.pos.z <= wz)
+            if (GetWaterLevelNoWaves(m->mat.pos.x, m->mat.pos.y, m->mat.pos.z, &wz, 0, 0) && m->mat.pos.z <= wz)
                 m->mat.pos.z = wz;
             else
                 m->FixGroundZ(player.x, player.y, player.z, size);
@@ -950,7 +950,7 @@ C3dMarker* PlaceMarker(intptr_t id, unsigned short type, CVector* pos, float siz
             }
         } else if (type == 1) {
             float wz;
-            if (GetWaterLevelNoWaves_722bc0(m->mat.pos.x, m->mat.pos.y, m->mat.pos.z, &wz, 0, 0) && m->mat.pos.z <= wz)
+            if (GetWaterLevelNoWaves(m->mat.pos.x, m->mat.pos.y, m->mat.pos.z, &wz, 0, 0) && m->mat.pos.z <= wz)
                 m->mat.pos.z = wz;
             else {
                 fixGround = true;
@@ -994,7 +994,7 @@ void CCheckpoint::Render() {
         case 2: {
             bool zCheck = true;
             float level;
-            if (GetWaterLevelNoWaves_722bc0(m->m_Pos.x, m->m_Pos.y, m->m_Pos.z, &level, 0, 0) && m->m_Pos.z <= level) {
+            if (GetWaterLevelNoWaves(m->m_Pos.x, m->m_Pos.y, m->m_Pos.z, &level, 0, 0) && m->m_Pos.z <= level) {
                 m->m_Pos.z = level;
                 zCheck = false;
             }
@@ -1033,7 +1033,7 @@ void CCheckpoint::Render() {
         }
         case 3: {
             CVector t;
-            CVector* pp = FindPlayerCoors_560ce0(&t, -1);
+            CVector* pp = FindPlayerCoors(&t, -1);
             float dx = pp->x - m->m_Pos.x, dy = pp->y - m->m_Pos.y, dz = pp->z - m->m_Pos.z;
             float d = sqrt(dz * dz + dx * dx + dy * dy);
             if (m->m_Size + m->m_Size <= d)
@@ -1262,7 +1262,7 @@ void RenderQueuedMarkers(); // 0x750700
 void RenderQueuedQuads(); // 0x750ec0
 void Render3dMarkers(); // 0x751780
 __declspec(noinline) bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear); // 0x7539f0
-CVector* FindPlayerCoors_560ce0(CVector* out, int player);                                                    // 0x560ce0
+CVector* FindPlayerCoors(CVector* out, int player);                                                    // 0x560ce0
 // marker rendering: the five passes, the visible moving markers, then render state 0x14 = 2
 // 0x7531a0
 void Func_7531a0() {

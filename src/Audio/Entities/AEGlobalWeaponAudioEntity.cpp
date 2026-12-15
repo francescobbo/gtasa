@@ -72,7 +72,7 @@ void CAEGlobalWeaponAudioEntity::PickAmbientGunFire(int* count, int* type, int* 
 // ---- the global weapon entity's ambience (audio bring-up): distant gunfire, the gate and the plane
 float RandomFloat(float lo, float hi);                     // 0x41cc40 (random float)
 int RandomRange(int lo, int hi);                           // 0x407320 (random int)
-CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
+CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 __forceinline static CVector* CamPos_4e9() {
     CPlaceable* c = &gCamera;
     return c->m_matrix ? &c->m_matrix->pos : (CVector*)&c->m_placement;
@@ -216,7 +216,7 @@ void CAEGlobalWeaponAudioEntity::Service() {
             if (gTimeMs < gAmbientGunDelay + gAmbienceLastTime)
                 break;
             CVector pc;
-            CVector* p = FindPlayerCoors_560ce0(&pc, -1);
+            CVector* p = FindPlayerCoors(&pc, -1);
             CVector* q = PlPos_4e9(PLANE);
             CVector d = CVector(p->x - q->x, p->y - q->y, p->z - q->z);
             if (24.0f < (&d)->Magnitude()) {

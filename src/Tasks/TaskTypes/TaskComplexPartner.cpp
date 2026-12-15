@@ -347,7 +347,7 @@ CTask* CTaskComplexChat::CreateFirstSubTask(CPed* p) {
     if (m_IsChatter) {
         if (speech_line > -1)
             ped->Say(speech_line, 0, 1.0f, 0, 0, 0);
-        g_c97e88.Add(1, ped);
+        gInterestingEvents.Add(1, ped);
         switch (speech_line) {
             case 0xa4:
             case 0xa7:

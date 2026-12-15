@@ -685,7 +685,7 @@ void Func_7218c0(int x, int y, float a, float b, float* out) {
 void Func_722b90(int a0, int a1, float* a2, float a3, float a4) { Func_7218c0(a0, a1, a3, a4, a2); }
 
 // 0x722bc0
-bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b) {
+bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b) {
     unsigned bx = (int)floor((float)(x / 500.0 + 6.0));
     unsigned by = (int)floor((float)(y / 500.0 + 6.0));
     if (bx > 11 || by > 11) {
@@ -1315,13 +1315,13 @@ short gWaterRectY0_cbd8ac[70]; // 0xcbd8ac
 short gWaterRectX1_cbd938[70]; // 0xcbd938
 short gWaterRectY1_cbd9c4[70]; // 0xcbd9c4
 float gWaterRectZ_cbda50[70]; // 0xcbda50
-CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
+CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 // 0x724f70
 // the water level at p (no waves) and the ground under it (vertical line test, -100 without a hit):
 // depth = level - ground, waterZ = level, groundZ = ground; false when there is no water at p
 bool Func_724f70_71e(CVector* p, float* depth, float* waterZ, float* groundZ) {
     float level;
-    if (!GetWaterLevelNoWaves_722bc0(p->x, p->y, p->z, &level, 0, 0))
+    if (!GetWaterLevelNoWaves(p->x, p->y, p->z, &level, 0, 0))
         return false;
     CVector q;
     q.x = p->x + 0.0f;
@@ -1347,10 +1347,10 @@ void AddWaterRect_725050(int x0, int y0, int x1, int y1) {
     if (!gWaterRectsOn_94bd44 || gNumWaterRects_cbef74 >= 0x46)
         return;
     CVector p;
-    FindPlayerCoors_560ce0(&p, -1);
+    FindPlayerCoors(&p, -1);
     float x = (float)x0, y = (float)y0;
     float level, a, b;
-    if (!GetWaterLevelNoWaves_722bc0(x, y, 0.0f, &level, &a, &b))
+    if (!GetWaterLevelNoWaves(x, y, 0.0f, &level, &a, &b))
         level = 0.0f;
     else if (a == 0.0f && b == 0.0f)
         return;
@@ -1730,7 +1730,7 @@ void AddWaves_722820(float x, float y, float* level, float a, float b, CVector* 
 // 0x725b30
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal) {
     float a, b;
-    if (!GetWaterLevelNoWaves_722bc0(x, y, z, level, &a, &b))
+    if (!GetWaterLevelNoWaves(x, y, z, level, &a, &b))
         return false;
     if (!waves && *level - z > 3.0) {
         *level = 0.0f;
@@ -2081,11 +2081,11 @@ void RenderWater() {
     float r2 = (float)(rand() / 32767.0);
     gWaterRandU = gWaterRandWobble * sinf(t2) + gWaterRandU;
     gWaterRandV = c2 * gWaterRandWobble + ((w - 0.0f) * r2 + 0.0f);
-    gWaterColour_723.r = (unsigned char)(int)gCurColours_c0f6a0.m_fWater[0];
-    gWaterColour_723.g = (unsigned char)(int)gCurColours_c0f6a0.m_fWater[1];
-    gWaterColour_723.b = (unsigned char)(int)gCurColours_c0f6a0.m_fWater[2];
+    gWaterColour_723.r = (unsigned char)(int)gCurColours.m_fWater[0];
+    gWaterColour_723.g = (unsigned char)(int)gCurColours.m_fWater[1];
+    gWaterColour_723.b = (unsigned char)(int)gCurColours.m_fWater[2];
     gWaterColour_cbbffc = gWaterColour_723;
-    gWaterAlpha = (int)(gCurColours_c0f6a0.m_fWater[3] * 0.5);
+    gWaterAlpha = (int)(gCurColours.m_fWater[3] * 0.5);
     int q = (gWaterAlpha << 8) / (0x100 - gWaterAlpha);
     gWaterAlpha2 = 0xff;
     if (q <= 0xff)
@@ -2113,7 +2113,7 @@ void RenderWater() {
             gWaterColour_723.r = (unsigned char)(int)((i & 0xf) * 0.0625 * 255.0);
             gWaterColour_723.g = (unsigned char)(int)((i / 16 & 0xf) * 0.0625 * 255.0);
             gWaterColour_723.b = (unsigned char)(int)((i / 256 & 0xf) * 0.0625 * 255.0);
-            gWaterColour_723.a = (unsigned char)(int)gCurColours_c0f6a0.m_fWater[3];
+            gWaterColour_723.a = (unsigned char)(int)gCurColours.m_fWater[3];
             gWaterColour_cbbffc = gWaterColour_723;
         }
         CWaterVertex &v0 = gWaterVertices_cbef90[qd.v[0]], &v1 = gWaterVertices_cbef90[qd.v[1]],

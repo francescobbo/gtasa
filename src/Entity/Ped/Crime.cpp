@@ -34,10 +34,10 @@
 // Boundary: unproven: ReportCrime (0x541920) and its neighbours 0x5418d0, 0x541b50-0x541b70; the run between the controller config and the directory.
 extern CText gText;  // 0x949960
 short g_bfe848; // 0xbfe848
-bool Func_625400(int pedType);                        // 0x625400 (used as a bool)
+bool PoliceDontCareAboutCrimesAgainstPedType(int pedType);                        // 0x625400 (used as a bool)
 bool IsPedPointerValid(CPed* ped);                    // 0x604f30
-int Func_57b710(CVector pos, float radius);           // 0x57b710
-bool Func_54d720();                                   // 0x54d720
+int WorkOutPolicePresence(CVector pos, float radius);           // 0x57b710
+bool GermanGame();                                   // 0x54d720
 extern unsigned char gPlayerIndex;  // 0xc100bc
 float GetATanOfXY(float x, float y); // 0x54cbd0 (the angle of (x, y))
 
@@ -69,7 +69,7 @@ void ReportCrime(int type, CEntity* victim, CPed* by) {
     if (by->m_pedType != 0 && by->m_pedType != 1)
         return;
     if (victim && ((char)victim->m_typeStatus & 7) == 3)
-        policeVictim = Func_625400(((CPed*)victim)->m_pedType);
+        policeVictim = PoliceDontCareAboutCrimesAgainstPedType(((CPed*)victim)->m_pedType);
     if (type == 2) {
         if (((char)victim->m_typeStatus & 7) == 3 && IsPedPointerValid((CPed*)victim)) {
             CWanted* w = by->m_playerData ? by->m_playerData->m_pWanted : 0;
@@ -85,7 +85,7 @@ void ReportCrime(int type, CEntity* victim, CPed* by) {
         return;
     CVector pos = *PosOf_541(by);
     if (FindPlayerPed(-1)->m_playerData->m_pWanted->m_Multiplier >= 0.0f) {
-        if (!Func_57b710(*PosOf_541(by), Func_5418d0(type)) && !((type == 4 || type == 5 || type == 0xd || type == 0xe) && Func_54d720())) {
+        if (!WorkOutPolicePresence(*PosOf_541(by), Func_5418d0(type)) && !((type == 4 || type == 5 || type == 0xd || type == 0xe) && GermanGame())) {
             CPed* player = FindPlayerPed(-1);
             player->m_playerData->m_pWanted->RegisterCrime(type, &pos, (CPed*)victim, policeVictim);
         } else {

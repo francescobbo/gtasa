@@ -299,7 +299,7 @@ CTask* CTaskComplexGoToPointAiming::CreateSubTask(int type) {
 CTask* CTaskComplexGoToPointAiming::ControlSubTask(CPed* p) {
     CPed* ped = p;
     CTask* sub = m_pSubTask;
-    CWeaponInfo* info = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type,
+    CWeaponInfo* info = GetWeaponInfo(ped->m_weapons[ped->m_currentWeaponSlot].type,
                                              ped->GetCurrentWeaponSkill());
     if (m_newTargetSet & 1)
         return CreateFirstSubTask(ped);

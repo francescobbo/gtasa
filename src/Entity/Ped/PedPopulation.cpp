@@ -1069,7 +1069,7 @@ CTask* GetWanderTaskByPedType(CPed* ped);         // 0x69ece0
 int RandomRange(int lo, int hi);                  // 0x407320
 static void GiveWeapon_630(CPed* ped, int w) {
     ped->SetPendingWeapon(w, 25001);
-    ped->SetCurrentWeaponSlot(GetWeaponInfo_7771e0(w, 1)->slot);
+    ped->SetCurrentWeaponSlot(GetWeaponInfo(w, 1)->slot);
 }
 // ---- 0x62fe50
 extern unsigned short gScanCode;                                                                                    // 0xc100c0
@@ -1369,7 +1369,7 @@ void AutomobileSetup();                                                         
                                                                                                                                                                                                                                                               void JoinCarWithRoadSystem(CVehicle* v);                                                                                                                               // 0x4314d0 (draft)
 char UsesSiren();                                                                                                                                      // 0x7124a0 (draft)
 float __CIcos();                                                                                                                                     // 0x854350 (draft)
-void FindObjectsInRange_57dc80(CVector*, float, bool, short*, short, CEntity**, bool, bool, bool, bool, bool); // 0x57dc80                                      // 0x57dc80 (draft)
+void FindObjectsByPositionInRange(CVector*, float, bool, short*, short, CEntity**, bool, bool, bool, bool, bool); // 0x57dc80                                      // 0x57dc80 (draft)
 
 static void DeletePed_62d(CPed* ped) {
     WorldRemove((CEntity*)ped);
@@ -1497,7 +1497,7 @@ int Func_630e10(bool cops, CVehicle* vehicle) {
 }
 
 // ---- 0x631570
-CVector* FindPlayerCoors_560ce0(CVector* out, int player);         // 0x560ce0
+CVector* FindPlayerCoors(CVector* out, int player);         // 0x560ce0
 int Func_407fc0();                                             // 0x407fc0
 int Func_407fe0();                                             // 0x407fe0
 int ComputeTargetDoorToEnterAsPassenger(CVehicle* veh, int seat);                      // 0x6758b0
@@ -1604,7 +1604,7 @@ void Func_630f60(CVector pos, float param_4) {
             if (IsLineOfSightClear(&pos, &tgt, 1, 1, 0, 1, 0, 0, 0)) {
                 short hit = 0;
                 int list[1];
-                FindObjectsInRange_57dc80(&tgt, 1.0f, 1, &hit, 1, (CEntity**)list, 0, 1, 1, 0, 0);
+                FindObjectsByPositionInRange(&tgt, 1.0f, 1, &hit, 1, (CEntity**)list, 0, 1, 1, 0, 0);
                 if (hit == 0) {
                     unsigned char onGround = 0;
                     float gz = (float)(GroundZ(tgt.x, tgt.y, tgt.z, (bool*)&onGround, 0) + 1.0);
@@ -1656,7 +1656,7 @@ void Func_630f60(CVector pos, float param_4) {
 CPed* Func_631570(CVehicle* vehicle, bool driver, int pedType, int seat, bool cops, bool mission) {
     bool fixed = true;
     CVector player;
-    FindPlayerCoors_560ce0(&player, -1);
+    FindPlayerCoors(&player, -1);
     CVector* vp = vehicle->m_matrix ? &vehicle->m_matrix->pos : vehicle->m_placement.GetPos();
     CVector pos = *vp;
     int model = Func_62f2f0(vehicle->m_modelIndex);
@@ -2003,7 +2003,7 @@ void Func_632380(CEntity* dummy) {
     }
 }
 
-void FindObjectsInRange_57dc80(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
+void FindObjectsByPositionInRange(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
 extern unsigned char gClockHours;                                                                                                               // 0xbfd4c7
 int GetLoadedCopPed();                                                                                                                              // 0x407ea0
 bool Func_631fc0(int model, C2dEffectAttractor* fx, CVector pos, CEntity* e, int mode);                                                                           // 0x631fc0
@@ -2024,7 +2024,7 @@ bool IsPlayerInSpecialArea();                                                   
 bool DontCreateCivilians();                                                                                                                         // 0x446840
 bool Func_7608b0();                                                                                                                         // 0x7608b0
 extern CSurfaceInfos gSurfaceInfos;                                                                                                     // 0xc0c750
-CWeaponInfo* GetWeaponInfo_7771e0(int type, char skill);                                                                                    // 0x7771e0
+CWeaponInfo* GetWeaponInfo(int type, char skill);                                                                                    // 0x7771e0
 /* gCarCounts[1] */                                                                                                                    // 0x9e0bd8
 /* gCarCounts[2] */                                                                                                                    // 0x9e0bdc
 /* gCarCounts[3] */                                                                                                                    // 0x9e0be0
@@ -2255,19 +2255,19 @@ bool AddToPopulation(float near1, float near2, float far1, float far2) {
             if (model == 4) {
                 if (gStreamingInfo[286].loadState != 1)
                     return underBudget;
-                if (gStreamingInfo[GetWeaponInfo_7771e0(0x1d, 1)->model].loadState != 1)
+                if (gStreamingInfo[GetWeaponInfo(0x1d, 1)->model].loadState != 1)
                     return underBudget;
             } else if (model == 2) {
                 if (gStreamingInfo[285].loadState != 1)
                     return underBudget;
-                if (gStreamingInfo[GetWeaponInfo_7771e0(0x1c, 1)->model].loadState != 1)
+                if (gStreamingInfo[GetWeaponInfo(0x1c, 1)->model].loadState != 1)
                     return underBudget;
             } else if (model == 5) {
                 if (gStreamingInfo[287].loadState != 1)
                     return underBudget;
-                if (gStreamingInfo[GetWeaponInfo_7771e0(0x1d, 1)->model].loadState != 1)
+                if (gStreamingInfo[GetWeaponInfo(0x1d, 1)->model].loadState != 1)
                     return underBudget;
-                if (gStreamingInfo[GetWeaponInfo_7771e0(0x10, 1)->model].loadState != 1)
+                if (gStreamingInfo[GetWeaponInfo(0x10, 1)->model].loadState != 1)
                     return underBudget;
             }
         } else if (!gModelInfos[model]->m_pRwObject) {
@@ -2459,7 +2459,7 @@ int Func_6337f0(CVector pos, float seenLo, float seenHi, float lo, float hi, int
         return 0;
     short n = -1;
     CEntity* list[0x200];
-    FindObjectsInRange_57dc80(&pos, seenHi, 0, &n, 0x200, list, 1, 0, 0, 1, 0);
+    FindObjectsByPositionInRange(&pos, seenHi, 0, &n, 0x200, list, 1, 0, 0, 1, 0);
     int pass = 0;
     while (count > 0 && pass < 12) {
         int next = pass + 1;

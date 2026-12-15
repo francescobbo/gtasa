@@ -37,7 +37,7 @@
 #include "BaseModelInfo.h"
 #include "StaticObjects.h"
 #include "Camera.h"
-#include "CCamSettings.h"
+#include "CHeliCamSettings.h"
 #include "ControllerCameraDrafts.h"
 #include "RecordBuffer.h"
 #include "PlayerInfo.h"
@@ -76,7 +76,7 @@
 
 // Boundary: CDirectory (0x541ba0-0x541de0); CRecordBuffer::SaveToFile (0x541d20) sits inside the run (unproven).
 int FileRead(FILE* f, void* buf, int size);      // 0x5488f0
-extern CCamShakeEntry_94 gCamTable_bfc0c0_5235[6];                  // 0xbfc0c0: six CCamShakeEntry_94 entries (see 0x51a240; the static initializer's count)
+extern CHandShaker gHandShaker[6];                  // 0xbfc0c0: six CHandShaker entries (see 0x51a240; the static initializer's count)
 int FileWrite(FILE* f, const void* buf, int size); // 0x548910
 FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
 int FileRead(FILE* f, void* buf, int size);     // 0x5488f0

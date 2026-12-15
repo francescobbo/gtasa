@@ -684,7 +684,7 @@ void CEntity::AttachToRwObject(RwObject* rw, bool updateMatrix) {
             AllocateMatrix();
             m_placement.UpdateMatrix(m_matrix);
         }
-        m_matrix->Func_5b1180((CMatrix*)&m_rwObject->parent->modelling);
+        m_matrix->UpdateMatrix((CMatrix*)&m_rwObject->parent->modelling);
     }
     char r = m_rwObject->type;
     if (r != 1 && r == 2 && (gModelInfos[m_modelIndex]->m_nFlags & 0x100)) {
@@ -946,7 +946,7 @@ bool CEntity::GetIsBoundingBoxOnScreen() {
     if (m_matrix) {
         CMatrix inv;
         InvertMatrix(m_matrix, &inv);
-        Func_55fac0(n, 2, &inv, gCamera.m_vecFrustumWorldNormals);
+        TransformVectors(n, 2, &inv, gCamera.m_vecFrustumWorldNormals);
     } else {
         CSimpleTransform t = {0.0f, 0.0f, 0.0f, 0.0f};
         t.Func_560130(&m_placement);
@@ -1260,7 +1260,7 @@ void RegisterCorona_730ca0(uintptr_t id, CVehicle* entity, unsigned char r, unsi
                            char checkObstacles, char unk, float angle, char longDistance, float nearClip,
                            char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay);                     // 0x730ca0
 void Func_74e200(intptr_t id, unsigned char r, unsigned char g, unsigned char b, unsigned char a, float ax, float ay, float az, float bx, float by, float bz); // 0x74e200
-bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b);                             // 0x722bc0
+bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b);                             // 0x722bc0
 // 0xbfcdbc: gCamera.m_cameraMatrix.right (AEAudioGameState.h declares the CMatrix)
 // the camera's and the entity's positions, inlined in the original at every use
 static __forceinline CVector* CamPos_545() { return gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos(); }
@@ -1375,7 +1375,7 @@ void CEntity::PreRender() {
             b = VecAdd_545(d, *EntPos_545(this));
             if (((CPhysical*)this)->m_vecMoveSpeed.Magnitude2D() > 0.03f) {
                 float level;
-                if (!GetWaterLevelNoWaves_722bc0(EntPos_545(this)->x, EntPos_545(this)->y, EntPos_545(this)->z, &level, 0, 0) ||
+                if (!GetWaterLevelNoWaves(EntPos_545(this)->x, EntPos_545(this)->y, EntPos_545(this)->z, &level, 0, 0) ||
                     level < EntPos_545(this)->z)
                     Func_74e200((intptr_t)this, 0xff, 0xa0, 100, 0xff, a.x, a.y, a.z, b.x, b.y, b.z);
             }
@@ -1383,7 +1383,7 @@ void CEntity::PreRender() {
             d1 = VecSub_545(*CamPos_545(), *EntPos_545(this));
             if (d1.Magnitude() < 50.0f) {
                 p1 = *EntPos_545(this);
-                short in = (short)gCurColours_c0f6a0.field_48_32;
+                short in = (short)gCurColours.field_48_32;
                 StoreShadowToBeRendered(1, gShadowTextures[1], &p1, 0.4f, 0.0f, 0.0f, -0.4f, in, (unsigned char)in,
                                         (unsigned char)in, (unsigned char)in, 20.0f, 0, 1.0f, 0, 0);
             }

@@ -214,7 +214,7 @@ CVehicle* CSetPiece::TryToGenerateCopCar(float x1, float y1, float x2, float y2)
     return veh;
 }
 
-CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
+CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 CVector* FindPlayerSpeed(int player);                  // 0x560d60
 void Func_41cf20_41b(CVehicle* veh, bool b);               // 0x41cf20
 float FindGroundZFor2DCoord(float x, float y);         // 0x5829f0
@@ -271,9 +271,9 @@ static double Towards_49f(short px, short py) {
     float x = px * 0.25;
     float y = py * 0.25;
     CVector c, c2;
-    double dy = FindPlayerCoors_560ce0(&c, -1)->y - y;
+    double dy = FindPlayerCoors(&c, -1)->y - y;
     double sy = FindPlayerSpeed(-1)->y * dy;
-    double dx = FindPlayerCoors_560ce0(&c2, -1)->x - x;
+    double dx = FindPlayerCoors(&c2, -1)->x - x;
     return FindPlayerSpeed(-1)->x * dx + sy;
 }
 
@@ -284,7 +284,7 @@ void CSetPiece::Update() {
     if (m_nLastGenerationTime && gTimeMs <= (unsigned)m_nLastGenerationTime + 40000)
         return;
     CVector pos;
-    FindPlayerCoors_560ce0(&pos, -1);
+    FindPlayerCoors(&pos, -1);
     if ((float)(m_minX * 0.25) > pos.x)
         return;
     if ((float)(m_maxX * 0.25) < pos.x)
@@ -857,8 +857,8 @@ template ObjectPool<CStuntJump>* ObjectPool<CStuntJump>::ScalarDeleting(char fla
 
 extern char g_b120c0;                                                                                               // 0xb120c0
 extern float gTimeScale;                                                                                            // 0xc0fd58
-unsigned Func_41cbe0();                                                                                             // 0x41cbe0
-void IncrementStat_572cd0(unsigned short stat, float v);                                                                   // 0x572cd0
+unsigned GetTimeElapsedInMilliseconds();                                                                                             // 0x41cbe0
+void IncrementStat(unsigned short stat, float v);                                                                   // 0x572cd0
 void SetHelpMessage(const char* text, char quick, bool permanent, bool addToBrief);                                 // 0x594cb0
 void Func_6ccd40(char* text, int time, unsigned short style);                                                       // 0x6ccd40
 void Func_6cc080(const char* text, int time, unsigned short style, int n1, int n2, int n3, int n4, int n5, int n6); // 0x6cc080
@@ -878,7 +878,7 @@ void Func_4a2820() {
             if (!g_b120c0 || info.m_nPlayerState || !(ped->m_nPedFlags & 0x100) || !veh)
                 return;
             CVehicle* v = veh;
-            if (v->Func_70b040() == 4 || veh->m_driver != ped || v->Func_70b040() == 5 || v->Func_70b040() == 3 ||
+            if (v->GetVehicleAppearance() == 4 || veh->m_driver != ped || v->GetVehicleAppearance() == 5 || v->GetVehicleAppearance() == 3 ||
                 (char)veh->m_numCollidedEntities)
                 return;
             float speed = ((CPhysical*)veh)->m_vecMoveSpeed.Magnitude() * 50.0;
@@ -896,7 +896,7 @@ void Func_4a2820() {
                     gStuntJumpHitReward = 0;
                     if (!j->found) {
                         j->found = 1;
-                        IncrementStat_572cd0(0x90, 1.0f);
+                        IncrementStat(0x90, 1.0f);
                     }
                     gTimeScale = 0.3f;
                     CVector zero;
@@ -933,7 +933,7 @@ void Func_4a2820() {
                 } else
                     before = gStuntJumpTimer;
             }
-            gStuntJumpTimer = before + Func_41cbe0();
+            gStuntJumpTimer = before + GetTimeElapsedInMilliseconds();
             if (gStuntJumpTimer > 1000 && before <= 1000 && FindPlayerVehicle(-1, false)) {
                 CPed* p = FindPlayerVehicle(-1, false)->PickRandomPassenger();
                 if (p)
@@ -942,15 +942,15 @@ void Func_4a2820() {
             return;
         }
         case 2: {
-            gStuntJumpTimer += Func_41cbe0();
+            gStuntJumpTimer += GetTimeElapsedInMilliseconds();
             if (gStuntJumpTimer < 300)
                 return;
             gTimeScale = 1.0f;
-            gCamera.Func_518230();
+            gCamera.RestoreWithJumpCut();
             if (gStuntJumpHitReward && !gActiveStuntJump->done) {
                 gActiveStuntJump->done = 1;
                 gNumStuntJumpsCompleted++;
-                IncrementStat_572cd0(0x91, 1.0f);
+                IncrementStat(0x91, 1.0f);
                 int reward = gNumStuntJumpsCompleted == gUSJCount ? 10000 : gActiveStuntJump->reward;
                 info.m_nMoney += reward;
                 AudioEngine.ReportFrontendAudioEvent(0x2b, 0.0f, 1.0f);
@@ -1116,13 +1116,13 @@ void RenderBreakableGlass_543(RwObject* atomic) {
 }
 
 // 0x4a3680
-float Func_4a3680() { return gCurColours_c0f6a0.m_fSpriteSize / 10.0; }
+float Func_4a3680() { return gCurColours.m_fSpriteSize / 10.0; }
 
 // 0x4a36a0
-float Func_4a36a0() { return gCurColours_c0f6a0.m_fSpriteBrightness / 10.0; }
+float Func_4a36a0() { return gCurColours.m_fSpriteBrightness / 10.0; }
 
 // 0x4a36c0
-float Func_4a36c0() { return gCurColours_c0f6a0.m_fLightsOnGroundBrightness / 10.0; }
+float Func_4a36c0() { return gCurColours.m_fLightsOnGroundBrightness / 10.0; }
 
 bool IsPlayerInSpecialArea();     // 0x4449a0
 
@@ -1211,7 +1211,7 @@ char Func_4a3860() {
 // whether the vehicle's link at +0x3a6 has flag 4 and the one at +0x3a4 hasn't (not vehicle kinds 3/5)
 // 0x4a38e0
 char Func_4a38e0(CVehicle* v) {
-    if (v->Func_70b040() == 3 || v->Func_70b040() == 5)
+    if (v->GetVehicleAppearance() == 3 || v->GetVehicleAppearance() == 5)
         return false;
     unsigned short a = v->m_autoPilot.m_nNextPathNodeInfo;
     if (a == 0xffff || !gPaths.m_pPathNodes[a >> 10])
@@ -1255,7 +1255,7 @@ static inline int StopAtLink_4a3(CVehicle* v, unsigned short addr, CAutoPilotNod
 // (behavioural: the original repeats the block three times; vehicle kinds 3/5 never stop)
 // 0x4a3b60
 char Func_4a3b60(CVehicle* v, char force) {
-    if (v->Func_70b040() == 3 || v->Func_70b040() == 5)
+    if (v->GetVehicleAppearance() == 3 || v->GetVehicleAppearance() == 5)
         return false;
     int r = StopAtLink_4a3(v, v->m_autoPilot.m_nCurrentPathNodeInfo, &v->m_autoPilot.m_currentAddress, &v->m_autoPilot.field_25, 12.0f, force, false);
     if (!r)
@@ -1354,9 +1354,9 @@ void DisplayActualLight(CPlaceable* e) {
         unsigned c = fx->u.light.r > 200 ? (fx->u.light.g > 100 ? 1 : 2) : 0;
         if ((0.0f < fx->pos.y) == facing || c != state)
             continue;
-        float k = (float)(gCurColours_c0f6a0.m_fSpriteBrightness / 10.0) * 0.7f;
+        float k = (float)(gCurColours.m_fSpriteBrightness / 10.0) * 0.7f;
         RegisterCorona((uintptr_t)e + i, 0, (unsigned char)(int)(gLightR_91526c[c] * k), (unsigned char)(int)(gLightG_915270[c] * k),
-                       (unsigned char)(int)(gLightB_b12598[c] * k), 0xff, &lp, (float)((float)(gCurColours_c0f6a0.m_fSpriteSize / 10.0) * 1.75), 50.0f, 0, 0,
+                       (unsigned char)(int)(gLightB_b12598[c] * k), 0xff, &lp, (float)((float)(gCurColours.m_fSpriteSize / 10.0) * 1.75), 50.0f, 0, 0,
                        1, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 0);
         CVector zero;
         zero.x = zero.y = zero.z = 0.0f;
@@ -1380,7 +1380,7 @@ void DisplayActualLight(CPlaceable* e) {
                          (0.0015686275f * g), (0.0015686275f * b), 1, 1, 0);
             }
             if (g_d0cffc > 0.05f) {
-                float k = (float)(gCurColours_c0f6a0.m_fLightsOnGroundBrightness / 10.0);
+                float k = (float)(gCurColours.m_fLightsOnGroundBrightness / 10.0);
                 StoreStaticShadow((uintptr_t)e, 2, gShadowTextures[5], &sum, 8.0f, 0.0f, 0.0f, -8.0f, 0x80,
                                   (unsigned char)(int)(gLightR_91526c[state] * g_d0cffc * k * 0.125),
                                   (unsigned char)(int)(gLightG_915270[state] * g_d0cffc * k * 0.125),

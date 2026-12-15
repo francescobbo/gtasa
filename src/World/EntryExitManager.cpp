@@ -128,7 +128,7 @@ extern char gCheatActive[0x5c];                                                 
 
 // Unit 0x443e60-0x44a000 (split from unit_44ac20.cpp; start: low objmap boundary, behaviour agrees): game-logic
 // state (0x4441f0) and more.
-CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
+CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 extern char gScriptCoopGameGoingOn;                                      // 0x9e2306
 extern int gNumAfterDeathStartPoints;                                       // 0x9e230c
 
@@ -213,7 +213,7 @@ void StartDefensiveGangWar();                                                   
 bool CreateDefendingGroup(int unused);                                                            // 0x448290 (the callers push an argument it never reads)
 void StrengthenPlayerInfluenceInZone(int a);                                                      // 0x448e50
 void DecrementStat(unsigned short stat, float v);                                                            // 0x570810
-unsigned Func_41cbe0();                                                                           // 0x41cbe0 the frame time in ms
+unsigned GetTimeElapsedInMilliseconds();                                                                           // 0x41cbe0 the frame time in ms
 void ChangeBlipDisplay(int handle, unsigned char display);                                        // 0x5a0f00
 void Func_5a5520(int blip);                                                                       // 0x5a5520
 void StreamGangs(CVector*);                                                                       // 0x40b630
@@ -255,9 +255,9 @@ void Func_407d60();                                                            /
 void Func_54c670(int);                                                         // 0x54c670
 void Func_56be00(CVector* pos, float heading, int unused);                     // 0x56be00 (every caller pushes a third int)
 void StreamingEnableTimer();                                                   // 0x57a920
-void IncrementStat_572cd0(unsigned short stat, float v);                       // 0x572cd0
+void IncrementStat(unsigned short stat, float v);                       // 0x572cd0
 void SetTimeOfDay(unsigned char hours, unsigned char minutes, char dayOfWeek); // 0x53b260
-// GetWeaponInfo_7771e0 (0x7771e0) is declared in Weapon.h                                        // 0x7771e0
+// GetWeaponInfo (0x7771e0) is declared in Weapon.h                                        // 0x7771e0
 void __stdcall Func_573df0();                                                                           // 0x573df0 (never reads ecx: a plain stdcall)
 void DeleteRwObjectsNotInArea(int);                                                                     // 0x409870
 void Func_44d000();                                                                                     // 0x44d000
@@ -325,7 +325,7 @@ void Func_4609b0();                                              // 0x4609b0
 void Func_464c20();                                              // 0x464c20 (loads replay.rep)
 void FinishReplayPlayback();                                              // 0x463900 finish playback
 void InitReplay();                                              // 0x462c70
-CVector* FindPlayerCoors_560ce0(CVector* out, int player);       // 0x560ce0
+CVector* FindPlayerCoors(CVector* out, int player);       // 0x560ce0
 extern char gReplayBufferState[8];                               // 0x9f7540: 1 full, 2 current
 extern unsigned char gPlayerIndex;                               // 0xc100bc
 void ClearReplayRecordedFlags();                                              // 0x4619f0 (below)
@@ -1149,7 +1149,7 @@ void CWeapon::Func_443dc0(CWeapon* p0) {
 CWeapon::~CWeapon() {} // also the element dtor of the stored weapons (gSavedWeapons, GangWars.cpp)
 
 // 0x443e00
-void CWeapon::Func_443e00(char a0) { field_14b = a0; }
+void CWeapon::Func_443e00(char a0) { m_bFirstPersonWeaponModeSelected = a0; }
 
 // 0x443e10
 int CPackedFieldView::Func_443e10(int a0) { return field_0[a0]; }

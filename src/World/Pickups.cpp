@@ -105,7 +105,7 @@ extern int ms_PickUpsCollected[20];             // 0x9f0040
 // model's +0x24, else 0
 // 0x458ec0
 int CPickups::ModelForWeapon(int type) {
-    return GetWeaponInfo_7771e0(type, 1)->model;
+    return GetWeaponInfo(type, 1)->model;
 }
 
 // 0x458ee0
@@ -140,7 +140,7 @@ bool CPickups::IsPickUpPickedUp(int v) {
 extern char gCutsceneRunning;                           // 0xbd6f3d
 bool Func_469de0();                             // 0x469de0
 char Func_54d7c0();                             // 0x54d7c0
-bool Func_54d720();                             // 0x54d720
+bool GermanGame();                             // 0x54d720
 char Func_76dd30(int a);                        // 0x76dd30
 unsigned short gDefaultAmmo_914878[48] = {0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 8, 8, 8, 8, 4, 4, 30, 10, 10, 15, 10, 10, 60, 60, 80, 80, 60, 20, 10, 4, 3, 100, 500, 5, 1, 500, 500, 36, 0, 0, 1}; // 0x914878
 // (not for type 1) a weapon pickup of slot 3, 4 or 5 gives the ped its weapon with the stored ammo (or,
@@ -149,7 +149,7 @@ unsigned short gDefaultAmmo_914878[48] = {0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
 void CPickup::ExtractAmmoFromPickup(CEntity* ped) {
     CEntity* o = (CEntity*)m_pObject;
     int w = CPickups::WeaponForModel(o->m_modelIndex);
-    int slot = GetWeaponInfo_7771e0(w, 1)->slot;
+    int slot = GetWeaponInfo(w, 1)->slot;
     if (m_nPickupType == 1 || (slot != 3 && slot != 4 && slot != 5))
         return;
     if (m_nAmmo)
@@ -186,7 +186,7 @@ bool CPickup::PickUpShouldBeInvisible() {
         return true;
     if (m_nPickupType == 0x15 && FindPlayerPed(1))
         return true;
-    if (m_nModelIndex == gModel_93fe7c && Func_54d720()) {
+    if (m_nModelIndex == gModel_93fe7c && GermanGame()) {
         const CVector& p = GetPosn();
         float dx = p.x - 1479.0, dy = p.y - -1658.0;
         float d = sqrt(dy * dy + dx * dx);
@@ -523,7 +523,7 @@ void CPickup::GiveUsAPickUpObject(CObject** obj_, int slot) {
     if (gCutsceneState == 2)
         return;
     if (gModelInfos[(unsigned short)m_nModelIndex]->GetModelType() == 4)
-        GetWeaponInfo_7771e0(((CWeaponModelInfo*)gModelInfos[(unsigned short)m_nModelIndex])->m_weaponInfo, 1); // the weapon type is the model's +0x24
+        GetWeaponInfo(((CWeaponModelInfo*)gModelInfos[(unsigned short)m_nModelIndex])->m_weaponInfo, 1); // the weapon type is the model's +0x24
     CEntity* o;
     if (slot >= 0) {
         MakeSureSlotInObjectPoolIsEmpty(slot);
@@ -709,7 +709,7 @@ float g2PlayerStartHeading; // 0x9e2300 name: Android CGameLogic::f2PlayerStartH
 char Func_594c10();                                                                                         // 0x594c10
 int Func_458cd0(int slot);                                                                                  // 0x458cd0
 char Func_54d7c0();                                                                                         // 0x54d7c0
-CVector* FindPlayerCoors_560ce0(CVector* out, int player);                                                  // 0x560ce0
+CVector* FindPlayerCoors(CVector* out, int player);                                                  // 0x560ce0
 static inline CVector* PosOf_45b(CPlayerPed* e) {
     CEntity* p = (CEntity*)e;
     return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
@@ -744,7 +744,7 @@ bool CPickup::Update(CPlayerPed* ped, CVehicle* vehicle, int player) {
         p.y = m_vecPos.y * 0.125f;
         p.z = m_vecPos.z * 0.125f;
         CVector t;
-        CVector* pc = FindPlayerCoors_560ce0(&t, -1);
+        CVector* pc = FindPlayerCoors(&t, -1);
         float dx = pc->x - p.x, dy = pc->y - p.y, dz = pc->z - p.z;
         float d = sqrt(dz * dz + dx * dx + dy * dy);
         if (10.0f < d)
@@ -764,10 +764,10 @@ bool CPickup::Update(CPlayerPed* ped, CVehicle* vehicle, int player) {
             return collected;
         float fx = m_vecPos.x * 0.125f, fy = m_vecPos.y * 0.125f;
         CVector t;
-        double ddy = FindPlayerCoors_560ce0(&t, -1)->y - fy;
-        double sy = (FindPlayerCoors_560ce0(&t, -1)->y - fy) * ddy;
-        double ddx = FindPlayerCoors_560ce0(&t, -1)->x - fx;
-        float d = (float)((FindPlayerCoors_560ce0(&t, -1)->x - fx) * ddx + sy);
+        double ddy = FindPlayerCoors(&t, -1)->y - fy;
+        double sy = (FindPlayerCoors(&t, -1)->y - fy) * ddy;
+        double ddx = FindPlayerCoors(&t, -1)->x - fx;
+        float d = (float)((FindPlayerCoors(&t, -1)->x - fx) * ddx + sy);
         if (!(d > 100.0)) {
             if (m_nPickupType != 1)
                 return collected;
@@ -915,7 +915,7 @@ bool CPickup::Update(CPlayerPed* ped, CVehicle* vehicle, int player) {
                 goto done;
             }
             if (wt) {
-                int slot = GetWeaponInfo_7771e0(wt, 1)->slot;
+                int slot = GetWeaponInfo(wt, 1)->slot;
                 CWeapon* w = &pedp->m_weapons[slot]; // the ped's weapon in that slot: type +0, ammo +0xc
                 if (w->type != wt) {
                     if (gStreamingInfo[((CEntity*)m_pObject)->m_modelIndex].loadState != 1)
@@ -1092,7 +1092,7 @@ bool CPickup::Update(CPlayerPed* ped, CVehicle* vehicle, int player) {
                     Remove();
                     SetHelpMessage(0, 1, 0, 0);
                     CVector t;
-                    g2PlayerStartLocation = *FindPlayerCoors_560ce0(&t, -1);
+                    g2PlayerStartLocation = *FindPlayerCoors(&t, -1);
                     g2PlayerStartHeading = ((CPlaceable*)FindPlayerPed(-1))->GetHeading();
                     break;
                 }
@@ -1752,7 +1752,7 @@ void ModifyStringLabelForControlSetting(char* param_1) {
 
 // 0x45ba10
 void CPickups::GenerateNewOne_WeaponType(CVector pos, int weaponType, unsigned char pickupType, int ammo, bool isEmpty, const char* message) {
-    CWeaponInfo* info = GetWeaponInfo_7771e0(weaponType, 1);
+    CWeaponInfo* info = GetWeaponInfo(weaponType, 1);
     GenerateNewOne(pos, info->model, pickupType, ammo, 0, isEmpty, message);
 }
 
@@ -1920,7 +1920,7 @@ void Func_45e6d0(int param_1) {
 // ---- Drafted unstarted functions (22) ----
 
 
-void IncrementStat_572cd0(unsigned short stat, float amount);                                                                                                                                                                                                        // 0x572cd0
+void IncrementStat(unsigned short stat, float amount);                                                                                                                                                                                                        // 0x572cd0
 float Func_56f540(unsigned short stat);                                                                                                                                                                                                                      // 0x56f540
 void ShowGarageMessage_44aa80(const char* key, short num1, unsigned short time, short num2);                                                                                                                                                                                                // 0x44aa80
 bool StoreStaticShadow(uintptr_t id, unsigned char type, void* tex, CVector* pos, float x1, float y1, float x2, float y2, short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist, float scale, float drawDist, char temporary, float upDist); // 0x74b1d0 (RealTimeShadow.cpp)
@@ -1966,7 +1966,7 @@ void CPickups::DoMoneyEffects(CEntity* entity) {
 // 0x4596d0
 void CPickups::PickedUpOyster() {
     AudioEngine.ReportFrontendAudioEvent(0xd, 0.0f, 1.0f);
-    IncrementStat_572cd0(0xf3, 1.0f);
+    IncrementStat(0xf3, 1.0f);
     gPlayerInfos[0].m_nMoney += 100;
     double cur = Func_56f540(0xf3);
     if (cur == (double)Func_56f540(0xf4)) {
@@ -1981,9 +1981,9 @@ void CPickups::PickedUpOyster() {
 // 0x4597a0
 void CPickups::PickedUpHorseShoe() {
     AudioEngine.ReportFrontendAudioEvent(0xd, 0.0f, 1.0f);
-    IncrementStat_572cd0(0xf1, 1.0f);
+    IncrementStat(0xf1, 1.0f);
     float ratio = 1000.0 / Func_56f540(0xf2);
-    IncrementStat_572cd0(0xe9, ratio);
+    IncrementStat(0xe9, ratio);
     gPlayerInfos[0].m_nMoney += 100;
     double cur = Func_56f540(0xf1);
     float tot2 = Func_56f540(0xf2);
@@ -2008,7 +2008,7 @@ void CPickups::RemovePickupObjects() {
 
 // 0x4598e0
 char CPickups::PlayerCanPickUpThisWeaponTypeAtThisMoment(int wt) {
-    CWeaponInfo* wi = GetWeaponInfo_7771e0(wt, 1);
+    CWeaponInfo* wi = GetWeaponInfo(wt, 1);
     unsigned char flags = (unsigned char)(wi->flags >> 1);
     if ((flags & 1) == 0) {
         CPlayerPed* ped = FindPlayerPed(-1);
@@ -2021,7 +2021,7 @@ char CPickups::PlayerCanPickUpThisWeaponTypeAtThisMoment(int wt) {
 // 0x4599e0
 bool CPickups::TryToMerge_WeaponType(float x, float y, float z, int weaponType, char pickupType, int ammo, int unk) {
     (void)unk;
-    int model = GetWeaponInfo_7771e0(weaponType, 1)->model;
+    int model = GetWeaponInfo(weaponType, 1)->model;
     for (int i = 0; i < 364; i++) {
         CPickup* p = &gPickups[i];
         if (p->m_nPickupType == (unsigned char)pickupType && (unsigned short)p->m_nModelIndex == model) {
@@ -2170,7 +2170,7 @@ char CPickups::GivePlayerGoodiesWithPickUpMI(short model, int player) {
         else
             lvl = ((CPed*)FindPlayerPed(-1))->GetWantedLevel() - 1;
         ((CPed*)FindPlayerPed(0))->SetWantedLevel(lvl);
-        IncrementStat_572cd0(0xb6, 1.0f);
+        IncrementStat(0xb6, 1.0f);
         AudioEngine.ReportFrontendAudioEvent(0xb, 0.0f, 1.0f);
         return 1;
     }
@@ -2229,7 +2229,7 @@ void CPickups::PictureTaken() {
         p->Remove();
         gPlayerInfos[0].m_nMoney += 100;
         AudioEngine.ReportFrontendAudioEvent(0xd, 0.0f, 1.0f);
-        IncrementStat_572cd0(0xe7, 1.0f);
+        IncrementStat(0xe7, 1.0f);
         float cur = Func_56f540(0xe7);
         float total = Func_56f540(0xe8);
         if ((double)cur == (double)total) {
@@ -2297,7 +2297,7 @@ void CPickups::CreatePickupCoorsCloseToCoors(float x, float y, float z, float* o
             end.y = start.y + diff.y * scale;
             end.z = start.z + diff.z * scale;
             CVector pPos;
-            FindPlayerCoors_560ce0(&pPos, -1);
+            FindPlayerCoors(&pPos, -1);
             float dx = px - pPos.x;
             float dy = py - pPos.y;
             float pDist = sqrtf(dx * dx + dy * dy);
@@ -2335,7 +2335,7 @@ void CPed::DropWeapons_45d9e0() {
     CWeapon* slot = m_weapons;
     for (int i = 0; i < 13; i++, slot++) {
         int wt = slot->type;
-        if (wt != 0 && wt != 0x28 && (slot->total != 0 || slot->Func_76dcb0() != 0)) {
+        if (wt != 0 && wt != 0x28 && (slot->total != 0 || slot->IsTypeMelee() != 0)) {
             float x, y, z;
             CreateDeadPedPickupCoors(&x, &y, &z);
             z += 0.5;
@@ -2539,7 +2539,7 @@ void Func_45f0a0(float x, float y, float z, float angle, short model) {
     gPlayerInfos[pIdx].m_pRemoteVehicle = veh;
     veh->RegisterReference(&gPlayerInfos[pIdx].m_pRemoteVehicle);
     gCamera.TakeControl(veh, 0x12, 1, 1);
-    gCamera.Func_518960(1);
+    gCamera.SetZoomValueCamStringScript(1);
 }
 
 // 0x45f2b0
@@ -2576,5 +2576,5 @@ void Func_45f2b0(CVehiclePoolSlot* vehicle) {
     gPlayerInfos[gPlayerIndex].m_pRemoteVehicle = (CVehicle*)vehicle;
     ((CVehicle*)vehicle)->RegisterReference(&gPlayerInfos[gPlayerIndex].m_pRemoteVehicle);
     gCamera.TakeControl((CPhysical*)vehicle, 0x12, hadOther ? 2 : 1, 1);
-    gCamera.Func_518960(1);
+    gCamera.SetZoomValueCamStringScript(1);
 }

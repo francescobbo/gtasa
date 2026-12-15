@@ -43,7 +43,7 @@
 #include "World.h"
 #include <new> // the CLinkList Init / Shutdown here call operator new[] / delete[] (??_U 0x852ef2, ??_V 0x8533b5)
 // Ownership inferred from monotone .bss order between surrounding globals.
-unsigned char g_9dd15d_532; // 0x9dd15d
+unsigned char gTopSphereCastTest; // 0x9dd15d
 CLinkList<CColData*> gColDataPlanesList; // 0x9dd494
 bool TestLineBox(const float*, const float*); // 0x411720
 void ColDataFreePlanes(CColData*);               // 0x414ab0
@@ -872,13 +872,13 @@ int g_9dd110; // 0x9dd110
 int g_9dd114; // 0x9dd114
 extern unsigned short gScanCode;           // 0xc100c0
 extern CEntity* gIgnoredEntity;                   // 0xc100b0
-double Draft_519e30(CEntity* param_1); // 0x519e30
+double GetNearestDistanceOfPedSphereToCameraNearClip(CEntity* param_1); // 0x519e30
 // peds (flag 0x80 of +0x1c) in the sectors of the last sweep (0x419630) within 0x93f208 (2D) of pos are
 // taken off the collision (flag cleared, kept in the temp list 0x9dd118 for 0x413b90), with an entity of
 // their intelligence (0x61d390 +8)
 // 0x413980
 bool RemovePedsFromSweep(const CVector* pos, const CVector* dir) {
-    if (!g_91411e)
+    if (!gCamCollideWithPeds)
         return false;
     bool any = false;
     for (int y = g_9dd110; y <= g_9dd108; y++)
@@ -903,7 +903,7 @@ bool RemovePedsFromSweep(const CVector* pos, const CVector* dir) {
                 float dx = pos->x - bc->x;
                 float dy = pos->y - bc->y;
                 float dd = dx * dx + dy * dy;
-                if (!(r2 > dd) || !(Draft_519e30(e) <= 0.0f))
+                if (!(r2 > dd) || !(GetNearestDistanceOfPedSphereToCameraNearClip(e) <= 0.0f))
                     continue;
                 gTempEntities_9dd118[gNumTempEntities_9dd154] = e;
                 e->RegisterReference(&gTempEntities_9dd118[gNumTempEntities_9dd154]);
@@ -2406,7 +2406,7 @@ bool TestSphereSectorBuildings(int x, int y, void* unused, const float* sphere, 
 int gSkipCount_9e053c; // 0x9e053c
 CEntity* gSkipEntity_9e0540; // 0x9e0540
 int gSkipFrames_914138 = 30; // 0x914138
-extern float g_914120;                                 // 0x914120
+extern float gRelVelCamCollisionVehiclesSqr;                                 // 0x914120
 bool IsObjectIgnored(CEntity* e);                       // 0x57d140
 // the sphere against the vehicles of repeat sector (x, y): the ignored entity's vehicle (one of 4 slots at
 // +0x8e8 of type 0 or +0x7c0 of type 9) is skipped for 0x914138 calls; with pos, vehicles too far are skipped
@@ -2448,7 +2448,7 @@ bool TestSphereSectorVehicles_419350(int x, int y, void* unused, const float* sp
             d.x = pos->x - ((CPhysical*)e)->m_vecMoveSpeed.x;
             d.y = pos->y - ((CPhysical*)e)->m_vecMoveSpeed.y;
             d.z = pos->z - ((CPhysical*)e)->m_vecMoveSpeed.z;
-            if (d.MagnitudeSqr() >= g_914120)
+            if (d.MagnitudeSqr() >= gRelVelCamCollisionVehiclesSqr)
                 continue;
         }
         float r = gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
@@ -2535,11 +2535,11 @@ bool TestSphereSweepWorld_419630(const float* sphere, const float* p) {
         ClearScanCodes();
         gScanCode = 1;
     }
-    char testObjects = g_91411c;
+    char testObjects = gCamCollideWithObjects;
     gSweepListCount = 0;
     bool hit = false;
     char testBuildings = gTestBuildings_91411d;
-    char testVehicles = g_914117;
+    char testVehicles = gCamCollideWithVehicles;
     CEntity* saved = gIgnoredEntity;
     if (!gIgnoredEntity) {
         CPed* ped = (CPed*)FindPlayerPed(0);
@@ -2573,11 +2573,11 @@ bool TestSphereSweepWorld_419630(const float* sphere, const float* p) {
 CSphereSweepCandidate* gColBufA_9dd140; // 0x9dd140
 extern CSphereSweepCandidate* gColBufB_9dd144; // 0x9dd144
 float gSweepEpsilon_914118 = 0.001f; // 0x914118
-extern float g_bfc0a0;             // 0xbfc0a0
+extern float gLastRadiusUsedInCollisionPreventionOfCamera;             // 0xbfc0a0
 // the sphere moving from its centre to p: on a hit, the first fraction (from t0) where it collides is found
 // by bisection over the entities collected by 0x419630 (two 1600-byte buffers on the stack)
 // 0x4199c0
-bool SphereCastVsWorld(const float* sphere, const float* p, float* outT, float t0) {
+bool CameraConeCastVsWorldCollision(const float* sphere, const float* p, float* outT, float t0) {
     CSphereSweepCandidate bufA[100], bufB[100];
     gColBufB_9dd144 = bufB;
     gColBufA_9dd140 = bufA;
@@ -2616,7 +2616,7 @@ bool SphereCastVsWorld(const float* sphere, const float* p, float* outT, float t
             range = hi - lo;
         } while (eps < range);
         *outT = mid;
-        g_bfc0a0 = s.m_radius;
+        gLastRadiusUsedInCollisionPreventionOfCamera = s.m_radius;
     }
     return hit;
 }
@@ -2919,7 +2919,7 @@ bool RemovePedsFromSweepSector_4137f0(int x, int y, const CVector* pos, const CV
         CVector* bc = ((CPed*)e)->GetBoundCentre(&c);
         float dx = pos->x - bc->x;
         float dy = pos->y - bc->y;
-        if (!(dx * dx + dy * dy < r2) || !(Draft_519e30(e) <= 0.0f))
+        if (!(dx * dx + dy * dy < r2) || !(GetNearestDistanceOfPedSphereToCameraNearClip(e) <= 0.0f))
             continue;
         gTempEntities_9dd118[gNumTempEntities_9dd154] = e;
         e->RegisterReference(&gTempEntities_9dd118[gNumTempEntities_9dd154]);

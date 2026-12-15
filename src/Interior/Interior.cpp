@@ -102,7 +102,7 @@ static inline void DestroyMatrix_5a74b0(void* m) { ((CMatrix*)m)->~CMatrix(); }
 class CBuilding;
 void WorldRemove(void* ent);                                                                                                                                                         // 0x57c480
 void RequestModel_408b00(int id, int flags);                                                                                                                                         // 0x408b00
-void FindObjectsInRange_57dc80(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out, bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x57dc80
+void FindObjectsByPositionInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out, bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x57dc80
 static float* Draft_PedBoxPos_5ae680(CPlaceable* ped) {
     return ped->m_matrix ? &ped->m_matrix->pos.x : &ped->m_placement.x;
 }
@@ -965,7 +965,7 @@ CObject* Interior_c::PlaceObject(char param_2, Furniture_c* param_3, float param
         if (iVar5b != 0) {
             CObject* obj = new CObject((unsigned short)param_3->ModelId(), false);
             iVar5b->m_pObject = obj;
-            ((CPlaceable*)(intptr_t)obj)->SetMatrix_560620((CMatrix*)local_bc);
+            ((CPlaceable*)(intptr_t)obj)->SetMatrix((CMatrix*)local_bc);
             iVar5b->m_pObject->m_areaCode = param_1->m_areaCode;
             unsigned int* puVar1 = &iVar5b->m_pObject->m_flags;
             *puVar1 = *puVar1 | 0x10000;

@@ -625,7 +625,7 @@ CTaskAllocator* Func_617930(CEvent* e, CPedGroup* g, CPed* p) {
     CPed* o = (CPed*)src;
     if (!g->field_2d0 && o->IsPlayer()) {
         CPed* l = g->membership.leader;
-        if (l && !l->m_weapons[l->m_currentWeaponSlot].Func_76dcb0() && !(char)l->GetIntelligence()->IsFriendlyWith(o))
+        if (l && !l->m_weapons[l->m_currentWeaponSlot].IsTypeMelee() && !(char)l->GetIntelligence()->IsFriendlyWith(o))
             ((CEventEditableResponse*)e)->field_e = 0x5de;
     }
     switch (((CEventEditableResponse*)e)->field_e) {
@@ -680,7 +680,7 @@ CTaskAllocator* Func_617ba0(CEvent* e, CPedGroup* g, CPed* p) {
         return r;
     if (!g->field_2d0 && src->IsPlayer()) {
         CPed* l = g->membership.leader;
-        if (l && !l->m_weapons[l->m_currentWeaponSlot].Func_76dcb0() && !(char)l->GetIntelligence()->IsFriendlyWith(src))
+        if (l && !l->m_weapons[l->m_currentWeaponSlot].IsTypeMelee() && !(char)l->GetIntelligence()->IsFriendlyWith(src))
             ((CEventEditableResponse*)e)->field_e = 0x5de;
     }
     switch (resp) {
@@ -1184,7 +1184,7 @@ float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2)
 // 0x619de0
 void CPedIK::Func_619de0(CVector* target, float s) {
     CPed* p = m_ped;
-    CWeaponInfo* wi = GetWeaponInfo_7771e0(p->m_weapons[p->m_currentWeaponSlot].type, p->GetCurrentWeaponSkill());
+    CWeaponInfo* wi = GetWeaponInfo(p->m_weapons[p->m_currentWeaponSlot].type, p->GetCurrentWeaponSkill());
     CVector* pos = p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
     CVector o = *pos;
     CMatrix* m = p->m_matrix; // sic: used even when there is none
@@ -1287,8 +1287,8 @@ void CPedIK::PitchForSlope() {
     } else {
         if (m_fSlopePitch > 0.01f || m_fSlopePitch < -0.01f) {
             RtQuat* frame = BONE_FRAME_61A(data, hier, 2);
-            CTask* task = m_ped->m_intelligence->m_TaskMgr.Func_6ad8d0();
-            if (task && m_ped->m_intelligence->m_TaskMgr.Func_6ad8d0()->GetTaskType() == 0x403) {
+            CTask* task = m_ped->m_intelligence->m_TaskMgr.GetActiveTask();
+            if (task && m_ped->m_intelligence->m_TaskMgr.GetActiveTask()->GetTaskType() == 0x403) {
                 RtQuatRotate(frame, &g_9456f4, (float)(m_fSlopePitch * 180.0 / (double)PI), rwCOMBINEPRECONCAT);
                 m_ped->m_nSecondPedFlags |= 0x4000;
             } else {

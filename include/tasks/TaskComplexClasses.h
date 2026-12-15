@@ -616,7 +616,7 @@ public:
     void PrepareVehicleForPedEnter(CPed* ped);                                                                 // 0x65e4a0 keeps / clears the vehicle's +0x3d0 (gta-reversed, by behaviour)
     void PreparePedForVehicleEnter(CPed* ped);                                                                 // 0x65e510 ped flag +0x1c bit 0 off, aborts the 0x61d440(1) task (gta-reversed, by behaviour)
     void CreateTaskUtilityLineUpPedWithCar(CPed* ped);                                                                 // 0x65e550 +0x38: a new drive target to the door
-    void Func_65dbc0(CPed* ped, float dist, float* pitch, float* heading, float* ud, float* lr); // 0x65dbc0 camera steering while entering
+    void GetCameraStickModifier(CPed* ped, float dist, float* pitch, float* heading, float* ud, float* lr); // 0x65dbc0 camera steering while entering
     CVehicle* GetCameraAvoidVehicle();                                                                 // 0x65df20 the vehicle while the subtask is one of the getting-in ones, else 0 (gta-reversed, by behaviour)
     CVector GetTargetPos();                                                                       // 0x65db50 door position: +0x2c once a door is chosen, else a 0x320 subtask's +0x38, else 0 (gta-reversed, by behaviour)
     CVehicle* m_Car;                                                                           // +0xc the vehicle (gta-reversed, by use)
@@ -625,7 +625,7 @@ public:
     int m_TargetDoor, field_18, field_1c, field_20; // +0x14..+0x20
     int m_MoveState;                               // +0x24 6 (gta-reversed, by use)
     char field_28;                              // +0x28 (flag byte: set to 1 by SetVehicleFlags, read as (char) by 0x661d07 and 0x664260)
-    char camera_steer_mode;      // +0x29 camera steering mode (3 beyond a 20 stick, 2 accelerating, 1 otherwise; Func_65dbc0 in TaskComplexEnterCar.cpp)
+    char camera_steer_mode;      // +0x29 camera steering mode (3 beyond a 20 stick, 2 accelerating, 1 otherwise; GetCameraStickModifier in TaskComplexEnterCar.cpp)
     char pad_2a[2];
     CVector m_TargetDoorPos; // +0x2c door position (copied from a 0x320 subtask's +0x38 in ControlSubTask) (gta-reversed, by use)
     class CLineUp* line_up; // +0x38 the line-up helper: a 0x1c CDriveTarget (0x676300; same object as CLineUp, see LineUp.h), deleted by the dtor
@@ -2210,7 +2210,7 @@ public:
     int field_24;            // +0x24 stamp
     unsigned short field_28; // +0x28
     unsigned short field_2a; // +0x2a timer
-    unsigned short field_2c; // +0x2c flags (bit 2 set, 0x400 tested)
+    unsigned short m_solicitFlags; // +0x2c flags (bit 2 set, 0x400 tested, 0x100 is Android IsInSexCamMode)
     char pad_2e;
     char field_2f; // +0x2f
 };

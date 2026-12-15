@@ -156,7 +156,7 @@ void CEntity::Func_41cbb0(char status) { m_typeStatus = status * '\b' | m_typeSt
 
 // the time step in ms
 // 0x41cbe0
-unsigned Func_41cbe0() { return (unsigned)(gTimeStep / 50.0 * 1000.0); }
+unsigned GetTimeElapsedInMilliseconds() { return (unsigned)(gTimeStep / 50.0 * 1000.0); }
 
 // 0x41cc20
 float GetTimeStep_41cc20() { return gTimeStep; }

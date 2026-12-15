@@ -113,7 +113,7 @@ DWORD TimerRead();
 unsigned TimerFreq();
 CVector* FindPlayerSpeed(int player);
 extern float g_93f8ac;
-extern char g_94d1bb;
+extern char gSpeedFXUserFlagCurrentFrame;
 extern char gCutsceneProcessing;
 extern float gRain;
 extern float gCamWaterDepth;
@@ -159,8 +159,8 @@ extern CPermanentShadow gPermShadows_ce5b30[48];
 float Func_5b5f80(unsigned char packed, float scale);
 extern CPolyBunch* gShadowPolyFree;
 extern short gShadowIndices_cdb2b8[24];
-CVector* FindPlayerCoors_560ce0(CVector* out, int player);
-bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b);
+CVector* FindPlayerCoors(CVector* out, int player);
+bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b);
 void Func_722b90(int x, int y, float* z, float a, float b);
 float DistToLine(const CVector* a, const CVector* b, const CVector* p);
 extern float g_94d1e0;
@@ -518,7 +518,7 @@ void StoreShadowToBeRendered(unsigned char type, void* tex, CVector* pos, float 
     d->realTime = realTime;
 }
 
-CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
+CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 // render states (blend modes) for a shadow type: 2 additive, 3 modulating (dest colour), others alpha
 // 0x746a20
 void SetRenderStatesForShadowType_746a20(unsigned char type) {
@@ -700,7 +700,7 @@ void Func_7470c0(unsigned char kind, CVector* pos, float fx, float fy, float sx,
 // 0x747290
 void Func_747290(CEntity* entity, float offsetX, float offsetY, float frontX, float frontY, float sideX, float sideY) {
     CVector pos;
-    ((CPed*)entity)->GetBonePosition_600510(&pos, 0, false);
+    ((CPed*)entity)->GetBonePosition(&pos, 0, false);
     const CVector* camera = (gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());
     const float distanceSquared = (pos.y - camera->y) * (pos.y - camera->y) +
                                   (pos.x - camera->x) * (pos.x - camera->x);
@@ -718,9 +718,9 @@ void Func_747290(CEntity* entity, float offsetX, float offsetY, float frontX, fl
     const double halfRange = gRtShadowFade_94d39c * 0.5;
     short intensity;
     if (distance < halfRange)
-        intensity = (short)gCurColours_c0f6a0.field_48_32;
+        intensity = (short)gCurColours.field_48_32;
     else
-        intensity = (short)(int)((1.0 - (distance - halfRange) / halfRange) * (short)gCurColours_c0f6a0.field_48_32);
+        intensity = (short)(int)((1.0 - (distance - halfRange) / halfRange) * (short)gCurColours.field_48_32);
     const unsigned char color = (unsigned char)intensity;
     pos.x += offsetX;
     pos.y += offsetY;
@@ -738,7 +738,7 @@ void StoreRealTimeShadow_747400(CPhysical* ent, float a2, float a3, float a4, fl
         return;
     CVector pos = e->m_matrix ? e->m_matrix->pos : *e->m_placement.GetPos();
     if (((char)e->m_typeStatus & 7) == 3)
-        e->GetBonePosition_600510(&pos, 0, 0);
+        e->GetBonePosition(&pos, 0, 0);
     CVector* c = (gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());
     float d2 = (pos.x - c->x) * (pos.x - c->x) + (pos.y - c->y) * (pos.y - c->y);
     if (!(gRtShadowRange2 > d2))
@@ -749,9 +749,9 @@ void StoreRealTimeShadow_747400(CPhysical* ent, float a2, float a3, float a4, fl
     float half = (float)(gRtShadowFade_94d39c * 0.5);
     short in;
     if (d < half)
-        in = (short)gCurColours_c0f6a0.field_48_32;
+        in = (short)gCurColours.field_48_32;
     else
-        in = (short)(int)((1.0f - (d - half) / half) * (short)gCurColours_c0f6a0.field_48_32);
+        in = (short)(int)((1.0f - (d - half) / half) * (short)gCurColours.field_48_32);
     unsigned short i2 = (unsigned short)(int)(sh->field_5 / 100.0 * in);
     void* tex = sh->GetTexture();
     unsigned char black[4] = {0, 0, 0, 0xff};
@@ -799,10 +799,10 @@ void UpdateStaticShadows() {
 // bandit, bikes, bmx or type 5 vehicles)
 // 0x747730
 void StoreCarLightShadows() {
-    if (!gCurColours_c0f6a0.m_nLightShadowStrength)
+    if (!gCurColours.m_nLightShadowStrength)
         return;
     CVehicle* v = FindPlayerVehicle(-1, false);
-    if (!v || v->m_modelIndex == 0x1b9 || v->Func_70b040() == 2)
+    if (!v || v->m_modelIndex == 0x1b9 || v->GetVehicleAppearance() == 2)
         return;
     int sub = v->m_nVehicleType;
     if (sub == 9 || sub == 8 || sub == 5)
@@ -812,7 +812,7 @@ void StoreCarLightShadows() {
         if (l.type || !l.generateShadows || (l.r == 0.0f && l.g == 0.0f && l.b == 0.0f))
             continue;
         CVector tmp;
-        CVector* pp = FindPlayerCoors_560ce0(&tmp, -1);
+        CVector* pp = FindPlayerCoors(&tmp, -1);
         CVector d;
         d.x = l.pos.x - pp->x;
         d.y = l.pos.y - pp->y;
@@ -820,7 +820,7 @@ void StoreCarLightShadows() {
         float len = d.Magnitude();
         if (!(len < l.range))
             continue;
-        int full = gCurColours_c0f6a0.m_nLightShadowStrength * 5 / 8;
+        int full = gCurColours.m_nLightShadowStrength * 5 / 8;
         unsigned short a;
         if (!(len < (float)(l.range * 0.5)))
             a = (unsigned short)(int)((1.0f - (len + len - l.range) / l.range) * full);
@@ -857,7 +857,7 @@ void StoreCarLightShadows() {
 void CastShadowOnSectorListBuildings_749de0(CPtrList* list, float minX, float minY, float maxX, float maxY, CVector* pos,
                                             float fx, float fy, float sx, float sy, int intensity, int r, int g, int b,
                                             float zDist, float scale, CPolyBunch** polys, char* flag, int type);
-bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b); // 0x722bc0
+bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b); // 0x722bc0
 void Func_722b90(int x, int y, float* z, float a, float b);                                    // 0x722b90 (level at a grid point)
 // room for nIdx indices and nVerts vertices in the shadow batch (rendering it first when full)
 // 0x747a70
@@ -1244,7 +1244,7 @@ void RenderStoredShadows() {
         }
         // on water
         float level, wa, wb;
-        if (!(s->flags & 1) || !GetWaterLevelNoWaves_722bc0(pos.x, pos.y, pos.z, &level, &wa, &wb) || !(level < s->pos.z))
+        if (!(s->flags & 1) || !GetWaterLevelNoWaves(pos.x, pos.y, pos.z, &level, &wa, &wb) || !(level < s->pos.z))
             continue;
         float ex = fabsf(s->fx) + fabsf(s->sx);
         float ey = fabsf(s->fy) + fabsf(s->sy);
@@ -1423,10 +1423,10 @@ void RenderOneXLUSprite_Rotate_Aspect(float x, float y, float z, float w, float 
                                           unsigned char b, short a, float rhw, float rot, unsigned char a2); // 0x7557e0
 // 0x74b5d0
 void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind) {
-    if (CanUseStencilShadows() || (short)gCurColours_c0f6a0.field_48_32 == 0)
+    if (CanUseStencilShadows() || (short)gCurColours.field_48_32 == 0)
         return;
 
-    short intensity = (short)gCurColours_c0f6a0.field_48_32;
+    short intensity = (short)gCurColours.field_48_32;
     CVector position = *PLACEABLE_POS(vehicle);
     CVector* camPos = PLACEABLE_POS(&gCamera); // operator- and the vector ops are inline in the original
     CVector displacement;
@@ -1515,7 +1515,7 @@ void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind) {
             texture = gShadowTextures[4];
             if (vehicle == FindPlayerVehicle(-1, false))
                 height = 50.0f;
-            intensity = (short)gCurColours_c0f6a0.field_48_32;
+            intensity = (short)gCurColours.field_48_32;
             break;
         case 4:
             length *= 1.5f;
@@ -1602,7 +1602,7 @@ extern float gSunDirs[16][3]; // 0xc0fc58 (time cycle)
 void StoreShadowForPole_74c090(CEntity* e, float x, float y, float z, float height, float width, int id) {
     if (CanUseStencilShadows())
         return;
-    short s = gCurColours_c0f6a0.m_nPoleShadowStrength;
+    short s = gCurColours.m_nPoleShadowStrength;
     if (!s)
         return;
     CMatrixLink* m = e->m_matrix;

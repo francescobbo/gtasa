@@ -61,7 +61,7 @@ extern int gScreenH;              // 0xca3db4
 extern float gTimeStep;                  // 0xc0fd50
 extern char gInvertControls;                    // 0xc007a2
 extern float gAspectRatio;                   // 0xccef30
-void Func_517000(CCamera* cam, float f); // 0x517000
+void CamShakeNoPos(CCamera* cam, float f); // 0x517000
 void RwTextureDestroy(void* tex); // 0x828060
 void RwTextureDestroy(void* t);               // 0x828060
 class CVehicle;
@@ -149,7 +149,7 @@ void CCrosshair::Func_561a10(int player, CPad* pad) {
         y = -0.9f;
     if (!pad->GetCarGunFired())
         return;
-    Func_517000(&gCamera, 0.2f);
+    CamShakeNoPos(&gCamera, 0.2f);
     float t = tanf((float)(gCamera.FindCamFOV() * 0.0174532924f * 0.5));
     float s = t * y / gAspectRatio;
     CVector up = CVector(s * gCamera.m_cameraMatrix.at.x, gCamera.m_cameraMatrix.at.y * s, s * gCamera.m_cameraMatrix.at.z);

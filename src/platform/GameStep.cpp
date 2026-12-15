@@ -397,8 +397,8 @@ void ProcessGameStep() {
         UpdateRainEffects();
         Func_57a530();
         Func_62e5a0();
-        if (g_c97e88.field_12c & 1)
-            g_c97e88.ScanForNearbyEntities();
+        if (gInterestingEvents.m_scanFlags & 1)
+            gInterestingEvents.ScanForNearbyEntities();
         if (Func_460aa0())
             gCamera.Process();
         else

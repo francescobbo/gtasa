@@ -101,7 +101,7 @@ static inline void DestroyMatrix_5a74b0(void* m) { ((CMatrix*)m)->~CMatrix(); }
 class CBuilding;
 void WorldRemove(void* ent);                                                                                                                                                         // 0x57c480
 void RequestModel_408b00(int id, int flags);                                                                                                                                         // 0x408b00
-void FindObjectsInRange_57dc80(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out, bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x57dc80
+void FindObjectsByPositionInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out, bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x57dc80
 static float* Draft_PedBoxPos_5ae680(CPlaceable* ped) {
     return ped->m_matrix ? &ped->m_matrix->pos.x : &ped->m_placement.x;
 }
@@ -253,7 +253,7 @@ bool InteriorManager_c::Update() {
     CPed* ped = (CPed*)FindPlayerPed(-1);
     if ((char)ped->m_areaCode && m_IsActive) {
         CTaskManager* tm = &ped->m_intelligence->m_TaskMgr;
-        if (tm->Func_6ad8d0() && tm->Func_6ad8d0()->GetTaskType() != 0x2c5)
+        if (tm->GetActiveTask() && tm->GetActiveTask()->GetTaskType() != 0x2c5)
             n = GetVisibleEffects(e, 0x20);
     }
     PruneVisibleEffects(e, n, 8, 20.0f);
@@ -608,7 +608,7 @@ int InteriorManager_c::GetVisibleEffects(InteriorEffectInfo_t* e, int param_2) {
     int iVar6 = 0;
     float camRadius = 100.0f; // (extern below)
     float* cam = gCamera.m_matrix ? &gCamera.m_matrix->pos.x : &gCamera.m_placement.GetPos()->x;
-    FindObjectsInRange_57dc80((CVector*)cam, camRadius, 0, &count, 0x800, found, 1, 0, 0, 0, 0);
+    FindObjectsByPositionInRange((CVector*)cam, camRadius, 0, &count, 0x800, found, 1, 0, 0, 0, 0);
     for (int i = 0; i < count; i++) {
         CEntity* ent = found[i];
         CBaseModelInfo* model = gModelInfos[ent->m_modelIndex];

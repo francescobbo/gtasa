@@ -770,8 +770,8 @@ void CAnimBlendClumpData::ForAllFrames(void (*cb)(CAnimBlendFrameData*, void*), 
         cb(&frames[i], data);
 }
 // bone tag of a ped node (1..18), -1 otherwise
-// 0x4dfa10 target: ?PedNodeToBoneTag_4dfa10@@YAHH@Z
-__declspec(noinline) int PedNodeToBoneTag_4dfa10(int node) {
+// 0x4dfa10 target: ?ConvertPedNode2BoneTag@@YAHH@Z
+__declspec(noinline) int ConvertPedNode2BoneTag(int node) {
     int tag = -1;
     switch (node) {
         case 1: tag = 3; break;
@@ -890,7 +890,7 @@ CAnimBlendFrameData* FindFrameFromBoneId(RwObject* clump, int bone) {
     d->ForAllFrames(FindByBoneIdCB_4e04a0, (void*)(intptr_t)bone);
     return gFoundFrame_bd6f50;
 }
-int PedNodeToBoneTag_4dfa10(int node);                   // 0x4dfa10
+int ConvertPedNode2BoneTag(int node);                   // 0x4dfa10
 // ForAllFrames callback: frames[node id of the frame] = f
 // 0x4e04f0
 void StoreFrameByNodeIdCB_4e04f0(CAnimBlendFrameData* f, void* out) {
@@ -902,7 +902,7 @@ static void StoreSkinnedFrames_4e0510(RwObject* clump, CAnimBlendFrameData** out
     CAnimBlendClumpData* d = *RWPLUGINOFFSET(CAnimBlendClumpData*, clump, gPluginAnim);
     void* h = GetAnimHierarchyFromSkinClump(clump);
     for (int i = 1; i < 19; i++)
-        out[i] = &d->frames[RpHAnimIDGetIndex((RpHAnimHierarchy *)h, PedNodeToBoneTag_4dfa10(i))];
+        out[i] = &d->frames[RpHAnimIDGetIndex((RpHAnimHierarchy *)h, ConvertPedNode2BoneTag(i))];
 }
 // 0x4e0570
 RwFrame* CountFramesCB_4e0570(RwFrame* frame, void* count) {
@@ -2926,7 +2926,7 @@ void* RwMemoryMove(void* a0);                   // 0x778760
 void StreamingRemoveModel(int id);                         // 0x408cd0
 void* gAnimCacheStore; // 0xbd6240 name: Android CAnimManager::ms_animCache.m_pStore (gAnimCache 0xbd6210 + 0x30)
 void Func_54c670(int a0);                              // 0x54c670
-CVector* FindPlayerCoors_560ce0(CVector* out, int player);     // 0x560ce0
+CVector* FindPlayerCoors(CVector* out, int player);     // 0x560ce0
 void ClearArea(CVector* centre, float radius, bool a3); // 0x583470 (World.cpp)
 void RemoveUnusedCollision();                                    // 0x41bbb0
 extern char gProcessCutsceneOnly;                                  // 0xc100b5
@@ -3033,7 +3033,7 @@ void Func_4dfc70() {
         return;
     }
     CVector pos;
-    ClearArea(FindPlayerCoors_560ce0(&pos, -1), 120.0f, true);
+    ClearArea(FindPlayerCoors(&pos, -1), 120.0f, true);
     RemoveUnusedCollision();
     gProcessCutsceneOnly = 1;
     RemoveAllPedModels();
@@ -3072,13 +3072,13 @@ void Func_4dfda0() {
     Func_40a5b0();
     CPlayerPed* ped = FindPlayerPed(-1);
     for (int i = 0; i < gNumPlayerWeapons; i++) {
-        CWeaponInfo* winfo = GetWeaponInfo_7771e0(gPlayerWeapons[i], 1);
+        CWeaponInfo* winfo = GetWeaponInfo(gPlayerWeapons[i], 1);
         int modelId = winfo->model;
         unsigned int flags = gStreamingInfo[modelId].flags;
         RequestModel_408b00(modelId, 2);
         LoadAllRequestedModels(false);
-        if (GetWeaponInfo_7771e0(gPlayerWeapons[i], 1)->model2 != -1) {
-            int modelId2 = GetWeaponInfo_7771e0(gPlayerWeapons[i], 1)->model2;
+        if (GetWeaponInfo(gPlayerWeapons[i], 1)->model2 != -1) {
+            int modelId2 = GetWeaponInfo(gPlayerWeapons[i], 1)->model2;
             RequestModel_408b00(modelId2, 0);
             LoadAllRequestedModels(false);
         }

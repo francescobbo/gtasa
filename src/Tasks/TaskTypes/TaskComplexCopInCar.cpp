@@ -488,7 +488,7 @@ CTask* CTaskComplexArrestPed::CreateFirstSubTask(CPed* p) {
     if (X->m_nVehicleSubType == 5) {
         CPed* pc = p;
         CWeapon* slot = &pc->m_weapons[pc->m_currentWeaponSlot];
-        if (slot->Func_76dcb0()) {
+        if (slot->IsTypeMelee()) {
             CPed* pt = p;
             int a;
             if (pt->Func_5fb3e0(0x19)) {

@@ -61,7 +61,7 @@ void PushCurrentTxd();
 void SetCurrentTxd(int slot);
 void PopCurrentTxd();
 extern float gTimeStep;
-CVector* FindPlayerCoors_560ce0(CVector* out, int player);
+CVector* FindPlayerCoors(CVector* out, int player);
 CVector* FindPlayerCoors_560f20(int player);
 extern char gSnapShotActive;
 extern int gScreenH;
@@ -94,7 +94,7 @@ void SetAtomicRenderCB(RpAtomic* atomic, RpAtomicCallBackRender cb);
 void DirectionArrowsDraw_74d5a0();
 bool HasCollisionLoaded(float* pos, int area);
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit);
-bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b);
+bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b);
 void Func_762a80(float brightness);
 void Func_762ae0();
 extern int gMirrorFlags;
@@ -319,7 +319,7 @@ void SetCheckpointPosition(int id, CVector* p) {
     }
 }
 
-CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
+CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 // the moving marker id's direction from a heading in degrees
 // 0x74eda0
 void Func_74eda0(int id, float heading) {
@@ -339,7 +339,7 @@ CVector* FindPlayerCoors_560f20(int player); // 0x560f20
 // 0x74ee20
 void UpdateMovingMarkers_74ee20() {
     CVector pp;
-    FindPlayerCoors_560ce0(&pp, -1);
+    FindPlayerCoors(&pp, -1);
     for (int i = 0; i < 32; i++) {
         CCheckpoint* m = &gCheckPtArray[i];
         if (m->m_Type == 5) {
@@ -424,10 +424,10 @@ CCheckpoint* Func_74f0c0(int id, short type, CVector* pos, CVector* to, float ra
             m = &gCheckPtArray[i];
             if (type == 3 || type == 5 || type == 7) {
                 CVector t;
-                float ry = pos->y - FindPlayerCoors_560ce0(&t, -1)->y;
-                float yy = (pos->y - FindPlayerCoors_560ce0(&t, -1)->y) * ry;
-                float rx = pos->x - FindPlayerCoors_560ce0(&t, -1)->x;
-                float d2 = sqrt((pos->x - FindPlayerCoors_560ce0(&t, -1)->x) * rx + yy);
+                float ry = pos->y - FindPlayerCoors(&t, -1)->y;
+                float yy = (pos->y - FindPlayerCoors(&t, -1)->y) * ry;
+                float rx = pos->x - FindPlayerCoors(&t, -1)->x;
+                float d2 = sqrt((pos->x - FindPlayerCoors(&t, -1)->x) * rx + yy);
                 if (d2 < 2.0f)
                     type = (type == 7) * 2 + 6;
             }

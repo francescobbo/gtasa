@@ -109,7 +109,7 @@ extern char gCheatActive[0x5c]; // 0x9e0c58
 
 // Unit 0x443e60-0x44a000 (split from unit_44ac20.cpp; start: low objmap boundary, behaviour agrees): game-logic
 // state (0x4441f0) and more.
-CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
+CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 extern char gScriptCoopGameGoingOn;                                      // 0x9e2306
 extern int gNumAfterDeathStartPoints;                                       // 0x9e230c
 
@@ -194,7 +194,7 @@ void StartDefensiveGangWar();                                                   
 bool CreateDefendingGroup(int unused);                                                            // 0x448290 (the callers push an argument it never reads)
 void StrengthenPlayerInfluenceInZone(int a);                                                      // 0x448e50
 void DecrementStat(unsigned short stat, float v);                                                            // 0x570810
-unsigned Func_41cbe0();                                                                           // 0x41cbe0 the frame time in ms
+unsigned GetTimeElapsedInMilliseconds();                                                                           // 0x41cbe0 the frame time in ms
 void ChangeBlipDisplay(int handle, unsigned char display);                                        // 0x5a0f00
 void Func_5a5520(int blip);                                                                       // 0x5a5520
 void StreamGangs(CVector*);                                                                       // 0x40b630
@@ -236,9 +236,9 @@ void Func_407d60();                                                            /
 void Func_54c670(int);                                                         // 0x54c670
 void Func_56be00(CVector* pos, float heading, int unused);                     // 0x56be00 (every caller pushes a third int)
 void StreamingEnableTimer();                                                   // 0x57a920
-void IncrementStat_572cd0(unsigned short stat, float v);                       // 0x572cd0
+void IncrementStat(unsigned short stat, float v);                       // 0x572cd0
 void SetTimeOfDay(unsigned char hours, unsigned char minutes, char dayOfWeek); // 0x53b260
-// GetWeaponInfo_7771e0 (0x7771e0) is declared in Weapon.h                                        // 0x7771e0
+// GetWeaponInfo (0x7771e0) is declared in Weapon.h                                        // 0x7771e0
 void __stdcall Func_573df0();                                                                           // 0x573df0 (never reads ecx: a plain stdcall)
 void DeleteRwObjectsNotInArea(int);                                                                     // 0x409870
 void Func_44d000();                                                                                     // 0x44d000
@@ -319,8 +319,8 @@ extern char gNoResprays;                                                        
 extern int gLastResprayGarage;                                                         // 0x9e3a6c
 extern unsigned char gPlayerIndex;                                                     // 0xc100bc
 extern unsigned gCarColours[128];                                                      // 0xbc5bc0 (RGBA)
-CVector* FindPlayerCoors_560ce0(CVector* out, int player);                             // 0x560ce0
-void IncrementStat_572cd0(unsigned short stat, float v);                               // 0x572cd0
+CVector* FindPlayerCoors(CVector* out, int player);                             // 0x560ce0
+void IncrementStat(unsigned short stat, float v);                               // 0x572cd0
 float Func_56f540(unsigned short stat);                                                // 0x56f540
 void SetStatValue(unsigned short stat, float v);                                       // 0x570900
 void RequestModel_408b00(int id, int flags);                                           // 0x408b00
@@ -348,7 +348,7 @@ void StreamingRemoveModel(int id);                                              
 extern char g_9e6a6f;                                                           // 0x9e6a6f: extra position pending
 extern unsigned gPrevTimeInMs;                                                  // 0xc0fd6c
 extern unsigned gTimeMs;                                                        // 0xc0fd74
-CVector* FindPlayerCoors_560ce0(CVector* out, int player);                      // 0x560ce0
+CVector* FindPlayerCoors(CVector* out, int player);                      // 0x560ce0
 void RequestModel_408b00(int id, int flags);                                    // 0x408b00
 void StreamingRemoveModel(int id);                                                // 0x408cd0
 float DistSqPointSegment(const CVector& a, const CVector& b, const CVector& p); // 0x411230
@@ -421,10 +421,10 @@ CStoredCar gStoredCars[20][4]; // 0x9e2668 (4 records of 0x40 per garage type; 2
 
 static __forceinline float DistFromCentreSq_44d(CGarage* g) {
     CVector p;
-    float dy = FindPlayerCoors_560ce0(&p, -1)->y - (g->m_fBackCoord + g->m_fFrontCoord) * 0.5;
-    float ddy = (FindPlayerCoors_560ce0(&p, -1)->y - (g->m_fBackCoord + g->m_fFrontCoord) * 0.5) * dy;
-    float dx = FindPlayerCoors_560ce0(&p, -1)->x - (g->m_fLeftCoord + g->m_fRightCoord) * 0.5;
-    return (FindPlayerCoors_560ce0(&p, -1)->x - (g->m_fLeftCoord + g->m_fRightCoord) * 0.5) * dx + ddy;
+    float dy = FindPlayerCoors(&p, -1)->y - (g->m_fBackCoord + g->m_fFrontCoord) * 0.5;
+    float ddy = (FindPlayerCoors(&p, -1)->y - (g->m_fBackCoord + g->m_fFrontCoord) * 0.5) * dy;
+    float dx = FindPlayerCoors(&p, -1)->x - (g->m_fLeftCoord + g->m_fRightCoord) * 0.5;
+    return (FindPlayerCoors(&p, -1)->x - (g->m_fLeftCoord + g->m_fRightCoord) * 0.5) * dx + ddy;
 }
 static __forceinline void ClearAround_44d(CGarage* g) {
     Func_57fcb0(g->m_fLeftCoord - 10.0, g->m_fFrontCoord - 10.0, g->m_fRightCoord + 10.0, g->m_fBackCoord + 10.0);
@@ -1015,13 +1015,13 @@ bool CGarage::RestoreCarsForThisImpoundingGarage(CStoredCar* sc) {
 }
 
 // 0x44b520
-char Func_44b520() { return gCamShouldBeOutside; }
+char CameraShouldBeOutside() { return gCamShouldBeOutside; }
 
 // the player gets a detonator (weapon 0x28) and switches to it
 // 0x44b530
 void GiveDetonator_44b530() {
     CPed* ped = (CPed*)FindPlayerPed(-1);
-    int slot = GetWeaponInfo_7771e0(0x28, 1)->slot;
+    int slot = GetWeaponInfo(0x28, 1)->slot;
     ped->GiveWeapon(0x28, 1, 1);
     ped->m_weapons[slot].state = 0;
     ped->m_playerData->m_nChosenWeapon = (char)slot;
@@ -1621,7 +1621,7 @@ void CGarage::StoreAndRemoveCarsForThisImpoundingGarage(CStoredCar* sc, int max)
 // the point is inside a garage: types 8, 9, 10 and 0x16 with fixed half-metre margins inlined, type 0
 // ignored, the rest through 0x44b6a0 (margin 0.5)
 // 0x44cc60
-bool IsPointInsideAnyGarage_44cc60(CVector pt) {
+bool IsPointInAGarageCameraZone(CVector pt) {
     for (int i = 0; i < 50; i++) {
         switch (gGarages[i].m_nType) {
             case 0:
@@ -2241,7 +2241,7 @@ void CGarage::Update(int index) {
                         FindPlayerVehicle(-1, false)->m_pWhoInstalledBombOnMe = (CEntity*)ped;
                         if (m_nType == 4)
                             GiveDetonator_44b530();
-                        IncrementStat_572cd0(0x7f, 10.0f);
+                        IncrementStat(0x7f, 10.0f);
                     }
                     const char* key;
                     type = m_nType;
@@ -2316,7 +2316,7 @@ void CGarage::Update(int index) {
                     return;
             }
         case 5:
-            if (950.0 <= FindPlayerCoors_560ce0(&tmp, -1)->z)
+            if (950.0 <= FindPlayerCoors(&tmp, -1)->z)
                 return;
             switch (state) {
                 case 0: {
@@ -2345,7 +2345,7 @@ void CGarage::Update(int index) {
                             ((CBike*)FindPlayerVehicle(-1, false))->m_fireTimer = 0;
                         CVehicle* fv = FindPlayerVehicle(-1, false);
                         fv->Fix();
-                        IncrementStat_572cd0(0x8a, 1.0f);
+                        IncrementStat(0x8a, 1.0f);
                         // the original calls FindPlayerVehicle again for every element
                         if (FindPlayerVehicle(-1, false)->m_matrix->at.z < 0.0f) {
                             FindPlayerVehicle(-1, false)->m_matrix->at.x = -FindPlayerVehicle(-1, false)->m_matrix->at.x;
@@ -2394,7 +2394,7 @@ void CGarage::Update(int index) {
                     if (!(flags & 0x80)) {
                         if (repaired && !gRespraysAreFree) {
                             TakeMoney_44d(100);
-                            IncrementStat_572cd0(0x10, 100.0f);
+                            IncrementStat(0x10, 100.0f);
                             key = hadWanted ? "GA_2" : "GA_XX";
                         } else if (changed)
                             key = (rand() & 1) ? "GA_15" : "GA_16";
@@ -2453,7 +2453,7 @@ void CGarage::Update(int index) {
                         state = 0;
                         AudioEngine.ReportFrontendAudioEvent(0x10, 0.0f, 1.0f);
                         timer = gTimeMs + 2000;
-                        IncrementStat_572cd0(0xb1, Func_56f540(0xb0));
+                        IncrementStat(0xb1, Func_56f540(0xb0));
                         SetStatValue(0xb0, 0.0f);
                     }
                     if (FindPlayerVehicle(-1, false)) {
@@ -2563,11 +2563,11 @@ void CGarage::Update(int index) {
         case 0x2d:
             switch (state) {
                 case 0: {
-                    if (950.0 <= FindPlayerCoors_560ce0(&tmp, -1)->z)
+                    if (950.0 <= FindPlayerCoors(&tmp, -1)->z)
                         return;
-                    CVector* px = FindPlayerCoors_560ce0(&tmp, -1);
+                    CVector* px = FindPlayerCoors(&tmp, -1);
                     CVector py;
-                    float d = CalcDistToGarageRectangleSquared(px->x, FindPlayerCoors_560ce0(&py, -1)->y);
+                    float d = CalcDistToGarageRectangleSquared(px->x, FindPlayerCoors(&py, -1)->y);
                     if (d >= 12.25f) {
                         if (d >= 100.0)
                             return;
@@ -2593,18 +2593,18 @@ void CGarage::Update(int index) {
                     }
                     if (gTimeMs - gGarageLastTimeHelpMessage <= 18000)
                         return;
-                    if (FindPlayerVehicle(-1, false)->Func_70b040() == 3)
+                    if (FindPlayerVehicle(-1, false)->GetVehicleAppearance() == 3)
                         return;
-                    if (FindPlayerVehicle(-1, false)->Func_70b040() == 5)
+                    if (FindPlayerVehicle(-1, false)->GetVehicleAppearance() == 5)
                         return;
                     SetHelpMessage(gText.Get("GA_21"), 0, 0, 1);
                     gGarageLastTimeHelpMessage = gTimeMs;
                     return;
                 }
                 case 1: {
-                    CVector* px = FindPlayerCoors_560ce0(&tmp, -1);
+                    CVector* px = FindPlayerCoors(&tmp, -1);
                     CVector py;
-                    float d = CalcDistToGarageRectangleSquared(px->x, FindPlayerCoors_560ce0(&py, -1)->y);
+                    float d = CalcDistToGarageRectangleSquared(px->x, FindPlayerCoors(&py, -1)->y);
                     if ((d > 225.0 || (d > 16.0f && (!FindPlayerVehicle(-1, false) || FindPlayerVehicle(-1, false)->m_nVehicleSubType == 10))) && !IsAnyCarBlockingDoor())
                         goto toState2;
                     if (FindPlayerVehicle(-1, false)) {
@@ -2700,10 +2700,10 @@ void CGarage::Update(int index) {
             if (state != 0) {
                 if ((unsigned char)(state - 1) > 1)
                     return;
-                px = FindPlayerCoors_560ce0(&tmp, -1);
-                float d = CalcDistToGarageRectangleSquared(px->x, FindPlayerCoors_560ce0(&py, -1)->y);
+                px = FindPlayerCoors(&tmp, -1);
+                float d = CalcDistToGarageRectangleSquared(px->x, FindPlayerCoors(&py, -1)->y);
                 bool inside = false;
-                if (FindPlayerCoors_560ce0(&py, -1)->z < m_fTopZ - 2.0 && m_vPosn.z < FindPlayerCoors_560ce0(&py, -1)->z)
+                if (FindPlayerCoors(&py, -1)->z < m_fTopZ - 2.0 && m_vPosn.z < FindPlayerCoors(&py, -1)->z)
                     inside = true;
                 if (d <= 4225.0f && inside && state != 2)
                     return;
@@ -2711,10 +2711,10 @@ void CGarage::Update(int index) {
                 StoreAndRemoveCarsForThisImpoundingGarage(gStoredCars[StoredCarsIndex_44b9c0(m_nType)], 3);
                 return;
             }
-            px = FindPlayerCoors_560ce0(&tmp, -1);
-            float d = CalcDistToGarageRectangleSquared(px->x, FindPlayerCoors_560ce0(&py, -1)->y);
+            px = FindPlayerCoors(&tmp, -1);
+            float d = CalcDistToGarageRectangleSquared(px->x, FindPlayerCoors(&py, -1)->y);
             bool inside = false;
-            if (FindPlayerCoors_560ce0(&py, -1)->z < m_fTopZ - 2.0 && m_vPosn.z < FindPlayerCoors_560ce0(&py, -1)->z)
+            if (FindPlayerCoors(&py, -1)->z < m_fTopZ - 2.0 && m_vPosn.z < FindPlayerCoors(&py, -1)->z)
                 inside = true;
             if (d >= 3600.0)
                 return;

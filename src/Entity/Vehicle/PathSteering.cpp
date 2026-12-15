@@ -155,8 +155,8 @@ char Func_4317b0_41e(CEntity* v_, CVector* destination, int, int water);
 void StopPlayback_45dd00(int slot);                                                                                                                                                                   // 0x45dd00
 char Func_4a38e0(CVehicle* v);                                                                                                                                                                   // 0x4a38e0
 float GetATanOfXY(float x, float y);                                                                                                                                                         // 0x54cbd0
-CVector* FindPlayerCoors_560ce0(CVector* out, int player);                                                                                                                                                  // 0x560ce0
-CPhysical* Func_560df0_41e(int player);                                                                                                                                                              // 0x560df0
+CVector* FindPlayerCoors(CVector* out, int player);                                                                                                                                                  // 0x560ce0
+CPhysical* FindPlayerEntity(int player);                                                                                                                                                              // 0x560df0
 CVector* FindPlayerCoors_560f20(int player);                                                                                                                                                              // 0x560f20
 void WorldAdd(void* ent);                                                                                                                                                                 // 0x57c410
 CVector* MultiplyMatrixWithVector(CVector* p0, CMatrix* p1, CVector* p2); // 0x5b3320
@@ -186,8 +186,8 @@ void SteerTowardDestination(CVehicle* v, CEntity* a2, float x, float y, float* s
 void StopPlayback_45dd00(int slot);                                                                                                                                                                   // 0x45dd00
 char Func_4a38e0(CVehicle* v);                                                                                                                                                                   // 0x4a38e0
 float GetATanOfXY(float x, float y);                                                                                                                                                         // 0x54cbd0
-CVector* FindPlayerCoors_560ce0(CVector* out, int player);                                                                                                                                                  // 0x560ce0
-CPhysical* Func_560df0_41e(int player);                                                                                                                                                              // 0x560df0
+CVector* FindPlayerCoors(CVector* out, int player);                                                                                                                                                  // 0x560ce0
+CPhysical* FindPlayerEntity(int player);                                                                                                                                                              // 0x560df0
 CVector* FindPlayerCoors_560f20(int player);                                                                                                                                                              // 0x560f20
 void WorldAdd(void* ent);                                                                                                                                                                 // 0x57c410
 CVector* MultiplyMatrixWithVector(CVector* p0, CMatrix* p1, CVector* p2); // 0x5b3320
@@ -455,12 +455,12 @@ bool Func_434cd0(CVehicle* v_) {
         case 0x2b: {
             CVector p;
             CVector t1;
-            CVector* a = FindPlayerCoors_560ce0(&t1, -1);
+            CVector* a = FindPlayerCoors(&t1, -1);
             CVehicle* e = FindPlayerVehicle(-1, false);
             CVector t2;
-            p.z = FindPlayerCoors_560ce0(&t2, -1)->z;
+            p.z = FindPlayerCoors(&t2, -1)->z;
             CVector t3;
-            p.y = FindPlayerCoors_560ce0(&t3, -1)->y;
+            p.y = FindPlayerCoors(&t3, -1)->y;
             p.x = a->x;
             return PickNextNodeToChaseCar(v, p.x, p.y, p.z, e);
         }
@@ -514,7 +514,7 @@ void Func_434e70_4367(CVehicle* v) {
         case 0x2b:
         case 0x2c:
         case 0x40:
-            destination = FindPlayerCoors_560ce0(&position, -1);
+            destination = FindPlayerCoors(&position, -1);
             break;
         case 8:
         case 9:
@@ -1191,17 +1191,17 @@ void SteerAICarWithPhysicsFollowPath(CVehicle* vehicle, float* steer, float* gas
                     return;
                 case 4:
                     v->m_autoPilot.m_nCarMission = 5;
-                    destination = *FindPlayerCoors_560ce0(&playerPosition4, -1);
+                    destination = *FindPlayerCoors(&playerPosition4, -1);
                     SteerTowardDestination(v, 0, destination.x, destination.y, steer, gas, brake, handbrake);
                     return;
                 case 0x2b:
                     v->m_autoPilot.m_nCarMission = 0x2c;
-                    destination = *FindPlayerCoors_560ce0(&playerPosition2b, -1);
+                    destination = *FindPlayerCoors(&playerPosition2b, -1);
                     SteerTowardDestination(v, 0, destination.x, destination.y, steer, gas, brake, handbrake);
                     return;
                 case 2:
                     v->m_autoPilot.m_nCarMission = 3;
-                    destination = *FindPlayerCoors_560ce0(&playerPosition2, -1);
+                    destination = *FindPlayerCoors(&playerPosition2, -1);
                     SteerTowardDestination(v, 0, destination.x, destination.y, steer, gas, brake, handbrake);
                     return;
                 case 0xf:

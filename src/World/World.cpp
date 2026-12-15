@@ -277,14 +277,14 @@ void Func_57c7d0(int model, CPtrNode** list, CVector* pos, float radius, bool fl
 }
 
 bool IsModelGarageDoor(int model); // 0x44bae0
-extern unsigned char g_93eb11;     // 0x93eb11 (placeholder: compared with 10)
+extern unsigned char gCurCamColVars;     // 0x93eb11 (placeholder: compared with 10)
 // by the model's (+0x160) byte +0x1e: 0 always, 1 when >= 10, 2 never, 3 when < 10; false when 0x44bae0
 // 0x57d140
 bool IsObjectIgnored(CEntity* e) {
     int modelIndex = e->m_modelIndex;
     if (IsModelGarageDoor(modelIndex))
         return false;
-    bool lt = g_93eb11 < 10;
+    bool lt = gCurCamColVars < 10;
     switch (((CObject*)e)->m_objectData->cameraAvoid) {
         case 0: return true;
         case 1: return !lt;
@@ -475,7 +475,7 @@ static inline void NextScanCode_57d() {
 // entities within radius of pos (2D when flat) from the sector lists the circle covers: buildings,
 // vehicles, peds, objects, dummies by flag; count from 0, at most max into out
 // 0x57dc80
-void FindObjectsInRange_57dc80(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
+void FindObjectsByPositionInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
                                bool buildings, bool vehicles, bool peds, bool objects, bool dummies) {
     int x0 = SectorXd_57d(pos->x - radius), y0 = SectorXd_57d(pos->y - radius);
     int x1 = SectorXd_57d(pos->x + radius), y1 = SectorXd_57d(pos->y + radius);
@@ -688,8 +688,8 @@ void Func_57f140() {
 }
 
 // bit 5 of every vehicle's +0x42a set to on
-CColPoint gColPoints_c2e588[32]; // 0xc2e588 (32 contact points, ColPoint.h)
-extern unsigned char g_93eb11;                                                                                      // 0x93eb11
+CColPoint gaTempSphereColPoints[32]; // 0xc2e588 (32 contact points, ColPoint.h)
+extern unsigned char gCurCamColVars;                                                                                      // 0x93eb11
 void Func_76b9f0();                                                                                                 // 0x76b9f0
 // 0x57f360
 void ClearVehicleTarget(CEntity* target) {
@@ -744,7 +744,7 @@ CEntity* Func_57f3f0(CPtrNode** list, CVector centre, float radius, CEntity* ign
         if (e == ignore || !(e->m_flags & 1))
             continue;
         if (checkTime && !IsModelGarageDoor(e->m_modelIndex)) {
-            bool lowHour = g_93eb11 < 10;
+            bool lowHour = gCurCamColVars < 10;
             switch ((*(unsigned char**)&((CObject*)e)->m_objectData)[0x1e]) {
                 case 1:
                     if (!lowHour)
@@ -770,7 +770,7 @@ CEntity* Func_57f3f0(CPtrNode** list, CVector centre, float radius, CEntity* ign
             e->m_placement.UpdateMatrix(e->m_matrix);
         }
         CMatrix* em = e->m_matrix;
-        if (ProcessColModels(&m, &col, em, e->GetColModel(), gColPoints_c2e588, 0, 0, false)) {
+        if (ProcessColModels(&m, &col, em, e->GetColModel(), gaTempSphereColPoints, 0, 0, false)) {
             col.m_pColData = 0;
             return e;
         }
@@ -850,7 +850,7 @@ void Func_57fea0() {
 // a collision line (0x20 bytes) between two points
 // the collision model / data locals of 0x5801d0 (layouts in include/ColData.h, ColModel.h; ctors by address)
 bool ProcessLineOfSightColModel2(const float* line, const CMatrix* m, const CColModel* col, CColPoint* colPoint, float* dist, char a5, char a6); // 0x416040
-extern unsigned char g_93eb11;                                                                                      // 0x93eb11
+extern unsigned char gCurCamColVars;                                                                                      // 0x93eb11
 static __forceinline void EnsureMatrix_580(CEntity* e) {
     if (!e->m_matrix) {
         e->AllocateMatrix();
@@ -908,7 +908,7 @@ bool Func_5801d0(CPtrNode** list, CColLine* line, CColPoint* colPoint, float* di
         if (ScanCode_57c(e) == gScanCode || e == gIgnoredEntity || (!(e->m_flags & 1) && !deadPeds && !flaggedPeds))
             continue;
         if (a6 && !IsModelGarageDoor(e->m_modelIndex)) {
-            bool lowHour = g_93eb11 < 10;
+            bool lowHour = gCurCamColVars < 10;
             switch (((CObject*)e)->m_objectData->cameraAvoid) {
                 case 1:
                     if (!lowHour)
@@ -1561,7 +1561,7 @@ float GroundZ(float x, float y, float z, bool* found, CEntity** hit) {
 
 CEntity* Func_57f3f0(CPtrNode** list, CVector centre, float radius, CEntity* ignore, bool checkTime); // 0x57f3f0
 // 0x582ad0
-float FindCeilingZFor3DCoord_582ad0(float x, float y, float z, bool* found) {
+float FindRoofZFor3DCoord(float x, float y, float z, bool* found) {
     CVector pos;
     pos.x = x;
     pos.y = y;
@@ -2152,7 +2152,7 @@ CSector::~CSector() {} // the members' destructors flush the lists
 
 // bulk pass (agent 5): the rest of the unit, address order
 
-int gNumColPoints_c100c4; // 0xc100c4 hits stored in gColPoints_c2e588 (max 32)
+int gNumColPoints_c100c4; // 0xc100c4 hits stored in gaTempSphereColPoints (max 32)
 extern int gCutsceneState;         // 0xbd6f38
 extern char gStatNameBuf[356];                // 0xbfe9b0 debug message buffer
 void ShutdownIplStore();                    // 0x406060
@@ -2202,7 +2202,7 @@ bool Func_57c8b0(CPtrNode** list, CColLine* line, void* point, bool flags, int* 
         if (beyond) {
             ScanCode_57c(e) = gScanCode - 1;
             again = true;
-            gColPoints_c2e588[gNumColPoints_c100c4].Assign(&cp);
+            gaTempSphereColPoints[gNumColPoints_c100c4].Assign(&cp);
             gNumColPoints_c100c4 += 1;
         } else {
             again = false;
@@ -2651,7 +2651,7 @@ void Func_57ecd0(float x, float y, float z, float radius, CEntity* creator) {
     }
 }
 
-void FindObjectsInRange_57dc80(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
+void FindObjectsByPositionInRange(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
 bool IsGlassBreakable(CEntity* e);                                                                                                                 // 0x4a3130
 unsigned char Func_4a3410(CEntity* e);                                                                                                                      // 0x4a3410 the glass's alpha
 void Func_4a3340(CEntity* e, unsigned char a);                                                                                                      // 0x4a3340 sets it
@@ -2664,7 +2664,7 @@ int Func_57ee60(CVector* pos, CVector* out, float radius, bool fade) {
     short count;
     bool glass = false;
     bool full = false;
-    FindObjectsInRange_57dc80(pos, radius, false, &count, 15, objs, true, false, false, false, false);
+    FindObjectsByPositionInRange(pos, radius, false, &count, 15, objs, true, false, false, false, false);
     if (count > 0) {
         unsigned short alpha = (unsigned short)count; // sic: written unchanged when not fading
         unsigned short n = (unsigned short)count;
@@ -2886,7 +2886,7 @@ CPed* Func_580060(float x, float y, float z, float tx, float ty, float tz) {
         int type = p->m_pedType;
         if (!((type >= 7 && type <= 16) || type == 4))
             continue;
-        CTask* t = p->m_intelligence->GetTaskManager()->Func_6ad8d0();
+        CTask* t = p->m_intelligence->GetTaskManager()->GetActiveTask();
         if (t && t->GetTaskType() == 0x390)
             continue;
         CMatrixLink* m = p->m_matrix;

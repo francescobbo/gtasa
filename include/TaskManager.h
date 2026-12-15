@@ -10,7 +10,7 @@ class CTaskManager {
 public:
     CTaskManager(CPed* ped);                         // 0x6ad840 clears all tasks, ped at +0x2c
     void Func_6ad880();                              // 0x6ad880 deletes every task (the dtor body)
-    CTask* Func_6ad8d0();                            // 0x6ad8d0 the first non-null primary task (gta-reversed GetActiveTask)
+    CTask* GetActiveTask();                            // 0x6ad8d0 the first non-null primary task (gta-reversed GetActiveTask)
     CTask* FindActiveTaskByType(int type);           // 0x6ad8f0 in the first primary chain, else the secondaries
     CTask* FindTaskByTypeInSlot(int slot, int type); // 0x6ad990 in one primary chain
     CTask* GetTaskSecondary(int slot);               // 0x6ad9d0 secondary[slot]

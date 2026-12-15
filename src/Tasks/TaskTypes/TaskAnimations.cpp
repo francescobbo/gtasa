@@ -467,7 +467,7 @@ bool CTaskSimpleRunNamedAnim::ProcessPed(CPed* p) {
             CAnimBlendAssociation* a = GetAssoc(ped->m_rwObject, 1, this->m_pAnimHierarchy);
             CVector bone;
             bone.x = bone.y = bone.z = 0.0f;
-            ped->GetBonePosition_600510(&bone, 3, 0);
+            ped->GetBonePosition(&bone, 3, 0);
             if (m_fBlendDelta > 100.0 && a) {
                 CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
                 float dx = pos->x - bone.x, dy = pos->y - bone.y, dz = pos->z - bone.z;

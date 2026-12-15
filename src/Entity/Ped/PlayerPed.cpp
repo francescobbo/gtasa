@@ -138,7 +138,7 @@ static __forceinline void LoadAnimBlock_626(unsigned* slot, int id) {
 char CPed::CanPickUpWeapon(int wt, int b) {
     if (m_pedType == 0 || m_pedType == 1)
         CPad::GetPad(m_pedType);
-    int slot = GetWeaponInfo_7771e0(wt, 1)->slot;
+    int slot = GetWeaponInfo(wt, 1)->slot;
     int cur = m_weapons[slot].type;
     if (cur == wt || cur == 0)
         return 1;
@@ -146,8 +146,8 @@ char CPed::CanPickUpWeapon(int wt, int b) {
         return 0;
     CPedIntelligence* intel = m_intelligence;
     if (intel->GetTaskJetPack() && m_currentWeaponSlot == slot) {
-        if (((*(int*)&GetWeaponInfo_7771e0(cur, GetWeaponSkill(cur))->flags) >> 1) & 1) {
-            if (!(((*(int*)&GetWeaponInfo_7771e0(cur, GetWeaponSkill(cur))->flags) >> 1) & 1))
+        if (((*(int*)&GetWeaponInfo(cur, GetWeaponSkill(cur))->flags) >> 1) & 1) {
+            if (!(((*(int*)&GetWeaponInfo(cur, GetWeaponSkill(cur))->flags) >> 1) & 1))
                 return 0;
         }
     }
@@ -222,7 +222,7 @@ set:
         UpdatePlayerInfo();
     }
     int weapon = m_weapons[m_currentWeaponSlot].type;
-    CWeaponInfo* wi = GetWeaponInfo_7771e0(weapon, GetCurrentWeaponSkill());
+    CWeaponInfo* wi = GetWeaponInfo(weapon, GetCurrentWeaponSkill());
     bool drop48 = false;
     bool drop4c = false;
     if (wi->fireType == 0 && !(m_nPedFlags & 0x100)) {
@@ -331,7 +331,7 @@ void CPlayerPed::Func_626b90(int level) {
 // 0x626bd0
 bool CPlayerPed::CanIKReachThisTarget(CVector at, CWeapon* weapon, int a5) {
     int type = weapon->type;
-    CWeaponInfo* info = GetWeaponInfo_7771e0(type, (char)GetWeaponSkill(type));
+    CWeaponInfo* info = GetWeaponInfo(type, (char)GetWeaponSkill(type));
     if (info->flags & 2)
         return true;
     CMatrix* m = m_matrix;

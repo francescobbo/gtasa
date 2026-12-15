@@ -5,7 +5,7 @@ class CEntity;
 // CCam: shared class of the units' copies CCam_5187, CCam_52a, CCam_530, CCam_534, CCam_5397, CCam_5ca, CCam_626, CCam_75d, CCam_768 (tools/promote.py).
 // Layout 0x238 bytes. Member names from gta-reversed (CCam): its field order agrees with the constructor
 // 0x51ae10's stores (value by value) and with the uses in Camera.cpp, so every offset below +0x234 is
-// named after its counterpart. Where behaviour disagrees (+0x110/+0x114, +0x2c's value) the comment says so.
+// named after its counterpart. The two-player focus fields at +0x110 and +0x114 follow Android.
 // Position delta's Z storage also has a byte flag written by 0x515ef0 (sic).
 // Keep this union of scalar views separate from the constructor-bearing vectors.
 struct CamPositionDelta {
@@ -28,10 +28,10 @@ public:
     CCam() { Init(); } // 0x524790
     ~CCam() {}                // 0x515d30
     void Init();       // sub-camera defaults
-    class CPed* Func_520c10(CVector* front); // 0x520c10 (on the aiming camera's front, mode 0x31)
+    class CPed* Get_TwoPlayer_AimVector(CVector* front); // 0x520c10 (on the aiming camera's front, mode 0x31)
     short GetMode() { return (short)m_nMode; } // +0xc the camera mode (gta-reversed CCam::m_nMode)
     CVector* GetSource() { return &m_vecSource; } // +0x19c
-    void Func_51a0c0();  // 0x51a0c0 (the view/clip globals from the up, front, source and fov)
+    void CacheLastSettingsDWCineyCam();  // 0x51a0c0 (the view/clip globals from the up, front, source and fov)
     __declspec(noinline) void DoCamBump(float horz, float vert); // 0x5192e0 sets m_fCamBumpedHorz / Vert and the time (script 0x834: the call's ecx is the active CCam, 0x476316)
     void GetVectorsReadyForRW();                                                                                                                                                                                                                                        // 0x516290  (from Camera.cpp) (gta-reversed, by behaviour)
     void Process_Fixed(CVector* t, float h, float a, float s);                                                                                                                                                                                                    // 0x52aac0  (from Camera.cpp)
@@ -39,7 +39,7 @@ public:
     bool Using3rdPersonMouseCam();                                                                                                                                                                                                                                         // 0x516ee0  (from Camera.cpp) (gta-reversed, by behaviour)
     void Func_515ed0(int a0, char a1);                                                                                                                                                                                                                          // 0x515ed0
     void Func_515ef0(char a0);                                                                                                                                                                                                                                  // 0x515ef0
-    void Func_516200();                                                                                                                                                                                                                                         // 0x516200
+    void ClipBeta();                                                                                                                                                                                                                                         // 0x516200
     void Process_1rstPersonPedOnPC(CVector* t, float h, float a, float s);                                                                                                                                                                                                    // 0x51b570  (from Camera.cpp)
     void Process_Editor(CVector* t, float h, float a, float s);                                                                                                                                                                                                    // 0x51be80  (from Camera.cpp)
     void Process_FollowPedWithMouse(CVector* t, float h, float a, float s);                                                                                                                                                                                                      // 0x51c3f0  (from Camera.cpp)
@@ -52,9 +52,9 @@ public:
     void Process_SpecialFixedForSyphon(CVector* t, float h, float a, float s);                                                                                                                                                                                                    // 0x524550  (from Camera.cpp)
     void Process_1stPerson(CVector* t, float h, float a, float s);                                                                                                                                                                                                    // 0x525070  (from Camera.cpp)
     bool ProcessArrestCamOne();                                                                                                                                                                                                                                         // 0x525760  (from Camera.cpp)
-    unsigned int Func_522d20(CEntity* param_1, CEntity* param_2, float* param_3, float* param_4);                // 0x522d20 (called by 0x525760 with ecx = this)
-    bool Func_522f90(CEntity* param_1, CEntity* param_2, float* param_3, float* param_4);       // 0x522f90
-    bool Func_523100(CEntity* param_1, CEntity* param_2, float* param_3, float* param_4); // 0x523100
+    unsigned int GetLookOverShoulderPos(CEntity* param_1, CEntity* param_2, float* param_3, float* param_4);                // 0x522d20 (called by 0x525760 with ecx = this)
+    bool GetLookAlongGroundPos(CEntity* param_1, CEntity* param_2, float* param_3, float* param_4);       // 0x522f90
+    bool GetLookFromLampPostPos(CEntity* param_1, CEntity* param_2, float* param_3, float* param_4); // 0x523100
     void ProcessPedsDeadBaby();                                                                                                                                                                                                                                         // 0x526710  (from Camera.cpp)
     void Process_Cam_TwoPlayer_InCarAndShooting();                                                                                                                                                                                                                                         // 0x526c90  (from Camera.cpp)
     unsigned int Process_DW_HeliChaseCam(int a);                                                                                                                                                                                                                            // 0x527df0  (from Camera.cpp)
@@ -72,20 +72,20 @@ public:
     void Process_Cam_TwoPlayer();                                                                                                                                                                                                                                         // 0x533d20  (from Camera.cpp)
     void Process();                                                                                                                                                                                                                                         // 0x534e40  (from Camera.cpp)
     void Process_FlyBy(CVector* t, float h, float a, float s);                                                                                                                                                                                                    // 0x5ca180  (from Camera.cpp)
-    void Func_51ad00(CVector* p0, int a1); // 0x51ad00 (this unused; neighbours of CCam::GetUp 0x51adb0): out = (0, 0, 0)
-    void Func_51ad90(CVector* p0);          // 0x51ad90 (this unused): out = (0, 0, 1)
-    char Func_516350();                                                                                                                                                                                                                                         // 0x516350  (from Camera.cpp)
-    unsigned char Func_51fca0(CEntity* subject, char param_3);                                                                                                                                                                                                     // 0x51fca0  (CCam body calls; was Draft_51fca0 in the camera placeholder)
-    void Finalise_DW_CineyCams(float* param_2, float* param_3, float param_4, float param_5, float param_6, float param_7);                                                                                                                                               // 0x51a6c0  (CCam body calls; was Draft_51a6c0 in the camera placeholder) (gta-reversed, by behaviour)
-    void Func_524170(CEntity** ent1, CEntity** ent2, CVector* pos, CVector* saved, CVector* at, CVector* right, CVector* up, CVector* moveSpeed, float* moveLength, CVector* turnSpeed, float* turnLength, class CColSphere* sphere); // 0x524170  (CCam body calls; was Draft_524170 in the camera placeholder)
-    bool IsTimeToExitThisDWCineyCamMode(int param_1, float* param_2, float* param_3, float param_4, char param_5);                                                                                                                                                  // 0x524430  (CCam body calls; was Draft_524430 in the camera placeholder) (gta-reversed, by behaviour)
-    void Func_520050(float param_1, float* param_2, float* param_3, float* param_4);                                                                                                                                                                            // 0x520050  (CCam body calls; was Draft_520050 in the camera placeholder)
-    bool Func_51ffa0(CVector pos);                                                                                                                                                                                                                        // 0x51ffa0  (CCam body calls; was Draft_51ffa0 in the camera placeholder)
+    void DoAverageOnVector(CVector* p0, int a1); // 0x51ad00 (this unused; neighbours of CCam::GetUp 0x51adb0): out = (0, 0, 0)
+    void GetSimpleTransformUp(CVector* p0);          // 0x51ad90 (this unused): out = (0, 0, 1)
+    char GetWeaponFirstPersonOn();                                                                                                                                                                                                                                         // 0x516350  (from Camera.cpp)
+    unsigned char ProcessDWBustedCam1(CEntity* subject, char param_3);                                                                                                                                                                                                     // 0x51fca0
+    void Finalise_DW_CineyCams(float* param_2, float* param_3, float param_4, float param_5, float param_6, float param_7);                                                                                                                                               // 0x51a6c0 (gta-reversed, by behaviour)
+    void GetCoreDataForDWCineyCamMode(CEntity** ent1, CEntity** ent2, CVector* pos, CVector* saved, CVector* at, CVector* right, CVector* up, CVector* moveSpeed, float* moveLength, CVector* turnSpeed, float* turnLength, class CColSphere* sphere); // 0x524170
+    bool IsTimeToExitThisDWCineyCamMode(int param_1, float* param_2, float* param_3, float param_4, char param_5);                                                                                                                                                  // 0x524430 (gta-reversed, by behaviour)
+    void Process_Cam_TwoPlayer_CalcSource(float param_1, float* param_2, float* param_3, float* param_4);                                                                                                                                                                            // 0x520050
+    bool Process_Cam_TwoPlayer_TestLOSs(CVector pos);                                                                                                                                                                                                                        // 0x51ffa0
     // Cam.cpp (one of the camera's three CCams, 0x238 bytes, at CCamera +0x174)
-    bool Func_516250(float* out);                  // 0x516250 the target's flying handling's +0x20 (false: none)
+    bool GetBoatLook_L_R_HeightOffset(float* out);                  // 0x516250 the target's flying handling's +0x20 (false: none)
     bool RotCamIfInFrontCar(CVector* pos, float heading); // 0x516af0 eases the heading (+0xbc) behind a vehicle target (gta-reversed, by behaviour)
     // fields by offset, only what the functions above touch
-    // The constructor 0x51ae10 (Func_51ae10) and the CCamera constructor 0x527ae0 write the defaults of
+    // The constructor 0x51ae10 and the CCamera constructor 0x527ae0 write the defaults of
     // every field named here; the 12 flag bytes (+0x0..+0xb) are separate bytes.
     // names from gta-reversed (CCam), checked against the constructor 0x51ae10's values and the uses
     unsigned char m_bBelowMinDist; // +0x0
@@ -103,10 +103,10 @@ public:
     unsigned short m_nMode; // +0xc gta-reversed (paired by offset: the 12 flag bytes come first); scripts 0xa25 read it
     char pad_e[2];
     unsigned int m_nFinishTime; // +0x10 the cutscene length in ms (0x5187e0)
-    char field_14; // +0x14 set by Func_515ed0 (its 2nd argument)
-    unsigned char field_15; // +0x15
-    unsigned char field_16; // +0x16
-    unsigned char field_17; // +0x17
+    char m_nDoCollisionChecksOnFrameNum; // +0x14 set by Func_515ed0 (its 2nd argument)
+    unsigned char m_collisionFrameByte1; // +0x15
+    unsigned char m_collisionFrameByte2; // +0x16
+    unsigned char m_collisionFrameByte3; // +0x17
     int m_nDoCollisionCheckEveryNumOfFrames; // +0x18
     int m_nFrameNumWereAt; // +0x1c
     int m_nRunningVectorArrayPos; // +0x20
@@ -150,7 +150,7 @@ public:
     float m_fFOVSpeed; // +0xb8
     float m_fHorizontalAngle; // +0xbc the heading
     float m_fBetaSpeed; // +0xc0 its speed
-    // +0xc4..+0x123 (the mode functions' tuning values, defaults in Func_51ae10 / 0x5d99d0, and the aim
+    // +0xc4..+0x123 (the mode functions' tuning values, defaults in 0x51ae10 / 0x5d99d0, and the aim
     // point +0x144.. of the look-at modes) are still read by offset in Camera.cpp: kept as bytes
     float m_fDistance; // +0xc4 (ctor 30.0)
     float m_fDistanceSpeed; // +0xc8
@@ -172,8 +172,9 @@ public:
     float m_fX_Targetting; // +0x108
     float m_fY_Targetting; // +0x10c
     // gta-reversed has CVehicle* m_pCarWeAreFocussingOn(+0x110) / m_pCarWeAreFocussingOnI(+0x114) here; 0x5202c0 uses +0x110 as an int 0/1 (player index, toggled by `(x - 1) & 1`) and +0x114 as a float ramp 0..1: behaviour decides
-    int field_110; // +0x110
-    float field_114; // +0x114
+    // Android Core/Camera.h, player index and blend between the two cars (0x520050).
+    int CarWeAreFocussingOn; // +0x110
+    float CarWeAreFocussingOnI; // +0x114
     float m_fCamBumpedHorz; // +0x118 (ctor 1.0)
     float m_fCamBumpedVert; // +0x11c
     int m_nCamBumpedTime; // +0x120

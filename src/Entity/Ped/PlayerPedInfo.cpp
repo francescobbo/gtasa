@@ -96,7 +96,7 @@ float CPed::GetCrosshairScale() {
 
     iVar1 = m_weapons[m_currentWeaponSlot].type;
     bVar3 = param_1->GetCurrentWeaponSkill();
-    piVar4 = GetWeaponInfo_7771e0(iVar1, (char)bVar3);
+    piVar4 = GetWeaponInfo(iVar1, (char)bVar3);
     local_8 = (float)0.5 / piVar4->m_fAccuracy;
     if (piVar4->fireType != 0) {
         if (((iVar1 == 0x19) || (iVar1 == 0x1a)) || (iVar1 == 0x1b)) {

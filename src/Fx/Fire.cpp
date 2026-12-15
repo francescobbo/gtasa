@@ -103,7 +103,7 @@ class CPed;
 int RandomRange(int lo, int hi);                                                                                                                                             // 0x407320
 int GetScriptThingHandle_488ad0(int index, unsigned char type);                                                                                                              // 0x488ad0
 void ReportCrime(int type, CEntity* victim, CPed* by);                                                                                                                       // 0x541920
-bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b);                                                                               // 0x722bc0
+bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b);                                                                               // 0x722bc0
 extern float gLODDistance;                                   // 0xccef24
 float Func_734240();                                   // 0x734240
 extern float gAspectRatio;                                 // 0xccef30
@@ -614,7 +614,7 @@ CFire* CFireMgr::StartFireAt(CVector pos, float size, int a5, CEntity* creatorRe
     CEntity* creator = creatorRef;
     char gen = (char)genArg;
     float waterZ = 0.0f;
-    if (GetWaterLevelNoWaves_722bc0(x, y, z, &waterZ, 0, 0) && z < waterZ)
+    if (GetWaterLevelNoWaves(x, y, z, &waterZ, 0, 0) && z < waterZ)
         return 0;
     for (int i = 0; i < 0x3c; i++) {
         if ((records[i].m_flags & 3) == 0) {

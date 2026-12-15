@@ -96,8 +96,8 @@ void DrawSpriteRotated(float x, float y, float z, float w, float h, unsigned cha
 void DrawTriangle(float x0, float y0, float x1, float y1, float x2, float y2, float z, unsigned char r,
                       unsigned char g, unsigned char b, short intensity, float recipz, unsigned char a); // 0x7540f0
 float Min(float a, float b);                                                                             // 0x404350 (the smaller)
-CWeaponInfo* GetWeaponInfo_7771e0(int type, char skill);                                             // 0x7771e0
-CPed* Func_7715e0(float sx, float sy, float radius, CVector pos, float* outX, float* outY); // 0x7715e0 (FindTarget; WeaponProjectiles.cpp; pos by value: this caller copies a CVector)
+CWeaponInfo* GetWeaponInfo(int type, char skill);                                             // 0x7771e0
+CPed* FindNearestTargetEntityWithScreenCoors(float sx, float sy, float radius, CVector pos, float* outX, float* outY); // 0x7715e0 (FindTarget; WeaponProjectiles.cpp; pos by value: this caller copies a CVector)
 // 0x775f00
 unsigned char Func_775f00(int index) {
     int v = (int)gCrossHair[index].m_IsLockedOn;
@@ -106,7 +106,7 @@ unsigned char Func_775f00(int index) {
 
 // Copy position as words to reproduce the original integer moves.
 // 0x775f30
-void Func_775f30(int index, CVector position, unsigned char r, unsigned char g,
+void MarkTarget(int index, CVector position, unsigned char r, unsigned char g,
                  unsigned char b, unsigned char a, float size, char mode) {
     gCrossHair[index].m_Pos = position;
     gCrossHair[index].m_Size = size;
@@ -126,7 +126,7 @@ void Func_775fc0_445() {
 }
 
 // 0x775fd0
-void Func_775fd0_534(int index) {
+void ClearCrossHairImmediately(int index) {
     gCrossHair[index].m_TimeWhenToDeactivate = gTimeMs - 100;
     gCrossHair[index].m_IsActive = 0;
 }
@@ -334,10 +334,10 @@ void RenderWeaponEffects() {
         CPlaceable* target = 0;
         if (who) {
             int type = who->m_weapons[who->m_currentWeaponSlot].type;
-            CWeaponInfo* info = GetWeaponInfo_7771e0(type, who->GetCurrentWeaponSkill());
+            CWeaponInfo* info = GetWeaponInfo(type, who->GetCurrentWeaponSkill());
             CVector* wp = EntityPos_776(who);
             float range = info->range;
-            target = (CPlaceable*)Func_7715e0(cross[0], cross[1], range + range, *wp, 0, 0);
+            target = (CPlaceable*)FindNearestTargetEntityWithScreenCoors(cross[0], cross[1], range + range, *wp, 0, 0);
         }
         if ((void*)target != gLockTarget_d162d4) {
             gLockTarget_d162d4 = (void*)target;
@@ -374,7 +374,7 @@ void RenderWeaponEffects() {
 void ShutdownWeaponInfo() {}
 
 // 0x7771e0
-CWeaponInfo* GetWeaponInfo_7771e0(int type, char skill) {
+CWeaponInfo* GetWeaponInfo(int type, char skill) {
     short slot = 47;
     if (skill == 0) slot = type + 25;
     else if (skill == 1) slot = type;

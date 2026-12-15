@@ -442,7 +442,7 @@ float g_94b4f8 = 1.0f; // 0x94b4f8
 
 // (redeclaration of Func_545010 dropped: stubbed above)
 bool IsPlaybackGoingOnForCar(CVehicle* veh);                                                                                                                        // 0x45dd80
-void FindObjectsInRange_57dc80(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
+void FindObjectsByPositionInRange(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
 
 // 0x704110
 void CTrailer::ScanForTowLink() {
@@ -466,7 +466,7 @@ void CTrailer::ScanForTowLink() {
     cVar2 = GetTowHitchPos(&a, false, this);
     if (cVar2 == 0) return;
 
-    FindObjectsInRange_57dc80(&a, 10.0f, true, local_8, 0x10, local_70, false, true, false, false, false);
+    FindObjectsByPositionInRange(&a, 10.0f, true, local_8, 0x10, local_70, false, true, false, false, false);
     sVar3 = 0;
     if (0 < local_8[0]) {
         do {

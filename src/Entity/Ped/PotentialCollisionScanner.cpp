@@ -51,7 +51,7 @@ void CAttractorScanner::Func_622610(CPed* ped) {
     CAttractorScanner* b = this;
     if (!b->m_bActive || (ped->m_nPedFlags & 0x100))
         return;
-    CTask* t = (&ped->m_intelligence->m_TaskMgr)->Func_6ad8d0();
+    CTask* t = (&ped->m_intelligence->m_TaskMgr)->GetActiveTask();
     if (t && t->GetTaskType() == 0xe9) {
         b->m_timer.start = gTimeMs;
         b->m_timer.length = 3000;

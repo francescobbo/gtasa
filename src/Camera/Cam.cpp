@@ -37,7 +37,7 @@
 #include "BaseModelInfo.h"
 #include "StaticObjects.h"
 #include "Camera.h"
-#include "CCamSettings.h"
+#include "CHeliCamSettings.h"
 #include "ControllerCameraDrafts.h"
 #include "RecordBuffer.h"
 #include "PlayerInfo.h"
@@ -74,24 +74,24 @@
 #include "VehicleModelInfo.h"
 #include "AccidentManager.h"
 
-// Boundary: CCam and CIdleCam functions of Cam.cpp (0x515c40-0x516ee0): a separate object from the 0x516f00 run (the original calls CIdleCam::Func_516700 from the 0x51b090 run, not inlined: keep them in separate TUs).
-extern char g_bfc063;  // 0xbfc063
+// Boundary: CCam and CIdleCam functions of Cam.cpp (0x515c40-0x516ee0): a separate object from the 0x516f00 run (the original calls CIdleCam::Reset from the 0x51b090 run, not inlined: keep them in separate TUs).
+extern char gUseMouse3rdPerson;  // 0xbfc063
 extern float gTimeStep;            // 0xc0fd50: frame time step (50 = 1 s)
 float GetATanOfXY(float x, float y); // 0x54cbd0
 extern float gTimeStep;  // 0xc0fd50
 extern float gProbeGroundZ; // 0xbfd3a0 ground z (hit z, or the bbox bottom of a small hit model), >= 0
-extern CCamShakeEntry_94 gCamTable_bfc0c0_5235[6];                  // 0xbfc0c0: six CCamShakeEntry_94 entries (see 0x51a240; the static initializer's count)
-float Func_516610(float x, int n);   // 0x516610 x rounded at n decimals
-void Func_5166b0(CVector* v, int n); // 0x5166b0 the same on a vector
+extern CHandShaker gHandShaker[6];                  // 0xbfc0c0: six CHandShaker entries (see 0x51a240; the static initializer's count)
+float FTrunc(float x, int n);   // 0x516610 x rounded at n decimals
+void VecTrunc(CVector* v, int n); // 0x5166b0 the same on a vector
 float GetATanOfXY(float x, float y);                      // 0x54cbd0
 float GetATanOfXY(float x, float y);                           // 0x54cbd0
-void Func_516050(float target, float* cur, float* speed, float accel, float damp, bool isAngle); // 0x516050
+void WellBufferMe(float target, float* cur, float* speed, float accel, float damp, bool isAngle); // 0x516050
 float GetATanOfXY(float x, float y);                   // 0x54cbd0
 extern float gShakeAngle; // 0xbfc06c shake angle (degrees)
 extern float gNearClip;  // 0xccef2c
 // the action names (GXT strings of 0x28 bytes from +0x22d, index (offset - 0x22d) / 0x28)
 float GetATanOfXY(float, float); // 0x54cbd0
-float Func_516610(float, int);  // 0x516610
+float FTrunc(float, int);  // 0x516610
 float GetATanOfXY(float x, float y); // 0x54cbd0 (the angle of (x, y))
 
 // 0x515c40
@@ -120,14 +120,14 @@ float Func_515cf0(float x) { return asin(x); }
 // 0x515ed0
 void CCam::Func_515ed0(int a0, char a1) {
     m_fRoll = a0;
-    field_14 = a1;
+    m_nDoCollisionChecksOnFrameNum = a1;
 }
 
 // 0x515ef0
 void CCam::Func_515ef0(char a0) { m_deltas.pos.field_z_b0 = a0; }
 
 // 0x515f90
-int Func_515f90(int a0) {
+int bIsLampPost(int a0) {
     if (a0 != g_93fda0 && a0 != g_93fda4 && a0 != g_93fda8 && a0 != g_93fe84 && a0 != g_93fe9c && a0 != g_93fdb0 && a0 != g_93fdb4 && a0 != g_93fea8 && a0 != g_93fd84 && a0 != g_93fd8c && a0 != g_93fd90 && a0 != g_93fd94 && a0 != g_93fd9c && a0 != g_93fd98) {
         return 0;
     }
@@ -145,7 +145,7 @@ void Func_516190(float* a) {
 
 // the angle +0xbc back into [-pi, pi]
 // 0x516200
-void CCam::Func_516200() {
+void CCam::ClipBeta() {
     if (m_fHorizontalAngle > PI)
         m_fHorizontalAngle -= 2 * PI;
     else if (m_fHorizontalAngle < -PI)
@@ -153,7 +153,7 @@ void CCam::Func_516200() {
 }
 
 // 0x516250
-bool CCam::Func_516250(float* out) {
+bool CCam::GetBoatLook_L_R_HeightOffset(float* out) {
     if (m_pCamTargetEntity) {
         // +0x4a of the vehicle model info: its handling index
         CBaseModelInfo* mi = gModelInfos[m_pCamTargetEntity->m_modelIndex];
@@ -226,7 +226,7 @@ void CCam::KeepTrackOfTheSpeed(CVector* pos, CVector* target, CVector* up, float
 
 // x rounded at n decimals (half away from zero at digit n + 1)
 // 0x516610
-float Func_516610(float x, int n) {
+float FTrunc(float x, int n) {
     float v = x * (float)pow(10.0, (double)(n + 1));
     if (0.0f <= v)
         v += 5.0;
@@ -240,21 +240,21 @@ float Func_516610(float x, int n) {
 }
 
 // 0x5166b0
-void Func_5166b0(CVector* p0, int a1) {
-    p0->x = Func_516610(p0->x, a1);
-    p0->y = Func_516610(p0->y, a1);
-    p0->z = Func_516610(p0->z, a1);
+void VecTrunc(CVector* p0, int a1) {
+    p0->x = FTrunc(p0->x, a1);
+    p0->y = FTrunc(p0->y, a1);
+    p0->z = FTrunc(p0->z, a1);
 }
 
 // Resets the object; with a set, stamps pad 0's +0x120 with 0xc0fd74.
 // 0x516700
-void CIdleCam::Func_516700(bool a) {
+void CIdleCam::Reset(bool a) {
     this->m_Target = 0;
     this->m_PositionToSlerpFrom.x = 0.0f;
     this->m_PositionToSlerpFrom.y = 0.0f;
     this->m_PositionToSlerpFrom.z = 0.0f;
     this->m_TimeSlerpStarted = -1.0f;
-    this->field_2c = -1.0f;
+    this->m_TimeIdleCamStarted = -1.0f;
     this->m_LastIdlePos.x = 0.0f;
     this->m_TimeLastTargetSelected = -1.0f;
     this->m_ZoomFrom = -1.0f;
@@ -264,12 +264,12 @@ void CIdleCam::Func_516700(bool a) {
     this->m_LastIdlePos.z = 0.0f;
     this->m_TimeTargetEntityWasLastVisible = -1.0f;
     this->m_ZoomState = 0x3;
-    this->field_54 = 0;
+    this->m_TargetLOSCounter = 0;
     this->m_CurFOV = 70.0f;
-    this->field_78 = 0;
+    this->m_bForceAZoomOut = 0;
     this->m_bHasZoomedIn = 0;
     this->m_TimeLastZoomIn = -1.0f;
-    this->field_24 = 1.0f;
+    this->m_SlerpTime = 1.0f;
     if (a)
         CPad::GetPad(0)->LastTimeTouched = gTimeMs;
 }
@@ -286,7 +286,7 @@ void CIdleCam::UpdateIdleTicker() {
 }
 
 // 0x516850
-void CIdleCam::Func_516850(CEntity* target) {
+void CIdleCam::SetTarget(CEntity* target) {
     float now = (float)gTimeMs;
     CEntity* old = m_Target;
     if (old) {
@@ -310,7 +310,7 @@ void CIdleCam::Func_516850(CEntity* target) {
         m_Target = 0;
     }
     this->m_TimeSlerpStarted = now;
-    this->field_54 = 0;
+    this->m_TargetLOSCounter = 0;
     this->m_TimeLastTargetSelected = now;
     this->m_bHasZoomedIn = 0;
 }
@@ -326,38 +326,38 @@ void __stdcall Func_516920(CVector* v, float* elevation, float* heading) {
 // +0xd44) and the current one +0xd48..+0xd50 for model +0xd54
 // 0x516990
 void CCamera::InitCameraVehicleTweaks() {
-    this->field_d48 = 1.0f;
-    this->field_d4c = 1.0f;
-    this->field_d54 = -1;
-    this->field_d50 = 0.0f;
+    this->m_VehicleTweakLenMod = 1.0f;
+    this->m_VehicleTweakTargetZMod = 1.0f;
+    this->m_VehicleTweakLastModelId = -1;
+    this->m_VehicleTweakPitchMod = 0.0f;
     if (this->m_bCameraVehicleTweaksInitialized)
         return;
     for (int i = 0; i < 5; i++) {
-        field_cf4[i].ModelID = -1;
-        field_cf4[i].Dist = 1.0f;
-        field_cf4[i].Alt = 1.0f;
-        field_cf4[i].Angle = 0.0f;
+        m_VehicleTweaks[i].m_ModelId = -1;
+        m_VehicleTweaks[i].m_LenMod = 1.0f;
+        m_VehicleTweaks[i].m_TargetZMod = 1.0f;
+        m_VehicleTweaks[i].m_PitchMod = 0.0f;
     }
-    this->field_cf4[0].ModelID = 0x1f5;
-    this->field_cf4[0].Dist = 1.0f;
-    this->field_cf4[0].Alt = 1.0f;
-    this->field_cf4[0].Angle = 0.178997f;
+    this->m_VehicleTweaks[0].m_ModelId = 0x1f5;
+    this->m_VehicleTweaks[0].m_LenMod = 1.0f;
+    this->m_VehicleTweaks[0].m_TargetZMod = 1.0f;
+    this->m_VehicleTweaks[0].m_PitchMod = 0.178997f;
     this->m_bCameraVehicleTweaksInitialized = 1;
 }
 
 // selects the entry for the vehicle's model (+0x22) when it changed
 // 0x516a80
 void CCamera::ApplyVehicleCameraTweaks(CEntity* veh) {
-    if (veh->m_modelIndex == this->field_d54)
+    if (veh->m_modelIndex == this->m_VehicleTweakLastModelId)
         return;
     InitCameraVehicleTweaks();
     for (int i = 0; i < 5; i++) {
-        CamTweak* e = &field_cf4[i];
-        if (e->ModelID >= 0 && e->ModelID == veh->m_modelIndex) {
-            this->field_d48 = e->Dist;
-            this->field_d54 = e->ModelID;
-            this->field_d4c = e->Alt;
-            this->field_d50 = e->Angle;
+        CVehicleCamTweak* e = &m_VehicleTweaks[i];
+        if (e->m_ModelId >= 0 && e->m_ModelId == veh->m_modelIndex) {
+            this->m_VehicleTweakLenMod = e->m_LenMod;
+            this->m_VehicleTweakLastModelId = e->m_ModelId;
+            this->m_VehicleTweakTargetZMod = e->m_TargetZMod;
+            this->m_VehicleTweakPitchMod = e->m_PitchMod;
             return;
         }
     }
@@ -408,7 +408,7 @@ bool CCam::RotCamIfInFrontCar(CVector* pos, float heading) {
     if ((look == 1 || back == 1 || gCamera.m_bUseTransitionBeta == 1) && &gCamera.m_cams[gCamera.m_nActiveCam] == this)
         active = true;
     if (m_bFixingBeta || active) {
-        Func_516050(heading, h, &m_fBetaSpeed, 0.1f, 0.003f, 1);
+        WellBufferMe(heading, h, &m_fBetaSpeed, 0.1f, 0.003f, 1);
         if (gCamera.m_bCamDirectlyBehind == 1 && &gCamera.m_cams[gCamera.m_nActiveCam] == this)
             *h = heading;
         if (gCamera.m_bCamDirectlyInFront == 1 && &gCamera.m_cams[gCamera.m_nActiveCam] == this)
@@ -433,7 +433,7 @@ bool CCam::RotCamIfInFrontCar(CVector* pos, float heading) {
 
 // 0x516ee0
 bool CCam::Using3rdPersonMouseCam() {
-    if (g_bfc063 && m_nMode == 4) {
+    if (gUseMouse3rdPerson && m_nMode == 4) {
         return true;
     }
     return false;

@@ -628,7 +628,7 @@ int gGenTrainGenerationNode; // 0xcb91bc name: Android CTrain::GenTrain_Generati
 int gDeterministicTrainConfig; // 0xcb9204 name: Android CTrain::DoTrainGenerationAndRemoval static DeterministicTrainConfig
 extern short gWeatherRegion;                      // 0xd0d064
 int gTrainConfigs[16][16] = {537, 569, 569, 569, 569, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 538, 570, 570, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 538, 570, 570, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 537, 569, 569, 569, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 538, 570, 570, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 538, 570, 570, 570, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 537, 569, 569, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 538, 570, 570, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 449, 449, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 449, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 537, 569, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 538, 570, 570, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 537, 569, 569, 569, 537, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 537, 569, 569, 569, 569, 569, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 449, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 538}; // 0x94b528 name: Android Train.cpp static TrainConfigs[16][16] (0-terminated model lists, one per config; 16 rows: row 16 (0x94b928) is float data)
-CVector* FindPlayerCoors_560ce0(CVector* out, int n); // 0x560ce0
+CVector* FindPlayerCoors(CVector* out, int n); // 0x560ce0
 void WorldRemove(class CEntity* e);                    // 0x57c480
 void RequestModel_408b00(int id, int flags);      // 0x408b00
 void SetModelIsDeletable(int id);          // 0x40a060
@@ -784,7 +784,7 @@ void TrainGeneration() {
         gPlayerNearStation = 0;
         for (int i = 0; i < 6; i++) {
             CVector pp;
-            CVector* q = FindPlayerCoors_560ce0(&pp, -1);
+            CVector* q = FindPlayerCoors(&pp, -1);
             float dx = gTrainStations[i].x - q->x;
             float dy = gTrainStations[i].y - q->y;
             float d = sqrtf(dx * dx + dy * dy);
@@ -886,9 +886,9 @@ void TrainGeneration() {
     bool walk = range > d;
     if (walk) {
         CVector pp;
-        if (!(np.z + 6.0 > FindPlayerCoors_560ce0(&pp, -1)->z)) {
+        if (!(np.z + 6.0 > FindPlayerCoors(&pp, -1)->z)) {
             CVector qq;
-            CVector* q = FindPlayerCoors_560ce0(&qq, -1);
+            CVector* q = FindPlayerCoors(&qq, -1);
             CVector qv;
             qv.x = q->x;
             qv.y = q->y;
@@ -986,7 +986,7 @@ void MarkPlaybackArea(CVector pos, float radius, CPhysical* vehicle, bool onlyVe
 }
 
 extern float gTimeStep;                                                                                   // 0xc0fd50
-extern char g_c33928;                                                                                     // 0xc33928
+extern char gbModelViewer;                                                                                     // 0xc33928
 float TrainScriptProximity_444580(CVector position, CVector velocity, char bothDirections, CVector* out); // 0x444580
 void ScanForPedDanger(CVehicle* vehicle);                                                                     // 0x42ecb0
 
@@ -1320,7 +1320,7 @@ void CTrain::ProcessControl() {
     train->m_vehicleFlagBytes[1] &= ~0x20;
     CAEVehicleAudioEntity* audio = &train->GetVehicleAudio();
     audio->Service();
-    if (g_c33928)
+    if (gbModelViewer)
         return;
     CVector previousPosition = *PLACEABLE_POS(train);
     float previousHeading = TrainHeading_708(train);

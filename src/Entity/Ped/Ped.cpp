@@ -459,9 +459,9 @@ extern char gNightVision; // 0xcdb1e6
 extern char gInfraredVision; // 0xcdb1e7
 // 0x5ff800
 void CPed::Func_5ff800() {
-    CWeapon* weapon = &m_weapons[GetWeaponInfo_7771e0(0x2d, 1)->slot];
+    CWeapon* weapon = &m_weapons[GetWeaponInfo(0x2d, 1)->slot];
     if (weapon && (weapon->type == 0x2d || weapon->type == 0x2c)) {
-        int model = GetWeaponInfo_7771e0(weapon->type, 1)->model;
+        int model = GetWeaponInfo(weapon->type, 1)->model;
         if (weapon->type == 0x2d)
             AttachHeadClump_5ff7b0(model, &gInfraredVision);
         else
@@ -478,10 +478,10 @@ unsigned char CPed::GetWeaponSkill(int type) {
         int pedType = m_pedType;
         if (pedType == 0 || pedType == 1) {
             int stat = GetSkillStatIndex(type);
-            int w = GetWeaponInfo_7771e0(type, 2)->m_nReqStatLevel;
+            int w = GetWeaponInfo(type, 2)->m_nReqStatLevel;
             if (Func_56f540((unsigned short)stat) >= w)
                 return 2;
-            w = GetWeaponInfo_7771e0(type, 1)->m_nReqStatLevel;
+            w = GetWeaponInfo(type, 1)->m_nReqStatLevel;
             if (Func_56f540((unsigned short)stat) >= w)
                 return 1;
             return 0;
@@ -887,7 +887,7 @@ void CPed::SetPositionInVehicle() {
     } else
         m_fCurrentRotation = ((CPlaceable*)v)->GetHeading(); // a call here (0x60047f is the case above)
     m_fAimingRotation = m_fCurrentRotation;
-    SetMatrix_560620(&m);
+    SetMatrix(&m);
 }
 
 void ClearBlip(unsigned type, int entity); // 0x5a52d0
@@ -931,7 +931,7 @@ CVector gBoneOffsets_9441e0[303] = { // 0x9441e0 (CVector per bone id (ids above
 };
 // the bone's position: from the skin's matrices (updated first when update), else from the offset table
 // 0x600510
-void CPed::GetBonePosition_600510(CVector* out, int bone, bool update) {
+void CPed::GetBonePosition(CVector* out, int bone, bool update) {
     if (update) {
         if (!(m_nThirdPedFlags & 0x400)) {
             UpdateRpHAnim();
@@ -1312,9 +1312,9 @@ void CPed::AddFootstepEffects(int foot, int moving) {
         return;
     CVector pos;
     if (foot)
-        GetBonePosition_600510(&pos, 0x2b, false);
+        GetBonePosition(&pos, 0x2b, false);
     else
-        GetBonePosition_600510(&pos, 0x35, false);
+        GetBonePosition(&pos, 0x35, false);
     CMatrix* m = m_matrix;
     CVector up = m->up, right = m->right;
     pos.z = (float)(pos.z - 0.1f);
@@ -1590,22 +1590,22 @@ void CPed::SetCurrentWeaponSlot(int slot) {
     if (slot == -1)
         return;
     if (m_weapons[m_currentWeaponSlot].type)
-        RemoveWeaponModel(GetWeaponInfo_7771e0(m_weapons[m_currentWeaponSlot].type, 1)->model);
+        RemoveWeaponModel(GetWeaponInfo(m_weapons[m_currentWeaponSlot].type, 1)->model);
     m_currentWeaponSlot = (char)slot;
     if (m_playerData)
         m_playerData->m_nChosenWeapon = (char)slot;
     if (m_weapons[slot].type) {
         int currentWeapon = m_weapons[m_currentWeaponSlot].type;
-        CWeaponInfo* info = GetWeaponInfo_7771e0(currentWeapon, 1);
+        CWeaponInfo* info = GetWeaponInfo(currentWeapon, 1);
         AddWeaponModel(info->model);
     }
 }
 
 // 0x6023d0
 void CPed::Func_6023d0() {
-    CWeapon* weapon = &m_weapons[GetWeaponInfo_7771e0(0x2d, 1)->slot];
+    CWeapon* weapon = &m_weapons[GetWeaponInfo(0x2d, 1)->slot];
     if (weapon && (weapon->type == 0x2d || weapon->type == 0x2c)) {
-        int model = GetWeaponInfo_7771e0(weapon->type, 1)->model;
+        int model = GetWeaponInfo(weapon->type, 1)->model;
         RemoveHeadClump();
         weapon->field_15 = 0;
         if (weapon == &m_weapons[m_currentWeaponSlot])
@@ -1618,7 +1618,7 @@ void CPed::Func_6023d0() {
 // 0x602450
 int CPed::GiveWeapon(int type, int ammo, int unused) {
 #define W m_weapons
-    int slot = GetWeaponInfo_7771e0(type, 1)->slot;
+    int slot = GetWeaponInfo(type, 1)->slot;
     if (W[slot].type == type) {
         if (slot == 10)
             return 10;
@@ -1634,16 +1634,16 @@ int CPed::GiveWeapon(int type, int ammo, int unused) {
         if (W[slot].type) {
             if (slot == 3 || slot == 4 || slot == 5)
                 ammo += W[slot].total;
-            RemoveWeaponModel(GetWeaponInfo_7771e0(W[slot].type, 1)->model);
-            int newSlot = GetWeaponInfo_7771e0(type, 1)->slot;
-            if (newSlot == GetWeaponInfo_7771e0(0x2d, 1)->slot)
+            RemoveWeaponModel(GetWeaponInfo(W[slot].type, 1)->model);
+            int newSlot = GetWeaponInfo(type, 1)->slot;
+            if (newSlot == GetWeaponInfo(0x2d, 1)->slot)
                 RemoveHeadClump();
             W[slot].Shutdown();
         }
         W[slot].Initialise(type, ammo, this);
         if (slot == m_currentWeaponSlot && !(m_nPedFlags & 0x100)) {
             int active = W[m_currentWeaponSlot].type;
-            CWeaponInfo* info = GetWeaponInfo_7771e0(active, 1);
+            CWeaponInfo* info = GetWeaponInfo(active, 1);
             AddWeaponModel(info->model);
         }
     }
@@ -1655,18 +1655,18 @@ int CPed::GiveWeapon(int type, int ammo, int unused) {
 
 // 0x602660
 void CPed::SetCurrentWeapon(int type) {
-    int slot = GetWeaponInfo_7771e0(type, 1)->slot;
+    int slot = GetWeaponInfo(type, 1)->slot;
     SetCurrentWeaponSlot(slot);
 }
 
 // 0x602690
 void CPed::RemoveWeapon(int type) {
-    int slot = GetWeaponInfo_7771e0(type, 1)->slot;
+    int slot = GetWeaponInfo(type, 1)->slot;
     if (slot != -1) {
         CWeapon* weapon = &m_weapons[slot];
         if (weapon->type == type) {
             if (m_currentWeaponSlot == slot) {
-                CWeaponInfo* info = GetWeaponInfo_7771e0(0, 1);
+                CWeaponInfo* info = GetWeaponInfo(0, 1);
                 SetCurrentWeaponSlot(info->slot);
             }
             weapon->Shutdown();
@@ -1683,7 +1683,7 @@ void CPed::RemoveAllWeapons() {
     RemoveHeadClump();
     for (int i = 0; i < 13; i++)
         m_weapons[i].Shutdown();
-    SetCurrentWeaponSlot(GetWeaponInfo_7771e0(0, 1)->slot);
+    SetCurrentWeaponSlot(GetWeaponInfo(0, 1)->slot);
 }
 
 // entering a vehicle (player data +0x34 |= 0x800): a player may keep a drive-by weapon (slot 4 types
@@ -1712,12 +1712,12 @@ void CPed::SelectWeaponForVehicle(int a0) {
             goto give;
         }
     }
-    RemoveWeaponModel(GetWeaponInfo_7771e0(m_weapons[m_currentWeaponSlot].type, 1)->model);
+    RemoveWeaponModel(GetWeaponInfo(m_weapons[m_currentWeaponSlot].type, 1)->model);
     return;
 give:
     if (m_nSavedWeapon == 0x37)
         m_nSavedWeapon = m_weapons[m_currentWeaponSlot].type;
-    int currentSlot = GetWeaponInfo_7771e0(m_weapons[slot].type, 1)->slot;
+    int currentSlot = GetWeaponInfo(m_weapons[slot].type, 1)->slot;
     SetCurrentWeaponSlot(currentSlot);
 }
 
@@ -1729,13 +1729,13 @@ void CPed::RestoreSavedWeapon() {
     if (ped->m_pedType == 0 || ped->m_pedType == 1) {
         int saved = ped->m_nSavedWeapon;
         if (saved != 0x37) {
-            ped->SetCurrentWeaponSlot(GetWeaponInfo_7771e0(saved, 1)->slot);
+            ped->SetCurrentWeaponSlot(GetWeaponInfo(saved, 1)->slot);
             ped->m_nSavedWeapon = 0x37;
             return;
         }
     }
     int type = ped->m_weapons[ped->m_currentWeaponSlot].type;
-    ped->AddWeaponModel(GetWeaponInfo_7771e0(type, 1)->model);
+    ped->AddWeaponModel(GetWeaponInfo(type, 1)->model);
 }
 
 // 0x602910
@@ -1747,7 +1747,7 @@ void CPed::SaveWeaponAndSelectUnarmed() {
 // 0x602940
 void CPed::RestoreSavedWeaponSlot_602940() {
     if (m_nSavedWeapon != 0x37) {
-        SetCurrentWeaponSlot(GetWeaponInfo_7771e0(m_nSavedWeapon, 1)->slot);
+        SetCurrentWeaponSlot(GetWeaponInfo(m_nSavedWeapon, 1)->slot);
         m_nSavedWeapon = 0x37;
     }
 }
@@ -1831,7 +1831,7 @@ void CPed::DoPreRender() {
             RwMatrixRotate(f + 0x10, &gAxisX, a, 1);
         }
     }
-    if ((m_flags & 0x80) && (short)gCurColours_c0f6a0.field_48_32) {
+    if ((m_flags & 0x80) && (short)gCurColours.field_48_32) {
         char task2bd = 0, inCarTask = 0;
         CTask* t2bd = 0;
         CTaskManager* tm = &m_intelligence->m_TaskMgr;
@@ -1849,7 +1849,7 @@ void CPed::DoPreRender() {
         bool doStatic = true;
         if (realTime) {
             CVector b;
-            GetBonePosition_600510(&b, 0, false);
+            GetBonePosition(&b, 0, false);
             CVector* c = Pos_6029(&gCamera);
             float d2 = (b.y - c->y) * (b.y - c->y) + (b.x - c->x) * (b.x - c->x);
             if (gRtShadowRange2 < d2 || (m_physicalFlags & 0x100)) {
@@ -1874,7 +1874,7 @@ void CPed::DoPreRender() {
                             bl = 1;
                     }
                 }
-                GetBonePosition_600510(&b, 3, false);
+                GetBonePosition(&b, 3, false);
                 bool sel;
                 if (IsAlive() && !(Pos_6029(this)->z - 0.20000000298023224 > b.z))
                     sel = bl != 0;
@@ -2266,7 +2266,7 @@ CEntity* CPed::Func_6040f0(CEntity* entity, CVector offset, int heading, float a
     }
     if (pedType != 0 && pedType != 1) {
         GiveWeapon(weapon, 30000, 1);
-        CWeaponInfo* info = GetWeaponInfo_7771e0(weapon, 1);
+        CWeaponInfo* info = GetWeaponInfo(weapon, 1);
         SetCurrentWeaponSlot(info->slot);
         PositionOnAttachedEntity();
         return entity;
@@ -2281,7 +2281,7 @@ CEntity* CPed::Func_6040f0(CEntity* entity, CVector offset, int heading, float a
         camMode = 0x2e;
     } else {
         if (entity->m_modelIndex == 0x152) {
-            CWeaponInfo* info = GetWeaponInfo_7771e0(weapon, 1);
+            CWeaponInfo* info = GetWeaponInfo(weapon, 1);
             if (((info->flags >> 2) & 1) == 0) {
                 gCamera.SetNewPlayerWeaponMode(0x41, 0, 0);
                 m_playerData->m_nPlayerFlags |= 8u;
@@ -2337,7 +2337,7 @@ void CPed::DetachFromEntity() {
         if (this->m_nSavedWeapon != 0x37) {
             this->m_weapons[this->m_currentWeaponSlot].inClip = 0;
             this->m_weapons[this->m_currentWeaponSlot].total = 0;
-            CWeaponInfo* pWeaponInfo = GetWeaponInfo_7771e0(this->m_nSavedWeapon, '\x01');
+            CWeaponInfo* pWeaponInfo = GetWeaponInfo(this->m_nSavedWeapon, '\x01');
             this->SetCurrentWeaponSlot(pWeaponInfo->slot);
             this->m_weapons[this->m_currentWeaponSlot].total =
                 this->m_attachSavedAmmo;
@@ -2506,7 +2506,7 @@ CPed::~CPed() {
     RemoveHeadClump();
     for (int i = 0; i < 13; i++)
         m_weapons[i].Shutdown();
-    SetCurrentWeaponSlot(GetWeaponInfo_7771e0(0, 1)->slot);
+    SetCurrentWeaponSlot(GetWeaponInfo(0, 1)->slot);
     if (m_nSecondPedFlags & 0x10000)
         g_c9d010_604--;
     PedStatsInit(this, 1);
@@ -2525,7 +2525,7 @@ CPed::~CPed() {
 
 // 0x6051b0 target: ??_GCPed@@UAEPAXI@Z
 
-CVector* FindPlayerCoors_560ce0(CVector* out, int player);                                                       // 0x560ce0
+CVector* FindPlayerCoors(CVector* out, int player);                                                       // 0x560ce0
 int GetClumpPluginInt(void* clump);                                                                              // 0x767220
 void SetClumpPluginInt(void* clump, int a);                                                                      // 0x767200
 CColPoint gColPoints_c96190_605[32]; // 0xc96190 32 points: gap 0x580 = 32 * 0x2c (CColPoint), next referenced = next global 0xc96710
@@ -2563,7 +2563,7 @@ void CPed::ProcessControl() {
         if (gCurrArea)
             return;
         CVector v;
-        if (!(FindPlayerCoors_560ce0(&v, -1)->z <= 950.0))
+        if (!(FindPlayerCoors(&v, -1)->z <= 950.0))
             return;
     }
     if ((m_randomSeed + gFrameCounter) % 32 == 0)
@@ -2606,7 +2606,7 @@ void CPed::ProcessControl() {
     m_nThirdPedFlags &= 0x7ffffffe;
     m_nFourthPedFlags &= 0xffefbeff;
     if (t > 0) {
-        unsigned ms = Func_41cbe0();
+        unsigned ms = GetTimeElapsedInMilliseconds();
         short rate = this->m_nWeaponGunFlashAlphaProgMP1;
         if ((unsigned)(int)t <= (rate * ms))
             this->m_nWeaponGunflashAlphaMP1 = 0;
@@ -2615,7 +2615,7 @@ void CPed::ProcessControl() {
     }
     t = this->m_nWeaponGunflashAlphaMP2;
     if (t > 0) {
-        unsigned ms = Func_41cbe0();
+        unsigned ms = GetTimeElapsedInMilliseconds();
         short rate = this->m_nWeaponGunFlashAlphaProgMP2;
         if ((unsigned)(int)t <= (rate * ms))
             this->m_nWeaponGunflashAlphaMP2 = 0;
@@ -2723,7 +2723,7 @@ void CPed::Func_604ce0(float param_2) {
         this->m_pedIK.m_flags = this->m_pedIK.m_flags & 0xfffffffb;
     }
     bVar1 = this->GetWeaponSkill(this->m_weapons[this->m_currentWeaponSlot].type);
-    pvVar2 = GetWeaponInfo_7771e0(this->m_weapons[this->m_currentWeaponSlot].type, (char)bVar1);
+    pvVar2 = GetWeaponInfo(this->m_weapons[this->m_currentWeaponSlot].type, (char)bVar1);
     bool bFlag = (bool)((pvVar2->flags >> 1) & 1);
     if (bFlag) {
         this->m_pedIK.m_flags = this->m_pedIK.m_flags | 4;
@@ -2738,7 +2738,7 @@ bool CPed::CanWeRunAndFireWithWeapon() {
     int type = m_weapons[(int)m_currentWeaponSlot].type;
     unsigned char skill = GetWeaponSkill(type);
     int type2 = m_weapons[(int)m_currentWeaponSlot].type;
-    CWeaponInfo* info = GetWeaponInfo_7771e0(type2, (char)skill);
+    CWeaponInfo* info = GetWeaponInfo(type2, (char)skill);
     unsigned char result = (info->flags >> 1);
     result &= 1;
     return result;
@@ -2749,8 +2749,8 @@ void RequestModel_408b00(int id, int flags);   // 0x408b00
 void CPed::GivePendingWeapon() {
     if (m_nDelayedWeapon == 0x37)
         return;
-    int m1 = GetWeaponInfo_7771e0(m_nDelayedWeapon, 1)->model;
-    int m2 = GetWeaponInfo_7771e0(m_nDelayedWeapon, 1)->model2;
+    int m1 = GetWeaponInfo(m_nDelayedWeapon, 1)->model;
+    int m2 = GetWeaponInfo(m_nDelayedWeapon, 1)->model2;
     if (m1 != -1)
         RequestModel_408b00(m1, 8);
     if (m2 != -1)
@@ -2813,12 +2813,12 @@ void CPed::Func_604fc0() {
             case 0x16:
                 if (((this->m_randomSeed & 0x3ff) < 200) && (this->m_nDelayedWeapon == 0x37)) {
                     this->SetPendingWeapon(4, 0x32);
-                    pvVar1 = GetWeaponInfo_7771e0(4, '\x01');
+                    pvVar1 = GetWeaponInfo(4, '\x01');
                     this->SetCurrentWeaponSlot(pvVar1->slot);
                 }
                 if (((this->m_randomSeed & 0x3ff) < 400) && (this->m_nDelayedWeapon == 0x37)) {
                     this->SetPendingWeapon(0x16, 0x32);
-                    pvVar1 = GetWeaponInfo_7771e0(0x16, '\x01');
+                    pvVar1 = GetWeaponInfo(0x16, '\x01');
                     this->SetCurrentWeaponSlot(pvVar1->slot);
                     return;
                 }
@@ -2835,7 +2835,7 @@ void CPed::Func_604fc0() {
             case 0x10:
                 if (((this->m_randomSeed & 0x3ff) < 400) && (this->m_nDelayedWeapon == 0x37)) {
                     this->SetPendingWeapon(0x16, 0x32);
-                    pvVar1 = GetWeaponInfo_7771e0(0x16, '\x01');
+                    pvVar1 = GetWeaponInfo(0x16, '\x01');
                     this->SetCurrentWeaponSlot(pvVar1->slot);
                 }
                 break;
@@ -2875,18 +2875,18 @@ void CPed::Func_605100() {
         (this->m_nDelayedWeapon == 0x37)) {
         if (gCheatActive[77] != '\0') {
             SetPendingWeapon(0x1e, 200);
-            pvW = GetWeaponInfo_7771e0(0x1e, '\x01');
+            pvW = GetWeaponInfo(0x1e, '\x01');
             SetCurrentWeaponSlot(pvW->slot);
             return;
         }
         if (gCheatActive[78] != '\0') {
             SetPendingWeapon(0x23, 200);
-            pvW = GetWeaponInfo_7771e0(0x23, '\x01');
+            pvW = GetWeaponInfo(0x23, '\x01');
             SetCurrentWeaponSlot(pvW->slot);
             return;
         }
         SetPendingWeapon(0x16, 200);
-        pvW = GetWeaponInfo_7771e0(0x16, '\x01');
+        pvW = GetWeaponInfo(0x16, '\x01');
         SetCurrentWeaponSlot(pvW->slot);
     }
     return;

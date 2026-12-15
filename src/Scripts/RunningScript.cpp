@@ -154,7 +154,7 @@ void SetupPlayerPed(int idx);                                  // 0x62aca0
 void DeactivatePlayerPed(int idx);                             // 0x6260a0
 void ReactivatePlayerPed(int idx);                             // 0x6260c0
 float FindGroundZFor2DCoord(float x, float y);                 // 0x5829f0
-void Func_517000(CCamera* camera, float strength);             // 0x517000 (cdecl)
+void CamShakeNoPos(CCamera* camera, float strength);             // 0x517000 (cdecl)
 typedef char CSequence_46ad_size_check[sizeof(CTaskComplexSequence) == 0x40 || sizeof(void*) != 4 ? 1 : -1];
 extern int gOpenSequence; // 0x946bb8
 

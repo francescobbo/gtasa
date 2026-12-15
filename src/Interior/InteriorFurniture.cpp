@@ -112,7 +112,7 @@ CEntity* Interior_c::Func_5a82c0(Furniture_c* param_1, int param_2, int param_3,
     entry->m_pObject = (CObject*)obj;
     // virtual slot 6 (+0x18) of the new object is CEntity::SetModelIndexNoCreate (0x543000), called with the furniture's model id (+0x8)
     obj->SetModelIndexNoCreate((int)cfg->ModelId());
-    obj->SetMatrix_560620(&m_out);
+    obj->SetMatrix(&m_out);
     obj->m_areaCode = (unsigned char)m_areaCode; // the byte at this+0x10 goes to the object's +0x2f
     obj->m_flags |= 0x10000u;
     obj->m_flags |= 0x400000u;

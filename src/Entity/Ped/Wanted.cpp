@@ -120,7 +120,7 @@ void InitialiseWantedStaticVariables() {
 }
 
 extern int gMaxChaos;                             // 0x940884
-void IncrementStat_572cd0(unsigned short stat, float v); // 0x572cd0
+void IncrementStat(unsigned short stat, float v); // 0x572cd0
 // wanted level (+0x2c) from the chaos value (+0), clamped to the maximum (0x940884);
 // +0x19/+0x1a/+0x1c cop counts per level (placeholder meaning)
 // 0x57adf0
@@ -131,44 +131,44 @@ void CWanted::UpdateWantedLevel() {
         b->m_ChaosLevel = gMaxChaos;
     int chaos = b->m_ChaosLevel;
     if (chaos >= 4600) {
-        IncrementStat_572cd0(0x83, (float)(6 - old));
+        IncrementStat(0x83, (float)(6 - old));
         this->m_WantedLevel = 6;
         this->m_MaxCopsInPursuit = 10;
         this->field_1a = 3;
         this->m_ChanceOnRoadBlock = 30;
     } else if (chaos >= 2400) {
-        IncrementStat_572cd0(0x83, (float)(5 - old));
+        IncrementStat(0x83, (float)(5 - old));
         this->m_WantedLevel = 5;
         this->m_MaxCopsInPursuit = 8;
         this->field_1a = 3;
         this->m_ChanceOnRoadBlock = 24;
     } else if (chaos >= 1200) {
-        IncrementStat_572cd0(0x83, (float)(4 - old));
+        IncrementStat(0x83, (float)(4 - old));
         this->m_WantedLevel = 4;
         this->m_MaxCopsInPursuit = 6;
         this->field_1a = 2;
         this->m_ChanceOnRoadBlock = 18;
     } else if (chaos >= 550) {
-        IncrementStat_572cd0(0x83, (float)(3 - old));
+        IncrementStat(0x83, (float)(3 - old));
         this->m_WantedLevel = 3;
         this->m_MaxCopsInPursuit = 4;
         this->field_1a = 2;
         this->m_ChanceOnRoadBlock = 12;
     } else if (chaos >= 180) {
-        IncrementStat_572cd0(0x83, (float)(2 - old));
+        IncrementStat(0x83, (float)(2 - old));
         this->m_WantedLevel = 2;
         this->m_MaxCopsInPursuit = 3;
         this->field_1a = 2;
         this->m_ChanceOnRoadBlock = 0;
     } else if (chaos >= 50) {
-        IncrementStat_572cd0(0x83, (float)(1 - old));
+        IncrementStat(0x83, (float)(1 - old));
         this->m_WantedLevel = 1;
         this->m_MaxCopsInPursuit = 1;
         this->field_1a = 1;
         this->m_ChanceOnRoadBlock = 0;
     } else {
         if (old == 1)
-            IncrementStat_572cd0(0x84, 1.0f);
+            IncrementStat(0x84, 1.0f);
         this->m_WantedLevel = 0;
         this->m_MaxCopsInPursuit = 0;
         this->field_1a = 0;
@@ -315,7 +315,7 @@ void CWanted::CheatWantedLevel(int a0) {
 }
 
 // 0x57b710
-int Func_57b710(CVector pos, float radius) {
+int WorkOutPolicePresence(CVector pos, float radius) {
     ObjectPool<CPed>* pool = gPedPool;
     int n = 0;
     for (int i = pool->size; i;) {
@@ -430,7 +430,7 @@ void CWanted::RemovePursuitCop(CPed* cop) {
 }
 
 extern short gWeatherRegion;                           // 0xd0d064 (placeholder meaning)
-CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
+CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 void CheckRestrictedAreas(char a);                     // 0x444410
 void SetStatValue(unsigned short stat, float v);       // 0x570900
 void Func_572f40(unsigned short stat, float v);        // 0x572f40
@@ -463,8 +463,8 @@ void CWanted::Func_57beb0() {
                 this->m_LastTimeWantedDecreased = gTimeMs;
             } else {
                 CVector tmp;
-                CVector* p = FindPlayerCoors_560ce0(&tmp, -1);
-                if (!Func_57b710(*p, 18.0f)) {
+                CVector* p = FindPlayerCoors(&tmp, -1);
+                if (!WorkOutPolicePresence(*p, 18.0f)) {
                     this->m_LastTimeWantedDecreased = gTimeMs;
                     if (calm)
                         m_ChaosLevel -= 2;
@@ -552,7 +552,7 @@ void CWanted::ClearWantedLevelAndGoOnParole() {
     CWanted* puVar1;
     CWanted* iVar2;
 
-    IncrementStat_572cd0((unsigned int)0x84,((float)m_WantedLevel));
+    IncrementStat((unsigned int)0x84,((float)m_WantedLevel));
     puVar1 = FindPlayerWanted(-1);
     m_ChaosLevelBeforeParole = puVar1->m_ChaosLevel;
     iVar2 = FindPlayerWanted(-1);

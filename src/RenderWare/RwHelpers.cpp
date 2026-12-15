@@ -53,7 +53,7 @@ void Func_7612a0() {
     SetRenderState(0xb, 6);
     SetRenderState(0xd, 0xff000000);
     SetRenderState(0xe, 0);
-    SetRenderState(0xf, (((gCurColours_c0f6a0.m_nSkyBottomRed | 0xffffff00) << 8 | gCurColours_c0f6a0.m_nSkyBottomGreen) << 8) | gCurColours_c0f6a0.m_nSkyBottomBlue);
+    SetRenderState(0xf, (((gCurColours.m_nSkyBottomRed | 0xffffff00) << 8 | gCurColours.m_nSkyBottomGreen) << 8) | gCurColours.m_nSkyBottomBlue);
     SetRenderState(0x10, 1);
     SetRenderState(0x14, 1);
     SetRenderState(0x1d, 5);

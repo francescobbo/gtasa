@@ -1012,7 +1012,7 @@ bool CPad::GetForceCameraBehindPlayer() {
 char gInvertControls; // 0xc007a2 (invert) name: behaviour: toggled by menu action 22 (Android enum MENUOPT_ONOFF_INVERT_CONTROLS), negates the look y axis
 // a ped on foot or a vehicle passenger also steers with the left stick when it is deflected more
 static bool UsesBothSticks_551(CPed* ped) {
-    if (g_bfc063 || !ped)
+    if (gUseMouse3rdPerson || !ped)
         return false;
     if (ped->m_attachedTo)
         return true;
@@ -1336,7 +1336,7 @@ unsigned int CPad::FirstPersonWalkLeftRight(CPed* ped) {
     unsigned int uVar1;
 
     uVar1 = 0;
-    if ((DisablePlayerControls == 0) && (gDraft_c007a3 != '\0' || (g_bfc063 != '\0'))) {
+    if ((DisablePlayerControls == 0) && (gDraft_c007a3 != '\0' || (gUseMouse3rdPerson != '\0'))) {
         if ((ped != 0) && (ped->m_attachedTo != 0)) {
             return 0;
         }
@@ -1354,7 +1354,7 @@ unsigned int CPad::FirstPersonWalkUpDown(CPed* ped) {
     unsigned int uVar1;
 
     uVar1 = 0;
-    if ((this->DisablePlayerControls == 0) && (gDraft_c007a3 != '\0' || (g_bfc063 != '\0'))) {
+    if ((this->DisablePlayerControls == 0) && (gDraft_c007a3 != '\0' || (gUseMouse3rdPerson != '\0'))) {
         if ((ped != 0) && (ped->m_attachedTo != 0)) {
             return 0;
         }
@@ -1503,7 +1503,7 @@ unsigned short CPad::FirstPersonAimLeftRight(CPed* ped) {
             s2 = (short)this->NewState.RightStickX;
         }
         // the original compares in both branches (the condition is not merged)
-        if (g_bfc063 == 0) {
+        if (gUseMouse3rdPerson == 0) {
             if (gDraft_c007a3 != 0) {
                 if (ped != 0 && ped->m_attachedTo != 0) {
                     if (fabsf((float)s2) > fabsf((float)s3))
@@ -1536,7 +1536,7 @@ short CPad::FirstPersonAimUpDown(CPed* ped) {
             s2 = (short)this->NewState.RightStickY;
         }
         // the original compares in both branches (the condition is not merged)
-        if (g_bfc063 == 0) {
+        if (gUseMouse3rdPerson == 0) {
             if (gDraft_c007a3 != 0) {
                 if (ped != 0 && ped->m_attachedTo != 0) {
                     if (fabsf((float)s2) > fabsf((float)s3))

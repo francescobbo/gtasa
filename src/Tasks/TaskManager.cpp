@@ -156,7 +156,7 @@ bool CTaskSimpleInAir::ProcessPed(CPed* p) {
                 v.y = m->up.y * f;
                 v.z = f * m->up.z;
                 ped->ApplyMoveForce(v);
-                m_nProcessCounter += Func_41cbe0();
+                m_nProcessCounter += GetTimeElapsedInMilliseconds();
             }
         }
     } else {
@@ -398,7 +398,7 @@ bool CTaskSimpleClimb::ProcessPed(CPed* p) {
 
             if ((anim->flags & 1) == 0 || anim->animId == 0x81) {
                 short& timer = this->m_GetToPosCounter;
-                timer = (short)(timer + (short)Func_41cbe0());
+                timer = (short)(timer + (short)GetTimeElapsedInMilliseconds());
                 if (timer > 1000 || (anim->animId == 0x81 && timer > 500)) {
                     field_c = 1;
                     MakeAbortable(p, 1, 0);
@@ -562,7 +562,7 @@ void CTaskManager::Func_6ad880() {
 }
 
 // 0x6ad8d0
-CTask* CTaskManager::Func_6ad8d0() {
+CTask* CTaskManager::GetActiveTask() {
     for (int i = 0; i < 5; i++) {
         if (primary[i]) {
             return primary[i];

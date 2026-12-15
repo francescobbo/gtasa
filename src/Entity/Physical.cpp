@@ -1033,9 +1033,9 @@ float CPhysical::GetLighting(bool interior) {
     float a = (float)((Func_578e50() + s) * 0.33333298563957214);
     l += a;
     if (!interior) {
-        float c1 = (float)((gCurColours_c0f6a0.m_fPostFx[1] + gCurColours_c0f6a0.m_fPostFx[0] + gCurColours_c0f6a0.m_fPostFx[2]) / 765.0);
+        float c1 = (float)((gCurColours.m_fPostFx[1] + gCurColours.m_fPostFx[0] + gCurColours.m_fPostFx[2]) / 765.0);
         float o = (g_940060_555 * c1 + (1.0f - g_940060_555)) * l;
-        float c2 = (float)((gCurColours_c0f6a0.m_fPostFx[5] + gCurColours_c0f6a0.m_fPostFx[4] + gCurColours_c0f6a0.m_fPostFx[6]) / 765.0);
+        float c2 = (float)((gCurColours.m_fPostFx[5] + gCurColours.m_fPostFx[4] + gCurColours.m_fPostFx[6]) / 765.0);
         l = g_940060_555 * c2 + o;
     }
     return l;
@@ -1772,7 +1772,7 @@ void CPhysical::UpdateAttachedPosition() {
         ((CBike*)to)->CalculateLeanMatrix();
         m = *(CMatrix*)((CBike*)to)->m_mLeanMatrixStorage;
     } else if (m_type == 4 && to->m_modelIndex == 0x212 && ((CAutomobile*)to)->m_aCarNodes[20])
-        m.Func_5b1180((CMatrix*)RwFrameGetLTM(((CAutomobile*)to)->m_aCarNodes[20]));
+        m.UpdateMatrix((CMatrix*)RwFrameGetLTM(((CAutomobile*)to)->m_aCarNodes[20]));
     if (m_attachQuatX == 0.0f && m_attachQuatY == 0.0f && m_attachQuatZ == 0.0f) {
         if (m_physicalFlags & 0x40)
             newMat = *m_matrix;
@@ -1810,12 +1810,12 @@ void CPhysical::UpdateAttachedPosition() {
         rw[12] = 0.0f;
         rw[13] = 0.0f;
         rw[14] = 0.0f;
-        newMat.Func_5b1180((CMatrix*)rw);
+        newMat.UpdateMatrix((CMatrix*)rw);
         newMat = m * newMat;
         CVector p = m * *(CVector*)m_attachOffset;
         newMat.SetTranslateOnly(p.x, p.y, p.z);
     }
-    SetMatrix_560620(&newMat);
+    SetMatrix(&newMat);
     if (m_type == 4) {
         if ((m_flags & 4) || (m_flags & 0x40000))
             SetIsStatic(0);
@@ -2261,7 +2261,7 @@ float gF_94005c = 0.01f; // 0x94005c (0.01, turn speed squared)
 float gF_9400cc = 4.0f; // 0x9400cc (4.0)
 float gF_9400d0 = 0.2f; // 0x9400d0 (0.2)
 bool IsGlassModel(CEntity* e);                                              // 0x46f6c0
-void IncrementStat_572cd0(unsigned short stat, float v);                    // 0x572cd0
+void IncrementStat(unsigned short stat, float v);                    // 0x572cd0
 extern unsigned char gPlayerIndex;                                          // 0xc100bc current player
 static inline int gScanIdx_559() { return gPlayerIndex; }
 
@@ -2300,7 +2300,7 @@ static __forceinline CVector SpeedAt_559(CPhysical* e, CVector r, unsigned char 
 // (__forceinline: the original has no function for it; its two sites share the stat call's tail)
 static __forceinline void StatHit_559() {
     gPlayerInfos[gScanIdx_559()].m_nHavocCaused += 2;
-    IncrementStat_572cd0(0x7d,(float)(rand() % 30 + 30));
+    IncrementStat(0x7d,(float)(rand() % 30 + 30));
 }
 
 
@@ -2416,7 +2416,7 @@ bool CPhysical::ApplyCollision(CPhysical* pPhysical, CColPoint& colPoint, float&
                         else if (!(pPhysical->m_physicalFlags & 4)) {
                             pPhysical->SetIsStatic(0);
                             gPlayerInfos[gScanIdx_559()].m_nHavocCaused += 2;
-                            IncrementStat_572cd0(0x7d, (float)(rand() % 30 + 30));
+                            IncrementStat(0x7d, (float)(rand() % 30 + 30));
                         }
                     } else
                         return ApplyStaticCollision(pPhysical, &colPoint, &fImpulseMagnitudeA);
@@ -2441,7 +2441,7 @@ bool CPhysical::ApplyCollision(CPhysical* pPhysical, CColPoint& colPoint, float&
                     if (!(pPhysical->m_physicalFlags & 4)) {
                         pPhysical->SetIsStatic(0);
                         gPlayerInfos[gScanIdx_559()].m_nHavocCaused += 2;
-                        IncrementStat_572cd0(0x7d, (float)(rand() % 30 + 30));
+                        IncrementStat(0x7d, (float)(rand() % 30 + 30));
                     } else
                         return ApplyStaticCollision(pPhysical, &colPoint, &fImpulseMagnitudeA);
                 } else {
@@ -3553,7 +3553,7 @@ CPhysical* CPhysical::AttachToEntityKeeping(CPhysical* e, CVector* offset, float
     CMatrix* em = e->m_matrix;
     CMatrix m(*em);
     if (m_type == 4 && e->m_modelIndex == 0x212 && ((CAutomobile*)e)->m_aCarNodes[20])
-        m.Func_5b1180((CMatrix*)RwFrameGetLTM(((CAutomobile*)e)->m_aCarNodes[20]));
+        m.UpdateMatrix((CMatrix*)RwFrameGetLTM(((CAutomobile*)e)->m_aCarNodes[20]));
     if (offset)
         *(CVector*)m_attachOffset = *offset;
     else {
@@ -3968,7 +3968,7 @@ void PrintPoolUsage(char* out) {
 
 // n points through the matrix's rw copy (0x8225d0), out[i] from in[i]
 // 0x55fac0
-void Func_55fac0(CVector* out, int n, CMatrix* m, CVector* in) {
+void TransformVectors(CVector* out, int n, CMatrix* m, CVector* in) {
     m->CopyToRwMatrix(gTmpMatrixA);
     RwMatrixUpdate(gTmpMatrixA);
     for (; n; n--, in++)

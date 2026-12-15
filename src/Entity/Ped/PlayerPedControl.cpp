@@ -326,7 +326,7 @@ void CPlayerPed::Func_628270(int type) {
     ((CPed*)this)->SetCurrentWeapon(type);
     m_playerData->m_nChosenWeapon = m_currentWeaponSlot;
     m_playerData->m_fAttackButtonCounter = 0.0f;
-    CWeaponInfo* info = GetWeaponInfo_7771e0(m_weapons[m_currentWeaponSlot].type, GetCurrentWeaponSkill());
+    CWeaponInfo* info = GetWeaponInfo(m_weapons[m_currentWeaponSlot].type, GetCurrentWeaponSkill());
     CWeapon* cw = &m_weapons[m_currentWeaponSlot];
     int clip = info->clipSize;
     cw->inClip = cw->total < clip ? cw->total : clip;
@@ -356,13 +356,13 @@ extern char g_c100b7;                                                           
 // 0x6284a0
 void CPlayerPed::UpdateAimedAtPed(bool b) {
     CPed* target = nullptr;
-    if (!g_bfc063) {
+    if (!gUseMouse3rdPerson) {
         if (m_p3rdPersonMouseTarget && (unsigned)m_nMouseTargetExpiryTime < gTimeMs)
             m_p3rdPersonMouseTarget = 0;
         return;
     }
     CWeapon* rec = &m_weapons[m_currentWeaponSlot]; // weapon slot record, stride 0x1c
-    float range = GetWeaponInfo_7771e0(rec->type, this->GetCurrentWeaponSkill())->m_fTargetRange;
+    float range = GetWeaponInfo(rec->type, this->GetCurrentWeaponSkill())->m_fTargetRange;
     float* posBase = this->m_matrix ? &this->m_matrix->pos.x : &m_placement.x;
     CVector src;
     src.x = posBase[0];
@@ -370,7 +370,7 @@ void CPlayerPed::UpdateAimedAtPed(bool b) {
     src.z = posBase[2];
     CVector start, end;
     if (b) {
-        gCamera.Func_521880(range, *(CVector*)posBase, &start.x, &end.x);
+        gCamera.Find3rdPersonCamTargetVector(range, *(CVector*)posBase, &start.x, &end.x);
     } else {
         // the active camera's source and front
         start = gCamera.m_cams[gCamera.m_nActiveCam].m_vecSource;
@@ -405,9 +405,9 @@ void CPlayerPed::UpdateAimedAtPed(bool b) {
         ((CEntity*)target)->RegisterReference(&m_p3rdPersonMouseTarget);
     }
     m_nMouseTargetExpiryTime = gTimeMs + 1000;
-    if (GetWeaponInfo_7771e0(rec->type, 1)->fireType == 0) // melee
+    if (GetWeaponInfo(rec->type, 1)->fireType == 0) // melee
         return;
-    if (!((*(unsigned char*)&GetWeaponInfo_7771e0(rec->type, this->GetCurrentWeaponSkill())->flags) & 1))
+    if (!((*(unsigned char*)&GetWeaponInfo(rec->type, this->GetCurrentWeaponSkill())->flags) & 1))
         return;
     CPedIntelligence* tIntel = target->m_intelligence;
     if (!tIntel->IsInSeeingRange((CVector*)posBase))
@@ -540,7 +540,7 @@ bool CPed::ShouldDropTarget(CEntity* target, CWeapon* w) {
     float d[3] = {q->x - p->x, q->y - p->y, q->z - p->z};
     int other = w->type;
     unsigned char skill = this->GetWeaponSkill(other);
-    float range = GetWeaponInfo_7771e0(other, skill)->m_fTargetRange;
+    float range = GetWeaponInfo(other, skill)->m_fTargetRange;
     float dist = sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
     if (dist > range * scale) return true;
     if (other == 0x29 && (target->m_typeStatus & 7) == 1 && IsGlassBreakable(target) &&
@@ -593,7 +593,7 @@ void CPed::Func_6290b0() {
     CVector queryCentre = *queryPos;
     CEntity* nearby[6];
     short count = 0;
-    FindObjectsInRange_57dc80(&queryCentre, 15.0f, true, &count, 6, nearby, false, true, false, false, false);
+    FindObjectsByPositionInRange(&queryCentre, 15.0f, true, &count, 6, nearby, false, true, false, false, false);
     for (int i = 0; i < count; ++i) {
         CVehicle* vehicle = (CVehicle*)nearby[i];
         if (vehicle->m_nCreatedBy == 2)
@@ -695,7 +695,7 @@ void CPlayerPed::Func_629d70() {
         return;
     gPedGroups[m_playerData->m_nPlayerGroup].intel.FlushTasks_614450();
     CObject* t = (CObject*)m_pTargetedObject;
-    if (g_bfc063 != 0 && t == 0)
+    if (gUseMouse3rdPerson != 0 && t == 0)
         t = (CObject*)m_p3rdPersonMouseTarget;
     CPed* target = 0;
     if (t != 0 && (t->m_typeStatus & 7) == 3) {
@@ -786,7 +786,7 @@ void CPlayerPed::Func_62a550(CPad* p) {
     if (gReplayMode == 1)
         return;
     CEntity* tgt = m_pTargetedObject;
-    if (g_bfc063 && !tgt)
+    if (gUseMouse3rdPerson && !tgt)
         tgt = m_p3rdPersonMouseTarget;
     if (!FindPlayerVehicle(-1, false)) {
 if (pad->GetGroupControlForward()) {
@@ -997,7 +997,7 @@ void CPlayerPed::Func_62adb0(CPad* p) {
         }
     }
 picked:
-    if (!GetWeaponInfo_7771e0(m_weapons[m_currentWeaponSlot].type, 1)->fireType)
+    if (!GetWeaponInfo(m_weapons[m_currentWeaponSlot].type, 1)->fireType)
         goto change;
     if (pad->GetWeapon(this) && m_weapons[m_currentWeaponSlot].type == 0x26)
         goto change;
@@ -1030,11 +1030,11 @@ change:
     {
         CPedIntelligence* in = m_intelligence;
         if (in->GetTaskUseGun()) {
-            char b = ((CTaskSimpleUseGun*)in->GetTaskUseGun())->field_10;
+            char b = ((CTaskSimpleUseGun*)in->GetTaskUseGun())->m_nLastCommand;
             if (b == 2 || b == 3)
                 return;
             CTask* t = in->GetTaskUseGun();
-            if (((CTaskSimpleUseGun*)t)->field_10 == 4 && ((CTaskSimpleUseGun*)t)->field_2c)
+            if (((CTaskSimpleUseGun*)t)->m_nLastCommand == 4 && ((CTaskSimpleUseGun*)t)->field_2c)
                 return;
         }
     }
@@ -1119,7 +1119,7 @@ void CPlayerPed::ProcessControl() {
     if (m_weapons[m_currentWeaponSlot].type == 0x26) {
         // weapon 0x26 (name unproven): the gun spin (player data +0x64, spins up while the fire anim of
         // the use-gun task (0x61d310 +0x2c) is before the info's +0x44, down otherwise) and its sound
-        CWeaponInfo* info = GetWeaponInfo_7771e0(0x26, 1);
+        CWeaponInfo* info = GetWeaponInfo(0x26, 1);
         CAnimBlendAssociation* fire = 0;
         if (m_intelligence->GetTaskUseGun())
             fire = ((CTaskSimpleUseGun*)m_intelligence->GetTaskUseGun())->field_2c;
@@ -1166,12 +1166,12 @@ void CPlayerPed::ProcessControl() {
         if (tt == 3) {
             CPed* tp = (CPed*)tgt;
             int wt = m_weapons[m_currentWeaponSlot].type;
-            CWeaponInfo* info = GetWeaponInfo_7771e0(wt, GetCurrentWeaponSkill());
+            CWeaponInfo* info = GetWeaponInfo(wt, GetCurrentWeaponSkill());
             tp = (CPed*)m_pTargetedObject;
             health = tp->m_fHealth / tp->m_fMaxHealth;
             float range = Func_7772e0(info);
             // Reuse wt for the second read to match the register at 0x62c54c.
-            if (tp->IsAlive() && GetWeaponInfo_7771e0(wt = m_weapons[m_currentWeaponSlot].type, 1)->fireType == 1 &&
+            if (tp->IsAlive() && GetWeaponInfo(wt = m_weapons[m_currentWeaponSlot].type, 1)->fireType == 1 &&
                 DistanceSq(*PLACEABLE_POS(tp), *PLACEABLE_POS(this)) < range * range) {
                 m_playerData->m_nTargetBone = 5;
                 m_playerData->m_vecTargetBoneOffset[0] = 0.05f;
@@ -1215,7 +1215,7 @@ void CPlayerPed::ProcessControl() {
         CVector d2 = pos - *PLACEABLE_POS(this);
         float dist = sqrt(d2.y * d2.y + d2.x * d2.x + d2.z * d2.z);
         float size = (float)(1.0 - dist / 50.0);
-        Func_775f30(m_pedType, pos, cr, cg, cb, 0xff, size, 0);
+        MarkTarget(m_pedType, pos, cr, cg, cb, 0xff, size, 0);
     }
     {
         int s = m_nMoveState;
@@ -1276,7 +1276,7 @@ void CPlayerPed::ProcessControl() {
                 self->Func_5fae60(want, 1, 0);
                 // the original widens the unsigned to float first (fadd DWORD 2^32) and converts back with an
                 // inline fistp QWORD (unsigned result), not _ftol2: (unsigned int) of the double product
-                self->SetLookTimer((unsigned int)((float)Func_41cbe0() * 5.0));
+                self->SetLookTimer((unsigned int)((float)GetTimeElapsedInMilliseconds() * 5.0));
             } else {
                 self->ClearLookFlag();
             }
@@ -1380,13 +1380,13 @@ void CPlayerPed::Func_62a0f0(int param_2) {
 
 // draft: nearest eligible ped to the player's point, scanning gPedPool from the last slot down.
 // Constants are the original's float/double literals (names unproven).
-CVector* FindPlayerCoors_560ce0(CVector*, int);                       // 0x560ce0
+CVector* FindPlayerCoors(CVector*, int);                       // 0x560ce0
 float DistToLine(const CVector* a, const CVector* b, const CVector* p); // 0x415cd0
 // 0x629540
 CPed* CPed::Func_629540() {
     CPlayerPedData* pd = this->m_playerData;
     CVector origin;
-    FindPlayerCoors_560ce0(&origin, -1);
+    FindPlayerCoors(&origin, -1);
     float probe[3] = {origin.x + gCamera.m_cameraMatrix.up.x * (float)100.0,
                       origin.y + gCamera.m_cameraMatrix.up.y * (float)100.0,
                       0.0f};
@@ -1429,7 +1429,7 @@ CPed* CPed::Func_629540() {
 void SetCJMood(short mood, int time, short a, short b, short c); // 0x4eed60
 int Func_5701b0();                                     // 0x5701b0
 float Func_56f540(unsigned short a0);                           // 0x56f540
-void IncrementStat_572cd0(unsigned short stat, float v);                          // 0x572cd0
+void IncrementStat(unsigned short stat, float v);                          // 0x572cd0
 void DisplayStatUpdate(int how, unsigned stat, float value); // 0x572370
 int SetEntityBlip(int type, int entity, int unused, int display, const char* unusedName); // 0x5a0b70
 void ChangeBlipScale(int handle, int scale);                            // 0x5a0ea0
@@ -1479,7 +1479,7 @@ void CPlayerPed::Func_629930(CEntity* e) {
     CEventGroupEvent joined(this, new CEventNewGangMember((CEntity*)ped));
     gPedGroups[this->m_playerData->m_nPlayerGroup].intel.AddEvent(&joined);
     ped->m_nSecondPedFlags &= 0xffefffffu;
-    IncrementStat_572cd0(0xee, 1.0f);
+    IncrementStat(0xee, 1.0f);
     DisplayStatUpdate(1, 0x150, 1.0f);
     int idx = gPedPool->GetIndex(ped);
     unsigned rgb = (((unsigned)gGangColR[1] << 24) | ((unsigned)gGangColG[1] << 16) | ((unsigned)gGangColB[1] << 8)) | 0xff;
@@ -1545,7 +1545,7 @@ bool Func_6283b0(CEntity* param_1, CEntity* param_2) {
 
     iVar1 = param_1;
     if ((param_1->m_typeStatus & 7) == 3) {
-        ((CPed*)param_1)->GetBonePosition_600510(&local_10, 4, false);
+        ((CPed*)param_1)->GetBonePosition(&local_10, 4, false);
         if ((((CPed*)iVar1)->m_nPedFlags & 0x4000000) != 0) {
             local_10.z = local_10.z + (float)0.3499999940395355;
         }
@@ -1561,7 +1561,7 @@ bool Func_6283b0(CEntity* param_1, CEntity* param_2) {
     }
     iVar1 = param_2;
     if ((param_2->m_typeStatus & 7) == 3) {
-        ((CPed*)param_2)->GetBonePosition_600510(&local_1c, 4, false);
+        ((CPed*)param_2)->GetBonePosition(&local_1c, 4, false);
     } else {
         if (param_2->m_matrix == 0) {
             puVar3 = param_2->m_placement.GetPos();
@@ -1619,7 +1619,7 @@ float LimitAngle(float a);               // 0x54ca40
 float g_945af8_627 = 90.0f; // 0x945af8
 float g_945b00_627 = 3.0f; // 0x945b00
 extern char g_9e2365; // 0x9e2365
-void FindObjectsInRange_57dc80(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
+void FindObjectsByPositionInRange(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
 
 // 0x62b200
 // The target acquisition of the player ped: keeps the held target while in range, else picks the best candidate
@@ -1628,7 +1628,7 @@ bool CPed::AcquireTarget() {
     CPed* p = this;
     CPed* self = p;
     unsigned weapon = (unsigned int)self->m_weapons[self->m_currentWeaponSlot].type;
-    CWeaponInfo* wp = GetWeaponInfo_7771e0((int)weapon, this->GetCurrentWeaponSkill());
+    CWeaponInfo* wp = GetWeaponInfo((int)weapon, this->GetCurrentWeaponSkill());
     float range = wp->m_fTargetRange;
     CEntity** slot = &self->m_pTargetedObject;
     if (*slot != 0) {
@@ -1676,7 +1676,7 @@ bool CPed::AcquireTarget() {
         CEntity* list[16];
         short count;
         CEntity* bestC = 0;
-        FindObjectsInRange_57dc80(&probe, 8.0f, false, &count, 15, list, true, false, false, false, false);
+        FindObjectsByPositionInRange(&probe, 8.0f, false, &count, 15, list, true, false, false, false, false);
         for (int i = 0; i < count; i++) {
             if (IsGlassBreakable(list[i]) && (unsigned char)Func_4a3410(list[i]) < 0xff) {
                 CEntity* e = list[i];
@@ -1846,7 +1846,7 @@ void CPed::SwitchTarget(CEntity* target, int wantNegative) {
     CPed* self = this;
     int weaponType = self->m_weapons[self->m_currentWeaponSlot].type;
     unsigned char skill = self->GetCurrentWeaponSkill();
-    CWeaponInfo* weaponInfo = GetWeaponInfo_7771e0(weaponType, skill);
+    CWeaponInfo* weaponInfo = GetWeaponInfo(weaponType, skill);
     float bestScore = -10000.0f;
     CEntity* chosen = 0;
 
@@ -1934,7 +1934,7 @@ void CPed::SwitchTarget(CEntity* target, int wantNegative) {
     // A selected ped receives a gun-aimed event when this weapon has a fire type.
     if ((chosen->m_typeStatus & 7) == 3) {
         int currentWeaponType = self->m_weapons[self->m_currentWeaponSlot].type;
-        CWeaponInfo* firingInfo = GetWeaponInfo_7771e0(currentWeaponType, 1);
+        CWeaponInfo* firingInfo = GetWeaponInfo(currentWeaponType, 1);
         if (firingInfo->fireType != 0) {
             CPed* chosenPed = (CPed*)chosen;
             CPedGroup* group = FindPedGroupOf(chosenPed);

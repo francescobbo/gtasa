@@ -83,7 +83,7 @@ void FindTimeCycleBox_578a30(float x, float y, float z, CTimeCycleBox** best, fl
     }
 }
 
-CColourSet gCurColours_c0f6a0; // 0xc0f6a0 the current colours (no static initializer: CColourSet() is empty)
+CColourSet gCurColours; // 0xc0f6a0 the current colours (no static initializer: CColourSet() is empty)
 extern char gNightVision;                     // 0xcdb1e6
 extern char gInfraredVision;                     // 0xcdb1e7
 bool PickupSpecialCoronaZone();           // 0x742760
@@ -93,33 +93,33 @@ void Func_578ca0() {
     if (!PickupSpecialCoronaZone())
         return;
     if (gNightVision) {
-        gCurColours_c0f6a0.m_fAmbientRed = 0;
-        gCurColours_c0f6a0.m_fAmbientGreen = 0.4f;
-        gCurColours_c0f6a0.field_48_32 =0;
-        gCurColours_c0f6a0.m_fAmbientGreen_Obj = 0.4f;
-        gCurColours_c0f6a0.m_nPoleShadowStrength = 0;
-        gCurColours_c0f6a0.field_24_32 =0x800000;
-        gCurColours_c0f6a0.m_fAmbientBlue = 0;
-        gCurColours_c0f6a0.field_28_32 =0;
-        gCurColours_c0f6a0.m_fAmbientRed_Obj = 0;
-        gCurColours_c0f6a0.field_2c_32 =0x80;
-        gCurColours_c0f6a0.m_fAmbientBlue_Obj = 0;
+        gCurColours.m_fAmbientRed = 0;
+        gCurColours.m_fAmbientGreen = 0.4f;
+        gCurColours.field_48_32 =0;
+        gCurColours.m_fAmbientGreen_Obj = 0.4f;
+        gCurColours.m_nPoleShadowStrength = 0;
+        gCurColours.field_24_32 =0x800000;
+        gCurColours.m_fAmbientBlue = 0;
+        gCurColours.field_28_32 =0;
+        gCurColours.m_fAmbientRed_Obj = 0;
+        gCurColours.field_2c_32 =0x80;
+        gCurColours.m_fAmbientBlue_Obj = 0;
     }
     if (gInfraredVision) {
-        gCurColours_c0f6a0.m_fLightsOnGroundBrightness = 0;
-        gCurColours_c0f6a0.m_fAmbientRed = 0;
-        gCurColours_c0f6a0.m_fAmbientGreen = 0;
-        gCurColours_c0f6a0.field_48_32 =0;
-        gCurColours_c0f6a0.m_fAmbientBlue = 1.0f;
-        gCurColours_c0f6a0.m_nPoleShadowStrength = 0;
-        gCurColours_c0f6a0.m_fAmbientBlue_Obj = 1.0f;
-        gCurColours_c0f6a0.m_nHighLightMinIntensity = 0;
-        gCurColours_c0f6a0.m_nWaterFogAlpha = 0;
-        gCurColours_c0f6a0.field_24_32 =0;
-        gCurColours_c0f6a0.m_fAmbientRed_Obj = 0;
-        gCurColours_c0f6a0.field_28_32 =0x80;
-        gCurColours_c0f6a0.m_fAmbientGreen_Obj = 0;
-        gCurColours_c0f6a0.field_2c_32 =0x800000;
+        gCurColours.m_fLightsOnGroundBrightness = 0;
+        gCurColours.m_fAmbientRed = 0;
+        gCurColours.m_fAmbientGreen = 0;
+        gCurColours.field_48_32 =0;
+        gCurColours.m_fAmbientBlue = 1.0f;
+        gCurColours.m_nPoleShadowStrength = 0;
+        gCurColours.m_fAmbientBlue_Obj = 1.0f;
+        gCurColours.m_nHighLightMinIntensity = 0;
+        gCurColours.m_nWaterFogAlpha = 0;
+        gCurColours.field_24_32 =0;
+        gCurColours.m_fAmbientRed_Obj = 0;
+        gCurColours.field_28_32 =0x80;
+        gCurColours.m_fAmbientGreen_Obj = 0;
+        gCurColours.field_2c_32 =0x800000;
     }
 }
 
@@ -135,31 +135,31 @@ void InitTimeCycleForRestart() {
 }
 
 // 0x578d80
-float Func_578d80() { return gCurColours_c0f6a0.m_fAmbientRed * g_93f8ac; }
+float Func_578d80() { return gCurColours.m_fAmbientRed * g_93f8ac; }
 
 // 0x578da0
-float Func_578da0() { return gCurColours_c0f6a0.m_fAmbientGreen * g_93f8ac; }
+float Func_578da0() { return gCurColours.m_fAmbientGreen * g_93f8ac; }
 
 // 0x578dc0
-float Func_578dc0() { return gCurColours_c0f6a0.m_fAmbientBlue * g_93f8ac; }
+float Func_578dc0() { return gCurColours.m_fAmbientBlue * g_93f8ac; }
 
 // 0x578de0
-float Func_578de0() { return gCurColours_c0f6a0.m_fAmbientRed_Obj; }
+float Func_578de0() { return gCurColours.m_fAmbientRed_Obj; }
 
 // 0x578df0
-float Func_578df0() { return gCurColours_c0f6a0.m_fAmbientGreen_Obj; }
+float Func_578df0() { return gCurColours.m_fAmbientGreen_Obj; }
 
 // 0x578e00
-float Func_578e00() { return gCurColours_c0f6a0.m_fAmbientBlue_Obj; }
+float Func_578e00() { return gCurColours.m_fAmbientBlue_Obj; }
 
 // 0x578e10
-float Func_578e10() { return gCurColours_c0f6a0.field_18[0] * g_93f8ac; }
+float Func_578e10() { return gCurColours.field_18[0] * g_93f8ac; }
 
 // 0x578e30
-float Func_578e30() { return gCurColours_c0f6a0.field_18[1] * g_93f8ac; }
+float Func_578e30() { return gCurColours.field_18[1] * g_93f8ac; }
 
 // 0x578e50
-float Func_578e50() { return gCurColours_c0f6a0.field_18[2] * g_93f8ac; }
+float Func_578e50() { return gCurColours.field_18[2] * g_93f8ac; }
 
 extern unsigned char gClockHours; // 0xbfd4c7
 extern unsigned char gClockMinutes; // 0xbfd4c6
@@ -492,9 +492,9 @@ void CalcColoursForPoint(CVector pos, CColourSet* out) {
         unsigned char b = (unsigned char)(int)((gTable_940860[cur] * ha) + (gTable_940860[next] * hb));
         float inv = one - gUnderWaterness;
         float a = b * inv;
-        gFogCol.r = (unsigned char)(int)((gCurColours_c0f6a0.m_nSkyBottomRed * gUnderWaterness) + a);
-        gFogCol.g = (unsigned char)(int)((gCurColours_c0f6a0.m_nSkyBottomGreen * gUnderWaterness) + a);
-        gFogCol.b = (unsigned char)(int)(a + (gCurColours_c0f6a0.m_nSkyBottomBlue * gUnderWaterness));
+        gFogCol.r = (unsigned char)(int)((gCurColours.m_nSkyBottomRed * gUnderWaterness) + a);
+        gFogCol.g = (unsigned char)(int)((gCurColours.m_nSkyBottomGreen * gUnderWaterness) + a);
+        gFogCol.b = (unsigned char)(int)(a + (gCurColours.m_nSkyBottomBlue * gUnderWaterness));
     }
     out->field_18[0] = out->m_fAmbientRed;
     out->field_18[1] = out->m_fAmbientGreen;
@@ -565,7 +565,7 @@ void CalcColoursForPoint(CVector p, CColourSet* out); // 0x578e80
 // 0x57a530
 void Func_57a530() {
     CVector* p = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
-    CalcColoursForPoint(*p, &gCurColours_c0f6a0);
+    CalcColoursForPoint(*p, &gCurColours);
 }
 
 extern float gExtraColourInter;                               // 0xc0d054

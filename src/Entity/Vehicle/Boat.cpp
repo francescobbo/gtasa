@@ -139,7 +139,7 @@ extern float gTimeStep;                                      // 0x00c0fd50
 float gWakeLifetime = 150.0f; // 0x94a624
 float g_94a628 = 0.4f; // 0x94a628
 float g_94a62c = 0.05f; // 0x94a62c
-extern char g_cb92d2;                                      // 0xcb92d2
+extern char gEnableMouseSteering;                                      // 0xcb92d2
 
 // 0x6f1230
 void CBoat::Render()
@@ -518,7 +518,7 @@ void CBoat::ProcessControlInputs(int a0) {
     }
     m_gasPedal = fVar1;
     float local_8;
-    if (g_bfc063 == 0 || g_cb92d2 == 0) {
+    if (gUseMouse3rdPerson == 0 || gEnableMouseSteering == 0) {
         local_8 = gTimeStep;
         sVar4 = CPad::GetPad(bVar3)->GetSteeringLeftRight();
     } else {
@@ -993,7 +993,7 @@ void UpdateSimpleBikeAI(CVehicle* vehicle); // 0x41ea40
 void DriveBikeAI(CVehicle* vehicle);        // 0x43a050
 const CVector* FindMapPlayerPosition(int player); // 0x560fe0
 float Func_56f8c0();                        // 0x56f8c0
-unsigned Func_41cbe0();                     // 0x41cbe0
+unsigned GetTimeElapsedInMilliseconds();                     // 0x41cbe0
 class CEventGlobalGroup* GetEventGlobalGroup(); // 0x4b31c0
 
 // 0x6f2860
@@ -1012,7 +1012,7 @@ void CBoat::ProcessControl() {
         CPlayerPedData* pp = FindPlayerPed(-1)->m_playerData;
         CWanted* wanted = pp ? pp->m_pWanted : 0;
         if (wanted->m_WantedLevel > 0 && this->m_modelIndex == 0x1ae && FindPlayerVehicle(-1, false) &&
-            FindPlayerVehicle(-1, false)->Func_70b040() == 4) {
+            FindPlayerVehicle(-1, false)->GetVehicleAppearance() == 4) {
             signed char mission = (signed char)this->m_autoPilot.m_nCarMission;
             if (mission >= 2 && (mission <= 5 || mission == 0x15) && gTimeMs > (unsigned)this->m_NextTalkTimer)
                 this->m_NextTalkTimer = (rand() & 0xfff) + 0x1194 + gTimeMs;
@@ -1150,7 +1150,7 @@ void CBoat::ProcessControl() {
                             ((CEventGroup*)GetEventGlobalGroup())->Add(&ev, false);
                         }
                     }
-                    this->m_BlowUpTimer = (float)Func_41cbe0() + this->m_BlowUpTimer;
+                    this->m_BlowUpTimer = (float)GetTimeElapsedInMilliseconds() + this->m_BlowUpTimer;
                     if (this->m_BlowUpTimer > 5000.0f)
                         this->BlowUpCar(this->m_pKiller, false);
                 }

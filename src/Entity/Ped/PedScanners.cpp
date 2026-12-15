@@ -245,7 +245,7 @@ void CSexyPedScanner::Func_620120(CPed* ped, CPed** peds, int n) {
         if (!(d2 < 1e+04f))
             continue;
         if (ped->m_playerData)
-            g_c97e88.Add(9, o);
+            gInterestingEvents.Add(9, o);
         if (d2 < best && DotProduct(ped->m_matrix->up, d) > 0.0f && IsLineOfSightClear(&me, &at, 1, 0, 0, 1, 0, 0, 0)) {
             found = o;
             best = d2;
@@ -284,7 +284,7 @@ void CNearbyFireScanner::Func_620380(CPed* ped) {
     m_timer.set = true;
     CTask* t = ped->GetIntelligence()->m_TaskMgr.GetSimplestActiveTask();
     int move = !t || !Func_6399d0(t) ? 1 : ((CTaskSimpleGoTo*)t)->move_state;
-    CTask* active = ped->GetIntelligence()->m_TaskMgr.Func_6ad8d0();
+    CTask* active = ped->GetIntelligence()->m_TaskMgr.GetActiveTask();
     CFire* fire = gFireManager.Func_548eb0(ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement, false, false);
     float d2;
     CVector d;
@@ -367,7 +367,7 @@ CPed* GetAttractorPed(char* fx) {
         if (!ped)
             continue;
         CTaskManager* tm = &ped->m_intelligence->m_TaskMgr;
-        CTask* active = tm->Func_6ad8d0();
+        CTask* active = tm->GetActiveTask();
         if (active && active->GetTaskType() == 0xe9)
             continue;
         CVector* pedPos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;

@@ -871,7 +871,7 @@ public:
     float handhold_y; // +0x1c handhold y (ProcessPed in unit_6ac4b8.cpp reads it as float; the ctor stores the int bits of pos[1])
     float handhold_z; // +0x20 handhold z (same)
     CEntity* m_ClimbEntity; // +0x24 (gta-reversed, by use)
-    short m_GetToPosCounter; // +0x28 timer (unit_6ac4b8.cpp ProcessPed adds Func_41cbe0 and tests > 1000 / > 500) (gta-reversed, by use)
+    short m_GetToPosCounter; // +0x28 timer (unit_6ac4b8.cpp ProcessPed adds GetTimeElapsedInMilliseconds and tests > 1000 / > 500) (gta-reversed, by use)
     char pad_2a[0x2]; // +0x2a
     CAnimBlendAssociation* m_Anim; // +0x2c anim association (CAnimBlendAssociation; the ctor stores 0, the dtor calls Func_4d8df0 on it) (gta-reversed, by use)
 public:
@@ -998,7 +998,7 @@ public:
     short m_ShotWhizzingCounter;          // +0xe (gta-reversed, by use)
     CAnimBlendAssociation* m_DuckAnim; // +0x10
     CAnimBlendAssociation* m_MoveAnim; // +0x14 (gta-reversed, by use)
-    char field_18[4];       // +0x18 = {0, 0, 1, 1} (dword 0x1010000)
+    char m_duckFlags[4]; // +0x18 Android TaskSecondary.h: finished, aborting, need to set duck flag, in control (initially 0, 0, 1, 1)
     float field_1c;         // +0x1c
     float field_20;         // +0x20
     char m_DuckControlType;          // +0x24 the ctor's first argument (gta-reversed, by use)
@@ -1205,7 +1205,7 @@ public:
     char m_nBurstShots;                                // +0x11 (gta-reversed, by use)
     char m_nDrivebyStyle;                                // +0x12 (gta-reversed, by use)
     char m_nFrequencyPercentage;                                // +0x13 (gta-reversed, by use)
-    char field_14;                                // +0x14
+    char m_nFakeShootDirn; // +0x14 Android SetUpForCameraFire
     char pad_15;
     short m_nAttackTimer; // +0x16 (gta-reversed, by use)
     int m_nLOSCheckTime;   // +0x18 (gta-reversed, by use)
@@ -1215,7 +1215,7 @@ public:
     int m_nRequiredAnimID;                    // +0x24 anim id (gta-reversed, by use)
     int m_nRequiredAnimGroup;                    // +0x28 anim group (gta-reversed, by use)
     CAnimBlendAssociation* m_pAnimAssoc; // +0x2c the anim (gta-reversed, by use)
-    struct CWeaponInfo* m_pWeaponInfo;    // +0x30 the weapon info in use (GetWeaponInfo_7771e0's result)
+    struct CWeaponInfo* m_pWeaponInfo;    // +0x30 the weapon info in use (GetWeaponInfo's result)
     CEntity* m_pTargetEntity;               // +0x34 the target (gta-reversed, by use)
     CVector m_vecCoords;                // +0x38 (gta-reversed, by use)
 };
@@ -2257,7 +2257,7 @@ public:
     char field_d;  // +0xd bits 0, 1: a hand (0x63e6f0) to finish
     char field_e;  // +0xe
     char field_f;  // +0xf
-    char field_10; // +0x10 (-1 in the ctor)
+    char m_nLastCommand; // +0x10 (-1 in the ctor, Android GetIsFiring tests 2 and 3)
     char pad_11[0x3];
     float field_14;                  // +0x14
     float field_18;                  // +0x18

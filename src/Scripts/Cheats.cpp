@@ -79,7 +79,7 @@ void ReleaseWeather();
 extern float gTimeScale;
 void UpdateVehicleRoadCollision_423650(CVehicle* vehicle);
 void SteerAICarWithPhysicsFollowPath(CVehicle* vehicle, float* steer, float* gas, float* brake, char* handbrake);
-CVector* FindPlayerCoors_560ce0(CVector* out, int player);
+CVector* FindPlayerCoors(CVector* out, int player);
 void Func_434e70_4367(CVehicle* v);
 float Func_429a70_41e(CVehicle* v);
 extern char gUseCarAI[16];
@@ -108,7 +108,7 @@ void SteerAICarWithPhysicsFollowPath_Racing(CBmx* veh_, float* steer, float* gas
 void Draft_434f80(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake);
 void Func_423fc0(CPhysical* p1, unsigned* out0, float* out1, float* out2, char* out3);
 CVector* FindPlayerSpeed(int player);
-CPhysical* Func_560df0_41e(int player);
+CPhysical* FindPlayerEntity(int player);
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v);
 void Draft_435f40(CVehicle* veh, float* steer, float* gas, float* brake, char* handbrake);
 extern void (*gCheatFunctions[0x5c])();
@@ -117,7 +117,7 @@ extern char gCutsceneRunning;
 extern char gCheated;
 unsigned GetUppercaseKey(const char* s);
 extern CText gText;
-void IncrementStat_572cd0(unsigned short stat, float v);
+void IncrementStat(unsigned short stat, float v);
 void SetPedSlots(int* models);
 void EverybodyAttacksPlayerCheat();
 void MoreBulkCall_43b160();
@@ -218,7 +218,7 @@ void Func_43a880(char key) {
                     SetHelpMessage(gText.Get("CHEAT8"), 1, 0, 0);
                 else
                     SetHelpMessage(gText.Get("CHEAT1"), 1, 0, 0);
-                IncrementStat_572cd0(0x89, 1.0f);
+                IncrementStat(0x89, 1.0f);
                 gCheated = 1;
                 if (gCheatFunctions[i]) {
                     gCheatFunctions[i]();
@@ -822,7 +822,7 @@ unsigned gCheatHashes_914448[0x5c] = {0xde4b237d, 0xb22a28d1, 0x5a783fae, 0xeecc
 extern char gCheated;                                       // 0x9e0cb4
 unsigned GetUppercaseKey(const char* s);                    // 0x54d060
 extern CText gText;                                         // 0x949960
-void IncrementStat_572cd0(unsigned short stat, float v);     // 0x572cd0
+void IncrementStat(unsigned short stat, float v);     // 0x572cd0
 
 // keys pressed this frame go to the front of the cheat string; every suffix (6 keys or more) of it is
 // hashed against the cheat list: a hit shows CHEAT1 / CHEAT8, counts the stat 0x89 and runs (or toggles)
@@ -846,7 +846,7 @@ void DoCheats() {
             for (int i = 0; i < 0x5c; i++) {
                 if (gCheatHashes_914448[i] == h) {
                     SetHelpMessage(gText.Get(gCheatActive[i] ? "CHEAT8" : "CHEAT1"), 1, 0, 0);
-                    IncrementStat_572cd0(0x89, 1.0f);
+                    IncrementStat(0x89, 1.0f);
                     gCheated = 1;
                     if (gCheatFunctions[i])
                         gCheatFunctions[i]();

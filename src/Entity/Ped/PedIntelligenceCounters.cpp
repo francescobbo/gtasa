@@ -162,10 +162,10 @@ float g_94576c = 0.0004f; // 0x94576c
 // 0x89bc00 target: ??__Eg_c97e84@@YAXXZ
 float g_c97e84 = g_94576c * 10.0; // 0xc97e84
 
-// 0x89bc20 target: ??__Eg_c97e88@@YAXXZ
+// 0x89bc20 target: ??__EgInterestingEvents@@YAXXZ
 
-// 0x89dc20 target: ??__Fg_c97e88@@YAXXZ
-CInterestingEvents g_c97e88; // 0xc97e88
+// 0x89dc20 target: ??__FgInterestingEvents@@YAXXZ
+CInterestingEvents gInterestingEvents; // 0xc97e88
 
 
 
@@ -223,7 +223,7 @@ void Func_621da0() {
 
 // 0x621ff0
 void CInterestingEvents::ScanForNearbyEntities() {
-    if (!(g_c97e88.field_12c & 1)) // the original reads the global's flags (sic)
+    if (!(gInterestingEvents.m_scanFlags & 1)) // the original reads the global's flags (sic)
         return;
     CInterestingEvents* self = this;
     if ((gTimeMs - self->m_nLastScanTimeUpdate) < 500)

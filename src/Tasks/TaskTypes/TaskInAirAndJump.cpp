@@ -80,7 +80,7 @@ inline CTaskSimpleClimb::~CTaskSimpleClimb() {
 }
 
 extern CBaseModelInfo* gModelInfos[20000];                 // 0xb12818
-unsigned Func_41cbe0();                                    // 0x41cbe0 the time step in ms
+unsigned GetTimeElapsedInMilliseconds();                                    // 0x41cbe0 the time step in ms
 float g_948e1c = 1.4f;                                     // 0x948e1c
 void Func_6a4720(CAnimBlendAssociation* anim, void* data); // 0x6a4720
 float GetStatModifier(int which);                          // 0x570260
@@ -2062,7 +2062,7 @@ void CTaskSimpleJetPack::ProcessControlInput(CPed* ped) {
     CPad* pad = ped->GetPad();
     unsigned int handle = (unsigned int)p->m_weapons[ped->m_currentWeaponSlot].type;
     unsigned char wk = ped->GetCurrentWeaponSkill();
-    CWeaponInfo* w = GetWeaponInfo_7771e0(handle, wk);
+    CWeaponInfo* w = GetWeaponInfo(handle, wk);
     if (w->fireType == 1 && (w->flags >> 1 & 1) != 0) {
         CTask* ptr = ped->m_intelligence->m_TaskMgr.primary[4];
         if (ptr != 0 && ptr->GetTaskType() == 0)
@@ -2076,13 +2076,13 @@ void CTaskSimpleJetPack::ProcessControlInput(CPed* ped) {
     float local18 = (float)pad->GetPedWalkUpDown();
     float speed = sqrtf(fVar1 * fVar1 + local18 * local18);
     float fVar8 = speed / 60.0;
-    if (g_bfc063 != 0 && (ped->m_nPedFlags & 1) == 0) {
+    if (gUseMouse3rdPerson != 0 && (ped->m_nPedFlags & 1) == 0) {
         // camera-relative stick: heading from the active camera's front vector
         float lx = fVar1 * 0.0078125;
         float ly = local18 * 0.0078125;
         local18 = ly;
         CVector v = gCamera.m_cams[gCamera.m_nActiveCam].m_vecFront;
-        if (gCamera.Func_5175b0() != 3) {
+        if (gCamera.GetLookDirection() != 3) {
             v.x = v.x * -1.0;
             v.y = v.y * -1.0;
         }
@@ -2171,7 +2171,7 @@ void CTaskSimpleJetPack::ProcessControlInput(CPed* ped) {
     }
     // thrust inputs; strafe_decay = no strafe key: m_ThrustStrafe eases back to 0
     bool strafe_decay = true;
-    if (g_bfc063 != 0 && (ped->m_nPedFlags & 1) == 0) {
+    if (gUseMouse3rdPerson != 0 && (ped->m_nPedFlags & 1) == 0) {
         this->m_ThrustStop = 0;
         if (pad->GetBrake()) {
             this->m_ThrustFwd = -1;
@@ -2451,7 +2451,7 @@ bool CTaskSimpleFall::ProcessPed(CPed* p) {
             m_nCurrentDownTime -= dt;
             if ((unsigned)m_nCurrentDownTime > (unsigned)g_948ddc && ped->IsPlayer() && !(ped->m_nThirdPedFlags & 0x40) && ped->m_pedState != 0x3f &&
                 ped->GetPad() && ped->GetPad()->DisablePlayerControls == 0)
-                m_nCurrentDownTime = g_948ddc - Func_41cbe0();
+                m_nCurrentDownTime = g_948ddc - GetTimeElapsedInMilliseconds();
             return false;
         }
         m_nCurrentDownTime = 0;
@@ -2604,7 +2604,7 @@ CEntity* Func_6abe20(CPed* ped, CVector* pos, float* f, unsigned char* b, int a5
             e->AllocateMatrix();
             e->m_placement.UpdateMatrix(e->m_matrix);
         }
-        CMatrix inv = Func_5b2530(e->m_matrix);
+        CMatrix inv = InvertByValue(e->m_matrix);
         *pos = *MultiplyMatrixWithVector(&saved, &inv, pos); // saved is reused as the output
         float h = e->m_matrix ? atan2(-e->m_matrix->up.x, e->m_matrix->up.y) : e->m_placement.heading;
         *f -= h;
