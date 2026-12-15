@@ -1,8 +1,11 @@
 #pragma once
 
+extern float gTimeStep; // 0xc0fd50
+
 class CTimer {
 public:
     static unsigned m_FrameCounter; // 0xc0fd40
+    static float GetTimeStep() { return gTimeStep; }
 };
 
 extern unsigned gTimeMs; // 0xc0fd74 game time in ms

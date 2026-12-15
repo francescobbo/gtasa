@@ -12,35 +12,127 @@ The original match is historical. The cleaned-up function uses the shared vector
 Android's inline getters. The Steam build computes the speed twice at 0x6eb000 and 0x6eb030,
 where Android reuses one result. Preserve both evaluations.
 
-The current version reaches 4,203/4,297 exact aligned instructions and 73.8% positional
-byte agreement. Size (14,484 bytes), frame (408 bytes) and canonical instruction counts
-match. Resume at the frame phase. Check indexed array accesses manually because
+The current version reaches 4,294/4,297 exact aligned instructions and 99.98% positional
+byte agreement. The body (14,484 bytes), frame (408 bytes), canonical instruction
+counts and x87 instruction order match. Only the damping copy differs. The three
+store displacements show up in the byte comparison and the three corresponding
+loads show up in `score.py --relocs`.
+Check indexed array accesses manually because
 `python3 -I tools/c2.py 6e7b10 want --diag` misses them.
 
 At commit `35d9ade6`, MSVC's exception handling model made the two stoppie vectors
-live at the earlier speed divisions. Reusing the rotation and motion vectors for the
-stoppie puts world up at -0xd8 and horizontal forward at -0xcc. The contact points
-and speeds now start at -0x108 and -0x138. Keep ordinary CVector division here.
-Spelling out the hidden result pointer would tie the source to the x86 return ABI.
+live at the earlier speed divisions. Use `pas-why` on the world-up local and the
+division result temporary from `slots`. The last scope with an address-taken
+local also brings in address-taken locals from its enclosing scopes. Ending the
+world-up scope before binding the final force point frees its slot for both
+division results. Starting that scope just before the rest branch keeps enough
+conflicts for world up to get its own slot. In `slots`, look for four world-up
+uses and two single-use division results together at -0xd8. Keep ordinary CVector
+division here. Spelling out the hidden result pointer would tie the source to
+the x86 return ABI.
 
-| Value | Current EBP offset | Steam EBP offset |
+| Value | Previous EBP offset | Current and Steam EBP offset |
 |---|---:|---:|
-| AI flags | -0x8c | -0x88 |
-| Suspension loop temporary and drive | -0x88 | -0x8c |
 | Rotated centre at 0x6e7f82 and 0x6e7ff9 | -0xd8 | -0x38 |
 | Division results at 0x6e81ce and 0x6e8240 | -0x44 | -0xd8 |
 
-Both scalar slots have ten uses. The following model change swaps exactly the three
-affected elements. The open problem is producing that order without a redundant flag test.
+Use separate scopes for the two turn offsets. Each rotation writes directly
+into the vector that becomes the force offset. This gives MSVC two seven-use
+locals sharing -0x38. The pre-wheel velocity and later rotated centre also
+share a slot (-0x98). Taking the centre's address changes the scheduling of
+the earlier velocity copy. A local `__restrict` handling pointer lets MSVC
+read the flags between the x and y stores at 0x6e94da.
+
+The provisional steering branches give the AI flags eleven uses at stack allocation
+and ten in the final listing. MSVC merges the tests at 0x6e85f6. Collapsing them in
+source swaps the flags at -0x88 with the suspension temporary and drive at -0x8c,
+losing 19 instructions. The simplified version ties at ten uses apiece. Five
+come from the suspension loop temporary and five from `drive`. MSVC's
+unstable sort puts the shared slot first on this layout. Recheck this after
+changing other lifetimes. The inline
+planner accepts a jump outside the edited block. For planners that reject `goto`,
+a scratch copy wrapping the steering block in `do { ... } while (false)` with two
+`break`s instead produced identical instructions and relocations.
 
 ```sh
 python3 -I tools/c2.py 6e7b10 slots
-python3 -I tools/c2.py 6e7b10 what 'uses:_flags=11'
+python3 -I tools/c2.py 6e7b10 what 'uses:_flags=10'
 ```
 
-Check `python3 -I tools/score.py 6e7b10 --relocs` before tackling x87 order. The damping copy
-at 0x6e7ca8 reads x/y/z where Steam reads z/x/y, with corresponding stores. At 0x6eb0d0
-Steam loads the time step before the wheelie lean multiplier. Address masking hides these load differences.
+The two front-wheel projections are sensitive to when the normal reference is bound.
+Keep the direct field read in the second dot product. At 0x6eb09b the x87 operands
+are a scalar and the x component of an inline vector result. When `try-x87` has no
+plan, inspect their first sort in `fields --all`. Initializing the speed local before
+the alignment branches changes its compiler symbol order without moving either
+square root. A declaration alone did not change the order.
+
+At 0x6eaf23, computing the wheelie offset first and then the scalar torque gives
+the vector component the first x87 load. That also fixes the copy schedules at
+0x6eafd2 and 0x6eb0bd. Reuse the speed local for the earlier limit test. In the
+stoppie dot product, the inlined `CMatrix::GetRight()` supplies a temporary for the
+operand sort at 0x6eb2b9. The [inline replay](c2.md#recovering-inline-vector-arguments)
+recreates both fixes with `try-x87 --inline`.
+
+First-use order also resolves six wheel force operand swaps. Initialize the rear brake
+bias and grip before the suspension normal, and wheel adhesion before the front brake
+bias. Check both front wheel paths as well as the rear wheel.
+
+At 0x6e97f0, keep a candidate that fixes the projection even if the total drops.
+Moving the first front projection's initialization into the wheel adhesion slot
+fixed two instructions but reversed all three grip products (4,274 exact).
+Initialize both locals before the biases, reuse the axle matrix pointer and
+bind the front surface by reference after the projection. Reading `m_matrix`
+directly in the rotation call still swapped EAX and EDX (4,276). Refreshing
+the pointer before the call restored those four instructions (4,280).
+The reference preserves the separate surface reads across calls.
+
+At 0x6e8b19, naming the skid-mark array after the wheel index puts ESI in
+the base field and EDX in the index field. Remove the earlier line length
+pointer to compensate for the new local. That still reversed the x and z
+adds at 0x6e91e8 and 0x6e9205. Removing the parentheses around
+`gTimeStep * wheelieLean` restored both without changing the grouping
+or any relocations. This took the score from 4,280 through 4,227 and
+4,277 to 4,281. Check the exact operand order even on a shape tie.
+
+The [joint replay](c2.md#replaying-x87-frame-allocations) fixed 0x6e83ad,
+0x6e92ae and 0x6eb354 together at 4,256 exact. Keep that intermediate
+result. Using the reference-returning matrix accessor on the forward speed
+and inlining the suspension, axle and front wheel rotations retained those
+orders with a component constructor for the last stoppie force (4,280).
+MSVC creates `_forward+4.f4` after inlining the **whole** function.
+At 0x6e97b1, compare its weight with the normal's in `fields --all`.
+Initialize the normal pointer before the two trig calls and take the actual
+address after the rotation. Parenthesizing the steering product restored
+the first projection but disturbed the rear one. Using compound assignment
+for the first adhesion penalty restored the rear projection too (4,290).
+
+Initializing `restWeight` before the damping branch fixes the blend at 0x6e85c3.
+Move the wheelie lean reference past the two damping forces to preserve the
+load order at 0x6e7fea. This can leave the same instruction score while
+silently swapping the two globals at 0x6eb0d0. Android's by-value
+`CTimer::GetTimeStep()` in the two damping powers lets MSVC see the
+wheelie multiplier before the first direct time step reference. This gives
+the original time step load followed by the multiplier.
+
+Check `python3 -I tools/score.py 6e7b10 --relocs` as well as instruction order.
+The three remaining relocation differences are the damping copy at 0x6e7ca8.
+It reads x/y/z where Steam reads z/x/y, with corresponding stores.
+`python3 -I tools/c2.py 6e7b10 sched --all` shows the three load/store
+pairs already ordered x/y/z before scheduling (region 13, lexical positions
+4–9). The scheduler interleaves them with the damping scale and matrix setup.
+
+One diagnostic variant gets **all six accesses** right. Move `damping` before
+`restWeight`, use it for the later `wheelSpeed` calls, and declare a separate
+`CVector turnForce` after the first damping matrix pointer for the two forces.
+At the original copy site, copy z with a four-byte `memcpy` and then the first
+eight bytes with another. Taking the vector's address for the wheel calls keeps
+the otherwise dead z store. This experiment gives zero relocation differences
+with `python3 -I tools/score.py 6e7b10 --relocs FILE.cpp`, but only 4,186
+exact instructions. The split creates two extra field symbols before `angular`
+(`_damping+8.b4` and `_damping+0.b8`). The separate force adds another local
+before the first rotation. Compare those symbols and the later x87 orders
+before pursuing this route. Keep the ordinary Android vector copy in source
+until the rest of the function can be preserved.
 
 ## The one rule
 

@@ -15,7 +15,10 @@ Usage: c2.py list                           discover Python tools and Rust binar
        c2.py <addr> realize edit|scratch|slots|auto | effectmine mine|query
        c2.py <addr> realize why-scratch [--pick N] [--want REG] [--fresh]   trace the cursor and replay alternatives
        c2.py <addr> realize try-scratch [--pick N] [--dry-run] [--top N] [--out DIR]   test source edits with stock cl
-       c2.py <addr> realize try-x87 [--at VA] [--combine] [--android-dwarf armv7|arm64] [--src FILE] [--bundle FILE] [--dry-run] [--top N] [--out DIR]
+       c2.py <addr> realize try-regs [--src FILE] [--dry-run] [--top N] [--out DIR] [--json FILE]   swapped callee-saved registers
+       c2.py <addr> realize try-constants [--at VA] [--src FILE] [--dry-run] [--top N] [--out DIR] [--json FILE]   duplicated x87 constant loads
+       c2.py <addr> realize try-lifetimes [--src FILE] [--dry-run] [--top N] [--out DIR] [--json FILE]   reuse vectors or split output pointers
+       c2.py <addr> realize try-x87 [--at VA] [--combine | --protect | --pools | --joint | --inline] [--getters HEADER] [--android-dwarf armv7|arm64] [--src FILE] [--bundle FILE] [--dry-run] [--top N] [--out DIR]
                                                  rank source edits for one x87 swap or combine edits across sites
        c2.py <addr> loadcse | constregs | icount | feshape | framefields | lift | il2c | judge
        c2.py <addr> helpersweep | rwsweep | regroles | sulever
@@ -159,7 +162,7 @@ def paths(mode, args):
     """Address commands run in c2scope. Keep user-supplied file paths relative to the caller."""
     options = set("--asm --asm-vs --asm-save --asm-ours --orig-src --source --want-src --export "
                   "--keep --from-keep --log --locals --bundle --out -o --directives --write-directives "
-                  "--sites-file --batch --match --vs --regmap --json".split())
+                  "--sites-file --batch --match --vs --regmap --json --getters".split())
     if mode == "fpp":
         options.add("--diff")  # il --diff takes pass names
     for i, arg in enumerate(args):
@@ -276,6 +279,12 @@ SOURCE_TOOLS = {
 }
 
 
+SOURCE_TRIES = ("try-x87", "try-regs", "try-constants", "try-lifetimes")
+
+# Android builds both of our bike units into Bike.o on armv7 and arm64.
+ANDROID_UNITS = {"BikeControl": "Bike"}
+
+
 def source_command(mode, addr, d, src, fn, args, img):
     tool = SOURCE_TOOLS[mode]
     before, extra = [], []
@@ -316,8 +325,9 @@ def source_command(mode, addr, d, src, fn, args, img):
                 before = ["--from", sub]
             elif sub == "auto":
                 before = ["--from-rasim", "auto"]
-            elif sub not in ("edit", "try-x87"):
-                sys.exit("realize expects edit, slots, scratch, why-scratch, try-scratch, try-x87 or auto")
+            elif sub != "edit" and sub not in SOURCE_TRIES:
+                sys.exit("realize expects edit, slots, scratch, why-scratch, try-scratch, "
+                         + ", ".join(SOURCE_TRIES) + " or auto")
     if compare and "--asm-vs" not in args:
         extra += ["--asm-vs", orig_s(addr, d)]
     if compare and mode in ("force", "icount", "regroles", "schedwant") and "--asm-func" not in args:
@@ -390,9 +400,10 @@ def one(addr, mode, rest):
     if mode == "slot-orig":
         return c2run("c2slots", "orig", *img, *rest)
     paths(mode, rest)
-    if mode == "realize" and rest[:1] == ["try-x87"] and ("--help" in rest or "-h" in rest):
-        print("GTA option: --android-dwarf armv7|arm64 reads the sibling Android object archive.")
-        return c2run("realize", "try-x87", "--help")
+    if mode == "realize" and rest and rest[0] in SOURCE_TRIES and ("--help" in rest or "-h" in rest):
+        if rest[0] == "try-x87":
+            print("GTA option: --android-dwarf armv7|arm64 reads the sibling Android object archive.")
+        return c2run("realize", rest[0], "--help")
     if mode == "realize" and rest and rest[0] in ("why-scratch", "try-scratch"):
         return realize_scratch(addr, variant, d, rest[0], rest[1:])
     if mode == "slot-search" or (mode == "solve" and rest[:1] == ["slots"]):
@@ -425,7 +436,8 @@ def one(addr, mode, rest):
                 sys.exit("choose --android-dwarf armv7 or arm64, or supply --locals separately")
             archive = Path(M.ROOT).parent / "gtasa-android-matching" / "orig" / arch / "pieces.tar.zst"
             try:
-                evidence = androidlocals.extract(archive, Path(stackmap.find(addr)[0]).stem, fn)
+                unit = Path(stackmap.find(addr)[0]).stem
+                evidence = androidlocals.extract(archive, ANDROID_UNITS.get(unit, unit), fn)
             except (OSError, ValueError) as error:
                 sys.exit(f"Android DWARF: {error}")
             with tempfile.TemporaryDirectory(dir=d) as tmp:

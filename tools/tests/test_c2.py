@@ -6,7 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import c2
@@ -111,6 +111,23 @@ class C2Tests(unittest.TestCase):
                                          "--at", "1238", "--bundle", str(Path("trace.json").absolute()),
                                          "--json=" + str(Path("field.json").absolute()), "--", *c2.FLAGS)
 
+    def test_followped_source_tools(self):
+        src = str(Path("near.cpp").absolute())
+        for sub in ("try-regs", "try-constants", "try-lifetimes"):
+            with self.subTest(sub=sub), patch.object(c2, "resolve", return_value=(src, "?F")) as resolve, \
+                    patch.object(c2, "orig_s", return_value="orig.s"), patch.object(c2, "c2run") as call:
+                c2.one(0x530790, "realize", [sub, "--help"])
+                call.assert_called_once_with("realize", sub, "--help")
+                resolve.assert_not_called()
+                call.return_value = 7
+                args = [sub, "--src", "near.cpp", "--dry-run", "--top", "2",
+                        "--out", "my dir", "--json=result.json"]
+                self.assertEqual(c2.one(0x530790, "realize", args), 7)
+                resolve.assert_called_once_with(0x530790, src)
+                call.assert_called_with("realize", sub, src, "--func", "?F", "--asm-vs", "orig.s",
+                                        "--dry-run", "--top", "2", "--out", str(Path("my dir").absolute()),
+                                        "--json=" + str(Path("result.json").absolute()), "--", *c2.FLAGS)
+
     def test_try_x87(self):
         src = str(self.root / "Camera.cpp")
         with patch.object(c2, "resolve", return_value=(src, "?Process@CCamera@@QAEXXZ")) as resolve, \
@@ -118,14 +135,30 @@ class C2Tests(unittest.TestCase):
             c2.one(0x5397c0, "realize", ["try-x87", "--help"])
             call.assert_called_once_with("realize", "try-x87", "--help")
             resolve.assert_not_called()
-            c2.one(0x5397c0, "realize", ["try-x87", "--at", "53a1ce", "--src", src,
+            c2.one(0x5397c0, "realize", ["try-x87", "--pools", "--at", "53a1ce", "--src", src,
                                          "--bundle", "trace.json", "--out", "variants", "--json=result.json"])
             resolve.assert_called_once_with(0x5397c0, src)
             call.assert_called_with("realize", "try-x87", src, "--func", "?Process@CCamera@@QAEXXZ",
-                                    "--asm-vs", "orig.s", "--at", "53a1ce",
+                                    "--asm-vs", "orig.s", "--pools", "--at", "53a1ce",
                                     "--bundle", str(Path("trace.json").absolute()),
                                     "--out", str(Path("variants").absolute()),
                                     "--json=" + str(Path("result.json").absolute()), "--", *c2.FLAGS)
+
+    def test_try_x87_getters_path(self):
+        for args in [["--inline", "--getters", "include/Matrix.h"], ["--getters=include/Matrix.h"]]:
+            c2.paths("realize", args)
+            self.assertEqual(args[-1].split("=")[-1], str(Path("include/Matrix.h").absolute()))
+
+    def test_try_x87_android_unit_uses_original_source(self):
+        src = str(self.root / "variant.cpp")
+        for pc, android, fn in [("BikeControl", "Bike", "?ProcessControl@CBike@@UAEXXZ"),
+                                ("Camera", "Camera", "?Process@CCamera@@UAEXXZ")]:
+            with self.subTest(pc=pc), patch.object(c2, "resolve", return_value=(src, fn)), \
+                    patch.dict(sys.modules, stackmap=Mock(find=Mock(return_value=(pc + ".cpp", None, None)))), \
+                    patch("androidlocals.extract", return_value={"locals": []}) as extract, \
+                    patch.object(c2, "source_command"):
+                c2.one(0x1234, "realize", ["try-x87", "--src", src, "--android-dwarf", "armv7"])
+                self.assertEqual(extract.call_args.args[1:], (android, fn))
 
     def test_scratch_help_without_compile(self):
         with patch.object(c2, "c2run") as call, patch.object(c2, "scratch") as trace:

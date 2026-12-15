@@ -6,6 +6,9 @@ struct RwMatrix; // rw_min.h
 // RwMatrix's), then an attached RwMatrix that it may own. CMatrixLink (Placeable.h) extends it.
 class CMatrix {
 public:
+    CVector& GetRight() { return right; }
+    const CVector& GetRight() const { return right; }
+
     void RotateByVector(const CVector* angles); // 0x552eb0
     CMatrix() { m_attached = 0; m_ownsAttached = 0; } // inline: guarded statics (ProcessColModels, CTaskSimpleClimb_ScanToGrabSectorList) and locals (InterpolateFrame_45e1b0, InvertByValue) clear +0x40/+0x44
     explicit CMatrix(float s) { Func_5b1320(s); }                   // inline: the uniform scale only (the static initializer 0x89ac70 at 0xc015b8; 0x55fc00 is another copy that also clears the attached rw matrix)

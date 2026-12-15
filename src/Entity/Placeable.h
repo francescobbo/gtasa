@@ -64,6 +64,8 @@ public:
     void SetHeading(float h);                                                             // 0x440a80 (the matrix's SetRotateZOnly once it has one)
     CVector* GetPosition();                                                               // 0x404b30
     CVector* Func_4701d0();                                                               // 0x4701d0 the same body: the second out-of-line copy of GetPosition (made in the unit 0x46f3a0; 0x404b30 is the other)
+    // Direct access for objects that already have a matrix. GetMatrix() can allocate one.
+    CMatrix& GetMatrixRef() { return *m_matrix; }
     CMatrixLink* GetMatrix();                                                             // 0x410120 allocated (from the placement) on first use the matrix's position, else the placement's
     CMatrixLink* Func_41cc30();                                                           // 0x41cc30 the raw m_matrix field, no allocation (out-of-line copy used by 0x6d2c90)
     CVector GetUp();                                                                      // 0x51adb0 returns matrix at +0x20, or world up
