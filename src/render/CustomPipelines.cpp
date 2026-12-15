@@ -2415,7 +2415,8 @@ bool Func_5f91b0(void** out, const char** names) {
         g->flags = g->flags & ~0x30 | 0x40;
         RpGeometryUnlock(g);
         CRGBA wc(0xff, 0xff, 0xff, 0xff); // the original constructs the colour (0xffffffff) by calling the ctor (0x72f340)
-        int white = *(int*)&wc;
+        int white;
+        memcpy(&white, &wc, sizeof(white));
         if (g->flags & 8) {
             RpGeometryLock(g, 0xfff);
             int* prelit = (int*)g->preLitLum;

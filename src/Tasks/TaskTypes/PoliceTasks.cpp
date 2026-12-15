@@ -18,6 +18,7 @@
 #include "CopPed.h"
 #include "PlayerPed.h"
 #include "Vehicle.h"
+#include "HandlingData.h"
 #include "Event.h"
 #include "events/EventClasses.h"
 #include "Entity.h"
@@ -402,7 +403,7 @@ CTask* CTaskComplexCopInCar::CreateSubTask(int ev, CPed* ped) {
                 f = (float)Func_41d940(this->field_c);
             } else {
                 // 0x6b9c61: the car's handling value times 60 times 0.9f
-                f = (float)(*(float*)(this->field_c->m_pHandlingData + 0x88) * 60.0 * (double)0.9f); // handling +0x88 (float; name not proved)
+                f = (float)(this->field_c->m_pHandling->m_transmissionData.m_MaxFlatVelocity * 60.0 * (double)0.9f);
                 if (m_Suspect->m_nPedFlags & 0x100) {
                     int roll = rand(); // 0x853e0c _rand (CRT)
                     mode = (char)(((roll & 3) < 2) ? 4 : 2);

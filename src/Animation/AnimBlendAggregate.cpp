@@ -2762,7 +2762,7 @@ CAnimBlendAssociation* PrependClumpAssociation(char* clump, CAnimBlendAssociatio
 }
 
 // 0x4e06f0
-void SetClumpBlendDelta(char* clump, int flags, float delta) {
+void SetClumpBlendDelta(void* clump, int flags, float delta) {
     for (char* link = **RWPLUGINOFFSET(char**, clump, gPluginAnim); link;) {
         char* next = *(char**)link;
         CAnimBlendAssociation* assoc = CAnimBlendAssociation::FromLink(link);

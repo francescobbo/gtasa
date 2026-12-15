@@ -1361,7 +1361,7 @@ void CPlane::VehicleDamage(float p2, unsigned short p3, CEntity* damager, CVecto
             diff.x = p5[0] - base->x;
             diff.y = p5[1] - base->y;
             diff.z = p5[2] - base->z;
-            diff = *(CVector*)(&(rot = Multiply3x3_VM(diff, *s->m_matrix)));
+            diff = rot = Multiply3x3_VM(diff, *s->m_matrix);
             float best = 1000.0f; // 0x8bd06c
             int nearest = -1;
             for (int i = 12; i < 0x19; i++) { // m_aCarNodes[12..24] (+0x678..), the car nodes' frames

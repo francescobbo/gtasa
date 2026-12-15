@@ -138,13 +138,12 @@ float DEADCAM_WAFT_AMPLITUDE = 2.0f; // 0x93ee90
 float DEADCAM_WAFT_RATE = 600.0f; // 0x93ee94
 float DEADCAM_WAFT_TILT_AMP = -0.35f; // 0x93ee98
 float fAvoidTweakFOV = 1.15f; // 0x93eea4
-unsigned int SequenceOfCarCams = 20; // 0x93eeac
-unsigned int gCarCamFallback = 6; // 0x93eed8
-unsigned int SequenceOfTrainCams = 20; // 0x93eedc
-unsigned int gTrainCamFallback; // 0x93eef4
-unsigned int SequenceOfHeliCams = 26; // 0x93eef8
-unsigned int SequenceOfPlaneCams = 26; // 0x93ef18
-unsigned int SequenceOfBoatCams = 20; // 0x93ef34
+// The last entry in each sequence is reserved for fallback. Steam 0x93eeac..0x93ef43.
+unsigned int SequenceOfCarCams[12] = {20, 22, 7, 3, 22, 1, 21, 8, 2, 22, 5, 6}; // 0x93eeac
+unsigned int SequenceOfTrainCams[7] = {20, 22, 2, 21, 3, 0, 0}; // 0x93eedc
+unsigned int SequenceOfHeliCams[8] = {26, 27, 23, 20, 22, 28, 23, 0}; // 0x93eef8
+unsigned int SequenceOfPlaneCams[7] = {26, 27, 20, 22, 28, 23, 0}; // 0x93ef18
+unsigned int SequenceOfBoatCams[4] = {20, 3, 18, 0}; // 0x93ef34
 float fHeliMinHeightAboveWater = 1.0f; // 0x93ef44
 float fSeaplaneMinHeightAboveWater = -2.0f; // 0x93ef48
 float ARRESTDIST_BEHIND_COP = 5.0f; // 0x93ef4c
@@ -190,13 +189,7 @@ CEntity* gStoredCopPed; // 0xbfc090
 static float gTimeDWBustedCamStarted; // 0xbfc094
 char gAvoidTest1; // 0xbfc099
 float gPedClipDist; // 0xbfc09c
-char gbExitCam0; // 0xbfc0a4
-char gbExitCam1; // 0xbfc0a5
-char gbExitCam2; // 0xbfc0a6
-char gbExitCam3; // 0xbfc0a7
-char gbExitCam6; // 0xbfc0aa
-char gbExitCam7; // 0xbfc0ab
-char gbExitCam8; // 0xbfc0ac
+char gbExitCam[9]; // 0xbfc0a4 indexed by movie camera ID minus 20, including unused slots 4 and 5
 float gAimSmoothingStill = 0.5f; // 0x93f5a0
 float gAimSmoothingMoving = 0.8f; // 0x93f5a4
 // The three pairs labelled ResetOnly have zero stores in the respective mode resets and no known reads.
@@ -6580,7 +6573,7 @@ bool CCam::IsTimeToExitThisDWCineyCamMode(int param_1, float* param_2, float* pa
 
     uVar4 = param_1;
     uVar4 -= 20;
-    if ((&gbExitCam0)[uVar4] != '\0') { // the flag table at 0xbfc0a4 (0xbfc090 + param_1, param_1 from 0x14)
+    if (gbExitCam[uVar4] != '\0') {
         return true;
     }
     d.x = param_3[0] - param_2[0];
@@ -6634,9 +6627,9 @@ void CCam::Process_SpecialFixedForSyphon(CVector* param_2_v, float, float, float
     pfVar7[2] = param_1->m_vecCamFixedModeUpOffSet.z + pfVar7[2];
     (&param_1->m_vecUp)->Normalise();
     {
-        CVector& local_1c = CrossProduct(param_1->m_vecUp, param_1->m_vecFront);
-        local_1c.Normalise();
-        param_1->m_vecFront = CrossProduct(local_1c, param_1->m_vecUp);
+        CVector right = CrossProduct(param_1->m_vecUp, param_1->m_vecFront);
+        right.Normalise();
+        param_1->m_vecFront = CrossProduct(right, param_1->m_vecUp);
     }
     (&param_1->m_vecFront)->Normalise();
     this->m_fFOV = 70.0f;
@@ -8448,7 +8441,7 @@ unsigned int CCam::Process_DW_HeliChaseCam(int) {
     this->GetCoreDataForDWCineyCamMode(&local_68, &camEntity2, &entPos, &savedSrc, &entAt, &entRight, &entUp, &entMove, &local_8, &entTurn, &local_1c, &local_cc);
     int now = gTimeMs;
     if ((gDWLastModeForCineyCam != 0x38) || (gLastFrameProcessedDWCineyCam < CTimer::m_FrameCounter - 1U)) {
-        gbExitCam0 = '\0';
+        gbExitCam[0] = '\0';
         gDWLastModeForCineyCam = 0x38;
         gDWCineyCamStartTime = now;
         gDWCineyCamEndTime = gDWHeliChaseMaxDurationMs + now;
@@ -8520,11 +8513,11 @@ unsigned int CCam::Process_DW_HeliChaseCam(int) {
         settings->gFramesBeenOutOfSight = settings->gDefaultFramesOutOfSightBeforeWeLoseTheCar;
         settings->gLockDestTimeOut = settings->gLockDestHeliTimeoutDefault;
         settings->gZoomBackOut = 0;
-        gbExitCam0 = 1;
+        gbExitCam[0] = 1;
         return 0;
     }
 LAB_00528218:
-    if (gbExitCam0 != '\0') {
+    if (gbExitCam[0] != '\0') {
         return 0;
     }
     float local_c = (float)(int)(now - gDWCineyCamStartTime) / (int)(gDWCineyCamEndTime - gDWCineyCamStartTime);
@@ -8588,7 +8581,7 @@ LAB_00528218:
         }
         if (gTimeSlowTime < 0) {
             gTimeSlowTime = gTimeSlowTime + -1;
-            gbExitCam0 = 1;
+            gbExitCam[0] = 1;
             return 0;
         }
         entMove.x = slowDownDegree * (savedSrc.x - gHeliChaseSlowPosX);
@@ -8637,7 +8630,7 @@ LAB_00528218:
         int iVar8 = settings->gLockDestTimeOut;
         settings->gLockDestTimeOut = iVar8 + -1;
         if (iVar8 == 0) {
-            gbExitCam0 = 1;
+            gbExitCam[0] = 1;
             return 0;
         }
     }
@@ -8663,7 +8656,7 @@ LAB_00528218:
     }
 LAB_005287ba:
     if (local_90->IsTimeToExitThisDWCineyCamMode(0x14, &savedSrc.x, &entPos.x, local_c, 0)) {
-        gbExitCam0 = 1;
+        gbExitCam[0] = 1;
         return 0;
     }
     local_90->Finalise_DW_CineyCams(&savedSrc.x, &entPos.x, local_1c, local_20, settings->heliClip, 1.0f);
@@ -8739,7 +8732,7 @@ bool CCam::Process_DW_CamManCam(int) {
         gDWLastModeForCineyCam = 0x39;
         gDWCineyCamEndTime = gDWCamManMaxDurationMs + gTimeMs;
         timeout = gTimeOutDefault;
-        gbExitCam1 = '\0';
+        gbExitCam[1] = '\0';
         gDWCineyCamStartTime = gTimeMs;
         gHandShaker[0].Reset();
         entAt.x = distToScanForLampPosts * entUp.x;
@@ -8752,7 +8745,7 @@ bool CCam::Process_DW_CamManCam(int) {
         FindObjectsByPositionInRange(&entRight, distToScanForLampPosts, 1, &nFound, 0xf, (CEntity**)local_e8, 0, 0, 0, 1, 1);
         local_5c = 10000.0f;
         if (nFound < 1) {
-            gbExitCam1 = 1;
+            gbExitCam[1] = 1;
             return 0;
         }
         do {
@@ -8820,12 +8813,12 @@ bool CCam::Process_DW_CamManCam(int) {
             sVar8 = sVar8 + 1;
         } while (sVar8 < nFound);
         if (hitEntity == 0) {
-            gbExitCam1 = 1;
+            gbExitCam[1] = 1;
             return 0;
         }
     }
     local_10 = (float)(local_60 - (int)gDWCineyCamStartTime) / (float)(int)(gDWCineyCamEndTime - gDWCineyCamStartTime);
-    if (gbExitCam1 == '\0') {
+    if (gbExitCam[1] == '\0') {
         entAt.x = entPos.x - persistantLampPostPos.x;
         savedSrc.z = persistantLampPostPos.z;
         savedSrc.x = persistantLampPostPos.x;
@@ -8864,7 +8857,7 @@ bool CCam::Process_DW_CamManCam(int) {
         CWorld::pIgnoreEntity = 0;
         if (!noHit) {
             if (timeout-- == 0) {
-                gbExitCam1 = 1;
+                gbExitCam[1] = 1;
                 return 0;
             }
         } else {
@@ -8897,7 +8890,7 @@ bool CCam::Process_DW_CamManCam(int) {
         ((CCam*)(intptr_t)(this))->Finalise_DW_CineyCams(&savedSrc.x, &entPos.x, 0.0f, local_14, local_c, local_3c);
         return 1;
     }
-    gbExitCam1 = 1;
+    gbExitCam[1] = 1;
     return 0;
 }
 
@@ -8980,7 +8973,7 @@ bool CCam::Process_DW_BirdyCam(int) {
     if ((gDWLastModeForCineyCam != 0x3a) || (gLastFrameProcessedDWCineyCam < CTimer::m_FrameCounter - 1U)) {
         gDWLastModeForCineyCam = 0x3a;
         gDWCineyCamEndTime = gDWBirdyMaxDurationMs + (int)gTimeMs;
-        gbExitCam2 = '\0';
+        gbExitCam[2] = '\0';
         gDWCineyCamStartTime = gTimeMs;
         timeout = gTimeOutDefault;
         gHandShaker[0].Reset();
@@ -9053,7 +9046,7 @@ bool CCam::Process_DW_BirdyCam(int) {
         local_38 = 0.0;
         local_7c = (int)sVar4;
         if (sVar4 < 1) {
-            gbExitCam2 = 1;
+            gbExitCam[2] = 1;
             return 0;
         }
         do {
@@ -9148,7 +9141,7 @@ bool CCam::Process_DW_BirdyCam(int) {
             local_38 = (float)((int)local_38 + 1);
         } while ((int)local_38 < local_7c);
         if (local_5 == '\0') {
-            gbExitCam2 = 1;
+            gbExitCam[2] = 1;
             return 0;
         }
     }
@@ -9180,7 +9173,7 @@ LAB_00529602:
     entAt.y = entUp.y + entAt.y;
     entAt.z = entUp.z + entAt.z;
     local_c = entRight.z;
-    if (gbExitCam2 == '\0') {
+    if (gbExitCam[2] == '\0') {
         local_c = (((float)270.0 - local_38 * (float)180.0) * (float)3.1415927410125732) /
                   (float)180.0;
         fVar8 = sin(local_c);
@@ -9209,7 +9202,7 @@ LAB_00529602:
             bVar7 = timeout == 0;
             timeout = iVar6;
             if (bVar7) {
-                gbExitCam2 = 1;
+                gbExitCam[2] = 1;
                 CWorld::pIgnoreEntity = 0;
                 return 0;
             }
@@ -9217,7 +9210,7 @@ LAB_00529602:
         ((CCam*)(intptr_t)local_8c)->Finalise_DW_CineyCams((&savedSrc.x), (&entPos.x), 0.0f, 70.0f, 0.3f, 0.0f);
         return 1;
     }
-    gbExitCam2 = 1;
+    gbExitCam[2] = 1;
     return 0;
 }
 
@@ -9271,7 +9264,7 @@ bool CCam::Process_DW_PlaneSpotterCam(int) {
     if ((gDWLastModeForCineyCam != 0x3b) || (gLastFrameProcessedDWCineyCam < CTimer::m_FrameCounter - 1U)) {
         gDWCineyCamEndTime = gDWPlaneSpotterMaxDurationMs + iVar7;
         iVar8 = 0;
-        gbExitCam3 = 0;
+        gbExitCam[3] = 0;
         gDWLastModeForCineyCam = 0x3b;
         gDWCineyCamStartTime = iVar7;
         if (0 < (int)numAttemptsForPlaneSpotter) {
@@ -9286,7 +9279,7 @@ bool CCam::Process_DW_PlaneSpotterCam(int) {
                 if (!noHit) goto found;
                 iVar8 = iVar8 + 1;
             } while (iVar8 < (int)numAttemptsForPlaneSpotter);
-            gbExitCam3 = 1;
+            gbExitCam[3] = 1;
             return 0;
         found:
             planeSpotterLocation = local_6c.point;
@@ -9335,7 +9328,7 @@ bool CCam::Process_DW_PlaneSpotterCam(int) {
         static int timeoutPlaneSpotter = gTimeOutDefaultPlaneSpotter; // 0xbfd414
         if (!noHit) {
             if (timeoutPlaneSpotter-- == 0) {
-                gbExitCam3 = 1;
+                gbExitCam[3] = 1;
                 return 0;
             }
         } else {
@@ -9350,7 +9343,7 @@ bool CCam::Process_DW_PlaneSpotterCam(int) {
             return 1;
         }
     }
-    gbExitCam3 = 1;
+    gbExitCam[3] = 1;
     return 0;
 }
 
@@ -9401,25 +9394,25 @@ bool CCam::Process_DW_PlaneCam1(int) {
         this->GetCoreDataForDWCineyCamMode(&camEntity1, &camEntity2, &entPos, &savedSrc, &entAt, &entRight, &entUp, &entMove, &local_58, &entTurn, &turnLen, &local_9c);
     timeNow = gTimeMs;
     if (entPos.z < gDistanceToGroundToDoThisCam) {
-        gbExitCam6 = 1;
+        gbExitCam[6] = 1;
         return 0;
     }
     if ((gDWLastModeForCineyCam == 0x3e) && (gLastFrameProcessedDWCineyCam >= CTimer::m_FrameCounter - 1U)) {
         fVar5 = (double)gCamera.GetRoughDistanceToGround();
         if (fVar5 < (double)gPlaneCam1MinDistToGround) {
-            gbExitCam6 = 1;
+            gbExitCam[6] = 1;
             return 0;
         }
     } else {
         gDWLastModeForCineyCam = 0x3e;
         gDWCineyCamEndTime = gDWPlaneCam1MaxDurationMs + (int)gTimeMs;
-        gbExitCam6 = 0;
+        gbExitCam[6] = 0;
         gDWCineyCamStartTime = gTimeMs;
         CWorld::pIgnoreEntity = camEntity1;
         cVar3 = (int)ProcessLineOfSight(&entPos, &savedSrc, &local_c8, &camEntity2, 1, 1, 0, 0, 0, 0, 0, 0);
         CWorld::pIgnoreEntity = 0;
         if (cVar3 != '\0') {
-            gbExitCam6 = 1;
+            gbExitCam[6] = 1;
             return 0;
         }
         dirMove = 1.0;
@@ -9455,7 +9448,7 @@ bool CCam::Process_DW_PlaneCam1(int) {
     static int timeoutPlaneCam1 = gTimeOutDefaultPlaneCam1; // 0xbfd430
     if (!noHit) {
         if (timeoutPlaneCam1-- == 0) {
-            gbExitCam6 = 1;
+            gbExitCam[6] = 1;
             return 0;
         }
     } else {
@@ -9465,7 +9458,7 @@ bool CCam::Process_DW_PlaneCam1(int) {
     }
     cVar3 = this->IsTimeToExitThisDWCineyCamMode(0x1a, &savedSrc.x, &entPos.x, local_20, 0);
     if (cVar3 != '\0') {
-        gbExitCam6 = 1;
+        gbExitCam[6] = 1;
         return 0;
     }
     ((CCam*)(intptr_t)(this))->Finalise_DW_CineyCams(&savedSrc.x, &entPos.x, 0.0f, 70.0f, 5.0f, 1.0f);
@@ -9520,19 +9513,19 @@ bool CCam::Process_DW_PlaneCam2(int) {
         this->GetCoreDataForDWCineyCamMode(&camEntity1, &camEntity2, &entPos, &savedSrc, &entAt, &entRight, &entUp, &entMove, &local_3c, &entTurn, &turnLen, &local_9c);
     timeNow = gTimeMs;
     if (entPos.z < gDistanceToGroundToDoThisCam) {
-        gbExitCam7 = 1;
+        gbExitCam[7] = 1;
         return 0;
     }
     if ((gDWLastModeForCineyCam != 0x3f) || (gLastFrameProcessedDWCineyCam < CTimer::m_FrameCounter - 1U)) {
         gDWLastModeForCineyCam = 0x3f;
         gDWCineyCamEndTime = gDWPlaneCam2MaxDurationMs + (int)gTimeMs;
-        gbExitCam7 = 0;
+        gbExitCam[7] = 0;
         gDWCineyCamStartTime = gTimeMs;
         CWorld::pIgnoreEntity = camEntity1;
         cVar3 = (int)ProcessLineOfSight(&entPos, &savedSrc, &local_c8,&camEntity2, 1, 1, 0, 0, 0, 0, 0, 0);
         CWorld::pIgnoreEntity = 0;
         if (cVar3 != '\0') {
-            gbExitCam7 = 1;
+            gbExitCam[7] = 1;
             return 0;
         }
         dirMove2 = 1.0;
@@ -9574,7 +9567,7 @@ bool CCam::Process_DW_PlaneCam2(int) {
     static int timeoutPlaneCam2 = gTimeOutDefaultPlaneCam2; // 0xbfd43c
     if (!noHit) {
         if (timeoutPlaneCam2-- == 0) {
-            gbExitCam7 = 1;
+            gbExitCam[7] = 1;
             return 0;
         }
     } else {
@@ -9584,7 +9577,7 @@ bool CCam::Process_DW_PlaneCam2(int) {
     }
     cVar3 = this->IsTimeToExitThisDWCineyCamMode(0x1b, &savedSrc.x, &entPos.x, local_14, 0);
     if (cVar3 != '\0') {
-        gbExitCam7 = 1;
+        gbExitCam[7] = 1;
         return 0;
     }
     ((CCam*)(intptr_t)(this))->Finalise_DW_CineyCams(&savedSrc.x, &entPos.x, 0.0f, 70.0f, 5.0f, 1.0f);
@@ -9628,19 +9621,19 @@ bool CCam::Process_DW_PlaneCam3(int) {
         this->GetCoreDataForDWCineyCamMode(&camEntity1, &camEntity2, &entPos, &savedSrc, &entAt, &entRight, &entUp, &entMove, &camMoveLen, &entTurn, &turnLen, &local_84);
     iVar2 = gTimeMs;
     if (entPos.z < gDistanceToGroundToDoThisCam) {
-        gbExitCam8 = 1;
+        gbExitCam[8] = 1;
         return 0;
     }
     if ((gDWLastModeForCineyCam != 0x40) || (gLastFrameProcessedDWCineyCam < CTimer::m_FrameCounter - 1U)) {
         gDWLastModeForCineyCam = 0x40;
         gDWCineyCamEndTime = gDWPlaneCam3MaxDurationMs + iVar2;
-        gbExitCam8 = 0;
+        gbExitCam[8] = 0;
         gDWCineyCamStartTime = iVar2;
         CWorld::pIgnoreEntity = camEntity1;
         cVar1 = (int)ProcessLineOfSight(&entPos, &savedSrc, &local_b0,&camEntity2, 1, 1, 0, 0, 0, 0, 0, 0);
         CWorld::pIgnoreEntity = 0;
         if (cVar1 != '\0') {
-            gbExitCam8 = 1;
+            gbExitCam[8] = 1;
             return 0;
         }
     }
@@ -9657,7 +9650,7 @@ bool CCam::Process_DW_PlaneCam3(int) {
     static int timeoutPlaneCam3 = gTimeOutDefaultPlaneCam3; // 0xbfd44c
     if (!noHit) {
         if (timeoutPlaneCam3-- == 0) {
-            gbExitCam8 = 1;
+            gbExitCam[8] = 1;
             return 0;
         }
     } else {
@@ -9667,7 +9660,7 @@ bool CCam::Process_DW_PlaneCam3(int) {
     }
     cVar1 = this->IsTimeToExitThisDWCineyCamMode(0x1c, &savedSrc.x, &entPos.x, local_3c, 0);
     if (cVar1 != '\0') {
-        gbExitCam8 = 1;
+        gbExitCam[8] = 1;
         return 0;
     }
     ((CCam*)(intptr_t)(this))->Finalise_DW_CineyCams(&savedSrc.x, &entPos.x, 0.0f, 70.0f, 5.0f, 1.0f);
@@ -10139,19 +10132,19 @@ bool CCamera::IsItTimeForNewcam(int param_2, int param_3) {
             }
             return true;
         case 20:
-            cVar2 = ((CCam*)(intptr_t)((intptr_t)this + (unsigned int)this->m_nActiveCam * 0x238 + 0x174))->Process_DW_HeliChaseCam(1);
+            cVar2 = m_cams[m_nActiveCam].Process_DW_HeliChaseCam(1);
             bVar6 = cVar2 == '\0';
             break;
         case 21:
-            cVar2 = ((CCam*)(intptr_t)((intptr_t)this + (unsigned int)this->m_nActiveCam * 0x238 + 0x174))->Process_DW_CamManCam(1);
+            cVar2 = m_cams[m_nActiveCam].Process_DW_CamManCam(1);
             bVar6 = cVar2 == '\0';
             break;
         case 22:
-            cVar2 = ((CCam*)(intptr_t)((intptr_t)this + (unsigned int)this->m_nActiveCam * 0x238 + 0x174))->Process_DW_BirdyCam(1);
+            cVar2 = m_cams[m_nActiveCam].Process_DW_BirdyCam(1);
             bVar6 = cVar2 == '\0';
             break;
         case 23:
-            cVar2 = ((CCam*)(intptr_t)((intptr_t)this + (unsigned int)this->m_nActiveCam * 0x238 + 0x174))->Process_DW_PlaneSpotterCam(1);
+            cVar2 = m_cams[m_nActiveCam].Process_DW_PlaneSpotterCam(1);
             bVar6 = cVar2 == '\0';
             break;
         case 24:
@@ -10159,15 +10152,15 @@ bool CCamera::IsItTimeForNewcam(int param_2, int param_3) {
             gCamera.m_bUseNearClipScript = 0;
             return true;
         case 26:
-            cVar2 = ((CCam*)(intptr_t)((intptr_t)this + (unsigned int)this->m_nActiveCam * 0x238 + 0x174))->Process_DW_PlaneCam1(1);
+            cVar2 = m_cams[m_nActiveCam].Process_DW_PlaneCam1(1);
             bVar6 = cVar2 == '\0';
             break;
         case 27:
-            cVar2 = ((CCam*)(intptr_t)((intptr_t)this + (unsigned int)this->m_nActiveCam * 0x238 + 0x174))->Process_DW_PlaneCam2(1);
+            cVar2 = m_cams[m_nActiveCam].Process_DW_PlaneCam2(1);
             bVar6 = cVar2 == '\0';
             break;
         case 28:
-            cVar2 = ((CCam*)(intptr_t)((intptr_t)this + (unsigned int)this->m_nActiveCam * 0x238 + 0x174))->Process_DW_PlaneCam3(1);
+            cVar2 = m_cams[m_nActiveCam].Process_DW_PlaneCam3(1);
             bVar6 = cVar2 == '\0';
             break;
         case 29:
@@ -13471,7 +13464,7 @@ void CCamera::ProcessObbeCinemaCameraCar() {
         gCinemaCamStartedThisFrame = 1;
         if (gDidWeProcessAnyCinemaCam == '\0') goto LAB_00534710;
     }
-    cVar1 = ((CCamera*)(intptr_t)(this))->IsItTimeForNewcam((&SequenceOfCarCams)[f634], TimeForNext);
+    cVar1 = ((CCamera*)(intptr_t)(this))->IsItTimeForNewcam(SequenceOfCarCams[f634], TimeForNext);
     if (cVar1 == '\0') {
         this->m_nModeObbeCamIsInForCar = f634;
         gDidWeProcessAnyCinemaCam = 1;
@@ -13484,7 +13477,7 @@ LAB_00534710:
     } else if (10 < f634) {
         f634 = 0;
     }
-    cVar1 = (int)TryToStartNewCamMode((&SequenceOfCarCams)[f634]);
+    cVar1 = (int)TryToStartNewCamMode(SequenceOfCarCams[f634]);
     for (; (cVar1 == '\0' && (iVar3 < 0xc)); iVar3 = iVar3 + 1) {
         f634 = (ea13 + f634) % 0xb;
         if (f634 < 0) {
@@ -13492,12 +13485,12 @@ LAB_00534710:
         } else if (10 < f634) {
             f634 = 0;
         }
-        cVar1 = (int)TryToStartNewCamMode((&SequenceOfCarCams)[f634]);
+        cVar1 = (int)TryToStartNewCamMode(SequenceOfCarCams[f634]);
     }
     TimeForNext = gTimeMs;
     if (10 < iVar3) {
         f634 = 0xb;
-        TryToStartNewCamMode(gCarCamFallback);
+        TryToStartNewCamMode(SequenceOfCarCams[11]);
         this->m_nModeObbeCamIsInForCar = f634;
         gDidWeProcessAnyCinemaCam = 1;
         return;
@@ -13525,7 +13518,7 @@ void CCamera::ProcessObbeCinemaCameraTrain() {
         gCinemaCamStartedThisFrame = 1;
         if (gDidWeProcessAnyCinemaCam == '\0') goto LAB_00534890;
     }
-    char cVar1 = ((CCamera*)(intptr_t)(this))->IsItTimeForNewcam((&SequenceOfTrainCams)[f638], TimeForNext);
+    char cVar1 = ((CCamera*)(intptr_t)(this))->IsItTimeForNewcam(SequenceOfTrainCams[f638], TimeForNext);
     if (cVar1 == '\0') {
         this->m_nModeObbeCamIsInForCar = f638;
         gDidWeProcessAnyCinemaCam = 1;
@@ -13538,7 +13531,7 @@ LAB_00534890:
     } else if (5 < f638) {
         f638 = 0;
     }
-    cVar1 = (int)TryToStartNewCamMode((&SequenceOfTrainCams)[f638]);
+    cVar1 = (int)TryToStartNewCamMode(SequenceOfTrainCams[f638]);
     for (; (cVar1 == '\0' && (iVar3 < 7)); iVar3 = iVar3 + 1) {
         f638 = (ea13 + f638) % 6;
         if (f638 < 0) {
@@ -13546,12 +13539,12 @@ LAB_00534890:
         } else if (5 < f638) {
             f638 = 0;
         }
-        cVar1 = (int)TryToStartNewCamMode((&SequenceOfTrainCams)[f638]);
+        cVar1 = (int)TryToStartNewCamMode(SequenceOfTrainCams[f638]);
     }
     TimeForNext = gTimeMs;
     if (5 < iVar3) {
         f638 = 6;
-        TryToStartNewCamMode(gTrainCamFallback);
+        TryToStartNewCamMode(SequenceOfTrainCams[6]);
         this->m_nModeObbeCamIsInForCar = f638;
         gDidWeProcessAnyCinemaCam = 1;
         return;
@@ -13578,7 +13571,7 @@ void CCamera::ProcessObbeCinemaCameraHeli() {
         if (gDidWeProcessAnyCinemaCam == '\0') goto LAB_534a19;
     }
     if (!CameraObscuredByWaterLevel()) {
-        if ((char)this->IsItTimeForNewcam((&SequenceOfHeliCams)[OldMode], TimeForNext) == 0)
+        if ((char)this->IsItTimeForNewcam(SequenceOfHeliCams[OldMode], TimeForNext) == 0)
             goto LAB_534aea;
     }
 LAB_534a19:
@@ -13588,7 +13581,7 @@ LAB_534a19:
     } else if (OldMode > 6) {
         OldMode = 0;
     }
-    if (TryToStartNewCamMode((&SequenceOfHeliCams)[OldMode]))
+    if (TryToStartNewCamMode(SequenceOfHeliCams[OldMode]))
         goto LAB_534b0b;
     for (;;) {
         if (iVar3 > 7) break;
@@ -13599,7 +13592,7 @@ LAB_534a19:
             OldMode = 0;
         }
         iVar3 = iVar3 + one;
-        if (TryToStartNewCamMode((&SequenceOfHeliCams)[OldMode])) {
+        if (TryToStartNewCamMode(SequenceOfHeliCams[OldMode])) {
             if (iVar3 < 7) goto LAB_534b0b;
             break;
         }
@@ -13633,7 +13626,7 @@ void CCamera::ProcessObbeCinemaCameraPlane() {
         if (gDidWeProcessAnyCinemaCam == '\0') goto LAB_534ba9;
     }
     if (!CameraObscuredByWaterLevel()) {
-        if ((char)this->IsItTimeForNewcam((&SequenceOfPlaneCams)[OldMode], TimeForNext) == 0)
+        if ((char)this->IsItTimeForNewcam(SequenceOfPlaneCams[OldMode], TimeForNext) == 0)
             goto LAB_534c7a;
     }
 LAB_534ba9:
@@ -13643,7 +13636,7 @@ LAB_534ba9:
     } else if (OldMode > 5) {
         OldMode = 0;
     }
-    if (TryToStartNewCamMode((&SequenceOfPlaneCams)[OldMode]))
+    if (TryToStartNewCamMode(SequenceOfPlaneCams[OldMode]))
         goto LAB_534c8a;
 LAB_534bf1:
     if (iVar3 > 6) goto LAB_534c41;
@@ -13654,7 +13647,7 @@ LAB_534bf1:
         OldMode = 0;
     }
     iVar3 = iVar3 + one;
-    if (!TryToStartNewCamMode((&SequenceOfPlaneCams)[OldMode])) goto LAB_534bf1;
+    if (!TryToStartNewCamMode(SequenceOfPlaneCams[OldMode])) goto LAB_534bf1;
     if (iVar3 < 6) goto LAB_534c8a;
 LAB_534c41:
     OldMode = 6;
@@ -13685,7 +13678,7 @@ void CCamera::ProcessObbeCinemaCameraBoat() {
         gCinemaCamStartedThisFrame = (unsigned char)one;
         if (gDidWeProcessAnyCinemaCam == '\0') goto LAB_534d30;
     }
-    if (this->IsItTimeForNewcam((&SequenceOfBoatCams)[OldMode], TimeForNext) == 0)
+    if (this->IsItTimeForNewcam(SequenceOfBoatCams[OldMode], TimeForNext) == 0)
         goto LAB_534e01;
 LAB_534d30:
     OldMode = ((int)gCinematicModeSwitchDir + OldMode) % 3;
@@ -13694,7 +13687,7 @@ LAB_534d30:
     } else if (OldMode > 2) {
         OldMode = 0;
     }
-    if (TryToStartNewCamMode((&SequenceOfBoatCams)[OldMode]))
+    if (TryToStartNewCamMode(SequenceOfBoatCams[OldMode]))
         goto LAB_534e01;
     while (iVar3 <= 3) {
         OldMode = ((int)gCinematicModeSwitchDir + OldMode) % 3;
@@ -13704,7 +13697,7 @@ LAB_534d30:
             OldMode = 0;
         }
         iVar3 = iVar3 + one;
-        if (TryToStartNewCamMode((&SequenceOfBoatCams)[OldMode])) {
+        if (TryToStartNewCamMode(SequenceOfBoatCams[OldMode])) {
             if (iVar3 < 3) goto LAB_534e01;
             break;
         }

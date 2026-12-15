@@ -56,13 +56,6 @@ extern signed char gCinematicModeSwitchDir;     // 0x93ea13
 extern unsigned int ACQUIRED_FREEAIM_STATIC_LIM_A;    // 0x93ebbc
 extern unsigned int ACQUIRED_FREEAIM_STATIC_LIM_B;    // 0x93ebc0
 extern unsigned int nFadeControlThreshhold;    // 0x93ee58
-extern unsigned int SequenceOfCarCams;    // 0x93eeac
-extern unsigned int gCarCamFallback;    // 0x93eed8
-extern unsigned int SequenceOfTrainCams;    // 0x93eedc
-extern unsigned int gTrainCamFallback;    // 0x93eef4
-extern unsigned int SequenceOfHeliCams;    // 0x93eef8
-extern unsigned int SequenceOfPlaneCams;    // 0x93ef18
-extern unsigned int SequenceOfBoatCams;    // 0x93ef34
 extern unsigned int gLastFrameProcessedDWCineyCam;    // 0x93f218
 extern unsigned int gDWCineyCamStartTime;    // 0x93f21c
 extern unsigned int gDWCineyCamEndTime;    // 0x93f220
@@ -80,13 +73,6 @@ extern unsigned char gCinemaCamStartedThisFrame;   // 0xbfc070
 extern unsigned int gArrestCamMode;    // 0xbfc08c
 extern CEntity* gStoredCopPed;        // 0xbfc090 a registered reference (RegisterReference is called on it)
 extern char gAvoidTest1;            // 0xbfc099
-extern char gbExitCam0;            // 0xbfc0a4
-extern char gbExitCam1;            // 0xbfc0a5
-extern char gbExitCam2;            // 0xbfc0a6
-extern char gbExitCam3;            // 0xbfc0a7
-extern char gbExitCam6;            // 0xbfc0aa
-extern char gbExitCam7;            // 0xbfc0ab
-extern char gbExitCam8;            // 0xbfc0ac
 extern CVector gTargetCoordsForLookingBehind;                    // 0xbfc438: the target of the last call (0xbfc438..0xbfc440)
 extern char gbBigWhiteDebugLightSwitchedOn;            // 0xbffc16
 extern float fRangePlayerRadius;          // 0x93ea1c

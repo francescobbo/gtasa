@@ -603,15 +603,15 @@ void Interior_c::CalcExitPts() {
         cVar1 = this->m_gotoPointCount;
         local_8 = (float)(int)iVar6->m_door - fVar4;
         if (cVar1 < '\x03') {
-            this->field_512 = (char)0xff;
-            this->field_513 = (char)0xff;
+            m_doors[0].m_a = (char)0xff;
+            m_doors[0].m_b = (char)0xff;
             param_1->GetTileCentre(local_8, (float)0.0, &p1.x);
         } else {
             iVar5 = 0;
             if (cVar1 < '\x01') {
             LAB_005a7ab2:
-                this->field_512 = 0;
-                this->field_513 = (char)0xff;
+                m_doors[0].m_a = 0;
+                m_doors[0].m_b = (char)0xff;
             } else {
                 pcVar7 = &this->m_gotoPts[0];
                 do {
@@ -621,11 +621,11 @@ void Interior_c::CalcExitPts() {
                 } while (iVar5 < this->m_gotoPointCount);
                 if (iVar5 == 0) goto LAB_005a7ab2;
                 if (iVar5 == cVar1) {
-                    this->field_512 = cVar1 + -2;
-                    this->field_513 = 0xff;
+                    m_doors[0].m_a = cVar1 + -2;
+                    m_doors[0].m_b = 0xff;
                 } else {
-                    this->field_512 = (char)iVar5;
-                    this->field_513 = (char)iVar5 + -2;
+                    m_doors[0].m_a = (char)iVar5;
+                    m_doors[0].m_b = (char)iVar5 + -2;
                 }
             }
             p1.x = (float)(int)-(unsigned int)iVar6->m_width * fVar4 + local_8 + fVar4;
@@ -636,9 +636,9 @@ void Interior_c::CalcExitPts() {
             RwV3dTransformPoints(&p1, &p1, 1, &param_1->m_matrix);
         }
         iVar6 = this->m_box;
-        this->field_514 = p1.x;
-        this->field_518 = p1.y;
-        this->field_51c = p1.z;
+        m_doors[0].m_pos1[0] = p1.x;
+        m_doors[0].m_pos1[1] = p1.y;
+        m_doors[0].m_pos1[2] = p1.z;
         p2.z = (float)0.5;
         p2.x = local_8 + (float)(int)-(unsigned int)iVar6->m_width * p2.z + p2.z;
         p2.y = ((float)(int)-(unsigned int)iVar6->m_depth * p2.z - (float)0.25) +
@@ -646,9 +646,9 @@ void Interior_c::CalcExitPts() {
         local_c = (float)-(unsigned int)iVar6->m_height;
         p2.z = p2.z * (float)(int)local_c;
         RwV3dTransformPoints(&p2, &p2, 1, &param_1->m_matrix);
-        this->field_524 = p2.x;
-        this->field_528 = p2.y;
-        this->field_52c = p2.z;
+        m_doors[0].m_pos2[0] = p2.x;
+        m_doors[0].m_pos2[1] = p2.y;
+        m_doors[0].m_pos2[2] = p2.z;
         fVar4 = (float)0.5;
     }
     iVar6 = this->m_box;
@@ -657,19 +657,19 @@ void Interior_c::CalcExitPts() {
                    (float)(int)iVar6->m_lDoorStart) -
                   fVar4;
         if (this->m_gotoPointCount < '\x03') {
-            this->field_532 = 0xffff;
+            m_doors[1].m_links = 0xffff;
             p1.x = (float)(int)-(unsigned int)iVar6->m_width * fVar4 + (float)0.0;
             bVar2 = iVar6->m_depth;
             bVar3 = iVar6->m_height;
         } else {
             if ((float)(int)this->m_gotoPts[0].m_y <= local_8) {
                 if (local_8 <= (float)(int)this->m_gotoPts[1].m_y) {
-                    this->field_532 = 0x100;
+                    m_doors[1].m_links = 0x100;
                 } else {
-                    this->field_532 = 0xff01;
+                    m_doors[1].m_links = 0xff01;
                 }
             } else {
-                this->field_532 = 0xff00;
+                m_doors[1].m_links = 0xff00;
             }
             p1.x = (float)(int)-(unsigned int)iVar6->m_width * fVar4 +
                    ((float)(int)this->m_gotoPts[0].m_x - (float)0.25);
@@ -682,9 +682,9 @@ void Interior_c::CalcExitPts() {
         p1.z = fVar4 * (float)(int)local_c;
         RwV3dTransformPoints(&p1, &p1, 1, &param_1->m_matrix);
         iVar6 = this->m_box;
-        this->field_534 = p1.x;
-        this->field_538 = p1.y;
-        this->field_53c = p1.z;
+        m_doors[1].m_pos1[0] = p1.x;
+        m_doors[1].m_pos1[1] = p1.y;
+        m_doors[1].m_pos1[2] = p1.z;
         p2.z = (float)0.5;
         p2.x = ((float)(int)-(unsigned int)iVar6->m_width * p2.z - (float)0.25) +
                p2.z;
@@ -692,9 +692,9 @@ void Interior_c::CalcExitPts() {
         local_c = (float)-(unsigned int)iVar6->m_height;
         p2.z = p2.z * (float)(int)local_c;
         RwV3dTransformPoints(&p2, &p2, 1, &param_1->m_matrix);
-        this->field_544 = p2.x;
-        this->field_548 = p2.y;
-        this->field_54c = p2.z;
+        m_doors[1].m_pos2[0] = p2.x;
+        m_doors[1].m_pos2[1] = p2.y;
+        m_doors[1].m_pos2[2] = p2.z;
         fVar4 = (float)0.5;
     }
     iVar6 = this->m_box;
@@ -704,8 +704,8 @@ void Interior_c::CalcExitPts() {
                (float)(int)iVar6->m_tDoorStart) -
               fVar4;
     if (cVar1 < '\x03') {
-        this->field_552 = -1;
-        this->field_553 = -1;
+        m_doors[2].m_a = -1;
+        m_doors[2].m_b = -1;
         bVar2 = iVar6->m_width;
         local_c = (float)-(unsigned int)iVar6->m_depth;
         p1.y = (float)(int)local_c * fVar4 + (float)(iVar6->m_depth - 1);
@@ -716,11 +716,11 @@ void Interior_c::CalcExitPts() {
         if (cVar1 < '\x02') {
         LAB_005a7e4f:
             if (iVar5 == cVar1) {
-                this->field_552 = cVar1 + -1;
-                this->field_553 = -1;
+                m_doors[2].m_a = cVar1 + -1;
+                m_doors[2].m_b = -1;
             } else {
-                this->field_552 = (char)iVar5;
-                this->field_553 = (char)iVar5 + -2;
+                m_doors[2].m_a = (char)iVar5;
+                m_doors[2].m_b = (char)iVar5 + -2;
             }
         } else {
             pcVar7 = &this->m_gotoPts[1];
@@ -730,8 +730,8 @@ void Interior_c::CalcExitPts() {
                 pcVar7 = pcVar7 + 2;
             } while (iVar5 < this->m_gotoPointCount);
             if (iVar5 != 0) goto LAB_005a7e4f;
-            this->field_552 = 1;
-            this->field_553 = -1;
+            m_doors[2].m_a = 1;
+            m_doors[2].m_b = -1;
         }
         bVar2 = iVar6->m_width;
         p1.y = (float)(int)-(unsigned int)iVar6->m_depth * fVar4 +
@@ -744,9 +744,9 @@ void Interior_c::CalcExitPts() {
     p1.z = fVar4 * (float)iVar7;
     RwV3dTransformPoints(&p1, &p1, 1, &param_1->m_matrix);
     iVar6 = this->m_box;
-    this->field_554 = p1.x;
-    this->field_558 = p1.y;
-    this->field_55c = p1.z;
+    m_doors[2].m_pos1[0] = p1.x;
+    m_doors[2].m_pos1[1] = p1.y;
+    m_doors[2].m_pos1[2] = p1.z;
     local_c = (float)(iVar6->m_depth - 1) + (float)0.25;
     p2.z = (float)0.5;
     p2.x = local_8 + (float)(int)-(unsigned int)iVar6->m_width * p2.z + p2.z;
@@ -754,9 +754,9 @@ void Interior_c::CalcExitPts() {
     local_10 = -(unsigned int)iVar6->m_height;
     p2.z = p2.z * (float)local_10;
     RwV3dTransformPoints(&p2, &p2, 1, &param_1->m_matrix);
-    this->field_564 = p2.x;
-    this->field_568 = p2.y;
-    this->field_56c = p2.z;
+    m_doors[2].m_pos2[0] = p2.x;
+    m_doors[2].m_pos2[1] = p2.y;
+    m_doors[2].m_pos2[2] = p2.z;
     fVar4 = (float)0.5;
 LAB_005a7fe3:
     iVar6 = this->m_box;
@@ -766,8 +766,8 @@ LAB_005a7fe3:
         local_8 = ((float)((int)iVar6->m_rDoorEnd - (int)local_c) * fVar4 + (float)(int)local_c) -
                   fVar4;
         if (cVar1 < '\x03') {
-            this->field_572 = (char)0xff;
-            this->field_573 = (char)0xff;
+            m_doors[3].m_a = (char)0xff;
+            m_doors[3].m_b = (char)0xff;
             p1.x = (float)(int)-(unsigned int)iVar6->m_width * fVar4 +
                    (float)(iVar6->m_width - 1);
             bVar2 = iVar6->m_depth;
@@ -776,15 +776,15 @@ LAB_005a7fe3:
             iVar5 = (int)cVar1;
             if ((float)(int)this->m_gotoPts[iVar5 - 2].m_y <= local_8) {
                 if (local_8 <= (float)(int)this->m_gotoPts[iVar5 - 1].m_y) {
-                    this->field_572 = cVar1 + -1;
-                    this->field_573 = cVar1 + -2;
+                    m_doors[3].m_a = cVar1 + -1;
+                    m_doors[3].m_b = cVar1 + -2;
                 } else {
-                    this->field_572 = cVar1 + -1;
-                    this->field_573 = 0xff;
+                    m_doors[3].m_a = cVar1 + -1;
+                    m_doors[3].m_b = 0xff;
                 }
             } else {
-                this->field_572 = cVar1 + -2;
-                this->field_573 = 0xff;
+                m_doors[3].m_a = cVar1 + -2;
+                m_doors[3].m_b = 0xff;
             }
             p1.x = (float)(int)-(unsigned int)iVar6->m_width * fVar4 +
                    (float)(int)this->m_gotoPts[iVar5 - 2].m_x + (float)0.25;
@@ -797,9 +797,9 @@ LAB_005a7fe3:
         p1.z = fVar4 * (float)local_10;
         RwV3dTransformPoints(&p1, &p1, 1, &param_1->m_matrix);
         iVar6 = this->m_box;
-        this->field_574 = p1.x;
-        this->field_578 = p1.y;
-        this->field_57c = p1.z;
+        m_doors[3].m_pos1[0] = p1.x;
+        m_doors[3].m_pos1[1] = p1.y;
+        m_doors[3].m_pos1[2] = p1.z;
         p2.z = (float)0.5;
         p2.x = (float)(iVar6->m_width - 1) + (float)0.25 +
                (float)(int)-(unsigned int)iVar6->m_width * p2.z + p2.z;
@@ -807,9 +807,9 @@ LAB_005a7fe3:
         local_10 = -(unsigned int)iVar6->m_height;
         p2.z = p2.z * (float)local_10;
         RwV3dTransformPoints(&p2, &p2, 1, &param_1->m_matrix);
-        this->field_584 = p2.x;
-        this->field_588 = p2.y;
-        this->field_58c = p2.z;
+        m_doors[3].m_pos2[0] = p2.x;
+        m_doors[3].m_pos2[1] = p2.y;
+        m_doors[3].m_pos2[2] = p2.z;
         return;
     }
     return;
@@ -1167,8 +1167,9 @@ void Interior_c::Init(C2dEffectInterior* p) {
         if (g_interiorMan.m_EnEx == 0) {
             local_18 = (int)((float)cfg->m_seed + local_2c * local_30 * local_28 + 0.5f);
         } else {
-            float* g = (float*)g_interiorMan.m_EnEx;
-            local_18 = (int)(g[6] + 0.5f) * (int)(g[5] + 0.5f) * (int)(g[2] + 0.5f);
+            CEntryExit* entry = g_interiorMan.m_EnEx;
+            local_18 = (int)(entry->m_entranceZ + 0.5f) * (int)(entry->m_entranceRect.top + 0.5f) *
+                       (int)(entry->m_entranceRect.left + 0.5f);
             local_18 += (int)(local_28 + 0.5f) * (int)(local_2c + 0.5f) * (int)(local_30 + 0.5f) + cfg->m_seed;
         }
         srand(local_18);

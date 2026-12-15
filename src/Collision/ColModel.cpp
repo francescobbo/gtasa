@@ -115,7 +115,7 @@ CColData* CColData::Copy(const CColData* o) {
             m_pLines = (CColLine*)RwMalloc(m_nNoOfLines * boxSize, 0);
         }
         for (int i = 0; i < m_nNoOfLines; i++)
-            memcpy((char*)m_pLines + i * boxSize, (char*)o->m_pLines + i * boxSize, boxSize); // lines or disks: boxSize is the element's sizeof
+            memcpy((char*)m_pLines + i * boxSize, (char*)o->m_pLines + i * boxSize, boxSize); // raw: a line or disk selected by the collision flags
     }
     m_flags ^= (m_flags ^ o->m_flags) & 1;
     m_flags ^= (o->m_flags ^ m_flags) & 4;
@@ -287,7 +287,7 @@ void CColModel::AllocateData(int spheres, int boxes, int lines, int verts, int t
     m_pColData->m_nNumTriangles = (short)tris;
     m_pColData->m_pSpheres = (CColSphere*)(base + 1); // the spheres follow the header
     if (lines) {
-        m_pColData->m_pLines = (CColLine*)(raw + o);
+        m_pColData->m_pLines = (CColLine*)(raw + o); // raw: line or disk array after the header and spheres
         o += disks ? lines * sizeof(CColDisk) : lines * sizeof(CColLine);
     } else
         m_pColData->m_pLines = 0;

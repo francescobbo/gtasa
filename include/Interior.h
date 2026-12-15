@@ -21,6 +21,22 @@ typedef char CInteriorGotoPt_size_check[sizeof(CInteriorGotoPt) == 0x10 || sizeo
 
 class CEntity;
 struct FurnitureItem;
+// Door positions and the goto-point indices they link to (-1 means no link).
+struct InteriorDoorRec {
+    char pad_0[2];
+    union {
+        struct {
+            signed char m_a; // +0x2
+            signed char m_b; // +0x3
+        };
+        unsigned short m_links; // +0x2 both indices written together
+    };
+    float m_pos1[3]; // +0x4
+    float pad_10;
+    float m_pos2[3]; // +0x14
+};
+typedef char InteriorDoorRec_size_check[sizeof(InteriorDoorRec) == 0x20 ? 1 : -1];
+
 // Interior_c (size 0x794, 8 of them at the start of InteriorManager_c, see InteriorMgr.h); names from gta-reversed
 // (Interior/Interior_c.h) wherever the behaviour agrees, the layout from the accesses of the units 0x5a6240 and 0x5a74b0.
 // +0xc the group, +0x14 the interior effect's tEffectInterior (width / depth / height at +2/+3/+4), +0x18 matrix,
@@ -102,45 +118,7 @@ public:
     signed char m_interiorInfosCount; // +0x40d (gta-reversed name; by use: the count of the 0x20-byte infos at +0x590, AddInteriorInfo)
     char pad_40e[0x2]; // +0x40e
     CInteriorGotoPt m_gotoPts[16]; // +0x410 the goto points, field_40c of them (AddGotoPt 0x5a71b0)
-    char pad_510[0x2]; // +0x510
-    char field_512; // +0x512 0x20-byte record (records at 0x512, 0x532, 0x552, 0x572); a short at +0 in some uses
-    unsigned char field_513; // +0x513 (stored as 0xff by Interior/InteriorManager.cpp)
-    float field_514; // +0x514
-    float field_518; // +0x518
-    float field_51c; // +0x51c
-    char pad_520[0x4]; // +0x520
-    float field_524; // +0x524
-    float field_528; // +0x528
-    float field_52c; // +0x52c
-    char pad_530[0x2]; // +0x530
-    unsigned short field_532; // +0x532 record 1 (only written as a short)
-    float field_534; // +0x534
-    float field_538; // +0x538
-    float field_53c; // +0x53c
-    char pad_540[0x4]; // +0x540
-    float field_544; // +0x544
-    float field_548; // +0x548
-    float field_54c; // +0x54c
-    char pad_550[0x2]; // +0x550
-    char field_552; // +0x552 record 2
-    char field_553; // +0x553
-    float field_554; // +0x554
-    float field_558; // +0x558
-    float field_55c; // +0x55c
-    char pad_560[0x4]; // +0x560
-    float field_564; // +0x564
-    float field_568; // +0x568
-    float field_56c; // +0x56c
-    char pad_570[0x2]; // +0x570
-    char field_572; // +0x572 record 3
-    char field_573; // +0x573
-    float field_574; // +0x574
-    float field_578; // +0x578
-    float field_57c; // +0x57c
-    char pad_580[0x4]; // +0x580
-    float field_584; // +0x584
-    float field_588; // +0x588
-    float field_58c; // +0x58c
+    InteriorDoorRec m_doors[4]; // +0x510 links at +0x512, +0x532, +0x552, +0x572
     InteriorInfo_t m_aInteriorInfos[16]; // +0x590 the 16 x 0x20-byte infos (AddInteriorInfo)
     char m_furnitureGroupId; // +0x790 (gta-reversed name; by use: the group passed to GetFurniture in FurnishShop)
     char m_furnitureId; // +0x791 (gta-reversed name; by use: the id from GetRandomId(1, 0) in FurnishOffice)
@@ -154,16 +132,6 @@ typedef char Interior_c_size_check[sizeof(Interior_c) == 0x794 || sizeof(void*) 
 // +0x572, 0x20 apart; used when the interior effect's byte +5, +6, +0xa, +8 is not -1): two nodes each, linked to
 // the goto-point nodes; the second node is tied to the closest outside node (0x454b10). Pass 3: the second nodes
 // that found no outside node are paired by distance (0x451980) or unlinked (0x451a10). Then 0x455ff0.
-// One door record of an Interior_c: two ends (the goto-point index each links to) and two positions.
-#pragma pack(push, 2)
-struct InteriorDoorRec {
-    signed char m_a;    // +0x0 goto-point index to link the first node to (-1 = none)
-    signed char m_b;    // +0x1 the same, second link
-    float m_pos1[3];    // +0x2 first node position
-    float pad_e;        // +0xe
-    float m_pos2[3];    // +0x12 second node position
-};
-#pragma pack(pop)
 
 // state of pass 2 of SetupPaths (ebx / edi and the stack arrays of the original)
 struct SetupPathsPass2State {

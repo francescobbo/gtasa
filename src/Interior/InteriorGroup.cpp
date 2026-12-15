@@ -358,7 +358,7 @@ void InteriorGroup_c::Update() {
 // second node's byte from the group type, the others test != -1; every block fills the interior's own fields once)
 static __forceinline void SetupPaths_DoorBlock(InteriorGroup_c* g, Interior_c* in, int rec, int slotBase, bool& first, int& startId,
                                                SetupPathsPass2State& st, bool block0) {
-    InteriorDoorRec* r = (InteriorDoorRec*)((&in->field_512) + 0x20 * rec);
+    InteriorDoorRec* r = &in->m_doors[rec];
     unsigned short out1[2];
     gPaths.Func_454a80((short*)out1, r->m_pos1[0], r->m_pos1[1], r->m_pos1[2], 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff);
     unsigned firstAddr = out1[0] | ((unsigned)out1[1] << 16);

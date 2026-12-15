@@ -118,7 +118,12 @@ This checks names only, without assuming matching layouts or signatures.
 - The two idle-camera aliases at 0x93f2f8 and 0x93f364 are members at +0x28
   and +0x94. The wheel getter reads gMouseCur.z and the three water getters
   read gCurColours.m_fWater. These six accesses use the existing objects.
-- Android keeps gbExitCam as an array. Steam's reconstructed symbols still
-  identify the individual slots by index. The first five floats at 0x93ead4
+- Steam's five cinematic sequences at 0x93eeac–0x93ef43 match Android's
+  car, train, helicopter, plane and boat tables, including the fallback slots.
+  `gbExitCam` has nine entries for IDs 20–28. Slots 4 and 5 keep the plane
+  flags at indices 6–8. The active camera is `m_cams[m_nActiveCam]` because
+  the offset and stride change from 0x174 and 0x238 on x86 to 0x180 and
+  0x250 on arm64.
+- The first five floats at 0x93ead4
   match ZmThreeAlphaOffset. The next five floats in the same Steam declaration
   correspond to Android's adjacent syphon tuning values.

@@ -15,7 +15,6 @@
 #include <math.h>
 #include "MemoryHeap.h"
 #include "DataGlobalsC.h"
-#include "tMemBlockHeader.h"
 #include "rw_api.h"
 #include "FileIO.h"
 #include "GameFlags.h"
@@ -120,13 +119,13 @@ void CIntStack16::Push_778890(int* val) {
 
 
 // 0x7788c0
-int Func_7788c0(char* p) { return ((tMemBlockHeader*)p)[-1].size; }
+int Func_7788c0(char* p) { return ((HeapBlockDesc*)p)[-1].m_nSize; }
 
 // 0x7788d0
-int Func_7788d0(char* p) { return ((tMemBlockHeader*)p)[-1].size + 0x10; }
+int Func_7788d0(char* p) { return ((HeapBlockDesc*)p)[-1].m_nSize + sizeof(HeapBlockDesc); }
 
 // 0x7788e0
-int Func_7788e0(char* p) { return ((tMemBlockHeader*)p)[-1].idx; }
+int Func_7788e0(char* p) { return ((HeapBlockDesc*)p)[-1].m_nMemId; }
 
 void Func_778970(char* p); // 0x778970
 
@@ -158,7 +157,7 @@ void* Func_778a50(void* p, unsigned size) {
     float fSize = (float)(int)size;
     if ((int)size < 0)
         fSize += 4294967300.0f;
-    float fOld = (float)((tMemBlockHeader*)cp)[-1].size;
+    float fOld = (float)(int)((HeapBlockDesc*)cp)[-1].m_nSize;
     if (fSize < fOld)
         fOld = fSize;
     size_t n = (size_t)(int)fOld;
@@ -185,7 +184,7 @@ bool CPad::GetTabJustDown() { // `this` unused
 }
 
 int gLiveBlockCount; // 0xd189a0 live block count
-int gLiveBlockBytes; // 0xd189a4 live block bytes (incl. 0x10 header)
+int gLiveBlockBytes; // 0xd189a4 live block bytes (including the block header)
 extern char gCutsceneProcessing;                     // 0xbd6f3e
 void MakeSpaceFor(unsigned bytes); // 0x40f2e0
 void Func_4dfc70();                       // 0x4dfc70
@@ -210,8 +209,8 @@ void Func_7788f0(unsigned limit, int param) {
 // 0x7789b0
 void Func_7789b0(char* p) {
     if (p) {
-        int n = ((tMemBlockHeader*)p)[-1].size + 0x10;
-        int idx = ((tMemBlockHeader*)p)[-1].idx;
+        int n = ((HeapBlockDesc*)p)[-1].m_nSize + sizeof(HeapBlockDesc);
+        int idx = ((HeapBlockDesc*)p)[-1].m_nMemId;
         gLiveBlockCount = gLiveBlockCount - 1;
         gLiveBlockBytes = gLiveBlockBytes - n;
         if (idx != -1) {
@@ -237,8 +236,8 @@ void PushMemoryId(int a0) {
 // 0x778bd0
 void AllocateAndTrackMemory(unsigned size) {
     char* q = (char*)gPool_d18a38.Malloc(size);
-    int bytes = ((tMemBlockHeader*)q)[-1].size + 0x10;
-    int idx = ((tMemBlockHeader*)q)[-1].idx;
+    int bytes = ((HeapBlockDesc*)q)[-1].m_nSize + sizeof(HeapBlockDesc);
+    int idx = ((HeapBlockDesc*)q)[-1].m_nMemId;
     gLiveBlockCount++;
     gLiveBlockBytes += bytes;
     if (idx != -1) {
@@ -250,8 +249,8 @@ void AllocateAndTrackMemory(unsigned size) {
 // 0x778c20
 void* Func_778c20(unsigned size, int align) {
     char* q = (char*)gPool_d18a38.Malloc(size + align);
-    int bytes = ((tMemBlockHeader*)q)[-1].size + 0x10;
-    int idx = ((tMemBlockHeader*)q)[-1].idx;
+    int bytes = ((HeapBlockDesc*)q)[-1].m_nSize + sizeof(HeapBlockDesc);
+    int idx = ((HeapBlockDesc*)q)[-1].m_nMemId;
     gLiveBlockCount++;
     gLiveBlockBytes += bytes;
     if (idx != -1) {

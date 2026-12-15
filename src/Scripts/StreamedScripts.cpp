@@ -1,3 +1,4 @@
+#include <stddef.h>
 #include "ScriptParam.h"
 #include "Checkpoint.h"
 #include "ColModel.h"
@@ -399,11 +400,12 @@ int Func_476160(unsigned short a0) {
 
 // 0x476180
 void InitScriptPairs() {
-    // the original walks from 4 bytes into the array (base 0xabc174) and writes [p-4] then [p]
-    int* p = (int*)ScriptConnectLodsObjects + 1;
-    for (int i = 10; i; --i, p += 2) {
-        p[-1] = -1;
-        p[0] = -1;
+    // Match the cursor on the second handle. Only form a record pointer inside the loop.
+    uintptr_t cursor = (uintptr_t)&ScriptConnectLodsObjects[0].b;
+    for (int i = 10; i; --i, cursor += sizeof(tScriptConnectLodsObject)) {
+        tScriptConnectLodsObject* pair = (tScriptConnectLodsObject*)(cursor - offsetof(tScriptConnectLodsObject, b));
+        pair->a = -1;
+        *(int*)cursor = -1;
     }
 }
 

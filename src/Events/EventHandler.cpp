@@ -489,7 +489,7 @@ void CEventHandler::ComputePedThreatResponse(CEvent* ev, CTask* active, CTask* s
             return;
         case 1000:
             if (Func_4c5680(ped, (CEntity*)other, ev)) {
-                m_EventResponseTask = new CTaskComplexKillPedOnFoot((CPed*)other, -1, 0, 0, 0, 1);
+                m_EventResponseTask = new CTaskComplexKillPedOnFoot(other, -1, 0, 0, 0, 1);
                 return;
             }
             if (CopFleeCase_4ca(ped, (CEntity*)other)) {
@@ -504,7 +504,7 @@ void CEventHandler::ComputePedThreatResponse(CEvent* ev, CTask* active, CTask* s
             return;
         case 0x3ff:
             if (Func_4c5680(ped, (CEntity*)other, ev)) {
-                m_EventResponseTask = new CTaskComplexKillPedOnFoot((CPed*)other, 10000, 0, 0, 0, 1);
+                m_EventResponseTask = new CTaskComplexKillPedOnFoot(other, 10000, 0, 0, 0, 1);
                 return;
             }
             if (CopFleeCase_4ca(ped, (CEntity*)other)) {
@@ -551,7 +551,7 @@ void CEventHandler::ComputePedThreatResponse(CEvent* ev, CTask* active, CTask* s
         case 0x400:
             if (Func_4c5680(ped, (CEntity*)other, ev)) {
                 ped->m_nPedFlags |= 0x200000;
-                m_EventResponseTask = new CTaskComplexKillPedOnFoot((CPed*)other, -1, 0, 0, 0, 1);
+                m_EventResponseTask = new CTaskComplexKillPedOnFoot(other, -1, 0, 0, 0, 1);
                 return;
             }
             m_EventResponseTask = CopFleeCase_4ca(ped, (CEntity*)other) ? new CTaskComplexFleeAnyMeans((CEntity*)other, true, g_9484d0, g_8ba7a4, g_8ba7b4_4ca, g_8ba7b8_4ca, 20.0f, g_8ba7a8, g_9484d4) : new CTaskComplexSmartFleeEntity((CEntity*)other, false, g_9484d0, g_8ba7a4, g_8ba7a8, g_9484d4);
@@ -562,7 +562,7 @@ void CEventHandler::ComputePedThreatResponse(CEvent* ev, CTask* active, CTask* s
         case 0x405:
             if (Func_4c5680(ped, (CEntity*)other, ev)) {
                 ped->m_nPedFlags |= 0x400000;
-                m_EventResponseTask = new CTaskComplexKillPedOnFoot((CPed*)other, -1, 0, 0, 0, 1);
+                m_EventResponseTask = new CTaskComplexKillPedOnFoot(other, -1, 0, 0, 0, 1);
                 return;
             }
             m_EventResponseTask = CopFleeCase_4ca(ped, (CEntity*)other) ? new CTaskComplexFleeAnyMeans((CEntity*)other, true, g_9484d0, g_8ba7a4, g_8ba7b4_4ca, g_8ba7b8_4ca, 20.0f, g_8ba7a8, g_9484d4) : new CTaskComplexSmartFleeEntity((CEntity*)other, false, g_9484d0, g_8ba7a4, g_8ba7a8, g_9484d4);
@@ -571,11 +571,11 @@ void CEventHandler::ComputePedThreatResponse(CEvent* ev, CTask* active, CTask* s
             if (ped->m_pVehicle) {
                 CTaskComplexSequence* seq = new CTaskComplexSequence();
                 m_EventResponseTask = seq;
-                seq->AddTask(new CTaskComplexKillPedOnFoot((CPed*)other, -1, 0, 0, 0, 1));
+                seq->AddTask(new CTaskComplexKillPedOnFoot(other, -1, 0, 0, 0, 1));
                 seq->AddTask(new CTaskComplexCarDriveWander(ped->m_pVehicle, 0, 10.0f));
                 return;
             }
-            m_EventResponseTask = new CTaskComplexKillPedOnFoot((CPed*)other, -1, 0, 0, 0, 1);
+            m_EventResponseTask = new CTaskComplexKillPedOnFoot(other, -1, 0, 0, 0, 1);
             return;
         case 0x451:
             if (other->IsPlayer()) {

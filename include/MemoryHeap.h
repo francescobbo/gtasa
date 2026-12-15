@@ -16,14 +16,14 @@ struct HeapBlockDesc {
     short m_nMemId;             // +0x6 the heap's id when the block was allocated; -1 on the end block
     int m_pDebugInfo;           // +0x8 an int value, not a pointer (0x7632b0 stores its int argument, 0x7632c0 returns it)
     HeapBlockDesc* m_PrevBlock; // +0xc the block located before this one in memory
-    // the block that follows this one when its data is size bytes (header 0x10 + size)
+    // the block that follows this one when its data is size bytes (native header + size)
     HeapBlockDesc* After(unsigned size) {
-        uintptr_t next = (uintptr_t)this + size + 0x10;
+        uintptr_t next = (uintptr_t)this + size + sizeof(HeapBlockDesc);
         return (HeapBlockDesc*)next;
     }
     // the data size of this block when next is the block after it (the inverse of After)
     unsigned SizeUntil(HeapBlockDesc* next) {
-        return (uintptr_t)next - (uintptr_t)this - 0x10; // a byte distance
+        return (uintptr_t)next - (uintptr_t)this - sizeof(HeapBlockDesc); // a byte distance
     }
 };
 typedef char HeapBlockDesc_size_check[sizeof(HeapBlockDesc) == 0x10 || sizeof(void*) != 4 ? 1 : -1];

@@ -377,7 +377,7 @@ CProcObjectListItem* CProcSurfaceInfo::Func_5ba580(float x, float y, float z, fl
     float sy = field_1c[2] + (field_1c[3] - field_1c[2]) * ((float)rand() / 32767.0);
     float sz = minRot + (maxRot - minRot) * ((float)rand() / 32767.0);
     float r4 = (float)rand() / 32767.0;
-    CVector vOff = *(*(CVector**)((char*)gModelInfos[model] + 0x14)); // model info +0x14: offset vector (not named yet)
+    CVector vOff = gModelInfos[model]->m_pColModel->m_vecMin;
     float w = field_1c[4] + (field_1c[5] - field_1c[4]) * r4;
 
     if (field_34 && nz < 0.95f) {
@@ -388,35 +388,36 @@ CProcObjectListItem* CProcSurfaceInfo::Func_5ba580(float x, float y, float z, fl
         dirXY.y = sn;
         dirXY.z = 0.0f;
         CVector t1, t2;
-        t1 = CrossProduct(*((CVector*)&nx), dirXY); // 0x5b3220
+        CVector normal(nx, ny, nz);
+        t1 = CrossProduct(normal, dirXY); // 0x5b3220
         t1.Normalise();                           // 0x5b3380
-        t2 = CrossProduct(t1, *((CVector*)&nx));    // 0x5b3220
+        t2 = CrossProduct(t1, normal);    // 0x5b3220
         t2.Normalise();                           // 0x5b3380
         float T = w - vOff.z;
         float px = x + T * nx;
         float py = y + T * ny;
         float pz = z + nz * nz; // sic?: the asm multiplies nz by nz here (the T * nz product is overwritten)
         CMatrix tm;
-        float* tf = (float*)&tm; // the stack matrix: right (0), up (0x10), at (0x20), pos (0x30)
-        tf[0] = t2.x;
-        tf[1] = t2.y;
-        tf[2] = t2.z;
-        tf[4] = t1.x;
-        tf[5] = t1.y;
-        tf[6] = t1.z;
-        tf[8] = nx;
-        tf[9] = ny;
-        tf[10] = nz;
-        tf[12] = px;
-        tf[13] = py;
-        tf[14] = pz;
+        tm.right.x = t2.x;
+        tm.right.y = t2.y;
+        tm.right.z = t2.z;
+        tm.up.x = t1.x;
+        tm.up.y = t1.y;
+        tm.up.z = t1.z;
+        tm.at.x = nx;
+        tm.at.y = ny;
+        tm.at.z = nz;
+        tm.pos.x = px;
+        tm.pos.y = py;
+        tm.pos.z = pz;
         o->AllocateStaticMatrix();   // 0x5604d0
         o->SetMatrix(&tm);    // 0x560620
         node->field_10 = 1;
         gProcObjMan.m_numAllocatedMatrices++;
     } else {
         z = z - vOff.z + w;
-        o->SetPosnV((CVector*)&x);          // 0x4259e0
+        CVector position(x, y, z);
+        o->SetPosnV(&position);          // 0x4259e0
         o->SetOrientation(0.0f, 0.0f, sz); // 0x43bee0
         node->field_10 = 0;
     }
@@ -448,10 +449,9 @@ CProcObjectListItem* CProcSurfaceInfo::Func_5ba580(float x, float y, float z, fl
     CMatrix mat(rwm2, false); // ctor (Matrix.h: CMatrix(RwMatrix*, bool))
     mat.ScaleXYZ(sx, sx, sy); // 0x5ba060
     float t = vOff.z * sy - vOff.z;
-    float* mf = (float*)&mat;
-    mf[12] = mf[12] + 0.0f;
-    mf[13] = mf[13] + 0.0f;
-    mf[14] = mf[14] - t;
+    mat.pos.x = mat.pos.x + 0.0f;
+    mat.pos.y = mat.pos.y + 0.0f;
+    mat.pos.z = mat.pos.z - t;
     mat.UpdateRW();        // 0x5b1e00
     o->UpdateRwFrame();    // 0x542460
     return node;           // ~CMatrix (0x5b1130) runs here

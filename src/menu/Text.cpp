@@ -61,7 +61,7 @@ bool CKeyArray::Load(unsigned size, FILE* f, int* offset, bool skipRead) {
             r = FileRead(f, &b, 1);
         if (r != 1)
             return false;
-        ((unsigned char*)m_data)[i] = b;
+        ((unsigned char*)m_data)[i] = b; // raw: packed TKEY offset and hash bytes
         (*offset)++;
     }
     return true;
@@ -633,7 +633,7 @@ void PrintBig(const char* text, unsigned time, unsigned short style) {
 }
 
 // 0x6ccf10
-void CKeyArray::Update(unsigned base) {
+void CKeyArray::Update(uintptr_t base) {
     Key* key = m_data;
     for (unsigned i = 0; i < m_size; ++i, ++key)
         key->offset += base;

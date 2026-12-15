@@ -4,9 +4,14 @@
   tools/castlint.py                 all rules, counts vs tools/castlint-baseline.txt; exit 1 if a count rose
   tools/castlint.py --rule NAME     list the findings of one rule
   tools/castlint.py --update-baseline
-  tools/castlint.py FILE...         only these units (no baseline check)
+  tools/castlint.py FILE...         only these units (no baseline check, parse errors still fail)
 
-Rules (a C-style or reinterpret cast, written in src/ or include/):
+Rules for expressions written in src/ or include/:
+
+  scalar-as-array   indexing from the address of a scalar, e.g. `(&gbExitCam0)[i]`. Separate variables
+                    need not be adjacent. Declare the original table with its full extent.
+  pointer-offset-math  converting a pointer to an integer, adding or subtracting a byte displacement,
+                    and converting back to a pointer. Even intptr_t arithmetic can encode the wrong layout.
 
   object-as-bytes   a pointer to a class object cast to a pointer to a scalar: `(char*)ped`, `(float*)this`,
                     `(int*)&vec`. The bytes of an object are its fields: this is offset math on a known type.
@@ -90,7 +95,7 @@ BASELINE = os.path.join(ROOT, "tools/castlint-baseline.txt")
 RULES = ["object-as-bytes", "pointer-as-int", "int-as-pointer", "bytes-as-typed", "scaled-offset", "same-type-cast",
          "original-pun", "pointer-bytes", "pointer-in-file", "file-record", "intptr-narrowed", "literal-sizeof",
          "sentinel-width", "helper-no-arg", "variadic-cast", "float-to-unsigned",
-         "fptr-cast", "byte-array-pun", "pad-index"]
+         "fptr-cast", "byte-array-pun", "pad-index", "scalar-as-array", "pointer-offset-math"]
 BYTES = {ci.TypeKind.CHAR_S, ci.TypeKind.CHAR_U, ci.TypeKind.UCHAR, ci.TypeKind.SCHAR}
 # pad-index: an array named as filler, read or written at a literal index: the byte is a field the header does not name
 PAD_NAME = re.compile(r"^(pad|unk|slotEnd|gap|rest|filler|_pad)\w*$", re.I)
@@ -168,7 +173,7 @@ def object_base(c, depth=0):
 
 def from_pointer(c, depth=0):
     """Does this integer expression hold a pointer's own value: `(uintptr_t)p`, alone or under arithmetic
-    (`((uintptr_t)p + 3) & ~3`: an aligned or moved address)? Back to a pointer it is 64-bit clean."""
+    (`((uintptr_t)p + 3) & ~3`: an aligned or moved address)? This checks provenance, not layout."""
     c = strip(c)
     if depth > 8:
         return False
@@ -338,6 +343,36 @@ def strides(e, depth=0, top=True):
     elif op in (BO.Add, BO.Sub):
         for a in ch:
             yield from strides(a, depth + 1, False)
+
+
+EXPLICIT_CASTS = {K.CSTYLE_CAST_EXPR, K.CXX_STATIC_CAST_EXPR, K.CXX_REINTERPRET_CAST_EXPR, K.CXX_FUNCTIONAL_CAST_EXPR}
+
+
+def uncast_integer(e):
+    """Look through integer casts only. Leave pointer casts and real arithmetic intact."""
+    e = strip(e)
+    while e.kind in EXPLICIT_CASTS and e.type.get_canonical().kind in INTS:
+        operands = [k for k in e.get_children() if k.kind.is_expression()]
+        if len(operands) != 1:
+            break
+        e = strip(operands[0])
+    return e
+
+
+def address_term(e):
+    """A pointer used as an integer base, possibly with earlier displacements."""
+    e = uncast_integer(e)
+    if e.kind == K.BINARY_OPERATOR and e.binary_operator in (ci.BinaryOperator.Add, ci.BinaryOperator.Sub):
+        return address_offset(e)
+    return e.type.get_canonical().kind in (T.POINTER, T.CONSTANTARRAY, T.INCOMPLETEARRAY) or from_pointer(e)
+
+
+def address_offset(e):
+    left, right = e.get_children()
+    # Subtracting two addresses gives a distance. An address can be the RHS of addition only.
+    if address_term(right):
+        return e.binary_operator == ci.BinaryOperator.Add and not address_term(left)
+    return address_term(left)
 
 
 def pointer_operand(e, depth=0):
@@ -547,17 +582,20 @@ def scan(entry):
         if narrow_int(dst) and pointer_value(e):
             flag("intptr-narrowed", strip(e), f"{what} {dst.spelling}")
 
-    def literal_sizeof(x):
+    def layout_arithmetic(x):
         BO = ci.BinaryOperator
         xt = x.type.get_canonical()
-        if x.kind == K.CSTYLE_CAST_EXPR and xt.kind == T.POINTER:
-            ch = [k for k in x.get_children() if k.kind != K.TYPE_REF]
+        if x.kind in EXPLICIT_CASTS and xt.kind == T.POINTER:
+            ch = [k for k in x.get_children() if k.kind.is_expression()]
             if not ch:
                 return
+            op = uncast_integer(ch[-1])
+            if op.kind == K.BINARY_OPERATOR and op.binary_operator in (BO.Add, BO.Sub) and \
+                    op.type.get_canonical().kind in INTS and address_offset(op):
+                flag("pointer-offset-math", x, x.type.spelling)
             n = size32(xt.get_pointee())
             if not n:
                 return
-            op = strip(ch[-1])
             if op.kind == K.CALL_EXPR and op.spelling in ALLOC_FUNCS:
                 args = list(op.get_arguments())
                 i = ALLOC_FUNCS[op.spelling]
@@ -595,6 +633,29 @@ def scan(entry):
                                 flag("literal-sizeof", lit, f"{strip(b[1]).type.spelling}: stride {v:#x}")
 
     FUNCS = (K.FUNCTION_DECL, K.CXX_METHOD, K.FUNCTION_TEMPLATE, K.CONVERSION_FUNCTION)
+
+    def scalar_as_array(x):
+        if x.kind != K.ARRAY_SUBSCRIPT_EXPR:
+            return
+        ch = list(x.get_children())
+        if len(ch) != 2:
+            return
+        base = strip(ch[0])
+        if base.kind != K.UNARY_OPERATOR or base.type.get_canonical().kind != T.POINTER:
+            return
+        operands = list(base.get_children())
+        if len(operands) != 1:
+            return
+        obj = strip(operands[0])
+        if obj.kind not in (K.DECL_REF_EXPR, K.MEMBER_REF_EXPR) or obj.referenced is None:
+            return
+        # Check the declaration, not just the expression. A reference may name an array element.
+        typ = obj.referenced.type.get_canonical()
+        if typ.kind not in SCALARS and typ.kind != T.POINTER:
+            return
+        token = next(iter(base.get_tokens()), None)
+        if token and token.spelling == "&" and int_literal(ch[1]) != 0:
+            flag("scalar-as-array", x, obj.spelling)
 
     def byte_member(e):
         # `obj->arr[k]` with arr a byte-array member and k a literal: (the array, k)
@@ -717,7 +778,7 @@ def scan(entry):
                 if e.start.file and oe.start.file and e.start.file.name == oe.start.file.name == f.name:
                     out.add(("through-cast", f.name[len(pre):], ce_.location.line, ce_.location.column,
                              f"{under_cast}@{e.start.offset},{oe.start.offset},{oe.end.offset},{e.end.offset}"))
-            literal_sizeof(x)
+            layout_arithmetic(x)
             if x.kind == K.VAR_DECL:
                 ch = [k for k in x.get_children() if k.kind.is_expression()]
                 if ch:
@@ -792,14 +853,15 @@ def scan(entry):
                     loc = x.location
                     out.add((r, loc.file.name[len(pre):], loc.line, loc.column, x.type.spelling))
             byte_array_access(x)
+            scalar_as_array(x)
             walk(x, x.result_type if x.kind in FUNCS else (None if x.kind in (K.LAMBDA_EXPR, K.CONSTRUCTOR,
                                                                                K.DESTRUCTOR) else ret))
 
     walk(tu.cursor)
     found = sorted(out)
     if clang_errors:
-        found.append(("ERROR", entry["arguments"][-1], 0, 0,
-                      f"{len(clang_errors)} clang error(s), first: {clang_errors[0].spelling[:80]}"))
+        first = clang_errors[0]
+        found.append(("ERROR", src, 0, 0, str(first)))
     return found
 
 
@@ -807,15 +869,28 @@ def main():
     a = sys.argv[1:]
     rule = a[a.index("--rule") + 1] if "--rule" in a else None
     only = [os.path.abspath(x) for x in a if x.endswith((".cpp", ".c"))]
-    db = json.load(open(DB))
+    with open(DB) as stream:
+        db = json.load(stream)
     if only:
         db = [e for e in db if e["arguments"][-1] in only]
-    with multiprocessing.Pool(max(2, os.cpu_count() - 2)) as p:
+        missing = set(only) - {e["arguments"][-1] for e in db}
+        if missing:
+            sys.exit("Missing compile commands for " + ", ".join(sorted(missing)))
+        if "--update-baseline" in a:
+            sys.exit("--update-baseline requires the whole compile database")
+    if not db:
+        sys.exit("Empty compile database")
+    with multiprocessing.Pool(min(len(db), max(2, os.cpu_count() - 2))) as p:
         res = p.map(scan, db, chunksize=2)
     found = set()
     for r in res:
         found.update(r)
     errs = [f for f in found if f[0] == "ERROR"]
+    if errs:
+        for _, path, _, _, message in sorted(errs)[:5]:
+            print(message if message.startswith(path) else f"{path}: {message}", file=sys.stderr)
+        if any(arg in a for arg in ("--fix-same-type", "--fix-through", "--update-baseline", "--status")):
+            sys.exit(1)
     found = sorted(f for f in found if f[0] != "ERROR")
     lines_cache = {}
 
@@ -835,7 +910,8 @@ def main():
         return bool(SCRIPT_SPACE.search(here)) or "// sic" in here or "// raw:" in here \
             or (above.startswith("//") and ("sic" in above.split() or above.startswith("// raw:")))
 
-    records = set(re.findall(r"^struct (\w+_File32) \{", open(os.path.join(ROOT, "include/FileRecords32.h")).read(), re.M))
+    with open(os.path.join(ROOT, "include/FileRecords32.h")) as stream:
+        records = set(re.findall(r"^struct (\w+_File32) \{", stream.read(), re.M))
 
     def file_record(f, n):
         for line in (raw_line(f, n), raw_line(f, n - 1).strip()):
@@ -946,8 +1022,8 @@ def main():
                 note = "  (lower: run --update-baseline)"
         print(f"{r:<18}{counts[r]:>6} finding(s)  (baseline {b}){note}")
     if errs:
-        print(f"{len(errs)} unit(s) failed to parse: {[e[1] for e in errs][:5]}")
-    sys.exit(1 if (bad or errs) and not only else 0)
+        print(f"{len(errs)} unit(s) failed to parse", file=sys.stderr)
+    sys.exit(1 if bad or errs else 0)
 
 
 if __name__ == "__main__":

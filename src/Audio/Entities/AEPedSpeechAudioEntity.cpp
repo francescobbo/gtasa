@@ -1,3 +1,4 @@
+#include <stddef.h>
 #include "AEPedSpeechAudioEntity.h"
 #include "AEPedlessSpeechAudioEntity.h"
 #include "AEAudioUtility.h"
@@ -1076,11 +1077,12 @@ short __fastcall CanWePlayScriptedSpeech(CAEPedSpeechAudioEntity* self) {
 // 0x4ef8c0
 int CAEPedSpeechAudioEntity::GetNumSlotsPlayingContext(short s) {
     int n = 0;
-    // the original biases the record cursor to each slot's GlobalContext (+0x14),
-    // so Status is read at -0x14
-    short* p = &gSpeechSlots[0].GlobalContext;
-    for (int i = 5; i != 0; i--, p += 0x1c / 2)
-        if (((CAEPedSpeechSlot*)((char*)p - 0x14))->Status != 0 && *p == s) n++;
+    // Match the original cursor at GlobalContext while following the native slot layout.
+    uintptr_t cursor = (uintptr_t)&gSpeechSlots[0].GlobalContext;
+    for (int i = 5; i; --i, cursor += sizeof(CAEPedSpeechSlot)) {
+        CAEPedSpeechSlot* slot = (CAEPedSpeechSlot*)(cursor - offsetof(CAEPedSpeechSlot, GlobalContext));
+        if (slot->Status != 0 && *(short*)cursor == s) n++;
+    }
     return n;
 }
 

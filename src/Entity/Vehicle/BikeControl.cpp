@@ -289,7 +289,7 @@ void CBike::RemoveRefsToVehicle(CEntity* contact) {
 void CBike::GetComponentWorldPosition(int a0, CVector* out) {
     RwFrame* frame = m_aBikeNodes[a0];
     if (frame) {
-        RwMatrix* ltm = (RwMatrix*)RwFrameGetLTM(frame);
+        RwMatrix* ltm = RwFrameGetLTM(frame);
         *out = ltm->pos;
     } else
         printf("BikeNode missing: %d %d\n", m_modelIndex, a0);

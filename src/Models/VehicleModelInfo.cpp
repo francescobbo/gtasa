@@ -527,12 +527,13 @@ RpMaterial* SetEditableMaterial_4d2550(RpMaterial* material, void* data) {
 // 0x4d26d0
 RpMaterial* ClearTranslucentMaterial_4d26d0(RpMaterial* material, void* data) {
     if (material->color.alpha < 255) {
-        unsigned& rgba = *(unsigned*)&material->color;
+        unsigned rgba;
         // The restore cursor advances separately for the address and the saved value.
         uintptr_t*& cursor = *(uintptr_t**)data;
-        *cursor++ = (uintptr_t)&rgba;
+        *cursor++ = (uintptr_t)&material->color;
+        memcpy(&rgba, &material->color, sizeof(rgba));
         *cursor++ = rgba;
-        rgba = 0;
+        memset(&material->color, 0, sizeof(material->color));
     }
     return material;
 }

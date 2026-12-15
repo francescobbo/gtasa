@@ -10,7 +10,7 @@ struct tReplayCursor {
     // the record at offset off of a buffer, as the block type T
     template <class T>
     static T* At(char* buffer, int offset) {
-        return (T*)((uintptr_t)buffer + offset);
+        return (T*)(buffer + offset); // raw: a typed record in the replay byte stream
     }
     template <class T>
     T* Cur() {

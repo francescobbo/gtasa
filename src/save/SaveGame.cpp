@@ -1,4 +1,5 @@
 // Boundary: unproven: objmap low confidence. Named by content: the game save slots and save structures. Probes from 0x5eee30 on (bool tests on ped, path and garage objects) are not proven to belong to the save.
+#include <stddef.h>
 #include "Placeable.h"
 #include "Pad.h"
 #include "CarCounts.h"
@@ -1317,18 +1318,18 @@ void CSaveGarage::Func_5eeb40(CGarage* g) {
     field_4[0] = g->m_vPosn.x;
     field_4[1] = g->m_vPosn.y;
     field_4[2] = g->m_vPosn.z;
-    field_4[3] = (&g->m_vPosn.x)[3];
-    field_4[4] = (&g->m_vPosn.x)[4];
-    field_4[5] = (&g->m_vPosn.x)[5];
-    field_4[6] = (&g->m_vPosn.x)[6];
-    field_4[7] = (&g->m_vPosn.x)[7];
-    field_4[8] = (&g->m_vPosn.x)[8];
-    field_4[9] = (&g->m_vPosn.x)[9];
-    field_4[10] = (&g->m_vPosn.x)[10];
-    field_4[11] = (&g->m_vPosn.x)[11];
-    field_4[12] = (&g->m_vPosn.x)[12];
-    field_4[13] = (&g->m_vPosn.x)[13];
-    field_4[14] = (&g->m_vPosn.x)[14];
+    field_4[3] = g->m_vDirectionA.x;
+    field_4[4] = g->m_vDirectionA.y;
+    field_4[5] = g->m_vDirectionB.x;
+    field_4[6] = g->m_vDirectionB.y;
+    field_4[7] = g->m_fTopZ;
+    field_4[8] = g->m_fWidth;
+    field_4[9] = g->m_fHeight;
+    field_4[10] = g->m_fLeftCoord;
+    field_4[11] = g->m_fRightCoord;
+    field_4[12] = g->m_fFrontCoord;
+    field_4[13] = g->m_fBackCoord;
+    field_4[14] = g->m_fDoorPosition;
     m_nTimeToOpen = g->m_nTimeToOpen;
     strcpy(m_name, g->m_anName);
     m_nOriginalType = g->m_nOriginalType;
@@ -1342,18 +1343,18 @@ void CSaveGarage::Func_5eebe0(CGarage* g) {
     g->m_vPosn.x = field_4[0];
     g->m_vPosn.y = field_4[1];
     g->m_vPosn.z = field_4[2];
-    (&g->m_vPosn.x)[3] = field_4[3];
-    (&g->m_vPosn.x)[4] = field_4[4];
-    (&g->m_vPosn.x)[5] = field_4[5];
-    (&g->m_vPosn.x)[6] = field_4[6];
-    (&g->m_vPosn.x)[7] = field_4[7];
-    (&g->m_vPosn.x)[8] = field_4[8];
-    (&g->m_vPosn.x)[9] = field_4[9];
-    (&g->m_vPosn.x)[10] = field_4[10];
-    (&g->m_vPosn.x)[11] = field_4[11];
-    (&g->m_vPosn.x)[12] = field_4[12];
-    (&g->m_vPosn.x)[13] = field_4[13];
-    (&g->m_vPosn.x)[14] = field_4[14];
+    g->m_vDirectionA.x = field_4[3];
+    g->m_vDirectionA.y = field_4[4];
+    g->m_vDirectionB.x = field_4[5];
+    g->m_vDirectionB.y = field_4[6];
+    g->m_fTopZ = field_4[7];
+    g->m_fWidth = field_4[8];
+    g->m_fHeight = field_4[9];
+    g->m_fLeftCoord = field_4[10];
+    g->m_fRightCoord = field_4[11];
+    g->m_fFrontCoord = field_4[12];
+    g->m_fBackCoord = field_4[13];
+    g->m_fDoorPosition = field_4[14];
     g->m_nTimeToOpen = m_nTimeToOpen;
     g->m_pTargetCar = 0;
     strcpy(g->m_anName, m_name);
@@ -1647,22 +1648,22 @@ bool LoadCarGenerators() {
             LoadDataFromWorkBuffer(&gCarGenerators[index], 0x20);
     }
     LoadDataFromWorkBuffer(&gSpecialPlateHandler.m_nCount, 4);
-    char* plate = (char*)gSpecialPlateHandler.m_plateTextEntries;
+    tCarGenPlateText* plate = gSpecialPlateHandler.m_plateTextEntries;
     int n = 15;
     do {
-        LoadDataFromWorkBuffer(plate, 0x10);
-        plate += 0x10;
+        LoadDataFromWorkBuffer(plate, sizeof(*plate));
+        ++plate;
     } while (--n);
     return true;
 }
 
 // 0x5ef6d0
 bool Func_5ef6d0() {
-    char* g = (char*)gGangs;
+    CGangInfo* g = gGangs;
     int n = 10;
     do {
-        Func_5eccb0(g, 0x10);
-        g += 0x10;
+        Func_5eccb0(g, sizeof(*g));
+        ++g;
     } while (--n);
     return true;
 }
@@ -1670,11 +1671,11 @@ bool Func_5ef6d0() {
 // name: Android CGangs::Load (block 11)
 // 0x5ef700
 bool LoadGangs() {
-    char* g = (char*)gGangs;
+    CGangInfo* g = gGangs;
     int n = 10;
     do {
-        LoadDataFromWorkBuffer(g, 0x10);
-        g += 0x10;
+        LoadDataFromWorkBuffer(g, sizeof(*g));
+        ++g;
     } while (--n);
     return true;
 }
@@ -2399,15 +2400,17 @@ void InitRadar();                      // 0x5a5800
 // 0x5f10f0
 bool LoadRadar() {
     InitRadar();
-    CEntryExit** p = &gRadarTraces[0].m_entryExit;
+    // Match the cursor on the entry-exit member. The file reader consumes a complete trace.
+    uintptr_t cursor = (uintptr_t)&gRadarTraces[0].m_entryExit;
     int n = 175;
     do {
-        LoadDataFromWorkBuffer((char*)p - 0x20, sizeof(tRadarTrace)); // file32: tRadarTrace_File32
-        if (*p) {
-            intptr_t index = (intptr_t)(*p) - 1;
-            *p = gEntryExits->flags[index].free ? 0 : &gEntryExits->objects[index];
+        CEntryExit*& entry = *(CEntryExit**)cursor;
+        LoadDataFromWorkBuffer((void*)(cursor - offsetof(tRadarTrace, m_entryExit)), sizeof(tRadarTrace)); // file32: tRadarTrace_File32
+        if (entry) {
+            intptr_t index = (intptr_t)entry - 1;
+            entry = gEntryExits->flags[index].free ? 0 : &gEntryExits->objects[index];
         }
-        p = (CEntryExit**)((char*)p + sizeof(tRadarTrace));
+        cursor += sizeof(tRadarTrace);
     } while (--n);
     return true;
 }

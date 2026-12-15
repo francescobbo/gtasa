@@ -766,7 +766,7 @@ int CMonsterTruck::ProcessEntityCollision(CEntity* other, CColPoint* colPoints) 
         colA->m_pColData->m_nNoOfLines = 4;
     } else {
         for (int i = 0; i < 4; i++) {
-            char* rec = (char*)&m_wheelColPoint[i] + 8; // per-wheel record, stride 0x2c (unnamed)
+            CColPoint& hit = m_wheelColPoint[i];
             // skip while the wheel is at or past its distance (fcompp: wheel >= dist); NaN enters the body
             if (this->m_wheelPosition[i] >= dist[i]) {
                 continue;
@@ -777,15 +777,14 @@ int CMonsterTruck::ProcessEntityCollision(CEntity* other, CColPoint* colPoints) 
             count++;
             m_fWheelsSuspensionCompression[i] = 0.0f;
             this->m_wheelPosition[i] = dist[i];
-            m_anCollisionLighting[i] = (unsigned char)rec[0x1d];
+            m_anCollisionLighting[i] = hit.field_24[1];
             unsigned char otherType = other->m_typeStatus & 7;
             if (otherType == 2 || otherType == 4) {
-                CEntity** ref = (CEntity**)((char*)&this->m_wheelPosition[i] + 0xb0);
+                CEntity** ref = &m_apWheelCollisionEntity[i];
                 *ref = other;
                 other->RegisterReference(ref);
             }
-            // the record's point (floats at rec-8) relative to the other entity's position
-            CVector* pt = (CVector*)(rec - 8);
+            CVector* pt = &hit.point;
             CVector* pos = other->GetPosition();
             CVector* rel = &m_vWheelCollisionPos[i];
             rel->x = pt->x - pos->x;
@@ -794,7 +793,7 @@ int CMonsterTruck::ProcessEntityCollision(CEntity* other, CColPoint* colPoints) 
             if (otherType == 2) {
                 m_anCollisionLighting[i] = ((CVehicle*)other)->m_anCollisionLighting[i];
             }
-            m_nContactSurface = (unsigned char)rec[0x1b];
+            m_nContactSurface = hit.surfaceB;
             if (otherType == 1) {
                 m_pEntityWeAreOn = other;
                 this->m_flags = (this->m_flags & 0x3fffffff) | (other->m_flags & 0xc0000000);

@@ -130,7 +130,7 @@ void GetPositionRelativeToCamera(CVector* relativePosition, CVector* worldPositi
             if (player) {
                 CVector* cameraPosition = gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement;
                 CVector* playerPosition = player->m_matrix ? &player->m_matrix->pos : (CVector*)&player->m_placement;
-                playerDistance = (*(CVector*)playerPosition - *(CVector*)cameraPosition).Magnitude();
+                playerDistance = (*playerPosition - *cameraPosition).Magnitude();
             }
             float forwardOffset = gListenerMaxForwardOffset <= playerDistance - gListenerMinPlayerDistance ? gListenerMaxForwardOffset : playerDistance - gListenerMinPlayerDistance;
             if (forwardOffset < 0.0f)

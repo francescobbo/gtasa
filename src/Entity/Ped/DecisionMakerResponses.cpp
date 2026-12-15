@@ -174,7 +174,6 @@ void CDecisionMakers::Func_620a10(int index, int event, int task, float* p, int*
 // 0x620740
 void CDecisionChoice::Func_620740() {
     unsigned char* pbVar1;
-    unsigned int* puVar2;
     float* pfVar3;
     int iVar4;
     unsigned int local_28[6];
@@ -197,14 +196,12 @@ void CDecisionChoice::Func_620740() {
     local_10[2] = 0;
     local_10[3] = 0;
     count = 6;
-    puVar2 = (unsigned int*)types;
     do {
-        *puVar2 = *(unsigned int*)(((intptr_t)local_28 - (intptr_t)types) + (intptr_t)puVar2);
+        types[iVar4] = local_28[iVar4];
         pbVar1 = local_10 + iVar4;
-        iVar4 = iVar4 + 1;
         local_8 = (float)*pbVar1 + local_8;
-        *(float*)&puVar2[6] = local_8;
-        puVar2 = puVar2 + 1;
+        cum[iVar4] = local_8;
+        ++iVar4;
     } while (iVar4 < count);
     iVar4 = 0;
     if (0 < count) {

@@ -1,4 +1,5 @@
 #include "Maths.h"
+#include "AnimBlendAggregate.h"
 #include <stdlib.h>
 #include <new>
 #include "RdataConsts.h"
@@ -386,7 +387,6 @@ void CTaskSimpleSwim::Func_6b64c0(CPed* ped) {
     }
 }
 
-void SetClumpBlendDelta(char* clump, int flags, float delta); // 0x4e06f0
 void Func_573620(char a, char b); // 0x573620
 float g_949228 = -35.0f; // 0x949228 (-35.0)
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
@@ -403,7 +403,7 @@ void CTaskSimpleSwim::ProcessSwimAnims(CPed* ped) {
             a = CAnimManager::BlendAnimation(p->m_rwObject, 0, 0xe, 8.0f);
         if (a && a->blendAmount >= 1.0f)
             field_8 = 1;
-        SetClumpBlendDelta((char*)p->m_rwObject, 0x10, -8.0f);
+        SetClumpBlendDelta(p->m_rwObject, 0x10, -8.0f);
         CFxSystem*& wfx = p->m_weapons[p->m_currentWeaponSlot].m_pFxSystem;
         if (wfx) {
             wfx->Kill();

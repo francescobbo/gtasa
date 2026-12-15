@@ -40,7 +40,8 @@ Rules:
                  `new CTaskX(...)` (or `new (place) CTaskX(...)`, `new T[n]`), or `sizeof(T)` where the raw call is
                  real (a pool or a buffer). A literal for a plain byte buffer (`new char[100]`) is not this rule.
                  Counted: every call.
-  no-byte-offset  no literal byte offset from a pointer cast to bytes: `(char*)group + 0x2d0`, `(char*)this + 0x14f`,
+  no-byte-offset  no literal byte offset from a pointer cast to bytes: `(char*)group + 0x2d0`,
+                 `(intptr_t)this + index * 0x238 + 0x174`,
                  also under `// sic`. The number is the 32-bit layout's offset: a pointer field before it moves the
                  real field on a 64-bit build. Name the field (`&group->m_x`); a pun the original has is anchored
                  at its field (`*(int*)&m_nMaxHealth`). Script-space reads (gScriptSpace) are not this rule.
@@ -367,14 +368,18 @@ def check_no_raw_new(path, lines):
 
 # ---------------------------------------------------------------- rule: no-byte-offset
 
-BYTE_OFFSET = re.compile(r"\(\s*(?:(?:(?:const|unsigned|signed)\s+)*(?:char|void|BYTE|uint8_t)\s*\*|u?intptr_t|size_t)\s*\)\s*(?:[A-Za-z_][\w.>\-]*|\(\s*[A-Za-z_][\w.>\-]*\s*\))"
-                         r"\s*[+-]\s*(?:0[xX][0-9a-fA-F]+|\d+)\b")
+_OFFSET_NAME = r"[A-Za-z_]\w*(?:(?:->|\.)\w+)*"
+_OFFSET_INDEX = rf"(?:\(\s*(?:(?:un)?signed\s+)?\w+\s*\)\s*)?{_OFFSET_NAME}"
+BYTE_OFFSET = re.compile(
+    r"\(\s*(?:(?:(?:const|unsigned|signed)\s+)*(?:char|void|BYTE|uint8_t)\s*\*|u?intptr_t|size_t)\s*\)\s*"
+    rf"(?:{_OFFSET_NAME}|\(\s*{_OFFSET_NAME}\s*\))\s*[+-]\s*"
+    rf"(?:\(?\s*{_OFFSET_INDEX}\s*(?:\*|[+-])\s*)?(?:0[xX][0-9a-fA-F]+|\d+)[uUlL]*\b")
 
 
 def check_no_byte_offset(path, lines):
     out = []
     for i, c in enumerate(code_lines(lines)):
-        if "*)" not in c or "gScript" in c:
+        if ")" not in c or "gScript" in c:
             continue
         for m in BYTE_OFFSET.finditer(c):
             out.append((i + 1, "`%s`: a literal byte offset from a pointer; name the field" % re.sub(r"\s+", " ", m.group(0))))

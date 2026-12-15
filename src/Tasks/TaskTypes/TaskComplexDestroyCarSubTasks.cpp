@@ -9,6 +9,7 @@
 #include "tasks/TaskComplexSeekEntity.h"
 #include "events/EventClasses.h"
 #include "Ped.h"
+#include "CoverPoint.h"
 #include "PedIntelligence.h"
 #include "World.h"
 #include "PlayerPed.h"
@@ -347,7 +348,7 @@ set_e583:
 roll_e59b:
     if ((DraftCall_00853e0c() & 1) && m_competence > 0 && !(ped->m_nPedFlags & 0x1000000)) {
         CCoverPoint* cp = ped->m_pCoverPoint;
-        if (cp == 0 || (((unsigned char*)cp)[1] != 1 && ((unsigned char*)cp)[1] != 2)) { // cover point type byte, no name yet
+        if (cp == 0 || (cp->field_1 != 1 && cp->field_1 != 2)) {
             ped->m_intelligence->SetTaskDuckSecondary(0x1770);
             field_58 = 0;
             return result;
@@ -388,7 +389,7 @@ near_de84:
                 goto drop_e179;
             }
             cp = ped->m_pCoverPoint;
-            if (((unsigned char*)cp)[1] == 0) { // cover point type byte, no name yet
+            if (cp->field_1 == 0) {
                 if (!(12.0f /* 0x8a1f58 */ > dist)) {
                     goto drop_e179;
                 }
@@ -419,7 +420,7 @@ near_de84:
                 field_2c = gTimeMs + 2500;
                 m_strafeSide = 1;
                 field_32 = 1;
-                if (((unsigned char*)ped->m_pCoverPoint)[1] == 1) {
+                if (ped->m_pCoverPoint->field_1 == 1) {
                     m_strafeSide = 0;
                 }
                 ped->m_intelligence->ClearTaskDuckSecondary(); // 0x61d740
@@ -584,7 +585,7 @@ CTask* CTaskComplexKillPedOnFootArmed::ControlSubTask(CPed* p) {
     // merge (0x64e76f)
     CTask* duck = p->m_intelligence->GetTaskDuck(1);
     if (duck != 0) {
-        ((unsigned char*)duck)[0x1b] = 1;                                     // +0x1b of the duck task: no name yet
+        static_cast<CTaskSimpleDuck*>(duck)->m_duckFlags[3] = 1; // in control
     }
     if (m_pSubTask != sub) {
         return sub;                                                            // 0x64eb46

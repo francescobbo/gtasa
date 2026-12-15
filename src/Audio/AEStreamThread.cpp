@@ -67,6 +67,7 @@ inline void CAEStreamThread::CacheStatus() {
 __forceinline void CAEStreamThread::Service() { // also inlined into MainLoop, as in the original
     struct {
         int v;
+        CAEStreamingDecoder* decoder;
     } zero = {};
     if (m_bStopRequest != (unsigned char)zero.v) {
         *(unsigned char*)&m_bStopRequest = (unsigned char)zero.v;
@@ -86,7 +87,7 @@ __forceinline void CAEStreamThread::Service() { // also inlined into MainLoop, a
     unsigned startMs = m_nStartMs;
     int next = m_iNextTrackId;
     *(unsigned char*)&m_bNeedsService = (unsigned char)zero.v;
-    CAEStreamingDecoder* nextDec = (CAEStreamingDecoder*)zero.v;
+    CAEStreamingDecoder* nextDec = zero.decoder;
     if (next != -1) {
         nextDec = OpenTrack(next, nextUser);
         if (nextDec && !nextDec->Initialise()) {
