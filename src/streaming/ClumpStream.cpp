@@ -31,7 +31,6 @@ DWORD g_lastPhysUsed; // 0xd137ac , previous result of GetPhysMemoryUsedDelta
 IntArrayDraft gIntArr_d137a4; // 0xd137a4
 rwFrameList gStreamingFrameList; // 0xd13798 (the frame list of the clump being streamed)
 int gIndex_94d810 = -1; // 0x94d810
-int gFlag_d1379c; // 0xd1379c
 
 // Draft: the original takes the stream in ebx and the array in edi, returns the array or 0.
 // 0x760c90
@@ -249,5 +248,5 @@ fail:
 void Func_761230() {
     Func_760e90(&gIntArr_d137a4);
     _rwFrameListDeinitialize(&gStreamingFrameList);
-    gFlag_d1379c = 0;
+    gStreamingFrameList.numFrames = 0;
 }

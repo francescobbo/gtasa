@@ -85,8 +85,7 @@ void SetWorkDir(const char* dir);                   // 0x548760
 void SetWorkDir(const char* dir); // 0x548760
 CReference gNodes_c019b8[3000]; // 0xc019b8
 CReference* gFreeReferences_568; // 0xc07778
-int g_c07770; // 0xc07770
-// chains the 3000 nodes into the free list (the last one points past the array, sic)
+// chains the 3000 nodes into the free list
 void Func_768560(); // 0x768560
 void Func_73f080();                                                               // 0x73f080
 void Func_762b20();                                                               // 0x762b20
@@ -613,7 +612,7 @@ void Func_568ca0() {
         n = next;
         i--;
     } while (i);
-    g_c07770 = i;
+    gNodes_c019b8[2999].next = 0;
 }
 
 // References (CReference, Placeable.h): nodes at 0xc019b8, free list 0xc07778

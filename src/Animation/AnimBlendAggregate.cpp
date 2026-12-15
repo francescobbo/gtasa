@@ -2924,7 +2924,6 @@ __declspec(noinline) CAnimBlendAssocGroup::~CAnimBlendAssocGroup() {
 
 void* RwMemoryMove(void* a0);                   // 0x778760
 void StreamingRemoveModel(int id);                         // 0x408cd0
-void* gAnimCacheStore; // 0xbd6240 name: Android CAnimManager::ms_animCache.m_pStore (gAnimCache 0xbd6210 + 0x30)
 void Func_54c670(int a0);                              // 0x54c670
 CVector* FindPlayerCoors(CVector* out, int player);     // 0x560ce0
 void ClearArea(CVector* centre, float radius, bool a3); // 0x583470 (World.cpp)
@@ -3014,8 +3013,7 @@ void ShutdownAnimManager() {
         StreamingRemoveModel(i + 25575);
     for (int i = 0; i < gNumAnimations; i++)
         gAnimations[i].Shutdown();
-    operator delete(gAnimCacheStore);
-    gAnimCacheStore = 0;
+    gAnimCache.Shutdown();
     if (gAnimAssocGroups)
         delete[] gAnimAssocGroups;
 }

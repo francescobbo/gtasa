@@ -85,8 +85,7 @@ void SetWorkDir(const char* dir);                   // 0x548760
 void SetWorkDir(const char* dir); // 0x548760
 extern CReference gNodes_c019b8 [3000];
 extern CReference* gFreeReferences_568;
-extern int g_c07770;
-// chains the 3000 nodes into the free list (the last one points past the array, sic)
+// chains the 3000 nodes into the free list
 void Func_768560(); // 0x768560
 void Func_73f080();                                                               // 0x73f080
 void Func_762b20();                                                               // 0x762b20
