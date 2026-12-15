@@ -6,7 +6,7 @@ class CEntity;
 class CCam;
 
 // The idle camera, the global object at 0x93f2d0 (TheCamera.m_IdleCam). Name and field names from gta-reversed
-// CIdleCam (size 0x9c); offsets match every access in Cam.cpp.
+// CIdleCam (size 0x9c); offsets match every access in Camera.cpp.
 // Matching: the global initializer copies each vector through the same stack
 // temporary. Keep the bitwise copy so real CVector constructors do not fold those
 // writes into static data and lose 0x89a900's existing match.

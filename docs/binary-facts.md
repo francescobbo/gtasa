@@ -2,6 +2,14 @@
 
 ## Camera mode selection
 
+- Android's unit map groups the camera helpers, CCam, CIdleCam and CCamera in
+  `Camera.o`. On Steam the out-of-line call to CIdleCam::Reset (0x516700)
+  from Init (0x51b090) is compatible with a single unit. The original copies
+  two zero vectors through a 12-byte stack temporary. Assigning both vectors
+  as in Android and reading the timer before GetPad reproduces all 161 bytes
+  of Reset and preserves the matches of Init, InitAndReturnSelf and Process.
+  Setting the components individually caused MSVC to inline Reset.
+
 - On the vehicle path, CamControl sets DI to 0x10 at 0x536af8 or reloads it from
   0xbfd4b8 at 0x536b43. The call to 0x516050 at 0x536d61 preserves the requested mode
   into the common path at 0x538025. Android defines the corresponding WellBufferMe

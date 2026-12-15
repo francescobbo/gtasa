@@ -81,7 +81,7 @@ public:
     bool IsTimeToExitThisDWCineyCamMode(int param_1, float* param_2, float* param_3, float param_4, char param_5);                                                                                                                                                  // 0x524430 (gta-reversed, by behaviour)
     void Process_Cam_TwoPlayer_CalcSource(float param_1, float* param_2, float* param_3, float* param_4);                                                                                                                                                                            // 0x520050
     bool Process_Cam_TwoPlayer_TestLOSs(CVector pos);                                                                                                                                                                                                                        // 0x51ffa0
-    // Cam.cpp (one of the camera's three CCams, 0x238 bytes, at CCamera +0x174)
+    // Camera.cpp (one of the camera's three CCams, 0x238 bytes, at CCamera +0x174)
     bool GetBoatLook_L_R_HeightOffset(float* out);                  // 0x516250 the target's flying handling's +0x20 (false: none)
     bool RotCamIfInFrontCar(CVector* pos, float heading); // 0x516af0 eases the heading (+0xbc) behind a vehicle target (gta-reversed, by behaviour)
     // fields by offset, only what the functions above touch
@@ -179,7 +179,7 @@ public:
     float m_fCamBumpedVert; // +0x11c
     int m_nCamBumpedTime; // +0x120
     // +0x124: the per-frame deltas of position, target and up (KeepTrackOfTheSpeed, 0x5154c2; 0x516ff4 copies the 36 bytes).
-    // +0x12c is both the z of the position delta and a bit that Func_515ef0 sets (sic: a conflict, see Cam.cpp)
+    // +0x12c is both the z of the position delta and a bit that Func_515ef0 sets (sic: a conflict, see Camera.cpp)
     CamMotionDeltas m_deltas; // +0x124 (position delta Z / flag at +0x12c)
     CVector m_vecTargetCoorsForFudgeInter; // +0x148 (gta-reversed CCam::m_vecTargetCoorsForFudgeInter; here a copy of the front, 12 bytes)
     CVector m_vecCamFixedModeVector; // +0x154
