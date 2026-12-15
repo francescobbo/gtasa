@@ -22,6 +22,10 @@ Rules (a C-style or reinterpret cast, written in src/ or include/):
   same-type-cast    a cast of a pointer to the type it already has: `((CPed*)ped)->SetupLighting()` with `ped` a
                     `CPed*`. Left over when a variable gets its class type. `--fix-same-type` removes them.
 
+  sentinel-width    0xffffffff used directly with a pointer, long or pointer-sized integer in a cast,
+                    initialization, assignment, argument, return or comparison. On macOS arm64 it only
+                    sets the low 32 bits. Use -1 if all bits should be set. Review unsigned uses for
+                    intentional 32-bit limits. An int parameter stays 32 bits on both targets.
   intptr-narrowed   a pointer's value as `intptr_t` / `uintptr_t` (`(intptr_t)p`, `(intptr_t)a - (intptr_t)b`) that goes
                     on, with no cast, into a 32-bit integer: a variable, an assignment, an argument, a return value
                     (`int f = (intptr_t)FileOpen(...)`). The cast keeps pointer-as-int quiet, the conversion after it
@@ -85,7 +89,7 @@ DB = os.path.join(ROOT, "build/clang/compile_commands.json")
 BASELINE = os.path.join(ROOT, "tools/castlint-baseline.txt")
 RULES = ["object-as-bytes", "pointer-as-int", "int-as-pointer", "bytes-as-typed", "scaled-offset", "same-type-cast",
          "original-pun", "pointer-bytes", "pointer-in-file", "file-record", "intptr-narrowed", "literal-sizeof",
-         "helper-no-arg", "variadic-cast", "float-to-unsigned",
+         "sentinel-width", "helper-no-arg", "variadic-cast", "float-to-unsigned",
          "fptr-cast", "byte-array-pun", "pad-index"]
 BYTES = {ci.TypeKind.CHAR_S, ci.TypeKind.CHAR_U, ci.TypeKind.UCHAR, ci.TypeKind.SCHAR}
 # pad-index: an array named as filler, read or written at a literal index: the byte is a field the header does not name
@@ -264,6 +268,24 @@ def int_literal(e):
         return int("".join(t.spelling for t in e.get_tokens()).rstrip("uUlL"), 0)
     except ValueError:
         return None
+
+
+def widens_on_mac(t):
+    # The compile db targets i686. Preserve typedefs until we know which ones the port remaps.
+    kind = t.get_canonical().kind
+    if kind == T.POINTER:
+        return True
+    if kind not in (T.INT, T.UINT, T.LONG, T.ULONG):
+        return False
+    while True:
+        decl = t.get_declaration()
+        if decl.kind not in (K.TYPEDEF_DECL, K.TYPE_ALIAS_DECL):
+            return kind in (T.LONG, T.ULONG)
+        if decl.spelling in PTR_INTS or decl.spelling in ("SIZE_T", "SSIZE_T"):
+            return True
+        if decl.spelling in ("DWORD", "LONG", "ULONG", "HRESULT", "int32_t", "uint32_t"):
+            return False
+        t = decl.underlying_typedef_type
 
 
 def pointer_value(e):
@@ -502,7 +524,8 @@ def scan(entry):
             return False
         if st.file.name not in _src:
             try:
-                _src[st.file.name] = open(st.file.name, "rb").read()
+                with open(st.file.name, "rb") as src_file:
+                    _src[st.file.name] = src_file.read()
             except OSError:
                 _src[st.file.name] = b""
         return _src[st.file.name][st.offset:st.offset + 16].startswith((b"RWPLUGINOFFSET(", b"rwLLLinkGetData(", b"va_start(", b"va_arg(",
@@ -513,8 +536,15 @@ def scan(entry):
         if loc.file is not None and loc.file.name.startswith(pre):
             out.add((rule, loc.file.name[len(pre):], loc.line, loc.column, text))
 
-    def narrowed(dst, e, what):
-        if dst is not None and narrow_int(dst) and pointer_value(e):
+    def sentinel(dst, e, what):
+        lit = strip(e)
+        if lit.kind == K.INTEGER_LITERAL and lit.type.kind in (T.UINT, T.ULONG) and widens_on_mac(dst) \
+                and int_literal(lit) == 0xffffffff:
+            flag("sentinel-width", lit, f"{what} {dst.spelling}")
+
+    def conversion(dst, e, what):
+        sentinel(dst, e, what)
+        if narrow_int(dst) and pointer_value(e):
             flag("intptr-narrowed", strip(e), f"{what} {dst.spelling}")
 
     def literal_sizeof(x):
@@ -691,19 +721,32 @@ def scan(entry):
             if x.kind == K.VAR_DECL:
                 ch = [k for k in x.get_children() if k.kind.is_expression()]
                 if ch:
-                    narrowed(x.type, ch[-1], x.spelling + ":")
+                    conversion(x.type, ch[-1], x.spelling + ":")
             elif x.kind == K.BINARY_OPERATOR and x.binary_operator == ci.BinaryOperator.Assign:
                 ch = list(x.get_children())
                 if len(ch) == 2:
-                    narrowed(ch[0].type, ch[1], "=")
+                    conversion(ch[0].type, ch[1], "=")
+            elif x.kind == K.BINARY_OPERATOR and x.binary_operator in (ci.BinaryOperator.EQ, ci.BinaryOperator.NE,
+                    ci.BinaryOperator.LT, ci.BinaryOperator.LE, ci.BinaryOperator.GT, ci.BinaryOperator.GE):
+                # Usual arithmetic conversions can erase the typedef on either side.
+                ch = list(x.get_children())
+                if len(ch) == 2:
+                    left, right = map(strip, ch)
+                    sentinel(left.type, right, "compare with")
+                    sentinel(right.type, left, "compare with")
+            elif x.kind in (K.CSTYLE_CAST_EXPR, K.CXX_REINTERPRET_CAST_EXPR, K.CXX_STATIC_CAST_EXPR,
+                            K.CXX_FUNCTIONAL_CAST_EXPR):
+                ch = [k for k in x.get_children() if k.kind.is_expression()]
+                if ch:
+                    sentinel(x.type, ch[-1], "cast to")
             elif x.kind == K.RETURN_STMT:
                 ch = list(x.get_children())
                 if ch and ret is not None:
-                    narrowed(ret, ch[0], "return")
+                    conversion(ret, ch[0], "return")
             elif x.kind == K.CALL_EXPR and x.referenced is not None:
                 params = [p for p in x.referenced.get_arguments()] if x.referenced.kind in FUNCS + (K.CONSTRUCTOR,) else []
                 for a, p in zip(x.get_arguments(), params):
-                    narrowed(p.type, a, f"argument {p.spelling or '?'}:")
+                    conversion(p.type, a, f"argument {p.spelling or '?'}:")
             if x.kind in (K.CSTYLE_CAST_EXPR, K.CXX_REINTERPRET_CAST_EXPR):
                 to_f = function_type(x.type)
                 ch = [k for k in x.get_children() if k.kind not in (K.TYPE_REF, K.PARM_DECL)]

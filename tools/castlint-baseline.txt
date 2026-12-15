@@ -11,6 +11,7 @@ pointer-in-file 0
 file-record 20
 intptr-narrowed 5
 literal-sizeof 0
+sentinel-width 0
 helper-no-arg 0
 variadic-cast 0
 float-to-unsigned 276
