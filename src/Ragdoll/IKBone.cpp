@@ -377,7 +377,7 @@ void CIKBone::Func_635130(bool param_2, bool param_3, bool param_4) {
             if (this->field_8 == (int)psVar1->id) goto LAB_00635165;
             psVar1 = psVar1 + 1;
             iVar2 = iVar2 + 1;
-        } while ((intptr_t)psVar1 < (intptr_t)&gLayoutDraft_946360);
+        } while ((intptr_t)psVar1 < (intptr_t)(g_945e60 + 32)); // the original's bound is 0x946360, the table's end
         iVar2 = -1;
     LAB_00635165:
         local_2c = g_945e60[iVar2];
