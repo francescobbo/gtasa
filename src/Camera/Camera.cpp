@@ -14258,6 +14258,14 @@ void CCam::Process() {
 
 #define ZABS_536(f) (zone->f < 0 ? -zone->f : zone->f) /* the zone's edge vectors, re-read at each use */
 
+// Keep the matrix and position in the same register at 0x538edf, as in LookPos_6b26.
+static inline CVector* CamPos_536(CEntity* e) {
+    union { CMatrixLink* matrix; CVector* pos; } p;
+    p.matrix = e->m_matrix;
+    p.pos = p.matrix ? &p.matrix->pos : e->m_placement.GetPos();
+    return p.pos;
+}
+
 // Per-frame camera mode selection. Android CCamera::CamControl confirms the shared garage
 // vectors and the three jump-cut paths. The PC version also tracks the previous mode for audio.
 // 0x536010
@@ -14276,14 +14284,18 @@ void CCamera::CamControl() {
     field_20 = 0;
     CVector doorOne, doorTwo, doorFront, garageCenter, playerPosition, cameraPos;
     int doorIndex;
+    float garageDistance = 13.0f;
     unsigned char activeCam; // shared so both scaled camera bases spill to ebp-0x44
     char allowSpecial;   // ebp-0x2d
-    CEntity* previousTarget = m_cams[previous].m_pCamTargetEntity;
-    g_bfc070 = 0;
-    if (!previousTarget && !m_pFollowedEntity) {
-        m_pFollowedEntity = (CEntity*)gPlayerInfos[gPlayerIndex].m_ped;
-        m_pFollowedEntity->RegisterReference(&m_pFollowedEntity);
-    }
+    // The common clear follows the camera target comparison at 0x53604b.
+    if (!m_cams[previous].m_pCamTargetEntity) {
+        g_bfc070 = 0;
+        if (!m_pFollowedEntity) {
+            m_pFollowedEntity = (CEntity*)gPlayerInfos[gPlayerIndex].m_ped;
+            m_pFollowedEntity->RegisterReference(&m_pFollowedEntity);
+        }
+    } else
+        g_bfc070 = 0;
     m_iZoneCullFrameNumWereAt++;
     if (m_iZoneCullFrameNumWereAt > m_iCheckCullZoneThisNumFrames)
         m_iZoneCullFrameNumWereAt = 1;
@@ -14348,9 +14360,8 @@ void CCamera::CamControl() {
                 int cls = ((CVehicle*)m_pFollowedEntity)->m_nVehicleType;
                 if (cls == 5 && m_pFollowedEntity->m_modelIndex == 0x1cc)
                     cls = 0;
-                switch (cls) {
-                case 0:
-                case 9: {
+                // A switch makes MSVC test class 5 again after the model exception.
+                if (cls == 0 || cls == 9) {
                     CCullZone* zone = 0; // ebp-0x4c
                     if (cls == 9 && Func_760850() && (zone = Func_760500()) != 0)
                         cullZone = 1;
@@ -14389,18 +14400,18 @@ void CCamera::CamControl() {
                                 doorIndex = 1;
                                 garageCenter = *targetPos;
                                 if ((garageCenter - doorOne).Magnitude2D() > 15.0) {
-                                    const CVector& pos = *PLACEABLE_POS(m_pFollowedEntity);
-                                    CVector exitDir(pos.x - garageCenter.x, pos.y - garageCenter.y, 0.0f);
+                                    CVector exitDir = *PLACEABLE_POS(m_pFollowedEntity) - garageCenter;
+                                    exitDir.z = 0.0f;
                                     exitDir.Normalise();
                                     float maxZoneDim = ZABS_536(ax) + ZABS_536(bx) > ZABS_536(ay) + ZABS_536(by)
                                         ? ZABS_536(ax) + ZABS_536(bx) : ZABS_536(ay) + ZABS_536(by);
-                                    float r = 2.0f * maxZoneDim;
                                     // Scale before selecting the matrix or placement position, as in Steam.
-                                    CVector delta = r * exitDir;
+                                    float exitDistance = maxZoneDim + maxZoneDim;
+                                    CVector delta = exitDistance * exitDir;
                                     CVector exitPos = *PLACEABLE_POS(m_pFollowedEntity) + delta;
                                     bool clear = IsLineOfSightClear(PLACEABLE_POS(m_pFollowedEntity), &exitPos, 1, 0, 0, 0, 0, 0, 1);
                                     if (!clear) {
-                                        delta = r * exitDir;
+                                        delta = exitDistance * exitDir;
                                         exitPos = *PLACEABLE_POS(m_pFollowedEntity) - delta;
                                         clear = IsLineOfSightClear(PLACEABLE_POS(m_pFollowedEntity), &exitPos, 1, 0, 0, 0, 0, 0, 1);
                                     }
@@ -14427,8 +14438,12 @@ void CCamera::CamControl() {
                             GroundZ(playerPosition.x, playerPosition.y, playerPosition.z, &found, 0); // sic: result unused
                             doorFront.z = 0.0f;
                             doorFront.Normalise();
-                            doorPos1.x = doorPos1.y = doorPos1.z = 0.0f;
-                            doorPos2.x = doorPos2.y = doorPos2.z = 0.0f;
+                            doorPos1.x = 0.0f;
+                            doorPos1.y = 0.0f;
+                            doorPos1.z = 0.0f;
+                            doorPos2.x = 0.0f;
+                            doorPos2.y = 0.0f;
+                            doorPos2.z = 0.0f;
                             if (d1) {
                                 doorPos1 = *PLACEABLE_POS(d1->m_pDummyObject);
                                 CVector direction = d1->m_pDummyObject->GetMatrix()->right;
@@ -14469,12 +14484,8 @@ void CCamera::CamControl() {
                             m_bPlayerIsInGarage = 1;
                         }
                     }
-                    break;
-                }
-                case 5:
+                } else if (cls == 5)
                     gModeThisFrame = 0x16;
-                    break;
-                }
             }
             {
                 int idx = 0;
@@ -14548,7 +14559,7 @@ void CCamera::CamControl() {
                 CPad::GetPad(0)->DisablePlayerControls |= 1;
             }
             {
-                unsigned char active = m_nActiveCam;
+                unsigned short active = m_nActiveCam; // one movzx before the zoom switch at 0x536fe6
                 int zoom = m_nPedZoom;
                 switch (zoom) {
                     case 1:
@@ -14583,6 +14594,7 @@ void CCamera::CamControl() {
                     }
                     m_bGarageFixedCamPositionSet = 0;
                 } else {
+                    CVector doorDir;
                     if (!m_bGarageFixedCamPositionSet && m_bLookingAtPlayer == 1) {
                         if (m_pToGarageWeAreIn || cullZone) {
                             // camera outside the garage door (or at the cull zone) looking at the ped
@@ -14605,27 +14617,32 @@ void CCamera::CamControl() {
                                     doorTwo.z = 0.0f; // sic: clears the other door's Z
                                 }
                             } else {
-                                doorOne = m_cams[m_nActiveCam].m_vecSource;
+                                int slot = m_nActiveCam; // keep the scaled index for the source loads
                                 doorIndex = 1;
+                                doorOne = m_cams[slot].m_vecSource;
                                 if (zone) {
-                                    CVector tmp;
-                                    garageCenter = *zone->Func_75fea0(&tmp);
-                                    const CVector& pos = *PLACEABLE_POS(m_pFollowedEntity);
-                                    CVector exitDir(pos.x - garageCenter.x, pos.y - garageCenter.y, 0.0f);
-                                    exitDir.Normalise();
-                                    float maxZoneDim = ZABS_536(ax) + ZABS_536(bx) > ZABS_536(ay) + ZABS_536(by)
-                                        ? ZABS_536(ax) + ZABS_536(bx) : ZABS_536(ay) + ZABS_536(by);
-                                    float r = 2.0f * maxZoneDim;
-                                    CVector delta = r * exitDir;
-                                    CVector exitPos = *PLACEABLE_POS(m_pFollowedEntity) + delta;
-                                    bool clear = IsLineOfSightClear(PLACEABLE_POS(m_pFollowedEntity), &exitPos, 1, 0, 0, 0, 0, 0, 1);
-                                    if (!clear) {
-                                        delta = r * exitDir;
-                                        exitPos = *PLACEABLE_POS(m_pFollowedEntity) - delta;
-                                        clear = IsLineOfSightClear(PLACEABLE_POS(m_pFollowedEntity), &exitPos, 1, 0, 0, 0, 0, 0, 1);
+                                    // Separate lifetimes let the center result and exitPos share ebp-0x14.
+                                    {
+                                        CVector tmp;
+                                        garageCenter = *zone->Func_75fea0(&tmp);
                                     }
-                                    if (clear)
-                                        doorOne = exitPos;
+                                    {
+                                        CVector exitDir = *PLACEABLE_POS(m_pFollowedEntity) - garageCenter;
+                                        exitDir.z = 0.0f;
+                                        exitDir.Normalise();
+                                        float maxZoneDim = ZABS_536(ax) + ZABS_536(bx) > ZABS_536(ay) + ZABS_536(by)
+                                            ? ZABS_536(ax) + ZABS_536(bx) : ZABS_536(ay) + ZABS_536(by);
+                                        CVector delta = (2.0f * maxZoneDim) * exitDir;
+                                        CVector exitPos = *PLACEABLE_POS(m_pFollowedEntity) + delta;
+                                        bool clear = IsLineOfSightClear(PLACEABLE_POS(m_pFollowedEntity), &exitPos, 1, 0, 0, 0, 0, 0, 1);
+                                        if (!clear) {
+                                            delta = (2.0f * maxZoneDim) * exitDir;
+                                            exitPos = *PLACEABLE_POS(m_pFollowedEntity) - delta;
+                                            clear = IsLineOfSightClear(PLACEABLE_POS(m_pFollowedEntity), &exitPos, 1, 0, 0, 0, 0, 0, 1);
+                                        }
+                                        if (clear)
+                                            doorOne = exitPos;
+                                    }
                                 }
                             }
                             CGarage* garage2 = m_pToGarageWeAreIn;
@@ -14657,17 +14674,17 @@ void CCamera::CamControl() {
                                             w = ZABS_536(ax) + ZABS_536(bx);
                                         else
                                             w = ZABS_536(ay) + ZABS_536(by);
-                                        float r = (float)(w * (double)0.7f + 3.75);
-                                        cameraPos = r * doorFront + garageCenter;
+                                        garageDistance = (float)(w * (double)0.7f + 3.75);
+                                        cameraPos = garageDistance * doorFront + garageCenter;
                                     } else
                                         cameraPos = doorOne + 3.75f * doorFront;
                                 } else {
                                     doorFront.Normalise();
-                                    cameraPos = doorOne + 13.0f * doorFront;
+                                    cameraPos = doorOne + garageDistance * doorFront;
                                 }
                             } else {
                                 doorFront.Normalise();
-                                cameraPos = doorTwo + 13.0f * doorFront;
+                                cameraPos = doorTwo + garageDistance * doorFront;
                             }
                             if (m_nPedZoom == 4 && !cullZone) {
                                 cameraPos = garageCenter;
@@ -14686,7 +14703,7 @@ void CCamera::CamControl() {
                         if (m_pToGarageWeAreIn) {
                             // the camera between the two garage doors, looking along their axis
                             CGarage* garage = m_pToGarageWeAreIn;
-                            CVector doorDir, cameraBase;
+                            CVector cameraBase;
                             CObject* e1;
                             CObject* e2;
                             garage->FindDoorsWithGarage(&e1, &e2);
@@ -14713,9 +14730,10 @@ void CCamera::CamControl() {
                                 doorDir.z = 0.0f;
                                 doorDir.Normalise();
                             }
-                            float distance = g_93f658_536; // load before scaling, as at 0x537af4
-                            doorDir *= distance;
-                            cameraPos = cameraBase + doorDir;
+                            // Expand the scale to load the distance first at 0x537af4.
+                            cameraPos = cameraBase + CVector(doorDir.x * g_93f658_536,
+                                                             doorDir.y * g_93f658_536,
+                                                             doorDir.z * g_93f658_536);
                             cameraPos.z = cameraPos.z + g_93f654_536;
                             CVector zero(0.0f, 0.0f, 0.0f);
                             SetCamPositionForFixedMode(&cameraPos, &zero);
@@ -14750,9 +14768,9 @@ void CCamera::CamControl() {
                             goto after_select;
                         // a scripted mode (+0x830) near the point +0x854
                         bool targetDyingOrDead = false;
-                        playerPosition = *PLACEABLE_POS(m_pFollowedEntity);
-                        CVector aim = m_cvecAimingTargetCoors - playerPosition;
-                        CVector cam = m_cams[activeCam].m_vecSource - playerPosition;
+                        CVector playerPos = *PLACEABLE_POS(m_pFollowedEntity);
+                        CVector aim = m_cvecAimingTargetCoors - playerPos;
+                        CVector cam = m_cams[activeCam].m_vecSource - playerPos;
                         float limit = 0.0f; // ebp-0x44
                         if (!FindPlayerPed(-1)->m_pTargetedObject && !(FindPlayerPed(-1)->m_playerData->m_nPlayerFlags & 8))
                             goto after_select;
@@ -15092,8 +15110,8 @@ after_37:
                 if (g && ((char)g->m_nType == 2 || (char)g->m_nType == 3 || (char)g->m_nType == 4) && m_pFollowedEntity->m_type == 2 && m_pFollowedEntity->m_modelIndex == 0x1a7 && gModeThisFrame != (short)m_cams[m_nActiveCam].m_nMode)
                     modeChange = 1;
                 if (m_cams[m_nActiveCam].m_pCamTargetEntity) {
-                    CVector v1 = *(CVector*)EntPos_536(m_cams[m_nActiveCam].m_pCamTargetEntity) - m_vecFixedModeSource;
-                    CVector v2 = *(CVector*)EntPos_536(m_cams[m_nActiveCam].m_pCamTargetEntity) - m_cams[m_nActiveCam].m_vecSource;
+                    CVector v1 = *CamPos_536(m_cams[m_nActiveCam].m_pCamTargetEntity) - m_vecFixedModeSource;
+                    CVector v2 = *CamPos_536(m_cams[m_nActiveCam].m_pCamTargetEntity) - m_cams[m_nActiveCam].m_vecSource;
                     if (DotProduct(v1, v2) < 0.0f)
                         modeChange = 1;
                 }

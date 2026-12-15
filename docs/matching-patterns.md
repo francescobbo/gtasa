@@ -865,6 +865,20 @@ meaningless until the structure lines up; track mnemonic alignment (difflib over
   m_TaskMgr access recovered 0x536e81 and 0x5381d5. This pass gained ten and lost one,
   reaching 3,833/4,019 exact (36.83% bytes). The two-player cut still loads BX twice
   before 0x5389a5 where Steam compares memory and loads CX at 0x5389c3.
+- **Overlapping garage vectors.** Both Android DWARF files distinguish `PlayerPosition`
+  (Camera.cpp:8973) from the aiming block's `PlayerPos` (10016). Giving those two
+  locals separate lifetimes and moving the pedestrian door direction out one
+  scope lets MSVC pack the garage vectors. Use sibling scopes for the zone
+  center return buffer and the exit test so both can occupy ebp-0x14. Naming
+  the active index before setting the door number also restores the scratch
+  registers through the pedestrian exit test. Stack agreement went from 89.2%
+  to 98.7% with the frame unchanged at 0xc0.
+  In the vehicle test, compute `maxZoneDim + maxZoneDim` once and reuse the
+  scalar for both vector multiplications. This keeps the float round trip
+  at 0x5365e4 and the scale at ebp-0x2c. The combined changes gained 136
+  instructions and lost five (3,969/4,019 exact, 75.22% bytes). The remaining
+  11 bytes come from two BX loads, shorter register comparisons and an extra
+  jump after 0x5389ad.
 
 ### Resolve repeated call targets by their return values
 

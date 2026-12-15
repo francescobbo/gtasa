@@ -185,7 +185,7 @@
 00516190 00516350      4  wip   src/Camera/Cam.cpp  CCam helpers through GetVectorsReadyForRW
 00516350 00516380      1  done  src/Camera/Camera.cpp  CCam::Func_516350 (Android GetWeaponFirstPersonOn). Seeing its body keeps DI live across the call at 0x537c95 in CamControl
 00516380 00516f00     11  wip   src/Camera/Cam.cpp  CCam and CIdleCam functions through 0x516ee0. The original calls CIdleCam::Func_516700 out of line
-00516f00 0053ae90    180  wip   src/Camera/Camera.cpp  CCamera (dtor 0x516f00) and CCam / CIdleCam functions of Camera.cpp (0x516f00-0x5397c0), one object run, dominant class CCamera. Camera.cpp total 121/210 match. CamControl 0x536010 WIP, 3833/4019 exact, shape 9 missing / 13 extra, size and frame match
+00516f00 0053ae90    180  wip   src/Camera/Camera.cpp  CCamera (dtor 0x516f00) and CCam / CIdleCam functions of Camera.cpp (0x516f00-0x5397c0), one object run, dominant class CCamera. Camera.cpp total 121/210 match. CamControl 0x536010 WIP, 3969/4019 exact, shape 2 missing / 4 extra, size +11, frame matches. Android DWARF lines 8973 and 10016 distinguish the garage and aiming positions. Two-player cut still keeps ReqMode in BX
 0053ae90 0053b320      9  wip   src/World/Clock.cpp  game clock and time of day (0x53ae90-0x53b260); 8/9 match; named by the clock globals it uses (unproven object boundary)
 0053b320 005418d0     56  wip   src/platform/ControllerConfig.cpp  CControllerConfig (0x53b320-0x541470) and its binding tables; 50/56 match
 005418d0 00541ba0      5  wip   src/Entity/Ped/Crime.cpp  ReportCrime (0x541920) and neighbours (0x5418d0, 0x541b50-0x541b70); 4/5 match (unproven: no class evidence); header src/Entity/Ped/Crime.h
