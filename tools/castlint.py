@@ -10,8 +10,11 @@ Rules for expressions written in src/ or include/:
 
   scalar-as-array   indexing from the address of a scalar, e.g. `(&gbExitCam0)[i]`. Separate variables
                     need not be adjacent. Declare the original table with its full extent.
+  pointer-hex-offset  adding or subtracting a hex literal on a pointer, even without a cast.
+                    The displacement counts elements of the pointer's type.
   pointer-offset-math  converting a pointer to an integer, adding or subtracting a byte displacement,
                     and converting back to a pointer. Even intptr_t arithmetic can encode the wrong layout.
+                    Recovering a containing record with only offsetof(Type, member) uses the native layout.
 
   object-as-bytes   a pointer to a class object cast to a pointer to a scalar: `(char*)ped`, `(float*)this`,
                     `(int*)&vec`. The bytes of an object are its fields: this is offset math on a known type.
@@ -95,7 +98,7 @@ BASELINE = os.path.join(ROOT, "tools/castlint-baseline.txt")
 RULES = ["object-as-bytes", "pointer-as-int", "int-as-pointer", "bytes-as-typed", "scaled-offset", "same-type-cast",
          "original-pun", "pointer-bytes", "pointer-in-file", "file-record", "intptr-narrowed", "literal-sizeof",
          "sentinel-width", "helper-no-arg", "variadic-cast", "float-to-unsigned",
-         "fptr-cast", "byte-array-pun", "pad-index", "scalar-as-array", "pointer-offset-math"]
+         "fptr-cast", "byte-array-pun", "pad-index", "scalar-as-array", "pointer-offset-math", "pointer-hex-offset"]
 BYTES = {ci.TypeKind.CHAR_S, ci.TypeKind.CHAR_U, ci.TypeKind.UCHAR, ci.TypeKind.SCHAR}
 # pad-index: an array named as filler, read or written at a literal index: the byte is a field the header does not name
 PAD_NAME = re.compile(r"^(pad|unk|slotEnd|gap|rest|filler|_pad)\w*$", re.I)
@@ -171,6 +174,34 @@ def object_base(c, depth=0):
     return False
 
 
+def source_bytes(c):
+    # Macro expansions can have an empty token range. Read their spelling from the file.
+    tu = c.translation_unit
+    cache = vars(tu).setdefault("_castlint_sources", {})
+    st = c.extent.start
+    if not st.file:
+        return b""
+    path = st.file.name
+    if path not in cache:
+        try:
+            with open(path, "rb") as stream:
+                cache[path] = stream.read()
+        except OSError:
+            cache[path] = b""
+    return cache[path]
+
+
+def named_offset(e):
+    # MSVC expands offsetof via a null pointer's member address, clang uses a builtin.
+    # Accept only a single member, never arithmetic around it or inside an index.
+    if e.kind not in (K.CSTYLE_CAST_EXPR, K.PAREN_EXPR, K.UNEXPOSED_EXPR):
+        return False
+    span = e.extent
+    text = source_bytes(e)[span.start.offset:span.end.offset]
+    return bool(re.fullmatch(rb"(?:\(\s*(?:u?intptr_t|size_t)\s*\)\s*)?(?:__builtin_)?offsetof\s*"
+                             rb"\(\s*\w+\s*,\s*\w+\s*\)", text))
+
+
 def from_pointer(c, depth=0):
     """Does this integer expression hold a pointer's own value: `(uintptr_t)p`, alone or under arithmetic
     (`((uintptr_t)p + 3) & ~3`: an aligned or moved address)? This checks provenance, not layout."""
@@ -178,6 +209,8 @@ def from_pointer(c, depth=0):
     if depth > 8:
         return False
     if c.kind in (K.CSTYLE_CAST_EXPR, K.CXX_REINTERPRET_CAST_EXPR, K.CXX_STATIC_CAST_EXPR):
+        if c.type.spelling == "size_t" and named_offset(c):
+            return False
         ch = [x for x in c.get_children() if x.kind not in (K.TYPE_REF, K.NAMESPACE_REF, K.TEMPLATE_REF)]
         if not ch:
             return False
@@ -361,10 +394,19 @@ def uncast_integer(e):
 
 def address_term(e):
     """A pointer used as an integer base, possibly with earlier displacements."""
+    if named_offset(e):
+        return False
     e = uncast_integer(e)
     if e.kind == K.BINARY_OPERATOR and e.binary_operator in (ci.BinaryOperator.Add, ci.BinaryOperator.Sub):
         return address_offset(e)
     return e.type.get_canonical().kind in (T.POINTER, T.CONSTANTARRAY, T.INCOMPLETEARRAY) or from_pointer(e)
+
+
+def containing_record(e):
+    if e.kind != K.BINARY_OPERATOR or e.binary_operator != ci.BinaryOperator.Sub:
+        return False
+    left, right = e.get_children()
+    return named_offset(right) and uncast_integer(left).kind != K.BINARY_OPERATOR and address_term(left)
 
 
 def address_offset(e):
@@ -476,7 +518,7 @@ def classify(cast):
                 return None
             if o.kind == K.UNARY_OPERATOR and all(strip(k).kind == K.INTEGER_LITERAL for k in o.get_children()):
                 return None  # `(HWND)-1`: a constant handle (HWND_TOPMOST)
-            if from_pointer(op):
+            if from_pointer(op) or containing_record(o):
                 return None
             return "int-as-pointer"
     elif to.kind in INTS and frm_ptr:
@@ -551,19 +593,9 @@ def scan(entry):
     clang_errors = [d for d in tu.diagnostics if d.severity >= ci.Diagnostic.Error]
     pre = ROOT + "/"
 
-    _src = {}
-
     def sdk_macro(x):
         st = x.extent.start
-        if not st.file:
-            return False
-        if st.file.name not in _src:
-            try:
-                with open(st.file.name, "rb") as src_file:
-                    _src[st.file.name] = src_file.read()
-            except OSError:
-                _src[st.file.name] = b""
-        return _src[st.file.name][st.offset:st.offset + 16].startswith((b"RWPLUGINOFFSET(", b"rwLLLinkGetData(", b"va_start(", b"va_arg(",
+        return source_bytes(x)[st.offset:st.offset + 16].startswith((b"RWPLUGINOFFSET(", b"rwLLLinkGetData(", b"va_start(", b"va_arg(",
                                                                         b"HKEY_", b"MAKEINTRESOURCE", b"IDC_", b"IDI_"))  # Windows SDK handle constants
 
     def flag(rule, at, text):
@@ -585,13 +617,22 @@ def scan(entry):
     def layout_arithmetic(x):
         BO = ci.BinaryOperator
         xt = x.type.get_canonical()
+        if xt.kind == T.POINTER and x.kind in (K.BINARY_OPERATOR, K.COMPOUND_ASSIGNMENT_OPERATOR) and \
+                x.binary_operator in (BO.Add, BO.Sub, BO.AddAssign, BO.SubAssign):
+            for operand in x.get_children():
+                if operand.type.get_canonical().kind not in INTS:
+                    continue
+                offset = strip(operand)
+                token = next(iter(offset.get_tokens()), None)
+                if token and token.spelling.lower().startswith("0x") and int_literal(offset) != 0:
+                    flag("pointer-hex-offset", x, x.type.spelling)
         if x.kind in EXPLICIT_CASTS and xt.kind == T.POINTER:
             ch = [k for k in x.get_children() if k.kind.is_expression()]
             if not ch:
                 return
             op = uncast_integer(ch[-1])
             if op.kind == K.BINARY_OPERATOR and op.binary_operator in (BO.Add, BO.Sub) and \
-                    op.type.get_canonical().kind in INTS and address_offset(op):
+                    op.type.get_canonical().kind in INTS and address_offset(op) and not containing_record(op):
                 flag("pointer-offset-math", x, x.type.spelling)
             n = size32(xt.get_pointee())
             if not n:

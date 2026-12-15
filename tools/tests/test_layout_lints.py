@@ -30,6 +30,23 @@ class LayoutLintTests(unittest.TestCase):
             expected = [n for n, line in enumerate(source.splitlines(), 1) if rule in line]
             self.assertEqual([f[2] for f in findings if f[0] == rule], expected, findings)
 
+    def test_pointer_hex_offsets_without_casts(self):
+        self.check_rules("""\
+void test(char* texture, char** mat, int* p, int zoom) {
+    auto a = texture + 0x10; // pointer-hex-offset
+    auto b = *mat - (0X10u); // pointer-hex-offset
+    auto c = 0x10 + p; // pointer-hex-offset
+    p += 0x4; // pointer-hex-offset
+    p -= 0x4; // pointer-hex-offset
+    auto end = p + 0x100 / sizeof(*p); // pointer-hex-offset
+    int index = zoom + 0xc;
+    auto d = p + index;
+    auto e = p + 0x0;
+    auto f = p + 1;
+    auto g = p + sizeof(int);
+}
+""", "pointer-hex-offset")
+
     def test_strides_and_offsets(self):
         self.check_rules("""\
 typedef int intptr_t;
@@ -52,6 +69,27 @@ struct Camera {
     }
 };
 """, "literal-sizeof", "pointer-offset-math")
+
+    def test_containing_record(self):
+        for definition in [
+            "#define offsetof(T, f) ((size_t)&(((T*)0)->f))",
+            "#define offsetof(T, f) __builtin_offsetof(T, f)",
+        ]:
+            with self.subTest(definition=definition):
+                self.check_rules(definition + """
+typedef int intptr_t;
+typedef unsigned uintptr_t;
+typedef unsigned size_t;
+struct Slot { void* owner; int context; };
+void test(void* link, uintptr_t cursor, int raw) {
+    Slot* a = (Slot*)((intptr_t)link - (intptr_t)offsetof(Slot, context));
+    Slot* b = (Slot*)(cursor - offsetof(Slot, context));
+    Slot* c = (Slot*)(cursor - 4); // pointer-offset-math
+    Slot* d = (Slot*)(cursor - (offsetof(Slot, context) + 4)); // pointer-offset-math
+    Slot* e = (Slot*)(raw - 4); // int-as-pointer
+    Slot* f = (Slot*)(cursor - offsetof(Slot, context) - 4); // pointer-offset-math
+}
+""", "pointer-offset-math", "int-as-pointer")
 
     def test_scalar_index(self):
         self.check_rules("""\
