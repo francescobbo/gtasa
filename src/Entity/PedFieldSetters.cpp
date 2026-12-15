@@ -54,7 +54,6 @@ extern char gRadarZoomValue; // 0xabbe23
 extern char gPlayerIsOffTheMap; // 0xabbe24
 extern char gRiotIntensity; // 0xabbe25
 extern char gPlayerHasMetDebbieHarry; // 0xabbe26
-extern int gPedTypeCounts[21]; // 0xc9bf78
 // Boundary: one dispatcher function per file (the object boundary is unproven; the head globals are shared by the extern lines).
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 

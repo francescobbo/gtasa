@@ -27,7 +27,6 @@ extern char gRadarZoomValue; // 0xabbe23
 extern char gPlayerIsOffTheMap; // 0xabbe24
 extern char gRiotIntensity; // 0xabbe25
 extern char gPlayerHasMetDebbieHarry; // 0xabbe26
-extern int gPedTypeCounts[21]; // 0xc9bf78
 extern int gScreenW; // 0xca3db0
 extern int gScreenH; // 0xca3db4
 // CBrains: start / request of script brains, and the waiting-for-brain list, at 0x4724f0-0x472670 (class proven by the names).

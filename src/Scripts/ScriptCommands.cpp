@@ -67,7 +67,6 @@
 #define B_(a) (*(char*)(a))
 #include "WaitingForBrain.h"                 // gWaitingEntities (0xabf020): entity, short brain index
 #include "TextFunctions.h" // 0x6ccaa0 PrintMessageNow
-extern int gPedTypeCounts[21]; // 0xc9bf78
 // script engine state is a large set of globals; they are addressed by original address here
 // (each is an extern array starting at the given address)
 extern int gMissionLocals[0x400];         // 0xac02d0
@@ -723,7 +722,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
             if (missionCleanup)
                 ped->m_flags |= 0x40000;
             WorldAdd((CEntity*)ped);
-            (gPedTypeCounts + 1)[0]++;
+            gPedTypeCounts[0]++;
             gScriptParams[0].iParam = PedHandle_46e2(ped);
             StoreParameters(1);
             if (missionCleanup)
@@ -1267,7 +1266,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
                 task.ProcessPed(ped);
             }
             WorldAdd((CEntity*)ped);
-            (gPedTypeCounts + 1)[0]++;
+            gPedTypeCounts[0]++;
             gScriptParams[0].iParam = PedHandle_46e2(ped);
             StoreParameters(1);
             if (missionCleanup)

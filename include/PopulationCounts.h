@@ -1,2 +1,3 @@
 #pragma once
-// CPopulation counters (20 ints at 0xc9bf7c: number of peds per type and the like; cleared by the population reset).
+// CPopulation totals, followed by dealer, gang, emergency service, police and civilian counts.
+extern int gPedTypeCounts[20]; // 0xc9bf7c

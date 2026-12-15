@@ -67,7 +67,6 @@
 #define B_(a) (*(char*)(a))
 #include "WaitingForBrain.h"                 // gWaitingEntities (0xabf020): entity, short brain index
 
-extern int gPedTypeCounts[21]; // 0xc9bf78
 // script engine state is a large set of globals; they are addressed by original address here
 // (each is an extern array starting at the given address)
 extern int gMissionLocals[0x400];         // 0xac02d0

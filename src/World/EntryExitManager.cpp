@@ -294,7 +294,6 @@ CZoneInfo* GetZoneInfo(float* pos, CZone** zone);                               
 void Func_73b830(); // 0x73b830
 
 extern char gStatNameBuf[356];        // 0xbfe9b0 (Stats.cpp)
-extern int gPedTypeCounts[21]; // 0xc9bf78
 extern int gScreenW;                  // 0xca3db0
 extern int gScreenH;                  // 0xca3db4
 extern float gUnderWaterness;         // 0xd0d07c

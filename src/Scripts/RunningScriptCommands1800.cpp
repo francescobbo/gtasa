@@ -48,7 +48,6 @@ extern char gRadarZoomValue; // 0xabbe23
 extern char gPlayerIsOffTheMap; // 0xabbe24
 extern char gRiotIntensity; // 0xabbe25
 extern char gPlayerHasMetDebbieHarry; // 0xabbe26
-extern int gPedTypeCounts[21]; // 0xc9bf78
 extern int gScreenW; // 0xca3db0
 extern int gScreenH; // 0xca3db4
 // Script commands 1800-1899 (CRunningScript::ProcessCommands1800To1899 at 0x472860).
@@ -281,7 +280,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             }
             if (found >= 0) {
                 gPedPool->GetAtRef(found)->SetCharCreatedBy(2);
-                (gPedTypeCounts + 1)[0]++;
+                gPedTypeCounts[0]++;
                 if (missionCleanup)
                     MissionCleanUp.Add(found, 2);
             }

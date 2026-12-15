@@ -60,7 +60,6 @@
 // Ownership inferred from monotone .bss order between surrounding globals.
 char gReplayMode;          // 0xabaa48
 extern char gStatNameBuf[356]; // 0xbfe9b0 (Stats.cpp)
-extern int gPedTypeCounts[21]; // 0xc9bf78
 extern int gScreenW; // 0xca3db0
 extern int gScreenH; // 0xca3db4
 extern float gUnderWaterness; // 0xd0d07c
@@ -231,7 +230,7 @@ static __forceinline unsigned int ReplaySize_460eb0(unsigned char t) {
 // ---- Drafted functions (29) ----
 
 // Externs for drafted functions
-int gReplaySavedPedTypeCount1; // 0x9f7054 name: behaviour (the replay saves gPedTypeCounts[1] here before playback and restores it after)
+int gReplaySavedPedTypeCount1; // 0x9f7054 name: behaviour (the replay saves gPedTypeCounts[0] here before playback and restores it after)
 char g_9f74b7_45f; // 0x9f74b7
 float g_9f7050_45f; // 0x9f7050
 float g_9f704c_45f; // 0x9f704c
@@ -1836,10 +1835,10 @@ void RestoreStateAfterPlayback() {
     gOldWeather = gReplaySavedOldWeather;
     gNewWeather = gReplaySavedNewWeather;
     gCurrArea = (unsigned char)gReplaySavedCurrArea;
-    (gPedTypeCounts + 1)[0] = (unsigned int)gReplaySavedPedTypeCount1;
+    gPedTypeCounts[0] = (unsigned int)gReplaySavedPedTypeCount1;
     for (int k = 0; k < 4; k++) {
-        (gPedTypeCounts + 1)[1 + k] = gReplaySavedPedTypeCounts[k];
-        (gPedTypeCounts + 1)[16 + k] = gReplaySavedPedTypeCounts[15 + k];
+        gPedTypeCounts[1 + k] = gReplaySavedPedTypeCounts[k];
+        gPedTypeCounts[16 + k] = gReplaySavedPedTypeCounts[15 + k];
     }
 }
 
@@ -1942,26 +1941,26 @@ void Func_463a40() {
     gReplaySavedOldWeather = gOldWeather;
     gReplaySavedNewWeather = gNewWeather;
     // copied in the original's order (high end, middle, low end)
-    gReplaySavedPedTypeCounts[18] = (gPedTypeCounts + 1)[19];
-    gReplaySavedPedTypeCounts[17] = (gPedTypeCounts + 1)[18];
-    gReplaySavedPedTypeCounts[16] = (gPedTypeCounts + 1)[17];
-    gReplaySavedPedTypeCounts[15] = (gPedTypeCounts + 1)[16];
-    gReplaySavedPedTypeCounts[4] = (gPedTypeCounts + 1)[5];
-    gReplaySavedPedTypeCounts[5] = (gPedTypeCounts + 1)[6];
-    gReplaySavedPedTypeCounts[6] = (gPedTypeCounts + 1)[7];
-    gReplaySavedPedTypeCounts[7] = (gPedTypeCounts + 1)[8];
-    gReplaySavedPedTypeCounts[8] = (gPedTypeCounts + 1)[9];
-    gReplaySavedPedTypeCounts[9] = (gPedTypeCounts + 1)[10];
-    gReplaySavedPedTypeCounts[10] = (gPedTypeCounts + 1)[11];
-    gReplaySavedPedTypeCounts[11] = (gPedTypeCounts + 1)[12];
-    gReplaySavedPedTypeCounts[12] = (gPedTypeCounts + 1)[13];
-    gReplaySavedPedTypeCounts[13] = (gPedTypeCounts + 1)[14];
-    gReplaySavedPedTypeCounts[14] = (gPedTypeCounts + 1)[15];
-    gReplaySavedPedTypeCounts[3] = (gPedTypeCounts + 1)[4];
-    gReplaySavedPedTypeCounts[2] = (gPedTypeCounts + 1)[3];
-    gReplaySavedPedTypeCounts[1] = (gPedTypeCounts + 1)[2];
-    gReplaySavedPedTypeCounts[0] = (gPedTypeCounts + 1)[1];
-    gReplaySavedPedTypeCount1 = (gPedTypeCounts + 1)[0];
+    gReplaySavedPedTypeCounts[18] = gPedTypeCounts[19];
+    gReplaySavedPedTypeCounts[17] = gPedTypeCounts[18];
+    gReplaySavedPedTypeCounts[16] = gPedTypeCounts[17];
+    gReplaySavedPedTypeCounts[15] = gPedTypeCounts[16];
+    gReplaySavedPedTypeCounts[4] = gPedTypeCounts[5];
+    gReplaySavedPedTypeCounts[5] = gPedTypeCounts[6];
+    gReplaySavedPedTypeCounts[6] = gPedTypeCounts[7];
+    gReplaySavedPedTypeCounts[7] = gPedTypeCounts[8];
+    gReplaySavedPedTypeCounts[8] = gPedTypeCounts[9];
+    gReplaySavedPedTypeCounts[9] = gPedTypeCounts[10];
+    gReplaySavedPedTypeCounts[10] = gPedTypeCounts[11];
+    gReplaySavedPedTypeCounts[11] = gPedTypeCounts[12];
+    gReplaySavedPedTypeCounts[12] = gPedTypeCounts[13];
+    gReplaySavedPedTypeCounts[13] = gPedTypeCounts[14];
+    gReplaySavedPedTypeCounts[14] = gPedTypeCounts[15];
+    gReplaySavedPedTypeCounts[3] = gPedTypeCounts[4];
+    gReplaySavedPedTypeCounts[2] = gPedTypeCounts[3];
+    gReplaySavedPedTypeCounts[1] = gPedTypeCounts[2];
+    gReplaySavedPedTypeCounts[0] = gPedTypeCounts[1];
+    gReplaySavedPedTypeCount1 = gPedTypeCounts[0];
 }
 
 // name from behaviour (no Android counterpart): plays back the records of one replay frame, 1 when the replay ends

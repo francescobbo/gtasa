@@ -132,7 +132,6 @@ int Func_43cc30(int pedType);           // 0x43cc30 (Conversations.cpp)
 extern int gLastRandomPedId; // 0xabf014
 extern int gOnAMissionFlag; // 0xabf01c
 extern char gScriptSpace[0x41ac8]; // 0xac12d0
-extern int gPedTypeCounts[21]; // 0xc9bf78
 unsigned short g_c97e3c[20]; // 0xc97e3c
 int gScrPairs[32]; // 0xcc6010
 tScriptParam gScriptParams[32]; // 0xabb610
@@ -284,7 +283,7 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
             }
             if (found >= 0) {
                 pool->GetAtRef(found)->SetCharCreatedBy(2);
-                (gPedTypeCounts + 1)[0]++;
+                gPedTypeCounts[0]++;
                 if (missionCleanup)
                     MissionCleanUp.Add(found, 2);
             }
@@ -397,7 +396,7 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
             }
             if (found >= 0) {
                 pool->GetAtRef(found)->SetCharCreatedBy(2);
-                (gPedTypeCounts + 1)[0]++;
+                gPedTypeCounts[0]++;
                 if (missionCleanup)
                     MissionCleanUp.Add(found, 2);
             }
@@ -3938,7 +3937,7 @@ char CRunningScript::ProcessCommands400To499(int command) {
                 t.m_WarpingInToCar = 1;
                 t.ProcessPed(ped);
             }
-            (gPedTypeCounts + 1)[0]++;
+            gPedTypeCounts[0]++;
             WorldAdd((CEntity*)ped);
             gScriptParams[0].iParam = gPedPool->GetRef(ped);
             StoreParameters(1);
@@ -4860,7 +4859,7 @@ char CRunningScript::ProcessCommands700To799(int command) {
                 found = handle;
                 gLastRandomPedId = handle;
                 ped->SetCharCreatedBy(2);
-                (gPedTypeCounts + 1)[0]++;
+                gPedTypeCounts[0]++;
                 if (missionCleanup)
                     MissionCleanUp.Add(handle, 2);
             }
@@ -5572,7 +5571,7 @@ char CRunningScript::ProcessCommands800To899(int command) {
             if (missionCleanup)
                 ped->m_flags |= 0x40000;
             WorldAdd(ped);
-            (gPedTypeCounts + 1)[0]++; // the mission ped count
+            gPedTypeCounts[0]++; // the mission ped count
             gScriptParams[0].iParam = gPedPool->GetRef((CPed*)ped);
             StoreParameters(1);
             if (missionCleanup)
@@ -5817,7 +5816,7 @@ char CRunningScript::ProcessCommands800To899(int command) {
                     CPedGroup* grp = FindPedGroupOf(ped);
                     if (grp && grp->membership.IsFollower(ped))
                         grp->membership.Func_616d30(ped);
-                    (gPedTypeCounts + 1)[0]--;
+                    gPedTypeCounts[0]--;
                     ped->m_nSecondPedFlags |= 8;
                     RemoveReferencesToDeletedObject((CEntity*)ped);
                 }
@@ -6876,7 +6875,7 @@ void RemoveThisPed(CPed* ped_) {
     RemoveReferencesToDeletedObject((CEntity*)ped);
     delete ped; // vtable slot 0 (deleting destructor), as the original
     if (mission)
-        (gPedTypeCounts + 1)[0]--;
+        gPedTypeCounts[0]--;
 }
 
 void JoinCarWithRoadSystem(CVehicle* v);                               // 0x4314d0
@@ -6892,7 +6891,7 @@ void CleanUpThisPed(CPed* ped_) {
         return;
     ped->SetCharCreatedBy(1);
     if (ped->m_nFourthPedFlags & 0x10) {
-        (gPedTypeCounts + 1)[0]--;
+        gPedTypeCounts[0]--;
         return;
     }
     CVehicle* v;
@@ -6957,7 +6956,7 @@ void CleanUpThisPed(CPed* ped_) {
         }
     }
 done:
-    (gPedTypeCounts + 1)[0]--;
+    gPedTypeCounts[0]--;
 }
 
 void RemoveKeptCar(CEntity* v);         // 0x425690
@@ -8628,7 +8627,7 @@ char CRunningScript::ProcessCommands1200To1299(int command) {
             ClearSpaceForMissionEntity_48bfe0((CVector*)pos, (CEntity*)ped);
             if (missionCleanup)
                 ped->m_flags |= 0x40000;
-            (gPedTypeCounts + 1)[0]++;
+            gPedTypeCounts[0]++;
             gScriptParams[0].iParam = gPedPool->GetRef(ped);
             StoreParameters(1);
             if (missionCleanup)
@@ -9277,7 +9276,7 @@ char CRunningScript::ProcessCommands1300To1399(int command) {
             CPed* ped = Func_631570(veh, 0, -1, gScriptParams[1].iParam, 0, 0);
             ped->SetCharCreatedBy(2);
             ped->m_nPedFlags &= 0x7fffffff;
-            (gPedTypeCounts + 1)[0]++;
+            gPedTypeCounts[0]++;
             gScriptParams[0].iParam = gPedPool->GetRef(ped);
             StoreParameters(1);
             if (missionCleanup)
@@ -9411,7 +9410,7 @@ char CRunningScript::ProcessCommands1300To1399(int command) {
             ped->SetCharCreatedBy(2);
             ped->GetIntelligence()->GetTaskManager()->SetTask((CTask*)0, 3, 0);
             ped->m_nPedFlags &= 0x7fffffff;
-            (gPedTypeCounts + 1)[0]++;
+            gPedTypeCounts[0]++;
             gScriptParams[0].iParam = gPedPool->GetRef(ped);
             StoreParameters(1);
             if (missionCleanup)
