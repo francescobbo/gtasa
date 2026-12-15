@@ -2794,7 +2794,7 @@ void Func_4a1210() {
         *puVar3 = *puVar5;
         puVar3 = puVar3 + 1;
         puVar5 = puVar5 + 1;
-    } while ((intptr_t)puVar3 < ((uintptr_t)&gBranchAddress_b0eae2));
+    } while (puVar3 < (unsigned short*)(g_b0eac4 + 15)); // the original's bound is 0xb0eae2, the end of the 15 slots
     if (pvVar2->m_nVehicleType == 0) {
         puVar7 = (unsigned char*)g_b0eaa8;
         iVar6 = -2;
