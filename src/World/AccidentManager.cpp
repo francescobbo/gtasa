@@ -75,7 +75,6 @@
 #include "AccidentManager.h"
 
 // Boundary: CAccidentManager (0x515a10-0x515c20, one run of Cam.cpp; accident objects, global gAccidentManager).
-extern float gProbeGroundZ; // 0xbfd3a0 ground z (hit z, or the bbox bottom of a small hit model), >= 0
 extern CHandShaker gHandShaker[6];                  // 0xbfc0c0: six CHandShaker entries (see 0x51a240; the static initializer's count)
 CAccidentManager* gAccidentManager; // 0xbfc040
 

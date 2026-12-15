@@ -105,7 +105,6 @@ extern float gLODDistance;                                   // 0xccef24
 void Func_7646e0(int n);                                 // 0x7646e0
 void Func_764920(int n);                                 // 0x764920
 float Func_734240();                                   // 0x734240
-extern float gAspectRatio;                                 // 0xccef30
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
 void Func_7612a0();         // 0x7612a0
 float Func_734240();         // 0x734240
@@ -117,7 +116,6 @@ void FontRender();                                     // 0x737b80
 void Func_541b70();                                    // 0x541b70
 void Func_761290();                                    // 0x761290
 void ShowFrame(RwCamera* cam);                           // 0x637290: show raster
-extern float gAspectRatio;                                 // 0xccef30: aspect ratio
 extern int gScreenH;                                             // 0xca3db4
 extern CAudioEngine AudioEngine;                          // 0x93c998
 extern int gScreenH;                         // 0xca3db4

@@ -1,4 +1,5 @@
 #define CEVENT_VEHDMGWEAPON_INLINE // the original inlines the CEventVehicleDamageWeapon ctor (0x4b91f0 + vtable store)
+#include "Shadows.h"
 #include "ShadowLights.h"
 #include "VisibilityPlugins.h"
 #include "AnimManager.h"
@@ -114,7 +115,6 @@ unsigned char gEnableMouseFlying; // 0xcb92d3 name: Android CVehicle::m_bEnableM
 int d6c_cb92d4; // 0xcb92d4
 char gForceVehicleLightsOff; // 0xcb92e8 name: Android CVehicle::ms_forceVehicleLightsOff
 extern int gCarCounts[7]; // 0x9e0bd4
-extern void* gShadowTextures[12]; // 0xcdb2f0
 unsigned short gModelId_93ffe4 = 65535; // 0x93ffe4
 unsigned short gModel_93ffec = 65535; // 0x93ffec
 float g_94ba14 = 0.006f; // 0x94ba14
@@ -164,7 +164,6 @@ CPed* AddPed(int, int, CVector*, bool);                                         
 int ComputeTargetDoorToEnterAsPassenger(CVehicle*, int);                                                                               // 0x6758b0
 bool Func_676970(CPed*, CVehicle*, int, bool);                                                                 // 0x676970
 void MarkTarget(int, CVector, unsigned char, unsigned char, unsigned char, unsigned char, float, char);       // 0x775f30
-void ClearCrossHairImmediately(int);                                                                                     // 0x775fd0
 
 // Ghidra-draft leftovers: pseudo-C idioms of the unreconstructed (non-matching) functions below. Their
 // arguments live on the x87 stack (st0/st1) in the original; the drafts cannot pass them, so each CRT
@@ -2564,7 +2563,6 @@ float gExhaustIdleVelocity_718; // 0xcb9460
 unsigned gExhaustIdleInit_718; // 0xcb9464
 float gExhaustChanceThreshold_718 = 2.5f; // 0x94bbe0
 float gExhaustThrottleThreshold_718 = 0.5f; // 0x94bbdc
-bool VectorsDiffer(const CVector* a, const CVector* b); // 0x46fd70
 
 // The exhaust emitter (a lambda in the first draft): the original has its body inline at each of its call sites
 // (three calls to AddParticle, 0x4b1a90), so it is a forced-inline helper here.

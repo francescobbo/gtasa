@@ -1,4 +1,5 @@
 #define TASK_DTOR_EXTERN // ~CTaskComplexJump / ~CTaskComplexUseClosestFreeScriptedAttractor are called, not inlined, here
+#include "Vector.h"
 #include "Common.h"
 #include "rw_min.h"
 #include "Maths.h"

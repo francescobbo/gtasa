@@ -1,3 +1,4 @@
+#include "Maths.h"
 #include "AEVehicleAudioEntity.h"
 // Boundary: unproven: objmap floats these 6 functions between the CEventVehicleDamageCollision and CAutomobile units (0x6ce0b0-0x6cef60); named by content: CVehicleModelInfo wheel getters, model node setup, hydraulics and the moving-collision update, all CAutomobile or model-info methods.
 #include "Automobile.h"
@@ -337,7 +338,6 @@ short g_94a404 = 2500; // 0x94a404 (per-frame steer cap, as short)
 extern float g_94b3a4;               // 0x94b3a4
 extern float g_94b3ec;               // 0x94b3ec
 short _ftol2_sse();                                         // 0x853e30 (pad value; ECX not recovered)
-float Min(float a, float b);                                 // 0x404350 (smaller of two)
 void UncompressVector_4101a0(CVector* out, const short* in); // 0x4101a0
 void CompressVector_546f20(short* out, const CVector* v);    // 0x546f20
 

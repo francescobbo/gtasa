@@ -56,8 +56,6 @@ extern CVector gCollisionPosn; // 0x9e0568
 extern float g_91414c; // 0x91414c
 void RequestModel_408b00(int id, int flags);         // 0x408b00
 void StreamingRemoveModel(int id);                     // 0x408cd0
-extern float gFarClip; // 0xccef28 : y range of the view
-extern float gNearClip; // 0xccef2c : y range of the view
 bool ColAccelIsCached(); // 0x5cd100
 // streaming ids 25000.. are the col files
 // 0x41b080

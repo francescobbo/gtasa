@@ -8,3 +8,6 @@
 #ifndef M_PI
 #define M_PI 3.14159265358979323846 // double pi, where the code has the double
 #endif
+
+float Min(float a, float b); // 0x404350 (returns the smaller)
+float Max(float a, float b); // 0x421950 (returns the larger)

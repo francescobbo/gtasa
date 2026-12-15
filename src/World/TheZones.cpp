@@ -1,3 +1,4 @@
+#include "Renderer.h"
 #include "Vector.h"
 #include <windows.h>
 #include "Placeable.h"
@@ -31,7 +32,6 @@ unsigned short gTotalNumberOfNavigationZones; // 0xc30934 name: Android CTheZone
 char gZonesVisited[100]; // 0xc30938 name: Android CTheZones::ZonesVisited
 
 // Unit 0x585a10-0x586ad0 (split from FindPlayer.cpp; start: low objmap boundary, behaviour agrees): zones.
-extern float gLodDistScale;       // 0x940130
 
 extern int gZonesCurrLevel;                        // 0xc3099c
 // zone infos reset: flag bits +0xf (bits 0, 2 set; 3, 4 cleared; 5-7 cleared), +0x10 low nibble set,

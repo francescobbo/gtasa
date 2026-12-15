@@ -95,7 +95,6 @@ void DrawSpriteRotated(float x, float y, float z, float w, float h, unsigned cha
                        unsigned char b, short intensity, float recipz, float angle, unsigned char a); // 0x754260
 void DrawTriangle(float x0, float y0, float x1, float y1, float x2, float y2, float z, unsigned char r,
                       unsigned char g, unsigned char b, short intensity, float recipz, unsigned char a); // 0x7540f0
-float Min(float a, float b);                                                                             // 0x404350 (the smaller)
 CWeaponInfo* GetWeaponInfo(int type, char skill);                                             // 0x7771e0
 CPed* FindNearestTargetEntityWithScreenCoors(float sx, float sy, float radius, CVector pos, float* outX, float* outY); // 0x7715e0 (FindTarget; WeaponProjectiles.cpp; pos by value: this caller copies a CVector)
 // 0x775f00

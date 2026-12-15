@@ -41,7 +41,6 @@
 #include "Radar.h"
 #include "WeaponProjectiles.h"
 #include "CollisionTests.h"
-extern void* gShadowTextures[12]; // 0xcdb2f0
 unsigned short g_93fe90 = 65535; // 0x93fe90
 unsigned short g_93febc = 65535; // 0x93febc
 unsigned short gModelId_93ff3c = 65535; // 0x93ff3c

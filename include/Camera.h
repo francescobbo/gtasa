@@ -46,6 +46,11 @@ typedef char CQueuedMode_size_check[sizeof(CQueuedMode) == 0xc || sizeof(void*) 
 
 class CCamera : public CPlaceable {
 public:
+    static float m_fMouseAccelHorzntl; // 0xbfc05c
+    static float m_fMouseAccelVertical; // 0xbfc058
+    static float m_f3rdPersonCHairMultX; // 0xbfc054
+    static float m_f3rdPersonCHairMultY; // 0xbfc050
+
     __declspec(noinline) int GetFadingDirection();                                                         // 0x517500
     bool GetLookingLRBFirstPerson();                                                                             // 0x517580 the active sub-camera is in mode 16 (gta-reversed, by behaviour)
     void SetCamCutSceneOffSet(CVector* p0);                                                                  // 0x518450
@@ -466,3 +471,5 @@ typedef char SCamColVars_size_check[sizeof(SCamColVars) == 0x18 || sizeof(void*)
 extern SCamColVars gCamColVars[28];  // 0x93ef60 28 entries: the next global of ours (0x93f200) starts after 0x2a0 bytes = 28 * 0x18
 extern SCamColVars* gpCamColVars;   // 0xbfc444 the current record of the table at 0x93ef60 (0x519420)
 extern CCamera gCamera; // 0xbfc448
+
+extern char gAllowScriptedFixedCameraCollision; // 0xbfc061: collision check of the fixed camera

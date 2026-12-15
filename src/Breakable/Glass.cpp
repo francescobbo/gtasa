@@ -1,3 +1,4 @@
+#include "Shadows.h"
 #include "Placeable.h"
 #include "ColourSet_577.h"
 #include "rw_min.h"
@@ -34,7 +35,6 @@
 #include "Sector.h"
 #include "Camera.h"
 #include "DataGlobalsC.h"
-extern void* gShadowTextures[12]; // 0xcdb2f0
 
 // Unit 0x738350-0x73b280 (split from Entity/Vehicle/VehicleRender.cpp; start: medium objmap boundary): lights.
 float gCentersWithTriangle[10]; // 0xcd20c8 name: Android glass.cpp CentersWithTriangle

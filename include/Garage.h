@@ -73,3 +73,6 @@ public:
 typedef char CGarage_size_check[sizeof(CGarage) == 0xd8 || sizeof(void*) != 4 ? 1 : -1];
 extern CGarage gGarages[50];         // 0x9e3ac0
 extern CGarage* gPrevGarageInside;   // 0x9e3a68 gCamera.m_pToGarageWeAreIn of the frame before
+
+bool IsPointInAGarageCameraZone(CVector pt); // 0x44cc60
+char CameraShouldBeOutside(); // 0x44b520

@@ -50,8 +50,6 @@
 #include "UnidentifiedObjects.h"
 #include "ControllerCameraDrafts.h"
 
-extern float gFarClip; // 0xccef28 : y range of the view
-extern float gNearClip; // 0xccef2c : y range of the view
 bool ColAccelIsCached(); // 0x5cd100
 
 // triangle plane (10 bytes), CColData::m_pTrianglePlanes (+0x1c)

@@ -368,3 +368,5 @@ public:
 };
 typedef char CVehicle_size_check[sizeof(CVehicle) == 0x5a0 || sizeof(void*) != 4 ? 1 : -1]; // CAutomobile's own fields start at +0x5a0
 bool IsVehiclePointerValid(CVehicle* veh); // 0x71df70 the pointer is a live slot of the vehicle pool (a bike, or in a collision list)
+
+extern char gEnableMouseSteering; // 0xcb92d2

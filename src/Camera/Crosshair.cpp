@@ -1,4 +1,5 @@
 // Boundary: unproven: objmap low at 0x560fe0; CCrosshair functions at 0x561a10 and 0x561d40 (one file for the class)
+#include "Draw.h"
 #include "Vector.h"
 #include "Darkel.h"
 #include "Wanted.h"
@@ -60,7 +61,6 @@ extern int gScreenW;              // 0xca3db0
 extern int gScreenH;              // 0xca3db4
 extern float gTimeStep;                  // 0xc0fd50
 extern char gInvertControls;                    // 0xc007a2
-extern float gAspectRatio;                   // 0xccef30
 void CamShakeNoPos(CCamera* cam, float f); // 0x517000
 void RwTextureDestroy(void* tex); // 0x828060
 void RwTextureDestroy(void* t);               // 0x828060

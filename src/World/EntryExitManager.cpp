@@ -297,7 +297,6 @@ extern char gStatNameBuf[356];        // 0xbfe9b0 (Stats.cpp)
 extern int gPedTypeCounts[21]; // 0xc9bf78
 extern int gScreenW;                  // 0xca3db0
 extern int gScreenH;                  // 0xca3db4
-extern unsigned char gFadeValue;        // 0xccef37 (debug replay keys)
 extern float gUnderWaterness;         // 0xd0d07c
 extern float gInterp;                 // 0xd0d05c
 extern short gNewWeather;             // 0xd0d06c (the record keeps the low bytes)
@@ -338,7 +337,6 @@ extern CPlayerInfo gReplayPlayerInfo;                            // 0xabaa60 the
 extern float gTimeScale;                                         // 0xc0fd58
 extern float gTimeStep;                                          // 0xc0fd50
 extern unsigned gPPPPrevTimeInMs;                            // 0xc0fd60
-extern float gTimeStepNonClipped;                                   // 0xc0fd4c
 extern int gPPrevTimeInMs;                                             // 0xc0fd68
 extern int gTimeInMsNonClipped;                                             // 0xc0fd70
 extern int gPPPrevTimeInMs;                                             // 0xc0fd64
@@ -370,7 +368,6 @@ void ClearSkidmarks();                                                          
 void Func_775fc0_445();                                                             // 0x775fc0
 void InitFxRecords_769590();                                                        // 0x769590
 void Func_734ac0();                                                                 // 0x734ac0
-void SetFOV(float a0);                                                         // 0x734230
 
 // Forward declarations for internal drafted functions
 void Func_4610f0(CPed* param_1, float param_2, tReplayCursor* param_3);

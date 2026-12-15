@@ -116,3 +116,7 @@ inline CVector operator*(const CVector& v, float f) { // 0x4102b0
 CVector operator/(const CVector& v, float f); // 0x4102e0 (out of line in the original: the callers call it)
 
 CVector CrossProduct(const CVector& a, const CVector& b); // 0x5b3220
+
+bool VectorsDiffer(const CVector* a, const CVector* b); // 0x46fd70
+// CrossProduct with its hidden return pointer explicit. Process_WheelCam uses a scratch vector.
+CVector* CrossProductPtr(CVector* out, const CVector* a, const CVector* b); // 0x5b3220

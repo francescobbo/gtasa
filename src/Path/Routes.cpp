@@ -200,7 +200,6 @@ void JoinCarWithRoadSystem(CVehicle* v);                              // 0x4314d
 void SetClumpPluginInt(void* rwObj, int a1);                          // 0x767200
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50 (World.cpp)
 
-extern float gTimeStepNonClipped;              // 0xc0fd4c
 ObjectPool<CPointRoute>* gPointRoutePool;   // 0xc018c8
 ObjectPool<CPatrolRoute>* gPatrolRoutePool; // 0xc018cc
 ObjectPool<CNodeRoute>* gNodeRoutePool;     // 0xc018d0

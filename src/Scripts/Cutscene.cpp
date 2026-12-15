@@ -410,7 +410,6 @@ void CCamera::LoadCutsceneSplines(FILE* f) {
 // the cutscene camera (cam mode 0x11): position (+0x19c), target and front (+0x190), up from the
 // roll spline (+0x1b4), FOV (+0xb4) from the camera's 4 splines (0x5ca030) at the cutscene time (+0x90 ms)
 // (the 4 args of 0x5ca180 are unused; types from the caller 0x534e40)
-extern float gTimeStepNonClipped;           // 0xc0fd4c
 unsigned gCutSplineIdx_c4ed54[4]; // 0xc4ed54 FOV, roll, target, position
 float gCutFov_c4ed4c; // 0xc4ed4c
 float g_c4ed50; // 0xc4ed50
@@ -1259,7 +1258,6 @@ void SkipCutscene() {
 void SetIplExtraPos(const CVector* pos);                                       // 0x4045f0
 extern CAudioEngine AudioEngine;                                         // 0x93c998
 void DisableAllPedSpeech();                                                    // 0x4eed40
-extern float gTimeStepNonClipped;                                                 // 0xc0fd4c
 extern CText gText;                                                            // 0x949960
 void PrintMessage(char* text, unsigned duration, short flag, char addToBrief); // 0x6ccbd0
 void Func_5cb0b0(RwObject* clump, int model);                                      // 0x5cb0b0

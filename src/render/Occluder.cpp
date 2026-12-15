@@ -1,3 +1,4 @@
+#include "MotionBlur.h"
 #include "Placeable.h"
 #include "Maths.h"
 #include "DataGlobals.h"

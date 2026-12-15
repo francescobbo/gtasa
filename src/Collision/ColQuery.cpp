@@ -1,5 +1,6 @@
 // Boundary: unproven: objmap low; collision-model queries (0x54bfe0 CColTriangle, CGame::ReInitGameObjectVariables, Draft_54c010) at the end of the unit
 // floating range; this unit takes the low end). Evidence: 0x54b9e0 calls 0x54e240 (LoadingScreen, 0x54c4d0-
+#include "Draw.h"
 #include "Common.h"
 #include "ShadowLights.h"
 #include "ColourSet_577.h"
@@ -114,7 +115,6 @@ class CEntity;
 extern float gLODDistance;                                   // 0xccef24
 void* RwMemoryMove(void* a0);                            // 0x778760
 float Func_734240();                                   // 0x734240
-extern float gAspectRatio;                                 // 0xccef30
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
 void Sprite2dInitPerFrame();                                           // 0x756aa0
 void Func_541b70();                                                    // 0x541b70
@@ -131,7 +131,6 @@ void FontRender();                                     // 0x737b80
 void Func_541b70();                                    // 0x541b70
 void Func_761290();                                    // 0x761290
 void ShowFrame(RwCamera* cam);                           // 0x637290: show raster
-extern float gAspectRatio;                                 // 0xccef30: aspect ratio
 extern int gScreenH;                                             // 0xca3db4
 extern CAudioEngine AudioEngine;                          // 0x93c998
 extern int gScreenH;                         // 0xca3db4
@@ -165,7 +164,6 @@ void InitMessages();                        // 0x6cc7e0
 void InitCarGenerators();                        // 0x6f45e0
 void InitCranes();                        // 0x6f52c0
 int InitHelis();                                                                                                                                                           // 0x6f8e10
-void SetFOV(float f);                                                                                                                                                   // 0x734230
 void ScriptResetForEffects();                        // 0x740290
 void InitWeather();                        // 0x75cad0
 void InitialiseWeapons();                        // 0x76d610

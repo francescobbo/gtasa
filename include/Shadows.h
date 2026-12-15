@@ -68,3 +68,5 @@ struct CPermanentShadow {
     char pad_36[2];
 };
 typedef char CPermanentShadow_size_check[sizeof(CPermanentShadow) == 0x38 || sizeof(void*) != 4 ? 1 : -1];
+
+extern void* gShadowTextures[12]; // 0xcdb2f0

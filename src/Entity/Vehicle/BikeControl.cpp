@@ -1,5 +1,5 @@
 // Boundary: unproven: objmap low confidence; CBike methods of the original 0x6e3e90-0x6eb39e range (process control, contact cleanup, ride animation), named by content. The CBike constructor and placement (0x6eb39e-0x6ee540) are in Bike.cpp; the CHandlingMgr accessor and the RwObject callback at the start were merged in from the fragment Entity/Vehicle/BikeControl.cpp.
-#include "Weather.h"
+#include "CullZones.h"
 #include "AnimManager.h"
 #include "AnimBlendAggregate.h"
 #include "Common.h"
@@ -498,7 +498,6 @@ void CBike::SetupSuspensionLines() {
 }
 
 float Func_56f8c0();                                         // 0x56f8c0
-bool CamStairsForPlayer();                          // 0x760850
 
 // a collision's impulse (by its direction against the bike's axes) knocks the rider (and passenger) off:
 // CEventKnockOffBike (weapon 0x31) to each; false when nobody fell
@@ -1791,7 +1790,6 @@ void CBike::DoSoftGroundResistance(int* flags) {
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);                                        // 0x4e07c0
 extern CVector gAxisX;                                                                  // 0x9456dc
 extern CVector g_9456e8;                                                                // 0x9456e8
-extern float gTimeStepNonClipped;                                                          // 0xc0fd4c: frame time / 20 ms
 extern float gTimeStep;                                                                 // 0xc0fd50
 
 static void FallOffBike_6e5(CPed* rider, CVehicle* vehicle, bool driver) {

@@ -117,7 +117,6 @@ void SaveRenderStates();
 void SetRenderStates();
 void RestoreRenderStates();
 CVector* FindPlayerCoors(CVector* out, int n);
-bool VectorsDiffer(const CVector* a, const CVector* b);
 extern int gNumCoronas;
 extern CRegisteredCorona gCoronas_ccdfd8[64];
 extern float gLightMult;
@@ -139,7 +138,6 @@ RpMaterial* SetRoadSignAlpha_732fa0(RpMaterial* material, void* alpha);
 __declspec(noinline) void RoadSignGlyph_732ff0(unsigned char glyph, int* x, int* y);
 RwTexture* MakeRoadSignTexture_7339c0(const char* text, int count);
 bool ReplaceGeometryMaterial_761c50(RpGeometry* geometry, void* oldMaterial, void* newMaterial);
-extern float gFov;
 
 void Func_729710(int i);
 void* Func_729820(void* obj, RwInt32, RwInt32);
@@ -212,7 +210,6 @@ RpMaterial* SetupPlateMaterialCB_732db0(RpMaterial* rpm, void* text);
 RpAtomic* SetupPlateAtomicCB_732e30(RpAtomic* atomic, void* text);
 void* SetupClumpPlates(void* clump, const char* text, unsigned char type);
 bool InitRoadSignFont();
-void SetFOV(float f);
 unsigned short Func_729d80(unsigned short id);
 unsigned short Func_729db0(unsigned short id);
 unsigned short Func_729df0(unsigned short id);
@@ -1182,7 +1179,6 @@ void RenderLowFog() {
 }
 
 CVector* FindPlayerCoors(CVector* out, int n);       // 0x560ce0
-bool VectorsDiffer(const CVector* a, const CVector* b); // 0x46fd70
 float RandomFloat(float lo, float hi);                  // 0x41cc40
 
 // Small out-of-line accessors recovered from retail; original owning type is unestablished.

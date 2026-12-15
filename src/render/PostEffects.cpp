@@ -1,3 +1,4 @@
+#include "Weather.h"
 #include "Common.h"
 #include "ColourSet_577.h"
 #include "ColPoint.h"
@@ -115,7 +116,6 @@ extern float g_93f8ac;
 extern char gSpeedFXUserFlagCurrentFrame;
 extern char gCutsceneProcessing;
 extern float gRain;
-extern float gCamWaterDepth;
 extern char gSnapShotActive;
 extern char gStatNameBuf[356];
 bool WheelEffectsInterior();
@@ -138,7 +138,6 @@ void CalcClumpBoundingSphere_761e80(RwObject* clump, float* sphere, char useLtm)
 extern unsigned char gPlayerIndex;
 void StoreRealTimeShadow_747400(CPhysical* e, float a2, float a3, float a4, float a5, float a6, float a7);
 extern unsigned short gScanCode;
-extern void* gShadowTextures[12];
 void ReserveShadowBatch_747a70(int nIdx, int nVerts, unsigned short** idx, CIm3DVertex** verts);
 void CommitShadowBatch_746f10();
 void ColModelGetTrianglePlanes(class CColModel* col);
@@ -283,7 +282,6 @@ extern float gTc[16];
 extern float gShadowFrontY[16];
 extern float gTc_c0d128[16];
 extern float gTc_c0d0e8[16];
-extern void* gShadowTextures[12];
 extern float gFogSizes_94d190[8];
 extern CPolyBunch* gShadowPolyFree;
 extern int gReservedIndices_cdb320;
@@ -1545,7 +1543,6 @@ extern char gSpeedFXUserFlagCurrentFrame;                      // 0x94d1bb
 extern char gCutsceneProcessing;                      // 0xbd6f3e
 extern char g_cdb1e5;                      // 0xcdb1e5
 extern float gRain;                     // 0xd0d074
-extern float gCamWaterDepth;                     // 0xd0d080
 extern char gCCTV;                      // 0xcdb1eb
 extern char gSnapShotActive;                      // 0xce94eb
 extern char gStatNameBuf[356];                    // 0xbfe9b0

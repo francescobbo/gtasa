@@ -51,8 +51,6 @@
 #include "ControllerCameraDrafts.h"
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
 
-extern float gFarClip; // 0xccef28 : y range of the view
-extern float gNearClip; // 0xccef2c : y range of the view
 bool ColAccelIsCached(); // 0x5cd100
 
 // 0x41c750

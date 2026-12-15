@@ -2631,7 +2631,6 @@ extern CPlayerInfo gPlayerInfos[2];              // 0xc100d0
 int Func_675820(CVehicle* veh, CPed* ped);                                                                                   // 0x675820 the ped's door
 void ClearVehicleTarget(CEntity* target);                                                                                // 0x57f360 (World.cpp)
 void EnableBurglaryHouses(bool flag);                                                                                                 // 0x441cc0
-extern char gAllowScriptedFixedCameraCollision;                                                                                                    // 0xbfc061
 // commands 2548-2599 (part 2); suffix _x1 = this block's declarations
 extern char gMilitaryZonesDisabled;                                                                 // 0xd13785
 extern char gNoResprays;                                                                 // 0x9e3a75

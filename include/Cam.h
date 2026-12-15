@@ -25,6 +25,11 @@ typedef char CamPositionDelta_size_check[sizeof(CamPositionDelta) == 0xc ? 1 : -
 typedef char CamMotionDeltas_size_check[sizeof(CamMotionDeltas) == 0x24 ? 1 : -1];
 class CCam {
 public:
+    static int CAM_BUMPED_SWING_PERIOD; // 0x93eb00
+    static int CAM_BUMPED_END_TIME; // 0x93eb04
+    static float CAM_BUMPED_DAMP_RATE; // 0x93eb08
+    static float CAM_BUMPED_MOVE_MULT; // 0x93eb0c
+
     CCam() { Init(); } // 0x524790
     ~CCam() {}                // 0x515d30
     void Init();       // sub-camera defaults
@@ -205,3 +210,6 @@ public:
     char pad_235[3];
 };
 typedef char CCam_size_check[sizeof(CCam) == 0x238 || sizeof(void*) != 4 ? 1 : -1];
+
+float FTrunc(float x, int n); // 0x516610 x rounded at n decimals
+void VecTrunc(CVector* v, int n); // 0x5166b0 the same on a vector

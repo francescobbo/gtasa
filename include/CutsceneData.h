@@ -25,3 +25,5 @@ struct CCutAudioEntry {
     const char* name;
     short track;
 };
+
+extern char gCutsceneUseLodMultiplier; // 0xbd6f3f

@@ -43,7 +43,6 @@ FILE* FileOpen(const char* name, const char* mode);
 int FileClose(FILE* f);
 void SetWorkDir(const char* dir);
 char* LoadLine(FILE* f);
-extern float gAspectRatio;
 extern unsigned char gClockHours;
 void UpdateCoronaCoors_731010(uintptr_t id, CVector* pos, float farClip, float angle);
 extern float gRain;

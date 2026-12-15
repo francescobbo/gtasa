@@ -1,3 +1,4 @@
+#include "Shadows.h"
 #include <string.h>
 #include "EntryExitManager.h"
 #include "ShadowLights.h"
@@ -36,7 +37,6 @@
 #include "AEAudioGameState.h"
 #include "rw_api.h"
 #include "ScriptEffects.h"
-extern void* gShadowTextures[12]; // 0xcdb2f0
 float gWindTable_93f738[35] = {0.0f, 0.3f, 0.6f, 0.85f, 0.99f, 0.97f, 0.65f, 0.15f, -0.1f, 0.0f, 0.35f, 0.57f, 0.55f, 0.35f, 0.45f, 0.67f, 0.73f, 0.45f, 0.25f, 0.35f, 0.35f, 0.11f, 0.13f, 0.21f, 0.28f, 0.28f, 0.22f, 0.1f, 0.0f, -0.1f, -0.17f, -0.12f, 0.0003125f, 0.02f, 27.777779f}; // 0x93f738
 unsigned short g_93fda0 = 65535; // 0x93fda0
 unsigned short g_93fda4 = 65535; // 0x93fda4
@@ -1230,7 +1230,6 @@ CEntity::~CEntity() {
 
 void* GetAnimHierarchy(void* clump);                      // 0x4dbc50 (the clump's first anim association)
 void UpdateClumpAnim(RwObject* clump, float step, bool onScreen); // 0x4dd630
-extern float gTimeStepNonClipped;                                // 0xc0fd4c
 // animates the clump: objects of type 4 at +0x13c with 0xc0fd4c, else with the time step and
 // whether the entity is on screen (flag 0x20000: offscreen, set here unless forced)
 // 0x545cf0

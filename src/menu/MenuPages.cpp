@@ -1,5 +1,6 @@
 // Boundary: unproven: objmap low confidence; the large frontend and HUD draw routines of 0x5966f0-0x59c690 (no class name in the code)
 
+#include "Draw.h"
 #include "Common.h"
 #include "Maths.h"
 #include "Vector.h"
@@ -107,10 +108,7 @@ extern CAudioEngine AudioEngine;          // 0x93c998
 extern MenuPage gMenuPages[44];
 extern unsigned char gMissionPackGame;
 extern CText gText;                 // 0x949960
-extern float gMouseAccelHorzntl;
 extern char gField_c33931;
-extern char gEnableMouseSteering;
-extern float gLodDistScale;
 float Func_737a70(const char* s, bool a, bool b); // 0x737a70: string width
 extern CText gText;      // 0x949960
 #define gTime2 gTime2
@@ -224,7 +222,6 @@ static void RenderLoadingFrame() {
     RwCameraEndUpdate(gRwCamera);
     ShowFrame(gRwCamera);
 }
-extern float gTimeStepNonClipped;    // 0xc0fd4c: frame time / 20 ms
 extern char gSnapShotActive;             // 0xce94eb
 void UpdateTimerVariables(float ticks);    // (Timer.cpp)
 void StreamingEnableTimer();      // (Timer.cpp)
@@ -306,7 +303,6 @@ extern char gCdMessage [2660];
 extern CAudioEngine AudioEngine;    // 0x93c998
 extern char gInvertControls;                     // 0xc007a2
 void ClearKeyboardStates();                                                           // 0x54fcc0: clear keyboard states
-void ClearMouseStates();                                                           // 0x5526e0: clear mouse states
 bool IsVideoModeExclusive();                                                           // 0x779d00: exclusive video mode
 void ReleaseMouseDevice();                                                           // 0x77ade0: release the mouse device
 HRESULT CreateMouseDevice(bool exclusive);                                    // 0x77ab60
@@ -367,8 +363,6 @@ void* MemCalloc(size_t n, size_t size, unsigned int hint);   // 0x7786b0 (Memory
 void RwFree(void* p);                                         // 0x778680
 extern char gGxtBuf2[552];               // 0xca7a20
 extern char gStatNameBuf[356];               // 0xbfe9b0
-extern char gEnableMouseSteering;                 // 0xcb92d2
-extern float gMouseAccelHorzntl;                // 0xbfc05c
 #define SW gScreenW
 #define SH gScreenH
 #define SCX(v, k) (SW != 640 ? (float)(SW * (k)) : (v))
@@ -536,14 +530,10 @@ float g_c354f4_599; // 0xc354f4 (slide position)
 float g_c354d8_599; // 0xc354d8 (alpha)
 unsigned AppendKey(unsigned key, const char* s);       // 0x54d0d0
 void* FindTextureByKey(void* dict, unsigned key); // 0x761cc0
-extern float gNearClip;                                                                                       // 0xccef2c (sprite near z)
 char gStarsShown_c36338; // 0xc36338
 unsigned char gChaosColour_c36354[3]; // 0xc36354 (rgb)
 struct CTask;
-extern float g3rdPersonCHairMultX;                                 // 0xbfc054 (the scope centre, screen fraction)
-extern float g3rdPersonCHairMultY;                                 // 0xbfc050
 int gDrawCrossHair; // 0xabbe14 (crosshair forced: 2 the textured one); name: Android CTheScripts::bDrawCrossHair
-extern float gNearClip;                                // 0xccef2c (sprite near z)
 #define Set_59a(rc, l, t, r, b) (rc.left = (l), rc.top = (t), rc.right = (r), rc.bottom = (b))
 #define CAMMODE_59A (gCamera.m_cams[gCamera.m_nActiveCam].m_nMode)
 static inline int Weapon_59a(CPlayerPed* p) {
@@ -1858,8 +1848,8 @@ void DrawCrossHairs() {
     RwRenderStateSet(9, 2);
     RwRenderStateSet(8, 0);
     if (scope && (CAMMODE_59A == 0x35 || CAMMODE_59A == 0x37 || CAMMODE_59A == 0x41)) {
-        float x = SW * g3rdPersonCHairMultX;
-        float y = SH * g3rdPersonCHairMultY;
+        float x = SW * CCamera::m_f3rdPersonCHairMultX;
+        float y = SH * CCamera::m_f3rdPersonCHairMultY;
         float f = ((CPed*)ped)->GetCrosshairScale();
         if (f == 0.2f) {
             Set_59a(rc, x - 1.0f, y - 1.0f, x + 1.0f, y + 1.0f);

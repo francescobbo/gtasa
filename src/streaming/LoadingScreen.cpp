@@ -1,4 +1,5 @@
 // Boundary: unproven: objmap low; LoadingScreen and the splash and CLinkList<CPed*> helpers at 0x54e230-0x54f140
+#include "Draw.h"
 #include "Common.h"
 #include "ShadowLights.h"
 #include "ColourSet_577.h"
@@ -99,7 +100,6 @@
 #include "RwHelpers.h"
 #include "Game.h"
 extern char gClearColours[8];
-extern float gFov;
 char gFadeGreen; // 0xccef35 (fade colour g) name: Android CDraw::FadeGreen
 char gFadeBlue; // 0xccef36 (fade colour b) name: Android CDraw::FadeBlue
 #include "Credits.h"
@@ -115,7 +115,6 @@ extern float gLODDistance;                                   // 0xccef24
 DWORD TimerRead();                                       // 0x57a890
 unsigned TimerFreq();                                    // 0x57a840
 float Func_734240();                                   // 0x734240
-extern float gAspectRatio;                                 // 0xccef30
 void Func_766fe0(RwCamera* cam);                           // 0x766fe0
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
 void Sprite2dInitPerFrame();                                           // 0x756aa0
@@ -141,7 +140,6 @@ void Func_541b70();                                    // 0x541b70
 void Func_761290();                                    // 0x761290
 void ShowFrame(RwCamera* cam);                           // 0x637290: show raster
 extern int gQuitFlag;                                   // 0xca3dbc
-extern float gAspectRatio;                                 // 0xccef30: aspect ratio
 extern int gScreenH;                                             // 0xca3db4
 extern CAudioEngine AudioEngine;                          // 0x93c998
 void SetLoadingText_59cb00(const char* title, const char* text); // 0x59cb00

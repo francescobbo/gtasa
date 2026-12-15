@@ -106,7 +106,6 @@ void ReportCrime(int type, CEntity* victim, CPed* by);                          
 bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b);                                                                               // 0x722bc0
 extern float gLODDistance;                                   // 0xccef24
 float Func_734240();                                   // 0x734240
-extern float gAspectRatio;                                 // 0xccef30
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
 void Sprite2dInitPerFrame();                                           // 0x756aa0
 void Func_541b70();                                                    // 0x541b70
@@ -123,7 +122,6 @@ void FontRender();                                     // 0x737b80
 void Func_541b70();                                    // 0x541b70
 void Func_761290();                                    // 0x761290
 void ShowFrame(RwCamera* cam);                           // 0x637290: show raster
-extern float gAspectRatio;                                 // 0xccef30: aspect ratio
 extern int gScreenH;                                             // 0xca3db4
 extern CAudioEngine AudioEngine;                          // 0x93c998
 extern int gScreenH;                         // 0xca3db4

@@ -188,7 +188,6 @@ extern char gDontCreateRandomCops;                       // 0xc9d00c
 extern char gNoResprays;                       // 0x9e3a75
 extern char gMilitaryZonesDisabled;                       // 0xd13785
 extern float gCurDistForCam;                      // 0x93f200
-extern char gAllowScriptedFixedCameraCollision;                       // 0xbfc061
 extern int gDrawCrossHair;                        // 0xabbe14
 extern char gLiftCam;                       // 0xce94ea
 extern char gEntryExitsDisabled;                       // 0x9e2212
@@ -213,7 +212,6 @@ extern char gForceVehicleLightsOff;                       // 0xcb92e8
 extern float gHelpBoxWidth;                      // 0x9409e8
 extern char gFlag;                          // 0xabbe28
 extern unsigned char gPlayerIndex;          // 0xc100bc
-extern float gTimeStepNonClipped;                 // 0xc0fd4c
 void DrawScriptSpheres();                      // 0x486570
 void ProcessAllSearchLights();                   // 0x4994b0
 void ProcessWaitingForScriptBrain();           // 0x472670

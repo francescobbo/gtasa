@@ -1,3 +1,4 @@
+#include "Shadows.h"
 #include "PathNode.h"
 #include "ColourSet_577.h"
 #include <float.h>
@@ -61,7 +62,6 @@
 #include "PathFind.h"
 #include "SurfaceInfos.h"
 extern char gCheatActive[0x5c]; // 0x9e0c58
-extern void* gShadowTextures[12]; // 0xcdb2f0
 tTagDesc gTagDesc[150]; // 0xb120d8
 unsigned short g_93fd7c = 65535; // 0x93fd7c
 unsigned short g_93fd84 = 65535; // 0x93fd84
@@ -2769,7 +2769,6 @@ bool BloodOn(); // 0x54d750
 void AddPermanentShadow_746680(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
                                short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist,
                                unsigned life, float scale); // 0x746680
-extern void* gShadowTextures[12]; // 0xcdb2f0
 unsigned char gBranchAddress_b0eae2; // 0xb0eae2
 void* GetModelInfoByName(void*, int*);      // 0x4cf9a0
 void Func_4a0c50(int);               // 0x4a0c50

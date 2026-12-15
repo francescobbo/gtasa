@@ -773,7 +773,6 @@ class CTask;
 bool Func_625f00();                                             // 0x625f00
 unsigned GetRealFrameMilliseconds();                                         // 0x468270
 int GetPedTypeBit(int pedType);                                 // 0x6251d0 the ped type's bit
-extern float gTimeStepNonClipped;  // 0xc0fd4c
 static inline CPedGroupIntelligence* GroupIntel_62a5(CPlayerPedData* pd) { return &gPedGroups[pd->m_nPlayerGroup].intel; }
 static inline CPedGroupMembership* GroupMembers_62a5(CPlayerPedData* pd) { return &gPedGroups[pd->m_nPlayerGroup].membership; }
 

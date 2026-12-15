@@ -1,4 +1,5 @@
 // Boundary: unproven: objmap low confidence; CPad, CControllerState, keyboard and mouse state of one address run (0x54f8d0-0x552df0 and 0x5505d0-0x552810)
+#include "Draw.h"
 #include "Common.h"
 #include "ShadowLights.h"
 #include "ColourSet_577.h"
@@ -104,7 +105,6 @@ unsigned char gDraft_940014 = 1; // 0x940014
 unsigned char gDraft_c007a3; // 0xc007a3
 extern float gLODDistance;                                   // 0xccef24
 float Func_734240();                                   // 0x734240
-extern float gAspectRatio;                                 // 0xccef30
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
 void Sprite2dInitPerFrame();                                           // 0x756aa0
 void Func_541b70();                                                    // 0x541b70
@@ -122,7 +122,6 @@ void FontRender();                                     // 0x737b80
 void Func_541b70();                                    // 0x541b70
 void Func_761290();                                    // 0x761290
 void ShowFrame(RwCamera* cam);                           // 0x637290: show raster
-extern float gAspectRatio;                                 // 0xccef30: aspect ratio
 extern int gScreenH;                                             // 0xca3db4
 extern CAudioEngine AudioEngine;                          // 0x93c998
 extern int gScreenH;                         // 0xca3db4

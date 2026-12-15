@@ -76,3 +76,5 @@ public:
     CCam* m_Cam;              // +0x98
 };
 typedef char CIdleCam_size_check[sizeof(CIdleCam) == 0x9c || sizeof(void*) != 4 ? 1 : -1];
+
+extern CIdleCam gIdleCam; // 0x93f2d0

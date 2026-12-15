@@ -1,3 +1,4 @@
+#include "Shadows.h"
 #include "Common.h"
 #include "ColourSet_577.h"
 #include "ColPoint.h"
@@ -78,7 +79,6 @@ extern int gNumTempIndices;
 void Func_551d80();
 void ShutdownMarkers3d();
 extern CAudioEngine AudioEngine;
-extern void* gShadowTextures[12];
 extern float gMarkerPhase;
 void SetDir(const char* dir);
 void RequestModel_408b00(int id, int flags);
@@ -121,8 +121,6 @@ void CreateMirrorRasters_74f480();
 void Func_752dd0(CMatrix* m);
 int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni);
 extern float gFlt_943ff0;
-extern float gNearClip;
-extern float gFov;
 void DrawQuad_752(const CVector* q);
 void InitSkidmarks();
 void ShutdownSkidmarks();
@@ -539,7 +537,6 @@ void RenderQueuedMarkers() {
     gNumBrightLights = 0;
 }
 
-extern void* gShadowTextures[12]; // 0xcdb2f0 (RealTimeShadow.cpp; [9]: the queued quads' texture)
 // queues a marker when type is set, fewer than 32 are queued and it is within 60 (fov scaled)
 // 0x750d70
 void QueueMarker_750d70(float x, float y, float z, float rx, float ry, float rz, float ux, float uy, float uz,

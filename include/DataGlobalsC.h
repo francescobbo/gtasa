@@ -1,4 +1,5 @@
 #pragma once
+#include "Draw.h"
 #include "Messages.h" // gOnscreenTimers (0xca7340)
 #include "Shadows.h"  // CStaticShadow
 #include "Zone.h"     // CZone
@@ -104,9 +105,6 @@ extern int gNumBirds; // 0xcc9edc
 extern void* gCloudTex; // 0xcca0a8
 extern void* gCloudHighTex; // 0xccb5e8
 extern unsigned char g_ccdfc8; // 0xccdfc8
-extern float gFarClip; // 0xccef28
-extern char gFadeRed; // 0xccef34
-extern unsigned char gFadeValue; // 0xccef37
 extern char gFontBuffer[0x200]; // 0xcd1c58 (up to the next global 0xcd1e58; flushed at +0x1cc)
 extern struct RwRaster* gCameraRaster; // 0xcdb1e0 (the camera raster, RwRasterCreate in 0x743a50)
 extern char gHeatHazeFX; // 0xcdb1e8

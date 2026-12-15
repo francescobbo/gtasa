@@ -136,3 +136,5 @@ public:
 };
 typedef char CPad_size_check[sizeof(CPad) == 0x134 || sizeof(void*) != 4 ? 1 : -1];
 extern CPad gPads[2]; // 0xc007e8 the two pads (GetPad 0x550530 indexes it)
+
+void ClearMouseStates(); // 0x5526e0: clear mouse states

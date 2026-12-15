@@ -81,7 +81,6 @@
 #include "GameLogic.h"
 // Ownership inferred from monotone .bss order between surrounding globals.
 char gTakePhoto; // 0xd16229 name: Android CWeapon::ms_bTakePhoto (InitialiseWeapons, TakePhotograph, PostEffects)
-extern void* gShadowTextures[12]; // 0xcdb2f0
 CBulletInfo gBulletInfos_d14260[8]; // 0xd14260
 CExplosion g_d143d8[16]; // 0xd143d8
 CProjectileInfo gProjectileInfo[32]; // 0xd14c20 name: Android gaProjectileInfo

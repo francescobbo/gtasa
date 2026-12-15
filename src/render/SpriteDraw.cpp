@@ -1,3 +1,4 @@
+#include "Draw.h"
 #include "Placeable.h"
 #include "Vector.h"
 #include <windows.h>
@@ -497,7 +498,6 @@ void Sprite_755310(float x, float y, float z, float w, float h, unsigned char r,
     }
     AddSpriteToBatch_755(px, py, u, t, z, recipz, SpriteColour_755(r, g, b, intensity, a));
 }
-extern float gNearClip; // 0xccef2c
 // the batched, rotated sprite of 0x755b00 with the corners built from w and h unswapped, clipped per corner
 // and depth scaled between the clip planes
 // 0x7557e0

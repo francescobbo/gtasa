@@ -1,5 +1,6 @@
 // Boundary: unproven: objmap low confidence; path-find nodes (CAutoPilotNodeAddress, CPathNode, CPathFind) with camera/timer/vector helpers.
 
+#include "Draw.h"
 #include "Common.h"
 #include <stdlib.h>
 #include "Maths.h"
@@ -51,8 +52,6 @@
 #include "ControllerCameraDrafts.h"
 float Func_634b00(float a0, float a1); // 0x634b00
 
-extern float gFarClip; // 0xccef28 : y range of the view
-extern float gNearClip; // 0xccef2c : y range of the view
 bool ColAccelIsCached(); // 0x5cd100
 
 // Empty: a debug printf compiled out (callers pass format strings and arguments).
@@ -268,11 +267,9 @@ bool CTimer::IsOutOfTime() {
 void CEventEditableResponse::SetResponseTaskType(int taskType) { field_e = taskType; }
 
 // Small out-of-line accessors recovered from retail; original owning type is unestablished.
-extern float gNearClip; // 0xccef2c
 // 0x421d70
 float Func_421d70() { return gNearClip; }
 
-extern float gFarClip; // 0xccef28
 // 0x421d80
 float Func_421d80() { return gFarClip; }
 

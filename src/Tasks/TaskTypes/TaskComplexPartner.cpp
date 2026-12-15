@@ -1,6 +1,7 @@
 // Boundary: unproven: objmap low (object 0x6ad840-0x6b23a0, 22 floating functions before 0x6ae120). CTaskComplexPartner family, RTTI names. Named after the base class
 // (CTaskComplexPartner, 15 functions). The run 0x6ae120-0x6b2336 also holds CTaskComplexBeInCouple, Chat, PartnerDeal,
 // PartnerGreet, PartnerChat, PartnerShove, WaitForPed and WalkAlongsidePed. Slot names are placeholders.
+#include "Maths.h"
 #include <new>
 #include "RdataConsts.h"
 #include "Task.h"
@@ -1030,8 +1031,6 @@ __declspec(noinline) CTask* CTaskComplexWalkAlongsidePed::CreateSubTask(int type
 }
 
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0 the clump's anim by id
-float Max(float a, float b);                           // 0x421950 (the larger)
-float Min(float a, float b);                           // 0x404350 (the smaller)
 bool AreAudioFloatsEqual(float a, float b, float tol); // 0x4fa550 |a - b| within tol
 // the anim speed (+0x24) stepped by 0.0125 towards what 0x5facb0 wants for the ped
 static __forceinline void StepAnimSpeed_6b1(CPed* ped, CAnimBlendAssociation* a) {

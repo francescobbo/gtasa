@@ -1,6 +1,7 @@
 // Boundary: unproven (objmap low confidence). Named by content: the animation aggregate (units.txt row 0x4d8050-0x4d9422 and
 // 0x4d9430-0x4e0e80): CAnimBlendClumpData, CAnimBlendNode, CAnimBlendAssociation, CAnimBlendHierarchy, CAnimManager and
 // CPad functions. Class runs here are mixed (no run above half), and splitting the block broke TU-level emission, so it stays whole.
+#include "CutsceneData.h"
 #include "VisibilityPlugins.h"
 #include "AudioEngine.h"
 #include "Pad.h"
@@ -266,7 +267,6 @@ bool CPad::ButtonCrossJustDown() { return NewState.ButtonCross && !OldState.Butt
 extern char gCutsceneRunning;            // 0xbd6f3d
 extern char gCutAnimsLoaded;       // 0xbd6f3c
 extern char gCutsceneProcessing;              // 0xbd6f3e
-extern char gCutsceneUseLodMultiplier;              // 0xbd6f3f
 extern char gCutsceneWasSkipped;              // 0xbd6f40
 char g_bd6f41_4df; // 0xbd6f41
 extern CDirectory* gCutDir; // 0xbd62b4 the cutscene directory (ANIM\CUTS.IMG)

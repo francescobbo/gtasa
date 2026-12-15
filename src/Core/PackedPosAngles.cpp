@@ -1,3 +1,5 @@
+#include "Draw.h"
+#include "MotionBlur.h"
 #include "Placeable.h"
 #include "rw_min.h"
 #include "Vector.h"
@@ -115,7 +117,6 @@ void MotionBlurRender(void* rwCam, int a, int b, int c, int d, int e, int f) {}
 int MotionBlurOpen(RwCamera* cam) { return 1; }
 
 extern float gTimeScale; // 0xc0fd58
-extern float gShakeStrength; // 0xcd4240
 // name: Android CMBlur::MotionBlurClose returns TRUE; next to SetDrunkBlur clamp; same slot in CGame::Shutdown
 // 0x73b7d0
 int MotionBlurClose() { return 1; }
@@ -137,7 +138,6 @@ void Func_73b830() {
 }
 
 extern int gScreenH;        // 0xca3db4
-extern float gFov;          // 0x94cc04 field of view (degrees)
 // p in screen pixels (out.x, out.y; out.z the depth) and the pixel size of one unit at that depth scaled
 // for the field of view (70 / fov); false when not in front (depth up to 1)
 // 0x73b870

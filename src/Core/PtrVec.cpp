@@ -1,4 +1,5 @@
 // Boundary: unproven: objmap low; CPtrIter/CPtrVec helpers and the functions between them at 0x54c190-0x54c9d0 (neighbours by address)
+#include "MotionBlur.h"
 #include "Common.h"
 #include "Pickups.h"
 #include "TheScriptsData.h"
@@ -58,13 +59,11 @@ bool GenericLoad(bool* versionMismatch);                                        
 void SetD3DResourcePooling(char on);                                                                                                                                                   // 0x764d40
 int FindTxdSlot(const char* name);                                                                                                                                           // 0x765ea0
 void RemoveTxdSlot(int slot);                                                                                                                                                // 0x766310
-int MotionBlurClose();                                                                                                                                                           // 0x73b7d0
 bool RestoreForStartLoad();                                                                                                                                                          // 0x636de0
 void ShutDownVehicleRecording();                                                                                                                                                          // 0x45dcc0
 extern float gLODDistance;                                   // 0xccef24
 void* RwMemoryMove(void* a0);                            // 0x778760
 float Func_734240();                                   // 0x734240
-extern float gAspectRatio;                                 // 0xccef30
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
 void Sprite2dInitPerFrame();                                           // 0x756aa0
 void Func_541b70();                                                    // 0x541b70
@@ -82,7 +81,6 @@ void FontRender();                                     // 0x737b80
 void Func_541b70();                                    // 0x541b70
 void Func_761290();                                    // 0x761290
 void ShowFrame(RwCamera* cam);                           // 0x637290: show raster
-extern float gAspectRatio;                                 // 0xccef30: aspect ratio
 extern int gScreenH;                                             // 0xca3db4
 extern CAudioEngine AudioEngine;                          // 0x93c998
 extern int gScreenH;                         // 0xca3db4

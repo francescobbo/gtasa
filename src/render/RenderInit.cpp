@@ -1,4 +1,5 @@
 // Boundary: unproven: objmap low; RenderWare start-up and cleared frame (BeginClearedFrame, AttachPlugins, the RwCamera helpers) at 0x54d8f0-0x54dcd0
+#include "Draw.h"
 #include "Common.h"
 #include "ShadowLights.h"
 #include "ColourSet_577.h"
@@ -188,7 +189,6 @@ int Func_763ca0();  // 0x763ca0
 
 void Func_736da0(float a);                             // 0x736da0
 float Func_734240();                                   // 0x734240
-extern float gAspectRatio;                                 // 0xccef30
 void Func_766fe0(RwCamera* cam);                           // 0x766fe0
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
 // 0x54da10
@@ -288,7 +288,6 @@ void FontRender();                                     // 0x737b80
 void Func_541b70();                                    // 0x541b70
 void Func_761290();                                    // 0x761290
 void ShowFrame(RwCamera* cam);                           // 0x637290: show raster
-extern float gAspectRatio;                                 // 0xccef30: aspect ratio
 
 extern int gScreenH;                                             // 0xca3db4
 extern CAudioEngine AudioEngine;                          // 0x93c998

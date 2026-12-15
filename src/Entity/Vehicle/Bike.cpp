@@ -1,6 +1,7 @@
 // Static initializers (and their globals) of unit 0x6eb39e, whose file is being split:
 // temporary home, to be merged into the unit's file.
 // Also the first game function of the unit written so far (CBike, by the callers' use).
+#include "Vehicle.h"
 #include "ShadowLights.h"
 #include "CarCtrl.h"
 #include "WeaponProjectiles.h"
@@ -384,7 +385,6 @@ void MoveSimpleBike(CVehicle* vehicle);     // 0x438c50
 void DriveBikeAI(CVehicle* vehicle);        // 0x43a050
 extern char gUseCarAI[16];                   // 0x9f50c0
 extern float gTimeStep;                     // 0xc0fd50
-float Max(float a, float b);                // 0x421950 (the larger)
 float GetStatModifier(int which);           // 0x570260
 
 // 0x6eb3b0
@@ -538,7 +538,6 @@ bool CBike::ProcessAI(int* flags) {
 }
 
 // the rider's pad (0x550530, Pad.cpp): stick, pedal and button readers
-extern char gEnableMouseSteering;                  // 0xcb92d2
 float gBikeSteerSquared_ca8894; // 0xca8894
 extern int gGameLogicState;            // 0x9e2358
 

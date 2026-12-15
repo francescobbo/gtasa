@@ -19,3 +19,5 @@ public:
 };
 typedef char CWeaponEffects_size_check[sizeof(CWeaponEffects) == 0x2c || sizeof(void*) != 4 ? 1 : -1];
 extern CWeaponEffects gCrossHair[2]; // 0xd16278
+
+void ClearCrossHairImmediately(int index); // 0x775fd0

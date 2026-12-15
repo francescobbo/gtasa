@@ -65,8 +65,6 @@ static float Dist2D_41e(const CVector* a, const CVector* b);
 static float SpeedMag_41e(CVehicle* e);
 static void StopCar_41e(CVehicle* v);
 
-extern float gFarClip; // 0xccef28 : y range of the view
-extern float gNearClip; // 0xccef2c : y range of the view
 bool ColAccelIsCached(); // 0x5cd100
 
 // resolved from the original unit (declarations of names used by this file)

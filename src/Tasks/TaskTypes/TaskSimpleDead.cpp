@@ -18,7 +18,6 @@
 #include "Shadows.h"
 #include "events/EventGlobalGroup.h"
 #include "CarEnterExit.h"
-extern void* gShadowTextures[12]; // 0xcdb2f0
 bool BloodOn();                                                                                // 0x54d750
 bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b); // 0x722bc0
 bool StoreStaticShadow(uintptr_t id, unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx,

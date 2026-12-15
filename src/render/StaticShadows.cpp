@@ -116,7 +116,6 @@ extern float g_93f8ac;
 extern char gSpeedFXUserFlagCurrentFrame;
 extern char gCutsceneProcessing;
 extern float gRain;
-extern float gCamWaterDepth;
 extern char gSnapShotActive;
 extern char gStatNameBuf[356];
 bool WheelEffectsInterior();
@@ -139,7 +138,6 @@ void CalcClumpBoundingSphere_761e80(RwObject* clump, float* sphere, char useLtm)
 extern unsigned char gPlayerIndex;
 void StoreRealTimeShadow_747400(CPhysical* e, float a2, float a3, float a4, float a5, float a6, float a7);
 extern unsigned short gScanCode;
-extern void* gShadowTextures[12];
 void ReserveShadowBatch_747a70(int nIdx, int nVerts, unsigned short** idx, CIm3DVertex** verts);
 void CommitShadowBatch_746f10();
 void ColModelGetTrianglePlanes(class CColModel* col);
@@ -356,7 +354,6 @@ extern float gTc[16];
 extern float gShadowFrontY[16];
 extern float gTc_c0d128[16];
 extern float gTc_c0d0e8[16];
-extern void* gShadowTextures[12];
 extern float g_cd8bd4;
 extern float g_94d334;
 extern float g_cdb218;
@@ -450,7 +447,6 @@ void ShutdownShadows() {
     RwTextureDestroy((RwTexture*)gShadowTextures[11]);
 }
 
-extern void* gShadowTextures[12]; // 0xcdb2f0: car, ped, heli, bike, rcbaron, exp, headlight(1), blood, hand, wincrack, lamp
 void StoreShadowToBeRendered(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
                              short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist,
                              unsigned char drawOnWater, float scale, void* realTime, unsigned char drawOnBuildings); // 0x746960

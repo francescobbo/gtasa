@@ -1,5 +1,6 @@
 // Boundary: unproven: objmap low confidence (0x404190-0x4045f0 floating); split by class: CVector / CVector2D / Min.
 
+#include "Maths.h"
 #include <math.h>
 #include <windows.h>
 #include "Vector2D.h"

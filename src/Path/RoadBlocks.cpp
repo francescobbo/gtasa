@@ -48,7 +48,6 @@ void JoinCarWithRoadSystem(CVehicle* v);                                        
 void SetClumpPluginInt(void* rwObj, int a1);                                                    // 0x767200
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50 (World.cpp)
 
-extern float gTimeStepNonClipped; // 0xc0fd4c
 
 // road blocks while wanted in a vehicle: a 16th of the road block nodes (0xabaf30, count 0xabaf20, done
 // flags 0xabadd8) per frame within 90 m get a block across the road (two around a median, or one spanning

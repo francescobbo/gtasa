@@ -1,5 +1,6 @@
 // Startup loaders adapted in part from gtasa-android-matching, src/Code/Core/Init_overlay.cpp
 // (e70fa2ca, GPL v3), with PC control flow and constants from the Steam executable.
+#include "Draw.h"
 #include "Common.h"
 #include "RwD3D9Raster.h"
 #include "AnimAssocDefinition.h"
@@ -205,10 +206,6 @@ tSpriteNameMask gHudSpriteNames[6] = {{"fist", "fistm"}, {"siteM16", "siteM16m"}
 
 // 0xbfc448 (the main camera object, set up with the RenderWare camera by 0x5dac70). Its layout
 // isn't reconstructed yet: fields are written by offset (B/W/D/F = byte/short/int/float at this+off).
-extern float g3rdPersonCHairMultY;                         // 0xbfc050
-extern float g3rdPersonCHairMultX;                         // 0xbfc054
-extern float gMouseAccelVertical;                        // 0xbfc058
-extern float gMouseAccelHorzntl;                         // 0xbfc05c
 
 #define B(o) (*(unsigned char*)(this_ + (o)))
 #define W(o) (*(short*)(this_ + (o)))
@@ -330,7 +327,6 @@ extern float gLODDistance;                      // 0xccef24
 void Func_54f140();                             // 0x54f140
 void InitClothes();                             // 0x5bbf40
 void WaterLevelInitialise();                    // 0x7254a0
-void SetFOV(float f);                      // 0x734230
 bool InitPlateTextures();                       // 0x732200
 void Func_408200();                             // 0x408200
 void Func_40e580();                             // 0x40e580
@@ -1097,8 +1093,8 @@ void CCamera::Init() {
         this->m_fTimeToFadeMusic = 0.0f;
         this->m_bMusicFading = 0;
         this->m_fEffectsFaderScalingFactor = 0.0f;
-        gMouseAccelHorzntl = 0.0025f;
-        gMouseAccelVertical = 0.0015f;
+        CCamera::m_fMouseAccelHorzntl = 0.0025f;
+        CCamera::m_fMouseAccelVertical = 0.0015f;
     }
     if (gMenu.m_bStartGameLoading == 1)
         this->m_fTimeToFadeMusic = 0.0f;
@@ -1141,8 +1137,8 @@ void CCamera::Init() {
     this->m_nTimeTransitionStart = 0;
     this->m_bLookingAtPlayer = 0x1;
     this->m_bLookingAtVector = 0;
-    g3rdPersonCHairMultX = 0.53f;
-    g3rdPersonCHairMultY = 0.4f;
+    CCamera::m_f3rdPersonCHairMultX = 0.53f;
+    CCamera::m_f3rdPersonCHairMultY = 0.4f;
     this->m_fAvoidTheGeometryProbsTimer = 0.0f;
     this->m_nAvoidTheGeometryProbsDirn = 0;
     gPlayerPedVisible = 0x1;

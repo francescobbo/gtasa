@@ -1,3 +1,4 @@
+#include "Draw.h"
 #include "Common.h"
 #include "ColourSet_577.h"
 #include "ColPoint.h"
@@ -78,7 +79,6 @@ extern int gNumTempIndices;
 void Func_551d80();
 void ShutdownMarkers3d();
 extern CAudioEngine AudioEngine;
-extern void* gShadowTextures[12];
 extern float gMarkerPhase;
 void SetDir(const char* dir);
 void RequestModel_408b00(int id, int flags);
@@ -121,8 +121,6 @@ void CreateMirrorRasters_74f480();
 void Func_752dd0(CMatrix* m);
 int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni);
 extern float gFlt_943ff0;
-extern float gNearClip;
-extern float gFov;
 C3dMarker* PlaceMarker(intptr_t id, unsigned short type, CVector* pos, float size, unsigned char r, unsigned char g, unsigned char b, unsigned char a, unsigned short pulse, float pulseFrac, short rotRate, float nx, float ny, float nz, bool zCheck);
 int RsCameraBeginUpdate(RwCamera* cam); // 0x6372a0
 void InitSkidmarks();

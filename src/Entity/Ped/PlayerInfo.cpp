@@ -60,7 +60,6 @@ class CPed;
 struct RwRect;
 extern float gLODDistance;                                   // 0xccef24
 float Func_734240();                                   // 0x734240
-extern float gAspectRatio;                                 // 0xccef30
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
 void Sprite2dInitPerFrame();                                           // 0x756aa0
 void Func_541b70();                                                    // 0x541b70
@@ -78,7 +77,6 @@ void FontRender();                                     // 0x737b80
 void Func_541b70();                                    // 0x541b70
 void Func_761290();                                    // 0x761290
 void ShowFrame(RwCamera* cam);                           // 0x637290: show raster
-extern float gAspectRatio;                                 // 0xccef30: aspect ratio
 extern int gScreenH;                                             // 0xca3db4
 extern CAudioEngine AudioEngine;                          // 0x93c998
 extern int gScreenH;                         // 0xca3db4
@@ -396,7 +394,6 @@ void CPlayerInfo::MakePlayerSafe(char on, float radius) {
 
 extern float gTimeStep;                  // 0xc0fd50
 extern char gInvertControls;                    // 0xc007a2
-extern float gAspectRatio;                   // 0xccef30
 // a crosshair moved by the pad; on fire, a camera weapon (type 0x1f, 5000 shots) fires from the
 // camera through it (the ped's +0x470 bit 25 is cleared meanwhile)
 unsigned GetTimeElapsedInMilliseconds();               // 0x41cbe0

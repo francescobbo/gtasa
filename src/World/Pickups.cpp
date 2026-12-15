@@ -1,3 +1,4 @@
+#include "Shadows.h"
 #include "Common.h"
 #include "Maths.h"
 #include "Object.h"
@@ -55,7 +56,6 @@
 #include "WaterLevel.h"
 #include "WeaponProjectiles.h"
 #include "GameLogic.h"
-extern void* gShadowTextures[12]; // 0xcdb2f0
 unsigned short gModel_93fe54 = 65535; // 0x93fe54
 unsigned short gModel_93fe78 = 65535; // 0x93fe78
 tPickupMessage ms_Messages[16]; // 0x9f0098

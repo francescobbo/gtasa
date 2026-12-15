@@ -30,3 +30,5 @@ extern bool g_counterSuspendEnabled;  // 0xc0fd38
 extern unsigned char gCodePause;      // 0xc0fd39
 extern unsigned char gUserPause;      // 0xc0fd3a
 extern unsigned g_counterSuspendDepth;  // 0xc0fd3c
+
+extern float gTimeStepNonClipped; // 0xc0fd4c frame time / 20 ms

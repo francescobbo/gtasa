@@ -11,7 +11,6 @@ extern char g_916448; // 0x916448
 extern char g_916449; // 0x916449
 extern unsigned char gPlayerPedVisible; // 0x93ea10
 extern signed char gbCineyCamMessageDisplayed; // 0x93ea11 (a signed count: the camera's help message counter, compared with 0 as signed)
-extern int DirectionIsLooking; // 0x93ea14
 extern unsigned int gDWLastModeForCineyCam; // 0x93eb14
 extern unsigned int BOAT_UNDERWATER_CAM_BLUR; // 0x93ec84
 extern unsigned short g_93fd7c; // 0x93fd7c

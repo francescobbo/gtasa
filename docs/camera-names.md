@@ -51,11 +51,8 @@ This checks names only, without assuming matching layouts or signatures.
   return-true bodies at 0x51ad70 and 0x51ad80. Their names are tentative.
 - The six ResetOnlyFloat variables in the first-person, M16 and rocket modes
   have observed zero stores. Their original purpose is unknown.
-- The Steam declarations of CAM_BUMPED_SWING_PERIOD and CAM_BUMPED_END_TIME
-  still use float. Android uses integers 800 and 600. Steam uses integer
-  division by memory (fidiv at 0x51d90f) and integer addition (0x51d9ad).
-  The rocket flag at 0xbfd378 has a byte store at 0x51e8ac. Correcting those
-  types would change compiled code and needs a separate matching pass.
+- The rocket flag at 0xbfd378 has a byte store at 0x51e8ac. The current
+  declaration still uses unsigned int pending a separate matching pass.
 - Steam copies the 0x20 bytes at +0xd58 through +0xd77 as part of the full
   object at 0x463a40. Android's corresponding tail after the vehicle tweaks
   contains FOV lock-on state. No individual Steam accesses have established
@@ -67,6 +64,14 @@ This checks names only, without assuming matching layouts or signatures.
 
 ## Shared names and storage
 
+- Android declares the four `CAM_BUMPED_*` settings on `CCam` and the two
+  mouse acceleration and two crosshair values on `CCamera`. All eight are
+  static members. Steam confirms the integer period (800) and end time (600)
+  with `fidiv` at 0x51d90f and integer addition at 0x51d9ad.
+- Each cinematic vehicle mode has its own `OldMode` and `TimeForNext`.
+  The two follow modes likewise keep separate angle histories. In contrast,
+  Steam's `ProcessArrestCamOne` and `ProcessDWBustedCam1` access the same
+  offsets and timers, so those remain together at file scope.
 - `SetFadeColour` (0x518690) takes RGB and writes the fade components.
   `RestoreWithJumpCut` (0x518230) selects switch type 2 and restores the
   player target. `Restore` (0x5180a0) selects switch type 1.

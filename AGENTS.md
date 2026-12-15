@@ -33,6 +33,28 @@ Address space at a glance: the unused HASP library `0x401000–0x403d60` (`third
 D3DX, libpng/zlib, QuickTime glue, CRT (`0x85325f–`), EH funclets (`0x883308–`). Only game code is decompiled;
 details in `docs/binary-facts.md`.
 
+## Verification scope
+
+**Use the smallest check that covers the change.** Repository-wide checks are slow and expensive.
+Finishing a task, reporting progress, reaching MATCH or committing does not trigger a full run.
+
+- While iterating, use `./match <addr>` or a targeted variant scorer. Once a function matches,
+  run `python3 -I tools/relocs.py <addr>`. The byte comparison masks relocation targets, so
+  it can miss a wrong callee, global, string or float constant.
+- For a unit merge, inline change or shared header edit, check affected units and callers.
+  Use `./match --file <src>` and `python3 -I tools/relocs.py --file <src>` where appropriate.
+  Compare with the previous results so existing matches stay matched.
+- For tooling edits, run the relevant tests. For documentation edits, review the diff and
+  check links. Reuse results while the relevant inputs are unchanged.
+- Run a repository-wide check only when the user requests it or when a concrete cross-unit
+  risk cannot be assessed with narrower checks. In the latter case, explain the risk first.
+  Batch changes and run only the necessary check once at integration. Avoid tools that
+  implicitly launch a full build or scan when saved results or scoped inputs will do.
+- Choose diagnostics by risk. Use `declcheck.py` for conflicting signatures across units
+  (e.g. a caller reads EAX when the callee returns AL). For vtable, ABI, layout or aliasing
+  risks, see `vtcheck.py`, `abicheck.py`, `sizecheck.py --cached` and `aliascheck.py` in
+  `docs/runtime-bugs.md`. The same scope rule applies to these tools.
+
 ## Working on a unit
 
 1. Pick a unit from `units.txt` (a `class` or `wip` row). Read its whole range with
@@ -48,21 +70,21 @@ details in `docs/binary-facts.md`.
    overloads, operators, header-defined inlines – those take no body below).
 4. `./match <addr>` until MATCH. Change source shape first; flags are fixed
    (`/O2 /Oy- /Gy /EHsc /GS-`). Stuck → `docs/matching-patterns.md`. Script variants against
-   `./match` instead of guessing one at a time, or run `python3 -I tools/permute.py <addr>`
+   `./match <addr>` instead of guessing one at a time, or run `python3 -I tools/permute.py <addr>`
    (start `WINEPREFIX=$PWD/prefix wineserver -p` first: ~8× faster compiles).
-5. `./match` (all) before you finish: nothing that matched may regress. Then
-   `python3 -I tools/relocs.py`: `./match` masks relocated bytes, so a wrong callee, global, string or
-   float constant (`0.35` vs `0.35f`) only shows up there.
-   Then `python3 -I tools/declcheck.py`: a declaration of another unit's function (or global) under
-   another name with another signature links fine by address, but e.g. a `char` definition called
-   through an `int` declaration reads garbage upper bits. Exit 0 = no dangerous difference; fix the
-   wrong side from the original's code (callers' use of `eax`/`al`, `movzx`/`movsx`, `ret n`).
-   For code that runs in our exe also: `vtcheck.py`, `abicheck.py`, `sizecheck.py --cached`,
-   `aliascheck.py` (see `docs/runtime-bugs.md`). Declare one global/function per line, each with its own `// 0x`.
+   If only EAX/ECX/EDX differ when passing local addresses, run
+   `python3 -I tools/c2.py <addr> realize why-scratch` to locate the first wrong pick.
+   For a guarded member call taking addresses of same-typed pointer locals, try
+   `python3 -I tools/c2.py <addr> realize try-scratch --out build/candidates`.
+   Review the guard and verify the best candidate with `./match <addr>` and
+   `python3 -I tools/relocs.py <addr>`. See the [CamControl example](docs/c2.md#trying-source-changes-for-scratch-registers).
+5. Follow [Verification scope](#verification-scope) above. Report what you checked and any regressions.
 6. Update the unit's row in `units.txt`; add general new patterns to `docs/matching-patterns.md`
    and new facts to `docs/binary-facts.md`.
 
 ## Conventions
+
+- Declare one global/function per line, each with its own `// 0x`.
 
 - **Names need evidence:** RTTI class names, strings, a real API/SDK, or clear behaviour (say so in a
   comment). Otherwise `field_<offset>` / placeholders. Never fill in names from memory.
@@ -109,4 +131,6 @@ The goal is our own exe running the original game path ("until CJ rides a BMX").
 - Scratch files go in a per-agent subfolder of the scratchpad (it is shared).
 - Ownership by address range (`build/claims.txt`), a shared brief (`docs/bringup/brief.md`) and one
   integrator who alone builds/runs the exe worked well for 5–8 agents. Use the Edit tool in shared files
-  (no read-modify-write of whole files), and run the full checks before reporting.
+  (no read-modify-write of whole files).
+- Each agent runs scoped checks and shares the results. Only the designated integrator runs
+  any necessary repository-wide check, following [Verification scope](#verification-scope).

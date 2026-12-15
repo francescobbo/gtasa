@@ -1,3 +1,4 @@
+#include "Maths.h"
 #include <stdlib.h>
 #include <new>
 #include "RdataConsts.h"
@@ -606,7 +607,6 @@ void CTaskSimpleSwim::ProcessSwimAnims(CPed* ped) {
 // Callees of 0x6b7190 / 0x6b7940 / 0x6b7ae0 (placeholders; __thiscall callees get no object here).
 static inline float __CIcos(float x) { return (float)cos((double)x); }                                                // 0x854350 _CIcos (x87: the argument is in st0)
 static inline float Func_854480(float x) { return (float)sin((double)x); }                                                // 0x854480 _CIsin (x87: the argument is in st0)
-float Min(float a, float b);                                                                                              // 0x404350
 float Draft_54ced0(float x1, float y1, float x2, float y2);                                                                      // 0x54ced0 (x87 result)
 float Func_54c9d0(float a);                                                                                               // 0x54c9d0 (x87 result)
 void* GetAnimHierarchyFromSkinClump(void* a);                                                                                               // 0x761890 (ped's clump root)

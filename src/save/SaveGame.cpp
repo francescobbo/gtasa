@@ -764,7 +764,6 @@ char gClockHasBeenStored; // 0xbfd4bc name: Android CClock::bClockHasBeenStored
 extern char gCheated;                            // 0x9e0cb4
 extern float gTimeScale;                         // 0xc0fd58
 extern float gTimeStep;                           // 0xc0fd50
-extern float gTimeStepNonClipped;                   // 0xc0fd4c
 extern short gForcedWeatherType;                           // 0xd0d068
 extern float gInterp;                            // 0xd0d05c
 extern int gWeatherCycleIndex;                   // 0xd0d060

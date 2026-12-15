@@ -139,7 +139,6 @@ extern float gTimeStep;                                      // 0x00c0fd50
 float gWakeLifetime = 150.0f; // 0x94a624
 float g_94a628 = 0.4f; // 0x94a628
 float g_94a62c = 0.05f; // 0x94a62c
-extern char gEnableMouseSteering;                                      // 0xcb92d2
 
 // 0x6f1230
 void CBoat::Render()
