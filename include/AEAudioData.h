@@ -19,7 +19,6 @@ extern const GUID gEaxContextPropertySet;      // 0x8a8af4
 extern const GUID gEaxFxSlot0PropertySet;      // 0x8a8b04
 extern const GUID gEaxSourcePropertySet;       // 0x8a8b44
 extern const GUID gShellLinkClass_8d484c;      // 0x8d484c
-extern int gMissionAudioBanks[290];               // 0x91bd68
 extern float gAudioHardwareInitScaleBase;      // 0x91c214
 extern int gEaxEnvironments[48];               // 0x91c258 (48 ints: peek, the next object the original refers to starts at 0x91c318; no bound in the code)
 extern float gDirectionalMikeFrontLimit;       // 0x91c338
@@ -90,7 +89,6 @@ extern float gSpeechInitScaleBase2;                     // 0x938318
 extern float g_938dd8;                                   // 0x938dd8
 extern float g_93b9d0;                                   // 0x93b9d0
 extern float gSlowMotionFrequencyScale;                  // 0x93bd68
-extern int g_93beb4;                                     // 0x93beb4
 extern float gWaterCannon_93c5cc[9];                     // 0x93c5cc
 extern float g_93c614[2];                                // 0x93c614
 extern float g_93c628;                                   // 0x93c628

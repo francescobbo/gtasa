@@ -31,7 +31,6 @@
 #include "UserTrackExtension.h"
 #include "CUserTrackStorageAllocator.h"
 #include "MenuMgr.h"
-int g_93beb4 = 4; // 0x93beb4
 
 // Helpers emitted with user-track pointer vectors. Names describe operations, not recovered template spellings.
 typedef char CUserTracks_size_check[sizeof(CUserTracks) == 0x1c || sizeof(void*) != 4 ? 1 : -1];
@@ -95,7 +94,7 @@ bool CUserTracks::LoadUserTracks() {
 }
 
 extern const GUID gShellLinkClass_8d484c = {0x00021401, 0x0000, 0x0000, {0xc0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46}}; // 0x8d484c (CLSID_ShellLink)
-extern const UserTrackExtension gUserTrackExtensions_93bea0[8] = {{{46, 111, 103, 103, 0, 0, 0, 0}, 1}, {{46, 109, 112, 51, 0, 0, 0, 0}, 4}, {{46, 119, 97, 118, 0, 0, 0, 0}, 2}, {{46, 119, 109, 97, 0, 0, 0, 0}, 3}, {{46, 119, 109, 118, 0, 0, 0, 0}, 3}, {{46, 97, 97, 99, 0, 0, 0, 0}, 4}, {{46, 109, 52, 97, 0, 0, 0, 0}, 4}, {{46, 109, 111, 118, 0, 0, 0, 0}, 4}}; // 0x93bea0
+UserTrackExtension gUserTrackExtensions_93bea0[8] = {{{46, 111, 103, 103, 0, 0, 0, 0}, 1}, {{46, 109, 112, 51, 0, 0, 0, 0}, 4}, {{46, 119, 97, 118, 0, 0, 0, 0}, 2}, {{46, 119, 109, 97, 0, 0, 0, 0}, 3}, {{46, 119, 109, 118, 0, 0, 0, 0}, 3}, {{46, 97, 97, 99, 0, 0, 0, 0}, 4}, {{46, 109, 52, 97, 0, 0, 0, 0}, 4}, {{46, 109, 111, 118, 0, 0, 0, 0}, 4}}; // 0x93bea0
 
 void* operator_new_852ef2(unsigned int sz); // 0x852ef2
 // 0x4ff520
@@ -268,7 +267,7 @@ bool CUserTracks::Initialise() {
     m_decoderOk[3] = CAEWMADecoder::InitLibrary(); // 0x512720: WMA decoder library loads
     m_decoderOk[4] = CAEQTDecoder::Startup();
     if (!m_decoderOk[4]) {
-        g_93beb4 = 3;
+        gUserTrackExtensions_93bea0[1].decoder = 3; // MP3 fallback when QuickTime is unavailable
     }
     return true; // the original returns mov al,1 on both paths
 }
