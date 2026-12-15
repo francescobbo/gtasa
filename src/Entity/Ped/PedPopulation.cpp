@@ -1482,7 +1482,7 @@ int Func_630e10(bool cops, CVehicle* vehicle) {
                     return m;
                 bool used = false;
                 for (int k = 0; k < 3; k++) {
-                    CPed* p = (&vehicle->m_driver)[k]; // m_driver, then the first passengers (consecutive pointers)
+                    CPed* p = k == 0 ? vehicle->m_driver : vehicle->m_passengers[k - 1];
                     if (p && p->m_modelIndex == m)
                         used = true;
                 }

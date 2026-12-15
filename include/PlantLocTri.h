@@ -13,12 +13,8 @@ public:
     ~CPlantLocTri(); // 0x5f6f80
     float field_0[12];       // +0x0 corners, then the centre (+0x24)
     float m_radius;          // +0x30
-    float field_34;          // +0x34 random 0..1
-    float field_38;          // +0x38 random 0..1
-    float field_3c;          // +0x3c random 0..1
-    short field_40;          // +0x40
-    short field_42;          // +0x42
-    short field_44;          // +0x44
+    float m_seeds[3];        // +0x34 one random seed per plant type
+    short m_plantCounts[3];  // +0x40 triangle area times each plant type's density
     unsigned char m_surface; // +0x46 (0xfe / 0xff when released)
     unsigned char m_nLighting; // +0x47 (gta-reversed name; Func_5f80e0 stores its lighting argument here)
     unsigned char m_flags;   // +0x48 bits 0-2

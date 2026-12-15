@@ -175,9 +175,8 @@ void IncrementScanCode() {
 void Func_407530(char a0) { gLoadingPriority = a0; }
 
 // 0x4075b0
-// CVehicleModelInfo (include/VehicleModelInfo.h): the asm stores a dword at +0x3c + 4*a0 (+0x3c..+0x48,
-// the type and wheel words), so the write indexes the fields as ints. Not a CBaseModelInfo view (+0x3c is past its end).
-void CVehicleModelInfo::Func_4075b0(int a0, int a1) { (&m_nVehicleType)[a0] = a1; }
+// The original stores a dword at +0x3c + 4*index, spanning the type and wheel fields.
+void CVehicleModelInfo::Func_4075b0(int index, int value) { m_typeAndWheelWords[index] = value; }
 
 extern char gCheatActive[0x5c]; // 0x9e0c58
 // 0x4075d0

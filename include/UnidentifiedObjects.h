@@ -16,7 +16,7 @@
 class CBulkView_41b0e0 {
 public:
     unsigned int Func_41cd40(int param_2);
-    unsigned int field_0; // +0x0 the first element
+    unsigned int field_0[]; // +0x0 indexed dwords, unknown extent
 };
 
 // Scripts/ScriptBrainsAndTaskHelpers.cpp

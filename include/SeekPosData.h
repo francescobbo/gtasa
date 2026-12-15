@@ -9,4 +9,6 @@ public:
     int field_4; // +0x4
     int field_8; // +0x8
     int field_c; // +0xc
+    char pad_10[0x30];
+    char field_40[][8]; // +0x40 indexed by 0x6864e0, count unknown
 };

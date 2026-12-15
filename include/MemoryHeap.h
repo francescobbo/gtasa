@@ -10,12 +10,18 @@
 
 // the 0x10-byte header before every block of the heap
 struct HeapBlockDesc {
-    unsigned m_nSize;           // +0x0 (gta-reversed int32; the asm compares it unsigned)
-    char m_bInUse;              // +0x4
-    char pad_5;
-    short m_nMemId;             // +0x6 the heap's id when the block was allocated; -1 on the end block
-    int m_pDebugInfo;           // +0x8 an int value, not a pointer (0x7632b0 stores its int argument, 0x7632c0 returns it)
-    HeapBlockDesc* m_PrevBlock; // +0xc the block located before this one in memory
+    union {
+        struct {
+            unsigned m_nSize;           // +0x0 (gta-reversed int32; the asm compares it unsigned)
+            char m_bInUse;              // +0x4
+            char pad_5;
+            short m_nMemId;             // +0x6 the heap's id when the block was allocated; -1 on the end block
+            int m_pDebugInfo;           // +0x8 an int value, not a pointer (0x7632b0 stores its int argument, 0x7632c0 returns it)
+            HeapBlockDesc* m_PrevBlock; // +0xc the block located before this one in memory
+        };
+        // Reserve four native words so payloads stay 16-byte aligned even when m_PrevBlock widens.
+        uintptr_t m_headerWords[4];
+    };
     // the block that follows this one when its data is size bytes (native header + size)
     HeapBlockDesc* After(unsigned size) {
         uintptr_t next = (uintptr_t)this + size + sizeof(HeapBlockDesc);
@@ -26,7 +32,7 @@ struct HeapBlockDesc {
         return (uintptr_t)next - (uintptr_t)this - sizeof(HeapBlockDesc); // a byte distance
     }
 };
-typedef char HeapBlockDesc_size_check[sizeof(HeapBlockDesc) == 0x10 || sizeof(void*) != 4 ? 1 : -1];
+typedef char HeapBlockDesc_size_check[sizeof(HeapBlockDesc) == 4 * sizeof(uintptr_t) ? 1 : -1];
 
 // a block that is not in use: its data starts with the links of the free list it is on
 struct HeapFreeBlockDesc : HeapBlockDesc {

@@ -846,16 +846,13 @@ again: // the original's loop over the two pairs (not aligned as a loop top)
 
     if (this->m_modelIndex == 0x1e4 && this->m_BoatNodes[4]) {
         mat.Attach(&this->m_BoatNodes[4]->modelling, false);
-        CVector rot;
-        rot.x = 0.0f;
-        rot.y = 0.0f;
-        rot.z = 0.0f;
+        float rot[3] = {};
         CVector pos = mat.pos;
         CVector worldPos;
         Multiply3x3_MV(&worldPos, this->m_matrix, &pos);
         m_BoatDoor.Process((CAutomobile*)this, &field_610, &field_61c, &worldPos);
-        (&rot.x)[m_BoatDoor.m_axis] = m_BoatDoor.m_angle;
-        mat.SetRotateXYZ(rot.x, rot.y, rot.z);
+        rot[m_BoatDoor.m_axis] = m_BoatDoor.m_angle;
+        mat.SetRotateXYZ(rot[0], rot[1], rot[2]);
         mat.pos.x += pos.x;
         mat.pos.y += pos.y;
         mat.pos.z += pos.z;

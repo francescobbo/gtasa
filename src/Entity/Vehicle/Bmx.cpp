@@ -498,7 +498,7 @@ void CBmx::PreRender() {
         if (!(m_contactTime[i] > 0.0f || m_contactTime[i + 1] > 0.0f))
             continue;
         float fraction = contact[i + 1] <= contact[i] ? contact[i + 1] : contact[i];
-        float radius = (float)((&model->m_fWheelSizeFront)[wheel] * 0.5);
+        float radius = (float)(model->m_fWheelSize[wheel] * 0.5);
         CVector point = CVector(0.0f, (float)((lines[i + 1].start.y + lines[i].start.y) * 0.5),
                          (float)(lines[i].start.z - springLength[i] * fraction - model->m_fWheelSizeFront * 0.5));
         CVector speed;
@@ -603,8 +603,7 @@ void CBmx::PreRender() {
             continue;
         frame.Attach(&nodes[node]->modelling, false);
         CVector position = frame.pos;
-        // nodes 6..8: m_fCrankAngle, m_fPedalAngleL, m_fPedalAngleR (consecutive floats at +0x820..+0x828)
-        frame.SetRotateXYZ((&m_fCrankAngle)[node - 6], 0.0f, 0.0f);
+        frame.SetRotateXYZ(m_fCrankAndPedalAngles[node - 6], 0.0f, 0.0f);
         frame.pos = position + frame.pos;
         frame.UpdateRW();
     }

@@ -72,7 +72,7 @@ float RandomFloat(float lo, float hi);
 
 // 0x41cd40
 unsigned int CBulkView_41b0e0::Func_41cd40(int param_2) {
-    return (&field_0)[param_2]; // an array of dwords from +0 (class not identified)
+    return field_0[param_2];
 }
 
 // Field offsets follow the original object layout.

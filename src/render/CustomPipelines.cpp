@@ -1961,7 +1961,7 @@ void Func_5f7860() {
                 memcpy(&rec.v1, e->field_0, sizeof(CVector) * 3); // the three corners (v1..v3)
                 memcpy(&rec.centre, e->field_0 + 9, 0xc);
                 rec.model = def->field_0;
-                rec.count = (unsigned short)((&e->field_40)[k] + 8) & 0xfff8;
+                rec.count = (unsigned short)(e->m_plantCounts[k] + 8) & 0xfff8;
                 rec.scale_xy = def->field_c;
                 rec.scale_z = def->field_10;
                 rec.texture = tex[def->field_2];
@@ -1978,7 +1978,7 @@ void Func_5f7860() {
                 rec.colour[0] = (unsigned char)(rec.colour[0] * lit >> 8);
                 rec.colour[1] = (unsigned char)(rec.colour[1] * lit >> 8);
                 rec.colour[2] = (unsigned char)(rec.colour[2] * lit >> 8);
-                rec.seed = (&e->field_34)[k];
+                rec.seed = e->m_seeds[k];
                 rec.intensity = def->field_8;
                 rec.scale_var_xy = def->field_14;
                 rec.intensity_var = def->field_9;
@@ -2115,13 +2115,13 @@ CPlantLocTri* CPlantLocTri::Func_5f80e0(CVector* v0, CVector* v1, CVector* v2, u
         unsigned short n2 = (unsigned short)(area * s->m_e[2].field_1c);
         if (n2 + n1 + n0 > 0) {
             double k = 1.0 - 0.0;
-            field_34 = (float)(rand() / 32767.0) * k + 0.0;
-            field_38 = (float)(rand() / 32767.0) * k + 0.0;
+            m_seeds[0] = (float)(rand() / 32767.0) * k + 0.0;
+            m_seeds[1] = (float)(rand() / 32767.0) * k + 0.0;
             float f = (float)(rand() / 32767.0);
-            field_42 = n1;
-            field_40 = n0;
-            field_44 = n2;
-            field_3c = f * k + 0.0;
+            m_plantCounts[1] = n1;
+            m_plantCounts[0] = n0;
+            m_plantCounts[2] = n2;
+            m_seeds[2] = f * k + 0.0;
             Func_5f72d0(&gPlantFree54_c908d4, &gPlantLists_c908d8[s->m_SlotId], this);
             return this;
         }
@@ -2517,7 +2517,7 @@ __declspec(noinline) bool Func_5f96a0() { // kept out of line: Func_5f9750 calls
         gPlantSurfBySurface[i] = 0;
     gNumPlantSurfs = 0;
     // the loop ends at the count's address (0xcc5dcc) = the table's start (0xcc4230) + 0x1b9c
-    for (CPlantSurfProp* s = g_cc4230_5f; s < g_cc4230_5f + 0x1b9c / sizeof(CPlantSurfProp); s++) {
+    for (CPlantSurfProp* s = g_cc4230_5f; s < g_cc4230_5f + sizeof(g_cc4230_5f) / sizeof(*g_cc4230_5f); s++) {
         s->m_SlotId = 0;
         for (int k = 0; k < 3; k++) {
             CPlantSurfPropPlantData* e = &s->m_e[k];
@@ -2552,9 +2552,9 @@ bool Func_5f9750() {
         for (int k = 0; k < 12; k++)
             r->field_0[k] = 0.0f;
         r->m_surface = 0;
-        r->field_40 = 0;
-        r->field_42 = 0;
-        r->field_44 = 0;
+        r->m_plantCounts[0] = 0;
+        r->m_plantCounts[1] = 0;
+        r->m_plantCounts[2] = 0;
         r->m_prev = i == 0 ? 0 : &gPlantLocTris[i - 1];
         r->m_next = i == 255 ? 0 : &gPlantLocTris[i + 1];
     }

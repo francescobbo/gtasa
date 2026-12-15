@@ -18,5 +18,5 @@ void CSeekPosData::Func_6864c0(int a0, int a1, int a2) {
 }
 
 // 0x6864e0
-uintptr_t CSeekPosData::Func_6864e0(int a0) { return (uintptr_t)this + a0 * 8 + 64; }
+uintptr_t CSeekPosData::Func_6864e0(int a0) { return (uintptr_t)field_40[a0]; }
 

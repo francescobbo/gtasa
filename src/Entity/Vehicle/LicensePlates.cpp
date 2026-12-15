@@ -12,6 +12,8 @@
 #include "Bike.h"
 #include "PlayerPed.h"
 #include "RwRaster.h"
+#include "RwTexture.h"
+#include "RpMaterial.h"
 #include "RwD3D9Raster.h"
 #include "RpAtomic.h"
 #include "RpTriangle.h"
@@ -606,15 +608,16 @@ bool RenderPlateText_732b00(const char* text, RwRaster* charset, RwRaster* raste
     int sstride = charset->stride, dstride = raster->stride;
     if (!sstride || !dstride)
         return false;
+    const int rowBytes = 32, rowsPerGlyph = 16, glyphsPerRow = 4;
     for (int i = 0; i < 8; i++) {
         int x = 1, y = 1;
         GetPlateCharCell_732560(text[i], &x, &y);
-        unsigned char* src = (unsigned char*)gPlateCharsetPixels + (y * 0x40 + x) * 0x20;
+        unsigned char* src = (unsigned char*)gPlateCharsetPixels + (y * rowsPerGlyph * glyphsPerRow + x) * rowBytes;
         unsigned char* d = dst;
-        for (int r = 0; r < 0x10; r++, src += sstride, d += dstride)
-            for (int k = 0; k < 0x20; k++)
+        for (int r = 0; r < rowsPerGlyph; r++, src += sstride, d += dstride)
+            for (int k = 0; k < rowBytes; k++)
                 d[k] = src[k];
-        dst += 0x20;
+        dst += rowBytes;
     }
     RwRasterUnlock(raster);
     return true;
@@ -661,19 +664,18 @@ bool ReplaceGeometryMaterial_761c50(RpGeometry* geometry, void* oldMaterial, voi
 
 // 0x732c90
 RpMaterial* ReplacePlateMaterialCB_732c90(RpMaterial* mat, void* geometry) {
-    char** material = (char**)mat;
-    char* texture = *material;
+    RwTexture* texture = mat->texture;
     if (!texture)
         return mat;
-    const char* name = texture + 0x10;
+    const char* name = texture->name;
     if (!name)
         return mat;
     if (!_stricmp("carplate", name)) {
-        ReplaceGeometryMaterial_761c50((RpGeometry*)geometry, material, gPlateMaterial_ccef04);
+        ReplaceGeometryMaterial_761c50((RpGeometry*)geometry, mat, gPlateMaterial_ccef04);
         return mat;
     }
     if (!_stricmp("carpback", name))
-        SetPlateBack_732bd0(material, gPlateType_ccef08);
+        SetPlateBack_732bd0(mat, gPlateType_ccef08);
     return mat;
 }
 
@@ -708,15 +710,18 @@ void* SetPlateTexture_732d60(void* mat, const char* text, unsigned char type) {
 // "carplate" materials get the text, "carpback" the plate back
 // 0x732db0
 RpMaterial* SetupPlateMaterialCB_732db0(RpMaterial* rpm, void* text) {
-    char** mat = (char**)rpm;
-    if (*mat && *mat + 0x10) {
-        if (!_stricmp("carplate", *mat + 0x10)) {
-            gPlateMaterial_ccef04 = mat;
-            SetPlateTexture_732d60(mat, (const char*)text, gPlateType_ccef08);
+    RwTexture* texture = rpm->texture;
+    if (!texture)
+        return rpm;
+    const char* name = texture->name;
+    if (name) {
+        if (!_stricmp("carplate", name)) {
+            gPlateMaterial_ccef04 = rpm;
+            SetPlateTexture_732d60(rpm, (const char*)text, gPlateType_ccef08);
             return rpm;
         }
-        if (!_stricmp("carpback", *mat + 0x10))
-            SetPlateBack_732bd0(mat, gPlateType_ccef08);
+        if (!_stricmp("carpback", name))
+            SetPlateBack_732bd0(rpm, gPlateType_ccef08);
     }
     return rpm;
 }

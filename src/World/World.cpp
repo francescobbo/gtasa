@@ -723,18 +723,16 @@ CEntity* Func_57f3f0(CPtrNode** list, CVector centre, float radius, CEntity* ign
     m.m_ownsAttached = 0;
     CColModel col;
     CColData data;
-    float sph[5];
-    for (int i = 0; i < 3; i++) {
-        (&col.m_vecMin.x)[i] = -radius;
-        (&col.m_vecMax.x)[i] = radius;
-        (&col.m_boundSphere.m_center.x)[i] = 0.0f;
-        sph[i] = 0.0f;
-    }
+    CColSphere sph;
+    col.m_vecMin.Set(-radius, -radius, -radius);
+    col.m_vecMax.Set(radius, radius, radius);
+    col.m_boundSphere.m_center.Set(0.0f, 0.0f, 0.0f);
+    sph.m_center.Set(0.0f, 0.0f, 0.0f);
     col.m_boundSphere.m_radius = radius;
-    sph[3] = radius;
+    sph.m_radius = radius;
     col.m_pColData = &data;
     data.m_nNumSpheres = 1;
-    data.m_pSpheres = (CColSphere*)sph;
+    data.m_pSpheres = &sph;
     m.SetTranslate(centre.x, centre.y, centre.z);
     CEntity* found = 0;
     for (CPtrNode* n = *list; n;) {

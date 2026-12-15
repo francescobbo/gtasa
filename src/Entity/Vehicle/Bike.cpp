@@ -1,6 +1,7 @@
 // Static initializers (and their globals) of unit 0x6eb39e, whose file is being split:
 // temporary home, to be merged into the unit's file.
 // Also the first game function of the unit written so far (CBike, by the callers' use).
+#include "EffectId.h"
 #include "Vehicle.h"
 #include "ShadowLights.h"
 #include "CarCtrl.h"
@@ -463,7 +464,7 @@ bool CBike::ProcessAI(int* flags) {
             transmission->CalcGear((float)(this->m_autoPilot.m_speed / 50.0), this->m_currentGear);
             for (int i = 0; i < 2; ++i) {
                 float step = gTimeStep;
-                float radius = (float)((&model->m_fWheelSizeFront)[i] * 0.5);
+                float radius = (float)(model->m_fWheelSize[i] * 0.5);
                 float rotation = this->ProcessWheelRotation(0, &vehicle->m_matrix->up, &m_vecMoveSpeed, radius);
                 m_wheelRotation[i] += rotation * step;
             }
@@ -888,12 +889,12 @@ void CBike::PreRender() {
             red = (unsigned char)t;
             blue -= red;
             // the corona ids are the bike's address plus 0x15 / 0x16, as in the original
-            RegisterCorona((uintptr_t)this + 0x15, this, level, 0, 0, 0xff, &redAt, 0.4f, 40.0f, 0, 0, 0, 0, 0, 0.0f,
+            RegisterCorona(MakeEffectId(this, 0x15), this, level, 0, 0, 0xff, &redAt, 0.4f, 40.0f, 0, 0, 0, 0, 0, 0.0f,
                            0, 1.5f, 0, 30.0f, 0, 1);
         } else {
             red = (unsigned char)-(int)t;
             blue -= red;
-            RegisterCorona((uintptr_t)this + 0x16, this, 0, 0, level, 0xff, &blueAt, 0.4f, 40.0f, 0, 0, 0, 0, 0, 0.0f,
+            RegisterCorona(MakeEffectId(this, 0x16), this, 0, 0, level, 0xff, &blueAt, 0.4f, 40.0f, 0, 0, 0, 0, 0, 0.0f,
                            0, 1.5f, 0, 30.0f, 0, 1);
         }
         const CVector& p = *GetPosition();

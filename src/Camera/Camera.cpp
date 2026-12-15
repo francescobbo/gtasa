@@ -2218,55 +2218,21 @@ void CCamera::ProcessFOVLerp(float param_2) {
 }
 
 // 0x519e30
-double GetNearestDistanceOfPedSphereToCameraNearClip(CEntity* param_1) {
-    float& slot = *(float*)&param_1; // [ebp+8]: the original's temp lives in the parameter slot
-    float local_8 = 999999.0f;
-    CPedModelInfo* iVar2 = (CPedModelInfo*)gModelInfos[param_1->m_modelIndex];
-    iVar2->AnimatePedColModelSkinnedWorld(param_1->m_rwObject);
-    CCam& cb = gCamera.m_cams[gCamera.m_nActiveCam];
-    RwCamera* ca3da8 = gRwCamera;
-    float* pfBlock = &iVar2->m_pHitColModel->m_pColData->m_pSpheres->m_center.x; // the spheres read as a float block (5 floats each)
-    float* pfVar7 = pfBlock + 7;  // +0x1c
-    float* pfVar8 = pfBlock + 2;  // +8
-    float fVar3 = cb.m_vecSource.y * cb.m_vecFront.y + cb.m_vecSource.x * cb.m_vecFront.x + cb.m_vecSource.z * cb.m_vecFront.z;
-    slot = fVar3;
-    float fVar1 = ca3da8->nearPlane;
-    int iVar9 = 2;
-    do {
-        slot = cb.m_vecFront.y * pfVar8[-1] + cb.m_vecFront.x * pfVar8[-2] + cb.m_vecFront.z * pfVar8[0];
-        slot = slot - fVar3;
-        slot = slot - pfVar8[1];
-        slot = slot - fVar1;
-        if (slot < local_8) local_8 = slot;
-        slot = cb.m_vecFront.x * pfVar8[3] + cb.m_vecFront.y * pfVar7[-1] + cb.m_vecFront.z * pfVar7[0];
-        slot = slot - fVar3;
-        slot = slot - pfVar7[1];
-        slot = slot - fVar1;
-        if (slot < local_8) local_8 = slot;
-        slot = cb.m_vecFront.x * pfVar8[8] + cb.m_vecFront.y * pfVar7[4] + cb.m_vecFront.z * pfVar7[5];
-        slot = slot - fVar3;
-        slot = slot - pfVar7[6];
-        slot = slot - fVar1;
-        if (slot < local_8) local_8 = slot;
-        slot = cb.m_vecFront.x * pfVar8[0xd] + cb.m_vecFront.y * pfVar7[9] + cb.m_vecFront.z * pfVar7[10];
-        slot = slot - fVar3;
-        slot = slot - pfVar7[0xb];
-        slot = slot - fVar1;
-        if (slot < local_8) local_8 = slot;
-        slot = cb.m_vecFront.x * pfVar8[0x12] + cb.m_vecFront.y * pfVar7[0xe] + cb.m_vecFront.z * pfVar7[0xf];
-        slot = slot - fVar3;
-        slot = slot - pfVar7[0x10];
-        slot = slot - fVar1;
-        if (slot < local_8) local_8 = slot;
-        slot = cb.m_vecFront.x * pfVar8[0x17] + cb.m_vecFront.y * pfVar7[0x13] + cb.m_vecFront.z * pfVar7[0x14];
-        slot = slot - fVar3;
-        slot = slot - pfVar7[0x15];
-        slot = slot - fVar1;
-        if (slot < local_8) local_8 = slot;
-        pfVar8 += 0x1e;
-        pfVar7 += 0x1e;
-    } while (--iVar9 != 0);
-    return (double)local_8;
+double GetNearestDistanceOfPedSphereToCameraNearClip(CEntity* ped) {
+    CPedModelInfo* model = (CPedModelInfo*)gModelInfos[ped->m_modelIndex];
+    model->AnimatePedColModelSkinnedWorld(ped->m_rwObject);
+    const CColSphere* spheres = model->m_pHitColModel->m_pColData->m_pSpheres;
+    const CCam& cam = gCamera.m_cams[gCamera.m_nActiveCam];
+    const float planeD = DotProduct(cam.m_vecFront, cam.m_vecSource);
+    const float nearClip = gRwCamera->nearPlane;
+    float nearest = 999999.0f;
+    for (int i = 0; i < 12; ++i) {
+        float distance = DotProduct(spheres[i].m_center, cam.m_vecFront) - planeD;
+        distance -= spheres[i].m_radius;
+        distance -= nearClip;
+        if (distance < nearest) nearest = distance;
+    }
+    return nearest;
 }
 
 // 0x51a0c0

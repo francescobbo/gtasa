@@ -26,12 +26,17 @@ public:
     unsigned char f18_5 : 1;
     unsigned char f18_6 : 1;
     unsigned char f18_7 : 1;
-    unsigned char f19_0 : 1;
-    unsigned char f19_1 : 1;
-    unsigned char f19_2 : 1;
-    unsigned char f19_3 : 1;
-    unsigned char f19_45 : 2;
-    unsigned char : 2;
+    union {
+        unsigned char m_flags19; // +0x19 address returned by MarkRoadNodeAsDontWander
+        struct {
+            unsigned char f19_0 : 1;
+            unsigned char f19_1 : 1;
+            unsigned char f19_2 : 1;
+            unsigned char f19_3 : 1;
+            unsigned char f19_45 : 2;
+            unsigned char : 2;
+        };
+    };
     unsigned char f1a_lo : 4; // +0x1a low nibble: set to 0xf by the pedestrian loader (0x455ff0)
     unsigned char f1a_hi : 4; // +0x1a high nibble: behaviour type (1 roadblock, 2 parking; gta-reversed, 0x450ce0 tests it)
     char pad_1b;

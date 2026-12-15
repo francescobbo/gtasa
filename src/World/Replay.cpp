@@ -184,7 +184,8 @@ int gDeadCode_9f74d4; // 0x9f74d4
 int gDeadCode_9f74d8; // 0x9f74d8
 char gReplayRecordBufferIndex; // 0x9f753c index (0..7) of gReplayRecordBuffer in gReplayBuffer
 char gReplayBufferState[8]; // 0x9f7540
-char gReplayBuffer[800000]; // 0x9f7548
+static const int REPLAY_BUFFER_SIZE = 100000;
+char gReplayBuffer[8 * REPLAY_BUFFER_SIZE]; // 0x9f7548
 char gReplayLoadedFromFile; // 0x9f74ad set after the replay file is read; FinishReplayPlayback then resets the replay
 char gReplayLoadedScene; // 0x9f7047 playback loaded the scene at the replay; FinishReplayPlayback reloads the saved camera's
 int gReplayFreeCamFrames; // 0x9f749c 60 frames of mouse camera after mouse input in playback
@@ -718,10 +719,10 @@ void Func_4609b0() {
         int idx = (i + 1) % 8;
         while (gReplayBufferState[idx] != 2 && gReplayBufferState[idx] != 1)
             idx = (idx + 1) % 8;
-        FileWrite(fd, gReplayBuffer + idx * 100000, 100000);
+        FileWrite(fd, gReplayBuffer + idx * REPLAY_BUFFER_SIZE, REPLAY_BUFFER_SIZE);
         while (gReplayBufferState[idx] != 2) {
             idx = (idx + 1) % 8;
-            FileWrite(fd, gReplayBuffer + idx * 100000, 100000);
+            FileWrite(fd, gReplayBuffer + idx * REPLAY_BUFFER_SIZE, REPLAY_BUFFER_SIZE);
         }
         FileClose(fd);
     }
@@ -1174,7 +1175,7 @@ void ClearReplayRecordedFlags() {
 void Func_461a70() {
     for (int i = 0; i < 8; i++) {
         if (gReplayBufferState[i] != 0) {
-            char* buf = gReplayBuffer + i * 100000;
+            char* buf = gReplayBuffer + i * REPLAY_BUFFER_SIZE;
             int off = 0;
             while (buf[off] != 0) {
                 unsigned char* rec = tReplayCursor::At<unsigned char>(buf, off);
@@ -1202,7 +1203,7 @@ CPed* Func_461bd0() {
     for (int i = 0; i < 8; i++) {
         int idx = (gReplayCursor.bufIdx + i) % 8;
         if (gReplayBufferState[idx] != 0) {
-            char* buf = gReplayBuffer + idx * 100000;
+            char* buf = gReplayBuffer + idx * REPLAY_BUFFER_SIZE;
             int off = 0;
             while (buf[off] != 0) {
                 char type = buf[off];
@@ -1249,9 +1250,9 @@ void Func_461eb0(CVector* out) {
                 t = p[cur.off];
             }
         }
-        p += 100000;
+        p += REPLAY_BUFFER_SIZE;
         i++;
-    } while (p < gReplayBuffer + 8 * 100000); // the buffer ends at gReplayMode (0xabaa48)
+    } while (p < gReplayBuffer + 8 * REPLAY_BUFFER_SIZE); // the buffer ends at gReplayMode (0xabaa48)
 }
 
 // 0x461ff0
@@ -1378,7 +1379,7 @@ void Func_461ff0() {
 bool Func_462670(unsigned int param_1) {
     for (int i = 0; i < 8; i++) {
         if (gReplayBufferState[i] != 0) {
-            unsigned char* buf = (unsigned char*)gReplayBuffer + i * 100000;
+            unsigned char* buf = (unsigned char*)gReplayBuffer + i * REPLAY_BUFFER_SIZE;
             int off = 0;
             while (buf[off] != 0) {
                 if (buf[off] == 3 && buf[off + 1] == param_1)
@@ -1394,7 +1395,7 @@ bool Func_462670(unsigned int param_1) {
 bool Func_462780(unsigned int param_1) {
     for (int i = 0; i < 8; i++) {
         if (gReplayBufferState[i] != 0) {
-            unsigned char* buf = (unsigned char*)gReplayBuffer + i * 100000;
+            unsigned char* buf = (unsigned char*)gReplayBuffer + i * REPLAY_BUFFER_SIZE;
             int off = 0;
             while (buf[off] != 0) {
                 unsigned char type = buf[off];
@@ -1537,7 +1538,7 @@ void Func_462d80() {
     gReplayBufferState[(unsigned char)gReplayRecordBufferIndex] = 1;
     gReplayRecordBufferIndex = (char)(((unsigned char)gReplayRecordBufferIndex + 1) % 8);
     gReplayBufferState[(unsigned char)gReplayRecordBufferIndex] = 2;
-    gReplayRecordBuffer = gReplayBuffer + (unsigned char)gReplayRecordBufferIndex * 100000;
+    gReplayRecordBuffer = gReplayBuffer + (unsigned char)gReplayRecordBufferIndex * REPLAY_BUFFER_SIZE;
     gReplayRecordOffset = 0;
     gReplayRecordBuffer[0] = 0;
     ClearReplayRecordedFlags();
@@ -1590,12 +1591,12 @@ void RecordThisFrame_462de0() {
     for (int i = 0; i < 16; i++)
         if (gBulletTraces[i].m_bExists)
             size += 0x1c;
-    if ((unsigned)(gReplayRecordOffset + 0x14 + size) > 100000) {
+    if ((unsigned)(gReplayRecordOffset + 0x14 + size) > REPLAY_BUFFER_SIZE) {
         gReplayRecordBuffer[gReplayRecordOffset] = 0;
         gReplayBufferState[(unsigned char)gReplayRecordBufferIndex] = 1;
         gReplayRecordBufferIndex = (char)(((unsigned char)gReplayRecordBufferIndex + 1) % 8);
         gReplayBufferState[(unsigned char)gReplayRecordBufferIndex] = 2;
-        gReplayRecordBuffer = gReplayBuffer + (unsigned char)gReplayRecordBufferIndex * 100000;
+        gReplayRecordBuffer = gReplayBuffer + (unsigned char)gReplayRecordBufferIndex * REPLAY_BUFFER_SIZE;
         gReplayRecordOffset = 0;
         gReplayRecordBuffer[0] = 0;
         ClearReplayRecordedFlags();
@@ -1987,7 +1988,7 @@ unsigned int PlayBackThisFrame(tReplayCursor* param_1, float param_2, unsigned i
                 bufIdx = (unsigned char)((bufIdx + 1) % 8);
                 param_1->bufIdx = bufIdx;
                 param_1->off = 0;
-                param_1->base = gReplayBuffer + bufIdx * 100000;
+                param_1->base = gReplayBuffer + bufIdx * REPLAY_BUFFER_SIZE;
                 break;
             }
             case 1: {
@@ -2330,7 +2331,7 @@ void Func_464970(int a, float b, float c, float d, int e) {
     CVector pos = CVector(0.0f, 0.0f, 0.0f);
     unsigned char cur = (unsigned char)idx;
     gReplayCursor.bufIdx = cur;
-    gReplayCursor.base = gReplayBuffer + cur * 100000;
+    gReplayCursor.base = gReplayBuffer + cur * REPLAY_BUFFER_SIZE;
     gReplayCursor.off = 0;
     Func_5b8ae0(pos, 999999.9f);
     Func_463a40();
@@ -2391,12 +2392,12 @@ void Func_464c20() {
             return;
         }
         int i = 0;
-        if (FileRead(f, gReplayBuffer, 100000)) {
+        if (FileRead(f, gReplayBuffer, REPLAY_BUFFER_SIZE)) {
             char* buf = gReplayBuffer;
             do {
-                buf += 100000;
+                buf += REPLAY_BUFFER_SIZE;
                 gReplayBufferState[i++] = 1;
-            } while (FileRead(f, buf, 100000));
+            } while (FileRead(f, buf, REPLAY_BUFFER_SIZE));
         }
         gReplayBufferState[i - 1] = 2; // sic: [-1] when no buffer was read
         if (i < 8)

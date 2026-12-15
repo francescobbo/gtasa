@@ -175,10 +175,8 @@ void CBike::ApplyBuoyancy() {
     if (damping < 0.5f)
         damping = 0.5f;
     damping = pow(damping, gTimeStep);
-    for (int i = 0; i < 3; ++i) {
-        (&vehicle->m_vecMoveSpeed.x)[i] *= damping;
-        (&vehicle->m_vecTurnSpeed.x)[i] *= damping;
-    }
+    vehicle->m_vecMoveSpeed *= damping;
+    vehicle->m_vecTurnSpeed *= damping;
     float* suspension = m_suspensionCompression;
     if (buoyancy <= (double)0.8f && (buoyancy <= (double)0.4f ||
                                      (suspension[0] != 1.0f && suspension[1] != 1.0f && suspension[2] != 1.0f && suspension[3] != 1.0f))) {
@@ -450,7 +448,7 @@ void CBike::SetupSuspensionLines() {
         lines[i].start = point;
         // the lower end uses the model's wheel size again (0x6e7488 / 0x6e7490), not the scaled one above
         point.z = (float)((handling->m_fSuspensionLowerLimit - upper) -
-                          (&((CVehicleModelInfo*)model)->m_fWheelSizeFront)[wheel] * 0.5 + point.z);
+                          ((CVehicleModelInfo*)model)->m_fWheelSize[wheel] * 0.5 + point.z);
         lines[i].end = point;
         m_springLength[i] = upper - handling->m_fSuspensionLowerLimit;
         m_lineLength[i] = lines[i].start.z - lines[i].end.z;
@@ -464,7 +462,7 @@ void CBike::SetupSuspensionLines() {
                            (1.0 - 1.0 / (handling->m_fSuspensionForceLevel * 4.0)) * this->m_springLength[0] - lines[0].start.z);
     this->m_fHeightAboveRoad = height;
     for (int i = 0; i < 2; ++i)
-        m_aWheelSuspensionHeights[i] = (float)((&((CVehicleModelInfo*)model)->m_fWheelSizeFront)[i] * 0.5 - height);
+        m_aWheelSuspensionHeights[i] = (float)(((CVehicleModelInfo*)model)->m_fWheelSize[i] * 0.5 - height);
     if (lines[0].end.z < col->m_vecMin.z)
         col->m_vecMin.z = lines[0].end.z;
     float minLength = sqrtf(col->m_vecMin.z * col->m_vecMin.z + col->m_vecMin.x * col->m_vecMin.x +
@@ -681,7 +679,6 @@ void CBike::DoBurstAndSoftGroundRatios() {
     const float* rayLengths = m_lineLength;
     const float* spinAngle = m_wheelRotation;
     const float* spinSpeed = m_wheelSpeed;
-    const unsigned char* contactSurface = &m_wheelColPoints[0].surfaceB;
     bool checkSurface[4] = {true, true, true, true};
 
     for (int wheel = 0; wheel < 2; ++wheel) {
@@ -701,9 +698,9 @@ void CBike::DoBurstAndSoftGroundRatios() {
                 ratio[first] = firstRatio < 1.0f ? firstRatio : 1.0f;
                 ratio[second] = secondRatio < 1.0f ? secondRatio : 1.0f;
             }
-        } else if ((ratio[first] < 1.0f && contactSurface[first * 0x2c] == 0xb2) ||
-                   (ratio[second] < 1.0f && contactSurface[second * 0x2c] == 0xb2)) {
-            float circumferenceScale = (float)(1.5 / ((&((CVehicleModelInfo*)model)->m_fWheelSizeFront)[wheel] * 0.5));
+        } else if ((ratio[first] < 1.0f && m_wheelColPoints[first].surfaceB == 0xb2) ||
+                   (ratio[second] < 1.0f && m_wheelColPoints[second].surfaceB == 0xb2)) {
+            float circumferenceScale = (float)(1.5 / (((CVehicleModelInfo*)model)->m_fWheelSize[wheel] * 0.5));
             if (speed > 0.3f)
                 circumferenceScale = (float)(speed / (double)0.3f * circumferenceScale);
             float phase = spinAngle[wheel] / circumferenceScale;
@@ -727,7 +724,7 @@ void CBike::DoBurstAndSoftGroundRatios() {
 
     for (int i = 0; i < 4; ++i) {
         if (!checkSurface[i] || !(ratio[i] < 1.0f) ||
-            gSurfaceInfos.GetAdhesionGroup(contactSurface[i * 0x2c]) != CSurfaceEntry::ADHESION_SAND || m_modelIndex == 0x1b0)
+            gSurfaceInfos.GetAdhesionGroup(m_wheelColPoints[i].surfaceB) != CSurfaceEntry::ADHESION_SAND || m_modelIndex == 0x1b0)
             continue;
         float compressionRate = 0.25f;
         unsigned handling = this->m_nHandlingFlags;

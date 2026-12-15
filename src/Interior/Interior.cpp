@@ -1024,10 +1024,10 @@ CObject* Interior_c::PlaceObject(char param_2, Furniture_c* param_3, float param
 // 0x5a9040
 void Interior_c::ResetTiles() {
     Interior_c* param_1 = this;
-    memset(param_1->m_tiles, 0, 900);
+    const int tileStride = 30;
+    memset(m_tiles, 0, sizeof(m_tiles));
     tEffectInterior* iVar2 = param_1->m_box;
     int iVar4, iVar5, iVar7, iVar6, local_c;
-    char* pcVar3;
     unsigned char cVar1;
 
     // rows [6],[7]: cells with x = [6]..[7] at row 0 (stride 1), value 8
@@ -1050,7 +1050,7 @@ void Interior_c::ResetTiles() {
         iVar4 = iVar2->m_width - 1;
         if (-1 < iVar4 && -1 < iVar5 && iVar7 + iVar5 <= (int)iVar2->m_depth && 0 < iVar7) {
             for (int i = 0; i < iVar7; i++) {
-                char* c = &param_1->m_tiles[iVar5 + iVar4 * 0x1e + i];
+                char* c = &param_1->m_tiles[iVar5 + iVar4 * tileStride + i];
                 if (*c != 3 && *c == 0) *c = 8;
             }
         }
@@ -1063,12 +1063,10 @@ void Interior_c::ResetTiles() {
         iVar7 = iVar2->m_depth - 1;
         if (-1 < iVar4 && -1 < iVar7 && iVar4 + iVar5 <= (int)iVar2->m_width &&
             (int)iVar2->m_depth <= (int)iVar2->m_depth && 0 < iVar5) {
-            pcVar3 = (param_1->m_tiles + iVar7 + iVar4 * 0x1e);
-            do {
-                if (*pcVar3 != 3 && *pcVar3 == 0) *pcVar3 = 8;
-                pcVar3 += 0x1e;
-                iVar5--;
-            } while (iVar5 != 0);
+            for (int i = 0; i < iVar5; ++i) {
+                char& tile = m_tiles[(iVar4 + i) * tileStride + iVar7];
+                if (tile == 0) tile = 8;
+            }
         }
     }
     iVar2 = param_1->m_box;
@@ -1091,7 +1089,7 @@ void Interior_c::ResetTiles() {
         iVar4 = iVar2->m_width - 1;
         if (-1 < iVar4 && -1 < iVar5 && iVar5 + iVar7 <= (int)iVar2->m_depth && 0 < iVar7) {
             for (int i = 0; i < iVar7; i++) {
-                char* c = &param_1->m_tiles[iVar5 + iVar4 * 0x1e + i];
+                char* c = &param_1->m_tiles[iVar5 + iVar4 * tileStride + i];
                 if (*c != 3 && *c == 0) *c = 9;
             }
         }
@@ -1103,12 +1101,10 @@ void Interior_c::ResetTiles() {
         iVar5 = iVar2->m_tWindowEnd - iVar4;
         iVar7 = iVar2->m_depth - 1;
         if (-1 < iVar4 && -1 < iVar7 && iVar4 + iVar5 <= (int)iVar2->m_width && 0 < iVar5) {
-            pcVar3 = (param_1->m_tiles + iVar7 + iVar4 * 0x1e);
-            do {
-                if (*pcVar3 != 3 && *pcVar3 == 0) *pcVar3 = 9;
-                pcVar3 += 0x1e;
-                iVar5--;
-            } while (iVar5 != 0);
+            for (int i = 0; i < iVar5; ++i) {
+                char& tile = m_tiles[(iVar4 + i) * tileStride + iVar7];
+                if (tile == 0) tile = 9;
+            }
         }
     }
     // the last three spans: rows of cfg[0x12+i] (x), [0x15+i] (y), [0x18+i] (w), [0x1b+i] (h), value 0xb
@@ -1121,14 +1117,12 @@ void Interior_c::ResetTiles() {
             iVar4 = (int)iVar2->m_noGoLeft[local_c];
             if (-1 < iVar4 && -1 < iVar6 && iVar4 + iVar7 <= (int)iVar2->m_width &&
                 iVar6 + iVar5 <= (int)iVar2->m_depth && 0 < iVar7) {
-                pcVar3 = (param_1->m_tiles + iVar6 + iVar4 * 0x1e);
-                do {
-                    for (int j = 0; j < iVar5; j++) {
-                        if (pcVar3[j] != 3 && pcVar3[j] == 0) pcVar3[j] = 0xb;
+                for (int i = 0; i < iVar7; ++i) {
+                    for (int j = 0; j < iVar5; ++j) {
+                        char& tile = m_tiles[(iVar4 + i) * tileStride + iVar6 + j];
+                        if (tile == 0) tile = 0xb;
                     }
-                    pcVar3 += 0x1e;
-                    iVar7--;
-                } while (iVar7 != 0);
+                }
             }
         }
     }

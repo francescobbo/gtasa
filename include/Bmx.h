@@ -21,9 +21,14 @@ public:
     float m_fControlJump;     // +0x814 hop charge
     float m_fControlPedaling; // +0x818 pedalling input
     float m_fSprintLeanAngle; // +0x81c
-    float m_fCrankAngle;      // +0x820
-    float m_fPedalAngleL;     // +0x824
-    float m_fPedalAngleR;     // +0x828
+    union {
+        struct {
+            float m_fCrankAngle;  // +0x820
+            float m_fPedalAngleL; // +0x824
+            float m_fPedalAngleR; // +0x828
+        };
+        float m_fCrankAndPedalAngles[3]; // +0x820 PreRender indexes nodes 6..8
+    };
     float m_fMidWheelDistY;   // +0x82c wheelbase (front Y - rear Y)
     float m_fMidWheelFracY;   // +0x830 front Y / wheelbase
     bool m_bIsFreewheeling;   // +0x834

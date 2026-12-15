@@ -1488,7 +1488,7 @@ bool TestLineOfSightColModel(const float* line, const CMatrix* m, const CColMode
     ColDataGetTrianglePlanes_4149b0(data);
     for (int i = 0; i < (short)data->m_nNumTriangles; i++) {
         CColTriangle* tri = data->m_pTriangles + i;
-        if (!SkipSurface_415(seeThrough, shootThrough, tri->m_nMaterial) && TestLineTriangle_412580(&l->start.x, (const CCompressedVector*)data->m_pVertices, tri, (char*)data->m_pTrianglePlanes + i * 10))
+        if (!SkipSurface_415(seeThrough, shootThrough, tri->m_nMaterial) && TestLineTriangle_412580(&l->start.x, (const CCompressedVector*)data->m_pVertices, tri, (char*)data->m_pTrianglePlanes + i * sizeof(CColTrianglePlane)))
             return true;
     }
     return false;
@@ -1518,7 +1518,7 @@ bool ProcessLineOfSightColModel2(const float* line, const CMatrix* m, const CCol
     ColDataGetTrianglePlanes_4149b0(data);
     for (int i = 0; i < (short)data->m_nNumTriangles; i++) {
         CColTriangle* tri = data->m_pTriangles + i;
-        if (!SkipSurface_415(seeThrough, shootThrough, tri->m_nMaterial) && ProcessLineTriangle_412b10(&l->start.x, (const CCompressedVector*)data->m_pVertices, tri, (char*)data->m_pTrianglePlanes + i * 10, cp, &t, 0))
+        if (!SkipSurface_415(seeThrough, shootThrough, tri->m_nMaterial) && ProcessLineTriangle_412b10(&l->start.x, (const CCompressedVector*)data->m_pVertices, tri, (char*)data->m_pTrianglePlanes + i * sizeof(CColTrianglePlane), cp, &t, 0))
             gNumLineSphereTests++;
     }
     if (!(t < *minT))
@@ -1569,7 +1569,7 @@ bool ProcessLineOfSightColModel(const float* line, const CMatrix* m, const CColM
     for (int i = 0; i < (short)data->m_nNumTriangles; i++) {
         CColTriangle* tri = data->m_pTriangles + i;
         if (!seeThrough || !gSurfaceInfos.IsSeeThrough(tri->m_nMaterial))
-            ProcessLineTriangle_412b10(l, (const CCompressedVector*)data->m_pVertices, tri, (char*)data->m_pTrianglePlanes + i * 10, cp, &t, &gStoredTri_9dd564);
+            ProcessLineTriangle_412b10(l, (const CCompressedVector*)data->m_pVertices, tri, (char*)data->m_pTrianglePlanes + i * sizeof(CColTrianglePlane), cp, &t, &gStoredTri_9dd564);
     }
     if (!(t < *minT))
         return false;
@@ -2030,7 +2030,7 @@ int ProcessColModels(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel* cmB, C
         cp = points + n;
         for (int j = 0; j < nTriB; j++) {
             int ti = gColTriIdxB_9de248[j];
-            if (ProcessSphereTriangle(s, (char*)dB->m_pVertices, dB->m_pTriangles + ti, (char*)dB->m_pTrianglePlanes + ti * 10, cp, &minD)) {
+            if (ProcessSphereTriangle(s, (char*)dB->m_pVertices, dB->m_pTriangles + ti, (char*)dB->m_pTrianglePlanes + ti * sizeof(CColTrianglePlane), cp, &minD)) {
                 if (!split || sphA->m_Surface.m_nPiece > 2 || n >= 31)
                     hit = true;
                 else {
@@ -2075,7 +2075,7 @@ int ProcessColModels(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel* cmB, C
                     gColLineHit_9de238[k] = 1;
             for (int j = 0; j < nTriB; j++) {
                 int ti = gColTriIdxB_9de248[j];
-                if (ProcessLineTriangle_412b10(l, (const CCompressedVector*)dB->m_pVertices, dB->m_pTriangles + ti, (char*)dB->m_pTrianglePlanes + ti * 10, lp, &lineDists[li], 0))
+                if (ProcessLineTriangle_412b10(l, (const CCompressedVector*)dB->m_pVertices, dB->m_pTriangles + ti, (char*)dB->m_pTrianglePlanes + ti * sizeof(CColTrianglePlane), lp, &lineDists[li], 0))
                     gColLineHit_9de238[k] = 1;
             }
             if (gColLineHit_9de238[k])
@@ -2146,7 +2146,7 @@ int ProcessColModels(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel* cmB, C
             for (int j = 0; j < nTriB; j++) {
                 int ti = gColTriIdxB_9de248[j];
                 tcp.field_28 = -1.0f;
-                if (ProcessSphereTriangle(s, (char*)dB->m_pVertices, dB->m_pTriangles + ti, (char*)dB->m_pTrianglePlanes + ti * 10, &tcp, &minD)) {
+                if (ProcessSphereTriangle(s, (char*)dB->m_pVertices, dB->m_pTriangles + ti, (char*)dB->m_pTrianglePlanes + ti * sizeof(CColTrianglePlane), &tcp, &minD)) {
                     const CColTrianglePlane* pl = planesB + ti;
                     float nx = pl->normalX * 0.000244140625;
                     float ny = pl->normalY * 0.000244140625;
@@ -2204,7 +2204,7 @@ int ProcessColModels(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel* cmB, C
                 const float* s = &gColSpheresB_9deea8[gColSphereIdxB_9deca8[k]].m_center.x;
                 for (int j = 0; j < nTriA; j++) {
                     int ti = gColTriIdxA_9dd698[j];
-                    if (ProcessSphereTriangle(s, (char*)dA->m_pVertices, dA->m_pTriangles + ti, (char*)dA->m_pTrianglePlanes + ti * 10, cp, &minD))
+                    if (ProcessSphereTriangle(s, (char*)dA->m_pVertices, dA->m_pTriangles + ti, (char*)dA->m_pTrianglePlanes + ti * sizeof(CColTrianglePlane), cp, &minD))
                         hit = true;
                 }
                 if (hit) {

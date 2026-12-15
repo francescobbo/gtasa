@@ -76,7 +76,7 @@ public:
     void Func_5cdc70(int v);                             // 0x5cdc70 sets field_54
     void Func_5cdc80(int i, short v);                    // 0x5cdc80 sets field_2d6[i]
     void Func_5cdca0(char v);                            // 0x5cdca0 sets field_4f
-    void Func_4075b0(int a0, int a1);                    // 0x4075b0 int view of +0x3c: (&m_nVehicleType)[a0] = a1 (Streaming.cpp)
+    void Func_4075b0(int index, int value);             // 0x4075b0 indexed dword store from +0x3c (Streaming.cpp)
     bool IsBitSet_407560(int bit);                       // 0x407560 bit of field_4e (signed byte at +0x4e, Streaming.cpp)
     void Func_5d7420(float v);                           // 0x5d7420 sets field_228 (GameStartup.cpp)
     void* GetDirtMaterial(int i);                            // 0x5f1800 m_apDirtMaterials[i] (save/SaveGame.cpp)
@@ -89,11 +89,21 @@ public:
     unsigned char m_nPlateType;                          // +0x31 (SetClump sets 0xff; the type argument of SetupClumpPlates 0x732e60)
     char m_szGameName[8];                                // +0x32 game name (gta-reversed; copied by 0x5cdbc0, 8 bytes)
     char pad_3a[2];                                      // +0x3a
-    int m_nVehicleType;                                  // +0x3c gta-reversed eVehicleType (index of the frame table 0x917730); 6 / 8 tested by SetClumpModelInfo 0x767fb0
-    float m_fWheelSizeFront;                             // +0x40 gta-reversed
-    float m_fWheelSizeRear;                              // +0x44 gta-reversed
-    short m_nWheelModelIndex;                                      // +0x48 set by 0x5cdbf0 together with the wheel sizes (gta-reversed: wheel model index)
-    unsigned short m_nHandlingId;                        // +0x4a gta-reversed; scripts read its low byte
+    union {
+        struct {
+            int m_nVehicleType;                          // +0x3c gta-reversed eVehicleType (index of the frame table 0x917730); 6 / 8 tested by SetClumpModelInfo 0x767fb0
+            union {
+                struct {
+                    float m_fWheelSizeFront;             // +0x40 gta-reversed
+                    float m_fWheelSizeRear;              // +0x44 gta-reversed
+                };
+                float m_fWheelSize[2];                   // +0x40 CBike and CBmx index front then rear
+            };
+            short m_nWheelModelIndex;                    // +0x48 set by 0x5cdbf0 together with the wheel sizes (gta-reversed: wheel model index)
+            unsigned short m_nHandlingId;                // +0x4a gta-reversed; scripts read its low byte
+        };
+        int m_typeAndWheelWords[4];                      // +0x3c word view through +0x48 for the store at 0x4075b0
+    };
     char m_nNumDoors;                                    // +0x4c gta-reversed (SetupComponents counts the door frames)
     signed char m_nVehicleClass;                         // +0x4d gta-reversed eVehicleClass (read as a signed char)
     char field_4e;                                       // +0x4e set by 0x5cdc60

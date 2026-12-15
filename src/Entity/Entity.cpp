@@ -491,10 +491,10 @@ void CEntity::Process2dEffects() {
                 break;
             case 7: {
                 m_flagBits.bit24 = 1;
-                char* lines = (char*)fx->u.t7.data;
+                char (*lines)[16] = (char (*)[16])fx->u.t7.data;
                 RpAtomic* atomic = Func_7340b0(fx->u.t7.f[0], fx->u.t7.f[1],
-                                           Func_729d80((unsigned short)fx->u.t7.w24), lines, lines + 0x10,
-                                           lines + 0x20, lines + 0x30, Func_729db0((unsigned short)fx->u.t7.w24),
+                                           Func_729d80((unsigned short)fx->u.t7.w24), lines[0], lines[1],
+                                           lines[2], lines[3], Func_729db0((unsigned short)fx->u.t7.w24),
                                            (unsigned char)Func_729df0((unsigned short)fx->u.t7.w24)); // the caller reads al
                 RwFrame* frame = atomic->parent;
                 RwFrameSetIdentity(frame);

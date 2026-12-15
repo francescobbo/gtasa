@@ -1,4 +1,5 @@
 #define CEVENT_VEHDMGWEAPON_INLINE // the original inlines the CEventVehicleDamageWeapon ctor (0x4b91f0 + vtable store)
+#include "EffectId.h"
 #include "Shadows.h"
 #include "ShadowLights.h"
 #include "VisibilityPlugins.h"
@@ -3013,7 +3014,7 @@ int FindRecord(intptr_t key);                          // 0x56c110
 extern CChain gChains[8];                        // 0xc09ae0
 // 0x70deb0
 void CVehicle::Func_70deb0() {
-    int index = FindRecord((intptr_t)this + 0xa320);
+    int index = FindRecord(MakeEffectId(this, 0xa320));
     if (index >= 0)
         gChains[index].Func_56c930();
     m_bombFlags &= 0x9f;
@@ -3021,17 +3022,17 @@ void CVehicle::Func_70deb0() {
 
 // 0x70def0
 void CVehicle::ReleasePickedUpEntityWithWinch() {
-    gChains[FindRecord((intptr_t)this + 0x1d)].Func_56c140();
+    gChains[FindRecord(MakeEffectId(this, 0x1d))].Func_56c140();
 }
 
 // 0x70df40
 CEntity* CVehicle::QueryPickedUpEntityWithWinch() {
-    return gChains[FindRecord((intptr_t)this + 0x1d)].held;
+    return gChains[FindRecord(MakeEffectId(this, 0x1d))].held;
 }
 
 // 0x70df80
 void CVehicle::SetRopeHeightForHeli(float value) {
-    gChains[FindRecord((intptr_t)this + 0x1d)].m_fWinchHeight = value;
+    gChains[FindRecord(MakeEffectId(this, 0x1d))].m_fWinchHeight = value;
 }
 
 // 0x71cff0
@@ -3091,7 +3092,7 @@ CVehicle::~CVehicle() {
         RwTextureDestroy(this->m_pCustomCarPlate);
         this->m_pCustomCarPlate = 0;
     }
-    int r = FindRecord((intptr_t)v + 0x1d);
+    int r = FindRecord(MakeEffectId(v, 0x1d));
     if (r >= 0)
         gChains[r].Func_56c930();
     if (!(v->m_physicalFlags & 0x20000000) && this->m_fHealth < 250.0)
@@ -3383,7 +3384,7 @@ bool CVehicle::DoTailLightEffect(int index, CMatrix* matrix, bool right, bool di
         red = (int)(brightness * 128.0);
     else if (lights)
         red = (int)(brightness * 96.0);
-    uintptr_t id = (uintptr_t)vehicle + (unsigned)right + 8 + index * 2;
+    uintptr_t id = MakeEffectId(vehicle, (unsigned)right + 8 + index * 2);
     float farClip = (float)(gCamera.LODDistMultiplier * 150.0);
     RegisterCorona(id, vehicle, (unsigned char)red, 0, 0, 128, &position, size, farClip, 1, 0, 1, 0, 0,
                    angle, 0, 0.5f, 0, 15.0f, 0, 0);
@@ -3511,7 +3512,7 @@ void CVehicle::DoHeadLightReflectionSingle(CMatrix* matrix, bool right) {
     point.z += 2.0f;
     point.x += side.x * offset.x;
     point.y += side.y * offset.x;
-    StoreVehicleLightShadow_74bdc0(vehicle, (intptr_t)vehicle + 0x16, gShadowTextures[7], &point,
+    StoreVehicleLightShadow_74bdc0(vehicle, MakeEffectId(vehicle, 0x16), gShadowTextures[7], &point,
                                    front.x * length, front.y * length, front.y * halfWidth, -front.x * halfWidth, 45, 45, 45, 7.0f);
 }
 
@@ -3527,7 +3528,7 @@ void CVehicle::DoHeadLightReflectionTwin(CMatrix* matrix) {
     point.x += front.x * distance;
     point.y += front.y * distance;
     point.z += 2.0f;
-    StoreVehicleLightShadow_74bdc0(vehicle, (intptr_t)vehicle + 0x16, gShadowTextures[6], &point,
+    StoreVehicleLightShadow_74bdc0(vehicle, MakeEffectId(vehicle, 0x16), gShadowTextures[6], &point,
                                    front.x * length, front.y * length, front.y * halfWidth, -front.x * halfWidth, 45, 45, 45, 7.0f);
 }
 
@@ -3659,7 +3660,7 @@ void CVehicle::DoVehicleLights(CMatrix* matrix, unsigned mode) {
                 // `cool` / `train` locals (the [esi+0x384] / [esi+0x594] tests repeat per use)
                 float angle = sqrtf(facing);
                 if (angle > (vehicle->m_nVehicleSubType == 6 && vehicle->m_modelIndex != 0x1c1 ? 0.85f : 0.9f) && distance < 40.0f) {
-                    RegisterCorona((uintptr_t)vehicle + 7, vehicle,
+                    RegisterCorona(MakeEffectId(vehicle, 7), vehicle,
                                    (v->m_pHandling->m_nHandlingFlags & 0x400000) ? 150 : 160,
                                    (v->m_pHandling->m_nHandlingFlags & 0x400000) ? 150 : 160,
                                    (v->m_pHandling->m_nHandlingFlags & 0x400000) ? 195 : 140, 255, &position,
@@ -3680,7 +3681,7 @@ void CVehicle::DoVehicleLights(CMatrix* matrix, unsigned mode) {
                 else
                     redGreen = (int)(210.0 * brightness);
                 int blue = (int)(((v->m_pHandling->m_nHandlingFlags & 0x400000) ? 255.0 : 195.0) * brightness);
-                RegisterCorona((uintptr_t)vehicle + 3, vehicle, redGreen, redGreen, blue, 128, &position, size,
+                RegisterCorona(MakeEffectId(vehicle, 3), vehicle, redGreen, redGreen, blue, 128, &position, size,
                                (float)(gCamera.LODDistMultiplier * 150.0), 1, 0, 1, 0, 0, angle, 0, 0.5f, 0, 15.0f, 0, 0);
             }
         }
@@ -3706,7 +3707,7 @@ void CVehicle::DoVehicleLights(CMatrix* matrix, unsigned mode) {
                 // `cool` / `train` locals (the [esi+0x384] / [esi+0x594] tests repeat per use)
                 float angle = sqrtf(facing);
                 if (angle > (vehicle->m_nVehicleSubType == 6 && vehicle->m_modelIndex != 0x1c1 ? 0.85f : 0.9f) && distance < 40.0f) {
-                    RegisterCorona((uintptr_t)vehicle + 6, vehicle,
+                    RegisterCorona(MakeEffectId(vehicle, 6), vehicle,
                                    (v->m_pHandling->m_nHandlingFlags & 0x400000) ? 150 : 160,
                                    (v->m_pHandling->m_nHandlingFlags & 0x400000) ? 150 : 160,
                                    (v->m_pHandling->m_nHandlingFlags & 0x400000) ? 195 : 140, 255, &position,
@@ -3727,7 +3728,7 @@ void CVehicle::DoVehicleLights(CMatrix* matrix, unsigned mode) {
                 else
                     redGreen = (int)(210.0 * brightness);
                 int blue = (int)(((v->m_pHandling->m_nHandlingFlags & 0x400000) ? 255.0 : 195.0) * brightness);
-                RegisterCorona((uintptr_t)vehicle + 2, vehicle, redGreen, redGreen, blue, 128, &position, size,
+                RegisterCorona(MakeEffectId(vehicle, 2), vehicle, redGreen, redGreen, blue, 128, &position, size,
                                (float)(gCamera.LODDistMultiplier * 150.0), 1, 0, 1, 0, 0, angle, 0, 0.5f, 0, 15.0f, 0, 0);
             }
         }
@@ -5142,7 +5143,7 @@ void __fastcall DraftFunc_70ad60_70ddb0(CVehicle* param_1) {
     unsigned char bVar1 = param_1->m_bombFlags >> 5 & 3;
     if (bVar1 != 0) {
         int iVar2;
-        uintptr_t key = (uintptr_t)param_1 + 0x1d;
+        uintptr_t key = MakeEffectId(param_1, 0x1d);
         unsigned int uVar3 = 0;
         float local_c = bVar1 == 3 ? -0.2f : -0.6f;
         iVar2 = FindRecord(key);
@@ -5159,7 +5160,7 @@ void __fastcall DraftFunc_70ad60_70ddb0(CVehicle* param_1) {
         tmp.z = local_c;
         CVector out;
         MultiplyMatrixWithVector((&out), (CMatrix*)((uintptr_t)param_1->m_matrix), &tmp);
-        SetupChain((intptr_t)param_1 + 0x1d, param_1->m_bombFlags >> 5 & 3, out, 0, uVar3, 1, param_1, 20000); // matches only as a by-value triple; callee is SetupChain (0x56d120)
+        SetupChain(MakeEffectId(param_1, 0x1d), param_1->m_bombFlags >> 5 & 3, out, 0, uVar3, 1, param_1, 20000); // matches only as a by-value triple; callee is SetupChain (0x56d120)
     }
     return;
 }
@@ -5167,7 +5168,7 @@ void __fastcall DraftFunc_70ad60_70ddb0(CVehicle* param_1) {
 // 0x70df10
 void CVehicle::PickUpEntityWithWinch(CEntity* entity) {
     CVehicle* param_1 = this;
-    int i = FindRecord((intptr_t)param_1 + 0x1d);
+    int i = FindRecord(MakeEffectId(param_1, 0x1d));
     gChains[i].Func_56cc70(entity);
 }
 

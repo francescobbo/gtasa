@@ -727,20 +727,21 @@ void Func_7060b0(class CTrain* param_1);                                        
 void SetTrainPosition(class CTrain* param_1, CVector pos);                                         // 0x707480
 void Func_5a0f90(unsigned handle, char v);                                                       // 0x5a0f90
 // 0x7c4 / 0x7c6: the entity (object / vehicle) turned to the quaternion in params 1..4, position kept
-static __forceinline void SetEntityQuat_p2(CPhysical* e, int* p) { // the original inlines it at both commands
+static __forceinline void SetEntityQuat_p2(CPhysical* e, const tScriptParam* p) { // the original inlines it at both commands
     CQuaternion q;
-    for (int i = 0; i < 4; i++)
-        (&q.x)[i] = *(float*)&p[i + 1];
+    q.x = p[1].fParam;
+    q.y = p[2].fParam;
+    q.z = p[3].fParam;
+    q.w = p[4].fParam;
     RwMatrix rw;
     q.Get(&rw);
     CPlaceable* pl = (CPlaceable*)e;
-    float* src = pl->m_matrix ? &pl->m_matrix->pos.x : &pl->m_placement.x;
-    float pos[3] = {src[0], src[1], src[2]};
+    CVector pos = *PLACEABLE_POS(pl);
     {
         CMatrix m(&rw, false);
         pl->SetMatrix(&m);
     }
-    pl->SetPosnV((CVector*)pos);
+    pl->SetPosnV(&pos);
 }
 // 0x7c3: the quaternion of the entity's frame matrix into params 0..3
 static __forceinline void GetEntityQuat_p2(CCutsceneObject* e, tScriptParam* p) {
@@ -968,11 +969,11 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             return 0;
         case 0x7c4: // object (handle) turned to quaternion (4)
             CollectParameters(5);
-            SetEntityQuat_p2((CPhysical*)gObjectPool->GetAtRef(gScriptParams[0].iParam), &gScriptParams[0].iParam);
+            SetEntityQuat_p2((CPhysical*)gObjectPool->GetAtRef(gScriptParams[0].iParam), gScriptParams);
             return 0;
         case 0x7c6: // vehicle (handle) turned to quaternion (4)
             CollectParameters(5);
-            SetEntityQuat_p2((CPhysical*)gVehiclePool->GetAtRef(gScriptParams[0].iParam), &gScriptParams[0].iParam);
+            SetEntityQuat_p2((CPhysical*)gVehiclePool->GetAtRef(gScriptParams[0].iParam), gScriptParams);
             return 0;
         case 0x7c7: { // vehicle (handle) 0x707480 (x, y, z)
             CollectParameters(4);

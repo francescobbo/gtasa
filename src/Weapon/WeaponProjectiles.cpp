@@ -1,3 +1,4 @@
+#include "EffectId.h"
 #include "AEExplosionAudioEntity.h"
 // Boundary: one original object, proven by the dynamic initialisers: the thunks 0x89cf50, 0x89cf70, 0x89cf90,
 // 0x89cfa0, 0x89cfc0, 0x89cfe0, 0x89d000 and 0x89e0f0 / 0x89e110 define g_d14250, g_d143d0, gExplosionAudio_76a,
@@ -30,6 +31,7 @@
 #include "ColLine.h"
 #include "ColData.h"
 #include "ColTriangle.h"
+#include "ColTrianglePlane.h"
 #include "CompressedVector.h"
 #include "SurfaceInfos.h"
 #include "Automobile.h"
@@ -2909,7 +2911,7 @@ bool CWeapon::Func_76da70(CVector* out, float* outDist) {
     out->z = pos.z;
     *outDist = (float)(w / 20.0);
     // the corona id is the weapon's address plus 7 (a unique id; 32 bits in the original)
-    RegisterCorona((uintptr_t)this + 7, 0, 0x80, 0, 0, 0xff, &cp.point, 1.2f, 50.0f, 0, 0,
+    RegisterCorona(MakeEffectId(this, 7), 0, 0x80, 0, 0, 0xff, &cp.point, 1.2f, 50.0f, 0, 0,
                    1, 0, 1, 0.0f, 0, 1.5f, 0, 15.0f, 0, 0);
     return true;
 }
@@ -3604,7 +3606,7 @@ void CheckForShootingVehicleOccupant_768(CEntity** hit, CColPoint* cp, int weapo
                     for (short i = 0; i < (short)data->m_nNumTriangles; i++) {
                         if (gSurfaceInfos.IsGlass(data->m_pTriangles[i].m_nMaterial) &&
                             TestLineTriangle_412580(&line.start.x, (const CCompressedVector*)data->m_pVertices,
-                                                    &data->m_pTriangles[i], (char*)data->m_pTrianglePlanes + i * 10)) {
+                                                    &data->m_pTriangles[i], (char*)data->m_pTrianglePlanes + i * sizeof(CColTrianglePlane))) {
                             CAutomobile* car = (CAutomobile*)vh;
                             if (car->m_damageManager.ProgressPanelDamage(4)) {
                                 if (car->m_damageManager.GetPanelStatus(4) == 2)

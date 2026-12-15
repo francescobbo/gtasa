@@ -3360,8 +3360,9 @@ __forceinline void CMenuMgr::MapPageInput_58b040() {
     }
     if ((signed char)this->m_nSysMenu >= 0) {
         const signed char row = Func_59d7c0_8d8(this->m_nSysMenu);
-        if (row >= 0) {
-            (&this->m_ShowLocationsBlips)[row] = !(&this->m_ShowLocationsBlips)[row];
+        if (row >= 0 && row < 5) {
+            char* filters[] = {&m_ShowLocationsBlips, &m_ShowContactsBlips, &m_ShowMissionBlips, &m_ShowOtherBlips, &m_ShowGangAreaBlips};
+            *filters[row] = !*filters[row];
             char on[5][10];
             if (this->m_ShowLocationsBlips) strcpy(on[0], "FEM_ON"); else strcpy(on[0], "FEM_OFF");
             if (this->m_ShowContactsBlips) strcpy(on[1], "FEM_ON"); else strcpy(on[1], "FEM_OFF");

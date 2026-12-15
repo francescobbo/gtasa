@@ -93,7 +93,7 @@ bool CTaskSimpleUninterruptable::ProcessPed(CPed* p) { return false; }
 
 // 0x440dd0
 // (a thiscall member of an unidentified class: this + index * 8, the address of an 8-byte element; no caller)
-void* __fastcall Func_440dd0(void* self, int, int a0) { return (char*)self + a0 * 8; }
+void* __fastcall Func_440dd0(char (*self)[8], int, int a0) { return self[a0]; }
 
 // 0x440df0
 char Func_440df0() { return gEntryExitState != 0; }

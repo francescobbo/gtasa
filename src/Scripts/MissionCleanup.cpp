@@ -520,8 +520,14 @@ void CMissionCleanup::Process() {
     ((CPed*)gPlayerInfos[0].m_ped)->EnableSpeech();
     ((CPed*)gPlayerInfos[0].m_ped)->EnableAllSpeech();
     CPad::GetPad(0)->SetDrunkInputDelay(0);
-    for (int k = 0x118; k <= 0x11f; k++)
-        (&CPad::GetPad(0)->bApplyBrakes)[k - 0x118] = 0; // +0x118..+0x11f: the eight bool flags
+    CPad::GetPad(0)->bApplyBrakes = false;
+    CPad::GetPad(0)->bDisablePlayerEnterCar = false;
+    CPad::GetPad(0)->bDisablePlayerDuck = false;
+    CPad::GetPad(0)->bDisablePlayerFireWeapon = false;
+    CPad::GetPad(0)->bDisablePlayerFireWeaponWithL1 = false;
+    CPad::GetPad(0)->bDisablePlayerCycleWeapon = false;
+    CPad::GetPad(0)->bDisablePlayerJump = false;
+    CPad::GetPad(0)->bDisablePlayerDisplayVitalStats = false;
     gPlayerInfos[0].m_bCanDoDriveBy = 1;
     CTask* t = gPlayerInfos[0].m_ped->m_intelligence->GetTaskManager()->FindTaskByTypeInSlot(3, 0x640);
     if (t) {

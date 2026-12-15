@@ -739,9 +739,19 @@ void CMatrix::Attach(RwMatrix* rw, bool o) {
         RwMatrixDestroy(m_attached);
     m_attached = rw;
     m_ownsAttached = o;
-    for (int r = 0; r < 4; r++)
-        for (int c = 0; c < 3; c++)
-            (&right.x)[r * 4 + c] = (&rw->right.x)[r * 4 + c];
+    // Component assignments preserve the original load/store order and skip the flags and padding.
+    right.x = rw->right.x;
+    right.y = rw->right.y;
+    right.z = rw->right.z;
+    up.x = rw->up.x;
+    up.y = rw->up.y;
+    up.z = rw->up.z;
+    at.x = rw->at.x;
+    at.y = rw->at.y;
+    at.z = rw->at.z;
+    pos.x = rw->pos.x;
+    pos.y = rw->pos.y;
+    pos.z = rw->pos.z;
 }
 
 // 0x5b24f0

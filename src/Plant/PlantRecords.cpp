@@ -120,9 +120,9 @@ void Func_5f72d0(CPlantLocTri** from, CPlantLocTri** to, CPlantLocTri* r) {
 
 // 0x5f7440
 void CPlantLocTri::Func_5f7440() {
-    field_40 = 0;
-    field_42 = 0;
-    field_44 = 0;
+    m_plantCounts[0] = 0;
+    m_plantCounts[1] = 0;
+    m_plantCounts[2] = 0;
     if (m_flags & 4)
         gProcObjMan.Func_5bb430(this);
     if ((m_flags & 2) && !(m_flags & 1)) {

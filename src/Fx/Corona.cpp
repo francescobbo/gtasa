@@ -1,3 +1,4 @@
+#include "EffectId.h"
 #include "Draw.h"
 #include "RGBAEmptyDtor.h"
 #include "Common.h"
@@ -1112,7 +1113,7 @@ void CEntity::ProcessLightsForEntity() {
                     pos.x = tc.x + pos.x;
                     pos.y = tc.y + pos.y;
                     pos.z = tc.z + pos.z;
-                    RegisterCorona(((uintptr_t)eb + u + 0x21), 0,
+                    RegisterCorona(MakeEffectId(eb, u + 0x21), 0,
                                    (unsigned char)(int)(f * (gCurColours.m_nSunCoreRed + 0x1fe) / 3.0),
                                    (unsigned char)(int)((gCurColours.m_nSunCoreGreen + 0x1fe) * f / 3.0),
                                    (unsigned char)(int)(f * (gCurColours.m_nSunCoreBlue + 0x1fe) / 3.0),

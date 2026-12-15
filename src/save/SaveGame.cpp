@@ -803,8 +803,9 @@ void CSimpleVariablesSaveStructure::Construct() {
     GxtCopy(m_szSaveName, name);
     int len = GxtStrlen_735ce0(m_szSaveName);
     m_szSaveName[len] = 0;
-    if (len > 0x16)
-        GxtCopy(m_szSaveName + 0x12, gxtDots);
+    const int ellipsisStart = 18;
+    if (len > 22)
+        GxtCopy(&m_szSaveName[ellipsisStart], gxtDots);
     m_szSaveName[0x17] = 0;
     m_nVersionId = GetCurrentVersionNumber();
     m_MissionPackGame = gMissionPackGame;
@@ -2407,7 +2408,9 @@ bool LoadRadar() {
         CEntryExit*& entry = *(CEntryExit**)cursor;
         LoadDataFromWorkBuffer((void*)(cursor - offsetof(tRadarTrace, m_entryExit)), sizeof(tRadarTrace)); // file32: tRadarTrace_File32
         if (entry) {
-            intptr_t index = (intptr_t)entry - 1;
+            // The file encodes a one-based pool index in the pointer slot.
+            intptr_t savedIndex = (intptr_t)entry;
+            intptr_t index = savedIndex - 1;
             entry = gEntryExits->flags[index].free ? 0 : &gEntryExits->objects[index];
         }
         cursor += sizeof(tRadarTrace);

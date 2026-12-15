@@ -140,9 +140,10 @@ void CMemoryHeap::Init(void* mem, unsigned size, int lists) {
     m_FreeListBegin.m_Next->m_Prev = first;
     first->m_Prev = &m_FreeListBegin;
     m_FreeListBegin.m_Next = first;
+    m_paCommonSizes = 0;
     if ((char)lists) {
-        m_paCommonSizes = 0;
         m_paCommonSizes = (CommonSize*)Malloc(0x40 * sizeof(CommonSize));
+        if (!m_paCommonSizes) return;
         for (int i = 0, sz = 0x10; i < 0x40; i++, sz += 0x10) {
             CommonSize* l = &m_paCommonSizes[i];
             l->m_ListEnd.m_Prev = &l->m_ListStart;
@@ -446,6 +447,8 @@ void CMemoryHeap::FillInBlockData(HeapFreeBlockDesc* dst, HeapBlockDesc* endBloc
 
 // 0x763530
 void* CMemoryHeap::Malloc(unsigned size) {
+    if (size > ~0xfu) return 0;
+    if (!size) size = 0x10; // a free block needs room for two links
     if (size & 0xf)
         size = (size & ~0xfu) + 0x10;
     if (m_paCommonSizes != 0 && size <= 0x400) {
@@ -530,6 +533,8 @@ void* CMemoryHeap::Realloc(void* p, unsigned size) {
     if (!p)
         return Malloc(size);
     HeapFreeBlockDesc* node = (HeapFreeBlockDesc*)((HeapBlockDesc*)p - 1);
+    if (size > ~0xfu) return 0;
+    if (!size) size = 0x10; // a free block needs room for two links
     if (size & 0xf)
         size = (size & ~0xfu) + 0x10;
     unsigned sA = node->m_nSize;
@@ -740,7 +745,7 @@ HeapFreeBlockDesc* CMemoryHeap::WhereShouldMemoryMove(void* p) {
     if (after->m_bInUse == 0)
         esi = a + after->m_nSize + sizeof(HeapBlockDesc);
     HeapBlockDesc* q = h->m_PrevBlock;
-    if (q->m_bInUse == 0)
+    if (q && q->m_bInUse == 0)
         esi += q->m_nSize + sizeof(HeapBlockDesc);
     if (esi == a)
         return 0;

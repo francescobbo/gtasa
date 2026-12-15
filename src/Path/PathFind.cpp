@@ -830,7 +830,7 @@ void CPathFind::RemoveInterior(int param_2) {
     do {
         int area = 64 + local_93f584; // the interior's node area (its m_interiorIDs slot is local_93f584)
         if (param_1->m_interiorIDs[local_93f584] == param_2) {
-            int* local_10 = &param_1->field_2544[0];
+            const int linksPerArea = 16;
             param_1->m_interiorIDs[local_93f584] = 0xffffffff;
             int scanArea = 0; // node area being scanned, 0..63 (was piVar10 + local_c)
             do {
@@ -880,24 +880,23 @@ void CPathFind::RemoveInterior(int param_2) {
                                         iVar6 = iVar6 + 6;
                                     } while (iVar6 < 0xc);
                                     iVar6 = 0;
-                                    int* piVar9 = local_10;
+                                    int* piVar9 = &param_1->field_2544[scanArea * linksPerArea];
                                     do {
                                         if (*piVar9 == node->field_10) {
-                                            node->field_10 = (unsigned short)param_1->field_1544[scanArea * 16 + iVar6];
-                                            param_1->field_1544[scanArea * 16 + iVar6] = 0xffffffff;
-                                            param_1->field_2544[scanArea * 16 + iVar6] = 0xffffffff;
+                                            node->field_10 = (unsigned short)param_1->field_1544[scanArea * linksPerArea + iVar6];
+                                            param_1->field_1544[scanArea * linksPerArea + iVar6] = 0xffffffff;
+                                            param_1->field_2544[scanArea * linksPerArea + iVar6] = 0xffffffff;
                                             break;
                                         }
                                         iVar6 = iVar6 + 1;
                                         piVar9 = piVar9 + 1;
-                                    } while (iVar6 < 0x10);
+                                    } while (iVar6 < linksPerArea);
                                 }
                             }
                         }
                         local_20 = local_20 + 1;
                     } while (local_20 < param_1->m_anNumNodes[scanArea]);
                 }
-                local_10 = local_10 + 0x10;
                 scanArea = scanArea + 1;
             } while (scanArea < 64);
             RwFree(param_1->m_pPathNodes[area]);
@@ -1757,7 +1756,7 @@ uintptr_t CPathFind::MarkRoadNodeAsDontWander(unsigned int x, unsigned int y, un
     if ((unsigned short)node != 0xffff) {
         CPathNode* iVar2 = m_pPathNodes[(unsigned short)node] + (node >> 16);
         iVar2->f19_2 = 1;
-        return (uintptr_t)iVar2 + 0x19;
+        return (uintptr_t)&iVar2->m_flags19;
     }
     return node;
 }

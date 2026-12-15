@@ -1545,28 +1545,28 @@ void CTaskSimpleJump::CheckIfJumpBlocked(CPed* ped) { // name from gta-reversed
     CBaseModelInfo* rec = gModelInfos[p->m_modelIndex];
     CColData* tbl = rec->m_pColModel->m_pColData;
     CMatrix* s = p->m_matrix;
-    float* v = s ? &s->pos.x : &p->m_placement.x;
     float sx = (float)(s->up.x * 0.25);
     float sy = (float)(s->up.y * 0.25);
     float sz = (float)(s->up.z * 0.25);
-    CVector sphere = CVector(v[0] + sx, v[1] + sy, v[2] + sz);
+    const CVector& pos = *PLACEABLE_POS(p);
+    CVector sphere(pos.x + sx, pos.y + sy, pos.z + sz + tbl->m_pSpheres[2].m_center.z);
     field_22 = TestSphereAgainstWorld(sphere, 0.25f, 0, true, true, false, true, false, false) != 0;
+    // Save by value before SetPosnV moves the ped for the collision test (0x6a93c6).
+    CVector saved = *PLACEABLE_POS(p);
     CVector vec = CVector(sx, sy, sz);
     CVector tb = CVector(0.0f, 0.0f, 0.75f);
-    tb = *MultiplyMatrixWithVector(&vec, s, &tb);
+    tb = *MultiplyMatrixWithVector(&vec, p->m_matrix, &tb);
     ((CPlaceable*)p)->SetPosnV(&tb);
     short n = (short)tbl->m_nNumSpheres;
     for (int i = 0; i < n; i++)
         tbl->m_pSpheres[i].m_radius = 0.3f;
     if (p->TestCollision(0)) field_21 = 1;
-    if (s) {
-        (&s->pos.x)[0] = v[0];
-        (&s->pos.x)[1] = v[1];
-        (&s->pos.x)[2] = v[2];
+    if (p->m_matrix) {
+        p->m_matrix->pos = saved;
     } else {
-        (&p->m_placement.x)[0] = v[0];
-        (&p->m_placement.x)[1] = v[1];
-        (&p->m_placement.x)[2] = v[2];
+        p->m_placement.x = saved.x;
+        p->m_placement.y = saved.y;
+        p->m_placement.z = saved.z;
     }
     for (int i = 0; i < n; i++)
         tbl->m_pSpheres[i].m_radius = 0.35f;

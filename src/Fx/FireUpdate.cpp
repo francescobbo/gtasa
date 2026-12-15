@@ -1,5 +1,6 @@
 // Boundary: unproven: objmap high at 0x54a290; CFire::ProcessFire and CFireMgr::Update (fire records and fire manager update) and their static helper
 // floating range; this unit takes the low end). Evidence: 0x54b9e0 calls 0x54e240 (LoadingScreen, 0x54c4d0-
+#include "EffectId.h"
 #include "Shadows.h"
 #include "Common.h"
 #include "ShadowLights.h"
@@ -436,7 +437,7 @@ __declspec(noinline) void CFireMgr::Update() {
                                (unsigned char)(g_93f816_54a * f), 0xff, &cp, csz, 70.0f, 1, 2, 0, 0, 0, 0.0f, 0, 1.5f, 0,
                                15.0f, 0, 0);
                 cp.z = (float)(cp.z + 2.0);
-                RegisterCorona((uintptr_t)rec + 1, 0, (unsigned char)(g_93f814_54a * f), (unsigned char)(g_93f815_54a * f),
+                RegisterCorona(MakeEffectId(rec, 1), 0, (unsigned char)(g_93f814_54a * f), (unsigned char)(g_93f815_54a * f),
                                (unsigned char)(g_93f816_54a * f), 0xff, &cp, csz, 70.0f, 1, 0, 0, 0, 0, 0.0f, 0, 1.5f, 0,
                                15.0f, 0, 0);
                 CVector rt = gCamera.m_cameraMatrix.right;
@@ -447,14 +448,14 @@ __declspec(noinline) void CFireMgr::Update() {
                 cp.x = t2.x + cp.x;
                 cp.y = t2.y + cp.y;
                 cp.z = t2.z + cp.z;
-                RegisterCorona((uintptr_t)rec + 2, 0, (unsigned char)(g_93f814_54a * f), (unsigned char)(g_93f815_54a * f),
+                RegisterCorona(MakeEffectId(rec, 2), 0, (unsigned char)(g_93f814_54a * f), (unsigned char)(g_93f815_54a * f),
                                (unsigned char)(g_93f816_54a * f), 0xff, &cp, csz, 70.0f, 1, 0, 0, 0, 0, 0.0f, 0, 1.5f, 0,
                                15.0f, 0, 0);
                 CVector t3 = CVector((float)(rt.x * 4.0), (float)(rt.y * 4.0), (float)(rt.z * 4.0));
                 cp.x = cp.x - t3.x;
                 cp.y = cp.y - t3.y;
                 cp.z = cp.z - t3.z;
-                RegisterCorona((uintptr_t)rec + 3, 0, (unsigned char)(g_93f814_54a * f), (unsigned char)(g_93f815_54a * f),
+                RegisterCorona(MakeEffectId(rec, 3), 0, (unsigned char)(g_93f814_54a * f), (unsigned char)(g_93f815_54a * f),
                                (unsigned char)(g_93f816_54a * f), 0xff, &cp, csz, 70.0f, 1, 0, 0, 0, 0, 0.0f, 0, 1.5f, 0,
                                15.0f, 0, 0);
             }

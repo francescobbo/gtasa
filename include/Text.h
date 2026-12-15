@@ -13,7 +13,7 @@ struct CKeyArray {
     };
     ~CKeyArray(); // 0x6cd970
     bool Load(unsigned size, FILE* f, int* offset, bool skipRead); // 0x6cce50
-    void Update(uintptr_t base);
+    void Update(uintptr_t base); // uintptr_t: unsigned int on MSVC x86 (same code), a whole pointer on 64-bit
     Key* BinarySearch(unsigned hash, Key* entries, short lo, short hi);
     char* Search(const char* key, bool* found); // 0x6cd9d0
     void Unload();                              // 0x6ccee0

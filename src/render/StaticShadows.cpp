@@ -1,3 +1,4 @@
+#include "EffectId.h"
 #include "Common.h"
 #include "ColourSet_577.h"
 #include "ColPoint.h"
@@ -1549,7 +1550,7 @@ void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind) {
     CVector& speed = *(CVector*)(&vehicle->m_vecMoveSpeed.x);
     unsigned char color = (unsigned char)intensity;
     if (sqrtf(speed.x * speed.x + speed.y * speed.y + speed.z * speed.z) * gTimeStep <= 0.1f && !force) { // Magnitude, inline
-        StoreStaticShadow((uintptr_t)vehicle + 1, 1, texture, &position, front.x, front.y, side.x, side.y,
+        StoreStaticShadow(MakeEffectId(vehicle, 1), 1, texture, &position, front.x, front.y, side.x, side.y,
                           intensity, color, color, color, 4.5f, 1.0f, 0.0f, 0, 0.1f);
     } else {
         StoreShadowToBeRendered(1, texture, &position, front.x, front.y, side.x, side.y,
@@ -1621,7 +1622,7 @@ void StoreShadowForPole_74c090(CEntity* e, float x, float y, float z, float heig
     float fy = -gSunDirs[gTimeCycleIndex][1] * half;
     pos.x += fx;
     pos.y += fy;
-    StoreStaticShadow((uintptr_t)e + 0x33 + id, 1, gShadowTextures[11], &pos, fx, fy,
+    StoreStaticShadow(MakeEffectId(e, 0x33 + id), 1, gShadowTextures[11], &pos, fx, fy,
                       width * gTc_c0d128[gTimeCycleIndex],
                       width * gTc_c0d0e8[gTimeCycleIndex], (short)(a * 2 / 3), 0, 0, 0, 9.0f, 1.0f,
                       40.0f, 0, 0.0f);
