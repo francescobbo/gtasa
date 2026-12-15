@@ -514,7 +514,6 @@ extern float g_c354d8_599; // 0xc354d8 (alpha)
 unsigned AppendKey(unsigned key, const char* s);       // 0x54d0d0
 void* FindTextureByKey(void* dict, unsigned key); // 0x761cc0
 extern char gStarsShown_c36338;
-extern unsigned char gChaosColour_c36354[3]; // 0xc36354 (rgb)
 struct CTask;
 extern int gDrawCrossHair; // 0xabbe14 (crosshair forced: 2 the textured one)
 #define Set_59a(rc, l, t, r, b) (rc.left = (l), rc.top = (t), rc.right = (r), rc.bottom = (b))

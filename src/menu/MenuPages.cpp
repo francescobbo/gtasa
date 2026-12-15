@@ -531,7 +531,6 @@ float g_c354d8_599; // 0xc354d8 (alpha)
 unsigned AppendKey(unsigned key, const char* s);       // 0x54d0d0
 void* FindTextureByKey(void* dict, unsigned key); // 0x761cc0
 char gStarsShown_c36338; // 0xc36338
-unsigned char gChaosColour_c36354[3]; // 0xc36354 (rgb)
 struct CTask;
 int gDrawCrossHair; // 0xabbe14 (crosshair forced: 2 the textured one); name: Android CTheScripts::bDrawCrossHair
 #define Set_59a(rc, l, t, r, b) (rc.left = (l), rc.top = (t), rc.right = (r), rc.bottom = (b))
@@ -1789,9 +1788,10 @@ void DrawWanted() {
                 PrintString(x, y, (const char*)buf);
             }
         } else if (i < chaos && (CTimer::m_FrameCounter & 4)) {
-            FontSetColor(CRGBA((unsigned char)(int)(gChaosColour_c36354[0] * 0.800000011920929),
-                                      (unsigned char)(int)(gChaosColour_c36354[1] * 0.800000011920929),
-                                      (unsigned char)(int)(gChaosColour_c36354[2] * 0.800000011920929), a));
+            const unsigned char* gold = (const unsigned char*)&gHudColours.m_colours[6];
+            FontSetColor(CRGBA((unsigned char)(int)(gold[0] * 0.800000011920929),
+                               (unsigned char)(int)(gold[1] * 0.800000011920929),
+                               (unsigned char)(int)(gold[2] * 0.800000011920929), a));
             PrintString(x, Func_594c20(gPlayerIndex, (float)(SH / 448.0 * 114.0), 12), (const char*)buf);
         } else {
             FontSetEdge(0);
