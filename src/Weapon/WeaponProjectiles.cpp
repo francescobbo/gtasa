@@ -3258,7 +3258,7 @@ bool CWeapon::Func_771be0(CEntity* owner, float* from, CEntity* target, float* a
             dv.y = cos(rad);  // 0x854350
             dv.z = 0.0f;
             if ((owner->m_typeStatus & 7) == 3 && ((CPed*)owner)->m_playerData != 0) {
-                dv.z = -tan(((CPed*)owner)->m_playerData->m_fLookPitch); // 0x857060 is tan (as in Func_515cb0)
+                dv.z = -tan(((CPed*)owner)->m_playerData->m_fLookPitch); // 0x857060 is tan
                 (&dv)->Normalise();                           // 0x5b3380
             }
             l20.x = dv.x + org.x;

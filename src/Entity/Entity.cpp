@@ -7,6 +7,7 @@
 #include "C2dEffect.h"
 #include "Maths.h"
 #include "Pickups.h"
+#include "ModelIndices.h"
 #include "DataGlobals.h"
 #include "Camera.h"
 #include "ColModel.h"
@@ -38,9 +39,9 @@
 #include "rw_api.h"
 #include "ScriptEffects.h"
 float gWindTable_93f738[35] = {0.0f, 0.3f, 0.6f, 0.85f, 0.99f, 0.97f, 0.65f, 0.15f, -0.1f, 0.0f, 0.35f, 0.57f, 0.55f, 0.35f, 0.45f, 0.67f, 0.73f, 0.45f, 0.25f, 0.35f, 0.35f, 0.11f, 0.13f, 0.21f, 0.28f, 0.28f, 0.22f, 0.1f, 0.0f, -0.1f, -0.17f, -0.12f, 0.0003125f, 0.02f, 27.777779f}; // 0x93f738
-unsigned short g_93fda0 = 65535; // 0x93fda0
-unsigned short g_93fda4 = 65535; // 0x93fda4
-unsigned short g_93fda8 = 65535; // 0x93fda8
+unsigned short MI_SINGLESTREETLIGHTS1 = 65535; // 0x93fda0
+unsigned short MI_SINGLESTREETLIGHTS2 = 65535; // 0x93fda4
+unsigned short MI_SINGLESTREETLIGHTS3 = 65535; // 0x93fda8
 unsigned short g_93fdac = 65535; // 0x93fdac
 unsigned short g_93fe20 = 65535; // 0x93fe20
 unsigned short g_93fe28 = 65535; // 0x93fe28
@@ -142,7 +143,7 @@ bool CEntity::HasPreRenderEffects() {
         m_modelIndex == g_93ff88 || m_modelIndex == g_93ffc8 || m_modelIndex == g_93ff84 ||
         m_modelIndex == g_93ffa0 || m_modelIndex == g_93ffe8 || IsGlassModel(this) ||
         m_type == 4 && (((CObject*)this)->m_objectFlags & 1) || IsTrafficLight(m_modelIndex) || // +0x140: a CObject field
-        m_modelIndex == g_93fda0 || m_modelIndex == g_93fda4 || m_modelIndex == g_93fda8 ||
+        m_modelIndex == MI_SINGLESTREETLIGHTS1 || m_modelIndex == MI_SINGLESTREETLIGHTS2 || m_modelIndex == MI_SINGLESTREETLIGHTS3 ||
         m_modelIndex == g_93fdac)
         return true;
     mi = gModelInfos[m_modelIndex];
@@ -1403,19 +1404,19 @@ void CEntity::PreRender() {
         StoreShadowForPole_74c090(e, 2.957f, 0.147f, 0.0f, 16.0f, 0.4f, 0);
     } else if (id == g_93fd80)
         DisplayActualLight(this);
-    else if (id == g_93fd84) {
+    else if (id == MI_TRAFFICLIGHTS_MIAMI) {
         DisplayActualLight(this);
         StoreShadowForPole_74c090(e, 4.81f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
-    } else if (id == g_93fd8c) {
+    } else if (id == MI_TRAFFICLIGHTS_TWOVERTICAL) {
         DisplayActualLight(this);
         StoreShadowForPole_74c090(e, 7.503f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
-    } else if (id == g_93fd90 || id == g_93fd94 || id == g_93fd9c || id == g_93fd98)
+    } else if (id == MI_TRAFFICLIGHTS_3 || id == MI_TRAFFICLIGHTS_4 || id == MI_TRAFFICLIGHTS_GAY || id == MI_TRAFFICLIGHTS_5)
         DisplayActualLight(this);
-    else if (id == g_93fda0)
+    else if (id == MI_SINGLESTREETLIGHTS1)
         StoreShadowForPole_74c090(e, 0.744f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
-    else if (id == g_93fda4)
+    else if (id == MI_SINGLESTREETLIGHTS2)
         StoreShadowForPole_74c090(e, 0.043f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
-    else if (id == g_93fda8)
+    else if (id == MI_SINGLESTREETLIGHTS3)
         StoreShadowForPole_74c090(e, 1.143f, 0.145f, 0.0f, 16.0f, 0.4f, 0);
     else if (id == g_93fdac)
         StoreShadowForPole_74c090(e, 0.0f, -0.048f, 0.0f, 16.0f, 0.4f, 0);

@@ -15,6 +15,7 @@
 #include "WeaponEffectRecord.h"
 #include "CWeaponModelInfo.h"
 #include "RGBA.h"
+#include "ModelIndices.h"
 #include "DataGlobals.h"
 #include "RealTimeShadowManager.h"
 #include "Entity.h"
@@ -68,9 +69,9 @@
 #include "Game.h"
 unsigned short g_93fd80 = 65535; // 0x93fd80
 unsigned short g_93fd88 = 65535; // 0x93fd88
-unsigned short g_93fd8c = 65535; // 0x93fd8c
-unsigned short g_93fdb0 = 65535; // 0x93fdb0
-unsigned short g_93fdb4 = 65535; // 0x93fdb4
+unsigned short MI_TRAFFICLIGHTS_TWOVERTICAL = 65535; // 0x93fd8c
+unsigned short MI_STREETLAMP1 = 65535; // 0x93fdb0
+unsigned short MI_STREETLAMP2 = 65535; // 0x93fdb4
 unsigned short g_93fdb8 = 65535; // 0x93fdb8
 unsigned short gModelId_93fdbc = 65535; // 0x93fdbc
 unsigned short gModelId_93fdc0 = 65535; // 0x93fdc0
@@ -100,12 +101,12 @@ unsigned short gPickupModel_93fe68 = 65535; // 0x93fe68
 unsigned short g_93fe6c = 65535; // 0x93fe6c
 unsigned short gModel_93fe7c = 65535; // 0x93fe7c
 unsigned short g_93fe80 = 65535; // 0x93fe80
-unsigned short g_93fe84 = 65535; // 0x93fe84
+unsigned short MI_BOLLARDLIGHT = 65535; // 0x93fe84
 unsigned short g_93fe98 = 65535; // 0x93fe98
-unsigned short g_93fe9c = 65535; // 0x93fe9c
+unsigned short MI_MLAMPPOST = 65535; // 0x93fe9c
 unsigned short gModelId_93fea0 = 65535; // 0x93fea0
 unsigned short gModelId_93fea4 = 65535; // 0x93fea4
-unsigned short g_93fea8 = 65535; // 0x93fea8
+unsigned short MI_TELPOLE02 = 65535; // 0x93fea8
 unsigned short g_93feac = 65535; // 0x93feac
 unsigned short gModelId_93feb0 = 65535; // 0x93feb0
 unsigned short gModelId_93feb4 = 65535; // 0x93feb4
@@ -1372,15 +1373,15 @@ unsigned short g_93fe40_5d9 = 65535; // 0x93fe40
 void Func_5d9f00() {
     g_93fd7c = 0xffff;
     g_93fd80 = 0xffff;
-    g_93fd84 = 0xffff;
+    MI_TRAFFICLIGHTS_MIAMI = 0xffff;
     g_93fd88 = 0xffff;
-    g_93fd8c = 0xffff;
-    g_93fda0 = 0xffff;
-    g_93fda4 = 0xffff;
-    g_93fda8 = 0xffff;
+    MI_TRAFFICLIGHTS_TWOVERTICAL = 0xffff;
+    MI_SINGLESTREETLIGHTS1 = 0xffff;
+    MI_SINGLESTREETLIGHTS2 = 0xffff;
+    MI_SINGLESTREETLIGHTS3 = 0xffff;
     g_93fdac = 0xffff;
-    g_93fdb0 = 0xffff;
-    g_93fdb4 = 0xffff;
+    MI_STREETLAMP1 = 0xffff;
+    MI_STREETLAMP2 = 0xffff;
     g_93fdb8 = 0xffff;
     gModelId_93fdbc = 0xffff;
     gModelId_93fdc0 = 0xffff;
@@ -1432,15 +1433,15 @@ void Func_5d9f00() {
     gModel_93fe78 = 0xffff;
     gModel_93fe7c = 0xffff;
     g_93fe80 = 0xffff;
-    g_93fe84 = 0xffff;
+    MI_BOLLARDLIGHT = 0xffff;
     gModelId_93ffd4 = 0xffff;
     gModel_93ffdc = 0xffff;
     g_93ffe0 = 0xffff;
     g_93fe98 = 0xffff;
-    g_93fe9c = 0xffff;
+    MI_MLAMPPOST = 0xffff;
     gModelId_93fea0 = 0xffff;
     gModelId_93fea4 = 0xffff;
-    g_93fea8 = 0xffff;
+    MI_TELPOLE02 = 0xffff;
     g_93feac = 0xffff;
     gModelId_93feb0 = 0xffff;
     gModelId_93feb4 = 0xffff;
@@ -1475,10 +1476,10 @@ void Func_5d9f00() {
     gModelId_93ff28 = 0xffff;
     g_93ff2c = 0xffff;
     gModelId_93ff30 = 0xffff;
-    g_93fd90 = 0xffff;
-    g_93fd94 = 0xffff;
-    g_93fd98 = 0xffff;
-    g_93fd9c = 0xffff;
+    MI_TRAFFICLIGHTS_3 = 0xffff;
+    MI_TRAFFICLIGHTS_4 = 0xffff;
+    MI_TRAFFICLIGHTS_5 = 0xffff;
+    MI_TRAFFICLIGHTS_GAY = 0xffff;
     g_93ffd0 = 0xffff;
     gModel = 0xffff;
     gModel_93fffc = 0xffff;

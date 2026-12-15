@@ -1,9 +1,10 @@
 #pragma once
-// The 0x9c-byte camera settings record at 0xbfd238 (not part of gCamera). Its defaults are written by
-// CCamera::SetDefaultCamSettings (0x51aaf0) and scaled by CCamera::RandomizeCamSettings (0x51a9c0), both called through a
-// CCamera pointer to 0xbfd238. Field offsets and types from those two functions' stores; names from Android Core/Camera.cpp (vectors split into components).
+// Android Core/Camera.cpp names the settings and methods. Steam stores one
+// 0x9c-byte record at 0xbfd238, with vectors split into components here.
 struct CHeliCamSettings {
-    CHeliCamSettings();   // 0x524420 (the static initializer's element constructor: the defaults, CCamera::SetDefaultCamSettings through a CCamera pointer)
+    CHeliCamSettings(); // 0x524420
+    void RandomiseABit(); // 0x51a9c0
+    void SetDefault(); // 0x51aaf0
     ~CHeliCamSettings();  // 0x51a9b0 (empty)
     float heliMoveToX;          // +0x0 float by use in 0x527df0 (draft)
     float heliMoveToY;          // +0x4 float by use in 0x527df0 (draft)

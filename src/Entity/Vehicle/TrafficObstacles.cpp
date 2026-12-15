@@ -8,6 +8,7 @@
 #include "Automobile.h"
 #include "tasks/TaskComplexClasses.h"
 #include "SteeringFootprint.h"
+#include "ModelIndices.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
 #include "StreamingInfo_407.h"
@@ -368,13 +369,13 @@ void Func_428560(CEntity* obstacle, CVehicle* vehicle, float* left, float* right
     if (model == g_93fd7c) {
         rightOffset = 2.957f;
         forwardOffset = 0.147f;
-    } else if (model == g_93fda0) {
+    } else if (model == MI_SINGLESTREETLIGHTS1) {
         rightOffset = 0.744f;
         forwardOffset = 0.0f;
-    } else if (model == g_93fda4) {
+    } else if (model == MI_SINGLESTREETLIGHTS2) {
         rightOffset = 0.043f;
         forwardOffset = 0.0f;
-    } else if (model == g_93fda8) {
+    } else if (model == MI_SINGLESTREETLIGHTS3) {
         rightOffset = 1.143f;
         forwardOffset = 0.145f;
     } else if (model == g_93fdac) {

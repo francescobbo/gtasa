@@ -22,6 +22,7 @@ public:
     // An aggregate with a brace initializer (gIdleCam): .data holds the constant members, the static initializer
     // 0x89a900 writes only the two vectors (one reused temporary); the empty dtor is its atexit 0x89d630.
     ~CIdleCam() {}
+    void VectorToAnglesRotXRotZ(CVector* v, float* elevation, float* heading); // 0x516920
     CIdleCam* InitAndReturnSelf();           // 0x5247c0 Init(), returns this: ctor-shaped but not the ctor the global uses, unreferenced
     __declspec(noinline) void Init();  // 0x51b090 the defaults, then Reset(false) (name from gta-reversed)
     void ProcessTarget();              // 0x524900 keeps or picks the target: the interesting event's entity, else the player (name from gta-reversed)

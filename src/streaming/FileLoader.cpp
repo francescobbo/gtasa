@@ -3,6 +3,7 @@
 #include "Entity.h"
 #include "Pickups.h"
 #include "AnimManager.h"
+#include "ModelIndices.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
 #include "PathFind.h"
@@ -857,15 +858,15 @@ void Func_5cfec0() {
     GetModelId_4cfa50("hotroomfan", &g_93fde4);
     GetModelId_4cfa50("trafficlight1", &g_93fd7c);
     GetModelId_4cfa50("MTraffic4", &g_93fd80);
-    GetModelId_4cfa50("MTraffic1", &g_93fd84);
+    GetModelId_4cfa50("MTraffic1", &MI_TRAFFICLIGHTS_MIAMI);
     GetModelId_4cfa50("vgsstriptlights1", &g_93fd88);
-    GetModelId_4cfa50("MTraffic2", &g_93fd8c);
-    GetModelId_4cfa50("lamppost1", &g_93fda0);
-    GetModelId_4cfa50("lamppost2", &g_93fda4);
-    GetModelId_4cfa50("lamppost3", &g_93fda8);
+    GetModelId_4cfa50("MTraffic2", &MI_TRAFFICLIGHTS_TWOVERTICAL);
+    GetModelId_4cfa50("lamppost1", &MI_SINGLESTREETLIGHTS1);
+    GetModelId_4cfa50("lamppost2", &MI_SINGLESTREETLIGHTS2);
+    GetModelId_4cfa50("lamppost3", &MI_SINGLESTREETLIGHTS3);
     GetModelId_4cfa50("doublestreetlght1", &g_93fdac);
-    GetModelId_4cfa50("Streetlamp1", &g_93fdb0);
-    GetModelId_4cfa50("Streetlamp2", &g_93fdb4);
+    GetModelId_4cfa50("Streetlamp1", &MI_STREETLAMP1);
+    GetModelId_4cfa50("Streetlamp2", &MI_STREETLAMP2);
     GetModelId_4cfa50("doc_crane_cab0", &g_93fdb8);
     GetModelId_4cfa50("doc_crane_cab01", &gModelId_93fdbc);
     GetModelId_4cfa50("doc_crane_cab02", &gModelId_93fdc0);
@@ -898,7 +899,7 @@ void Func_5cfec0() {
     GetModelId_4cfa50("clothesp", &gModel_93fe78);
     GetModelId_4cfa50("killfrenzy2plyr", &gModel_93fe7c);
     GetModelId_4cfa50("2player", &g_93fe80);
-    GetModelId_4cfa50("bollardlight", &g_93fe84);
+    GetModelId_4cfa50("bollardlight", &MI_BOLLARDLIGHT);
     GetModelId_4cfa50("bar_barrier10", &gModelId_93fe88);
     GetModelId_4cfa50("bar_barrier12", &gModelId_93fe8c);
     GetModelId_4cfa50("bouy", &g_93fe90);
@@ -910,10 +911,10 @@ void Func_5cfec0() {
     GetModelId_4cfa50("nto_b_l", &gModel_93fff0);
     GetModelId_4cfa50("nto_b_tw", &gModel_93fff4);
     GetModelId_4cfa50("lamppost1", &g_93fe98);
-    GetModelId_4cfa50("mlamppost", &g_93fe9c);
+    GetModelId_4cfa50("mlamppost", &MI_MLAMPPOST);
     GetModelId_4cfa50("roadworkbarrier1", &gModelId_93fea0);
     GetModelId_4cfa50("littleha_police", &gModelId_93fea4);
-    GetModelId_4cfa50("telgrphpole02", &g_93fea8);
+    GetModelId_4cfa50("telgrphpole02", &MI_TELPOLE02);
     GetModelId_4cfa50("trafficlight1", &g_93feac);
     GetModelId_4cfa50("parkbench1", &gModelId_93feb0);
     GetModelId_4cfa50("Money", &g_93fe24);
@@ -984,10 +985,10 @@ void Func_5cfec0() {
     GetModelId_4cfa50("wong_dish", &gModel_93ffac);
     GetModelId_4cfa50("CJ_BEAR_BOTTLE", &gModelId_93ffb0);
     GetModelId_4cfa50("CJ_CIGGY", &gModelId);
-    GetModelId_4cfa50("CJ_TRAFFIC_LIGHT3", &g_93fd90);
-    GetModelId_4cfa50("CJ_TRAFFIC_LIGHT4", &g_93fd94);
-    GetModelId_4cfa50("CJ_TRAFFIC_LIGHT5", &g_93fd98);
-    GetModelId_4cfa50("GAY_TRAFFIC_LIGHT", &g_93fd9c);
+    GetModelId_4cfa50("CJ_TRAFFIC_LIGHT3", &MI_TRAFFICLIGHTS_3);
+    GetModelId_4cfa50("CJ_TRAFFIC_LIGHT4", &MI_TRAFFICLIGHTS_4);
+    GetModelId_4cfa50("CJ_TRAFFIC_LIGHT5", &MI_TRAFFICLIGHTS_5);
+    GetModelId_4cfa50("GAY_TRAFFIC_LIGHT", &MI_TRAFFICLIGHTS_GAY);
     GetModelId_4cfa50("imy_shash_wall", &g_93ffd0);
     GetModelId_4cfa50("flare", &g_93ffe8);
     GetModelId_4cfa50("hydralics", &gModel);

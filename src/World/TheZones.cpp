@@ -1,4 +1,3 @@
-#include "Renderer.h"
 #include "Vector.h"
 #include <windows.h>
 #include "Placeable.h"
@@ -369,9 +368,6 @@ bool Func_586a90() {
     }
     return false;
 }
-
-// 0x586ab0
-void Func_586ab0(float a0) { gLodDistScale = a0; }
 
 // 0x586ac0
 int Func_586ac0(int a0) { return gSaveSlotState[a0]; }

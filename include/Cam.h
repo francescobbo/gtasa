@@ -42,8 +42,8 @@ public:
     void Process_Fixed(CVector* t, float h, float a, float s);                                                                                                                                                                                                    // 0x52aac0  (from Camera.cpp)
     void KeepTrackOfTheSpeed(CVector* pos, CVector* target, CVector* up, float* elev, float* heading, float* fov);                                                                                                                                                      // 0x516380  (from Camera.cpp) (gta-reversed, by behaviour)
     bool Using3rdPersonMouseCam();                                                                                                                                                                                                                                         // 0x516ee0  (from Camera.cpp) (gta-reversed, by behaviour)
-    void Func_515ed0(int a0, char a1);                                                                                                                                                                                                                          // 0x515ed0
-    void Func_515ef0(char a0);                                                                                                                                                                                                                                  // 0x515ef0
+    void SetRollAndCollisionFrame(int rollBits, char frame); // 0x515ed0
+    void SetPositionDeltaZLowBit(char value); // 0x515ef0
     void ClipBeta();                                                                                                                                                                                                                                         // 0x516200
     void Process_1rstPersonPedOnPC(CVector* t, float h, float a, float s);                                                                                                                                                                                                    // 0x51b570  (from Camera.cpp)
     void Process_Editor(CVector* t, float h, float a, float s);                                                                                                                                                                                                    // 0x51be80  (from Camera.cpp)
@@ -108,7 +108,7 @@ public:
     unsigned short m_nMode; // +0xc gta-reversed (paired by offset: the 12 flag bytes come first); scripts 0xa25 read it
     char pad_e[2];
     unsigned int m_nFinishTime; // +0x10 the cutscene length in ms (0x5187e0)
-    char m_nDoCollisionChecksOnFrameNum; // +0x14 set by Func_515ed0 (its 2nd argument)
+    char m_nDoCollisionChecksOnFrameNum; // +0x14 set by SetRollAndCollisionFrame (its 2nd argument)
     unsigned char m_collisionFrameByte1; // +0x15
     unsigned char m_collisionFrameByte2; // +0x16
     unsigned char m_collisionFrameByte3; // +0x17
@@ -118,12 +118,12 @@ public:
     int m_nRunningVectorCounter; // +0x24
     int m_nDirectionWasLooking; // +0x28 0..3 (3 = forward; the look left / right / behind keys set the others)
     float m_fMaxRoleAngle; // +0x2c
-    int m_fRoll; // +0x30 set by Func_515ed0 (its 1st argument)
+    int m_fRoll; // +0x30 set by SetRollAndCollisionFrame (its 1st argument)
     float m_fRollSpeed; // +0x34
     float m_fSyphonModeTargetZOffSet; // +0x38
     float m_fAmountFractionObscured; // +0x3c
     float m_fAlphaSpeedOverOneFrame; // +0x40 elevation delta (KeepTrackOfTheSpeed)
-    float m_fBetaSpeedOverOneFrame; // +0x44 heading delta, wrapped into [-pi, pi) by Func_516190 (KeepTrackOfTheSpeed)
+    float m_fBetaSpeedOverOneFrame; // +0x44 heading delta, wrapped into [-pi, pi) by MakeAngleLessThan180 (KeepTrackOfTheSpeed)
     float m_fBufferedTargetBeta; // +0x48
     float m_fBufferedTargetOrientation; // +0x4c
     float m_fBufferedTargetOrientationSpeed; // +0x50
@@ -184,7 +184,7 @@ public:
     float m_fCamBumpedVert; // +0x11c
     int m_nCamBumpedTime; // +0x120
     // +0x124: the per-frame deltas of position, target and up (KeepTrackOfTheSpeed, 0x5154c2; 0x516ff4 copies the 36 bytes).
-    // +0x12c is both the z of the position delta and a bit that Func_515ef0 sets (sic: a conflict, see Camera.cpp)
+    // +0x12c is both the z of the position delta and a bit that SetPositionDeltaZLowBit sets (sic: a conflict, see Camera.cpp)
     CamMotionDeltas m_deltas; // +0x124 (position delta Z / flag at +0x12c)
     CVector m_vecTargetCoorsForFudgeInter; // +0x148 (gta-reversed CCam::m_vecTargetCoorsForFudgeInter; here a copy of the front, 12 bytes)
     CVector m_vecCamFixedModeVector; // +0x154

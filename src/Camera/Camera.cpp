@@ -14,6 +14,7 @@
 #include "Maths.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "AEAudioData.h"
+#include "ModelIndices.h"
 #include "DataGlobals.h"
 #include "HandlingMgr.h"
 #include "IkMgr.h"
@@ -150,9 +151,9 @@ float ARRESTDIST_BEHIND_COP = 5.0f; // 0x93ef4c
 float ARRESTDIST_RIGHTOF_COP = 3.0f; // 0x93ef50
 float ARRESTDIST_MINFROM_PLAYER = 8.0f; // 0x93ef58
 float ARRESTCAM_LAMP_BEST_DIST = 17.0f; // 0x93ef5c
-unsigned int gLastFrameProcessedDWCineyCam = 0xffffffff; // 0x93f218
-unsigned int gDWCineyCamStartTime = 0xffffffff; // 0x93f21c
-unsigned int gDWCineyCamEndTime = 0xffffffff; // 0x93f220
+unsigned int gLastFrameProcessedDWCineyCam = -1; // 0x93f218
+unsigned int gDWCineyCamStartTime = -1; // 0x93f21c
+unsigned int gDWCineyCamEndTime = -1; // 0x93f220
 unsigned int gDWHeliChaseMaxDurationMs = 20000; // 0x93f224
 unsigned int gDWCamManMaxDurationMs = 10000; // 0x93f228
 unsigned int gDWBirdyMaxDurationMs = 5000; // 0x93f22c
@@ -424,24 +425,6 @@ static __forceinline void SetShakePreset(int i, float c14, int n, float kick) {
     this_->twitchVel = kick;
 }
 
-// a sphere of radius r moved from b to a: on a hit (0x4199c0), out = the point at the fraction it
-// returns; else out = a, fraction 1
-// local vector helpers for 0x527c60 (returned by value: the original keeps each result in a stack temp)
-static CVector SubtractCastVectors(const CVector& a, const CVector& b) {
-    CVector r = CVector(a.x - b.x, a.y - b.y, a.z - b.z);
-    return r;
-}
-
-static CVector ScaleCastVector(const CVector& v, float f) {
-    CVector r = CVector(v.x * f, v.y * f, v.z * f);
-    return r;
-}
-
-static CVector AddCastVectors(const CVector& a, const CVector& b) {
-    CVector r = CVector(a.x + b.x, a.y + b.y, a.z + b.z);
-    return r;
-}
-
 CCamAimRecord gCamAimRecords[4] = { // 0x93eb48 the four aim records (CCam::Process_AimWeapon reads record iVar10 at 0x93eb48 + i * 0x1c)
     {1.0f, 1.6f, 1.0f, -0.12f, 0.0f, 0.7853982f, 1.553343f},
     {3.5f, 0.7f, 1.0f, -0.16f, 0.2f, 0.6108653f, 1.2217306f},
@@ -509,25 +492,6 @@ static __forceinline void ApproachZoom(float* cur, const float& target) {
 
 static inline float UnsignedToFloat(unsigned u) { return (float)u; }
 
-// front normalised, up made perpendicular to it (modes 1 and 0x25: from the world -x axis)
-static __forceinline void OrthonormaliseCameraUp(CVector& front, CVector& up, short mode) {
-    CVector tmp, side;
-    if (mode == 1 || mode == 0x25) {
-        front.Normalise();
-        side.x = -1.0f;
-        side.y = 0.0f;
-        side.z = 0.0f;
-        up = (tmp = CrossProduct(front, side));
-    } else {
-        front.Normalise();
-        up.Normalise();
-        side = (tmp = CrossProduct(front, up));
-        side.Normalise();
-        up = (tmp = CrossProduct(side, front));
-    }
-    up.Normalise();
-}
-
 // 0x515c40 target: ?SetNearClipZ@CDraw@@SAXM@Z
 
 // 0x515c50 target: ?SetFarClipZ@CDraw@@SAXM@Z
@@ -536,22 +500,11 @@ static __forceinline void OrthonormaliseCameraUp(CVector& front, CVector& up, sh
 
 // 0x515c70 target: ?GetAspectRatio@CDraw@@SAMXZ
 
-// 0x515c80
-float Func_515c80(float x, float* intPart) {
-    double i;
-    double r = modf(x, &i);
-    *intPart = (float)i;
-    return (float)r;
-}
-
-// 0x515cb0
-float Func_515cb0(float x) { return tan(x); }
-
-// 0x515cd0
-float Func_515cd0(float x) { return tan(x); }
-
-// 0x515cf0
-float Func_515cf0(float x) { return asin(x); }
+// MSVC math.h emits both tanf and the float overload of tan. Their bodies are identical.
+// 0x515c80 target: _modff
+// 0x515cb0 target: _tanf
+// 0x515cd0 target: ?tan@@YAMM@Z
+// 0x515cf0 target: ?asin@@YAMM@Z
 
 // 0x515d10 target: ??0CCamPathSplines@@QAE@XZ
 // 0x515d20 target: ??1CCamPathSplines@@QAE@XZ
@@ -575,24 +528,26 @@ float GetWaterGreen() { return gCurColours.m_fWater[1]; }
 // 0x515e80
 float GetWaterBlue() { return gCurColours.m_fWater[2]; }
 
+// Descriptive names for the two stores below. The CCam owner remains tentative.
 // 0x515ed0
-void CCam::Func_515ed0(int a0, char a1) {
-    m_fRoll = a0;
-    m_nDoCollisionChecksOnFrameNum = a1;
+void CCam::SetRollAndCollisionFrame(int rollBits, char frame) {
+    m_fRoll = rollBits;
+    m_nDoCollisionChecksOnFrameNum = frame;
 }
 
 // 0x515ef0
-void CCam::Func_515ef0(char a0) { m_deltas.pos.field_z_b0 = a0; }
+void CCam::SetPositionDeltaZLowBit(char value) { m_deltas.pos.field_z_b0 = value; }
 
-// 0x515f10
-float Func_515f10() { return gLodDistScale; }
+// 0x515f10 target: ?GetLodDistanceScale@CRenderer@@SAMXZ
 
+// Model IDs paired by loader string with Android Core/FileLoader_overlay.cpp.
 // 0x515f90
-int bIsLampPost(int a0) {
-    if (a0 != g_93fda0 && a0 != g_93fda4 && a0 != g_93fda8 && a0 != g_93fe84 && a0 != g_93fe9c && a0 != g_93fdb0 && a0 != g_93fdb4 && a0 != g_93fea8 && a0 != g_93fd84 && a0 != g_93fd8c && a0 != g_93fd90 && a0 != g_93fd94 && a0 != g_93fd9c && a0 != g_93fd98) {
-        return 0;
-    }
-    return 1;
+int bIsLampPost(int idx) {
+    return idx == MI_SINGLESTREETLIGHTS1 || idx == MI_SINGLESTREETLIGHTS2 || idx == MI_SINGLESTREETLIGHTS3 ||
+           idx == MI_BOLLARDLIGHT || idx == MI_MLAMPPOST || idx == MI_STREETLAMP1 || idx == MI_STREETLAMP2 ||
+           idx == MI_TELPOLE02 || idx == MI_TRAFFICLIGHTS_MIAMI || idx == MI_TRAFFICLIGHTS_TWOVERTICAL ||
+           idx == MI_TRAFFICLIGHTS_3 || idx == MI_TRAFFICLIGHTS_4 || idx == MI_TRAFFICLIGHTS_GAY ||
+           idx == MI_TRAFFICLIGHTS_5;
 }
 
 // Android defines WellBufferMe here. Seeing the body keeps the requested mode in DI.
@@ -626,13 +581,13 @@ void WellBufferMe(float target, float* cur, float* speed, float accel, float dam
     *cur += *speed * step;
 }
 
-// *a back into [-pi, pi)
+// Wrap into [-pi, pi), as in Android Core/Camera.cpp.
 // 0x516190
-void Func_516190(float* a) {
-    while (*a >= PI)
-        *a -= 2 * PI;
-    while (*a < -PI)
-        *a += 2 * PI;
+void MakeAngleLessThan180(float& angle) {
+    while (angle >= PI)
+        angle -= 2 * PI;
+    while (angle < -PI)
+        angle += 2 * PI;
 }
 
 // the angle +0xbc back into [-pi, pi]
@@ -708,7 +663,7 @@ void CCam::KeepTrackOfTheSpeed(CVector* pos, CVector* target, CVector* up, float
     }
     m_deltas.pos.x = pos->x - prevPos.x;
     m_deltas.pos.y = pos->y - prevPos.y;
-    m_deltas.pos.z = pos->z - prevPos.z; // sic: the float shares +0x12c with field_12c_b0 (Func_515ef0); the original does both
+    m_deltas.pos.z = pos->z - prevPos.z; // sic: the float shares +0x12c with field_z_b0 (SetPositionDeltaZLowBit); the original does both
     m_deltas.target.x = target->x - prevTarget.x;
     m_deltas.target.y = target->y - prevTarget.y;
     m_deltas.target.z = target->z - prevTarget.z;
@@ -717,9 +672,9 @@ void CCam::KeepTrackOfTheSpeed(CVector* pos, CVector* target, CVector* up, float
     m_deltas.up.z = up->z - prevUp.z;
     m_fFovSpeedOverOneFrame = *fov - prevFov;
     m_fBetaSpeedOverOneFrame = *heading - prevHeading;
-    Func_516190(&m_fBetaSpeedOverOneFrame);
+    MakeAngleLessThan180(m_fBetaSpeedOverOneFrame);
     m_fAlphaSpeedOverOneFrame = *elev - prevElev;
-    Func_516190(&m_fAlphaSpeedOverOneFrame);
+    MakeAngleLessThan180(m_fAlphaSpeedOverOneFrame);
     prevPos = *pos;
     prevTarget = *target;
     prevUp = *up;
@@ -737,10 +692,9 @@ float FTrunc(float x, int n) {
     else
         v -= 5.0;
     v /= 10.0;
-    double ip;
-    modf(v, &ip);
-    float r = (float)ip;
-    return r / (float)pow(10.0, (double)n);
+    float integral;
+    modff(v, &integral);
+    return integral / (float)pow(10.0, (double)n);
 }
 
 // 0x5166b0
@@ -819,10 +773,11 @@ void CIdleCam::SetTarget(CEntity* target) {
 }
 
 // 0x516920
-void __stdcall Func_516920(CVector* v, float* elevation, float* heading) {
+void CIdleCam::VectorToAnglesRotXRotZ(CVector* v, float* elevation, float* heading) {
     *heading = GetATanOfXY(v->x, v->y) + PI;
     float xy = v->y * v->y + v->x * v->x;
-    *elevation = GetATanOfXY(v->z, sqrt(xy));
+    // The double overload keeps the original x87 rounding and argument order.
+    *elevation = GetATanOfXY((float)sqrt((double)xy), v->z);
 }
 
 // the camera's per-model vehicle settings: 5 entries at +0xcf4 (model, three floats; filled once,
@@ -1831,7 +1786,7 @@ void CCamera::TakeControl(CPhysical* param_2, short param_3, unsigned short para
         this->m_nTypeOfSwitch =param_4;
         this->m_bLookingAtPlayer = 0;
         this->m_bStartInterScript = 1;
-        FindPlayerPed(0xffffffff);
+        FindPlayerPed(-1);
     }
     return;
 }
@@ -2529,73 +2484,68 @@ void CCam::Finalise_DW_CineyCams(float* param_2, float* param_3, float param_4_f
 // 0x51a9b0
 CHeliCamSettings::~CHeliCamSettings() {}
 
-// Android CHeliCamSettings::RandomiseABit. The Steam declaration still takes a CCamera receiver.
 // 0x51a9c0
-void CCamera::RandomizeCamSettings() {
-    CHeliCamSettings* s = (CHeliCamSettings*)this;   // the CHeliCamSettings record at 0xbfd238 (see CHeliCamSettings.h)
-    int iVar1;
+void CHeliCamSettings::RandomiseABit() {
+    int draw;
     double t; // sic: a double local (each assignment is cast to float first); a float local with the literal constants swaps the fmul operands
 
     // every step is double arithmetic, each intermediate rounded to float (fstp DWORD)
-    iVar1 = rand();
-    t = (float)((double)iVar1 / 32767.0);
+    draw = rand();
+    t = (float)((double)draw / 32767.0);
     t = (float)(t * 1.3999999985098839 + (double)0.1f);
-    s->heliSpeed = t * s->heliSpeed;
-    iVar1 = rand();
-    t = (float)((double)iVar1 / 32767.0);
+    heliSpeed = t * heliSpeed;
+    draw = rand();
+    t = (float)((double)draw / 32767.0);
     t = (float)(0.5 + t * 0.5);
-    s->behindStart = t * s->behindStart;
-    iVar1 = rand();
-    t = (float)((double)iVar1 / 32767.0);
+    behindStart = t * behindStart;
+    draw = rand();
+    t = (float)((double)draw / 32767.0);
     t = (float)(0.5 + t * 0.5);
-    s->heliHeight = t * s->heliHeight;
-    iVar1 = rand();
-    t = (float)((double)iVar1 / 32767.0);
+    heliHeight = t * heliHeight;
+    draw = rand();
+    t = (float)((double)draw / 32767.0);
     t = (float)(0.5 + t * 0.5);
-    s->heliOutSideOfVehicle = t * s->heliOutSideOfVehicle;
-    iVar1 = rand();
-    t = (float)((double)iVar1 / 32767.0);
+    heliOutSideOfVehicle = t * heliOutSideOfVehicle;
+    draw = rand();
+    t = (float)((double)draw / 32767.0);
     t = (float)(t * 1.5 + 0.5);
-    s->zoomInTime = t * s->zoomInTime;
+    zoomInTime = t * zoomInTime;
     return;
 }
 
-// defaults (0x51aaf0)
 // 0x51aaf0
-void CCamera::SetDefaultCamSettings() {
-    // the receiver is the CHeliCamSettings record at 0xbfd238 (see CHeliCamSettings.h)
-    CHeliCamSettings* s = (CHeliCamSettings*)this;
+void CHeliCamSettings::SetDefault() {
     float v50 = 50.0f;
     int v60 = 60;
-    s->heliSpeed = v50;
-    s->gLockDestHeliTimeoutDefault = 30;
-    s->behindStart = 30.0f;
-    s->numAttemptsToFindAValidOne = 8;
-    s->gDefaultFramesOutOfSightBeforeWeLoseTheCar = v60;
-    s->heliHeight = 55.0f;
-    s->gZoomBackOutSpeed = 4000;
-    s->gbLockDest = 0;
-    s->heliOutSideOfVehicle = v50;
-    s->gbHeliCollided = 0;
-    s->gbWeLostTheCar = 0;
-    s->gbNoZoom = 0;
-    s->zoomInTime = 0.05f;
-    s->gFramesBeenOutOfSight = v60;
-    s->gLockDestTimeOut = 30;
-    s->zoomFOVStart = 70.0f;
-    s->gZoomBackOut = 0;
-    s->zoomFOVEnd = 22.0f;
-    s->heliSpeedLookInFrontMul = 1.0f;
-    s->heliRollScale = 0.0f;
+    heliSpeed = v50;
+    gLockDestHeliTimeoutDefault = 30;
+    behindStart = 30.0f;
+    numAttemptsToFindAValidOne = 8;
+    gDefaultFramesOutOfSightBeforeWeLoseTheCar = v60;
+    heliHeight = 55.0f;
+    gZoomBackOutSpeed = 4000;
+    gbLockDest = 0;
+    heliOutSideOfVehicle = v50;
+    gbHeliCollided = 0;
+    gbWeLostTheCar = 0;
+    gbNoZoom = 0;
+    zoomInTime = 0.05f;
+    gFramesBeenOutOfSight = v60;
+    gLockDestTimeOut = 30;
+    zoomFOVStart = 70.0f;
+    gZoomBackOut = 0;
+    zoomFOVEnd = 22.0f;
+    heliSpeedLookInFrontMul = 1.0f;
+    heliRollScale = 0.0f;
     float v10 = 10.0f;
-    s->heliClip = v10;
-    s->gHeliDistFOVZoomMore = 100.0f;
-    s->gHeliDistFOVZoomMoreMax = 110.0f;
-    s->gLessFOV = v10;
-    s->gLenToCarToPushCameraOut = 5.0f;
-    s->gRadiusOfSphereAroundHeli = 12.0f;
-    s->timeToZoomOut = 0.75f;
-    s->gZoomOutFOV = 48.0f;
+    heliClip = v10;
+    gHeliDistFOVZoomMore = 100.0f;
+    gHeliDistFOVZoomMoreMax = 110.0f;
+    gLessFOV = v10;
+    gLenToCarToPushCameraOut = 5.0f;
+    gRadiusOfSphereAroundHeli = 12.0f;
+    timeToZoomOut = 0.75f;
+    gZoomOutFOV = 48.0f;
 }
 
 // sin of (a - b) / (c - b) * d turns, in radians
@@ -2703,7 +2653,7 @@ void CCam::Init() {
     m_nCamBumpedTime = 0;      // +0x120
     m_fCamBumpedVert = 0.0f; // +0x11c
     DirectionIsLooking = 0x3;
-    gLastCamMode = 0xffffffff;
+    gLastCamMode = -1;
     m_fCamBumpedHorz = 1.0f; // +0x118
     gLastTime2PlayerCameraWasOK = 0;
     gLastTime2PlayerCameraCollided = 0;
@@ -4487,7 +4437,7 @@ void CCam::Process_Rocket(CVector*, float, float, float, char in_stack_00000014)
     ((CPed*)gCamera.m_pFollowedEntity)->m_fCurrentRotation = local_18;
     ((CPed*)gCamera.m_pFollowedEntity)->m_fAimingRotation = local_18;
     if (in_stack_00000014 == '\0') goto LAB_0051ee24;
-    iVar7 = FindPlayerPed(0xffffffff);
+    iVar7 = FindPlayerPed(-1);
     pPlayerData = iVar7->m_playerData;
     if (pPlayerData->m_nFireHSMissilePressedTime == 0) {
         pPlayerData->m_nFireHSMissilePressedTime = gTimeMs;
@@ -5668,7 +5618,7 @@ void CCamera::AvoidTheGeometry(float* param_2, float* param_3, float* param_4, f
     local_3c.x = *param_3 - *param_4;
     local_3c.y = param_3[1] - param_4[1];
     local_3c.z = param_3[2] - param_4[2];
-    CPlayerPed* player = FindPlayerPed(0xffffffff);
+    CPlayerPed* player = FindPlayerPed(-1);
     if (player != 0) {
         fVar5 = sqrt((double)(local_3c.y * local_3c.y + local_3c.x * local_3c.x + local_3c.z * local_3c.z));
         fVar1 = (float)fVar5 - fRangePlayerRadius;
@@ -6252,7 +6202,7 @@ bool CCam::GetLookAlongGroundPos(CEntity* param_1, CEntity* param_2, float* para
         bool bGround = false;
         float groundZ = GroundZ(param_4[0], param_4[1], fVar3, &bGround, (CEntity**)0);
         if (bGround) {
-            param_4[2] = (float)(ARRESTDIST_ABOVE_GROUND + groundZ);
+            param_4[2] = ARRESTDIST_ABOVE_GROUND + groundZ;
         }
         return true;
     }
@@ -6623,9 +6573,8 @@ void CHandShaker::SetDefaults() {
     Reset();
 }
 
-// the defaults are set by CCamera::SetDefaultCamSettings, declared in CCamera (called through a CCamera pointer)
 // 0x524420
-CHeliCamSettings::CHeliCamSettings() { ((CCamera*)this)->SetDefaultCamSettings(); }
+CHeliCamSettings::CHeliCamSettings() { SetDefault(); }
 
 // 0x524430
 bool CCam::IsTimeToExitThisDWCineyCamMode(int param_1, float* param_2, float* param_3, float param_4, char param_5) {
@@ -7327,18 +7276,18 @@ bool CCam::ProcessArrestCamOne() {
     local_5 = '\0';
     pCop = 0;
     local_74[0] = -1;
-    local_74[1] = 0xffffffff;
-    local_74[2] = 0xffffffff;
-    local_74[3] = 0xffffffff;
-    local_74[4] = 0xffffffff;
-    local_74[5] = 0xffffffff;
+    local_74[1] = -1;
+    local_74[2] = -1;
+    local_74[3] = -1;
+    local_74[4] = -1;
+    local_74[5] = -1;
     if (((char)param_1->m_bResetStatics) == '\0') {
         if (gArrestCamMode == 1) {
             gCamera.m_pFollowedEntity->m_flags = gCamera.m_pFollowedEntity->m_flags & 0xffffff7f;
-            pPlayer = FindPlayerPed(0xffffffff);
+            pPlayer = FindPlayerPed(-1);
             if ((pPlayer != 0) &&
-                (pPlayer = FindPlayerPed(0xffffffff), pPlayer->m_playerData->m_pArrestingCop != 0)) {
-                pSubject = FindPlayerPed(0xffffffff)->m_playerData->m_pArrestingCop;
+                (pPlayer = FindPlayerPed(-1), pPlayer->m_playerData->m_pArrestingCop != 0)) {
+                pSubject = FindPlayerPed(-1)->m_playerData->m_pArrestingCop;
             }
             cVar1 = this->ProcessDWBustedCam1(pSubject, 0);
             return cVar1 != '\0';
@@ -7526,10 +7475,10 @@ bool CCam::ProcessArrestCamOne() {
     if (bVar9 == 3) {
         pTargetPed = (CPed*)gCamera.m_pFollowedEntity;
         ((CPed*)gCamera.m_pFollowedEntity)->GetBonePosition(&local_44, 3, 1);
-        pPlayer = FindPlayerPed(0xffffffff);
+        pPlayer = FindPlayerPed(-1);
         if ((pPlayer != 0) &&
-            (pPlayer = FindPlayerPed(0xffffffff), pPlayer->m_playerData->m_pArrestingCop != 0)) {
-            pCop = FindPlayerPed(0xffffffff)->m_playerData->m_pArrestingCop;
+            (pPlayer = FindPlayerPed(-1), pPlayer->m_playerData->m_pArrestingCop != 0)) {
+            pCop = FindPlayerPed(-1)->m_playerData->m_pArrestingCop;
             pSubject = pCop;
             if (pSubject != 0) {
                 iVar12 = rand();
@@ -7565,10 +7514,10 @@ bool CCam::ProcessArrestCamOne() {
             pTargetPed = ((CVehicle*)gCamera.m_pFollowedEntity)->m_driver;
             ((CVehicle*)gCamera.m_pFollowedEntity)->m_driver->GetBonePosition(&local_44, 3, 1);
         }
-        pPlayer = FindPlayerPed(0xffffffff);
+        pPlayer = FindPlayerPed(-1);
         if ((pPlayer != 0) &&
-            (pPlayer = FindPlayerPed(0xffffffff), pPlayer->m_playerData->m_pArrestingCop != 0)) {
-            pCop = FindPlayerPed(0xffffffff)->m_playerData->m_pArrestingCop;
+            (pPlayer = FindPlayerPed(-1), pPlayer->m_playerData->m_pArrestingCop != 0)) {
+            pCop = FindPlayerPed(-1)->m_playerData->m_pArrestingCop;
             pSubject = pCop;
             if (pSubject != 0) {
                 iVar12 = rand();
@@ -7747,7 +7696,7 @@ LAB_00525971:
                     do {
                         pEntity = pScanned[iVar10];
                         if ((pEntity != 0) && (pTask = ((CPed*)pEntity)->GetIntelligence()->GetTaskManager()->FindActiveTaskByType(0x44c), pTask != 0)) {
-                            if (((CTaskSimpleArrestPed*)pTask)->m_Ped == FindPlayerPed(0xffffffff)) {
+                            if (((CTaskSimpleArrestPed*)pTask)->m_Ped == FindPlayerPed(-1)) {
                                 local_5 = GetLookOverShoulderPos(gCamera.m_pFollowedEntity, pEntity, &local_44.x, &local_2c.x);
                                 pSubject = pCop;
                                 if (local_5 != '\0') break;
@@ -7773,7 +7722,7 @@ LAB_00525971:
                     do {
                         pEntity = pScanned[iVar10];
                         if ((pEntity != 0) && (pTask = ((CPed*)pEntity)->GetIntelligence()->GetTaskManager()->FindActiveTaskByType(0x44c), pTask != 0)) {
-                            if (((CTaskSimpleArrestPed*)pTask)->m_Ped == FindPlayerPed(0xffffffff)) {
+                            if (((CTaskSimpleArrestPed*)pTask)->m_Ped == FindPlayerPed(-1)) {
                                 local_5 = GetLookOverShoulderPos(gCamera.m_pFollowedEntity, pEntity, &local_44.x, &local_2c.x);
                                 pSubject = pCop;
                                 if (local_5 != '\0') break;
@@ -8447,6 +8396,7 @@ void CCamera::RestoreCameraAfterMirror() {
     CalculateDerivedValues(0, 0);
 }
 
+// Sweep a sphere of radius r from b to a. On a hit, stop at the returned fraction.
 // 0x527c60
 bool CCamera::ConeCastCollisionResolve(CVector* a, CVector* b, CVector* out, float r, float p, float* frac) {
     if (a->x == b->x && a->y == b->y && a->z == b->z)
@@ -8456,10 +8406,7 @@ bool CCamera::ConeCastCollisionResolve(CVector* a, CVector* b, CVector* out, flo
     s2.Set(r, *a, 0, 0, 0xff);
     bool hit = CameraConeCastVsWorldCollision(&s1.m_center.x, &s2.m_center.x, frac, p);
     if (hit) {
-        CVector d = SubtractCastVectors(*a, *b);
-        r = *frac;
-        CVector res = AddCastVectors(*b, ScaleCastVector(d, r));
-        *out = res;
+        *out = *b + (*a - *b) * *frac;
         return hit;
     }
     *out = *a;
@@ -8514,7 +8461,7 @@ unsigned int CCam::Process_DW_HeliChaseCam(int) {
         gDWLastModeForCineyCam = 0x38;
         gDWCineyCamStartTime = now;
         gDWCineyCamEndTime = gDWHeliChaseMaxDurationMs + now;
-        ((CCamera*)settings)->SetDefaultCamSettings();
+        settings->SetDefault();
         settings->gLockDestTimeOut = settings->gLockDestHeliTimeoutDefault;
         settings->gZoomOutFOV = settings->zoomFOVStart - settings->zoomFOVEnd;
         settings->gbLockDest = 0;
@@ -8523,7 +8470,7 @@ unsigned int CCam::Process_DW_HeliChaseCam(int) {
         settings->gbNoZoom = 0;
         settings->gFramesBeenOutOfSight = settings->gDefaultFramesOutOfSightBeforeWeLoseTheCar;
         settings->gZoomBackOut = 0;
-        ((CCamera*)settings)->RandomizeCamSettings();
+        settings->RandomiseABit();
         gHandShaker[0].Reset();
         int i = 0;
         if (0 < settings->numAttemptsToFindAValidOne) {
@@ -9863,7 +9810,7 @@ bool CCamera::IsItTimeForNewcam(int param_2, int param_3) {
     if (fVar1 > maxTimeForAnyCam) {
         return true;
     }
-    float fStick = (float)(short)CPad::GetPad(0)->NewState.RightStickX;
+    float fStick = (float)CPad::GetPad(0)->NewState.RightStickX;
     float fAbs = ABS(fStick);
     local_20 = fAbs;
     if (local_20 <= 32.0f) {
@@ -9905,12 +9852,12 @@ bool CCamera::IsItTimeForNewcam(int param_2, int param_3) {
                 (this->m_pFollowedEntity->m_modelIndex != 0x1cc)) {
                 return true;
             }
-            pVec = FindPlayerCoors(&local_8c, 0xffffffff);
+            pVec = FindPlayerCoors(&local_8c, -1);
             cVar2 = IsLineOfSightClear(pVec, &param_1->m_vecFixedModeSource, 1, 0, 0, 0, 0, 0, 0);
             if (cVar2 == '\0') {
                 return true;
             }
-            pfVar5 = &FindPlayerCoors(&local_44, 0xffffffff)->x;
+            pfVar5 = &FindPlayerCoors(&local_44, -1)->x;
             vDiff.x = *pfVar5 - param_1->m_vecFixedModeSource.x;
             vDiff.y = pfVar5[1] - param_1->m_vecFixedModeSource.y;
             vDiff.z = pfVar5[2] - param_1->m_vecFixedModeSource.z;
@@ -9937,12 +9884,12 @@ bool CCamera::IsItTimeForNewcam(int param_2, int param_3) {
                 (this->m_pFollowedEntity->m_modelIndex != 0x1cc)) {
                 return true;
             }
-            pVec = FindPlayerCoors(&local_a4, 0xffffffff);
+            pVec = FindPlayerCoors(&local_a4, -1);
             cVar2 = IsLineOfSightClear(pVec, &param_1->m_vecFixedModeSource, 1, 0, 0, 0, 0, 0, 0);
             if (cVar2 == '\0') {
                 return true;
             }
-            pfVar5 = &FindPlayerCoors(&local_5c, 0xffffffff)->x;
+            pfVar5 = &FindPlayerCoors(&local_5c, -1)->x;
             vDiff.x = *pfVar5 - param_1->m_vecFixedModeSource.x;
             vDiff.y = pfVar5[1] - param_1->m_vecFixedModeSource.y;
             vDiff.z = pfVar5[2] - param_1->m_vecFixedModeSource.z;
@@ -9974,12 +9921,12 @@ bool CCamera::IsItTimeForNewcam(int param_2, int param_3) {
             if (aNewReasonableMaxTimeForSomeCams < fVar1) {
                 return true;
             }
-            pVec = FindPlayerCoors(&local_d4, 0xffffffff);
+            pVec = FindPlayerCoors(&local_d4, -1);
             cVar2 = IsLineOfSightClear(pVec, &param_1->m_vecFixedModeSource, 1, 0, 0, 0, 0, 0, 0);
             if (cVar2 == '\0') {
                 return true;
             }
-            pfVar5 = &FindPlayerCoors(&local_74, 0xffffffff)->x;
+            pfVar5 = &FindPlayerCoors(&local_74, -1)->x;
             vDiff.x = *pfVar5 - param_1->m_vecFixedModeSource.x;
             vDiff.y = pfVar5[1] - param_1->m_vecFixedModeSource.y;
             vDiff.z = pfVar5[2] - param_1->m_vecFixedModeSource.z;
@@ -10245,942 +10192,546 @@ switchD_0052ae58_caseD_9:
     return false;
 }
 
+// Preserve the matrix reads across successive FindPlayerVehicle calls in the police-car modes.
+static inline CMatrix& MovieMatrix(CVehicle* vehicle) { return *vehicle->m_matrix; }
+
 // name: Android CCamera::TryToStartNewCamMode(int MovieCamMode)
 // 0x52bac0
-bool CCamera::TryToStartNewCamMode(unsigned int param_2) {
-    CCamera* param_1 = this; // the draft kept `this` in a float: its (int) reads below were 0
-    char cVar1;
-    CVehicle* iVar2;
-    float* pfVar3;
-    CVehicle* iVar4;
-    CVehicle* iVar5;
-    float* pfVar6;
-    CVehicle* iVar7;
-    int iWanted;     // GetWantedLevel() of the player (cases 7, 8)
-    CVector* pPos;   // the position of iVar7 or iVar2 (matrix pos, else the placement)
-    CVector* pCoors; // FindPlayerCoors result (the player's position)
-    CPhysical* pEnt; // FindPlayerEntity result (the entity TakeControl gets)
-    CVector* pSpeed; // FindPlayerSpeed result (the player's velocity)
-    CMatrixLink* pMatA; // the matrix of the vehicle under test (cases 7, 8)
-    CMatrixLink* pMatB; // the matrix of the player's vehicle (case 7)
-    bool bGround;    // GroundZ's "found" output (was byte 3 of param_2)
-    unsigned int uVar8;
-    float fVar9;
-    double fVar10;
-    unsigned int uVar11;
-    unsigned int uVar12;
-    unsigned int uVar13;
-    int nIdx; // pool slot counter of cases 7, 8 (the draft kept it in a float)
-    CVector local_244;
-    CVector local_238;
-    CVector local_22c;
-    CVector local_220;
-    CVector local_214;
-    CVector local_208;
-    CVector local_1fc;
-    CVector local_1f0;
-    CVector local_1e4;
-    CVector local_1d8;
-    CVector local_1cc;
-    CVector local_1c0;
-    CVector local_1b4;
-    CVector local_1a8;
-    CVector local_19c;
-    CVector local_190;
-    CVector local_184;
-    CVector local_178;
-    CVector local_16c;
-    CVector local_160;
-    CVector local_154;
-    CVector local_148;
-    CVector local_13c;
-    CVector local_130;
-    CVector local_124;
-    CVector local_118;
-    CVector local_10c;
-    CVector local_100;
-    CVector local_f4;
-    CVector local_e8;
-    CVector local_dc;
-    CVector local_d0;
-    CVector local_c4;
-    CVector local_b8;
-    CVector local_ac;
-    CVector local_a0;
-    CVector local_94;
-    CVector local_88;
-    CVector local_7c;
-    CVector local_70;
-    float local_64;
-    float local_60;
-    float dy;
-    float dx;
-    float local_54;
-    CVector local_50;
-    unsigned char local_41;
-    CVector v40;
-    char local_31;
-    CVector local_30;
-    float local_24;
-    CVector local_20;
-    float local_14;
-    CVector local_10;
+bool CCamera::TryToStartNewCamMode(unsigned int MovieCamMode) {
+    // Each by-value vector in the original needs its own temporary for our pointer-based calls.
+    struct MovieVector {
+        CVector value;
+        MovieVector() {}
+        MovieVector(float x, float y, float z) : value(x, y, z) {}
+        CVector* ptr() { return &value; }
+    };
 
-    switch (param_2) {
-        case 0:
-            iVar7 = FindPlayerVehicle(-1, 0);
-            if (((iVar7 != 0) &&
-                 (iVar7->m_nVehicleType != 5 ||
-                   (param_1->m_pFollowedEntity->m_modelIndex == 0x1cc))) &&
-                (iVar7->m_modelIndex != 0x1b0)) {
-                local_70.x = -1.4f;
-                local_70.y = -2.3f;
-                local_70.z = 0.3f;
-                iVar2 = FindPlayerVehicle(-1, 0);
-                pfVar6 = &Multiply3x3_MV(&local_118, iVar2->m_matrix, &local_70)->x;
-                v40.x = *pfVar6;
-                v40.y = pfVar6[1];
-                v40.z = pfVar6[2];
-                iVar2 = FindPlayerVehicle(-1, 0);
-                if (iVar2->m_matrix == 0) {
-                    pfVar6 = &iVar2->m_placement.x;
-                } else {
-                    pfVar6 = &iVar2->m_matrix->pos.x;
-                }
-                v40.x = *pfVar6 + v40.x;
-                v40.z = pfVar6[2] + v40.z;
-                v40.y = pfVar6[1] + v40.y;
-                ((void*)FindPlayerVehicle(-1, 0));
-                if (iVar7->m_matrix == 0) {
-                    pPos = iVar7->m_placement.GetPos();
-                } else {
-                    pPos = &iVar7->m_matrix->pos;
-                }
-                cVar1 = (int)IsLineOfSightClear(pPos, &v40, 1, 0, 0, 0, 0, 0, 0);
-                if (cVar1 != '\0') {
-                    ((CCamera*)((intptr_t)this))->TakeControl((CPhysical*)iVar7, 0xe, 2, 2);
-                    return true;
-                }
-            }
-            break;
-        case 1:
-            pfVar6 = &FindPlayerCoors(&local_a0, 0xffffffff)->x;
-            local_10.x = *pfVar6;
-            local_10.y = pfVar6[1];
-            local_10.z = pfVar6[2];
-            pfVar6 = (float*)(intptr_t)FindPlayerSpeed(-1);
-            local_30.x = *pfVar6;
-            local_30.y = pfVar6[1];
-            local_30.z = 0.0;
-            local_30.Normalise();
-            fVar9 = (float)20.0;
-            local_20.z = local_30.z * fVar9;
-            local_20.x = local_30.y * (float)3.0;
-            local_20.y = -local_30.x * (float)3.0;
-            local_10.x = local_20.x + local_30.x * fVar9 + local_10.x;
-            local_10.y = local_20.y + local_30.y * fVar9 + local_10.y;
-            local_10.z = local_20.z + local_10.z + (float)0.0;
-            iVar7 = FindPlayerVehicle(-1, 0);
-            if (((iVar7 != 0) && (iVar7 = FindPlayerVehicle(-1, 0), iVar7->m_nVehicleType == 5)) &&
-                (param_1->m_pFollowedEntity->m_modelIndex != 0x1cc)) {
+    CVector FixedCoors, Speed;
+    float NewZ;
+    bool bIs;
+    CVector Diff;
+    int i;
+    CVehicle* pVeh;
+    float HorizontalAng;
+    bool GroundFound;
+    float GroundPosZ;
+    CVector CamDiff;
+
+    switch (MovieCamMode) {
+        case 0: {
+            CVehicle* pVehicle = FindPlayerVehicle(-1, false);
+            if (!pVehicle)
                 return false;
+
+            if (pVehicle->m_nVehicleType == 5) {
+                if (m_pFollowedEntity->m_modelIndex != 460)
+                    return false;
             }
-            local_24 = local_10.z + (float)5.0;
-            fVar10 = (double)GroundZ(local_10.x, local_10.y, local_24, &bGround, (CEntity**)0);
-            local_14 = (float)fVar10;
-            if (!bGround) {
-                local_24 = local_10.z - (float)5.0;
-                fVar10 = (double)FindRoofZFor3DCoord(local_10.x, local_10.y, local_24, &bGround);
-                local_14 = (float)fVar10;
-                if (bGround) goto LAB_0052bd64;
-            } else {
-            LAB_0052bd64:
-                local_10.z = local_14 + (float)1.5;
-            }
-            pCoors = FindPlayerCoors(&local_178, 0xffffffff);
-            cVar1 = IsLineOfSightClear(pCoors, &local_10, 1, 0, 0, 0, 0, 0, 0);
-            if (cVar1 != '\0') {
-                pfVar6 = &FindPlayerCoors(&local_b8, 0xffffffff)->x;
-                v40.x = *pfVar6 - local_10.x;
-                local_20.y = pfVar6[1] - local_10.y;
-                local_20.z = pfVar6[2] - local_10.z;
-                v40.y = local_20.y;
-                v40.z = 0.0f; // the asm stores a zero z
-                local_20.x = v40.x;
-                fVar10 = (double)v40.Magnitude();
-                local_14 = (float)fVar10;
-                if (40.0f < local_14) {
-                    pSpeed = FindPlayerSpeed(-1);
-                    fVar10 = (double)DotProduct(*pSpeed, v40);
-                    if ((double)0 < fVar10) {
-                        return false;
-                    }
-                }
-                if (4.5f <= local_14) {
-                    local_20.x = 0.0;
-                    local_20.y = 0.0;
-                    local_20.z = 0.0;
-                    ((CCamera*)((intptr_t)this))->SetCamPositionForFixedMode(&local_10.x, &local_20.x);
-                    uVar8 = 0xf;
-                LAB_0052be62:
-                    uVar13 = 2;
-                    uVar12 = 2;
-                    pEnt = FindPlayerEntity(0xffffffff);
-                    ((CCamera*)((intptr_t)this))->TakeControl(pEnt, uVar8, 2, 2);
-                    cVar1 = CameraObscuredByWaterLevel();
-                    return cVar1 == '\0';
-                }
-            }
-            break;
-        case 2:
-            iVar7 = FindPlayerVehicle(-1, 0);
-            if (((iVar7 != 0) && (iVar7 = FindPlayerVehicle(-1, 0), iVar7->m_nVehicleType == 5)) &&
-                (param_1->m_pFollowedEntity->m_modelIndex != 0x1cc)) {
+
+            if (pVehicle->m_modelIndex == 432)
                 return false;
+
+            {
+                CVector TempSource;
+                TempSource = *Multiply3x3_MV(MovieVector().ptr(), &MovieMatrix(FindPlayerVehicle(-1, false)),
+                                             MovieVector(-1.4f, -2.3f, 0.3f).ptr());
+                CVehicle* player = FindPlayerVehicle(-1, false);
+                const CVector& pos = *PLACEABLE_POS(player);
+                TempSource.x += pos.x;
+                TempSource.y += pos.y;
+                TempSource.z += pos.z;
+                // Android reads the forward vector here. Only the vehicle lookup survives.
+                FindPlayerVehicle(-1, false);
+
+                if (!IsLineOfSightClear(PLACEABLE_POS(pVehicle), &TempSource, true, false, false, false, false, false,
+                                        false))
+                    return false;
             }
-            pfVar6 = &FindPlayerCoors(&local_238, 0xffffffff)->x;
-            local_10.x = *pfVar6;
-            local_10.y = pfVar6[1];
-            local_10.z = pfVar6[2];
-            pfVar6 = (float*)(intptr_t)FindPlayerSpeed(-1);
-            local_30.x = *pfVar6;
-            local_30.y = pfVar6[1];
-            local_30.z = 0.0;
-            local_30.Normalise();
-            fVar9 = (float)16.0;
-            local_20.z = local_30.z * fVar9;
-            local_20.x = local_30.y * (float)2.5;
-            local_20.y = -local_30.x * (float)2.5;
-            local_10.x = local_20.x + local_30.x * fVar9 + local_10.x;
-            local_10.y = local_20.y + local_30.y * fVar9 + local_10.y;
-            local_10.z = local_20.z + local_10.z + (float)0.0;
-            local_24 = local_10.z + (float)5.0;
-            fVar10 = (double)GroundZ(local_10.x, local_10.y, local_24, &bGround, (CEntity**)0);
-            local_14 = (float)fVar10;
-            if (!bGround) {
-                local_24 = local_10.z - (float)5.0;
-                fVar10 = (double)FindRoofZFor3DCoord(local_10.x, local_10.y, local_24, &bGround);
-                local_14 = (float)fVar10;
-                if (bGround) goto LAB_0052bfef;
-            } else {
-            LAB_0052bfef:
-                local_10.z = local_14 + (float)0.5;
-            }
-            pCoors = FindPlayerCoors(&local_d0, 0xffffffff);
-            cVar1 = IsLineOfSightClear(pCoors, &local_10, 1, 0, 0, 0, 0, 0, 0);
-            if (cVar1 != '\0') {
-                pfVar6 = &FindPlayerCoors(&local_190, 0xffffffff)->x;
-                v40.x = *pfVar6 - local_10.x;
-                local_20.y = pfVar6[1] - local_10.y;
-                local_20.z = pfVar6[2] - local_10.z;
-                v40.y = local_20.y;
-                v40.z = 0.0f; // the asm stores a zero z
-                local_20.x = v40.x;
-                fVar10 = (double)v40.Magnitude();
-                local_14 = (float)fVar10;
-                if ((float)29.0 < local_14) {
-                    pSpeed = FindPlayerSpeed(-1);
-                    fVar10 = (double)DotProduct(*pSpeed, v40);
-                    if ((double)0 < fVar10) {
-                        return false;
-                    }
-                }
-                if (2.0f <= local_14) {
-                    local_20.x = 0.0;
-                    local_20.y = 0.0;
-                    local_20.z = 0.0;
-                    ((CCamera*)((intptr_t)this))->SetCamPositionForFixedMode(&local_10.x, &local_20.x);
-                    uVar13 = 2;
-                    uVar12 = 2;
-                    uVar11 = 0xf;
-                    pEnt = FindPlayerEntity(0xffffffff);
-                    ((CCamera*)((intptr_t)this))->TakeControl(pEnt, 0xf, 2, 2);
-                    RwCameraSetNearClipPlane(gRwCamera, 0.15f);
-                    cVar1 = CameraObscuredByWaterLevel();
-                    return cVar1 == '\0';
-                }
-            }
-            break;
-        case 3:
-            pfVar6 = &FindPlayerCoors(&local_e8, 0xffffffff)->x;
-            local_10.x = *pfVar6;
-            local_10.y = pfVar6[1];
-            local_10.z = pfVar6[2];
-            pfVar6 = (float*)(intptr_t)FindPlayerSpeed(-1);
-            local_30.x = *pfVar6;
-            local_30.y = pfVar6[1];
-            local_30.z = 0.0;
-            local_30.Normalise();
-            fVar9 = (float)30.0;
-            local_20.z = local_30.z * fVar9;
-            local_20.x = local_30.y * (float)8.0;
-            local_20.y = local_30.x * (float)-8.0;
-            local_10.x = local_20.x + local_30.x * fVar9 + local_10.x;
-            local_10.y = local_20.y + local_30.y * fVar9 + local_10.y;
-            local_24 = local_20.z + local_10.z + (float)0.0;
-            local_10.z = local_24 + (float)16.0;
-            pCoors = FindPlayerCoors(&local_1f0, 0xffffffff);
-            cVar1 = IsLineOfSightClear(pCoors, &local_10, 1, 0, 0, 0, 0, 0, 0);
-            if (cVar1 != '\0') {
-                local_20.x = 0.0;
-                local_20.y = 0.0;
-                local_20.z = 0.0;
-                ((CCamera*)((intptr_t)this))->SetCamPositionForFixedMode(&local_10.x, &local_20.x);
-                uVar13 = 2;
-                uVar12 = 2;
-                uVar11 = 0xf;
-                pEnt = FindPlayerEntity(0xffffffff);
-                ((CCamera*)((intptr_t)this))->TakeControl(pEnt, 0xf, 2, 2);
-                cVar1 = CameraObscuredByWaterLevel();
-                if (cVar1 == '\0') {
-                    RwCameraSetNearClipPlane(gRwCamera, 0.15f);
-                    return true;
-                }
-            }
-            break;
-        case 5:
-            pfVar6 = &FindPlayerCoors(&local_100, 0xffffffff)->x;
-            local_10.x = *pfVar6;
-            local_10.y = pfVar6[1];
-            local_10.z = pfVar6[2];
-            pfVar6 = (float*)(intptr_t)FindPlayerSpeed(-1);
-            local_30.x = *pfVar6;
-            local_30.y = pfVar6[1];
-            local_30.z = 0.0;
-            local_30.Normalise();
-            fVar9 = (float)30.0;
-            local_20.z = local_30.z * fVar9;
-            local_20.x = local_30.y * (float)-6.0;
-            local_20.y = local_30.x * (float)6.0;
-            local_10.x = local_20.x + local_30.x * fVar9 + local_10.x;
-            local_10.y = local_20.y + local_30.y * fVar9 + local_10.y;
-            local_10.z = local_20.z + local_10.z + (float)0.0;
-            local_24 = local_10.z + (float)5.0;
-            fVar10 = (double)GroundZ(local_10.x, local_10.y, local_24, &bGround, (CEntity**)0);
-            local_14 = (float)fVar10;
-            if (!bGround) {
-                local_24 = local_10.z - (float)5.0;
-                fVar10 = (double)FindRoofZFor3DCoord(local_10.x, local_10.y, local_24, &bGround);
-                local_14 = (float)fVar10;
-                if (bGround) goto LAB_0052c3b3;
-            } else {
-            LAB_0052c3b3:
-                local_10.z = local_14 + (float)3.5;
-            }
-            pCoors = FindPlayerCoors(&local_1a8, 0xffffffff);
-            cVar1 = IsLineOfSightClear(pCoors, &local_10, 1, 0, 0, 0, 0, 0, 0);
-            if (cVar1 != '\0') {
-                local_20.x = 0.0;
-                local_20.y = 0.0;
-                local_20.z = 0.0;
-                ((CCamera*)((intptr_t)this))->SetCamPositionForFixedMode(&local_10.x, &local_20.x);
-                uVar13 = 2;
-                uVar12 = 2;
-                uVar11 = 0xf;
-                pEnt = FindPlayerEntity(0xffffffff);
-                ((CCamera*)((intptr_t)this))->TakeControl(pEnt, 0xf, 2, 2);
-                cVar1 = CameraObscuredByWaterLevel();
-                return cVar1 == '\0';
-            }
-            break;
-        case 6:
-            uVar13 = 2;
-            uVar12 = 2;
-            uVar11 = 0x10;
-            pEnt = FindPlayerEntity(0xffffffff);
-            ((CCamera*)((intptr_t)this))->TakeControl(pEnt, 0x10, 2, 2);
+            TakeControl(pVehicle, 14, 2, 2);
             return true;
-        case 7:
-
-            iWanted = ((CPed*)FindPlayerPed(0xffffffff))->GetWantedLevel();
-            if (((0 < iWanted) && (FindPlayerVehicle(-1, 0) != 0)) &&
-                (FindPlayerVehicle(-1, 0) == 0 ||
-                  (FindPlayerVehicle(-1, 0)->m_nVehicleType != 5 ||
-                   (param_1->m_pFollowedEntity->m_modelIndex == 0x1cc)))) {
-                nIdx = gVehiclePool->GetSize();
-                if (nIdx != 0) {
-                    do {
-                        nIdx = nIdx - 1;
-                        iVar7 = (CVehicle*)gVehiclePool->GetAt(nIdx);
-                        if ((((iVar7 != 0) && (iVar7->m_nVehicleType == 0)) &&
-                             (iVar2 = FindPlayerVehicle(-1, 0), iVar7 != iVar2)) &&
-                            ((iVar7->m_vehicleFlagBytes[0] & 1) != 0 && ((iVar7->m_typeStatus & 0xf8) == 0x18))) {
-                            if (iVar7->m_matrix == 0) {
-                                pfVar6 = &iVar7->m_placement.x;
-                            } else {
-                                pfVar6 = &iVar7->m_matrix->pos.x;
-                            }
-                            dx = *pfVar6;
-                            pfVar6 = &FindPlayerCoors(&local_88, 0xffffffff)->x;
-                            dx = dx - *pfVar6;
-                            if (iVar7->m_matrix == 0) {
-                                pPos = iVar7->m_placement.GetPos();
-                            } else {
-                                pPos = &iVar7->m_matrix->pos;
-                            }
-                            dy = pPos->y;
-                            pCoors = FindPlayerCoors(&local_220, 0xffffffff);
-                            pfVar6 = iVar7->m_matrix != 0 ? &iVar7->m_matrix->pos.x : 0;
-                            dy = dy - pCoors->y;
-                            if (iVar7->m_matrix == 0) {
-                                pfVar6 = &iVar7->m_placement.x;
-                            }
-                            pfVar3 = &FindPlayerCoors(&local_130, 0xffffffff)->x;
-                            local_20.x = *pfVar3 - *pfVar6;
-                            local_20.y = pfVar3[1] - pfVar6[1];
-                            local_20.z = pfVar3[2] - pfVar6[2];
-                            fVar10 = (double)local_20.Magnitude();
-                            if (fVar10 < 30.0) {
-                                pMatA = FindPlayerVehicle(-1, 0)->m_matrix;
-                                iVar4 = FindPlayerVehicle(-1, 0);
-                                if (pMatA->up.x * dx +
-                                        iVar4->m_matrix->up.y * dy <
-                                    (float)0.0) {
-                                    pMatA = iVar7->m_matrix;
-                                    iVar4 = FindPlayerVehicle(-1, 0);
-                                    pMatB = iVar4->m_matrix;
-                                    iVar5 = FindPlayerVehicle(-1, 0);
-                                    if ((float)0.800000011920929 <
-                                        pMatB->up.x * pMatA->up.x +
-                                            iVar5->m_matrix->up.y *
-                                                pMatA->up.y) {
-                                        ((CCamera*)(intptr_t)(this))->TakeControl((CPhysical*)iVar7, 0x12, 2, 2);
-                                        cVar1 = CameraObscuredByWaterLevel();
-                                        if (cVar1 == '\0') {
-                                            return true;
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    } while (nIdx != 0);
-                    return false;
-                }
-            }
-            break;
-        case 8:
-
-            iWanted = ((CPed*)FindPlayerPed(0xffffffff))->GetWantedLevel();
-            if ((0 < iWanted) && (iVar7 = FindPlayerVehicle(-1, 0), iVar7 != 0)) {
-                nIdx = gVehiclePool->GetSize();
-                if (((FindPlayerVehicle(-1, 0) == 0) ||
-                     (FindPlayerVehicle(-1, 0)->m_nVehicleType != 5 ||
-                      (param_1->m_pFollowedEntity->m_modelIndex == 0x1cc))) &&
-                    (nIdx != 0)) {
-                    do {
-                        nIdx = nIdx - 1;
-                        iVar7 = (CVehicle*)gVehiclePool->GetAt(nIdx);
-                        if ((((iVar7 != 0) && (iVar7->m_nVehicleType == 0)) &&
-                             (iVar2 = FindPlayerVehicle(-1, 0), iVar7 != iVar2)) &&
-                            ((iVar7->m_vehicleFlagBytes[0] & 1) != 0)) {
-                            if (iVar7->m_matrix == 0) {
-                                pfVar6 = &iVar7->m_placement.x;
-                            } else {
-                                pfVar6 = &iVar7->m_matrix->pos.x;
-                            }
-                            dx = *pfVar6;
-                            pfVar6 = &FindPlayerCoors(&local_1c0, 0xffffffff)->x;
-                            dx = dx - *pfVar6;
-                            if (iVar7->m_matrix == 0) {
-                                pPos = iVar7->m_placement.GetPos();
-                            } else {
-                                pPos = &iVar7->m_matrix->pos;
-                            }
-                            dy = pPos->y;
-                            pCoors = FindPlayerCoors(&local_148, 0xffffffff);
-                            pfVar6 = iVar7->m_matrix != 0 ? &iVar7->m_matrix->pos.x : 0;
-                            dy = dy - pCoors->y;
-                            if (iVar7->m_matrix == 0) {
-                                pfVar6 = &iVar7->m_placement.x;
-                            }
-                            pfVar3 = &FindPlayerCoors(&local_208, 0xffffffff)->x;
-                            local_50.x = *pfVar3 - *pfVar6;
-                            local_50.y = pfVar3[1] - pfVar6[1];
-                            local_50.z = pfVar3[2] - pfVar6[2];
-                            fVar10 = (double)local_50.Magnitude();
-                            if (fVar10 < 30.0) {
-                                iVar2 = FindPlayerVehicle(-1, 0);
-                                pMatA = iVar2->m_matrix;
-                                iVar4 = FindPlayerVehicle(-1, 0);
-                                if (pMatA->up.x * dx +
-                                        iVar4->m_matrix->up.y * dy <
-                                    (float)0.0) {
-                                    pMatA = iVar7->m_matrix;
-                                    iVar4 = FindPlayerVehicle(-1, 0);
-                                    pMatB = iVar4->m_matrix;
-                                    iVar5 = FindPlayerVehicle(-1, 0);
-                                    if ((float)0.800000011920929 <
-                                        pMatB->up.x * pMatA->up.x +
-                                            iVar5->m_matrix->up.y *
-                                                pMatA->up.y) {
-                                        local_7c.x = -1.4f;
-                                        local_7c.y = -2.3f;
-                                        local_7c.z = 0.3f;
-                                        pfVar3 = &Multiply3x3_MV(&local_160, iVar7->m_matrix, &local_7c)->x;
-                                        pMatA = iVar7->m_matrix;
-                                        pfVar6 = pMatA != 0 ? &pMatA->pos.x : 0;
-                                        if (pMatA == 0) {
-                                            pfVar6 = &iVar7->m_placement.x;
-                                        }
-                                        local_20.x = *pfVar6 + *pfVar3;
-                                        local_20.y = pfVar6[1] + pfVar3[1];
-                                        local_20.z = pfVar6[2] + pfVar3[2];
-                                        if (pMatA == 0) {
-                                            pPos = iVar7->m_placement.GetPos();
-                                        } else {
-                                            pPos = &pMatA->pos;
-                                        }
-                                        cVar1 = (int)IsLineOfSightClear(pPos, &local_20, 1, 0, 0, 0, 0, 0, 0);
-                                        if (cVar1 == '\0') {
-                                            return false;
-                                        }
-                                        ((CCamera*)(intptr_t)(this))->TakeControl((CPhysical*)iVar7, 0xe, 2, 2);
-                                        cVar1 = CameraObscuredByWaterLevel();
-                                        if (cVar1 == '\0') {
-                                            return true;
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        if (nIdx == 0) {
-                            return false;
-                        }
-                    } while (true);
-                }
-            }
-            break;
-        case 0xf:
-            iVar7 = FindPlayerVehicle(-1, 0);
-            if (iVar7 != 0) {
-                pfVar6 = &FindPlayerCoors(&local_1d8, 0xffffffff)->x;
-                local_10.x = *pfVar6;
-                local_10.y = pfVar6[1];
-                local_10.z = pfVar6[2];
-                pfVar6 = (float*)(intptr_t)FindPlayerSpeed(-1);
-                local_30.x = *pfVar6;
-                local_30.y = pfVar6[1];
-                local_30.z = 0.0;
-                local_30.Normalise();
-                local_20.z = (float)34.0;
-                local_20.x = local_30.x * local_20.z;
-                local_20.y = local_30.y * local_20.z;
-                local_20.z = local_20.z * local_30.z;
-                local_10.x = local_20.x + local_10.x;
-                local_10.y = local_20.y + local_10.y;
-                local_10.z = local_20.z + local_10.z;
-                pCoors = FindPlayerCoors(&local_94, 0xffffffff);
-                local_10.z = pCoors->z + (float)0.5;
-                iVar7 = FindPlayerVehicle(-1, 0);
-                if (iVar7->m_nVehicleType == 5) {
-                    local_10.z = local_10.z + (float)1.0;
-                }
-                pCoors = FindPlayerCoors(&local_ac, 0xffffffff);
-                cVar1 = IsLineOfSightClear(pCoors, &local_10, 1, 0, 0, 0, 0, 0, 0);
-                if (cVar1 != '\0') {
-                    pfVar6 = &FindPlayerCoors(&local_c4, 0xffffffff)->x;
-                    local_50.x = *pfVar6 - local_10.x;
-                    local_50.y = pfVar6[1] - local_10.y;
-                    local_50.z = pfVar6[2] - local_10.z;
-                    pfVar6 = &FindPlayerCoors(&local_dc, 0xffffffff)->x;
-                    v40.x = *pfVar6 - local_10.x;
-                    local_20.y = pfVar6[1] - local_10.y;
-                    local_20.z = pfVar6[2] - local_10.z;
-                    v40.y = local_20.y;
-                    v40.z = 0.0f; // the asm stores a zero z
-                    local_20.x = v40.x;
-                    fVar10 = (double)local_50.Magnitude();
-                    local_24 = (float)fVar10;
-                    if (44.0f < local_24) {
-                        pSpeed = FindPlayerSpeed(-1);
-                        fVar10 = (double)DotProduct(*pSpeed, v40);
-                        if ((double)0 < fVar10) {
-                            return false;
-                        }
-                    }
-                    if (local_24 < 3.0f) {
+        }
+        case 1:
+            FixedCoors = *FindPlayerCoors(MovieVector().ptr(), -1);
+            Speed = *FindPlayerSpeed(-1);
+            Speed.z = 0.0f;
+            Speed.Normalise();
+            FixedCoors += Speed * 20.0f;
+            FixedCoors += CVector(Speed.y * 3.0f, -Speed.x * 3.0f, 0.0f);
+            if (FindPlayerVehicle(-1, false)) {
+                if (FindPlayerVehicle(-1, false)->m_nVehicleType == 5) {
+                    if (m_pFollowedEntity->m_modelIndex != 460)
                         return false;
+                }
+            }
+            NewZ = GroundZ(FixedCoors.x, FixedCoors.y, FixedCoors.z + 5.0f, &bIs, NULL);
+            if (!bIs) {
+                NewZ = FindRoofZFor3DCoord(FixedCoors.x, FixedCoors.y, FixedCoors.z - 5.0f, &bIs);
+            }
+            if (bIs)
+                FixedCoors.z = NewZ + 1.5f;
+
+            if (!IsLineOfSightClear(FindPlayerCoors(MovieVector().ptr(), -1), &FixedCoors, true, false, false, false,
+                                    false, false, false))
+                return false;
+            Diff = *FindPlayerCoors(MovieVector().ptr(), -1) - FixedCoors;
+            Diff.z = 0.0f;
+            if (Diff.Magnitude() > 40.0f && DotProduct(*FindPlayerSpeed(-1), Diff) > 0.0f)
+                return false;
+            if (Diff.Magnitude() < 4.5f)
+                return false;
+
+            SetCamPositionForFixedMode(&FixedCoors, MovieVector(0.0f, 0.0f, 0.0f).ptr());
+            TakeControl(FindPlayerEntity(-1), 15, 2, 2);
+
+            if (CameraObscuredByWaterLevel())
+                return false;
+            return true;
+        case 2:
+            if (FindPlayerVehicle(-1, false)) {
+                if (FindPlayerVehicle(-1, false)->m_nVehicleType == 5) {
+                    if (m_pFollowedEntity->m_modelIndex != 460)
+                        return false;
+                }
+            }
+            FixedCoors = *FindPlayerCoors(MovieVector().ptr(), -1);
+            Speed = *FindPlayerSpeed(-1);
+            Speed.z = 0.0f;
+            Speed.Normalise();
+            FixedCoors += Speed * 16.0f;
+            FixedCoors += CVector(Speed.y * 2.5f, -Speed.x * 2.5f, 0.0f);
+            NewZ = GroundZ(FixedCoors.x, FixedCoors.y, FixedCoors.z + 5.0f, &bIs, NULL);
+            if (!bIs) {
+                NewZ = FindRoofZFor3DCoord(FixedCoors.x, FixedCoors.y, FixedCoors.z - 5.0f, &bIs);
+            }
+            if (bIs)
+                FixedCoors.z = NewZ + 0.5f;
+
+            if (!IsLineOfSightClear(FindPlayerCoors(MovieVector().ptr(), -1), &FixedCoors, true, false, false, false,
+                                    false, false, false))
+                return false;
+            Diff = *FindPlayerCoors(MovieVector().ptr(), -1) - FixedCoors;
+            Diff.z = 0.0f;
+            if (Diff.Magnitude() > 29.0f && DotProduct(*FindPlayerSpeed(-1), Diff) > 0.0f)
+                return false;
+            if (Diff.Magnitude() < 2.0f)
+                return false;
+
+            SetCamPositionForFixedMode(&FixedCoors, MovieVector(0.0f, 0.0f, 0.0f).ptr());
+            TakeControl(FindPlayerEntity(-1), 15, 2, 2);
+            RwCameraSetNearClipPlane(gRwCamera, 0.15f);
+
+            if (CameraObscuredByWaterLevel())
+                return false;
+            return true;
+        case 3:
+            FixedCoors = *FindPlayerCoors(MovieVector().ptr(), -1);
+            Speed = *FindPlayerSpeed(-1);
+            Speed.z = 0.0f;
+            Speed.Normalise();
+            FixedCoors += Speed * 30.0f;
+            FixedCoors += CVector(Speed.y * 8.0f, Speed.x * -8.0f, 0.0f);
+            FixedCoors.z += 16.0f;
+
+            if (!IsLineOfSightClear(FindPlayerCoors(MovieVector().ptr(), -1), &FixedCoors, true, false, false, false,
+                                    false, false, false))
+                return false;
+
+            SetCamPositionForFixedMode(&FixedCoors, MovieVector(0.0f, 0.0f, 0.0f).ptr());
+            TakeControl(FindPlayerEntity(-1), 15, 2, 2);
+
+            if (CameraObscuredByWaterLevel())
+                return false;
+
+            RwCameraSetNearClipPlane(gRwCamera, 0.15f);
+            return true;
+        case 5:
+            FixedCoors = *FindPlayerCoors(MovieVector().ptr(), -1);
+            Speed = *FindPlayerSpeed(-1);
+            Speed.z = 0.0f;
+            Speed.Normalise();
+            FixedCoors += Speed * 30.0f;
+            FixedCoors += CVector(Speed.y * -6.0f, Speed.x * 6.0f, 0.0f);
+            NewZ = GroundZ(FixedCoors.x, FixedCoors.y, FixedCoors.z + 5.0f, &bIs, NULL);
+            if (!bIs) {
+                NewZ = FindRoofZFor3DCoord(FixedCoors.x, FixedCoors.y, FixedCoors.z - 5.0f, &bIs);
+            }
+            if (bIs)
+                FixedCoors.z = NewZ + 3.5f;
+
+            if (!IsLineOfSightClear(FindPlayerCoors(MovieVector().ptr(), -1), &FixedCoors, true, false, false, false,
+                                    false, false, false))
+                return false;
+
+            SetCamPositionForFixedMode(&FixedCoors, MovieVector(0.0f, 0.0f, 0.0f).ptr());
+            TakeControl(FindPlayerEntity(-1), 15, 2, 2);
+
+            if (CameraObscuredByWaterLevel())
+                return false;
+            return true;
+        case 6:
+            TakeControl(FindPlayerEntity(-1), 16, 2, 2);
+            return true;
+        case 7: {
+            if (((CPed*)FindPlayerPed(-1))->GetWantedLevel() < 1)
+                return false;
+            if (!FindPlayerVehicle(-1, false))
+                return false;
+
+            if (FindPlayerVehicle(-1, false)) {
+                if (FindPlayerVehicle(-1, false)->m_nVehicleType == 5) {
+                    if (m_pFollowedEntity->m_modelIndex != 460)
+                        return false;
+                }
+            }
+
+            ObjectPool<CVehiclePoolSlot>& pool = *gVehiclePool;
+            i = pool.GetSize();
+
+            while (i--) {
+                pVeh = (CVehicle*)pool.GetAt(i);
+                if (pVeh && pVeh->m_nVehicleType == 0 && pVeh != FindPlayerVehicle(-1, false) &&
+                    (pVeh->m_vehicleFlagBytes[0] & 1) && (pVeh->m_typeStatus & 0xf8) == 0x18) {
+                    float DiffX, DiffY;
+                    DiffX = PLACEABLE_POS(pVeh)->x - FindPlayerCoors(MovieVector().ptr(), -1)->x;
+                    DiffY = PLACEABLE_POS(pVeh)->y - FindPlayerCoors(MovieVector().ptr(), -1)->y;
+
+                    if ((*FindPlayerCoors(MovieVector().ptr(), -1) - *PLACEABLE_POS(pVeh)).Magnitude() < 30.0f &&
+                        DiffX * MovieMatrix(FindPlayerVehicle(-1, false)).up.x +
+                                DiffY * MovieMatrix(FindPlayerVehicle(-1, false)).up.y <
+                            0.0f &&
+                        MovieMatrix(pVeh).up.x * MovieMatrix(FindPlayerVehicle(-1, false)).up.x +
+                                MovieMatrix(pVeh).up.y * MovieMatrix(FindPlayerVehicle(-1, false)).up.y >
+                            0.8f) {
+                        TakeControl(pVeh, 18, 2, 2);
+
+                        if (!CameraObscuredByWaterLevel())
+                            return true;
                     }
-                LAB_0052cd7e:
-                    local_50.x = 0.0;
-                    local_50.y = 0.0;
-                    local_50.z = 0.0;
-                    ((CCamera*)((intptr_t)this))->SetCamPositionForFixedMode(&local_10.x, &local_50.x);
-                    uVar13 = 2;
-                    uVar12 = 2;
-                    uVar11 = 0xf;
-                    pEnt = FindPlayerEntity(0xffffffff);
-                    ((CCamera*)((intptr_t)this))->TakeControl(pEnt, 0xf, 2, 2);
-                    cVar1 = CameraObscuredByWaterLevel();
-                    return cVar1 == '\0';
                 }
             }
-            break;
-        case 0x10:
-            iVar7 = FindPlayerVehicle(-1, 0);
-            if (iVar7 != 0) {
-                pfVar6 = &FindPlayerCoors(&local_f4, 0xffffffff)->x;
-                local_10.x = *pfVar6;
-                local_10.y = pfVar6[1];
-                local_10.z = pfVar6[2];
-                pfVar6 = (float*)(intptr_t)FindPlayerSpeed(-1);
-                local_30.x = *pfVar6;
-                local_30.y = pfVar6[1];
-                local_30.z = 0.0;
-                local_30.Normalise();
-                fVar10 = (double)GetATanOfXY(local_30.x, local_30.y);
-                local_24 = (float)(fVar10 + 1.0471975803375244);
-                fVar10 = cos(local_24);
-                local_50.x = (float)fVar10;
-                v40.z = local_50.x;
-                fVar10 = sin(local_24);
-                local_50.y = (float)fVar10;
-                v40.z = local_50.y;
-                local_30.x = local_50.x + local_30.x;
-                local_30.y = local_50.y + local_30.y;
-                local_30.z = local_30.z + (float)0.0;
-                local_30.Normalise();
-                local_20.z = (float)30.0;
-                local_20.x = local_30.x * local_20.z;
-                local_20.y = local_30.y * local_20.z;
-                local_20.z = local_20.z * local_30.z;
-                local_10.x = local_20.x + local_10.x;
-                local_10.y = local_20.y + local_10.y;
-                local_10.z = local_20.z + local_10.z;
-                pCoors = FindPlayerCoors(&local_10c, 0xffffffff);
-                local_10.z = pCoors->z - (float)5.5;
-                local_31 = '\0';
-                fVar10 = (double)FindRoofZFor3DCoord(local_10.x, local_10.y, local_10.z, (bool*)(&local_31));
-                local_14 = (float)fVar10;
-                if (local_31 == '\x01') {
-                    local_10.z = local_14 + (float)0.5;
-                } else {
-                    cVar1 = (int)GetWaterLevelNoWaves(local_10.x, local_10.y, local_10.z, (&local_14), (float*)0, (float*)0);
-                    if (cVar1 != '\0') {
-                        local_24 = fHeliMinHeightAboveWater;
-                        iVar7 = FindPlayerVehicle(-1, 0);
-                        if ((iVar7 != 0) && (iVar7 = FindPlayerVehicle(-1, 0), iVar7->m_nVehicleType == 5)) {
-                            local_24 = fSeaplaneMinHeightAboveWater;
-                        }
-                        if (local_10.z < local_24 + local_14) {
-                            local_10.z = local_24 + local_14;
-                        }
-                    }
-                }
-                pCoors = FindPlayerCoors(&local_124, 0xffffffff);
-                cVar1 = IsLineOfSightClear(pCoors, &local_10, 1, 0, 0, 0, 0, 0, 0);
-                if (cVar1 != '\0') {
-                    pfVar6 = &FindPlayerCoors(&local_13c, 0xffffffff)->x;
-                    local_50.x = *pfVar6 - local_10.x;
-                    local_50.y = pfVar6[1] - local_10.y;
-                    local_50.z = pfVar6[2] - local_10.z;
-                    fVar10 = (double)local_50.Magnitude();
-                    fVar9 = (float)fVar10;
-                    v40.z = fVar9;
-                    if ((fVar9 <= (float)50.0) && (3.0f <= fVar9)) goto LAB_0052cd7e;
-                }
-            }
-            break;
-        case 0x11:
-            iVar7 = FindPlayerVehicle(-1, 0);
-            if (iVar7 == 0) {
-                return false;
-            }
-            pfVar6 = &FindPlayerCoors(&local_154, 0xffffffff)->x;
-            local_10.x = *pfVar6;
-            local_10.y = pfVar6[1];
-            local_10.z = pfVar6[2];
-            pfVar6 = (float*)(intptr_t)FindPlayerSpeed(-1);
-            local_30.x = *pfVar6;
-            local_30.y = pfVar6[1];
-            local_30.z = 0.0;
-            local_30.Normalise();
-            fVar10 = (double)GetATanOfXY(local_30.x, local_30.y);
-            local_14 = (float)(fVar10 + 3.3161258697509766);
-            fVar10 = cos(local_14);
-            local_50.x = (float)fVar10;
-            v40.z = local_50.x;
-            fVar10 = sin(local_14);
-            local_50.y = (float)fVar10;
-            v40.z = local_50.y;
-            local_30.x = local_50.x + local_30.x;
-            local_30.y = local_50.y + local_30.y;
-            local_30.z = local_30.z + (float)0.0;
-            local_30.Normalise();
-            local_20.z = (float)25.0;
-            local_20.x = local_30.x * local_20.z;
-            local_20.y = local_30.y * local_20.z;
-            local_20.z = local_20.z * local_30.z;
-            local_10.x = local_20.x + local_10.x;
-            local_10.y = local_20.y + local_10.y;
-            local_10.z = local_20.z + local_10.z;
-            pCoors = FindPlayerCoors(&local_16c, 0xffffffff);
-            local_10.z = pCoors->z - (float)1.0;
-            local_31 = '\0';
-            fVar10 = (double)FindRoofZFor3DCoord(local_10.x, local_10.y, local_10.z, (bool*)(&local_31));
-            local_24 = (float)fVar10;
-            if (local_31 == '\x01') {
-                local_10.z = local_24 + (float)0.5;
-            } else {
-                cVar1 = (int)GetWaterLevelNoWaves(local_10.x, local_10.y, local_10.z, (&local_24), (float*)0, (float*)0);
-                if (cVar1 != '\0') {
-                    local_14 = fHeliMinHeightAboveWater;
-                    iVar7 = FindPlayerVehicle(-1, 0);
-                    if ((iVar7 != 0) && (iVar7 = FindPlayerVehicle(-1, 0), iVar7->m_nVehicleType == 5)) {
-                        local_14 = fSeaplaneMinHeightAboveWater;
-                    }
-                    if (local_10.z < local_14 + local_24) {
-                        local_10.z = local_14 + local_24;
-                    }
-                }
-            }
-            pCoors = FindPlayerCoors(&local_184, 0xffffffff);
-            cVar1 = IsLineOfSightClear(pCoors, &local_10, 1, 0, 0, 0, 0, 0, 0);
-            if (cVar1 == '\0') {
-                return false;
-            }
-            pfVar6 = &FindPlayerCoors(&local_19c, 0xffffffff)->x;
-            v40.x = *pfVar6 - local_10.x;
-            local_20.y = pfVar6[1] - local_10.y;
-            local_20.z = pfVar6[2] - local_10.z;
-            v40.z = local_20.z;
-            v40.y = local_20.y;
-            local_20.x = v40.x;
-            pfVar6 = &FindPlayerCoors(&local_1b4, 0xffffffff)->x;
-            local_60 = *pfVar6 - local_10.x;
-            v40.y = pfVar6[1] - local_10.y;
-            v40.x = local_60;
-            fVar10 = (double)local_20.Magnitude();
-            local_14 = (float)fVar10;
-            if ((float)50.0 < local_14) {
-                pSpeed = FindPlayerSpeed(-1);
-                fVar10 = (double)DotProduct(*pSpeed, v40);
-                if ((double)0 < fVar10) {
-                    return false;
-                }
-            }
-            if (local_14 < 2.0f) {
-                return false;
-            }
-            goto LAB_0052d318;
-        case 0x12:
-            pfVar6 = &FindPlayerCoors(&local_1cc, 0xffffffff)->x;
-            local_10.x = *pfVar6;
-            local_10.y = pfVar6[1];
-            local_10.z = pfVar6[2];
-            iVar7 = FindPlayerVehicle(-1, 0);
-            if ((iVar7 == 0) || (iVar7 = FindPlayerVehicle(-1, 0), iVar7->m_nVehicleType != 5)) {
-                local_10.z = local_10.z - (float)23.0;
-            } else {
-                local_10.z = local_10.z + (float)23.0;
-            }
-            pfVar6 = (float*)(intptr_t)FindPlayerSpeed(-1);
-            local_30.x = *pfVar6;
-            local_30.y = pfVar6[1];
-            local_30.z = pfVar6[2];
-            fVar10 = (double)GetATanOfXY(local_30.x, local_30.y);
-            local_14 = (float)(fVar10 + 2.5307273864746094);
-            fVar10 = cos(local_14);
-            local_24 = (float)fVar10;
-            fVar10 = sin(local_14);
-            local_14 = (float)fVar10;
-            local_30.x = local_24 + local_30.x;
-            local_30.y = local_14 + local_30.y;
-            local_30.z = 0.0;
-            local_30.Normalise();
-            local_20.z = (float)15.0;
-            local_20.x = local_30.x * local_20.z;
-            local_41 = 0;
-            local_20.y = local_30.y * local_20.z;
-            local_20.z = local_20.z * local_30.z;
-            local_10.x = local_20.x + local_10.x;
-            local_10.y = local_20.y + local_10.y;
-            local_10.z = local_20.z + local_10.z;
-            fVar10 = (double)GroundZ(local_10.x, local_10.y, local_10.z, (bool*)(&local_41), (CEntity**)0);
-            local_54 = (float)fVar10;
-            if (local_54 == 1.0) {
-                if (local_54 <= local_10.z) {
-                LAB_0052d287:
-                    fVar9 = local_10.z;
-                } else {
-                    fVar9 = local_54 + (float)0.5;
-                }
-            } else {
-                cVar1 = (int)GetWaterLevelNoWaves(local_10.x, local_10.y, local_10.z, (&local_54), (float*)0, (float*)0);
-                fVar9 = local_10.z;
-                if (cVar1 != '\0') {
-                    local_24 = fHeliMinHeightAboveWater;
-                    iVar7 = FindPlayerVehicle(-1, 0);
-                    if ((iVar7 != 0) && (iVar7 = FindPlayerVehicle(-1, 0), iVar7->m_nVehicleType == 5)) {
-                        local_24 = fSeaplaneMinHeightAboveWater;
-                    }
-                    fVar9 = local_24 + local_54;
-                    if (local_24 + local_54 <= local_10.z) goto LAB_0052d287;
-                }
-            }
-            local_10.z = fVar9;
-            pCoors = FindPlayerCoors(&local_1e4, 0xffffffff);
-            cVar1 = IsLineOfSightClear(pCoors, &local_10, 1, 0, 0, 0, 0, 0, 0);
-            if (cVar1 != '\0') {
-                pfVar6 = &FindPlayerCoors(&local_1fc, 0xffffffff)->x;
-                local_50.x = *pfVar6 - local_10.x;
-                local_50.y = pfVar6[1] - local_10.y;
-                local_50.z = pfVar6[2] - local_10.z;
-                fVar10 = (double)local_50.Magnitude();
-                fVar9 = (float)fVar10;
-                v40.z = fVar9;
-                if ((fVar9 <= (float)57.0) && (1.0 <= fVar9)) {
-                LAB_0052d318:
-                    local_50.x = 0.0;
-                    local_50.y = 0.0;
-                    local_50.z = 0.0;
-                    ((CCamera*)((intptr_t)this))->SetCamPositionForFixedMode(&local_10.x, &local_50.x);
-                    uVar13 = 2;
-                    uVar12 = 2;
-                    uVar11 = 0xf;
-                    pEnt = FindPlayerEntity(0xffffffff);
-                    ((CCamera*)((intptr_t)this))->TakeControl(pEnt, 0xf, 2, 2);
-                    cVar1 = CameraObscuredByWaterLevel();
-                    return cVar1 == '\0';
-                }
-            }
-            break;
-        case 0x13:
-            pfVar6 = &FindPlayerCoors(&local_214, 0xffffffff)->x;
-            local_10.x = *pfVar6;
-            local_10.y = pfVar6[1];
-            local_10.z = pfVar6[2];
-            iVar7 = FindPlayerVehicle(-1, 0);
-            if ((iVar7 == 0) || (iVar7 = FindPlayerVehicle(-1, 0), iVar7->m_nVehicleType != 5)) {
-                local_10.z = local_10.z - (float)1.0;
-            } else {
-                local_10.z = local_10.z + (float)4.0;
-            }
-            pfVar6 = (float*)(intptr_t)FindPlayerSpeed(-1);
-            local_30.x = *pfVar6;
-            local_30.y = pfVar6[1];
-            local_30.z = pfVar6[2];
-            fVar10 = (double)GetATanOfXY(local_30.x, local_30.y);
-            local_14 = (float)(fVar10 + 0.4886922240257263);
-            fVar10 = cos(local_14);
-            local_24 = (float)fVar10;
-            fVar10 = sin(local_14);
-            local_14 = (float)fVar10;
-            local_30.x = local_24 + local_30.x;
-            local_30.y = local_14 + local_30.y;
-            local_30.z = 0.0;
-            local_30.Normalise();
-            local_20.z = (float)12.5;
-            local_20.x = local_30.x * local_20.z;
-            local_41 = 0;
-            local_20.y = local_30.y * local_20.z;
-            local_20.z = local_20.z * local_30.z;
-            local_10.x = local_20.x + local_10.x;
-            local_10.y = local_20.y + local_10.y;
-            local_10.z = local_20.z + local_10.z;
-            fVar10 = (double)GroundZ(local_10.x, local_10.y, local_10.z, (bool*)(&local_41), (CEntity**)0);
-            local_54 = (float)fVar10;
-            if (local_54 == 1.0) {
-                if (local_54 <= local_10.z) {
-                LAB_0052d52f:
-                    fVar9 = local_10.z;
-                } else {
-                    fVar9 = local_54 + (float)0.5;
-                }
-            } else {
-                cVar1 = (int)GetWaterLevelNoWaves(local_10.x, local_10.y, local_10.z, (&local_54), (float*)0, (float*)0);
-                fVar9 = local_10.z;
-                if (cVar1 != '\0') {
-                    local_24 = fHeliMinHeightAboveWater;
-                    iVar7 = FindPlayerVehicle(-1, 0);
-                    if ((iVar7 != 0) && (iVar7 = FindPlayerVehicle(-1, 0), iVar7->m_nVehicleType == 5)) {
-                        local_24 = fSeaplaneMinHeightAboveWater;
-                    }
-                    fVar9 = local_24 + local_54;
-                    if (local_24 + local_54 <= local_10.z) goto LAB_0052d52f;
-                }
-            }
-            local_10.z = fVar9;
-            pCoors = FindPlayerCoors(&local_22c, 0xffffffff);
-            cVar1 = IsLineOfSightClear(pCoors, &local_10, 1, 0, 0, 0, 0, 0, 0);
-            if (cVar1 == '\0') {
-                return false;
-            }
-            pfVar6 = &FindPlayerCoors(&local_244, 0xffffffff)->x;
-            v40.x = *pfVar6 - local_10.x;
-            local_20.y = pfVar6[1] - local_10.y;
-            local_20.z = pfVar6[2] - local_10.z;
-            v40.z = local_20.z;
-            v40.y = local_20.y;
-            local_20.x = v40.x;
-            fVar10 = (double)local_20.Magnitude();
-            local_14 = (float)fVar10;
-            if (36.0f < local_14) {
-                return false;
-            }
-            if (local_14 < 2.0f) {
-                return false;
-            }
-            goto LAB_0052d318;
-        case 0x14:
-            cVar1 = ((CCam*)(intptr_t)((intptr_t)this + (unsigned int)this->m_nActiveCam * 0x238 + 0x174))->Process_DW_HeliChaseCam(1);
-            if (cVar1 == '\0') {
-                return false;
-            }
-            uVar8 = 0x38;
-            goto LAB_0052be62;
-        case 0x15:
-            cVar1 = ((CCam*)(intptr_t)((intptr_t)this + (unsigned int)this->m_nActiveCam * 0x238 + 0x174))->Process_DW_CamManCam(1);
-            if (cVar1 != '\0') {
-                uVar8 = 0x39;
-                goto LAB_0052be62;
-            }
-            break;
-        case 0x16:
-            cVar1 = ((CCam*)(intptr_t)((intptr_t)this + (unsigned int)this->m_nActiveCam * 0x238 + 0x174))->Process_DW_BirdyCam(1);
-            if (cVar1 != '\0') {
-                uVar8 = 0x3a;
-                goto LAB_0052be62;
-            }
-            break;
-        case 0x17:
-            cVar1 = ((CCam*)(intptr_t)((intptr_t)this + (unsigned int)this->m_nActiveCam * 0x238 + 0x174))->Process_DW_PlaneSpotterCam(1);
-            if (cVar1 != '\0') {
-                uVar8 = 0x3b;
-                goto LAB_0052be62;
-            }
-            break;
-        case 0x18:
-        case 0x19:
-            gCamera.m_bUseNearClipScript = 0;
             return false;
-        case 0x1a:
-            cVar1 = ((CCam*)(intptr_t)((intptr_t)this + (unsigned int)this->m_nActiveCam * 0x238 + 0x174))->Process_DW_PlaneCam1(1);
-            if (cVar1 != '\0') {
-                uVar8 = 0x3e;
-                goto LAB_0052be62;
+        }
+        case 8: {
+            if (((CPed*)FindPlayerPed(-1))->GetWantedLevel() < 1)
+                return false;
+            if (!FindPlayerVehicle(-1, false))
+                return false;
+
+            ObjectPool<CVehiclePoolSlot>& pool = *gVehiclePool;
+            i = pool.GetSize();
+
+            if (FindPlayerVehicle(-1, false)) {
+                if (FindPlayerVehicle(-1, false)->m_nVehicleType == 5) {
+                    if (m_pFollowedEntity->m_modelIndex != 460)
+                        return false;
+                }
             }
-            break;
-        case 0x1b:
-            cVar1 = ((CCam*)(intptr_t)((intptr_t)this + (unsigned int)this->m_nActiveCam * 0x238 + 0x174))->Process_DW_PlaneCam2(1);
-            if (cVar1 != '\0') {
-                uVar8 = 0x3f;
-                goto LAB_0052be62;
+
+            while (i--) {
+                pVeh = (CVehicle*)pool.GetAt(i);
+                if (pVeh && pVeh->m_nVehicleType == 0 && pVeh != FindPlayerVehicle(-1, false) &&
+                    (pVeh->m_vehicleFlagBytes[0] & 1)) {
+                    float DiffX, DiffY;
+                    DiffX = PLACEABLE_POS(pVeh)->x - FindPlayerCoors(MovieVector().ptr(), -1)->x;
+                    DiffY = PLACEABLE_POS(pVeh)->y - FindPlayerCoors(MovieVector().ptr(), -1)->y;
+
+                    if ((*FindPlayerCoors(MovieVector().ptr(), -1) - *PLACEABLE_POS(pVeh)).Magnitude() < 30.0f)
+                        if (DiffX * MovieMatrix(FindPlayerVehicle(-1, false)).up.x +
+                                DiffY * MovieMatrix(FindPlayerVehicle(-1, false)).up.y <
+                            0.0f)
+                            if (MovieMatrix(pVeh).up.x * MovieMatrix(FindPlayerVehicle(-1, false)).up.x +
+                                    MovieMatrix(pVeh).up.y * MovieMatrix(FindPlayerVehicle(-1, false)).up.y >
+                                0.8f) {
+                                // These unused Android locals keep the original x87 operand order for TempSource.x.
+                                CVector TempSource, TempFront;
+                                float Angle = 0.0f;
+                                TempSource = *Multiply3x3_MV(MovieVector().ptr(), &MovieMatrix(pVeh),
+                                                             MovieVector(-1.4f, -2.3f, 0.3f).ptr());
+                                const CVector& pos = *PLACEABLE_POS(pVeh);
+                                TempSource.x += pos.x;
+                                TempSource.y += pos.y;
+                                TempSource.z += pos.z;
+
+                                if (!IsLineOfSightClear(PLACEABLE_POS(pVeh), &TempSource, true, false, false, false,
+                                                        false, false, false))
+                                    return false;
+
+                                TakeControl(pVeh, 14, 2, 2);
+
+                                if (!CameraObscuredByWaterLevel())
+                                    return true;
+                            }
+                }
             }
-            break;
-        case 0x1c:
-            cVar1 = ((CCam*)(intptr_t)((intptr_t)this + (unsigned int)this->m_nActiveCam * 0x238 + 0x174))->Process_DW_PlaneCam3(1);
-            if (cVar1 != '\0') {
-                uVar8 = 0x40;
-                goto LAB_0052be62;
+            return false;
+        }
+        case 15: {
+            if (!FindPlayerVehicle(-1, false))
+                return false;
+            FixedCoors = *FindPlayerCoors(MovieVector().ptr(), -1);
+            Speed = *FindPlayerSpeed(-1);
+            Speed.z = 0.0f;
+            Speed.Normalise();
+            FixedCoors += Speed * 34;
+            FixedCoors.z = FindPlayerCoors(MovieVector().ptr(), -1)->z + 0.5f;
+            if (FindPlayerVehicle(-1, false)->m_nVehicleType == 5)
+                FixedCoors.z += 1.0f;
+
+            if (!IsLineOfSightClear(FindPlayerCoors(MovieVector().ptr(), -1), &FixedCoors, true, false, false, false,
+                                    false, false, false))
+                return false;
+
+            CVector CamDiff = *FindPlayerCoors(MovieVector().ptr(), -1) - FixedCoors;
+            Diff = *FindPlayerCoors(MovieVector().ptr(), -1) - FixedCoors;
+            Diff.z = 0.0f;
+            if (CamDiff.Magnitude() > 44 && DotProduct(*FindPlayerSpeed(-1), Diff) > 0.0f)
+                return false;
+            if (CamDiff.Magnitude() < 3)
+                return false;
+
+            SetCamPositionForFixedMode(&FixedCoors, MovieVector(0.0f, 0.0f, 0.0f).ptr());
+            TakeControl(FindPlayerEntity(-1), 15, 2, 2);
+
+            if (CameraObscuredByWaterLevel())
+                return false;
+            return true;
+        }
+        case 16: {
+            if (!FindPlayerVehicle(-1, false))
+                return false;
+            FixedCoors = *FindPlayerCoors(MovieVector().ptr(), -1);
+            Speed = *FindPlayerSpeed(-1);
+            Speed.z = 0.0f;
+            Speed.Normalise();
+            float HorizontalAng = GetATanOfXY(Speed.x, Speed.y) + 1.0471976f;
+            Speed += CVector(cos(HorizontalAng), sin(HorizontalAng), 0.0f);
+            Speed.Normalise();
+            FixedCoors += Speed * 30;
+            FixedCoors.z = FindPlayerCoors(MovieVector().ptr(), -1)->z - 5.5f;
+
+            bool RoofFound = false;
+            float RoofPosZ = FindRoofZFor3DCoord(FixedCoors.x, FixedCoors.y, FixedCoors.z, &RoofFound);
+            if (RoofFound == true) {
+                FixedCoors.z = RoofPosZ + 0.5f;
+            } else if (GetWaterLevelNoWaves(FixedCoors.x, FixedCoors.y, FixedCoors.z, &RoofPosZ, NULL, NULL)) {
+                float fMinHeightAboveWater = fHeliMinHeightAboveWater;
+                if (FindPlayerVehicle(-1, false) && FindPlayerVehicle(-1, false)->m_nVehicleType == 5)
+                    fMinHeightAboveWater = fSeaplaneMinHeightAboveWater;
+
+                if (FixedCoors.z < RoofPosZ + fMinHeightAboveWater)
+                    FixedCoors.z = RoofPosZ + fMinHeightAboveWater;
             }
-            break;
-        case 0x1d:
-            uVar13 = 2;
-            uVar12 = 2;
-            uVar11 = 0x12;
-            pEnt = FindPlayerEntity(0xffffffff);
-            ((CCamera*)((intptr_t)this))->TakeControl(pEnt, 0x12, 2, 2);
+
+            if (!IsLineOfSightClear(FindPlayerCoors(MovieVector().ptr(), -1), &FixedCoors, true, false, false, false,
+                                    false, false, false))
+                return false;
+
+            CVector CamDiff = *FindPlayerCoors(MovieVector().ptr(), -1) - FixedCoors;
+            if (CamDiff.Magnitude() > 50 || CamDiff.Magnitude() < 3)
+                return false;
+
+            SetCamPositionForFixedMode(&FixedCoors, MovieVector(0.0f, 0.0f, 0.0f).ptr());
+            TakeControl(FindPlayerEntity(-1), 15, 2, 2);
+
+            if (CameraObscuredByWaterLevel())
+                return false;
+            return true;
+        }
+        case 17: {
+            if (!FindPlayerVehicle(-1, false))
+                return false;
+            FixedCoors = *FindPlayerCoors(MovieVector().ptr(), -1);
+            Speed = *FindPlayerSpeed(-1);
+            Speed.z = 0.0f;
+            Speed.Normalise();
+            float HorizontalAng = GetATanOfXY(Speed.x, Speed.y) + 3.3161259f;
+            Speed += CVector(cos(HorizontalAng), sin(HorizontalAng), 0.0f);
+            Speed.Normalise();
+            FixedCoors += Speed * 25;
+            FixedCoors.z = FindPlayerCoors(MovieVector().ptr(), -1)->z - 1.0f;
+
+            bool RoofFound = false;
+            float RoofPosZ = FindRoofZFor3DCoord(FixedCoors.x, FixedCoors.y, FixedCoors.z, &RoofFound);
+            if (RoofFound == true) {
+                FixedCoors.z = RoofPosZ + 0.5f;
+            } else if (GetWaterLevelNoWaves(FixedCoors.x, FixedCoors.y, FixedCoors.z, &RoofPosZ, NULL, NULL)) {
+                float fMinHeightAboveWater = fHeliMinHeightAboveWater;
+                if (FindPlayerVehicle(-1, false) && FindPlayerVehicle(-1, false)->m_nVehicleType == 5)
+                    fMinHeightAboveWater = fSeaplaneMinHeightAboveWater;
+
+                if (FixedCoors.z < RoofPosZ + fMinHeightAboveWater)
+                    FixedCoors.z = RoofPosZ + fMinHeightAboveWater;
+            }
+
+            if (!IsLineOfSightClear(FindPlayerCoors(MovieVector().ptr(), -1), &FixedCoors, true, false, false, false,
+                                    false, false, false))
+                return false;
+
+            CamDiff = *FindPlayerCoors(MovieVector().ptr(), -1) - FixedCoors;
+            Diff = *FindPlayerCoors(MovieVector().ptr(), -1) - FixedCoors;
+            Diff.z = 0.0f;
+            if (CamDiff.Magnitude() > 50 && DotProduct(*FindPlayerSpeed(-1), Diff) > 0.0f)
+                return false;
+            if (CamDiff.Magnitude() < 2)
+                return false;
+
+            SetCamPositionForFixedMode(&FixedCoors, MovieVector(0.0f, 0.0f, 0.0f).ptr());
+            TakeControl(FindPlayerEntity(-1), 15, 2, 2);
+
+            if (CameraObscuredByWaterLevel())
+                return false;
+            return true;
+        }
+        case 18: {
+            FixedCoors = *FindPlayerCoors(MovieVector().ptr(), -1);
+            if (FindPlayerVehicle(-1, false) && FindPlayerVehicle(-1, false)->m_nVehicleType == 5)
+                FixedCoors.z += 23;
+            else
+                FixedCoors.z -= 23;
+
+            Speed = *FindPlayerSpeed(-1);
+            HorizontalAng = GetATanOfXY(Speed.x, Speed.y) + 2.5307274f;
+            Speed += CVector(cosf(HorizontalAng), sinf(HorizontalAng), 0.0f);
+            Speed.z = 0.0f;
+            Speed.Normalise();
+            FixedCoors += Speed * 15.0f;
+
+            GroundFound = false;
+            GroundPosZ = GroundZ(FixedCoors.x, FixedCoors.y, FixedCoors.z, &GroundFound, NULL);
+            if (GroundPosZ == 1.0f) // sic: tests the height instead of GroundFound
+            {
+                if (FixedCoors.z < GroundPosZ)
+                    FixedCoors.z = GroundPosZ + 0.5f;
+            } else if (GetWaterLevelNoWaves(FixedCoors.x, FixedCoors.y, FixedCoors.z, &GroundPosZ, NULL, NULL)) {
+                float fMinHeightAboveWater = fHeliMinHeightAboveWater;
+                if (FindPlayerVehicle(-1, false) && FindPlayerVehicle(-1, false)->m_nVehicleType == 5)
+                    fMinHeightAboveWater = fSeaplaneMinHeightAboveWater;
+
+                if (FixedCoors.z < GroundPosZ + fMinHeightAboveWater)
+                    FixedCoors.z = GroundPosZ + fMinHeightAboveWater;
+            }
+
+            if (!IsLineOfSightClear(FindPlayerCoors(MovieVector().ptr(), -1), &FixedCoors, true, false, false, false,
+                                    false, false, false))
+                return false;
+
+            CVector CamDiff = *FindPlayerCoors(MovieVector().ptr(), -1) - FixedCoors;
+            if (CamDiff.Magnitude() > 57 || CamDiff.Magnitude() < 1)
+                return false;
+
+            SetCamPositionForFixedMode(&FixedCoors, MovieVector(0.0f, 0.0f, 0.0f).ptr());
+            TakeControl(FindPlayerEntity(-1), 15, 2, 2);
+
+            if (CameraObscuredByWaterLevel())
+                return false;
+            return true;
+        }
+        case 19:
+            FixedCoors = *FindPlayerCoors(MovieVector().ptr(), -1);
+            if (FindPlayerVehicle(-1, false) && FindPlayerVehicle(-1, false)->m_nVehicleType == 5)
+                FixedCoors.z += 4.0f;
+            else
+                FixedCoors.z -= 1.0f;
+
+            Speed = *FindPlayerSpeed(-1);
+            HorizontalAng = GetATanOfXY(Speed.x, Speed.y) + 0.48869222f;
+            Speed += CVector(cosf(HorizontalAng), sinf(HorizontalAng), 0.0f);
+            Speed.z = 0.0f;
+            Speed.Normalise();
+            FixedCoors += Speed * 12.5f;
+
+            GroundFound = false;
+            GroundPosZ = GroundZ(FixedCoors.x, FixedCoors.y, FixedCoors.z, &GroundFound, NULL);
+            if (GroundPosZ == 1.0f) // sic: tests the height instead of GroundFound
+            {
+                if (FixedCoors.z < GroundPosZ)
+                    FixedCoors.z = GroundPosZ + 0.5f;
+            } else if (GetWaterLevelNoWaves(FixedCoors.x, FixedCoors.y, FixedCoors.z, &GroundPosZ, NULL, NULL)) {
+                float fMinHeightAboveWater = fHeliMinHeightAboveWater;
+                if (FindPlayerVehicle(-1, false) && FindPlayerVehicle(-1, false)->m_nVehicleType == 5)
+                    fMinHeightAboveWater = fSeaplaneMinHeightAboveWater;
+
+                if (FixedCoors.z < GroundPosZ + fMinHeightAboveWater)
+                    FixedCoors.z = GroundPosZ + fMinHeightAboveWater;
+            }
+
+            if (!IsLineOfSightClear(FindPlayerCoors(MovieVector().ptr(), -1), &FixedCoors, true, false, false, false,
+                                    false, false, false))
+                return false;
+
+            CamDiff = *FindPlayerCoors(MovieVector().ptr(), -1) - FixedCoors;
+            if (CamDiff.Magnitude() > 36 || CamDiff.Magnitude() < 2)
+                return false;
+
+            SetCamPositionForFixedMode(&FixedCoors, MovieVector(0.0f, 0.0f, 0.0f).ptr());
+            TakeControl(FindPlayerEntity(-1), 15, 2, 2);
+
+            if (CameraObscuredByWaterLevel())
+                return false;
+            return true;
+        case 20:
+            if ((unsigned char)m_cams[m_nActiveCam].Process_DW_HeliChaseCam(1)) {
+                TakeControl(FindPlayerEntity(-1), 56, 2, 2);
+                if (CameraObscuredByWaterLevel())
+                    return false;
+                return true;
+            }
+            return false;
+        case 21:
+            if (m_cams[m_nActiveCam].Process_DW_CamManCam(1)) {
+                TakeControl(FindPlayerEntity(-1), 57, 2, 2);
+                if (CameraObscuredByWaterLevel())
+                    return false;
+                return true;
+            }
+            return false;
+        case 22:
+            if (m_cams[m_nActiveCam].Process_DW_BirdyCam(1)) {
+                TakeControl(FindPlayerEntity(-1), 58, 2, 2);
+                if (CameraObscuredByWaterLevel())
+                    return false;
+                return true;
+            }
+            return false;
+        case 23:
+            if (m_cams[m_nActiveCam].Process_DW_PlaneSpotterCam(1)) {
+                TakeControl(FindPlayerEntity(-1), 59, 2, 2);
+                if (CameraObscuredByWaterLevel())
+                    return false;
+                return true;
+            }
+            return false;
+        // The Steam build only clears the script flag for these two modes.
+        case 24:
+        case 25:
+            gCamera.m_bUseNearClipScript = false;
+            return false;
+        case 26:
+            if (m_cams[m_nActiveCam].Process_DW_PlaneCam1(1)) {
+                TakeControl(FindPlayerEntity(-1), 62, 2, 2);
+                if (CameraObscuredByWaterLevel())
+                    return false;
+                return true;
+            }
+            return false;
+        case 27:
+            if (m_cams[m_nActiveCam].Process_DW_PlaneCam2(1)) {
+                TakeControl(FindPlayerEntity(-1), 63, 2, 2);
+                if (CameraObscuredByWaterLevel())
+                    return false;
+                return true;
+            }
+            return false;
+        case 28:
+            if (m_cams[m_nActiveCam].Process_DW_PlaneCam3(1)) {
+                TakeControl(FindPlayerEntity(-1), 64, 2, 2);
+                if (CameraObscuredByWaterLevel())
+                    return false;
+                return true;
+            }
+            return false;
+        case 29:
+            TakeControl(FindPlayerEntity(-1), 18, 2, 2);
             return true;
     }
     return false;
@@ -15530,27 +15081,26 @@ void CCamera::Process() {
 
     ClearTempEntities();
     float fov = 0.0f;
-    bool b = false;
-    this->m_bJust_Switched = 0;
-    CMatrix* m = this->m_matrix;
-    CVector* p = m ? &m->pos : (CVector*)&m_placement;
-    this->m_RealPreviousCameraPosition = *p;
-    if (this->m_bLookingAtPlayer == 1 || this->m_bTargetJustBeenOnTrain == 1 || this->m_nWhoIsInControlOfTheCamera == 2)
+    // Android DWARF lines 12326 and 12332. Keeping these locals preserves MSVC x87 operand order.
+    float debugFinalFOV = 1.0f, length = 0.0f;
+    bool wasDoingACarLookThingy = false;
+    m_bJust_Switched = 0;
+    CMatrix* m = m_matrix;
+    CVector* p = m ? &m->pos : m_placement.GetPos();
+    m_RealPreviousCameraPosition = *p;
+    if (m_bLookingAtPlayer == 1 || m_bTargetJustBeenOnTrain == 1 || m_nWhoIsInControlOfTheCamera == 2)
         UpdateTargetEntity();
-    CEntity** ped = &m_pFollowedEntity;
-    if (!*ped) {
-        *ped = FindPlayerPed(-1);
-        (*ped)->RegisterReference(ped);
+    if (!m_pFollowedEntity) {
+        m_pFollowedEntity = FindPlayerPed(-1);
+        m_pFollowedEntity->RegisterReference(&m_pFollowedEntity);
     }
-    CEntity** tgt = &m_cams[this->m_nActiveCam].m_pCamTargetEntity;
-    if (!*tgt) {
-        *tgt = *ped;
-        (*tgt)->RegisterReference(tgt);
+    if (!m_cams[m_nActiveCam].m_pCamTargetEntity) {
+        m_cams[m_nActiveCam].m_pCamTargetEntity = m_pFollowedEntity;
+        m_cams[m_nActiveCam].m_pCamTargetEntity->RegisterReference(&m_cams[m_nActiveCam].m_pCamTargetEntity);
     }
-    tgt = &m_cams[(this->m_nActiveCam + 1) % 2].m_pCamTargetEntity;
-    if (!*tgt) {
-        *tgt = *ped;
-        (*tgt)->RegisterReference(tgt);
+    if (!m_cams[(m_nActiveCam + 1) % 2].m_pCamTargetEntity) {
+        m_cams[(m_nActiveCam + 1) % 2].m_pCamTargetEntity = m_pFollowedEntity;
+        m_cams[(m_nActiveCam + 1) % 2].m_pCamTargetEntity->RegisterReference(&m_cams[(m_nActiveCam + 1) % 2].m_pCamTargetEntity);
     }
     CamControl();
     gCamera.ProcessVectorMoveLinearScript();
@@ -15558,237 +15108,252 @@ void CCamera::Process() {
     gCamera.ProcessFOVLerpScript();
     if (m_bFading)
         ProcessFade();
-    if (this->m_bMusicFading)
+    if (m_bMusicFading)
         ProcessMusicFade();
-    if (this->m_WideScreenOn)
+    if (m_WideScreenOn)
         ProcessWideScreenOn();
     RwCameraSetNearClipPlane(gRwCamera, 0.3f);
-    CCam* c = &m_cams[this->m_nActiveCam];
-    float h0 = 0.0f;
-    if (c->m_vecFront.x != 0.0f || c->m_vecFront.y != 0.0f)
-        h0 = GetATanOfXY(c->m_vecFront.x, c->m_vecFront.y);
-    c->Process();
-    c = &m_cams[this->m_nActiveCam];
-    float h1 = 0.0f;
-    if (c->m_vecFront.x != 0.0f || c->m_vecFront.y != 0.0f)
-        h1 = GetATanOfXY(c->m_vecFront.x, c->m_vecFront.y);
-    if (this->m_bTransitionState && gTimeMs > (unsigned)(this->m_nTransitionDuration + this->m_nTimeTransitionStart)) {
-        this->m_bTransitionState = 0;
+
+    float betaBefore;
+    if (m_cams[m_nActiveCam].m_vecFront.x == 0.0f && m_cams[m_nActiveCam].m_vecFront.y == 0.0f)
+        betaBefore = 0.0f;
+    else
+        betaBefore = GetATanOfXY(m_cams[m_nActiveCam].m_vecFront.x, m_cams[m_nActiveCam].m_vecFront.y);
+    m_cams[m_nActiveCam].Process();
+    float betaAfter;
+    if (m_cams[m_nActiveCam].m_vecFront.x == 0.0f && m_cams[m_nActiveCam].m_vecFront.y == 0.0f)
+        betaAfter = 0.0f;
+    else
+        betaAfter = GetATanOfXY(m_cams[m_nActiveCam].m_vecFront.x, m_cams[m_nActiveCam].m_vecFront.y);
+    if (m_bTransitionState && gTimeMs > (unsigned)(m_nTransitionDuration + m_nTimeTransitionStart)) {
+        m_bTransitionState = 0;
         m_bDoingSpecialInterp = 0;
-        this->m_bWaitForInterpolToFinish = 0;
+        m_bWaitForInterpolToFinish = 0;
     }
     if (m_bUseNearClipScript)
         RwCameraSetNearClipPlane(gRwCamera, m_fNearClipScript);
-    float dh = h1 - h0;
-    while (dh >= PI)
-        dh -= TWO_PI;
-    while (dh < -PI)
-        dh += TWO_PI;
-    if (fabs(dh) > 0.3f)
-        this->m_bJust_Switched = 1; // the heading jumped: a cut
-    c = &m_cams[this->m_nActiveCam];
-    if (c->m_nDirectionWasLooking != 3 && ((*ped)->m_typeStatus & 7) == 2)
-        b = true;
+    float betaDiff = betaAfter - betaBefore;
+    while (betaDiff >= PI)
+        betaDiff -= TWO_PI;
+    while (betaDiff < -PI)
+        betaDiff += TWO_PI;
+    if (fabs(betaDiff) > 0.3f)
+        m_bJust_Switched = 1; // the heading jumped: a cut
+    if (m_cams[m_nActiveCam].m_nDirectionWasLooking != 3 && (m_pFollowedEntity->m_typeStatus & 7) == 2)
+        wasDoingACarLookThingy = true;
     ProcessShake();
-    CVector pos, front, up, target, tmp;
-    if (!this->m_bTransitionState || b) {
-        c = &m_cams[this->m_nActiveCam];
-        pos = c->m_vecSource;
-        up = c->m_vecUp;
-        if (this->m_bMoveCamToAvoidGeom) {
-            pos.x += this->m_vecClearGeometryVec.x;
-            pos.y += this->m_vecClearGeometryVec.y;
-            pos.z += this->m_vecClearGeometryVec.z;
-            CVector* t = &c->m_vecTargetCoorsForFudgeInter;
-            front.x = t->x - pos.x;
-            front.y = t->y - pos.y;
-            front.z = t->z - pos.z;
+
+    // Give Z its own early compiler symbol so the blend at 0x53a1ce loads the source first.
+    // MSVC eliminates this store. The three component assignments below keep that symbol.
+    CVector delta;
+    delta.z = 0.0f;
+    CVector right, pos, front, up, side, target;
+    if (!m_bTransitionState || wasDoingACarLookThingy) {
+        pos = m_cams[m_nActiveCam].m_vecSource;
+        up = m_cams[m_nActiveCam].m_vecUp;
+        if (m_bMoveCamToAvoidGeom) {
+            const CVector& offset = m_vecClearGeometryVec;
+            pos += offset;
+            front = m_cams[m_nActiveCam].m_vecTargetCoorsForFudgeInter - pos;
             front.Normalise();
-            CVector side = (tmp = CrossProduct(front, up));
-            side.Normalise();
-            up = (tmp = CrossProduct(side, front));
+            CVector tempRight = CrossProduct(front, up);
+            tempRight.Normalise();
+            up = CrossProduct(tempRight, front);
             up.Normalise();
         } else {
-            front = c->m_vecFront;
-            up = c->m_vecUp;
+            front = m_cams[m_nActiveCam].m_vecFront;
+            up = m_cams[m_nActiveCam].m_vecUp;
         }
         WasPreviouslyInterSyhonFollowPed = 0;
-        fov = m_cams[this->m_nActiveCam].m_fFOV;
+        fov = m_cams[m_nActiveCam].m_fFOV;
     } else {
-        // blending from the previous sub-camera: +0x78 start, +0x7c duration, +0x80 the target's duration
-        unsigned el = gTimeMs - this->m_nTimeTransitionStart;
-        unsigned dur = this->m_nTransitionDuration;
-        if (el >= dur)
-            el = dur;
-        float elapsed = UnsignedToFloat(el);
-        float ratio = elapsed / UnsignedToFloat(dur);
-        float t = elapsed / UnsignedToFloat(this->m_nTransitionDurationTargetCoors);
-        if (t < 0.0f)
-            t = 0.0f;
-        else if (t > 1.0f)
-            t = 1.0f;
-        float frac, s;
-        if (this->m_fFractionInterToStopMovingTarget < t) {
-            frac = 1.0f;
-            if (this->m_fFractionInterToStopCatchUpTarget != 0.0f)
-                frac = (t - this->m_fFractionInterToStopMovingTarget) / this->m_fFractionInterToStopCatchUpTarget;
-            s = 0.5f - cos(frac * PI) * 0.5f;
-            if (this->m_fFractionInterToStopMovingTarget == 0.0f)
-                this->m_vecTargetWhenInterPol = this->m_cvecStartingTargetForInterPol;
-            c = &m_cams[this->m_nActiveCam];
-            target.x = this->m_vecTargetWhenInterPol.x + s * (c->m_vecTargetCoorsForFudgeInter.x - this->m_vecTargetWhenInterPol.x);
-            target.y = (c->m_vecTargetCoorsForFudgeInter.y - this->m_vecTargetWhenInterPol.y) * s + this->m_vecTargetWhenInterPol.y;
-            target.z = s * (c->m_vecTargetCoorsForFudgeInter.z - this->m_vecTargetWhenInterPol.z) + this->m_vecTargetWhenInterPol.z;
-        } else {
-            frac = 0.0f;
-            if (this->m_fFractionInterToStopMovingTarget != 0.0f)
-                frac = (this->m_fFractionInterToStopMovingTarget - t) / this->m_fFractionInterToStopMovingTarget;
-            s = 0.5f - cos(frac * PI) * 0.5f;
-            target.x = this->m_cvecStartingTargetForInterPol.x + s * this->m_cvecTargetSpeedAtStartInter.x;
-            target.y = this->m_cvecStartingTargetForInterPol.y + this->m_cvecTargetSpeedAtStartInter.y * s;
-            target.z = this->m_cvecStartingTargetForInterPol.z + s * this->m_cvecTargetSpeedAtStartInter.z;
-            this->m_vecTargetWhenInterPol = target;
+        // The target and camera position have separate transition durations.
+        unsigned timeInInterpolation = gTimeMs - m_nTimeTransitionStart;
+        unsigned duration = m_nTransitionDuration;
+        if (timeInInterpolation >= duration)
+            timeInInterpolation = duration;
+        float elapsed = UnsignedToFloat(timeInInterpolation);
+        float interFraction = elapsed / UnsignedToFloat(duration);
+        float targetInterFraction = elapsed / UnsignedToFloat(m_nTransitionDurationTargetCoors);
+        if (targetInterFraction < 0.0f)
+            targetInterFraction = 0.0f;
+        else if (targetInterFraction > 1.0f)
+            targetInterFraction = 1.0f;
+        float tempInterValue, interValue;
+        if (targetInterFraction <= m_fFractionInterToStopMovingTarget) {
+            if (m_fFractionInterToStopMovingTarget == 0.0f)
+                tempInterValue = 0.0f;
+            else
+                tempInterValue = (m_fFractionInterToStopMovingTarget - targetInterFraction) / m_fFractionInterToStopMovingTarget;
+            interValue = 0.5f - cos(tempInterValue * PI) * 0.5f;
+            m_vecTargetWhenInterPol = m_cvecStartingTargetForInterPol + m_cvecTargetSpeedAtStartInter * interValue;
+            target = m_vecTargetWhenInterPol;
+        } else if (targetInterFraction > m_fFractionInterToStopMovingTarget) {
+            if (m_fFractionInterToStopCatchUpTarget == 0.0f)
+                tempInterValue = 1.0f;
+            else
+                tempInterValue = (targetInterFraction - m_fFractionInterToStopMovingTarget) / m_fFractionInterToStopCatchUpTarget;
+            interValue = 0.5f - cos(tempInterValue * PI) * 0.5f;
+            if (m_fFractionInterToStopMovingTarget == 0.0f)
+                m_vecTargetWhenInterPol = m_cvecStartingTargetForInterPol;
+            target = m_vecTargetWhenInterPol + (m_cams[m_nActiveCam].m_vecTargetCoorsForFudgeInter - m_vecTargetWhenInterPol) * interValue;
         }
-        if (this->m_fFractionInterToStopMoving >= ratio) {
-            frac = 0.0f;
-            if (this->m_fFractionInterToStopMoving != 0.0f)
-                frac = (this->m_fFractionInterToStopMoving - ratio) / this->m_fFractionInterToStopMoving;
-            s = 0.5f - cos(frac * PI) * 0.5f;
-            this->m_vecSourceWhenInterPol.x = this->m_cvecStartingSourceForInterPol.x + s * this->m_cvecSourceSpeedAtStartInter.x;
-            this->m_vecSourceWhenInterPol.y = this->m_cvecStartingSourceForInterPol.y + this->m_cvecSourceSpeedAtStartInter.y * s;
-            this->m_vecSourceWhenInterPol.z = this->m_cvecStartingSourceForInterPol.z + this->m_cvecSourceSpeedAtStartInter.z * s;
-            if (this->m_bLookingAtPlayer) {
-                float dx = this->m_vecSourceWhenInterPol.x - target.x, dy = this->m_vecSourceWhenInterPol.y - target.y;
-                if (sqrt(dy * dy + dx * dx) < MinDistCamAwayFromPlayWhenInter) {
-                    float h = GetATanOfXY(dx, dy);
-                    this->m_vecSourceWhenInterPol.x = cos(h) * MinDistCamAwayFromPlayWhenInter + target.x;
-                    this->m_vecSourceWhenInterPol.y = sin(h) * MinDistCamAwayFromPlayWhenInter + target.y;
+
+        if (interFraction <= m_fFractionInterToStopMoving) {
+            if (m_fFractionInterToStopMoving == 0.0f)
+                tempInterValue = 0.0f;
+            else
+                // The outer parentheses preserve the x87 operand order in the following blend.
+                tempInterValue = ((m_fFractionInterToStopMoving - interFraction) / m_fFractionInterToStopMoving);
+            interValue = 0.5f - cos(tempInterValue * PI) * 0.5f;
+            m_vecSourceWhenInterPol = m_cvecStartingSourceForInterPol + m_cvecSourceSpeedAtStartInter * interValue;
+            if (m_bLookingAtPlayer) {
+                CVector d = m_vecSourceWhenInterPol - target;
+                if (d.Magnitude2D() < MinDistCamAwayFromPlayWhenInter) {
+                    float h = GetATanOfXY(d.x, d.y);
+                    m_vecSourceWhenInterPol.x = cos(h) * MinDistCamAwayFromPlayWhenInter + target.x;
+                    m_vecSourceWhenInterPol.y = sin(h) * MinDistCamAwayFromPlayWhenInter + target.y;
                 }
             }
-            this->m_vecUpWhenInterPol.x = this->m_cvecStartingUpForInterPol.x + this->m_cvecUpSpeedAtStartInter.x * s;
-            this->m_vecUpWhenInterPol.y = this->m_cvecStartingUpForInterPol.y + this->m_cvecUpSpeedAtStartInter.y * s;
-            this->m_vecUpWhenInterPol.z = this->m_cvecStartingUpForInterPol.z + this->m_cvecUpSpeedAtStartInter.z * s;
-            pos = this->m_vecSourceWhenInterPol;
-            this->m_fFOVWhenInterPol = s * this->m_fFOVSpeedAtStartInter + this->m_fStartingFOVForInterPol;
-            front.x = target.x - pos.x;
-            front.y = target.y - pos.y;
-            front.z = target.z - pos.z;
+            m_vecUpWhenInterPol = m_cvecStartingUpForInterPol + m_cvecUpSpeedAtStartInter * interValue;
+            pos = m_vecSourceWhenInterPol;
+            m_fFOVWhenInterPol = interValue * m_fFOVSpeedAtStartInter + m_fStartingFOVForInterPol;
+            front = target - pos;
             StoreValuesDuringInterPol(&pos, &m_vecTargetWhenInterPol, &m_vecUpWhenInterPol, &m_fFOVWhenInterPol);
             front.Normalise();
-            if (this->m_bLookingAtPlayer == 1) {
-                up.x = 0.0f;
-                up.y = 0.0f;
-                up.z = 1.0f;
-            } else
-                up = this->m_vecUpWhenInterPol;
+            if (m_bLookingAtPlayer == 1)
+                up = CVector(0.0f, 0.0f, 1.0f);
+            else
+                up = m_vecUpWhenInterPol;
             up.Normalise();
-            OrthonormaliseCameraUp(front, up, ((short)m_cams[this->m_nActiveCam].m_nMode));
-            fov = this->m_fFOVWhenInterPol;
-        } else if (this->m_fFractionInterToStopMoving < ratio && ratio <= 1.0f) {
-            frac = 1.0f;
-            if (this->m_fFractionInterToStopCatchUp != 0.0f)
-                frac = (ratio - this->m_fFractionInterToStopMoving) / this->m_fFractionInterToStopCatchUp;
-            s = 0.5f - cos(frac * PI) * 0.5f;
-            c = &m_cams[this->m_nActiveCam];
-            pos.x = this->m_vecSourceWhenInterPol.x + (c->m_vecSource.x - this->m_vecSourceWhenInterPol.x) * s;
-            pos.y = this->m_vecSourceWhenInterPol.y + (c->m_vecSource.y - this->m_vecSourceWhenInterPol.y) * s;
-            pos.z = this->m_vecSourceWhenInterPol.z + (c->m_vecSource.z - this->m_vecSourceWhenInterPol.z) * s;
-            if (this->m_bLookingAtPlayer) {
-                CVector d;
-                d.x = pos.x - target.x;
-                d.y = pos.y - target.y;
-                d.z = pos.z - target.z;
+            if (m_cams[m_nActiveCam].GetMode() != 1 && m_cams[m_nActiveCam].GetMode() != 0x25) {
+                front.Normalise();
+                up.Normalise();
+                side = CrossProduct(front, up);
+                side.Normalise();
+                up = CrossProduct(side, front);
+                up.Normalise();
+            } else {
+                front.Normalise();
+                side = CVector(-1.0f, 0.0f, 0.0f);
+                up = CrossProduct(front, side);
+                up.Normalise();
+            }
+            fov = m_fFOVWhenInterPol;
+        } else if (m_fFractionInterToStopMoving < interFraction && interFraction <= 1.0f) {
+            if (m_fFractionInterToStopCatchUp == 0.0f)
+                tempInterValue = 1.0f;
+            else
+                tempInterValue = (interFraction - m_fFractionInterToStopMoving) / m_fFractionInterToStopCatchUp;
+            interValue = 0.5f - cos(tempInterValue * PI) * 0.5f;
+            CVector diff = m_cams[m_nActiveCam].m_vecSource - m_vecSourceWhenInterPol;
+            delta.x = diff.x * interValue;
+            delta.y = diff.y * interValue;
+            delta.z = diff.z * interValue;
+            pos = m_vecSourceWhenInterPol + delta;
+            if (m_bLookingAtPlayer) {
+                CVector d = pos - target;
                 if (d.Magnitude2D() < MinDistCamAwayFromPlayWhenInter) {
                     float h = GetATanOfXY(d.x, d.y);
                     pos.x = cos(h) * MinDistCamAwayFromPlayWhenInter + target.x;
                     pos.y = sin(h) * MinDistCamAwayFromPlayWhenInter + target.y;
                 }
             }
-            c = &m_cams[this->m_nActiveCam];
-            fov = (c->m_fFOV - this->m_fFOVWhenInterPol) * s + this->m_fFOVWhenInterPol;
-            up.x = (c->m_vecUp.x - this->m_vecUpWhenInterPol.x) * s + this->m_vecUpWhenInterPol.x;
-            up.y = (c->m_vecUp.y - this->m_vecUpWhenInterPol.y) * s + this->m_vecUpWhenInterPol.y;
-            up.z = s * (c->m_vecUp.z - this->m_vecUpWhenInterPol.z) + this->m_vecUpWhenInterPol.z;
-            front.x = target.x - pos.x;
-            front.y = target.y - pos.y;
-            front.z = target.z - pos.z;
+            fov = (m_cams[m_nActiveCam].m_fFOV - m_fFOVWhenInterPol) * interValue + m_fFOVWhenInterPol;
+            up = m_vecUpWhenInterPol + (m_cams[m_nActiveCam].m_vecUp - m_vecUpWhenInterPol) * interValue;
+            front = target - pos;
             StoreValuesDuringInterPol(&pos, &target, &up, &fov);
             front.Normalise();
-            if (this->m_bLookingAtPlayer == 1) {
-                up.x = 0.0f;
-                up.y = 0.0f;
-                up.z = 1.0f;
+            if (m_bLookingAtPlayer == 1)
+                up = CVector(0.0f, 0.0f, 1.0f);
+            if (m_cams[m_nActiveCam].GetMode() != 1 && m_cams[m_nActiveCam].GetMode() != 0x25) {
+                front.Normalise();
+                up.Normalise();
+                side = CrossProduct(front, up);
+                side.Normalise();
+                up = CrossProduct(side, front);
+                up.Normalise();
+            } else {
+                front.Normalise();
+                side = CVector(-1.0f, 0.0f, 0.0f);
+                up = CrossProduct(front, side);
+                up.Normalise();
             }
-            OrthonormaliseCameraUp(front, up, ((short)m_cams[this->m_nActiveCam].m_nMode));
-            fov = this->m_fFOVWhenInterPol; // sic: the blended fov is overwritten
+            fov = m_fFOVWhenInterPol; // sic: the blended fov is overwritten
         }
-        // sic: ratio > 1 can't happen (el <= dur); the original leaves pos/front/up unset there too
-        CVector d;
-        d.x = pos.x - target.x;
-        d.y = pos.y - target.y;
-        d.z = pos.z - target.z;
+        // sic: interFraction > 1 can't happen (timeInInterpolation <= duration); the original leaves pos/front/up unset there too
+        CVector d = pos - target;
         float elev = GetATanOfXY(sqrt(d.x * d.x + d.y * d.y), d.z);
         float heading = GetATanOfXY(d.x, d.y);
-        (&m_cams[this->m_nActiveCam])->KeepTrackOfTheSpeed(&pos, &target, &up, &elev, &heading, &fov);
+        m_cams[m_nActiveCam].KeepTrackOfTheSpeed(&pos, &target, &up, &elev, &heading, &fov);
     }
-    if (this->m_bTransitionState && !this->m_bLookingAtVector && this->m_bLookingAtPlayer == 1 && !CamStairsForPlayer() && !this->m_bPlayerIsInGarage) {
+
+    if (m_bTransitionState && !m_bLookingAtVector && m_bLookingAtPlayer == 1 && !CamStairsForPlayer() && !m_bPlayerIsInGarage) {
         CEntity* hit = 0;
-        CMatrix* pm = (*ped)->m_matrix;
-        CVector* from = pm ? &pm->pos : (*ped)->m_placement.GetPos();
+        CMatrix* pm = m_pFollowedEntity->m_matrix;
+        CVector* from = pm ? &pm->pos : m_pFollowedEntity->m_placement.GetPos();
         CColPoint colPoint;
         if (ProcessLineOfSight(from, &pos, &colPoint, &hit, true, false, false, true, false, true, true, false)) {
             pos = colPoint.point;
             RwCameraSetNearClipPlane(gRwCamera, 0.05f);
         }
     }
+
     if (gShakeStrength > 0.0f) {
         float dist = gShakeStrength * -0.02f;
         float a = DrunkRotation * PI / 180.0f;
-        float ca = cos(a);
-        pos.x += ca * dist;
-        float sa = sin(a);
-        pos.z += sa * dist;
+        pos.x += dist * cos(a);
+        pos.z += dist * sin(a);
         up.Normalise();
         dist = gShakeStrength * 0.05f;
-        up.x += ca * dist;
-        up.y += dist * sa;
+        up.x += cos(a) * dist;
+        up.y += sin(a) * dist;
         up.Normalise();
         front.Normalise();
         dist = gShakeStrength * -0.1f;
-        front.x += ca * dist;
-        front.y += dist * sa;
+        front.x += cos(a) * dist;
+        front.y += sin(a) * dist;
         front.Normalise();
-        CVector side = (tmp = CrossProduct(front, up));
+        side = CrossProduct(front, up);
         side.Normalise();
-        up = (tmp = CrossProduct(side, front));
+        up = CrossProduct(side, front);
         up.Normalise();
         DrunkRotation += 5.0f;
     }
-    CVector right = (tmp = CrossProduct(up, front));
-    this->m_cameraMatrix.right = right;
-    this->m_cameraMatrix.up = front;
-    this->m_cameraMatrix.at = up;
-    this->m_cameraMatrix.pos = pos;
+
+    right = CrossProduct(up, front);
+    m_cameraMatrix.right.x = right.x;
+    m_cameraMatrix.up.x = front.x;
+    m_cameraMatrix.at.x = up.x;
+    m_cameraMatrix.right.y = right.y;
+    m_cameraMatrix.up.y = front.y;
+    m_cameraMatrix.at.y = up.y;
+    m_cameraMatrix.right.z = right.z;
+    m_cameraMatrix.up.z = front.z;
+    m_cameraMatrix.at.z = up.z;
+    m_cameraMatrix.pos.x = pos.x;
+    m_cameraMatrix.pos.y = pos.y;
+    m_cameraMatrix.pos.z = pos.z;
+
     // shake (+0x12c, decaying from +0x5c): random offset of the position
-    float sh = this->m_fCamShakeForce - UnsignedToFloat(gTimeMs - this->m_nCamShakeStart) * 0.00028f;
-    if (sh >= 2.0f)
-        sh = 2.0f;
-    else if (sh <= 0.0f)
-        sh = 0.0f;
-    float sh0 = sh;
+    float shake = m_fCamShakeForce - UnsignedToFloat(gTimeMs - m_nCamShakeStart) * 0.00028f;
+    shake = shake < 2.0f ? shake : 2.0f;
+    shake = shake > 0.0f ? shake : 0.0f;
+    float blurDelta = shake;
     unsigned r = (unsigned short)rand();
-    sh *= 0.1f;
-    this->m_cameraMatrix.pos.x += (float)(int)((r & 0xf) - 7) * sh;
-    this->m_cameraMatrix.pos.y += (float)(int)((r >> 4 & 0xf) - 7) * sh;
-    this->m_cameraMatrix.pos.z += (float)(int)((r >> 8 & 0xf) - 7) * sh;
-    if (sh > 0.0f && m_nBlurAlpha != 1) {
-        int v = 0x19 - (int)(sh0 * -255.0f);
+    shake *= 0.1f;
+    m_cameraMatrix.pos.x += (float)(int)((r & 0xf) - 7) * shake;
+    m_cameraMatrix.pos.y += (float)(int)((r >> 4 & 0xf) - 7) * shake;
+    m_cameraMatrix.pos.z += (float)(int)((r >> 8 & 0xf) - 7) * shake;
+    if (shake > 0.0f && m_nBlurAlpha != 1) {
+        int v = 0x19 - (int)(blurDelta * -255.0f);
         if (v > 0x96)
             v = 0x96;
         m_nMotionBlurAddAlpha = v;
     }
     CVehicle* veh;
-    if ((short)m_cams[this->m_nActiveCam].m_nMode == 0x10 && FindPlayerVehicle(-1, false) && (veh = FindPlayerVehicle(-1, false), ((CMatrix *)veh->m_matrix)->at.z < 0.2f)) {
+    if (m_cams[m_nActiveCam].GetMode() == 0x10 && FindPlayerVehicle(-1, false) &&
+        (veh = FindPlayerVehicle(-1, false), veh->m_matrix->at.z < 0.2f)) {
         m_nBlurRed = 0xff;
         m_nBlurGreen = 0xff;
         m_nBlurBlue = 0xff;
@@ -15800,77 +15365,79 @@ void CCamera::Process() {
     CDraw::SetFOV(fov);
     CalculateDerivedValues(0, 1);
     CopyCameraMatrixToRWCam(0);
-    this->m_vecGameCamPos.x = this->m_cameraMatrix.pos.x;
-    this->m_vecGameCamPos.y = this->m_cameraMatrix.pos.y;
-    this->m_vecGameCamPos.z = this->m_cameraMatrix.pos.z;
+    m_vecGameCamPos.x = m_cameraMatrix.pos.x;
+    m_vecGameCamPos.y = m_cameraMatrix.pos.y;
+    m_vecGameCamPos.z = m_cameraMatrix.pos.z;
     CameraPedModeSpecialCases();
-    this->LODDistMultiplier = gCutsceneRunning && !gCutsceneUseLodMultiplier ? 1.0f : 70.0f / CDraw::GetFOV();
-    this->GenerationDistMultiplier = this->LODDistMultiplier;
-    this->LODDistMultiplier *= gLodDistScale;
+    if (gCutsceneRunning && !gCutsceneUseLodMultiplier)
+        LODDistMultiplier = 1.0f;
+    else
+        LODDistMultiplier = 70.0f / CDraw::GetFOV();
+    GenerationDistMultiplier = LODDistMultiplier;
+    LODDistMultiplier *= CRenderer::GetLodDistanceScale();
     RwCamera* rw = gRwCamera;
     float far100 = rw->farPlane * 100.0f;
-    RwCameraSetFarClipPlane(rw, (float)((int)far100 / 100.0)); // far clip rounded to 2 decimals
-    CDraw::SetNearClipZ(this->m_pRwCamera->nearPlane);
-    CDraw::SetFarClipZ(this->m_pRwCamera->farPlane);
-    if (this->m_bJustInitalised == 1 || this->m_bJust_Switched == 1) {
-        this->m_bJustInitalised = 0;
-        this->m_PreviousCameraPosition = this->m_cameraMatrix.pos;
+    RwCameraSetFarClipPlane(rw, (float)((int)far100 / 100.0f)); // far clip rounded to 2 decimals
+    CDraw::SetNearClipZ(m_pRwCamera->nearPlane);
+    CDraw::SetFarClipZ(m_pRwCamera->farPlane);
+    if (m_bJustInitalised == 1 || m_bJust_Switched == 1) {
+        m_bJustInitalised = 0;
+        m_PreviousCameraPosition.x = m_cameraMatrix.pos.x;
+        m_PreviousCameraPosition.y = m_cameraMatrix.pos.y;
+        m_PreviousCameraPosition.z = m_cameraMatrix.pos.z;
     }
+
     // average distance moved per frame over +0x94 frames (+0x124)
-    float mx = this->m_cameraMatrix.pos.x - this->m_PreviousCameraPosition.x, my = this->m_cameraMatrix.pos.y - this->m_PreviousCameraPosition.y, mz = this->m_cameraMatrix.pos.z - this->m_PreviousCameraPosition.z;
-    float sum = sqrt(my * my + mx * mx + mz * mz) + this->m_fCameraSpeedSoFar;
-    this->m_nNumFramesSoFar++;
-    this->m_fCameraSpeedSoFar = sum;
-    if (this->m_nNumFramesSoFar == this->m_nWorkOutSpeedThisNumFrames) {
-        this->m_nNumFramesSoFar = 0;
-        this->m_fCameraAverageSpeed = sum / this->m_nWorkOutSpeedThisNumFrames;
-        this->m_fCameraSpeedSoFar = 0.0f;
+    CVector distDiff = m_cameraMatrix.pos - m_PreviousCameraPosition;
+    // Reading Y first preserves the original x87 order of the three squares.
+    const float& dy = distDiff.y;
+    float sum = sqrt(distDiff.x * distDiff.x + dy * dy + distDiff.z * distDiff.z) + m_fCameraSpeedSoFar;
+    m_nNumFramesSoFar++;
+    m_fCameraSpeedSoFar = sum;
+    if (m_nNumFramesSoFar == m_nWorkOutSpeedThisNumFrames) {
+        m_nNumFramesSoFar = 0;
+        m_fCameraAverageSpeed = sum / m_nWorkOutSpeedThisNumFrames;
+        m_fCameraSpeedSoFar = 0.0f;
     }
-    this->m_PreviousCameraPosition = this->m_cameraMatrix.pos;
-    float h = this->Orientation + PI;
-    c = &m_cams[this->m_nActiveCam];
-    if (c->m_nDirectionWasLooking != 3 && c->GetMode() != 0x25) {
-        c->m_vecSource = c->m_vecSourceBeforeLookBehind;
-        this->Orientation = h;
+    m_PreviousCameraPosition.x = m_cameraMatrix.pos.x;
+    m_PreviousCameraPosition.y = m_cameraMatrix.pos.y;
+    m_PreviousCameraPosition.z = m_cameraMatrix.pos.z;
+    float h = Orientation + PI;
+    if (m_cams[m_nActiveCam].m_nDirectionWasLooking != 3 && m_cams[m_nActiveCam].m_nMode != 0x25) {
+        m_cams[m_nActiveCam].m_vecSource = m_cams[m_nActiveCam].m_vecSourceBeforeLookBehind;
+        Orientation = h;
     }
-    if (this->m_bTransitionState) {
-        int i = this->m_nActiveCam;
-        CCam* o = &m_cams[(i + 1) % 2];
-        CEntity* e = o->m_pCamTargetEntity;
-        if (e && *ped && ((*ped)->m_typeStatus & 7) == 3 && (e->m_typeStatus & 7) != 2 && (short)m_cams[i].m_nMode != 0x25 && o->m_nDirectionWasLooking != 3) {
-            o->m_vecSource = m_cams[i % 2].m_vecSourceBeforeLookBehind;
-            this->Orientation = h;
+    if (m_bTransitionState) {
+        if (m_cams[(m_nActiveCam + 1) % 2].m_pCamTargetEntity && m_pFollowedEntity &&
+            (m_pFollowedEntity->m_typeStatus & 7) == 3 &&
+            (m_cams[(m_nActiveCam + 1) % 2].m_pCamTargetEntity->m_typeStatus & 7) != 2 &&
+            m_cams[m_nActiveCam].m_nMode != 0x25 && m_cams[(m_nActiveCam + 1) % 2].m_nDirectionWasLooking != 3) {
+            m_cams[(m_nActiveCam + 1) % 2].m_vecSource = m_cams[m_nActiveCam % 2].m_vecSourceBeforeLookBehind;
+            Orientation = h;
         }
     }
-    m = this->m_matrix;
-    this->m_bCameraJustRestored = 0;
-    this->m_bMoveCamToAvoidGeom = 0;
+    m = m_matrix;
+    m_bCameraJustRestored = 0;
+    m_bMoveCamToAvoidGeom = 0;
     CVector fwd;
     if (m)
         fwd = m->up;
     else {
-        fwd.x = -sin(this->m_placement.heading);
-        fwd.y = cos(this->m_placement.heading);
+        fwd.x = -sin(m_placement.heading);
+        fwd.y = cos(m_placement.heading);
         fwd.z = 0.0f;
     }
-    CVector* cp = m ? &m->pos : (CVector*)&m_placement;
-    CVector q;
-    q.x = fwd.x * 0.4f + cp->x;
-    q.y = cp->y + fwd.y * 0.4f;
-    q.z = cp->z + fwd.z * 0.4f;
+    CVector ahead = 0.4f * fwd;
+    CVector testPos = *PLACEABLE_POS(this) + ahead;
     float level;
-    if (GetWaterLevel(q.x, q.y, q.z, &level, true, 0) && q.z - 0.6f <= level) {
-        gCamWaterDepth = level - q.z;
-        if (gCamWaterDepth < 0.0f)
-            gCamWaterDepth = 0.0f;
-        if (level <= q.z + 0.6f) {
-            gUnderWaterness = 1.0f - (q.z - (level - 0.6f)) / 1.2f;
-            return;
-        }
-        gUnderWaterness = 1.0f;
-        return;
-    }
-    gUnderWaterness = 0.0f;
+    if (GetWaterLevel(testPos.x, testPos.y, testPos.z, &level, true, 0) && !(level < testPos.z - 0.6f)) {
+        gCamWaterDepth = level - testPos.z < 0.0f ? 0.0f : level - testPos.z;
+        if (level > testPos.z + 0.6f)
+            gUnderWaterness = 1.0f;
+        else
+            gUnderWaterness = 1.0f - (testPos.z - (level - 0.6f)) / 1.2f;
+    } else
+        gUnderWaterness = 0.0f;
 }
 
 // 0x89a900 target: ??__EgIdleCam@@YAXXZ

@@ -13,6 +13,7 @@
 #include "WeaponEffectRecord.h"
 #include "CWeaponModelInfo.h"
 #include "RGBA.h"
+#include "ModelIndices.h"
 #include "DataGlobals.h"
 #include "RealTimeShadowManager.h"
 #include "Entity.h"
@@ -64,9 +65,9 @@
 #include "MenuMgr.h"
 extern unsigned short g_93fd80; // 0x93fd80
 extern unsigned short g_93fd88; // 0x93fd88
-extern unsigned short g_93fd8c; // 0x93fd8c
-extern unsigned short g_93fdb0; // 0x93fdb0
-extern unsigned short g_93fdb4; // 0x93fdb4
+extern unsigned short MI_TRAFFICLIGHTS_TWOVERTICAL; // 0x93fd8c
+extern unsigned short MI_STREETLAMP1; // 0x93fdb0
+extern unsigned short MI_STREETLAMP2; // 0x93fdb4
 extern unsigned short g_93fdb8; // 0x93fdb8
 extern unsigned short gModelId_93fdbc; // 0x93fdbc
 extern unsigned short gModelId_93fdc0; // 0x93fdc0
@@ -96,12 +97,12 @@ extern unsigned short gPickupModel_93fe68; // 0x93fe68
 extern unsigned short g_93fe6c; // 0x93fe6c
 extern unsigned short gModel_93fe7c; // 0x93fe7c
 extern unsigned short g_93fe80; // 0x93fe80
-extern unsigned short g_93fe84; // 0x93fe84
+extern unsigned short MI_BOLLARDLIGHT; // 0x93fe84
 extern unsigned short g_93fe98; // 0x93fe98
-extern unsigned short g_93fe9c; // 0x93fe9c
+extern unsigned short MI_MLAMPPOST; // 0x93fe9c
 extern unsigned short gModelId_93fea0; // 0x93fea0
 extern unsigned short gModelId_93fea4; // 0x93fea4
-extern unsigned short g_93fea8; // 0x93fea8
+extern unsigned short MI_TELPOLE02; // 0x93fea8
 extern unsigned short g_93feac; // 0x93feac
 extern unsigned short gModelId_93feb0; // 0x93feb0
 extern unsigned short gModelId_93feb4; // 0x93feb4

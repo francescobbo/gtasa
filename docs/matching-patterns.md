@@ -1429,6 +1429,12 @@ candidates by a compiled search (process pool: `score.run` is Python-bound, 12 v
 
 ## Operand order: parentheses and early keys (CBike::ProcessControl, 2026-12-03)
 
+In `CCamera::TryToStartNewCamMode` (0x52bac0), the final four differing bytes were a reversed
+`fld` / `fadd` for `TempSource.x` at 0x52c8c3. With the three additions written componentwise,
+restoring Android's unused `CVector TempFront` and `float Angle = 0.0f` in case 8 fixed the order.
+Either declaration alone still left four differing bytes. Check the original local declarations
+in the affected scope before searching for extra temporaries.
+
 When two float operands are evaluated in the wrong order, read the sort with c2scope's
 `symkeys.py sites SRC --func F --line L --pass 2` (line = offset from the function's first line). It prints both
 operands with weight `SU / n / hash`; the larger is evaluated first, a tie keeps pass 1's order.
@@ -1451,6 +1457,17 @@ operands with weight `SU / n / hash`; the larger is evaluated first, a tie keeps
   `b[i]`, in creation order. Two source pointers with the same stride are merged into one plus a difference
   (`[ecx+ebx]`); if the original keeps two registers, one is source-level and the other is an index. The one
   initialised first in the preheader is the source-level one.
+
+- **Check when the compiler creates each component of a vector temporary.** In
+  `CCamera::Process` (0x5397c0), `solve x87` reached 68/69 sorts. At 0x53a1ce
+  the scaled vector's Z field first appeared in `ComputeAddressTaken` after
+  inlining. Its weight exceeded even the highest possible weight of the
+  indirect source load. Swapping the addition in C++ left the order unchanged.
+  An early `delta.z = 0.0f` and three component stores for the scale let
+  `RdrExtract` create Z while reading the function. Assigning the whole vector
+  instead let the compiler substitute the late temporary again. The final
+  addition still uses `operator+`. At 0x53aba5 a reference to the Y component
+  before the squared distance also restored the x87 order without a dead store.
 
 ### Named data-member tables instead of raw this offsets
 

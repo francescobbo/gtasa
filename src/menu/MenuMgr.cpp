@@ -373,7 +373,7 @@ MenuPage gMenuPages[44] = { // 0x940a28: pages of 0xe2 bytes (title, previous sc
 unsigned char gMissionPackGame; // 0xbffbe0 name: Android CGame::bMissionPackGame ("MPACK//MPACK%d//...")
 extern CText gText;                 // 0x949960
 // 0xc33931 is gMouseSettings.invert[1] (MouseState.h): one name for the byte (the menu's toggle used a second variable that the mouse look never read)
-float gLodDistScale = 1.2f; // 0x940130 name: Android CRenderer::ms_lodDistScale
+float CRenderer::ms_lodDistScale = 1.2f; // 0x940130 name: Android CRenderer::ms_lodDistScale
 float Func_737a70(const char* s, bool a, bool b); // 0x737a70: string width
 extern CText gText;      // 0x949960
 #define gTime2 gTime2
@@ -1057,6 +1057,8 @@ void Func_59f150_90e(unsigned char menu, unsigned char value);
 char Func_59f3d0(unsigned char type, const char* title, float x, float y, float w, unsigned char cols, char interactive, char background, char align);
 void Func_59f6f0(int a);
 
+// 0x586ab0 target: ?SetLodDistanceScale@CRenderer@@SAXM@Z
+
 // 0x586ad0
 void CMenuMgr::LoadFrontendTextures() {
     if (this->m_bTexturesLoaded)
@@ -1226,7 +1228,7 @@ void CMenuMgr::Func_5870c0(signed char dir) {
                 field_40 = 1.8f;
             if (field_40 < 0.925000011920929)
                 field_40 = 0.925f;
-            gLodDistScale = field_40;
+            CRenderer::SetLodDistanceScale(field_40);
             break;
         case 0x3e:
             CCamera::m_fMouseAccelHorzntl = (float)(CCamera::m_fMouseAccelHorzntl + dir * 0.004999999888241291 / 15.0);
@@ -1402,7 +1404,7 @@ void CMenuMgr::Func_587770(char page) {
             field_3c = 0x100;
             gGammaControl.SetBrightness(0.5f, true);
             field_40 = 1.2f;
-            gLodDistScale = 1.2f;
+            CRenderer::SetLodDistanceScale(1.2f);
             m_bPrefsFrameLimiter = 1;
             m_bHudOn = 1;
             m_PrefsSavePhotosToGallery = 1;
@@ -3126,7 +3128,7 @@ void CMenuMgr::LoadSettings() {
                 FileRead(f, &m3, 1);
                 if (m1 == 0x54 && m2 == 0x1d && m3 == 0x5f) {
                     gUseMouse3rdPerson = m_ControlMethod == 0;
-                    gLodDistScale = field_40;
+                    CRenderer::SetLodDistanceScale(field_40);
                     gFx.Func_4a4fe0(v10);
                     gGammaControl.SetBrightness(field_3c * 0.001953125, true);
                     m_PrefsAntiAliasing = m_PrefsAntiAliasingDisp;

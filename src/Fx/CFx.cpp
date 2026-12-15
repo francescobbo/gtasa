@@ -8,6 +8,7 @@
 #include <stdlib.h>
 #include "AnimManager.h"
 #include "rw_min.h"
+#include "ModelIndices.h"
 #include "DataGlobals.h"
 #include "AudioEngine.h"
 #include "TaskManager.h"
@@ -64,11 +65,11 @@
 extern char gCheatActive[0x5c]; // 0x9e0c58
 tTagDesc gTagDesc[150]; // 0xb120d8
 unsigned short g_93fd7c = 65535; // 0x93fd7c
-unsigned short g_93fd84 = 65535; // 0x93fd84
-unsigned short g_93fd90 = 65535; // 0x93fd90
-unsigned short g_93fd94 = 65535; // 0x93fd94
-unsigned short g_93fd98 = 65535; // 0x93fd98
-unsigned short g_93fd9c = 65535; // 0x93fd9c
+unsigned short MI_TRAFFICLIGHTS_MIAMI = 65535; // 0x93fd84
+unsigned short MI_TRAFFICLIGHTS_3 = 65535; // 0x93fd90
+unsigned short MI_TRAFFICLIGHTS_4 = 65535; // 0x93fd94
+unsigned short MI_TRAFFICLIGHTS_5 = 65535; // 0x93fd98
+unsigned short MI_TRAFFICLIGHTS_GAY = 65535; // 0x93fd9c
 char gSetPiecesDebug; // 0xb0d058 name: Android CSetPieces::bDebug
 int gNumSetPieces; // 0xb0d05c name: Android CSetPieces::NumSetPieces
 int g_b12014_4a2; // 0xb12014
@@ -1288,7 +1289,7 @@ int Func_4a3a70(CPlaceable* e) {
 
 // 0x4a3ae0
 bool IsTrafficLight(int a0) {
-    if (a0 != g_93fd7c && a0 != g_93fd80 && a0 != g_93fd84 && a0 != g_93fd88 && a0 != g_93fd8c && a0 != g_93fd90 && a0 != g_93fd94 && a0 != g_93fd9c && a0 != g_93fd98) {
+    if (a0 != g_93fd7c && a0 != g_93fd80 && a0 != MI_TRAFFICLIGHTS_MIAMI && a0 != g_93fd88 && a0 != MI_TRAFFICLIGHTS_TWOVERTICAL && a0 != MI_TRAFFICLIGHTS_3 && a0 != MI_TRAFFICLIGHTS_4 && a0 != MI_TRAFFICLIGHTS_GAY && a0 != MI_TRAFFICLIGHTS_5) {
         return false;
     }
     return true;
@@ -1332,7 +1333,7 @@ void DisplayActualLight(CPlaceable* e) {
     if (m->at.z < 0.96f || (ent->m_flags & 0x200))
         return;
     int model = ent->m_modelIndex;
-    if (model == g_93fd90 || model == g_93fd94 || model == g_93fd98 || model == g_93fd9c || model == g_93fd84)
+    if (model == MI_TRAFFICLIGHTS_3 || model == MI_TRAFFICLIGHTS_4 || model == MI_TRAFFICLIGHTS_5 || model == MI_TRAFFICLIGHTS_GAY || model == MI_TRAFFICLIGHTS_MIAMI)
         markerBase = 13;
     unsigned state = Func_4a3a70(e) == 1 ? (unsigned char)Func_4a3810() : (unsigned char)Func_4a3860();
     CBaseModelInfo* mi = gModelInfos[model];
@@ -1390,10 +1391,10 @@ void DisplayActualLight(CPlaceable* e) {
         }
     }
     CVector a, b;
-    if (model == g_93fd94 || model == g_93fd9c) {
+    if (model == MI_TRAFFICLIGHTS_4 || model == MI_TRAFFICLIGHTS_GAY) {
         a = V_4a4(-0.141f, -0.157f, 1.607f);
         b = V_4a4(0.189f, -0.157f, 1.848f);
-    } else if (model == g_93fd98) {
+    } else if (model == MI_TRAFFICLIGHTS_5) {
         a = V_4a4(-0.044f, -0.261f, 1.561f);
         b = V_4a4(0.222f, -0.261f, 1.867f);
     } else if (model == g_93fd7c) {

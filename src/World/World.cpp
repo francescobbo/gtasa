@@ -2,6 +2,7 @@
 #include "rw_min.h"
 #include "Vector.h"
 #include "Pickups.h"
+#include "ModelIndices.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
 #include "PedModelInfo.h"
@@ -3119,13 +3120,13 @@ void Func_582bd0(CEntity* e) {
     float hh;
     CVector p;
     int m = e->m_modelIndex;
-    if (m == gModel_93fdd0 || m == g_93fde8 || m == g_93fdec || m == gModelId_93fdf0 || m == g_93fdf4 || m == g_93fdf8 || m == g_93fdfc || m == g_93fe00 || m == g_93fe04 || m == g_93fe08 || m == g_93fe0c || m == gModelId_93fe10 || m == g_93fe14 || m == g_93fe18 || m == g_93fe1c || m == g_93fe84 || m == gModelId_93fe94 || m == gModel_93fdd4 || m == g_93fea8 || m == gModelId_93feb0 || m == gModelId_93fea0)
+    if (m == gModel_93fdd0 || m == g_93fde8 || m == g_93fdec || m == gModelId_93fdf0 || m == g_93fdf4 || m == g_93fdf8 || m == g_93fdfc || m == g_93fe00 || m == g_93fe04 || m == g_93fe08 || m == g_93fe0c || m == gModelId_93fe10 || m == g_93fe14 || m == g_93fe18 || m == g_93fe1c || m == MI_BOLLARDLIGHT || m == gModelId_93fe94 || m == gModel_93fdd4 || m == MI_TELPOLE02 || m == gModelId_93feb0 || m == gModelId_93fea0)
         goto ground;
     {
         CAtomicModelInfo* mi = (CAtomicModelInfo*)gModelInfos[m];
         if (mi->Func_4224b0())
             goto ground;
-        if (m != g_93fda0 && m != g_93fda4 && m != g_93fda8 && m != g_93fd84 && m != g_93fd88 && m != g_93fd8c && m != g_93fd90 && m != g_93fd94 && m != g_93fd98 && m != g_93fe9c && m != g_93fdb0 && m != g_93fdb4)
+        if (m != MI_SINGLESTREETLIGHTS1 && m != MI_SINGLESTREETLIGHTS2 && m != MI_SINGLESTREETLIGHTS3 && m != MI_TRAFFICLIGHTS_MIAMI && m != g_93fd88 && m != MI_TRAFFICLIGHTS_TWOVERTICAL && m != MI_TRAFFICLIGHTS_3 && m != MI_TRAFFICLIGHTS_4 && m != MI_TRAFFICLIGHTS_5 && m != MI_MLAMPPOST && m != MI_STREETLAMP1 && m != MI_STREETLAMP2)
             goto done;
         hh = ColOf_582(e)->m_vecMax.z - ColOf_582(e)->m_vecMin.z;
         if (2.0 > hh)
