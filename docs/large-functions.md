@@ -157,6 +157,16 @@ Finish this phase completely, loops and aliasing included, before phase 4.
 
 ### 4. Operand order
 
+**Try the source tools first.** For several reversed x87 operations, run
+`python3 -I tools/c2.py <addr> realize try-x87 --combine --top 1 --out build/candidates/<addr>`.
+Use `fields` to see shared producers and `realize try-x87 --at VA` to isolate one pair.
+For scratch-register rotations on local addresses, use `realize why-scratch` and
+`realize try-scratch`. See [the diagnostic table](c2.md#choosing-a-diagnostic) and
+[the six-swap replay](c2.md#solving-the-six-swaps-together). Compare the whole function.
+If the first plan misses, inspect the remaining sites before widening the search.
+
+The manual fallback below describes the original case study.
+
 What is left is which operand of a commutative operation is evaluated first. The compiler sorts by a weight
 whose low bits hash the operands' symbol keys, and keys depend on how many symbols and temporaries precede
 them. So any edit anywhere flips 20 to 100 sites.

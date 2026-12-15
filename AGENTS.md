@@ -69,15 +69,22 @@ Finishing a task, reporting progress, reaching MATCH or committing does not trig
    The annotation line is the address alone, optionally `target: <mangled>` (for `??_G`,
    overloads, operators, header-defined inlines – those take no body below).
 4. `./match <addr>` until MATCH. Change source shape first; flags are fixed
-   (`/O2 /Oy- /Gy /EHsc /GS-`). Stuck → `docs/matching-patterns.md`. Script variants against
-   `./match <addr>` instead of guessing one at a time, or run `python3 -I tools/permute.py <addr>`
-   (start `WINEPREFIX=$PWD/prefix wineserver -p` first: ~8× faster compiles).
+   (`/O2 /Oy- /Gy /EHsc /GS-`). Stuck → `docs/matching-patterns.md`.
+   **Before searching variants**, classify the remaining differences with
+   `python3 -I tools/score.py <addr> --classify --nonexact` and use the
+   [c2scope diagnostic table](docs/c2.md#choosing-a-diagnostic).
+   For reversed x87 loads, adds or multiplies, run `python3 -I tools/c2.py <addr> fields`.
+   Try `python3 -I tools/c2.py <addr> realize try-x87 --at VA --out build/candidates/<addr>`
+   for one site. For multiple swaps, **start with** `python3 -I tools/c2.py <addr> realize try-x87 --combine --top 1 --out build/candidates/<addr>`.
+   Shared operands make isolated edits interfere. See the [six-swap replay](docs/c2.md#solving-the-six-swaps-together).
    If only EAX/ECX/EDX differ when passing local addresses, run
    `python3 -I tools/c2.py <addr> realize why-scratch` to locate the first wrong pick.
    For a guarded member call taking addresses of same-typed pointer locals, try
    `python3 -I tools/c2.py <addr> realize try-scratch --out build/candidates`.
-   Review the guard and verify the best candidate with `./match <addr>` and
+   Review semantics and whole-function gains and losses before applying a candidate. Verify with `./match <addr>` and
    `python3 -I tools/relocs.py <addr>`. See the [CamControl example](docs/c2.md#trying-source-changes-for-scratch-registers).
+   If the targeted rules miss, inspect the trace and test a small set of changes tied to the
+   unexplained difference. Reserve `permute.py` for early shape work and audit its results.
 5. Follow [Verification scope](#verification-scope) above. Report what you checked and any regressions.
 6. Update the unit's row in `units.txt`; add general new patterns to `docs/matching-patterns.md`
    and new facts to `docs/binary-facts.md`.

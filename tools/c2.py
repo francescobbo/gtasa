@@ -15,8 +15,8 @@ Usage: c2.py list                           discover Python tools and Rust binar
        c2.py <addr> realize edit|scratch|slots|auto | effectmine mine|query
        c2.py <addr> realize why-scratch [--pick N] [--want REG] [--fresh]   trace the cursor and replay alternatives
        c2.py <addr> realize try-scratch [--pick N] [--dry-run] [--top N] [--out DIR]   test source edits with stock cl
-       c2.py <addr> realize try-x87 --at VA [--android-dwarf armv7|arm64] [--src FILE] [--bundle FILE] [--dry-run] [--top N] [--out DIR]
-                                                 generate and rank source edits for a reversed x87 operation
+       c2.py <addr> realize try-x87 [--at VA] [--combine] [--android-dwarf armv7|arm64] [--src FILE] [--bundle FILE] [--dry-run] [--top N] [--out DIR]
+                                                 rank source edits for one x87 swap or combine edits across sites
        c2.py <addr> loadcse | constregs | icount | feshape | framefields | lift | il2c | judge
        c2.py <addr> helpersweep | rwsweep | regroles | sulever
        c2.py <addr> slots [--src FILE] [--search] [ARGS]     stack-slot colouring vs the original (writes snap.json)

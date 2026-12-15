@@ -4,6 +4,10 @@ Source shapes that change the generated code. When a function almost matches, wa
 before touching flags (flags are settled project-wide). Addresses are examples where the
 pattern was proven.
 
+For aligned code with operand swaps, start with the [c2scope diagnostic table](c2.md#choosing-a-diagnostic).
+Use `realize try-x87 --combine` for interacting x87 swaps and `realize try-scratch`
+for supported scratch-register differences before scripting a search.
+
 ## Startup loops and inlined resets
 
 - At 0x464ef0 an unsigned short index and one loop per restart list reproduce
