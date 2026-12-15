@@ -1118,9 +1118,8 @@ void Func_5696b0(int x, int y) {
 }
 
 // Small out-of-line accessors recovered from retail; original owning type is unestablished.
-float g_c0f748; // 0xc0f748
 // 0x5691b0
-float Func_5691b0() { return g_c0f748; }
+float Func_5691b0() { return gCurColours.m_fLodDistMult; }
 
 
 // Retail leaf entries return incoming ECX without accessing storage. The owning

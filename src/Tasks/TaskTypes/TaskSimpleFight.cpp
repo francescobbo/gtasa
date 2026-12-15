@@ -39,7 +39,6 @@ static inline void GetBonePosition(CEntity* self, CVector* pos, int a, int b) { 
 static inline bool Func_5fbea0(CEntity* self) { return ((CPed*)self)->IsAlive(); }
 static inline bool IsPlayer(CPed* self) { return self->IsPlayer(); }
 
-int gSounds[109]; // 0xca4744 sounds by (+0x24, +0x25)
 // 0x63cd20
 // Draft: the object branch (ApplyForce on obj, vcall slot 4 + 0x5537f0) is transcribed from the asm;
 // the sound index and tail calls use field_24/field_25 of this and the ped's weapon table (stride 28).
@@ -67,7 +66,7 @@ void CTaskSimpleFight::Func_63cd20(CPed* ped, CEntity* obj, CVector* pos, CVecto
     Func_5b7ee0(obj, scale, pos, &n, ped, weapon);
     idx = ped->m_currentWeaponSlot;
     if (ped->m_weapons[idx].type == 9) ped->m_weaponAudio.Func_4f1c70(0x9b);
-    int sound = gSounds[this->combo_move + this->m_nComboSet * 0x22];
+    int sound = gMeleeCombos[m_nComboSet - 4].animA[combo_move];
     ped->m_audio.Func_4ed9e0(sound, 0.0f, 1.0f, obj, b, 0, 0);
     gFx.Func_4a5cc0(pos, &n, 4);
     (void)a;

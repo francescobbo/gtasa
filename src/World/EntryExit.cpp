@@ -61,7 +61,6 @@ unsigned char g_9e22f3; // 0x9e22f3
 CEntryExit* g_9e22f8; // 0x9e22f8
 unsigned int g_9e22fc; // 0x9e22fc
 extern char gLoadingPriority;                                // 0xc07783
-float g_ca6da4[7]; // 0xca6da4
 extern CText gText;           // 0x949960
 
 void SetIplExtraPos(const CVector* pos); // 0x4045f0
@@ -217,24 +216,22 @@ void __stdcall Func_441d30(CPed* ped) {
         return;
     }
     int posIdx = 0;
-    float* offsetY = g_ca6da4;
     for (int i = 0; i < 7; ++i) {
         CPed* member = rec->GetMember(i);
-        float* nextOffsetY = offsetY;
         if (member != 0 && member != ped && posIdx < 8) {
             CVector target;
             bool found = false;
             for (int attempt = 0; attempt < 3; ++attempt) {
-                if (attempt > 0 && nextOffsetY > &g_ca6da4[15]) {
+                const int slot = posIdx + attempt;
+                if (slot >= 8) {
                     return;
                 }
-                float ox = gGangFollowerOffsets.xy[(posIdx + attempt) * 2];
-                float oy = *nextOffsetY;
+                float ox = gGangFollowerOffsets.xy[slot * 2];
+                float oy = gGangFollowerOffsets.xy[slot * 2 + 1];
                 CVector* basePos = ped->GetPosition();
                 target.x = basePos->x + ox;
                 target.y = basePos->y + oy;
                 target.z = basePos->z + 0.0;
-                nextOffsetY += 2;
                 CVector* p = ped->GetPosition();
                 if (Func_4414e0(p, &target) != 0) {
                     posIdx += attempt + 1;
@@ -265,7 +262,6 @@ void __stdcall Func_441d30(CPed* ped) {
             member->m_areaCode = ped->m_areaCode;
             member->m_pEnex = ped->m_pEnex;
         }
-        offsetY = nextOffsetY;
     }
 }
 

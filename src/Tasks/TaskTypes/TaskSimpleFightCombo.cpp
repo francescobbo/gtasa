@@ -232,7 +232,6 @@ bool CTaskSimpleFight::ControlFight(CEntity* target, char mode) {
 
 // Draft callees (one declaration per address; signatures are Ghidra's, not verified).
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);                    // 0x4e07c0
-extern int gSounds[109];                                                  // 0xca4744 sounds by (+0x24, +0x25)
 int g_946710[3] = {300, 400, 500}; // 0x946710
 int Func_60d170(CPed* ped, CVector* target);                                  // 0x60d170
 bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
@@ -479,6 +478,6 @@ void CTaskSimpleFight::Func_63ca30(CPed* ped, CEntity* veh, CVector* pos, CVecto
         ped->RegisterReference(&vehicle->m_pLastDamageEntity);
     }
     if (ped->m_weapons[ped->m_currentWeaponSlot].type == 9) ped->m_weaponAudio.Func_4f1c70(0x9b);
-    ped->m_audio.Func_4ed9e0(gSounds[this->combo_move + this->m_nComboSet * 0x22], 0.0f, 1.0f, veh, b, 0, 0);
+    ped->m_audio.Func_4ed9e0(gMeleeCombos[m_nComboSet - 4].animA[combo_move], 0.0f, 1.0f, veh, b, 0, 0);
     gFx.Func_4a5cc0(pos, normal, 4);
 }

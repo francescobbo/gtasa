@@ -70,7 +70,6 @@ extern int gNumCoverPoints; // 0xca3df4
 extern char gSequenceInUse[0x40]; // 0xca50c0
 struct CPointRoute;
 extern CPointRoute gRoute_ca64a0_s0; // 0xca64a0
-extern float g_ca6dc0; // 0xca6dc0
 extern char gGxtBuf[552]; // 0xca7c48
 extern unsigned char gGeneratorsForced; // 0xca8970
 extern unsigned char gCarGenProcessCounter; // 0xca8971

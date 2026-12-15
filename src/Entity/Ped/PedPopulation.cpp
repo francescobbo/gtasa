@@ -113,8 +113,6 @@ extern float g_c98fb0; // 0xc98fb0
 extern float g_c98fb4; // 0xc98fb4
 extern float g_c98fb8; // 0xc98fb8
 extern float g_c9bce8; // 0xc9bce8
-float g_ca6dc0; // 0xca6dc0 the partner offset
-float g_ca6dc4; // 0xca6dc4 the partner offset
 extern int gPedModelSlots[8];            // 0x95c7e8 eight ped model slots
 int gPopCycleCurrentZoneType; // 0xc98fdc (population table indices) name: Android CPopCycle::m_nCurrentZoneType
 int gPopCycleCurrentTimeOfWeek; // 0xc98fe0 (population table indices) name: Android CPopCycle::m_nCurrentTimeOfWeek
@@ -1761,7 +1759,6 @@ create:
 CPedAttractorManager* GetPedAttractorManager();             // 0x608cd0
 void Func_607180(C2dEffectAttractor* fx, CEntity* e, CPed* ped, float f); // 0x607180 registers the ped at the attractor
 // draft callees and constants for 0x631af0 (see its Ghidra draft; thiscall ones take no `this` here)
-extern float g_ca6dc4;                                                                         // 0xca6dc4
 bool Func_62d4d0(int* type, int* model, bool a, bool b);                                           // 0x62d4d0 the next ped type / model
 bool IsPlayerInSpecialArea();                                                                      // 0x4449a0
 
@@ -1813,8 +1810,8 @@ void Func_631af0(int param_1, int param_2, int param_3, int param_4, CVector pos
     CPed* base = ped1; // iVar5 in the original is now the new ped
     CVector* pf = (ped1->m_matrix == 0) ? base->m_placement.GetPos() : &ped1->m_matrix->pos;
     CVector pos2;
-    pos2.x = pf->x + g_ca6dc0;
-    pos2.y = pf->y + g_ca6dc4;
+    pos2.x = pf->x + gGangFollowerOffsets.xy[8];
+    pos2.y = pf->y + gGangFollowerOffsets.xy[9];
     pos2.z = pf->z + 0.0;
     bool f2 = false;
     float gz2 = GroundZ(pos2.x, pos2.y, pos2.z + 1.0, &f2, nullptr);
@@ -2223,9 +2220,9 @@ bool AddToPopulation(float near1, float near2, float far1, float far2) {
         }
         CVector* ap = Pos_632(a);
         CVector np;
-        float ny = ap->y + g_ca6dc4;
+        float ny = ap->y + gGangFollowerOffsets.xy[9];
         float nz = (float)(ap->z + 0.0);
-        np.x = ap->x + g_ca6dc0;
+        np.x = ap->x + gGangFollowerOffsets.xy[8];
         np.y = ny;
         np.z = nz;
         bool found2;
