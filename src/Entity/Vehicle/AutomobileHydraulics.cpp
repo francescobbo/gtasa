@@ -52,285 +52,306 @@ float g_94a4b0 = 0.05f; // 0x94a4b0
 float g_94a4b4 = -0.7853982f; // 0x94a4b4
 
 // hydraulics: the suspension lines of the slot's col data moved between the normal, raised and per-wheel pumped
-// heights (pad: hop button / stick), with the pump sounds
+// heights (pad: hop button / stick), with the pump sounds. Shape and local names from the Android build (DWARF).
+// gHydraulics_6ce row: [0] std upper, [1] std lower, [2] jacked upper, [3] jacked lower, [4] stopped upper,
+// [5] stopped lower, [6..9] script control
+#define HYD gHydraulics_6ce[this->m_vehicleSpecialColIndex]
+// the time step through an inline getter (Android CTimer::GetTimeStep): its symbol is made after the three
+// trigger constants', which puts it first in the x87 multiplies (c2scope symkeys)
+static __forceinline float HydTimeStep() { return gTimeStep; }
+// inlined here; the shared Max (0x421950) is out of line
+static __forceinline float HydMax(float a, float b) { return a > b ? a : b; }
 // 0x6ce1a0
 void CAutomobile::HydraulicControl() {
-    CVehicleModelInfo* mi = (CVehicleModelInfo*)gModelInfos[m_modelIndex];
-    float wr = mi->m_fWheelSizeFront * 0.5;
-    unsigned char st = m_typeStatus >> 3;
-    if (st != 0 && (st != 3 || this->m_nCreatedBy != 2 || this->m_vehicleSpecialColIndex < 0))
-        return;
+    // named constants: only to match (they give MSVC separate x87 constant symbols, so 0 and 1 are loaded
+    // where the original loads them)
+    static const float fOne = 1.0f;
+    static const float fZero = 0.0f;
+
+    CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)gModelInfos[m_modelIndex];
+    float fWheelRad = pModelInfo->Func_6ce0b0(true) * 0.5;
+    float aWheelColPts[4];
+
+    if ((m_typeStatus >> 3) != 0) {
+        if ((m_typeStatus >> 3) != 3 || this->m_nCreatedBy != 2 || this->m_vehicleSpecialColIndex < 0)
+            return;
+    }
     if (this->m_nHandlingFlags & 0x40000)
         return;
-    CPed* ped = 0;
-    if (st == 0) {
+
+    float fStdUpper, fStdLower, fStdLength;
+    float fJackedUpper, fJackedLower, fJackedLength;
+    unsigned short i;
+    CVector posn;
+
+    CPlayerPed* pPlayerPed = 0;
+    if ((m_typeStatus >> 3) == 0) {
         if (this->m_driver && this->m_driver->IsPlayer())
-            ped = this->m_driver;
+            pPlayerPed = (CPlayerPed*)this->m_driver;
         if (gGameLogicGameState)
             return;
     }
+
     if (!this->GetSpecialColModel())
         return;
-    int idx = this->m_vehicleSpecialColIndex;
-    CColData* data = gColModel[idx].m_pColData;
-    float* H = gHydraulics_6ce[idx];
-    CAEVehicleAudioEntity* audio = &this->GetVehicleAudio();
-    float up, lo, len, rU, rL, rLen;
-    float maxD; // [ebp-8]
-    if (!(H[2] < 100.0)) {
-        // first use: the heights from the handling and the col model's spheres
-        maxD = 0.0f;
-        short ns = data->m_nNumSpheres;
-        for (int i = 0; i < ns; i++) {
-            CColSphere* sp = &data->m_pSpheres[i];
-            if (!(maxD <= sp->m_center.z - sp->m_radius))
-                maxD = sp->m_center.z - sp->m_radius;
+
+    CColData* pColData = gColModel[this->m_vehicleSpecialColIndex].m_pColData;
+
+    if (HYD[2] >= 100.0) {
+        float fLowestSphereZ = 0.0f;
+        for (int i = 0; i < (short)pColData->m_nNumSpheres; i++) {
+            if (pColData->m_pSpheres[i].m_center.z - pColData->m_pSpheres[i].m_radius < fLowestSphereZ)
+                fLowestSphereZ = pColData->m_pSpheres[i].m_center.z - pColData->m_pSpheres[i].m_radius;
         }
-        CVector wp;
-        mi->GetWheelPosn(0, &wp, 0);
-        maxD = maxD - wp.z;
-        tHandlingData* hd = this->m_pHandling;
-        up = hd->m_fSuspensionUpperLimit;
-        lo = hd->m_fSuspensionLowerLimit;
-        float l = up - lo;
+
+        pModelInfo->GetWheelPosn(0, &posn, false);
+        fLowestSphereZ -= posn.z;
+
+        fStdUpper = this->m_pHandling->m_fSuspensionUpperLimit;
+        fStdLower = this->m_pHandling->m_fSuspensionLowerLimit;
         if (this->m_nHandlingFlags & 0x10000)
-            l = l * 1.5;
-        len = l;
-        up = len + lo;
-        H[0] = up;
-        H[1] = lo;
-        double k = (this->m_nHandlingFlags & 0x10000) ? 0.4000000059604645 : 0.20000000298023224;
-        rU = up - k;
-        rL = lo - k;
-        if (rU < maxD + 0.0)
-            rU = maxD + 0.0;
-        rLen = rU - rL;
-        H[2] = rU;
-        H[3] = rL;
-        H[4] = (float)(up - len * 0.15000000596046448);
-        H[5] = (float)(len * 0.15000000596046448 + lo);
-        maxD = maxD + wr;
-        double lim = maxD - 0.1f;
-        if (!(H[5] <= lim)) {
-            float d = (float)(H[5] - lim);
-            H[4] = H[4] - d;
-            H[5] = H[5] - d;
-        }
-    } else {
-        up = H[0];
-        lo = H[1];
-        len = up - lo;
-        rU = H[2];
-        rL = H[3];
-        rLen = rU - rL;
-    }
-    // the pump timer (+0x86c): starts with input at +0x8b0, runs down without
-    char bounce = 0;
-    unsigned short w = this->m_wMiscComponentAngle;
-    if (w < 20 && 0.02f < this->m_PrevSpeed && this->m_gasPedal != 0.0f) {
-        if (!w) {
-            this->m_wMiscComponentAngle = 20;
-            audio->AddAudioEvent(0x6e, 0.0f);
-            bounce = 1;
-        } else {
-            this->m_wMiscComponentAngle = w + 1;
-        }
-    } else if (w && w < 0x3d && this->m_PrevSpeed < 0.01f) {
-        this->m_wMiscComponentAngle = w - 1;
-        if (!(unsigned short)(w - 1))
-            audio->AddAudioEvent(0x6f, 0.0f);
-    }
-    bool lowerSound = false;
-    float old[4];
-    CColLine* lines = data->m_pLines;
-    if (ped && ((CPlayerPed*)ped)->GetPad()->HornJustDown()) {
-        // the hop button: all wheels raised (or back to normal)
-        if (this->m_wMiscComponentAngle < 500)
-            this->m_wMiscComponentAngle = 500;
+            fStdLength = (fStdUpper - fStdLower) * 1.5;
         else
-            this->m_wMiscComponentAngle = 60;
-        // the original has one loop per direction (raised / back to normal)
-        if (this->m_wMiscComponentAngle >= 500) {
-            double k = rLen + wr;
-            float kf = (float)k;
-            for (int i = 0; i < 4; i++) {
-                CColLine* l = &lines[i];
-                old[i] = l->start.z - m_aSuspensionLineLength[i] * m_fWheelsSuspensionCompression[i];
-                CVector wp;
-                mi->GetWheelPosn(i, &wp, 0);
-                wp.z = rU + wp.z;
-                l->start.x = wp.x;
-                l->start.y = wp.y;
-                l->start.z = wp.z;
-                wp.z = (float)(wp.z - k);
-                l->end.x = wp.x;
-                l->end.y = wp.y;
-                l->end.z = wp.z;
-                m_aSuspensionSpringLength[i] = rLen;
-                m_aSuspensionLineLength[i] = kf;
-                if (m_fWheelsSuspensionCompression[i] < 1.0f) {
-                    float r = (l->start.z - old[i]) / kf;
-                    m_fWheelsSuspensionCompression[i] = r;
-                    if (!(r <= 1.0f))
-                        m_fWheelsSuspensionCompression[i] = 1.0f;
-                }
-            }
-            audio->AddAudioEvent(0x6d, 0.0f);
-            bounce = 1;
+            fStdLength = (fStdUpper - fStdLower) * 1.0;
+
+        fStdUpper = fStdLower + fStdLength;
+
+        HYD[0] = fStdUpper;
+        HYD[1] = fStdLower;
+
+        if (this->m_nHandlingFlags & 0x10000) {
+            fJackedUpper = fStdUpper - 0.4f;
+            fJackedLower = fStdLower - 0.4f;
         } else {
-            double k = len + wr;
-            float kf = (float)k;
-            for (int i = 0; i < 4; i++) {
-                CColLine* l = &lines[i];
-                old[i] = l->start.z - m_aSuspensionLineLength[i] * m_fWheelsSuspensionCompression[i];
-                CVector wp;
-                mi->GetWheelPosn(i, &wp, 0);
-                wp.z = up + wp.z;
-                l->start.x = wp.x;
-                l->start.y = wp.y;
-                l->start.z = wp.z;
-                wp.z = (float)(wp.z - k);
-                l->end.x = wp.x;
-                l->end.y = wp.y;
-                l->end.z = wp.z;
-                m_aSuspensionSpringLength[i] = len;
-                m_aSuspensionLineLength[i] = kf;
-                if (m_fWheelsSuspensionCompression[i] < 1.0f) {
-                    float r = (l->start.z - old[i]) / kf;
-                    m_fWheelsSuspensionCompression[i] = r;
-                    if (!(r <= 1.0f))
-                        m_fWheelsSuspensionCompression[i] = 1.0f;
-                }
-            }
-            lowerSound = true; // the original jumps to the pump sounds' 0x6b event
+            fJackedUpper = fStdUpper - 0.2f;
+            fJackedLower = fStdLower - 0.2f;
+        }
+
+        if (fJackedUpper < fLowestSphereZ + 0.0)
+            fJackedUpper = fLowestSphereZ + 0.0;
+        fJackedLength = fJackedUpper - fJackedLower;
+
+        HYD[2] = fJackedUpper;
+        HYD[3] = fJackedLower;
+
+        HYD[4] = fStdUpper - fStdLength * 0.15f;
+        HYD[5] = fStdLower + fStdLength * 0.15f;
+
+        fLowestSphereZ = fWheelRad + fLowestSphereZ;
+        if (HYD[5] > fLowestSphereZ - 0.1f) {
+            float fMoveDown = HYD[5] - (fLowestSphereZ - 0.1f);
+            HYD[4] -= fMoveDown;
+            HYD[5] -= fMoveDown;
         }
     } else {
-        float p[4] = {1.0f, 1.0f, 1.0f, 1.0f};
-        maxD = 0.0f;
-        if ((m_typeStatus & 0xf8) == 0x18) {
-            p[0] = H[6];
-            p[1] = H[7];
-            p[2] = H[8];
-            p[3] = H[9];
-        } else if (ped) {
-            // the original fetches the pad again for each use (GetPad is called at each of the three reads)
-            if (!((CPlayerPed*)ped)->GetPad()->GetHydraulicJump()) {
-                float x = ((CPlayerPed*)ped)->GetPad()->GetCarGunLeftRight();
-                float y = ((CPlayerPed*)ped)->GetPad()->GetCarGunUpDown();
-                float m = (float)(sqrtf(y * y + x * x) * 1.5 * 0.0078125);
-                float a = atan2f(x, y) + g_94a4b4;
-                float c = cosf(a) * m;
-                float s = sinf(a) * m;
-                p[0] = 0.0f <= -c ? -c : 0.0f;
-                p[1] = -s < 0.0f ? 0.0f : -s;
-                p[2] = 0.0f <= s ? s : 0.0f;
-                p[3] = 0.0f <= c ? c : 0.0f;
-            }
-        }
-        if (this->m_wMiscComponentAngle >= 500) {
-            if (this->m_wMiscComponentAngle < 504)
-                this->m_wMiscComponentAngle++;
-        for (int i = 0; i < 4; i++) {
-            if (1.0f < p[i])
-                p[i] = 1.0f;
-            CColLine* l = &lines[i];
-            float q = (float)(p[i] * (double)len - rLen + rLen);
-            old[i] = l->start.z - m_aSuspensionLineLength[i] * m_fWheelsSuspensionCompression[i];
-            CVector wp;
-            mi->GetWheelPosn(i, &wp, 0);
-            float t = (float)(p[i] * (double)up - rU + rU);
-            wp.z = t + wp.z;
-            l->start.x = wp.x;
-            l->start.y = wp.y;
-            l->start.z = wp.z;
-            float k = q + wr;
-            wp.z = wp.z - k;
-            float dz = wp.z - l->end.z;
-            if (fabsf(maxD) < fabsf(dz))
-                maxD = dz;
-            l->end.x = wp.x;
-            l->end.y = wp.y;
-            l->end.z = wp.z;
-            m_aSuspensionSpringLength[i] = q;
-            m_aSuspensionLineLength[i] = k;
-            if (m_fWheelsSuspensionCompression[i] < 1.0f) {
-                float r = (l->start.z - old[i]) / k;
-                m_fWheelsSuspensionCompression[i] = r;
-                if (!(r <= 1.0f))
-                    m_fWheelsSuspensionCompression[i] = 1.0f;
-            }
-        }
-        } else {
-            if (p[0] == 0.0f && p[1] == 0.0f && p[2] == 0.0f && p[3] == 0.0f) {
-                if (!this->m_wMiscComponentAngle) {
-                    up = H[4];
-                    lo = H[5];
-                    len = up - lo;
+        fStdUpper = HYD[0];
+        fStdLower = HYD[1];
+        fStdLength = fStdUpper - fStdLower;
+        fJackedUpper = HYD[2];
+        fJackedLower = HYD[3];
+        fJackedLength = fJackedUpper - fJackedLower;
+    }
+
+    bool bResetHistory = false;
+    if (m_wMiscComponentAngle < 20 && m_PrevSpeed > 0.02f && m_gasPedal != 0.0f) {
+        if (m_wMiscComponentAngle == 0) {
+            m_wMiscComponentAngle = 20;
+            GetVehicleAudio().AddAudioEvent(0x6e, 0.0f);
+            bResetHistory = true;
+        } else
+            m_wMiscComponentAngle++;
+    } else if (m_wMiscComponentAngle > 0 && m_wMiscComponentAngle < 61 && m_PrevSpeed < 0.01f) {
+        m_wMiscComponentAngle--;
+        if (m_wMiscComponentAngle == 0)
+            GetVehicleAudio().AddAudioEvent(0x6f, 0.0f);
+    }
+
+    if (pPlayerPed && pPlayerPed->GetPad()->HornJustDown()) {
+        if (m_wMiscComponentAngle < 500)
+            m_wMiscComponentAngle = 500;
+        else
+            m_wMiscComponentAngle = 60;
+
+        if (m_wMiscComponentAngle >= 500) {
+            for (i = 0; i < 4; i++) {
+                aWheelColPts[i] = pColData->m_pLines[i].start.z - m_fWheelsSuspensionCompression[i] * m_aSuspensionLineLength[i];
+
+                pModelInfo->GetWheelPosn(i, &posn, false);
+
+                posn.z += fJackedUpper;
+                pColData->m_pLines[i].start = posn;
+                posn.z -= fWheelRad + fJackedLength;
+                pColData->m_pLines[i].end = posn;
+                m_aSuspensionSpringLength[i] = fJackedLength;
+                m_aSuspensionLineLength[i] = fWheelRad + fJackedLength;
+
+                if (m_fWheelsSuspensionCompression[i] < 1.0f) {
+                    m_fWheelsSuspensionCompression[i] = (pColData->m_pLines[i].start.z - aWheelColPts[i]) / m_aSuspensionLineLength[i];
+                    if (m_fWheelsSuspensionCompression[i] > 1.0f)
+                        m_fWheelsSuspensionCompression[i] = 1.0f;
                 }
-            } else {
-                if (!this->m_wMiscComponentAngle)
-                    p[0] = p[1] = p[2] = p[3] = 0.0f;
-                this->m_wMiscComponentAngle = 60;
             }
-        for (int i = 0; i < 4; i++) {
-            if (1.0f < p[i])
-                p[i] = 1.0f;
-            CColLine* l = &lines[i];
-            float q = (float)(p[i] * (double)rLen - len + len);
-            old[i] = l->start.z - m_aSuspensionLineLength[i] * m_fWheelsSuspensionCompression[i];
-            CVector wp;
-            mi->GetWheelPosn(i, &wp, 0);
-            float t = (float)(p[i] * (double)rU - up + up);
-            wp.z = t + wp.z;
-            l->start.x = wp.x;
-            l->start.y = wp.y;
-            l->start.z = wp.z;
-            float k = q + wr;
-            wp.z = wp.z - k;
-            float dz = wp.z - l->end.z;
-            if (fabsf(maxD) < fabsf(dz))
-                maxD = dz;
-            l->end.x = wp.x;
-            l->end.y = wp.y;
-            l->end.z = wp.z;
-            m_aSuspensionSpringLength[i] = q;
-            m_aSuspensionLineLength[i] = k;
-            if (m_fWheelsSuspensionCompression[i] < 1.0f) {
-                float r = (l->start.z - old[i]) / k;
-                m_fWheelsSuspensionCompression[i] = r;
-                if (!(r <= 1.0f))
-                    m_fWheelsSuspensionCompression[i] = 1.0f;
+
+            bResetHistory = true;
+            GetVehicleAudio().AddAudioEvent(0x6d, 0.0f);
+        } else {
+            for (i = 0; i < 4; i++) {
+                aWheelColPts[i] = pColData->m_pLines[i].start.z - m_fWheelsSuspensionCompression[i] * m_aSuspensionLineLength[i];
+
+                pModelInfo->GetWheelPosn(i, &posn, false);
+
+                posn.z += fStdUpper;
+                pColData->m_pLines[i].start = posn;
+                posn.z -= fWheelRad + fStdLength;
+                pColData->m_pLines[i].end = posn;
+                m_aSuspensionSpringLength[i] = fStdLength;
+                m_aSuspensionLineLength[i] = fWheelRad + fStdLength;
+
+                if (m_fWheelsSuspensionCompression[i] < 1.0f) {
+                    m_fWheelsSuspensionCompression[i] = (pColData->m_pLines[i].start.z - aWheelColPts[i]) / m_aSuspensionLineLength[i];
+                    if (m_fWheelsSuspensionCompression[i] > 1.0f)
+                        m_fWheelsSuspensionCompression[i] = 1.0f;
+                }
+            }
+
+            GetVehicleAudio().AddAudioEvent(0x6b, 0.0f);
+        }
+    } else {
+        float fControlArray[4] = {fOne, fOne, fOne, fOne};
+        float fNewUpper, fNewLength;
+        float fMaxLineEndDelta = fZero;
+
+        if ((m_typeStatus >> 3) == 3) {
+            fControlArray[0] = HYD[6];
+            fControlArray[1] = HYD[7];
+            fControlArray[2] = HYD[8];
+            fControlArray[3] = HYD[9];
+        } else if (pPlayerPed && !pPlayerPed->GetPad()->GetHydraulicJump()) {
+            float fGunLR = pPlayerPed->GetPad()->GetCarGunLeftRight();
+            float fGunUD = pPlayerPed->GetPad()->GetCarGunUpDown();
+
+            float fStickMag = sqrtf(fGunLR * fGunLR + fGunUD * fGunUD) * 1.5 / 128.0;
+            float fStickAngle = atan2f(fGunLR, fGunUD) + g_94a4b4;
+
+            float fControl_3_0 = cosf(fStickAngle) * fStickMag;
+            float fControl_2_1 = sinf(fStickAngle) * fStickMag;
+
+            fControlArray[0] = HydMax(0.0f, -fControl_3_0);
+            fControlArray[1] = HydMax(0.0f, -fControl_2_1);
+            fControlArray[2] = HydMax(0.0f, fControl_2_1);
+            fControlArray[3] = HydMax(0.0f, fControl_3_0);
+        }
+
+        if (m_wMiscComponentAngle >= 500) {
+            if (m_wMiscComponentAngle < 504)
+                m_wMiscComponentAngle++;
+
+            for (i = 0; i < 4; i++) {
+                if (fControlArray[i] > 1.0f)
+                    fControlArray[i] = 1.0f;
+
+                fNewUpper = fJackedUpper + (fStdUpper - fJackedUpper) * fControlArray[i];
+                fNewLength = fJackedLength + (fStdLength - fJackedLength) * fControlArray[i];
+
+                aWheelColPts[i] = pColData->m_pLines[i].start.z - m_fWheelsSuspensionCompression[i] * m_aSuspensionLineLength[i];
+
+                pModelInfo->GetWheelPosn(i, &posn, false);
+
+                posn.z += fNewUpper;
+                pColData->m_pLines[i].start = posn;
+                posn.z -= fWheelRad + fNewLength;
+
+                if (fabsf(posn.z - pColData->m_pLines[i].end.z) > fabsf(fMaxLineEndDelta))
+                    fMaxLineEndDelta = posn.z - pColData->m_pLines[i].end.z;
+
+                pColData->m_pLines[i].end = posn;
+
+                m_aSuspensionSpringLength[i] = fNewLength;
+                m_aSuspensionLineLength[i] = fWheelRad + fNewLength;
+
+                if (m_fWheelsSuspensionCompression[i] < 1.0f) {
+                    m_fWheelsSuspensionCompression[i] = (pColData->m_pLines[i].start.z - aWheelColPts[i]) / m_aSuspensionLineLength[i];
+                    if (m_fWheelsSuspensionCompression[i] > 1.0f)
+                        m_fWheelsSuspensionCompression[i] = 1.0f;
+                }
+            }
+        } else {
+            if (fControlArray[0] != 0.0f || fControlArray[1] != 0.0f || fControlArray[2] != 0.0f ||
+                fControlArray[3] != 0.0f) {
+                if (m_wMiscComponentAngle == 0) {
+                    fControlArray[0] = fControlArray[1] = fControlArray[2] = fControlArray[3] = 0.0f;
+                }
+                m_wMiscComponentAngle = 60;
+            } else if (m_wMiscComponentAngle == 0) {
+                fStdUpper = HYD[4];
+                fStdLower = HYD[5];
+                fStdLength = fStdUpper - fStdLower;
+            }
+
+            for (i = 0; i < 4; i++) {
+                if (fControlArray[i] > 1.0f)
+                    fControlArray[i] = 1.0f;
+
+                fNewUpper = fStdUpper + (fJackedUpper - fStdUpper) * fControlArray[i];
+                fNewLength = fStdLength + (fJackedLength - fStdLength) * fControlArray[i];
+
+                aWheelColPts[i] = pColData->m_pLines[i].start.z - m_fWheelsSuspensionCompression[i] * m_aSuspensionLineLength[i];
+
+                pModelInfo->GetWheelPosn(i, &posn, false);
+
+                posn.z += fNewUpper;
+                pColData->m_pLines[i].start = posn;
+                posn.z -= fWheelRad + fNewLength;
+
+                if (fabsf(posn.z - pColData->m_pLines[i].end.z) > fabsf(fMaxLineEndDelta))
+                    fMaxLineEndDelta = posn.z - pColData->m_pLines[i].end.z;
+
+                pColData->m_pLines[i].end = posn;
+
+                m_aSuspensionSpringLength[i] = fNewLength;
+                m_aSuspensionLineLength[i] = fWheelRad + fNewLength;
+
+                if (m_fWheelsSuspensionCompression[i] < 1.0f) {
+                    m_fWheelsSuspensionCompression[i] = (pColData->m_pLines[i].start.z - aWheelColPts[i]) / m_aSuspensionLineLength[i];
+                    if (m_fWheelsSuspensionCompression[i] > 1.0f)
+                        m_fWheelsSuspensionCompression[i] = 1.0f;
+                }
             }
         }
-        }
-        // how far the lines moved (relative to the raise height): the pump sounds and a bounce
-        float dl = rL - lo;
-        if (dl != 0.0f && !(fabsf(maxD / dl) <= 0.01)) {
-            float v = (float)((maxD + dl) * 0.5 / dl);
-            if (v < 0.0f)
-                v = 0.0f;
-            else if (!(v <= 1.0f))
-                v = 1.0f;
-            if (v < 0.4f || 0.6f < v)
-                bounce = 1;
-            if (v < 0.5 - gTimeStep * g_94a4b0)
-                lowerSound = true;
-            if (0.5 + gTimeStep * g_94a4ac < v)
-                audio->AddAudioEvent(0x6d, 0.0f);
-            else if (!(v <= 0.5 + gTimeStep * g_94a4a8))
-                lowerSound = true;
+
+        if (fJackedLower - fStdLower != 0.0f && fabsf(fMaxLineEndDelta / (fJackedLower - fStdLower)) > 0.01) {
+            // the Android build names this fOldLowerPos; here it shares the delta's stack slot
+            fMaxLineEndDelta = (fMaxLineEndDelta + (fJackedLower - fStdLower)) * 0.5f / (fJackedLower - fStdLower);
+            if (fMaxLineEndDelta < 0.0f)
+                fMaxLineEndDelta = 0.0f;
+            else if (fMaxLineEndDelta > 1.0f)
+                fMaxLineEndDelta = 1.0f;
+
+            if (fMaxLineEndDelta < 0.4f || fMaxLineEndDelta > 0.6f)
+                bResetHistory = true;
+
+            if (fMaxLineEndDelta < 0.5f - g_94a4b0 * HydTimeStep())
+                GetVehicleAudio().AddAudioEvent(0x6b, 0.0f);
+            else if (fMaxLineEndDelta > HydTimeStep() * g_94a4ac + 0.5f)
+                GetVehicleAudio().AddAudioEvent(0x6d, 0.0f);
+            else if (fMaxLineEndDelta > HydTimeStep() * g_94a4a8 + 0.5f)
+                GetVehicleAudio().AddAudioEvent(0x6b, 0.0f);
         }
     }
-    if (lowerSound)
-        audio->AddAudioEvent(0x6b, 0.0f);
-    if (bounce) {
-        for (int i = 0; i < 4; i++) {
-            float k = 1.0f - m_aSuspensionSpringLength[i] / m_aSuspensionLineLength[i];
-            m_fWheelsSuspensionCompressionPrev[i] = (m_fWheelsSuspensionCompression[i] - k) / (1.0f - k);
+
+    if (bResetHistory) {
+        for (i = 0; i < 4; i++) {
+            float tempRatio = 1.0f - m_aSuspensionSpringLength[i] / m_aSuspensionLineLength[i];
+            m_fWheelsSuspensionCompressionPrev[i] = (m_fWheelsSuspensionCompression[i] - tempRatio) / (1.0f - tempRatio);
         }
     }
-    H[6] = H[7] = H[8] = H[9] = 0.0f;
+
+    HYD[6] = 0.0f;
+    HYD[7] = 0.0f;
+    HYD[8] = 0.0f;
+    HYD[9] = 0.0f;
 }
+#undef HYD
 
 // --- 0x6cef60: wheel / suspension-point update of the vehicle's col data and hydraulic slot (draft) ---
 // Ghidra does not recover ECX for the thiscall callees here; they are declared by address and not yet matched.

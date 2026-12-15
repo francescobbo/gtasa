@@ -2022,3 +2022,15 @@ At 0x637a10, direct returns from each case swapped ESI and EDI throughout the di
 Assigning the result in each case and returning it after the switch fixed the register order.
 Keep the explicit default assignment too. Letting the incoming result fall through unchanged
 shortened the function by 12 bytes.
+
+- **x87 operand order of a commutative op is a symbol-key sort** (`HydraulicControl`, `0x6ce1a0`): MSVC
+  orders `a * b` by the operands' symbol keys (higher key first); source order does not matter. A global's key
+  is made at its first mention in the function. To put the time step first in `ts * k`, read it through an
+  inline getter (`return gTimeStep;`): its symbol is made later, after the constants'. Find the keys with
+  `c2.py <addr> symkeys keys` and the sorted IL with `c2.py <addr> fpp --at-orig VA`.
+- **Two `fldz`/`fld1` loads where ours shares one** (`0x6ce1a0`): a `static const float fZero = 0.0f;` for one
+  use (an init, not the clamp compares) gives MSVC a separate constant symbol. Use this when
+  `realize try-constants` cannot read the listing.
+- **Port from `../gtasa-android-matching` first** for functions it has: its DWARF-based shape and locals took
+  `0x6ce1a0` (3.5 KB) from 11% to 99.5% instructions before any tuning. The PC build inlines `CMaths::Max`, reads
+  wheel scale through `Func_6ce0b0`, and uses float tweak values widened to double (`0.4f`, not `0.4`).
