@@ -104,6 +104,7 @@ static RwGlobals gPortRwGlobals;
 int PortD3D9RenderStateSet(int state, void* param);  // rw_internals.cpp
 int PortD3D9RenderStateGet(int state, void* out);
 void PortD3D9RenderStateOpen();
+void PortD3D9ResetCaches();
 static RwBool PortRenderStateSet(int state, void* param) {
     if (state < 0 || state >= 32) return 0;
     uint32_t v = (uint32_t)(uintptr_t)param;
@@ -1169,6 +1170,7 @@ extern "C" int PortWindowResized() {  // 1 if a size the game already had change
         pp.BackBufferWidth = (UINT)pw;
         pp.BackBufferHeight = (UINT)ph;
         gDevice->Reset(&pp);
+        PortD3D9ResetCaches();  // the driver's caches still hold the states the reset dropped
         // D3D9's Reset puts every state back to the D3D default (diffuse material source = the vertex colour, ...);
         // RW's driver sets its own defaults again after a reset. Without this, lit prelit meshes ignore their material
         // colour's alpha (the graffiti tags all drew as sprayed)
