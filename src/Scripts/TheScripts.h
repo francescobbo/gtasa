@@ -1,4 +1,12 @@
 #pragma once
+
+// Android Control/script.h. Steam opcode 0x858 sets both angles in radians.
+class CTheScripts {
+public:
+    static float fCameraHeadingWhenPlayerIsAttached; // 0xabbe1c
+    static float fCameraHeadingStepWhenPlayerIsAttached; // 0xabbe18
+};
+
 // Declarations of TheScripts.cpp's free functions that other units call.
 class CEntity;
 struct CVector;

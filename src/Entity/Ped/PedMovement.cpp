@@ -33,7 +33,6 @@
 
 extern float gTimeStep;             // 0xc0fd50
 extern CSurfaceInfos gSurfaceInfos; // 0xc0c750
-extern CEntity* gIgnoredEntity;     // 0xc100b0 skipped by the line-of-sight tests
 static inline CVector* PosOf_5fd(CEntity* e) {
     return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
 }
@@ -344,7 +343,7 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
     unsigned char keepBit = this->m_flagBits.bit0;
     this->m_flagBits.bit0 = 0;
     self->m_physicalFlags |= 0x10000;
-    gIgnoredEntity = veh;
+    CWorld::pIgnoreEntity = veh;
     this->m_vecMoveSpeed.x = 0.0f;
     this->m_vecMoveSpeed.y = 0.0f;
     this->m_vecMoveSpeed.z = 0.0f;
@@ -447,7 +446,7 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
 
     // flags back (bit 0 of +0x1c restored, +0x40 bit 16 cleared)
     this->m_flagBits.bit0 = keepBit;
-    gIgnoredEntity = 0;
+    CWorld::pIgnoreEntity = 0;
     self->m_physicalFlags &= 0xfffeffff;
     if (!ok) {
         if (!b)

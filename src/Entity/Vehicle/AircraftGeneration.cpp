@@ -123,7 +123,7 @@ static __forceinline bool PlayerVehicleKind35_702() {
 // in other regions (not when flying one, not in bad weather 0x13)
 // 0x702200
 void PlaneGeneration() {
-    if ((gFrameCounter & 0x1f) != 0x1e || !gGenPlaneActive)
+    if ((CTimer::m_FrameCounter & 0x1f) != 0x1e || !gGenPlaneActive)
         return;
     int n = CountAircraft_7018c0();
     if (gPlaneState != 0) {

@@ -1328,7 +1328,7 @@ void CAutomobile::ProcessCarOnFireAndExplode(char a0) {
                             md[6] = 0.3f;
                         }
                     }
-                    if (!(gFrameCounter & 1)) {
+                    if (!(CTimer::m_FrameCounter & 1)) {
                         CVector* tp = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
                         CVector pos = *tp, vel;
                         if (isSmall) {
@@ -2326,7 +2326,7 @@ steered:
             v.z = b.z + a.z;
             unsigned char surf = this->m_wheelColPoint[w].surfaceB;
             if (gSurfaceInfos.IsWater(surf)) {
-                if ((gFrameCounter - 1) & 1) {
+                if ((CTimer::m_FrameCounter - 1) & 1) {
                     v.z = v.z + 2.0;
                     gFx.prt_watersplash->AddParticle(&cp, &v, 0.0f, &mult, -1.0f, 1.2f, 0.6f, 0);
                 } else {
@@ -4002,7 +4002,7 @@ void CAutomobile::ProcessControl() {
             ProcessFlyingCarStuff();
     }
     ProcessCarOnFireAndExplode(extraHandbrake);
-    if ((m_vehicleLowerFlagBytes[1] & 0x80) && (gFrameCounter & 7) == 5 && UsesSiren() &&
+    if ((m_vehicleLowerFlagBytes[1] & 0x80) && (CTimer::m_FrameCounter & 7) == 5 && UsesSiren() &&
         m_modelIndex != 0x1a7 && FindPlayerVehicle(-1, false) == this)
         Func_41e650(this);
 
@@ -4369,7 +4369,7 @@ flagsDone:
     if (st != 4 && st != 5 && st != 0 && st != 8 && st != 9 && (this->m_vehicleFlagBytes[0] & 1))
         ScanForCrimes();
     if ((this->m_vehicleLowerFlagBytes[0] & 8) && !(this->m_vehicleLowerFlagBytes[0] & 4) && this->m_nCreatedBy != 2 && this->m_autoPilot.m_nCarMission == 1 &&
-        !((this->m_randomSeed + gFrameCounter) & 0xf) && m_modelIndex != 0x1a4 && m_modelIndex != 0x1b6) {
+        !((this->m_randomSeed + CTimer::m_FrameCounter) & 0xf) && m_modelIndex != 0x1a4 && m_modelIndex != 0x1b6) {
         CMatrix* m = m_matrix;
         CVector* pos = m ? &m->pos : (CVector*)&m_placement;
         CVector side, up, a, b;
@@ -5467,7 +5467,7 @@ void CAutomobile::ProcessHarvester() {
     CMatrix* m = m_matrix;
     float speed2d = sqrt(this->m_vecMoveSpeed.x * this->m_vecMoveSpeed.x + this->m_vecMoveSpeed.y * this->m_vecMoveSpeed.y);
     if (speed2d > 0.01f) {
-        if ((gFrameCounter & 1) == 0) {
+        if ((CTimer::m_FrameCounter & 1) == 0) {
             ObjectPool<CCutsceneObject>* pool = gObjectPool;
             int cnt = pool->size;
             for (int i = cnt - 1; i >= 0; --i) {
@@ -6051,9 +6051,9 @@ void CAutomobile::TankControl() {
         Func_7701d0(this, this->m_driver, &muzzle.x, &end.x);
         CEntity* hitEnt = 0;
         CColPoint colPt;
-        gIgnoredEntity = (CEntity*)this;
+        CWorld::pIgnoreEntity = (CEntity*)this;
         ProcessLineOfSight(&muzzle, &end, &colPt, &hitEnt, true, true, true, true, true, true, false, false);
-        gIgnoredEntity = 0;
+        CWorld::pIgnoreEntity = 0;
         if (hitEnt != 0) {
             CVector* hp = &colPt.point;
             float back = (float)0.03999999910593033;
@@ -6210,7 +6210,7 @@ void CAutomobile::DoHeliDustEffect(float param_2, float param_3) {
         }
         return;
     }
-    if (gFrameCounter % 20 == 0) {
+    if (CTimer::m_FrameCounter % 20 == 0) {
         float evDist = (model == 0x208) ? 30.0f : 20.0f;
         if ((pos[2] - groundZ) < evDist) {
             CEventDanger ev(this, evDist);

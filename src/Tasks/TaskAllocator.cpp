@@ -218,7 +218,7 @@ CTaskAllocatorKillThreatsBasic::~CTaskAllocatorKillThreatsBasic() {
 }
 
 // CTaskTimer's inline members (Android Task/TaskTimer.h: IsSet, IsOutOfTime), kept local to this unit.
-// Templates: the allocators' timers are declared with two types of the same layout (CTaskTimer, CTimer).
+// Templates: the allocators' timers are declared with two types of the same layout (CTaskTimer, CTaskTimerData).
 template <class T> static inline bool TimerIsSet_6ca(const T& t) { return t.set; }
 template <class T> static inline bool TimerIsOutOfTime_6ca(T& t) {
     if (t.set) {

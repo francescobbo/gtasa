@@ -4,6 +4,7 @@
 // ScanForEvents 0x624510 runs the sub-scanners. Name and the sub-scanner classes from gta-reversed (Events/EventScanner.h:
 // the same member order, sizes and timers), correlated by behaviour; the layout is from the asm of the methods below.
 #include "Timer.h"
+#include "tasks/TaskTimer.h"
 #include "AttractorScanner.h"
 class CPed;
 class CEntity;
@@ -12,13 +13,13 @@ class CEntity;
 // CEventPotentialWalkIntoVehicle.
 struct CVehiclePotentialCollisionScanner {
     void ScanForVehiclePotentialCollisionEvents(CPed* ped, CEntity** list, int n); // 0x61fc70 (list and count are not used, sic)
-    CTimer m_timer;                                                                // +0x0
+    CTaskTimerData m_timer;                                                                // +0x0
 };
 
 // +0x10 of the event scanner: the same for the objects (the intelligence's object scanner built on the stack).
 struct CObjectPotentialCollisionScanner {
     void ScanForObjectPotentialCollisionEvents(CPed* ped); // 0x622e30
-    CTimer m_timer;                                        // +0x0
+    CTaskTimerData m_timer;                                        // +0x0
 };
 
 // A potential-walk-into-ped event for the nearest scanned ped in front (0x622b40). It has no state: the original calls it
@@ -36,7 +37,7 @@ struct CPedAcquaintanceScanner {
     void Func_6240a0(CPed* ped, int type, void* list, int n, CPed** found, int* idx);      // 0x6240a0
     int Func_623b80(CPed* ped, int type, int prev, CPed* other, CPed** found, int* idx);   // 0x623b80
     bool Func_623150(CPed* ped, int type, CPed* other);                                  // 0x623150 an acquaintance event about other
-    CTimer m_timer;                              // +0x0
+    CTaskTimerData m_timer;                              // +0x0
     char m_bScanAllowedScriptPed;                // +0xc (flag names from gta-reversed)
     char m_bScanAllowedInVehicle;                // +0xd
     char m_bScanAllowedScriptedTask;             // +0xe
@@ -47,13 +48,13 @@ typedef char CPedAcquaintanceScanner_size_check[sizeof(CPedAcquaintanceScanner) 
 // +0xbc of the event scanner: a ped in view, in the light, in front of the ped is a CEventSexyPed.
 struct CSexyPedScanner {
     void Func_620120(CPed* ped, CPed** peds, int n); // 0x620120
-    CTimer m_timer;                                  // +0x0
+    CTaskTimerData m_timer;                                  // +0x0
 };
 
 // +0xc8 of the event scanner: the nearest fire is a CEventFireNearby.
 struct CNearbyFireScanner {
     void Func_620380(CPed* ped); // 0x620380
-    CTimer m_timer;              // +0x0
+    CTaskTimerData m_timer;              // +0x0
 };
 
 class CEventScanner {

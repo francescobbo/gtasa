@@ -443,8 +443,8 @@ void GenerateRoadBlocks() {
     else {
         if (!gRoadBlocksActive)
             memset(gRoadBlockDone, 1, 0x145);
-        int lo = (int)((gFrameCounter & 0xf) * 0x145) / 16;
-        int hi = (int)((gFrameCounter & 0xf) * 0x145 + 0x145) / 16;
+        int lo = (int)((CTimer::m_FrameCounter & 0xf) * 0x145) / 16;
+        int hi = (int)((CTimer::m_FrameCounter & 0xf) * 0x145 + 0x145) / 16;
         gRoadBlocksActive = 1;
         for (int i = lo; i < (gNumRoadBlocks < hi ? gNumRoadBlocks : hi); i++) {
             unsigned addr = gRoadBlockNodes[i].Raw();
@@ -545,7 +545,7 @@ void GenerateRoadBlocks() {
             gRoadBlockDone[i] = 0;
         }
     }
-    CQueuedRoadBlock* q = &gScriptRoadBlocks[gFrameCounter & 0xf];
+    CQueuedRoadBlock* q = &gScriptRoadBlocks[CTimer::m_FrameCounter & 0xf];
     if (!q->used)
         return;
     CVector t;

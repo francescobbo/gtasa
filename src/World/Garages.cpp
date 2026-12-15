@@ -2189,7 +2189,7 @@ void CGarage::Update(int index) {
                             return;
                         goto closeWithPlayer;
                     }
-                    if (gFrameCounter & 0x1f)
+                    if (CTimer::m_FrameCounter & 0x1f)
                         return;
                     if (!target)
                         goto closeAndKeep;
@@ -2735,7 +2735,7 @@ void CGarage::Update(int index) {
                 case 1:
                     if (DistFromCentreSq_44d(this) <= 900.0)
                         return;
-                    if (gFrameCounter & 0x1f)
+                    if (CTimer::m_FrameCounter & 0x1f)
                         return;
                     if (RightModTypeForThisGarage(FindPlayerVehicle(-1, false)) && IsEntityTouching3D(FindPlayerVehicle(-1, false)))
                         return;
@@ -2827,7 +2827,7 @@ void UpdateGarages_450010() {
     for (int i = 0; i < 50; i++)
         if (gGarages[i].m_nType)
             gGarages[i].Update(i);
-    if ((gFrameCounter & 0xf) != 0xc)
+    if ((CTimer::m_FrameCounter & 0xf) != 0xc)
         return;
     if (++gGarageCheckedThisFrame >= 50)
         gGarageCheckedThisFrame = 0;

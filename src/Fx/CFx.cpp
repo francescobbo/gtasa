@@ -389,7 +389,7 @@ void CSetPiece::Update() {
 // updates an eighth of the entries per frame
 // 0x4a0890
 void Func_4a0890() {
-    int k = gFrameCounter & 7;
+    int k = CTimer::m_FrameCounter & 7;
     for (int i = gNumSetPieces * k / 8; i < gNumSetPieces * (k + 1) / 8; i++)
         gSetPieces[i].Update();
 }
@@ -1594,7 +1594,7 @@ void CFx::AddSparks(CVector* position, CVector* direction, float speed, int coun
     relative.y = camera.y - position->y;
     relative.z = camera.z - position->z;
     float distanceSq = relative.x * relative.x + relative.y * relative.y + relative.z * relative.z;
-    if (distanceSq > 22500.0f || (distanceSq > 225.0 && (gFrameCounter & 1)))
+    if (distanceSq > 22500.0f || (distanceSq > 225.0 && (CTimer::m_FrameCounter & 1)))
         return;
 
     CFxPrtMult multipliers;
@@ -1794,9 +1794,9 @@ void CFx::AddWater(CVehicle* vehicle, CVector point, int force, bool submerged, 
     if (distSq <= 400.0) {
         if (distSq <= 64.0f && playerVehicle)
             goto near_camera;
-        if ((vehicle->m_modelIndex + gFrameCounter) & 1)
+        if ((vehicle->m_modelIndex + CTimer::m_FrameCounter) & 1)
             return;
-    } else if ((vehicle->m_modelIndex + gFrameCounter) & 3) {
+    } else if ((vehicle->m_modelIndex + CTimer::m_FrameCounter) & 3) {
         return;
     }
 near_camera:
@@ -1869,9 +1869,9 @@ static __forceinline void VehicleWaterSpray_49f47b(CVehicle* vehicle, CVector po
     if (distSq > 625.0f)
         return;
     if (distSq <= 400.0) {
-        if (!(distSq <= 64.0f && playerVehicle) && ((vehicle->m_modelIndex + gFrameCounter) & 1))
+        if (!(distSq <= 64.0f && playerVehicle) && ((vehicle->m_modelIndex + CTimer::m_FrameCounter) & 1))
             return;
-    } else if ((vehicle->m_modelIndex + gFrameCounter) & 3) {
+    } else if ((vehicle->m_modelIndex + CTimer::m_FrameCounter) & 3) {
         return;
     }
     // buf is the 0x28-byte emitter that 0x4b2990 fills; buf[4] (+0x10) and buf[7..9] (+0x1c, the velocity) are
@@ -1936,7 +1936,7 @@ void CFx::AddWheelSand(CVehicle* vehicle, CVector point, bool slow, float bright
     float distSq = rel.MagnitudeSqr();
     if (distSq <= 625.0f) {
         if (field_54 >= 1) {
-            unsigned phase = vehicle->m_modelIndex + gFrameCounter;
+            unsigned phase = vehicle->m_modelIndex + CTimer::m_FrameCounter;
             if (phase & 1)
                 return;
             if (distSq > 64.0f || !playerVehicle) {
@@ -1944,7 +1944,7 @@ void CFx::AddWheelSand(CVehicle* vehicle, CVector point, bool slow, float bright
                     return;
             }
         } else if (field_54 == 0) {
-            unsigned phase = vehicle->m_modelIndex + gFrameCounter;
+            unsigned phase = vehicle->m_modelIndex + CTimer::m_FrameCounter;
             if (phase & 3)
                 return;
             if (distSq > 64.0f || !playerVehicle) {
@@ -2013,7 +2013,7 @@ void CFx::AddWheelDust(CVehicle* vehicle, CVector point, bool slow, float bright
     float distSq = rel.MagnitudeSqr();
     if (distSq <= 625.0f) {
         if (field_54 >= 1) {
-            unsigned phase = vehicle->m_modelIndex + gFrameCounter;
+            unsigned phase = vehicle->m_modelIndex + CTimer::m_FrameCounter;
             if (phase & 1)
                 return;
             if (distSq > 64.0f || !playerVehicle) {
@@ -2021,7 +2021,7 @@ void CFx::AddWheelDust(CVehicle* vehicle, CVector point, bool slow, float bright
                     return;
             }
         } else if (field_54 == 0) {
-            unsigned phase = vehicle->m_modelIndex + gFrameCounter;
+            unsigned phase = vehicle->m_modelIndex + CTimer::m_FrameCounter;
             if (phase & 3)
                 return;
             if (distSq > 64.0f || !playerVehicle) {

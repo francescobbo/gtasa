@@ -64,6 +64,29 @@ This checks names only, without assuming matching layouts or signatures.
 
 ## Shared names and storage
 
+- `CamControl` keeps separate garage offsets for vehicle and pedestrian
+  targets. Steam stores each door length as -10 and adds the scaled vector.
+  Android stores +10 and negates it at the use. Steam also reads the two
+  dead-target thresholds from memory (0x93f650 and 0x93f64c) where Android
+  uses literals. Their block scope is inferred from the Steam uses.
+- `CWorld::pIgnoreEntity` selects the entity skipped by line tests.
+  `CCollision` owns the four camera collision flags and the squared
+  relative velocity threshold. The editor camera checks
+  `CHud::m_Wants_To_Draw_Hud` before formatting its debug coordinates.
+- `CTimer::m_FrameCounter` is the frame stamp used by the cinematic and idle
+  cameras. The previous Steam type named `CTimer` was an embedded task
+  timer. Its out-of-line methods now use the descriptive name
+  `CTaskTimerData` to distinguish the signed duration and caller-managed
+  initialization from the inline `CTaskTimer` in the same header.
+- Android's `Renderer/Draw.h` puts projection, LOD and fade state on `CDraw`.
+  The Steam clip setters and FOV and aspect getters at 0x515c40–0x515c70
+  are emitted copies of the inline accessors. The separate `SetFOV` at
+  0x734230 takes just the angle in Steam. `CalculateAspectRatio` at 0x734240
+  selects a Steam widescreen constant and stores it at 0xccef30.
+- Android's `Control/script.h` puts the attached player's camera heading and
+  step on `CTheScripts`. Steam opcode 0x858 writes the two angles in radians,
+  opcode 0x861 tests for a zero step, and the camera clears the step when
+  it reaches the requested heading.
 - Android declares the four `CAM_BUMPED_*` settings on `CCam` and the two
   mouse acceleration and two crosshair values on `CCamera`. All eight are
   static members. Steam confirms the integer period (800) and end time (600)

@@ -1,4 +1,14 @@
 #pragma once
+
+class CCollision {
+public:
+    static bool bCamCollideWithVehicles; // 0x914117
+    static bool bCamCollideWithObjects; // 0x91411c
+    static bool bCamCollideWithBuildings; // 0x91411d
+    static bool bCamCollideWithPeds; // 0x91411e
+    static float relVelCamCollisionVehiclesSqr; // 0x914120
+};
+
 // Declarations of CollisionTests.cpp's functions that other units call (collision helpers).
 class CMatrix;
 class CColModel;

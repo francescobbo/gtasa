@@ -2655,7 +2655,7 @@ void Func_6340c0() {
     ObjectPool<CPed>* peds = gPedPool;
     ObjectPool<CDummy>* dummies = gDummyPool;
     ObjectPool<CCutsceneObject>* objects = gObjectPool;
-    short slice = gFrameCounter & 0x1f;
+    short slice = CTimer::m_FrameCounter & 0x1f;
     CVector player = *FindPlayerCoors_560f20(gPlayerIndex);
     int first = slice * objects->size / 32;
     int last = (slice + 1) * objects->size / 32;
@@ -2680,7 +2680,7 @@ void Func_6340c0() {
 // among those 0x5fb1d0 accepts
 // 0x634220
 void Func_634220() {
-    if ((gFrameCounter & 7) != 5)
+    if ((CTimer::m_FrameCounter & 7) != 5)
         return;
     ObjectPool<CPed>* pool = gPedPool;
     int size = pool->size;

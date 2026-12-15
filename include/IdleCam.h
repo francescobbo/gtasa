@@ -45,7 +45,7 @@ public:
     float m_SlerpTime; // +0x24 written by 0x52aa20 (the result of 0x524aa0)
     float m_TimeControlsIdleForIdleToKickIn; // +0x28 (Init: 90000)
     float m_TimeIdleCamStarted; // +0x2c the time stamp 0x52aa20 subtracts from the time (also 0x5306d0)
-    unsigned m_LastFrameProcessed; // +0x30 a frame counter stamp (0x5306d0 compares it with gFrameCounter - 1, then stores gFrameCounter)
+    unsigned m_LastFrameProcessed; // +0x30 a frame counter stamp (0x5306d0 compares it with CTimer::m_FrameCounter - 1, then stores CTimer::m_FrameCounter)
     float m_TimeLastTargetSelected; // +0x34 (0x524900 subtracts it from the game time)
     float m_TimeMinimumToLookAtSomething; // +0x38 (Init: 5000)
     float m_TimeTargetEntityWasLastVisible; // +0x3c gta-reversed name (by use: Reset stores -1)

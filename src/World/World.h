@@ -4,6 +4,12 @@
 class CEntity;
 struct CVector;
 struct CStoredCollPoly;
+
+class CWorld {
+public:
+    static CEntity* pIgnoreEntity; // 0xc100b0
+};
+
 void WorldAdd(CEntity* e);    // 0x57c410 rw matrix updated, into its sectors (and the moving list)
 void WorldRemove(CEntity* e); // 0x57c480 out of its sectors (and the moving list)
 void Func_57def0(int model, CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
@@ -22,4 +28,3 @@ class CPed;
 // the nearest random driven vehicle / random alive ped to (x, y) (2d; z is not read) that faces (tx, ty, tz)
 CVehicle* Func_57ff10(float x, float y, float z, float tx, float ty, float tz); // 0x57ff10
 CPed* Func_580060(float x, float y, float z, float tx, float ty, float tz);     // 0x580060
-extern CEntity* gIgnoredEntity; // 0xc100b0 skipped by the line-of-sight and collision tests (CWorld::pIgnoreEntity)

@@ -2885,7 +2885,7 @@ void CMenuMgr::DrawBackgroundAndPage() {
         ShowMessageBox("FEA_SMP", -99);
         RenderFontBuffer();
     }
-    if (gFrameCounter & 4) {
+    if (CTimer::m_FrameCounter & 4) {
         g_9409cc -= g_9409c8;
         if (g_9409cc > 0x171)
             g_9409c8 = 1;

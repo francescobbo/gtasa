@@ -2,9 +2,6 @@
 // Scalar globals of .data/.bss shared by several units: one type and one declaration per address.
 // Type = what the original does with it (movzx/movsx width, signedness of the compares), else the units' majority.
 extern int gMemoryAvailable; // 0x914074
-extern unsigned char gCamCollideWithVehicles; // 0x914117
-extern unsigned char gCamCollideWithObjects; // 0x91411c
-extern unsigned char gCamCollideWithPeds; // 0x91411e
 extern int g2PlayerPedInFocus; // 0x9146a8
 extern unsigned int gForbiddenNode; // 0x914840
 extern char g_916448; // 0x916448

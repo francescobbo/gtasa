@@ -406,7 +406,7 @@ void RenderScreenEffects() {
         FontSetOrientation(1);
         FontSetColor(CRGBA(0, 0xff, 0, 200));
         FontSetFontStyle(1);
-        sprintf(gStatNameBuf, "%d", gFrameCounter & 0x3f);
+        sprintf(gStatNameBuf, "%d", CTimer::m_FrameCounter & 0x3f);
         GxtStrcpy(gStatNameBuf, gGxtBuf);
         PrintString((float)(gScreenW * 8 / 10), (float)(gScreenH * 8 / 10), gGxtBuf);
         ScanLines_74d(0, 100, 100, 0x3c);

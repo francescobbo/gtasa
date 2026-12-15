@@ -75,7 +75,6 @@ extern char gStatNameBuf[356];
 int ProcessString_737b90(char draw, float x0, float y, const char* s);
 void ShutdownEscalators();
 
-float Func_734240();
 void Func_7342d0();
 void Func_7346d0();
 void RenderPlaneTrails();

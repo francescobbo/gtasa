@@ -765,7 +765,7 @@ void DrawVitalStats();
 // name: Android CHud::DrawRadar (entry/exit state check, radar flash)
 // 0x5966f0
 void DrawRadar() {
-    if (gEntryExitState == 1 || gEntryExitState == 2 || gMenu.field_24 == 2 || (gFlashItem == 8 && !(gFrameCounter & 8)))
+    if (gEntryExitState == 1 || gEntryExitState == 2 || gMenu.field_24 == 2 || (gFlashItem == 8 && !(CTimer::m_FrameCounter & 8)))
         return;
     RwRenderStateSet(9, 2);
     RwRenderStateSet(7, 1);
@@ -1098,7 +1098,7 @@ void Func_597560() {
         }
         CRGBA c;
         FontSetColor(*gHudColours.GetRGBA(&c, 4));
-        if ((gFrameCounter & 4) || !gClockFlashFrames) {
+        if ((CTimer::m_FrameCounter & 4) || !gClockFlashFrames) {
             GxtStrcpy(t->m_Clock.m_szDisplayedText, (char*)buf);
             PrintString((float)(SW - SW / 640.0 * 32.0), timerY, (const char*)buf);
             if (t->m_Clock.m_szDescriptionTextKey[0])
@@ -1123,7 +1123,7 @@ void Func_597560() {
             if (gCounterFlashFrames[i] > 50)
                 gCounterFlashFrames[i] = 0;
         }
-        if (!(gFrameCounter & 4) && gCounterFlashFrames[i])
+        if (!(CTimer::m_FrameCounter & 4) && gCounterFlashFrames[i])
             continue;
         CRGBA col;
         FontSetColor(*gHudColours.GetRGBA(&col, c->m_nColourId));
@@ -1679,7 +1679,7 @@ void Func_599ee0(CPed* ped, int x, int y, float alpha) {
             if (tex) {
                 RwRenderStateSet(6, 0);
                 RwRenderStateSet(1, (intptr_t)*tex);
-                float z = gNearClip;
+                float z = CDraw::GetNearClipZ();
                 float h = SH / 448.0 * 58.0 * 0.5;
                 float w = SW / 640.0 * 47.0 * 0.5;
                 DrawSprite(w + x, h + y, z + 1.0f, w, h, 0xff, 0xff, 0xff, 0xff, 1.0f / (z + 1.0f), 0xff, 0, 0);
@@ -1779,7 +1779,7 @@ void DrawWanted() {
         FontSetDropColor(CRGBA(0, 0, 0, a));
         FontSetScale((float)(SW / 640.0 * 0.6050000190734863), (float)(SH / 448.0 * 1.2100000381469727));
         if (i < level) {
-            if (gTimeMs > FindPlayerWanted(-1)->m_LastTimeWantedLevelChanged + 2000 || (gFrameCounter & 4)) {
+            if (gTimeMs > FindPlayerWanted(-1)->m_LastTimeWantedLevelChanged + 2000 || (CTimer::m_FrameCounter & 4)) {
                 CRGBA c;
                 FontSetColor(*gHudColours.GetRGB(&c, 6, a));
                 double hh = SH / 448.0;
@@ -1788,7 +1788,7 @@ void DrawWanted() {
                     y = (float)(y - hh * 12.0);
                 PrintString(x, y, (const char*)buf);
             }
-        } else if (i < chaos && (gFrameCounter & 4)) {
+        } else if (i < chaos && (CTimer::m_FrameCounter & 4)) {
             FontSetColor(CRGBA((unsigned char)(int)(gChaosColour_c36354[0] * 0.800000011920929),
                                       (unsigned char)(int)(gChaosColour_c36354[1] * 0.800000011920929),
                                       (unsigned char)(int)(gChaosColour_c36354[2] * 0.800000011920929), a));
@@ -1907,7 +1907,7 @@ void DrawCrossHairs() {
             RwRenderStateSet(6, 0);
             RwRenderStateSet(2, 3);
             RwRenderStateSet(1, (intptr_t)*tex);
-            float z = gNearClip;
+            float z = CDraw::GetNearClipZ();
             DrawSprite(SW / 2 - w * 0.5 - ox, SH / 2 - h * 0.5 - oy, z + 1.0, w * 0.5, h * 0.5, 0xff, 0xff, 0xff, 0xff,
                            0.01f, 0xff, 0, 0);
             DrawSprite(SW / 2 + w * 0.5 + ox, SH / 2 - h * 0.5 - oy, z + 1.0, w * 0.5, h * 0.5, 0xff, 0xff, 0xff, 0xff,
@@ -2108,7 +2108,7 @@ void DrawPlayerInfo() {
 
 // 0x59c440
 void Func_59c440() {
-    if (gReplayMode == 1 || gTakePhoto || gMenu.m_bActivateMenuNextFrame || gbCineyCamProcessedOnFrame == gFrameCounter)
+    if (gReplayMode == 1 || gTakePhoto || gMenu.m_bActivateMenuNextFrame || gbCineyCamProcessedOnFrame == CTimer::m_FrameCounter)
         return;
     RwRenderStateSet(9, 1);
     RwRenderStateSet(0xc, 0);

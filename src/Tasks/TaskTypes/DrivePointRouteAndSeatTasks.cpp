@@ -9,6 +9,7 @@
 #include "PointRoute.h"
 #include "Sequence.h"
 #include "Timer.h"
+#include "tasks/TaskTimer.h"
 #include "IkMgr.h"
 #include "EventGroup.h"
 #include "Event.h"
@@ -505,7 +506,7 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed* p) {
         }
     } else
         m_nTimePassedSinceCarUpSideDown = 0;
-    if (ped->IsPlayer() && (*veh)->IsLawEnforcementVehicle() && (!*(char*)&field_58 || ((CTimer*)&field_50)->IsOutOfTime())) {
+    if (ped->IsPlayer() && (*veh)->IsLawEnforcementVehicle() && (!*(char*)&field_58 || ((CTaskTimerData*)&field_50)->IsOutOfTime())) {
         field_50 = gTimeMs;
         field_54 = 2000;
         *(char*)&field_58 = 1;
@@ -592,7 +593,7 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed* p) {
                 timer_length = 4000;
                 *(char*)&timer_set = 1;
             }
-            if (((CTimer*)&timer_start)->IsOutOfTime()) {
+            if (((CTaskTimerData*)&timer_start)->IsOutOfTime()) {
                 CTaskComplexSequence* seq = new CTaskComplexSequence;
                 seq->AddTask(new CTaskComplexLeaveCar(*veh, 0, 0, 1, 0));
                 seq->AddTask(new CTaskComplexCarDriveWander(*veh, 0, 10.0f));
@@ -601,7 +602,7 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed* p) {
         } else
             *(char*)&timer_set = 0;
     }
-    if (!((ped->m_randomSeed + gFrameCounter) & 0x3fff)) {
+    if (!((ped->m_randomSeed + CTimer::m_FrameCounter) & 0x3fff)) {
         CPed* drv = (*veh)->m_driver;
         if (drv && drv != ped && drv->IsPlayer()) {
             if ((*veh)->m_vecMoveSpeed.Magnitude2D() > 0.7f)

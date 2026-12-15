@@ -87,7 +87,6 @@ float gFightTurnToRange = 2.0f; // 0x946bac (2.0) the turn-to range of a targetl
 float gFightFacingTolerance = 0.2617994f; // 0x946734 (15 degrees) the facing tolerance of the fighting control
 void GetObjectOutlinePlanes(float z, CEntity* e, CVector* normals, float* dists);                        // 0x60f550 box side planes
 int FindObjectOutlineSide(const CVector* point, CEntity* entity);                                        // 0x60f970 side of the entity's box
-extern CEntity* gIgnoredEntity;                                                                    // 0xc100b0 skipped by the line-of-sight tests
 static inline CVector* EntityPos(void* e) {
     CPlaceable* p = (CPlaceable*)e;
     return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
@@ -810,10 +809,10 @@ bool CTaskSimpleGangDriveBy::CheckIfThereNoObstaclesForFiring(CPed* ped, CVector
             from.y = p->y + 0.0f;
             from.z = (float)(p->z + 0.5);
             from.x = 0.0f + p->x;
-            gIgnoredEntity = m_pTargetEntity;
+            CWorld::pIgnoreEntity = m_pTargetEntity;
             if (!IsLineOfSightClear(&from, target, 1, 0, 0, 0, 0, 1, 0))
                 m_nLOSBlocked = 1;
-            gIgnoredEntity = 0;
+            CWorld::pIgnoreEntity = 0;
         }
         unsigned now = gTimeMs;
         m_nLOSCheckTime = (int)((float)(rand() & 0xffff) * 3.0517578125e-05 * 500.0) + now + 1750;

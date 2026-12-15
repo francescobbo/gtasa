@@ -3542,7 +3542,7 @@ bool CEventKnockOffBike::SetPedSafePosition(CPed* ped) {
     }
     bool result = true;
     bool b = !(p->m_fHealth > 0.0f && field_30 == 0);
-    gIgnoredEntity = bike; // the bike while this runs
+    CWorld::pIgnoreEntity = bike; // the bike while this runs
     p->m_ignoredCollisionEntity = bike;
     float* pedPos = PosOf_4bc((CEntity*)p);
     CVector cur;
@@ -3578,7 +3578,7 @@ bool CEventKnockOffBike::SetPedSafePosition(CPed* ped) {
             !IsLineOfSightClear((CVector*)PosOf_4bc(bike), (CVector*)PosOf_4bc((CEntity*)p), true, false, false, true, false, false, false)) {
             result = ped->PlaceClearOfVehicle((int)(signed char)field_37, (CVehicle*)bike, b);
             if (!result) {
-                gIgnoredEntity = nullptr;
+                CWorld::pIgnoreEntity = nullptr;
                 return false;
             }
         }
@@ -3591,7 +3591,7 @@ done:
         p->m_standingOnEntity = nullptr;
     }
     p->m_nPedFlags &= 0xfffffffcu;
-    gIgnoredEntity = nullptr;
+    CWorld::pIgnoreEntity = nullptr;
     return result;
 }
 

@@ -842,7 +842,7 @@ void CChain::Update() {
         c->pos[0].y += c->speed[0].y * gTimeStep;
         c->pos[0].z += gTimeStep * c->speed[0].z;
     }
-    if ((c->flags & 4) && (gFrameCounter & 7) == 2)
+    if ((c->flags & 4) && (CTimer::m_FrameCounter & 7) == 2)
         c->GroundHeight = GroundZ(c->pos[0].x, c->pos[0].y, c->pos[0].z, 0, 0);
     if ((c->flags & 4) && c->held && (c->held->m_type == 2 || IsHookModel_56d(c->held->m_modelIndex)))
         c->GroundHeight = EntPos_56d(c->object)->z - 0.5;

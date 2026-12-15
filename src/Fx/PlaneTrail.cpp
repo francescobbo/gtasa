@@ -1,4 +1,3 @@
-#include "Draw.h"
 #include "Entity.h"
 #include "FontDetails.h"
 #include "ColourSet_577.h"
@@ -38,7 +37,7 @@
 #include "Pools.h"
 #include "ColModel.h"
 #include "Font.h"
-// Boundary: unproven: objmap low confidence (run 0x734240-0x738350). The font and GXT string code (GxtStrcpy is inlined into UpperGxtStr, so they stay together).
+// Boundary: unproven: objmap low confidence (run 0x734290-0x738350). The font and GXT string code (GxtStrcpy is inlined into UpperGxtStr, so they stay together).
 
 FILE* FileOpen(const char* name, const char* mode);
 int FileClose(FILE* f);
@@ -76,7 +75,6 @@ extern char gStatNameBuf[356];
 int ProcessString_737b90(char draw, float x0, float y, const char* s);
 void ShutdownEscalators();
 
-float Func_734240();
 void Func_7342d0();
 void Func_7346d0();
 void RenderPlaneTrails();
@@ -160,21 +158,6 @@ char* gFontBufferPtr; // 0xcd1c50
 unsigned char gFontToken; // 0xcd1c54 icon of the current token
 unsigned char gFontNewLine; // 0xcd1c55
 float g_ccef48 = g_94cf64 * 10.0; // 0xccef48
-
-// 0x734240
-float Func_734240() {
-    // Force the separate x87 store and reload used by the original.
-    if (gMenu.m_bWidescreenOn) {
-        gAspectRatio = 1.6161615f;
-        return static_cast<const volatile float&>(gAspectRatio);
-    }
-    if (gCamera.m_WideScreenOn) {
-        gAspectRatio = 1.1363636f;
-        return static_cast<const volatile float&>(gAspectRatio);
-    }
-    gAspectRatio = 1.2121211f;
-    return static_cast<const volatile float&>(gAspectRatio);
-}
 
 // 0x734290
 CEscalator::CEscalator() {

@@ -803,7 +803,7 @@ void GenerateOneRandomCar() {
         if (v && len > 0.4f) {
             dx = sx / len;
             dy = sy / len;
-            switch (gFrameCounter & 3) {
+            switch (CTimer::m_FrameCounter & 3) {
                 case 0:
                 case 1:
                     angle = 0.85f;
@@ -821,7 +821,7 @@ void GenerateOneRandomCar() {
         } else if (v && len > 0.1f) {
             dx = sx / len;
             dy = sy / len;
-            switch (gFrameCounter & 3) {
+            switch (CTimer::m_FrameCounter & 3) {
                 case 0:
                     angle = 0.85f;
                     flag = 1;
@@ -839,7 +839,7 @@ void GenerateOneRandomCar() {
             dx = gCamera.CamFrontXNorm;
             dy = gCamera.CamFrontYNorm;
             angle = 0.707f;
-            flag = (gFrameCounter & 1) ? 0 : 1;
+            flag = (CTimer::m_FrameCounter & 1) ? 0 : 1;
         }
     }
     bool notCopWanted = !(type == 0xd && FindPlayerWanted(-1)->m_WantedLevel >= 1);
@@ -1391,7 +1391,7 @@ void WorldRemove(class CEntity* e);      // 0x57c480
 // (not one of the two kept ones) is removed
 // 0x4344a0
 void RemoveCarsIfThePoolGetsFull() {
-    if ((gFrameCounter & 7) != 3)
+    if ((CTimer::m_FrameCounter & 7) != 3)
         return;
     ObjectPool<CVehiclePoolSlot>* p = gVehiclePool;
     int used = 0;

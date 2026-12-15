@@ -1,5 +1,6 @@
 // Boundary: unproven: objmap low confidence; help and big-message text, sprite release and the ped/HUD helpers of 0x594860-0x5966f0 (SetHelpMessage and SetBigMessage are declared in HudMessages.h)
 
+#include "HudMessages.h"
 #include "Common.h"
 #include "Vector.h"
 #include "Darkel.h"
@@ -54,6 +55,8 @@ extern CHudColours gHudColours;
 extern CGammaControl gGammaControl;
 extern int gScreenW;
 extern unsigned gTime2;
+bool CHud::m_Wants_To_Draw_Hud; // 0xc3552a
+
 // gHudDontDisplay*/gHudForceDisplayWithCounters: Android CHud::bScript* (opcodes 0x9ba, 0x9b9, 0x9ee, 0x581);
 // gWantsToDraw3dMarkers, gHudVehicleName, gHudMessage: Android CHud::m_Wants_To_Draw_3dMarkers, m_pVehicleName,
 // m_Message; the help-message names are from behaviour (SetHelpMessage 0x594cb0, the help box drawing)
@@ -743,7 +746,7 @@ void FreeHudSprites_54b() {
 // name: Android CHud::ReInitialise (same resets)
 // 0x5948e0
 void ReInitialiseHud() {
-    gHudOn = 0x1;
+    CHud::m_Wants_To_Draw_Hud = true;
     gWantsToDraw3dMarkers = 0x1;
     gZoneNameTimer = 0;
     gHudZoneNameNext = 0;
@@ -952,7 +955,7 @@ void Func_5951b0() {
 
 // 0x5951d0
 void Func_5951d0(int player, int x, int y) {
-    if ((gFlashItem != 3 || (gFrameCounter & 8)) &&
+    if ((gFlashItem != 3 || (CTimer::m_FrameCounter & 8)) &&
         gPlayerInfos[player].m_ped->m_fArmour > 1.0f) {
         CRGBA c;
         DrawBarChart((float)x, (float)y, (unsigned short)(SW / 640.0 * 62.0), (unsigned char)(SH / 448.0 * 9.0),
@@ -967,7 +970,7 @@ void Func_5951d0(int player, int x, int y) {
 
 // 0x595410
 void Func_595410(int player, int x, int y) {
-    unsigned char frame = (unsigned char)gFrameCounter;
+    unsigned char frame = (unsigned char)CTimer::m_FrameCounter;
     if (gFlashItem != 4 || (frame & 8)) {
         if ((short)gPlayerInfos[player].m_ped->m_fHealth >= 10 || (frame & 8)) {
             unsigned short w = (unsigned short)(SW / 640.0 * 109.0 * gPlayerInfos[player].m_nMaxHealth /
@@ -1088,7 +1091,7 @@ void Func_594f60(const char* text, int number, unsigned char a, char quick) {
 
 // 0x5952f0
 void Func_5952f0(int player, int x, int y) {
-    if (gFlashItem == 10 && !(gFrameCounter & 8))
+    if (gFlashItem == 10 && !(CTimer::m_FrameCounter & 8))
         return;
     CPlayerPedData* pd = gPlayerInfos[player].m_ped->m_playerData; // ped's player data
     float f = pd->m_fBreath / GetStatModifier(8); // breath

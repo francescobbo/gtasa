@@ -1,4 +1,3 @@
-#include "Draw.h"
 #include "RGBAEmptyDtor.h"
 #include "Common.h"
 #include "ShadowLights.h"
@@ -52,7 +51,7 @@
 #include "rw_api.h"
 #include "World.h"
 #include "SpriteDraw.h"
-// Boundary: unproven: objmap low confidence (run 0x7296c0-0x734240: scripted effects, birds, clouds, coronas, plates, road signs; split by theme, address runs).
+// Boundary: unproven: objmap low confidence (run 0x7296c0-0x734230: scripted effects, birds, clouds, coronas, plates, road signs; split by theme, address runs).
 
 void* Func_729820(void* obj, RwInt32, RwInt32);
 void* Func_729840(void* dst, const void* src, RwInt32, RwInt32);
@@ -873,14 +872,6 @@ void* RenderRoadSign_734130(RpAtomic* atomic, CVector* camera) {
     rw->renderCallBack(atomic);
     return (void*)atomic;
 }
-
-// name: Android CDraw::SetFOV (ReInitGameObjectVariables: SetFOV(120.0f))
-// 0x734230
-void SetFOV(float f) { gFov = f; }
-
-// static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
 
 // Constant-return routines retained by retail; original owning type is unestablished.
 // 0x732f60

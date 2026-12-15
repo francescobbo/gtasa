@@ -101,13 +101,10 @@
 float g_93f80c = 0.0004f; // 0x93f80c
 class CEntity;
 class CPed;
-extern float gLODDistance;                                   // 0xccef24
 void Func_7646e0(int n);                                 // 0x7646e0
 void Func_764920(int n);                                 // 0x764920
-float Func_734240();                                   // 0x734240
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
 void Func_7612a0();         // 0x7612a0
-float Func_734240();         // 0x734240
 void Sprite2dInitPerFrame(); // 0x756aa0
 extern CAudioEngine AudioEngine;               // 0x93c998
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0: begin frame
@@ -125,7 +122,6 @@ extern float gTimeStep; // 0xc0fd50
 extern float gTimeStep;        // 0xc0fd50
 extern char gCutsceneRunning;            // 0xbd6f3d
 extern int gScreenH;             // 0xca3db4
-extern float gLODDistance;           // 0xccef24
 
 
 struct RwRect;

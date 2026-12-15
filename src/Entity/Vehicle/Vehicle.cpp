@@ -2590,7 +2590,7 @@ void CVehicle::Func_718490() {
     toCamera.z = camera.z - vehiclePosition.z;
     float distanceSquared = toCamera.MagnitudeSqr();
     if (distanceSquared > 256.0f ||
-        (distanceSquared > 64.0f && ((vehicle->m_modelIndex + gFrameCounter) & 1) == 0))
+        (distanceSquared > 64.0f && ((vehicle->m_modelIndex + CTimer::m_FrameCounter) & 1) == 0))
         return;
 
     CBaseModelInfo* model = gModelInfos[vehicle->m_modelIndex];
@@ -2760,7 +2760,7 @@ int CVehicle::AddSingleWheelParticles(int surface, int damage, float contact, fl
     bool forceMarks = ((char)bytes->m_vehicleLowerFlagBytes[1] & 1) != 0;
     if (distanceSquared > 625.0f && !forceMarks)
         return 0;
-    unsigned phase = vehicle->m_modelIndex + gFrameCounter;
+    unsigned phase = vehicle->m_modelIndex + CTimer::m_FrameCounter;
     bool emit = distanceSquared > 400.0 ? !(phase & 3) : (!(distanceSquared > 64.0f) && playerVehicle) || !(phase & 1);
     if (contact >= 1.0f)
         return 0;
@@ -7565,7 +7565,7 @@ void CVehicle::DoBoatSplashes(float param_2) {
     if (((((0.0025000002f < local_18) && (0.0 < this->m_matrix->at.z)) &&
           (cVar2 = gCamera.GetLookingForwardFirstPerson(), cVar2 == '\0')) &&
          (cVar2 = ((CEntity*)((intptr_t)this))->IsVisibleOnScreen(), cVar2 != '\0')) &&
-        (cVar2 = this->m_autoPilot.m_nCarMission, cVar2 != '\x01' || (((unsigned char)gFrameCounter & 2) == 0))) {
+        (cVar2 = this->m_autoPilot.m_nCarMission, cVar2 != '\x01' || (((unsigned char)CTimer::m_FrameCounter & 2) == 0))) {
         CVector* pCam = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
         if (this->m_matrix == 0) {
             pfVar3 = param_1->m_placement.GetPos();

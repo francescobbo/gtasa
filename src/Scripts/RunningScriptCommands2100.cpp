@@ -1,3 +1,4 @@
+#include "TheScripts.h"
 #include "ScriptParam.h"
 #include "Checkpoint.h"
 #include "ColModel.h"
@@ -98,8 +99,6 @@ void StartPlaybackRecordedCar(CVehicle* veh, int path, int a, int b);           
 int FindNearestEntryExit(const float* pos, float r, int area);                                                 // 0x441ff0
 CEntryExit* Func_4419a0(int a0);                                                                               // 0x4419a0
 void FindObjectsByPositionInRange(CVector*, float, bool, short*, short, CEntity**, bool, bool, bool, bool, bool); // 0x57dc80
-extern float gCameraHeadingWhenPlayerIsAttached;                                                                                         // 0xabbe1c
-extern float gCameraHeadingStepWhenPlayerIsAttached;                                                                                         // 0xabbe18
 void CreateBirds_72a1f0(CVector p, CVector target, int n, int type, bool checkLine);                           // 0x72a1f0
 void Func_449450(unsigned char param_1);                                                                       // 0x449450
 int Func_446930();                                                                                             // 0x446930
@@ -476,8 +475,8 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             return 0;
         case 0x858: // 0xabbe1c, 0xabbe18 = param 1, param 2 in radians
             CollectParameters(3);
-            gCameraHeadingWhenPlayerIsAttached = (float)(gScriptParams[1].fParam * PI / 180.0);
-            gCameraHeadingStepWhenPlayerIsAttached = (float)(PI * gScriptParams[2].fParam / 180.0);
+            CTheScripts::fCameraHeadingWhenPlayerIsAttached = (float)(gScriptParams[1].fParam * PI / 180.0);
+            CTheScripts::fCameraHeadingStepWhenPlayerIsAttached = (float)(PI * gScriptParams[2].fParam / 180.0);
             return 0;
         case 0x85a: { // condition: 0x431b00(param 0, x, y, z)
             CollectParameters(4);
@@ -506,7 +505,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             return 0;
         case 0x861: // condition: 0xabbe18 == 0
             CollectParameters(1);
-            UpdateCompareFlag(gCameraHeadingStepWhenPlayerIsAttached == 0.0f);
+            UpdateCompareFlag(CTheScripts::fCameraHeadingStepWhenPlayerIsAttached == 0.0f);
             return 0;
         case 0x864: { // the nearest entry/exit within radius of (x, y): its flag 0x100 (+0x30) and its pair's = param 3
             CollectParameters(4);

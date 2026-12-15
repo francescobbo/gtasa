@@ -104,8 +104,6 @@ int RandomRange(int lo, int hi);                                                
 int GetScriptThingHandle_488ad0(int index, unsigned char type);                                                                                                              // 0x488ad0
 void ReportCrime(int type, CEntity* victim, CPed* by);                                                                                                                       // 0x541920
 bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b);                                                                               // 0x722bc0
-extern float gLODDistance;                                   // 0xccef24
-float Func_734240();                                   // 0x734240
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
 void Sprite2dInitPerFrame();                                           // 0x756aa0
 void Func_541b70();                                                    // 0x541b70
@@ -113,7 +111,6 @@ void Func_761290();                                                    // 0x7612
 void ShowFrame(RwCamera* cam);                                           // 0x637290
 extern int gScreenH;                                                   // 0xca3db4
 void Func_7612a0();         // 0x7612a0
-float Func_734240();         // 0x734240
 void Sprite2dInitPerFrame(); // 0x756aa0
 extern CAudioEngine AudioEngine;               // 0x93c998
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0: begin frame
@@ -260,8 +257,8 @@ CVector* CFireMgr::GetFirePosition(short slot) { return &records[slot].pos; }
 
 // 0x549960
 void UpdateFireGridCell() {
-    unsigned x = gFrameCounter & 31;
-    unsigned y = (gFrameCounter >> 5) & 31;
+    unsigned x = CTimer::m_FrameCounter & 31;
+    unsigned y = (CTimer::m_FrameCounter >> 5) & 31;
     unsigned char (*grid)[32] = (unsigned char (*)[32])gFireGrid; // the 32 x 32 view: a switch on grid[x][y] gives the original's registers
     switch (grid[x][y]) {
     case 5:
@@ -463,7 +460,6 @@ extern char gCutsceneRunning;            // 0xbd6f3d
 extern unsigned char gFireGrid[1024]; // 0xbfee48
 char gDoingCarCollisions; // 0xc100bb name: Android CWorld::bDoingCarCollisions (cleared in ReInitGameObjectVariables)
 extern int gScreenH;             // 0xca3db4
-extern float gLODDistance;           // 0xccef24
 
 // Thiscall targets of CGame::ReInitGameObjectVariables / CGame::Shutdown: the object each one takes in ecx is cast from the global.
 

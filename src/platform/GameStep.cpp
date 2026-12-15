@@ -104,14 +104,12 @@
 class CEntity;
 bool InitialiseOnceBeforeRW();                                       // 0x54b8c0
 void FinalShutdown();                                       // 0x54b990
-extern float gLODDistance;                                   // 0xccef24
 void Func_7646e0(int n);                                 // 0x7646e0
 void Func_764920(int n);                                 // 0x764920
 DWORD TimerRead();                                       // 0x57a890
 unsigned TimerFreq();                                    // 0x57a840
 void Func_54b8e0();                                      // 0x54b8e0
 void* RwMemoryMove(void* a0);                            // 0x778760
-float Func_734240();                                   // 0x734240
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
 void Sprite2dInitPerFrame();                                           // 0x756aa0
 void Func_541b70();                                                    // 0x541b70
@@ -119,7 +117,6 @@ void Func_761290();                                                    // 0x7612
 void ShowFrame(RwCamera* cam);                                           // 0x637290
 extern int gScreenH;                                                   // 0xca3db4
 void Func_7612a0();         // 0x7612a0
-float Func_734240();         // 0x734240
 void SetRecipNearClip();          // 0x7569a0
 void Sprite2dInitPerFrame(); // 0x756aa0
 void InitFontPerFrame();          // 0x737110
@@ -140,7 +137,6 @@ extern char gCutsceneRunning;               // 0xbd6f3d
 extern float gTimeStep; // 0xc0fd50
 extern char gCutsceneRunning;            // 0xbd6f3d
 extern int gScreenH;             // 0xca3db4
-extern float gLODDistance;           // 0xccef24
 void Func_548680();                        // 0x548680
 void Func_406c40(int channels); // 0x406c40 (Core/Rect.cpp): file/stream setup
 void Func_552b60();             // 0x552b60
@@ -151,9 +147,6 @@ void Func_7785f0();             // 0x7785f0 (empty)
 // towards 3), generations +0x20 (signed byte), visibility radius +0x21, fx system +0x24
 extern float gTimeStep;        // 0xc0fd50
 static CVector* EntityPos_54a2(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
-
-// 0x54b850
-void Func_54b850(float value) { gLODDistance = value; }
 
 // name: Android CGame::InitialiseOnceBeforeRW
 // 0x54b8c0

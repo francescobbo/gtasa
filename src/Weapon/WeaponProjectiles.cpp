@@ -278,7 +278,7 @@ void UpdateBullets() {
             r->active = 0;
             continue;
         }
-        gIgnoredEntity = r->owner;
+        CWorld::pIgnoreEntity = r->owner;
         g_c100b9 = 1;
         g_c100b8 = 1;
         g_c100b7 = 1;
@@ -377,7 +377,7 @@ void UpdateBullets() {
         g_c100b9 = 0;
         g_c100b8 = 0;
         g_c100b7 = 0;
-        gIgnoredEntity = 0;
+        CWorld::pIgnoreEntity = 0;
         if (r->weapon == 0x22) {
             gSniperFrom_d14254 = r->pos;
             gSniperTo_d143c0 = to;
@@ -1135,7 +1135,7 @@ void UpdateExplosions_76a6d0() {
             case 7:
             case 8:
             case 9:
-                if (gFrameCounter & 1)
+                if (CTimer::m_FrameCounter & 1)
                     AddLight(0, e->pos, zero, 20.0f, 1.0f, 1.0f, 0.5f, 0, 1, 0);
                 if (e->type == 7 && (int)((rand() & 0xffff) * 3.0517578125e-05 * 100.0) < 5 && e->victim) {
                     CVector* vp = EntPos_76d(e->victim);
@@ -1179,7 +1179,7 @@ void UpdateExplosions_76a6d0() {
                     f.z = (float)(vp->z + d.z + 2.0);
                     StartFireAt(f, 0, 1, 0, 10.0f);
                 }
-                if (gFrameCounter & 1)
+                if (CTimer::m_FrameCounter & 1)
                     AddLight(0, e->pos, zero, 15.0f, 1.0f, 0.7f, 0.5f, 0, 1, 0);
                 break;
         }
@@ -1265,10 +1265,10 @@ float gHeatSeekDamp_94d988 = 0.95f; // 0x94d988
 static __forceinline bool RocketLosClear_76b(CProjectileInfo* r, CPhysical* obj) {
     if (obj->m_physicalFlags >> 9 & 1)
         return false;
-    gIgnoredEntity = r->owner;
+    CWorld::pIgnoreEntity = r->owner;
     obj->m_flags &= ~1u;
     bool clear = IsLineOfSightClear(&r->lastPos, EntPos_76d(obj), 1, 1, 1, 1, 0, 0, 0);
-    gIgnoredEntity = 0;
+    CWorld::pIgnoreEntity = 0;
     obj->m_flags |= 1;
     obj->m_ignoredCollisionEntity = r->owner;
     return clear;
@@ -1369,10 +1369,10 @@ void UpdateProjectiles() {
             goto collided;
         } else if (t == 0x3a) {
             obj->m_flags &= ~1u;
-            gIgnoredEntity = r->owner;
+            CWorld::pIgnoreEntity = r->owner;
             bool clear = IsLineOfSightClear(&r->lastPos, EntPos_76d(obj), 1, 1, 1, 1, 0, 0, 0);
             obj->m_flags |= 1;
-            gIgnoredEntity = 0;
+            CWorld::pIgnoreEntity = 0;
             if (!clear) {
                 mv[0] = 0.0f;
                 mv[1] = 0.0f;
@@ -1381,7 +1381,7 @@ void UpdateProjectiles() {
             }
         } else if (t == 0x12 || t == 0x15) {
             CVector pos = *EntPos_76d(obj);
-            gIgnoredEntity = r->owner;
+            CWorld::pIgnoreEntity = r->owner;
             obj->m_flags &= ~1u;
             bool test = true;
             if (r->owner) {
@@ -1392,7 +1392,7 @@ void UpdateProjectiles() {
             }
             if (test && ((obj->m_physicalFlags & 0x200) || !IsLineOfSightClear(&r->lastPos, &pos, 1, 1, 1, 1, 0, 0, 0)))
                 RemoveProjectile_76ba80(r, obj);
-            gIgnoredEntity = 0;
+            CWorld::pIgnoreEntity = 0;
             obj->m_flags |= 1;
         } else if (t == 0x14) {
             if (r->target) {
@@ -1595,7 +1595,7 @@ void Func_76d130() {
             if (!r->flag && gFireManager.Extinguish(r->pos, r->radius, 2.0f))
                 r->flag = 1;
         } else {
-            if (!((gFrameCounter + i) & 3))
+            if (!((CTimer::m_FrameCounter + i) & 3))
                 Func_57ecd0(r->pos.x, r->pos.y, r->pos.z, 4.0f, r->owner);
             Func_584990(r->pos.x, r->pos.y, r->pos.z, 0.1f);
         }
@@ -2229,7 +2229,6 @@ void __stdcall SetUpPelletCol(int n, CEntity* owner, CEntity* hit, float* from, 
 
 void Func_746ca0(CVector* a, CVector* b); // 0x746ca0
 void Func_57c3b0();                       // 0x57c3b0
-extern CEntity* gIgnoredEntity;           // 0xc100b0 skipped by the line-of-sight tests
 // 0x76fb50
 // the bullet's shot: the weapon's type decides the gunshot flag, the event and the light go to the owner (or the
 // vehicle), then the line from start to end is probed and the hit (a ped, a vehicle, ...) is handled by DoBulletImpact
@@ -2244,7 +2243,7 @@ void CWeapon::Func_76fb50(CVector start, CVector end, CVehicle* ped, CPed* owner
     CVector zero = CVector(0.0f, 0.0f, 0.0f);
     AddLight(0, start, zero, 3.0f, 0.25f, 0.22f, 0.0f, 0, 0, 0);
     g_c100b7 = 1;
-    gIgnoredEntity = ped;
+    CWorld::pIgnoreEntity = ped;
     Func_72b260(start, end);
     Func_746ca0(&start, &end);
     CColPoint hit;
@@ -3767,7 +3766,7 @@ bool CWeapon::FireInstantHit(CEntity* owner, CVector* from, CVector* to, CEntity
         dir.Normalise(); // 0x5b3380
         if (((ped->m_nPedFlags & 0x100) && (e = (CEntity*)ped->m_pVehicle)) ||
             ((e = ped->m_attachedTo) && (e->m_typeStatus & 7) == 2))
-            gIgnoredEntity = e;
+            CWorld::pIgnoreEntity = e;
         g_c100b7 = 1;
         Func_72b260(start, end);
         Func_746ca0(&start, &end);
@@ -3816,12 +3815,12 @@ bool CWeapon::FireInstantHit(CEntity* owner, CVector* from, CVector* to, CEntity
             }
             if ((ped->m_nPedFlags & 0x100) && (e = (CEntity*)ped->m_pVehicle) &&
                 !(((CVehicle*)e)->m_vehicleLowerFlagBytes[1] & 4))
-                gIgnoredEntity = e;
+                CWorld::pIgnoreEntity = e;
             else if ((e = ped->m_attachedTo) && (e->m_typeStatus & 7) == 2 &&
                      !(((CVehicle*)e)->m_vehicleLowerFlagBytes[1] & 4))
-                gIgnoredEntity = e;
+                CWorld::pIgnoreEntity = e;
             else
-                gIgnoredEntity = owner;
+                CWorld::pIgnoreEntity = owner;
             g_c100b9 = 1;
             g_c100b8 = 1;
             g_c100b7 = 1;
@@ -3921,7 +3920,7 @@ bool CWeapon::FireInstantHit(CEntity* owner, CVector* from, CVector* to, CEntity
             if (((ped->m_nPedFlags & 0x100) && (e = (CEntity*)ped->m_pVehicle) &&
                  !(((CVehicle*)e)->m_vehicleLowerFlagBytes[1] & 4)) ||
                 ((e = ped->m_attachedTo) && (e->m_typeStatus & 7) == 2 && !(((CVehicle*)e)->m_vehicleLowerFlagBytes[1] & 4)))
-                gIgnoredEntity = e;
+                CWorld::pIgnoreEntity = e;
             if (ped->IsPlayer())
                 g_c100b9 = 1;
             goto common;
@@ -3966,7 +3965,7 @@ bool CWeapon::FireInstantHit(CEntity* owner, CVector* from, CVector* to, CEntity
             end += Mul_e30(t34, v);
             end.Normalise(); // 0x5b3380
             float r2 = Range_e30(info);
-            gIgnoredEntity = owner;
+            CWorld::pIgnoreEntity = owner;
             end.x = end.x * r2;
             end.y = end.y * r2;
             end.z = end.z * r2;
@@ -4002,15 +4001,15 @@ bool CWeapon::FireInstantHit(CEntity* owner, CVector* from, CVector* to, CEntity
                 if ((ped->m_nSecondPedFlags & 0x2000000) && (!ped->IsPlayer() || !(info->flags & 1)))
                     DoDoomAiming((CPed*)owner, &start.x, &end.x);
                 if ((ped->m_nPedFlags & 0x100) && (e = (CEntity*)ped->m_pVehicle)) {
-                    gIgnoredEntity = e;
+                    CWorld::pIgnoreEntity = e;
                 } else if ((e = ped->m_attachedTo)) {
-                    gIgnoredEntity = e;
+                    CWorld::pIgnoreEntity = e;
                     if ((e->m_typeStatus & 7) != 2)
-                        gIgnoredEntity = owner;
+                        CWorld::pIgnoreEntity = owner;
                 } else
-                    gIgnoredEntity = owner;
+                    CWorld::pIgnoreEntity = owner;
             } else
-                gIgnoredEntity = owner;
+                CWorld::pIgnoreEntity = owner;
         common:
             g_c100b7 = 1;
             Func_72b260(start, end);
@@ -4167,7 +4166,7 @@ afterFlash:
                 if ((dists[0] != 1.0f && (double)hits / (double)n >= 0.5) || count >= 2) {
                     hit = 0;
                 } else {
-                    gIgnoredEntity = hit;
+                    CWorld::pIgnoreEntity = hit;
                     start.x = cp.point.x;
                     start.y = cp.point.y;
                     hit = 0;
@@ -4261,9 +4260,9 @@ unsigned char CWeapon::FireProjectile(CEntity* owner, CVector* pos, CEntity* tar
                 d.x = from.x + d.x;
                 d.y = d.y + from.y;
                 d.z = d.z + from.z;
-                gIgnoredEntity = owner;
+                CWorld::pIgnoreEntity = owner;
                 bool ok = IsLineOfSightClear(&from, &d, 1, 0, 0, 0, 0, 0, 0);
-                gIgnoredEntity = 0;
+                CWorld::pIgnoreEntity = 0;
                 if (!ok)
                     return 0;
             }
@@ -4316,7 +4315,7 @@ unsigned char CWeapon::FireProjectile(CEntity* owner, CVector* pos, CEntity* tar
         CVector f1 = CVector(fx, fy, fz);
         from = f1;
     }
-    gIgnoredEntity = owner;
+    CWorld::pIgnoreEntity = owner;
     if (!IsLineOfSightClear(&from, &to, 1, 1, 0, 1, 0, 0, 0)) {
         if (projType != 0x10 && projType != 0x27) {
             AddTypedExplosion_76ae20(owner, projType, *pos);
@@ -4350,7 +4349,7 @@ unsigned char CWeapon::FireProjectile(CEntity* owner, CVector* pos, CEntity* tar
             AddProjectile(owner, projType, *pos, force, 0, target);
         }
     }
-    gIgnoredEntity = 0;
+    CWorld::pIgnoreEntity = 0;
     unsigned char ts = owner->m_typeStatus & 7;
     if (ts == 3) {
         ReportCrime(0x11, owner, (CPed*)owner);
@@ -4404,7 +4403,7 @@ char CWeapon::FireM16_1stPerson(CEntity* owner) { // thiscall (ecx = the weapon)
         g_c100b9 = 1;
         g_c100b8 = 1;
         g_c100b7 = 1;
-        gIgnoredEntity = owner;
+        CWorld::pIgnoreEntity = owner;
         dir[0] = (float)(cam.m_vecFront.x * 3.0) * range; // the original rounds front*3 to float, then multiplies by range
         dir[1] = (float)(cam.m_vecFront.y * 3.0) * range;
         dir[2] = (float)(cam.m_vecFront.z * 3.0) * range;
@@ -4424,7 +4423,7 @@ char CWeapon::FireM16_1stPerson(CEntity* owner) { // thiscall (ecx = the weapon)
     g_c100b9 = 0;
     g_c100b8 = 0;
     g_c100b7 = 0;
-    gIgnoredEntity = 0;
+    CWorld::pIgnoreEntity = 0;
 
     if (hit != 0) {
         dir[0] = hitp.point.x - from[0];

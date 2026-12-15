@@ -1,5 +1,4 @@
 // Boundary: unproven: objmap low confidence; CPad, CControllerState, keyboard and mouse state of one address run (0x54f8d0-0x552df0 and 0x5505d0-0x552810)
-#include "Draw.h"
 #include "Common.h"
 #include "ShadowLights.h"
 #include "ColourSet_577.h"
@@ -103,8 +102,6 @@ static CVector* CameraPos_54b() {
 }
 unsigned char gDraft_940014 = 1; // 0x940014
 unsigned char gDraft_c007a3; // 0xc007a3
-extern float gLODDistance;                                   // 0xccef24
-float Func_734240();                                   // 0x734240
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
 void Sprite2dInitPerFrame();                                           // 0x756aa0
 void Func_541b70();                                                    // 0x541b70
@@ -112,7 +109,6 @@ void Func_761290();                                                    // 0x7612
 void ShowFrame(RwCamera* cam);                                           // 0x637290
 extern int gScreenH;                                                   // 0xca3db4
 void Func_7612a0();         // 0x7612a0
-float Func_734240();         // 0x734240
 void Sprite2dInitPerFrame(); // 0x756aa0
 void UpdatePads();          // 0x552d70
 extern CAudioEngine AudioEngine;               // 0x93c998
@@ -130,7 +126,6 @@ extern float gTimeStep;        // 0xc0fd50
 extern char gCutsceneRunning;            // 0xbd6f3d
 extern char gInvertControls;            // 0xc007a2
 extern int gScreenH;             // 0xca3db4
-extern float gLODDistance;           // 0xccef24
 bool IsVideoModeExclusive();                       // 0x779d00: current video mode is exclusive (fullscreen)?
 HRESULT CreateMouseDevice(bool exclusive); // 0x77ab60 (platform/PlatformHelpers.cpp)
 
@@ -148,7 +143,6 @@ CPad gPads[2]; // 0xc007e8
 CMouseSettings gMouseSettings; // 0xc33930
 RpWorld* gWorld; // 0xca3da4
 RwCamera* gRwCamera; // 0xca3da8
-char gFadeRed; // 0xccef34 name: Android CDraw::FadeRed (CCamera::SetFadeColour's first argument)
 
 // real callees of the draft calls (definitions elsewhere; one declaration per line)
 class CEntity;

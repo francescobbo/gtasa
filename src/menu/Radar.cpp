@@ -1847,7 +1847,7 @@ void Func_5a55a0() {
         }
         return;
     }
-    if (gFrameCounter & 4) {
+    if (CTimer::m_FrameCounter & 4) {
         float distances[4];
         for (int i = 0; i < 4; ++i) {
             // The original takes four GetPosition results per runway (FindPlayerVehicle is called for each).

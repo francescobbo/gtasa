@@ -1115,7 +1115,7 @@ CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 // every 64 frames, with the player below 950 m, the two flags expire 3 minutes after they were set
 // 0x4256d0
 void Update_4256d0() {
-    if ((gFrameCounter & 0x3f) != 0x13)
+    if ((CTimer::m_FrameCounter & 0x3f) != 0x13)
         return;
     CVector t;
     if (!(FindPlayerCoors(&t, -1)->z < 950.0))

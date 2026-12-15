@@ -1985,7 +1985,7 @@ void CPed::DoPreRender() {
         RotateBone_6029(hier, 0x18, &axisZ, a, 2);
         RotateBone_6029(hier, 5, &axisZ, a, 2);
     }
-    if ((this->m_nPedFlags & 0x8000) && m_nBodypartToRemove == 2 && m_pedState != 0x37 && !(m_nFourthPedFlags & 0x20) && (gFrameCounter & 7) > 3) {
+    if ((this->m_nPedFlags & 0x8000) && m_nBodypartToRemove == 2 && m_pedState != 0x37 && !(m_nFourthPedFlags & 0x20) && (CTimer::m_FrameCounter & 7) > 3) {
         void* h = GetAnimHierarchyFromSkinClump(m_rwObject);
         int i = RpHAnimIDGetIndex(h, 5);
         RwMatrix* bm = RpHAnimHierarchyGetMatrixArray(h) + i;
@@ -2565,7 +2565,7 @@ void CPed::ProcessControl() {
         if (!(FindPlayerCoors(&v, -1)->z <= 950.0))
             return;
     }
-    if ((m_randomSeed + gFrameCounter) % 32 == 0)
+    if ((m_randomSeed + CTimer::m_FrameCounter) % 32 == 0)
         PruneReferences();
     int a = GetClumpPluginInt(m_rwObject);
     if (m_nSecondPedFlags & 8) {
@@ -2671,7 +2671,7 @@ void CPed::ProcessControl() {
     if (((m_nPedFlags & 0x40000) || m_nBleedingFrames) && BloodOn() && !(m_nPedFlags & 0x100)) {
         if (m_nBleedingFrames)
             m_nBleedingFrames--;
-        if (!(gFrameCounter & 3)) {
+        if (!(CTimer::m_FrameCounter & 3)) {
             CPlaceable* cam = &gCamera;
             CVector* c = cam->m_matrix ? &cam->m_matrix->pos : (CVector*)&cam->m_placement;
             CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
@@ -2699,7 +2699,7 @@ void CPed::ProcessControl() {
     } else
         PedStatsInit(this, 0);
 said:
-    if (((m_randomSeed + gFrameCounter) & 0x3fff) == 0 && (m_nFourthPedFlags & 0x400))
+    if (((m_randomSeed + CTimer::m_FrameCounter) & 0x3fff) == 0 && (m_nFourthPedFlags & 0x400))
         Say(0x51, 0, 1.0f, 0, 0, 0);
     if (m_weapons[m_currentWeaponSlot].type == 9 && m_pedState != 0x10 && !(m_nPedFlags & 0x100) && !m_intelligence->GetTaskSwim())
         m_weaponAudio.Func_4f1c70(0x99);

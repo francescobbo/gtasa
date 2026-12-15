@@ -33,7 +33,7 @@ void CTaskComplexWander::ComputeTargetPos(CPed* ped, CVector* out, int* node) {
 
 
 // 0x6937d0
-// the timer at +0x28 of the gang wander task (start, length, set, reset: the layout of CTimer, Timer.h);
+// the timer at +0x28 of the gang wander task (start, length, set, reset: the layout of CTaskTimerData, tasks/TaskTimer.h);
 // ecx is the task itself, so this is a member of the only class that has the timer there and whose type
 // (GetWanderType 4) the one caller tests (TaskComplexGangLeader.cpp)
 bool CTaskComplexWanderGang::HasWanderTimerExpired() {

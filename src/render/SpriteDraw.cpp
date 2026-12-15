@@ -26,7 +26,6 @@
 int gNumTempVerts; // 0xced22c
 int gNumTempIndices; // 0xced2a0
 unsigned short gTempIndices[0x1000]; // 0xced2a8
-float gFarClip; // 0xccef28
 
 // Boundary: unproven: objmap low confidence (sprite object 0x753ae0-0x756aa0); the screen sprite, quad and batch
 // functions. The CSprite2d methods of the same run are in Sprite2dTexture.cpp.
@@ -67,7 +66,6 @@ __declspec(noinline) void Func_753b70() { // the original jumps here from 0x7371
 }
 
 CIm2DVertex gSpriteVerts_ced230[4]; // 0xced230
-float gNearClip; // 0xccef2c
 extern int gScreenH;                                   // 0xca3db4
 int Im2DRenderPrimitive(int type, void* verts, int n); // 0x761d00
 static void ClipSpriteCoord_753(float& c, float& t, float half, float lim) {
@@ -122,8 +120,8 @@ void DrawSprite(float x, float y, float z, float w, float h, unsigned char r, un
     ClipSpriteCoord_753(x3, u3, w, sw);
     ClipSpriteCoord_753(y3, v3, h, sh);
     float nearZ = gRwEngineInstance->dOpenDevice.zBufferNear;
-    float sz = gFarClip * (gRwEngineInstance->dOpenDevice.zBufferFar - nearZ) * (z - gNearClip) /
-                   ((gFarClip - gNearClip) * z) +
+    float sz = CDraw::GetFarClipZ() * (gRwEngineInstance->dOpenDevice.zBufferFar - nearZ) * (z - CDraw::GetNearClipZ()) /
+                   ((CDraw::GetFarClipZ() - CDraw::GetNearClipZ()) * z) +
                nearZ;
     unsigned col = (((unsigned)a << 8 | (r * intensity >> 8 & 0xff)) << 8 | (g * intensity >> 8 & 0xff)) << 8 |
                    (b * intensity >> 8 & 0xff);
@@ -153,7 +151,7 @@ void DrawSprite(float x, float y, float z, float w, float h, unsigned char r, un
 
 static inline float SpriteZ_754(float z) {
     float nearZ = gRwEngineInstance->dOpenDevice.zBufferNear;
-    return gFarClip * (gRwEngineInstance->dOpenDevice.zBufferFar - nearZ) * (z - gNearClip) / ((gFarClip - gNearClip) * z) + nearZ;
+    return CDraw::GetFarClipZ() * (gRwEngineInstance->dOpenDevice.zBufferFar - nearZ) * (z - CDraw::GetNearClipZ()) / ((CDraw::GetFarClipZ() - CDraw::GetNearClipZ()) * z) + nearZ;
 }
 // a screen triangle at camera depth z; closer than 2.3 it dims, below 1.3 not drawn
 // 0x7540f0
@@ -222,8 +220,8 @@ void DrawSpriteRotated(float x, float y, float z, float w, float h, unsigned cha
     if (sh < y0 && sh < y1 && sh < y2 && sh < y3)
         return;
     float nearZ = gRwEngineInstance->dOpenDevice.zBufferNear;
-    float sz = gFarClip * (gRwEngineInstance->dOpenDevice.zBufferFar - nearZ) * (z - gNearClip) /
-                   ((gFarClip - gNearClip) * z) +
+    float sz = CDraw::GetFarClipZ() * (gRwEngineInstance->dOpenDevice.zBufferFar - nearZ) * (z - CDraw::GetNearClipZ()) /
+                   ((CDraw::GetFarClipZ() - CDraw::GetNearClipZ()) * z) +
                nearZ;
     unsigned col = (((unsigned)a << 8 | (r * intensity >> 8 & 0xff)) << 8 | (g * intensity >> 8 & 0xff)) << 8 |
                    (b * intensity >> 8 & 0xff);
@@ -258,8 +256,8 @@ static __forceinline void AddSpriteToBatch_755(const float* x, const float* y, c
                                  unsigned col) {
     int n = gBatchCount_d0baa8;
     CIm2DVertex* v = &gQuadVerts[n * 4];
-    float sz = g_ced228 + gFarClip * (g_ced224 - g_ced228) * (z - gNearClip) /
-                              ((gFarClip - gNearClip) * z);
+    float sz = g_ced228 + CDraw::GetFarClipZ() * (g_ced224 - g_ced228) * (z - CDraw::GetNearClipZ()) /
+                              ((CDraw::GetFarClipZ() - CDraw::GetNearClipZ()) * z);
     for (int i = 0; i < 4; i++) {
         v[i].x = x[i];
         v[i].y = y[i];
@@ -519,7 +517,7 @@ void RenderOneXLUSprite_Rotate_Aspect(float x, float y, float z, float w, float 
     if (!((x0 <= sw || x1 <= sw || x2 <= sw || x3 <= sw) && (y0 <= sh || y1 <= sh || y2 <= sh || y3 <= sh)))
         return;
     int n = gBatchCount_d0baa8;
-    float depth = g_ced228 + gFarClip * (g_ced224 - g_ced228) * (z - gNearClip) / ((gFarClip - gNearClip) * z);
+    float depth = g_ced228 + CDraw::GetFarClipZ() * (g_ced224 - g_ced228) * (z - CDraw::GetNearClipZ()) / ((CDraw::GetFarClipZ() - CDraw::GetNearClipZ()) * z);
     unsigned char col[4];
     col[0] = (unsigned char)(r * intensity >> 8);
     col[1] = (unsigned char)(g * intensity >> 8);
@@ -616,7 +614,7 @@ void RenderBufferedOneXLUSprite_Rotate_2Colours(float x, float y, float z, float
     if (!((x0 <= sw || x1 <= sw || x2 <= sw || x3 <= sw) && (y0 <= sh || y1 <= sh || y2 <= sh || y3 <= sh)))
         return;
     int n = gBatchCount_d0baa8;
-    float depth = g_ced228 + gFarClip * (z - gNearClip) * (g_ced224 - g_ced228) / ((gFarClip - gNearClip) * z);
+    float depth = g_ced228 + CDraw::GetFarClipZ() * (z - CDraw::GetNearClipZ()) * (g_ced224 - g_ced228) / ((CDraw::GetFarClipZ() - CDraw::GetNearClipZ()) * z);
     CIm2DVertex* v = &gQuadVerts[n * 4];
     v[0].x = x0;
     v[0].y = y0;

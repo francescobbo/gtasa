@@ -4,6 +4,7 @@
 // size and on the offsets of field_18 and field_40; its field_68 is int there, the asm of Init and
 // Func_61c250 proves float). The +0x4 CTaskTimer is not typed in this unit (unnamed).
 #include "Timer.h"
+#include "tasks/TaskTimer.h"
 class CEntity;
 class CPed;
 class CAttractorScanner {
@@ -15,7 +16,7 @@ public:
     void Func_622610(CPed* ped);                                            // 0x622610 every 1.5 s (3 s in task 0xe9): the nearest usable attractor around the ped as an attractor event
     char m_bActive;                                                         // +0x0 (1 from the event scanner's ctor)
     char pad_1[3];
-    CTimer m_timer;                                                         // +0x4
+    CTaskTimerData m_timer;                                                         // +0x4
     char* m_pEffectInUse;                                                   // +0x10 the effect last reported (name from gta-reversed)
     CEntity* field_14;                                                      // +0x14 its entity
     CEntity* field_18[10]; // +0x18 the entity per attractor type

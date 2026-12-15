@@ -43,6 +43,12 @@
 #include "World.h"
 #include <new> // the CLinkList Init / Shutdown here call operator new[] / delete[] (??_U 0x852ef2, ??_V 0x8533b5)
 // Ownership inferred from monotone .bss order between surrounding globals.
+bool CCollision::bCamCollideWithVehicles = true; // 0x914117
+bool CCollision::bCamCollideWithObjects = true; // 0x91411c
+bool CCollision::bCamCollideWithBuildings = true; // 0x91411d
+bool CCollision::bCamCollideWithPeds = true; // 0x91411e
+float CCollision::relVelCamCollisionVehiclesSqr = 0.010000001f; // 0x914120
+
 unsigned char gTopSphereCastTest; // 0x9dd15d
 CLinkList<CColData*> gColDataPlanesList; // 0x9dd494
 bool TestLineBox(const float*, const float*); // 0x411720
@@ -871,14 +877,13 @@ int g_9dd10c; // 0x9dd10c
 int g_9dd110; // 0x9dd110
 int g_9dd114; // 0x9dd114
 extern unsigned short gScanCode;           // 0xc100c0
-extern CEntity* gIgnoredEntity;                   // 0xc100b0
 double GetNearestDistanceOfPedSphereToCameraNearClip(CEntity* param_1); // 0x519e30
 // peds (flag 0x80 of +0x1c) in the sectors of the last sweep (0x419630) within 0x93f208 (2D) of pos are
 // taken off the collision (flag cleared, kept in the temp list 0x9dd118 for 0x413b90), with an entity of
 // their intelligence (0x61d390 +8)
 // 0x413980
 bool RemovePedsFromSweep(const CVector* pos, const CVector* dir) {
-    if (!gCamCollideWithPeds)
+    if (!CCollision::bCamCollideWithPeds)
         return false;
     bool any = false;
     for (int y = g_9dd110; y <= g_9dd108; y++)
@@ -896,7 +901,7 @@ bool RemovePedsFromSweep(const CVector* pos, const CVector* dir) {
                 if (e->m_ScanCode == gScanCode)
                     continue;
                 e->m_ScanCode = gScanCode;
-                if (!(e->m_flags >> 7 & 1) || gIgnoredEntity == e || ((CPed*)e)->IsPlayer())
+                if (!(e->m_flags >> 7 & 1) || CWorld::pIgnoreEntity == e || ((CPed*)e)->IsPlayer())
                     continue;
                 CVector c;
                 CVector* bc = ((CPed*)e)->GetBoundCentre(&c);
@@ -2391,7 +2396,7 @@ bool TestSphereSectorBuildings(int x, int y, void* unused, const float* sphere, 
         e->m_ScanCode = gScanCode;
         if (skipFlagged && e->DoesNotCollideWithFlyers())
             continue;
-        if (gIgnoredEntity == e)
+        if (CWorld::pIgnoreEntity == e)
             continue;
         float r = gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
         CVector c;
@@ -2406,7 +2411,6 @@ bool TestSphereSectorBuildings(int x, int y, void* unused, const float* sphere, 
 int gSkipCount_9e053c; // 0x9e053c
 CEntity* gSkipEntity_9e0540; // 0x9e0540
 int gSkipFrames_914138 = 30; // 0x914138
-extern float gRelVelCamCollisionVehiclesSqr;                                 // 0x914120
 bool IsObjectIgnored(CEntity* e);                       // 0x57d140
 // the sphere against the vehicles of repeat sector (x, y): the ignored entity's vehicle (one of 4 slots at
 // +0x8e8 of type 0 or +0x7c0 of type 9) is skipped for 0x914138 calls; with pos, vehicles too far are skipped
@@ -2418,9 +2422,9 @@ bool TestSphereSectorVehicles_419350(int x, int y, void* unused, const float* sp
         if (e->m_ScanCode == gScanCode)
             continue;
         e->m_ScanCode = gScanCode;
-        if (gIgnoredEntity == e)
+        if (CWorld::pIgnoreEntity == e)
             continue;
-        if (gIgnoredEntity) {
+        if (CWorld::pIgnoreEntity) {
             CEntity** slots = 0;
             if (((CVehicle*)e)->m_nVehicleType == 0)
                 slots = ((CAutomobile*)e)->m_apWheelCollisionEntity;
@@ -2429,7 +2433,7 @@ bool TestSphereSectorVehicles_419350(int x, int y, void* unused, const float* sp
             if (slots) {
                 int i;
                 for (i = 0; i < 4; i++)
-                    if (slots[i] == gIgnoredEntity)
+                    if (slots[i] == CWorld::pIgnoreEntity)
                         break;
                 if (i < 4) {
                     gSkipCount_9e053c = gSkipFrames_914138;
@@ -2448,7 +2452,7 @@ bool TestSphereSectorVehicles_419350(int x, int y, void* unused, const float* sp
             d.x = pos->x - ((CPhysical*)e)->m_vecMoveSpeed.x;
             d.y = pos->y - ((CPhysical*)e)->m_vecMoveSpeed.y;
             d.z = pos->z - ((CPhysical*)e)->m_vecMoveSpeed.z;
-            if (d.MagnitudeSqr() >= gRelVelCamCollisionVehiclesSqr)
+            if (d.MagnitudeSqr() >= CCollision::relVelCamCollisionVehiclesSqr)
                 continue;
         }
         float r = gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
@@ -2470,7 +2474,7 @@ bool TestSphereSectorObjects_419550(int x, int y, void* unused, const float* sph
         if (e->m_ScanCode == gScanCode)
             continue;
         e->m_ScanCode = gScanCode;
-        if (IsObjectIgnored(e) || gIgnoredEntity == e)
+        if (IsObjectIgnored(e) || CWorld::pIgnoreEntity == e)
             continue;
         float r = gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
         CVector c;
@@ -2488,7 +2492,6 @@ extern int g_9dd110; // 0x9dd110
 extern int g_9dd114; // 0x9dd114
 extern int gSweepListCount;                                              // 0x9dd150
 extern char g_9dd15c_4196;                                             // 0x9dd15c
-char gTestBuildings_91411d = 1; // 0x91411d
 CVector* FindPlayerSpeed(int player);                                  // 0x560d60
 void ClearScanCodes();                                                 // 0x57c660
 // the sphere moving from its centre to p against buildings, vehicles and objects of every sector its swept
@@ -2535,17 +2538,17 @@ bool TestSphereSweepWorld_419630(const float* sphere, const float* p) {
         ClearScanCodes();
         gScanCode = 1;
     }
-    char testObjects = gCamCollideWithObjects;
+    char testObjects = CCollision::bCamCollideWithObjects;
     gSweepListCount = 0;
     bool hit = false;
-    char testBuildings = gTestBuildings_91411d;
-    char testVehicles = gCamCollideWithVehicles;
-    CEntity* saved = gIgnoredEntity;
-    if (!gIgnoredEntity) {
+    char testBuildings = CCollision::bCamCollideWithBuildings;
+    char testVehicles = CCollision::bCamCollideWithVehicles;
+    CEntity* saved = CWorld::pIgnoreEntity;
+    if (!CWorld::pIgnoreEntity) {
         CPed* ped = (CPed*)FindPlayerPed(0);
         CTask* task = ped->m_intelligence->GetTaskManager()->FindActiveTaskByType(0x2bd);
         if (task || (task = ped->m_intelligence->GetTaskManager()->FindActiveTaskByType(0x2bc)))
-            gIgnoredEntity = (CEntity*)((CTaskComplexEnterCar*)task)->GetCameraAvoidVehicle();
+            CWorld::pIgnoreEntity = (CEntity*)((CTaskComplexEnterCar*)task)->GetCameraAvoidVehicle();
     }
     CVector v;
     CVector* pv = 0;
@@ -2566,7 +2569,7 @@ bool TestSphereSweepWorld_419630(const float* sphere, const float* p) {
             if (testObjects && TestSphereSectorObjects_419550(x, y, box, &s.m_center.x, (void*)sphere, (void*)p))
                 hit = true;
         }
-    gIgnoredEntity = saved;
+    CWorld::pIgnoreEntity = saved;
     return hit;
 }
 
@@ -2913,7 +2916,7 @@ bool RemovePedsFromSweepSector_4137f0(int x, int y, const CVector* pos, const CV
         if (e->m_ScanCode == gScanCode)
             continue;
         e->m_ScanCode = gScanCode;
-        if (!(e->m_flags >> 7 & 1) || gIgnoredEntity == e || ((CPed*)e)->IsPlayer())
+        if (!(e->m_flags >> 7 & 1) || CWorld::pIgnoreEntity == e || ((CPed*)e)->IsPlayer())
             continue;
         CVector c;
         CVector* bc = ((CPed*)e)->GetBoundCentre(&c);

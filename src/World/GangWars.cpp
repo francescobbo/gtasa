@@ -1319,7 +1319,7 @@ void UpdateGangWars() {
     gGangWarsPlayerOnAMission = Func_469de0();
     if (gCutsceneProcessing)
         return;
-    if ((char)gFrameCounter == 0x38)
+    if ((char)CTimer::m_FrameCounter == 0x38)
         UpdateTerritoryUnderControlPercentage();
     if (!gGangWarsActive || CGameLogic::IsCoopGameGoingOn())
         return;

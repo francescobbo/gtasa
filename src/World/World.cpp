@@ -54,6 +54,8 @@
 #include "World.h"
 #include "CollisionTests.h"
 #include "events/EventGlobalGroup.h"
+CEntity* CWorld::pIgnoreEntity; // 0xc100b0
+
 unsigned short g_93fe1c = 65535; // 0x93fe1c
 
 // Unit 0x57c2e0-0x585a10 (split from FindPlayer.cpp; start: low objmap boundary): world add / remove and more.
@@ -87,7 +89,7 @@ void Func_57c3b0() {
     g_c100b9 = 0;
     g_c100b8 = 0;
     g_c100b7 = 0;
-    gIgnoredEntity = 0;
+    CWorld::pIgnoreEntity = 0;
 }
 
 // 0x57c3d0
@@ -101,7 +103,7 @@ void Func_57c3d0() {
     bForceProcessControl = 0;
     gProcessCutsceneOnly = 0;
     g_c100b4 = 0;
-    gIgnoredEntity = 0;
+    CWorld::pIgnoreEntity = 0;
     Func_405f90();
 }
 
@@ -138,7 +140,6 @@ void WorldRemove(CEntity* e) {
 }
 
 extern unsigned short gScanCode; // 0xc100c0 defined in WeaponProjectiles.cpp: a definition here changes the code of 0x57c580
-extern CEntity* gIgnoredEntity; // 0xc100b0 (skipped by the line tests)
 int gLineTests; // 0xc100a8 (sum of 0x9dd148 per hit)
 extern int gNumLineSphereTests;     // 0x9dd148 (placeholder meaning)
 inline unsigned short& ScanCode_57c(CEntity* e) { return e->m_ScanCode; } // CEntity +0x2c as a short
@@ -154,7 +155,7 @@ bool Func_57c4b0(CPtrNode** list, CColLine* line, CColPoint* colPoint, float* di
     for (CPtrNode* n = *list; n;) {
         CEntity* e = (CEntity*)n->item;
         n = n->next;
-        if (ScanCode_57c(e) != gScanCode && (e->m_flags & 1) && e != gIgnoredEntity) {
+        if (ScanCode_57c(e) != gScanCode && (e->m_flags & 1) && e != CWorld::pIgnoreEntity) {
             ScanCode_57c(e) = gScanCode;
             if (!e->m_matrix) {
                 e->AllocateMatrix();
@@ -441,7 +442,7 @@ bool Func_57db90(CPtrNode** list, CColLine* line, bool a2, bool checkTime) {
         if (ScanCode_57c(e) == gScanCode || !(e->m_flags & 1))
             continue;
         ScanCode_57c(e) = gScanCode;
-        if (e == gIgnoredEntity)
+        if (e == CWorld::pIgnoreEntity)
             continue;
         if (checkTime && IsObjectIgnored(e))
             continue;
@@ -905,7 +906,7 @@ bool Func_5801d0(CPtrNode** list, CColLine* line, CColPoint* colPoint, float* di
     do {
         CEntity* e = (CEntity*)n->item;
         n = n->next;
-        if (ScanCode_57c(e) == gScanCode || e == gIgnoredEntity || (!(e->m_flags & 1) && !deadPeds && !flaggedPeds))
+        if (ScanCode_57c(e) == gScanCode || e == CWorld::pIgnoreEntity || (!(e->m_flags & 1) && !deadPeds && !flaggedPeds))
             continue;
         if (a6 && !IsModelGarageDoor(e->m_modelIndex)) {
             bool lowHour = gCurCamColVars < 10;
@@ -1342,7 +1343,7 @@ void Func_581770() {
     Func_4b3ac0();
     Func_4ba570();
     GetEventGlobalGroup()->Flush(0);
-    if (!(gFrameCounter & 0x3f))
+    if (!(CTimer::m_FrameCounter & 0x3f))
         PruneAllReferences();
     if (gProcessCutsceneOnly && gCutsceneRunning) {
         for (CEntity** p = gCutsceneObjects; (intptr_t)p < (intptr_t)(gCutsceneObjects + 50); p++) { // sic: signed compare in the original
@@ -1474,9 +1475,9 @@ void Func_581770() {
             gPlayerInfos[i].Process(i);
     ProcessScriptedTaskRecords();
     ProcessPedGroups();
-    if ((gFrameCounter & 7) == 1)
+    if ((CTimer::m_FrameCounter & 7) == 1)
         Func_57ef90();
-    else if ((gFrameCounter & 7) == 5)
+    else if ((CTimer::m_FrameCounter & 7) == 5)
         Func_57f140();
 }
 

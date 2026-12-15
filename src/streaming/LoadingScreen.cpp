@@ -100,8 +100,6 @@
 #include "RwHelpers.h"
 #include "Game.h"
 extern char gClearColours[8];
-char gFadeGreen; // 0xccef35 (fade colour g) name: Android CDraw::FadeGreen
-char gFadeBlue; // 0xccef36 (fade colour b) name: Android CDraw::FadeBlue
 #include "Credits.h"
 extern char gJustLoadedDontFadeInYet; // 0xca3c74
 extern char gStillToFadeOut; // 0xca3c75
@@ -111,10 +109,8 @@ short gDeadCode_bfff20; // 0xbfff20
 extern CRealTimeShadowManager gRealTimeShadows; // 0xcdb260
 class CEntity;
 class CPed;
-extern float gLODDistance;                                   // 0xccef24
 DWORD TimerRead();                                       // 0x57a890
 unsigned TimerFreq();                                    // 0x57a840
-float Func_734240();                                   // 0x734240
 void Func_766fe0(RwCamera* cam);                           // 0x766fe0
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
 void Sprite2dInitPerFrame();                                           // 0x756aa0
@@ -123,7 +119,6 @@ void Func_761290();                                                    // 0x7612
 void ShowFrame(RwCamera* cam);                                           // 0x637290
 extern int gScreenH;                                                   // 0xca3db4
 void Func_7612a0();         // 0x7612a0
-float Func_734240();         // 0x734240
 void StreamingEnableTimer(); // 0x57a920
 void SetRecipNearClip();          // 0x7569a0
 void Sprite2dInitPerFrame(); // 0x756aa0
@@ -153,7 +148,6 @@ extern float gTimeStep; // 0xc0fd50
 extern float gTimeStep;        // 0xc0fd50
 extern char gCutsceneRunning;            // 0xbd6f3d
 extern int gScreenH;             // 0xca3db4
-extern float gLODDistance;           // 0xccef24
 extern char gRenderingMirror;            // 0xce9504
 
 
@@ -423,18 +417,18 @@ void Func_54e9a0() {
             gCamera.ProcessFade();
         }
     }
-    if (!gFadeValue)
+    if (!CDraw::FadeValue)
         return;
-    int a = gFadeValue;
+    int a = CDraw::FadeValue;
     CRGBA c;
     if (gCamera.m_bFadeTargetIsSplashScreen) {
         c.r = c.g = c.b = c.a = 0;
     } else if (!a) {
         c.r = c.g = c.b = c.a = 0;
     } else {
-        c.r = (unsigned char)(((unsigned char)gFadeRed * a) / a);
-        c.g = (unsigned char)(((unsigned char)gFadeGreen * a) / a);
-        c.b = (unsigned char)(((unsigned char)gFadeBlue * a) / a);
+        c.r = (unsigned char)(((unsigned char)CDraw::FadeRed * a) / a);
+        c.g = (unsigned char)(((unsigned char)CDraw::FadeGreen * a) / a);
+        c.b = (unsigned char)(((unsigned char)CDraw::FadeBlue * a) / a);
         c.a = (unsigned char)(a < 0 ? 0 : a); // a is never negative; the original's compare is kept for its shape
     }
     CRect r;
@@ -449,7 +443,7 @@ void Func_54e9a0() {
 // name: Android FrontendIdle
 // 0x54eaf0
 void FrontendIdle() {
-    Func_734240();
+    CDraw::CalculateAspectRatio();
     StreamingEnableTimer();
     SetRecipNearClip();
     Sprite2dInitPerFrame();
@@ -461,9 +455,9 @@ void FrontendIdle() {
     if (gQuitFlag)
         return;
     AudioEngine.Service();
-    float a = gFov * (PI / 360.0f);
+    float a = CDraw::GetFOV() * (PI / 360.0f);
     float t = tan(a);
-    CameraSize(gRwCamera, 0, t, gAspectRatio);
+    CameraSize(gRwCamera, 0, t, CDraw::GetAspectRatio());
     Func_766fe0(gRwCamera);
     RwCameraClear(gRwCamera, (RwRGBA *)gClearColours, 2);
     if (!RsCameraBeginUpdate(gRwCamera))
@@ -564,9 +558,9 @@ void Idle(void* arg) {
                 menuFrame = false;
         }
         if (menuFrame) {
-            Func_734240();
-            float t = tan((gFov * (PI / 360.0f))); // half-angle rounded to float (0x54eef8)
-            CameraSize(gRwCamera, 0, t, gAspectRatio);
+            CDraw::CalculateAspectRatio();
+            float t = tan((CDraw::GetFOV() * (PI / 360.0f))); // half-angle rounded to float (0x54eef8)
+            CameraSize(gRwCamera, 0, t, CDraw::GetAspectRatio());
             Func_766fe0(gRwCamera);
             RwCameraClear(gRwCamera, (RwRGBA *)gClearColours, 2);
             if (!RsCameraBeginUpdate(gRwCamera))
@@ -603,7 +597,7 @@ int AppEventHandler(int msg, void* arg) {
             return RsInitialize() != 0;
         case 0x00:
             // tan of half the angle; 4:3 aspect
-            CameraSize(gRwCamera, (RwRect*)arg, tanf(gFov * (PI / 360.0f)), 4.0f / 3.0f);
+            CameraSize(gRwCamera, (RwRect*)arg, tanf(CDraw::GetFOV() * (PI / 360.0f)), 4.0f / 3.0f);
         case 0x26:
             return 1;
         case 0x15: return Initialise3D((HWND)arg) != 0;

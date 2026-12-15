@@ -367,13 +367,13 @@ void CTaskSimpleSwim::Func_6b64c0(CPed* ped) {
     // Either a standing, unsubmerged target or a stuck ped close to its target can
     // start a climb. The frame/seed mask throttles both probes to one in 128 frames.
     if (m_pPed && m_pPed->bIsStanding && !(m_pPed->m_physicalFlags & 0x100)) {
-        if (!((p->m_randomSeed + gFrameCounter - 4) & 127) &&
+        if (!((p->m_randomSeed + CTimer::m_FrameCounter - 4) & 127) &&
             Func_6ac4c0(p, &climb_point, &climb_heading, &field_4c, 1)) // 0x6ac4c0
             m_nSwimState = 5;
     } else if ((p->m_nFourthPedFlags & 0x2000) && !(m_pPed->m_physicalFlags & 0x100) &&
                toTarget.Magnitude2D() < 1.0f) {
         // sic: the original reads m_pPed's physical flags here without a null check.
-        if (!((p->m_randomSeed + gFrameCounter - 4) & 127) &&
+        if (!((p->m_randomSeed + CTimer::m_FrameCounter - 4) & 127) &&
             Func_6ac4c0(p, &climb_point, &climb_heading, &field_4c, 1)) // 0x6ac4c0
             m_nSwimState = 5;
     }
@@ -945,7 +945,7 @@ void CTaskSimpleSwim::StopRipplesFx() {
 inline CTaskSimplePlayerOnFoot::CTaskSimplePlayerOnFoot() {
     m_PlayerIdlesAnimBlockId = CAnimManager::GetAnimationBlockIndex("playidles");
     field_14 = 0.0f;
-    m_FrameCounter = gFrameCounter;
+    m_FrameCounter = CTimer::m_FrameCounter;
     field_10 = 0;
     m_LookingAtEntity = 0;
 }

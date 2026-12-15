@@ -29,6 +29,7 @@
 #include "Camera.h"
 #include "Entity.h"
 #include "Timer.h"
+#include "tasks/TaskTimer.h"
 #include "Vector.h"
 #include "Vector2D.h"
 #include "PathNode.h"
@@ -204,9 +205,9 @@ bool CCamera::IsSphereVisibleM(CVector* c, float r, void* m) {
     p.y = c->y;
     p.z = c->z;
     RwV3dTransformPoints(&p, &p, 1, m);
-    if (!(p.y + r >= gNearClip))
+    if (!(p.y + r >= CDraw::GetNearClipZ()))
         return false;
-    if (p.y - r > gFarClip)
+    if (p.y - r > CDraw::GetFarClipZ())
         return false;
     float* n = &m_avecFrustumNormals[0].x;
     if (r < n[1] * p.y + p.x * n[0])
@@ -244,7 +245,7 @@ void CVehicle::Func_421fc0(float v) { m_gasPedal = v; }
 void CVehicle::Func_421fd0(float v) { m_brakePedal = v; }
 
 // 0x421fe0
-void CTimer::Set(int startTime, int duration) {
+void CTaskTimerData::Set(int startTime, int duration) {
     start = startTime;
     length = duration;
     set = true;
@@ -252,7 +253,7 @@ void CTimer::Set(int startTime, int duration) {
 
 // a timer (start +0, duration +4, running +8, restart pending +9): started now when pending; true once over
 // 0x422000
-bool CTimer::IsOutOfTime() {
+bool CTaskTimerData::IsOutOfTime() {
     if (set) {
         if (reset) {
             start = gTimeMs;
@@ -266,12 +267,9 @@ bool CTimer::IsOutOfTime() {
 // 0x422030
 void CEventEditableResponse::SetResponseTaskType(int taskType) { field_e = taskType; }
 
-// Small out-of-line accessors recovered from retail; original owning type is unestablished.
-// 0x421d70
-float Func_421d70() { return gNearClip; }
+// 0x421d70 target: ?GetNearClipZ@CDraw@@SAMXZ
 
-// 0x421d80
-float Func_421d80() { return gFarClip; }
+// 0x421d80 target: ?GetFarClipZ@CDraw@@SAMXZ
 
 
 // Retail leaf entries return incoming ECX without accessing storage. The owning

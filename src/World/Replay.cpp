@@ -1831,7 +1831,7 @@ void RestoreStateAfterPlayback() {
     gReplayPlayerInfo.m_PlayerData.m_pPedClothesDesc = 0;
     gReplayPlayerInfo.m_PlayerData.m_pArrestingCop = 0;
     gReplayPlayerInfo.m_pSkinTexture = 0;
-    gFrameCounter = gReplaySavedFrameCounter;
+    CTimer::m_FrameCounter = gReplaySavedFrameCounter;
     SetTimeOfDay(gReplaySavedClockHours, gReplaySavedClockMinutes, 0);
     gInterp = gReplaySavedInterp;
     gOldWeather = gReplaySavedOldWeather;
@@ -1937,7 +1937,7 @@ void Func_463a40() {
     gReplaySavedPPPrevTimeInMs = gPPPrevTimeInMs;
     gReplaySavedPPPPrevTimeInMs = gPPPPrevTimeInMs;
     gReplaySavedTime2 = gTime2;
-    gReplaySavedFrameCounter = gFrameCounter;
+    gReplaySavedFrameCounter = CTimer::m_FrameCounter;
     gReplaySavedClockHours = gClockHours;
     gReplaySavedClockMinutes = gClockMinutes;
     gReplaySavedOldWeather = gOldWeather;
@@ -2358,7 +2358,7 @@ void Func_464970(int a, float b, float c, float d, int e) {
     Func_734ac0();
     gFireManager.DestroyAllFxSystems();
     gCamera.Restore();
-    SetFOV(70.0f);
+    CDraw::SetFOV(70.0f);
     gCamera.SetFadeColour(0, 0, 0);
     gCamera.Fade(0.0f, 0);
     gCamera.ProcessFade();
@@ -2442,7 +2442,7 @@ void UpdateReplay() {
         }
     } else if (gReplayMode == 1)
         Func_464d40();
-    if (gFadeValue || !gDebugReplayKeys)
+    if (CDraw::FadeValue || !gDebugReplayKeys)
         return;
     if (gReplayMode == 0) {
         if (gControls.GetIsKeyboardKeyJustDown(0x3e9))

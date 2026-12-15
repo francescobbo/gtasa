@@ -94,7 +94,7 @@ void CDarkel::DrawMessages() {
                 unsigned left = CDarkel::TimeLimit - gTimeMs + CDarkel::TimeOfFrenzyStart;
                 sprintf(gStatNameBuf, "%d:%02d", left / 60000, left % 60000 / 1000);
                 GxtStrcpy(gStatNameBuf, gGxtBuf);
-                if (left > 4000 || (gFrameCounter & 1))
+                if (left > 4000 || (CTimer::m_FrameCounter & 1))
                     PrintString((float)((float)gScreenW - (float)gScreenW / 640.0 * 32.0), y1, gGxtBuf);
             }
             sprintf(gStatNameBuf, "%d", CDarkel::KillsNeeded < 0 ? 0 : CDarkel::KillsNeeded);

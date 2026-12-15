@@ -230,8 +230,8 @@ void CInterestingEvents::ScanForNearbyEntities() {
         return;
     self->m_nLastScanTimeUpdate = gTimeMs;
     CEntity* pl = (CEntity*)FindPlayerPed(-1);
-    if (self->m_CurrentFrameCounter != gFrameCounter) {
-        self->m_CurrentFrameCounter = gFrameCounter;
+    if (self->m_CurrentFrameCounter != CTimer::m_FrameCounter) {
+        self->m_CurrentFrameCounter = CTimer::m_FrameCounter;
         CVector cam = gCamera.m_cams[gCamera.m_nActiveCam].m_vecSource;
         CVector* pp = pl->m_matrix ? &pl->m_matrix->pos : (CVector*)&pl->m_placement;
         CVector d;

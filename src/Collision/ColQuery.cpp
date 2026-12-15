@@ -112,9 +112,7 @@ extern float gTimeStep;                      // 0xc0fd50
 void* RwMemoryMove(void* a0); // 0x778760
 extern CRealTimeShadowManager gRealTimeShadows; // 0xcdb260
 class CEntity;
-extern float gLODDistance;                                   // 0xccef24
 void* RwMemoryMove(void* a0);                            // 0x778760
-float Func_734240();                                   // 0x734240
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
 void Sprite2dInitPerFrame();                                           // 0x756aa0
 void Func_541b70();                                                    // 0x541b70
@@ -122,7 +120,6 @@ void Func_761290();                                                    // 0x7612
 void ShowFrame(RwCamera* cam);                                           // 0x637290
 extern int gScreenH;                                                   // 0xca3db4
 void Func_7612a0();         // 0x7612a0
-float Func_734240();         // 0x734240
 void Sprite2dInitPerFrame(); // 0x756aa0
 extern CAudioEngine AudioEngine;               // 0x93c998
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0: begin frame
@@ -139,7 +136,6 @@ extern char gCutsceneRunning;               // 0xbd6f3d
 extern float gTimeStep; // 0xc0fd50
 extern char gCutsceneRunning;            // 0xbd6f3d
 extern int gScreenH;             // 0xca3db4
-extern float gLODDistance;           // 0xccef24
 void ClearSkidmarks();                     // 0x74c940
 void DisableCopBikes(char a0);                                                                                                                                                   // 0x407fb0
 void InitCarCtrl();                        // 0x4225b0
@@ -192,6 +188,8 @@ static CVector* EntityPos_54a2(CPlaceable* e) { return e->m_matrix ? &e->m_matri
 
 bool Func_54bfe0(CColTriangle** param_1); // 0x54bfe0 (ColTriangleMove.cpp)
 
+// 0x54b850 target: ?SetLODDistance@CDraw@@SAXM@Z
+
 // 0x54ba50
 void CGame::ReInitGameObjectVariables() {
     gCamera.Init();
@@ -214,8 +212,8 @@ void CGame::ReInitGameObjectVariables() {
     gPaths.ReInit();
     InitialiseTimeCycle(0);
     InitialisePopCycle();
-    SetFOV(120.0f);
-    gLODDistance = 500.0f;
+    CDraw::SetFOV(120.0f);
+    CDraw::SetLODDistance(500.0f);
     gCurrArea = 0;
     InitialisePed();
     InitialiseWeapons();

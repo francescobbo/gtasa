@@ -212,9 +212,9 @@ bool CTaskSimpleCarJumpOut::SetPedPosition(void* p) {
     if (field_c) {
         CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
         CVector pos = *pp;
-        gIgnoredEntity = field_10;
+        CWorld::pIgnoreEntity = field_10;
         Func_624a40(&pos);
-        gIgnoredEntity = 0;
+        CWorld::pIgnoreEntity = 0;
         float k = 0.07f;
         if (field_10->m_nVehicleType == 9 || field_10->m_nVehicleSubType == 2)
             k = 0.27f;
@@ -366,7 +366,7 @@ void Func_66ca90(CPed* ped, CVehicle* veh, int door) {
         }
         return;
     }
-    gIgnoredEntity = (CEntity*)veh;
+    CWorld::pIgnoreEntity = (CEntity*)veh;
     bool blocked = false;
     CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     CEntity* e = TestSphereAgainstWorld(CVector(p->x - 0.0f, p->y - 0.0f, (float)(p->z - 0.2f)), 0.4f, veh,
@@ -382,7 +382,7 @@ void Func_66ca90(CPed* ped, CVehicle* veh, int door) {
     CVector* vp = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement;
     if (!IsLineOfSightClear(vp, pp, 1, 0, 0, 1, 0, 0, 0) || blocked)
         ped->PlaceClearOfVehicle(door, veh, true);
-    gIgnoredEntity = 0;
+    CWorld::pIgnoreEntity = 0;
 }
 
 // the ped set out of the car: off the vehicle's seat (driver: +0x10 says whether to keep the engine,

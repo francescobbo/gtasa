@@ -358,7 +358,7 @@ void Func_6391f0() {
         gNumCoverPoints--;
         r->used = 0;
     }
-    unsigned phase = gFrameCounter & 0x1f;
+    unsigned phase = CTimer::m_FrameCounter & 0x1f;
     if (phase == 0x1a) {
         ObjectPool<CVehiclePoolSlot>* pool = gVehiclePool;
         for (int i = pool->size; i;) {
@@ -399,7 +399,7 @@ void Func_6391f0() {
             if (d < 25.0)
                 Func_638870(1, o, 0, 0, 0xff);
         }
-    } else if ((gFrameCounter & 7) == 5) {
+    } else if ((CTimer::m_FrameCounter & 7) == 5) {
         for (CPtrNodeDouble* n = gList.first; n;) {
             CEntity* e = (CEntity*)n->item;
             CPtrNodeDouble* next = n->next;

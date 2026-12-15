@@ -361,8 +361,6 @@ extern char gLiftCam;                                          // 0xce94ea
 extern char gEntryExitsDisabled;                                          // 0x9e2212
 extern char gIplLoadingDisabled;                               // 0x95c796
 extern short gFlashItem;                                       // 0xc36300
-extern float gCameraHeadingWhenPlayerIsAttached;                                         // 0xabbe1c
-extern float gCameraHeadingStepWhenPlayerIsAttached;                                         // 0xabbe18
 extern char gDisplayHud;                                          // 0xabbe20
 extern char gChainUp;                                          // 0xabb9ff
 extern char gChainDown;                                        // 0xabb9fe
@@ -714,7 +712,7 @@ int IsPointWithinLineArea(const float* v, int n, float x, float y, float) {
 // gets wanted level 4 inside polygon 0x914730 while stat 0xb5 < 1, inside 0x9146c0 while it is <= 0
 // 0x444410
 void CheckRestrictedAreas(char force) {
-    if (!force && (gFrameCounter & 0x1f) != 0x12)
+    if (!force && (CTimer::m_FrameCounter & 0x1f) != 0x12)
         return;
     CVector t;
     if (!(FindPlayerCoors(&t, -1)->z <= 950.0))

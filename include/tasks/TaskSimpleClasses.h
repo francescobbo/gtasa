@@ -56,7 +56,7 @@ public:
     CAnimBlendAssociation* field_14; // +0x14 anim
     int m_PrevAnimId;                    // +0x18 id of the anim that ended (-1: none) (gta-reversed, by use)
     CTaskTimer sit_timer;                 // +0x1c sit timer
-    CTimer m_AnimTimer;                 // +0x28 idle fidget timer (0x6a2d90) (gta-reversed, by use)
+    CTaskTimerData m_AnimTimer;                 // +0x28 idle fidget timer (0x6a2d90) (gta-reversed, by use)
     char m_UpdatePedPos;                   // +0x34 the follow-up anim runs (gta-reversed, by use)
     char m_TaskFinished;                   // +0x35 done (gta-reversed, by use)
     char m_TaskAborting;                   // +0x36 abort requested (gta-reversed, by use)
@@ -101,7 +101,7 @@ public:
     char pad_11[3];
     CAnimBlendAssociation* field_14; // +0x14 anim
     int m_LastAnimId;                    // +0x18 id of the anim that ended (-1: none) (gta-reversed, by use)
-    CTimer m_LeanTimer;                 // +0x1c lean timer (gta-reversed, by use)
+    CTaskTimerData m_LeanTimer;                 // +0x1c lean timer (gta-reversed, by use)
     char m_IsFinished;                   // +0x28 the lean-out anim ended (0x689a10) (gta-reversed, by use)
     char m_IsLeanOutRequested;                   // +0x29 abort requested (0x6899f9) (gta-reversed, by use)
     char finished;                   // +0x2a finished
@@ -175,7 +175,7 @@ public:
     float field_54;
     float field_58;
     int field_5c;
-    CTimer field_60;         // +0x60 (start, +0x64 length, +0x68 running)
+    CTaskTimerData field_60;         // +0x60 (start, +0x64 length, +0x68 running)
     unsigned short field_6c; // +0x6c set to 0x1a8 by both ctors (0x63a370 / 0x63a400); Clone 0x63b020 allocates 0x70
 };
 
@@ -420,7 +420,7 @@ public:
     CVehicle* m_pVehicle;                                    // +0x8 the vehicle (gta-reversed, by use)
     CAnimBlendAssociation* m_pAnimCloseDoorRolling;                       // +0xc the start anim (0x666e40; gta-reversed m_pAnimCloseDoorRolling)
     class CDriveTarget* m_pTaskUtilityLineUpPedWithCar;   // +0x10 a 0x1c object (0x676300), deleted by the dtor (gta-reversed, by use)
-    int timer_start;                                         // +0x14 (a CTimer {start, length, set} embedded at +0x14..+0x1c, see 0x669290; not gta-reversed's CTaskTimer*)
+    int timer_start;                                         // +0x14 (a CTaskTimerData {start, length, set} embedded at +0x14..+0x1c, see 0x669290; not gta-reversed's CTaskTimer*)
     int timer_length;                                         // +0x18
     short timer_set;                                       // +0x1c
     char pad_1e[2];
@@ -1861,7 +1861,7 @@ public:
     float m_fBlendDelta; // +0x38 blend (gta-reversed name; the blend passed to BlendAnimation)
     class CAnimBlendHierarchy* m_pAnimHierarchy; // +0x3c anim hierarchy (gta-reversed, by use)
     int m_Time;                // +0x40 time (-1: none); gta-reversed m_Time
-    CTimer m_Timer;            // +0x44 start, length (the time), set (+0x4c), reset (+0x4d); gta-reversed m_Timer (CTaskTimer)
+    CTaskTimerData m_Timer;            // +0x44 start, length (the time), set (+0x4c), reset (+0x4d); gta-reversed m_Timer (CTaskTimer)
     CVector m_vecOffsetAtEnd;  // +0x50 offset (gta-reversed m_vecOffsetAtEnd): the ped is moved by it
     int m_animFlags;           // +0x5c anim flags (gta-reversed m_animFlags)
     short m_nAnimId;           // +0x60 anim id (gta-reversed m_nAnimId)

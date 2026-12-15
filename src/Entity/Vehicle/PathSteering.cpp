@@ -1083,7 +1083,7 @@ extern float gTimeStep;                // 0xc0fd50
 // 0x436c40
 void Func_436c40(CVehicle* v_) {
     CVehicle* v = v_;
-    if (((v->m_randomSeed + gFrameCounter) & 3) == 0) {
+    if (((v->m_randomSeed + CTimer::m_FrameCounter) & 3) == 0) {
         if (Func_4a3b60(v, 0) || Func_4a38e0(v)) {
             Func_41cf00_436(v);
             v->m_autoPilot.m_fMaxTrafficSpeed = 0.0f;

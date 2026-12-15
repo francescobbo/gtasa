@@ -58,8 +58,6 @@ void DisplayStatUpdate(int how, unsigned stat, float value); // 0x572370 the sta
 class CEntity;
 class CPed;
 struct RwRect;
-extern float gLODDistance;                                   // 0xccef24
-float Func_734240();                                   // 0x734240
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
 void Sprite2dInitPerFrame();                                           // 0x756aa0
 void Func_541b70();                                                    // 0x541b70
@@ -67,7 +65,6 @@ void Func_761290();                                                    // 0x7612
 void ShowFrame(RwCamera* cam);                                           // 0x637290
 extern int gScreenH;                                                   // 0xca3db4
 void Func_7612a0();         // 0x7612a0
-float Func_734240();         // 0x734240
 void StreamingEnableTimer(); // 0x57a920
 void Sprite2dInitPerFrame(); // 0x756aa0
 extern CAudioEngine AudioEngine;               // 0x93c998
@@ -87,7 +84,6 @@ extern float gTimeStep;        // 0xc0fd50
 extern char gCutsceneRunning;            // 0xbd6f3d
 extern char gInvertControls;            // 0xc007a2
 extern int gScreenH;             // 0xca3db4
-extern float gLODDistance;           // 0xccef24
 void StreamingDisableTimer();              // 0x57a8b0
 void SetModelIsDeletable(int id); // 0x40a060
 extern int gScreenH;              // 0xca3db4
@@ -828,7 +824,7 @@ void CPlayerInfo::Process(int player) {
             m_nRequireParachuteTimer = 0;
         }
     }
-    if (!(gFrameCounter & 0xf)) {
+    if (!(CTimer::m_FrameCounter & 0xf)) {
         CPlayerPed* e = m_ped;
         if (e->m_nPedFlags & 0x100)
             e = (CPlayerPed*)e->m_pVehicle;
@@ -1059,7 +1055,7 @@ enterExitDone:
                                    ? cur->m_pVehicle
                                    : 0;
     CVehicle* currentCarData = currentVehicle;
-    if (!(gFrameCounter & 0x1f)) {
+    if (!(CTimer::m_FrameCounter & 0x1f)) {
         if (currentVehicle && (((CPed*)m_ped)->m_nPedFlags & 0x100) &&
             currentVehicle->m_matrix->at.z < 0.0f &&
             ((CVector*)(&currentVehicle->m_vecMoveSpeed.x))->Magnitude() < (double)0.05f &&

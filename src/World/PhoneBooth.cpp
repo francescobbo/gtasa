@@ -475,7 +475,7 @@ void CPhoneBoothList::Func_4586d0() {
         CPhoneBooth* booth = &booths[0];
         do {
             if ((char)booth->field_30 == '\0') {
-                if (((unsigned int)booth->object->m_randomSeed + gFrameCounter & 0xf) == 0) {
+                if (((unsigned int)booth->object->m_randomSeed + CTimer::m_FrameCounter & 0xf) == 0) {
                     float* pfVar11 = (gCamera.m_matrix == 0) ? (&gCamera.m_placement.x) : (&gCamera.m_matrix->pos.x);
                     float dx = pfVar11[0] - booth->pos.x;
                     float dy = pfVar11[1] - booth->pos.y;

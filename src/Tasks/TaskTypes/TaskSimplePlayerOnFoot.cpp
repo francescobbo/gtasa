@@ -37,7 +37,7 @@
 CTaskSimplePlayerOnFoot::CTaskSimplePlayerOnFoot() {
     field_14 = 0.0f;
     m_PlayerIdlesAnimBlockId = CAnimManager::GetAnimationBlockIndex("playidles");
-    m_FrameCounter = gFrameCounter;
+    m_FrameCounter = CTimer::m_FrameCounter;
     field_10 = 0;
     m_LookingAtEntity = 0;
 }
@@ -171,7 +171,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPed* p) {
     bool canAim = !ped->m_pFire && WeaponFlag(info, 2);
     if (canAim) {
         unsigned frame; // Keep the frame read inside the short-circuit test for register allocation.
-        if (pad->GetEnterTargeting() || gCamera.m_bFirstPersonExitedForTargeting || (pad->GetTarget() && (frame = m_FrameCounter) < gFrameCounter - 1)) {
+        if (pad->GetEnterTargeting() || gCamera.m_bFirstPersonExitedForTargeting || (pad->GetTarget() && (frame = m_FrameCounter) < CTimer::m_FrameCounter - 1)) {
             int t = ped->GetActiveWeapon().type;
             if (t == 0x23)
                 gCamera.SetNewPlayerWeaponMode(8, 0, 0);
@@ -448,7 +448,7 @@ tail:
         if (((unsigned char)info->flags & 1) && !((data = ped->m_playerData)->m_nPlayerFlags & 8)) {
             if (!ped->m_pTargetedObject) {
                 if (!gUseMouse3rdPerson) {
-                    if (pad->GetEnterTargeting() || gCamera.m_bFirstPersonExitedForTargeting || m_FrameCounter < gFrameCounter - 1)
+                    if (pad->GetEnterTargeting() || gCamera.m_bFirstPersonExitedForTargeting || m_FrameCounter < CTimer::m_FrameCounter - 1)
                         ped->AcquireTarget();
                 } else {
                     ped->ClearWeaponTarget();
@@ -1073,7 +1073,7 @@ idle:
 bool CTaskSimplePlayerOnFoot::ProcessPed(CPed* p) {
     CPed* ped = p;
     if (!ped->GetPad()) {
-        m_FrameCounter = gFrameCounter;
+        m_FrameCounter = CTimer::m_FrameCounter;
         return false;
     }
     bool b = ped->m_nMoveState >= 4;
@@ -1093,7 +1093,7 @@ bool CTaskSimplePlayerOnFoot::ProcessPed(CPed* p) {
     else
         PlayerControlZelda(ped, 0);
     ProcessPlayerWeapon(ped);
-    m_FrameCounter = gFrameCounter;
+    m_FrameCounter = CTimer::m_FrameCounter;
     return false;
 }
 

@@ -61,9 +61,7 @@ int FindTxdSlot(const char* name);                                              
 void RemoveTxdSlot(int slot);                                                                                                                                                // 0x766310
 bool RestoreForStartLoad();                                                                                                                                                          // 0x636de0
 void ShutDownVehicleRecording();                                                                                                                                                          // 0x45dcc0
-extern float gLODDistance;                                   // 0xccef24
 void* RwMemoryMove(void* a0);                            // 0x778760
-float Func_734240();                                   // 0x734240
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
 void Sprite2dInitPerFrame();                                           // 0x756aa0
 void Func_541b70();                                                    // 0x541b70
@@ -71,7 +69,6 @@ void Func_761290();                                                    // 0x7612
 void ShowFrame(RwCamera* cam);                                           // 0x637290
 extern int gScreenH;                                                   // 0xca3db4
 void Func_7612a0();         // 0x7612a0
-float Func_734240();         // 0x734240
 void StreamingEnableTimer(); // 0x57a920
 void Sprite2dInitPerFrame(); // 0x756aa0
 extern CAudioEngine AudioEngine;               // 0x93c998
@@ -96,7 +93,6 @@ extern int gDeadPedWalkingTimer;             // 0xc97e80
 extern int gScreenH;             // 0xca3db4
 extern CColModel gStrikeColModel; // 0xca505c the fight's col model (Tasks/TaskTypes/TaskComplexKillPedSubTasks.cpp)
 extern CColData gStrikeColData;   // 0xca508c its data
-extern float gLODDistance;           // 0xccef24
 extern CPtrListDouble gList; // 0xca3e04
 void ReInitialiseHud();                        // 0x5948e0
 void InitialiseTimer();                        // 0x57a5b0

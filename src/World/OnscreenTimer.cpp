@@ -1,4 +1,5 @@
 // Boundary: unproven: objmap low confidence; split by COnscreenTimer / COnscreenCounterEntry by address (0x450200-0x4507d0). gta-reversed addresses and names were not used as proof.
+#include "HudMessages.h"
 #include "Common.h"
 #include "Maths.h"
 #include "Pad.h"
@@ -301,7 +302,7 @@ void COnscreenTimer::Init() {
 void COnscreenTimer::ProcessForDisplay() {
     int max;
     int n;
-    if (!gHudOn)
+    if (!CHud::m_Wants_To_Draw_Hud)
         return;
     m_bDisplay = 0;
     m_Clock.m_bEnabled = 0;

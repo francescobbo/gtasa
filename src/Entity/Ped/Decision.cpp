@@ -24,6 +24,7 @@
 #include "events/EventClasses.h"
 #include "Task.h"
 #include "Timer.h"
+#include "tasks/TaskTimer.h"
 #include "DecisionMakers.h"
 #include "Pool.h"
 #include "tasks/TaskComplexClasses.h"
@@ -43,7 +44,7 @@ extern int gScanIntervalMs; // 0x94571c scan interval (ms)
 
 // the scanner's 16 entities and its closest one released
 // 0x61c7d0
-void CTimer::Start(int a0) {
+void CTaskTimerData::Start(int a0) {
     start = gTimeMs;
     length = a0;
     set = 1;

@@ -1,5 +1,4 @@
 #pragma once
-#include "Draw.h"
 #include "Messages.h" // gOnscreenTimers (0xca7340)
 #include "Shadows.h"  // CStaticShadow
 #include "Zone.h"     // CZone
@@ -22,7 +21,6 @@ extern char gHudForceDisplayWithCounters; // 0xc354d3
 extern float gBigMessageInUse[7]; // 0xc3550c
 extern char gHudDontDisplayRadar; // 0xc35528
 extern unsigned char gWantsToDraw3dMarkers; // 0xc35529
-extern char gHudOn; // 0xc3552a
 extern char gHelpMessagePermanent; // 0xc3552b
 extern const char* gVehicleNameToPrint; // 0xc35574
 extern const char* gHudVehicleName; // 0xc35588

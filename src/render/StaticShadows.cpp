@@ -1656,7 +1656,7 @@ void UpdatePermanentShadows() {
         if (!ok && p->type != 8)
             p->type = 0;
     }
-    if (gFrameCounter & 3)
+    if (CTimer::m_FrameCounter & 3)
         return;
     for (int i = 0; i < 48; i++) {
         CPermanentShadow* s = &gPermShadows_ce5b30[i];

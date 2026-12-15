@@ -1,6 +1,5 @@
 #pragma once
 class CPhysical;
-#include "Draw.h"
 #include "Vector.h"
 #include "ColPoint.h"
 #include "DataGlobals.h"
@@ -147,8 +146,6 @@ extern float gPlaneCam1MinDistToGround;          // 0x93f500
 extern float gLookSideNearClip;          // 0x93f598
 extern float gFreeAimTargetTapTime;          // 0x93f59c
 extern float gExtinguisherAimAngle;          // 0x94d9b8
-extern float gCameraHeadingStepWhenPlayerIsAttached;          // 0xabbe18
-extern float gCameraHeadingWhenPlayerIsAttached;          // 0xabbe1c
 extern float gLastEnterTargetingTime;          // 0xbfc084
 extern float gPedClipDist;          // 0xbfc09c
 extern float gFirstPersonPedResetOnlyFloat1;          // 0xbfd34c

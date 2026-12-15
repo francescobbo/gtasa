@@ -350,7 +350,6 @@ void CPlayerPed::Func_628270(int type) {
 // becomes the target (+0x79c, held 1 s via +0x7a0) and, for a gun that can aim, gets a gun-aimed-at event
 // (through its group when it has one). Not matched yet.
 void Func_57c3b0();                                                                                         // 0x57c3b0 resets the line test's ignored entity
-extern CEntity* gIgnoredEntity;                                                                           // 0xc100b0
 extern char g_c100b7;                                                                                       // 0xc100b7
 
 // 0x6284a0
@@ -387,7 +386,7 @@ void CPlayerPed::UpdateAimedAtPed(bool b) {
     }
     CColPoint colPoint;
     CEntity* hit = nullptr;
-    gIgnoredEntity = this;
+    CWorld::pIgnoreEntity = this;
     g_c100b7 = 1;
     if (ProcessLineOfSight(&start, &end, &colPoint, &hit, false, false, true, false, false, false, false, false) &&
         hit != this && ((CPed*)hit)->IsAlive())
@@ -856,7 +855,7 @@ if (pad->GetGroupControlBack()) {
             m_playerData->m_nPadDownPressedInMilliseconds = 0;
         }
     }
-    if ((gFrameCounter & 0x1f) != 6)
+    if ((CTimer::m_FrameCounter & 0x1f) != 6)
         return;
     ObjectPool<CPed>* pool = gPedPool;
     for (int i = pool->size; i;) {
@@ -1337,7 +1336,7 @@ void CPlayerPed::ProcessControl() {
         m_playerData->m_nWaterCoverPerc = 0;
     }
     // now and then a remark to the group, and its followers answer
-    if (!(gFrameCounter & 0x7f) && !FindPlayerVehicle(-1, false)) {
+    if (!(CTimer::m_FrameCounter & 0x7f) && !FindPlayerVehicle(-1, false)) {
         if (gPedGroups[m_playerData->m_nPlayerGroup].m_bMembersEnterLeadersVehicle) {
             int n = gPedGroups[m_playerData->m_nPlayerGroup].membership.CountFollowers();
             if (n > 0) {

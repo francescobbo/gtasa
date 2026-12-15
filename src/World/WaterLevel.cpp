@@ -1751,7 +1751,7 @@ void UpdateWater() {
     if (!Func_54c260())
         return;
     MarkVisibleWater_721380();
-    if ((gFrameCounter & 0x1f) == 0x1d)
+    if ((CTimer::m_FrameCounter & 0x1f) == 0x1d)
         Func_724300();
     float step = gTimeStep * 0.001f;
     for (int i = 0; i < 2; i++) {

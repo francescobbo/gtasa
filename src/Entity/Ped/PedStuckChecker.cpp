@@ -115,7 +115,7 @@ bool CPedStuckChecker::TestPedStuck(CPed* ped, CEventGroup* events) {
                 goto done;
         }
         if (stuckGround) {
-            if ((ped->m_randomSeed + gFrameCounter + 3) & 7) {
+            if ((ped->m_randomSeed + CTimer::m_FrameCounter + 3) & 7) {
                 state = 1;
                 goto done;
             }

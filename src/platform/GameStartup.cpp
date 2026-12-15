@@ -323,7 +323,6 @@ bool CGame::InitialiseEssentialsAfterRW() {
 void AddParticles();                                                 // 0x586780 (placeholder names from the loading-screen captions)
 void LinkEntryExits();                                               // 0x441b50
 extern CPlayerInfo gPlayerInfos[2];          // 0xc100d0
-extern float gLODDistance;                      // 0xccef24
 void Func_54f140();                             // 0x54f140
 void InitClothes();                             // 0x5bbf40
 void WaterLevelInitialise();                    // 0x7254a0
@@ -382,8 +381,8 @@ bool CGame::Init2(const char*) {
     LoadingScreen("Loading the Game", "Setup water", 0);
     InitClothes();
     WaterLevelInitialise();
-    SetFOV(120.0f);
-    gLODDistance = 500.0f;
+    CDraw::SetFOV(120.0f);
+    CDraw::SetLODDistance(500.0f);
     if (!InitPlateTextures())
         return false;
     LoadingScreen("Loading the Game", "Setup streaming", 0);
@@ -1088,7 +1087,7 @@ void CCamera::Init() {
     this->m_fPedOrientForBehindOrInFront = 0.0f;
     if (!gMenu.m_bStartGameLoading) {
         this->m_bFading = 0;
-        gFadeValue = 0;
+        CDraw::FadeValue = 0;
         this->m_fFadeAlpha = 0.0f;
         this->m_fTimeToFadeMusic = 0.0f;
         this->m_bMusicFading = 0;

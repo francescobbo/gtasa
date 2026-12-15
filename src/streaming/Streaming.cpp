@@ -1745,7 +1745,7 @@ found:
 void StreamVehiclesAndPeds_40c600(CVector* a) {
     if (IsPlayerVehicleFast())
         return;
-    if (!(gFrameCounter & 0x3f) && gAppropriateCars.CountMembers() < 3)
+    if (!(CTimer::m_FrameCounter & 0x3f) && gAppropriateCars.CountMembers() < 3)
         Func_40c4a0();
     StreamGangs(a);
     if (gCurrentZoneInfo && (gCurrentZoneInfo->m_popFlags & 0x1f) != gLastZoneType_9dd0f4) {
@@ -2364,7 +2364,7 @@ void Update() {
         } else if (gCurrArea == 0)
             RequestLodsAround_40d730(CamPos_40f8(), 0);
     }
-    if ((gFrameCounter & 0x7f) == 0x6a) {
+    if ((CTimer::m_FrameCounter & 0x7f) == 0x6a) {
         gBoatsNeeded = 0;
         if (CamPos_40f8()->z < 500.0f)
             gBoatsNeeded = gPaths.IsWaterNodeNearby(*CamPos_40f8(), 80.0f);

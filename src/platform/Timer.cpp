@@ -14,6 +14,8 @@
 #include "PlayerInfo.h"
 #include "PlayerPed.h"
 #include "Vehicle.h"
+unsigned CTimer::m_FrameCounter; // 0xc0fd40
+
 unsigned gCounterPerMs; // 0xc0fd24
 unsigned g_counterSuspendDepth; // 0xc0fd3c
 
@@ -77,7 +79,7 @@ void InitialiseTimer() {
     gPrevTimeInMs = 0;
     gPrevTimeInMsNonClipped = 0;
     gTimeMs = 0;
-    gFrameCounter = 0;
+    CTimer::m_FrameCounter = 0;
     g_counterSuspendDepth = 0;
     g_counterSuspendEnabled = 0;
     gTimeInMsNonClipped = 1;
@@ -188,7 +190,7 @@ void StreamingEnableTimer() {
     if (gUserPause || gCodePause)
         delta = 0.0f;
     UpdateTimerVariables(delta);
-    gFrameCounter++;
+    CTimer::m_FrameCounter++;
 }
 
 extern unsigned char gPlayerIndex;                    // 0xc100bc

@@ -754,7 +754,7 @@ void SetTilt_5b60d0(CMatrix* m, float angle);          // 0x5b60d0
 // models tilt their barrier (acos of at.z) down while closed, up to 1.35 when open
 // 0x5b7c30
 void CObject::ProcessTrainCrossing() {
-    if (!((m_randomSeed + gFrameCounter) & 0x10)) {
+    if (!((m_randomSeed + CTimer::m_FrameCounter) & 0x10)) {
         CEntity* train = FindNearestTrain_7073a0(*(m_matrix ? &m_matrix->pos : (CVector*)&m_placement), 1);
         unsigned f = m_objectFlags;
         bool wasClosed = (f >> 11) & 1;

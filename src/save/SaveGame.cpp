@@ -829,7 +829,7 @@ void CSimpleVariablesSaveStructure::Construct() {
     m_fTimeScale = gTimeScale;
     m_TimeStep = gTimeStep;
     m_TimeStepNonClipped = gTimeStepNonClipped;
-    m_nFrameCounter = gFrameCounter;
+    m_nFrameCounter = CTimer::m_FrameCounter;
     m_OldWeatherType = gOldWeather;
     m_NewWeatherType = gNewWeather;
     m_ForcedWeatherType = gForcedWeatherType;
@@ -888,7 +888,7 @@ void CSimpleVariablesSaveStructure::Extract(int* version) {
     gTimeScale = m_fTimeScale;
     gTimeStep = m_TimeStep;
     gTimeStepNonClipped = m_TimeStepNonClipped;
-    gFrameCounter = m_nFrameCounter;
+    CTimer::m_FrameCounter = m_nFrameCounter;
     gOldWeather = m_OldWeatherType;
     gNewWeather = m_NewWeatherType;
     gForcedWeatherType = m_ForcedWeatherType;

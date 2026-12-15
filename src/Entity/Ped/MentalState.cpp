@@ -3,6 +3,7 @@
 #include "PedIntelligence.h"
 #include "VehicleModelInfo.h"
 #include "Timer.h"
+#include "tasks/TaskTimer.h"
 #include "CompressedFloatPair.h"
 
 // 0x4221d0
@@ -10,7 +11,7 @@ void CCompressedFloatPair::Func_4221d0(int a0) { field_c = a0; }
 
 // The timer helpers are inline members in the original (Android: CTaskTimer::IsOutOfTime / Set). Written as
 // inline helpers here: the open-coded form drops the bool (`setbe al; test al,al`) and moves the anger add.
-static inline bool MentalTimerOut_422240(CTimer& t) {
+static inline bool MentalTimerOut_422240(CTaskTimerData& t) {
     if (t.set) {
         if (t.reset) {
             t.start = gTimeMs;
@@ -20,7 +21,7 @@ static inline bool MentalTimerOut_422240(CTimer& t) {
     }
     return false;
 }
-static inline void MentalTimerSet_422240(CTimer& t, int d) {
+static inline void MentalTimerSet_422240(CTaskTimerData& t, int d) {
     t.start = gTimeMs;
     t.length = d;
     t.set = true;

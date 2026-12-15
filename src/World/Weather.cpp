@@ -1275,7 +1275,7 @@ void CWaterCannon::Func_75c770(int frame) {
     for (short k = 0; k < 32; k++, p++, a++)
         if (*a)
             gFireManager.Extinguish(*p, 2.0f, 0.5f);
-    if (((frame + gFrameCounter) & 3) == 0)
+    if (((frame + CTimer::m_FrameCounter) & 3) == 0)
         Func_75ba00();
     short k;
     for (k = 0; k < 32; k++)
@@ -1318,7 +1318,7 @@ void Func_75c8c0() {
             for (short k = 0; k < 32; k++, p++, a++)
                 if (*a)
                     gFireManager.Extinguish(*p, 2.0f, 0.5f);
-            if (((frame + gFrameCounter) & 3) == 0)
+            if (((frame + CTimer::m_FrameCounter) & 3) == 0)
                 r->Func_75ba00();
             short k;
             for (k = 0; k < 32; k++)
@@ -1775,7 +1775,7 @@ static inline float MoveTowards_75d(float cur, float target, float step) {
 // name: Android CWeather::Update
 // 0x75df20
 void UpdateWeather() {
-    if (!(gFrameCounter & 0xf))
+    if (!(CTimer::m_FrameCounter & 0xf))
         SetWeatherRegion_75cc60(0);
     if (gReplayMode != 1) {
         float interp = (float)((gClockMinutes + (unsigned char)gClockSeconds / 60.0) / 60.0);
@@ -1800,7 +1800,7 @@ void UpdateWeather() {
         gCurrArea == 0) {
         if (gLightningBurst_d0d002) {
             if ((rand() & 0xff) < 24) {
-                unsigned n = gFrameCounter - gLightningStartFrame_d0d01c;
+                unsigned n = CTimer::m_FrameCounter - gLightningStartFrame_d0d01c;
                 gLightningBurst_d0d002 = 0;
                 unsigned len = 20;
                 if (n <= 20)
@@ -1816,7 +1816,7 @@ void UpdateWeather() {
             }
         } else if ((rand() & 0xffff) < 200) {
             gLightningBurst_d0d002 = 1;
-            gLightningStartFrame_d0d01c = gFrameCounter;
+            gLightningStartFrame_d0d01c = CTimer::m_FrameCounter;
             gLightningFlash = 1;
             gLightningStartTime_d0d010 = gTimeMs;
         } else
@@ -2042,7 +2042,7 @@ heatDone:
     if ((&FindPlayerPed(-1)->m_intelligence->m_TaskMgr)->GetSimplestActiveTask() &&
         (&FindPlayerPed(-1)->m_intelligence->m_TaskMgr)->GetSimplestActiveTask()->GetTaskType() == 0xfe)
         sheltered = true;
-    if (IsSunnyish_75d(gNewWeather) && gCurrArea == 0 && gCutsceneRunning == 0 && !(gFrameCounter & 7) && sheltered)
+    if (IsSunnyish_75d(gNewWeather) && gCurrArea == 0 && gCutsceneRunning == 0 && !(CTimer::m_FrameCounter & 7) && sheltered)
         FindPlayerPed(-1); // sic: result unused
     Func_75dcf0();
     gWeatherAudio_94d6c8.Func_510a00();
@@ -2501,7 +2501,7 @@ char gMilitaryZonesDisabled; // 0xd13785 name: Android CCullZones::bMilitaryZone
 // 0x7609e0
 void Func_7609e0() {
     CVector tmp;
-    switch (gFrameCounter & 7) {
+    switch (CTimer::m_FrameCounter & 7) {
         case 2:
             gUnderWaterFlags_75d = Func_760130(*gCamera.GetGameCamPosition());
             break;

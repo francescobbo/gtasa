@@ -394,8 +394,8 @@ void SetQuadIndices(short* idx, short base) {
 // in front of the near plane (+1) or beyond the far one, if asked to check
 // 0x7539f0
 bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear) {
-    float nearZ = gNearClip;
-    float farZ = gFarClip;
+    float nearZ = CDraw::GetNearClipZ();
+    float farZ = CDraw::GetFarClipZ();
     CVector t;
     *out = *MultiplyMatrixWithVector(&t, &gCamera.m_mViewMatrix, in);
     if (!(out->z > nearZ + 1.0f) && checkNear)
@@ -407,8 +407,8 @@ bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFa
     out->y = gScreenH * recip * out->y;
     *w = gScreenW * recip;
     *h = recip * gScreenH;
-    *w = 70.0 / gFov * *w;
-    *h = 70.0 / gFov * *h;
+    *w = 70.0 / CDraw::GetFOV() * *w;
+    *h = 70.0 / CDraw::GetFOV() * *h;
     return true;
 }
 

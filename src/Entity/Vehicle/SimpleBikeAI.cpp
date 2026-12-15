@@ -946,7 +946,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                             Func_41d610_41e(v);
                             veh->m_vehicleLowerFlagBytes[0] &= 0xfb;
                         }
-                    } else if ((float)veh->m_autoPilot.m_nStraightLineDistance + 5.0 < d && (gFrameCounter & 7) == 0) {
+                    } else if ((float)veh->m_autoPilot.m_nStraightLineDistance + 5.0 < d && (CTimer::m_FrameCounter & 7) == 0) {
                         veh->m_autoPilot.m_nTempAction = 0;
                         veh->m_autoPilot.m_nCarMission = (Func_4317b0_41e((CEntity*)v, &v->m_autoPilot.m_vecDestinationCoors, 1, 0) != 0) + (nine ? 8 : 0xc);
                     }
@@ -1383,7 +1383,7 @@ common:
         }
     }
     // every 16 frames, random cars while wanted: cruise speed 10 less one per nearby cop / gang ped
-    if ((gFrameCounter & 0xf) == 0xe && (veh->m_vehicleFlagBytes[0] & 1) && ((veh->m_typeStatus >> 3) == 2 || (veh->m_typeStatus >> 3) == 3) && veh->m_autoPilot.m_nCarMission == 1 && veh->m_nVehicleSubType == 0 && g_c98fcc) {
+    if ((CTimer::m_FrameCounter & 0xf) == 0xe && (veh->m_vehicleFlagBytes[0] & 1) && ((veh->m_typeStatus >> 3) == 2 || (veh->m_typeStatus >> 3) == 3) && veh->m_autoPilot.m_nCarMission == 1 && veh->m_nVehicleSubType == 0 && g_c98fcc) {
         int n = 0;
         for (int i = gPedPool->size; i;) {
             i--;

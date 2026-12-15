@@ -1,3 +1,4 @@
+#include "Draw.h"
 #include "RGBAEmptyDtor.h"
 #include "Common.h"
 #include "ShadowLights.h"
@@ -703,7 +704,7 @@ void RenderCoronaReflections() {
         CColPoint col;
         CEntity* hit;
         if (c->flags36 & 4) {
-            if (!((gFrameCounter + i) & 0xf) &&
+            if (!((CTimer::m_FrameCounter + i) & 0xf) &&
                 ProcessVerticalLine(&pos, -1000.0f, &col, &hit, true, false, false, false, true, false, 0))
                 c->groundDist = pos.z - col.point.z;
         } else if (ProcessVerticalLine(&pos, -1000.0f, &col, &hit, true, false, false, false, true, false, 0)) {
@@ -1014,7 +1015,7 @@ bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFa
 // (1e6 when off screen)
 // 0x731140
 void Func_731140() {
-    float d = gFarClip * 0.95f;
+    float d = CDraw::GetFarClipZ() * 0.95f;
     CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     float* sun = gSunDirs[gTimeCycleIndex];
     CVector p;
@@ -1259,10 +1260,10 @@ void CEntity::ProcessLightsForEntity() {
         {
             if (fl & 0x80)
                 intensity = (float)((1.0 - (rand() & 0x1f) * 0.012f) * intensity);
-            if ((fl & 0x200) && ((key + gFrameCounter) & 3))
+            if ((fl & 0x200) && ((key + CTimer::m_FrameCounter) & 3))
                 intensity = 0.0f;
             if (fl & 0x1000) {
-                unsigned k = (gFrameCounter + key) & 0x3f;
+                unsigned k = (CTimer::m_FrameCounter + key) & 0x3f;
                 if (k != 0) {
                     if (k == 1)
                         intensity = (float)(intensity * 0.5);

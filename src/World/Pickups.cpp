@@ -1086,7 +1086,7 @@ bool CPickup::Update(CPlayerPed* ped, CVehicle* vehicle, int player) {
             }
             case 0x15:
                 if (CPad::GetPad(1)->InputHowLongAgo() < 500) {
-                    gHudOn = 1;
+                    CHud::m_Wants_To_Draw_Hud = true;
                     AudioEngine.ReportFrontendAudioEvent(7, 0.0f, 1.0f);
                     collected = true;
                     Remove();
@@ -1119,7 +1119,7 @@ done:
 void CPickups::Update() {
     if (gReplayMode == 1)
         return;
-    int k = (int)(gFrameCounter & 0x1f) * 0x26c;
+    int k = (int)(CTimer::m_FrameCounter & 0x1f) * 0x26c;
     for (int i = k / 32; i < (k + 0x26c) / 32; i++) {
         CPickup* p = &gPickups[i];
         if (!p->m_nPickupType)
@@ -1154,7 +1154,7 @@ void CPickups::Update() {
     bool one = !tm->Func_61d280(0x2bd) && !gPlayerInfos[0].m_ped->m_intelligence->Func_61d280(0x640);
     if (gPlayerInfos[1].m_ped) // sic: the tasks are checked on player 1's ped again
         two = !gPlayerInfos[0].m_ped->m_intelligence->Func_61d280(0x2bd) && !gPlayerInfos[0].m_ped->m_intelligence->Func_61d280(0x640);
-    k = (int)(gFrameCounter % 6) * 0x26c;
+    k = (int)(CTimer::m_FrameCounter % 6) * 0x26c;
     for (int i = k / 6; i < (k + 0x26c) / 6; i++) {
         CPickup* p = &gPickups[i];
         if (!p->m_nPickupType || !(p->m_nFlags & 8))

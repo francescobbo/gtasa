@@ -19,6 +19,7 @@
 #include "Bike.h"
 #include "Wanted.h"
 #include "Timer.h"
+#include "tasks/TaskTimer.h"
 #include "EventGroup.h"
 #include "DamageCalc.h"
 #include "events/EventClasses.h"
@@ -611,7 +612,7 @@ CTask* CTaskComplexKillPedOnFoot::ControlSubTask(CPed* p) {
                     next = 0x3eb;
                     break;
                 }
-                if (((CTimer*)&timer_start)->IsOutOfTime() && m_PedToKill->m_pVehicle) {
+                if (((CTaskTimerData*)&timer_start)->IsOutOfTime() && m_PedToKill->m_pVehicle) {
                     t = m_PedToKill;
                     veh = t->m_pVehicle;
                     if (veh->IsPassenger(t) || veh->IsDriver(t)) {
@@ -693,7 +694,7 @@ CTask* CTaskComplexKillPedOnFoot::ControlSubTask(CPed* p) {
                     next = 0x2bf;
                     break;
                 }
-                if (!((CTimer*)&timer_start)->IsOutOfTime())
+                if (!((CTaskTimerData*)&timer_start)->IsOutOfTime())
                     break;
                 t = m_PedToKill;
                 {

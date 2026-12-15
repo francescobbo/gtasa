@@ -12,7 +12,7 @@
 // 0x41cd40 (Entity/Vehicle/SimpleBikeAI.cpp) returns the dword at this + 4 * i: an indexed getter of a class whose
 // first member is an array of dwords (pointers or ints). The Android source has many (CTaskManager::GetTask,
 // CPedClothesDesc::GetModel, CEventGroup::GetEvent...); nothing picks one. Moved out: 0x4219c0 (CVector2D),
-// 0x421fe0 (CTimer::Set), 0x422030 (CEventEditableResponse::SetResponseTaskType).
+// 0x421fe0 (CTaskTimerData::Set), 0x422030 (CEventEditableResponse::SetResponseTaskType).
 class CBulkView_41b0e0 {
 public:
     unsigned int Func_41cd40(int param_2);

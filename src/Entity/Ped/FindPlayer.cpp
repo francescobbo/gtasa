@@ -62,8 +62,6 @@ CVector gMapFallbackPosition; // 0xc0187c
 class CEntity;
 class CPed;
 struct RwRect;
-extern float gLODDistance;                                   // 0xccef24
-float Func_734240();                                   // 0x734240
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
 void Sprite2dInitPerFrame();                                           // 0x756aa0
 void Func_541b70();                                                    // 0x541b70
@@ -71,7 +69,6 @@ void Func_761290();                                                    // 0x7612
 void ShowFrame(RwCamera* cam);                                           // 0x637290
 extern int gScreenH;                                                   // 0xca3db4
 void Func_7612a0();         // 0x7612a0
-float Func_734240();         // 0x734240
 void StreamingEnableTimer(); // 0x57a920
 void Sprite2dInitPerFrame(); // 0x756aa0
 extern CAudioEngine AudioEngine;               // 0x93c998
@@ -91,7 +88,6 @@ extern float gTimeStep;        // 0xc0fd50
 extern char gCutsceneRunning;            // 0xbd6f3d
 extern char gInvertControls;            // 0xc007a2
 extern int gScreenH;             // 0xca3db4
-extern float gLODDistance;           // 0xccef24
 void StreamingDisableTimer();              // 0x57a8b0
 extern char gCutsceneRunning;                                 // 0xbd6f3d
 extern float gTimeStep;                  // 0xc0fd50

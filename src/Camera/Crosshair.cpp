@@ -151,7 +151,7 @@ void CCrosshair::Func_561a10(int player, CPad* pad) {
         return;
     CamShakeNoPos(&gCamera, 0.2f);
     float t = tanf((float)(gCamera.FindCamFOV() * 0.0174532924f * 0.5));
-    float s = t * y / gAspectRatio;
+    float s = t * y / CDraw::GetAspectRatio();
     CVector up = CVector(s * gCamera.m_cameraMatrix.at.x, gCamera.m_cameraMatrix.at.y * s, s * gCamera.m_cameraMatrix.at.z);
     t = tanf((float)(gCamera.FindCamFOV() * 0.0174532924f * 0.5));
     float xx = x;

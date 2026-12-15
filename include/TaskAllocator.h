@@ -51,7 +51,7 @@ public:
     CPed* target;                                             // +0x4 (referenced)
     int m_GroupTargetID;                                              // +0x8 a ped group index (gta-reversed, by use)
     CPed* m_Originator;                                            // +0xc (referenced) (gta-reversed, by use)
-    CTimer timer;                                             // +0x10
+    CTaskTimerData timer;                                             // +0x10
 };
 
 class CTaskAllocatorPlayerCommandAttack : public CTaskAllocatorAttack { // vtable 0x8bc1d4

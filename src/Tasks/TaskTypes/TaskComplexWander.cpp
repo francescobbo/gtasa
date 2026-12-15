@@ -24,6 +24,7 @@
 #include "ColSphere.h"
 #include "InteriorMgr.h"
 #include "Timer.h"
+#include "tasks/TaskTimer.h"
 #include "Vector2D.h"
 #include "SurfaceInfos.h"
 #include "EventGroup.h"
@@ -107,9 +108,9 @@ void CTaskComplexWander::UpdateDir(CPed* p) {
     unsigned short area = this->field_1c;
     if (area != 0xffff && gPaths.m_pPathNodes[area]) {
         CPathNode* node = gPaths.m_pPathNodes[this->field_1c] + ((unsigned int)b->node >> 16);
-        if (node && node->m_nNumLinks >= 3 && gFrameCounter != this->m_nLastUpdateDirFrameCount &&((char)b->m_nFlags & 1)) {
-            this->m_nLastUpdateDirFrameCount = gFrameCounter;
-            unsigned char r = (unsigned char)((ped->m_randomSeed + gFrameCounter * 3) % 100);
+        if (node && node->m_nNumLinks >= 3 && CTimer::m_FrameCounter != this->m_nLastUpdateDirFrameCount &&((char)b->m_nFlags & 1)) {
+            this->m_nLastUpdateDirFrameCount = CTimer::m_FrameCounter;
+            unsigned char r = (unsigned char)((ped->m_randomSeed + CTimer::m_FrameCounter * 3) % 100);
             if (r > 90)
                 newDir = (unsigned char)((char)b->m_nDir + 6) % 8;
             else if (r > 80)
@@ -2178,7 +2179,7 @@ CTask* CTaskComplexAvoidOtherPedWhileWandering::ControlSubTask(CPed* p) {
         ped->m_nFourthPedFlags &= ~0x40;
         return 0;
     }
-    CTimer* look = (CTimer*)&position_calculator;
+    CTaskTimerData* look = (CTaskTimerData*)&position_calculator;
     if (!look->set) {
         look->start = gTimeMs;
         look->length = 200;
@@ -2203,7 +2204,7 @@ CTask* CTaskComplexAvoidOtherPedWhileWandering::ControlSubTask(CPed* p) {
         float d2 = diff.MagnitudeSqr();
         CTask* t = (&((CPed*)other)->m_intelligence->m_TaskMgr)->GetSimplestActiveTask();
         bool skip = false;
-        if (t && ((CTimer*)&field_4c)->IsOutOfTime() && Func_6399d0(t)) {
+        if (t && ((CTaskTimerData*)&field_4c)->IsOutOfTime() && Func_6399d0(t)) {
             CPed* o = m_PedToAvoid;
             if (!(DotProduct(ped->m_matrix->up, o->m_matrix->up) < 0.9229999780654907)) {
                 CVector v1, v2;
@@ -2219,7 +2220,7 @@ CTask* CTaskComplexAvoidOtherPedWhileWandering::ControlSubTask(CPed* p) {
         }
         static float s_ca648c = 2.5f * 2.5f + 1.0; // 0xca648c (guard 0xca6490)
         if (!skip && !(s_ca648c < d2)) {
-            CTimer* tm = (CTimer*)&position_calculator;
+            CTaskTimerData* tm = (CTaskTimerData*)&position_calculator;
             if (!tm->IsOutOfTime())
                 return m_pSubTask;
             tm->start = gTimeMs;
@@ -2480,7 +2481,7 @@ CTask* CTaskComplexAvoidOtherPedWhileWandering::CreateFirstSubTask(CPed* p) {
     }
     ped->m_nFourthPedFlags |= 0x40;
     CTask* t = new CTaskSimpleGoToPoint(m_MoveState, &m_DetourTargetPt, 0.5f, 0, 0);
-    CTimer* tm = (CTimer*)&field_4c;
+    CTaskTimerData* tm = (CTaskTimerData*)&field_4c;
     tm->start = gTimeMs;
     tm->length = 2000;
     tm->set = 1;
@@ -3927,7 +3928,7 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorFixedPos>::ControlSubTask(
         int g = pl->m_playerData->m_nPlayerGroup;
         if (gPedGroups[g].membership.IsMember(ped)) {
             int st = ped->m_nMoveState;
-            if ((st == 5 || st == 6 || st == 7) && !((ped->m_randomSeed + gFrameCounter) & 0x3fff))
+            if ((st == 5 || st == 6 || st == 7) && !((ped->m_randomSeed + CTimer::m_FrameCounter) & 0x3fff))
                 ped->Say(0x5b, 0, 1.0f, 0, 0, 0);
         }
     }

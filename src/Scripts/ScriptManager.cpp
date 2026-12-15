@@ -1,4 +1,5 @@
 // Boundary: unproven: objmap low confidence; split by script-system free functions by address (0x468620-0x46f3a0): StartNewScript, ProcessScripts, InitScripts, script readers, etc. gta-reversed addresses and names were not used as proof.
+#include "TheScripts.h"
 #include "Common.h"
 #include "ColPoint.h"
 #include "PedIntelligence.h"
@@ -255,8 +256,6 @@ extern char gLiftCam;                                          // 0xce94ea
 extern char gEntryExitsDisabled;                                          // 0x9e2212
 extern char gIplLoadingDisabled;                               // 0x95c796
 extern short gFlashItem;                                       // 0xc36300
-extern float gCameraHeadingWhenPlayerIsAttached;                                         // 0xabbe1c
-extern float gCameraHeadingStepWhenPlayerIsAttached;                                         // 0xabbe18
 extern char gDisplayHud;                                          // 0xabbe20
 extern char gChainUp;                                          // 0xabb9ff
 extern char gChainDown;                                        // 0xabb9fe
@@ -308,6 +307,8 @@ extern char gScriptSpace[0x41ac8];
 extern char gReplayMode;
 CRunningScript* gActiveScripts;       // 0xb02d98
 CRunningScript* gIdleScripts;         // 0xac02cc
+float CTheScripts::fCameraHeadingWhenPlayerIsAttached; // 0xabbe1c
+float CTheScripts::fCameraHeadingStepWhenPlayerIsAttached; // 0xabbe18
 CRunningScript gScriptsArray[0x60]; // 0xb02da0 0x60 running scripts of 0xe0 name: Android CTheScripts::ScriptsArray
 tBuildingSwap gBuildingSwapArray[25];       // 0xabc3a0 building swaps: building, model, old model name: Android CTheScripts::BuildingSwapArray
 int gLastRandomPedId;                  // 0xabf014 set to -1 with gLastMissionPassedTime by 0x46dcc0 (0xabf010 is gUsedObjects[394].nModelIndex) name: Android CTheScripts::LastRandomPedId
@@ -667,9 +668,9 @@ loaded:
     if (!gMissionPackGame)
         gStreamedScripts.ReadStreamedScriptData(); // 0x475f50: the sizes and script-file index of each registered streamed script
     gForcedCarModel = -1;
-    gCameraHeadingWhenPlayerIsAttached = 0.0f;
+    CTheScripts::fCameraHeadingWhenPlayerIsAttached = 0.0f;
     gFailCurrentMission = 0;
-    gCameraHeadingStepWhenPlayerIsAttached = 0.0f;
+    CTheScripts::fCameraHeadingStepWhenPlayerIsAttached = 0.0f;
     gScriptPickupCycleIndex = 0;
     gFlag = 0;
     gDisplayNonMiniGameHelpMessages = 1;

@@ -271,7 +271,7 @@ public:
     float m_fDistToWavyWater; // +0xe4 the distance to the nearest wavy water (set by WaterLevel.cpp, read by the ambience audio; name by behaviour)
     float m_fWavyWaterLevel; // +0xe8 that water's level (z) (name by behaviour)
     float m_fFOVDuringInter; // +0xec (gta-reversed name; StoreValuesDuringInterPol 0x518a40 stores it)
-    float LODDistMultiplier; // +0xf0 (70 / gFov, then scaled by gLodDistScale); name: Android CCamera::LODDistMultiplier
+    float LODDistMultiplier; // +0xf0 (70 / CDraw::GetFOV(), then scaled by gLodDistScale); name: Android CCamera::LODDistMultiplier
     float GenerationDistMultiplier; // +0xf4 (copy of LODDistMultiplier before the scaling); name: Android CCamera::GenerationDistMultiplier
     float m_fAlphaSpeedAtStartInter; // +0xf8 (copy of the sub-camera's alpha speed, +0x40 of its CCam, by 0x522050); name: Android CCamera::m_fAlphaSpeedAtStartInter
     char pad_fc[0x100 - 0xfc];                   // +0xfc

@@ -206,8 +206,8 @@ bool ToScreenScaled_73bb20(CVector* in, CVector* out, float* sx, float* sy) {
     out->y = (float)gScreenH * r * out->y;
     *sx = (float)gScreenW * r;
     *sy = r * (float)gScreenH;
-    *sx = (float)(70.0 / gFov * *sx);
-    *sy = (float)(70.0 / gFov * *sy);
+    *sx = (float)(70.0 / CDraw::GetFOV() * *sx);
+    *sy = (float)(70.0 / CDraw::GetFOV() * *sy);
     return true;
 }
 

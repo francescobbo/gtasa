@@ -373,7 +373,7 @@ void ShutdownBirds() {
 void UpdateBirds() {
     CVector cam = *(gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());
     if (gCurrArea == 0 && gNumBirds < 6 && (unsigned char)(gClockHours - 6) <= 15 &&
-        (gFrameCounter & 0x1ff) == 6) {
+        (CTimer::m_FrameCounter & 0x1ff) == 6) {
         int n = RandomRange(1, 7 - gNumBirds);
         int type;
         if (gCamera.m_fDistToWavyWater < 30.0)
@@ -431,7 +431,7 @@ void UpdateBirds() {
             }
         }
     }
-    CBird* b = &gBirds[gFrameCounter % 6];
+    CBird* b = &gBirds[CTimer::m_FrameCounter % 6];
     if (b->active == 1) {
         float dy = b->pos.y - cam.y;
         float dx = b->pos.x - cam.x;

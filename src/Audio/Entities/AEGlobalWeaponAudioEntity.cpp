@@ -167,7 +167,7 @@ void CAEGlobalWeaponAudioEntity::Service() {
     switch (gAmbienceState) {
         case 0:
             if (gWeatherRegion == 1) {
-                if (gFrameCounter & 0x3ff)
+                if (CTimer::m_FrameCounter & 0x3ff)
                     break;
                 ((CPlaceable*)PLANE)->SetPosnV(CamPos_4e9());
                 float a = RandomFloat(0.0f, TWO_PI);
@@ -180,7 +180,7 @@ void CAEGlobalWeaponAudioEntity::Service() {
                 gAmbienceState = 1;
                 PickAmbientGunFire(&gAmbientGunShots, &gAmbientGunWeapon, &gAmbientGunDelay);
             } else if (gWeatherRegion != 3) {
-                if (gWeatherRegion != 4 && 0.5f <= gLowFog && !(gFrameCounter & 0x3ff)) {
+                if (gWeatherRegion != 4 && 0.5f <= gLowFog && !(CTimer::m_FrameCounter & 0x3ff)) {
                     if (Dist2_4e9(CamPos_4e9(), &gFogHornPosition) < gFogHornRadiusSqr && AEAudioHardware.IsSoundBankLoaded(0x3b, 0) && !gGateSound) {
                         s.Initialise(0x11, 0xd, this, gFogHornPosition, gFogHornVolume, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
                         (&s)->m_Speed = gFogHornFreq;

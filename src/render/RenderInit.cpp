@@ -106,7 +106,6 @@ float gDraft_93fd58 = 5.9604645e-8f; // 0x93fd58
 float gDraft_bfff24; // 0xbfff24
 class CEntity;
 class CPed;
-extern float gLODDistance;                                   // 0xccef24
 void Func_54b8e0();                                      // 0x54b8e0
 void RsRwTerminate();              // 0x637440
 void Sprite2dInitPerFrame();                                           // 0x756aa0
@@ -145,7 +144,6 @@ extern float gTimeStep; // 0xc0fd50
 extern float gTimeStep;        // 0xc0fd50
 extern char gCutsceneRunning;            // 0xbd6f3d
 extern int gScreenH;             // 0xca3db4
-extern float gLODDistance;           // 0xccef24
 extern char gRenderingMirror;            // 0xce9504
 RwImage* RsGrabScreen(RwCamera* camera);     // 0x637980
 float Func_755250();                       // 0x755250
@@ -160,7 +158,6 @@ void CameraSize(RwCamera* cam, RwRect* rect, float viewWindow, float aspect); //
 
 
 
-float gFov = 45.0f; // 0x94cc04 , an angle in degrees (times pi/360, then tan)
 // name: Android Terminate3D (ShutdownRenderWare + RsRwTerminate)
 // 0x54dc90
 void Terminate3D() {
@@ -188,17 +185,16 @@ bool Func_72a160(); // 0x72a160
 int Func_763ca0();  // 0x763ca0
 
 void Func_736da0(float a);                             // 0x736da0
-float Func_734240();                                   // 0x734240
 void Func_766fe0(RwCamera* cam);                           // 0x766fe0
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
 // 0x54da10
 bool BeginClearedFrame(char r, char g, char b, char r2, char g2, char b2, short a) {
-    Func_734240();
+    CDraw::CalculateAspectRatio();
     Func_736da0(255.0f);
     unsigned char clear[4] = {(unsigned char)r, (unsigned char)g, (unsigned char)b, (unsigned char)a};
     unsigned char fill[4] = {(unsigned char)r2, (unsigned char)g2, (unsigned char)b2, (unsigned char)a};
-    float aspect = gAspectRatio;
-    float t = (gFov * (PI / 360.0f));
+    float aspect = CDraw::GetAspectRatio();
+    float t = (CDraw::GetFOV() * (PI / 360.0f));
     CameraSize(gRwCamera, 0, tan(t), aspect);
     Func_766fe0(gRwCamera);
     RwCameraClear(gRwCamera, (RwRGBA *)clear, 2);
@@ -221,9 +217,9 @@ void RenderSkyBackdrop();   // 0x72c930
 // begins the 3d frame (the colours are unused): view window from the fov, cleared to 0xbfff40
 // 0x54db10
 bool Func_54db10(unsigned short, unsigned short, unsigned short, unsigned short, unsigned short, unsigned short, short) {
-    float t = (gFov * (PI / 360.0f));
-    Func_734240();
-    CameraSize(gRwCamera, 0, tan(t), gAspectRatio);
+    float t = (CDraw::GetFOV() * (PI / 360.0f));
+    CDraw::CalculateAspectRatio();
+    CameraSize(gRwCamera, 0, tan(t), CDraw::GetAspectRatio());
     Func_766fe0(gRwCamera);
     RwCameraClear(gRwCamera, (RwRGBA *)gClearColours, 6);
     if (!RsCameraBeginUpdate(gRwCamera))
@@ -278,7 +274,6 @@ int AttachPlugins() {
     return Func_763ca0() != 0;
 }
 
-float Func_734240();         // 0x734240
 void Sprite2dInitPerFrame(); // 0x756aa0
 extern CAudioEngine AudioEngine;               // 0x93c998
 void Func_766fe0(RwCamera* cam);                           // 0x766fe0
@@ -312,7 +307,7 @@ int Draft_54d990(RwCamera* param_1, const char* param_2) {
 RwCamera* Draft_54dcd0(RwCamera* param_1, int param_2, int param_3) {
     RwCamera* prevCam = gRwCamera;
     gRwCamera = param_1;
-    Func_734240();
+    CDraw::CalculateAspectRatio();
     RpWorldAddCamera(gWorld, gRwCamera);
     Func_766fe0(gRwCamera);
     RwCameraClear(gRwCamera, (RwRGBA *)gClearColours, 6);

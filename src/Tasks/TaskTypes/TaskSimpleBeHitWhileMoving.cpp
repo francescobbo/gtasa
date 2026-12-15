@@ -109,11 +109,11 @@ L_63fd26:
 L_63fdf2:
     if (esi == 0) goto L_63fe6a;
     v = esi->hier->totalTime;
-    r = ((unsigned)pp->m_randomSeed + gFrameCounter) % 1000u;
+    r = ((unsigned)pp->m_randomSeed + CTimer::m_FrameCounter) % 1000u;
     p0->m_nUnconsciousTimer = (int)((double)v * 1000.0 + (double)gTimeMs + 500.0 + (double)r);
     goto L_63ff32;
 L_63fe6a:
-    r = ((unsigned)pp->m_randomSeed + gFrameCounter) % 1000u;
+    r = ((unsigned)pp->m_randomSeed + CTimer::m_FrameCounter) % 1000u;
     p0->m_nUnconsciousTimer = (int)(r + gTimeMs + 1000);
     goto L_63ff32;
 L_63fe94:

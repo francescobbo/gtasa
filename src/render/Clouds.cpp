@@ -1,3 +1,4 @@
+#include "Draw.h"
 #include "RGBAEmptyDtor.h"
 #include "Common.h"
 #include "ShadowLights.h"
@@ -504,7 +505,7 @@ void RenderSky() {
             in.y = (float)(c->y - 100.0);
             in.z = (float)(c->z + 15.0);
             if (CalcScreenCoors(&in, &sc, &w, &h, false, true)) {
-                float z = gFarClip + gMoonZOffset_94c41c;
+                float z = CDraw::GetFarClipZ() + gMoonZOffset_94c41c;
                 RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
                 RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDONE);
                 RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
@@ -578,8 +579,8 @@ clouds:
             gLowCloudAngle_cca094 = atan2f(m->right.z, len);
         } else
             gLowCloudAngle_cca094 = 0.0f;
-        float farSave = gFarClip;
-        gFarClip = 1000.0f;
+        float farSave = CDraw::GetFarClipZ();
+        CDraw::SetFarClipZ(1000.0f);
         for (int i = 0; i < 12; i++) {
             CVector* c = CamPos_72b();
             in.x = (float)(gLowCloudX_94c008[i] * 800.0 + c->x);
@@ -590,7 +591,7 @@ clouds:
                               gLowCloudAngle_cca094, 0xff);
         }
         FlushSpriteBatch();
-        gFarClip = farSave;
+        CDraw::SetFarClipZ(farSave);
     }
     if (gRainbow_d0d034 != 0.0f) {
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, ((RwTexture*)gCoronaTextures[0])->raster);

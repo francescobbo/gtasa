@@ -435,8 +435,8 @@ public:
     CPed* m_Cop;                        // +0x10 the partner cop (registered reference)
     CPed* m_Suspect;                        // +0x14 the suspect (registered reference)
     // +0x18 and +0x24 are two CTaskTimer (12 bytes each: start, interval, started/stopped), named after gta-reversed's m_Timer1 / m_Timer2 (same offsets)
-    CTimer field_18;               // +0x18 m_Timer1 (start, length = interval, set/reset = started/stopped flags); zeroed by the ctor
-    CTimer field_24;               // +0x24 m_Timer2 (start, length = interval, set/reset flags), zeroed by the ctor
+    CTaskTimerData field_18;               // +0x18 m_Timer1 (start, length = interval, set/reset = started/stopped flags); zeroed by the ctor
+    CTaskTimerData field_24;               // +0x24 m_Timer2 (start, length = interval, set/reset flags), zeroed by the ctor
     unsigned char m_IsDriver : 1; // +0x30 bit 0 (gta-reversed, by use)
     unsigned char field_30_b1 : 1; // +0x30 bit 1 (0x2)
     unsigned char field_30_b2 : 1; // +0x30 bit 2 (0x4)
@@ -753,7 +753,7 @@ public:
     CVehicle* field_c;    // +0xc
     int m_enterMaxInterval;         // +0x10 the time allowed (<0: none) (gta-reversed, by use)
     int m_moveState;         // +0x14 6, passed on to the enter task's +0x24 (gta-reversed, by use)
-    CTimer field_18;      // +0x18
+    CTaskTimerData field_18;      // +0x18
 };
 
 class CTaskComplexEnterCarAsPassenger : public CTaskComplexEnterCar { // vtable 0x8b9b00
@@ -781,7 +781,7 @@ public:
     bool m_ShouldCarryOnAfterFallingOff;        // +0x18 (gta-reversed, by use)
     char pad_19[3];
     int m_MoveState;    // +0x1c 6, passed on to the enter task's +0x24 (gta-reversed, by use)
-    CTimer m_Timer; // +0x20 (gta-reversed, by use)
+    CTaskTimerData m_Timer; // +0x20 (gta-reversed, by use)
 };
 
 class CTaskComplexEnterCarAsPassengerWait : public CTaskComplex { // vtable 0x8b9758
@@ -1627,7 +1627,7 @@ public:
     void GetPointBesideDeadPed(CPed* ped, CVector* out);        // 0x6c5dd0 a point beside the dead ped, towards ped
     CTask* CreateSubTask(int type, CPed* ped);        // 0x6c5ea0
     CPed* m_deadPed;                                    // +0xc the dead ped (gta-reversed, by use)
-    CTimer field_10;                                  // +0x10
+    CTaskTimerData field_10;                                  // +0x10
     CVector m_targetPos;                                 // +0x1c (gta-reversed, by use)
     float m_targetHeading;                                   // +0x28 heading (gta-reversed, by use)
     CVector m_pedInitalPos;                                 // +0x2c (gta-reversed, by use)
@@ -1737,7 +1737,7 @@ public:
     char pad_21[0x3];
     int m_StartTime;  // +0x24 start time (gta-reversed, by use)
     int m_Time;  // +0x28 (gta-reversed, by use)
-    int timer_start;  // +0x2c a timer (start, +0x30 duration, +0x34 started; CTimer::IsOutOfTime 0x422000)
+    int timer_start;  // +0x2c a timer (start, +0x30 duration, +0x34 started; CTaskTimerData::IsOutOfTime 0x422000)
     int timer_duration;  // +0x30
     char timer_started; // +0x34
     char field_35; // +0x35
@@ -2276,7 +2276,7 @@ public:
     int GetTaskType();
     CVehicle* field_c; // +0xc
     int m_door;         // +0x10 the door (CTaskComplexLeaveCar's) (gta-reversed, by use)
-    CTimer field_14;      // +0x14
+    CTaskTimerData field_14;      // +0x14
 };
 
 class CTaskComplexSeekCoverUntilTargetDead : public CTaskComplex { // vtable 0x8b8934
@@ -2483,7 +2483,7 @@ public:
     char m_bSunbatheAnimsReferenced;                           // +0xf anim block B referenced (gta-reversed, by use)
     char m_bAborted;                          // +0x10 (gta-reversed, by use)
     char pad_11[3];
-    CTimer sunbathe_time;            // +0x14 the sunbathing time
+    CTaskTimerData sunbathe_time;            // +0x14 the sunbathing time
     int anim_variant;               // +0x20 anim variant (0..2)
     class CAnimBlock* m_pBeachAnimBlock; // +0x24 (gta-reversed, by use)
     class CAnimBlock* m_pSunbatheAnimBlock; // +0x28 (gta-reversed, by use)
@@ -2819,7 +2819,7 @@ public:
     float m_waitDistance;                                                      // +0xc radius (gta-reversed, by use)
     CEntity* m_aggressor;                                                  // +0x10 (gta-reversed, by use)
     CPed* m_backup;                                                     // +0x14 the backup ped (gta-reversed, by use)
-    CTimer m_timer;                                                    // +0x18 (gta-reversed, by use)
+    CTaskTimerData m_timer;                                                    // +0x18 (gta-reversed, by use)
 };
 
 class CTaskComplexWaitForBus : public CTaskComplex { // vtable 0x8b90dc

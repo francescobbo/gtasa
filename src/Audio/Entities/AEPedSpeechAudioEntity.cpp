@@ -1558,7 +1558,7 @@ short CAEPedSpeechAudioEntity::AddSayEvent(int a0, short a1, int a2, float a3, c
     if (gCamera.m_WideScreenOn && !IsGlobalContextPain(a1)) return -1;
     if (gGameLogicGameState == 2) return -1;
     if (a1 == 0x2d) {
-        if ((gFrameCounter & 0x3f)) return -1;
+        if ((CTimer::m_FrameCounter & 0x3f)) return -1;
         if (gPedConversationHappening) return -1;
         if (gPlayerConversationHappening) return -1;
     } else if (a1 == 0x165 && 0.5f > gUnderWaterness) return -1;

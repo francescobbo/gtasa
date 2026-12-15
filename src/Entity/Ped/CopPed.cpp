@@ -135,7 +135,7 @@ void CCopPed::ProcessControl() {
     if (!field_79d)
         return;
     if (IsOnScreen()) {
-        if (((unsigned)m_randomSeed + gFrameCounter & 0x1f) != 0x11)
+        if (((unsigned)m_randomSeed + CTimer::m_FrameCounter & 0x1f) != 0x11)
             return;
         CEntity* hit = 0;
         CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;

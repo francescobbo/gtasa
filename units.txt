@@ -200,7 +200,7 @@
 00548a80 0054a290   37  wip   src/Fx/Fire.cpp  CFire / CFireMgr (ceil stubs and GetDummyPos included; 0x549280 moved to FireExtinguishPoint.cpp); 0x5491a0, 0x5499e0 and 0x549b00 match; Boundary: unproven: objmap medium/low. CFireMgr::Init matches
 00549280 00549300    1  wip   src/Fx/FireExtinguishPoint.cpp  calls CFire::Extinguish, which 0x549b00 inlines; boundary inferred
 0054a290 0054b850    3  wip   src/Fx/FireUpdate.cpp  CFire::ProcessFire, CFireMgr::Update; Boundary: unproven: objmap high at 0x54a290
-0054b850 0054c190    8  wip   src/platform/GameStep.cpp  game shutdown / new game (0x54b9e0), one game step (0x54bc50 matched, audio zone position by value) and helpers; Boundary: unproven: objmap low
+0054b850 0054c190    8  wip   src/platform/GameStep.cpp  game shutdown / new game (0x54b9e0), one game step (0x54bc50 matched, audio zone position by value) and helpers. ColQuery.cpp emits CDraw::SetLODDistance (0x54b850) with ReInitGameObjectVariables (0x54ba50). Boundary unproven, objmap low
 0054bfe0 0054c010      1  wip   Collision/ColTriangleMove.cpp  ColQuery triangle pointer move (0x54bfe0); called from 0x54c010 in ColQuery.cpp; split out by the inlining trial (unproven boundary)
 0054c190 0054c800   17  wip   src/Core/PtrVec.cpp  CPtrIter / CPtrVec helpers and Draft_ functions in this run (interleaved with Maths and GameFlags); Boundary: unproven
 0054c9d0 0054ced0    7  wip   src/Core/Maths.cpp  LimitAngle, GetRadianAngleBetweenPoints, GetATanOfXY, GetNodeHeadingFromVector, SolveQuadratic; Boundary: unproven: objmap low
@@ -598,8 +598,9 @@
 0072b600 0072f340     16  wip   render/Clouds.cpp  clouds, sky, fog balls, low fog (boundary unproven; AddQuad_72b4a0 and CamPos helpers shared with Birds/Corona)
 0072f340 007321d0     22  wip   Fx/Corona.cpp  coronas, sun reflection, light registration (boundary unproven; 9/22 match)
 007321d0 00732f00     18  wip   Entity/Vehicle/LicensePlates.cpp  licence plate textures and clump plates (boundary unproven; 12/18 match including ShutdownCarPlateMgr)
-00732f00 00734240     12  wip   render/RoadSigns.cpp  road sign materials, glyphs, textures and atomics (boundary unproven; 5/12 match)
-00734240 00734cb0     16  wip   Fx/PlaneTrail.cpp  CPlaneTrail, RenderPlaneTrails, escalators. ShutdownEscalators (0x734c30 MATCH) inlines SwitchOff (0x734b00), 0x735310 calls both. gEscalators and g_ccef48 initialisers here
+00732f00 00734230     12  wip   render/RoadSigns.cpp  road sign materials, glyphs, textures and atomics (7/12 match)
+00734230 00734290      2  done  render/Draw.cpp  CDraw::SetFOV and CalculateAspectRatio (2/2 match). Adjacent Steam writes to the FOV and aspect ratio read by the camera accessors, grouped as in Android Renderer/Draw.cpp.
+00734290 00734cb0     15  wip   Fx/PlaneTrail.cpp  CPlaneTrail, RenderPlaneTrails, escalators. ShutdownEscalators (0x734c30 MATCH) inlines SwitchOff (0x734b00), 0x735310 calls both. gEscalators and g_ccef48 initialisers here
 00734cb0 00735c40      8  wip   Entity/Object/ObjGroups.cpp  object groups, CEscalator::Update/AddThisOne (boundary unproven: objmap medium)
 00735c40 00738350     46  wip   render/Font.cpp  GXT strings, font glyphs, text printing, font sprites (GxtStrcpy inlined into UpperGxtStr: one object run; 46/59 match)
 00738350 0073b280     25  wip   Breakable/Glass.cpp  (2 annotated) lights; start: medium objmap boundary; trace: 5 hit, not ours

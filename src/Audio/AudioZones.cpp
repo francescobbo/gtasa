@@ -90,7 +90,7 @@ void CAudioZones::SwitchAudioZone(const char* name, unsigned char on) {
 // after moving 20 units
 // 0x5146d0
 void CAudioZones::Update(bool force, CVector pos) {
-    if (!force && (gFrameCounter & 0xf) != 6) {
+    if (!force && (CTimer::m_FrameCounter & 0xf) != 6) {
         float dx = pos.x - gAudioZonePos_bfc034[0], dy = pos.y - gAudioZonePos_bfc034[1], dz = pos.z - gAudioZonePos_bfc034[2];
         if (sqrt(dy * dy + dx * dx + dz * dz) < 20.0f)
             return;

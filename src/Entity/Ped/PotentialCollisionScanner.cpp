@@ -21,6 +21,7 @@
 #include "EventScanner.h"
 #include "PedIntelligence.h"
 #include "Timer.h"
+#include "tasks/TaskTimer.h"
 #include "Sector.h"
 #include "Scripted2dEffects.h"
 #include "DataGlobalsC.h"
@@ -217,7 +218,7 @@ void CPedPotentialCollisionScanner::Func_622b40(CPed* ped, CEntity* a) {
 
 // 0x622e30
 void CObjectPotentialCollisionScanner::ScanForObjectPotentialCollisionEvents(CPed* ped) {
-    CTimer* tm_ = &m_timer;
+    CTaskTimerData* tm_ = &m_timer;
     if (!tm_->set) {
         tm_->set = 1;
         tm_->start = gTimeMs;

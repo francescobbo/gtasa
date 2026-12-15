@@ -1,4 +1,5 @@
 // Boundary: unproven: objmap low confidence; split by CMissionCleanup functions (mangled names), split from the script range. gta-reversed addresses and names were not used as proof.
+#include "TheScripts.h"
 #include "PlayerInfo.h"
 #include "Common.h"
 #include "Pad.h"
@@ -235,8 +236,6 @@ extern char gLiftCam;                                          // 0xce94ea
 extern char gEntryExitsDisabled;                                          // 0x9e2212
 extern char gIplLoadingDisabled;                               // 0x95c796
 extern short gFlashItem;                                       // 0xc36300
-extern float gCameraHeadingWhenPlayerIsAttached;                                         // 0xabbe1c
-extern float gCameraHeadingStepWhenPlayerIsAttached;                                         // 0xabbe18
 extern char gDisplayHud;                                          // 0xabbe20
 extern char gChainUp;                                          // 0xabb9ff
 extern char gChainDown;                                        // 0xabb9fe
@@ -493,8 +492,8 @@ void CMissionCleanup::Process() {
     gRadarShowBlipOnAllLevels = 0;
     gHideAllFrontEndMapBlips = 0;
     Func_74ec70(0);
-    gCameraHeadingWhenPlayerIsAttached = 0.0f;
-    gCameraHeadingStepWhenPlayerIsAttached = 0.0f;
+    CTheScripts::fCameraHeadingWhenPlayerIsAttached = 0.0f;
+    CTheScripts::fCameraHeadingStepWhenPlayerIsAttached = 0.0f;
     gMessageWidth = 0;
     gDisplayHud = 1;
     gChainUp = 1;

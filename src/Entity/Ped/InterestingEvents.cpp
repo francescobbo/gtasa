@@ -71,7 +71,7 @@ CInterestingEvents::CInterestingEvents() {
     m_nInterestingEvent = (char)0xff;
     m_nLastScanTimeUpdate = 0;
     m_scanFlags = (m_scanFlags & 0xfe) | 0xe;
-    m_CurrentFrameCounter = gFrameCounter - 1;
+    m_CurrentFrameCounter = CTimer::m_FrameCounter - 1;
     for (int i = 0; i < 8; i++) {
         refs[i].field_0 = 0;
         refs[i].field_4 = 0;
@@ -150,8 +150,8 @@ void CInterestingEvents::Add(int what, CPed* ped) {
     if (!(m_scanFlags & 1) || !ped)
         return;
     CVector cam = gCamera.m_cams[gCamera.m_nActiveCam].m_vecSource;
-    if (m_CurrentFrameCounter != (int)gFrameCounter) {
-        m_CurrentFrameCounter = gFrameCounter;
+    if (m_CurrentFrameCounter != (int)CTimer::m_FrameCounter) {
+        m_CurrentFrameCounter = CTimer::m_FrameCounter;
         CEntity* pl = (CEntity*)FindPlayerPed(-1);
         CVector* pp = pl->m_matrix ? &pl->m_matrix->pos : (CVector*)&pl->m_placement;
         CVector d;

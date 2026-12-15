@@ -1260,7 +1260,7 @@ bool CTaskSimpleGetUp::StartGetUpAnim(CPed* p) {
         CEntity* v = ped->m_ignoredCollisionEntity;
         if (!v || (v->m_typeStatus & 7) != 2 || ((CVehicle*)v)->m_nVehicleType == 9 || ((CVehicle*)v)->m_nVehicleSubType == 2 || !IsVehiclePointerValid((CVehicle*)v))
             goto getup;
-        if (!((ped->m_randomSeed + gFrameCounter - 3) & 7)) {
+        if (!((ped->m_randomSeed + CTimer::m_FrameCounter - 3) & 7)) {
             CEntity* e = ped->m_ignoredCollisionEntity;
             if (ProcessColModels(ped->m_matrix, gModelInfos[ped->m_modelIndex]->m_pColModel,
                                         e->GetMatrix(), gModelInfos[e->m_modelIndex]->m_pColModel,

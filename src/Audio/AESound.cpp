@@ -389,12 +389,12 @@ void CAESound::SetPosition(CVector v) {
         m_CurrPos = v;
         m_CurrCamDist = GetSoundDistanceToCamera(v.x, v.y, v.z);
         m_PrevCamDist = m_CurrCamDist;
-        m_LastFrameUpdatedAt = (int&)gFrameCounter;
+        m_LastFrameUpdatedAt = (int&)CTimer::m_FrameCounter;
         (unsigned&)m_CurrTimeUpdateMs = gTimeMs;
         (unsigned&)m_PrevTimeUpdateMs = gTimeMs;
         return;
     }
-    if ((int&)gFrameCounter != m_LastFrameUpdatedAt) {
+    if ((int&)CTimer::m_FrameCounter != m_LastFrameUpdatedAt) {
         m_PrevCamDist = m_CurrCamDist;
         int ox = (int&)m_CurrPos.x, oy = (int&)m_CurrPos.y, oz = (int&)m_CurrPos.z;
         (int&)m_PrevPos.x = ox;
@@ -405,7 +405,7 @@ void CAESound::SetPosition(CVector v) {
         m_CurrPos.y = v.y;
         m_CurrPos.z = v.z;
         m_CurrCamDist = GetSoundDistanceToCamera(v.x, v.y, v.z);
-        m_LastFrameUpdatedAt = (int&)gFrameCounter;
+        m_LastFrameUpdatedAt = (int&)CTimer::m_FrameCounter;
         (unsigned&)m_CurrTimeUpdateMs = gTimeMs;
         return;
     }
