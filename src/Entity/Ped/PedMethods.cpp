@@ -728,11 +728,10 @@ float LimitAngle(float a);                               // 0x54ca40
 void CPed::PositionOnAttachedEntity() {
     CEntity* att = this->m_attachedTo;
     if (!att) return;
-    char mat[0x40];  // CMatrix temporary (asm -0x6c)
-    char seg[0x40];  // asm -0xc0
-    char out[0xc];   // asm -0x78
-    float off[3];    // asm -0x24: offset handed to 0x5b3260
-    float acc[3];    // asm -0x3c: not initialised in the asm
+    CMatrix mat;     // asm -0x6c
+    CMatrix seg;     // asm -0xc0
+    CVector out;     // asm -0x78
+    CVector off;     // asm -0x24: offset handed to 0x5b3260
     float h;
     // sic: the entity is read as an automobile only when its model is 0x220
     if (att->m_modelIndex != 0x220 || ((CAutomobile*)att)->m_aCarNodes[21] == 0 ||
@@ -741,23 +740,23 @@ void CPed::PositionOnAttachedEntity() {
             ((CPlaceable*)att)->AllocateMatrix();
             att->m_placement.UpdateMatrix(att->m_matrix);
         }
-        *(CMatrix*)mat = *att->m_matrix;
-        off[0] = m_attachOffset.x;
-        off[1] = m_attachOffset.y;
-        off[2] = m_attachOffset.z;
+        mat = *att->m_matrix;
+        off.x = m_attachOffset.x;
+        off.y = m_attachOffset.y;
+        off.z = m_attachOffset.z;
     } else {
-        ((CMatrix*)mat)->Attach(RwFrameGetLTM(((CAutomobile*)att)->m_aCarNodes[21]), false);
-        ((CMatrix*)mat)->Detach();
-        off[0] = m_attachOffset.x;
-        off[1] = m_attachOffset.y;
-        off[2] = (float)(m_attachOffset.z + 1000.0);
+        mat.Attach(RwFrameGetLTM(((CAutomobile*)att)->m_aCarNodes[21]), false);
+        mat.Detach();
+        off.x = m_attachOffset.x;
+        off.y = m_attachOffset.y;
+        off.z = (float)(m_attachOffset.z + 1000.0);
     }
-    CVector* d = Multiply3x3_MV((CVector*)out, (CMatrix*)mat, (CVector*)off);
-    acc[0] = d->x;
-    acc[1] = d->y;
-    acc[2] = d->z;
-    float* mf = (float*)mat;
-    h = atan2(-mf[4], mf[5]);
+    // the offset, rotated by the entity's matrix, moves the matrix's position (asm -0x3c = mat + 0x30)
+    CVector* d = Multiply3x3_MV(&out, &mat, &off);
+    mat.pos.x = d->x + mat.pos.x;
+    mat.pos.y = d->y + mat.pos.y;
+    mat.pos.z = d->z + mat.pos.z;
+    h = atan2(-mat.up.x, mat.up.y);
     float x = LimitAngle(h);
     // m_pedType 0 and 1 (players) skip the heading lerp below
     if (this->m_pedType != 0 && this->m_pedType != 1) {
@@ -791,11 +790,9 @@ void CPed::PositionOnAttachedEntity() {
         }
         m_fCurrentRotation = LimitAngle(m_fCurrentRotation);
     }
-    (void)mf;
-    (void)acc;
-    ((CMatrix*)seg)->SetRotateZ(m_fCurrentRotation - h);
-    *(CMatrix*)mat = *(CMatrix*)mat * *(CMatrix*)seg;
-    this->SetMatrix((CMatrix*)mat);
+    seg.SetRotateZ(m_fCurrentRotation - h);
+    mat = mat * seg;
+    this->SetMatrix(&mat);
     CEntity* a2 = this->m_attachedTo;
     unsigned char bVar6 = a2->m_typeStatus & 7;
     if (bVar6 == 2 || bVar6 == 4) {
@@ -806,8 +803,6 @@ void CPed::PositionOnAttachedEntity() {
     }
     m_nPedFlags |= 1;
     m_standingOnEntity = 0;
-    ((CMatrix*)seg)->~CMatrix();
-    ((CMatrix*)mat)->~CMatrix();
 }
 
 // 0x5fbe10
