@@ -103,6 +103,74 @@ class C2Tests(unittest.TestCase):
             self.assertNotIn("XYZ", text.getvalue())
             self.assertNotIn("alloc", text.getvalue())
 
+    def test_field_provenance(self):
+        with patch.object(c2, "resolve", return_value=("u.cpp", "?F")), \
+                patch.object(c2, "orig_s", return_value="orig.s"), patch.object(c2, "c2run") as call:
+            c2.one(0x1234, "fields", ["--at", "1238", "--bundle", "trace.json", "--json=field.json"])
+            call.assert_called_once_with("c2fields", "u.cpp", "--func", "?F", "--asm-vs", "orig.s",
+                                         "--at", "1238", "--bundle", str(Path("trace.json").absolute()),
+                                         "--json=" + str(Path("field.json").absolute()), "--", *c2.FLAGS)
+
+    def test_try_x87(self):
+        src = str(self.root / "Camera.cpp")
+        with patch.object(c2, "resolve", return_value=(src, "?Process@CCamera@@QAEXXZ")) as resolve, \
+                patch.object(c2, "orig_s", return_value="orig.s"), patch.object(c2, "c2run") as call:
+            c2.one(0x5397c0, "realize", ["try-x87", "--help"])
+            call.assert_called_once_with("realize", "try-x87", "--help")
+            resolve.assert_not_called()
+            c2.one(0x5397c0, "realize", ["try-x87", "--at", "53a1ce", "--src", src,
+                                         "--bundle", "trace.json", "--out", "variants", "--json=result.json"])
+            resolve.assert_called_once_with(0x5397c0, src)
+            call.assert_called_with("realize", "try-x87", src, "--func", "?Process@CCamera@@QAEXXZ",
+                                    "--asm-vs", "orig.s", "--at", "53a1ce",
+                                    "--bundle", str(Path("trace.json").absolute()),
+                                    "--out", str(Path("variants").absolute()),
+                                    "--json=" + str(Path("result.json").absolute()), "--", *c2.FLAGS)
+
+    def test_scratch_help_without_compile(self):
+        with patch.object(c2, "c2run") as call, patch.object(c2, "scratch") as trace:
+            c2.one(0x1234, "realize", ["try-scratch", "--help"])
+            call.assert_called_once_with("realize", "try-scratch", "--help")
+            trace.assert_not_called()
+
+    def test_scratch_provenance_cache(self):
+        src = self.root / "Camera.cpp"
+        src.touch()
+        listing = self.out / "Camera.asm"
+        snap = self.out / "scratch.json"
+        target = self.out / "scratch_target.json"
+        def invoke(tool, *args, **kwargs):
+            if tool == "c2scratch.py":
+                self.assertTrue(kwargs["capture"])
+                for path in (listing, snap, target):
+                    path.touch()
+                return subprocess.CompletedProcess(args, 0, "phase report", "")
+            return 0
+
+        with patch.dict(sys.modules, {"stackmap": None}), patch.object(c2, "EXE", str(src)), \
+                patch.object(c2, "resolve", return_value=(str(src), "?F")), \
+                patch.object(c2, "orig_s", return_value="orig.s"), patch.object(c2, "c2run", side_effect=invoke) as call:
+            args = ["why-scratch", "--src", str(src), "--pick", "398"]
+            for extra, expected in (([], 2), ([], 1), (["--fresh"], 2)):
+                call.reset_mock()
+                c2.one(0x1234, "realize", args + extra)
+                self.assertEqual(call.call_count, expected)
+                call.assert_called_with("realize", "why-scratch", str(snap), "--target", str(target),
+                                        "--src", str(src), "--asm", str(listing), "--asm-vs", "orig.s",
+                                        "--pick", "398")
+            call.reset_mock()
+            c2.one(0x1234, "realize", ["try-scratch", "--src", str(src), "--pick", "398",
+                                      "--out", "my variants", "--json=rank.json", "--dry-run"])
+            call.assert_called_once_with(
+                "realize", "try-scratch", str(snap), "--target", str(target),
+                "--src", str(src), "--asm", str(listing), "--asm-vs", "orig.s",
+                "--pick", "398", "--out", str(Path("my variants").absolute()),
+                "--json=" + str(Path("rank.json").absolute()), "--dry-run", "--", *c2.FLAGS)
+            target.unlink()
+            call.reset_mock()
+            c2.one(0x1234, "realize", args.copy())
+            self.assertEqual(call.call_count, 2)
+
 
 if __name__ == "__main__":
     unittest.main()

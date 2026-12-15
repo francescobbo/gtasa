@@ -6,10 +6,17 @@ Usage: c2.py list                           discover Python tools and Rust binar
        c2.py <addr> raw [--src FILE] TOOL [ARGS...]   expand @src @func @flags @orig @va @exe @dir @obj @regs @slots @scratch @target
        c2.py <addr> rasim COMMAND [--snap FILE | --fresh] [ARGS...]  register or scratch snapshot, generated if missing
        c2.py <addr> x87 | x87round | x87vals [--ours] | fpp [--at-orig VA]    floating point diagnostics
+       c2.py <addr> fields [--at VA] [--bundle FILE]    trace field symbols behind x87 operand order
        c2.py <addr> sched | schedwant | force | trace | scratch-trace | inline   inline = MSVC 16.00 symbol events
        c2.py <addr> solve sorts|check|slots [ARGS...]    c2solve, including snapshot and listing for slots
+       c2.py <addr> solve x87 [--max-symbols N] [ARGS...]   sorts with x87 fold pairing, local byte weights,
+                                                 edit sizes 1..8 and 8 changed symbols across inline expansions
        c2.py <addr> symkeys COMMAND [ARGS...] | slot-search | slot-orig
        c2.py <addr> realize edit|scratch|slots|auto | effectmine mine|query
+       c2.py <addr> realize why-scratch [--pick N] [--want REG] [--fresh]   trace the cursor and replay alternatives
+       c2.py <addr> realize try-scratch [--pick N] [--dry-run] [--top N] [--out DIR]   test source edits with stock cl
+       c2.py <addr> realize try-x87 --at VA [--android-dwarf armv7|arm64] [--src FILE] [--bundle FILE] [--dry-run] [--top N] [--out DIR]
+                                                 generate and rank source edits for a reversed x87 operation
        c2.py <addr> loadcse | constregs | icount | feshape | framefields | lift | il2c | judge
        c2.py <addr> helpersweep | rwsweep | regroles | sulever
        c2.py <addr> slots [--src FILE] [--search] [ARGS]     stack-slot colouring vs the original (writes snap.json)
@@ -151,7 +158,7 @@ def take(args, option):
 def paths(mode, args):
     """Address commands run in c2scope. Keep user-supplied file paths relative to the caller."""
     options = set("--asm --asm-vs --asm-save --asm-ours --orig-src --source --want-src --export "
-                  "--keep --from-keep --log --bundle --out -o --directives --write-directives "
+                  "--keep --from-keep --log --locals --bundle --out -o --directives --write-directives "
                   "--sites-file --batch --match --vs --regmap --json".split())
     if mode == "fpp":
         options.add("--diff")  # il --diff takes pass names
@@ -260,6 +267,7 @@ def slot_search(addr, variant, d, args, img, solve):
 
 
 SOURCE_TOOLS = {
+    "fields": "c2fields",
     "x87": "c2x87", "x87round": "x87round", "fpp": "c2fpp", "force": "c2force",
     "sched": "c2sched", "schedwant": "schedwant", "trace": "c2trace", "scratch-trace": "c2scratch",
     "inline": "symkeys", "solve": "c2solve", "il2c": "il2c",
@@ -271,7 +279,7 @@ SOURCE_TOOLS = {
 def source_command(mode, addr, d, src, fn, args, img):
     tool = SOURCE_TOOLS[mode]
     before, extra = [], []
-    compare = mode in ("force", "icount", "lift", "judge", "regroles", "helpersweep", "rwsweep", "solve", "effectmine")
+    compare = mode in ("fields", "force", "icount", "lift", "judge", "regroles", "helpersweep", "rwsweep", "solve", "effectmine")
     if mode == "x87round":
         extra = img
     elif mode == "fpp" and "--at-orig" in args:
@@ -308,17 +316,59 @@ def source_command(mode, addr, d, src, fn, args, img):
                 before = ["--from", sub]
             elif sub == "auto":
                 before = ["--from-rasim", "auto"]
-            elif sub != "edit":
-                sys.exit("realize expects edit, slots, scratch or auto")
+            elif sub not in ("edit", "try-x87"):
+                sys.exit("realize expects edit, slots, scratch, why-scratch, try-scratch, try-x87 or auto")
     if compare and "--asm-vs" not in args:
         extra += ["--asm-vs", orig_s(addr, d)]
     if compare and mode in ("force", "icount", "regroles", "schedwant") and "--asm-func" not in args:
         extra += ["--asm-func", fn]
     if mode == "solve":
+        if sub == "x87":
+            sub = "sorts"
+            extra += ["--x87-folds", "--byte-weighted"]
+            if not any(k == "--max-symbols" or k.startswith("--max-symbols=") for k in args):
+                extra += ["--max-symbols", "8"]
+            if not any(k == "--n" or k.startswith("--n=") for k in args):
+                extra += ["--n", "1,2,3,4,5,6,7,8"]
         if sub not in ("sorts", "check") or (sub == "check" and "--edits" not in args):
-            sys.exit("solve expects sorts, slots or check --edits EDITS")
+            sys.exit("solve expects sorts, x87, slots or check --edits EDITS")
         return bridge("sorts", sub, src, "--func", fn, *extra, *args, "--", *FLAGS)
     return c2run(tool, *before, src, "--func", fn, *extra, *args, "--", *FLAGS)
+
+
+def scratch_stamp(src, d):
+    """A variant or another trace in the address directory can replace just the listing."""
+    files = (Path(src), Path(EXE), Path(d, Path(src).stem + ".asm"),
+             Path(d, "scratch.json"), Path(d, "scratch_target.json"))
+    if all(p.is_file() for p in files):
+        return "".join(f"{p.resolve()} {p.stat().st_mtime_ns}\n" for p in files)
+
+
+def realize_scratch(addr, variant, d, sub, args):
+    """Keep the pick IDs, listing and target from the same traced compile."""
+    if "--help" in args or "-h" in args:
+        return c2run("realize", sub, "--help")
+    src = variant
+    if not src:
+        import stackmap as SM
+        src = SM.find(addr)[0]
+    snap = Path(d, "scratch.json")
+    target = Path(d, "scratch_target.json")
+    listing = Path(d, Path(src).stem + ".asm")
+    fresh = "--fresh" in args
+    if fresh:
+        args.remove("--fresh")
+    stamp = Path(d, "scratch.source")
+    if fresh or not stamp.is_file() or stamp.read_text() != scratch_stamp(src, d):
+        rc = scratch(addr, variant, d, ["--brief"], quiet=True)
+        if rc:
+            return rc
+        if not stamp.is_file():
+            sys.exit("Scratch trace did not produce a listing, snapshot and aligned target.")
+    if sub == "try-scratch":
+        args = [*args, "--", *FLAGS]
+    return c2run("realize", sub, str(snap), "--target", str(target),
+                 "--src", src, "--asm", str(listing), "--asm-vs", orig_s(addr, d), *args)
 
 
 def one(addr, mode, rest):
@@ -340,6 +390,11 @@ def one(addr, mode, rest):
     if mode == "slot-orig":
         return c2run("c2slots", "orig", *img, *rest)
     paths(mode, rest)
+    if mode == "realize" and rest[:1] == ["try-x87"] and ("--help" in rest or "-h" in rest):
+        print("GTA option: --android-dwarf armv7|arm64 reads the sibling Android object archive.")
+        return c2run("realize", "try-x87", "--help")
+    if mode == "realize" and rest and rest[0] in ("why-scratch", "try-scratch"):
+        return realize_scratch(addr, variant, d, rest[0], rest[1:])
     if mode == "slot-search" or (mode == "solve" and rest[:1] == ["slots"]):
         return slot_search(addr, variant, d, rest[1:] if mode == "solve" else rest, img, mode == "solve")
     if mode == "x87round" and "--orig-only" in rest:
@@ -359,6 +414,24 @@ def one(addr, mode, rest):
             "lod-why", "reg-blame", "slotdiff", "slotscore", "regs"):
         sys.exit(f"Unknown address command {mode!r}. Run c2.py --help or use raw TOOL.")
     src, fn = resolve(addr, variant)
+    if mode == "realize" and rest[:1] == ["try-x87"]:
+        arch = take(rest, "--android-dwarf")
+        if arch is not None:
+            import androidlocals
+            import json
+            import stackmap
+            import tempfile
+            if arch not in ("armv7", "arm64") or any(x.split("=")[0] == "--locals" for x in rest):
+                sys.exit("choose --android-dwarf armv7 or arm64, or supply --locals separately")
+            archive = Path(M.ROOT).parent / "gtasa-android-matching" / "orig" / arch / "pieces.tar.zst"
+            try:
+                evidence = androidlocals.extract(archive, Path(stackmap.find(addr)[0]).stem, fn)
+            except (OSError, ValueError) as error:
+                sys.exit(f"Android DWARF: {error}")
+            with tempfile.TemporaryDirectory(dir=d) as tmp:
+                path = Path(tmp).resolve() / "locals.json"
+                path.write_text(json.dumps(dict(evidence, arch=arch)))
+                return source_command(mode, addr, d, src, fn, [*rest, "--locals", str(path)], img)
     if mode in SOURCE_TOOLS:
         return source_command(mode, addr, d, src, fn, rest, img)
     if mode == "il":
@@ -701,7 +774,7 @@ def scan(args):
     print(f"-> {os.path.relpath(os.path.join(OUT, 'scan.tsv'), M.ROOT)}  (then: tools/c2.py <addr> slots --search / regmap)")
 
 
-def scratch(addr, variant, d, rest):
+def scratch(addr, variant, d, rest, *, quiet=False):
     """Rank changes in compiler pick order. Each replay includes the previous edits."""
     import argparse
     import scratchsearch
@@ -724,11 +797,21 @@ def scratch(addr, variant, d, rest):
         if variant:
             parser.error("--replay cannot be combined with --src")
     else:
-        src, fn = resolve(addr, variant)
+        src, fn = resolve(addr, variant, os.path.join(d, "source.obj") if variant else None)
         if os.path.exists(target):
             os.remove(target)  # Never replay a previous compile if alignment failed.
         rc = c2run("c2scratch.py", src, "--func", fn, "--phase", orig_s(addr, d), "--by", "block",
-                   "--export", snap, "--keep", d, *(["--brief"] if args.brief else []), "--", *FLAGS)
+                   "--export", snap, "--keep", d, *(["--brief"] if args.brief else []), "--", *FLAGS,
+                   capture=quiet)
+        if quiet:
+            if rc.returncode or not os.path.isfile(target):
+                sys.stderr.write(rc.stdout)
+            sys.stderr.write(rc.stderr)
+            rc = rc.returncode
+        stamp = Path(d, "scratch.source")
+        stamp.unlink(missing_ok=True)
+        if not rc and (identity := scratch_stamp(src, d)):
+            stamp.write_text(identity)
         if rc or not args.steps:
             return rc
     if not all(map(os.path.isfile, (snap, target))):
