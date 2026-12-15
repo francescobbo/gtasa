@@ -13,6 +13,15 @@ ninja -C build/macos/cmake                          # -> build/macos/cmake/libgt
 ninja -C build/macos/cmake gta_sa                   # the executable: lists what is still undefined
 ```
 
+Run from anywhere: `--game-dir` (or `GTA_GAME_DIR`) names the game folder; without it, the current directory is
+the game folder. The path must be at most 96 bytes (the game's root buffer is 128): use a symlink otherwise.
+
+```
+build/macos/cmake/gta_sa --game-dir ~/Projects/gta-sa
+```
+
+Configure with `-DGTA_LIBRW_GL3=ON` to draw (the default backend is librw's null one).
+
 Needs `brew install sdl3 libvorbis`. libjpeg is built from `third_party/jpeg-6b` (the system one is another
 version and rejects 6b's struct layout).
 

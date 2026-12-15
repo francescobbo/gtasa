@@ -7,6 +7,8 @@
 #include <sys/ucontext.h>
 #include <string.h>
 #include <unistd.h>
+#include <errno.h>
+#include <limits.h>
 
 // A crash prints the faulting address and the call stack to stderr (a run under lldb is too slow to reach some
 // crashes), then takes the default action (the crash report, the exit status).
@@ -40,12 +42,72 @@ static void PortInstallCrashHandler() {
     for (int sig : {SIGSEGV, SIGBUS, SIGILL, SIGFPE, SIGABRT}) sigaction(sig, &sa, nullptr);
 }
 
+// --game-dir <path> (or --game-dir=<path>, or GTA_GAME_DIR): the folder with the game's data (models/, data/,
+// audio/, ...). The game takes its root from the working directory at start (gCurrentDir, 0xbfedc0), so main()
+// changes into the folder before anything else runs. The option is removed from the game's command line.
+// gCurrentDir holds 128 bytes and the game appends subfolders to it: a long path is refused.
+static const size_t kMaxGameDir = 96;
+
+static void PortUsage(const char* argv0) {
+    fprintf(stderr, "usage: %s [--game-dir <path>] [game options]\n"
+                    "  --game-dir <path>  the GTA San Andreas folder (default: GTA_GAME_DIR, else the current directory)\n",
+            argv0);
+}
+
+// Returns false on a bad option (the message is printed).
+static bool PortTakeGameDir(int& argc, char** argv) {
+    const char* dir = getenv("GTA_GAME_DIR");
+    int out = 1;
+    for (int i = 1; i < argc; i++) {
+        const char* a = argv[i];
+        if (!strcmp(a, "--game-dir")) {
+            if (i + 1 >= argc) {
+                fprintf(stderr, "[port] --game-dir needs a path\n");
+                PortUsage(argv[0]);
+                return false;
+            }
+            dir = argv[++i];
+        } else if (!strncmp(a, "--game-dir=", 11)) {
+            dir = a + 11;
+        } else if (!strcmp(a, "--help") || !strcmp(a, "-h")) {
+            PortUsage(argv[0]);
+            exit(0);
+        } else {
+            argv[out++] = argv[i];
+        }
+    }
+    argc = out;
+    argv[argc] = nullptr;
+    if (!dir || !*dir)
+        return true;  // the current directory, as before
+    char full[PATH_MAX];
+    if (!realpath(dir, full)) {
+        fprintf(stderr, "[port] game folder %s: %s\n", dir, strerror(errno));
+        return false;
+    }
+    if (strlen(full) > kMaxGameDir) {
+        fprintf(stderr, "[port] game folder path is too long for the game (%zu bytes, at most %zu): %s\n"
+                        "       use a shorter path or a symlink to it\n",
+                strlen(full), kMaxGameDir, full);
+        return false;
+    }
+    if (chdir(full)) {
+        fprintf(stderr, "[port] game folder %s: %s\n", full, strerror(errno));
+        return false;
+    }
+    if (access(port::Path("data\\gta.dat").c_str(), F_OK) != 0)  // any case, as the game opens it
+        fprintf(stderr, "[port] warning: %s has no data/gta.dat; is it the game folder?\n", full);
+    return true;
+}
+
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdShow);
 void PortSetCommandLine(int argc, char** argv);
 extern "C" void gta_port_run_initializers(); // game_initializers.cpp (initializers.py)
 
 int main(int argc, char** argv) {
     if (!getenv("GTA_NOCRASHHANDLER")) PortInstallCrashHandler();
+    if (!PortTakeGameDir(argc, argv))
+        return 2;
     PortSetCommandLine(argc, argv);
     gta_port_run_initializers(); // the original's _initterm runs these before WinMain
     LPSTR cmd = GetCommandLineA();
