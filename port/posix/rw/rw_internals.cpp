@@ -1078,3 +1078,16 @@ void RwRasterSetFromImage_4d7(RwRaster* r, void* image, int) { RwRasterSetFromIm
 
 // 0x7814a0: one more reference to the geometry (RW's 16-bit refCount at +0xe; librw's refCount)
 void Func_7814a0_5bd(void* geom) { ((rw::Geometry*)geom)->refCount++; }
+
+// Port only: after Device::Reset (a window size change) the device holds D3D's defaults again (no lights, a zero
+// material, identity transforms, the emissive source = the material, ...), but the caches above still hold what was
+// sent before, so an unchanged value is never sent again. Inside an interior the ambient colour and the lights do not
+// change from frame to frame: every prelit mesh hit the surface-property cache and drew black. Every cache misses
+// once after this.
+void PortD3D9ResetCaches() {
+    RwD3D9GetCurrentD3DDevice();  // render targets, shaders, declaration, indices, streams, transforms, lights
+    memset(&gMaterialCache, 0xff, sizeof gMaterialCache);  // no material the game sends has these bytes
+    gSurfFlagsCache = -1;
+    gSurfAmbient = gSurfDiffuse = -1;
+    gAmbCache[0] = gAmbCache[1] = gAmbCache[2] = -1;
+}
