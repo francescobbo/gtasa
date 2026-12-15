@@ -317,7 +317,7 @@ void UpdateBullets() {
                 }
             } else if (t == 2) {
                 if (!ownerInHit) {
-                    if ((unsigned char)(cp.field_24[0] - 0xd) <= 3) {
+                    if ((unsigned char)(cp.field_24[0] - 13) <= 3) {
                         ((CVehicle*)hit)->BurstTyre(cp.field_24[0], 1);
                         gFx.AddTyreBurst(&cp.point, &cp.normal);
                     } else {
@@ -725,7 +725,7 @@ bool AddExplosion(CEntity* victim, CEntity* creator, int type, CVector at, int t
 void InitFxRecords_76acc0() {
     for (int i = 0; i < 32; i++)
         gProjectiles[i] = 0;
-    for (int i = 0; i < (0xd150a0 - 0xd14c20) / 0x24; i++) {
+    for (int i = 0; i < (int)(sizeof(gProjectileInfo) / sizeof(*gProjectileInfo)); i++) {
         gProjectileInfo[i].type = 0x10;
         gProjectileInfo[i].owner = 0;
         gProjectileInfo[i].endTime = 0;
@@ -1296,7 +1296,7 @@ void UpdateProjectiles() {
         if (t == 0x27 || t == 0x10 || t == 0x11) {
             if (obj->m_elasticity > 0.1f && fabsf(mv[0]) < 0.05f && fabsf(mv[1]) < 0.05f && fabsf(mv[2]) < 0.05f)
                 obj->m_elasticity = 0.03f;
-            if (r->type == 0x11 && gTimeMs > r->endTime - 0x445c &&
+            if (r->type == 0x11 && gTimeMs > r->endTime - 17500 &&
                 (int)((rand() & 0xffff) * 3.0517578125e-05 * 100.0) < 10) {
                 CVector* p = EntPos_76d(obj);
                 Func_57eaf0(p->x, p->y, p->z, 6.0f, r->owner);
@@ -2817,7 +2817,7 @@ L832:
     else
         evt.ComputeDeathAnim(ped, true);
     type = evt.m_nAnimID;
-    if ((unsigned)(type - 0x1c) <= 3) {
+    if ((unsigned)(type - 28) <= 3) {
         clump = ped->m_rwObject;
         assoc = GetAssociation(clump, type);
         if (!assoc) assoc = CAnimManager::AddAnimation(clump, evt.m_nAnimGroup, type);
@@ -3040,7 +3040,7 @@ void Func_770fe0(CVector* a, CVector* b, unsigned c) {
                 d.y = a->y - pos[1];
                 d.z = 0.0f;
                 int quad = ent->GetDirectionQuadrant(&d.x);
-                CAnimBlendAssociation* clump = CAnimManager::AddAnimation(hitEnt->m_rwObject, 0, quad + 0x1c);
+                CAnimBlendAssociation* clump = CAnimManager::AddAnimation(hitEnt->m_rwObject, 0, quad + 28);
                 clump->blendAmount = 0;
                 clump->blendDelta = 8.0f;
                 GenerateDamageEvent(ent, 0, 0x34, c, 0, quad);
@@ -3443,7 +3443,7 @@ bool CWeapon::FireInstantHitFromCar(CVehicle* vehicle, bool left, bool right) {
 // runs down and resets to 0x14 with the timer pushed 0x578 ms
 void CVehicle::FireVehicleWeapon() {
     unsigned now = gTimeMs;
-    if (this->m_nGunFiringTime + 0x96 < now) {
+    if (this->m_nGunFiringTime + 150 < now) {
         CMatrix* ent = this->m_matrix;
         float dx = ent->up.x;
         float dy = ent->up.y;
@@ -3473,9 +3473,9 @@ void CVehicle::FireVehicleWeapon() {
             int u4 = rand();
             int u5 = rand();
             int u6 = rand();
-            to.x = to.x + (float)((u6 & 0xff) - 0x80) * 0.014999999664723873;
-            to.y = to.y + 0.014999999664723873 * (float)((u5 & 0xff) - 0x80);
-            to.z = to.z + (float)((u4 & 0xff) - 0x80) * 0.019999999552965164;
+            to.x = to.x + (float)((u6 & 0xff) - 128) * 0.014999999664723873;
+            to.y = to.y + 0.014999999664723873 * (float)((u5 & 0xff) - 128);
+            to.z = to.z + (float)((u4 & 0xff) - 128) * 0.019999999552965164;
             Func_7701d0(this, this->m_driver, &from.x, &to.x);
             Func_770fe0(&from, &to, 0xf);
         }
@@ -3495,9 +3495,9 @@ void CVehicle::FireVehicleWeapon() {
             int u4 = rand();
             int u5 = rand();
             int u6 = rand();
-            to.x = to.x + (float)((u6 & 0xff) - 0x80) * 0.014999999664723873;
-            to.y = to.y + 0.014999999664723873 * (float)((u5 & 0xff) - 0x80);
-            to.z = to.z + (float)((u4 & 0xff) - 0x80) * 0.019999999552965164;
+            to.x = to.x + (float)((u6 & 0xff) - 128) * 0.014999999664723873;
+            to.y = to.y + 0.014999999664723873 * (float)((u5 & 0xff) - 128);
+            to.z = to.z + (float)((u4 & 0xff) - 128) * 0.019999999552965164;
             Func_7701d0(this, this->m_driver, &from.x, &to.x);
             Func_770fe0(&from, &to, 0xf);
         }
@@ -3506,7 +3506,7 @@ void CVehicle::FireVehicleWeapon() {
         *cnt = *cnt - 1;
         if (*cnt == 0) {
             *cnt = 0x14;
-            this->m_nGunFiringTime = gTimeMs + 0x578;
+            this->m_nGunFiringTime = gTimeMs + 1400;
         }
     }
 }
@@ -3525,7 +3525,7 @@ void CVehicle::Func_772770() {
         FireVehicleWeapon();
         return;
     }
-    if (gTimeMs > this->m_nGunFiringTime + 0x578)
+    if (gTimeMs > this->m_nGunFiringTime + 1400)
         this->m_nAmmoInClip = 0x14;
 }
 
@@ -3644,10 +3644,8 @@ CEntity* PickTargetForHeatSeekingMissile(CVector pos, CVector dir, float maxRati
     pos.z += ahead.z;
     int n = pool->size;
     if (n != 0) {
-        int off = n * 0xa18;
         do {
             --n;
-            off -= 0xa18;
             if (!pool->flags[n].free) {
                 CVehicle* e = &pool->objects[n];
                 if (e && (CEntity*)e != exclude && (e->m_vehicleLowerFlagBytes[1] & 0x40) && e->m_fHealth > 0.0f) {
@@ -4449,9 +4447,9 @@ char CWeapon::FireM16_1stPerson(CEntity* owner) { // thiscall (ecx = the weapon)
         if ((pl->m_nPedFlags & 0x4000000) != 0 || FindPlayerPed(-1)->m_attachedTo != 0)
             fp *= 0.30000001192092896;
 
-        int r = (rand() & 0x7f) - 0x40;
+        int r = (rand() & 0x7f) - 64;
         gCamera.m_cams[gCamera.m_nActiveCam].m_fHorizontalAngle = (float)r * fp + gCamera.m_cams[gCamera.m_nActiveCam].m_fHorizontalAngle;
-        r = (rand() & 0x7f) - 0x40;
+        r = (rand() & 0x7f) - 64;
         gCamera.m_cams[gCamera.m_nActiveCam].m_fVerticalAngle = (float)r * fp + gCamera.m_cams[gCamera.m_nActiveCam].m_fVerticalAngle;
 
         double t = (20.0 - (double)(int)(((double)info->m_fAnimLoopEnd - info->m_fAnimLoopStart) * 900.0)) / 80.0;
@@ -4713,7 +4711,7 @@ Lskip:
     }
     if (flag) {
         if (this->type == 0x2b)
-            this->field_10 = gTimeMs + 0x44c;
+            this->field_10 = gTimeMs + 1100;
         else
             this->field_10 = (int)((info->m_fAnimLoopEnd - info->m_fAnimLoopStart) * 900.0) + gTimeMs;
     } else

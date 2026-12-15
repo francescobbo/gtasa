@@ -2285,7 +2285,8 @@ void RemoveRadarSections() {
                 StreamingRemoveModel((*piVar3 + 20000));
             }
             uVar2 = uVar2 + 1;
-            piVar3 = piVar3 + 0xc;
+            // Each column advances by 12 int entries in the flattened 12x12 tile table.
+            piVar3 += 12;
         } while ((int)uVar2 < 0xc);
         local_8 = local_8 + 4;
         piVar1 = piVar1 + 1;

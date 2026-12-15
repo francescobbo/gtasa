@@ -1335,7 +1335,7 @@ int ChooseCivilianModel(char a0, char a1, int a2, int a3, int a4, char a5, char 
                 continue;
             if (a2 >= 0 && a2 != mi->m_nAnimType)
                 continue;
-            if (a7 && ((unsigned)(mi->m_nPedType - 0x11) <= 5 || !Func_62eac0(m, name)))
+            if (a7 && ((unsigned)(mi->m_nPedType - 17) <= 5 || !Func_62eac0(m, name)))
                 continue;
             if (gCurrArea && (unsigned)(mi->m_nPedType - 6) <= 0x10)
                 continue;
@@ -1728,9 +1728,9 @@ CPed* Func_631570(CVehicle* vehicle, bool driver, int pedType, int seat, bool co
         }
         default:
             fixed = false;
-            if ((unsigned)(pedType - 0xe) < 10) {
+            if ((unsigned)(pedType - 14) < 10) {
                 type = pedType - 7;
-                model = Func_5fa5a0((short)(pedType - 0xe));
+                model = Func_5fa5a0((short)(pedType - 14));
             } else {
                 model = Func_630e10(cops, vehicle);
                 if (model < 0)

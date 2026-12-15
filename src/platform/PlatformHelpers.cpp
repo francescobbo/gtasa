@@ -286,7 +286,7 @@ char* FindGameCdDrive() {
             continue;
         if (GetDriveTypeA(drive) == DRIVE_CDROM &&
             GetVolumeInformationA(drive, label, 0xff, 0, 0, 0, 0, 0) && !strcmp(label, "GTA_SAN_ANDREAS")) {
-            found = new char[lstrlenA(drive) + 0x21];
+            found = new char[lstrlenA(drive) + 33];
             lstrcpyA(found, drive);
             delete[] all;
             return found;

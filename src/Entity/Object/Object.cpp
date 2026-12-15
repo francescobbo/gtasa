@@ -250,7 +250,7 @@ void CObject::ResetDoorAngle() {
 // 0x5b6510
 CObject::~CObject() {
     if (m_objectFlags & 0x300000) {
-        ClearModelFlag4(gBrains.m_aScriptForBrains[m_brainIndex].m_StreamedScriptIndex + 0x6676);
+        ClearModelFlag4(gBrains.m_aScriptForBrains[m_brainIndex].m_StreamedScriptIndex + 26230);
         m_objectFlags &= ~0x300000;
         RemoveFromWaitingForBrain(this, (unsigned short)m_brainIndex);
         m_brainIndex = -1;
@@ -414,7 +414,7 @@ void CObject::PreRender() {
         m_fContactSurfaceBrightness = Func_5b5f80(m_nColLighting, 0.5f);
     RwObject* rw = m_rwObject;
     if (rw && rw->type == 2 && (m_objectFlags & 0x400000)) {
-        int a = GetClumpPluginInt(rw) - 0x10;
+        int a = GetClumpPluginInt(rw) - 16;
         if (a < 0)
             a = 0;
         SetClumpPluginInt(m_rwObject, a);

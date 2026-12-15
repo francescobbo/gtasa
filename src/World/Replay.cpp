@@ -1553,7 +1553,6 @@ void RecordThisFrame_462de0() {
     ObjectPool<CVehiclePoolSlot>* vehs = gVehiclePool;
     int size = 0x78;
     if (0 < vehs->size) {
-        int off = 0;
         int i = 0;
         do {
             if (!vehs->flags[i].free) {
@@ -1574,7 +1573,6 @@ void RecordThisFrame_462de0() {
                 }
             }
             i++;
-            off += 0xa18;
         } while (i < vehs->size);
     }
     for (int i = 0; i < peds->size; i++) {
@@ -1687,7 +1685,7 @@ void RecordThisFrame_462de0() {
             b->type = 3;
             b->poolRef = (char)i;
             b->modelId = p->m_modelIndex;
-            if ((unsigned short)(p->m_modelIndex - 0x122) <= 10)
+            if ((unsigned short)(p->m_modelIndex - 290) <= 10)
                 b->modelId = 7;
             b->pedType = (char)p->m_pedType;
             gReplayRecordOffset += 8;

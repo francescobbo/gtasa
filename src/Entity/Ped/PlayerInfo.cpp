@@ -307,7 +307,7 @@ void CPlayerInfo::WorkOutEnergyFromHunger() {
                 DisplayStatUpdate(0, 0x15, 25.0f);
                 burnt = true;
                 if (!g_c017fd)
-                    g_c017fd = (unsigned char)(m_nNumHoursDidntEat + 0x18);
+                    g_c017fd = (unsigned char)(m_nNumHoursDidntEat + 24);
             }
             if (Func_56f540(0x17) > 0.0f && (m_nNumHoursDidntEat > g_c017fd || !g_c017fd)) {
                 DecrementStat(0x17, 25.0f);

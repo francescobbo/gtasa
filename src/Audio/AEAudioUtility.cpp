@@ -54,7 +54,7 @@ bool GetBankAndSoundFromScriptSlotAudioEvent(int* id, int* bank, int* sfx, int s
         return true;
     }
     float f = (float)((*id - 2000) / 200.0);
-    *bank = (int)floor(f) + 0x93;
+    *bank = (int)floor(f) + 147;
     *sfx = (*id - 2000) % 200;
     return true;
 }

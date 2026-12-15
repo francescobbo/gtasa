@@ -847,7 +847,7 @@ void RenderSunReflection() {
     v += 4;
     unsigned t = gTimeMs;
     for (int a = 0, bw = 0; a < 0x7080; a += 0x5a0, bw += 0x3ca, t += 0x384) {
-        float dist = (float)(a / 20 + 0x3c);
+        float dist = (float)(a / 20 + 60);
         float w = (float)(sinf((float)((t & 0x7ff) * 0.003067961661145091)) * 10.0 + (bw / 20 + 0x1e));
         v[0].color = col;
         short n = (short)gNumTempVerts;
@@ -1113,10 +1113,10 @@ void CEntity::ProcessLightsForEntity() {
                     pos.x = tc.x + pos.x;
                     pos.y = tc.y + pos.y;
                     pos.z = tc.z + pos.z;
-                    RegisterCorona(MakeEffectId(eb, u + 0x21), 0,
-                                   (unsigned char)(int)(f * (gCurColours.m_nSunCoreRed + 0x1fe) / 3.0),
-                                   (unsigned char)(int)((gCurColours.m_nSunCoreGreen + 0x1fe) * f / 3.0),
-                                   (unsigned char)(int)(f * (gCurColours.m_nSunCoreBlue + 0x1fe) / 3.0),
+                    RegisterCorona(MakeEffectId(eb, u + 33), 0,
+                                   (unsigned char)(int)(f * (gCurColours.m_nSunCoreRed + 510) / 3.0),
+                                   (unsigned char)(int)((gCurColours.m_nSunCoreGreen + 510) * f / 3.0),
+                                   (unsigned char)(int)(f * (gCurColours.m_nSunCoreBlue + 510) / 3.0),
                                    0xff, &pos, (float)(sqrtf(dist) * (gSunGlare * 0.5)), 120.0f, 0, 0, 0,
                                    0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 0);
                 }

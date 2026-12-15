@@ -656,7 +656,7 @@ float Func_41e040(CEntity* veh, CVector* target, int style, int a3) {
         cv->m_autoPilot.m_nTimeToStartMission = gTimeMs;
         if ((cv->m_typeStatus & 0xf8) != 0x60)
             cv->m_typeStatus = (cv->m_typeStatus & 7) | 0x18;
-        cv->m_autoPilot.m_nCarMission = (char)((Func_4317b0_41e(v, target, 0, 0) != 0) + 0x0c);
+        cv->m_autoPilot.m_nCarMission = (char)((Func_4317b0_41e(v, target, 0, 0) != 0) + 12);
     }
     CVector* p = Pos_41e(v);
     float dx = p->x - target->x;
@@ -843,7 +843,7 @@ void Func_41e650(CVehicle* veh) {
                     if (act == 0x15)
                         act = 1;
                     o->m_autoPilot.m_nTempAction = act;
-                    o->m_autoPilot.m_nTempActionTime = now + 0x9c4;
+                    o->m_autoPilot.m_nTempActionTime = now + 2500;
                 }
                 if (kind != 0xc)
                     o->m_typeStatus = (char)((o->m_typeStatus & 7) | 0x18);
@@ -1062,7 +1062,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                     if (veh->m_autoPilot.m_nStraightLineDistance < 0xf0) {
                         d = PlayerDist2D_41e(v);
                         if ((float)Func_41ce30(v) < d && !Func_4317b0_41e((CEntity*)v, FindPlayerCoors(&t, -1), 1, 0))
-                            veh->m_autoPilot.m_nCarMission += 0x24;
+                            veh->m_autoPilot.m_nCarMission += 36;
                     }
                     break;
                 case 0x2b:
@@ -1123,7 +1123,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                 case 0x44:
                     d = PlayerDist2D_41e(v);
                     if (d < (float)veh->m_autoPilot.m_nStraightLineDistance)
-                        veh->m_autoPilot.m_nCarMission -= 0x24;
+                        veh->m_autoPilot.m_nCarMission -= 36;
                     break;
                 default: {
                     if (!(veh->m_vehicleFlagBytes[0] & 1))
@@ -1202,7 +1202,7 @@ common:
                 char style = veh->m_autoPilot.m_nCarDrivingStyle;
                 int lim = 1000;
                 if (style == 0 || style == 4)
-                    lim = ((veh->m_randomSeed & 0xf) + 0x28) * 500;
+                    lim = ((veh->m_randomSeed & 0xf) + 40) * 500;
                 if ((int)(gTimeMs - veh->m_autoPilot.m_nTimeToStartMission) > lim) {
                     if (gTimeMs < veh->m_autoPilot.m_LastUpdateTimeMs + 10000)
                         veh->m_autoPilot.m_ucTempActionMode = (veh->m_autoPilot.m_ucTempActionMode + 1) % 4;

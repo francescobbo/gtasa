@@ -960,7 +960,7 @@ void InteriorGroup_c::ReferenceAnims() {
             iVar2 = CAnimManager::GetAnimationBlockIndex("int_office");
         }
         if (gAnimBlocks[iVar2].isLoaded != 1) {
-            RequestModel_408b00(iVar2 + 0x63e7, 8);
+            RequestModel_408b00(iVar2 + 25575, 8);
             return;
         }
         CAnimManager::AddAnimBlockRef(iVar2);

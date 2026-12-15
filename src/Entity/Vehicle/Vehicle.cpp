@@ -526,7 +526,7 @@ void CVehicle::RemoveDriver(int keepEngine) {
                     (*drv)->GiveWeapon(2, 1, 1);
                 SetModelIsDeletable(0x14d);
             }
-        } else if ((unsigned)(m - 0x254) <= 3 && gStreamingInfo[0x15d].loadState == 1) {
+        } else if ((unsigned)(m - 596) <= 3 && gStreamingInfo[0x15d].loadState == 1) {
             if (m_vehicleFlagBytes[0] & 0x80) {
                 if (p->CanPickUpWeapon(0x19, 1)) {
                     (*drv)->GiveWeapon(0x19, 5, 1);
@@ -7873,9 +7873,9 @@ void __fastcall DoSunGlare(CVehicle* param_1) {
         local_10 = local_10 * (float)0.800000011920929;
         fVar4 = gSunGlare * local_10;
         // the original narrows the double product straight to a byte (inline fistp, truncating)
-        colR = (unsigned char)(signed char)(((double)(gCurColours.m_nSunCoreRed + 0x1fe) * fVar4) / 3.0);
-        colG = (unsigned char)(signed char)(((double)(gCurColours.m_nSunCoreGreen + 0x1fe) * fVar4) / 3.0);
-        colB = (unsigned char)(signed char)(((double)(gCurColours.m_nSunCoreBlue + 0x1fe) * fVar4) / 3.0);
+        colR = (unsigned char)(signed char)(((double)(gCurColours.m_nSunCoreRed + 510) * fVar4) / 3.0);
+        colG = (unsigned char)(signed char)(((double)(gCurColours.m_nSunCoreGreen + 510) * fVar4) / 3.0);
+        colB = (unsigned char)(signed char)(((double)(gCurColours.m_nSunCoreBlue + 510) * fVar4) / 3.0);
         pCol = ((CEntity*)param_1)->GetColModel()->m_pColData;
         ColDataGetTrianglePlanes_4149b0(pCol);
         if ((short)pCol->m_nNumTriangles + -2 < 0) {
@@ -7983,7 +7983,7 @@ void __fastcall DoSunGlare(CVehicle* param_1) {
                         local_4c.y = pfVar13->y + local_24;
                         local_4c.z = pfVar13->z + local_20;
                         local_c = (double)CONCAT44(gSunGlare * (float)0.8999999761581421, (unsigned int)local_c);
-                        RegisterCorona(local_38 + 0x1b + (intptr_t)iVar9, (void*)0, colR, colG, colB, 0xff, &local_4c, gSunGlare * (float)0.8999999761581421, 90.0f, 0, 0, 0, 0, 0, 0, 0, 1.5f, 0, 15.0f, 0, 0);
+                        RegisterCorona(local_38 + 27 + (intptr_t)iVar9, (void*)0, colR, colG, colB, 0xff, &local_4c, gSunGlare * (float)0.8999999761581421, 90.0f, 0, 0, 0, 0, 0, 0, 0, 1.5f, 0, 15.0f, 0, 0);
                         fVar5 = (float)0.25;
                         fVar4 = (float)0.0078125;
                     }

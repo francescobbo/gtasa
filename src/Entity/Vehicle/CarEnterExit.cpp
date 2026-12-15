@@ -342,7 +342,7 @@ bool Func_675680(CVehicle* veh, int door, CPed* unused) { // every caller pushes
         return false;
     }
     unsigned char g = h->m_nAnimGroup;
-    if (g + 0x58 == 0x67 || g + 0x58 == 0x68) {
+    if (g + 88 == 0x67 || g + 88 == 0x68) {
         if (door == 10)
             return veh->m_driver != 0;
         return false;
@@ -405,7 +405,7 @@ int Func_675820(CVehicle* veh, CPed* ped) {
     if (veh->m_driver == ped)
         return 10;
     tHandlingData* h = v->m_pHandling;
-    int k = h->m_nAnimGroup + 0x58;
+    int k = h->m_nAnimGroup + 88;
     if (k == 0x67 || k == 0x68)
         return 8;
     if (veh->m_passengers[0] == ped) {
@@ -614,8 +614,8 @@ void InitInteriorAnimOffsets() {
         return;
     int house = CAnimManager::GetAnimationBlockIndex("int_house");
     int office = CAnimManager::GetAnimationBlockIndex("int_office");
-    RequestModel_408b00(office + 0x63e7, 8);
-    RequestModel_408b00(house + 0x63e7, 8);
+    RequestModel_408b00(office + 25575, 8);
+    RequestModel_408b00(house + 25575, 8);
     LoadAllRequestedModels(false);
     CAnimManager::AddAnimBlockRef(office);
     CAnimManager::AddAnimBlockRef(house);

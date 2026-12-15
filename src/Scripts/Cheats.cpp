@@ -873,10 +873,8 @@ void MayhemCheat() {
         ObjectPool<CPed>* pool = gPedPool;
         int idx = pool->size;
         if (idx != 0) {
-            int offset = idx * 0x7c4;
             do {
                 idx--;
-                offset -= 0x7c4;
                 if ((pool->flags[idx].free == 0) && (((CPed*)(&pool->objects[idx])) != 0)) {
                     CPed* ped = ((CPed*)(&pool->objects[idx]));
                     if (!ped->IsPlayer()) {
@@ -905,10 +903,8 @@ void EverybodyAttacksPlayerCheat() {
         ObjectPool<CPed>* pool = gPedPool;
         int idx = pool->size;
         if (idx != 0) {
-            int offset = idx * 0x7c4;
             do {
                 idx--;
-                offset -= 0x7c4;
                 if ((pool->flags[idx].free == 0) && (((CPed*)(&pool->objects[idx])) != 0)) {
                     CPed* ped = ((CPed*)(&pool->objects[idx]));
                     if (!ped->IsPlayer()) {

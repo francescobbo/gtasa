@@ -189,7 +189,7 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* p) {
         if (Func_686ed0()) {
             int i = CAnimManager::GetAnimationBlockIndex("gangs");
             if (gAnimBlocks[i].isLoaded != 1) {
-                RequestModel_408b00(i + 0x63e7, 8);
+                RequestModel_408b00(i + 25575, 8);
             } else {
                 CAnimManager::AddAnimBlockRef(i);
                 bit0 = 1;
@@ -288,7 +288,7 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* p) {
     if (ped->IsPlayingHandSignalAnim() || tm->GetTaskSecondary(4))
         return m_pSubTask;
     int r = RandomRange(0, 500);
-    if ((unsigned)(r - 0x33) <= 4) {
+    if ((unsigned)(r - 51) <= 4) {
         CTask* t = new CTaskSimpleRunAnim(0x34, ChooseStareGesture(ped, 0), 4.0f, 0);
         tm->SetTaskSecondary(t, 4);
         if (ped->m_nMoveState == 1)

@@ -3011,7 +3011,7 @@ void CAnimBlendAssociation::UpdateTimeStep(float timeStep, float oneOverTotalTim
 // 0x4de2f0
 void ShutdownAnimManager() {
     for (int i = 0; i < 0xb4; i++)
-        StreamingRemoveModel(i + 0x63e7);
+        StreamingRemoveModel(i + 25575);
     for (int i = 0; i < gNumAnimations; i++)
         gAnimations[i].Shutdown();
     operator delete(gAnimCacheStore);

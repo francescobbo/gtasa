@@ -119,21 +119,21 @@ void NormaliseGameClock_53aee0() {
         unsigned n = q;
         gClockMinutes += (char)n;
         do
-            gClockSeconds -= 0x3c;
+            gClockSeconds -= 60;
         while (--n);
     }
     if (gClockMinutes >= 0x3c) {
         unsigned n = (unsigned)gClockMinutes / 0x3c;
         gClockHours += (char)n;
         do
-            gClockMinutes -= 0x3c;
+            gClockMinutes -= 60;
         while (--n);
     }
     if (gClockHours >= 0x18) {
         unsigned n = (unsigned)gClockHours / 0x18;
         gClockDay += (char)n;
         do
-            gClockHours -= 0x18;
+            gClockHours -= 24;
         while (--n);
     }
     if (gClockDay > 0x1f) {

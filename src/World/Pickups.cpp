@@ -1120,7 +1120,7 @@ void CPickups::Update() {
     if (gReplayMode == 1)
         return;
     int k = (int)(CTimer::m_FrameCounter & 0x1f) * 0x26c;
-    for (int i = k / 32; i < (k + 0x26c) / 32; i++) {
+    for (int i = k / 32; i < (k + 620) / 32; i++) {
         CPickup* p = &gPickups[i];
         if (!p->m_nPickupType)
             continue;
@@ -1155,7 +1155,7 @@ void CPickups::Update() {
     if (gPlayerInfos[1].m_ped) // sic: the tasks are checked on player 1's ped again
         two = !gPlayerInfos[0].m_ped->m_intelligence->Func_61d280(0x2bd) && !gPlayerInfos[0].m_ped->m_intelligence->Func_61d280(0x640);
     k = (int)(CTimer::m_FrameCounter % 6) * 0x26c;
-    for (int i = k / 6; i < (k + 0x26c) / 6; i++) {
+    for (int i = k / 6; i < (k + 620) / 6; i++) {
         CPickup* p = &gPickups[i];
         if (!p->m_nPickupType || !(p->m_nFlags & 8))
             continue;
@@ -1208,7 +1208,7 @@ void InitVehicleRecording() {
 
 void StreamingRemoveModel(int id);   // 0x408cd0
 // the playback slot ends: its vehicle (+0x424 = -1, +0x40 bit 2 cleared) released; the recording's
-// user count drops, at 0 its data is freed and its streaming entry (index + 0x649b) removed
+// user count drops, at 0 its data is freed and its streaming entry (index + 25755) removed
 // 0x45dd00
 void StopPlayback_45dd00(int slot) {
     if (gVehicleForPlayback[slot]) {
@@ -1223,7 +1223,7 @@ void StopPlayback_45dd00(int slot) {
     if (!--gStreamingArray[rec].m_nRefCount) {
         RwFree(gStreamingArray[rec].m_pData);
         gStreamingArray[rec].m_pData = 0;
-        StreamingRemoveModel(rec + 0x649b);
+        StreamingRemoveModel(rec + 25755);
     }
 }
 
@@ -1264,7 +1264,7 @@ void Func_45e7a0() {
         if (r->m_pData && !(unsigned char)r->m_nRefCount) {
             RwFree(r->m_pData);
             r->m_pData = 0;
-            StreamingRemoveModel(i + 0x649b);
+            StreamingRemoveModel(i + 25755);
         }
     }
 }
@@ -1292,7 +1292,7 @@ int FindCarRecording_45e(int n) {
 
 // requests car recording n (streaming id 0x649b + index)
 // 0x45e650
-void RequestCarRecording(int n) { RequestModel_408b00(FindCarRecording_45e(n) + 0x649b, 0xc); }
+void RequestCarRecording(int n) { RequestModel_408b00(FindCarRecording_45e(n) + 25755, 0xc); }
 
 // 0x45e690
 bool HasCarRecordingBeenLoaded(int n) { return gStreamingArray[FindCarRecording_45e(n)].m_pData != 0; }
@@ -1337,7 +1337,7 @@ void Func_45e900(int slot, CVector pos) {
                 best = d;
                 gPlaybackIndex[slot] = off;
             }
-            off += 0x20;
+            off += sizeof(CVehicleStateEachFrame);
             frame++;
         } while (off < size);
     }
@@ -1515,17 +1515,17 @@ CPhoneBooth g_9ef608[50]; // 0x9ef608
 
 // 0x45e720 target: ?SmoothCarRecordingTimes_45e720@@YAXH@Z
 __declspec(noinline) void SmoothCarRecordingTimes_45e720(int index) {
-    if ((unsigned)gStreamingArray[index].m_nSize - 0x20 > 0x20) {
-        int* base = (int*)gStreamingArray[index].m_pData;
-        int* p = base + 0x10;
+    if ((unsigned)gStreamingArray[index].m_nSize - sizeof(CVehicleStateEachFrame) > sizeof(CVehicleStateEachFrame)) {
+        CVehicleStateEachFrame* base = (CVehicleStateEachFrame*)gStreamingArray[index].m_pData;
+        CVehicleStateEachFrame* p = base + 2;
         do {
-            int sum = p[-0x10] + *p;
+            int sum = (int)(p[-2].time + p->time);
             double d = (double)sum;
             if (sum < 0)
                 d += 4294967300.0f;
-            p[-8] = (unsigned)(d * 0.5); // unsigned: the original converts with an inline fistp (no _ftol2)
-            p += 8;
-        } while ((unsigned)((char*)p - (char*)base) - 0x20 < (unsigned)gStreamingArray[index].m_nSize - 0x20);
+            p[-1].time = (unsigned)(d * 0.5); // unsigned: the original converts with an inline fistp (no _ftol2)
+            p++;
+        } while ((unsigned)((char*)p - (char*)base) - sizeof(*base) < (unsigned)gStreamingArray[index].m_nSize - sizeof(*base));
     }
 }
 
@@ -1898,7 +1898,7 @@ void ShutDownVehicleRecording() {
         if (gStreamingArray[i].m_pData) {
             RwFree(gStreamingArray[i].m_pData);
             gStreamingArray[i].m_pData = 0;
-            StreamingRemoveModel(i + 0x649b);
+            StreamingRemoveModel(i + 25755);
         }
     }
 }
@@ -1911,7 +1911,7 @@ void Func_45e6d0(int param_1) {
         if (p->m_nNumber == param_1 && p->m_pData != 0 && p->m_nRefCount == 0) {
             RwFree(p->m_pData);
             p->m_pData = 0;
-            StreamingRemoveModel(i + 0x649b);
+            StreamingRemoveModel(i + 25755);
         }
     }
     return;
@@ -2391,10 +2391,10 @@ void Func_45e380(CVehiclePoolSlot* vehicle, float dist) {
     CVehicleStateEachFrame* curFrame = base + *offp / sizeof(CVehicleStateEachFrame);
     while (true) {
         if (dist > 0.0f) {
-            if (*offp >= (unsigned int)gPlaybackBufferSize[idx] - 0x20)
+            if (*offp >= (unsigned int)gPlaybackBufferSize[idx] - sizeof(CVehicleStateEachFrame))
                 break;
             CVector* p0 = &curFrame->pos;
-            *offp += 0x20;
+            *offp += sizeof(CVehicleStateEachFrame);
             curFrame = base + *offp / sizeof(CVehicleStateEachFrame);
             CVector* p1 = &curFrame->pos;
             float dx = p0->x - p1->x, dy = p0->y - p1->y, dz = p0->z - p1->z;
@@ -2402,10 +2402,10 @@ void Func_45e380(CVehiclePoolSlot* vehicle, float dist) {
             if (dist <= 0.0f)
                 break;
         } else {
-            if (*offp < 0x21)
+            if (*offp <= sizeof(CVehicleStateEachFrame))
                 break;
             CVector* p0 = &curFrame->pos;
-            *offp -= 0x20;
+            *offp -= sizeof(CVehicleStateEachFrame);
             curFrame = base + *offp / sizeof(CVehicleStateEachFrame);
             CVector* p1 = &curFrame->pos;
             float dx = p0->x - p1->x, dy = p0->y - p1->y, dz = p0->z - p1->z;
@@ -2487,7 +2487,7 @@ void Func_45eb10(CVehiclePoolSlot* vehicle) {
         if (entry->m_nRefCount == 0) {
             RwFree(entry->m_pData);
             entry->m_pData = 0;
-            StreamingRemoveModel(recSlot + 0x649b);
+            StreamingRemoveModel(recSlot + 25755);
         }
     }
 }

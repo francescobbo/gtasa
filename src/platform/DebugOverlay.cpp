@@ -55,14 +55,14 @@ void Func_7782d0() {
     Font_736d90(0.0f);
     FontSetOrientation(1);
     unsigned y = 0x8c;
-    for (int i = 0; y < 0x14c; i++, y += 0xc) {
+    for (int i = 0; y < 0x14c; i++, y += 12) {
         PrintCounter_7782d0(gTriggerA_d18880, i, "Trigger: %d", i, 30.0f, y);
-        PrintCounter_7782d0(gTriggerB_d188c0, i, "Trigger: %d", i + 0x10, 160.0f, y);
+        PrintCounter_7782d0(gTriggerB_d188c0, i, "Trigger: %d", i + 16, 160.0f, y);
     }
     y = 0x8c;
-    for (int i = 0; y < 0x14c; i++, y += 0xc) {
+    for (int i = 0; y < 0x14c; i++, y += 12) {
         PrintCounter_7782d0(gTrapA_d18800, i, "Trap: %d", i, 350.0f, y);
-        PrintCounter_7782d0(gTrapB_d18840, i, "Trap: %d", i + 0x10, 450.0f, y);
+        PrintCounter_7782d0(gTrapB_d18840, i, "Trap: %d", i + 16, 450.0f, y);
     }
 }
 

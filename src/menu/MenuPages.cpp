@@ -1258,7 +1258,7 @@ void DrawHelpText() {
             off = 0x38;
         double kh = gScreenH / 448.0;
         PrintString((float)(SW / 640.0 * 34.0),
-                    (float)(((float)(off + 0x96) - gHelpYOff) * 0.6000000238418579 * kh + kh * 28.0),
+                    (float)(((float)(off + 150) - gHelpYOff) * 0.6000000238418579 * kh + kh * 28.0),
                     gHelpMessageToPrint);
         Font_736d70((float)SW);
     } else {

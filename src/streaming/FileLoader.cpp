@@ -667,7 +667,7 @@ bool LoadColFirstTime_5cf6a0(const char* buf, int size, unsigned char slot) {
         char name[0x18];
         memcpy(name, buf + 8, 0x18);
         int id = h->modelId;
-        const char* body = buf + 0x20;
+        const char* body = buf + sizeof(ColRecordHeader);
         if ((unsigned)id < 20000)
             mi = gModelInfos[id];
         if (!mi || mi->m_nKey != HashKeyUpper(name))
@@ -1653,16 +1653,16 @@ void LoadCdDirectory_5d2be0() {
                 id = FindIplSlot(e.name);
                 if (id == -1)
                     id = AddIplSlot_405b90(e.name);
-                id += 0x62a7;
+                id += 25255;
             } else if (!_strnicmp(ext, "DAT", 3)) {
                 sscanf(e.name + 5, "%d", &id);
-                id += 0x63a7;
+                id += 25511;
             } else if (!_strnicmp(ext, "IFP", 3))
-                id = CAnimManager::RegisterAnimBlock(e.name) + 0x63e7;
+                id = CAnimManager::RegisterAnimBlock(e.name) + 25575;
             else if (!_strnicmp(ext, "RRR", 3))
-                id = RegisterCarRecording_45e5b0(e.name) + 0x649b;
+                id = RegisterCarRecording_45e5b0(e.name) + 25755;
             else if (!_strnicmp(ext, "SCM", 3))
-                id = gStreamedScripts.RegisterScript(e.name) + 0x6676;
+                id = gStreamedScripts.RegisterScript(e.name) + 26230;
             else {
                 *dot = '.';
                 prev = -1;
@@ -2025,7 +2025,7 @@ void LoadLevel(const char* file) {
         if (!strncmp("EXIT", l, 4))
             break;
         if (!strncmp("TEXDICTION", l, 10)) {
-            strcpy(name, l + 0xb);
+            strcpy(name, l + sizeof("TEXDICTION ") - 1);
             char* base = strrchr(name, '\\');
             sprintf(gStatNameBuf, "Loading %s", base ? base + 1 : name);
             LoadingScreen("Loading the Game", gStatNameBuf, 0);
@@ -2234,26 +2234,26 @@ void Func_5d0880(const char* path, int img) {
                         id = AddTxdSlot(rec.name);
                         AddVehicleRemapTxd_4d36b0(rec.name, id);
                     }
-                    id += 0x4e20;
+                    id += 20000;
                 } else if (_strnicmp(ext, "COL", 3) == 0) {
                     id = FindColSlot_41b0e0(rec.name);
                     if (id == -1)
                         id = AddColSlot_41bed0(rec.name);
-                    id += 0x61a8;
+                    id += 25000;
                 } else if (_strnicmp(ext, "IPL", 3) == 0) {
                     id = FindIplSlot(rec.name);
                     if (id == -1)
                         id = AddIplSlot_405b90(rec.name);
-                    id += 0x62a7;
+                    id += 25255;
                 } else if (_strnicmp(ext, "DAT", 3) == 0) {
                     sscanf(rec.name + 5, "%d", &id);
-                    id += 0x63a7;
+                    id += 25511;
                 } else if (_strnicmp(ext, "IFP", 3) == 0) {
-                    id = CAnimManager::RegisterAnimBlock(rec.name) + 0x63e7;
+                    id = CAnimManager::RegisterAnimBlock(rec.name) + 25575;
                 } else if (_strnicmp(ext, "RRR", 3) == 0) {
-                    id = RegisterCarRecording_45e5b0(rec.name) + 0x649b;
+                    id = RegisterCarRecording_45e5b0(rec.name) + 25755;
                 } else if (_strnicmp(ext, "SCM", 3) == 0) {
-                    id = gStreamedScripts.RegisterScript(rec.name) + 0x6676;
+                    id = gStreamedScripts.RegisterScript(rec.name) + 26230;
                 } else {
                     *dot = '.';
                     ok = false;

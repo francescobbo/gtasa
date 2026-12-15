@@ -116,7 +116,7 @@ void CStreamingInfo::Func_407290(char a0) { img = a0; }
 __declspec(noinline) void RequestTxd_4072a0(int slot, int flags) { RequestModel_408b00(slot + 20000, flags); }
 
 // 0x4072c0
-void RequestAnim(int block, int flags) { RequestModel_408b00(block + 0x63e7, flags); }
+void RequestAnim(int block, int flags) { RequestModel_408b00(block + 25575, flags); }
 
 // random int in [lo, hi) from rand()
 // 0x407320
@@ -502,7 +502,7 @@ bool IsCarModelNeededInCurrentZone_408080(unsigned model) {
         if (*w > 0 && IsModelInGroup_4070f0(g, model))
             return true;
     for (g = 0; g < 10; ++g) {
-        if (zone->GangStrength[g] > 0 && IsModelInGroup_4070f0(g + 0x12, model))
+        if (zone->GangStrength[g] > 0 && IsModelInGroup_4070f0(g + 18, model))
             return true;
     }
     return false;
@@ -777,16 +777,16 @@ __declspec(noinline) void StreamingRemoveModel(int id) {
                 RemoveCarModel_4083f0(id);
         } else if (id < 25000)
             RemoveTxd(id - 20000);
-        else if (id < 0x62a7)
+        else if (id < 25255)
             RemoveCol_41b4c0(id - 25000);
-        else if (id < 0x63a7)
-            RemoveIpl_404c00(id - 0x62a7);
-        else if (id < 0x63e7)
-            gPaths.UnLoadNodes(id - 0x63a7);
-        else if (id < 0x649b)
-            RemoveAnimBlock_4de0d0(id - 0x63e7);
-        else if (id > 0x6675)
-            gStreamedScripts.Remove(id - 0x6676);
+        else if (id < 25511)
+            RemoveIpl_404c00(id - 25255);
+        else if (id < 25575)
+            gPaths.UnLoadNodes(id - 25511);
+        else if (id < 25755)
+            RemoveAnimBlock_4de0d0(id - 25575);
+        else if (id > 26229)
+            gStreamedScripts.Remove(id - 26230);
         gMemoryUsed -= gStreamingInfo[id].cdSize * 0x800;
     }
     if (gStreamingInfo[id].next == -1) {
@@ -813,14 +813,14 @@ __declspec(noinline) void StreamingRemoveModel(int id) {
             Func_761230();
         else if (id < 25000)
             RemoveTxd(id - 20000);
-        else if (id < 0x62a7)
+        else if (id < 25255)
             RemoveCol_41b4c0(id - 25000);
-        else if (id < 0x63a7)
-            RemoveIpl_404c00(id - 0x62a7);
-        else if (id > 0x63e6 && id < 0x649b)
-            RemoveAnimBlock_4de0d0(id - 0x63e7);
-        else if (id > 0x6675)
-            gStreamedScripts.Remove(id - 0x6676);
+        else if (id < 25511)
+            RemoveIpl_404c00(id - 25255);
+        else if (id > 25574 && id < 25755)
+            RemoveAnimBlock_4de0d0(id - 25575);
+        else if (id > 26229)
+            gStreamedScripts.Remove(id - 26230);
     }
     gStreamingInfo[id].loadState = 0;
 }
@@ -830,10 +830,10 @@ char gCutsceneProcessing; // 0xbd6f3e name: Android CCutsceneMgr::ms_cutscenePro
 void RemoveTxdAndModels_40d380(int slot) { StreamingRemoveModel(slot + 20000); }
 
 // 0x40d3a0
-void Func_40d3a0(int block) { StreamingRemoveModel(block + 0x63e7); }
+void Func_40d3a0(int block) { StreamingRemoveModel(block + 25575); }
 
 // 0x40d3c0
-void ClearStreamedScriptFlag_40d3c0(int script) { StreamingRemoveModel(script + 0x6676); }
+void ClearStreamedScriptFlag_40d3c0(int script) { StreamingRemoveModel(script + 26230); }
 
 // 0x95c93c = gStreamingInfo[7].loadState: used through the array (one name, no alias assumption)
 bool FinishLoadClumpFile(void* stream, int id);                                  // 0x547500
@@ -915,9 +915,9 @@ int GetNextFileOnCd_4091c0(unsigned pos, bool onlyPriority) {
                     }
                     int anim = gModelInfos[id]->GetAnimFileIndex();
                     if (anim != -1) {
-                        st = gStreamingInfo[anim + 0x63e7].loadState;
+                        st = gStreamingInfo[anim + 25575].loadState;
                         if (st != 1 && st != 3) {
-                            RequestModel_408b00(anim + 0x63e7, 8);
+                            RequestModel_408b00(anim + 25575, 8);
                             s = nx;
                             continue;
                         }
@@ -933,7 +933,7 @@ int GetNextFileOnCd_4091c0(unsigned pos, bool onlyPriority) {
                             continue;
                         }
                     }
-                } else if ((unsigned)(id - 0x63e7) < 0xb4 && (gCutsceneProcessing || gStreamingInfo[7].loadState != 1)) {
+                } else if ((unsigned)(id - 25575) < 0xb4 && (gCutsceneProcessing || gStreamingInfo[7].loadState != 1)) {
                     s = nx;
                     continue;
                 }
@@ -1659,13 +1659,13 @@ void RemoveAllPedModels() {
 // special character model (slot + 0x122) requested
 // 0x40c3c0
 void RequestSpecialChar(int slot, const char* name, int flags) {
-    RequestSpecialModel(slot + 0x122, name, flags);
+    RequestSpecialModel(slot + 290, name, flags);
 }
 
 // special character model (slot + 0x122) released
 // 0x40c440
 void SetSpecialCharDeletable(int slot) {
-    ClearModelFlag4(slot + 0x122);
+    ClearModelFlag4(slot + 290);
 }
 
 CZoneInfo* GetZoneInfo(float* pos, CZone** zone); // 0x585e90
@@ -1998,26 +1998,26 @@ bool ConvertBufferToObject_40d890(char* buf, int id) {
         }
         if (!ok)
             goto fail_rerequest;
-    } else if (id < 0x62a7) {
+    } else if (id < 25255) {
         if (!LoadCol_41b460(id - 25000, buf, size))
             goto fail_rerequest;
-    } else if (id < 0x63a7) {
-        if (!LoadIpl_406140(id - 0x62a7, buf, size))
+    } else if (id < 25511) {
+        if (!LoadIpl_406140(id - 25255, buf, size))
             goto fail_rerequest;
-    } else if (id < 0x63e7)
-        gPaths.LoadNodes(st, id - 0x63a7);
-    else if (id < 0x649b) {
-        if (!(s.flags & 0xe) && !IsAnimBlockUsed_407d70(id - 0x63e7)) {
+    } else if (id < 25575)
+        gPaths.LoadNodes(st, id - 25511);
+    else if (id < 25755) {
+        if (!(s.flags & 0xe) && !IsAnimBlockUsed_407d70(id - 25575)) {
             StreamingRemoveModel(id);
             RwStreamClose((RwStream *)st, &mem);
             return false;
         }
         LoadAnimFile(st, true, 0);
         CreateAnimAssocGroups();
-    } else if (id < 0x6676)
-        LoadCarRecording_45ef00(st, id - 0x649b, size);
+    } else if (id < 26230)
+        LoadCarRecording_45ef00(st, id - 25755, size);
     else
-        gStreamedScripts.LoadStreamedScript(st, id - 0x6676);
+        gStreamedScripts.LoadStreamedScript(st, id - 26230);
     RwStreamClose((RwStream *)st, &mem);
     if (id < 20000) {
         if (m->GetModelType() == 6 || m->GetModelType() == 7)
@@ -2025,7 +2025,7 @@ bool ConvertBufferToObject_40d890(char* buf, int id) {
         CAtomicModelInfo* a = m->AsAtomicModelInfoPtr();
         if (a)
             a->m_nAlpha = -((s.flags & 0x24) != 0);
-    } else if (id >= 25000 && (id < 0x63e7 || id > 0x649a) && id < 0x6676)
+    } else if (id >= 25000 && (id < 25575 || id > 25754) && id < 26230)
         goto done;
     if (!(s.flags & 6))
         s.AddToList(gLoadedList);
@@ -2056,7 +2056,7 @@ void RequestModelStream_40dd60(int ch) {
         return;
     while (!(gStreamingInfo[id].flags & 0xe) &&
            (((unsigned)(id - 20000) < 5000 && !IsTxdUsedByRequests_409ef0(id - 20000)) ||
-            ((unsigned)(id - 0x63e7) < 0xb4 && !IsAnimBlockUsed_407d70(id - 0x63e7)))) {
+            ((unsigned)(id - 25575) < 0xb4 && !IsAnimBlockUsed_407d70(id - 25575)))) {
         StreamingRemoveModel(id);
         if (gStreamingInfo[id].cdSize) {
             pos = gImgs[gStreamingInfo[id].img].handle + gStreamingInfo[id].cdOffset;
@@ -2095,11 +2095,11 @@ void RequestModelStream_40dd60(int ch) {
                 break;
             int anim = m->GetAnimFileIndex();
             if (anim != -1) {
-                unsigned char as = gStreamingInfo[anim + 0x63e7].loadState;
+                unsigned char as = gStreamingInfo[anim + 25575].loadState;
                 if (as != 1 && as != 3)
                     break;
             }
-        } else if ((unsigned)(id - 0x63e7) > 0xb3) {
+        } else if ((unsigned)(id - 25575) > 0xb3) {
             if (haveCar && size >= 0xc9)
                 break;
         } else if (gCutsceneProcessing || gStreamingInfo[7].loadState != 1)
@@ -2244,7 +2244,7 @@ bool ProcessLoadingChannel_40f330(int ch) {
                         RequestModel_408b00(id, gStreamingInfo[id].flags);
                     continue;
                 }
-                if (id < 0x62a7 || id >= 0x63a7)
+                if (id < 25255 || id >= 25511)
                     MakeSpaceFor(size << 0xb);
                 ConvertBufferToObject_40d890(gStreamingBuffers[ch] + c.offsets[i] * 0x800, id);
                 if (gStreamingInfo[id].loadState == 4) {
@@ -2643,10 +2643,10 @@ __declspec(noinline) bool Func_40e1a0(int flags) {
             removable = StreamedModelReferences_40e(id) == 0;
         else if (id < 25000)
             removable = !GetTxdNumRefs_766100(id - 20000) && !IsTxdUsedByRequests_409ef0(id - 20000);
-        else if ((unsigned)(id - 0x63e7) < 0xb4)
-            removable = !CAnimManager::GetNumRefsToAnimBlock(id - 0x63e7) && !IsAnimBlockUsed_407d70(id - 0x63e7);
-        else if (id >= 0x6676)
-            removable = !gStreamedScripts.entries[id - 0x6676].m_NumberOfUsers;
+        else if ((unsigned)(id - 25575) < 0xb4)
+            removable = !CAnimManager::GetNumRefsToAnimBlock(id - 25575) && !IsAnimBlockUsed_407d70(id - 25575);
+        else if (id >= 26230)
+            removable = !gStreamedScripts.entries[id - 26230].m_NumberOfUsers;
         if (removable) {
             StreamingRemoveModel(id);
             return true;
@@ -2888,7 +2888,7 @@ void ReleasePedSlots() {
 // 0x40c3e0
 // SetModelIsDeletable inlined with id = i + 0x122 (as in the original)
 void SetSpecialCharIsDeletable_40c3e0(int i) {
-    int id = i + 0x122;
+    int id = i + 290;
     ClearModelFlag(&gStreamingInfo[id], 2);
     if (!(gStreamingInfo[id].flags & 4)) {
         if (gStreamingInfo[id].loadState == 1) {
@@ -3110,7 +3110,7 @@ void ReInitStreaming() {
         if (gStreamingInfo[id].flags & 4)
             ClearModelFlag4(id);
     for (int i = 0; i < 0x52; i++)
-        StreamingRemoveModel(i + 0x6676);
+        StreamingRemoveModel(i + 26230);
     gIplLoadingDisabled = 0;
     gCurrentZoneType = -1;
     gBoatsNeeded = 0;

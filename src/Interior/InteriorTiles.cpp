@@ -3,13 +3,15 @@
 #include "Common.h"
 #include "Interior.h"
 
+enum { INTERIOR_TILE_ROW_BYTES = 30 };
+
 // 0x5a6b10
 bool Interior_c::CheckTilesEmpty(int x, int y, int w, int h, char skipTab) {
     if (x >= 0 && y >= 0) {
         tEffectInterior* info = m_box;
         if (x + w <= (int)info->m_width && y + h <= (int)info->m_depth) {
-            char* col = m_tiles + x * 0x1e + y;
-            for (int i = 0; i < w; i++, col += 0x1e) {
+            char* col = m_tiles + x * INTERIOR_TILE_ROW_BYTES + y;
+            for (int i = 0; i < w; i++, col += INTERIOR_TILE_ROW_BYTES) {
                 for (int j = 0; j < h; j++) {
                     if (col[j] != 0 && (skipTab == 0 || col[j] != 9)) return false;
                 }
@@ -24,8 +26,8 @@ bool Interior_c::CheckTilesEmpty(int x, int y, int w, int h, char skipTab) {
 void Interior_c::SetTilesStatus(int x, int y, int w, int h, int v, char flag) {
     tEffectInterior* info = m_box;
     if (x < 0 || y < 0 || x + w > (int)info->m_width || y + h > (int)info->m_depth) return;
-    char* col = m_tiles + x * 0x1e + y;
-    for (int i = 0; i < w; i++, col += 0x1e) {
+    char* col = m_tiles + x * INTERIOR_TILE_ROW_BYTES + y;
+    for (int i = 0; i < w; i++, col += INTERIOR_TILE_ROW_BYTES) {
         for (int j = 0; j < h; j++) {
             char c = col[j];
             if (c == 9 && v == 5) col[j] = 10;

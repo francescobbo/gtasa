@@ -144,7 +144,7 @@ CTask* CTaskGangHassleVehicle::ControlSubTask(CPed* p) {
                 CAnimManager::AddAnimBlockRef(i);
                 m_bRemoveAnim = 1;
             } else
-                RequestModel_408b00(i + 0x63e7, 8);
+                RequestModel_408b00(i + 25575, 8);
         }
     } else if (!Func_686ed0()) {
         CAnimManager::RemoveAnimBlockRef(CAnimManager::GetAnimationBlockIndex("gangs"));

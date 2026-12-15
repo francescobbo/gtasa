@@ -795,7 +795,7 @@ void Draft_42aeb0(CVehicle* veh, CVehicle* other) {
         case 0xc:
             if (dot > 0.0f) {
                 veh->m_autoPilot.m_nTempAction = 0x10;
-                veh->m_autoPilot.m_nTempActionTime =(rand() & 0x3ff) + 0x5dc + gTimeMs;
+                veh->m_autoPilot.m_nTempActionTime =(rand() & 0x3ff) + 1500 + gTimeMs;
             }
             break;
         case 0xd:

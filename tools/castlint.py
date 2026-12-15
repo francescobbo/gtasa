@@ -191,15 +191,18 @@ def source_bytes(c):
     return cache[path]
 
 
-def named_offset(e):
+def named_offset(e, *, allow_index=False):
     # MSVC expands offsetof via a null pointer's member address, clang uses a builtin.
-    # Accept only a single member, never arithmetic around it or inside an index.
+    # A dotted member path follows the native layout. Never accept indices or extra arithmetic.
     if e.kind not in (K.CSTYLE_CAST_EXPR, K.PAREN_EXPR, K.UNEXPOSED_EXPR):
         return False
     span = e.extent
     text = source_bytes(e)[span.start.offset:span.end.offset]
+    # Even an indexed offsetof is a distance for provenance purposes, but only
+    # plain field paths qualify for the containing-record exemption.
+    path = rb"\w+(?:\s*\.\s*\w+|\s*\[\s*\d+\s*\])*" if allow_index else rb"\w+(?:\s*\.\s*\w+)*"
     return bool(re.fullmatch(rb"(?:\(\s*(?:u?intptr_t|size_t)\s*\)\s*)?(?:__builtin_)?offsetof\s*"
-                             rb"\(\s*\w+\s*,\s*\w+\s*\)", text))
+                             rb"\(\s*\w+\s*,\s*" + path + rb"\s*\)", text))
 
 
 def from_pointer(c, depth=0):
@@ -209,7 +212,7 @@ def from_pointer(c, depth=0):
     if depth > 8:
         return False
     if c.kind in (K.CSTYLE_CAST_EXPR, K.CXX_REINTERPRET_CAST_EXPR, K.CXX_STATIC_CAST_EXPR):
-        if c.type.spelling == "size_t" and named_offset(c):
+        if c.type.spelling == "size_t" and named_offset(c, allow_index=True):
             return False
         ch = [x for x in c.get_children() if x.kind not in (K.TYPE_REF, K.NAMESPACE_REF, K.TEMPLATE_REF)]
         if not ch:
@@ -394,7 +397,7 @@ def uncast_integer(e):
 
 def address_term(e):
     """A pointer used as an integer base, possibly with earlier displacements."""
-    if named_offset(e):
+    if named_offset(e, allow_index=True):
         return False
     e = uncast_integer(e)
     if e.kind == K.BINARY_OPERATOR and e.binary_operator in (ci.BinaryOperator.Add, ci.BinaryOperator.Sub):

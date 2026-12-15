@@ -657,7 +657,7 @@ void CAERadioTrackManager::DisplayRadioStationName() {
     if (!FindPlayerVehicle(-1, false) || gReplayMode == 1)
         return;
     if (m_DisplayStationName && IsVehicleRadioActive()) {
-        m_TimeToDisplayRadioName = gTimeMs + 0x9c4;
+        m_TimeToDisplayRadioName = gTimeMs + 2500;
         m_DisplayStationName = 0;
     }
     if (!(gTimeMs < m_TimeToDisplayRadioName))
@@ -666,9 +666,9 @@ void CAERadioTrackManager::DisplayRadioStationName() {
     if (!st)
         return;
     if (st <= 0)
-        st += 0xd;
+        st += 13;
     else if (st >= 0xe)
-        st -= 0xd;
+        st -= 13;
     char* name = GetRadioStationName((char)st);
     FontSetFontStyle(2);
     FontSetJustify(0);
@@ -824,7 +824,7 @@ int CAERadioTrackManager::ChooseDJBanterIndex(char station) {
         if (!RandomBool(0.3f))
             return ChooseDJBanterIndexFromList(station, gRadioDefaultBanterTrackRanges);
         t = gRadioMorningBanterTrackRanges;
-    } else if ((unsigned char)(hour - 0x12) < 3) {
+    } else if ((unsigned char)(hour - 18) < 3) {
         if (!RandomBool(0.3f))
             return ChooseDJBanterIndexFromList(station, gRadioDefaultBanterTrackRanges);
         t = gRadioEveningBanterTrackRanges;
@@ -1147,7 +1147,7 @@ bool CAERadioTrackManager::TrackRadioStation(char station, int skipTrack) {
         m_RequestedSettings.PlayTime = elapsed;
         return true;
     }
-    if (elapsed <= cum + 0x25d78) {
+    if (elapsed <= cum + 155000) {
         QueueUpTracksForStation(station, &n, RADIO_TRACK_MUSIC, settings);
         m_RequestedSettings.PlayTime = elapsed - cum - 5000;
         return true;
@@ -1180,7 +1180,7 @@ bool CAERadioTrackManager::TrackRadioStation(char station, int skipTrack) {
     }
     QueueUpTracksForStation(station, &n, kindNext, settings);
 done:
-    m_RequestedSettings.PlayTime = elapsed - cum - 0x25d78;
+    m_RequestedSettings.PlayTime = elapsed - cum - 155000;
     return true;
 }
 
@@ -1363,9 +1363,9 @@ change:
         return;
     char s = m_RequestedSettings.StationID + (char)m_StationsListed;
     if (s < 1)
-        s += 0xd;
+        s += 13;
     else if (s > 0xd)
-        s -= 0xd;
+        s -= 13;
     if (s == 0xd || (s == 0xc && gUserTracks.m_nTracks < 2)) {
         StopRadio(0, 0);
         AudioEngine.ReportFrontendAudioEvent(0x26, 0.0f, 1.0f);

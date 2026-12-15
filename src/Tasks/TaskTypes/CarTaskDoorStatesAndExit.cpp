@@ -1588,7 +1588,7 @@ __declspec(noinline) void CTaskComplexCarSlowBeDraggedOut::Func_66d6d0(CPed* ped
 CTask* CTaskComplexCarSlowBeDraggedOutAndStandUp::CreateSubTask_66d860(int type, CPed* ped) {
     switch (type) {
         case 0x2c0: {
-            int g = field_c->m_pHandlingData[0xde] + 0x58;
+            int g = field_c->m_pHandlingData[0xde] + 88;
             if (g == 0x67)
                 return new CTaskComplexLeaveCar(ped->m_pVehicle, 8, 0, 0, 1);
             if (g == 0x70)
@@ -1648,7 +1648,7 @@ CTask* CTaskComplexCarSlowBeDraggedOutAndStandUp::CreateFirstSubTask(CPed* p) {
         ped->Func_5fba70();
     veh = ped->m_pVehicle;
     if (veh) {
-        int g = veh->m_pHandlingData[0xde] + 0x58;
+        int g = veh->m_pHandlingData[0xde] + 88;
         if (g == 0x67 || g == 0x70 || (field_10 == 8 && g == 0x68))
             return CreateSubTask_66d860(0x2c0, ped);
     }
@@ -1900,7 +1900,7 @@ bool CTaskSimpleCarSlowDragPedOut::ProcessPed(CPed* p) {
         return true;
     if (!m_Vehicle)
         return true;
-    int g = m_Vehicle->m_pHandlingData[0xde] + 0x58; // the vehicle's ped anim group
+    int g = m_Vehicle->m_pHandlingData[0xde] + 88; // the vehicle's ped anim group
     if (g == 0x67)
         return true;
     if (g == 0x70)

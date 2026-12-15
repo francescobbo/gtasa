@@ -23,10 +23,10 @@ int GetModelFlags_4044f0(int id) { return gStreamingInfo[id].flags; }
 
 // streaming ids 0x62a7.. are the IPL files
 // 0x404510
-void RequestIpl_404510(int i, int flags) { RequestModel_408b00(i + 0x62a7, flags); }
+void RequestIpl_404510(int i, int flags) { RequestModel_408b00(i + 25255, flags); }
 
 // 0x404530
-void RemoveIpl_404530(int i) { StreamingRemoveModel(i + 0x62a7); }
+void RemoveIpl_404530(int i) { StreamingRemoveModel(i + 25255); }
 
 // 0x404550
-int GetIplFlags_404550(int i) { return gStreamingInfo[i + 0x62a7].flags; }
+int GetIplFlags_404550(int i) { return gStreamingInfo[i + 25255].flags; }

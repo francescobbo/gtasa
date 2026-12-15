@@ -288,7 +288,7 @@ CTask* CTaskComplexSignalAtPed::ControlSubTask(CPed* p) {
                 CAnimManager::AddAnimBlockRef(i);
                 m_AreAnimsReferenced = 1;
             } else
-                RequestModel_408b00(i + 0x63e7, 8);
+                RequestModel_408b00(i + 25575, 8);
         }
     } else if (!Func_686ed0()) {
         CAnimManager::RemoveAnimBlockRef(CAnimManager::GetAnimationBlockIndex("gangs"));
@@ -738,7 +738,7 @@ CTask* CTaskGangHasslePed::ControlSubTask(CPed* p) {
             CAnimManager::AddAnimBlockRef(index);
             anim_block = 1;
         } else {
-            RequestModel_408b00(index + 0x63e7, 8);
+            RequestModel_408b00(index + 25575, 8);
         }
     } else if (anim_block && !wantGangAnims) {
         CAnimManager::RemoveAnimBlockRef(CAnimManager::GetAnimationBlockIndex("gangs"));
@@ -841,7 +841,7 @@ CTask* CTaskComplexStareAtPed::ControlSubTask(CPed* p) {
                 CAnimManager::AddAnimBlockRef(index);
                 m_animsReferenced = 1;
             } else {
-                RequestModel_408b00(index + 0x63e7, 8);
+                RequestModel_408b00(index + 25575, 8);
             }
         }
     } else if (!Func_686ed0()) {
@@ -903,7 +903,7 @@ CTask* CTaskComplexGangLeader::ControlSubTask(CPed* p) {
                 CAnimManager::AddAnimBlockRef(i);
                 m_AnimsReferenced = 1;
             } else
-                RequestModel_408b00(i + 0x63e7, 8);
+                RequestModel_408b00(i + 25575, 8);
         }
     } else if (!Func_686ed0()) {
         CAnimManager::RemoveAnimBlockRef(CAnimManager::GetAnimationBlockIndex("gangs"));
@@ -963,7 +963,7 @@ CTask* CTaskComplexGangLeader::ControlSubTask(CPed* p) {
             return m_pSubTask;
         int r = RandomRange(0, 500);
         CTask* t;
-        if ((unsigned)(r - 0x33) <= 4) {
+        if ((unsigned)(r - 51) <= 4) {
             t = new CTaskSimpleRunAnim(0x34, ChooseStareGesture(ped, 0), 4.0f, 0);
         } else if (r == 100) {
             t = new CTaskComplexPlayHandSignalAnim(-1, 4.0f);
@@ -1688,7 +1688,7 @@ CTask* CTaskComplexGangJoinRespond::ControlSubTask(CPed* p_param_2) {
         if (bVar1) {
             iVar4 = CAnimManager::GetAnimationBlockIndex("gangs");
             if (gAnimBlocks[iVar4].isLoaded != '\x01') {
-                RequestModel_408b00((iVar4 + 0x63e7), 8);
+                RequestModel_408b00((iVar4 + 25575), 8);
                 return this->m_pSubTask;
             }
             CAnimManager::AddAnimBlockRef(iVar4);

@@ -1191,16 +1191,16 @@ void DrawVitalStats() {
         PrintString(lx, (float)y, gText.Get("STAT225"));
         StatBar_595(lx, y, barX, barOff, (float)(Func_56f540(0xe1) / 1000.0 * 100.0));
         y = (short)(int)(gScreenH / 448.0 * 15.0 + y);
-    } else if ((unsigned)(weapon - 0x16) <= 10) {
+    } else if ((unsigned)(weapon - 22) <= 10) {
         PrintString(lx, (float)y, gText.Get("CURWSKL"));
         int stat = GetSkillStatIndex(weapon);
-        float level = gStatReactions_c0c138[46 + stat - 0x45] * gStatReactions_c0c138[12 + stat - 0x45];
+        float level = gStatReactions_c0c138[46 + stat - 69] * gStatReactions_c0c138[12 + stat - 69];
         float v = Func_56f540(stat);
         float f;
         if (v > 999.0) {
             f = 1.0f;
         } else {
-            float t = (float)(gStatReactions_c0c138[12 + stat - 0x45] * 0.1f + v) / level;
+            float t = (float)(gStatReactions_c0c138[12 + stat - 69] * 0.1f + v) / level;
             t = floor(t);
             f = (float)(level / 1000.0 * t);
         }

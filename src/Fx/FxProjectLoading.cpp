@@ -25,10 +25,12 @@ void PopCurrentTxd();                                    // 0x765ce0
 void* RwTextureRead(const char* name, const char* mask); // 0x828300
 unsigned HashKeyUpper(const char* s);                    // 0x54d090
 
+enum { kFxTextureNameBytes = 32 };
+
 
 // 0x5d4d60
 bool CFxSystemBP::Load(char* name, FILE* f, int version) {
-    char textures[8][128];
+    char textures[8][4 * kFxTextureNameBytes];
     char unused[128];
     char hashName[32];
     char line[256];
@@ -107,7 +109,7 @@ bool FxEmitterBP_c::LoadTextures(char* textures, int version) {
         m_textures[0] = RwTextureRead(textures, 0);
     if (version > 101) {
         for (int i = 1; i < 4; i++) {
-            char* name = textures + i * 0x20;
+            char* name = textures + i * kFxTextureNameBytes;
             if (strcmp(name, "NULL") != 0) {
                 sprintf(mask, "%sm", name);
                 m_textures[i] = RwTextureRead(name, mask);
@@ -360,11 +362,11 @@ bool FxPrimBP_c::Func_5d6ba0(FILE* f, int version, char* textures) {
     sscanf(line, "%s %s", word, textures);
     if (version > 101) {
         Func_4b2950(f, line, 256);
-        sscanf(line, "%s %s", word, textures + 0x20);
+        sscanf(line, "%s %s", word, textures + kFxTextureNameBytes);
         Func_4b2950(f, line, 256);
-        sscanf(line, "%s %s", word, textures + 0x40);
+        sscanf(line, "%s %s", word, textures + 2 * kFxTextureNameBytes);
         Func_4b2950(f, line, 256);
-        sscanf(line, "%s %s", word, textures + 0x60);
+        sscanf(line, "%s %s", word, textures + 3 * kFxTextureNameBytes);
     }
     Func_4b2950(f, line, 256);
     sscanf(line, "%s %d", word, &n);

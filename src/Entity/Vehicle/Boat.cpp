@@ -1011,7 +1011,7 @@ void CBoat::ProcessControl() {
             FindPlayerVehicle(-1, false)->GetVehicleAppearance() == 4) {
             signed char mission = (signed char)this->m_autoPilot.m_nCarMission;
             if (mission >= 2 && (mission <= 5 || mission == 0x15) && gTimeMs > (unsigned)this->m_NextTalkTimer)
-                this->m_NextTalkTimer = (rand() & 0xfff) + 0x1194 + gTimeMs;
+                this->m_NextTalkTimer = (rand() & 0xfff) + 4500 + gTimeMs;
         }
     }
     ((CVehicle*)this)->UpdateClumpAlpha();
@@ -1266,7 +1266,7 @@ void CBoat::BlowUpCar(CEntity* damager, bool noEffect) {
     obj->m_objectType = 3;
     obj->SetIsStatic(0);
     obj->m_objectFlags &= 0xfffffffeu;
-    obj->m_removalTime = gTimeMs + 0x4e20;
+    obj->m_removalTime = gTimeMs + 20000;
     obj->m_vecMoveSpeed.x = m_vecMoveSpeed.x;
     obj->m_vecMoveSpeed.y = m_vecMoveSpeed.y;
     obj->m_vecMoveSpeed.z = m_vecMoveSpeed.z;

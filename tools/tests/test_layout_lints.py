@@ -80,7 +80,8 @@ struct Camera {
 typedef int intptr_t;
 typedef unsigned uintptr_t;
 typedef unsigned size_t;
-struct Slot { void* owner; int context; };
+struct Position { float x, y; };
+struct Slot { void* owner; int context; Position pos; Position points[2]; };
 void test(void* link, uintptr_t cursor, int raw) {
     Slot* a = (Slot*)((intptr_t)link - (intptr_t)offsetof(Slot, context));
     Slot* b = (Slot*)(cursor - offsetof(Slot, context));
@@ -88,6 +89,9 @@ void test(void* link, uintptr_t cursor, int raw) {
     Slot* d = (Slot*)(cursor - (offsetof(Slot, context) + 4)); // pointer-offset-math
     Slot* e = (Slot*)(raw - 4); // int-as-pointer
     Slot* f = (Slot*)(cursor - offsetof(Slot, context) - 4); // pointer-offset-math
+    Slot* g = (Slot*)(cursor - offsetof(Slot, pos.y));
+    Slot* h = (Slot*)(cursor - offsetof(Slot, pos.y) - 4); // pointer-offset-math
+    Slot* i = (Slot*)(cursor - offsetof(Slot, points[1].y)); // pointer-offset-math
 }
 """, "pointer-offset-math", "int-as-pointer")
 

@@ -1940,7 +1940,7 @@ void Func_44d740(CVehicle* param_1) {
     int nearest = -1;
     for (unsigned int i = 0; i < gNumGarages; i++) {
         CGarage* g = &gGarages[i];
-        if ((unsigned char)(g->m_nType - 0x21) < 3) {
+        if ((unsigned char)(g->m_nType - 33) < 3) {
             float x0 = g->m_vPosn.x;
             float y0 = g->m_vPosn.y;
             CVector* p = ((CPlaceable*)(intptr_t)param_1)->GetPosition();

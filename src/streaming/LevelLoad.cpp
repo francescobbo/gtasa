@@ -153,7 +153,7 @@ bool LoadColFromBuffer_5483f0(const char* buf, int size, unsigned char slot) {
         char name[0x18];
         memcpy(name, buf + 8, 0x16);
         unsigned id = ((const CColFileHeader*)buf)->id;
-        const char* body = buf + 0x20;
+        const char* body = buf + sizeof(CColFileHeader);
         mi = id < 20000 ? gModelInfos[id] : 0;
         if (!mi || mi->m_nKey != HashKeyUpper(name)) {
             int minId = gColPool->flags[slot].free ? 0 : gColPool->objects[slot].minId;

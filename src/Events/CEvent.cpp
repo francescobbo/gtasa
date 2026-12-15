@@ -3065,7 +3065,7 @@ void CEventDamage::ComputeDeathAnim(CPed* ped, int a) {
             CTask* tk = TaskMgrOf_4bb(p)->GetSimplestActiveTask();
             if (tk->GetTaskType() == 0xcf || tk->GetTaskType() == 0xcd) {
                 ev->m_bFallDown = 1;
-                ev->m_nAnimID = (FirstAssocWithFlag(((void*)p->m_rwObject), 0x800) ? 3 : 0) + 0x24;
+                ev->m_nAnimID = (FirstAssocWithFlag(((void*)p->m_rwObject), 0x800) ? 3 : 0) + 36;
                 return;
             }
         }
@@ -3076,7 +3076,7 @@ void CEventDamage::ComputeDeathAnim(CPed* ped, int a) {
         ev->m_nAnimGroup = ((CTaskSimpleFight*)iv7)->GetComboAnimGroup();
         ev->m_fAnimBlend = 16.0f;
         local_8 = 1.0f;
-        ev->m_nAnimID = (int)((CTaskSimpleFight*)iv7)->combo_move + 0xdb;
+        ev->m_nAnimID = (int)((CTaskSimpleFight*)iv7)->combo_move + 219;
         goto switch_13;
     }
     switch (ev->m_weaponType) {
@@ -3183,7 +3183,7 @@ void CEventDamage::ComputeDeathAnim(CPed* ped, int a) {
             else if (cc == 1)
                 ev->m_nAnimID = 0x19;
             else if (cc == 2)
-                ev->m_nAnimID = ev->m_pedPieceType == 5 ? 0x16 : (ev->m_pedPieceType != 6) + 0x17;
+                ev->m_nAnimID = ev->m_pedPieceType == 5 ? 0x16 : (ev->m_pedPieceType != 6) + 23;
             else if (cc == 3)
                 ev->m_nAnimID = 0x1b;
             break;
@@ -3289,7 +3289,7 @@ void CEventDamage::ComputeDamageAnim(CPed* ped, int a) {
             }
         } else {
             ev->m_bFallDown = 1;
-            ev->m_nAnimID = (FirstAssocWithFlag(((void*)p->m_rwObject), 0x800) ? 3 : 0) + 0x24;
+            ev->m_nAnimID = (FirstAssocWithFlag(((void*)p->m_rwObject), 0x800) ? 3 : 0) + 36;
         }
     }
 L_bdcd:
@@ -3312,7 +3312,7 @@ L_bdcd:
         if (c && c->m_nComboSet > 3 && c->combo_move < 3) {
             ev->m_nAnimGroup = c->GetComboAnimGroup();
             ev->m_fAnimBlend = 16.0f;
-            ev->m_nAnimID = (int)c->combo_move + 0xdb;
+            ev->m_nAnimID = (int)c->combo_move + 219;
             if (c->IsComboSet())
                 ev->m_bFallDown = 1;
             goto L_c28d;
@@ -3337,7 +3337,7 @@ L_bdcd:
         }
         iVar6 = t;
         if (iVar6 < 0x16 || iVar6 > 0x2f) {
-            ev->m_nAnimID = cc + 0x20;
+            ev->m_nAnimID = cc + 32;
             if (cc == 0) {
                 fVal = ev->response.field_4 + ev->response.field_0;
                 if (20.0f < fVal) {
@@ -3362,30 +3362,30 @@ L_bdcd:
             } else if (iVar9 == 6) {
                 ev->m_nAnimID = cc == 2 ? 0xae : (cc == 3 ? 0xb0 : 0xaf);
                 while (ev->m_nAnimID == iVar6)
-                    ev->m_nAnimID = RandomRange(0, 3) + 0xae;
+                    ev->m_nAnimID = RandomRange(0, 3) + 174;
             } else if (iVar9 == 7) {
                 ev->m_nAnimID = cc == 2 ? 0xb1 : (cc == 1 ? 0xb3 : 0xb2);
                 while (ev->m_nAnimID == iVar6)
-                    ev->m_nAnimID = RandomRange(0, 3) + 0xb1;
+                    ev->m_nAnimID = RandomRange(0, 3) + 177;
             } else if (iVar9 == 8) {
                 ev->m_nAnimID = cc == 2 ? 0xb4 : (cc == 3 ? 0xb6 : 0xb5);
                 while (ev->m_nAnimID == iVar6)
-                    ev->m_nAnimID = RandomRange(0, 3) + 0xb4;
+                    ev->m_nAnimID = RandomRange(0, 3) + 180;
             } else if (iVar9 == 3 || iVar9 == 4) {
                 if (cc == 0) ev->m_nAnimID = 0xb8;
                 else if (cc == 1) ev->m_nAnimID = 0xb9;
                 else if (cc == 2) ev->m_nAnimID = 0xb7;
                 else if (cc == 3) ev->m_nAnimID = 0xba;
                 while (ev->m_nAnimID == iVar6)
-                    ev->m_nAnimID = RandomRange(0, 4) + 0xb7;
+                    ev->m_nAnimID = RandomRange(0, 4) + 183;
             } else {
-                ev->m_nAnimID = cc + 0x20;
+                ev->m_nAnimID = cc + 32;
             }
         }
     } else {
         ev->m_fAnimBlend = 8.0f;
         ev->m_nAnimGroup = 0;
-        ev->m_nAnimID = cc + 0x1c;
+        ev->m_nAnimID = cc + 28;
         if (!p->IsPlayer())
             goto L_c28d;
         intel = p->m_playerData;
@@ -3407,7 +3407,7 @@ L_c28d:
         }
     }
     if (ev->m_bFallDown && local7) {
-        ev->m_nAnimID = cc + 0x18;
+        ev->m_nAnimID = cc + 24;
         if (0.0f < strength) {
             PushAway_4bb(p, ev->m_pSourceEntity, -strength);
         }

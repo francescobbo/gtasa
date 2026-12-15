@@ -310,7 +310,7 @@ CTask* CTaskComplexPlayHandSignalAnim::ControlSubTask(CPed*) {
     if ((field_14 & 3) == 3) {
         if (gHandSignalAnimBlock_946644 == -1)
             gHandSignalAnimBlock_946644 = CAnimManager::GetAnimationBlockIndex("ghands");
-        int anim = gHandSignalAnimBlock_946644 + 0x63e7;
+        int anim = gHandSignalAnimBlock_946644 + 25575;
         if (gStreamingInfo[anim].loadState != 1) {
             RequestModel_408b00(anim, 8);
         } else if (!(field_14 & 4)) {
@@ -374,7 +374,7 @@ CTaskComplexPlayHandSignalAnim::~CTaskComplexPlayHandSignalAnim() {
     if (field_14 & 4) {
         CAnimManager::RemoveAnimBlockRef(block);
     } else if ((left->m_nRefCount == 0 || right->m_nRefCount == 0) && block != -1 && (unsigned short)gAnimBlocks[block].refCnt == 0) {
-        StreamingRemoveModel(block + 0x63e7);
+        StreamingRemoveModel(block + 25575);
     }
 }
 

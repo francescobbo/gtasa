@@ -99,7 +99,7 @@ void CAEPedSpeechAudioEntity::Service() {
         if (s->GetStatus() == 1) {
             unsigned short sound = s->GetSoundID();
             unsigned short bank = s->GetSoundBankID();
-            if (AEAudioHardware.IsSoundLoaded(bank, sound, i + 0x14)) s->Status = 2;
+            if (AEAudioHardware.IsSoundLoaded(bank, sound, i + 20)) s->Status = 2;
         }
         if (st == 2) {
             if ((unsigned)s->GetStartPlaybackTime() <= gTimeMs) {
@@ -735,11 +735,11 @@ void CAEPedlessSpeechAudioEntity::PlayLoadedSound() {
         CVector *at = EntityPos_4ef(e);
         CAESound *snd = &this->m_Sound;
         if (this->m_IsFrontend) {
-            snd->Initialise(this->m_speechSlot + 0x14, this->m_SoundID, this, front, gSpeechDefaultVolume, 1.0f, 1.0f, 1.0f,
+            snd->Initialise(this->m_speechSlot + 20, this->m_SoundID, this, front, gSpeechDefaultVolume, 1.0f, 1.0f, 1.0f,
                             false, 0, 0.0f, 0);
             this->m_Sound.m_Flags = 0x387;
         } else {
-            snd->Initialise(this->m_speechSlot + 0x14, this->m_SoundID, this, *at, gPedlessSpeechVolume, 1.0f,
+            snd->Initialise(this->m_speechSlot + 20, this->m_SoundID, this, *at, gPedlessSpeechVolume, 1.0f,
                             1.0f, 1.0f, false, 0, 0.0f, 0);
             this->m_Sound.m_RollOffFactor = gPedlessSpeechRollOffFactor;
             this->m_Sound.m_Flags = 0x86;
@@ -994,7 +994,7 @@ bool CAEPedSpeechAudioEntity::GetSoundAndBankIDsForScriptedSpeech(int id) {
 
 // 0x4ef3b0
 bool CAEPedSpeechAudioEntity::Func_4ef3b0(short s) {
-    unsigned short t = s - 0x154;
+    unsigned short t = s - 340;
     return t <= 0x12 ? true : false;
 }
 
@@ -1025,10 +1025,10 @@ short CAEPedSpeechAudioEntity::GetVoiceForMood(short mood) {
         case 2: return r + 4;
         case 3: return r + 6;
         case 4: return r + 8;
-        case 6: return r + 0xc;
-        case 7: return r + 0xe;
-        case 8: return r + 0x10;
-        case 9: return r + 0x12;
+        case 6: return r + 12;
+        case 7: return r + 14;
+        case 8: return r + 16;
+        case 9: return r + 18;
         default: return r + 10;
     }
 }
@@ -1049,7 +1049,7 @@ short CAEPedSpeechAudioEntity::GetRepeatTime(short s) {
 void CAEPedSpeechAudioEntity::LoadAndPlaySpeech(int delay) {
     if (gSpeechSlots[this->m_speechSlot].Status != 0 && gSpeechSlots[this->m_speechSlot].Status != 4) return;
     AEAudioHardware.LoadSound((unsigned short)this->m_BankID, (unsigned short)this->m_SoundID,
-                              (unsigned short)this->m_speechSlot + 0x14);
+                              (unsigned short)this->m_speechSlot + 20);
     gSpeechSlots[this->m_speechSlot].Status = 1;
     gSpeechSlots[this->m_speechSlot].SoundBankID = this->m_BankID;
     gSpeechSlots[this->m_speechSlot].SoundID = this->m_SoundID;
@@ -1090,7 +1090,7 @@ int CAEPedSpeechAudioEntity::GetNumSlotsPlayingContext(short s) {
 // 0x4ef8f0
 unsigned CAEPedSpeechAudioEntity::GetNextPlayTime(short s) {
     if ((unsigned short)s <= 0x167) {
-        if ((unsigned short)(s - 0x154) <= 0x12) return this->m_ContextNextPlayTimes[(short)(s - 0x154)];
+        if ((unsigned short)(s - 340) <= 0x12) return this->m_ContextNextPlayTimes[(short)(s - 340)];
         return gGlobalSpeechContextNextPlayTime[s];
     }
     return 0;
@@ -1104,7 +1104,7 @@ void CAEPedSpeechAudioEntity::SetNextPlayTime(short s) {
     while ((short)gSpeechRows_936c38[i][0] != -1 && gSpeechRows_936c38[i][0] != (unsigned short)s) i++;
     if ((short)gSpeechRows_936c38[i][0] == -1) return;
     unsigned r = (unsigned short)(RandomTrackIndex(1, 1000) + gSpeechRows_936c38[i][6]);
-    short index = s - 0x154;
+    short index = s - 340;
     if (s >= 0x154 && s <= 0x166)
         this->m_ContextNextPlayTimes[index] = (short)r + gTimeMs;
     else gGlobalSpeechContextNextPlayTime[s] = (short)r + gTimeMs;
@@ -1292,7 +1292,7 @@ short CAEPedSpeechAudioEntity::GetSoundAndBankIDs(short s, short* outPhrase) {
     if (phrase < 0) return -1;
     *outPhrase = phrase;
     unsigned short first, last;
-    if ((unsigned short)(s - 0x154) <= 0x12) {
+    if ((unsigned short)(s - 340) <= 0x12) {
         short k = 0;
         if (this->m_PedAudioType != 2) k = (this->m_IsFemale == 0) + 1;
         this->m_BankID = gSpecialBanks_936688[k];
@@ -1394,11 +1394,11 @@ void CAEPedSpeechAudioEntity::PlayLoadedSound() {
     if (ped) {
         CVector *pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector *)&ped->m_placement;
         if (this->m_IsFrontend) {
-            sound.Initialise(this->m_speechSlot + 0x14, this->m_SoundID, this, front, gSpeechDefaultVolume, 1.0f, 1.0f, 1.0f,
+            sound.Initialise(this->m_speechSlot + 20, this->m_SoundID, this, front, gSpeechDefaultVolume, 1.0f, 1.0f, 1.0f,
                              false, 0, 0.0f, 0);
             sound.m_Flags = 0x307;
         } else {
-            sound.Initialise(this->m_speechSlot + 0x14, this->m_SoundID, this, *pos, this->m_EventVolume, 1.0f, 1.0f,
+            sound.Initialise(this->m_speechSlot + 20, this->m_SoundID, this, *pos, this->m_EventVolume, 1.0f, 1.0f,
                              1.0f, false, 0, 0.0f, 0);
             sound.m_Flags = 6;
             sound.m_RollOffFactor = gVehicleAudioRadioDriver ? gSpeechRollOffWithRadioDriver : gSpeechRollOffWithoutRadioDriver;
@@ -1438,7 +1438,7 @@ short CAEPedSpeechAudioEntity::CanWePlayGlobalSpeechContext(short s) {
             case 0x7e:
             case 0x7f: break;
             default:
-                if ((unsigned short)(s - 0x154) > 0x12) {
+                if ((unsigned short)(s - 340) > 0x12) {
                     if (this == &gConversationPed1->m_speechAudio) slot = gConversationPedSlot1;
                     else if (this == &gConversationPed2->m_speechAudio) slot = gConversationPedSlot2;
                     if (slot != -1) {
@@ -1456,7 +1456,7 @@ short CAEPedSpeechAudioEntity::CanWePlayGlobalSpeechContext(short s) {
             case 0x7e:
             case 0x7f: break;
             default:
-                if ((unsigned short)(s - 0x154) > 0x12) {
+                if ((unsigned short)(s - 340) > 0x12) {
                     if (this == &gPlayerConversationPed->m_speechAudio) slot = gConversationPedSlot1;
                     if (slot != -1) {
                         if (gSpeechSlots[slot].Status != 4) return -1;
@@ -1474,7 +1474,7 @@ short CAEPedSpeechAudioEntity::CanWePlayGlobalSpeechContext(short s) {
         if (i == 5) return -1;
         gNextSpeechSlot = (short)((k + 1) % 5);
         if ((unsigned short)s <= 0x167) {
-            short index = s - 0x154;
+            short index = s - 340;
             unsigned t;
             if (s >= 0x154 && s <= 0x166) t = m_ContextNextPlayTimes[index];
             else t = gGlobalSpeechContextNextPlayTime[s];
@@ -1542,7 +1542,7 @@ short CAEPedlessSpeechAudioEntity::AddSayEvent(int ev, int s, CPed* e, int delay
 
 // audio4S: what the ped says (event 0x34 only)
 static bool HighPrio_4f17(CAEPedSpeechAudioEntity* e, short s) {
-    return (unsigned short)(s - 0x154) <= 0x12 || e->Func_4ef4c0(s);
+    return (unsigned short)(s - 340) <= 0x12 || e->Func_4ef4c0(s);
 }
 
 // the ped's voice: type (model info +0x3c: 0..4 by the model's voice range +0x42, 5 by the model's
@@ -1567,7 +1567,7 @@ short CAEPedSpeechAudioEntity::AddSayEvent(int a0, short a1, int a2, float a3, c
     if (!RandomBool(a3)) return -1;
     if (a0 != 0x34) return -1;
     if (this->m_IsSpeechDisabled && !a4) return -1;
-    if (!((unsigned short)(a1 - 0x154) <= 0x12 || Func_4ef4c0(a1))) {
+    if (!((unsigned short)(a1 - 340) <= 0x12 || Func_4ef4c0(a1))) {
         if (this->m_IsPlayingSpeech) return -1;
     } else if (this->m_IsPlayingSpeech) {
         short cur = gSpeechSlots[m_speechSlot].GlobalContext;
@@ -1575,7 +1575,7 @@ short CAEPedSpeechAudioEntity::AddSayEvent(int a0, short a1, int a2, float a3, c
         StopCurrentSpeech();
     }
     CPed* ped = (CPed*)this->m_Entity;
-    if (!ped->IsAlive() && (unsigned short)(a1 - 0x154) > 0x12) return -1;
+    if (!ped->IsAlive() && (unsigned short)(a1 - 340) > 0x12) return -1;
     if (!IsGlobalContextImportantForStreaming(a1) && !a5 && !a6) {
         if ((char)IsVeryBusy()) return -1;
     } else if (gNumRequests > 0xf && gVehicleAudioRadioDriver) return -1;

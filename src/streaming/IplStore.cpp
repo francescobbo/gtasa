@@ -305,7 +305,7 @@ int SetupIplEntities(const char* file, int lodArray, void** end) {
                 d->field_2a = (short)lodArray;
                 d->isInterior = interior;
                 d->disableDynamicStreaming = 0;
-                RequestModel_408b00(i + 0x62a7, 8);
+                RequestModel_408b00(i + 25255, 8);
             }
             p = gIplPool;
         }
@@ -323,7 +323,7 @@ void RemoveRelatedIpls(int lodArray) {
     for (int i = 0; i < gIplPool->GetSize(); i++) {
         CIplDef* d = gIplPool->GetAt(i);
         if (d && d->field_2a == lodArray)
-            StreamingRemoveModel(i + 0x62a7);
+            StreamingRemoveModel(i + 25255);
     }
 }
 
@@ -386,13 +386,13 @@ void LoadIpls(CVector pos, char noLookAhead) {
             continue;
         if (!b->field_2e) {
             if (b->loaded) {
-                StreamingRemoveModel(i + 0x62a7);
+                StreamingRemoveModel(i + 25255);
                 if (b->ignoreWhenDeleted)
                     b->disableDynamicStreaming = 1;
             }
         } else {
             if (!b->loaded)
-                RequestModel_408b00(i + 0x62a7, 0x18);
+                RequestModel_408b00(i + 25255, 0x18);
             b->field_2e = 0;
         }
     }
@@ -416,8 +416,8 @@ void LoadIplsNow(float* pos) {
         if (!d || b->disableDynamicStreaming || !b->field_2e)
             continue;
         float v[2] = {pos[0], pos[1]};
-        if (((CRect*)d)->IsPointInside(v, -190.0f) && gStreamingInfo[i + 0x62a7].loadState != 1) {
-            RequestModel_408b00(i + 0x62a7, 0x18);
+        if (((CRect*)d)->IsPointInside(v, -190.0f) && gStreamingInfo[i + 25255].loadState != 1) {
+            RequestModel_408b00(i + 25255, 0x18);
             if (!gCamera.GetScreenFadeStatus())
                 gMenu.ShowMessage("LOADCOL", 0, 0);
             SuspendCounter();
@@ -442,7 +442,7 @@ void RequestIplsAround_405610(float* pos, int area) {
         float v[2] = {pos[0], pos[1]};
         if (d->left - -190.0 <= v[0] && v[0] <= d->right + -190.0 && d->top - -190.0 <= v[1] &&
             v[1] <= d->bottom + -190.0)
-            RequestModel_408b00(i + 0x62a7, 0x18);
+            RequestModel_408b00(i + 25255, 0x18);
         b->field_2e = 0;
     }
 }
@@ -477,8 +477,8 @@ bool HasIplLoaded(float* pos, int area) {
 void RemoveUnneededIpls_405810() {
     for (int i = 1; i < 0x100; i++) {
         CIplDef* d = gIplPool->GetAt(i);
-        if (d && !(gStreamingInfo[i + 0x62a7].flags & 6))
-            StreamingRemoveModel(i + 0x62a7);
+        if (d && !(gStreamingInfo[i + 25255].flags & 6))
+            StreamingRemoveModel(i + 25255);
     }
 }
 
@@ -493,9 +493,9 @@ void LoadMissingIplBounds() {
         if (!d || !(d->right < d->left || d->bottom < d->top))
             continue;
         if (!ColAccelIsCached()) {
-            RequestModel_408b00(i + 0x62a7, 0x18);
+            RequestModel_408b00(i + 25255, 0x18);
             LoadAllRequestedModels(true);
-            StreamingRemoveModel(i + 0x62a7);
+            StreamingRemoveModel(i + 25255);
         } else {
             CIplDef c;
             CIplDef t = *GetCachedIplDef(&c, i);
@@ -510,7 +510,7 @@ void LoadMissingIplBounds() {
 // 0x405950
 void RequestIplAndIgnore(int slot) {
     CIplDef* d = gIplPool->flags[slot].free ? 0 : &gIplPool->objects[slot];
-    RequestModel_408b00(slot + 0x62a7, 8);
+    RequestModel_408b00(slot + 25255, 8);
     d->disableDynamicStreaming = 1;
     d->ignoreWhenDeleted = 0;
 }
@@ -518,7 +518,7 @@ void RequestIplAndIgnore(int slot) {
 // 0x405990
 void RemoveIplAndIgnore(int slot) {
     CIplDef* d = gIplPool->flags[slot].free ? 0 : &gIplPool->objects[slot];
-    StreamingRemoveModel(slot + 0x62a7);
+    StreamingRemoveModel(slot + 25255);
     d->disableDynamicStreaming = 1;
     d->ignoreWhenDeleted = 0;
 }

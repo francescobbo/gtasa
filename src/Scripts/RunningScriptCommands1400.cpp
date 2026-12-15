@@ -598,7 +598,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             return 0;
         }
         case 0x5b6: // 128 bytes of inline data skipped
-            ip += 0x80;
+            ip += 128;
             return 0;
         case 0x587: { // vehicle (handle) frozen / unfrozen: +0x40 bit 14, +0x1c bit 18, re-added to the world
             CollectParameters(2);

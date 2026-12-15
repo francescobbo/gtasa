@@ -413,10 +413,10 @@ void RenderFrameRecs() {
         CVector* a = f->m_avecLeftPoints;
         CVector* b = f->m_avecRightPoints;
         bool* set = f->m_acRenderHistory;
-        for (int i = 0, lc = 0xaa; lc > 0; i++, lc -= 0x55) {
+        for (int i = 0, lc = 0xaa; lc > 0; i++, lc -= 85) {
             if (!set[i] || !set[i + 1])
                 continue;
-            int a0 = (int)(((lc + 0x55) / 3 * c[3]) / 255.0);
+            int a0 = (int)(((lc + 85) / 3 * c[3]) / 255.0);
             int a1 = (int)((lc / 3 * c[3]) / 255.0);
             unsigned c0 = ((a0 << 8 | c[0]) << 8 | c[1]) << 8 | c[2];
             unsigned c1 = ((a1 << 8 | c[0]) << 8 | c[1]) << 8 | c[2];
@@ -525,7 +525,7 @@ void RenderQueuedMarkers() {
                     ix[k * 3 + 1] = n + k + 1;
                     ix[k * 3 + 2] = n + k + 2;
                 }
-                gNumTempIndices += 0x12;
+                gNumTempIndices += 18;
                 gNumTempVerts += 8;
                 break;
             }
@@ -1179,7 +1179,7 @@ void Func_752dd0(CMatrix* m) {
         case 0x19:
             qx = -1428.0f;
             qy = -256.7f;
-            qz = ((float)ms / 1000.0 + (float)(int)(s - 0x16)) * 3.0 + 1057.3f;
+            qz = ((float)ms / 1000.0 + (float)(int)(s - 22)) * 3.0 + 1057.3f;
             px = -1479.0f;
             py = -290.5f;
             pz = 1099.54f;

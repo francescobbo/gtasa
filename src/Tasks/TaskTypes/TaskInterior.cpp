@@ -835,7 +835,7 @@ bool CTaskInteriorSitAtDesk::ProcessPed(CPed* p) {
             return true;
         if (cur == 0x148) {
             t->field_14->blendDelta = -8.0f;
-        } else if ((unsigned)(cur - 0x14a) <= 6) {
+        } else if ((unsigned)(cur - 330) <= 6) {
             if (!t->m_UpdatePedPos) {
                 t->field_14->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
                 t->field_14 = CAnimManager::BlendAnimation(ped->m_rwObject, 0x55, 0x149, 1000.0f);
@@ -882,7 +882,7 @@ bool CTaskInteriorSitAtDesk::ProcessPed(CPed* p) {
     if (t->m_UpdatePedPos) {
         CVector pos = ped->m_matrix ? ped->m_matrix->pos : *ped->m_placement.GetPos();
         float z = pos.z;
-        if ((unsigned)(cur - 0x14a) <= 2) {
+        if ((unsigned)(cur - 330) <= 2) {
             pos = *MultiplyMatrixWithVector(&pos, ped->m_matrix, (CVector*)gAnimOffsets_ca6430[2]);
         } else if (cur == 0x149) {
             CVector neg;

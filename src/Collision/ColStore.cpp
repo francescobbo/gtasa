@@ -386,9 +386,9 @@ void LoadCollisionNow(CVector* pos) {
 // 0x41b9c0
 void RequestCollision(float* pos, int area) {
     SetCollisionRequired_41b250(pos, area);
-    for (int i = 1, o = 0x2c; o < 0x2bd4; i++, o += 0x2c) {
+    for (int i = 1; i < 255; ++i) {
         CColPool* pool = gColPool;
-        CColDef* d = &pool->objects[i]; // o == i * 0x2c, the slot's address
+        CColDef* d = &pool->objects[i];
         if (pool->flags[i].free || !d || !d->required)
             continue;
         if (d->left - -110.0 <= pos[0] && pos[0] <= d->right - 110.0 && d->top - -110.0 <= pos[1] && pos[1] <= d->bottom - 110.0)
@@ -566,11 +566,9 @@ void Func_41c180() {
 // frees every used col slot, then the col pool and the quad tree (name from the caller's Collision/CollisionTests.cpp)
 // 0x41c260
 void Func_41c260_4149() {
-    int off = 0;
-    for (int i = 0; off < 0x2bd4; i++) {
+    for (int i = 0; i < 255; i++) {
         if (!gColPool->flags[i].free && &gColPool->objects[i])
             FreeColSlot_41c0c0(i);
-        off += 0x2c;
     }
     CColPool* pool = gColPool;
     if (pool) {

@@ -751,7 +751,7 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
         case 0x8ab: // has streamed script (id) loaded
             CollectParameters(1);
             gScriptParams[0].iParam = gStreamedScripts.Find((short)gScriptParams[0].iParam);
-            UpdateCompareFlag(gStreamingInfo[gScriptParams[0].iParam + 0x6676].loadState == 1);
+            UpdateCompareFlag(gStreamingInfo[gScriptParams[0].iParam + 26230].loadState == 1);
             return 0;
         case 0x8b4:
         case 0x8b5:
@@ -4279,7 +4279,7 @@ char CRunningScript::ProcessCommands500To599(int command) {
                 if (name[i] >= 'A' && name[i] <= 'Z')
                     name[i] += 0x20;
             RequestSpecialChar(gScriptParams[0].iParam, name, 0xc);
-            gScriptModels.Add(gScriptParams[0].iParam + 0x122, 2, this);
+            gScriptModels.Add(gScriptParams[0].iParam + 290, 2, this);
             return 0;
         }
         case 0x23d: // has special character loaded (slot)
@@ -4469,7 +4469,7 @@ char CRunningScript::ProcessCommands600To699(int command) {
         case 0x296: // unload special character (slot)
             CollectParameters(1);
             gScriptParams[0].iParam--;
-            if (gScriptModels.Remove(gScriptParams[0].iParam + 0x122, 2, this))
+            if (gScriptModels.Remove(gScriptParams[0].iParam + 290, 2, this))
                 SetSpecialCharDeletable(gScriptParams[0].iParam);
             return 0;
         case 0x29b: { // create object no offset (model, x, y, z) -> object handle
@@ -8527,7 +8527,7 @@ void CPhysical::SetBit28(unsigned char a0) { m_physicalFlagBit28 = a0; }
 
 // an anim block's streaming entry released (0x40a130)
 // 0x490ed0
-void Func_490ed0(int block) { ClearModelFlag4(block + 0x63e7); }
+void Func_490ed0(int block) { ClearModelFlag4(block + 25575); }
 
 void RequestCollision(float* pos, int area);                                                     // 0x41b9c0
 void Func_4657f0(float ax, float ay, float az, float bx, float by, float bz, unsigned char flag); // 0x4657f0
@@ -9209,7 +9209,7 @@ char CRunningScript::ProcessCommands1300To1399(int command) {
         case 0x541: { // (vehicle): at most every 150 ms an area effect (weapon 0x26) in front of it, audio event 0x95
             CollectParameters(1);
             CVehicle* v = (CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
-            if (gTimeMs <= v->m_nGunFiringTime + 0x96)
+            if (gTimeMs <= v->m_nGunFiringTime + 150)
                 return 0;
             CWeapon w(0x26, 0x1388);
             CVector a = gVec_94b37c;
@@ -9835,6 +9835,7 @@ bool Func_47d7f0(CVector* pos, float x1, float y1, float z1, float x2, float y2,
 // 0x488ea0
 int AddScriptSphere(intptr_t id, CVector coords, float radius) {
     int i = 0;
+    // sic: 0x488eb7 advances before testing. A full table reads and writes index 16.
     if (gScriptSpheres[0].m_bUsed != 0) {
         unsigned off = 0;
         do {

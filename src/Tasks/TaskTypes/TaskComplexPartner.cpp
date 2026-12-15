@@ -175,7 +175,7 @@ void CTaskComplexPartner::StreamRequiredAnims() {
     if (strcmp(m_animBlockName, "")) {
         int i = CAnimManager::GetAnimationBlockIndex(m_animBlockName);
         if (gAnimBlocks[i].isLoaded != 1) {
-            RequestModel_408b00(i + 0x63e7, 8);
+            RequestModel_408b00(i + 25575, 8);
             return;
         }
         CAnimManager::AddAnimBlockRef(i);
@@ -203,7 +203,7 @@ void CTaskComplexPartnerDeal::StreamRequiredAnims() {
         if (Func_686ed0()) {
             int i = CAnimManager::GetAnimationBlockIndex(m_animBlockName);
             if (gAnimBlocks[i].isLoaded != 1) {
-                RequestModel_408b00(i + 0x63e7, 8);
+                RequestModel_408b00(i + 25575, 8);
                 return;
             }
             CAnimManager::AddAnimBlockRef(i);
@@ -232,7 +232,7 @@ void CTaskComplexPartnerGreet::StreamRequiredAnims() {
         if (Func_686ed0()) {
             int i = CAnimManager::GetAnimationBlockIndex(m_animBlockName);
             if (gAnimBlocks[i].isLoaded != 1) {
-                RequestModel_408b00(i + 0x63e7, 8);
+                RequestModel_408b00(i + 25575, 8);
                 return;
             }
             CAnimManager::AddAnimBlockRef(i);

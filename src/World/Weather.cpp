@@ -1255,7 +1255,7 @@ void CAutomobile::FireTruckControl(CFire* fire) {
 // 0x75c770
 void CWaterCannon::Func_75c770(int frame) {
     bool* alive = aPointsUsed;
-    if ((unsigned)m_nCreationTime + 0x96 < gTimeMs) {
+    if ((unsigned)m_nCreationTime + 150 < gTimeMs) {
         short& k = m_nSectionsCount;
         k = (k + 1) % 32;
         alive[k] = 0;
@@ -1528,7 +1528,7 @@ void Func_75d000() {
             if (rr & 1)
                 a = (float)((rand() & 0xff) * 0.024531250819563866);
             else
-                a = (float)(((rr & 0xff) - 0x80) * 0.0062500000931322575 + gCamera.Orientation);
+                a = (float)(((rr & 0xff) - 128) * 0.0062500000931322575 + gCamera.Orientation);
             float x = sinf(a) * d + PLACEABLE_POS(&gCamera)->x;
             float y = cosf(a) * d + PLACEABLE_POS(&gCamera)->y;
             CVector pt;
@@ -2082,7 +2082,7 @@ bool Func_75efd0(CVector pos, float* dx, float* dy) {
     }
     if (!found)
         return false;
-    float r = (float)(((rand() & 0x1f) - 0x10) * 0.0005000000237487257 + 1.0);
+    float r = (float)(((rand() & 0x1f) - 16) * 0.0005000000237487257 + 1.0);
     *dx = r * ox + *dx;
     *dy = r * oy + *dy;
     return true;

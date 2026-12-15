@@ -2093,7 +2093,7 @@ void CPhysical::ApplySpeed() {
                 if (m_type == 4) {
                     AudioEngine.ReportMissionAudioEventAtObject(0x3f8, this);
                     signed char& b = ((CObject*)this)->m_lastDamageType; // m_type == 4: an object
-                    b = (b == -1) * 4 + 0x32;
+                    b = (b == -1) * 4 + 50;
                 }
             }
         }

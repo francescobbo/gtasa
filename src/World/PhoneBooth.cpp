@@ -1,3 +1,4 @@
+#include <stddef.h>
 // Boundary: unproven: objmap low confidence; split by CPhoneBoothList by address (0x458120-0x45f3e0), with CAnimBlendAssociation accessors and CPickup accessors inside the range. gta-reversed addresses and names were not used as proof.
 #include "Common.h"
 #include "Maths.h"
@@ -288,13 +289,14 @@ CPhoneBooth::~CPhoneBooth() {}
 bool CPhoneBoothList::Func_4582f0(float param_2, float param_3, float) {
     int iVar3 = 0;
     if (0 < count) {
-        float* pfVar2 = &booths[0].pos.y; // walks the records by the 0x34 stride (pfVar2[-1] is pos.x)
+        // Keep the cursor on y for the original x86 addressing mode.
+        uintptr_t yAddress = (uintptr_t)&booths[0].pos.y;
         do {
-            if ((param_2 == pfVar2[-1]) && (param_3 == *pfVar2)) {
-                return 1;
-            }
-            iVar3 = iVar3 + 1;
-            pfVar2 = pfVar2 + 0xd;
+            CPhoneBooth* booth = (CPhoneBooth*)(yAddress - offsetof(CPhoneBooth, pos.y));
+            if (param_2 == booth->pos.x && param_3 == *(float*)yAddress)
+                return true;
+            ++iVar3;
+            yAddress += sizeof(CPhoneBooth);
         } while (iVar3 < count);
     }
     return 0;
@@ -385,10 +387,8 @@ void CPhoneBoothList::Func_458560() {
     gD44a_9ef5ec = 0;
     gD44a_9ef5e8 = 0;
     if (iVar6 != 0) {
-        int iVar3 = iVar6 * 0x38;
         do {
             iVar6 = iVar6 + -1;
-            iVar3 = iVar3 + -0x38;
             CBuilding* b = &pool->objects[iVar6];
             if (!pool->flags[iVar6].free && b != 0 && (int)b->m_modelIndex == (unsigned int)g_93fde8) {
                 booths[count].state = 0;
@@ -409,13 +409,13 @@ int CPhoneBoothList::Func_458620(const float* pos) {
     int iVar4 = 0;
     int local_c = -1;
     if (0 < iVar1) {
-        float* piVar3 = &booths[0].pos.y; // walks the records by the 0x34 stride (piVar3[-1] is pos.x)
+        CPhoneBooth* booth = booths;
         CPhoneBooth* g = g_9ef608;
         do {
             if (g->state == 0) { // the global records' state, not this->booths' (the original reads 0x9ef628 - this + &booths[i].pos.y)
                 float d[3];
-                d[0] = piVar3[-1] - pos[0];
-                d[1] = piVar3[0] - pos[1];
+                d[0] = booth->pos.x - pos[0];
+                d[1] = booth->pos.y - pos[1];
                 d[2] = 0.0f;
                 float fVar5 = sqrt(d[1] * d[1] + d[0] * d[0] + d[2] * d[2]);
                 if (fVar5 < local_8) {
@@ -424,7 +424,7 @@ int CPhoneBoothList::Func_458620(const float* pos) {
                 }
             }
             iVar4 = iVar4 + 1;
-            piVar3 = piVar3 + 0xd;
+            booth++;
             g++;
         } while (iVar4 < iVar1);
     }

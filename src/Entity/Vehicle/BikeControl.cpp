@@ -321,7 +321,7 @@ void CBike::PlayCarHorn() {
         m_nCarHornTimer--;
         return;
     }
-    unsigned char r = (unsigned char)((rand() & 0x7f) - 0x6a);
+    unsigned char r = (unsigned char)((rand() & 0x7f) - 106);
     m_nCarHornTimer = r;
     unsigned low = r & 7;
     if (low < 2) {

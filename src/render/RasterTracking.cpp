@@ -19,6 +19,8 @@
 #include "CQuadVertex.h"
 #include "RwResEntry.h"
 #include "ModelInfoClasses.h"
+
+enum { kRasterStreamChunkBytes = 1024 };
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 extern int g_b26098;                 // 0xb26098
 
@@ -2205,12 +2207,12 @@ int NativeTextureWrite_4d7650(void* stream, RwRaster** texture) {
                 if (!RwStreamWrite((RwStream *)stream, &n, 4))
                     return 0;
                 size -= 4;
-                for (unsigned k = n >> 10; k; k--) {
-                    if (!RwStreamWrite((RwStream *)stream, pixels, 0x400))
+                for (unsigned k = n / kRasterStreamChunkBytes; k; k--) {
+                    if (!RwStreamWrite((RwStream *)stream, pixels, kRasterStreamChunkBytes))
                         return 0;
-                    n -= 0x400;
-                    size -= 0x400;
-                    pixels += 0x400;
+                    n -= kRasterStreamChunkBytes;
+                    size -= kRasterStreamChunkBytes;
+                    pixels += kRasterStreamChunkBytes;
                 }
                 if (n) {
                     if (!RwStreamWrite((RwStream *)stream, pixels, n))

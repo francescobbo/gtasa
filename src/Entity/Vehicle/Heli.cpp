@@ -93,7 +93,7 @@ static inline void SetComponentAlpha(RwFrame* frame, int alpha) {
 // 0x6f8cb0
 void CHeli::Render() {
     CVehicleModelInfo* mi = (CVehicleModelInfo*)gModelInfos[this->m_modelIndex];
-    m_nTimeTillWeNeedThisCar = gTimeMs + 0xbb8;
+    m_nTimeTillWeNeedThisCar = gTimeMs + 3000;
     mi->SetColours(m_nPrimaryColor, m_nSecondaryColor, m_nTertiaryColor, m_nQuaternaryColor);
     SetComponentAlpha(m_aCarNodes[12], 0xff); // +0x678
     SetComponentAlpha(m_aCarNodes[14], 0xff); // +0x680
@@ -1110,7 +1110,7 @@ void CHeli::BlowUpCar(CEntity* damager, bool noEffect) {
     CPlayerPed* p1 = FindPlayerPed(-1);
     if (damager == (CEntity*)p1 || damager == FindPlayerVehicle(-1, false)) {
         CPlayerInfo& player = gPlayerInfos[gPlayerIndex];
-        player.m_nHavocCaused += 0x14;
+        player.m_nHavocCaused += 20;
         player.m_fCurrentChaseValue = (float)(player.m_fCurrentChaseValue + 10.0);
         int r = rand();
         IncrementStat(0x7d, (float)(r % 6000 + 4000));
@@ -1335,7 +1335,7 @@ void CHeli::ProcessControl() {
             float ex = pos[0] - sumX;
             float ey = pos[1] - sumY;
             if (this->m_fSearchLightIntensity >= 0.9f && (ex * ex + ey * ey) <= 49.0f) {
-                if (gTimeMs > this->field_a08) this->field_a08 = (rand() & 0xfff) + gTimeMs + 0x1194;
+                if (gTimeMs > this->field_a08) this->field_a08 = (rand() & 0xfff) + gTimeMs + 4500;
             } else {
                 this->field_a04 = gTimeMs;
                 this->m_nTimeForMinigunFiring = gTimeMs;

@@ -393,7 +393,7 @@ void CTaskSimpleBeHit::StartHitAnim(CPed* ped) {
     if (anim_id == 0xbf) {
         CTaskSimpleFight* fight;
         if (m_nDirn == 0 && m_Attacker && (fight = (CTaskSimpleFight*)((CPed*)m_Attacker)->GetIntelligence()->GetTaskFighting()) != 0 && fight->m_nComboSet >= 4 && fight->combo_move <= 2) {
-            anim_id = fight->combo_move + 0xdb;
+            anim_id = fight->combo_move + 219;
             m_nAnimGroup = ((int(*)[0x22])&gMeleeCombos)[fight->m_nComboSet - 4][0];
         } else if (m_eHitZone == 3) {
             anim_id = 0x20;
@@ -1066,7 +1066,7 @@ bool CTaskSimpleFight::ProcessPed(CPed* p) {
                         CAnimManager::AddAnimBlockRef(idx);
                         field_a = 1;
                     } else {
-                        RequestModel_408b00(idx + 0x63e7, 8);
+                        RequestModel_408b00(idx + 25575, 8);
                         if (field_26 >= 11 && field_26 <= 14)
                             field_26 = 11;
                         cc = 4;
@@ -1983,7 +1983,7 @@ void CTaskSimpleFight::StartMove(CPed* ped, char move) {
             combo_move = move;
             field_14 = 1;
             int* combo = ((int(*)[0x22])&gMeleeCombos)[m_nComboSet - 4];
-            attack_anim = CAnimManager::BlendAnimation(ped->m_rwObject, combo[0], move + 0xd6, 8.0f);
+            attack_anim = CAnimManager::BlendAnimation(ped->m_rwObject, combo[0], move + 214, 8.0f);
             attack_anim->SetFinishCallback(Func_63d4c0, this);
             if (combo_move == 3 && attack_anim->currentTime != 0.0f)
                 attack_anim->SetCurrentTime(*(float*)&((int(*)[0x22])&gMeleeCombos)[m_nComboSet - 4][0x11]); // the combo's +0x44
@@ -2042,7 +2042,7 @@ void CTaskSimpleFight::StartMove(CPed* ped, char move) {
                         field_a = 1;
                         c = combo;
                     } else {
-                        RequestModel_408b00(idx + 0x63e7, 8);
+                        RequestModel_408b00(idx + 25575, 8);
                         if (field_26 >= 11 && field_26 <= 14)
                             field_26 = 11;
                         c = 4;
@@ -2094,7 +2094,7 @@ void CTaskSimpleFight::StartMove(CPed* ped, char move) {
                     combo_move = 2;
                 else
                     combo_move = s - 3;
-                id = combo_move + 0x29;
+                id = combo_move + 41;
             }
             attack_anim = CAnimManager::BlendAnimation(ped->m_rwObject, 0, id, 8.0f);
             if (field_26 == 3) {
@@ -2182,7 +2182,7 @@ bool CTaskSimpleFight::Func_6442c0(CPed* ped, CVector* pos) {
     Func_63cf50(radius[combo_move]);
     CMatrix mat(*ped->m_matrix);
     mat.SetTranslateOnly(pos->x, pos->y, pos->z);
-    for (int i = 0; i < count + 0x20; i++) {
+    for (int i = 0; i < count + 32; i++) {
         CPed* p = 0;
         CEntity* veh = 0;
         CEntity* obj = 0;
@@ -2190,9 +2190,9 @@ bool CTaskSimpleFight::Func_6442c0(CPed* ped, CVector* pos) {
         if (i < 0x10)
             e = p = (CPed*)intel->m_pedScanner.m_apEntities[i];
         else if (i < 0x20)
-            e = veh = intel->m_vehicleScanner.m_apEntities[i - 0x10];
+            e = veh = intel->m_vehicleScanner.m_apEntities[i - 16];
         else
-            e = obj = objects[i - 0x20];
+            e = obj = objects[i - 32];
         if (!e)
             continue;
         CColModel* col = gModelInfos[e->m_modelIndex]->m_pColModel;

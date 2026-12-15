@@ -541,9 +541,9 @@ void Func_551d80();                                                  // 0x551d80
 void CRegisteredMotionBlurStreak::Render() {
     CVector* av = m_avecLeftPoints;
     CVector* bv = m_avecRightPoints;
-    for (int k = 0, c = 0xaa; c > 0; k++, c -= 0x55) {
+    for (int k = 0, c = 0xaa; c > 0; k++, c -= 85) {
         if (m_acRenderHistory[k] && m_acRenderHistory[k + 1]) {
-            int a1 = (int)((c + 0x55) / 3 * m_color.a / 255.0);
+            int a1 = (int)((c + 85) / 3 * m_color.a / 255.0);
             int a2 = (int)(c / 3 * m_color.a / 255.0);
             gStreakVertices[0].color = ((m_color.r | a1 << 8) << 8 | m_color.g) << 8 | m_color.b;
             gStreakVertices[1].color = ((m_color.r | a1 << 8) << 8 | m_color.g) << 8 | m_color.b;

@@ -647,16 +647,16 @@ void CAECollisionAudioEntity::ReportWaterSplash(CEntity* e, float vol, char forc
             return;
         speed = 1.26f;
         base = (float)(base - 6.0);
-        time += 0xa6;
+        time += 166;
         ev = 2;
     } else if (type == 2) {
         speed = 0.94f;
-        time += 0xf8;
+        time += 248;
         ev = 3;
     } else {
         speed = 1.26f;
         base = (float)(base - 12.0);
-        time += 0xa6;
+        time += 166;
         ev = 2;
     }
 // Matching: the original min/max expressions repeat their operands, including the magnitude/log calls.

@@ -589,8 +589,8 @@ void Draft_434f80(CVehicle* veh_, float* steer, float* gas, float* brake, char* 
     for (;;) {
         if (d1 >= 1e+01f && d1 <= d2)
             break;
-        off += 0x20;
-        if (off >= gPlaybackBufferSize[idx] - 0x20) {
+        off += sizeof(CVehicleStateEachFrame);
+        if (off >= gPlaybackBufferSize[idx] - sizeof(CVehicleStateEachFrame)) {
             StopPlayback_45dd00(idx);
             veh->m_autoPilot.m_vehicleRecordingId = -1;
             *brake = 0.0f;
@@ -1218,7 +1218,7 @@ void SteerAICarWithPhysicsFollowPath(CVehicle* vehicle, float* steer, float* gas
                 case 0x42:
                 case 0x43:
                 case 0x44:
-                    v->m_autoPilot.m_nCarMission -= 0x24;
+                    v->m_autoPilot.m_nCarMission -= 36;
                     destination = *Pos_42f(vehicle->m_autoPilot.m_TargetEntity);
                     SteerTowardDestination(v, 0, destination.x, destination.y, steer, gas, brake, handbrake);
                     return;

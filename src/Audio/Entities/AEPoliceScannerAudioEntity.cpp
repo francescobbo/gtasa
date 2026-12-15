@@ -130,7 +130,7 @@ void CAEPoliceScannerAudioEntity::PlayNextDialogueSound() {
         if (state[i] != 3)
             continue;
         float vol = (float)gFrontendVolumes[0xa4] + gScannerVolumeOffset;
-        s.Initialise(i + 0x21, gScannerCurrentReport[i * 2 + 1], this, origin, vol, 1.0f, 1.0f, 1.0f, false, 0,
+        s.Initialise(i + 33, gScannerCurrentReport[i * 2 + 1], this, origin, vol, 1.0f, 1.0f, 1.0f, false, 0,
                      0.0f, 0);
         s.m_Event = 0xa4;
         (&s)->m_ClientVariable = (float)i;

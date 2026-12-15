@@ -83,7 +83,7 @@ void ClearScanCodes();                                                // 0x57c66
 void LowerSearchGridIndex(SearchGridCell* n, short idx, SearchGridCell* table); // 0x456e00
 
 // 0x456e70
-void Func_456e70(CEntity* param_1, char* param_2, float* param_3) {
+void Func_456e70(CEntity* param_1, SearchGridCell* param_2, float* param_3) {
     CVector vv[3]; // [0] bound centre scratch, [1] up, [2] right: one block in the original's frame
     float local_1c =param_1->GetColModel()->m_vecMax.y + (float)0.30000001192092896;
     float local_20 = param_1->GetColModel()->m_vecMin.y - (float)0.30000001192092896;
@@ -134,7 +134,7 @@ void Func_456e70(CEntity* param_1, char* param_2, float* param_3) {
             int iy = 0;
             int inner = 0x28;
             do {
-                char c = *param_2;
+                char c = param_2->kind;
                 if (c == '\0') {
                     float fVar3 = (float)ix * step + local_c;
                     float fVar4 = (float)iy * step + local_10;
@@ -144,12 +144,12 @@ void Func_456e70(CEntity* param_1, char* param_2, float* param_3) {
                     if (fVar2 < local_93f578) {
                         fVar2 = fVar3 * vv[1].x + vv[1].y * fVar4;
                         if ((fVar2 < local_1c) && (local_20 < fVar2)) {
-                            *param_2 = c | 1;
+                            param_2->kind = c | 1;
                         }
                     }
                 }
                 iy++;
-                param_2 += 0x10;
+                param_2++;
                 inner--;
             } while (inner != 0);
             ix++;
@@ -215,7 +215,7 @@ void Func_457140(CPtrListDouble* param_1, SearchGridCell* param_2, float* param_
 
 // the body of the 0x457140 loop for one entity (param_1); starting from the entity's own col model
 // 0x457450
-void Func_457450(CEntity* param_1, char* param_2, float* param_3) {
+void Func_457450(CEntity* param_1, SearchGridCell* param_2, float* param_3) {
     CVector vv[3]; // [0] bound centre scratch, [1] up, [2] right: one block in the original's frame
     float local_24, local_20, local_1c, fVar3, local_93f584, local_10, fVar4;
     int ix, iy, outer, inner;
@@ -270,7 +270,7 @@ void Func_457450(CEntity* param_1, char* param_2, float* param_3) {
                 iy = 0;
                 inner = 0x28;
                 do {
-                    char c = *param_2;
+                    char c = param_2->kind;
                     if (c == '\0') {
                         fVar3 = (float)ix * step + local_10;
                         fVar4 = (float)iy * step + local_93f584;
@@ -279,11 +279,11 @@ void Func_457450(CEntity* param_1, char* param_2, float* param_3) {
                             fVar2 = -fVar2;
                         if ((fVar2 < local_1c) && ((fVar2 = fVar3 * vv[1].x + vv[1].y * fVar4), fVar2 < local_20) &&
                             (local_24 < fVar2)) {
-                            *param_2 = c | 1;
+                            param_2->kind = c | 1;
                         }
                     }
                     iy++;
-                    param_2 += 0x10;
+                    param_2++;
                     inner--;
                 } while (inner != 0);
                 ix++;
@@ -294,7 +294,7 @@ void Func_457450(CEntity* param_1, char* param_2, float* param_3) {
 }
 
 // 0x457720
-void Func_457720(CPtrListDouble* param_1, char* param_2, float* param_3) {
+void Func_457720(CPtrListDouble* param_1, SearchGridCell* param_2, float* param_3) {
     CVector local_4c;
     CPtrNodeDouble* local_10 = param_1->first;
     while (local_10 != 0) {
@@ -327,21 +327,21 @@ void Func_457720(CPtrListDouble* param_1, char* param_2, float* param_3) {
                     (pfVar5->x - fVar1 <= *param_3 + 28.0) &&
                     (pfVar5->y - fVar1 <= param_3[1] + 28.0)) {
                     float step = (float)0.699999988079071;
-                    char* pcVar7 = param_2;
+                    SearchGridCell* pcVar7 = param_2;
                     for (int ix = 0; ix < 0x28; ix++) {
                         for (int iy = 0; iy < 0x28; iy++) {
-                            if (*pcVar7 == '\0') {
+                            if (pcVar7->kind == '\0') {
                                 float fVar2 = (float)ix * step + local_93f584;
                                 float fVar3 = (float)iy * step + local_93f578;
                                 float local_c = fabsf(fVar2 * local_34 + fVar3 * local_30);
                                 if (local_c < local_20) {
                                     float local_1c = fVar2 * local_40 + local_3c * fVar3;
                                     if ((local_1c < local_24) && (local_28 < local_1c)) {
-                                        *pcVar7 = '\x01';
+                                        pcVar7->kind = '\x01';
                                     }
                                 }
                             }
-                            pcVar7 = pcVar7 + 0x10;
+                            pcVar7++;
                         }
                     }
                 }

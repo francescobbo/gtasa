@@ -265,7 +265,7 @@ void SteerAICarWithPhysics_OnlyMission(CVehicle* vehicle, float* steer, float* g
                 CVehicle* pv = FindPlayerVehicle(-1, false);
                 float dot = DotProduct(pv->m_matrix->up, bytes->m_matrix->up);
                 if (!(bytes->m_randomSeed & 1) || dot <= 0.5f) {
-                    int r = (bytes->m_randomSeed & 0xff) - 0x80;
+                    int r = (bytes->m_randomSeed & 0xff) - 128;
                     CVehicle* v1 = FindPlayerVehicle(-1, false);
                     tgt.x = (float)(v1->m_matrix->right.x * 0.00625f * (float)r + tgt.x);
                     CVehicle* v2 = FindPlayerVehicle(-1, false);

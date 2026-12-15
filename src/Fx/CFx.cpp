@@ -2442,7 +2442,7 @@ void SetModelIsDeletable(int);                    // 0x40a060
 
 // 0x4a0910
 void Func_4a0910(int param_1) {
-    SetModelIsDeletable((param_1 + 0x63e7));
+    SetModelIsDeletable((param_1 + 25575));
     return;
 }
 
@@ -2671,7 +2671,7 @@ void Func_4a0db0() {
     const char* p = gShopSectionNames[gPriceSectionLoaded]; // local only to match the register
     iVar1 = CAnimManager::GetAnimationBlockIndex(p);
     if (iVar1 != -1) {
-        SetModelIsDeletable((iVar1 + 0x63e7));
+        SetModelIsDeletable((iVar1 + 25575));
     }
     gPriceSectionLoaded = 0;
     return;
@@ -2990,12 +2990,12 @@ void CFx::AddBlood(CVector* pos, CVector* dir, int param_4, float param_5) {
             local_14.z = local_14.z + 1.0;
             if (uVar5 == 5) {
                 uVar5 = rand();
-                AddPermanentShadow_746680(1, gShadowTextures[8], &local_14, 0.1f, 0.0f, 0.0f, -0.1f, 0xff, 0xc8, 0, 0, 4.0f, (uVar5 & 0xfff) + 0x7d0, 1.0f);
+                AddPermanentShadow_746680(1, gShadowTextures[8], &local_14, 0.1f, 0.0f, 0.0f, -0.1f, 0xff, 0xc8, 0, 0, 4.0f, (uVar5 & 0xfff) + 2000, 1.0f);
                 return;
             }
             if (uVar5 == 2) {
                 uVar5 = rand();
-                AddPermanentShadow_746680(1, gShadowTextures[8], &local_14, 0.2f, 0.0f, 0.0f, -0.2f, 0xff, 0xc8, 0, 0, 4.0f, (uVar5 & 0xfff) + 0x1f40, 1.0f);
+                AddPermanentShadow_746680(1, gShadowTextures[8], &local_14, 0.2f, 0.0f, 0.0f, -0.2f, 0xff, 0xc8, 0, 0, 4.0f, (uVar5 & 0xfff) + 8000, 1.0f);
             }
         }
     }
@@ -3126,7 +3126,7 @@ void ShutdownShoppingForRestart() {
     gString[0] = 0;
     int r = CAnimManager::GetAnimationBlockIndex((const char*)d);
     if (r != -1)
-        SetModelIsDeletable(r + 0x63e7);
+        SetModelIsDeletable(r + 25575);
     gPriceSectionLoaded = 0;
     gNumPriceModifiers = 0;
     memset(gHasBought, 0, 0x230);
@@ -3203,7 +3203,7 @@ void Func_4a1850_lb8(const char* name) {
     if (gPriceSectionLoaded) {
         int r = CAnimManager::GetAnimationBlockIndex(gShopSectionNames[gPriceSectionLoaded]);
         if (r != -1)
-            SetModelIsDeletable(r + 0x63e7);
+            SetModelIsDeletable(r + 25575);
     }
     gPriceSectionLoaded = type;
     g_b12014_4a2 = 0;
@@ -3254,7 +3254,7 @@ void Func_4a1850_lb8(const char* name) {
     FileClose(f);
     int r = CAnimManager::GetAnimationBlockIndex(gShopSectionNames[gPriceSectionLoaded]);
     if (r != -1) {
-        RequestModel_408b00(r + 0x63e7, 0x1a);
+        RequestModel_408b00(r + 25575, 0x1a);
         LoadAllRequestedModels(true);
     }
     ResumeCounter();

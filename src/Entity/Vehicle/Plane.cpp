@@ -1389,7 +1389,7 @@ void CPlane::VehicleDamage(float p2, unsigned short p3, CEntity* damager, CVecto
                     nearest = 0x12;
             }
             if (s->m_damageManager.ProgressAeroplaneDamage((char)nearest)) { // 0x6f5780
-                if (s->m_damageManager.GetAeroplaneCompStatus((char)nearest) == 1 && (unsigned)(nearest - 0x10) <= 6) { // 0x6f5600
+                if (s->m_damageManager.GetAeroplaneCompStatus((char)nearest) == 1 && (unsigned)(nearest - 16) <= 6) { // 0x6f5600
                     // the bouncing panels (m_panels at +0x6ac, stride 0x20; the original reads 4 entries): a free one
                     // (id -1) is set by 0x6f6470 with -0.02f, the same id already present leaves them as they are
                     CPanel* pan = s->m_panels;
@@ -1519,7 +1519,7 @@ void CPlane::BlowUpCar(CEntity* damager, bool noEffect) {
     CEntity* iVar4 = damager;
     if (damager == (CEntity*)FindPlayerPed(-1) || damager == FindPlayerVehicle(-1, false)) {
         CPlayerInfo& info = gPlayerInfos[gPlayerIndex];
-        info.m_nHavocCaused += 0x14;
+        info.m_nHavocCaused += 20;
         info.m_fCurrentChaseValue = (float)(info.m_fCurrentChaseValue + 10.0);
         int r = rand();
         int stat = r % 6000 + 4000;

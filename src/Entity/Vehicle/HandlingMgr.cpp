@@ -264,7 +264,7 @@ void CHandlingMgr::ConvertBikeDataToGameUnits(tBikeHandlingData* bike) {
 // 0x6f88f0
 tFlyingHandlingData* CHandlingMgr::Func_6f88f0(unsigned char i) {
     if ((unsigned char)(i + 0x46) <= 0x17)
-        return &m_aFlyingHandling[i - 0xba];
+        return &m_aFlyingHandling[i - 186];
     return &m_aFlyingHandling[0];
 }
 
@@ -274,7 +274,7 @@ tFlyingHandlingData* CHandlingMgr::Func_6f88f0(unsigned char i) {
 tBoatHandlingData* CHandlingMgr::GetBoatPointer(int index) {
     unsigned char i = (unsigned char)index;
     if ((unsigned char)(i + 0x51) <= 0xb)
-        return &m_aBoatHandling[i - 0xaf];
+        return &m_aBoatHandling[i - 175];
     return &m_aBoatHandling[0];
 }
 

@@ -39,7 +39,7 @@ int KeyboardDown_7773a0(int* event) {
         case 0x3f2:
         case 0x3f3:
         case 0x3f4:
-            gTempKeyState.fKeys[key - 0x3e9] = 255;
+            gTempKeyState.fKeys[key - 1001] = 255;
             break;
         case 0x3e8:
             gTempKeyState.extended[0] = 255;
@@ -301,7 +301,7 @@ int KeyboardUp_7779e0(int* event) {
         case 0x3f2:
         case 0x3f3:
         case 0x3f4:
-            gTempKeyState.fKeys[key - 0x3e9] = 0;
+            gTempKeyState.fKeys[key - 1001] = 0;
             break;
         case 0x3e8:
             gTempKeyState.extended[0] = 0;

@@ -1934,17 +1934,17 @@ void SetColVarsPed(int a, int b) {
     }
 }
 
-// the table entry for vehicle kind a (0x5321c0) and zoom b: b + 9 (kinds 0, 4), + 12, 15, 18, 21, 24
+// Vehicle collision presets are grouped by zoom level (caller 0x5321c0).
 // 0x519470
-void SetColVarsVehicle(int a, int b) {
-    switch (a) {
+void SetColVarsVehicle(int vehicleKind, int zoom) {
+    switch (vehicleKind) {
         case 0:
-        case 4: SetCamCollisionVarDataSet(b + 9); break;
-        case 1: SetCamCollisionVarDataSet(b + 0xc); break;
-        case 2: SetCamCollisionVarDataSet(b + 0xf); break;
-        case 3: SetCamCollisionVarDataSet(b + 0x12); break;
-        case 5: SetCamCollisionVarDataSet(b + 0x15); break;
-        case 6: SetCamCollisionVarDataSet(b + 0x18); break;
+        case 4: SetCamCollisionVarDataSet(zoom + 9); break;
+        case 1: SetCamCollisionVarDataSet(zoom + 12); break;
+        case 2: SetCamCollisionVarDataSet(zoom + 15); break;
+        case 3: SetCamCollisionVarDataSet(zoom + 18); break;
+        case 5: SetCamCollisionVarDataSet(zoom + 21); break;
+        case 6: SetCamCollisionVarDataSet(zoom + 24); break;
     }
 }
 

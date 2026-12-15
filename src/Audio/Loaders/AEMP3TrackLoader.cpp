@@ -101,7 +101,7 @@ bool CAEMP3TrackLoader::Initialise() {
     if (!LoadTrackLookupTable())
         return false;
     m_bStreamingFromDVD = 0;
-    char* path = (char*)operator new(lstrlenA(m_StreamPacks[0].Name) + 0x2f);
+    char* path = (char*)operator new(lstrlenA(m_StreamPacks[0].Name) + 47);
     lstrcpyA(path, "AUDIO\\STREAMS\\");
     lstrcatA(path, m_StreamPacks[0].Name);
     FILE* f = FileOpen(path, "rb");
@@ -141,9 +141,9 @@ CAEDataStream* CAETrackLoader::GetDataStream(unsigned track) {
         return 0;
     int len;
     if (m_bStreamingFromDVD)
-        len = lstrlenA(m_StreamPacks[pak].Name) + lstrlenA(m_pszDvdDrivePath) + 0x15;
+        len = lstrlenA(m_StreamPacks[pak].Name) + lstrlenA(m_pszDvdDrivePath) + 21;
     else
-        len = lstrlenA(m_StreamPacks[pak].Name) + 0x15;
+        len = lstrlenA(m_StreamPacks[pak].Name) + 21;
     char* path = (char*)operator new(len);
     if (m_bStreamingFromDVD) {
         lstrcpyA(path, m_pszDvdDrivePath);

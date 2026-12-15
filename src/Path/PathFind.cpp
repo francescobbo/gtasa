@@ -299,7 +299,7 @@ bool CIntList8::Func_4508f0(CIntList8* p0) {
 }
 
 // 0x450920
-void RequestPathDataModel(int area, int flags) { RequestModel_408b00(area + 0x63a7, flags); }
+void RequestPathDataModel(int area, int flags) { RequestModel_408b00(area + 25511, flags); }
 // clears the object at 0x9e6a90 (seven 0x48-int tables, eight ids -1); fields by offset
 // 0x450940
 void CPathFind::Func_450940() {
@@ -782,7 +782,7 @@ void CPathFind::AddDynamicLinkBetween2Nodes_For1Node(unsigned int param_2, unsig
         iVar7 = 0;
         sVar3 = (short)links[iVar10].m_wAreaId;
         while (sVar3 != -1) {
-            iVar10 = iVar10 + 0xc;
+            iVar10 = iVar10 + 12;
             iVar7 = iVar7 + 1;
             sVar3 = (short)links[iVar10].m_wAreaId;
         }
@@ -845,7 +845,7 @@ void CPathFind::RemoveInterior(int param_2) {
                             if (node->m_nNumLinks != 0) {
                                 do {
                                     unsigned int uVar2 = param_1->m_pNodeLinks[scanArea][node->field_10 + local_93f578].Raw();
-                                    if ((uVar2 & 0xffff) == (unsigned int)(local_93f584 + 0x40)) {
+                                    if ((uVar2 & 0xffff) == (unsigned int)(local_93f584 + 64)) {
                                         int iVar6 = local_93f578;
                                         if (local_93f578 < (int)node->m_nNumLinks - 1) {
                                             do {
@@ -933,7 +933,7 @@ void CVector2D::Normalise() {
 }
 
 // 0x451f80
-void RemovePathDataModel(int area) { StreamingRemoveModel(area + 0x63a7); }
+void RemovePathDataModel(int area) { StreamingRemoveModel(area + 25511); }
 
 // name: Android CPathFind::ReInit (ReleaseRequestedNodes inlined)
 // 0x451fa0
@@ -1985,7 +1985,7 @@ short* CPathFind::Func_454a80(short* param_1, float param_2, float param_3, floa
     gInteriorLinks_9e6520[gD44a_9e651c * 6 + 4] = (char)param_10;
     gInteriorLinks_9e6520[gD44a_9e651c * 6 + 5] = (char)param_11;
     unsigned n = gD44a_9e651c;
-    unsigned a = gD44a_9e69e0 + 0x40;
+    unsigned a = gD44a_9e69e0 + 64;
     param_1[1] = (short)n;
     n = n + 1;
     *param_1 = (short)a;
@@ -2046,7 +2046,7 @@ void CPathFind::ReturnInteriorNodeIndex(short* param_2, int param_3, short param
     do {
         if (*piVar1 == param_3) {
             param_2[1] = param_4;
-            *param_2 = (short)iVar2 + 0x40;
+            *param_2 = (short)iVar2 + 64;
             return;
         }
         iVar2 = iVar2 + 1;
@@ -2541,7 +2541,7 @@ void CPathFind::Func_455ff0(unsigned short* param_2) {
                 ent->field_c = (unsigned short)(int)(fVar2 * 8.0);
                 int iVar2 = gD44a_9e69e0;
                 param_1->m_pPathNodes[gD44a_9e69e0 + 64][iVar8].field_14 = (short)iVar8;
-                param_1->m_pPathNodes[gD44a_9e69e0 + 64][iVar8].field_12 = (short)iVar2 + 0x40;
+                param_1->m_pPathNodes[gD44a_9e69e0 + 64][iVar8].field_12 = (short)iVar2 + 64;
                 param_1->m_pPathNodes[gD44a_9e69e0 + 64][iVar8].field_16 = 0;
                 param_1->m_pPathNodes[gD44a_9e69e0 + 64][iVar8].field_17 = cVar7;
                 param_1->m_pPathNodes[gD44a_9e69e0 + 64][iVar8].f18_4 = 0;
@@ -2610,7 +2610,7 @@ void CPathFind::Func_455ff0(unsigned short* param_2) {
                 local_93f584 = iVar9;
             } while (iVar8 != 0);
         }
-        iVar8 = local_93f584 + 0xc0;
+        iVar8 = local_93f584 + 192;
         param_1->m_pNodeLinks[gD44a_9e69e0 + 64] = (CAutoPilotNodeAddress*)RwMalloc(iVar8 * sizeof(CNodeAddress), 0);
         param_1->m_pLinkLengths[gD44a_9e69e0 + 64] = (char*)RwMalloc(iVar8, 0);
         param_1->m_pPathIntersections[gD44a_9e69e0 + 64] = (char*)RwMalloc(iVar8, 0);
@@ -2625,8 +2625,8 @@ void CPathFind::Func_455ff0(unsigned short* param_2) {
                 iVar8 = 0;
                 do {
                     if (-1 < linkPtr[iVar8]) {
-                        Func_454b80((gD44a_9e69e0 + 0x40), (char)local_c,
-                                    (unsigned short)(gD44a_9e69e0 + 0x40), (unsigned short)linkPtr[iVar8],
+                        Func_454b80((gD44a_9e69e0 + 64), (char)local_c,
+                                    (unsigned short)(gD44a_9e69e0 + 64), (unsigned short)linkPtr[iVar8],
                                     gD44a_9e69e0, &local_8);
                     }
                     iVar8 = iVar8 + 1;
@@ -2635,7 +2635,7 @@ void CPathFind::Func_455ff0(unsigned short* param_2) {
                 local_c = local_c + 1;
             } while (local_c < gD44a_9e651c);
         }
-        for (iVar8 = local_93f584; iVar8 < local_93f584 + 0xc0; iVar8 = iVar8 + 1) {
+        for (iVar8 = local_93f584; iVar8 < local_93f584 + 192; iVar8 = iVar8 + 1) {
             param_1->m_pNodeLinks[gD44a_9e69e0 + 64][iVar8].m_wAreaId = 0xffff;
         }
         param_1->m_anNumNodes[gD44a_9e69e0 + 64] = gD44a_9e651c;
@@ -2648,7 +2648,7 @@ void CPathFind::Func_455ff0(unsigned short* param_2) {
             do {
                 CNodeAddress node = gS_9ef5bc[iVar8];
                 unsigned int uVarA = node.Raw();
-                unsigned int uVarB = ((unsigned int)(unsigned short)g_9e64f8[iVar8] << 16) | (unsigned short)(gD44a_9e69e0 + 0x40);
+                unsigned int uVarB = ((unsigned int)(unsigned short)g_9e64f8[iVar8] << 16) | (unsigned short)(gD44a_9e69e0 + 64);
                 this->AddDynamicLinkBetween2Nodes_For1Node(uVarB, uVarA);
                 this->AddDynamicLinkBetween2Nodes_For1Node(uVarA, uVarB);
                 iVar8 = iVar8 + 1;
@@ -2743,14 +2743,15 @@ void CPathFind::LoadNodes(void* stream, int area) {
         m_pNaviNodes[area] = 0;
     int nl = m_anNumAddresses[area];
     if (nl) {
-        m_pNodeLinks[area] = (CAutoPilotNodeAddress*)RwMalloc(nl * sizeof(CAutoPilotNodeAddress) + 0xc0 * sizeof(CAutoPilotNodeAddress), 0);
+        const int extraLinks = 192; // 16 extra groups of 12 links for interior connections
+        m_pNodeLinks[area] = (CAutoPilotNodeAddress*)RwMalloc(nl * sizeof(CAutoPilotNodeAddress) + extraLinks * sizeof(CAutoPilotNodeAddress), 0);
         m_pNaviLinks[area] = (unsigned short*)RwMalloc(m_anNumAddresses[area] * sizeof(unsigned short), 0);
-        m_pLinkLengths[area] = (char*)RwMalloc(m_anNumAddresses[area] + 0xc0, 0);
-        m_pPathIntersections[area] = (char*)RwMalloc(m_anNumAddresses[area] + 0xc0, 0);
-        RwStreamRead((RwStream*)stream, m_pNodeLinks[area], m_anNumAddresses[area] * 4 + 0x300);
+        m_pLinkLengths[area] = (char*)RwMalloc(m_anNumAddresses[area] + extraLinks, 0);
+        m_pPathIntersections[area] = (char*)RwMalloc(m_anNumAddresses[area] + extraLinks, 0);
+        RwStreamRead((RwStream*)stream, m_pNodeLinks[area], m_anNumAddresses[area] * sizeof(CAutoPilotNodeAddress) + extraLinks * sizeof(CAutoPilotNodeAddress));
         RwStreamRead((RwStream*)stream, m_pNaviLinks[area], m_anNumAddresses[area] * 2);
-        RwStreamRead((RwStream*)stream, m_pLinkLengths[area], m_anNumAddresses[area] + 0xc0);
-        RwStreamRead((RwStream*)stream, m_pPathIntersections[area], m_anNumAddresses[area] + 0xc0);
+        RwStreamRead((RwStream*)stream, m_pLinkLengths[area], m_anNumAddresses[area] + extraLinks);
+        RwStreamRead((RwStream*)stream, m_pPathIntersections[area], m_anNumAddresses[area] + extraLinks);
     } else {
         m_pNodeLinks[area] = 0;
         m_pNaviLinks[area] = 0;

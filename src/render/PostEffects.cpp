@@ -1816,13 +1816,13 @@ ripples:
         }
         unsigned uc = gUnderWaterCol_94d26c;
         int g = (int)(gUnderWaterTime_cdb244 + 184.0);
-        int r = (uc & 0xff) + 0xb8;
+        int r = (uc & 0xff) + 184;
         if (r > 0xff)
             r = 0xff;
         int gg = (uc >> 8 & 0xff) + g;
         if (gg > 0xff)
             gg = 0xff;
-        int b = (uc >> 16 & 0xff) + 0xb8;
+        int b = (uc >> 16 & 0xff) + 184;
         if (b > 0xff)
             b = 0xff;
         unsigned char fb[4];

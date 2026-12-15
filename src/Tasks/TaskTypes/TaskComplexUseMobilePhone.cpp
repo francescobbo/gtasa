@@ -1435,7 +1435,7 @@ CTask* CTaskComplexSunbathe::ControlSubTask(CPed* p) {
         return 0;
     if (!m_bBeachAnimsReferenced) {
         if (!m_pBeachAnimBlock->isLoaded)
-            RequestModel_408b00(m_BeachAnimBlockIndex + 0x63e7, 8);
+            RequestModel_408b00(m_BeachAnimBlockIndex + 25575, 8);
         else {
             CAnimManager::AddAnimBlockRef(m_BeachAnimBlockIndex);
             m_bBeachAnimsReferenced = 1;
@@ -1443,7 +1443,7 @@ CTask* CTaskComplexSunbathe::ControlSubTask(CPed* p) {
     }
     if (!m_bSunbatheAnimsReferenced && Func_6544a0()) {
         if (!m_pSunbatheAnimBlock->isLoaded)
-            RequestModel_408b00(m_SunbatheAnimBlockIndex + 0x63e7, 8);
+            RequestModel_408b00(m_SunbatheAnimBlockIndex + 25575, 8);
         else {
             CAnimManager::AddAnimBlockRef(m_SunbatheAnimBlockIndex);
             m_bSunbatheAnimsReferenced = 1;
@@ -1472,9 +1472,9 @@ CTask* CTaskComplexSunbathe::CreateSubTask(int type, CPed* p) {
         case 0x1ad: {
             int anim;
             if (anim_variant == 0)
-                anim = RandomRange(0, 3) + 0xfe;
+                anim = RandomRange(0, 3) + 254;
             else if (anim_variant == 2)
-                anim = RandomRange(0, 3) + 0x101;
+                anim = RandomRange(0, 3) + 257;
             else
                 anim = 0x1ad;
             return new CTaskSimpleRunAnim(0x30, anim, 4.0f, 0x1ad, "idle sunbathing", 1);
@@ -1492,12 +1492,12 @@ CTask* CTaskComplexSunbathe::CreateSubTask(int type, CPed* p) {
                 int hi = sunbathe_time.GetTimeLeft() + 1000 < 12001 ? sunbathe_time.GetTimeLeft() + 1000 : 12000;
                 time = RandomRange(3000, hi);
             }
-            return new CTaskSimpleRunTimedAnim(0x2f, v + 0xef, 4.0f, -4.0f, time, 0x1a2, "sunbathe", 1);
+            return new CTaskSimpleRunTimedAnim(0x2f, v + 239, 4.0f, -4.0f, time, 0x1a2, "sunbathe", 1);
         }
         case 0x1ac:
-            return new CTaskSimpleRunAnim(0x30, anim_variant + 0xf4, 4.0f, 0x1ac, "start sunbathing", 1);
+            return new CTaskSimpleRunAnim(0x30, anim_variant + 244, 4.0f, 0x1ac, "start sunbathing", 1);
         case 0x1ae:
-            return new CTaskSimpleRunAnim(0x30, anim_variant + 0xf9, 4.0f, 0x1ae, "stop sunbathing", 0);
+            return new CTaskSimpleRunAnim(0x30, anim_variant + 249, 4.0f, 0x1ae, "stop sunbathing", 0);
         case 0x516:
             return 0;
     }
@@ -1521,7 +1521,7 @@ CTask* CTaskComplexSunbathe::CreateNextSubTask(CPed* p) {
             if (!field_d) {
                 if (m_pSunbatheAnimBlock->isLoaded && m_pBeachAnimBlock->isLoaded) {
                     if (!m_pSubTask || m_pSubTask->GetTaskType() != 0x1ac)
-                        return new CTaskSimpleRunAnim(0x30, anim_variant + 0xf4, 4.0f, 0x1ac, "start sunbathing", 1);
+                        return new CTaskSimpleRunAnim(0x30, anim_variant + 244, 4.0f, 0x1ac, "start sunbathing", 1);
                     return m_pSubTask;
                 }
                 goto keepGetUp;
@@ -1585,9 +1585,9 @@ CTask* CTaskComplexSunbathe::CreateFirstSubTask(CPed* p) {
     else
         anim_variant = rand() < 0x3fff;
     if (!m_pBeachAnimBlock->isLoaded)
-        RequestModel_408b00(m_BeachAnimBlockIndex + 0x63e7, 8);
+        RequestModel_408b00(m_BeachAnimBlockIndex + 25575, 8);
     if (!m_pSunbatheAnimBlock->isLoaded)
-        RequestModel_408b00(m_SunbatheAnimBlockIndex + 0x63e7, 8);
+        RequestModel_408b00(m_SunbatheAnimBlockIndex + 25575, 8);
     field_d = 0;
     bool sun = Func_6544a0();
     if (!m_bStartStanding) {
@@ -1615,7 +1615,7 @@ CTask* CTaskComplexSunbathe::CreateFirstSubTask(CPed* p) {
         if (!m_pTowel && m_pSunbatheAnimBlock->isLoaded) {
             if (m_pSubTask && m_pSubTask->GetTaskType() == 0x1ac)
                 return m_pSubTask;
-            return new CTaskSimpleRunAnim(0x30, anim_variant + 0xf4, 4.0f, 0x1ac, "start sunbathing", 1);
+            return new CTaskSimpleRunAnim(0x30, anim_variant + 244, 4.0f, 0x1ac, "start sunbathing", 1);
         }
     }
     type = 0xca;

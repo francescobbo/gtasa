@@ -354,7 +354,7 @@ void RenderWeaponEffects() {
             float k = (float)(3.0 - dt * 0.001953125);
             if (!(1.0f <= k))
                 k = 1.0f;
-            int a = dt / 4 + 0x46;
+            int a = dt / 4 + 70;
             if (a > 0xff)
                 a = 0xff;
             float ang2 = (float)((gTimeMs & 0x3ff) * 0.006135923322290182);
@@ -398,9 +398,9 @@ int GetSkillStatIndex(int weaponType) {
             break;
         }
     } else {
-        index = weaponType - 0x16;
+        index = weaponType - 22;
     }
-    return index + 0x45;
+    return index + 69;
 }
 
 // weapon type by name (0 if unknown)

@@ -1954,7 +1954,7 @@ void CHandlingMgr::LoadHandlingData() {
                 k++;
             } while (tok);
             CVehicleAnimGroup g;
-            g.InitAnimGroup((unsigned char)(firstGroup + 0x58), (unsigned char)(secondGroup + 0x58),
+            g.InitAnimGroup((unsigned char)(firstGroup + 88), (unsigned char)(secondGroup + 88),
                             flags, specialFlags, criticalAnimTimes, processDoorStartTimes, processDoorStopTimes);
             gVehicleAnimGroups[index].CopyAnimGroup(&g);
         } else {

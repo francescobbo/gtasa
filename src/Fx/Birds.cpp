@@ -409,7 +409,7 @@ void UpdateBirds() {
                     if (d.x == 0.0f)
                         d.x = 0.01f;
                     d.Normalise();
-                    double off = ((rand() & 0xff) - 0x80) * 0.00390625;
+                    double off = ((rand() & 0xff) - 128) * 0.00390625;
                     float at = atan2(d.x, d.y);
                     a = (float)(at + off);
                 }
@@ -589,8 +589,8 @@ void RenderBirds() {
             v->u = gBirdU_94bf30[k];
             v->v = gBirdV_94bf10[k];
         }
-        gNumTempIndices += 0x3c;
-        gNumTempVerts += 0x10;
+        gNumTempIndices += 60;
+        gNumTempVerts += 16;
     }
     if (gNumTempIndices) {
         gRwEngineInstance->dOpenDevice.fpRenderStateSet(10, (void*)(intptr_t)5);

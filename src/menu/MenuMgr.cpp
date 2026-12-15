@@ -3424,7 +3424,7 @@ bool CMenuMgr::ProcessPCMenuOptions(char lr, char enter) {
         case 0x27:
         case 0x28:
         case 0x29: {
-            unsigned char v = gMenuPages[this->m_nCurrentScreen].rows[this->m_nCurrentScreenItem].action - 0x25;
+            unsigned char v = gMenuPages[this->m_nCurrentScreen].rows[this->m_nCurrentScreenItem].action - 37;
             if ((unsigned char)this->m_PrefsLanguage == v)
                 return true;
             this->m_PrefsLanguage = v;
@@ -3477,7 +3477,7 @@ bool CMenuMgr::ProcessPCMenuOptions(char lr, char enter) {
         case 0x32:
         case 0x33:
         case 0x34: {
-            int o = gMenuPages[this->m_nCurrentScreen].rows[this->m_nCurrentScreenItem].action - 0x2f;
+            int o = gMenuPages[this->m_nCurrentScreen].rows[this->m_nCurrentScreenItem].action - 47;
             this->m_onOffOptions[o] = !this->m_onOffOptions[o];
             SaveSettings();
             return true;
@@ -4119,7 +4119,7 @@ void CMenuMgr::ProcessUserInput() {
             continue;
         Func_737a70(gText.Get(gMenuPages[this->m_nCurrentScreen].rows[i].key), true, false);
         short y = gMenuPages[this->m_nCurrentScreen].rows[i].y;
-        if (ScaleY((float)y) < (double)this->m_nMousePosY && (double)this->m_nMousePosY < ScaleY((float)(y + 0x1a))) {
+        if (ScaleY((float)y) < (double)this->m_nMousePosY && (double)this->m_nMousePosY < ScaleY((float)(y + 26))) {
             if (!(g_c354b0 & 1)) {
                 g_c354b0 |= 1;
                 g_c354ac = this->m_nCurrentScreen;

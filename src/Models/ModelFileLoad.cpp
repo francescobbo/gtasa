@@ -26,6 +26,14 @@
 #include "rw_api.h"
 #include "RpAtomic.h"
 
+// COL1 file header through the sphere count; sphere records immediately follow it.
+struct tColFileHeader1 {
+    float boundRadius;
+    CVector boundCenter, boundMin, boundMax;
+    short numSpheres, padding;
+};
+typedef char tColFileHeader1_size_check[sizeof(tColFileHeader1) == 0x2c || sizeof(void*) != 4 ? 1 : -1];
+
 // Boundary: unproven: model and clump loaders (0x546f20-0x547620, one address run of Models/ModelFileLoad.cpp: LoadLine, LoadClump, atomic and collision loads) with CShortPosRecord's setters (0x546f60-0x546fd0) and CColData::CountShadowVertices / CBoxHolder (0x5475b0-0x547610) inside it; dominant class: file loading.
 bool FileReadLine(FILE* f, char* buf, int size); // 0x548950 (Pad.cpp)
 char gLineBuffer[0x200]; // 0xbfeb38
@@ -315,16 +323,16 @@ void LoadCollisionModel(const char* src, CColModel* m, const char* name) { // na
     LoadCollisionBounds_547560((const float*)src, m);
     CColData* d = new CColData;
     m->m_pColData = d;
-    const char* p = src + 0x2c;
+    const tColFileHeader1* hdr = (const tColFileHeader1*)src;
+    const char* p = src + sizeof(tColFileHeader1);
     // the COL1 record starts with the same bounds and sphere count as the COL2-4 header (+0x28 short)
-    const tColFileHeader234* hdr = (const tColFileHeader234*)src;
     d->m_nNumSpheres = hdr->numSpheres;
     if (d->m_nNumSpheres > 0) {
         d->m_pSpheres = (CColSphere*)RwMalloc(d->m_nNumSpheres * sizeof(CColSphere), 0);
         for (int i = 0; i < d->m_nNumSpheres; i++) {
             const tColFileSphere* sp = (const tColFileSphere*)p;
             d->m_pSpheres[i].Set(sp->radius, sp->centre, sp->m_Surface.m_nMaterial, sp->m_Surface.m_nPiece, sp->m_Surface.m_nLight);
-            p += 0x14;
+            p += sizeof(tColFileSphere);
         }
     } else
         d->m_pSpheres = 0;

@@ -406,7 +406,7 @@ void CAutomobile::PlayCarHorn() {
         if (this->m_nCarHornTimer) {
             this->m_nCarHornTimer--;
         } else {
-            unsigned char r = (rand() & 0x7f) - 0x6a;
+            unsigned char r = (rand() & 0x7f) - 106;
             this->m_nCarHornTimer = r;
             unsigned k = r & 7;
             if (k < 2) {
@@ -1199,7 +1199,7 @@ void CAutomobile::OpenDoor(CPed* ped, int component, int door, float openRatio, 
         if (shut != ang) {
             RwFrameForAllObjects(this->m_aCarNodes[component], Func_4d1e90, (void *)(intptr_t)0x400);
             if (playSound) {
-                GetVehicleAudio().AddAudioEvent(door + 0x4e, 0.0f);
+                GetVehicleAudio().AddAudioEvent(door + 78, 0.0f);
                 if (ped) {
                     CVector z;
                     z.x = z.y = z.z = 0.0f;
@@ -1215,7 +1215,7 @@ void CAutomobile::OpenDoor(CPed* ped, int component, int door, float openRatio, 
         else if (dm->GetDoorStatus(door) == 3)
             dm->SetDoorStatus(door, 2);
         if (playSound) {
-            GetVehicleAudio().AddAudioEvent(door + 0x54, 0.0f);
+            GetVehicleAudio().AddAudioEvent(door + 84, 0.0f);
             if (ped) {
                 CVector z;
                 z.x = z.y = z.z = 0.0f;
@@ -2094,7 +2094,7 @@ void CAutomobile::ProcessSwingingDoor(int node, int door) {
         if (d->Process(this, &this->m_moveForce, &this->m_turnForce, &w)) {
             st--;
             dm->SetDoorStatus(door, st);
-            GetVehicleAudio().AddAudioEvent(door + 0x54, 0.0f);
+            GetVehicleAudio().AddAudioEvent(door + 84, 0.0f);
         }
         CDoor* dd = &m_doors[door];
         float ang = dd->m_angle;
@@ -2585,11 +2585,11 @@ void CAutomobile::PreRender() {
                     q.z = (float)(zz * 0.3333333432674408);
                     switch (((gTimeMs + i * 0x40) >> 8) & 3) {
                         case 0:
-                            RegisterCorona(MakeEffectId(this, i + 0x15), this, r1, z1, z1, 0xff, &q, 0.4f,
+                            RegisterCorona(MakeEffectId(this, i + 21), this, r1, z1, z1, 0xff, &q, 0.4f,
                                            (float)(gCamera.LODDistMultiplier * 150.0), 0, 0, 0, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 1);
                             break;
                         case 2:
-                            RegisterCorona(MakeEffectId(this, i + 0x15), this, r2, g2, b2, 0xff, &q, 0.4f,
+                            RegisterCorona(MakeEffectId(this, i + 21), this, r2, g2, b2, 0xff, &q, 0.4f,
                                            (float)(gCamera.LODDistMultiplier * 150.0), 0, 0, 0, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 1);
                             break;
                     }
@@ -6338,7 +6338,7 @@ void CAutomobile::SetDoorDamage(int door, char param_3) {
             mat.pos.y += keep.y;
             mat.pos.z += keep.z;
             mat.UpdateRW();
-            GetVehicleAudio().AddAudioEvent(door + 0x54, 0.0f);
+            GetVehicleAudio().AddAudioEvent(door + 84, 0.0f);
         }
     } else if (st == 4) {
         if (param_3 == 0) {
@@ -6362,7 +6362,7 @@ void CAutomobile::SetDoorDamage(int door, char param_3) {
 void CAutomobile::BlowUpCar(CEntity* damager, bool noEffect) {
     if ((this->m_vehicleFlagBytes[2] & 0x20) == 0) return;
     if (damager == FindPlayerPed(-1) || damager == FindPlayerVehicle(-1, false)) {
-        gPlayerInfos[gPlayerIndex].m_nHavocCaused += 0x14;
+        gPlayerInfos[gPlayerIndex].m_nHavocCaused += 20;
         gPlayerInfos[gPlayerIndex].m_fCurrentChaseValue += 10.0;
         IncrementStat(0x7d, (float)(rand() % 6000 + 4000));
     }

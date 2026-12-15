@@ -452,7 +452,7 @@ void Interior_c::Unfurnish() {
         if (held && held == node->m_pObject && (held->m_typeStatus & 7) == 4 && (held->m_objectFlags & 0x2000)) {
             gNumTempObjects++;
             held->m_objectType = 3;
-            held->m_removalTime = gTimeMs + 0x5f5e0ff;
+            held->m_removalTime = gTimeMs + 99999999;
         } else {
             WorldRemove((CEntity*)node->m_pObject);
             {
@@ -533,8 +533,8 @@ void Interior_c::FindBoundingBox(int param_2, int param_3, int* param_4, int* pa
                   (param_3 < (int)(unsigned int)this->m_box->m_depth)) &&
                  (-1 < iVar1)) &&
                 ((-1 < param_3 && (param_1->m_tiles[param_3 + iVar1 * 0x1e] == '\x05')) &&
-                  (iVar2 = param_3 + param_2 * 0x1e, param_8[iVar2 - 0x1e] == 0))) {
-                param_8[iVar2 - 0x1e] = 1;
+                  (iVar2 = param_3 + param_2 * 30, param_8[iVar2 - 30] == 0))) {
+                param_8[iVar2 - 30] = 1;
                 if (iVar1 < *param_4) {
                     *param_4 = iVar1;
                 }

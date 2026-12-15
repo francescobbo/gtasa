@@ -362,7 +362,7 @@ CRunningScript* CStreamedScripts::StartNewStreamedScript(int index) { // the hea
         s->external = 1;
         s->base = code;
         e->m_NumberOfUsers++;
-        ClearModelFlag4(index + 0x6676);
+        ClearModelFlag4(index + 26230);
     }
     return s;
 }

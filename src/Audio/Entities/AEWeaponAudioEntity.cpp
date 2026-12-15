@@ -106,12 +106,12 @@ void CAEWeaponAudioEntity::WeaponReload(int weapon, CEntity* e, int ev) {
             break;
         case 0x1e:
         case 0x1f:
-            sfx = (ev != 0x92) + 0x1f;
+            sfx = (ev != 0x92) + 31;
             break;
         case 0x1c:
         case 0x1d:
         case 0x20:
-            sfx = (ev != 0x92) + 0x54;
+            sfx = (ev != 0x92) + 84;
             break;
         case 0x22:
             sfx = ev != 0x92 ? 0x20 : 0x37;
@@ -124,10 +124,10 @@ void CAEWeaponAudioEntity::WeaponReload(int weapon, CEntity* e, int ev) {
             break;
         case 0x19:
         case 0x1b:
-            sfx = (ev != 0x92) + 0x47;
+            sfx = (ev != 0x92) + 71;
             break;
         case 0x1a:
-            sfx = (ev != 0x92) + 0x45;
+            sfx = (ev != 0x92) + 69;
             break;
         default:
             return;
@@ -235,7 +235,7 @@ void CAEWeaponAudioEntity::PlayGunSounds(CEntity* e, short sfx1, short sfx2, sho
             AEAudioHardware.LoadSoundBank(0x8f, 5);
         return;
     }
-    if (gTimeMs < (unsigned)field_84[5] + 0x19)
+    if (gTimeMs < (unsigned)field_84[5] + 25)
         return;
     field_84[5] = gTimeMs;
     float volume = (float)gFrontendVolumes[ev] + vol;
@@ -614,13 +614,13 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
                 }
                 break;
             case 0xd:
-                if ((int)s->m_ClientVariable + 0x334 < (int)now) {
+                if ((int)s->m_ClientVariable + 820 < (int)now) {
                     s->m_Speed = 0.84f;
                     return;
                 }
                 break;
             case 0xe:
-                if ((int)s->m_ClientVariable + 0x898 < (int)now) {
+                if ((int)s->m_ClientVariable + 2200 < (int)now) {
                     s->m_Speed = 1.0f;
                     return;
                 }

@@ -683,7 +683,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
         case 0x730: { // vehicle (handle, component): 0x6f57d0 on its +0x5a0 (component + 11, constant, 1.0)
             CollectParameters(2);
             CVehiclePoolSlot* v = gVehiclePool->GetAtRef(gScriptParams[0].iParam);
-            ((CAutomobile*)v)->m_damageManager.ApplyDamage((CAutomobile*)v, gScriptParams[1].iParam + 0xb, 150.0f, 1.0f);
+            ((CAutomobile*)v)->m_damageManager.ApplyDamage((CAutomobile*)v, gScriptParams[1].iParam + 11, 150.0f, 1.0f);
             return 0;
         }
         case 0x731: { // vehicle (handle, heading degrees): rebuild its matrix rotation about Z, keep the position

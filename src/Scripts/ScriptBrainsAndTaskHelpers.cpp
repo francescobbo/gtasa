@@ -87,10 +87,10 @@ void CParamRecord_46f3a0::Func_46f490(char a0) { field_31 = a0; }
 void RequestModel_408b00(int id, int flags); // 0x408b00
 // streamed script index requested (model id index + 0x6676)
 // 0x46f4b0
-void RequestStreamedScript(int index, int flags) { RequestModel_408b00(index + 0x6676, flags); }
+void RequestStreamedScript(int index, int flags) { RequestModel_408b00(index + 26230, flags); }
 
 // 0x46f4d0
-bool Func_46f4d0(int a0) { return gStreamingInfo[a0 + 0x6676].loadState == 1; }
+bool Func_46f4d0(int a0) { return gStreamingInfo[a0 + 26230].loadState == 1; }
 
 // 0x46f500
 int Func_46f500(int a0) { return g_b11b60[a0]; }
@@ -618,8 +618,8 @@ void CBrains::RequestAttractorScriptBrainWithThisName(const char* name) {
 
     tScriptForBrains* brain = &m_aScriptForBrains[index];
     int script = brain->m_StreamedScriptIndex;
-    if (gStreamingInfo[script + 0x6676].loadState != 1)
-        RequestModel_408b00(script + 0x6676, 0x10);
+    if (gStreamingInfo[script + 26230].loadState != 1)
+        RequestModel_408b00(script + 26230, 0x10);
     ++gStreamedScripts.entries[brain->m_StreamedScriptIndex].m_NumberOfUsers;
 }
 
@@ -628,7 +628,7 @@ char CBrains::HasAttractorScriptBrainWithThisNameLoaded(const char* name) {
     short index = GetIndexOfScriptBrainWithThisName(name, 5);
     if (index >= 0) {
         short script = m_aScriptForBrains[index].m_StreamedScriptIndex;
-        if (gStreamingInfo[script + 0x6676].loadState == 1)
+        if (gStreamingInfo[script + 26230].loadState == 1)
             return 1;
     }
     return 0;

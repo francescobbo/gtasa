@@ -603,11 +603,11 @@ char CAEScriptAudioEntity::GetMissionAudioLoadingStatus(int slot) {
         if (m_aMissionAudioSlots[i].m_Bank >= 0) {
             if (m_aMissionAudioSlots[i].m_SoundId >= 0) {
                 unsigned short sid = i;
-                sid += 0x1a;
+                sid += 26;
                 r = AEAudioHardware.GetSoundLoadingStatus((unsigned short)m_aMissionAudioSlots[i].m_Bank, (unsigned short)m_aMissionAudioSlots[i].m_SoundId, sid);
             } else {
                 unsigned short sid = i;
-                sid += 0x1a;
+                sid += 26;
                 r = AEAudioHardware.GetSoundBankLoadingStatus((unsigned short)m_aMissionAudioSlots[i].m_Bank, sid);
             }
         }
@@ -621,7 +621,7 @@ __declspec(noinline) bool CAEScriptAudioEntity::IsMissionAudioSampleFinished(int
     if (i >= 4)
         return true;
     if (i >= 2) {
-        bool f = AESoundManager.AreSoundsPlayingInBankSlot((short)(i + 0x1a)) == 0;
+        bool f = AESoundManager.AreSoundsPlayingInBankSlot((short)(i + 26)) == 0;
         return f;
     }
     bool e = m_aMissionAudioSlots[i].m_Sound == 0; // separate bool: keeps the zero compare as cmp mem,0
@@ -633,7 +633,7 @@ void CAEScriptAudioEntity::ClearMissionAudio(int slot) {
     unsigned char i = (unsigned char)slot;
     if (i >= 4)
         return;
-    AESoundManager.CancelSoundsInBankSlot((short)(i + 0x1a), true);
+    AESoundManager.CancelSoundsInBankSlot((short)(i + 26), true);
     CVector v;
     v.x = -1000.0f;
     v.y = -1000.0f;
@@ -675,9 +675,9 @@ void CAEScriptAudioEntity::PreloadMissionAudio(int slot, int id) {
     if (!GetBankAndSoundFromScriptSlotAudioEvent(&id, &t->m_Bank, &t->m_SoundId, i))
         return;
     if (t->m_SoundId >= 0)
-        AEAudioHardware.LoadSound((unsigned short)t->m_Bank, (unsigned short)t->m_SoundId, (unsigned short)(i + 0x1a));
+        AEAudioHardware.LoadSound((unsigned short)t->m_Bank, (unsigned short)t->m_SoundId, (unsigned short)(i + 26));
     else
-        AEAudioHardware.LoadSoundBank((unsigned short)t->m_Bank, (unsigned short)(i + 0x1a));
+        AEAudioHardware.LoadSoundBank((unsigned short)t->m_Bank, (unsigned short)(i + 26));
     CVector v;
     v.x = -1000.0f;
     v.y = -1000.0f;
@@ -733,7 +733,7 @@ void CAEScriptAudioEntity::PlayLoadedMissionAudio(int slot) {
             position = check;
         }
 play:
-        snd.Initialise((short)(i + 0x1a), (short)m_aMissionAudioSlots[i].m_SoundId, this, position, vol, 2.0f, 1.0f, 1.0f, false, 0, 0.0f, 0);
+        snd.Initialise((short)(i + 26), (short)m_aMissionAudioSlots[i].m_SoundId, this, position, vol, 2.0f, 1.0f, 1.0f, false, 0, 0.0f, 0);
         snd.m_Flags = 0xe;
         snd.SetFlags(1, frontEnd);
         snd.SetFlags(0x100, world);
@@ -817,7 +817,7 @@ void CAEScriptAudioEntity::PlayMissionBankSound(int ev, float* pos, CEntity* a2,
         return;
     if ((char)a5 && AESoundManager.AreSoundsOfThisEventPlayingForThisEntity((short)ev, (CAEAudioEntity*)this))
         return;
-    unsigned short bankSlot = (unsigned short)(slot + 0x1a);
+    unsigned short bankSlot = (unsigned short)(slot + 26);
     if (!AEAudioHardware.IsSoundBankLoaded((unsigned short)m_aMissionAudioSlots[slot].m_Bank, bankSlot))
         return;
     int id = (unsigned short)ev;

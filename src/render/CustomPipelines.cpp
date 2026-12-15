@@ -185,7 +185,7 @@ void Func_5f1950() { // returns true in the original (unused)
     grunge->filter = 2; // sic: a byte store into the low byte of filterAddressing (+0x50)
     int w = grunge->raster->width, h = grunge->raster->height;
     int add = 0xff0;
-    for (int i = 0; add > 0; i++, add -= 0xff) {
+    for (int i = 0; add > 0; i++, add -= 255) {
         gDirtTextures[i] = CopyTexture_5be1e0(grunge);
         RwTextureSetName(gDirtTextures[i], "vehiclegrunge256");
         RwRaster* r = gDirtTextures[i]->raster;

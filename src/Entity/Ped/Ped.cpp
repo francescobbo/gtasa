@@ -473,7 +473,7 @@ void CPed::Func_5ff800() {
 
 // 0x5ff890
 unsigned char CPed::GetWeaponSkill(int type) {
-    if ((unsigned)(type - 0x16) <= 10) {
+    if ((unsigned)(type - 22) <= 10) {
         int pedType = m_pedType;
         if (pedType == 0 || pedType == 1) {
             int stat = GetSkillStatIndex(type);
@@ -1328,7 +1328,7 @@ void CPed::AddFootstepEffects(int foot, int moving) {
             m_nPedFlags &= ~0x10000000u;
             m_nDeathTimeMS = 0;
         } else
-            m_nDeathTimeMS -= 0x14;
+            m_nDeathTimeMS -= 20;
     }
     if (gSurfaceInfos.LeavesFootsteps(this->m_nContactSurface)) {
         CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
@@ -1395,7 +1395,7 @@ void CPed::ProcessFootsteps() {
     int id0 = a->animId;
     if (id0 == 0 || id0 == 1 || id0 == 2)
         idleId = 1;
-    bool fat = m_pedStats == gPedStats + 0x820 / 0x34; // 0x820 = 40 * 0x34
+    bool fat = m_pedStats == &gPedStats[40];
     if ((m_nPedFlags & 0x10000000) && m_nDeathTimeMS && (unsigned)m_nDeathTimeMS < 300) {
         if (--m_nDeathTimeMS == 0)
             m_nPedFlags &= ~0x10000000u;
@@ -1824,10 +1824,10 @@ void CPed::DoPreRender() {
     UpdateRpHAnim();
     RwObject* clump4f4 = (RwObject*)this->m_pWeaponObject;
     if (!gSkipProcessThisFrame && clump4f4 && m_playerData && m_weapons[m_currentWeaponSlot].type == 0x26) {
-        char* f = (char*)GetFrameFromName(((void*)clump4f4), "minigun2");
+        RwFrame* f = (RwFrame*)GetFrameFromName(((void*)clump4f4), "minigun2");
         if (f) {
             float a = (float)(m_playerData->m_fGunSpinSpeed * gTimeStep * 180.0 / PI);
-            RwMatrixRotate(f + 0x10, &gAxisX, a, 1);
+            RwMatrixRotate(&f->modelling, &gAxisX, a, 1);
         }
     }
     if ((m_flags & 0x80) && (short)gCurColours.field_48_32) {
@@ -2483,7 +2483,7 @@ float g_c96710 = g_9450a0 * 10.0; // 0xc96710
 CPed::~CPed() {
     RecordPedDeleted(this);
     if (*((unsigned char*)&m_nThirdPedFlags + 3) & 1) { // byte 0x477 bit 0
-        ClearModelFlag4(gBrains.m_aScriptForBrains[m_StreamedScriptBrainToLoad].m_StreamedScriptIndex + 0x6676);
+        ClearModelFlag4(gBrains.m_aScriptForBrains[m_StreamedScriptBrainToLoad].m_StreamedScriptIndex + 26230);
         m_nThirdPedFlags &= ~0x1000000u;
         RemoveFromWaitingForBrain(this, m_StreamedScriptBrainToLoad);
         m_StreamedScriptBrainToLoad = -1;
@@ -2573,7 +2573,7 @@ void CPed::ProcessControl() {
         if (a < 0)
             a = 0;
     } else if (a < 0xff) {
-        a += 0x10;
+        a += 16;
         if (a > 0xff)
             a = 0xff;
     }
@@ -2679,10 +2679,10 @@ void CPed::ProcessControl() {
             if (d.MagnitudeSqr() < 2500.0f) {
                 int r = rand() & 0x7f;
                 float size = (float)(r * 0.0015f + 0.15f);
-                r = (rand() & 0x7f) - 0x40;
+                r = (rand() & 0x7f) - 64;
                 CVector q;
                 q.x = (float)(r * 0.007f + m_matrix->pos.x);
-                r = (rand() & 0x7f) - 0x40;
+                r = (rand() & 0x7f) - 64;
                 q.y = (float)(r * 0.007f + m_matrix->pos.y);
                 q.z = (float)(m_matrix->pos.z + 1.0);
                 AddPermanentShadow_746680(1, gShadowTextures[8], &q, size, 0.0f, 0.0f, -size, 0xff, 200, 0, 0, 4.0f,

@@ -805,7 +805,7 @@ void ProcessScripts() {
             ResetIntroText_46d(e, 182.0f, 640.0f);
         }
         gScriptTextIndex = 0; // 0xabc4d8
-        for (tScriptRectangle* e = IntroRectangles; e < IntroRectangles + 0x80; e++) {
+        for (tScriptRectangle* e = IntroRectangles; e < IntroRectangles + 128; e++) {
             e->m_nType = 0;
             e->m_bDrawBeforeFade = 0;
         }

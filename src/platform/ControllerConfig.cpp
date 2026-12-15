@@ -733,7 +733,7 @@ char CControllerConfig::GetIsKeyboardKeyJustDown(int key) {
             }
         }
     }
-    unsigned k = key - 0x3e8;
+    unsigned k = key - 1000;
     if (k > 0x37)
         return 0;
     switch (k) {

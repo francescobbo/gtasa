@@ -852,7 +852,7 @@ float Func_56f540(unsigned short a0) {
     if (a0 < 82) {
         return gStatTypesFloat[a0];
     }
-    return gStatTypesInt[a0 - 0x78];
+    return gStatTypesInt[a0 - 120];
 }
 
 // 0x56f570
@@ -1056,7 +1056,7 @@ float GetStatModifier(int which) {
             result = g_94080c * (gStatTypesFloat[21] - g_940834) / (1000.0 - g_940834) + 1.0;
             result = g_940808 * (gStatTypesFloat[23] - g_94082c) / (1000.0 - g_94082c) + result;
             result = gStatTypesFloat[22] / 1000.0 * g_940804 + result;
-            result = (float)gStatTypesInt[230 - 0x78] / 1000.0 * g_940800 + result;
+            result = (float)gStatTypesInt[230 - 120] / 1000.0 * g_940800 + result;
             if (result > 2.0f)
                 return result = 2.0f;
             if (result < 0.25f)
@@ -1064,7 +1064,7 @@ float GetStatModifier(int which) {
             break;
         case 6:
             result = g_9407fc * (gStatTypesFloat[21] - g_940834) / (1000.0 - g_940834) + 1.0;
-            result = (float)gStatTypesInt[230 - 0x78] / 1000.0 * g_9407f8 + result;
+            result = (float)gStatTypesInt[230 - 120] / 1000.0 * g_9407f8 + result;
             if (result > 2.0f)
                 return result = 2.0f;
             if (result < 0.5f)
@@ -1074,7 +1074,7 @@ float GetStatModifier(int which) {
             result = gStatTypesFloat[22] / 1000.0 * g_9407f4 + 150.0;
             break;
         case 8:
-            result = (gStatTypesFloat[22] + (float)gStatTypesInt[225 - 0x78]) / 2000.0 * g_9407f0 + 1000.0;
+            result = (gStatTypesFloat[22] + (float)gStatTypesInt[225 - 120]) / 2000.0 * g_9407f0 + 1000.0;
             break;
         case 9:
             result = gStatTypesFloat[24] / 1000.0 * g_9407ec;
@@ -1083,28 +1083,28 @@ float GetStatModifier(int which) {
             result = g_9407ec;
             break;
         case 11:
-            f = (float)gStatTypesInt[229 - 0x78];
+            f = (float)gStatTypesInt[229 - 120];
             f = f / 1000.0;
             if (f > 1.0f)
                 f = 1.0f;
             result = g_9407e8 * f + result;
             break;
         case 12:
-            f = (float)gStatTypesInt[229 - 0x78];
+            f = (float)gStatTypesInt[229 - 120];
             f = f / 1000.0;
             if (f > 1.0f)
                 f = 1.0f;
             result = f * g_9407e4 + result;
             break;
         case 13:
-            f = (float)gStatTypesInt[229 - 0x78];
+            f = (float)gStatTypesInt[229 - 120];
             f = f / 1000.0;
             if (f > 1.0f)
                 f = 1.0f;
             result = f * g_9407e0 + result;
             break;
         case 14:
-            f = (float)gStatTypesInt[160 - 0x78];
+            f = (float)gStatTypesInt[160 - 120];
             result = f / 1000.0 * g_9407dc + 1.0;
             result = g_9407d8 * (gStatTypesFloat[21] - g_940834) / (1000.0 - g_940834) + result;
             if (result > 1.0f)
@@ -1133,11 +1133,11 @@ void DecrementStat(unsigned short stat, float v) {
         float r = f > 0.0f ? f : 0.0f;
         gStatTypesFloat[s] = r;
     } else {
-        gStatTypesInt[s - 0x78] -= (short)(int)v;
-        float f = (float)gStatTypesInt[s - 0x78];
-        gStatTypesInt[s - 0x78] = (int)(f > 0.0f ? f : 0.0f);
+        gStatTypesInt[s - 120] -= (short)(int)v;
+        float f = (float)gStatTypesInt[s - 120];
+        gStatTypesInt[s - 120] = (int)(f > 0.0f ? f : 0.0f);
     }
-    if ((unsigned char)s == 0xa5 && 0.0f > (float)gStatTypesInt[0xa5 - 0x78])
+    if ((unsigned char)s == 0xa5 && 0.0f > (float)gStatTypesInt[0xa5 - 120])
         DecrementStat(0x15, 23.0f);
     CheckStatMessages_56fed0();
 }
@@ -1149,7 +1149,7 @@ void SetStatValue(unsigned short stat, float v) {
     if (stat < 0x52)
         gStatTypesFloat[stat] = v;
     else
-        gStatTypesInt[stat - 0x78] = (short)(int)v;
+        gStatTypesInt[stat - 120] = (short)(int)v;
     CheckStatMessages_56fed0();
 }
 
@@ -1163,7 +1163,7 @@ void Func_5722b0(unsigned char stat) {
         case 0xe1: {
             // the float temp lives in the stat parameter's slot (sic)
             float* f = (float*)&stat;
-            *f = (float)gStatTypesInt[165 - 0x78];
+            *f = (float)gStatTypesInt[165 - 120];
             if (*f < 0) {
                 *f = gStatTypesFloat[21] - 23.0;
                 if (*f > 0) {
@@ -1179,7 +1179,7 @@ void Func_5722b0(unsigned char stat) {
         }
         case 0xa5: {
             float* f = (float*)&stat;
-            *f = (float)gStatTypesInt[165 - 0x78];
+            *f = (float)gStatTypesInt[165 - 120];
             if (*f > 1000.0) {
                 *f = *f - 1000.0;
                 IncrementStat(0x15, *f);
@@ -1433,11 +1433,11 @@ void IncrementStat(unsigned short stat, float v) {
             Func_573e70((unsigned int)v);
         } break;
         default: {
-            gStatTypesInt[s - 0x78] += (short)(int)v;
-            int n = gStatTypesInt[s - 0x78];
+            gStatTypesInt[s - 120] += (short)(int)v;
+            int n = gStatTypesInt[s - 120];
             if (Func_56fd40(stat)) {
                 float f = (float)n;
-                gStatTypesInt[s - 0x78] = (int)(f < 1000.0 ? f : 1000.0f);
+                gStatTypesInt[s - 120] = (int)(f < 1000.0 ? f : 1000.0f);
             }
         }
         }
@@ -1454,13 +1454,13 @@ void Func_572f40(unsigned short stat, float v) {
     if (stat < 0x52)
         cur = gStatTypesFloat[stat];
     else
-        cur = (float)gStatTypesInt[stat - 0x78];
+        cur = (float)gStatTypesInt[stat - 120];
 
     float r = cur > v ? cur : v;
     if (stat < 0x52)
         gStatTypesFloat[stat] = r;
     else
-        gStatTypesInt[stat - 0x78] = (short)(int)r;
+        gStatTypesInt[stat - 120] = (short)(int)r;
     CheckStatMessages_56fed0();
 }
 
@@ -1732,14 +1732,14 @@ int Func_56f6a0() {
 void Func_570940(unsigned short param_1, int param_2) {
     unsigned short idx = param_1;
     float* tmp = (float*)&param_1; // sic: the float temps live in the parameter's slot
-    float v = idx < 0x52 ? gStatTypesFloat[idx] : (float)gStatTypesInt[idx - 0x78];
+    float v = idx < 0x52 ? gStatTypesFloat[idx] : (float)gStatTypesInt[idx - 120];
     *tmp = v;
     if (v == 0.0f) {
         *tmp = (float)param_2;
         if (idx < 0x52) {
             gStatTypesFloat[idx] = *tmp;
         } else {
-            gStatTypesInt[idx - 0x78] = (short)(int)*tmp;
+            gStatTypesInt[idx - 120] = (short)(int)*tmp;
         }
         CheckStatMessages_56fed0();
         return;
@@ -1751,7 +1751,7 @@ void Func_570940(unsigned short param_1, int param_2) {
     if (idx < 0x52) {
         gStatTypesFloat[idx] = *tmp;
     } else {
-        gStatTypesInt[idx - 0x78] = (short)(int)*tmp;
+        gStatTypesInt[idx - 120] = (short)(int)*tmp;
     }
     CheckStatMessages_56fed0();
     return;
@@ -1769,13 +1769,13 @@ void Func_570a10(unsigned short param_1, int param_2) {
     if (param_1 < 0x52) {
         fVar1 = gStatTypesFloat[uVar3];
     } else {
-        fVar1 = (float)gStatTypesInt[uVar3 - 0x78];
+        fVar1 = (float)gStatTypesInt[uVar3 - 120];
     }
     if (fVar1 == 0.0) {
         fVar2 = (float)param_2;
         if (0x51 < param_1) {
             sVar4 = (short)(int)(float)param_2; // 0x853e30 = _ftol, then truncated to short (cwde)
-            gStatTypesInt[uVar3 - 0x78] = (int)sVar4;
+            gStatTypesInt[uVar3 - 120] = (int)sVar4;
             CheckStatMessages_56fed0();
             return;
         }
@@ -1783,7 +1783,7 @@ void Func_570a10(unsigned short param_1, int param_2) {
         if (param_1 < 0x52) {
             fVar1 = gStatTypesFloat[uVar3];
         } else {
-            fVar1 = (float)gStatTypesInt[uVar3 - 0x78];
+            fVar1 = (float)gStatTypesInt[uVar3 - 120];
         }
         fVar2 = (float)param_2;
         if (fVar1 < fVar2) {
@@ -1791,7 +1791,7 @@ void Func_570a10(unsigned short param_1, int param_2) {
         }
         if (0x51 < param_1) {
             sVar4 = (short)(int)fVar2; // 0x853e30 = _ftol, then truncated to short (cwde / movsx)
-            gStatTypesInt[uVar3 - 0x78] = (int)sVar4;
+            gStatTypesInt[uVar3 - 120] = (int)sVar4;
             CheckStatMessages_56fed0();
             return;
         }
@@ -1810,12 +1810,12 @@ void Func_573cb0(unsigned int param_1) {
     int iVar4;
 
     uVar3 = GetSkillStatIndex((int)param_1);
-    iVar1 = uVar3 - 0x45;
+    iVar1 = uVar3 - 69;
     unsigned short us = (unsigned short)uVar3;
     if (us < 0x52) {
         fVar2 = gStatTypesFloat[us];
     } else {
-        fVar2 = (float)gStatTypesInt[us - 0x78];
+        fVar2 = (float)gStatTypesInt[us - 120];
     }
     iVar4 = CGameLogic::IsCoopGameGoingOn();
     if (((char)iVar4 == '\0') && (fVar2 < 1000.0)) {
@@ -2086,7 +2086,7 @@ int FormatStatLine(int targetIndex, unsigned char category) {
         CStatLineEntry* entry = &table[idx];
         unsigned short id = entry->id;
         if (!entry->alwaysShow) {
-            float val = (id < 0x52) ? gStatTypesFloat[id] : (float)gStatTypesInt[id - 0x78];
+            float val = (id < 0x52) ? gStatTypesFloat[id] : (float)gStatTypesInt[id - 120];
             if (!(val > 0.0f))
                 continue;
         }
@@ -2147,7 +2147,7 @@ int FormatStatLine(int targetIndex, unsigned char category) {
                         return 0;
                     }
                     default: {
-                        int v = (int)((id < 0x52) ? gStatTypesFloat[id] : (float)gStatTypesInt[id - 0x78]);
+                        int v = (int)((id < 0x52) ? gStatTypesFloat[id] : (float)gStatTypesInt[id - 120]);
                         Func_56f920(gStatNameBuf, &v, 0, 0, 0);
                         return 0;
                     }
@@ -2198,7 +2198,7 @@ int FormatStatLine(int targetIndex, unsigned char category) {
                 break;
             case 0xa4:
                 if (row == targetIndex) {
-                    int v = (int)((id < 0x52) ? gStatTypesFloat[id] : (float)gStatTypesInt[id - 0x78]);
+                    int v = (int)((id < 0x52) ? gStatTypesFloat[id] : (float)gStatTypesInt[id - 120]);
                     Func_56f920(gStatNameBuf, &v, 0, 0, 0);
                     return 0;
                 }
@@ -2379,9 +2379,9 @@ int FormatStatLine(int targetIndex, unsigned char category) {
                     w = 0x1c;
                 else if (w < 0x16 || w > 0x20)
                     break;
-                w -= 0x15;
+                w -= 21;
                 if (row == targetIndex) {
-                    int v = (int)Func_56f540((unsigned short)((w & 0xff) + 0x44));
+                    int v = (int)Func_56f540((unsigned short)((w & 0xff) + 68));
                     Func_56f920(gStatNameBuf, &v, 0, 0, 0);
                     return 0;
                 }
@@ -2409,7 +2409,7 @@ int FormatStatLine(int targetIndex, unsigned char category) {
                 row++;
                 for (unsigned short w = 1; w < 11; w++) {
                     sprintf(gStatNameBuf, w < 10 ? "STWE00%d" : "STWE0%d", (unsigned int)w);
-                    char lvl = ((CPed*)FindPlayerPed(-1))->GetWeaponSkill(w + 0x15);
+                    char lvl = ((CPed*)FindPlayerPed(-1))->GetWeaponSkill(w + 21);
                     const char* sk = (lvl == 1) ? "WS_STD" : (lvl == 2 ? "WS_PRO" : "WS_POOR");
                     if (row == targetIndex) {
                         CopyGxtString(gGxtBuf, gText.Get(gStatNameBuf));
@@ -2460,11 +2460,11 @@ int FormatStatLine(int targetIndex, unsigned char category) {
             case 0x14b:
             case 0x14c:
             case 0x14d: {
-                int gIdx = gTerritoryFactions_446[sid - 0x14b];
-                int gVal = gTerritoryCounts_446[sid - 0x14b];
+                int gIdx = gTerritoryFactions_446[sid - 331];
+                int gVal = gTerritoryCounts_446[sid - 331];
                 if (gIdx >= 0) {
                     sprintf(gStatValBuf_bfe850, "ST_GNG%d", gIdx);
-                    sprintf(gStatNameBuf, "ST_LAB%d", sid - 0x14b);
+                    sprintf(gStatNameBuf, "ST_LAB%d", sid - 331);
                     if (row == targetIndex) {
                         CopyGxtString(gGxtBuf, gText.Get(gStatNameBuf));
                         CopyGxtString(gGxtBuf2, gText.Get(gStatValBuf_bfe850));

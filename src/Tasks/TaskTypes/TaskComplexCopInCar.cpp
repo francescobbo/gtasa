@@ -276,7 +276,7 @@ CTask* CTaskComplexCopInCar::ControlSubTask(CPed* p_P) {
                 return t->CreateNextSubTask(P);
             }
             if (t->field_18.set == 0) {
-                int wait = !bit2 ? RandomRange(0, 0x4e2) + 0xfa : RandomRange(0, 2000) + 3000;
+                int wait = !bit2 ? RandomRange(0, 0x4e2) + 250 : RandomRange(0, 2000) + 3000;
                 t->field_18.length = wait;
                 t->field_18.start = gTimeMs;
                 t->field_18.set = 1;

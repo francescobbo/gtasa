@@ -333,31 +333,31 @@ void CAEPedAudioEntity::HandlePedJacked(int ev) {
             s1 = 0x3a;
             s2 = (unsigned short)RandomTrackIndex(0x28, 0x2b);
             t += 500;
-            t3 += 0x855;
+            t3 += 2133;
             break;
         case 70:
             s1 = 0x32;
             s2 = (unsigned short)RandomTrackIndex(0x24, 0x27);
-            t += 0x3a5;
-            t3 += 0xa49;
+            t += 933;
+            t3 += 2633;
             break;
         case 71:
             first = false;
             s2 = (unsigned short)RandomTrackIndex(0x28, 0x2b);
-            t += 0x384;
-            t3 += 0xaf0;
+            t += 900;
+            t3 += 2800;
             break;
         case 72:
             s1 = 0x3a;
             s2 = (unsigned short)RandomTrackIndex(0x28, 0x2b);
-            t += 0x21;
-            t3 += 0x16e;
+            t += 33;
+            t3 += 366;
             break;
         case 73:
             first = false;
             s2 = (unsigned short)RandomTrackIndex(0x24, 0x27);
-            t += 0x10a;
-            t3 += 0x341;
+            t += 266;
+            t3 += 833;
             break;
         default:
             goto generic;

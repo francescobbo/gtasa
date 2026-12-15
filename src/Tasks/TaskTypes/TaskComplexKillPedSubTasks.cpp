@@ -926,7 +926,7 @@ bool CTaskSimpleGangDriveBy::Func_648750(CPed* ped) {
         block = CAnimManager::GetAnimationBlock(CAnimManager::GetAnimBlockName(m_nRequiredAnimGroup));
     int blockIdx = block - gAnimBlocks;
     if (block->isLoaded != 1) {
-        RequestModel_408b00(blockIdx + 0x63e7, 8);
+        RequestModel_408b00(blockIdx + 25575, 8);
         return false;
     }
     if (!m_bAnimsReferenced) {

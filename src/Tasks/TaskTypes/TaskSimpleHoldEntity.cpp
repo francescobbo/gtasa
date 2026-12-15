@@ -466,7 +466,7 @@ CTask* CTaskComplexGoPickUpEntity::ControlSubTask(CPed* p) {
             block = CAnimManager::GetAnimationBlock(CAnimManager::GetAnimBlockName(m_AnimGroupId));
         int idx = block - gAnimBlocks;
         if (block->isLoaded == 0) {
-            RequestModel_408b00(idx + 0x63e7, 8);
+            RequestModel_408b00(idx + 25575, 8);
         } else {
             CAnimManager::AddAnimBlockRef(idx);
             m_IsAnimBlockReferenced = 1;
@@ -874,10 +874,10 @@ bool CTaskSimpleDuck::ProcessPed(CPed* p) {
             if (e)
                 e->blendDelta = -2.0f;
             int id = 0x37;
-            int id2 = id + 0x56;
+            int id2 = id + 86;
             if (!m_DuckControlType) {
                 id = id2;
-                id2 = id - 0x56;
+                id2 = id - 86;
             }
             CAnimBlendAssociation* n = CAnimManager::BlendAnimation(ped->m_rwObject, 0, id, 4.0f);
             m_DuckAnim = n;
@@ -919,7 +919,7 @@ void CTaskSimpleHoldEntity::StartAnim(CPed* ped) {
                 block = CAnimManager::GetAnimationBlock(CAnimManager::GetAnimBlockName(g));
             int i = block - gAnimBlocks;
             if (!block->isLoaded) {
-                RequestModel_408b00(i + 0x63e7, 8);
+                RequestModel_408b00(i + 25575, 8);
                 return;
             }
             CAnimManager::AddAnimBlockRef(i);

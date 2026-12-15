@@ -1297,7 +1297,7 @@ void CEntity::PreRender() {
         if (ami && (atomic = (RpAtomic*)ami->m_pRwObject) != 0 && RpMatFXAtomicQueryEffects(atomic) && atomic->geometry)
             RpGeometryForAllMaterials(atomic->geometry, Func_5426f0_545, 0);
         if (mi->m_nAlpha < 0xef)
-            mi->m_nAlpha += 0x10;
+            mi->m_nAlpha += 16;
         else
             mi->m_nAlpha = 0xff;
         if (ami)

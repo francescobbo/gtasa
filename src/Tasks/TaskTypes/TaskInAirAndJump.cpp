@@ -460,7 +460,7 @@ void CTaskSimpleClimb::GetCameraTargetPos(CPlayerPed* ped, CVector* pos) {
     CAnimBlendAssociation* t = this->m_Anim;
     if (!t) return;
     float x = t->currentTime / t->hier->totalTime;
-    int k = (int)t->animId - 0x79;
+    int k = (int)t->animId - 121;
     if ((unsigned)k > 13) return;
     // k through the table at 0x6a5ce0: 0 -> E, 10 -> A, 11 -> B, 12 -> D, 13 -> C, 1..9 and 14+ -> return
     float Ar, Rv;

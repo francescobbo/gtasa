@@ -87,9 +87,9 @@ bool CAESmoothFadeThread::Fade(IDirectSoundBuffer* buffer, float volume, int fad
     f->target = volume;
     f->delta = volume - now;
     if (duration == -2)
-        duration = (short)((status & DSBSTATUS_LOOPING) != DSBSTATUS_LOOPING) * 8 + 0x14;
+        duration = (short)((status & DSBSTATUS_LOOPING) != DSBSTATUS_LOOPING) * 8 + 20;
     else if (duration == -1)
-        duration = (short)((-(short)((status & DSBSTATUS_LOOPING) != DSBSTATUS_LOOPING) & 10) + 0x14);
+        duration = (short)((-(short)((status & DSBSTATUS_LOOPING) != DSBSTATUS_LOOPING) & 10) + 20);
     f->duration = duration;
     f->startTime = m_nTime;
     f->state = 1;

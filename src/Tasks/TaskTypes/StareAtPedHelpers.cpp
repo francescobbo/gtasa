@@ -58,7 +58,7 @@ int ChooseStareGesture(CPed* ped, CEntity* held) {
                 }
                 return 0x12c;
             }
-            return RandomRange(0, 8) + 0x117;
+            return RandomRange(0, 8) + 279;
         }
     }
     float r = (float)((rand() & 0xffff) * 3.0517578125e-05);

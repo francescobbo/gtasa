@@ -626,7 +626,7 @@ CTask* CTaskComplexEnterCar::CreateNextSubTask_AfterSimpleCarAlign(CPed* p) {
         occupant->m_intelligence->AddTaskPrimaryMaybeInGroup(t, true);
         veh = m_Car;
         if (occupant == veh->m_driver && veh->m_passengers[0]) {
-            CTask* t2 = new CTaskSimpleBikeJacked(m_Car, 11, field_20 + 0xc8, ped, false);
+            CTask* t2 = new CTaskSimpleBikeJacked(m_Car, 11, field_20 + 200, ped, false);
             m_Car->m_passengers[0]->m_intelligence->AddTaskPrimaryMaybeInGroup(t2, true);
             if (m_Car->m_driver == occupant)
                 TellGroup_6637(occupant, false);

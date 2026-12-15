@@ -660,7 +660,7 @@ void CTaskSimplePlayerOnFoot::PlayIdleAnimations(CPed* p) {
     int idle = pad->InputHowLongAgo();
     if (idle <= 10000) {
         if (block->isLoaded) {
-            SetModelIsDeletable(m_PlayerIdlesAnimBlockId + 0x63e7);
+            SetModelIsDeletable(m_PlayerIdlesAnimBlockId + 25575);
             for (CAnimBlendAssociation* a = (CAnimBlendAssociation*)GetAnimHierarchy(ped->m_rwObject); a; a = GetNextAnim(a))
                 if ((a->flags >> 9) & 1)
                     a->blendDelta = -8.0f;
@@ -668,7 +668,7 @@ void CTaskSimplePlayerOnFoot::PlayIdleAnimations(CPed* p) {
         gLastIdleAnimTime = 0;
         return;
     }
-    RequestModel_408b00(m_PlayerIdlesAnimBlockId + 0x63e7, 2);
+    RequestModel_408b00(m_PlayerIdlesAnimBlockId + 25575, 2);
     if (!block->isLoaded)
         return;
     for (CAnimBlendAssociation* a = (CAnimBlendAssociation*)GetAnimHierarchy(ped->m_rwObject); a; a = GetNextAnim(a)) {

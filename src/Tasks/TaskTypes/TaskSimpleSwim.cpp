@@ -430,7 +430,7 @@ void CTaskSimpleSwim::ProcessSwimAnims(CPed* ped) {
             CAnimManager::AddAnimBlockRef(idx);
             m_bAnimBlockRefAdded = 1;
         } else {
-            RequestModel_408b00(idx + 0x63e7, 8);
+            RequestModel_408b00(idx + 25575, 8);
         }
     }
     if (!field_8 || !m_bAnimBlockRefAdded)

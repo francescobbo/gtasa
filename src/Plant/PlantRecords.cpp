@@ -81,9 +81,9 @@ void Func_5f6fd0() {
     c.x *= 2.5;
     c.y *= 2.5;
     c.z *= 2.5;
-    unsigned short r = (unsigned short)(c.x * 255.0) + 0x40;
-    unsigned short g = (unsigned short)(c.y * 255.0) + 0x40;
-    unsigned short b = (unsigned short)(c.z * 255.0) + 0x40;
+    unsigned short r = (unsigned short)(c.x * 255.0) + 64;
+    unsigned short g = (unsigned short)(c.y * 255.0) + 64;
+    unsigned short b = (unsigned short)(c.z * 255.0) + 64;
     if (r > 0xff)
         r = 0xff;
     if (g > 0xff)

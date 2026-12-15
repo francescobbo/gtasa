@@ -890,7 +890,7 @@ bool CreateAttackWave(int difficulty, int wave) {
                     g_9e25c8_d->m_typeStatus = (g_9e25c8_d->m_typeStatus & 7) | 0x18;
                     g_9e25c8_d->m_vehicleLowerFlagBytes[0] |= 0x40;
                     g_9e25c8_d->m_autoPilot.m_nStraightLineDistance = 0x1e;
-                    SetUpCarOccupants(g_9e25c8_d, gGangIndex + 0xe, 1, 0, 0, 1);
+                    SetUpCarOccupants(g_9e25c8_d, gGangIndex + 14, 1, 0, 0, 1);
                     if (g_9e25c8_d->m_driver != 0) {
                         ((CPedIntelligence*)g_9e25c8_d->m_driver)->SetPedDecisionMakerType(-1);
                     }

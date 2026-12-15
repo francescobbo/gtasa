@@ -1,3 +1,4 @@
+#include <stddef.h>
 // Boundary: unproven: objmap medium/low; CFire and CFireMgr (names from the functions) in one address run 0x548a80-0x54a170
 #include "Common.h"
 #include "ShadowLights.h"
@@ -330,56 +331,28 @@ void CFire::Func_548b00() {
 
 // 0x5496e0
 int CFireMgr::GetNumFiresInArea(float param_2, float param_3, float param_4, float param_5, float param_6, float param_7) {
-    float* pfVar1;
-    int iVar2;
-    int iVar3;
-
-    iVar2 = 0;
-    // the original walks one float pointer at the first record's y (+0x8) over six records (10 floats each) per pass;
-    // the CFire* form (records[k].pos) scheduled the loop setup differently (99%)
-    pfVar1 = &records[0].pos.y;
-    iVar3 = 10;
+    // Keep the six-way unroll and the cursor on y to match the original x86 loop setup.
+    int count = 0;
+    uintptr_t yAddress = (uintptr_t)&records[0].pos.y;
+    int batches = 10;
     do {
-        if (((*(unsigned char*)&pfVar1[-2] & 1) != 0) && ((*(unsigned char*)&pfVar1[-2] & 2) == 0) &&
-            (param_2 <= pfVar1[-1]) && (pfVar1[-1] <= param_5) &&
-            (param_3 <= pfVar1[0]) && (pfVar1[0] <= param_6) &&
-            (param_4 <= pfVar1[1]) && (pfVar1[1] <= param_7)) {
-            iVar2 = iVar2 + 1;
-        }
-        if (((*(unsigned char*)&pfVar1[8] & 1) != 0) && ((*(unsigned char*)&pfVar1[8] & 2) == 0) &&
-            (param_2 <= pfVar1[9]) && (pfVar1[9] <= param_5) &&
-            (param_3 <= pfVar1[10]) && (pfVar1[10] <= param_6) &&
-            (param_4 <= pfVar1[11]) && (pfVar1[11] <= param_7)) {
-            iVar2 = iVar2 + 1;
-        }
-        if (((*(unsigned char*)&pfVar1[0x12] & 1) != 0) && ((*(unsigned char*)&pfVar1[0x12] & 2) == 0) &&
-            (param_2 <= pfVar1[0x13]) && (pfVar1[0x13] <= param_5) &&
-            (param_3 <= pfVar1[0x14]) && (pfVar1[0x14] <= param_6) &&
-            (param_4 <= pfVar1[0x15]) && (pfVar1[0x15] <= param_7)) {
-            iVar2 = iVar2 + 1;
-        }
-        if (((*(unsigned char*)&pfVar1[0x1c] & 1) != 0) && ((*(unsigned char*)&pfVar1[0x1c] & 2) == 0) &&
-            (param_2 <= pfVar1[0x1d]) && (pfVar1[0x1d] <= param_5) &&
-            (param_3 <= pfVar1[0x1e]) && (pfVar1[0x1e] <= param_6) &&
-            (param_4 <= pfVar1[0x1f]) && (pfVar1[0x1f] <= param_7)) {
-            iVar2 = iVar2 + 1;
-        }
-        if (((*(unsigned char*)&pfVar1[0x26] & 1) != 0) && ((*(unsigned char*)&pfVar1[0x26] & 2) == 0) &&
-            (param_2 <= pfVar1[0x27]) && (pfVar1[0x27] <= param_5) &&
-            (param_3 <= pfVar1[0x28]) && (pfVar1[0x28] <= param_6) &&
-            (param_4 <= pfVar1[0x29]) && (pfVar1[0x29] <= param_7)) {
-            iVar2 = iVar2 + 1;
-        }
-        if (((*(unsigned char*)&pfVar1[0x30] & 1) != 0) && ((*(unsigned char*)&pfVar1[0x30] & 2) == 0) &&
-            (param_2 <= pfVar1[0x31]) && (pfVar1[0x31] <= param_5) &&
-            (param_3 <= pfVar1[0x32]) && (pfVar1[0x32] <= param_6) &&
-            (param_4 <= pfVar1[0x33]) && (pfVar1[0x33] <= param_7)) {
-            iVar2 = iVar2 + 1;
-        }
-        pfVar1 = pfVar1 + 0x3c;
-        iVar3 = iVar3 + -1;
-    } while (iVar3 != 0);
-    return iVar2;
+        CFire* fire = (CFire*)(yAddress - offsetof(CFire, pos.y));
+#define COUNT_FIRE_AT(i) \
+        if ((fire[i].m_flags & 1) && !(fire[i].m_flags & 2) && \
+            param_2 <= fire[i].pos.x && fire[i].pos.x <= param_5 && \
+            param_3 <= fire[i].pos.y && fire[i].pos.y <= param_6 && \
+            param_4 <= fire[i].pos.z && fire[i].pos.z <= param_7) \
+            ++count
+        COUNT_FIRE_AT(0);
+        COUNT_FIRE_AT(1);
+        COUNT_FIRE_AT(2);
+        COUNT_FIRE_AT(3);
+        COUNT_FIRE_AT(4);
+        COUNT_FIRE_AT(5);
+#undef COUNT_FIRE_AT
+        yAddress += 6 * sizeof(CFire);
+    } while (--batches);
+    return count;
 }
 
 // 0x549300
@@ -417,10 +390,10 @@ bool CFireMgr::Extinguish(CVector p, float r, float a) {
                 local_1c.z = rec->pos.z;
                 rec->m_Strength = rec->m_Strength - (param_6 / (float)50.0) * gTimeStep;
                 uVar3 = rand();
-                local_c = (float)((uVar3 & 0xff) - 0x80);
+                local_c = (float)((uVar3 & 0xff) - 128);
                 local_1c.x = (float)(int)local_c * (float)0.009999999776482582 + local_1c.x;
                 uVar3 = rand();
-                local_c = (float)((uVar3 & 0xff) - 0x80);
+                local_c = (float)((uVar3 & 0xff) - 128);
                 local_1c.y = (float)(int)local_c * (float)0.009999999776482582 + local_1c.y;
                 uVar3 = rand();
                 local_c = (float)(uVar3 & 0xff);
@@ -701,7 +674,7 @@ CFire* CFireMgr::StartFire(CPhysical* entityP, CEntity* creatorP, float size, in
     p->m_flags = (p->m_flags & 0xf5) | 0x11;
     p->pos.z = pos[2];
     if (((entity->m_typeStatus & 7) == 3) && ((CPed*)entity)->IsPlayer()) {
-        p->m_nTimeToBurn = gTimeMs + 0x91d;
+        p->m_nTimeToBurn = gTimeMs + 2333;
     } else if ((entity->m_typeStatus & 7) == 2) {
         p->m_nTimeToBurn = RandomRange(0, 1000) + 3000 + gTimeMs;
     } else {
@@ -803,7 +776,8 @@ char StartFireAt(CVector pos, int gen, int a5, char script, float dist) {
     if (*cell != 0)
         return ret;
     int freeCount = 0;
-    for (CFire* p = gFireManager.records; (intptr_t)p < (intptr_t)(gFireManager.records + 0x3c); p++) {
+    const int capacity = sizeof(gFireManager.records) / sizeof(gFireManager.records[0]);
+    for (CFire* p = gFireManager.records; p < gFireManager.records + capacity; ++p) {
         if ((p->m_flags & 1) == 0 && ++freeCount >= 6)
             goto found;
     }

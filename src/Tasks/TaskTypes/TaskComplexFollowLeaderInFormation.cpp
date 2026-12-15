@@ -493,7 +493,7 @@ CTask* CTaskComplexFollowPedFootsteps::ControlSubTask(CPed* p) {
                 if (m_HasLineOfSight & 1) {
                     route->count = 0;
                     route->Add_4939e0(Pos_6c3((CEntity*)m_TargetPed));
-                    m_SubTaskCreateCheckTimer = gTimeMs - 0x14c;
+                    m_SubTaskCreateCheckTimer = gTimeMs - 332;
                     if (Func_6399d0(Tasks_6c3(ped)->GetSimplestActiveTask()))
                         ((CTaskSimpleGoTo*)Tasks_6c3(ped)->GetSimplestActiveTask())->SetTargetAndRadius(Pos_6c3((CEntity*)m_TargetPed), 0.5f, 0);
                 }

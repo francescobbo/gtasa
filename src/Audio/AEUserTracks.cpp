@@ -129,10 +129,8 @@ int CUserTracks::GetDecoder(const char* path) {
     path = strrchr(path, '.');
     if (!path)
         return 0;
-    int i = 0;
-    const UserTrackExtension* e = gUserTrackExtensions_93bea0;
-    for (unsigned off = 0; off < 0x60; off += 0xc, ++i, ++e)
-        if (!_stricmp(e->extension, path))
+    for (unsigned i = 0; i < sizeof(gUserTrackExtensions_93bea0) / sizeof(*gUserTrackExtensions_93bea0); ++i)
+        if (!_stricmp(gUserTrackExtensions_93bea0[i].extension, path))
             return gUserTrackExtensions_93bea0[i].decoder;
     return 0;
 }

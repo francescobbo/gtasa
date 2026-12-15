@@ -191,7 +191,7 @@ bool IsModelOfType(int model);             // 0x4cfb10
 void SetUpCarOccupants(CVehicle* vehicle, int pedType, int minPass, int a, int b, int maxPass) {
     CVehicle* veh = vehicle; // typed view; callers pass char*
     veh->SetUpDriver(pedType, a, b);
-    if ((unsigned)(pedType - 0xe) <= 9 && rand() < 0x3fff)
+    if ((unsigned)(pedType - 14) <= 9 && rand() < 0x3fff)
         veh->m_driver->CreateHeldObject(gModelId, 1);
     if (veh->m_nMaxPassengers < maxPass)
         maxPass = veh->m_nMaxPassengers;
@@ -218,7 +218,7 @@ void SetUpCarOccupants(CVehicle* vehicle, int pedType, int minPass, int a, int b
         if (!p)
             continue;
         p->Func_5fbed0();
-        if ((unsigned)(pedType - 0xe) <= 9 && rand() < 0x3fff)
+        if ((unsigned)(pedType - 14) <= 9 && rand() < 0x3fff)
             p->CreateHeldObject(gModelId, 1);
     }
 }
@@ -863,7 +863,7 @@ int ChoosePoliceCarModel(int noFifth) {
     if ((char)FindPlayerWanted(-1)->AreFbiRequired() && gStreamingInfo[490].loadState == 1 && gStreamingInfo[286].loadState == 1)
         return 0x1ea;
     if ((char)FindPlayerWanted(-1)->AreArmyRequired() && gStreamingInfo[432].loadState == 1 && gStreamingInfo[433].loadState == 1 && gStreamingInfo[287].loadState == 1)
-        return (rand() < 0x3fff) + 0x1b0;
+        return (rand() < 0x3fff) + 432;
     return GetLoadedCopCar(noFifth);
 }
 
@@ -1471,7 +1471,7 @@ int ChooseCarModelToLoad_4266d0(int* type) {
         }
         if (gCheatActive[43])
             gang = (int)(Rand01_426() * 9.0);
-        *type = gang + 0xe;
+        *type = gang + 14;
         if (Func_632290(gang) < 0)
             return -1;
         for (int k = 0; k < 10; k++) {

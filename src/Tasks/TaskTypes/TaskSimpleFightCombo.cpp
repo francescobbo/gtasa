@@ -169,7 +169,7 @@ LAB_0063c148:
         pbVar1 = CAnimManager::GetAnimationBlock(blockName);
     }
     if (pbVar1->isLoaded == 0) {
-        RequestModel_408b00((int)(pbVar1 - gAnimBlocks) + 0x63e7, (unsigned int)8);
+        RequestModel_408b00((int)(pbVar1 - gAnimBlocks) + 25575, (unsigned int)8);
         if (('\n' < this->field_26) && (this->field_26 < '\x0f')) {
             this->field_26 = 0xb;
         }

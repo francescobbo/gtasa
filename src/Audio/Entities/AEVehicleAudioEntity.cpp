@@ -3446,8 +3446,8 @@ void CAEVehicleAudioEntity::ProcessVehicleSirenAlarmHorn(tVehicleAudioParams* pa
         else {
             unsigned now = gTimeMs;
             if (now > v->m_hornTimer)
-                v->m_hornTimer = (now + 0x2ee);
-            horn = params->Vehicle->m_hornTimer < now + 0x177;
+                v->m_hornTimer = (now + 750);
+            horn = params->Vehicle->m_hornTimer < now + 375;
         }
     }
     PlayHornOrSiren(horn, siren, siren2, params);

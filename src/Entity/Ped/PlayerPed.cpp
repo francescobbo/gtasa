@@ -128,7 +128,7 @@ static __forceinline void LoadAnimBlock_626(unsigned* slot, int id) {
             *slot = id;
         }
     } else {
-        RequestModel_408b00(i + 0x63e7, 8);
+        RequestModel_408b00(i + 25575, 8);
     }
 }
 
@@ -215,7 +215,7 @@ player1:
         }
     }
 add:
-    group = group + Func_5bc0b0() - 0x36;
+    group = group + Func_5bc0b0() - 54;
 set:
     if (m_animGroup != group) {
         m_animGroup = group;

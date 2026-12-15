@@ -332,12 +332,12 @@ void CFallingGlassPane::Render() {
         w[2].pos = corner[2];
         short b2 = (short)gNumVerts_cd20b8;
         unsigned short* j = &gTempIndices[n0];
-        j[0] = b2 - 0x400;
-        j[1] = b2 - 0x3ff;
-        j[2] = b2 - 0x3fe;
-        j[3] = b2 - 0x400;
-        j[4] = b2 - 0x3fe;
-        j[5] = b2 - 0x3ff;
+        j[0] = b2 - 1024;
+        j[1] = b2 - 1023;
+        j[2] = b2 - 1022;
+        j[3] = b2 - 1024;
+        j[4] = b2 - 1022;
+        j[5] = b2 - 1023;
         gNumVerts_cd20b8 += 3;
     }
 }
@@ -404,8 +404,8 @@ void Func_739380(int mode, CVector pos, CVector s1, CVector s2, CVector speed, C
                 m.pos.z = s1.z / len1 * (cy * step1 + o1) + pos.z + s2.z / len2 * (cx * step2 + o2);
                 int r0 = rand();
                 int r1 = rand();
-                p->speed[0] = ((r1 & 0x7f) - 0x40) * 0.0015f + speed.x;
-                p->speed[1] = speed.y + 0.0015f * ((r0 & 0x7f) - 0x40);
+                p->speed[0] = ((r1 & 0x7f) - 64) * 0.0015f + speed.x;
+                p->speed[1] = speed.y + 0.0015f * ((r0 & 0x7f) - 64);
                 p->speed[2] = speed.z + 0.0;
                 if (push != 0.0f) {
                     CVector d;
@@ -420,9 +420,9 @@ void Func_739380(int mode, CVector pos, CVector s1, CVector s2, CVector speed, C
                 int r2 = rand();
                 int r3 = rand();
                 int r4 = rand();
-                p->spin[0] = ((r4 & 0x7f) - 0x40) * 0.002f;
-                p->spin[1] = ((r3 & 0x7f) - 0x40) * 0.002f;
-                p->spin[2] = 0.002f * ((r2 & 0x7f) - 0x40);
+                p->spin[0] = ((r4 & 0x7f) - 64) * 0.002f;
+                p->spin[1] = ((r3 & 0x7f) - 64) * 0.002f;
+                p->spin[2] = 0.002f * ((r2 & 0x7f) - 64);
                 if (mode == 0) {
                     p->startTime = gTimeMs;
                 } else if (mode == 1) {

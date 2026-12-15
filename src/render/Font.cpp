@@ -799,7 +799,7 @@ void RenderFontBuffer() {
     gFontRenderState.Copy((const CFontRun*)gFontBuffer);
     unsigned char col[4] = {r.color[0], r.color[1], r.color[2], r.color[3]};
     float x = r.x, y = r.y;
-    char* p = gFontBuffer + 0x30;
+    char* p = gFontBuffer + sizeof(CFontRun);
     while (p < gFontBufferPtr) {
         if (!*p) {
             char* q;
@@ -816,7 +816,7 @@ void RenderFontBuffer() {
             col[3] = r.color[3];
             x = r.x;
             y = r.y;
-            p = q + 0x31;
+            p = q + 1 + sizeof(CFontRun);
         }
         gFontToken = 0;
         while (*p == '~' && !gFontToken) {
@@ -926,10 +926,10 @@ void PrintStringPart_737440(float x, float y, const char* start, const char* end
         gFontDetails.isShadow = 0;
         gFontDetails.shadow = sh;
     }
-    if (gFontBuffer + 0x1cc - end + start <= gFontBufferPtr)
+    if (gFontBuffer + sizeof(gFontBuffer) - sizeof(CFontRun) - 4 - end + start <= gFontBufferPtr)
         RenderFontBuffer();
     CFontRun* h = (CFontRun*)gFontBufferPtr;
-    char* d = gFontBufferPtr + 0x30;
+    char* d = gFontBufferPtr + sizeof(CFontRun);
     gFontBufferPtr = d;
     h->x = x;
     h->y = y;

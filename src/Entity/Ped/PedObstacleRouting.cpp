@@ -477,7 +477,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
             dmg = 150.0f;
         CDamageCalc calc(veh, dmg, 0x31, 3, false);
         CEventDamage ev((CEntity*)veh, gTimeMs, 0x31, 3, quadrant, false, (m_nPedFlags >> 8) & 1);
-        quadrant += 0x18;
+        quadrant += 24;
         if (ev.AffectsPed(this)) {
             calc.ComputeDamageResponse(this, &ev.response, true);
             ev.m_fAnimBlend = 8.0f;

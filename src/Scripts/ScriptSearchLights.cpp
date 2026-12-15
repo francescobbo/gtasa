@@ -93,12 +93,12 @@ static void DropRef_4989(CEntity** r) {
 int GetScriptThingHandle_488ad0(int index, unsigned char type); // 0x488ad0
 
 // 0x4989b0
-// script thing creation (type 2 table, 0xb0c6c0): the first free 0x7c record (or the 8th slot when full,
-// as the original) gets flag bytes 1,0,1,0x80, the position (+0x8), a/b/c/d/e (+0x14..+0x24), zeroed
+// script thing creation (type 2 table, 0xb0c6c0): the first free 0x7c record gets flag bytes 1,0,1,0x80, the position (+0x8), a/b/c/d/e (+0x14..+0x24), zeroed
 // floats +0x28..+0x40, the entity ref veh at +0x44 (registered), refs at +0x48/+0x4c/+0x50/+0x54 dropped,
 // then 0x488ad0(slot, 2) is returned
 int AddScriptSearchLight(CVector pos, void* veh, float a, float b, float c, float d, float e) {
     int i = 0;
+    // sic: 0x4989c8 advances before testing. A full table reads and writes index 8.
     if (ScriptSearchLightArray[0].m_bUsed != 0) {
         unsigned off = 0;
         do {

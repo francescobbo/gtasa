@@ -129,7 +129,7 @@ CTask* CTaskComplexSitDownThenIdleThenStandUp::ControlSubTask(CPed* ped) {
     if (!m_animBlockRefAdded && m_sitOnStep) {
         int i = CAnimManager::GetAnimationBlockIndex("attractors");
         if (gAnimBlocks[i].isLoaded != 1)
-            RequestModel_408b00(i + 0x63e7, 8);
+            RequestModel_408b00(i + 25575, 8);
         else {
             CAnimManager::AddAnimBlockRef(i);
             m_animBlockRefAdded = 1;

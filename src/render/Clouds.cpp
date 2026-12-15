@@ -1102,11 +1102,11 @@ void RenderLowFog() {
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)1);
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, ((RwTexture*)gCloudMaskedTex)->raster);
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(9, (void*)(intptr_t)2);
-    unsigned r = gCurColours.m_nSkyBottomRed + 0x84;
+    unsigned r = gCurColours.m_nSkyBottomRed + 132;
     if (r > 0xff) r = 0xff;
-    unsigned g = gCurColours.m_nSkyBottomGreen + 0x84;
+    unsigned g = gCurColours.m_nSkyBottomGreen + 132;
     if (g > 0xff) g = 0xff;
-    unsigned b = gCurColours.m_nSkyBottomBlue + 0x84;
+    unsigned b = gCurColours.m_nSkyBottomBlue + 132;
     if (b > 0xff) b = 0xff;
     int n = 0;
     CIm3DVertex* v = gTempVerts;

@@ -675,7 +675,7 @@ void Func_5bcc10(CClothes* descArg, int a1) {
 void Func_5bcf10(int n) {
     while (n != 0) {
         n--;
-        SetModelIsDeletable(n + 0x180);
+        SetModelIsDeletable(n + 384);
     }
 }
 
@@ -842,7 +842,7 @@ void Func_5be000(void** out, unsigned* keys, float wNormal, float wFat, float wM
         gPlayerImgDir.FindItem_541de0(AppendKey(keys[i], ".DFF"), &offset, &size);
         RequestFile(id, offset, size, gPlayerImg, 0x12);
         LoadAllRequestedModels(true);
-        if (id + 1 - 0x180 < 10 && keys[i + 1]) {
+        if (id + 1 - 384 < 10 && keys[i + 1]) {
             gModelInfos[id + 1]->m_nFlags |= 0x200;
             int offset2, size2;
             gPlayerImgDir.FindItem_541de0(AppendKey(keys[i + 1], ".DFF"), &offset2, &size2);
