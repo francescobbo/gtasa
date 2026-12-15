@@ -153,6 +153,7 @@ struct AutoStep {
 const UINT kAutoSave = 0x10000;  // not a key: the F9 debug save
 const UINT kAutoPass = 0x10001;  // not a key: the F10 mission pass
 const UINT kAutoTeleport = 0x10002;  // not a key: tp:x,y,z
+const UINT kAutoFullscreen = 0x10003;  // not a key: Cmd/Alt+Enter
 const UINT kAutoMouseButton = 0x10010;  // not a key: lmb / rmb (+ the DirectInput button index)
 std::vector<AutoStep> gAuto;
 size_t gAutoNext;
@@ -188,6 +189,10 @@ void ParseAutoKeys() {
         }
         if (tok.compare(0, 3, "tp:") == 0) {  // tp:x,y,z[,area] (game/debugstart.cpp)
             gAuto.push_back({t, kAutoTeleport, false, false, 0, tok.substr(3)});
+            continue;
+        }
+        if (tok == "fs") {  // Cmd/Alt+Enter: fullscreen on or off
+            gAuto.push_back({t, kAutoFullscreen, false, false, 0});
             continue;
         }
         if (tok == "pass") {  // the F10 mission pass (game/debugstart.cpp)
@@ -240,6 +245,11 @@ void RunAutoKeys() {
         if (a.vk == kAutoTeleport) {
             fprintf(stderr, "[port] AUTOKEYS tp:%s\n", a.tp.c_str());
             PortDebugRequestTeleport(a.tp.c_str());
+            continue;
+        }
+        if (a.vk == kAutoFullscreen) {
+            fprintf(stderr, "[port] AUTOKEYS fullscreen\n");
+            PortToggleFullscreen();
             continue;
         }
         if (a.vk == kAutoPass) {
