@@ -12,28 +12,30 @@ The original match is historical. The cleaned-up function uses the shared vector
 Android's inline getters. The Steam build computes the speed twice at 0x6eb000 and 0x6eb030,
 where Android reuses one result. Preserve both evaluations.
 
-The cleanup reached 4,156/4,297 exact aligned instructions with zero missing or extra canonical
-instructions. Resume at the frame phase. `python3 -I tools/c2.py 6e7b10 want --diag` sees the
-correct 408-byte frame, but misses indexed array accesses. Check `slots` against these offsets:
+The current version reaches 4,203/4,297 exact aligned instructions and 73.8% positional
+byte agreement. Size (14,484 bytes), frame (408 bytes) and canonical instruction counts
+match. Resume at the frame phase. Check indexed array accesses manually because
+`python3 -I tools/c2.py 6e7b10 want --diag` misses them.
+
+At commit `35d9ade6`, MSVC's exception handling model made the two stoppie vectors
+live at the earlier speed divisions. Reusing the rotation and motion vectors for the
+stoppie puts world up at -0xd8 and horizontal forward at -0xcc. The contact points
+and speeds now start at -0x108 and -0x138. Keep ordinary CVector division here.
+Spelling out the hidden result pointer would tie the source to the x86 return ABI.
 
 | Value | Current EBP offset | Steam EBP offset |
 |---|---:|---:|
-| Stoppie forward vector | -0xfc | -0xcc |
-| World up vector | -0x138 | -0xd8 |
-| Contact points | -0xf0 | -0x108 |
-| Contact speeds | -0x12c | -0x138 |
+| AI flags | -0x8c | -0x88 |
+| Suspension loop temporary and drive | -0x88 | -0x8c |
+| Rotated centre at 0x6e7f82 and 0x6e7ff9 | -0xd8 | -0x38 |
+| Division results at 0x6e81ce and 0x6e8240 | -0x44 | -0xd8 |
 
-Steam also uses -0xcc and -0xd8 for the sum and quotient in both speed averages at 0x6e81c5
-and 0x6e8237. In the compiler's exception handling model, the last scope contributes both
-stoppie vectors to the set of locals that earlier calls may read. This makes them live at the
-two division calls. Removing four conflicts in the model puts all eight elements at the target
-offsets without moving anything else. The source change that produces this is still open.
-Check the element IDs with `slots` before replaying after edits.
+Both scalar slots have ten uses. The following model change swaps exactly the three
+affected elements. The open problem is producing that order without a redundant flag test.
 
 ```sh
 python3 -I tools/c2.py 6e7b10 slots
-python3 -I tools/c2.py 6e7b10 pas-why '#331' '#332'
-python3 -I tools/c2.py 6e7b10 what 'conf-:#331,#332' 'conf-:#331,#333' 'conf-:#338,#341' 'conf-:#338,#342'
+python3 -I tools/c2.py 6e7b10 what 'uses:_flags=11'
 ```
 
 Check `python3 -I tools/score.py 6e7b10 --relocs` before tackling x87 order. The damping copy

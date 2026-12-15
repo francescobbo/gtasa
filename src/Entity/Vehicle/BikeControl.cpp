@@ -784,6 +784,7 @@ void CBike::ProcessControl() {
         (fabsf(m_matrix->right.z) > 0.35f || fabsf(m_matrix->up.z) > 0.5f))
         bikeFlags &= ~0x10;
 
+    CVector worldOffset;
     tHandlingData*& handling = m_pHandling;
     if (!(flags & 2) && !(bikeFlags & 0x18)) {
         const CVector& centre = handling->m_vecCentreOfMass;
@@ -828,13 +829,12 @@ void CBike::ProcessControl() {
         float forwardDelta = angular.y * damping.y - angular.y;
         CMatrix* matrix = m_matrix;
         damping = -1.0f * matrix->at * forwardDelta * m_turnMass;
-        CVector rotated;
-        CVector turnOffset = *Multiply3x3_MV(&rotated, matrix, &m_vecCentreOfMass) + matrix->right;
+        CVector turnOffset = *RotateVectorTo(&worldOffset, *matrix, m_vecCentreOfMass) + matrix->right;
         ApplyTurnForce(damping, turnOffset);
         matrix = m_matrix;
         const CVector& up = matrix->at;
         damping = up * rightDelta * m_turnMass;
-        turnOffset = matrix->up + *Multiply3x3_MV(&rotated, matrix, &m_vecCentreOfMass);
+        turnOffset = matrix->up + *RotateVectorTo(&worldOffset, *matrix, m_vecCentreOfMass);
         ApplyTurnForce(damping, turnOffset);
         status = m_status;
         if (status != 0) {
@@ -842,6 +842,7 @@ void CBike::ProcessControl() {
         }
     }
 
+    CVector motion;
     bool rest = false;
     if (!(bool)((m_flags >> 4) & 1) && (status == 4 || status == 5) && !(bikeFlags & 8)) {
         // The original tests the last suspension line four times (sic).
@@ -857,9 +858,11 @@ void CBike::ProcessControl() {
         float turnThreshold = status == 5 ? 0.0015f : 0.003f * 0.3f;
         float maxDistance = status == 5 ? 0.015f : 0.005f;
         CVector& averagedSpeed = m_vecForce;
-        averagedSpeed = (averagedSpeed + m_vecMoveSpeed) / 2.0f;
+        motion.Set(averagedSpeed.x + m_vecMoveSpeed.x, averagedSpeed.y + m_vecMoveSpeed.y, averagedSpeed.z + m_vecMoveSpeed.z);
+        averagedSpeed = motion / 2.0f;
         CVector& averagedTurn = m_vecTorque;
-        averagedTurn = (averagedTurn + m_vecTurnSpeed) / 2.0f;
+        motion.Set(averagedTurn.x + m_vecTurnSpeed.x, averagedTurn.y + m_vecTurnSpeed.y, averagedTurn.z + m_vecTurnSpeed.z);
+        averagedTurn = motion / 2.0f;
         // The PC build calls the out-of-line MagnitudeSqr for both averages (0x6e82ab, 0x6e82d8).
         if ((averagedSpeed.MagnitudeSqrCall() <= Square(velocityThreshold * gTimeStep) &&
              averagedTurn.MagnitudeSqrCall() <= Square(turnThreshold * gTimeStep) &&
@@ -1233,14 +1236,14 @@ void CBike::ProcessControl() {
                     if ((flags & 4) && (gBikeWheelStates_6e[0] == 1 || gBikeWheelStates_6e[0] == 2))
                         gBikeWheelStates_6e[0] = 0;
                 } else {
-                    float& spin = m_wheelSpeed[0];
-                    frontWheelSpeed = spin;
+                    frontWheelSpeed = m_wheelSpeed[0];
                     frontWheelSpeed = (float)(frontWheelSpeed * (double)0.95f);
-                    spin = frontWheelSpeed;
-                    m_wheelRotation[0] += frontWheelSpeed;
+                    m_wheelSpeed[0] = frontWheelSpeed;
+                    m_wheelRotation[0] += m_wheelSpeed[0];
                 }
             }
             if (contactTime[2] > 0.0f || contactTime[3] > 0.0f) {
+                const float& turnMass = m_turnMass;
                 float rearAxleGrip = grip;
                 float rearAxleBrake = brake;
                 CVector forward = m_matrix->up;
@@ -1261,14 +1264,12 @@ void CBike::ProcessControl() {
                     if (m_nBrakesOn != 0) {
                         rearAxleBrake = 0.0f;
                         rearAxleGrip = 0.0f;
-                        const float& tm = m_turnMass;
-                        float force = (float)(steer * tm * (double)-0.0007f);
-                        const CVector& direction = m_matrix->right;
-                        ApplyTurnForce(points[2], (gTimeStep * (direction * force))); // sic: the original passes the point first
+                        float force = steer * turnMass * -0.0007f;
+                        ApplyTurnForce(points[2], force * m_matrix->right * gTimeStep); // sic: the original passes the point first
                     } else if (m_burnout < 1.0f && m_gasPedal > 0.75f) {
                         rearAxleGrip *= m_burnout;
-                        float force = (float)((1.0f - m_burnout) * steer * m_turnMass * (double)-0.0007f);
-                        ApplyTurnForce(points[2], (gTimeStep * (force * m_matrix->right))); // sic: the original passes the point first
+                        float force = (1.0f - m_burnout) * steer * turnMass * -0.0007f;
+                        ApplyTurnForce(points[2], force * m_matrix->right * gTimeStep); // sic: the original passes the point first
                     }
                 }
                 if (gBikeWheelDrive_6e > 0.0f && brake > 0.0f)
@@ -1369,10 +1370,9 @@ void CBike::ProcessControl() {
                     if ((flags & 4) && (gBikeWheelStates_6e[0] == 1 || gBikeWheelStates_6e[0] == 2))
                         gBikeWheelStates_6e[0] = 0;
                 } else {
-                    float& spin = m_wheelSpeed[0];
-                    frontWheelSpeed = spin;
+                    frontWheelSpeed = m_wheelSpeed[0];
                     frontWheelSpeed = (float)(frontWheelSpeed * (double)0.95f);
-                    spin = frontWheelSpeed;
+                    m_wheelSpeed[0] = frontWheelSpeed;
                     m_wheelRotation[0] += frontWheelSpeed * gTimeStep;
                 }
             }
@@ -1552,11 +1552,12 @@ void CBike::ProcessControl() {
             alignment = -1.0f;
         CVector centre;
         Multiply3x3_MV(&centre, m_matrix, &m_vecCentreOfMass);
+        const CVector& vertical = m_matrix->at;
         if (flags & 2) {
-            ApplyTurnForce(alignment * -0.07f * m_turnMass * m_matrix->at * gTimeStep, centre + m_matrix->right);
+            ApplyTurnForce(alignment * -0.07f * m_turnMass * vertical * gTimeStep, centre + m_matrix->right);
             bikeFlags &= 0xef;
         } else {
-            ApplyTurnForce(alignment * -0.1f * m_turnMass * m_matrix->at * gTimeStep, centre + m_matrix->right);
+            ApplyTurnForce(alignment * -0.1f * m_turnMass * vertical * gTimeStep, centre + m_matrix->right);
         }
         if ((m_typeStatus & 0xf8) == 0) {
             float* contactTime = m_contactTime;
@@ -1599,9 +1600,12 @@ void CBike::ProcessControl() {
                 error *= GetStatModifier(12);
                 ApplyTurnForce(gTimeStep * 0.5f * error * m_turnMass * m_matrix->at, centre + m_matrix->up);
                 float damping = gBikeStoppieDamping_94a5d4 * m_turnMass * gTimeStep * DotProduct(m_vecMoveSpeed, m_matrix->right);
-                CVector flatForward = CrossProduct(CVector(0.0f, 0.0f, 1.0f), m_matrix->right);
-                flatForward.Normalise();
-                ApplyTurnForce(-damping * m_matrix->right, -flatForward);
+                // World up crossed with the bike's right axis gives the horizontal forward direction.
+                // Reuse the two vectors so MSVC keeps the wheel arrays at the original stack offsets.
+                worldOffset.Set(0.0f, 0.0f, 1.0f);
+                CrossProductPtr(&motion, &worldOffset, &m_matrix->right);
+                motion.Normalise();
+                ApplyTurnForce(-damping * m_matrix->right, -motion);
             }
         }
     }
