@@ -44,7 +44,19 @@ void RemoveGroup(int i); // 0x617430
 
 float GetStatModifier(int stat);   // 0x570260 (a stat as float)
 extern float gTimeStep;            // 0xc0fd50 time step
-float g_945b20_626[4][8] = { // 0x945b20 (8 floats, 0x20 bytes per move type; 4 rows: 0x945ba0 holds the 0.0003125f, 0.02f, 27.777779f run that recurs after many units' data)
+// Names and field order from Android PlayerPed.cpp. The four Steam rows agree.
+struct SprintControlData {
+    float fTapAdd; // +0x0
+    float fHoldSub; // +0x4
+    float fReleaseSub; // +0x8
+    float fThreshold; // +0xc
+    float fMaxLimit; // +0x10
+    float fEnergyRateStd; // +0x14
+    float fEnergyRateBashing; // +0x18
+    float fResultMult; // +0x1c
+};
+typedef char SprintControlData_size_check[sizeof(SprintControlData) == 0x20 ? 1 : -1];
+SprintControlData PLAYER_SPRINT_SET[4] = { // 0x945b20 (8 floats, 0x20 bytes per move type; 4 rows: 0x945ba0 holds the 0.0003125f, 0.02f, 27.777779f run that recurs after many units' data)
     {4.0f, 0.7f, 0.2f, 5.0f, 10.0f, 1.0f, 0.5f, 0.3f},
     {4.0f, 0.7f, 0.2f, 5.0f, 10.0f, 0.0f, 0.4f, 1.0f},
     {4.0f, 0.7f, 0.2f, 5.0f, 10.0f, 1.0f, 0.3f, 0.3f},
@@ -476,52 +488,37 @@ void CPlayerPed::ResetSprintEnergy() {
     pd->m_fTimeCanRun = GetStatModifier(7);
 }
 
-// the player data's +0x18 energy: used (rate per step, down to -150) or regained up to stat 7
+static __forceinline float SprintMax(float a, float b) { return a > b ? a : b; }
+static __forceinline float SprintMin(float a, float b) { return a < b ? a : b; }
+
 // 0x6271e0
 bool CPlayerPed::HandleSprintEnergy(bool use, float rate) {
-    if (!use) {
-        double cur = m_playerData->m_fTimeCanRun;
-        if (GetStatModifier(7) > cur) {
-            m_playerData->m_fTimeCanRun = gTimeStep * rate * 0.5 + m_playerData->m_fTimeCanRun;
+    float step = gTimeStep * rate;
+    if (use) {
+        if (gPlayerInfos[gPlayerIndex].m_bDoesNotGetTired || (GetPlayerData()->m_nPlayerFlags & 2) || rate == 0.0f)
+            return true;
+        if (GetPlayerData()->m_fTimeCanRun > -150.0f) {
+            GetPlayerData()->m_fTimeCanRun = SprintMax(-150.0f, GetPlayerData()->m_fTimeCanRun - step);
+            return true;
         }
-        return false;
+    } else if (GetPlayerData()->m_fTimeCanRun < GetStatModifier(7)) {
+        GetPlayerData()->m_fTimeCanRun += gTimeStep * rate * 0.5f;
     }
-    if (gPlayerInfos[gPlayerIndex].m_bDoesNotGetTired)
-        return true;
-    CPlayerPedData* pd = m_playerData;
-    if (pd->m_nPlayerFlags & 2)
-        return true;
-    if (rate == 0.0f)
-        return true;
-    if (!(-150.0f < pd->m_fTimeCanRun))
-        return false;
-    float step = rate * gTimeStep;
-    float r = pd->m_fTimeCanRun - step;
-    if (r < -150.0)
-        pd->m_fTimeCanRun = -150.0f;
-    else
-        pd->m_fTimeCanRun = r;
-    return true;
+    return false;
 }
 
 // the sprint factor for move type `type` (params of 0x20 bytes at 0x945b20): the +0x1c sprint
 // value grows with the sprint button, drains otherwise, and costs energy (0x6271e0)
 // 0x6272f0
 float CPlayerPed::ControlButtonSprint(int type) {
-    if (!m_playerData)
+    if (!GetPlayerData())
         return 0.0f;
-    CPad* pad;
-    if (m_pedType == 0)
-        pad = CPad::GetPad(m_pedType);
-    else if (m_pedType == 1)
-        pad = CPad::GetPad(m_pedType);
-    else
-        pad = 0;
-    bool ok = false;
-    if (m_playerData->m_bPlayerSprintDisabled)
-        ok = false;
-    else if (m_playerData->m_fMoveSpeed > 0.0f || m_playerData->m_fTimeCanRun > 0.0f)
-        ok = true;
+    CPad* pad = GetPad();
+    bool canSprint = false;
+    if (GetPlayerData()->m_bPlayerSprintDisabled)
+        canSprint = false;
+    else if (GetPlayerData()->m_fMoveSpeed > 0.0f || GetPlayerData()->m_fTimeCanRun > 0.0f)
+        canSprint = true;
     bool held;
     bool tapped;
     if (type == 1) {
@@ -531,53 +528,41 @@ float CPlayerPed::ControlButtonSprint(int type) {
         held = pad->GetSprint();
         tapped = pad->SprintJustDown();
     }
-    if (tapped && ok) {
-        float v = g_945b20_626[type][0] + m_playerData->m_fMoveSpeed;
-        if (v > g_945b20_626[type][4])
-            m_playerData->m_fMoveSpeed = g_945b20_626[type][4];
-        else
-            m_playerData->m_fMoveSpeed = v;
-    } else if (held && ok) {
-        float v = m_playerData->m_fMoveSpeed - g_945b20_626[type][1] * gTimeStep;
-        if (v < 1.0)
-            m_playerData->m_fMoveSpeed = 1.0f;
-        else
-            m_playerData->m_fMoveSpeed = v;
-    } else {
-        if (m_playerData->m_fMoveSpeed > 0.0f) {
-            float v = m_playerData->m_fMoveSpeed - g_945b20_626[type][2] * gTimeStep;
-            if (v < 0.0)
-                v = 0.0f;
-            m_playerData->m_fMoveSpeed = v;
-        }
+    // The shared local lets MSVC merge the tap and hold stores.
+    float counter;
+    if (tapped && canSprint) {
+        counter = SprintMin(PLAYER_SPRINT_SET[type].fMaxLimit,
+                            GetPlayerData()->m_fMoveSpeed + PLAYER_SPRINT_SET[type].fTapAdd);
+        GetPlayerData()->m_fMoveSpeed = counter;
+    } else if (held && canSprint) {
+        counter = SprintMax(1.0f, GetPlayerData()->m_fMoveSpeed - PLAYER_SPRINT_SET[type].fHoldSub * gTimeStep);
+        GetPlayerData()->m_fMoveSpeed = counter;
+    } else if (GetPlayerData()->m_fMoveSpeed > 0.0f) {
+        counter = SprintMax(0.0f, GetPlayerData()->m_fMoveSpeed - PLAYER_SPRINT_SET[type].fReleaseSub * gTimeStep);
+        GetPlayerData()->m_fMoveSpeed = counter;
     }
-    float r;
-    float cost;
-    if (g_945b20_626[type][3] < m_playerData->m_fMoveSpeed) {
-        r = m_playerData->m_fMoveSpeed / g_945b20_626[type][3];
-        cost = g_945b20_626[type][6];
-        if (!(0.0f < r))
-            return 0.0f;
-    } else {
-        if (!(m_playerData->m_fMoveSpeed > 0.0f) || !ok)
-            return 0.0f;
-        r = 1.0f;
-        cost = g_945b20_626[type][5];
+
+    float mult = 0.0f;
+    float cost = 1.0f;
+    if (GetPlayerData()->m_fMoveSpeed > PLAYER_SPRINT_SET[type].fThreshold) {
+        mult = GetPlayerData()->m_fMoveSpeed / PLAYER_SPRINT_SET[type].fThreshold;
+        cost = PLAYER_SPRINT_SET[type].fEnergyRateBashing;
+    } else if (GetPlayerData()->m_fMoveSpeed > 0.0f && canSprint) {
+        mult = 1.0f;
+        cost = PLAYER_SPRINT_SET[type].fEnergyRateStd;
     }
-    if (!HandleSprintEnergy(true, cost)) {
-        m_playerData->m_fMoveSpeed = 0.0f;
-        return 0.0f;
+    if (mult > 0.0f) {
+        if (HandleSprintEnergy(true, cost))
+            return 1.0f + SprintMax(0.0f, mult - 1.0f) * PLAYER_SPRINT_SET[type].fResultMult;
+        GetPlayerData()->m_fMoveSpeed = 0.0f;
     }
-    r = r - 1.0f;
-    if (r < 0.0)
-        r = 0.0f;
-    return g_945b20_626[type][7] * r + 1.0f;
+    return 0.0f;
 }
 
 // 0x627570
 float CPlayerPed::GetButtonSprintResults(int a0) {
     if (m_playerData->m_fMoveSpeed > g_945b18) {
-        return (float)(1.0f + g_945b20_626[a0][7] * (0.0 > (float)(m_playerData->m_fMoveSpeed / g_945b18 - 1.0f) ? 0.0f : (float)(m_playerData->m_fMoveSpeed / g_945b18 - 1.0f)));
+        return (float)(1.0f + PLAYER_SPRINT_SET[a0].fResultMult * (0.0 > (float)(m_playerData->m_fMoveSpeed / g_945b18 - 1.0f) ? 0.0f : (float)(m_playerData->m_fMoveSpeed / g_945b18 - 1.0f)));
     }
     if (m_playerData->m_fMoveSpeed > 0.0f) {
         return 1.0f;

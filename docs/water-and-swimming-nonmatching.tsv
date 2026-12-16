@@ -23,10 +23,7 @@ address	size	score	function	source	category	note
 0x6525d0	704	20.0%	CTaskComplexDie::CreateFirstSubTask	src/Tasks/TaskTypes/TaskComplexDie.cpp	Swimming	picks `CTaskSimpleDrown`
 0x680ab0	51	62.7%	CTaskComplexUseWaterCannon::UpdateFireTruckControl	src/Tasks/TaskTypes/TaskEmergencyServices.cpp	WaterCannon	drive/aim the fire truck
 0x681d90	202	76.7%	CTaskComplexUseWaterCannon::ControlSubTask	src/Tasks/TaskTypes/TaskEmergencyServices.cpp	WaterCannon	control
-0x6b57f0	3236	32.8%	CTaskSimpleSwim::ProcessControlInput	src/Tasks/TaskTypes/TaskSimpleSwim.cpp	Swimming	stick, jump/dive buttons; state 0..5; water levels ahead/behind set the pitch
 0x6b64c0	815	15.7%	CTaskSimpleSwim::Func_6b64c0	src/Tasks/TaskTypes/TaskSimpleSwim.cpp	Swimming	places the swim target between the ped and its entity
-0x6b6900	2204	38.2%	CTaskSimpleSwim::ProcessSwimAnims	src/Tasks/TaskTypes/TaskSimpleSwim.cpp	Swimming	idle swim blend, weapon fx kill, underwater state 4
-0x6b7190	1948	38.8%	CTaskSimpleSwim::ProcessSwimmingResistance	src/Tasks/TaskTypes/TaskSimpleSwim.cpp	Swimming	per-frame stroke vector, water test, climbs
 0x6b7940	302	31.8%	CTaskSimpleSwim::ApplyRollAndPitch	src/Tasks/TaskTypes/TaskSimpleSwim.cpp	Swimming	roll/pitch from the swim frame
 0x6b7ae0	1701	25.0%	CTaskSimpleSwim::Func_6b7ae0	src/Tasks/TaskTypes/TaskSimpleSwim.cpp	Swimming	water splashes, ripples, `water_swim` bone effects, climb-out splash
 0x6b82d0	194	59.3%	CTaskSimpleSwim::MakeAbortable	src/Tasks/TaskTypes/TaskSimpleSwim.cpp	Swimming	swim-end anim, fx stop, event rules

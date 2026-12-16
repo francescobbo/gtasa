@@ -2263,3 +2263,17 @@ All seven were ported from `../gtasa-android-matching` first, then tuned. What t
   unit lets the optimizer see that the call preserves the count, even
   though it still emits the call. A local snapshot taken before the
   loop instead reuses the load from the preceding comparison.
+
+## Swim and sprint control (2026-12-16)
+
+- At 0x6b7190, MSVC emits a call to Min but knows it cannot modify the water
+  level passed by address to GetWaterLevel. With an ordinary external declaration,
+  `c2.py 6b7190 regs --all-classes --why surface` showed four references and
+  zero benefit. A local `__declspec(noalias)` declaration restored the x87
+  load before the state test and the reload after Min. Check the callee first.
+  Min at 0x404350 only compares two by-value floats.
+- At 0x6272f0, a single float local for the clamped sprint counter lets the tap
+  and hold branches share the store at 0x6273ef. Assigning the result of each
+  inline clamp directly to the member duplicated the store and its jump.
+  At 0x6b6900, testing for a valid animation first in four branches made
+  MSVC merge the missing-animation resets into two shared blocks.

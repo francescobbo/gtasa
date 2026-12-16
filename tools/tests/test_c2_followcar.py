@@ -26,7 +26,10 @@ class FollowCarTests(unittest.TestCase):
         self.enterContext(patch.object(c2, "OUT", str(root)))
         source = root / "Camera.cpp"
         def historical(rev):
-            return subprocess.check_output(["git", "show", rev + ":src/Camera/Camera.cpp"], cwd=c2.M.ROOT)
+            unit = subprocess.check_output(["git", "show", rev + ":src/Camera/Camera.cpp"], cwd=c2.M.ROOT)
+            # Adapt two other camera modes to the corrected CPad declaration.
+            return unit.replace(b"CPad::GetPad(0);\n        ClearMouseStates();",
+                                b"CPad::GetPad(0)->ClearMouseHistory();")
 
         near = historical("5a7cffa8")
         source.write_bytes(near)

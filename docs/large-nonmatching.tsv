@@ -86,7 +86,6 @@ addr	size	score	function	source	android
 0x5568e0	3333	11.2%	CPhysical::ApplyFrictionBetween	src/Entity/Physical.cpp	
 0x52adc0	3316	24.2%	CCamera::IsItTimeForNewcam	src/Camera/Camera.cpp	Core/Camera.cpp:9178
 0x580a90	3285	17.9%	TriggerExplosionSectorList	src/World/World.cpp	
-0x6b57f0	3276	21.1%	CTaskSimpleSwim::ProcessControlInput	src/Tasks/TaskTypes/TaskSimpleSwim.cpp	Task/TaskPlayer.cpp:1575
 0x72bc60	3275	26.0%	RenderSky	src/render/Clouds.cpp	
 0x6e5ab0	3273	18.7%	ProcessRiderAnims	src/Entity/Vehicle/BikeControl.cpp	
 0x595890	3203	45.6%	DrawVitalStats	src/menu/HudMessages.cpp	
@@ -176,7 +175,6 @@ addr	size	score	function	source	android
 0x5d1570	2218	13.2%	LoadVehicleObject	src/streaming/FileLoader.cpp	
 0x4288a0	2200	11.9%	PickNextNodeToChaseCar	src/Entity/Vehicle/CarAISteering.cpp	
 0x424610	2190	19.4%	FlyAIPlaneInCertainDirection	src/Entity/Vehicle/CarCtrl.cpp	
-0x6b6900	2180	20.8%	CTaskSimpleSwim::ProcessSwimAnims	src/Tasks/TaskTypes/TaskSimpleSwim.cpp	Task/TaskPlayer.cpp:2041
 0x5a9920	2175	21.5%	Interior_c::FurnishBedroom	src/Interior/Interior.cpp	Interiors/InteriorBedroom.cpp:6
 0x4bbb40	2157	13.4%	CEventDamage::ComputeDamageAnim	src/Events/CEvent.cpp	Event/Events.cpp:1853
 0x55ee80	2156	12.5%	CPhysical::ProcessCollision	src/Entity/Physical.cpp	Core/Physical.cpp:906
@@ -209,7 +207,6 @@ addr	size	score	function	source	android
 0x6db560	1970	8.3%	CAutomobile::ProcessEntityCollision	src/Entity/Vehicle/Automobile.cpp	Vehicles/Automobile.cpp:5438
 0x6b4150	1965	32.5%	CTaskSimplePlayerOnFoot::PlayerControlFighter	src/Tasks/TaskTypes/TaskSimplePlayerOnFoot.cpp	Task/TaskPlayer.cpp:829
 0x711490	1962	25.5%	CVehicle::ProcessBikeWheel	src/Entity/Vehicle/Vehicle.cpp	Vehicles/Vehicle.cpp:1102
-0x6b7190	1960	18.7%	CTaskSimpleSwim::ProcessSwimmingResistance	src/Tasks/TaskTypes/TaskSimpleSwim.cpp	Task/TaskPlayer.cpp:2267
 0x448290	1952	32.9%	CreateDefendingGroup	src/World/GangWars.cpp	
 0x72e600	1937	29.8%	RenderVolumetricClouds	src/render/Clouds.cpp	
 0x74d9f0	1932	38.0%	RenderScreenEffects	src/render/C3dMarker.cpp	

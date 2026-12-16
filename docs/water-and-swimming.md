@@ -28,7 +28,7 @@ for the rest.
 | `0x71fe90-0x7296c0` | `src/World/WaterLevel.cpp` | 55 in Ghidra, 57 real | wip; current `./match --file`: 18/59 MATCH; 40 water non-matches in the TSV; two functions missed by Ghidra: `0x729630`, `0x729690` |
 | `0x6f6b60-0x6f8470` | `src/Entity/Vehicle/Buoyancy.cpp` | 18 | wip, 11/18 MATCH |
 | `0x6f0fc0-0x6f3e47` | `src/Entity/Vehicle/Boat.cpp` | 41 | wip; `CBoat::ProcessControl` and `ProcessControlInputs` MATCH |
-| `0x6b5690-0x6b876a` | `src/Tasks/TaskTypes/TaskSimpleSwim.cpp` | 17 | wip; current `./match --file`: 12/19 MATCH |
+| `0x6b5690-0x6b876a` | `src/Tasks/TaskTypes/TaskSimpleSwim.cpp` | 17 | wip; current `./match --file`: 15/19 MATCH |
 | `0x652200-0x65230a` | `src/Tasks/TaskTypes/TaskSimpleDrownInCar.cpp` | 4 | wip; current `./match --file`: 5/5 MATCH |
 | `0x656b20-0x65d753` | mixed tasks unit (`TaskComplexUseMobilePhone.cpp` etc.) | 211 | wip; contains `CTaskComplexInWater`, `CTaskSimpleDrown`, `CTaskComplexUseGoggles` |
 | `0x67f8f0-0x682ea0` | `src/Tasks/TaskTypes/TaskEmergencyServices.cpp` | 8 + 88 | wip; contains `CTaskComplexUseWaterCannon` |
@@ -232,10 +232,10 @@ sound constants are in `AEVehicleAudioEntity.cpp` (`gBoatEngine*`,
 | `0x6b5690` | `CTaskSimpleSwim::CTaskSimpleSwim` | ctor: target position, entity, state, anim group 71 (`ANIM_GROUP_SWIM`) | MATCH |
 | `0x6b5750` | `CTaskSimpleSwim::GetTaskType` | 1304 | written |
 | `0x6b5760` | `CTaskSimpleSwim::~CTaskSimpleSwim` | dtor, removes the anim block ref | MATCH |
-| `0x6b57f0` | `CTaskSimpleSwim::ProcessControlInput` | stick, jump/dive buttons; state 0..5; water levels ahead/behind set the pitch | written |
+| `0x6b57f0` | `CTaskSimpleSwim::ProcessControlInput` | stick, jump/dive buttons; state 0..5; water levels ahead/behind set the pitch | MATCH |
 | `0x6b64c0` | `CTaskSimpleSwim::ProcessControlAI` | places the swim target between the ped and its entity | draft |
-| `0x6b6900` | `CTaskSimpleSwim::ProcessSwimAnims` | idle swim blend, weapon fx kill, underwater state 4 | written |
-| `0x6b7190` | `CTaskSimpleSwim::ProcessSwimmingResistance` | per-frame stroke vector, water test, climbs | draft |
+| `0x6b6900` | `CTaskSimpleSwim::ProcessSwimAnims` | idle swim blend, weapon fx kill, underwater state 4 | MATCH |
+| `0x6b7190` | `CTaskSimpleSwim::ProcessSwimmingResistance` | per-frame stroke vector, water test, climbs | MATCH |
 | `0x6b7940` | `CTaskSimpleSwim::ApplyRollAndPitch` | roll/pitch from the swim frame | draft |
 | `0x6b7ae0` | `CTaskSimpleSwim::ProcessEffects` | water splashes, ripples, `water_swim` bone effects, climb-out splash | draft |
 | `0x6b7a70` | `CTaskSimpleSwim::CreateFxSystem` | `water_ripples` system | written |
@@ -609,9 +609,8 @@ These only query the water, but they are the places a wrong `GetWaterLevel` or
   every other `CBoat` function is still open.
 * Buoyancy has 11/18 matches; the open ones are the force/immersion paths that
   feed cars, peds, objects and trains, so a change there has broad reach.
-* `CTaskSimpleSwim::ProcessControlInput`, `ProcessSwimAnims` and
-  `ProcessSwimmingResistance` are large and still far from matching (see
-  `docs/large-nonmatching.tsv`), and they are the core of swimming behaviour.
+* The four open functions in the swim unit are `ProcessControlAI`,
+  `ApplyRollAndPitch`, `ProcessEffects` and `MakeAbortable`.
 * The water levels and colours are data-driven: `water.dat` /
   `water1.dat`, `timecyc.dat` water rows, `surfinfo.dat` water flags. A wrong
   table or index shows up as a wrong level in every consumer above, not just in
