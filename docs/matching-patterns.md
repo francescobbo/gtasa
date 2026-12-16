@@ -2183,6 +2183,12 @@ leaving the masked bytes unchanged.
 - **A by-value declaration of an out-pointer helper** (`Multiply3x3`, 0x5b3260, same ABI) fixed the scratch
   registers of the copy-out after the call where `*Multiply3x3_MV(&tmp, m, &v)` did not (`0x6de250`).
 
+- **Balance x87 changes between two uses of the same field** (`CPed::ProcessBuoyancy`, `0x5fdc70`).
+  Both swim timer increments need the time step loaded first. Giving the mass-scaled buoyancy its own
+  local moved the first timer's optimizer key from 1009 to 1008, fixing that addition but reversing
+  later operations. Initializing the vertical probe's `endZ` from `pos.z` and subtracting the distance
+  in a second assignment restored the later operand orders. Check both sites with `c2.py 5fdc70 fields --all`.
+
 ## Seen in the small ProcessControl overrides (2026-12-16)
 
 All seven were ported from `../gtasa-android-matching` first, then tuned. What the PC build needed on top:

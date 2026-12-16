@@ -166,9 +166,9 @@ void CPed::ProcessBuoyancy() {
         return;
     if (m_pedState == 0x37 || m_pedState == 0x36)
         k = 1.8f;
-    k = (float)(m_mass * 0.008f * k);
+    float buoyancy = m_mass * 0.008f * k;
     CVector centre, force;
-    if (gBuoyancy.ProcessBuoyancy(this, k, &centre, &force)) {
+    if (gBuoyancy.ProcessBuoyancy(this, buoyancy, &centre, &force)) {
         if ((m_nPedFlags & 1) && m_pContactEntity) {
             CPhysical* v = (CPhysical*)m_pContactEntity;
             if ((v->m_typeStatus & 7) == 2 && BaseVehicleType_5fd((CVehicle*)v) == 5 && !(v->m_physicalFlags & 0x20000000)) {
@@ -182,9 +182,12 @@ void CPed::ProcessBuoyancy() {
         }
         if (m_playerData) {
             CVector pos = *PosOf_5fd(this);
+            // Keep the two assignments separate to match the x87 operand order after the boat check.
+            float endZ = pos.z;
+            endZ = (float)(endZ - 3.0);
             CColPoint colPoint;
             CEntity* hit;
-            if (ProcessVerticalLine(&pos, (float)(pos.z - 3.0), &colPoint, &hit, false, true, false, false, false, false, false) &&
+            if (ProcessVerticalLine(&pos, endZ, &colPoint, &hit, false, true, false, false, false, false, false) &&
                 (hit->m_typeStatus & 7) == 2 && BaseVehicleType_5fd((CVehicle*)hit) == 5 &&
                 !(((CPhysical*)hit)->m_physicalFlags & 0x20000000) && hit->GetMatrix()->at.z > 0.0f) {
                 m_physicalFlags &= ~0x100u;

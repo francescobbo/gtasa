@@ -162,30 +162,6 @@ void Func_54f8e0(char value) { gDebugKeyboardPad = value; }
 // 0x54f8f0
 void Func_54f8f0(char value) { gField_c007a1 = value; }
 
-// name: Android CPad::LeftShoulder1JustDown (same body)
-// 0x54f930 target: ?LeftShoulder1JustDown@CPad@@QAE_NXZ
-__declspec(noinline) bool CPad::LeftShoulder1JustDown() {
-    return this->NewState.LeftShoulder1 && !this->OldState.LeftShoulder1;
-}
-
-// name: Android CPad::RightShoulder1JustDown (same body)
-// 0x54f990
-bool CPad::RightShoulder1JustDown() {
-    return this->NewState.RightShoulder1 && !this->OldState.RightShoulder1;
-}
-
-// name: Android CPad::DPadUpJustDown (same body)
-// 0x54f9d0
-bool CPad::DPadUpJustDown() {
-    return this->NewState.DPadUp && !this->OldState.DPadUp;
-}
-
-// name: Android CPad::ButtonCircleJustDown (ButtonCircle new && !old)
-// 0x54faf0
-bool CPad::ButtonCircleJustDown() {
-    return this->NewState.ButtonCircle && !this->OldState.ButtonCircle;
-}
-
 // name: Android CPad::SetInputOccured (LastTimeTouched = now; same body)
 // 0x54fce0
 void CPad::SetInputOccured() {
@@ -650,8 +626,8 @@ bool CPad::WeaponJustDown(CPed* ped) {
         if (ped->m_intelligence->GetTaskUseGun())
             alt = true;
         else {
-            if (ped->m_intelligence->m_TaskMgr.GetSimplestActiveTask() &&
-                ped->m_intelligence->m_TaskMgr.GetSimplestActiveTask()->GetTaskType() == 0x3fe)
+            if (ped->GetIntelligence()->GetTaskManager()->GetSimplestActiveTask() &&
+                ped->GetIntelligence()->GetTaskManager()->GetSimplestActiveTask()->GetTaskType() == 0x3fe)
                 alt = true;
             else if (ped->m_attachedTo)
                 alt = true;
@@ -662,9 +638,7 @@ bool CPad::WeaponJustDown(CPed* ped) {
     switch (this->Mode) {
         case 0:
         case 1:
-            if (ButtonCircleJustDown() || (alt && LeftShoulder1JustDown()))
-                return true;
-            return false;
+            return ButtonCircleJustDown() || (alt && LeftShoulder1JustDown());
         case 2:
             return ButtonCrossJustDown();
         case 3:
@@ -705,12 +679,6 @@ char CPad::MeleeAttackJustDown(bool b) {
         }
     }
     return 0;
-}
-
-// name: Android CPad::ButtonTriangleJustDown (ButtonTriangle new && !old; same body)
-// 0x54fad0
-bool CPad::ButtonTriangleJustDown() {
-    return this->NewState.ButtonTriangle && !this->OldState.ButtonTriangle;
 }
 
 // 0x550e10

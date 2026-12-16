@@ -210,7 +210,9 @@
 0054d8f0 0054dcd0    7  wip   src/render/RenderInit.cpp  RenderWare start-up, cleared frame, AttachPlugins; Boundary: unproven: objmap low
 0054e230 0054f140   14  wip   src/streaming/LoadingScreen.cpp  LoadingScreen and splash helpers, CLinkList<CPed*> instances; Boundary: unproven: objmap low
 0054f150 0054f6a0    7  wip   src/Entity/PlaceableDrafts.cpp  Draft_ functions near the CPlaceable hooks; Boundary: unproven
-0054f8d0 00550000  99  wip   src/platform/Pad.cpp  CPad, CControllerState, CKeyboardState, CMouseControllerState (input); Boundary: unproven: objmap low
+0054f8d0 0054f900   3  wip   src/platform/Pad.cpp  CPad destructor and debug input flags
+0054f900 0054fb10   5  wip   src/platform/PadButtons.cpp  CPad button transitions. WeaponJustDown (0x550c60) reloads ecx after ButtonCircleJustDown, omitted when its body is visible. Exact bounds inferred from adjacent button tests.
+0054fb10 00552e00  91  wip   src/platform/Pad.cpp  CPad, CControllerState, CKeyboardState, CMouseControllerState (input). WeaponJustDown MATCH. Upper boundary unproven.
 00552e00 00553130   20  wip   src/Entity/EntityFlags.cpp  CEntity flag setters, CPhysical flags, CEntryInfoNode, CColData; Boundary: unproven
 0055fcb0 00560620    4  wip   src/Core/MatrixLink.cpp  CMatrixLinkList init and CPlaceable::SetMatrix; Boundary: unproven: objmap low
 005606d0 005608f0   27  wip   src/Entity/Ped/PlayerInfo.cpp  CPlayerInfo methods (0x5606d0-0x5648d0 interleaved with FindPlayer); Boundary: unproven: objmap low at 0x560fe0; 5626e0 enter/exit block restored (no separate helper), internal 5637ff marker corrected; focused calldiff now 9 COUNT only, all 14 MATCHes preserved
@@ -308,7 +310,7 @@
 005fa440 005fa8c0     22  wip   GangInfo [src/Entity/Ped/GangInfo.cpp]  (unproven: named by the dominant class CGangInfo; CPed::Func_5fa440, out-of-line copies of CVector2D / CWeapon / CPedIK inlines (names: Android source) and two CParamBlock_5fa438 setters share the run); gang weapons, gang ped models, dynamic init of gGangs; slice3 bring-up (mostly behavioural)
 005fa8d0 005fa9f0      5  wip   Entity/Ped/Ped.cpp  inline-header emission fragment, not a separate object: audio member destructor copies 5fa920/5fa9e0 emitted by CPed cleanup (both MATCH); constructor/getter entries remain unannotated
 005faa00 005fc40e     69  wip   Entity/Ped/PedMethods.cpp  (46 annotated) CEventSoundQuiet and walk animation speed; slice3 bring-up (mostly behavioural)
-005fc40e 005fe210     10  wip   PedMovement [src/Entity/Ped/PedMovement.cpp]  (3 annotated); slice3 bring-up (mostly behavioural); ProcessBuoyancy 0x5fdc70 99.7% (0x5fdd56/59 x87 stop timer operands reversed)
+005fc40e 005fe210     10  wip   PedMovement [src/Entity/Ped/PedMovement.cpp]  ProcessBuoyancy 0x5fdc70 MATCH (2/9 annotated functions match)
 005fe210 00605a20     69  wip   Entity/Ped/Ped.cpp  CPed::ProcessControl 0x605200 matches (2080 bytes); slice3 bring-up (mostly behavioural): 0x5ff2b0/0x5ff490 static (foot position in esi in the original); five additional pedestrian methods match; weapon slots and head-clump attachment helpers match; CPed 47 fields renamed from corroborated reference/behaviour, affected code/data unchanged; base79c and derived cop/player tails separated; pool keeps raw cop-sized storage
 00605a20 00606350     39  wip   PedAttractorQueues [src/Entity/Ped/PedAttractorQueues.cpp]  CPedTaskPair, CPedAttractor and CPedShelterAttractor methods, std::vector instances (unproven: named by content)
 00606350 0060ba50    217  class Entity/Ped/PedAttractor.cpp  CPedAtmAttractor,CPedAttractor,CPedLookAtAttractor,CPedParkAttractor,CPedPizzaAttractor,CPedScriptedAttractor,CPedSeatAttractor,CPedShelterAttractor,CPedStepAttractor,CPedStopAttractor,CPedTriggerScriptAttractor,std::bad_alloc
