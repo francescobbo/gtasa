@@ -46,7 +46,6 @@ addr	size	score	function	source	android
 0x588dc0	4375	26.2%	CMenuMgr::PrintMap	src/menu/MenuMgr.cpp	
 0x5ab1a0	4332	14.7%	InteriorGroup_c::SetupPaths	src/Interior/InteriorGroup.cpp	Interiors/InteriorGroup.cpp:326
 0x5fe210	4245	14.0%	CPed::ProcessEntityCollision	src/Entity/Ped/Ped.cpp	Peds/Ped.cpp:1959
-0x6e2e00	4236	19.2%	CAutomobile::ProcessAI	src/Entity/Vehicle/Automobile.cpp	Vehicles/Automobile.cpp:3669
 0x436da0	4179	15.6%	SteerAICarWithPhysicsFollowPath	src/Entity/Vehicle/PathSteering.cpp	
 0x60c060	4108	17.1%	CPed::HandleHitByVehicle	src/Entity/Ped/PedObstacleRouting.cpp	
 0x662780	4075	19.2%	CTaskComplexEnterCar::CreateNextSubTask	src/Tasks/TaskTypes/EnterCarSubtaskFactory.cpp	Task/TaskCar.cpp:515
@@ -313,7 +312,6 @@ addr	size	score	function	source	android
 0x6e4740	1528	19.3%	CBike::ApplyBuoyancy	src/Entity/Vehicle/BikeControl.cpp	
 0x7527d0	1528	38.3%	DrawMirror	src/render/MarkerQueue.cpp	
 0x462de0	1524	33.7%	RecordThisFrame_462de0	src/World/Replay.cpp	
-0x6d5000	1520	73.6%	CAutomobile::ProcessCarOnFireAndExplode	src/Entity/Vehicle/Automobile.cpp	Vehicles/Automobile.cpp:1394
 0x6f2270	1517	28.3%	CBoat::PreRender	src/Entity/Vehicle/Boat.cpp	Vehicles/boat.cpp:185
 0x4586d0	1516	26.8%	CPhoneBoothList::Func_4586d0	src/World/PhoneBooth.cpp	
 0x733ac0	1516	15.7%	MakeRoadSignAtomic_733ac0	src/render/RoadSigns.cpp	
@@ -389,3 +387,7 @@ addr	size	score	function	source	android
 0x442b40	1333	20.6%	CEntryExit::TransitionStarted	src/World/EntryExit.cpp	Control/entryexits.cpp:602
 0x720900	1325	10.8%	Func_720900	src/World/WaterLevel.cpp	
 0x4bb600	1324	20.3%	CEventDamage::ComputeDeathAnim	src/Events/CEvent.cpp	Event/Events.cpp:1635
+0x6a2f50	1324	25.3%	CTaskInteriorSitAtDesk::ProcessPed	src/Tasks/TaskTypes/TaskInterior.cpp	Task/TaskInterior.cpp:911
+0x58a690	1323	31.4%	CMenuMgr::Func_58a690	src/menu/MenuMgr.cpp	
+0x63df70	1323	12.6%	CTaskSimpleUseGun::SetMoveAnim	src/Tasks/TaskTypes/TaskSimpleUseGun.cpp	Task/TaskAttack.cpp:2394
+0x686860	1322	25.1%	CTaskComplexGangLeader::ScanForStuff	src/Tasks/TaskTypes/TaskComplexGangLeader.cpp	Task/TaskGangs.cpp:302

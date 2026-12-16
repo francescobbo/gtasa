@@ -241,7 +241,6 @@ addr	size	score	function	source	android
 0x683380	113	37.8%	CTaskComplexFleePoint::SetFleeFromPosition	src/Tasks/TaskTypes/TaskComplexFlee.cpp	
 0x684240	113	43.4%	CTaskComplexSmartFleePoint::SetFleePosition	src/Tasks/TaskTypes/TaskComplexFlee.cpp	Task/TaskFlee.cpp:446
 0x6afbb0	113	35.1%	CTaskComplexBeInCouple::CTaskComplexBeInCouple	src/Tasks/TaskTypes/TaskComplexPartner.cpp	
-0x6d06e0	113	92.9%	CAutomobile::ResetSuspension	src/Entity/Vehicle/Automobile.cpp	Vehicles/Automobile.cpp:4337
 0x732db0	113	85.0%	SetupPlateMaterialCB_732db0	src/Entity/Vehicle/LicensePlates.cpp	
 0x73bbd0	113	61.1%	ToScreen_73bbd0	src/render/Occluder.cpp	
 0x41b250	114	60.0%	SetCollisionRequired_41b250	src/Collision/ColStore.cpp	

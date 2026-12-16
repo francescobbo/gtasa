@@ -1697,32 +1697,39 @@ void WaterLevelInitialise() {
 // vertex heights of Func_7218c0; with normal, also the normal of that triangle (or of the other one)
 // 0x722820
 void AddWaves_722820(float x, float y, float* level, float a, float b, CVector* normal) {
-    float fx = (float)(x * 0.5) - (float)floor(x * 0.5);
-    float fy = (float)(y * 0.5) - (float)floor(y * 0.5);
-    int ix = (int)floor(x * 0.5);
-    int iy = (int)floor(y * 0.5);
-    float c, u, v; // the cell corner and its two neighbours
-    if (fx + fy < 1.0f) {
-        Func_7218c0(ix, iy, a, b, &c);
-        Func_7218c0(ix + 2, iy, a, b, &u);
-        Func_7218c0(ix, iy + 2, a, b, &v);
-        *level += fy * (v - c) + fx * (u - c) + c;
-        if (normal) {
-            CVector ex = CVector(2.0f, 0.0f, u - c);
-            CVector ey = CVector(0.0f, 2.0f, v - c);
-            *normal = CrossProduct(ex, ey);
+    // Func_7218c0 adds to each corner height. Keep the two sampling paths separate to match.
+    float c = 0.0f, u = 0.0f, v = 0.0f;
+    float fx = x * 0.5f - (float)floor(x * 0.5f);
+    float fy = y * 0.5f - (float)floor(y * 0.5f);
+    int ix = (int)((float)floor(x * 0.5f) * 2.0f);
+    int iy = (int)((float)floor(y * 0.5f) * 2.0f);
+    if (normal) {
+        if (fx + fy < 1.0f) {
+            Func_7218c0(ix, iy, a, b, &c);
+            Func_7218c0(ix + 2, iy, a, b, &u);
+            Func_7218c0(ix, iy + 2, a, b, &v);
+            *level += c + (u - c) * fx + (v - c) * fy;
+            *normal = CrossProduct(CVector(2.0f, 0.0f, u - c), CVector(0.0f, 2.0f, v - c));
+            normal->Normalise();
+        } else {
+            Func_7218c0(ix + 2, iy + 2, a, b, &c);
+            Func_7218c0(ix, iy + 2, a, b, &u);
+            Func_7218c0(ix + 2, iy, a, b, &v);
+            *level += c + (u - c) * (1.0f - fx) + (v - c) * (1.0f - fy);
+            *normal = CrossProduct(CVector(-2.0f, 0.0f, u - c), CVector(0.0f, -2.0f, v - c));
             normal->Normalise();
         }
     } else {
-        Func_7218c0(ix + 2, iy + 2, a, b, &c);
-        Func_7218c0(ix, iy + 2, a, b, &u);
-        Func_7218c0(ix + 2, iy, a, b, &v);
-        *level += (1.0f - fy) * (v - c) + (1.0f - fx) * (u - c) + c;
-        if (normal) {
-            CVector ex = CVector(-2.0f, 0.0f, u - c);
-            CVector ey = CVector(0.0f, -2.0f, v - c);
-            *normal = CrossProduct(ex, ey);
-            normal->Normalise();
+        if (fx + fy < 1.0f) {
+            Func_7218c0(ix, iy, a, b, &c);
+            Func_7218c0(ix + 2, iy, a, b, &u);
+            Func_7218c0(ix, iy + 2, a, b, &v);
+            *level += c + (u - c) * fx + (v - c) * fy;
+        } else {
+            Func_7218c0(ix + 2, iy + 2, a, b, &c);
+            Func_7218c0(ix, iy + 2, a, b, &u);
+            Func_7218c0(ix + 2, iy, a, b, &v);
+            *level += c + (u - c) * (1.0f - fx) + (v - c) * (1.0f - fy);
         }
     }
 }
