@@ -1,6 +1,17 @@
 #pragma once
 #include "Vector2D.h"
 class CVehicle;
+
+// 0x49f490 receives six pairs of floats by value. Command 1272 pushes the two
+// words of each pair directly, without CVector2D's out-of-line copy constructor.
+struct CSetPiecePoint {
+    float x, y;
+    CSetPiecePoint(float x, float y) : x(x), y(y) {}
+};
+
+void Func_49f490(unsigned char type, CSetPiecePoint corner1, CSetPiecePoint corner2,
+                 CSetPiecePoint spawn1, CSetPiecePoint target1, CSetPiecePoint spawn2, CSetPiecePoint target2); // 0x49f490
+
 // CSetPiece: one entry of the 210-element array at 0xb0d068 (count at 0xb0d05c): a rectangle and four 2d points
 // (spawn x 2, target x 2) as 1/4-unit shorts, plus the type 1-8 (cop cars / cops that appear when the player
 // with a wanted level enters the rectangle). Name and field names from gta-reversed's CSetPiece (names only;

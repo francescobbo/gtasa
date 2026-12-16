@@ -1569,7 +1569,7 @@ CNodeAddress CPathFind::FindNodeClosestToCoorsFavourDirection(CVector pos, int t
 }
 
 // 0x453a60
-void CPathFind::Func_453a60(float param_2, float param_3, float param_4, char param_5, unsigned int* param_6, unsigned int* param_7, float* param_8, float param_9, float param_10, char param_11, unsigned int param_12, unsigned char param_13) {
+void CPathFind::Func_453a60(CVector pos, char param_5, CNodeAddress* first, CNodeAddress* second, float* param_8, float param_9, float param_10, char param_11, unsigned int param_12, unsigned char param_13) {
     CPathFind* param_1 = this;
     (void)param_12;
     float local_20 = 1e+04f;
@@ -1597,7 +1597,7 @@ void CPathFind::Func_453a60(float param_2, float param_3, float param_4, char pa
                         float fA = (float)(int)node->field_a * fVar4;
                         float fB = (float)(int)node->field_8 * fVar4;
                         float fC = (float)(int)node->field_c * fVar4;
-                        float fVar5 = (fabsf(fB - param_2) + fabsf(fA - param_3)) + fabsf(fC - param_4) * 3.0;
+                        float fVar5 = (fabsf(fB - pos.x) + fabsf(fA - pos.y)) + fabsf(fC - pos.z) * 3.0;
                         unsigned int local_38 = node->m_nNumLinks;
                         if ((fVar5 < local_20) && (local_38 != 0)) {
                             CAutoPilotNodeAddress* puVar9 = param_1->m_pNodeLinks[local_93f578] + node->field_10;
@@ -1634,13 +1634,13 @@ void CPathFind::Func_453a60(float param_2, float param_3, float param_4, char pa
         piVar7 = piVar7 + 1;
     } while (local_93f578 < 0x48);
     if (param_10 <= local_20) {
-        *(unsigned short*)param_6 = 0xffff;
-        *(unsigned short*)param_7 = 0xffff;
+        first->m_wAreaId = 0xffff;
+        second->m_wAreaId = 0xffff;
         *param_8 = 0.0f;
         return;
     }
-    *param_6 = local_8;
-    *param_7 = local_24;
+    first->SetRaw(local_8);
+    second->SetRaw(local_24);
     // the heading from the second picked node to the first (nodes: x, y, z as shorts at +8, 1/8 m)
     CPathNode* n8 = param_1->m_pPathNodes[(local_8 & 0xffff)] + (local_8 >> 16);
     CPathNode* n24 = param_1->m_pPathNodes[(local_24 & 0xffff)] + (local_24 >> 16);

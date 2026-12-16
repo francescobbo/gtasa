@@ -98,7 +98,8 @@ int CTaskSimpleSetStayInSamePlace::GetTaskType() { return 204; }
 // 0x6517f0
 bool CTaskSimpleSetStayInSamePlace::MakeAbortable(CPed* a, int b, CEvent* c) { return true; }
 
-// 0x651800 target: ??1CTaskSimpleSetStayInSamePlace@@UAE@XZ
+// 0x651800
+CTaskSimpleSetStayInSamePlace::~CTaskSimpleSetStayInSamePlace() {}
 
 // 0x651840
 CTaskSimpleSetKindaStayInSamePlace::CTaskSimpleSetKindaStayInSamePlace(char a0) { m_bKindaStayInSamePlace = a0; }
@@ -109,7 +110,8 @@ int CTaskSimpleSetKindaStayInSamePlace::GetTaskType() { return 276; }
 // 0x651870
 bool CTaskSimpleSetKindaStayInSamePlace::MakeAbortable(CPed* a, int b, CEvent* c) { return true; }
 
-// 0x651880 target: ??1CTaskSimpleSetKindaStayInSamePlace@@UAE@XZ
+// 0x651880
+CTaskSimpleSetKindaStayInSamePlace::~CTaskSimpleSetKindaStayInSamePlace() {}
 
 // 0x6518c0
 CTaskSimpleDuckToggle::CTaskSimpleDuckToggle(int a0) { field_8 = a0; }

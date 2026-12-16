@@ -911,3 +911,17 @@ comparison against compiled objects.
   when command 723 skips the water query. Commands 733 and 1855 load
   the script pointer into ECX for 0x48edb0. Command 762 passes a third,
   unused zero to SetGarageType and pops all three arguments.
+- The prologue at 0x490ef0 sets the area words of two node addresses
+  to 0xffff. Command 1209 passes both to 0x453a60. At 0x4911d7 it
+  starts clearing seven result words on failure, with word 5 stored
+  last after merging the success and failure branches.
+- In command 1283 the rope and ped creation calls use [ebp-0x20].
+  ClearSpaceForMissionEntity instead gets [ebp-0x6c], which this
+  path never initializes. Command 1220 writes that slot, but the
+  commands are separate invocations of the dispatcher.
+- Command 1569 has a second jump table at 0x4985d4, indexed through
+  the byte map at 0x4985e8. Task 0x5de and the default each have
+  a separate standard wander allocation. Task 0x5df skips assignment.
+- Command 2137 passes 10.0f from 0x8a1f80 to the walk-alongside task.
+  In commands 2161 and 2162 the unsigned word at 0xabb8f4 counts
+  remaining parameter words, two per switch entry.

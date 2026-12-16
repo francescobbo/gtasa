@@ -16,6 +16,7 @@ CTaskComplexEnterCarAsPassenger::CTaskComplexEnterCarAsPassenger(CVehicle* veh, 
 // 0x6641a0
 int CTaskComplexEnterCarAsPassenger::GetTaskType() { return 700; }
 
-// 0x6641b0 target: ??1CTaskComplexEnterCarAsPassenger@@UAE@XZ
+// 0x6641b0
+CTaskComplexEnterCarAsPassenger::~CTaskComplexEnterCarAsPassenger() {}
 
 // 0x6685c0 target: ??_GCTaskComplexEnterCarAsPassenger@@UAEPAXI@Z

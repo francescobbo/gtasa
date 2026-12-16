@@ -759,7 +759,7 @@ public:
 class CTaskComplexEnterCarAsPassenger : public CTaskComplexEnterCar { // vtable 0x8b9b00
 public:
     CTaskComplexEnterCarAsPassenger(CVehicle* veh, int a1, bool a2); // 0x664170 a1 at +0x1c
-    ~CTaskComplexEnterCarAsPassenger() {}                            // inlined into the deleting dtor 0x6685c0
+    ~CTaskComplexEnterCarAsPassenger();                              // 0x6641b0
     CTask* Clone();                                                     // 0x668100
     int GetTaskType();
 };

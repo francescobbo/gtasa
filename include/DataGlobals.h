@@ -183,7 +183,7 @@ extern unsigned short ms_CollectedPickUpIndex; // 0x9f003c
 extern unsigned short ms_NumMessages; // 0x9f0090
 extern unsigned short gNumPoliceRestarts; // 0xabac10
 extern unsigned short g_abb8e8; // 0xabb8e8
-extern short g_abb8f4; // 0xabb8f4
+extern unsigned short g_abb8f4; // 0xabb8f4
 extern short gNumberOfScriptCheckpoints; // 0xabb9f8
 extern short gMessageWidth; // 0xabc4d0
 extern short gMessageCentre; // 0xabc4d4

@@ -155,22 +155,22 @@ CNodeAddress gRoadBlockNodes[325]; // 0xabaf30 (gta-reversed CRoadBlocks::RoadBl
 
 // the first free queued road block gets the six words and the flags
 // 0x4657f0
-void Func_4657f0(float param_1, float param_2, float param_3, float param_4, float param_5, float param_6, unsigned char param_7) {
+void Func_4657f0(CVector a, CVector b, unsigned char flag) {
     int i;
     for (i = 0; i < 16; i++)
         if (!gScriptRoadBlocks[i].used)
             break;
     if (i < 16) {
         CQueuedRoadBlock* q = &gScriptRoadBlocks[i];
-        q->a.x = param_1;
-        q->a.y = param_2;
-        q->a.z = param_3;
-        q->b.x = param_4;
-        q->b.y = param_5;
+        q->a.x = a.x;
+        q->a.y = a.y;
+        q->a.z = a.z;
+        q->b.x = b.x;
+        q->b.y = b.y;
         q->used = 1;
         q->armed = 1;
-        q->b.z = param_6;
-        q->flag = param_7;
+        q->b.z = b.z;
+        q->flag = flag;
     }
 }
 

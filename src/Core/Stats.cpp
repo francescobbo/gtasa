@@ -1628,12 +1628,12 @@ void AddSignedStatDelta(int stat, float value) {
 }
 
 // 0x56f430
-intptr_t Func_56f430(unsigned int* param_1) {
+intptr_t Func_56f430(CVector* pos) {
     int iVar1;
     intptr_t iVar2;
 
     iVar2 = gDraft_c0b420 + 100;
-    iVar1 = SetupChain(iVar2, 8, *(CVector*)param_1, 1, 0, 0, 0, 4000);
+    iVar1 = SetupChain(iVar2, 8, *pos, 1, 0, 0, 0, 4000);
     if (iVar1 >= 0) {
         gDraft_c0b420 = gDraft_c0b420 + 1 & 0xff;
         return iVar2;

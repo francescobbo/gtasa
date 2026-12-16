@@ -11,7 +11,6 @@ addr	size	score	function	source	android
 0x5626e0	8384	19.9%	CPlayerInfo::Process	src/Entity/Ped/PlayerInfo.cpp	Core/player.cpp:165
 0x44dfa0	8300	23.6%	CGarage::Update	src/World/Garages.cpp	Control/garages.cpp:396
 0x472860	8012	31.7%	CRunningScript::ProcessCommands1800To1899	src/Scripts/RunningScriptCommands1800.cpp	Control/script10.cpp:673
-0x496710	7935	33.9%	CRunningScript::ProcessCommands1500To1599	src/Scripts/RunningScriptCommands1500.cpp	Control/script8.cpp:1091
 0x499ad0	7904	37.0%	CRunningScript::ProcessCommands1600To1699	src/Scripts/RunningScriptCommands1600.cpp	Control/script9.cpp:651
 0x488f60	7724	30.1%	CRunningScript::ProcessCommands900To999	src/Scripts/TheScripts.cpp	Control/script4.cpp:854
 0x4f86d0	7688	24.7%	CAEScriptAudioEntity::ProcessMissionAudioEvent	src/Audio/Entities/AEScriptAudioEntity.cpp	Audio/AEScriptAudioEntity.cpp:435
@@ -19,16 +18,13 @@ addr	size	score	function	source	android
 0x47a1c0	6612	35.4%	CRunningScript::ProcessCommands2200To2299	src/Scripts/TheScripts.cpp	Control/script12.cpp:138
 0x47bbc0	6612	37.9%	CRunningScript::ProcessCommands2300To2399	src/Scripts/TheScripts.cpp	Control/script12.cpp:970
 0x56da80	6572	15.2%	CChain::Update	src/Core/Chain.cpp	
-0x47fef0	6524	39.6%	CRunningScript::ProcessCommands2500To2599	src/Scripts/TheScripts.cpp	Control/script13.cpp:93
 0x58b040	6515	22.7%	CMenuMgr::AdditionalOptionInput	src/menu/MenuMgr.cpp	
 0x4708b0	6320	34.9%	CRunningScript::ProcessCommands1900To1999	src/Scripts/ScriptBrainsAndTaskHelpers.cpp	Control/script10.cpp:1593
-0x4762c0	6316	36.0%	CRunningScript::ProcessCommands2100To2199	src/Scripts/RunningScriptCommands2100.cpp	Control/script11.cpp:1559
 0x417140	6152	17.0%	ProcessColModels	src/Collision/CollisionTests.cpp	
 0x772e30	6105	17.4%	CWeapon::FireInstantHit	src/Weapon/WeaponProjectiles.cpp	Weapons/Weapon.cpp:537
 0x55b230	6034	10.1%	CPhysical::ApplySoftCollisionBetween	src/Entity/Physical.cpp	
 0x6fe1c0	5957	18.0%	CPlane::PreRender	src/Entity/Vehicle/Plane.cpp	Vehicles/Planes.cpp:756
 0x51d100	5944	24.2%	CCam::Process_M16_1stPerson	src/Camera/Camera.cpp	Core/Camera.cpp:4799
-0x490ef0	5852	38.3%	CRunningScript::ProcessCommands1200To1299	src/Scripts/TheScripts.cpp	Control/script7.cpp:54
 0x747e70	5769	20.4%	CastShadowEntityXY	src/render/StaticShadows.cpp	
 0x578e80	5682	18.7%	CalcColoursForPoint	src/World/TimeCycle.cpp	
 0x45baa0	5464	22.1%	CPickup::Update	src/World/Pickups.cpp	Control/pickups.cpp:444
@@ -52,7 +48,6 @@ addr	size	score	function	source	android
 0x5fe210	4245	14.0%	CPed::ProcessEntityCollision	src/Entity/Ped/Ped.cpp	Peds/Ped.cpp:1959
 0x6e2e00	4236	19.2%	CAutomobile::ProcessAI	src/Entity/Vehicle/Automobile.cpp	Vehicles/Automobile.cpp:3669
 0x436da0	4179	15.6%	SteerAICarWithPhysicsFollowPath	src/Entity/Vehicle/PathSteering.cpp	
-0x4925d0	4157	33.5%	CRunningScript::ProcessCommands1300To1399	src/Scripts/TheScripts.cpp	Control/script7.cpp:726
 0x60c060	4108	17.1%	CPed::HandleHitByVehicle	src/Entity/Ped/PedObstacleRouting.cpp	
 0x662780	4075	19.2%	CTaskComplexEnterCar::CreateNextSubTask	src/Tasks/TaskTypes/EnterCarSubtaskFactory.cpp	Task/TaskCar.cpp:515
 0x75df20	4050	29.4%	UpdateWeather	src/World/Weather.cpp	
@@ -371,3 +366,26 @@ addr	size	score	function	source	android
 0x7701d0	1377	18.0%	Func_7701d0	src/Weapon/WeaponProjectiles.cpp	
 0x50a9e0	1373	77.1%	CAEVehicleAudioEntity::ProcessDummyHeli	src/Audio/Entities/AEVehicleAudioEntity.cpp	Audio/AEVehicleAudioEntity.cpp:5047
 0x64c4b0	1371	15.5%	CTaskComplexKillPedOnFoot::CreateNextSubTask	src/Tasks/TaskTypes/TaskComplexKillPedSubTasks.cpp	Task/TaskAttack.cpp:4001
+0x6ba470	1370	17.1%	CTaskComplexArrestPed::ControlSubTask	src/Tasks/TaskTypes/PoliceTasks.cpp	Task/TaskPolice.cpp:409
+0x4e3430	1368	11.7%	CAEAudioHardware::GetBeatInfo	src/Audio/Hardware/AEAudioHardware.cpp	Audio/AEAudioHardwarePC.cpp:541
+0x56b1d0	1367	21.9%	Func_56b1d0	src/render/RenderList.cpp	
+0x54dcd0	1365	50.3%	Draft_54dcd0	src/render/RenderInit.cpp	
+0x4557c0	1364	9.5%	CPathFind::FindNextNodeWandering	src/Path/PathFind.cpp	Control/pathfind.cpp:630
+0x76f190	1361	27.7%	CWeapon::TakePhotograph	src/Weapon/WeaponProjectiles.cpp	Weapons/Weapon.cpp:1808
+0x6d44d0	1360	15.9%	CAutomobile::SetupSuspensionLines	src/Entity/Vehicle/Automobile.cpp	Vehicles/Automobile.cpp:383
+0x4cca10	1358	22.3%	CEventHandler::ComputeVehicleDamageResponse	src/Events/EventHandler.cpp	EventHandler/EventHandler.cpp:4336
+0x618be0	1356	20.8%	CPlacer_6196d0::Func_618be0	src/Entity/Ped/PedIK.cpp	
+0x69afe0	1355	9.6%	CTaskComplexFollowPatrolRoute::CreateFirstSubTask	src/Tasks/TaskTypes/TaskComplexWander.cpp	Task/TaskGoTo.cpp:3695
+0x40b0e0	1354	45.4%	StreamZonePeds	src/streaming/Streaming.cpp	
+0x6e4170	1354	19.6%	ApplyBikeImpact	src/Entity/Vehicle/BikeControl.cpp	
+0x5298b0	1351	54.9%	CCam::Process_DW_PlaneSpotterCam	src/Camera/Camera.cpp	Core/Camera.cpp:14083
+0x4359f0	1348	15.8%	Draft_4359f0	src/Entity/Vehicle/PathSteering.cpp	
+0x6bd510	1348	20.6%	CTaskComplexCopInCar::CreateNextSubTask	src/Tasks/TaskTypes/TaskComplexCopInCar.cpp	Task/TaskPolice.cpp:1737
+0x75ba00	1345	17.8%	CWaterCannon::Func_75ba00	src/World/Weather.cpp	
+0x413180	1340	11.4%	ProcessVerticalLineTriangle_413180	src/Collision/CollisionTests.cpp	
+0x6186a0	1340	37.8%	CPlacer_6196d0::Func_6186a0	src/Entity/Ped/PedIK.cpp	
+0x6f5ab0	1340	20.1%	CDoor::Process	src/Entity/Vehicle/Door.cpp	Vehicles/door.cpp:38
+0x452280	1338	17.9%	CPathFind::GeneratePedCreationCoors	src/Path/PathFind.cpp	Control/pathfind.cpp:766
+0x442b40	1333	20.6%	CEntryExit::TransitionStarted	src/World/EntryExit.cpp	Control/entryexits.cpp:602
+0x720900	1325	10.8%	Func_720900	src/World/WaterLevel.cpp	
+0x4bb600	1324	20.3%	CEventDamage::ComputeDeathAnim	src/Events/CEvent.cpp	Event/Events.cpp:1635

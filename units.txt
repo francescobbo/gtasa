@@ -53,12 +53,11 @@
 00472860 004747b0      1  wip   Scripts/RunningScriptCommands1800.cpp  CRunningScript::ProcessCommands1800To1899 (one function; the object boundary before it is unproven)
 004747b0 004756df      4  wip   Tasks/TaskTypes/TaskComplexSeekEntityStandard.cpp  CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard> Clone (MATCH), slots 8-10 (partial; template in include/tasks/TaskComplexSeekEntity.h)
 004756df 00475930     11  wip   Scripts/ScriptFieldAccessors.cpp  CBrains::CheckIfNewEntityNeedsScript, CCameraFieldAccessors, CPed::SetBit22 (boundary unproven)
-00475930 004762c0     24  wip   Scripts/StreamedScripts.cpp  CStreamedScripts, CScriptModelList, script pairs / object LOD (boundary unproven; head globals defined here)
-004762c0 00477b70      1  wip   Scripts/RunningScriptCommands2100.cpp  CRunningScript::ProcessCommands2100To2199 (one function; boundary unproven)
+00475930 00477b70     25  wip   Scripts/StreamedScripts.cpp  CStreamedScripts, CScriptModelList, script pairs / object LOD, ProcessCommands2100To2199 (MATCH; 2161/2162 hoist the switch count across AddPair_475b80)
 00477b70 00479dd0      1  wip   Scripts/RunningScriptCommands2000.cpp  CRunningScript::ProcessCommands2000To2099 (one function; boundary unproven)
 00479dd0 00479eb0     12  wip   Entity/PhysicalAccessors.cpp  physical mass accessors match; CCamera / CCameraFieldAccessors one-line accessors (boundary unproven)
 00479eb0 0047a1b1     12  wip   Tasks/TaskTypes/TaskSimpleSetCharIgnoreWeaponRangeFlag.cpp  (10 annotated) CTaskSimpleSetCharIgnoreWeaponRangeFlag
-0047a1b1 004936b0     79  wip   Scripts/TheScripts.cpp  (82 annotated) script dispatchers, including player ped targeting opcode 0x457; ProcessCommands600To699 and UpdateCompareFlag match
+0047a1b1 004936b0    105  wip   Scripts/TheScripts.cpp  104 annotated plus Scripts/unit_48bfc0.cpp (debug box call survives in command 750 despite empty body); ProcessCommands 300-799, 1000-1399, 2500-2699 and UpdateCompareFlag match
 004936b0 00493a30     14  wip   Tasks/TaskTypes/TaskSimpleIdle.cpp  CTaskSimpleCower,CTaskSimpleScratchHead,CTaskSimpleUseAtm,CTaskSimpleLookAbout,CTaskSimpleRunTimedAnim (theme name; boundary unproven; holds the ??_G of ScratchHead 0x494210 and LookAbout 0x494390)
 00493a30 00493c40     10  wip   Events/CEventLeaderEnteredCarAsDriverAccessors.cpp  CEventLeaderEnteredCarAsDriver ctor/dtor/accessors (the class file Events/CEventLeaderEnteredCarAsDriver.cpp is another owner's range)
 00493c40 00493dd0      7  wip   Tasks/TaskTypes/TaskSimpleSay.cpp  CTaskSimpleSay (boundary unproven). Ghidra missed the destructor at 493c70 immediately after the ctor.
@@ -66,7 +65,7 @@
 00494050 004941c0      6  wip   Tasks/TaskTypes/TaskSimplePause.cpp  CTaskSimplePause (boundary unproven)
 004941c0 004943b1      8  wip   Tasks/TaskTypes/TaskSimpleHandsUp.cpp  CTaskSimpleHandsUp, CTaskIntFieldSetters (boundary unproven)
 004943b1 00496710      1  wip   Scripts/RunningScriptCommands1400.cpp  CRunningScript::ProcessCommands1400To1499 (one function; boundary unproven)
-00496710 00498620      1  wip   Scripts/RunningScriptCommands1500.cpp  CRunningScript::ProcessCommands1500To1599 (one function; boundary unproven)
+00496710 00498620      1  done  Scripts/RunningScriptCommands1500.cpp  CRunningScript::ProcessCommands1500To1599 (one function; boundary unproven)
 00498620 004986a0      4  wip   Entity/PedFieldSetters.cpp  CPlayerPed::SetDisablePlayerSprint, CPedIntelligence::SetFollowNodeThresholdDistance (names: Android inlines), CPedFieldSetters::Func_498690 (a smart-flee SetMoveState, class not decided), tUserList::AddPedType (boundary unproven)
 004986a0 004987d0      9  wip   Tasks/TaskTypes/TaskSimpleTogglePedThreatScanner.cpp  CTaskSimpleTogglePedThreatScanner (+ its ProcessPed at 0x655bd0, a stray in the old unit; CShortArrayHolder 0x4987b0 fragment)
 004987d0 00498940      6  wip   Tasks/TaskTypes/TaskComplexDiveFromAttachedEntityAndGetUp.cpp  CTaskComplexDiveFromAttachedEntityAndGetUp (boundary unproven)

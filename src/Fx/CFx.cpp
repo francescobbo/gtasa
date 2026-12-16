@@ -101,28 +101,28 @@ void InitSetPieces() {
 
 // adds an entry (rectangle of the two corners, then three points); ignored when the 210 are used
 // 0x49f490
-void Func_49f490(char a0, float x1, float y1, float x2, float y2, float ax, float ay, float bx, float by,
-                 float cx, float cy, float dx, float dy) {
+void Func_49f490(unsigned char a0, CSetPiecePoint corner1, CSetPiecePoint corner2,
+                 CSetPiecePoint a, CSetPiecePoint b, CSetPiecePoint c, CSetPiecePoint d) {
     int i = gNumSetPieces;
     if (i >= 210)
         return;
     gSetPieces[i].m_nType = a0;
-    float minY = y1 < y2 ? y1 : y2;
-    float minX = x1 < x2 ? x1 : x2;
+    float minY = corner1.y < corner2.y ? corner1.y : corner2.y;
+    float minX = corner1.x < corner2.x ? corner1.x : corner2.x;
     gSetPieces[i].m_minX = (short)(minX * 4.0);
     gSetPieces[i].m_minY = (short)(minY * 4.0);
-    float maxY = y1 > y2 ? y1 : y2;
-    float maxX = x1 > x2 ? x1 : x2;
+    float maxY = corner1.y > corner2.y ? corner1.y : corner2.y;
+    float maxX = corner1.x > corner2.x ? corner1.x : corner2.x;
     gSetPieces[i].m_maxX = (short)(maxX * 4.0);
     gSetPieces[i].m_maxY = (short)(maxY * 4.0);
-    gSetPieces[i].m_spawnCoord1[0] = (short)(ax * 4.0);
-    gSetPieces[i].m_spawnCoord1[1] = (short)(ay * 4.0);
-    gSetPieces[i].m_targetCoord1[0] = (short)(bx * 4.0);
-    gSetPieces[i].m_targetCoord1[1] = (short)(by * 4.0);
-    gSetPieces[i].m_spawnCoord2[0] = (short)(cx * 4.0);
-    gSetPieces[i].m_spawnCoord2[1] = (short)(cy * 4.0);
-    gSetPieces[i].m_targetCoord2[0] = (short)(dx * 4.0);
-    gSetPieces[i].m_targetCoord2[1] = (short)(dy * 4.0);
+    gSetPieces[i].m_spawnCoord1[0] = (short)(a.x * 4.0);
+    gSetPieces[i].m_spawnCoord1[1] = (short)(a.y * 4.0);
+    gSetPieces[i].m_targetCoord1[0] = (short)(b.x * 4.0);
+    gSetPieces[i].m_targetCoord1[1] = (short)(b.y * 4.0);
+    gSetPieces[i].m_spawnCoord2[0] = (short)(c.x * 4.0);
+    gSetPieces[i].m_spawnCoord2[1] = (short)(c.y * 4.0);
+    gSetPieces[i].m_targetCoord2[0] = (short)(d.x * 4.0);
+    gSetPieces[i].m_targetCoord2[1] = (short)(d.y * 4.0);
     gNumSetPieces = i + 1;
 }
 

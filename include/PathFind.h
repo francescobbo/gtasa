@@ -37,6 +37,8 @@ public:
     bool IsWaterNodeNearby(CVector pos, float radius);                                                                                          // 0x4549a0  (from Streaming.cpp; the definition returns bool) (gta-reversed, by behaviour)
     float ColumnMin(int column);                                                                                                          // 0x451250  (from Entity/Vehicle/CarRoadLinks.cpp)
     float RowMin(int row);                                                                                                                // 0x451270  (from Entity/Vehicle/CarRoadLinks.cpp)
+    // By-value view of NodeCoors_454110 with the same hidden return slot on x86.
+    CVector FindNodeCoorsForScript(int node, bool* ok); // 0x454110
     CVector* NodeCoors_454110(CVector* out, int node, bool* ok);                                                                          // 0x454110
     bool Func_5ef120();                                                                                                                   // 0x5ef120 save the +0x3568 records
     bool Load();                                                                                                                   // 0x5ef160 load them
@@ -90,7 +92,7 @@ public:
     char Func_4527c0(float param_2, float param_3, CVector* param_4, short* param_5, short* param_6, float* param_7);                                                                                                                                 // 0x4527c0
     unsigned int* Func_4533f0(unsigned int* param_2, CVector pos, unsigned int param_6, float param_7, unsigned int param_8, unsigned int param_9, int param_10, unsigned int param_11, unsigned int param_12, unsigned int* param_13); // 0x4533f0
     int Func_453650(float* param_2, float param_3, char param_4, int param_5, CNodeAddress* param_6, char param_7, unsigned int param_8, char param_9, unsigned int param_10, int);                                                                                               // 0x453650 ret 0x28: last arg never read
-    void Func_453a60(float param_2, float param_3, float param_4, char param_5, unsigned int* param_6, unsigned int* param_7, float* param_8, float param_9, float param_10, char param_11, unsigned int param_12, unsigned char param_13);                             // 0x453a60
+    void Func_453a60(CVector pos, char param_5, CNodeAddress* first, CNodeAddress* second, float* param_8, float param_9, float param_10, char param_11, unsigned int param_12, unsigned char param_13);                             // 0x453a60
     CVector* Func_4542d0(CVector* param_2, unsigned int param_3, unsigned int param_4, float* param_5, unsigned char* param_6);                                                                                                                                             // 0x4542d0 param_4: a node address (area | index << 16)
     void FindLinkBetweenNodes(unsigned short* param_2, unsigned int param_3, unsigned int param_4);                                                                                                                                                                              // 0x454fc0 (gta-reversed, by behaviour)
     void Func_451980(int a, int b);                                                                                                       // 0x451980 links two interior nodes (each takes the other into its first free slot of 6)

@@ -820,7 +820,7 @@ void DecrementStat(unsigned short stat, float v);                            // 
 // --- commands 0x5dc.. 0x638 (batch 1500_0): script thing, group and task helpers; placeholder names by address ---
 extern const int g_8ba7a8;                 // 0x8ba7a8
 extern float g_9484d4;               // 0x9484d4
-extern const int g_8bae24; // 0x8bae24
+extern const int g_8bae24 = 50000; // 0x8bae24
 float g_94882c_15 = 0.5f; // 0x94882c
 void StopPlaybackOfVehicle(CVehicle* v); // 0x45e9c0
 void Func_45def0(CVehiclePoolSlot* param_1);          // 0x45def0

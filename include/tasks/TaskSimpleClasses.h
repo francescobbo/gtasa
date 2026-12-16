@@ -1922,7 +1922,7 @@ public:
 class CTaskSimpleSetKindaStayInSamePlace : public CTaskSimple { // vtable 0x8b8c44
 public:
     CTask* Clone(); // 0x6581b0
-    ~CTaskSimpleSetKindaStayInSamePlace() {}
+    ~CTaskSimpleSetKindaStayInSamePlace(); // 0x651880
     CTaskSimpleSetKindaStayInSamePlace(char); // 0x651840
     int GetTaskType();
     bool MakeAbortable(CPed* a, int b, CEvent* c);
@@ -1944,7 +1944,7 @@ public:
 class CTaskSimpleSetStayInSamePlace : public CTaskSimple { // vtable 0x8b8c1c
 public:
     CTask* Clone(); // 0x658150
-    ~CTaskSimpleSetStayInSamePlace() {}
+    ~CTaskSimpleSetStayInSamePlace(); // 0x651800
     CTaskSimpleSetStayInSamePlace(char); // 0x6517c0
     int GetTaskType();
     bool MakeAbortable(CPed* a, int b, CEvent* c);

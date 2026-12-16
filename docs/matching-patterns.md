@@ -2246,3 +2246,20 @@ All seven were ported from `../gtasa-android-matching` first, then tuned. What t
   flag. Early continues made those locals interfere and shifted the
   coordinate slots in other cases. Copying the pedestrian type into
   an integer with memcpy makes MSVC pick EAX for that argument.
+- In ProcessCommands1200To1299, moving the two node addresses to
+  function scope restores the two initial stores of 0xffff and the
+  ECX reloads across the switch. In 1209, keeping the zeroing loop
+  in both failure arms lets MSVC fold them. Check the relocations
+  even on MATCH. Reversing the stores can leave every unmasked byte
+  identical while writing the script parameters in the wrong order.
+- In ProcessCommands1500To1599 the lifetime of the event in 1585
+  depends on how the free-seat loop exits. Returning early at several
+  points creates extra destructor references before folding. Nesting the
+  tests and breaking at the first free seat lets MSVC share its slot
+  with the second direction in 1565. A 12-byte vector is at the high
+  end of the 24-byte slot, so the two EBP offsets differ by 12.
+- In commands 2161 and 2162 MSVC compares the switch count in memory,
+  then loads it once for the loop. Compiling AddPair_475b80 in the same
+  unit lets the optimizer see that the call preserves the count, even
+  though it still emits the call. A local snapshot taken before the
+  loop instead reuses the load from the preceding comparison.
