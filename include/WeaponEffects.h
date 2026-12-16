@@ -24,3 +24,5 @@ void ClearCrossHairImmediately(int index); // 0x775fd0
 
 // Defined in WeaponEffects.cpp
 int GetSkillStatIndex(int weaponType); // 0x777250 the stat of the weapon type
+void MarkTarget(int index, CVector position, unsigned char r, unsigned char g, unsigned char b, unsigned char a, float size, char flag); // 0x775f30
+unsigned char IsCrossHairLockedOn(int index); // 0x775f00

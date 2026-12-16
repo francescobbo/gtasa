@@ -205,7 +205,7 @@ static inline CVector* CamPos_56b8() {
 CChain gChains[8]; // 0xc09ae0
 void WorldAdd(CEntity* e);      // 0x57c410
 unsigned short gLineIndices[70] = {0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15, 16, 16, 17, 17, 18, 18, 19, 19, 20, 20, 21, 21, 22, 22, 23, 23, 24, 24, 25, 25, 26, 26, 27, 27, 28, 28, 29, 29, 30, 30, 31, 31, 32, 55050, 14755, 55050, 15523, 14564, 16862}; // 0x940160
-void Func_7612a0();                                               // 0x7612a0
+void DefinedState();                                               // 0x7612a0
 extern CAudioEngine AudioEngine;                                       // 0x93c998
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50 ground z
 extern float gTimeStep;                                                                                         // 0xc0fd50
@@ -609,7 +609,7 @@ int FindRecord(intptr_t key) {
 }
 
 // 0x56c140
-void CChain::Func_56c140() {
+void CChain::DropHeldEntity() {
     if (held) {
         ((CPhysical*)held)->m_physicalFlags &= 0xfdffffff;
         ((CPhysical*)held)->m_physicalFlags &= 0x7fffffff;
@@ -681,7 +681,7 @@ void Func_56cdc0() {
         float d = sqrt(s);
         if (!(d < 120.0))
             continue;
-        Func_7612a0();
+        DefinedState();
         for (int i = 0; i < 32; i++) {
             CIm3DVertex* v = &gTempVerts[i];
             v->pos.x = rec->pos[i].x;
@@ -1009,7 +1009,7 @@ void CChain::Update() {
         if (c->held) {
             bool controlled = (t == 4 && gChainControl == 1) || (t == 5 && gChainControl == 2) || (t == 7 && gChainControl == 3) || (t == 6 && gChainControl == 4) || t == 1 || t == 3 || t == 2;
             if (controlled && gEnableCraneRelease && CPad::GetPad(0)->CarGunJustDown())
-                Func_56c140();
+                DropHeldEntity();
             CPhysical* h = (CPhysical*)c->held;
             if (h && (h->m_physicalFlags & 0x20000000)) {
                 h->m_physicalFlags &= 0xfdffffff;
@@ -1020,7 +1020,7 @@ void CChain::Update() {
             }
             CEntity* hh = c->held;
             if (hh && hh->m_type == 2 && ((CVehicle*)hh)->m_nVehicleSubType == 9 && ((CVehicle*)hh)->m_driver)
-                Func_56c140();
+                DropHeldEntity();
             goto done;
         }
         if (c->m_WinchDisabled) {
@@ -1201,7 +1201,7 @@ void CChain::Update() {
     }
 done:
     if (!(c->flags & 1) && c->pos[0].z < -50.0)
-        c->Func_56c930();
+        c->ResetAndDropHeldEntity();
     c->flags &= 0xfe;
 }
 
@@ -1316,7 +1316,7 @@ bool CChain::Func_56c2a0(CVector p, float r, CVector* out) {
 }
 
 // 0x56c930
-void CChain::Func_56c930() {
+void CChain::ResetAndDropHeldEntity() {
     type = 0;
     if (held) {
         ((CPhysical*)held)->m_physicalFlags &= 0xfdffffff;
@@ -1346,7 +1346,7 @@ void CChain::Func_56c9b0() {
     dist = sqrtf(dist);
     if (!(dist < 120.0))
         return;
-    Func_7612a0();
+    DefinedState();
     CVector* src = pos;
     for (CIm3DVertex* v = gTempVerts; v < gTempVerts + 32; v++, src++) {
         v->color = 0x80000000;
@@ -1381,7 +1381,7 @@ void CChain::Func_56c9b0() {
 }
 
 // 0x56cc70
-void CChain::Func_56cc70(CEntity* entity) {
+void CChain::HoldEntity(CEntity* entity) {
     if (held == entity)
         return;
     if (held) {
@@ -1422,7 +1422,7 @@ void CChain::Func_56cc70(CEntity* entity) {
 // name: Android CRopes::Shutdown (CGame::Shutdown/ShutDownForRestart call order, 8 ropes)
 // 0x56d0b0
 void ShutdownRopes() {
-    // the body of CChain::Func_56c930, inlined in the original loop
+    // the body of CChain::ResetAndDropHeldEntity, inlined in the original loop
     for (int i = 0; i < 8; i++) {
         CChain* c = &gChains[i];
         if (c->type) {

@@ -45,7 +45,7 @@ int CTaskGangHassleVehicle::GetTaskType() { return 1205; }
 CTaskGangHassleVehicle::~CTaskGangHassleVehicle() {
     if (m_Vehicle) {
         if (m_nHasslePosId > -1)
-            m_Vehicle->Func_70dd60(m_nHasslePosId, false);
+            m_Vehicle->SetHasslePosId(m_nHasslePosId, false);
         if (m_Vehicle)
             m_Vehicle->CleanUpOldReference((CEntity**)&m_Vehicle);
     }
@@ -96,10 +96,10 @@ CTask* CTaskGangHassleVehicle::CreateFirstSubTask(CPed* p) {
         return 0;
     if (bmax.y - bmin.y > 8.0)
         return 0;
-    m_nHasslePosId = m_Vehicle->FindFreeSeat_70dd10();
+    m_nHasslePosId = m_Vehicle->GetSpareHasslePosId();
     if (m_nHasslePosId == -1)
         return 0;
-    m_Vehicle->Func_70dd60(m_nHasslePosId, true);
+    m_Vehicle->SetHasslePosId(m_nHasslePosId, true);
     CalcTargetOffset();
     field_31 = 0;
     ped->ReleaseHeldEntity(1);

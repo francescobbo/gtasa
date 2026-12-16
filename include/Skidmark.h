@@ -17,3 +17,5 @@ struct CSkidmark {
 };
 typedef char CSkidmark_size_check[sizeof(CSkidmark) == 0x158 || sizeof(void*) != 4 ? 1 : -1];
 extern CSkidmark gSkidmarks[32]; // 0xce6890
+void RegisterWheelSkidmark(uintptr_t key, CVector* point, float dirX, float dirY, int state, char* flags,
+                               float size); // 0x74cd20

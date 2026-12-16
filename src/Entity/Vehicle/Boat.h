@@ -52,3 +52,7 @@ public:
     virtual void GetComponentWorldPosition(int node, CVector* out); // 0x6f11f0 (slot 25; the position of a boat node's frame)
     virtual void BlowUpCar(CEntity* damager, bool noEffect);                        // 0x6f3290 (slot 41; draft: the explode / bomb path)
 };
+extern float gWakeLifetime; // 0x94a624 (defined in Boat.cpp)
+extern float gWakeCounterScale; // 0xca8968 = 1.2 / gWakeLifetime (dynamic initialiser, Buoyancy.cpp)
+extern CVehicle* gNearBoats[4]; // 0xca8944 (the boats near the camera, set by FillBoatList; Boat.cpp)
+void FillBoatList(); // 0x6f3810 (name: Android CBoat::FillBoatList: collects the boats near the camera into gNearBoats)

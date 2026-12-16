@@ -1,4 +1,5 @@
 #include "Weather.h"
+#include "WaterLevel.h"
 #include "Common.h"
 #include "ColourSet_577.h"
 #include "ColPoint.h"
@@ -91,7 +92,6 @@ extern int g_cdb230;
 extern bool gInfraredVision;
 extern char gPfxFade;
 extern char gCCTV;
-extern char gWaterFogScript;
 extern float gNightVisionSwitchOnFXCount;
 extern float gTimeStep;
 void AddDirectionalLight(void* world, float dx, float dy, float dz, float r, float g, float b);
@@ -159,7 +159,7 @@ extern CPolyBunch* gShadowPolyFree;
 extern short gShadowIndices_cdb2b8[24];
 CVector* FindPlayerCoors(CVector* out, int player);
 bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b);
-void Func_722b90(int x, int y, float* z, float a, float b);
+void AddWaveToResultAtGrid(int x, int y, float* z, float a, float b);
 float DistToLine(const CVector* a, const CVector* b, const CVector* p);
 extern float g_94d1e0;
 extern int g_94d224;
@@ -572,7 +572,7 @@ void ScriptResetForEffects() {
     gHeatHazeFX = 0;
     gPfxFade = 0;
     gCCTV = 0;
-    gWaterFogScript = 1;
+    CWaterLevel::m_bWaterFogScript = 1;
 }
 
 extern float gNightVisionSwitchOnFXCount; // 0xcdb21c
@@ -1073,7 +1073,6 @@ extern bool gNightVision; // 0xcdb1e6
 extern bool gInfraredVision; // 0xcdb1e7
 extern char gPfxFade; // 0xcdb1ea
 extern char gCCTV; // 0xcdb1eb
-extern char gWaterFogScript; // 0x94bd45
 // tv scan lines: the screen copy redrawn in bands of a colour
 // 0x742220
 void ScanLines_742220() {

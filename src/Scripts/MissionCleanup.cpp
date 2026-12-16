@@ -249,7 +249,6 @@ extern int gLargestNumberOfMissionScriptLocalVariables;                         
 extern char gDisplayNonMiniGameHelpMessages;                                          // 0xabbe27
 extern char gShowUpdateStats;                                          // 0x940296
 extern float gHearingRangeOverride;                            // 0x9158a4
-extern char gForceVehicleLightsOff;                                          // 0xcb92e8
 extern float gHelpBoxWidth;                                         // 0x9409e8
 extern char gFlag;                                             // 0xabbe28
 extern unsigned char gPlayerIndex;                             // 0xc100bc
@@ -562,7 +561,7 @@ void CMissionCleanup::Process() {
         r->m_NumberOfNodesToCheck = zero.v;
     }
     gShowUpdateStats = 1;
-    gForceVehicleLightsOff = 0;
+    CVehicle::ms_forceVehicleLightsOff = 0;
     gHearingRangeOverride = -1.0f;
     gHelpBoxWidth = 200.0f;
     if (!gFlag) {

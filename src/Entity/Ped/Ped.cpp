@@ -1331,7 +1331,7 @@ void CPed::AddFootstepEffects(int foot, int moving) {
             return;
         target = &q;
     }
-    gFx.TriggerWaterSplash(target);
+    gFx.TriggerFootSplash(target);
     m_audio.AddAudioEvent(0x36, 0.0f, 1.0f, 0, 0x27, 0, 0);
 }
 

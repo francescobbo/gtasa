@@ -98,7 +98,7 @@ void IncrementStat(unsigned short stat, float v);
 void SetPedSlots(int* models);
 void EverybodyAttacksPlayerCheat();
 void MoreBulkCall_43b160();
-void Func_5bc1d0(CPed*, char);
+void RebuildPlayerClothes(CPed*, char);
 void RequestModel(int, int);
 void ResortCarLists();
 void SetModelIsDeletable(int);

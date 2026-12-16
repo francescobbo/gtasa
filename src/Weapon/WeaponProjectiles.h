@@ -14,3 +14,4 @@ bool AddProjectile(CEntity* creator, int type, CVector pos, float force, CVector
 class CPed;
 void DoTankDoomAiming(CEntity* e, CPed* ped, float* from, float* to); // 0x7701d0 (WeaponProjectiles.cpp)
 void FireOneInstantHitRound(CVector* a, CVector* b, unsigned c); // 0x770fe0
+CEntity* PickTargetForHeatSeekingMissile(CVector pos, CVector dir, float maxRatio, CEntity* exclude, int favourAir, CEntity* preferred); // 0x772c40

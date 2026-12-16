@@ -120,7 +120,7 @@ void SetWorkDir(const char* dir);                                               
 void RequestModel(int model, int flags);                                                                                     // 0x408b00
 void LoadAllRequestedModels(bool onlyPriority);                                                                                                 // 0x40fc00
 void* Func_6009a0(int size, int poolIdx);                                                                                   // 0x6009a0
-void Func_5bc1d0(CPed* ped, char a1);                                                                                     // 0x5bc1d0
+void RebuildPlayerClothes(CPed* ped, char a1);                                                                                     // 0x5bc1d0
 void* operator_new_852ef2(unsigned int sz);                                                                                         // 0x852ef2
 void SetTimeOfDay(unsigned char hours, unsigned char minutes, char dayOfWeek);                                               // 0x53b260 (Camera.cpp)
 void LoadCollisionAroundCamera();                                                                                                         // 0x410790
@@ -1035,7 +1035,7 @@ CPed* Func_461500(tReplayPedBlock* rec, char param_2, const tReplayClothesBlock*
     if (rec->pedType == 0) {
         ped = (CPed*)new (gReplayPedSlots[(unsigned char)rec->poolRef] << 8) CPlayerPed(0, 1);
         Func_460e30(ped->m_playerData->m_pPedClothesDesc, clothes);
-        Func_5bc1d0(ped, 1);
+        RebuildPlayerClothes(ped, 1);
     } else {
         if (param_2 != 0)
             return 0;

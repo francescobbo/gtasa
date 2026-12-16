@@ -131,7 +131,7 @@ void SetStatValue(unsigned short stat, float v);                                
 void RequestModel(int id, int flags);                                           // 0x408b00
 float RandomFloat(float lo, float hi);                                                 // 0x41cc40
 void Func_57fcb0(float x0, float y0, float x1, float y1);                              // 0x57fcb0
-void DraftFunc_70ad60_70c3a0(CVehicle* v);                                             // 0x70c3a0
+void DestroyVehicleAndDriverAndPassengers(CVehicle* v);                                             // 0x70c3a0
 bool CanBeResprayed_44a890(CVehicle* v);                                               // 0x44a890
 void ShowGarageMessage(const char* key, short a, unsigned short time, short b); // 0x44aa80
 void GiveDetonator_44b530();                                                           // 0x44b530

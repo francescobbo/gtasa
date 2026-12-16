@@ -28,7 +28,7 @@ public:
     float GetButtonSprintResults(int a);                                    // 0x627570  (from Entity/Ped/PlayerPedControl.cpp) (gta-reversed, by behaviour)
     void SetRealMoveAnim();                                          // 0x627780  (from Entity/Ped/PlayerPedControl.cpp)
     void SetPlayerMoveBlendRatio(CVector* target);                           // 0x629410  (from Entity/Ped/PlayerPedControl.cpp) (gta-reversed, by behaviour)
-    float Func_6272f0(int type);                                 // 0x6272f0  (from unit_6939c0.cpp)
+    float ControlButtonSprint(int type);                                 // 0x6272f0  (from unit_6939c0.cpp)
     void DisbandPlayerGroup();                                          // 0x626d00  (from Entity/Ped/PlayerPedControl.cpp) (gta-reversed, by behaviour)
     void Func_629930(CEntity* e);                                // 0x629930  (from Entity/Ped/PlayerPedControl.cpp)
     void ResetSprintEnergy();                                          // 0x6271c0  (from Cutscene.cpp) (gta-reversed, by behaviour)

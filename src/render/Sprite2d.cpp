@@ -427,7 +427,7 @@ void Func_7577e0(float x1, float y1, float x2, float y2, float x3, float y3, flo
 }
 // circle as a triangle fan around the centre (sin/cos from the 256-entry table)
 // draft: constants read from the exe (pi, 180, 256, 2*pi, 64, 0.5); ROUND approximated
-extern float gSinTable_c40ef0[256]; // 0xc40ef0: sin(i * 2pi / 256)
+extern float gSinTable[256]; // 0xc40ef0: sin(i * 2pi / 256)
 // 0x757890
 void DrawRadarCircle_757890(float* centre, float radius, const CRGBA& colour, int segments) {
     const float kPi = PI, kDeg = 180.0f, kTable = 256.0f, kTwoPi = TWO_PI;
@@ -447,25 +447,25 @@ void DrawRadarCircle_757890(float* centre, float radius, const CRGBA& colour, in
         float unit = (rad * kTable) / kTwoPi;
         int c = (int)floor(kQuarter + unit + 0.5) & 0xff;
         int s = (int)floor(unit + 0.5) & 0xff;
-        v[1].x = gSinTable_c40ef0[c] * radius + centre[0];
-        v[1].y = gSinTable_c40ef0[s] * radius + centre[1];
+        v[1].x = gSinTable[c] * radius + centre[0];
+        v[1].y = gSinTable[s] * radius + centre[1];
         v[1].z = gSpriteNearZ;
         v[1].rhw = gSpriteRecipZ;
         v[1].color = packed;
-        v[1].u = (gSinTable_c40ef0[c] + 1.0f) * kHalf;
-        v[1].v = (gSinTable_c40ef0[s] + 1.0f) * kHalf;
+        v[1].u = (gSinTable[c] + 1.0f) * kHalf;
+        v[1].v = (gSinTable[s] + 1.0f) * kHalf;
 
         rad = rad + (step * kPi) / kDeg;
         unit = (rad * kTable) / kTwoPi;
         c = (int)floor(kQuarter + unit + 0.5) & 0xff;
         s = (int)floor(unit + 0.5) & 0xff;
-        v[2].x = gSinTable_c40ef0[c] * radius + centre[0];
-        v[2].y = centre[1] + gSinTable_c40ef0[s] * radius;
+        v[2].x = gSinTable[c] * radius + centre[0];
+        v[2].y = centre[1] + gSinTable[s] * radius;
         v[2].z = gSpriteNearZ;
         v[2].rhw = gSpriteRecipZ;
         v[2].color = packed;
-        v[2].u = (gSinTable_c40ef0[c] + 1.0f) * kHalf;
-        v[2].v = (gSinTable_c40ef0[s] + 1.0f) * kHalf;
+        v[2].u = (gSinTable[c] + 1.0f) * kHalf;
+        v[2].v = (gSinTable[s] + 1.0f) * kHalf;
         gRwEngineInstance->dOpenDevice.fpIm2DRenderTriangle(gSpriteVerts, 3, 2, 1, 0);
     }
 }

@@ -16,3 +16,8 @@ float Max(float a, float b); // 0x421950 (returns the larger)
 float LimitAngle(float a); // 0x54ca40
 float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
 float GetATanOfXY(float x, float y); // 0x54cbd0 (a heading from x / y)
+float GetAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54ced0 (Android CGeneral::GetAngleBetweenPoints: GetRadianAngleBetweenPoints in degrees)
+float LimitAngleDegrees(float angle); // 0x54c9d0 (Android CGeneral::LimitAngle: into [-180, 180) degrees; LimitAngle above is Android's LimitRadianAngle)
+float LimitAngleDegrees(float a); // 0x54c9d0 (wraps a degree angle into [-180, 180); android CGeneral::LimitAngle)
+float GetAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54ced0 (GetRadianAngleBetweenPoints in degrees; android CGeneral::GetAngleBetweenPoints)
+extern float gSinTable[256]; // 0xc40ef0: sin(i * 2pi / 256) (defined in Core/AnimBlendCallbacks.cpp)

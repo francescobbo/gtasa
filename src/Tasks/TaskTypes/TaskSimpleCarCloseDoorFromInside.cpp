@@ -17,7 +17,7 @@ CTask* Emit_CTaskSimpleCarCloseDoorFromInside_ctor(CVehicle* a0, int a1, CLineUp
 #pragma inline_depth()
 
 static inline int AnimGroup_66e(CVehicle* veh, int anim) {
-    return gVehicleAnimGroups[veh->m_pHandling->m_nAnimGroup].Func_71e250(anim);
+    return gVehicleAnimGroups[veh->m_pHandling->m_nAnimGroup].GetDoorAnimIndex(anim);
 }
 extern char gCheatActive[0x5c]; // 0x9e0c58
 // the ped intelligence's task manager (+0x4) as used here (placeholder; unit_6ac4b8.cpp)
@@ -74,7 +74,7 @@ bool CTaskSimpleCarCloseDoorFromInside::ProcessPed(CPed* p) {
         StartAnim_670850(ped);
     }
     CVehicleAnimGroup* ag = &gVehicleAnimGroups[field_10->m_pHandlingData[0xde]];
-    int group = ag->Func_71e250(field_c->animId);
+    int group = ag->GetDoorAnimIndex(field_c->animId);
     field_10->ProcessOpenDoor(ped, field_14, group, field_c->animId, field_c->currentTime);
     return false;
 }

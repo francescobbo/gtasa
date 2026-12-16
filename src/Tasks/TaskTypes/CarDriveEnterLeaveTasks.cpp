@@ -427,7 +427,7 @@ void Func_660030(CAnimBlendAssociation* assoc, void* data) {
     veh->ClearGettingOutFlags(1);
     if (!veh->m_driver)
         return;
-    int anim = gVehicleAnimGroups[veh->m_pHandling->m_nAnimGroup].Func_71e250(0x182);
+    int anim = gVehicleAnimGroups[veh->m_pHandling->m_nAnimGroup].GetDoorAnimIndex(0x182);
     veh->ProcessOpenDoor(veh->m_driver, 10, anim, 0x182, 1.0f);
 }
 

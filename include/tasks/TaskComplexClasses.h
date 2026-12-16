@@ -1605,7 +1605,7 @@ public:
 class CTaskComplexInWater : public CTaskComplex { // vtable 0x8b9494
 public:
     ~CTaskComplexInWater() {}
-    CTaskComplexInWater();
+    CTaskComplexInWater(); // 0x6575d0
     int GetTaskType();
     CTask* ControlSubTask(CPed* p);
     CTask* Clone();

@@ -788,12 +788,7 @@ void CEventHandler::ComputeWaterCannonResponse(CEvent* ev, CTask* active, CTask*
 
 // 0x4c40c0
 void CEventHandler::ComputeInWaterResponse(CEvent* ev, CTask* active, CTask* simplest) {
-    CTask* t = new CTaskComplexInWater();
-    if (t) {
-        m_EventResponseTask = t;
-        return;
-    }
-    m_EventResponseTask = 0;
+    m_EventResponseTask = new CTaskComplexInWater();
 }
 
 

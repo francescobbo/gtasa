@@ -79,7 +79,7 @@ float gHeatHazeTcAmount_d0d028; // 0xd0d028
 float gHeatHazeTc_d0d02c; // 0xd0d02c
 float gRainbow_d0d034; // 0xd0d034
 float gWaterWobble; // 0xd0d038
-float gWind_d0d03c; // 0xd0d03c
+float gWindClipped; // 0xd0d03c
 float gWeatherC_d0d048; // 0xd0d048
 float gLowFog; // 0xd0d04c
 float gWeatherA; // 0xd0d050
@@ -88,7 +88,7 @@ float gWetRoads; // 0xd0d058 road wetness, interpolated between rainy weather ty
 short gOldWeather; // 0xd0d070 (the record keeps the low bytes)
 float gUnderWaterness; // 0xd0d07c
 float gCamWaterDepth; // 0xd0d080 camera depth under water
-float gWaterFogDensity_d0d088; // 0xd0d088
+float gWaterFogFXControl; // 0xd0d088
 float gEarthquake; // 0xd0d090 (name from use (random shake range); Android has CWeather::Earthquake, order not proven)
 CVector gWindDir; // 0xd0d098
 tWindModifier gWindModifiers_d0d110[16]; // 0xd0d110
@@ -358,10 +358,10 @@ __declspec(noinline) void MoveRec_759870(CStencilShadowObject** from, CStencilSh
 // the stencil-shadow Im3D batch: vertices (0x24, colour +0x18) at 0xcef2a8, indices at 0xced2a8
 extern int gNumTempIndices;                                             // 0xced2a0
 extern int gNumTempVerts;                                               // 0xced22c
-void Func_551d80();                                                     // 0x551d80
+void LittleTest();                                                     // 0x551d80
 __forceinline static void DrawShadowBatch_759() {
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, (void*)0);
-    Func_551d80();
+    LittleTest();
     if (RwIm3DTransform(gTempVerts, gNumTempVerts, 0, 0x18)) {
         RwIm3DRenderIndexedPrimitive(3, gTempIndices, gNumTempIndices);
         RwIm3DEnd();
@@ -375,7 +375,7 @@ void FlushShadowBatchIf_7598d0(char force, int nIdx, int nVerts) {
         if (gNumTempIndices && gNumTempVerts) {
             // DrawShadowBatch_759 written out: the original inlines it here
             gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, (void*)0);
-            Func_551d80();
+            LittleTest();
             if (RwIm3DTransform(gTempVerts, gNumTempVerts, 0, 0x18)) {
                 RwIm3DRenderIndexedPrimitive(3, gTempIndices, gNumTempIndices);
                 RwIm3DEnd();
@@ -1403,9 +1403,9 @@ unsigned char gLightningBurst_d0d002; // 0xd0d002
 unsigned gLightningStartTime_d0d010; // 0xd0d010
 unsigned gLightningFlashLength; // 0xd0d018 (int view)
 unsigned gLightningStartFrame_d0d01c; // 0xd0d01c
-extern float g_d0cffc, gWetRoads_72f, gHeatHazeTcAmount_d0d028, gHeatHazeTc_d0d02c, gSunGlare, gRainbow_d0d034, gWaterWobble, gWind_d0d03c, gWind; // see below
+extern float g_d0cffc, gWetRoads_72f, gHeatHazeTcAmount_d0d028, gHeatHazeTc_d0d02c, gSunGlare, gRainbow_d0d034, gWaterWobble, gWindClipped, gWind; // see below
 extern float gSandstorm, gWeatherC_d0d048, gLowFog, gWeatherA, gWeatherB, gWetRoads, gRain, gUnderWaterness, gInTunnelness;
-extern float gWaterFogDensity_d0d088;
+extern float gWaterFogFXControl;
 float g_d0d0c8; // 0xd0d0c8
 char g_d0d0f8;  // 0xd0d0f8
 float g_d0d0fc; // 0xd0d0fc
@@ -1937,7 +1937,7 @@ void UpdateWeather() {
     }
 
     // heat haze from 0xc0f740 (percent), latched above 94 until it falls to 0
-    gWaterFogDensity_d0d088 = 0.0f;
+    gWaterFogFXControl = 0.0f;
     float heat = gCurColours.field_a0_32 / 100.0;
     if (gCurColours.field_a0_32 == 0 || gCurColours.field_a0_32 < 0x5f) {
         if (gCurColours.field_a0_32 == 0)
@@ -1957,19 +1957,19 @@ heatDone:
     {
         float h = g_d0d0fc * 1.4f;
         if (0.0f <= h) {
-            gWaterFogDensity_d0d088 = h;
+            gWaterFogFXControl = h;
             if (1.0f < h)
-                gWaterFogDensity_d0d088 = 1.0f;
+                gWaterFogFXControl = 1.0f;
         }
     }
 
     // wind
     gWind = (1.0f - interp) * gWindPerType_94d510[oldT] + gWindPerType_94d510[newT] * interp;
-    gWind_d0d03c = gWind;
+    gWindClipped = gWind;
     if (1.0f < gWind)
-        gWind_d0d03c = 1.0f;
+        gWindClipped = 1.0f;
     unsigned time = gTimeMs;
-    gWindDir.x = (float)(gWind_d0d03c * 0.7f);
+    gWindDir.x = (float)(gWindClipped * 0.7f);
     gWindDir.y = gWindDir.x;
     {
         unsigned i = time >> 10 & 0xf;
@@ -1978,11 +1978,11 @@ heatDone:
         float c = cosf(x);
         float f = (float)(0.5 - c * 0.5);
         float g = 1.0f - f;
-        float s = (float)(gWind_d0d03c * 0.4f);
+        float s = (float)(gWindClipped * 0.4f);
         gWindDir.x = (gWindTable_94d7b0[i] * g + gWindTable_94d7b0[(i + 1) & 0xf] * f) * s + gWindDir.x;
         gWindDir.y = gWindDir.y + (gWindTable_94d7b0[(i + 3) & 0xf] * g + gWindTable_94d7b0[(i + 4) & 0xf] * f) * s;
-        gWindDir.z = (float)(0.2f * gWind_d0d03c * (gWindTable_94d7b0[(i + 7) & 0xf] * f + gWindTable_94d7b0[(i + 6) & 0xf] * g) + 0.0);
-        float strong = (float)(0.4f * (gWind_d0d03c - 0.5));
+        gWindDir.z = (float)(0.2f * gWindClipped * (gWindTable_94d7b0[(i + 7) & 0xf] * f + gWindTable_94d7b0[(i + 6) & 0xf] * g) + 0.0);
+        float strong = (float)(0.4f * (gWindClipped - 0.5));
         if (0.0f < strong) {
             unsigned j = time >> 8 & 0xf;
             float a = (float)((time & 0xff) * 0.00390625);
@@ -2001,7 +2001,7 @@ heatDone:
         gWindDir.y = m * gWindDir.y;
         gWindDir.z = m * gWindDir.z;
     }
-    gWaterWobble = (float)(gWind_d0d03c + 0.3f);
+    gWaterWobble = (float)(gWindClipped + 0.3f);
     if (1.0f < gWaterWobble)
         gWaterWobble = 1.0f;
     {

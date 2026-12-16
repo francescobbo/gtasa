@@ -949,7 +949,7 @@ CObject* Interior_c::PlaceObject(char param_2, Furniture_c* param_3, float param
     int local_34 = 0, local_30 = 0, local_7c = 0, local_78 = 0;
 
     CObject* result = 0; // the object returned on every exit (0 when no node was taken)
-    if (g_furnitureMan.m_freeList.Func_4b03d0() > 0) { // 0x4b03d0: the free list's count
+    if (g_furnitureMan.m_freeList.GetCount() > 0) { // 0x4b03d0: the free list's count
         new ((void*)local_104) CMatrix((RwMatrix*)&param_1->m_matrix.right.x, false); // CMatrix::CMatrix(RwMatrix*, bool) on the matrix at ebp-0x100
         local_34 = 0;
         local_30 = 0;

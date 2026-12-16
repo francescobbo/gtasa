@@ -40,7 +40,7 @@ addr	size	score	function	source	android
 0x680ab0	51	62.7%	CTaskComplexUseWaterCannon::UpdateFireTruckControl	src/Tasks/TaskTypes/TaskEmergencyServices.cpp	
 0x6ae5d0	52	80.8%	CTaskComplexPartner::IsPairedWithPed	src/Tasks/TaskTypes/TaskComplexPartner.cpp	
 0x61aad0	53	36.4%	CIdMatchSet::AllowsId	src/Entity/Ped/PedIK.cpp	
-0x724f30	54	30.2%	FindGroundWithinMap	src/World/WaterLevel.cpp	
+0x724f30	54	30.2%	GetGroundLevel_WS	src/World/WaterLevel.cpp	
 0x7619f0	54	25.0%	CopyInverseSkinToBoneMatrix	src/RenderWare/RwHelpers.cpp	
 0x515a70	55	8.9%	CAccidentManager::GetNumberOfFreeAccidents	src/World/AccidentManager.cpp	
 0x5ca8b0	55	5.9%	Func_5ca8b0	src/Scripts/Cutscene.cpp	

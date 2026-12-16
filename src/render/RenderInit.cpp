@@ -213,7 +213,7 @@ bool BeginClearedFrame(char r, char g, char b, char r2, char g2, char b2, short 
     return true;
 }
 
-void Func_7612a0();         // 0x7612a0
+void DefinedState();         // 0x7612a0
 void RenderSkyBackdrop();   // 0x72c930
 // begins the 3d frame (the colours are unused): view window from the fov, cleared to 0xbfff40
 // 0x54db10
@@ -225,7 +225,7 @@ bool Func_54db10(unsigned short, unsigned short, unsigned short, unsigned short,
     RwCameraClear(gRwCamera, (RwRGBA *)gClearColours, 6);
     if (!RsCameraBeginUpdate(gRwCamera))
         return false;
-    Func_7612a0();
+    DefinedState();
     gCamera.m_mViewMatrix.Update();
     RenderSkyBackdrop();
     return true;
@@ -279,7 +279,7 @@ void Sprite2dInitPerFrame(); // 0x756aa0
 extern CAudioEngine AudioEngine;               // 0x93c998
 void Func_766fe0(RwCamera* cam);                           // 0x766fe0
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0: begin frame
-void Func_7612a0();                                    // 0x7612a0
+void DefinedState();                                    // 0x7612a0
 void FontRender();                                     // 0x737b80
 void Func_541b70();                                    // 0x541b70
 void Func_761290();                                    // 0x761290
@@ -363,14 +363,14 @@ RwCamera* Draft_54dcd0(RwCamera* param_1, int param_2, int param_3) {
         gClearColours[5] = (unsigned char)gCurColours.m_nSkyBottomGreen;
         Func_757730(rect, (gClearColours + 4), (gClearColours + 4), gClearColours, gClearColours);
     }
-    Func_7612a0();
+    DefinedState();
     RwCameraSetFarClipPlane(gRwCamera, gCurColours.m_fFarClip);
     gRwCamera->fogPlane = gCurColours.m_fFogStart;
     Func_734b80();
     RenderSky();
     Func_569a80();
     RenderCoronaReflections();
-    Func_7612a0();
+    DefinedState();
     RwCameraSetFarClipPlane(gRwCamera, gCurColours.m_fFarClip);
     gRwCamera->fogPlane = gCurColours.m_fFogStart;
     RwRenderStateSetFunction setRenderState = gRwEngineInstance->dOpenDevice.fpRenderStateSet;
@@ -378,7 +378,7 @@ RwCamera* Draft_54dcd0(RwCamera* param_1, int param_2, int param_3) {
     setRenderState(0x10, (void*)1);
     setRenderState(0xf, (void*)(intptr_t)((((unsigned int)gCurColours.m_nSkyBottomRed | 0xffffff00u) << 8 | (unsigned int)gCurColours.m_nSkyBottomGreen) << 8 | (unsigned int)gCurColours.m_nSkyBottomBlue));
     Func_569b30();
-    Func_7612a0();
+    DefinedState();
     RenderWater();
     float f2 = gDraft_93fd5c * gDraft_93fd58;
     float nearClip = gRwCamera->nearPlane;

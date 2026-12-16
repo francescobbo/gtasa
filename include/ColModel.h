@@ -23,7 +23,7 @@ public:
     void AllocateData(int spheres, int boxes, int lines, int verts, int tris, bool disks); // 0x41a600 (boxes: 0x1c bytes at +0xc, lines: 0x20, 0x24 with disks, at +0x10)
     void AllocateData_41a730(int size);                                                    // 0x41a730 one block of size bytes (flag 2)
     void MakeMultipleAlloc();                                                              // 0x41a4c0 data in one block (flag 2) becomes separately allocated arrays
-    void AllocateData_41a5a0();                                                            // 0x41a5a0 an empty data block (from Vehicle.cpp)
+    void AllocateEmptyData();                                                            // 0x41a5a0 an empty data block (from Vehicle.cpp)
     CColModel& operator=(const CColModel& m);                                              // 0x41a540 (from Vehicle.cpp)
     // Bounding box (min, max) at +0: the layout of CBox (Box.h), so CBox::Set runs on this (SetBox in other copies).
     void SetBox(const void* mn, const void* mx) { ((CBox*)this)->Set(*(const CVector*)mn, *(const CVector*)mx); }
@@ -46,7 +46,6 @@ extern CColModel gColModelWheel1; // 0x9e0ac0
 extern CColModel gColModelBodyPart1; // 0x9e0af0
 extern CColModel gColModelBodyPart2; // 0x9e0b20
 extern CColModel gColModelWeapon; // 0x9e0b50 weapon models' col model (0x5ce640)
-extern CColModel gColModel[4];     // 0xcb9338 per-vehicle col models (index at vehicle +0x48b)
 
 // Collision file loaders of the four COL versions (names from gta-reversed's CFileLoader::LoadCollisionModel / ...Ver2 / ...Ver3 / ...Ver4;
 // here free functions). buf: the record after the 0x20-byte chunk header; the last argument is unused by all four.

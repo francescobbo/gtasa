@@ -102,7 +102,7 @@ void CFxManager::SetWindData(CVector* dir, float* strength) {
 void CFxManager::FreeUpParticle() {
     CFxSystem* sys;
     do {
-        int n = m_systems.Func_4b03d0();
+        int n = m_systems.GetCount();
         sys = (CFxSystem*)m_systems.GetAt(true, rand() % n);
     } while (sys->field_62_b5 || !sys->m_bp->FreePrtFromPrims(sys));
 }

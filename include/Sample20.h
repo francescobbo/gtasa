@@ -1,6 +1,6 @@
 #pragma once
 #include "PosWithFixedPoint.h"
-// A 20-byte track sample of Func_71fc50 (Vehicle.cpp, 0x71fc50): two shorts (a grid cell; the function compares
+// A 20-byte track sample of PlaceSampleOnSegment (Vehicle.cpp, 0x71fc50): two shorts (a grid cell; the function compares
 // them to place a point on the segment between two samples) and a position with fixed-point bytes, which it
 // interpolates (0x71fb10). The role of the shorts is not proved yet, so they are named by offset.
 struct Sample20 {

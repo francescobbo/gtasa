@@ -131,3 +131,4 @@ public:
     float adhesion[6][6];                       // +0x0 (from Stats.cpp)
     CSurfaceEntry entries[179];                 // +0x90 (from Stats.cpp)
 };
+extern CSurfaceInfos gSurfaceInfos; // 0xc0c750

@@ -1,4 +1,5 @@
 #include "EffectId.h"
+#include "WaterLevel.h"
 #include "Common.h"
 #include "ColourSet_577.h"
 #include "ColPoint.h"
@@ -92,7 +93,6 @@ extern int g_cdb230;
 extern bool gInfraredVision;
 extern char gPfxFade;
 extern char gCCTV;
-extern char gWaterFogScript;
 extern float gNightVisionSwitchOnFXCount;
 extern float gTimeStep;
 void AddDirectionalLight(void* world, float dx, float dy, float dz, float r, float g, float b);
@@ -160,7 +160,7 @@ extern CPolyBunch* gShadowPolyFree;
 extern short gShadowIndices_cdb2b8[24];
 CVector* FindPlayerCoors(CVector* out, int player);
 bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b);
-void Func_722b90(int x, int y, float* z, float a, float b);
+void AddWaveToResultAtGrid(int x, int y, float* z, float a, float b);
 float DistToLine(const CVector* a, const CVector* b, const CVector* p);
 extern float g_94d1e0;
 extern int g_94d224;
@@ -855,7 +855,7 @@ void CastShadowOnSectorListBuildings_749de0(CPtrList* list, float minX, float mi
                                             float fx, float fy, float sx, float sy, int intensity, int r, int g, int b,
                                             float zDist, float scale, CPolyBunch** polys, char* flag, int type);
 bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b); // 0x722bc0
-void Func_722b90(int x, int y, float* z, float a, float b);                                    // 0x722b90 (level at a grid point)
+void AddWaveToResultAtGrid(int x, int y, float* z, float a, float b);                                    // 0x722b90 (level at a grid point)
 // room for nIdx indices and nVerts vertices in the shadow batch (rendering it first when full)
 // 0x747a70
 void ReserveShadowBatch_747a70(int nIdx, int nVerts, unsigned short** idx, CIm3DVertex** verts) {
@@ -1265,7 +1265,7 @@ void RenderStoredShadows() {
                 for (int k = 0; k < 4; k++) {
                     CIm3DVertex* v = vtx + k;
                     float z = level;
-                    Func_722b90(x + ox[k], y + oy[k], &z, wa, wb);
+                    AddWaveToResultAtGrid(x + ox[k], y + oy[k], &z, wa, wb);
                     float dx = (float)(x + ox[k]) - s->pos.x;
                     float dy = (float)(y + oy[k]) - s->pos.y;
                     float dz = 0.0f - s->pos.z;
@@ -1560,7 +1560,7 @@ void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind) {
 
 
 // 0x74bdc0
-void StoreVehicleLightShadow_74bdc0(CVehicle* vehicle, uintptr_t idOffset, void* texture, CVector* position,
+void StoreVehicleLightShadow(CVehicle* vehicle, uintptr_t idOffset, void* texture, CVector* position,
                                     float frontX, float frontY, float sideX, float sideY,
                                     unsigned char red, unsigned char green, unsigned char blue, float rearRange) {
     int mode = gCamera.m_cams[gCamera.m_nActiveCam].m_nMode;

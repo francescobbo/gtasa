@@ -30,7 +30,7 @@ unsigned int CPlane::GenPlane_LastTimeGenerated; // 0xcb918c name: Android CPlan
 int CPlane::GenPlane_Status; // 0xcb9188 (1: a model is chosen, create when loaded) name: Android CPlane::GenPlane_Status (data layout order)
 int CPlane::GenPlane_ModelIndex; // 0xcb9184 name: Android CPlane::GenPlane_ModelIndex (data layout order)
 extern char gCutsceneProcessing;                              // 0xbd6f3e
-extern char g_c98fcc; // 0xc98fcc
+extern char gZoneGangStrengthSum; // 0xc98fcc
 extern short gWeatherRegion;                       // 0xd0d064
 int CountAircraft();                        // 0x7018c0
 bool AreWeInNoPlaneZone();                                // 0x701910
@@ -287,7 +287,7 @@ void PlaneGeneration() {
         if (CPlane::GenPlane_Status != 0)
             return;
     }
-    if (g_c98fcc) {
+    if (gZoneGangStrengthSum) {
         if (!Func_469de0() && gTimeMs > CPlane::GenPlane_LastTimeGenerated + 350000) {
             CPlane::GenPlane_Status = 1;
             CPlane::GenPlane_ModelIndex = 0x1f1;
@@ -301,7 +301,7 @@ void PlaneGeneration() {
         CPlane::GenPlane_ModelIndex = 0x1f1;
         return;
     }
-    if (CPlane::GenPlane_Status != 0 || gWeatherRegion == 0 || gWeatherRegion == 4 || g_c98fcc ||
+    if (CPlane::GenPlane_Status != 0 || gWeatherRegion == 0 || gWeatherRegion == 4 || gZoneGangStrengthSum ||
         gOldWeather == 0x13 || gNewWeather == 0x13 || gTimeMs <= CPlane::GenPlane_LastTimeGenerated + 200000 ||
         AreWeInNoBigPlaneZone() || PlayerVehicleKind35_702())
         return;

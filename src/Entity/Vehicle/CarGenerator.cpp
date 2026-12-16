@@ -76,8 +76,8 @@ bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector*
 extern char gVehicleNames[2940];
 extern float gWakeLifetime;
 bool __stdcall Func_6f5330(int a0, unsigned int* a1, char* a2);
-float Draft_54ced0(float x1, float y1, float x2, float y2);
-float Func_54c9d0(float param_1);
+float GetAngleBetweenPoints(float x1, float y1, float x2, float y2);
+float LimitAngleDegrees(float param_1);
 
 int AddCarGenerator(float x, float y, float z, float angle, int model, short c1, short c2, unsigned char force, unsigned char alarm, unsigned char lock, unsigned short minDelay, unsigned short maxDelay, unsigned char ipl, unsigned char flag2);
 void RemoveCarGeneratorsForIpl(unsigned char ipl);
@@ -93,24 +93,9 @@ bool __stdcall Func_6f5330(int a0, unsigned int* a1, char* a2);
 
 extern float gDoorMaxSpeed_6f5;
 extern float gDoorOpenThreshold_6f5;
-extern float g_94a640;
-extern float g_ca8964;
-extern float g_ca8968;
-extern float g_94a668;
-extern float g_cac8f0;
-extern float g_94a67c;
-extern float g_cac904;
-extern float g_94a6ac;
-extern float g_cac908;
-extern float g_94a6d8;
-extern float g_cac90c;
-extern float g_94a7b8;
-extern float g_cac930;
 extern CBuoyancy gBuoyancy;
 extern CHandlingMgr gHandlingMgr;
 extern float gDamageGroupFactor[7];
-extern float gBranchDraft_94a6f0;
-extern float g_94a7c4;
 extern float gTractionBase_Door;
 extern float g_94b358_6f3;
 extern float g_94a6c0;
@@ -118,18 +103,6 @@ extern float g_94a6bc;
 extern float g_94a6c8;
 extern float gPanelDampingMode2;
 extern float gPanelDamping;
-extern float g_94a784[13];
-extern float g_94a6f4[18];
-extern float g_94a760[9];
-extern float g_94a73c[9];
-extern float g_94a7c0;
-extern float g_cac910;
-extern float g_cac914;
-extern float g_cac918;
-extern float g_cac91c;
-extern float g_cac920;
-extern float g_cac924;
-extern unsigned int g_cac928;
 
 unsigned char gGeneratorsForced; // 0xca8970
 unsigned char gCarGenProcessCounter; // 0xca8971 name: Android CTheCarGenerators::ProcessCounter

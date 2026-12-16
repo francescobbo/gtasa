@@ -105,11 +105,11 @@ void Func_541b70();                                                    // 0x541b
 void Func_761290();                                                    // 0x761290
 void ShowFrame(RwCamera* cam);                                           // 0x637290
 extern int gScreenH;                                                   // 0xca3db4
-void Func_7612a0();         // 0x7612a0
+void DefinedState();         // 0x7612a0
 void Sprite2dInitPerFrame(); // 0x756aa0
 extern CAudioEngine AudioEngine;               // 0x93c998
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0: begin frame
-void Func_7612a0();                                    // 0x7612a0
+void DefinedState();                                    // 0x7612a0
 void FontRender();                                     // 0x737b80
 void Func_541b70();                                    // 0x541b70
 void Func_761290();                                    // 0x761290
@@ -221,17 +221,17 @@ bool SolveQuadratic(float a, float b, float c, float* x1, float* x2) {
 }
 
 // 0x54c9d0
-float Func_54c9d0(float param_1) {
-    while (param_1 >= 1.8e+02f)
-        param_1 -= 360.0;
-    if (param_1 < -1.8e+02f) {
+float LimitAngleDegrees(float angle) {
+    while (angle >= 1.8e+02f)
+        angle -= 360.0;
+    if (angle < -1.8e+02f) {
         do
-            param_1 += 360.0;
-        while (param_1 < -1.8e+02f);
+            angle += 360.0;
+        while (angle < -1.8e+02f);
     }
-    return param_1;
+    return angle;
 }
 // 0x54ced0
-float Draft_54ced0(float x1, float y1, float x2, float y2) {
+float GetAngleBetweenPoints(float x1, float y1, float x2, float y2) {
     return (float)(GetRadianAngleBetweenPoints(x1, y1, x2, y2) * 57.2957763671875);
 }

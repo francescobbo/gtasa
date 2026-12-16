@@ -43,7 +43,7 @@ extern CSurfaceInfos gSurfaceInfos;              // 0xc0c750
 extern float gTimeScale;                         // 0xc0fd58
 extern unsigned char gPlayerIndex;               // 0xc100bc
 extern unsigned gLightningFlashLength;           // 0xd0d018
-extern float gWind_d0d03c;                       // 0xd0d03c
+extern float gWindClipped;                       // 0xd0d03c
 extern float gSandstorm;                           // 0xd0d044
 extern float gLowFog;                            // 0xd0d04c
 extern short gWeatherRegion;                     // 0xd0d064

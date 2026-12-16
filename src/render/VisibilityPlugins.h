@@ -27,3 +27,9 @@ void SetClumpForAllAtomicsFlag(RwObject* clump, int flags); // 0x766980
 void SetAtomicRenderCB(RpAtomic* atomic, RpAtomicCallBackRender cb); // 0x766fb0
 void SetClumpPluginInt(void* clump, int a); // 0x767200
 int GetClumpPluginInt(void* clump); // 0x767220
+int GetAtomicModel(void* atomic); // 0x7668d0 (-1 none)
+CBaseModelInfo* GetAtomicModelInfo(RpAtomic* atomic); // 0x7668f0 the atomic's model info
+void SetUpgradeAtomicFlags(RpAtomic* atomic, unsigned flags); // 0x766920
+void AddUpgradeAtomicFlags(RpAtomic* atomic, unsigned short flags); // 0x766940
+RpAtomic* RenderVehicleHiDetail(RpAtomic* atomic); // 0x7679e0
+RpAtomic* RenderVehicleHiDetailAlpha(RpAtomic* atomic); // 0x7685e0

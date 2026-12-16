@@ -50,7 +50,6 @@
 #include "rw_api.h"
 #include "RwHelpers.h"
 #include "Game.h"
-extern char gForceVehicleLightsOff; // 0xcb92e8
 extern CRealTimeShadowManager gRealTimeShadows; // 0xcdb260
 class CEntity;
 class CPed;
@@ -68,12 +67,12 @@ void Func_541b70();                                                    // 0x541b
 void Func_761290();                                                    // 0x761290
 void ShowFrame(RwCamera* cam);                                           // 0x637290
 extern int gScreenH;                                                   // 0xca3db4
-void Func_7612a0();         // 0x7612a0
+void DefinedState();         // 0x7612a0
 void StreamingEnableTimer(); // 0x57a920
 void Sprite2dInitPerFrame(); // 0x756aa0
 extern CAudioEngine AudioEngine;               // 0x93c998
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0: begin frame
-void Func_7612a0();                                    // 0x7612a0
+void DefinedState();                                    // 0x7612a0
 void FontRender();                                     // 0x737b80
 void Func_541b70();                                    // 0x541b70
 void Func_761290();                                    // 0x761290
@@ -338,7 +337,7 @@ void CGame::ShutDownForRestart() {
     ShutdownTagsForRestart();
     ShutdownStuntJumpsForRestart();
     FindPlayerPed(0);
-    gForceVehicleLightsOff = 0;
+    CVehicle::ms_forceVehicleLightsOff = 0;
 }
 
 // 0x54c4d0

@@ -47,7 +47,7 @@ unsigned short g_93fe20 = 65535; // 0x93fe20
 unsigned short g_93fe28 = 65535; // 0x93fe28
 unsigned short g_93fe2c = 65535; // 0x93fe2c
 unsigned short g_93fe34 = 65535; // 0x93fe34
-unsigned short g_93fec0 = 65535; // 0x93fec0
+unsigned short gModelBeachball = 65535; // 0x93fec0
 unsigned short g_93ff84 = 65535; // 0x93ff84
 unsigned short g_93ff88 = 65535; // 0x93ff88
 unsigned short g_93ffa4 = 65535; // 0x93ffa4
@@ -139,7 +139,7 @@ bool CEntity::HasPreRenderEffects() {
     if (IsKind12_5426(mi) || (mi->m_nFlags & 0x7800) == 0x4800 || m_modelIndex == g_93fe20 ||
         m_modelIndex == g_93fe24 || m_modelIndex == g_93fe28 || m_modelIndex == g_93fe2c ||
         m_modelIndex == g_93fe34 || m_modelIndex == 0x159 || m_modelIndex == 0x156 || m_modelIndex == 0x158 ||
-        m_modelIndex == g_93fec0 || m_modelIndex == g_93ff68 || m_modelIndex == g_93ffa4 ||
+        m_modelIndex == gModelBeachball || m_modelIndex == g_93ff68 || m_modelIndex == g_93ffa4 ||
         m_modelIndex == g_93ff88 || m_modelIndex == g_93ffc8 || m_modelIndex == g_93ff84 ||
         m_modelIndex == g_93ffa0 || m_modelIndex == g_93ffe8 || IsGlassModel(this) ||
         m_type == 4 && (((CObject*)this)->m_objectFlags & 1) || IsTrafficLight(m_modelIndex) || // +0x140: a CObject field
@@ -1135,7 +1135,7 @@ CColModel* CEntity::GetColModel() {
     if (m_type == 2) {
         signed char i = ((CVehicle*)this)->m_vehicleSpecialColIndex; // type 2: a vehicle
         if (i > -1)
-            return gColModel + i;
+            return CVehicle::m_aSpecialColModel + i;
     }
     return gModelInfos[m_modelIndex]->m_pColModel;
 }
@@ -1379,7 +1379,7 @@ void CEntity::PreRender() {
                     level < EntPos_545(this)->z)
                     RegisterStreak((intptr_t)this, 0xff, 0xa0, 100, 0xff, a.x, a.y, a.z, b.x, b.y, b.z);
             }
-        } else if (id == g_93fec0) {
+        } else if (id == gModelBeachball) {
             d1 = VecSub_545(*CamPos_545(), *EntPos_545(this));
             if (d1.Magnitude() < 50.0f) {
                 p1 = *EntPos_545(this);

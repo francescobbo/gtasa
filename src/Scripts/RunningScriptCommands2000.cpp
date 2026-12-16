@@ -1,4 +1,5 @@
 #include "ScriptParam.h"
+#include "WaterLevel.h"
 #include "Checkpoint.h"
 #include "ColModel.h"
 #include "Maths.h"
@@ -114,7 +115,6 @@ void SetEntryExitFlag4000ByName(const char* name, char on); // 0x4425a0
 int Func_4a2f50(CBox* a, CBox* b, CVector* c, int d); // 0x4a2f50
 extern unsigned short gScriptTextIndex;               // 0xabc4d8 (current script text line)
 extern int gChainControl;                                                    // 0xc09ad8
-extern char gWaterFogScript;                                                        // 0x94bd45
 extern char gDisplayHud;                                                        // 0xabbe20
 CVector* Multiply3x3_MV(CVector* out, void* m, CVector* v);                  // 0x5b3260 rotation only
 float FindGroundZFor2DCoord(float x, float y);                               // 0x5829f0
@@ -294,9 +294,9 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
                     CPedIntelligence* intel = ped->m_intelligence;
                     if (intel->GetTaskSwim()) {
                         CTaskSimpleSwim* tp = (CTaskSimpleSwim*)ped->m_intelligence->GetTaskSwim();
-                        tp->field_14 = pos.x;
-                        tp->field_18 = pos.y;
-                        tp->field_1c = pos.z;
+                        tp->m_vecPos.x = pos.x;
+                        tp->m_vecPos.y = pos.y;
+                        tp->m_vecPos.z = pos.z;
                         return 0;
                     }
                 }
@@ -493,7 +493,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             return 0;
         case 0x7fa: // 0xc09ad8 = 3, 0x94bd45 off
             gChainControl = 3;
-            gWaterFogScript = 0;
+            CWaterLevel::m_bWaterFogScript = 0;
             return 0;
         case 0x7fb: { // entry exits named (name): flag 0x4000 set / cleared
             char name[8];
@@ -554,7 +554,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             if (gScriptParams[1].iParam)
                 v->AddVehicleUpgrade(gModel);
             else
-                v->Func_719ba0(gModel);
+                v->RemoveVehicleUpgrade(gModel);
             return 0;
         }
         case 0x800: // condition: 0x444000

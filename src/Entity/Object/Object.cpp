@@ -73,7 +73,7 @@ void CObject::SetDummy(CEntity* e) {
     e->RegisterReference((&m_pDummyObject));
 }
 
-extern RwTexture* g_bc5bb8;                  // 0xbc5bb8
+extern RwTexture* gCurrentVehicleTexture;                  // 0xbc5bb8
 // with the 0x2000000 flag clear: sets the colour of field_14a's model for type-3 objects with flag 0x80,
 // then the entity's slot 18
 // 0x5b6060
@@ -83,7 +83,7 @@ void CObject::Render() {
         return;
     if (m_vehicleModelIndex != -1 && m_objectType == 3 && (f & 0x80)) {
         CVehicleModelInfo* model = (CVehicleModelInfo*)gModelInfos[m_vehicleModelIndex];
-        g_bc5bb8 = m_vehicleTexture;
+        gCurrentVehicleTexture = m_vehicleTexture;
         model->SetColours(m_nCarColor[0], m_nCarColor[1], m_nCarColor[2], m_nCarColor[3]);
     }
     CEntity::Render();
@@ -168,7 +168,7 @@ void CObject::SetChainLength(float f) { gChains[FindRecord((intptr_t)this)].m_fW
 CEntity* CObject::GetChainHeldEntity() { return gChains[FindRecord((intptr_t)this)].held; }
 
 // 0x5b62c0
-void CObject::ReleaseChainHeldEntity() { gChains[FindRecord((intptr_t)this)].Func_56c140(); }
+void CObject::ReleaseChainHeldEntity() { gChains[FindRecord((intptr_t)this)].DropHeldEntity(); }
 
 // 0x5b6470
 void CObject::LockDoor() {
@@ -181,7 +181,7 @@ void ClearModelFlag4(int id);                          // 0x40a130
 void RemoveFromWaitingForBrain(CEntity* o, short brain); // 0x46fc20
 void RemoveColRef(int slot);                           // 0x41b560
 void AddColRef(int slot);                              // 0x41b530
-void RemoveTxdRef_766090(int slot);                    // 0x766090
+void ReleaseTxdAndRemoveIfUnused(int slot);                    // 0x766090
 // list node {object, next, prev} of the object list headed at 0xc2e000
 extern CPtrListDouble gListObjectsWithControlCode; // 0xc2e000 (the list head is its first word)
 void PtrNodeDoubleFree(CPtrNodeDouble* n);        // 0x567e80
@@ -262,7 +262,7 @@ CObject::~CObject() {
     if (m_vehicleModelIndex != -1)
         gModelInfos[m_vehicleModelIndex]->RemoveRef();
     if (m_vehicleTxd != -1)
-        RemoveTxdRef_766090(m_vehicleTxd);
+        ReleaseTxdAndRemoveIfUnused(m_vehicleTxd);
     if (m_objectType == 3 && gNumTempObjects > 0)
         gNumTempObjects--;
     RemoveFromControlCodeList();
@@ -1166,7 +1166,7 @@ float ColTop_56d(CEntity* e); // 0x56c910 e's col model box top (max z)
 // 0x5b8c10
 void CObject::GrabObjectToCarryWithRope(CEntity* e) {
     int i = FindRecord((intptr_t)this);
-    gChains[i].Func_56c140();
+    gChains[i].DropHeldEntity();
     CEntity** held = &gChains[i].held;
     *held = e;
     e->RegisterReference(held);

@@ -244,7 +244,7 @@ void CTaskSimpleCarJumpOut::ComputeAnimID(int* group, int* anim) {
     }
     int animID = *anim;
     unsigned char g = field_10->m_pHandling->m_nAnimGroup;
-    *group = gVehicleAnimGroups[g].Func_71e250(animID);
+    *group = gVehicleAnimGroups[g].GetDoorAnimIndex(animID);
 }
 
 // 0x66c7e0
@@ -817,9 +817,9 @@ bool CTaskSimpleCarSetPedInAsPassenger::ProcessPed(CPed* p) {
         }
     }
     if (seat != -1)
-        m_TargetVehicle->Func_70b4e0(ped, seat);
+        m_TargetVehicle->ApplyPedBoardingForceAtSeat(ped, seat);
     else
-        m_TargetVehicle->Func_70b3a0(ped);
+        m_TargetVehicle->ApplyPedBoardingForce(ped);
     ped->Func_5fbed0();
     ped->SetMoveState(0);
     ped->SetMoveAnim();
@@ -974,7 +974,7 @@ void CTaskSimpleCarJumpOut::StartJumpOutAnim(CPed* p) {
             break;
     }
     unsigned char g = field_10->m_pHandling->m_nAnimGroup;
-    int group = gVehicleAnimGroups[g].Func_71e250(anim);
+    int group = gVehicleAnimGroups[g].GetDoorAnimIndex(anim);
     field_c = CAnimManager::BlendAnimation(ped->m_rwObject, group, anim, 8.0f);
     field_c->SetFinishCallback(Func_66c7e0, this);
 }
@@ -1112,7 +1112,7 @@ float g_9479ac_66e = 0.01f; // 0x9479ac (0.01)
 float g_9479b0_66e = 10.0f; // 0x9479b0 (10.0)
 extern float gTimeStep;                                                          // 0xc0fd50
 static inline int AnimGroup_66e(CVehicle* veh, int anim) {
-    return gVehicleAnimGroups[veh->m_pHandling->m_nAnimGroup].Func_71e250(anim);
+    return gVehicleAnimGroups[veh->m_pHandling->m_nAnimGroup].GetDoorAnimIndex(anim);
 }
 
 // a copy (the ctor inlined)
@@ -1177,7 +1177,7 @@ void CTaskSimpleCarGetIn::StartAnim_670c80(CPed* ped) {
         case 0x12: anim = 0x16b; break;
         default: break;
     }
-    int group = gVehicleAnimGroups[m_veh->m_pHandling->m_nAnimGroup].Func_71e250(anim);
+    int group = gVehicleAnimGroups[m_veh->m_pHandling->m_nAnimGroup].GetDoorAnimIndex(anim);
     if (group == 0x6b && m_door == 10) {
         CVehicle* v = m_veh;
         if (v->IsDoorMissingU32(10) || !m_veh->IsDoorClosedU32(m_door))
@@ -1377,7 +1377,7 @@ void CTaskSimpleCarGetOut::GetAnimIds_66c3f0(int* group, int* anim) {
         case 8: *anim = 0x176; break;
         case 9: *anim = 0x178; break;
     }
-    *group = VehAnimGroup_66c(m_veh)->Func_71e250(*anim);
+    *group = VehAnimGroup_66c(m_veh)->GetDoorAnimIndex(*anim);
 }
 
 // done when the vehicle is gone, or when the anim finished (with cheat 0x9e0c8c a player's vehicle
@@ -1481,7 +1481,7 @@ void CTaskSimpleCarSlowDragPedOut::GetAnimIds_66d1d0(int* group, int* anim) {
         case 9: *anim = 0x16d; break;
         case 0x12: *anim = 0x16e; break;
     }
-    *group = gVehicleAnimGroups[m_Vehicle->m_pHandling->m_nAnimGroup].Func_71e250(*anim);
+    *group = gVehicleAnimGroups[m_Vehicle->m_pHandling->m_nAnimGroup].GetDoorAnimIndex(*anim);
 }
 
 // the drag anim finished: the door anim at its end, an automobile's door one state further
@@ -1525,7 +1525,7 @@ void CTaskSimpleCarSlowBeDraggedOut::GetAnimIds_66d400(int* group, int* anim) {
         case 8:
         case 9: *anim = 0x17b; break;
     }
-    *group = gVehicleAnimGroups[field_10->m_pHandlingData[0xde]].Func_71e250(*anim);
+    *group = gVehicleAnimGroups[field_10->m_pHandlingData[0xde]].GetDoorAnimIndex(*anim);
 }
 
 // 0x66d490
@@ -1724,7 +1724,7 @@ void CTaskSimpleCarFallOut::GetAnimIds_66e050(int* group, int* anim) {
         *anim = 0x183;
     else
         *anim = 0x184;
-    *group = gVehicleAnimGroups[field_10->m_pHandlingData[0xde]].Func_71e250(*anim);
+    *group = gVehicleAnimGroups[field_10->m_pHandlingData[0xde]].GetDoorAnimIndex(*anim);
 }
 
 // 0x66e0b0
@@ -1976,7 +1976,7 @@ void CTaskSimpleCarFallOut::StartAnim_672e50(CPed* ped) {
     Func_675dc0(ped);
     int anim = (m_Door == 10 || m_Door == 11) ? 0x183 : 0x184;
     unsigned char g = field_10->m_pHandling->m_nAnimGroup;
-    int group = gVehicleAnimGroups[g].Func_71e250(anim);
+    int group = gVehicleAnimGroups[g].GetDoorAnimIndex(anim);
     m_Anim = CAnimManager::BlendAnimation(ped->m_rwObject, group, anim, 1000.0f);
     m_Anim->SetFinishCallback(FallOutAnimFinished_66e0b0, this);
 }
@@ -2126,9 +2126,9 @@ bool CTaskSimpleCarSetPedSlowDraggedOut::ProcessPed(CPed* p) {
     off.z = gSeatOffset_ca6418[2];
     CVector entry;
     if (field_c == 8 || field_c == 9)
-        entry = gVehicleAnimGroups[field_8->m_pHandlingData[0xde]].GetEntryPoint_71e460(6);
+        entry = gVehicleAnimGroups[field_8->m_pHandlingData[0xde]].GetDoorEntryPoint(6);
     else
-        entry = gVehicleAnimGroups[field_8->m_pHandlingData[0xde]].GetEntryPoint_71e460(5);
+        entry = gVehicleAnimGroups[field_8->m_pHandlingData[0xde]].GetDoorEntryPoint(5);
     CVector d;
     d.x = entry.x - off.x;
     d.y = entry.y - off.y;
@@ -2288,7 +2288,7 @@ void CTaskSimpleCarOpenDoorFromOutside::StartAnim_6704b0(CPed* ped) {
         case 9: anim = 0x166; break;
         default: break;
     }
-    int group = gVehicleAnimGroups[m_veh->m_pHandling->m_nAnimGroup].Func_71e250(anim);
+    int group = gVehicleAnimGroups[m_veh->m_pHandling->m_nAnimGroup].GetDoorAnimIndex(anim);
     m_anim = CAnimManager::BlendAnimation(ped->m_rwObject, group, anim, 4.0f);
     m_anim->SetFinishCallback(CTaskSimpleCarOpenDoorFromOutside::FinishAnimCB_66afb0, this);
 }
@@ -2298,7 +2298,7 @@ void CTaskSimpleCarOpenDoorFromOutside::StartAnim_6704b0(CPed* ped) {
 // 0x6705d0
 void CTaskSimpleCarOpenLockedDoorFromOutside::StartAnim_6705d0(CPed* ped) {
     int anim = (m_door == 10 || m_door == 11) ? 0x185 : 0x186;
-    int group = gVehicleAnimGroups[m_veh->m_pHandling->m_nAnimGroup].Func_71e250(anim);
+    int group = gVehicleAnimGroups[m_veh->m_pHandling->m_nAnimGroup].GetDoorAnimIndex(anim);
     m_anim = CAnimManager::BlendAnimation(ped->m_rwObject, group, anim, 4.0f);
     m_anim->SetFinishCallback(OpenLockedDoorAnimFinished, this);
 }
@@ -2334,7 +2334,7 @@ void CTaskSimpleCarCloseDoorFromInside::StartAnim_670850(CPed* ped) {
         case 9: anim = 0x172; break;
         default: break;
     }
-    int group = gVehicleAnimGroups[field_10->m_pHandling->m_nAnimGroup].Func_71e250(anim);
+    int group = gVehicleAnimGroups[field_10->m_pHandling->m_nAnimGroup].GetDoorAnimIndex(anim);
     field_c = CAnimManager::BlendAnimation(ped->m_rwObject, group, anim, 1000.0f);
     field_c->SetFinishCallback(CloseDoorInAnimFinished_66b4a0, this);
 }
@@ -2399,7 +2399,7 @@ void ShuffleAnimFinished(CAnimBlendAssociation*, void*); // 0x66b9d0 anim finish
 
 // 0x670e00
 void CTaskSimpleCarShuffle::StartAnim_670e00(CPed* ped) {
-    int group = gVehicleAnimGroups[m_Car->m_pHandling->m_nAnimGroup].Func_71e250(0x174);
+    int group = gVehicleAnimGroups[m_Car->m_pHandling->m_nAnimGroup].GetDoorAnimIndex(0x174);
     m_Anim = CAnimManager::BlendAnimation(ped->m_rwObject, group, 0x174, 1000.0f);
     m_Anim->SetFinishCallback(ShuffleAnimFinished, this);
 }
@@ -2442,7 +2442,7 @@ void CTaskSimpleCarSlowDragPedOut::StartAnim_671df0(CPed* ped) {
         case 0x11:
         default: break;
     }
-    int group = gVehicleAnimGroups[m_Vehicle->m_pHandling->m_nAnimGroup].Func_71e250(anim);
+    int group = gVehicleAnimGroups[m_Vehicle->m_pHandling->m_nAnimGroup].GetDoorAnimIndex(anim);
     m_AnimAssoc = CAnimManager::BlendAnimation(ped->m_rwObject, group, anim, 1000.0f);
     m_AnimAssoc->SetFinishCallback(SlowDragAnimFinished_66d250, this);
 }
@@ -2498,7 +2498,7 @@ void CTaskSimpleCarSlowBeDraggedOut::StartAnim_672040(CPed* ped) {
         case 9: anim = 0x17b; break;
         default: break;
     }
-    int group = gVehicleAnimGroups[field_10->m_pHandlingData[0xde]].Func_71e250(anim);
+    int group = gVehicleAnimGroups[field_10->m_pHandlingData[0xde]].GetDoorAnimIndex(anim);
     field_c = CAnimManager::BlendAnimation(ped->m_rwObject, group, anim, 1000.0f);
     field_c->SetFinishCallback(Func_66d470, this);
     field_19 = (field_c->flags >> 11) & 1;

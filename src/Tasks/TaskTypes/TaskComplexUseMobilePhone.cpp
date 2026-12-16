@@ -27,6 +27,7 @@
 #include "Ped.h"
 #include "Camera.h"
 #include "Matrix.h"
+extern float g_948e1c; // 0x948e1c
 #include "Vehicle.h"
 #include "Timer.h"
 #include "Brains.h"
@@ -840,17 +841,18 @@ CTask* CTaskComplexUseGoggles::ControlSubTask(CPed* p) {
 // out of the water by climbing (the swim task found a climb point), else done
 // 0x657610
 CTask* CTaskComplexInWater::CreateNextSubTask(CPed* p) {
-    CPed* ped = p;
-    if (m_pSubTask->GetTaskType() != 0x518)
-        return 0;
-    CTaskSimpleSwim* swim = (CTaskSimpleSwim*)m_pSubTask;
-    if (!swim->m_pEntity)
-        return 0;
-    ped->m_nPedFlags |= 0x200;
-    unsigned char how = 1;
-    if (swim->climb_point.z - ped->GetPosition()->z < 1.4f)
-        how = 2;
-    return new CTaskSimpleClimb(swim->m_pEntity, &swim->climb_point.x, swim->climb_heading, swim->field_4c, how, 0);
+    CTask* next = 0;
+    if (m_pSubTask->GetTaskType() == 0x518) {
+        CTaskSimpleSwim* swim = (CTaskSimpleSwim*)m_pSubTask;
+        if (swim->m_pEntity) {
+            p->m_nPedFlags |= 0x200;
+            unsigned char how = 1;
+            if (swim->climb_point.z - PLACEABLE_POS(p)->z < g_948e1c)
+                how = 2;
+            next = new CTaskSimpleClimb(swim->m_pEntity, &swim->climb_point.x, swim->climb_heading, swim->field_4c, how, 0);
+        }
+    }
+    return next;
 }
 
 // swims (players, swimmer models, group members following a player leader, mission peds going to a

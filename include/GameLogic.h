@@ -14,4 +14,5 @@ class CPed;
 void CGameLogic_PassTime(int minutes); // 0x444150
 float TrainScriptProximity(CVector position, CVector velocity, char bothDirections, CVector* out); // 0x444580
 bool IsPlayerAllowedToGoInThisDirection(CPed* ped, CVector dir, float f); // 0x444bb0
+char IsOtherPlayerPed(const CPed* ped); // 0x444dd0
 extern int gGameLogicState; // 0x9e2358

@@ -75,7 +75,7 @@ void FontSetColor(CRGBA c);
 void FontSetFontStyle(unsigned char a);
 extern int gNumTempVerts;
 extern int gNumTempIndices;
-void Func_551d80();
+void LittleTest();
 void ShutdownMarkers3d();
 extern CAudioEngine AudioEngine;
 extern float gMarkerPhase;
@@ -111,7 +111,7 @@ void Render3dMarkers();
 __declspec(noinline) bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear);
 extern char gRenderingMirror;
 bool CanUseStencilShadows();
-void Func_7612a0();
+void DefinedState();
 void Func_54e2b0();
 void RenderPedWeapons();
 void AddBulletLine(CVector* start, CVector* end, float width, unsigned duration, unsigned char alpha);
@@ -296,7 +296,7 @@ void UpdateSkidmarks() {
     }
 }
 extern float gTimeStep;                   // 0xc0fd50
-void RegisterWheelSkidmark_718(uintptr_t key, CVector* point, float dirX, float dirY, int type, char* flags,
+void RegisterWheelSkidmark(uintptr_t key, CVector* point, float dirX, float dirY, int type, char* flags,
                                float size); // 0x74cd20
 // each skidmark as a strip 0.1 above its points, darker by 0x943ff0, alpha 128 inside (0 at the ends
 // of a fading one), the whole fading out between fadeStart and fadeEnd
@@ -350,7 +350,7 @@ void RenderSkidmarks() {
             v[1].u = 1.0f;
             v[1].v = t;
         }
-        Func_551d80();
+        LittleTest();
         if (RwIm3DTransform(gTempVerts, k->count * 2 + 2, 0, 1)) {
             RwIm3DRenderIndexedPrimitive(3, gSkidIndices_ce67c8, k->count * 6);
             RwIm3DEnd();
@@ -363,7 +363,7 @@ void RenderSkidmarks() {
 
 
 // 0x74cd20
-void RegisterWheelSkidmark_718(uintptr_t key, CVector* point, float dirX, float dirY, int type, char* flags,
+void RegisterWheelSkidmark(uintptr_t key, CVector* point, float dirX, float dirY, int type, char* flags,
                                float size) {
     if (gReplayMode == 1)
         return;
@@ -466,7 +466,7 @@ void Func_74d220(uintptr_t key, CVector* point, float dirX, float dirY, char* mu
         type = 3;
     else if (*muddy)
         type = 1;
-    RegisterWheelSkidmark_718(key, point, dirX, dirY, type, bloody, size);
+    RegisterWheelSkidmark(key, point, dirX, dirY, type, bloody, size);
 }
 
 // 0x74d270

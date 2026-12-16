@@ -5427,7 +5427,7 @@ void CAutomobile::ProcessControlInputs(int control) {
         m_bit5_428 = hb;
     }
 
-    if (gUseMouse3rdPerson && gEnableMouseSteering) {
+    if (gUseMouse3rdPerson && CVehicle::m_bEnableMouseSteering) {
         if (MouseMovement(CPad::GetPad(pad)).x != 0.0f || (fabsf(m_fRawSteerAngle) > 0.0f && CVehicle::m_nLastControlInput == 2 &&
              !CPad::GetPad(pad)->GetSteeringLeftRight())) {
             if (!CPad::GetPad(pad)->NewState.m_bVehicleMouseLook)

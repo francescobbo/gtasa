@@ -76,7 +76,7 @@ extern unsigned short gModelId_93feb0; // 0x93feb0
 extern unsigned short gModelId_93feb4; // 0x93feb4
 extern unsigned short g_93feb8; // 0x93feb8
 extern unsigned short g_93febc; // 0x93febc
-extern unsigned short g_93fec0; // 0x93fec0
+extern unsigned short gModelBeachball; // 0x93fec0
 extern unsigned short gModelId_93fec4; // 0x93fec4
 extern unsigned short gModelId_93fec8; // 0x93fec8
 extern unsigned short gModelJellyfish; // 0x93fecc
@@ -93,14 +93,14 @@ extern unsigned short g_93fef4; // 0x93fef4
 extern unsigned short g_93fef8; // 0x93fef8
 extern unsigned short gModelId_93fefc; // 0x93fefc
 extern unsigned short gModelId_93ff00; // 0x93ff00
-extern unsigned short gModelId_93ff04; // 0x93ff04
-extern unsigned short gModelId_93ff08; // 0x93ff08
-extern unsigned short gModelId_93ff0c; // 0x93ff0c
-extern unsigned short gModelId_93ff10; // 0x93ff10
-extern unsigned short g_93ff14; // 0x93ff14
-extern unsigned short gModelId_93ff18; // 0x93ff18
-extern unsigned short g_93ff1c; // 0x93ff1c
-extern unsigned short g_93ff20; // 0x93ff20
+extern unsigned short gModelLoungeWoodUp; // 0x93ff04
+extern unsigned short gModelLoungeTowelUp; // 0x93ff08
+extern unsigned short gModelLoungeWoodDn; // 0x93ff0c
+extern unsigned short gModelLotion; // 0x93ff10
+extern unsigned short gModelBeachTowel01; // 0x93ff14
+extern unsigned short gModelBeachTowel02; // 0x93ff18
+extern unsigned short gModelBeachTowel03; // 0x93ff1c
+extern unsigned short gModelBeachTowel04; // 0x93ff20
 extern unsigned short g_93ff24; // 0x93ff24
 extern unsigned short gModelId_93ff28; // 0x93ff28
 extern unsigned short g_93ff2c; // 0x93ff2c
@@ -138,13 +138,13 @@ extern unsigned short g_93ffd0; // 0x93ffd0
 extern unsigned short gModelId_93ffd4; // 0x93ffd4
 extern unsigned short gModel_93ffdc; // 0x93ffdc
 extern unsigned short g_93ffe0; // 0x93ffe0
-extern unsigned short gModelId_93ffe4; // 0x93ffe4
+extern unsigned short gModelWheelOr1; // 0x93ffe4
 extern unsigned short g_93ffe8; // 0x93ffe8
-extern unsigned short gModel_93ffec; // 0x93ffec
-extern unsigned short gModel_93fff0; // 0x93fff0
-extern unsigned short gModel_93fff4; // 0x93fff4
+extern unsigned short gModelNitroSmall; // 0x93ffec
+extern unsigned short gModelNitroLarge; // 0x93fff0
+extern unsigned short gModelNitroTwin; // 0x93fff4
 extern unsigned short gModel; // 0x93fff8
-extern unsigned short gModel_93fffc; // 0x93fffc
+extern unsigned short gModelStereo; // 0x93fffc
 extern unsigned short gModelA; // 0x940000
 extern unsigned short g_940004; // 0x940004
 extern unsigned short gModelB; // 0x940008
@@ -199,25 +199,10 @@ extern unsigned int gNumStuntJumpsCompleted; // 0xb120d0
 extern int gbCineyCamProcessedOnFrame; // 0xbfc07c
 // .data / .bss of the vehicle code (Vehicle.cpp)
 extern unsigned short TOWTRUCK_HOIST_DOWN_LIMIT; // 0x94a3f4
-extern float g_94ba14; // 0x94ba14
-extern float g_94ba18; // 0x94ba18
-extern float g_94ba20; // 0x94ba20
-extern float g_94ba24; // 0x94ba24
-extern float g_94ba28; // 0x94ba28
-extern float g_94ba2c; // 0x94ba2c
-extern unsigned int g_94ba30; // 0x94ba30
-extern unsigned int g_94ba34; // 0x94ba34
-extern float g_94bbd0; // 0x94bbd0
-extern float g_94bbd4; // 0x94bbd4
-extern float g_94bbd8; // 0x94bbd8
 extern float gSunDirs[16][3]; // 0xc0fc58 sun direction per time-cycle index (TimeCycle.cpp's table; was g_c0fc58/5c/60)
 extern float gTimeStep; // 0xc0fd50
 extern unsigned char gPlayerIndex; // 0xc100bc
 extern unsigned short gScanCode; // 0xc100c0
 class CPtrListDouble;
-extern struct RpClump* g_cb9228; // 0xcb9228
 class CEntity;
-extern CEntity* gSpecialColVehicles_cb92d8[4]; // 0xcb92d8 (vehicles with their own col model copy)
-extern char g_cb92e9; // 0xcb92e9
-extern unsigned int g_cb92ec; // 0xcb92ec
 extern float gSunGlare; // 0xd0d030

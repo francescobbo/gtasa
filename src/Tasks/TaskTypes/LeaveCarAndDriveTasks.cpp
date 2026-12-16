@@ -57,7 +57,7 @@ void Func_660030(CAnimBlendAssociation* assoc, void* data);     // 0x660030
 void CTaskSimpleCarDrive::StartAnimDoorCloseRolling(CPed* ped) {
     CVehicle* veh = ped->m_pVehicle;
     auto animGroup = veh->m_pHandling->m_nAnimGroup;
-    int group = gVehicleAnimGroups[animGroup].Func_71e250(0x182);
+    int group = gVehicleAnimGroups[animGroup].GetDoorAnimIndex(0x182);
     CAnimBlendAssociation* a = CAnimManager::AddAnimation(ped->m_rwObject, group, 0x182);
     m_pAnimCloseDoorRolling = a;
     a->SetFinishCallback(Func_660030, this);

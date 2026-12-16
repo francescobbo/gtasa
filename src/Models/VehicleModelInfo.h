@@ -141,6 +141,16 @@ typedef char CVehicleModelInfo_size_check[sizeof(CVehicleModelInfo) == 0x308 || 
 // Defined in VehicleModelInfo.cpp
 struct RpAtomic;
 struct RwObject;
+struct RpMaterial;
+struct RwTexture;
+class CVehicle;
 RpAtomic* SetAtomicRenderByFlags(RpAtomic* atomic, void* data); // 0x4d1a10 RpClump atomic callback
 RwObject* SetAtomicFlagCB(RwObject* a0, void* a1); // 0x4d1e90
 RwObject* ClearAtomicFlagCB(RwObject* a0, void* a1); // 0x4d1eb0
+extern unsigned char gChosenExtras[2]; // 0xbc5b34 the two chosen extras
+extern RwTexture* gCurrentVehicleTexture; // 0xbc5bb8
+RpMaterial* HasAlphaMaterialCB(RpMaterial* mat, void* data); // 0x4d1a40
+void SetupVehicleClumpMaterials(RwObject* clump); // 0x4d2750
+RpAtomic* VehicleAtomicNoOp(RpAtomic* atomic, int); // 0x4d2be0 (second argument: callers push 0, never read)
+int GetMaxPassengersForModel(int id); // 0x4d2ca0
+void SetupEditableMaterials(CVehicle* vehicle); // 0x4d2fe0

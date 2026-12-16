@@ -121,7 +121,7 @@ void IncrementStat(unsigned short stat, float v);
 void SetPedSlots(int* models);
 void EverybodyAttacksPlayerCheat();
 void MoreBulkCall_43b160();
-void Func_5bc1d0(CPed*, char);
+void RebuildPlayerClothes(CPed*, char);
 void RequestModel(int, int);
 void ResortCarLists();
 void SetModelIsDeletable(int);
@@ -405,7 +405,7 @@ void MoneyArmourHealthCheat() {
 }
 
 void SetPedSlots(int* models); // 0x40ce10
-void Func_5bc1d0(CPed*, char);                   // 0x5bc1d0
+void RebuildPlayerClothes(CPed*, char);                   // 0x5bc1d0
 
 // cheat 4: the wanted level + 2, at most 6 (CWanted::CheatWantedLevel through 0x626b90; the min is a macro:
 // the original reads the level again for the result)
@@ -488,14 +488,14 @@ void BlackCarsCheat() {
 void FatCheat() {
     SetStatValue(0x15, 1000.0f);
     if (FindPlayerPed(-1)->m_pedState != 0x32)
-        Func_5bc1d0(FindPlayerPed(-1), 0);
+        RebuildPlayerClothes(FindPlayerPed(-1), 0);
 }
 
 // 0x43b540
 void MuscleCheat() {
     SetStatValue(0x17, 1000.0f);
     if (FindPlayerPed(-1)->m_pedState != 0x32)
-        Func_5bc1d0(FindPlayerPed(-1), 0);
+        RebuildPlayerClothes(FindPlayerPed(-1), 0);
 }
 
 // 0x43b580
@@ -503,7 +503,7 @@ void SkinnyCheat() {
     SetStatValue(0x15, 0.0f);
     SetStatValue(0x17, 0.0f);
     if (FindPlayerPed(-1)->m_pedState != 0x32)
-        Func_5bc1d0(FindPlayerPed(-1), 0);
+        RebuildPlayerClothes(FindPlayerPed(-1), 0);
 }
 
 // 0x43b5d0
@@ -551,7 +551,7 @@ void BeachPartyCheat() {
 
         ped = FindPlayerPed(-1);
         if (ped->m_pedState != 0x32) {
-            Func_5bc1d0(FindPlayerPed(-1), 0);
+            RebuildPlayerClothes(FindPlayerPed(-1), 0);
         }
         ForceWeatherNow(0);
         Func_43be70(0x29);
@@ -605,7 +605,7 @@ void LoveConquersAllCheat() {
         uVar1->m_playerData->m_pPedClothesDesc->Func_5bbef0("gimpleg", "gimpleg", 0x11);
         uVar1 = FindPlayerPed(-1);
         if (uVar1->m_pedState != 0x32) {
-            Func_5bc1d0(FindPlayerPed(-1), '\0');
+            RebuildPlayerClothes(FindPlayerPed(-1), '\0');
         }
     }
     return;
@@ -728,7 +728,7 @@ void FunhouseCheat() {
 
         ped = FindPlayerPed(-1);
         if (ped->m_pedState != 0x32) {
-            Func_5bc1d0(FindPlayerPed(-1), 0);
+            RebuildPlayerClothes(FindPlayerPed(-1), 0);
         }
         Func_43be70(0x46);
         ResortCarLists();
@@ -1066,7 +1066,7 @@ void CountrysideInvasionCheat() {
         pvVar1->m_playerData->m_pPedClothesDesc->Func_5bbef0("countrytr", "countrytr", 0x11);
         pvVar1 = FindPlayerPed(-1);
         if (pvVar1->m_pedState != 0x32) {
-            Func_5bc1d0(FindPlayerPed(-1), (char)0);
+            RebuildPlayerClothes(FindPlayerPed(-1), (char)0);
         }
         if (gCheatActive[41] != '\0') {
             BeachPartyCheat();

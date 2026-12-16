@@ -24,7 +24,7 @@ bool Func_624a40(CVector* pos);                             // 0x624a40
 void Func_66b690(CAnimBlendAssociation* assoc, void* task); // 0x66b690 (anim callback)
 void* EventNew(int size);                                   // 0x4bd3d0 CEvent operator new (event pool)
 static inline int AnimGroup_66e(CVehicle* veh, int anim) {
-    return gVehicleAnimGroups[veh->m_pHandling->m_nAnimGroup].Func_71e250(anim);
+    return gVehicleAnimGroups[veh->m_pHandling->m_nAnimGroup].GetDoorAnimIndex(anim);
 }
 extern float g_9479b0_66e;
 extern float g_9479ac_66e;

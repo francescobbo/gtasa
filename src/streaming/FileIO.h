@@ -11,3 +11,6 @@ int FileClose(FILE* f);                               // 0x548970
 
 // Defined in FileIO.cpp
 int FileLoad(const char* name, char* buf, int size, const char* mode); // 0x548830
+
+// Defined in Models/ModelFileLoad.cpp
+char* LoadLine(FILE* f); // 0x547000

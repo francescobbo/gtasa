@@ -3004,7 +3004,7 @@ void AddBulletLine(CVector* start, CVector* end, float width, unsigned duration,
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal);   // 0x725b30
 extern int gScreenH;                                                          // 0xca3db4 (screen height)
 extern float gTimeStep;         // 0xc0fd50
-float Draft_54ced0(float x1, float y1, float x2, float y2);                                          // 0x54ced0 (result unused here)
+float GetAngleBetweenPoints(float x1, float y1, float x2, float y2);                                          // 0x54ced0 (result unused here)
 char StartFireAt(CVector pos, int gen, int a5, char script, float dist);                        // 0x54a170
 void DoDriveByAutoAiming(CPlayerPed* owner, CVehicle* skip, float* from, float* to, char secondPass);                   // 0x770740 (defined above)
 
@@ -3216,7 +3216,7 @@ bool CWeapon::Func_771be0(CEntity* owner, float* from, CEntity* target, float* a
             pos = &EntPos_76d(target)->x;
         else
             pos = aim;
-        Draft_54ced0(pos[0], pos[1], org.x, org.y);
+        GetAngleBetweenPoints(pos[0], pos[1], org.x, org.y);
         l20.x = 0.0f;
         l20.y = 0.0f;
         l20.z = 0.0f;
@@ -3699,7 +3699,7 @@ bool CWeapon::Func_772d40(CVehicle* vehicle, bool left, bool right) {
 }
 
 // ---- 0x772e30: callees and data, named by address (one name per address in this unit)
-bool Func_720900(CVector from, CVector to, CVector* out);                                                     // 0x720900
+bool TestLineAgainstWater(CVector from, CVector to, CVector* out);                                                     // 0x720900
 void Func_57c3b0();                                                                                           // 0x57c3b0
 extern float g_c100ac;                                                                                            // 0xc100ac
 float g_94d9c8 = 0.05f, g_94d9c0 = 5.0f, g_94d9bc = 0.75f, g_94d9c4 = 0.0062831854f;                                                              // 0x94d9c8 / c0 / bc / c4 (.data tunables)
@@ -4096,13 +4096,13 @@ afterFlash:
     if (water) {
         bool splash;
         if (hit) {
-            splash = Func_720900(start, cp.point, &t34);
+            splash = TestLineAgainstWater(start, cp.point, &t34);
             if (!splash && hit == 0)
-                splash = Func_720900(start, end, &t34);
+                splash = TestLineAgainstWater(start, end, &t34);
         } else
-            splash = Func_720900(start, end, &t34);
+            splash = TestLineAgainstWater(start, end, &t34);
         if (splash) {
-            gFx.Func_4a7920(&t34);
+            gFx.TriggerBulletSplash(&t34);
             AudioEngine.ReportBulletHit(0, 0x27, &t34, 0.0f);
         }
     }
@@ -4197,7 +4197,7 @@ afterFlash:
     }
 CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds,
                                 bool objects, bool dummies, bool checkTime); // 0x5831a0
-unsigned char Func_775f00(int index); // 0x775f00
+unsigned char IsCrossHairLockedOn(int index); // 0x775f00
 
 // fires a projectile of this weapon (gta-reversed FireProjectile, by shape): types 0x23 / 0x24 (rockets) start at the
 // owner's camera / matrix offset, the rest from `pos` pulled in front of the owner; the line from `from` to `to` is
@@ -4228,7 +4228,7 @@ unsigned char CWeapon::FireProjectile(CEntity* owner, CVector* pos, CEntity* tar
         if ((owner->m_typeStatus & 7) == 3) {
             if (((CPed*)owner)->IsPlayer()) {
                 CPlayerPedData* pd = ((CPed*)owner)->m_playerData;
-                if (this->type == 0x24 && Func_775f00(0) && pd->m_nFireHSMissilePressedTime != 0) {
+                if (this->type == 0x24 && IsCrossHairLockedOn(0) && pd->m_nFireHSMissilePressedTime != 0) {
                     CMatrixLink* m = owner->GetMatrix(); // 0x410120
                     CVector* op = PLACEABLE_POS(owner);
                     CEntity* found = PickTargetForHeatSeekingMissile(*op, m->up, 1.2f, owner, 0, pd->m_LastHSMissileTarget);

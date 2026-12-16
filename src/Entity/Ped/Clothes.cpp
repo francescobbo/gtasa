@@ -31,7 +31,7 @@ int Func_5bbe40();                             // 0x5bbe40 the player's body typ
 void RequestModel(int, int);                   // 0x408b00
 void SetModelIsDeletable(int);                 // 0x40a060
 void SetStatValue(unsigned short stat, float v); // 0x570900 (Stats.cpp)
-void Func_5bc1d0(CPed* ped, char keepFatMuscle); // 0x5bc1d0
+void RebuildPlayerClothes(CPed* ped, char keepFatMuscle); // 0x5bc1d0
 
 // the colour quantiser's octree root: the constructor (0x5c0300) and the destructor (0x5c0160) are in Core/OctTree.cpp, called from here
 // 0x89b730 target: ??__Eg_c4ece4@@YAXXZ
@@ -55,7 +55,7 @@ int CClothes::Func_5bb650(int a0, int a1) {
 unsigned HashKeyUpper(const char* s); // 0x54d090
 // clothes description fields (CClothes below): +0 the 10 model keys, +0x28 the 18 texture keys
 // 0x5bb660
-void CClothes::Func_5bb660(const char* name, int i) {
+void CClothes::SetModelKey(const char* name, int i) {
     int key = 0;
     if (name)
         key = HashKeyUpper(name);
@@ -363,7 +363,7 @@ void WorldRemove(class CEntity* e);              // 0x57c480
 // rebuilds the player ped's clump from its clothes description (with the current fat / muscle stats
 // unless keepFatMuscle), keeping its animations; the description is saved at 0xc4a2a8
 // 0x5bc1d0
-void Func_5bc1d0(CPed* ped, char keepFatMuscle) {
+void RebuildPlayerClothes(CPed* ped, char keepFatMuscle) {
     void* assoc = Func_4e0b10(ped->m_rwObject);
     CTask* t = ped->m_intelligence->m_TaskMgr.GetTaskSecondary(5); // MakeAbortable is CTask's slot 6
     if (t)
@@ -393,19 +393,19 @@ void Func_5bc2b0(CPed* p) {
         if (f == GetStatValue(23))
             return;
     }
-    Func_5bc1d0(p, 0);
+    RebuildPlayerClothes(p, 0);
 }
 
 // 0x5bc320
 void Func_5bc320(float a0) {
     SetStatValue(21, a0);
-    Func_5bc1d0(gPlayerInfos[0].m_ped, 0);
+    RebuildPlayerClothes(gPlayerInfos[0].m_ped, 0);
 }
 
 // 0x5bc350
 void Func_5bc350(float a0) {
     SetStatValue(23, a0);
-    Func_5bc1d0(gPlayerInfos[0].m_ped, 0);
+    RebuildPlayerClothes(gPlayerInfos[0].m_ped, 0);
 }
 
 // writes the hashes of a and b (0 for a null name) into two fields of rec
@@ -435,7 +435,7 @@ void Func_5bc380(const char* a, const char* b, const char* part) {
     if (!strcmp(part, "glasses")) SetHashPair_5bc380(&rec->field_0[25], &rec->field_0[7], a, b);
     if (!strcmp(part, "hat")) SetHashPair_5bc380(&rec->field_0[26], &rec->field_0[8], a, b);
     if (!strcmp(part, "extra1")) SetHashPair_5bc380(&rec->field_0[27], &rec->field_0[9], a, b);
-    Func_5bc1d0(gPlayerInfos[0].m_ped, 0);
+    RebuildPlayerClothes(gPlayerInfos[0].m_ped, 0);
 }
 
 // sets the player's clothes texture key for the texture slot parsed from slotStr (1..8; the slot
@@ -457,7 +457,7 @@ void Func_5bc7c0(const char* tex, const char* slotStr) {
     int model = Func_5bbd20(slot);
     if (model != 10)
         desc->field_0[model] = 0;
-    Func_5bc1d0(gPlayerInfos[0].m_ped, 0);
+    RebuildPlayerClothes(gPlayerInfos[0].m_ped, 0);
 }
 
 // 0x5bc8b0
@@ -1453,15 +1453,15 @@ void* Func_5bf730(void* clump, void* txd, CClothes* desc, CClothesPrev* old, int
     gPlayerImgDir.ReadDirFile("MODELS\\PLAYER.IMG");
     // the original unrolls this loop: five checks, one call site each
     if (!desc->field_0[0])
-        desc->Func_5bb660(gDefaultClothes_943634[0], 0);
+        desc->SetModelKey(gDefaultClothes_943634[0], 0);
     if (!desc->field_0[1])
-        desc->Func_5bb660(gDefaultClothes_943634[1], 1);
+        desc->SetModelKey(gDefaultClothes_943634[1], 1);
     if (!desc->field_0[2])
-        desc->Func_5bb660(gDefaultClothes_943634[2], 2);
+        desc->SetModelKey(gDefaultClothes_943634[2], 2);
     if (!desc->field_0[3])
-        desc->Func_5bb660(gDefaultClothes_943634[3], 3);
+        desc->SetModelKey(gDefaultClothes_943634[3], 3);
     if (!desc->field_0[4])
-        desc->Func_5bb660(gDefaultClothes_943634[4], 4);
+        desc->SetModelKey(gDefaultClothes_943634[4], 4);
     gOldDesc_c4ece0 = old;
     if (!old) {
         gRebuildFatMuscle_9436a0 = 1;

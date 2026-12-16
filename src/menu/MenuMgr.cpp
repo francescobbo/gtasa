@@ -1424,7 +1424,7 @@ void CMenuMgr::Func_587770(char page) {
             CCamera::m_fMouseAccelHorzntl = 0.0025f;
             gUseMouse3rdPerson = 1;
             gMouseSettings.invert[1] = 0;
-            gEnableMouseSteering = 1;
+            CVehicle::m_bEnableMouseSteering = 1;
             CVehicle::m_bEnableMouseFlying = 1;
             m_onOffOptions[0] = 0;
             m_onOffOptions[1] = 0;
@@ -2512,7 +2512,7 @@ void CMenuMgr::DrawStandardMenus(bool drawTitle) {
                 else if (this->m_ControlMethod == 1) value = gText.Get("FET_CCN");
                 break;
             case 0x3b:
-                value = gText.Get(OnOff_58d120(gEnableMouseSteering));
+                value = gText.Get(OnOff_58d120(CVehicle::m_bEnableMouseSteering));
                 if (this->m_ControlMethod == 1)
                     FontSetColor(CRGBA(0xe, 0x1e, 0x2f, 0xff));
                 break;
@@ -3018,7 +3018,7 @@ void CMenuMgr::SaveSettings() {
         gControls.Func_53b370(f);
         FileWrite(f, &CCamera::m_fMouseAccelHorzntl, 4);
         FileWrite(f, &gMouseSettings.invert[1], 1);
-        FileWrite(f, &gEnableMouseSteering, 1);
+        FileWrite(f, &CVehicle::m_bEnableMouseSteering, 1);
         FileWrite(f, &CVehicle::m_bEnableMouseFlying, 1);
         FileWrite(f, &m_nSfxVolume, 1);
         FileWrite(f, &m_nRadioVolume, 1);
@@ -3086,7 +3086,7 @@ void CMenuMgr::LoadSettings() {
             if (version >= 7 && gControls.LoadSettings(f)) {
                 FileRead(f, &CCamera::m_fMouseAccelHorzntl, 4);
                 FileRead(f, &gMouseSettings.invert[1], 1);
-                FileRead(f, &gEnableMouseSteering, 1);
+                FileRead(f, &CVehicle::m_bEnableMouseSteering, 1);
                 FileRead(f, &CVehicle::m_bEnableMouseFlying, 1);
                 FileRead(f, &m_nSfxVolume, 1);
                 FileRead(f, &m_nRadioVolume, 1);
@@ -3543,7 +3543,7 @@ bool CMenuMgr::ProcessPCMenuOptions(char lr, char enter) {
             return true;
         case 0x3b:
             if (!this->m_ControlMethod) {
-                gEnableMouseSteering = !gEnableMouseSteering;
+                CVehicle::m_bEnableMouseSteering = !CVehicle::m_bEnableMouseSteering;
                 SaveSettings();
             }
             return true;

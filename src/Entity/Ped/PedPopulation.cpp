@@ -70,7 +70,7 @@
 #include "CollisionTests.h"
 // Ownership inferred from monotone .bss order between surrounding globals.
 float g_c98fac; // 0xc98fac
-char g_c98fcc; // 0xc98fcc
+char gZoneGangStrengthSum; // 0xc98fcc
 short gPedGroupCounts[36]; // 0xc9bfd0 36 entries: gap to gGroupCounts (0xc9c018) is 36 shorts; index 29 used (Streaming.cpp:542)
 short gGroupCounts[60]; // 0xc9c018
 unsigned short gCarGroupModels[34][23]; // 0xc9c090 23 car models per popcycle group (2000: none); 18..27 the gangs' cars
@@ -85,8 +85,8 @@ unsigned short g_93fe04 = 65535; // 0x93fe04
 unsigned short g_93fe08 = 65535; // 0x93fe08
 unsigned short g_93fe0c = 65535; // 0x93fe0c
 unsigned short g_93fe30 = 65535; // 0x93fe30
-unsigned short g_93ff14 = 65535; // 0x93ff14
-unsigned short g_93ff20 = 65535; // 0x93ff20
+unsigned short gModelBeachTowel01 = 65535; // 0x93ff14
+unsigned short gModelBeachTowel04 = 65535; // 0x93ff20
 unsigned short g_93ff34 = 65535; // 0x93ff34
 unsigned short g_93ff38 = 65535; // 0x93ff38
 CBaseModelInfo* gModelInfos[20000]; // 0xb12818
@@ -444,7 +444,7 @@ bool Func_62e100(int model) {
 
 extern unsigned char gClockDayOfWeek;                                      // 0xbfd4c3
 extern unsigned char gClockHours;                               // 0xbfd4c7
-extern char g_c98fcc;                                                      // 0xc98fcc
+extern char gZoneGangStrengthSum;                                                      // 0xc98fcc
 CZoneInfo* GetZoneInfo(float* pos, CZone** zone);                                   // 0x585e90 the zone info at a point
 void Func_62e150();                                                        // 0x62e150
 void Func_62de90();                                                        // 0x62de90
@@ -565,7 +565,7 @@ void Func_62e5a0() {
     Func_62de90();
     Func_62df60();
     CZoneInfo* z = gCurrentZoneInfo;
-    g_c98fcc = z->GangStrength[9] + z->GangStrength[8] + z->GangStrength[7] + z->GangStrength[6] + z->GangStrength[5] + z->GangStrength[4] + z->GangStrength[3] + z->GangStrength[2] + z->GangStrength[1] + z->GangStrength[0] > 0x14;
+    gZoneGangStrengthSum = z->GangStrength[9] + z->GangStrength[8] + z->GangStrength[7] + z->GangStrength[6] + z->GangStrength[5] + z->GangStrength[4] + z->GangStrength[3] + z->GangStrength[2] + z->GangStrength[1] + z->GangStrength[0] > 0x14;
 }
 
 // 0x62e700
@@ -1498,7 +1498,7 @@ CVector* FindPlayerCoors(CVector* out, int player);         // 0x560ce0
 int Func_407fc0();                                             // 0x407fc0
 int Func_407fe0();                                             // 0x407fe0
 int ComputeTargetDoorToEnterAsPassenger(CVehicle* veh, int seat);                      // 0x6758b0
-bool Func_676970(CPed* ped, CVehicle* veh, int door, bool driver); // 0x676970
+bool PutPedIntoVehicle(CPed* ped, CVehicle* veh, int door, bool driver); // 0x676970
 extern float gRain;                                         // 0xd0d074 rain
 // a ped (driver when driver is set) put into veh: a special vehicle's own model, a fixed type for
 // the emergency / service models, a model of the population slots for 0x23a, the gang (type 14..23)
@@ -1745,7 +1745,7 @@ check:
 create:
     CPed* ped = AddPed(type, model, &pos, 0);
     int door = seat < 0 ? 0 : ComputeTargetDoorToEnterAsPassenger(vehicle, seat);
-    Func_676970(ped, vehicle, door, driver);
+    PutPedIntoVehicle(ped, vehicle, door, driver);
     if (mission) {
         PedStatsInit(ped, 1);
         ped->m_pedType = 0x14;
@@ -2006,7 +2006,7 @@ bool Func_631fc0(int model, C2dEffectAttractor* fx, CVector pos, CEntity* e, int
 int RandomRange(int lo, int hi);                                                                                                                // 0x407320 random int in [lo, hi)
 // ---- 0x632500: the population's add-ped tick
 CTask* GetWanderTaskByPedType(CPed* ped);                                                                                            // 0x69ece0
-CEntity* Func_725200(CVector* pos, int kind);                                                                                               // 0x725200 (an object at pos)
+CEntity* CreateBeachToy(CVector* pos, int kind);                                                                                               // 0x725200 (an object at pos)
 bool Func_62d4d0(int* type, int* model, bool a, bool b);                                                                                    // 0x62d4d0 the next ped type / model
 void Func_630d30(int* model1, int* model2);                                                                                                 // 0x630d30 a couple's models (-1: none)
 float Func_6321b0(int type, CVector pos);                                                                                                   // 0x6321b0
@@ -2373,7 +2373,7 @@ bool AddToPopulation(float near1, float near2, float far1, float far2) {
                                 CEntity* obj = 0;
                                 if (towel) {
                                     tp.z = (float)(cp2.point.z + (double)0.04f);
-                                    obj = Func_725200(&tp, 0xb);
+                                    obj = CreateBeachToy(&tp, 0xb);
                                     if (obj) {
                                         obj->SetHeading(h);
                                         CMatrixLink* m = obj->m_matrix;
@@ -2398,7 +2398,7 @@ bool AddToPopulation(float near1, float near2, float far1, float far2) {
                                             bp.x = k2 * om->up.x + bp.x;
                                             bp.y = bp.y + om->up.y * k2;
                                             bp.z = bp.z + k2 * om->up.z;
-                                            Func_725200(&bp, 6);
+                                            CreateBeachToy(&bp, 6);
                                         }
                                     }
                                 }
@@ -2570,14 +2570,14 @@ void Func_633c40(CEntity* e, CVector* player) {
         Func_632470(e);
         return;
     }
-    if (mi == g_93fe04 || mi == g_93fe08 || mi == g_93fe0c || mi == g_93fec0) {
+    if (mi == g_93fe04 || mi == g_93fe08 || mi == g_93fe0c || mi == gModelBeachball) {
         if (!(dist > 120.0))
             return;
         // the original repeats the removal tail here (two WorldRemove + delete sites)
         WorldRemove(e);
         delete e;
         return;
-    } else if (mi >= g_93ff14 && mi <= g_93ff20) {
+    } else if (mi >= gModelBeachTowel01 && mi <= gModelBeachTowel04) {
         if (!(dist > 64.5f)) {
             if (!(dist > 35.0f))
                 return;

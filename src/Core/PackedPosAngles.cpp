@@ -22,7 +22,7 @@
 
 
 CIm3DVertex gLineVerts_cd41f0[2]; // 0xcd41f0
-void Func_551d80();                                                  // 0x551d80
+void LittleTest();                                                  // 0x551d80
 // a 3d line from (x1, y1, z1) to (x2, y2, z2), colours RGBA turned into the vertex byte order
 // 0x73b280
 void Func_73b280(float x1, float y1, float z1, float x2, float y2, float z2, unsigned c1, unsigned c2) {
@@ -34,7 +34,7 @@ void Func_73b280(float x1, float y1, float z1, float x2, float y2, float z2, uns
     gLineVerts_cd41f0[1].pos.x = x2;
     gLineVerts_cd41f0[1].pos.y = y2;
     gLineVerts_cd41f0[1].pos.z = z2;
-    Func_551d80();
+    LittleTest();
     if (RwIm3DTransform(gLineVerts_cd41f0, 2, 0, 0)) {
         RwIm3DRenderLine(0, 1);
         RwIm3DEnd();
@@ -73,7 +73,7 @@ void Func_73b300(float x1, float y1, float z1, float x2, float y2, float z2, uns
             v[1].pos.z = t1 * (z2 - z1) + z1;
         }
     }
-    Func_551d80();
+    LittleTest();
     if (RwIm3DTransform(gTempVerts, n * 2, 0, 0)) {
         RwIm3DRenderIndexedPrimitive(1, gLineIndices_94d11c, n * 2);
         RwIm3DEnd();

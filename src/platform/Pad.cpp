@@ -108,12 +108,12 @@ void Func_541b70();                                                    // 0x541b
 void Func_761290();                                                    // 0x761290
 void ShowFrame(RwCamera* cam);                                           // 0x637290
 extern int gScreenH;                                                   // 0xca3db4
-void Func_7612a0();         // 0x7612a0
+void DefinedState();         // 0x7612a0
 void Sprite2dInitPerFrame(); // 0x756aa0
 void UpdatePads();          // 0x552d70
 extern CAudioEngine AudioEngine;               // 0x93c998
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0: begin frame
-void Func_7612a0();                                    // 0x7612a0
+void DefinedState();                                    // 0x7612a0
 void FontRender();                                     // 0x737b80
 void Func_541b70();                                    // 0x541b70
 void Func_761290();                                    // 0x761290
@@ -1060,7 +1060,7 @@ bool CPad::GetGroupControlBack() {
 // Behaviourally equal, not matched.
 int g_c00a98_551; // 0xc00a98 a counter
 // 0x551d80
-void Func_551d80() { g_c00a98_551++; }
+void LittleTest() { g_c00a98_551++; }
 
 
 // 0x551ef0

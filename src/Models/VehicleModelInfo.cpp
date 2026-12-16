@@ -111,7 +111,7 @@ RpAtomic* SetDamageFlagsCB_4d19a0(RpAtomic* atomic, void*) {
 }
 // any material with alpha < 255
 // 0x4d1a40
-RpMaterial* HasAlphaMaterialCB_4d1a40(RpMaterial* mat, void* found) {
+RpMaterial* HasAlphaMaterialCB(RpMaterial* mat, void* found) {
     if (mat->color.alpha != 0xff) {
         *(bool*)found = true;
         return 0;
@@ -120,8 +120,8 @@ RpMaterial* HasAlphaMaterialCB_4d1a40(RpMaterial* mat, void* found) {
 }
 RpAtomic* RenderVehicleLoDetail_766f30(RpAtomic* atomic);                                                   // 0x766f30
 RpAtomic* RenderVehicleLoDetailAlpha_767980(RpAtomic* atomic);                                              // 0x767980
-RpAtomic* RenderVehicleHiDetail_7679e0(RpAtomic* atomic);                                                   // 0x7679e0
-RpAtomic* RenderVehicleHiDetailAlpha_7685e0(RpAtomic* atomic);                                              // 0x7685e0
+RpAtomic* RenderVehicleHiDetail(RpAtomic* atomic);                                                   // 0x7679e0
+RpAtomic* RenderVehicleHiDetailAlpha(RpAtomic* atomic);                                              // 0x7685e0
 RpAtomic* Func_768720(RpAtomic* atomic);                                                      // 0x768720
 RpAtomic* Func_7687e0(RpAtomic* atomic);                                                      // 0x7687e0
 RpAtomic* RenderVehicleTrainHi_767c00(RpAtomic* atomic);                                                    // 0x767c00
@@ -133,7 +133,7 @@ RpAtomic* RenderBoatHiAlpha(RpAtomic* atomic);                                  
 RpAtomic* RenderBoatHi_767d40(RpAtomic* atomic);                                                            // 0x767d40
 static bool HasAlpha_4d1(RpGeometry* geometry) {
     bool a = false;
-    RpGeometryForAllMaterials(geometry, HasAlphaMaterialCB_4d1a40, &a);
+    RpGeometryForAllMaterials(geometry, HasAlphaMaterialCB, &a);
     return a;
 }
 // car atomics: "_vlo" low detail, else alpha or windscreen ones the alpha pipeline
@@ -144,11 +144,11 @@ RpAtomic* SetCarRenderCB_4d1a60(RpAtomic* atomic, void*) {
     if (strstr(n, "_vlo"))
         SetAtomicRenderCB(atomic, RenderVehicleLoDetailAlpha_767980);
     else if (HasAlpha_4d1(atomic->geometry))
-        SetAtomicRenderCB(atomic, RenderVehicleHiDetailAlpha_7685e0);
+        SetAtomicRenderCB(atomic, RenderVehicleHiDetailAlpha);
     else if (!strncmp(n, "windscreen", 10))
-        SetAtomicRenderCB(atomic, RenderVehicleHiDetailAlpha_7685e0);
+        SetAtomicRenderCB(atomic, RenderVehicleHiDetailAlpha);
     else
-        SetAtomicRenderCB(atomic, RenderVehicleHiDetail_7679e0);
+        SetAtomicRenderCB(atomic, RenderVehicleHiDetail);
     SetDamageFlagsCB_4d19a0(atomic, 0);
     return atomic;
 }
@@ -164,11 +164,11 @@ RpAtomic* SetHeliRenderCB_4d1af0(RpAtomic* atomic, void*) {
     else if (strstr(n, "_vlo"))
         SetAtomicRenderCB(atomic, RenderVehicleLoDetailAlpha_767980);
     else if (HasAlpha_4d1(atomic->geometry))
-        SetAtomicRenderCB(atomic, RenderVehicleHiDetailAlpha_7685e0);
+        SetAtomicRenderCB(atomic, RenderVehicleHiDetailAlpha);
     else if (!strncmp(n, "windscreen", 10))
-        SetAtomicRenderCB(atomic, RenderVehicleHiDetailAlpha_7685e0);
+        SetAtomicRenderCB(atomic, RenderVehicleHiDetailAlpha);
     else
-        SetAtomicRenderCB(atomic, RenderVehicleHiDetail_7679e0);
+        SetAtomicRenderCB(atomic, RenderVehicleHiDetail);
     SetDamageFlagsCB_4d19a0(atomic, 0);
     return atomic;
 }
@@ -445,7 +445,7 @@ int CVehicleModelInfo::ChooseSecondComponent() {
 }
 
 tRestoreEntry gMaterialRestores_bc5328[256]; // 0xbc5328 256 entries: gap to next global 0xbc5b28 = 2048 = 256 * 8
-RwTexture* g_bc5bb8; // 0xbc5bb8
+RwTexture* gCurrentVehicleTexture; // 0xbc5bb8
 extern RwTexture* gVehicleLightsTexture;                                                                       // 0xbc5dc8
 extern RwTexture* gVehicleLightsOnTexture;                                                                       // 0xbc5dcc
 RwSurfaceProperties gLitMaterialProperties_91644c = {16.0f, 0.0f, 0.0f}; // 0x91644c
@@ -483,9 +483,9 @@ RpMaterial* SetEditableMaterial_4d2550(RpMaterial* material, void* data) {
     unsigned& rgba = *(unsigned*)&mat->color; // sic: the colour as one dword (the restore table keeps 32-bit values)
     unsigned rgb = rgba & 0xffffff;
     tRestoreEntry*& next = *(tRestoreEntry**)data;
-    if (g_bc5bb8 && texture && texture->name[0] == '#') {
+    if (gCurrentVehicleTexture && texture && texture->name[0] == '#') {
         RecordMaterialRestore_4d27(next, texture);
-        texture = g_bc5bb8;
+        texture = gCurrentVehicleTexture;
     }
     if (texture == gVehicleLightsTexture) {
         int light;
@@ -552,7 +552,7 @@ RpAtomic* SetAtomicEditableMaterials_4d2700(RpAtomic* atomic, void* data) {
 }
 
 // 0x4d2750
-void SetupVehicleClumpMaterials_710(RwObject* clump) {
+void SetupVehicleClumpMaterials(RwObject* clump) {
     tRestoreEntry* next = gMaterialRestores_bc5328;
     RpClumpForAllAtomics((RpClump *)clump, SetAtomicEditableMaterials_4d2700, &next);
     next->m_pAddress = 0;
@@ -705,7 +705,7 @@ RpMaterial* Func_4d2b90(RpMaterial* mat, void* data) {
 }
 
 // 0x4d2be0
-RpAtomic* Func_4d2be0(RpAtomic* a0, int) { return a0; }
+RpAtomic* VehicleAtomicNoOp(RpAtomic* a0, int) { return a0; }
 
 RpClump* SetVehicleAtomicRender(RpClump* clump);                                   // 0x5f18d0
 // vehicle pipeline atomics; the shared wheel-mirror frame (60 degrees about x) is made once
@@ -738,7 +738,7 @@ void CVehicleModelInfo::SetCustomCarPlateText(const char* name) {
 
 // the number of wheels-ish class count of model id (vehicle class +0x3c, handling +0x4a)
 // 0x4d2ca0
-int Func_4d2ca0(int id) {
+int GetMaxPassengersForModel(int id) {
     CVehicleModelInfo* mi = (CVehicleModelInfo*)gModelInfos[id];
     int cls = mi->m_nVehicleType;
     unsigned flags = gHandlingMgr.m_aVehicleHandling[(unsigned char)mi->m_nHandlingId].m_nModelFlags;
@@ -843,7 +843,7 @@ void CVehicleModelInfo::SetupMaterials_4d2ed0() {
 class CVehicle;
 
 // 0x4d2fe0
-void SetupEditableMaterials_710(CVehicle* vehicle) {
+void SetupEditableMaterials(CVehicle* vehicle) {
     CVehicle* bytes = vehicle;
     gEditableMaterialLights_bc5b28[1] = bytes->m_nRenderLightsFlags & 1;
     gEditableMaterialLights_bc5b28[0] = bytes->m_nRenderLightsFlags >> 1 & 1;

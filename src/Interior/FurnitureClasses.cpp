@@ -157,7 +157,7 @@ bool FurnitureGroup_c::AddSubGroup(int a0, int a1, int a2, int a3, int a4, unsig
 int FurnitureSubGroup_c::GetRandomId(unsigned char c) {
     Furniture_c* head = (Furniture_c*)m_list.head;
     if (c == 0xff) {
-        int n = m_list.Func_4b03d0();
+        int n = m_list.GetCount();
         float t = (float)(rand() & 0xffff) * (1.0 / 32768.0);
         int k = (int)((float)n * t);
         Furniture_c* node = (Furniture_c*)m_list.GetAt(true, k);
@@ -279,7 +279,7 @@ Furniture_c* FurnitureSubGroup_c::GetFurniture(short param_2, unsigned char para
 
     if (param_2 < 0) {
         if (param_3 == 0xffffffff) {
-            int nCount = m_list.Func_4b03d0();
+            int nCount = m_list.GetCount();
             float fRand = (float)(rand() & 0xffff) * 0.000030517578125;
             iVar0 = (int)((float)nCount * fRand); // 0x853e30 = _ftol
             pvVar2 = m_list.GetAt(true, iVar0);

@@ -30,3 +30,5 @@ bool CameraConeCastVsWorldCollision(const float* from, const float* to, float* f
 // Defined in CollisionTests.cpp
 bool TestSphereBox(const float* sphere, const float* box); // 0x4109f0
 float DistToLine(const CVector* a, const CVector* b, const CVector* p); // 0x415cd0
+void ColDataGetTrianglePlanes(class CColData*); // 0x4149b0
+void ColModelFreePlanes(CColModel* c); // 0x417120

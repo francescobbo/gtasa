@@ -76,8 +76,8 @@ bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector*
 extern char gVehicleNames[2940];
 extern float gWakeLifetime;
 bool __stdcall Func_6f5330(int a0, unsigned int* a1, char* a2);
-float Draft_54ced0(float x1, float y1, float x2, float y2);
-float Func_54c9d0(float param_1);
+float GetAngleBetweenPoints(float x1, float y1, float x2, float y2);
+float LimitAngleDegrees(float param_1);
 
 int AddCarGenerator(float x, float y, float z, float angle, int model, short c1, short c2, unsigned char force, unsigned char alarm, unsigned char lock, unsigned short minDelay, unsigned short maxDelay, unsigned char ipl, unsigned char flag2);
 void RemoveCarGeneratorsForIpl(unsigned char ipl);
@@ -98,46 +98,20 @@ extern CCarGenerator gCarGenerators[500];
 extern int gNumCarGenerators;
 extern unsigned gStaticGuard_cac900;
 extern CVector gStaticOffs_cac8f4;
-extern float g_94a640;
-extern float g_ca8964;
-extern float g_ca8968;
-extern float g_94a668;
-extern float g_cac8f0;
-extern float g_94a67c;
-extern float g_cac904;
-extern float g_94a6ac;
-extern float g_cac908;
-extern float g_94a6d8;
-extern float g_cac90c;
-extern float g_94a7b8;
-extern float g_cac930;
 extern CBuoyancy gBuoyancy;
 extern CHandlingMgr gHandlingMgr;
-extern float gDamageGroupFactor[7];
-extern float gBranchDraft_94a6f0;
 extern float gTractionBase_Door;
 extern float g_94b358_6f3;
 
 float gDoorMaxSpeed_6f5 = 0.5f; // 0x94a6b4
 float gDoorOpenThreshold_6f5 = 0.1f; // 0x94a6e0
-float g_94a7c4 = 0.1f; // 0x94a7c4 (max length clamp)
 float g_94a6c0 = 0.1f; // 0x94a6c0
 float g_94a6bc = 0.1f; // 0x94a6bc
 float g_94a6c8 = 0.02f; // 0x94a6c8
 float gPanelDampingMode2 = 0.98f; // 0x94a6c4
 float gPanelDamping = 0.95f; // 0x94a6b8
-float g_94a784[13] = {0.7f, 0.9f, 0.7f, 0.95f, 1.0f, 0.95f, 0.6f, 0.7f, 0.6f, 3.5f, 0.0003125f, 0.02f, 27.777779f}; // 0x94a784
-float g_94a6f4[18] = {0.75f, 0.9f, 0.75f, 0.95f, 1.0f, 0.95f, 0.4f, 0.7f, 0.4f, 0.9f, 0.3f, 0.9f, 1.0f, 0.5f, 1.0f, 0.95f, 0.4f, 0.95f}; // 0x94a6f4
-float g_94a760[9] = {0.65f, 0.85f, 0.65f, 0.85f, 1.1f, 0.85f, 0.65f, 0.95f, 0.65f}; // 0x94a760
-float g_94a73c[9] = {0.55f, 0.95f, 0.55f, 0.75f, 1.1f, 0.75f, 0.3f, 0.8f, 0.3f}; // 0x94a73c
-float g_94a7c0 = 2.0f; // 0x94a7c0
-float g_cac910; // 0xcac910
-float g_cac914; // 0xcac914
-float g_cac918; // 0xcac918
-float g_cac91c; // 0xcac91c
-float g_cac920; // 0xcac920
-float g_cac924; // 0xcac924
-unsigned int g_cac928; // 0xcac928
+float gDamageGroupFactor[7] = {2.5f, 1.25f, 3.2f, 1.4f, 2.5f, 2.8f, 0.5f}; // 0x94a684 (read by the damage routine below; moved here from Buoyancy.cpp)
+float gConstsAfterBoatDamping[3] = {0.0003125f, 0.02f, 27.777779f}; // 0x94a7ac (follows CBuoyancy::BOAT_BUOYANCY_DAMPING; owner unknown)
 
 // 0x6f5330
 bool __stdcall Func_6f5330(int a0, unsigned int* a1, char* a2) {
@@ -393,8 +367,8 @@ unsigned int CDamageManager::ApplyDamage(CAutomobile* vehicle, int comp, float p
 
 // Draft, not matched. __stdcall (ret 0x2c): self, segment start p1..p3, end p4..p6, out vector v[3] (+0x24), flag (+0x30).
 // Samples count points along the segment; each point is fed to the fx system and the audio object.
-float Draft_54ced0(float x1, float y1, float x2, float y2);         // 0x54ced0 (atan2-like)
-float Func_54c9d0(float param_1);                              // 0x54c9d0
+float GetAngleBetweenPoints(float x1, float y1, float x2, float y2);         // 0x54ced0 (atan2-like)
+float LimitAngleDegrees(float param_1);                              // 0x54c9d0
 // 0x6f5910
 void CDamageManager::FuckCarCompletely(bool skip) {
     if (!skip) {

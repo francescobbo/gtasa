@@ -9,13 +9,13 @@ class CObject;
 // layout from Stats.cpp's copy (CChain_c09ae0) and Object.cpp
 class CChain {
 public:
-    void Func_56c140();      // 0x56c140 drops the held entity (+0x318)
+    void DropHeldEntity();      // 0x56c140 drops the held entity (+0x318)
     void Func_56c180();                                 // 0x56c180
     void Update();                                 // 0x56da80
     bool Func_56c2a0(CVector p, float r, CVector* out); // 0x56c2a0
-    void Func_56c930();                                 // 0x56c930
+    void ResetAndDropHeldEntity();                                 // 0x56c930
     void Func_56c9b0();                                 // 0x56c9b0
-    void Func_56cc70(CEntity* entity);                  // 0x56cc70
+    void HoldEntity(CEntity* entity);                  // 0x56cc70
     CVector pos[32];         // +0x0
     CVector speed[32];       // +0x180
     intptr_t id;             // +0x300 the owner's address as a number (SetupChain 0x56d120 compares it)
@@ -37,3 +37,7 @@ typedef char CChain_size_check[sizeof(CChain) == 0x328 || sizeof(void*) != 4 ? 1
 // Defined in Chain.cpp
 struct CVector;
 void SetRopeSpeed(intptr_t id, CVector speed); // 0x56bf00 a rope's top speed
+extern CChain gChains[8]; // 0xc09ae0
+int FindRecord(intptr_t key); // 0x56c110 the index of the chain with this id
+int SetupChain(intptr_t id, int type, CVector pos, char timed, unsigned char count, unsigned char flag, CEntity* attached,
+               int timeOffset); // 0x56d120 x, y, z passed as a 12-byte CVector by value

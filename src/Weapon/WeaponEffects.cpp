@@ -98,7 +98,7 @@ void DrawTriangle(float x0, float y0, float x1, float y1, float x2, float y2, fl
 CWeaponInfo* GetWeaponInfo(int type, char skill);                                             // 0x7771e0
 CPed* FindNearestTargetEntityWithScreenCoors(float sx, float sy, float radius, CVector pos, float* outX, float* outY); // 0x7715e0 (FindTarget; WeaponProjectiles.cpp; pos by value: this caller copies a CVector)
 // 0x775f00
-unsigned char Func_775f00(int index) {
+unsigned char IsCrossHairLockedOn(int index) {
     int v = (int)gCrossHair[index].m_IsLockedOn;
     return (unsigned char)v;
 }

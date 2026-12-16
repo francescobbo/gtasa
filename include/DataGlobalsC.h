@@ -74,17 +74,17 @@ extern char gGxtBuf[552]; // 0xca7c48
 extern unsigned char gGeneratorsForced; // 0xca8970
 extern unsigned char gCarGenProcessCounter; // 0xca8971
 extern int gNumTrackNodes[4]; // 0xcb91c8
-extern unsigned char g_cbc000[2048]; // 0xcbc000
-extern unsigned char g_cbc800[2048]; // 0xcbc800
-extern unsigned char g_cbd000[2048]; // 0xcbd000
-extern float gWaterBlend_cbef20[2]; // 0xcbef20
-extern unsigned int gWaterWaveStart_721; // 0xcbef34
+extern unsigned char TempColourBufferB[2048]; // 0xcbc000
+extern unsigned char TempColourBufferR[2048]; // 0xcbc800
+extern unsigned char TempColourBufferG[2048]; // 0xcbd000
+extern float m_CurrentFlow[2]; // 0xcbef20
+extern unsigned int m_nWaterTimeOffset; // 0xcbef34
 struct RwTexture;
 struct RpLight;
-extern RwTexture* gWaterClearTexture; // 0xcbef3c (the "waterclear256" texture, WaterLevel.cpp)
-extern void* gSeabedRaster_cbef40; // 0xcbef40
-extern RwTexture* gSeaBedTexture; // 0xcbef44 (the "seabd32" texture)
-extern RwTexture* gWaterWakeTexture; // 0xcbef4c (the "waterwake" texture)
+extern RwTexture* gpWaterTex; // 0xcbef3c (the "waterclear256" texture, WaterLevel.cpp)
+extern void* gSeaBedRaster; // 0xcbef40
+extern RwTexture* gpSeaBedTex; // 0xcbef44 (the "seabd32" texture)
+extern RwTexture* gpWaterWakeTex; // 0xcbef4c (the "waterwake" texture)
 extern void* gPlantSurfBySurface[0xb2]; // 0xcc3f68
 extern CPlantSurfProp g_cc4230_5f[57]; // 0xcc4230 (the table of plant surface properties; the count is at 0xcc5dcc): 57 entries, the loop end at 0xcc5dcc = start + 0x1b9c = 57 * 0x7c (CustomPipelines.cpp:2821)
 extern float gScrPos[0x40]; // 0xcc5dd0

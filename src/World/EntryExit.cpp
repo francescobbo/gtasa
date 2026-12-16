@@ -96,7 +96,7 @@ extern void Func_594c80(const char* text, int v);                               
 extern void Func_5bc2b0(CPed* ped);                                                                                                                     // 0x5bc2b0
 extern void Func_62fd70();                                                                                                                                 // 0x62fd70
 extern void CreatePopulationAround();                                                                                                                                 // 0x633fc0
-extern void Func_724300();                                                                                                                                 // 0x724300
+extern void FindNearestWaterAndItsFlow();                                                                                                                                 // 0x724300
 extern void RwCameraSetFarClipPlane(RwCamera* a, float b);                                                                                                                 // 0x822ab0
 extern void* operator_new_852ef2(unsigned int size);                                                                                                        // 0x852ef2
 
@@ -567,7 +567,7 @@ finish_transition:
     gCamera.SetPosnV((CVector*)destPos);
     gCamera.RestoreWithJumpCut();
     CAudioZones::Update(true, CVector(destPos[0], destPos[1], destPos[2]));
-    Func_724300();
+    FindNearestWaterAndItsFlow();
     Func_44d3c0();
     ResetAreaCodeForVisibleObjects();
     g_interiorMan.SetEntryExitPtr(this);

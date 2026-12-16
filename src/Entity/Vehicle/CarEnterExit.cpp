@@ -133,8 +133,8 @@ static inline CVector* PosOf_6749(CPlaceable* e) {
 // the anim group's per-anim time (0x71e3d0); its 0x71e250 result is unused
 // 0x674ca0
 float Func_674ca0(int group, int anim) {
-    gVehicleAnimGroups[group].Func_71e250(anim);
-    return gVehicleAnimGroups[group].GetAnimTime_71e3d0(anim);
+    gVehicleAnimGroups[group].GetDoorAnimIndex(anim);
+    return gVehicleAnimGroups[group].GetDoorAnimTime(anim);
 }
 
 // the world position to open a door from (8 / 9 one side, 10 / 11 the other, 0x12 the third
@@ -158,7 +158,7 @@ CVector* Func_674f20(CVector* result, CVehicle* vehicle, int door) {
             index = 1;
         else if (door == 0x12)
             index = 2;
-        CVector e = gVehicleAnimGroups[handling->m_nAnimGroup].GetEntryPoint_71e460(index);
+        CVector e = gVehicleAnimGroups[handling->m_nAnimGroup].GetDoorEntryPoint(index);
         off = e;
         CVector* seats = mi->m_pVehicleStruct->m_avDummyPos;
         switch (door) {
@@ -207,7 +207,7 @@ CVector* Func_674f20(CVector* result, CVehicle* vehicle, int door) {
         return result;
     }
     if (door == 0x12) {
-        CVector e = gVehicleAnimGroups[handling->m_nAnimGroup].GetEntryPoint_71e460(2);
+        CVector e = gVehicleAnimGroups[handling->m_nAnimGroup].GetDoorEntryPoint(2);
         off.x = -e.x;
         off.y = e.y;
         off.z = -e.z;
@@ -219,7 +219,7 @@ CVector* Func_674f20(CVector* result, CVehicle* vehicle, int door) {
         out.y = off.y + seat.y;
         out.z = seat.z + off.z;
     } else {
-        off = gVehicleAnimGroups[handling->m_nAnimGroup].GetEntryPoint_71e460(0);
+        off = gVehicleAnimGroups[handling->m_nAnimGroup].GetDoorEntryPoint(0);
         CVector e = off;
         CVector* seats = mi->m_pVehicleStruct->m_avDummyPos;
         if (door == 0xb || door == 9)
@@ -751,13 +751,13 @@ CVector CLineUp::Func_676350(CVehicle* vehicle, float scale, CAnimBlendAssociati
     }
     CVector e;
     if (assoc && (assoc->animId == 0x185 || assoc->animId == 0x186) && Func_674cd0(veh->m_pHandling->m_nAnimGroup)) {
-        CVector a = gVehicleAnimGroups[veh->m_pHandling->m_nAnimGroup].GetEntryPoint_71e460(index);
+        CVector a = gVehicleAnimGroups[veh->m_pHandling->m_nAnimGroup].GetDoorEntryPoint(index);
         float f = 1.0f - assoc->blendAmount;
         CVector ak;
         ak.x = a.x * f;
         ak.y = a.y * f;
         ak.z = a.z * f;
-        CVector b = gVehicleAnimGroups[0].GetEntryPoint_71e460(index); // sic: group 0
+        CVector b = gVehicleAnimGroups[0].GetDoorEntryPoint(index); // sic: group 0
         f = assoc->blendAmount;
         e.x = b.x * f;
         e.y = b.y * f;
@@ -768,7 +768,7 @@ CVector CLineUp::Func_676350(CVehicle* vehicle, float scale, CAnimBlendAssociati
         sum.z = e.z + ak.z;
         e = sum;
     } else
-        e = gVehicleAnimGroups[veh->m_pHandling->m_nAnimGroup].GetEntryPoint_71e460(index);
+        e = gVehicleAnimGroups[veh->m_pHandling->m_nAnimGroup].GetDoorEntryPoint(index);
     CVector seat;
     switch (door) {
         case 8: {
@@ -888,7 +888,7 @@ void Func_6767e0(CPed* ped, CVehicle* veh, int type, bool b) {
 float g_9479c0 = 0.0004f; // 0x9479c0
 // puts the ped straight into the vehicle (as driver, or into the door's seat), with its drive task
 // 0x676970
-bool Func_676970(CPed* ped, CVehicle* veh, int door, bool driver) {
+bool PutPedIntoVehicle(CPed* ped, CVehicle* veh, int door, bool driver) {
     CVehicle* v = veh;
     CTaskManager* tm = &ped->m_intelligence->m_TaskMgr;
     if (driver) {
@@ -1066,7 +1066,7 @@ bool Func_6776b0(CVehicle* veh, CPed* ped) {
     char st = (char)v->m_nCreatedBy;
     if (st != 1 && st != 3 && ped->m_pVehicle != veh)
         return false;
-    if (CUpsideDownCarCheck::IsCarUpsideDown(veh) || !veh->Func_70f710() || veh->IsLawEnforcementVehicle())
+    if (CUpsideDownCarCheck::IsCarUpsideDown(veh) || !veh->CanBeDriven() || veh->IsLawEnforcementVehicle())
         return false;
     CPed* drv = veh->m_driver;
     if (drv) {
@@ -1229,8 +1229,8 @@ void CLineUp::ProcessPed(CPed* ped, CVehicle* vehicle, void* assocArg) {
             progress = AnimRatio_6749(assoc);
         } else if (id >= 0x15f && id <= 0x162) {
             progress = 1.0f;
-            gVehicleAnimGroups[g].Func_71e250(id);
-            float v = gVehicleAnimGroups[g].GetAnimTime_71e3d0(id);
+            gVehicleAnimGroups[g].GetDoorAnimIndex(id);
+            float v = gVehicleAnimGroups[g].GetDoorAnimTime(id);
             float a = fabsf(v);
             if (a < 10.0f)
                 blend = 0.0f;

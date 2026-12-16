@@ -684,7 +684,7 @@ bool CBmx::ProcessAI(int* flags) {
                 }
                 Func_6ef340();
                 CAnimBlendAssociation* hop = GetAssociation(this->m_driver->m_rwObject, 0xd0);
-                if (player->Func_6272f0(1) > 1.2f ||
+                if (player->ControlButtonSprint(1) > 1.2f ||
                     (player->GetButtonSprintResults(1) > 1.0f && hop && hop->blendAmount > 0.5f)) {
                     bikeFlags |= 0x20;
                     sprint = player->m_playerData->m_fMoveSpeed;

@@ -121,12 +121,12 @@ extern unsigned short gModelTurtle; // 0x93feec
 extern unsigned short gModelDolphin; // 0x93fef0
 extern unsigned short g_93fef4; // 0x93fef4
 extern unsigned short g_93fef8; // 0x93fef8
-extern unsigned short gModelId_93ff04; // 0x93ff04
-extern unsigned short gModelId_93ff08; // 0x93ff08
-extern unsigned short gModelId_93ff0c; // 0x93ff0c
-extern unsigned short gModelId_93ff10; // 0x93ff10
-extern unsigned short gModelId_93ff18; // 0x93ff18
-extern unsigned short g_93ff1c; // 0x93ff1c
+extern unsigned short gModelLoungeWoodUp; // 0x93ff04
+extern unsigned short gModelLoungeTowelUp; // 0x93ff08
+extern unsigned short gModelLoungeWoodDn; // 0x93ff0c
+extern unsigned short gModelLotion; // 0x93ff10
+extern unsigned short gModelBeachTowel02; // 0x93ff18
+extern unsigned short gModelBeachTowel03; // 0x93ff1c
 extern unsigned short g_93ff24; // 0x93ff24
 extern unsigned short gModelId_93ff28; // 0x93ff28
 extern unsigned short g_93ff2c; // 0x93ff2c
@@ -134,7 +134,7 @@ extern unsigned short gModelId_93ff30; // 0x93ff30
 extern unsigned short g_93ffd0; // 0x93ffd0
 extern unsigned short gModelId_93ffd4; // 0x93ffd4
 extern unsigned short g_93ffe0; // 0x93ffe0
-extern unsigned short gModel_93fffc; // 0x93fffc
+extern unsigned short gModelStereo; // 0x93fffc
 extern unsigned short gModelA; // 0x940000
 extern unsigned short g_940004; // 0x940004
 extern unsigned short gModelB; // 0x940008

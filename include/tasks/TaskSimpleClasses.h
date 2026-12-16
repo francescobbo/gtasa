@@ -841,6 +841,7 @@ public:
 };
 
 class CPlayerPed;
+struct RwMatrix;
 class CTaskSimpleClimb : public CTaskSimple { // vtable 0x8bb7ec
 public:
     // Android TaskJumpFall.h
@@ -853,6 +854,9 @@ public:
     static float ms_fVaultOffsetHorz;
     static float ms_fVaultOffsetVert;
 
+    // Android CTaskSimpleClimb::TestForClimb: ScanToGrab (0x6abe20) for the ped, then the point is moved to the edge
+    // (heading and surface type out); defined in TaskManager.cpp.
+    static CEntity* TestForClimb(CPed* ped, CVector* targetPos, float* grabHeading, unsigned char* surfaceType, int launch); // 0x6ac4c0
     CTaskSimpleClimb(CEntity*, float*, float, unsigned char, unsigned char, unsigned char); // 0x6a5840
 #ifdef GTA_PORT
     inline ~CTaskSimpleClimb(); // port: not the key function, so the vtable comes from one unit only (TaskInAirAndJump.cpp)
@@ -1820,6 +1824,7 @@ public:
     char pad_15[3];
 };
 
+extern int gLastIdleAnimTime; // 0xca6d64 time of the last idle anim (Android: the static timeLastIdlePlayed in CTaskSimplePlayerOnFoot::PlayIdleAnimations)
 class CTaskSimplePlayerOnFoot : public CTaskSimple { // vtable 0x8bbbac
 public:
     CTaskSimplePlayerOnFoot(); // 0x6b23a0
@@ -2079,27 +2084,28 @@ public:
 
 class CTaskSimpleSwim : public CTaskSimple { // vtable 0x8bbbe4
 public:
+    // Tuning values, named as in the Android source (CTaskSimpleSwim); definitions in TaskSimpleSwim.cpp.
+    static float SWIM_STOP_TIME;         // 0x949224 the swim ends once m_fSwimStopTime is above it (15.0)
+    static float SWIM_DIVE_UNDER_ANGLE;  // 0x949228 degrees: the dive angle (m_fRotationX) when the dive starts (-35.0)
     CTaskSimpleSwim(CVector*, CPed*); // 0x6b5690
     ~CTaskSimpleSwim();         // 0x6b5760
     int GetTaskType();
     CTask* Clone();
     bool MakeAbortable(CPed*, int, CEvent*);
     bool ProcessPed(CPed*);                      // 0x6b8390
-    void Func_6b64c0(CPed* ped);                 // 0x6b64c0
-    void ProcessControlInput(CPed* ped);                 // 0x6b57f0
+    void ProcessControlAI(CPed* ped);                 // 0x6b64c0
+    void ProcessControlInput(CPlayerPed* ped);           // 0x6b57f0
     void ProcessSwimAnims(CPed* ped);                 // 0x6b6900
     void ProcessSwimmingResistance(CPed* ped);                 // 0x6b7190
-    void StartRipplesFx(int unused, float* parent); // 0x6b7a70 starts the water ripples fx
-    void StopRipplesFx();                          // 0x6b7ac0 kills the fx
-    void Func_6b7ae0(CPed* ped);                 // 0x6b7ae0
+    void CreateFxSystem(CPed* ped, RwMatrix* parent); // 0x6b7a70 starts the water ripples fx (ped: unused, as in Android)
+    void DestroyFxSystem();                          // 0x6b7ac0 kills the fx
+    void ProcessEffects(CPed* ped);                 // 0x6b7ae0
     char field_8;                                // +0x8 (0x6b8390: with a non-4 state, the player may say something)
     char m_bAnimBlockRefAdded; // +0x9 (gta-reversed CTaskSimpleSwim, by use: the dtor's RemoveAnimBlockRef)
     short m_nSwimState; // +0xa state (4: the dive / climb out) (gta-reversed, by use)
     int m_AnimID;   // +0xc the anim id the swim ends with (0xbf: none) (gta-reversed, by use)
     float field_10; // +0x10 a float, stored from the float at 0x8a1dc8 (-1.0f) by the ctor (0x6b5690)
-    float field_14; // +0x14 (gta-reversed m_vecPos; x; float by use in 0x6b64c0)
-    float field_18; // +0x18 (m_vecPos y, by use in 0x6b64c0)
-    float field_1c; // +0x1c (m_vecPos z, by use in 0x6b64c0)
+    CVector m_vecPos; // +0x14 swim target, copied by the ctor and subtracted from the ped's position in ProcessPed
     CPed* m_pPed; // +0x20 the ped to swim to (referenced) (gta-reversed, by use)
     float m_fRotationX;           // +0x24 (gta-reversed, by use: cos/sin of the swim, advanced by the time step)
     float m_fTurningRotationY;    // +0x28 (gta-reversed, by use: the body's Y rotation in 0x6b7940)
@@ -2121,6 +2127,7 @@ public:
 public:
     void ApplyRollAndPitch(CPed* ped); // 0x6b7940  (from Ped.cpp)
 };
+typedef char CTaskSimpleSwim_size_check[sizeof(CTaskSimpleSwim) == 0x64 || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskSimpleThrowControl : public CTaskSimple { // vtable 0x8b85d4
 public:

@@ -67,7 +67,7 @@ extern AnimBlendCallback gAnimBlendCallbacks[45];
 // +0x0/+0x54, a second list at +0xa8/+0xfc, free head/tail at +0x150/+0x1a4, the array at +0x1f8.
 // matrix links and their list: include/Placeable.h
 extern "C" int RwMatrixDestroy(void* m); // 0x827260 (RenderWare): matrix destroy
-extern float gSinTable_c40ef0[256]; // 0xc40ef0: sin(i * 2pi / 256)
+extern float gSinTable[256]; // 0xc40ef0: sin(i * 2pi / 256)
 // Euler angles in the rotation order coded by `order` (bit 0 frame, bit 1 repetition, bit 2 parity,
 // bits 3-4 the first axis: K. Shoemake's encoding, Graphics Gems IV; the tables give the axis sequence)
 extern const unsigned char gEulSafe_8b1c00[4] = {0, 1, 2, 0}; // 0x8b1c00
@@ -195,7 +195,7 @@ void CMatrix::ConvertFromEulerAngles(float x, float y, float z, unsigned order) 
 void Func_5b10e0() {
     for (int i = 0; i < 0x100; i++) {
         float a = (float)(i * 0.02454369328916073);
-        gSinTable_c40ef0[i] = sin(a);
+        gSinTable[i] = sin(a);
     }
 }
 

@@ -85,7 +85,7 @@ float* CVehicleAnimGroup::Func_66a4b0(int a0, float* p1, float* p2) {
 // the entry point of a vehicle anim group
 
 // 0x66a500
-CVector Func_66a500(int group, int index) { return gVehicleAnimGroups[group].GetEntryPoint_71e460(index); }
+CVector Func_66a500(int group, int index) { return gVehicleAnimGroups[group].GetDoorEntryPoint(index); }
 
 // 0x66a530
 void GetVehicleAnimTimings(int group, int i, float* start, float* end) {

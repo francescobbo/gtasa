@@ -9,5 +9,7 @@ void DisplayStatUpdate(int how, unsigned stat, float value); // 0x572370 the sta
 float GetStatValue(unsigned short a0); // 0x56f540 stat value
 float GetPercentageProgress(); // 0x56f8c0
 float GetStatModifier(int which); // 0x570260
+void UpdateStatsWhenSwimming(bool underwater, bool sprinting); // 0x573620 (Android CStats::UpdateStatsWhenSwimming)
 void IncrementStat(unsigned short stat, float v); // 0x572cd0
 extern char gStatNameBuf[356]; // 0xbfe9b0
+void SetStatValue(unsigned short stat, float v); // 0x570900

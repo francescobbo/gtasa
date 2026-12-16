@@ -186,7 +186,7 @@ RpAtomic* Func_7340b0(float w, float h, unsigned short count, void* a, void* b, 
 RwTexture* CreatePlateTexture(const char* text, char type);
 RpMaterial* ReplacePlateMaterialCB_732c90(RpMaterial* mat, void* geometry);
 RpAtomic* ReplacePlateAtomicCB_732d00(RpAtomic* atomic, void*);
-bool ReplaceClumpPlates_732d20(RwObject* clump, void* material, unsigned char type);
+bool ReplaceClumpPlates(RwObject* clump, void* material, unsigned char type);
 void* SetPlateTexture_732d60(void* mat, const char* text, unsigned char type);
 RpMaterial* SetupPlateMaterialCB_732db0(RpMaterial* rpm, void* text);
 RpAtomic* SetupPlateAtomicCB_732e30(RpAtomic* atomic, void* text);

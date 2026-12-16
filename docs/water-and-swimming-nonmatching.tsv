@@ -1,0 +1,68 @@
+address	size	score	function	source	category	note
+0x455230	1448	7.9%	CPathFind::DoPathSearch	src/Path/PathFind.cpp	Interactions	`water` flag for car path nodes
+0x45baa0	4565	22.1%	CPickup::Update	src/World/Pickups.cpp	Interactions	pickup floats on `GetWaterLevel`
+0x4a6200	888	21.2%	CFx::AddWater	src/Fx/CFx.cpp	Interactions	vehicle water splash FX (also used by the wet-road spray path)
+0x51ee50	2495	21.7%	CCam::Process_WheelCam	src/Camera/Camera.cpp	CameraRender	underwater blur colour from `gCurColours.m_fWater`
+0x51f890	1018	27.3%	CCam::Process_AttachedCam	src/Camera/Camera.cpp	CameraRender	underwater blur, boat camera
+0x525070	1801	24.6%	CCam::Process_1stPerson	src/Camera/Camera.cpp	CameraRender	underwater blur
+0x526710	1458	22.4%	CCam::ProcessPedsDeadBaby	src/Camera/Camera.cpp	CameraRender	water level for the dead-ped camera
+0x52aac0	756	37.4%	CCam::Process_Fixed	src/Camera/Camera.cpp	CameraRender	under water screen colour / blur
+0x52dde0	2048	19.8%	CCam::LookBehind	src/Camera/Camera.cpp	CameraRender	swim-aware look-behind
+0x595890	1976	45.6%	DrawVitalStats	src/menu/HudMessages.cpp	Swimming	draws breath when swimming / with weapon rules
+0x59b2f0	4278	37.5%	DrawPlayerInfo	src/menu/MenuPages.cpp	Swimming	health / armour / breath bars
+0x5cea20	448	13.2%	LoadCarPathNode_5cea20	src/streaming/FileLoader.cpp	Interactions	car path node with a `water` flag (type 2 = car in water)
+0x5ed5f0	812	38.7%	CSimpleVariablesSaveStructure::Construct	src/save/SaveGame.cpp	SaveReplay	stores `m_WaterConfiguration = gWaterConfiguration`
+0x5fb240	141	95.7%	CPed::RemoveHeadClump	src/Entity/Ped/PedMethods.cpp	Swimming	destroys the goggles object during cleanup
+0x5fdc70	1425	99.7%	CPed::ProcessBuoyancy	src/Entity/Ped/PedMovement.cpp	Swimming	buoyancy, entering-water splash, `CEventInWater`, swim stop timer
+0x602990	4603	25.0%	CPed::DoPreRender	src/Entity/Ped/Ped.cpp	Swimming	`prt_watersplash` from the player's collision spheres in shallow water
+0x603ae0	748	82.8%	CPed::Render	src/Entity/Ped/Ped.cpp	Swimming	hides the weapon while swimming
+0x60dae0	345	21.2%	Func_60dae0	src/Entity/Ped/PedObstacleRouting.cpp	Swimming	swim-aware obstacle routing
+0x60edf0	790	20.1%	Func_60edf0	src/Entity/Ped/PedObstacleRouting.cpp	Swimming	line probe that rejects water
+0x61f030	2202	14.0%	CPedStuckChecker::TestPedStuck	src/Entity/Ped/PedStuckChecker.cpp	Swimming	reacts to `CEventInWater` acceleration > 1
+0x6524e0	198	25.3%	CTaskComplexDie::CreateNextSubTask	src/Tasks/TaskTypes/TaskComplexDie.cpp	Swimming	picks `CTaskSimpleDrownInCar`
+0x6525d0	704	20.0%	CTaskComplexDie::CreateFirstSubTask	src/Tasks/TaskTypes/TaskComplexDie.cpp	Swimming	picks `CTaskSimpleDrown`
+0x680ab0	51	62.7%	CTaskComplexUseWaterCannon::UpdateFireTruckControl	src/Tasks/TaskTypes/TaskEmergencyServices.cpp	WaterCannon	drive/aim the fire truck
+0x681d90	202	76.7%	CTaskComplexUseWaterCannon::ControlSubTask	src/Tasks/TaskTypes/TaskEmergencyServices.cpp	WaterCannon	control
+0x6b57f0	3236	32.8%	CTaskSimpleSwim::ProcessControlInput	src/Tasks/TaskTypes/TaskSimpleSwim.cpp	Swimming	stick, jump/dive buttons; state 0..5; water levels ahead/behind set the pitch
+0x6b64c0	815	15.7%	CTaskSimpleSwim::Func_6b64c0	src/Tasks/TaskTypes/TaskSimpleSwim.cpp	Swimming	places the swim target between the ped and its entity
+0x6b6900	2204	38.2%	CTaskSimpleSwim::ProcessSwimAnims	src/Tasks/TaskTypes/TaskSimpleSwim.cpp	Swimming	idle swim blend, weapon fx kill, underwater state 4
+0x6b7190	1948	38.8%	CTaskSimpleSwim::ProcessSwimmingResistance	src/Tasks/TaskTypes/TaskSimpleSwim.cpp	Swimming	per-frame stroke vector, water test, climbs
+0x6b7940	302	31.8%	CTaskSimpleSwim::ApplyRollAndPitch	src/Tasks/TaskTypes/TaskSimpleSwim.cpp	Swimming	roll/pitch from the swim frame
+0x6b7ae0	1701	25.0%	CTaskSimpleSwim::Func_6b7ae0	src/Tasks/TaskTypes/TaskSimpleSwim.cpp	Swimming	water splashes, ripples, `water_swim` bone effects, climb-out splash
+0x6b82d0	194	59.3%	CTaskSimpleSwim::MakeAbortable	src/Tasks/TaskTypes/TaskSimpleSwim.cpp	Swimming	swim-end anim, fx stop, event rules
+0x6d6d70	325	19.1%	CAutomobile::ProcessBuoyancy	src/Entity/Vehicle/Automobile.cpp	Interactions	buoyancy, in-water damage/drowning of occupants, bike hit on entry
+0x6f6b60	233	79.4%	CBuoyancy::CalcBuoyancyForce	src/Entity/Vehicle/Buoyancy.cpp	Buoyancy	force and torque at each sampled point of the entity's collision box
+0x6f6de0	454	44.9%	CBuoyancy::SimpleSumBuoyancyData	src/Entity/Vehicle/Buoyancy.cpp	Buoyancy	sum one point's buoyancy by its water state
+0x6f6fe0	1126	29.8%	CBuoyancy::PreCalcSetup	src/Entity/Vehicle/Buoyancy.cpp	Buoyancy	copy the collision box, compute the immersion and centre offsets
+0x6f7440	1166	22.1%	CBuoyancy::ProcessBuoyancyBoat	src/Entity/Vehicle/Buoyancy.cpp	Buoyancy	boat variant (immersion, submersion, force, turn point)
+0x6f78a0	1266	21.8%	CBuoyancy::AddSplashParticles	src/Entity/Vehicle/Buoyancy.cpp	Buoyancy	splash particles and `ReportWaterSplash`
+0x6f7eb0	923	21.7%	CBuoyancy::SimpleCalcBuoyancy	src/Entity/Vehicle/Buoyancy.cpp	Buoyancy	per-point sample loop
+0x6f8240	559	31.1%	CBuoyancy::ProcessBuoyancy	src/Entity/Vehicle/Buoyancy.cpp	Buoyancy	general entry: in water / splash / in-water event
+0x70c8b0	552	19.6%	DraftFunc_70ad60_70c8b0	src/Entity/Vehicle/Vehicle.cpp	Boats	boat drag / movement resistance
+0x70cf00	701	39.2%	CVehicle::AddSurfaceParticles	src/Entity/Vehicle/Vehicle.cpp	Interactions	`wet` (water) wheel surface → `gFx.AddWater`
+0x71e840	136	75.7%	WaterCreatureManager_c::TryToFreeUpWaterCreatures	src/Entity/Vehicle/Vehicle.cpp	WaterCreatures	free when the object pool is full
+0x71e8c0	839	30.6%	WaterCreature_c::Init	src/Entity/Vehicle/Vehicle.cpp	WaterCreatures	spawn one creature (type, position, leader, speed bounds)
+0x71ec60	183	7.7%	WaterCreatureManager_c::CanAddWaterCreatureAtPos	src/Entity/Vehicle/Vehicle.cpp	WaterCreatures	deep-water / range / follower rules
+0x71ed30	228	70.2%	WaterCreatureManager_c::TryToExitGroup	src/Entity/Vehicle/Vehicle.cpp	WaterCreatures	flag group entries for removal
+0x71ee20	2345	21.2%	WaterCreature_c::Update	src/Entity/Vehicle/Vehicle.cpp	WaterCreatures	swim / follow / direction
+0x71f760	727	97.4%	WaterCreatureManager_c::Update	src/Entity/Vehicle/Vehicle.cpp	WaterCreatures	spawn and update all creatures
+0x720900	1007	10.8%	Func_720900	src/World/WaterLevel.cpp	WaterLevel	segment crossing z = 0: returns the crossing point when a water quad of its block contains it in x/y
+0x721500	703	27.5%	CalcWaterWaveLighting_721500	src/World/WaterLevel.cpp	WaterLevel	per-vertex wave lighting: height, diffuse, glare, normal
+0x721e00	956	35.4%	RenderWaterFog	src/World/WaterLevel.cpp	WaterLevel	stacked translucent water-fog layers and the screen tint; empties the rect list
+0x724300	1169	27.9%	Func_724300	src/World/WaterLevel.cpp	WaterLevel	nearest wavy quad to the camera: distance, level, flow blend target
+0x7247d0	1250	26.9%	RenderWakeSegment	src/World/WaterLevel.cpp	WaterLevel	one boat-wake segment: 4 quads along it, wind wave, alpha curve
+0x725cf0	920	20.2%	RenderDetailedWaterRect_725cf0	src/World/WaterLevel.cpp	WaterLevel	detailed water rect
+0x726080	1086	12.1%	RenderFlatWaterRect_726080	src/World/WaterLevel.cpp	WaterLevel	flat rectangle (the second flat variant)
+0x7265a0	912	19.3%	RenderWaterRect_7265a0	src/World/WaterLevel.cpp	WaterLevel	dispatcher: detailed vs flat rect, clipping
+0x7271a0	1018	24.7%	RenderBoatWakes_7271a0	src/World/WaterLevel.cpp	WaterLevel	wakes of up to 4 near boats; calls `Func_6f3810` to collect them
+0x7275e0	662	11.2%	SubdivideWaterTriangle_7275e0	src/World/WaterLevel.cpp	WaterLevel	visibility test, then leaf or split
+0x727860	922	49.5%	RenderWaterTriangleLeaf_727860	src/World/WaterLevel.cpp	WaterLevel	triangle leaf, 3 vertices + 3 indices into the temp buffers
+0x727c30	888	16.7%	RenderWaterTriangle_727c30	src/World/WaterLevel.cpp	WaterLevel	clip the triangle against the water bounds, dispatch to split/leaf/subdivide
+0x727fb0	1363	8.1%	SplitWaterTriangleAlongYLine	src/World/WaterLevel.cpp	WaterLevel	clip the triangle at the horizontal water bound
+0x728ae0	2730	36.8%	RenderWater	src/World/WaterLevel.cpp	WaterLevel	main render: edge blocks, scroll/wobble, triangles, quads, outside-grid water, wakes
+0x742c40	712	24.7%	Wobble_742c40	src/render/PostEffects.cpp	CameraRender	underwater screen wobble primitive
+0x743b00	2944	28.1%	RenderPostEffects	src/render/PostEffects.cpp	CameraRender	underwater fade, wobble, colour, `gUnderWaterLevel`
+0x746960	173	94.2%	StoreShadowToBeRendered	src/render/StaticShadows.cpp	Interactions	`drawOnWater` flag
+0x751860	2029	19.4%	PlaceMarker	src/render/MarkerQueue.cpp	Interactions	checkpoint type 1 is raised to the water surface
+0x7522c0	1192	18.3%	CCheckpoint::Render	src/render/MarkerQueue.cpp	Interactions	checkpoint on water
+0x770fe0	647	25.7%	FireOneInstantHitRound	src/Weapon/WeaponProjectiles.cpp	Interactions	bullet splash on water

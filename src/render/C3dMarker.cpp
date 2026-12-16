@@ -75,7 +75,7 @@ void FontSetColor(CRGBA c);
 void FontSetFontStyle(unsigned char a);
 extern int gNumTempVerts;
 extern int gNumTempIndices;
-void Func_551d80();
+void LittleTest();
 void ShutdownMarkers3d();
 extern CAudioEngine AudioEngine;
 extern float gMarkerPhase;
@@ -111,7 +111,7 @@ void Render3dMarkers();
 __declspec(noinline) bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear);
 extern char gRenderingMirror;
 bool CanUseStencilShadows();
-void Func_7612a0();
+void DefinedState();
 void Func_54e2b0();
 void RenderPedWeapons();
 void AddBulletLine(CVector* start, CVector* end, float width, unsigned duration, unsigned char alpha);
@@ -455,7 +455,7 @@ void RenderScreenEffects() {
 
 extern int gNumTempVerts;                                            // 0xced22c
 extern int gNumTempIndices;                                          // 0xced2a0
-void Func_551d80();                                                  // 0x551d80
+void LittleTest();                                                  // 0x551d80
 void DrawQuad_758150(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
                      const CRGBA& c);          // 0x758150
 // scan lines over the screen (with col1 / col2) and a bar sliding down every 2 s
@@ -536,7 +536,7 @@ void RegisterStreak(intptr_t id, unsigned char r, unsigned char g, unsigned char
     }
 }
 
-void Func_551d80();                                                  // 0x551d80
+void LittleTest();                                                  // 0x551d80
 // the trail between this, last and previous frame's pairs as two quads fading out (alpha 2/3, 1/3)
 // 0x74e3a0
 void CRegisteredMotionBlurStreak::Render() {
@@ -554,7 +554,7 @@ void CRegisteredMotionBlurStreak::Render() {
             gStreakVertices[1].pos = bv[k];
             gStreakVertices[2].pos = av[k + 1];
             gStreakVertices[3].pos = bv[k + 1];
-            Func_551d80();
+            LittleTest();
             if (RwIm3DTransform(gStreakVertices, 4, 0, 1)) {
                 RwIm3DRenderIndexedPrimitive(3, gStreakIndexList, 12);
                 RwIm3DEnd();
@@ -563,13 +563,13 @@ void CRegisteredMotionBlurStreak::Render() {
     }
 }
 
-void Func_551d80();                                                  // 0x551d80
+void LittleTest();                                                  // 0x551d80
 // renders the buffered marker triangles, then empties the buffer
 // 0x74e580
 void Func_74e580() {
     if (!gNumTempIndices)
         return;
-    Func_551d80();
+    LittleTest();
     if (RwIm3DTransform(gTempVerts, gNumTempVerts, 0, 1)) {
         RwIm3DRenderIndexedPrimitive(3, gTempIndices, gNumTempIndices);
         RwIm3DEnd();
@@ -583,7 +583,7 @@ void Func_74e580() {
 void FlushMarkerBuffer_74e5f0() {
     if (!gNumTempIndices)
         return;
-    Func_551d80();
+    LittleTest();
     if (RwIm3DTransform(gTempVerts, gNumTempVerts, 0, 1)) {
         RwIm3DRenderIndexedPrimitive(3, gTempIndices, gNumTempIndices);
         RwIm3DEnd();

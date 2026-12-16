@@ -26,3 +26,5 @@ void* GetFirstTexture(void* dictionary); // 0x7617b0
 void* GetAnimHierarchyFromSkinClump(void* clump); // 0x761890 the skin's anim hierarchy
 void* GetAnimHierarchyFromClump(void* clump); // 0x761960
 void* FindTextureByKey(void* dictionary, unsigned key); // 0x761cc0
+void DefinedState(); // 0x7612a0 (name: Android DefinedState, RwStuff)
+void LittleTest(); // 0x551d80 (defined in Pad.cpp; name: Android LittleTest)

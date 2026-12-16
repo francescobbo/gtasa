@@ -73,11 +73,11 @@ void Func_541b70();                                                    // 0x541b
 void Func_761290();                                                    // 0x761290
 void ShowFrame(RwCamera* cam);                                           // 0x637290
 extern int gScreenH;                                                   // 0xca3db4
-void Func_7612a0();         // 0x7612a0
+void DefinedState();         // 0x7612a0
 void Sprite2dInitPerFrame(); // 0x756aa0
 extern CAudioEngine AudioEngine;               // 0x93c998
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0: begin frame
-void Func_7612a0();                                    // 0x7612a0
+void DefinedState();                                    // 0x7612a0
 void FontRender();                                     // 0x737b80
 void Func_541b70();                                    // 0x541b70
 void Func_761290();                                    // 0x761290
@@ -175,7 +175,7 @@ void CFire::ProcessFire() {
             if (sqrtf(dz * dz + dy * dy + dx * dx) < 2.0f) {
                 if (v->m_nVehicleSubType == 10) {
                     SetOnFireFromPlayerNear_54a2(this);
-                    unsigned char w = v->Func_711c40(pos.x, pos.y);
+                    unsigned char w = v->GetWheelNearestToPoint(pos.x, pos.y);
                     v->BurstTyre((unsigned char)(w + 13), 0);
                 } else
                     gFireManager.StartFire((CPhysical*)v, m_EntityStartedFire, 0.8f, 1, 7000, 0);

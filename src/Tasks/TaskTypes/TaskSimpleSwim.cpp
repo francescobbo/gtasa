@@ -18,6 +18,7 @@
 #include "EventGroup.h"
 #include "DamageCalc.h"
 #include "Vector.h"
+#include "Vector2D.h"
 #include "events/EventClasses.h"
 #include "Matrix.h"
 #include <math.h>
@@ -30,45 +31,43 @@
 #include "Camera.h"
 #include "Cam.h"
 #include "DataGlobals.h"
-CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0 the clump's anim by id
+#include "GameLogic.h"
+#include "Stats.h"
+#include "WaterLevel.h"
+#include "Streaming.h"
+#include "RwHelpers.h"
 // Ownership inferred from monotone .bss order between surrounding globals.
 int gLastIdleAnimTime; // 0xca6d64 time of the last idle anim
-float g_949224 = 15.0f; // 0x949224 (15.0)
-extern float gTimeStep;           // 0xc0fd50 frame time step (50 = 1 s)
-float GetStatModifier(int which); // 0x570260
+
+// Tuning values, as named in the Android CTaskSimpleSwim (static members).
+float CTaskSimpleSwim::SWIM_STOP_TIME = 15.0f; // 0x949224
+float CTaskSimpleSwim::SWIM_DIVE_UNDER_ANGLE = -35.0f; // 0x949228
+
+// Helpers written as the original's inline code (no addresses).
+static __forceinline float SwimMax(float a, float b) { return a > b ? a : b; }
+static __forceinline float SwimMin(float a, float b) { return a < b ? a : b; }
+static __forceinline float SwimQuarterTime(CAnimBlendAssociation* c) { return c->hier->totalTime * 0.25f; }
+static __forceinline float WrapPi(float v) { return v > 3.1415927f ? (v - 6.2831855f) : (v < -3.1415927f ? (v + 6.2831855f) : v); }
+static float AbsF(float f) { return f < 0.0f ? -f : f; }
+// x87 _CIcos / _CIsin (0x854350 / 0x854480): the argument is in st0.
+static inline float __CIcos(float x) { return (float)cos((double)x); }
+static inline float __CIsin(float x) { return (float)sin((double)x); }
 
 
 // 0x6b5690
-// Words of this: +0x10 float, +0x14..+0x1c position copied from pos (field_18 and field_1c are its y and z),
-// +0x20 the entity (a reference registered with it), +0x24..+0x34, +0x50, +0x54 floats set to 0.
-CTaskSimpleSwim::CTaskSimpleSwim(CVector* position, CPed* entity) {
-    field_10 = -1.0f;
-    field_8 = 0;
-    m_bAnimBlockRefAdded = 0;
+CTaskSimpleSwim::CTaskSimpleSwim(CVector* position, CPed* entity)
+    : field_8(0), m_bAnimBlockRefAdded(0), field_10(-1.0f), m_vecPos(0, 0, 0),
+      m_pPed(entity), m_fRotationX(0), m_fTurningRotationY(0), m_fUpperTorsoRotationX(0),
+      m_fAimingRotation(0), m_fStateChanger(0), m_pEntity(0), m_fSwimStopTime(0), m_nTimeStep(0) {
     m_nSwimState = 0;
     m_AnimID = 0xbf;
-    field_14 = 0;
-    field_18 = 0;
-    field_1c = 0;
-    if (position) {
-        field_14 = position->x;
-        field_18 = position->y;
-        field_1c = position->z;
-    }
-    m_pPed = entity;
-    m_fRotationX = 0;
-    m_fTurningRotationY = 0;
-    m_fUpperTorsoRotationX = 0;
-    m_fAimingRotation = 0;
-    m_fStateChanger = 0;
-    m_pEntity = 0;
-    m_nTimeStep = 0;
+    if (position)
+        m_vecPos = *position;
+    if (entity)
+        entity->RegisterReference((CEntity**)&m_pPed);
     m_pFxSystem = 0;
     m_fRandomMoveBlendRatio = 0;
-    m_fSwimStopTime = 0;
     m_bTriggerWaterSplash = 0;
-    if (entity)
-        ((CEntity*)entity)->RegisterReference((CEntity**)&m_pPed);
 }
 
 // 0x6b5750
@@ -77,56 +76,57 @@ int CTaskSimpleSwim::GetTaskType() { return 1304; }
 // 0x6b5760
 // The entity references (+0x38, then +0x20) are released before the CTaskSimple dtor runs.
 CTaskSimpleSwim::~CTaskSimpleSwim() {
-    if (m_bAnimBlockRefAdded)
-        CAnimManager::RemoveAnimBlockRef((gAnimAssocGroups[71].block - gAnimBlocks) >> 5); // group 71 = ANIM_GROUP_SWIM (gta-reversed)
+    if (m_bAnimBlockRefAdded) {
+        int idx = gAnimAssocGroups[71].block - gAnimBlocks;
+        CAnimManager::RemoveAnimBlockRef(idx);
+    }
     if (m_pEntity)
         m_pEntity->CleanUpOldReference((CEntity**)&m_pEntity);
     if (m_pPed)
         m_pPed->CleanUpOldReference((CEntity**)&m_pPed);
 }
 
-float LimitAngle(float a);                                                        // 0x54ca40
-float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
-char IsOtherPlayerPed(const CPed* ped);                                           // 0x444dd0
-bool IsPlayerAllowedToGoInThisDirection(CPed* ped, CVector dir, float f);                                // 0x444bb0
-float __CIpow();                                                                  // 0x854b20 (x87 result)
 
-static __forceinline float Clamp1(float v) { return v < -1.0 ? -1.0f : (v > 1.0 ? 1.0f : v); }
-static __forceinline float WrapPi(float v) { return v > 3.1415927f ? (v - 6.2831855f) : (v < -3.1415927f ? (v + 6.2831855f) : v); }
-CEntity* Func_6ac4c0(CPed* ped, CVector* pos, float* f, unsigned char* b, int a4); // 0x6ac4c0
 
 // name from Android CTaskSimpleSwim::ProcessControlInput (pad stick, jump/dive buttons set the swim state)
+// These clamps evaluate the inner comparison twice in the Steam code.
+// Keep the arguments free of side effects.
+#define SWIM_MAX(a, b) ((a) > (b) ? (a) : (b))
+#define SWIM_MIN(a, b) ((a) < (b) ? (a) : (b))
+
 // 0x6b57f0
 // The ped-side swim movement (read from the asm at 0x6b57f0..0x6b64a5): the stick gives (lx, ly, len); the state
 // (+0xa: 0..2 swimming, 3 / 5 stopped, 4 the camera-steered dive) steers the ped's heading and the body rotations
-// (+0x24 pitch, +0x28 / +0x30 / +0x2c), then everything is damped. The asm duplicates the +0x28/+0x30/+0x2c block
-// in both stick paths of state 4; it is written once here. Not matched.
-void CTaskSimpleSwim::ProcessControlInput(CPed* ped) {
+// (+0x24 pitch, +0x28 / +0x30 / +0x2c), then everything is damped. Keep the separate mouse and stick
+// rotation updates to match both paths of state 4.
+void CTaskSimpleSwim::ProcessControlInput(CPlayerPed* ped) {
     if (!field_8 || !m_bAnimBlockRefAdded) {
-        ped->m_playerData->m_fMoveBlendRatio = 0.0f;
+        ped->GetPlayerData()->m_fMoveBlendRatio = 0.0f;
         return;
     }
     CPad* pad = ped->GetPad();
-    float sx = (float)(int)pad->GetPedWalkLeftRight();
-    float sy = (float)(int)pad->GetPedWalkUpDown();
-    float lx = sx * 0.0078125;
-    float ly = sy * 0.0078125;
-    float len = sqrtf(lx * lx + ly * ly); // 0x853d40
-    float turn = lx;
-    float pitch = ly;
+    float x = pad->GetPedWalkLeftRight();
+    float y = pad->GetPedWalkUpDown();
+    CVector2D raw(x, y);
+    CVector2D stick(raw.x * (1.0f / 128.0f), raw.y * (1.0f / 128.0f));
+    float len = sqrtf(stick.x * stick.x + stick.y * stick.y);
+    float& turn = stick.x;
+    float& pitch = stick.y;
     short& state = this->m_nSwimState;
     if (state < 2) {
         if (pad->JumpJustDown()) {
             state = 5;
         } else if (pad->WeaponJustDown(ped)) {
             state = 3;
-            ped->m_playerData->m_fMoveBlendRatio = 0.0f;
+            ped->GetPlayerData()->m_fMoveBlendRatio = 0.0f;
         }
     }
-    if (state == 3) {
-        if (m_fStateChanger >= 0.0f)
+    switch (state) {
+    case 3:
+        if (m_fStateChanger > 0.0f)
             m_fStateChanger = 0.0f;
-    } else if (state == 4) {
+        break;
+    case 4: {
         if (gUseMouse3rdPerson) {
             CVector v = gCamera.m_cams[gCamera.m_nActiveCam].m_vecFront;
             if (gCamera.GetLookDirection() != 3) {
@@ -136,45 +136,52 @@ void CTaskSimpleSwim::ProcessControlInput(CPed* ped) {
             }
             ped->m_fAimingRotation = (float)atan2((double)-v.x, (double)v.y); // 0x8547ea
             float d = -(ped->m_fAimingRotation - ped->m_fCurrentRotation);
-            d = WrapPi(d);
-            turn = Clamp1(d * 10.0);
-            float p = (asin(v.z) - m_fRotationX) * 10.0; // 0x8545b0 _CIasin
-            pitch = Clamp1(p);
-            m_fTurningRotationY += 0.04f * turn * gTimeStep;
-            m_fAimingRotation += 0.08f * turn * gTimeStep;
+            turn = d;
+            if (turn > 3.1415927f) turn -= 6.2831855f;
+            else if (turn < -3.1415927f) turn += 6.2831855f;
+            turn = SwimMin(1.0f, SwimMax(-1.0f, turn * 10.0f));
+            m_fTurningRotationY += 0.04f * turn * CTimer::GetTimeStep();
+            m_fAimingRotation += 0.08f * turn * CTimer::GetTimeStep();
+            float cameraAngle = (float)asin(v.z);
+            pitch = cameraAngle - m_fRotationX;
+            pitch = SwimMin(1.0f, SwimMax(-1.0f, pitch * 10.0f));
+            if (m_fStateChanger == 0.0f || pitch > 0.0f)
+                m_fRotationX += 0.02f * pitch * CTimer::GetTimeStep();
+            float q = SWIM_MAX(-1.0f, SWIM_MIN(1.0f, m_fTurningRotationY * 2.0f));
+            float z = pitch - turn * 0.08f * q;
+            z = SWIM_MAX(SWIM_MIN(z, 1.0f), -1.0f);
+            m_fUpperTorsoRotationX -= z * 0.08f * CTimer::GetTimeStep();
         } else if (len > 0.0f) {
             float inv = 1.0f / len;
-            turn = lx * inv;
-            pitch = ly * inv;
-            float r = ped->m_fAimingRotation - 0.03f * turn * gTimeStep;
+            turn *= inv;
+            pitch *= inv;
+            float r = ped->m_fAimingRotation - 0.03f * turn * CTimer::GetTimeStep();
             ped->m_fAimingRotation = r;
-            ped->m_fAimingRotation = WrapPi(r);
-            m_fTurningRotationY += 0.04f * turn * gTimeStep;
-            m_fAimingRotation += 0.08f * turn * gTimeStep;
-        }
-        if (gUseMouse3rdPerson || len > 0.0f) {
+            if (ped->m_fAimingRotation > 3.1415927f) ped->m_fAimingRotation -= 6.2831855f;
+            else if (ped->m_fAimingRotation < -3.1415927f) ped->m_fAimingRotation += 6.2831855f;
+            m_fTurningRotationY += 0.04f * turn * CTimer::GetTimeStep();
+            m_fAimingRotation += 0.08f * turn * CTimer::GetTimeStep();
             if (m_fStateChanger == 0.0f || pitch > 0.0f)
-                m_fRotationX += 0.02f * pitch * gTimeStep;
-            float q = Clamp1(2.0f * m_fTurningRotationY);
-            float z = Clamp1(pitch - q * (0.08f * turn));
-            m_fUpperTorsoRotationX -= z * 0.08f * gTimeStep;
+                m_fRotationX += 0.02f * pitch * CTimer::GetTimeStep();
+            float q = SWIM_MAX(-1.0f, SWIM_MIN(1.0f, m_fTurningRotationY * 2.0f));
+            float z = pitch - turn * 0.08f * q;
+            z = SWIM_MAX(SWIM_MIN(z, 1.0f), -1.0f);
+            m_fUpperTorsoRotationX -= z * 0.08f * CTimer::GetTimeStep();
         }
-        m_fRotationX += gTimeStep * 0.001f;
-        {
-            float c = m_fRotationX;
-            if (c > 1.3962634f) c = 1.3962634f;
-            if (c < -1.3962634f) c = -1.3962634f;
-            m_fRotationX = c;
-        }
-        if (0.0f >= ped->m_playerData->m_fTimeCanRun)
-            ped->m_playerData->m_fTimeCanRun = 0.1f; // 0x8a2564
-        ((CPlayerPed*)ped)->Func_6272f0(3);
-    } else if (state < 3) {
-        // states 0..2
+        m_fRotationX += CTimer::GetTimeStep() * 0.001f;
+        m_fRotationX = SWIM_MAX(-1.3962635f, SWIM_MIN(1.3962635f, m_fRotationX));
+        if (0.0f >= ped->GetPlayerData()->m_fTimeCanRun)
+            ped->GetPlayerData()->m_fTimeCanRun = 0.1f; // 0x8a2564
+        ped->ControlButtonSprint(3);
+        break;
+    }
+    case 0:
+    case 1:
+    case 2: {
         bool other = false;
         if (IsOtherPlayerPed(ped)) {
             other = true;
-            if (len >= 0.0f) {
+            if (len > 0.0f) {
                 float a = GetRadianAngleBetweenPoints(0.0f, 0.0f, -turn, pitch);
                 a = LimitAngle(a - gCamera.Orientation);
                 CVector dir;
@@ -182,13 +189,16 @@ void CTaskSimpleSwim::ProcessControlInput(CPed* ped) {
                 dir.y = cos(a);  // 0x854350
                 dir.z = 0.0f;
                 float cur = ped->m_fCurrentRotation;
-                if (cur + 3.1415927f <= a)
+                if (a > cur + 3.1415927f)
                     a = a - 6.2831855f;
-                else if (cur - 3.1415927f > a)
+                else if (a < cur - 3.1415927f)
                     a = a + 6.2831855f;
                 float diff = a - cur;
-                diff = Clamp1(diff);
-                float nr = cur + diff * 0.08f * gTimeStep;
+                if (diff > 1.0f)
+                    diff = 1.0f;
+                else if (diff < -1.0f)
+                    diff = -1.0f;
+                float nr = cur + diff * 0.08f * CTimer::GetTimeStep();
                 ped->m_fAimingRotation = nr;
                 ped->m_fAimingRotation = WrapPi(nr);
                 if (IsPlayerAllowedToGoInThisDirection(ped, dir, 0.0f)) {
@@ -205,87 +215,81 @@ void CTaskSimpleSwim::ProcessControlInput(CPed* ped) {
         if (gUseMouse3rdPerson) {
             CVector& f = gCamera.m_cams[gCamera.m_nActiveCam].m_vecFront;
             ped->m_fAimingRotation = (float)atan2((double)-f.x, (double)f.y); // 0x8547ea
-            if (gCamera.GetLookDirection() != 3)
-                ped->m_fAimingRotation = WrapPi(ped->m_fAimingRotation + 3.1415927f - 0.0f) ; // PI turned: the asm adds PI, then removes 2PI above PI
-            float want = -pitch;
-            CPlayerPedData* m = ped->m_playerData;
-            float lim = gTimeStep * 0.07f;
-            if (lim > want - m->m_fMoveBlendRatio)
-                m->m_fMoveBlendRatio = want;
-            else
-                m->m_fMoveBlendRatio += lim;
+            if (gCamera.GetLookDirection() != 3) {
+                ped->m_fAimingRotation += 3.1415927f;
+                if (ped->m_fAimingRotation > 3.1415927f)
+                    ped->m_fAimingRotation -= 6.2831855f;
+            }
+            len = -pitch;
+            float lim = CTimer::GetTimeStep() * 0.07f;
+            if (len - ped->GetPlayerData()->m_fMoveBlendRatio > lim)
+                len = ped->GetPlayerData()->m_fMoveBlendRatio + lim;
+            ped->GetPlayerData()->m_fMoveBlendRatio = len;
             float d = -(ped->m_fAimingRotation - ped->m_fCurrentRotation);
-            d = WrapPi(d);
-            turn = Clamp1(d * 10.0);
+            turn = d;
+            if (turn > 3.1415927f) turn -= 6.2831855f;
+            else if (turn < -3.1415927f) turn += 6.2831855f;
+            turn = SwimMin(1.0f, SwimMax(-1.0f, turn * 10.0f));
         } else if (len > 0.0f) {
             if (!other) {
-                float r = ped->m_fAimingRotation - turn * 0.03f * gTimeStep;
+                float r = ped->m_fAimingRotation - turn * 0.03f * CTimer::GetTimeStep();
                 ped->m_fAimingRotation = r;
-                ped->m_fAimingRotation = WrapPi(r);
+                if (ped->m_fAimingRotation > 3.1415927f) ped->m_fAimingRotation -= 6.2831855f;
+                else if (ped->m_fAimingRotation < -3.1415927f) ped->m_fAimingRotation += 6.2831855f;
+                if (state == 0)
+                    len = -pitch;
+                else if (pitch > 0.0f)
+                    len -= pitch;
+                if (len < 0.0f)
+                    len = 0.0f;
             }
-            if (state == 0) {
-                len = -pitch;
-            } else if (pitch > 0.0f) {
-                len = len - pitch;
-            }
-            if (!(len > 0.0f))
-                len = 0.0f;
-            CPlayerPedData* m = ped->m_playerData;
-            float lim = gTimeStep * 0.07f;
-            if (lim > len - m->m_fMoveBlendRatio)
-                m->m_fMoveBlendRatio = len;
-            else
-                m->m_fMoveBlendRatio += lim;
+            float lim = CTimer::GetTimeStep() * 0.07f;
+            if (len - ped->GetPlayerData()->m_fMoveBlendRatio > lim)
+                len = ped->GetPlayerData()->m_fMoveBlendRatio + lim;
+            ped->GetPlayerData()->m_fMoveBlendRatio = len;
         } else {
-            CPlayerPedData* m = ped->m_playerData;
-            if (!(0.0f > m->m_fMoveBlendRatio)) {
-                float v = m->m_fMoveBlendRatio - gTimeStep * 0.05f;
+            CPlayerPedData* m = ped->GetPlayerData();
+            if (m->m_fMoveBlendRatio > 0.0f) {
+                float v = m->m_fMoveBlendRatio - CTimer::GetTimeStep() * 0.05f;
                 m->m_fMoveBlendRatio = v > 0.0f ? v : 0.0f;
             }
         }
-        m_fAimingRotation += 0.08f * turn * gTimeStep;
+        m_fAimingRotation += 0.08f * turn * CTimer::GetTimeStep();
         if (state == 2)
-            m_fTurningRotationY += turn * 0.04f * gTimeStep;
+            m_fTurningRotationY += turn * 0.04f * CTimer::GetTimeStep();
         else if (state == 1)
-            m_fUpperTorsoRotationX += fabsf(turn) * 0.04f * gTimeStep;
+            m_fUpperTorsoRotationX += fabsf(turn) * 0.04f * CTimer::GetTimeStep();
         if (state == 2) {
             // the water levels ahead of and behind the ped decide the pitch
-            CMatrix* m = ped->m_matrix;
-            float* pos = m ? &m->pos.x : &ped->m_placement.x;
-            CVector p1;
-            p1.x = m->up.x + pos[0];
-            p1.y = m->up.y + pos[1];
-            p1.z = m->up.z + pos[2];
-            CVector p2;
-            p2.x = pos[0] - m->up.x;
-            p2.y = pos[1] - m->up.y;
-            p2.z = pos[2] - m->up.z;
-            float l1, l2;
+            float l1 = 0.0f, l2 = 0.0f;
+            CVector p1 = *PLACEABLE_POS(ped) + ped->m_matrix->up;
+            CVector p2 = *PLACEABLE_POS(ped) - ped->m_matrix->up;
             if (GetWaterLevel(p1.x, p1.y, p1.z, &l1, true, 0) && GetWaterLevel(p2.x, p2.y, p2.z, &l2, true, 0))
                 m_fRotationX = (float)atan2((double)(l1 - l2), 2.0); // 0x8547ea
         }
-        if (((CPlayerPed*)ped)->Func_6272f0(2) >= 1.0f)
+        if (ped->ControlButtonSprint(2) >= 1.0f)
             state = 2;
-        else if (0.5f > ped->m_playerData->m_fMoveBlendRatio)
-            state = 0;
-        else
+        else if (ped->GetPlayerData()->m_fMoveBlendRatio > 0.5f)
             state = 1;
+        else
+            state = 0;
+    }
     }
     // damping (0x6b630b)
     short st = state;
     if (m_fTurningRotationY > 0.01f || m_fTurningRotationY < -0.01f)
-        m_fTurningRotationY *= (float)pow((double)0.95f, (double)gTimeStep);
+        m_fTurningRotationY *= (float)pow((double)0.95f, (double)CTimer::GetTimeStep());
     else
         m_fTurningRotationY = 0.0f;
     if (st != 4 && st != 2) {
         if (m_fRotationX > 0.01f || m_fRotationX < -0.01f)
-            m_fRotationX *= (float)pow((double)0.95f, (double)gTimeStep);
+            m_fRotationX *= (float)pow((double)0.95f, (double)CTimer::GetTimeStep());
         else
             m_fRotationX = 0.0f;
     }
     float base = (st == 3 || st == 5) ? 0.95f : 0.92f; // 0x8bbb64 / 0x8bbb68
     if (m_fAimingRotation > 0.01f || m_fAimingRotation < -0.01f || m_fUpperTorsoRotationX > 0.01f || m_fUpperTorsoRotationX < -0.01f) {
-        float k = (float)pow((double)base, (double)gTimeStep);
+        float k = pow(base, CTimer::GetTimeStep());
         m_fAimingRotation *= k;
         m_fUpperTorsoRotationX *= k;
     } else {
@@ -293,18 +297,22 @@ void CTaskSimpleSwim::ProcessControlInput(CPed* ped) {
         m_fUpperTorsoRotationX = 0.0f;
     }
     if (st == 1) {
-        ((CPlayerPed*)ped)->HandleSprintEnergy(false, 0.5f); // 0x6271e0
+        ped->HandleSprintEnergy(false, 0.5f); // 0x6271e0
         return;
     }
     if (st != 2)
-        ((CPlayerPed*)ped)->HandleSprintEnergy(false, 1.0f); // 0x6271e0
+        ped->HandleSprintEnergy(false, 1.0f); // 0x6271e0
 }
 
+#undef SWIM_MAX
+#undef SWIM_MIN
 
+
+// name from Android CTaskSimpleSwim::ProcessControlAI (the AI-driven swim: steers the ped towards its target)
 // 0x6b64c0
 // Draft, not matched. Places the swim target (+0x14..+0x1c) between the ped and its entity
 // (+0x20) using a per-task factor (+0x50, random on first use).
-void CTaskSimpleSwim::Func_6b64c0(CPed* ped) {
+void CTaskSimpleSwim::ProcessControlAI(CPed* ped) {
     CPed* p = ped;
     this->m_nSwimState = 0;
     CPed* ent = this->m_pPed;
@@ -320,18 +328,18 @@ void CTaskSimpleSwim::Func_6b64c0(CPed* ped) {
         if (this->m_fRandomMoveBlendRatio == 0.0f)
             this->m_fRandomMoveBlendRatio = (float)((rand() & 3) * 0.5 + 1.5);
         float f = this->m_fRandomMoveBlendRatio;
-        this->field_14 = entPos[0] - f * dir.x;
-        this->field_18 = entPos[1] - f * dir.y;
-        this->field_1c = entPos[2] - f * dir.z;
+        this->m_vecPos.x = entPos[0] - f * dir.x;
+        this->m_vecPos.y = entPos[1] - f * dir.y;
+        this->m_vecPos.z = entPos[2] - f * dir.z;
     }
     // The target position drives the swimming state and possible climb-out probes.
     CVector toTarget;
     float* pedPos = p->m_matrix ? &p->m_matrix->pos.x : &p->m_placement.x;
-    toTarget.x = field_14 - pedPos[0];
-    toTarget.y = field_18 - pedPos[1];
-    toTarget.z = field_1c - pedPos[2];
+    toTarget.x = m_vecPos.x - pedPos[0];
+    toTarget.y = m_vecPos.y - pedPos[1];
+    toTarget.z = m_vecPos.z - pedPos[2];
     bool groupTargetLeader = false;
-    if (field_14 != 0.0f || field_18 != 0.0f || field_1c != 0.0f) {
+    if (m_vecPos.x != 0.0f || m_vecPos.y != 0.0f || m_vecPos.z != 0.0f) {
         p->m_fAimingRotation = (float)atan2((double)-toTarget.x, (double)toTarget.y); // 0x8547ea
 
         float minDistance = 1.0f;
@@ -369,13 +377,13 @@ void CTaskSimpleSwim::Func_6b64c0(CPed* ped) {
     // start a climb. The frame/seed mask throttles both probes to one in 128 frames.
     if (m_pPed && m_pPed->bIsStanding && !(m_pPed->m_physicalFlags & 0x100)) {
         if (!((p->m_randomSeed + CTimer::m_FrameCounter - 4) & 127) &&
-            Func_6ac4c0(p, &climb_point, &climb_heading, &field_4c, 1)) // 0x6ac4c0
+            CTaskSimpleClimb::TestForClimb(p, &climb_point, &climb_heading, &field_4c, 1)) // 0x6ac4c0
             m_nSwimState = 5;
     } else if ((p->m_nFourthPedFlags & 0x2000) && !(m_pPed->m_physicalFlags & 0x100) &&
                toTarget.Magnitude2D() < 1.0f) {
         // sic: the original reads m_pPed's physical flags here without a null check.
         if (!((p->m_randomSeed + CTimer::m_FrameCounter - 4) & 127) &&
-            Func_6ac4c0(p, &climb_point, &climb_heading, &field_4c, 1)) // 0x6ac4c0
+            CTaskSimpleClimb::TestForClimb(p, &climb_point, &climb_heading, &field_4c, 1)) // 0x6ac4c0
             m_nSwimState = 5;
     }
 
@@ -387,38 +395,33 @@ void CTaskSimpleSwim::Func_6b64c0(CPed* ped) {
     }
 }
 
-void Func_573620(char a, char b); // 0x573620
-float g_949228 = -35.0f; // 0x949228 (-35.0)
-bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
-void RequestModel(int id, int flags);                                             // 0x408b00
 
 // name from Android CTaskSimpleSwim::ProcessSwimAnims (idle swim anim blend, weapon fx kill, underwater check)
 // 0x6b6900
 // Swim anim blending for the ped, driven by the task state (+0xa).
 void CTaskSimpleSwim::ProcessSwimAnims(CPed* ped) {
     CPed* p = ped;
+    // Separate constant keeps the first blend rate out of the other branches on x87.
+    static const float idleRate = 8.0f;
     CAnimBlendAssociation* a = GetAssociation(p->m_rwObject, 0xe);
     if (!field_8) {
         if (!a)
-            a = CAnimManager::BlendAnimation(p->m_rwObject, 0, 0xe, 8.0f);
-        if (a && a->blendAmount >= 1.0f)
+            a = CAnimManager::BlendAnimation(p->m_rwObject, 0, 0xe, idleRate);
+        if (a && a->GetBlendAmount() >= 1.0f)
             field_8 = 1;
         SetClumpBlendDelta(p->m_rwObject, 0x10, -8.0f);
-        CFxSystem*& wfx = p->m_weapons[p->m_currentWeaponSlot].m_pFxSystem;
-        if (wfx) {
-            wfx->Kill();
-            wfx = 0;
+        if (p->m_weapons[p->m_currentWeaponSlot].m_pFxSystem) {
+            p->m_weapons[p->m_currentWeaponSlot].m_pFxSystem->Kill();
+            p->m_weapons[p->m_currentWeaponSlot].m_pFxSystem = 0;
         }
         float level = 0.0f;
         if (p->IsPlayer() && m_nSwimState == 0) {
-            float* pos = p->m_matrix ? &p->m_matrix->pos.x : &p->m_placement.x;
-            if (GetWaterLevel(pos[0], pos[1], pos[2], &level, true, 0)) {
-                pos = p->m_matrix ? &p->m_matrix->pos.x : &p->m_placement.x;
-                if (pos[2] < level - 2.0)
+            if (GetWaterLevel(PLACEABLE_POS(p)->x, PLACEABLE_POS(p)->y, PLACEABLE_POS(p)->z, &level, true, 0)) {
+                if (PLACEABLE_POS(p)->z < level - 2.0)
                     m_nSwimState = 4;
             }
         }
-    } else if (a && a->blendAmount < 1.0f && a->blendDelta <= 0.0f) {
+    } else if (a && a->GetBlendAmount() < 1.0f && a->blendDelta <= 0.0f) {
         CAnimManager::BlendAnimation(p->m_rwObject, 0, 0xe, 8.0f);
     }
     if (!m_bAnimBlockRefAdded) {
@@ -426,49 +429,43 @@ void CTaskSimpleSwim::ProcessSwimAnims(CPed* ped) {
         if (!block)
             block = CAnimManager::GetAnimationBlock(CAnimManager::GetAnimBlockName(0x47));
         int idx = (int)(block - gAnimBlocks);
-        if (block->isLoaded == 1) {
+        if (block->isLoaded != 1) {
+            RequestModel(idx + 25575, 8);
+        } else {
             CAnimManager::AddAnimBlockRef(idx);
             m_bAnimBlockRefAdded = 1;
-        } else {
-            RequestModel(idx + 25575, 8);
         }
     }
     if (!field_8 || !m_bAnimBlockRefAdded)
         return;
-    RwObject* clump = p->m_rwObject;
+    CAnimBlendAssociation* c;
     switch (m_nSwimState) {
         case 5: {
             if (m_AnimID == 0x13c) {
-                CAnimBlendAssociation* c = GetAssociation(p->m_rwObject, m_AnimID);
-                if (!c) {
+                c = GetAssociation(p->m_rwObject, 0x13c);
+                if (!c)
                     m_nSwimState = 0;
-                    break;
-                }
-                float t = c->timeStep + c->currentTime;
-                float lim = (float)(c->hier->totalTime * 0.25);
-                if (lim <= t) {
+                else if (c->GetAnimTime() + c->timeStep >= SwimQuarterTime(c)) {
                     CAnimBlendAssociation* d = CAnimManager::BlendAnimation(p->m_rwObject, 0, 0x80, 8.0f);
                     d->flags |= 8;
                     m_AnimID = 0x80;
                 }
             } else if (m_AnimID == 0x80) {
-                CAnimBlendAssociation* c = GetAssociation(p->m_rwObject, m_AnimID);
-                if (!c) {
+                c = GetAssociation(p->m_rwObject, 0x80);
+                if (!c)
                     m_nSwimState = 0;
-                    break;
-                }
-                float level = 0.0f;
-                float* pos = p->m_matrix ? &p->m_matrix->pos.x : &p->m_placement.x;
-                if (GetWaterLevel(pos[0], pos[1], pos[2], &level, true, 0)) {
-                    pos = p->m_matrix ? &p->m_matrix->pos.x : &p->m_placement.x;
-                    if (pos[2] + 0.5 < level)
-                        m_nSwimState = 0;
+                else {
+                    float level = 0.0f;
+                    if (GetWaterLevel(PLACEABLE_POS(p)->x, PLACEABLE_POS(p)->y, PLACEABLE_POS(p)->z, &level, true, 0)) {
+                        if (level > PLACEABLE_POS(p)->z + 0.5f)
+                            m_nSwimState = 0;
+                    }
                 }
             } else {
                 CAnimManager::BlendAnimation(p->m_rwObject, 0x47, 0x13c, 8.0f);
                 m_AnimID = 0x13c;
                 p->m_vecMoveSpeed.z = (float)(8.0 / p->m_mass);
-                m_pEntity = Func_6ac4c0(p, &climb_point, &climb_heading, &field_4c, 1);
+                m_pEntity = CTaskSimpleClimb::TestForClimb(p, &climb_point, &climb_heading, &field_4c, 1);
                 if (m_pEntity)
                     m_pEntity->RegisterReference(&m_pEntity);
             }
@@ -480,58 +477,52 @@ void CTaskSimpleSwim::ProcessSwimAnims(CPed* ped) {
                 m_AnimID = 0x139;
                 break;
             }
-            CAnimBlendAssociation* c = GetAssociation(p->m_rwObject, 0x139);
-            if (!c) {
+            c = GetAssociation(p->m_rwObject, 0x139);
+            if (c) {
+                if (c->GetAnimTime() == c->hier->totalTime)
+                    m_nSwimState = 4;
+            } else {
                 m_nSwimState = 0;
-                break;
             }
-            if (c->currentTime == c->hier->totalTime)
-                m_nSwimState = 4;
             break;
         }
         case 4: {
-            if ((m_AnimID == 0x13a || m_AnimID == 0x13b) && 0.0f <= m_fStateChanger) {
-                if (p->m_playerData && ((CPlayerPed*)p)->GetButtonSprintResults(3) >= 1.0f) {
-                    CAnimBlendAssociation* c = GetAssociation(p->m_rwObject, 0x13a);
-                    if (!c || c->blendDelta < 0.0f || c->blendAmount == 0.0f)
-                        c = CAnimManager::BlendAnimation(p->m_rwObject, 0x47, 0x13a, 4.0f);
-                    if (c->currentTime == c->hier->totalTime) {
-                        c->Start(0.0f);
-                        float f = ((CPlayerPed*)p)->GetButtonSprintResults(3);
-                        if (f < 0.7f)
-                            f = 0.7f;
-                        c->speed = f;
+            if ((m_AnimID != 0x13a && m_AnimID != 0x13b) || m_fStateChanger < 0.0f) {
+                c = GetAssociation(p->m_rwObject, 0x13a);
+                if (!c) {
+                    CAnimManager::BlendAnimation(p->m_rwObject, 0x47, 0x13a, 1000.0f);
+                    if (m_AnimID != 0xe && m_AnimID != 0xbf) {
+                        m_fStateChanger = -1.0f;
+                    } else {
+                        m_fStateChanger = -2.0f;
                     }
                     m_AnimID = 0x13a;
-                } else {
-                    CAnimBlendAssociation* c = GetAssociation(p->m_rwObject, 0x13b);
-                    if (!c || c->blendDelta < 0.0f || c->blendAmount == 0.0f)
-                        CAnimManager::BlendAnimation(p->m_rwObject, 0x47, 0x13b, 4.0f);
-                    m_AnimID = 0x13b;
+                    break;
                 }
+                if (!(m_fStateChanger < 0.0f && c->GetBlendAmount() >= 0.99f))
+                    break;
+                if (m_fStateChanger <= -2.0f)
+                    m_fRotationX = 1.3962635f;
+                else
+                    m_fRotationX = SWIM_DIVE_UNDER_ANGLE * 3.1415927f / 180.0f;
+                m_fStateChanger = 0.0f;
                 break;
             }
-            CAnimBlendAssociation* c = GetAssociation(p->m_rwObject, 0x13a);
-            if (!c) {
-                CAnimManager::BlendAnimation(p->m_rwObject, 0x47, 0x13a, 1000.0f);
-                if (m_AnimID != 0xe && m_AnimID != 0xbf) {
-                    m_AnimID = 0x13a;
-                    m_fStateChanger = -1.0f;
-                } else {
-                    m_AnimID = 0x13a;
-                    m_fStateChanger = -2.0f;
+            if (p->GetPlayerData() && ((CPlayerPed*)p)->GetButtonSprintResults(3) >= 1.0f) {
+                c = GetAssociation(p->m_rwObject, 0x13a);
+                if (!c || c->blendDelta < 0.0f || c->GetBlendAmount() == 0.0f)
+                    c = CAnimManager::BlendAnimation(p->m_rwObject, 0x47, 0x13a, 4.0f);
+                if (c->GetAnimTime() == c->hier->totalTime) {
+                    c->Start(0.0f);
+                    c->speed = SwimMax(0.7f, ((CPlayerPed*)p)->GetButtonSprintResults(3));
                 }
-                break;
+                m_AnimID = 0x13a;
+            } else {
+                c = GetAssociation(p->m_rwObject, 0x13b);
+                if (!c || c->blendDelta < 0.0f || c->GetBlendAmount() == 0.0f)
+                    CAnimManager::BlendAnimation(p->m_rwObject, 0x47, 0x13b, 4.0f);
+                m_AnimID = 0x13b;
             }
-            if (0.0f <= m_fStateChanger)
-                break;
-            if (c->blendAmount < 0.99f)
-                break;
-            if (-2.0f < m_fStateChanger)
-                m_fRotationX = (float)(g_949228 * 3.1415927410125732 / 180.0);
-            else
-                m_fRotationX = 1.3962634801864624f;
-            m_fStateChanger = 0.0f;
             break;
         }
         case 1: {
@@ -540,13 +531,11 @@ void CTaskSimpleSwim::ProcessSwimAnims(CPed* ped) {
                 m_AnimID = 0x137;
                 break;
             }
-            CAnimBlendAssociation* c = GetAssociation(p->m_rwObject, 0x137);
-            if (!c) {
+            c = GetAssociation(p->m_rwObject, 0x137);
+            if (!c)
                 m_nSwimState = 0;
-                break;
-            }
-            if (p->IsPlayer())
-                c->speed = p->m_playerData->m_fMoveBlendRatio;
+            else if (p->IsPlayer())
+                c->speed = p->GetPlayerData()->m_fMoveBlendRatio;
             else if (field_10 > 0.0f && field_10 <= 1.0f)
                 c->speed = field_10;
             break;
@@ -557,28 +546,19 @@ void CTaskSimpleSwim::ProcessSwimAnims(CPed* ped) {
                 m_AnimID = 0x138;
                 break;
             }
-            CAnimBlendAssociation* c = GetAssociation(p->m_rwObject, 0x138);
-            if (!c) {
+            c = GetAssociation(p->m_rwObject, 0x138);
+            if (!c)
                 m_nSwimState = 0;
-                break;
-            }
-            if (p->m_playerData) {
-                float f = ((CPlayerPed*)p)->GetButtonSprintResults(2);
-                if (f < 1.0)
-                    f = 1.0f;
-                c->speed = f;
-            } else if (1.0f < field_10) {
-                float g = (float)(field_10 - 1.0);
-                if (g > 1.5)
-                    g = 1.5f;
-                c->speed = g;
+            else if (p->GetPlayerData()) {
+                c->speed = SwimMax(1.0f, ((CPlayerPed*)p)->GetButtonSprintResults(2));
+            } else if (field_10 > 1.0f) {
+                c->speed = SwimMin(1.5f, field_10 - 1.0f);
             }
             break;
         }
         case 0: {
             if (m_AnimID == 0xe)
                 break;
-            CAnimBlendAssociation* c;
             if ((c = GetAssociation(p->m_rwObject, 0x137)) != 0)
                 c->blendDelta = -1.0f;
             if ((c = GetAssociation(p->m_rwObject, 0x138)) != 0)
@@ -599,168 +579,128 @@ void CTaskSimpleSwim::ProcessSwimAnims(CPed* ped) {
         default:
             break;
     }
-    if (p->m_playerData && (0.5f < p->m_playerData->m_fMoveBlendRatio || m_nSwimState == 4))
-        Func_573620(m_nSwimState == 4, m_nSwimState == 2);
-    (void)clump;
+    if (p->GetPlayerData() && (p->GetPlayerData()->m_fMoveBlendRatio > 0.5f || m_nSwimState == 4))
+        UpdateStatsWhenSwimming(m_nSwimState == 4, m_nSwimState == 2);
 }
 
-// Callees of 0x6b7190 / 0x6b7940 / 0x6b7ae0 (placeholders; __thiscall callees get no object here).
-static inline float __CIcos(float x) { return (float)cos((double)x); }                                                // 0x854350 _CIcos (x87: the argument is in st0)
-static inline float Func_854480(float x) { return (float)sin((double)x); }                                                // 0x854480 _CIsin (x87: the argument is in st0)
-float Draft_54ced0(float x1, float y1, float x2, float y2);                                                                      // 0x54ced0 (x87 result)
-float Func_54c9d0(float a);                                                                                               // 0x54c9d0 (x87 result)
-void* GetAnimHierarchyFromSkinClump(void* a);                                                                                               // 0x761890 (ped's clump root)
-int RandomRange(int lo, int hi);                                                                                          // 0x407320 random in range
-float g_ca6d68[7]; // 0xca6d68 (a 3-float vector)
-unsigned char g_ca6d84; // 0xca6d84 (bit 0: the one-time init of 0x6b7ae0 is done)
-static float Abs6b(float f) { return f < 0.0f ? -f : f; }
 
 // name from Android CTaskSimpleSwim::ProcessSwimmingResistance (per-state water speed from the swim anims)
 // 0x6b7190
-// Draft, not matched. Per-frame swim motion of the ped: a stroke vector (from the ped's +0x4d8 / +0x4dc
+// Per-frame swim motion of the ped: a stroke vector (from the ped's +0x4d8 / +0x4dc
 // speeds and its frame) is blended into the ped's +0x44..+0x4c, and the ped is kept on the water
 // surface. The state (+0xa) picks the vector; the water-surface and climb logic follows.
 void CTaskSimpleSwim::ProcessSwimmingResistance(CPed* ped) {
     CPed* p = ped;
-    float vx = 0.0f, vy = 0.0f, vz = 0.0f;
-    float k = (-1.0f);
+    CVector stroke(0.0f, 0.0f, 0.0f);
+    float heightBelowWater = -1.0f;
     switch (this->m_nSwimState) {
         case 0:
         case 1:
         case 2: {
-            CAnimBlendAssociation* a = GetAssociation(p->m_rwObject,0x137);
-            CAnimBlendAssociation* b = GetAssociation(p->m_rwObject,0x138);
-            float w = 1.0f;
-            k = 0.0f;
+            CAnimBlendAssociation* a = GetAssociation(p->m_rwObject, 0x137);
+            CAnimBlendAssociation* b = GetAssociation(p->m_rwObject, 0x138);
+            float idleBlend = 1.0f;
+            heightBelowWater = 0.0f;
             if (a) {
-                k = a->blendAmount * (float)0.4000000059604645;
-                w = 1.0f - a->blendAmount;
+                heightBelowWater = a->GetBlendAmount() * 0.4f;
+                idleBlend = 1.0f - a->GetBlendAmount();
             }
             if (b) {
-                k = b->blendAmount * (float)0.20000000298023224 + k;
-                w = w - b->blendAmount;
+                heightBelowWater = b->GetBlendAmount() * 0.2f + heightBelowWater;
+                idleBlend = idleBlend - b->GetBlendAmount();
             }
-            if (w < 0.0f) w = 0.0f;
+            idleBlend = SwimMax(0.0f, idleBlend);
             CMatrix* m = p->m_matrix;
-            k = w * (float)0.550000011920929 + k;
-            float sx = p->m_fAnimMovingShiftLocalX;
-            float sy = p->m_fAnimMovingShiftLocalY;
-            vx = sy * m->up.x + sx * m->right.x;
-            vy = m->up.y * sy + m->right.y * sx;
-            vz = sy * m->up.z + sx * m->right.z;
+            heightBelowWater = idleBlend * 0.55f + heightBelowWater;
+            stroke += m->right * p->m_fAnimMovingShiftLocalX;
+            stroke += m->up * p->m_fAnimMovingShiftLocalY;
             break;
+        }
+        case 5: {
+            CAnimBlendAssociation* a = GetAssociation(p->m_rwObject, 0x80);
+            if (!a)
+                a = GetAssociation(p->m_rwObject, 0x13c);
+            if (!a)
+                return;
+            if (a->GetAnimTime() < a->hier->totalTime && (a->GetBlendAmount() >= 1.0f || a->blendDelta > 0.0f)) {
+                // Steam combines the float constants in double precision here and in the height calculation.
+                float lift = p->m_mass * ((double)0.008f * 0.3f) * CTimer::GetTimeStep();
+                p->ApplyMoveForceXYZ(0.0f, 0.0f, lift);
+            }
+            return;
         }
         case 3: {
             CMatrix* m = p->m_matrix;
-            float sx = p->m_fAnimMovingShiftLocalX;
-            float sy = p->m_fAnimMovingShiftLocalY;
-            vx = sy * m->up.x + sx * m->right.x;
-            vy = m->up.y * sy + m->right.y * sx;
-            vz = sy * m->up.z + sx * m->right.z;
-            CAnimBlendAssociation* a = GetAssociation(p->m_rwObject,0x139);
+            stroke += m->right * p->m_fAnimMovingShiftLocalX;
+            stroke += m->up * p->m_fAnimMovingShiftLocalY;
+            CAnimBlendAssociation* a = GetAssociation(p->m_rwObject, 0x139);
             if (a)
-                vz = (a->currentTime * (float)-0.1f) / a->hier->totalTime;
+                stroke.z = (a->GetAnimTime() * -0.1f) / a->hier->totalTime;
             break;
         }
         case 4: {
             CMatrix* m = p->m_matrix;
-            float sx = p->m_fAnimMovingShiftLocalX;
-            float sy = p->m_fAnimMovingShiftLocalY;
-            float c0 = __CIcos(this->m_fRotationX);
-            float s0 = Func_854480(this->m_fRotationX);
-            vx = sy * c0 * m->up.x + sx * m->right.x;
-            vy = m->up.y * c0 * sy + m->right.y * sx;
-            vz = s0 * sy + sy * c0 * m->up.z + sx * m->right.z + (float)0.009999999776482582;
+            stroke += m->right * p->m_fAnimMovingShiftLocalX;
+            stroke += (m->up * __CIcos(m_fRotationX)) * p->m_fAnimMovingShiftLocalY;
+            stroke.z += __CIsin(m_fRotationX) * p->m_fAnimMovingShiftLocalY;
+            stroke.z += 0.01f;
             break;
-        }
-        case 5: {
-            CAnimBlendAssociation* a = GetAssociation(p->m_rwObject,0x80);
-            if (!a)
-                a = GetAssociation(p->m_rwObject,0x13c);
-            if (!a)
-                return;
-            if (a->hier->totalTime <= a->currentTime)
-                return;
-            float f = a->blendAmount;
-            if ((f != f || ((1.0f < f) == (f == 1.0f))) && a->blendDelta <= 0.0f)
-                return;
-            p->ApplyMoveForceXYZ(0.0f, 0.0f, p->m_mass * (float)0.0024000002093613193 * gTimeStep);
-            return;
         }
         default:
             break;
     }
-    // Blend the stroke vector into the ped's motion (+0x44..+0x4c).
-    float s = (float)pow(0.8999999761581421, (double)gTimeStep);
-    float r = 1.0f - s;
-    p->m_vecMoveSpeed.x = p->m_vecMoveSpeed.x * s + r * vx;
-    p->m_vecMoveSpeed.y = p->m_vecMoveSpeed.y * s + vy * r;
-    p->m_vecMoveSpeed.z = s * p->m_vecMoveSpeed.z + r * vz;
-    // Position used for the water test: the frame's translation, or the ped's own when it has no frame.
-    float* pos = p->m_matrix ? &p->m_matrix->pos.x : &p->m_placement.x;
+    // Steam damps the old velocity here. Android assigns the stroke directly.
+    float s = pow(0.9f, CTimer::GetTimeStep());
+    p->m_vecMoveSpeed = p->m_vecMoveSpeed * s + stroke * (1.0f - s);
+    CVector step = p->m_vecMoveSpeed * CTimer::GetTimeStep();
+    CVector next = *PLACEABLE_POS(p) + step;
     float surface = 0.0f;
-    bool inWater = GetWaterLevel(gTimeStep * p->m_vecMoveSpeed.x + pos[0],
-                               pos[1] + gTimeStep * p->m_vecMoveSpeed.y,
-                               pos[2], &surface, true, 0) != 0;
+    bool inWater = GetWaterLevel(next.x, next.y, PLACEABLE_POS(p)->z, &surface, true, 0);
     if (inWater) {
-        float fVar7 = 0.0f;
-        if (this->m_nSwimState == 4 && 0.0f <= this->m_fStateChanger) {
-            if ((pos[2] + (float)0.6499999761581421 <= surface) || (this->m_fRotationX <= (float)0.7853981852531433)) {
-                if (0.0f <= this->m_fRotationX) {
-                    if (pos[2] + (float)0.6499999761581421 <= surface) {
-                        if (0.001f < this->m_fStateChanger)
-                            fVar7 = this->m_fStateChanger * (float)0.949999988079071;
-                        this->m_fStateChanger = fVar7;
-                    } else {
-                        fVar7 = (float)0.02500000037252903;
-                        if (fVar7 < this->m_fStateChanger)
-                            this->m_fStateChanger = this->m_fStateChanger * (float)0.949999988079071;
-                        if (this->m_fStateChanger < fVar7)
-                            this->m_fStateChanger = Min(0.025f,
-                                                                       gTimeStep * (float)0.0020000000949949026 + this->m_fStateChanger);
-                        fVar7 = this->m_fStateChanger * gTimeStep + this->m_fRotationX;
-                        this->m_fRotationX = fVar7;
-                        k = (fVar7 / (float)0.7853981852531433) * (float)0.75 * (float)0.3500000089406967 + (float)0.20000000298023224;
-                    }
+        if (m_nSwimState == 4 && m_fStateChanger >= 0.0f) {
+            if (surface < PLACEABLE_POS(p)->z + 0.65f && m_fRotationX > 0.7853982f) {
+                m_fStateChanger = 0.0f;
+                m_nSwimState = 0;
+            } else if (m_fRotationX < 0.0f) {
+                float sn = __CIsin(m_fRotationX);
+                float z = PLACEABLE_POS(p)->z - sn;
+                if (surface < z + 0.65f) {
+                    m_fStateChanger += 0.002f * CTimer::GetTimeStep();
+                    if (m_fStateChanger > 0.05f)
+                        m_fStateChanger = 0.05f;
+                } else if (m_fStateChanger > 0.001f) {
+                    m_fStateChanger *= 0.95f;
                 } else {
-                    float sn = Func_854480(this->m_fRotationX);
-                    if ((pos[2] - sn) + (float)0.6499999761581421 <= surface) {
-                        fVar7 = (this->m_fStateChanger <= 0.001f) ? 0.0f : this->m_fStateChanger * (float)0.949999988079071;
-                        this->m_fStateChanger = fVar7;
-                    } else {
-                        float v = gTimeStep * (float)0.0020000000949949026 + this->m_fStateChanger;
-                        this->m_fStateChanger = v;
-                        if ((float)0.05000000074505806 < v)
-                            this->m_fStateChanger = 0.05f;
-                    }
-                    this->m_fRotationX = this->m_fStateChanger * gTimeStep + this->m_fRotationX;
+                    m_fStateChanger = 0.0f;
                 }
+                m_fRotationX += m_fStateChanger * CTimer::GetTimeStep();
+            } else if (surface < PLACEABLE_POS(p)->z + 0.65f) {
+                if (m_fStateChanger > 0.025f)
+                    m_fStateChanger *= 0.95f;
+                if (m_fStateChanger < 0.025f)
+                    m_fStateChanger = Min(0.025f, m_fStateChanger + 0.002f * CTimer::GetTimeStep());
+                m_fRotationX += m_fStateChanger * CTimer::GetTimeStep();
+                heightBelowWater = m_fRotationX / 0.7853982f * 0.75f * ((double)0.55f - 0.2f) + 0.2f;
+            } else if (m_fStateChanger > 0.001f) {
+                m_fStateChanger *= 0.95f;
             } else {
-                this->m_fStateChanger = 0.0f;
-                this->m_nSwimState = 0;
+                m_fStateChanger = 0.0f;
             }
         }
-        if (0.0f < k) {
-            float f = (surface - (k + pos[2])) / gTimeStep;
-            if ((float)0.1f * gTimeStep < f)
-                f = (float)0.1f * gTimeStep;
-            if (f < (float)-0.1f * gTimeStep)
-                f = (float)-0.1f * gTimeStep;
-            f = f - p->m_vecMoveSpeed.z;
-            if ((float)0.019999999552965164 * gTimeStep < f)
-                f = (float)0.019999999552965164 * gTimeStep;
-            if (gTimeStep * (float)-0.019999999552965164 <= f)
-                p->m_vecMoveSpeed.z = p->m_vecMoveSpeed.z + f;
-            else
-                p->m_vecMoveSpeed.z = p->m_vecMoveSpeed.z + gTimeStep * (float)-0.019999999552965164;
+        if (heightBelowWater > 0.0f) {
+            surface -= heightBelowWater + PLACEABLE_POS(p)->z;
+            float speed = surface / CTimer::GetTimeStep();
+            speed = SwimMax(-0.1f * CTimer::GetTimeStep(), SwimMin(0.1f * CTimer::GetTimeStep(), speed));
+            speed -= p->m_vecMoveSpeed.z;
+            float change = SwimMax(-0.02f * CTimer::GetTimeStep(), SwimMin(0.02f * CTimer::GetTimeStep(), speed));
+            p->m_vecMoveSpeed.z += change;
         }
     }
     // Keep the ped above the bottom of the water test.
-    if ((-69.0f) <= pos[2])
-        return;
-    pos[2] = (-69.0f);
-    if (p->m_vecMoveSpeed.z < (float)0.0)
-        p->m_vecMoveSpeed.z = 0.0f;
+    if (PLACEABLE_POS(p)->z < -69.0f) {
+        PLACEABLE_POS(p)->z = -69.0f;
+        p->m_vecMoveSpeed.z = SwimMax(0.0f, p->m_vecMoveSpeed.z);
+    }
 }
 
 // name: Android CTaskSimpleSwim::ApplyRollAndPitch(CPed*)
@@ -770,7 +710,7 @@ void CTaskSimpleSwim::ProcessSwimmingResistance(CPed* ped) {
 // The CMatrix temporaries and their destructor calls are not tied to objects here.
 void CTaskSimpleSwim::ApplyRollAndPitch(CPed* ped) {
     float ang[2] = {this->m_fAimingRotation, this->m_fUpperTorsoRotationX};
-    ped->m_pedIK.Func_619d50(ped->m_apBones[4], ang, false);
+    ped->m_pedIK.RotateTorso(ped->m_apBones[4], ang, false);
     RwObject* root = ped->m_rwObject;
     RwMatrix* frame = root ? &root->parent->modelling : 0;
     CMatrix A(frame, false); // the constructor at 5b2770
@@ -785,17 +725,18 @@ void CTaskSimpleSwim::ApplyRollAndPitch(CPed* ped) {
     ped->UpdateRwFrame();
 }
 
+// name from Android CTaskSimpleSwim::ProcessEffects (splashes, ripples, wake particles, water_swim bone effects)
 // 0x6b7ae0
 // Draft, not matched. Swim effects: water splashes and ripples at the ped's feet (+0x14 frame, +0x4d8
 // speed), the water_swim bone effects while the ped is in state 2, the climb-out splash (state 4) and
 // the splash event (state 3). The per-state bone lookups and the random splash roll are transcribed.
-void CTaskSimpleSwim::Func_6b7ae0(CPed* ped) {
+void CTaskSimpleSwim::ProcessEffects(CPed* ped) {
     CPed* p = ped;
     float local_34, local_30, local_2c, local_18, local_14;
     CMatrix* mat = p->m_matrix;
     if (!mat) {
         local_14 = __CIcos(p->m_placement.heading);
-        local_34 = -Func_854480(p->m_placement.heading);
+        local_34 = -__CIsin(p->m_placement.heading);
         local_30 = local_14;
         local_2c = 0.0f;
     } else {
@@ -844,8 +785,8 @@ void CTaskSimpleSwim::Func_6b7ae0(CPed* ped) {
     if (state == 1 || state == 2) {
         CMatrix* m = p->m_matrix;
         float vec[3] = {m->up.x, m->up.y, m->up.z};
-        float a = Draft_54ced0(vec[0], vec[1], 0, 0);
-        float b = Func_54c9d0(a);
+        float a = GetAngleBetweenPoints(vec[0], vec[1], 0, 0);
+        float b = LimitAngleDegrees(a);
         CFxPrtMult buf74(1.0f, 1.0f, 1.0f, 0.2f, 0.4f, 0.0f, 0.5f);
         float v58[3] = {0.0f, 0.0f, 0.0f};
         float v34[3] = {0.0f, 0.0f, 0.0f};
@@ -861,28 +802,28 @@ void CTaskSimpleSwim::Func_6b7ae0(CPed* ped) {
         float* wpos = p->m_matrix ? &p->m_matrix->pos.x : &p->m_placement.x;
         float wz = wpos[2];
         // The original checks the four bones one after the other (unrolled).
-        if (Abs6b(b18->z - wz) < (float)0.05000000074505806) {
+        if (AbsF(b18->z - wz) < (float)0.05000000074505806) {
             CFxSystem* fx = gFxManager.CreateFxSystemByName("water_swim", b18, 0, false);
             if (fx) {
                 fx->PlayAndKill();
                 (&p->m_audio)->AddAudioEvent(0x4a, 0.0f, 1.0f, 0, 0, 0, 0);
             }
         }
-        if (Abs6b(b22->z - wz) < (float)0.05000000074505806) {
+        if (AbsF(b22->z - wz) < (float)0.05000000074505806) {
             CFxSystem* fx = gFxManager.CreateFxSystemByName("water_swim", b22, 0, false);
             if (fx) {
                 fx->PlayAndKill();
                 (&p->m_audio)->AddAudioEvent(0x4a, 0.0f, 1.0f, 0, 0, 0, 0);
             }
         }
-        if (Abs6b(b35->z - wz) < (float)0.05000000074505806) {
+        if (AbsF(b35->z - wz) < (float)0.05000000074505806) {
             CFxSystem* fx = gFxManager.CreateFxSystemByName("water_swim", b35, 0, false);
             if (fx) {
                 fx->PlayAndKill();
                 (&p->m_audio)->AddAudioEvent(0x4a, 0.0f, 1.0f, 0, 0, 0, 0);
             }
         }
-        if (Abs6b(b2b->z - wz) < (float)0.05000000074505806) {
+        if (AbsF(b2b->z - wz) < (float)0.05000000074505806) {
             CFxSystem* fx = gFxManager.CreateFxSystemByName("water_swim", b2b, 0, false);
             if (fx) {
                 fx->PlayAndKill();
@@ -905,36 +846,35 @@ void CTaskSimpleSwim::Func_6b7ae0(CPed* ped) {
             RpHAnimHierarchy* root = (RpHAnimHierarchy*)GetAnimHierarchyFromSkinClump(p->m_rwObject);
             RwMatrix* base = RpHAnimHierarchyGetMatrixArray(root);
             float bone[4] = {base[3].pos.x, base[3].pos.y, base[3].pos.z, 0.0f};
-            if (!(g_ca6d84 & 1)) {
-                g_ca6d84 |= 1;
-                ::new (g_ca6d68) CFxPrtMult(1.0f, 1.0f, 1.0f, 0.25f, 0.3f, 0.0f, 0.5f);
-            }
+            static CFxPrtMult fxMults(1.0f, 1.0f, 1.0f, 0.25f, 0.3f, 0.0f, 0.5f); // 0xca6d68 (guard 0xca6d84), as in Android
             float v40[3] = {0.0f, 0.0f, 2.0f};
-            gFx.prt_bubble->AddParticle((CVector*)bone, (CVector*)v40, 0.0f, (CFxPrtMult*)g_ca6d68, (-1.0f), 1.2f, 0.6f, false);
+            gFx.prt_bubble->AddParticle((CVector*)bone, (CVector*)v40, 0.0f, &fxMults, (-1.0f), 1.2f, 0.6f, false);
             return;
         }
         if (this->m_bTriggerWaterSplash != 0)
             return;
         float sp[3] = {local_34, local_30, local_2c};
-        gFx.Func_4a7890((CVector*)sp);
+        gFx.TriggerWaterSplash((CVector*)sp);
         this->m_bTriggerWaterSplash = 1;
         ev = 0x4b;
     }
     (&p->m_audio)->AddAudioEvent((int)ev, 0.0f, 1.0f, 0, 0, 0, 0);
 }
 
+// name from Android CTaskSimpleSwim::CreateFxSystem (ped is unused there too)
 // 0x6b7a70
-void CTaskSimpleSwim::StartRipplesFx(int unused, float* parent) {
+void CTaskSimpleSwim::CreateFxSystem(CPed* ped, RwMatrix* parent) {
     float pos[3] = {0.0f, 0.0f, 0.0f};
-    m_pFxSystem = gFxManager.CreateFxSystemByName("water_ripples", (CVector*)pos, (RwMatrix_fx*)parent, false);
+    m_pFxSystem = gFxManager.CreateFxSystemByName("water_ripples", (CVector*)pos, parent, false);
     if (m_pFxSystem) {
         m_pFxSystem->CopyParentMatrix();
         m_pFxSystem->Play();
     }
 }
 
+// name from Android CTaskSimpleSwim::DestroyFxSystem
 // 0x6b7ac0
-void CTaskSimpleSwim::StopRipplesFx() {
+void CTaskSimpleSwim::DestroyFxSystem() {
     if (m_pFxSystem) {
         m_pFxSystem->Kill();
         m_pFxSystem = 0;
@@ -955,29 +895,29 @@ inline CTaskSimplePlayerOnFoot::CTaskSimplePlayerOnFoot() {
 CTask* CTaskSimplePlayerOnFoot::Clone() { return new CTaskSimplePlayerOnFoot(); }
 
 // 0x6b8200
-CTask* CTaskSimpleSwim::Clone() { return new CTaskSimpleSwim((CVector*)&field_14, m_pPed); }
+CTask* CTaskSimpleSwim::Clone() { return new CTaskSimpleSwim(&m_vecPos, m_pPed); }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
-// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
-// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_9491f0 = 0.0004f; // 0x9491f0
-// 0x89c250 target: ??__Eg_ca6d60@@YAXXZ
-float g_ca6d60 = g_9491f0 * 10.0; // 0xca6d60
-float g_949258 = 0.0004f; // 0x949258
-// 0x89c270 target: ??__Eg_ca6d88@@YAXXZ
-float g_ca6d88 = g_949258 * 10.0; // 0xca6d88
-float g_94937c = 0.0004f; // 0x94937c
-// 0x89c290 target: ??__Eg_ca6d8c@@YAXXZ
-float g_ca6d8c = g_94937c * 10.0; // 0xca6d8c
+// Every unit that includes a certain header gets its own copy of these two floats, the second dynamically
+// initialised as the first * 10.0 (230 copies; the header is unknown: Android's handlingMgr.h has
+// GAME_ACCELERATION_CONST = 0.0004f, which is not proof). This unit holds three copies of the pair.
+float gHdrConst0004_1 = 0.0004f; // 0x9491f0
+// 0x89c250 target: ??__EgHdrConst0004x10_1@@YAXXZ
+float gHdrConst0004x10_1 = gHdrConst0004_1 * 10.0; // 0xca6d60
+float gHdrConst0004_2 = 0.0004f; // 0x949258
+// 0x89c270 target: ??__EgHdrConst0004x10_2@@YAXXZ
+float gHdrConst0004x10_2 = gHdrConst0004_2 * 10.0; // 0xca6d88
+float gHdrConst0004_3 = 0.0004f; // 0x94937c
+// 0x89c290 target: ??__EgHdrConst0004x10_3@@YAXXZ
+float gHdrConst0004x10_3 = gHdrConst0004_3 * 10.0; // 0xca6d8c
 
 // 0x6b82a0 target: ??_GCTaskSimpleSwim@@UAEPAXI@Z
 
 // 0x6b82d0
 // Priority 2 (urgent): the ped is put in the swim-end anim (anim 0x..., field_c unless 0xbf), then the fx stops.
 // Otherwise the event ends the swim when its priority is 0x47 or more, or it is a type 9 event flagged at +0x40 and +0xc.
-bool CTaskSimpleSwim::MakeAbortable(CPed* p, int priority, CEvent* event) {
+bool CTaskSimpleSwim::MakeAbortable(CPed* ped, int priority, CEvent* event) {
     if (priority == 2) {
-        CPed* ped = p;
         CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, 8.0f);
         ped->m_nMoveState = 1;
         ped->m_nSwimmingMoveState = 1;
@@ -1012,19 +952,18 @@ bool CTaskSimpleSwim::MakeAbortable(CPed* p, int priority, CEvent* event) {
 // vehicle: the end anim plays and the fx stops), or swimming on: the player's dive timer / heading,
 // anim speed and breath speech; other peds are hurt once (weapon 0x35) when diving
 // 0x6b8390
-bool CTaskSimpleSwim::ProcessPed(CPed* p) {
-    CPed* ped = p;
+bool CTaskSimpleSwim::ProcessPed(CPed* ped) {
     if (m_pEntity) {
         CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, 8.0f);
         ped->m_nMoveState = 1;
         ped->m_nSwimmingMoveState = 1;
-    } else if (m_fSwimStopTime > g_949224 || (ped->m_nPedFlags & 0x100)) {
+    } else if (m_fSwimStopTime > SWIM_STOP_TIME || (ped->m_nPedFlags & 0x100)) {
         CAnimBlendAssociation* anim = 0;
         if (m_AnimID != 0xbf)
             anim = GetAssociation(ped->m_rwObject,m_AnimID);
+        int id = 3;
         ped->m_nSwimmingMoveState = 1;
         ped->m_nMoveState = 1;
-        int id = 3;
         if (anim) {
             if (anim->animId == 0x80)
                 anim->flags |= 8;
@@ -1032,12 +971,12 @@ bool CTaskSimpleSwim::ProcessPed(CPed* p) {
                 anim->blendDelta = -4.0f;
             if (m_AnimID == 0x137) {
                 id = 0;
-                ped->m_nMoveState = 4;
                 ped->m_nSwimmingMoveState = 4;
+                ped->m_nMoveState = 4;
             } else if (m_AnimID == 0x138) {
                 id = 1;
-                ped->m_nMoveState = 6;
                 ped->m_nSwimmingMoveState = 6;
+                ped->m_nMoveState = 6;
             }
         }
         CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, id, 4.0f);
@@ -1047,30 +986,25 @@ bool CTaskSimpleSwim::ProcessPed(CPed* p) {
         if (ped->IsPlayer()) {
             float v;
             if (m_nTimeStep > 0 && m_nSwimState != 4) {
-                Func_6b64c0(ped);
+                ProcessControlAI(ped);
                 unsigned t = GetTimeElapsedInMilliseconds();
                 if (m_nTimeStep > t)
                     m_nTimeStep -= t;
                 else
                     m_nTimeStep = 0;
-                float* pos = ped->m_matrix ? &ped->m_matrix->pos.x : &ped->m_placement.x;
-                CVector d;
-                float* tp = (&field_14); // the target position (+0x14..+0x1c)
-                d.x = tp[0] - pos[0];
-                d.y = tp[1] - pos[1];
-                d.z = tp[2] - pos[2];
+                CVector d = m_vecPos - *PLACEABLE_POS(ped);
                 ped->m_playerData->m_fMoveBlendRatio = d.Magnitude2D();
                 if (ped->m_playerData->m_fMoveBlendRatio < 0.5f) {
                     ped->m_playerData->m_fMoveBlendRatio = 0.0f;
                     CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, 4.0f);
                     ped->ResetTurnSpeed();
-                    StopRipplesFx();
+                    DestroyFxSystem();
                     return true;
                 }
-                if (1.0f < ped->m_playerData->m_fMoveBlendRatio)
+                if (ped->m_playerData->m_fMoveBlendRatio > 1.0f)
                     ped->m_playerData->m_fMoveBlendRatio = 1.0f;
             } else {
-                ProcessControlInput(ped);
+                ProcessControlInput((CPlayerPed*)ped);
                 m_nTimeStep = 0;
             }
             v = 1.0f;
@@ -1082,14 +1016,12 @@ bool CTaskSimpleSwim::ProcessPed(CPed* p) {
                     v = (float)(a->speed * a->blendAmount + 1.0);
             }
             ((CPlayerPed*)ped)->HandlePlayerBreath(flag, v);
-            if (field_8 && m_nSwimState != 4) {
-                double breath = ped->m_playerData->m_fBreath;
-                if (GetStatModifier(8) * 0.5 > breath)
-                    ped->Say(0x164, 0, 1.0f, 0, 0, 0);
-            }
+            if (field_8 && m_nSwimState != 4 &&
+                ped->GetPlayerData()->m_fBreath < GetStatModifier(8) * 0.5f)
+                ped->Say(0x164, 0, 1.0f, 0, 0, 0);
             ped->SetMoveState(0);
         } else {
-            Func_6b64c0(ped);
+            ProcessControlAI(ped);
             if (m_nSwimState == 4) {
                 CDamageCalc dc(0, gTimeStep, 0x35, 3, false);
                 CEventDamage ev(0, gTimeMs, 0x35, 3, 0, 0, (ped->m_nPedFlags >> 8) & 1);
@@ -1102,7 +1034,7 @@ bool CTaskSimpleSwim::ProcessPed(CPed* p) {
         }
         ProcessSwimAnims(ped);
         ProcessSwimmingResistance(ped);
-        Func_6b7ae0(ped);
+        ProcessEffects(ped);
         return false;
     }
     if (m_pFxSystem) {

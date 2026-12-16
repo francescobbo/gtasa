@@ -85,3 +85,6 @@ class CVehicle;
 void StoreShadowForPedObject(CEntity* e, float a, float b, float c, float d, float e2, float f); // 0x747290
 void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind); // 0x74b5d0 (RealTimeShadow.cpp)
 extern float gRtShadowRange2; // 0xcdb32c
+void StoreVehicleLightShadow(CVehicle* vehicle, uintptr_t idOffset, void* texture, CVector* pos,
+                                    float frontX, float frontY, float sideX, float sideY, unsigned char r, unsigned char g,
+                                    unsigned char b, float rearRange); // 0x74bdc0

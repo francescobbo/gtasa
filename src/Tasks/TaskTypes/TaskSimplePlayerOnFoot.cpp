@@ -54,7 +54,6 @@ bool Func_6c0940(CPed* ped);                                                    
 extern float gTimeStep;                                                           // 0xc0fd50 time step
 float g_94928c = 4.0f;                                                            // 0x94928c duck-to-walk/run blend delta
 int gLastIdleAnim = -1; // 0x949288 the last idle anim
-extern int gLastIdleAnimTime; // 0xca6d64 time of the last idle anim
 void* GetAnimHierarchy(void* clump);                          // 0x4dbc50 the clump's first anim
 CAnimBlendAssociation* GetNextAnim(CAnimBlendAssociation* a); // 0x4e09e0 the next one
 void SetModelIsDeletable(int id);                             // 0x40a060
@@ -1037,7 +1036,7 @@ weapon:
             if (!in->GetTaskHold(0) || !((CTaskSimpleHoldEntity*)in->GetTaskHold(0))->m_pAnimBlendAssociation) {
                 CAnimBlendAssocGroup* g = &gAnimAssocGroups[ped->m_animGroup];
                 if (!ped->m_playerData->m_bPlayerSprintDisabled && !gSurfaceInfos.CantSprintOn(ped->m_nContactSurface) && g->GetAnimation(1)->hier != g->GetAnimation(2)->hier) {
-                    if (((CPlayerPed*)ped)->Func_6272f0(0) >= 1.0f)
+                    if (((CPlayerPed*)ped)->ControlButtonSprint(0) >= 1.0f)
                         ped->m_nMoveState = 7;
                 } else if (pad->GetSprint()) {
                     ped->m_nMoveState = 6;

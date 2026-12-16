@@ -174,7 +174,7 @@ extern short gGroupCounts[60];                      // 0xc9c018
 
 
 void WorldRemove(class CEntity* e);                                                   // 0x57c480
-void Func_5bc1d0(CPed* ped, char keepFatMuscle);                                            // 0x5bc1d0
+void RebuildPlayerClothes(CPed* ped, char keepFatMuscle);                                            // 0x5bc1d0
 void StreamingDisableTimer();                                                        // 0x57a8b0
 float Func_57a4c0(CVector pos);                                            // 0x57a4c0
 RwCamera* RwCameraSetFarClipPlane(RwCamera* camera, float farClip);                                // 0x822ab0
@@ -197,7 +197,7 @@ void StreamZonePeds(CVector*);                                                  
 void Func_578940(char);                                                    // 0x578940
 void ScriptResetForEffects();                                                        // 0x740290
 void Func_5bc2b0(CPed* ped);                                               // 0x5bc2b0
-void Func_724300();                                                        // 0x724300
+void FindNearestWaterAndItsFlow();                                                        // 0x724300
 void InitRandomOrder(int);                                                     // 0x422900
 int GetRandomOrderItem(int);                                                      // 0x422930
 float Func_586140(CZone* a, CZone* b);                                           // 0x586140

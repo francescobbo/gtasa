@@ -93,7 +93,7 @@ void CQuadBike::ProcessControlInputs(int control) {
     CAutomobile::ProcessControlInputs(control);
     unsigned char pad = (unsigned char)control;
 
-    if (gUseMouse3rdPerson && gEnableMouseSteering) {
+    if (gUseMouse3rdPerson && CVehicle::m_bEnableMouseSteering) {
         if (MouseMovement(CPad::GetPad(pad)).x != 0.0f || MouseMovement(CPad::GetPad(pad)).y != 0.0f ||
             (QuadAbs(m_fRawSteerAngle) > 0.0f && CVehicle::m_nLastControlInput == 2 &&
              !CPad::GetPad(pad)->GetSteeringLeftRight() && !CPad::GetPad(pad)->GetSteeringUpDown())) {

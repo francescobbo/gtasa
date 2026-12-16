@@ -76,7 +76,7 @@ void FontSetColor(CRGBA c);
 void FontSetFontStyle(unsigned char a);
 extern int gNumTempVerts;
 extern int gNumTempIndices;
-void Func_551d80();
+void LittleTest();
 void ShutdownMarkers3d();
 extern CAudioEngine AudioEngine;
 extern float gMarkerPhase;
@@ -112,7 +112,7 @@ void Render3dMarkers();
 __declspec(noinline) bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear);
 extern char gRenderingMirror;
 bool CanUseStencilShadows();
-void Func_7612a0();
+void DefinedState();
 void Func_54e2b0();
 void RenderPedWeapons();
 void AddBulletLine(CVector* start, CVector* end, float width, unsigned duration, unsigned char alpha);
@@ -428,7 +428,7 @@ void RenderFrameRecs() {
             gStreakVertices[1].color = c0;
             gStreakVertices[2].color = c1;
             gStreakVertices[3].color = c1;
-            Func_551d80();
+            LittleTest();
             if (RwIm3DTransform(gStreakVertices, 4, 0, 1)) {
                 RwIm3DRenderIndexedPrimitive(3, gStreakIndexList, 0xc);
                 RwIm3DEnd();
@@ -569,7 +569,7 @@ void QueueMarker_750d70(float x, float y, float z, float rx, float ry, float rz,
     gNumBrightLights++;
 }
 static void FlushMarkerBatch_750() {
-    Func_551d80();
+    LittleTest();
     if (RwIm3DTransform(gTempVerts, gNumTempVerts, 0, 1)) {
         RwIm3DRenderIndexedPrimitive(3, gTempIndices, gNumTempIndices);
         RwIm3DEnd();
@@ -1068,7 +1068,7 @@ void DrawMirror() {
         return;
     float w = (float)gRwCamera->frameBuffer->width;
     float h = (float)gRwCamera->frameBuffer->height;
-    Func_7612a0();
+    DefinedState();
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 0);
@@ -1144,7 +1144,7 @@ void DrawMirror() {
 }
 
 extern float gfLaRiotsLightMult;                        // 0x943ff0
-void Func_551d80();                           // 0x551d80
+void LittleTest();                           // 0x551d80
 // a scripted camera path by the second of a 32 s cycle: four moving shots, two fixed ones, else a turn
 // 0x752dd0
 void Func_752dd0(CMatrix* m) {
@@ -1279,7 +1279,7 @@ extern RwRaster* gMirrorRaster;                              // 0xce94f8
 extern RwRaster* gMirrorZRaster;                             // 0xce94fc
 extern char gRenderingMirror;                            // 0xce9504
 bool CanUseStencilShadows();                                      // 0x7587a0
-void Func_7612a0();                                      // 0x7612a0
+void DefinedState();                                      // 0x7612a0
 void Func_54e2b0();                                      // 0x54e2b0
 void RenderPedWeapons();                                  // 0x7676a0
 // a random part of a shot from -> to as a bullet line (none from the player, nearly standing, in an

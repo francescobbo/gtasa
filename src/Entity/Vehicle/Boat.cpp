@@ -136,7 +136,7 @@ unsigned int gD_00ca8938; // 0xca8938
 unsigned int gD_00ca893c; // 0xca893c
 unsigned int gD_00ca8940; // 0xca8940
 struct RwRaster;
-extern RwRaster* gWaterClearRaster_cbef38; // 0xcbef38
+extern RwRaster* gWaterRaster; // 0xcbef38
 extern float gTimeStep;                                      // 0x00c0fd50
 float gWakeLifetime = 150.0f; // 0x94a624
 float g_94a628 = 0.4f; // 0x94a628
@@ -440,7 +440,7 @@ void CBoat::Render()
         gD_00ca88b0 = gD_00ca88d4;
         gD_00ca88f4 = gD_00ca8918;
         gD_00ca88f8 = gD_00ca891c;
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gWaterClearRaster_cbef38);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gWaterRaster);
         RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
         RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
         RwRenderStateSet(rwRENDERSTATESRCBLEND, 1);
@@ -507,7 +507,7 @@ void CBoat::ProcessControlInputs(int control) {
         m_gasPedal = -m_brakePedal * 0.3f;
     }
 
-    if (gUseMouse3rdPerson && gEnableMouseSteering) {
+    if (gUseMouse3rdPerson && CVehicle::m_bEnableMouseSteering) {
         if (MouseMovement(CPad::GetPad(pad)).x != 0.0f || (fabsf(m_fRawSteerAngle) > 0.0f && CVehicle::m_nLastControlInput == 2 &&
              !CPad::GetPad(pad)->GetSteeringLeftRight())) {
             if (!CPad::GetPad(pad)->NewState.m_bVehicleMouseLook)
@@ -574,7 +574,7 @@ void CBoat::AdjustRudderAngle(const bool* increase) {
 }
 
 // 0x6f3810
-void Func_6f3810() {
+void FillBoatList() {
     gNearBoats[0] = 0;
     gNearBoats[1] = 0;
     gNearBoats[2] = 0;
@@ -664,7 +664,7 @@ extern float gWakeLifetime;           // 0x94a624
 extern float g_94a628;           // 0x94a628
 extern float g_94a62c;           // 0x94a62c
 float g_94a630 = 0.6f; // 0x94a630
-extern float g_ca8968;           // 0xca8968
+extern float gWakeCounterScale;           // 0xca8968
 
 // 0x6f1f80
 long double Func_6f1f80(float param_1, float param_2, unsigned int param_3, CBoat* param_4, short param_5, char param_6) {
@@ -688,7 +688,7 @@ long double Func_6f1f80(float param_1, float param_2, unsigned int param_3, CBoa
             if (fVar2 < fVar4) {
                 // the inside of a hit circle: distance from the point, scaled by the slot's ramp
                 g_ca895c[param_5] = 0;
-                fVar5 =(gWakeLifetime - param_4->m_WakePtCounters[i]) * g_ca8968 + sqrtf(fVar2) * g_94a630;
+                fVar5 =(gWakeLifetime - param_4->m_WakePtCounters[i]) * gWakeCounterScale + sqrtf(fVar2) * g_94a630;
                 if (fVar5 <= 1.0f) return 1.0L - fVar5;
                 return 0.0L;
             }

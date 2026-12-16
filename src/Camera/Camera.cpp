@@ -12548,7 +12548,7 @@ void CCam::Process_FollowCar_SA(CVector* ThisCamsTarget, float TargetOrientation
         my = (gMouseCur.y * 2.0f);
         mx = (-gMouseCur.x * 2.0f);
         char lock =
-            veh->m_nVehicleSubType == 4 || veh->m_nVehicleSubType == 3 ? CVehicle::m_bEnableMouseFlying : gEnableMouseSteering;
+            veh->m_nVehicleSubType == 4 || veh->m_nVehicleSubType == 3 ? CVehicle::m_bEnableMouseFlying : CVehicle::m_bEnableMouseSteering;
         if ((mx == 0.0f && my == 0.0f) || (!pad->NewState.m_bVehicleMouseLook && lock)) {
             if (gVehicleMouseLookTimeLeft > 0.0f) {
                 dAlpha = 0.0f;

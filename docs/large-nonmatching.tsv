@@ -276,7 +276,7 @@ addr	size	score	function	source	android
 0x717310	1665	26.1%	CVehicle::DoBoatSplashes	src/Entity/Vehicle/Vehicle.cpp	Vehicles/Vehicle.cpp:3622
 0x64eca0	1664	14.8%	CTaskSimpleGangDriveBy::ProcessPed	src/Tasks/TaskTypes/TaskComplexKillPedOnFoot.cpp	Task/TaskAttack.cpp:5524
 0x628900	1657	23.9%	CPlayerPed::RenderAimedAtPedMarker	src/Entity/Ped/PlayerPedControl.cpp	
-0x6b7ae0	1657	25.0%	CTaskSimpleSwim::Func_6b7ae0	src/Tasks/TaskTypes/TaskSimpleSwim.cpp	
+0x6b7ae0	1657	25.0%	CTaskSimpleSwim::ProcessEffects	src/Tasks/TaskTypes/TaskSimpleSwim.cpp	
 0x461ff0	1654	41.6%	Func_461ff0	src/World/Replay.cpp	
 0x68add0	1649	27.1%	CTaskComplexGangLeader::ControlSubTask	src/Tasks/TaskTypes/TaskSocialInteractions.cpp	Task/TaskGangs.cpp:137
 0x56c2a0	1645	6.5%	CChain::Func_56c2a0	src/Core/Chain.cpp	

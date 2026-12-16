@@ -212,7 +212,7 @@ void StreamingLoadScene(float* pos);              // 0x40fd60
 void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
 void ProcessScripts();                          // 0x46ef30
 void Func_4a3260();                             // 0x4a3260
-void Func_5bc1d0(CPed* ped, char keepFatMuscle);// 0x5bc1d0
+void RebuildPlayerClothes(CPed* ped, char keepFatMuscle);// 0x5bc1d0
 void Func_62e5a0();                             // 0x62e5a0
 void ReleasePedSlots();                             // 0x40c220
 void ClearSpecificZonesToTriggerGangWar();                             // 0x446f00
@@ -235,7 +235,7 @@ void DoGameSpecificStuffAfterSucessLoad() {
     gCamera.Fade(0.0f, 0);
     ProcessScripts();
     Func_4a3260();
-    Func_5bc1d0(gPlayerInfos[0].m_ped, 0);
+    RebuildPlayerClothes(gPlayerInfos[0].m_ped, 0);
     Func_62e5a0();
     ReleasePedSlots();
     ClearSpecificZonesToTriggerGangWar();

@@ -14,3 +14,4 @@ void RemovePedFromWorld(CEntity* ped); // 0x62e8f0
 void PedStatsInit(CPed* ped, char remove); // 0x62ef40
 CPed* AddPedInCar(CVehicle* vehicle, bool driver, int pedType, int seat, bool cops, bool mission); // 0x631570 (creates a driver)
 extern int g_c9d010_604; // 0xc9d010 (peds with flag 0x470 bit 16)
+extern char gZoneGangStrengthSum; // 0xc98fcc

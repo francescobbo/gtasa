@@ -41,7 +41,7 @@ void Func_761290() {}
 
 // default render states for a frame (fog colour from the timecycle)
 // 0x7612a0
-void Func_7612a0() {
+void DefinedState() {
     SetRenderState(2, 1);
     SetRenderState(5, 1);
     SetRenderState(6, 1);

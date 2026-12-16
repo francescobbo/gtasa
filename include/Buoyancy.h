@@ -42,6 +42,20 @@ public:
     CVector m_vecTurnPoint;      // +0xc0
     unsigned field_cc;           // +0xcc
 
+    // Tuning data (names: the Android build's Floater.cpp; the values and addresses are the exe's).
+    static float fVolMultiplier;                    // 0x94a6f0 the per-sample volume weight (set per grid cell by ProcessBuoyancyBoat)
+    static float fBoatVolumeDistribution[3][3];     // 0x94a6f4 default boats
+    static float fBoatVolumeDistributionCat[3][3];  // 0x94a718 (no reader in the exe's code so far)
+    static float fBoatVolumeDistributionSail[3][3]; // 0x94a73c
+    static float fBoatVolumeDistributionDinghy[3][3]; // 0x94a760
+    static float fBoatVolumeDistributionSpeed[3][3]; // 0x94a784
+    static float fRemainingSlice;                   // 0xcac910 (SimpleSumBuoyancyData's function statics, see Buoyancy.cpp)
+    static float fFraction;                         // 0xcac914
+    static float AverageOfWaterLevel[3];            // 0xcac918
+    static float fThisVolume;                       // 0xcac924
+    static unsigned int AverageOfWaterLevelGuard;   // 0xcac928
+    static float BOAT_BUOYANCY_DAMPING;             // 0x94a7a8 (no reader in the exe's code so far)
+
     bool ProcessBuoyancy(CPhysical* entity, float fBuoyancy, CVector* vecTurnPoint, CVector* vecForce); // 0x6f8240
     bool ProcessBuoyancyBoat(CVehicle* vehicle, float fBuoyancy, CVector* vecTurnPoint, CVector* vecForce, bool bUnderwater); // 0x6f7440
     bool CalcBuoyancyForce(CPhysical* entity, CVector* vecTurnPoint, CVector* vecForce);                // 0x6f6b60

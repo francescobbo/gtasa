@@ -14,7 +14,7 @@ void CTaskSimpleCarCloseDoorFromInside::GetAnimIds_66b420(int* group, int* anim)
         case 8: *anim = 0x170; break;
         case 9: *anim = 0x172; break;
     }
-    *group = gVehicleAnimGroups[field_10->m_pHandlingData[0xde]].Func_71e250(*anim);
+    *group = gVehicleAnimGroups[field_10->m_pHandlingData[0xde]].GetDoorAnimIndex(*anim);
 }
 
 // the close-door anim finished: the vehicle's door anim is played (blend 1.0), the anim's +0x1c is set and the anim is dropped

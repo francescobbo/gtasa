@@ -61,7 +61,7 @@ void Func_6a4720(CAnimBlendAssociation* assoc, void* data); // 0x6a4720
 void Func_6bf930(CAnimBlendAssociation* assoc, void* data); // 0x6bf930
 void UseGunAnimFinishCB(CAnimBlendAssociation* assoc, void* data); // 0x63efa0
 // Ownership inferred from monotone .bss order between surrounding globals.
-float gSinTable_c40ef0[256]; // 0xc40ef0
+float gSinTable[256]; // 0xc40ef0
 AnimBlendCallback gAnimBlendCallbacks[45] = { // 0x943410 (45 entries: FindIndexIn943410 searches 45)
     0,
     PhoneAnimFinishCB,
@@ -115,7 +115,7 @@ AnimBlendCallback gAnimBlendCallbacks[45] = { // 0x943410 (45 entries: FindIndex
 // +0x0/+0x54, a second list at +0xa8/+0xfc, free head/tail at +0x150/+0x1a4, the array at +0x1f8.
 // matrix links and their list: include/Placeable.h
 extern "C" int RwMatrixDestroy(void* m); // 0x827260 (RenderWare): matrix destroy
-extern float gSinTable_c40ef0[256]; // 0xc40ef0: sin(i * 2pi / 256)
+extern float gSinTable[256]; // 0xc40ef0: sin(i * 2pi / 256)
 // Euler angles in the rotation order coded by `order` (bit 0 frame, bit 1 repetition, bit 2 parity,
 // bits 3-4 the first axis: K. Shoemake's encoding, Graphics Gems IV; the tables give the axis sequence)
 extern const unsigned char gEulSafe_8b1c00 [4];

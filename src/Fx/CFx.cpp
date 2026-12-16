@@ -570,13 +570,13 @@ void Func_4a1350_96c() {
     for (int i = 0; i < 15; i++) {
         short* slot = &v->m_anUpgrades[0] + i;
         if (*slot != -1)
-            v->Func_719ba0(*slot);
+            v->RemoveVehicleUpgrade(*slot);
         *slot = g_b0eac4[i];
         if (g_b0eac4[i] != -1)
             RequestVehicleUpgrade(g_b0eac4[i], 10);
     }
     LoadAllRequestedModels(false);
-    v->Func_71d8c0();
+    v->SetupUpgradesAfterLoad();
     for (int i = 0; i < 15; i++)
         if (g_b0eac4[i] != -1)
             SetModelIsDeletable(g_b0eac4[i]);
@@ -1902,19 +1902,19 @@ static __forceinline void VehicleWaterSpray_49f47b(CVehicle* vehicle, CVector po
 }
 
 // 0x4a6600
-void CFx::Func_4a6600(CVehicle* vehicle, CVector point, int slow, float brightness) {
+void CFx::AddWheelGrass(CVehicle* vehicle, CVector point, int slow, float brightness) {
     (void)slow;
     VehicleWaterSpray_49f47b(vehicle, point, brightness, 0.03f, 0.09f, 0.03f);
 }
 
 // 0x4a68a0
-void CFx::Func_4a68a0(CVehicle* vehicle, CVector point, int slow, float brightness) {
+void CFx::AddWheelGravel(CVehicle* vehicle, CVector point, int slow, float brightness) {
     (void)slow;
     VehicleWaterSpray_49f47b(vehicle, point, brightness, 0.25f, 0.25f, 0.25f);
 }
 
 // 0x4a6b30
-void CFx::Func_4a6b30(CVehicle* vehicle, CVector point, bool slow, float brightness) {
+void CFx::AddWheelMud(CVehicle* vehicle, CVector point, bool slow, float brightness) {
     (void)slow;
     VehicleWaterSpray_49f47b(vehicle, point, brightness, 0.25f, 0.12f, 0.06f);
 }
@@ -2165,8 +2165,9 @@ void CFx::AddTankFire(CVector* param_1, CVector* param_2) {
     }
 }
 
+// name: Android Fx_c::TriggerWaterSplash(CVector&) (water_splash_big)
 // 0x4a7890
-void CFx::Func_4a7890(CVector* param_1) {
+void CFx::TriggerWaterSplash(CVector* param_1) {
     const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     CVector d = camera - *param_1;
     float dist = d.MagnitudeSqr();
@@ -2176,8 +2177,9 @@ void CFx::Func_4a7890(CVector* param_1) {
     }
 }
 
+// name: Android Fx_c::TriggerBulletSplash(CVector&) (water_splash)
 // 0x4a7920
-void CFx::Func_4a7920(CVector* param_1) {
+void CFx::TriggerBulletSplash(CVector* param_1) {
     const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     CVector d = camera - *param_1;
     float dist = d.MagnitudeSqr();
@@ -2187,9 +2189,9 @@ void CFx::Func_4a7920(CVector* param_1) {
     }
 }
 
-// name: Android Fx_c::TriggerWaterSplash(CVector&)
+// name: Android Fx_c::TriggerFootSplash(CVector&) (water_splsh_sml)
 // 0x4a79b0
-void CFx::TriggerWaterSplash(CVector* param_1) {
+void CFx::TriggerFootSplash(CVector* param_1) {
     const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     CVector d = camera - *param_1;
     float dist = d.MagnitudeSqr();
@@ -2345,13 +2347,13 @@ void Func_4a7f20(CVector* out, CVector* in, CVector* dir) {
     gFxManager.FxRwMatrixDestroy(m);
 }
 
-extern float gSinTable_c40ef0[256]; // 0xc40ef0: sin(i * 2pi / 256)
+extern float gSinTable[256]; // 0xc40ef0: sin(i * 2pi / 256)
 // in rotated by angle (radians) around the unit axis, with the 256-entry sine table (cos = 64 entries on)
 // 0x4a8030
 void Func_4a8030(CVector* out, CVector* in, CVector* axis, float angle) {
     float t = angle * 256.0 / TWO_PI;
-    float c = gSinTable_c40ef0[(int)(64.0 + t) & 0xff];
-    float sn = gSinTable_c40ef0[(int)t & 0xff];
+    float c = gSinTable[(int)(64.0 + t) & 0xff];
+    float sn = gSinTable[(int)t & 0xff];
     float k = 1.0f - c;
     float x = axis->x, y = axis->y, z = axis->z;
     out->x = (c + k * x * x) * in->x + (k * x * y - sn * z) * in->y + (k * x * z + sn * y) * in->z;
@@ -3286,15 +3288,15 @@ void CFx::ExitEntitySystems() {
 // 0x4a7c00
 // sin of an angle in table units (256 steps per turn), truncated like the original fistp
 float LookupSine(float x) {
-    return gSinTable_c40ef0[(unsigned int)((double)x * 256.0 / 6.2831855f) & 0xff];
+    return gSinTable[(unsigned int)((double)x * 256.0 / 6.2831855f) & 0xff];
 }
 
-extern float gSinTable_c40ef0[256]; // 0xc40ef0: sin(i * 2pi / 256)
+extern float gSinTable[256]; // 0xc40ef0: sin(i * 2pi / 256)
 
 // 0x4a7c40
 // Cosine of an angle in radians via the 256-entry sin table (index offset by a quarter turn).
 float LookupCosine(float angle) {
-    return gSinTable_c40ef0[(unsigned int)(angle * 256.0 / TWO_PI + 64.0) & 0xff];
+    return gSinTable[(unsigned int)(angle * 256.0 / TWO_PI + 64.0) & 0xff];
 }
 
 // 0x8998c0 target: ??__EgSavedClothes@@YAXXZ

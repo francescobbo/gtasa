@@ -1,6 +1,6 @@
 #include "AEVehicleAudioEntity.h"
 // Boundary: unproven: objmap low confidence (run 0x70a21d-0x70ad60). CVehicle render, lighting and remap functions
-// (dominant class), with four fragments the objmap places in this run: CTrailer::Func_70a950, the CRideAnimData
+// (dominant class), with four fragments the objmap places in this run: CTrailer::HasNoSupportLegs, the CRideAnimData
 // and CAEVehicleAudioEntity destructors, and the free functions UsesKartDriveAnims, Func_70a930, ShutdownVehicle.
 #include "Vehicle.h"
 #include "Trailer.h"
@@ -39,7 +39,7 @@ struct Obj_70a910 {
 int __fastcall Func_70a910(Obj_70a910* self, int, short a0) { return self->field_2fa[a0]; }
 
 // 0x70a950
-bool CTrailer::Func_70a950() {
+bool CTrailer::HasNoSupportLegs() {
     if (field_9ec == -1000.0) {
         return true;
     }
@@ -109,14 +109,14 @@ void Func_70a930(unsigned char* param_1, unsigned char* param_2) {
     return;
 }
 
-void RemoveTxdRef_766090(int slot); // 0x766090
+void ReleaseTxdAndRemoveIfUnused(int slot); // 0x766090
 
 // 0x70aa10
 void CVehicle::SetRemapTexDictionary(int param_2) {
     if (param_2 != this->m_nPreviousRemapTxd) {
         if (param_2 == -1) {
             this->m_pRemapTexture = 0;
-            RemoveTxdRef_766090((int)this->m_nPreviousRemapTxd);
+            ReleaseTxdAndRemoveIfUnused((int)this->m_nPreviousRemapTxd);
             this->m_nPreviousRemapTxd = (short)0xffff;
         }
         this->m_nRemapTxd = (short)param_2;
@@ -131,7 +131,7 @@ void CVehicle::SetRemap(int a) {
         if ((short)-1 == cur)
             return;
         this->m_pRemapTexture = 0;
-        RemoveTxdRef_766090(cur);
+        ReleaseTxdAndRemoveIfUnused(cur);
         this->m_nPreviousRemapTxd = -1;
         this->m_nRemapTxd = -1;
         return;
@@ -143,7 +143,7 @@ void CVehicle::SetRemap(int a) {
         return;
     if (want == -1) {
         this->m_pRemapTexture = 0;
-        RemoveTxdRef_766090(cur);
+        ReleaseTxdAndRemoveIfUnused(cur);
         this->m_nPreviousRemapTxd = (short)(this->m_modelIndex | want);
     }
     this->m_nRemapTxd = (short)want;
@@ -169,7 +169,7 @@ int CVehicle::GetDirtLevel() {
 // name: Android CVehicle::Shutdown (4 special col models)
 // 0x70a9a0
 void ShutdownVehicle() {
-    for (CColModel* p = gColModel; (intptr_t)p < (intptr_t)(gColModel + 4); p++) { // signed compare: the original's
+    for (CColModel* p = CVehicle::m_aSpecialColModel; (intptr_t)p < (intptr_t)(CVehicle::m_aSpecialColModel + 4); p++) { // signed compare: the original's
         if (p->m_pColData != 0)
             p->RemoveCollisionVolumes();
     }

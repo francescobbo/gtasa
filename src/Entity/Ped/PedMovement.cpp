@@ -150,6 +150,14 @@ float Func_578dc0();                                                            
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 extern CAudioEngine AudioEngine; // 0x93c998
 
+// CPed::IsPlayer (out-of-line copy: 0x5fb9a0), inlined in the original; its bool result gives the original's block order
+static inline bool IsPlayer_5fc410(CPed* p) { return p->m_pedType == 0 || p->m_pedType == 1; }
+
+// The Android vehicle type, active task and event helpers inline here in Steam.
+static inline int BaseVehicleType_5fd(CVehicle* vehicle) { return vehicle->m_nVehicleType; }
+static inline CTask* ActiveTask_5fd(CPedIntelligence* intel) { return intel->m_TaskMgr.GetSimplestActiveTask(); }
+static inline void AddEvent_5fd(CPedIntelligence* intel, CEvent& event) { intel->m_eventGroup.Add(&event, false); }
+
 // in water: buoyancy force, splash on entering, the in-water event or the swim task's timer
 // 0x5fdc70
 void CPed::ProcessBuoyancy() {
@@ -160,102 +168,88 @@ void CPed::ProcessBuoyancy() {
         k = 1.8f;
     k = (float)(m_mass * 0.008f * k);
     CVector centre, force;
-    if (!gBuoyancy.ProcessBuoyancy(this, k, &centre, &force)) {
+    if (gBuoyancy.ProcessBuoyancy(this, k, &centre, &force)) {
+        if ((m_nPedFlags & 1) && m_pContactEntity) {
+            CPhysical* v = (CPhysical*)m_pContactEntity;
+            if ((v->m_typeStatus & 7) == 2 && BaseVehicleType_5fd((CVehicle*)v) == 5 && !(v->m_physicalFlags & 0x20000000)) {
+                m_physicalFlags &= ~0x100u;
+                if (Intel_5fd(this)->GetTaskSwim()) {
+                    float step = gTimeStep;
+                    ((CTaskSimpleSwim*)ActiveTask_5fd(GetIntelligence()))->m_fSwimStopTime += step;
+                }
+                return;
+            }
+        }
+        if (m_playerData) {
+            CVector pos = *PosOf_5fd(this);
+            CColPoint colPoint;
+            CEntity* hit;
+            if (ProcessVerticalLine(&pos, (float)(pos.z - 3.0), &colPoint, &hit, false, true, false, false, false, false, false) &&
+                (hit->m_typeStatus & 7) == 2 && BaseVehicleType_5fd((CVehicle*)hit) == 5 &&
+                !(((CPhysical*)hit)->m_physicalFlags & 0x20000000) && hit->GetMatrix()->at.z > 0.0f) {
+                m_physicalFlags &= ~0x100u;
+                return;
+            }
+        }
+        Func_578d80();
+        Func_578da0();
+        Func_578dc0();
+        rand();
+        if (!(m_physicalFlags & 0x8000000) && m_vecMoveSpeed.z < -0.01f) {
+            CVector at = *PosOf_5fd(this) + m_vecMoveSpeed * gTimeStep * 4.0f;
+            float level;
+            if (GetWaterLevel(at.x, at.y, at.z, &level, true, 0)) {
+                at.z = level;
+                gFx.TriggerWaterSplash(&at);
+                AudioEngine.ReportWaterSplash(this, -100.0f, 1);
+            }
+        }
+        m_physicalFlags |= 0x8000100;
+        ApplyMoveForce(force);
+        if (force.z / m_mass > gTimeStep * 0.008f || gBuoyancy.m_fWaterLevel > PosOf_5fd(this)->z + 0.6f) {
+            bool stop = false;
+            if (IsPlayer_5fc410(this)) {
+                if (Intel_5fd(this)->GetTaskSwim()) {
+                    ((CTaskSimpleSwim*)ActiveTask_5fd(GetIntelligence()))->m_fSwimStopTime = 0.0f;
+                    stop = true;
+                } else if (ActiveTask_5fd(GetIntelligence()) && ActiveTask_5fd(GetIntelligence())->GetTaskType() == 0xfe)
+                    stop = true;
+                else {
+                    CEventInWater ev((float)(force.z / (m_mass * 0.008f * gTimeStep)));
+                    AddEvent_5fd(GetIntelligence(), ev);
+                }
+                m_nPedFlags &= ~1u;
+                m_nSecondPedFlags |= 0x80000;
+            } else {
+                m_nPedFlags &= ~1u;
+                m_nSecondPedFlags |= 0x80000;
+                CEventInWater ev(0.75f);
+                AddEvent_5fd(GetIntelligence(), ev);
+            }
+            if (stop)
+                return;
+            float f = pow(0.9f, gTimeStep);
+            m_vecMoveSpeed.x = f * m_vecMoveSpeed.x;
+            m_vecMoveSpeed.y = m_vecMoveSpeed.y * f;
+            if (m_vecMoveSpeed.z < 0.0f)
+                m_vecMoveSpeed.z = f * m_vecMoveSpeed.z;
+        } else if ((m_nPedFlags & 1) && Intel_5fd(this)->GetTaskSwim()) {
+            float step = gTimeStep;
+            ((CTaskSimpleSwim*)ActiveTask_5fd(GetIntelligence()))->m_fSwimStopTime += step;
+        } else if (GetPlayerData()) {
+            CVector mouth(0.0f, 0.0f, 0.1f);
+            GetTransformedBonePosition(&mouth, 5, 0);
+            if (mouth.z < gBuoyancy.m_fWaterLevel)
+                ((CPlayerPed*)this)->HandlePlayerBreath(1, 1.0f);
+        }
+    } else {
         m_physicalFlags &= ~0x8000000u;
         if (Intel_5fd(this)->GetTaskSwim())
-            ((CTaskSimpleSwim*)Tasks_5fd(this)->GetSimplestActiveTask())->m_fSwimStopTime = 1000.0f;
-        return;
+            ((CTaskSimpleSwim*)ActiveTask_5fd(GetIntelligence()))->m_fSwimStopTime = 1000.0f;
     }
-    if ((m_nPedFlags & 1) && m_pContactEntity) {
-        CPhysical* v = (CPhysical*)m_pContactEntity;
-        if ((v->m_typeStatus & 7) == 2 && ((CVehicle*)v)->m_nVehicleType == 5 && !(v->m_physicalFlags & 0x20000000)) {
-            m_physicalFlags &= ~0x100u;
-            if (Intel_5fd(this)->GetTaskSwim()) {
-                float ts = gTimeStep;
-                CTaskSimpleSwim* t = (CTaskSimpleSwim*)Tasks_5fd(this)->GetSimplestActiveTask();
-                t->m_fSwimStopTime = ts + t->m_fSwimStopTime;
-            }
-            return;
-        }
-    }
-    if (m_playerData) {
-        CVector pos = *PosOf_5fd(this);
-        CColPoint colPoint;
-        CEntity* hit;
-        if (ProcessVerticalLine(&pos, (float)(pos.z - 3.0), &colPoint, &hit, false, true, false, false, false, false, false) && (hit->m_typeStatus & 7) == 2 && ((CVehicle*)hit)->m_nVehicleType == 5 && !(((CPhysical*)hit)->m_physicalFlags & 0x20000000) && 0.0f < ((CPlaceable*)hit)->GetMatrix()->at.z) {
-            m_physicalFlags &= ~0x100u;
-            return;
-        }
-    }
-    Func_578d80();
-    Func_578da0();
-    Func_578dc0();
-    rand();
-    if (!(m_physicalFlags & 0x8000000) && m_vecMoveSpeed.z < -0.01f) {
-        float ts = gTimeStep;
-        CVector d = CVector(ts * m_vecMoveSpeed.x, m_vecMoveSpeed.y * ts, ts * m_vecMoveSpeed.z);
-        d.x = (float)(d.x * 4.0);
-        d.y = (float)(d.y * 4.0);
-        d.z = (float)(4.0 * d.z);
-        CVector* p = PosOf_5fd(this);
-        CVector q = CVector(d.x + p->x, p->y + d.y, p->z + d.z);
-        CVector at = q;
-        float level = q.z;
-        if (GetWaterLevel(q.x, q.y, q.z, &level, true, 0)) {
-            at.z = level;
-            gFx.Func_4a7890(&at);
-            AudioEngine.ReportWaterSplash(this, -100.0f, 1);
-        }
-    }
-    m_physicalFlags |= 0x8000100;
-    ApplyMoveForce(force);
-    if (!(gTimeStep * 0.008f < force.z / m_mass) && !(PosOf_5fd(this)->z + 0.6f < gBuoyancy.m_fWaterLevel)) {
-        if ((m_nPedFlags & 1) && Intel_5fd(this)->GetTaskSwim()) {
-            float ts = gTimeStep;
-            CTaskSimpleSwim* t = (CTaskSimpleSwim*)Tasks_5fd(this)->GetSimplestActiveTask();
-            t->m_fSwimStopTime = ts + t->m_fSwimStopTime;
-            return;
-        }
-        if (!m_playerData)
-            return;
-        CVector off = CVector(0.0f, 0.0f, 0.1f);
-        GetTransformedBonePosition(&off, 5, 0);
-        if (gBuoyancy.m_fWaterLevel <= off.z)
-            return;
-        ((CPlayerPed*)this)->HandlePlayerBreath(1, 1.0f);
-        return;
-    }
-    bool stop = false;
-    if (m_pedType != 0 && m_pedType != 1) {
-        m_nPedFlags &= ~1u;
-        m_nSecondPedFlags |= 0x80000;
-        CEventInWater ev(0.75f);
-        m_intelligence->GetEventGroup()->Add(&ev, false);
-    } else {
-        if (Intel_5fd(this)->GetTaskSwim()) {
-            ((CTaskSimpleSwim*)Tasks_5fd(this)->GetSimplestActiveTask())->m_fSwimStopTime = 0.0f;
-            stop = true;
-        } else if (Tasks_5fd(this)->GetSimplestActiveTask() && Tasks_5fd(this)->GetSimplestActiveTask()->GetTaskType() == 0xfe)
-            stop = true;
-        else {
-            CEventInWater ev((float)(force.z / (m_mass * 0.008f * gTimeStep)));
-            m_intelligence->GetEventGroup()->Add(&ev, false);
-        }
-        m_nPedFlags &= ~1u;
-        m_nSecondPedFlags |= 0x80000;
-        if (stop)
-            return;
-    }
-    float f = pow(0.9f, gTimeStep);
-    m_vecMoveSpeed.x = f * m_vecMoveSpeed.x;
-    m_vecMoveSpeed.y = m_vecMoveSpeed.y * f;
-    if (m_vecMoveSpeed.z < 0.0f)
-        m_vecMoveSpeed.z = f * m_vecMoveSpeed.z;
 }
 
 
-// CPed::IsPlayer (out-of-line copy: 0x5fb9a0), inlined in the original; its bool result gives the original's block order
-static inline bool IsPlayer_5fc410(CPed* p) { return p->m_pedType == 0 || p->m_pedType == 1; }
 // 0x5fc410
 void CPed::SetPedDefaultDecisionMaker() {
     if (IsPlayer_5fc410(this))
@@ -267,7 +261,7 @@ void CPed::SetPedDefaultDecisionMaker() {
 }
 
 // Callees and pinned constants of 0x5fc460, 0x5fc570 and 0x5fd040 (names by address, not checked against other units).
-float Draft_54ced0(float x1, float y1, float x2, float y2);
+float GetAngleBetweenPoints(float x1, float y1, float x2, float y2);
 extern int __cdecl _ftol2_sse(...); // 0x853e30 (_ftol2_sse; the draft takes its result as the new best distance)                                                  // 0x54ced0 (atan2-like)
 CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool checkTime); // 0x5831a0 first entity in the sphere
 
@@ -287,7 +281,7 @@ bool CPed::Func_5fc460(CEntity* other, float limit) {
     CVector* a = PosOf_5fd(other);
     CVector* b = PosOf_5fd(this);
     float pi = (float)6.2831854820251465;
-    float t = (float)(Draft_54ced0(a->x, a->y, b->x, b->y) * 3.1415927410125732 / 180.0);
+    float t = (float)(GetAngleBetweenPoints(a->x, a->y, b->x, b->y) * 3.1415927410125732 / 180.0);
     t = Wrap_5fc40e(t, pi);
     float d = t - Wrap_5fc40e(this->m_fCurrentRotation, pi);
     if (d < 0.0f)

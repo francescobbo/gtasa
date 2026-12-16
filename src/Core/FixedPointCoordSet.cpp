@@ -581,7 +581,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         }
         case 0x6e8: // vehicle (handle) 0x719ba0 (model; < 0: script model)
             CollectParameters(2);
-            ((CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam))->Func_719ba0(ScriptModel_lb7(gScriptParams[1].iParam));
+            ((CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam))->RemoveVehicleUpgrade(ScriptModel_lb7(gScriptParams[1].iParam));
             return 0;
         case 0x6e9: // request vehicle mod (model)
             CollectParameters(1);

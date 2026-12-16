@@ -78,7 +78,7 @@ void CList::RemoveAll() {
 }
 
 // 0x4b03d0
-int CList::Func_4b03d0() { return count; }
+int CList::GetCount() { return count; }
 
 // 0x4b03e0
 int CList::AppendItem(CListLink* node) {

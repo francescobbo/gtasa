@@ -104,6 +104,27 @@
 #include "rw_api.h"
 #include "CollisionTests.h"
 #include "GameLogic.h"
+#include "Replay.h"
+#include "CarCtrl.h"
+#include "TxdStore.h"
+#include "LicensePlates.h"
+#include "Corona.h"
+#include "Skidmark.h"
+#include "SpriteDraw.h"
+#include "Weather.h"
+#include "Streaming.h"
+#include "Garage.h"
+#include "ModelInfoClasses.h"
+#include "Crime.h"
+#include "GameFlags.h"
+#include "Stats.h"
+#include "Radar.h"
+#include "PedPopulation.h"
+#include "CarEnterExit.h"
+#include "WaterLevel.h"
+#include "RwHelpers.h"
+#include "tasks/TaskPlaceholders.h"
+#include "CarCounts.h"
 
 // This unit inlines the dtor (0x63bb50 is its out-of-line copy, in TaskSimpleFightCombo.cpp): it saw an inline definition.
 inline CEventVehicleDamageWeapon::~CEventVehicleDamageWeapon() {}
@@ -111,34 +132,29 @@ inline CEventVehicleDamageWeapon::~CEventVehicleDamageWeapon() {}
 float CVehicle::m_aSpecialHydraulicData[4][10]; // 0xcb9230 4 rows: GetSpecialColModel loop i < 4 (slot index 0..3); per hydraulics slot (vehicle +0x48b): heights up/low (normal, raised, name: Android CVehicle::m_aSpecialHydraulicData (160 bytes)
 bool CVehicle::bDisableRemoteDetonation;              // 0xcb92d0 name: Android CVehicle::bDisableRemoteDetonation (Vehicle .bss order)
 bool CVehicle::bDisableRemoteDetonationOnContact;              // 0xcb92d1 name: Android CVehicle::bDisableRemoteDetonationOnContact (Vehicle .bss order)
-char gEnableMouseSteering; // 0xcb92d2
+char CVehicle::m_bEnableMouseSteering; // 0xcb92d2
 bool CVehicle::m_bEnableMouseFlying; // 0xcb92d3 name: Android CVehicle::m_bEnableMouseFlying (statics order)
 int CVehicle::m_nLastControlInput; // 0xcb92d4 name: Android CVehicle::m_nLastControlInput (bss order after the two detonation flags and two mouse flags)
-char gForceVehicleLightsOff; // 0xcb92e8 name: Android CVehicle::ms_forceVehicleLightsOff
-extern int gCarCounts[7]; // 0x9e0bd4
-unsigned short gModelId_93ffe4 = 65535; // 0x93ffe4
-unsigned short gModel_93ffec = 65535; // 0x93ffec
-float g_94ba14 = 0.006f; // 0x94ba14
-float g_94ba18 = 0.25f; // 0x94ba18
-float g_94ba20 = 4.5f; // 0x94ba20
-float g_94ba24 = 0.75f; // 0x94ba24
-float g_94ba28 = 0.25f; // 0x94ba28
-float g_94ba2c = 0.05f; // 0x94ba2c
-unsigned int g_94ba30 = 150; // 0x94ba30
-unsigned int g_94ba34 = 250; // 0x94ba34
-float g_94bbd0 = 0.5f; // 0x94bbd0
-float g_94bbd4 = 0.85f; // 0x94bbd4
-float g_94bbd8 = 0.25f; // 0x94bbd8
+char CVehicle::ms_forceVehicleLightsOff; // 0xcb92e8 name: Android CVehicle::ms_forceVehicleLightsOff
+unsigned short gModelWheelOr1 = 65535; // 0x93ffe4
+unsigned short gModelNitroSmall = 65535; // 0x93ffec
+float AUTOGYRO_ROTORSPIN_MULT = 0.006f; // 0x94ba14
+float AUTOGYRO_ROTORSPIN_MULTLIMIT = 0.25f; // 0x94ba18
+float AUTOGYRO_ROTORLIFT_MULT = 4.5f; // 0x94ba20
+float AUTOGYRO_ROTORLIFT_FALLOFF = 0.75f; // 0x94ba24
+float AUTOGYRO_ROTORTILT_ANGLE = 0.25f; // 0x94ba28
+float ROTOR_SEMI_THICKNESS = 0.05f; // 0x94ba2c
+unsigned int ROTOR_COL_REPORT_DELAY_MIN = 150; // 0x94ba30
+unsigned int ROTOR_COL_REPORT_DELAY_MAX = 250; // 0x94ba34
+float FLYING_UPSPEED_FORCE_LIMIT_MULT = 0.5f; // 0x94bbd0
+float SKIMMER_SPLASH_Z_MULT = 0.85f; // 0x94bbd4
+float SKIMMER_SPLASH_X_MULT = 0.25f; // 0x94bbd8
 int gTimeCycleIndex; // 0xc0d064
-extern unsigned short gNumTempObjects; // 0xc41b10
-RpClump* g_cb9228; // 0xcb9228
-CEntity* gSpecialColVehicles_cb92d8[4]; // 0xcb92d8
-char g_cb92e9; // 0xcb92e9 a byte (cmp byte ptr at 0x70eea4)
-unsigned int g_cb92ec; // 0xcb92ec
+static RpClump* gpClumpToAddTo; // 0xcb9228
+CVehicle* CVehicle::m_aSpecialColVehicle[4]; // 0xcb92d8
+bool CVehicle::s_bPlaneGunsEjectShellCasings; // 0xcb92e9 a byte (cmp byte ptr at 0x70eea4)
+static unsigned int ROTOR_LAST_COL_TIME; // 0xcb92ec
 
-class CPad;
-unsigned GetTimeElapsedInMilliseconds();              // 0x41cbe0
-bool BloodOn();                     // 0x54d750
 float gTimeStep; // 0xc0fd50
 // CVector is an aggregate (C++03): the original's CVector(x, y, z) temporaries for the by-value arguments
 static inline CVector MakeVector(float x, float y, float z) {
@@ -150,33 +166,7 @@ static inline CVector MakeVector(float x, float y, float z) {
 // CVehicle::DoVehicleLights, where this reproduces the re-read of both positions and the kept 0.0f).
 #define ABS_DVL(x) ((x) < 0.0f ? -(x) : (x))
 
-// callees of this unit's code (definitions elsewhere; one declaration per line)
-void RequestModel(int, int);                                                                            // 0x408b00
-void ColDataGetTrianglePlanes_4149b0(class CColData*);                                                         // 0x4149b0
-void ReportCrime(int, CEntity*, CPed*);                                                                        // 0x541920
-float LimitAngle(float);                                                                                       // 0x54ca40
-float GetRadianAngleBetweenPoints(float, float, float, float);                                          // 0x54cae0
-float GetPercentageProgress();                                                                                           // 0x56f8c0
-void IncrementStat(unsigned short, float);                                                              // 0x572cd0
-void ClearScanCodes();                                                                                         // 0x57c660
-void Func_5bc1d0(CPed*, char);                                                                                // 0x5bc1d0
-CPed* AddPed(int, int, CVector*, bool);                                                                        // 0x6301e0
-int ComputeTargetDoorToEnterAsPassenger(CVehicle*, int);                                                                               // 0x6758b0
-bool Func_676970(CPed*, CVehicle*, int, bool);                                                                 // 0x676970
-void MarkTarget(int, CVector, unsigned char, unsigned char, unsigned char, unsigned char, float, char);       // 0x775f30
-
-// Ghidra-draft leftovers: pseudo-C idioms of the unreconstructed (non-matching) functions below. Their
-// arguments live on the x87 stack (st0/st1) in the original; the drafts cannot pass them, so each CRT
-// intrinsic is declared with (...) and called without arguments (names: tools/exe/build.py CRT_MANUAL).
-extern double __CIsqrt(...); // 0x853d40
-extern double __CIcos(...);   // 0x854350
-extern double __CIasin(...);  // 0x8545b0
-extern double __CIatan2(...); // 0x8547ea
-extern double __CIpow(...);   // 0x854b20
-extern double __CIacos(...);  // 0x854db0
-extern int _ftol2_sse(...);   // 0x853e30
-// the exception-frame handlers a draft stores by hand into its SEH record (the compiler generates these)
-// Ghidra's bit-piece operators
+// Ghidra-draft leftovers: Ghidra's bit-piece operators
 static inline unsigned int CONCAT13(unsigned char a, unsigned int b) { return ((unsigned int)a << 24) | (b & 0x00ffffffu); }
 static inline unsigned int CONCAT22(unsigned short a, unsigned short b) { return ((unsigned int)a << 16) | (unsigned int)b; }
 static inline unsigned int CONCAT31(unsigned int a, unsigned char b) { return (a << 8) | (unsigned int)b; }
@@ -212,7 +202,7 @@ static inline float draft_p2f(void* p) {
 // collision sub-steps for this frame from the distance moved (bike type 9 finer); *a0 when even the
 // widest axis moves less than its size, *a1 when between 1 and 2 sizes
 // 0x70ad60
-unsigned char CVehicle::GetCollisionSubSteps(char* a0, char* a1) {
+unsigned char CVehicle::GetCollisionSubSteps(char* movesUnderOneBox, char* movesOneToTwoBoxes) {
     unsigned char n = 1;
     if (!(m_physicalFlags & 4)) {
         float* sp = (&m_vecMoveSpeed.x);
@@ -241,9 +231,9 @@ unsigned char CVehicle::GetCollisionSubSteps(char* a0, char* a1) {
                 f = f * 1.5;
             if (1.0f <= f) {
                 if (f < 2.0f)
-                    *a1 = true;
+                    *movesOneToTwoBoxes = true;
             } else
-                *a0 = true;
+                *movesUnderOneBox = true;
         }
     }
     return n;
@@ -268,9 +258,7 @@ int CVehicle::GetVehicleAppearance() {
     return 0;
 }
 
-extern float gTimeStep; // 0xc0fd50
 
-RwTexture* CreatePlateTexture(const char* text, char type); // 0x732c10
 // the vehicle's plate texture (+0x588): a new one from the model's plate text (then cleared), else the
 // model's dictionary texture referenced; false without a model dictionary (+0x24)
 // 0x70b0a0
@@ -295,7 +283,7 @@ bool CVehicle::CustomCarPlate_TextureCreate(CBaseModelInfo* mi) {
 }
 
 // 0x70b120
-void CVehicle::ClearVehicleTexture_70b120() {
+void CVehicle::ClearVehicleTexture() {
     RwTexture*& texture = this->m_pCustomCarPlate;
     if (texture) {
         RwTextureDestroy(texture);
@@ -372,10 +360,10 @@ void CVehicle::ProcessDelayedExplosion() {
 // puts ped into passenger seat `seat` (if free) with a push on the vehicle (bikes: along their axes);
 // vehicles with flag 2 at +0x429 go through 0x70b3a0
 // 0x70b4e0
-bool CVehicle::Func_70b4e0(CPed* pedp, unsigned char seat) {
+bool CVehicle::ApplyPedBoardingForceAtSeat(CPed* pedp, unsigned char seat) {
     CPed* ped = pedp;
     if (m_vehicleFlagBytes[1] & 2)
-        return Func_70b3a0(pedp);
+        return ApplyPedBoardingForce(pedp);
     if (this->m_nVehicleType == 9) {
         CMatrix* m = this->m_matrix;
         CVector p;
@@ -506,7 +494,6 @@ void CVehicle::SetDriver(CPed* pedp) {
     ((CPhysical*)this)->ApplyTurnForce(f, p);
 }
 
-void SetModelIsDeletable(int id); // 0x40a060
 // the driver (+0x460) gets out: status abandoned, the engine off unless keepEngine or the driver is a
 // player; the player gets the golf club (caddy) or the police car's shotgun (when its flag 0x80 of
 // +0x428 is set) when loaded; the reference is dropped
@@ -543,7 +530,6 @@ void CVehicle::RemoveDriver(int keepEngine) {
     *drv = 0;
 }
 
-CPed* AddPedInCar(CVehicle* vehicle, bool driver, int pedType, int seat, bool cops, bool mission); // 0x631570 (creates a driver or passenger)
 // the driver (+0x460); without one and with +0x4a4 == 1, one created first
 // 0x70bab0
 CPed* CVehicle::SetUpDriver(int a, bool b, bool c) {
@@ -557,7 +543,6 @@ CPed* CVehicle::SetUpDriver(int a, bool b, bool c) {
     return m_driver;
 }
 
-void RemovePedFromWorld(CEntity* e); // 0x62e8f0
 // the passenger in `seat`, else a new one (0x631570); not for seat 0 of models 420 438 409 (removes
 // passenger 0 instead), and a new ped of the driver's or an earlier passenger's model is removed again
 // (unless of ped types 6-16, 18, 19, or 20 with a in 14..23)
@@ -608,7 +593,7 @@ bool CVehicle::IsPassenger(CPed* ped) {
 }
 
 // 0x70bc90
-bool CVehicle::PassengerMatchesModel_70bc90(int model) {
+bool CVehicle::PassengerMatchesModel(int model) {
     int i = 0;
     CPed** passenger = m_passengers;
     for (; i < 8; ++i, ++passenger) {
@@ -629,7 +614,7 @@ bool CVehicle::IsDriver(CPed* ped) {
 
 // whether the matrix's up vector (+0x20) points down (z <= -0.9)
 // 0x70bcf0
-bool CVehicle::DriverMatchesModel_70bcf0(int model) {
+bool CVehicle::DriverMatchesModel(int model) {
     CPed* driver = this->m_driver;
     if (driver && driver->m_modelIndex == model)
         return true;
@@ -717,7 +702,7 @@ bool CVehicle::IsLawEnforcementVehicle() {
 }
 
 // 0x70c5a0
-bool CVehicle::Func_70c5a0() {
+bool CVehicle::DeadCode_70c5a0() {
     return true;
 }
 
@@ -742,7 +727,6 @@ void CVehicle::ExtinguishCarFire() {
     }
 }
 
-void ShowGarageMessage(const char* key, short num1, unsigned short time, short num2); // 0x44aa80
 // the +0x4a8 low bits step: state 1 -> 4 (bits 0..1 cleared) with the +0x4de timer 7000 and +0x4e0 the
 // player ped, state 2 -> 5; both show "GA_12" for 3 s
 // 0x70c650
@@ -762,7 +746,7 @@ void CVehicle::ActivateBomb() {
 // Unit 0x70ad60-0x71fe90 (split from Entity/Vehicle/VehicleRender.cpp; start: low objmap boundary): material / atomic alpha
 // callbacks and more (mostly unwritten).
 // 0x70cae0
-RpMaterial* SetMaterialAlphaCB_70cae0(RpMaterial* mat, void* alpha) {
+RpMaterial* SetMaterialAlphaCB(RpMaterial* mat, void* alpha) {
     mat->color.alpha = (unsigned char)(uintptr_t)alpha; // the data pointer carries the alpha value
     return mat;
 }
@@ -771,11 +755,9 @@ RpMaterial* SetMaterialAlphaCB_70cae0(RpMaterial* mat, void* alpha) {
 void SetAtomicAlpha(void* atomic, int alpha) {
     RpGeometry* geo = ((RpAtomic*)atomic)->geometry;
     geo->flags |= 0x40;
-    RpGeometryForAllMaterials(geo, SetMaterialAlphaCB_70cae0, (void*)(intptr_t)alpha);
+    RpGeometryForAllMaterials(geo, SetMaterialAlphaCB, (void*)(intptr_t)alpha);
 }
 
-int GetClumpPluginInt(void* clump);         // 0x767220
-void SetClumpPluginInt(void* clump, int a); // 0x767200
 // 0x70cc20
 void CVehicle::AddDamagedVehicleParticles() {
     CVehicle* vehicle = this;
@@ -856,8 +838,6 @@ bool CVehicle::CanDoorsBeDamaged() {
     return false;
 }
 
-RwFrame* GetFrameById(void* clump, int id);                                        // 0x4cf420
-RwObject* SetAtomicFlagCB(RwObject* obj, void* data);                                       // 0x4d1e90
 
 // 0x70bff0
 bool CVehicle::CanPedStepOutCar(int ignoreMoveSpeed) {
@@ -886,19 +866,18 @@ bool CVehicle::CanPedStepOutCar(int ignoreMoveSpeed) {
     return !(turnSpeedSquared > (double)0.0004f);
 }
 
-extern float gTimeStep;      // 0xc0fd50
 
 // true while the vehicle moves too fast (2d speed) to be got into / out of by ped (a bike, type 9:
 // only its passenger or nobody, from 0.07); slow, overturned (or type 3 / 4) ones are braked to a stop
 // 0x70c130
-bool CVehicle::CanPedJumpOutCar(CPed* a0) {
+bool CVehicle::CanPedJumpOutCar(CPed* ped) {
     float* move = (&m_vecMoveSpeed.x);
     int type = this->m_nVehicleType;
-    // the speed-squared lives in the a0 slot (the original reuses it)
-    float& speedSquared = *(float*)&a0;
+    // the speed-squared lives in the ped slot (the original reuses it)
+    float& speedSquared = *(float*)&ped;
     if (type == 9) {
         CPed* passenger = this->m_passengers[0];
-        if (passenger && (intptr_t)a0 != (intptr_t)passenger)
+        if (passenger && (intptr_t)ped != (intptr_t)passenger)
             return false;
         speedSquared = move[1] * move[1] + move[0] * move[0];
         if (speedSquared < 0.07f)
@@ -960,7 +939,6 @@ void CVehicle::SetWindowOpenFlag(int id) {
         RwFrameForAllObjects(f, SetAtomicFlagCB, (void*)0x1000);
 }
 
-RwObject* ClearAtomicFlagCB(RwObject* object, void* data); // 0x4d1eb0
 // 0x70d240
 void CVehicle::ClearWindowOpenFlag(int window) {
     RwFrame* frame = GetFrameById(m_rwObject, (unsigned char)window);
@@ -968,8 +946,6 @@ void CVehicle::ClearWindowOpenFlag(int window) {
         RwFrameForAllObjects(frame, ClearAtomicFlagCB, (void*)0x1000);
 }
 
-CBaseModelInfo* GetAtomicModelInfo(RpAtomic* atomic); // 0x7668f0 the atomic's model info
-int GetAtomicModel(void* atomic);       // 0x7668d0 (-1 none)
 // atomic callback: the first upgrade atomic (flag 0x800) whose model's kind (+0x12 bits 10-14) is data's
 
 // 0x70d270
@@ -1001,12 +977,12 @@ bool CVehicle::SetVehicleUpgradeFlags(unsigned model, int slot, int* replaced) {
     }
     if (slot == 15 && this->m_nVehicleType == 0) {
         int charge = 2;
-        if (model == gModel_93fff0)
+        if (model == gModelNitroLarge)
             charge = 5;
-        else if (model == gModel_93fff4)
+        else if (model == gModelNitroTwin)
             charge = 10;
         if (flags & 0x80000)
-            *replaced = gModel_93ffec;
+            *replaced = gModelNitroSmall;
         ((CAutomobile*)this)->NitrousControl(charge);
         CVehicleStructure* modelData = ((CVehicleModelInfo*)gModelInfos[this->m_modelIndex])->m_pVehicleStruct;
         if (modelData->upgrades[15].parent < 0)
@@ -1016,7 +992,7 @@ bool CVehicle::SetVehicleUpgradeFlags(unsigned model, int slot, int* replaced) {
 }
 
 // 0x70d520
-RpAtomic* Func_70d520(RpAtomic* atomic, void* data) {
+RpAtomic* FindUpgradeCB(RpAtomic* atomic, void* data) {
     FindUpgradeAtomicData* f = (FindUpgradeAtomicData*)data;
     if ((GetAtomicFlags(atomic) & 0x800) && (unsigned)f->kind == (GetAtomicModelInfo(atomic)->m_nFlags >> 10 & 0x1f)) {
         f->found = atomic;
@@ -1026,10 +1002,10 @@ RpAtomic* Func_70d520(RpAtomic* atomic, void* data) {
 }
 
 // 0x70d600
-RwObject* CloneAtomicOntoFrame_70d600(RwObject* object, void* frame) {
+RwObject* CloneAtomicOntoFrame(RwObject* object, void* frame) {
     if (object->type == 1) {
         void* clone = RpAtomicClone((RpAtomic *)object);
-        RpClumpAddAtomic(g_cb9228, (RpAtomic *)clone);
+        RpClumpAddAtomic(gpClumpToAddTo, (RpAtomic *)clone);
         RpAtomicSetFrame((RpAtomic *)clone, (RwFrame *)frame);
     }
     return object;
@@ -1037,7 +1013,7 @@ RwObject* CloneAtomicOntoFrame_70d600(RwObject* object, void* frame) {
 
 // frame-object callback: the first atomic (type 1) that is not an upgrade and has a model
 // 0x70d640
-RwObject* Func_70d640(RwObject* obj, void* data) {
+RwObject* FindReplacementUpgradeCB(RwObject* obj, void* data) {
     if (obj->type == 1 && !(GetAtomicFlags((RpAtomic*)obj) & 0x800) && GetAtomicModel(obj) != -1) {
         ((FindUpgradeAtomicData*)data)->found = obj;
         return 0;
@@ -1047,7 +1023,7 @@ RwObject* Func_70d640(RwObject* obj, void* data) {
 
 // atomic callback: removes and destroys atomics that have a model info (dropping its reference)
 // 0x70d680
-RpAtomic* Func_70d680(RpAtomic* atomic, void*) {
+RpAtomic* RemoveAllUpgradesCB(RpAtomic* atomic, void*) {
     CBaseModelInfo* mi = GetAtomicModelInfo(atomic);
     if (mi) {
         RpClumpRemoveAtomic(atomic->clump, atomic);
@@ -1057,14 +1033,6 @@ RpAtomic* Func_70d680(RpAtomic* atomic, void*) {
     return atomic;
 }
 
-void SetUpgradeAtomicFlags(RpAtomic* atomic, unsigned flags);                                // 0x766920
-void AddUpgradeAtomicFlags(RpAtomic* atomic, unsigned short flags);                          // 0x766940
-RpMaterial* HasAlphaMaterialCB_4d1a40(RpMaterial* mat, void* data);                                  // 0x4d1a40
-void SetAtomicRenderCB(RpAtomic* atomic, RpAtomicCallBackRender cb);                                           // 0x766fb0
-RpAtomic* RenderVehicleHiDetail_7679e0(RpAtomic* atomic);                                                     // 0x7679e0
-RpAtomic* RenderVehicleHiDetailAlpha_7685e0(RpAtomic* atomic);                                                // 0x7685e0
-RpAtomic* Func_4d2be0(RpAtomic* atomic, int);                                                        // 0x4d2be0 (second argument: callers push 0, never read)
-bool ReplaceClumpPlates_732d20(RwObject* clump, void* material, unsigned char type);         // 0x732d20
 char gCreatingDamaged; // 0xb12810
 
 // 0x70c730
@@ -1077,7 +1045,7 @@ bool CVehicle::CarHasRoof() {
 }
 
 // 0x70c800
-RwObject* SetUpgradeObjectVisibility_70c(RwObject* object, void* variant) {
+RwObject* SetUpgradeObjectVisibility(RwObject* object, void* variant) {
     if (GetAtomicFlags((RpAtomic*)object) & 3) {
         bool visible = (GetAtomicFlags((RpAtomic*)object) & 3) == (uintptr_t)variant;
         object->flags = visible ? 4 : 0;
@@ -1086,9 +1054,9 @@ RwObject* SetUpgradeObjectVisibility_70c(RwObject* object, void* variant) {
 }
 
 // 0x70c840
-RwFrame* SetUpgradeFrameVisibility_70c(RwFrame* frame, void* variant) {
-    RwFrameForAllObjects(frame, SetUpgradeObjectVisibility_70c, variant);
-    RwFrameForAllChildren(frame, SetUpgradeFrameVisibility_70c, variant);
+RwFrame* SetUpgradeFrameVisibility(RwFrame* frame, void* variant) {
+    RwFrameForAllObjects(frame, SetUpgradeObjectVisibility, variant);
+    RwFrameForAllChildren(frame, SetUpgradeFrameVisibility, variant);
     return frame;
 }
 
@@ -1097,13 +1065,13 @@ void CVehicle::SetComponentVisibility(void* frame, int variant) {
     if (frame) {
         if (variant == 2)
             m_vehicleFlagBytes[2] |= 1;
-        RwFrameForAllObjects((RwFrame *)frame, SetUpgradeObjectVisibility_70c, (void*)(intptr_t)variant);
-        RwFrameForAllChildren((RwFrame *)frame, SetUpgradeFrameVisibility_70c, (void*)(intptr_t)variant);
+        RwFrameForAllObjects((RwFrame *)frame, SetUpgradeObjectVisibility, (void*)(intptr_t)variant);
+        RwFrameForAllChildren((RwFrame *)frame, SetUpgradeFrameVisibility, (void*)(intptr_t)variant);
     }
 }
 
 // 0x70d4a0
-RpAtomic* RemoveUpgradeAtSlot_70d(RpAtomic* object, void* slot) {
+RpAtomic* RemoveUpgradeCB(RpAtomic* object, void* slot) {
     if (GetAtomicFlags(object) & 0x800) {
         CBaseModelInfo* model = GetAtomicModelInfo(object);
         unsigned short flags = model->m_nFlags;
@@ -1121,7 +1089,7 @@ RpAtomic* RemoveUpgradeAtSlot_70d(RpAtomic* object, void* slot) {
 }
 
 // 0x70d560
-RwObject* RemoveUpgradeAtomic_70d(RwObject* object, void* data) {
+RwObject* RemoveUpgradeAtomic(RwObject* object, void* data) {
     RpAtomic* atomic = (RpAtomic*)object;
     if (object->type == 1) {
         unsigned* flags = (unsigned*)data;
@@ -1141,35 +1109,35 @@ RwObject* RemoveUpgradeAtomic_70d(RwObject* object, void* data) {
 }
 
 // 0x70d5d0
-RwFrame* RemoveUpgradeFrame_70d(RwFrame* frame, void* data) {
-    RwFrameForAllObjects(frame, RemoveUpgradeAtomic_70d, data);
-    RwFrameForAllChildren(frame, RemoveUpgradeFrame_70d, data);
+RwFrame* RemoveObjectsCB(RwFrame* frame, void* data) {
+    RwFrameForAllObjects(frame, RemoveUpgradeAtomic, data);
+    RwFrameForAllChildren(frame, RemoveObjectsCB, data);
     return frame;
 }
 
-static RwObject* CreateUpgradeAtomic_70d(CBaseModelInfo* model) {
+static RwObject* NewUpgradeAtomic(CBaseModelInfo* model) {
     return model->CreateInstance(); // vtable slot 0x2c
 }
 
-static void SetUpgradeRender_70d(RpAtomic* atomic, bool alphaFlag) {
+static void SetUpgradeRender(RpAtomic* atomic, bool alphaFlag) {
     char alpha = 0;
     RpGeometry* geometry = atomic->geometry;
-    RpGeometryForAllMaterials(geometry, HasAlphaMaterialCB_4d1a40, &alpha);
+    RpGeometryForAllMaterials(geometry, HasAlphaMaterialCB, &alpha);
     if (alpha) {
-        SetAtomicRenderCB(atomic, RenderVehicleHiDetailAlpha_7685e0);
+        SetAtomicRenderCB(atomic, RenderVehicleHiDetailAlpha);
         if (alphaFlag)
             AddUpgradeAtomicFlags(atomic, 0x40);
     } else {
-        SetAtomicRenderCB(atomic, RenderVehicleHiDetail_7679e0);
+        SetAtomicRenderCB(atomic, RenderVehicleHiDetail);
     }
-    Func_4d2be0(atomic, 0);
+    VehicleAtomicNoOp(atomic, 0);
 }
 
 // 0x70d6c0
 RpAtomic* CVehicle::CreateUpgradeAtomic(CBaseModelInfo* model, CVehicleStructure::Upgrade* attachment, RwFrame* parent, bool damaged) {
     if (damaged)
         gCreatingDamaged = 1;
-    RpAtomic* atomic = (RpAtomic*)CreateUpgradeAtomic_70d(model);
+    RpAtomic* atomic = (RpAtomic*)NewUpgradeAtomic(model);
     RwFrame* frame = atomic->parent;
     RwMatrix* mat = &frame->modelling;
     attachment->rotation.Get(mat);
@@ -1184,21 +1152,21 @@ RpAtomic* CVehicle::CreateUpgradeAtomic(CBaseModelInfo* model, CVehicleStructure
         SetUpgradeAtomicFlags(atomic, 2);
     AddUpgradeAtomicFlags(atomic, 0x800);
     AddUpgradeAtomicFlags(atomic, 0x400);
-    SetUpgradeRender_70d(atomic, true);
+    SetUpgradeRender(atomic, true);
     gCreatingDamaged = 0;
     return atomic;
 }
 
 // 0x70d7d0
 void CVehicle::RemoveUpgrade(int slot) {
-    RpClumpForAllAtomics((RpClump *)m_rwObject, RemoveUpgradeAtSlot_70d, (void*)(intptr_t)slot);
+    RpClumpForAllAtomics((RpClump *)m_rwObject, RemoveUpgradeCB, (void*)(intptr_t)slot);
 }
 
 // 0x70d8a0
 RpAtomic* CVehicle::CreateReplacementAtomic(CBaseModelInfo* model, RwFrame* parent, unsigned flags, bool damaged, bool keepFrame) {
     if (damaged)
         gCreatingDamaged = 1;
-    RpAtomic* atomic = (RpAtomic*)CreateUpgradeAtomic_70d(model);
+    RpAtomic* atomic = (RpAtomic*)NewUpgradeAtomic(model);
     model->AddRef();
     RwFrame* frame = atomic->parent;
     RpClumpAddAtomic((RpClump *)this->m_rwObject, atomic);
@@ -1220,7 +1188,7 @@ RpAtomic* CVehicle::CreateReplacementAtomic(CBaseModelInfo* model, RwFrame* pare
         AddUpgradeAtomicFlags(atomic, 2);
     else
         AddUpgradeAtomicFlags(atomic, 1);
-    SetUpgradeRender_70d(atomic, false);
+    SetUpgradeRender(atomic, false);
     gCreatingDamaged = 0;
     return atomic;
 }
@@ -1230,8 +1198,8 @@ void CVehicle::AddReplacementUpgrade(int model, int node) {
     CVehicle* vehicle = this;
     RwFrame* parent = GetFrameById(this->m_rwObject, node);
     unsigned flags = 0;
-    RwFrameForAllObjects(parent, RemoveUpgradeAtomic_70d, &flags);
-    RwFrameForAllChildren(parent, RemoveUpgradeFrame_70d, &flags);
+    RwFrameForAllObjects(parent, RemoveUpgradeAtomic, &flags);
+    RwFrameForAllChildren(parent, RemoveObjectsCB, &flags);
     CBaseModelInfo* modelInfo = gModelInfos[model];
     unsigned copy = flags;
     RpAtomic* atomic = (RpAtomic*)modelInfo->CreateInstance();
@@ -1244,9 +1212,9 @@ void CVehicle::AddReplacementUpgrade(int model, int node) {
     SetUpgradeAtomicFlags(atomic, copy & 0xfffffffc);
     AddUpgradeAtomicFlags(atomic, 1);
     unsigned char alpha = 0;
-    RpGeometryForAllMaterials(atomic->geometry, HasAlphaMaterialCB_4d1a40, &alpha);
-    SetAtomicRenderCB(atomic, alpha ? RenderVehicleHiDetailAlpha_7685e0 : RenderVehicleHiDetail_7679e0);
-    Func_4d2be0(atomic, 0);
+    RpGeometryForAllMaterials(atomic->geometry, HasAlphaMaterialCB, &alpha);
+    SetAtomicRenderCB(atomic, alpha ? RenderVehicleHiDetailAlpha : RenderVehicleHiDetail);
+    VehicleAtomicNoOp(atomic, 0);
     gCreatingDamaged = 0;
     if (node == 19) {
         if (vehicle->m_pHandling->m_nModelFlags & 0x2000) {
@@ -1257,7 +1225,7 @@ void CVehicle::AddReplacementUpgrade(int model, int node) {
         }
     } else if (node == 12 || node == 13) {
         CVehicleModelInfo* vehicleModel = (CVehicleModelInfo*)gModelInfos[this->m_modelIndex];
-        ReplaceClumpPlates_732d20(this->m_rwObject, vehicleModel->m_pPlateMaterial, (unsigned char)(char)vehicleModel->m_nPlateType);
+        ReplaceClumpPlates(this->m_rwObject, vehicleModel->m_pPlateMaterial, (unsigned char)(char)vehicleModel->m_nPlateType);
     }
     if (modelInfo->AsDamageAtomicModelInfoPtr()) {
         model = (int)flags;
@@ -1271,13 +1239,13 @@ void CVehicle::AddReplacementUpgrade(int model, int node) {
         SetUpgradeAtomicFlags(atomic, model & 0xfffffffc);
         AddUpgradeAtomicFlags(atomic, 2);
         alpha = 0;
-        RpGeometryForAllMaterials(atomic->geometry, HasAlphaMaterialCB_4d1a40, &alpha);
-        SetAtomicRenderCB(atomic, alpha ? RenderVehicleHiDetailAlpha_7685e0 : RenderVehicleHiDetail_7679e0);
-        Func_4d2be0(atomic, 0);
+        RpGeometryForAllMaterials(atomic->geometry, HasAlphaMaterialCB, &alpha);
+        SetAtomicRenderCB(atomic, alpha ? RenderVehicleHiDetailAlpha : RenderVehicleHiDetail);
+        VehicleAtomicNoOp(atomic, 0);
         gCreatingDamaged = 0;
         if (parent) {
-            RwFrameForAllObjects(parent, SetUpgradeObjectVisibility_70c, (void*)1);
-            RwFrameForAllChildren(parent, SetUpgradeFrameVisibility_70c, (void*)1);
+            RwFrameForAllObjects(parent, SetUpgradeObjectVisibility, (void*)1);
+            RwFrameForAllChildren(parent, SetUpgradeFrameVisibility, (void*)1);
         }
     }
 }
@@ -1290,7 +1258,7 @@ void CVehicle::AddUpgrade(int model, int node) {
     CVehicleStructure::Upgrade* attachment = &modelData->upgrades[node];
     RwObject* clump = this->m_rwObject;
     RwFrame* parent = GetFrameById(((void*)clump), attachment->parent);
-    RpClumpForAllAtomics((RpClump *)clump, RemoveUpgradeAtSlot_70d, (void*)(intptr_t)node);
+    RpClumpForAllAtomics((RpClump *)clump, RemoveUpgradeCB, (void*)(intptr_t)node);
     CreateUpgradeAtomic(upgradeModel, attachment, parent, false);
     if (attachment->parent != 1) {
         CVehicleStructure::Upgrade* alternate = 0;
@@ -1305,11 +1273,11 @@ void CVehicle::AddUpgrade(int model, int node) {
             attachment = alternate;
         CreateUpgradeAtomic(upgradeModel, attachment, parent, true);
         if (parent) {
-            RwFrameForAllObjects(parent, SetUpgradeObjectVisibility_70c, (void*)1);
-            RwFrameForAllChildren(parent, SetUpgradeFrameVisibility_70c, (void*)1);
+            RwFrameForAllObjects(parent, SetUpgradeObjectVisibility, (void*)1);
+            RwFrameForAllChildren(parent, SetUpgradeFrameVisibility, (void*)1);
         }
         vehicleModel = (CVehicleModelInfo*)gModelInfos[this->m_modelIndex];
-        ReplaceClumpPlates_732d20(this->m_rwObject, vehicleModel->m_pPlateMaterial,
+        ReplaceClumpPlates(this->m_rwObject, vehicleModel->m_pPlateMaterial,
                                   (unsigned char)(char)vehicleModel->m_nPlateType);
     }
 }
@@ -1317,8 +1285,8 @@ void CVehicle::AddUpgrade(int model, int node) {
 // the point 1 m beyond the col box's max y (front; 0x719e60: 1 m before min y, the rear) on the
 // centre line, in the world, into the CVector at a0; only with a1 set
 // 0x719df0
-bool CVehicle::GetTowHitchPos(CVector* out, bool a1, CVehicle*) {
-    if (a1) {
+bool CVehicle::GetTowHitchPos(CVector* out, bool genericPosOk, CVehicle*) {
+    if (genericPosOk) {
         CVector r;
         out->x = 0.0f;
         out->y = (float)(gModelInfos[m_modelIndex]->m_pColModel->m_vecMax.y + 1.0);
@@ -1331,8 +1299,8 @@ bool CVehicle::GetTowHitchPos(CVector* out, bool a1, CVehicle*) {
 }
 
 // 0x719e60
-bool CVehicle::GetTowBarPos(CVector* out, bool a1, CVehicle*) {
-    if (a1) {
+bool CVehicle::GetTowBarPos(CVector* out, bool genericPosOk, CVehicle*) {
+    if (genericPosOk) {
         CVector r;
         out->x = 0.0f;
         out->y = (float)(gModelInfos[m_modelIndex]->m_pColModel->m_vecMin.y - 1.0);
@@ -1349,13 +1317,13 @@ bool CVehicle::GetTowBarPos(CVector* out, bool a1, CVehicle*) {
 // 0x70d7f0
 int CVehicle::GetUpgrade(int kind) {
     FindUpgradeAtomicData f = {kind, 0};
-    RpClumpForAllAtomics((RpClump *)this->m_rwObject, Func_70d520, &f);
+    RpClumpForAllAtomics((RpClump *)this->m_rwObject, FindUpgradeCB, &f);
     if (f.found)
         return GetAtomicModel(f.found);
     switch (kind) {
         case 0xf:
             if (this->m_nHandlingFlags & 0x80000)
-                return gModel_93ffec;
+                return gModelNitroSmall;
             break;
         case 0x10:
             if (this->m_nHandlingFlags & 0x20000)
@@ -1363,7 +1331,7 @@ int CVehicle::GetUpgrade(int kind) {
             break;
         case 0x11:
             if (m_vehicleLowerFlagBytes[2] & 0x10)
-                return gModel_93fffc;
+                return gModelStereo;
             break;
     }
     return -1;
@@ -1376,7 +1344,7 @@ int CVehicle::GetReplacementUpgrade(int kind) {
     FindUpgradeAtomicData f;
     f.kind = kind;
     f.found = 0;
-    RwFrameForAllObjects(frame, Func_70d640, &f);
+    RwFrameForAllObjects(frame, FindReplacementUpgradeCB, &f);
     if (f.found)
         return GetAtomicModel(f.found);
     return -1;
@@ -1385,13 +1353,13 @@ int CVehicle::GetReplacementUpgrade(int kind) {
 // such atomics removed from the clump; the 15 shorts at +0x43a set to -1
 // 0x70dcb0
 void CVehicle::RemoveAllUpgrades() {
-    RpClumpForAllAtomics((RpClump *)this->m_rwObject, Func_70d680, 0);
+    RpClumpForAllAtomics((RpClump *)this->m_rwObject, RemoveAllUpgradesCB, 0);
     for (int i = 0; i < 15; i++)
         m_anUpgrades[i] = -1;
 }
 
 // 0x70dd10
-int CVehicle::FindFreeSeat_70dd10() {
+int CVehicle::GetSpareHasslePosId() {
     int type = this->m_nVehicleSubType;
     int seats = 0;
     if (type == 0)
@@ -1405,7 +1373,7 @@ int CVehicle::FindFreeSeat_70dd10() {
 }
 
 // 0x70dd60
-void CVehicle::Func_70dd60(int index, bool enable) {
+void CVehicle::SetHasslePosId(int index, bool enable) {
     unsigned char& flags = field_51b;
     unsigned char mask = (unsigned char)(1 << index);
     if (enable)
@@ -1480,7 +1448,7 @@ __declspec(noinline) int CVehicle::GetPlaneNumGuns() {
 // whether the model has a non-zero dummy position (+0x5c record: boats at +0, others at +0x30); never
 // for subclass 0xb, trains with +0x5c0, or flag 0x80 at +0x42c
 // 0x70f710
-bool CVehicle::Func_70f710() {
+bool CVehicle::CanBeDriven() {
     int t = this->m_nVehicleSubType;
     if (t == 0xb)
         return false;
@@ -1498,17 +1466,11 @@ bool CVehicle::Func_70f710() {
 }
 
 // 0x70f9f0
-float CVehicle::GetDooorAngleOpenRatio(int a0) { return 0.0f; }
+float CVehicle::GetDooorAngleOpenRatio(int doorId) { return 0.0f; }
 
-extern unsigned char gClockHours;             // 0xbfd4c7
-extern unsigned char gClockMinutes;           // 0xbfd4c6
-extern float gWeatherA;                       // 0xd0d050
-extern float gWetRoads; // 0xd0d058
-extern char g_c98fcc;                         // 0xc98fcc
-bool WheelEffectsInterior();                  // 0x7608d0
 
 // 0x70f900
-bool CVehicle::Func_70f900() {
+bool CVehicle::GetVehicleLightsStatus() {
     bool lights = false;
     if (gClockHours > 20 ||
         (gClockHours > 19 && gClockMinutes > (this->m_randomSeed & 63)) ||
@@ -1522,7 +1484,7 @@ bool CVehicle::Func_70f900() {
     if (lights) {
         CPed* driver = this->m_driver;
         if (driver && driver->m_pedType >= 7 && driver->m_pedType <= 16 &&
-            (driver->m_randomSeed & 1) && g_c98fcc)
+            (driver->m_randomSeed & 1) && gZoneGangStrengthSum)
             return false;
     }
     return lights;
@@ -1720,7 +1682,6 @@ void CVehicle::ProcessOpenDoor(CPed* ped, int component, int group, int animatio
     }
 }
 
-void UpdateCarCount(CVehicle* vehicle, char remove); // 0x4257d0
 
 // 0x70ff60
 bool CVehicle::CanPedLeanOut(CPed* ped) {
@@ -1798,7 +1759,7 @@ CAutoPilot::CAutoPilot() {
 }
 
 // a lerp whose constant endpoints survive into the x87 code (see CVehicle::CVehicle)
-static __forceinline float LerpUnfolded_710170(float a, float b, float t) { return (b - a) * t + a; }
+static __forceinline float LerpUnfolded(float a, float b, float t) { return (b - a) * t + a; }
 
 // member objects m_vehicleAudio (+0x138, the implicit ctor 0x501e80) and +0x390 (0x710090), then the fields (layout by offset)
 // 0x710170
@@ -1821,7 +1782,7 @@ CVehicle::CVehicle(unsigned char createdBy) : CPhysical() {
     // the original keeps (b - a) * t + a unfolded (fld1/fldz/fsub/fxch/fmul/faddp): the same arithmetic
     // written inline with literals is folded by the front end, so it comes from an inlined helper
     float r = (float)(rand() / 32767.0);
-    r = LerpUnfolded_710170(0.0f, 1.0f, r);
+    r = LerpUnfolded(0.0f, 1.0f, r);
     int b = r < 0.0f;
     m_vehicleLowerFlagBytes[3] &= 0xf0;
     m_vehicleLowerFlagBytes[0] = (unsigned char)((b & 1) << 3) | (m_vehicleLowerFlagBytes[0] & 7);
@@ -1911,12 +1872,6 @@ void CVehicle::PreRender() {
     ((CVehicleModelInfo*)gModelInfos[m_modelIndex])->SetEnvMapCoeff(light);
 }
 
-extern RwTexture* g_bc5bb8;                                // 0xbc5bb8
-void AddTxdRef(int slot);                           // 0x766060
-void RemoveTxdRef_766090(int slot);                 // 0x766090
-void* GetFirstTexture(void* dictionary);            // 0x7617b0
-void SetupEditableMaterials_710(CVehicle* vehicle); // 0x4d2fe0
-void SetupVehicleClumpMaterials_710(RwObject* clump);   // 0x4d2750
 
 // 0x710560
 void CVehicle::SetupRender() {
@@ -1931,7 +1886,7 @@ void CVehicle::SetupRender() {
         if (gStreamingInfo[20000 + pendingTxd].loadState == 1) {
             if (texture) {
                 texture = 0;
-                RemoveTxdRef_766090(currentTxd);
+                ReleaseTxdAndRemoveIfUnused(currentTxd);
             }
             currentTxd = pendingTxd;
             pendingTxd = -1;
@@ -1950,23 +1905,21 @@ void CVehicle::SetupRender() {
     }
     const unsigned char* colours = &m_nPrimaryColor;
     ((CVehicleModelInfo*)model)->SetColours(colours[0], colours[1], colours[2], colours[3]);
-    SetupEditableMaterials_710(this);
-    g_bc5bb8 = (RwTexture*)texture;
-    SetupVehicleClumpMaterials_710(this->m_rwObject);
+    SetupEditableMaterials(this);
+    gCurrentVehicleTexture = (RwTexture*)texture;
+    SetupVehicleClumpMaterials(this->m_rwObject);
 }
 
-CMatrix* InvertMatrix(CMatrix* m, CMatrix* out);              // 0x5b1b70
-CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b3320
 // which collision handling the pair (this, e) gets: *skip (a2), *skipOther (a3), *a4 (e's flag 4
 // at +0x1c), *a5 (no response); a1: e counts as touchable
 // 0x7106a0
-void CVehicle::GetCollisionFlags(CEntity* a0, bool a1, char* a2, char* a3, char* a4, char* a5) {
+void CVehicle::GetCollisionFlags(CEntity* other, bool otherTouchable, char* skip, char* skipOther, char* flag4, char* noResponse) {
     CVehicle* v = this;
-    CEntity* e = a0;
-    char* p4 = a2;
-    char* p5 = a3;
-    char* p6 = a4;
-    char* p7 = a5;
+    CEntity* e = other;
+    char* p4 = skip;
+    char* p5 = skipOther;
+    char* p6 = flag4;
+    char* p7 = noResponse;
     if (((char)e->m_typeStatus & 7) == 3 && (((CPed*)e)->m_nSecondPedFlags & 0x80000000) && ((CPed*)e)->m_pVehicle == v) {
         *p4 = 1;
         return;
@@ -2001,7 +1954,7 @@ void CVehicle::GetCollisionFlags(CEntity* a0, bool a1, char* a2, char* a3, char*
         return;
     }
     if (((CPhysical*)e)->m_physicalFlags & 0xe0) {
-        if (a1) {
+        if (otherTouchable) {
             *p5 = 1;
             return;
         }
@@ -2068,8 +2021,6 @@ void CVehicle::GetCollisionFlags(CEntity* a0, bool a1, char* a2, char* a3, char*
         *p6 = 1;
 }
 
-extern unsigned char gChosenExtras[2]; // 0xbc5b34 the two chosen extras
-int Func_4d2ca0(int id);        // 0x4d2ca0
 // model, plate texture, colours from 0xbc5b34/5, +0x488 from the model; flag 0x80 at +0x42c for models
 // 441 464 465 501 564; +0x513 1 / 2 / 3 for 476 513 / 511 / 520 576
 // 0x710b50
@@ -2078,7 +2029,7 @@ void CVehicle::SetModelIndex(int id) {
     this->CustomCarPlate_TextureCreate(gModelInfos[id]);
     m_anExtras[0] = gChosenExtras[0];
     m_anExtras[1] = gChosenExtras[1];
-    m_nMaxPassengers = Func_4d2ca0(id);
+    m_nMaxPassengers = GetMaxPassengersForModel(id);
     switch (m_modelIndex) {
         case 0x1b9:
         case 0x1d0:
@@ -2106,13 +2057,13 @@ void CVehicle::SetModelIndex(int id) {
 
 // ---- one wheel's friction / drive force (0x710d00); flags 0xcb9458 / 0xcb9459 / 0xcb945a are
 // static bools of the original (0xcb9458 only ever set here)
-char g_cb9458_710; // 0xcb9458
-char g_cb9459_710; // 0xcb9459 (driving: no brake, some thrust)
-char g_cb945a_710; // 0xcb945a (braking)
-float gWheelSlipK_94ba04 = 0.2f; // 0x94ba04
-float gWheelSkidK_94ba00 = 0.3f; // 0x94ba00
-float gWheelRandA_94b9f4 = 0.13f; // 0x94b9f4
-float gWheelRandMax_94b9f8 = 0.3f; // 0x94b9f8
+char gWheelAlreadySkidding; // 0xcb9458 (a static bool of the original; internal linkage costs bytes here)
+char gWheelDriving; // 0xcb9459 driving: no brake, some thrust
+char gWheelBraking; // 0xcb945a braking
+float WS_ALREADY_SPINNING_LOSS = 0.2f; // 0x94ba04
+float WS_TRAC_FRAC_LIMIT = 0.3f; // 0x94ba00
+float fBurstTyreMod = 0.13f; // 0x94b9f4
+float fBurstSpeedMax = 0.3f; // 0x94b9f8
 // 0x710d00
 void CVehicle::ProcessWheel(CVector* fwd, CVector* right, CVector* speed, CVector* point, int numWheels,
                                 float thrust, float brake, float adhesion, unsigned char wheel, float*, int* state, short surface) {
@@ -2120,21 +2071,21 @@ void CVehicle::ProcessWheel(CVector* fwd, CVector* right, CVector* speed, CVecto
     float fwdF = 0.0f, side = 0.0f;
     float fs = fwd->x * speed->x + fwd->y * speed->y + fwd->z * speed->z;
     if (brake == 0.0f) {
-        g_cb945a_710 = 0;
-        g_cb9459_710 = 1;
+        gWheelBraking = 0;
+        gWheelDriving = 1;
         if (thrust == 0.0f)
-            g_cb9459_710 = 0;
+            gWheelDriving = 0;
     } else {
-        g_cb945a_710 = 1;
-        g_cb9459_710 = 0;
+        gWheelBraking = 1;
+        gWheelDriving = 0;
     }
     adhesion = gTimeStep * adhesion;
     if (*state != 0) {
-        g_cb9458_710 = 1;
+        gWheelAlreadySkidding = 1;
         adhesion = handling->m_fTractionLoss * adhesion;
         if (*state == 1 && (m_typeStatus >> 3 == 0 || m_typeStatus >> 3 == 8)) {
             float a = fabsf(this->m_gasPedal);
-            adhesion = (1.0f - a * gWheelSlipK_94ba04) * adhesion;
+            adhesion = (1.0f - a * WS_ALREADY_SPINNING_LOSS) * adhesion;
         }
     }
     *state = 0;
@@ -2142,15 +2093,15 @@ void CVehicle::ProcessWheel(CVector* fwd, CVector* right, CVector* speed, CVecto
     if (rs != 0.0f) {
         side = -rs / numWheels;
         if (surface == 1) {
-            float m = gWheelRandMax_94b9f8 > fs ? fs : gWheelRandMax_94b9f8;
-            float a = gWheelRandA_94b9f4;
-            float na = (float)(-1.0 * gWheelRandA_94b9f4);
+            float m = fBurstSpeedMax > fs ? fs : fBurstSpeedMax;
+            float a = fBurstTyreMod;
+            float na = (float)(-1.0 * fBurstTyreMod);
             float r = (float)(rand() / 32767.0);
             r = (a - na) * r + na;
             side = r * m + side;
         }
     }
-    if (g_cb9459_710) {
+    if (gWheelDriving) {
         fwdF = thrust;
         if (side > 0.0f) {
             if (side > adhesion)
@@ -2162,7 +2113,7 @@ void CVehicle::ProcessWheel(CVector* fwd, CVector* right, CVector* speed, CVecto
         }
     } else if (fs != 0.0f) {
         fwdF = -fs / numWheels;
-        if (!g_cb945a_710) {
+        if (!gWheelBraking) {
             float st = fabsf(this->m_gasPedal);
             if (st < 0.01f) {
                 if (this->m_nVehicleType == 9)
@@ -2198,21 +2149,21 @@ void CVehicle::ProcessWheel(CVector* fwd, CVector* right, CVector* speed, CVecto
     float a2 = adhesion * adhesion;
     if (a2 < sum) {
         if (*state != 3) {
-            float lim = gWheelSkidK_94ba00;
+            float lim = WS_TRAC_FRAC_LIMIT;
             if (0.15f < fs && (wheel == 0 || wheel == 2))
                 lim = lim + lim;
-            if (g_cb9459_710) {
+            if (gWheelDriving) {
                 float af = fabsf(fwdF);
                 *state = lim * adhesion < af ? 1 : 2;
             } else
                 *state = 2;
         }
         float h = handling->m_fTractionLoss;
-        if (g_cb9458_710)
+        if (gWheelAlreadySkidding)
             h = 1.0f;
         else if (*state == 1 && (m_typeStatus >> 3 == 0 || m_typeStatus >> 3 == 8)) {
             float a = fabsf(this->m_gasPedal);
-            h = (1.0f - a * gWheelSlipK_94ba04) * h;
+            h = (1.0f - a * WS_ALREADY_SPINNING_LOSS) * h;
         }
         double ad = adhesion;
         float len = sqrtf(sum);
@@ -2231,9 +2182,9 @@ void CVehicle::ProcessWheel(CVector* fwd, CVector* right, CVector* speed, CVecto
     if (0.0f < handling->m_fSuspensionAntiDiveMultiplier) {
         float k;
         bool any = true;
-        if (g_cb945a_710)
+        if (gWheelBraking)
             k = handling->m_fSuspensionAntiDiveMultiplier;
-        else if (g_cb9459_710)
+        else if (gWheelDriving)
             k = (float)(handling->m_fSuspensionAntiDiveMultiplier * 0.5);
         else
             any = false;
@@ -2287,18 +2238,18 @@ void CVehicle::ProcessWheel(CVector* fwd, CVector* right, CVector* speed, CVecto
     ((CPhysical*)this)->ApplyTurnForce(tf, *point);
 }
 
-char gBikeWheelSkidding_711; // 0xcb945b
-char gBikeWheelReversing_711; // 0xcb945c
-char gBikeWheelDriving_711; // 0xcb945d
-char gBikeWheelBraking_711; // 0xcb945e
-float gBikeWheelRand_711 = 0.05f; // 0x94ba08
-float gBikeWheelRandMax_711 = 0.12f; // 0x94ba0c
-float gBikeWheelTurnScale_711 = 2.0f; // 0x94ba10
+float fBurstBikeTyreMod = 0.05f; // 0x94ba08
+float fBurstBikeSpeedMax = 0.12f; // 0x94ba0c
+float fTweakBikeWheelTurnForce = 2.0f; // 0x94ba10
 
 // 0x711490
 void CVehicle::ProcessBikeWheel(CVector* fwd, CVector* right, CVector* speed, CVector* point,
                                              int numWheels, float thrust, float brake, float adhesion,
                                              float sideGrip, char flag, float*, int* state, int wheelMode, short surface) {
+    static bool bAlreadySkidding; // 0xcb945b
+    static bool bReversing; // 0xcb945c
+    static bool bDriving; // 0xcb945d
+    static bool bBraking; // 0xcb945e
     // side and forward are zeroed up front: the original folds both stores into one 0.0f it keeps in
     // the FPU from the prologue (0x711496 fldz, 0x71149c/0x71149f), and it re-reads m_pHandling at
     // every use instead of keeping a pointer local.
@@ -2306,19 +2257,19 @@ void CVehicle::ProcessBikeWheel(CVector* fwd, CVector* right, CVector* speed, CV
     float forward = 0.0f;
     float forwardSpeed = fwd->x * speed->x + fwd->y * speed->y + fwd->z * speed->z;
     if (brake == 0.0f) {
-        gBikeWheelBraking_711 = 0;
-        gBikeWheelDriving_711 = thrust != 0.0f;
-        gBikeWheelReversing_711 = thrust < 0.0f;
+        bBraking = 0;
+        bDriving = thrust != 0.0f;
+        bReversing = thrust < 0.0f;
     } else {
-        gBikeWheelBraking_711 = 1;
-        gBikeWheelDriving_711 = 0;
-        gBikeWheelReversing_711 = 0;
+        bBraking = 1;
+        bDriving = 0;
+        bReversing = 0;
     }
     if (*state != 0)
-        gBikeWheelSkidding_711 = 1;
+        bAlreadySkidding = 1;
     *state = 0;
     adhesion = gTimeStep * adhesion;
-    if (gBikeWheelSkidding_711)
+    if (bAlreadySkidding)
         adhesion *= this->m_pHandling->m_fTractionLoss;
 
     if (wheelMode != 2 && wheelMode != 3) {
@@ -2326,10 +2277,10 @@ void CVehicle::ProcessBikeWheel(CVector* fwd, CVector* right, CVector* speed, CV
         if (sideSpeed != 0.0f) {
             side = -sideSpeed / numWheels;
             if (surface == 1) {
-                float maxSpeed = gBikeWheelRandMax_711;
+                float maxSpeed = fBurstBikeSpeedMax;
                 if (forwardSpeed < maxSpeed)
                     maxSpeed = forwardSpeed;
-                float high = gBikeWheelRand_711;
+                float high = fBurstBikeTyreMod;
                 float low = (float)(-1.0 * high);
                 float random = (float)(rand() / 32767.0);
                 side += ((high - low) * random + low) * maxSpeed;
@@ -2337,7 +2288,7 @@ void CVehicle::ProcessBikeWheel(CVector* fwd, CVector* right, CVector* speed, CV
         }
     }
 
-    if (gBikeWheelDriving_711) {
+    if (bDriving) {
         forward = thrust;
         if (side > 0.0f) {
             if (side > adhesion)
@@ -2348,7 +2299,7 @@ void CVehicle::ProcessBikeWheel(CVector* fwd, CVector* right, CVector* speed, CV
     } else if (forwardSpeed != 0.0f) {
         forward = -forwardSpeed / numWheels;
         // |gasPedal| is an ABS macro over the field (fcom against a kept 0.0f, then fchs), not fabsf
-        if (!gBikeWheelBraking_711 && ABS_DVL(this->m_gasPedal) < 0.01f) {
+        if (!bBraking && ABS_DVL(this->m_gasPedal) < 0.01f) {
             if (this->m_nVehicleSubType == 10) {
                 if (-0.05000000074505806 < forward && forward < 0.05000000074505806)
                     brake = (float)(gHandlingMgr.m_fWheelFriction * 0.5 / (this->m_pHandling->m_fMass + 200.0));
@@ -2379,19 +2330,19 @@ void CVehicle::ProcessBikeWheel(CVector* fwd, CVector* right, CVector* speed, CV
     float adhesionSquared = adhesion * adhesion;
     if (!(forceSquared <= adhesionSquared)) {
         if (*state != 3) {
-            if (gBikeWheelDriving_711 && forwardSpeed < 0.1f)
+            if (bDriving && forwardSpeed < 0.1f)
                 *state = 1;
             else
                 *state = 2;
         }
-        float skidGrip = gBikeWheelSkidding_711 ? 1.0f : this->m_pHandling->m_fTractionLoss;
+        float skidGrip = bAlreadySkidding ? 1.0f : this->m_pHandling->m_fTractionLoss;
         float scale = (float)((double)adhesion / sqrtf(forceSquared) * skidGrip);
         forward *= scale;
         side *= scale;
         if (sideGrip < 1.0f)
             side *= sideGrip;
     } else if (sideGrip < 1.0f) {
-        if (!gBikeWheelSkidding_711)
+        if (!bAlreadySkidding)
             sideGrip *= this->m_pHandling->m_fTractionLoss;
         if (sideGrip * sideGrip * adhesion * adhesion < forceSquared) {
             double limit = (double)sideGrip * adhesion;
@@ -2421,12 +2372,12 @@ void CVehicle::ProcessBikeWheel(CVector* fwd, CVector* right, CVector* speed, CV
     float turnRight = turn.x * matrix->right.x + turn.y * matrix->right.y + turn.z * matrix->right.z;
     float pointRight = point->x * matrix->right.x + point->y * matrix->right.y + point->z * matrix->right.z;
     float pointUp = point->x * matrix->up.x + point->y * matrix->up.y + point->z * matrix->up.z;
-    if (flag != 1 || (!gBikeWheelBraking_711 && !gBikeWheelReversing_711)) {
+    if (flag != 1 || (!bBraking && !bReversing)) {
         CVector turnPoint = CVector(
             point->x - matrix->right.x * pointRight,
             point->y - matrix->right.y * pointRight,
             point->z - matrix->right.z * pointRight);
-        float scale = gBikeWheelTurnScale_711;
+        float scale = fTweakBikeWheelTurnForce;
         CVector turnImpulse = CVector(
             scale * (turn.x - matrix->right.x * turnRight),
             scale * (turn.y - matrix->right.y * turnRight),
@@ -2519,26 +2470,24 @@ void CVehicle::UpdateComponentTilt(RwFrame* frame, float heightA, float heightB,
     matrix.UpdateRW();
 }
 
-extern CColModel gColModel[4];                         // 0xcb9338
-void Func_417120(CColModel* c);                        // 0x417120
 // a special col model slot for the vehicle (+0x48b; flag 0x4000000 of +0x40): kept if it has one, else the
 // first free of 4 gets a copy of its model's col model; false when all are used
 // 0x719630
 bool CVehicle::GetSpecialColModel() {
     signed char k = m_vehicleSpecialColIndex;
-    if (k > -1 && gSpecialColVehicles_cb92d8[k] == this)
+    if (k > -1 && m_aSpecialColVehicle[k] == this)
         return true;
     for (int i = 0; i < 4; i++) {
-        if (gSpecialColVehicles_cb92d8[i])
+        if (m_aSpecialColVehicle[i])
             continue;
         this->m_physicalFlags |= 0x4000000;
         m_vehicleSpecialColIndex = (char)i;
-        gSpecialColVehicles_cb92d8[i] = this;
-        ((CEntity*)this)->RegisterReference(&gSpecialColVehicles_cb92d8[i]);
-        CColModel* c = &gColModel[i];
-        Func_417120(c);
+        m_aSpecialColVehicle[i] = this;
+        ((CEntity*)this)->RegisterReference((CEntity**)&m_aSpecialColVehicle[i]);
+        CColModel* c = &m_aSpecialColModel[i];
+        ColModelFreePlanes(c);
         if (!c->m_pColData)
-            c->AllocateData_41a5a0();
+            c->AllocateEmptyData();
         *c = *gModelInfos[this->m_modelIndex]->m_pColModel;
         CVehicle::m_aSpecialHydraulicData[i][2] = 100.0f;
         CVehicle::m_aSpecialHydraulicData[i][6] = 0.0f;
@@ -2550,23 +2499,15 @@ bool CVehicle::GetSpecialColModel() {
     return false;
 }
 
-extern CSurfaceInfos gSurfaceInfos;                                                       // 0xc0c750
-extern float gRain;                                                                    // 0xd0d074
-extern float gWetRoads;                                                                    // 0xd0d058
-bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
-float RandomFloat(float lo, float hi);                                                    // 0x41cc40
-bool WheelEffectsInterior();                                                              // 0x7608d0
-void RegisterWheelSkidmark_718(uintptr_t key, CVector* point, float dirX, float dirY, int state, char* flags,
-                               float size); // 0x74cd20
 
-float gExhaustIdleVelocity_718; // 0xcb9460
-unsigned gExhaustIdleInit_718; // 0xcb9464
-float gExhaustChanceThreshold_718 = 2.5f; // 0x94bbe0
-float gExhaustThrottleThreshold_718 = 0.5f; // 0x94bbdc
+float gExhaustIdleVelocity; // 0xcb9460
+unsigned gExhaustIdleInit; // 0xcb9464
+float gExhaustChanceThreshold = 2.5f; // 0x94bbe0
+float gExhaustThrottleThreshold = 0.5f; // 0x94bbdc
 
 // The exhaust emitter (a lambda in the first draft): the original has its body inline at each of its call sites
 // (three calls to AddParticle, 0x4b1a90), so it is a forced-inline helper here.
-static __forceinline void EmitExhaust_718(CVehicle* v, CFxPrtMult& mult, float alpha, CVector* point, CVector* velocity, bool underwater) {
+static __forceinline void EmitExhaust(CVehicle* v, CFxPrtMult& mult, float alpha, CVector* point, CVector* velocity, bool underwater) {
     CFxSystem* effect = gFx.prt_smokeII_3_expand;
     if (underwater) {
         mult.m_mult[3] = alpha * 0.5f;
@@ -2627,12 +2568,12 @@ void CVehicle::AddExhaustParticles() {
         float forwardSpeed = moveSpeed.y * vehicle->m_matrix->up.y + moveSpeed.x * vehicle->m_matrix->up.x + moveSpeed.z * vehicle->m_matrix->up.z; // DotProduct inline
         CVector velocity;
         if (forwardSpeed < (double)0.05f) {
-            if (!(gExhaustIdleInit_718 & 1)) {
-                gExhaustIdleInit_718 |= 1;
-                gExhaustIdleVelocity_718 = RandomFloat(-1.8f, -0.9f);
+            if (!(gExhaustIdleInit & 1)) {
+                gExhaustIdleInit |= 1;
+                gExhaustIdleVelocity = RandomFloat(-1.8f, -0.9f);
             }
-            velocity.x = gExhaustIdleVelocity_718 * vehicle->m_matrix->up.x;
-            velocity.y = gExhaustIdleVelocity_718 * vehicle->m_matrix->up.y;
+            velocity.x = gExhaustIdleVelocity * vehicle->m_matrix->up.x;
+            velocity.y = gExhaustIdleVelocity * vehicle->m_matrix->up.y;
         } else {
             velocity.x = (float)(moveSpeed.x * 30.0);
             velocity.y = (float)(moveSpeed.y * 30.0);
@@ -2655,7 +2596,7 @@ void CVehicle::AddExhaustParticles() {
         float throttle = this->m_gasPedal;
         float random = (float)(rand() / 32767.0);
         float chance = (float)(random + random + 1.0);
-        if (gExhaustChanceThreshold_718 < (throttle + (double)1.1f) * chance) {
+        if (gExhaustChanceThreshold < (throttle + (double)1.1f) * chance) {
             float speed = moveSpeed.Magnitude();
             float alpha = (float)(0.25 - speed * 0.5);
             if (alpha < 0.0f)
@@ -2665,14 +2606,14 @@ void CVehicle::AddExhaustParticles() {
                 life = 0.0f;
             CFxPrtMult mult(0.9f, 0.9f, 1.0f, alpha, 0.2f, 1.0f, life);
             for (int i = 0; i < 2; ++i) {
-                EmitExhaust_718(this, mult, alpha, &point[0], &velocity, underwater[0]);
+                EmitExhaust(this, mult, alpha, &point[0], &velocity, underwater[0]);
                 if (dual)
-                    EmitExhaust_718(this, mult, alpha, &point[1], &velocity, underwater[1]);
-                if (gExhaustThrottleThreshold_718 < this->m_gasPedal && m_currentGear < 3) {
+                    EmitExhaust(this, mult, alpha, &point[1], &velocity, underwater[1]);
+                if (gExhaustThrottleThreshold < this->m_gasPedal && m_currentGear < 3) {
                     if (rand() & 1)
-                        EmitExhaust_718(this, mult, alpha, &point[0], &velocity, underwater[0]);
+                        EmitExhaust(this, mult, alpha, &point[0], &velocity, underwater[0]);
                     else if (dual)
-                        EmitExhaust_718(this, mult, alpha, &point[1], &velocity, underwater[1]);
+                        EmitExhaust(this, mult, alpha, &point[1], &velocity, underwater[1]);
                 }
             }
         }
@@ -2713,15 +2654,15 @@ int CVehicle::AddSurfaceParticles(void* point, int slow, int force, bool wet) {
         return 0;
     }
     if (gSurfaceInfos.CreatesWheelGrass(((unsigned char*)point)[0x23])) {
-        gFx.Func_4a6600(vehicle, position, force, brightness);
+        gFx.AddWheelGrass(vehicle, position, force, brightness);
         return 0;
     }
     if (gSurfaceInfos.CreatesWheelGravel(((unsigned char*)point)[0x23])) {
-        gFx.Func_4a68a0(vehicle, position, force, brightness);
+        gFx.AddWheelGravel(vehicle, position, force, brightness);
         return 1;
     }
     if (gSurfaceInfos.CreatesWheelMud(((unsigned char*)point)[0x23])) {
-        gFx.Func_4a6b30(vehicle, position, force, brightness);
+        gFx.AddWheelMud(vehicle, position, force, brightness);
         return 0;
     }
     if (gSurfaceInfos.CreatesWheelDust(((unsigned char*)point)[0x23])) {
@@ -2860,25 +2801,22 @@ int CVehicle::AddSingleWheelParticles(int surface, int damage, float contact, fl
         skid = skid + (wheel < 2 ? 0.15f : -0.15f) * vehicle->m_matrix->right;
     float size = vehicle->FindWheelWidth(wheel & 1);
     // sic: the skidmark's key is the vehicle's address plus the wheel index (the table compares keys for identity only)
-    RegisterWheelSkidmark_718((uintptr_t)bytes + wheel, &skid, vehicle->m_matrix->up.x, vehicle->m_matrix->up.y, state, flags, size);
+    RegisterWheelSkidmark((uintptr_t)bytes + wheel, &skid, vehicle->m_matrix->up.x, vehicle->m_matrix->up.y, state, flags, size);
     return 0;
 }
 
 // ---- the driver's steering / idle anims (0x719710)
-CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);                         // 0x4e07c0
-float GetStatValue(unsigned short a0);                              // 0x56f540
-int gDriveAnimSets_94ba54[10][4] = {61, 68, 69, 78, 81, 82, 83, 84, 62, 70, 71, 79, 62, 87, 88, 79, 60, 66, 67, 78, 60, 85, 86, 78, 63, 72, 73, 80, 63, 89, 90, 80, 91, 92, 93, 94, 95, 96, 97, 98}; // 0x94ba54 (sets of 4 anim ids, 0x10 each): 10 sets, indices 0..9 used by ProcessDrivingAnims (0x719710), floats follow at +0xa0
+int gDriveAnimSets[10][4] = {61, 68, 69, 78, 81, 82, 83, 84, 62, 70, 71, 79, 62, 87, 88, 79, 60, 66, 67, 78, 60, 85, 86, 78, 63, 72, 73, 80, 63, 89, 90, 80, 91, 92, 93, 94, 95, 96, 97, 98}; // 0x94ba54 (sets of 4 anim ids, 0x10 each): 10 sets, indices 0..9 used by ProcessDrivingAnims (0x719710), floats follow at +0xa0
 // 0x719710
-void CVehicle::ProcessDrivingAnims(CPed* a0, int a1) {
+void CVehicle::ProcessDrivingAnims(CPed* ped, int playRadioAnim) {
     CVehicle* v = this;
-    CPed* ped = a0;
     if (v->m_flags & 0x20000)
         return;
     if (!ped->IsPlayer())
         return;
     RwObject* clump = ped->m_rwObject;
     CAnimBlendAssociation* a = GetAssociation(clump, 0xbd);
-    if ((char)a1)
+    if ((char)playRadioAnim)
         a = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0xbd, 4.0f);
     if (a)
         return;
@@ -2886,21 +2824,21 @@ void CVehicle::ProcessDrivingAnims(CPed* a0, int a1) {
     tHandlingData* handling = v->m_pHandling;
     int* set;
     if ((char)v->m_vehicleFlagBytes[1] & 8)
-        set = gDriveAnimSets_94ba54[0];
+        set = gDriveAnimSets[0];
     else if (this->m_nVehicleType == 5 && !(handling->m_nModelFlags & 0x400))
-        set = gDriveAnimSets_94ba54[1];
+        set = gDriveAnimSets[1];
     else {
         unsigned f = gVehicleAnimGroups[handling->m_nAnimGroup].flags;
         if ((f >> 2) & 1)
-            set = gDriveAnimSets_94ba54[9];
+            set = gDriveAnimSets[9];
         else if ((f >> 3) & 1)
-            set = gDriveAnimSets_94ba54[8];
+            set = gDriveAnimSets[8];
         else if (!(GetStatValue(0xa0) < 100.0))
-            set = sp > 0.4000000059604645 ? gDriveAnimSets_94ba54[6] : gDriveAnimSets_94ba54[7];
+            set = sp > 0.4000000059604645 ? gDriveAnimSets[6] : gDriveAnimSets[7];
         else if (GetStatValue(0xa0) < 50.0)
-            set = sp > 0.4000000059604645 ? gDriveAnimSets_94ba54[2] : gDriveAnimSets_94ba54[3];
+            set = sp > 0.4000000059604645 ? gDriveAnimSets[2] : gDriveAnimSets[3];
         else
-            set = sp > 0.4000000059604645 ? gDriveAnimSets_94ba54[4] : gDriveAnimSets_94ba54[5];
+            set = sp > 0.4000000059604645 ? gDriveAnimSets[4] : gDriveAnimSets[5];
     }
     CAnimBlendAssociation* a0n = GetAssociation(ped->m_rwObject, set[0]);
     CAnimBlendAssociation* a1n = GetAssociation(ped->m_rwObject, set[1]);
@@ -3002,27 +2940,21 @@ template void ObjectPool<CVehiclePoolSlot>::SetUsedAt(int);
 template CVehiclePoolSlot* ObjectPool<CVehiclePoolSlot>::NewAt(int);
 
 // 0x71d360
-bool IsVehiclePoolPointerValid_71d360(CVehiclePoolSlot* vehicle) {
+bool IsVehiclePoolPointerValid(CVehiclePoolSlot* vehicle) {
     return gVehiclePool->IsValidPointer(vehicle);
 }
 
-// ---- CVehicle dtor (callees by address, layout by offset)
-void RecordVehicleDeleted(CVehicle* v);           // 0x4633e0
-void RemoveTxdRef_766090(int slot);               // 0x766090
-void ClearBlip(unsigned type, int entity);             // 0x5a52d0
-int FindRecord(intptr_t key);                          // 0x56c110
-extern CChain gChains[8];                        // 0xc09ae0
 // 0x70deb0
-void CVehicle::Func_70deb0() {
+void CVehicle::DefuseBomb() {
     int index = FindRecord(MakeEffectId(this, 0xa320));
     if (index >= 0)
-        gChains[index].Func_56c930();
+        gChains[index].ResetAndDropHeldEntity();
     m_bombFlags &= 0x9f;
 }
 
 // 0x70def0
 void CVehicle::ReleasePickedUpEntityWithWinch() {
-    gChains[FindRecord(MakeEffectId(this, 0x1d))].Func_56c140();
+    gChains[FindRecord(MakeEffectId(this, 0x1d))].DropHeldEntity();
 }
 
 // 0x70df40
@@ -3042,7 +2974,7 @@ CVehicle::~CVehicle() {
     this->m_nAlarmState = 0;
     if (this->m_nPreviousRemapTxd != -1) {
         this->m_pRemapTexture = 0;
-        RemoveTxdRef_766090(this->m_nPreviousRemapTxd);
+        ReleaseTxdAndRemoveIfUnused(this->m_nPreviousRemapTxd);
         this->m_nPreviousRemapTxd = -1;
         this->m_nRemapTxd = -1;
     }
@@ -3072,7 +3004,7 @@ CVehicle::~CVehicle() {
         v->m_vehicleFlagBytes[0] &= 0xfb;
     }
     if ((char)v->m_vehicleSpecialColIndex > -1) {
-        gSpecialColVehicles_cb92d8[((char)v->m_vehicleSpecialColIndex)] = 0;
+        m_aSpecialColVehicle[((char)v->m_vehicleSpecialColIndex)] = 0;
         v->m_vehicleSpecialColIndex = (char)0xff;
     }
     // +0x578, +0x57c, +0x580: three fx systems. Written out, not a loop: the original has three call sites.
@@ -3094,7 +3026,7 @@ CVehicle::~CVehicle() {
     }
     int r = FindRecord(MakeEffectId(v, 0x1d));
     if (r >= 0)
-        gChains[r].Func_56c930();
+        gChains[r].ResetAndDropHeldEntity();
     if (!(v->m_physicalFlags & 0x20000000) && this->m_fHealth < 250.0)
         CDarkel::RegisterCarBlownUpByPlayer(this, 0);
 }
@@ -3107,7 +3039,7 @@ void* CVehicle::operator new(size_t size) { return gVehiclePool->New(); }
 CUpgradeLinks gUpgradeLinks; // 0xbc5e00
 
 // 0x71d320
-void VehicleDelete_71d320(void* p) { gVehiclePool->Delete((CVehiclePoolSlot*)p); }
+void DeadCode_71d320(void* p) { gVehiclePool->Delete((CVehiclePoolSlot*)p); }
 
 // name: Android CVehicle::AddVehicleUpgrade(int)
 // 0x71d740
@@ -3132,7 +3064,7 @@ int CVehicle::AddVehicleUpgrade(int model) {
                 AddReplacementUpgrade(model, 7);
                 if (this->m_nVehicleSubType == 0) {
                     unsigned& vehicleFlags = this->m_nHandlingFlags;
-                    if (model == gModelId_93ffe4)
+                    if (model == gModelWheelOr1)
                         vehicleFlags |= 0x100000;
                     else if (!(vehicle->m_pHandling->m_nHandlingFlags & 0x100000))
                         vehicleFlags &= ~0x100000;
@@ -3162,7 +3094,7 @@ int CVehicle::AddVehicleUpgrade(int model) {
 
 // Shape of CPool::IsValidPtr inlined: the separate free-slot return gives the original's `test byte,0x80`
 // and puts the shared `return false` block before the vehicle-type test.
-static inline bool VehiclePoolIsValidPtr_71df70(ObjectPool<CVehiclePoolSlot>* pool, CVehiclePoolSlot* p) {
+static inline bool VehiclePoolIsValidPtr(ObjectPool<CVehiclePoolSlot>* pool, CVehiclePoolSlot* p) {
     int index = pool->GetIndex(p);
     if (index < 0 || index >= pool->size)
         return false;
@@ -3172,7 +3104,7 @@ static inline bool VehiclePoolIsValidPtr_71df70(ObjectPool<CVehiclePoolSlot>* po
 }
 // 0x71df70
 bool IsVehiclePointerValid(CVehicle* p) {
-    if (!VehiclePoolIsValidPtr_71df70(gVehiclePool, (CVehiclePoolSlot*)p))
+    if (!VehiclePoolIsValidPtr(gVehiclePool, (CVehiclePoolSlot*)p))
         return false;
     return p->m_nVehicleType == 8 || p->m_pCollisionList.first != 0;
 }
@@ -3195,7 +3127,6 @@ bool WaterCreatureManager_c::Init() {
     return true;
 }
 
-void WorldRemove(class CEntity* e); // 0x57c480
 tWaterCreatureInfo gWaterCreatureInfos[7] = { // 0x94bbf8 (name: Android WaterCreatureManager_c::ms_waterCreatureInfos): by type, ids 0..6 from GetRandomWaterCreatureId
     {&gModelFish1Single, 1, 20, {0, 0}, {4.0f, 10.0f, 0.5f, 3.0f, 1.0f, 3.5f, 0.1f, 0.005f, 8.0f}},
     {&gModelFish2Single, 1, 20, {0, 0}, {4.0f, 10.0f, 0.5f, 3.0f, 1.0f, 3.5f, 0.1f, 0.005f, 8.0f}},
@@ -3205,15 +3136,13 @@ tWaterCreatureInfo gWaterCreatureInfos[7] = { // 0x94bbf8 (name: Android WaterCr
     {&gModelTurtle, 1, 2, {0, 0}, {6.0f, 20.0f, 3.0f, 6.0f, 2.0f, 5.0f, 0.07f, 0.005f, 12.0f}},
     {&gModelDolphin, 1, 1, {0, 0}, {8.0f, 30.0f, 8.0f, 10.0f, 4.0f, 7.0f, 0.05f, 0.005f, 20.0f}},
 };
-bool Func_724f70_71e(CVector* p, float* depth, float* waterZ, float* groundZ); // 0x724f70
-int RandomRange(int lo, int hi);                                 // 0x407320
 // every second (player stat +0x8e above 50, free entries left): a group placed 25..40 ahead in deep
 // water out of view; every used entry updated, finished ones (+0xd) freed with their object
 // 0x71f760
 void WaterCreatureManager_c::Update(float t) {
     unsigned now;
     if (FindPlayerPed(0)->m_playerData->m_nWaterCoverPerc > 0x32 &&
-        (int)((now = gTimeMs) - count) > 1000 && freeList.Func_4b03d0() > 0) {
+        (int)((now = gTimeMs) - count) > 1000 && freeList.GetCount() > 0) {
         count = now;
         CVector p;
         float r = (float)(rand() / 32767.0);
@@ -3232,12 +3161,12 @@ void WaterCreatureManager_c::Update(float t) {
         p.y = c->y + p.y;
         p.z = c->z + p.z;
         float level, b;
-        if (!gCamera.IsSphereVisible(&p, 3.0f) && Func_724f70_71e(&p, &level, &b, 0) && level > 4.5f) {
+        if (!gCamera.IsSphereVisible(&p, 3.0f) && GetWaterDepth(&p, &level, &b, 0) && level > 4.5f) {
             int type = GetRandomWaterCreatureId();
             if (CanAddWaterCreatureAtPos(type, p)) {
                 tWaterCreatureInfo info = gWaterCreatureInfos[type];
                 int rnd = RandomRange(info.minCount, info.maxCount);
-                int n = freeList.Func_4b03d0() < rnd ? freeList.Func_4b03d0() : rnd;
+                int n = freeList.GetCount() < rnd ? freeList.GetCount() : rnd;
                 CListLink* leader = 0;
                 for (int i = 0; i < n; i++) {
                     CListLink* e = freeList.RemoveHead();
@@ -3274,23 +3203,19 @@ void WaterCreatureManager_c::Update(float t) {
     }
 }
 
-float gHeadlampCoronaScale_71ad = 0.4f; // 0x94bbe4
-float gTaillampCoronaScale_71ad = 0.2f; // 0x94bbe8
-void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g, unsigned char b,
-                    unsigned char alpha, CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
-                    char checkObstacles, char unk, float angle, char longDistance, float nearClip,
-                    char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
+float gHeadlampCoronaScale = 0.4f; // 0x94bbe4
+float gTaillampCoronaScale = 0.2f; // 0x94bbe8
 
-static CVector LampOffset_71ad(CVehicle* vehicle, int index, bool rear) {
+static CVector LampOffset(CVehicle* vehicle, int index, bool rear) {
     CBaseModelInfo* mi = gModelInfos[vehicle->m_modelIndex];
     return ((CVehicleModelInfo*)mi)->m_pVehicleStruct->m_avDummyPos[index * 2 + (rear ? 1 : 0)]; // index * 0x18 bytes, rear = +0xc
 }
 
-static __forceinline bool LampVisibleFromCamera_71ad(CVehicle* vehicle) {
+static __forceinline bool LampVisibleFromCamera(CVehicle* vehicle) {
     return gCamera.m_cams[gCamera.m_nActiveCam].GetMode() != 0x10 || FindPlayerVehicle(-1, false) != vehicle;
 }
 
-static __forceinline float LampCameraDirection_71ad(CVector* direction, CMatrix* matrix, CVector* offset) {
+static __forceinline float LampCameraDirection(CVector* direction, CMatrix* matrix, CVector* offset) {
     CVector worldPosition;
     MultiplyMatrixWithVector(&worldPosition, matrix, offset);
     // the camera's position inline (matrix's once it has one, else the placement's): the original has no call to GetPosition here
@@ -3305,7 +3230,7 @@ static __forceinline float LampCameraDirection_71ad(CVector* direction, CMatrix*
 bool CVehicle::DoHeadLightEffect(int index, CMatrix* matrix, bool right, bool disabled) {
     CVehicle* vehicle = this;
     CVehicle* v = vehicle;
-    CVector position = LampOffset_71ad(vehicle, index, false);
+    CVector position = LampOffset(vehicle, index, false);
     if (index == 1 && position.x == 0.0f && position.y == 0.0f && position.z == 0.0f)
         return false;
     float x = position.x;
@@ -3323,9 +3248,9 @@ bool CVehicle::DoHeadLightEffect(int index, CMatrix* matrix, bool right, bool di
     if (!right)
         position.x -= x + x;
     CVector direction;
-    float distance = LampCameraDirection_71ad(&direction, matrix, &position);
+    float distance = LampCameraDirection(&direction, matrix, &position);
     float facing = direction.y * matrix->up.y + direction.x * matrix->up.x + direction.z * matrix->up.z; // DotProduct inline
-    if (!disabled && 0.0f < facing && LampVisibleFromCamera_71ad(vehicle)) {
+    if (!disabled && 0.0f < facing && LampVisibleFromCamera(vehicle)) {
         float angle = sqrtf(facing);
         bool train = vehicle->m_nVehicleSubType == 6 && vehicle->m_modelIndex != 0x1c1;
         bool cool = (v->m_pHandling->m_nHandlingFlags & 0x400000) != 0;
@@ -3337,7 +3262,7 @@ bool CVehicle::DoHeadLightEffect(int index, CMatrix* matrix, bool right, bool di
                            train ? 0.3f : 0.075f, farClip, 4, 0, 0, 0, 0, angle, 0, 0.3f, 0, 15.0f, 0, 0);
         }
         float brightness = (float)(angle * 0.5 + 0.30000001192092896);
-        float size = (float)(angle * gHeadlampCoronaScale_71ad * (1.0 - distance / 150.0));
+        float size = (float)(angle * gHeadlampCoronaScale * (1.0 - distance / 150.0));
         if (train) {
             brightness *= 2.0f;
             if (1.0f < brightness)
@@ -3360,18 +3285,18 @@ bool CVehicle::DoTailLightEffect(int index, CMatrix* matrix, bool right, bool di
     short model = vehicle->m_modelIndex;
     if ((model == 0x1b7 || model == 0x1db) && ((CAutomobile*)v)->m_damageManager.GetPanelStatus(6))
         return false;
-    CVector position = LampOffset_71ad(vehicle, index, true);
+    CVector position = LampOffset(vehicle, index, true);
     if (index == 1 && position.x == 0.0f && position.y == 0.0f && position.z == 0.0f)
         return false;
     if (!right)
         position.x = -position.x;
     CVector direction;
-    float distance = LampCameraDirection_71ad(&direction, matrix, &position);
+    float distance = LampCameraDirection(&direction, matrix, &position);
     float facing = -(direction.y * matrix->up.y + direction.x * matrix->up.x + direction.z * matrix->up.z); // DotProduct inline
-    if (disabled || !(0.0f < facing) || !LampVisibleFromCamera_71ad(vehicle))
+    if (disabled || !(0.0f < facing) || !LampVisibleFromCamera(vehicle))
         return false;
     float brightness = (float)(facing * 0.5 + 0.20000000298023224);
-    float size = (float)(facing * gTaillampCoronaScale_71ad * (1.0 - distance / 150.0));
+    float size = (float)(facing * gTaillampCoronaScale * (1.0 - distance / 150.0));
     if (vehicle->m_nVehicleSubType == 6 && model != 0x1c1) {
         brightness *= 3.0f;
         if (1.0f < brightness)
@@ -3392,10 +3317,8 @@ bool CVehicle::DoTailLightEffect(int index, CMatrix* matrix, bool right, bool di
     return braking || lights;
 }
 
-extern int gNumTempVerts;                                                     // 0xced22c
-extern int gNumTempIndices;                                                   // 0xced2a0
 
-static unsigned VehicleBeamColour_71b(float dot) {
+static unsigned VehicleBeamColour(float dot) {
     double opacity = (1.0 - fabs(dot)) * 32.0;
     int quantized;
     __asm {
@@ -3405,7 +3328,7 @@ static unsigned VehicleBeamColour_71b(float dot) {
     return ((unsigned)quantized << 24) | 0xffffff;
 }
 
-static CVector VehicleBeamOffset_71b(const CVector& point, const CVector& direction, float amount) {
+static CVector VehicleBeamOffset(const CVector& point, const CVector& direction, float amount) {
     CVector offset = CVector(
         point.x + direction.x * amount,
         point.y + direction.y * amount,
@@ -3416,7 +3339,7 @@ static CVector VehicleBeamOffset_71b(const CVector& point, const CVector& direct
 // 0x71b1b0
 void CBike::RenderLights(int index, CMatrix* matrix, char side) {
     CVehicle* vehicle = (CVehicle*)this;
-    CVector offset = LampOffset_71ad(vehicle, index, false);
+    CVector offset = LampOffset(vehicle, index, false);
     if (index == 1 && offset.x == 0.0f && offset.y == 0.0f && offset.z == 0.0f)
         return;
     CVector start;
@@ -3443,22 +3366,22 @@ void CBike::RenderLights(int index, CMatrix* matrix, char side) {
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x1e, (void*)(intptr_t)0);
 
     float tilt = vehicle->m_modelIndex == 0x212 ? 0.5f : 0.15f;
-    CVector direction = VehicleBeamOffset_71b(matrix->up, matrix->at, -tilt);
+    CVector direction = VehicleBeamOffset(matrix->up, matrix->at, -tilt);
     direction.Normalise();
     CVector perpendicular;
     perpendicular = CrossProduct(direction, view);
     perpendicular.Normalise();
-    start = VehicleBeamOffset_71b(start, matrix->up, -0.1f);
+    start = VehicleBeamOffset(start, matrix->up, -0.1f);
 
     // the beam's five vertices are CIm3DVertex records of the temp buffer (pos at +0, colour at +0x18)
     CIm3DVertex* vertices = gTempVerts;
-    vertices[0].pos = VehicleBeamOffset_71b(start, perpendicular, -0.05f);
-    vertices[1].pos = VehicleBeamOffset_71b(start, perpendicular, 0.05f);
-    CVector end = VehicleBeamOffset_71b(start, direction, 3.0f);
-    vertices[2].pos = VehicleBeamOffset_71b(end, perpendicular, -0.5f);
-    vertices[3].pos = VehicleBeamOffset_71b(end, perpendicular, 0.5f);
-    vertices[4].pos = VehicleBeamOffset_71b(start, direction, 0.2f);
-    unsigned colour = VehicleBeamColour_71b(facing);
+    vertices[0].pos = VehicleBeamOffset(start, perpendicular, -0.05f);
+    vertices[1].pos = VehicleBeamOffset(start, perpendicular, 0.05f);
+    CVector end = VehicleBeamOffset(start, direction, 3.0f);
+    vertices[2].pos = VehicleBeamOffset(end, perpendicular, -0.5f);
+    vertices[3].pos = VehicleBeamOffset(end, perpendicular, 0.5f);
+    vertices[4].pos = VehicleBeamOffset(start, direction, 0.2f);
+    unsigned colour = VehicleBeamColour(facing);
     vertices[0].color = colour;
     vertices[1].color = colour;
     vertices[2].color = 0xffffff;
@@ -3482,11 +3405,8 @@ void CBike::RenderLights(int index, CMatrix* matrix, char side) {
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x14, (void*)(intptr_t)2);
 }
 
-void StoreVehicleLightShadow_74bdc0(CVehicle* vehicle, uintptr_t idOffset, void* texture, CVector* pos,
-                                    float frontX, float frontY, float sideX, float sideY, unsigned char r, unsigned char g,
-                                    unsigned char b, float rearRange); // 0x74bdc0
 
-static CVector FlatLightAxis_71b(const CVector& axis) {
+static CVector FlatLightAxis(const CVector& axis) {
     float scale = axis.x * axis.x + axis.y * axis.y;
     if (scale != 0.0f)
         scale = 1.0f / sqrtf(scale);
@@ -3497,11 +3417,11 @@ static CVector FlatLightAxis_71b(const CVector& axis) {
 // 0x71b7b0
 void CVehicle::DoHeadLightReflectionSingle(CMatrix* matrix, bool right) {
     CVehicle* vehicle = this;
-    CVector offset = LampOffset_71ad(vehicle, 0, false);
+    CVector offset = LampOffset(vehicle, 0, false);
     if (!right)
         offset.x = -offset.x;
-    CVector front = FlatLightAxis_71b(matrix->up);
-    CVector side = FlatLightAxis_71b(matrix->right);
+    CVector front = FlatLightAxis(matrix->up);
+    CVector side = FlatLightAxis(matrix->right);
     float halfWidth = (float)(fabsf(offset.x) * 4.0);
     if (vehicle->m_nVehicleSubType == 9 || vehicle->m_modelIndex == 0x1d7)
         halfWidth = 1.25f;
@@ -3513,23 +3433,23 @@ void CVehicle::DoHeadLightReflectionSingle(CMatrix* matrix, bool right) {
     point.z += 2.0f;
     point.x += side.x * offset.x;
     point.y += side.y * offset.x;
-    StoreVehicleLightShadow_74bdc0(vehicle, MakeEffectId(vehicle, 0x16), gShadowTextures[7], &point,
+    StoreVehicleLightShadow(vehicle, MakeEffectId(vehicle, 0x16), gShadowTextures[7], &point,
                                    front.x * length, front.y * length, front.y * halfWidth, -front.x * halfWidth, 45, 45, 45, 7.0f);
 }
 
 // 0x71b9c0
 void CVehicle::DoHeadLightReflectionTwin(CMatrix* matrix) {
     CVehicle* vehicle = this;
-    CVector offset = LampOffset_71ad(vehicle, 0, false);
+    CVector offset = LampOffset(vehicle, 0, false);
     CVector point = this->m_matrix ? this->m_matrix->pos : *this->m_placement.GetPos(); // GetPosition() inlined: matrix ? &matrix->pos : &coords
-    CVector front = FlatLightAxis_71b(matrix->up);
+    CVector front = FlatLightAxis(matrix->up);
     float halfWidth = (float)(offset.x * 4.0);
     float length = (float)(halfWidth * 2.0);
     float distance = offset.y + (float)(1.0 + length);
     point.x += front.x * distance;
     point.y += front.y * distance;
     point.z += 2.0f;
-    StoreVehicleLightShadow_74bdc0(vehicle, MakeEffectId(vehicle, 0x16), gShadowTextures[6], &point,
+    StoreVehicleLightShadow(vehicle, MakeEffectId(vehicle, 0x16), gShadowTextures[6], &point,
                                    front.x * length, front.y * length, front.y * halfWidth, -front.x * halfWidth, 45, 45, 45, 7.0f);
 }
 
@@ -3548,18 +3468,17 @@ void CVehicle::DoHeadLightReflection(CMatrix* matrix, unsigned char mode, bool l
         DoHeadLightReflectionSingle(matrix, true);
 }
 
-extern char gForceVehicleLightsOff;                  // 0xcb92e8
-float gVehicleBrakeLightR_71b = 0.1f; // 0x94bbec
-float gVehicleBrakeLightG_71b = 0.02f; // 0x94bbf0
-float gVehicleBrakeLightB_71b = 0.02f; // 0x94bbf4
+float gVehicleBrakeLightR = 0.1f; // 0x94bbec
+float gVehicleBrakeLightG = 0.02f; // 0x94bbf0
+float gVehicleBrakeLightB = 0.02f; // 0x94bbf4
 
 // 0x71be90
 void CVehicle::DoVehicleLights(CMatrix* matrix, unsigned mode) {
-    if (gForceVehicleLightsOff)
+    if (ms_forceVehicleLightsOff)
         return;
     CVehicle* vehicle = this;
     CAutomobile* v = (CAutomobile*)this;
-    bool desired = this->Func_70f900();
+    bool desired = this->GetVehicleLightsStatus();
     unsigned char& flags = this->m_vehicleFlagBytes[0];
     // the original re-reads m_typeStatus / m_nVehicleSubType at each test instead of keeping them
     // in locals ([esi+0x36] three times, [esi+0x594] six times)
@@ -3642,7 +3561,7 @@ void CVehicle::DoVehicleLights(CMatrix* matrix, unsigned mode) {
     // The second head lamp is not a loop in the original: the nacelle block is written (and emitted)
     // twice, once per side, with `right` and the lamp id folded in (0x71c354.. and 0x71c706..).
     if (visible & 1) { // right
-        CVector position = LampOffset_71ad(vehicle, 1, false);
+        CVector position = LampOffset(vehicle, 1, false);
         if (!(position.x == 0.0f && position.y == 0.0f && position.z == 0.0f)) {
             CVector direction;
             if (vehicle->m_matrix)
@@ -3654,9 +3573,9 @@ void CVehicle::DoVehicleLights(CMatrix* matrix, unsigned mode) {
             }
             // the operators inline: the original keeps the scaled vector in its own 12-byte temporary
             position += direction * 0.05f;
-            float distance = LampCameraDirection_71ad(&direction, matrix, &position);
+            float distance = LampCameraDirection(&direction, matrix, &position);
             float facing = direction.y * matrix->up.y + direction.x * matrix->up.x + direction.z * matrix->up.z; // DotProduct inline
-            if (!(flashOff || !headRight) && facing > 0.0f && LampVisibleFromCamera_71ad(vehicle)) {
+            if (!(flashOff || !headRight) && facing > 0.0f && LampVisibleFromCamera(vehicle)) {
                 // the original re-reads the handling flags and the type at each use instead of keeping
                 // `cool` / `train` locals (the [esi+0x384] / [esi+0x594] tests repeat per use)
                 float angle = sqrtf(facing);
@@ -3669,7 +3588,7 @@ void CVehicle::DoVehicleLights(CMatrix* matrix, unsigned mode) {
                                    (float)(gCamera.LODDistMultiplier * 150.0), 4, 0, 0, 0, 0, angle, 0, 0.3f, 0, 15.0f, 0, 0);
                 }
                 float brightness = (float)(angle * 0.5 + (double)0.3f);
-                float size = (float)(angle * gHeadlampCoronaScale_71ad * (1.0 - distance / 150.0));
+                float size = (float)(angle * gHeadlampCoronaScale * (1.0 - distance / 150.0));
                 if (vehicle->m_nVehicleSubType == 6 && vehicle->m_modelIndex != 0x1c1) {
                     brightness *= 2.0f;
                     if (brightness > 1.0f)
@@ -3688,7 +3607,7 @@ void CVehicle::DoVehicleLights(CMatrix* matrix, unsigned mode) {
         }
     }
     if (visible & 2) { // left
-        CVector position = LampOffset_71ad(vehicle, 1, false);
+        CVector position = LampOffset(vehicle, 1, false);
         if (!(position.x == 0.0f && position.y == 0.0f && position.z == 0.0f)) {
             CVector direction;
             if (vehicle->m_matrix)
@@ -3701,9 +3620,9 @@ void CVehicle::DoVehicleLights(CMatrix* matrix, unsigned mode) {
             float x = position.x;
             position += direction * 0.05f;
             position.x -= x + x;
-            float distance = LampCameraDirection_71ad(&direction, matrix, &position);
+            float distance = LampCameraDirection(&direction, matrix, &position);
             float facing = direction.y * matrix->up.y + direction.x * matrix->up.x + direction.z * matrix->up.z;
-            if (!(flashOff || !headLeft) && facing > 0.0f && LampVisibleFromCamera_71ad(vehicle)) {
+            if (!(flashOff || !headLeft) && facing > 0.0f && LampVisibleFromCamera(vehicle)) {
                 // the original re-reads the handling flags and the type at each use instead of keeping
                 // `cool` / `train` locals (the [esi+0x384] / [esi+0x594] tests repeat per use)
                 float angle = sqrtf(facing);
@@ -3716,7 +3635,7 @@ void CVehicle::DoVehicleLights(CMatrix* matrix, unsigned mode) {
                                    (float)(gCamera.LODDistMultiplier * 150.0), 4, 0, 0, 0, 0, angle, 0, 0.3f, 0, 15.0f, 0, 0);
                 }
                 float brightness = (float)(angle * 0.5 + (double)0.3f);
-                float size = (float)(angle * gHeadlampCoronaScale_71ad * (1.0 - distance / 150.0));
+                float size = (float)(angle * gHeadlampCoronaScale * (1.0 - distance / 150.0));
                 if (vehicle->m_nVehicleSubType == 6 && vehicle->m_modelIndex != 0x1c1) {
                     brightness *= 2.0f;
                     if (brightness > 1.0f)
@@ -3760,7 +3679,7 @@ void CVehicle::DoVehicleLights(CMatrix* matrix, unsigned mode) {
         point.y = position.y - 4.0f * front.y;
         point.z = position.z - 4.0f * front.z;
         AddLight(1, point, back, 10.0f,
-                 gVehicleBrakeLightR_71b, gVehicleBrakeLightG_71b, gVehicleBrakeLightB_71b, 0, 0, vehicle);
+                 gVehicleBrakeLightR, gVehicleBrakeLightG, gVehicleBrakeLightB, 0, 0, vehicle);
     }
 }
 
@@ -3807,7 +3726,7 @@ void CVehicle::ProcessSirenAndHorn(bool enabled) {
 }
 
 // 0x71e250
-int CVehicleAnimGroup::Func_71e250(int animation) {
+int CVehicleAnimGroup::GetDoorAnimIndex(int animation) {
     switch (animation) {
         case 0x15f:
         case 0x160:
@@ -3858,7 +3777,7 @@ int CVehicleAnimGroup::Func_71e250(int animation) {
 // a per-anim time of the group (+0xc 0x15f..0x16b, +0x14 0x175..0x178, +0x18 0x17a / 0x17b, +0x10 0x180 /
 // 0x181, +0x1c 0x183 / 0x184), else 0
 // 0x71e3d0
-float CVehicleAnimGroup::GetAnimTime_71e3d0(int animation) {
+float CVehicleAnimGroup::GetDoorAnimTime(int animation) {
     switch (animation) {
         case 0x15f:
         case 0x160:
@@ -3898,7 +3817,7 @@ float CVehicleAnimGroup::GetAnimTime_71e3d0(int animation) {
 // the entry point offset (+0x40, 12 bytes each); a zero one is taken first from the end of the
 // first sequence of its anim (index 0..6: 0x167, 0x169, 0x16b, 0x175, 0x177, 0x17a, 0x17b)
 // 0x71e460
-CVector CVehicleAnimGroup::GetEntryPoint_71e460(int index) {
+CVector CVehicleAnimGroup::GetDoorEntryPoint(int index) {
     CVector* p = (CVector*)m_offsets + index;
     float sum = p->x * p->x + p->y * p->y + p->z * p->z;
     if (sum == 0.0f) {
@@ -3913,7 +3832,7 @@ CVector CVehicleAnimGroup::GetEntryPoint_71e460(int index) {
             case 6: anim = 0x17b; break;
             default: anim = 0; break; // sic: the original reads its spilled sum (0.0f here) back
         }
-        int group = Func_71e250(anim);
+        int group = GetDoorAnimIndex(anim);
         CAnimBlendHierarchy* hier = CAnimManager::GetAnimAssociation(group, anim)->hier;
         CAnimBlendSequence* seq = hier->seqs;
         CAnimManager::UncompressAnimation(hier);
@@ -3943,26 +3862,26 @@ CVector CVehicleAnimGroup::GetEntryPoint_71e460(int index) {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_94b9c8 = 0.0004f; // 0x94b9c8
-// 0x89c830 target: ??__Eg_cb9220@@YAXXZ
-float g_cb9220 = g_94b9c8 * 10.0; // 0xcb9220
-float g_94bb2c = 0.0004f; // 0x94bb2c
-// 0x89c850 target: ??__Eg_cb9320@@YAXXZ
-float g_cb9320 = g_94bb2c * 10.0; // 0xcb9320
+float gHdrConst0004_vehicle1 = 0.0004f; // 0x94b9c8
+// 0x89c830 target: ??__EgHdrConst0004x10_vehicle1@@YAXXZ
+float gHdrConst0004x10_vehicle1 = gHdrConst0004_vehicle1 * 10.0; // 0xcb9220
+float gHdrConst0004_vehicle2 = 0.0004f; // 0x94bb2c
+// 0x89c850 target: ??__EgHdrConst0004x10_vehicle2@@YAXXZ
+float gHdrConst0004x10_vehicle2 = gHdrConst0004_vehicle2 * 10.0; // 0xcb9320
 
 // global collision models (static initializers)
-// 0x89c870 target: ??__EgColModel@@YAXXZ
-// 0x89de80 target: ??__FgColModel@@YAXXZ
-CColModel gColModel[4]; // 0xcb9338
-// 0x89c8a0 target: ??__EgColModel_cb93f8@@YAXXZ
-// 0x89dea0 target: ??__FgColModel_cb93f8@@YAXXZ
-CColModel gColModel_cb93f8; // 0xcb93f8
-// 0x89c8c0 target: ??__EgColData_cb9428@@YAXXZ
-CColData gColData_cb9428; // 0xcb9428 its data: one sphere (the scratch sphere below)
+// 0x89c870 target: ??__E?m_aSpecialColModel@CVehicle@@2PAVCColModel@@A@@YAXXZ
+// 0x89de80 target: ??__F?m_aSpecialColModel@CVehicle@@2PAVCColModel@@A@@YAXXZ
+CColModel CVehicle::m_aSpecialColModel[4]; // 0xcb9338
+// 0x89c8a0 target: ??__EgTestBladeCol@@YAXXZ
+// 0x89dea0 target: ??__FgTestBladeCol@@YAXXZ
+CColModel gTestBladeCol; // 0xcb93f8
+// 0x89c8c0 target: ??__EgTestBladeColData@@YAXXZ
+CColData gTestBladeColData; // 0xcb9428 its data: one sphere (the scratch sphere below)
 // 0x89c920 target: ??__Eg_waterCreatureMan@@YAXXZ
 // 0x89ded0 target: ??__Fg_waterCreatureMan@@YAXXZ
 WaterCreatureManager_c g_waterCreatureMan; // 0xcba5c8
-CColSphere gColSphere_cb9324; // 0xcb9324
+CColSphere gTestBladeColSphere; // 0xcb9324
 
 // 0x70a970 target: ??0CRideAnimData@@QAE@XZ
 CRideAnimData::CRideAnimData() {
@@ -3996,7 +3915,7 @@ CPosWithFixedPoint::CPosWithFixedPoint(float x, float y, float z, signed char a,
     : x(x), y(y), z(z), field_c(a), field_d(b) {}
 
 // 0x71fba0
-void CPosWithFixedPoint::Func_71fba0() {
+void CPosWithFixedPoint::SetUnitY() {
     x = 0.0f;
     y = 1.0f;
     z = 0.0f;
@@ -4010,12 +3929,12 @@ float CPosWithFixedPoint::GetY() { return y; }
 float CPosWithFixedPoint::GetZ() { return z; }
 
 // 0x71fbe0
-float CPosWithFixedPoint::Func_71fbe0() {
+float CPosWithFixedPoint::GetScaledFieldC() {
     return (float)(field_c * 0.015625);
 }
 
 // 0x71fc00
-float CPosWithFixedPoint::Func_71fc00() {
+float CPosWithFixedPoint::GetScaledFieldD() {
     return (float)(field_d * 0.015625);
 }
 
@@ -4037,12 +3956,12 @@ long double CVehicle::GetFiringRateMultiplier() {
 // 0x711c40
 // shape from the asm: v+0x14 is a float* (0 = use this+4 as the base), the base is the
 // per-axis offset; fVar3 / fVar4 are the two dot products, both tested against 0
-unsigned char CVehicle::Func_711c40(float param_2, float param_3) {
+unsigned char CVehicle::GetWheelNearestToPoint(float x, float y) {
     CMatrixLink* p = this->m_matrix;
     CVector* base = p ? &p->pos : m_placement.GetPos();
-    float fX = param_2 - base->x;
+    float fX = x - base->x;
     CVector* base2 = p ? &p->pos : m_placement.GetPos();
-    float fY = param_3 - base2->y;
+    float fY = y - base2->y;
     CMatrix* q = p;
     float fVar3 = fY * q->up.y + fX * q->up.x + q->up.z * 0.0;
     float fVar4 = fY * q->right.y + fX * q->right.x + q->right.z * 0.0;
@@ -4057,7 +3976,7 @@ unsigned char CVehicle::Func_711c40(float param_2, float param_3) {
 }
 
 // 0x71fac0
-void Func_71fac0(CPosWithFixedPoint* out, CPosWithFixedPoint from, CPosWithFixedPoint to, float t) {
+void LerpPos(CPosWithFixedPoint* out, CPosWithFixedPoint from, CPosWithFixedPoint to, float t) {
     double fVar1;
 
     out->field_c = 0;
@@ -4069,11 +3988,9 @@ void Func_71fac0(CPosWithFixedPoint* out, CPosWithFixedPoint from, CPosWithFixed
     return;
 }
 
-CPosWithFixedPoint* DraftFunc_70ad60_71fb10(CPosWithFixedPoint* out, CPosWithFixedPoint from, CPosWithFixedPoint to, float t); // 0x71fb10
-CEntity* PickTargetForHeatSeekingMissile(CVector pos, CVector dir, float maxRatio, CEntity* exclude, int favourAir, CEntity* preferred); // 0x772c40
 
 // 0x71fc50
-void Func_71fc50(Sample20* param_1, Sample20* param_2, Sample20* param_3, float* param_4) {
+void PlaceSampleOnSegment(Sample20* probe, Sample20* from, Sample20* to, float* accumulatedDistance) {
     short sVar1;
     float fVar2;
     Sample20* psVar3;
@@ -4091,15 +4008,15 @@ void Func_71fc50(Sample20* param_1, Sample20* param_2, Sample20* param_3, float*
     int local_c;
     int local_8;
 
-    psVar3 = param_1;
-    sVar1 = param_2->field_0;
-    local_10 = param_1->pos.y;
-    sVar4 = param_3->field_0;
-    local_14 = param_1->pos.z;
+    psVar3 = probe;
+    sVar1 = from->field_0;
+    local_10 = probe->pos.y;
+    sVar4 = to->field_0;
+    local_14 = probe->pos.z;
     if (sVar1 == sVar4) {
-        if (param_1->field_0 != sVar1) goto LAB_0071fe53;
-        sVar1 = param_2->field_2;
-        sVar4 = param_3->field_2;
+        if (probe->field_0 != sVar1) goto LAB_0071fe53;
+        sVar1 = from->field_2;
+        sVar4 = to->field_2;
         sVar5 = sVar1;
         if (sVar4 <= sVar1) {
             sVar5 = sVar4;
@@ -4107,7 +4024,7 @@ void Func_71fc50(Sample20* param_1, Sample20* param_2, Sample20* param_3, float*
         if (sVar4 < sVar1) {
             sVar4 = sVar1;
         }
-        iVar9 = (int)param_1->field_2;
+        iVar9 = (int)probe->field_2;
         if ((iVar9 <= sVar5) || (sVar4 <= iVar9)) goto LAB_0071fe53;
         iDelta = iVar9 - sVar1;
         if (iDelta < 0) {
@@ -4115,10 +4032,10 @@ void Func_71fc50(Sample20* param_1, Sample20* param_2, Sample20* param_3, float*
         }
         fVar2 = (float)iDelta / (float)((int)sVar4 - (int)sVar5);
     } else {
-        sVar5 = param_2->field_2;
-        sVar6 = param_3->field_2;
+        sVar5 = from->field_2;
+        sVar6 = to->field_2;
         if (sVar5 == sVar6) {
-            if (param_1->field_2 != sVar5) goto LAB_0071fe53;
+            if (probe->field_2 != sVar5) goto LAB_0071fe53;
             sVar5 = sVar1;
             if (sVar4 <= sVar1) {
                 sVar5 = sVar4;
@@ -4127,7 +4044,7 @@ void Func_71fc50(Sample20* param_1, Sample20* param_2, Sample20* param_3, float*
             if (sVar1 <= sVar4) {
                 sVar6 = sVar4;
             }
-            iVar9 = (int)param_1->field_0;
+            iVar9 = (int)probe->field_0;
             if ((iVar9 <= sVar5) || (sVar6 <= iVar9)) goto LAB_0071fe53;
             iDelta = iVar9 - sVar1;
             if (iDelta < 0) {
@@ -4151,20 +4068,20 @@ void Func_71fc50(Sample20* param_1, Sample20* param_2, Sample20* param_3, float*
             if (sVar1 <= sVar4) {
                 sVar6 = sVar4;
             }
-            iVar9 = (int)param_1->field_0;
+            iVar9 = (int)probe->field_0;
             local_c = (int)sVar6;
-            if ((((iVar9 <= local_8) || (local_c <= iVar9)) || (iVar7 = (int)param_1->field_2, iVar7 <= sVar11)) || (sVar5 <= iVar7)) goto LAB_0071fe53;
+            if ((((iVar9 <= local_8) || (local_c <= iVar9)) || (iVar7 = (int)probe->field_2, iVar7 <= sVar11)) || (sVar5 <= iVar7)) goto LAB_0071fe53;
             iVar10 = (int)sVar1;
             iVar9 = iVar9 - iVar10;
-            if ((sVar4 - iVar10) * (iVar7 - param_2->field_2) - ((int)param_3->field_2 - (int)param_2->field_2) * iVar9 != 0) goto LAB_0071fe53;
+            if ((sVar4 - iVar10) * (iVar7 - from->field_2) - ((int)to->field_2 - (int)from->field_2) * iVar9 != 0) goto LAB_0071fe53;
             if (iVar9 < 0) {
-                iVar9 = iVar10 - param_1->field_0;
+                iVar9 = iVar10 - probe->field_0;
             }
             iDelta = iVar9;
             fVar2 = (float)iDelta / (float)(local_c - local_8);
         }
     }
-    DraftFunc_70ad60_71fb10(&local_24, param_2->pos, param_3->pos, fVar2);
+    LerpPosWithFixedPoint(&local_24, from->pos, to->pos, fVar2);
     psVar3->pos = local_24;
 LAB_0071fe53:
     local_10 = local_10 - psVar3->pos.y;
@@ -4175,13 +4092,13 @@ LAB_0071fe53:
     if (local_14 < 0.0) {
         local_14 = -local_14;
     }
-    *param_4 = local_14 + local_10 + *param_4;
+    *accumulatedDistance = local_14 + local_10 + *accumulatedDistance;
     return;
 }
 
 
 // 0x71ed30
-void WaterCreatureManager_c::TryToExitGroup(WaterCreature_c* param_2) {
+void WaterCreatureManager_c::TryToExitGroup(WaterCreature_c* creature) {
     int iVar7;
     int iVar6;
     double dVar3;
@@ -4193,14 +4110,14 @@ void WaterCreatureManager_c::TryToExitGroup(WaterCreature_c* param_2) {
     float local_8;
 
     iVar7 = 0;
-    if (param_2->m_pFollowedCreature != 0) {
-        param_2 = param_2->m_pFollowedCreature;
+    if (creature->m_pFollowedCreature != 0) {
+        creature = creature->m_pFollowedCreature;
     }
     WaterCreature_c* cur;
     WaterCreature_c* it = (WaterCreature_c*)usedList.head;
     while (cur = it, cur != 0) {
         it = (WaterCreature_c*)cur->next;
-        if ((cur == param_2) || (cur->m_pFollowedCreature == param_2)) {
+        if ((cur == creature) || (cur->m_pFollowedCreature == creature)) {
             group[iVar7] = cur;
             iVar7 = iVar7 + 1;
         }
@@ -4269,31 +4186,28 @@ void CVehicle::KillPedsInVehicle() {
     }
 }
 
-void __fastcall DraftFunc_70ad60_70eff0(CVehicle* param_1); // 0x70eff0 (the call's ecx is the object; was a view class's Call())
-float gNextDraft_94bb7c = 0.2f; // 0x94bb7c
-float gNextDraft_94bb80; // 0x94bb80
-float gNextDraft_94bb84; // 0x94bb84
-CVector gNextDraft_94bb34 = CVector(0.0f, 4.41f, -1.27f); // 0x94bb34 (a vector: 94bb34, 94bb38, 94bb3c)
-CVector gNextDraft_94bb40 = CVector(0.0f, 2.85f, -0.5f); // 0x94bb40 (a vector)
-CVector gNextDraft_94bb4c = CVector(0.0f, 2.85f, -0.5f); // 0x94bb4c (a vector)
-CVector gNextDraft_94bb58 = CVector(-0.5f, 2.4f, -0.785f); // 0x94bb58 (a vector)
-CVector gNextDraft_94bb64 = CVector(0.0f, 6.87f, -1.65f); // 0x94bb64 (a vector)
-CVector gNextDraft_94bb70 = CVector(2.19f, 1.5f, -0.58f); // 0x94bb70 (a vector)
-CVector gNextDraft_94bb88 = CVector(1.48f, 0.44f, -0.52f); // 0x94bb88 (a vector)
-CVector gNextDraft_94bb94 = CVector(0.0f, 0.45f, 0.0f); // 0x94bb94 (a vector)
-CVector gNextDraft_94bba0 = CVector(2.17f, 1.0f, -0.8f);                                                      // 0x94bba0 (a vector)
-CVector gNextDraft_94bbac = CVector(2.19f, 1.5f, -0.58f);                                                      // 0x94bbac (a vector)
-CVector gNextDraft_94bbb8 = CVector(3.7f, 0.98f, -1.02f);                                                      // 0x94bbb8 (a vector)
-CVector gNextDraft_94bbc4 = CVector(3.92f, 0.98f, -1.02f);                                                      // 0x94bbc4 (a vector)
-CVector gNextDraft_cb92f0; // 0xcb92f0 (a vector)
-CVector gNextDraft_cb92fc; // 0xcb92fc (a vector)
-CVector gNextDraft_cb9308; // 0xcb9308 (a vector)
-CVector gNextDraft_cb9314; // 0xcb9314 (a vector)
-int FindPlayerByPedVehicle(CVehicle* vehicle);                                              // 0x57d200
-unsigned char Func_775f00(int);                                                             // 0x775f00
+float s_MustangGunOffsetX = 0.2f; // 0x94bb7c
+float s_MustangGunOffsetY; // 0x94bb80
+float s_MustangGunOffsetZ; // 0x94bb84
+CVector s_HunterGunPos = CVector(0.0f, 4.41f, -1.27f); // 0x94bb34 (a vector: 94bb34, 94bb38, 94bb3c)
+CVector s_MaverickGunPos = CVector(0.0f, 2.85f, -0.5f); // 0x94bb40 (a vector)
+CVector s_PoliceMaverickGunPos = CVector(0.0f, 2.85f, -0.5f); // 0x94bb4c (a vector)
+CVector s_SeaSparrowGunPos = CVector(-0.5f, 2.4f, -0.785f); // 0x94bb58 (a vector)
+CVector s_CargoBobGunPos = CVector(0.0f, 6.87f, -1.65f); // 0x94bb64 (a vector)
+CVector s_MustangGunPos1 = CVector(2.19f, 1.5f, -0.58f); // 0x94bb70 (a vector)
+CVector s_HarrierGunPos = CVector(1.48f, 0.44f, -0.52f); // 0x94bb88 (a vector)
+CVector s_RCBaronGunPos = CVector(0.0f, 0.45f, 0.0f); // 0x94bb94 (a vector)
+CVector s_HunterOrdnancePos = CVector(2.17f, 1.0f, -0.8f);                                                      // 0x94bba0 (a vector)
+CVector s_MustangOrdnancePos = CVector(2.19f, 1.5f, -0.58f);                                                      // 0x94bbac (a vector)
+CVector s_HarrierOrdnancePos1 = CVector(3.7f, 0.98f, -1.02f);                                                      // 0x94bbb8 (a vector)
+CVector s_HarrierOrdnancePos2 = CVector(3.92f, 0.98f, -1.02f);                                                      // 0x94bbc4 (a vector)
+CVector s_TornadoGunPos; // 0xcb92f0 (a vector)
+CVector s_SeaSparrowOrdnancePos; // 0xcb92fc (a vector)
+CVector s_TornadoOrdnancePos; // 0xcb9308 (a vector)
+CVector s_RCBaronOrdnancePos; // 0xcb9314 (a vector)
 
 // 0x70e4d0
-float* CVehicle::Func_70e4d0(float* param_2, int param_3) {
+float* CVehicle::GetPlaneGunsPosition(float* out, int num) {
     unsigned int uVar6;
     unsigned int uVar5;
     CVehicleStructure* iVar2;
@@ -4303,113 +4217,113 @@ float* CVehicle::Func_70e4d0(float* param_2, int param_3) {
 
     sVar1 = this->m_modelIndex;
     iVar2 = ((CVehicleModelInfo*)gModelInfos[sVar1])->m_pVehicleStruct;
-    *(CVector*)param_2 = iVar2->m_avDummyPos[13];
-    if (((param_2[0] != 0.0f) || (param_2[1] != 0.0f)) || (param_2[2] != 0.0f)) goto LAB_0070e56c;
+    *(CVector*)out = iVar2->m_avDummyPos[13];
+    if (((out[0] != 0.0f) || (out[1] != 0.0f)) || (out[2] != 0.0f)) goto LAB_0070e56c;
     switch ((int)sVar1) {
         case 0x1a9:
-            *(CVector*)param_2 = gNextDraft_94bb34;
+            *(CVector*)out = s_HunterGunPos;
             break;
         default:
-            param_2[0] = 0.0f;
-            param_2[1] = 0.0f;
-            param_2[2] = 0.0f;
+            out[0] = 0.0f;
+            out[1] = 0.0f;
+            out[2] = 0.0f;
             goto LAB_0070e56c;
         case 0x1bf:
-            *(CVector*)param_2 = gNextDraft_94bb58;
+            *(CVector*)out = s_SeaSparrowGunPos;
             break;
         case 0x1d0:
-            *(CVector*)param_2 = gNextDraft_94bb94;
+            *(CVector*)out = s_RCBaronGunPos;
             break;
         case 0x1dc:
-            *(CVector*)param_2 = gNextDraft_94bb70;
+            *(CVector*)out = s_MustangGunPos1;
             goto LAB_0070e56c;
         case 0x1e7:
-            *(CVector*)param_2 = gNextDraft_94bb40;
+            *(CVector*)out = s_MaverickGunPos;
             goto LAB_0070e56c;
         case 0x1f1:
-            *(CVector*)param_2 = gNextDraft_94bb4c;
+            *(CVector*)out = s_PoliceMaverickGunPos;
             break;
         case 0x208:
-            *(CVector*)param_2 = gNextDraft_94bb88;
+            *(CVector*)out = s_HarrierGunPos;
             break;
         case 0x224:
-            *(CVector*)param_2 = gNextDraft_94bb64;
+            *(CVector*)out = s_CargoBobGunPos;
             goto LAB_0070e56c;
         case 0x240:
-            *(CVector*)param_2 = gNextDraft_cb92f0;
+            *(CVector*)out = s_TornadoGunPos;
             goto LAB_0070e56c;
     }
 LAB_0070e56c:
     if (sVar1 == 0x1dc) {
-        fVar3 = (float)(param_3 + -1);
-        afVar9[0] = gNextDraft_94bb7c * fVar3;
-        afVar9[1] = gNextDraft_94bb80 * fVar3;
-        afVar9[2] = gNextDraft_94bb84 * fVar3;
-        param_2[0] = param_2[0] + afVar9[0];
-        param_2[1] = param_2[1] + afVar9[1];
-        param_2[2] = param_2[2] + afVar9[2];
+        fVar3 = (float)(num + -1);
+        afVar9[0] = s_MustangGunOffsetX * fVar3;
+        afVar9[1] = s_MustangGunOffsetY * fVar3;
+        afVar9[2] = s_MustangGunOffsetZ * fVar3;
+        out[0] = out[0] + afVar9[0];
+        out[1] = out[1] + afVar9[1];
+        out[2] = out[2] + afVar9[2];
     }
-    return param_2;
+    return out;
 }
 
 // 0x70e8c0
-float* CVehicle::Func_70e8c0(float* param_2, int param_3) {
+float* CVehicle::GetPlaneOrdnancePosition(float* out, int type) {
     short sVar1;
     CVehicleStructure* iVar2;
 
     sVar1 = this->m_modelIndex;
     iVar2 = ((CVehicleModelInfo*)gModelInfos[sVar1])->m_pVehicleStruct;
-    *(CVector*)param_2 = iVar2->m_avDummyPos[13];
-    if (((param_2[0] == 0.0) && (param_2[1] == 0.0)) && (param_2[2] == 0.0)) {
+    *(CVector*)out = iVar2->m_avDummyPos[13];
+    if (((out[0] == 0.0) && (out[1] == 0.0)) && (out[2] == 0.0)) {
         switch ((int)sVar1) {
             case 0x1a9:
-                *(CVector*)param_2 = gNextDraft_94bba0;
+                *(CVector*)out = s_HunterOrdnancePos;
                 break;
             default:
-                param_2[0] = 0.0;
-                param_2[1] = 0.0;
-                param_2[2] = 0.0;
-                return param_2;
+                out[0] = 0.0;
+                out[1] = 0.0;
+                out[2] = 0.0;
+                return out;
             case 0x1bf:
-                *(CVector*)param_2 = gNextDraft_cb92fc;
-                return param_2;
+                *(CVector*)out = s_SeaSparrowOrdnancePos;
+                return out;
             case 0x1d0:
-                *(CVector*)param_2 = gNextDraft_cb9314;
-                return param_2;
+                *(CVector*)out = s_RCBaronOrdnancePos;
+                return out;
             case 0x1dc:
-                *(CVector*)param_2 = gNextDraft_94bbac;
-                return param_2;
+                *(CVector*)out = s_MustangOrdnancePos;
+                return out;
             case 0x208:
-                if (param_3 == 1) {
-                    *(CVector*)param_2 = gNextDraft_94bbb8;
-                    return param_2;
+                if (type == 1) {
+                    *(CVector*)out = s_HarrierOrdnancePos1;
+                    return out;
                 }
-                if (param_3 == 2) {
-                    *(CVector*)param_2 = gNextDraft_94bbc4;
-                    return param_2;
+                if (type == 2) {
+                    *(CVector*)out = s_HarrierOrdnancePos2;
+                    return out;
                 }
                 break;
             case 0x240:
-                *(CVector*)param_2 = gNextDraft_cb9308;
-                return param_2;
+                *(CVector*)out = s_TornadoOrdnancePos;
+                return out;
         }
     }
-    return param_2;
+    return out;
 }
 
 // 0x70eb20
-void CVehicle::SelectPlaneWeapon(char param_2, int param_3) {
+void CVehicle::SelectPlaneWeapon(char fireGun, int ordnanceType) {
     unsigned int uVar1;
 
     switch (this->m_modelIndex) {
         case 0x1a9:
         case 0x240:
             uVar1 = 1;
-            if (param_2 == '\0') {
+            if (fireGun == '\0') {
                 uVar1 = this->m_nVehicleWeaponInUse;
             }
             this->m_nVehicleWeaponInUse = uVar1;
-            if (param_3 == 1) {
+            if (ordnanceType == 1) {
                 uVar1 = 4;
                 this->m_nVehicleWeaponInUse = uVar1;
                 return;
@@ -4418,18 +4332,18 @@ void CVehicle::SelectPlaneWeapon(char param_2, int param_3) {
         case 0x1bf:
         case 0x1d0:
             uVar1 = 1;
-            if (param_2 == '\0') {
+            if (fireGun == '\0') {
                 uVar1 = this->m_nVehicleWeaponInUse;
             }
             this->m_nVehicleWeaponInUse = uVar1;
             break;
         case 0x1dc:
             uVar1 = 1;
-            if (param_2 == '\0') {
+            if (fireGun == '\0') {
                 uVar1 = this->m_nVehicleWeaponInUse;
             }
             this->m_nVehicleWeaponInUse = uVar1;
-            if (param_3 == 1) {
+            if (ordnanceType == 1) {
                 this->m_nVehicleWeaponInUse = 2;
                 return;
             }
@@ -4438,15 +4352,15 @@ void CVehicle::SelectPlaneWeapon(char param_2, int param_3) {
             return;
         case 0x208:
             uVar1 = 1;
-            if (param_2 == '\0') {
+            if (fireGun == '\0') {
                 uVar1 = this->m_nVehicleWeaponInUse;
             }
             this->m_nVehicleWeaponInUse = uVar1;
-            if (param_3 == 1) {
+            if (ordnanceType == 1) {
                 this->m_nVehicleWeaponInUse = 4;
                 return;
             }
-            if (param_3 == 2) {
+            if (ordnanceType == 2) {
                 this->m_nVehicleWeaponInUse = 3;
                 return;
             }
@@ -4455,7 +4369,7 @@ void CVehicle::SelectPlaneWeapon(char param_2, int param_3) {
 }
 
 // 0x71aa30
-void CVehicle::Func_71aa30(int param_2, char param_3) {
+void CVehicle::PossiblyDropFreeFallBombForPlayer(int ordnanceType, char useFiringRate) {
     CVehicle* param_1 = this;
     unsigned char bVar1;
     bool bVar2;
@@ -4468,15 +4382,15 @@ void CVehicle::Func_71aa30(int param_2, char param_3) {
     CVector pos;
     CVector delta;
 
-    if (param_2 == 1) {
+    if (ordnanceType == 1) {
         iVar6 = this->m_nProjectileWeaponFiringTime;
     } else {
         iVar6 = this->m_nAdditionalProjectileWeaponFiringTime;
     }
-    if ((param_3 == '\0') || (uVar3 = param_1->GetPlaneOrdnanceRateOfFire(param_2), gTimeMs > uVar3 + iVar6)) {
+    if ((useFiringRate == '\0') || (uVar3 = param_1->GetPlaneOrdnanceRateOfFire(ordnanceType), gTimeMs > uVar3 + iVar6)) {
         CMatrix* mtx = this->m_matrix;
         pos = mtx ? mtx->pos : *param_1->m_placement.GetPos();
-        param_1->Func_70e8c0(&delta.x, param_2);
+        param_1->GetPlaneOrdnancePosition(&delta.x, ordnanceType);
         bVar8 = this->field_4a9;
         bVar1 = bVar8 >> 2 & 3;
         if (bVar1 != 0) {
@@ -4496,7 +4410,7 @@ void CVehicle::Func_71aa30(int param_2, char param_3) {
             pvVar5 = CPad::GetPad(iVar6);
             pvVar5->StartShake(iVar7, bVar8, iVar9);
         }
-        if (param_2 == 1) {
+        if (ordnanceType == 1) {
             this->m_nProjectileWeaponFiringTime = gTimeMs;
             return;
         }
@@ -4506,7 +4420,7 @@ void CVehicle::Func_71aa30(int param_2, char param_3) {
 }
 
 // 0x71daa0
-CEntity* CVehicle::Func_71daa0(unsigned char* param_2, unsigned int* param_3) {
+CEntity* CVehicle::GetPlaneWeaponFiringStatus(unsigned char* fireGun, unsigned int* fireOrdnance) {
     CVehicle* param_1 = this;
     double fVar1;
     float fVar2;
@@ -4527,19 +4441,19 @@ CEntity* CVehicle::Func_71daa0(unsigned char* param_2, unsigned int* param_3) {
         case 0x240:
             uVar8 = ((CPad*)((intptr_t)(void*)pvVar7))->GetCarGunFired();
             if ((short)uVar8 == 2) {
-                *param_2 = 1;
+                *fireGun = 1;
                 return 0;
             }
             sVar4 = pvVar7->CarGunJustDown();
             if (sVar4 == 1) {
-                *param_3 = 1;
+                *fireOrdnance = 1;
                 return 0;
             }
-            *param_2 = 0;
-            *param_3 = 0;
+            *fireGun = 0;
+            *fireOrdnance = 0;
             return 0;
         default:
-            *param_2 = 0;
+            *fireGun = 0;
             break;
         case 0x1bf:
         case 0x1d0:
@@ -4548,24 +4462,24 @@ CEntity* CVehicle::Func_71daa0(unsigned char* param_2, unsigned int* param_3) {
         case 0x224:
             uVar8 = ((CPad*)((intptr_t)(void*)pvVar7))->GetCarGunFired();
             if ((short)uVar8 == 2) {
-                *param_2 = 1;
+                *fireGun = 1;
             }
             if (((this->m_modelIndex == 0x1d0) && (CVehicle::bDisableRemoteDetonation != '\0')) &&
                 (gUseMouse3rdPerson != '\0' &&(uVar8 = ((CPad*)((intptr_t)(void*)pvVar7))->GetCarGunFired(), (short)uVar8 == 1))) {
-                *param_2 = (unsigned char)uVar8;
+                *fireGun = (unsigned char)uVar8;
             }
-            *param_3 = 0;
+            *fireOrdnance = 0;
             return 0;
         case 0x1dc:
             uVar8 = ((CPad*)((intptr_t)(void*)pvVar7))->GetCarGunFired();
             if ((short)uVar8 == 2) {
-                *param_2 = 1;
-                *param_3 = 0;
+                *fireGun = 1;
+                *fireOrdnance = 0;
                 return 0;
             }
             break;
         case 0x208:
-            *param_3 = 0;
+            *fireOrdnance = 0;
             uVar8 = gTimeMs;
             sVar4 = pvVar7->CarGunJustDown();
             if ((sVar4 == 1) && (this->m_nGunFiringTime + 2000U < gTimeMs)) {
@@ -4617,15 +4531,15 @@ CEntity* CVehicle::Func_71daa0(unsigned char* param_2, unsigned int* param_3) {
                 ((CPlane*)param_1)->m_LastMissileTarget = 0;
                 return 0;
             }
-            uVar5 = Func_775f00(0);
+            uVar5 = IsCrossHairLockedOn(0);
             if (((char)uVar5 == '\0') || (*(int*)&((CPlane*)param_1)->m_FireMissilePressedTime == 0)) {
-                *param_3 = 1;
+                *fireOrdnance = 1;
                 return 0;
             }
             target = param_1->ScanAndMarkTargetForHeatSeekingMissile(((CPlane*)param_1)->m_LastMissileTarget);
             if (((target != 0) && (target == ((CPlane*)param_1)->m_LastMissileTarget)) &&
                 (0x5dc < uVar8 - *(int*)&((CPlane*)param_1)->m_FireMissilePressedTime)) {
-                *param_3 = 2;
+                *fireOrdnance = 2;
                 gCrossHair[0].m_IsLockedOn = 0x3f800000;
                 gCrossHair[0].m_Color.r = 0xff;
                 gCrossHair[0].m_Color.g = 0;
@@ -4633,10 +4547,10 @@ CEntity* CVehicle::Func_71daa0(unsigned char* param_2, unsigned int* param_3) {
                 gCrossHair[0].m_TimeWhenToDeactivate = 0;
                 return target;
             }
-            *param_3 = 1;
+            *fireOrdnance = 1;
             return 0;
     }
-    *param_3 = 0;
+    *fireOrdnance = 0;
     return 0;
 }
 
@@ -4669,7 +4583,7 @@ void CVehicle::ProcessWeapons() {
         U4.c = 0;
         U8.u = 0;
         if ((this->m_status == 0) || (this->m_status == 8)) {
-            pvVar3 = (void*)this->Func_71daa0((&U4.c), (&U8.u));
+            pvVar3 = (void*)this->GetPlaneWeaponFiringStatus((&U4.c), (&U8.u));
             uVar4 = U8.u;
             this->SelectPlaneWeapon((char)U4.c, (int)U8.u);
             cVar2 = U4.c;
@@ -4686,12 +4600,12 @@ void CVehicle::ProcessWeapons() {
         switch (this->m_nVehicleWeaponInUse) {
             case 1:
                 if (cVar2 != '\0') {
-                    DraftFunc_70ad60_70eff0(param_1);
+                    FirePlaneGuns(param_1);
                 }
                 break;
             case 2:
                 if (uVar4 != 0) {
-                    this->Func_71aa30((int)uVar4, '\x01');
+                    this->PossiblyDropFreeFallBombForPlayer((int)uVar4, '\x01');
                 }
                 break;
             case 3:
@@ -4705,13 +4619,13 @@ void CVehicle::ProcessWeapons() {
                         }
                     }
                     if (pvVar3 != (void*)0x0) {
-                        this->Func_71a820((CEntity*)pvVar3, (int)uVar4, '\x01');
+                        this->FireHeatSeakingMissile((CEntity*)pvVar3, (int)uVar4, '\x01');
                     }
                 }
                 break;
             case 4:
                 if (uVar4 != 0) {
-                    this->Func_70f430((int)uVar4, '\x01');
+                    this->FireUnguidedMissile((int)uVar4, '\x01');
                 }
         }
         if (this->m_nVehicleSubType == 3) {
@@ -4764,7 +4678,7 @@ static inline void SetRemapTexDictionary_inl(CVehicle* v, int index) {
     if (index != v->m_nPreviousRemapTxd) {
         if (index == -1) {
             v->m_pRemapTexture = 0;
-            RemoveTxdRef_766090(v->m_nPreviousRemapTxd);
+            ReleaseTxdAndRemoveIfUnused(v->m_nPreviousRemapTxd);
             v->m_nPreviousRemapTxd = -1;
         }
         v->m_nRemapTxd = index;
@@ -4907,7 +4821,7 @@ bool CVehicle::CanVehicleBeDamaged(CEntity* by, int weapon, char* out) {
 }
 
 // 0x70b3a0
-bool CVehicle::Func_70b3a0(CPed* ped) {
+bool CVehicle::ApplyPedBoardingForce(CPed* ped) {
     CVehicle* param_1 = this;
     CPed* param_2 = ped;
     int iVar1;
@@ -4977,21 +4891,21 @@ bool CVehicle::IsStillAndNotOnItsSide() {
 }
 
 // 0x70c3a0
-void DraftFunc_70ad60_70c3a0(CVehicle* param_1) {
+void DestroyVehicleAndDriverAndPassengers(CVehicle* vehicle) {
     char cVar1;
     int iVar2;
     CPed** piVar3;
 
-    if (param_1->m_driver != 0) {
+    if (vehicle->m_driver != 0) {
         cVar1 = CGameLogic::IsCoopGameGoingOn();
         if (cVar1 == '\0') {
-            CDarkel::RegisterKillByPlayer(param_1->m_driver, 0x37, 0, 0);
+            CDarkel::RegisterKillByPlayer(vehicle->m_driver, 0x37, 0, 0);
         }
-        param_1->m_driver->MarkForRemoval();
+        vehicle->m_driver->MarkForRemoval();
     }
     iVar2 = 0;
-    if (param_1->m_nMaxPassengers > 0) {
-        piVar3 = param_1->m_passengers;
+    if (vehicle->m_nMaxPassengers > 0) {
+        piVar3 = vehicle->m_passengers;
         do {
             if (*piVar3 != 0) {
                 cVar1 = CGameLogic::IsCoopGameGoingOn();
@@ -5002,40 +4916,40 @@ void DraftFunc_70ad60_70c3a0(CVehicle* param_1) {
             }
             iVar2 = iVar2 + 1;
             piVar3 = piVar3 + 1;
-        } while (iVar2 < (int)(unsigned int)param_1->m_nMaxPassengers);
+        } while (iVar2 < (int)(unsigned int)vehicle->m_nMaxPassengers);
     }
-    WorldRemove((CEntity*)param_1);
-    delete param_1; // the scalar deleting destructor, vtable slot 0
+    WorldRemove((CEntity*)vehicle);
+    delete vehicle; // the scalar deleting destructor, vtable slot 0
     return;
 }
 
 // name: Android CVehicle::HeightAboveCeiling(float, eFlightModel)
 // 0x70c760
-float __stdcall HeightAboveCeiling(float param_1, int param_2) {
+float __stdcall HeightAboveCeiling(float height, int flightModel) {
     // returns float (the -1.0f is fld DWORD 0x8a1dc8, 1500.0f is 0x8bd7d8); the double constants are 500, 950, 1000, 800
-    if (param_2 == 1 || param_2 == 2) {
-        if (param_1 < 500.0) {
+    if (flightModel == 1 || flightModel == 2) {
+        if (height < 500.0) {
             return -1.0f;
         }
-        if (param_1 < 950.0) {
-            param_1 = (float)(param_1 - 500.0);
-            return param_1;
+        if (height < 950.0) {
+            height = (float)(height - 500.0);
+            return height;
         }
-        if (param_1 < 1500.0f) {
+        if (height < 1500.0f) {
             return -1.0f;
         }
-        param_1 = (float)((param_1 - 1000.0) + 500.0);
-        return param_1;
+        height = (float)((height - 1000.0) + 500.0);
+        return height;
     }
-    if (!(param_1 < 800.0)) {
-        param_1 = (float)(param_1 - 800.0);
-        return param_1;
+    if (!(height < 800.0)) {
+        height = (float)(height - 800.0);
+        return height;
     }
     return -1.0f;
 }
 
 // 0x70c8b0
-void __fastcall DraftFunc_70ad60_70c8b0(CPhysical* param_1, int /*edx*/, tBoatHandlingData* a, float b) { // ret 8: the draft below never reads a, b
+void __fastcall ApplyBoatWaterResistance(CPhysical* vehicle, int /*edx*/, tBoatHandlingData* boatHandling, float volumeUnderWater) { // ret 8: the draft below never reads boatHandling, volumeUnderWater
     CVector* pfVar1;
     CMatrix* iVar2;
     float fVar3;
@@ -5051,57 +4965,57 @@ void __fastcall DraftFunc_70ad60_70c8b0(CPhysical* param_1, int /*edx*/, tBoatHa
     float local_c;
     float local_8;
 
-    pfVar1 = &param_1->m_vecMoveSpeed;
+    pfVar1 = &vehicle->m_vecMoveSpeed;
     // the drag of the boat's movement resistance: base = resistance / |1 + (v.up^2 + 0.05) * k|, exponent = dt / 2
-    float drag = (float)((double)((CVehicle*)param_1)->m_pHandling->m_fSuspensionForceLevel * 0.001f * b * b * param_1->m_mass);
-    if (param_1->m_modelIndex == 0x1cc)
+    float drag = (float)((double)((CVehicle*)vehicle)->m_pHandling->m_fSuspensionForceLevel * 0.001f * volumeUnderWater * volumeUnderWater * vehicle->m_mass);
+    if (vehicle->m_modelIndex == 0x1cc)
         drag = (float)(drag * 30.0);
-    float dotUp = param_1->m_vecMoveSpeed.y * param_1->m_matrix->up.y + param_1->m_vecMoveSpeed.x * param_1->m_matrix->up.x +
-                  param_1->m_vecMoveSpeed.z * param_1->m_matrix->up.z;
+    float dotUp = vehicle->m_vecMoveSpeed.y * vehicle->m_matrix->up.y + vehicle->m_vecMoveSpeed.x * vehicle->m_matrix->up.x +
+                  vehicle->m_vecMoveSpeed.z * vehicle->m_matrix->up.z;
     float dragK = (float)(((double)dotUp * dotUp + 0.05f) * drag);
     double kPlus1 = (double)dragK + 1.0;
     float invK = (float)(1.0 / (0.0 <= kPlus1 ? kPlus1 : -kPlus1));
     local_8 = (float)(gTimeStep * 0.5);
-    local_14 = (float)pow((double)(a->m_vecMoveRes.x * invK), (double)local_8);
-    local_10 = (float)pow((double)(a->m_vecMoveRes.y * invK), (double)local_8);
-    local_c = (float)pow((double)(a->m_vecMoveRes.z * invK), (double)local_8);
-    pfVar5 = (&(local_2c = Multiply3x3_VM(*pfVar1, *param_1->m_matrix)));
+    local_14 = (float)pow((double)(boatHandling->m_vecMoveRes.x * invK), (double)local_8);
+    local_10 = (float)pow((double)(boatHandling->m_vecMoveRes.y * invK), (double)local_8);
+    local_c = (float)pow((double)(boatHandling->m_vecMoveRes.z * invK), (double)local_8);
+    pfVar5 = (&(local_2c = Multiply3x3_VM(*pfVar1, *vehicle->m_matrix)));
     pfVar1->x = pfVar5->x;
-    param_1->m_vecMoveSpeed.y = pfVar5->y;
-    param_1->m_vecMoveSpeed.z = pfVar5->z;
+    vehicle->m_vecMoveSpeed.y = pfVar5->y;
+    vehicle->m_vecMoveSpeed.z = pfVar5->z;
     pfVar1->x = local_14 * pfVar1->x;
-    fVar3 = local_10 * param_1->m_vecMoveSpeed.y;
-    param_1->m_vecMoveSpeed.y = fVar3;
-    param_1->m_vecMoveSpeed.z = param_1->m_vecMoveSpeed.z * local_c;
+    fVar3 = local_10 * vehicle->m_vecMoveSpeed.y;
+    vehicle->m_vecMoveSpeed.y = fVar3;
+    vehicle->m_vecMoveSpeed.z = vehicle->m_vecMoveSpeed.z * local_c;
     fVar4 = local_10 - (float)1.0;
-    pfVar5 = Multiply3x3_MV(&local_2c, param_1->m_matrix, pfVar1);
+    pfVar5 = Multiply3x3_MV(&local_2c, vehicle->m_matrix, pfVar1);
     pfVar1->x = pfVar5->x;
-    param_1->m_vecMoveSpeed.y = pfVar5->y;
-    iVar2 = param_1->m_matrix;
-    param_1->m_vecMoveSpeed.z = pfVar5->z;
+    vehicle->m_vecMoveSpeed.y = pfVar5->y;
+    iVar2 = vehicle->m_matrix;
+    vehicle->m_vecMoveSpeed.z = pfVar5->z;
     local_18 = (float)-1.0;
     local_20 = iVar2->at.x * local_18;
     local_1c = iVar2->at.y * local_18;
     local_18 = local_18 * iVar2->at.z;
-    local_2c.z = param_1->m_mass * fVar4 * fVar3;
+    local_2c.z = vehicle->m_mass * fVar4 * fVar3;
     local_2c.x = local_2c.z * iVar2->up.x;
     local_2c.y = iVar2->up.y * local_2c.z;
     local_2c.z = local_2c.z * iVar2->up.z;
-    param_1->ApplyTurnForce(MakeVector(local_2c.x, local_2c.y, local_2c.z), MakeVector(local_20, local_1c, local_18));
-    if (param_1->m_vecMoveSpeed.z > 0.0) {
-        param_1->m_vecMoveSpeed.z = param_1->m_vecMoveSpeed.z * local_c;
+    vehicle->ApplyTurnForce(MakeVector(local_2c.x, local_2c.y, local_2c.z), MakeVector(local_20, local_1c, local_18));
+    if (vehicle->m_vecMoveSpeed.z > 0.0) {
+        vehicle->m_vecMoveSpeed.z = vehicle->m_vecMoveSpeed.z * local_c;
         return;
     }
-    param_1->m_vecMoveSpeed.z =
-        ((1.0 - local_c) * (float)0.5 + local_c) * param_1->m_vecMoveSpeed.z;
+    vehicle->m_vecMoveSpeed.z =
+        ((1.0 - local_c) * (float)0.5 + local_c) * vehicle->m_vecMoveSpeed.z;
     return;
 }
 
 // 0x70d3a0
-bool CVehicle::Func_70d3a0(unsigned int param_2, int param_3) {
-    if (param_3 == 0x10) {
+bool CVehicle::ClearVehicleUpgradeFlags(unsigned int modelId, int upgrade) {
+    if (upgrade == 0x10) {
         if (((m_nHandlingFlags & 0x20000U) != 0) && (-1 < m_vehicleSpecialColIndex)) {
-            gSpecialColVehicles_cb92d8[m_vehicleSpecialColIndex] = 0;
+            m_aSpecialColVehicle[m_vehicleSpecialColIndex] = 0;
             m_vehicleSpecialColIndex = (char)0xff;
             this->SetupSuspensionLines(); // slot 0xc0
             this->m_restFrames = 0;                    // sic: the original stores the byte at +0xb8
@@ -5110,7 +5024,7 @@ bool CVehicle::Func_70d3a0(unsigned int param_2, int param_3) {
         m_nHandlingFlags = m_nHandlingFlags & 0xfffdffff;
         return 1;
     }
-    if (param_3 == 0x11) {
+    if (upgrade == 0x11) {
         if ((m_vehicleAudio.m_AuSettings.RadioType == 0) && ((m_vehicleLowerFlagBytes[2] & 0x10) != 0)) {
             if (m_vehicleAudio.m_AuSettings.BassSetting == 0) {
                 m_vehicleAudio.m_AuSettings.BassSetting = 2;
@@ -5122,7 +5036,7 @@ bool CVehicle::Func_70d3a0(unsigned int param_2, int param_3) {
         }
         return 1;
     }
-    if ((param_3 == 0xf) && (m_nVehicleType == 0)) {
+    if ((upgrade == 0xf) && (m_nVehicleType == 0)) {
         ((CAutomobile*)this)->NitrousControl(0xffffffff); // ecx is still this on this path
         if (((CVehicleModelInfo*)gModelInfos[m_modelIndex])->m_pVehicleStruct->upgrades[15].parent < 0)
             return 1;
@@ -5131,26 +5045,24 @@ bool CVehicle::Func_70d3a0(unsigned int param_2, int param_3) {
 }
 
 // 0x70dbf0
-void CVehicle::RemoveReplacementUpgrade(unsigned int param_2) {
-    RwFrame* uVar1 = GetFrameById((void*)this->m_rwObject, param_2);
-    unsigned int arg = param_2;
-    param_2 = 0;
-    RwFrameForAllObjects(uVar1, RemoveUpgradeAtomic_70d, &param_2);
-    RwFrameForAllChildren(uVar1, RemoveUpgradeFrame_70d, &param_2);
+void CVehicle::RemoveReplacementUpgrade(unsigned int component) {
+    RwFrame* uVar1 = GetFrameById((void*)this->m_rwObject, component);
+    unsigned int arg = component;
+    component = 0;
+    RwFrameForAllObjects(uVar1, RemoveUpgradeAtomic, &component);
+    RwFrameForAllChildren(uVar1, RemoveObjectsCB, &component);
     RwFrame* uVar2 = GetFrameById((void*)((uintptr_t)gModelInfos[this->m_modelIndex]->m_pRwObject), arg);
-    g_cb9228 = (RpClump*)this->m_rwObject;
-    RwFrameForAllObjects(uVar2, CloneAtomicOntoFrame_70d600, (void*)uVar1);
+    gpClumpToAddTo = (RpClump*)this->m_rwObject;
+    RwFrameForAllObjects(uVar2, CloneAtomicOntoFrame, (void*)uVar1);
 }
 
-int SetupChain(intptr_t id, int type, CVector pos, char timed, unsigned char count, unsigned char flag, CEntity* attached,
-               int timeOffset); // 0x56d120 x, y, z passed as a 12-byte CVector by value
 // name: Android CVehicle::UpdateWinch()
 // 0x70ddb0
-void __fastcall UpdateWinch(CVehicle* param_1) {
-    unsigned char bVar1 = param_1->m_bombFlags >> 5 & 3;
+void __fastcall UpdateWinch(CVehicle* vehicle) {
+    unsigned char bVar1 = vehicle->m_bombFlags >> 5 & 3;
     if (bVar1 != 0) {
         int iVar2;
-        uintptr_t key = MakeEffectId(param_1, 0x1d);
+        uintptr_t key = MakeEffectId(vehicle, 0x1d);
         unsigned int uVar3 = 0;
         float local_c = bVar1 == 3 ? -0.2f : -0.6f;
         iVar2 = FindRecord(key);
@@ -5166,8 +5078,8 @@ void __fastcall UpdateWinch(CVehicle* param_1) {
         tmp.y = 0.0f;
         tmp.z = local_c;
         CVector out;
-        MultiplyMatrixWithVector((&out), (CMatrix*)((uintptr_t)param_1->m_matrix), &tmp);
-        SetupChain(MakeEffectId(param_1, 0x1d), param_1->m_bombFlags >> 5 & 3, out, 0, uVar3, 1, param_1, 20000); // matches only as a by-value triple; callee is SetupChain (0x56d120)
+        MultiplyMatrixWithVector((&out), (CMatrix*)((uintptr_t)vehicle->m_matrix), &tmp);
+        SetupChain(MakeEffectId(vehicle, 0x1d), vehicle->m_bombFlags >> 5 & 3, out, 0, uVar3, 1, vehicle, 20000); // matches only as a by-value triple; callee is SetupChain (0x56d120)
     }
     return;
 }
@@ -5176,47 +5088,47 @@ void __fastcall UpdateWinch(CVehicle* param_1) {
 void CVehicle::PickUpEntityWithWinch(CEntity* entity) {
     CVehicle* param_1 = this;
     int i = FindRecord(MakeEffectId(param_1, 0x1d));
-    gChains[i].Func_56cc70(entity);
+    gChains[i].HoldEntity(entity);
 }
 
 // 0x70e250
-void CVehicle::SetFiringRateMultiplier(float param_2) {
+void CVehicle::SetFiringRateMultiplier(float val) {
     CVehicle* param_1 = this;
     unsigned char local_8;
 
     // 0x8bd804 is loaded as a float (the header's double view of it is wrong); 0x8bd808 is a double
-    if (param_2 < 0.0f)
-        param_2 = 0.0f;
-    else if ((double)param_2 > 15.9375)
-        param_2 = 15.9375f;
+    if (val < 0.0f)
+        val = 0.0f;
+    else if ((double)val > 15.9375)
+        val = 15.9375f;
     if (this->m_nVehicleSubType == 4) {
-        local_8 = (unsigned char)(int)(param_2 * 16.0);
+        local_8 = (unsigned char)(int)(val * 16.0);
         *(&((CPlane*)param_1)->m_nFiringMultiplier) = local_8;
         return;
     }
     if (this->m_nVehicleSubType == 3) {
-        local_8 = (unsigned char)(int)(param_2 * 16.0);
+        local_8 = (unsigned char)(int)(val * 16.0);
         *(&((CHeli*)param_1)->m_nFiringMultiplier) = local_8;
     }
 }
 
 // 0x70e360
-unsigned int __fastcall DraftFunc_70ad60_70e360(CVehicle* param_1) {
+unsigned int __fastcall GetPlaneGunsRateOfFire(CVehicle* vehicle) {
     float fVar1;
     unsigned int local_10;
     unsigned int uStack_c;
     int local_8;
 
-    if (param_1->m_nVehicleSubType == 4) {
-        uStack_c = (unsigned int)*(&((CPlane*)param_1)->m_nFiringMultiplier);
+    if (vehicle->m_nVehicleSubType == 4) {
+        uStack_c = (unsigned int)*(&((CPlane*)vehicle)->m_nFiringMultiplier);
         fVar1 = (float)(uStack_c * 0.0625);
-    } else if (param_1->m_nVehicleSubType == 3) {
-        uStack_c = (unsigned int)*(&((CHeli*)param_1)->m_nFiringMultiplier);
+    } else if (vehicle->m_nVehicleSubType == 3) {
+        uStack_c = (unsigned int)*(&((CHeli*)vehicle)->m_nFiringMultiplier);
         fVar1 = (float)(uStack_c * 0.0625);
     } else {
         fVar1 = 1.0;
     }
-    switch (param_1->m_modelIndex) {
+    switch (vehicle->m_modelIndex) {
         case 0x1a9:
         case 0x1e7:
         case 0x1f1:
@@ -5246,7 +5158,7 @@ unsigned int __fastcall DraftFunc_70ad60_70e360(CVehicle* param_1) {
 }
 
 // 0x70e790
-unsigned int CVehicle::GetPlaneOrdnanceRateOfFire(int param_2) {
+unsigned int CVehicle::GetPlaneOrdnanceRateOfFire(int type) {
     CVehicle* param_1 = this;
     float fVar1;
     unsigned int local_c;
@@ -5263,24 +5175,24 @@ unsigned int CVehicle::GetPlaneOrdnanceRateOfFire(int param_2) {
     }
     switch (this->m_modelIndex) {
         case 0x1a9:
-            param_2 = 500;
+            type = 500;
             break;
         default:
-            param_2 = 0x15e;
+            type = 0x15e;
             break;
         case 0x1bf:
         case 0x1dc:
-            param_2 = 1000;
+            type = 1000;
             break;
         case 0x208:
-            param_2 = (param_2 - 1 != 0) ? 1000 : 500;
+            type = (type - 1 != 0) ? 1000 : 500;
     }
-    local_c = (unsigned int)((float)param_2 / fVar1);
+    local_c = (unsigned int)((float)type / fVar1);
     return local_c;
 }
 
 // 0x70ecb0
-void CVehicle::DoPlaneGunFireFX(void* param_2, void* param_3, unsigned int* param_4, int param_5) {
+void CVehicle::DoPlaneGunFireFX(void* weapon, void* gunOffset, unsigned int* firePos, int fxIndex) {
     CVehicle* param_1 = this;
     int iVar1;
     RwMatrix_fx* fxParent;
@@ -5324,17 +5236,17 @@ void CVehicle::DoPlaneGunFireFX(void* param_2, void* param_3, unsigned int* para
             }
         }
         if (((CPlane*)param_1)->m_pGunParticles == 0) goto LAB_0070eea4;
-        if (((CPlane*)param_1)->m_pGunParticles[param_5] == 0) {
+        if (((CPlane*)param_1)->m_pGunParticles[fxIndex] == 0) {
             if (this->m_rwObject == 0) {
                 fxParent = 0;
             } else {
                 fxParent = &this->m_rwObject->parent->modelling;
             }
             uVar2 = gFxManager.CreateFxSystemByName("gunflash", &local_1c, fxParent, false);
-            ((CPlane*)param_1)->m_pGunParticles[param_5] = uVar2;
+            ((CPlane*)param_1)->m_pGunParticles[fxIndex] = uVar2;
         }
-        if (((CPlane*)param_1)->m_pGunParticles[param_5] == 0) goto LAB_0070eea4;
-        ((CPlane*)param_1)->m_pGunParticles[param_5]->SetOffsetPos((CVector*)param_3);
+        if (((CPlane*)param_1)->m_pGunParticles[fxIndex] == 0) goto LAB_0070eea4;
+        ((CPlane*)param_1)->m_pGunParticles[fxIndex]->SetOffsetPos((CVector*)gunOffset);
     } else {
         if (this->m_nVehicleSubType != 3) {
             return;
@@ -5350,32 +5262,32 @@ void CVehicle::DoPlaneGunFireFX(void* param_2, void* param_3, unsigned int* para
             }
         }
         if (((CHeli*)param_1)->m_ppGunflashFx == 0) goto LAB_0070eea4;
-        if (((CHeli*)param_1)->m_ppGunflashFx[param_5] == 0) {
+        if (((CHeli*)param_1)->m_ppGunflashFx[fxIndex] == 0) {
             if (this->m_rwObject == 0) {
                 fxParent = 0;
             } else {
                 fxParent = &this->m_rwObject->parent->modelling;
             }
             uVar2 = gFxManager.CreateFxSystemByName("gunflash", &local_1c, fxParent, false);
-            ((CHeli*)param_1)->m_ppGunflashFx[param_5] = uVar2;
+            ((CHeli*)param_1)->m_ppGunflashFx[fxIndex] = uVar2;
         }
-        if (((CHeli*)param_1)->m_ppGunflashFx[param_5] == 0) goto LAB_0070eea4;
-        ((CHeli*)param_1)->m_ppGunflashFx[param_5]->SetOffsetPos((CVector*)param_3);
+        if (((CHeli*)param_1)->m_ppGunflashFx[fxIndex] == 0) goto LAB_0070eea4;
+        ((CHeli*)param_1)->m_ppGunflashFx[fxIndex]->SetOffsetPos((CVector*)gunOffset);
     }
-    ((CHeli*)param_1)->m_ppGunflashFx[param_5]->Play();
+    ((CHeli*)param_1)->m_ppGunflashFx[fxIndex]->Play();
 LAB_0070eea4:
-    if (g_cb92e9 != '\0') {
+    if (s_bPlaneGunsEjectShellCasings != '\0') {
         local_c = 0;
         local_8 = 0.1f;
-        ((CWeapon*)param_2)->FireAreaEffect(param_1, param_4, &local_c, 0.5f);
+        ((CWeapon*)weapon)->FireAreaEffect(param_1, firePos, &local_c, 0.5f);
     }
     CVector dir = CVector(0.0f, 0.0f, 0.0f);
-    AddLight(0, *(CVector*)param_4, dir, 3.0f, 0.5f, 0.4f, 0, 0, 0, (CVehicle*)0);
+    AddLight(0, *(CVector*)firePos, dir, 3.0f, 0.5f, 0.4f, 0, 0, 0, (CVehicle*)0);
     return;
 }
 
 // 0x70eff0
-void __fastcall DraftFunc_70ad60_70eff0(CVehicle* param_1) {
+void __fastcall FirePlaneGuns(CVehicle* vehicle) {
     int sVar1;
     int iVar2;
     bool bVar3;
@@ -5400,7 +5312,7 @@ void __fastcall DraftFunc_70ad60_70eff0(CVehicle* param_1) {
     CMatrix* local_c;
     unsigned int local_8;
 
-    sVar1 = param_1->m_modelIndex;
+    sVar1 = vehicle->m_modelIndex;
     switch (sVar1) {
         case 0x1a9:
         case 0x1bf:
@@ -5411,8 +5323,8 @@ void __fastcall DraftFunc_70ad60_70eff0(CVehicle* param_1) {
         case 0x208:
         case 0x224:
         case 0x240:
-            iVar6 = (int)DraftFunc_70ad60_70e360(param_1);
-            if (gTimeMs <= (unsigned int)(iVar6 + (int)param_1->m_nGunFiringTime)) {
+            iVar6 = (int)GetPlaneGunsRateOfFire(vehicle);
+            if (gTimeMs <= (unsigned int)(iVar6 + (int)vehicle->m_nGunFiringTime)) {
                 return;
             }
             break;
@@ -5435,14 +5347,14 @@ void __fastcall DraftFunc_70ad60_70eff0(CVehicle* param_1) {
             local_8 = 0x5c;
             break;
         case 0x1dc:
-            bVar4 = param_1->field_4a9;
+            bVar4 = vehicle->field_4a9;
             iVar6 = 0x1f;
             bVar3 = true;
             local_8 = 0xe0;
             bVar4 = (bVar4 + 1 ^ bVar4) & 3 ^ bVar4;
-            param_1->field_4a9 = bVar4;
+            vehicle->field_4a9 = bVar4;
             if (2 < (bVar4 & 3)) {
-                param_1->field_4a9 = bVar4 & 0xfc;
+                vehicle->field_4a9 = bVar4 & 0xfc;
             }
             break;
         case 0x208:
@@ -5454,28 +5366,28 @@ void __fastcall DraftFunc_70ad60_70eff0(CVehicle* param_1) {
         default:
             return;
     }
-    local_c = param_1->m_matrix;
+    local_c = vehicle->m_matrix;
     new (local_6c) CWeapon(iVar6, 5000); // the local CWeapon (ctor 0x76df20), built here only: placement new into its slot
-    param_1->Func_70e4d0(&local_2c.x, param_1->field_4a9 & 3);
-    local_38 = gTimeStep * param_1->m_vecMoveSpeed.x;
-    local_34 = param_1->m_vecMoveSpeed.y * gTimeStep;
-    local_30 = gTimeStep * param_1->m_vecMoveSpeed.z;
+    vehicle->GetPlaneGunsPosition(&local_2c.x, vehicle->field_4a9 & 3);
+    local_38 = gTimeStep * vehicle->m_vecMoveSpeed.x;
+    local_34 = vehicle->m_vecMoveSpeed.y * gTimeStep;
+    local_30 = gTimeStep * vehicle->m_vecMoveSpeed.z;
     CVector* pvM = MultiplyMatrixWithVector(&local_44, local_c, &local_2c);
     local_20.y = pvM->y + local_34;
     local_20.z = pvM->z + local_30;
     local_20.x = pvM->x + local_38;
     local_14 = local_20.z;
     local_10 = local_20.y;
-    ((CWeapon*)local_6c)->FireInstantHit((CEntity*)param_1, &local_20, &local_20, 0, 0, 0, false, false);
+    ((CWeapon*)local_6c)->FireInstantHit((CEntity*)vehicle, &local_20, &local_20, 0, 0, 0, false, false);
     if (bVar3) {
-        param_1->DoPlaneGunFireFX(local_6c, &local_2c.x, (unsigned int*)&local_20.x, (param_1->field_4a9 & 3) * '\x02');
-        pfVar7 = param_1->Func_70e4d0(&local_44.x, param_1->field_4a9 & 3);
+        vehicle->DoPlaneGunFireFX(local_6c, &local_2c.x, (unsigned int*)&local_20.x, (vehicle->field_4a9 & 3) * '\x02');
+        pfVar7 = vehicle->GetPlaneGunsPosition(&local_44.x, vehicle->field_4a9 & 3);
         local_2c.y = pfVar7[1];
         local_2c.x = -*pfVar7;
         local_2c.z = pfVar7[2];
-        local_38 = gTimeStep * param_1->m_vecMoveSpeed.x;
-        local_34 = param_1->m_vecMoveSpeed.y * gTimeStep;
-        local_30 = gTimeStep * param_1->m_vecMoveSpeed.z;
+        local_38 = gTimeStep * vehicle->m_vecMoveSpeed.x;
+        local_34 = vehicle->m_vecMoveSpeed.y * gTimeStep;
+        local_30 = gTimeStep * vehicle->m_vecMoveSpeed.z;
         CVector* pvM2 = MultiplyMatrixWithVector(&local_50, local_c, &local_2c);
         local_44.x = local_38 + pvM2->x;
         local_44.y = pvM2->y + local_34;
@@ -5483,21 +5395,21 @@ void __fastcall DraftFunc_70ad60_70eff0(CVehicle* param_1) {
         local_20.x = local_44.x;
         local_20.y = local_44.y;
         local_20.z = local_44.z;
-        ((CWeapon*)local_6c)->FireInstantHit((CEntity*)param_1, &local_20, &local_20, 0, 0, 0, false, false);
-        bVar4 = (param_1->field_4a9 & 3) * '\x02' + 1;
+        ((CWeapon*)local_6c)->FireInstantHit((CEntity*)vehicle, &local_20, &local_20, 0, 0, 0, false, false);
+        bVar4 = (vehicle->field_4a9 & 3) * '\x02' + 1;
     } else {
-        bVar4 = param_1->field_4a9 & 3;
+        bVar4 = vehicle->field_4a9 & 3;
     }
-    param_1->DoPlaneGunFireFX(local_6c, &local_2c.x, (unsigned int*)&local_20.x, bVar4);
-    if ((param_1->m_typeStatus & 0xf8) == 0x40) {
+    vehicle->DoPlaneGunFireFX(local_6c, &local_2c.x, (unsigned int*)&local_20.x, bVar4);
+    if ((vehicle->m_typeStatus & 0xf8) == 0x40) {
         uVar8 = 0;
     LAB_0070f2a2:
         uVar11 = 0;
         uVar9 = 0xf0;
         uVar10 = local_8;
         CPad::GetPad(uVar8)->StartShake(uVar9, uVar10, uVar11);
-    } else if ((param_1->m_driver != 0) && (cVar5 = param_1->m_driver->IsPlayer(), cVar5 != '\0')) {
-        iVar2 = param_1->m_driver->m_pedType;
+    } else if ((vehicle->m_driver != 0) && (cVar5 = vehicle->m_driver->IsPlayer(), cVar5 != '\0')) {
+        iVar2 = vehicle->m_driver->m_pedType;
         if (iVar2 == 0) {
             uVar8 = 0;
         } else {
@@ -5510,23 +5422,23 @@ LAB_0070f2b1:
     if (iVar6 == 0x26) {
         iVar6 = 0x1f;
     }
-    AudioEngine.ReportWeaponEvent(0x95, iVar6, (CEntity*)param_1); // 0x5130c0
-    param_1->m_nGunFiringTime = gTimeMs;
+    AudioEngine.ReportWeaponEvent(0x95, iVar6, (CEntity*)vehicle); // 0x5130c0
+    vehicle->m_nGunFiringTime = gTimeMs;
 }
 
 // 0x70f430
-void CVehicle::Func_70f430(int param_2, char param_3) {
+void CVehicle::FireUnguidedMissile(int ordnanceType, char useFiringRate) {
     unsigned char tmp[0x1c];
     CVector o;
     float V[3];
     float A[3];
     CVector v;
-    int iVar5 = param_2 == 1 ? this->m_nProjectileWeaponFiringTime : this->m_nAdditionalProjectileWeaponFiringTime;
-    if (param_3 == 0 || gTimeMs > (this->GetPlaneOrdnanceRateOfFire(param_2) + iVar5)) {
+    int iVar5 = ordnanceType == 1 ? this->m_nProjectileWeaponFiringTime : this->m_nAdditionalProjectileWeaponFiringTime;
+    if (useFiringRate == 0 || gTimeMs > (this->GetPlaneOrdnanceRateOfFire(ordnanceType) + iVar5)) {
         short w = this->m_modelIndex;
         if (w == 0x1a9 || w == 0x208 || w == 0x240) {
             CWeapon* weapon = new (tmp) CWeapon(0x23, 5000); // the original never runs its dtor
-            (this)->Func_70e8c0(&v.x, param_2);
+            (this)->GetPlaneOrdnancePosition(&v.x, ordnanceType);
             CMatrix* m = this->m_matrix;
             float d = m->up.y * this->m_vecMoveSpeed.y + this->m_vecMoveSpeed.x * m->up.x + m->up.z * this->m_vecMoveSpeed.z;
             float s;
@@ -5546,7 +5458,7 @@ void CVehicle::Func_70f430(int param_2, char param_3) {
             v.y = p->y + V[1];
             v.z = p->z + V[2];
             weapon->FireProjectile(this, &v, 0, 0, 0.0f);
-            p = (CVector*)(this)->Func_70e8c0(&o.x, param_2);
+            p = (CVector*)(this)->GetPlaneOrdnancePosition(&o.x, ordnanceType);
             v.x = -p->x;
             v.y = p->y;
             v.z = p->z;
@@ -5570,7 +5482,7 @@ void CVehicle::Func_70f430(int param_2, char param_3) {
                     CPad::GetPad(type)->StartShake(0xf0, 0xa0, 0);
                 }
             }
-            if (param_2 == 1) {
+            if (ordnanceType == 1) {
                 this->m_nProjectileWeaponFiringTime = gTimeMs;
                 return;
             }
@@ -5603,15 +5515,15 @@ void CVehicle::ReactToVehicleDamage(CPed* p) {
 }
 
 // 0x711d10
-void CVehicle::InflictDamage(CEntity* damager, int param_3, float param_4, CVector at) {
+void CVehicle::InflictDamage(CEntity* damager, int weaponType, float damage, CVector at) {
     char local_11 = '\0';
-    if (!CanVehicleBeDamaged(damager, param_3, &local_11)) {
+    if (!CanVehicleBeDamaged(damager, weaponType, &local_11)) {
         return;
     }
     if ((m_typeStatus & 0xf8) == 0 && 100.0 <= (double)GetPercentageProgress()) {
-        param_4 = param_4 * 0.5;
+        damage = damage * 0.5;
     }
-    if (param_4 > 10.0f) {
+    if (damage > 10.0f) {
         CEntity* player = FindPlayerPed(-1);
         if ((damager == player || (player = FindPlayerVehicle(-1, false), damager == player)) &&
             (m_typeStatus & 0xf8) != 0x28) {
@@ -5622,7 +5534,7 @@ void CVehicle::InflictDamage(CEntity* damager, int param_3, float param_4, CVect
     }
     if (damager && (damager->m_typeStatus & 7) == 3 && (m_nVehicleType == 0 || m_nVehicleType == 9)) {
         unsigned int uVar10 = 0;
-        switch (param_3) {
+        switch (weaponType) {
             case 0x16:
             case 0x17:
             case 0x19:
@@ -5650,11 +5562,11 @@ void CVehicle::InflictDamage(CEntity* damager, int param_3, float param_4, CVect
         }
         if (!skip && uVar10 != 0 && (m_vehicleFlagBytes[3] & 0x80) == 0 && (rand() & 0x7f) < (int)uVar10) {
             if (m_nVehicleType == 9) {
-                BurstTyre((unsigned char)(Func_711c40(at.x, at.y) + '\r'), 0);
+                BurstTyre((unsigned char)(GetWheelNearestToPoint(at.x, at.y) + '\r'), 0);
             } else {
                 int iVar6 = GetVehicleAppearance();
                 if (iVar6 == 1) {
-                    BurstTyre((unsigned char)(Func_711c40(at.x, at.y) + '\r'), iVar6);
+                    BurstTyre((unsigned char)(GetWheelNearestToPoint(at.x, at.y) + '\r'), iVar6);
                 }
             }
         }
@@ -5675,25 +5587,25 @@ void CVehicle::InflictDamage(CEntity* damager, int param_3, float param_4, CVect
             local_34.y = at.y - local_28.y;
             local_34.z = at.z - local_28.z;
             if (local_34.Magnitude() < 0.25f) {
-                param_4 = m_fHealth;
-                if (param_4 >= 1100.0f) {
-                    param_4 = 1100.0f;
+                damage = m_fHealth;
+                if (damage >= 1100.0f) {
+                    damage = 1100.0f;
                 }
             }
         }
     }
     if ((m_nVehicleSubType == 3 || m_nVehicleSubType == 4) && (m_vehicleLowerFlagBytes[0] & 0x80) == 0 &&
-        param_3 != 0x33 && param_3 != 0x10 && param_3 != 0x13 && param_3 != 0x14) {
-        param_4 = param_4 * 0.4000000059604645;
+        weaponType != 0x33 && weaponType != 0x10 && weaponType != 0x13 && weaponType != 0x14) {
+        damage = damage * 0.4000000059604645;
     }
     if (m_fHealth > 0.0f) {
-        m_vehicleAudio.m_Sound.field_2_lo = (char)param_3;
+        m_vehicleAudio.m_Sound.field_2_lo = (char)weaponType;
         if (damager) {
             m_pLastDamageEntity = damager;
             damager->RegisterReference(&m_pLastDamageEntity);
         }
         CEntity** piVar9 = 0;
-        if (m_fHealth <= param_4) {
+        if (m_fHealth <= damage) {
             m_fHealth = 0.0f;
             CEntity* player = FindPlayerPed(-1);
             if (damager == player) {
@@ -5707,7 +5619,7 @@ void CVehicle::InflictDamage(CEntity* damager, int param_3, float param_4, CVect
                 }
                 ReportCrime(uVar12, this, (CPed*)damager);
             }
-            if (param_3 != 0x33) {
+            if (weaponType != 0x33) {
                 BlowUpCar(damager, 0);
             } else {
                 unsigned short uVar5 = rand();
@@ -5717,10 +5629,10 @@ void CVehicle::InflictDamage(CEntity* damager, int param_3, float param_4, CVect
         } else {
             float fVar1 = m_fHealth;
             unsigned int uVar10 = (unsigned int)(m_typeStatus >> 3);
-            m_fHealth = m_fHealth - param_4;
+            m_fHealth = m_fHealth - damage;
             if ((uVar10 == 0 || uVar10 - 2 < 2) && damager && (damager->m_typeStatus & 7) == 3) {
                 if (m_driver != 0) {
-                    CEventVehicleDamageWeapon ev(this, damager, param_3);
+                    CEventVehicleDamageWeapon ev(this, damager, weaponType);
                     m_driver->m_intelligence->GetEventGroup()->Add(&ev, false);
                 }
                 if (m_nMaxPassengers != 0) {
@@ -5728,7 +5640,7 @@ void CVehicle::InflictDamage(CEntity* damager, int param_3, float param_4, CVect
                     CPed** ppPassenger = m_passengers;
                     do {
                         if (*ppPassenger != 0) {
-                            CEventVehicleDamageWeapon ev(this, damager, param_3);
+                            CEventVehicleDamageWeapon ev(this, damager, weaponType);
                             (*ppPassenger)->m_intelligence->GetEventGroup()->Add(&ev, false);
                         }
                         iPass++;
@@ -5799,7 +5711,7 @@ void CVehicle::KillPedsGettingInVehicle() {
 
 // 0x712740
 // name: Android CVehicle::FlyingControl(flightModel, yaw, pitch, roll, ...); callers pass modes 1/3/5/6 (plane, boat, heli)
-void CVehicle::FlyingControl(int param_2, float param_3, float param_4, float param_5, float param_6) {
+void CVehicle::FlyingControl(int flightModel, float yawControl, float pitchControl, float rollControl, float throttleControl) {
     CVehicle* param_1 = (CVehicle*)((intptr_t)this);
     float fVar1;
     float fVar2;
@@ -5881,7 +5793,7 @@ void CVehicle::FlyingControl(int param_2, float param_3, float param_4, float pa
     local_3c.y = local_3c.y + param_1->m_vecMoveSpeed.y;
     local_3c.z = local_3c.z + param_1->m_vecMoveSpeed.z;
     Multiply3x3_MV(&local_70, param_1->m_matrix, &param_1->m_vecCentreOfMass);
-    switch (param_2) {
+    switch (flightModel) {
         case 0:
             pMat = param_1->m_matrix;
             fVar19 = (double)local_3c.Magnitude();
@@ -5922,31 +5834,31 @@ void CVehicle::FlyingControl(int param_2, float param_3, float param_4, float pa
             ((CPhysical*)((intptr_t)this))->ApplyTurnForce(MakeVector(fVar2, fVar16, local_28.z), MakeVector(local_64.x, local_64.y, local_64.z));
             fVar18 = (double)DotProduct(local_3c, param_1->m_matrix->at);
             fVar16 = (float)((fVar18 * (-1.0)) / (double)(float)fVar19);
-            param_4 = 0.0;
+            pitchControl = 0.0;
             if (pad != 0) {
                 sVar8 = pad->GetSteeringUpDown();
-                param_4 = (float)(int)sVar8 * (float)-1.0 * (float)0.0078125;
+                pitchControl = (float)(int)sVar8 * (float)-1.0 * (float)0.0078125;
             }
             pMat = param_1->m_matrix;
-            local_28.z = (fVar16 * (float)0.0020000000949949026 + param_4 * (float)0.0010000000474974513) * fVar1 *
+            local_28.z = (fVar16 * (float)0.0020000000949949026 + pitchControl * (float)0.0010000000474974513) * fVar1 *
                        param_1->m_turnMass * gTimeStep;
             local_28.x = local_28.z * pMat->at.x;
             local_28.y = local_28.z * pMat->at.y;
             local_28.z = local_28.z * pMat->at.z;
             ((CPhysical*)((intptr_t)this))->ApplyTurnForce(MakeVector(local_28.x, local_28.y, local_28.z), MakeVector(arm.x, arm.y, arm.z));
-            param_6 = gTimeStep *
+            throttleControl = gTimeStep *
                       (fVar16 * (float)3.5 + (float)0.5) * (float)0.05 * fVar1 * param_1->m_mass;
             if (((param_1->m_typeStatus >> 3 == 0) || (param_1->m_typeStatus >> 3 == 8)) &&
-                (gTimeStep * (float)0.00800000037997961 * param_1->m_mass < param_6)) {
+                (gTimeStep * (float)0.00800000037997961 * param_1->m_mass < throttleControl)) {
                 fVar19 = (double)HeightAboveCeiling((param_1->m_matrix == 0 ? param_1->m_placement.z : param_1->m_matrix->pos.z), 0);
                 if ((double)0.0f < fVar19) {
-                    param_6 = gTimeStep * (float)0.007200000341981649 * param_1->m_mass;
+                    throttleControl = gTimeStep * (float)0.007200000341981649 * param_1->m_mass;
                 }
             }
             pMat = param_1->m_matrix;
-            fVar16 = param_6 * pMat->at.x;
-            fVar1 = pMat->at.y * param_6;
-            local_64.z = param_6 * pMat->at.z;
+            fVar16 = throttleControl * pMat->at.x;
+            fVar1 = pMat->at.y * throttleControl;
+            local_64.z = throttleControl * pMat->at.z;
             local_3c.z = (float)2.0;
             local_3c.x = pMat->at.x * local_3c.z;
             local_3c.y = pMat->at.y * local_3c.z;
@@ -5965,21 +5877,21 @@ void CVehicle::FlyingControl(int param_2, float param_3, float param_4, float pa
         case 3:
         case 4:
         case 5:
-            if ((-9999.99f == param_3) && (param_3 = 0.0, pad != 0)) {
+            if ((-9999.99f == yawControl) && (yawControl = 0.0, pad != 0)) {
                 sVar8 = pad->GetSteeringLeftRight();
-                param_3 = (float)(int)sVar8 * (float)0.0078125;
+                yawControl = (float)(int)sVar8 * (float)0.0078125;
             }
-            if ((-9999.99f == param_4) && (param_4 = 0.0, pad != 0)) {
+            if ((-9999.99f == pitchControl) && (pitchControl = 0.0, pad != 0)) {
                 sVar8 = pad->GetSteeringUpDown();
-                param_4 = (float)(int)sVar8 * (float)0.0078125;
+                pitchControl = (float)(int)sVar8 * (float)0.0078125;
                 sVar8 = pad->GetCarGunUpDown();
                 local_2c = fabs((float)(int)sVar8);
                 if (1.0f < local_2c) {
                     sVar8 = pad->GetCarGunUpDown();
-                    param_4 = (float)-(int)sVar8 * (float)0.0078125;
+                    pitchControl = (float)-(int)sVar8 * (float)0.0078125;
                 }
             }
-            fVar19 = atan2((double)param_4, (double)param_3);
+            fVar19 = atan2((double)pitchControl, (double)yawControl);
             local_30 = (float)fVar19;
             local_2c = 1.0;
             if ((local_30 <= (float)-0.7853981852531433) || ((float)0.7853981852531433 < local_30)) {
@@ -6012,7 +5924,7 @@ void CVehicle::FlyingControl(int param_2, float param_3, float param_4, float pa
             }
             pMat = param_1->m_matrix;
             local_28.x = pMat->up.x;
-            param_3 = local_2c * param_3;
+            yawControl = local_2c * yawControl;
             local_28.y = pMat->up.y;
             local_28.z = pMat->up.z;
             fVar1 = -local_2c;
@@ -6023,7 +5935,7 @@ void CVehicle::FlyingControl(int param_2, float param_3, float param_4, float pa
             local_64.z = local_28.z * local_64.z;
             local_2c = local_28.z * local_3c.z + local_28.y * local_3c.y + local_3c.x * local_28.x;
             upSpeedSq = local_2c * local_2c;
-            if (param_2 == 1) {
+            if (flightModel == 1) {
                 local_10 = (float)0.5 * 0.0;
                 local_1c = local_10 * (float)0.00800000037997961;
                 local_18 = (float)0.00800000037997961 * local_10;
@@ -6037,10 +5949,10 @@ void CVehicle::FlyingControl(int param_2, float param_3, float param_4, float pa
                 local_c = local_10;
                 ((CPhysical*)((intptr_t)this))->ApplyMoveForce(MakeVector(local_58, local_54, local_50));
             }
-            if ((-9999.99f == param_6) && (param_6 = 0.0, pad != 0)) {
+            if ((-9999.99f == throttleControl) && (throttleControl = 0.0, pad != 0)) {
                 sVar8 = pad->GetAccelerate();
                 sVar9 = pad->GetBrake();
-                param_6 = (float)((int)sVar8 - (int)sVar9) / (float)255.0;
+                throttleControl = (float)((int)sVar8 - (int)sVar9) / (float)255.0;
             }
             if ((param_1->m_nVehicleType != 0) ||
                 (((((sVar8 = param_1->m_modelIndex, sVar8 != 0x21b &&
@@ -6049,50 +5961,50 @@ void CVehicle::FlyingControl(int param_2, float param_3, float param_4, float pa
                     (((CAutomobile*)param_1)->m_fWheelsSuspensionCompression[2] == 1.0 && (((CAutomobile*)param_1)->m_fWheelsSuspensionCompression[3] == 1.0))) &&
                    (sVar8 != 0x1cc ||
                      ((param_1->m_physicalFlags & 0x100) == 0 || ((float)0.20000000298023224 < local_2c)))) ||
-                  (0.0 < param_6))) {
+                  (0.0 < throttleControl))) {
                 sVar8 = param_1->m_modelIndex;
                 tFlyingHandlingData* fly = param_1->m_pFlyingHandlingData;
                 if (sVar8 == 0x21b) {
-                    param_6 = fly->m_fThrust * param_6;
+                    throttleControl = fly->m_fThrust * throttleControl;
                 } else {
-                    param_6 = fly->m_fThrust * (float)0.5 * (param_6 + 1.0);
+                    throttleControl = fly->m_fThrust * (float)0.5 * (throttleControl + 1.0);
                 }
                 if ((0.0 < local_2c) && (fly->m_fThrustFallOff < 1.0)) {
                     if (0.0 < fly->m_fThrustFallOff == (fly->m_fThrustFallOff == 0.0)) {
                         fVar16 = local_2c + fly->m_fThrustFallOff;
                         if (0.0 <= 1.0 - fVar16 * (float)3.0 * fVar16) {
                             fVar16 = fly->m_fThrustFallOff + local_2c;
-                            param_6 = (1.0 - (float)3.0 * fVar16 * fVar16) * param_6;
+                            throttleControl = (1.0 - (float)3.0 * fVar16 * fVar16) * throttleControl;
                         } else {
-                            param_6 = param_6 * 0.0;
+                            throttleControl = throttleControl * 0.0;
                         }
                     } else {
                         fVar16 = local_2c - fly->m_fThrustFallOff;
                         if (0.0 <= 1.0 - fVar16 * (float)0.6499999761581421 * fVar16) {
                             fVar16 = local_2c - fly->m_fThrustFallOff;
-                            param_6 = (1.0 - (float)0.6499999761581421 * fVar16 * fVar16) * param_6;
+                            throttleControl = (1.0 - (float)0.6499999761581421 * fVar16 * fVar16) * throttleControl;
                         } else {
-                            param_6 = param_6 * 0.0;
+                            throttleControl = throttleControl * 0.0;
                         }
                     }
                 }
-            } else if ((0.0 <= param_6) ||
+            } else if ((0.0 <= throttleControl) ||
                        (fVar19 = (double)DotProduct(param_1->m_matrix->up, param_1->m_vecMoveSpeed),
                         (double)0.02f <= fVar19)) {
-                param_6 = 0.0;
+                throttleControl = 0.0;
             } else {
-                param_6 = param_6 - local_2c * (float)7.760000228881836;
-                if (param_6 <= 0.0) {
-                    param_6 = param_6 * param_1->m_pFlyingHandlingData->m_fThrust;
+                throttleControl = throttleControl - local_2c * (float)7.760000228881836;
+                if (throttleControl <= 0.0) {
+                    throttleControl = throttleControl * param_1->m_pFlyingHandlingData->m_fThrust;
                 } else {
-                    param_6 = param_1->m_pFlyingHandlingData->m_fThrust * 0.0;
+                    throttleControl = param_1->m_pFlyingHandlingData->m_fThrust * 0.0;
                 }
             }
             dVar4 = 0.30000001192092896;
-            if ((param_2 == 4) || (dVar4 = 0.1f, param_2 == 5)) {
-                param_6 = param_6 * (float)dVar4;
+            if ((flightModel == 4) || (dVar4 = 0.1f, flightModel == 5)) {
+                throttleControl = throttleControl * (float)dVar4;
             }
-            fVar16 = param_6;
+            fVar16 = throttleControl;
             pMat = param_1->m_matrix;
             local_28.x = pMat->up.x;
             local_28.y = pMat->up.y;
@@ -6116,9 +6028,9 @@ void CVehicle::FlyingControl(int param_2, float param_3, float param_4, float pa
             }
             fVar2 = (float)0.00800000037997961;
             local_4c = param_1->m_mass;
-            local_10 = local_4c * param_6 * local_28.x * fVar2;
-            local_c = local_28.y * fVar2 * param_6 * local_4c;
-            local_8 = local_4c * param_6 * fVar2 * local_28.z;
+            local_10 = local_4c * throttleControl * local_28.x * fVar2;
+            local_c = local_28.y * fVar2 * throttleControl * local_4c;
+            local_8 = local_4c * throttleControl * fVar2 * local_28.z;
             local_1c = gTimeStep * local_10;
             local_18 = local_c * gTimeStep;
             local_14 = gTimeStep * local_8;
@@ -6148,20 +6060,20 @@ void CVehicle::FlyingControl(int param_2, float param_3, float param_4, float pa
             fVar19 = (double)DotProduct(*uVar10, pMat->right);
             local_30 = (float)(fVar19 * (-1.0));
             if (param_1->m_modelIndex == 0x21b) {
-                if (param_6 < local_2c) {
-                    param_6 = local_2c;
+                if (throttleControl < local_2c) {
+                    throttleControl = local_2c;
                 }
-                if ((local_2c <= 0.0) && (param_6 = fVar16, local_2c < fVar16)) {
-                    param_6 = local_2c;
+                if ((local_2c <= 0.0) && (throttleControl = fVar16, local_2c < fVar16)) {
+                    throttleControl = local_2c;
                 }
                 local_4c = fabs(local_30);
                 fVar16 = param_1->m_pFlyingHandlingData->m_fYawStab * local_30 * local_4c;
-                param_6 = param_1->m_pFlyingHandlingData->m_fYaw * param_3 * param_6;
+                throttleControl = param_1->m_pFlyingHandlingData->m_fYaw * yawControl * throttleControl;
             } else {
                 fVar16 = param_1->m_pFlyingHandlingData->m_fYawStab * local_30 * fabs(local_30);
-                param_6 = param_1->m_pFlyingHandlingData->m_fYaw * param_3 * local_2c;
+                throttleControl = param_1->m_pFlyingHandlingData->m_fYaw * yawControl * local_2c;
             }
-            fVar16 = (param_6 + fVar16) * param_1->m_turnMass * gTimeStep;
+            fVar16 = (throttleControl + fVar16) * param_1->m_turnMass * gTimeStep;
             local_28.x = fVar16 * local_28.x;
             local_28.y = local_28.y * fVar16;
             local_28.z = fVar16 * local_28.z;
@@ -6170,12 +6082,12 @@ void CVehicle::FlyingControl(int param_2, float param_3, float param_4, float pa
             local_8 = local_64.z + local_70.z;
             ((CPhysical*)((intptr_t)this))->ApplyTurnForce(MakeVector(local_28.x, local_28.y, local_28.z), MakeVector(local_10, local_c, local_8));
             pMat = param_1->m_matrix;
-            if (-9999.99f == param_5) {
-                param_5 = param_1->m_pFlyingHandlingData->m_fRoll * param_3;
+            if (-9999.99f == rollControl) {
+                rollControl = param_1->m_pFlyingHandlingData->m_fRoll * yawControl;
             } else {
-                param_5 = param_5 * param_1->m_pFlyingHandlingData->m_fRoll;
+                rollControl = rollControl * param_1->m_pFlyingHandlingData->m_fRoll;
             }
-            local_28.z = param_5 * local_2c * param_1->m_turnMass * gTimeStep;
+            local_28.z = rollControl * local_2c * param_1->m_turnMass * gTimeStep;
             local_28.x = local_28.z * pMat->right.x;
             local_28.y = pMat->right.y * local_28.z;
             local_28.z = local_28.z * pMat->right.z;
@@ -6188,7 +6100,7 @@ void CVehicle::FlyingControl(int param_2, float param_3, float param_4, float pa
             local_8c.z = 1.0;
             pVec = (&(local_b0 = CrossProduct(param_1->m_matrix->up, local_8c)));
             local_28.x = pVec->x;
-            param_6 = 1.0;
+            throttleControl = 1.0;
             local_28.y = pVec->y;
             local_28.z = pVec->z;
             pMat = param_1->m_matrix;
@@ -6199,14 +6111,14 @@ void CVehicle::FlyingControl(int param_2, float param_3, float param_4, float pa
                 local_28.z = fVar16 * local_28.z;
             }
             if (0.0 < pMat->right.z) {
-                param_6 = -1.0f;
+                throttleControl = -1.0f;
             }
             local_10 = pMat->at.x + local_70.x;
             local_c = pMat->at.y + local_70.y;
             local_8 = pMat->at.z + local_70.z;
             local_14 = (1.0 - fabs(pMat->up.z)) *
                        (1.0 - (pMat->right.z * local_28.z + local_28.x * pMat->right.x + pMat->right.y * local_28.y)) *
-                       param_6 * param_1->m_pFlyingHandlingData->m_fRollStab * param_1->m_turnMass *
+                       throttleControl * param_1->m_pFlyingHandlingData->m_fRollStab * param_1->m_turnMass *
                        (float)0.5 * gTimeStep;
             local_1c = local_14 * pMat->right.x;
             local_18 = pMat->right.y * local_14;
@@ -6218,7 +6130,7 @@ void CVehicle::FlyingControl(int param_2, float param_3, float param_4, float pa
             local_28.z = pMat->at.z;
             uVar10 = ((CPhysical*)((intptr_t)this))->GetSpeedAtPoint(&local_98,MakeVector(fVar2, fVar3, local_64.z));
             fVar19 = (double)DotProduct(*uVar10, pMat->at);
-            fVar16 = (param_1->m_pFlyingHandlingData->m_fPitch * fVar1 * param_4 * local_2c +
+            fVar16 = (param_1->m_pFlyingHandlingData->m_fPitch * fVar1 * pitchControl * local_2c +
                       param_1->m_pFlyingHandlingData->m_fPitchStab * (float)(fVar19 * (-1.0)) * fabs((float)(fVar19 * (-1.0)))) *
                      param_1->m_turnMass *
                      gTimeStep;
@@ -6249,19 +6161,19 @@ void CVehicle::FlyingControl(int param_2, float param_3, float param_4, float pa
                 ((CPlane*)param_1)->m_StallCounter = ((CPlane*)param_1)->m_StallCounter + iVar13;
             }
             fh = param_1->m_pFlyingHandlingData;
-            param_3 = fh->m_fFormLift;
-            if (param_2 == 1) {
-                if (g_94bbd0 * (float)0.00800000037997961 < param_3 * upSpeedSq) {
-                    param_3 = (g_94bbd0 * (float)0.00800000037997961) / upSpeedSq;
+            yawControl = fh->m_fFormLift;
+            if (flightModel == 1) {
+                if (FLYING_UPSPEED_FORCE_LIMIT_MULT * (float)0.00800000037997961 < yawControl * upSpeedSq) {
+                    yawControl = (FLYING_UPSPEED_FORCE_LIMIT_MULT * (float)0.00800000037997961) / upSpeedSq;
                 }
             } else if ((iVar12 == 4) && (((CPlane*)param_1)->m_LandingGearAngle < 1.0)) {
-                param_3 = fh->m_fGearDownL * param_3;
+                yawControl = fh->m_fGearDownL * yawControl;
             }
-            param_6 = gTimeStep *
-                      (fh->m_fAttackLift * (float)fVar19 * fVar16 + param_3) * upSpeedSq *
+            throttleControl = gTimeStep *
+                      (fh->m_fAttackLift * (float)fVar19 * fVar16 + yawControl) * upSpeedSq *
                       param_1->m_mass;
-            if (gTimeStep * (float)0.00800000037997961 * param_1->m_mass < param_6) {
-                fVar19 = (double)HeightAboveCeiling((param_1->m_matrix == 0 ? param_1->m_placement.z : param_1->m_matrix->pos.z), param_2);
+            if (gTimeStep * (float)0.00800000037997961 * param_1->m_mass < throttleControl) {
+                fVar19 = (double)HeightAboveCeiling((param_1->m_matrix == 0 ? param_1->m_placement.z : param_1->m_matrix->pos.z), flightModel);
                 if ((double)0.0f < fVar19) {
                     fVar18 = (double)HeightAboveCeiling((param_1->m_matrix == 0 ? param_1->m_placement.z : param_1->m_matrix->pos.z), extraout_EDX);
                     fVar19 = (double)0;
@@ -6269,13 +6181,13 @@ void CVehicle::FlyingControl(int param_2, float param_3, float param_4, float pa
                         fVar19 = (double)HeightAboveCeiling((param_1->m_matrix == 0 ? param_1->m_placement.z : param_1->m_matrix->pos.z), extraout_EDX_00);
                         fVar19 = (double)1 - fVar19 / 50.0;
                     }
-                    param_6 = (float)(fVar19 * 0.00800000037997961 * (double)gTimeStep *
+                    throttleControl = (float)(fVar19 * 0.00800000037997961 * (double)gTimeStep *
                                       (double)param_1->m_mass);
                 }
             }
-            local_10 = pMat->at.x * param_6;
-            local_c = pMat->at.y * param_6;
-            local_8 = param_6 * pMat->at.z;
+            local_10 = pMat->at.x * throttleControl;
+            local_c = pMat->at.y * throttleControl;
+            local_8 = throttleControl * pMat->at.z;
             ((CPhysical*)((intptr_t)this))->ApplyMoveForce(MakeVector(local_10, local_c, local_8));
             break;
         case 2:
@@ -6286,60 +6198,60 @@ void CVehicle::FlyingControl(int param_2, float param_3, float param_4, float pa
             *local_74 = fVar16 * *local_74;
             param_1->m_vecMoveSpeed.y = fVar16 * param_1->m_vecMoveSpeed.y;
             param_1->m_vecMoveSpeed.z = fVar16 * param_1->m_vecMoveSpeed.z;
-            if (param_2 == 8) {
+            if (flightModel == 8) {
                 fVar19 = (double)DotProduct(local_3c, param_1->m_matrix->up);
                 fVar16 = local_2c;
                 local_30 = (float)fVar19;
-                if ((-9999.99f == param_6) && (param_6 = 0.0, pad != 0)) {
+                if ((-9999.99f == throttleControl) && (throttleControl = 0.0, pad != 0)) {
                     sVar8 = pad->GetAccelerate();
                     sVar9 = pad->GetBrake();
-                    param_6 = (float)((int)sVar8 - (int)sVar9) / (float)255.0;
+                    throttleControl = (float)((int)sVar8 - (int)sVar9) / (float)255.0;
                 }
-                if ((0.0 < local_30) || (0.0 < param_6)) {
-                    param_6 = (param_6 - local_30 * param_1->m_pFlyingHandlingData->m_fThrustFallOff) *
+                if ((0.0 < local_30) || (0.0 < throttleControl)) {
+                    throttleControl = (throttleControl - local_30 * param_1->m_pFlyingHandlingData->m_fThrustFallOff) *
                               param_1->m_pFlyingHandlingData->m_fThrust;
                 } else {
                     fh = param_1->m_pFlyingHandlingData;
-                    param_6 = param_6 - fh->m_fThrustFallOff * (float)8.0 * local_30;
-                    if (param_6 <= 0.0) {
-                        param_6 = param_6 * fh->m_fThrust;
+                    throttleControl = throttleControl - fh->m_fThrustFallOff * (float)8.0 * local_30;
+                    if (throttleControl <= 0.0) {
+                        throttleControl = throttleControl * fh->m_fThrust;
                     } else {
-                        param_6 = fh->m_fThrust * 0.0;
+                        throttleControl = fh->m_fThrust * 0.0;
                     }
                 }
                 pMat = param_1->m_matrix;
                 local_14 = param_1->m_mass;
-                local_1c = local_14 * param_6 * pMat->up.x;
-                local_18 = local_14 * pMat->up.y * param_6;
-                local_14 = local_14 * param_6 * pMat->up.z;
+                local_1c = local_14 * throttleControl * pMat->up.x;
+                local_18 = local_14 * pMat->up.y * throttleControl;
+                local_14 = local_14 * throttleControl * pMat->up.z;
                 local_10 = gTimeStep * local_1c;
                 local_c = local_18 * gTimeStep;
                 local_8 = gTimeStep * local_14;
                 ((CPhysical*)((intptr_t)this))->ApplyMoveForce(MakeVector(local_10, local_c, local_8));
                 pMat = param_1->m_matrix;
-                local_10 = g_94ba28 * pMat->up.x;
-                local_c = pMat->up.y * g_94ba28;
-                local_8 = g_94ba28 * pMat->up.z;
+                local_10 = AUTOGYRO_ROTORTILT_ANGLE * pMat->up.x;
+                local_c = pMat->up.y * AUTOGYRO_ROTORTILT_ANGLE;
+                local_8 = AUTOGYRO_ROTORTILT_ANGLE * pMat->up.z;
                 local_64.y = pMat->at.y - local_c;
                 local_64.z = pMat->at.z - local_8;
                 local_64.x = pMat->at.x - local_10;
                 local_64.Normalise();
                 local_30 = local_64.z * local_3c.z + local_64.y * local_3c.y + local_3c.x * local_64.x;
-                param_6 = 0.22f;
+                throttleControl = 0.22f;
                 if (param_1->m_nVehicleType == 0) {
-                    fVar1 = -g_94ba18;
-                    param_6 = local_30;
+                    fVar1 = -AUTOGYRO_ROTORSPIN_MULTLIMIT;
+                    throttleControl = local_30;
                     if (local_30 < fVar1) {
-                        param_6 = fVar1;
+                        throttleControl = fVar1;
                     }
-                    if (param_6 <= (float)0.0) {
+                    if (throttleControl <= (float)0.0) {
                         if (local_30 < fVar1) {
                             local_30 = fVar1;
                         }
                     } else {
                         local_30 = 0.0;
                     }
-                    fVar1 = ((CAutomobile*)param_1)->m_wheelSpeed[1] - gTimeStep * g_94ba14 * local_30;
+                    fVar1 = ((CAutomobile*)param_1)->m_wheelSpeed[1] - gTimeStep * AUTOGYRO_ROTORSPIN_MULT * local_30;
                     ((CAutomobile*)param_1)->m_wheelSpeed[1] = fVar1;
                     fVar19 = pow((double)0.997f, (double)gTimeStep);
                     fVar1 = (float)fVar19 * fVar1;
@@ -6351,9 +6263,9 @@ void CVehicle::FlyingControl(int param_2, float param_3, float param_4, float pa
                     } else {
                         *(unsigned int*)&((CAutomobile*)param_1)->m_wheelSpeed[1] = 0.4f;
                     }
-                    param_6 = ((CAutomobile*)param_1)->m_wheelSpeed[1];
+                    throttleControl = ((CAutomobile*)param_1)->m_wheelSpeed[1];
                 }
-                fVar1 = param_6 * g_94ba20 - local_30 * g_94ba24;
+                fVar1 = throttleControl * AUTOGYRO_ROTORLIFT_MULT - local_30 * AUTOGYRO_ROTORLIFT_FALLOFF;
                 fVar2 = (float)0.00800000037997961;
                 local_8 = param_1->m_mass;
                 local_10 = local_8 * fVar1 * local_64.x * fVar2;
@@ -6404,14 +6316,14 @@ void CVehicle::FlyingControl(int param_2, float param_3, float param_4, float pa
                 if (0.0 < local_30) {
                     local_30 = local_30 + local_30;
                 }
-                if ((-9999.99f == param_6) && (param_6 = 0.0, pad != 0)) {
+                if ((-9999.99f == throttleControl) && (throttleControl = 0.0, pad != 0)) {
                     sVar8 = pad->GetAccelerate();
                     sVar9 = pad->GetBrake();
-                    param_6 = (float)((int)sVar8 - (int)sVar9) / (float)255.0;
+                    throttleControl = (float)((int)sVar8 - (int)sVar9) / (float)255.0;
                     sVar8 = pad->GetCarGunUpDown();
                     if (1.0f < fabs((float)(int)sVar8)) {
                         sVar8 = pad->GetCarGunUpDown();
-                        param_6 = (float)(int)sVar8 * (float)0.0078125;
+                        throttleControl = (float)(int)sVar8 * (float)0.0078125;
                     }
                 }
                 fVar16 = param_1->m_pFlyingHandlingData->m_fThrust;
@@ -6427,18 +6339,18 @@ void CVehicle::FlyingControl(int param_2, float param_3, float param_4, float pa
                 local_18 = local_c * gTimeStep;
                 local_14 = gTimeStep * local_8;
                 ((CPhysical*)((intptr_t)this))->ApplyMoveForce(MakeVector(local_1c, local_18, local_14));
-                param_6 = (fVar16 * param_6 + fVar1) - param_1->m_pFlyingHandlingData->m_fThrustFallOff * local_30;
-                fVar19 = (double)HeightAboveCeiling((param_1->m_matrix == 0 ? param_1->m_placement.z : param_1->m_matrix->pos.z), param_2);
+                throttleControl = (fVar16 * throttleControl + fVar1) - param_1->m_pFlyingHandlingData->m_fThrustFallOff * local_30;
+                fVar19 = (double)HeightAboveCeiling((param_1->m_matrix == 0 ? param_1->m_placement.z : param_1->m_matrix->pos.z), flightModel);
                 if ((double)0.0f < fVar19) {
-                    fVar19 = (double)HeightAboveCeiling((extraout_EDX_01 == 0 ? param_1->m_placement.z : extraout_EDX_01->pos.z), param_2);
-                    param_6 = (float)((10.0 / (fVar19 + 10.0)) *
-                                      (double)param_6);
+                    fVar19 = (double)HeightAboveCeiling((extraout_EDX_01 == 0 ? param_1->m_placement.z : extraout_EDX_01->pos.z), flightModel);
+                    throttleControl = (float)((10.0 / (fVar19 + 10.0)) *
+                                      (double)throttleControl);
                 }
                 fVar16 = (float)0.00800000037997961;
                 local_8 = param_1->m_mass;
-                local_10 = local_8 * param_6 * local_28.x * fVar16;
-                local_c = param_6 * local_28.y * fVar16 * local_8;
-                local_8 = local_8 * param_6 * fVar16 * local_28.z;
+                local_10 = local_8 * throttleControl * local_28.x * fVar16;
+                local_c = throttleControl * local_28.y * fVar16 * local_8;
+                local_8 = local_8 * throttleControl * fVar16 * local_28.z;
                 local_1c = gTimeStep * local_10;
                 local_18 = local_c * gTimeStep;
                 local_14 = gTimeStep * local_8;
@@ -6549,20 +6461,20 @@ void CVehicle::FlyingControl(int param_2, float param_3, float param_4, float pa
                 fVar16 = local_2c;
             }
             if (CHeli::TestForNewRandomHelisTimer == '\0') {
-                if ((-9999.99f == param_4) && (param_4 = 0.0, pad != 0)) {
+                if ((-9999.99f == pitchControl) && (pitchControl = 0.0, pad != 0)) {
                     sVar8 = pad->GetSteeringUpDown();
-                    param_4 = (float)(int)sVar8 * (float)0.0078125;
+                    pitchControl = (float)(int)sVar8 * (float)0.0078125;
                 }
-                if ((-9999.99f == param_5) && (param_5 = 0.0, pad != 0)) {
+                if ((-9999.99f == rollControl) && (rollControl = 0.0, pad != 0)) {
                     sVar8 = pad->GetSteeringLeftRight();
-                    param_5 = (float)-(int)sVar8 * (float)0.0078125;
+                    rollControl = (float)-(int)sVar8 * (float)0.0078125;
                 }
-                if ((-9999.99f == param_3) && (param_3 = 0.0, pad != 0)) {
+                if ((-9999.99f == yawControl) && (yawControl = 0.0, pad != 0)) {
                     bVar7 = pad->GetLookRight();
-                    param_3 = (float)bVar7;
+                    yawControl = (float)bVar7;
                     cVar6 = pad->GetLookLeft();
                     if (cVar6 != '\0') {
-                        param_3 = -1.0f;
+                        yawControl = -1.0f;
                     }
                     sVar8 = pad->GetCarGunLeftRight();
                     if (1.0f < fabs((float)(int)sVar8)) {
@@ -6571,22 +6483,22 @@ void CVehicle::FlyingControl(int param_2, float param_3, float param_4, float pa
                     }
                 }
             } else {
-                if ((-9999.99f == param_4) && (param_4 = 0.0, pad != 0)) {
+                if ((-9999.99f == pitchControl) && (pitchControl = 0.0, pad != 0)) {
                     sVar8 = pad->GetSteeringUpDown();
-                    param_4 = (float)(int)sVar8 * (float)0.0078125;
+                    pitchControl = (float)(int)sVar8 * (float)0.0078125;
                 }
-                if ((-9999.99f == param_5) && (param_5 = 0.0, pad != 0)) {
+                if ((-9999.99f == rollControl) && (rollControl = 0.0, pad != 0)) {
                     bVar7 = pad->GetLookLeft();
-                    param_5 = (float)bVar7;
+                    rollControl = (float)bVar7;
                 }
-                if ((-9999.99f == param_3) && (param_3 = 0.0, pad != 0)) {
+                if ((-9999.99f == yawControl) && (yawControl = 0.0, pad != 0)) {
                     cVar6 = pad->GetLookRight();
                     if (cVar6 != '\0') {
-                        param_5 = -1.0f;
+                        rollControl = -1.0f;
                     }
                     sVar8 = pad->GetSteeringLeftRight();
                 LAB_00714737:
-                    param_3 = (float)(int)sVar8 * (float)0.0078125;
+                    yawControl = (float)(int)sVar8 * (float)0.0078125;
                 }
             }
             if ((param_1->m_vehicleFlagBytes[3] & 0x10) != 0) {
@@ -6594,8 +6506,8 @@ void CVehicle::FlyingControl(int param_2, float param_3, float param_4, float pa
                 fVar19 = asin((double)(fh->m_fPitch / fh->m_fAttackLift));
                 fVar19 = (double)sin((float)((float)fVar19 * 0.25));
                 fVar16 = ((float)fVar19 * fh->m_fAttackLift) / fh->m_fPitch;
-                param_4 = fVar16 * param_4;
-                param_5 = fVar16 * param_5;
+                pitchControl = fVar16 * pitchControl;
+                rollControl = fVar16 * rollControl;
             }
             pMat = param_1->m_matrix;
             local_58 = pMat->up.x + local_70.x;
@@ -6603,9 +6515,9 @@ void CVehicle::FlyingControl(int param_2, float param_3, float param_4, float pa
             local_50 = pMat->up.z + local_70.z;
             fVar16 = param_1->m_pFlyingHandlingData->m_fPitch;
             local_8 = param_1->m_turnMass;
-            local_10 = local_8 * fVar16 * param_4 * pMat->at.x;
-            local_c = pMat->at.y * param_4 * fVar16 * local_8;
-            local_8 = local_8 * fVar16 * param_4 * pMat->at.z;
+            local_10 = local_8 * fVar16 * pitchControl * pMat->at.x;
+            local_c = pMat->at.y * pitchControl * fVar16 * local_8;
+            local_8 = local_8 * fVar16 * pitchControl * pMat->at.z;
             local_1c = gTimeStep * local_10;
             local_18 = local_c * gTimeStep;
             local_14 = gTimeStep * local_8;
@@ -6616,9 +6528,9 @@ void CVehicle::FlyingControl(int param_2, float param_3, float param_4, float pa
             local_50 = pMat->right.z + local_70.z;
             fVar16 = param_1->m_pFlyingHandlingData->m_fRoll;
             local_8 = param_1->m_turnMass;
-            local_10 = local_8 * fVar16 * param_5 * pMat->at.x;
-            local_c = local_8 * pMat->at.y * param_5 * fVar16;
-            local_8 = local_8 * fVar16 * param_5 * pMat->at.z;
+            local_10 = local_8 * fVar16 * rollControl * pMat->at.x;
+            local_c = local_8 * pMat->at.y * rollControl * fVar16;
+            local_8 = local_8 * fVar16 * rollControl * pMat->at.z;
             local_1c = gTimeStep * local_10;
             local_18 = local_c * gTimeStep;
             local_14 = gTimeStep * local_8;
@@ -6639,7 +6551,7 @@ void CVehicle::FlyingControl(int param_2, float param_3, float param_4, float pa
             local_14 = gTimeStep * local_8;
             ((CPhysical*)((intptr_t)this))->ApplyMoveForce(MakeVector(local_1c, local_18, local_14));
             pMat = param_1->m_matrix;
-            local_3c.z = (param_1->m_pFlyingHandlingData->m_fYaw * param_3 +
+            local_3c.z = (param_1->m_pFlyingHandlingData->m_fYaw * yawControl +
                         param_1->m_pFlyingHandlingData->m_fYawStab * fVar16 * fabs(fVar16)) *
                        param_1->m_turnMass * gTimeStep;
             local_3c.x = local_3c.z * pMat->right.x;
@@ -6658,9 +6570,9 @@ void CVehicle::FlyingControl(int param_2, float param_3, float param_4, float pa
             local_50 = pMat->right.z + local_70.z;
             fVar16 = param_1->m_pFlyingHandlingData->m_fYaw;
             local_8 = param_1->m_turnMass;
-            local_10 = local_8 * fVar16 * param_3 * pMat->up.x;
-            local_c = pMat->up.y * param_3 * fVar16 * local_8;
-            local_8 = local_8 * fVar16 * param_3 * pMat->up.z;
+            local_10 = local_8 * fVar16 * yawControl * pMat->up.x;
+            local_c = pMat->up.y * yawControl * fVar16 * local_8;
+            local_8 = local_8 * fVar16 * yawControl * pMat->up.z;
             local_1c = gTimeStep * local_10;
             local_18 = local_c * gTimeStep;
             local_14 = gTimeStep * local_8;
@@ -6677,37 +6589,37 @@ void CVehicle::FlyingControl(int param_2, float param_3, float param_4, float pa
     local_64.z = (float)fVar19;
     
     local_80 = Multiply3x3_VM(param_1->m_vecTurnSpeed, *param_1->m_matrix);
-    param_6 = 1.0;
-    if (((param_2 == 3) || (param_2 == 4)) || (param_2 == 5)) {
+    throttleControl = 1.0;
+    if (((flightModel == 3) || (flightModel == 4)) || (flightModel == 5)) {
         fVar19 = sqrt((double)((param_1->m_vecMoveSpeed.x * param_1->m_vecMoveSpeed.x + param_1->m_vecMoveSpeed.y * param_1->m_vecMoveSpeed.y) + param_1->m_vecMoveSpeed.z * param_1->m_vecMoveSpeed.z));
         fVar19 = (double)(float)fVar19 + (double)(float)fVar19;
-    } else if (param_2 == 1) {
+    } else if (flightModel == 1) {
         fVar19 = (double)(&param_1->m_vecMoveSpeed)->Magnitude();
         fVar19 = fVar19 * 6.0;
     } else {
-        if ((param_2 != 6) && (param_2 != 8)) goto LAB_00714c95;
+        if ((flightModel != 6) && (flightModel != 8)) goto LAB_00714c95;
         fVar19 = (double)(&param_1->m_vecMoveSpeed)->Magnitude();
         fVar19 = fVar19 + 1.0;
     }
-    param_6 = (float)fVar19;
+    throttleControl = (float)fVar19;
 LAB_00714c95:
     fh = param_1->m_pFlyingHandlingData;
     if (fh->m_vecSpeedRes.x <= 0.0) {
-        fVar19 = pow((double)param_6, (double)gTimeStep);
+        fVar19 = pow((double)throttleControl, (double)gTimeStep);
         local_80.x = (float)fVar19 * local_80.x;
     } else {
         fVar19 = pow((double)(float)(local_64.x / ((fh->m_vecSpeedRes.x * local_80.x) * local_80.x + 1.0)), (double)gTimeStep);
         local_3c.x = local_80.x * (float)fVar19 - local_80.x;
     }
     if (fh->m_vecSpeedRes.y <= 0.0) {
-        fVar19 = pow((double)param_6, (double)gTimeStep);
+        fVar19 = pow((double)throttleControl, (double)gTimeStep);
         local_80.y = (float)fVar19 * local_80.y;
     } else {
         fVar19 = pow((double)(float)(local_64.y / ((fh->m_vecSpeedRes.y * local_80.y) * local_80.y + 1.0)), (double)gTimeStep);
         local_3c.y = local_80.y * (float)fVar19 - local_80.y;
     }
     if (fh->m_vecSpeedRes.z <= 0.0) {
-        fVar19 = pow((double)param_6, (double)gTimeStep);
+        fVar19 = pow((double)throttleControl, (double)gTimeStep);
         local_80.z = (float)fVar19 * local_80.z;
     } else {
         fVar19 = pow((double)(float)(local_64.z / ((fh->m_vecSpeedRes.z * local_80.z) * local_80.z + 1.0)), (double)gTimeStep);
@@ -6715,11 +6627,11 @@ LAB_00714c95:
     }
     pVec2 = Multiply3x3_MV(&local_98,param_1->m_matrix, &local_80);
     param_1->m_vecTurnSpeed.x = pVec2->x;
-    local_3c.x = param_6 * local_3c.x;
+    local_3c.x = throttleControl * local_3c.x;
     param_1->m_vecTurnSpeed.y = pVec2->y;
     param_1->m_vecTurnSpeed.z = pVec2->z;
-    local_3c.y = local_3c.y * param_6;
-    local_3c.z = param_6 * local_3c.z;
+    local_3c.y = local_3c.y * throttleControl;
+    local_3c.z = throttleControl * local_3c.z;
     if (local_3c.x != 0.0) {
         pMat = param_1->m_matrix;
         fVar16 = (float)-1.0;
@@ -6911,7 +6823,7 @@ bool CVehicle::BladeColSectorList(CPtrList* sectorList, CColModel* bladeCol, CMa
                 float absAlong = fabs(along);
                 CColPoint& contact = gSharedTempColPoints[i];
                 float tolerance;
-                if ((absAlong <= g_94ba2c + g_94ba2c) ||
+                if ((absAlong <= ROTOR_SEMI_THICKNESS + ROTOR_SEMI_THICKNESS) ||
                     (tolerance = fabs(contact.normal.z * rel.z + rel.x * contact.normal.x + contact.normal.y * rel.y) *
                                  (float)0.30000001192092896,
                      absAlong <= tolerance)) {
@@ -6949,7 +6861,7 @@ bool CVehicle::BladeColSectorList(CPtrList* sectorList, CColModel* bladeCol, CMa
                 }
             }
             if (anyHit && (entity->m_typeStatus & 7) != 3 &&
-                (g_cb92ec < gTimeMs || gTimeMs < (unsigned int)((int)g_cb92ec + -2000))) {
+                (ROTOR_LAST_COL_TIME < gTimeMs || gTimeMs < (unsigned int)((int)ROTOR_LAST_COL_TIME + -2000))) {
                 bool report = false;
                 if (this->m_typeStatus >> 3 == 0) {
                     CVector* cam = gCamera.GetGameCamPosition();
@@ -6969,7 +6881,7 @@ bool CVehicle::BladeColSectorList(CPtrList* sectorList, CColModel* bladeCol, CMa
                 }
                 if (report)
                     AudioEngine.ReportCollision((CEntity*)this, entity, 0x40, 0x3f, &point, 0, 0.15f, 1.0f, false, false);
-                g_cb92ec = RandomRange(g_94ba30, g_94ba34) + (int)gTimeMs;
+                ROTOR_LAST_COL_TIME = RandomRange(ROTOR_COL_REPORT_DELAY_MIN, ROTOR_COL_REPORT_DELAY_MAX) + (int)gTimeMs;
             }
         }
         this->m_elasticity = savedElasticity;
@@ -7008,7 +6920,7 @@ void CVehicle::SetComponentRotation(RwFrame* frame, int axis, float angle, bool 
 }
 
 // 0x715e30
-void CVehicle::ProcessBoatControl(tBoatHandlingData* boat, float* param_3, bool param_4, bool param_5) {
+void CVehicle::ProcessBoatControl(tBoatHandlingData* boat, float* prevVolume, bool boatHitWall, bool boatGrounded) {
     tBoatHandlingData* param_2 = boat;
     CVehicle* param_1 = this;
     unsigned int* puVar1;
@@ -7063,7 +6975,7 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData* boat, float* param_3, bool 
     if (this->m_nVehicleSubType == 5) {
         local_58 = (CBoat*)param_1;
     }
-    cVar9 = gBuoyancy.ProcessBuoyancyBoat(param_1, this->m_buoyancyConstant, &local_74, &local_64, param_4);
+    cVar9 = gBuoyancy.ProcessBuoyancyBoat(param_1, this->m_buoyancyConstant, &local_74, &local_64, boatHitWall);
     fVar2 = -0.6f;
     dVar8 = 0.05;
     if (cVar9 == '\0') {
@@ -7124,7 +7036,7 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData* boat, float* param_3, bool 
     }
     ((CPhysical*)((intptr_t)this))->ApplyMoveForce(MakeVector(fVar16, fVar17, fVar18));
     fVar16 = (float)0.4000000059604645;
-    if ((char)param_4 != '\0') {
+    if ((char)boatHitWall != '\0') {
         local_1c.x = local_64.x * fVar16;
         local_1c.y = local_64.y * fVar16;
         local_1c.z = fVar16 * local_64.z;
@@ -7173,7 +7085,7 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData* boat, float* param_3, bool 
             }
         }
     }
-    if (((param_5 == '\0') && (local_29 != 0)) &&
+    if (((boatGrounded == '\0') && (local_29 != 0)) &&
         (matx = this->m_matrix, 0.0 < matx->at.z)) {
         local_30 = this->m_vecMoveSpeed.y * this->m_vecMoveSpeed.y +
                    this->m_vecMoveSpeed.x * this->m_vecMoveSpeed.x +
@@ -7309,7 +7221,7 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData* boat, float* param_3, bool 
                                ((float)1.2000000476837158 - local_1c.z) * ((float)1.2000000476837158 - local_1c.z);
                 }
                 local_1c.x = local_40;
-                if (param_5 == '\0') {
+                if (boatGrounded == '\0') {
                     local_28.x = gTimeStep * local_40;
                     local_28.y = local_1c.y * gTimeStep;
                     local_28.z = gTimeStep * local_1c.z;
@@ -7354,7 +7266,7 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData* boat, float* param_3, bool 
                     Multiply3x3_MV(&local_88, this->m_matrix, &local_28);
                 }
             }
-            if ((param_5 == '\0') && bVar7) {
+            if ((boatGrounded == '\0') && bVar7) {
                 matx = this->m_matrix;
                 fVar15 = (double)DotProduct(this->m_vecMoveSpeed, matx->up);
                 local_28.y = (float)(fVar15 * (double)this->m_pHandling->m_fTractionLoss);
@@ -7443,11 +7355,11 @@ LAB_00716d69:
             ((CPhysical*)((intptr_t)this))->ApplyMoveForce(local_28);
         }
     }
-    if (((local_29 != 0) && (param_5 == '\0')) && ((char)param_4 == '\0')) {
-        DraftFunc_70ad60_70c8b0(this, 0, (tBoatHandlingData*)((intptr_t)param_2), local_68);
+    if (((local_29 != 0) && (boatGrounded == '\0')) && ((char)boatHitWall == '\0')) {
+        ApplyBoatWaterResistance(this, 0, (tBoatHandlingData*)((intptr_t)param_2), local_68);
     }
     if (((this->m_modelIndex != 0x1cc) || (this->m_f2ndSteerAngle == 0.0)) &&
-        ((char)param_4 == '\0')) {
+        ((char)boatHitWall == '\0')) {
         fVar15 = pow((double)param_2->m_vecTurnRes.x, (double)gTimeStep);
         local_1c.x = (float)fVar15;
         fVar15 = pow((double)param_2->m_vecTurnRes.y, (double)gTimeStep);
@@ -7479,8 +7391,8 @@ LAB_00716d69:
         local_28.z = matx->up.z + pvVar13->z;
         ((CPhysical*)((intptr_t)this))->ApplyTurnForce(local_1c, local_28);
     }
-    sVar10 = (short)((local_68 - *param_3) * 10000.0);
-    if (((param_5 == '\0') && (local_29 != 0)) && (0.0 < this->m_matrix->at.z)) {
+    sVar10 = (short)((local_68 - *prevVolume) * 10000.0);
+    if (((boatGrounded == '\0') && (local_29 != 0)) && (0.0 < this->m_matrix->at.z)) {
         local_3c = (double)(int)sVar10;
         fVar2 = (float)(int)sVar10 * boat->m_fWaveAudioMult;
         if ((float)200.0 < fVar2) {
@@ -7522,12 +7434,12 @@ LAB_00716d69:
             fVar15 = (double)sqrt(local_64.x * local_64.x + local_64.y * local_64.y + local_64.z * local_64.z); // the length of the buoyancy vector
             ((CAutomobile*)this)->m_fDoomHorizontalRotation = (float)fVar15; // m_nVehicleType == 0
         }
-        *param_3 = local_68;
+        *prevVolume = local_68;
     } else {
         local_58->field_630.x = local_64.x;
         local_58->field_630.y = local_64.y;
         local_58->field_630.z = local_64.z;
-        *param_3 = local_68;
+        *prevVolume = local_68;
     }
 LAB_007172e2:
     if (local_58 != 0) {
@@ -7537,7 +7449,7 @@ LAB_007172e2:
 }
 
 // 0x717310
-void CVehicle::DoBoatSplashes(float param_2) {
+void CVehicle::DoBoatSplashes(float forceMag) {
     CVehicle* param_1 = this;
     float fVar1;
     char cVar2;
@@ -7587,16 +7499,16 @@ void CVehicle::DoBoatSplashes(float param_2) {
         local_1c = (float)fVar7;
         if (local_1c < 80.0f) {
             fVar7 = sqrt((double)local_18);
-            param_2 = (float)fVar7 * (float)0.07500000298023224 * param_2;
+            forceMag = (float)fVar7 * (float)0.07500000298023224 * forceMag;
             if (this->m_modelIndex == 0x1cc) {
-                param_2 = param_2 * (float)3.0;
+                forceMag = forceMag * (float)3.0;
                 fVar1 = 0.5f;
             } else {
                 fVar1 = 1.0;
             }
-            if ((fVar1 < param_2) || (fVar1 = param_2, 0.15f < param_2)) {
-                param_2 = fVar1;
-                local_18 = param_2 * (float)0.75;
+            if ((fVar1 < forceMag) || (fVar1 = forceMag, 0.15f < forceMag)) {
+                forceMag = fVar1;
+                local_18 = forceMag * (float)0.75;
                 if ((cVar2 == '\x01') && (local_18 = local_18 + local_18, 1.0 <= local_18)) {
                     local_18 = 1.0;
                 }
@@ -7632,15 +7544,15 @@ void CVehicle::DoBoatSplashes(float param_2) {
                 local_10.z = pfVar5->m_vecMin.z;
                 colModel = ((CEntity*)((intptr_t)this))->GetColModel();
                 local_50.x = colModel->m_vecMax.x;
-                param_2 = 0.7f;
+                forceMag = 0.7f;
                 local_50.y = colModel->m_vecMax.y;
                 local_50.z = colModel->m_vecMax.z;
                 local_1c = 0.0;
                 if (this->m_modelIndex == 0x1cc) {
-                    param_2 = g_94bbd8;
-                    local_1c = g_94bbd4;
+                    forceMag = SKIMMER_SPLASH_X_MULT;
+                    local_1c = SKIMMER_SPLASH_Z_MULT;
                 }
-                local_5c.x = local_10.x * param_2;
+                local_5c.x = local_10.x * forceMag;
                 local_5c.y = local_50.y * (float)0.5;
                 local_5c.z = local_10.z * local_1c;
                 local_1c = local_5c.z;
@@ -7680,7 +7592,7 @@ void CVehicle::DoBoatSplashes(float param_2) {
                 local_38.y = local_14 * (local_10.y + local_38.y);
                 local_38.z = local_14 * (local_10.z + local_38.z);
                 gFx.prt_boatsplash->AddParticle(&local_5c, &local_38, 0.0f, &mult, -1.0f, 1.2f, 0.6f, false); // gFx +4 = 0xb125e4
-                local_68.x = local_50.x * param_2;
+                local_68.x = local_50.x * forceMag;
                 local_68.y = local_18;
                 local_68.z = local_1c;
                 CVector* pvMM2 = MultiplyMatrixWithVector(&local_50, this->m_matrix, &local_68);
@@ -7725,7 +7637,7 @@ void CVehicle::DoBoatSplashes(float param_2) {
 
 // 0x7179b0
 // name: Android CVehicle::DoSunGlare (car appearance only, sun + camera vector glare triangles); this = ecx
-void __fastcall DoSunGlare(CVehicle* param_1) {
+void __fastcall DoSunGlare(CVehicle* vehicle) {
     CColTriangle* pTri;
     short* psVar2;
     short* psVar3;
@@ -7806,14 +7718,14 @@ void __fastcall DoSunGlare(CVehicle* param_1) {
     int nExtra; // the draft kept this count in local_10 (as the float 1.4013e-45 == int 1)
     unsigned long long local_c;
 
-    if (((param_1->m_physicalFlags & 0x20000000) != 0) ||
-        (param_1->m_matrix->at.z < 0.0)) {
+    if (((vehicle->m_physicalFlags & 0x20000000) != 0) ||
+        (vehicle->m_matrix->at.z < 0.0)) {
         return;
     }
-    local_b4 = param_1;
+    local_b4 = vehicle;
     // the matrix the call below leaves in place (the original keeps it in edx, read before the call)
-    pMtx = param_1->m_matrix;
-    uVar19 = param_1->GetVehicleAppearance();
+    pMtx = vehicle->m_matrix;
+    uVar19 = vehicle->GetVehicleAppearance();
     if ((int)uVar19 != 1) {
         return;
     }
@@ -7822,7 +7734,7 @@ void __fastcall DoSunGlare(CVehicle* param_1) {
         local_38 = 0;
         pfVar13 = &pMtx->pos;
         if (pMtx == 0) {
-            pfVar13 = param_1->m_placement.GetPos();
+            pfVar13 = vehicle->m_placement.GetPos();
         }
         if (gCamera.m_matrix == 0) {
             pfVar10 = gCamera.m_placement.GetPos();
@@ -7843,7 +7755,7 @@ void __fastcall DoSunGlare(CVehicle* param_1) {
         local_28 = local_10 * local_1c;
         local_24 = local_10 * local_24;
         local_20 = local_10 * local_20;
-        pSunMtx = param_1->m_matrix;
+        pSunMtx = vehicle->m_matrix;
         local_34.x = (gSunDirs[gTimeCycleIndex][1] + local_24) * pSunMtx->right.y +
                    (gSunDirs[gTimeCycleIndex][0] + local_28) * pSunMtx->right.x +
                    (gSunDirs[gTimeCycleIndex][2] + local_20) * pSunMtx->right.z;
@@ -7853,8 +7765,8 @@ void __fastcall DoSunGlare(CVehicle* param_1) {
         local_34.z = 0.0;
         dist = (float)fVar18;
         local_34.Normalise();
-        local_40.x = param_1->m_matrix->up.x;
-        local_40.y = param_1->m_matrix->up.y;
+        local_40.x = vehicle->m_matrix->up.x;
+        local_40.y = vehicle->m_matrix->up.y;
         local_18.x = local_28;
         local_18.y = local_24;
         local_40.Normalise();
@@ -7883,8 +7795,8 @@ void __fastcall DoSunGlare(CVehicle* param_1) {
         colR = (unsigned char)(signed char)(((double)(gCurColours.m_nSunCoreRed + 510) * fVar4) / 3.0);
         colG = (unsigned char)(signed char)(((double)(gCurColours.m_nSunCoreGreen + 510) * fVar4) / 3.0);
         colB = (unsigned char)(signed char)(((double)(gCurColours.m_nSunCoreBlue + 510) * fVar4) / 3.0);
-        pCol = ((CEntity*)param_1)->GetColModel()->m_pColData;
-        ColDataGetTrianglePlanes_4149b0(pCol);
+        pCol = ((CEntity*)vehicle)->GetColModel()->m_pColData;
+        ColDataGetTrianglePlanes(pCol);
         if ((short)pCol->m_nNumTriangles + -2 < 0) {
             return;
         }
@@ -8005,11 +7917,11 @@ void __fastcall DoSunGlare(CVehicle* param_1) {
 }
 
 // 0x719ba0
-void CVehicle::Func_719ba0(int param_2) {
-    CBaseModelInfo* rec = gModelInfos[param_2];
-    char cVar1 = (char)this->Func_70d3a0(param_2, (rec->m_nFlags >> 10) & 0x1f);
+void CVehicle::RemoveVehicleUpgrade(int modelId) {
+    CBaseModelInfo* rec = gModelInfos[modelId];
+    char cVar1 = (char)this->ClearVehicleUpgradeFlags(modelId, (rec->m_nFlags >> 10) & 0x1f);
     if (cVar1 == 0) {
-        int sVar2 = gUpgradeLinks.FindOtherUpgrade(param_2);
+        int sVar2 = gUpgradeLinks.FindOtherUpgrade(modelId);
         unsigned short uVar3 = rec->m_nFlags;
         unsigned int uVar6 = (uVar3 >> 10) & 0x1f;
         if (uVar3 & 0x100) {
@@ -8021,7 +7933,7 @@ void CVehicle::Func_719ba0(int param_2) {
                 this->RemoveReplacementUpgrade(7);
             }
         } else {
-            RpClumpForAllAtomics((RpClump *)this->m_rwObject, RemoveUpgradeAtSlot_70d, (void*)(intptr_t)uVar6);
+            RpClumpForAllAtomics((RpClump *)this->m_rwObject, RemoveUpgradeCB, (void*)(intptr_t)uVar6);
         }
         if (sVar2 != -1) {
             rec = gModelInfos[sVar2];
@@ -8030,13 +7942,13 @@ void CVehicle::Func_719ba0(int param_2) {
             if (uVar3 & 0x100) {
                 this->RemoveReplacementUpgrade(uVar6);
             } else {
-                RpClumpForAllAtomics((RpClump *)this->m_rwObject, RemoveUpgradeAtSlot_70d, (void*)(intptr_t)uVar6);
+                RpClumpForAllAtomics((RpClump *)this->m_rwObject, RemoveUpgradeCB, (void*)(intptr_t)uVar6);
             }
         }
         short* psVar4 = m_anUpgrades;
         int iVar5 = 0xf;
         do {
-            if (*psVar4 == param_2) {
+            if (*psVar4 == modelId) {
                 *psVar4 = -1;
             }
             psVar4 = psVar4 + 1;
@@ -8046,7 +7958,7 @@ void CVehicle::Func_719ba0(int param_2) {
 }
 
 // 0x719ed0
-void CVehicle::UpdateTrailerLink(char param_2, char param_3) {
+void CVehicle::UpdateTrailerLink(char applyFullVelocityAtHookUp, char applyDistToSpeed) {
     CVehicle* param_1 = this;
     CAutomobile* iVar1;
     CMatrix* iVar2;
@@ -8121,7 +8033,7 @@ void CVehicle::UpdateTrailerLink(char param_2, char param_3) {
                 local_24.x = local_54.x - local_60.x;
                 local_24.y = local_54.y - local_60.y;
                 local_24.z = local_54.z - local_60.z;
-                if ((param_2 == '\0') && (param_3 != '\0')) {
+                if ((applyFullVelocityAtHookUp == '\0') && (applyDistToSpeed != '\0')) {
                     fVar4 = gTimeStep;
                     if (gTimeStep < (float)1.0) {
                         fVar4 = 1.0;
@@ -8135,7 +8047,7 @@ void CVehicle::UpdateTrailerLink(char param_2, char param_3) {
                     local_24.y = pvD->y;
                     local_24.z = pvD->z;
                 }
-                if ((param_1->m_nVehicleSubType == 0xb) && (cVar6 = ((CTrailer*)param_1)->Func_70a950(), cVar6 != '\0')) {
+                if ((param_1->m_nVehicleSubType == 0xb) && (cVar6 = ((CTrailer*)param_1)->HasNoSupportLegs(), cVar6 != '\0')) {
                     iVar3 = this->m_matrix;
                     fVar8 = (double)DotProduct(local_24, iVar3->at);
                     local_3c.z = (float)fVar8;
@@ -8172,7 +8084,7 @@ void CVehicle::UpdateTrailerLink(char param_2, char param_3) {
 }
 
 // 0x71a2c0
-void CVehicle::UpdateTractorLink(char param_2, char param_3) {
+void CVehicle::UpdateTractorLink(char applyFullVelocityAtHookUp, char applyDistToSpeed) {
     CVehicle* param_1 = this;
     CTrailer* iVar1;
     float fVar2;
@@ -8226,14 +8138,14 @@ void CVehicle::UpdateTractorLink(char param_2, char param_3) {
                 local_10.x = local_4c.x - local_58.x;
                 local_10.y = local_4c.y - local_58.y;
                 local_10.z = local_4c.z - local_58.z;
-                if (param_2 == '\0') {
+                if (applyFullVelocityAtHookUp == '\0') {
                     fVar2 = (1.0 - param_1->m_mass /
                                        (param_1->m_pVehicleBeingTowed->m_mass + param_1->m_mass)) *
                             (float)0.5;
                     local_10.x = fVar2 * local_10.x;
                     local_10.y = local_10.y * fVar2;
                     local_10.z = fVar2 * local_10.z;
-                    if (param_3 != '\0') {
+                    if (applyDistToSpeed != '\0') {
                         fVar2 = gTimeStep;
                         if (gTimeStep < 1.0) {
                             fVar2 = 1.0;
@@ -8249,7 +8161,7 @@ void CVehicle::UpdateTractorLink(char param_2, char param_3) {
                     }
                 }
                 iVar1 = (CTrailer*)param_1->m_pVehicleBeingTowed;
-                if ((iVar1->m_nVehicleSubType == 0xb) && (cVar3 = iVar1->Func_70a950(), cVar3 != '\0')) {
+                if ((iVar1->m_nVehicleSubType == 0xb) && (cVar3 = iVar1->HasNoSupportLegs(), cVar3 != '\0')) {
                     CMatrix* tm = iVar1->m_matrix;
                     fVar5 = (double)DotProduct(local_10, tm->at);
                     local_34.z = (float)fVar5;
@@ -8285,7 +8197,7 @@ void CVehicle::UpdateTractorLink(char param_2, char param_3) {
 }
 
 // 0x71a660
-CEntity* CVehicle::ScanAndMarkTargetForHeatSeekingMissile(CEntity* param_2) {
+CEntity* CVehicle::ScanAndMarkTargetForHeatSeekingMissile(CEntity* preferredTarget) {
     CVehicle* param_1 = this;
     unsigned char bVar1;
     unsigned char bVar2;
@@ -8301,7 +8213,7 @@ CEntity* CVehicle::ScanAndMarkTargetForHeatSeekingMissile(CEntity* param_2) {
     CMatrix* mtx = this->m_matrix;
     CVector* pv = mtx ? &mtx->pos : param_1->m_placement.GetPos();
     iVar4 = PickTargetForHeatSeekingMissile(*pv, mtx->up, 1.2f,
-                        param_1, 1, param_2);
+                        param_1, 1, preferredTarget);
     local_8 = 0;
     if (this->m_nVehicleSubType == 4) {
         uVar5 = (unsigned int)((*(&((CPlane*)param_1)->m_LastHSMissileStruct) & 0x7fffffff) == 0);
@@ -8356,9 +8268,9 @@ LAB_0071a7a8:
 }
 
 // 0x71a820
-void CVehicle::Func_71a820(CEntity* param_2, int param_3, char param_4) {
-    int iVar6 = param_3 == 1 ? this->m_nProjectileWeaponFiringTime : this->m_nAdditionalProjectileWeaponFiringTime;
-    if (param_4 == 0 || gTimeMs > (this->GetPlaneOrdnanceRateOfFire(param_3) + iVar6)) {
+void CVehicle::FireHeatSeakingMissile(CEntity* target, int ordnanceType, char useFiringRate) {
+    int iVar6 = ordnanceType == 1 ? this->m_nProjectileWeaponFiringTime : this->m_nAdditionalProjectileWeaponFiringTime;
+    if (useFiringRate == 0 || gTimeMs > (this->GetPlaneOrdnanceRateOfFire(ordnanceType) + iVar6)) {
         CMatrix* m = this->m_matrix;
         CVector* pv = m ? &m->pos : (CVector*)&this->m_placement;
         CVector base;
@@ -8368,7 +8280,7 @@ void CVehicle::Func_71a820(CEntity* param_2, int param_3, char param_4) {
         base.x = pv->x;
         base.y = pv->y;
         base.z = pv->z;
-        this->Func_70e8c0(v, param_3);
+        this->GetPlaneOrdnancePosition(v, ordnanceType);
         unsigned char b = this->field_4a9;
         unsigned char bv2 = (b >> 2) & 3;
         if (bv2 != 0)
@@ -8396,14 +8308,14 @@ void CVehicle::Func_71a820(CEntity* param_2, int param_3, char param_4) {
         base.x = base.x + v[0];
         base.y = base.y + v[1];
         base.z = base.z + v[2];
-        AddProjectile(this, 0x14, base, gTimeStep, &U, param_2);
+        AddProjectile(this, 0x14, base, gTimeStep, &U, target);
         if (this->m_driver != 0 && this->m_driver->IsPlayer()) {
             int type = this->m_driver->m_pedType;
             if (type == 0 || type == 1) {
                 CPad::GetPad(type)->StartShake(0xf0, 0xa0, 0);
             }
         }
-        if (param_3 == 1) {
+        if (ordnanceType == 1) {
             this->m_nProjectileWeaponFiringTime = gTimeMs;
             return;
         }
@@ -8411,9 +8323,8 @@ void CVehicle::Func_71a820(CEntity* param_2, int param_3, char param_4) {
     }
 }
 
-void SetStatValue(unsigned short stat, float v); // 0x570900
 // 0x71cd90
-void CVehicle::Func_71cd90(char param_2) {
+void CVehicle::FillVehicleWithPeds(char bigPeds) {
     CVehicle* param_1 = this;
     CPed* puVar1;
     CPed* iVar2;
@@ -8423,15 +8334,15 @@ void CVehicle::Func_71cd90(char param_2) {
     int iVar6;
 
     iVar2 = gPlayerInfos[0].m_ped; // the first dword of the array at 0xc100d0 (player 0's ped)
-    if (param_2 != '\0') {
-        param_2 = 0;
+    if (bigPeds != '\0') {
+        bigPeds = 0;
         SetStatValue(0x15, 1000.0f);
-        iVar2->m_playerData->m_pPedClothesDesc->Func_5bb660("afro", 1);
-        Func_5bc1d0(gPlayerInfos[0].m_ped, 0);
+        iVar2->m_playerData->m_pPedClothesDesc->SetModelKey("afro", 1);
+        RebuildPlayerClothes(gPlayerInfos[0].m_ped, 0);
     } else {
-        param_2 = 0x5f;
+        bigPeds = 0x5f;
     }
-    iVar5 = param_2;
+    iVar5 = bigPeds;
     for (iVar6 = -1; iVar6 < (int)(unsigned int)this->m_nMaxPassengers; iVar6++) {
         if (((iVar6 != -1) || (this->m_driver == 0)) || (this->m_driver != iVar2)) {
             if (gStreamingInfo[iVar5].loadState == '\x01') {
@@ -8440,20 +8351,20 @@ void CVehicle::Func_71cd90(char param_2) {
                     if (this->m_driver != 0) {
                         delete this->m_driver;
                     }
-                    Func_676970(uVar3, param_1, 0, 1);
+                    PutPedIntoVehicle(uVar3, param_1, 0, 1);
                 } else {
                     puVar1 = param_1->m_passengers[iVar6];
                     if (puVar1 != 0) {
                         delete puVar1;
                     }
                     uVar4 = ComputeTargetDoorToEnterAsPassenger(param_1, iVar6);
-                    Func_676970(uVar3, param_1, uVar4, 0);
+                    PutPedIntoVehicle(uVar3, param_1, uVar4, 0);
                 }
             } else {
                 RequestModel(iVar5, 8);
             }
         }
-        iVar5 = param_2;
+        iVar5 = bigPeds;
     }
     return;
 }
@@ -8463,8 +8374,8 @@ template bool ObjectPool<CVehiclePoolSlot>::IsValidPointer(CVehiclePoolSlot*);
 
 // the vehicle pool slot of a handle (loading a save)
 // 0x71d280 target: ??2CVehicle@@SAPAXIH@Z
-void* CVehicle::operator new(size_t param_1, int param_2) {
-    return gVehiclePool->NewAt(param_2);
+void* CVehicle::operator new(size_t size, int handle) {
+    return gVehiclePool->NewAt(handle);
 }
 
 // name: Android CVehicle::DoBladeCollision(CVector, CMatrix&, short, float, float)
@@ -8480,18 +8391,18 @@ bool __fastcall DoBladeCollision(CHeli* self, int /*edx*/, CVector center, CMatr
     switch ((short)axis) {
         case -1:
         case 1:
-            boxMin.x = -g_94ba2c;
-            boxMax.x = g_94ba2c;
+            boxMin.x = -ROTOR_SEMI_THICKNESS;
+            boxMax.x = ROTOR_SEMI_THICKNESS;
             break;
         case -2:
         case 2:
-            boxMin.y = -g_94ba2c;
-            boxMax.y = g_94ba2c;
+            boxMin.y = -ROTOR_SEMI_THICKNESS;
+            boxMax.y = ROTOR_SEMI_THICKNESS;
             break;
         case -3:
         case 3:
-            boxMin.z = -g_94ba2c;
-            boxMax.z = g_94ba2c;
+            boxMin.z = -ROTOR_SEMI_THICKNESS;
+            boxMax.z = ROTOR_SEMI_THICKNESS;
     }
     boxMin.x = center.x + boxMin.x;
     boxMin.y = center.y + boxMin.y;
@@ -8499,12 +8410,12 @@ bool __fastcall DoBladeCollision(CHeli* self, int /*edx*/, CVector center, CMatr
     boxMax.x = center.x + boxMax.x;
     boxMax.y = center.y + boxMax.y;
     boxMax.z = center.z + boxMax.z;
-    gColModel_cb93f8.SetBox(&boxMin, &boxMax);
-    gColModel_cb93f8.m_boundSphere.Set(range, center); // 0xcb9410
-    gColModel_cb93f8.m_pColData = &gColData_cb9428; // 0xcb9424
-    gColSphere_cb9324.Set(range, center, 0, 0, 0xff);
-    gColData_cb9428.m_pSpheres = &gColSphere_cb9324; // 0xcb9430
-    gColData_cb9428.m_nNumSpheres = 1;
+    gTestBladeCol.SetBox(&boxMin, &boxMax);
+    gTestBladeCol.m_boundSphere.Set(range, center); // 0xcb9410
+    gTestBladeCol.m_pColData = &gTestBladeColData; // 0xcb9424
+    gTestBladeColSphere.Set(range, center, 0, 0, 0xff);
+    gTestBladeColData.m_pSpheres = &gTestBladeColSphere; // 0xcb9430
+    gTestBladeColData.m_nNumSpheres = 1;
     MultiplyMatrixWithVector(&local, mat, &center);
     hit = false;
     cell = (float)(((local.x - range) / 50.0) + 60.0);
@@ -8553,16 +8464,16 @@ bool __fastcall DoBladeCollision(CHeli* self, int /*edx*/, CVector center, CMatr
                         sectorY = 0x77;
                     }
                     int repeatSector = (x & 0xf) + rowOff;
-                    if (self->BladeColSectorList(&gSectors[sectorX + sectorY * 0x78].buildings, &gColModel_cb93f8, mat, axis, damageScale)) {
+                    if (self->BladeColSectorList(&gSectors[sectorX + sectorY * 0x78].buildings, &gTestBladeCol, mat, axis, damageScale)) {
                         hit = true;
                     }
-                    if (self->BladeColSectorList(gRepeatSectors[repeatSector].lists[0].AsPtrList(), &gColModel_cb93f8, mat, axis, damageScale)) {
+                    if (self->BladeColSectorList(gRepeatSectors[repeatSector].lists[0].AsPtrList(), &gTestBladeCol, mat, axis, damageScale)) {
                         hit = true;
                     }
-                    if (self->BladeColSectorList(gRepeatSectors[repeatSector].lists[1].AsPtrList(), &gColModel_cb93f8, mat, axis, 0.0f)) {
+                    if (self->BladeColSectorList(gRepeatSectors[repeatSector].lists[1].AsPtrList(), &gTestBladeCol, mat, axis, 0.0f)) {
                         hit = true;
                     }
-                    if (self->BladeColSectorList(gRepeatSectors[repeatSector].lists[2].AsPtrList(), &gColModel_cb93f8, mat, axis, damageScale)) {
+                    if (self->BladeColSectorList(gRepeatSectors[repeatSector].lists[2].AsPtrList(), &gTestBladeCol, mat, axis, damageScale)) {
                         hit = true;
                     }
                     x = x + 1;
@@ -8572,14 +8483,14 @@ bool __fastcall DoBladeCollision(CHeli* self, int /*edx*/, CVector center, CMatr
             y = y + 1;
         } while (y <= yMax);
     }
-    gColData_cb9428.m_pSpheres = 0; // 0xcb9430
-    gColModel_cb93f8.m_pColData = 0; // 0xcb9424
-    gColData_cb9428.m_nNumSpheres = 0;
+    gTestBladeColData.m_pSpheres = 0; // 0xcb9430
+    gTestBladeCol.m_pColData = 0; // 0xcb9424
+    gTestBladeColData.m_nNumSpheres = 0;
     return hit;
 }
 
 // 0x71d8c0
-void CVehicle::Func_71d8c0() {
+void CVehicle::SetupUpgradesAfterLoad() {
     CVehicle* param_1 = this; // the draft's `this`
     char cVar1;
     short sVar2;
@@ -8618,7 +8529,7 @@ void CVehicle::Func_71d8c0() {
                     uVar4 = GetFrameById(((void*)param_1->m_rwObject), uVar8);
                     fuad.found = 0;
                     fuad.kind = uVar8;
-                    RwFrameForAllObjects(uVar4, Func_70d640, &fuad);
+                    RwFrameForAllObjects(uVar4, FindReplacementUpgradeCB, &fuad);
                     if (fuad.found == 0) {
                         local_8 = -1;
                     } else {
@@ -8632,7 +8543,7 @@ void CVehicle::Func_71d8c0() {
                         param_1->AddReplacementUpgrade(uVar7, 4);
                         param_1->AddReplacementUpgrade(uVar7, 7);
                         if (param_1->m_nVehicleSubType == 0) {
-                            if (uVar7 == gModelId_93ffe4) {
+                            if (uVar7 == gModelWheelOr1) {
                                 param_1->m_nHandlingFlags = param_1->m_nHandlingFlags | 0x100000;
                             } else if ((param_1->m_pHandling->m_nHandlingFlags & 0x100000) == 0) {
                                 param_1->m_nHandlingFlags = param_1->m_nHandlingFlags & 0xffefffff;
@@ -8671,12 +8582,12 @@ void CVehicle::Func_71d8c0() {
 }
 
 // 0x71df20
-CVehicle* CVehicle::ScalarDeletingDestructor(unsigned char param_2) {
+CVehicle* CVehicle::ScalarDeletingDestructor(unsigned char flags) {
     CVehicle* param_1 = this;
     int iVar1;
 
     this->CVehicle::~CVehicle();
-    if ((param_2 & 1) != 0) {
+    if ((flags & 1) != 0) {
         ObjectPool<CVehiclePoolSlot>* pool = gVehiclePool;
         iVar1 = ((intptr_t)param_1 - (intptr_t)pool->objects) / (int)sizeof(CVehiclePoolSlot);
         pool->flags[iVar1].free = 1;
@@ -8688,11 +8599,10 @@ CVehicle* CVehicle::ScalarDeletingDestructor(unsigned char param_2) {
     return param_1;
 }
 
-void WorldRemove(class CEntity* e); // 0x57c480
 // takes the pool entry in ecx (edx unused): moves it from the used list to the free list, removes its
 // world entity and clears the entry's slot count
 // 0x71e5a0
-void __fastcall DraftFunc_70ad60_71e5a0(CListLink* e, int unused) {
+void __fastcall ReleaseWaterCreature(CListLink* e, int unused) {
     g_waterCreatureMan.usedList.Remove(e);
     g_waterCreatureMan.freeList.AddToFront(e);
     // e is a WaterCreature_c (the manager's lists link them; the ctor 0x71e570 clears +0x8)
@@ -8781,7 +8691,7 @@ int WaterCreatureManager_c::TryToFreeUpWaterCreatures(int numToFree) {
 }
 
 // 0x71e8c0
-bool WaterCreature_c::Init(int param_2, CVector* p, CListLink* leader, float param_5, float param_6) {
+bool WaterCreature_c::Init(int id, CVector* p, CListLink* leader, float waterLevel, float waterDepth) {
     CVector* param_3 = p;
     CListLink* param_4 = leader;
     unsigned int* puVar1;
@@ -8799,18 +8709,18 @@ bool WaterCreature_c::Init(int param_2, CVector* p, CListLink* leader, float par
     if (0x95 < gNumTempObjects) {
         return 0;
     }
-    info = gWaterCreatureInfos[param_2];
+    info = gWaterCreatureInfos[id];
     if (param_4 == 0) {
-        fVar3 = (param_5 - param_6) + (float)2.0;
-        fVar2 = param_5 - (float)50.0;
+        fVar3 = (waterLevel - waterDepth) + (float)2.0;
+        fVar2 = waterLevel - (float)50.0;
         if (fVar2 < fVar3) {
             fVar2 = fVar3;
         }
-        if (param_5 - info.params[0] < fVar2) {
+        if (waterLevel - info.params[0] < fVar2) {
             return 0;
         }
         iVar5 = rand();
-        param_3->z = fVar2 + ((float)iVar5 / (float)32767.0) * ((param_5 - info.params[0]) - fVar2);
+        param_3->z = fVar2 + ((float)iVar5 / (float)32767.0) * ((waterLevel - info.params[0]) - fVar2);
     }
     gObjectPool->creating = true;
     uVar4 = new CObject(*info.modelId, false);
@@ -8825,10 +8735,10 @@ bool WaterCreature_c::Init(int param_2, CVector* p, CListLink* leader, float par
     this->m_pObject->m_physicalFlags = this->m_pObject->m_physicalFlags & 0xfffffffd;
     this->m_pObject->m_flags = this->m_pObject->m_flags & 0xfffffffe;
     this->m_pObject->m_objectType = 5;
-    if ((param_2 == 3) || (param_2 == 4)) {
+    if ((id == 3) || (id == 4)) {
         this->m_pObject->m_flags = this->m_pObject->m_flags | 0x4000;
     }
-    this->m_nCreatureType = (unsigned char)param_2;
+    this->m_nCreatureType = (unsigned char)id;
     this->m_pFollowedCreature = (WaterCreature_c*)(intptr_t)param_4;
     this->m_bShouldBeDeleted = 0;
     if (param_4 == 0) {
@@ -8928,7 +8838,7 @@ bool WaterCreatureManager_c::CanAddWaterCreatureAtPos(int type, CVector p) {
 }
 
 // 0x71ee20
-void WaterCreature_c::Update(float param_2) {
+void WaterCreature_c::Update(float deltaTime) {
     WaterCreature_c* param_1 = this;
     float fVar1;
     float fVar2;
@@ -9022,14 +8932,14 @@ void WaterCreature_c::Update(float param_2) {
         if (0.0 < local_8) {
             fVar2 = local_8;
         }
-        param_2 = local_c * param_2;
-        if ((fVar2 <= param_2) && (param_2 = 0.0, 0.0 < local_8)) {
-            param_2 = local_8;
+        deltaTime = local_c * deltaTime;
+        if ((fVar2 <= deltaTime) && (deltaTime = 0.0, 0.0 < local_8)) {
+            deltaTime = local_8;
         }
         fwd = obj->GetForward(&local_40);
-        local_28.x = param_2 * fwd->x;
-        local_28.y = fwd->y * param_2;
-        local_28.z = param_2 * fwd->z;
+        local_28.x = deltaTime * fwd->x;
+        local_28.y = fwd->y * deltaTime;
+        local_28.z = deltaTime * fwd->z;
         local_1c.x = local_28.x + local_1c.x;
         local_1c.y = local_1c.y + local_28.y;
         local_1c.z = local_1c.z + local_28.z;
@@ -9169,7 +9079,7 @@ void WaterCreature_c::Update(float param_2) {
     }
     local_10 = this->m_fDefaultSpeed;
     if ('\0' < this->m_ucTargetSwimSpeed) {
-        wStep = (unsigned short)(short)(int)RoundDraft(param_2 * (float)1000.0);
+        wStep = (unsigned short)(short)(int)RoundDraft(deltaTime * (float)1000.0);
         this->m_wSpeedChangeCurTime = this->m_wSpeedChangeCurTime + wStep;
         local_c = 1.0 - (float)this->m_wSpeedChangeCurTime / (float)this->m_wSpeedChangeTotalTime;
         if (local_c <= 0.0) {
@@ -9184,24 +9094,24 @@ void WaterCreature_c::Update(float param_2) {
     }
     obj = this->m_pObject;
     fwd = obj->GetForward(&local_40);
-    local_28.x = param_2 * fwd->x;
-    local_28.y = fwd->y * param_2;
-    local_28.z = param_2 * fwd->z;
+    local_28.x = deltaTime * fwd->x;
+    local_28.y = fwd->y * deltaTime;
+    local_28.z = deltaTime * fwd->z;
     local_34.x = local_10 * local_28.x;
     local_34.y = local_28.y * local_10;
     local_34.z = local_10 * local_28.z;
     local_1c.x = local_34.x + local_1c.x;
-    param_2 = local_34.y + local_1c.y;
+    deltaTime = local_34.y + local_1c.y;
     local_1c.z = local_34.z + local_1c.z;
-    local_1c.y = param_2;
+    local_1c.y = deltaTime;
     local_10 = local_1c.z;
     if (obj->m_matrix == 0) {
         obj->m_placement.x = local_1c.x;
-        obj->m_placement.y = param_2;
+        obj->m_placement.y = deltaTime;
         obj->m_placement.z = local_1c.z;
     } else {
         obj->m_matrix->pos.x = local_1c.x;
-        obj->m_matrix->pos.y = param_2;
+        obj->m_matrix->pos.y = deltaTime;
         obj->m_matrix->pos.z = local_1c.z;
     }
 LAB_0071f629:
@@ -9215,9 +9125,9 @@ LAB_0071f629:
         local_1c.x = pos->x;
         local_1c.y = pos->y;
         local_1c.z = pos->z;
-        cVar4 = GetWaterLevel(local_1c.x, local_1c.y, local_1c.z, (&param_2), 1, (CVector*)0);
+        cVar4 = GetWaterLevel(local_1c.x, local_1c.y, local_1c.z, (&deltaTime), 1, (CVector*)0);
         if (cVar4 != '\0') {
-            local_1c.z = param_2 - (float)0.20000000298023224;
+            local_1c.z = deltaTime - (float)0.20000000298023224;
             this->m_pObject->SetPosnV(&local_1c);
         }
     }
@@ -9247,8 +9157,8 @@ LAB_0071f629:
     local_28.x = pos2->x - pos->x;
     local_28.y = pos2->y - pos->y;
     local_28.z = pos2->z - pos->z;
-    param_2 = local_28.z * local_28.z + local_28.x * local_28.x + local_28.y * local_28.y;
-    if ((float)3600.0 < param_2) {
+    deltaTime = local_28.z * local_28.z + local_28.x * local_28.x + local_28.y * local_28.y;
+    if ((float)3600.0 < deltaTime) {
         g_waterCreatureMan.TryToExitGroup(param_1);
     }
     return;
@@ -9263,7 +9173,7 @@ CPosWithFixedPoint::CPosWithFixedPoint(float x, float y, float z, float a, float
 }
 
 // 0x71fb10
-CPosWithFixedPoint* DraftFunc_70ad60_71fb10(CPosWithFixedPoint* out, CPosWithFixedPoint from, CPosWithFixedPoint to, float t) {
+CPosWithFixedPoint* LerpPosWithFixedPoint(CPosWithFixedPoint* out, CPosWithFixedPoint from, CPosWithFixedPoint to, float t) {
     double inv = 1.0 - t;
     out->x = to.x * t + from.x * inv;
     out->y = to.y * t + from.y * inv;
@@ -9276,4 +9186,4 @@ CPosWithFixedPoint* DraftFunc_70ad60_71fb10(CPosWithFixedPoint* out, CPosWithFix
 // Separate retail leaf entries return incoming ECX without accessing storage.
 // The fastcall adapters preserve observed ABI; original class ownership is unestablished.
 // 0x71fc40
-void* __fastcall Func_71fc40(void* self) { return self; }
+void* __fastcall DeadCode_71fc40(void* self) { return self; }

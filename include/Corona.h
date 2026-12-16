@@ -33,3 +33,7 @@ struct CLensFlareDef {
     short tex;
     short pad;
 }; // 0x14, tex 0 ends
+void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g, unsigned char b,
+                    unsigned char alpha, CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
+                    char checkObstacles, char unk, float angle, char longDistance, float nearClip,
+                    char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0

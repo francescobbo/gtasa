@@ -510,7 +510,7 @@ static __forceinline RpAtomic* RenderVehicleHiDetailOpaque_767(RpAtomic* atomic,
 }
 
 // 0x7679e0
-RpAtomic* RenderVehicleHiDetail_7679e0(RpAtomic* atomic) {
+RpAtomic* RenderVehicleHiDetail(RpAtomic* atomic) {
     return RenderVehicleHiDetailOpaque_767(atomic, g_d14048);
 }
 
@@ -562,7 +562,7 @@ RpAtomic* RenderBoatLo(RpAtomic* atomic) {
 }
 
 // 0x7685e0
-RpAtomic* RenderVehicleHiDetailAlpha_7685e0(RpAtomic* atomic) {
+RpAtomic* RenderVehicleHiDetailAlpha(RpAtomic* atomic) {
     return RenderVehicleHiDetailAlpha_768(atomic, g_d14048, 0.00009999999747378752);
 }
 

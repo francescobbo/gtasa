@@ -97,7 +97,7 @@ void CAutomobile::HydraulicControl() {
     if (!this->GetSpecialColModel())
         return;
 
-    CColData* pColData = gColModel[this->m_vehicleSpecialColIndex].m_pColData;
+    CColData* pColData = CVehicle::m_aSpecialColModel[this->m_vehicleSpecialColIndex].m_pColData;
 
     if (HYD[2] >= 100.0) {
         float fLowestSphereZ = 0.0f;
@@ -409,7 +409,7 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
         return false;
     int slot = this->m_vehicleSpecialColIndex;
     bool result = false;
-    CColData* psVar2 = gColModel[slot].m_pColData;
+    CColData* psVar2 = CVehicle::m_aSpecialColModel[slot].m_pColData;
     if (a0 < 0.0f) {
         bool skip = pad == 0;
         if (!skip && fabsf((float)(int)pad->GetCarGunUpDown()) <= 10.0f)
@@ -530,9 +530,9 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
         }
     }
     if (colModel->m_vecMax.z < pHi)
-        gColModel[slot].m_vecMax.z = pHi; // hyd[5] of the old view: +0x14
+        CVehicle::m_aSpecialColModel[slot].m_vecMax.z = pHi; // hyd[5] of the old view: +0x14
     if (pLo < colModel->m_vecMin.z)
-        gColModel[slot].m_vecMin.z = pLo; // hyd[2] of the old view: +0x8
+        CVehicle::m_aSpecialColModel[slot].m_vecMin.z = pLo; // hyd[2] of the old view: +0x8
     result = true;
     return result;
 }

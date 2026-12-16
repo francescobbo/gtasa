@@ -1545,7 +1545,7 @@ extern char gFlag;                                                              
 extern char gDisplayNonMiniGameHelpMessages;                                                                   // 0xabbe27
 void SwitchPoliceHelis(bool a0);        // 0x6f9120 (Heli.cpp)
 void Func_443e90();               // 0x443e90
-void Func_721d50();               // 0x721d50
+void SyncWater();               // 0x721d50
 void ResetStuffUponResurrection();               // 0x4457c0
 void Func_498980(int handle);     // 0x498980
 void Func_74eda0(int a, float b); // 0x74eda0
@@ -1695,7 +1695,7 @@ char CRunningScript::ProcessCommands2400To2499(int command) {
             Func_443e90();
             return 0;
         case 0x971: // 0x721d50
-            Func_721d50();
+            SyncWater();
             return 0;
         case 0x972: { // set ped (handle) coordinates (x, y, z) (1, 0)
             CollectParameters(4);
@@ -2274,7 +2274,6 @@ int Func_47f460(int a0) {
 extern char gDrawSubtitlesBeforeFade;           // 0xabb8eb
 extern const int g_8bae24;      // 0x8bae24
 bool IsSkipWaitingForScriptToFadeIn(); // 0x444340
-extern char gForceVehicleLightsOff;           // 0xcb92e8
 void ToggleCheat(int a);        // 0x43a770
 extern char gScriptCoopGameGoingOn;           // 0x9e2306
 float CVehicle::ms_fRailTrackResistance = 0.003f; // 0x94b9ec name: Android CVehicle::ms_fRailTrackResistance (Vehicle .data order)
@@ -2394,7 +2393,7 @@ char CRunningScript::ProcessCommands2600To2699(int command) {
             return 0;
         case 0xa37: // byte 0xcb92e8 = param
             CollectParameters(1);
-            gForceVehicleLightsOff = (char)gScriptParams[0].iParam;
+            CVehicle::ms_forceVehicleLightsOff = (char)gScriptParams[0].iParam;
             return 0;
         case 0xa38:
             return 0;

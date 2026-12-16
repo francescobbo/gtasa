@@ -1085,7 +1085,7 @@ bool CTaskSimpleGoToPoint::ProcessPed(CPed* p) {
                             CAnimBlendAssocGroup* g = &gAnimAssocGroups[ped->m_animGroup];
                             if (!ped->m_playerData->m_bPlayerSprintDisabled &&!gSurfaceInfos.CantSprintOn(ped->m_nContactSurface)) {
                                 CAnimBlendHierarchy* a = g->GetAnimation(1)->hier;
-                                if (a != g->GetAnimation(2)->hier &&!(pl->Func_6272f0(0) < 1.0f)) {
+                                if (a != g->GetAnimation(2)->hier &&!(pl->ControlButtonSprint(0) < 1.0f)) {
                                     ped->SetMoveState(7);
                                     walk = true;
                                 }

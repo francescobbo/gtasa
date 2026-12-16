@@ -105,7 +105,7 @@ void CBaseModelInfo::Init() {
     m_nFlags = 0xc0;
 }
 
-void RemoveTxdRef_766090(int slot); // 0x766090
+void ReleaseTxdAndRemoveIfUnused(int slot); // 0x766090
 // (defined here, after the slot types)
 // 0x4ceb30
 void CBaseModelInfo::SetTexDictionary(const char* name) {
@@ -122,7 +122,7 @@ void CBaseModelInfo::AddTexDictionaryRef() { AddTxdRef(m_nTxdIndex); }
 
 // one user less of the texture dictionary
 // 0x4ceb80
-void CBaseModelInfo::RemoveTexDictionaryRef() { RemoveTxdRef_766090(m_nTxdIndex); }
+void CBaseModelInfo::RemoveTexDictionaryRef() { ReleaseTxdAndRemoveIfUnused(m_nTxdIndex); }
 
 // 0x4ceb90
 void CBaseModelInfo::AddRef() {
@@ -134,7 +134,7 @@ void CBaseModelInfo::AddRef() {
 // 0x4ceba0
 void CBaseModelInfo::RemoveRef() {
     m_nRefCount--;
-    RemoveTxdRef_766090(m_nTxdIndex);
+    ReleaseTxdAndRemoveIfUnused(m_nTxdIndex);
 }
 
 // collision model +0x14; flag 0x80 of +0x12 = owns it (then also set on a damage atomic's

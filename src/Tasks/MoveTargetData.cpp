@@ -9,7 +9,7 @@
 
 // the anim of a vehicle anim group
 // 0x65d7f0
-int Func_65d7f0(int group, int animation) { return gVehicleAnimGroups[group].Func_71e250(animation); }
+int Func_65d7f0(int group, int animation) { return gVehicleAnimGroups[group].GetDoorAnimIndex(animation); }
 
 // 0x65d810
 unsigned char UsesTruckDriveAnims(int group) { return gVehicleAnimGroups[group].useTruckDriveAnims != 0; }

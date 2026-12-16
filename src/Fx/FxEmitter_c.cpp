@@ -251,7 +251,7 @@ bool FxEmitter_c::Init(FxPrimBP_c* bp, CFxSystem* sys) {
 // 0x4a8e50
 void FxEmitter_c::Reset() { m_emitted = 0.0f; }
 
-extern float gSinTable_c40ef0[256];                                                 // 0xc40ef0: sin(i * 2pi / 256)
+extern float gSinTable[256];                                                 // 0xc40ef0: sin(i * 2pi / 256)
 void Func_4a7f20(CVector* out, CVector* in, CVector* dir);                          // 0x4a7f20 in into the frame around dir
 static inline float Rand01_4a8() { return (rand() % 10000) * 0.0001f + 0.0f; }
 static inline float RandPm1_4a8() { return (rand() % 10000) * 0.0002f - 1.0f; }
@@ -308,9 +308,9 @@ CFxParticle* FxEmitter_c::CreateParticle(CFxEmitterValues* ev, RwMatrix_fx* mat,
         float a = (((rand() % 10000) * 0.0001f * (ev->m_angleMax * 0.017453279f - a0) + a0) * 256.0f) / TWO_PI;
         int ia = (unsigned char)a; // table index: low byte (the original stores it through an unsigned char: inline fistp)
         CVector d;
-        d.x = gSinTable_c40ef0[ia] * gSinTable_c40ef0[(unsigned char)(b + 64.0f)];
-        d.y = gSinTable_c40ef0[(unsigned char)(a + 64.0f)];
-        d.z = gSinTable_c40ef0[ia] * gSinTable_c40ef0[(unsigned char)b];
+        d.x = gSinTable[ia] * gSinTable[(unsigned char)(b + 64.0f)];
+        d.y = gSinTable[(unsigned char)(a + 64.0f)];
+        d.z = gSinTable[ia] * gSinTable[(unsigned char)b];
         CVector axis;
         if (ev->m_dir.x <= 10.0f) {
             axis = ev->m_dir;

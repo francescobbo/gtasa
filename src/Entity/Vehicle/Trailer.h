@@ -21,7 +21,7 @@ public:
     virtual void ProcessSuspension();                          // 0x704800 (slot 70)
     virtual bool SetTowLink(CAutomobile* a0, int a1);                   // 0x704fa0 (slot 61; other, flag)
     virtual int ProcessEntityCollision(CEntity* other, CColPoint* colPoints);     // 0x705160 (slot 22)
-    bool Func_70a950();                                        // 0x70a950 (Entity/Vehicle/VehicleRender.cpp)
+    bool HasNoSupportLegs();                                        // 0x70a950 (Entity/Vehicle/VehicleRender.cpp)
     // CAutomobile (0x988 bytes) covers +0x4c4, +0x594 and +0x898: those are reached through this + offset
     CColPoint field_988[2]; // +0x988 two colpoints (the second loop of ProcessEntityCollision; Trailer.cpp)
     float field_9e0; // +0x9e0

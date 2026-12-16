@@ -182,7 +182,7 @@ static inline CVector* CamPos_56b8() {
 extern CChain gChains [8];
 void WorldAdd(CEntity* e);      // 0x57c410
 extern unsigned short gLineIndices [70];
-void Func_7612a0();                                               // 0x7612a0
+void DefinedState();                                               // 0x7612a0
 extern CAudioEngine AudioEngine;                                       // 0x93c998
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50 ground z
 extern float gTimeStep;                                                                                         // 0xc0fd50
@@ -2500,9 +2500,10 @@ void Func_5731f0() {
     gStatTimers[0] += (unsigned)((gTimeStep / 50.0) * 1000.0);
 }
 
+// name: Android CStats::UpdateStatsWhenSwimming(bool bUnderWater, bool bSprinting)
 // 0x573620
-void Func_573620(char a, char b) {
-    float v = (!a && !b) ? gStatReactions_c0c138[28] : gStatReactions_c0c138[29];
+void UpdateStatsWhenSwimming(bool underwater, bool sprinting) {
+    float v = (!underwater && !sprinting) ? gStatReactions_c0c138[28] : gStatReactions_c0c138[29];
     UpdateExerciseStats_573((unsigned)v);
     double t = gStatTimers[3];
     if (t <= gStatReactions_c0c138[34] * 1000.0) {
@@ -2512,7 +2513,7 @@ void Func_573620(char a, char b) {
         IncrementStat(0x16, gStatReactions_c0c138[1]);
         DisplayStatUpdate(1, 0x16, gStatReactions_c0c138[1]);
     }
-    if (!a)
+    if (!underwater)
         return;
     t = (float)gStatTimers[4];
     if (t <= gStatReactions_c0c138[44] * 1000.0) {

@@ -226,7 +226,7 @@ extern int gPedTypeGroups[30];        // 0x945d98
 extern short gGroupCounts[60];        // 0xc9c018
 
 void WorldRemove(class CEntity* e);                                            // 0x57c480
-void Func_5bc1d0(CPed* ped, char keepFatMuscle);                               // 0x5bc1d0
+void RebuildPlayerClothes(CPed* ped, char keepFatMuscle);                               // 0x5bc1d0
 void StreamingDisableTimer();                                                  // 0x57a8b0
 float Func_57a4c0(CVector pos);                                                // 0x57a4c0
 RwCamera* RwCameraSetFarClipPlane(RwCamera* camera, float farClip);            // 0x822ab0
@@ -249,7 +249,7 @@ void StreamZonePeds(CVector*);                                                  
 void Func_578940(char);                                                                                 // 0x578940
 void ScriptResetForEffects();                                                                                     // 0x740290
 void Func_5bc2b0(CPed* ped);                                                                            // 0x5bc2b0
-void Func_724300();                                                                                     // 0x724300
+void FindNearestWaterAndItsFlow();                                                                                     // 0x724300
 void InitRandomOrder(int);                                                                              // 0x422900
 int GetRandomOrderItem(int);                                                                            // 0x422930
 float Func_586140(CZone* a, CZone* b);                                                                  // 0x586140
@@ -326,7 +326,7 @@ void SetStatValue(unsigned short stat, float v);                                
 void RequestModel(int id, int flags);                                           // 0x408b00
 float RandomFloat(float lo, float hi);                                                 // 0x41cc40
 void Func_57fcb0(float x0, float y0, float x1, float y1);                              // 0x57fcb0
-void DraftFunc_70ad60_70c3a0(CVehicle* v);                                             // 0x70c3a0
+void DestroyVehicleAndDriverAndPassengers(CVehicle* v);                                             // 0x70c3a0
 bool CanBeResprayed_44a890(CVehicle* v);                                               // 0x44a890
 void ShowGarageMessage(const char* key, short a, unsigned short time, short b); // 0x44aa80
 void GiveDetonator_44b530();                                                           // 0x44b530
@@ -915,7 +915,7 @@ CVehicle* CStoredCar::RestoreCar() {
         v->m_nHandlingFlags |= 0x80000;
     for (int i = 0; i < 15; i++)
         v->m_anUpgrades[i] = m_awCarMods[i];
-    v->Func_71d8c0();
+    v->SetupUpgradesAfterLoad();
     v->SetRemap((signed char)m_nPaintJob);
     v->m_vehicleFlagBytes[0] &= 0xef;
     v->m_nNitroBoosts = m_nNitroBoosts;
@@ -2204,7 +2204,7 @@ void CGarage::Update(int index) {
                         goto toState0;
                     if (target) {
                         state = 5;
-                        DraftFunc_70ad60_70c3a0(target);
+                        DestroyVehicleAndDriverAndPassengers(target);
                         target = 0;
                         goto releasePlayer;
                     }

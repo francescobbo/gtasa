@@ -253,7 +253,7 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
         float h = (float)WEATHER_CLAMP_MAX(WEATHER_MIN(1.0, CamPos_511()->z / 500.0), 0.0);
         float lo = GetPiecewiseLinear(h, 3, gAmbTableLow_93c65c);
         float hi = GetPiecewiseLinear(h, 3, gAmbTableHigh_93c674);
-        float w = (float)WEATHER_CLAMP_MAX(WEATHER_MIN(1.0f, gWind_d0d03c), 0.0);
+        float w = (float)WEATHER_CLAMP_MAX(WEATHER_MIN(1.0f, gWindClipped), 0.0);
         float f = lo + w * (hi - lo);
         if (RandomBool(gAmbFlip_93c658))
             gAmbOn_93c64c = gAmbOn_93c64c == 0;

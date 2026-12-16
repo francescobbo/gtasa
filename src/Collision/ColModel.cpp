@@ -266,7 +266,7 @@ CColModel& CColModel::operator=(const CColModel& m) {
 }
 
 // 0x41a5a0
-void CColModel::AllocateData_41a5a0() {
+void CColModel::AllocateEmptyData() {
     m_flags &= ~2;
     m_pColData = new CColData;
 }

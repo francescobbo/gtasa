@@ -26,16 +26,16 @@ public:
     void AddDebris(CVector* pos, unsigned char* rgba, float size, int n);                       // 0x4a5de0
     void Func_4a6020(CVector* pos, unsigned* color, float size, int n);                           // 0x4a6020
     void AddWater(CVehicle* vehicle, CVector point, int force, bool submerged, float brightness); // 0x4a6200
-    void Func_4a6600(CVehicle* vehicle, CVector point, int slow, float brightness);               // 0x4a6600
-    void Func_4a68a0(CVehicle* vehicle, CVector point, int slow, float brightness);               // 0x4a68a0
-    void Func_4a6b30(CVehicle* vehicle, CVector point, bool slow, float brightness);              // 0x4a6b30
+    void AddWheelGrass(CVehicle* vehicle, CVector point, int slow, float brightness);               // 0x4a6600
+    void AddWheelGravel(CVehicle* vehicle, CVector point, int slow, float brightness);               // 0x4a68a0
+    void AddWheelMud(CVehicle* vehicle, CVector point, bool slow, float brightness);              // 0x4a6b30
     void AddWheelSand(CVehicle* vehicle, CVector point, bool slow, float brightness);              // 0x4a6dd0
     void AddWheelDust(CVehicle* vehicle, CVector point, bool slow, float brightness);              // 0x4a71a0
     void Func_4a7570(CVector* pos);                                                               // 0x4a7570
     void Func_4a7600(CPlaceable* param_1, CVector* param_2, CVector* param_3, char param_4);              // 0x4a7600
-    void Func_4a7890(CVector* pos);                                                               // 0x4a7890 (water_splash_big)
-    void Func_4a7920(CVector* pos);                                                               // 0x4a7920 (water_splash)
-    void TriggerWaterSplash(CVector* pos);                                                               // 0x4a79b0 (water_splsh_sml)
+    void TriggerWaterSplash(CVector* pos);                                                               // 0x4a7890 (water_splash_big)
+    void TriggerBulletSplash(CVector* pos);                                                               // 0x4a7920 (water_splash)
+    void TriggerFootSplash(CVector* pos);                                                               // 0x4a79b0 (water_splsh_sml)
     void AddTankFire(CVector* pos, CVector* dir);                                                    // 0x4a77c0 (AddTankFire)
     void AddSparks(CVector* position, CVector* direction, float speed, int count, CVector movement, int type, float spread,
                    float life);                                                     // 0x4a5630

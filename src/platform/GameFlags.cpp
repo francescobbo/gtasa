@@ -104,11 +104,11 @@ class CPed;
 void Func_7646e0(int n);                                 // 0x7646e0
 void Func_764920(int n);                                 // 0x764920
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
-void Func_7612a0();         // 0x7612a0
+void DefinedState();         // 0x7612a0
 void Sprite2dInitPerFrame(); // 0x756aa0
 extern CAudioEngine AudioEngine;               // 0x93c998
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0: begin frame
-void Func_7612a0();                                    // 0x7612a0
+void DefinedState();                                    // 0x7612a0
 void FontRender();                                     // 0x737b80
 void Func_541b70();                                    // 0x541b70
 void Func_761290();                                    // 0x761290
@@ -132,7 +132,7 @@ struct RwRect;
 bool Func_54c250() { return gCurrArea == 0; }
 
 // 0x54c260
-bool Func_54c260() {
+bool CanSeeWaterFromCurrArea() {
     return gCurrArea == 0 || gCurrArea == 5;
 }
 

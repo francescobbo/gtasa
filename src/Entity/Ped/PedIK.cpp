@@ -142,7 +142,7 @@ class CTaskAllocator* Func_615ac0(CPedGroup* g, CPed* o, CPed* p, bool b) {
         if (b)
             return 0;
         for (int n = 8; n; n--, m++) {
-            if (*m && o->m_pVehicle->FindFreeSeat_70dd10() != -1) {
+            if (*m && o->m_pVehicle->GetSpareHasslePosId() != -1) {
                 CTaskGangHassleVehicle task(o->m_pVehicle, -1, 0, 0.25f, 0.65f);
                 {
                     CTaskSimpleNone none; // unused, sic
@@ -1173,7 +1173,7 @@ char CPedIK::Func_619b30(float yaw, float pitch, bool b, float s) {
 
 CVector g_9456f4 = CVector(0.0f, 0.0f, 1.0f); // 0x9456f4 (0, 0, 1)
 // 0x619d50
-void CPedIK::Func_619d50(CAnimBlendFrameData* frame, float* ang, bool replace) {
+void CPedIK::RotateTorso(CAnimBlendFrameData* frame, float* ang, bool replace) {
     RtQuat* m = frame->hanimFrame;
     RtQuatRotate(m, &gAxisX, (float)(ang[0] * 180.0 / (double)PI), replace ? rwCOMBINEPRECONCAT : rwCOMBINEREPLACE);
     RtQuatRotate(m, &g_9456f4, (float)(ang[1] * 180.0 / (double)PI), rwCOMBINEPRECONCAT);

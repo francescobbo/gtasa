@@ -36,7 +36,7 @@ void Func_675e30(CPed* ped);                                                    
 void Func_675e70(CVehicle* veh, CPed* ped, bool inside);                        // 0x675e70
 void InitInteriorAnimOffsets();                                                 // 0x675fc0
 void Func_6767e0(CPed* ped, CVehicle* veh, int type, bool b);                   // 0x6767e0
-bool Func_676970(CPed* ped, CVehicle* veh, int door, bool driver);              // 0x676970
+bool PutPedIntoVehicle(CPed* ped, CVehicle* veh, int door, bool driver);              // 0x676970
 bool Func_676ba0(CVehicle* veh, int door, CVector* offset);                     // 0x676ba0
 bool Func_677030(CVehicle* veh);                                                // 0x677030
 unsigned char Func_6771e0(CPed* ped, CVehicle* veh, float* pos, unsigned int* door, char a, char b, char c); // 0x6771e0

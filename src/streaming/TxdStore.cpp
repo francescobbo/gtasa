@@ -192,7 +192,7 @@ void AddTxdRef(int slot) { gTxdPool->GetAt(slot)->refCount++; }
 void StreamingRemoveModel(int id); // 0x408cd0
 // one user less; the dictionary is removed when nobody uses it
 // 0x766090
-void RemoveTxdRef_766090(int slot) {
+void ReleaseTxdAndRemoveIfUnused(int slot) {
     CTxdDef* d = gTxdPool->GetAt(slot);
     if (--d->refCount <= 0)
         StreamingRemoveModel(slot + 20000);
@@ -290,7 +290,7 @@ void RemoveTxd(int slot) {
         RwTexDictionaryDestroy((RwTexDictionary *)d->txd);
     }
     if (d->parent != -1)
-        RemoveTxdRef_766090(d->parent);
+        ReleaseTxdAndRemoveIfUnused(d->parent);
     d->txd = 0;
 }
 

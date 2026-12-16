@@ -76,7 +76,7 @@ void FontSetColor(CRGBA c);
 void FontSetFontStyle(unsigned char a);
 extern int gNumTempVerts;
 extern int gNumTempIndices;
-void Func_551d80();
+void LittleTest();
 void ShutdownMarkers3d();
 extern CAudioEngine AudioEngine;
 extern float gMarkerPhase;
@@ -112,7 +112,7 @@ void Render3dMarkers();
 __declspec(noinline) bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear);
 extern char gRenderingMirror;
 bool CanUseStencilShadows();
-void Func_7612a0();
+void DefinedState();
 void Func_54e2b0();
 void RenderPedWeapons();
 void AddBulletLine(CVector* start, CVector* end, float width, unsigned duration, unsigned char alpha);
@@ -350,7 +350,7 @@ void RenderMirror() {
     RwCameraClear(gRwCamera, (RwRGBA *)(&col), CanUseStencilShadows() ? 7 : 3);
     if (RsCameraBeginUpdate(gRwCamera)) {
         gRenderingMirror = 1;
-        Func_7612a0();
+        DefinedState();
         Func_54e2b0();
         RenderPedWeapons();
         gWeaponPedsForPC.RemoveAll();

@@ -29,21 +29,21 @@ void Func_6a45d0(CAnimBlendAssociation* anim, void* data); // 0x6a45d0 delete ca
 extern float gTimeStep;                                    // 0xc0fd50
 float g_948de4 = -0.05f; // 0x948de4 (-0.05)
 int g_948de0 = 10; // 0x948de0 (10)
-CEntity* Func_6ac4c0(CPed* ped, CVector* pos, float* f, unsigned char* b, int a4); // 0x6ac4c0
 CEntity* Func_6abe20(CPed* ped, CVector* pos, float* f, unsigned char* b, int a5, bool a6, bool a7,
                          CVector* a8); // 0x6abe20
 float CTaskSimpleClimb::ms_fAtEdgeOffsetVert; // 0xca66b0
 float CTaskSimpleClimb::ms_fAtEdgeOffsetHorz = -0.4f; // 0x948e0c (-0.4)
-// an entity found by 0x6abe20 for pos; for a vehicle, ped or object (types 2..4) the point is moved
-// into the entity's frame and f is turned by its heading. A second search from 0.4 behind that point
-// (raised by 0xca66b0) that finds something sets *f to -9999.9 and returns 0
+// name: Android CTaskSimpleClimb::TestForClimb
+// an entity found by 0x6abe20 for targetPos; for a vehicle, ped or object (types 2..4) the point is moved
+// into the entity's frame and grabHeading is turned by its heading. A second search from 0.4 behind that point
+// (raised by 0xca66b0) that finds something sets *grabHeading to -9999.9 and returns 0
 // 0x6ac4c0
-CEntity* Func_6ac4c0(CPed* ped, CVector* pos, float* f, unsigned char* b, int a4) {
-    CEntity* e = Func_6abe20(ped, pos, f, b, a4, 0, 0, 0);
+CEntity* CTaskSimpleClimb::TestForClimb(CPed* ped, CVector* targetPos, float* grabHeading, unsigned char* surfaceType, int launch) {
+    CEntity* e = Func_6abe20(ped, targetPos, grabHeading, surfaceType, launch, 0, 0, 0);
     if (!e)
         return 0;
-    CVector p = *pos;
-    float heading = *f;
+    CVector p = *targetPos;
+    float heading = *grabHeading;
     if (e->m_type > 1 && e->m_type < 5) {
         if (!e->m_matrix) { // GetMatrix (0x410120) and GetHeading (0x444b40) inlined
             e->AllocateMatrix();
@@ -61,7 +61,7 @@ CEntity* Func_6ac4c0(CPed* ped, CVector* pos, float* f, unsigned char* b, int a4
     float f2;
     unsigned char b2;
     if (Func_6abe20(ped, &out, &f2, &b2, 0, 1, 0, &p)) {
-        *f = -9999.9f;
+        *grabHeading = -9999.9f;
         return 0;
     }
     return e;
@@ -201,7 +201,7 @@ bool CTaskSimpleInAir::ProcessPed(CPed* p) {
             if (t && t->m_bInvalidClimb)
                 return false;
         }
-        m_pClimbEntity = Func_6ac4c0(ped, (CVector*)&field_8, &m_fAngle, &m_nSurfaceType, 0);
+        m_pClimbEntity = CTaskSimpleClimb::TestForClimb(ped, (CVector*)&field_8, &m_fAngle, &m_nSurfaceType, 0);
         if (m_pClimbEntity) {
             m_pClimbEntity->RegisterReference(&m_pClimbEntity);
             return false;
@@ -231,7 +231,7 @@ bool CTaskSimpleJump::ProcessPed(CPed* p) {
         return m_bIsFinished != 0;
     }
     if ((ped->IsPlayer() || m_bCanClimb) && !gCurrArea) {
-        m_pClimbEntity = Func_6ac4c0(p, &climb_pos, &climb_angle, (unsigned char*)&climb_surface, 1);
+        m_pClimbEntity = CTaskSimpleClimb::TestForClimb(p, &climb_pos, &climb_angle, (unsigned char*)&climb_surface, 1);
     }
     if (!m_pClimbEntity) {
         CheckIfJumpBlocked(p);

@@ -62,7 +62,7 @@ void RequestModel(int id, int flags);  // 0x408b00
 
 // starts the brain script of an entity once its streamed script is in (else requests it); flag
 int GetPedTypeBit(int pedType);                              // 0x6251d0
-void Func_5bc1d0(CPed* ped, char keepFatMuscle);             // 0x5bc1d0 rebuilds the player clump from its clothes
+void RebuildPlayerClothes(CPed* ped, char keepFatMuscle);             // 0x5bc1d0 rebuilds the player clump from its clothes
 void InitReplay();                                          // 0x462c70
 int GetNavZoneIndexByName(const char* name, int type);                 // 0x586840 navigation zone index by name (type 2), -1
 int GetActualBlipArrayIndex(int handle);                                 // 0x59f940 blip index of a handle, -1 when stale
@@ -134,7 +134,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
         }
         case 0x70d: // rebuild player (player): clump from its clothes description
             CollectParameters(1);
-            Func_5bc1d0(gPlayerInfos[gScriptParams[0].iParam].m_ped, 0);
+            RebuildPlayerClothes(gPlayerInfos[gScriptParams[0].iParam].m_ped, 0);
             InitReplay();
             return 0;
         case 0x70e: { // vehicle (handle): status 0x23 (unless 0x39 / 0x3a), +0x9b0 = param 2

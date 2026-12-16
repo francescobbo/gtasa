@@ -116,14 +116,14 @@ void Func_541b70();                                                    // 0x541b
 void Func_761290();                                                    // 0x761290
 void ShowFrame(RwCamera* cam);                                           // 0x637290
 extern int gScreenH;                                                   // 0xca3db4
-void Func_7612a0();         // 0x7612a0
+void DefinedState();         // 0x7612a0
 void SetRecipNearClip();          // 0x7569a0
 void Sprite2dInitPerFrame(); // 0x756aa0
 void InitFontPerFrame();          // 0x737110
 void UpdatePads();          // 0x552d70
 extern CAudioEngine AudioEngine;               // 0x93c998
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0: begin frame
-void Func_7612a0();                                    // 0x7612a0
+void DefinedState();                                    // 0x7612a0
 void FontRender();                                     // 0x737b80
 void Func_541b70();                                    // 0x541b70
 void Func_761290();                                    // 0x761290
@@ -316,7 +316,7 @@ void GenerateRoadBlocks();                          // 0x467280
 void RemoveDistantCars();                          // 0x42eb80
 void RemoveCarsIfThePoolGetsFull();                          // 0x4344a0
 extern float gTimeStep;                      // 0xc0fd50
-void UpdateWater();                          // 0x725bc0
+void PreRenderWater();                          // 0x725bc0
 static CVector* CameraPos_54b() {
     return gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
 }
@@ -426,7 +426,7 @@ void ProcessGameStep() {
         gProcObjMan.Func_5ba320();
         g_waterCreatureMan.Update((float)(gTimeStep / 50.0));
     }
-    UpdateWater();
+    PreRenderWater();
 }
 
 unsigned int gDraft_bffbb4; // 0xbffbb4

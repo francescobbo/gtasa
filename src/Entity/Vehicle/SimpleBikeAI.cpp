@@ -511,7 +511,7 @@ CVector CPlaceable::GetRight() {
 class CVehicle;
 extern float gTimeStep;                                    // 0xc0fd50
 extern char gUseCarAI[16];                                    // 0x9f50c0 per car recording slot: AI stays on while set
-extern char g_c98fcc;                                      // 0xc98fcc
+extern char gZoneGangStrengthSum;                                      // 0xc98fcc
 CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 CVector* FindPlayerSpeed(int player);                      // 0x560d60
 CPhysical* FindPlayerEntity(int player);                         // 0x560df0
@@ -1385,7 +1385,7 @@ common:
         }
     }
     // every 16 frames, random cars while wanted: cruise speed 10 less one per nearby cop / gang ped
-    if ((CTimer::m_FrameCounter & 0xf) == 0xe && (veh->m_vehicleFlagBytes[0] & 1) && ((veh->m_typeStatus >> 3) == 2 || (veh->m_typeStatus >> 3) == 3) && veh->m_autoPilot.m_nCarMission == 1 && veh->m_nVehicleSubType == 0 && g_c98fcc) {
+    if ((CTimer::m_FrameCounter & 0xf) == 0xe && (veh->m_vehicleFlagBytes[0] & 1) && ((veh->m_typeStatus >> 3) == 2 || (veh->m_typeStatus >> 3) == 3) && veh->m_autoPilot.m_nCarMission == 1 && veh->m_nVehicleSubType == 0 && gZoneGangStrengthSum) {
         int n = 0;
         for (int i = gPedPool->size; i;) {
             i--;

@@ -280,7 +280,6 @@ char Func_6c7c70(CTask* t);                                                     
 bool Func_4bacc0(CEntity* building);                                                      // 0x4bacc0
 bool Func_60da60(CEntity* a, CPed* b, char c);                                         // 0x60da60
 bool IsInPedGroup(CPed* p);                                                            // 0x613a80
-CEntity* Func_6ac4c0(CPed* ped, CVector* pos, float* f, unsigned char* b, int a4); // 0x6ac4c0
 int RandomRange(int lo, int hi);                                                     // 0x407320
 extern float g_948e1c;                                                                 // 0x948e1c 1.4
 int g_9484d8_4c8 = 1; // 0x9484d8
@@ -391,7 +390,7 @@ void CEventHandler::ComputeBuildingCollisionResponse(CEvent* ev, CTask* active, 
         CVector climbPos;
         float heading;
         unsigned char surface;
-        CEntity* handhold = Func_6ac4c0(ped, &climbPos, &heading, &surface, 1);
+        CEntity* handhold = CTaskSimpleClimb::TestForClimb(ped, &climbPos, &heading, &surface, 1);
         if (handhold) {
             unsigned char height = 1;
             if (climbPos.z - EntityPos_4cb(ped)->z < g_948e1c)

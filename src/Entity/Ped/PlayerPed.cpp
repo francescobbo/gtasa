@@ -507,7 +507,7 @@ bool CPlayerPed::HandleSprintEnergy(bool use, float rate) {
 // the sprint factor for move type `type` (params of 0x20 bytes at 0x945b20): the +0x1c sprint
 // value grows with the sprint button, drains otherwise, and costs energy (0x6271e0)
 // 0x6272f0
-float CPlayerPed::Func_6272f0(int type) {
+float CPlayerPed::ControlButtonSprint(int type) {
     if (!m_playerData)
         return 0.0f;
     CPad* pad;

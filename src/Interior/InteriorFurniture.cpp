@@ -27,7 +27,7 @@ CEntity* Interior_c::Func_5a82c0(Furniture_c* param_1, int param_2, int param_3,
     FurnitureItem* entry;
     CEntity* obj = 0;
 
-    if (g_furnitureMan.m_freeList.Func_4b03d0() < 1) {
+    if (g_furnitureMan.m_freeList.GetCount() < 1) {
         *param_7 = 0.0f;
         *param_8 = 0.0f;
         return 0;

@@ -205,7 +205,7 @@ static inline CVector* CamPos_56b8() {
 extern CChain gChains [8];
 void WorldAdd(CEntity* e);      // 0x57c410
 extern unsigned short gLineIndices [70];
-void Func_7612a0();                                               // 0x7612a0
+void DefinedState();                                               // 0x7612a0
 extern CAudioEngine AudioEngine;                                       // 0x93c998
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50 ground z
 extern float gTimeStep;                                                                                         // 0xc0fd50

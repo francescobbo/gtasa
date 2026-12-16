@@ -64,12 +64,12 @@ void Func_541b70();                                                    // 0x541b
 void Func_761290();                                                    // 0x761290
 void ShowFrame(RwCamera* cam);                                           // 0x637290
 extern int gScreenH;                                                   // 0xca3db4
-void Func_7612a0();         // 0x7612a0
+void DefinedState();         // 0x7612a0
 void StreamingEnableTimer(); // 0x57a920
 void Sprite2dInitPerFrame(); // 0x756aa0
 extern CAudioEngine AudioEngine;               // 0x93c998
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0: begin frame
-void Func_7612a0();                                    // 0x7612a0
+void DefinedState();                                    // 0x7612a0
 void FontRender();                                     // 0x737b80
 void Func_541b70();                                    // 0x541b70
 void Func_761290();                                    // 0x761290
@@ -933,7 +933,7 @@ void CPlayerInfo::Process(int player) {
             goto enterExitDone;
         if (veh->m_nVehicleSubType == 0xb && veh->m_pTowingVehicle)
             veh = veh->m_pTowingVehicle;
-        if (!veh || !veh->Func_70f710())
+        if (!veh || !veh->CanBeDriven())
             goto enterExitDone;
         if (Intel_562((CPed*)m_ped)->GetTaskJetPack())
             ((CTaskSimpleJetPack*)Intel_562((CPed*)m_ped)->GetTaskJetPack())->DropJetPack((CPed*)m_ped);
@@ -958,9 +958,9 @@ void CPlayerInfo::Process(int player) {
                         CVector doorPos;
                         if (GetNearestCarDoor((CPed*)m_ped, veh, &doorPos, &door)) {
                             CTaskSimpleSwim* jt = (CTaskSimpleSwim*)Intel_562((CPed*)m_ped)->GetTaskSwim();
-                            jt->field_14 = doorPos.x;
-                            jt->field_18 = doorPos.y;
-                            jt->field_1c = doorPos.z;
+                            jt->m_vecPos.x = doorPos.x;
+                            jt->m_vecPos.y = doorPos.y;
+                            jt->m_vecPos.z = doorPos.z;
                             jt->m_nTimeStep = 5000;
                             redirected = true;
                         }

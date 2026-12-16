@@ -1,5 +1,6 @@
 #define TASK_DTOR_EXTERN // ~CTaskComplexJump / ~CTaskComplexUseClosestFreeScriptedAttractor are called, not inlined, here
 #include "Vector.h"
+#include "WaterLevel.h"
 #include "Common.h"
 #include "rw_min.h"
 #include "Maths.h"
@@ -59,7 +60,6 @@ CWaitingForBrain gWaitingEntities[0x96]; // 0xabf020
 int gSuppressedVehicleModels[0x28]; // 0xabc2b0
 int gVehicleModelsBlockedByScript[0x14]; // 0xabc260
 extern int g_b11b60[300]; // 0xb11b60
-char gWaterFogScript = 1; // 0x94bd45 name: Android CWaterLevel::m_bWaterFogScript
 
 
 
@@ -123,7 +123,7 @@ bool IsGlassModel(CEntity* e) {
 }
 
 // 0x46f720
-void Func_46f720(char a0) { gWaterFogScript = a0; }
+void Func_46f720(bool enabled) { CWaterLevel::m_bWaterFogScript = enabled; }
 
 // 0x46f730
 int ClearAllSuppressedCarModels() {
@@ -710,7 +710,6 @@ unsigned char* Func_4a0d20(int key);                      // 0x4a0d20
 void Func_4a1fe0(int id, int unused);                     // 0x4a1fe0 (Fx/CFx.cpp)
 void Func_4a11d0();                                       // 0x4a11d0
 extern int gChainControl;         // 0xc09ad8
-extern char gWaterFogScript;             // 0x94bd45
 extern int g_945740;              // 0x945740
 // declarations for commands 0x770-0x7a6 (part 1)
 void RemoveIplAndIgnore(int slot);   // 0x405990
@@ -1060,7 +1059,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         case 0x79f: // 0xc09ad8 = 1 / 2 / 0, 0x94bd45 = 0 / 0 / 1
             gChainControl = command == 0x79d ? 1 : command == 0x79e ? 2
                                                                     : 0;
-            gWaterFogScript = command == 0x79f;
+            CWaterLevel::m_bWaterFogScript = command == 0x79f;
             return 0;
         case 0x7a0: { // task use sequence (ped, sequence handle, a, b)
             CollectParameters(4);

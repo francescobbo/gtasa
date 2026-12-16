@@ -119,7 +119,7 @@ void Func_541b70();                                                    // 0x541b
 void Func_761290();                                                    // 0x761290
 void ShowFrame(RwCamera* cam);                                           // 0x637290
 extern int gScreenH;                                                   // 0xca3db4
-void Func_7612a0();         // 0x7612a0
+void DefinedState();         // 0x7612a0
 void StreamingEnableTimer(); // 0x57a920
 void SetRecipNearClip();          // 0x7569a0
 void Sprite2dInitPerFrame(); // 0x756aa0
@@ -127,7 +127,7 @@ void InitFontPerFrame();          // 0x737110
 void UpdatePads();          // 0x552d70
 extern CAudioEngine AudioEngine;               // 0x93c998
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0: begin frame
-void Func_7612a0();                                    // 0x7612a0
+void DefinedState();                                    // 0x7612a0
 void Func_7782d0();                                    // 0x7782d0
 void Func_54e9a0();                                    // 0x54e9a0
 void Func_599b80();                                    // 0x599b80
@@ -463,7 +463,7 @@ void FrontendIdle() {
     RwCameraClear(gRwCamera, (RwRGBA *)gClearColours, 2);
     if (!RsCameraBeginUpdate(gRwCamera))
         return;
-    Func_7612a0();
+    DefinedState();
     if (gMenu.InOptionsMenu)
         gMenu.DrawFrontEnd();
     Func_7782d0();
@@ -542,7 +542,7 @@ void Idle(void* arg) {
                                      gCurColours.m_nSkyBottomGreen, gCurColours.m_nSkyBottomBlue, 0xff);
                 if (!ok)
                     return;
-                Func_7612a0();
+                DefinedState();
                 RwCameraSetFarClipPlane(gRwCamera, gCurColours.m_fFarClip);
                 gRwCamera->fogPlane = gCurColours.m_fFogStart;
                 DrawMirror();

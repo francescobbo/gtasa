@@ -62,8 +62,8 @@ unsigned short gModel_93ff90 = 65535; // 0x93ff90
 unsigned short gModel_93ff94 = 65535; // 0x93ff94
 unsigned short gModel_93ff9c = 65535; // 0x93ff9c
 unsigned short gModel_93ffac = 65535; // 0x93ffac
-unsigned short gModel_93fff0 = 65535; // 0x93fff0
-unsigned short gModel_93fff4 = 65535; // 0x93fff4
+unsigned short gModelNitroLarge = 65535; // 0x93fff0
+unsigned short gModelNitroTwin = 65535; // 0x93fff4
 
 // Unit 0x5cddb0-0x5d4090 (split from Collision/BoxOwner.cpp; start: low objmap boundary, behaviour agrees): data file
 // loading (loading screen file, IDE/IPL sections, car mods / colours, cd directory, LoadLevel).
@@ -906,10 +906,10 @@ void Func_5cfec0() {
     GetModelId_4cfa50("parktable1", &gModelId_93fe94);
     GetModelId_4cfa50("CJ_OYSTER", &gModel_93ffdc);
     GetModelId_4cfa50("cj_horse_Shoe", &g_93ffe0);
-    GetModelId_4cfa50("wheel_or1", &gModelId_93ffe4);
-    GetModelId_4cfa50("nto_b_s", &gModel_93ffec);
-    GetModelId_4cfa50("nto_b_l", &gModel_93fff0);
-    GetModelId_4cfa50("nto_b_tw", &gModel_93fff4);
+    GetModelId_4cfa50("wheel_or1", &gModelWheelOr1);
+    GetModelId_4cfa50("nto_b_s", &gModelNitroSmall);
+    GetModelId_4cfa50("nto_b_l", &gModelNitroLarge);
+    GetModelId_4cfa50("nto_b_tw", &gModelNitroTwin);
     GetModelId_4cfa50("lamppost1", &g_93fe98);
     GetModelId_4cfa50("mlamppost", &MI_MLAMPPOST);
     GetModelId_4cfa50("roadworkbarrier1", &gModelId_93fea0);
@@ -921,7 +921,7 @@ void Func_5cfec0() {
     GetModelId_4cfa50("od_lightbeam", &gModelId_93feb4);
     GetModelId_4cfa50("ap_radar1_01", &g_93feb8);
     GetModelId_4cfa50("rcbomb", &g_93febc);
-    GetModelId_4cfa50("beachball", &g_93fec0);
+    GetModelId_4cfa50("beachball", &gModelBeachball);
     GetModelId_4cfa50("sandcastle1", &gModelId_93fec4);
     GetModelId_4cfa50("sandcastle2", &gModelId_93fec8);
     GetModelId_4cfa50("jellyfish", &gModelJellyfish);
@@ -938,14 +938,14 @@ void Func_5cfec0() {
     GetModelId_4cfa50("submarine", &g_93fef8);
     GetModelId_4cfa50("Esc_step", &gModelId_93fefc);
     GetModelId_4cfa50("Esc_step8", &gModelId_93ff00);
-    GetModelId_4cfa50("lounge_wood_up", &gModelId_93ff04);
-    GetModelId_4cfa50("lounge_towel_up", &gModelId_93ff08);
-    GetModelId_4cfa50("lounge_wood_dn", &gModelId_93ff0c);
-    GetModelId_4cfa50("lotion", &gModelId_93ff10);
-    GetModelId_4cfa50("beachtowel01", &g_93ff14);
-    GetModelId_4cfa50("beachtowel02", &gModelId_93ff18);
-    GetModelId_4cfa50("beachtowel03", &g_93ff1c);
-    GetModelId_4cfa50("beachtowel04", &g_93ff20);
+    GetModelId_4cfa50("lounge_wood_up", &gModelLoungeWoodUp);
+    GetModelId_4cfa50("lounge_towel_up", &gModelLoungeTowelUp);
+    GetModelId_4cfa50("lounge_wood_dn", &gModelLoungeWoodDn);
+    GetModelId_4cfa50("lotion", &gModelLotion);
+    GetModelId_4cfa50("beachtowel01", &gModelBeachTowel01);
+    GetModelId_4cfa50("beachtowel02", &gModelBeachTowel02);
+    GetModelId_4cfa50("beachtowel03", &gModelBeachTowel03);
+    GetModelId_4cfa50("beachtowel04", &gModelBeachTowel04);
     GetModelId_4cfa50("blimp_night", &g_93ff24);
     GetModelId_4cfa50("blimp_day", &gModelId_93ff28);
     GetModelId_4cfa50("yt_main_body", &g_93ff2c);
@@ -992,7 +992,7 @@ void Func_5cfec0() {
     GetModelId_4cfa50("imy_shash_wall", &g_93ffd0);
     GetModelId_4cfa50("flare", &g_93ffe8);
     GetModelId_4cfa50("hydralics", &gModel);
-    GetModelId_4cfa50("stereo", &gModel_93fffc);
+    GetModelId_4cfa50("stereo", &gModelStereo);
     GetModelId_4cfa50("BBALL_COL", &gModelA);
     GetModelId_4cfa50("k_poolballcue", &g_940004);
     GetModelId_4cfa50("punchbagnu", &gModelB);

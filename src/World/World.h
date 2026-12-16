@@ -36,3 +36,4 @@ void FindObjectsByPositionInRange(CVector* c, float r, bool a2, short* count, sh
 float FindGroundZFor2DCoord(float a, float b); // 0x5829f0
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50 (GroundZ)
 extern char bForceProcessControl; // 0xc100b6
+int FindPlayerByPedVehicle(CVehicle* vehicle); // 0x57d200

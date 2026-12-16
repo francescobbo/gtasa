@@ -10,7 +10,7 @@ public:
     __declspec(noinline) CClothes();                                     // 0x5bbeb0 (calls Init)
     void Init();                                                         // 0x5bb5f0 (clears the 28 ints and both floats)
     __declspec(noinline) int Func_5bb650(int a0, int a1);                // 0x5bb650
-    __declspec(noinline) void Func_5bb660(const char* name, int i);      // 0x5bb660
+    __declspec(noinline) void SetModelKey(const char* name, int i);      // 0x5bb660
     bool HasBalaclava();                                                  // 0x5bb690
     __declspec(noinline) void Func_5bbec0(int tex, int model, int slot); // 0x5bbec0
     int field_0[28];                                                     // +0x0
@@ -35,3 +35,5 @@ struct CClothesPrev {
 };
 typedef char CClothesPrev_size_check[sizeof(CClothesPrev) == 0x78 || sizeof(void*) != 4 ? 1 : -1];
 extern CClothesPrev gClothesModels_c4a2a8; // 0xc4a2a8
+class CPed;
+void RebuildPlayerClothes(CPed*, char); // 0x5bc1d0
