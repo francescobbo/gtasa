@@ -9,7 +9,7 @@ class CPed;
 // peds it covers (+0x14, +0x18). The ped's +0x788 (gta-reversed m_pCoverPoint) points at one; 0x638830 clears the
 // record's two ped references that hold the ped.
 struct CCoverPoint {
-    void Func_638830(CPed* ped); // 0x638830 (gta-reversed ReleaseCoverPointForPed)
+    void ReleaseCoverPointForPed(CPed* ped); // 0x638830 name: Android CCoverPoint::ReleaseCoverPointForPed
     void AddCoveredPed(CPed* ped); // 0x6387f0 (partial: the ped into +0x14 / +0x18, or the unwritten path)
     char used;                   // +0x0 the type (gta-reversed m_Type), 0 = free
     char field_1;                // +0x1 (gta-reversed m_Usage)

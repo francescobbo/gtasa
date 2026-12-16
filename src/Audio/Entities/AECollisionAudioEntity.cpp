@@ -77,7 +77,7 @@ tCollisionSurfaceSound gCollisionSurfaceSounds[195] = { // 0x91da18 (first sound
 };
 float gCollisionUnitSecondHeaderScaleBase = 0.0004f; // 0x91e654
 float gCollisionUnitThirdHeaderScaleBase = 0.0004f; // 0x91e684
-unsigned short gModelC = 65535; // 0x93ff7c
+unsigned short MI_GRASSHOUSE = 65535; // 0x93ff7c name: Android MI_GRASSHOUSE; FileLoader string "grasshouse"
 
 // a random sound of the range for kind k (0x91da18), not the one played last (+0x7c)
 // 0x4e51d0
@@ -139,7 +139,7 @@ void CAECollisionAudioEntity::ReportCollision(CEntity* a, CEntity* b, unsigned c
             SET_SIDE(0xc1);
         else if ((int)(short)m == gModelB)
             SET_SIDE(0xc2);
-        else if ((int)(short)m == gModelC)
+        else if ((int)(short)m == MI_GRASSHOUSE)
             SET_SIDE(0xaf);
         else if ((int)(short)m == gModelD)
             SET_SIDE(0x2b);
@@ -567,7 +567,7 @@ void CAECollisionAudioEntity::ReportObjectDestruction(CObject* o) {
     short sfx;
     if (e->m_modelIndex == 0x158) {
         surf = 0x2d;
-    } else if (e->m_modelIndex == gModelC) {
+    } else if (e->m_modelIndex == MI_GRASSHOUSE) {
         CVector* p = EntityPos_4e5(e);
         m_Sound.Initialise(2, 0x38, this, *p, (float)gFrontendVolumes[0x7d], 1.5f, 0.75f, 1.0f,
                            false, 0, 0.0f, 0);

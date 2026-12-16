@@ -10,7 +10,7 @@
 #include "MaterialPipeParam.h"
 #include "PipeObjectKind.h"
 
-extern float gFlt_943ff0;            // 0x943ff0 day/night balance
+extern float gfLaRiotsLightMult;            // 0x943ff0 day/night balance
 extern unsigned short gClockSeconds; // 0xbfd4c4 clock seconds
 extern unsigned char gClockMinutes;  // 0xbfd4c6 clock minutes
 extern unsigned char gClockHours;    // 0xbfd4c7 clock hours
@@ -27,10 +27,10 @@ int CreateBuildingPipe();                                      // 0x5f3850
 RpAtomic* SetBuildingPipeline_5f3910(RpAtomic* atomic); // 0x5f3910
 
 // 0x5f3950
-void Func_5f3950(float a0) { gFlt_943ff0 = a0; }
+void Func_5f3950(float a0) { gfLaRiotsLightMult = a0; }
 
 // 0x5f3960
-void Func_5f3960(float a0) { gFlt_943ff0 = a0; }
+void Func_5f3960(float a0) { gfLaRiotsLightMult = a0; }
 
 // name: Android CCustomBuildingRenderer::Initialise
 // 0x5f3990
@@ -88,7 +88,7 @@ static __forceinline float DayNightBalance_5f3() {
 // 0x5f3a60
 void Func_5f3a60() {
     float r = DayNightBalance_5f3();
-    gFlt_943ff0 = r;
+    gfLaRiotsLightMult = r;
 }
 
 // 0x5f3b40

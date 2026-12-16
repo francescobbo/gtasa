@@ -32,6 +32,7 @@
 #include "Common.h"
 #include "SpecialPedVoice.h"
 #include "AEPedSpeechAudioEntityData.inc"
+#include "GameLogic.h"
 
 // Names inferred from UpdateJetPack: sound 0 uses |sin(angle)|; sound 1 stays fixed.
 // Start/end are not numeric min/max: sound 0's end value is lower than its start.
@@ -807,7 +808,7 @@ CAEPedSpeechSlot gSpeechSlots[6]; // 0xbf1258
 // initialised, +0x92 voice type, +0x94 voice, +0x96 gender, +0x98 speaking, +0x99 / +0x9a disabled,
 // +0x9b frontend, +0x9c a flag for the slot, +0xa0 the playing sound, +0xa4 / +0xa6 sfx / bank,
 // +0xa8 the speech slot, +0xac volume, +0xb0 the phrase, +0xb4 the 0x13 per-entity repeat times)
-float Func_56f540(unsigned short a0); // 0x56f540
+float GetStatValue(unsigned short a0); // 0x56f540
 int Func_4448b0(CVector v);           // 0x4448b0 (1: gang territory)
 
 // a speech sound's update: playing (state 5) it follows the ped (stopped while the ped is in water,
@@ -1111,7 +1112,7 @@ void CAEPedSpeechAudioEntity::SetNextPlayTime(short s) {
 }
 
 // Nested min/max macros re-evaluate the stat expression, as the original does.
-#define SPEECH_BUILD_RATIO (((double)Func_56f540(0x15) - Func_56f540(0x17)) / 1000.0)
+#define SPEECH_BUILD_RATIO (((double)GetStatValue(0x15) - GetStatValue(0x17)) / 1000.0)
 #define SPEECH_MIN(a, b) ((a) < (b) ? (a) : (b))
 #define SPEECH_MAX(a, b) ((a) > (b) ? (a) : (b))
 
@@ -1178,7 +1179,7 @@ short GetCurrentCJMood() {
     unsigned now = gTimeMs;
     CPed *player = (CPed *)FindPlayerPed(-1);
     if (player) {
-        unsigned char cool = Func_56f540(0x42) >= gSpeech_9382c8 && Func_56f540(0xe) >= gSpeech_9382cc;
+        unsigned char cool = GetStatValue(0x42) >= gSpeech_9382c8 && GetStatValue(0xe) >= gSpeech_9382cc;
         char gang = 0;
         CPedGroupMembership *g = &gPedGroups[((CPed *)FindPlayerPed(-1))->m_playerData->m_nPlayerGroup].membership;
         int n = (unsigned short)g->CountFollowers();
@@ -1200,7 +1201,7 @@ short GetCurrentCJMood() {
         }
         if (IsCJDressedInForGangSpeech())
             gang = 1;
-        char fat = Func_56f540(0x15) >= gSpeech_9382d0 && Func_56f540(0x17) < Func_56f540(0x15) - gSpeech_9382d4;
+        char fat = GetStatValue(0x15) >= gSpeech_9382d0 && GetStatValue(0x17) < GetStatValue(0x15) - gSpeech_9382d4;
         CPlayerPedData *pd = player->m_playerData;
         int mood;
         if ((pd ? pd->m_pWanted : (CWanted *)0)->m_WantedLevel > 3)
@@ -1496,7 +1497,7 @@ short CAEPedlessSpeechAudioEntity::AddSayEvent(int ev, int s, CPed* e, int delay
     if (!this->m_IsInitialized) return -1;
     if (!CanStartPedlessSpeech(this, e)) return -1;
     if (gCamera.m_WideScreenOn && !((CAEPedSpeechAudioEntity*)this)->IsGlobalContextPain((short)s)) return -1;
-    if (gGameLogicGameState == 2 || !RandomBool(probability) || ev != 0x34) return -1;
+    if (CGameLogic::GameState == 2 || !RandomBool(probability) || ev != 0x34) return -1;
     if ((this->m_IsSpeechDisabled && !(char)force) || this->m_IsPlayingSpeech) return -1;
     switch ((short)s) {
     case 0xad: case 0xae: case 0xaf: break;
@@ -1558,7 +1559,7 @@ short CAEPedSpeechAudioEntity::AddSayEvent(int a0, short a1, int a2, float a3, c
     if (gAllSpeechDisabled) return -1;
     if (this->m_IsSpeechForScriptsDisabled) return -1;
     if (gCamera.m_WideScreenOn && !IsGlobalContextPain(a1)) return -1;
-    if (gGameLogicGameState == 2) return -1;
+    if (CGameLogic::GameState == 2) return -1;
     if (a1 == 0x2d) {
         if ((CTimer::m_FrameCounter & 0x3f)) return -1;
         if (gPedConversationHappening) return -1;

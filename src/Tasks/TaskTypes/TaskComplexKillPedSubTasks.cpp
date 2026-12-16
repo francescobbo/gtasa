@@ -82,7 +82,7 @@ CColData gStrikeColData; // 0xca508c name: Android CTaskSimpleFight::m_sStrikeCo
 // ---- bulk pass: the rest of the unit, in address order ----
 
 extern float gTimeStep;                            // 0xc0fd50 frame time step (50 = 1 s)
-void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
+void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 int RandomRange(int lo, int hi);                   // 0x407320
 // melee combos: 0x88 each, the anim group at +0x0 (GameStartup.cpp)
 void UseGunAnimFinishCB(CAnimBlendAssociation* assoc, void* task);                                // 0x63efa0
@@ -105,7 +105,7 @@ void CTaskSimpleUseGun::Func_6452c0(CPed* ped) {
     if (field_2c) {
         if (field_f == 7 && -8.0f < field_2c->blendDelta && 0.0f < field_2c->blendAmount && m_nLastCommand < 4)
             field_2c->blendDelta = -8.0f;
-        field_2c->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        field_2c->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
         field_2c = 0;
     }
     switch (field_f) {
@@ -915,7 +915,7 @@ static inline float VehicleHeading(CEntity* veh) {
 float g_946750 = 0.2667f; // 0x946750 anim time for SetCurrentTime
 float g_946754 = 0.4333f; // 0x946754 drive-by animation repeat point
 float g_946758 = 0.3f; // 0x946758 drive-by animation fire point
-void RequestModel_408b00(int id, int flags); // 0x408b00
+void RequestModel(int id, int flags); // 0x408b00
 void Func_641ba0(CAnimBlendAssociation* assoc, void* task); // 0x641ba0 anim-finished callback
 
 // 0x648750
@@ -926,7 +926,7 @@ bool CTaskSimpleGangDriveBy::Func_648750(CPed* ped) {
         block = CAnimManager::GetAnimationBlock(CAnimManager::GetAnimBlockName(m_nRequiredAnimGroup));
     int blockIdx = block - gAnimBlocks;
     if (block->isLoaded != 1) {
-        RequestModel_408b00(blockIdx + 25575, 8);
+        RequestModel(blockIdx + 25575, 8);
         return false;
     }
     if (!m_bAnimsReferenced) {
@@ -943,7 +943,7 @@ bool CTaskSimpleGangDriveBy::Func_648750(CPed* ped) {
          m_nLastCommand < 4)) {
         bool replacing = false;
         if (m_pAnimAssoc) {
-            m_pAnimAssoc->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+            m_pAnimAssoc->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
             m_pAnimAssoc->flags &= ~1;
             replacing = true;
         }
@@ -1112,7 +1112,7 @@ void CTaskSimpleGangDriveBy::SetupStaticAnimForNPC(CPed* ped) {
 
 void* GetAnimHierarchyFromSkinClump(void* clump);                                  // 0x761890
 float DotProduct(const CVector& a, const CVector& b);                              // 0x410150
-float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
 unsigned short g_946bb0 = 250; // 0x946bb0 the word passed to 0x5fb420
 
 // name from Android CTaskSimpleGangDriveBy::FireGun (hand-bone muzzle, aim point on the vehicle box by side, gun flash 250)
@@ -1309,13 +1309,13 @@ void CTaskSimpleGangDriveBy::Func_648fd0(CPed* ped) {
     CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     bone.x = pp->x;
     bone.y = pp->y;
-    float ang = GetRadianAngleBetweenPoints_54cae0(off.x, off.y, bone.x, bone.y);
+    float ang = GetRadianAngleBetweenPoints(off.x, off.y, bone.x, bone.y);
     CVehicle* veh = ped->m_pVehicle;
     if (veh && veh->m_nVehicleType == 9) {
         float dx = bone.x - off.x;
         float dy = bone.y - off.y;
         float dist = sqrt(dx * dx + dy * dy);
-        pitch = GetRadianAngleBetweenPoints_54cae0(off.z, dist, bone.z, 0.0f);
+        pitch = GetRadianAngleBetweenPoints(off.z, dist, bone.z, 0.0f);
         float s = sin(ang - VehHeading_6452(veh));
         pitch = s * ((CBike*)veh)->m_leanAngle + pitch;
         float c = cos(ang - VehHeading_6452(veh));
@@ -1740,7 +1740,7 @@ CTask* Emit_CTaskComplexKillPedGroupOnFoot(int g, CPed* p) { return new CTaskCom
 
 // draft (not matched yet): the free-function callees are placeholders
 // (redeclaration of IsPlayer dropped: stubbed above)
-unsigned char Func_760870();                    // 0x760870
+unsigned char NoPolice();                    // 0x760870
 void GiveWeapon(int a, int b, int c);          // 0x602450
 void SetCurrentWeapon(int a);                        // 0x602660
 void* Func_675820(void* veh, CPed* ped, int a); // 0x675820
@@ -1777,7 +1777,7 @@ CTask* CTaskComplexKillPedOnFoot::CreateNextSubTask(CPed* p) {
         float dz = theirs->z - mine->z;
         float dist = sqrtf(dx * dx + dy * dy + dz * dz);
         if (local14 &&
-            (Func_760870() || (local14->m_standingOnEntity != 0 &&
+            (NoPolice() || (local14->m_standingOnEntity != 0 &&
                                local14->m_standingOnEntity != ped->m_standingOnEntity && 5.0f > dist)) &&
             (local14->m_playerData->m_nPlayerFlags & 1) &&
             ((unsigned)(ped->m_pedType - 7) <= 9 || ped->m_pedType == 6) && ped->m_createdBy != 2) {
@@ -1849,7 +1849,7 @@ CTask* CTaskComplexKillPedOnFoot::CreateFirstSubTask(CPed* p) {
         result = new CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 1);
     } else {
         if (player != 0 &&
-            (Func_760870() || (m_PedToKill->m_standingOnEntity != 0 &&
+            (NoPolice() || (m_PedToKill->m_standingOnEntity != 0 &&
                                m_PedToKill->m_standingOnEntity != ped->m_standingOnEntity && 5.0f /* 0x8a2240 */ > dist)) &&
             (player->m_playerData->m_nPlayerFlags & 1) &&
             ((unsigned)(ped->m_pedType - 7) <= 9 || ped->m_pedType == 6) && ped->m_createdBy != 2) {

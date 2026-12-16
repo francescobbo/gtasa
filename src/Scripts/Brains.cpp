@@ -37,7 +37,7 @@ extern int gScreenH; // 0xca3db4
 extern CPlayerInfo gPlayerInfos[2];               // 0xc100d0
 extern unsigned char gPlayerIndex;            // 0xc100bc
 CVector* FindPlayerCoors_560f20(int player);  // 0x560f20
-void RequestModel_408b00(int id, int flags);  // 0x408b00
+void RequestModel(int id, int flags);  // 0x408b00
 
 // starts the brain script of an entity once its streamed script is in (else requests it); flag
 // 0x100000 -> 0x200000 at +0x140 for type-1 brains
@@ -48,7 +48,7 @@ static __forceinline void StartBrain_472(char type, CEntity* e, unsigned char br
     if (gStreamingInfo[script + 26230].loadState == 1)
         gBrains.StartNewStreamedScriptBrain(brain, e, false);
     else
-        RequestModel_408b00(script + 26230, 4);
+        RequestModel(script + 26230, 4);
 }
 void AddToWaitingForBrain(CEntity* e, short brain); // 0x46fbc0
 // starts (or, when its script is not loaded yet, requests and queues) brain `brain` for the entity; with
@@ -86,7 +86,7 @@ void CBrains::StartOrRequestNewStreamedScriptBrain(unsigned char brain, CEntity*
     }
     int script = m_aScriptForBrains[brain].m_StreamedScriptIndex;
     if (gStreamingInfo[script + 26230].loadState != 1) {
-        RequestModel_408b00(script + 26230, 4);
+        RequestModel(script + 26230, 4);
         if ((type == 0 || (type > 2 && type < 5)) && check) {
             ((CPed*)e)->m_nThirdPedFlags |= 0x1000000;
             ((CPed*)e)->m_StreamedScriptBrainToLoad = brain;

@@ -117,7 +117,7 @@ void CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::SetGoToP
 template CVector CSeekRadiusAngle_4986::GetSeekPos(CPed*);
 
 
-float Func_56f540(unsigned short a0);                 // 0x56f540
+float GetStatValue(unsigned short a0);                 // 0x56f540
 int GetActualScriptThingIndex(int handle, unsigned char type); // 0x488d00
 void RemoveDecisionMaker(int i);          // 0x624030
 extern int gOpenSequence;                 // 0x946bb8

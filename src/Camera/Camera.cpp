@@ -69,6 +69,7 @@
 #include "VehicleModelInfo.h"
 #include "AccidentManager.h"
 #include "GameLogic.h"
+#include "Plane.h"
 
 // inline random-in-range as the DW cams use it (rand() / 32767.0 widened, then rounded to float)
 static inline float CamRandomInRange(float lo, float hi) {
@@ -236,7 +237,7 @@ float PLAYERFIGHT_LEVEL_SMOOTHING_CONST = 0.9f; // 0x93ea2c
 float ZmOneAlphaOffset[5] = {0.08f, 0.08f, 0.15f, 0.08f, 0.08f}; // 0x93eaac by vehicle-type index, zoom 1
 float ZmTwoAlphaOffset[5] = {0.07f, 0.08f, 0.3f, 0.08f, 0.08f}; // 0x93eac0 zoom 2
 float ZmThreeAlphaOffset[10] = {0.055f, 0.05f, 0.15f, 0.06f, 0.08f, 2.419f, -0.052399f, -0.523658f, -0.445058f, -0.5f}; // 0x93ead4 zoom 3
-short gHydraNozzleAngleLimit = 3000; // 0x94b3f4
+short CPlane::HARRIER_NOZZLE_SWITCH_LIMIT = 3000; // 0x94b3f4 name: Android CPlane::HARRIER_NOZZLE_SWITCH_LIMIT (data layout order)
 float fTestShiftHeliCamTarget = 0.6f; // 0x93ebc4
 float CAR_FOV_START_SPEED = 0.4f; // 0x93ebc8
 float CAR_FOV_FADE_MULT = 0.98f; // 0x93ebcc
@@ -433,11 +434,12 @@ static CMatrix* EnsureEntityMatrix(CEntity* e) {
 }
 
 // Reload the camera's registered target between matrix accesses, as at 0x534f7a.
-static __forceinline float EntityHeading(CEntity* const& e) {
-    if (EnsureEntityMatrix(e)->up.x == 0.0f && EnsureEntityMatrix(e)->up.y == 0.0f)
+static __forceinline float TargetHeading(const CCam* cam) {
+    if (EnsureEntityMatrix(cam->m_pCamTargetEntity)->up.x == 0.0f &&
+        EnsureEntityMatrix(cam->m_pCamTargetEntity)->up.y == 0.0f)
         return 0.0f;
-    CMatrix* m = EnsureEntityMatrix(e);
-    return GetATanOfXY(EnsureEntityMatrix(e)->up.x, m->up.y);
+    CMatrix* m = EnsureEntityMatrix(cam->m_pCamTargetEntity);
+    return GetATanOfXY(EnsureEntityMatrix(cam->m_pCamTargetEntity)->up.x, m->up.y);
 }
 
 static CVector* EntityPosition(CEntity* e) {
@@ -12293,7 +12295,7 @@ void CCam::Process_FollowCar_SA(CVector* ThisCamsTarget, float TargetOrientation
     else if (veh->m_nVehicleSubType == 3)
         kind = 2;
     else if (veh->m_nVehicleSubType == 4) {
-        if (veh->m_modelIndex == 0x208 && ((CAutomobile*)veh)->m_wMiscComponentAngle >= gHydraNozzleAngleLimit)
+        if (veh->m_modelIndex == 0x208 && ((CAutomobile*)veh)->m_wMiscComponentAngle >= CPlane::HARRIER_NOZZLE_SWITCH_LIMIT)
             kind = 2;
         else
             kind = veh->m_modelIndex == 0x21b ? 0 : 3;
@@ -12546,7 +12548,7 @@ void CCam::Process_FollowCar_SA(CVector* ThisCamsTarget, float TargetOrientation
         my = (gMouseCur.y * 2.0f);
         mx = (-gMouseCur.x * 2.0f);
         char lock =
-            veh->m_nVehicleSubType == 4 || veh->m_nVehicleSubType == 3 ? gEnableMouseFlying : gEnableMouseSteering;
+            veh->m_nVehicleSubType == 4 || veh->m_nVehicleSubType == 3 ? CVehicle::m_bEnableMouseFlying : gEnableMouseSteering;
         if ((mx == 0.0f && my == 0.0f) || (!pad->NewState.m_bVehicleMouseLook && lock)) {
             if (gVehicleMouseLookTimeLeft > 0.0f) {
                 dAlpha = 0.0f;
@@ -13228,11 +13230,10 @@ void CCam::Process() {
         m_nFrameNumWereAt = 1;
     m_bCollisionChecksOn = m_nFrameNumWereAt == m_nDoCollisionChecksOnFrameNum;
     if (!m_bCamLookingAtVector) {
-        CEntity* e = m_pCamTargetEntity;
-        if (e->m_type == 2) {
+        if (m_pCamTargetEntity->m_type == 2) {
             // The camera uses the length of the two scaled components and the sign of their sum.
-            target = *EntityPosition(e);
-            heading = EntityHeading(m_pCamTargetEntity);
+            target = *EntityPosition(m_pCamTargetEntity);
+            heading = TargetHeading(this);
             CVector dir(0.0f, 0.0f, 0.0f);
             dir.x = EnsureEntityMatrix(m_pCamTargetEntity)->up.x;
             dir.y = EnsureEntityMatrix(m_pCamTargetEntity)->up.y;
@@ -13242,9 +13243,8 @@ void CCam::Process() {
                 dir.x /= len;
                 dir.y /= len;
             }
-            e = m_pCamTargetEntity;
-            float speedX = dir.x * ((CPhysical*)e)->m_vecMoveSpeed.x;
-            float speedY = dir.y * ((CPhysical*)e)->m_vecMoveSpeed.y;
+            float speedX = dir.x * ((CPhysical*)m_pCamTargetEntity)->m_vecMoveSpeed.x;
+            float speedY = dir.y * ((CPhysical*)m_pCamTargetEntity)->m_vecMoveSpeed.y;
             // Clamp before rounding the quotient to float (0x5350f5 and 0x535125).
             if (speedX + speedY > 0.0f) {
                 double forward = sqrt(speedX * speedX + speedY * speedY) / (double)0.9f;
@@ -13261,27 +13261,29 @@ void CCam::Process() {
                     gCamera.m_bCamDirectlyBehind = 1;
             }
         } else {
-            if (e == FindPlayerPed(-1)) {
+            if (m_pCamTargetEntity == FindPlayerPed(-1)) {
                 CVector pos = *EntityPosition(FindPlayerPed(-1));
                 if (FindPlayerPed(-1)->m_intelligence->GetTaskClimb()) {
                     CPedIntelligence* in = FindPlayerPed(-1)->m_intelligence;
                     ((CTaskSimpleClimb*)in->GetTaskClimb())->GetCameraTargetPos(FindPlayerPed(-1), pos);
                 }
                 CVector newPos, newTrend;
-                if ((vecPedPosEst - pos).MagnitudeSqr() > 9.0f || gTimeStep < 0.2f || Using3rdPersonMouseCam() ||
+                float level, trend;
+                const CVector& est = vecPedPosEst; // Shared across branches to match the x87 addition order.
+                if ((est - pos).MagnitudeSqr() > 9.0f || CTimer::GetTimeStep() < 0.2f || Using3rdPersonMouseCam() ||
                     gCamera.m_bCamDirectlyBehind || gCamera.m_bCamDirectlyInFront) {
                     newPos = pos;
                     newTrend = CVector(0.0f, 0.0f, 0.0f);
                 } else if (FindPlayerPed(-1)->m_intelligence->GetTaskFighting() && GetMode() == 0x35) {
-                    float level = pow(PLAYERFIGHT_LEVEL_SMOOTHING_CONST, gTimeStep);
-                    newPos = level * vecPedPosEst + (1.0f - level) * pos;
+                    level = pow(PLAYERFIGHT_LEVEL_SMOOTHING_CONST, CTimer::GetTimeStep());
+                    newPos = level * est + (1.0f - level) * pos;
                     newTrend = CVector(0.0f, 0.0f, 0.0f);
                 } else {
-                    float level = 1.0f - pow(PLAYERPED_LEVEL_SMOOTHING_CONST_INV, gTimeStep);
-                    float trend = 1.0f - pow(PLAYERPED_TREND_SMOOTHING_CONST_INV, gTimeStep);
-                    newPos = level * pos + (1.0f - level) * (vecPedPosEst + vecPedPosTrend * gTimeStep);
+                    level = 1.0f - pow(PLAYERPED_LEVEL_SMOOTHING_CONST_INV, CTimer::GetTimeStep());
+                    trend = 1.0f - pow(PLAYERPED_TREND_SMOOTHING_CONST_INV, CTimer::GetTimeStep());
+                    newPos = level * pos + (1.0f - level) * (est + vecPedPosTrend * CTimer::GetTimeStep());
                     newPos.z = pos.z;
-                    newTrend = trend * (newPos - vecPedPosEst) / CameraMax(1.0f, gTimeStep) +
+                    newTrend = trend * (newPos - est) / CameraMax(1.0f, CTimer::GetTimeStep()) +
                                (1.0f - trend) * vecPedPosTrend;
                     newTrend.z = 0.0f;
                 }
@@ -13289,9 +13291,9 @@ void CCam::Process() {
                 vecPedPosEst = newPos;
                 vecPedPosTrend = newTrend;
             } else {
-                target = *EntityPosition(e);
+                target = *EntityPosition(m_pCamTargetEntity);
             }
-            heading = EntityHeading(m_pCamTargetEntity);
+            heading = TargetHeading(this);
             speed = 0.0f;
             m_fSpeedVar = 0.0f;
         }
@@ -13303,10 +13305,11 @@ void CCam::Process() {
     DirectionIsLooking = 3;
     if (&gCamera.m_cams[gCamera.m_nActiveCam] == this) {
         bool notBlending = gCamera.m_bTransitionState == 0;
-        short mode = GetMode();
-        if ((mode == 0x12 || mode == 0x10 || mode == 0x16 || mode == 3) && (m_pCamTargetEntity)->m_type == 2) {
-            CVehicle* vehicle = (CVehicle*)m_pCamTargetEntity;
-            bool ignoreLeftRight = vehicle && (vehicle->GetVehicleAppearance() == 3 || vehicle->GetVehicleAppearance() == 5);
+        if ((GetMode() == 0x12 || GetMode() == 0x10 || GetMode() == 0x16 || GetMode() == 3) &&
+            m_pCamTargetEntity->m_type == 2) {
+            bool ignoreLeftRight = m_pCamTargetEntity &&
+                (((CVehicle*)m_pCamTargetEntity)->GetVehicleAppearance() == 3 ||
+                 ((CVehicle*)m_pCamTargetEntity)->GetVehicleAppearance() == 5);
             // PC checks look-behind first, then reads each side button before testing the aircraft flag.
             if (CPad::GetPad(0)->GetLookBehindForCar()) {
                 gCamera.m_bTransitionState = 0;
@@ -13334,7 +13337,7 @@ void CCam::Process() {
                     gCamera.m_bJust_Switched = 1;
                 DirectionIsLooking = 3;
             }
-        } else if (mode == 4 && (m_pCamTargetEntity)->m_type == 3) {
+        } else if (GetMode() == 4 && m_pCamTargetEntity->m_type == 3) {
             if (CPad::GetPad(0)->GetLookBehindForPed()) {
                 if (m_nDirectionWasLooking != 0 && notBlending)
                     gCamera.m_bJust_Switched = 1;
@@ -13344,7 +13347,7 @@ void CCam::Process() {
                     gCurDistForCam = 1.0f;
                 DirectionIsLooking = 3;
             }
-        } else if (mode == 0x35) {
+        } else if (GetMode() == 0x35) {
             if (m_nDirectionWasLooking != 3)
                 gCurDistForCam = 1.0f;
             DirectionIsLooking = 3;
@@ -13370,10 +13373,11 @@ void CCam::Process() {
             break;
         case 7:
         case 0x22:
-        case 0x2d:
-        case 0x2e: Process_M16_1stPerson(&target, heading, m_fSpeedVar, speed); break;
+        case 0x2d: Process_M16_1stPerson(&target, heading, m_fSpeedVar, speed); break;
         case 8: Process_Rocket(&target, heading, m_fSpeedVar, speed, false); break;
         case 0x33: Process_Rocket(&target, heading, m_fSpeedVar, speed, true); break;
+        // Keep this call separate for matching. MSVC merges it with 0x2d after assigning registers.
+        case 0x2e: Process_M16_1stPerson(&target, heading, m_fSpeedVar, speed); break;
         case 0x35:
         case 0x37:
         case 0x41: Process_AimWeapon(&target, heading, m_fSpeedVar, speed); break;
@@ -13420,8 +13424,9 @@ void CCam::Process() {
         gDWLastModeForCineyCam = -1;
     gLastCamMode = GetMode();
     CVector d = m_vecSource - m_vecTargetCoorsForFudgeInter;
+    float distOnGround = sqrt(d.x * d.x + d.y * d.y);
     m_fTrueBeta = GetATanOfXY(d.x, d.y);
-    m_fTrueAlpha = GetATanOfXY(d.Magnitude2D(), d.z);
+    m_fTrueAlpha = GetATanOfXY(distOnGround, d.z);
     if (!gCamera.m_bTransitionState)
         KeepTrackOfTheSpeed(&m_vecSource, &m_vecTargetCoorsForFudgeInter, &m_vecUp, &m_fTrueAlpha, &m_fTrueBeta, &m_fFOV);
     m_bLookingBehind = m_bLookingLeft = m_bLookingRight = 0;

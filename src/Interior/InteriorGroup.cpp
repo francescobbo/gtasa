@@ -49,7 +49,7 @@
 void WorldRemove(class CEntity* e); // 0x57c480
 extern float g_9433dc;
 extern float g_9433f0;
-void RemovePed_62e8f0(CEntity* e); // 0x62e8f0
+void RemovePedFromWorld(CEntity* e); // 0x62e8f0
 int RandomRange(int lo, int hi);   // 0x407320
 extern unsigned char gFlag_c40ee0;
 extern int g_c40ee8;
@@ -101,7 +101,7 @@ void WorldAdd(void* ent);         // 0x57c410
 static inline void DestroyMatrix_5a74b0(void* m) { ((CMatrix*)m)->~CMatrix(); }
 class CBuilding;
 void WorldRemove(void* ent);                                                                                                                                                         // 0x57c480
-void RequestModel_408b00(int id, int flags);                                                                                                                                         // 0x408b00
+void RequestModel(int id, int flags);                                                                                                                                         // 0x408b00
 void FindObjectsByPositionInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out, bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x57dc80
 static float* Draft_PedBoxPos_5ae680(CPlaceable* ped) {
     return ped->m_matrix ? &ped->m_matrix->pos.x : &ped->m_placement.x;
@@ -229,7 +229,7 @@ void InteriorGroup_c::RemovePed(CPed* param_2) {
             return;
         }
     }
-    RemovePed_62e8f0((CEntity*)param_2);
+    RemovePedFromWorld((CEntity*)param_2);
     param_1->m_peds[iVar2] = 0;
     param_1->m_numPeds = param_1->m_numPeds + -1;
     return;
@@ -598,7 +598,7 @@ void InteriorGroup_c::SetupHousePeds() {
                 piVar6 = &param_1->m_peds[0];
                 for (iVar7 = 0; iVar7 < 0x10; iVar7++, piVar6++) {
                     if (*piVar6 != 0 && *piVar6 == found) {
-                        RemovePed_62e8f0((CEntity*)found);
+                        RemovePedFromWorld((CEntity*)found);
                         param_1->m_peds[iVar7] = 0;
                         this->m_numPeds = this->m_numPeds - 1;
                         break;
@@ -849,7 +849,7 @@ clear:
         for (k = 0; k < 16; k++, piVar++) {
             if (*piVar != 0) {
                 if ((*piVar)->IsPointerValid()) {
-                    RemovePed_62e8f0((CEntity*)*piVar);
+                    RemovePedFromWorld((CEntity*)*piVar);
                 }
                 *piVar = 0;
             }
@@ -960,7 +960,7 @@ void InteriorGroup_c::ReferenceAnims() {
             iVar2 = CAnimManager::GetAnimationBlockIndex("int_office");
         }
         if (gAnimBlocks[iVar2].isLoaded != 1) {
-            RequestModel_408b00(iVar2 + 25575, 8);
+            RequestModel(iVar2 + 25575, 8);
             return;
         }
         CAnimManager::AddAnimBlockRef(iVar2);
@@ -994,7 +994,7 @@ void InteriorGroup_c::Exit() {
                 if (!(*piVar2)->IsAlive()) {
                     g_interiorMan.m_PedFlags[iVar3] = 0;
                 }
-                RemovePed_62e8f0((CEntity*)*piVar2);
+                RemovePedFromWorld((CEntity*)*piVar2);
             }
             *piVar2 = 0;
         }

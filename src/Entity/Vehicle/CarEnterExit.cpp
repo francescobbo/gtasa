@@ -389,7 +389,7 @@ CPed* Func_675780(CVehicle* veh, int door) {
     return 0;
 }
 
-void RequestModel_408b00(int id, int flags);   // 0x408b00
+void RequestModel(int id, int flags);   // 0x408b00
 void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
 // Ownership inferred from monotone .bss order between surrounding globals.
 float gAnimOffsets_ca6430[4][3]; // 0xca6430 root translation of the interior anims (0x151, 0x154, 0x148, 0x157)
@@ -465,7 +465,7 @@ int ComputePassengerIndexFromCarDoor(CVehicle* veh, int door) {
     return -1;
 }
 
-float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
 // the player gives up entering: always with the vehicle's +0x490 set; never while the pad's +0x10e is
 // set; else (after 0.5 s, or at once with 0x550db0 during subtask 0x2c0 / 0x322..0x324 / 0x331 / 0x334)
 // when the left stick (over 0.75 of full) points more than 45 degrees away from the
@@ -538,7 +538,7 @@ bool Func_675960(CPed* ped, CVehicle* vehicle, unsigned startTime, CTask* sub) {
         return false;
     float x = (float)pad->GetPedWalkLeftRight();
     float y = (float)pad->GetPedWalkUpDown();
-    float a = GetRadianAngleBetweenPoints_54cae0(0.0f, 0.0f, -x, y) - gCamera.Orientation;
+    float a = GetRadianAngleBetweenPoints(0.0f, 0.0f, -x, y) - gCamera.Orientation;
     float mag = (float)(sqrt(x * x + y * y) * 0.0078125);
     if (heading + PI < a)
         a = (a - TWO_PI);
@@ -614,8 +614,8 @@ void InitInteriorAnimOffsets() {
         return;
     int house = CAnimManager::GetAnimationBlockIndex("int_house");
     int office = CAnimManager::GetAnimationBlockIndex("int_office");
-    RequestModel_408b00(office + 25575, 8);
-    RequestModel_408b00(house + 25575, 8);
+    RequestModel(office + 25575, 8);
+    RequestModel(house + 25575, 8);
     LoadAllRequestedModels(false);
     CAnimManager::AddAnimBlockRef(office);
     CAnimManager::AddAnimBlockRef(house);
@@ -1426,8 +1426,9 @@ void CLineUp::ProcessPed(CPed* ped, CVehicle* vehicle, void* assocArg) {
 // player sprinting or a ped of type 6 with a fast move state), else the nearer usable side (10 / 8),
 // a side blocked by the +0x4c8 entity's spheres counting as far away; the driver's door left to a
 // friendly front passenger (and the reverse); *outDoor in: the preferred door (0: none)
+// name: Android CCarEnterExit::GetNearestCarDoor(CPed const&, CVehicle const&, CVector&, int&)
 // 0x678d90
-bool Func_678d90(CPed* ped, CVehicle* vehicle, CVector* outPos, int* outDoor) {
+bool GetNearestCarDoor(CPed* ped, CVehicle* vehicle, CVector* outPos, int* outDoor) {
     CVehicle* veh = vehicle;
     CPed* p = ped;
     CVector* passengerSeat = vehicle->m_passengers[0] ? (CVector*)gSitOffset_ca6424 : 0;

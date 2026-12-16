@@ -42,7 +42,7 @@ CFxPrtMult::CFxPrtMult(float a0, float a1, float a2, float a3, float a4, float a
 }
 
 // 0x4b29d0
-void CFxPrtMult::SetUp_4b29d0(float a0, float a1, float a2, float a3, float a4, float a5, float a6) {
+void CFxPrtMult::SetUp(float a0, float a1, float a2, float a3, float a4, float a5, float a6) {
     m_mult[0] = a0;
     m_mult[1] = a1;
     m_mult[2] = a2;

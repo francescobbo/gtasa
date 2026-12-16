@@ -72,7 +72,7 @@ extern float g_9484cc; // 0x9484cc
 extern const int g_8ba79c;   // 0x8ba79c
 
 float LimitAngle(float a);                                                        // 0x54ca40
-float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
 CVector* Pos_4c1(CPlaceable* p);
 void Look_4c1(CPed* me, CPed* other, int time);
 void Func_4c23f0(CPed* victim, CEntity* by, int c, int d);
@@ -328,7 +328,7 @@ void CEventHandler::ComputeChatPartnerResponse(CEvent* ev, CTask* active, CTask*
     CEvent* e = ev;
     CEntity* target = ((CEventChatPartner*)ev)->m_Partner;
     char b = ((CEventChatPartner*)e)->m_IsLeadSpeaker;
-    if (!target || ped->m_intelligence->Func_61d280(0x4b4)) {
+    if (!target || ped->m_intelligence->FindTaskInAnySlot(0x4b4)) {
         m_EventResponseTask = 0;
         return;
     }
@@ -453,7 +453,7 @@ void CEventHandler::ComputePedFriendResponse(CEvent* ev, CTask* active, CTask* s
             return;
         }
         case 0x51d: {
-            if (ped->m_intelligence->Func_61d280(0x51d))
+            if (ped->m_intelligence->FindTaskInAnySlot(0x51d))
                 return;
             if (ped->m_nPedFlags & 0x100)
                 return;

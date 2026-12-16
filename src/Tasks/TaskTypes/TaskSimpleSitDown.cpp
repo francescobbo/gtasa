@@ -3,7 +3,7 @@
 #include "Task.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskPlaceholders.h"
-void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
+void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 
 // 0x6530d0
 CTaskSimpleSitDown::CTaskSimpleSitDown(char a0) {
@@ -18,7 +18,7 @@ int CTaskSimpleSitDown::GetTaskType() { return 220; }
 // 0x653110
 CTaskSimpleSitDown::~CTaskSimpleSitDown() {
     if (m_anim) {
-        m_anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        m_anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
     }
 }
 
@@ -27,14 +27,14 @@ bool CTaskSimpleSitDown::MakeAbortable(CPed* ped, int prio, CEvent* e) {
     if (prio == 2) {
         if (m_anim) {
             m_anim->blendDelta = -1000.0f;
-            m_anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+            m_anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
             m_anim = 0;
         }
         return true;
     }
     if (prio == 1) {
         if (m_anim) {
-            m_anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+            m_anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
             m_anim = 0;
         }
         return true;

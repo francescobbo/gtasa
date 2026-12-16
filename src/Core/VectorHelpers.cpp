@@ -22,7 +22,7 @@ CVector2D::CVector2D(const CVector2D& v) {
     y = v.y;
 }
 
-void RequestModel_408b00(int id, int flags);         // 0x408b00
+void RequestModel(int id, int flags);         // 0x408b00
 void StreamingRemoveModel(int id);                     // 0x408cd0
 
 // Retail leaf entries return incoming ECX without accessing storage. The owning

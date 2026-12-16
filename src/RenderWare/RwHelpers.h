@@ -18,3 +18,11 @@ void SetDefaultRenderStates(); // 0x7615a0 the 2D/3D render states every frame s
 bool Func_761be0(RpAtomic* atomic, int filter); // 0x761be0
 // the ambient light colours from the time cycle and the directional light (the caller at 0x53e9c0 passes the world: not read)
 void SetLightsFromTimeCycle(void* unused); // 0x762380
+
+// Defined in RwHelpers.cpp
+void* GetFirstAtomic(void* clump); // 0x761690
+void* GetFirstObject(void* frame); // 0x761730
+void* GetFirstTexture(void* dictionary); // 0x7617b0
+void* GetAnimHierarchyFromSkinClump(void* clump); // 0x761890 the skin's anim hierarchy
+void* GetAnimHierarchyFromClump(void* clump); // 0x761960
+void* FindTextureByKey(void* dictionary, unsigned key); // 0x761cc0

@@ -7,7 +7,7 @@
 #include "tasks/TaskPlaceholders.h"
 #include <new>                                     // placement new for the sub task ctors
 #include "AnimManager.h"
-void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
+void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 
 // 0x6533a0
 CTaskSimpleStandUp::CTaskSimpleStandUp(char a0) {
@@ -22,7 +22,7 @@ int CTaskSimpleStandUp::GetTaskType() { return 222; }
 // 0x6533e0
 CTaskSimpleStandUp::~CTaskSimpleStandUp() {
     if (m_anim) {
-        m_anim->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
+        m_anim->SetFinishCallback(DefaultAnimCB, 0);
     }
 }
 
@@ -33,14 +33,14 @@ bool CTaskSimpleStandUp::MakeAbortable(CPed* ped, int prio, CEvent* e) {
     if (prio == 2) {
         if (m_anim) {
             m_anim->blendDelta = -1000.0f;
-            m_anim->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
+            m_anim->SetFinishCallback(DefaultAnimCB, 0);
             m_anim = nullptr;
         }
         return true;
     }
     if (prio == 1) {
         if (m_anim) {
-            m_anim->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
+            m_anim->SetFinishCallback(DefaultAnimCB, 0);
             m_anim = nullptr;
         }
         return true;
@@ -123,13 +123,13 @@ CTask* CTaskComplexSitDownThenIdleThenStandUp::CreateFirstSubTask(CPed* ped) {
 
 // with the seat anims wanted (+0x10): the "attractors" anim block referenced once loaded, else
 // requested (model 0x63e7 + block)
-void RequestModel_408b00(int id, int flags);        // 0x408b00
+void RequestModel(int id, int flags);        // 0x408b00
 // 0x653800
 CTask* CTaskComplexSitDownThenIdleThenStandUp::ControlSubTask(CPed* ped) {
     if (!m_animBlockRefAdded && m_sitOnStep) {
         int i = CAnimManager::GetAnimationBlockIndex("attractors");
         if (gAnimBlocks[i].isLoaded != 1)
-            RequestModel_408b00(i + 25575, 8);
+            RequestModel(i + 25575, 8);
         else {
             CAnimManager::AddAnimBlockRef(i);
             m_animBlockRefAdded = 1;

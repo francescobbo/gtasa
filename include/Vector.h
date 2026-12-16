@@ -25,6 +25,7 @@ struct CVector : public RwV3d {
     float MagnitudeSqrCall() const; // 0x406f30 MagnitudeSqr's emitted copy, for the sites where the original calls it instead of expanding it (0x559bff)
     float Magnitude2D() const { return sqrt(x * x + y * y); } // 0x406ec0
     float Magnitude() const { return sqrt(x * x + y * y + z * z); } // 0x408600
+    float MagnitudeCall() const; // 0x408600 out-of-line copy of Magnitude, called at 0x6f2abd
 
     void Normalise(); // 0x5b3380
     // Returns the old length, or 1 for a nonpositive squared length.

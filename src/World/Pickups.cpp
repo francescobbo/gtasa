@@ -1151,9 +1151,9 @@ void CPickups::Update() {
         g_9f505c = 0;
     CPedIntelligence* tm = gPlayerInfos[0].m_ped->m_intelligence;
     bool two = false;
-    bool one = !tm->Func_61d280(0x2bd) && !gPlayerInfos[0].m_ped->m_intelligence->Func_61d280(0x640);
+    bool one = !tm->FindTaskInAnySlot(0x2bd) && !gPlayerInfos[0].m_ped->m_intelligence->FindTaskInAnySlot(0x640);
     if (gPlayerInfos[1].m_ped) // sic: the tasks are checked on player 1's ped again
-        two = !gPlayerInfos[0].m_ped->m_intelligence->Func_61d280(0x2bd) && !gPlayerInfos[0].m_ped->m_intelligence->Func_61d280(0x640);
+        two = !gPlayerInfos[0].m_ped->m_intelligence->FindTaskInAnySlot(0x2bd) && !gPlayerInfos[0].m_ped->m_intelligence->FindTaskInAnySlot(0x640);
     k = (int)(CTimer::m_FrameCounter % 6) * 0x26c;
     for (int i = k / 6; i < (k + 620) / 6; i++) {
         CPickup* p = &gPickups[i];
@@ -1280,7 +1280,7 @@ int RegisterCarRecording_45e5b0(const char* name) {
     return gNumPlayBackFiles - 1;
 }
 
-void RequestModel_408b00(int id, int flags); // 0x408b00
+void RequestModel(int id, int flags); // 0x408b00
 // index of car recording number n (0 when not registered)
 // 0x45e620
 int FindCarRecording_45e(int n) {
@@ -1292,7 +1292,7 @@ int FindCarRecording_45e(int n) {
 
 // requests car recording n (streaming id 0x649b + index)
 // 0x45e650
-void RequestCarRecording(int n) { RequestModel_408b00(FindCarRecording_45e(n) + 25755, 0xc); }
+void RequestCarRecording(int n) { RequestModel(FindCarRecording_45e(n) + 25755, 0xc); }
 
 // 0x45e690
 bool HasCarRecordingBeenLoaded(int n) { return gStreamingArray[FindCarRecording_45e(n)].m_pData != 0; }
@@ -1438,7 +1438,7 @@ void UpdateCarRecordings() {
             float t = num / (float)(next->time - t0);
             InterpolateFrame_45e1b0(gVehicleForPlayback[i], next, t);
             if (gVehicleForPlayback[i]->m_nVehicleSubType == 6)
-                ((CTrain*)gVehicleForPlayback[i])->Func_706f90();
+                ((CTrain*)gVehicleForPlayback[i])->FindPositionOnTrackFromCoors();
             gVehicleForPlayback[i]->ProcessControlCollisionCheck(0); // vtable slot 23
             gVehicleForPlayback[i]->UpdateSectorEntries();
             gVehicleForPlayback[i]->UpdateRW();
@@ -1921,8 +1921,8 @@ void Func_45e6d0(int param_1) {
 
 
 void IncrementStat(unsigned short stat, float amount);                                                                                                                                                                                                        // 0x572cd0
-float Func_56f540(unsigned short stat);                                                                                                                                                                                                                      // 0x56f540
-void ShowGarageMessage_44aa80(const char* key, short num1, unsigned short time, short num2);                                                                                                                                                                                                // 0x44aa80
+float GetStatValue(unsigned short stat);                                                                                                                                                                                                                      // 0x56f540
+void ShowGarageMessage(const char* key, short num1, unsigned short time, short num2);                                                                                                                                                                                                // 0x44aa80
 bool StoreStaticShadow(uintptr_t id, unsigned char type, void* tex, CVector* pos, float x1, float y1, float x2, float y2, short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist, float scale, float drawDist, char temporary, float upDist); // 0x74b1d0 (RealTimeShadow.cpp)
 void Func_573e70(int delta);                                                                                                                                                                                                                                // 0x573e70
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit);                                                                                                                                                                            // 0x582a50
@@ -1968,32 +1968,32 @@ void CPickups::PickedUpOyster() {
     AudioEngine.ReportFrontendAudioEvent(0xd, 0.0f, 1.0f);
     IncrementStat(0xf3, 1.0f);
     gPlayerInfos[0].m_nMoney += 100;
-    double cur = Func_56f540(0xf3);
-    if (cur == (double)Func_56f540(0xf4)) {
-        ShowGarageMessage_44aa80("OY_ALL", -1, 5000, -1);
+    double cur = GetStatValue(0xf3);
+    if (cur == (double)GetStatValue(0xf4)) {
+        ShowGarageMessage("OY_ALL", -1, 5000, -1);
         gPlayerInfos[0].m_nMoney += 100000;
         return;
     }
-    ShowGarageMessage_44aa80("OY_ONE", (unsigned short)(int)Func_56f540(0xf3), 5000,
-                             (unsigned short)(int)Func_56f540(0xf4));
+    ShowGarageMessage("OY_ONE", (unsigned short)(int)GetStatValue(0xf3), 5000,
+                             (unsigned short)(int)GetStatValue(0xf4));
 }
 
 // 0x4597a0
 void CPickups::PickedUpHorseShoe() {
     AudioEngine.ReportFrontendAudioEvent(0xd, 0.0f, 1.0f);
     IncrementStat(0xf1, 1.0f);
-    float ratio = 1000.0 / Func_56f540(0xf2);
+    float ratio = 1000.0 / GetStatValue(0xf2);
     IncrementStat(0xe9, ratio);
     gPlayerInfos[0].m_nMoney += 100;
-    double cur = Func_56f540(0xf1);
-    float tot2 = Func_56f540(0xf2);
+    double cur = GetStatValue(0xf1);
+    float tot2 = GetStatValue(0xf2);
     if (cur == (double)tot2) {
-        ShowGarageMessage_44aa80("HO_ALL", -1, 5000, -1);
+        ShowGarageMessage("HO_ALL", -1, 5000, -1);
         gPlayerInfos[0].m_nMoney += 100000;
         return;
     }
-    ShowGarageMessage_44aa80("HO_ONE", (unsigned short)(int)Func_56f540(0xf1), 5000,
-                             (unsigned short)(int)Func_56f540(0xf2));
+    ShowGarageMessage("HO_ONE", (unsigned short)(int)GetStatValue(0xf1), 5000,
+                             (unsigned short)(int)GetStatValue(0xf2));
 }
 
 // 0x459890
@@ -2230,16 +2230,16 @@ void CPickups::PictureTaken() {
         gPlayerInfos[0].m_nMoney += 100;
         AudioEngine.ReportFrontendAudioEvent(0xd, 0.0f, 1.0f);
         IncrementStat(0xe7, 1.0f);
-        float cur = Func_56f540(0xe7);
-        float total = Func_56f540(0xe8);
+        float cur = GetStatValue(0xe7);
+        float total = GetStatValue(0xe8);
         if ((double)cur == (double)total) {
-            ShowGarageMessage_44aa80("SN_ALL", -1, 5000, -1);
+            ShowGarageMessage("SN_ALL", -1, 5000, -1);
             gPlayerInfos[gPlayerIndex].m_nMoney += 100000;
             return;
         }
-        int totI = (int)Func_56f540(0xe8);
-        int curI = (int)Func_56f540(0xe7);
-        ShowGarageMessage_44aa80("SN_ONE", curI, totI, 5000);
+        int totI = (int)GetStatValue(0xe8);
+        int curI = (int)GetStatValue(0xe7);
+        ShowGarageMessage("SN_ONE", curI, totI, 5000);
     }
 }
 

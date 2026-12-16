@@ -267,7 +267,7 @@ void ChangeBlipDisplay(int handle, unsigned char display) {
 }
 
 // 0x5a0f50
-void SetBlipSprite(int handle, char v) {
+void SetBlipSprite(int handle, int v) {
     int i = GetActualBlipArrayIndex(handle);
     if (i != -1)
         gRadarTraces[i].m_nBlipSprite = v;
@@ -341,7 +341,7 @@ unsigned GetRadarTraceColour_5a19e0(int colour, char bright, char friendly) {
 }
 
 void StreamingRemoveModel(int id);       // 0x408cd0
-void RequestModel_408b00(int id, int flags);  // 0x408b00
+void RequestModel(int id, int flags);  // 0x408b00
 
 static inline bool ClipRadarTileCoords(int& x, int& y) {
     bool offMap = false;
@@ -366,7 +366,7 @@ void RequestRadarSection(int x, int y) {
     if (!ClipRadarTileCoords(x, y)) {
         int n = x + y * 12;
         if (gRadarTxds[n] != -1)
-            RequestModel_408b00(gRadarTxds[n] + 20000, 10);
+            RequestModel(gRadarTxds[n] + 20000, 10);
     }
 }
 
@@ -389,7 +389,7 @@ void StreamRadarSections_5a1f10(int x, int y) {
                 if (id != -1)
                     StreamingRemoveModel(id + 20000);
             } else if (id != -1)
-                RequestModel_408b00(id + 20000, 10);
+                RequestModel(id + 20000, 10);
         }
 }
 extern char gIplLoadingDisabled; // 0x95c796

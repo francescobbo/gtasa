@@ -99,7 +99,7 @@ void SetPedSlots(int* models);
 void EverybodyAttacksPlayerCheat();
 void MoreBulkCall_43b160();
 void Func_5bc1d0(CPed*, char);
-void RequestModel_408b00(int, int);
+void RequestModel(int, int);
 void ResortCarLists();
 void SetModelIsDeletable(int);
 int GetPedTypeBit(int a0);
@@ -109,14 +109,14 @@ extern float gRain;
 extern float gWind;
 extern unsigned short gModel_93fe44;
 extern CAudioEngine AudioEngine;
-void RequestModel_408b00(int model, int flags);
+void RequestModel(int model, int flags);
 void LoadAllRequestedModels(bool onlyPriority);
 void SetModelIsDeletable(int model);
 void SetModelTxdIsDeletable(int model);
 extern int gAwkwardSayStatus;
 void ReleasePlayerConversation();
 extern unsigned char gClockHours;
-float Func_56f540(unsigned short stat);
+float GetStatValue(unsigned short stat);
 int RandomRange(int lo, int hi);
 bool RequestPlayerConversation(CPed* ped);
 void StrUpper(char* key);
@@ -324,7 +324,7 @@ bool CPed::CanTalkToPlayer(char checkWanted) {
     if (t == 5 || t == 6 || t == 7)
         return false;
     if (m_createdBy != 2) {
-        if (this->m_intelligence->Func_61d280(0x4b4))
+        if (this->m_intelligence->FindTaskInAnySlot(0x4b4))
             return false;
         if (m_intelligence->m_eventGroup.GetEventOfType(0x13))
             return false;
@@ -342,7 +342,7 @@ int gPedScanIndex; // 0x9e1530 ped pool scan index
 extern float gWind;                                        // 0xd0d040 (rain)
 extern unsigned char gClockHours;                          // 0xbfd4c7
 CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
-float Func_56f540(unsigned short stat);                    // 0x56f540
+float GetStatValue(unsigned short stat);                    // 0x56f540
 int RandomRange(int lo, int hi);                           // 0x407320
 bool RequestPlayerConversation(CPed* ped);                           // 0x4ee730
 static CVector* PosOf_43d(CPed* e) {
@@ -397,7 +397,7 @@ static bool PickLine_43d(CPed* ped, CPed* player, short* line) {
             return false;
         }
         case 1: {
-            int v = (int)(Func_56f540(0x42) + (seed & 0x1ff) - 256.0);
+            int v = (int)(GetStatValue(0x42) + (seed & 0x1ff) - 256.0);
             if (v > 500) {
                 if (!RequestPlayerConversation(ped))
                     return false;
@@ -412,7 +412,7 @@ static bool PickLine_43d(CPed* ped, CPed* player, short* line) {
             return true;
         }
         case 2: {
-            int v = (int)(Func_56f540(0x42) + (seed & 0x1ff) - 256.0);
+            int v = (int)(GetStatValue(0x42) + (seed & 0x1ff) - 256.0);
             char** d = (*(char***)&((CPed*)FindPlayerPed(-1))->m_playerData);
             if (!((CClothes*)d[1])->HasVisibleNewHairCut(0))
                 return false;
@@ -423,7 +423,7 @@ static bool PickLine_43d(CPed* ped, CPed* player, short* line) {
                 *line = 0x3b;
                 return true;
             }
-            if (v >= 150 && !(Func_56f540(0x1f) < 5.0f))
+            if (v >= 150 && !(GetStatValue(0x1f) < 5.0f))
                 return false;
             if (!RequestPlayerConversation(ped))
                 return false;
@@ -432,8 +432,8 @@ static bool PickLine_43d(CPed* ped, CPed* player, short* line) {
             return true;
         }
         case 3: {
-            int a = (int)(Func_56f540(0x17) + (seed & 0xff) - 128.0);
-            int b = (int)(Func_56f540(0x15) + (seed & 0xff) - 128.0);
+            int a = (int)(GetStatValue(0x17) + (seed & 0xff) - 128.0);
+            int b = (int)(GetStatValue(0x15) + (seed & 0xff) - 128.0);
             if (a > 400 && b < 250) {
                 if (!RequestPlayerConversation(ped))
                     return false;
@@ -452,9 +452,9 @@ static bool PickLine_43d(CPed* ped, CPed* player, short* line) {
         case 6: {
             int v;
             if (g_9e0ccc_43d == 4)
-                v = (int)(Func_56f540(0x42) + (seed & 0x3ff) - 512.0);
+                v = (int)(GetStatValue(0x42) + (seed & 0x3ff) - 512.0);
             else if (g_9e0ccc_43d == 5)
-                v = (int)(Func_56f540(0x19) + (seed & 0x1ff) - 256.0);
+                v = (int)(GetStatValue(0x19) + (seed & 0x1ff) - 256.0);
             else {
                 char** d = (*(char***)&((CPed*)FindPlayerPed(-1))->m_playerData);
                 if (!((CClothes*)d[1])->HasVisibleTattoo())

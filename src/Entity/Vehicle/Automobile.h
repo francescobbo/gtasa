@@ -11,6 +11,9 @@ class CFire;
 class CRepeatSector;
 class CAutomobile : public CVehicle { // vtable 0x8bc49c
 public:
+    // Static members: class and names from the Android symbols (addresses at the definitions).
+    static bool m_sAllTaxiLights; // 0xca8078
+
     CAutomobile(int model, int createdBy, bool setupSuspension);                                 // 0x6def80
     CPhysical* SpawnFlyingComponent(int node, int type);                                         // 0x6d6670
     CPhysical* DetachBonnet();                                                                   // 0x6d8450 (door 0, node 0x10)
@@ -19,7 +22,7 @@ public:
     void TellPlaneToGoToCoors(float param_2, float param_3, float param_4, float param_5, float param_6); // 0x6d0070 the plane go-to call (car mission 0x16)
     void FixTyre(int wheel);                                                                 // 0x6d12b0
     void ReduceHornCounter();                                                                // 0x6d05b0 decrements CVehicle's horn timer when nonzero
-    bool Func_6d0bc0();                                                                      // 0x6d0bc0 tests m_NumDriveWheelsOnGround for zero
+    bool GetAllWheelsOffGround();                                                                      // 0x6d0bc0 tests m_NumDriveWheelsOnGround for zero
     void FireTruckControl(CFire* fire);                                                                // 0x75bf90 fire truck / SWAT van water cannon turret (+0x94c/+0x950; a fire truck at a fire, 0x681d90) (gta-reversed, by behaviour)
     void PopBootUsingPhysics();                                                                          // 0x6d2210
     float GetCarRoll();                                                                         // 0x6d3e80
@@ -76,7 +79,7 @@ public:
     virtual void ProcessFlyingCarStuff();                                              // 0x6d65d0
     virtual void DoHoverSuspensionRatios();                                            // 0x6d2340
     virtual void ProcessSuspension();                                                  // 0x6de250
-    void Func_6d15a0();                                                                // 0x6d15a0 slot 54 when +0x3db & 3 and not 0x450e40
+    void PlayHornIfNecessary();                                                                // 0x6d15a0 slot 54 when +0x3db & 3 and not 0x450e40
     // called from ProcessControl (0x6dfe40)
     void HydraulicControl();                                                                                                                 // 0x6ce1a0 (gta-reversed, by behaviour)
     bool UpdateMovingCollision(float a0);                                                                                                         // 0x6cef60
@@ -90,7 +93,7 @@ public:
     void dmgDrawCarCollidingParticles(CVector* pos, float imp, int weapon);                                                                              // 0x6d4cc0
     void ProcessCarOnFireAndExplode(char a0);                                                                                                          // 0x6d5000
     void ProcessBuoyancy();                                                                                                                 // 0x6d6d70
-    void Func_6d6d70_water(CVector* point, CVector* force);                                                                             // the in-water part of 0x6d6d70 (no address of its own)
+    void ProcessBuoyancyInWater(CVector* point, CVector* force);                                                                             // the in-water part of 0x6d6d70 (no address of its own)
     void ProcessHarvester();                                                                                                                 // 0x6d77c0
     void ProcessSwingingDoor(int node, int door);                                                                                               // 0x6d7f30 a door of PreRender
     void UpdateWheelMatrix(int node, int a1);                                                                                                 // 0x6d84f0 a wheel of PreRender
@@ -103,12 +106,12 @@ public:
     short RcbanditCheckHitWheels();                  // 0x6e2c30
     void SetRandomDamage(char a0);            // 0x6d0130
     void SetTotalDamage(char a0);            // 0x6d03f0
-    void Func_6d0bd0();                   // 0x6d0bd0
+    void DebugCode();                   // 0x6d0bd0
     void FixDoor(int a0, int a1);     // 0x6d12d0
     void FixPanel(int a0, int a1);     // 0x6d13b0
     void CloseAllDoors();                   // 0x6d2270
     void MakeTyresMuddySectorList(CRepeatSector* a0);           // 0x6dc760
-    void Func_6e28b0();                   // 0x6e28b0
+    void MakeTyresMuddy();                   // 0x6e28b0
     void BlowUpCarsInPath();                   // 0x6dd820
     void PopBoot();                   // 0x6de070
     void CloseBoot();                   // 0x6de170
@@ -127,7 +130,7 @@ public:
     void SetTaxiLight(char a0);               // 0x6d14b0 sets m_autoFlags bit 0
     void SetBusDoorTimer(int a0, char a1);       // 0x6d15e0 bus door timers (+0x870, +0x874)
     void StopNitroEffect();                      // 0x6d1be0 nitro effects (m_exhaustNitroFxSystem) killed
-    int Func_6d2200(int a0, int a1, int a2); // 0x6d2200
+    int DeadReturnThirdArg(int a0, int a1, int a2); // 0x6d2200
     CDamageManager m_damageManager;          // +0x5a0 saved by 0x5f04e0 / 0x5ee450 as 0x18 bytes
     CDoor m_doors[6];                  // +0x5b8 gta-reversed
     struct RwFrame* m_aCarNodes[25];         // +0x648 RwFrame* per car node, gta-reversed eCarNodes: 12 front bumper (+0x678),
@@ -199,3 +202,8 @@ public:
     float m_heliDustFxTimeConst;               // +0x984 (gta-reversed name; by use in 0x6deb10: SetConstTime of the heli_dust fx, zeroed when it is killed)
 };
 typedef char CAutomobile_size_check[sizeof(CAutomobile) == 0x988 || sizeof(void*) != 4 ? 1 : -1]; // CHeli / CPlane / CQuadBike / CMonsterTruck / CTrailer fields start at +0x988
+
+// Defined in AutomobileHydraulics.cpp
+struct RwObject;
+RwObject* FindRenderableComponentAtomic(RwObject* atomic, void* out); // 0x6ce120 (callback for 0x825a10)
+extern short DEFAULT_COLLISION_EXTENDLIMIT; // 0x94a404

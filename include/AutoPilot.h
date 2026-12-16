@@ -95,3 +95,10 @@ public:
     short field_96;                                // +0x96
 };
 typedef char CAutoPilot_size_check[sizeof(CAutoPilot) == 0x98 || sizeof(void*) != 4 ? 1 : -1];
+
+// Defined in AutoPilot.cpp
+float Sin(float a); // 0x41cb50 (out-of-line sin, AutoPilot.cpp)
+float Cos(float a); // 0x41cb70 (out-of-line cos, AutoPilot.cpp)
+unsigned GetTimeElapsedInMilliseconds(); // 0x41cbe0
+float GetTimeStepOutOfLine(); // 0x41cc20 (returns gTimeStep, AutoPilot.cpp)
+float RandomFloat(float lo, float hi); // 0x41cc40

@@ -19,6 +19,9 @@ class CEntity;
 class CPlaceable;
 class CWanted {
 public:
+    // Static members: class and names from the Android symbols (addresses at the definitions).
+    static bool bUseNewsHeliInAdditionToPolice; // 0xc0fee4
+
     CWanted* Func_562650(unsigned char flags);                                        // 0x562650 scalar deleting destructor (flag bit 0: delete)
     void UpdateWantedLevel();                                                           // 0x57adf0 wanted level from the chaos value (gta-reversed, by behaviour)
     void Func_57b490();                                                               // 0x57b490 reset

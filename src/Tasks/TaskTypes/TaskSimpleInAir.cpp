@@ -31,7 +31,7 @@ int CTaskSimpleInAir::GetTaskType() { return 241; }
 // 0x6a44c0
 CTaskSimpleInAir::~CTaskSimpleInAir() {
     if (m_pAnim) {
-        m_pAnim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        m_pAnim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
     }
     if (m_pClimbEntity) {
         m_pClimbEntity->CleanUpOldReference(&m_pClimbEntity);
@@ -56,7 +56,7 @@ bool CTaskSimpleInAir::MakeAbortable(CPed* p, int priority, CEvent* cause) {
         CAnimBlendAssociation* association = m_pAnim;
         association->blendDelta = -8.0f;
         association->flags |= 4;
-        m_pAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        m_pAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
         m_pAnim = 0;
     }
     ped->m_nPedFlags &= ~0x200u;

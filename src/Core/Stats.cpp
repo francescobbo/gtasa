@@ -37,9 +37,9 @@
 #include "World.h"
 #include "GameLogic.h"
 extern char gCheatActive[0x5c]; // 0x9e0c58
-extern unsigned short gModel_93ff50;
-extern unsigned short gModel_93ff54;
-extern unsigned short gModel_93ff58;
+extern unsigned short MI_OBJECTFORMAGNOCRANE1;
+extern unsigned short MI_OBJECTFORMAGNOCRANE2;
+extern unsigned short MI_OBJECTFORMAGNOCRANE3;
 extern unsigned short gModel_93ff60;
 
 // references, stats (messages, reactions, values), surface infos; likely several objects.
@@ -73,13 +73,13 @@ float GenerateLightsAffectingObject_73eb90(CVector* pos, float* out, CEntity* e)
 void Func_767900(RwObject* rwObject);  // 0x767900
 void Func_768bd0();                // 0x768bd0
 void RenderQueuedVehicleAtomics(); // 0x7684d0
-void Func_7404a0();             // 0x7404a0
+void NightVisionSetLights();             // 0x7404a0
 void Func_7405f0();             // 0x7405f0
 bool PickupSpecialCoronaZone(); // 0x742760
 void Func_742710();             // 0x742710
 void Func_742740();             // 0x742740
-extern char gNightVision;           // 0xcdb1e6
-extern char gInfraredVision;           // 0xcdb1e7
+extern bool gNightVision;           // 0xcdb1e6
+extern bool gInfraredVision;           // 0xcdb1e7
 bool GetIsTimeInRange(unsigned char on, unsigned char off); // 0x53aff0
 extern CEntity* gEntity;
 bool AddToRenderList(CEntity* e, float a); // 0x768c10
@@ -97,9 +97,9 @@ extern int gNumListC_c07794;
 extern CEntity* gListD [160];
 extern int gNumLodList;
 void Func_767260(void* obj, float dist);      // 0x767260 (a render callback, compared by address)
-void Func_6f9070();                            // 0x6f9070
+void SpecialHeliPreRender();                            // 0x6f9070
 void StoreCarLightShadows();                   // 0x747730
-void RequestModel_408b00(int id, int flags);   // 0x408b00
+void RequestModel(int id, int flags);   // 0x408b00
 static inline void PreRender_5697(CEntity* e) { e->PreRender(); }
 extern char** gLodPairs_c0778c; // 0xc0778c (pointer into (entity, distance) pairs; they start at the scratch buffer's 6th pointer, 0xd19c40)
 extern char** gLodPairs_c07788;
@@ -201,7 +201,7 @@ extern unsigned short gModel_93ffc4; // 0x93ffc4
 static inline CVector* EntPos_56d(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 static inline CVector* Speed_56d(CEntity* e) { return (CVector*)(&((CPhysical*)e)->m_vecMoveSpeed.x); }
 static inline bool IsHookModel_56d(int m) {
-    return m == gModel_93ff50 || m == gModel_93ff54 || m == gModel_93ff58 || m == gModel_93ff60;
+    return m == MI_OBJECTFORMAGNOCRANE1 || m == MI_OBJECTFORMAGNOCRANE2 || m == MI_OBJECTFORMAGNOCRANE3 || m == gModel_93ff60;
 }
 static inline void Grab_56d(CChain* c, CEntity* e) {
     c->held = e;
@@ -847,7 +847,7 @@ int Func_56f4d0() { return gUSJCount; }
 char Func_56f530(short a0) { return (unsigned)a0 < 82; }
 
 // 0x56f540
-float Func_56f540(unsigned short a0) {
+float GetStatValue(unsigned short a0) {
     if (a0 < 82) {
         return gStatTypesFloat[a0];
     }
@@ -873,7 +873,7 @@ int* GetFullFavoriteRadioStationList() { return gRadioStats; }
 // float stat 0 as a percentage of stat 1 (0 when it is 0), at most 100
 
 // 0x56f8c0
-float Func_56f8c0() {
+float GetPercentageProgress() {
     float v;
     if (gStatTypesFloat[1] == 0)
         v = 0;
@@ -926,13 +926,13 @@ void CheckStatMessages_56fed0() {
             continue;
         // the original repeats the body in both branches (tail-duplicated by the compiler)
         if (m.moreThan) {
-            if (m.threshold <= Func_56f540(m.stat)) {
+            if (m.threshold <= GetStatValue(m.stat)) {
                 m.shown = 1;
                 SetHelpMessage(gText.Get(m.key), 0, 0, 0);
                 gStatMessageShown = 1;
             }
         } else {
-            if (Func_56f540(m.stat) <= m.threshold) {
+            if (GetStatValue(m.stat) <= m.threshold) {
                 m.shown = 1;
                 SetHelpMessage(gText.Get(m.key), 0, 0, 0);
                 gStatMessageShown = 1;
@@ -1196,7 +1196,7 @@ void DisplayStatUpdate(int how, unsigned stat, float value) {
         gStatMessageShown = 0;
         return;
     }
-    if (Func_56fd40((unsigned short)stat) && Func_56f540((unsigned short)stat) >= 1000.0)
+    if (Func_56fd40((unsigned short)stat) && GetStatValue((unsigned short)stat) >= 1000.0)
         return;
     switch (stat) {
         case 0xfc:
@@ -2103,37 +2103,37 @@ int FormatStatLine(int targetIndex, unsigned char category) {
             if (row == targetIndex) {
                 switch (entry->type) {
                     case 1: {
-                        float v = Func_56f540(id);
+                        float v = GetStatValue(id);
                         Func_56f920(gStatNameBuf, &v, 1, 0, 0);
                         return 0;
                     }
                     case 3: {
-                        float v = Func_56f540(id);
+                        float v = GetStatValue(id);
                         Func_56f920(gStatNameBuf, &v, 3, 0, 0);
                         return 0;
                     }
                     case 4: {
-                        int v = (int)Func_56f540(id);
+                        int v = (int)GetStatValue(id);
                         Func_56f920(gStatNameBuf, &v, 4, 0, 0);
                         return 0;
                     }
                     case 5: {
-                        int v = (int)Func_56f540(id);
+                        int v = (int)GetStatValue(id);
                         Func_56f920(gStatNameBuf, &v, 5, 0, 0);
                         return 0;
                     }
                     case 6: {
-                        float v = Func_56f540(id);
+                        float v = GetStatValue(id);
                         Func_56f920(gStatNameBuf, &v, 6, 0, 0);
                         return 0;
                     }
                     case 7: {
-                        float v = Func_56f540(id);
+                        float v = GetStatValue(id);
                         Func_56f920(gStatNameBuf, &v, IsMetric() ? 7 : 8, 0, 0);
                         return 0;
                     }
                     case 9: {
-                        int s = (int)Func_56f540(id);
+                        int s = (int)GetStatValue(id);
                         int m = (int)Func_56fc30(s);
                         int rem = Func_56fc50(s);
                         Func_56f920(gStatNameBuf, &m, 0, &rem, 1);
@@ -2141,7 +2141,7 @@ int FormatStatLine(int targetIndex, unsigned char category) {
                     }
                     case 10: {
                         gCurrStatId = id;
-                        int v = (int)Func_56f540(id);
+                        int v = (int)GetStatValue(id);
                         Func_56f920(gStatNameBuf, &v, 0, 0, 0);
                         return 0;
                     }
@@ -2160,7 +2160,7 @@ int FormatStatLine(int targetIndex, unsigned char category) {
         switch (sid) {
             case 0:
                 if (row == targetIndex) {
-                    float v = Func_56f8c0();
+                    float v = GetPercentageProgress();
                     Func_56f920(gStatNameBuf, &v, 2, 0, 0);
                     return 0;
                 }
@@ -2172,7 +2172,7 @@ int FormatStatLine(int targetIndex, unsigned char category) {
                     return 0;
                 }
                 row++;
-                int stunt = (int)Func_56f540(0x8f);
+                int stunt = (int)GetStatValue(0x8f);
                 static const char* kStunts[9] = {
                     "NOSTUC", "INSTUN", "PRINST", "DBINST", "DBPINS",
                     "TRINST", "PRTRST", "QUINST", "PQUINS"};
@@ -2204,7 +2204,7 @@ int FormatStatLine(int targetIndex, unsigned char category) {
                 row++;
                 break;
             case 0xa9: {
-                int mins = (int)Func_56f540(0xa9);
+                int mins = (int)GetStatValue(0xa9);
                 if (row == targetIndex) {
                     int h = mins / 60;
                     int m = mins % 60;
@@ -2215,7 +2215,7 @@ int FormatStatLine(int targetIndex, unsigned char category) {
                 break;
             }
             case 0xad: {
-                int mins = (int)Func_56f540(0xad);
+                int mins = (int)GetStatValue(0xad);
                 if (mins / 60 > 0 || mins % 60 > 0) {
                     if (row == targetIndex) {
                         int h = mins / 60;
@@ -2281,9 +2281,9 @@ int FormatStatLine(int targetIndex, unsigned char category) {
             case 0xff:
             case 0x100:
             case 0x101:
-                if (Func_56f540(id) > 0.0f) {
+                if (GetStatValue(id) > 0.0f) {
                     if (row == targetIndex) {
-                        float v = Func_56f540(id);
+                        float v = GetStatValue(id);
                         Func_56f920(gStatNameBuf, &v, 2, 0, 0);
                         return 0;
                     }
@@ -2380,7 +2380,7 @@ int FormatStatLine(int targetIndex, unsigned char category) {
                     break;
                 w -= 21;
                 if (row == targetIndex) {
-                    int v = (int)Func_56f540((unsigned short)((w & 0xff) + 68));
+                    int v = (int)GetStatValue((unsigned short)((w & 0xff) + 68));
                     Func_56f920(gStatNameBuf, &v, 0, 0, 0);
                     return 0;
                 }
@@ -2419,7 +2419,7 @@ int FormatStatLine(int targetIndex, unsigned char category) {
                 }
                 break;
             case 0x14a: {
-                int total = (int)Func_56f540(0xa9);
+                int total = (int)GetStatValue(0xa9);
                 int h = total / 60;
                 int m = total % 60;
                 if (h > 0 || m > 4) {
@@ -2482,7 +2482,7 @@ int FormatStatLine(int targetIndex, unsigned char category) {
                 break;
             }
             case 0x14e: {
-                float v = Func_56f540(0x23) - Func_56f540(0x25);
+                float v = GetStatValue(0x23) - GetStatValue(0x25);
                 if (v < 0.0f) v = 0.0f;
                 if (row == targetIndex) {
                     Func_56f920(gStatNameBuf, &v, 3, 0, 0);

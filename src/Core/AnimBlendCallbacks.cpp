@@ -24,8 +24,8 @@ void PhoneAnimFinishCB(CAnimBlendAssociation* assoc, void* data); // 0x458260
 void Func_458160(CAnimBlendAssociation* assoc, void* data); // 0x458160
 void Func_5b3470(CAnimBlendAssociation* assoc, void* data); // 0x5b3470
 void Func_5fba50(CAnimBlendAssociation* assoc, void* data); // 0x5fba50
-void DefaultAnimCB_4db9e0(CAnimBlendAssociation* assoc, void* data); // 0x4db9e0
-void Func_639f60(CAnimBlendAssociation* assoc, void* data); // 0x639f60
+void DefaultAnimCB(CAnimBlendAssociation* assoc, void* data); // 0x4db9e0
+void FinishRunAnimCB(CAnimBlendAssociation* assoc, void* data); // 0x639f60
 void ThrowAnimFinishCB(CAnimBlendAssociation* assoc, void* data); // 0x63f4b0
 void Func_63f930(CAnimBlendAssociation* assoc, void* data); // 0x63f930
 void Func_63fb70(CAnimBlendAssociation* assoc, void* data); // 0x63fb70
@@ -68,8 +68,8 @@ AnimBlendCallback gAnimBlendCallbacks[45] = { // 0x943410 (45 entries: FindIndex
     Func_458160,
     Func_5b3470,
     Func_5fba50,
-    DefaultAnimCB_4db9e0,
-    Func_639f60,
+    DefaultAnimCB,
+    FinishRunAnimCB,
     ThrowAnimFinishCB,
     Func_63f930,
     Func_63fb70,

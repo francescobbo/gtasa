@@ -128,7 +128,7 @@ int g_c9d014; // 0xc9d014
 extern char gCutsceneProcessing;                                                           // 0xbd6f3e
 void Func_6340c0();                                                             // 0x6340c0
 bool AnySpecialCarFlag_4075e0();                                                // 0x4075e0
-void RequestModel_408b00(int id, int flags);                                    // 0x408b00
+void RequestModel(int id, int flags);                                    // 0x408b00
 int GetRegionalPedModel();                                                      // 0x408000
 int RandomRange(int lo, int hi);                                            // 0x407320 random int in [lo, hi)
 extern char gPlayerNearBigRoad;                                                           // 0xc9d00d
@@ -458,7 +458,7 @@ unsigned char gPopCyclePercGang[12][2][20]; // 0xc9b568 name: Android CPopCycle:
 unsigned char gPopCyclePercDealers[12][2][20]; // 0xc9b748 name: Android CPopCycle::m_nPercDealers
 unsigned char gPopCycle[12][2][20]; // 0xc9b928
 unsigned char gPopCyc[12][2][20]; // 0xc9bb08
-extern float gFlt_943ff0;                                                     // 0x943ff0
+extern float gfLaRiotsLightMult;                                                     // 0x943ff0
 float g_93f8ac = 1.0f; // 0x93f8ac
 int Func_62dcf0();                                                         // 0x62dcf0
 bool IsPlayerInSpecialArea();                                              // 0x4449a0
@@ -513,7 +513,7 @@ void Func_62e150() {
     int limit = gPopCyc[gPopCycleCurrentTimeIndex][gPopCycleCurrentTimeOfWeek][gPopCycleCurrentZoneType];
     if (IsPlayerInSpecialArea() && limit <= 0x14)
         limit = 0x14;
-    float w = 1.0f - gFlt_943ff0;
+    float w = 1.0f - gfLaRiotsLightMult;
     if (IsPlayerInSpecialArea() && 0.5f < w) {
         g_93f8ac = (float)(g_93f8ac - (double)0.01f);
         if (0.6f > g_93f8ac)
@@ -616,7 +616,7 @@ void InitPopulation() {
 int Func_62e920() { return 0; }
 
 // 0x62e8f0
-void RemovePed_62e8f0(CEntity* e) {
+void RemovePedFromWorld(CEntity* e) {
     WorldRemove(e);
     delete e;
 }
@@ -815,17 +815,17 @@ char Func_62f1c0(int a0, int a1, CVector* a2) {
 // 0x62f1e0
 void AddToAppropriateCars(int model) {
     switch (model) {
-        case 0x1e1: RequestModel_408b00(0x17, 10); return;
-        case 0x1c0: RequestModel_408b00(0x9b, 10); return;
+        case 0x1e1: RequestModel(0x17, 10); return;
+        case 0x1c0: RequestModel(0x9b, 10); return;
         case 0x1a4:
-        case 0x1b6: RequestModel_408b00(GetRegionalPedModel(), 10); return;
+        case 0x1b6: RequestModel(GetRegionalPedModel(), 10); return;
         case 0x1cf:
-            RequestModel_408b00(0xf7, 10);
-            RequestModel_408b00(0xf8, 10);
+            RequestModel(0xf7, 10);
+            RequestModel(0xf8, 10);
             return;
-        case 0x199: RequestModel_408b00(0xff, 10); return;
-        case 0x1a7: RequestModel_408b00(0x108, 10); return;
-        case 0x1ac: RequestModel_408b00(0x47, 10); return;
+        case 0x199: RequestModel(0xff, 10); return;
+        case 0x1a7: RequestModel(0x108, 10); return;
+        case 0x1ac: RequestModel(0x47, 10); return;
     }
 }
 
@@ -1058,7 +1058,7 @@ offscreen:
         return;
     }
 remove:
-    RemovePed_62e8f0(ped);
+    RemovePedFromWorld(ped);
 }
 
 class CEvent;
@@ -1360,7 +1360,6 @@ float GroundZ(float x, float y, float z, bool* found, CEntity** hit);           
 CPed* AddPed(int type, int model, CVector* pos, bool tasks);                                                                                                 // 0x6301e0
 void WorldRemove(CEntity* e);                                                                                                                                // 0x57c480
 void SetClumpPluginInt(void* rw, int a);                                                                                                                       // 0x767200
-                                                                                                                                       // DraftCall_00853e0c: ControllerCameraDrafts.h
 int GetLoadedCopCar(int noFifth);                                                                                                                                  // 0x407ef0 (draft)
                                                                                                                   void SetPosnV(float* v);                                                                                                                              // 0x4259e0 (draft)
 void AutomobileSetup();                                                                                                                                      // 0x6ddb50 (draft)
@@ -1651,7 +1650,7 @@ void Func_630f60(CVector pos, float param_4) {
 }
 
 // 0x631570
-CPed* Func_631570(CVehicle* vehicle, bool driver, int pedType, int seat, bool cops, bool mission) {
+CPed* AddPedInCar(CVehicle* vehicle, bool driver, int pedType, int seat, bool cops, bool mission) {
     bool fixed = true;
     CVector player;
     FindPlayerCoors(&player, -1);
@@ -1817,8 +1816,8 @@ void Func_631af0(int param_1, int param_2, int param_3, int param_4, CVector pos
     float gz2 = GroundZ(pos2.x, pos2.y, pos2.z + 1.0, &f2, nullptr);
     float z3 = gz2 + 1.0;
     if (!f2) {
-        RemovePed_62e8f0((CEntity*)ped1);
-        RemovePed_62e8f0((CEntity*)ped2);
+        RemovePedFromWorld((CEntity*)ped1);
+        RemovePedFromWorld((CEntity*)ped2);
         return;
     }
     if (z3 < pos2.z) z3 = pos2.z;
@@ -1833,8 +1832,8 @@ void Func_631af0(int param_1, int param_2, int param_3, int param_4, CVector pos
             return;
         }
     }
-    RemovePed_62e8f0((CEntity*)ped1);
-    RemovePed_62e8f0((CEntity*)ped2);
+    RemovePedFromWorld((CEntity*)ped1);
+    RemovePedFromWorld((CEntity*)ped2);
 }
 
 // a scripted-population ped of the model at pos for the attractor fx (of e), when no ped is within
@@ -2228,8 +2227,8 @@ bool AddToPopulation(float near1, float near2, float far1, float far2) {
         bool found2;
         float gz2 = (float)(GroundZ(np.x, ny, (float)(nz + 1.0), &found2, 0) + 1.0);
         if (!found2) {
-            RemovePed_62e8f0(a);
-            RemovePed_62e8f0(b);
+            RemovePedFromWorld(a);
+            RemovePedFromWorld(b);
             return underBudget;
         }
         float z2 = gz2 < np.z ? np.z : gz2;
@@ -2238,8 +2237,8 @@ bool AddToPopulation(float near1, float near2, float far1, float far2) {
         Func_624980(&np, gModelInfos[model2]->m_pColModel->m_boundSphere.m_radius, 3, near_, 1, 1, 1);
         for (int i = 0; i < 3; i++) {
             if (near_[i] && near_[i] != (CEntity*)a && near_[i] != (CEntity*)b) {
-                RemovePed_62e8f0(a);
-                RemovePed_62e8f0(b);
+                RemovePedFromWorld(a);
+                RemovePedFromWorld(b);
                 return underBudget;
             }
         }

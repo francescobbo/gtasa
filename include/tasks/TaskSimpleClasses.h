@@ -264,7 +264,7 @@ public:
 };
 typedef char CTaskSimpleBeHit_size_check[sizeof(CTaskSimpleBeHit) == 0x28 || sizeof(void*) != 4 ? 1 : -1];
 
-void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
+void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 class CTaskSimpleBeHitWhileMoving : public CTaskSimple { // vtable 0x8b8624
 public:
     CTaskSimpleBeHitWhileMoving(int a0, int a1)
@@ -274,7 +274,7 @@ public:
     ~CTaskSimpleBeHitWhileMoving() {
         if (field_14) {
             field_14->blendDelta = -4.0f;
-            field_14->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+            field_14->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
         }
     }
     int GetTaskType();
@@ -1098,7 +1098,7 @@ public:
     bool ProcessPed(CPed*);                // 0x6abaa0
     ~CTaskSimpleFall() {                   // inline: out-of-line copy 0x6a3a30, inlined into the deleting dtor 0x6a8620
         if (m_pAnim) {
-            m_pAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+            m_pAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
         }
     }
     void StartAnim(CPed* ped);             // 0x6a8690 (gta-reversed CTaskSimpleFall::StartAnim, paired by behaviour)
@@ -1623,7 +1623,7 @@ public:
     char pad_36[0x2];
     CEntity* m_pClimbEntity;     // +0x38 (gta-reversed, by use)
 public:
-    void Func_6a45f0(CPed* ped); // 0x6a45f0  (from Ped.cpp)
+    void ApplyRollAndPitch(CPed* ped); // 0x6a45f0  (from Ped.cpp)
 };
 
 class CTaskSimpleJetPack : public CTaskSimple { // vtable 0x8bb830
@@ -1671,7 +1671,7 @@ public:
     CFxSystem* field_68; // +0x68 (fx, Kill)
     float m_FxKeyTime; // +0x6c a lean 0..1 moved by +-the double at 0x8a1d10 (0.1f) each frame towards 0 / 1 (DoJetPackEffect 0x6a70c0), zeroed as one dword by the jetpack fx code; covers +0x6f, the old field_6f (never used) (gta-reversed, by use)
 public:
-    void Func_6a6fd0(CPed* ped); // 0x6a6fd0  (from Ped.cpp)
+    void ApplyRollAndPitch(CPed* ped); // 0x6a6fd0  (from Ped.cpp)
     void RenderJetPack(CPed* ped); // 0x6ab620  (from Ped.cpp) (gta-reversed, by behaviour)
     void DoJetPackEffect(CPed* ped); // 0x6a70c0  (from Tasks/TaskTypes/TaskInAirAndJump.cpp) (gta-reversed, by behaviour)
     void StopFx();          // 0x6a72e0  (kills the fx at +0x64/+0x68)
@@ -2119,7 +2119,7 @@ public:
     char pad_61[2]; // +0x61
     char field_63; // +0x63
 public:
-    void Func_6b7940(CPed* ped); // 0x6b7940  (from Ped.cpp)
+    void ApplyRollAndPitch(CPed* ped); // 0x6b7940  (from Ped.cpp)
 };
 
 class CTaskSimpleThrowControl : public CTaskSimple { // vtable 0x8b85d4

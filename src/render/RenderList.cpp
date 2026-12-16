@@ -60,9 +60,9 @@
 #include "Weather.h"
 #include "GameLogic.h"
 extern char gCheatActive[0x5c]; // 0x9e0c58
-extern unsigned short gModel_93ff50;
-extern unsigned short gModel_93ff54;
-extern unsigned short gModel_93ff58;
+extern unsigned short MI_OBJECTFORMAGNOCRANE1;
+extern unsigned short MI_OBJECTFORMAGNOCRANE2;
+extern unsigned short MI_OBJECTFORMAGNOCRANE3;
 extern unsigned short gModel_93ff60;
 
 // references, stats (messages, reactions, values), surface infos; likely several objects.
@@ -96,13 +96,13 @@ float GenerateLightsAffectingObject_73eb90(CVector* pos, float* out, CEntity* e)
 void Func_767900(RwObject* rwObject);  // 0x767900
 void Func_768bd0();                // 0x768bd0
 void RenderQueuedVehicleAtomics(); // 0x7684d0
-void Func_7404a0();             // 0x7404a0
+void NightVisionSetLights();             // 0x7404a0
 void Func_7405f0();             // 0x7405f0
 bool PickupSpecialCoronaZone(); // 0x742760
 void Func_742710();             // 0x742710
 void Func_742740();             // 0x742740
-extern char gNightVision;           // 0xcdb1e6
-extern char gInfraredVision;           // 0xcdb1e7
+extern bool gNightVision;           // 0xcdb1e6
+extern bool gInfraredVision;           // 0xcdb1e7
 bool GetIsTimeInRange(unsigned char on, unsigned char off); // 0x53aff0
 extern CEntity* gEntity;
 bool AddToRenderList(CEntity* e, float a); // 0x768c10
@@ -120,9 +120,9 @@ extern int gNumListC_c07794;
 extern CEntity* gListD [160];
 int gNumLodList; // 0xc07798
 void Func_767260(void* obj, float dist);      // 0x767260 (a render callback, compared by address)
-void Func_6f9070();                            // 0x6f9070
+void SpecialHeliPreRender();                            // 0x6f9070
 void StoreCarLightShadows();                   // 0x747730
-void RequestModel_408b00(int id, int flags);   // 0x408b00
+void RequestModel(int id, int flags);   // 0x408b00
 static inline void PreRender_5697(CEntity* e) { e->PreRender(); }
 extern char** gLodPairs_c0778c; // 0xc0778c (pointer into (entity, distance) pairs; they start at the scratch buffer's 6th pointer, 0xd19c40)
 extern char** gLodPairs_c07788;
@@ -224,7 +224,7 @@ extern unsigned short gModel_93ffc4; // 0x93ffc4
 static inline CVector* EntPos_56d(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 static inline CVector* Speed_56d(CEntity* e) { return (CVector*)(&((CPhysical*)e)->m_vecMoveSpeed.x); }
 static inline bool IsHookModel_56d(int m) {
-    return m == gModel_93ff50 || m == gModel_93ff54 || m == gModel_93ff58 || m == gModel_93ff60;
+    return m == MI_OBJECTFORMAGNOCRANE1 || m == MI_OBJECTFORMAGNOCRANE2 || m == MI_OBJECTFORMAGNOCRANE3 || m == gModel_93ff60;
 }
 static inline void Grab_56d(CChain* c, CEntity* e) {
     c->held = e;
@@ -944,7 +944,7 @@ void Func_56a9b0(int x, int y) {
                         } else
                             req = !(gLoadingPriority && gNumRequests > 0);
                         if (req)
-                            RequestModel_408b00(e->m_modelIndex,0);
+                            RequestModel(e->m_modelIndex,0);
                     }
                     break;
             }
@@ -984,7 +984,7 @@ void Func_56acc0(int x, int y) {
                 break;
             case 3:
                 if (!gIplLoadingDisabled && inView)
-                    RequestModel_408b00(e->m_modelIndex,0);
+                    RequestModel(e->m_modelIndex,0);
                 break;
         }
     }
@@ -1092,7 +1092,7 @@ void RequestModelsInList_56b730(CPtrNode** list) {
         float d = (float)sqrt((double)(p.x * p.x + p.y * p.y + p.z * p.z));
         float r = gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
         if (d <= r + range && d < mi->m_fDrawDistance * gCamera.LODDistMultiplier)
-            RequestModel_408b00(e->m_modelIndex,gStreamFlags_c07784);
+            RequestModel(e->m_modelIndex,gStreamFlags_c07784);
     }
 }
 

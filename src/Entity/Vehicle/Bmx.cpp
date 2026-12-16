@@ -527,7 +527,7 @@ void CBmx::PreRender() {
         CQuaternion q;
         q.Set(&axis, -this->m_leanInput);
         q.Get(rotation.m_attached);
-        rotation.Func_5b1db0();
+        rotation.Update();
         frame.SetUnity();
         frame = frame * rotation;
         frame.pos = position + frame.pos;

@@ -24,11 +24,11 @@ public:
     void SetUnity();                                                // 0x5b12d0 identity, translation cleared
     void ResetOrientation();                                             // 0x5b1300 identity rotation, translation kept (gta-reversed, by behaviour)
     void Func_5b1320(float s);                                      // 0x5b1320 uniform scale, translation cleared
-    void Func_5b1350(float x, float y, float z);                    // 0x5b1350 scale per axis, translation cleared
+    void SetScale(float x, float y, float z);                    // 0x5b1350 scale per axis, translation cleared
     void SetTranslate(float x, float y, float z);                   // 0x5b1390 identity rotation plus translation
     void SetTranslationFromVector(const CVector* pos);              // 0x4655c0
     void SetTranslateOnly(float x, float y, float z);               // 0x5b13d0 translation only
-    void Func_5b1db0();                                             // 0x5b1db0 rows back from the attached rw matrix
+    void Update();                                             // 0x5b1db0 rows back from the attached rw matrix
     void UpdateRW();                                                // 0x5b1e00 0x5b11d0 into the attached rw matrix, if any
     void SetRotateX(float a);                                       // 0x5b1f60 (translation cleared)
     void SetRotateY(float a);                                       // 0x5b1fd0 (translation cleared)
@@ -81,6 +81,9 @@ typedef char CMatrix_size_check[sizeof(CMatrix) == 0x48 || sizeof(void*) != 4 ? 
 // our operator= above (Func_5b1e10 is its declaration-only placeholder); its ~CMatrix is ours.
 CVector* Multiply3x3_MV(CVector* out, CMatrix* m, CVector* v);           // 0x5b3260 rotation only
 CVector Multiply3x3_VM(const CVector& v, const CMatrix& m); // 0x5b32c0 transposed rotation
+// The by-value view of 0x5b3260 (same x86 ABI as Multiply3x3_MV's explicit buffer). It is Android's signature,
+// Multiply3x3(CMatrix const&, CVector const&); callers that match only with a by-value call use it.
+CVector Multiply3x3(const CMatrix& m, const CVector& v); // 0x5b3260
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b3320 rotation plus translation
 // Convenience adapters for value expressions. The binary proves one implementation
 // per address; its explicit-buffer and hidden-result-pointer interpretations share

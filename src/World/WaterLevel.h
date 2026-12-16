@@ -36,3 +36,6 @@ struct CPlantSurfProp;
 // the water level at (x, y) with the waves; without `waves`, a level more than 3 above z counts as none
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 CPlantSurfProp* GetSurfaceEntry(unsigned short surface); // 0x729660 the plant properties of a surface (0 past 0xb2)
+
+// Defined in WaterLevel.cpp
+bool GetWaterLevelNoWaves(float, float, float, float*, float*, float*); // 0x722bc0

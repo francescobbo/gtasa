@@ -21,3 +21,6 @@ typedef char CWeaponEffects_size_check[sizeof(CWeaponEffects) == 0x2c || sizeof(
 extern CWeaponEffects gCrossHair[2]; // 0xd16278
 
 void ClearCrossHairImmediately(int index); // 0x775fd0
+
+// Defined in WeaponEffects.cpp
+int GetSkillStatIndex(int weaponType); // 0x777250 the stat of the weapon type

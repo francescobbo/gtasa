@@ -99,7 +99,7 @@ bool CTaskSimpleFightingControl::ProcessPed(CPed* p) {
     float skill = (float)(unsigned char)ped->m_nWeaponShootingRate;
     if (ped->m_createdBy != 2 && ped->m_pedType != 6 && (unsigned char)ped->m_nWeaponShootingRate == 0x28)
         skill = (float)ped->m_pedStats->m_flags;
-    ped->Func_604fc0();
+    ped->GiveWeaponAtStartOfFight();
     CTaskManager* tm = &ped->m_intelligence->m_TaskMgr;
     if (!tm->GetTaskSecondary(0)) {
         tm->SetTaskSecondary(new CTaskSimpleFight(m_target, 0, 60000), 0);

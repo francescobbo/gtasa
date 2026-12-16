@@ -9,7 +9,7 @@
 #include "AutoPilot.h"
 #include "StoredCollPoly.h"
 #include "VehicleModelInfo.h" // CVehicleStructure::Upgrade (CreateUpgradeAtomic)
-void VehicleDelete_71d2e0(void* p); // 0x71d2e0 (the vehicle pool's delete)
+void VehicleDelete(void* p); // 0x71d2e0 (the vehicle pool's delete)
 
 class CAutomobile;
 class CBaseModelInfo;
@@ -19,6 +19,19 @@ struct RpAtomic;
 struct RwTexture;
 class CVehicle : public CPhysical { // vtable 0x8bd82c
 public:
+    // Static members: class and names from the Android symbols (addresses at the definitions).
+    static float WHEELSPIN_TARGET_RATE; // 0x94b9d8
+    static float WHEELSPIN_INAIR_TARGET_RATE; // 0x94b9dc
+    static float WHEELSPIN_RISE_RATE; // 0x94b9e0
+    static float WHEELSPIN_FALL_RATE; // 0x94b9e4
+    static float m_fAirResistanceMult; // 0x94b9e8
+    static float ms_fRailTrackResistance; // 0x94b9ec
+    static float m_aSpecialHydraulicData[4][10]; // 0xcb9230
+    static bool bDisableRemoteDetonation; // 0xcb92d0
+    static bool bDisableRemoteDetonationOnContact; // 0xcb92d1
+    static bool m_bEnableMouseFlying; // 0xcb92d3
+    static int m_nLastControlInput; // 0xcb92d4
+
     float GetGasPedal() const { return m_gasPedal; }
 
     // the slots that hold a registered vehicle (CPlayerInfo::m_pRemoteVehicle ...) are CVehicle*: the same calls as CEntity's, through the slot's address
@@ -28,7 +41,7 @@ public:
     void CleanUpOldReference(CVehicle** slot) { CEntity::CleanUpOldReference((CEntity**)slot); }
     static void* operator new(size_t size);                                                       // 0x71d270 the vehicle pool, next free slot
     static void* operator new(size_t size, int handle);                                             // 0x71d280 the vehicle pool slot of a handle
-    static void operator delete(void* p) { VehicleDelete_71d2e0(p); }                               // vehicle pool (also reached by every deleting dtor of the vehicle classes)
+    static void operator delete(void* p) { VehicleDelete(p); }                               // vehicle pool (also reached by every deleting dtor of the vehicle classes)
     void ClearVehicleTexture_70b120();                                                              // 0x70b120
     bool Func_70c5a0();                                                                              // 0x70c5a0 returns true
     bool DriverMatchesModel_70bcf0(int model);                                                      // 0x70bcf0
@@ -37,7 +50,7 @@ public:
     void RemoveUpgrade(int upgradeId);                                                              // 0x70d7d0 (name from gta-reversed; include/Bike.h declares it a second time)
     int FindFreeSeat_70dd10();                                                                      // 0x70dd10
     void Func_70dd60(int index, bool enable);                                                       // 0x70dd60
-    int Func_70e170();                                                                              // 0x70e170
+    int GetPlaneNumGuns();                                                                              // 0x70e170
     void SetComponentVisibility(void* frame, int variant);                                                     // 0x70c870
     void SetRopeType(unsigned char value);                                                          // 0x70dd90 (name from the field it sets, gta-reversed m_ropeType)
     void Func_70deb0();                                                                             // 0x70deb0
@@ -56,10 +69,10 @@ public:
     void ActivateBomb();                                                                             // 0x70c650 the +0x4a8 alarm / lock state step ("GA_12" garage message)
     bool Func_70f710();                                                                             // 0x70f710
     bool IsUpsideDown();                                                                             // 0x70be30
-    bool Func_70bf30();                                                                           // 0x70bf30 returns AL as 0/1
+    bool IsStillAndNotOnItsSide();                                                                           // 0x70bf30 returns AL as 0/1
     void ProcessCarAlarm();                                                                         // 0x70c310
     void ProcessSirenAndHorn(bool enabled);                                                         // 0x71ab90
-    void Func_70bd20();                                                                             // 0x70bd20 (Boat's call on this; Bike, Heli, Plane declare it too)
+    void KillPedsInVehicle();                                                                             // 0x70bd20 (Boat's call on this; Bike, Heli, Plane declare it too)
     void KillPedsGettingInVehicle();                                                                // 0x712320 peds walking up to enter this vehicle (tasks 0x2bc / 0x2bd) get a damage event 0x33; name from gta-reversed CVehicle::KillPedsGettingInVehicle (same pool loop); defined as DraftFunc_70ad60_712320 in Vehicle.cpp
     void SetComponentRotation(RwFrame* frame, int axis, float angle, bool a3);                                // 0x715b80 receives vehicle component frames
     void ProcessDelayedExplosion();                                                                 // 0x70b320 (name from Bike.h; CVehicle member: bomb timer +0x4de)
@@ -68,8 +81,8 @@ public:
     int HasActiveAlarm();                                                                           // 0x5005e0
     float ProcessWheelRotation(int type, CVector* a, CVector* b, float c);                                   // 0x70b200 (from Automobile.cpp) (gta-reversed, by behaviour)
     int AddSingleWheelParticles(int a0, int dmgState, float a2, float speed, void* colPoint, CVector* pos, float side, int wheel, int a8, char* a9, int state); // 0x718b30 a wheel's skid marks / smoke (from Automobile.cpp)
-    void Func_7181a0();                                                                             // 0x7181a0 (from Automobile.cpp)
-    void Func_718490();                                                                             // 0x718490 (from Automobile.cpp)
+    void AddWaterSplashParticles();                                                                             // 0x7181a0 (from Automobile.cpp)
+    void AddExhaustParticles();                                                                             // 0x718490 (from Automobile.cpp)
     void AddDamagedVehicleParticles();                                                                             // 0x70cc20 (from Automobile.cpp)
     bool DoHeadLightEffect(int index, CMatrix* matrix, bool right, bool disabled);                             // 0x71ada0 (was declared on CBike)
     void DoHeadLightReflectionSingle(CMatrix* matrix, bool right);                                             // 0x71b7b0 (was declared on CBike)
@@ -82,7 +95,7 @@ public:
     bool IsOnItsSide();                                                                             // 0x70be70
     float GetF2ndSteerAngle();                                                                            // 0x6cdec0 gets m_f2ndSteerAngle (next to the setter, no caller)
     void SetF2ndSteerAngle(float a0);                                                                   // 0x6cdeb0 sets m_f2ndSteerAngle (out-of-line inline setter, no caller)
-    bool Func_450e40();                                                                             // 0x450e40
+    bool HasCarStoppedBecauseOfLight();                                                                             // 0x450e40
     int GetVehicleAppearance();                                                                              // 0x70b040
     void FlyingControl(int a0, float a1, float a2, float a3, float a4);                               // 0x712740
     void UpdateComponentTilt(RwFrame* frame, float heightA, float heightB, CVector anchor, bool flip); // 0x715cf0
@@ -144,7 +157,7 @@ public:
     void RemovePassenger(CPed* ped);                                                            // 0x70b630  (from TheScripts.cpp)
     void RemoveDriver(int a);                                                                    // 0x70b9a0  (from TheScripts.cpp)
     void ChangeLawEnforcerState(int a);                                                                    // 0x70c480  (from TheScripts.cpp)
-    int Func_71d740(int a);                                                                     // 0x71d740  (from Entity/Vehicle/CarRoadLinks.cpp) returns the replaced upgrade (the eax it leaves; the script 0x6e7 stores it)
+    int AddVehicleUpgrade(int a);                                                                     // 0x71d740  (from Entity/Vehicle/CarRoadLinks.cpp) returns the replaced upgrade (the eax it leaves; the script 0x6e7 stores it)
     int GetRemapIndex();                                                                        // 0x70a9c0  (from PathFind.cpp)
     void SetRemap(int a);                                                                    // 0x70aa60  (from PathFind.cpp) (gta-reversed, by behaviour)
     void SetRemapTexDictionary(int a);                                                                    // 0x70aa10  (from Entity/Vehicle/VehicleRender.cpp) (gta-reversed, by behaviour)
@@ -221,7 +234,7 @@ public:
     void SelectPlaneWeapon(char a0, int a1);                                                          // 0x70eb20 (gta-reversed, by behaviour)
     void Func_71aa30(int a0, char a1);                                                          // 0x71aa30
     CEntity* Func_71daa0(unsigned char* a0, unsigned int* a1);                                  // 0x71daa0 (returns the heat-seeking target)
-    void Func_71dfd0();                                                                         // 0x71dfd0
+    void ProcessWeapons();                                                                         // 0x71dfd0
     void ExtinguishCarFire();                                                                         // 0x70c5b0  (from World.cpp)
     int GetUpgrade(int kind);                                                                  // 0x70d7f0
     int GetReplacementUpgrade(int kind);                                                                  // 0x70dc60
@@ -372,3 +385,13 @@ typedef char CVehicle_size_check[sizeof(CVehicle) == 0x5a0 || sizeof(void*) != 4
 bool IsVehiclePointerValid(CVehicle* veh); // 0x71df70 the pointer is a live slot of the vehicle pool (a bike, or in a collision list)
 
 extern char gEnableMouseSteering; // 0xcb92d2
+
+// Defined in Vehicle.cpp
+class CHeli;
+struct CMatrixLink;
+struct CVector;
+float __stdcall HeightAboveCeiling(float param_1, int param_2); // 0x70c760 (static; the caller's ecx is unused)
+void SetAtomicAlpha(void* obj, int flag); // 0x70caf0
+void __fastcall UpdateWinch(CVehicle* param_1); // 0x70ddb0
+bool __fastcall DoBladeCollision(CHeli* self, int /*edx*/, CVector center, CMatrixLink* mat, int axis, float range, float damageScale); // 0x71d3a0
+extern float gTimeStep; // 0xc0fd50

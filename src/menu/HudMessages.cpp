@@ -79,7 +79,6 @@ char gHelpMessage[0x190]; // 0xc358c8
 extern char gBigMessage[7][0x80]; // 0xc35de8 (7 text slots of 0x80; slot 5 is also copied to 0xc35a68 + 5 * 0x80)
 char gHudMessage[0x190]; // 0xc36168
 extern const char* gHudZoneNameNext;
-extern unsigned char gEnableMouseFlying;
 extern char gMsg[8]; // 0x9e3aa4
 
 // (the object at 0xc33938), then HUD colours and loading screens (0x59c7a0-; maybe another object).
@@ -377,7 +376,7 @@ extern unsigned g_c354a4;
 extern unsigned gMapLastInput;
 bool Func_586a90();                                                                 // 0x586a90
 int SetCoordBlip(unsigned char type, CVector pos, int color, unsigned char display, const char* name); // 0x5a09f0
-void SetBlipSprite(int handle, char sprite);                                          // 0x5a0f50
+void SetBlipSprite(int handle, int sprite);                                          // 0x5a0f50
 char Func_59d7c0_8d8(int id);                                                          // 0x59d7c0
 char Func_59d7f0_8d7(int id);                                                          // 0x59d7f0
 void Func_59f150_90e(unsigned char menu, unsigned char value);                         // 0x59f150
@@ -485,7 +484,7 @@ extern float gTimeStep;                    // 0xc0fd50
 extern char gCutsceneRunning;                      // 0xbd6f3d
 extern char gStatNameBuf[356];                    // 0xbfe9b0
 void Func_736da0(float a);                 // 0x736da0
-float Func_56f540(unsigned short stat);   // 0x56f540
+float GetStatValue(unsigned short stat);   // 0x56f540
 extern char gCutsceneRunning;           // 0xbd6f3d
 extern char gSubtitleDrawnInCutscene; // 0xc36324 (the subtitle was drawn in a cutscene)
 extern char gUseMessageFormatting;           // 0xabbe37 (script-set subtitle position)
@@ -722,7 +721,7 @@ extern unsigned gBriefArrowTime_c35464;
 extern unsigned char gStatsPage_9409c4;
 extern float gStatsScroll_9409c0;
 extern unsigned gStatsScrollTime_c35458;
-float Func_56f540(unsigned short stat);  // 0x56f540 a stat's value
+float GetStatValue(unsigned short stat);  // 0x56f540 a stat's value
 int GetSkillStatIndex(int weaponType);                                                                                                           // 0x777250 the weapon type's skill stat
 extern unsigned char gClockDayOfWeek;                                                                                                          // 0xbfd4c3 day of the week
 static inline CPedIntelligence* PlayerIntel_595() { return gPlayerInfos[gPlayerIndex].m_ped->m_intelligence; } // the current player ped's intelligence
@@ -1183,17 +1182,17 @@ void DrawVitalStats() {
     FontSetEdge(0);
     float lx = (float)x;
     PrintString(lx, (float)y, gText.Get("STAT068"));
-    StatBar_595(lx, y, barX, barOff, (float)(Func_56f540(0x40) / 1000.0 * 100.0));
+    StatBar_595(lx, y, barX, barOff, (float)(GetStatValue(0x40) / 1000.0 * 100.0));
     y = (short)(int)(gScreenH / 448.0 * 15.0 + y);
     if (PlayerIntel_595()->GetTaskSwim()) {
         PrintString(lx, (float)y, gText.Get("STAT225"));
-        StatBar_595(lx, y, barX, barOff, (float)(Func_56f540(0xe1) / 1000.0 * 100.0));
+        StatBar_595(lx, y, barX, barOff, (float)(GetStatValue(0xe1) / 1000.0 * 100.0));
         y = (short)(int)(gScreenH / 448.0 * 15.0 + y);
     } else if ((unsigned)(weapon - 22) <= 10) {
         PrintString(lx, (float)y, gText.Get("CURWSKL"));
         int stat = GetSkillStatIndex(weapon);
         float level = gStatReactions_c0c138[46 + stat - 69] * gStatReactions_c0c138[12 + stat - 69];
-        float v = Func_56f540(stat);
+        float v = GetStatValue(stat);
         float f;
         if (v > 999.0) {
             f = 1.0f;
@@ -1206,16 +1205,16 @@ void DrawVitalStats() {
         y = (short)(int)(gScreenH / 448.0 * 15.0 + y);
     }
     PrintString(lx, (float)y, gText.Get("STAT022"));
-    StatBar_595(lx, y, barX, barOff, (float)(Func_56f540(0x16) / 1000.0 * 100.0));
+    StatBar_595(lx, y, barX, barOff, (float)(GetStatValue(0x16) / 1000.0 * 100.0));
     y = (short)(int)(gScreenH / 448.0 * 15.0 + y);
     PrintString(lx, (float)y, gText.Get("STAT023"));
-    StatBar_595(lx, y, barX, barOff, (float)(Func_56f540(0x17) / 1000.0 * 100.0));
+    StatBar_595(lx, y, barX, barOff, (float)(GetStatValue(0x17) / 1000.0 * 100.0));
     y = (short)(int)(gScreenH / 448.0 * 15.0 + y);
     PrintString(lx, (float)y, gText.Get("STAT021"));
-    StatBar_595(lx, y, barX, barOff, (float)(Func_56f540(0x15) / 1000.0 * 100.0));
+    StatBar_595(lx, y, barX, barOff, (float)(GetStatValue(0x15) / 1000.0 * 100.0));
     y = (short)(int)(gScreenH / 448.0 * 15.0 + y);
     PrintString(lx, (float)y, gText.Get("STAT025"));
-    StatBar_595(lx, y, barX, barOff, (float)(Func_56f540(0x19) / 1000.0 * 100.0));
+    StatBar_595(lx, y, barX, barOff, (float)(GetStatValue(0x19) / 1000.0 * 100.0));
     double sy = gScreenH / 448.0;
     y = (short)(int)(sy * 15.0 + sy * 3.0 + y);
     FontSetFontStyle(3);

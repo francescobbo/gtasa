@@ -35,7 +35,7 @@
 #include "RwMatrixWeights.h"
 void AddTxdRef(int);                   // 0x766060
 int IsMatFxAtomic(RpAtomic*);                  // 0x5f1910
-void Func_5f18a0(RpAtomic*);                 // 0x5f18a0
+void SetVehicleAtomicPipeline(RpAtomic*);                 // 0x5f18a0
 void* GetFirstAtomic(void* clump);                // 0x761690
 void* GetAnimHierarchyFromClump(void* clump);        // 0x761960
 
@@ -117,7 +117,7 @@ RpAtomic* Func_4cef70(RpAtomic* a0, void*) {
         SetupBuildingAtomic(a0);
     } else {
         if (IsMatFxAtomic(a0)) {
-            Func_5f18a0(a0);
+            SetVehicleAtomicPipeline(a0);
         }
     }
     return a0;

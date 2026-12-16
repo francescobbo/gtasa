@@ -8,7 +8,7 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskPlaceholders.h"
-void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*);                 // 0x4db9e0, an empty function used as a callback
+void DefaultAnimCB(CAnimBlendAssociation*, void*);                 // 0x4db9e0, an empty function used as a callback
 CAnimBlendAssociation* FirstAssocWithFlag(void* clump, int id); // 0x4e09a0 an anim by id (the 0x10 lookup)
 
 // 0x6a3a20
@@ -40,7 +40,7 @@ bool CTaskSimpleFall::MakeAbortable(CPed* a, int b, CEvent* c) {
     if (anim) anim->blendDelta = v;
     if (m_pAnim) {
         m_pAnim->blendDelta = v;
-        m_pAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        m_pAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
     }
     m_pAnim = 0;
     m_nCurrentDownTime = 0;

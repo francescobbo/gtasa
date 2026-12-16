@@ -9,7 +9,7 @@
 #include "tasks/TaskComplexClasses.h"
 
 float LimitAngle(float a);                                                        // 0x54ca40
-float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
 
 // 0x688620
 float CTaskGangHassleVehicle::GetTargetHeading(CPed*) {
@@ -29,6 +29,6 @@ float CTaskGangHassleVehicle::GetTargetHeading(CPed*) {
         l.y = -l.y;
         l.z = -l.z;
     }
-    float angle = GetRadianAngleBetweenPoints_54cae0(l.x, l.y, 0.0f, 0.0f);
+    float angle = GetRadianAngleBetweenPoints(l.x, l.y, 0.0f, 0.0f);
     return LimitAngle(angle);
 }

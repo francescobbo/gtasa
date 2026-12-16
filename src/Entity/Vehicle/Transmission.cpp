@@ -1,38 +1,18 @@
-// Boundary: unproven: objmap low confidence (run 0x70a21d-0x70ad60 has no RTTI row); the class is proven by the
-// CTransmission:: mangled names of these functions. Car transmission (handling +0x2c).
-#include "Vehicle.h"
-#include "Trailer.h"
+// The constructor at 0x70a220 follows the return from CTrain::ProcessControl at 0x70a21f.
+// CTransmission car transmission (handling +0x2c). The end boundary is unproven.
 #include "Transmission.h"
-#include "Vector.h"
-#include "VehicleModelInfo.h"
-#include "ColModel.h"
-#include <windows.h>
-#include <mmsystem.h>
-#include <ddraw.h>
-#include <dsound.h>
-#include <d3d9.h>
-#include "Pool.h"
-#include <stdlib.h>
-#include <string.h>
-#include <stdio.h>
-#include <math.h>
-#include "RwGlobals.h"
-#include "BaseModelInfo.h"
-#include "AESound.h"
-#include "DataGlobalsC.h"
-#include "VehicleAnimGroup.h"
 #include "DataGlobals.h"
-#include "RideAnimData.h"
+#include "Vehicle.h"
 
 // Car transmission (handling +0x2c): 6 gears of 12 bytes {velocity, f4, f8}, gear count at
 // +0x4a, max velocity at +0x58, value at +0x60. Gear speeds spread over the range.
 
 // 0x70a220
 CTransmission::CTransmission() {}
-float* gGearCur_cb9210; // 0xcb9210
-float* gGearPrev_cb920c; // 0xcb920c
 // 0x70a230
 void CTransmission::InitGears() {
+    static tTransmissionGear* pGearRatio0; // 0xcb9210 name and type: Android static tGearRatio* pGearRatio0 in cTransmission::InitGearRatios
+    static tTransmissionGear* pGearRatio1; // 0xcb920c name and type: Android static tGearRatio* pGearRatio1 in cTransmission::InitGearRatios
     memset(this, 0, 0x48);
     unsigned char n = m_nNumberOfGears;
     float inv = 1.0f / (int)n;
@@ -41,8 +21,8 @@ void CTransmission::InitGears() {
     for (unsigned char i = 1; i <= n; i++) {
         float* g = &m_aGears[i].MaxVelocity;
         float* prev = g - 3;
-        gGearCur_cb9210 = g;
-        gGearPrev_cb920c = prev;
+        pGearRatio0 = (tTransmissionGear*)g;
+        pGearRatio1 = (tTransmissionGear*)prev;
         float v = (float)(int)i * inv * t2 + t1;
         g[0] = v;
         float d = v - prev[0];
@@ -78,28 +58,27 @@ void CTransmission::CalcGear(float speed, unsigned char& gear) {
     }
 }
 
-float gDriveAcceleration_cb9214; // 0xcb9214
-float gDriveSpeedMultiplier_cb9218; // 0xcb9218
-float gDriveSpeed_cb921c; // 0xcb921c
-float gDriveInAirProgress_94b9a8 = 0.1f; // 0x94b9a8
-float gDriveDampingBlend_94b9ac = 0.85f; // 0x94b9ac
-float gDriveBoostSpeed_94b9b0 = 1.2f; // 0x94b9b0
-float gDriveBoostPower_94b9b4 = 2.0f; // 0x94b9b4
-float gDriveBoostShift_94b9b8 = 0.75f; // 0x94b9b8
-float gDriveBoostDamping_94b9bc = 0.5f; // 0x94b9bc
-float gDriveSpeedLimitBand_94b9d4 = 0.05f; // 0x94b9d4
-extern float gTimeStep;                    // 0xc0fd50
+float TRANSMISSION_FREE_ACCELERATION = 0.1f; // 0x94b9a8 name: Android TRANSMISSION_FREE_ACCELERATION (Transmission .data order)
+float TRANSMISSION_SMOOTHER_FRAC = 0.85f; // 0x94b9ac name: Android TRANSMISSION_SMOOTHER_FRAC
+float TRANSMISSION_AI_CHEAT_MULT = 1.2f; // 0x94b9b0 name: Android TRANSMISSION_AI_CHEAT_MULT
+float TRANSMISSION_NITROS_MULT = 2.0f; // 0x94b9b4 name: Android TRANSMISSION_NITROS_MULT
+float TRANSMISSION_AI_CHEAT_INERTIA_MULT = 0.75f; // 0x94b9b8 name: Android TRANSMISSION_AI_CHEAT_INERTIA_MULT
+float TRANSMISSION_NITROS_INERTIA_MULT = 0.5f; // 0x94b9bc name: Android TRANSMISSION_NITROS_INERTIA_MULT
+float gDriveSpeedLimitBand = 0.05f; // 0x94b9d4 (name from use)
 
 // 0x70a3d0
 float CTransmission::CalcDriveAcceleration(float* gas, unsigned char* gear, float*, float* speed,
                                            float* shiftProgress, float* shiftDamping, unsigned char driveWheels, unsigned char driveMode) {
-    gDriveSpeed_cb921c = *speed;
-    while (this->m_MaxReverseVelocity <= gDriveSpeed_cb921c && gDriveSpeed_cb921c <= this->m_MaxVelocity) {
-        this->m_Velocity = gDriveSpeed_cb921c;
+    static float fAcceleration; // 0xcb9214 name: Android static fAcceleration in cTransmission::CalculateDriveAcceleration
+    static float fCheat; // 0xcb9218 name: Android static fCheat in cTransmission::CalculateDriveAcceleration
+    static float fVelocity; // 0xcb921c name: Android static fVelocity in cTransmission::CalculateDriveAcceleration
+    fVelocity = *speed;
+    while (this->m_MaxReverseVelocity <= fVelocity && fVelocity <= this->m_MaxVelocity) {
+        this->m_Velocity = fVelocity;
         unsigned char current = *gear;
         float* range = &m_aGears[current].MaxVelocity;
-        if (gDriveSpeed_cb921c <= range[1]) {
-            if (range[2] <= gDriveSpeed_cb921c || current == 0 || (current == 1 && *gas >= 0.0f))
+        if (fVelocity <= range[1]) {
+            if (range[2] <= fVelocity || current == 0 || (current == 1 && *gas >= 0.0f))
                 break;
             --current;
         } else if (current == 0) {
@@ -112,7 +91,7 @@ float CTransmission::CalcDriveAcceleration(float* gas, unsigned char* gear, floa
         shiftProgress = shiftDamping = 0;
         driveWheels = driveMode = 0;
     }
-    if (!(this->m_MaxReverseVelocity <= gDriveSpeed_cb921c && gDriveSpeed_cb921c <= this->m_MaxVelocity))
+    if (!(this->m_MaxReverseVelocity <= fVelocity && fVelocity <= this->m_MaxVelocity))
         return 0.0f;
 
     unsigned char gearCount = m_nNumberOfGears;
@@ -127,15 +106,15 @@ float CTransmission::CalcDriveAcceleration(float* gas, unsigned char* gear, floa
         double base = handlingFlags & 1 ? 5.0 : (handlingFlags & 2 ? 4.0 : 3.0);
         multiplier = (float)(base * gearScale * gearScale + 1.0);
     }
-    float power = driveMode == 2 ? gDriveBoostPower_94b9b4 : 1.0f;
-    gDriveSpeedMultiplier_cb9218 = driveMode == 1 ? gDriveBoostSpeed_94b9b0 : 1.0f;
-    float speedMultiplier = gDriveSpeedMultiplier_cb9218;
-    gDriveAcceleration_cb9214 = (float)(gTimeStep *
+    float power = driveMode == 2 ? TRANSMISSION_NITROS_MULT : 1.0f;
+    fCheat = driveMode == 1 ? TRANSMISSION_AI_CHEAT_MULT : 1.0f;
+    float speedMultiplier = fCheat;
+    fAcceleration = (float)(gTimeStep *
                                         ((speedMultiplier * this->m_EngineAcceleration * power * multiplier) / 2.5) * *gas);
 
     if (shiftProgress && shiftDamping) {
         if (!driveWheels) {
-            float progress = *shiftProgress + fabsf(*gas) * gDriveInAirProgress_94b9a8 *
+            float progress = *shiftProgress + fabsf(*gas) * TRANSMISSION_FREE_ACCELERATION *
                                                   gTimeStep / this->m_EngineInertia;
             *shiftProgress = progress > 1.0f ? 1.0f : progress;
             *shiftDamping = 0.1f;
@@ -144,24 +123,24 @@ float CTransmission::CalcDriveAcceleration(float* gas, unsigned char* gear, floa
             float interval;
             if (*gear <= 1) {
                 float step = (float)((this->m_MaxVelocity / gearCount) * 0.33329999446868896);
-                progress = *gear == 0 ? step - gDriveSpeed_cb921c : step + gDriveSpeed_cb921c;
+                progress = *gear == 0 ? step - fVelocity : step + fVelocity;
                 interval = *gear == 0 ? step - this->m_aGears[0].ChangeDownVelocity : step + this->m_aGears[1].ChangeUpVelocity;
             } else {
                 float* range = &m_aGears[*gear].MaxVelocity;
-                progress = gDriveSpeed_cb921c - range[2];
+                progress = fVelocity - range[2];
                 interval = range[1] - range[2];
             }
             float change = progress / interval - *shiftProgress;
             if (driveMode == 1)
-                change *= gDriveBoostShift_94b9b8;
+                change *= TRANSMISSION_AI_CHEAT_INERTIA_MULT;
             else if (driveMode == 2)
-                change *= gDriveBoostDamping_94b9bc;
+                change *= TRANSMISSION_NITROS_INERTIA_MULT;
             float damping = 1.0f - this->m_EngineInertia * change;
             if (damping > 1.0f) damping = 1.0f;
             if (damping < 0.1f) damping = 0.1f;
-            float blend = gDriveDampingBlend_94b9ac;
+            float blend = TRANSMISSION_SMOOTHER_FRAC;
             damping = (float)(blend * *shiftDamping + damping * (1.0 - blend));
-            gDriveAcceleration_cb9214 *= damping;
+            fAcceleration *= damping;
             *shiftDamping = damping;
             *shiftProgress = progress / interval;
         }
@@ -170,15 +149,15 @@ float CTransmission::CalcDriveAcceleration(float* gas, unsigned char* gear, floa
     float gearSpeed = m_aGears[*gear].MaxVelocity;
     float limit = gearSpeed * speedMultiplier;
     float excess = 0.0f;
-    if (gearSpeed < 0.0f && gDriveSpeed_cb921c < limit)
-        excess = limit - gDriveSpeed_cb921c;
-    else if (gearSpeed > 0.0f && gDriveSpeed_cb921c > limit)
-        excess = gDriveSpeed_cb921c - limit;
+    if (gearSpeed < 0.0f && fVelocity < limit)
+        excess = limit - fVelocity;
+    else if (gearSpeed > 0.0f && fVelocity > limit)
+        excess = fVelocity - limit;
     if (excess > 0.0f) {
-        float reduction = excess / gDriveSpeedLimitBand_94b9d4;
+        float reduction = excess / gDriveSpeedLimitBand;
         if (reduction > 1.0f)
             reduction = 1.0f;
-        gDriveAcceleration_cb9214 = (float)((1.0 - reduction) * gDriveAcceleration_cb9214);
+        fAcceleration = (float)((1.0 - reduction) * fAcceleration);
     }
-    return gDriveAcceleration_cb9214;
+    return fAcceleration;
 }

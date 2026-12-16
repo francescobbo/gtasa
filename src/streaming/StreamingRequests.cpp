@@ -12,7 +12,7 @@
 #include "StreamingInfo_407.h"
 #include "QuadTreeNode.h"
 
-void RequestModel_408b00(int id, int flags);         // 0x408b00
+void RequestModel(int id, int flags);         // 0x408b00
 void StreamingRemoveModel(int id);                     // 0x408cd0
 
 // 0x4044d0
@@ -23,7 +23,7 @@ int GetModelFlags_4044f0(int id) { return gStreamingInfo[id].flags; }
 
 // streaming ids 0x62a7.. are the IPL files
 // 0x404510
-void RequestIpl_404510(int i, int flags) { RequestModel_408b00(i + 25255, flags); }
+void RequestIpl_404510(int i, int flags) { RequestModel(i + 25255, flags); }
 
 // 0x404530
 void RemoveIpl_404530(int i) { StreamingRemoveModel(i + 25255); }

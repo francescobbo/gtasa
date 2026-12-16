@@ -169,7 +169,7 @@ int FindIplSlot(const char* name) {
 }
 
 bool ColAccelIsCached();                        // 0x5cd100
-void RequestModel_408b00(int id, int flags);    // 0x408b00
+void RequestModel(int id, int flags);    // 0x408b00
 void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
 CIplDef* GetCachedIplDef(CIplDef* out, int slot); // 0x5cd520
 void** gIplEntityEnd_95bb0c; // 0x95bb0c where the streamed IPLs append entities
@@ -305,7 +305,7 @@ int SetupIplEntities(const char* file, int lodArray, void** end) {
                 d->field_2a = (short)lodArray;
                 d->isInterior = interior;
                 d->disableDynamicStreaming = 0;
-                RequestModel_408b00(i + 25255, 8);
+                RequestModel(i + 25255, 8);
             }
             p = gIplPool;
         }
@@ -392,7 +392,7 @@ void LoadIpls(CVector pos, char noLookAhead) {
             }
         } else {
             if (!b->loaded)
-                RequestModel_408b00(i + 25255, 0x18);
+                RequestModel(i + 25255, 0x18);
             b->field_2e = 0;
         }
     }
@@ -417,7 +417,7 @@ void LoadIplsNow(float* pos) {
             continue;
         float v[2] = {pos[0], pos[1]};
         if (((CRect*)d)->IsPointInside(v, -190.0f) && gStreamingInfo[i + 25255].loadState != 1) {
-            RequestModel_408b00(i + 25255, 0x18);
+            RequestModel(i + 25255, 0x18);
             if (!gCamera.GetScreenFadeStatus())
                 gMenu.ShowMessage("LOADCOL", 0, 0);
             SuspendCounter();
@@ -442,7 +442,7 @@ void RequestIplsAround_405610(float* pos, int area) {
         float v[2] = {pos[0], pos[1]};
         if (d->left - -190.0 <= v[0] && v[0] <= d->right + -190.0 && d->top - -190.0 <= v[1] &&
             v[1] <= d->bottom + -190.0)
-            RequestModel_408b00(i + 25255, 0x18);
+            RequestModel(i + 25255, 0x18);
         b->field_2e = 0;
     }
 }
@@ -493,7 +493,7 @@ void LoadMissingIplBounds() {
         if (!d || !(d->right < d->left || d->bottom < d->top))
             continue;
         if (!ColAccelIsCached()) {
-            RequestModel_408b00(i + 25255, 0x18);
+            RequestModel(i + 25255, 0x18);
             LoadAllRequestedModels(true);
             StreamingRemoveModel(i + 25255);
         } else {
@@ -510,7 +510,7 @@ void LoadMissingIplBounds() {
 // 0x405950
 void RequestIplAndIgnore(int slot) {
     CIplDef* d = gIplPool->flags[slot].free ? 0 : &gIplPool->objects[slot];
-    RequestModel_408b00(slot + 25255, 8);
+    RequestModel(slot + 25255, 8);
     d->disableDynamicStreaming = 1;
     d->ignoreWhenDeleted = 0;
 }
@@ -771,7 +771,7 @@ bool LoadIpl_406140(int slot, char* data, int size) {
     d->loaded = 1;
     return true;
 }
-void RequestModel_408b00(int id, int flags); // 0x408b00
+void RequestModel(int id, int flags); // 0x408b00
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised

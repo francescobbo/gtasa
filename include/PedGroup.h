@@ -149,3 +149,6 @@ void RemoveGroup(int i);                      // 0x617430 an active group flushe
 void RemoveAllFollowers(int i);               // 0x617470 an active group's followers removed
 void CleanUpPedGroupsForShutDown();                 // 0x617520 every group's 0x617390
 int AddPedGroup();                            // 0x6173e0 a free group (flushed), -1 when all in use
+
+// Defined in PedGroupTaskAllocation.cpp
+bool IsInPedGroup(CPed* p); // 0x613a80

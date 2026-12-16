@@ -43,7 +43,7 @@ bool CEventAreaCodes::AffectsPed(void* p) {
     }
     if (target != field_c)
         return false;
-    if (field_c->GetIntelligence()->Func_61d280(0x3a4))
+    if (field_c->GetIntelligence()->FindTaskInAnySlot(0x3a4))
         return true;
     CEntity* v = ped->m_pContactEntity;
     if (v) {

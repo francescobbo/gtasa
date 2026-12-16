@@ -182,14 +182,14 @@ bool CTaskSimpleInAir::ProcessPed(CPed* p) {
                 if (m_pAnim && m_bUsingFallGlide) {
                     m_pAnim->blendDelta = -1000.0f;
                     m_pAnim->flags |= 4;
-                    m_pAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+                    m_pAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
                     m_pAnim = 0;
                 }
                 ped->m_nPedFlags &= ~0x200;
                 return true;
             }
         } else if (ped->m_pedState != 0x27 && ped->m_vecMoveSpeed.z < (double)-0.1f && m_pAnim && m_pAnim->animId != 0x78 && m_pAnim) {
-            m_pAnim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+            m_pAnim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
             m_pAnim = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x78, 4.0f);
             m_pAnim->SetDeleteCallback((AnimCallback)Func_6a45d0, this);
         }

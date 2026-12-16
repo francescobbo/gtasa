@@ -153,10 +153,10 @@ void CEventHandler::ComputePedCollisionWithPedResponse(CEvent* ev, CTask* active
                 goto done;
         }
         {
-            CTask* follow = ped->m_intelligence->Func_61d280(0x4b7);
+            CTask* follow = ped->m_intelligence->FindTaskInAnySlot(0x4b7);
             CTask* walk = ped->m_intelligence->m_TaskMgr.FindActiveTaskByType(0x395);
-            CTask* tx = ped->m_intelligence->Func_61d280(0x384);
-            CTask* ty = ped->m_intelligence->Func_61d280(0x38b);
+            CTask* tx = ped->m_intelligence->FindTaskInAnySlot(0x384);
+            CTask* ty = ped->m_intelligence->FindTaskInAnySlot(0x38b);
             if (same) {
                 if (!follow)
                     goto evade;
@@ -302,9 +302,9 @@ void CEventHandler::ComputeBuildingCollisionResponse(CEvent* ev, CTask* active, 
     int mode = ((CEventBuildingCollision*)ev)->m_moveState;
     if (mode == 1)
         return;
-    CTask* tA = ped->m_intelligence->Func_61d280(1000);
-    CTask* tB = ped->m_intelligence->Func_61d280(0x38b);
-    CTask* tC = ped->m_intelligence->Func_61d280(0x2ce);
+    CTask* tA = ped->m_intelligence->FindTaskInAnySlot(1000);
+    CTask* tB = ped->m_intelligence->FindTaskInAnySlot(0x38b);
+    CTask* tC = ped->m_intelligence->FindTaskInAnySlot(0x2ce);
     active->GetTaskType(); // sic: both results unused
     Func_6c7c70(active);
     if (Func_4bacc0(building)) {
@@ -644,7 +644,7 @@ bool Func_60f530(float z, CVehicle* entity, CVector* corners);                  
 void GetObjectOutlinePlanes(float z, CEntity* entity, CVector* normals, float* distances); // 0x60f550
 void Func_60f5f0(CEntity* ped, CEntity* entity, CVector* direction);                       // 0x60f5f0
 float LimitAngle(float angle);                                                             // 0x54ca40
-float GetRadianAngleBetweenPoints_54cae0(float a, float b, float c, float d);              // 0x54cae0
+float GetRadianAngleBetweenPoints(float a, float b, float c, float d);              // 0x54cae0
 int RandomRange(int low, int high);                                                     // 0x407320
 
 
@@ -656,7 +656,7 @@ static CTask* MakeShakeFist_4ca0() {
 static float FaceVehicleHeading_4ca0(CPed* ped, CPhysical* vehicle) {
     const CVector& p = *EntityPos_4cb(ped);
     const CVector& v = *EntityPos_4cb(vehicle);
-    return LimitAngle(GetRadianAngleBetweenPoints_54cae0(v.x, v.y, p.x, p.y));
+    return LimitAngle(GetRadianAngleBetweenPoints(v.x, v.y, p.x, p.y));
 }
 
 static CTask* MakeFaceVehicleTask_4ca0(CPed* ped, CPhysical* vehicle) {
@@ -732,7 +732,7 @@ void CEventHandler::ComputeVehiclePotentialCollisionResponse(CEvent* e, CTask*, 
             {
                 const CVector& vp = *EntityPos_4cb(vehicle);
                 const CVector& pp = *EntityPos_4cb(ped);
-                float heading = LimitAngle(GetRadianAngleBetweenPoints_54cae0(vp.x, vp.y, pp.x, pp.y));
+                float heading = LimitAngle(GetRadianAngleBetweenPoints(vp.x, vp.y, pp.x, pp.y));
                 sequence->AddTask(new CTaskSimpleAchieveHeading(heading, 0.5f, 0.2f));
             }
             sequence->AddTask(new CTaskSimpleShakeFist());
@@ -741,7 +741,7 @@ void CEventHandler::ComputeVehiclePotentialCollisionResponse(CEvent* e, CTask*, 
         if (random < 200) {
             const CVector& vp = *EntityPos_4cb(vehicle);
             const CVector& pp = *EntityPos_4cb(ped);
-            float heading = LimitAngle(GetRadianAngleBetweenPoints_54cae0(vp.x, vp.y, pp.x, pp.y));
+            float heading = LimitAngle(GetRadianAngleBetweenPoints(vp.x, vp.y, pp.x, pp.y));
             m_EventResponseTask = new CTaskSimpleAchieveHeading(heading, 0.5f, 0.2f);
         }
         if (random < 400)
@@ -769,7 +769,7 @@ void CEventHandler::ComputeVehiclePotentialCollisionResponse(CEvent* e, CTask*, 
             if (random < faceChance * 0.5) {
                 const CVector& vp = *EntityPos_4cb(vehicle);
                 const CVector& pp = *EntityPos_4cb(ped);
-                ped->m_fAimingRotation = LimitAngle(GetRadianAngleBetweenPoints_54cae0(vp.x, vp.y, pp.x, pp.y));
+                ped->m_fAimingRotation = LimitAngle(GetRadianAngleBetweenPoints(vp.x, vp.y, pp.x, pp.y));
                 m_EventResponseTask = new CTaskSimpleShakeFist();
                 return;
             }
@@ -779,7 +779,7 @@ void CEventHandler::ComputeVehiclePotentialCollisionResponse(CEvent* e, CTask*, 
         if (random < faceChance) {
             const CVector& vp = *EntityPos_4cb(vehicle);
             const CVector& pp = *EntityPos_4cb(ped);
-            float heading = LimitAngle(GetRadianAngleBetweenPoints_54cae0(vp.x, vp.y, pp.x, pp.y));
+            float heading = LimitAngle(GetRadianAngleBetweenPoints(vp.x, vp.y, pp.x, pp.y));
             ped->m_fAimingRotation = heading;
             ped->m_fCurrentRotation = heading;
             ped->SetHeading(heading);
@@ -1748,11 +1748,11 @@ void CEventHandler::ComputePedCollisionWithPlayerResponse(CEvent* ev, CTask* act
     bool keep = false;
     bool groupTask = false;
     CPedIntelligence* intel = me->m_intelligence;
-    CTask* follow = intel->Func_61d280(0x4b7);
+    CTask* follow = intel->FindTaskInAnySlot(0x4b7);
     CTask* walk = me->m_intelligence->GetTaskManager()->FindActiveTaskByType(0x395);
-    CTask* t384 = me->m_intelligence->Func_61d280(0x384);
-    CTask* t38b = me->m_intelligence->Func_61d280(0x38b);
-    CTask* tf3 = me->m_intelligence->Func_61d280(0xf3);
+    CTask* t384 = me->m_intelligence->FindTaskInAnySlot(0x384);
+    CTask* t38b = me->m_intelligence->FindTaskInAnySlot(0x38b);
+    CTask* tf3 = me->m_intelligence->FindTaskInAnySlot(0xf3);
     if (tf3 && !((CTaskComplexBeInGroup*)tf3)->m_nGroupId) {
         groupTask = true;
         if (gPedGroups[0].membership.CountMembers() <= 2)

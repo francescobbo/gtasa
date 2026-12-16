@@ -5,7 +5,7 @@
 #include "Weapon.h"
 #include "PedIntelligence.h"
 // 0x4f1c70
-void CAEPedWeaponAudioEntity::Func_4f1c70(int ev) {
+void CAEPedWeaponAudioEntity::AddAudioEvent(int ev) {
     if (!m_bInitialised)
         return;
     CPed* ped = m_ped;

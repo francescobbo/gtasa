@@ -21,14 +21,14 @@ typedef int (*InputHandler)(int event, void* param);
 int SetInputHandler(int device, InputHandler h); // 0x637310 (app/platform/platform.cpp)
 int KeyboardHandler(int event, void* param);     // 0x777f30
 int PadHandler(int event, void* param);          // 0x7780b0
-int KeyboardDown_7773a0(int* event);             // (Keyboard.cpp)
-int KeyboardUp_7779e0(int* event);               // (Keyboard.cpp)
+int KeyboardDown(int* event);             // (Keyboard.cpp)
+int KeyboardUp(int* event);               // (Keyboard.cpp)
 
 // 0x777f30
 int KeyboardHandler(int msg, void* param) {
     switch (msg) {
-        case 0x1c: return KeyboardDown_7773a0((int*)param);
-        case 0x1d: return KeyboardUp_7779e0((int*)param);
+        case 0x1c: return KeyboardDown((int*)param);
+        case 0x1d: return KeyboardUp((int*)param);
         default: return 2;
     }
 }

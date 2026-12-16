@@ -25,7 +25,7 @@
 #include "UnidentifiedObjects.h"
 #include "World.h"
 #include "EntitySeekPosCalculator.h"
-float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2);         // 0x54cae0 angle between points
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2);         // 0x54cae0 angle between points
 float LimitAngle(float a);                                                                // 0x54ca40
 bool NearestObjectOutlinePointToPed(CEntity* subject, CEntity* entity, CVector* closest); // 0x60f9f0
 void Func_611320(CPed* ped, CVector* target, CVector* out);                               // 0x611320 target moved clear of nearby entities
@@ -54,7 +54,7 @@ void CEntitySeekPosCalculatorRadiusAngleOffset::Compute(CPed* ped, CEntity* e, C
         dir.x = -sin(e->m_placement.heading);
         dir.y = cos(e->m_placement.heading);
     }
-    float a = LimitAngle(GetRadianAngleBetweenPoints_54cae0(dir.x, dir.y, 0.0f, 0.0f));
+    float a = LimitAngle(GetRadianAngleBetweenPoints(dir.x, dir.y, 0.0f, 0.0f));
     a = LimitAngle(angle + a);
     dir.x = -sin(a);
     dir.y = cos(a);
@@ -218,7 +218,7 @@ static inline float VehicleRadius_6c5(CPed* leader) {
 }
 
 int RandomRange(int lo, int hi);                                                  // 0x407320
-float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
 float LimitAngle(float a);                                                        // 0x54ca40
 
 // 0x6c4cb0 target: ?CreateSubTask@CTaskComplexFollowLeaderInFormation@@QAEPAVCTask@@HPAVCPed@@@Z
@@ -240,7 +240,7 @@ __declspec(noinline) CTask* CTaskComplexFollowLeaderInFormation::CreateSubTask(i
             if (m && RandomRange(0, 50) == 20) {
                 CVector d = Sub_6c5(Pos_6c5(m), Pos_6c5(ped));
                 d.Normalise();
-                float h = GetRadianAngleBetweenPoints_54cae0(d.x, d.y, 0.0f, 0.0f);
+                float h = GetRadianAngleBetweenPoints(d.x, d.y, 0.0f, 0.0f);
                 return new CTaskSimpleAchieveHeading(LimitAngle(h), 0.5f, 0.2f);
             }
             return new CTaskSimpleAchieveHeading(ped->m_fCurrentRotation, 0.5f, 0.2f);

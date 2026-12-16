@@ -68,3 +68,6 @@ extern CConversationNode gConversationNodes[50];         // 0x9e1078 CConversati
 void PathPositionAndSpeed(const CVector* a, const CVector* b, const CVector* da, const CVector* db, float t, int time,
                           CVector* pos, CVector* speed); // 0x43f0b0
 bool IsConversationAtNode(char* nodeName, CPed* ped); // 0x43d630 (upper-cases nodeName in place)
+
+// Defined in Conversations.cpp
+void ClearConversationsForPed(CPed* p); // 0x43cef0

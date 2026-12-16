@@ -745,7 +745,7 @@ void CAEPedAudioEntity::PlayShirtFlap(float vol, float speed) {
 }
 
 // 0x4ed9e0
-void CAEPedAudioEntity::Func_4ed9e0(int ev, float a, float b, CEntity* c, int d, int f, int g) {
+void CAEPedAudioEntity::AddAudioEvent(int ev, float a, float b, CEntity* c, int d, int f, int g) {
     CAESound sound;
     if (!m_bCanAddEvent || !m_pPed)
         return;
@@ -819,7 +819,7 @@ void CAEPedAudioEntity::Func_4ed9e0(int ev, float a, float b, CEntity* c, int d,
 }
 
 // 0x4edce0
-void CAEPedAudioEntity::Func_4edce0() {
+void CAEPedAudioEntity::UpdateWindRush() {
     float vol = -100.0f;
     float speed = 1.0f;
     bool onFoot = true;

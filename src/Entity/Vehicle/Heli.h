@@ -6,8 +6,16 @@
 #include "Plane.h"
 #include <stddef.h>
 
+struct HeliSearchLight;
+
 class CHeli : public CAutomobile {
 public:
+    // Static members: class and names from the Android symbols (addresses at the definitions).
+    static bool bPoliceHelisAllowed; // 0x94b360
+    static unsigned int NumberOfSearchLights; // 0xcb9044
+    static unsigned int TestForNewRandomHelisTimer; // 0xcb9048
+    static HeliSearchLight HeliSearchLights[4]; // 0xcb9050
+
     bool SetUpWheelColModel(CColModel* colModel);
     bool BurstTyre(int a0, int a1);
     void SetupDamageAfterLoad();
@@ -23,7 +31,7 @@ public:
     virtual void ProcessControl();          // 0x6fb920 (slot 11; was TC_6f8::Func_6fb920)
     virtual void BlowUpCar(CEntity* damager, bool noEffect); // 0x6fb5d0 (slot 42; was TC_6f8::Func_6fb5d0)
     virtual void Fix();                     // 0x6f8de0 (slot 56)
-    CVector Func_6f9080(int slot);          // 0x6f9080 the offset of rope slot 0..3 in the heli's frame (thiscall, this unused)
+    CVector FindSwatPositionRelativeToHeli(int slot);          // 0x6f9080 the offset of rope slot 0..3 in the heli's frame (thiscall, this unused)
     unsigned char field_988; // +0x988 flags byte (|= 2 when the heli has a target entity, AircraftGeneration.cpp)
     char pad_989[0x98c - 0x989];
     float field_98c; // +0x98c set to +-field_a14 by 0x425020
@@ -48,16 +56,16 @@ public:
     float m_fSearchLightIntensity;   // +0xa00
     unsigned field_a04; // +0xa04 (cleared by the ctor 0x6f8a10)
     unsigned field_a08; // +0xa08 (the ctor stores gTimeMs here)
-    class CFxSystem** m_ppGunflashFx;  // +0xa0c an fx system per slot (Func_70e170 slots), freed by ~CHeli and 0x70ecb0
+    class CFxSystem** m_ppGunflashFx;  // +0xa0c an fx system per slot (GetPlaneNumGuns slots), freed by ~CHeli and 0x70ecb0
     unsigned char m_nFiringMultiplier; // +0xa10 (0x70e250 writes it for vehicle subtype 3)
     unsigned char field_a11; // +0xa11 (flipped by ProcessControl, tested with the horn)
     char pad_a12[2];
     float field_a14; // +0xa14 (read by 0x425020)
 };
 
-// One queued search light (0x6f8e90 adds one, 0x6fc590 hands each to 0x6fa220); names from gta-reversed tHeliLight
+// One queued search light (0x6f8e90 adds one, 0x6fc590 hands each to 0x6fa220); type name: Android HeliSearchLight; field names from gta-reversed tHeliLight
 // (same size and field order; its m_vecUseless is the three 12-byte blocks +0x28/+0x34/+0x40 that 0x6fc590 passes on).
-struct tHeliLight {
+struct HeliSearchLight {
     CVector m_vecOrigin;    // +0x00
     CVector m_vecTarget;    // +0x0c
     float m_fTargetRadius;  // +0x18
@@ -68,8 +76,7 @@ struct tHeliLight {
     char pad_26[2];
     CVector m_vecUseless[3]; // +0x28
 };
-typedef char tHeliLight_size_check[sizeof(tHeliLight) == 0x4c || sizeof(void*) != 4 ? 1 : -1];
-extern tHeliLight gHeliSearchLights[4]; // 0xcb9050 (1 + 3 entries up to 0xcb9180; the count is gNumberOfSearchLights)
+typedef char HeliSearchLight_size_check[sizeof(HeliSearchLight) == 0x4c || sizeof(void*) != 4 ? 1 : -1];
 extern CHeli* gHelis[2];                // 0xcb903c the police / news helicopter that follows the player
 
 // Script commands 0x724 and 0x780 (0x472860, 0x4708b0) set the minimum altitude of a heli or plane through one offset,

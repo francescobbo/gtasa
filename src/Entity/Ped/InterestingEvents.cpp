@@ -245,7 +245,7 @@ void CDecisionMaker::AddDecisionResponse(int event, int task, const float* probs
 
 class CEvent;
 // ---- the stuck check (0x61f030)
-float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2);                                                                  // 0x54cae0
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2);                                                                  // 0x54cae0
 float LimitAngle(float a);                                                                                                                         // 0x54ca40
 extern float gTimeStep;                                                                                                                            // 0xc0fd50 time step
 static inline CVector* Pos_61f(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }

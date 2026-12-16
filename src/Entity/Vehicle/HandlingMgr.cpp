@@ -62,7 +62,7 @@ CVector* FindPlayerCoors(CVector* out, int player);
 extern unsigned char gClockHours;
 extern CIdList gAppropriateCars;
 CZoneInfo* GetZoneInfo(float* pos, CZone** zone);
-void RequestModel_408b00(int id, int flags);
+void RequestModel(int id, int flags);
 bool IsBoatModel(int model);
 float FindGroundZFor2DCoord(float x, float y);
 void WorldAdd(class CEntity* e);
@@ -116,7 +116,7 @@ extern CBuoyancy gBuoyancy;
 extern float gDamageGroupFactor[7];
 extern float gBranchDraft_94a6f0;
 extern float g_94a7c4;
-extern float g_94b354;
+extern float gTractionBase_Door;
 extern float g_94b358_6f3;
 extern float g_94a6c0;
 extern float g_94a6bc;
@@ -173,9 +173,9 @@ int CHandlingMgr::GetHandlingId(const char* name) {
 
 // 0x6f8540
 void __stdcall Func_6f8540(tHandlingData* o) {
-    o->m_transmissionData.m_EngineAcceleration = o->m_transmissionData.m_EngineAcceleration / g_94b354;
+    o->m_transmissionData.m_EngineAcceleration = o->m_transmissionData.m_EngineAcceleration / gTractionBase_Door;
     o->m_transmissionData.m_MaxVelocity = o->m_transmissionData.m_MaxVelocity / g_94b358_6f3;
-    o->m_fBrakeDeceleration = o->m_fBrakeDeceleration / g_94b354;
+    o->m_fBrakeDeceleration = o->m_fBrakeDeceleration / gTractionBase_Door;
     float v = o->m_transmissionData.m_EngineAcceleration;
     if (o->m_transmissionData.m_nDriveType == '4') {
         v = v * (float)4.0;
@@ -261,8 +261,9 @@ void CHandlingMgr::ConvertBikeDataToGameUnits(tBikeHandlingData* bike) {
 }
 
 // flying handling entry for a vehicle id (0xba..0xd1), else the first entry
+// name: Android cHandlingDataMgr::GetFlyingPointer(unsigned char)
 // 0x6f88f0
-tFlyingHandlingData* CHandlingMgr::Func_6f88f0(unsigned char i) {
+tFlyingHandlingData* CHandlingMgr::GetFlyingPointer(unsigned char i) {
     if ((unsigned char)(i + 0x46) <= 0x17)
         return &m_aFlyingHandling[i - 186];
     return &m_aFlyingHandling[0];

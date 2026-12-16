@@ -682,8 +682,9 @@ unsigned char CPedSlots::GetState(CPed* ped) {
 }
 
 
+// name: Android CCoverPoint::ReleaseCoverPointForPed(CPed*)
 // 0x638830
-void CCoverPoint::Func_638830(CPed* ped) {
+void CCoverPoint::ReleaseCoverPointForPed(CPed* ped) {
     CPed* param_2 = ped;
     CCoverPoint* param_1 = this;
     CPed* iVar1;

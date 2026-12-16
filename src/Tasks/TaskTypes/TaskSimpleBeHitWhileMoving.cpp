@@ -8,7 +8,7 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskPlaceholders.h"
 #include "Timer.h"
-void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
+void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 
 // 0x63fa90
 int CTaskSimpleBeHitWhileMoving::GetTaskType() { return 1009; }
@@ -174,7 +174,7 @@ bool CTaskSimpleBeHitWhileMoving::MakeAbortable(CPed* param_2, int param_3, CEve
         return 0;
     }
     if (this->field_14 != 0) {
-        this->field_14->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        this->field_14->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
         this->field_14 = 0;
     }
     return 1;

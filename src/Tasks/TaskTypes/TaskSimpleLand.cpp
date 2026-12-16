@@ -18,7 +18,7 @@ int CTaskSimpleLand::GetTaskType() { return 242; }
 // 0x6a4650
 CTaskSimpleLand::~CTaskSimpleLand() {
     if (m_pAnim) {
-        m_pAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        m_pAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
     }
 }
 
@@ -30,8 +30,8 @@ bool CTaskSimpleLand::MakeAbortable(CPed* ped, int priority, CEvent* event) {
         if (m_pAnim) {
             m_pAnim->blendDelta = -1000.0f;
             m_pAnim->flags |= 4;
-            m_pAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
-            m_pAnim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+            m_pAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
+            m_pAnim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
             m_pAnim = 0;
         }
         ped->m_nPedFlags &= ~0x400u;

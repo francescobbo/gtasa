@@ -24,7 +24,7 @@
 // This unit inlines the dtor (0x6a0200 is its out-of-line copy, in CEventInteriorUseInfo.cpp): it saw an inline definition.
 inline CEventInteriorUseInfo::~CEventInteriorUseInfo() {}
 
-void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*);           // 0x4db9e0, an empty function used as a callback
+void DefaultAnimCB(CAnimBlendAssociation*, void*);           // 0x4db9e0, an empty function used as a callback
 
 // 0x6a0300
 CTaskInteriorBeInHouse::CTaskInteriorBeInHouse(InteriorGroup_c* a0) {
@@ -167,7 +167,7 @@ int CTaskInteriorGoToInfo::GetTaskType() { return 1401; }
 // 0x6a0ba0
 CTask* CTaskInteriorGoToInfo::Clone() { return new CTaskInteriorGoToInfo(m_IntInfo, m_Int, m_bDoInstantly); }
 
-float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
 float LimitAngle(float a);                                                        // 0x54ca40
 
 // 0x6a0c10
@@ -185,7 +185,7 @@ CTask* CTaskInteriorGoToInfo::CreateNextSubTask(CPed* ped) {
     float dy = p->y - tuple.y;
     float dist2 = dx * dx + dy * dy;
     if (dist2 <= 0.040000003f) {
-        float heading = LimitAngle(GetRadianAngleBetweenPoints_54cae0(m_IntInfo->dir.x, m_IntInfo->dir.y, 0.0f, 0.0f));
+        float heading = LimitAngle(GetRadianAngleBetweenPoints(m_IntInfo->dir.x, m_IntInfo->dir.y, 0.0f, 0.0f));
         return new CTaskSimpleAchieveHeading(heading, 0.5f, 0.2f);
     }
     CVector t = m_IntInfo->pos;
@@ -227,7 +227,7 @@ int CTaskInteriorSitInChair::GetTaskType() { return 1407; }
 // 0x6a1060
 CTaskInteriorSitInChair::~CTaskInteriorSitInChair() {
     if (m_pAnim)
-        m_pAnim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        m_pAnim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
 }
 
 // 0x6a1000
@@ -255,7 +255,7 @@ bool CTaskInteriorSitInChair::MakeAbortable(CPed* ped, int b, CEvent* c) {
             gIkMgr.AbortLookAt(ped, 0xfa);
         if (m_pAnim) {
             m_pAnim->blendDelta = -1000.0f;
-            m_pAnim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+            m_pAnim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
             m_pAnim = 0;
         }
         return true;
@@ -283,7 +283,7 @@ int CTaskInteriorLieInBed::GetTaskType() { return 1406; }
 // 0x6a12a0
 CTaskInteriorLieInBed::~CTaskInteriorLieInBed() {
     if (m_Anim) {
-        m_Anim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        m_Anim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
         return;
     }
 }
@@ -296,7 +296,7 @@ bool CTaskInteriorLieInBed::MakeAbortable(CPed* ped, int b, CEvent* c) {
     if (b == 2) {
         if (m_Anim) {
             m_Anim->blendDelta = -1000.0f;
-            m_Anim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+            m_Anim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
             m_Anim = 0;
         }
         CPedIntelligence* intel = ped->m_intelligence; // CPed::m_intelligence
@@ -317,7 +317,7 @@ int CTaskInteriorSitAtDesk::GetTaskType() { return 1408; }
 // 0x6a1490
 CTaskInteriorSitAtDesk::~CTaskInteriorSitAtDesk() {
     if (field_14)
-        field_14->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        field_14->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
 }
 
 
@@ -528,14 +528,14 @@ CTask* Emit_CTaskInteriorUseInfo_ctor(InteriorInfo_t* a0, Interior_c* a1, int a2
 // 0x6a1d10 target: ??_GCTaskInteriorUseInfo@@UAEPAXI@Z
 
 
-void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0
+void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0
 
 // 0x6a15a0
 bool CTaskInteriorSitAtDesk::MakeAbortable(CPed* ped, int priority, CEvent* event) {
     if (priority == 2) {
         if (field_14 != 0) {
             field_14->blendDelta = -1000.0f;
-            field_14->SetDeleteCallback(DefaultAnimCB_4db9e0, 0);
+            field_14->SetDeleteCallback(DefaultAnimCB, 0);
             field_14 = 0;
         }
         return true;
@@ -547,7 +547,7 @@ bool CTaskInteriorSitAtDesk::MakeAbortable(CPed* ped, int priority, CEvent* even
 // ---- 0x6a2850 CTaskInteriorLieInBed::ProcessPed (process)
 extern float gAnimOffsets_ca6430[4][3]; // 0xca6430 root translation of the interior anims (0x151, 0x154, 0x148, 0x157)
 float LimitAngle(float a);                                                        // 0x54ca40
-float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
 // the three interior tasks end alike (inlined in each original): steps the ped (at most g_8a5624 per frame)
 // towards the info record's position, sets its +0x4d8 / +0x4dc (the step along its right / forward vectors)
 // and its heading from the record's direction
@@ -573,7 +573,7 @@ static __forceinline void AlignToInfo_6a2850(CPed* ped, InteriorInfo_t* info) {
     d.z = n.z * len;
     ped->m_fAnimMovingShiftLocalX = d.x * right.x + d.y * right.y + d.z * right.z;
     ped->m_fAnimMovingShiftLocalY = d.x * fwd.x + d.y * fwd.y + d.z * fwd.z;
-    ped->m_fAimingRotation = LimitAngle(GetRadianAngleBetweenPoints_54cae0(info->dir.x, info->dir.y, 0.0f, 0.0f));
+    ped->m_fAimingRotation = LimitAngle(GetRadianAngleBetweenPoints(info->dir.x, info->dir.y, 0.0f, 0.0f));
 }
 // 0x6a1ad0 target: ?CreateFirstSubTask@CTaskInteriorGoToInfo@@UAEPAVCTask@@PAVCPed@@@Z
 // Draft: receivers of the ctors (ecx) are taken from the asm.
@@ -594,7 +594,7 @@ CTask* CTaskInteriorGoToInfo::CreateFirstSubTask(CPed* p) {
         return new CTaskSimpleGoToPoint(4, &t, 0.2f, false, false);
     }
     CVector pos = m_IntInfo->pos;
-    float angle = GetRadianAngleBetweenPoints_54cae0(m_IntInfo->dir.x, m_IntInfo->dir.y, 0.0f, 0.0f);
+    float angle = GetRadianAngleBetweenPoints(m_IntInfo->dir.x, m_IntInfo->dir.y, 0.0f, 0.0f);
     ((CPlaceable*)p)->SetPosnV(&pos);
     float heading = LimitAngle(angle);
     p->m_fAimingRotation = heading;
@@ -683,7 +683,7 @@ bool CTaskInteriorLieInBed::ProcessPed(CPed* p) {
             t->m_Anim->blendDelta = -8.0f;
         } else if (cur == t->m_BaseAnimId + 1) {
             if (!t->m_UpdatePedPos) {
-                t->m_Anim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+                t->m_Anim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
                 t->m_Anim = CAnimManager::BlendAnimation(ped->m_rwObject, 0x54, t->m_BaseAnimId + 2, 1000.0f);
                 t->m_Anim->SetFinishCallback(LieInBedAnimFinishCB, this);
                 t->m_UpdatePedPos = 1;
@@ -754,7 +754,7 @@ bool CTaskInteriorLieInBed::ProcessPed(CPed* p) {
             t->timer.reset = 0;
         }
         if (t->timer.length + t->timer.start <= gTimeMs && t->m_Anim->animId != t->m_BaseAnimId + 2) {
-            t->m_Anim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+            t->m_Anim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
             t->m_Anim = CAnimManager::BlendAnimation(ped->m_rwObject, 0x54, t->m_BaseAnimId + 2, 1000.0f);
             t->m_Anim->SetFinishCallback(LieInBedAnimFinishCB, this);
             t->m_UpdatePedPos = 1;
@@ -774,7 +774,7 @@ int _ftol2_sse(); // 0x853e30
 void CTaskInteriorSitAtDesk::StartSitAnim(CPed* ped, float blend) {
     CTaskInteriorSitAtDesk* t = this;
     if (t->field_14)
-        t->field_14->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        t->field_14->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
     // random in 0..0xffff, scaled by 1/32768 (float), then by 100 / -3000 / -5000
     int roll = (int)((float)((rand() & 0xffff) * 3.0517578125e-05) * 100.0);
     int anim, dur;
@@ -798,7 +798,7 @@ void CTaskInteriorSitAtDesk::StartSitAnim(CPed* ped, float blend) {
 void CTaskInteriorSitAtDesk::StartRandomOneOffAnim(CPed* ped) {
     CTaskInteriorSitAtDesk* t = this;
     if (t->field_14)
-        t->field_14->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        t->field_14->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
     float r = (float)(rand() & 0xffff) * 0.000030517578125;
     int a = (int)(r * 100.0);
     int id;
@@ -837,7 +837,7 @@ bool CTaskInteriorSitAtDesk::ProcessPed(CPed* p) {
             t->field_14->blendDelta = -8.0f;
         } else if ((unsigned)(cur - 330) <= 6) {
             if (!t->m_UpdatePedPos) {
-                t->field_14->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+                t->field_14->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
                 t->field_14 = CAnimManager::BlendAnimation(ped->m_rwObject, 0x55, 0x149, 1000.0f);
                 t->field_14->SetFinishCallback(SitAtDeskAnimFinishCB, this);
                 t->m_UpdatePedPos = 1;
@@ -897,7 +897,7 @@ bool CTaskInteriorSitAtDesk::ProcessPed(CPed* p) {
     }
     if (t->sit_timer.set && (t->sit_timer.reset ? (t->sit_timer.start = gTimeMs, t->sit_timer.reset = 0) : 0, t->sit_timer.length + t->sit_timer.start <= gTimeMs)) {
         if (t->field_14->animId != 0x149) {
-            t->field_14->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+            t->field_14->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
             t->field_14 = CAnimManager::BlendAnimation(ped->m_rwObject, 0x55, 0x149, 1000.0f);
             t->field_14->SetFinishCallback(SitAtDeskAnimFinishCB, this);
             t->m_UpdatePedPos = 1;
@@ -935,7 +935,7 @@ bool CTaskInteriorSitInChair::ProcessPed(CPed* p) {
             t->m_pAnim->blendDelta = -8.0f;
         } else if (cur == 0x159) {
             if (!t->follow_up_anim) {
-                t->m_pAnim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+                t->m_pAnim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
                 t->m_pAnim = CAnimManager::BlendAnimation(ped->m_rwObject, 0x54, 0x158, 1000.0f);
                 t->m_pAnim->SetFinishCallback(SitInChairAnimFinishCB, this);
                 t->follow_up_anim = 1;
@@ -992,7 +992,7 @@ bool CTaskInteriorSitInChair::ProcessPed(CPed* p) {
             t->sit_timer.reset = 0;
         }
         if (t->sit_timer.length + t->sit_timer.start <= gTimeMs && t->m_pAnim->animId != 0x158) {
-            t->m_pAnim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+            t->m_pAnim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
             t->m_pAnim = CAnimManager::BlendAnimation(ped->m_rwObject, 0x54, 0x158, 1000.0f);
             t->m_pAnim->SetFinishCallback(SitInChairAnimFinishCB, this);
             t->follow_up_anim = 1;

@@ -925,7 +925,7 @@ void CPhysical::DetachFromEntityWithPush(float a, float b, float strength, bool 
             CMatrix* m2 = to->m_matrix;
             CMatrix* m1 = m_matrix;
 
-            if (ProcessColModels(m1, col, m2, to->GetColModel(), g_c2e008, 0, 0, 0))
+            if (ProcessColModels(m1, col, m2, to->GetColModel(), gSharedTempColPoints, 0, 0, 0))
 
                 m_ignoredCollisionEntity = (CEntity*)((intptr_t)to);
             else if (((intptr_t)m_ignoredCollisionEntity) == (intptr_t)to)
@@ -1183,7 +1183,7 @@ void CPhysical::Add() {
 }
 
 bool DoExtraAirResistanceForPlayer(); // 0x7608f0
-float g_94b9e8_555 = 2.5f; // 0x94b9e8
+float CVehicle::m_fAirResistanceMult = 2.5f; // 0x94b9e8 name: Android CVehicle::m_fAirResistanceMult (data layout order)
 // air resistance on the move (+0x44) and turn (+0x50) speeds with the coefficient +0x98: above
 // 0.1 (and not a vehicle) a plain decay, else by the speed (2.5x for some vehicles while 0x7608f0)
 // 0x555b90
@@ -1205,7 +1205,7 @@ void CPhysical::ApplyAirResistance() {
     if (DoExtraAirResistanceForPlayer() && m_type == 2) {
         int t = ((CVehicle*)this)->m_nVehicleSubType;
         if (t == 0 || t == 9)
-            s = g_94b9e8_555 * s;
+            s = CVehicle::m_fAirResistanceMult * s;
     }
     s = 1.0f - s;
     float f = pow(s, gTimeStep);

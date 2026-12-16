@@ -193,7 +193,7 @@ void CBike::ApplyBuoyancy() {
         occupant->m_physicalFlags |= 0x8000000;
         if (occupant->IsPlayer() || !(m_bikeFlags & 4)) {
             if (occupant->IsPlayer())
-                ((CPlayerPed*)occupant)->Func_627620(1, 1.0f);
+                ((CPlayerPed*)occupant)->HandlePlayerBreath(1, 1.0f);
             if (m_suspensionCompression[0] >= 0.0f && m_suspensionCompression[1] >= 0.0f &&
                 m_suspensionCompression[2] >= 0.0f && m_suspensionCompression[3] >= 0.0f) {
                 float mass = this->m_mass;
@@ -220,7 +220,7 @@ void CBike::ApplyBuoyancy() {
         if (!passenger->IsPlayer() && (m_bikeFlags & 4))
             continue;
         if (passenger->IsPlayer())
-            ((CPlayerPed*)passenger)->Func_627620(1, 1.0f);
+            ((CPlayerPed*)passenger)->HandlePlayerBreath(1, 1.0f);
         if (m_suspensionCompression[0] >= 0.0f && m_suspensionCompression[1] >= 0.0f &&
             m_suspensionCompression[2] >= 0.0f && m_suspensionCompression[3] >= 0.0f) {
             float mass = this->m_mass;
@@ -406,19 +406,19 @@ void CBike::SetupSuspensionLines() {
             switch (i) {
             case 0:
                 frame = m_aBikeNodes[4];
-                wheelSize = ((CVehicleModelInfo*)model)->Func_6ce0b0(true) * 0.25;
+                wheelSize = ((CVehicleModelInfo*)model)->GetWheelSize(true) * 0.25;
                 break;
             case 1:
                 frame = m_aBikeNodes[4];
-                wheelSize = ((CVehicleModelInfo*)model)->Func_6ce0b0(true) * -0.25;
+                wheelSize = ((CVehicleModelInfo*)model)->GetWheelSize(true) * -0.25;
                 break;
             case 2:
                 frame = m_aBikeNodes[5];
-                wheelSize = ((CVehicleModelInfo*)model)->Func_6ce0b0(false) * 0.25;
+                wheelSize = ((CVehicleModelInfo*)model)->GetWheelSize(false) * 0.25;
                 break;
             default:
                 frame = m_aBikeNodes[5];
-                wheelSize = ((CVehicleModelInfo*)model)->Func_6ce0b0(false) * -0.25;
+                wheelSize = ((CVehicleModelInfo*)model)->GetWheelSize(false) * -0.25;
                 break;
             }
             point = GetBikeFramePosition(frame, root);
@@ -493,7 +493,7 @@ void CBike::SetupSuspensionLines() {
     }
 }
 
-float Func_56f8c0();                                         // 0x56f8c0
+float GetPercentageProgress();                                         // 0x56f8c0
 
 // a collision's impulse (by its direction against the bike's axes) knocks the rider (and passenger) off:
 // CEventKnockOffBike (weapon 0x31) to each; false when nobody fell
@@ -604,7 +604,7 @@ void CBike::VehicleDamage(float impulse, unsigned short, CEntity*, CVector*, CVe
 
     unsigned status = m_typeStatus >> 3;
     impulse = m_collisionImpulse;
-    if (status == 0 && Func_56f8c0() >= 100.0f)
+    if (status == 0 && GetPercentageProgress() >= 100.0f)
         impulse *= 0.5f;
     unsigned char& bikeFlags = this->m_bikeFlags;
     if (impulse > 20.0f)
@@ -663,7 +663,7 @@ void CBike::VehicleDamage(float impulse, unsigned short, CEntity*, CVector*, CVe
 extern char bForceProcessControl;            // 0xc100b6
 CVector gBikeAngularDamping_94a578 = CVector(0.9995f, 0.9f, 0.95f); // 0x94a578
 float GetStatModifier(int kind);             // 0x570260
-bool Func_4258f0(float x, float y);          // 0x4258f0
+bool MapCouldMoveInThisArea(float x, float y);          // 0x4258f0
 extern CSurfaceInfos gSurfaceInfos;         // 0xc0c750
 extern float gWetRoads;                      // 0xd0d058
 
@@ -883,7 +883,7 @@ void CBike::ProcessControl() {
             forcedRest) {
             ++m_restFrames;
             if (m_restFrames > 10 || forcedRest) {
-                if (!Func_4258f0(PLACEABLE_POS(this)->x, PLACEABLE_POS(this)->y)) {
+                if (!MapCouldMoveInThisArea(PLACEABLE_POS(this)->x, PLACEABLE_POS(this)->y)) {
                     if (!forcedRest || m_restFrames > 10)
                         m_restFrames = 10;
                     rest = true;
@@ -1671,7 +1671,6 @@ void CBike::ProcessControl() {
     }
 }
 
-extern float g_94b9ec;         // 0x94b9ec
 
 // a wheel on an adhesion group 4 surface (0x576d40) drags the speed across the at axis (and, with
 // gas over 0.3, across the up axis; slow enough: *flags += 4); else a wheel on surface 0xb2 drags it
@@ -1709,7 +1708,7 @@ void CBike::DoSoftGroundResistance(int* flags) {
         CVector& at = m_matrix->at;
         float along = at.y * moveSpeed.y + at.x * moveSpeed.x + at.z * moveSpeed.z;
         CVector drag = CVector(moveSpeed.x - along * at.x, moveSpeed.y - at.y * along, moveSpeed.z - along * at.z);
-        float scale = -g_94b9ec * m_mass * gTimeStep;
+        float scale = -CVehicle::ms_fRailTrackResistance * m_mass * gTimeStep;
         CVector impulse = CVector(scale * drag.x, drag.y * scale, scale * drag.z);
         ApplyMoveForce(impulse);
     }

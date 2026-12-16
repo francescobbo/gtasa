@@ -1277,7 +1277,7 @@ bool CEventPotentialWalkIntoPed::AffectsPed(void* ped) {
     CTask* t = TASKMGR(ped)->FindActiveTaskByType(0x3a8);
     if (t && ((CTaskComplexFollowPedFootsteps*)t)->m_TargetPed == m_ped)
         return false;
-    t = INTEL(ped)->Func_61d280(0x3e8);
+    t = INTEL(ped)->FindTaskInAnySlot(0x3e8);
 
     if (t && ((CTaskComplexKillPedOnFoot*)t)->m_PedToKill == m_ped)
         return false;
@@ -1577,7 +1577,7 @@ bool CEventAttractor::AffectsPed(void* ped) {
         return false;
     if (GetEventType() == 27 && !Func_4b6cd0(m_entity, m_2dEffect))
         return false;
-    if (INTEL(ped)->Func_61d280(0x4bf))
+    if (INTEL(ped)->FindTaskInAnySlot(0x4bf))
         return false;
     if (((CPed*)ped)->m_pedType == 6 && GetEventType() == 27) {
         if (FindPlayerWanted(-1)->m_WantedLevel)

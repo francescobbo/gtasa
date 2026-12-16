@@ -22,7 +22,7 @@
 // This unit inlines the ctor (0x46fe80, out of line elsewhere; the original calls base 0x65fb50 here): it saw an inline definition.
 inline CTaskSimpleCarDriveTimed::CTaskSimpleCarDriveTimed(CVehicle* veh, int time)
     : CTaskSimpleCarDrive(veh, 0, 0), duration(time) {}
-void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
+void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 
 // 0x67f8f0
 CTask* CTaskSimpleAbseil::Clone() { return new CTaskSimpleAbseil(); }
@@ -46,7 +46,7 @@ int CTaskSimpleGiveCPR::GetTaskType() { return 102; }
 // 0x67fae0
 CTaskSimpleGiveCPR::~CTaskSimpleGiveCPR() {
     if (m_pAnim) {
-        m_pAnim->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
+        m_pAnim->SetFinishCallback(DefaultAnimCB, 0);
     }
 }
 
@@ -146,7 +146,7 @@ CTask* CTaskComplexPresentIDToCop::ControlSubTask(CPed* p0) {
 // ---- the rest of the row (bulk pass) ----
 extern float gTimeStep;                                                           // 0xc0fd50
 int RandomRange(int lo, int hi);                                                  // 0x407320
-float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
 float LimitAngle(float a);                                                        // 0x54ca40
 bool GetRopePoint(intptr_t id, float t, CVector* outPos, CVector* outSpeed);              // 0x56bf50 a point along a rope
 bool Func_624a40(CVector* pos);                                                   // 0x624a40
@@ -194,7 +194,7 @@ bool CTaskSimpleGiveCPR::MakeAbortable(CPed* a, int b, CEvent* c) {
     CEvent* ev = c;
     if (b == 2 || ev->GetEventType() == 10 || ev->GetEventType() == 0x34 || ev->GetEventType() == 0x3a || ev->GetEventType() == 0x42 || ev->GetEventType() == 0x40 || ev->GetEventType() == 0x29 || ev->GetEventType() == 0x49 || (ev->GetEventType() == 9 && (!(10.0f < ped->m_fHealth) || !(m_fInitialHealth - ped->m_fHealth < 40.0))) || !(ped->m_fHealth > 0.0f)) {
         if (m_pAnim) {
-            m_pAnim->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
+            m_pAnim->SetFinishCallback(DefaultAnimCB, 0);
             m_pAnim->blendDelta = -1000.0f;
             m_pAnim = 0;
         }
@@ -213,7 +213,7 @@ float CTaskComplexTreatAccident::ComputeHeading(CPed* p) {
     float x = (b.x + a.x) * 0.5;
     float y = (b.y + a.y) * 0.5;
     CVector* pos = PosOf(ped);
-    return LimitAngle(GetRadianAngleBetweenPoints_54cae0(x, y, pos->x, pos->y));
+    return LimitAngle(GetRadianAngleBetweenPoints(x, y, pos->x, pos->y));
 }
 
 // 0x67fe00
@@ -302,7 +302,7 @@ CTaskComplexPresentIDToCop::CTaskComplexPresentIDToCop(CPed* cop) {
 
 // 0x680500
 float CTaskComplexPresentIDToCop::ComputeHeadingToCop(CPed* ped) {
-    float heading = GetRadianAngleBetweenPoints_54cae0(PosOf((CEntity*)field_c)->x, PosOf((CEntity*)field_c)->y, PosOf((CEntity*)ped)->x, PosOf((CEntity*)ped)->y);
+    float heading = GetRadianAngleBetweenPoints(PosOf((CEntity*)field_c)->x, PosOf((CEntity*)field_c)->y, PosOf((CEntity*)ped)->x, PosOf((CEntity*)ped)->y);
     heading = LimitAngle(heading);
     return heading;
 }

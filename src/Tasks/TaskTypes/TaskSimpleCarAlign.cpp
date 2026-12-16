@@ -36,7 +36,7 @@ CTaskSimpleCarAlign::CTaskSimpleCarAlign(CVehicle* veh, CVector* doorPos, int do
         veh->RegisterReference((CEntity**)&m_veh);
 }
 
-void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0
+void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0
 
 // 0x66ab40
 int CTaskSimpleCarAlign::GetTaskType() { return 801; }
@@ -49,7 +49,7 @@ CTaskSimpleCarAlign::~CTaskSimpleCarAlign() {
     if (veh)
         veh->CleanUpOldReference((CEntity**)&veh);
     if (this->m_anim)
-        this->m_anim->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
+        this->m_anim->SetFinishCallback(DefaultAnimCB, 0);
 }
 
 // 0x66abc0
@@ -73,7 +73,7 @@ bool CTaskSimpleCarAlign::SetPedPosition(void* p) {
     return true;
 }
 
-float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
 float LimitAngle(float a);                                                        // 0x54ca40
 // automobiles only: a ped facing slightly (0 < dot < 0.1) along the door's outward side (right, negated
 // for doors 10 / 11) turns to its forward minus twice that component (z not reflected, sic); the angle
@@ -105,7 +105,7 @@ void CTaskSimpleCarAlign::TurnPed_66ac30(CPed* ped) {
     CVector g;
     fw = ((CPlaceable*)ped)->GetForward(&g);
     float nx = fw->x - v.x, ny = fw->y - v.y;
-    float a = LimitAngle(GetRadianAngleBetweenPoints_54cae0(nx - v.x, ny - v.y, 0.0f, 0.0f));
+    float a = LimitAngle(GetRadianAngleBetweenPoints(nx - v.x, ny - v.y, 0.0f, 0.0f));
     ped->m_fAimingRotation = a;
     ped->m_fCurrentRotation = a;
 }

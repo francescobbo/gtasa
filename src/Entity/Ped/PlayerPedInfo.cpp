@@ -62,11 +62,12 @@ extern char gCheatActive[0x5c]; // 0x9e0c58
 float GetStatModifier(int which);                                                    // 0x570260
 bool GenerateDamageEvent(CPed* ped_, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
 
+// name: Android CPlayerPed::HandlePlayerBreath(bool, float)
 // 0x627620
 // The player's breath (m_fBreath): under water (a set, cheat 62 off) it runs down by rate * time step while
 // bit 20 of field_470 is set and some is left; otherwise drowning damage (weapon 0x35) of 3 per unit. Out of
 // water it refills at twice the rate up to stat modifier 8. Either way flag 0x80 of the player data is cleared.
-void CPlayerPed::Func_627620(char underWater, float rate) {
+void CPlayerPed::HandlePlayerBreath(char underWater, float rate) {
     if (underWater && !gCheatActive[62]) {
         float loss = gTimeStep * rate;
         if (m_playerData->m_fBreath > 0.0f && (this->m_nSecondPedFlags & 0x100000)) {

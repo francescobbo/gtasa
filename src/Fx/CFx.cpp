@@ -509,7 +509,7 @@ void Func_4a1060() {
     CVehicle* veh = FindPlayerVehicle(-1, false);
     CBaseModelInfo* mi_model = gModelInfos[model];
     CVehicleModelInfo* mi_veh = (CVehicleModelInfo*)gModelInfos[veh->m_modelIndex];
-    veh->Func_71d740(model);
+    veh->AddVehicleUpgrade(model);
     if (veh->m_nVehicleType != 0)
         return;
     unsigned short flags = mi_model->m_nFlags;
@@ -1708,10 +1708,11 @@ void CFx::Func_4a5cc0(CVector* pos, CVector* vel, int arg3) {
 // Draft constants for 0x4a5de0..0x4a6200 (addresses as names, values not yet decoded).
 int gParticleRingIndex; // 0xb125d4 (particle ring index, 0..3)
 
+// name: Android Fx_c::AddDebris(CVector&, RwRGBA&, float, int)
 // 0x4a5de0
 // Debris burst in the colour `rgba` at `pos`, only when the camera is within sqrt(g_8a4000) units. The particle ring
 // index gParticleRingIndex selects which of the debris system's four primitives (0x4b1c50) is switched on for this particle.
-void CFx::Func_4a5de0(CVector* pos, unsigned char* rgba, float size, int n) {
+void CFx::AddDebris(CVector* pos, unsigned char* rgba, float size, int n) {
     CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     CVector rel = cam - *pos;
     if (!(rel.x * rel.x + rel.y * rel.y + rel.z * rel.z <= 625.0f))
@@ -1736,11 +1737,11 @@ void CFx::Func_4a5de0(CVector* pos, unsigned char* rgba, float size, int n) {
         t = (float)((double)rand() / 32767.0);
         t = (float)(t * 0.14999999850988388 + 0.1f);
         vel.z = (float)(t * 20.0);
-        gFx.prt_cardebris->Func_4b1c50(0, 0);
-        gFx.prt_cardebris->Func_4b1c50(1, 0);
-        gFx.prt_cardebris->Func_4b1c50(2, 0);
-        gFx.prt_cardebris->Func_4b1c50(3, 0);
-        gFx.prt_cardebris->Func_4b1c50(gParticleRingIndex, 1);
+        gFx.prt_cardebris->EnablePrim(0, 0);
+        gFx.prt_cardebris->EnablePrim(1, 0);
+        gFx.prt_cardebris->EnablePrim(2, 0);
+        gFx.prt_cardebris->EnablePrim(3, 0);
+        gFx.prt_cardebris->EnablePrim(gParticleRingIndex, 1);
         gFx.prt_cardebris->AddParticle(pos, &vel, 0.0f, &mult, -1.0f, 1.2f, 0.6f, false);
         gParticleRingIndex = (gParticleRingIndex + 1) & 3;
     }
@@ -2130,12 +2131,12 @@ void CFx::Func_4a7600(CPlaceable* param_1, CVector* param_2, CVector* param_3, c
     if (parent) {
         CFxSystem* sys;
         if (param_4 && (sys = gFxManager.CreateFxSystemByName("gunflash", &offset, parent, false)) != nullptr) {
-            if (param_1 == 0) sys->Func_4b1f40();
+            if (param_1 == 0) sys->CopyParentMatrix();
             sys->PlayAndKill();
         }
         sys = gFxManager.CreateFxSystemByName("gunsmoke", &offset, parent, false);
         if (sys) {
-            if (param_1 == 0) sys->Func_4b1f40();
+            if (param_1 == 0) sys->CopyParentMatrix();
             sys->PlayAndKill();
         }
     }
@@ -2157,7 +2158,7 @@ void CFx::AddTankFire(CVector* param_1, CVector* param_2) {
         d[2] = 0.0f;
         CFxSystem* sys = gFxManager.CreateFxSystemByName("tank_fire", (CVector*)d, m, false);
         if (sys) {
-            sys->Func_4b1f40();
+            sys->CopyParentMatrix();
             sys->PlayAndKill();
         }
         gFxManager.FxRwMatrixDestroy(m);
@@ -2186,8 +2187,9 @@ void CFx::Func_4a7920(CVector* param_1) {
     }
 }
 
+// name: Android Fx_c::TriggerWaterSplash(CVector&)
 // 0x4a79b0
-void CFx::Func_4a79b0(CVector* param_1) {
+void CFx::TriggerWaterSplash(CVector* param_1) {
     const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     CVector d = camera - *param_1;
     float dist = d.MagnitudeSqr();
@@ -2767,7 +2769,7 @@ void Func_4a1dc0(int param_1, unsigned int param_2) {
 }
 
 bool BloodOn(); // 0x54d750
-void AddPermanentShadow_746680(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
+void AddPermanentShadow(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
                                short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist,
                                unsigned life, float scale); // 0x746680
 unsigned char gBranchAddress_b0eae2; // 0xb0eae2
@@ -2990,19 +2992,19 @@ void CFx::AddBlood(CVector* pos, CVector* dir, int param_4, float param_5) {
             local_14.z = local_14.z + 1.0;
             if (uVar5 == 5) {
                 uVar5 = rand();
-                AddPermanentShadow_746680(1, gShadowTextures[8], &local_14, 0.1f, 0.0f, 0.0f, -0.1f, 0xff, 0xc8, 0, 0, 4.0f, (uVar5 & 0xfff) + 2000, 1.0f);
+                AddPermanentShadow(1, gShadowTextures[8], &local_14, 0.1f, 0.0f, 0.0f, -0.1f, 0xff, 0xc8, 0, 0, 4.0f, (uVar5 & 0xfff) + 2000, 1.0f);
                 return;
             }
             if (uVar5 == 2) {
                 uVar5 = rand();
-                AddPermanentShadow_746680(1, gShadowTextures[8], &local_14, 0.2f, 0.0f, 0.0f, -0.2f, 0xff, 0xc8, 0, 0, 4.0f, (uVar5 & 0xfff) + 8000, 1.0f);
+                AddPermanentShadow(1, gShadowTextures[8], &local_14, 0.2f, 0.0f, 0.0f, -0.2f, 0xff, 0xc8, 0, 0, 4.0f, (uVar5 & 0xfff) + 8000, 1.0f);
             }
         }
     }
     return;
 }
 
-void ShowGarageMessage_44aa80(const char* key, short a, unsigned short time, short b); // 0x44aa80
+void ShowGarageMessage(const char* key, short a, unsigned short time, short b); // 0x44aa80
 
 // 0x4a3100
 tTagDesc* Func_4a3100(CEntity* param_1) {
@@ -3041,10 +3043,10 @@ void Func_4a3340(CEntity* param_1, unsigned char param_2) { // CTagManager::SetA
     }
     if (justTagged && (gCamera.m_WideScreenOn == '\0')) {
         if (gNumTagged == numTags) {
-            ShowGarageMessage_44aa80("TAG_ALL",(short)(-1), (unsigned short)5000, (short)(-1));
+            ShowGarageMessage("TAG_ALL",(short)(-1), (unsigned short)5000, (short)(-1));
             return;
         }
-        ShowGarageMessage_44aa80("TAG_ONE",((short)gNumTagged), (unsigned short)5000, ((short)numTags));
+        ShowGarageMessage("TAG_ONE",((short)gNumTagged), (unsigned short)5000, ((short)numTags));
     }
     return;
 }
@@ -3134,7 +3136,7 @@ void ShutdownShoppingForRestart() {
 
 void SuspendCounter();                                // 0x57a7e0
 void ResumeCounter();                                 // 0x57a810
-void RequestModel_408b00(int id, int flags);          // 0x408b00
+void RequestModel(int id, int flags);          // 0x408b00
 extern int gNumItemsInShop;                              // 0xb12038
 
 // 0x4a1630
@@ -3254,7 +3256,7 @@ void Func_4a1850_lb8(const char* name) {
     FileClose(f);
     int r = CAnimManager::GetAnimationBlockIndex(gShopSectionNames[gPriceSectionLoaded]);
     if (r != -1) {
-        RequestModel_408b00(r + 25575, 0x1a);
+        RequestModel(r + 25575, 0x1a);
         LoadAllRequestedModels(true);
     }
     ResumeCounter();

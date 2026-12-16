@@ -21,9 +21,9 @@ public:
     void ResetPlayerBreath();                                    // 0x6275f0 name: gta-reversed CPlayerPed::ResetPlayerBreath (player data +0x44 = air-in-lung stat 8, clears flag bit 7 at +0x34)
     void Func_62a550(CPad* pad);                                 // 0x62a550 the group recruit / disband buttons
     void Func_62adb0(CPad* pad);                                 // 0x62adb0 weapon switching
-    void Func_628270(int type);                                  // 0x628270 the change to a new weapon type
-    void Func_62a0f0(int slot);                                  // 0x62a0f0 Func_628270 for the type of weapon slot (-1: none)
-    void Func_627620(char a, float f);                           // 0x627620  (from Automobile.cpp)
+    void MakeChangesForNewWeapon(int type);                                  // 0x628270 the change to a new weapon type
+    void Func_62a0f0(int slot);                                  // 0x62a0f0 MakeChangesForNewWeapon for the type of weapon slot (-1: none)
+    void HandlePlayerBreath(char a, float f);                           // 0x627620  (from Automobile.cpp)
     void UpdatePlayerInfo();                                          // 0x6261d0 (Replay.cpp calls it on the player ped after its anim group changed)
     float GetButtonSprintResults(int a);                                    // 0x627570  (from Entity/Ped/PlayerPedControl.cpp) (gta-reversed, by behaviour)
     void SetRealMoveAnim();                                          // 0x627780  (from Entity/Ped/PlayerPedControl.cpp)

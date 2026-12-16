@@ -66,7 +66,7 @@ extern int gGameLogicState;  // 0x9e2358
 extern char gbLARiots;                                                                                // 0xbffc14
 bool TestSegments2D(float px, float py, float dx, float dy, float qx, float qy, float ex, float ey); // 0x412340
 
-float Func_56f540(unsigned short stat); // 0x56f540
+float GetStatValue(unsigned short stat); // 0x56f540
 // game logic per frame (CGameLogic::Update-like; name unproven): two-player distance warnings, player
 // wasted (state 1) / busted (state 2) / too far apart (3) / 4, then the respawn after the fade
 extern char gCutsceneProcessing;                                                  // 0xbd6f3e
@@ -203,8 +203,8 @@ int GetRandomOrderItem(int);                                                    
 float Func_586140(CZone* a, CZone* b);                                           // 0x586140
 int _ftol2_sse();                                                         // 0x853e30
 int SetCoordBlip(unsigned char type, CVector pos, int unused, unsigned char display, const char* name); // 0x5a09f0 (the original pushes a 5th argument here, the script name; the callee never reads it)
-void SetBlipSprite(int handle, char v);                                                // 0x5a0f50
-void RequestModel_408b00(int id, int flags);                                                                                          // 0x408b00
+void SetBlipSprite(int handle, int v);                                                // 0x5a0f50
+void RequestModel(int id, int flags);                                                                                          // 0x408b00
 char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, float dist, float range, CVector* out, CNodeAddress* nodeA,
                     CNodeAddress* nodeB, float* t, bool cars, int noClosest); // 0x425a60
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit);                                           // 0x582a50
@@ -491,7 +491,7 @@ void UpdateTerritoryUnderControlPercentage() {
     }
     float held = (float)counts[0];
     SetStatValue(0xec, held);
-    SetStatValue(0xed, Func_56f540(0xed) < held ? held : Func_56f540(0xed));
+    SetStatValue(0xed, GetStatValue(0xed) < held ? held : GetStatValue(0xed));
 
     int total = counts[0] + counts[1] + counts[2];
     g_9e263c = total ? held / total : 0.0f;
@@ -708,12 +708,12 @@ bool CreateAttackWave(int difficulty, int wave) {
     }
     int gang1 = gGangIndex;
     if (!PedStreamedInForThisGang(gang1)) {
-        RequestModel_408b00(gPedGroupModels[gPedTypeGroups[gang1 * 3]][0], 8);
+        RequestModel(gPedGroupModels[gPedTypeGroups[gang1 * 3]][0], 8);
         gang1 = gGangIndex;
     }
     int gang2 = g_9e25f0;
     if (gang1 != gang2 && !PedStreamedInForThisGang(gang2)) {
-        RequestModel_408b00(gPedGroupModels[gPedTypeGroups[gang2 * 3]][0], 8);
+        RequestModel(gPedGroupModels[gPedTypeGroups[gang2 * 3]][0], 8);
     }
     int weap1 = 0, weap2 = 0;
     int model1 = 0, model2 = 0;
@@ -768,8 +768,8 @@ bool CreateAttackWave(int difficulty, int wave) {
         }
     }
     if (gStreamingInfo[model1].loadState != 1 || gStreamingInfo[model2].loadState != 1) {
-        RequestModel_408b00(model1, 0);
-        RequestModel_408b00(model2, 0);
+        RequestModel(model1, 0);
+        RequestModel(model2, 0);
         return false;
     }
     if (!PedStreamedInForThisGang(gGangIndex) || !PedStreamedInForThisGang(g_9e25f0)) {
@@ -927,7 +927,7 @@ bool CreateAttackWave(int difficulty, int wave) {
 bool CreateDefendingGroup(int unused) {
     int gang = gGangIndex;
     if (!PedStreamedInForThisGang(gang)) {
-        RequestModel_408b00(gPedGroupModels[gPedTypeGroups[gang * 3]][0], 8);
+        RequestModel(gPedGroupModels[gPedTypeGroups[gang * 3]][0], 8);
         return false;
     }
     if (!gPaths.ArePathsLoaded(gAttackPos_9e2654.x, gAttackPos_9e2654.x, gAttackPos_9e2654.y, gAttackPos_9e2654.y)) {
@@ -1233,7 +1233,7 @@ void StartOffensiveGangWar() {
         gGangWarsState = 1;
         Func_4473c0();
         gGangWaveBase = (totalRival / 15 < 3) ? (totalRival / 15) : 2;
-        if (Func_56f540(0xb5) < 0.0f) {
+        if (GetStatValue(0xb5) < 0.0f) {
             if (g_9e263c < (float)0.4000000059604645) {
                 gGangWaveBase = 0;
             } else if (g_9e263c >= 0.5f) {

@@ -59,13 +59,13 @@ public:
     void ChooseVehicleColour(char* c1, char* c2, char* c3, char* c4, int inc); // 0x4d2800 the next colour set, stepping by inc (name from gta-reversed)
     void SetColours(unsigned char a, unsigned char b, unsigned char c, unsigned char d); // 0x4d27b0 (from Object.cpp)
     void SetCustomCarPlateText(const char* name);        // 0x4d2c70 (name from gta-reversed)
-    bool GetFramePos_4d20f0(CVector* out, int id);       // 0x4d20f0
+    bool GetFramePos(CVector* out, int id);       // 0x4d20f0
     bool IsUpgradeAvailable_4d2530(int i);               // 0x4d2530
     int GetNumRemaps();                                  // 0x4d2990 the remap txds before the first -1 (at most 4; name from gta-reversed)
     void SetupPlate_4d37b0();                            // 0x4d37b0
     CVector* GetDummyPos(int i);                              // 0x548ae0 &m_pVehicleStruct->m_avDummyPos[i] (returned as an int)
     char Func_6ce0f0(int a0);                            // 0x6ce0f0 bit a0 of m_pVehicleStruct->field_310 (from Entity/Vehicle/AutomobileHydraulics.cpp)
-    float Func_6ce0b0(bool front);                       // 0x6ce0b0 front ? m_fWheelSizeFront : m_fWheelSizeRear (from Entity/Vehicle/AutomobileHydraulics.cpp)
+    float GetWheelSize(bool front);                       // 0x6ce0b0 front ? m_fWheelSizeFront : m_fWheelSizeRear (from Entity/Vehicle/AutomobileHydraulics.cpp)
     void Func_422310();                                  // 0x422310 field_50 = min(field_50 + 1, 120) (Entity/Ped/MentalState.cpp)
     void Func_5cdbe0(int v);                             // 0x5cdbe0 sets m_nVehicleType (src/Collision/ColAccel.cpp)
     void Func_5cdbf0(short wheelModel, float front, float rear); // 0x5cdbf0 sets m_fWheelSizeFront, field_48, m_fWheelSizeRear
@@ -137,3 +137,10 @@ public:
     };
 };
 typedef char CVehicleModelInfo_size_check[sizeof(CVehicleModelInfo) == 0x308 || sizeof(void*) != 4 ? 1 : -1]; // vehicle store element (Models/ModelInfoClasses.cpp)
+
+// Defined in VehicleModelInfo.cpp
+struct RpAtomic;
+struct RwObject;
+RpAtomic* SetAtomicRenderByFlags(RpAtomic* atomic, void* data); // 0x4d1a10 RpClump atomic callback
+RwObject* SetAtomicFlagCB(RwObject* a0, void* a1); // 0x4d1e90
+RwObject* ClearAtomicFlagCB(RwObject* a0, void* a1); // 0x4d1eb0

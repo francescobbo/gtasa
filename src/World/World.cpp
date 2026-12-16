@@ -192,13 +192,12 @@ void MarkCollidableEntitiesScanned_57c580(CPtrNode** list) {
     }
 }
 
-extern char gSkipProcessThisFrame;             // 0xc0fd7d
 extern CPtrListDouble gListMovingEntityPtrs;     // 0xc100cc (defined below)
 extern CPtrListDouble gListObjectsWithControlCode; // 0xc2e000 (defined below)
 // unless 0xc0fd7d is set: 0x61dd90 for every ped in the list at 0xc100cc
 // 0x57c620
 void Func_57c620() {
-    if (gSkipProcessThisFrame)
+    if (CTimer::bSkipProcessThisFrame)
         return;
     for (CPtrNodeDouble* n = gListMovingEntityPtrs.first; n;) {
         CEntity* e = (CEntity*)n->item;
@@ -296,7 +295,7 @@ bool IsObjectIgnored(CEntity* e) {
     return true;
 }
 
-void RemovePed_62e8f0(CEntity* e);   // 0x62e8f0
+void RemovePedFromWorld(CEntity* e);   // 0x62e8f0
 // 0x57cbd0
 void RemoveEntityFromWorld_57cbd0(CEntity* entity) {
     if ((entity->m_typeStatus & 7) != 3) {
@@ -305,7 +304,7 @@ void RemoveEntityFromWorld_57cbd0(CEntity* entity) {
     } else if ((CEntity*)FindPlayerPed(-1) == entity) {
         WorldRemove(entity);
     } else {
-        RemovePed_62e8f0(entity);
+        RemovePedFromWorld(entity);
     }
 }
 
@@ -603,7 +602,7 @@ void RemoveReferencesToDeletedObject(CEntity* e) {
 }
 
 
-void RemovePed_62e8f0(CEntity* e); // 0x62e8f0
+void RemovePedFromWorld(CEntity* e); // 0x62e8f0
 // peds that fell below z = -100: 0x62e8f0 for a ped with +0x484 == 1 unless 0x5fb9a0, else put on
 // the nearest node (2 above it; z -95 when there is none) and stopped
 // 0x57ef90
@@ -620,7 +619,7 @@ void Func_57ef90() {
         if (!(p->z < -100.0))
             continue;
         if (e->m_createdBy == 1 && !e->IsPlayer()) {
-            RemovePed_62e8f0(e);
+            RemovePedFromWorld(e);
             continue;
         }
         p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
@@ -1039,7 +1038,7 @@ static inline void ControlOne_581(CEntity* e) {
             if ((e->m_typeStatus & 7) > 1 && (e->m_typeStatus & 7) < 5)
                 ((CPhysical*)e)->RemoveFromMovingList();
         } else
-            RemovePed_62e8f0(e);
+            RemovePedFromWorld(e);
     } else {
         e->ProcessControl();
         if (e->m_flags & 4 || e->m_flags & 0x40000)
@@ -1658,7 +1657,7 @@ void ClearArea(CVector* centre, float radius, bool a3) {
         if ((p.x - centre->x) * (p.x - centre->x) + (p.y - centre->y) * (p.y - centre->y) < radius * radius) {
             CPedGroup* group = FindPedGroupOf(FindPlayerPed(-1));
             if (!group || !group->membership.IsFollower(ped))
-                RemovePed_62e8f0(ped);
+                RemovePedFromWorld(ped);
         }
     }
     for (int i = 0; i < vehs->size; i++) {
@@ -1685,7 +1684,7 @@ void ClearArea(CVector* centre, float radius, bool a3) {
             continue;
         CPed** driver = &v->m_driver;
         if (*driver) {
-            RemovePed_62e8f0(*driver);
+            RemovePedFromWorld(*driver);
             if (*driver)
                 ((CEntity*)*driver)->CleanUpOldReference((CEntity**)driver);
             *driver = 0;
@@ -1694,7 +1693,7 @@ void ClearArea(CVector* centre, float radius, bool a3) {
             CPed* occ = v->m_passengers[k];
             if (occ) {
                 v->RemovePassenger(occ);
-                RemovePed_62e8f0(occ);
+                RemovePedFromWorld(occ);
             }
         }
         if (IsKeptCar(v))
@@ -2760,7 +2759,7 @@ void RemoveVehiclesInBox(float x1, float y1, float z1, float x2, float y2, float
             continue;
         CPed** driver = &v->m_driver;
         if (*driver) {
-            RemovePed_62e8f0(*driver);
+            RemovePedFromWorld(*driver);
             if (*driver)
                 ((CEntity*)*driver)->CleanUpOldReference((CEntity**)driver);
             *driver = 0;
@@ -2771,7 +2770,7 @@ void RemoveVehiclesInBox(float x1, float y1, float z1, float x2, float y2, float
                 CPed* o = *occ;
                 if (o) {
                     v->RemovePassenger(o);
-                    RemovePed_62e8f0(o);
+                    RemovePedFromWorld(o);
                 }
             }
         }
@@ -2797,7 +2796,7 @@ void Func_57fa60(float x1, float y1, float z1, float x2, float y2, float z2) {
         CVector* p = EntPos_583((CPhysical*)ped);
         CVector v = *p;
         if (v.x >= x1 && v.x <= x2 && v.y >= y1 && v.y <= y2 && v.z >= z1 && v.z <= z2)
-            RemovePed_62e8f0(ped);
+            RemovePedFromWorld(ped);
     }
 }
 

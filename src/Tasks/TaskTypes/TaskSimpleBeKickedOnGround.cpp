@@ -17,13 +17,13 @@ CTaskSimpleBeKickedOnGround::CTaskSimpleBeKickedOnGround() {
 // 0x63f850
 int CTaskSimpleBeKickedOnGround::GetTaskType() { return 1007; }
 
-void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0
+void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0
 
 // 0x63f860
 CTaskSimpleBeKickedOnGround::~CTaskSimpleBeKickedOnGround() {
     if (m_Anim) {
         m_Anim->blendDelta = -4.0f;
-        m_Anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        m_Anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
     }
 }
 
@@ -98,7 +98,7 @@ bool CTaskSimpleBeKickedOnGround::MakeAbortable(CPed* param_2, int param_3, CEve
         return 0;
     }
     if (this->m_Anim != nullptr) {
-        this->m_Anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        this->m_Anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
         this->m_Anim = 0;
     }
     return 1;

@@ -4,7 +4,7 @@
 
 class CQuadBike : public CAutomobile { // vtable 0x8bd2ac
 public:
-    static void operator delete(void* p) { VehicleDelete_71d2e0(p); } // vehicle pool, including deleting dtor
+    static void operator delete(void* p) { VehicleDelete(p); } // vehicle pool, including deleting dtor
     CQuadBike(int model, int createdBy);                              // 0x7032e0
     ~CQuadBike();                                                     // 0x702b60
     void* GetRideAnimData();

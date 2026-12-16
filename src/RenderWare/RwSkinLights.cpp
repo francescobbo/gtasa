@@ -129,9 +129,9 @@ extern CVector gTimeCycVec;                                      // 0xc0f74c
 float Func_578d80();                                             // 0x578d80
 float Func_578da0();                                             // 0x578da0
 float Func_578dc0();                                             // 0x578dc0
-float Func_578de0();                                             // 0x578de0
-float Func_578df0();                                             // 0x578df0
-float Func_578e00();                                             // 0x578e00
+float GetAmbientRed_Obj();                                             // 0x578de0
+float GetAmbientGreen_Obj();                                             // 0x578df0
+float GetAmbientBlue_Obj();                                             // 0x578e00
 // the ambient light colours from the time cycle (white while lightning flashes) and the directional
 // light's colour and orientation
 // 0x762380
@@ -144,11 +144,11 @@ void SetLightsFromTimeCycle(void*) { // the argument is not read (the caller pas
         gAmbientCol[1] = f * gLightMult;
         f = Func_578dc0();
         gAmbientCol[2] = f * gLightMult;
-        f = Func_578de0();
+        f = GetAmbientRed_Obj();
         gAmbientCol2[0] = f * gLightMult;
-        f = Func_578df0();
+        f = GetAmbientGreen_Obj();
         gAmbientCol2[1] = f * gLightMult;
-        f = Func_578e00();
+        f = GetAmbientBlue_Obj();
         gAmbientCol2[2] = f * gLightMult;
         if (gLightningFlash) {
             gAmbientCol[2] = gAmbientCol[1] = gAmbientCol[0] = 1.0f;

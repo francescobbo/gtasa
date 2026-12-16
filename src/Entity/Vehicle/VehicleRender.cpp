@@ -63,12 +63,12 @@ void CVehicle::UpdateLightingFromStoredPolys() {
     m_anCollisionLighting[3] = (unsigned char)m_RearCollPoly.lighting;
 }
 
-extern float gFlt_943ff0; // 0x943ff0
+extern float gfLaRiotsLightMult; // 0x943ff0
 // 0x70ab50
 void CVehicle::UpdateFromWheels() {
     CPhysical* vehicle = this;
     const unsigned char* wheels = m_anCollisionLighting;
-    float blend = gFlt_943ff0;
+    float blend = gfLaRiotsLightMult;
     double total = 0.0;
     for (int i = 3; i >= 0; --i) {
         double low = (wheels[i] & 0xf) * 0.5 / 15.0;

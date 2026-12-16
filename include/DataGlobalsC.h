@@ -73,13 +73,7 @@ extern CPointRoute gRoute_ca64a0_s0; // 0xca64a0
 extern char gGxtBuf[552]; // 0xca7c48
 extern unsigned char gGeneratorsForced; // 0xca8970
 extern unsigned char gCarGenProcessCounter; // 0xca8971
-extern int gNumberOfSearchLights; // 0xcb9044
-extern int gLastPlaneTime; // 0xcb918c
 extern int gNumTrackNodes[4]; // 0xcb91c8
-extern char g_cb92d0; // 0xcb92d0
-extern char g_cb92d1; // 0xcb92d1
-extern unsigned char gEnableMouseFlying; // 0xcb92d3
-extern int d6c_cb92d4; // 0xcb92d4
 extern unsigned char g_cbc000[2048]; // 0xcbc000
 extern unsigned char g_cbc800[2048]; // 0xcbc800
 extern unsigned char g_cbd000[2048]; // 0xcbd000

@@ -4,12 +4,12 @@
 #include "AnimManager.h"
 #include "tasks/TaskSimpleClasses.h"
 
-void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0 CDefaultAnimCallback (name from behaviour)
+void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0 CDefaultAnimCallback (name from behaviour)
 
 // 0x639da0
 CTaskSimpleAnim::~CTaskSimpleAnim() {
     if (m_pAnim) {
-        m_pAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        m_pAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
         m_pAnim->flags |= 4;
         if (!(field_c & 4)) {
             CAnimBlendAssociation* a = m_pAnim;

@@ -222,7 +222,7 @@ void CPed::ProcessBuoyancy() {
         GetTransformedBonePosition(&off, 5, 0);
         if (gBuoyancy.m_fWaterLevel <= off.z)
             return;
-        ((CPlayerPed*)this)->Func_627620(1, 1.0f);
+        ((CPlayerPed*)this)->HandlePlayerBreath(1, 1.0f);
         return;
     }
     bool stop = false;
@@ -566,7 +566,7 @@ void CPed::MoveToNearbyFreeSpot() {
 }
 
 float LimitAngle(float);                      // 0x54ca40
-float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
 
 // Field offsets follow the original object layout.
 // 0x5fd2b0
@@ -650,7 +650,7 @@ long double CPed::Func_5fd6a0(float param_2) {
                 this->m_playerData->m_fFPSMoveHeading = -HALF_PI;
             }
         } else {
-            fVar5 = (long double)GetRadianAngleBetweenPoints_54cae0((float)0, (float)0, (-fVar2), ((float)(int)sVar3));
+            fVar5 = (long double)GetRadianAngleBetweenPoints((float)0, (float)0, (-fVar2), ((float)(int)sVar3));
             this->m_playerData->m_fFPSMoveHeading = (float)fVar5;
         }
         fVar5 = (long double)LimitAngle((this->m_playerData->m_fFPSMoveHeading + param_2));

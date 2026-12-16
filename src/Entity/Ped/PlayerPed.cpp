@@ -51,7 +51,7 @@ float g_945b20_626[4][8] = { // 0x945b20 (8 floats, 0x20 bytes per move type; 4 
     {4.0f, 0.7f, 0.2f, 5.0f, 10.0f, 0.0f, 0.0f, 1.0f},
 };
 int Func_5bc0b0();                             // 0x5bc0b0
-void RequestModel_408b00(int id, int flags);   // 0x408b00
+void RequestModel(int id, int flags);   // 0x408b00
 // 0x626010
 void CPlayerPed::SetMoveAnim() {}
 
@@ -94,7 +94,7 @@ CPad* CPed::GetPad() {
 
 // 0x626110
 bool CPed::Func_626110() {
-    if (gGameLogicGameState || CGameLogic::IsCoopGameGoingOn())
+    if (CGameLogic::GameState || CGameLogic::IsCoopGameGoingOn())
         return false;
     if (!IsPedInControl() && m_pedState != 0x32)
         return false;
@@ -128,7 +128,7 @@ static __forceinline void LoadAnimBlock_626(unsigned* slot, int id) {
             *slot = id;
         }
     } else {
-        RequestModel_408b00(i + 25575, 8);
+        RequestModel(i + 25575, 8);
     }
 }
 
@@ -201,7 +201,7 @@ void CPlayerPed::Func_6264a0() {
         group = 0x3c;
         goto add;
     }
-    if (m_playerData->m_pPedClothesDesc->Func_5bb690()) {
+    if (m_playerData->m_pPedClothesDesc->HasBalaclava()) {
         group = 0x45;
         goto set;
     }

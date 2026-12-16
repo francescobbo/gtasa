@@ -151,9 +151,9 @@ class CBoat;
 // entity released by type, and the ped-type relationships 24..31 cleared
 extern CAudioEngine AudioEngine;                                 // 0x93c998
 extern CFireMgr gFireManager;                               // 0xbff250
-void Func_706060(char a0);                                  // 0x706060
-void Func_706e20();                                         // 0x706e20
-void Func_701af0(char on);                                  // 0x701af0
+void DisableRandomTrains(char a0);                                  // 0x706060
+void ReleaseMissionTrains();                                         // 0x706e20
+void SwitchAmbientPlanes(bool on);                                  // 0x701af0
 void Func_585ee0(bool off);                                 // 0x585ee0
 void ClearSpecificZonesToTriggerGangWar();                                         // 0x446f00
 void Func_44bb30(char a0);                                  // 0x44bb30

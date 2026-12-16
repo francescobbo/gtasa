@@ -66,10 +66,10 @@ extern tScriptSearchlight ScriptSearchLightArray[8];                            
 extern short gNumberOfScriptCheckpoints;                                                      // 0xabb9f8 (defined in ScriptSearchLights.cpp)
 typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset> CSeekRadiusAngle_4986; // vtable 0x8a3c4c
 
-void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
+void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 class CPed;
 void Func_4680f0(CPointRoute*);                                                   // 0x4680f0
-float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
 // Pass-through inline: makes MSVC spill the angle to a temp before the other arguments, as the
 // original does (0x679a30). The real source construct is unknown.
 inline float AngleArg_679(float a) { return a; }

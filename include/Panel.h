@@ -7,7 +7,7 @@ class CPanel {
 public:
     void Func_6f6460();                                                                                                     // 0x6f6460: sets the short at +0 to -1
     void InitialisePanel(unsigned short param_2, unsigned short param_3, float param_4);                                      // 0x6f6470
-    void Func_6f64d0(CAutomobile* a2, struct RwFrame* a3, CVector va, CVector vv, float a8, float a9); // 0x6f64d0
+    void ProcessPanel(CAutomobile* a2, struct RwFrame* a3, CVector va, CVector vv, float a8, float a9); // 0x6f64d0
     short field_0;                                                                                                        // +0x0
     short field_2;                                                                                                        // +0x2 mode: which rows of the frame matrix take the angles below (0, 1, 2)
     float field_4;                                                                                                        // +0x4

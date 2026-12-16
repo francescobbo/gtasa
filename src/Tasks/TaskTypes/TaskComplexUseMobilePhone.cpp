@@ -240,12 +240,12 @@ void Func_657d30(CTask*); // 0x657d30
 // This unit inlines the ctor (0x494050 is its out-of-line copy, in another unit): it saw an inline definition.
 inline CTaskSimplePause::CTaskSimplePause(int duration) : m_PauseIntervalMs(duration) {}
 
-void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0
+void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0
 
 // This unit inlines the dtor (0x651d50 is its out-of-line copy, in TaskSimpleDie.cpp): the deleting dtors of the
 // derived classes inline the base dtor chain in the original.
 inline CTaskSimpleDie::~CTaskSimpleDie() {
-    if (m_animAssociation) m_animAssociation->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+    if (m_animAssociation) m_animAssociation->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
 }
 
 // This unit inlines the dtor (0x651ea0 is its out-of-line copy, in another unit): it saw an inline definition.
@@ -782,7 +782,7 @@ CTask* CTaskComplexUseMobilePhone::ControlSubTask(CPed* p) {
         ped->m_playerData->m_bPlayerSprintDisabled = 1;
         if (ped->m_playerData->m_fTimeCanRun < 0.0f)
             ped->m_playerData->m_fTimeCanRun = 0.0f;
-        CTaskSimplePlayerOnFoot* onFoot = (CTaskSimplePlayerOnFoot*)ped->m_intelligence->Func_61d280(0);
+        CTaskSimplePlayerOnFoot* onFoot = (CTaskSimplePlayerOnFoot*)ped->m_intelligence->FindTaskInAnySlot(0);
         if (onFoot)
             onFoot->PlayerControlZelda(ped, 1);
         ped->m_playerData->m_bPlayerSprintDisabled = 0;
@@ -801,11 +801,11 @@ CTask* CTaskComplexUseGoggles::CreateNextSubTask(CPed* p) {
     CPed* ped = p;
     switch (m_pSubTask->GetTaskType()) {
         case 0x645:
-            ped->Func_5ff800();
-            ped->m_weaponAudio.Func_4f1c70(0x91);
+            ped->PutOnGoggles();
+            ped->m_weaponAudio.AddAudioEvent(0x91);
             break;
         case 0x646:
-            ped->Func_6023d0();
+            ped->TakeOffGoggles();
             break;
     }
     return 0;
@@ -829,7 +829,7 @@ CTask* CTaskComplexUseGoggles::ControlSubTask(CPed* p) {
         ped->m_playerData->m_bPlayerSprintDisabled = 1;
         if (ped->m_playerData->m_fTimeCanRun < 0.0f)
             ped->m_playerData->m_fTimeCanRun = 0.0f;
-        CTaskSimplePlayerOnFoot* onFoot = (CTaskSimplePlayerOnFoot*)ped->m_intelligence->Func_61d280(0);
+        CTaskSimplePlayerOnFoot* onFoot = (CTaskSimplePlayerOnFoot*)ped->m_intelligence->FindTaskInAnySlot(0);
         if (onFoot)
             onFoot->PlayerControlZelda(ped, 1);
         ped->m_playerData->m_bPlayerSprintDisabled = 0;
@@ -865,8 +865,8 @@ CTask* CTaskComplexInWater::CreateFirstSubTask(CPed* p) {
     CPedGroup* g = FindPedGroupOf(ped);
     if (g && g->membership.GetLeader() && g->membership.GetLeader()->m_playerData)
         return new CTaskSimpleSwim(0, g->membership.GetLeader());
-    if (ped->m_createdBy == 2 && ped->m_intelligence->Func_61d280(900)) {
-        CVector target = ((CTaskSimpleGoToPoint*)ped->m_intelligence->Func_61d280(900))->m_vecTargetPoint;
+    if (ped->m_createdBy == 2 && ped->m_intelligence->FindTaskInAnySlot(900)) {
+        CVector target = ((CTaskSimpleGoToPoint*)ped->m_intelligence->FindTaskInAnySlot(900))->m_vecTargetPoint;
         return new CTaskSimpleSwim(&target, 0);
     }
     return new CTaskSimpleRunAnim(0, 0xe, 8.0f, 0);
@@ -1407,7 +1407,7 @@ void CTaskSimpleTurn180::StartTurnAnim(CPed* p) {
     a->SetFinishCallback(Func_653fe0, this);
 }
 
-void RequestModel_408b00(int id, int flags); // 0x408b00
+void RequestModel(int id, int flags); // 0x408b00
 int IsSunbathingWeather();                    // 0x654450 sunbathing weather (10:00-17:59, sunny)
 
 // 0x65af70
@@ -1435,7 +1435,7 @@ CTask* CTaskComplexSunbathe::ControlSubTask(CPed* p) {
         return 0;
     if (!m_bBeachAnimsReferenced) {
         if (!m_pBeachAnimBlock->isLoaded)
-            RequestModel_408b00(m_BeachAnimBlockIndex + 25575, 8);
+            RequestModel(m_BeachAnimBlockIndex + 25575, 8);
         else {
             CAnimManager::AddAnimBlockRef(m_BeachAnimBlockIndex);
             m_bBeachAnimsReferenced = 1;
@@ -1443,7 +1443,7 @@ CTask* CTaskComplexSunbathe::ControlSubTask(CPed* p) {
     }
     if (!m_bSunbatheAnimsReferenced && Func_6544a0()) {
         if (!m_pSunbatheAnimBlock->isLoaded)
-            RequestModel_408b00(m_SunbatheAnimBlockIndex + 25575, 8);
+            RequestModel(m_SunbatheAnimBlockIndex + 25575, 8);
         else {
             CAnimManager::AddAnimBlockRef(m_SunbatheAnimBlockIndex);
             m_bSunbatheAnimsReferenced = 1;
@@ -1585,9 +1585,9 @@ CTask* CTaskComplexSunbathe::CreateFirstSubTask(CPed* p) {
     else
         anim_variant = rand() < 0x3fff;
     if (!m_pBeachAnimBlock->isLoaded)
-        RequestModel_408b00(m_BeachAnimBlockIndex + 25575, 8);
+        RequestModel(m_BeachAnimBlockIndex + 25575, 8);
     if (!m_pSunbatheAnimBlock->isLoaded)
-        RequestModel_408b00(m_SunbatheAnimBlockIndex + 25575, 8);
+        RequestModel(m_SunbatheAnimBlockIndex + 25575, 8);
     field_d = 0;
     bool sun = Func_6544a0();
     if (!m_bStartStanding) {

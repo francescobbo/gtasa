@@ -164,9 +164,10 @@ void Func_421c60(int a0) { srand(a0); }
 
 // 0x421c80 target: ?Set@CVector@@QAEXMMM@Z
 
-// the pitch of the matrix: atan2(right.z, |(right.x, right.y)|), negated when at.z < 0 (name unknown)
+// atan2(right.z, |(right.x, right.y)|), negated when at.z < 0
+// name from behaviour (no Android symbol found): the roll angle of the matrix
 // 0x421ca0
-float CPlaceable::Func_421ca0() {
+float CPlaceable::GetRoll() {
     CMatrixLink* p = m_matrix;
     if (p) {
         float t = sqrt(p->right.x * p->right.x + p->right.y * p->right.y);

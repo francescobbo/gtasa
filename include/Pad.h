@@ -137,3 +137,6 @@ public:
 };
 typedef char CPad_size_check[sizeof(CPad) == 0x134 || sizeof(void*) != 4 ? 1 : -1];
 extern CPad gPads[2]; // 0xc007e8 the two pads (GetPad 0x550530 indexes it)
+
+// Defined in Pad.cpp
+extern char gDebugKeyboardPad; // 0xc007a0 : debug pad on the keyboard

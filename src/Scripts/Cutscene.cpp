@@ -254,7 +254,7 @@ void SetIplExtraPos(const CVector* pos);                       // 0x4045f0
 void SetPopulationEnabled(char on);                            // 0x407cd0
 void StreamingLoadScene(float* pos);                             // 0x40fd60
 void Func_4dfc30(const char* name);                            // 0x4dfc30 (uncompress an animation)
-void RequestModel_408b00(int id, int flags);                   // 0x408b00
+void RequestModel(int id, int flags);                   // 0x408b00
 void RequestSpecialModel(int id, const char* name, int flags); // 0x40a1a0
 void LoadAllRequestedModels(bool priorityOnly);        // 0x40fc00
 
@@ -704,10 +704,10 @@ void Func_5cac20() {
         for (int i = 0; i < gNumSavedWeapons_c4ed6c; i++) {
             int model = GetWeaponInfo(gSavedWeaponTypes_c4eda4[i], 1)->model;
             unsigned char flags = gStreamingInfo[model].flags;
-            RequestModel_408b00(model, 2);
+            RequestModel(model, 2);
             LoadAllRequestedModels(false);
             if (GetWeaponInfo(gSavedWeaponTypes_c4eda4[i], 1)->model2 != -1) {
-                RequestModel_408b00(GetWeaponInfo(gSavedWeaponTypes_c4eda4[i], 1)->model2, 0);
+                RequestModel(GetWeaponInfo(gSavedWeaponTypes_c4eda4[i], 1)->model2, 0);
                 LoadAllRequestedModels(false);
             }
             if (!(flags & 2))
@@ -1088,7 +1088,7 @@ void LoadCutsceneData_preload() {
             int id;
             if (GetModelInfoByName(name, &id)) {
                 gCutModelIds_c50230[i] = id;
-                RequestModel_408b00(id, 0x1c);
+                RequestModel(id, 0x1c);
             } else {
                 gCutModelIds_c50230[i] = special + 300;
                 RequestSpecialModel(special + 300, name, 0x1c);

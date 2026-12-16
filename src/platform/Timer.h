@@ -4,6 +4,9 @@ extern float gTimeStep; // 0xc0fd50
 
 class CTimer {
 public:
+    // Static members: class and names from the Android symbols (addresses at the definitions).
+    static bool bSkipProcessThisFrame; // 0xc0fd7d
+
     static unsigned m_FrameCounter; // 0xc0fd40
     static float GetTimeStep() { return gTimeStep; }
 };
@@ -24,3 +27,6 @@ extern unsigned char gUserPause;      // 0xc0fd3a
 extern unsigned g_counterSuspendDepth;  // 0xc0fd3c
 
 extern float gTimeStepNonClipped; // 0xc0fd4c frame time / 20 ms
+
+// Defined in Timer.cpp
+extern char gSlowMotionActive; // 0xc0fd7c

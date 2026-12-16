@@ -36,7 +36,7 @@ bool CTaskSimpleSitIdle::MakeAbortable(CPed* ped, int prio, CEvent* e) {
         CAnimBlendAssociation* anim = t->m_anim;
         if (anim) {
             anim->blendDelta = -1000.0f;
-            t->m_anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+            t->m_anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
             t->m_anim = (CAnimBlendAssociation*)(intptr_t)0;
         }
         if (gIkMgr.Func_635f30(ped))

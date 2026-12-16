@@ -30,7 +30,7 @@ void* EventNew(int size);                                   // 0x4bd3d0 CEvent o
 // 0x66b220
 int CTaskSimplePickUpBike::GetTaskType() { return 804; }
 
-// 0x4db9e0 DefaultAnimCB_4db9e0 (TaskSimpleClasses.h) is the callback; the cast is its (void*, void*) signature
+// 0x4db9e0 DefaultAnimCB (TaskSimpleClasses.h) is the callback; the cast is its (void*, void*) signature
 // drops the bike reference; a running anim (+0xc) gets the delete callback
 
 // 0x66b230
@@ -38,7 +38,7 @@ CTaskSimplePickUpBike::~CTaskSimplePickUpBike() {
     if (m_veh)
         m_veh->CleanUpOldReference((CEntity**)&m_veh);
     if (m_anim)
-        m_anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        m_anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
 }
 
 // 0x66b2a0

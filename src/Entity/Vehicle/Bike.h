@@ -8,7 +8,7 @@
 
 class CBike : public CVehicle { // vtable 0x8bc76c
 public:
-    static void operator delete(void* bike) { VehicleDelete_71d2e0(bike); }
+    static void operator delete(void* bike) { VehicleDelete(bike); }
     virtual ~CBike();
     CBike(int model, unsigned char createdBy); // 0x6ee0a0
     void FixHandsToBars(CPed* ped);                                                                               // 0x6e6780 the rider's hands moved to the handlebar grips
@@ -121,3 +121,13 @@ public:
 };
 // CBmx's first member, its hop charge, starts at +0x814.
 typedef char CBike_size_check[sizeof(CBike) == 0x814 || sizeof(void*) != 4 ? 1 : -1];
+
+// Defined in BikeControl.cpp
+class CEntity;
+struct CVector;
+class CVehicle;
+class CPed;
+struct CRideAnimData;
+struct tBikeHandlingData;
+bool ApplyBikeImpact(CVehicle* v, float impulse, unsigned short piece, CEntity* source, CVector* point, CVector* direction); // 0x6e4170 (Entity/Vehicle/BikeControl.cpp)
+void ProcessRiderAnims(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, tBikeHandlingData* bikeHandling, int a4); // 0x6e5ab0

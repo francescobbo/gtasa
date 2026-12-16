@@ -11,7 +11,7 @@ public:
     void Init();                                                         // 0x5bb5f0 (clears the 28 ints and both floats)
     __declspec(noinline) int Func_5bb650(int a0, int a1);                // 0x5bb650
     __declspec(noinline) void Func_5bb660(const char* name, int i);      // 0x5bb660
-    bool Func_5bb690();                                                  // 0x5bb690
+    bool HasBalaclava();                                                  // 0x5bb690
     __declspec(noinline) void Func_5bbec0(int tex, int model, int slot); // 0x5bbec0
     int field_0[28];                                                     // +0x0
     float field_70;                                                      // +0x70

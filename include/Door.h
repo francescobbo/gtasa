@@ -24,3 +24,6 @@ struct CDoor {
     float m_angVel;        // +0x14 angular speed
 };
 typedef char CDoor_size_check[sizeof(CDoor) == 0x18 || sizeof(void*) != 4 ? 1 : -1];
+
+// Defined in Door.cpp
+extern float gTractionBase_Door; // 0x94b354

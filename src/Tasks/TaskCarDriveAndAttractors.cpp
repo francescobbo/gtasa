@@ -74,7 +74,7 @@ extern float g_9484cc; // 0x9484cc
 extern const int g_8ba79c;   // 0x8ba79c
 
 float LimitAngle(float a);                                                        // 0x54ca40
-float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
 
 
 // 0x4c12b0 target: ??0CEventLeaderExitedCarAsDriver@@QAE@XZ
@@ -305,7 +305,7 @@ bool CTaskSimpleOnEscalator::ProcessPed(CPed* p) {
     CTaskSimpleStandStill::ProcessPed(p);
     CEntity* ground = ped->m_pContactEntity;
     if (ground && (ground->m_modelIndex == gModelId_93fefc || ground->m_modelIndex == gModelId_93ff00)) {
-        float a = GetRadianAngleBetweenPoints_54cae0(((CPhysical*)ground)->m_vecMoveSpeed.x, ((CPhysical*)ground)->m_vecMoveSpeed.y, 0.0f, 0.0f); // the escalator is an object
+        float a = GetRadianAngleBetweenPoints(((CPhysical*)ground)->m_vecMoveSpeed.x, ((CPhysical*)ground)->m_vecMoveSpeed.y, 0.0f, 0.0f); // the escalator is an object
         ped->m_fAimingRotation = LimitAngle(a);
         return false;
     }

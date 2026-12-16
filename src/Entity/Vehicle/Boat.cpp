@@ -11,6 +11,7 @@
 #include "Pool.h"
 #include <math.h>
 #include "Pad.h"
+#include "VehicleInput.h"
 #include "Camera.h"
 #include "AEAudioGameState.h"
 #include "Object.h"
@@ -32,6 +33,7 @@
 #include "events/EventClasses.h"
 #include <stdlib.h>
 #include "MouseState.h"
+#include "Plane.h"
 extern char gCheatActive[0x5c]; // 0x9e0c58
 
 
@@ -490,80 +492,45 @@ void CBoat::Render()
 }
 
 // 0x6f1a00
-void CBoat::ProcessControlInputs(int a0) {
-    unsigned char param_2 = (unsigned char)a0;
-    unsigned char bVar3 = param_2;
-    m_PadNum = param_2;
-    if (3 < param_2) {
+void CBoat::ProcessControlInputs(int control) {
+    unsigned char pad = (unsigned char)control;
+    m_PadNum = pad;
+    if (pad > 3)
         m_PadNum = 3;
-    }
-    short sVar4 = CPad::GetPad(param_2)->GetBrake();
-    float fVal = (float)(((double)sVar4 / 255.0 - (double)m_brakePedal) * 0.1f +
-                         (double)m_brakePedal);
-    m_brakePedal = fVal;
-    if (fVal <= 0.0f) {
-        fVal = 0.0f;
-    } else if (1.0f <= fVal) {
-        fVal = 1.0f;
-    }
-    m_brakePedal = fVal;
-    float fVar1;
-    if ((float)0.05000000074505806 <= fVal) {
-        fVar1 = -fVal * (float)0.30000001192092896;
-    } else {
+
+    m_brakePedal += (CPad::GetPad(pad)->GetBrake() / 255.0f - m_brakePedal) * 0.1f;
+    m_brakePedal = INPUT_MIN(INPUT_MAX(m_brakePedal, 0.0f), 1.0f);
+    if (m_brakePedal < 0.05f) {
         m_brakePedal = 0.0f;
-        sVar4 = CPad::GetPad(bVar3)->GetAccelerate();
-        fVar1 = (float)sVar4 / (float)255.0;
-    }
-    m_gasPedal = fVar1;
-    float local_8;
-    if (gUseMouse3rdPerson == 0 || gEnableMouseSteering == 0) {
-        local_8 = gTimeStep;
-        sVar4 = CPad::GetPad(bVar3)->GetSteeringLeftRight();
+        m_gasPedal = CPad::GetPad(pad)->GetAccelerate() / 255.0f;
     } else {
-        if (gMouseCur.x == 0.0f) {
-            if (0.0f > fabsf(m_fRawSteerAngle) && (*(unsigned int*)&d6c_cb92d4) == 2) {
-                if (CPad::GetPad(bVar3)->GetSteeringLeftRight() == 0) {
-                    goto LAB_stick_zero;
-                }
-            }
-            sVar4 = CPad::GetPad(bVar3)->GetSteeringLeftRight();
-            if (sVar4 == 0 && (*(unsigned int*)&d6c_cb92d4) == 2) {
-                goto LAB_6f1c65;
-            }
-            local_8 = gTimeStep;
-            sVar4 = CPad::GetPad(bVar3)->GetSteeringLeftRight();
-        } else {
-        LAB_stick_zero:
-            if (CPad::GetPad(bVar3)->NewState.m_bVehicleMouseLook == 0) {
-                m_fRawSteerAngle = m_fRawSteerAngle - gMouseCur.x * (float)0.0035000001080334187;
-            }
-            (*(unsigned int*)&d6c_cb92d4) = 2;
-            if (fabsf(m_fRawSteerAngle) < 0.5f || CPad::GetPad(bVar3)->NewState.m_bVehicleMouseLook != 0) {
-                m_fRawSteerAngle = (float)pow((double)0.985f, (double)gTimeStep) * m_fRawSteerAngle;
-            }
-            goto LAB_6f1c65;
+        m_gasPedal = -m_brakePedal * 0.3f;
+    }
+
+    if (gUseMouse3rdPerson && gEnableMouseSteering) {
+        if (MouseMovement(CPad::GetPad(pad)).x != 0.0f || (fabsf(m_fRawSteerAngle) > 0.0f && CVehicle::m_nLastControlInput == 2 &&
+             !CPad::GetPad(pad)->GetSteeringLeftRight())) {
+            if (!CPad::GetPad(pad)->NewState.m_bVehicleMouseLook)
+                m_fRawSteerAngle -= MouseMovement(CPad::GetPad(pad)).x * 0.0035f;
+            CVehicle::m_nLastControlInput = 2;
+            if (fabsf(m_fRawSteerAngle) < 0.5f || CPad::GetPad(pad)->NewState.m_bVehicleMouseLook)
+                m_fRawSteerAngle *= pow(0.985f, InputStep());
+        } else if (CPad::GetPad(pad)->GetSteeringLeftRight() || CVehicle::m_nLastControlInput != 2) {
+            m_fRawSteerAngle += (-CPad::GetPad(pad)->GetSteeringLeftRight() * (1.0f / 128.0f) - m_fRawSteerAngle) * 0.2f * InputStep();
+            CVehicle::m_nLastControlInput = 0;
         }
+    } else {
+        m_fRawSteerAngle += (-CPad::GetPad(pad)->GetSteeringLeftRight() * (1.0f / 128.0f) - m_fRawSteerAngle) * 0.2f * InputStep();
+        CVehicle::m_nLastControlInput = 0;
     }
-    m_fRawSteerAngle =
-        ((float)-(int)sVar4 * (float)0.0078125 - m_fRawSteerAngle) * (float)0.20000000298023224 * local_8 +
-        m_fRawSteerAngle;
-    (*(unsigned int*)&d6c_cb92d4) = 0;
-LAB_6f1c65:
-    fVal = m_fRawSteerAngle;
-    if ((float)1.0 < fVal) {
-        fVal = 1.0f;
-    }
-    if (fVal < (float)-1.0) {
-        fVal = -1.0f;
-    }
-    m_fRawSteerAngle = fVal;
-    float fAbs = fVal;
-    if (fVal < 0.0f) {
-        fAbs = -fVal;
-    }
-    m_steerAngle =
-        ((m_pHandling->m_fSteeringLock * (float)3.1415927410125732) / (float)180.0) * fAbs * fVal;
+
+    m_fRawSteerAngle = InputMax(-1.0f, InputMin(1.0f, m_fRawSteerAngle));
+    float steer;
+    if (m_fRawSteerAngle >= 0.0f)
+        steer = m_fRawSteerAngle * m_fRawSteerAngle;
+    else
+        steer = -m_fRawSteerAngle * m_fRawSteerAngle;
+    m_steerAngle = steer * (m_pHandling->m_fSteeringLock * PI / 180.0f);
 }
 
 // 0x6f1e60
@@ -884,7 +851,7 @@ again: // the original's loop over the two pairs (not aligned as a loop top)
             if (field_628[i]) {
                 field_628[i]->Play();
                 field_628[i]->SetLocalParticles(true);
-                field_628[i]->Func_4b1f40();
+                field_628[i]->CopyParentMatrix();
             }
         }
         if (field_628[i]) {
@@ -899,7 +866,7 @@ again: // the original's loop over the two pairs (not aligned as a loop top)
                 m->pos.y = p.y;
                 m->pos.z = p.z;
                 RwMatrixUpdate(m);
-                field_628[i]->Func_4b1c70(m);
+                field_628[i]->SetMatrix(m);
                 float t = speed + speed;
                 field_628[i]->SetConstTime(1, 1.0f < t ? 1.0f : t);
             }
@@ -978,89 +945,88 @@ void CBoat::DisplayHandlingData() {
     return;
 }
 
-// 0x6f2860 (slot 10): the per-frame update of a boat. Drafted from the asm: the status switch (jump table 0x6f31b8:
-// player / simple / physics / abandoned+wrecked), engine speed, collision damage, fire, then the physics step.
-// Not matched: the x87 evaluation order and the EH state writes are not reproduced.
-extern float gPropSpeedMin; // 0x94b3f8
-extern float gPropSpeedIdle; // 0x94b3fc
-extern float gPropSpeedMax; // 0x94b400
-extern float gPropSpeedRate; // 0x94b404
 void UpdateSimpleBikeAI(CVehicle* vehicle); // 0x41ea40
 void DriveBikeAI(CVehicle* vehicle);        // 0x43a050
 const CVector* FindMapPlayerPosition(int player); // 0x560fe0
-float Func_56f8c0();                        // 0x56f8c0
+float GetPercentageProgress();                        // 0x56f8c0
 unsigned GetTimeElapsedInMilliseconds();                     // 0x41cbe0
 class CEventGlobalGroup* GetEventGlobalGroup(); // 0x4b31c0
+
+static inline int BoatWantedLevel(CPlayerPed* player) {
+    CWanted* wanted = player->m_playerData ? player->m_playerData->m_pWanted : 0;
+    return wanted->m_WantedLevel;
+}
+
+// Steam evaluates the position accessors again on both arms of the sign test.
+#define BOAT_ABS(x) ((x) < 0.0f ? -(x) : (x))
 
 // 0x6f2860
 void CBoat::ProcessControl() {
     GetVehicleAudio().Service();
     PruneWakeTrail();
-    ((CVehicle*)this)->ProcessDelayedExplosion();
+    ProcessDelayedExplosion();
 
-    if (this->m_physicalFlags & 0x20000000) {
-        if (this->m_mass * 0.008f * 100.0 / 125.0 < this->m_buoyancyConstant)
-            this->m_buoyancyConstant = (float)(this->m_buoyancyConstant - this->m_mass * 0.001f * 0.008f);
+    if (m_physicalFlags & 0x20000000) {
+        if (m_buoyancyConstant > m_mass * 0.008f * 100.0f / 125.0f)
+            m_buoyancyConstant = (float)(m_buoyancyConstant - m_mass * 0.001f * 0.008f);
     }
 
-    // a wanted player's skimmer: the police boat crews talk now and then
-    {
-        CPlayerPedData* pp = FindPlayerPed(-1)->m_playerData;
-        CWanted* wanted = pp ? pp->m_pWanted : 0;
-        if (wanted->m_WantedLevel > 0 && this->m_modelIndex == 0x1ae && FindPlayerVehicle(-1, false) &&
-            FindPlayerVehicle(-1, false)->GetVehicleAppearance() == 4) {
-            signed char mission = (signed char)this->m_autoPilot.m_nCarMission;
-            if (mission >= 2 && (mission <= 5 || mission == 0x15) && gTimeMs > (unsigned)this->m_NextTalkTimer)
-                this->m_NextTalkTimer = (rand() & 0xfff) + 4500 + gTimeMs;
+    if (BoatWantedLevel(FindPlayerPed(-1)) > 0 && m_modelIndex == 0x1ae) {
+        CVehicle* vehicle = FindPlayerVehicle(-1, false);
+        if (vehicle && vehicle->GetVehicleAppearance() == 4) {
+            signed char mission = (signed char)m_autoPilot.m_nCarMission;
+            if (mission >= 2 && (mission <= 5 || mission == 0x15)) {
+                unsigned now = gTimeMs;
+                if (now > (unsigned)m_NextTalkTimer)
+                    m_NextTalkTimer = now + 4500 + (rand() & 0xfff);
+            }
         }
     }
-    ((CVehicle*)this)->UpdateClumpAlpha();
-    ((CVehicle*)this)->ProcessCarAlarm();
+    UpdateClumpAlpha();
+    ProcessCarAlarm();
 
-    switch (this->m_typeStatus >> 3) {
+    switch (m_typeStatus >> 3) {
         case 0: // STATUS_PLAYER
-            this->m_nBoatFlags &= 0xfb;
-            this->m_LockedHeading = -9999.99f;
-            if (this->m_driver)
-                this->ProcessControlInputs(this->m_driver->m_pedType); // the pad number
-            if (this->m_modelIndex == 0x1ae)
-                ((CVehicle*)this)->Func_772770();
-            ((CVehicle*)this)->DoDriveByShootings();
+            m_nBoatFlags &= 0xfb;
+            m_LockedHeading = -9999.99f;
+            if (m_driver) {
+                int pad = m_driver->m_pedType;
+                ProcessControlInputs(pad);
+            }
+            if (m_modelIndex == 0x1ae)
+                Func_772770();
+            DoDriveByShootings();
             break;
         default:
             break;
         case 2: // STATUS_SIMPLE
-            this->m_nBoatFlags &= 0xfb;
-            this->m_LockedHeading = -9999.99f;
+            m_nBoatFlags &= 0xfb;
+            m_LockedHeading = -9999.99f;
             UpdateSimpleBikeAI(this);
-            this->CPhysical::ProcessControl();
-            this->m_nBoatFlags |= 3;
-            this->m_physicalFlags |= 0x100;
+            CPhysical::ProcessControl();
+            m_nBoatFlags |= 3;
+            m_physicalFlags |= 0x100;
             return;
         case 3: // STATUS_PHYSICS
-            this->m_nBoatFlags &= 0xfb;
-            this->m_LockedHeading = -9999.99f;
+            m_nBoatFlags &= 0xfb;
+            m_LockedHeading = -9999.99f;
             UpdateSimpleBikeAI(this);
             DriveBikeAI(this);
             break;
         case 4:
         case 5: { // abandoned / wrecked: drifts, and stops when far from the player
-            this->m_nBoatFlags |= 3;
-            this->m_steerAngle = 0.0f;
-            this->m_physicalFlags |= 0x100;
-            this->m_vehicleFlagBytes[0] &= 0xdf;
-            this->m_brakePedal = 0.5f;
-            this->m_gasPedal = 0.0f;
+            m_nBoatFlags |= 3;
+            m_steerAngle = 0.0f;
+            m_physicalFlags |= 0x100;
+            m_vehicleFlagBytes[0] &= 0xdf;
+            m_brakePedal = 0.5f;
+            m_gasPedal = 0.0f;
             CVector* pos = PosOf_6f3(this);
             const CVector* player = FindMapPlayerPosition(0);
-            CVector d = CVector(pos->x - player->x, pos->y - player->y, pos->z - player->z);
-            if (d.Magnitude() > 150.0f) {
-                this->m_vecMoveSpeed.x = 0.0f;
-                this->m_vecMoveSpeed.y = 0.0f;
-                this->m_vecMoveSpeed.z = 0.0f;
-                this->m_vecTurnSpeed.x = 0.0f;
-                this->m_vecTurnSpeed.y = 0.0f;
-                this->m_vecTurnSpeed.z = 0.0f;
+            CVector d = *pos - *player;
+            if (d.MagnitudeCall() > 150.0f) {
+                m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+                m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
                 return;
             }
             break;
@@ -1068,133 +1034,118 @@ void CBoat::ProcessControl() {
     }
 
     // engine speed follows the throttle (status 0 / 3), else it dies down
-    unsigned char status = this->m_typeStatus >> 3;
+    unsigned char status = m_typeStatus >> 3;
     if (status == 0 || status == 8 || status == 3) {
         float target = 0.0f;
-        float rate = gPropSpeedRate;
-        if (this->m_modelIndex == 0x1cc)
-            target = gPropSpeedIdle;
-        else if (this->m_gasPedal != 0.0f)
-            rate = (float)(gPropSpeedRate * 5.0);
-        if (0.0f < this->m_gasPedal)
-            target = (gPropSpeedMax - gPropSpeedIdle) * this->m_gasPedal + gPropSpeedIdle;
-        else if (this->m_gasPedal < 0.0f)
-            target = (gPropSpeedIdle - gPropSpeedMin) * this->m_gasPedal + gPropSpeedIdle;
-        this->m_EngineSpeed = (target - this->m_EngineSpeed) * rate * gTimeStep + this->m_EngineSpeed;
-    } else if (0.0f < this->m_EngineSpeed) {
-        this->m_EngineSpeed = (float)(this->m_EngineSpeed * 0.95f);
+        float rate = CPlane::PLANE_ROC_PROP_SPEED;
+        if (m_modelIndex == 0x1cc)
+            target = CPlane::PLANE_STD_PROP_SPEED;
+        else if (m_gasPedal != 0.0f)
+            rate = (float)(CPlane::PLANE_ROC_PROP_SPEED * 5.0);
+        if (m_gasPedal > 0.0f)
+            target = (CPlane::PLANE_MAX_PROP_SPEED - CPlane::PLANE_STD_PROP_SPEED) * m_gasPedal + CPlane::PLANE_STD_PROP_SPEED;
+        else if (m_gasPedal < 0.0f)
+            target = (CPlane::PLANE_STD_PROP_SPEED - CPlane::PLANE_MIN_PROP_SPEED) * m_gasPedal + CPlane::PLANE_STD_PROP_SPEED;
+        m_EngineSpeed = (target - m_EngineSpeed) * rate * gTimeStep + m_EngineSpeed;
+    } else if (m_EngineSpeed > 0.0f) {
+        m_EngineSpeed = (float)(m_EngineSpeed * 0.95f);
     }
 
     // collision damage
-    float dmg = this->m_pHandling->m_fCollisionDamageMultiplier * this->m_collisionImpulse;
-    if (25.0 < dmg && status != 5 && 250.0 <= this->m_fHealth) {
-        float oldHealth = this->m_fHealth;
-        if (status == 0 && 100.0 <= Func_56f8c0())
+    float dmg = GetDamageImpulseMagnitude() * m_pHandling->m_fCollisionDamageMultiplier;
+    if (25.0 < dmg && status != 5 && 250.0 <= m_fHealth) {
+        float oldHealth = m_fHealth;
+        if (status == 0 && 100.0 <= GetPercentageProgress())
             dmg = (float)(dmg * 0.5);
-        if (FindPlayerVehicle(-1, false) == (CVehicle*)this) {
-            if (!(this->m_vehicleFlagBytes[1] & 0x80))
-                this->m_fHealth = (float)(this->m_fHealth - (dmg - 25.0) * 0.5);
+        if (this == FindPlayerVehicle(-1, false)) {
+            if (!(m_vehicleFlagBytes[1] & 0x80))
+                m_fHealth = (float)(m_fHealth - (dmg - 25.0) * 0.5);
             else
-                this->m_fHealth = (float)(this->m_fHealth - (dmg - 25.0) / 6.0);
+                m_fHealth = (float)(m_fHealth - (dmg - 25.0) / 6.0);
         } else {
-            if (60.0 < dmg && this->m_driver)
-                this->m_driver->Say(0x44, 0, 1.0f, 0, 0, 0);
-            if (!(this->m_vehicleFlagBytes[1] & 0x80))
-                this->m_fHealth = (float)(this->m_fHealth - (dmg - 25.0) * 0.25);
+            if (60.0 < dmg && m_driver)
+                m_driver->Say(0x44, 0, 1.0f, 0, 0, 0);
+            if (!(m_vehicleFlagBytes[1] & 0x80))
+                m_fHealth = (float)(m_fHealth - (dmg - 25.0) * 0.25);
             else
-                this->m_fHealth = (float)(this->m_fHealth - (dmg - 25.0) / 12.0);
+                m_fHealth = (float)(m_fHealth - (dmg - 25.0) / 12.0);
         }
-        if (this->m_fHealth <= 0.0f && 0.0f < oldHealth) {
-            this->m_fHealth = 1.0f;
-            this->m_pKiller = this->m_collisionEntity;
+        if (m_fHealth <= 0.0f && oldHealth > 0.0f) {
+            m_fHealth = 1.0f;
+            m_pKiller = GetDamageEntity();
         }
     }
 
     // burning: below 460 health, near the camera, with a fire system on the boat; it blows up when the timer runs out
-    if (this->m_fHealth <= 460.0 && (this->m_typeStatus & 0xf8) != 0x28) {
-        CVector* pos = PosOf_6f3(this);
-        CVector* cam = PosOf_6f3(&gCamera);
-        float dx = pos->x - cam->x;
-        if (dx < 0.0f)
-            dx = -dx;
-        if (dx < 200.0) {
-            float dy = PosOf_6f3(this)->y - PosOf_6f3(&gCamera)->y;
-            if (dy < 0.0f)
-                dy = -dy;
-            if (dy < 200.0) {
-                CVector off;
-                if (this->m_modelIndex == 0x1c4) {
-                    off.x = 0.4f;
-                    off.y = -2.4f;
-                    off.z = 0.8f;
-                } else if (this->m_modelIndex == 0x1c5) {
-                    off.x = 2.0f;
-                    off.y = -1.0f;
-                    off.z = 0.5f;
-                } else {
-                    off.x = -1.5f;
-                    off.y = -0.5f;
-                    off.z = 1.2f;
-                }
-                off.z = (float)(off.z + 1.0);
-                if (this->m_fHealth < 250.0) {
-                    if (!this->m_pFireParticle && this->m_rwObject && &this->m_rwObject->parent->modelling) {
-                        this->m_pFireParticle = gFxManager.CreateFxSystemByName("fire_car", &off, &this->m_rwObject->parent->modelling, 0);
-                        if (this->m_pFireParticle) {
-                            this->m_pFireParticle->Play();
-                            CEventVehicleOnFire ev(this);
-                            ((CEventGroup*)GetEventGlobalGroup())->Add(&ev, false);
-                        }
+    if (m_fHealth <= 460.0 && (m_typeStatus & 0xf8) != 0x28) {
+        if (BOAT_ABS(PosOf_6f3(this)->x - PosOf_6f3(&gCamera)->x) < 200.0f &&
+            BOAT_ABS(PosOf_6f3(this)->y - PosOf_6f3(&gCamera)->y) < 200.0f) {
+            CVector off;
+            switch (m_modelIndex) {
+            case 0x1c4: off = CVector(0.4f, -2.4f, 0.8f); break;
+            case 0x1c5: off = CVector(2.0f, -1.0f, 0.5f); break;
+            default: off = CVector(-1.5f, -0.5f, 1.2f); break;
+            }
+            off.z += 1.0f;
+            if (m_fHealth < 250.0) {
+                if (!m_pFireParticle && m_rwObject && &m_rwObject->parent->modelling) {
+                    m_pFireParticle = gFxManager.CreateFxSystemByName("fire_car", &off, &m_rwObject->parent->modelling, 0);
+                    if (m_pFireParticle) {
+                        m_pFireParticle->Play();
+                        CEventVehicleOnFire ev(this);
+                        ((CEventGroup*)GetEventGlobalGroup())->Add(&ev, false);
                     }
-                    this->m_BlowUpTimer = (float)GetTimeElapsedInMilliseconds() + this->m_BlowUpTimer;
-                    if (this->m_BlowUpTimer > 5000.0f)
-                        this->BlowUpCar(this->m_pKiller, false);
                 }
+                m_BlowUpTimer = (float)GetTimeElapsedInMilliseconds() + m_BlowUpTimer;
+                if (m_BlowUpTimer > 5000.0f)
+                    BlowUpCar(m_pKiller, false);
             }
         }
     } else {
-        this->m_BlowUpTimer = 0.0f;
-        if (this->m_pFireParticle) {
-            this->m_pFireParticle->Kill();
-            this->m_pFireParticle = 0;
+        m_BlowUpTimer = 0.0f;
+        if (m_pFireParticle) {
+            m_pFireParticle->Kill();
+            m_pFireParticle = 0;
         }
     }
 
-    bool inWater = (this->m_flags >> 12 & 1) != 0;
-    bool hit = false;
-    if (0.0f < this->m_collisionImpulse && 0.1f < this->m_vecLastCollisionImpactVelocity.z)
-        hit = true;
-    this->CPhysical::ProcessControl();
-    this->ProcessBoatControl(this->m_BoatHandling, &this->m_PrevVolume, inWater, hit);
+    bool hitWall = (m_flags >> 12 & 1) != 0;
+    bool grounded = false;
+    if (GetDamageImpulseMagnitude() > 0.0f && 0.1f < m_vecLastCollisionImpactVelocity.z)
+        grounded = true;
+    CPhysical::ProcessControl();
+    ProcessBoatControl(m_BoatHandling, &m_PrevVolume, hitWall, grounded);
 
-    if (this->m_modelIndex == 0x1cc) {
-        if (gPropSpeedMin < this->m_EngineSpeed ||
-            0.05 < this->m_vecMoveSpeed.x * this->m_vecMoveSpeed.x + this->m_vecMoveSpeed.y * this->m_vecMoveSpeed.y +
-                       this->m_vecMoveSpeed.z * this->m_vecMoveSpeed.z)
-            ((CVehicle*)this)->FlyingControl(3, -9999.99f, -9999.99f, -9999.99f, -9999.99f);
+    if (m_modelIndex == 0x1cc) {
+        // The reference preserves the x87 order of the squared components.
+        const CVector& speed = m_vecMoveSpeed;
+        if (m_EngineSpeed > CPlane::PLANE_MIN_PROP_SPEED || speed.MagnitudeSqr() > 0.05)
+            FlyingControl(3, -9999.99f, -9999.99f, -9999.99f, -9999.99f);
     } else if (gCheatActive[0x23]) {
-        ((CVehicle*)this)->FlyingControl(5, -9999.99f, -9999.99f, -9999.99f, -9999.99f);
+        FlyingControl(5, -9999.99f, -9999.99f, -9999.99f, -9999.99f);
     }
 
     // anchored: the boat holds its heading
-    if (this->m_nBoatFlags & 4) {
-        this->m_vecMoveSpeed.x = 0.0f;
-        this->m_vecMoveSpeed.y = 0.0f;
-        CMatrix* m = this->m_matrix;
-        if (this->m_LockedHeading == -9999.99f) {
-            this->m_LockedHeading = m ? atan2(-m->up.x, m->up.y) : this->m_placement.heading;
+    if (m_nBoatFlags & 4) {
+        m_vecMoveSpeed.x = 0.0f;
+        m_vecMoveSpeed.y = 0.0f;
+        if (m_LockedHeading == -9999.99f) {
+            CMatrix* m = m_matrix;
+            m_LockedHeading = m ? atan2(-m->up.x, m->up.y) : m_placement.heading;
             return;
         }
-        float heading = m ? atan2(-m->up.x, m->up.y) : this->m_placement.heading;
-        float turn = this->m_LockedHeading - heading;
-        CVector* pp = PosOf_6f3(this);
-        CVector saved = *pp;
+        CMatrix* m = m_matrix;
+        float heading = m ? atan2(-m->up.x, m->up.y) : m_placement.heading;
+        float turn = m_LockedHeading - heading;
+        CVector saved = *PosOf_6f3(this);
         m->RotateZ(turn);
-        this->m_matrix->pos.x = saved.x;
-        this->m_matrix->pos.y = saved.y;
-        this->m_matrix->pos.z = saved.z;
+        m_matrix->pos.x = saved.x;
+        m_matrix->pos.y = saved.y;
+        m_matrix->pos.z = saved.z;
     }
 }
+
+#undef BOAT_ABS
 
 // Draft (haiku workflow, 0x6f3290 / 0x6f3640 / 0x6f3a90): not matched yet. Calls and field
 // stores follow the original's order; the SEH frame, the x87 branch details and the pushed
@@ -1203,7 +1154,7 @@ extern float gWakeLifetime;
 float g_94a620 = 2.0f; // 0x94a620 (before gWakeLifetime 0x94a624, defined here)
 
 // Virtual slots of the new object: +0x10 is slot 4, +0x18 is slot 6.
-void d6c_766980(RwObject* clump, int flags);                                                                                // 0x766980 (cdecl)
+void SetClumpForAllAtomicsFlag(RwObject* clump, int flags);                                                                                // 0x766980 (cdecl)
 bool AddExplosion(CEntity* victim, CEntity* creator, int type, CVector at, int time, unsigned char makeSound, float camShake,
                   char invisible); // 0x769940
 void SetAtomicRenderCB(RpAtomic* atomic, RpAtomicCallBackRender cb);                                                                     // 0x766fb0
@@ -1221,13 +1172,13 @@ void CBoat::BlowUpCar(CEntity* damager, bool noEffect) {
     m_vecMoveSpeed.z = m_vecMoveSpeed.z + (float)0.12999999523162842;
     m_typeStatus = (unsigned char)((m_typeStatus & 0x7) | 0x28);
     m_physicalFlags |= 0x20000000;
-    d6c_766980(m_rwObject, 0x4000);
+    SetClumpForAllAtomicsFlag(m_rwObject, 0x4000);
     m_fHealth = 0.0f;
     m_wBombTimer = 0;
 
     CVector* P = PosOf_6f3(this);
     gCamera.CamShake(0.4f, P->x, P->y, P->z);
-    ((CVehicle*)this)->Func_70bd20();
+    ((CVehicle*)this)->KillPedsInVehicle();
     m_bombFlags &= 0xe7;
     m_vehicleFlagBytes[0] &= 0xaf;
     ((CVehicle*)this)->ChangeLawEnforcerState(0);
@@ -1381,7 +1332,7 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     tHandlingData* e = &gHandlingMgr.m_aVehicleHandling[kind];
     p->m_pHandling = e;
     this->m_nHandlingFlags = e->m_nHandlingFlags;
-    this->m_pFlyingHandlingData = gHandlingMgr.Func_6f88f0(kind);
+    this->m_pFlyingHandlingData = gHandlingMgr.GetFlyingPointer(kind);
     this->m_BoatHandling = gHandlingMgr.GetBoatPointer(kind);
     mi->ChooseVehicleColour((char*)&p->m_nPrimaryColor, (char*)&p->m_nSecondaryColor, (char*)&p->m_nTertiaryColor, (char*)&p->m_nQuaternaryColor, 1);
 

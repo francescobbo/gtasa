@@ -269,11 +269,11 @@ CTask* CTaskComplexBeStill::CreateFirstSubTask(CPed* p) {
     return new CTaskSimpleStandStill(0, true, false, 8.0f);
 }
 
-void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*);            // 0x4db9e0
+void DefaultAnimCB(CAnimBlendAssociation*, void*);            // 0x4db9e0
 
 // 0x651d50
 CTaskSimpleDie::~CTaskSimpleDie() {
-    if (m_animAssociation) m_animAssociation->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+    if (m_animAssociation) m_animAssociation->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
 }
 
 // 0x651db0

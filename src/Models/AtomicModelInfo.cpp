@@ -29,7 +29,7 @@
 void CompareName(int);                 // 0x8559f4
 void AddTxdRef(int);                   // 0x766060
 int IsMatFxAtomic(RpAtomic*);                  // 0x5f1910
-void Func_5f18a0(RpAtomic*);                 // 0x5f18a0
+void SetVehicleAtomicPipeline(RpAtomic*);                 // 0x5f18a0
 void GetFirstAtomic(int);                 // 0x761690
 void GetAnimHierarchyFromClump(int);                 // 0x761960
 void SetAtomicRenderCB(RpAtomic* atomic, RpAtomicCallBackRender cb);      // 0x766fb0

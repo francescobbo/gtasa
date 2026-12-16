@@ -11,3 +11,8 @@
 
 float Min(float a, float b); // 0x404350 (returns the smaller)
 float Max(float a, float b); // 0x421950 (returns the larger)
+
+// Defined in Maths.cpp
+float LimitAngle(float a); // 0x54ca40
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
+float GetATanOfXY(float x, float y); // 0x54cbd0 (a heading from x / y)

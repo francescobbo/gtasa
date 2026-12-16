@@ -62,7 +62,7 @@ CVector* FindPlayerCoors(CVector* out, int player);
 extern unsigned char gClockHours;
 extern CIdList gAppropriateCars;
 CZoneInfo* GetZoneInfo(float* pos, CZone** zone);
-void RequestModel_408b00(int id, int flags);
+void RequestModel(int id, int flags);
 bool IsBoatModel(int model);
 float FindGroundZFor2DCoord(float x, float y);
 void WorldAdd(class CEntity* e);
@@ -111,7 +111,7 @@ extern CHandlingMgr gHandlingMgr;
 extern float gDamageGroupFactor[7];
 extern float gBranchDraft_94a6f0;
 extern float g_94a7c4;
-extern float g_94b354;
+extern float gTractionBase_Door;
 extern float g_94b358_6f3;
 extern float g_94a6c0;
 extern float g_94a6bc;
@@ -397,7 +397,7 @@ CVector* FindPlayerCoors(CVector* out, int player);                             
 extern unsigned char gClockHours;                                                             // 0xbfd4c7
 extern CIdList gAppropriateCars;            // 0xc9bd50
 CZoneInfo* GetZoneInfo(float* pos, CZone** zone); // 0x585e90
-void RequestModel_408b00(int id, int flags);       // 0x408b00
+void RequestModel(int id, int flags);       // 0x408b00
 bool IsBoatModel(int model);                // 0x4cfad0
 float FindGroundZFor2DCoord(float x, float y);               // 0x5829f0
 void WorldAdd(class CEntity* e);                                               // 0x57c410
@@ -444,10 +444,10 @@ void CCarGenerator::DoInternalProcessing() {
             m_nNextGenTime += 4;
             return;
         }
-        RequestModel_408b00(m_nModelId, 8);
+        RequestModel(m_nModelId, 8);
         mi = m_nModelId;
         if (m_nModelId == 0x24c)
-            RequestModel_408b00(0xa8, 8);
+            RequestModel(0xa8, 8);
     }
     if (gStreamingInfo[mi].loadState != 1)
         return;
@@ -583,7 +583,7 @@ void CCarGenerator::DoInternalProcessing() {
                 gStaticOffs_cac8f4.y = 0.0f;
                 gStaticOffs_cac8f4.z = 0.6f;
             }
-            ped->Func_6040f0((CEntity*)vh, gStaticOffs_cac8f4, 3, 0.0f, 0);
+            ped->AttachPedToEntity((CEntity*)vh, gStaticOffs_cac8f4, 3, 0.0f, 0);
             gBrains.CheckIfNewEntityNeedsScript(ped, 0, 0);
         }
     }

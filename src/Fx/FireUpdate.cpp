@@ -152,7 +152,7 @@ void CFire::ProcessFire() {
             CPhysical* v = (CPhysical*)m_pEntityOnFire;
             float t = gTimeStep + gTimeStep;
             CVector p = CVector(pos.x + t * v->m_vecMoveSpeed.x, pos.y + v->m_vecMoveSpeed.y * t, pos.z + t * v->m_vecMoveSpeed.z);
-            m_fxSysPtr->Func_4b1ca0(&p);
+            m_fxSysPtr->SetOffsetPos(&p);
         }
     }
     if ((!m_pEntityOnFire || ((char)m_pEntityOnFire->m_typeStatus & 7) != 2) && !FindPlayerVehicle(-1, false) && !FindPlayerPed(-1)->m_pFire && !(FindPlayerPed(-1)->m_physicalFlags & 0x80000) && !FindPlayerPed(-1)->m_attachedTo) {

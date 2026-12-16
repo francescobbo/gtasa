@@ -75,7 +75,7 @@ inline CTaskSimpleGetUp::CTaskSimpleGetUp() {
 inline CTaskSimpleClimb::~CTaskSimpleClimb() {
     if (m_ClimbEntity) m_ClimbEntity->CleanUpOldReference(&m_ClimbEntity);
     if (m_Anim) {
-        m_Anim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        m_Anim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
         m_Anim = 0;
     }
 }
@@ -104,7 +104,7 @@ inline CTaskComplexInAirAndLand::CTaskComplexInAirAndLand(char a0, char a1) {
 // deleting dtor: this unit emits the class's vtable
 
 // forward declarations: the blocks below were merged in address order, these are used before their definition
-void RequestModel_408b00(int id, int flags);
+void RequestModel(int id, int flags);
 static __forceinline CTask* StandStillFor_6a75e0(CPed* p);
 extern float g_948e38;
 
@@ -248,7 +248,7 @@ int CTaskSimpleJump::GetTaskType() { return 210; }
 
 void Func_6a52c0_IK_guard_placeholder();
 void* GetAnimHierarchyFromSkinClump(void* clump);                                       // 0x761890
-void AddPermanentShadow_746680(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
+void AddPermanentShadow(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
                                short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist,
                                unsigned life, float scale); // 0x746680 (Shadows.h)
 
@@ -347,7 +347,7 @@ void CTaskSimpleJump::Launch(CPed* ped) { // name from gta-reversed
             float sx = (float)(A.x * 0.14000000059604645);
             float fy = (float)(B.y * 0.25999999046325684); // 0x8b6f58
             float fx = (float)(B.x * 0.25999999046325684);
-            AddPermanentShadow_746680(1, gShadowTextures[8], &V, fx, fy, sx, sy, 0xff, 0xff, 0, 0, 4.0f, 3000, 1.0f);
+            AddPermanentShadow(1, gShadowTextures[8], &V, fx, fy, sx, sy, 0xff, 0xff, 0, 0, 4.0f, 3000, 1.0f);
 
             V.x = 0.0f;
             V.y = 0.0f;
@@ -360,7 +360,7 @@ void CTaskSimpleJump::Launch(CPed* ped) { // name from gta-reversed
             V.x = cx + V.x;
             V.y = cy + V.y;
             V.z = cz + V.z;
-            AddPermanentShadow_746680(1, gShadowTextures[8], &V, fx, fy, sx, sy, 0xff, 0xff, 0, 0, 4.0f, 3000, 1.0f);
+            AddPermanentShadow(1, gShadowTextures[8], &V, fx, fy, sx, sy, 0xff, 0xff, 0, 0, 4.0f, 3000, 1.0f);
 
             if ((unsigned)p->m_nDeathTimeMS > 40u) {
                 p->m_nDeathTimeMS -= 40;
@@ -425,7 +425,7 @@ bool CTaskSimpleClimb::MakeAbortable(CPed* ped, int b, CEvent* ev) {
     if (ev && ev->GetEventPriority() < 0x47 && ped->m_fHealth > 0.0f) return false;
     if (m_Anim) {
         m_Anim->blendDelta = -4.0f;
-        m_Anim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        m_Anim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
         m_Anim = 0;
     }
     CVector v;
@@ -902,7 +902,7 @@ int CTaskSimpleJetPack::GetTaskType() { return 1303; }
 // 0x6a6e50
 bool CTaskSimpleJetPack::ProcessAnims(CPed* ped) {
     if (gStreamingInfo[370].loadState != 1) {
-        RequestModel_408b00(0x172, 8);
+        RequestModel(0x172, 8);
     } else if (!this->m_JetPackClump) {
         CBaseModelInfo* obj = gModelInfos[370];
         this->m_JetPackClump = obj->CreateInstance();
@@ -938,10 +938,11 @@ void CTaskSimpleJetPack::DropJetPack(CPed* ped) {
 // names: globals and callees of 0x6a6e50 / 0x6a6fd0 (no evidence beyond the asm)
 extern CVector g_9456f4;                     // 0x9456f4 (0, 0, 1)
 CVector g_9456e8 = CVector(0.0f, 1.0f, 0.0f);       // 0x9456e8 an axis
-void RequestModel_408b00(int id, int flags); // 0x408b00
+void RequestModel(int id, int flags); // 0x408b00
 
+// name: Android CTaskSimpleJetPack::ApplyRollAndPitch(CPed*)
 // 0x6a6fd0
-void CTaskSimpleJetPack::Func_6a6fd0(CPed* ped) {
+void CTaskSimpleJetPack::ApplyRollAndPitch(CPed* ped) {
     if (ped->m_nPedFlags & 1)
         return;
     if ((ped->m_nPedFlags >> 1) & 1)
@@ -972,7 +973,7 @@ void CTaskSimpleJetPack::DoJetPackEffect(CPed* ped) {
                 if (r != 0) {
                     r->Play();
                     this->m_ThrusterFX->SetLocalParticles(1);
-                    this->m_ThrusterFX->Func_4b1f40();
+                    this->m_ThrusterFX->CopyParentMatrix();
                     this->m_FxKeyTime = 0;
                 }
             }
@@ -983,7 +984,7 @@ void CTaskSimpleJetPack::DoJetPackEffect(CPed* ped) {
                 if (r != 0) {
                     r->Play();
                     this->field_68->SetLocalParticles(1);
-                    this->field_68->Func_4b1f40();
+                    this->field_68->CopyParentMatrix();
                     this->m_FxKeyTime = 0;
                 }
             }
@@ -996,12 +997,12 @@ void CTaskSimpleJetPack::DoJetPackEffect(CPed* ped) {
         gJetballPos_ca6d00.z = -0.15f;
     }
     if (this->m_ThrusterFX != 0) {
-        this->m_ThrusterFX->Func_4b1c70((RwMatrix*)RwFrameGetLTM(GetFrameFromName(this->m_JetPackClump, "jetball1")));
-        this->m_ThrusterFX->Func_4b1ca0(&gJetballPos_ca6d00);
+        this->m_ThrusterFX->SetMatrix((RwMatrix*)RwFrameGetLTM(GetFrameFromName(this->m_JetPackClump, "jetball1")));
+        this->m_ThrusterFX->SetOffsetPos(&gJetballPos_ca6d00);
     }
     if (this->field_68 != 0) {
-        this->field_68->Func_4b1c70((RwMatrix*)RwFrameGetLTM(GetFrameFromName(this->m_JetPackClump, "jetball2")));
-        this->field_68->Func_4b1ca0(&gJetballPos_ca6d00);
+        this->field_68->SetMatrix((RwMatrix*)RwFrameGetLTM(GetFrameFromName(this->m_JetPackClump, "jetball2")));
+        this->field_68->SetOffsetPos(&gJetballPos_ca6d00);
     }
     char c = (this->m_ThrustFwd == 0 && this->m_ThrustStrafe == 0.0f) ? 0 : 1;
     float* lean = &this->m_FxKeyTime;
@@ -1043,7 +1044,7 @@ CTaskComplexStuckInAir::CTaskComplexStuckInAir() {}
 // 0x6a7330
 int CTaskComplexStuckInAir::GetTaskType() { return 515; }
 
-float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
 float LimitAngle(float a);                                                        // 0x54ca40
 
 // 0x6a7350
@@ -1152,7 +1153,7 @@ CTask* CTaskComplexStuckInAir::ControlSubTask(CPed* p) {
                 float x = (float)pad->GetPedWalkLeftRight();
                 float y = (float)pad->GetPedWalkUpDown();
                 if (fabsf(x) > 0.0f || fabsf(y) > 0.0f) {
-                    float a = GetRadianAngleBetweenPoints_54cae0(0.0f, 0.0f, -x, y) - gCamera.Orientation;
+                    float a = GetRadianAngleBetweenPoints(0.0f, 0.0f, -x, y) - gCamera.Orientation;
                     ped->m_fAimingRotation = LimitAngle(a);
                 }
                 if (pad->JumpJustDown()) {
@@ -1382,7 +1383,7 @@ CTask* CTaskComplexInAirAndLand::CreateNextSubTask(CPed* p) {
                 if (air->m_pAnim) {
                     air->m_pAnim->flags |= 4;
                     air->m_pAnim->blendDelta = -8.0f;
-                    air->m_pAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+                    air->m_pAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
                     ((CTaskSimpleInAir*)m_pSubTask)->m_pAnim = 0;
                 }
                 if (ped->m_vecMoveSpeed.z < -0.1f)
@@ -1394,11 +1395,11 @@ CTask* CTaskComplexInAirAndLand::CreateNextSubTask(CPed* p) {
                     t = new CTaskSimpleFall(0x1a, 0, 700); // anim 0x1a, group 0, 700 ms down (0x6a8aca: push 0x2bc, push edi = 0, push 0x1a)
                 else
                     t = new CTaskSimpleLand(0x7b);
-                ped->m_audio.Func_4ed9e0(0x3b, 0.0f, 1.0f, 0, 0, 0, 0);
+                ped->m_audio.AddAudioEvent(0x3b, 0.0f, 1.0f, 0, 0, 0, 0);
                 CPlayerPedData* pd = ped->m_playerData;
                 if (pd) {
                     float v = 60.0f;
-                    if (pd->m_pPedClothesDesc->Func_5bb690())
+                    if (pd->m_pPedClothesDesc->HasBalaclava())
                         v = 75.0f;
                     CVector zero;
                     zero.x = 0.0f;
@@ -1421,11 +1422,11 @@ CTask* CTaskComplexInAirAndLand::CreateNextSubTask(CPed* p) {
                 else
                     t = new CTaskSimpleLand(0x7a);
             }
-            ped->m_audio.Func_4ed9e0(0x3a, 0.0f, 1.0f, 0, 0, 0, 0);
+            ped->m_audio.AddAudioEvent(0x3a, 0.0f, 1.0f, 0, 0, 0, 0);
             CPlayerPedData* pd = ped->m_playerData;
             if (pd) {
                 float v = 55.0f;
-                if (pd->m_pPedClothesDesc->Func_5bb690())
+                if (pd->m_pPedClothesDesc->HasBalaclava())
                     v = 70.0f;
                 CVector zero;
                 zero.x = 0.0f;
@@ -1507,7 +1508,7 @@ bool CTaskSimpleLand::ProcessPed(CPed* p) {
 }
 
 extern CSurfaceInfos gSurfaceInfos;                   // 0xc0c750
-bool Func_444bb0(CPed* ped, CVector dir, float f);    // 0x444bb0
+bool IsPlayerAllowedToGoInThisDirection(CPed* ped, CVector dir, float f);    // 0x444bb0
 void Func_6a5740(CAnimBlendAssociation* a0, void* d); // 0x6a5740 the anim callback (Tasks/TaskTypes/TaskGetUp.cpp)
 bool IsInPedGroup(CPed* p);                           // 0x613a80 (Entity/Ped/PedGroupTaskAllocation.cpp)
 
@@ -1561,7 +1562,7 @@ void CTaskSimpleJump::CheckIfJumpBlocked(CPed* ped) { // name from gta-reversed
 // ---- 0x6a9c80..0x6aadd0 (draft): callees, globals. Types are guesses from the draft. ----
 void* GetMatrix(void* m);                                                         // 0x410120
 float __CIpow();                                                                  // 0x854b20 (x87 result)
-float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
 float LimitAngle(float a);                                                        // 0x54ca40
 char GetLookBehindForCar();                                                       // 0x550850 (gta-reversed, by behaviour)
 char GetJump();                                                               // 0x551180
@@ -1611,7 +1612,7 @@ bool CTaskSimpleJump::StartLaunchAnim(CPed* ped) { // name from gta-reversed
     if (!gSurfaceInfos.IsSteepSlope(((char)p->m_nContactSurface))) {
         if (p->IsPlayer()) {
             CMatrixLink* v = p->m_matrix;
-            ok = Func_444bb0(p, v->up, 5.0f) != 0;
+            ok = IsPlayerAllowedToGoInThisDirection(p, v->up, 5.0f) != 0;
         }
     } else {
         CMatrixLink* v = p->m_matrix;
@@ -1701,7 +1702,7 @@ void CTaskSimpleClimb::StartAnim(CPed* ped) {
                 this->m_HasToChangeAnimation = 0;
                 this->m_HasToChangePosition = 0;
             } else {
-                this->m_Anim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+                this->m_Anim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
                 anim = CAnimManager::BlendAnimation(((void*)clump), 0, 0x81, 4.0f);
                 m_HeightForPos = 1;
                 this->m_HasToChangeAnimation = 0;
@@ -1719,7 +1720,7 @@ void CTaskSimpleClimb::StartAnim(CPed* ped) {
                 this->m_HasToChangePosition = 0;
             } else {
                 if (this->m_Anim != 0)
-                    this->m_Anim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+                    this->m_Anim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
                 this->m_Anim = CAnimManager::BlendAnimation(((void*)clump), 0, 0x82, 1000.0f);
                 m_HeightForPos = 2;
                 this->m_HasToChangeAnimation = 0;
@@ -1728,7 +1729,7 @@ void CTaskSimpleClimb::StartAnim(CPed* ped) {
             break;
         case 3:
             if (this->m_Anim != 0)
-                this->m_Anim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+                this->m_Anim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
             anim = CAnimManager::BlendAnimation(((void*)clump), 0, 0x83, 1000.0f);
             this->m_HasToChangeAnimation = 0;
             this->m_HasToChangePosition = 1;
@@ -1742,7 +1743,7 @@ void CTaskSimpleClimb::StartAnim(CPed* ped) {
             if (p->m_playerData != 0)
                 p->m_playerData->m_fMoveBlendRatio = 0.0f;
             if (this->m_Anim != 0)
-                this->m_Anim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+                this->m_Anim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
             anim = CAnimManager::BlendAnimation(((void*)clump), 0, m_HeightForAnim == 6 ? 0x86 : 0x84, 1000.0f);
             this->m_HasToChangeAnimation = 0;
             this->m_HasToChangePosition = 1;
@@ -1750,7 +1751,7 @@ void CTaskSimpleClimb::StartAnim(CPed* ped) {
             break;
         case 5:
             if (this->m_Anim != 0)
-                this->m_Anim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+                this->m_Anim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
             anim = CAnimManager::BlendAnimation(((void*)clump), 0, 0x85,
                                                 (this->m_Anim == 0 || this->m_Anim->animId != 0x83)
                                                     ? 1000.0f
@@ -1836,7 +1837,7 @@ CEntity* CTaskSimpleClimb_ScanToGrabSectorList(CPtrList* list, CPed* ped, CVecto
     CVector t;
     CVector centre = *MultiplyMatrixWithVector(&t, ped->m_matrix, &base->m_boundSphere.m_center);
     float radius = base->m_boundSphere.m_radius;
-    CColPoint* cp = g_c2e008;
+    CColPoint* cp = gSharedTempColPoints;
     for (CPtrNode* node = list->head; node;) {
         CEntity* e = (CEntity*)node->item;
         node = node->next;
@@ -1881,7 +1882,7 @@ CEntity* CTaskSimpleClimb_ScanToGrabSectorList(CPtrList* list, CPed* ped, CVecto
             e->m_placement.UpdateMatrix(e->m_matrix);
         }
         int ret = 0; // 0 keep scanning, 1 return 1, 2 return the entity
-        if (ProcessColModels(ped->m_matrix, base, e->m_matrix, e->GetColModel(), g_c2e008, 0, 0, false) > 0) {
+        if (ProcessColModels(ped->m_matrix, base, e->m_matrix, e->GetColModel(), gSharedTempColPoints, 0, 0, false) > 0) {
             if (wantC || wantA) {
                 ret = 2;
             } else {
@@ -1944,7 +1945,7 @@ CEntity* CTaskSimpleClimb_ScanToGrabSectorList(CPtrList* list, CPed* ped, CVecto
                         // the same contact once more with the probe moved to the contact point (ca6cd0)
                         mat = *ped->m_matrix;
                         mat.SetTranslationFromVector(&cp->point);
-                        if (ProcessColModels(&mat, &gFindEdgeColModel, e->GetMatrix(), e->GetColModel(), g_c2e008, 0, 0, false) > 0) {
+                        if (ProcessColModels(&mat, &gFindEdgeColModel, e->GetMatrix(), e->GetColModel(), gSharedTempColPoints, 0, 0, false) > 0) {
                             n = cp->normal;
                             if (n.x > 0.05f || n.x < -0.05f || n.y > 0.05f || n.y < -0.05f) {
                                 CVector* pp = ped->GetPosition();
@@ -2111,7 +2112,7 @@ void CTaskSimpleJetPack::ProcessControlInput(CPed* ped) {
         } else if (fVar8 <= 0.0f) {
             ped->m_playerData->m_fMoveBlendRatio = 0.0f;
         } else {
-            float a = GetRadianAngleBetweenPoints_54cae0(0, 0, -fVar1, local18);
+            float a = GetRadianAngleBetweenPoints(0, 0, -fVar1, local18);
             ped->m_fAimingRotation = LimitAngle(a - gCamera.Orientation);
             this->field_14 = g_948e30 * -0.75 * fVar8 * 0.46875;
         }

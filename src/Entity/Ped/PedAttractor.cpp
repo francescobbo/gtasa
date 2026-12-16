@@ -167,7 +167,7 @@ void CPedAttractor::ComputeAttractPos(int a0, CVector* a1) {
     }
 }
 
-float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
 // the heading a1 (a float*) for queue slot a0: along the use direction (+0x74) at the head, else
 // along the queue direction (+0x68) jittered by +0x58
 // 0x606b00
@@ -180,7 +180,7 @@ void CPedAttractor::ComputeAttractHeading(int a0, float* a1) {
     else
         v = m_QueueDir;
     float* out = a1;
-    *out = GetRadianAngleBetweenPoints_54cae0(v.x, v.y, 0.0f, 0.0f);
+    *out = GetRadianAngleBetweenPoints(v.x, v.y, 0.0f, 0.0f);
     if (a0)
         *out = RandRange_606(-m_DeltaHeading, m_DeltaHeading) + *out;
 }
@@ -347,7 +347,7 @@ bool Func_606ff0(C2dEffectAttractor* fx, CMatrix* m, int unused, CEntity* ped) {
 // puts the ped on the attractor: at the effect's world position moved f along its use direction
 // (+0x28; then onto the ground), facing its queue direction (+0x1c)
 bool Func_624a40(CVector* pos);                                                   // 0x624a40
-float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
 float LimitAngle(float a);                                                        // 0x54ca40
 // 0x607180
 void Func_607180(C2dEffectAttractor* fx, CEntity* e, CPed* ped, float f) {
@@ -394,7 +394,7 @@ void Func_607180(C2dEffectAttractor* fx, CEntity* e, CPed* ped, float f) {
         pp->z = pz;
     }
     float h;
-    h = GetRadianAngleBetweenPoints_54cae0(queue.x, queue.y, 0.0f, 0.0f);
+    h = GetRadianAngleBetweenPoints(queue.x, queue.y, 0.0f, 0.0f);
     h = LimitAngle(h);
     ped->m_fAimingRotation = h;
     ped->m_fCurrentRotation = h;
@@ -403,7 +403,7 @@ void Func_607180(C2dEffectAttractor* fx, CEntity* e, CPed* ped, float f) {
         ped->m_matrix->SetRotateZOnly(h);
     else
         ped->m_placement.heading = h;
-    h = GetRadianAngleBetweenPoints_54cae0(queue.x, queue.y, 0.0f, 0.0f);
+    h = GetRadianAngleBetweenPoints(queue.x, queue.y, 0.0f, 0.0f);
     h = LimitAngle(h);
     ped->m_fAimingRotation = h;
     ped->m_fCurrentRotation = h;

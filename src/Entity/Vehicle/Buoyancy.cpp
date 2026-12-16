@@ -63,7 +63,7 @@ CVector* FindPlayerCoors(CVector* out, int player);
 extern unsigned char gClockHours;
 extern CIdList gAppropriateCars;
 CZoneInfo* GetZoneInfo(float* pos, CZone** zone);
-void RequestModel_408b00(int id, int flags);
+void RequestModel(int id, int flags);
 bool IsBoatModel(int model);
 float FindGroundZFor2DCoord(float x, float y);
 void WorldAdd(class CEntity* e);
@@ -106,7 +106,7 @@ extern float gDoorOpenThreshold_6f5;
 extern float g_94a640;
 extern CHandlingMgr gHandlingMgr;
 extern float g_94a7c4;
-extern float g_94b354;
+extern float gTractionBase_Door;
 extern float g_94b358_6f3;
 extern float g_94a6c0;
 extern float g_94a6bc;
@@ -608,7 +608,7 @@ void CBuoyancy::AddSplashParticles(CPhysical* entity, CVector argA, CVector argB
             else
                 wpos.z = (float)(wpos.z + 0.5);
             gFx.prt_wake->AddParticle(&wpos, &wvel, 0.0f, &wakeMult, rot, 1.2f, 0.6f, false); // 0x4b1a90
-            ped->m_audio.Func_4ed9e0(0x4c, 0.0f, 1.0f, 0, 0, 0, 0); // 0x4ed9e0
+            ped->m_audio.AddAudioEvent(0x4c, 0.0f, 1.0f, 0, 0, 0, 0); // 0x4ed9e0
         }
     }
     AudioEngine.ReportWaterSplash((CPed*)p, -100.0f, 0);

@@ -266,7 +266,7 @@ void Func_53b020();                             // 0x53b020
 void UpdateWeather();                      // 0x75df20
 void ProcessScripts();                          // 0x46ef30
 void Func_410780();                             // 0x410780
-void Func_705b80();                             // 0x705b80
+void UpdateTrains();                             // 0x705b80
 void UpdateHelis();                             // 0x6fc2b0
 void UpdateSkidmarks();                             // 0x74c970
 void UpdatePieces();                             // 0x738ba0
@@ -284,7 +284,7 @@ void Func_75c8c0();                             // 0x75c8c0
 void Func_57adb0();                             // 0x57adb0
 void UpdateReplay();                             // 0x464da0
 void Func_581770();                             // 0x581770
-char gSkipProcessThisFrame; // 0xc0fd7d name: Android CTimer::bSkipProcessThisFrame
+bool CTimer::bSkipProcessThisFrame; // 0xc0fd7d name: Android CTimer::bSkipProcessThisFrame
 void Update_4256d0();                           // 0x4256d0
 void UpdateGarages_450010();                      // 0x450010
 void UpdateEntryExits();                             // 0x443960
@@ -307,7 +307,7 @@ void UpdateCoronas();                          // 0x72f7f0
 void UpdatePermanentShadows();                          // 0x74c2a0
 bool UpdatePlantMgr(CVector* pos);              // 0x5f8f00
 void Func_5f3b40();                          // 0x5f3b40
-extern float gTc[16];                          // 0xc0d1a8
+extern float gShadowFrontX[16];                          // 0xc0d1a8
 extern float gShadowFrontY[16];                   // 0xc0d168
 bool SetNormalisedDir(CVector* v);           // 0x759800
 bool UpdateStencilShadows(CVector* pos);     // 0x75ad60
@@ -348,7 +348,7 @@ void ProcessGameStep() {
         ProcessScripts();
         Func_410780();
         gPaths.UpdateStreaming(0);
-        Func_705b80();
+        UpdateTrains();
         UpdateHelis();
         CDarkel::Update();
         UpdateSkidmarks();
@@ -375,7 +375,7 @@ void ProcessGameStep() {
         UpdateReplay();
         Func_581770();
         g_bffc28.EndFrame();
-        if (!gSkipProcessThisFrame) {
+        if (!CTimer::bSkipProcessThisFrame) {
             CPickups::Update();
             Update_4256d0();
             UpdateGarages_450010();
@@ -408,7 +408,7 @@ void ProcessGameStep() {
         UpdatePlantMgr(CameraPos_54b());
         Func_5f3b40();
         CVector v;
-        v.x = (float)(gTc[gTimeCycleIndex] * 2.0);
+        v.x = (float)(gShadowFrontX[gTimeCycleIndex] * 2.0);
         v.y = (float)(2.0 * gShadowFrontY[gTimeCycleIndex]);
         v.z = -1.5f;
         SetNormalisedDir(&v);

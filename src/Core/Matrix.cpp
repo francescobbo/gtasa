@@ -24,8 +24,8 @@ void PhoneAnimFinishCB(CAnimBlendAssociation* assoc, void* data); // 0x458260
 void Func_458160(CAnimBlendAssociation* assoc, void* data); // 0x458160
 void Func_5b3470(CAnimBlendAssociation* assoc, void* data); // 0x5b3470
 void Func_5fba50(CAnimBlendAssociation* assoc, void* data); // 0x5fba50
-void DefaultAnimCB_4db9e0(CAnimBlendAssociation* assoc, void* data); // 0x4db9e0
-void Func_639f60(CAnimBlendAssociation* assoc, void* data); // 0x639f60
+void DefaultAnimCB(CAnimBlendAssociation* assoc, void* data); // 0x4db9e0
+void FinishRunAnimCB(CAnimBlendAssociation* assoc, void* data); // 0x639f60
 void ThrowAnimFinishCB(CAnimBlendAssociation* assoc, void* data); // 0x63f4b0
 void Func_63f930(CAnimBlendAssociation* assoc, void* data); // 0x63f930
 void Func_63fb70(CAnimBlendAssociation* assoc, void* data); // 0x63fb70
@@ -316,7 +316,7 @@ void CMatrix::Func_5b1320(float a0) {
 }
 
 // 0x5b1350
-void CMatrix::Func_5b1350(float a0, float a1, float a2) {
+void CMatrix::SetScale(float a0, float a1, float a2) {
     right.x = a0;
     right.y = 0.0f;
     right.z = 0.0f;
@@ -526,7 +526,7 @@ void CCompressedMatrix::Compress(CMatrix* m) {
 // rows back from the attached rw matrix
 
 // 0x5b1db0
-void CMatrix::Func_5b1db0() {
+void CMatrix::Update() {
     RwMatrix* rw = m_attached;
     right.x = rw->right.x;
     right.y = rw->right.y;

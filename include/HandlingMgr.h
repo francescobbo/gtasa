@@ -11,7 +11,7 @@ public:
     bool HasRearWheelDrive(unsigned char id);                                 // 0x6cde70 drive type != 'F' (name: gta-reversed cHandlingDataMgr, same test)
     int GetHandlingId(const char* name);                                    // 0x6f8500  (from FileLoader.cpp)
     tHandlingData* Func_449ea0(unsigned char id);                             // 0x449ea0 &m_aVehicleHandling[id]
-    tFlyingHandlingData* Func_6f88f0(unsigned char id);                       // 0x6f88f0 flying row of vehicle id 0xba..0xd1, else the first (gta-reversed GetFlyingPointer)
+    tFlyingHandlingData* GetFlyingPointer(unsigned char id);                       // 0x6f88f0 flying row of vehicle id 0xba..0xd1, else the first (name: Android cHandlingDataMgr::GetFlyingPointer)
     tBoatHandlingData* GetBoatPointer(int index);                                // 0x6f8920 boat row of vehicle id 0xaf..0xba, else the first (gta-reversed GetBoatPointer)
     int FindHandlingNameIndex(const char* word, const char* names, int len, int count); // 0x6f8470: index of word  (from GameStartup.cpp)
     void ConvertDataToGameUnits(tHandlingData* car);                                              // 0x6f85b0  (from GameStartup.cpp)

@@ -8,3 +8,6 @@ bool FileReadLine(FILE* f, char* buf, int size);      // 0x548950
 void SetWorkDir(const char* dir);                     // 0x548760
 int FileWrite(FILE* f, const void* buf, int size);    // 0x548910
 int FileClose(FILE* f);                               // 0x548970
+
+// Defined in FileIO.cpp
+int FileLoad(const char* name, char* buf, int size, const char* mode); // 0x548830

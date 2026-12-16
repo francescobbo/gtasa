@@ -179,9 +179,12 @@ public:
     };
     unsigned char field_37; // +0x37
 };
-bool Func_75efd0(CVector pos, float* dx, float* dy); // 0x75efd0 the wind sources' push added to *dx / *dy (Weather.cpp)
+bool FindWindModifier(CVector pos, float* dx, float* dy); // 0x75efd0 the wind sources' push added to *dx / *dy (Weather.cpp)
 void Func_738740(CEntity* e);                        // 0x738740 (CEntity::Func_542b30)
 extern float gWindTable_93f6f8[16];                    // 0x93f6f8 wind sway table (16 + 1; CEntity::ApplyWindSway)
 extern float gWindTable_93f738[35];                    // 0x93f738 wind sway table (32; CEntity::ModifyMatrixForBannerInWind)
 // size check: pool slot sizes (buildings and dummies 0x38, see Building.cpp / Dummy.cpp)
 typedef char CEntity_size_check[sizeof(CEntity) == 0x38 || sizeof(void*) != 4 ? 1 : -1];
+
+// Defined in Entity.cpp
+bool IsEntityPointerValid(CEntity* entity); // 0x542c00

@@ -70,7 +70,7 @@ public:
     CMatrixLink* Func_41cc30();                                                           // 0x41cc30 the raw m_matrix field, no allocation (out-of-line copy used by 0x6d2c90)
     CVector GetUp();                                                                      // 0x51adb0 returns matrix at +0x20, or world up
     __declspec(noinline) float GetHeading();                                                                // 0x444b40 from the matrix (atan2(-up.x, up.y)) or the placement
-    float Func_421ca0();                                                                  // 0x421ca0 pitch of the matrix (0 without one)
+    float GetRoll();                                                                  // 0x421ca0 pitch of the matrix (0 without one)
     CVector GetRight();                                                                   // 0x41db90 matrix right, or (cos, sin, 0) of the heading
     void SetOrientation(float x, float y, float z);                                       // 0x43bee0
     bool IsWithinArea(float x1, float y1, float x2, float y2);                     // 0x5601c0 position inside the 2d box (corners in any order)

@@ -67,7 +67,7 @@
 #include "MenuMgr.h"
 // Boundary: unproven: objmap medium (run 0x73eab0-0x74c880: shadows, lights, post effects). Split by theme into address runs; RealTimeShadow owns the 0x89cbd0.. globals.
 
-extern float gFlt_943ff0;
+extern float gfLaRiotsLightMult;
 void Func_762e20();
 void Func_762de0();
 void Func_742fd0();
@@ -85,9 +85,9 @@ void RestoreRenderStates();
 int Im2DRenderPrimitive(int type, void* verts, int n);
 extern int gD_cdb08c;
 extern int gD_cdb090;
-extern char gNightVision;
+extern bool gNightVision;
 extern int g_cdb230;
-extern char gInfraredVision;
+extern bool gInfraredVision;
 extern char gPfxFade;
 extern char gCCTV;
 extern char gWaterFogScript;
@@ -150,10 +150,10 @@ void FlushSpriteBatch();
 bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear);
 bool CanUseStencilShadows();
 extern float gSunDirs[16][3];
-extern float gTc_c0d128[16];
-extern float gTc_c0d0e8[16];
+extern float gShadowSideX[16];
+extern float gShadowSideY[16];
 extern CPermanentShadow gPermShadows_ce5b30[48];
-float Func_5b5f80(unsigned char packed, float scale);
+float BlendLightingNibbles(unsigned char packed, float scale);
 extern CPolyBunch* gShadowPolyFree;
 extern short gShadowIndices_cdb2b8[24];
 CVector* FindPlayerCoors(CVector* out, int player);
@@ -178,7 +178,7 @@ void Func_7402e0(char on);
 void ScriptDarknessFilterSwitch(char fade, int alpha);
 void Func_740300(char a0);
 void Func_740360(char a0);
-void Func_7404a0();
+void NightVisionSetLights();
 void Func_7405f0();
 void Func_7421d0(unsigned char a);
 void ScriptResetForEffects();
@@ -187,8 +187,8 @@ void ScanLines_742220();
 void Func_73f080();
 bool GetGroundZCached_73f090(float x, float y, float z, float* out);
 float IntPow(float x, int n);
-void Func_7404e0(CPed* ped);
-void Func_7405d0();
+void InfraredPedColour(CPed* ped);
+void InfraredSetLights();
 void Func_740610();
 void HeatHazeFX(float intensity, bool mask);
 void Radiosity(unsigned limit, int filterPasses, int renderPasses, int alpha);
@@ -231,7 +231,7 @@ void Func_746e20(float x, float y, float a, float* o0, float* o1, float* o2, flo
 void StoreCarLightShadows();
 void RenderStoredShadows();
 void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind);
-void Func_747290(CEntity* entity, float offsetX, float offsetY, float frontX, float frontY, float sideX, float sideY);
+void StoreShadowForPedObject(CEntity* entity, float offsetX, float offsetY, float frontX, float frontY, float sideX, float sideY);
 void StoreRealTimeShadow_747400(CPhysical* ent, float a2, float a3, float a4, float a5, float a6, float a7);
 void Func_746ac0(float x0, float x1, float y0, float y1);
 void UpdatePermanentShadows();
@@ -244,8 +244,8 @@ extern unsigned char g_cdb201_d;
 extern char gCCTV;
 extern float g_cda790;
 extern char g_cdb1e5;
-extern char gNightVision;
-extern char gInfraredVision;
+extern bool gNightVision;
+extern bool gInfraredVision;
 extern float g_94d1d4;
 extern RwRaster* gRasterFrontBuffer;
 extern float gF_cdb080;
@@ -372,12 +372,12 @@ float gPfxPedValue_cdb24c; // 0xcdb24c
 unsigned gPfxInit_cdb250; // 0xcdb250 (bit 0: 0xcdb24c set)
 extern int gSavedRS_cdb1b0[10]; // 0xcdb1b0 render states 10 11 14 20 6 8 7 12 2 9
 CRealTimeShadowManager gRealTimeShadows; // 0xcdb260 (its cameras: 0xcdb2a4 and 0xcdb2ac)
-float gTc_c0d0a8[16]; // 0xc0d0a8
-float gTc_c0d068[16]; // 0xc0d068
-float gTc[16]; // 0xc0d1a8
+float gShadowDisplacementX[16]; // 0xc0d0a8 name: Android CTimeCycle::m_fShadowDisplacementX
+float gShadowDisplacementY[16]; // 0xc0d068 name: Android CTimeCycle::m_fShadowDisplacementY (arrays in reverse Android order; argument order of StoreShadowForPedObject)
+float gShadowFrontX[16]; // 0xc0d1a8 name: Android CTimeCycle::m_fShadowFrontX (next to gShadowFrontY; first front argument of StoreShadowForPedObject)
 float gShadowFrontY[16]; // 0xc0d168 name: Android CTimeCycle::m_fShadowFrontY (StoreRealTimeShadow argument order)
-float gTc_c0d128[16]; // 0xc0d128
-float gTc_c0d0e8[16]; // 0xc0d0e8
+float gShadowSideX[16]; // 0xc0d128 name: Android CTimeCycle::m_fShadowSideX
+float gShadowSideY[16]; // 0xc0d0e8 name: Android CTimeCycle::m_fShadowSideY
 void* gShadowTextures[12]; // 0xcdb2f0 car, ped, heli, bike, rcbaron, exp, headlight(1), blood, hand, wincrack, lamp
 float g_cd8bd4 = g_94d184 * 10.0; // 0xcd8bd4
 float g_94d334 = 0.0004f; // 0x94d334
@@ -1144,8 +1144,8 @@ void CRealTimeShadowManager::Update() {
         }
         shadows[i]->Update();
         int t = gTimeCycleIndex;
-        StoreRealTimeShadow_747400(shadows[i]->owner, gTc_c0d0a8[t], gTc_c0d068[t], gTc[t], gShadowFrontY[t],
-                                   gTc_c0d128[t], gTc_c0d0e8[t]);
+        StoreRealTimeShadow_747400(shadows[i]->owner, gShadowDisplacementX[t], gShadowDisplacementY[t], gShadowFrontX[t], gShadowFrontY[t],
+                                   gShadowSideX[t], gShadowSideY[t]);
     }
     for (int i = 0; i < 16; i++)
         shadows[i]->field_4 = 0;

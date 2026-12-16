@@ -135,10 +135,10 @@ float Func_41cb30(float arg0) {
 }
 
 // 0x41cb50
-float Sin_41cb50(float a) { return sin(a); }
+float Sin(float a) { return sin(a); }
 
 // 0x41cb70
-float Cos_41cb70(float a) { return cos(a); }
+float Cos(float a) { return cos(a); }
 
 // 0x41cb90
 CVector* CMatrix::Func_41cb90() { return &right; }
@@ -157,7 +157,7 @@ void CEntity::Func_41cbb0(char status) { m_typeStatus = status * '\b' | m_typeSt
 unsigned GetTimeElapsedInMilliseconds() { return (unsigned)(gTimeStep / 50.0 * 1000.0); }
 
 // 0x41cc20
-float GetTimeStep_41cc20() { return gTimeStep; }
+float GetTimeStepOutOfLine() { return gTimeStep; }
 
 // 0x41cc30
 // out-of-line copy of an inline accessor (used by unoptimised code): the raw m_matrix field

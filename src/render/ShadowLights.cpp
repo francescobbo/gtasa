@@ -68,7 +68,7 @@
 // Boundary: unproven: objmap medium (run 0x73eab0-0x74c880: shadows, lights, post effects). Split by theme into address runs; RealTimeShadow owns the 0x89cbd0.. globals.
 void RenderOneXLUSprite_Rotate_Aspect(float x, float y, float z, float w, float h, unsigned char r, unsigned char g, unsigned char b, short a, float rhw, float rot, unsigned char a2); // 0x7557e0
 
-extern float gFlt_943ff0;
+extern float gfLaRiotsLightMult;
 void Func_762e20();
 void Func_762de0();
 void Func_742fd0();
@@ -86,9 +86,9 @@ void RestoreRenderStates();
 int Im2DRenderPrimitive(int type, void* verts, int n);
 extern int gD_cdb08c;
 extern int gD_cdb090;
-extern char gNightVision;
+extern bool gNightVision;
 extern int g_cdb230;
-extern char gInfraredVision;
+extern bool gInfraredVision;
 extern char gPfxFade;
 extern char gCCTV;
 extern char gWaterFogScript;
@@ -151,10 +151,10 @@ void FlushSpriteBatch();
 bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear);
 bool CanUseStencilShadows();
 extern float gSunDirs[16][3];
-extern float gTc_c0d128[16];
-extern float gTc_c0d0e8[16];
+extern float gShadowSideX[16];
+extern float gShadowSideY[16];
 extern CPermanentShadow gPermShadows_ce5b30[48];
-float Func_5b5f80(unsigned char packed, float scale);
+float BlendLightingNibbles(unsigned char packed, float scale);
 extern CPolyBunch* gShadowPolyFree;
 extern short gShadowIndices_cdb2b8[24];
 CVector* FindPlayerCoors(CVector* out, int player);
@@ -179,7 +179,7 @@ void Func_7402e0(char on);
 void ScriptDarknessFilterSwitch(char fade, int alpha);
 void Func_740300(char a0);
 void Func_740360(char a0);
-void Func_7404a0();
+void NightVisionSetLights();
 void Func_7405f0();
 void Func_7421d0(unsigned char a);
 void ScriptResetForEffects();
@@ -188,8 +188,8 @@ void ScanLines_742220();
 void Func_73f080();
 bool GetGroundZCached_73f090(float x, float y, float z, float* out);
 float IntPow(float x, int n);
-void Func_7404e0(CPed* ped);
-void Func_7405d0();
+void InfraredPedColour(CPed* ped);
+void InfraredSetLights();
 void Func_740610();
 void HeatHazeFX(float intensity, bool mask);
 void Radiosity(unsigned limit, int filterPasses, int renderPasses, int alpha);
@@ -232,7 +232,7 @@ void Func_746e20(float x, float y, float a, float* o0, float* o1, float* o2, flo
 void StoreCarLightShadows();
 void RenderStoredShadows();
 void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind);
-void Func_747290(CEntity* entity, float offsetX, float offsetY, float frontX, float frontY, float sideX, float sideY);
+void StoreShadowForPedObject(CEntity* entity, float offsetX, float offsetY, float frontX, float frontY, float sideX, float sideY);
 void StoreRealTimeShadow_747400(CPhysical* ent, float a2, float a3, float a4, float a5, float a6, float a7);
 void Func_746ac0(float x0, float x1, float y0, float y1);
 void UpdatePermanentShadows();
@@ -316,12 +316,12 @@ extern int gShadowGradientFrom_94d360;
 extern int gShadowGradientTo_94d364;
 extern int gSavedRS_cdb1b0[10];
 extern CRealTimeShadowManager gRealTimeShadows;
-extern float gTc_c0d0a8[16];
-extern float gTc_c0d068[16];
-extern float gTc[16];
+extern float gShadowDisplacementX[16];
+extern float gShadowDisplacementY[16];
+extern float gShadowFrontX[16];
 extern float gShadowFrontY[16];
-extern float gTc_c0d128[16];
-extern float gTc_c0d0e8[16];
+extern float gShadowSideX[16];
+extern float gShadowSideY[16];
 extern float gFogSizes_94d190[8];
 extern CPolyBunch* gShadowPolyFree;
 extern int gReservedIndices_cdb320;
@@ -371,8 +371,8 @@ extern unsigned char g_cdb201_d; // 0xcdb201
 extern char gCCTV; // 0xcdb1eb
 float g_cda790; // 0xcda790
 char g_cdb1e5; // 0xcdb1e5
-char gNightVision; // 0xcdb1e6 name: Android CPostEffects::m_bNightVision
-char gInfraredVision; // 0xcdb1e7 name: Android CPostEffects::m_bInfraredVision
+bool gNightVision; // 0xcdb1e6 name: Android CPostEffects::m_bNightVision
+bool gInfraredVision; // 0xcdb1e7 name: Android CPostEffects::m_bInfraredVision
 float g_94d1d4 = 1.0f; // 0x94d1d4
 RwRaster* gRasterFrontBuffer; // 0xcdb208 name: Android PostEffects.cpp pRasterFrontBuffer
 float gF_cdb080; // 0xcdb080
@@ -712,5 +712,5 @@ void RenderFogEffect() {
 
 bool CanUseStencilShadows();                      // 0x7587a0
 extern float gSunDirs[16][3];       // 0xc0fc58
-extern float gTc_c0d128[16];               // 0xc0d128
-extern float gTc_c0d0e8[16];               // 0xc0d0e8
+extern float gShadowSideX[16];               // 0xc0d128
+extern float gShadowSideY[16];               // 0xc0d0e8

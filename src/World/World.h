@@ -21,10 +21,18 @@ bool IsLineOfSightClear(CVector* s, CVector* e, bool b, bool v, bool p, bool o, 
 // the nearest hit along the line; true when something was hit
 bool ProcessLineOfSight(CVector* s, CVector* e, CColPoint* colPoint, CEntity** hit, bool b, bool v, bool p, bool o, bool d,
                         bool a11, bool a12, bool a13); // 0x584a90
-extern CColPoint g_c2e008[32];  // 0xc2e008 col points (0x417140's output when the caller only tests); 32 = gap to 0xc2e588 / 0x2c
+extern CColPoint gSharedTempColPoints[32];  // 0xc2e008 col points (0x417140's output when the caller only tests); 32 = gap to 0xc2e588 / 0x2c
 
 class CVehicle;
 class CPed;
 // the nearest random driven vehicle / random alive ped to (x, y) (2d; z is not read) that faces (tx, ty, tz)
 CVehicle* Func_57ff10(float x, float y, float z, float tx, float ty, float tz); // 0x57ff10
 CPed* Func_580060(float x, float y, float z, float tx, float ty, float tz);     // 0x580060
+
+// Defined in World.cpp
+void ClearScanCodes(); // 0x57c660
+int FindPlayerByRemoteVehicle(CVehicle* v); // 0x57d1d0
+void FindObjectsByPositionInRange(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
+float FindGroundZFor2DCoord(float a, float b); // 0x5829f0
+float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50 (GroundZ)
+extern char bForceProcessControl; // 0xc100b6

@@ -37,13 +37,13 @@
 #include "World.h"
 char gPedGroupActive[8]; // 0xc96768
 WeaponEffectRecord gWeaponEffects_d162e8[21]; // 0xd162e8
-float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
 float Func_62f090();                                                                                          // 0x62f090
 bool Func_624980(CVector* pos, float radius, int max, CEntity** out, bool vehicles, bool peds, bool objects); // 0x624980
 int Func_62ef20(short type);                                                                                  // 0x62ef20 a model for the ped type
 CPed* AddPed(int pedType, int model, CVector* pos, bool b);                                                   // 0x6301e0 creates a ped
-void RemovePed_62e8f0(CEntity* e);                                                                            // 0x62e8f0 removes a ped
-float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2);                             // 0x54cae0 angle between points
+void RemovePedFromWorld(CEntity* e);                                                                            // 0x62e8f0 removes a ped
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2);                             // 0x54cae0 angle between points
 void SetClumpPluginInt(void* obj, int v);                                                                     // 0x767200
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit);                                         // 0x582a50 ground z
 void ClearBlip(unsigned type, int entity);                                       // 0x5a52d0 (Radar.cpp; blip removal for a ped handle)
@@ -947,18 +947,18 @@ char CPlacer_6196d0::Func_619130(int pedType, int n, CVector* pos, int type) {
             continue;
         CPed* p = AddPed(pedType, model, &at, 0);
         if (!p) {
-            RemovePed_62e8f0(0); // sic: removes nothing
+            RemovePedFromWorld(0); // sic: removes nothing
             continue;
         }
         peds[made++] = p;
-        float h = GetRadianAngleBetweenPoints_54cae0(pos->x, pos->y, at.x, at.y);
+        float h = GetRadianAngleBetweenPoints(pos->x, pos->y, at.x, at.y);
         p->m_fCurrentRotation = h;
         p->m_fAimingRotation = h;
         SetClumpPluginInt(p->m_rwObject, 0);
     }
     if (made < 1) {
         for (int k = 0; k < made; k++)
-            RemovePed_62e8f0(peds[k]);
+            RemovePedFromWorld(peds[k]);
         return false;
     }
     CPedGroup* grp = &gPedGroups[g];
@@ -1180,7 +1180,7 @@ void CPedIK::Func_619d50(CAnimBlendFrameData* frame, float* ang, bool replace) {
     m_ped->m_nSecondPedFlags |= 0x4000;
 }
 
-float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
 // 0x619de0
 void CPedIK::Func_619de0(CVector* target, float s) {
     CPed* p = m_ped;
@@ -1197,11 +1197,11 @@ void CPedIK::Func_619de0(CVector* target, float s) {
     o.x += m->at.x * k;
     o.y += m->at.y * k;
     o.z += m->at.z * k;
-    float yaw = GetRadianAngleBetweenPoints_54cae0(target->x, target->y, o.x, o.y);
+    float yaw = GetRadianAngleBetweenPoints(target->x, target->y, o.x, o.y);
     float dx = o.x - target->x;
     float dy = o.y - target->y;
     float dist = sqrt(dx * dx + dy * dy);
-    float pitch = GetRadianAngleBetweenPoints_54cae0(target->z, dist, o.z, 0.0f);
+    float pitch = GetRadianAngleBetweenPoints(target->z, dist, o.z, 0.0f);
     Func_619b30(yaw, pitch, false, s);
 }
 
@@ -1559,17 +1559,17 @@ char CPlacer_6196d0::Func_6186a0(int a0, int a1, CVector* a2, int type) {
         if (h < ps[2])
             h = ps[2];
         if (!onGround) {
-            RemovePed_62e8f0((CEntity*)np);
+            RemovePedFromWorld((CEntity*)np);
             continue;
         }
         float dh = fabs(h - first->GetPosition()->z);
         if (dh > 1.0f) {
-            RemovePed_62e8f0((CEntity*)np);
+            RemovePedFromWorld((CEntity*)np);
             continue;
         }
         float pos2[3] = {ps[0], ps[1], h};
         if (!IsLineOfSightClear((CVector*)pos2, first->GetPosition(), 1, 1, 1, 1, 1, 1, 1)) {
-            RemovePed_62e8f0((CEntity*)np);
+            RemovePedFromWorld((CEntity*)np);
             continue;
         }
         np->SetPosn(ps[0], ps[1], h);
@@ -1676,19 +1676,19 @@ char CPlacer_6196d0::Func_618be0(int a0, int a1, CVector* a2, int type) {
             continue;
         CPed* np = AddPed(a0, model, (CVector*)cand, 0);
         if (!np) {
-            RemovePed_62e8f0(0); // sic: the original calls the removal with a null ped here
+            RemovePedFromWorld(0); // sic: the original calls the removal with a null ped here
             continue;
         }
         peds[placed++] = np;
         // heading of the ped towards the group's first spot, from p to the spot (both fields, as the original stores them)
-        float ang = GetRadianAngleBetweenPoints_54cae0(p->x, p->y, cand[0], cand[1]);
+        float ang = GetRadianAngleBetweenPoints(p->x, p->y, cand[0], cand[1]);
         np->m_fCurrentRotation = ang;
         np->m_fAimingRotation = ang;
         SetClumpPluginInt(np->m_rwObject, 0);
     }
     if (placed == 0) {
         for (int i = 0; i < placed; i++)
-            RemovePed_62e8f0((CEntity*)peds[i]);
+            RemovePedFromWorld((CEntity*)peds[i]);
         return 0;
     }
     CPedGroup* grp = &gPedGroups[g];

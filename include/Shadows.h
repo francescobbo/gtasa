@@ -33,7 +33,7 @@ struct CStaticShadow {
 };
 typedef char CStaticShadow_size_check[sizeof(CStaticShadow) == 0x40 || sizeof(void*) != 4 ? 1 : -1];
 // a permanent shadow: the first free slot, else the oldest small one (front and side under 0.5) (RealTimeShadow.cpp)
-void AddPermanentShadow_746680(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
+void AddPermanentShadow(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
                                short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist,
                                unsigned life, float scale); // 0x746680
 void Func_746350(int a0); // 0x746350 empty (RealTimeShadow.cpp)
@@ -70,3 +70,18 @@ struct CPermanentShadow {
 typedef char CPermanentShadow_size_check[sizeof(CPermanentShadow) == 0x38 || sizeof(void*) != 4 ? 1 : -1];
 
 extern void* gShadowTextures[12]; // 0xcdb2f0
+
+// Defined in RealTimeShadow.cpp
+extern float gShadowDisplacementY[16]; // 0xc0d068
+extern float gShadowDisplacementX[16]; // 0xc0d0a8
+extern float gShadowSideY[16]; // 0xc0d0e8
+extern float gShadowSideX[16]; // 0xc0d128
+extern float gShadowFrontY[16]; // 0xc0d168
+extern float gShadowFrontX[16]; // 0xc0d1a8
+
+// Defined in StaticShadows.cpp
+class CEntity;
+class CVehicle;
+void StoreShadowForPedObject(CEntity* e, float a, float b, float c, float d, float e2, float f); // 0x747290
+void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind); // 0x74b5d0 (RealTimeShadow.cpp)
+extern float gRtShadowRange2; // 0xcdb32c

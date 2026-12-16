@@ -1210,7 +1210,7 @@ all source/header bytes equal the live campaign tree. Compiler flags were unchan
 - CrossProductTo is the explicit-destination function at 0x5b3220. CrossProduct
   returns a value through one inline convenience wrapper; removed CrossProductV
   and the duplicate out-of-line value wrapper. Updated typed call sites, including
-  Glass's macro. g_ca8298 is no longer declared by the vector header (only
+  Glass's macro. vecTURBAR is no longer declared by the vector header (only
   Automobile.cpp owns/uses it). Header order is now by operation, not address.
 - All 124 affected units compile; all 3,420 prior MATCHes in 5,864 checked
   functions survive, zero new MATCHes. Changed-API relocation checks: 12 OK,
@@ -2265,7 +2265,7 @@ git show 2bd32b7:src/unit_6e3ee0.cpp > "$previous"
 python3 -I tools/shape.py 6e7b10 "$previous" src/unit_6e3ee0.cpp --vs
 python3 -I tools/score.py 6e7b10 --try "$previous" src/unit_6e3ee0.cpp
 python3 -I tools/c2.py 6e7b10 regs --src "$previous" --all-classes --why _real@3f800000
-python3 -I tools/c2.py 6e7b10 il --at '@FgCodeMotion@4,@Encode@4' --grep 's0=(\?Func_4258f0|__CIpow|asin)'
+python3 -I tools/c2.py 6e7b10 il --at '@FgCodeMotion@4,@Encode@4' --grep 's0=(\?MapCouldMoveInThisArea|__CIpow|asin)'
 ```
 
 ## 2026-11-30 CBike::ProcessControl, matrix force at 0x6e8774

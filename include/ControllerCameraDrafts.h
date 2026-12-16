@@ -157,7 +157,6 @@ extern unsigned char __cdecl Cam1stPersonForPlayer();                           
 class CPed* FindNearestTargetEntityWithScreenCoors(float sx, float sy, float radius, CVector pos, float* outX, float* outY); // 0x7715e0 (FindTarget draft name; pos by value: the callers copy a CVector)
 extern CEntity* __cdecl PickTargetForHeatSeekingMissile(CVector, CVector, float, CEntity*, int, CEntity*);                              // 0x772c40
 extern void __cdecl MarkTarget(int, CVector, unsigned char, unsigned char, unsigned char, unsigned char, float, char);                   // 0x775f30
-extern int __cdecl DraftCall_00853e0c(...);                                                                                             // 0x853e0c
 extern int __cdecl _ftol2_sse(...);                                                                                             // 0x853e30 _ftol2_sse (st0 in, eax out)
 extern double __cdecl DraftCall_00854700(...);                                                                                          // 0x854700
 extern double __cdecl __CIatan2(...);                                                                                          // 0x8547ea

@@ -102,7 +102,7 @@ void Func_465150() { gRespawnBasePointOverridden = 0; }
 
 CVector gPos; // 0xabadb4
 extern float gExtraHospitalRestartHeading;               // 0xabac04
-float Func_56f540(unsigned short stat); // 0x56f540
+float GetStatValue(unsigned short stat); // 0x56f540
 
 // 0x465160
 void Func_465160(CVector pos, CVector* outPos, float* outHeading) {
@@ -131,7 +131,7 @@ void Func_465160(CVector pos, CVector* outPos, float* outHeading) {
     int posZone = GetLevelFromPosition(&pos.x);
     float bestDist = 1e+07f;
     for (unsigned short i = 0; i < gNumHospitalRestarts; i++) {
-        if ((double)gListAValue[i] <= Func_56f540(0xb5)) {
+        if ((double)gListAValue[i] <= GetStatValue(0xb5)) {
             float dx = pos.x - gListAPos[i].x;
             float dy = pos.y - gListAPos[i].y;
             float dz = pos.z - gListAPos[i].z;
@@ -181,7 +181,7 @@ void Func_465390(CVector pos, CVector* outPos, float* outHeading) {
     int posZone = GetLevelFromPosition(&pos.x);
     float bestDist = 99999.9f;
     for (unsigned short i = 0; i < gNumPoliceRestarts; i++) {
-        if ((float)gListBValue[i] <= Func_56f540(0xb5)) {
+        if ((float)gListBValue[i] <= GetStatValue(0xb5)) {
             float dx = pos.x - gListBPos[i].x;
             float dy = pos.y - gListBPos[i].y;
             float dz = pos.z - gListBPos[i].z;

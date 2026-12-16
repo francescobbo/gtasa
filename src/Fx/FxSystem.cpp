@@ -199,8 +199,9 @@ void CFxSystem::AddParticleMat(RwMatrix_fx* m, CVector* vel, float time, CFxPrtM
         m_prims[i]->AddParticleMat(m, vel, time, mult, rotation, b, local);
 }
 
+// name: Android FxSystem_c::SetOffsetPos(RwV3d*)
 // 0x4b1ca0
-RwMatrix* CFxSystem::Func_4b1ca0(CVector* p0) {
+RwMatrix* CFxSystem::SetOffsetPos(CVector* p0) {
     m_local.pos.x = p0->x;
     m_local.pos.y = p0->y;
     m_local.pos.z = p0->z;
@@ -224,8 +225,9 @@ void CFxSystem::SetConstTime(unsigned char on, float time) {
 // 0x4b1d40
 void CFxSystem::SetRateMult(float m) { m_rateMult = (unsigned short)(m * 1000.0f); }
 
+// name: Android FxSystem_c::SetVelAdd(RwV3d*)
 // 0x4b1dc0
-void CFxSystem::Func_4b1dc0(CVector* p0) {
+void CFxSystem::SetVelAdd(CVector* p0) {
     m_velocity = *p0;
 }
 
@@ -354,8 +356,9 @@ void CFxSystem::DoFxAudio(CVector pos) {
         m_audio.AddAudioEvent(0x8c, &pos);
 }
 
+// name: Android FxSystem_c::SetMatrix(RwMatrixTag*)
 // 0x4b1c70
-void CFxSystem::Func_4b1c70(RwMatrix* m) {
+void CFxSystem::SetMatrix(RwMatrix* m) {
     if (m_ownsParent != 0) {
         *m_parent = *m; // the 16 dwords are copied
         return;
@@ -391,8 +394,9 @@ void Func_4b2060(CFxParticle* param_1, int param_2, float** param_3) {
     return;
 }
 
+// name: Android FxSystem_c::EnablePrim(int, unsigned char)
 // 0x4b1c50
-void CFxSystem::Func_4b1c50(int param_2, unsigned char param_3) {
+void CFxSystem::EnablePrim(int param_2, unsigned char param_3) {
     m_prims[param_2]->Func_4b1560((char)param_3);
 }
 
@@ -443,8 +447,9 @@ void CAEAudioEntity::Func_4b1570() { this->~CAEAudioEntity(); }
 // 0x4b1d80
 void CFxSystem::SetTimeMult(float m) { m_timeMult = (unsigned short)(m * 1000.0f); }
 
+// name: Android FxSystem_c::CopyParentMatrix()
 // 0x4b1f40
-void CFxSystem::Func_4b1f40() {
+void CFxSystem::CopyParentMatrix() {
     RwMatrix* old = m_parent;
     m_parent = RwMatrixCreate();
     memcpy(m_parent, ((void*)old), 0x40);

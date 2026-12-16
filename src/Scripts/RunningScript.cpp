@@ -1,5 +1,7 @@
-// Boundary: unproven: objmap low confidence; split by CRunningScript members (mangled names). gta-reversed addresses and names were not used as proof.
+// Scope arguments are 2 for global variables and 1 for locals. The dispatcher and its
+// readers share a unit: MSVC keeps ECX across calls at 0x46b04a and 0x46b053.
 #include "PlayerInfo.h"
+#include "TextFunctions.h" // 0x6ccaa0 PrintMessageNow
 #include "Common.h"
 #include "Pad.h"
 #include "ScriptParam.h"
@@ -179,7 +181,7 @@ void RemoveReferencesToDeletedObject(CEntity* e);                               
 void HighlightImportantArea(intptr_t id, float x1, float y1, float x2, float y2, float z); // 0x48b370
 void WorldAdd(class CEntity* e);                                                           // 0x57c410
 float FindGroundZFor2DCoord(float x, float y);                                             // 0x5829f0
-// commands 100-199; written lazily: a command not written yet stops at its original case label
+// commands 100-199
 char Func_4317b0_41e(CEntity* v, CVector* destination, int, int water); // 0x4317b0
 void JoinCarWithRoadSystem(CVehicle* v);                                // 0x4314d0
 class CBoat;
@@ -189,9 +191,9 @@ class CBoat;
 // entity released by type, and the ped-type relationships 24..31 cleared
 extern CAudioEngine AudioEngine;                               // 0x93c998
 extern CFireMgr gFireManager;                                  // 0xbff250
-void Func_706060(char a0);                                     // 0x706060
-void Func_706e20();                                            // 0x706e20
-void Func_701af0(char on);                                     // 0x701af0
+void DisableRandomTrains(char a0);                                     // 0x706060
+void ReleaseMissionTrains();                                            // 0x706e20
+void SwitchAmbientPlanes(bool on);                                     // 0x701af0
 void Func_585ee0(bool off);                                    // 0x585ee0
 void ClearSpecificZonesToTriggerGangWar();                     // 0x446f00
 void Func_44bb30(char a0);                                     // 0x44bb30
@@ -256,114 +258,11 @@ void ResetCommandState();                                      // 0x475b50
 // ProcessCommandsNtoN+99 member functions, one per hundred opcodes (data at 0x914bb0)
 typedef char (CRunningScript::*CommandFn_46e)(int command);
 
-// commands 200-299; written lazily: a command not written yet stops at its original case label
+// commands 200-299
 void RemoveKeptCar(CEntity* v); // 0x425690
 extern char gFailCurrentMission;
 extern char gScriptSpace[0x41ac8];
 int gMissionLocals[0x400]; // 0xac02d0
-static const unsigned kCases_46af70[100] = {
-    // original case labels (jump table 0x46bb58)
-    0x46afa2,
-    0x46afb6,
-    0x46afe3,
-    0x46b00a,
-    0x46b048,
-    0x46b073,
-    0x46b09f,
-    0x46b0cb,
-    0x46b0f7,
-    0x46b123,
-    0x46b151,
-    0x46b17c,
-    0x46b180,
-    0x46b1ac,
-    0x46b1c9,
-    0x46b1f5,
-    0x46b1f9,
-    0x46b228,
-    0x46b245,
-    0x46b274,
-    0x46b278,
-    0x46b2a7,
-    0x46b2c4,
-    0x46b2c8,
-    0x46b2cc,
-    0x46b306,
-    0x46b30a,
-    0x46b322,
-    0x46b33a,
-    0x46b350,
-    0x46b369,
-    0x46b36d,
-    0x46b371,
-    0x46b3a3,
-    0x46b3d5,
-    0x46b404,
-    0x46b41f,
-    0x46b435,
-    0x46b449,
-    0x46b462,
-    0x46b466,
-    0x46b48a,
-    0x46b48e,
-    0x46b4b0,
-    0x46b4d2,
-    0x46b4f2,
-    0x46b512,
-    0x46b516,
-    0x46b51a,
-    0x46b53e,
-    0x46b562,
-    0x46b584,
-    0x46b5a6,
-    0x46b5c6,
-    0x46b5e6,
-    0x46b606,
-    0x46b626,
-    0x46b64a,
-    0x46b64e,
-    0x46b66e,
-    0x46b68e,
-    0x46bb42,
-    0x46bb42,
-    0x46bb42,
-    0x46bb42,
-    0x46bb42,
-    0x46b692,
-    0x46b6b6,
-    0x46b6da,
-    0x46b6fa,
-    0x46b71a,
-    0x46bb42,
-    0x46bb42,
-    0x46bb42,
-    0x46bb42,
-    0x46bb42,
-    0x46bb42,
-    0x46b73a,
-    0x46b76d,
-    0x46b7ac,
-    0x46b7ea,
-    0x46b822,
-    0x46b84a,
-    0x46b865,
-    0x46bb42,
-    0x46bb42,
-    0x46bb42,
-    0x46bb42,
-    0x46b9bc,
-    0x46b9e4,
-    0x46b9fd,
-    0x46ba25,
-    0x46ba3e,
-    0x46ba66,
-    0x46ba7f,
-    0x46baa7,
-    0x46bac0,
-    0x46bae8,
-    0x46bb01,
-    0x46bb29,
-};
 static CPed* PedAt_46ad(int h) {
     return gPedPool->GetAtRef(h);
 }
@@ -945,6 +844,1335 @@ void CRunningScript::GivePedScriptedTask(int pedHandle, void* task, int command)
     } else {
         gSequences[gOpenSequence].AddTask((CTask*)task);
     }
+}
+
+extern char gStoreVehicleWasRandom;
+extern int gStoreVehicleIndex;
+
+// a script parameter read or written as a float (the parameters are untyped 4-byte values)
+static inline float& ScriptParamF(int i) { return gScriptParams[i].fParam; }
+char gMissionActive; // 0xabbe2a
+static __forceinline bool PedInVehicle_46e2(CPed* ped) { return (ped->m_nPedFlags & 0x100) && ped->m_pVehicle; }
+static __forceinline int PedHandle_46e2(CPed* ped) {
+    int i = gPedPool->GetIndex(ped);
+    return (i << 8) + gPedPool->GetFlagsByte(i);
+}
+
+// 0x46af70
+char CRunningScript::ProcessCommands0To99(int command) {
+    int *global, *global2;
+    int *local, *local2;
+    bool result;
+    switch (command) {
+        case 0x00: // nop
+            return 0;
+        case 0x01: // wait
+            CollectParameters(1);
+            wakeTime = gScriptParams[0].iParam + gTimeMs;
+            return 1;
+        case 0x02: // goto
+            CollectParameters(1);
+            UpdatePC(gScriptParams[0].iParam);
+            return 0;
+        case 0x03: // shake cam (ms * 0.001)
+            CollectParameters(1);
+            CamShakeNoPos(&gCamera, gScriptParams[0].iParam * 0.001f);
+            return 0;
+        case 0x04:
+            global = GetPointerToScriptVariable(2);
+            CollectParameters(1);
+            *global = gScriptParams[0].iParam;
+            return 0;
+        case 0x05:
+            global = GetPointerToScriptVariable(2);
+            CollectParameters(1);
+            *(float*)global = gScriptParams[0].fParam;
+            return 0;
+        case 0x06:
+            local = GetPointerToScriptVariable(1);
+            CollectParameters(1);
+            *local = gScriptParams[0].iParam;
+            return 0;
+        case 0x07:
+            local = GetPointerToScriptVariable(1);
+            CollectParameters(1);
+            *(float*)local = gScriptParams[0].fParam;
+            return 0;
+        case 0x08:
+            global = GetPointerToScriptVariable(2);
+            CollectParameters(1);
+            *global += gScriptParams[0].iParam;
+            return 0;
+        case 0x09:
+            global = GetPointerToScriptVariable(2);
+            CollectParameters(1);
+            *(float*)global += gScriptParams[0].fParam;
+            return 0;
+        case 0x0a:
+            local = GetPointerToScriptVariable(1);
+            CollectParameters(1);
+            *local += gScriptParams[0].iParam;
+            return 0;
+        case 0x0b:
+            local = GetPointerToScriptVariable(1);
+            CollectParameters(1);
+            *(float*)local += gScriptParams[0].fParam;
+            return 0;
+        case 0x0c:
+            global = GetPointerToScriptVariable(2);
+            CollectParameters(1);
+            *global -= gScriptParams[0].iParam;
+            return 0;
+        case 0x0d:
+            global = GetPointerToScriptVariable(2);
+            CollectParameters(1);
+            *(float*)global -= gScriptParams[0].fParam;
+            return 0;
+        case 0x0e:
+            local = GetPointerToScriptVariable(1);
+            CollectParameters(1);
+            *local -= gScriptParams[0].iParam;
+            return 0;
+        case 0x0f:
+            local = GetPointerToScriptVariable(1);
+            CollectParameters(1);
+            *(float*)local -= gScriptParams[0].fParam;
+            return 0;
+        case 0x10:
+            global = GetPointerToScriptVariable(2);
+            CollectParameters(1);
+            *global *= gScriptParams[0].iParam;
+            return 0;
+        case 0x11:
+            global = GetPointerToScriptVariable(2);
+            CollectParameters(1);
+            *(float*)global *= gScriptParams[0].fParam;
+            return 0;
+        case 0x12:
+            local = GetPointerToScriptVariable(1);
+            CollectParameters(1);
+            *local *= gScriptParams[0].iParam;
+            return 0;
+        case 0x13:
+            local = GetPointerToScriptVariable(1);
+            CollectParameters(1);
+            *(float*)local *= gScriptParams[0].fParam;
+            return 0;
+        case 0x14:
+            global = GetPointerToScriptVariable(2);
+            CollectParameters(1);
+            *global /= gScriptParams[0].iParam;
+            return 0;
+        case 0x15:
+            global = GetPointerToScriptVariable(2);
+            CollectParameters(1);
+            *(float*)global /= gScriptParams[0].fParam;
+            return 0;
+        case 0x16:
+            local = GetPointerToScriptVariable(1);
+            CollectParameters(1);
+            *local /= gScriptParams[0].iParam;
+            return 0;
+        case 0x17:
+            local = GetPointerToScriptVariable(1);
+            CollectParameters(1);
+            *(float*)local /= gScriptParams[0].fParam;
+            return 0;
+        case 0x18:
+            global = GetPointerToScriptVariable(2);
+            CollectParameters(1);
+            UpdateCompareFlag(*global > gScriptParams[0].iParam);
+            return 0;
+        case 0x19:
+            local = GetPointerToScriptVariable(1);
+            CollectParameters(1);
+            UpdateCompareFlag(*local > gScriptParams[0].iParam);
+            return 0;
+        case 0x1a:
+            CollectParameters(1);
+            global = GetPointerToScriptVariable(2);
+            UpdateCompareFlag(gScriptParams[0].iParam > *global);
+            return 0;
+        case 0x1b:
+            CollectParameters(1);
+            local = GetPointerToScriptVariable(1);
+            UpdateCompareFlag(gScriptParams[0].iParam > *local);
+            return 0;
+        case 0x1c:
+            global = GetPointerToScriptVariable(2);
+            global2 = GetPointerToScriptVariable(2);
+            UpdateCompareFlag(*global > *global2);
+            return 0;
+        case 0x1d:
+            local = GetPointerToScriptVariable(1);
+            local2 = GetPointerToScriptVariable(1);
+            UpdateCompareFlag(*local > *local2);
+            return 0;
+        case 0x1e:
+            global = GetPointerToScriptVariable(2);
+            local = GetPointerToScriptVariable(1);
+            UpdateCompareFlag(*global > *local);
+            return 0;
+        case 0x1f:
+            local = GetPointerToScriptVariable(1);
+            global = GetPointerToScriptVariable(2);
+            UpdateCompareFlag(*local > *global);
+            return 0;
+        case 0x20:
+            global = GetPointerToScriptVariable(2);
+            CollectParameters(1);
+            result = *(float*)global > gScriptParams[0].fParam;
+            UpdateCompareFlag(result);
+            return 0;
+        case 0x21:
+            local = GetPointerToScriptVariable(1);
+            CollectParameters(1);
+            result = *(float*)local > gScriptParams[0].fParam;
+            UpdateCompareFlag(result);
+            return 0;
+        case 0x22:
+            CollectParameters(1);
+            global = GetPointerToScriptVariable(2);
+            result = gScriptParams[0].fParam > *(float*)global;
+            UpdateCompareFlag(result);
+            return 0;
+        case 0x23:
+            CollectParameters(1);
+            local = GetPointerToScriptVariable(1);
+            result = gScriptParams[0].fParam > *(float*)local;
+            UpdateCompareFlag(result);
+            return 0;
+        case 0x24:
+            global = GetPointerToScriptVariable(2);
+            global2 = GetPointerToScriptVariable(2);
+            result = *(float*)global > *(float*)global2;
+            UpdateCompareFlag(result);
+            return 0;
+        case 0x25:
+            local = GetPointerToScriptVariable(1);
+            local2 = GetPointerToScriptVariable(1);
+            result = *(float*)local > *(float*)local2;
+            UpdateCompareFlag(result);
+            return 0;
+        case 0x26:
+            global = GetPointerToScriptVariable(2);
+            local = GetPointerToScriptVariable(1);
+            result = *(float*)global > *(float*)local;
+            UpdateCompareFlag(result);
+            return 0;
+        case 0x27:
+            local = GetPointerToScriptVariable(1);
+            global = GetPointerToScriptVariable(2);
+            result = *(float*)local > *(float*)global;
+            UpdateCompareFlag(result);
+            return 0;
+        case 0x28:
+            global = GetPointerToScriptVariable(2);
+            CollectParameters(1);
+            UpdateCompareFlag(*global >= gScriptParams[0].iParam);
+            return 0;
+        case 0x29:
+            local = GetPointerToScriptVariable(1);
+            CollectParameters(1);
+            UpdateCompareFlag(*local >= gScriptParams[0].iParam);
+            return 0;
+        case 0x2a:
+            CollectParameters(1);
+            global = GetPointerToScriptVariable(2);
+            UpdateCompareFlag(gScriptParams[0].iParam >= *global);
+            return 0;
+        case 0x2b:
+            CollectParameters(1);
+            local = GetPointerToScriptVariable(1);
+            UpdateCompareFlag(gScriptParams[0].iParam >= *local);
+            return 0;
+        case 0x2c:
+            global = GetPointerToScriptVariable(2);
+            global2 = GetPointerToScriptVariable(2);
+            UpdateCompareFlag(*global >= *global2);
+            return 0;
+        case 0x2d:
+            local = GetPointerToScriptVariable(1);
+            local2 = GetPointerToScriptVariable(1);
+            UpdateCompareFlag(*local >= *local2);
+            return 0;
+        case 0x2e:
+            global = GetPointerToScriptVariable(2);
+            local = GetPointerToScriptVariable(1);
+            UpdateCompareFlag(*global >= *local);
+            return 0;
+        case 0x2f:
+            local = GetPointerToScriptVariable(1);
+            global = GetPointerToScriptVariable(2);
+            UpdateCompareFlag(*local >= *global);
+            return 0;
+        case 0x30:
+            global = GetPointerToScriptVariable(2);
+            CollectParameters(1);
+            result = *(float*)global >= gScriptParams[0].fParam;
+            UpdateCompareFlag(result);
+            return 0;
+        case 0x31:
+            local = GetPointerToScriptVariable(1);
+            CollectParameters(1);
+            result = *(float*)local >= gScriptParams[0].fParam;
+            UpdateCompareFlag(result);
+            return 0;
+        case 0x32:
+            CollectParameters(1);
+            global = GetPointerToScriptVariable(2);
+            result = gScriptParams[0].fParam >= *(float*)global;
+            UpdateCompareFlag(result);
+            return 0;
+        case 0x33:
+            CollectParameters(1);
+            local = GetPointerToScriptVariable(1);
+            result = gScriptParams[0].fParam >= *(float*)local;
+            UpdateCompareFlag(result);
+            return 0;
+        case 0x34:
+            global = GetPointerToScriptVariable(2);
+            global2 = GetPointerToScriptVariable(2);
+            result = *(float*)global >= *(float*)global2;
+            UpdateCompareFlag(result);
+            return 0;
+        case 0x35:
+            local = GetPointerToScriptVariable(1);
+            local2 = GetPointerToScriptVariable(1);
+            result = *(float*)local >= *(float*)local2;
+            UpdateCompareFlag(result);
+            return 0;
+        case 0x36:
+            global = GetPointerToScriptVariable(2);
+            local = GetPointerToScriptVariable(1);
+            result = *(float*)global >= *(float*)local;
+            UpdateCompareFlag(result);
+            return 0;
+        case 0x37:
+            local = GetPointerToScriptVariable(1);
+            global = GetPointerToScriptVariable(2);
+            result = *(float*)local >= *(float*)global;
+            UpdateCompareFlag(result);
+            return 0;
+        case 0x38:
+            global = GetPointerToScriptVariable(2);
+            CollectParameters(1);
+            UpdateCompareFlag(*global == gScriptParams[0].iParam);
+            return 0;
+        case 0x39:
+            local = GetPointerToScriptVariable(1);
+            CollectParameters(1);
+            UpdateCompareFlag(*local == gScriptParams[0].iParam);
+            return 0;
+        case 0x3a:
+            global = GetPointerToScriptVariable(2);
+            global2 = GetPointerToScriptVariable(2);
+            UpdateCompareFlag(*global == *global2);
+            return 0;
+        case 0x3b:
+            local = GetPointerToScriptVariable(1);
+            local2 = GetPointerToScriptVariable(1);
+            UpdateCompareFlag(*local == *local2);
+            return 0;
+        case 0x3c:
+            global = GetPointerToScriptVariable(2);
+            local = GetPointerToScriptVariable(1);
+            UpdateCompareFlag(*global == *local);
+            return 0;
+        case 0x42:
+            global = GetPointerToScriptVariable(2);
+            CollectParameters(1);
+            result = *(float*)global == gScriptParams[0].fParam;
+            UpdateCompareFlag(result);
+            return 0;
+        case 0x43:
+            local = GetPointerToScriptVariable(1);
+            CollectParameters(1);
+            result = *(float*)local == gScriptParams[0].fParam;
+            UpdateCompareFlag(result);
+            return 0;
+        case 0x44:
+            global = GetPointerToScriptVariable(2);
+            global2 = GetPointerToScriptVariable(2);
+            result = *(float*)global == *(float*)global2;
+            UpdateCompareFlag(result);
+            return 0;
+        case 0x45:
+            local = GetPointerToScriptVariable(1);
+            local2 = GetPointerToScriptVariable(1);
+            result = *(float*)local == *(float*)local2;
+            UpdateCompareFlag(result);
+            return 0;
+        case 0x46:
+            global = GetPointerToScriptVariable(2);
+            local = GetPointerToScriptVariable(1);
+            result = *(float*)global == *(float*)local;
+            UpdateCompareFlag(result);
+            return 0;
+        case 0x4d: // goto if false
+            CollectParameters(1);
+            if (!condResult)
+                UpdatePC(gScriptParams[0].iParam);
+            return 0;
+        case 0x4e: // terminate this script
+            if (isMission)
+                gMissionActive = 0;
+            RemoveFromList(&gActiveScripts);
+            AddToList(&gIdleScripts);
+            Shutdown();
+            return 1;
+        case 0x4f: { // start new script
+            CollectParameters(1);
+            // sic: a negative offset reloads the argument slot at 0x46b7bc.
+            const volatile int& fallback = command;
+            int start = gScriptParams[0].iParam >= 0 ? gScriptParams[0].iParam : fallback;
+            CRunningScript* s = StartNewScript_469cb0(gScriptSpace + start);
+            ReadParametersForNewScript(s);
+            return 0;
+        }
+        case 0x50: // gosub
+            CollectParameters(1);
+            stack[sp++] = ip;
+            UpdatePC(gScriptParams[0].iParam);
+            return 0;
+        case 0x51: // return
+            sp--;
+            ip = stack[sp];
+            return 0;
+        case 0x52: // (debug, ignored)
+            CollectParameters(6);
+            return 0;
+        case 0x53: { // create player (index, x, y, z) -> handle
+            CollectParameters(4);
+            int idx = gScriptParams[0].iParam;
+            if (gStreamingInfo[0].loadState != 1) {
+                RequestSpecialModel(0, "player", 0x1a);
+                LoadAllRequestedModels(true);
+            }
+            SetupPlayerPed(idx);
+            gPlayerInfos[idx].m_ped->SetCharCreatedBy(2);
+            DeactivatePlayerPed(idx);
+            float x = ScriptParamF(1), y = ScriptParamF(2), z = ScriptParamF(3);
+            if (z <= -100.0)
+                z = FindGroundZFor2DCoord(x, y);
+            z += gPlayerInfos[idx].m_ped->GetDistanceFromCentreOfMassToBase();
+            gPlayerInfos[idx].m_ped->SetPosn(x, y, z);
+            CVector pos(x, y, z);
+            ClearSpaceForMissionEntity_48bfe0(&pos, gPlayerInfos[idx].m_ped);
+            ReactivatePlayerPed(idx);
+            gScriptParams[0].iParam = idx;
+            StoreParameters(1);
+            CTask* t = new CTaskSimplePlayerOnFoot;
+            gPlayerInfos[idx].m_ped->m_intelligence->GetTaskManager()->SetTask(t, 4, 0);
+            return 0;
+        }
+        case 0x58:
+            global = GetPointerToScriptVariable(2);
+            global2 = GetPointerToScriptVariable(2);
+            *global += *global2;
+            return 0;
+        case 0x59:
+            global = GetPointerToScriptVariable(2);
+            global2 = GetPointerToScriptVariable(2);
+            *(float*)global += *(float*)global2;
+            return 0;
+        case 0x5a:
+            local = GetPointerToScriptVariable(1);
+            local2 = GetPointerToScriptVariable(1);
+            *local += *local2;
+            return 0;
+        case 0x5b:
+            // Reversed pointer names preserve the x87 operand order.
+            local2 = GetPointerToScriptVariable(1);
+            local = GetPointerToScriptVariable(1);
+            *(float*)local2 += *(float*)local;
+            return 0;
+        case 0x5c:
+            local = GetPointerToScriptVariable(1);
+            global = GetPointerToScriptVariable(2);
+            *local += *global;
+            return 0;
+        case 0x5d:
+            local = GetPointerToScriptVariable(1);
+            global = GetPointerToScriptVariable(2);
+            *(float*)local += *(float*)global;
+            return 0;
+        case 0x5e:
+            global = GetPointerToScriptVariable(2);
+            local = GetPointerToScriptVariable(1);
+            *global += *local;
+            return 0;
+        case 0x5f:
+            global = GetPointerToScriptVariable(2);
+            local = GetPointerToScriptVariable(1);
+            *(float*)global += *(float*)local;
+            return 0;
+        case 0x60:
+            global = GetPointerToScriptVariable(2);
+            global2 = GetPointerToScriptVariable(2);
+            *global -= *global2;
+            return 0;
+        case 0x61:
+            global = GetPointerToScriptVariable(2);
+            global2 = GetPointerToScriptVariable(2);
+            *(float*)global -= *(float*)global2;
+            return 0;
+        case 0x62:
+            local = GetPointerToScriptVariable(1);
+            local2 = GetPointerToScriptVariable(1);
+            *local -= *local2;
+            return 0;
+        case 0x63:
+            local = GetPointerToScriptVariable(1);
+            local2 = GetPointerToScriptVariable(1);
+            *(float*)local -= *(float*)local2;
+            return 0;
+    }
+    return -1; // 0x46bb42 (the table's other label) is the default (-1) one: checked against the asm
+}
+
+// 0x46bcf0
+char CRunningScript::ProcessCommands100To199(int command) {
+    int *global, *global2;
+    int *local, *local2;
+    CVector pos;
+    float x, y, z;
+    bool result;
+    char label[10];
+    switch (command) {
+        case 0x64:
+            local = GetPointerToScriptVariable(1);
+            global = GetPointerToScriptVariable(2);
+            *local -= *global;
+            return 0;
+        case 0x65:
+            local = GetPointerToScriptVariable(1);
+            global = GetPointerToScriptVariable(2);
+            *(float*)local -= *(float*)global;
+            return 0;
+        case 0x66:
+            global = GetPointerToScriptVariable(2);
+            local = GetPointerToScriptVariable(1);
+            *global -= *local;
+            return 0;
+        case 0x67:
+            global = GetPointerToScriptVariable(2);
+            local = GetPointerToScriptVariable(1);
+            *(float*)global -= *(float*)local;
+            return 0;
+        case 0x68:
+            global = GetPointerToScriptVariable(2);
+            global2 = GetPointerToScriptVariable(2);
+            *global *= *global2;
+            return 0;
+        case 0x69:
+            global = GetPointerToScriptVariable(2);
+            global2 = GetPointerToScriptVariable(2);
+            *(float*)global *= *(float*)global2;
+            return 0;
+        case 0x6a:
+            local = GetPointerToScriptVariable(1);
+            local2 = GetPointerToScriptVariable(1);
+            *local *= *local2;
+            return 0;
+        case 0x6b:
+            local = GetPointerToScriptVariable(1);
+            local2 = GetPointerToScriptVariable(1);
+            *(float*)local *= *(float*)local2;
+            return 0;
+        case 0x6c:
+            global = GetPointerToScriptVariable(2);
+            local = GetPointerToScriptVariable(1);
+            *global *= *local;
+            return 0;
+        case 0x6d:
+            global = GetPointerToScriptVariable(2);
+            local = GetPointerToScriptVariable(1);
+            *(float*)global *= *(float*)local;
+            return 0;
+        case 0x6e:
+            local = GetPointerToScriptVariable(1);
+            global = GetPointerToScriptVariable(2);
+            *local *= *global;
+            return 0;
+        case 0x6f:
+            local = GetPointerToScriptVariable(1);
+            global = GetPointerToScriptVariable(2);
+            *(float*)local *= *(float*)global;
+            return 0;
+        case 0x70:
+            global = GetPointerToScriptVariable(2);
+            global2 = GetPointerToScriptVariable(2);
+            *global /= *global2;
+            return 0;
+        case 0x71:
+            global = GetPointerToScriptVariable(2);
+            global2 = GetPointerToScriptVariable(2);
+            *(float*)global /= *(float*)global2;
+            return 0;
+        case 0x72:
+            local = GetPointerToScriptVariable(1);
+            local2 = GetPointerToScriptVariable(1);
+            *local /= *local2;
+            return 0;
+        case 0x73:
+            local = GetPointerToScriptVariable(1);
+            local2 = GetPointerToScriptVariable(1);
+            *(float*)local /= *(float*)local2;
+            return 0;
+        case 0x74:
+            global = GetPointerToScriptVariable(2);
+            local = GetPointerToScriptVariable(1);
+            *global /= *local;
+            return 0;
+        case 0x75:
+            global = GetPointerToScriptVariable(2);
+            local = GetPointerToScriptVariable(1);
+            *(float*)global /= *(float*)local;
+            return 0;
+        case 0x76:
+            local = GetPointerToScriptVariable(1);
+            global = GetPointerToScriptVariable(2);
+            *local /= *global;
+            return 0;
+        case 0x77:
+            local = GetPointerToScriptVariable(1);
+            global = GetPointerToScriptVariable(2);
+            *(float*)local /= *(float*)global;
+            return 0;
+        case 0x78:
+            global = GetPointerToScriptVariable(2);
+            CollectParameters(1);
+            *(float*)global += gScriptParams[0].fParam * gTimeStep;
+            return 0;
+        case 0x79:
+            local = GetPointerToScriptVariable(1);
+            CollectParameters(1);
+            *(float*)local += gScriptParams[0].fParam * gTimeStep;
+            return 0;
+        case 0x7a:
+            global = GetPointerToScriptVariable(2);
+            global2 = GetPointerToScriptVariable(2);
+            *(float*)global += *(float*)global2 * gTimeStep;
+            return 0;
+        case 0x7b:
+            local = GetPointerToScriptVariable(1);
+            local2 = GetPointerToScriptVariable(1);
+            *(float*)local += *(float*)local2 * gTimeStep;
+            return 0;
+        case 0x7c:
+            local = GetPointerToScriptVariable(1);
+            global = GetPointerToScriptVariable(2);
+            *(float*)local += *(float*)global * gTimeStep;
+            return 0;
+        case 0x7d:
+            global = GetPointerToScriptVariable(2);
+            local = GetPointerToScriptVariable(1);
+            *(float*)global += *(float*)local * gTimeStep;
+            return 0;
+        case 0x7e:
+            global = GetPointerToScriptVariable(2);
+            CollectParameters(1);
+            *(float*)global -= gScriptParams[0].fParam * gTimeStep;
+            return 0;
+        case 0x7f:
+            local = GetPointerToScriptVariable(1);
+            CollectParameters(1);
+            *(float*)local -= gScriptParams[0].fParam * gTimeStep;
+            return 0;
+        case 0x80:
+            global = GetPointerToScriptVariable(2);
+            global2 = GetPointerToScriptVariable(2);
+            *(float*)global -= *(float*)global2 * gTimeStep;
+            return 0;
+        case 0x81:
+            local = GetPointerToScriptVariable(1);
+            local2 = GetPointerToScriptVariable(1);
+            *(float*)local -= *(float*)local2 * gTimeStep;
+            return 0;
+        case 0x82:
+            local = GetPointerToScriptVariable(1);
+            global = GetPointerToScriptVariable(2);
+            *(float*)local -= *(float*)global * gTimeStep;
+            return 0;
+        case 0x83:
+            global = GetPointerToScriptVariable(2);
+            local = GetPointerToScriptVariable(1);
+            *(float*)global -= *(float*)local * gTimeStep;
+            return 0;
+        case 0x84:
+            global = GetPointerToScriptVariable(2);
+            global2 = GetPointerToScriptVariable(2);
+            *global = *global2;
+            return 0;
+        case 0x85:
+            local = GetPointerToScriptVariable(1);
+            local2 = GetPointerToScriptVariable(1);
+            *local = *local2;
+            return 0;
+        case 0x86:
+            global = GetPointerToScriptVariable(2);
+            global2 = GetPointerToScriptVariable(2);
+            *global = *global2;
+            return 0;
+        case 0x87:
+            local = GetPointerToScriptVariable(1);
+            local2 = GetPointerToScriptVariable(1);
+            *local = *local2;
+            return 0;
+        case 0x88:
+            global = GetPointerToScriptVariable(2);
+            local = GetPointerToScriptVariable(1);
+            *global = *local;
+            return 0;
+        case 0x89:
+            local = GetPointerToScriptVariable(1);
+            global = GetPointerToScriptVariable(2);
+            *local = *global;
+            return 0;
+        case 0x8a:
+            global = GetPointerToScriptVariable(2);
+            local = GetPointerToScriptVariable(1);
+            *global = *local;
+            return 0;
+        case 0x8b:
+            local = GetPointerToScriptVariable(1);
+            global = GetPointerToScriptVariable(2);
+            *local = *global;
+            return 0;
+        case 0x8c:
+            global = GetPointerToScriptVariable(2);
+            global2 = GetPointerToScriptVariable(2);
+            *global = (int)*(float*)global2;
+            return 0;
+        case 0x8d:
+            global = GetPointerToScriptVariable(2);
+            global2 = GetPointerToScriptVariable(2);
+            *(float*)global = (float)*global2;
+            return 0;
+        case 0x8e:
+            local = GetPointerToScriptVariable(1);
+            global = GetPointerToScriptVariable(2);
+            *local = (int)*(float*)global;
+            return 0;
+        case 0x8f:
+            local = GetPointerToScriptVariable(1);
+            global = GetPointerToScriptVariable(2);
+            *(float*)local = (float)*global;
+            return 0;
+        case 0x90:
+            global = GetPointerToScriptVariable(2);
+            local = GetPointerToScriptVariable(1);
+            *global = (int)*(float*)local;
+            return 0;
+        case 0x91:
+            global = GetPointerToScriptVariable(2);
+            local = GetPointerToScriptVariable(1);
+            *(float*)global = (float)*local;
+            return 0;
+        case 0x92:
+            local = GetPointerToScriptVariable(1);
+            local2 = GetPointerToScriptVariable(1);
+            *local = (int)*(float*)local2;
+            return 0;
+        case 0x93:
+            local = GetPointerToScriptVariable(1);
+            local2 = GetPointerToScriptVariable(1);
+            *(float*)local = (float)*local2;
+            return 0;
+        case 0x94:
+            global = GetPointerToScriptVariable(2);
+            *global = *global < 0 ? -*global : *global;
+            return 0;
+        case 0x95:
+            local = GetPointerToScriptVariable(1);
+            *local = *local < 0 ? -*local : *local;
+            return 0;
+        case 0x96:
+            global = GetPointerToScriptVariable(2);
+            *(float*)global = *(float*)global < 0.0f ? -*(float*)global : *(float*)global;
+            return 0;
+        case 0x97:
+            local = GetPointerToScriptVariable(1);
+            *(float*)local = *(float*)local < 0.0f ? -*(float*)local : *(float*)local;
+            return 0;
+        case 0x98:
+            global = GetPointerToScriptVariable(2);
+            rand();
+            rand();
+            rand();
+            *(float*)global = rand() * (1.0f / 65536.0f);
+            return 0;
+        case 0x99:
+            global = GetPointerToScriptVariable(2);
+            *global = rand();
+            return 0;
+        case 0x9a: { // create char (ped type, model, x, y, z) -> handle, standing still
+            CollectParameters(5);
+            GetCorrectPedModelIndexForEmergencyServiceType(gScriptParams[0].iParam, &gScriptParams[1].iParam);
+            CPed* ped;
+            if (gScriptParams[0].iParam == 6)
+                ped = new CCopPed(gScriptParams[1].iParam);
+            else if (gScriptParams[0].iParam == 0x12 || gScriptParams[0].iParam == 0x13)
+                ped = new CEmergencyPed(gScriptParams[0].iParam, gScriptParams[1].iParam);
+            else
+                ped = new CCivilianPed(gScriptParams[0].iParam, gScriptParams[1].iParam);
+            CTask* t = new CTaskSimpleStandStill(999999, true, false, 8.0f);
+            ped->m_intelligence->GetTaskManager()->SetTask(t, 4, 0);
+            ped->SetCharCreatedBy(2);
+            ped->m_nPedFlags &= 0x7fffffff;
+            x = ScriptParamF(2);
+            y = ScriptParamF(3);
+            z = ScriptParamF(4);
+            if (z <= -100.0)
+                z = FindGroundZFor2DCoord(x, y);
+            pos = CVector(x, y, (float)(z + 1.0));
+            ped->SetPosnV(&pos);
+            ((CEntity*)ped)->SetOrientation(0.0f, 0.0f, 0.0f);
+            ClearSpaceForMissionEntity_48bfe0(&pos, ped);
+            if (missionCleanup)
+                ped->m_flags |= 0x40000;
+            WorldAdd((CEntity*)ped);
+            gPedTypeCounts[0]++;
+            gScriptParams[0].iParam = PedHandle_46e2(ped);
+            StoreParameters(1);
+            if (missionCleanup)
+                MissionCleanUp.Add(gScriptParams[0].iParam, 2);
+            return 0;
+        }
+        case 0x9b: // delete char
+            CollectParameters(1);
+            RemoveThisPed(gPedPool->GetAtRef(gScriptParams[0].iParam));
+            if (missionCleanup)
+                MissionCleanUp.Remove(gScriptParams[0].iParam, 2);
+            return 0;
+        case 0xa0: { // get char coordinates (its vehicle's when in one)
+            CollectParameters(1);
+            CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
+            if (PedInVehicle_46e2(ped))
+                pos = *PLACEABLE_POS(ped->m_pVehicle);
+            else
+                pos = *PLACEABLE_POS(ped);
+            memcpy(gScriptParams, &pos, sizeof(pos));
+            StoreParameters(3);
+            return 0;
+        }
+        case 0xa1: { // set char coordinates (char, x, y, z)
+            CollectParameters(4);
+            SetCharCoordinates(gPedPool->GetAtRef(gScriptParams[0].iParam),
+                               ScriptParamF(1), ScriptParamF(2), ScriptParamF(3), true, true);
+            return 0;
+        }
+        case 0xa3: { // is char in area 2d (char, x1, y1, x2, y2, highlight)
+            CollectParameters(6);
+            CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
+            if (PedInVehicle_46e2(ped))
+                result = ped->m_pVehicle->IsWithinArea(ScriptParamF(1), ScriptParamF(2), ScriptParamF(3), ScriptParamF(4)) != 0;
+            else
+                result = ped->IsWithinArea(ScriptParamF(1), ScriptParamF(2), ScriptParamF(3), ScriptParamF(4)) != 0;
+            UpdateCompareFlag(result);
+            if (gScriptParams[5].iParam)
+                HighlightImportantArea((intptr_t)this + (intptr_t)ip, ScriptParamF(1), ScriptParamF(2), ScriptParamF(3), ScriptParamF(4), -100.0f);
+            return 0;
+        }
+        case 0xa4: { // is char in area 3d (char, x1, y1, z1, x2, y2, z2, highlight)
+            CollectParameters(8);
+            CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
+            if (PedInVehicle_46e2(ped))
+                result = ped->m_pVehicle->IsWithinArea_560290(ScriptParamF(1), ScriptParamF(2), ScriptParamF(3), ScriptParamF(4), ScriptParamF(5), ScriptParamF(6)) != 0;
+            else
+                result = ped->IsWithinArea_560290(ScriptParamF(1), ScriptParamF(2), ScriptParamF(3), ScriptParamF(4), ScriptParamF(5), ScriptParamF(6)) != 0;
+            UpdateCompareFlag(result);
+            if (gScriptParams[7].iParam)
+                HighlightImportantArea((intptr_t)this + (intptr_t)ip, ScriptParamF(1), ScriptParamF(2), ScriptParamF(4), ScriptParamF(5), (float)((ScriptParamF(6) + ScriptParamF(3)) * 0.5));
+            return 0;
+        }
+        case 0xa5: { // create car (model, x, y, z) -> handle
+            CollectParameters(4);
+            CVehiclePoolSlot* veh = (CVehiclePoolSlot*)CreateCar(gScriptParams[0].iParam, CVector(ScriptParamF(1), ScriptParamF(2), ScriptParamF(3)), missionCleanup);
+            ObjectPool<CVehiclePoolSlot>* vp = gVehiclePool;
+            int i = vp->GetIndex(veh);
+            gScriptParams[0].iParam = (i << 8) + vp->GetFlagsByte(i);
+            StoreParameters(1);
+            return 0;
+        }
+        case 0xa6: { // delete car
+            CollectParameters(1);
+            CVehicle* veh = (CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
+            if (veh) {
+                WorldRemove((CEntity*)veh);
+                RemoveReferencesToDeletedObject(veh);
+                delete veh;
+            }
+            if (missionCleanup)
+                MissionCleanUp.Remove(gScriptParams[0].iParam, 1);
+            return 0;
+        }
+        case 0xa7: // drive to coordinates
+            break; // Keep dest after centre in source order for MSVC stack allocation.
+        case 0xa8: { // vehicle (handle): join the road system, status 1 (unless 0x39 / 0x3a), as 0xaf
+            CollectParameters(1);
+            CVehicle* v = (CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
+            JoinCarWithRoadSystem(v);
+            if ((char)v->m_autoPilot.m_nCarMission != 0x39 && (char)v->m_autoPilot.m_nCarMission != 0x3a)
+                v->m_autoPilot.m_nCarMission = 1;
+            v->SetEngineOn(1);
+            unsigned char t = (unsigned char)(char)v->m_autoPilot.m_nCruiseSpeed;
+            v->m_autoPilot.m_nCruiseSpeed = t > 1 ? t : 1;
+            v->m_autoPilot.m_nTimeToStartMission = gTimeMs;
+            return 0;
+        }
+        case 0xa9: { // vehicle (handle): status +0x3ba = 0 unless it is 0x39 / 0x3a
+            CollectParameters(1);
+            CVehicle* v = (CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
+            CAutoPilot& pilot = v->m_autoPilot;
+            if ((char)pilot.m_nCarMission != 0x39 && (char)pilot.m_nCarMission != 0x3a)
+                pilot.m_nCarMission = 0;
+            return 0;
+        }
+        case 0xaa: { // get car coordinates
+            CollectParameters(1);
+            CVehicle* veh = (CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
+            pos = *PLACEABLE_POS(veh);
+            memcpy(gScriptParams, &pos, sizeof(pos));
+            StoreParameters(3);
+            return 0;
+        }
+        case 0xab: // vehicle (handle) to (x, y, z) via 0x4367a0
+            CollectParameters(4);
+            SetCarCoordinates((CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam), ScriptParamF(1),
+                              ScriptParamF(2), ScriptParamF(3), 0, 1);
+            return 0;
+        case 0xad: { // vehicle (handle) +0x3d0 = param 1, then at most (float at +0x384's +0x88) * 60
+            CollectParameters(2);
+            CVehicle* v = (CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
+            v->m_autoPilot.m_nCruiseSpeed = (char)(int)ScriptParamF(1);
+            double a = (unsigned char)v->m_autoPilot.m_nCruiseSpeed;
+            double b = v->m_handlingData[0x88 / 4] * 60.0;
+            v->m_autoPilot.m_nCruiseSpeed = (char)(int)(b > a ? a : b);
+            return 0;
+        }
+        case 0xae: // vehicle (handle) +0x3b9 = param 1
+            CollectParameters(2);
+            ((CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam))->m_autoPilot.m_nCarDrivingStyle = (char)gScriptParams[1].iParam;
+            return 0;
+        case 0xaf: { // vehicle (handle): status +0x3ba = param 1 (unless 0x39 / 0x3a), its time, 0x41cc90 (1)
+            CollectParameters(2);
+            CVehicle* v = (CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
+            if (v->m_autoPilot.m_nCarMission != 0x39 && v->m_autoPilot.m_nCarMission != 0x3a)
+                v->m_autoPilot.m_nCarMission = (char)gScriptParams[1].iParam;
+            v->m_autoPilot.m_nTimeToStartMission = gTimeMs;
+            v->SetEngineOn(1);
+            return 0;
+        }
+        case 0xb0: { // is vehicle in area 2d (vehicle, x1, y1, x2, y2, highlight)
+            CollectParameters(6);
+            CVehicle* v = (CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
+            result = v->IsWithinArea(ScriptParamF(1), ScriptParamF(2), ScriptParamF(3), ScriptParamF(4)) != 0;
+            UpdateCompareFlag(result);
+            if (gScriptParams[5].iParam)
+                HighlightImportantArea((intptr_t)this + (intptr_t)ip, ScriptParamF(1), ScriptParamF(2), ScriptParamF(3), ScriptParamF(4), -100.0f);
+            return 0;
+        }
+        case 0xb1: { // is vehicle in area 3d (vehicle, x1, y1, z1, x2, y2, z2, highlight)
+            CollectParameters(8);
+            CVehicle* v = (CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
+            result = v->IsWithinArea_560290(ScriptParamF(1), ScriptParamF(2), ScriptParamF(3), ScriptParamF(4), ScriptParamF(5), ScriptParamF(6)) != 0;
+            UpdateCompareFlag(result);
+            if (gScriptParams[7].iParam)
+                HighlightImportantArea((intptr_t)this + (intptr_t)ip, ScriptParamF(1), ScriptParamF(2), ScriptParamF(4), ScriptParamF(5), (float)((ScriptParamF(6) + ScriptParamF(3)) * 0.5));
+            return 0;
+        }
+        case 0xba: { // print big (label, time, style)
+            ReadTextLabel(label, 8);
+            char* text = gText.Get(label);
+            CollectParameters(2);
+            PrintBig(text, gScriptParams[0].iParam, gScriptParams[1].iParam - 1);
+            return 0;
+        }
+        case 0xbb: { // print now (text, time, flag); "~z~" (subtitle) texts only with subtitles on
+            ReadTextLabel(label, 8);
+            char* t = gText.Get(label);
+            CollectParameters(2);
+            if (!(t && t[0] == '~' && t[1] == 'z' && t[2] == '~' && !gMenu.m_bShowSubtitles))
+                PrintMessageNow(t, gScriptParams[0].iParam, (unsigned short)gScriptParams[1].iParam, gHelpFlag != 0);
+            gHelpFlag = 1;
+            return 0;
+        }
+        case 0xbc: { // print now (label, time, flag); a "~z~" subtitle only with subtitles on
+            ReadTextLabel(label, 8);
+            char* text = gText.Get(label);
+            CollectParameters(2);
+            if (!(text && text[0] == '~' && text[1] == 'z' && text[2] == '~' && !gMenu.m_bShowSubtitles))
+                PrintMessage(text, gScriptParams[0].iParam, (short)gScriptParams[1].iParam, gHelpFlag != 0);
+            gHelpFlag = 1;
+            return 0;
+        }
+        case 0xbe: // clear prints
+            ClearPrints(false);
+            return 0;
+        case 0xbf: // get time of day -> hours, minutes
+            gScriptParams[0].iParam = gClockHours;
+            gScriptParams[1].iParam = gClockMinutes;
+            StoreParameters(2);
+            return 0;
+        case 0xc0: // set time of day
+            CollectParameters(2);
+            SetTimeOfDay((unsigned char)gScriptParams[0].iParam, (unsigned char)gScriptParams[1].iParam, 0);
+            return 0;
+        case 0xc1: // get minutes to time of day (hours, minutes)
+            CollectParameters(2);
+            gScriptParams[0].iParam = GetMinutesToTimeOfDay((unsigned char)gScriptParams[0].iParam, (unsigned char)gScriptParams[1].iParam);
+            StoreParameters(1);
+            return 0;
+        case 0xc2: { // condition: sphere (x, y, z (ground when <= -100), r) visible to the camera
+            CollectParameters(4);
+            x = ScriptParamF(0);
+            y = ScriptParamF(1);
+            z = ScriptParamF(2);
+            if (z <= -100.0)
+                z = FindGroundZFor2DCoord(x, y);
+            result = false;
+            CVector centre(x, y, z);
+            if (gCamera.IsSphereVisible(&centre, ScriptParamF(3)))
+                result = true;
+            UpdateCompareFlag(result);
+            return 0;
+        }
+        case 0xc3:
+        case 0xc4:
+            return 0;
+        default:
+            return -1;
+    }
+
+    { // 0xa7: vehicle (handle) drives to (x, y, z) (z <= -100: the ground there, plus the height above the road)
+        CollectParameters(4);
+        CVehicle* v = (CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
+        x = ScriptParamF(1);
+        y = ScriptParamF(2);
+        z = ScriptParamF(3);
+        if (z <= -100.0)
+            z = FindGroundZFor2DCoord(x, y);
+        z += v->GetDistanceFromCentreOfMassToBase();
+        CVector dest(x, y, z);
+        char r = Func_4317b0_41e((CEntity*)v, &dest, 0, 0);
+        if (r) {
+            if (v->m_autoPilot.m_nCarMission != 0x39 && v->m_autoPilot.m_nCarMission != 0x3a)
+                v->m_autoPilot.m_nCarMission = 9;
+        } else if (v->m_autoPilot.m_nCarMission != 0x39 && v->m_autoPilot.m_nCarMission != 0x3a)
+            v->m_autoPilot.m_nCarMission = 8;
+        v->m_typeStatus = ((char)v->m_typeStatus & 7) | 0x18;
+        v->SetEngineOn(1);
+        unsigned char t = (unsigned char)(char)v->m_autoPilot.m_nCruiseSpeed;
+        v->m_autoPilot.m_nCruiseSpeed = t > 1 ? t : 1;
+        v->m_autoPilot.m_nTimeToStartMission = gTimeMs;
+        return 0;
+    }
+}
+
+// 0x46e2f0
+char CRunningScript::ProcessCommands200To299(int command) {
+    bool result;
+    switch (command) {
+        case 0xd6: { // andor: 0 none, 1..8 the next n+1 conditions ANDed, 21..28 ORed; other values ignored
+            CollectParameters(1);
+            andOrState = (unsigned short)gScriptParams[0].iParam;
+            if (andOrState == 0) {
+                condResult = 0;
+            } else if (andOrState >= 1 && andOrState <= 8) {
+                ++andOrState;
+                condResult = 1;
+            } else if (andOrState >= 21 && andOrState <= 28) {
+                ++andOrState;
+                condResult = 0;
+            }
+            return 0;
+        }
+        case 0xd7: // launch mission (a new script at the offset)
+            CollectParameters(1);
+            StartNewScript_469cb0(gScriptSpace + gScriptParams[0].iParam);
+            return 0;
+        case 0xd8: // mission has finished: the mission cleanup runs
+            if (missionCleanup)
+                MissionCleanUp.Process();
+            return 0;
+        case 0xd9: { // kept car (ped): the ped's vehicle becomes the kept one; the previous one is released
+            CollectParameters(1);
+            CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
+            CVehicle* veh = (ped->m_nPedFlags & 0x100) ? ped->m_pVehicle : 0;
+            int idx = gVehiclePool->GetIndex((CVehiclePoolSlot*)veh);
+            int handle = gVehiclePool->GetFlagsByte(idx) + (idx << 8);
+            if (handle != gStoreVehicleIndex && missionCleanup) {
+                CVehicle* old = (CVehicle*)gVehiclePool->GetAtRef(gStoreVehicleIndex);
+                if (old) {
+                    RemoveKeptCar((CEntity*)old);
+                    if ((char)old->m_nCreatedBy == 2 && gStoreVehicleWasRandom) {
+                        old->SetVehicleCreatedBy(1);
+                        old->m_vehicleFlagBytes[0] &= 0xf7;
+                        MissionCleanUp.Remove(gStoreVehicleIndex, 1);
+                    }
+                }
+                gStoreVehicleIndex = handle;
+                switch ((unsigned char)veh->m_nCreatedBy) {
+                    case 1:
+                        veh->SetVehicleCreatedBy(2);
+                        gStoreVehicleWasRandom = 1;
+                        MissionCleanUp.Add(gStoreVehicleIndex, 1);
+                        break;
+                    case 3:
+                        veh->SetVehicleCreatedBy(2);
+                        gStoreVehicleWasRandom = 1;
+                        MissionCleanUp.Add(gStoreVehicleIndex, 1);
+                        break;
+                    case 2:
+                    case 4:
+                        gStoreVehicleWasRandom = 0;
+                        break;
+                }
+            }
+            gScriptParams[0].iParam = gStoreVehicleIndex;
+            StoreParameters(1);
+            return 0;
+        }
+        case 0xdb: { // is char in car (ped, vehicle)
+            CollectParameters(2);
+            CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
+            CVehicle* veh = (CVehicle*)gVehiclePool->GetAtRef(gScriptParams[1].iParam);
+            if (PedInVehicle_46e2(ped) && ped->m_pVehicle == veh)
+                result = true;
+            else
+                result = false;
+            UpdateCompareFlag(result);
+            return 0;
+        }
+        case 0xdd: { // is char in model (ped, vehicle model)
+            CollectParameters(2);
+            CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
+            if (PedInVehicle_46e2(ped) && ped->m_pVehicle->m_modelIndex == gScriptParams[1].iParam)
+                result = true;
+            else
+                result = false;
+            UpdateCompareFlag(result);
+            return 0;
+        }
+        case 0xdf: { // is char in any car
+            CollectParameters(1);
+            CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
+            if (PedInVehicle_46e2(ped))
+                result = true;
+            else
+                result = false;
+            UpdateCompareFlag(result);
+            return 0;
+        }
+        case 0xe1: // is button pressed (pad, button), not while pad 0 is disabled (+0x117)
+            CollectParameters(2);
+            if (this->GetPadState((unsigned short)gScriptParams[0].iParam, (unsigned short)gScriptParams[1].iParam) != 0 && !CPad::GetPad(0)->JustOutOfFrontEnd)
+                result = true;
+            else
+                result = false;
+            UpdateCompareFlag(result);
+            return 0;
+        case 0xe2: // pad (index) button (n): the button's state becomes param 0
+            CollectParameters(2);
+            gScriptParams[0].iParam = this->GetPadState((unsigned short)gScriptParams[0].iParam, (unsigned short)gScriptParams[1].iParam);
+            StoreParameters(1);
+            return 0;
+        case 0xec:
+        case 0xed:
+        case 0xee:
+        case 0xef:
+        case 0xf0:
+        case 0xf1:
+            LocateCharCommand(command);
+            return 0;
+        case 0xf2:
+        case 0xf3:
+        case 0xf4:
+            LocateCharCharCommand(command);
+            return 0;
+        case 0xfe:
+        case 0xff:
+        case 0x100:
+        case 0x101:
+        case 0x102:
+        case 0x103:
+            LocateCharCommand(command);
+            return 0;
+        case 0x104:
+        case 0x105:
+        case 0x106:
+            LocateCharCharCommand(command);
+            return 0;
+        case 0x107: { // create object (model, x, y, z) -> handle; a negative model is a used object
+            CollectParameters(4);
+            int model = gScriptParams[0].iParam;
+            if (model < 0)
+                model = gUsedObjects[-model].nModelIndex;
+            CBaseModelInfo* mi = gModelInfos[model];
+            mi->m_nAlpha = 0xff;
+            CObject* obj = CreateObject(model, false);
+            if (!external && brainType == 0xff)
+                obj->m_objectType = 2;
+            else
+                obj->m_objectType = 6;
+            float x = ScriptParamF(1), y = ScriptParamF(2), z = ScriptParamF(3);
+            if (z <= -100.0)
+                z = FindGroundZFor2DCoord(x, y);
+            CEntity* e = obj;
+            z = e->GetDistanceFromCentreOfMassToBase() + z;
+            e->SetPosn(x, y, z);
+            e->SetOrientation(0.0f, 0.0f, 0.0f);
+            e->UpdateRW();
+            e->UpdateRwFrame();
+            if (mi->AsLodAtomicModelInfoPtr())
+                e->MarkAsLodEntity();
+            float pos[3] = {x, y, z};
+            ClearSpaceForMissionEntity_48bfe0((const CVector*)pos, obj);
+            WorldAdd(obj);
+            int i = gObjectPool->GetIndex((CCutsceneObject*)obj);
+            gScriptParams[0].iParam = (i << 8) + gObjectPool->GetFlagsByte(i);
+            StoreParameters(1);
+            if (missionCleanup)
+                MissionCleanUp.Add(gScriptParams[0].iParam, 3);
+            return 0;
+        }
+        case 0x108: { // delete object (handle): out of the world, references dropped, deleted; and out of the cleanup
+            CollectParameters(1);
+            CCutsceneObject* o = gObjectPool->GetAtRef(gScriptParams[0].iParam);
+            if (o) {
+                WorldRemove((CEntity*)o);
+                RemoveReferencesToDeletedObject(o);
+                delete (CObject*)o;
+            }
+            if (missionCleanup)
+                MissionCleanUp.Remove(gScriptParams[0].iParam, 3);
+            return 0;
+        }
+        case 0x109: { // add score (player, money)
+            CollectParameters(2);
+            CPlayerInfo& player = gPlayerInfos[gScriptParams[0].iParam];
+            player.m_nMoney += gScriptParams[1].iParam;
+            return 0;
+        }
+        case 0x10a: // is score greater (player, money)
+            CollectParameters(2);
+            if (gPlayerInfos[gScriptParams[0].iParam].m_nMoney > gScriptParams[1].iParam)
+                result = true;
+            else
+                result = false;
+            UpdateCompareFlag(result);
+            return 0;
+        case 0x10b: // player (index) money (+0xb8)
+            CollectParameters(1);
+            gScriptParams[0].iParam = gPlayerInfos[gScriptParams[0].iParam].m_nMoney;
+            StoreParameters(1);
+            return 0;
+        case 0x10c:
+            return 0;
+        case 0x10d: // set player (index) wanted level (n)
+            CollectParameters(2);
+            gPlayerInfos[gScriptParams[0].iParam].m_ped->SetWantedLevel(gScriptParams[1].iParam);
+            return 0;
+        case 0x10e: // set player wanted level... (player, n): 0x626b60 on the player's ped
+            CollectParameters(2);
+            gPlayerInfos[gScriptParams[0].iParam].m_ped->RaiseWantedLevel(gScriptParams[1].iParam);
+            return 0;
+        case 0x10f: // is wanted level greater (player, n)
+            CollectParameters(2);
+            if (FindPlayerWanted(gScriptParams[0].iParam)->m_WantedLevel > gScriptParams[1].iParam)
+                result = true;
+            else
+                result = false;
+            UpdateCompareFlag(result);
+            return 0;
+        case 0x110: // player (index) ped 0x626b30 (0)
+            CollectParameters(1);
+            gPlayerInfos[gScriptParams[0].iParam].m_ped->SetWantedLevel(0);
+            return 0;
+        case 0x111: // set wasted / busted check
+            CollectParameters(1);
+            deathArrestCheck = gScriptParams[0].iParam == 1;
+            return 0;
+        case 0x112: // has deatharrest been executed (wasted or busted)
+            if (wastedOrBusted != 0)
+                result = true;
+            else
+                result = false;
+            UpdateCompareFlag(result);
+            return 0;
+        case 0x114: // char (handle) 0x5fb2f0 (params 1, 2)
+            CollectParameters(3);
+            gPedPool->GetAtRef(gScriptParams[0].iParam)->AddWeaponAmmo(gScriptParams[1].iParam, gScriptParams[2].iParam);
+            return 0;
+        case 0x117: // player (index) flag +0xdc == 1
+            CollectParameters(1);
+            if (gPlayerInfos[gScriptParams[0].iParam].m_nPlayerState == 1)
+                result = true;
+            else
+                result = false;
+            UpdateCompareFlag(result);
+            return 0;
+        case 0x118: { // is char dead (no ped, or ped state 54..56)
+            CollectParameters(1);
+            CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
+            // the original calls the state test 0x469e00 (ped's m_pedState 54..56) when there is a ped
+            if (ped)
+                result = Func_469e00(ped) != 0;
+            else
+                result = true;
+            UpdateCompareFlag(result);
+            return 0;
+        }
+        case 0x119: { // is car dead (vehicle): no vehicle, status wrecked (0x28 in +0x36 & 0xf8), or flag +0x42b bit 6
+            CollectParameters(1);
+            CVehicle* veh = (CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
+            if (!veh || (veh->m_typeStatus & 0xf8) == 0x28)
+                result = true;
+            else
+                result = (veh->m_vehicleFlagBytes[3] >> 6) & 1;
+            UpdateCompareFlag(result);
+            return 0;
+        }
+        case 0x122: { // player (index): ped state 0x32 and the pad's 0x5508c0
+            CollectParameters(1);
+            int p = gScriptParams[0].iParam;
+            if (gPlayerInfos[p].m_ped->m_pedState == 0x32)
+                result = CPad::GetPad(p)->GetHorn() != 0;
+            else
+                result = false;
+            UpdateCompareFlag(result);
+            return 0;
+        }
+        case 0x129: { // create char inside car (vehicle, ped type, model) -> handle, as its driver
+            CollectParameters(3);
+            CVehicle* veh = (CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
+            GetCorrectPedModelIndexForEmergencyServiceType(gScriptParams[1].iParam, &gScriptParams[2].iParam);
+            CPed* ped;
+            if (gScriptParams[1].iParam == 6)
+                ped = new CCopPed(gScriptParams[2].iParam);
+            else if (gScriptParams[1].iParam == 0x12 || gScriptParams[1].iParam == 0x13)
+                ped = new CEmergencyPed(gScriptParams[1].iParam, gScriptParams[2].iParam);
+            else
+                ped = new CCivilianPed(gScriptParams[1].iParam, gScriptParams[2].iParam);
+            ped->SetCharCreatedBy(2);
+            ped->m_nPedFlags &= 0x7fffffff;
+            {
+                CTaskSimpleCarSetPedInAsDriver task(veh, 0);
+                task.m_bWarpingInToCar = 1;
+                task.ProcessPed(ped);
+            }
+            WorldAdd((CEntity*)ped);
+            gPedTypeCounts[0]++;
+            gScriptParams[0].iParam = PedHandle_46e2(ped);
+            StoreParameters(1);
+            if (missionCleanup)
+                MissionCleanUp.Add(gScriptParams[0].iParam, 2);
+            return 0;
+        }
+    }
+    return -1;
 }
 
 // one script's frame: scene skip (+0xd8 target), wasted / busted check, then commands until one

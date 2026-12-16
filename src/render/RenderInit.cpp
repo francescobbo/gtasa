@@ -98,6 +98,7 @@
 #include "rw_api.h"
 #include "TextFunctions.h"
 #include "RwHelpers.h"
+#include "Heli.h"
 char gClearColours[8]; // 0xbfff40 the clear colour, then a second colour at +4
 bool gGammaSaved; // 0xd1dc29
 D3DGAMMARAMP gSavedGamma; // 0xd19028
@@ -128,10 +129,10 @@ void Func_56cdc0();            // 0x56cdc0
 void Func_73a930();            // 0x73a930
 void Func_7342d0();            // 0x7342d0
 void Func_75bf50();            // 0x75bf50
-void Func_6f8f40();            // 0x6f8f40
+void Pre_SearchLightCone();            // 0x6f8f40
 void Func_6fc590();            // 0x6fc590
 void Func_499910();            // 0x499910
-void Func_6f8ff0();            // 0x6f8ff0
+void Post_SearchLightCone();            // 0x6f8ff0
 void RenderWeaponEffects();    // 0x776040
 void Func_7531a0();            // 0x7531a0
 void Func_45e5a0();            // 0x45e5a0
@@ -225,7 +226,7 @@ bool Func_54db10(unsigned short, unsigned short, unsigned short, unsigned short,
     if (!RsCameraBeginUpdate(gRwCamera))
         return false;
     Func_7612a0();
-    gCamera.m_mViewMatrix.Func_5b1db0();
+    gCamera.m_mViewMatrix.Update();
     RenderSkyBackdrop();
     return true;
 }
@@ -403,11 +404,11 @@ RwCamera* Draft_54dcd0(RwCamera* param_1, int param_2, int param_3) {
     Func_7531a0();
     Func_56cdc0();
     Func_45e5a0();
-    if (gNumberOfSearchLights != 0 || NumberOfScriptSearchLights != 0) {
-        Func_6f8f40();
+    if (CHeli::NumberOfSearchLights != 0 || NumberOfScriptSearchLights != 0) {
+        Pre_SearchLightCone();
         Func_6fc590();
         Func_499910();
-        Func_6f8ff0();
+        Post_SearchLightCone();
     }
     RenderSkidmarks();
     RenderWeaponEffects();

@@ -816,7 +816,7 @@ bool AddToRenderList(CEntity* e, float dist) {
     d.obj = e;
     d.callback = Func_767260;
     d.distance = dist;
-    if (e->m_modelIndex == gModelC) {
+    if (e->m_modelIndex == MI_GRASSHOUSE) {
         AlphaObjectInfo d4;
         d4.obj = e;
         d4.callback = Func_767260;
@@ -849,8 +849,9 @@ RpAtomic* Func_766960(RpAtomic* atomic, void* flags) {
 }
 
 // Draft: applies Func_766960 to every atomic of the clump.
+// name: Android CVisibilityPlugins::SetClumpForAllAtomicsFlag(RpClump*, int)
 // 0x766980
-void d6c_766980(RwObject* clump, int flags) { RpClumpForAllAtomics((RpClump *)clump, Func_766960, (void*)(intptr_t)flags); }
+void SetClumpForAllAtomicsFlag(RwObject* clump, int flags) { RpClumpForAllAtomics((RpClump *)clump, Func_766960, (void*)(intptr_t)flags); }
 
 // SetAlphaCB in both reference trees returns the material after updating its alpha.
 // 0x766a60

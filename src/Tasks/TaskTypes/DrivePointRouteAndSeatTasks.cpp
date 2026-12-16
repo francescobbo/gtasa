@@ -189,7 +189,7 @@ static __forceinline bool PadIdle_669(CPad* pad) {
     return !pad || (0.0f == (float)pad->GetAccelerate() && 0.0f == (float)pad->GetSteeringLeftRight() && 0.0f == (float)pad->GetBrake());
 }
 
-bool Func_678d90(CPed* ped, CVehicle* veh, CVector* outPos, int* outDoor); // 0x678d90
+bool GetNearestCarDoor(CPed* ped, CVehicle* veh, CVector* outPos, int* outDoor); // 0x678d90
 // first subtask: 0x516 when the vehicle can't be entered (none, +0x490 set, 0x6755e0 / 0x675600, not
 // as driver without +0x488, a train with +0x5b9 bit 0); a group leader entering as driver tells the
 // group; in a vehicle 0x2cf (this one) / 0x2c0; boats 0x2cb; else 0x320, which for models 0x1cc /
@@ -219,7 +219,7 @@ CTask* CTaskComplexEnterCar::CreateFirstSubTask(CPed* p) {
     CTask* st = CreateSubTask(0x320, ped);
     if (st && (ped->m_physicalFlags & 0x100) && !(ped->m_nPedFlags & 1)) {
         short model = ((CEntity*)m_Car)->m_modelIndex;
-        if ((model == 0x1cc || model == 0x21b || model == 0x1bf || model == 0x1a1) && Func_678d90(ped, m_Car, &m_TargetDoorPos, &m_TargetDoor)) {
+        if ((model == 0x1cc || model == 0x21b || model == 0x1bf || model == 0x1a1) && GetNearestCarDoor(ped, m_Car, &m_TargetDoorPos, &m_TargetDoor)) {
             CTaskComplexGoToCarDoorAndStandStill* gd = (CTaskComplexGoToCarDoorAndStandStill*)st; // the 0x320 subtask
             gd->m_TargetDoor = m_TargetDoor;
             gd->m_TargetPt = this->m_TargetDoorPos;

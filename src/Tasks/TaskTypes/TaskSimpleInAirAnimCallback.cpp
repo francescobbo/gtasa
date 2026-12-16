@@ -18,5 +18,6 @@ void Func_6a45d0(CAnimBlendAssociation* anim, void* data) {
     }
 }
 
+// name: Android CTaskSimpleInAir::ApplyRollAndPitch(CPed*)
 // 0x6a45f0
-void CTaskSimpleInAir::Func_6a45f0(CPed* ped) {}
+void CTaskSimpleInAir::ApplyRollAndPitch(CPed* ped) {}

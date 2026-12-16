@@ -62,7 +62,7 @@ CVector* FindPlayerCoors(CVector* out, int player);
 extern unsigned char gClockHours;
 extern CIdList gAppropriateCars;
 CZoneInfo* GetZoneInfo(float* pos, CZone** zone);
-void RequestModel_408b00(int id, int flags);
+void RequestModel(int id, int flags);
 bool IsBoatModel(int model);
 float FindGroundZFor2DCoord(float x, float y);
 void WorldAdd(class CEntity* e);
@@ -115,7 +115,7 @@ extern CBuoyancy gBuoyancy;
 extern CHandlingMgr gHandlingMgr;
 extern float gDamageGroupFactor[7];
 extern float gBranchDraft_94a6f0;
-extern float g_94b354;
+extern float gTractionBase_Door;
 extern float g_94b358_6f3;
 
 float gDoorMaxSpeed_6f5 = 0.5f; // 0x94a6b4

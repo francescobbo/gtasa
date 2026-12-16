@@ -221,9 +221,9 @@ void CheckForShootingVehicleOccupant_768(CEntity** hit, CColPoint* cp, int weapo
 bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir);                 // 0x76d6f0
 void ReportCrime(int type, CEntity* victim, CPed* by);                                                           // 0x541920
 bool BloodOn();                                                                                                // 0x54d750
-float Func_5b5f80(unsigned char packed, float scale);     // 0x5b5f80
+float BlendLightingNibbles(unsigned char packed, float scale);     // 0x5b5f80
 void WasGlassHitByBullet(CObject* o, CVector centre); // 0x739d60
-unsigned char Func_6fb110(float* from, float* to); // 0x6fb110 (Heli.cpp: the segment against the two helicopter slots)
+unsigned char TestSniperCollision(float* from, float* to); // 0x6fb110 (Heli.cpp: the segment against the two helicopter slots)
 CVector gSniperFrom_d14254; // 0xd14254
 CVector gSniperTo_d143c0; // 0xd143c0
 // 0x768d80
@@ -326,12 +326,12 @@ void UpdateBullets() {
                             gFireManager.StartFire((CPhysical*)hit, r->owner, 0.8f, 1, 7000, 100);
                         else if (gCamera.IsSphereVisible(&cp.point, 1.0f))
                             gFx.AddBulletImpact(&cp.point, &cp.normal, cp.surfaceB, 8,
-                                                Func_5b5f80(cp.field_24[1], 0.5f));
+                                                BlendLightingNibbles(cp.field_24[1], 0.5f));
                     }
                 }
             } else {
                 if (gCamera.IsSphereVisible(&cp.point, 1.0f))
-                    gFx.AddBulletImpact(&cp.point, &cp.normal, cp.surfaceB, 8, Func_5b5f80(cp.field_24[1], 0.5f));
+                    gFx.AddBulletImpact(&cp.point, &cp.normal, cp.surfaceB, 8, BlendLightingNibbles(cp.field_24[1], 0.5f));
                 own = r->owner;
                 if (!(own && (own->m_typeStatus & 7) == 3 && ((CPed*)own)->m_attachedTo == hit)) {
                     t = hit->m_typeStatus & 7;
@@ -383,7 +383,7 @@ void UpdateBullets() {
         if (r->weapon == 0x22) {
             gSniperFrom_d14254 = r->pos;
             gSniperTo_d143c0 = to;
-            Func_6fb110(&gSniperFrom_d14254.x, &gSniperTo_d143c0.x);
+            TestSniperCollision(&gSniperFrom_d14254.x, &gSniperTo_d143c0.x);
         }
         r->pos = to;
         if (hit)
@@ -702,7 +702,7 @@ bool AddExplosion(CEntity* victim, CEntity* creator, int type, CVector at, int t
     sp.x = at.x;
     sp.y = at.y;
     sp.z = at.z + 5.0;
-    AddPermanentShadow_746680(1, gShadowTextures[2], &sp, 8.0f, 0.0f, 0.0f, -8.0f, 200, 0, 0, 0, 10.0f, 30000, 1.0f);
+    AddPermanentShadow(1, gShadowTextures[2], &sp, 8.0f, 0.0f, 0.0f, -8.0f, 200, 0, 0, 0, 10.0f, 30000, 1.0f);
     if (e->damage != 0.0f && e->startTime == 0)
         TriggerExplosion(&at, e->radius, e->damage, victim, creator,
                                     type == 2 || type == 5 || type == 8 || type == 9 || type == 10, e->f24);
@@ -762,7 +762,7 @@ void AddTypedExplosion_76ae20(CEntity* owner, int type, CVector pos) {
         AddExplosion(0, owner, 2, pos, 0, 1, -1.0f, 0);
 }
 
-void RequestModel_408b00(int id, int flags);                                             // 0x408b00
+void RequestModel(int id, int flags);                                             // 0x408b00
 float LimitAngle(float a);                                                               // 0x54ca40
 void WorldAdd(CEntity* e);                                                               // 0x57c410
 int SetEntityBlip(int type, int handle, int colour, int display, const char* name);      // 0x5a0b70
@@ -895,7 +895,7 @@ bool AddProjectile(CEntity* creator, int type, CVector pos, float force, CVector
             m.pos = pos;
             break;
         case 0x3a:
-            RequestModel_408b00(g_93ffe8, 0);
+            RequestModel(g_93ffe8, 0);
             time = gTimeMs + 10000;
             if ((creator->m_typeStatus & 7) > 1 && (creator->m_typeStatus & 7) < 5)
                 vel = ((CPhysical*)creator)->m_vecMoveSpeed;
@@ -1714,7 +1714,7 @@ void CWeapon::Initialise(int t, int ammo, CPed* ped) {
 }
 
 // 0x76e050
-void CWeapon::FireAreaEffect_76e050(CVehicle* ownerArg, void* origin, void* dirArg, float a) {
+void CWeapon::FireAreaEffect(CVehicle* ownerArg, void* origin, void* dirArg, float a) {
     CEntity* owner = (CEntity*)ownerArg;
     float* dir = (float*)dirArg;
     if (!owner || !owner->IsOnScreen())
@@ -1746,7 +1746,7 @@ void CWeapon::FireAreaEffect_76e050(CVehicle* ownerArg, void* origin, void* dirA
 int gMoonSize = 3; // 0x94c71c (a 0..7 counter)
 void CamShakeNoPos(CCamera* a, float b);            // 0x517000
 
-float Func_56f540(unsigned short stat);                                      // 0x56f540
+float GetStatValue(unsigned short stat);                                      // 0x56f540
 void Func_573cb0(unsigned int weapon);                                       // 0x573cb0
 bool PedsInSameGroup(CPed* a, CPed* b);                                      // 0x613ac0
 void Func_7531f0(CVector* from, CVector* to, int unused, CEntity* shooter); // 0x7531f0
@@ -1785,7 +1785,7 @@ void CWeapon::DoBulletImpact(CEntity* owner, CEntity* victim, CVector* start, CV
         if ((player && victim != owner) || owner->m_status == 0) {
             unsigned char vt = victim->m_typeStatus & 7;
             if (vt == 3 || vt == 2 || vt == 4) {
-                if (Func_56f540(0x80) <= Func_56f540(0x7e))
+                if (GetStatValue(0x80) <= GetStatValue(0x7e))
                     IncrementStat(0x80, 1.0f);
             }
             if (type >= 0x16 && type <= 0x20 && (owner->m_typeStatus & 7) == 3) {
@@ -1867,7 +1867,7 @@ void CWeapon::DoBulletImpact(CEntity* owner, CEntity* victim, CVector* start, CV
             switch (victim->m_typeStatus & 7) {
                 case 4: {
                     if (gCamera.IsSphereVisible(&cp->point, 1.0f))
-                        gFx.AddBulletImpact(&cp->point, &cp->normal, cp->surfaceB, n, Func_5b5f80(cp->field_24[1], 0.5f));
+                        gFx.AddBulletImpact(&cp->point, &cp->normal, cp->surfaceB, n, BlendLightingNibbles(cp->field_24[1], 0.5f));
                     CObject* o = (CObject*)victim;
                     if (o->m_damageEffect >= 200) {
                         CObjectInfo* oi = o->m_objectData;
@@ -1929,7 +1929,7 @@ void CWeapon::DoBulletImpact(CEntity* owner, CEntity* victim, CVector* start, CV
                             dmg = dmg + dmg;
                         veh->InflictDamage(owner, type, dmg, cp->point);
                         if (gCamera.IsSphereVisible(&cp->point, 1.0f))
-                            gFx.AddBulletImpact(&cp->point, &cp->normal, cp->surfaceB, n, Func_5b5f80(cp->field_24[1], 0.5f));
+                            gFx.AddBulletImpact(&cp->point, &cp->normal, cp->surfaceB, n, BlendLightingNibbles(cp->field_24[1], 0.5f));
                         float f = -10.0f;
                         switch (type) {
                             case 0x19:
@@ -1962,7 +1962,7 @@ void CWeapon::DoBulletImpact(CEntity* owner, CEntity* victim, CVector* start, CV
                 }
                 case 1:
                     if (gCamera.IsSphereVisible(&cp->point, 1.0f))
-                        gFx.AddBulletImpact(&cp->point, &cp->normal, cp->surfaceB, n, Func_5b5f80(cp->field_24[1], 0.5f));
+                        gFx.AddBulletImpact(&cp->point, &cp->normal, cp->surfaceB, n, BlendLightingNibbles(cp->field_24[1], 0.5f));
                     if (player && player->m_playerData)
                         player->m_playerData->m_nModelIndexOfLastBuildingShot = victim->m_modelIndex;
                     break;
@@ -2326,10 +2326,11 @@ static inline void EnsureMatrix_7701d0(CPlaceable* p) {
     }
 }
 
+// name: Android CWeapon::DoTankDoomAiming(CEntity*, CEntity*, CVector*, CVector*)
 // 0x7701d0
 // draft: candidate loop follows the asm; the gate constants (0x8a2220, 0x8a1dd8, 0x8a2248, 0x8be494) and the
 // radius gate (0x415cd0 result vs model radius at 0xb12818) are not read yet, so the gate is left unwritten
-void Func_7701d0(CEntity* owner, CPed* other, float* from, float* to) {
+void DoTankDoomAiming(CEntity* owner, CPed* other, float* from, float* to) {
     float dx = to[0] - from[0], dy = to[1] - from[1], dz = to[2] - from[2];
     float len = sqrtf(dx * dx + dy * dy + dz * dz);                        // 0x853d40
     CEntity* list[16];
@@ -2525,7 +2526,7 @@ CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
 extern unsigned char gPlayerIndex;                             // 0xc100bc
 static inline void ReloadSound_770(CPed* owner, unsigned t, int ev) {
     if (t && gPrevTimeInMs < t && t <= gTimeMs)
-        owner->m_weaponAudio.Func_4f1c70(ev);
+        owner->m_weaponAudio.AddAudioEvent(ev);
 }
 // 0x770c00
 void CWeapon::Update(CPed* ped) {
@@ -2564,10 +2565,10 @@ void CWeapon::Update(CPed* ped) {
                         if (anim) {
                             float t = (info->Func_76d590((ped->m_nPedFlags >> 26) & 1) * 0.001f);
                             if (t <= anim->currentTime && anim->currentTime - anim->timeStep < t)
-                                owner->m_weaponAudio.Func_4f1c70(0x92);
+                                owner->m_weaponAudio.AddAudioEvent(0x92);
                             t = (info->Func_76d5c0((ped->m_nPedFlags >> 26) & 1) * 0.001f);
                             if (t <= anim->currentTime && anim->currentTime - anim->timeStep < t)
-                                owner->m_weaponAudio.Func_4f1c70(0x93);
+                                owner->m_weaponAudio.AddAudioEvent(0x93);
                             if (gTimeMs > (unsigned)field_10 &&
                                 anim->currentTime / anim->hier->totalTime < 0.8999999761581421)
                                 field_10 = gTimeMs;
@@ -3009,10 +3010,11 @@ void DoDriveByAutoAiming(CPlayerPed* owner, CVehicle* skip, float* from, float* 
 
 extern int gScreenW;                                                          // 0xca3db0 (screen width)
 
+// name: Android FireOneInstantHitRound(CVector*, CVector*, int)
 // 0x770fe0
 // draft: a line-of-sight / hit probe from a to b; the hit point (or b) gets a 0x513000 effect, a ground
 // hit at b's height is marked with 0x27
-void Func_770fe0(CVector* a, CVector* b, unsigned c) {
+void FireOneInstantHitRound(CVector* a, CVector* b, unsigned c) {
     CColPoint hit; // the 0x2c-byte col point 0x584a90 fills (a bare CVector here overran the frame)
     CVector d;
     CVector zero = CVector(0.0f, 0.0f, 0.0f);
@@ -3187,13 +3189,13 @@ void CWeapon::Func_771a90(CVector pos, CVector dir) { // thiscall, ret 0x18
         CFxSystem* h = gFxManager.CreateFxSystemByName(name, &off, m, false); // 0x4b1200
         m_pFxSystem = h;
         if (h != 0) {
-            h->Func_4b1f40();
+            h->CopyParentMatrix();
             h->Play();
             h->Func_4b2380(1);
             h->SetConstTime(1, 1.0f); // 0x4b1d00
         }
     } else {
-        m_pFxSystem->Func_4b1c70(m);
+        m_pFxSystem->SetMatrix(m);
         m_pFxSystem->SetConstTime(1, 1.0f); // 0x4b1d00
     }
     RwMatrixDestroy(m);
@@ -3282,7 +3284,7 @@ bool CWeapon::Func_771be0(CEntity* owner, float* from, CEntity* target, float* a
 
 // ---- 0x772770-0x772d40: the ped's fire / aim timers, the heat-seeking target search and the weapon's
 // fire state. Member stubs live in local structs (CWeapon / CPed headers are not edited).
-float Func_56f8c0();               // 0x56f8c0
+float GetPercentageProgress();               // 0x56f8c0
 // name: Android CWeapon::FireInstantHitFromCar: same (vehicle, left, right), bike driver's hand bone origin, range
 // 0x772010
 // Driver drive-by muzzle and destination, including vehicle motion and random dispersion.
@@ -3476,8 +3478,8 @@ void CVehicle::FireVehicleWeapon() {
             to.x = to.x + (float)((u6 & 0xff) - 128) * 0.014999999664723873;
             to.y = to.y + 0.014999999664723873 * (float)((u5 & 0xff) - 128);
             to.z = to.z + (float)((u4 & 0xff) - 128) * 0.019999999552965164;
-            Func_7701d0(this, this->m_driver, &from.x, &to.x);
-            Func_770fe0(&from, &to, 0xf);
+            DoTankDoomAiming(this, this->m_driver, &from.x, &to.x);
+            FireOneInstantHitRound(&from, &to, 0xf);
         }
         {
             // shot 1 (v.x = -2)
@@ -3498,8 +3500,8 @@ void CVehicle::FireVehicleWeapon() {
             to.x = to.x + (float)((u6 & 0xff) - 128) * 0.014999999664723873;
             to.y = to.y + 0.014999999664723873 * (float)((u5 & 0xff) - 128);
             to.z = to.z + (float)((u4 & 0xff) - 128) * 0.019999999552965164;
-            Func_7701d0(this, this->m_driver, &from.x, &to.x);
-            Func_770fe0(&from, &to, 0xf);
+            DoTankDoomAiming(this, this->m_driver, &from.x, &to.x);
+            FireOneInstantHitRound(&from, &to, 0xf);
         }
         AudioEngine.ReportWeaponEvent(0x95, 0x1f, (CEntity*)this); // 0x5130c0
         unsigned char* cnt = (&this->m_nAmmoInClip);
@@ -3674,12 +3676,12 @@ bool CWeapon::Func_772d40(CVehicle* vehicle, bool left, bool right) {
     if (!FireInstantHitFromCar(vehicle, left, right))
         return true;
     if (ped->m_driver)
-        ped->m_driver->m_weaponAudio.Func_4f1c70(0x91);
+        ped->m_driver->m_weaponAudio.AddAudioEvent(0x91);
     if (!gCheatActive[72]) {
         if (w->inClip > 0)
             w->inClip--;
         if (w->total < 25000 && w->total > 0 &&
-            (((char)ped->m_typeStatus & 0xf8) != 0 || Func_56f8c0() < 100.0))
+            (((char)ped->m_typeStatus & 0xf8) != 0 || GetPercentageProgress() < 100.0))
             w->total--;
     }
     w->state = 1;
@@ -4078,7 +4080,7 @@ events:
         float r68[2];
         r68[0] = owner->m_matrix->right.x;
         r68[1] = owner->m_matrix->right.y;
-        FireAreaEffect_76e050((CVehicle*)owner, &t44, r68, p9);
+        FireAreaEffect((CVehicle*)owner, &t44, r68, p9);
     }
 afterFlash:
     bool water;
@@ -4123,7 +4125,7 @@ afterFlash:
                 hit->AllocateMatrix();                        // 0x560570
                 hit->m_placement.UpdateMatrix(hit->m_matrix); // 0x5600f0
             }
-            ProcessColModels(&m, &gPelletTestCol, hit->m_matrix, cm, g_c2e008, g_c2e008, dists, 0);
+            ProcessColModels(&m, &gPelletTestCol, hit->m_matrix, cm, gSharedTempColPoints, gSharedTempColPoints, dists, 0);
             int hits = 0;
             int last = 0;
             int i = 0;
@@ -4159,7 +4161,7 @@ afterFlash:
             }
             for (int j = 0; j < n; j++) {
                 if (dists[j] < 1.0f)
-                    DoBulletImpact(owner, hit, &muzzle, &g_c2e008[j].point, &g_c2e008[j], j == last ? -hits : 1);
+                    DoBulletImpact(owner, hit, &muzzle, &gSharedTempColPoints[j].point, &gSharedTempColPoints[j], j == last ? -hits : 1);
             }
             unsigned char hk = hit->m_typeStatus & 7;
             if (hk == 3 || hk == 2) {
@@ -4638,7 +4640,7 @@ Lafter:
             if (arg2->IsPlayer())
                 fired = true;
         }
-        arg2->m_weaponAudio.Func_4f1c70(0x91);
+        arg2->m_weaponAudio.AddAudioEvent(0x91);
         if (fired && arg5 != 0 && (arg5->m_typeStatus & 7) == 3 && this->type != 0x17)
             arg2->Say(0xb6, 200, 1.0f, 0, 0, 0);
     }
@@ -4689,7 +4691,7 @@ Lafter:
                     goto Lskip;
             } else if (!fired)
                 goto Lcd;
-            if (Func_56f8c0() < 100.0 || this->type == 0x28) {
+            if (GetPercentageProgress() < 100.0 || this->type == 0x28) {
             Lcd:
                 this->total--;
             }

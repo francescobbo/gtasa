@@ -88,7 +88,7 @@ int g_c8fb7c; // 0xc8fb7c
 void SetupAtomicPipeline(RpAtomic* atomic, int force); // 0x5f2cd0
 void Func_5f4440();                              // 0x5f4440
 float g_944004 = 1.0f; // 0x944004
-float gFlt_943ff0 = 1.0f; // 0x943ff0
+float gfLaRiotsLightMult = 1.0f; // 0x943ff0 (unverified: a global light multiplier, 1.0; Android has gfLaRiotsLightMult)
 short g_944068 = -1; // 0x944068
 float g_c8fd18; // 0xc8fd18
 float g_944064 = 10.0f; // 0x944064
@@ -148,7 +148,7 @@ extern struct RxPipeline* gBuildingDNPipeline; // 0xc8fb80
 void Func_5f1890() { Func_5f4440(); }
 
 // 0x5f18a0
-void Func_5f18a0(RpAtomic* a0) { SetVehiclePipeline_5f61c0(a0); }
+void SetVehicleAtomicPipeline(RpAtomic* a0) { SetVehiclePipeline_5f61c0(a0); }
 
 // 0x5f18b0
 // returns whatever the callee left in eax (the original has no return of its own)
@@ -597,15 +597,15 @@ void SetupAtomicPipeline(RpAtomic* a, int force) {
     RpAtomic* atomic = a; // the slot test below hashes the atomic's address
     if (!atomic || gBuildingDNPipeline != a->pipeline)
         return;
-    float d = fabs(RWPLUGINOFFSET(GeometryExtraColours, a->geometry, gPlugin)->balance - gFlt_943ff0);
+    float d = fabs(RWPLUGINOFFSET(GeometryExtraColours, a->geometry, gPlugin)->balance - gfLaRiotsLightMult);
     if (!(d > 0.01f) && !force)
         return;
     if (((uintptr_t)atomic / 0x70 & 0xf) == (unsigned)g_c8fb78 || g_c8fb7c || force) {
-        Func_5f25d0(a, gFlt_943ff0);
+        Func_5f25d0(a, gfLaRiotsLightMult);
         return;
     }
     if (d > 0.3f)
-        Func_5f25d0(a, gFlt_943ff0);
+        Func_5f25d0(a, gfLaRiotsLightMult);
 }
 
 // 0x5f2da0
@@ -1971,7 +1971,7 @@ void Func_5f7860() {
                 rec.colour[3] = def->m_colour.a;
                 unsigned char lb = e->m_nLighting;
                 float lo = (float)((lb & 0xf) * 0.5 / 15.0);
-                float g = gFlt_943ff0;
+                float g = gfLaRiotsLightMult;
                 float hi = (float)((lb >> 4) * 0.5 / 15.0);
                 float x = (1.0f - g) * lo + g * hi;
                 unsigned lit = (unsigned char)(int)(x * 255.0);

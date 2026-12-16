@@ -89,7 +89,7 @@ void SetModelIsDeletable(int id); // 0x40a060
 extern int gScreenH;              // 0xca3db4
 float GetStatModifier(int which); // 0x570260
 void PrintBig(const char* text, unsigned time, unsigned short style); // 0x6ccc90
-void Func_45f3e0(unsigned char a);                       // 0x45f3e0
+void TakeRemoteControlledCarFromPlayer(unsigned char a);                       // 0x45f3e0
 class CObject;
 
 extern unsigned char gPlayerIndex; // 0xc100bc: current player index
@@ -269,7 +269,7 @@ extern unsigned char gClockHours;                     // 0xbfd4c7 (the clock hou
 char g_c017fc; // 0xc017fc
 unsigned char g_c017fd; // 0xc017fd
 extern CText gText;                                   // 0x949960
-float Func_56f540(unsigned short a0);                // 0x56f540
+float GetStatValue(unsigned short a0);                // 0x56f540
 void DecrementStat(unsigned short stat, float v);                // 0x570810
 // once per hour change while the player walks free: a counter (+0x144); past 48 it burns fat (stat 0x15)
 // or muscle (0x17), else health (ped +0x540), with a one-time "NOTEAT" message
@@ -302,14 +302,14 @@ void CPlayerInfo::WorkOutEnergyFromHunger() {
         } else {
             field_146 = 1;
             bool burnt = false;
-            if (Func_56f540(0x15) > 0.0f) {
+            if (GetStatValue(0x15) > 0.0f) {
                 DecrementStat(0x15, 25.0f);
                 DisplayStatUpdate(0, 0x15, 25.0f);
                 burnt = true;
                 if (!g_c017fd)
                     g_c017fd = (unsigned char)(m_nNumHoursDidntEat + 24);
             }
-            if (Func_56f540(0x17) > 0.0f && (m_nNumHoursDidntEat > g_c017fd || !g_c017fd)) {
+            if (GetStatValue(0x17) > 0.0f && (m_nNumHoursDidntEat > g_c017fd || !g_c017fd)) {
                 DecrementStat(0x17, 25.0f);
                 DisplayStatUpdate(0, 0x17, 25.0f);
             } else if (!burnt)
@@ -393,7 +393,7 @@ extern char gInvertControls;                    // 0xc007a2
 // a crosshair moved by the pad; on fire, a camera weapon (type 0x1f, 5000 shots) fires from the
 // camera through it (the ped's +0x470 bit 25 is cleared meanwhile)
 unsigned GetTimeElapsedInMilliseconds();               // 0x41cbe0
-void RequestModel_408b00(int id, int flags); // 0x408b00
+void RequestModel(int id, int flags); // 0x408b00
 // model 0x173 (requested) while the player is in a vehicle of +0x594 type 3 / 4 high enough above 0x521af0,
 // with a 5 s hold in +0x18c; removed again otherwise
 void RwTextureDestroy(void* tex); // 0x828060
@@ -427,7 +427,7 @@ void CPlayerInfo::StreamParachuteWeapon(int a) {
                 }
             }
             if (m_nRequireParachuteTimer) {
-                RequestModel_408b00(0x173, 4);
+                RequestModel(0x173, 4);
                 m_bParachuteReferenced = 1;
                 return;
             }
@@ -562,7 +562,7 @@ void CPlayerInfo::Clear() {
 
 extern unsigned short gScanCode;                                           // 0xc100c0
 void IncrementScanCode();                                                  // 0x4074a0
-bool Func_678d90(CPed* ped, CVehicle* veh, CVector* outPos, int* outDoor); // 0x678d90 (unwritten)
+bool GetNearestCarDoor(CPed* ped, CVehicle* veh, CVector* outPos, int* outDoor); // 0x678d90 (unwritten)
 bool Func_60f700(CEntity* ped, CVector* p, CEntity* e);                    // 0x60f700
 bool Func_6f52f0();                                                        // 0x6f52f0 (always false; the original passes the vehicle)
 // the vehicles of one sector list the ped could enter: upright (or bikes), at the ped's height
@@ -602,7 +602,7 @@ void CPlayerInfo::Func_5622f0(CPtrNode** list, CPed* ped, float x0, float y0, fl
         int door;
         if (v->m_modelIndex == 0x241) {
             door = 0;
-            if (Func_678d90(ped, (CVehicle*)veh, &doorPos, &door)) {
+            if (GetNearestCarDoor(ped, (CVehicle*)veh, &doorPos, &door)) {
                 dz = fabsf(ped->GetPosition()->z - doorPos.z); // sic: replaces the height difference below
                 if (dz < 1.0f)
                     goto reachable;
@@ -624,7 +624,7 @@ void CPlayerInfo::Func_5622f0(CPtrNode** list, CPed* ped, float x0, float y0, fl
             continue;
         door = 0;
         CVector doorPos2;
-        if (!Func_678d90(ped, (CVehicle*)veh, &doorPos2, &door))
+        if (!GetNearestCarDoor(ped, (CVehicle*)veh, &doorPos2, &door))
             continue;
         CVector* vp = PLACEABLE_POS(veh);
         pp = ped->GetPosition();
@@ -663,7 +663,7 @@ char g_9400d9 = 1; // 0x9400d9
 CVector gLastPos_c0188c; // 0xc0188c
 void IncrementStat(unsigned short stat, float v); // 0x572cd0
 bool Func_469de0();                                    // 0x469de0
-unsigned char Func_760870();                           // 0x760870
+unsigned char NoPolice();                           // 0x760870
 bool Func_760880();                                    // 0x760880
 CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 void Func_572f40(unsigned short stat, float value);    // 0x572f40
@@ -814,7 +814,7 @@ void CPlayerInfo::Process(int player) {
     }
     ((CPed*)m_ped)->m_fMaxHealth = GetStatModifier(9);
     m_nMaxHealth = (char)(int)((CPed*)m_ped)->m_fMaxHealth;
-    if ((((CPed*)m_ped)->m_nPedFlags & 0x100) && !(Func_56f540(0xdf) < 400.0))
+    if ((((CPed*)m_ped)->m_nPedFlags & 0x100) && !(GetStatValue(0xdf) < 400.0))
         StreamParachuteWeapon(1);
     else if (m_bParachuteReferenced) {
         CGameLogic::IsCoopGameGoingOn();
@@ -956,7 +956,7 @@ void CPlayerInfo::Process(int player) {
                     if (model == 0x1cc || model == 0x21b || model == 0x1bf || model == 0x1a1) {
                         int door = 0;
                         CVector doorPos;
-                        if (Func_678d90((CPed*)m_ped, veh, &doorPos, &door)) {
+                        if (GetNearestCarDoor((CPed*)m_ped, veh, &doorPos, &door)) {
                             CTaskSimpleSwim* jt = (CTaskSimpleSwim*)Intel_562((CPed*)m_ped)->GetTaskSwim();
                             jt->field_14 = doorPos.x;
                             jt->field_18 = doorPos.y;
@@ -1150,7 +1150,7 @@ enterExitDone:
             case 6: target = 1000.0f; break;
         }
         float delta = (target - m_fCurrentChaseValue) * (float)(gTimeStep / 10000.0);
-        if (delta < 0.0f || (g_9400d9 && g_9400d8 && !Func_760870() && !Func_760880() && gCurrArea == 0))
+        if (delta < 0.0f || (g_9400d9 && g_9400d8 && !NoPolice() && !Func_760880() && gCurrArea == 0))
             m_fCurrentChaseValue += delta;
     }
     m_crosshair.Func_561a10(player, pad);
@@ -1230,7 +1230,7 @@ static inline CPlayerPed* FindPlayerPedInl_5617d0(int player) {
 void CPlayerInfo::BlowUpRCBuggy(int a) {
     if (!m_pRemoteVehicle || (m_pRemoteVehicle->m_flags & 0x800))
         return;
-    Func_45f3e0((unsigned char)a);
+    TakeRemoteControlledCarFromPlayer((unsigned char)a);
     if ((char)a)
         m_pRemoteVehicle->BlowUpCar(FindPlayerPedInl_5617d0(-1), false);
 }

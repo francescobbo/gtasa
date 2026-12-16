@@ -1082,7 +1082,7 @@ void CEntity::ApplyWindSway() {
     CVector* p = &m_matrix->pos;
     if (!m_matrix)
         p = (CVector*)&m_placement;
-    Func_75efd0(*p, &m->at.x, &m->at.y);
+    FindWindModifier(*p, &m->at.x, &m->at.y);
     UpdateRwFrame();
 }
 
@@ -1259,7 +1259,7 @@ void RegisterCorona_730ca0(uintptr_t id, CVehicle* entity, unsigned char r, unsi
                            CVector* pos, float size, float farClip, void* texture, char flare, char reflection,
                            char checkObstacles, char unk, float angle, char longDistance, float nearClip,
                            char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay);                     // 0x730ca0
-void Func_74e200(intptr_t id, unsigned char r, unsigned char g, unsigned char b, unsigned char a, float ax, float ay, float az, float bx, float by, float bz); // 0x74e200
+void RegisterStreak(intptr_t id, unsigned char r, unsigned char g, unsigned char b, unsigned char a, float ax, float ay, float az, float bx, float by, float bz); // 0x74e200
 bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b);                             // 0x722bc0
 // 0xbfcdbc: gCamera.m_cameraMatrix.right (AEAudioGameState.h declares the CMatrix)
 // the camera's and the entity's positions, inlined in the original at every use
@@ -1368,7 +1368,7 @@ void CEntity::PreRender() {
             a = VecSub_545(*EntPos_545(this), d);
             b = VecAdd_545(d, *EntPos_545(this));
             if (((CPhysical*)this)->m_vecMoveSpeed.Magnitude2D() > 0.03f)
-                Func_74e200((intptr_t)this, 100, 100, 100, 0xff, a.x, a.y, a.z, b.x, b.y, b.z);
+                RegisterStreak((intptr_t)this, 100, 100, 100, 0xff, a.x, a.y, a.z, b.x, b.y, b.z);
         } else if ((short)id == 0x158) {
             d = VecScale_545(0.07f, gCamera.m_cameraMatrix.right);
             a = VecSub_545(*EntPos_545(this), d);
@@ -1377,7 +1377,7 @@ void CEntity::PreRender() {
                 float level;
                 if (!GetWaterLevelNoWaves(EntPos_545(this)->x, EntPos_545(this)->y, EntPos_545(this)->z, &level, 0, 0) ||
                     level < EntPos_545(this)->z)
-                    Func_74e200((intptr_t)this, 0xff, 0xa0, 100, 0xff, a.x, a.y, a.z, b.x, b.y, b.z);
+                    RegisterStreak((intptr_t)this, 0xff, 0xa0, 100, 0xff, a.x, a.y, a.z, b.x, b.y, b.z);
             }
         } else if (id == g_93fec0) {
             d1 = VecSub_545(*CamPos_545(), *EntPos_545(this));

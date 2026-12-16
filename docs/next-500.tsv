@@ -237,7 +237,7 @@ rank	tier	addr	function	size	pct	phase	system	call_diff	flags	source_file	why
 233	P2	0x6e4740	?ApplyBuoyancy@CBike@@QAEXXZ	1528	20.9	game	Vehicle		game	src/Entity/Vehicle/BikeControl.cpp	no call difference; Vehicle gameplay candidate
 234	P2	0x430be0	?DragCarToPoint@@YAXPAVCVehicle@@PAUCVector@@@Z	1518	14.4	load	Traffic			src/Entity/Vehicle/CarRoadLinks.cpp	no call difference; Traffic gameplay candidate
 235	P2	0x6ac750	?ProcessPed@CTaskSimpleInAir@@UAE_NPAVCPed@@@Z	1512	21.4	load	Ped/Tasks			src/Tasks/TaskManager.cpp	no call difference; Ped/Tasks gameplay candidate
-236	P2	0x718490	?Func_718490@CVehicle@@QAEXXZ	1500	21.9	game	Vehicle		game	src/Entity/Vehicle/Vehicle.cpp	no call difference; Vehicle gameplay candidate
+236	P2	0x718490	?AddExhaustParticles@CVehicle@@QAEXXZ	1500	21.9	game	Vehicle		game	src/Entity/Vehicle/Vehicle.cpp	no call difference; Vehicle gameplay candidate
 237	P2	0x6044a0	??0CPed@@QAE@H@Z	1489	27.3	load	Ped/Tasks			src/Entity/Ped/Ped.cpp	no call difference; Ped/Tasks gameplay candidate
 238	P2	0x6391f0	?Func_6391f0@@YAXXZ	1465	40.6	load	Ped/Tasks			src/Entity/Ped/PedSlots.cpp	no call difference; Ped/Tasks gameplay candidate
 239	P2	0x5b7220	?GetCollisionSubSteps@CObject@@UAEEPAD0@Z	1460	32.8	load	Other			src/Entity/Object/Object.cpp	no call difference; Other gameplay candidate
@@ -309,7 +309,7 @@ rank	tier	addr	function	size	pct	phase	system	call_diff	flags	source_file	why
 306	P2	0x68f230	?CreateNextSubTask@CTaskComplexGangFollower@@UAEPAVCTask@@PAVCPed@@@Z	939	96.0	load	Ped/Tasks			src/Tasks/TaskTypes/TaskSocialInteractions.cpp	no call difference; Ped/Tasks gameplay candidate
 307	P2	0x6ecb00	?ProcessEntityCollision@CBike@@UAEHPAVCEntity@@PAVCColPoint@@@Z	938	14.1	game	Vehicle		game	src/Entity/Vehicle/Bike.cpp	no call difference; Vehicle gameplay candidate
 308	P2	0x667220	?PlayInCarIdleAnims@CTaskSimpleCarDrive@@QAEXPAVCPed@@_NM@Z	932	19.8	load	Ped/Tasks			src/Tasks/TaskTypes/LeaveCarAndDriveTasks.cpp	no call difference; Ped/Tasks gameplay candidate
-309	P2	0x431b80	?Func_431b80@@YAXPAVCVehicle@@@Z	928	15.4	game	Traffic		game	src/Entity/Vehicle/CarRoadLinks.cpp	no call difference; Traffic gameplay candidate
+309	P2	0x431b80	?ReconsiderRoute@@YAXPAVCVehicle@@@Z	928	15.4	game	Traffic		game	src/Entity/Vehicle/CarRoadLinks.cpp	no call difference; Traffic gameplay candidate
 310	P2	0x548020	?CreateEntityForInstance@@YAPAVCEntity@@PAVCFileObjectInstance@@PBD@Z	928	23.3	load	Animation			src/Entity/AnimatedBuilding.cpp	no call difference; Animation gameplay candidate
 311	P2	0x69cc20	?ControlSubTask@CTaskComplexAvoidOtherPedWhileWandering@@UAEPAVCTask@@PAVCPed@@@Z	927	37.3	load	Ped/Tasks			src/Tasks/TaskTypes/TaskComplexWander.cpp	no call difference; Ped/Tasks gameplay candidate
 312	P2	0x50c2b0	?ProcessDummyTrainEngine@CAEVehicleAudioEntity@@QAEXPAUtVehicleAudioParams@@@Z	927	99.9	game	Vehicle		game	src/Audio/Entities/AEVehicleAudioEntity.cpp	no call difference; Vehicle gameplay candidate
@@ -341,7 +341,7 @@ rank	tier	addr	function	size	pct	phase	system	call_diff	flags	source_file	why
 338	P2	0x66ca90	?Func_66ca90@@YAXPAVCPed@@PAVCVehicle@@H@Z	837	40.4	game	Ped/Tasks		game	src/Tasks/TaskTypes/CarTaskDoorStatesAndExit.cpp	no call difference; Ped/Tasks gameplay candidate
 339	P2	0x610fd0	?Func_610fd0@@YA_NPAVCEntity@@PAUCVector@@0PAM@Z	835	31.7	load	Ped/Tasks			src/Entity/Ped/PedObstacleRouting.cpp	no call difference; Ped/Tasks gameplay candidate
 340	P2	0x408cd0	?RemoveModel_408cd0@@YAXH@Z	835	41.3	load	Streaming			src/streaming/Streaming.cpp	no call difference; Streaming gameplay candidate
-341	P2	0x706f90	?Func_706f90@CTrain@@QAEXXZ	833	15.6	game	Vehicle		game	src/Entity/Vehicle/Train.cpp	no call difference; Vehicle gameplay candidate
+341	P2	0x706f90	?FindPositionOnTrackFromCoors@CTrain@@QAEXXZ	833	15.6	game	Vehicle		game	src/Entity/Vehicle/Train.cpp	no call difference; Vehicle gameplay candidate
 342	P2	0x427520	?TrafficCornerEntry_427520@@YAMPAVCEntity@@0MMPBUCVector@@1@Z	833	5.8	game	Traffic		game	src/Entity/Vehicle/TrafficObstacles.cpp	no call difference; Traffic gameplay candidate
 343	P2	0x635630	?Func_635630@IKChain_c@@QAEXXZ	825	16.4	game	Other		game	src/Ragdoll/IkMgr.cpp	no call difference; Other gameplay candidate
 344	P2	0x4162c0	?ProcessLineOfSightColModel@@YA_NPBMPBVCMatrix@@PBVCColModel@@PAVCColPoint@@PAMDDPAUCStoredCollPoly@@@Z	816	21.9	load	Collision/World			src/Collision/CollisionTests.cpp	no call difference; Collision/World gameplay candidate

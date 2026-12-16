@@ -54,12 +54,12 @@ char gCheckCollisionPosn; // 0x9e0554 name: Android ColStore.cpp static gCheckCo
 CQuadTreeNode* gColQuadTree; // 0x9e0558
 extern CVector gCollisionPosn; // 0x9e0568
 extern float g_91414c; // 0x91414c
-void RequestModel_408b00(int id, int flags);         // 0x408b00
+void RequestModel(int id, int flags);         // 0x408b00
 void StreamingRemoveModel(int id);                     // 0x408cd0
 bool ColAccelIsCached(); // 0x5cd100
 // streaming ids 25000.. are the col files
 // 0x41b080
-void RequestCol_41b080(int slot, int flags) { RequestModel_408b00(slot + 25000, flags); }
+void RequestCol_41b080(int slot, int flags) { RequestModel(slot + 25000, flags); }
 
 // 0x41b0a0
 void RemoveCol_41b0a0(int slot) { StreamingRemoveModel(slot + 25000); }
@@ -72,7 +72,7 @@ int GetColFlags_41b0c0(int slot) { return gStreamingInfo[slot + 25000].flags; }
 int FindColSlot_41b0e0(const char*) { return -1; }
 
 CColPool* gColPool; // 0x9e055c
-void RequestModel_408b00(int id, int flags);                                  // 0x408b00
+void RequestModel(int id, int flags);                                  // 0x408b00
 void LoadAllRequestedModels(bool onlyPriority);                        // 0x40fc00
 void StreamingRemoveModel(int id);                                              // 0x408cd0
 bool LoadColFirstTime_5cf6a0(const char* buf, int size, unsigned char slot);  // 0x5cf6a0
@@ -263,7 +263,7 @@ void IncludeModelIndex_41b5b0(int slot, int id) {
 }
 
 void SetCollisionRequired_41b250(float* pos, int area); // 0x41b250
-void RequestModel_408b00(int id, int flags); // 0x408b00
+void RequestModel(int id, int flags); // 0x408b00
 
 extern char gIplLoadingDisabled;       // 0x95c796
 CVector gCollisionPosn; // 0x9e0568 name: Android ColStore.cpp static gCollisionPosn
@@ -334,7 +334,7 @@ void LoadCollisionAt(CVector pos, char noLookAhead) {
                 StreamingRemoveModel(i + 25000);
         } else {
             if (!b->loaded)
-                RequestModel_408b00(i + 25000, 0x18);
+                RequestModel(i + 25000, 0x18);
             b->required = 0;
         }
     }
@@ -371,7 +371,7 @@ void LoadCollisionNow(CVector* pos) {
             continue;
         float w[2] = {pos->x, pos->y};
         if (((CRect*)d)->IsPointInside(w, -110.0f) && gStreamingInfo[i + 25000].loadState != 1) {
-            RequestModel_408b00(i + 25000, 0x18);
+            RequestModel(i + 25000, 0x18);
             if (!gCamera.GetScreenFadeStatus())
                 gMenu.ShowMessage("LOADCOL", 0, 0);
             SuspendCounter();
@@ -392,7 +392,7 @@ void RequestCollision(float* pos, int area) {
         if (pool->flags[i].free || !d || !d->required)
             continue;
         if (d->left - -110.0 <= pos[0] && pos[0] <= d->right - 110.0 && d->top - -110.0 <= pos[1] && pos[1] <= d->bottom - 110.0)
-            RequestModel_408b00(i + 25000, 0x18);
+            RequestModel(i + 25000, 0x18);
         d->required = 0;
     }
 }
@@ -436,7 +436,7 @@ void RemoveUnusedCollision() {
 void LoadAllCollision_41bc10() {
     for (int i = 1; i < 0xff; i++) {
         if (gColPool->GetAt(i)) {
-            RequestModel_408b00(i + 25000, 0);
+            RequestModel(i + 25000, 0);
             LoadAllRequestedModels(false);
             StreamingRemoveModel(i + 25000);
         }

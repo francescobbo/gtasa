@@ -424,7 +424,7 @@ void CColDisk::Set(float startRadius, const CVector& start, const CVector& end, 
 
 // 0x41ab70 target: ??XCVector@@QAEAAU0@M@Z
 
-void RequestModel_408b00(int id, int flags);         // 0x408b00
+void RequestModel(int id, int flags);         // 0x408b00
 void StreamingRemoveModel(int id);                     // 0x408cd0
 
 // 0x41aba0

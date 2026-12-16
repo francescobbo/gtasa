@@ -18,6 +18,6 @@ public:
         m_ped = 0;
     } // inlined in the CPed ctor (after the base's)
     void Initialise(CPed* ped); // 0x4f1d20 (stores the ped, base init, sound bank request)
-    void Func_4f1c70(int ev);   // 0x4f1c70 (0x91 goggles on, 0x92 ...)
+    void AddAudioEvent(int ev);   // 0x4f1c70 (0x91 goggles on, 0x92 ...)
 };
 typedef char CAEPedWeaponAudioEntity_size_check[sizeof(CAEPedWeaponAudioEntity) == 0xa8 || sizeof(void*) != 4 ? 1 : -1];

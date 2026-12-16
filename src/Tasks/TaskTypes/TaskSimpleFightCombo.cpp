@@ -71,8 +71,8 @@ int CTaskSimpleFight::GetTaskType() { return 1016; }
 // 0x63bd70 target: ??1CTaskSimpleFight@@UAE@XZ
 CTaskSimpleFight::~CTaskSimpleFight() {
     if (m_pTargetEntity) m_pTargetEntity->CleanUpOldReference(&m_pTargetEntity);
-    if (attack_anim) attack_anim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
-    if (stance_anim) stance_anim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+    if (attack_anim) attack_anim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
+    if (stance_anim) stance_anim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
     if (field_a != 0 && anim_group != 0x21) {
         CAnimBlock* blk = gAnimAssocGroups[anim_group].block;
         CAnimManager::RemoveAnimBlockRef(blk - gAnimBlocks);
@@ -99,7 +99,7 @@ int CTaskSimpleDuck::StopFireGun() {
 
 // 0x63bbd0 target: ??_GCEventVehicleDamageWeapon@@UAEPAXI@Z
 
-void RequestModel_408b00(int id, int flags);    // 0x408b00
+void RequestModel(int id, int flags);    // 0x408b00
 
 // 0x63c060
 char CTaskSimpleFight::PickCombo(CPed* ped, int a3) {
@@ -169,7 +169,7 @@ LAB_0063c148:
         pbVar1 = CAnimManager::GetAnimationBlock(blockName);
     }
     if (pbVar1->isLoaded == 0) {
-        RequestModel_408b00((int)(pbVar1 - gAnimBlocks) + 25575, (unsigned int)8);
+        RequestModel((int)(pbVar1 - gAnimBlocks) + 25575, (unsigned int)8);
         if (('\n' < this->field_26) && (this->field_26 < '\x0f')) {
             this->field_26 = 0xb;
         }
@@ -344,11 +344,11 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
         CTask* fightTask = param_3->m_intelligence->GetTaskFighting();
         if (((CTaskSimpleFight*)fightTask)->Func_63be90(param_3, param_2, uVar5, uVar10)) {
             int idx = this->m_nComboSet - 4;
-            arg2->m_audio.Func_4ed9e0(gMeleeCombos[idx].animB[this->combo_move], -9.0f, 1.0f, arg3, 0, 0, 0);
+            arg2->m_audio.AddAudioEvent(gMeleeCombos[idx].animB[this->combo_move], -9.0f, 1.0f, arg3, 0, 0, 0);
             if (this->m_nComboSet != 5) return 0;
             char cv = this->combo_move;
             if (cv < 0 || cv > 2) return 0;
-            arg2->m_audio.Func_4ed9e0(gMeleeCombos[idx].animB[cv], -9.0f, 1.0f, arg3, 0, 0, g_946710[cv]);
+            arg2->m_audio.AddAudioEvent(gMeleeCombos[idx].animB[cv], -9.0f, 1.0f, arg3, 0, 0, g_946710[cv]);
             return (CPed*)0;
         }
     }
@@ -362,16 +362,16 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
     unsigned int slot = (unsigned int)param_2->m_weapons[arg2->m_currentWeaponSlot].type;
     char cVar2 = GenerateDamageEvent(param_3, param_2, slot, uVar6, param_6, uVar8);
     char cStack17 = cVar2 != 0;
-    if (param_2->m_weapons[arg2->m_currentWeaponSlot].type == 9) arg2->m_weaponAudio.Func_4f1c70(0x9b);
+    if (param_2->m_weapons[arg2->m_currentWeaponSlot].type == 9) arg2->m_weaponAudio.AddAudioEvent(0x9b);
 
     if ((unsigned int)((unsigned long long)local_18 >> 32) == 0) {
         cVar2 = this->combo_move;
         if (this->m_nComboSet == 5 && cVar2 >= 0 && cVar2 < 3) {
-            arg2->m_audio.Func_4ed9e0(gMeleeCombos[iVar4].animA[cVar2], 0.0f, 1.0f, arg3, 0, 0, 0);
+            arg2->m_audio.AddAudioEvent(gMeleeCombos[iVar4].animA[cVar2], 0.0f, 1.0f, arg3, 0, 0, 0);
             uVar6 = g_946710[this->combo_move];
             uVar8 = gMeleeCombos[iVar4].animA[this->combo_move];
         } else if (this->m_nComboSet == 7 && this->combo_move == 1) {
-            arg2->m_audio.Func_4ed9e0(gMeleeCombos[iVar4].animA[1], 0.0f, 1.0f, arg3, 0, 0, g_946710[1]);
+            arg2->m_audio.AddAudioEvent(gMeleeCombos[iVar4].animA[1], 0.0f, 1.0f, arg3, 0, 0, g_946710[1]);
             int i7 = this->combo_move;
             float fVar1 = (float)g_946710[i7];
             if (g_946710[i7] < 0) fVar1 = fVar1 + 4294967300.0f;
@@ -384,13 +384,13 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
             uVar6 = 0;
         }
     } else {
-        arg2->m_audio.Func_4ed9e0(gMeleeCombos[iVar4].animB[this->combo_move], 0.0f, 1.0f, arg3, 0, 0, 0);
+        arg2->m_audio.AddAudioEvent(gMeleeCombos[iVar4].animB[this->combo_move], 0.0f, 1.0f, arg3, 0, 0, 0);
         cVar2 = this->combo_move;
         if (this->m_nComboSet != 5 || cVar2 < 0 || cVar2 > 2) goto skip_final;
         uVar6 = g_946710[cVar2];
         uVar8 = gMeleeCombos[iVar4].animB[cVar2];
     }
-    arg2->m_audio.Func_4ed9e0(uVar8, 0.0f, 1.0f, arg3, 0, 0, uVar6);
+    arg2->m_audio.AddAudioEvent(uVar8, 0.0f, 1.0f, arg3, 0, 0, uVar6);
 skip_final:
     if (arg2->IsPlayer()) arg2->Say(0x59, 0, 1.0f, 0, 0, 0);
 
@@ -477,7 +477,7 @@ void CTaskSimpleFight::Func_63ca30(CPed* ped, CEntity* veh, CVector* pos, CVecto
         vehicle->m_pLastDamageEntity = ped;
         ped->RegisterReference(&vehicle->m_pLastDamageEntity);
     }
-    if (ped->m_weapons[ped->m_currentWeaponSlot].type == 9) ped->m_weaponAudio.Func_4f1c70(0x9b);
-    ped->m_audio.Func_4ed9e0(gMeleeCombos[m_nComboSet - 4].animA[combo_move], 0.0f, 1.0f, veh, b, 0, 0);
+    if (ped->m_weapons[ped->m_currentWeaponSlot].type == 9) ped->m_weaponAudio.AddAudioEvent(0x9b);
+    ped->m_audio.AddAudioEvent(gMeleeCombos[m_nComboSet - 4].animA[combo_move], 0.0f, 1.0f, veh, b, 0, 0);
     gFx.Func_4a5cc0(pos, normal, 4);
 }

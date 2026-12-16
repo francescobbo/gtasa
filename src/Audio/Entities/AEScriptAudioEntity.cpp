@@ -253,7 +253,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, CEntity*
         case 0x4a5:
             if (!BloodOn() || !entity || (entity->m_typeStatus & 7) != 3)
                 return;
-            ((CPed*)entity)->m_audio.Func_4ed9e0(0x77, 0.0f, 1.0f, entity, 0, 0, 0);
+            ((CPed*)entity)->m_audio.AddAudioEvent(0x77, 0.0f, 1.0f, entity, 0, 0, 0);
             return;
         case 0x468:
             PlayMissionBankSound(ev, pos, entity, 2, 2, 0, 0.0f, 2.0f, 1.0f);

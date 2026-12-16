@@ -1,46 +1,20 @@
-#include "Pad.h"
-#include "Placeable.h"
-#include "Vector.h"
-#include <windows.h>
-#include <mmsystem.h>
-#include <ddraw.h>
-#include <dsound.h>
-#include <d3d9.h>
-#include "Pool.h"
 #include "KeyboardState.h"
-#include <stdlib.h>
-#include <string.h>
-#include <stdio.h>
-#include <math.h>
+#include "Pad.h"
+
 CKeyboardState gTempKeyState; // 0xc00050
 
 // Unit 0x7773a0-0x777f30 (split from Entity/Vehicle/VehicleRender.cpp; start: low objmap boundary, behaviour agrees): keyboard.
-extern char gDebugKeyboardPad;       // 0xc007a0: debug pad on the keyboard
 
 // keyboard down event: sets the key's word in the new keyboard state 0xc00050 (F keys at +0,
 // characters at +0x18, the rest by the table); with the debug flag 0xc007a0, keys also drive pad 2.
 // 0x7773a0
-int KeyboardDown_7773a0(int* event) {
+int KeyboardDown(int* event) {
     CPad::GetPad(0);
     CPad* pad1 = CPad::GetPad(1);
     int key = *event;
     if (key == 0x420)
         return 1;
     switch (key) {
-        case 0x3e9:
-        case 0x3ea:
-        case 0x3eb:
-        case 0x3ec:
-        case 0x3ed:
-        case 0x3ee:
-        case 0x3ef:
-        case 0x3f0:
-        case 0x3f1:
-        case 0x3f2:
-        case 0x3f3:
-        case 0x3f4:
-            gTempKeyState.fKeys[key - 1001] = 255;
-            break;
         case 0x3e8:
             gTempKeyState.extended[0] = 255;
             break;
@@ -74,17 +48,8 @@ int KeyboardDown_7773a0(int* event) {
         case 0x3fe:
             gTempKeyState.extended[10] = 255;
             break;
-        case 0x3ff:
-            gTempKeyState.extended[14] = 255;
-            break;
-        case 0x400:
-            gTempKeyState.extended[15] = 255;
-            break;
-        case 0x401:
-            gTempKeyState.extended[17] = 255;
-            break;
-        case 0x402:
-            gTempKeyState.extended[16] = 255;
+        case 0x409:
+            gTempKeyState.extended[13] = 255;
             break;
         case 0x403:
             gTempKeyState.extended[19] = 255;
@@ -104,9 +69,6 @@ int KeyboardDown_7773a0(int* event) {
         case 0x408:
             gTempKeyState.extended[24] = 255;
             break;
-        case 0x409:
-            gTempKeyState.extended[13] = 255;
-            break;
         case 0x40a:
             gTempKeyState.extended[25] = 255;
             break;
@@ -122,8 +84,23 @@ int KeyboardDown_7773a0(int* event) {
         case 0x40e:
             gTempKeyState.extended[29] = 255;
             break;
+        case 0x3ff:
+            gTempKeyState.extended[14] = 255;
+            break;
+        case 0x400:
+            gTempKeyState.extended[15] = 255;
+            break;
+        case 0x402:
+            gTempKeyState.extended[16] = 255;
+            break;
         case 0x40f:
             gTempKeyState.extended[18] = 255;
+            break;
+        case 0x401:
+            gTempKeyState.extended[17] = 255;
+            break;
+        case 0x415:
+            gTempKeyState.extended[33] = 255;
             break;
         case 0x410:
             gTempKeyState.extended[11] = 255;
@@ -140,17 +117,14 @@ int KeyboardDown_7773a0(int* event) {
         case 0x414:
             gTempKeyState.extended[32] = 255;
             break;
-        case 0x415:
-            gTempKeyState.extended[33] = 255;
-            break;
         case 0x416:
             gTempKeyState.extended[34] = 255;
             break;
-        case 0x417:
-            gTempKeyState.extended[35] = 255;
-            break;
         case 0x418:
             gTempKeyState.extended[36] = 255;
+            break;
+        case 0x417:
+            gTempKeyState.extended[35] = 255;
             break;
         case 0x419:
             gTempKeyState.extended[37] = 255;
@@ -172,6 +146,20 @@ int KeyboardDown_7773a0(int* event) {
             break;
         case 0x41f:
             gTempKeyState.extended[43] = 255;
+            break;
+        case 0x3e9:
+        case 0x3ea:
+        case 0x3eb:
+        case 0x3ec:
+        case 0x3ed:
+        case 0x3ee:
+        case 0x3ef:
+        case 0x3f0:
+        case 0x3f1:
+        case 0x3f2:
+        case 0x3f3:
+        case 0x3f4:
+            gTempKeyState.fKeys[key - 1001] = 255;
             break;
         default:
             if (key < 0xff)
@@ -282,27 +270,13 @@ int KeyboardDown_7773a0(int* event) {
 // keyboard up event: sets the key's word in the new keyboard state 0xc00050 (F keys at +0,
 // characters at +0x18, the rest by the table); with the debug flag 0xc007a0, keys also drive pad 2.
 // 0x7779e0
-int KeyboardUp_7779e0(int* event) {
+int KeyboardUp(int* event) {
     CPad::GetPad(0);
     CPad* pad1 = CPad::GetPad(1);
     int key = *event;
     if (key == 0x420)
         return 1;
     switch (key) {
-        case 0x3e9:
-        case 0x3ea:
-        case 0x3eb:
-        case 0x3ec:
-        case 0x3ed:
-        case 0x3ee:
-        case 0x3ef:
-        case 0x3f0:
-        case 0x3f1:
-        case 0x3f2:
-        case 0x3f3:
-        case 0x3f4:
-            gTempKeyState.fKeys[key - 1001] = 0;
-            break;
         case 0x3e8:
             gTempKeyState.extended[0] = 0;
             break;
@@ -336,17 +310,8 @@ int KeyboardUp_7779e0(int* event) {
         case 0x3fe:
             gTempKeyState.extended[10] = 0;
             break;
-        case 0x3ff:
-            gTempKeyState.extended[14] = 0;
-            break;
-        case 0x400:
-            gTempKeyState.extended[15] = 0;
-            break;
-        case 0x401:
-            gTempKeyState.extended[17] = 0;
-            break;
-        case 0x402:
-            gTempKeyState.extended[16] = 0;
+        case 0x409:
+            gTempKeyState.extended[13] = 0;
             break;
         case 0x403:
             gTempKeyState.extended[19] = 0;
@@ -366,9 +331,6 @@ int KeyboardUp_7779e0(int* event) {
         case 0x408:
             gTempKeyState.extended[24] = 0;
             break;
-        case 0x409:
-            gTempKeyState.extended[13] = 0;
-            break;
         case 0x40a:
             gTempKeyState.extended[25] = 0;
             break;
@@ -384,8 +346,23 @@ int KeyboardUp_7779e0(int* event) {
         case 0x40e:
             gTempKeyState.extended[29] = 0;
             break;
+        case 0x3ff:
+            gTempKeyState.extended[14] = 0;
+            break;
+        case 0x400:
+            gTempKeyState.extended[15] = 0;
+            break;
+        case 0x402:
+            gTempKeyState.extended[16] = 0;
+            break;
         case 0x40f:
             gTempKeyState.extended[18] = 0;
+            break;
+        case 0x401:
+            gTempKeyState.extended[17] = 0;
+            break;
+        case 0x415:
+            gTempKeyState.extended[33] = 0;
             break;
         case 0x410:
             gTempKeyState.extended[11] = 0;
@@ -402,17 +379,14 @@ int KeyboardUp_7779e0(int* event) {
         case 0x414:
             gTempKeyState.extended[32] = 0;
             break;
-        case 0x415:
-            gTempKeyState.extended[33] = 0;
-            break;
         case 0x416:
             gTempKeyState.extended[34] = 0;
             break;
-        case 0x417:
-            gTempKeyState.extended[35] = 0;
-            break;
         case 0x418:
             gTempKeyState.extended[36] = 0;
+            break;
+        case 0x417:
+            gTempKeyState.extended[35] = 0;
             break;
         case 0x419:
             gTempKeyState.extended[37] = 0;
@@ -434,6 +408,20 @@ int KeyboardUp_7779e0(int* event) {
             break;
         case 0x41f:
             gTempKeyState.extended[43] = 0;
+            break;
+        case 0x3e9:
+        case 0x3ea:
+        case 0x3eb:
+        case 0x3ec:
+        case 0x3ed:
+        case 0x3ee:
+        case 0x3ef:
+        case 0x3f0:
+        case 0x3f1:
+        case 0x3f2:
+        case 0x3f3:
+        case 0x3f4:
+            gTempKeyState.fKeys[key - 1001] = 0;
             break;
         default:
             if (key < 0xff)

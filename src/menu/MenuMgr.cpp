@@ -95,7 +95,6 @@ extern char gHelpMessage [0x190];
 extern char gBigMessage[7][0x80]; // 0xc35de8 (7 text slots of 0x80; slot 5 is also copied to 0xc35a68 + 5 * 0x80)
 extern char gHudMessage [0x190];
 extern const char* gHudZoneNameNext;
-extern unsigned char gEnableMouseFlying; // 0xcb92d3
 extern char gMsg[8]; // 0x9e3aa4
 
 // (the object at 0xc33938), then HUD colours and loading screens (0x59c7a0-; maybe another object).
@@ -688,7 +687,7 @@ unsigned g_c354a4; // 0xc354a4
 unsigned gMapLastInput; // 0xc35474
 bool Func_586a90();                                                                 // 0x586a90
 int SetCoordBlip(unsigned char type, CVector pos, int color, unsigned char display, const char* name); // 0x5a09f0
-void SetBlipSprite(int handle, char sprite);                                          // 0x5a0f50
+void SetBlipSprite(int handle, int sprite);                                          // 0x5a0f50
 char Func_59d7c0_8d8(int id);                                                          // 0x59d7c0
 char Func_59d7f0_8d7(int id);                                                          // 0x59d7f0
 void Func_59f150_90e(unsigned char menu, unsigned char value);                         // 0x59f150
@@ -798,7 +797,7 @@ extern float gTimeStep;                    // 0xc0fd50
 extern char gCutsceneRunning;                      // 0xbd6f3d
 extern char gStatNameBuf[356];                    // 0xbfe9b0
 void Func_736da0(float a);                 // 0x736da0
-float Func_56f540(unsigned short stat);   // 0x56f540
+float GetStatValue(unsigned short stat);   // 0x56f540
 extern char gCutsceneRunning;           // 0xbd6f3d
 extern char gSubtitleDrawnInCutscene; // 0xc36324 (the subtitle was drawn in a cutscene)
 extern char gUseMessageFormatting;           // 0xabbe37 (script-set subtitle position)
@@ -1035,7 +1034,7 @@ unsigned gBriefArrowTime_c35464; // 0xc35464
 unsigned char gStatsPage_9409c4 = 15; // 0x9409c4 the page the scroll belongs to
 float gStatsScroll_9409c0 = -120.0f; // 0x9409c0
 unsigned gStatsScrollTime_c35458; // 0xc35458
-float Func_56f540(unsigned short stat);  // 0x56f540 a stat's value
+float GetStatValue(unsigned short stat);  // 0x56f540 a stat's value
 int GetSkillStatIndex(int weaponType);                                                                                                           // 0x777250 the weapon type's skill stat
 extern unsigned char gClockDayOfWeek;                                                                                                          // 0xbfd4c3 day of the week
 static inline CPedIntelligence* PlayerIntel_595() { return gPlayerInfos[gPlayerIndex].m_ped->m_intelligence; } // the current player ped's intelligence
@@ -1426,7 +1425,7 @@ void CMenuMgr::Func_587770(char page) {
             gUseMouse3rdPerson = 1;
             gMouseSettings.invert[1] = 0;
             gEnableMouseSteering = 1;
-            gEnableMouseFlying = 1;
+            CVehicle::m_bEnableMouseFlying = 1;
             m_onOffOptions[0] = 0;
             m_onOffOptions[1] = 0;
             m_onOffOptions[2] = 0;
@@ -2518,7 +2517,7 @@ void CMenuMgr::DrawStandardMenus(bool drawTitle) {
                     FontSetColor(CRGBA(0xe, 0x1e, 0x2f, 0xff));
                 break;
             case 0x3c:
-                value = gText.Get(OnOff_58d120(gEnableMouseFlying));
+                value = gText.Get(OnOff_58d120(CVehicle::m_bEnableMouseFlying));
                 if (this->m_ControlMethod == 1)
                     FontSetColor(CRGBA(0xe, 0x1e, 0x2f, 0xff));
                 break;
@@ -3020,7 +3019,7 @@ void CMenuMgr::SaveSettings() {
         FileWrite(f, &CCamera::m_fMouseAccelHorzntl, 4);
         FileWrite(f, &gMouseSettings.invert[1], 1);
         FileWrite(f, &gEnableMouseSteering, 1);
-        FileWrite(f, &gEnableMouseFlying, 1);
+        FileWrite(f, &CVehicle::m_bEnableMouseFlying, 1);
         FileWrite(f, &m_nSfxVolume, 1);
         FileWrite(f, &m_nRadioVolume, 1);
         FileWrite(f, &m_nRadioStation, 1);
@@ -3088,7 +3087,7 @@ void CMenuMgr::LoadSettings() {
                 FileRead(f, &CCamera::m_fMouseAccelHorzntl, 4);
                 FileRead(f, &gMouseSettings.invert[1], 1);
                 FileRead(f, &gEnableMouseSteering, 1);
-                FileRead(f, &gEnableMouseFlying, 1);
+                FileRead(f, &CVehicle::m_bEnableMouseFlying, 1);
                 FileRead(f, &m_nSfxVolume, 1);
                 FileRead(f, &m_nRadioVolume, 1);
                 FileRead(f, &m_nRadioStation, 1);
@@ -3550,7 +3549,7 @@ bool CMenuMgr::ProcessPCMenuOptions(char lr, char enter) {
             return true;
         case 0x3c:
             if (!this->m_ControlMethod) {
-                gEnableMouseFlying = !gEnableMouseFlying;
+                CVehicle::m_bEnableMouseFlying = !CVehicle::m_bEnableMouseFlying;
                 SaveSettings();
             }
             return true;
@@ -4777,7 +4776,7 @@ void CMenuMgr::PrintStats() {
             float vy = ScaleY(17.0f) + y;
             PrintString(ScaleX(450.0f), vy, gGxtBuf2);
         } else {
-            float v = (float)(Func_56f540(gCurrStatId) / 1000.0 * 100.0);
+            float v = (float)(GetStatValue(gCurrStatId) / 1000.0 * 100.0);
             if (v >= 1000.0)
                 v = 1000.0f;
             CRGBA bg(0, 0, 0, 0);

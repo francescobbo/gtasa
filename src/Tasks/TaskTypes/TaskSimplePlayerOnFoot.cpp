@@ -47,9 +47,9 @@ int CTaskSimplePlayerOnFoot::GetTaskType() { return 0; }
 
 void Func_775fa0(int pedType);                                                    // 0x775fa0
 extern CSurfaceInfos gSurfaceInfos;                                               // 0xc0c750
-float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
 float LimitAngle(float a);                                                        // 0x54ca40 limit the angle
-bool Func_444bb0(CPed* ped, CVector dir, float f);                                // 0x444bb0
+bool IsPlayerAllowedToGoInThisDirection(CPed* ped, CVector dir, float f);                                // 0x444bb0
 bool Func_6c0940(CPed* ped);                                                      // 0x6c0940
 extern float gTimeStep;                                                           // 0xc0fd50 time step
 float g_94928c = 4.0f;                                                            // 0x94928c duck-to-walk/run blend delta
@@ -58,9 +58,9 @@ extern int gLastIdleAnimTime; // 0xca6d64 time of the last idle anim
 void* GetAnimHierarchy(void* clump);                          // 0x4dbc50 the clump's first anim
 CAnimBlendAssociation* GetNextAnim(CAnimBlendAssociation* a); // 0x4e09e0 the next one
 void SetModelIsDeletable(int id);                             // 0x40a060
-void RequestModel_408b00(int id, int flags);                         // 0x408b00
+void RequestModel(int id, int flags);                         // 0x408b00
 int RandomRange(int lo, int hi);                              // 0x407320 random int in [lo, hi)
-float Func_56f540(unsigned short a0);                      // 0x56f540
+float GetStatValue(unsigned short a0);                      // 0x56f540
 
 static inline CTask* Secondary_6b2(CPed* ped) {
     return (&ped->m_intelligence->m_TaskMgr)->GetTaskSecondary(0);
@@ -299,7 +299,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPed* p) {
                 calc.ComputeDamageResponse(tgt, &ev.response, false);
                 ((CPed*)tgt)->GetIntelligence()->GetEventGroup()->Add(&ev, 0);
                 ReportCrime(0x12, tgt, ped);
-                ped->m_weaponAudio.Func_4f1c70(0x9c);
+                ped->m_weaponAudio.AddAudioEvent(0x9c);
             }
             ped->ClearWeaponTarget();
             goto tail;
@@ -668,7 +668,7 @@ void CTaskSimplePlayerOnFoot::PlayIdleAnimations(CPed* p) {
         gLastIdleAnimTime = 0;
         return;
     }
-    RequestModel_408b00(m_PlayerIdlesAnimBlockId + 25575, 2);
+    RequestModel(m_PlayerIdlesAnimBlockId + 25575, 2);
     if (!block->isLoaded)
         return;
     for (CAnimBlendAssociation* a = (CAnimBlendAssociation*)GetAnimHierarchy(ped->m_rwObject); a; a = GetNextAnim(a)) {
@@ -688,7 +688,7 @@ void CTaskSimplePlayerOnFoot::PlayIdleAnimations(CPed* p) {
     a->flags |= 0x200;
     gLastIdleAnimTime = idle;
     gLastIdleAnim = n;
-    if (0.0f != Func_56f540(0x12f) && gTimeMs > 1200000)
+    if (0.0f != GetStatValue(0x12f) && gTimeMs > 1200000)
         ped->Say(0x150, 0, 0.2f, 0, 0, 0);
 }
 
@@ -724,12 +724,12 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPed* p) {
         square = stick.x * stick.x + stick.y * stick.y;
         mag = sqrtf(square);
         if (mag > 0.0f) {
-            float h = GetRadianAngleBetweenPoints_54cae0(0.0f, 0.0f, -stick.x, stick.y);
+            float h = GetRadianAngleBetweenPoints(0.0f, 0.0f, -stick.x, stick.y);
             h -= gCamera.Orientation;
             h = LimitAngle(h);
             float s = sinf(h), c = cosf(h);
             CVector dir(-s, c, 0.0f);
-            if (Func_444bb0(ped, dir, 0.0f)) {
+            if (IsPlayerAllowedToGoInThisDirection(ped, dir, 0.0f)) {
                 stick.x = DotProduct(dir, ped->m_matrix->right) * mag;
                 stick.y = -DotProduct(dir, ped->m_matrix->up) * mag;
             } else {
@@ -741,7 +741,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPed* p) {
         mag = sqrtf(square);
         if (mag > 0.0f) {
             if (mag > 1.0f) mag = 1.0f;
-            float h = GetRadianAngleBetweenPoints_54cae0(0.0f, 0.0f, -stick.x, stick.y);
+            float h = GetRadianAngleBetweenPoints(0.0f, 0.0f, -stick.x, stick.y);
             h -= gCamera.Orientation;
             h = LimitAngle(h);
             float s = sinf(h), c = cosf(h);
@@ -787,7 +787,7 @@ targetRun:
     }
 
     {
-        float angle = GetRadianAngleBetweenPoints_54cae0(0.0f, 0.0f, -rawX, rawY);
+        float angle = GetRadianAngleBetweenPoints(0.0f, 0.0f, -rawX, rawY);
         square = stick.x * stick.x + stick.y * stick.y;
         mag = sqrtf(square);
         if (mag > 1.0f) mag = 1.0f;
@@ -863,16 +863,16 @@ void CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon(CPed* p) {
     if (IsOtherPlayerPed(ped)) {
         float mag = sqrtf(move.x * move.x + move.y * move.y);
         if (mag > 0.0f) {
-            float h = LimitAngle(GetRadianAngleBetweenPoints_54cae0(0, 0, -move.x, move.y) - gCamera.Orientation);
+            float h = LimitAngle(GetRadianAngleBetweenPoints(0, 0, -move.x, move.y) - gCamera.Orientation);
             float s = sinf(h), c = cosf(h);
             if (ped->m_pTargetedObject == 0) {
                 ped->m_fAimingRotation = h;
-                if (!Func_444bb0(ped, CVector(-s, c, 0.0f), 0.0f))
+                if (!IsPlayerAllowedToGoInThisDirection(ped, CVector(-s, c, 0.0f), 0.0f))
                     mag = 0.0f;
                 move.x = 0.0f;
                 move.y = -mag;
             } else {
-                if (!Func_444bb0(ped, CVector(-s, c, 0.0f), 0.0f))
+                if (!IsPlayerAllowedToGoInThisDirection(ped, CVector(-s, c, 0.0f), 0.0f))
                     mag = 0.0f;
                 CMatrix* mtx = ped->m_matrix;
                 float tx = mtx->right.y * c + mtx->right.x * -s + mtx->right.z * 0.0f;
@@ -951,10 +951,10 @@ void CTaskSimplePlayerOnFoot::PlayerControlDucked(CPed* p) {
     bool melee = targeted && ped->GetActiveWeapon().IsTypeMelee();
     if (!targeted || melee) {
         if (speed > 0.0f) {
-            float heading = LimitAngle(GetRadianAngleBetweenPoints_54cae0(0.0f, 0.0f, -x, y) - gCamera.Orientation);
+            float heading = LimitAngle(GetRadianAngleBetweenPoints(0.0f, 0.0f, -x, y) - gCamera.Orientation);
             ped->m_fAimingRotation = heading;
             float s = sinf(heading), c = cosf(heading);
-            if (!Func_444bb0(ped, CVector(-s, c, 0.0f), 0.0f))
+            if (!IsPlayerAllowedToGoInThisDirection(ped, CVector(-s, c, 0.0f), 0.0f))
                 speed = 0.0f;
         }
         move.x = 0.0f;
@@ -965,10 +965,10 @@ void CTaskSimplePlayerOnFoot::PlayerControlDucked(CPed* p) {
     }
 
     if (IsOtherPlayerPed(ped)) {
-        float heading = LimitAngle(GetRadianAngleBetweenPoints_54cae0(0.0f, 0.0f, -x, y) - gCamera.Orientation);
+        float heading = LimitAngle(GetRadianAngleBetweenPoints(0.0f, 0.0f, -x, y) - gCamera.Orientation);
         float s = sinf(heading), c = cosf(heading);
         CVector direction(-s, c, 0.0f);
-        if (!Func_444bb0(ped, direction, 0.0f))
+        if (!IsPlayerAllowedToGoInThisDirection(ped, direction, 0.0f))
             speed = 0.0f;
         CMatrix* matrix = ped->m_matrix;
         move.x = speed * (c * matrix->right.y - s * matrix->right.x + matrix->right.z * 0.0f);
@@ -1007,7 +1007,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlZelda(CPed* p, char noJump) {
         goto weapon;
     }
     {
-        float h = GetRadianAngleBetweenPoints_54cae0(0.0f, 0.0f, -x, y) - camHeading;
+        float h = GetRadianAngleBetweenPoints(0.0f, 0.0f, -x, y) - camHeading;
         h = LimitAngle(h);
         ped->m_fAimingRotation = h;
         float c = cos(h);
@@ -1016,7 +1016,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlZelda(CPed* p, char noJump) {
         dir.x = -sn;
         dir.y = c;
         dir.z = 0.0f;
-        if (!Func_444bb0(ped, dir, 0.0f)) {
+        if (!IsPlayerAllowedToGoInThisDirection(ped, dir, 0.0f)) {
             ped->m_playerData->m_fMoveBlendRatio = 0.0f;
             goto weapon;
         }

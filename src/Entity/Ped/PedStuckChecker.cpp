@@ -60,7 +60,7 @@
 // Declarations the other pieces of the old Entity/Ped/PedIntelligenceCore.cpp had at file level.
 extern float gTimeStep; // 0xc0fd50 time step
 static inline CVector* Pos_61f(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
-float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
 float LimitAngle(float a); // 0x54ca40
 extern unsigned char g_c97e64[20]; // 0xc97e64
 bool Func_6399d0(class CTask* t); // 0x6399d0 type 900 or 926
@@ -232,7 +232,7 @@ bool CPedStuckChecker::TestPedStuck(CPed* ped, CEventGroup* events) {
                 np.y = side.y * 0.25 + p->y;
                 np.z = side.z * 0.25 + p->z;
                 ((CPlaceable*)ped)->SetPosnV(&np);
-                float h = GetRadianAngleBetweenPoints_54cae0(side.x, side.y, 0.0f, 0.0f);
+                float h = GetRadianAngleBetweenPoints(side.x, side.y, 0.0f, 0.0f);
                 ped->m_fCurrentRotation = h;
                 h = LimitAngle(h);
                 ped->m_fCurrentRotation = h;

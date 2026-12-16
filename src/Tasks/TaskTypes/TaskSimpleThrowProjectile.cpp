@@ -9,7 +9,7 @@
 #include "Weapon.h"
 #include "Fx.h"
 #include "Timer.h"
-void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, the default anim association callback: does nothing
+void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0, the default anim association callback: does nothing
 
 void* GetAnimHierarchyFromSkinClump(void* clump);                                  // 0x761890
 int RpHAnimIDGetIndex(void* hier, int tag);                                        // 0x7f99a0
@@ -39,7 +39,7 @@ int CTaskSimpleThrowProjectile::GetTaskType() { return 1018; }
 // 0x63f310
 CTaskSimpleThrowProjectile::~CTaskSimpleThrowProjectile() {
     if (m_Anim) {
-        m_Anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        m_Anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
         m_Anim = 0;
     }
     if (m_TargetEntity) {
@@ -52,7 +52,7 @@ CTaskSimpleThrowProjectile::~CTaskSimpleThrowProjectile() {
 bool CTaskSimpleThrowProjectile::MakeAbortable(CPed* a, int b, CEvent* c) {
     if (b == 2) {
         if (m_Anim) {
-            m_Anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+            m_Anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
             m_Anim->blendDelta = -1000.0f;
             m_Anim = 0;
         }
@@ -63,7 +63,7 @@ bool CTaskSimpleThrowProjectile::MakeAbortable(CPed* a, int b, CEvent* c) {
         int r = c->GetEventType();
         if (r == 9 && ((((CEventDamage*)o)->response.field_8 && ((CEventDamage*)o)->m_bAddToEventGroup) || ((CEventDamage*)o)->m_bFallDown)) {
             if (m_Anim) {
-                m_Anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+                m_Anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
                 m_Anim->blendDelta = -4.0f;
                 m_Anim = 0;
             }

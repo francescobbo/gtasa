@@ -138,7 +138,7 @@ extern int gGameLogicState; // 0x9e2358
 extern char gbLARiots;                                                                                // 0xbffc14
 bool TestSegments2D(float px, float py, float dx, float dy, float qx, float qy, float ex, float ey); // 0x412340
 
-float Func_56f540(unsigned short stat); // 0x56f540
+float GetStatValue(unsigned short stat); // 0x56f540
 // game logic per frame (CGameLogic::Update-like; name unproven): two-player distance warnings, player
 // wasted (state 1) / busted (state 2) / too far apart (3) / 4, then the respawn after the fade
 extern char gCutsceneProcessing;                                                                                 // 0xbd6f3e
@@ -274,8 +274,8 @@ int GetRandomOrderItem(int);                                                    
 float Func_586140(CZone* a, CZone* b);                                                                  // 0x586140
 int _ftol2_sse();                                                                                       // 0x853e30
 int SetCoordBlip(unsigned char type, CVector pos, int unused, unsigned char display, const char* name); // 0x5a09f0 (the original pushes a 5th argument here, the script name; the callee never reads it)
-void SetBlipSprite(int handle, char v);                                                                 // 0x5a0f50
-void RequestModel_408b00(int id, int flags);                                                            // 0x408b00
+void SetBlipSprite(int handle, int v);                                                                 // 0x5a0f50
+void RequestModel(int id, int flags);                                                            // 0x408b00
 char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, float dist, float range, CVector* out, CNodeAddress* nodeA,
                     CNodeAddress* nodeB, float* t, bool cars, int noClosest);             // 0x425a60
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit);                     // 0x582a50
@@ -351,7 +351,7 @@ int FileRead(FILE* f, void* buf, int size);                                     
 int FileWrite(FILE* f, const void* buf, int size);                                  // 0x548910
 int FileClose(FILE* f);                                                             // 0x548970
 void SetWorkDir(const char* dir);                                                   // 0x548760
-void RequestModel_408b00(int model, int flags);                                     // 0x408b00
+void RequestModel(int model, int flags);                                     // 0x408b00
 void LoadAllRequestedModels(bool onlyPriority);                              // 0x40fc00
 void* Func_6009a0(int size, int poolIdx);                                           // 0x6009a0
 void Func_5bc1d0(CPed* ped, char a1);                                               // 0x5bc1d0

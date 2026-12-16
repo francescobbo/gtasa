@@ -41,9 +41,9 @@ CTaskAllocator* Func_614eb0(CEvent* e, CPedGroup* group, CPed*) {
             continue;
         CVehicle* v = m->m_pVehicle;
         if (!v || !(m->m_nPedFlags & 0x100) || v != group->membership.leader->m_pVehicle) {
-            CTask* t = m->GetIntelligence()->Func_61d280(0x2ce);
+            CTask* t = m->GetIntelligence()->FindTaskInAnySlot(0x2ce);
             if (!t || !(v = ((CTaskComplexEnterCarAsPassengerWait*)t)->m_Car) /* 0x2ce */) {
-                t = m->GetIntelligence()->Func_61d280(0x2bc);
+                t = m->GetIntelligence()->FindTaskInAnySlot(0x2bc);
                 if (!t)
                     continue;
                 v = ((CTaskComplexEnterCar*)t)->m_Car; // 0x2bc: as passenger
@@ -97,10 +97,10 @@ CTaskAllocator* Func_6152d0(CEvent* e, CPedGroup* group, CPed*) {
             intel->SetTask_612fe0(m, &task, intel->pairs_c, -1, false);
             continue;
         }
-        CTask* t = m->GetIntelligence()->Func_61d280(0x2ce);
+        CTask* t = m->GetIntelligence()->FindTaskInAnySlot(0x2ce);
         CVehicle* v;
         if (!t || !(v = ((CTaskComplexEnterCarAsPassengerWait*)t)->m_Car)) {
-            t = m->GetIntelligence()->Func_61d280(0x2bc);
+            t = m->GetIntelligence()->FindTaskInAnySlot(0x2bc);
             if (!t || !(v = ((CTaskComplexEnterCar*)t)->m_Car))
                 continue;
         }

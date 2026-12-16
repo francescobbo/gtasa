@@ -33,3 +33,7 @@ public:
     unsigned char flags;     // +0x327 bit 0 set up, bit 2 from the caller
 };
 typedef char CChain_size_check[sizeof(CChain) == 0x328 || sizeof(void*) != 4 ? 1 : -1];
+
+// Defined in Chain.cpp
+struct CVector;
+void SetRopeSpeed(intptr_t id, CVector speed); // 0x56bf00 a rope's top speed

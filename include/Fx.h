@@ -244,7 +244,7 @@ typedef char CFxRenderValues_size_check[sizeof(CFxRenderValues) == 0xa4 || sizeo
 struct CFxPrtMult {
     CFxPrtMult();                                                                                  // 0x4b2970
     CFxPrtMult(float r, float g, float b, float a, float size, float rotation, float life);        // 0x4b2990
-    void SetUp_4b29d0(float r, float g, float b, float a, float size, float rotation, float life); // 0x4b29d0 the same values, set later
+    void SetUp(float r, float g, float b, float a, float size, float rotation, float life); // 0x4b29d0 the same values, set later
     float m_mult[6];                                                                               // +0x0 r, g, b, a, size, rotation speed
     float m_life;                                                                                  // +0x18
 };
@@ -287,23 +287,23 @@ struct CFxSystem : CFxListItem {
     void PlayAndKill();                                                                                                                                 // 0x4b19f0 play, then kill status 1 unless the blueprint loops (+0x1a)
     void Kill();                                                                                                                                        // 0x4b1a10 restart with play status 1, kill status 2; name: gta-reversed FxSystem_c::Kill (Stop + kill status)
     void SetConstTime(unsigned char on, float time);                                                                                                    // 0x4b1d00
-    void Func_4b1c50(int idx, unsigned char val); // 0x4b1c50 forwards val to m_prims[idx] (defined on a local view in src/Fx/FxSystem.cpp)
+    void EnablePrim(int idx, unsigned char val); // 0x4b1c50 forwards val to m_prims[idx] (defined on a local view in src/Fx/FxSystem.cpp)
     void SetRateMult(float m);                                                                                                                          // 0x4b1d40
     bool GetBoundingSphereWld(CFxSphere* out);                                                                                                          // 0x4b21b0
     bool Update(RwCamera_fx* cam, float dt);                                                                                                            // 0x4b2660 (true: finished, destroy)
     void DoFxAudio(CVector pos);                                                                                                                        // 0x4b23a0 the audio event for the effect's name
     bool IsVisible();                                                                                                                                   // 0x4b2620
-    void Func_4b1f40();                                                                                                                                 // 0x4b1f40  (from Ped.cpp)
+    void CopyParentMatrix();                                                                                                                                 // 0x4b1f40  (from Ped.cpp)
     void SetTimeMult(float m);                                                                                                                          // 0x4b1d80 (stores m * 1000 truncated at +0x60)
     void Func_4b2380(bool on); // 0x4b2380 sets flag bit 5 of +0x62
     void SetLocalParticles(bool a0);                                                                                                                         // 0x4b1fc0  (from Ped.cpp)
-    RwMatrix* Func_4b1ca0(CVector* pos);                                                                                                                      // 0x4b1ca0 sets the matrix position (+0x40..), then RwMatrixUpdate
-    void Func_4b1c70(RwMatrix* m); // 0x4b1c70 copies the matrix into the parent, or becomes the parent (flag ownsParent)
+    RwMatrix* SetOffsetPos(CVector* pos);                                                                                                                      // 0x4b1ca0 sets the matrix position (+0x40..), then RwMatrixUpdate
+    void SetMatrix(RwMatrix* m); // 0x4b1c70 copies the matrix into the parent, or becomes the parent (flag ownsParent)
     bool Func_4b2230(CFxSphere* out);    // 0x4b2230 copies m_sphere (5 dwords) to out; false when m_sphere is null
     void Func_4b2270(CFxSphere* param_2); // 0x4b2270 sets m_sphere's 5 dwords from param_2 (or clears m_sphere when param_2 is null)
     void Func_4b22f0();                     // 0x4b22f0 copies m_bp->m_sphere's 5 dwords into m_sphere
     RwMatrix* Func_4b1cd0(CVector* pos);                                                                                                                     // 0x4b1cd0 adds to the matrix position
-    void Func_4b1dc0(CVector* v);                                                                                                                       // 0x4b1dc0 sets m_velocity
+    void SetVelAdd(CVector* v);                                                                                                                       // 0x4b1dc0 sets m_velocity
     int Func_4b1fe0(void (*cb)(CFxParticle*, int, float**), float* extra);                                                                                        // 0x4b1fe0 calls cb for every particle of this system (in prims whose type is 0), returns the count
     void Func_4b2360(char on);                                                                                                                          // 0x4b2360 sets flag bit 2 of +0x62
     void Func_4b1a50(CPed* ped, int bone);                                                                                                              // 0x4b1a50  (from Scripts/StreamedScripts.cpp)

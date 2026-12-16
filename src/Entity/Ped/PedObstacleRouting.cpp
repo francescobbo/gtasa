@@ -217,8 +217,9 @@ void CPed::Func_60bf60(int slot, float f) {
 }
 
 // the head bone (frame 2) is above the ped's position raised by a
+// name: Android CPed::IsPedHeadAbovePos(float)
 // 0x60bfd0
-char CPed::Func_60bfd0(float a) {
+char CPed::IsPedHeadAbovePos(float a) {
     CVector v(0.0f, 0.0f, 0.0f);
     void* h = GetAnimHierarchyFromSkinClump(m_rwObject);
     int i = RpHAnimIDGetIndex((RpHAnimHierarchy *)h, m_apBones[2]->nodeId);

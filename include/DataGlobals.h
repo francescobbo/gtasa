@@ -109,18 +109,18 @@ extern unsigned short g_93ff34; // 0x93ff34
 extern unsigned short g_93ff38; // 0x93ff38
 extern unsigned short gModelId_93ff3c; // 0x93ff3c
 extern unsigned short g_93ff40; // 0x93ff40
-extern unsigned short gModel_93ff50; // 0x93ff50
-extern unsigned short gModel_93ff54; // 0x93ff54
-extern unsigned short gModel_93ff58; // 0x93ff58
+extern unsigned short MI_OBJECTFORMAGNOCRANE1; // 0x93ff50
+extern unsigned short MI_OBJECTFORMAGNOCRANE2; // 0x93ff54
+extern unsigned short MI_OBJECTFORMAGNOCRANE3; // 0x93ff58
 extern unsigned short gModel_93ff5c; // 0x93ff5c
 extern unsigned short gModel_93ff60; // 0x93ff60
 extern unsigned short gModel_93ff64; // 0x93ff64
 extern unsigned short g_93ff68; // 0x93ff68
-extern unsigned short gModelId_93ff70; // 0x93ff70
-extern unsigned short gModelId_93ff74; // 0x93ff74
-extern unsigned short gModelId_93ff78; // 0x93ff78
-extern unsigned short gModelC; // 0x93ff7c
-extern unsigned short gModelId_93ff80; // 0x93ff80
+extern unsigned short MI_HARVESTERBODYPART2; // 0x93ff70
+extern unsigned short MI_HARVESTERBODYPART3; // 0x93ff74
+extern unsigned short MI_HARVESTERBODYPART4; // 0x93ff78
+extern unsigned short MI_GRASSHOUSE; // 0x93ff7c
+extern unsigned short MI_GRASSPLANT; // 0x93ff80
 extern unsigned short g_93ff84; // 0x93ff84
 extern unsigned short g_93ff88; // 0x93ff88
 extern unsigned short gModel_93ff8c; // 0x93ff8c
@@ -160,7 +160,6 @@ extern int gLastTimeLawEnforcerCreated; // 0x9e0bf8
 extern char gCheatActive[0x5c]; // 0x9e0c58 one flag per cheat (cleared at 0x43a850)
 extern int gEntryExitStackPosn; // 0x9e22a0
 extern unsigned int gNumVisibleEntryExitEntities; // 0x9e22b4
-extern unsigned char gGameLogicGameState; // 0x9e2307
 extern int gTimeOfLastEvent; // 0x9e2360
 extern unsigned int gPrintFocusHelpTimer; // 0x9e2368
 extern unsigned int gPrintFocusHelpCounter; // 0x9e236c
@@ -199,8 +198,7 @@ extern int gUSJCount; // 0xb120cc
 extern unsigned int gNumStuntJumpsCompleted; // 0xb120d0
 extern int gbCineyCamProcessedOnFrame; // 0xbfc07c
 // .data / .bss of the vehicle code (Vehicle.cpp)
-extern unsigned short g_94a3f4; // 0x94a3f4
-extern short g_94b3f0; // 0x94b3f0
+extern unsigned short TOWTRUCK_HOIST_DOWN_LIMIT; // 0x94a3f4
 extern float g_94ba14; // 0x94ba14
 extern float g_94ba18; // 0x94ba18
 extern float g_94ba20; // 0x94ba20
@@ -217,7 +215,6 @@ extern float gTimeStep; // 0xc0fd50
 extern unsigned char gPlayerIndex; // 0xc100bc
 extern unsigned short gScanCode; // 0xc100c0
 class CPtrListDouble;
-extern unsigned int g_cb9048; // 0xcb9048
 extern struct RpClump* g_cb9228; // 0xcb9228
 class CEntity;
 extern CEntity* gSpecialColVehicles_cb92d8[4]; // 0xcb92d8 (vehicles with their own col model copy)

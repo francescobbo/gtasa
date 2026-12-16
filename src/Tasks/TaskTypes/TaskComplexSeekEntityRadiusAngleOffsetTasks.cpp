@@ -162,7 +162,7 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Create
 static int SubType_49c(CTask* sub) { return sub->GetTaskType(); }                          // sub slot 4
 static char SubCheck_49c(CTask* sub, CPed* ped) { return sub->MakeAbortable(ped, 1, 0); } // slot 6
 CMatrix* InvertMatrix(CMatrix* m, CMatrix* out);                  // 0x5b1b70
-float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
 float LimitAngle(float x);                            // 0x54ca40
 
 // 0x49c220 target: ?CreateFirstSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@UAEPAVCTask@@PAVCPed@@@Z
@@ -273,10 +273,10 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Contro
                 InvertMatrix(other->m_matrix, &mat);
                 CVector off;
                 off.FromMultiply3x3(&mat, (CVector*)v);
-                float ang = GetRadianAngleBetweenPoints_54cae0(dir.x, dir.y, 0, 0);
+                float ang = GetRadianAngleBetweenPoints(dir.x, dir.y, 0, 0);
                 ang = LimitAngle(ang);
                 unsigned short ai = (unsigned short)(int)(ang + 0.5f);
-                ped->Func_6040f0((CEntity*)other, off, ai, 0.2f, ped->m_weapons[ped->m_currentWeaponSlot].type);
+                ped->AttachPedToEntity((CEntity*)other, off, ai, 0.2f, ped->m_weapons[ped->m_currentWeaponSlot].type);
                 return new CTaskSimpleStandStill(2000, false, false, 8.0f);
             }
         } else if (other == 0) {

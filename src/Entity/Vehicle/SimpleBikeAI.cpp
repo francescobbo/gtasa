@@ -50,7 +50,7 @@ float g_8a1f30 = 50.0f; // 0x8a1f30 (the original's 50.0f return operand)
 #include "PathFind.h"
 #include "UnidentifiedObjects.h"
 #include "ControllerCameraDrafts.h"
-unsigned char Func_760870(); // 0x760870
+unsigned char NoPolice(); // 0x760870
 void JoinCarWithRoadSystem(CVehicle* v);
 void Func_41d610_41e(CVehicle* v); // 0x41d610
 
@@ -156,14 +156,14 @@ void Func_41ce70(CVehicle* param_1) {
             }
             if (((w->m_WantedLevel != 0) &&
                  (w = FindPlayerWanted((int)0xffffffff), (w->m_Flags & 7) == 0)) &&
-                (cVar1 = Func_760870(), cVar1 == '\0')) {
+                (cVar1 = NoPolice(), cVar1 == '\0')) {
                 return;
             }
         }
         JoinCarWithRoadSystem(param_1);
         cv->m_vehicleLowerFlagBytes[1] = cv->m_vehicleLowerFlagBytes[1] & 0x7f;
         *(unsigned short*)&cv->m_autoPilot.m_nCarDrivingStyle = 0x100; // sic: the original makes one 16-bit store over m_nCarDrivingStyle (0) and m_nCarMission (1)
-        cVar1 = Func_760870();
+        cVar1 = NoPolice();
         if (cVar1 != '\0') {
             cv->m_autoPilot.m_nCarMission = 0;
         }
@@ -181,7 +181,7 @@ float Func_429a70_41e(CVehicle* v);       // 0x429a70 the vehicle's steer limit
 float GetFactor(char v);              // 0x425920
 CVehicle* SlowVehicleAtPathNode(CVehicle* p0); // 0x425790 (CarCtrl.cpp)
 char Func_4a38e0(CVehicle* v);            // 0x4a38e0
-unsigned char Func_760870();          // 0x760870
+unsigned char NoPolice();          // 0x760870
 bool Func_760880();                   // 0x760880
 float GetATanOfXY(float x, float y);  // 0x54cbd0
 static CVector* Pos_41e(CEntity* e) {
@@ -240,7 +240,7 @@ void Func_41cf20_41b(CVehicle* v, bool flag) {
                 offset.x = 0.0f;
                 offset.y = 3.0f;
                 offset.z = 2.0f;
-                driver->Func_6040f0((CEntity*)v, offset, 0, 6.2831855f, 0x16);
+                driver->AttachPedToEntity((CEntity*)v, offset, 0, 6.2831855f, 0x16);
                 driver->m_nPedFlags |= 0x200000;
                 CTask* kill = new CTaskComplexKillPedFromBoat((CPed*)FindPlayerPed(-1));
                 (&driver->m_intelligence->m_TaskMgr)->SetTask(kill, 3, 0);
@@ -309,7 +309,7 @@ void Func_41d610_41e(CVehicle* v) {
     CPed* ped = cv->m_driver;
     if (ped) {
         CPedIntelligence* mgr = cv->m_driver->m_intelligence;
-        CTask* t = mgr->Func_61d280(0x452);
+        CTask* t = mgr->FindTaskInAnySlot(0x452);
         if (t) {
             ((CTaskComplexCopInCar*)t)->field_30_b1 = 1; // 0x452 is CTaskComplexCopInCar; +0x30 bit 1 (0x2)
         } else {
@@ -323,7 +323,7 @@ void Func_41d610_41e(CVehicle* v) {
         if (!slot)
             continue;
         CPedIntelligence* mgr = cv->m_passengers[i]->m_intelligence;
-        CTask* t = mgr->Func_61d280(0x452);
+        CTask* t = mgr->FindTaskInAnySlot(0x452);
         if (t) {
             ((CTaskComplexCopInCar*)t)->field_30_b1 = 1; // 0x452 is CTaskComplexCopInCar; +0x30 bit 1 (0x2)
         } else {
@@ -695,8 +695,9 @@ float Func_41e180(CEntity* veh, CVector* target, int style, int a3) {
     return sqrtf(dx * dx + dy * dy);
 }
 
+// name: Android CCarAI::GetCarToParkAtCoors(CVehicle*, CVector*)
 // 0x41e2d0
-float Func_41e2d0(CVehicle* v, CVector* p) {
+float GetCarToParkAtCoors(CVehicle* v, CVector* p) {
     Func_41dd60((CEntity*)v, p, 0, 1);
     CVehicle* e = v;
     e->m_vehicleLowerFlagBytes[0] |= 4;
@@ -781,10 +782,11 @@ tail:
     }
 }
 
+// name: Android CCarAI::MakeWayForCarWithSiren(CVehicle*)
 // 0x41e650
 // Scans the vehicle pool for cars close to v that are beside or behind it on its path (only while v moves)
 // and sets their temp action (+0x3bb) and its end time (+0x3bc). Field meanings not yet known; draft.
-void Func_41e650(CVehicle* veh) {
+void MakeWayForCarWithSiren(CVehicle* veh) {
     CVehicle* v = veh;
     float speed = sqrtf(veh->m_vecMoveSpeed.x * veh->m_vecMoveSpeed.x + veh->m_vecMoveSpeed.y * veh->m_vecMoveSpeed.y);
     if (speed < (float)0.1f) return;
@@ -1036,7 +1038,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                     if (d <= 70.0f && !((char)FindPlayerWanted(-1)->m_Flags & 4)) {
                         if (!(veh->m_vehicleFlagBytes[0] & 1))
                             goto common;
-                        if (WantedLevel_41e() != 0 && !((char)FindPlayerWanted(-1)->m_Flags & 7) && !Func_760870())
+                        if (WantedLevel_41e() != 0 && !((char)FindPlayerWanted(-1)->m_Flags & 7) && !NoPolice())
                             break;
                     }
                     Func_41d610_41e(v);
@@ -1128,7 +1130,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                 default: {
                     if (!(veh->m_vehicleFlagBytes[0] & 1))
                         goto common;
-                    if (WantedLevel_41e() <= 0 || Func_760870())
+                    if (WantedLevel_41e() <= 0 || NoPolice())
                         break;
                     CVector* p = Pos_41e((CEntity*)v);
                     float a = FindPlayerCoors(&t, -1)->x - p->x;

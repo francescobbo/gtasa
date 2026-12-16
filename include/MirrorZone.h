@@ -10,3 +10,6 @@ public:
     signed char flags;                         // +0x17 (bit 1: only when a mirror quad is in view)
 };
 typedef char CMirrorZone_size_check[sizeof(CMirrorZone) == 0x18 || sizeof(void*) != 4 ? 1 : -1];
+
+// Defined in MirrorZone.cpp
+extern int gMirrorsOn; // 0xce9500

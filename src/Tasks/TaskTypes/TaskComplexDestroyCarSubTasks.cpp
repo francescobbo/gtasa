@@ -4,6 +4,7 @@
 #include "Task.h"
 #include "RdataConsts.h"
 #include <new>
+#include <stdlib.h>
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskComplexSeekEntity.h"
@@ -52,7 +53,7 @@ inline CTaskSimpleIKChain::~CTaskSimpleIKChain() {
         return;
     }
 }
-float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 (angle between points)
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0 (angle between points)
 
 // 0x64d340
 CTask* CTaskComplexKillPedOnFootMelee::CreateNextSubTask(CPed* p) {
@@ -136,7 +137,6 @@ CTask* CTaskComplexKillPedOnFootMelee::CreateFirstSubTask(CPed* p) {
     return 0;
 }
 
-extern int __cdecl DraftCall_00853e0c(...); // 0x853e0c (a random roll)
 CCoverPoint* Func_638c60(CEntity* param_1, float* param_2, char param_3); // 0x638c60
 bool Func_638f60(CCoverPoint* r, CEntity* who, float* from, float* out); // 0x638f60
 
@@ -161,7 +161,7 @@ CTask* CTaskComplexKillPedOnFootArmed::CreateFirstSubTask(CPed* p) {
     float dist = sqrtf(dist2);
     // sic: the original stores the target's weapon test as a byte ([ebp+0xb]); its weapon has no fire type 0
     bool tNoFire = !target->m_weapons[target->m_currentWeaponSlot].IsTypeMelee();
-    if (!(ped->m_nPedFlags & 0x200000) && (DraftCall_00853e0c() & 1) && m_competence > 0) {
+    if (!(ped->m_nPedFlags & 0x200000) && (rand() & 1) && m_competence > 0) {
         bool inRange = (dist > 30.0 /* 0x8a1d48 */) || (dist > 6.0f /* 0x8a2460 */ && tNoFire);
         if (inRange) {
             ped->Func_5fbfa0();
@@ -206,7 +206,6 @@ CTask* CTaskComplexKillPedOnFootArmed::CreateFirstSubTask(CPed* p) {
     return CreateSubTask(type, ped);
 }
 
-extern int __cdecl DraftCall_00853e0c(...); // 0x853e0c (a random roll)
 unsigned char Func_638730(CCoverPoint* rec, float x, float y, float z); // 0x638730
 class CPedGroup;
 CPedGroup* FindPedGroupOf(CPed* p); // 0x6139f0
@@ -346,7 +345,7 @@ set_e583:
     result = CreateSubTask(0xca, ped); // 0x64e583
     field_14 = gTimeMs;
 roll_e59b:
-    if ((DraftCall_00853e0c() & 1) && m_competence > 0 && !(ped->m_nPedFlags & 0x1000000)) {
+    if ((rand() & 1) && m_competence > 0 && !(ped->m_nPedFlags & 0x1000000)) {
         CCoverPoint* cp = ped->m_pCoverPoint;
         if (cp == 0 || (cp->field_1 != 1 && cp->field_1 != 2)) {
             ped->m_intelligence->SetTaskDuckSecondary(0x1770);
@@ -396,7 +395,7 @@ near_de84:
                 if (ped->m_nPedFlags & 0x1000000) {
                     goto drop_e179;
                 }
-                if (DraftCall_00853e0c() & 3) {
+                if (rand() & 3) {
                     goto drop_e179;
                 }
                 if (ped->m_intelligence->m_TaskMgr.GetTaskSecondary(1) != 0) { // 0x6ad9d0
@@ -405,7 +404,7 @@ near_de84:
                 ped->Say(0x55, 0, 1.0f, 0, 0, 0);
                 result = new CTaskSimpleDuck(0, 0x9c4, -1); // 0x6c0290
             } else {
-                if (DraftCall_00853e0c() & 1) {
+                if (rand() & 1) {
                     goto drop_e179;
                 }
                 if ((info->flags >> 8) & 1) {
@@ -436,7 +435,7 @@ near_de84:
 drop_e179:
     ped->Func_5fbfa0(); // 0x64e17b
 tail_e187:
-    if (m_competence > 0 && 6.0f /* 0x8a2460 */ < dist && tNoFire && (DraftCall_00853e0c() & 1)) {
+    if (m_competence > 0 && 6.0f /* 0x8a2460 */ < dist && tNoFire && (rand() & 1)) {
         ped->Func_5fbfa0();
         float* t = (m_target->m_matrix == 0) ? &m_target->m_placement.x : &m_target->m_matrix->pos.x;
         CCoverPoint* cp = Func_638c60(ped, t, m_competence == 2);
@@ -471,7 +470,7 @@ tail_e187:
     }
 after_e335:
     if (10.0f /* 0x8a1f80 */ < dist) {
-        int roll = DraftCall_00853e0c() & 3;
+        int roll = rand() & 3;
         if (roll == 0) {
             if (!(ped->m_nPedFlags & 0x400000)) {
                 float f = (float)(dist - 4.0 /* 0x8a1de8 */);
@@ -487,9 +486,9 @@ after_e335:
         }
     }
     if (5.0f /* 0x8a2240 */ < dist) { // 0x64e418
-        if ((DraftCall_00853e0c() & 3) == 0) {
+        if ((rand() & 3) == 0) {
             m_strafeSide = 0;
-            if (DraftCall_00853e0c() & 1) {
+            if (rand() & 1) {
                 m_strafeSide = 1;
             }
             CMatrix* m = ped->m_matrix; // sic: read without the null test the position above has
@@ -529,8 +528,8 @@ after_e335:
         result = CreateSubTask(0x3fc, ped);
         goto after_de74;
     }
-    if ((DraftCall_00853e0c() & 3) == 0) {
-        m_strafeSide = DraftCall_00853e0c() < 0x3fff;
+    if ((rand() & 3) == 0) {
+        m_strafeSide = rand() < 0x3fff;
         field_2c = gTimeMs + 2000;
         field_32 = 0;
     }
@@ -764,7 +763,7 @@ bool CTaskSimpleGangDriveBy::MakeAbortable(CPed* a, int b, CEvent* c) {
                 sub->blendDelta = -8.0f;
             }
         }
-        sub->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        sub->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
         this->m_pAnimAssoc = 0;
     }
     this->m_bIsFinished = 1;
@@ -821,7 +820,7 @@ CTask* CTaskComplexDestroyCarMelee::CreateFirstSubTask(CPed* p) {
     float dz = tf[2] - pf[2];
     if (dz * dz + (tf[0] - pf[0]) * (tf[0] - pf[0]) + (tf[1] - pf[1]) * (tf[1] - pf[1]) <=
         this->m_MaxArriveRange * this->m_MaxArriveRange) {
-        float ang = GetRadianAngleBetweenPoints_54cae0(this->m_VehPos.x, this->m_VehPos.y, pf[0], pf[1]);
+        float ang = GetRadianAngleBetweenPoints(this->m_VehPos.x, this->m_VehPos.y, pf[0], pf[1]);
         ped->m_fAimingRotation = ang;
         this->m_PauseTimer = -1;
         // draft: CTaskSimpleFightingControl(target, +0x24, +0x20) inlined in the original
@@ -1014,7 +1013,7 @@ CTask* CTaskComplexDestroyCarArmed::CreateFirstSubTask(CPed* p) {
         }
         return new CTaskComplexGoToPointAndStandStill(6, (CVector*)&field_14[3], 0.5f, 2.0f, 0, 0);
     }
-    float ang = GetRadianAngleBetweenPoints_54cae0(this->field_14[3], this->field_14[4],
+    float ang = GetRadianAngleBetweenPoints(this->field_14[3], this->field_14[4],
                             this->field_14[0], this->field_14[1]);
     ped->m_fAimingRotation = ang;
     return (CTask*)this->Func_649c20(0x3fc, ped);

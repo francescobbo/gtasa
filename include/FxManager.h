@@ -23,7 +23,7 @@ public:
     bool Func_4a5030();
     void Reset();
     void Func_4a4ef0(RwMatrix* outMatrix, CVector* pos, CVector* dir);                            // 0x4a4ef0
-    void Func_4a5de0(CVector* pos, unsigned char* rgba, float size, int n);                       // 0x4a5de0
+    void AddDebris(CVector* pos, unsigned char* rgba, float size, int n);                       // 0x4a5de0
     void Func_4a6020(CVector* pos, unsigned* color, float size, int n);                           // 0x4a6020
     void AddWater(CVehicle* vehicle, CVector point, int force, bool submerged, float brightness); // 0x4a6200
     void Func_4a6600(CVehicle* vehicle, CVector point, int slow, float brightness);               // 0x4a6600
@@ -35,7 +35,7 @@ public:
     void Func_4a7600(CPlaceable* param_1, CVector* param_2, CVector* param_3, char param_4);              // 0x4a7600
     void Func_4a7890(CVector* pos);                                                               // 0x4a7890 (water_splash_big)
     void Func_4a7920(CVector* pos);                                                               // 0x4a7920 (water_splash)
-    void Func_4a79b0(CVector* pos);                                                               // 0x4a79b0 (water_splsh_sml)
+    void TriggerWaterSplash(CVector* pos);                                                               // 0x4a79b0 (water_splsh_sml)
     void AddTankFire(CVector* pos, CVector* dir);                                                    // 0x4a77c0 (AddTankFire)
     void AddSparks(CVector* position, CVector* direction, float speed, int count, CVector movement, int type, float spread,
                    float life);                                                     // 0x4a5630

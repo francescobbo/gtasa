@@ -155,7 +155,7 @@ CInterpFrame* CInterpFrame::Func_4db970(CInterpFrame* p0) {
 
 // the default anim association callback: does nothing
 // 0x4db9e0
-void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*) {}
+void DefaultAnimCB(CAnimBlendAssociation*, void*) {}
 
 // 0x4dd8b0
 void CAnimBlendAssociation::Func_4dd8b0(CAnimBlendNode* a0) { nodes = (CAnimBlendNode*)(intptr_t)a0; }
@@ -350,7 +350,7 @@ yes: // one shared "return true" exit, as in the original
 
 void Func_5bc2b0(CPed* ped);                    // 0x5bc2b0 rebuilds the player for the current stats
 void RebuildClothesFromStats(CPed* ped, int model);         // 0x5bc170
-void RequestModel_408b00(int id, int flags);           // 0x408b00
+void RequestModel(int id, int flags);           // 0x408b00
 void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
 extern CDirectory* gCutDir;                 // 0xbd62b4
 void Func_5cc3e0(const char* name);             // 0x5cc3e0 starts loading the cutscene
@@ -359,7 +359,7 @@ void Func_5cc3e0(const char* name);             // 0x5cc3e0 starts loading the c
 void LoadCutscene(const char* name) {
     CPed* p = FindPlayerPed(-1);
     Func_5bc2b0(p);
-    RequestModel_408b00(1, 0x1c);
+    RequestModel(1, 0x1c);
     LoadAllRequestedModels(true);
     RebuildClothesFromStats(p, 1);
     if (gCutDir->count == 0)
@@ -2065,7 +2065,7 @@ bool CAnimBlendAssociation::UpdateTime(float, float) {
         if (callback == 1) {
             callback = 0;
             callbackFn(this, callbackData);
-            SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+            SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
         }
     }
     return true;
@@ -2086,9 +2086,9 @@ bool CAnimBlendAssociation::UpdateBlend(float ts) {
             if (callback == 2 || callback == 1) {
                 callbackFn(this, callbackData);
                 if (callback == 2)
-                    SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+                    SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
                 else
-                    SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+                    SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
             }
             delete this;
             return false;
@@ -3073,11 +3073,11 @@ void Func_4dfda0() {
         CWeaponInfo* winfo = GetWeaponInfo(gPlayerWeapons[i], 1);
         int modelId = winfo->model;
         unsigned int flags = gStreamingInfo[modelId].flags;
-        RequestModel_408b00(modelId, 2);
+        RequestModel(modelId, 2);
         LoadAllRequestedModels(false);
         if (GetWeaponInfo(gPlayerWeapons[i], 1)->model2 != -1) {
             int modelId2 = GetWeaponInfo(gPlayerWeapons[i], 1)->model2;
-            RequestModel_408b00(modelId2, 0);
+            RequestModel(modelId2, 0);
             LoadAllRequestedModels(false);
         }
         if (!(flags & 2))

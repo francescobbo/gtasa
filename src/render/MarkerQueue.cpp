@@ -81,7 +81,7 @@ void ShutdownMarkers3d();
 extern CAudioEngine AudioEngine;
 extern float gMarkerPhase;
 void SetDir(const char* dir);
-void RequestModel_408b00(int id, int flags);
+void RequestModel(int id, int flags);
 void LoadAllRequestedModels(bool onlyPriority);
 RpAtomic* SetAtomicColour_74d490(RpAtomic* atomic, void* data);
 extern int gNumActiveMarkers;
@@ -120,7 +120,7 @@ struct CCullZoneReflection* Func_7603b0(CVector p);
 void CreateMirrorRasters_74f480();
 void Func_752dd0(CMatrix* m);
 int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni);
-extern float gFlt_943ff0;
+extern float gfLaRiotsLightMult;
 void DrawQuad_752(const CVector* q);
 void InitSkidmarks();
 void ShutdownSkidmarks();
@@ -146,7 +146,7 @@ void ShutdownSpecialFX();
 void Func_74f7e0(int weaponType);
 void Func_750390();
 void Func_750400();
-void Func_74e200(intptr_t id, unsigned char r, unsigned char g, unsigned char b, unsigned char a, float ax, float ay, float az, float bx, float by, float bz);
+void RegisterStreak(intptr_t id, unsigned char r, unsigned char g, unsigned char b, unsigned char a, float ax, float ay, float az, float bx, float by, float bz);
 void RenderFrameRecs();
 void RenderTimedLines();
 void QueueMarker_750d70(float x, float y, float z, float rx, float ry, float rz, float ux, float uy, float uz, float wx, float wy, float wz, unsigned char type, unsigned char b35, unsigned char b36, unsigned char b37);
@@ -671,7 +671,7 @@ void QueueQuad_7511e0(CVector p0, CVector p1, CVector p2, CVector p3, float u0, 
 
 extern float gMarkerPhase;                           // 0xce94e4
 void SetDir(const char* dir);                        // 0x5486c0
-void RequestModel_408b00(int id, int flags);         // 0x408b00
+void RequestModel(int id, int flags);         // 0x408b00
 void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
 // unless already done at this (short) x / y: the ground z (less 0.05 size) when within 100 of
 // (px, py) and the collision there is loaded
@@ -1143,7 +1143,7 @@ void DrawMirror() {
 #undef RS_752
 }
 
-extern float gFlt_943ff0;                        // 0x943ff0
+extern float gfLaRiotsLightMult;                        // 0x943ff0
 void Func_551d80();                           // 0x551d80
 // a scripted camera path by the second of a 32 s cycle: four moving shots, two fixed ones, else a turn
 // 0x752dd0

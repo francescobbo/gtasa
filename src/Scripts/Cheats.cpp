@@ -122,7 +122,7 @@ void SetPedSlots(int* models);
 void EverybodyAttacksPlayerCheat();
 void MoreBulkCall_43b160();
 void Func_5bc1d0(CPed*, char);
-void RequestModel_408b00(int, int);
+void RequestModel(int, int);
 void ResortCarLists();
 void SetModelIsDeletable(int);
 int GetPedTypeBit(int a0);
@@ -132,14 +132,14 @@ extern float gRain;
 extern float gWind;
 extern unsigned short gModel_93fe44;
 extern CAudioEngine AudioEngine;
-void RequestModel_408b00(int model, int flags);
+void RequestModel(int model, int flags);
 void LoadAllRequestedModels(bool onlyPriority);
 void SetModelIsDeletable(int model);
 void SetModelTxdIsDeletable(int model);
 extern int gAwkwardSayStatus;
 void ReleasePlayerConversation();
 extern unsigned char gClockHours;
-float Func_56f540(unsigned short stat);
+float GetStatValue(unsigned short stat);
 int RandomRange(int lo, int hi);
 bool RequestPlayerConversation(CPed* ped);
 void StrUpper(char* key);
@@ -235,16 +235,16 @@ void Func_43a880(char key) {
 
 // 0x43a9b0
 void WeaponCheat1() {
-    RequestModel_408b00(0x14b, 2);
-    RequestModel_408b00(0x150, 2);
-    RequestModel_408b00(0x158, 2);
-    RequestModel_408b00(0x15a, 2);
-    RequestModel_408b00(0x15d, 2);
-    RequestModel_408b00(0x160, 2);
-    RequestModel_408b00(0x163, 2);
-    RequestModel_408b00(0x165, 2);
-    RequestModel_408b00(0x167, 2);
-    RequestModel_408b00(0x16d, 2);
+    RequestModel(0x14b, 2);
+    RequestModel(0x150, 2);
+    RequestModel(0x158, 2);
+    RequestModel(0x15a, 2);
+    RequestModel(0x15d, 2);
+    RequestModel(0x160, 2);
+    RequestModel(0x163, 2);
+    RequestModel(0x165, 2);
+    RequestModel(0x167, 2);
+    RequestModel(0x16d, 2);
     LoadAllRequestedModels(0);
 
     ((CPed*)FindPlayerPed(-1))->GiveWeapon(1, 1, 1);
@@ -284,15 +284,15 @@ void WeaponCheat1() {
 
 // 0x43ac90
 void WeaponCheat2() {
-    RequestModel_408b00(0x14f, 2);
-    RequestModel_408b00(0x156, 2);
-    RequestModel_408b00(0x15c, 2);
-    RequestModel_408b00(0x15e, 2);
-    RequestModel_408b00(0x174, 2);
-    RequestModel_408b00(0x164, 2);
-    RequestModel_408b00(0x166, 2);
-    RequestModel_408b00(0x169, 2);
-    RequestModel_408b00(0x16e, 2);
+    RequestModel(0x14f, 2);
+    RequestModel(0x156, 2);
+    RequestModel(0x15c, 2);
+    RequestModel(0x15e, 2);
+    RequestModel(0x174, 2);
+    RequestModel(0x164, 2);
+    RequestModel(0x166, 2);
+    RequestModel(0x169, 2);
+    RequestModel(0x16e, 2);
     LoadAllRequestedModels(0);
 
     ((CPed*)FindPlayerPed(-1))->GiveWeapon(4, 0, 1);
@@ -331,14 +331,14 @@ void WeaponCheat2() {
 // cheat 2: the third weapon set (the same shape as 0x43a9b0 and 0x43ac90)
 // 0x43af30
 void WeaponCheat3() {
-    RequestModel_408b00(0x155, 2);
-    RequestModel_408b00(0x15b, 2);
-    RequestModel_408b00(0x15f, 2);
-    RequestModel_408b00(0x161, 2);
-    RequestModel_408b00(0x164, 2);
-    RequestModel_408b00(0x168, 2);
-    RequestModel_408b00(0x16b, 2);
-    RequestModel_408b00(0x16c, 2);
+    RequestModel(0x155, 2);
+    RequestModel(0x15b, 2);
+    RequestModel(0x15f, 2);
+    RequestModel(0x161, 2);
+    RequestModel(0x164, 2);
+    RequestModel(0x168, 2);
+    RequestModel(0x16b, 2);
+    RequestModel(0x16c, 2);
     LoadAllRequestedModels(0);
 
     ((CPed*)FindPlayerPed(-1))->GiveWeapon(9, 0, 1);
@@ -463,7 +463,7 @@ void SuicideCheat() {
     ped->GetIntelligence()->GetEventGroup()->Add(&b, false);
 }
 
-void RequestModel_408b00(int, int);    // 0x408b00
+void RequestModel(int, int);    // 0x408b00
 void SetPedSlots(int* models); // 0x40ce10
 
 void ResortCarLists();    // 0x40bc10
@@ -668,7 +668,7 @@ void PredatorCheat() {}
 
 // 0x43b9a0
 void ParachuteCheat() {
-    RequestModel_408b00(0x173, 2);
+    RequestModel(0x173, 2);
     LoadAllRequestedModels(0);
     FindPlayerPed(-1)->GiveWeapon(0x2e, 0, 1);
     FindPlayerPed(-1)->SetCurrentWeapon(0x2e);
@@ -1027,7 +1027,7 @@ void NinjaCheat() {
             gCheatActive[32] = (char)zero.v;
             gCheatActive[33] = 1;
         }
-        RequestModel_408b00(0x153, 2);
+        RequestModel(0x153, 2);
         LoadAllRequestedModels(zero.b);
         ((CPed*)FindPlayerPed(-1))->GiveWeapon(8, zero.v, 1);
         ((CPed*)FindPlayerPed(-1))->SetCurrentWeapon(8);
@@ -1114,7 +1114,7 @@ CVehicle* SpawnVehicleCheat_43c620(int model) {
     }
 
     unsigned char flags = gStreamingInfo[model].flags;
-    RequestModel_408b00(model, 2);
+    RequestModel(model, 2);
     LoadAllRequestedModels(false);
     if (gStreamingInfo[model].loadState != 1)
         return 0;
@@ -1234,7 +1234,7 @@ void TankerCheat() {
     if (!cab)
         return;
 
-    RequestModel_408b00(0x248, 0);
+    RequestModel(0x248, 0);
     LoadAllRequestedModels(false);
     if (gStreamingInfo[0x248].loadState != 1)
         return;

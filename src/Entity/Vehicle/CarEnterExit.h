@@ -42,4 +42,4 @@ bool Func_677030(CVehicle* veh);                                                
 unsigned char Func_6771e0(CPed* ped, CVehicle* veh, float* pos, unsigned int* door, char a, char b, char c); // 0x6771e0
 bool Func_6776b0(CVehicle* veh, CPed* ped);                                     // 0x6776b0
 bool Func_6777f0(CPed* ped, CEntity* entity, CVector* point);                   // 0x6777f0
-bool Func_678d90(CPed* ped, CVehicle* vehicle, CVector* outPos, int* outDoor);  // 0x678d90
+bool GetNearestCarDoor(CPed* ped, CVehicle* vehicle, CVector* outPos, int* outDoor);  // 0x678d90

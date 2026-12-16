@@ -2142,6 +2142,9 @@ public:
 
 class CTaskComplexPlayHandSignalAnim : public CTaskComplex { // vtable 0x8b83e0
 public:
+    // Static members: class and names from the Android symbols (addresses at the definitions).
+    static int ms_animBlock; // 0x946644
+
     CTask* ControlSubTask(CPed* p);     // 0x63acd0
     CTask* CreateFirstSubTask(CPed* p); // 0x63ac00
     CTask* Clone();                    // 0x63b1c0

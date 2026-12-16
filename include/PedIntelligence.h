@@ -17,7 +17,7 @@ class CVehicle;
 
 // Name: RTTI-less; size 0x294 and ctor 0x6236b0 match gta-reversed's CPedIntelligence (pooled at 0xc018d8).
 // names from gta-reversed: members and methods, each checked against the body (same field offsets, same callees,
-// same task / event type constants). FindTaskByType (0x61d280) keeps Func_61d280: the name is taken by other classes.
+// same task / event type constants). FindTaskByType (0x61d280) is FindTaskInAnySlot here: the plain name is taken by other classes.
 class CPedIntelligence {
 public:
     CEvent* GetEventOfType(int type);              // 0x43cc60 the event group's (+0x68) GetEventOfType
@@ -53,7 +53,7 @@ public:
     void AddTaskEventResponseTemp(CTask* t, int a);  // 0x61d180 primary slot 1
     void AddTaskEventResponseNonTemp(CTask* t, int a);  // 0x61d1a0 primary slot 2
     void AddTaskPrimaryMaybeInGroup(CTask* t, bool b); // 0x61d1c0 the task as a script command (a group member's through the group)
-    CTask* Func_61d280(int type);       // 0x61d280 in primary slots 4, 3, 1, 2
+    CTask* FindTaskInAnySlot(int type);       // 0x61d280 in primary slots 4, 3, 1, 2
     CVehicle* Func_61e0c0();            // 0x61e0c0 the vehicle of the enter-car / car-drive task (NULL: none)
     CTask* GetTaskFighting();               // 0x61d2d0 primary slot 0 if type 0x3f8
     CTask* GetActivePrimaryTask();               // 0x4c1580 the first non-null of primary[0], [1], [2], else primary[2]
@@ -136,3 +136,6 @@ public:
     float CanSeeEntityWithLights(class CEntity* e, int b);                                                             // 0x621a80 (> 0: e can be seen / heard)
 };
 typedef char CPedIntelligence_size_check[sizeof(CPedIntelligence) == 0x294 || sizeof(void*) != 4 ? 1 : -1];
+
+// Defined in PedIntelligenceProcess.cpp
+void PedIntelligenceDelete(CPedIntelligence* p); // 0x623b00

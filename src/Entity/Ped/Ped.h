@@ -47,18 +47,18 @@ public:
     void Func_43a800(void* a0);                                                                               // 0x43a800 field_4f8 = a0 (no caller; receiver inferred from the offset)
     void Func_5606d0(unsigned char v);                                                                        // 0x5606d0 sets bit 4 (0x10) of m_playerData->m_nPlayerFlags to v (no caller; receiver: +0x480 is m_playerData)
     CPlayerPedData* Func_43a810();                                                                        // 0x43a810 returns m_playerData (no caller; receiver inferred from the offset)
-    void AttachHeadClump_5ff7b0(int model, char* visible);                                                    // 0x5ff7b0
-    void Func_5ff800();                                                                                       // 0x5ff800
+    void AttachHeadClump(int model, bool* visible);                                                    // 0x5ff7b0
+    void PutOnGoggles();                                                                                       // 0x5ff800
     bool TurnBody();                                                                                       // 0x5ffde0 (gta-reversed, by behaviour)
     bool IsPointerValid();                                                                                       // 0x600030 (gta-reversed, by behaviour)
-    void Func_6023d0();                                                                                       // 0x6023d0
+    void TakeOffGoggles();                                                                                       // 0x6023d0
     bool Func_5fd2b0(CEntity* other, bool flag);                                                              // 0x5fd2b0 
     void SortEntitiesByDistance(CEntity** arr, int lo, int hi);                                                          // 0x5fd430 sorts entities by distance from this (quicksort)
     void Func_5fb360(unsigned int a, int b);                                                                  // 0x5fb360 (defined in Entity/Ped/PedMethods.cpp as CTypedBulkView_5faa00's method)
-    CEntity* Func_6040f0(CEntity* entity, CVector offset, int heading, float angle, int weapon);              // 0x6040f0
-    CEntity* Func_6042b0(CEntity* entity, CVector offset, int heading, float angle, float extra, int weapon); // 0x6042b0
-    void ApplyPedHeading_601650();                                                                            // 0x601650
-    void RestoreSavedWeaponSlot_602940();                                                                     // 0x602940
+    CEntity* AttachPedToEntity(CEntity* entity, CVector offset, int heading, float angle, int weapon);              // 0x6040f0
+    CEntity* AttachPedToBike(CEntity* entity, CVector offset, int heading, float angle, float extra, int weapon); // 0x6042b0
+    void ApplyPedHeading();                                                                            // 0x601650
+    void RestoreSavedWeaponSlot();                                                                     // 0x602940
     void SetTargetReference(CEntity* target);                                                                 // 0x4864e0
 
     CPed(int pedType);                                                              // 0x6044a0
@@ -109,7 +109,7 @@ public:
     void AddFootstepEffects(int foot, int a);                                                                // 0x601700 (a footstep: 1 left / 0 right) (name from behaviour)
     void GetBonePosition(CVector* out, int bone, bool update);                                        // 0x600510
     unsigned char GetWeaponSkill(int type);                                                                  // 0x5ff890 (name from use: the skill argument of 0x7771e0)
-    void Func_5ff940(int a0, char a1);                                                                       // 0x5ff940
+    void SetWeaponSkill(int a0, char a1);                                                                       // 0x5ff940
     void RemoveWeaponModel(int model);                                                                       // 0x5ff6a0 (name from behaviour)
     void RemoveHeadClump();                                                                                  // 0x5fb240 (name from behaviour)
     void SetPedState(int s);                                                                                 // 0x600740
@@ -135,16 +135,16 @@ public:
     void Func_6259f0(float a0);                                                                              // 0x6259f0 field_560 = a0
     void Func_626ca0(bool b);                                                                                // 0x626ca0 (after a ped collision response)
     void DetachFromEntity();                                                                                 // 0x604310 (when +0xfc is set, 0x68eae0) (name from behaviour)
-    void Func_603eb0(CEntity* param_2);                                                                  // 0x603eb0
-    void Func_604ce0(float param_2);                                                                         // 0x604ce0
-    void Func_604fc0();                                                                                      // 0x604fc0
+    void SetLookEntity(CEntity* param_2);                                                                  // 0x603eb0
+    void SetLookHeading(float param_2);                                                                         // 0x604ce0
+    void GiveWeaponAtStartOfFight();                                                                                      // 0x604fc0
     short Say(short a0, int a1, float a2, char a3, char a4, char a5);                                        // 0x60bd00 0x4f1760(0x34, ...) on m_speechAudio (name from behaviour)
     void DisableAllSpeech(int a);                                                                            // 0x60bca0  (from TheScripts.cpp) (name from behaviour)
     void EnableAllSpeech();                                                                                  // 0x60bcb0  (from TheScripts.cpp) (name from behaviour)
     void AddWeaponAmmo(int type, int ammo);                                                                  // 0x5fb2f0  (from PlacedSlotParams.cpp) (name from behaviour)
     void SetWantedLevel(int a);                                                                              // 0x626b30  (from PlacedSlotParams.cpp) (name from behaviour)
     void Func_60bf60(int slot, float f);                                                                     // 0x60bf60 (was declared on CPlayerPed)
-    char Func_60bfd0(float a);                                                                               // 0x60bfd0  (from Ped.cpp)
+    char IsPedHeadAbovePos(float a);                                                                               // 0x60bfd0  (from Ped.cpp)
     void StopHandSignalAnim();                                                                               // 0x5fc1b0  (from Tasks/TaskTypes/TaskSocialInteractions.cpp) (name from behaviour)
     int GetWeaponSlot(int wt);                                                                               // 0x5fb2d0  (from WeaponProjectiles.cpp)
     bool CanBeDeleted();                                                                                     // 0x5fb220  (from Streaming.cpp)
@@ -185,11 +185,11 @@ public:
     void Func_45d8f0();                                                                                      // 0x45d8f0
     void CreateDeadPedPickupCoors(float* outX, float* outY, float* outZ);                                                 // 0x45d980 (gta-reversed, by behaviour)
     void DropWeapons_45d9e0();                                                                               // 0x45d9e0
-    void Func_6290b0();                                                                                      // 0x6290b0 group-member loop (draft)
+    void KeepAreaAroundPlayerClear();                                                                                      // 0x6290b0 group-member loop (draft)
     CPed* Func_629540();                                                                                     // 0x629540 the ped to command; 0 when none
     void Func_62a120(CEntity* other, CEntity** outIdx, float* outBest, float maxDist, float angle, int unused);                 // 0x62a120
     void Func_62a330(CEntity* other, CEntity** outIdx, float* outBest, float maxDist, float angle, char wantNegative); // 0x62a330
-    void Func_605100();                                                                                      // 0x605100 pending +0x710 == 0x37 and the current slot empty: takes out the weapon (0x604eb0, 0x6025c0)
+    void GiveWeaponWhenJoiningGang();                                                                                      // 0x605100 pending +0x710 == 0x37 and the current slot empty: takes out the weapon (0x604eb0, 0x6025c0)
     void SetPedDefaultDecisionMaker();                                                                                      // 0x5fc410 0x61ce70 on the intelligence with -2 (players), -1 (mission ped) or the ped stats' byte +0x32 (gta-reversed, by behaviour)
     void Func_446750(char a0);                                                                               // 0x446750 field_71a = a0
     void Func_446760(float a0);                                                                              // 0x446760 field_55c = a0
@@ -239,7 +239,7 @@ public:
     void* m_pWeaponObject;                 // +0x4f4 (gta-reversed, by use)
     void* m_pGunflashObject;                 // +0x4f8
     void* m_pGogglesObject;                 // +0x4fc (gta-reversed, by use)
-    char* m_pGogglesState;                 // +0x500
+    bool* m_pGogglesState;                 // +0x500
     short m_nWeaponGunflashAlphaMP1;                 // +0x504 (the code stores an int-slot-sized 0 there)
     short m_nWeaponGunFlashAlphaProgMP1; // +0x506 rate: m_nWeaponGunflashAlphaMP1 counts down by rate * ms (ProcessControl; set with m_nWeaponGunflashAlphaMP1 by 0x5fb420)
     short m_nWeaponGunflashAlphaMP2; // +0x508
@@ -317,3 +317,7 @@ public:
 };
 // Base CPed ends at 0x79c; the ped pool stores cop-sized slots (0x7c4).
 typedef char CPed_size_check[sizeof(CPed) == 0x79c || sizeof(void*) != 4 ? 1 : -1];
+
+// Defined in PedMethods.cpp
+struct RwObject;
+void FixClumpTwistBones(RwObject* clump); // 0x5fb660

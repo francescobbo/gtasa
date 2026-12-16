@@ -7,6 +7,19 @@ class CFxSystem;
 
 class CPlane : public CAutomobile {
 public:
+    // Static members: class and names from the Android symbols (addresses at the definitions).
+    static bool GenPlane_Active; // 0x94b3e8
+    static float ANDROM_COL_ANGLE_MULT; // 0x94b3ec
+    static short HARRIER_NOZZLE_ROTATE_LIMIT; // 0x94b3f0
+    static short HARRIER_NOZZLE_SWITCH_LIMIT; // 0x94b3f4
+    static float PLANE_MIN_PROP_SPEED; // 0x94b3f8
+    static float PLANE_STD_PROP_SPEED; // 0x94b3fc
+    static float PLANE_MAX_PROP_SPEED; // 0x94b400
+    static float PLANE_ROC_PROP_SPEED; // 0x94b404
+    static int GenPlane_ModelIndex; // 0xcb9184
+    static int GenPlane_Status; // 0xcb9188
+    static unsigned int GenPlane_LastTimeGenerated; // 0xcb918c
+
     CPlane(int model, int createdBy); // 0x6fdb00
     ~CPlane();                        // 0x6fde50
     virtual void ProcessControl();    // 0x6fdf40 (slot 10)
@@ -43,7 +56,7 @@ public:
     float field_9c8;                   // +0x9c8
     float m_LandingGearAngle;          // +0x9cc 1.0 = fully up
     int m_planeDamageWave;             // +0x9d0
-    CFxSystem** m_pGunParticles;       // +0x9d4 an fx system per slot (Func_70e170 slots), killed by ~CPlane and 0x70ecb0
+    CFxSystem** m_pGunParticles;       // +0x9d4 an fx system per slot (GetPlaneNumGuns slots), killed by ~CPlane and 0x70ecb0
     unsigned char m_nFiringMultiplier; // +0x9d8 (0x70e250 writes it for vehicle subtype 4)
     char pad_9d9[3];
     unsigned m_FireMissilePressedTime;  // +0x9dc

@@ -102,8 +102,8 @@ extern int gMsgNum1;             // 0x9e3aa0
 extern int gMsgNum2;             // 0x9e3a9c
 
 void WorldAdd(class CEntity* e);               // 0x57c410
-void RequestModel_408b00(int id, int flags);   // 0x408b00
-void RequestModel_408b00_b(int id, int flags); // 0x408b00 (second name: prevents MSVC merging equal calls)
+void RequestModel(int id, int flags);   // 0x408b00
+void RequestModelUnmerged(int id, int flags); // 0x408b00 (second name: prevents MSVC merging equal calls)
 void RequestVehicleUpgrade(int id, int flags); // 0x409010
 bool HasVehicleUpgradeLoaded(int id);          // 0x407a30
 
@@ -126,14 +126,14 @@ extern unsigned char gPlayerIndex;                                              
 extern unsigned gCarColours[128];                                                      // 0xbc5bc0 (RGBA)
 CVector* FindPlayerCoors(CVector* out, int player);                             // 0x560ce0
 void IncrementStat(unsigned short stat, float v);                               // 0x572cd0
-float Func_56f540(unsigned short stat);                                                // 0x56f540
+float GetStatValue(unsigned short stat);                                                // 0x56f540
 void SetStatValue(unsigned short stat, float v);                                       // 0x570900
-void RequestModel_408b00(int id, int flags);                                           // 0x408b00
+void RequestModel(int id, int flags);                                           // 0x408b00
 float RandomFloat(float lo, float hi);                                                 // 0x41cc40
 void Func_57fcb0(float x0, float y0, float x1, float y1);                              // 0x57fcb0
 void DraftFunc_70ad60_70c3a0(CVehicle* v);                                             // 0x70c3a0
 bool CanBeResprayed_44a890(CVehicle* v);                                               // 0x44a890
-void ShowGarageMessage_44aa80(const char* key, short a, unsigned short time, short b); // 0x44aa80
+void ShowGarageMessage(const char* key, short a, unsigned short time, short b); // 0x44aa80
 void GiveDetonator_44b530();                                                           // 0x44b530
 int StoredCarsIndex_44b9c0(int type);                                                  // 0x44b9c0
 int Func_44d460(char type);                                                            // 0x44d460
@@ -146,7 +146,7 @@ extern char gCamShouldBeOutside;               // 0x9e3a74
 extern float gTimeStep; // 0xc0fd50
 
 extern char gPathAreaRequested_9e6a28[8][8]; // 0x9e6a28
-void RequestModel_408b00(int id, int flags); // 0x408b00
+void RequestModel(int id, int flags); // 0x408b00
 static int ClampPathCoordinate_4511(float coordinate);
 
 void StreamingRemoveModel(int id);                                                // 0x408cd0
@@ -154,7 +154,7 @@ extern char g_9e6a6f;                                                           
 extern unsigned gPrevTimeInMs;                                                  // 0xc0fd6c
 extern unsigned gTimeMs;                                                        // 0xc0fd74
 CVector* FindPlayerCoors(CVector* out, int player);                      // 0x560ce0
-void RequestModel_408b00(int id, int flags);                                    // 0x408b00
+void RequestModel(int id, int flags);                                    // 0x408b00
 void StreamingRemoveModel(int id);                                                // 0x408cd0
 float DistSqPointSegment(const CVector& a, const CVector& b, const CVector& p); // 0x411230
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit);           // 0x582a50 (World.cpp)
@@ -299,7 +299,7 @@ bool CIntList8::Func_4508f0(CIntList8* p0) {
 }
 
 // 0x450920
-void RequestPathDataModel(int area, int flags) { RequestModel_408b00(area + 25511, flags); }
+void RequestPathDataModel(int area, int flags) { RequestModel(area + 25511, flags); }
 // clears the object at 0x9e6a90 (seven 0x48-int tables, eight ids -1); fields by offset
 // 0x450940
 void CPathFind::Func_450940() {
@@ -485,7 +485,7 @@ bool CPathFind::LinkFlag2_450d70(unsigned a, unsigned b) {
 }
 
 // 0x450e40
-bool CVehicle::Func_450e40() {
+bool CVehicle::HasCarStoppedBecauseOfLight() {
     if (m_status != 2 && m_status != 3)
         return false;
 
@@ -675,7 +675,7 @@ void CPathFind::LoadSceneForPathNodes(float x, float y, float) {
     for (int i = 0; i < 8; i++)
         for (int j = 0; j < 8; j++)
             if (gPathAreaRequested_9e6a28[i][j])
-                RequestModel_408b00(0x63a7 + i + j * 8, 0);
+                RequestModel(0x63a7 + i + j * 8, 0);
 }
 
 // 0x451930
@@ -1931,9 +1931,9 @@ void CPathFind::UpdateStreaming(char force) {
                     StreamingRemoveModel(id);
             } else if (!NodesOf(x + y * 8))
                 if (gPathAreaPriority_9e69e8[x][y])
-                    RequestModel_408b00(id, 4);
+                    RequestModel(id, 4);
                 else
-                    RequestModel_408b00_b(id, 8); // second name: the original keeps two calls (MSVC merges equal calls)
+                    RequestModelUnmerged(id, 8); // second name: the original keeps two calls (MSVC merges equal calls)
         }
 }
 

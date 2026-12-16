@@ -15,7 +15,7 @@
 #include "Camera.h"
 #include "IkMgr.h"
 #include <math.h>
-void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
+void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 extern float gTimeStep;            // 0xc0fd50
 
 
@@ -54,7 +54,7 @@ CTaskSimpleUseGun::~CTaskSimpleUseGun() {
         field_1c->CleanUpOldReference(&field_1c);
     }
     if (field_2c) {
-        field_2c->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        field_2c->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
         return;
     }
 }
@@ -172,7 +172,7 @@ void CTaskSimpleUseGun::ClearAnim(CPed* ped) {
         assoc->blendDelta = -8.0f;
     }
     if (this->field_2c != (void*)0x0) {
-        this->field_2c->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        this->field_2c->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
     }
     this->field_2c = 0;
     if (this->m_nLastCommand < '\x06') {

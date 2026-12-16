@@ -85,7 +85,7 @@ void CTaskComplexDie::SayDeathSample(CPed* param_2) {
             param_2->Say((short)0x156, 0, (float)1.0, '\0', '\0', '\0');
             bVar1 = BloodOn();
             if (bVar1) {
-                param_2->m_audio.Func_4ed9e0(0x77, (float)0.0, (float)1.0, (CEntity*)param_2, 0, 0, 0);
+                param_2->m_audio.AddAudioEvent(0x77, (float)0.0, (float)1.0, (CEntity*)param_2, 0, 0, 0);
             }
         switchD_006523e2_caseD_33:
             return;

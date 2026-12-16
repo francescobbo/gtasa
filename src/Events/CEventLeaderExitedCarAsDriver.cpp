@@ -77,9 +77,9 @@ bool CEventLeaderExitedCarAsDriver::AffectsPedGroup(CPedGroup* g) {
         if (p) {
             if (p->m_pVehicle && (p->m_nPedFlags & 0x100) && ((intptr_t)p->m_pVehicle) == ((intptr_t)group->membership.GetLeader()->m_pVehicle))
                 return true;
-            if (p->GetIntelligence()->Func_61d280(700))
+            if (p->GetIntelligence()->FindTaskInAnySlot(700))
                 return true;
-            if (p->GetIntelligence()->Func_61d280(0x2ce))
+            if (p->GetIntelligence()->FindTaskInAnySlot(0x2ce))
                 return true;
         }
     }

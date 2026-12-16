@@ -117,7 +117,7 @@ int FileRead(FILE* f, void* buf, int size);          // 0x5488f0
 int FileWrite(FILE* f, const void* buf, int size);   // 0x548910
 int FileClose(FILE* f);                              // 0x548970
 void SetWorkDir(const char* dir);                                                                                          // 0x548760
-void RequestModel_408b00(int model, int flags);                                                                                     // 0x408b00
+void RequestModel(int model, int flags);                                                                                     // 0x408b00
 void LoadAllRequestedModels(bool onlyPriority);                                                                                                 // 0x40fc00
 void* Func_6009a0(int size, int poolIdx);                                                                                   // 0x6009a0
 void Func_5bc1d0(CPed* ped, char a1);                                                                                     // 0x5bc1d0
@@ -275,8 +275,9 @@ static __forceinline float ABS461(float x) { return x >= 0.0f ? x : -x; }
 // 0x89d2c0 target: ??__FgReplayPlayerInfo@@YAXXZ
 CPlayerInfo gReplayPlayerInfo; // 0xabaa60
 
+// name: Android CRemote::TakeRemoteControlledCarFromPlayer(bool)
 // 0x45f3e0
-void Func_45f3e0(unsigned char param_1) {
+void TakeRemoteControlledCarFromPlayer(unsigned char param_1) {
     CVehicle* veh = gPlayerInfos[gPlayerIndex].m_pRemoteVehicle;
     if ((char)veh->m_nCreatedBy == 2) {
         veh->SetVehicleCreatedBy(1);
@@ -959,7 +960,7 @@ void Func_4610f0(CPed* param_1, float param_2, tReplayCursor* param_3) {
             if (gStreamingInfo[wmodel].loadState == 1)
                 p->AddWeaponModel(wmodel);
             else
-                RequestModel_408b00(wmodel, 0);
+                RequestModel(wmodel, 0);
         }
         p->m_areaCode = (char)gCurrArea;
         WorldRemove(p);
@@ -1022,11 +1023,11 @@ CPed* Func_461500(tReplayPedBlock* rec, char param_2, const tReplayClothesBlock*
         return 0;
 
     if (rec->pedType == 0 && param_2 != 0) {
-        RequestModel_408b00(rec->modelId, 0);
+        RequestModel(rec->modelId, 0);
         LoadAllRequestedModels(false);
     }
     if (gStreamingInfo[rec->modelId].loadState != 1) {
-        RequestModel_408b00(rec->modelId, 0);
+        RequestModel(rec->modelId, 0);
         return 0;
     }
 
@@ -1180,13 +1181,13 @@ void Func_461a70() {
                 unsigned char* rec = tReplayCursor::At<unsigned char>(buf, off);
                 switch (*rec) {
                     case 1:
-                        RequestModel_408b00(tReplayCursor::At<tReplayVehicleBlock>(buf, off)->modelId, 0);
+                        RequestModel(tReplayCursor::At<tReplayVehicleBlock>(buf, off)->modelId, 0);
                         break;
                     case 2:
-                        RequestModel_408b00(tReplayCursor::At<tReplayBmxBlock>(buf, off)->modelId, 0);
+                        RequestModel(tReplayCursor::At<tReplayBmxBlock>(buf, off)->modelId, 0);
                         break;
                     case 3:
-                        RequestModel_408b00(tReplayCursor::At<tReplayPedBlock>(buf, off)->modelId, 0);
+                        RequestModel(tReplayCursor::At<tReplayPedBlock>(buf, off)->modelId, 0);
                         break;
                 }
                 off += (int)ReplaySize_460eb0(*rec);
@@ -1993,7 +1994,7 @@ unsigned int PlayBackThisFrame(tReplayCursor* param_1, float param_2, unsigned i
                 if (!gVehiclePool->GetAt(slot)) {
                     short model = rec->modelId;
                     if (gStreamingInfo[model].loadState != 1) {
-                        RequestModel_408b00(model, 0);
+                        RequestModel(model, 0);
                     } else {
                         CVehicle* v = 0;
                         switch ((char)rec->vehicleSubType) {
@@ -2059,7 +2060,7 @@ unsigned int PlayBackThisFrame(tReplayCursor* param_1, float param_2, unsigned i
                             WorldAdd(v);
                         }
                     } else {
-                        RequestModel_408b00(model, 0);
+                        RequestModel(model, 0);
                     }
                 }
                 slot = gReplayVehicleSlots[(unsigned char)(char)rec->poolRef];
@@ -2194,7 +2195,7 @@ unsigned int PlayBackThisFrame(tReplayCursor* param_1, float param_2, unsigned i
                             WorldAdd(v);
                         }
                     } else {
-                        RequestModel_408b00(model, 0);
+                        RequestModel(model, 0);
                     }
                 }
                 slot = gReplayVehicleSlots[(unsigned char)(char)rec->poolRef];
@@ -2221,7 +2222,7 @@ unsigned int PlayBackThisFrame(tReplayCursor* param_1, float param_2, unsigned i
                             WorldAdd(v);
                         }
                     } else {
-                        RequestModel_408b00(model, 0);
+                        RequestModel(model, 0);
                     }
                 }
                 slot = gReplayVehicleSlots[(unsigned char)(char)rec->poolRef];
@@ -2249,7 +2250,7 @@ unsigned int PlayBackThisFrame(tReplayCursor* param_1, float param_2, unsigned i
                             WorldAdd(v);
                         }
                     } else {
-                        RequestModel_408b00(model, 0);
+                        RequestModel(model, 0);
                     }
                 }
                 slot = gReplayVehicleSlots[(unsigned char)(char)rec->poolRef];
@@ -2278,7 +2279,7 @@ unsigned int PlayBackThisFrame(tReplayCursor* param_1, float param_2, unsigned i
                             WorldAdd(v);
                         }
                     } else {
-                        RequestModel_408b00(model, 0);
+                        RequestModel(model, 0);
                     }
                 }
                 slot = gReplayVehicleSlots[(unsigned char)(char)rec->poolRef];

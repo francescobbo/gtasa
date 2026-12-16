@@ -8,7 +8,7 @@
 #include "Timer.h"
 
 extern float gTimeStep;           // 0xc0fd50 frame time step (50 = 1 s)
-void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
+void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 int RandomRange(int lo, int hi);  // 0x407320
 
 void Func_640180(CAnimBlendAssociation* a0, void* p1);
@@ -35,7 +35,7 @@ int CTaskSimpleChoking::GetTaskType() { return 263; }
 CTaskSimpleChoking::~CTaskSimpleChoking() {
     if (field_c) {
         field_c->blendDelta = -4.0f;
-        field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
     }
     if (m_Attacker)
         m_Attacker->CleanUpOldReference((CEntity**)&m_Attacker);
@@ -47,7 +47,7 @@ bool CTaskSimpleChoking::MakeAbortable(CPed* ped, int prio, CEvent* e) {
         if (field_c) {
             field_c->flags |= 4;
             field_c->blendDelta = -4.0f;
-            field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+            field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
             field_c = 0;
         }
         return true;
@@ -57,7 +57,7 @@ bool CTaskSimpleChoking::MakeAbortable(CPed* ped, int prio, CEvent* e) {
         return false;
     if (field_c) {
         field_c->blendDelta = -4.0f;
-        field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
         field_c = 0;
     }
     finished = 1;
@@ -100,7 +100,7 @@ bool CTaskSimpleChoking::ProcessPed(CPed* p) {
         field_c->speed = r * 0.25 + 0.75;
     } else if (m_TimeRemaining == 0) {
         if (field_c->animId == 0x15) {
-            field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+            field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
             field_c = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 10, 4.0f);
             field_c->SetFinishCallback(Func_640180, this);
             unsigned t = gTimeMs - m_TimeStarted;
@@ -137,7 +137,7 @@ void CTaskSimpleChoking::SetAttacker(CPed* ped, CPed* attacker, unsigned char b)
         m_TimeRemaining = (int)(t * 1000.0) + 1000;
         return;
     }
-    field_c->SetFinishCallback((AnimCallback)DefaultAnimCB_4db9e0, 0);
+    field_c->SetFinishCallback((AnimCallback)DefaultAnimCB, 0);
     field_c = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x15, 4.0f);
     field_c->SetFinishCallback(Func_640180, this);
     float r = rand() / 32767.0;

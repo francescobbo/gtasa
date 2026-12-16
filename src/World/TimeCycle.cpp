@@ -84,8 +84,8 @@ void FindTimeCycleBox_578a30(float x, float y, float z, CTimeCycleBox** best, fl
 }
 
 CColourSet gCurColours; // 0xc0f6a0 the current colours (no static initializer: CColourSet() is empty)
-extern char gNightVision;                     // 0xcdb1e6
-extern char gInfraredVision;                     // 0xcdb1e7
+extern bool gNightVision;                     // 0xcdb1e6
+extern bool gInfraredVision;                     // 0xcdb1e7
 bool PickupSpecialCoronaZone();           // 0x742760
 // fixed colour overrides (two debug switches) when 0x742760 allows them
 // 0x578ca0
@@ -143,14 +143,17 @@ float Func_578da0() { return gCurColours.m_fAmbientGreen * g_93f8ac; }
 // 0x578dc0
 float Func_578dc0() { return gCurColours.m_fAmbientBlue * g_93f8ac; }
 
+// name: Android CTimeCycle::GetAmbientRed_Obj()
 // 0x578de0
-float Func_578de0() { return gCurColours.m_fAmbientRed_Obj; }
+float GetAmbientRed_Obj() { return gCurColours.m_fAmbientRed_Obj; }
 
+// name: Android CTimeCycle::GetAmbientGreen_Obj()
 // 0x578df0
-float Func_578df0() { return gCurColours.m_fAmbientGreen_Obj; }
+float GetAmbientGreen_Obj() { return gCurColours.m_fAmbientGreen_Obj; }
 
+// name: Android CTimeCycle::GetAmbientBlue_Obj()
 // 0x578e00
-float Func_578e00() { return gCurColours.m_fAmbientBlue_Obj; }
+float GetAmbientBlue_Obj() { return gCurColours.m_fAmbientBlue_Obj; }
 
 // 0x578e10
 float Func_578e10() { return gCurColours.field_18[0] * g_93f8ac; }
@@ -174,12 +177,12 @@ extern float gLightMult;                                                        
 int gFogReduction; // 0xc0d060 name: Android CTimeCycle::m_FogReduction
 extern int gTimeCycleIndex; // 0xc0d064
 extern float gSunDirs[16][3];                                                                         // 0xc0fc58
-extern float gTc_c0d068[16]; // 0xc0d068
-extern float gTc_c0d0a8[16]; // 0xc0d0a8
-extern float gTc_c0d0e8[16]; // 0xc0d0e8
-extern float gTc_c0d128[16]; // 0xc0d128
+extern float gShadowDisplacementY[16]; // 0xc0d068
+extern float gShadowDisplacementX[16]; // 0xc0d0a8
+extern float gShadowSideY[16]; // 0xc0d0e8
+extern float gShadowSideX[16]; // 0xc0d128
 extern float gShadowFrontY[16]; // 0xc0d168
-extern float gTc[16]; // 0xc0d1a8
+extern float gShadowFrontX[16]; // 0xc0d1a8
 extern float gTcAmbBase[3]; // 0xc0d048
 extern float gExtraColourInter; // 0xc0d054
 extern int gExtraColourWeatherType; // 0xc0d058
@@ -468,8 +471,8 @@ void CalcColoursForPoint(CVector pos, CColourSet* out) {
     out->m_fAmbientBlue_Obj = (int)out->m_fAmbientBlue_Obj * 0.003921568859368563;
     {
         int i = gTimeCycleIndex;
-        Func_746e20(gSunDirs[i][0], gSunDirs[i][1], gSunDirs[i][2], &gTc[i], &gShadowFrontY[i],
-                    &gTc_c0d128[i], &gTc_c0d0e8[i], &gTc_c0d0a8[i], &gTc_c0d068[i]);
+        Func_746e20(gSunDirs[i][0], gSunDirs[i][1], gSunDirs[i][2], &gShadowFrontX[i], &gShadowFrontY[i],
+                    &gShadowSideX[i], &gShadowSideY[i], &gShadowDisplacementX[i], &gShadowDisplacementY[i]);
     }
     if (!(gCamera.m_cameraMatrix.up.z < -0.9f) && (gScriptsForceRain || (!PlayerNoRain() && !WheelEffectsInterior() && !gCutsceneRunning))) {
         int v = gFogReduction - 1;

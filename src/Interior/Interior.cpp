@@ -49,7 +49,7 @@
 void WorldRemove(class CEntity* e); // 0x57c480
 extern float g_9433dc;
 extern float g_9433f0;
-void RemovePed_62e8f0(CEntity* e);  // 0x62e8f0
+void RemovePedFromWorld(CEntity* e);  // 0x62e8f0
 int RandomRange(int lo, int hi);    // 0x407320
 extern unsigned char gFlag_c40ee0;
 extern int g_c40ee8;
@@ -101,7 +101,7 @@ void WorldAdd(void* ent);         // 0x57c410
 static inline void DestroyMatrix_5a74b0(void* m) { ((CMatrix*)m)->~CMatrix(); }
 class CBuilding;
 void WorldRemove(void* ent);                                                                                                                                                         // 0x57c480
-void RequestModel_408b00(int id, int flags);                                                                                                                                         // 0x408b00
+void RequestModel(int id, int flags);                                                                                                                                         // 0x408b00
 void FindObjectsByPositionInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out, bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x57dc80
 static float* Draft_PedBoxPos_5ae680(CPlaceable* ped) {
     return ped->m_matrix ? &ped->m_matrix->pos.x : &ped->m_placement.x;

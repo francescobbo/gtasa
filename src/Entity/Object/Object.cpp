@@ -46,7 +46,7 @@ unsigned short g_93fe90 = 65535; // 0x93fe90
 unsigned short g_93febc = 65535; // 0x93febc
 unsigned short gModelId_93ff3c = 65535; // 0x93ff3c
 unsigned short g_93ff40 = 65535; // 0x93ff40
-unsigned short gModelId_93ff80 = 65535; // 0x93ff80
+unsigned short MI_GRASSPLANT = 65535; // 0x93ff80 name: Android MI_GRASSPLANT; FileLoader string "grassplant"
 extern CAudioEngine AudioEngine; // 0x93c998
 
 // 0x5b5ff0
@@ -359,7 +359,7 @@ void CObject::Init() {
 float Func_548aa0(float f); // 0x548aa0 (rounds up)
 extern float gTimeStep;     // 0xc0fd50
 float g_9435d8 = 0.5f; // 0x9435d8 0.5
-float Func_5b5f80(unsigned char packed, float scale);        // 0x5b5f80
+float BlendLightingNibbles(unsigned char packed, float scale);        // 0x5b5f80
 int GetClumpPluginInt(void* obj);                            // 0x767220 (the clump's alpha)
 void SetClumpPluginInt(void* obj, int v);                    // 0x767200
 void* RwMatrixScale(void* m, const CVector* s, int combine); // 0x826ae0 (RenderWare)
@@ -411,7 +411,7 @@ void CObject::PreRender() {
     if ((unsigned)m_nBurnTime > gTimeMs)
         EmitParticles();
     if (!m_attachedTo)
-        m_fContactSurfaceBrightness = Func_5b5f80(m_nColLighting, 0.5f);
+        m_fContactSurfaceBrightness = BlendLightingNibbles(m_nColLighting, 0.5f);
     RwObject* rw = m_rwObject;
     if (rw && rw->type == 2 && (m_objectFlags & 0x400000)) {
         int a = GetClumpPluginInt(rw) - 16;
@@ -748,7 +748,7 @@ void CObject::ProcessSamSite() {
     }
 }
 
-CEntity* FindNearestTrain_7073a0(CVector pos, int a1); // 0x7073a0 (CTrain's unit) the nearest train to pos
+CEntity* FindNearestTrain(CVector pos, int a1); // 0x7073a0 (CTrain's unit) the nearest train to pos
 void SetTilt_5b60d0(CMatrix* m, float angle);          // 0x5b60d0
 // every 16 frames (by the random seed): closed (flag 0x800) while a train is within 120; model
 // g_93ff40 marks the road at its dummy (field_170) closed / open in 0x9e6a90 as that changes; the other
@@ -756,7 +756,7 @@ void SetTilt_5b60d0(CMatrix* m, float angle);          // 0x5b60d0
 // 0x5b7c30
 void CObject::ProcessTrainCrossing() {
     if (!((m_randomSeed + CTimer::m_FrameCounter) & 0x10)) {
-        CEntity* train = FindNearestTrain_7073a0(*(m_matrix ? &m_matrix->pos : (CVector*)&m_placement), 1);
+        CEntity* train = FindNearestTrain(*(m_matrix ? &m_matrix->pos : (CVector*)&m_placement), 1);
         unsigned f = m_objectFlags;
         bool wasClosed = (f >> 11) & 1;
         f &= ~0x800;
@@ -864,9 +864,7 @@ void CObject::TakeDamage(float damage, void* colPoint, void* normal, CEntity* by
                 if (!IsStaticOrWaitingForCollision())
                     RemoveFromMovingList();
                 m_flags |= 4;
-                m_vecMoveSpeed.x = 0.0f;
-                m_vecMoveSpeed.y = 0.0f;
-                m_vecMoveSpeed.z = 0.0f;
+                m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
                 m_vecTurnSpeed.x = 0.0f;
                 m_vecTurnSpeed.y = 0.0f;
                 m_vecTurnSpeed.z = 0.0f;
@@ -888,9 +886,7 @@ void CObject::TakeDamage(float damage, void* colPoint, void* normal, CEntity* by
                 if (!IsStaticOrWaitingForCollision())
                     RemoveFromMovingList();
                 m_flags |= 4;
-                m_vecMoveSpeed.x = 0.0f;
-                m_vecMoveSpeed.y = 0.0f;
-                m_vecMoveSpeed.z = 0.0f;
+                m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
                 m_vecTurnSpeed.x = 0.0f;
                 m_vecTurnSpeed.y = 0.0f;
                 m_vecTurnSpeed.z = 0.0f;
@@ -1013,7 +1009,7 @@ void CObject::Explode() {
 // particle, 200 / 202 break it (0xc41308) and make it static
 // 0x5b86b0
 void CObject::ObjectFireDamage(float damage, CEntity* creator) {
-    if (m_modelIndex != gModelId_93ff80 && m_modelIndex != gModelC)
+    if (m_modelIndex != MI_GRASSPLANT && m_modelIndex != MI_GRASSHOUSE)
         return;
     float h = m_health - damage;
     m_health = h;
@@ -1024,7 +1020,7 @@ void CObject::ObjectFireDamage(float damage, CEntity* creator) {
     if ((m_physicalFlags & 0x400000) && creator != (CEntity*)FindPlayerPed(-1) &&
         creator != (CEntity*)FindPlayerVehicle(-1, false))
         return;
-    if (m_modelIndex == gModelId_93ff80) {
+    if (m_modelIndex == MI_GRASSPLANT) {
         m_nBurnTime = gTimeMs + 3000;
         m_fBurnDamage = 1.0 - m_health / 2000.0;
     }
@@ -1037,7 +1033,7 @@ void CObject::ObjectFireDamage(float damage, CEntity* creator) {
                     DeleteRwObject();
                     CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
                     CVector pos = *p;
-                    AddPermanentShadow_746680(1, gShadowTextures[2], &pos, 3.0f, 0.0f, 0.0f, -3.0f, 200, 0, 0, 0, 10.0f, 30000, 1.0f);
+                    AddPermanentShadow(1, gShadowTextures[2], &pos, 3.0f, 0.0f, 0.0f, -3.0f, 200, 0, 0, 0, 10.0f, 30000, 1.0f);
                 }
                 break;
             case 200:
@@ -1054,9 +1050,7 @@ void CObject::ObjectFireDamage(float damage, CEntity* creator) {
                 if (!(m_flags & 4) && !(m_flags & 0x40000))
                     RemoveFromMovingList();
                 m_flags |= 4;
-                m_vecMoveSpeed.x = 0.0f;
-                m_vecMoveSpeed.y = 0.0f;
-                m_vecMoveSpeed.z = 0.0f;
+                m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
                 m_vecTurnSpeed.x = 0.0f;
                 m_vecTurnSpeed.y = 0.0f;
                 m_vecTurnSpeed.z = 0.0f;
@@ -1310,158 +1304,129 @@ bool Func_56c090(CEntity* e);                             // 0x56c090 e is the h
 float g_9435e4 = 0.3f; // 0x9435e4 0.3 the largest heading step of a swinging object
 float g_9435e0 = 0.02f; // 0x9435e0 0.02 its largest turn speed
 float g_9435dc = 0.002f; // 0x9435dc 0.002 its turn rate
-// a square through a double, as the original inlines it (a float parameter copy, then x * x in double)
-static inline float Sqr_5b9(float x) {
-    double d = x;
-    return (float)(d * d);
-}
-// move / turn speeds and their friction parts zeroed through two zero vectors (as in 0x5b6390)
-static __forceinline void ResetSpeeds_5b9(CPhysical* p) {
-    CVector a;
-    a.x = 0.0f;
-    a.y = 0.0f;
-    a.z = 0.0f;
-    p->m_vecMoveSpeed = a;
-    p->m_vecFrictionMoveSpeed = a;
-    CVector b;
-    b.x = 0.0f;
-    b.y = 0.0f;
-    b.z = 0.0f;
-    p->m_vecTurnSpeed = b;
-    p->m_vecFrictionTurnSpeed = b;
-}
 // per frame: pushed off a carrying vehicle hook, resting detection (static after 10 still frames),
 // the physical slot 10, forces from 0xcac938, random breaking, model g_93febc's drag, and swinging
 // objects (flag 0x20) turning back towards field_158
+struct PhysFlags_5b9 { unsigned : 5; unsigned door : 1; unsigned hanging : 1; unsigned poolBall : 1; unsigned : 17; unsigned neverGoStatic : 1; unsigned : 6; };
+static inline bool ObjIsStatic_5b9(const CEntity* e) { return e->m_flagBits.bit2 || e->m_flagBits.bit18; }
+static inline float ObjSqr_5b9(float x) { return x * x; }
+static inline float ObjPow_5b9(float x, float y) { return pow(x, y); }
+// Pass the damping factor to an inline and scale the angular components
+// separately to preserve MSVC's x87 operand order at 0x5b97a1.
+static inline void ObjDamp_5b9(CPhysical* p, float k) {
+    p->m_vecMoveSpeed *= k;
+    p->m_vecTurnSpeed.x *= k;
+    p->m_vecTurnSpeed.y *= k;
+    p->m_vecTurnSpeed.z *= k;
+}
+
+static inline CVector ObjTailForce(const CVector& speed, float turnMass) {
+    return turnMass * -0.05f * speed;
+}
+
 // 0x5b9320
 void CObject::ProcessControl() {
-    CBaseModelInfo* mi = gModelInfos[m_modelIndex];
     bool animated = false;
+    CBaseModelInfo* mi = gModelInfos[m_modelIndex];
     if (mi->GetRwModelType() == 2 && (mi->m_nFlags & 0x100) && m_rwObject)
         animated = true;
-    if (m_collisionImpulse > 0.0f && (m_objectFlags & 0x80000) && !m_attachedTo && !Func_5b5f10(m_modelIndex) && !(m_physicalFlags & 0x60)) {
-        if (m_collisionEntity && ((unsigned short)m_collisionEntity->m_modelIndex == 0x196 || ((unsigned short)m_collisionEntity->m_modelIndex == 0x212 && ((CAutomobile*)m_collisionEntity)->m_wMiscComponentAngle > 0)) &&
-            !Func_56c090(this)) {
-            if (m_damageEffect && m_collisionImpulse > 5.0f)
-                TakeDamage(m_collisionImpulse, &m_vecLastCollisionPosn.x, &m_vecLastCollisionImpactVelocity.x, m_collisionEntity, 0x31);
-            if (m_vecLastCollisionImpactVelocity.z > 0.3f) {
-                CPhysical* e = (CPhysical*)m_collisionEntity;
-                *(&m_restFrames) = 0;
-                CVector* ep = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
-                CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
-                CVector off, rel;
-                off.x = p->x - ep->x;
-                off.y = p->y - ep->y;
-                off.z = p->z - ep->z;
-                CVector* sp = e->GetSpeedAtPoint(&off, off);
-                rel.x = sp->x - m_vecMoveSpeed.x;
-                rel.y = sp->y - m_vecMoveSpeed.y;
-                rel.z = sp->z - m_vecMoveSpeed.z;
-                if (rel.MagnitudeSqr() < 9.999999747378752e-05 &&
-                    ((CVector*)&m_vecTurnSpeed.x)->MagnitudeSqr() < 9.999999747378752e-05) {
-                    AttachToEntityKeeping(e, 0, 0);
-                    m_elasticity = 0.2f;
-                }
+    if (m_collisionImpulse > 0.0f && (m_objectFlags & 0x80000) && !m_attachedTo && !Func_5b5f10(m_modelIndex) && !(m_physicalFlags & 0x60) &&
+        m_collisionEntity && ((unsigned short)m_collisionEntity->m_modelIndex == 0x196 || ((unsigned short)m_collisionEntity->m_modelIndex == 0x212 && ((CAutomobile*)m_collisionEntity)->m_wMiscComponentAngle > 0)) &&
+        !Func_56c090(this)) {
+        if (m_damageEffect && m_collisionImpulse > 5.0f)
+            TakeDamage(m_collisionImpulse, &m_vecLastCollisionPosn.x, &m_vecLastCollisionImpactVelocity.x, m_collisionEntity, 0x31);
+        if (m_vecLastCollisionImpactVelocity.z > 0.3f) {
+            CPhysical* e = (CPhysical*)m_collisionEntity;
+            m_restFrames = 0;
+            CVector off = *PLACEABLE_POS(this) - *PLACEABLE_POS(e);
+            CVector rel = e->GetSpeedAtPoint(off) - m_vecMoveSpeed;
+            if (rel.MagnitudeSqr() < 0.0001f && m_vecTurnSpeed.MagnitudeSqr() < 0.0001f) {
+                AttachToEntityKeeping(e, 0, 0);
+                m_elasticity = 0.2f;
             }
         }
     }
     m_objectFlags &= ~0x80000;
-    unsigned f = m_flags;
-    if (!m_flagBits.bit4 && !(f & 4) && !(f & 0x40000)) {
-        unsigned f40 = m_physicalFlags;
-        if (!(f40 & 0xe0)) {
-            CVector* avgMove = (CVector*)&m_vecForce.x;
-            CVector* avgTurn = (CVector*)&m_vecTorque.x;
-            CVector sum, t;
-            sum.x = m_vecMoveSpeed.x + avgMove->x;
-            sum.y = avgMove->y + m_vecMoveSpeed.y;
-            sum.z = avgMove->z + m_vecMoveSpeed.z;
-            *avgMove = (t = (sum / 2.0f));
-            sum.x = m_vecTurnSpeed.x + avgTurn->x;
-            sum.y = avgTurn->y + m_vecTurnSpeed.y;
-            sum.z = avgTurn->z + m_vecTurnSpeed.z;
-            *avgTurn = (t = (sum / 2.0f));
-            float lim = (float)(gTimeStep * 0.003000000026077032);
-            if (avgMove->MagnitudeSqr() < Sqr_5b9(lim) && avgTurn->MagnitudeSqr() < Sqr_5b9(lim)) {
-                if (++*(&m_restFrames) > 10 && !((f40 >> 25) & 1)) {
-                    *(&m_restFrames) = 10;
+    if (!GetIsStuck() && !ObjIsStatic_5b9(this)) {
+        PhysFlags_5b9 pf = *(PhysFlags_5b9*)&m_physicalFlags;
+        if (!pf.door && !pf.hanging && !pf.poolBall) {
+            m_vecForce = (m_vecForce + m_vecMoveSpeed) / 2.0f;
+            m_vecTorque = (m_vecTorque + m_vecTurnSpeed) / 2.0f;
+            if (m_vecForce.MagnitudeSqr() < ObjSqr_5b9(0.003f * gTimeStep) && m_vecTorque.MagnitudeSqr() < ObjSqr_5b9(0.003f * gTimeStep)) {
+                m_restFrames++;
+                if (m_restFrames > 10 && !(bool)pf.neverGoStatic) {
+                    m_restFrames = 10;
                     if (!animated)
-                        SetIsStatic(1);
-                    ResetSpeeds_5b9(this);
+                        SetIsStatic(true);
+                    m_vecFrictionMoveSpeed = m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+                    m_vecFrictionTurnSpeed = m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
                     return;
                 }
-            } else
-                *(&m_restFrames) = 0;
+            } else {
+                m_restFrames = 0;
+            }
         }
     }
-    if (!(m_flags & 4) && !(m_flags & 0x40000))
+    if (!ObjIsStatic_5b9(this))
         CPhysical::ProcessControl();
     if (animated)
-        SetIsStatic(0);
-    CVector point, force;
+        SetIsStatic(false);
+    CVector point;
+    CVector force;
     if (gBuoyancy.ProcessBuoyancy(this, m_buoyancyConstant, &point, &force)) {
-        m_physicalFlags |= 0x8000100;
-        SetIsStatic(0);
+        m_physicalFlags |= 0x8000000;
+        m_physicalFlags |= 0x100;
+        SetIsStatic(false);
         ApplyMoveForce(force);
         ApplyTurnForce(force, point);
-        float k = (float)pow(0.9700000286102295, (double)gTimeStep);
-        m_vecMoveSpeed.x *= k;
-        m_vecMoveSpeed.y *= k;
-        m_vecMoveSpeed.z *= k;
-        m_vecTurnSpeed.x *= k;
-        m_vecTurnSpeed.y *= k;
-        m_vecTurnSpeed.z *= k;
-    } else if (m_modelIndex != g_93fe90)
+        ObjDamp_5b9(this, ObjPow_5b9(0.97f, gTimeStep));
+    } else if (m_modelIndex != g_93fe90) {
         m_physicalFlags &= ~0x8000000;
-    if (m_objectData->causesExplosion && (m_objectFlags & 0x40) && (m_flags & 0x80) && (rand() & 0x1f) == 10) {
-        m_flags &= ~0x81;
-        m_vecMoveSpeed.x = 0.0f;
-        m_vecMoveSpeed.y = 0.0f;
-        m_vecMoveSpeed.z = 0.0f;
-        m_physicalFlags = (m_physicalFlags & ~2) | 0x800000;
-        DeleteRwObject();
+    }
+    if (m_objectData->causesExplosion) {
+        if ((m_objectFlags & 0x40) && (m_flags & 0x80)) {
+            if ((rand() & 31) == 10) {
+                m_physicalFlags |= 0x800000;
+                m_flags &= ~0x80;
+                m_flags &= ~1;
+                m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+                m_physicalFlags &= ~2;
+                DeleteRwObject();
+            }
+        }
     }
     if (m_modelIndex == g_93febc) {
-        CVector back, drag;
-        back.x = -m_matrix->up.x;
-        back.y = -m_matrix->up.y;
-        back.z = -m_matrix->up.z;
-        float k = (float)(m_turnMass * -0.05000000074505806);
-        drag.x = k * m_vecMoveSpeed.x;
-        drag.y = k * m_vecMoveSpeed.y;
-        drag.z = k * m_vecMoveSpeed.z;
-        ApplyTurnForce(drag, back);
-        float m = m_vecMoveSpeed.y * m_vecMoveSpeed.y + m_vecMoveSpeed.x * m_vecMoveSpeed.x + m_vecMoveSpeed.z * m_vecMoveSpeed.z;
-        float b = (float)(1.0 - m * 0.20000000298023224);
-        float s = (float)pow((double)b, (double)gTimeStep);
-        m_vecMoveSpeed.x *= s;
-        m_vecMoveSpeed.y *= s;
-        m_vecMoveSpeed.z *= s;
+        // Use the reference for the force and the update, but read the
+        // squared speed through the member for the x87 order at 0x5b98b5.
+        CVector& speed = m_vecMoveSpeed;
+        ApplyTurnForce(ObjTailForce(speed, m_turnMass), -GetMatrixRef().up);
+        speed *= ObjPow_5b9(m_vecMoveSpeed.MagnitudeSqr() * -0.2f + 1.0f, gTimeStep);
     }
     if (m_flags & 0x100)
         m_flags |= 0x20;
-    if ((m_physicalFlags & 0x20) && m_restHeading > 0.0) {
-        float h = m_matrix ? atan2f(-m_matrix->up.x, m_matrix->up.y) : m_placement.heading;
-        if (h > m_restHeading + PI)
-            h = (h - TWO_PI);
-        else if (h < m_restHeading - PI)
-            h = (h + TWO_PI);
-        float d = m_restHeading - h;
+    if ((m_physicalFlags & 0x20) && m_restHeading > -1000.0f) {
+        float d = m_matrix ? atan2f(-m_matrix->up.x, m_matrix->up.y) : m_placement.heading;
+        if (d > m_restHeading + PI)
+            d -= TWO_PI;
+        else if (d < m_restHeading - PI)
+            d += TWO_PI;
+        d = m_restHeading - d;
         if (fabsf(d) > (PI / 6.0f))
             m_objectFlags |= 0x8000;
         if (d > g_9435e4)
             d = g_9435e4;
         else if (d < -g_9435e4)
             d = -g_9435e4;
-        if ((d > 0.0f && m_vecTurnSpeed.z < g_9435e0) || (d < 0.0f && -g_9435e0 < m_vecTurnSpeed.z))
-            m_vecTurnSpeed.z = g_9435dc * d * gTimeStep + m_vecTurnSpeed.z;
+        if ((d > 0.0f && m_vecTurnSpeed.z < g_9435e0) || (d < 0.0f && m_vecTurnSpeed.z > -g_9435e0))
+            m_vecTurnSpeed.z += d * g_9435dc * gTimeStep;
         if (d != 0.0f && (m_objectFlags & 0x4000))
             AudioEngine.ReportDoorMovement(this);
-        f = m_flags;
-        if (!((f >> 4) & 1) && !(f & 4) && !(f & 0x40000) && fabsf(d) < 0.01f &&
-            ((m_objectFlags & 0x4000) || fabsf(m_vecTurnSpeed.z) < 0.01f)) {
-            SetIsStatic(1);
-            ResetSpeeds_5b9(this);
+        if (GetIsStuck() || ObjIsStatic_5b9(this))
+            return;
+        if (fabsf(d) < 0.01f && ((m_objectFlags & 0x4000) || fabsf(m_vecTurnSpeed.z) < 0.01f)) {
+            SetIsStatic(true);
+            m_vecFrictionMoveSpeed = m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+            m_vecFrictionTurnSpeed = m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
             if ((m_objectFlags & 0x4000) && (m_objectFlags & 0x8000))
                 LockDoor();
         }

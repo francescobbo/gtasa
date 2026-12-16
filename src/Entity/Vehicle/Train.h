@@ -8,6 +8,13 @@ struct RwFrame;
 
 class CTrain : public CVehicle { // vtable 0x8bd524
 public:
+    // Static members: class and names from the Android symbols (addresses at the definitions).
+    static int GenTrain_Track; // 0xcb91b0
+    static unsigned int GenTrain_TrainConfig; // 0xcb91b4
+    static bool GenTrain_Direction; // 0xcb91b8
+    static int GenTrain_GenerationNode; // 0xcb91bc
+    static int GenTrain_Status; // 0xcb91c0
+
     CTrain(int model, int createdBy);        // 0x706300
     ~CTrain();                               // 0x7056e0
     virtual void SetModelIndex(int id);      // 0x705780 (slot 5; was CTypedBulkView_7056e0::Func_705780)
@@ -15,9 +22,9 @@ public:
     void ProcessControl();
     void Render();
     bool IsRoomForPedToLeaveCar(int a0, int a1);
-    __declspec(noinline) bool Func_705e30(float* maxSpeed); // 0x705e30 the usable speed near a station
-    void Func_706f90(); // 0x706f90 (the train placed on its track)
-    void Func_708510();                                              // 0x708510
+    __declspec(noinline) bool FindMaximumSpeedToStopAtStations(float* maxSpeed); // 0x705e30 the usable speed near a station
+    void FindPositionOnTrackFromCoors(); // 0x706f90 (the train placed on its track)
+    void AddNearbyPedAsRandomPassenger();                                              // 0x708510
     void OpenDoor(CPed* ped, int component, int door, float openRatio, bool playSound);          // 0x7066c0 (slot 27)
     void PreRender();
     float GetDooorAngleOpenRatio(int idx); // 0x705c60 (slot 30) the door ratio of m_aDoors[idx] (returned in st0)
@@ -67,3 +74,6 @@ public:
 };
 // CVehicle is 0x5a0 long; the ctor memsets m_aTrainNodes (0x44 bytes at +0x668), so the class ends at +0x6ac.
 typedef char CTrain_size_check[sizeof(CTrain) == 0x6ac || sizeof(void*) != 4 ? 1 : -1];
+
+// Defined in Train.cpp
+extern float gTractionScale_Trailer; // 0xcb919c

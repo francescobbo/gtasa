@@ -167,7 +167,7 @@ int CTaskComplexPartner::GetPartnerState() {
 // 0x6ae640
 void CTaskComplexPartner::Func_6ae640(CVector* p0) { m_point = *p0; }
 
-void RequestModel_408b00(int id, int flags); // 0x408b00
+void RequestModel(int id, int flags); // 0x408b00
 // 0x6ae680
 void CTaskComplexPartner::StreamRequiredAnims() {
     if (m_requiredAnimsStreamedIn)
@@ -175,7 +175,7 @@ void CTaskComplexPartner::StreamRequiredAnims() {
     if (strcmp(m_animBlockName, "")) {
         int i = CAnimManager::GetAnimationBlockIndex(m_animBlockName);
         if (gAnimBlocks[i].isLoaded != 1) {
-            RequestModel_408b00(i + 25575, 8);
+            RequestModel(i + 25575, 8);
             return;
         }
         CAnimManager::AddAnimBlockRef(i);
@@ -203,7 +203,7 @@ void CTaskComplexPartnerDeal::StreamRequiredAnims() {
         if (Func_686ed0()) {
             int i = CAnimManager::GetAnimationBlockIndex(m_animBlockName);
             if (gAnimBlocks[i].isLoaded != 1) {
-                RequestModel_408b00(i + 25575, 8);
+                RequestModel(i + 25575, 8);
                 return;
             }
             CAnimManager::AddAnimBlockRef(i);
@@ -232,7 +232,7 @@ void CTaskComplexPartnerGreet::StreamRequiredAnims() {
         if (Func_686ed0()) {
             int i = CAnimManager::GetAnimationBlockIndex(m_animBlockName);
             if (gAnimBlocks[i].isLoaded != 1) {
-                RequestModel_408b00(i + 25575, 8);
+                RequestModel(i + 25575, 8);
                 return;
             }
             CAnimManager::AddAnimBlockRef(i);
@@ -380,7 +380,7 @@ CTask* CTaskComplexChat::ControlSubTask(CPed* p) {
         return 0;
     if (field_1a && m_pSubTask->MakeAbortable(ped, 1, 0))
         return 0;
-    CTaskComplexChat* t = (CTaskComplexChat*)m_ChatPartner->m_intelligence->Func_61d280(0x4c2);
+    CTaskComplexChat* t = (CTaskComplexChat*)m_ChatPartner->m_intelligence->FindTaskInAnySlot(0x4c2);
     if (t) {
         if (t->m_Stage < m_Stage)
             field_1a = 1;
@@ -482,7 +482,7 @@ CTask* CTaskComplexWaitForPed::CreateFirstSubTask(CPed* p) {
     return new CTaskSimpleStandStill(999999, false, false, 8.0f);
 }
 
-float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
 float LimitAngle(float a);                                                        // 0x54ca40
 // slot 10: the ped waited for failing 0x5fbea0 (dead): a dead ped event (response 600) for the ped, 0;
 // the timer (+0x1c) run out: 0; the ped within +0x10 of the other (or of its walk-alongside offset,
@@ -507,7 +507,7 @@ CTask* CTaskComplexWaitForPed::ControlSubTask(CPed* p) {
             return 0;
     }
     CVector d;
-    CTaskComplexWalkAlongsidePed* t = (CTaskComplexWalkAlongsidePed*)m_WaitForPed->m_intelligence->Func_61d280(0x4b8);
+    CTaskComplexWalkAlongsidePed* t = (CTaskComplexWalkAlongsidePed*)m_WaitForPed->m_intelligence->FindTaskInAnySlot(0x4b8);
     if (t) {
         CVector off = t->field_14;
         CVector target;
@@ -534,7 +534,7 @@ CTask* CTaskComplexWaitForPed::ControlSubTask(CPed* p) {
         CVector* op = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
         float dx = op->x - pp->x;
         float dy = op->y - pp->y;
-        float a = GetRadianAngleBetweenPoints_54cae0(dx, dy, 0.0f, 0.0f);
+        float a = GetRadianAngleBetweenPoints(dx, dy, 0.0f, 0.0f);
         ped->m_fAimingRotation = LimitAngle(a);
     }
     if (++frame_counter > 10)
@@ -827,7 +827,7 @@ CTaskComplexSequence* CTaskComplexPartnerChat::GetPartnerSequence() {
     int t0 = (int)(f * 3000.0 + 3500.0);
     int t1 = (int)(g * 3000.0 + 3500.0);
     if (!m_leadSpeaker)
-        m_conversationEnabled = ((CTaskComplexPartnerChat*)m_partner->m_intelligence->Func_61d280(0x4b4))->m_conversationEnabled;
+        m_conversationEnabled = ((CTaskComplexPartnerChat*)m_partner->m_intelligence->FindTaskInAnySlot(0x4b4))->m_conversationEnabled;
     if (m_conversationEnabled) {
         int k = m_updateDirectionCount;
         int l0 = (unsigned short)gConversationLines[3 - k][0];
@@ -909,11 +909,11 @@ CTask* CTaskComplexBeInCouple::ControlSubTask(CPed* p) {
     // the original asks the partner's task manager for 0x4bf once per branch (the two copies are not merged)
     CTaskComplexBeInCouple* t;
     if (v->m_IsLeader) {
-        t = (CTaskComplexBeInCouple*)partner->m_intelligence->Func_61d280(0x4bf);
+        t = (CTaskComplexBeInCouple*)partner->m_intelligence->FindTaskInAnySlot(0x4bf);
         if (!t || t->m_IsLeader)
             goto stop;
     } else {
-        t = (CTaskComplexBeInCouple*)partner->m_intelligence->Func_61d280(0x4bf);
+        t = (CTaskComplexBeInCouple*)partner->m_intelligence->FindTaskInAnySlot(0x4bf);
         if (!t || !t->m_IsLeader)
             goto stop;
     }
@@ -924,7 +924,7 @@ CTask* CTaskComplexBeInCouple::ControlSubTask(CPed* p) {
         CTask* theirs = (&v->m_Partner->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x4bf);
         int side = v->GetPartnerSide(ped);
         if (!v->m_IsLeader) {
-            CTaskComplexWalkAlongsidePed* w = (CTaskComplexWalkAlongsidePed*)ped->m_intelligence->Func_61d280(0x4b8);
+            CTaskComplexWalkAlongsidePed* w = (CTaskComplexWalkAlongsidePed*)ped->m_intelligence->FindTaskInAnySlot(0x4b8);
             if (w) {
                 w->field_14.x = side == 2 ? -1.05f : 1.05f;
                 w->field_14.y = 0.0f;
@@ -941,7 +941,7 @@ CTask* CTaskComplexBeInCouple::ControlSubTask(CPed* p) {
             goto stop;
         if (d2 > 4.0f && v->m_IsLeader) {
             v->AbortArmIK(ped);
-            if (!ped->m_intelligence->Func_61d280(0x4bd)) {
+            if (!ped->m_intelligence->FindTaskInAnySlot(0x4bd)) {
                 return new CTaskComplexWaitForPed(v->m_Partner, 0.75f, 20000, 0);
             }
         }

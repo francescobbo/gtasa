@@ -20,7 +20,7 @@ struct CRunningScript {
     int timers[2];       // +0xbc / +0xc0: TIMERA / TIMERB (ms)
     char active;         // +0xc4
     char condResult;     // +0xc5
-    char missionCleanup; // +0xc6
+    bool missionCleanup; // +0xc6, passed directly to CreateCar at 0x46c887
     char external;       // +0xc7: streamed script
     char field_c8;
     unsigned char brainType; // +0xc9

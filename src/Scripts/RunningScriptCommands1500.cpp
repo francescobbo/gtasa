@@ -57,17 +57,16 @@ extern char gPlayerHasMetDebbieHarry; // 0xabbe26
 
 
 float FindGroundZFor2DCoord(float x, float y);              // 0x5829f0
-float Func_56f8c0();                                        // 0x56f8c0
+float GetPercentageProgress();                                        // 0x56f8c0
 extern const int gStandStillTime;                    // 0x8b89c4
 void WorldRemove(class CEntity* e);                                  // 0x57c480
 void WorldAdd(class CEntity* e);                                     // 0x57c410
 void IncrementStat(unsigned short stat, float v);    // 0x572cd0
-float Func_56f540(unsigned short a0);                       // 0x56f540
+float GetStatValue(unsigned short a0);                       // 0x56f540
 void SetStatValue(unsigned short stat, float v);            // 0x570900
 // the original calls CTaskComplexGoToPointAndStandStillTimed's inline ctor out of line here (0x691db0):
 // no inlining in this dispatcher keeps that copy emitted
 #pragma inline_depth()
-// commands 1400-1499; written lazily: a command not written yet stops at its original case label
 void Func_570a10(unsigned short a, int b);                        // 0x570a10
 bool Func_586790(CVector* pos, CZoneName name, int type); // 0x586790
 void SetClumpPluginInt(void* obj, int v);                         // 0x767200
@@ -120,109 +119,6 @@ void Func_607180(C2dEffectAttractor* fx, CEntity* e, CPed* ped, float f);   // 0
 void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e); // 0x48bfe0
 // 0x496710
 char CRunningScript::ProcessCommands1500To1599(int command) {
-    static const unsigned kCases_496710[100] = {
-        // original case label of commands 1500.. (default 0x498444)
-        0x49674c,
-        0x4967dd,
-        0x49687a,
-        0x4967c8,
-        0x4967c8,
-        0x4967c8,
-        0x4968e6,
-        0x4967c8,
-        0x4967c8,
-        0x4967c8,
-        0x4967c8,
-        0x4967c8,
-        0x4967c8,
-        0x496933,
-        0x4967c8,
-        0x49694f,
-        0x496990,
-        0x4969cb,
-        0x496a02,
-        0x4967c8,
-        0x4967c8,
-        0x496a38,
-        0x496a9d,
-        0x496b01,
-        0x496b65,
-        0x496bca,
-        0x496c8e,
-        0x496c8e,
-        0x496c8e,
-        0x496c8e,
-        0x496c8e,
-        0x496c8e,
-        0x496c8e,
-        0x496c8e,
-        0x496c8e,
-        0x496c8e,
-        0x496c8e,
-        0x496c8e,
-        0x496ca9,
-        0x496d18,
-        0x496d9b,
-        0x496e37,
-        0x496e52,
-        0x496ef4,
-        0x4967c8,
-        0x4967c8,
-        0x496f13,
-        0x496f9d,
-        0x4967c8,
-        0x496ff1,
-        0x497089,
-        0x4970d7,
-        0x4967c8,
-        0x497198,
-        0x4971db,
-        0x497247,
-        0x4972aa,
-        0x497316,
-        0x4973a3,
-        0x4967c8,
-        0x4973d9,
-        0x497442,
-        0x497476,
-        0x4974dd,
-        0x4967c8,
-        0x49754a,
-        0x4976ce,
-        0x4967c8,
-        0x4967c8,
-        0x497711,
-        0x497a35,
-        0x497a86,
-        0x497ac5,
-        0x497b05,
-        0x497b45,
-        0x497b85,
-        0x497bc5,
-        0x497c06,
-        0x497c45,
-        0x4967c8,
-        0x4967c8,
-        0x4967c8,
-        0x497c68,
-        0x497cb2,
-        0x497d26,
-        0x497de9,
-        0x4980e5,
-        0x498174,
-        0x4981c0,
-        0x498222,
-        0x49827a,
-        0x498286,
-        0x498336,
-        0x4983e4,
-        0x498444,
-        0x498444,
-        0x498444,
-        0x498444,
-        0x498444,
-        0x498444,
-    };
     switch (command) {
         case 0x5dc: { // task smart flee point (ped, x, y, z, radius, time)
             CollectParameters(6);
@@ -241,8 +137,51 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             GivePedScriptedTask(ped, t, command);
             return 0;
         }
+        case 0x5de: { // task wander standard (ped)
+            CollectParameters(1);
+            int ped = gScriptParams[0].iParam;
+            CTaskComplexWanderStandard* t = new CTaskComplexWanderStandard(4, (char)RandomRange(0, 8), 1);
+            GivePedScriptedTask(ped, ((void*)t), command);
+            return 0;
+        }
+        case 0x5df:
+        case 0x5e0:
+        case 0x5e1:
+        case 0x5e3:
+        case 0x5e4:
+        case 0x5e5:
+        case 0x5e6:
+        case 0x5e7:
+        case 0x5e8:
+        case 0x5ea:
+        case 0x5ef:
+        case 0x5f0:
+        case 0x608:
+        case 0x609:
+        case 0x60c:
+        case 0x610:
+        case 0x617:
+        case 0x61c:
+        case 0x61f:
+        case 0x620:
+        case 0x62b:
+        case 0x62c:
+        case 0x62d:
+            return 0;
+        case 0x5e2: { // task kill char on foot
+            CollectParameters(2);
+            int ped = gScriptParams[0].iParam;
+            CPed* target = gPedPool->GetAtRef(gScriptParams[1].iParam);
+            CTaskComplexKillPedOnFoot* t = new CTaskComplexKillPedOnFoot(target, -1, 0, 0, 0, 1);
+            GivePedScriptedTask(ped, t, command);
+            return 0;
+        }
         case 0x5e9: // two parameters, ignored
             CollectParameters(2);
+            return 0;
+        case 0x5eb: // start playback recorded car (vehicle, path)
+            CollectParameters(2);
+            StartPlaybackRecordedCar(gVehiclePool->GetAtRef(gScriptParams[0].iParam), gScriptParams[1].iParam, 0, 0);
             return 0;
         case 0x5ec: { // stop the recorded playback of a car (when it exists)
             CollectParameters(1);
@@ -307,6 +246,32 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             GivePedScriptedTask(ped, t, command);
             return 0;
         }
+        case 0x5f6:
+        case 0x5f7:
+        case 0x5f8:
+        case 0x5f9:
+        case 0x5fa:
+        case 0x5fb: // (0x48d610)
+        case 0x5fc:
+        case 0x5fd:
+        case 0x5fe:
+        case 0x5ff:
+        case 0x600:
+        case 0x601:
+            CharInAngledAreaCheckCommand(command);
+            return 0;
+        case 0x602: { // is char in taxi (vehicle model 0x1a4 or 0x1b6)
+            CollectParameters(1);
+            CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
+            char r = 0;
+            if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle) {
+                short m = ped->m_pVehicle->m_modelIndex;
+                if (m == 0x1a4 || m == 0x1b6)
+                    r = 1;
+            }
+            UpdateCompareFlag(r);
+            return 0;
+        }
         case 0x603: { // task go to point any means (ped, x, y, z, move state, car (handle, negative: none))
             CollectParameters(6);
             int ped = gScriptParams[0].iParam;
@@ -319,6 +284,19 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             GivePedScriptedTask(ped, t, command);
             return 0;
         }
+        case 0x604: { // get heading from vector 2d (x, y) -> degrees 0..360
+            CollectParameters(2);
+            float a = (float)(GetATanOfXY(gScriptParams[0].fParam, gScriptParams[1].fParam) * 180.0 / PI);
+            a = (float)(a - 90.0);
+            while (a < 0.0f)
+                a = (float)(a + 360.0);
+            gScriptParams[0].fParam = a;
+            StoreParameters(1);
+            return 0;
+        }
+        case 0x605: // task play anim
+            PlayAnimScriptCommand(command);
+            return 0;
         case 0x606: { // path nodes: a rectangle (x1, y1, x2, y2), each pair sorted, to 0x454930
             CollectParameters(4);
             float x0 = gScriptParams[0].fParam, y0 = gScriptParams[1].fParam;
@@ -351,6 +329,31 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
                 MissionCleanUp.Add(gScriptParams[0].iParam, 9);
             return 0;
         }
+        case 0x60b: { // set char decision maker (ped, decision maker or -1)
+            CollectParameters(2);
+            CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
+            int dm = -1;
+            if (gScriptParams[1].iParam != -1)
+                dm = GetActualScriptThingIndex(gScriptParams[1].iParam, 7);
+            ped->m_intelligence->SetPedDecisionMakerType(dm);
+            return 0;
+        }
+        case 0x60d: { // text draw edge (size, r, g, b, a) of the next text draw
+            CollectParameters(5);
+            tScriptText* e = &IntroTextLines[gScriptTextIndex];
+            CRGBA c((unsigned char)gScriptParams[1].iParam, (unsigned char)gScriptParams[2].iParam,
+                    (unsigned char)gScriptParams[3].iParam, (unsigned char)gScriptParams[4].iParam); // 0x72f340: the original builds a colour temporary
+            e->DropShadowColor[0] = (char)c.r;
+            e->DropShadowColor[1] = (char)c.g;
+            e->DropShadowColor[2] = (char)c.b;
+            e->DropShadowColor[3] = (char)c.a;
+            e->DropShadow = (char)gScriptParams[0].iParam;
+            return 0;
+        }
+        case 0x60e: // is playback going on for car
+            CollectParameters(1);
+            UpdateCompareFlag(IsPlaybackGoingOnForCar(gVehiclePool->GetAtRef(gScriptParams[0].iParam)) ? 1 : 0);
+            return 0;
         case 0x60f: { // ped (handle, -1: every mission ped): seeing and hearing range
             CollectParameters(2);
             int h = gScriptParams[0].iParam;
@@ -369,6 +372,124 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
                     e->m_intelligence->SetHearingRange(r);
                 }
             }
+            return 0;
+        }
+        case 0x611: { // condition: ped (handle) has the named anim playing
+            CollectParameters(1);
+            CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
+            char name[0x18];
+            ReadTextLabel(name, 0x18);
+            UpdateCompareFlag(GetAnimAssociation_4e0780(ped->m_rwObject, name) != 0);
+            return 0;
+        }
+        case 0x612:
+        case 0x614: { // ped (handle) named anim: flag bit 0 of +0x2e / current time (param * total)
+            CollectParameters(1);
+            CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
+            char name[0x18];
+            ReadTextLabel(name, 0x18);
+            CAnimBlendAssociation* a = (CAnimBlendAssociation*)(char*)GetAnimAssociation_4e0780(ped->m_rwObject, name);
+            CollectParameters(1);
+            if (!a)
+                return 0;
+            if (command == 0x612) {
+                if (gScriptParams[0].iParam)
+                    a->flags |= 1;
+                else
+                    a->flags &= 0xfffe;
+            } else {
+                a->SetCurrentTime(a->hier->totalTime * gScriptParams[0].fParam);
+            }
+            return 0;
+        }
+        case 0x613: { // ped (handle) named anim time (current time / total), 0 when not playing
+            CollectParameters(1);
+            CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
+            char name[0x18];
+            ReadTextLabel(name, 0x18);
+            CAnimBlendAssociation* a = (CAnimBlendAssociation*)GetAnimAssociation_4e0780(ped->m_rwObject, name);
+            float t = 0.0f;
+            if (a)
+                t = a->currentTime / a->hier->totalTime;
+            gScriptParams[0].fParam = t;
+            StoreParameters(1);
+            return 0;
+        }
+        case 0x615: {                               // open sequence task -> handle (-1 when none free)
+            GetActualScriptThingIndex(PeekIntParam(), 4); // result unused, as in the original
+            unsigned i = FindFreeSequence(missionCleanup);
+            if (i > 0x3f) {
+                gScriptParams[0].iParam = -1;
+                StoreParameters(1);
+                return 0;
+            }
+            gSequenceInUse[i] = 1;
+            gSequences[i].ClearTasks();
+            gOpenSequence = i;
+            gScriptParams[0].iParam = GetScriptThingHandle_488ad0(i, 4);
+            if (missionCleanup)
+                MissionCleanUp.Add(gScriptParams[0].iParam, 8);
+            StoreParameters(1);
+            return 0;
+        }
+        case 0x616: { // close sequence task (handle)
+            CollectParameters(1);
+            unsigned i = GetActualScriptThingIndex(gScriptParams[0].iParam, 4);
+            if (i <= 0x3f) {
+                gSequenceInUse[i] = 0;
+                gOpenSequence = -1;
+            }
+            return 0;
+        }
+        case 0x618: { // perform sequence task (ped, sequence handle)
+            CollectParameters(2);
+            int ped = gScriptParams[0].iParam;
+            unsigned i = GetActualScriptThingIndex(gScriptParams[1].iParam, 4);
+            if (i > 0x3f)
+                return 0;
+            CTaskComplexUseSequence* t = new CTaskComplexUseSequence(i);
+            GivePedScriptedTask(ped, ((void*)t), command);
+            return 0;
+        }
+        case 0x619: { // ped (handle) flag bit 0 of +0x1c
+            CollectParameters(2);
+            CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
+            if (gScriptParams[1].iParam)
+                ped->m_flags |= 1;
+            else
+                ped->m_flags &= ~1u;
+            return 0;
+        }
+        case 0x61a: { // ped (handle) named anim total time (ms), 0 when not playing
+            CollectParameters(1);
+            CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
+            char name[0x18];
+            ReadTextLabel(name, 0x18);
+            CAnimBlendAssociation* a = (CAnimBlendAssociation*)GetAnimAssociation_4e0780(ped->m_rwObject, name);
+            float t = 0.0f;
+            if (a)
+                t = (float)(a->hier->totalTime * 1000.0);
+            gScriptParams[0].fParam = t;
+            StoreParameters(1);
+            return 0;
+        }
+        case 0x61b: { // clear sequence task (handle): freed now unless in use (then on completion)
+            CollectParameters(1);
+            int h = gScriptParams[0].iParam;
+            unsigned i = GetActualScriptThingIndex(h, 4);
+            if (i <= 0x3f) {
+                CTaskComplexSequence* s = &gSequences[i];
+                gSequenceInUse[i] = 0;
+                if (!s->m_RefCnt) {
+                    s->m_bFlushTasks = 0;
+                    s->ClearTasks();
+                } else {
+                    s->m_bFlushTasks = 1;
+                }
+                ScriptSequenceTaskArray[i].m_bUsed = 0;
+            }
+            if (missionCleanup)
+                MissionCleanUp.Remove(h, 8);
             return 0;
         }
         case 0x61d: { // script effect (x, y, z, angle, angle, sequence) -> handle (-1 when none free)
@@ -415,6 +536,16 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             if (missionCleanup)
                 MissionCleanUp.Add(gScriptParams[0].iParam, 7);
             StoreParameters(1);
+            return 0;
+        }
+        case 0x61e: { // free type 6 script thing (handle); out of the mission cleanup
+            CollectParameters(1);
+            int h = gScriptParams[0].iParam;
+            unsigned i = GetActualScriptThingIndex(h, 6);
+            if (i <= 0x3f)
+                g_cc6090[i] = 0;
+            if (missionCleanup)
+                MissionCleanUp.Remove(h, 7);
             return 0;
         }
         case 0x621: { // create a char at a script effect (ped type, model, effect, task kind) -> handle (-1: no effect)
@@ -466,6 +597,63 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
                 if (missionCleanup)
                     MissionCleanUp.Add(gScriptParams[0].iParam, 2);
             }
+            StoreParameters(1);
+            return 0;
+        }
+        case 0x622: { // task leave car (ped, vehicle)
+            CollectParameters(2);
+            int ped = gScriptParams[0].iParam;
+            CVehiclePoolSlot* veh = gVehiclePool->GetAtRef(gScriptParams[1].iParam);
+            CTaskComplexLeaveCar* t = new CTaskComplexLeaveCar((CVehicle*)veh, 0, 0, 0, 0);
+            GivePedScriptedTask(ped, ((void*)t), command);
+            return 0;
+        }
+        case 0x623: // increment int stat
+            CollectParameters(2);
+            IncrementStat((unsigned short)gScriptParams[0].iParam, (float)gScriptParams[1].iParam);
+            DisplayStatUpdate(1, gScriptParams[0].iParam, (float)gScriptParams[1].iParam);
+            return 0;
+        case 0x624: // increment int stat (stat, value) with the HUD message
+            CollectParameters(2);
+            IncrementStat((unsigned short)gScriptParams[0].iParam, gScriptParams[1].fParam);
+            DisplayStatUpdate(1, gScriptParams[0].iParam, gScriptParams[1].fParam);
+            return 0;
+        case 0x625: // decrement int stat
+            CollectParameters(2);
+            DecrementStat((unsigned short)gScriptParams[0].iParam, (float)gScriptParams[1].iParam);
+            DisplayStatUpdate(0, gScriptParams[0].iParam, (float)gScriptParams[1].iParam);
+            return 0;
+        case 0x626: // decrement stat (stat, value) with the HUD message
+            CollectParameters(2);
+            DecrementStat((unsigned short)gScriptParams[0].iParam, gScriptParams[1].fParam);
+            DisplayStatUpdate(0, gScriptParams[0].iParam, gScriptParams[1].fParam);
+            return 0;
+        case 0x627: // stat (0x572f40) by int
+            CollectParameters(2);
+            Func_572f40((unsigned short)gScriptParams[0].iParam, (float)gScriptParams[1].iParam);
+            DisplayStatUpdate(1, gScriptParams[0].iParam, (float)gScriptParams[1].iParam);
+            return 0;
+        case 0x628: // stat (0x572f40) by float
+            CollectParameters(2);
+            Func_572f40((unsigned short)gScriptParams[0].iParam, gScriptParams[1].fParam);
+            DisplayStatUpdate(1, gScriptParams[0].iParam, gScriptParams[1].fParam);
+            return 0;
+        case 0x629: // set int stat
+            CollectParameters(2);
+            SetStatValue((unsigned short)gScriptParams[0].iParam, (float)gScriptParams[1].iParam);
+            DisplayStatUpdate(1, gScriptParams[0].iParam, (float)gScriptParams[1].iParam);
+            return 0;
+        case 0x62a: // set float stat
+            CollectParameters(2);
+            SetStatValue((unsigned short)gScriptParams[0].iParam, gScriptParams[1].fParam);
+            DisplayStatUpdate(1, gScriptParams[0].iParam, gScriptParams[1].fParam);
+            return 0;
+        case 0x62e: { // ped (handle) 0x625070 (param 1) -> value, 7 when -1
+            CollectParameters(2);
+            CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
+            gScriptParams[0].iParam = GetScriptedTaskStatus(ped, gScriptParams[1].iParam);
+            if (gScriptParams[0].iParam == -1)
+                gScriptParams[0].iParam = 7;
             StoreParameters(1);
             return 0;
         }
@@ -521,7 +709,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             if (leader->m_nPedFlags & 0x100)
                 veh = leader->m_pVehicle;
             if (!veh) {
-                CTask* tk = leader->m_intelligence->Func_61d280(0x2bd);
+                CTask* tk = leader->m_intelligence->FindTaskInAnySlot(0x2bd);
                 if (!tk)
                     return 0;
                 veh = ((CTaskComplexEnterCar*)tk)->m_Car;
@@ -556,6 +744,39 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
                     grp->intel.SetDefaultTask(ped, &seq);
                 }
             }
+            return 0;
+        }
+        case 0x632: { // remove group
+            CollectParameters(1);
+            int h = gScriptParams[0].iParam;
+            int g = GetActualScriptThingIndex(h, 8);
+            if ((unsigned)g <= 7) {
+                if (gPedGroupActive[g]) {
+                    CPedGroupMembership* grp = &gPedGroups[g].membership;
+                    if (grp->GetLeader() && grp->GetLeader()->IsPlayer()) {
+                        RemoveAllFollowers(g);
+                        return 0;
+                    }
+                }
+                RemoveGroup(g);
+            }
+            if (missionCleanup)
+                MissionCleanUp.Remove(h, 5);
+            return 0;
+        }
+        case 0x633: { // task leave any car (ped)
+            CollectParameters(1);
+            int ped = gScriptParams[0].iParam;
+            CTaskComplexLeaveAnyCar* t = new CTaskComplexLeaveAnyCar(0, 1, 0);
+            GivePedScriptedTask(ped, t, command);
+            return 0;
+        }
+        case 0x634: { // task kill char on foot
+            CollectParameters(5);
+            int ped = gScriptParams[0].iParam;
+            CPed* target = gPedPool->GetAtRef(gScriptParams[1].iParam);
+            CTaskComplexKillPedOnFoot* t = new CTaskComplexKillPedOnFoot(target, -1, gScriptParams[2].iParam, gScriptParams[3].iParam, gScriptParams[4].iParam, 1);
+            GivePedScriptedTask(ped, t, command);
             return 0;
         }
         case 0x635: { // task gun control (ped, target ped, time)
@@ -593,112 +814,6 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             gSequences[gOpenSequence].AddTask((CTask*)t);
             return 0;
         }
-        case 0x5de: { // task wander standard (ped)
-            CollectParameters(1);
-            int ped = gScriptParams[0].iParam;
-            CTaskComplexWanderStandard* t = new CTaskComplexWanderStandard(4, (char)RandomRange(0, 8), 1);
-            GivePedScriptedTask(ped, ((void*)t), command);
-            return 0;
-        }
-        case 0x5e2:
-        case 0x634: { // task kill char on foot (ped, target[, a, b, c])
-            CollectParameters(command == 0x5e2 ? 2 : 5);
-            int ped = gScriptParams[0].iParam;
-            CPed* target = gPedPool->GetAtRef(gScriptParams[1].iParam);
-            CTaskComplexKillPedOnFoot* t;
-            if (command == 0x5e2)
-                t = new CTaskComplexKillPedOnFoot(target, -1, 0, 0, 0, 1);
-            else
-                t = new CTaskComplexKillPedOnFoot(target, -1, gScriptParams[2].iParam, gScriptParams[3].iParam, gScriptParams[4].iParam, 1);
-            GivePedScriptedTask(ped, ((void*)t), command);
-            return 0;
-        }
-        case 0x5f6:
-        case 0x5f7:
-        case 0x5f8:
-        case 0x5f9:
-        case 0x5fa:
-        case 0x5fb: // (0x48d610)
-        case 0x5fc:
-        case 0x5fd:
-        case 0x5fe:
-        case 0x5ff:
-        case 0x600:
-        case 0x601:
-            CharInAngledAreaCheckCommand(command);
-            return 0;
-        case 0x605: // task play anim
-            PlayAnimScriptCommand(command);
-            return 0;
-        case 0x612:
-        case 0x614: { // ped (handle) named anim: flag bit 0 of +0x2e / current time (param * total)
-            CollectParameters(1);
-            CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
-            char name[0x18];
-            ReadTextLabel(name, 0x18);
-            CAnimBlendAssociation* a = (CAnimBlendAssociation*)(char*)GetAnimAssociation_4e0780(ped->m_rwObject, name);
-            CollectParameters(1);
-            if (!a)
-                return 0;
-            if (command == 0x612) {
-                if (gScriptParams[0].iParam)
-                    a->flags |= 1;
-                else
-                    a->flags &= 0xfffe;
-            } else {
-                a->SetCurrentTime(a->hier->totalTime * gScriptParams[0].fParam);
-            }
-            return 0;
-        }
-        case 0x619: { // ped (handle) flag bit 0 of +0x1c
-            CollectParameters(2);
-            CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
-            if (gScriptParams[1].iParam)
-                ped->m_flags |= 1;
-            else
-                ped->m_flags &= ~1u;
-            return 0;
-        }
-        case 0x61a: { // ped (handle) named anim total time (ms), 0 when not playing
-            CollectParameters(1);
-            CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
-            char name[0x18];
-            ReadTextLabel(name, 0x18);
-            CAnimBlendAssociation* a = (CAnimBlendAssociation*)GetAnimAssociation_4e0780(ped->m_rwObject, name);
-            float t = 0.0f;
-            if (a)
-                t = (float)(a->hier->totalTime * 1000.0);
-            gScriptParams[0].fParam = t;
-            StoreParameters(1);
-            return 0;
-        }
-        case 0x61e: { // free type 6 script thing (handle); out of the mission cleanup
-            CollectParameters(1);
-            int h = gScriptParams[0].iParam;
-            unsigned i = GetActualScriptThingIndex(h, 6);
-            if (i <= 0x3f)
-                g_cc6090[i] = 0;
-            if (missionCleanup)
-                MissionCleanUp.Remove(h, 7);
-            return 0;
-        }
-        case 0x624: // increment int stat (stat, value) with the HUD message
-            CollectParameters(2);
-            IncrementStat((unsigned short)gScriptParams[0].iParam, gScriptParams[1].fParam);
-            DisplayStatUpdate(1, gScriptParams[0].iParam, gScriptParams[1].fParam);
-            return 0;
-        case 0x626: // decrement stat (stat, value) with the HUD message
-            CollectParameters(2);
-            DecrementStat((unsigned short)gScriptParams[0].iParam, gScriptParams[1].fParam);
-            DisplayStatUpdate(0, gScriptParams[0].iParam, gScriptParams[1].fParam);
-            return 0;
-        case 0x633: { // task leave any car (ped)
-            CollectParameters(1);
-            int ped = gScriptParams[0].iParam;
-            CTaskComplexLeaveAnyCar* t = new CTaskComplexLeaveAnyCar(0, 1, 0);
-            GivePedScriptedTask(ped, t, command);
-            return 0;
-        }
         case 0x639: { // task turn char to face char (ped, target)
             CollectParameters(2);
             int ped = gScriptParams[0].iParam;
@@ -707,201 +822,6 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             GivePedScriptedTask(ped, t, command);
             return 0;
         }
-        case 0x611: { // condition: ped (handle) has the named anim playing
-            CollectParameters(1);
-            CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
-            char name[0x18];
-            ReadTextLabel(name, 0x18);
-            UpdateCompareFlag(GetAnimAssociation_4e0780(ped->m_rwObject, name) != 0);
-            return 0;
-        }
-        case 0x613: { // ped (handle) named anim time (current time / total), 0 when not playing
-            CollectParameters(1);
-            CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
-            char name[0x18];
-            ReadTextLabel(name, 0x18);
-            CAnimBlendAssociation* a = (CAnimBlendAssociation*)GetAnimAssociation_4e0780(ped->m_rwObject, name);
-            float t = 0.0f;
-            if (a)
-                t = a->currentTime / a->hier->totalTime;
-            gScriptParams[0].fParam = t;
-            StoreParameters(1);
-            return 0;
-        }
-        case 0x615: {                               // open sequence task -> handle (-1 when none free)
-            GetActualScriptThingIndex(PeekIntParam(), 4); // result unused, as in the original
-            unsigned i = FindFreeSequence(missionCleanup);
-            if (i > 0x3f) {
-                gScriptParams[0].iParam = -1;
-                StoreParameters(1);
-                return 0;
-            }
-            gSequenceInUse[i] = 1;
-            gSequences[i].ClearTasks();
-            gOpenSequence = i;
-            gScriptParams[0].iParam = GetScriptThingHandle_488ad0(i, 4);
-            if (missionCleanup)
-                MissionCleanUp.Add(gScriptParams[0].iParam, 8);
-            StoreParameters(1);
-            return 0;
-        }
-        case 0x616: { // close sequence task (handle)
-            CollectParameters(1);
-            unsigned i = GetActualScriptThingIndex(gScriptParams[0].iParam, 4);
-            if (i <= 0x3f) {
-                gSequenceInUse[i] = 0;
-                gOpenSequence = -1;
-            }
-            return 0;
-        }
-        case 0x618: { // perform sequence task (ped, sequence handle)
-            CollectParameters(2);
-            int ped = gScriptParams[0].iParam;
-            unsigned i = GetActualScriptThingIndex(gScriptParams[1].iParam, 4);
-            if (i > 0x3f)
-                return 0;
-            CTaskComplexUseSequence* t = new CTaskComplexUseSequence(i);
-            GivePedScriptedTask(ped, ((void*)t), command);
-            return 0;
-        }
-        case 0x61b: { // clear sequence task (handle): freed now unless in use (then on completion)
-            CollectParameters(1);
-            int h = gScriptParams[0].iParam;
-            unsigned i = GetActualScriptThingIndex(h, 4);
-            if (i <= 0x3f) {
-                CTaskComplexSequence* s = &gSequences[i];
-                gSequenceInUse[i] = 0;
-                if (!s->m_RefCnt) {
-                    s->m_bFlushTasks = 0;
-                    s->ClearTasks();
-                } else {
-                    s->m_bFlushTasks = 1;
-                }
-                ScriptSequenceTaskArray[i].m_bUsed = 0;
-            }
-            if (missionCleanup)
-                MissionCleanUp.Remove(h, 8);
-            return 0;
-        }
-        case 0x62e: { // ped (handle) 0x625070 (param 1) -> value, 7 when -1
-            CollectParameters(2);
-            CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
-            gScriptParams[0].iParam = GetScriptedTaskStatus(ped, gScriptParams[1].iParam);
-            if (gScriptParams[0].iParam == -1)
-                gScriptParams[0].iParam = 7;
-            StoreParameters(1);
-            return 0;
-        }
-        case 0x5eb: // start playback recorded car (vehicle, path)
-            CollectParameters(2);
-            StartPlaybackRecordedCar(gVehiclePool->GetAtRef(gScriptParams[0].iParam), gScriptParams[1].iParam, 0, 0);
-            return 0;
-        case 0x602: { // is char in taxi (vehicle model 0x1a4 or 0x1b6)
-            CollectParameters(1);
-            CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
-            char r = 0;
-            if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle) {
-                short m = ped->m_pVehicle->m_modelIndex;
-                if (m == 0x1a4 || m == 0x1b6)
-                    r = 1;
-            }
-            UpdateCompareFlag(r);
-            return 0;
-        }
-        case 0x604: { // get heading from vector 2d (x, y) -> degrees 0..360
-            CollectParameters(2);
-            float a = (float)(GetATanOfXY(gScriptParams[0].fParam, gScriptParams[1].fParam) * 180.0 / PI);
-            a = (float)(a - 90.0);
-            while (a < 0.0f)
-                a = (float)(a + 360.0);
-            gScriptParams[0].fParam = a;
-            StoreParameters(1);
-            return 0;
-        }
-        case 0x60b: { // set char decision maker (ped, decision maker or -1)
-            CollectParameters(2);
-            CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
-            int dm = -1;
-            if (gScriptParams[1].iParam != -1)
-                dm = GetActualScriptThingIndex(gScriptParams[1].iParam, 7);
-            ped->m_intelligence->SetPedDecisionMakerType(dm);
-            return 0;
-        }
-        case 0x60d: { // text draw edge (size, r, g, b, a) of the next text draw
-            CollectParameters(5);
-            tScriptText* e = &IntroTextLines[gScriptTextIndex];
-            CRGBA c((unsigned char)gScriptParams[1].iParam, (unsigned char)gScriptParams[2].iParam,
-                    (unsigned char)gScriptParams[3].iParam, (unsigned char)gScriptParams[4].iParam); // 0x72f340: the original builds a colour temporary
-            e->DropShadowColor[0] = (char)c.r;
-            e->DropShadowColor[1] = (char)c.g;
-            e->DropShadowColor[2] = (char)c.b;
-            e->DropShadowColor[3] = (char)c.a;
-            e->DropShadow = (char)gScriptParams[0].iParam;
-            return 0;
-        }
-        case 0x60e: // is playback going on for car
-            CollectParameters(1);
-            UpdateCompareFlag(IsPlaybackGoingOnForCar(gVehiclePool->GetAtRef(gScriptParams[0].iParam)) ? 1 : 0);
-            return 0;
-        case 0x622: { // task leave car (ped, vehicle)
-            CollectParameters(2);
-            int ped = gScriptParams[0].iParam;
-            CVehiclePoolSlot* veh = gVehiclePool->GetAtRef(gScriptParams[1].iParam);
-            CTaskComplexLeaveCar* t = new CTaskComplexLeaveCar((CVehicle*)veh, 0, 0, 0, 0);
-            GivePedScriptedTask(ped, ((void*)t), command);
-            return 0;
-        }
-        case 0x623: // increment int stat
-            CollectParameters(2);
-            IncrementStat((unsigned short)gScriptParams[0].iParam, (float)gScriptParams[1].iParam);
-            DisplayStatUpdate(1, gScriptParams[0].iParam, (float)gScriptParams[1].iParam);
-            return 0;
-        case 0x625: // decrement int stat
-            CollectParameters(2);
-            DecrementStat((unsigned short)gScriptParams[0].iParam, (float)gScriptParams[1].iParam);
-            DisplayStatUpdate(0, gScriptParams[0].iParam, (float)gScriptParams[1].iParam);
-            return 0;
-        case 0x627: // stat (0x572f40) by int
-            CollectParameters(2);
-            Func_572f40((unsigned short)gScriptParams[0].iParam, (float)gScriptParams[1].iParam);
-            DisplayStatUpdate(1, gScriptParams[0].iParam, (float)gScriptParams[1].iParam);
-            return 0;
-        case 0x628: // stat (0x572f40) by float
-            CollectParameters(2);
-            Func_572f40((unsigned short)gScriptParams[0].iParam, gScriptParams[1].fParam);
-            DisplayStatUpdate(1, gScriptParams[0].iParam, gScriptParams[1].fParam);
-            return 0;
-        case 0x632: { // remove group
-            CollectParameters(1);
-            int h = gScriptParams[0].iParam;
-            int g = GetActualScriptThingIndex(h, 8);
-            if ((unsigned)g <= 7) {
-                if (gPedGroupActive[g]) {
-                    CPedGroupMembership* grp = &gPedGroups[g].membership;
-                    if (grp->GetLeader() && grp->GetLeader()->IsPlayer()) {
-                        RemoveAllFollowers(g);
-                        return 0;
-                    }
-                }
-                RemoveGroup(g);
-            }
-            if (missionCleanup)
-                MissionCleanUp.Remove(h, 5);
-            return 0;
-        }
-        case 0x629: // set int stat
-            CollectParameters(2);
-            SetStatValue((unsigned short)gScriptParams[0].iParam, (float)gScriptParams[1].iParam);
-            DisplayStatUpdate(1, gScriptParams[0].iParam, (float)gScriptParams[1].iParam);
-            return 0;
-        case 0x62a: // set float stat
-            CollectParameters(2);
-            SetStatValue((unsigned short)gScriptParams[0].iParam, gScriptParams[1].fParam);
-            DisplayStatUpdate(1, gScriptParams[0].iParam, gScriptParams[1].fParam);
-            return 0;
     }
-    unsigned label = kCases_496710[command - 1500];
-    if (label == 0x4967c8) // commands that do nothing
-        return 0;
-    return -1; // the table's remaining label is the default (-1) one: checked against the asm
+    return -1;
 }

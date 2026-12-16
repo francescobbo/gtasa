@@ -68,7 +68,7 @@
 #include "MenuMgr.h"
 // Boundary: unproven: objmap medium (run 0x73eab0-0x74c880: shadows, lights, post effects). Split by theme into address runs; RealTimeShadow owns the 0x89cbd0.. globals.
 
-extern float gFlt_943ff0;
+extern float gfLaRiotsLightMult;
 void Func_762e20();
 void Func_762de0();
 void Func_742fd0();
@@ -86,9 +86,9 @@ void RestoreRenderStates();
 int Im2DRenderPrimitive(int type, void* verts, int n);
 extern int gD_cdb08c;
 extern int gD_cdb090;
-extern char gNightVision;
+extern bool gNightVision;
 extern int g_cdb230;
-extern char gInfraredVision;
+extern bool gInfraredVision;
 extern char gPfxFade;
 extern char gCCTV;
 extern char gWaterFogScript;
@@ -151,10 +151,10 @@ void FlushSpriteBatch();
 bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear);
 bool CanUseStencilShadows();
 extern float gSunDirs[16][3];
-extern float gTc_c0d128[16];
-extern float gTc_c0d0e8[16];
+extern float gShadowSideX[16];
+extern float gShadowSideY[16];
 extern CPermanentShadow gPermShadows_ce5b30[48];
-float Func_5b5f80(unsigned char packed, float scale);
+float BlendLightingNibbles(unsigned char packed, float scale);
 extern CPolyBunch* gShadowPolyFree;
 extern short gShadowIndices_cdb2b8[24];
 CVector* FindPlayerCoors(CVector* out, int player);
@@ -179,7 +179,7 @@ void Func_7402e0(char on);
 void ScriptDarknessFilterSwitch(char fade, int alpha);
 void Func_740300(char a0);
 void Func_740360(char a0);
-void Func_7404a0();
+void NightVisionSetLights();
 void Func_7405f0();
 void Func_7421d0(unsigned char a);
 void ScriptResetForEffects();
@@ -190,8 +190,8 @@ void Func_73f080();
 bool GetGroundZCached_73f090(float x, float y, float z, float* out);
 float IntPow(float x, int n);
 static int RandPos(int range);
-void Func_7404e0(CPed* ped);
-void Func_7405d0();
+void InfraredPedColour(CPed* ped);
+void InfraredSetLights();
 void Func_740610();
 static inline int RandRange_740(int lo, int hi);
 void HeatHazeFX(float intensity, bool mask);
@@ -237,7 +237,7 @@ void Func_746e20(float x, float y, float a, float* o0, float* o1, float* o2, flo
 void StoreCarLightShadows();
 void RenderStoredShadows();
 void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind);
-void Func_747290(CEntity* entity, float offsetX, float offsetY, float frontX, float frontY, float sideX, float sideY);
+void StoreShadowForPedObject(CEntity* entity, float offsetX, float offsetY, float frontX, float frontY, float sideX, float sideY);
 void StoreRealTimeShadow_747400(CPhysical* ent, float a2, float a3, float a4, float a5, float a6, float a7);
 void Func_746ac0(float x0, float x1, float y0, float y1);
 void UpdatePermanentShadows();
@@ -250,8 +250,8 @@ extern unsigned char g_cdb201_d;
 extern char gCCTV;
 extern float g_cda790;
 extern char g_cdb1e5;
-extern char gNightVision;
-extern char gInfraredVision;
+extern bool gNightVision;
+extern bool gInfraredVision;
 extern float g_94d1d4;
 extern RwRaster* gRasterFrontBuffer;
 extern float gF_cdb080;
@@ -276,12 +276,12 @@ extern CPointLight gPointLights_cda010[32];
 extern int gNumPointLights;
 extern int gSavedRS_cdb1b0[10];
 extern CRealTimeShadowManager gRealTimeShadows;
-extern float gTc_c0d0a8[16];
-extern float gTc_c0d068[16];
-extern float gTc[16];
+extern float gShadowDisplacementX[16];
+extern float gShadowDisplacementY[16];
+extern float gShadowFrontX[16];
 extern float gShadowFrontY[16];
-extern float gTc_c0d128[16];
-extern float gTc_c0d0e8[16];
+extern float gShadowSideX[16];
+extern float gShadowSideY[16];
 extern float gFogSizes_94d190[8];
 extern CPolyBunch* gShadowPolyFree;
 extern int gReservedIndices_cdb320;
@@ -444,12 +444,12 @@ static int RandPos(int range) {
     return (int)(f * range);
 }
 
-extern char gInfraredVision;         // 0xcdb1e7 infrared on
+extern bool gInfraredVision;         // 0xcdb1e7 infrared on
 extern char g_cdb1e5;         // 0xcdb1e5
 void Func_762d30();           // 0x762d30 lights to the infrared colour
 void Func_762db0();           // 0x762db0 lights back
 // 0x73fdf0
-void Func_73fdf0(float a0) { gFlt_943ff0 = a0; }
+void Func_73fdf0(float a0) { gfLaRiotsLightMult = a0; }
 
 // a camera raster (type 5) of the frame buffer's depth
 // 0x73fe10
@@ -562,7 +562,7 @@ void Func_740260() {
     }
 }
 
-extern char gNightVision; // 0xcdb1e6
+extern bool gNightVision; // 0xcdb1e6
 // the scripted post effects (night vision, infrared, under water, fade, scan lines) off, 0x94bd45 on
 // name: Android CPostEffects::ScriptResetForEffects
 // 0x740290
@@ -654,7 +654,7 @@ static void GrabScreen_pfx() {
     RsCameraBeginUpdate(gRwCamera);
 }
 // 0x7404a0
-void Func_7404a0() {
+void NightVisionSetLights() {
     if (gNightVision && !g_cdb1e5) {
         Func_762e20();
         return;
@@ -664,7 +664,7 @@ void Func_7404a0() {
 // with infrared on: the lights for this ped in the infrared colour; a ped in state 0x37 (dying) cools
 // down (red less, green 0, blue more by |now - ped +0x750| / 10000), the colour kept unchanged afterwards
 // 0x7404e0
-void Func_7404e0(CPed* ped) {
+void InfraredPedColour(CPed* ped) {
     if (!gInfraredVision || g_cdb1e5)
         return;
     float r = g_94d1ec[0], g = g_94d1ec[1], b = g_94d1ec[2], a = g_94d1ec[3];
@@ -689,7 +689,7 @@ void Func_7404e0(CPed* ped) {
 }
 
 // 0x7405d0
-void Func_7405d0() {
+void InfraredSetLights() {
     if (gInfraredVision && !g_cdb1e5)
         Func_762db0();
 }
@@ -1069,8 +1069,8 @@ void Func_7421d0(unsigned char a) {
     RestoreRenderStates();
 }
 
-extern char gNightVision; // 0xcdb1e6
-extern char gInfraredVision; // 0xcdb1e7
+extern bool gNightVision; // 0xcdb1e6
+extern bool gInfraredVision; // 0xcdb1e7
 extern char gPfxFade; // 0xcdb1ea
 extern char gCCTV; // 0xcdb1eb
 extern char gWaterFogScript; // 0x94bd45
@@ -1183,15 +1183,15 @@ void SpeedFx_742390(float speed) {
 // 0x742710
 void Func_742710() {
     if (!g_cdb1e5) {
-        g_cda790 = gFlt_943ff0;
-        gFlt_943ff0 = g_94d1d4;
+        g_cda790 = gfLaRiotsLightMult;
+        gfLaRiotsLightMult = g_94d1d4;
     }
 }
 
 // 0x742740
 void Func_742740() {
     if (!g_cdb1e5) {
-        gFlt_943ff0 = g_cda790;
+        gfLaRiotsLightMult = g_cda790;
     }
 }
 
@@ -1379,8 +1379,8 @@ void Wobble_742c40(unsigned col, float amp, float step, int unused, float speed,
     RestoreRenderStates();
 }
 extern char g_cdb1e5; // 0xcdb1e5
-extern char gNightVision; // 0xcdb1e6
-extern char gInfraredVision; // 0xcdb1e7
+extern bool gNightVision; // 0xcdb1e6
+extern bool gInfraredVision; // 0xcdb1e7
 // 0x742fb0
 float Func_742fb0(float x, int n) { return IntPow(x, n); }
 
@@ -1535,8 +1535,8 @@ void Func_743490() {
 }
 
 // ---- 0x743b00 and the flags it reads (placeholder names)
-extern char gNightVision;                      // 0xcdb1e6
-extern char gInfraredVision;                      // 0xcdb1e7
+extern bool gNightVision;                      // 0xcdb1e6
+extern bool gInfraredVision;                      // 0xcdb1e7
 extern float g_93f8ac;                     // 0x93f8ac
 extern char gPfxFade;                      // 0xcdb1ea
 extern char gSpeedFXUserFlagCurrentFrame;                      // 0x94d1bb

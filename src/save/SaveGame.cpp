@@ -77,6 +77,7 @@
 #include "Camera.h"
 #include "StatDisplayEntry.h"
 #include "MenuMgr.h"
+#include "GameLogic.h"
 extern char gCheatActive[0x5c]; // 0x9e0c58
 extern char gHideAllFrontEndMapBlips; // 0xabbe21
 extern char gRadarShowBlipOnAllLevels; // 0xabbe22
@@ -1188,7 +1189,7 @@ bool LoadStreaming() {
     return true;
 }
 
-void RequestModel_408b00(int id, int flags);    // 0x408b00
+void RequestModel(int id, int flags);    // 0x408b00
 void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
 void UpdateCarCount(CVehicle* vehicle, char remove); // 0x4257d0
 void WorldAdd(CEntity* e);                      // 0x57c410
@@ -1203,7 +1204,7 @@ bool Func_5ee570() {
         int handle, model;
         LoadDataFromWorkBuffer(&handle, 4);
         LoadDataFromWorkBuffer(&model, 4);
-        RequestModel_408b00(model, 8);
+        RequestModel(model, 8);
         LoadAllRequestedModels(false);
         void* m;
         CVehicle* v;
@@ -1451,7 +1452,7 @@ bool Func_5ef020() {
     Func_5eccb0(&gNumAfterDeathStartPoints, 4);
     Func_5eccb0(&gByte, 1);
     Func_5eccb0(&gPenaltyForArrestApplies, 1);
-    Func_5eccb0(&gGameLogicGameState, 1);
+    Func_5eccb0(&CGameLogic::GameState, 1);
     Func_5eccb0(&gTimeOfLastEvent, 4);
     for (int i = 0; i < gNumAfterDeathStartPoints; i++) {
         Func_5eccb0(&gAfterDeathStartPoints[i], 0xc);
@@ -1466,7 +1467,7 @@ bool LoadGameLogic() {
     LoadDataFromWorkBuffer(&gNumAfterDeathStartPoints, 4);
     LoadDataFromWorkBuffer(&gByte, 1);
     LoadDataFromWorkBuffer(&gPenaltyForArrestApplies, 1);
-    LoadDataFromWorkBuffer(&gGameLogicGameState, 1);
+    LoadDataFromWorkBuffer(&CGameLogic::GameState, 1);
     LoadDataFromWorkBuffer(&gTimeOfLastEvent, 4);
     for (int i = 0; i < gNumAfterDeathStartPoints; i++) {
         LoadDataFromWorkBuffer(&gAfterDeathStartPoints[i], 0xc);
@@ -1691,7 +1692,7 @@ bool CPlayerInfo::Func_5ef730() {
     return true;
 }
 
-float Func_56f540(unsigned short stat);           // 0x56f540
+float GetStatValue(unsigned short stat);           // 0x56f540
 void IncrementStat(unsigned short stat, float v); // 0x572cd0
 void SetStatValue(unsigned short stat, float v);  // 0x570900
 bool Func_56f5c0();                               // 0x56f5c0
@@ -1704,7 +1705,7 @@ extern CStatDisplayEntry gStatMessages[0x80]; // 0xc0b428 (the shown byte of eac
 
 // 0x5ef7b0
 bool Func_5ef7b0() {
-    IncrementStat(0xb1, Func_56f540(0xb0));
+    IncrementStat(0xb1, GetStatValue(0xb0));
     SetStatValue(0xb0, 0.0f);
     Func_5eccb0(gStatTypesFloat, 0x148);
     Func_5eccb0(gStatTypesInt, 0x37c);
@@ -1984,12 +1985,12 @@ void CPedSaveStructure::Extract(CPed* ped) {
         if (w->type) {
             CWeaponInfo* info = GetWeaponInfo(w->type, 1);
             if (info->model != -1) {
-                RequestModel_408b00(info->model, 8);
+                RequestModel(info->model, 8);
                 LoadAllRequestedModels(false);
             }
             info = GetWeaponInfo(w->type, 1);
             if (info->model2 != -1) {
-                RequestModel_408b00(info->model2, 8);
+                RequestModel(info->model2, 8);
                 LoadAllRequestedModels(false);
             }
             ped->GiveWeapon(w->type, w->total, 0);

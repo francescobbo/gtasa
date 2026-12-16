@@ -310,13 +310,13 @@ void CPed::ResetGunFlashAlpha() {
 
 // CMaths::Min in the Android source (Peds/Ped.cpp GetBikeRidingSkill); the inline call gives the original's clamp blocks
 static inline float Min_5fb600(float a, float b) { return a < b ? a : b; }
-float Func_56f540(unsigned short a0); // 0x56f540
+float GetStatValue(unsigned short a0); // 0x56f540
 // the ped's bike skill 0..1: a player's stat 0xe5 / 1000 (at most 1), else 1 for ped type +0x484 2
 // 0x5fb600
 float CPed::GetBikeRidingSkill() {
     float skill = 0.0f;
     if (this->m_playerData)
-        skill = Min_5fb600(1.0f, (float)(Func_56f540(0xe5) / 1000.0));
+        skill = Min_5fb600(1.0f, (float)(GetStatValue(0xe5) / 1000.0));
     else if (m_createdBy == 2)
         skill = 1.0f;
     return skill;
@@ -343,7 +343,7 @@ static __forceinline void TwistPass_5fb(CMatrix& a, CMatrix& ref, CMatrix& refIn
 // the two twist bones (tags 0x12e from 0x20 relative to 0x1f, 0x12d from 0x16 relative to 0x15) of a
 // skinned clump's hierarchy
 // 0x5fb660
-void Func_5fb660(RwObject* clump) {
+void FixClumpTwistBones(RwObject* clump) {
     void* hier = GetAnimHierarchyFromSkinClump(((void*)clump));
     RwMatrix* tw = BoneMatrix_5fb(hier, 0x12e);
     memcpy(tw, BoneMatrix_5fb(hier, 0x20), 0x40);
@@ -431,7 +431,7 @@ void CPed::Func_5fbee0() {}
 // 0x5fbfa0
 void CPed::Func_5fbfa0() {
     if (m_pCoverPoint) {
-        m_pCoverPoint->Func_638830(this);
+        m_pCoverPoint->ReleaseCoverPointForPed(this);
         m_pCoverPoint = 0;
         return;
     }
@@ -821,7 +821,7 @@ void CPed::Func_5fbe10(const char* param_2) {
 // 0x5fbef0 target: ?GetTransformedBonePosition@CPed@@QAEXPAUCVector@@H_N@Z
 // The bone's position into pos (in and out). b: the skin's matrices, updated first (0x400 at +0x474); without b the
 // offset table through the attached matrix while the skin is not updated.
-extern CVector gBoneOffsets_9441e0[303];                                    // 0x9441e0 (CVector per bone id; 303 entries: peek, the next object starts at 0x945014)
+extern CVector aStdBonePosisions[303];                                    // 0x9441e0 (CVector per bone id; 303 entries: peek, the next object starts at 0x945014)
 void* GetAnimHierarchyFromSkinClump(void* clump);                           // 0x761890
 void CPed::GetTransformedBonePosition(CVector* pos, int bone, bool b) {
     if (b) {
@@ -832,7 +832,7 @@ void CPed::GetTransformedBonePosition(CVector* pos, int bone, bool b) {
     } else if (!(m_nThirdPedFlags & 0x400)) {
         CVector t;
         CMatrixLink* m = m_matrix;
-        CVector* src = MultiplyMatrixWithVector(&t, m, gBoneOffsets_9441e0 + bone);
+        CVector* src = MultiplyMatrixWithVector(&t, m, aStdBonePosisions + bone);
         *pos = *src;
         return;
     }

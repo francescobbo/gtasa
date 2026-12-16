@@ -76,3 +76,6 @@ extern CGarage* gPrevGarageInside;   // 0x9e3a68 gCamera.m_pToGarageWeAreIn of t
 
 bool IsPointInAGarageCameraZone(CVector pt); // 0x44cc60
 char CameraShouldBeOutside(); // 0x44b520
+
+// Defined in Garages.cpp
+void ShowGarageMessage(const char* key, short num1, unsigned short time, short num2); // 0x44aa80

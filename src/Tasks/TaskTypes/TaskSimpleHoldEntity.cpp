@@ -48,7 +48,7 @@ int CTaskSimpleShakeFist::GetTaskType() { return 302; }
 // 0x6bed40
 CTaskSimpleShakeFist::~CTaskSimpleShakeFist() {
     if (m_anim) {
-        m_anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        m_anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
     }
 }
 
@@ -317,7 +317,7 @@ CTaskSimpleHoldEntity::~CTaskSimpleHoldEntity() {
         m_pEntityToHold = 0;
     }
     if (m_pAnimBlendAssociation)
-        m_pAnimBlendAssociation->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        m_pAnimBlendAssociation->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
     if (m_pAnimBlock)
         CAnimManager::RemoveAnimBlockRef(m_pAnimBlock - gAnimBlocks);
 }
@@ -408,8 +408,8 @@ static inline float* PosOf_6bed10(CEntity* o) {
 }
 int gLayoutDraft_949384 = 5000; // 0x949384
 int gLayoutDraft_949388 = 8000; // 0x949388
-void RequestModel_408b00(int id, int flags);  // 0x408b00
-float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
+void RequestModel(int id, int flags);  // 0x408b00
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
 
 // 0x6bfd60
 CTask* CTaskComplexGoPickUpEntity::CreateNextSubTask(CPed* p) {
@@ -466,7 +466,7 @@ CTask* CTaskComplexGoPickUpEntity::ControlSubTask(CPed* p) {
             block = CAnimManager::GetAnimationBlock(CAnimManager::GetAnimBlockName(m_AnimGroupId));
         int idx = block - gAnimBlocks;
         if (block->isLoaded == 0) {
-            RequestModel_408b00(idx + 25575, 8);
+            RequestModel(idx + 25575, 8);
         } else {
             CAnimManager::AddAnimBlockRef(idx);
             m_IsAnimBlockReferenced = 1;
@@ -496,7 +496,7 @@ CTask* CTaskComplexGoPickUpEntity::ControlSubTask(CPed* p) {
                 float* pedPos = PosOf_6bed10(ped);
                 CTaskComplexGoToPointAndStandStill* goTo = (CTaskComplexGoToPointAndStandStill*)m_pSubTask;
                 float fVar1 = (float)atan2((double)-(goTo->m_vecTargetPoint.x - pedPos[0]), (double)(goTo->m_vecTargetPoint.y - pedPos[1])); // the heading to the go-to target
-                float angle = GetRadianAngleBetweenPoints_54cae0(0, 0, -(float)padX, (float)padY) - gCamera.Orientation;
+                float angle = GetRadianAngleBetweenPoints(0, 0, -(float)padX, (float)padY) - gCamera.Orientation;
                 if (angle <= fVar1 + 3.1415927410125732) {
                     if (angle < fVar1 - 3.1415927410125732)
                         angle += 6.2831854820251465;
@@ -520,13 +520,13 @@ int CTaskSimpleDuck::GetTaskType() { return 415; }
 // 0x6c0300 target: ??1CTaskSimpleDuck@@UAE@XZ
 CTaskSimpleDuck::~CTaskSimpleDuck() {
     if (m_DuckAnim) {
-        m_DuckAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        m_DuckAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
         CAnimBlendAssociation* p = m_DuckAnim;
         if (p->blendAmount > 0.0f && p->blendDelta >= 0.0f && ((p->flags >> 4) & 1))
             p->blendDelta = -8.0f;
     }
     if (m_MoveAnim) {
-        m_MoveAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        m_MoveAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
         CAnimBlendAssociation* p = m_MoveAnim;
         if (p->blendAmount > 0.0f && p->blendDelta >= 0.0f && ((p->flags >> 4) & 1))
             p->blendDelta = -8.0f;
@@ -543,12 +543,12 @@ bool CTaskSimpleDuck::MakeAbortable(CPed* a, int b, CEvent* c) {
                 p->blendDelta = -1000.0f;
             else
                 CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, 1000.0f);
-            m_DuckAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+            m_DuckAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
             m_DuckAnim = 0;
         }
         if (m_MoveAnim) {
             m_MoveAnim->blendDelta = -1000.0f;
-            m_MoveAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+            m_MoveAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
             m_MoveAnim = 0;
         }
         ped->m_nPedFlags &= 0xfbffffffu;
@@ -573,7 +573,7 @@ bool CTaskSimpleDuck::MakeAbortable(CPed* a, int b, CEvent* c) {
                 ped->m_nSwimmingMoveState = 1;
             }
             if (b == 1) {
-                m_DuckAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+                m_DuckAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
                 m_DuckAnim = 0;
             }
         }
@@ -585,7 +585,7 @@ bool CTaskSimpleDuck::MakeAbortable(CPed* a, int b, CEvent* c) {
                 p->flags &= 0xfffe;
             }
             if (b == 1) {
-                m_MoveAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+                m_MoveAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
                 m_MoveAnim = 0;
             }
         }
@@ -668,10 +668,10 @@ bool CTaskSimpleDuckWhileShotsWhizzing::MakeAbortable(CPed* a, int b, CEvent* c)
     // sic: the original calls CEvent slot 1 (GetEventType), not GetTaskType (slot 4)
     if (c && c->GetEventType() == 0x31) {
         if (m_DuckAnim != 0) {
-            m_DuckAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+            m_DuckAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
             m_DuckAnim = 0;
             if (((intptr_t)m_MoveAnim) != 0) {
-                m_MoveAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+                m_MoveAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
                 m_MoveAnim = 0;
             }
             a->m_nPedFlags &= 0xfbffffff;
@@ -919,7 +919,7 @@ void CTaskSimpleHoldEntity::StartAnim(CPed* ped) {
                 block = CAnimManager::GetAnimationBlock(CAnimManager::GetAnimBlockName(g));
             int i = block - gAnimBlocks;
             if (!block->isLoaded) {
-                RequestModel_408b00(i + 25575, 8);
+                RequestModel(i + 25575, 8);
                 return;
             }
             CAnimManager::AddAnimBlockRef(i);
@@ -1075,7 +1075,7 @@ bool CTaskSimpleHoldEntity::MakeAbortable(CPed* ped, int prio, CEvent* ev) {
     if (prio == 1 || prio == 2) {
         if (m_pAnimBlendAssociation) {
             m_pAnimBlendAssociation->blendDelta = -4.0f;
-            m_pAnimBlendAssociation->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+            m_pAnimBlendAssociation->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
             m_pAnimBlendAssociation = 0;
         }
         DropEntity(ped, true);
@@ -1437,7 +1437,7 @@ void CTaskSimpleDuck::Func_6c1fe0(CPed* ped) {
         if (e != 0) {
             short kind = e->animId;
             if (kind != 0x38 && kind != 0x3a) return;
-            this->m_MoveAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+            this->m_MoveAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
         }
         RwObject* clump = ped->m_rwObject;
         int id = (this->field_1c <= 0.0f) ? 0x39 : 0x3b;
@@ -1458,7 +1458,7 @@ void CTaskSimpleDuck::Func_6c1fe0(CPed* ped) {
         }
         CAnimBlendAssociation* e = this->m_MoveAnim;
         if (e == 0 || e->animId == 0x3a) {
-            if (e != 0) this->m_MoveAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+            if (e != 0) this->m_MoveAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
             this->m_MoveAnim = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x38, 8.0f);
             this->m_MoveAnim->SetDeleteCallback(Func_6c0880, this);
         }
@@ -1466,7 +1466,7 @@ void CTaskSimpleDuck::Func_6c1fe0(CPed* ped) {
     } else {
         CAnimBlendAssociation* e = this->m_MoveAnim;
         if (e == 0 || e->animId == 0x38) {
-            if (e != 0) this->m_MoveAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+            if (e != 0) this->m_MoveAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
             this->m_MoveAnim = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x3a, 8.0f);
             this->m_MoveAnim->SetDeleteCallback(Func_6c0880, this);
         }
@@ -1615,7 +1615,7 @@ bool CTaskSimpleShakeFist::MakeAbortable(CPed* param_2, int param_3, CEvent* unu
     }
     if (((intptr_t)this->m_anim) != 0) {
         this->m_anim->blendDelta = -4.0f;
-        this->m_anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        this->m_anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
         this->m_anim = nullptr;
     }
     return 1;
@@ -1624,12 +1624,12 @@ bool CTaskSimpleShakeFist::MakeAbortable(CPed* param_2, int param_3, CEvent* unu
 // 0x6c0630
 void CTaskSimpleDuck::AbortBecauseOfOtherDuck(CPed* unused0) {
     if (this->m_DuckAnim != 0) {
-        this->m_DuckAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        this->m_DuckAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
         this->m_DuckAnim = 0;
     }
     if (((intptr_t)this->m_MoveAnim) != 0) {
         this->m_MoveAnim->blendDelta = -8.0f;
-        this->m_MoveAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        this->m_MoveAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
         this->m_MoveAnim = 0;
     }
     this->m_duckFlags[0] = 1;

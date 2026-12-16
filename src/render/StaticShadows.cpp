@@ -69,7 +69,7 @@
 // Boundary: unproven: objmap medium (run 0x73eab0-0x74c880: shadows, lights, post effects). Split by theme into address runs; RealTimeShadow owns the 0x89cbd0.. globals.
 CEntity* NextShadowEntity_749(CPtrNode*& n, float minX, float minY, float maxX, float maxY, CVector* pos, float zDist, bool upright, bool skip1e = true);
 
-extern float gFlt_943ff0;
+extern float gfLaRiotsLightMult;
 void Func_762e20();
 void Func_762de0();
 void Func_742fd0();
@@ -87,9 +87,9 @@ void RestoreRenderStates();
 int Im2DRenderPrimitive(int type, void* verts, int n);
 extern int gD_cdb08c;
 extern int gD_cdb090;
-extern char gNightVision;
+extern bool gNightVision;
 extern int g_cdb230;
-extern char gInfraredVision;
+extern bool gInfraredVision;
 extern char gPfxFade;
 extern char gCCTV;
 extern char gWaterFogScript;
@@ -152,10 +152,10 @@ void FlushSpriteBatch();
 bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear);
 bool CanUseStencilShadows();
 extern float gSunDirs[16][3];
-extern float gTc_c0d128[16];
-extern float gTc_c0d0e8[16];
+extern float gShadowSideX[16];
+extern float gShadowSideY[16];
 extern CPermanentShadow gPermShadows_ce5b30[48];
-float Func_5b5f80(unsigned char packed, float scale);
+float BlendLightingNibbles(unsigned char packed, float scale);
 extern CPolyBunch* gShadowPolyFree;
 extern short gShadowIndices_cdb2b8[24];
 CVector* FindPlayerCoors(CVector* out, int player);
@@ -180,7 +180,7 @@ void Func_7402e0(char on);
 void ScriptDarknessFilterSwitch(char fade, int alpha);
 void Func_740300(char a0);
 void Func_740360(char a0);
-void Func_7404a0();
+void NightVisionSetLights();
 void Func_7405f0();
 void Func_7421d0(unsigned char a);
 void ScriptResetForEffects();
@@ -189,8 +189,8 @@ void ScanLines_742220();
 void Func_73f080();
 bool GetGroundZCached_73f090(float x, float y, float z, float* out);
 float IntPow(float x, int n);
-void Func_7404e0(CPed* ped);
-void Func_7405d0();
+void InfraredPedColour(CPed* ped);
+void InfraredSetLights();
 void Func_740610();
 void HeatHazeFX(float intensity, bool mask);
 void Radiosity(unsigned limit, int filterPasses, int renderPasses, int alpha);
@@ -234,7 +234,7 @@ void Func_746e20(float x, float y, float a, float* o0, float* o1, float* o2, flo
 void StoreCarLightShadows();
 void RenderStoredShadows();
 void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind);
-void Func_747290(CEntity* entity, float offsetX, float offsetY, float frontX, float frontY, float sideX, float sideY);
+void StoreShadowForPedObject(CEntity* entity, float offsetX, float offsetY, float frontX, float frontY, float sideX, float sideY);
 void StoreRealTimeShadow_747400(CPhysical* ent, float a2, float a3, float a4, float a5, float a6, float a7);
 void Func_746ac0(float x0, float x1, float y0, float y1);
 void UpdatePermanentShadows();
@@ -247,8 +247,8 @@ extern unsigned char g_cdb201_d;
 extern char gCCTV;
 extern float g_cda790;
 extern char g_cdb1e5;
-extern char gNightVision;
-extern char gInfraredVision;
+extern bool gNightVision;
+extern bool gInfraredVision;
 extern float g_94d1d4;
 extern RwRaster* gRasterFrontBuffer;
 extern float gF_cdb080;
@@ -349,12 +349,12 @@ extern int gShadowGradientFrom_94d360;
 extern int gShadowGradientTo_94d364;
 extern int gSavedRS_cdb1b0[10];
 extern CRealTimeShadowManager gRealTimeShadows;
-extern float gTc_c0d0a8[16];
-extern float gTc_c0d068[16];
-extern float gTc[16];
+extern float gShadowDisplacementX[16];
+extern float gShadowDisplacementY[16];
+extern float gShadowFrontX[16];
 extern float gShadowFrontY[16];
-extern float gTc_c0d128[16];
-extern float gTc_c0d0e8[16];
+extern float gShadowSideX[16];
+extern float gShadowSideY[16];
 extern float g_cd8bd4;
 extern float g_94d334;
 extern float g_cdb218;
@@ -453,7 +453,7 @@ void StoreShadowToBeRendered(unsigned char type, void* tex, CVector* pos, float 
                              unsigned char drawOnWater, float scale, void* realTime, unsigned char drawOnBuildings); // 0x746960
 // a permanent shadow: the first free slot, else the oldest small one (front and side under 0.5)
 // 0x746680
-void AddPermanentShadow_746680(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
+void AddPermanentShadow(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
                                short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist,
                                unsigned life, float scale) {
     int slot = 0;
@@ -635,8 +635,8 @@ void CommitShadowBatch_746f10() {
     gNumTempVerts += gReservedVerts_cdb324;
 }
 
-extern float gFlt_943ff0;                                // 0x943ff0
-float Func_5b5f80(unsigned char packed, float scale); // 0x5b5f80
+extern float gfLaRiotsLightMult;                                // 0x943ff0
+float BlendLightingNibbles(unsigned char packed, float scale); // 0x5b5f80
 // the shadow colour at a spot with packed lighting `light`: darker where it is lit, for non-additive types
 // 0x746fc0
 void GetShadowColour_746fc0(char type, unsigned char light, unsigned char r, unsigned char g, unsigned char b,
@@ -645,8 +645,8 @@ void GetShadowColour_746fc0(char type, unsigned char light, unsigned char r, uns
     if (type == 2)
         f = 1.0f;
     else {
-        float cap = (float)((1.0f - gFlt_943ff0) * 0.6f + 0.4f);
-        f = (float)(Func_5b5f80(light, 0.5f) * 0.7f + 0.3f);
+        float cap = (float)((1.0f - gfLaRiotsLightMult) * 0.6f + 0.4f);
+        f = (float)(BlendLightingNibbles(light, 0.5f) * 0.7f + 0.3f);
         if (!(f < cap))
             f = cap;
     }
@@ -695,7 +695,7 @@ void Func_7470c0(unsigned char kind, CVector* pos, float fx, float fy, float sx,
 }
 
 // 0x747290
-void Func_747290(CEntity* entity, float offsetX, float offsetY, float frontX, float frontY, float sideX, float sideY) {
+void StoreShadowForPedObject(CEntity* entity, float offsetX, float offsetY, float frontX, float frontY, float sideX, float sideY) {
     CVector pos;
     ((CPed*)entity)->GetBonePosition(&pos, 0, false);
     const CVector* camera = (gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());
@@ -1623,8 +1623,8 @@ void StoreShadowForPole_74c090(CEntity* e, float x, float y, float z, float heig
     pos.x += fx;
     pos.y += fy;
     StoreStaticShadow(MakeEffectId(e, 0x33 + id), 1, gShadowTextures[11], &pos, fx, fy,
-                      width * gTc_c0d128[gTimeCycleIndex],
-                      width * gTc_c0d0e8[gTimeCycleIndex], (short)(a * 2 / 3), 0, 0, 0, 9.0f, 1.0f,
+                      width * gShadowSideX[gTimeCycleIndex],
+                      width * gShadowSideY[gTimeCycleIndex], (short)(a * 2 / 3), 0, 0, 0, 9.0f, 1.0f,
                       40.0f, 0, 0.0f);
 }
 

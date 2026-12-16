@@ -307,7 +307,7 @@ void CPedList::RemovePedsThatDontListenToPlayer() {
 void CPedList::Func_6c83b0(int pedType) {
     int n = count;
     for (int i = 0; i < n; i++) {
-        CTask* t = peds[i]->m_intelligence->Func_61d280(1000);
+        CTask* t = peds[i]->m_intelligence->FindTaskInAnySlot(1000);
         if (!t || !((CTaskComplexKillPedOnFoot*)t)->m_PedToKill || ((CTaskComplexKillPedOnFoot*)t)->m_PedToKill->m_pedType != pedType) {
             peds[i] = 0;
             count--;

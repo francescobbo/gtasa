@@ -246,15 +246,17 @@ RpClump* CVehicleModelInfo::Func_4d1e10() {
     }
 }
 
+// name: Android CVehicleModelInfo::SetAtomicFlagCB(RwObject*, void*)
 // 0x4d1e90
-RwObject* Func_4d1e90(RwObject* a0, void* a1) {
+RwObject* SetAtomicFlagCB(RwObject* a0, void* a1) {
     uintptr_t flags = (uintptr_t)a1; // the flag word, passed as the data pointer
     AddUpgradeAtomicFlags((RpAtomic*)a0, flags);
     return a0;
 }
 
+// name: Android CVehicleModelInfo::ClearAtomicFlagCB(RwObject*, void*)
 // 0x4d1eb0
-RwObject* Func_4d1eb0(RwObject* a0, void* a1) {
+RwObject* ClearAtomicFlagCB(RwObject* a0, void* a1) {
     uintptr_t flags = (uintptr_t)a1; // the flag word, passed as the data pointer
     ClearAtomicFlags((RpAtomic*)a0, flags);
     return a0;
@@ -280,27 +282,27 @@ short gWheelUpgrades_bc5b38[4][15]; // 0xbc5b38
 void CVehicleModelInfo::SetComponentFlags_4d1f10(void* frame, unsigned f) {
     tHandlingData* handling = &gHandlingMgr.m_aVehicleHandling[(unsigned char)m_nHandlingId];
     if (f & 0x1000)
-        RwFrameForAllObjects((RwFrame *)frame, Func_4d1e90, (void *)(intptr_t)0x80);
+        RwFrameForAllObjects((RwFrame *)frame, SetAtomicFlagCB, (void *)(intptr_t)0x80);
     if (f & 0x400000)
-        RwFrameForAllObjects((RwFrame *)frame, Func_4d1e90, (void *)(intptr_t)0x400);
+        RwFrameForAllObjects((RwFrame *)frame, SetAtomicFlagCB, (void *)(intptr_t)0x400);
     if (f & 0x40000)
-        RwFrameForAllObjects((RwFrame *)frame, Func_4d1e90, (void *)(intptr_t)0x2000);
+        RwFrameForAllObjects((RwFrame *)frame, SetAtomicFlagCB, (void *)(intptr_t)0x2000);
     if ((signed char)f < 0)
-        RwFrameForAllObjects((RwFrame *)frame, Func_4d1e90, (void *)(intptr_t)0x10);
+        RwFrameForAllObjects((RwFrame *)frame, SetAtomicFlagCB, (void *)(intptr_t)0x10);
     else if ((f & 0x100) && ((handling->m_nModelFlags & 1) || !(f & 0x60)))
-        RwFrameForAllObjects((RwFrame *)frame, Func_4d1e90, (void *)(intptr_t)0x20);
+        RwFrameForAllObjects((RwFrame *)frame, SetAtomicFlagCB, (void *)(intptr_t)0x20);
     else if (f & 0x20)
-        RwFrameForAllObjects((RwFrame *)frame, Func_4d1e90, (void *)(intptr_t)4);
+        RwFrameForAllObjects((RwFrame *)frame, SetAtomicFlagCB, (void *)(intptr_t)4);
     else if (f & 0x40)
-        RwFrameForAllObjects((RwFrame *)frame, Func_4d1e90, (void *)(intptr_t)8);
+        RwFrameForAllObjects((RwFrame *)frame, SetAtomicFlagCB, (void *)(intptr_t)8);
     if ((f & 0x8000) && ((handling->m_nModelFlags & 0x80000000) || (f & 0x6000)))
-        RwFrameForAllObjects((RwFrame *)frame, Func_4d1e90, (void *)(intptr_t)0x8000);
+        RwFrameForAllObjects((RwFrame *)frame, SetAtomicFlagCB, (void *)(intptr_t)0x8000);
     if (f & 0x2000)
-        RwFrameForAllObjects((RwFrame *)frame, Func_4d1e90, (void *)(intptr_t)0x100);
+        RwFrameForAllObjects((RwFrame *)frame, SetAtomicFlagCB, (void *)(intptr_t)0x100);
     else if (f & 0x4000)
-        RwFrameForAllObjects((RwFrame *)frame, Func_4d1e90, (void *)(intptr_t)0x200);
+        RwFrameForAllObjects((RwFrame *)frame, SetAtomicFlagCB, (void *)(intptr_t)0x200);
     if (f & 0x400)
-        RwFrameForAllObjects((RwFrame *)frame, Func_4d1e90, (void *)(intptr_t)0x40);
+        RwFrameForAllObjects((RwFrame *)frame, SetAtomicFlagCB, (void *)(intptr_t)0x40);
 }
 
 RwFrame* GetFrameById(void* clump, int id);               // 0x4cf420
@@ -1175,7 +1177,7 @@ RpAtomic* SetAtomicRenderByFlags(RpAtomic* atomic, void* data) {
 
 // the modelling position of the clump's frame with this id
 // 0x4d20f0
-bool CVehicleModelInfo::GetFramePos_4d20f0(CVector* out, int id) {
+bool CVehicleModelInfo::GetFramePos(CVector* out, int id) {
     RwFrame* f = GetFrameById(m_pRwObject, id);
     if (f) {
         out->x = f->modelling.pos.x;

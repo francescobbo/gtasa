@@ -316,8 +316,9 @@ tail:
 void Func_775fa0(int pedType);                                  // 0x775fa0
 // the change to a new weapon type: the old one put away, the clip refilled up to its size, aiming
 // dropped for a weapon that cannot aim
+// name: Android CPlayerPed::MakeChangesForNewWeapon(int)
 // 0x628270
-void CPlayerPed::Func_628270(int type) {
+void CPlayerPed::MakeChangesForNewWeapon(int type) {
     CWeapon* w = &m_weapons[m_currentWeaponSlot];
     if (w)
         w->StopWeaponEffect();
@@ -554,8 +555,9 @@ extern const int g_8ba7a8;   // 0x8ba7a8
 extern float g_9484d4; // 0x9484d4
 void RemoveDistantCar(CVehicle* vehicle); // 0x426990
 
+// name: Android CPlayerPed::KeepAreaAroundPlayerClear()
 // 0x6290b0
-void CPed::Func_6290b0() {
+void CPed::KeepAreaAroundPlayerClear() {
     CPedIntelligence* intel = m_intelligence;
     for (int i = 0; i < 16; i++) {
         CEntity* ped = intel->m_pedScanner.m_apEntities[i];
@@ -569,7 +571,7 @@ void CPed::Func_6290b0() {
         }
         if (((CPed*)ped)->m_nFourthPedFlags & 0x10) continue;
         CPedIntelligence* pedGroup = ((CPed*)ped)->m_intelligence;
-        CTaskComplexSmartFleeEntity* task = (CTaskComplexSmartFleeEntity*)pedGroup->Func_61d280(0x38f);
+        CTaskComplexSmartFleeEntity* task = (CTaskComplexSmartFleeEntity*)pedGroup->FindTaskInAnySlot(0x38f);
         if (task && task->m_fleeFrom == this) continue;
         CEvent* ev = pedGroup->GetEventGroup()->GetEventOfType(0x20);
         if (ev) {
@@ -1039,7 +1041,7 @@ change:
     Func_60bf60(m_currentWeaponSlot, -1000.0f);
     signed char s = (char)m_playerData->m_nChosenWeapon;
     if (s != -1)
-        (this)->Func_628270(m_weapons[s].type);
+        (this)->MakeChangesForNewWeapon(m_weapons[s].type);
 }
 
 // ---- 0x62c1a0 the player's per-frame control
@@ -1051,7 +1053,7 @@ void Func_4255a0(CVehicle* veh);                                                
 bool GetWaterLevel(float x, float y, float z, float* level, bool a, CVector* n); // 0x725b30
 float RandomFloat(float lo, float hi);                                           // 0x41cc40 random float
 int RandomRange(int lo, int hi);                                                 // 0x407320
-char Func_440df0();                                                              // 0x440df0
+char WeAreInInteriorTransition();                                                              // 0x440df0
 float LimitAngle(float a);                                                       // 0x54ca40
 extern float gTimeStep;                                                          // 0xc0fd50 time step
 
@@ -1138,9 +1140,9 @@ void CPlayerPed::ProcessControl() {
             }
             if (pad->GetWeapon(this) && m_weapons[m_currentWeaponSlot].total > 0 &&
                 ReachedFireLoopStart(fire, info))
-                m_weaponAudio.Func_4f1c70(0x96);
+                m_weaponAudio.AddAudioEvent(0x96);
             else
-                m_weaponAudio.Func_4f1c70(0x97);
+                m_weaponAudio.AddAudioEvent(0x97);
         } else if (m_playerData->m_fGunSpinSpeed > 0.0f) {
             m_playerData->m_fGunSpinSpeed = (float)(m_playerData->m_fGunSpinSpeed - gTimeStep * 0.003f);
             if (m_playerData->m_fGunSpinSpeed < 0.0f)
@@ -1361,7 +1363,7 @@ void CPlayerPed::ProcessControl() {
             }
         }
     }
-    if (!(m_nPedFlags & 0x100) && self->GetTotalLighting() <= 0.05f && !Func_440df0())
+    if (!(m_nPedFlags & 0x100) && self->GetTotalLighting() <= 0.05f && !WeAreInInteriorTransition())
         Say(0x152, 0, 1.0f, 0, 0, 0);
 }
 
@@ -1370,7 +1372,7 @@ void CPlayerPed::ProcessControl() {
 void CPlayerPed::Func_62a0f0(int param_2) {
     CPlayerPed* param_1 = this;
     if (param_2 != -1) {
-        param_1->Func_628270((int)((unsigned int)param_1->m_weapons[param_2].type));
+        param_1->MakeChangesForNewWeapon((int)((unsigned int)param_1->m_weapons[param_2].type));
     }
     return;
 }
@@ -1426,7 +1428,7 @@ CPed* CPed::Func_629540() {
 // to take over, plays the short event branch. Callee roles are inferred from their use only.
 void SetCJMood(short mood, int time, short a, short b, short c); // 0x4eed60
 int Func_5701b0();                                     // 0x5701b0
-float Func_56f540(unsigned short a0);                           // 0x56f540
+float GetStatValue(unsigned short a0);                           // 0x56f540
 void IncrementStat(unsigned short stat, float v);                          // 0x572cd0
 void DisplayStatUpdate(int how, unsigned stat, float value); // 0x572370
 int SetEntityBlip(int type, int entity, int unused, int display, const char* unusedName); // 0x5a0b70
@@ -1453,7 +1455,7 @@ void CPlayerPed::Func_629930(CEntity* e) {
     int cap = this->m_playerData->m_nScriptLimitToGangSize;
     if (n >= cap)
         n = cap;
-    if (Func_56f540(0xb5) == 1.0f || Func_56f540(0xb5) == 2.0f)
+    if (GetStatValue(0xb5) == 1.0f || GetStatValue(0xb5) == 2.0f)
         n = 0;
     if ((gCheatActive[76] == 0 && gCheatActive[77] == 0 && gCheatActive[78] == 0) ||
         gPedGroups[this->m_playerData->m_nPlayerGroup].membership.CountFollowers() > 6) {
@@ -1473,7 +1475,7 @@ void CPlayerPed::Func_629930(CEntity* e) {
     ped->GetIntelligence()->GetEventGroup()->Add(&command, false);
     gPedGroups[this->m_playerData->m_nPlayerGroup].membership.AddFollower(ped);
     gPedGroups[this->m_playerData->m_nPlayerGroup].Process();
-    ped->Func_605100();
+    ped->GiveWeaponWhenJoiningGang();
     CEventGroupEvent joined(this, new CEventNewGangMember((CEntity*)ped));
     gPedGroups[this->m_playerData->m_nPlayerGroup].intel.AddEvent(&joined);
     ped->m_nSecondPedFlags &= 0xffefffffu;
@@ -1612,7 +1614,7 @@ void CPed::Func_62a330(CEntity* other, CEntity** outIdx, float* outBest, float m
     }
 }
 
-float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
 float LimitAngle(float a);               // 0x54ca40
 float g_945af8_627 = 90.0f; // 0x945af8
 float g_945b00_627 = 3.0f; // 0x945b00
@@ -1654,7 +1656,7 @@ bool CPed::AcquireTarget() {
         pad = 0;
     float a = (float)fabs((double)pad->GetPedWalkLeftRight());
     if (a > 60.0 || (a = (float)fabs((double)pad->GetPedWalkUpDown())) > 60.0) {
-        float t = GetRadianAngleBetweenPoints_54cae0(0.0f, 0.0f, (float)-pad->GetPedWalkLeftRight(), (float)pad->GetPedWalkUpDown()) - gCamera.Orientation;
+        float t = GetRadianAngleBetweenPoints(0.0f, 0.0f, (float)-pad->GetPedWalkLeftRight(), (float)pad->GetPedWalkUpDown()) - gCamera.Orientation;
         heading = LimitAngle((float)(t + 1.5707963705062866));
     }
     if (self->m_weapons[self->m_currentWeaponSlot].type == 0x29) {

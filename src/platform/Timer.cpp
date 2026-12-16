@@ -43,7 +43,6 @@ float gGameFPS; // 0xc0fd44
 extern unsigned char gUserPause;       // 0xc0fd3a
 extern unsigned char gCodePause;      // 0xc0fd39
 char gSlowMotionActive; // 0xc0fd7c
-extern char gSkipProcessThisFrame;             // 0xc0fd7d
 extern int gPPPrevTimeInMs;                  // 0xc0fd64
 extern int gPPrevTimeInMs;                  // 0xc0fd68
 extern int gPrevTimeInMsNonClipped;                  // 0xc0fd5c
@@ -70,7 +69,7 @@ void InitialiseTimer() {
     gCodePause = 0;
     gTimeStepMin = 1.0f;
     gSlowMotionActive = 0;
-    gSkipProcessThisFrame = 0;
+    CTimer::bSkipProcessThisFrame = 0;
     gSlowMotionScale = -1.0f;
     gPPPPrevTimeInMs = 0;
     gPPPrevTimeInMs = 0;

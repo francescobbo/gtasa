@@ -205,7 +205,7 @@ void CPedIntelligence::AddTaskPrimaryMaybeInGroup(CTask* t, bool b) {
 }
 
 // 0x61d280
-CTask* CPedIntelligence::Func_61d280(int type) {
+CTask* CPedIntelligence::FindTaskInAnySlot(int type) {
     CTaskManager* tm = (&m_TaskMgr);
     CTask* t = tm->FindTaskByTypeInSlot(4, type);
     // the original's fallback chain is the nested form (one je per slot, a last test with an empty jne)
@@ -502,7 +502,7 @@ void CPedIntelligence::ProcessAfterPreRender() {
         m.pos.y = pos.y;
         m.pos.z = pos.z;
         RwMatrixUpdate(&m);
-        slot->m_pFxSystem->Func_4b1c70(&m);
+        slot->m_pFxSystem->SetMatrix(&m);
     }
     CPed* p = m_pPed;
     if ((p->m_nPedFlags & 0x100) && p->m_pVehicle && p->m_pVehicle->m_nVehicleType == 9)

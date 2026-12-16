@@ -146,7 +146,7 @@ static short FirstLink_42d(unsigned a);
 
 char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, float dist, float range, CVector* out,
                     CNodeAddress* nodeA, CNodeAddress* nodeB, float* t, bool cars, int noClosest); // 0x425a60
-void RequestModel_408b00(int id, int flags);                                                                  // 0x408b00
+void RequestModel(int id, int flags);                                                                  // 0x408b00
 extern CIdList gSpecialCars;                                                                           // 0xc9bcf0
 void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
                             bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
@@ -1619,8 +1619,9 @@ bool Draft_431b00(int modelIndex, CVector pos) {
     return false;
 }
 
+// name: Android CCarCtrl::ReconsiderRoute(CVehicle*)
 // 0x431b80
-void Func_431b80(CVehicle* vehicle) {
+void ReconsiderRoute(CVehicle* vehicle) {
     CVehicle* v = vehicle;
     unsigned seed = vehicle->m_randomSeed;
     if ((seed + gTimeMs) / 2000 == (seed + gPrevTimeInMs) / 2000)
@@ -1716,7 +1717,7 @@ int ChooseCarModelToLoad_4266d0(int* type);                           // 0x4266d
 bool IsPlayerInSpecialArea();                         // 0x4449a0
 char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, float dist, float range, CVector* out,
                     CNodeAddress* nodeA, CNodeAddress* nodeB, float* t, bool cars, int noClosest); // 0x425a60
-void RequestModel_408b00(int id, int flags);                                                                  // 0x408b00
+void RequestModel(int id, int flags);                                                                  // 0x408b00
 extern CIdList gSpecialCars;                                                                           // 0xc9bcf0
 void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
                             bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0

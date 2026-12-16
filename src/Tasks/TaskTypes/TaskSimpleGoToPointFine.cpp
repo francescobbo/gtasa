@@ -209,7 +209,7 @@ void CTaskSimpleGoTo::SetTarget(float param_2, float param_3, float param_4) {
     return;
 }
 
-float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
 float LimitAngle(float a);                                                        // 0x54ca40
 // walk to the target at a fine pace: arrived within the radius (or once circled) = stand, then the
 // move state again; otherwise the walk anims are set up, the ped faces the target and looks past it
@@ -240,7 +240,7 @@ bool CTaskSimpleGoToPointFine::ProcessPed(CPed* p) {
         return true;
     }
     SetBlendedMoveAnim(ped);
-    ped->m_fAimingRotation = LimitAngle(GetRadianAngleBetweenPoints_54cae0(d.x, d.y, 0.0f, 0.0f));
+    ped->m_fAimingRotation = LimitAngle(GetRadianAngleBetweenPoints(d.x, d.y, 0.0f, 0.0f));
     LookBeyondTarget(ped);
     return false;
 }

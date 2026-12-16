@@ -74,7 +74,7 @@ extern float g_9484d4;                                                          
 extern const int g_8ba7a4;                                                              // 0x8ba7a4 1000000
 extern const int g_8ba7a8;                                                              // 0x8ba7a8 1000
 int RandomRange(int lo, int hi);                                                  // 0x407320
-float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
 float LimitAngle(float a);                                                        // 0x54ca40
 unsigned char GetNodeHeadingFromVector(float dx, float dy);                                    // 0x54cd90 a direction (0..7) for a vector
 CFire* __stdcall Func_6c6530(CPed* ped);                                          // 0x6c6530
@@ -175,7 +175,7 @@ CTask* CTaskComplexWaitForBackup::CreateSubTask(int type, CPed* ped) {
         if (type == 902) {
             CVector* p = Pos_6c5ce0(ped);
             CVector* b = Pos_6c5ce0(m_aggressor);
-            float h = LimitAngle(GetRadianAngleBetweenPoints_54cae0(b->x - p->x, b->y - p->y, 0.0f, 0.0f));
+            float h = LimitAngle(GetRadianAngleBetweenPoints(b->x - p->x, b->y - p->y, 0.0f, 0.0f));
             ped->m_fAimingRotation = h;
             return new CTaskSimpleAchieveHeading(h, 0.5f, 0.2f);
         }
@@ -230,7 +230,7 @@ CTask* CTaskComplexInvestigateDeadPed::CreateNextSubTask(CPed* p) {
     if (type == 903) {
         CVector* pp = Pos_6c5ce0(ped);
         CVector* d = Pos_6c5ce0((CEntity*)m_deadPed);
-        m_targetHeading = GetRadianAngleBetweenPoints_54cae0(d->x, d->y, pp->x, pp->y);
+        m_targetHeading = GetRadianAngleBetweenPoints(d->x, d->y, pp->x, pp->y);
         return new CTaskSimpleAchieveHeading(m_targetHeading, 0.5f, 0.2f);
     }
     if (type != 1210)
@@ -292,7 +292,7 @@ CTask* CTaskComplexReactToGunAimedAt::CreateSubTask(int type, CPed* ped) {
         if (type == 902) {
             CVector* p = Pos_6c5ce0(ped);
             CVector* a = Pos_6c5ce0((CEntity*)m_aimedBy);
-            float h = LimitAngle(GetRadianAngleBetweenPoints_54cae0(a->x - p->x, a->y - p->y, 0.0f, 0.0f));
+            float h = LimitAngle(GetRadianAngleBetweenPoints(a->x - p->x, a->y - p->y, 0.0f, 0.0f));
             ped->m_fAimingRotation = h;
             return new CTaskSimpleAchieveHeading(h, 0.5f, 0.2f);
         }

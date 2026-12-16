@@ -12,7 +12,7 @@
 #include <new>
 #include "Timer.h"
 #include "RdataConsts.h"
-void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*);           // 0x4db9e0, an empty function used as a callback
+void DefaultAnimCB(CAnimBlendAssociation*, void*);           // 0x4db9e0, an empty function used as a callback
 bool IsInPedGroup(CPed* p);                        // 0x613a80
 
 // This unit inlines these ctors (0x6a3e00, 0x6a4140, 0x6a43f0, 0x6a5760 are their out-of-line copies, in other units): it saw inline definitions, theirs a declaration only.
@@ -48,7 +48,7 @@ int CTaskSimpleGetUp::GetTaskType() { return 205; }
 // 0x6a3600
 CTaskSimpleGetUp::~CTaskSimpleGetUp() {
     if (field_c) {
-        field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
     }
 }
 
@@ -83,7 +83,7 @@ bool CTaskSimpleGetUp::MakeAbortable(CPed* ped, int b, CEvent* c) {
     if (field_c == 0 || bVar3) {
         if (anim_dropped == 0 && !bVar4) return false;
     } else {
-        field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
         field_c = 0;
         anim_dropped = 1;
         anim_finished = 1;
@@ -157,7 +157,7 @@ void Func_6a5740(CAnimBlendAssociation* a0, void* d) {
 CTaskSimpleJump::~CTaskSimpleJump() {
     CAnimBlendAssociation* assoc = this->m_pAnim;
     if (assoc) {
-        assoc->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        assoc->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
     }
     CEntity* ref = this->m_pClimbEntity;
     if (ref) {
@@ -191,7 +191,7 @@ ok:
 CTaskSimpleClimb::~CTaskSimpleClimb() {
     if (m_ClimbEntity) m_ClimbEntity->CleanUpOldReference(&m_ClimbEntity);
     if (m_Anim) {
-        m_Anim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        m_Anim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
         m_Anim = 0;
     }
 }

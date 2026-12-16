@@ -6,3 +6,13 @@ void ScanPolygon(float* pts, int n, void (*cb)(int, int)); // 0x75f180
 void ForceWeatherNow(short t);                             // 0x75cb50 forces weather type t now (forced, old and new)
 
 extern float gCamWaterDepth; // 0xd0d080 camera depth under water
+
+// Defined in Weather.cpp
+struct CVector;
+int CullZoneAttribs(CVector p); // 0x760270
+unsigned char NoPolice(); // 0x760870
+bool WheelEffectsInterior(); // 0x7608d0
+bool PlayerNoRain(); // 0x7608e0
+extern float gWetRoads; // 0xd0d058
+extern float gEarthquake; // 0xd0d090
+void RegisterOneWindModifier(float a, float b, float c, int d, float f); // 0x75ef10

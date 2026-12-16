@@ -108,7 +108,7 @@ bool CTaskSimpleDead::ProcessPed(CPed* p) {
         ped->m_pedIK.m_fSlopePitch = asin(a);
     }
     // sic: 0x6e28b0 is CAutomobile's method (Automobile.cpp), and the original calls it with this = the ped
-    ((CAutomobile*)ped)->Func_6e28b0();
+    ((CAutomobile*)ped)->MakeTyresMuddy();
     if (BloodOn() && !(field_c & 2)) {
         unsigned dt = gTimeMs - m_TimeOfDeathMs;
         float t;
@@ -157,7 +157,7 @@ bool CTaskSimpleDead::ProcessPed(CPed* p) {
                     StoreStaticShadow(MakeEffectId(this, 0x11), 1, gShadowTextures[8], &pos, (float)(v * 0.0001500000071246177), 0.0f,
                                       0.0f, (float)(v * -0.0001500000071246177), 0xff, 0xc8, 0, 0, 4.0f, 1.0f, 40.0f, 0, 0.0f);
                 } else {
-                    AddPermanentShadow_746680(1, gShadowTextures[8], &pos, 0.75000006f, 0.0f, 0.0f, -0.75000006f, 0xff, 0xc8, 0, 0, 4.0f, 40000, 1.0f);
+                    AddPermanentShadow(1, gShadowTextures[8], &pos, 0.75000006f, 0.0f, 0.0f, -0.75000006f, 0xff, 0xc8, 0, 0, 4.0f, 40000, 1.0f);
                     field_c |= 4;
                 }
             }

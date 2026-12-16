@@ -101,6 +101,7 @@
 #include "Game.h"
 extern char gClearColours[8];
 #include "Credits.h"
+#include "Heli.h"
 extern char gJustLoadedDontFadeInYet; // 0xca3c74
 extern char gStillToFadeOut; // 0xca3c75
 extern unsigned g_ca3c78_54e; // 0xca3c78
@@ -269,10 +270,10 @@ void Func_75bf50();            // 0x75bf50
 void RenderWaterFog();         // 0x721e00
 void RenderLowFog();           // 0x72ef20
 void RenderVolumetricClouds(); // 0x72e600
-void Func_6f8f40();            // 0x6f8f40
+void Pre_SearchLightCone();            // 0x6f8f40
 void Func_6fc590();            // 0x6fc590
 void Func_499910();            // 0x499910
-void Func_6f8ff0();            // 0x6f8ff0
+void Post_SearchLightCone();            // 0x6f8ff0
 void RenderWeaponEffects();    // 0x776040
 void Func_7531a0();            // 0x7531a0
 void Func_45e5a0();            // 0x45e5a0
@@ -298,11 +299,11 @@ void Func_54e510() {
     RenderWaterFog();
     RenderLowFog();
     RenderVolumetricClouds();
-    if (gNumberOfSearchLights || NumberOfScriptSearchLights) {
-        Func_6f8f40();
+    if (CHeli::NumberOfSearchLights || NumberOfScriptSearchLights) {
+        Pre_SearchLightCone();
         Func_6fc590();
         Func_499910();
-        Func_6f8ff0();
+        Post_SearchLightCone();
     }
     RenderWeaponEffects();
     if (gReplayMode != 1 && !(*(short*)&CPad::GetPad(0)->DisablePlayerControls))

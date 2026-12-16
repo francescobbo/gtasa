@@ -477,3 +477,6 @@ extern SCamColVars* gpCamColVars;   // 0xbfc444 the current record of the table 
 extern CCamera gCamera; // 0xbfc448
 
 extern char gAllowScriptedFixedCameraCollision; // 0xbfc061: collision check of the fixed camera
+
+// Defined in Camera.cpp
+extern char gbModelViewer; // 0xc33928

@@ -3,6 +3,10 @@
 
 class CTrailer : public CAutomobile { // vtable 0x8bd3ec
 public:
+    // Static members: class and names from the Android symbols (addresses at the definitions).
+    static float m_fTrailerSuspensionForce; // 0x94b4e8
+    static float m_fTrailerDampingForce; // 0x94b4ec
+
     CTrailer(int model, int createdBy); // 0x7054c0
     virtual ~CTrailer();                // 0x704260 (the deleting destructor; the destructor body is inlined into it)
     void ResetSuspension();

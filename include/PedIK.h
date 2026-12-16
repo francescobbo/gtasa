@@ -35,3 +35,6 @@ public:
     unsigned m_flags;                                                   // +0x1c (bits 1 and 2 cleared / set in Ped.cpp)
 };
 typedef char CPedIK_size_check[sizeof(CPedIK) == 0x20 || sizeof(void*) != 4 ? 1 : -1];
+
+// Defined in PedIK.cpp
+extern CVector gAxisX; // 0x9456dc (1, 0, 0)

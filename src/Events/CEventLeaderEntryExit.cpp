@@ -95,5 +95,6 @@ bool CTaskSimpleUninterruptable::ProcessPed(CPed* p) { return false; }
 // (a thiscall member of an unidentified class: this + index * 8, the address of an 8-byte element; no caller)
 void* __fastcall Func_440dd0(char (*self)[8], int, int a0) { return self[a0]; }
 
+// name: Android CEntryExitManager::WeAreInInteriorTransition()
 // 0x440df0
-char Func_440df0() { return gEntryExitState != 0; }
+char WeAreInInteriorTransition() { return gEntryExitState != 0; }

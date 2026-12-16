@@ -208,7 +208,7 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::ControlSubTask(CPed* p) {
         st = new CTaskSimpleStandStill(1, false, false, 8.0f);
     } else if (!m_TargetSeat) {
         int newDoor = 0;
-        bool ok = m_bIsDriver ? Func_678d90(ped, m_Vehicle, &door, &newDoor)
+        bool ok = m_bIsDriver ? GetNearestCarDoor(ped, m_Vehicle, &door, &newDoor)
                            : (bool)Func_6771e0(ped, m_Vehicle, &door.x, (unsigned int*)&newDoor, true, true, true);
         if (ok) {
             st = m_pSubTask;
@@ -310,7 +310,7 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::CreateFirstSubTask(CPed* p) {
             CVector t;
             Func_674f20(&t, veh, m_TargetSeat);
             m_TargetPt = t;
-        } else if (Func_678d90(ped, veh, &m_TargetPt, &m_TargetDoor)) {
+        } else if (GetNearestCarDoor(ped, veh, &m_TargetPt, &m_TargetDoor)) {
             this->timer_start = gTimeMs;
             this->timer_interval = m_MaxSeekTime;
             timer_on = 1;

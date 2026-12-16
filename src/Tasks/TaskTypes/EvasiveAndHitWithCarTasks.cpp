@@ -31,12 +31,12 @@
 #include "World.h"
 #include "events/EventGlobalGroup.h"
 int Func_60f510(CPed* a0, CPhysical* p1); // 0x60f510
-void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
+void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 class CPed;
 void Func_4680f0(CPointRoute*); // 0x4680f0
 
 
-float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
 // Pass-through inline: makes MSVC spill the angle to a temp before the other arguments, as the
 // original does (0x679a30). The real source construct is unknown.
 inline float AngleArg_679(float a) { return a; }
@@ -62,7 +62,7 @@ int CTaskSimpleHitHead::GetTaskType() { return 500; }
 // 0x679560
 CTaskSimpleHitHead::~CTaskSimpleHitHead() {
     if (m_pAnim) {
-        m_pAnim->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
+        m_pAnim->SetFinishCallback(DefaultAnimCB, 0);
     }
 }
 
@@ -84,7 +84,7 @@ bool CTaskSimpleHitHead::MakeAbortable(CPed*, int priority, CEvent*) {
     }
     if (m_pAnim) {
         m_pAnim->blendDelta = -4.0f;
-        m_pAnim->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
+        m_pAnim->SetFinishCallback(DefaultAnimCB, 0);
         m_pAnim = nullptr;
     }
     m_bIsFinished = 1;
@@ -104,7 +104,7 @@ int CTaskSimpleEvasiveStep::GetTaskType() { return 501; }
 // 0x6796b0
 CTaskSimpleEvasiveStep::~CTaskSimpleEvasiveStep() {
     if (m_Assoc) {
-        m_Assoc->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
+        m_Assoc->SetFinishCallback(DefaultAnimCB, 0);
     }
     if (m_Entity) {
         m_Entity->CleanUpOldReference(&m_Entity);
@@ -118,7 +118,7 @@ bool CTaskSimpleEvasiveStep::MakeAbortable(CPed*, int priority, CEvent*) {
         return false;
     if (m_Assoc) {
         m_Assoc->blendDelta = -4.0f;
-        m_Assoc->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
+        m_Assoc->SetFinishCallback(DefaultAnimCB, 0);
         m_Assoc = 0;
     }
     return true;
@@ -158,7 +158,7 @@ CTask* CTaskComplexEvasiveStep::CreateSubTask(int type) {
     CTask* result = 0;
     switch (type) {
         case 902:
-            result = new CTaskSimpleAchieveHeading(AngleArg_679(GetRadianAngleBetweenPoints_54cae0(-m_MoveDir.x, -m_MoveDir.y, 0.0f, 0.0f)), 2.0f, 0.2f);
+            result = new CTaskSimpleAchieveHeading(AngleArg_679(GetRadianAngleBetweenPoints(-m_MoveDir.x, -m_MoveDir.y, 0.0f, 0.0f)), 2.0f, 0.2f);
             break;
         case 501:
             result = new CTaskSimpleEvasiveStep(m_Entity);
@@ -206,7 +206,7 @@ CTaskSimpleEvasiveDive::~CTaskSimpleEvasiveDive() {
         m_ToEvade->CleanUpOldReference((CEntity**)&m_ToEvade);
     }
     if (m_DiveAnim) {
-        m_DiveAnim->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
+        m_DiveAnim->SetFinishCallback(DefaultAnimCB, 0);
         return;
     }
 }
@@ -294,7 +294,7 @@ CTask* CTaskComplexEvasiveDiveAndGetUp::CreateSubTask(int type) {
     CTask* task = 0;
     switch (type) {
         case 902:
-            task = new CTaskSimpleAchieveHeading(AngleArg_679(GetRadianAngleBetweenPoints_54cae0(m_DiveDir.x, m_DiveDir.y, 0.0f, 0.0f)), 2.0f, 0.2f);
+            task = new CTaskSimpleAchieveHeading(AngleArg_679(GetRadianAngleBetweenPoints(m_DiveDir.x, m_DiveDir.y, 0.0f, 0.0f)), 2.0f, 0.2f);
             break;
         case 503:
             task = new CTaskSimpleEvasiveDive(m_EvadeVeh);
@@ -832,7 +832,7 @@ __declspec(noinline) CTask* CTaskComplexWalkRoundBuildingAttempt::CreateSubTask(
             direction.y = waypoint.y - pos.y;
             direction.z = waypoint.z - pos.z;
             direction.Normalise();
-            float heading = GetRadianAngleBetweenPoints_54cae0(direction.x, direction.y, 0.0f, 0.0f);
+            float heading = GetRadianAngleBetweenPoints(direction.x, direction.y, 0.0f, 0.0f);
             heading = LimitAngle(heading);
             result = new CTaskSimpleAchieveHeading(heading, 1.0f, 0.1f);
             break;
@@ -933,7 +933,7 @@ CTask* CTaskComplexEvasiveCower::CreateSubTask(int type) {
     CTask* result = 0;
     switch (type) {
         case 902:
-            result = new CTaskSimpleAchieveHeading(AngleArg_679(GetRadianAngleBetweenPoints_54cae0(-m_Pos.x, -m_Pos.y, 0.0f, 0.0f)), 2.0f, 0.2f);
+            result = new CTaskSimpleAchieveHeading(AngleArg_679(GetRadianAngleBetweenPoints(-m_Pos.x, -m_Pos.y, 0.0f, 0.0f)), 2.0f, 0.2f);
             break;
         case 412:
             result = new CTaskSimpleCower();
@@ -1574,7 +1574,7 @@ CTask* CTaskComplexWalkRoundObject::CreateFirstSubTask(CPed* p) {
     route = m_pointRoute;
     float x = route->points[0].x - position->x;
     float y = route->points[0].y - position->y;
-    float heading = GetRadianAngleBetweenPoints_54cae0(x, y, 0.0f, 0.0f);
+    float heading = GetRadianAngleBetweenPoints(x, y, 0.0f, 0.0f);
     heading = LimitAngle(heading);
     return new CTaskSimpleAchieveHeading(heading, 1.0f, 0.2f);
 }
@@ -1997,7 +1997,7 @@ CTask* CTaskComplexWalkRoundCar::CreateFirstSubTask(CPed* p) {
     const CVector& waypoint = m_Route->points[0];
     const float x = waypoint.x - updatedPos.x;
     const float y = waypoint.y - updatedPos.y;
-    float heading = GetRadianAngleBetweenPoints_54cae0(x, y, 0.0f, 0.0f);
+    float heading = GetRadianAngleBetweenPoints(x, y, 0.0f, 0.0f);
     heading = LimitAngle(heading);
     return new CTaskSimpleAchieveHeading(heading, 1.0f, 0.1f);
 }

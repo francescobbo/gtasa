@@ -85,7 +85,7 @@ extern void TakeControlNoEntity(void* pos, int a, int b);                       
 bool GetIsTimeInRange(unsigned char on, unsigned char off); // 0x53aff0
 void Func_54c2f0(int unused, bool flush); // 0x54c2f0
 extern float LimitAngle(float angle);                                                                                                                     // 0x54ca40
-extern float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2);                                                                                            // 0x54cae0
+extern float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2);                                                                                            // 0x54cae0
 void Func_5788f0(int v, char instant); // 0x5788f0
 extern void Func_578940(char a);                                                                                                                           // 0x578940
 float Func_57a4c0(CVector pos); // 0x57a4c0 (TimeCycle.cpp; the callers copy a CVector)
@@ -248,7 +248,7 @@ void __stdcall Func_441d30(CPed* ped) {
             float dy = leaderPos->y - memberPos->y;
             CVector diffv = CVector(dx, dy, 0.0f);
             diffv.Normalise();
-            float heading = GetRadianAngleBetweenPoints_54cae0(diffv.x, diffv.y, 0.0f, 0.0f);
+            float heading = GetRadianAngleBetweenPoints(diffv.x, diffv.y, 0.0f, 0.0f);
             heading = LimitAngle(heading);
             member->Teleport(target, 0); // vtable slot 14 (0x38) is CPed::Teleport
             member->m_intelligence->FlushImmediately(false);

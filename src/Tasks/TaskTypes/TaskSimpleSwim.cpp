@@ -86,9 +86,9 @@ CTaskSimpleSwim::~CTaskSimpleSwim() {
 }
 
 float LimitAngle(float a);                                                        // 0x54ca40
-float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
 char IsOtherPlayerPed(const CPed* ped);                                           // 0x444dd0
-bool Func_444bb0(CPed* ped, CVector dir, float f);                                // 0x444bb0
+bool IsPlayerAllowedToGoInThisDirection(CPed* ped, CVector dir, float f);                                // 0x444bb0
 float __CIpow();                                                                  // 0x854b20 (x87 result)
 
 static __forceinline float Clamp1(float v) { return v < -1.0 ? -1.0f : (v > 1.0 ? 1.0f : v); }
@@ -175,7 +175,7 @@ void CTaskSimpleSwim::ProcessControlInput(CPed* ped) {
         if (IsOtherPlayerPed(ped)) {
             other = true;
             if (len >= 0.0f) {
-                float a = GetRadianAngleBetweenPoints_54cae0(0.0f, 0.0f, -turn, pitch);
+                float a = GetRadianAngleBetweenPoints(0.0f, 0.0f, -turn, pitch);
                 a = LimitAngle(a - gCamera.Orientation);
                 CVector dir;
                 dir.x = -sin(a); // 0x854480
@@ -191,7 +191,7 @@ void CTaskSimpleSwim::ProcessControlInput(CPed* ped) {
                 float nr = cur + diff * 0.08f * gTimeStep;
                 ped->m_fAimingRotation = nr;
                 ped->m_fAimingRotation = WrapPi(nr);
-                if (Func_444bb0(ped, dir, 0.0f)) {
+                if (IsPlayerAllowedToGoInThisDirection(ped, dir, 0.0f)) {
                     CMatrix* m = ped->m_matrix;
                     turn = DotProduct(dir, m->right) * len;
                     pitch = DotProduct(dir, m->up) * -len;
@@ -390,7 +390,7 @@ void CTaskSimpleSwim::Func_6b64c0(CPed* ped) {
 void Func_573620(char a, char b); // 0x573620
 float g_949228 = -35.0f; // 0x949228 (-35.0)
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
-void RequestModel_408b00(int id, int flags);                                             // 0x408b00
+void RequestModel(int id, int flags);                                             // 0x408b00
 
 // name from Android CTaskSimpleSwim::ProcessSwimAnims (idle swim anim blend, weapon fx kill, underwater check)
 // 0x6b6900
@@ -430,7 +430,7 @@ void CTaskSimpleSwim::ProcessSwimAnims(CPed* ped) {
             CAnimManager::AddAnimBlockRef(idx);
             m_bAnimBlockRefAdded = 1;
         } else {
-            RequestModel_408b00(idx + 25575, 8);
+            RequestModel(idx + 25575, 8);
         }
     }
     if (!field_8 || !m_bAnimBlockRefAdded)
@@ -763,11 +763,12 @@ void CTaskSimpleSwim::ProcessSwimmingResistance(CPed* ped) {
         p->m_vecMoveSpeed.z = 0.0f;
 }
 
+// name: Android CTaskSimpleSwim::ApplyRollAndPitch(CPed*)
 // 0x6b7940
 // Draft, not matched. Places the swim camera/ped frame for the climb: the task's climb point and
 // heading (+0x24, +0x28, +0x2c, +0x30) go to the ped's frame (+0x48c), then the view starts (0x5b1xxx matrix work).
 // The CMatrix temporaries and their destructor calls are not tied to objects here.
-void CTaskSimpleSwim::Func_6b7940(CPed* ped) {
+void CTaskSimpleSwim::ApplyRollAndPitch(CPed* ped) {
     float ang[2] = {this->m_fAimingRotation, this->m_fUpperTorsoRotationX};
     ped->m_pedIK.Func_619d50(ped->m_apBones[4], ang, false);
     RwObject* root = ped->m_rwObject;
@@ -823,12 +824,12 @@ void CTaskSimpleSwim::Func_6b7ae0(CPed* ped) {
             CFxSystem* ripple = gFxManager.CreateFxSystemByName("water_ripples", (CVector*)zero, fx, false);
             this->m_pFxSystem = ripple;
             if (ripple) {
-                ripple->Func_4b1f40();
+                ripple->CopyParentMatrix();
                 ripple->Play();
             }
         }
         if (this->m_pFxSystem != 0) {
-            this->m_pFxSystem->Func_4b1c70(fx);
+            this->m_pFxSystem->SetMatrix(fx);
             this->m_pFxSystem->SetLocalParticles(1);
         }
         RwMatrixDestroy(fx);
@@ -849,7 +850,7 @@ void CTaskSimpleSwim::Func_6b7ae0(CPed* ped) {
         float v58[3] = {0.0f, 0.0f, 0.0f};
         float v34[3] = {0.0f, 0.0f, 0.0f};
         gFx.prt_wake->AddParticle((CVector*)v34, (CVector*)v58, 0.0f, &buf74, b + (float)180.0, 1.2f, 0.6f, false);
-        (&p->m_audio)->Func_4ed9e0(0x4c, 0.0f, 1.0f, 0, 0, 0, 0);
+        (&p->m_audio)->AddAudioEvent(0x4c, 0.0f, 1.0f, 0, 0, 0, 0);
         if (state != 2)
             return;
         RpHAnimHierarchy* root = (RpHAnimHierarchy*)GetAnimHierarchyFromSkinClump(p->m_rwObject);
@@ -864,28 +865,28 @@ void CTaskSimpleSwim::Func_6b7ae0(CPed* ped) {
             CFxSystem* fx = gFxManager.CreateFxSystemByName("water_swim", b18, 0, false);
             if (fx) {
                 fx->PlayAndKill();
-                (&p->m_audio)->Func_4ed9e0(0x4a, 0.0f, 1.0f, 0, 0, 0, 0);
+                (&p->m_audio)->AddAudioEvent(0x4a, 0.0f, 1.0f, 0, 0, 0, 0);
             }
         }
         if (Abs6b(b22->z - wz) < (float)0.05000000074505806) {
             CFxSystem* fx = gFxManager.CreateFxSystemByName("water_swim", b22, 0, false);
             if (fx) {
                 fx->PlayAndKill();
-                (&p->m_audio)->Func_4ed9e0(0x4a, 0.0f, 1.0f, 0, 0, 0, 0);
+                (&p->m_audio)->AddAudioEvent(0x4a, 0.0f, 1.0f, 0, 0, 0, 0);
             }
         }
         if (Abs6b(b35->z - wz) < (float)0.05000000074505806) {
             CFxSystem* fx = gFxManager.CreateFxSystemByName("water_swim", b35, 0, false);
             if (fx) {
                 fx->PlayAndKill();
-                (&p->m_audio)->Func_4ed9e0(0x4a, 0.0f, 1.0f, 0, 0, 0, 0);
+                (&p->m_audio)->AddAudioEvent(0x4a, 0.0f, 1.0f, 0, 0, 0, 0);
             }
         }
         if (Abs6b(b2b->z - wz) < (float)0.05000000074505806) {
             CFxSystem* fx = gFxManager.CreateFxSystemByName("water_swim", b2b, 0, false);
             if (fx) {
                 fx->PlayAndKill();
-                (&p->m_audio)->Func_4ed9e0(0x4a, 0.0f, 1.0f, 0, 0, 0, 0);
+                (&p->m_audio)->AddAudioEvent(0x4a, 0.0f, 1.0f, 0, 0, 0, 0);
             }
         }
         return;
@@ -919,7 +920,7 @@ void CTaskSimpleSwim::Func_6b7ae0(CPed* ped) {
         this->m_bTriggerWaterSplash = 1;
         ev = 0x4b;
     }
-    (&p->m_audio)->Func_4ed9e0((int)ev, 0.0f, 1.0f, 0, 0, 0, 0);
+    (&p->m_audio)->AddAudioEvent((int)ev, 0.0f, 1.0f, 0, 0, 0, 0);
 }
 
 // 0x6b7a70
@@ -927,7 +928,7 @@ void CTaskSimpleSwim::StartRipplesFx(int unused, float* parent) {
     float pos[3] = {0.0f, 0.0f, 0.0f};
     m_pFxSystem = gFxManager.CreateFxSystemByName("water_ripples", (CVector*)pos, (RwMatrix_fx*)parent, false);
     if (m_pFxSystem) {
-        m_pFxSystem->Func_4b1f40();
+        m_pFxSystem->CopyParentMatrix();
         m_pFxSystem->Play();
     }
 }
@@ -1080,7 +1081,7 @@ bool CTaskSimpleSwim::ProcessPed(CPed* p) {
                 if (a)
                     v = (float)(a->speed * a->blendAmount + 1.0);
             }
-            ((CPlayerPed*)ped)->Func_627620(flag, v);
+            ((CPlayerPed*)ped)->HandlePlayerBreath(flag, v);
             if (field_8 && m_nSwimState != 4) {
                 double breath = ped->m_playerData->m_fBreath;
                 if (GetStatModifier(8) * 0.5 > breath)

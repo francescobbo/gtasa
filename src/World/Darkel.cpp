@@ -173,7 +173,7 @@ void CDarkel::Update() {
     int remain = CDarkel::TimeLimit + CDarkel::TimeOfFrenzyStart - now;
     if ((remain <= 0 && CDarkel::TimeLimit >= 0) || (st == 4 && !gPlayerInfos[1].m_ped)) {
         if (st == 4) {
-            gGameLogicGameState = 3;
+            CGameLogic::GameState = 3;
             gTimeOfLastEvent = now;
         }
         CDarkel::Status = 3;
@@ -196,7 +196,7 @@ void CDarkel::Update() {
     if (CDarkel::KillsNeeded > 0)
         return;
     if (st == 4) {
-        gGameLogicGameState = (char)st;
+        CGameLogic::GameState = (char)st;
         gTimeOfLastEvent = now;
     }
     CDarkel::Status = 2;
@@ -225,7 +225,7 @@ void CDarkel::ResetOnPlayerDeath() {
 // 0x440530
 void CDarkel::FailKillFrenzy() {
     if (CDarkel::Status == 4) {
-        gGameLogicGameState = 3;
+        CGameLogic::GameState = 3;
         gTimeOfLastEvent = gTimeMs;
     }
     SetHelpMessage(0, 1, 0, 0);
@@ -378,7 +378,7 @@ LAB_0044019f:
         ped = FindPlayerPed((-1));
         iVar6 = ped->m_weapons[ped->m_currentWeaponSlot].type;
         ped = FindPlayerPed((-1));
-        ped->Func_628270(iVar6);
+        ped->MakeChangesForNewWeapon(iVar6);
     }
     return;
 }
@@ -476,7 +476,7 @@ void CDarkel::StartFrenzy(int weaponType, int timeLimit, unsigned short killsNee
             if (p != 0) {
                 ((CPed*)FindPlayerPed(i))->GiveWeapon(actualWeapon, 30000, 1);
                 FindPlayerPed(i)->SetCurrentWeapon(actualWeapon);
-                FindPlayerPed(i)->Func_628270(actualWeapon);
+                FindPlayerPed(i)->MakeChangesForNewWeapon(actualWeapon);
             }
         }
 

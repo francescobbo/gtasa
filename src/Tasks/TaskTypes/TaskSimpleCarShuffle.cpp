@@ -36,7 +36,7 @@ CTaskSimpleCarShuffle::~CTaskSimpleCarShuffle() {
     if (m_Car)
         m_Car->CleanUpOldReference((CEntity**)&m_Car);
     if (m_Anim)
-        m_Anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        m_Anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
 }
 
 // 0x66b950
@@ -76,4 +76,4 @@ bool CTaskSimpleCarShuffle::ProcessPed(CPed* ped) {
     return false;
 }
 
-void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
+void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback

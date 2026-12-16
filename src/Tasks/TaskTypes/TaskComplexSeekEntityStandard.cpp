@@ -12,7 +12,7 @@
 
 bool PedsInSameGroup(CPed* a, CPed* b);                                       // 0x613ac0
 bool Func_624a40(CVector* pos);                                                   // 0x624a40
-float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
 float LimitAngle(float a);                                                        // 0x54ca40
 
 
@@ -189,8 +189,8 @@ CTask* CTaskComplexSeekEntity<T>::ControlSubTask(CPed* p) {
                 InvertMatrix(veh->m_matrix, &inv);
                 CVector local;
                 local.FromMultiply3x3(&inv, &off);
-                float heading = LimitAngle(GetRadianAngleBetweenPoints_54cae0(dir.x, dir.y, 0.0f, 0.0f));
-                ped->Func_6040f0(veh, local, (unsigned short)heading, 0.2f,
+                float heading = LimitAngle(GetRadianAngleBetweenPoints(dir.x, dir.y, 0.0f, 0.0f));
+                ped->AttachPedToEntity(veh, local, (unsigned short)heading, 0.2f,
                                  ped->m_weapons[ped->m_currentWeaponSlot].type);
                 return (CTask*)CreateSubTask(0xcb, ped);
             }

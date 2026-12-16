@@ -276,7 +276,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
     CPlayerPedData* pd = ped->m_playerData;
     if (pd) {
         CEntity* dc = ped->m_collisionEntity;
-        if ((dc->m_type == 1 || dc->m_type == 4) && pd->m_pPedClothesDesc->Func_5bb690()) {
+        if ((dc->m_type == 1 || dc->m_type == 4) && pd->m_pPedClothesDesc->HasBalaclava()) {
             dc = ped->m_collisionEntity;
             unsigned char t = dc->m_type;
             float level;

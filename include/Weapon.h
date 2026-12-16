@@ -84,7 +84,7 @@ public:
     void Func_443e00(char a0);                                                                                           // 0x443e00 m_bFirstPersonWeaponModeSelected = a0
     CWeapon(int type, int ammo) throw();                                                                                         // 0x76df20
     bool FireInstantHit(CEntity* owner, CVector* a, CVector* b, CEntity* target, CVector* c, CVector* d, bool p6, bool p7); // 0x772e30 (fires)
-    void FireAreaEffect_76e050(CVehicle* owner, void* origin, void* dir, float a);                                                  // 0x76e050
+    void FireAreaEffect(CVehicle* owner, void* origin, void* dir, float a);                                                  // 0x76e050
     unsigned char FireProjectile(CEntity* owner, CVector* pos, CEntity* target, CVector* p4, float force);                                    // 0x774610 (from WeaponProjectiles.cpp)
     bool Func_76da70(CVector* out, float* outDist);                                                                     // 0x76da70 the camera's aim line hit point (from WeaponProjectiles.cpp)
     bool FireSniper(CPed* ped, CEntity* a2, CVector* a3);                                                                        // 0x76edb0 (from WeaponProjectiles.cpp; ret 0xc, a2/a3 unused)
@@ -117,7 +117,7 @@ public:
             char field_15;  // +0x15
         };
     };
-    class CFxSystem* m_pFxSystem; // +0x18 the weapon's effect (0x61dd90 calls its Func_4b1c70 with the held weapon's matrix) (gta-reversed: m_pFxSystem, by use)
+    class CFxSystem* m_pFxSystem; // +0x18 the weapon's effect (0x61dd90 calls its SetMatrix with the held weapon's matrix) (gta-reversed: m_pFxSystem, by use)
 };
 typedef char CWeapon_size_check[sizeof(CWeapon) == 0x1c || sizeof(void*) != 4 ? 1 : -1];
 extern CWeapon gSavedWeapons[13]; // 0x9e2458 a copy of the player's 13 weapon slots (0x444a90 saves them, 0x4456e0 / 0x444ac0 give them back); defined in GangWars.cpp

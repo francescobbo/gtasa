@@ -77,7 +77,7 @@ extern int gGameLogicState; // 0x9e2358
 extern char gbLARiots;                                                                                // 0xbffc14
 bool TestSegments2D(float px, float py, float dx, float dy, float qx, float qy, float ex, float ey); // 0x412340
 
-float Func_56f540(unsigned short stat); // 0x56f540
+float GetStatValue(unsigned short stat); // 0x56f540
 // game logic per frame (CGameLogic::Update-like; name unproven): two-player distance warnings, player
 // wasted (state 1) / busted (state 2) / too far apart (3) / 4, then the respawn after the fade
 extern char gCutsceneProcessing;                                                                                 // 0xbd6f3e
@@ -213,8 +213,8 @@ int GetRandomOrderItem(int);                                                    
 float Func_586140(CZone* a, CZone* b);                                                                  // 0x586140
 int _ftol2_sse();                                                                                       // 0x853e30
 int SetCoordBlip(unsigned char type, CVector pos, int unused, unsigned char display, const char* name); // 0x5a09f0 (the original pushes a 5th argument here, the script name; the callee never reads it)
-void SetBlipSprite(int handle, char v);                                                                 // 0x5a0f50
-void RequestModel_408b00(int id, int flags);                                                            // 0x408b00
+void SetBlipSprite(int handle, int v);                                                                 // 0x5a0f50
+void RequestModel(int id, int flags);                                                            // 0x408b00
 char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, float dist, float range, CVector* out, CNodeAddress* nodeA,
                     CNodeAddress* nodeB, float* t, bool cars, int noClosest);             // 0x425a60
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit);                     // 0x582a50
@@ -319,9 +319,9 @@ class CBoat;
 // entity released by type, and the ped-type relationships 24..31 cleared
 extern CAudioEngine AudioEngine;                               // 0x93c998
 extern CFireMgr gFireManager;                                  // 0xbff250
-void Func_706060(char a0);                                     // 0x706060
-void Func_706e20();                                            // 0x706e20
-void Func_701af0(char on);                                     // 0x701af0
+void DisableRandomTrains(char a0);                                     // 0x706060
+void ReleaseMissionTrains();                                            // 0x706e20
+void SwitchAmbientPlanes(bool on);                                     // 0x701af0
 void Func_585ee0(bool off);                                    // 0x585ee0
 void ClearSpecificZonesToTriggerGangWar();                     // 0x446f00
 void Func_44bb30(char a0);                                     // 0x44bb30
@@ -393,7 +393,7 @@ void Func_44d3c0();
 bool Func_469de0();
 extern CWeapon gSavedWeapons[13];
 extern int gEntryExitStackPosn;
-unsigned char gGameLogicGameState; // 0x9e2307 name: Android CGameLogic::GameState (InitAtStartOfGame order)
+unsigned char CGameLogic::GameState; // 0x9e2307 name: Android CGameLogic::GameState (InitAtStartOfGame order)
 int gTimeOfLastEvent;           // 0x9e2360 name: Android CGameLogic::TimeOfLastEvent
 unsigned int gPrintFocusHelpTimer;  // 0x9e2368 name: Android CGameLogic::nPrintFocusHelpTimer
 unsigned int gPrintFocusHelpCounter;  // 0x9e236c name: Android CGameLogic::nPrintFocusHelpCounter
@@ -536,7 +536,7 @@ void InitAtStartOfGame() {
     gActivePlayers = 1;
     gGameLogicState = 0;
     gNumAfterDeathStartPoints = 0;
-    gGameLogicGameState = 0;
+    CGameLogic::GameState = 0;
     gTimeOfLastEvent = 0;
     gPrintFocusHelpTimer = 0;
     gPrintFocusHelpCounter = 0;
@@ -549,7 +549,7 @@ void Func_443e90() {
 
     iVar1 = gTimeMs;
     gPlayerInfos[gPlayerIndex].m_nPlayerState = 1;
-    gGameLogicGameState = 1;
+    CGameLogic::GameState = 1;
     gTimeOfLastEvent = iVar1 + -0xbb9;
     gCamera.SetFadeColour('\0', '\0', '\0');
     gCamera.Fade(4.0f, 0);
@@ -722,7 +722,7 @@ void CheckRestrictedAreas(char force) {
     CWanted* w = pd->m_playerData ? pd->m_playerData->m_pWanted : 0;
     if (w->m_WantedLevel >= 4)
         return;
-    if (Func_56f540(0xb5) < 1.0f) {
+    if (GetStatValue(0xb5) < 1.0f) {
         CVector* p = FindPlayerCoors(&t, -1);
         if (IsPointWithinLineArea(&gAreaLasVegas[0][0], 10, p->x, p->y, p->z)) {
             ((CPed*)FindPlayerPed(-1))->SetWantedLevel(4);
@@ -730,7 +730,7 @@ void CheckRestrictedAreas(char force) {
                 FindPlayerWanted(-1)->m_LastTimeWantedLevelChanged = 0;
         }
     }
-    if (Func_56f540(0xb5) <= 0.0f) {
+    if (GetStatValue(0xb5) <= 0.0f) {
         CVector* p = FindPlayerCoors(&t, -1);
         if (IsPointWithinLineArea(&gAreaSanFran[0][0], 9, p->x, p->y, p->z)) {
             ((CPed*)FindPlayerPed(-1))->SetWantedLevel(4);
@@ -742,13 +742,13 @@ void CheckRestrictedAreas(char force) {
 
 // Horizontal distance and three-dimensional displacement to the nearest currently restricted point.
 // 0x444580
-float TrainScriptProximity_444580(CVector position, CVector velocity, char bothDirections, CVector* out) {
+float TrainScriptProximity(CVector position, CVector velocity, char bothDirections, CVector* out) {
     float closest = 100000.0f;
-    if (Func_56f540(0xb5) == 0.0f)
+    if (GetStatValue(0xb5) == 0.0f)
         ConsiderTrainRestriction_444(82.0, -1021.0, position, velocity, bothDirections, out, closest);
-    if (Func_56f540(0xb5) == 1.0f)
+    if (GetStatValue(0xb5) == 1.0f)
         ConsiderTrainRestriction_444(-1568.0, 537.0, position, velocity, bothDirections, out, closest);
-    if (Func_56f540(0xb5) <= 1.0f)
+    if (GetStatValue(0xb5) <= 1.0f)
         ConsiderTrainRestriction_444(2770.0, 277.0, position, velocity, bothDirections, out, closest);
     return closest;
 }
@@ -850,8 +850,9 @@ CWeapon::CWeapon() {
     field_14 = 0;
     m_pFxSystem = 0;
 }
+// name: Android CGameLogic::IsPlayerAllowedToGoInThisDirection(CPlayerPed*, CVector, float)
 // 0x444bb0
-bool Func_444bb0(CPed* ped, CVector dir, float f) {
+bool IsPlayerAllowedToGoInThisDirection(CPed* ped, CVector dir, float f) {
     if (!gPlayerInfos[0].m_ped || !gPlayerInfos[1].m_ped || !gLimitPlayerDistance)
         return true;
     if ((unsigned)g2PlayerPedInFocus < 2) {
@@ -1181,7 +1182,7 @@ void ResetStuffUponResurrection() {
     gCountDownToPedsAtStart = 10;
     CPad::GetPad(gPlayerIndex)->DisablePlayerControls = 0;
     ped2->RemoveAllWeapons();
-    gGameLogicGameState = 0;
+    CGameLogic::GameState = 0;
     gTimeOfLastEvent = 0;
 }
 
@@ -1204,8 +1205,8 @@ void UpdateGameLogic() {
         CVector df = Sub_445(*b, *a);
         float d = sqrt(df.x * df.x + df.y * df.y);
         if (d > 100.0) {
-            if (gGameLogicGameState != 3) {
-                gGameLogicGameState = 3;
+            if (CGameLogic::GameState != 3) {
+                CGameLogic::GameState = 3;
                 gTimeOfLastEvent = gTimeMs;
             }
         } else if (85.0f < d && gLastTwoPlayerDistance <= 85.0f)
@@ -1238,7 +1239,7 @@ void UpdateGameLogic() {
         if (st == 0x37 || (st == 0x36 && (ped->m_nFourthPedFlags & 0x20))) {
             ped->ClearAdrenaline();
             pi->KillPlayer();
-            gGameLogicGameState = 1;
+            CGameLogic::GameState = 1;
             gTimeOfLastEvent = gTimeMs;
         }
         ped = pi->m_ped;
@@ -1247,7 +1248,7 @@ void UpdateGameLogic() {
             ped->ClearAdrenaline();
             pi->ArrestPlayer();
             ((CPed*)pi->m_ped)->Say(0xf, 0x8fc, 1.0f, 1, 1, 1);
-            gGameLogicGameState = 2;
+            CGameLogic::GameState = 2;
             gTimeOfLastEvent = gTimeMs;
             if (i == 1 && !gBigMessage[2][0]) {
                 const char* busted = gText.Get("BUSTED");
@@ -1257,7 +1258,7 @@ void UpdateGameLogic() {
     }
     CPlayerInfo* pi = &gPlayerInfos[0];
     CVector t1, t2, t3;
-    switch (gGameLogicGameState) {
+    switch (CGameLogic::GameState) {
         unsigned el1;
         case 1:
             Func_775fc0_445();
@@ -1277,7 +1278,7 @@ void UpdateGameLogic() {
                     TakeMoney_445(100);
             }
             pi->m_nPlayerState = 0;
-            gGameLogicGameState = 0;
+            CGameLogic::GameState = 0;
             RestartPlayer_445(1, t1, pos, rp, heading);
             if (!gFadeInAfterNextDeath)
                 gFadeInAfterNextDeath = 1;
@@ -1303,7 +1304,7 @@ void UpdateGameLogic() {
             if (el < 4000 || gCamera.m_bFading)
                 break;
             pi->m_nPlayerState = 0;
-            gGameLogicGameState = 0;
+            CGameLogic::GameState = 0;
             if (!gPlayerInfos[0].m_ped || !gPlayerInfos[1].m_ped) {
                 int fine;
                 switch (pi->m_PlayerData.m_pWanted->m_WantedLevel) {
@@ -1341,7 +1342,7 @@ void UpdateGameLogic() {
             if (gCamera.m_bFading)
                 break;
             pi->m_nPlayerState = 0;
-            gGameLogicGameState = 0;
+            CGameLogic::GameState = 0;
             RestartPlayer_445(3, t3, pos, rp, heading);
             gCamera.SetFadeColour(0, 0, 0);
             gCamera.Fade(3.0f, 1);

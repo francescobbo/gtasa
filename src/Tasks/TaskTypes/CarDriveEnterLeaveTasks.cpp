@@ -308,7 +308,7 @@ CTaskSimpleCarDrive::CTaskSimpleCarDrive(CVehicle* veh, CLineUp* a1, int a2) {
 // 0x65fc40
 int CTaskSimpleCarDrive::GetTaskType() { return 709; }
 
-void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0 (the callback)
+void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0 (the callback)
 
 // 0x65fc50
 CTaskSimpleCarDrive::~CTaskSimpleCarDrive() {
@@ -320,7 +320,7 @@ CTaskSimpleCarDrive::~CTaskSimpleCarDrive() {
         m_pTaskUtilityLineUpPedWithCar = 0;
     }
     if (field_5c & 0x20) {
-        m_pAnimCloseDoorRolling->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
+        m_pAnimCloseDoorRolling->SetFinishCallback(DefaultAnimCB, 0);
         if (m_pVehicle)
             m_pVehicle->ClearGettingOutFlags(1);
     }

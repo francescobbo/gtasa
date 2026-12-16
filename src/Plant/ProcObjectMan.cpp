@@ -46,8 +46,9 @@ void CObject::Func_5b9e80(float a0) { m_airResistance = a0; }
 // 0x5b9e90
 void CObject::Func_5b9e90(float a0) { m_buoyancyConstant = a0; } // the original stores the float's bits
 
+// name from behaviour: stores (x, y, z) in m_vecCentreOfMass
 // 0x5b9ea0
-void CObject::Func_5b9ea0(float a0, float a1, float a2) throw() {
+void CObject::SetCentreOfMass(float a0, float a1, float a2) throw() {
     CVector v;
     v.x = a0;
     v.y = a1;

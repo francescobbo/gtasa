@@ -1187,8 +1187,9 @@ void UpdateCarCount(CVehicle* v, char remove) {
     }
 }
 
+// name: Android CCarCtrl::MapCouldMoveInThisArea(float, float)
 // 0x4258f0
-bool Func_4258f0(float x, float y) { return false; } // the callers push two floats and pop 8 (0x6e0377, 0x6e84e8, 0x70a0a1)
+bool MapCouldMoveInThisArea(float x, float y) { return false; } // the callers push two floats and pop 8 (0x6e0377, 0x6e84e8, 0x70a0a1)
 
 // a factor per value: -1 0.5, 0 0.65, 2 2.3, else 1
 // 0x425920

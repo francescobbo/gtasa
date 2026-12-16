@@ -146,7 +146,7 @@ float LimitAngle(float x) {
 // the angle (0..2pi) of the direction (x, y)
 // the heading from (x1, y1) to (x2, y2) (re3: CGeneral::GetRadianAngleBetweenPoints)
 // 0x54cae0
-float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2) {
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2) {
     float x = x2 - x1;
     float y = y2 - y1;
     if (y == 0.0f)
@@ -199,7 +199,7 @@ float GetATanOfXY(float x, float y) {
 // CGeneral::GetNodeHeadingFromVector)
 // 0x54cd90
 unsigned char GetNodeHeadingFromVector(float x, float y) {
-    float a = GetRadianAngleBetweenPoints_54cae0(x, y, 0.0f, 0.0f);
+    float a = GetRadianAngleBetweenPoints(x, y, 0.0f, 0.0f);
     if (a < 0.0f)
         a = (a + TWO_PI);
     a = (TWO_PI - a + (PI / 8.0f));
@@ -233,5 +233,5 @@ float Func_54c9d0(float param_1) {
 }
 // 0x54ced0
 float Draft_54ced0(float x1, float y1, float x2, float y2) {
-    return (float)(GetRadianAngleBetweenPoints_54cae0(x1, y1, x2, y2) * 57.2957763671875);
+    return (float)(GetRadianAngleBetweenPoints(x1, y1, x2, y2) * 57.2957763671875);
 }

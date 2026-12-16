@@ -89,7 +89,7 @@ short gOldWeather; // 0xd0d070 (the record keeps the low bytes)
 float gUnderWaterness; // 0xd0d07c
 float gCamWaterDepth; // 0xd0d080 camera depth under water
 float gWaterFogDensity_d0d088; // 0xd0d088
-float g_d0d090; // 0xd0d090
+float gEarthquake; // 0xd0d090 (name from use (random shake range); Android has CWeather::Earthquake, order not proven)
 CVector gWindDir; // 0xd0d098
 tWindModifier gWindModifiers_d0d110[16]; // 0xd0d110
 float gSunGlare; // 0xd0d030
@@ -1465,7 +1465,7 @@ void SetWeatherRegion_75cc60(CVector* p) {
 // The prt object is set up on the stack; which fx system (gFx.prt_splash) gets the particle is a guess (ecx not recovered).
 // 0x75ce50
 void Func_75ce50() {
-    CFxPrtMult prt(0.67f, 0.65f, 0.55f, 0.25f, 1.0f, 0.0f, 0.2f); // the original constructs it by its ctor (0x4b2990), not SetUp_4b29d0
+    CFxPrtMult prt(0.67f, 0.65f, 0.55f, 0.25f, 1.0f, 0.0f, 0.2f); // the original constructs it by its ctor (0x4b2990), not SetUp
     float* pf = gCamera.m_matrix == 0 ? (&gCamera.m_placement.x) : &gCamera.m_matrix->pos.x;
     float px = pf[0] + gCamera.m_cameraMatrix.up.x * 10.0;
     float py = 10.0 * gCamera.m_cameraMatrix.up.y + pf[1];
@@ -2051,8 +2051,9 @@ heatDone:
 int gNumWindModifiers; // 0xd0d108 name: Android CWindModifiers::Number
 // the push of the type-1 wind sources (within 40 vertically of z + 15, 50 around; fading from 20)
 // added to *dx / *dy with a little noise; false when none applies
+// name: Android CWindModifiers::FindWindModifier(CVector, float*, float*)
 // 0x75efd0
-bool Func_75efd0(CVector pos, float* dx, float* dy) {
+bool FindWindModifier(CVector pos, float* dx, float* dy) {
     float oy = 0.0f;
     bool found = false;
     float ox = 0.0f;
@@ -2619,10 +2620,11 @@ void Func_75cdc0() {
     gNewWeather = c[0];
 }
 
-// 0x75ef10 target: ?Func_75ef10@@YAXMMMHM@Z
+// name: Android CWindModifiers::RegisterOne(CVector, int, float)
+// 0x75ef10 target: ?RegisterOneWindModifier@@YAXMMMHM@Z
 // a record of 0x14 bytes (x, y, z, an int, a float) appended to the 16-entry table at 0xd0d110 when the
 // point (x, y, z) is nearer than 200 to the camera (its matrix position, else the camera position)
-void Func_75ef10(float x, float y, float z, int w, float r) {
+void RegisterOneWindModifier(float x, float y, float z, int w, float r) {
     int n = gNumWindModifiers;
     if (n >= 16)
         return;
@@ -2661,8 +2663,9 @@ CVector* CCullZone::FindCenter(CVector* out) {
 // 0x760860
 unsigned char Cam1stPersonForPlayer() { return (((unsigned char)g_d13770 & 0x4) != 0); }
 
+// name unverified: cull-zone attribute 0x10; Android has CCullZones::NoPolice and PoliceAbandonCars, 0x10 recalled as NoPolice
 // 0x760870
-unsigned char Func_760870() { return (((unsigned char)g_d13770 & 0x10) != 0); }
+unsigned char NoPolice() { return (((unsigned char)g_d13770 & 0x10) != 0); }
 
 
 // Reads a count, then that many geometries (each a chunk 0xf + RpGeometryStreamRead) into a new array.

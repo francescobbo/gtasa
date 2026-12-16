@@ -119,7 +119,7 @@ extern int gGameLogicState; // 0x9e2358
 extern char gbLARiots;                                                                                // 0xbffc14
 bool TestSegments2D(float px, float py, float dx, float dy, float qx, float qy, float ex, float ey); // 0x412340
 
-float Func_56f540(unsigned short stat); // 0x56f540
+float GetStatValue(unsigned short stat); // 0x56f540
 // game logic per frame (CGameLogic::Update-like; name unproven): two-player distance warnings, player
 // wasted (state 1) / busted (state 2) / too far apart (3) / 4, then the respawn after the fade
 extern char gCutsceneProcessing;                                                                                 // 0xbd6f3e
@@ -254,8 +254,8 @@ void InitRandomOrder(int);                                                      
 int GetRandomOrderItem(int);                                                                            // 0x422930
 float Func_586140(CZone* a, CZone* b);                                                                  // 0x586140
 int SetCoordBlip(unsigned char type, CVector pos, int unused, unsigned char display, const char* name); // 0x5a09f0 (the original pushes a 5th argument here, the script name; the callee never reads it)
-void SetBlipSprite(int handle, char v);                                                                 // 0x5a0f50
-void RequestModel_408b00(int id, int flags);                                                            // 0x408b00
+void SetBlipSprite(int handle, int v);                                                                 // 0x5a0f50
+void RequestModel(int id, int flags);                                                            // 0x408b00
 char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, float dist, float range, CVector* out, CNodeAddress* nodeA,
                     CNodeAddress* nodeB, float* t, bool cars, int noClosest);             // 0x425a60
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit);                     // 0x582a50
@@ -298,7 +298,7 @@ extern int gMsgNum1;             // 0x9e3aa0
 extern int gMsgNum2;             // 0x9e3a9c
 
 void WorldAdd(class CEntity* e);               // 0x57c410
-void RequestModel_408b00(int id, int flags);   // 0x408b00
+void RequestModel(int id, int flags);   // 0x408b00
 void RequestVehicleUpgrade(int id, int flags); // 0x409010
 bool HasVehicleUpgradeLoaded(int id);          // 0x407a30
 
@@ -321,14 +321,14 @@ extern unsigned char gPlayerIndex;                                              
 extern unsigned gCarColours[128];                                                      // 0xbc5bc0 (RGBA)
 CVector* FindPlayerCoors(CVector* out, int player);                             // 0x560ce0
 void IncrementStat(unsigned short stat, float v);                               // 0x572cd0
-float Func_56f540(unsigned short stat);                                                // 0x56f540
+float GetStatValue(unsigned short stat);                                                // 0x56f540
 void SetStatValue(unsigned short stat, float v);                                       // 0x570900
-void RequestModel_408b00(int id, int flags);                                           // 0x408b00
+void RequestModel(int id, int flags);                                           // 0x408b00
 float RandomFloat(float lo, float hi);                                                 // 0x41cc40
 void Func_57fcb0(float x0, float y0, float x1, float y1);                              // 0x57fcb0
 void DraftFunc_70ad60_70c3a0(CVehicle* v);                                             // 0x70c3a0
 bool CanBeResprayed_44a890(CVehicle* v);                                               // 0x44a890
-void ShowGarageMessage_44aa80(const char* key, short a, unsigned short time, short b); // 0x44aa80
+void ShowGarageMessage(const char* key, short a, unsigned short time, short b); // 0x44aa80
 void GiveDetonator_44b530();                                                           // 0x44b530
 int StoredCarsIndex_44b9c0(int type);                                                  // 0x44b9c0
 int Func_44d460(char type);                                                            // 0x44d460
@@ -341,7 +341,7 @@ extern char gCamShouldBeOutside;               // 0x9e3a74
 extern float gTimeStep; // 0xc0fd50
 
 extern char gPathAreaRequested_9e6a28[8][8]; // 0x9e6a28
-void RequestModel_408b00(int id, int flags); // 0x408b00
+void RequestModel(int id, int flags); // 0x408b00
 static int ClampPathCoordinate_4511(float coordinate);
 
 void StreamingRemoveModel(int id);                                                // 0x408cd0
@@ -349,7 +349,7 @@ extern char g_9e6a6f;                                                           
 extern unsigned gPrevTimeInMs;                                                  // 0xc0fd6c
 extern unsigned gTimeMs;                                                        // 0xc0fd74
 CVector* FindPlayerCoors(CVector* out, int player);                      // 0x560ce0
-void RequestModel_408b00(int id, int flags);                                    // 0x408b00
+void RequestModel(int id, int flags);                                    // 0x408b00
 void StreamingRemoveModel(int id);                                                // 0x408cd0
 float DistSqPointSegment(const CVector& a, const CVector& b, const CVector& p); // 0x411230
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit);           // 0x582a50 (World.cpp)
@@ -691,7 +691,7 @@ void TiltDoor_44a8e0(CPlaceable* door, float f) {
 // shows a garage message for time ms; the same message while it shows only keeps showing (restarted 500 ms
 // back once older than that)
 // 0x44aa80
-void ShowGarageMessage_44aa80(const char* key, short num1, unsigned short time, short num2) {
+void ShowGarageMessage(const char* key, short num1, unsigned short time, short num2) {
     bool same = strcmp(key, gMsg) == 0;
     unsigned now = gTimeMs;
     unsigned end;
@@ -814,7 +814,7 @@ unsigned char Func_44ad00(short param_1) {
 // by the model's vehicle type, position, forward, flags, upgrades and colours from the record
 // 0x44ad30
 CVehicle* CStoredCar::RestoreCar() {
-    RequestModel_408b00(this->m_wModelIndex, 8);
+    RequestModel(this->m_wModelIndex, 8);
     for (int i = 0; i < 15; i++) {
         short u = m_awCarMods[i];
         if ((unsigned short)u != 0xffff)
@@ -2222,7 +2222,7 @@ void CGarage::Update(int index) {
                     if (gTimeMs <= timer)
                         return;
                     if (type == 4 && gStreamingInfo[364].loadState != 1) {
-                        RequestModel_408b00(0x16c, 2);
+                        RequestModel(0x16c, 2);
                         return;
                     }
                     if (type == 2)
@@ -2276,13 +2276,13 @@ void CGarage::Update(int index) {
                     if (FindPlayerVehicle(-1, false)->m_nVehicleSubType == 10)
                         return;
                     if ((char)FindPlayerVehicle(-1, false)->m_bombFlags & 7) {
-                        ShowGarageMessage_44aa80("GA_5", -1, 4000, -1);
+                        ShowGarageMessage("GA_5", -1, 4000, -1);
                         state = 4;
                         AudioEngine.ReportFrontendAudioEvent(0x11, 0.0f, 1.0f);
                         return;
                     }
                     if (!gNoBombCharge && gPlayerInfos[gPlayerIndex].m_nMoney < 500) {
-                        ShowGarageMessage_44aa80("GA_4", -1, 4000, -1);
+                        ShowGarageMessage("GA_4", -1, 4000, -1);
                         state = 4;
                         AudioEngine.ReportFrontendAudioEvent(0xe, 0.0f, 1.0f);
                         return;
@@ -2300,7 +2300,7 @@ void CGarage::Update(int index) {
                     }
                     if (m_nType != 4)
                         return;
-                    RequestModel_408b00(0x16c, 2);
+                    RequestModel(0x16c, 2);
                     return;
                 case 3:
                     if (SlideDoorOpen())
@@ -2402,7 +2402,7 @@ void CGarage::Update(int index) {
                             goto noMessage;
                     } else
                         key = "GA_22";
-                    ShowGarageMessage_44aa80(key, -1, 4000, -1);
+                    ShowGarageMessage(key, -1, 4000, -1);
                 noMessage:
                     flags |= 4;
                     if (FindPlayerVehicle(-1, false))
@@ -2422,14 +2422,14 @@ void CGarage::Update(int index) {
                     }
                     int ev;
                     if (!CanBeResprayed_44a890(FindPlayerVehicle(-1, false))) {
-                        ShowGarageMessage_44aa80(FindPlayerVehicle(-1, false)->m_nVehicleSubType == 10 ? "GA_1B" : "GA_1", -1, 4000, -1);
+                        ShowGarageMessage(FindPlayerVehicle(-1, false)->m_nVehicleSubType == 10 ? "GA_1B" : "GA_1", -1, 4000, -1);
                         ev = 0xf;
                     reject:
                         state = 4;
                         AudioEngine.ReportFrontendAudioEvent(ev, 0.0f, 1.0f);
                     } else {
                         if (gPlayerInfos[gPlayerIndex].m_nMoney < 100 && !gRespraysAreFree) {
-                            ShowGarageMessage_44aa80("GA_3", -1, 4000, -1);
+                            ShowGarageMessage("GA_3", -1, 4000, -1);
                             ev = 0xe;
                             goto reject;
                         }
@@ -2453,7 +2453,7 @@ void CGarage::Update(int index) {
                         state = 0;
                         AudioEngine.ReportFrontendAudioEvent(0x10, 0.0f, 1.0f);
                         timer = gTimeMs + 2000;
-                        IncrementStat(0xb1, Func_56f540(0xb0));
+                        IncrementStat(0xb1, GetStatValue(0xb0));
                         SetStatValue(0xb0, 0.0f);
                     }
                     if (FindPlayerVehicle(-1, false)) {

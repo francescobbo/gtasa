@@ -221,7 +221,7 @@ char CAERadioTrackManager::GetCurrentRadioStationID() {
     return s;
 }
 
-float Func_56f540(unsigned short a0); // 0x56f540
+float GetStatValue(unsigned short a0); // 0x56f540
 // the radio news: a story (0x93b9e0's +0x... byte at 0xbf226a) becomes due when its stat counter rises
 // (0xb5: mode 1 for 24 h, the others mode 2 for 168 h); mode 3 once the time has passed
 // 0x4f38f0
@@ -237,8 +237,8 @@ void CAERadioTrackManager::CheckForMissionStatsChanges() {
         if (days * 24 - gRadioStatistics.LastGameClockHours + gClockHours >= (int)(unsigned char)gRadioStatistics.TimeoutHours)
             gRadioStatistics.SpecialDJBanterPending = 3;
     }
-    if ((float)gRadioStatistics.CitiesPassed < Func_56f540(0xb5)) {
-        gRadioStatistics.CitiesPassed = (char)(int)Func_56f540(0xb5);
+    if ((float)gRadioStatistics.CitiesPassed < GetStatValue(0xb5)) {
+        gRadioStatistics.CitiesPassed = (char)(int)GetStatValue(0xb5);
         if (gRadioStatistics.CitiesPassed == 1 || gRadioStatistics.CitiesPassed == 2) {
             gRadioStatistics.SpecialDJBanterIndex = gRadioStatistics.CitiesPassed - 1;
             gRadioStatistics.LastGameClockDays = gClockDay;
@@ -252,8 +252,8 @@ void CAERadioTrackManager::CheckForMissionStatsChanges() {
                                     0x134, 0x136, 0x14f, 0x150, 0x151, 0x12e, 0x152, 0x153, 0x154, 0x155, 0x156};
     for (int k = 0; k < 22; k++) {
         char& c = gRadioStatistics.MissionStats[0x15 - k];
-        if ((float)c < Func_56f540(stats[k])) {
-            c = (char)(int)Func_56f540(stats[k]);
+        if ((float)c < GetStatValue(stats[k])) {
+            c = (char)(int)GetStatValue(stats[k]);
             if (c == 1) {
                 gRadioStatistics.LastGameClockDays = gClockDay;
                 gRadioStatistics.LastGameClockHours = gClockHours;
@@ -273,7 +273,7 @@ char CAERadioTrackManager::ChooseTalkRadioShow() {
     char list[0x1f];
     char n = 0;
     memset(list, -1, sizeof(list));
-#define ST(s) Func_56f540(s)
+#define ST(s) GetStatValue(s)
     if (ST(0x136) != 0.0f && ST(0x137) == 0.0f) {
         list[0] = 0xe;
         n = 1;
@@ -398,7 +398,7 @@ int CAERadioTrackManager::ChooseIdentIndex(char station) {
     bool recentlyPlayed;
     do {
         trackId = RandomTrackIndex(gRadioIdentTrackRanges[st][0], gRadioIdentTrackRanges[st][1]);
-        if (station == 6 && trackId == 0x44c && Func_56f540(0x152) == 0.0f)
+        if (station == 6 && trackId == 0x44c && GetStatValue(0x152) == 0.0f)
             continue; // re-picked without counting (as the original)
         int n = tries++;
         recentlyPlayed = false;

@@ -51,7 +51,7 @@
 #include "Placeable.h"
 #include "World.h"
 // Boundary: unproven: car generators, plates, damage, doors, buoyancy and handling (objmap low-medium); split by class.
-float clamp_6f64d0(float v, float c) { return v < -c ? -c : (v > c ? c : v); } // helper of CPanel::Func_6f64d0 (DamageMgr.cpp calls it too)
+float clamp_6f64d0(float v, float c) { return v < -c ? -c : (v > c ? c : v); } // helper of CPanel::ProcessPanel (DamageMgr.cpp calls it too)
 
 extern int gCarCounts[7];
 extern unsigned char gPlayerIndex;
@@ -63,7 +63,7 @@ CVector* FindPlayerCoors(CVector* out, int player);
 extern unsigned char gClockHours;
 extern CIdList gAppropriateCars;
 CZoneInfo* GetZoneInfo(float* pos, CZone** zone);
-void RequestModel_408b00(int id, int flags);
+void RequestModel(int id, int flags);
 bool IsBoatModel(int model);
 float FindGroundZFor2DCoord(float x, float y);
 void WorldAdd(class CEntity* e);
@@ -137,7 +137,7 @@ extern float g_cac920;
 extern float g_cac924;
 extern unsigned int g_cac928;
 
-float g_94b354 = 0.0004f; // 0x94b354
+float gTractionBase_Door = 0.0004f; // 0x94b354 (this unit's copy of a header constant, 0.0004 (header and original name unknown))
 float g_94b358_6f3 = 0.00555556f; // 0x94b358
 
 // 0x6f5ab0
@@ -377,9 +377,10 @@ void CPanel::InitialisePanel(unsigned short param_2, unsigned short param_3, flo
     angularVelocity = CVector(0.0f, 0.0f, 0.0f);
 }
 
+// name: Android CBouncingPanel::ProcessPanel(CVehicle*, RwFrame*, CVector, CVector, float, float)
 // 0x6f64d0
 // shortcut: EH frame (ExceptionList) of the original not reproduced, draft only
-void CPanel::Func_6f64d0(CAutomobile* a2, struct RwFrame* a3, CVector va, CVector vv, float a8, float a9) {
+void CPanel::ProcessPanel(CAutomobile* a2, struct RwFrame* a3, CVector va, CVector vv, float a8, float a9) {
     CPhysical* p2 = (CPhysical*)a2;
     float vin[3] = {vv.x, vv.y, vv.z};
     float local_2c[3], local_38[3], local_44[3];

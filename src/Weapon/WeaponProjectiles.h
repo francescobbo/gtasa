@@ -9,3 +9,8 @@ bool AddExplosion(CEntity* victim, CEntity* creator, int type, CVector pos, int 
 // a projectile of the weapon type thrown / fired by creator (false when all 32 records are busy)
 bool AddProjectile(CEntity* creator, int type, CVector pos, float force, CVector* dir,
                           CEntity* target); // 0x76aeb0
+
+// Defined in WeaponProjectiles.cpp
+class CPed;
+void DoTankDoomAiming(CEntity* e, CPed* ped, float* from, float* to); // 0x7701d0 (WeaponProjectiles.cpp)
+void FireOneInstantHitRound(CVector* a, CVector* b, unsigned c); // 0x770fe0

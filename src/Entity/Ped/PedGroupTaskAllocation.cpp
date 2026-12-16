@@ -343,10 +343,10 @@ bool CPedGroup::IsAnyoneUsingCar(CVehicle* v) {
             continue;
         if (m->m_pVehicle && (m->m_nPedFlags & 0x100) && ((intptr_t)m->m_pVehicle) == (intptr_t)v)
             return true;
-        CTask* t = m->GetIntelligence()->Func_61d280(0x2bd);
+        CTask* t = m->GetIntelligence()->FindTaskInAnySlot(0x2bd);
         if (t && ((CTaskComplexEnterCar*)t)->m_Car == v)
             return true;
-        t = m->GetIntelligence()->Func_61d280(0x2bc);
+        t = m->GetIntelligence()->FindTaskInAnySlot(0x2bc);
         if (t && ((CTaskComplexEnterCar*)t)->m_Car == v)
             return true;
     }

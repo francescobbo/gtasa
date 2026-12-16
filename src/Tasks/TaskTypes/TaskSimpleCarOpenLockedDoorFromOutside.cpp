@@ -35,7 +35,7 @@ CTaskSimpleCarOpenLockedDoorFromOutside::~CTaskSimpleCarOpenLockedDoorFromOutsid
     if (m_veh)
         m_veh->CleanUpOldReference((CEntity**)&m_veh);
     if (m_anim)
-        m_anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        m_anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
 }
 
 // 0x66b140

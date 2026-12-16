@@ -48,12 +48,12 @@ inline CTaskComplexGangLeader::CTaskComplexGangLeader(CPedGroup* g) {
 }
 unsigned short gModelId_93ffb0 = 65535; // 0x93ffb0
 unsigned short gModelId = 65535; // 0x93ffb4
-// 0x4db9e0 DefaultAnimCB_4db9e0 (TaskSimpleClasses.h) is the callback; the cast is its (void*, void*) signature                                                           // 0x4db9e0, an empty function used as a callback
+// 0x4db9e0 DefaultAnimCB (TaskSimpleClasses.h) is the callback; the cast is its (void*, void*) signature                                                           // 0x4db9e0, an empty function used as a callback
 bool PedsInSameGroup(CPed* a, CPed* b);                                                   // 0x613ac0
 float RandomFloat(float lo, float hi);                                                     // 0x41cc40
 bool Func_624a40(CVector* pos);                                                         // 0x624a40
 float LimitAngle(float a);                                                              // 0x54ca40
-float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2);       // 0x54cae0
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2);       // 0x54cae0
 extern const int g_8b764c; // 0x8b764c defined in Entity/Ped/PedIntelligenceCore.cpp
 
 // 0x688710
@@ -275,8 +275,8 @@ CTask* CTaskComplexSignalAtPed::CreateFirstSubTask(CPed* p) {
     return new CTaskComplexTurnToFaceEntityOrCoord(m_PedToSignalAt, 0.5f, 0.2f);
 }
 
-void RequestModel_408b00(int id, int flags);                                         // 0x408b00
-float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
+void RequestModel(int id, int flags);                                         // 0x408b00
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
 float LimitAngle(float a);                                                        // 0x54ca40
 // 0x6895e0
 CTask* CTaskComplexSignalAtPed::ControlSubTask(CPed* p) {
@@ -288,7 +288,7 @@ CTask* CTaskComplexSignalAtPed::ControlSubTask(CPed* p) {
                 CAnimManager::AddAnimBlockRef(i);
                 m_AreAnimsReferenced = 1;
             } else
-                RequestModel_408b00(i + 25575, 8);
+                RequestModel(i + 25575, 8);
         }
     } else if (!Func_686ed0()) {
         CAnimManager::RemoveAnimBlockRef(CAnimManager::GetAnimationBlockIndex("gangs"));
@@ -300,7 +300,7 @@ CTask* CTaskComplexSignalAtPed::ControlSubTask(CPed* p) {
         CVector* tp = t->m_matrix ? &t->m_matrix->pos : (CVector*)&t->m_placement;
         float dx = tp->x - pp->x;
         float dy = tp->y - pp->y;
-        ped->m_fAimingRotation = LimitAngle(GetRadianAngleBetweenPoints_54cae0(dx, dy, 0.0f, 0.0f));
+        ped->m_fAimingRotation = LimitAngle(GetRadianAngleBetweenPoints(dx, dy, 0.0f, 0.0f));
     }
     return m_pSubTask;
 }
@@ -350,7 +350,7 @@ CTaskLeanOnVehicle::~CTaskLeanOnVehicle() {
         m_Vehicle->CleanUpOldReference((CEntity**)&m_Vehicle);
     }
     if (field_14) {
-        field_14->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        field_14->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
         return;
     }
 }
@@ -380,7 +380,7 @@ bool CTaskLeanOnVehicle::ProcessPed(CPed* p) {
         if (animId == 0x12f) {
             field_14->blendDelta = -8.0f;
         } else if (animId == 0x130) {
-            field_14->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+            field_14->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
             field_14 = CAnimManager::BlendAnimation(ped->m_rwObject, 0x34, 0x131, 1000.0f);
             field_14->SetFinishCallback(LeanOnVehicleAnimFinishCB, this);
             return false;
@@ -410,7 +410,7 @@ bool CTaskLeanOnVehicle::ProcessPed(CPed* p) {
         field_14 = CAnimManager::BlendAnimation(ped->m_rwObject, 0x34, 0x130, 1000.0f);
         field_14->SetFinishCallback(LeanOnVehicleAnimFinishCB, this);
     } else if (m_LeanTimer.set && m_LeanTimer.IsOutOfTime() && field_14->animId != 0x131) {
-        field_14->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        field_14->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
         field_14 = CAnimManager::BlendAnimation(ped->m_rwObject, 0x34, 0x131, 1000.0f);
         field_14->SetFinishCallback(LeanOnVehicleAnimFinishCB, this);
     }
@@ -623,7 +623,7 @@ void Func_68a630() {
     CPed* p = FindPlayerPed(-1)->m_playerData->m_pCurrentProstitutePed;
     if (!p)
         return;
-    CTaskComplexProstituteSolicit* e = (CTaskComplexProstituteSolicit*)p->m_intelligence->Func_61d280(0x51d);
+    CTaskComplexProstituteSolicit* e = (CTaskComplexProstituteSolicit*)p->m_intelligence->FindTaskInAnySlot(0x51d);
     if (!e)
         return;
     e->m_solicitFlags |= 4;
@@ -708,7 +708,7 @@ CTask* CTaskComplexProstituteSolicit::Clone() { return new CTaskComplexProstitut
 
 // ---- 0x68add0 CTaskComplexGangLeader::ControlSubTask (control)
 bool Func_686ed0();                                 // 0x686ed0 the gangs anim block is wanted
-void RequestModel_408b00(int id, int flags);           // 0x408b00
+void RequestModel(int id, int flags);           // 0x408b00
 void StareAtPedSpeech_688(CPed* ped, CPed* target); // 0x686f40
 int ChooseStareGesture(CPed* ped, CEntity* held);   // 0x686dd0
 int RandomRange(int low, int high);         // 0x407320
@@ -738,7 +738,7 @@ CTask* CTaskGangHasslePed::ControlSubTask(CPed* p) {
             CAnimManager::AddAnimBlockRef(index);
             anim_block = 1;
         } else {
-            RequestModel_408b00(index + 25575, 8);
+            RequestModel(index + 25575, 8);
         }
     } else if (anim_block && !wantGangAnims) {
         CAnimManager::RemoveAnimBlockRef(CAnimManager::GetAnimationBlockIndex("gangs"));
@@ -841,7 +841,7 @@ CTask* CTaskComplexStareAtPed::ControlSubTask(CPed* p) {
                 CAnimManager::AddAnimBlockRef(index);
                 m_animsReferenced = 1;
             } else {
-                RequestModel_408b00(index + 25575, 8);
+                RequestModel(index + 25575, 8);
             }
         }
     } else if (!Func_686ed0()) {
@@ -903,7 +903,7 @@ CTask* CTaskComplexGangLeader::ControlSubTask(CPed* p) {
                 CAnimManager::AddAnimBlockRef(i);
                 m_AnimsReferenced = 1;
             } else
-                RequestModel_408b00(i + 25575, 8);
+                RequestModel(i + 25575, 8);
         }
     } else if (!Func_686ed0()) {
         CAnimManager::RemoveAnimBlockRef(CAnimManager::GetAnimationBlockIndex("gangs"));
@@ -1061,7 +1061,7 @@ CTask* CTaskGoToVehicleAndLean::CreateNextSubTask(CPed* p) {
             x = -x;
             y = -y;
         }
-        float ang = GetRadianAngleBetweenPoints_54cae0(x, y, 0, 0);
+        float ang = GetRadianAngleBetweenPoints(x, y, 0, 0);
         LimitAngle(ang);
         return new CTaskSimpleAchieveHeading(ang, 0.5f, 0.2f);
     }
@@ -1418,8 +1418,8 @@ CTask* CTaskComplexSeekEntityXYOffset::ControlSubTask(CPed* p) {
                 InvertMatrix(veh->m_matrix, &inv);
                 CVector local;
                 local.FromMultiply3x3(&inv, &d);
-                float ang = LimitAngle(GetRadianAngleBetweenPoints_54cae0(n.x, n.y, 0.0f, 0.0f));
-                ped->Func_6040f0(veh, local, (unsigned short)(int)ang, 0.2f, ped->m_weapons[ped->m_currentWeaponSlot].type);
+                float ang = LimitAngle(GetRadianAngleBetweenPoints(n.x, n.y, 0.0f, 0.0f));
+                ped->AttachPedToEntity(veh, local, (unsigned short)(int)ang, 0.2f, ped->m_weapons[ped->m_currentWeaponSlot].type);
                 return new CTaskSimpleStandStill(2000, 0, 0, 8.0f);
             }
         } else if (!veh) {
@@ -1652,8 +1652,8 @@ CTaskComplexProstituteSolicit::~CTaskComplexProstituteSolicit() {
 
 bool Func_686ed0();                            // 0x686ed0
 float LimitAngle(float);                      // 0x54ca40
-float GetRadianAngleBetweenPoints_54cae0(float, float, float, float); // 0x54cae0
-void RequestModel_408b00(int, int);                    // 0x408b00
+float GetRadianAngleBetweenPoints(float, float, float, float); // 0x54cae0
+void RequestModel(int, int);                    // 0x408b00
 
 // 0x68a220
 CTask* CTaskComplexGangJoinRespond::ControlSubTask(CPed* p_param_2) {
@@ -1680,7 +1680,7 @@ CTask* CTaskComplexGangJoinRespond::ControlSubTask(CPed* p_param_2) {
     local_10.y = pfVar3[1] - pfVar5[1];
     local_10.z = 0;
     local_10.Normalise();
-    fVar6 = (long double)GetRadianAngleBetweenPoints_54cae0(local_10.x, local_10.y, (float)0, (float)0);
+    fVar6 = (long double)GetRadianAngleBetweenPoints(local_10.x, local_10.y, (float)0, (float)0);
     fVar6 = (long double)LimitAngle(((float)fVar6));
     param_2->m_fAimingRotation = (float)fVar6;
     if (this->m_AreAnimsReferenced == '\0') {
@@ -1688,7 +1688,7 @@ CTask* CTaskComplexGangJoinRespond::ControlSubTask(CPed* p_param_2) {
         if (bVar1) {
             iVar4 = CAnimManager::GetAnimationBlockIndex("gangs");
             if (gAnimBlocks[iVar4].isLoaded != '\x01') {
-                RequestModel_408b00((iVar4 + 25575), 8);
+                RequestModel((iVar4 + 25575), 8);
                 return this->m_pSubTask;
             }
             CAnimManager::AddAnimBlockRef(iVar4);
@@ -1713,7 +1713,7 @@ bool CTaskLeanOnVehicle::MakeAbortable(CPed* p_param_2, int param_3, CEvent* unu
     if (param_3 == 2) {
         if (this->field_14 != 0) {
             this->field_14->blendDelta = -1e+03f;
-            this->field_14->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+            this->field_14->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
             this->field_14 = 0;
         }
         this->finished = 1;

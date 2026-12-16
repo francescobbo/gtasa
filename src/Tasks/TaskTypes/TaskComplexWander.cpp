@@ -167,7 +167,7 @@ float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a5
 static inline CPathNode* NodeOf_699(int addr) {
     return gPaths.m_pPathNodes[addr & 0xffff] + ((unsigned)addr >> 16);
 }
-float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2);                                           // 0x54cae0
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2);                                           // 0x54cae0
 // the route pools (0x4680e0 / 0x468180 forward to these; called directly here: 0x467f30 / 0x468050 are
 // the pools' New, defined in Routes.cpp)
 extern template CPointRoute* ObjectPool<CPointRoute>::New(); // 0x467f30
@@ -186,7 +186,7 @@ bool IsPlayerInSpecialArea();                                  // 0x4449a0
 int Func_61e110(CPed* a, CPed* b);                             // 0x61e110 either respects / likes the other
 int RandomRange(int lo, int hi);                               // 0x407320
 CWeaponInfo* GetWeaponInfo(int type, char skill);          // 0x7771e0
-float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
 float LimitAngle(float a);                                     // 0x54ca40
 extern float gTimeStep;                                        // 0xc0fd50
 bool Func_6776b0(CVehicle* veh, CPed* ped);                    // 0x6776b0
@@ -762,7 +762,7 @@ float CTaskComplexTurnToFaceEntityOrCoord::ComputeTargetHeading(CEntity* p) {
     d.y = t.y - q->y;
     d.z = t.z - q->z;
     d.Normalise();
-    return GetRadianAngleBetweenPoints_54cae0(d.x, d.y, 0.0f, 0.0f);
+    return GetRadianAngleBetweenPoints(d.x, d.y, 0.0f, 0.0f);
 }
 
 // 0x695420
@@ -1134,7 +1134,7 @@ bool CTaskSimpleGoToPoint::ProcessPed(CPed* p) {
             AbortLook(ped);
             return true;
         }
-        ped->m_fAimingRotation = LimitAngle(GetRadianAngleBetweenPoints_54cae0(dir.x, dir.y, 0.0f, 0.0f));
+        ped->m_fAimingRotation = LimitAngle(GetRadianAngleBetweenPoints(dir.x, dir.y, 0.0f, 0.0f));
     }
     if (m_GoToFlags & 0x20) {
         if ((m_GoToFlags & 0x10) && gIkMgr.Func_635f30(ped))
@@ -1573,7 +1573,7 @@ float CTaskComplexWander::GetHeadingToNode(CPed* ped) {
     CVector* q = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     float dx = p.x - q->x;
     float dy = p.y - q->y;
-    float a = GetRadianAngleBetweenPoints_54cae0(dx, dy, 0.0f, 0.0f);
+    float a = GetRadianAngleBetweenPoints(dx, dy, 0.0f, 0.0f);
     return LimitAngle(a);
 }
 
@@ -1634,11 +1634,11 @@ bool CTaskComplexWanderStandard::LookForChatPartners(CPed* ped) {
             continue;
         CPedIntelligence* pi = ped->m_intelligence;
         CPedIntelligence* oi = o->m_intelligence;
-        if (pi->Func_61d280(0x4b4) || oi->Func_61d280(0x4b4))
+        if (pi->FindTaskInAnySlot(0x4b4) || oi->FindTaskInAnySlot(0x4b4))
             continue;
         if (pi->GetEventGroup()->GetEventOfType(0x13) || oi->GetEventGroup()->GetEventOfType(0x13))
             continue;
-        if (pi->Func_61d280(0x4bf) || oi->Func_61d280(0x4bf))
+        if (pi->FindTaskInAnySlot(0x4bf) || oi->FindTaskInAnySlot(0x4bf))
             continue;
         if (!WillChat(ped, o))
             continue;
@@ -2227,7 +2227,7 @@ CTask* CTaskComplexAvoidOtherPedWhileWandering::ControlSubTask(CPed* p) {
             tm->length = 200;
             tm->set = 1;
             if (field_5c & 4) {
-                CTaskComplexGangFollower* g = (CTaskComplexGangFollower*)ped->m_intelligence->Func_61d280(1207);
+                CTaskComplexGangFollower* g = (CTaskComplexGangFollower*)ped->m_intelligence->FindTaskInAnySlot(1207);
                 CEntity* leader;
                 if (g && (leader = (CEntity*)g->field_10)) {
                     CVector off = g->GetFollowOffset();
@@ -3871,8 +3871,8 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorFixedPos>::ControlSubTask(
                 InvertMatrix(veh->m_matrix, &inv);
                 CVector local;
                 local.FromMultiply3x3(&inv, &off);
-                float heading = LimitAngle(GetRadianAngleBetweenPoints_54cae0(dir.x, dir.y, 0.0f, 0.0f));
-                ped->Func_6040f0(veh, local, (unsigned short)heading, 0.2f,
+                float heading = LimitAngle(GetRadianAngleBetweenPoints(dir.x, dir.y, 0.0f, 0.0f));
+                ped->AttachPedToEntity(veh, local, (unsigned short)heading, 0.2f,
                                  ped->m_weapons[ped->m_currentWeaponSlot].type);
                 return CreateSubTask(0xcb, ped);
             }

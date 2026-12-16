@@ -65,9 +65,9 @@ void CTaskSimpleFight::Func_63cd20(CPed* ped, CEntity* obj, CVector* pos, CVecto
     int weapon = ped->m_weapons[idx].type;
     Func_5b7ee0(obj, scale, pos, &n, ped, weapon);
     idx = ped->m_currentWeaponSlot;
-    if (ped->m_weapons[idx].type == 9) ped->m_weaponAudio.Func_4f1c70(0x9b);
+    if (ped->m_weapons[idx].type == 9) ped->m_weaponAudio.AddAudioEvent(0x9b);
     int sound = gMeleeCombos[m_nComboSet - 4].animA[combo_move];
-    ped->m_audio.Func_4ed9e0(sound, 0.0f, 1.0f, obj, b, 0, 0);
+    ped->m_audio.AddAudioEvent(sound, 0.0f, 1.0f, obj, b, 0, 0);
     gFx.Func_4a5cc0(pos, &n, 4);
     (void)a;
 }

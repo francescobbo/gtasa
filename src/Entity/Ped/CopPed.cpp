@@ -1,80 +1,89 @@
 // units.txt row 0x5f9c50-0x5fa281: CCopPed (RTTI, vtable 0x8b6d04).
-#include "Common.h"
-#include "ColPoint.h"
-#include "Ped.h"
-#include "Vehicle.h"
-#include "PedIntelligence.h"
-#include "Camera.h"
-#include "Weapon.h"
-#include "Pool.h"
-#include "Wanted.h"
-#include "Timer.h"
 #include "CopPed.h"
+#include "Camera.h"
+#include "Common.h"
+#include "PedIntelligence.h"
+#include "Streaming.h"
+#include "Vehicle.h"
+#include "Wanted.h"
 #include "World.h"
-
-int GetLoadedCopPed(); // 0x407ea0 (model of a cop for the current zone)
 
 // a cop of copType (0 zone cop, 1 / 7 fixed models, 2 / 3 SWAT, 4 FBI, 5 army): model, weapons,
 // sight (+0x548) and the cop state from +0x79c on
 // 0x5f9c50
 CCopPed::CCopPed(int copType) : CPed(6) {
-    this->m_nCopTypeOrModelID = copType;
-    float sight;
+    m_nCopTypeOrModelID = copType;
+    // every plain case repeats the same statements; the compiler merges their tails
     switch (copType) {
-        case 1:
-            CPed::SetModelIndex(0x11c);
-            goto plain;
-        case 7:
-            CPed::SetModelIndex(0x11b);
-            goto plain;
-        case 2:
-        case 3:
-            CPed::SetModelIndex(0x11d);
-            SetPendingWeapon(0x1c, 1000);
-            SetCurrentWeapon(0x1c);
-            sight = 50.0f;
-            this->m_nWeaponShootingRate = 0x46;
-            this->m_nWeaponAccuracy = 0x44;
-            break;
-        case 4:
-            CPed::SetModelIndex(0x11e);
-            SetPendingWeapon(0x1d, 1000);
-            SetCurrentWeapon(0x1d);
-            sight = 100.0f;
-            this->m_nWeaponShootingRate = 0x3c;
-            this->m_nWeaponAccuracy = 0x4c;
-            break;
-        case 5:
-            CPed::SetModelIndex(0x11f);
-            SetPendingWeapon(0x1f, 1000);
-            SetCurrentWeapon(0x1f);
-            sight = 100.0f;
-            this->m_nWeaponShootingRate = 0x50;
-            this->m_nWeaponAccuracy = 0x54;
-            break;
-        case 0:
-            CPed::SetModelIndex(GetLoadedCopPed());
-            goto plain;
-        default:
-            CPed::SetModelIndex(copType);
-        plain:
-            GiveWeapon(3, 1000, 1);
-            SetPendingWeapon(0x16, 1000);
-            sight = 0.0f;
-            this->m_nWeaponAccuracy = 0x3c;
-            this->m_currentWeaponSlot = 0;
-            this->m_nWeaponShootingRate = 0x1e;
-            break;
+    case 0:
+        CPed::SetModelIndex(GetLoadedCopPed());
+        GiveWeapon(3, 1000, 1);
+        SetPendingWeapon(0x16, 1000);
+        m_currentWeaponSlot = 0;
+        m_fArmour = 0.0f;
+        m_nWeaponShootingRate = 0x1e;
+        m_nWeaponAccuracy = 0x3c;
+        break;
+    case 1:
+        CPed::SetModelIndex(0x11c);
+        GiveWeapon(3, 1000, 1);
+        SetPendingWeapon(0x16, 1000);
+        m_currentWeaponSlot = 0;
+        m_fArmour = 0.0f;
+        m_nWeaponShootingRate = 0x1e;
+        m_nWeaponAccuracy = 0x3c;
+        break;
+    case 2:
+    case 3:
+        CPed::SetModelIndex(0x11d);
+        SetPendingWeapon(0x1c, 1000);
+        SetCurrentWeapon(0x1c);
+        m_fArmour = 50.0f;
+        m_nWeaponShootingRate = 0x46;
+        m_nWeaponAccuracy = 0x44;
+        break;
+    case 4:
+        CPed::SetModelIndex(0x11e);
+        SetPendingWeapon(0x1d, 1000);
+        SetCurrentWeapon(0x1d);
+        m_fArmour = 100.0f;
+        m_nWeaponShootingRate = 0x3c;
+        m_nWeaponAccuracy = 0x4c;
+        break;
+    case 5:
+        CPed::SetModelIndex(0x11f);
+        SetPendingWeapon(0x1f, 1000);
+        SetCurrentWeapon(0x1f);
+        m_fArmour = 100.0f;
+        m_nWeaponShootingRate = 0x50;
+        m_nWeaponAccuracy = 0x54;
+        break;
+    case 7:
+        CPed::SetModelIndex(0x11b);
+        GiveWeapon(3, 1000, 1);
+        SetPendingWeapon(0x16, 1000);
+        m_currentWeaponSlot = 0;
+        m_fArmour = 0.0f;
+        m_nWeaponShootingRate = 0x1e;
+        m_nWeaponAccuracy = 0x3c;
+        break;
+    default:
+        CPed::SetModelIndex(copType);
+        GiveWeapon(3, 1000, 1);
+        SetPendingWeapon(0x16, 1000);
+        m_currentWeaponSlot = 0;
+        m_fArmour = 0.0f;
+        m_nWeaponShootingRate = 0x1e;
+        m_nWeaponAccuracy = 0x3c;
+        break;
     }
-    m_fArmour = sight;
     m_nAttackTimer = 0;
     m_bDontPursuit = 0;
     field_79d = 0;
     this->field_7a4 = 0;
-    CEntity** ref = &m_pTargetedObject;
-    if (*ref)
-        (*ref)->CleanUpOldReference(ref);
-    *ref = 0;
+    if (m_pTargetedObject)
+        m_pTargetedObject->CleanUpOldReference(&m_pTargetedObject);
+    m_pTargetedObject = 0;
     m_speechAudio.Initialise(this);
     CPedIntelligence* intel = m_intelligence;
     intel->m_fDmRadius = 60.0f;
@@ -123,7 +132,7 @@ void CCopPed::ProcessControl() {
     if (FindPlayerWanted(-1)->m_WantedLevel && m_intelligence->m_nDecisionMakerType == 7)
         m_intelligence->SetPedDecisionMakerType(1);
     CPed::ProcessControl();
-    if (m_flags >> 6 & 1)
+    if (GetWasPostponed())
         return;
     if (m_pedState == 0x37)
         return;
@@ -132,23 +141,23 @@ void CCopPed::ProcessControl() {
         return;
     if (m_pTargetedObject)
         Say(0xdc, 0, 1.0f, 0, 0, 0);
-    if (!field_79d)
-        return;
-    if (IsOnScreen()) {
-        if (((unsigned)m_randomSeed + CTimer::m_FrameCounter & 0x1f) != 0x11)
-            return;
-        CEntity* hit = 0;
-        CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
-        CVector top;
-        top.x = p->x + 0.0f;
-        top.y = p->y + 0.0f;
-        top.z = (float)(p->z + 0.699999988079071);
-        CColPoint colPoint;
-        ProcessLineOfSight(gCamera.GetGameCamPosition(), &top, &colPoint, &hit, 1, 0, 0, 0, 0, 0, 0, 0);
-        if (!hit)
-            return;
+    if (field_79d) {
+        bool remove = false;
+        if (!IsOnScreen())
+            MarkForRemoval();
+        else {
+            if (((unsigned)m_randomSeed + CTimer::m_FrameCounter) % 32 == 17) {
+                CColPoint colPoint;
+                CEntity* hit = 0;
+                CVector top = *PLACEABLE_POS(this) + CVector(0.0f, 0.0f, 0.7f);
+                ProcessLineOfSight(gCamera.GetGameCamPosition(), &top, &colPoint, &hit, 1, 0, 0, 0, 0, 0, 0, 0);
+                if (hit)
+                    remove = true;
+            }
+            if (remove)
+                MarkForRemoval();
+        }
     }
-    MarkForRemoval();
 }
 
 // The cop's partner (+0x7a8) and up to five criminal references (+0x7ac).
@@ -169,39 +178,38 @@ void CCopPed::SetPartner(CCopPed* partner) {
 // 0x5f9e80
 int CCopPed::AddCriminalToKill(CPed* ped) {
     int freeSlot = -1;
+    int i;
     if (!ped || ped->IsPlayer() || ped->m_pedType == 6 || ped->m_pedType == 0x12 || ped->m_pedType == 0x13 || ped->m_pedType >= 0x18 || ped->m_createdBy == 2)
         return -1;
-    CPed** c = Criminals_5f9(this);
-    for (int i = 5; i != 0; i--, c++) {
-        if (*c && (*c)->m_fHealth <= 0.0f) {
-            (*c)->CleanUpOldReference((CEntity**)c);
-            *c = 0;
+    for (i = 0; i < 5; i++) {
+        if (m_apCriminals[i] && m_apCriminals[i]->m_fHealth <= 0.0f) {
+            m_apCriminals[i]->CleanUpOldReference((CEntity**)&m_apCriminals[i]);
+            m_apCriminals[i] = 0;
         }
     }
-    if (!(ped->m_fHealth > 0.0f))
+    if (!(ped->m_fHealth <= 0.0f)) {
+        for (i = 0; i < 5; i++) {
+            if (!m_apCriminals[i] && freeSlot == -1)
+                freeSlot = i;
+            else if (m_apCriminals[i] == ped)
+                return i;
+        }
+    } else {
         return -1;
-    c = Criminals_5f9(this);
-    for (int i = 0; i < 5; i++) {
-        if (!c[i] && freeSlot == -1)
-            freeSlot = i;
-        else if (c[i] == ped)
-            return i;
     }
     if (freeSlot != -1) {
-        CPed** s = &Criminals_5f9(this)[freeSlot];
-        *s = ped;
-        ped->RegisterReference((CEntity**)s);
+        m_apCriminals[freeSlot] = ped;
+        ped->RegisterReference((CEntity**)&m_apCriminals[freeSlot]);
         ped->m_nFourthPedFlags |= 0x800;
-        ped->m_fRemovalDistMultiplier = 0.3f;
         ped->m_nTimeTillWeNeedThisPed = gTimeMs + 300000;
         ped->m_nSecondPedFlags |= 0x40;
+        ped->m_fRemovalDistMultiplier = 0.3f;
         if (ped->m_pVehicle) {
-            CVehicle* v = ped->m_pVehicle;
-            v->m_nExtendedRemovalRange = 0xff;
-            v->m_nVehicleLowerFlags |= 0x40;
+            ped->m_pVehicle->m_nExtendedRemovalRange = 0xff;
+            *(unsigned char*)&ped->m_pVehicle->m_nVehicleLowerFlags |= 0x40;
         }
-        if (Partner_5f9(this))
-            Partner_5f9(this)->AddCriminalToKill(ped);
+        if (m_pCopPartner)
+            m_pCopPartner->AddCriminalToKill(ped);
     }
     return freeSlot;
 }

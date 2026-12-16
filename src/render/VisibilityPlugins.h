@@ -1,6 +1,7 @@
 #pragma once
 #include "LinkList.h"
 #include "AlphaObjectInfo.h"
+#include "RpAtomic.h"
 struct RpAtomic;
 struct RpClump;
 struct RwFrame;
@@ -19,3 +20,10 @@ extern CLinkList<AlphaObjectInfo> gAlphaBoatAtomicList;       // 0xd140c0 drawn 
 extern CLinkList<AlphaObjectInfo> gAlphaEntityList;           // 0xd14118
 extern CLinkList<AlphaObjectInfo> gAlphaUnderwaterEntityList; // 0xd14170
 extern CLinkList<AlphaObjectInfo> gAlphaReallyDrawLastList;   // 0xd141c8 drawn last, with its own render states
+
+// Defined in VisibilityPlugins.cpp
+struct RwObject;
+void SetClumpForAllAtomicsFlag(RwObject* clump, int flags); // 0x766980
+void SetAtomicRenderCB(RpAtomic* atomic, RpAtomicCallBackRender cb); // 0x766fb0
+void SetClumpPluginInt(void* clump, int a); // 0x767200
+int GetClumpPluginInt(void* clump); // 0x767220

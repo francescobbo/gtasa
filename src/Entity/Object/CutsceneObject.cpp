@@ -1,21 +1,21 @@
 // units.txt row 0x5cca20-0x5cd0de: CCutsceneObject (RTTI; layout include/Placeable.h).
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
-#include "Object.h"
-#include "ColPoint.h"
-#include "RealTimeShadowManager.h"
-#include "BaseModelInfo.h"
-#include "TimeInfo.h"
-#include "RpAtomic.h"
+#include "AnimBlendAggregate.h"
 #include "AnimBlendClumpData.h"
+#include "BaseModelInfo.h"
+#include "BlendHelpers.h"
+#include "CustomPipelines.h"
+#include "Hash.h"
+#include "Object.h"
+#include "Ped.h"
+#include "RealTimeShadowManager.h"
+#include "RpAtomic.h"
 #include "rw_api.h"
+#include "RwHelpers.h"
+#include "Shadows.h"
+#include "TimeInfo.h"
+#include "Timer.h"
 #include "World.h"
-
-void Func_5f18a0(RpAtomic*);                                                    // 0x5f18a0
-void* GetAnimHierarchyFromClump(void* clump);                             // 0x761960
-void InitClumpAnimData(RwObject* clump);                                      // 0x4e0da0
-unsigned HashKeyUpper(const char* s);                                     // 0x54d090
-extern int gPluginAnim;                                                   // 0xbd6f4c
-extern float gTimeStep;                                                   // 0xc0fd50
 
 // 0x5cca20
 CCutsceneObject::CCutsceneObject() {
@@ -37,8 +37,8 @@ CCutsceneObject::CCutsceneObject() {
 
 // atomic callback (0x5ccb00)
 // 0x5ccae0
-RpAtomic* Func_5ccae0(RpAtomic* a0, void* data) {
-    Func_5f18a0(a0);
+RpAtomic* ForceVehiclePipeOnAtomicCB(RpAtomic* a0, void* data) {
+    SetVehicleAtomicPipeline(a0);
     return a0;
 }
 
@@ -47,7 +47,7 @@ const char* gCsCarNames[6] = {"cscopcarla92", "cscopcarsf", "csbravura", "CsFire
 unsigned gCsCarHashes[6]; // 0xc5109c
 // for the 6 named models: 0x5f18a0 on every atomic of the clump
 // 0x5ccb00
-void Func_5ccb00(int model, RwObject* clump) {
+void FixCutsceneVehiclePipe(int model, RwObject* clump) {
     if (!gCsCarHashesMade) {
         gCsCarHashesMade = 1;
         for (int i = 0; i < 6; i++)
@@ -56,7 +56,7 @@ void Func_5ccb00(int model, RwObject* clump) {
     unsigned key = gModelInfos[model]->m_nKey;
     for (int i = 0; i < 6; i++)
         if (key == gCsCarHashes[i]) {
-            RpClumpForAllAtomics((RpClump *)clump, Func_5ccae0, 0);
+            RpClumpForAllAtomics((RpClump *)clump, ForceVehiclePipeOnAtomicCB, 0);
             return;
         }
 }
@@ -69,7 +69,7 @@ void CCutsceneObject::SetModelIndex(int id) {
         InitClumpAnimData(rw);
         (*RWPLUGINOFFSET(CAnimBlendClumpData*, m_rwObject, gPluginAnim))->pedPosition = (&m_vecMoveSpeed.x);
         (*RWPLUGINOFFSET(CAnimBlendClumpData*, m_rwObject, gPluginAnim))->frames->flags |= 0x10;
-        Func_5ccb00(id, m_rwObject);
+        FixCutsceneVehiclePipe(id, m_rwObject);
         gModelInfos[id]->m_nAlpha = 0xff;
         return;
     }
@@ -93,49 +93,47 @@ static __forceinline void FollowAttachment_5cca(CCutsceneObject* o, bool updateB
 
 // 0x5ccbf0
 void CCutsceneObject::ProcessControl() {
-    if (m_attachBone && m_attachTo && !((m_flags >> 6) & 1)) {
+    // an object on a bone waits one turn (postponed), so that its parent is processed first
+    if (m_attachBone && m_attachTo && !GetWasPostponed()) {
         m_flags |= 0x40;
         return;
     }
+
     CPhysical::ProcessControl();
+
     if (m_attachBone) {
-        FollowAttachment_5cca(this, true);
-        if (m_attachTo)
+        if (m_attachTo) {
+            m_attachTo->UpdateRpHAnim();
+            RwObject* clump = m_attachTo->m_rwObject;
+            RpHAnimHierarchy* hier = (RpHAnimHierarchy*)GetAnimHierarchyFromClump(clump);
+            // through the inline accessor: it also fixes the operand order of current.x below
+            {
+                CMatrix bone(&RpHAnimHierarchyGetMatrixArray(hier)[m_attachBone], false);
+                GetMatrixRef() = bone;
+            }
             m_flags &= ~0x40u;
-        return;
+        } else {
+            CMatrix frame(RwFrameGetLTM(m_attachFrame), false);
+            GetMatrixRef() = frame;
+        }
+    } else {
+        if (CTimer::GetTimeStep() < 0.01f)
+            m_vecMoveSpeed /= 0.01f;
+        else
+            m_vecMoveSpeed /= CTimer::GetTimeStep();
+
+        if (m_physicalFlags & 0x2000 || m_physicalFlags & 0x20) {
+            m_vecMoveSpeed.x = m_vecMoveSpeed.y = m_vecMoveSpeed.z = 0.0f;
+        } else {
+            m_moved += m_vecMoveSpeed * CTimer::GetTimeStep();
+            CVector current = m_offset + m_moved;
+            GetMatrixRef().pos.x = current.x;
+            GetMatrixRef().pos.y = current.y;
+            GetMatrixRef().pos.z = current.z;
+        }
     }
-    float f;
-    if (0.01f <= gTimeStep)
-        f = 1.0f / gTimeStep;
-    else
-        f = (float)100.0;
-    m_vecMoveSpeed.x *= f;
-    m_vecMoveSpeed.y *= f;
-    m_vecMoveSpeed.z *= f;
-    if (!(m_physicalFlags & 0x2000) && !(m_physicalFlags & 0x20)) {
-        m_moved.x += gTimeStep * m_vecMoveSpeed.x;
-        m_moved.y += m_vecMoveSpeed.y * gTimeStep;
-        m_moved.z += gTimeStep * m_vecMoveSpeed.z;
-        m_matrix->pos.x = m_offset.x + m_moved.x;
-        m_matrix->pos.y = m_offset.y + m_moved.y;
-        m_matrix->pos.z = m_offset.z + m_moved.z;
-        return;
-    }
-    m_vecMoveSpeed.z = 0.0f;
-    m_vecMoveSpeed.y = 0.0f;
-    m_vecMoveSpeed.x = 0.0f;
 }
 
-void* GetFirstAtomic(void* clump);         // 0x761690
-void Func_747290(CEntity* e, float a, float b, float c, float d, float e2, float f); // 0x747290
-extern float gTc_c0d0a8[16];                                                           // 0xc0d0a8
-extern float gTc_c0d068[16];                                                           // 0xc0d068
-extern float gTc[16];                                                                  // 0xc0d1a8
-extern float gShadowFrontY[16];                                                           // 0xc0d168
-extern float gTc_c0d128[16];                                                           // 0xc0d128
-extern float gTc_c0d0e8[16];                                                           // 0xc0d0e8
-void Func_5fb660(RwObject* clump);                                                       // 0x5fb660
-float Func_5b5f80(unsigned char packed, float scale);                               // 0x5b5f80
 // 0x5cce80
 void CCutsceneObject::PreRender() {
     if (m_attachBone) {
@@ -155,10 +153,10 @@ void CCutsceneObject::PreRender() {
     gRealTimeShadows.DoShadowThisFrame((CPhysical*)this);
     if (m_shadow == 0) {
         int i = gTimeCycleIndex;
-        Func_747290(this, gTc_c0d0a8[i], gTc_c0d068[i], gTc[i], gShadowFrontY[i], gTc_c0d128[i], gTc_c0d0e8[i]);
+        StoreShadowForPedObject(this, gShadowDisplacementX[i], gShadowDisplacementY[i], gShadowFrontX[i], gShadowFrontY[i], gShadowSideX[i], gShadowSideY[i]);
     }
     if (m_modelIndex == 1) {
-        Func_5fb660(m_rwObject);
+        FixClumpTwistBones(m_rwObject);
         m_flags |= 0x800000;
     }
     CVector pos = *(m_matrix ? &m_matrix->pos : (CVector*)&m_placement);
@@ -168,7 +166,7 @@ void CCutsceneObject::PreRender() {
     CEntity* hit;
     if (ProcessVerticalLine(&pos, zStop, &cp, &hit, true, false, false, false, false, false, false)) {
         float k = (float)(gTimeStep * 0.1f);
-        m_fContactSurfaceBrightness = (1.0f - k) * m_fContactSurfaceBrightness + k * Func_5b5f80(cp.field_24[1], 0.5f);
+        m_fContactSurfaceBrightness = (1.0f - k) * m_fContactSurfaceBrightness + k * BlendLightingNibbles(cp.field_24[1], 0.5f);
     }
 }
 

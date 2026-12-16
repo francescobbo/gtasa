@@ -60,9 +60,9 @@
 #include "Weather.h"
 #include "GameLogic.h"
 extern char gCheatActive[0x5c]; // 0x9e0c58
-unsigned short gModel_93ff50 = 65535; // 0x93ff50
-unsigned short gModel_93ff54 = 65535; // 0x93ff54
-unsigned short gModel_93ff58 = 65535; // 0x93ff58
+unsigned short MI_OBJECTFORMAGNOCRANE1 = 65535; // 0x93ff50 name: Android MI_OBJECTFORMAGNOCRANE1 (table order); FileLoader string "kmb_container_red"
+unsigned short MI_OBJECTFORMAGNOCRANE2 = 65535; // 0x93ff54 name: Android MI_OBJECTFORMAGNOCRANE2 (table order); FileLoader string "kmb_container_yel"
+unsigned short MI_OBJECTFORMAGNOCRANE3 = 65535; // 0x93ff58 name: Android MI_OBJECTFORMAGNOCRANE3 (table order); FileLoader string "kmb_container_blue"
 unsigned short gModel_93ff60 = 65535; // 0x93ff60
 
 // references, stats (messages, reactions, values), surface infos; likely several objects.
@@ -96,13 +96,13 @@ float GenerateLightsAffectingObject_73eb90(CVector* pos, float* out, CEntity* e)
 void Func_767900(RwObject* rwObject);  // 0x767900
 void Func_768bd0();                // 0x768bd0
 void RenderQueuedVehicleAtomics(); // 0x7684d0
-void Func_7404a0();             // 0x7404a0
+void NightVisionSetLights();             // 0x7404a0
 void Func_7405f0();             // 0x7405f0
 bool PickupSpecialCoronaZone(); // 0x742760
 void Func_742710();             // 0x742710
 void Func_742740();             // 0x742740
-extern char gNightVision;           // 0xcdb1e6
-extern char gInfraredVision;           // 0xcdb1e7
+extern bool gNightVision;           // 0xcdb1e6
+extern bool gInfraredVision;           // 0xcdb1e7
 bool GetIsTimeInRange(unsigned char on, unsigned char off); // 0x53aff0
 extern CEntity* gEntity;
 bool AddToRenderList(CEntity* e, float a); // 0x768c10
@@ -120,9 +120,9 @@ extern int gNumListC_c07794;
 extern CEntity* gListD [160];
 extern int gNumLodList;
 void Func_767260(void* obj, float dist);      // 0x767260 (a render callback, compared by address)
-void Func_6f9070();                            // 0x6f9070
+void SpecialHeliPreRender();                            // 0x6f9070
 void StoreCarLightShadows();                   // 0x747730
-void RequestModel_408b00(int id, int flags);   // 0x408b00
+void RequestModel(int id, int flags);   // 0x408b00
 static inline void PreRender_5697(CEntity* e) { e->PreRender(); }
 extern char** gLodPairs_c0778c; // 0xc0778c (pointer into (entity, distance) pairs; they start at the scratch buffer's 6th pointer, 0xd19c40)
 extern char** gLodPairs_c07788;
@@ -224,7 +224,7 @@ extern unsigned short gModel_93ffc4; // 0x93ffc4
 static inline CVector* EntPos_56d(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 static inline CVector* Speed_56d(CEntity* e) { return (CVector*)(&((CPhysical*)e)->m_vecMoveSpeed.x); }
 static __forceinline bool IsHookModel_56d(int m) {
-    return m == gModel_93ff50 || m == gModel_93ff54 || m == gModel_93ff58 || m == gModel_93ff60;
+    return m == MI_OBJECTFORMAGNOCRANE1 || m == MI_OBJECTFORMAGNOCRANE2 || m == MI_OBJECTFORMAGNOCRANE3 || m == gModel_93ff60;
 }
 static __forceinline void Grab_56d(CChain* c, CEntity* e) {
     c->held = e;
@@ -1127,7 +1127,7 @@ void CChain::Update() {
                 if (!o || !(((CObject*)o)->m_objectFlags & 0x40000))
                     continue;
                 int m = o->m_modelIndex;
-                bool ok = (wantA && (m == gModel_93ff50 || m == gModel_93ff54 || m == gModel_93ff58 || m == gModel_93ff5c || m == gModel_93ff60)) || (wantG && m == gModel_93ff64) || (wantB && (m == gModel_93ff8c || m == gModel_93ff90 || m == gModel_93ff94 || m == gModel_93ff9c) && !((CObject*)o)->m_attachedTo) || (wantC && m == gModel_93ffac) || (wantD && m == gModel_93ffbc) || (wantE && m == gModel_93ffc0) || (wantF && m == gModel_93ffc4);
+                bool ok = (wantA && (m == MI_OBJECTFORMAGNOCRANE1 || m == MI_OBJECTFORMAGNOCRANE2 || m == MI_OBJECTFORMAGNOCRANE3 || m == gModel_93ff5c || m == gModel_93ff60)) || (wantG && m == gModel_93ff64) || (wantB && (m == gModel_93ff8c || m == gModel_93ff90 || m == gModel_93ff94 || m == gModel_93ff9c) && !((CObject*)o)->m_attachedTo) || (wantC && m == gModel_93ffac) || (wantD && m == gModel_93ffbc) || (wantE && m == gModel_93ffc0) || (wantF && m == gModel_93ffc4);
                 if (!ok)
                     continue;
                 float h = ColTop_56d(o);
@@ -1208,7 +1208,7 @@ done:
 // processes every used record (0x56da80) unless scripts are off
 
 // 0x56bf00
-void Func_56bf00(intptr_t id, CVector speed) { // speed by value: the original copies the three stack dwords as one struct
+void SetRopeSpeed(intptr_t id, CVector speed) { // speed by value: the original copies the three stack dwords as one struct
     for (int i = 0; i < 8; i++) {
         if (gChains[i].type && gChains[i].id == id) {
             gChains[i].speed[0] = speed;

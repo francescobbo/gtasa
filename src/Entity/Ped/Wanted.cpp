@@ -31,7 +31,7 @@ int gMaximumWantedLevel = 6; // 0x940880 name: Android CWanted::MaximumWantedLev
 CPlaceName gPauseMapZone; // 0xc0fed8
 CCurrentVehicle gCurrentVehicle; // 0xc0fee0 name: Android CUserDisplay::CurrentVehicle
 int gMaxChaos = 9200; // 0x940884
-char gUseNewsHeliInAdditionToPolice; // 0xc0fee4 name: Android CWanted::bUseNewsHeliInAdditionToPolice
+bool CWanted::bUseNewsHeliInAdditionToPolice; // 0xc0fee4 name: Android CWanted::bUseNewsHeliInAdditionToPolice
 
 
 
@@ -116,7 +116,7 @@ void Func_57adb0() {
 void InitialiseWantedStaticVariables() {
     gMaximumWantedLevel = 6;
     gMaxChaos = 9200;
-    gUseNewsHeliInAdditionToPolice = 0;
+    CWanted::bUseNewsHeliInAdditionToPolice = 0;
 }
 
 extern int gMaxChaos;                             // 0x940884
@@ -243,7 +243,6 @@ void CWanted::ClearQdCrimes() {
     }
 }
 
-extern char gUseNewsHeliInAdditionToPolice;          // 0xc0fee4
 // 0x57b430
 bool CWanted::IsInPursuit(CPed* cop) {
     for (int i = 0; i < 10; i++) {
@@ -258,7 +257,7 @@ bool CWanted::IsInPursuit(CPed* cop) {
 void Func_57b460() {
     CWanted* w = FindPlayerWanted(-1); // the player record's +4: the object 0x57b100 and friends read
     if ((char)w->m_Flags & 7 || w->m_WantedLevel != 3 && (unsigned)(w->m_WantedLevel - 4) > 2)
-        gUseNewsHeliInAdditionToPolice = 1;
+        CWanted::bUseNewsHeliInAdditionToPolice = 1;
 }
 
 // wanted-state reset (the object 0x564830 creates, 0x29c): counters, 16 records of 0x1c, flags

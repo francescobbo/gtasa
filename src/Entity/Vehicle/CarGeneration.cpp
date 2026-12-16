@@ -140,7 +140,7 @@ int ChooseCarModelToLoad_4266d0(int* type);                           // 0x4266d
 bool IsPlayerInSpecialArea();                         // 0x4449a0
 char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, float dist, float range, CVector* out,
                     CNodeAddress* nodeA, CNodeAddress* nodeB, float* t, bool cars, int noClosest); // 0x425a60
-void RequestModel_408b00(int id, int flags);                                                                  // 0x408b00
+void RequestModel(int id, int flags);                                                                  // 0x408b00
 extern CIdList gSpecialCars;                                                                           // 0xc9bcf0
 void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
                             bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
@@ -188,7 +188,7 @@ int ChooseCarModelToLoad_4266d0(int* type);                           // 0x4266d
 bool IsPlayerInSpecialArea();                         // 0x4449a0
 char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, float dist, float range, CVector* out,
                     CNodeAddress* nodeA, CNodeAddress* nodeB, float* t, bool cars, int noClosest); // 0x425a60
-void RequestModel_408b00(int id, int flags);                                                                  // 0x408b00
+void RequestModel(int id, int flags);                                                                  // 0x408b00
 extern CIdList gSpecialCars;                                                                           // 0xc9bcf0
 void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
                             bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
@@ -240,7 +240,7 @@ int ChooseCarModelToLoad_4266d0(int* type);                           // 0x4266d
 bool IsPlayerInSpecialArea();                         // 0x4449a0
 char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, float dist, float range, CVector* out,
                     CNodeAddress* nodeA, CNodeAddress* nodeB, float* t, bool cars, int noClosest); // 0x425a60
-void RequestModel_408b00(int id, int flags);                                                                  // 0x408b00
+void RequestModel(int id, int flags);                                                                  // 0x408b00
 extern CIdList gSpecialCars;                                                                           // 0xc9bcf0
 void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
                             bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
@@ -270,7 +270,7 @@ int ChooseCarModelToLoad_4266d0(int* type);                           // 0x4266d
 bool IsPlayerInSpecialArea();                         // 0x4449a0
 char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, float dist, float range, CVector* out,
                     CNodeAddress* nodeA, CNodeAddress* nodeB, float* t, bool cars, int noClosest); // 0x425a60
-void RequestModel_408b00(int id, int flags);                                                                  // 0x408b00
+void RequestModel(int id, int flags);                                                                  // 0x408b00
 extern CIdList gSpecialCars;                                                                           // 0xc9bcf0
 void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
                             bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
@@ -309,7 +309,7 @@ int ChooseCarModelToLoad_4266d0(int* type);                           // 0x4266d
 bool IsPlayerInSpecialArea();                         // 0x4449a0
 char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, float dist, float range, CVector* out,
                     CNodeAddress* nodeA, CNodeAddress* nodeB, float* t, bool cars, int noClosest); // 0x425a60
-void RequestModel_408b00(int id, int flags);                                                                  // 0x408b00
+void RequestModel(int id, int flags);                                                                  // 0x408b00
 extern CIdList gSpecialCars;                                                                           // 0xc9bcf0
 void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
                             bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
@@ -351,7 +351,7 @@ void RemoveDistantCars();
 
 char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, float dist, float range, CVector* out,
                     CNodeAddress* nodeA, CNodeAddress* nodeB, float* t, bool cars, int noClosest); // 0x425a60
-void RequestModel_408b00(int id, int flags);                                                                  // 0x408b00
+void RequestModel(int id, int flags);                                                                  // 0x408b00
 extern CIdList gSpecialCars;                                                                           // 0xc9bcf0
 void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
                             bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
@@ -377,7 +377,7 @@ void MaybeSetModelDeletable(int id);                                     // 0x40
 // the vehicle's virtual at vtable +0xd4 (slot 53 = CVehicle::GetHeightAboveRoad, 0x6f21c0): a height above its base
 static float VehHeight_431(CVehicle* v);
 
-void RequestModel_408b00(int id, int flags);                                                                  // 0x408b00
+void RequestModel(int id, int flags);                                                                  // 0x408b00
 extern CIdList gSpecialCars;                                                                           // 0xc9bcf0
 void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
                             bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
@@ -669,7 +669,7 @@ int ChooseCarModelToLoad_4266d0(int* type);                           // 0x4266d
 bool IsPlayerInSpecialArea();                         // 0x4449a0
 char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, float dist, float range, CVector* out,
                     CNodeAddress* nodeA, CNodeAddress* nodeB, float* t, bool cars, int noClosest); // 0x425a60
-void RequestModel_408b00(int id, int flags);                                                                  // 0x408b00
+void RequestModel(int id, int flags);                                                                  // 0x408b00
 extern CIdList gSpecialCars;                                                                           // 0xc9bcf0
 void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
                             bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
@@ -719,7 +719,7 @@ int ChooseCarModelToLoad_4266d0(int* type);                           // 0x4266d
 bool IsPlayerInSpecialArea();                         // 0x4449a0
 char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, float dist, float range, CVector* out,
                     CNodeAddress* nodeA, CNodeAddress* nodeB, float* t, bool cars, int noClosest); // 0x425a60
-void RequestModel_408b00(int id, int flags);                                                                  // 0x408b00
+void RequestModel(int id, int flags);                                                                  // 0x408b00
 extern CIdList gSpecialCars;                                                                           // 0xc9bcf0
 void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
                             bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
@@ -863,7 +863,7 @@ void GenerateOneRandomCar() {
             model = 0x1ae;
             type = 0x18;
             if (gStreamingInfo[0x1ae].loadState != 1) {
-                RequestModel_408b00(0x1ae, 8);
+                RequestModel(0x1ae, 8);
                 return;
             }
         } else {
@@ -1188,7 +1188,7 @@ void GenerateOneRandomCar() {
         st = (st & 7) | 0x10;
     SetClumpPluginInt(v->m_rwObject, 0);
     if (gCheatActive[70] && v->m_nVehicleType == 0)
-        v->Func_71d740(gModel);
+        v->AddVehicleUpgrade(gModel);
     // visibility: seen cars between 150 and the limit (scaled), unseen ones not too far
     CMatrixLink* m = ((CPlaceable*)v)->m_matrix;
     CVector* vp = m ? &m->pos : ((CPlaceable*)v)->m_placement.GetPos();

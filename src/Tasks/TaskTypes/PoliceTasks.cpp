@@ -59,12 +59,12 @@ CTaskSimpleArrestPed::CTaskSimpleArrestPed(CPed* ped) {
 // 0x6b8870
 int CTaskSimpleArrestPed::GetTaskType() { return 1100; }
 
-void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
+void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 
 // 0x6b8880
 CTaskSimpleArrestPed::~CTaskSimpleArrestPed() {
     if (m_Assoc)
-        m_Assoc->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        m_Assoc->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
     if (m_Ped)
         ((CEntity*)m_Ped)->CleanUpOldReference((CEntity**)&m_Ped);
     if (m_Assoc && m_Ped && !m_Ped->IsPlayer() && (m_Ped->m_nPedFlags & 0x100) && m_Ped->m_pedState == 0x3f)
@@ -76,7 +76,7 @@ bool CTaskSimpleArrestPed::MakeAbortable(CPed* a, int b, CEvent* c) {
     if (b == 2) {
         if (m_Assoc) {
             m_Assoc->blendDelta = -1000.0f;
-            m_Assoc->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+            m_Assoc->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB, 0);
             m_Assoc = 0;
         }
         return true;
@@ -373,7 +373,7 @@ bool CTaskComplexKillCriminal::TrySetTarget(CPed* ped) {
     CPed* sib = this->field_10->m_pCopPartner;
     if (sib && (sib->m_nPedFlags & 0x100)) {
         CPedIntelligence* mgr = sib->m_intelligence;
-        CTask* t = mgr->Func_61d280(0x451);
+        CTask* t = mgr->FindTaskInAnySlot(0x451);
         if (t) ((CTaskComplexKillCriminal*)t)->TrySetTarget(ped);
     }
     field_19 = 0;
@@ -705,7 +705,7 @@ CTaskComplexKillCriminal::~CTaskComplexKillCriminal() {
     }
 }
 
-unsigned char Func_760870();              // 0x760870
+unsigned char NoPolice();              // 0x760870
 
 // 0x6b89e0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
@@ -745,7 +745,7 @@ void CTaskSimpleArrestPed::StartArrestAnim(CPed* param_2) {
     return;
 }
 
-float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
+float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
 
 // 0x6b8ab0
 bool CTaskSimpleArrestPed::ProcessPed(CPed* p) {
@@ -763,7 +763,7 @@ bool CTaskSimpleArrestPed::ProcessPed(CPed* p) {
     CVector pos;
     if (m_Ped)
         m_Ped->GetBonePosition(&pos, 3, false);
-    float h = GetRadianAngleBetweenPoints_54cae0(pos.x, pos.y, (ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement)->x,
+    float h = GetRadianAngleBetweenPoints(pos.x, pos.y, (ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement)->x,
                                                  (ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement)->y);
     ped->m_fAimingRotation = h;
     ped->m_fCurrentRotation = h;
@@ -791,10 +791,10 @@ bool CTaskComplexPolicePursuit::Func_6b8f70(CPed* p_param_2) {
             ((CWanted*)pvVar3)->RemovePursuitCop(param_2);
         }
     } else {
-        bVar1 = Func_760870();
+        bVar1 = NoPolice();
         if ((bVar1 == 0) || ((this->field_c & 1) != 0)) {
             if ((this->field_c & 2) != 0) {
-                bVar1 = Func_760870();
+                bVar1 = NoPolice();
                 if (bVar1 == 0) {
                     this->field_c = this->field_c & 0xfc;
                     goto LAB_006b8fc9;
@@ -1022,7 +1022,7 @@ CTask* CTaskComplexKillCriminal::CreateFirstSubTask(CPed* ped) {
                 if (result)
                     goto LAB_006bb488;
             } else if (partner->m_isTheDriver != 0) {
-                CTask* t = partner->m_intelligence->Func_61d280(0x451);
+                CTask* t = partner->m_intelligence->FindTaskInAnySlot(0x451);
                 if (!t || ((CTaskComplexKillCriminal*)t)->m_Criminal != m_Criminal) {
                     Hate_6badf0(field_10->m_pCopPartner, m_Criminal, 0x451);
                     return 0;
@@ -1359,7 +1359,7 @@ CTask* CTaskComplexKillCriminal::ControlSubTask(CPed* ped_) {
             if (field_10->m_isTheDriver == 0) {
                 local_93f584 = 1000;
                 if (((((fVar2->m_nPedFlags & 0x100) != 0) ||
-                      (fVar2->m_intelligence->Func_61d280(0x2bd) != 0)) &&
+                      (fVar2->m_intelligence->FindTaskInAnySlot(0x2bd) != 0)) &&
                      (ped->m_pVehicle != 0)) &&
                     this->field_1a == 0) {
                     if ((ped->m_nPedFlags & 0x100) == 0) {
@@ -1531,7 +1531,7 @@ LAB_006bceec:
             for (int passenger = 0; passenger < criminalVehicle->m_nMaxPassengers; ++passenger) {
                 CPed* occupant = criminalVehicle->m_passengers[passenger];
                 if (occupant && (occupant->m_nPedFlags & 0x100) &&
-                    !occupant->m_intelligence->Func_61d280(1022)) {
+                    !occupant->m_intelligence->FindTaskInAnySlot(1022)) {
                     CTask* driveBy = new CTaskSimpleGangDriveBy((CEntity*)ped, 0, 70.0f, 70, 8, 0);
                     occupant->m_intelligence->GetTaskManager()->SetTask(driveBy, 3, 0);
                 }

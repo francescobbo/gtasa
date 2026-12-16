@@ -93,8 +93,9 @@ void CBrains::CheckIfNewEntityNeedsScript(CEntity* e, char type, int) { // the t
 // 0x4757b0
 float Func_4757b0(float a0, float a1) { return pow(a0, a1); }
 
+// name from behaviour: an out-of-line pow(a, b); 0x4757b0 is an identical copy
 // 0x4757d0
-float Func_4757d0(float a0, float a1) { return pow(a0, a1); }
+float PowOutOfLine(float a0, float a1) { return pow(a0, a1); }
 
 // 0x4757f0
 void CCameraFieldAccessors::Func_4757f0(CCameraFieldAccessors* p0) {

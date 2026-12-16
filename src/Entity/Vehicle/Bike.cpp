@@ -22,6 +22,7 @@
 #include "PlayerPed.h"
 
 #include "Pad.h"
+#include "VehicleInput.h"
 #include "HandlingMgr.h"
 #include "Transmission.h"
 #include "Camera.h"
@@ -314,7 +315,7 @@ CBike::CBike(int model, unsigned char createdBy) : CVehicle(createdBy) {
     this->m_pHandling = handling;
     this->m_BikeHandling = &gHandlingMgr.m_aBikeHandling[handlingId - 162];
     this->m_nHandlingFlags = handling->m_nHandlingFlags;
-    this->m_pFlyingHandlingData = gHandlingMgr.Func_6f88f0(handlingId);
+    this->m_pFlyingHandlingData = gHandlingMgr.GetFlyingPointer(handlingId);
     this->m_fBrakeCount = 20.0f;
     modelInfo->ChooseVehicleColour((char*)&m_nPrimaryColor, (char*)&m_nSecondaryColor, (char*)&m_nTertiaryColor, (char*)&m_nQuaternaryColor, 1);
     this->m_fSwingArmLength = this->m_fForkYOffset = this->m_fForkZOffset = 0.0f;
@@ -544,112 +545,93 @@ extern int gGameLogicState;            // 0x9e2358
 
 // the player's pad into steering (+0x58c), lean (+0x650), gas / brake and handbrake
 // 0x6ecef0
-void CBike::ProcessControlInputs(int a0) {
-    unsigned char padIndex = (unsigned char)a0;
-    CVector& speed = m_vecMoveSpeed;
-    unsigned char& input = this->m_vehicleFlagBytes[0];
-    float& steer = this->m_fRawSteerAngle;
-    float& lean = this->m_leanFwd;
-    float& gas = this->m_gasPedal;
-    float& brake = this->m_brakePedal;
-    float forward = m_matrix->up.y * speed.y + m_matrix->up.x * speed.x + m_matrix->up.z * speed.z;
-    if (CPad::GetPad(padIndex)->GetExitVehicle())
-        input |= 0x20;
-    else
-        input ^= (((CPad::GetPad(padIndex)->GetHandBrake() != 0) << 5) ^ input) & 0x20;
+void CBike::ProcessControlInputs(int control) {
+    unsigned char pad = (unsigned char)control;
+    float forward = DotProduct(m_vecMoveSpeed, GetMatrixRef().up);
+    if (CPad::GetPad(pad)->GetExitVehicle())
+        m_vehicleFlagBytes[0] |= 0x20;
+    else {
+        bool hb = CPad::GetPad(pad)->GetHandBrake() != 0;
+        m_bit5_428 = hb;
+    }
 
     if (gUseMouse3rdPerson && gEnableMouseSteering) {
-        CPad::GetPad(padIndex);
-        bool mouse = true;
-        if (gMouseCur.x == 0.0f && (CPad::GetPad(padIndex), gMouseCur.y == 0.0f)) {
-            if (!(0.0f < fabsf(steer)) || d6c_cb92d4 != 2 ||
-                CPad::GetPad(padIndex)->GetSteeringLeftRight() || CPad::GetPad(padIndex)->GetSteeringUpDown()) {
-                if (!CPad::GetPad(padIndex)->GetSteeringLeftRight() && !CPad::GetPad(padIndex)->GetSteeringUpDown() &&
-                    d6c_cb92d4 == 2)
-                    goto clamp;
-                mouse = false;
+        if (MouseMovement(CPad::GetPad(pad)).x != 0.0f || MouseMovement(CPad::GetPad(pad)).y != 0.0f ||
+            (fabsf(m_fRawSteerAngle) > 0.0f && CVehicle::m_nLastControlInput == 2 &&
+             !CPad::GetPad(pad)->GetSteeringLeftRight() && !CPad::GetPad(pad)->GetSteeringUpDown())) {
+            CVehicle::m_nLastControlInput = 2;
+            if (!CPad::GetPad(pad)->NewState.m_bVehicleMouseLook) {
+                m_fRawSteerAngle -= MouseMovement(CPad::GetPad(pad)).x * 0.0035f;
+                m_leanFwd -= MouseMovement(CPad::GetPad(pad)).y * 0.0035f;
             }
+            if (fabsf(m_fRawSteerAngle) < 0.35f || CPad::GetPad(pad)->NewState.m_bVehicleMouseLook)
+                m_fRawSteerAngle *= pow(0.98f, InputStep());
+            if (fabsf(m_leanFwd) < 0.35f || CPad::GetPad(pad)->NewState.m_bVehicleMouseLook)
+                m_leanFwd *= pow(0.98f, InputStep());
+        } else if (CPad::GetPad(pad)->GetSteeringLeftRight() || CPad::GetPad(pad)->GetSteeringUpDown() || CVehicle::m_nLastControlInput != 2) {
+            CVehicle::m_nLastControlInput = 0;
+            m_fRawSteerAngle += (-CPad::GetPad(pad)->GetSteeringLeftRight() / 128.0f - m_fRawSteerAngle) * 0.2f * InputStep();
+            m_leanFwd += (-CPad::GetPad(pad)->GetSteeringUpDown() / 128.0f - m_leanFwd) * 0.2f * InputStep();
         }
-        if (mouse) {
-            d6c_cb92d4 = 2;
-            if (!CPad::GetPad(padIndex)->NewState.m_bVehicleMouseLook) {
-                CPad::GetPad(padIndex);
-                steer = (float)(steer - gMouseCur.x * 0.0035000001080334187);
-                CPad::GetPad(padIndex);
-                lean = (float)(lean - gMouseCur.y * 0.0035000001080334187);
-            }
-            if (fabsf(steer) < 0.35f || CPad::GetPad(padIndex)->NewState.m_bVehicleMouseLook)
-                steer *= (float)pow((double)0.98f, (double)gTimeStep);
-            if (fabsf(lean) < 0.35f || CPad::GetPad(padIndex)->NewState.m_bVehicleMouseLook)
-                lean *= (float)pow((double)0.98f, (double)gTimeStep);
-            goto clamp;
-        }
-        d6c_cb92d4 = 0;
+    } else {
+        m_fRawSteerAngle += (-CPad::GetPad(pad)->GetSteeringLeftRight() / 128.0f - m_fRawSteerAngle) * 0.2f * InputStep();
+        m_leanFwd += (-CPad::GetPad(pad)->GetSteeringUpDown() / 128.0f - m_leanFwd) * 0.2f * InputStep();
     }
-    {
-        float step = gTimeStep;
-        steer = (float)((-CPad::GetPad(padIndex)->GetSteeringLeftRight() / 128.0 - steer) * 0.2f * step + steer);
-        step = gTimeStep;
-        lean = (float)((-CPad::GetPad(padIndex)->GetSteeringUpDown() / 128.0 - lean) * 0.2f * step + lean);
-    }
-clamp:
-    if (steer <= -1.0f)
-        steer = -1.0f;
-    else if (steer >= 1.0f)
-        steer = 1.0f;
-    if (lean <= -1.0f)
-        lean = -1.0f;
-    else if (lean >= 1.0f)
-        lean = 1.0f;
 
-    float pedal = (float)((CPad::GetPad(padIndex)->GetAccelerate() - CPad::GetPad(padIndex)->GetBrake()) / 255.0);
+    m_fRawSteerAngle = InputMin(InputMax(m_fRawSteerAngle, -1.0f), 1.0f);
+    m_leanFwd = InputMin(InputMax(m_leanFwd, -1.0f), 1.0f);
+    float pedal = (CPad::GetPad(pad)->GetAccelerate() - CPad::GetPad(pad)->GetBrake()) / 255.0f;
     float absForward = forward < 0.0f ? -forward : forward;
     if (absForward < 0.01f) {
-        if (CPad::GetPad(padIndex)->GetAccelerate() > 150.0 && CPad::GetPad(padIndex)->GetBrake() > 150.0 &&
-            this->m_nVehicleSubType != 10) {
-            gas = (float)(CPad::GetPad(padIndex)->GetAccelerate() / 255.0);
-            brake = (float)(CPad::GetPad(padIndex)->GetBrake() / 255.0);
-            this->m_nBrakesOn = 1;
+        if (CPad::GetPad(pad)->GetAccelerate() > 150.0f && CPad::GetPad(pad)->GetBrake() > 150.0f &&
+            m_nVehicleSubType != 10) {
+            m_gasPedal = CPad::GetPad(pad)->GetAccelerate() / 255.0f;
+            m_brakePedal = CPad::GetPad(pad)->GetBrake() / 255.0f;
+            m_nBrakesOn = 1;
         } else {
-            gas = pedal;
-            brake = 0.0f;
+            m_gasPedal = pedal;
+            m_brakePedal = 0.0f;
         }
-    } else if (forward < 0.0f ? pedal >= 0.0f : pedal < 0.0f) {
-        gas = 0.0f;
-        brake = forward < 0.0f ? pedal : -pedal;
+    } else if (forward >= 0.0f) {
+        if (pedal >= 0.0f) {
+            m_gasPedal = pedal;
+            m_brakePedal = 0.0f;
+        } else {
+            m_gasPedal = 0.0f;
+            m_brakePedal = -pedal;
+        }
+    } else if (pedal >= 0.0f) {
+        m_gasPedal = 0.0f;
+        m_brakePedal = pedal;
     } else {
-        gas = pedal;
-        brake = 0.0f;
+        m_gasPedal = pedal;
+        m_brakePedal = 0.0f;
     }
 
-    gBikeSteerSquared_ca8894 = steer >= 0.0f ? steer * steer : -steer * steer;
-    signed char recording = this->m_autoPilot.m_vehicleRecordingId;
+    float squared = m_fRawSteerAngle >= 0.0f ? m_fRawSteerAngle * m_fRawSteerAngle : -m_fRawSteerAngle * m_fRawSteerAngle;
+    signed char recording = m_autoPilot.m_vehicleRecordingId;
+    gBikeSteerSquared_ca8894 = squared;
     if (recording < 0 || gUseCarAI[recording])
-        this->m_steerAngle = (float)(m_pHandling->m_fSteeringLock * PI /
-                                     180.0 * gBikeSteerSquared_ca8894);
-    if (this->m_vehicleFlagBytes[1] & 0x10) {
+        m_steerAngle = (float)(m_pHandling->m_fSteeringLock * PI / 180.0 * gBikeSteerSquared_ca8894);
+    if (m_vehicleFlagBytes[1] & 0x10) {
         if ((gTimeMs & 0x3c00) < 0x3000)
-            gas = 1.0f;
-        if ((unsigned char)((gTimeMs >> 10) + 6 & 0xf) < 0xc)
-            brake = 0.0f;
-        input &= ~0x20;
+            m_gasPedal = 1.0f;
+        if ((((gTimeMs >> 10) + 6) & 0xf) < 12)
+            m_brakePedal = 0.0f;
+        m_vehicleFlagBytes[0] &= ~0x20;
         if (gTimeMs & 0x800)
-            this->m_steerAngle = (this->m_steerAngle + 0.08f);
+            m_steerAngle = m_steerAngle + 0.08f;
         else
-            this->m_steerAngle = (this->m_steerAngle - 0.03f);
+            m_steerAngle = m_steerAngle - 0.03f;
     }
     if (CPad::GetPad(0)->DisablePlayerControls && gGameLogicState != 2) {
-        input |= 0x20;
-        brake = 1.0f;
-        gas = 0.0f;
-        ((CPed*)FindPlayerPed(-1))->Func_6290b0();
-        float magnitude = sqrtf(speed.MagnitudeSqr());
-        if (magnitude > 0.28f) {
-            float scale = (float)(0.2800000011920929 / magnitude);
-            speed.x = scale * speed.x;
-            speed.y = speed.y * scale;
-            speed.z = scale * speed.z;
-        }
+        m_vehicleFlagBytes[0] |= 0x20;
+        m_brakePedal = 1.0f;
+        m_gasPedal = 0.0f;
+        ((CPed*)FindPlayerPed(-1))->KeepAreaAroundPlayerClear();
+        float speed = m_vecMoveSpeed.Magnitude();
+        if (speed > 0.28f)
+            m_vecMoveSpeed = m_vecMoveSpeed * (0.28f / speed);
     }
 }
 
@@ -709,7 +691,7 @@ void CBike::ProcessDrivingAnims(CPed* param_2, int unused0) {
 float g_94a558 = 0.02f; // 0x94a558
 float g_94a55c = 0.3f; // 0x94a55c minimum speed for the wheel knock-off event
 float g_94a560 = 0.55f; // 0x94a560 stricter minimum for a bike with no type-status bits
-void d6c_766980(RwObject* clump, int flags); // 0x766980
+void SetClumpForAllAtomicsFlag(RwObject* clump, int flags); // 0x766980
 float __CIcos();                                                                                // 0x854350
 float Func_854480();                                                                                // 0x854480
 float __CIasin();                                                                                // 0x8545b0
@@ -724,13 +706,13 @@ void CBike::BlowUpCar(CEntity* damager, bool noEffect) {
     m_physicalFlags |= 0x20000000;
     m_vecMoveSpeed.z += (float)0.12999999523162842;
     m_typeStatus = (m_typeStatus & 7) | 0x28;
-    d6c_766980(m_rwObject, 0x4000);
+    SetClumpForAllAtomicsFlag(m_rwObject, 0x4000);
     CMatrixLink* mat = m_matrix;
     m_fHealth = 0;
     m_wBombTimer = 0;
     float* p = mat != 0 ? &mat->pos.x : &m_placement.x;
     gCamera.CamShake(0.4f, p[0], p[1], p[2]);
-    this->Func_70bd20();
+    this->KillPedsInVehicle();
     m_bombFlags &= 0xe7;
     m_vehicleFlagBytes[0] &= 0xaf;
     this->ChangeLawEnforcerState(0);
@@ -871,7 +853,7 @@ void CBike::PreRender() {
     CalculateLeanMatrix();
     float fwdSpeed = (m_matrix->up.y * m_vecMoveSpeed.y + m_vecMoveSpeed.x * m_matrix->up.x + m_matrix->up.z * m_vecMoveSpeed.z) / g_94a574;
     if ((m_vehicleFlagBytes[0] & 0x10) && !(m_pHandling->m_nModelFlags & 0x1000) && fwdSpeed < 130.0f && !(m_vehicleFlagBytes[3] & 0x40))
-        Func_718490();
+        AddExhaustParticles();
     AddDamagedVehicleParticles();
     if (m_modelIndex == 0x20b && (m_vehicleLowerFlagBytes[1] & 0x80) && (m_vehicleFlagBytes[0] & 0x10) && !(m_physicalFlags & 0x20000000)) {
         // the siren: a red and a blue corona alternating every 0x100 ms, and a light mixing both
@@ -967,7 +949,7 @@ void CBike::PreRender() {
         CQuaternion q;
         q.Set(&axis, -m_leanInput);
         q.Get(&rwSteer);
-        steer.Func_5b1db0();
+        steer.Update();
         mat.SetUnity();
         mat = mat * steer;
         mat.pos.x += saved.x;

@@ -622,10 +622,10 @@ extern unsigned short g_93ff44;                               // 0x93ff44
 extern unsigned short g_93ff48;                               // 0x93ff48
 extern unsigned short g_93ff4c;                               // 0x93ff4c
 unsigned short g_93ff68 = 65535;                              // 0x93ff68
-extern unsigned short g_93ff6c;                               // 0x93ff6c (four ids at 4-byte steps, see Streaming.cpp)
-extern unsigned short gModelId_93ff70;                        // 0x93ff70
-extern unsigned short gModelId_93ff74;                        // 0x93ff74
-extern unsigned short gModelId_93ff78;                        // 0x93ff78
+extern unsigned short MI_HARVESTERBODYPART1;                               // 0x93ff6c (four ids at 4-byte steps, see Streaming.cpp)
+extern unsigned short MI_HARVESTERBODYPART2;                        // 0x93ff70
+extern unsigned short MI_HARVESTERBODYPART3;                        // 0x93ff74
+extern unsigned short MI_HARVESTERBODYPART4;                        // 0x93ff78
 unsigned short gModelId_93ff98 = 65535;                       // 0x93ff98
 unsigned short g_93ffa0 = 65535;                              // 0x93ffa0
 unsigned short gModelId_93ffa8 = 0xffff;                      // 0x93ffa8
@@ -957,19 +957,19 @@ void Func_5cfec0() {
     GetModelId_4cfa50("MagnoCrane_03", &g_93ff44);
     GetModelId_4cfa50("TwrCrane_M_02", &g_93ff48);
     GetModelId_4cfa50("quarry_cranearm", &g_93ff4c);
-    GetModelId_4cfa50("kmb_container_red", &gModel_93ff50);
-    GetModelId_4cfa50("kmb_container_yel", &gModel_93ff54);
-    GetModelId_4cfa50("kmb_container_blue", &gModel_93ff58);
+    GetModelId_4cfa50("kmb_container_red", &MI_OBJECTFORMAGNOCRANE1);
+    GetModelId_4cfa50("kmb_container_yel", &MI_OBJECTFORMAGNOCRANE2);
+    GetModelId_4cfa50("kmb_container_blue", &MI_OBJECTFORMAGNOCRANE3);
     GetModelId_4cfa50("barrel4", &gModel_93ff5c);
     GetModelId_4cfa50("kmb_container_open", &gModel_93ff60);
     GetModelId_4cfa50("blockpallet", &gModel_93ff64);
     GetModelId_4cfa50("magnocrane5_SFS", &g_93ff68);
-    GetModelId_4cfa50("kmb_deadarm", &g_93ff6c);
-    GetModelId_4cfa50("kmb_deadleg", &gModelId_93ff70);
-    GetModelId_4cfa50("kmb_deadhead", &gModelId_93ff74);
-    GetModelId_4cfa50("kmb_deadtorso", &gModelId_93ff78);
-    GetModelId_4cfa50("grasshouse", &gModelC);
-    GetModelId_4cfa50("grassplant", &gModelId_93ff80);
+    GetModelId_4cfa50("kmb_deadarm", &MI_HARVESTERBODYPART1);
+    GetModelId_4cfa50("kmb_deadleg", &MI_HARVESTERBODYPART2);
+    GetModelId_4cfa50("kmb_deadhead", &MI_HARVESTERBODYPART3);
+    GetModelId_4cfa50("kmb_deadtorso", &MI_HARVESTERBODYPART4);
+    GetModelId_4cfa50("grasshouse", &MI_GRASSHOUSE);
+    GetModelId_4cfa50("grassplant", &MI_GRASSPLANT);
     GetModelId_4cfa50("INDUS_MAGNET", &g_93ff88);
     GetModelId_4cfa50("CJ_PLAYER_HARNESS", &g_93ff84);
     GetModelId_4cfa50("dyn_quarryrock01", &gModel_93ff8c);
@@ -1774,7 +1774,7 @@ extern char gIplLoadingDisabled;                                  // 0x95c796
 extern int gChannelError;                                         // 0x95c780
 extern char gLoadingBigModel;                                     // 0x95c4cc
 extern char g_95c4cd_40c6;                                        // 0x95c4cd
-extern char g_95c4ce;                                             // 0x95c4ce
+extern bool gStreamHarvesterModelsThisFrame;                                             // 0x95c4ce
 extern char g_95c4cf;                                             // 0x95c4cf
 extern int gNumPedModels;                                         // 0x95c79c
 extern int gPedModelSlots[8];                                     // 0x95c7e8
@@ -1909,7 +1909,7 @@ void Func_5d3740() {
     gChannelError = -1;
     gLoadingBigModel = 0;
     g_95c4cf = 1;
-    g_95c4ce = 0;
+    gStreamHarvesterModelsThisFrame = 0;
     g_95c4cd_40c6 = 0;
     gChannels[0].state = 0;
     gChannels[1].state = 0;

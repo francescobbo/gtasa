@@ -25,20 +25,19 @@
 #include "DataGlobalsC.h"
 #include "World.h"
 #include "Camera.h"
-int gLastPlaneTime; // 0xcb918c
+unsigned int CPlane::GenPlane_LastTimeGenerated; // 0xcb918c name: Android CPlane::GenPlane_LastTimeGenerated (data layout order)
 
-extern char gGenPlaneActive;                              // 0x94b3e8 (generation enabled)
-int gPlaneState; // 0xcb9188 (1: a model is chosen, create when loaded)
-int gPlaneModel_cb9184; // 0xcb9184
+int CPlane::GenPlane_Status; // 0xcb9188 (1: a model is chosen, create when loaded) name: Android CPlane::GenPlane_Status (data layout order)
+int CPlane::GenPlane_ModelIndex; // 0xcb9184 name: Android CPlane::GenPlane_ModelIndex (data layout order)
 extern char gCutsceneProcessing;                              // 0xbd6f3e
 extern char g_c98fcc; // 0xc98fcc
 extern short gWeatherRegion;                       // 0xd0d064
-int CountAircraft_7018c0();                        // 0x7018c0
-bool Func_701910();                                // 0x701910
-bool Func_701a30();                                // 0x701a30
+int CountAircraft();                        // 0x7018c0
+bool AreWeInNoPlaneZone();                                // 0x701910
+bool AreWeInNoBigPlaneZone();                                // 0x701a30
 bool Func_469de0();                                // 0x469de0
 bool IsPlayerInSpecialArea();                      // 0x4449a0
-void RequestModel_408b00(int id, int flags);       // 0x408b00
+void RequestModel(int id, int flags);       // 0x408b00
 
 // creation callees
 void FindPlaneCreationCoors_702(CVector* pos, CVector* dir, float* angle, float* speed, bool military); // 0x701f90
@@ -123,21 +122,21 @@ static __forceinline bool PlayerVehicleKind35_702() {
 // in other regions (not when flying one, not in bad weather 0x13)
 // 0x702200
 void PlaneGeneration() {
-    if ((CTimer::m_FrameCounter & 0x1f) != 0x1e || !gGenPlaneActive)
+    if ((CTimer::m_FrameCounter & 0x1f) != 0x1e || !CPlane::GenPlane_Active)
         return;
-    int n = CountAircraft_7018c0();
-    if (gPlaneState != 0) {
-        if (gPlaneState != 1)
+    int n = CountAircraft();
+    if (CPlane::GenPlane_Status != 0) {
+        if (CPlane::GenPlane_Status != 1)
             return;
-        if (gStreamingInfo[gPlaneModel_cb9184].loadState != 1) {
-            RequestModel_408b00(gPlaneModel_cb9184, 8);
+        if (gStreamingInfo[CPlane::GenPlane_ModelIndex].loadState != 1) {
+            RequestModel(CPlane::GenPlane_ModelIndex, 8);
             return;
         }
         CVector pos, dir;
         float angle, speed;
-        if (gPlaneModel_cb9184 == 0x1f1) {
+        if (CPlane::GenPlane_ModelIndex == 0x1f1) {
             FindPlaneCreationCoors_702(&pos, &dir, &angle, &speed, false);
-            CHeli* h = new CHeli(gPlaneModel_cb9184, 1);
+            CHeli* h = new CHeli(CPlane::GenPlane_ModelIndex, 1);
             ((CPlaceable*)h)->SetPosnV(&pos);
             ((CAutomobile*)h)->SetAircraftHeading(angle);
             JoinCarWithRoadSystem(h);
@@ -200,9 +199,9 @@ void PlaneGeneration() {
                 }
             }
         } else {
-            bool mil = gPlaneModel_cb9184 == 0x241 || gPlaneModel_cb9184 == 0x250;
+            bool mil = CPlane::GenPlane_ModelIndex == 0x241 || CPlane::GenPlane_ModelIndex == 0x250;
             FindPlaneCreationCoors_702(&pos, &dir, &angle, &speed, mil);
-            CPlane* pl = new CPlane(gPlaneModel_cb9184, 1);
+            CPlane* pl = new CPlane(CPlane::GenPlane_ModelIndex, 1);
             ((CPlaceable*)pl)->SetPosnV(&pos);
             pl->m_planeCreationHeading = angle;
             ((CAutomobile*)pl)->SetAircraftHeading(angle);
@@ -218,28 +217,28 @@ void PlaneGeneration() {
             float sx = (float)(cosf(angle) * 0.6666666865348816);
             ((CPhysical*)pl)->SetMoveSpeed(sx, sy, 0.0f);
             pl->m_vehicleLowerFlagBytes[0] |= 0x40;
-            if (!mil && gPlaneModel_cb9184 != 0x208)
+            if (!mil && CPlane::GenPlane_ModelIndex != 0x208)
                 pl->m_nExtendedRemovalRange = 0x96;
             else {
                 pl->m_nExtendedRemovalRange = 0x168;
                 if (mil)
                     pl->m_flags &= ~1u;
             }
-            if (gPlaneModel_cb9184 == 0x208) {
+            if (CPlane::GenPlane_ModelIndex == 0x208) {
                 pl->m_autoPilot.m_nCarMission = 0x3b;
                 pl->m_wMiscComponentAngle = 0;
             }
             pl->SetGearUp();
             ((CVehicle*)pl)->SetEngineOn(1);
-            SetModelIsDeletable(gPlaneModel_cb9184);
-            SetModelTxdIsDeletable(gPlaneModel_cb9184);
+            SetModelIsDeletable(CPlane::GenPlane_ModelIndex);
+            SetModelTxdIsDeletable(CPlane::GenPlane_ModelIndex);
         }
-        gLastPlaneTime = gTimeMs;
-        gPlaneState = 0;
+        CPlane::GenPlane_LastTimeGenerated = gTimeMs;
+        CPlane::GenPlane_Status = 0;
         return;
     }
-    if (gCurrArea != 0 || n >= 5 || Func_701910() || gCutsceneProcessing) {
-        gLastPlaneTime = gTimeMs;
+    if (gCurrArea != 0 || n >= 5 || AreWeInNoPlaneZone() || gCutsceneProcessing) {
+        CPlane::GenPlane_LastTimeGenerated = gTimeMs;
         return;
     }
     if (FindPlayerPed(-1)->GetWantedLevel() > 3 && FindPlayerVehicle(-1, false)) {
@@ -247,7 +246,7 @@ void PlaneGeneration() {
         if ((t == 4 || FindPlayerVehicle(-1, false)->m_nVehicleSubType == 3) &&
             FindPlayerVehicle(-1, false)->m_modelIndex != 0x241 &&
             FindPlayerVehicle(-1, false)->m_modelIndex != 0x250 &&
-            gTimeMs > gLastPlaneTime + 60000) {
+            gTimeMs > CPlane::GenPlane_LastTimeGenerated + 60000) {
             int k = 0;
             for (int i = gVehiclePool->size; i != 0;) {
                 i--;
@@ -256,62 +255,62 @@ void PlaneGeneration() {
                     k++;
             }
             if (k < 1 || (k < 2 && FindPlayerPed(-1)->GetWantedLevel() > 4)) {
-                gPlaneModel_cb9184 = 0x208;
-                gPlaneState = 1;
+                CPlane::GenPlane_ModelIndex = 0x208;
+                CPlane::GenPlane_Status = 1;
             }
         }
     }
-    if (n >= 1 || gPlaneState != 0)
+    if (n >= 1 || CPlane::GenPlane_Status != 0)
         return;
     if ((gWeatherRegion == 0 || gWeatherRegion == 4) && gOldWeather != 0x13 && gNewWeather != 0x13) {
-        if (!PlayerVehicleKind35_702() && gTimeMs > gLastPlaneTime + 120000) {
+        if (!PlayerVehicleKind35_702() && gTimeMs > CPlane::GenPlane_LastTimeGenerated + 120000) {
             switch (rand() & 7) {
                 case 0:
                 case 1:
                 case 2:
                 case 7:
-                    gPlaneModel_cb9184 = 0x1dc;
-                    gPlaneState = 1;
+                    CPlane::GenPlane_ModelIndex = 0x1dc;
+                    CPlane::GenPlane_Status = 1;
                     return;
                 case 3:
                 case 4:
-                    gPlaneModel_cb9184 = 0x200;
-                    gPlaneState = 1;
+                    CPlane::GenPlane_ModelIndex = 0x200;
+                    CPlane::GenPlane_Status = 1;
                     return;
                 case 5:
                 case 6:
-                    gPlaneModel_cb9184 = 0x1ff;
+                    CPlane::GenPlane_ModelIndex = 0x1ff;
             }
-            gPlaneState = 1;
+            CPlane::GenPlane_Status = 1;
             return;
         }
-        if (gPlaneState != 0)
+        if (CPlane::GenPlane_Status != 0)
             return;
     }
     if (g_c98fcc) {
-        if (!Func_469de0() && gTimeMs > gLastPlaneTime + 350000) {
-            gPlaneState = 1;
-            gPlaneModel_cb9184 = 0x1f1;
+        if (!Func_469de0() && gTimeMs > CPlane::GenPlane_LastTimeGenerated + 350000) {
+            CPlane::GenPlane_Status = 1;
+            CPlane::GenPlane_ModelIndex = 0x1f1;
             return;
         }
-        if (gPlaneState != 0)
+        if (CPlane::GenPlane_Status != 0)
             return;
     }
     if (IsPlayerInSpecialArea()) {
-        gPlaneState = 1;
-        gPlaneModel_cb9184 = 0x1f1;
+        CPlane::GenPlane_Status = 1;
+        CPlane::GenPlane_ModelIndex = 0x1f1;
         return;
     }
-    if (gPlaneState != 0 || gWeatherRegion == 0 || gWeatherRegion == 4 || g_c98fcc ||
-        gOldWeather == 0x13 || gNewWeather == 0x13 || gTimeMs <= gLastPlaneTime + 200000 ||
-        Func_701a30() || PlayerVehicleKind35_702())
+    if (CPlane::GenPlane_Status != 0 || gWeatherRegion == 0 || gWeatherRegion == 4 || g_c98fcc ||
+        gOldWeather == 0x13 || gNewWeather == 0x13 || gTimeMs <= CPlane::GenPlane_LastTimeGenerated + 200000 ||
+        AreWeInNoBigPlaneZone() || PlayerVehicleKind35_702())
         return;
     if ((rand() & 1) == 0)
-        gPlaneModel_cb9184 = 0x241;
+        CPlane::GenPlane_ModelIndex = 0x241;
     else {
-        gPlaneModel_cb9184 = 0x250;
-        gPlaneState = 1;
+        CPlane::GenPlane_ModelIndex = 0x250;
+        CPlane::GenPlane_Status = 1;
         return;
     }
-    gPlaneState = 1;
+    CPlane::GenPlane_Status = 1;
 }
