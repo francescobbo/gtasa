@@ -360,6 +360,14 @@ shows the volatile vehicle-type read makes both live together. See also
   and priority 168 to 12 and 188. It passes `this` at 177 and gets `esi`. MSVC folds the
   two checks into one machine comparison. Both clamps and all 378 bytes match.
 
+- **A local `__restrict` pointer can delay a load.** In `SpawnFlyingComponent`
+  (`0x6d6670`), `lift.Scale(m_matrix->at, speed)` restored the multiply order.
+  MSVC still loaded the component matrix one instruction before the final
+  speed store. Reading it through a block-local `CObject* __restrict` let
+  MSVC schedule the load independently of the stores to the stack vector.
+  The new component and that vector are distinct. Qualifying the pointer
+  at allocation changed code elsewhere in the function.
+
 - **A loop label can change x87 scheduling without emitting bytes.** At `0x77ce70`,
   replacing the outer `for (;;)` with `restart:` and `goto restart` put the flag store
   between `fmul` and `fstp` and matched WinMain. Even adding the label alone to the
@@ -1105,6 +1113,10 @@ Shape patterns found on the way (each verified on the original's code):
   in `cl`, matching `0x6e8467` (+6/-0 exact, shape diff 25 -> 23).
 - **`pow(float, float)`** (the `<math.h>` C++ overload) rounds the result through a temporary
   (`fstp t; fld t; fstp var`). `(float)pow((double)a, (double)b)` does not.
+  The overload can also affect later x87 operand order. In `CHeli::ProcessControlInputs`
+  (`0x6f9160`), using `fabs` and explicitly promoting the arguments of `pow` fixed both
+  hover dot products. Keep the rounded float value when promoting a constant.
+  `(double)0.98f` and `0.98` have different bits.
 - **Two pointers stepped by the same stride** in one loop are merged by MSVC into base + invariant
   difference (`sub ecx,eax` ... `[eax+ecx]`, c2scope loopopt.md `lp_two`), whatever the pointer
   spelling. When the original steps both, the source had **one explicit pointer plus an index** for
@@ -2041,6 +2053,81 @@ Assigning the result in each case and returning it after the switch fixed the re
 Keep the explicit default assignment too. Letting the incoming result fall through unchanged
 shortened the function by 12 bytes.
 
+### Check later uses of a vector after changing its scaling
+
+In `CObject::ProcessControl` (0x5b9320), spelling out the three angular
+components in the inline water damping helper recovered the multiplies
+at 0x5b97ac, 0x5b97b4 and 0x5b97c4. It also reversed the order of the
+Y operands at 0x5b98b5 and 0x5b9924. Passing the velocity by reference
+to the inline force calculation and updating it through that reference
+fixed both when the squared speed still came from the member directly.
+
+### Keep the narrow operand for a repeated integer multiply
+
+In `CPed::ProcessControl` (0x605200), the fade comparison uses the full
+unsigned elapsed time, but the subtraction stores only 16 bits. Saving a
+`short` copy of the time before loading the rate gives `imul ecx,eax` at
+0x605531 and 0x60556d. Casting the product or swapping the factors in the
+source gave `imul eax,ecx` instead. Keep the wide time for the comparison.
+
+### Preserve a repeated sum when matching ADD versus LEA
+
+In `CHeli::ProcessControl` (0x6fb920), two comparisons use the same timer
+plus a delay. Naming the sum recovered `add eax,ebx` at 0x6fbedb but changed
+the scratch registers for the following calls. Binding the timer member by
+reference before the guard and saving the matrix pointer locally inside it
+let MSVC reuse the sum and keep the original scratch registers. The extra
+byte of the previous LEA had shifted the code up to the aligned loop at 0x6fc120.
+
+### Check both stores when matching a clamp
+
+In `CTrain::ProcessControl` (0x708a20), the six clamps starting at 0x709b92
+each store the lower-bounded component before checking its upper bound.
+An inline maximum taking floats by value produces the first rounding
+step. A direct ternary on the stored component lets MSVC keep the value
+on the x87 stack for the upper bound. Calling a second by-value helper
+added a store and reload at each upper bound.
+
+### Recover switch order from jump targets
+
+In `KeyboardDown` (0x7773a0) and `KeyboardUp` (0x7779e0), most cases
+store the same value at different addresses. Relocation masking hides
+which store is which. Group key codes by jump-table target, check each
+target's destination word, then order the groups by target address.
+Both handlers put the shared F1–F12 block last, just before the default.
+
+### Space duplicate switch arms by the scratch register rotation
+
+In `CCam::Process` (0x534e40), the first wrong scratch register was ECX
+instead of EDX for `&target` at 0x535a57. Giving mode 0x2e a separate
+`Process_M16_1stPerson` call after both `Process_Rocket` calls restored
+the rotation. The first call uses ECX, the two intervening calls use EDX
+and EAX, and the duplicate uses ECX again. MSVC merges the identical
+blocks after register allocation, leaving the next call with EDX.
+Adjacent duplicates used different registers and emitted an extra call.
+Check the jump table and relocations since several label arrangements
+can give the same instruction sequence.
+
+### Share a vector reference from its first use
+
+In `CCam::Process` (0x534e40), the Y and Z additions at 0x53541d and
+0x535429 loaded a temporary before the global position estimate. Swapping
+the operands in the source had no effect. Naming the estimate with a
+`const CVector&` before the distance check and using it throughout the
+smoothing branches recovered both load orders. Introducing the reference
+only at the addition was too late.
+
+### Check the first field access in consecutive vector scales
+
+In `CAutomobile::ProcessControl` (0x6dfe40), the two X multiplies at
+0x6e18af and 0x6e18d1 had opposite load-order errors. The extra x87
+instructions in one cancelled the size difference in the other.
+Reading `axis.x` before computing the scalar and assigning Y and Z
+afterwards put the scalar's symbol key between the field keys.
+Writing the first scale component by component and using `Scale` for
+the second recovered both instruction sequences. Check Y as well.
+Copying all three components before the scalar reversed the Y loads.
+
 ### Opposite x87 operand orders in one vector scale
 
 In `CCam::Process_AimWeapon` (0x52ed00) the final blend loads the scalar first for X
@@ -2086,7 +2173,7 @@ leaving the masked bytes unchanged.
   `realize try-constants` cannot read the listing.
 - **Port from `../gtasa-android-matching` first** for functions it has: its DWARF-based shape and locals took
   `0x6ce1a0` (3.5 KB) from 11% to 99.5% instructions before any tuning. The PC build inlines `CMaths::Max`, reads
-  wheel scale through `Func_6ce0b0`, and uses float tweak values widened to double (`0.4f`, not `0.4`).
+  wheel scale through `GetWheelSize`, and uses float tweak values widened to double (`0.4f`, not `0.4`).
 - **Inline accessor calls set x87 operand orders** (`ProcessSuspension`, `0x6de250`): each inline expansion
   makes frame symbols (`this`, parameters), which shift the symbol keys of later operands. Where Android reads
   `GetMatrix().GetForward()`, a direct `m_matrix->up` sorted two multiplies the wrong way; small
@@ -2095,3 +2182,67 @@ leaving the masked bytes unchanged.
   shape is still wrong: compare with Android first.
 - **A by-value declaration of an out-pointer helper** (`Multiply3x3`, 0x5b3260, same ABI) fixed the scratch
   registers of the copy-out after the call where `*Multiply3x3_MV(&tmp, m, &v)` did not (`0x6de250`).
+
+## Seen in the small ProcessControl overrides (2026-12-16)
+
+All seven were ported from `../gtasa-android-matching` first, then tuned. What the PC build needed on top:
+
+- **`mov eax,[x+0x18]; push eax` where ours picks ecx** (scratch pick prefers eax, `c2.py <addr> realize
+  why-scratch` says "pref eax"): the argument is a named local, `RwObject* clump = m_ped->m_rwObject;
+  F(clump);` (`CHandObject`, 0x5b5b20, 0x5b5bb0, 0x5b5d60).
+- **A matrix copy that uses `lea edx,[tmp]; push edx`** (not the constructor's returned `eax`) and destroys
+  the temporary at once is a block-scoped named local: `{ CMatrix m(src, false); *dst = m; }`. An
+  explicit `m.~CMatrix()` adds a second destructor call at scope end (0x5b5b20).
+- **Loop increments ahead of an `if` that skips the loop** (`inc eax; add esi,0x40` before the test of
+  0x5b5bb0): the source has `index = n + 1; ++p;` before the `if` and increments at the loop's end.
+- **`cmp; je; push A; jmp; push B` then one shared call** is `if (c) x = F(h, A); else x = F(h, B);`.
+  A ternary argument gives `neg/sbb/and/add` (0x5b5d60).
+- **A return placed in the cold tail with `or eax,-1`** while the next test jumps short to the shared
+  `mov eax,ebx` tail: `if (!(health <= 0.0f)) { search } else { return -1; }`, not an early
+  `if (...) return -1;` (which stays inline) and not the fall-through form (which returns the variable)
+  (`CCopPed::AddCriminalToKill`, 0x5f9e80).
+- **Switch cases with the same tail**: write each case's statements out in full (as Android does); the
+  compiler merges the tails. `goto`s to a shared label and a `sight` temporary give another layout (0x5f9c50).
+- **`fcom QWORD PTR const` where ours has `fcom st(1)`** in an inlined clamp: the constant is the first
+  operand of the comparison, `Max(a, b) { return b > a ? b : a; }` called as `Max(value, 0.0f)` (or
+  `a > b ? a : b` called as `Max(0.0f, value)`). `a > b ? a : b` with the value first reuses the `fldz`
+  on the stack (`CTrailer`, 0x703db0).
+- **A flag byte read once before a loop** (`mov cl,[g]` at the top, `test cl,cl` in each unrolled
+  iteration): the global is `static bool` (a function-local static in Android). A plain `unsigned char`
+  global is reloaded each iteration, and a local copy gives another order (`CMonsterTruck`, 0x6fcd50).
+- **One x87 add with swapped operands after everything else matches** (`m_offset.x + m_moved.x`,
+  0x5ccbf0): `fields` showed an `$o` temporary against the inlined `operator+` parameter. Reading the
+  matrix through the inline accessor in the two earlier assignments (`GetMatrixRef() = bone;`) fixed it;
+  128 spellings of flags and stores did not move it.
+- **`mov eax,[esi+0x14]` ... `mov edi,eax`, the matrix in two registers around a call** (0x702bf0): the
+  matrix comes from the inline accessor (`GetMatrixRef().right + Multiply3x3(GetMatrixRef(), com)`) and the
+  helper is declared by value (`CVector Multiply3x3(const CMatrix&, const CVector&); // 0x5b3260`). A
+  `CMatrix*` local or `m_matrix->` gives one register and a 4-byte shorter function.
+- **`(unsigned)(gTimeStep / 50.0f * 1000.0f)` inline** (`fnstcw ... fistp QWORD`) in 0x6fdf40 is the
+  inlined `CTimer::GetTimeElapsedInMilliseconds` (out-of-line copy 0x41cbe0), subtracted from an `int`.
+
+### Script command switches
+
+- Check the scope argument even when GetPointerToScriptVariable ignores it.
+  Steam passes 1 for locals and 2 for globals. The first three dispatchers
+  need the variable readers in their unit for ECX reuse (0x46b04a, 0x46b053).
+- Identical jump targets can come from independent cases. In 0x46e2f0,
+  keeping separate 2D and 3D LocateChar calls increases the use count of
+  the command argument. MSVC assigns it EAX and the switch index ECX, then
+  merges the duplicate calls. Stacking the labels swaps the registers.
+- Look for a shared byte result when the compiler stores a comparison into
+  a stack slot then pushes the entire word. Explicit true and false arms
+  recover this pattern in 0x46e2f0 even for a single integer comparison.
+- A case ending in `break` can put a local after the switch in compiler
+  visit order without moving the emitted case. In 0x46bcf0 this places the
+  drive destination at EBP-0x48 and the sphere centre at EBP-0x3c.
+- In 0x48ee20, commands 1024 and 1031 assign the vector constructor
+  result to a shared offset, bind the matrix pointer to a local, and
+  call the by-value Multiply3x3. Passing the matrix field directly
+  changes the scratch register for the return buffer. The two cases
+  then lose their shared tail, changing epilogues across the switch.
+- In command 733 at 0x484e70 the nested roof check lets the compiler
+  reuse the command slot for the pedestrian height and then the output
+  flag. Early continues made those locals interfere and shifted the
+  coordinate slots in other cases. Copying the pedestrian type into
+  an integer with memcpy makes MSVC pick EAX for that argument.

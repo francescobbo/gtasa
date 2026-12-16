@@ -109,7 +109,7 @@ CKeyArray::~CKeyArray() { Unload(); }
 CData::~CData() { Unload(); }
 
 // 0x6cb670
-int GxtStrlen(const char* s) {
+unsigned short GxtStrlen(const char* s) {
     int n = 0;
     while (*s) {
         s++;

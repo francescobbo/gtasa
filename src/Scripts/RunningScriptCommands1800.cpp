@@ -87,7 +87,6 @@ void AddToSuppressedCarModelArray(int value); // 0x4705e0
 void RemoveFromSuppressedCarModelArray(int a0);          // 0x46f800
 int ClearAllSuppressedCarModels();                 // 0x46f730
 // part 2 of commands 1800-1899 (0x734 .. 0x76b)
-bool __stdcall Func_48edb0(int type, int a, int b, int c); // 0x48edb0
 extern const int g_8ba7a8;             // 0x8ba7a8
 extern float g_9484d4;           // 0x9484d4
 bool Func_4e0670(RwObject* clump);                                                // 0x4e0670

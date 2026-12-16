@@ -1,5 +1,8 @@
 addr	size	score	function	source	android
+0x7793e0	115	48.7%	SetMousePosition	src/platform/Win32Platform.cpp	
 0x4fba20	150	31.9%	CAESoundManager::RequestNewSound	src/Audio/Managers/AESoundManager.cpp	Audio/AESoundManager.cpp:869
+0x4fb910	155	59.7%	CAESound::CalculateVolume	src/Audio/AESound.cpp	Audio/AESoundManager.cpp:437
+0x41c260	162	31.0%	Func_41c260_4149	src/Collision/ColStore.cpp	
 0x567550	163	30.8%	CheckPoolsEmpty	src/Core/Pools.cpp	
 0x77ad30	164	49.7%	GetMouseState	src/platform/PlatformHelpers.cpp	
 0x5ecac0	174	51.2%	LoadWorkBuffer	src/save/SaveGame.cpp	
@@ -12,7 +15,9 @@ addr	size	score	function	source	android
 0x5f0790	228	53.8%	LoadObjectPool	src/save/SaveGame.cpp	
 0x77bd20	232	27.9%	SendShiftKeyEvents	src/platform/PlatformHelpers.cpp	
 0x5aae60	233	54.3%	InteriorGroup_c::Exit	src/Interior/InteriorGroup.cpp	Interiors/InteriorGroup.cpp:46
+0x5f5ca0	240	33.2%	Func_5f5ca0	src/render/CustomPipelines.cpp	
 0x763d50	242	42.9%	CameraSize	src/RenderWare/D3DResourceSystem.cpp	
+0x406730	245	32.6%	SyncAllChannels	src/streaming/CdStream.cpp	
 0x706e90	249	31.1%	FindClosestTrackNode	src/Entity/Vehicle/Train.cpp	
 0x5172f0	252	47.0%	CCamera::Fade	src/Camera/Camera.cpp	Core/Camera.cpp:8989
 0x5f5b90	261	35.1%	CreateCarEnvMapPipe	src/render/CustomPipelines.cpp	
@@ -26,21 +31,20 @@ addr	size	score	function	source	android
 0x59cc50	351	31.4%	DrawLoadingBar	src/menu/LoadingScreen.cpp	
 0x562170	382	85.6%	CPlayerInfo::Clear	src/Entity/Ped/PlayerInfo.cpp	Core/player.cpp:82
 0x4eb120	391	11.2%	CAEMP3BankLoader::UpdateVirtualChannels	src/Audio/Loaders/AEMP3BankLoader.cpp	Audio/AEMP3BankLoader.cpp:529
-0x406730	407	32.6%	SyncAllChannels	src/streaming/CdStream.cpp	
 0x40c220	408	32.2%	ReleasePedSlots	src/streaming/Streaming.cpp	
 0x586cb0	454	86.3%	CMenuMgr::LoadBackground	src/menu/MenuMgr.cpp	
+0x4fb740	461	53.4%	CAESound::SetPosition	src/Audio/AESound.cpp	Audio/AESoundManager.cpp:255
 0x40fd60	489	68.0%	StreamingLoadScene	src/streaming/Streaming.cpp	
-0x5d4b60	501	78.4%	CAudioEngine::Initialise	src/Audio/AudioInitialise.cpp	Audio/AudioEngineInit_overlay.cpp:38
+0x5d4b60	501	92.4%	CAudioEngine::Initialise	src/Audio/AudioInitialise.cpp	Audio/AudioEngineInit_overlay.cpp:38
 0x5524d0	517	42.3%	CPad::Clear	src/platform/Pad.cpp	Core/Pad.cpp:205
-0x6cd370	526	38.2%	CText::LoadMissionPackText	src/menu/Text.cpp	Text/text.cpp:442
 0x552920	540	33.7%	CPad::Update	src/platform/Pad.cpp	Core/Pad.cpp:624
 0x77b5d0	541	67.9%	PlayMovieInWindow	src/platform/PlatformHelpers.cpp	
 0x6f85b0	550	23.3%	CHandlingMgr::ConvertDataToGameUnits	src/Entity/Vehicle/HandlingMgr.cpp	
 0x41b5f0	588	31.8%	LoadCollisionAt	src/Collision/ColStore.cpp	
 0x463580	591	81.1%	RestoreStateAfterPlayback	src/World/Replay.cpp	
-0x6cdba0	636	80.0%	CText::Load	src/menu/Text.cpp	Text/text.cpp:333
-0x46ef30	657	48.0%	ProcessScripts	src/Scripts/ScriptManager.cpp	
+0x46ef30	650	84.7%	ProcessScripts	src/Scripts/ScriptManager.cpp	
 0x7437b0	669	35.9%	SetupBackBufferVertex	src/render/PostEffects.cpp	
+0x4e2400	712	25.5%	GetPositionRelativeToCamera	src/Audio/AEAudioEnvironment.cpp	
 0x77bf30	754	31.2%	ProcessXInputState	src/platform/PlatformHelpers.cpp	
 0x705840	769	36.1%	ReadAndInterpretTrackFile	src/Entity/Vehicle/Train.cpp	
 0x4f33b0	799	82.8%	CAERadioTrackManager::Reset	src/Audio/Managers/AERadioTrackManager.cpp	Audio/AERadioTrackManager.cpp:418
@@ -49,16 +53,15 @@ addr	size	score	function	source	android
 0x587c90	852	37.0%	CMenuMgr::ShowMessageBox	src/menu/MenuMgr.cpp	
 0x4eaad0	899	11.7%	CAEMP3BankLoader::Service	src/Audio/Loaders/AEMP3BankLoader.cpp	Audio/AEMP3BankLoader.cpp:372
 0x5f0d00	996	34.0%	LoadScripts	src/save/SaveGame.cpp	
-0x5ed1d0	1046	48.2%	GenericLoad	src/save/SaveGame.cpp	
+0x5ed1d0	1036	48.2%	GenericLoad	src/save/SaveGame.cpp	
 0x5ec310	1052	46.5%	ReportSaveLoadError	src/save/SaveGame.cpp	
 0x550010	1112	22.2%	CPad::ReconcileTwoControllersInput	src/platform/Pad.cpp	Core/Pad.cpp:350
 0x4e2da0	1126	8.9%	CAEAudioHardware::RescaleChannelVolumes	src/Audio/Hardware/AEAudioHardware.cpp	Audio/AEAudioHardwarePC.cpp:294
 0x758200	1142	22.4%	DrawBarChart	src/render/Sprite2d.cpp	
 0x77b850	1226	23.0%	TranslateVirtualKey	src/platform/PlatformHelpers.cpp	
 0x4e3430	1368	11.7%	CAEAudioHardware::GetBeatInfo	src/Audio/Hardware/AEAudioHardware.cpp	Audio/AEAudioHardwarePC.cpp:541
-0x4f72e0	1444	30.0%	CAERadioTrackManager::Service	src/Audio/Managers/AERadioTrackManager.cpp	Audio/AERadioTrackManager.cpp:250
+0x4f72e0	1428	30.0%	CAERadioTrackManager::Service	src/Audio/Managers/AERadioTrackManager.cpp	Audio/AERadioTrackManager.cpp:250
 0x4f4ec0	1452	19.0%	CAERadioTrackManager::StopRadio	src/Audio/Managers/AERadioTrackManager.cpp	Audio/AERadioTrackManager.cpp:654
 0x77c230	1810	83.4%	MainWndProc	src/platform/WinMain.cpp	
 0x4e9d60	2440	49.8%	CAEGlobalWeaponAudioEntity::Service	src/Audio/Entities/AEGlobalWeaponAudioEntity.cpp	
 0x4fbf30	3017	23.1%	CAESoundManager::Service	src/Audio/Managers/AESoundManager.cpp	Audio/AESoundManager.cpp:541
-0x5397c0	5826	17.7%	CCamera::Process	src/Camera/Camera.cpp	Core/Camera.cpp:9528

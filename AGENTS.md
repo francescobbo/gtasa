@@ -73,12 +73,28 @@ Finishing a task, reporting progress, reaching MATCH or committing does not trig
    **Before searching variants**, classify the remaining differences with
    `python3 -I tools/score.py <addr> --classify --nonexact` and use the
    [c2scope diagnostic table](docs/c2.md#choosing-a-diagnostic).
+   For a swap of callee-saved registers across calls, start with
+   `python3 -I tools/c2.py <addr> realize try-regs --top 1 --out build/candidates/<addr>`.
+   For a repeated x87 constant load on both arms of a branch, try
+   `python3 -I tools/c2.py <addr> realize try-constants --top 1 --out build/candidates/<addr>`.
+   If fixing one x87 swap breaks others, try
+   `python3 -I tools/c2.py <addr> realize try-x87 --protect --top 1 --out build/candidates/<addr>`.
+   For optimizer temporaries (`$o`), use [`try-x87 --walk --top 1`](docs/c2.md#replaying-optimizer-temporaries)
+   to balance edits in compiler visit order and compare aligned losses.
+   If a scalar must sort between two fields allocated in different compiler phases, try
+   [`try-x87 --pools --top 1`](docs/c2.md#replaying-x87-symbol-pools) before searching constant combinations.
+   Save the expensive full trace with `--bundle` and check the candidate with `score.py --relocs`.
+   For an extra 12-byte vector slot or a saved pointer swapping slots with a reused output, try
+   `python3 -I tools/c2.py <addr> realize try-lifetimes --top 1 --out build/candidates/<addr>`.
+   Check for escaped references and verify the full overwrite before accepting reuse.
+   For a proposed split, verify that the calls write independent outputs without retaining their addresses.
+   See the [FollowPed replays](docs/c2.md#recovering-registers-and-constant-loads).
    For reversed x87 loads, adds or multiplies, run `python3 -I tools/c2.py <addr> fields`.
    Try `python3 -I tools/c2.py <addr> realize try-x87 --at VA --out build/candidates/<addr>`
    for one site. For multiple swaps, **start with** `python3 -I tools/c2.py <addr> realize try-x87 --combine --top 1 --out build/candidates/<addr>`.
    Shared operands make isolated edits interfere. See the [six-swap replay](docs/c2.md#solving-the-six-swaps-together).
-   For optimizer temporaries (`$o`), use [`try-x87 --walk --top 1`](docs/c2.md#replaying-optimizer-temporaries)
-   to balance edits in compiler visit order and compare aligned losses.
+   For inlined vector arguments or dot products, try [`realize try-x87 --inline`](docs/c2.md#recovering-inline-vector-arguments).
+   Supply the accessor header with `--getters` and check the whole-function gain even on a site hit.
    If only EAX/ECX/EDX differ when passing local addresses, run
    `python3 -I tools/c2.py <addr> realize why-scratch` to locate the first wrong pick.
    For a guarded member call taking addresses of same-typed pointer locals, try

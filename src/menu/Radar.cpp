@@ -173,7 +173,7 @@ void Func_5a07b0(CVector2D* p0, CVector2D* p1, int a2, int a3) {
 }
 
 // 0x5a09f0
-int SetCoordBlip(unsigned char type, CVector pos, int unused, unsigned char display, const char* name) { // name: the callers push the script name (or a code), never read
+int SetCoordBlip(unsigned char type, CVector pos, int unused, int display, const char* name) { // name: the callers push the script name (or a code), never read
     unsigned i = 0;
     if (gRadarTraces[0].m_flags & 2) {
         do {
@@ -206,7 +206,7 @@ int SetCoordBlip(unsigned char type, CVector pos, int unused, unsigned char disp
 
 // the same, marked short range (sic: with a stale handle it marks index -1)
 // 0x5a0af0
-int SetShortRangeCoordBlip(unsigned char type, CVector pos, int unused, unsigned char display, intptr_t a5) {
+int SetShortRangeCoordBlip(unsigned char type, CVector pos, int unused, int display, intptr_t a5) {
     int h = SetCoordBlip(type, pos, unused, display, (const char*)a5);
     if (h == -1)
         return -1;
@@ -260,7 +260,7 @@ void ChangeBlipScale(int handle, int scale) {
 }
 
 // 0x5a0f00
-void ChangeBlipDisplay(int handle, unsigned char display) {
+void ChangeBlipDisplay(int handle, int display) {
     int i = GetActualBlipArrayIndex(handle);
     if (i != -1)
         gRadarTraces[i].m_type ^= (gRadarTraces[i].m_type ^ display) & 3;

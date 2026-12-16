@@ -686,7 +686,7 @@ unsigned g_c354a8; // 0xc354a8
 unsigned g_c354a4; // 0xc354a4
 unsigned gMapLastInput; // 0xc35474
 bool Func_586a90();                                                                 // 0x586a90
-int SetCoordBlip(unsigned char type, CVector pos, int color, unsigned char display, const char* name); // 0x5a09f0
+int SetCoordBlip(unsigned char type, CVector pos, int color, int display, const char* name); // 0x5a09f0
 void SetBlipSprite(int handle, int sprite);                                          // 0x5a0f50
 char Func_59d7c0_8d8(int id);                                                          // 0x59d7c0
 char Func_59d7f0_8d7(int id);                                                          // 0x59d7f0
@@ -944,7 +944,7 @@ void FontRender();     // 0x737b80 (jumps to 0x737150, RenderFontBuffer)
 void ProcessWindowMessages();     // 0x77aa40
 void UpdatePads();     // 0x552d70
 extern int gQuitFlag; // 0xca3dbc (0: no CD)
-int GxtStrlen(const char* s); // 0x6cb670
+unsigned short GxtStrlen(const char* s); // 0x6cb670
 unsigned GetTimeElapsedInMilliseconds(); // 0x41cbe0
 extern float gFadeStartTime;
 extern float gLoadingStartTime;

@@ -328,7 +328,7 @@ extern CFireMgr gFireManager;                              // 0xbff250
 void Func_57fea0();                                        // 0x57fea0
 void StopPadsShaking();                                        // 0x552b40
 void Func_57fb50(bool on);                                 // 0x57fb50
-void Func_57fba0(float x, float y, float z, float radius); // 0x57fba0
+void Func_57fba0(CVector pos, float radius); // 0x57fba0
 void Func_7697b0(float x, float y, float z, float r);      // 0x7697b0
 void RemoveAllProjectiles();                                        // 0x76cc60
 void Func_45f6b0();                                        // 0x45f6b0
@@ -370,7 +370,7 @@ void CPlayerInfo::MakePlayerSafe(char on, float radius) {
         RemoveAllProjectiles();
         Func_57fb50(0);
         v = PlayerPos_561((CPed*)m_ped);
-        Func_57fba0(v->x, v->y, v->z, radius);
+        Func_57fba0(*v, radius);
         Func_45f6b0();
         m_ped->ClearWeaponTarget();
         return;

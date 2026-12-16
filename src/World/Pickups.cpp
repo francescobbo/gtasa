@@ -607,7 +607,7 @@ void CPickups::RemoveMissionPickUps() {
 // type 8, then type 4 / 5 one when full. Returns the handle (reference << 16 | slot) or -1.
 // 0x45b650
 int CPickups::GenerateNewOne(CVector pos, int model, unsigned char type, int ammo,
-                             short money, bool forced, const char* name) {
+                             unsigned int money, bool forced, const char* name) {
     int i;
     if (type == 0xd || type == 0xb || forced) {
         for (i = 619; i >= 0; i--)
@@ -637,7 +637,7 @@ found:
         p->m_nPickupType = type;
         p->m_fRevenueValue = 0;
         p->m_nAmmo = ammo;
-        p->m_nMoneyPerDay = money;
+        p->m_nMoneyPerDay = (short)money;
         int t = gTimeMs;
         p->m_nRegenerationTime = t;
         p->m_nFlags = (unsigned char)((forced & 1) * 2) | (p->m_nFlags & 0xf8);

@@ -815,7 +815,7 @@ void Func_57fb50(bool on) {
 
 // 0x70c5b0 for every vehicle within radius of (x, y, z)
 // 0x57fba0
-void Func_57fba0(float x, float y, float z, float radius) {
+void Func_57fba0(CVector pos, float radius) {
     ObjectPool<CVehiclePoolSlot>* pool = gVehiclePool;
     int n = pool->size;
     for (int i = 0; i < n; i++) {
@@ -824,7 +824,7 @@ void Func_57fba0(float x, float y, float z, float radius) {
         CEntity* e = &pool->objects[i];
         if (!e)
             continue;
-        float d2 = (y - (e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement)->y) * (y - (e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement)->y) + (x - (e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement)->x) * (x - (e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement)->x) + (z - (e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement)->z) * (z - (e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement)->z);
+        float d2 = (pos.y - (e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement)->y) * (pos.y - (e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement)->y) + (pos.x - (e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement)->x) * (pos.x - (e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement)->x) + (pos.z - (e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement)->z) * (pos.z - (e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement)->z);
         if (d2 < radius * radius)
             ((CVehicle*)e)->ExtinguishCarFire();
     }
@@ -1632,7 +1632,7 @@ void Func_44d740(CVehicle* param_1);                             // 0x44d740
 void RemoveKeptCar(CEntity* v);                               // 0x425690
 void Func_5b8ae0(CVector centre, float radius); // 0x5b8ae0
 extern CFireMgr gFireManager;                              // 0xbff250
-void Func_57fba0(float x, float y, float z, float radius); // 0x57fba0
+void Func_57fba0(CVector pos, float radius); // 0x57fba0
 void Func_7697b0(float x, float y, float z, float r);      // 0x7697b0
 void RemoveAllProjectiles();                                        // 0x76cc60
 void Func_746ee0();                                        // 0x746ee0
@@ -1708,7 +1708,7 @@ void ClearArea(CVector* centre, float radius, bool a3) {
     }
     Func_5b8ae0(*centre, radius);
     gFireManager.ExtinguishPoint(centre->x, centre->y, centre->z, radius);
-    Func_57fba0(centre->x, centre->y, centre->z, radius);
+    Func_57fba0(*centre, radius);
     Func_7697b0(centre->x, centre->y, centre->z, radius);
     if (a3) {
         RemoveAllProjectiles();

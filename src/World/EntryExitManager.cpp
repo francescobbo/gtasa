@@ -214,7 +214,7 @@ bool CreateDefendingGroup(int unused);                                          
 void StrengthenPlayerInfluenceInZone(int a);                                                      // 0x448e50
 void DecrementStat(unsigned short stat, float v);                                                            // 0x570810
 unsigned GetTimeElapsedInMilliseconds();                                                                           // 0x41cbe0 the frame time in ms
-void ChangeBlipDisplay(int handle, unsigned char display);                                        // 0x5a0f00
+void ChangeBlipDisplay(int handle, int display);                                        // 0x5a0f00
 void Func_5a5520(int blip);                                                                       // 0x5a5520
 void StreamGangs(CVector*);                                                                       // 0x40b630
 void PrintMessageNow(const char* text, int time, short style, char brief);                        // 0x6ccaa0
@@ -273,7 +273,7 @@ void InitRandomOrder(int);                                                      
 int GetRandomOrderItem(int);                                                                            // 0x422930
 float Func_586140(CZone* a, CZone* b);                                                                  // 0x586140
 int _ftol2_sse();                                                                                       // 0x853e30
-int SetCoordBlip(unsigned char type, CVector pos, int unused, unsigned char display, const char* name); // 0x5a09f0 (the original pushes a 5th argument here, the script name; the callee never reads it)
+int SetCoordBlip(unsigned char type, CVector pos, int unused, int display, const char* name); // 0x5a09f0 (the original pushes a 5th argument here, the script name; the callee never reads it)
 void SetBlipSprite(int handle, int v);                                                                 // 0x5a0f50
 void RequestModel(int id, int flags);                                                            // 0x408b00
 char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, float dist, float range, CVector* out, CNodeAddress* nodeA,

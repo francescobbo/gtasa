@@ -415,6 +415,16 @@ Link order: game objects → static libraries → CRT → `.text$x`.
   stride. The 32-bit field at +0x14 points to the hierarchy's link in the uncompressed
   animation cache. `0x4de380` sets it and `0x4de4a0` clears it.
 
+## Vehicle input on Steam
+
+- The six vehicle overrides of `ProcessControlInputs` read the shared mouse state
+  at `0xc007b8` through pad lookups. The calls to `CPad::GetPad` (`0x550530`)
+  remain even when the following instruction reads a global mouse delta.
+- In the mouse steering path the decay base is `0.975f` for cars (`0x6dbd20`),
+  `0.985f` for boats (`0x6f1a00`) and `0.98f` for bikes (`0x6ecef0`) and quad
+  lean (`0x702f70`). Mouse flying uses `0.98f` for helicopters (`0x6f9160`)
+  and `0.99f` for planes (`0x6ffb80`). The exponent is the time step at `0xc0fd50`.
+
 ## Physical matrices and recorded vehicles
 
 - At `0x55322e`, the `CPhysical` constructor calls `CPlaceable::AllocateStaticMatrix`
@@ -870,3 +880,34 @@ getters that Ghidra omitted. Fifteen are annotated; 14 match. The +0x270 clear
 at 0x6a35b0 has no established owner and remains unwritten. The three-byte
 ECX-to-EAX leaf pattern elsewhere establishes observed ABI behavior; class
 ownership still needs independent evidence.
+
+### Steam script dispatch
+
+The 27 command tables have 1,971 non-default entries across opcodes 0–2699.
+The remaining 729 take their dispatcher's default. The cases include commands
+that return success without doing anything. In particular 540, 561 and 592
+jump to the zero return at 0x483803. See `tools/scm/dispatch.py` for the
+comparison against compiled objects.
+
+- At 0x46b7bc the negative-offset path of command 79 reloads the argument
+  slot holding the command number. This differs from the Android path.
+- In command 175 both tests for a protected mission (0x39, 0x3a) jump to
+  0x46cced. The mission byte stays unchanged but the timestamp and engine
+  update still run.
+- The two adjacent commands 2520 and 2521 have different arities. Command
+  2520 reads one parameter. Command 2521 starts at 0x4804a8 and calls
+  FindPlayerPed(-1) and ClearVehicleTarget without reading any parameters.
+- Command 2602 zero-extends AX at 0x47f5a5 after GxtStrlen, consistent
+  with the Android unsigned 16-bit return. Command 1012 passes a position
+  vector by value to 0x57fba0, copying its three words from the result of
+  FindPlayerCoors. Command 1070 passes the whole stat ID to 0x570940,
+  which uses the low 16 bits for GetStatValue and SetStatValue.
+- Commands 1164 and 1173 use strict less-than tests for pickup distance
+  (0.5) and vehicle health (250). Command 1174 writes a remapped wheel
+  number to parameter 1 only for bike wheel indices 2 and 3. Command 1190
+  passes the daily revenue as a full word before GenerateNewOne narrows
+  it to the pickup's 16-bit field.
+- At 0x484e7c the dispatcher initializes water height to zero, including
+  when command 723 skips the water query. Commands 733 and 1855 load
+  the script pointer into ECX for 0x48edb0. Command 762 passes a third,
+  unused zero to SetGarageType and pops all three arguments.

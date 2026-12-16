@@ -1727,33 +1727,14 @@ int Func_56f6a0() {
 
 
 // 0x570940
-// Partial reconstruction. Unwritten call paths stop at their original addresses.
-void Func_570940(unsigned short param_1, int param_2) {
-    unsigned short idx = param_1;
-    float* tmp = (float*)&param_1; // sic: the float temps live in the parameter's slot
-    float v = idx < 0x52 ? gStatTypesFloat[idx] : (float)gStatTypesInt[idx - 120];
-    *tmp = v;
-    if (v == 0.0f) {
-        *tmp = (float)param_2;
-        if (idx < 0x52) {
-            gStatTypesFloat[idx] = *tmp;
-        } else {
-            gStatTypesInt[idx - 120] = (short)(int)*tmp;
-        }
-        CheckStatMessages_56fed0();
-        return;
-    }
-    float t = v;
-    *tmp = (float)param_2;
-    if (t < *tmp)
-        *tmp = t;
-    if (idx < 0x52) {
-        gStatTypesFloat[idx] = *tmp;
+void Func_570940(int stat, int value) {
+    unsigned short idx = (unsigned short)stat;
+    if (GetStatValue(idx) == 0.0f) {
+        SetStatValue(idx, (float)value);
     } else {
-        gStatTypesInt[idx - 120] = (short)(int)*tmp;
+        float old = GetStatValue(idx);
+        SetStatValue(idx, old < (float)value ? old : (float)value);
     }
-    CheckStatMessages_56fed0();
-    return;
 }
 
 // 0x570a10

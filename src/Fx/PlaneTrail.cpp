@@ -69,7 +69,7 @@ extern unsigned char gFontToken;
 extern char* gFontBufferPtr;
 void Func_753b70();
 extern unsigned short gScriptTextIndex;
-int GxtStrlen(const char* s);
+unsigned short GxtStrlen(const char* s);
 void ExpandKeyTokens(char* s);
 extern char gStatNameBuf[356];
 int ProcessString_737b90(char draw, float x0, float y, const char* s);

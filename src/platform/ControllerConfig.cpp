@@ -88,7 +88,7 @@ extern CText gText; // 0x949960
 void InsertNumbers(const char* s, int n0, int n1, int n2, int n3, int n4, int n5, char* out); // 0x6cb9c0
 char g_bfe7cc[0x20]; // 0xbfe7cc
 unsigned char ToGameChar(unsigned char c);                                                    // 0x736be0
-int GxtStrlen(const char* s);                                                                 // 0x6cb670
+unsigned short GxtStrlen(const char* s);                                                                 // 0x6cb670
 char gKeyName_bfe80c[0x32]; // 0xbfe80c
 char gKeyName_bfe7ec[0x20]; // 0xbfe7ec
 extern char g_bfe7cc[0x20];                                                            // 0xbfe7cc

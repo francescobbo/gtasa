@@ -45,6 +45,7 @@ struct CRunningScript {
     int PeekIntParam();                                                                                  // 0x469150 next parameter as int, ip kept
     void UpdatePC(int target);                                                                           // 0x469e30
     bool Func_469e00(CPed* p0);                                                                          // 0x469e00 this unused: the ped's m_pedState is 54..56
+    bool Func_48edb0(int type, int a, int b, int c); // 0x48edb0 callers pass the running script in ECX
     void SetCharCoordinates(CPed* ped, float x, float y, float z, bool a, bool b);                     // 0x469e60
     void GetCorrectPedModelIndexForEmergencyServiceType(int pedType, int* model);                                                           // 0x469fd0 cop model kind
     short GetPadState(unsigned short pad, unsigned short button);                                        // 0x48b040
