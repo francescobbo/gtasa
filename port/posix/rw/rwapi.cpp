@@ -694,7 +694,7 @@ RwRaster* RwRasterCreate(RwInt32 w, RwInt32 h, RwInt32 depth, RwInt32 flags) {
 }
 // RW's D3D9 driver locks an 8888 / 888 raster as D3DFMT_A8R8G8B8 / X8R8G8B8: 4 bytes a pixel, B G R A in memory
 // (0x5f1950 steps 4 bytes a pixel through the vehicle grunge texture). librw's GL3 rasters hold R G B (A), 3 bytes a
-// pixel for 888: the game gets a copy in the D3D9 layout, written back at the unlock when the lock can write.
+// pixel for 888, bottom row first: the game gets a copy in the D3D9 layout (rows top first), written back at the unlock when the lock can write.
 static bool PortD3DLayoutLock(rw::Raster* ras) {
     if (rw::platform != rw::PLATFORM_GL3) return false;
     if (ras->type != rw::Raster::NORMAL && ras->type != rw::Raster::TEXTURE && ras->type != rw::Raster::CAMERATEXTURE) return false;
@@ -714,7 +714,7 @@ RwUInt8* RwRasterLock(RwRaster* r, RwUInt8 level, RwInt32 mode) {
     int w = ras->width, h = ras->height;
     uint8_t* d3d = (uint8_t*)malloc((size_t)w * h * 4);
     for (int y = 0; y < h; y++) {
-        const uint8_t* s = px + (size_t)y * ras->stride;
+        const uint8_t* s = px + (size_t)(h - 1 - y) * ras->stride;  // librw's GL rows run bottom to top, D3D's top to bottom
         uint8_t* o = d3d + (size_t)y * w * 4;
         for (int x = 0; x < w; x++, s += bpp, o += 4) {
             o[0] = s[2];
@@ -738,7 +738,7 @@ RwRaster* RwRasterUnlock(RwRaster* r) {
         if (e.lockMode & rw::Raster::LOCKWRITE)
             for (int y = 0; y < h; y++) {
                 const uint8_t* s = e.shadow + (size_t)y * w * 4;
-                uint8_t* o = e.lockedPixels + (size_t)y * e.lockedStride;
+                uint8_t* o = e.lockedPixels + (size_t)(h - 1 - y) * e.lockedStride;
                 for (int x = 0; x < w; x++, s += 4, o += bpp) {
                     o[0] = s[2];
                     o[1] = s[1];
@@ -1511,7 +1511,7 @@ extern "C" void* PortMakeButtonIcon(int which) {
                 col[k] = col[k] * (1 - rim) + 0xc0 * rim;
                 col[k] = col[k] * (1 - sym) + kColor[which][k] * sym;
             }
-            unsigned char* o = px + ((size_t)y * N + x) * 4;
+            unsigned char* o = px + ((size_t)(N - 1 - y) * N + x) * 4;  // the lock is top-down now: keep this icon's old orientation
             o[0] = (unsigned char)col[2];
             o[1] = (unsigned char)col[1];
             o[2] = (unsigned char)col[0];
