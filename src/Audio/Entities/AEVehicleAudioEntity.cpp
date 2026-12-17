@@ -2118,7 +2118,7 @@ void CAEVehicleAudioEntity::ProcessDummyTrainEngine(tVehicleAudioParams* params)
     }
     CVector up(0.0f, 0.0f, 1.0f);
     float alignment = DotProduct(v->m_matrix->up, up);
-    float tilt = (0.3 > (-0.3 < alignment ? alignment : -0.3) ?
+    float tilt = ((-0.3 < alignment ? alignment : -0.3) < 0.3 ?
         (-0.3 < alignment ? alignment : -0.3) : 0.3) * tiltFactor;
     char stopped = v->field_5b9 & 1;
     float trainSpeed = !stopped ? v->m_fTrainSpeed : 0.0f;

@@ -354,9 +354,8 @@ bool FxPrimBP_c::Func_5d6ba0(FILE* f, int version, char* textures) {
         m_matrix = 0;
     } else {
         m_matrix = (short*)gFxManager.m_pool.GetMem(0x18, 2);
-        float* p = m;
         for (int i = 0; i < 12; i++)
-            m_matrix[i] = (short)(int)(*p++ * 32767.0);
+            m_matrix[i] = (short)(int)(m[i] * 32767.0);
     }
     Func_4b2950(f, line, 256);
     sscanf(line, "%s %s", word, textures);

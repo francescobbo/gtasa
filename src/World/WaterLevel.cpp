@@ -1079,6 +1079,10 @@ void RenderFlatWaterRectangle_OneLayer(int minX, int maxX, int y1, int y2, CRenP
 
 #define WL_MAX(a, b) ((a) > (b) ? (a) : (b))
 #define WL_MIN(a, b) ((a) < (b) ? (a) : (b))
+// the sine table lookups (Android: CMaths::SinTabel / CosTabel, inline): the angle in 256ths of a turn
+static inline float SinTabel(float Arg) { return gSinTable[(unsigned int)(Arg * 256.0 / TWO_PI) & 0xff]; }
+static inline float CosTabel(float Arg) { return gSinTable[(unsigned int)(Arg * 256.0 / TWO_PI + 64.0) & 0xff]; }
+
 // 0x721500
 void CalculateWavesForCoordinate(int x, int y, float bigWavesAmpl, float smallWavesAmpl, float* pResultHeight,
                                   float* pResultShading, float* pResultHighLight, CVector* pNormal) {
@@ -1092,25 +1096,20 @@ void CalculateWavesForCoordinate(int x, int y, float bigWavesAmpl, float smallWa
 
     ArgToSinus = ((gTimeMs - CWaterLevel::m_nWaterTimeOffset) % 5000) * (TWO_PI / 5000.0f) + x * (TWO_PI / 64.0f) +
                  y * (TWO_PI / 64.0f);
-    *pResultHeight += Mult * 2.0f * bigWavesAmpl * gSinTable[(unsigned int)(ArgToSinus * 256.0 / TWO_PI) & 0xff];
-    CalculatedCos = Mult * 2.0f * bigWavesAmpl * (TWO_PI / 64.0f) *
-                    gSinTable[(unsigned int)(ArgToSinus * 256.0 / TWO_PI + 64.0) & 0xff];
+    *pResultHeight += Mult * 2.0f * bigWavesAmpl * SinTabel(ArgToSinus);
+    CalculatedCos = Mult * 2.0f * bigWavesAmpl * (TWO_PI / 64.0f) * CosTabel(ArgToSinus);
     *pNormal = CVector(-CalculatedCos, -CalculatedCos, 1.0f);
 
     ArgToSinus = ((gTimeMs - CWaterLevel::m_nWaterTimeOffset) % 3500) * (TWO_PI / 3500.0f) + x * (TWO_PI / 26.0f) +
                  y * (TWO_PI / 52.0f);
-    *pResultHeight += Mult * smallWavesAmpl * gSinTable[(unsigned int)(ArgToSinus * 256.0 / TWO_PI) & 0xff];
-    CalculatedCos = Mult * smallWavesAmpl * (TWO_PI / 26.0f) *
-                    gSinTable[(unsigned int)(ArgToSinus * 256.0 / TWO_PI + 64.0) & 0xff];
+    *pResultHeight += Mult * smallWavesAmpl * SinTabel(ArgToSinus);
+    CalculatedCos = Mult * smallWavesAmpl * (TWO_PI / 26.0f) * CosTabel(ArgToSinus);
     *pNormal += CVector(CalculatedCos, CalculatedCos, 0.0f);
 
     ArgToSinus = ((gTimeMs - CWaterLevel::m_nWaterTimeOffset) % 3000) * (TWO_PI / 3000.0f) + y * (TWO_PI / 20.0f);
-    *pResultHeight += Mult * 0.5f * smallWavesAmpl * gSinTable[(unsigned int)(ArgToSinus * 256.0 / TWO_PI) & 0xff];
-    CalculatedCos = Mult * 0.5f * smallWavesAmpl * (TWO_PI / 20.0f) *
-                    gSinTable[(unsigned int)(ArgToSinus * 256.0 / TWO_PI + 64.0) & 0xff];
-    pNormal->x = CalculatedCos + pNormal->x;
-    pNormal->y = 0.0f + pNormal->y;
-    pNormal->z = 0.0f + pNormal->z;
+    *pResultHeight += Mult * 0.5f * smallWavesAmpl * SinTabel(ArgToSinus);
+    CalculatedCos = Mult * 0.5f * smallWavesAmpl * (TWO_PI / 20.0f) * CosTabel(ArgToSinus);
+    *pNormal += CVector(CalculatedCos, 0.0f, 0.0f);
 
     pNormal->Normalise();
 

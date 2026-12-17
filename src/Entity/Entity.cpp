@@ -471,25 +471,29 @@ RpAtomic* Func_7340b0(float w, float h, unsigned short a, void* l0, void* l1, vo
 extern unsigned char gClockHours;                                                          // 0xbfd4c7
 extern unsigned char gClockDay;                                                            // 0xbfd4c8
 void Func_734fe0(CVector* a, CVector* b, CVector* c, CVector* d, bool e, CEntity* entity); // 0x734fe0
-// sets the entity up for the 2d effects of its model (0x4cec80: effect i, type at +0xc): 0 flag
-// 0x200000, 1 an fx system at the rw frame, 3 (type 5) the escalator store, 6 an entry/exit, 7 a
-// road sign atomic (flag 0x1000000), 10 a 0x734fe0 record from four offset points
+// Sets up the model's 2d effects. Types inferred from the handlers below (0x734fe0 adds an escalator).
 // 0x5430a0
 void CEntity::Process2dEffects() {
+    // Keep these local for matching. MSVC uses fx's symbol number to order the two flag loads.
+    const int light = 0, fxSystem = 1, attractor = 3, entryExit = 6, roadSign = 7, escalator = 10;
+    const int scriptBrain = 5;
+    const unsigned randomTime = 4; // high byte of AddEntryExit's 0x400 flag
+    const unsigned entryEnabled = 0x4000;
+
     m_flagBits.bit24 = 0;
     CBaseModelInfo* mi = gModelInfos[m_modelIndex];
     int n = mi->m_n2dfxCount;
     for (int i = 0; i < n; i++) {
         C2dEffect* fx = mi->Get2dEffect(i);
         switch (fx->type) {
-            case 3:
-                if (fx->u.t3.b34 == 5)
+            case attractor:
+                if (fx->u.t3.b34 == scriptBrain)
                     gBrains.RequestAttractorScriptBrainWithThisName(fx->u.t3.name);
                 break;
-            case 1:
+            case fxSystem:
                 gFx.Func_4a7a70(this, fx->u.t1.name, &fx->pos, (RwMatrix_fx*)GetModellingMatrix());
                 break;
-            case 7: {
+            case roadSign: {
                 m_flagBits.bit24 = 1;
                 char (*lines)[16] = (char (*)[16])fx->u.t7.data;
                 RpAtomic* atomic = Func_7340b0(fx->u.t7.f[0], fx->u.t7.f[1],
@@ -508,13 +512,13 @@ void CEntity::Process2dEffects() {
                 fx->u.t7.atomic = atomic;
                 break;
             }
-            case 6: {
+            case entryExit: {
                 CVector exitOff = CVector(fx->u.t6.f[3], fx->u.t6.f[4], fx->u.t6.f[5]);
                 CVector p = CVector(fx->pos.x + exitOff.x, fx->pos.y + exitOff.y, fx->pos.z + exitOff.z);
                 CVector pos, tmp;
                 GetOffset_542de0(&pos, &fx->pos);
                 p = *GetOffset_542e50(&tmp, &p);
-                if ((unsigned char)fx->u.t6.b3a & 4) {
+                if ((unsigned char)fx->u.t6.b3a & randomTime) {
                     unsigned day = gClockDay;
                     if ((unsigned char)fx->u.t6.b38 > (unsigned char)fx->u.t6.b39 && gClockHours < (unsigned char)fx->u.t6.b39)
                         day--;
@@ -524,17 +528,19 @@ void CEntity::Process2dEffects() {
                                        (float)(GetHeading() * 180.0 / PI + fx->u.t6.f[0]),
                                        fx->u.t6.f[1], fx->u.t6.f[2], 0.0f, p.x, p.y, p.z,
                                        (float)(GetHeading() * 180.0 / PI + fx->u.t6.f[6]),
-                                       fx->u.t6.w2c, (unsigned char)fx->u.t6.b2e + ((unsigned char)fx->u.t6.b3a << 8), (unsigned char)fx->u.t6.b2f, (unsigned char)fx->u.t6.b38,
+                                       fx->u.t6.w2c,
+                                       (unsigned char)fx->u.t6.b2e + ((unsigned char)fx->u.t6.b3a << 8),
+                                       (unsigned char)fx->u.t6.b2f, (unsigned char)fx->u.t6.b38,
                                        (unsigned char)fx->u.t6.b39, 0, fx->u.t6.name);
                 if (idx != -1) {
                     CEntryExit* e = (gEntryExits->flags[idx].free ? 0 : (gEntryExits->objects + idx));
                     CEntryExit* link = e->m_link;
-                    if (link && !(link->m_Flags & 0x4000))
-                        e->m_Flags &= 0xbfff;
+                    if (link && !(link->m_Flags & entryEnabled))
+                        e->m_Flags &= ~entryEnabled;
                 }
                 break;
             }
-            case 10: {
+            case escalator: {
                 CVector a, bb, c, d;
                 GetOffset_542de0(&a, &fx->pos);
                 CVector v1 = CVector(fx->u.t10.f[0], fx->u.t10.f[1], fx->u.t10.f[2]);
@@ -546,7 +552,7 @@ void CEntity::Process2dEffects() {
                 Func_734fe0(&a, &bb, &c, &d, fx->u.t10.b34 == 0, this);
                 break;
             }
-            case 0:
+            case light:
                 m_flagBits.bit21 = 1;
                 break;
         }
@@ -569,7 +575,7 @@ CLinkNode<CEntity*>* GetLodIndex(CEntity* e);                                   
 int IsBuildingAtomic(RpAtomic* atomic);                                               // 0x5f3a10
 int FindNearestEntryExit(const float* pos, float r, int area); // 0x441ff0
 void RemoveEntryExit(int i);                                 // 0x4428b0
-// undoes 0x5430a0 for the model's 2d effects: escalators (3, kind 5), fx systems (1), road-sign
+// undoes 0x5430a0 for the model's 2d effects: attractor scripts (3, kind 5), fx systems (1), road-sign
 // atomics (7) and entry/exits near the effect (6; marked 0x8000 instead when flagged 0x2000)
 // 0x5434c0
 void CEntity::Remove2dEffects() {

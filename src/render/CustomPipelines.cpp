@@ -2250,16 +2250,18 @@ void PlantMgrScanTriangles(CPlantColEntEntry* r, CVector* cam, int a2, int first
         CVector d1 = *cam - v[1];
         CVector d2 = *cam - v[2];
         CVector dc = *cam - c;
-        CVector m01 = (d0 + d1) * 0.5f;
-        CVector m12 = (d1 + d2) * 0.5f;
-        CVector m20 = (d2 + d0) * 0.5f;
-        if (!(DotProduct(d0, d0) < rangeSq ||
-              DotProduct(d1, d1) < rangeSq ||
-              DotProduct(d2, d2) < rangeSq ||
-              DotProduct(dc, dc) < rangeSq ||
-              DotProduct(m01, m01) < rangeSq ||
-              DotProduct(m12, m12) < rangeSq ||
-              DotProduct(m20, m20) < rangeSq))
+        const float s0 = d0.MagnitudeSqr();
+        const float s1 = d1.MagnitudeSqr();
+        const float s2 = d2.MagnitudeSqr();
+        const float sc = dc.MagnitudeSqr();
+        const CVector m01 = (d0 + d1) * 0.5f;
+        const CVector m12 = (d1 + d2) * 0.5f;
+        const CVector m20 = (d2 + d0) * 0.5f;
+        const float s01 = m01.MagnitudeSqr();
+        const float s12 = m12.MagnitudeSqr();
+        const float s20 = m20.MagnitudeSqr();
+        if (!(s0 < rangeSq || s1 < rangeSq || s2 < rangeSq || sc < rangeSq || s01 < rangeSq || s12 < rangeSq ||
+              s20 < rangeSq))
             continue;
         unsigned char plants = gSurfaceInfos.CreatesPlants(tri->m_nMaterial);
         unsigned char objects = gSurfaceInfos.CreatesObjects(tri->m_nMaterial);
