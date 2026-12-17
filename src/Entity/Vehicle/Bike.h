@@ -61,8 +61,9 @@ public:
                                                                                                                // 5 rear wheel, 6 mudguard, 7 handlebars, 8 / 9 misc)
     unsigned char m_bLeanMatrixCalculated;                                                                     // +0x5c8 gta-reversed
     char pad_5c9[3];
-    char m_mLeanMatrixStorage[0x48]; // +0x5cc gta-reversed: CMatrix m_mLeanMatrix (raw storage: a CMatrix member would give
-                                     // CBike a generated ctor / dtor the original's don't have in this form)
+    char m_mLeanMatrixStorage[sizeof(CMatrix)]; // +0x5cc gta-reversed: CMatrix m_mLeanMatrix (raw storage: a CMatrix member would give
+                                     // CBike a generated ctor / dtor the original's don't have in this form). sizeof: 0x48 on x86, 0x50 on 64-bit
+                                     // (a fixed 0x48 let the matrix writes run into m_bikeFlags)
     class CMatrix& GetLeanMatrix() { return *(class CMatrix*)m_mLeanMatrixStorage; }
     unsigned char m_bikeFlags; // +0x614 gta-reversed: nBikeFlags (bit 4 bOnSideStand, 5 bPlayerBoost, 6 bEngineOnFire)
     char pad_615[3];

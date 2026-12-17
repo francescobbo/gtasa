@@ -965,7 +965,7 @@ unsigned char __fastcall SendDownSwat(CHeli* self) {
     if (!((double)dist > 50.0)) return 0;
     if (!((double)((CVector*)(&self->m_vecMoveSpeed.x))->Magnitude() > 0.1f)) return 0;
 
-    char mat[0x48];
+    char mat[sizeof(CMatrix)]; // 0x48 on x86; the 64-bit CMatrix is larger (a stack overrun)
     new (mat) CMatrix(*hp);
     CVector R = Multiply3x3_MV(*(CMatrix*)mat, self->FindSwatPositionRelativeToHeli(self->field_9b9 - 1));
     float P[3];

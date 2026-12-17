@@ -5428,7 +5428,7 @@ LAB_0070f2b1:
 
 // 0x70f430
 void CVehicle::FireUnguidedMissile(int ordnanceType, char useFiringRate) {
-    unsigned char tmp[0x1c];
+    unsigned char tmp[sizeof(CWeapon)]; // 0x1c on x86; the 64-bit CWeapon is larger (a stack overrun)
     CVector o;
     float V[3];
     float A[3];

@@ -1152,7 +1152,7 @@ void Interior_c::Init(C2dEffectInterior* p) {
     if (mgr->m_matrix == 0) {
         EnsureMatrix_5a74b0(mgr);
     }
-    unsigned char mCopy_5b2440[0x48];
+    unsigned char mCopy_5b2440[sizeof(CMatrix)]; // 0x48 on x86; the 64-bit CMatrix is larger (a stack overrun)
     new (mCopy_5b2440) CMatrix(*(CMatrix*)mgr->m_matrix); // the copy at ebp-0x5c
     tEffectInterior* cfg = m_box;                         // the bytes of the tEffectInterior (see C2dEffectInterior.h for the names)
     int local_18 = 0;

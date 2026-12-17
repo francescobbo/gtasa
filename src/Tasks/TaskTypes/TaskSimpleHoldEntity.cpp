@@ -1243,7 +1243,7 @@ bool CTaskSimpleHoldEntity::SetPedPosition(void* p) {
         v.x = bp.x + v.x;
         v.y = bp.y + v.y;
         v.z = bp.z + v.z;
-        char mbuf[0x48];
+        char mbuf[sizeof(CMatrix)]; // 0x48 on x86; the 64-bit CMatrix is larger (a stack overrun)
         CMatrix* m = (CMatrix*)mbuf;
         new (m) CMatrix(*ped->m_matrix);
         m->RotateZ(m_fRotation);
