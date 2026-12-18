@@ -10,7 +10,8 @@ struct UpsideDownCar { // names from gta-reversed
 typedef char UpsideDownCar_size_check[sizeof(UpsideDownCar) == 8 || sizeof(void*) != 4 ? 1 : -1];
 class CUpsideDownCarCheck {
 public:
-    static bool __stdcall IsCarUpsideDown(CVehicle* vehicle);// 0x468750 (stdcall: the original never reads ecx)
+    bool IsCarUpsideDown(CVehicle* vehicle);               // 0x468750
+    bool IsCarUpsideDownByHandle_46a650(int handle);       // 0x46a650
     void Add(int handle);                                 // 0x4687f0
     void Remove(int handle);                              // 0x468830
     char HasBeenUpsideDown(int handle);                   // 0x468860

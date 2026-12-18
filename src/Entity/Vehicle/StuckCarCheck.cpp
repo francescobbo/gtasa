@@ -220,13 +220,8 @@ char CStuckCarCheck::IsCarInStuckCarArray(int handle) {
 }
 
 // 0x46a650
-bool __stdcall IsCarUpsideDownByHandle_46a650(int handle) {
-    ObjectPool<CVehiclePoolSlot>* p = gVehiclePool;
-    int i = handle >> 8;
-    if ((char)p->GetFlagsByte(i) == (char)handle)
-        return CUpsideDownCarCheck::IsCarUpsideDown((CVehicle*)&p->objects[i]);
-    else
-        return CUpsideDownCarCheck::IsCarUpsideDown(0);
+bool CUpsideDownCarCheck::IsCarUpsideDownByHandle_46a650(int handle) {
+    return IsCarUpsideDown((CVehicle*)gVehiclePool->GetAtRef(handle));
 }
 
 // upside-down car check (6 slots {vehicle handle, ms}): timer runs while the car is upside down
@@ -297,29 +292,41 @@ void CStuckCarCheck::Process() {
                     continue;
                 signed char tries = e->m_NumberOfNodesToCheck;
                 if (tries < 0) {
+                    CAutoPilotNodeAddress oldNode = v->m_autoPilot.m_currentAddress;
+                    CAutoPilotNodeAddress newNode = v->m_autoPilot.m_startingRouteNode;
                     unsigned char found;
                     CVector t;
-                    pos = *gPaths.Func_4542d0(&t, v->m_autoPilot.m_currentAddress.Raw(),
-                                             v->m_autoPilot.m_startingRouteNode.Raw(), &heading, &found);
+                    // Both path queries return their own output slot. Mark it disjoint from pos
+                    // so MSVC loads all three components before the first store, as in Steam.
+                    const CVector* __restrict value = gPaths.Func_4542d0(&t, oldNode.Raw(), newNode.Raw(), &heading, &found);
+                    pos = *value;
                     if (found)
                         AttemptToWarpVehicle(v, &pos, heading);
                     continue;
                 }
-                bool done = false;
                 unsigned char n = 0;
-                while (n < e->m_NumberOfNodesToCheck && !done) {
-                    unsigned result;
-                    CVector t;
-                    bool ok;
-                    unsigned node = *gPaths.Func_4533f0(&result, *v->GetPosition(), 0, 999999.875f, 0, 1, n, 0, 0, 0);
-                    pos = *gPaths.NodeCoors_454110(&t, node, &ok);
-                    if (ok) {
-                        heading = gPaths.NodeHeading(node);
-                        if (AttemptToWarpVehicle(v, &pos, heading))
-                            done = true;
-                    }
-                    if (!done)
-                        ++n;
+                bool done = false;
+                // The separate entry guard keeps the original register order at the loop test.
+                if (tries > 0) {
+                    do {
+                        if (done)
+                            break;
+                        unsigned result;
+                        CVector t;
+                        bool ok;
+                        unsigned node = *gPaths.Func_4533f0(&result, *v->GetPosition(), 0, 999999.875f, 0, 1, n, 0, 0, 0);
+                        const CVector* __restrict value = gPaths.NodeCoors_454110(&t, node, &ok);
+                        pos = *value;
+                        if (ok) {
+                            heading = gPaths.NodeHeading(node);
+                            if (AttemptToWarpVehicle(v, &pos, heading))
+                                done = true;
+                            else
+                                ++n;
+                        } else {
+                            ++n;
+                        }
+                    } while (n < e->m_NumberOfNodesToCheck);
                 }
             } else {
                 e->m_LastPos = *EntityPos_46a(v);

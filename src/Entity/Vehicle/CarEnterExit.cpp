@@ -1066,7 +1066,8 @@ bool Func_6776b0(CVehicle* veh, CPed* ped) {
     char st = (char)v->m_nCreatedBy;
     if (st != 1 && st != 3 && ped->m_pVehicle != veh)
         return false;
-    if (CUpsideDownCarCheck::IsCarUpsideDown(veh) || !veh->CanBeDriven() || veh->IsLawEnforcementVehicle())
+    CUpsideDownCarCheck check;
+    if (check.IsCarUpsideDown(veh) || !veh->CanBeDriven() || veh->IsLawEnforcementVehicle())
         return false;
     CPed* drv = veh->m_driver;
     if (drv) {

@@ -672,32 +672,36 @@ any_car:
 
 // 0x669f60
 CTask* CTaskComplexCarDrive::CreateFirstSubTask(CPed* p) {
-    CPed* ped = p;
-    CEntity** veh = (CEntity**)&m_Veh;
-    char asDriver = field_1c;
-    if (!*veh) {
-        CEntity* in = (CEntity*)ped->m_pVehicle;
-        if (in && (ped->m_nPedFlags & 0x100)) {
-            *veh = in;
-            in->RegisterReference(veh);
-            return CreateSubTask(0x2c5, ped);
-        }
-        if (!asDriver)
-            return 0;
-        // the original writes the `new` out in both branches (two operator-new call sites, EH states 3 and 9)
-        return new CTaskComplexEnterAnyCarAsDriver;
+    // The two allocations correspond to inlined CreateSubTask(0x2cd) calls in Steam.
+    CTask* first = 0;
+    if (!m_Veh) {
+        if (p->m_pVehicle && (p->m_nPedFlags & 0x100)) {
+            m_Veh = p->m_pVehicle;
+            m_Veh->RegisterReference((CEntity**)&m_Veh);
+            first = CreateSubTask(0x2c5, p);
+        } else if (field_1c)
+            first = new CTaskComplexEnterAnyCarAsDriver;
     } else {
-        CEntity* in = (CEntity*)ped->m_pVehicle;
-        if (in && (ped->m_nPedFlags & 0x100))
-            return CreateSubTask(in == *veh ? 0x2c5 : 0x2ca, ped);
-        if (((CVehicle*)*veh)->m_nVehicleType == 9)
-            return CreateSubTask(asDriver ? 0x2bd : 0x2bc, ped);
-        if (!CUpsideDownCarCheck::IsCarUpsideDown((CVehicle*)*veh))
-            return CreateSubTask(asDriver ? 0x2bd : 0x2bc, ped);
-        if (!asDriver)
-            return 0;
-        return new CTaskComplexEnterAnyCarAsDriver;
+        if (p->m_pVehicle && (p->m_nPedFlags & 0x100)) {
+            if (p->m_pVehicle == m_Veh)
+                first = CreateSubTask(0x2c5, p);
+            else
+                first = CreateSubTask(0x2ca, p);
+        } else if (m_Veh->m_nVehicleType == 9) {
+            if (field_1c)
+                first = CreateSubTask(0x2bd, p);
+            else
+                first = CreateSubTask(0x2bc, p);
+        } else {
+            CUpsideDownCarCheck check;
+            if (check.IsCarUpsideDown(m_Veh)) {
+                if (field_1c)
+                    first = new CTaskComplexEnterAnyCarAsDriver;
+            } else
+                first = field_1c ? CreateSubTask(0x2bd, p) : CreateSubTask(0x2bc, p);
+        }
     }
+    return first;
 }
 
 // in the vehicle: on from driving (0x2c5) through slot 13, or after a 0x396 the vehicle is taken

@@ -1,5 +1,13 @@
 # What we know about gta-sa.exe (and how we know it)
 
+## Upside-down vehicle checks
+
+The method at 0x468750 ignores its receiver. Its callers establish the
+calling convention. At 0x46a89b and 0x66933c they load the global checker
+at 0xac029c into ECX. At 0x66a029, 0x66c406 and 0x677704 they pass a
+stack object. The handle lookup at 0x46a650 preserves the incoming ECX
+through both calls, including the null vehicle case.
+
 ## Acquaintance scanning
 
 The Steam equivalent of Android's `CanJoinLARiot` at 0x620010 also rejects

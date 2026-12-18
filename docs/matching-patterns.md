@@ -4,6 +4,19 @@ Source shapes that change the generated code. When a function almost matches, wa
 before touching flags (flags are settled project-wide). Addresses are examples where the
 pattern was proven.
 
+## Register order at the end of a loop
+
+At `0x46a790`, incrementing the node index in both failure branches
+keeps it in BL. Each path lookup returns the address of its output
+temporary. A local `__restrict` pointer to that temporary lets MSVC
+load all three coordinates before storing the first one in the separate
+warp position. Verify that the two vectors cannot overlap before using this.
+
+The last five differences were at `0x46aa18`. c2scope's `realize why-scratch`
+showed that visiting the no-driver block before the loop test could
+rotate the scratch registers into place. A positive entry guard and a
+`do` loop with the success check at the top recovered the exact order.
+
 ## Argument types and evaluation order in car steering
 
 At `0x434e70`, the fourth argument of `JoinCarWithRoadSystemGotoCoors`
