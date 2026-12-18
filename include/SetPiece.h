@@ -9,7 +9,7 @@ struct CSetPiecePoint {
     CSetPiecePoint(float x, float y) : x(x), y(y) {}
 };
 
-void Func_49f490(unsigned char type, CSetPiecePoint corner1, CSetPiecePoint corner2,
+void AddSetPiece(unsigned char type, CSetPiecePoint corner1, CSetPiecePoint corner2,
                  CSetPiecePoint spawn1, CSetPiecePoint target1, CSetPiecePoint spawn2, CSetPiecePoint target2); // 0x49f490
 
 // CSetPiece: one entry of the 210-element array at 0xb0d068 (count at 0xb0d05c): a rectangle and four 2d points
@@ -43,6 +43,10 @@ public:
 };
 typedef char CSetPiece_size_check[sizeof(CSetPiece) == 0x20 || sizeof(void*) != 4 ? 1 : -1];
 
-extern CSetPiece gSetPieces[210]; // 0xb0d068 (gta-reversed: CSetPieces::aSetPieces)
-extern int gNumSetPieces;            // 0xb0d05c the number of entries used (gta-reversed: CSetPieces::NumSetPieces)
-extern char gSetPiecesDebug;           // 0xb0d058 cleared with the count (gta-reversed: CSetPieces::bDebug)
+// Android CSetPieces: the data (the code is free functions in Fx/CFx.cpp: InitSetPieces, AddSetPiece, UpdateSetPieces)
+class CSetPieces {
+public:
+    static CSetPiece aSetPieces[210]; // 0xb0d068
+    static int NumSetPieces;          // 0xb0d05c the number of entries used
+    static bool bDebug;               // 0xb0d058 cleared with the count
+};

@@ -4,6 +4,44 @@ Source shapes that change the generated code. When a function almost matches, wa
 before touching flags (flags are settled project-wide). Addresses are examples where the
 pattern was proven.
 
+## Shared zero tests and x87 loads in soft contact
+
+At `0x5547c0`, returning immediately after storing zero moved the entire
+non-wheel branch ahead of the force calculation. Letting that store reach
+the common zero test restored the original block order and the early
+return shared with the upward-normal test.
+
+Two multiplies still loaded their operands in reverse order. At `0x554b3c`,
+`c2.py 5547c0 fields` showed that the depth local sorted below the global
+scale. Moving the clamp and impulse into an inline helper gave the local
+a later symbol. Passing the contact point by reference preserved the
+clamp's loads. That change fixed the earlier multiply at `0x5548af` too,
+but disturbed the wheel-normal calculation. Using `GetMatrixRef()` for
+the centre-of-mass transform restored the wheel branch.
+
+## Recovering an inlined task factory
+
+When a caller appears to have lost constructor calls, compare the exception state
+stored at `[ebp-4]` before each allocation with the states in the out-of-line
+`CreateSubTask`. MSVC can reserve a full set of states for each inline expansion
+even when the constant task type leaves only one case. At `0x666370` the two
+pause allocations use states 16 and 33. The factory at `0x665650` has 17
+exception states, with pause last. At `0x666580` the set-ped-out allocation
+uses state 10 even though it is the caller's only allocation.
+
+Restore the switch in allocation order, assign a local task pointer, then return
+it after the switch. Call that factory with constant task types. Check both the
+factory and its callers. At `0x65a070` the compiler expands three calls to the
+four-state factory at `0x651fd0` and keeps the fourth call out of line.
+
+## Reusing parameter slots after a branch
+
+At `0x60f140`, `c2.py 60f140 slots` showed that the address-taken ground-query
+flag conflicted with the earlier length calculation. Putting the flag and query
+inside the successful line-of-sight branch let them share the dead first
+parameter's slot. Keeping the endpoint temporary local to the line test also
+let MSVC reuse its 12 bytes for the next vector expression.
+
 For aligned code with operand swaps, start with the [c2scope diagnostic table](c2.md#choosing-a-diagnostic).
 Use `realize try-x87 --combine` for interacting x87 swaps and `realize try-scratch`
 for supported scratch-register differences before scripting a search.
@@ -1160,6 +1198,18 @@ Allocation, found on the way:
 
 ## Stack slots (MSVC 2010 /O2), from `tools/stackmap.py` and small lab functions (2026-11-29)
 
+- **An out-of-line call can still benefit from a visible body.** At `0x699d60`,
+  both `d.MagnitudeSqrCall()` and `d.MagnitudeSqr()` call `0x406f30`. With
+  only the declaration, c2 keeps the 12-byte vector separate from the two
+  chat events. With the inline definition visible it reuses the vector's
+  storage for the second event, reducing the frame from 0x40 to 0x34.
+  Check `slots --explain-target` for a conflict before changing the types.
+- **Output scope can change which temporary an event overlaps.** At `0x43d720`,
+  the two GetForward buffers and the FindPlayerCoors buffer belong at function
+  scope. Declaring them inside the scan loop lets a reply event reuse the last
+  buffer. The frame stays 0x7c either way, but the wrong reuse moves the last
+  vector out of disp32 range and shifts the rest of the function.
+
 - The VS2010 SP1 back-end trace replays all 347 frame elements and 32 colours in the bike at
   `a0694d6`. A colour is one stack allocation shared by elements with compatible lifetimes.
   The packer visits elements by increasing size, then decreasing static use count, with ties
@@ -2283,3 +2333,86 @@ All seven were ported from `../gtasa-android-matching` first, then tuned. What t
   inline clamp directly to the member duplicated the store and its jump.
   At 0x6b6900, testing for a valid animation first in four branches made
   MSVC merge the missing-animation resets into two shared blocks.
+
+## Four near-misses closed with Android shapes and sort weights (2026-12-17)
+
+- **Named `MagnitudeSqr()` results before the test** (`PlantMgrScanTriangles`, `0x5f86e0`): seven
+  `DotProduct(d, d) < r` terms in one condition left one x/y pair reversed. The optimizer temporaries of that
+  pair had keys 1781 / 1783; no small key edit helps (`symkeys levers`: 0 of 782). Android's shape
+  (`const float s = d.MagnitudeSqr();` locals, the three midpoints declared after the first four) matched.
+  Port the Android statement order before reading keys.
+- **The 32nd frame symbol starts a new key block** (`CalculateWavesForCoordinate`, `0x721500`): frame keys
+  0..31 fill first, the next frame symbol gets key 640 (`symkeys keys`). `*pNormal += CVector(c, 0, 0)` loaded
+  `[pNormal]` first because the temporary's x view had key 27 (hash below `[p+0]`, 0x2025). Android's inline
+  `SinTabel` / `CosTabel` helpers add frame symbols; the view moved to the second block and sorted first.
+  The `+=` with a temporary vector (not three component statements) also gives the temporary its own slot.
+- **Check the second sort when two fields share a base** (`CEntity::Process2dEffects`, `0x5430a0`).
+  In `b + (c << 8)`, pass 2 of `symkeys sites` shows the earlier test of `c` left its address in a
+  compiler temporary. The shift and the load of `b` tie on SU and count, but only the latter still hashes
+  directly from `fx`. With `fx` at key 5 the load loses (0x14a vs 0x258). Naming six effect types and
+  three other constants before the loop moves `fx` to key 14 and puts the load first. Both reads stay
+  byte-sized in C++ and the result matches. The old masked dword read risked misalignment and aliasing.
+- **Indexed loop, not a walking pointer** (`FxPrimBP_c` load, `0x5d6ba0`): `dst[i] = src[i] * k` matched where
+  `float* p = src; ... *p++` stored the pointer one instruction early. The compiler makes the stack pointer
+  temporary itself.
+- **An earlier compare controls an x87 edge pop** (`ProcessDummyTrainEngine`, `0x50c2b0`): `fstp st(0); fstp st(2)`
+  against ours `fstp st(3); fstp st(2)`. Two webs die on the edge and are popped in GF order
+  (c2scope `docs/c2/x87.md` rule 11). Ours: double 0.0 = GF3 (pop 11), double 1.0 = GF4 (deferred at pop 10,
+  its piece pops last: the web reaches `tilt + 1.0` after the calls). The original has them the other way.
+  Inert: if/else for the ratio and the speed, `up` declared first, `1.0f` at the tail, `0.0` in the pedal tests.
+  MATCH with `lower < 0.3` in the earlier tilt clamp instead of `0.3 > lower`. The clamp emits the same
+  bytes, but c2scope `regs --all-classes` shows 0.3 moving from GF1 to GF3. That forces the overlapping
+  double 0.0 into GF4, leaving GF3 free for double 1.0 after the clamp. Only the pop at 0x50c577 changes.
+
+## HUD and effects (2026-12-17)
+
+- **A scheduling difference can start in register allocation.** In
+  [DrawSpriteRotated](c2.md#checking-scheduler-dependencies), the packed
+  color is shared by four vertices. Computing it once before the loop let
+  MSVC reuse one register across channels. Packing inside the loop and
+  casting red to a byte at the pack let all three products stay live together.
+  Check `schedwant --barriers` before searching for priority changes.
+
+- **A repeated inline helper can become a real call.** At 0x595890 the seven
+  stat bars shared a helper that MSVC kept out of line. Expanding the draws
+  at each site restored the missing instructions. With five stack offsets
+  left, `tools/c2.py 595890 slots` showed that the level shared the weapon's
+  slot. Normalizing the stat value in place gave that slot to the value and
+  moved the level to EBP-4. The resulting 3203 bytes and 244 relocations match.
+- **Check linkage before rewriting a loop.** In RenderRainStreaks (0x75d610)
+  the four pointers to the streak arrays are private to the function's unit.
+  Giving them internal linkage lets MSVC keep the base addresses and their
+  differences across the initialization loop. The original also indexes
+  both vertices directly and rounds each random offset before adding it.
+- **Look at which side of a call computes the packed color.** At 0x747b60
+  the pack belongs inside the vertex loop. Moving it before the loop extended
+  its lifetime across buffer management and changed register allocation.
+- **Check which comparisons consume rounded values.** In DrawRadar (0x5966f0)
+  both builds had 27 x87 rounding points. A shared float limit chained two
+  stores together. Converting the full height separately for each clamp
+  restored the comparisons at 0x596ae4 and 0x596b01 and recovered six exact
+  instructions. Use [x87round --why-unpaired](c2.md#explaining-immediates-stack-slots-and-rounding)
+  to see the producers and consumers.
+- **Check earlier matrix loads when a later scratch register differs.**
+  In DrawRadar, using `GetMatrixRef()` for the two vehicle matrix reads
+  restored EDX at 0x5967c4 and ECX for the model check at 0x59696d.
+  Keep both vehicle lookups in their original order. The Android armv7
+  debug info for `CHud::DrawRadar` in `hud.o` also identifies the four
+  corners as `CVector2D verts[4]`. That substitution kept the same bytes.
+- **Combine changes to scalar lifetimes before judging the byte score.**
+  In DrawRadar (0x5966f0), updating the base angle through a reference
+  keeps both round trips on one four-use element at EBP-4. Making the
+  corner angle a field separates it from the index. Together these changes
+  improved the exact instruction count from 516 to 533 while moving the
+  index store later. Sharing the screen-height local across two blocks,
+  with a fresh assignment in each, then put both reads at EBP-8 and
+  restored the store order. All 538 instructions match. See the
+  [slot replay](c2.md#solving-several-drawradar-slots-together).
+- **A reference can change the cost of a repeated immediate.** In
+  DrawCrossHairs (0x59a7f0), binding the second weapon lookup to a
+  `const int&` drops the allocator's benefit for 43 from one to zero.
+  Both comparisons still compile to `cmp [base+index*4+0x5a0],0x2b`.
+  Naming the texture key also fixes the scratch registers in the later
+  render-state calls. For the last two stack slots, binding the scale
+  reference before computing Y changes the x87 reload order without moving
+  the call. See the [immediate and slot replay](c2.md#explaining-immediates-stack-slots-and-rounding).

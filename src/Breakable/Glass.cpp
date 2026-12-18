@@ -101,7 +101,7 @@ void CFallingGlassPane::Update() {
             unsigned color = 0x20ffffff;
             for (int k = 0; k < 4; k++) {
                 float size = (float)(rand() / 32767.0 * 0.04f + 0.02f);
-                gFx.Func_4a6020(&at, &color, size, 1);
+                gFx.AddGlass(&at, &color, size, 1);
             }
         }
     }
@@ -142,7 +142,7 @@ unsigned char Func_738760(const CVector* n) {
 
 // an object hit hard enough (over 50) plays its break sound once (+0x140 bit 4)
 // 0x738a10
-void Func_738a10(CObject* o, float impulse) {
+void WindowRespondsToSoftCollision(CObject* o, float impulse) {
     if ((o->m_flags & 1) && impulse > 50.0 && !(o->m_objectFlags & 0x10)) {
         CVector* pos = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
         AudioEngine.ReportGlassCollisionEvent(0x7b, pos);
@@ -223,12 +223,12 @@ void UpdatePieces() {
             AudioEngine.ReportGlassCollisionEvent(0x7f, &at);
             if (!pane.slow) {
                 unsigned color = 0x20ffffff;
-                // the original unrolls the 4-spray loop (one rand and one Func_4a6020 call per spray)
+                // the original unrolls the 4-spray loop (one rand and one AddGlass call per spray)
 #define GLASS_SPRAY()                                          \
     {                                                          \
         float size = (float)(rand() / 32767.0);                \
         size = (float)(size * 0.04f + 0.02f);                    \
-        gFx.Func_4a6020(&at, &color, size, 1);                 \
+        gFx.AddGlass(&at, &color, size, 1);                 \
     }
                 GLASS_SPRAY()
                 GLASS_SPRAY()
@@ -447,7 +447,7 @@ void UncompressVector_4101a0(CVector* out, const short* in); // 0x4101a0
 // farthest from it, its height from the vertices' z range; a sound, then pieces (hard hits: thrown at
 // once, else falling from the hit point outwards); +0x140 bit 5 marks it broken, collision off
 // 0x739910
-void Func_739910(CObject* o, float force, CVector speed, CVector centre, int limit) {
+void WindowRespondsToCollision(CObject* o, float force, CVector speed, CVector centre, int limit) {
     if (o->m_objectFlags & 0x20)
         return;
     o->m_objectFlags |= 0x10;
@@ -544,7 +544,7 @@ void WasGlassHitByBullet(CObject* o, CVector centre) {
             zero.x = 0.0f;
             zero.y = 0.0f;
             zero.z = 0.0f;
-            Func_739910(o, 0.0f, zero, centre, 0);
+            WindowRespondsToCollision(o, 0.0f, zero, centre, 0);
         }
     }
 }
@@ -568,7 +568,7 @@ void Func_739e30(CObject* o, CVector pos) {
         v.x = f * d.x;
         v.y = d.y * f;
         v.z = f * d.z;
-        Func_739910(o, 10000.0f, v, *c, 1);
+        WindowRespondsToCollision(o, 10000.0f, v, *c, 1);
         return;
     }
     if (dist < 30.0)

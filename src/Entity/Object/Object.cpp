@@ -323,7 +323,7 @@ void CObject::Init() {
         m_flags |= 0x10000000;
     int mi = m_modelIndex;
     if (mi == MI_TRAFFICLIGHTS_MIAMI || mi == MI_MLAMPPOST || mi == MI_SINGLESTREETLIGHTS1 || mi == MI_SINGLESTREETLIGHTS2 || mi == MI_SINGLESTREETLIGHTS3 || mi == g_93fdac ||
-        mi == MI_TRAFFICLIGHTS_TWOVERTICAL || mi == g_93fd88 ||
+        mi == MI_TRAFFICLIGHTS_TWOVERTICAL || mi == MI_TRAFFICLIGHTS_VEGAS ||
         (m_modelIndex != -1 && gModelInfos[mi]->AsAtomicModelInfoPtr() &&
          gModelInfos[m_modelIndex]->AsAtomicModelInfoPtr()->Func_4224b0()))
         m_objectFlags |= 0x100;
@@ -942,7 +942,7 @@ void CObject::TakeDamage(float damage, void* colPoint, void* normal, CEntity* by
         if (!colPoint)
             return;
         RwMatrix_fx m;
-        gFx.Func_4a4ef0(&m,(CVector*)colPoint, (CVector*)normal);
+        gFx.CreateMatFromVec(&m,(CVector*)colPoint, (CVector*)normal);
         fx = gFxManager.Func_4b0b50(((CFxSystemBP*)m_objectData->fxSystem), &m, 0, false);
     } else {
         CMatrix* mm = m_matrix;
@@ -1182,13 +1182,13 @@ void CObject::GrabObjectToCarryWithRope(CEntity* e) {
     ((CEntity*)gChains[i].object)->m_flags &= ~1;
 }
 
-// false for type-2 objects; true for model g_93fe1c, else for an upright (at.z > 0.9) object whose col
+// false for type-2 objects; true for model MI_FIRE_HYDRANT, else for an upright (at.z > 0.9) object whose col
 // model is between 0.75 and 1.25 high, unless its atomic flags say 0x5800
 // 0x5b8cf0
 bool CObject::CanBeUsedToTakeCoverBehind() {
     if (m_objectType == 2)
         return false;
-    if (m_modelIndex == g_93fe1c)
+    if (m_modelIndex == MI_FIRE_HYDRANT)
         return true;
     CBaseModelInfo* mi = gModelInfos[m_modelIndex];
     if (mi->AsAtomicModelInfoPtr() && (mi->AsAtomicModelInfoPtr()->m_nFlags & 0x7800) == 0x5800)

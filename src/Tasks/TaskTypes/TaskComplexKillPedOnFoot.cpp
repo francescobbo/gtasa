@@ -85,7 +85,7 @@ unsigned GetTimeElapsedInMilliseconds();                                        
 int g_94671c = 2; // 0x94671c (2) combo retries
 float gFightTurnToRange = 2.0f; // 0x946bac (2.0) the turn-to range of a targetless fight
 float gFightFacingTolerance = 0.2617994f; // 0x946734 (15 degrees) the facing tolerance of the fighting control
-void GetObjectOutlinePlanes(float z, CEntity* e, CVector* normals, float* dists);                        // 0x60f550 box side planes
+void ComputeEntityBoundingBoxPlanes(float z, CEntity* e, CVector* normals, float* dists);                        // 0x60f550 box side planes
 int FindObjectOutlineSide(const CVector* point, CEntity* entity);                                        // 0x60f970 side of the entity's box
 static inline CVector* EntityPos(void* e) {
     CPlaceable* p = (CPlaceable*)e;
@@ -2446,7 +2446,7 @@ int CTaskSimpleFightingControl::CalcMoveCommand(CPed* ped) {
     if (target->m_type == 2) {
         CVector normals[4];
         float dists[4];
-        GetObjectOutlinePlanes(EntityPos(target)->z, target, normals, dists);
+        ComputeEntityBoundingBoxPlanes(EntityPos(target)->z, target, normals, dists);
         int side = FindObjectOutlineSide(EntityPos(ped), m_target);
         CVector* p = EntityPos(ped);
         float v = normals[side].y * p->y + normals[side].x * p->x + normals[side].z * p->z;

@@ -6,3 +6,6 @@ struct CIm2DVertex {
     unsigned color;
     float u, v;
 };
+
+int Im2DRenderPrimitive(int type, void* verts, int n); // 0x761d00 (RwHelpers.cpp)
+int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni); // 0x761d10 (RwHelpers.cpp)

@@ -23,8 +23,8 @@ struct CEventHistory {
     void StoreCurrent_4c1c30();             // 0x4c1c30 current -> stored (2000 ms)
     void ClearTemp_4c1c80();                // 0x4c1c80
     void ClearCurrent_4c1ca0();             // 0x4c1ca0
-    void Flush_4cd310();                    // 0x4cd310 temp, current, stored deleted
-    void Flush_4cde20();                    // 0x4cde20 the same
+    void FlushHandlerCopy();                    // 0x4cd310 temp, current, stored deleted
+    void FlushDtorCopy();                    // 0x4cde20 the same
     CTask* task;                            // +0x0 the active task when the response was given
     CEvent* current;                        // +0x4
     CEvent* temp;                           // +0x8
@@ -39,13 +39,13 @@ struct CEventHistory {
 struct CEventHandler {
     CEventHandler(CPed* ped);                                                     // 0x4cde70 zeroes everything after the ped
     ~CEventHandler();                                                             // 0x4cdeb0 temp, current, stored deleted
-    void Flush_4cd400();                                                          // 0x4cd400 the same (not the dtor's copy)
+    void FlushImmediately();                                                          // 0x4cd400 the same (not the dtor's copy)
     int GetCurrentEventType();                                                  // 0x4c1d10
     void HandleEvents();                                                          // 0x4cdf00
     void HandleEvent(CEvent* e, CTask* task);                                     // 0x4cd450
     void Func_4c1b80(CTask* t);                                                   // 0x4c1b80 sets field_30 (no caller)
     void Func_4c1ba0(CTask* a, CTask* b, CTask* c);                               // 0x4c1ba0 sets field_20, field_24, field_28 (no caller)
-    void Flush_4cd360();                                                          // 0x4cd360 response tasks and history deleted
+    void Flush();                                                          // 0x4cd360 response tasks and history deleted
     void ComputePersonalityResponseToDamage(CEvent* e, CEntity* other);                                 // 0x4c8db0 e's response task (+0xe) towards the ped other
     void StartResponse(CEvent* e);                                                // 0x4c5910
     bool HasEventOfType_61ab50(int type);                                         // 0x61ab50 history.HasEventOfType
@@ -118,3 +118,7 @@ struct CEventHandler {
 };
 typedef char CEventHistory_size_check[sizeof(CEventHistory) == 0x1c || sizeof(void*) != 4 ? 1 : -1];
 typedef char CEventHandler_size_check[sizeof(CEventHandler) == 0x34 || sizeof(void*) != 4 ? 1 : -1];
+// free functions of the event handler units
+bool Func_4c5680(CPed* ped, CEntity* other, CEvent* e); // 0x4c5680 (Events/CEventHandler.cpp)
+void Func_4c23f0(CPed* ped, CEntity* by, int weapon, int b); // 0x4c23f0 (Events/CEventHandler.cpp)
+CTask* ComputeEventResponseTask(CPed* ped, CEvent* e); // 0x4ce1c0 the response task a fresh handler for ped would give to e (Events/EventHandler.cpp)

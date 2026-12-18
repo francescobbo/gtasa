@@ -247,7 +247,7 @@ CTaskComplexSignalAtPed::~CTaskComplexSignalAtPed() {
 }
 
 int ChooseStareGesture(CPed* ped, CEntity* held); // 0x686dd0
-bool Func_686ed0();                               // 0x686ed0 the gangs anim block is wanted
+bool IsGangAnimBlockWanted();                               // 0x686ed0 the gangs anim block is wanted
 // 0x689390
 CTask* CTaskComplexSignalAtPed::CreateNextSubTask(CPed* p) {
     CPed* ped = p;
@@ -268,7 +268,7 @@ CTask* CTaskComplexSignalAtPed::CreateNextSubTask(CPed* p) {
 // 0x689510
 CTask* CTaskComplexSignalAtPed::CreateFirstSubTask(CPed* p) {
     CPed* ped = p;
-    if (!m_PedToSignalAt || !Func_686ed0())
+    if (!m_PedToSignalAt || !IsGangAnimBlockWanted())
         return 0;
     ped->StopHandSignalAnim();
     gIkMgr.LookAt("TaskSignalAtPed", ped, m_PedToSignalAt, 5000, 5, 0, 1, 0.15f, 500, 3, 0);
@@ -282,7 +282,7 @@ float LimitAngle(float a);                                                      
 CTask* CTaskComplexSignalAtPed::ControlSubTask(CPed* p) {
     CPed* ped = p;
     if (!m_AreAnimsReferenced) {
-        if (Func_686ed0()) {
+        if (IsGangAnimBlockWanted()) {
             int i = CAnimManager::GetAnimationBlockIndex("gangs");
             if (gAnimBlocks[i].isLoaded == 1) {
                 CAnimManager::AddAnimBlockRef(i);
@@ -290,7 +290,7 @@ CTask* CTaskComplexSignalAtPed::ControlSubTask(CPed* p) {
             } else
                 RequestModel(i + 25575, 8);
         }
-    } else if (!Func_686ed0()) {
+    } else if (!IsGangAnimBlockWanted()) {
         CAnimManager::RemoveAnimBlockRef(CAnimManager::GetAnimationBlockIndex("gangs"));
         m_AreAnimsReferenced = 0;
     }
@@ -707,7 +707,7 @@ CTask* CTaskComplexSignalAtPed::Clone() { return new CTaskComplexSignalAtPed(m_P
 CTask* CTaskComplexProstituteSolicit::Clone() { return new CTaskComplexProstituteSolicit(client); }
 
 // ---- 0x68add0 CTaskComplexGangLeader::ControlSubTask (control)
-bool Func_686ed0();                                 // 0x686ed0 the gangs anim block is wanted
+bool IsGangAnimBlockWanted();                                 // 0x686ed0 the gangs anim block is wanted
 void RequestModel(int id, int flags);           // 0x408b00
 void StareAtPedSpeech_688(CPed* ped, CPed* target); // 0x686f40
 int ChooseStareGesture(CPed* ped, CEntity* held);   // 0x686dd0
@@ -731,7 +731,7 @@ CTask* CTaskGangHasslePed::ControlSubTask(CPed* p) {
                 return 0;
         }
     }
-    bool wantGangAnims = Func_686ed0();
+    bool wantGangAnims = IsGangAnimBlockWanted();
     if (!anim_block && wantGangAnims) {
         int index = CAnimManager::GetAnimationBlockIndex("gangs");
         if (gAnimBlocks[index].isLoaded == 1) {
@@ -835,7 +835,7 @@ CTask* CTaskComplexStareAtPed::ControlSubTask(CPed* p) {
         expired = timer.start + timer.length <= gTimeMs;
     }
     if (!m_animsReferenced) {
-        if (Func_686ed0()) {
+        if (IsGangAnimBlockWanted()) {
             int index = CAnimManager::GetAnimationBlockIndex("gangs");
             if (gAnimBlocks[index].isLoaded == 1) {
                 CAnimManager::AddAnimBlockRef(index);
@@ -844,7 +844,7 @@ CTask* CTaskComplexStareAtPed::ControlSubTask(CPed* p) {
                 RequestModel(index + 25575, 8);
             }
         }
-    } else if (!Func_686ed0()) {
+    } else if (!IsGangAnimBlockWanted()) {
         CAnimManager::RemoveAnimBlockRef(CAnimManager::GetAnimationBlockIndex("gangs"));
         m_animsReferenced = 0;
     }
@@ -885,7 +885,7 @@ CTask* CTaskComplexStareAtPed::ControlSubTask(CPed* p) {
 int RandomRange(int lo, int hi);              // 0x407320
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
 int ChooseStareGesture(CPed* ped, CEntity* held); // 0x686dd0
-CPed* Func_687150(CPed* ped, CPedGroup* g);       // 0x687150 a partner in the group
+CPed* FindGroupChatPartner(CPed* ped, CPedGroup* g);       // 0x687150 a partner in the group
 // the gangs anims are kept loaded while wanted; a wandering leader that waited (+0x10 timer) and
 // is near its point stops (500 ms) and the group's default tasks become type 5; the smoke exhale
 // fx after the +0x28 timer; the slot-11 look-around; while visible, now and then a look at a
@@ -897,7 +897,7 @@ CTask* CTaskComplexGangLeader::ControlSubTask(CPed* p) {
     CPed* ped = p;
     ped->m_nThirdPedFlags &= ~0x400000u;
     if (!m_AnimsReferenced) {
-        if (Func_686ed0()) {
+        if (IsGangAnimBlockWanted()) {
             int i = CAnimManager::GetAnimationBlockIndex("gangs");
             if (gAnimBlocks[i].isLoaded == 1) {
                 CAnimManager::AddAnimBlockRef(i);
@@ -905,7 +905,7 @@ CTask* CTaskComplexGangLeader::ControlSubTask(CPed* p) {
             } else
                 RequestModel(i + 25575, 8);
         }
-    } else if (!Func_686ed0()) {
+    } else if (!IsGangAnimBlockWanted()) {
         CAnimManager::RemoveAnimBlockRef(CAnimManager::GetAnimationBlockIndex("gangs"));
         m_AnimsReferenced = 0;
     }
@@ -1003,7 +1003,7 @@ CTask* CTaskComplexGangLeader::ControlSubTask(CPed* p) {
     }
     if (a12b || a12c || a12d || a12e)
         return m_pSubTask;
-    CPed* partner = Func_687150(ped, m_Gang);
+    CPed* partner = FindGroupChatPartner(ped, m_Gang);
     if (!partner || partner->GetHeldEntity() || partner->m_weapons[partner->m_currentWeaponSlot].type)
         return m_pSubTask;
     if (model == (short)gModelId_93ffb0)
@@ -1246,7 +1246,7 @@ CTask* CTaskGoToVehicleAndLean::ControlSubTask(CPed* p) {
         return 0;
     }
     if (!anim_block) {
-        if (Func_686ed0()) {
+        if (IsGangAnimBlockWanted()) {
             int i = CAnimManager::GetAnimationBlockIndex("gangs");
             if (gAnimBlocks[i].isLoaded == 1) {
                 CAnimManager::AddAnimBlockRef(i);
@@ -1256,7 +1256,7 @@ CTask* CTaskGoToVehicleAndLean::ControlSubTask(CPed* p) {
             RequestAnim(i, 8);
             return m_pSubTask;
         }
-    } else if (!Func_686ed0()) {
+    } else if (!IsGangAnimBlockWanted()) {
         CAnimManager::RemoveAnimBlockRef(CAnimManager::GetAnimationBlockIndex("gangs"));
         anim_block = 0;
     }
@@ -1650,7 +1650,7 @@ CTaskComplexProstituteSolicit::~CTaskComplexProstituteSolicit() {
 
 // 0x68c190 is the deleting dtor of CTaskComplexTrackEntity (generated; annotated in TaskComplexTrackEntity.cpp)
 
-bool Func_686ed0();                            // 0x686ed0
+bool IsGangAnimBlockWanted();                            // 0x686ed0
 float LimitAngle(float);                      // 0x54ca40
 float GetRadianAngleBetweenPoints(float, float, float, float); // 0x54cae0
 void RequestModel(int, int);                    // 0x408b00
@@ -1684,7 +1684,7 @@ CTask* CTaskComplexGangJoinRespond::ControlSubTask(CPed* p_param_2) {
     fVar6 = (long double)LimitAngle(((float)fVar6));
     param_2->m_fAimingRotation = (float)fVar6;
     if (this->m_AreAnimsReferenced == '\0') {
-        bVar1 = Func_686ed0();
+        bVar1 = IsGangAnimBlockWanted();
         if (bVar1) {
             iVar4 = CAnimManager::GetAnimationBlockIndex("gangs");
             if (gAnimBlocks[iVar4].isLoaded != '\x01') {
@@ -1696,7 +1696,7 @@ CTask* CTaskComplexGangJoinRespond::ControlSubTask(CPed* p_param_2) {
             return this->m_pSubTask;
         }
     } else {
-        bVar1 = Func_686ed0();
+        bVar1 = IsGangAnimBlockWanted();
         if (!bVar1) {
             iVar4 = CAnimManager::GetAnimationBlockIndex("gangs");
             CAnimManager::RemoveAnimBlockRef(iVar4);

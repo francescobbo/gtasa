@@ -42,7 +42,7 @@ extern Vec3Vector g_c9672c; // 0xc9672c
 static inline std::vector<CPed*>& Vec_0c(CPedAttractor* a) { return *(std::vector<CPed*>*)&a->field_c; }
 static inline std::vector<CPed*>& Vec_1c(CPedAttractor* a) { return *(std::vector<CPed*>*)&a->field_1c; }
 static inline std::vector<CPedTaskPair>& Vec_2c(CPedAttractor* a) { return *(std::vector<CPedTaskPair>*)&a->field_2c; }
-int Func_60edf0(CVector* a, CVector* b, float r, int d);                                                 // 0x60edf0
+int IsWanderPathClear(CVector* a, CVector* b, float r, int d);                                                 // 0x60edf0
 
 
 // std::_Allocate instances (unreferenced copies; element size by the max count)
@@ -338,7 +338,7 @@ bool Func_606ff0(C2dEffectAttractor* fx, CMatrix* m, int unused, CEntity* ped) {
         fxPos.z = 0.0f;
         fxPos.Normalise();
         float dot = fxPos.y * dir.y + fxPos.x * dir.x + dir.z * fxPos.z;
-        if (0.25f < dot && Func_60edf0(pp, &pos, 2.0f, 0) == 4)
+        if (0.25f < dot && IsWanderPathClear(pp, &pos, 2.0f, 0) == 4)
             return true;
     }
     return false;
@@ -567,7 +567,7 @@ bool CPedAttractorManager::HasQueueTailArrivedAtSlot(C2dEffectAttractor* fx, CEn
 
 // whether ped is in a ped list of any attractor
 // 0x607fa0
-bool CPedAttractorManager::Func_607fa0(CPed* ped) {
+bool CPedAttractorManager::IsPedRegisteredWithAnyEffect(CPed* ped) {
     if (Func_606d60(ped, &list_00))
         return true;
     if (Func_606d60(ped, &list_10))
@@ -591,7 +591,7 @@ bool CPedAttractorManager::Func_607fa0(CPed* ped) {
 
 // whether ped is with the attractor for (fx, e), in any list
 // 0x608060
-bool CPedAttractorManager::Func_608060(CPed* ped, C2dEffectAttractor* fx, CEntity* e) {
+bool CPedAttractorManager::IsPedRegisteredWithEffect(CPed* ped, C2dEffectAttractor* fx, CEntity* e) {
     if (Func_606e00(ped, fx, e, &list_00))
         return true;
     if (Func_606e00(ped, fx, e, &list_10))
@@ -815,7 +815,7 @@ matched:
 bool CPedAttractorManager::Func_608fa0(CPed* ped, CPedAttractor* a) {
     if (!a)
         return false;
-    if (!Func_607fa0(ped))
+    if (!IsPedRegisteredWithAnyEffect(ped))
         return false;
     switch (a->GetType()) {
         case 1: return Func_608d00(ped, a, &list_00);
@@ -1111,7 +1111,7 @@ int CPedStepAttractor::GetType() { return 9; }
 bool CPedAttractorManager::Func_60a630(CPed* ped, CPedAttractor* a) {
     if (!a)
         return false;
-    if (!Func_607fa0(ped))
+    if (!IsPedRegisteredWithAnyEffect(ped))
         return false;
     switch (a->GetType()) {
         case 1: return Func_609b40(ped, a, &list_00);
@@ -1359,7 +1359,7 @@ bool CPedShelterAttractor::BroadcastDeparture(CPed* a0) {
 // the ped arrived at a (in the list): it moves from +0xc to the queue (the rest of +0xc re-sent to
 // their places); then the head uses it (0x6555d0 for scripted (7), else 0x654a20), the others wait
 // 0x60b4f0
-bool CPedAttractorManager::Func_60b4f0(CPed* ped, CPedAttractor* a, std::vector<CPedAttractor*>* list) {
+bool CPedAttractorManager::BroadcastArrivalInList(CPed* ped, CPedAttractor* a, std::vector<CPedAttractor*>* list) {
     if (!a)
         return false;
     int n = list->size();
@@ -1428,7 +1428,7 @@ matched:
 // the list's attractor for (fx, e), made (by the effect's type) and added when there is none; the
 // ped joins it
 // 0x60b760
-CPedAttractor* CPedAttractorManager::Func_60b760(CPed* ped, C2dEffectAttractor* fx, CEntity* e, int a4, std::vector<CPedAttractor*>* list) {
+CPedAttractor* CPedAttractorManager::RegisterPed(CPed* ped, C2dEffectAttractor* fx, CEntity* e, int a4, std::vector<CPedAttractor*>* list) {
     CPedAttractor* a = 0;
     int n = list->size();
     for (int i = 0; i < n; i++) {

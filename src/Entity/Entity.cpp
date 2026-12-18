@@ -55,8 +55,8 @@ unsigned short g_93ffc8 = 65535; // 0x93ffc8
 
 // ---- CEntity (exe bring-up). Layout: include/Placeable.h.
 bool IsGlassModel(CEntity* e);                 // 0x46f6c0
-bool IsTrafficLight(int model);                // 0x4a3ae0
-void AddPreRenderEntity_4a30d0(CEntity* e);       // 0x4a30d0
+bool IsMITrafficLight(int model);                // 0x4a3ae0
+void AddTag(CEntity* e);       // 0x4a30d0
 
 // cd image directory: entries (0x20: offset +0, size +4 (u16), name +8), count +8
 // 0x541d60
@@ -142,7 +142,7 @@ bool CEntity::HasPreRenderEffects() {
         m_modelIndex == gModelBeachball || m_modelIndex == g_93ff68 || m_modelIndex == g_93ffa4 ||
         m_modelIndex == g_93ff88 || m_modelIndex == g_93ffc8 || m_modelIndex == g_93ff84 ||
         m_modelIndex == g_93ffa0 || m_modelIndex == g_93ffe8 || IsGlassModel(this) ||
-        m_type == 4 && (((CObject*)this)->m_objectFlags & 1) || IsTrafficLight(m_modelIndex) || // +0x140: a CObject field
+        m_type == 4 && (((CObject*)this)->m_objectFlags & 1) || IsMITrafficLight(m_modelIndex) || // +0x140: a CObject field
         m_modelIndex == MI_SINGLESTREETLIGHTS1 || m_modelIndex == MI_SINGLESTREETLIGHTS2 || m_modelIndex == MI_SINGLESTREETLIGHTS3 ||
         m_modelIndex == g_93fdac)
         return true;
@@ -464,7 +464,7 @@ void CEntity::SetModelIndexNoCreate(int id) {
     CBaseModelInfo* v = mi;
     if (v->AsAtomicModelInfoPtr() && !((short)v->AsAtomicModelInfoPtr()->m_nFlags & 0x8000) &&
         ((short)v->AsAtomicModelInfoPtr()->m_nFlags & 0x7800) == 0x3000)
-        AddPreRenderEntity_4a30d0(this);
+        AddTag(this);
 }
 
 RpAtomic* Func_7340b0(float w, float h, unsigned short a, void* l0, void* l1, void* l2, void* l3, unsigned short b, unsigned char c); // 0x7340b0 (an atomic)
@@ -491,7 +491,7 @@ void CEntity::Process2dEffects() {
                     gBrains.RequestAttractorScriptBrainWithThisName(fx->u.t3.name);
                 break;
             case fxSystem:
-                gFx.Func_4a7a70(this, fx->u.t1.name, &fx->pos, (RwMatrix_fx*)GetModellingMatrix());
+                gFx.CreateEntityFx(this, fx->u.t1.name, &fx->pos, (RwMatrix_fx*)GetModellingMatrix());
                 break;
             case roadSign: {
                 m_flagBits.bit24 = 1;
@@ -561,13 +561,13 @@ void CEntity::Process2dEffects() {
 
 void* GetFirstAtomic(void* clump);                                                // 0x761690
 RpAtomic* AtomicRemoveAnimFromSkin(RpAtomic*, void*);                                         // 0x762330
-void RemoveTxdRef_409b50(CLinkNode<CEntity*>* link);                                  // 0x409b50 (placeholder: callee of +0x28)
+void RemoveEntity(CLinkNode<CEntity*>* link);                                  // 0x409b50 (placeholder: callee of +0x28)
 int gNumBuildingsWithRw; // 0xbfeb1c
 extern CPtrListDouble gListMovingEntityPtrs;                                      // 0xc100cc
 extern char gCreatingDamaged;                                                         // 0xb12810
 extern int gNumBuildingsWithRw;                                                       // 0xbfeb1c
-bool IsGlassBreakable(CEntity* e);                                                   // 0x4a3130
-void SetupBreakableGlass(CEntity* e);                                                    // 0x4a31c0
+bool IsTag(CEntity* e);                                                   // 0x4a3130
+void ResetTagAlpha(CEntity* e);                                                    // 0x4a31c0
 void SetupAtomicPipeline(RpAtomic* atomic, int a);                                    // 0x5f2cd0
 CPtrNodeDouble* PtrNodeDoubleAlloc(size_t);                                                     // 0x567e70
 void* GetAnimHierarchy(void* clump);                                              // 0x4dbc50
@@ -588,7 +588,7 @@ void CEntity::Remove2dEffects() {
             if (fx->u.t3.b34 == 5)
                 gBrains.MarkAttractorScriptBrainWithThisNameAsNoLongerNeeded(fx->u.t3.name);
         } else if (type == 1) {
-            gFx.Func_4a7b10(this);
+            gFx.DestroyEntityFx(this);
         } else if (type == 7) {
             RpAtomic* atomic = (RpAtomic*)fx->u.t7.atomic;
             if (atomic) {
@@ -639,8 +639,8 @@ void CEntity::CreateRwObject() {
         m_placement.UpdateRwMatrix(&m_rwObject->parent->modelling);
     char type = m_rwObject->type;
     if (type == 1) {
-        if (IsGlassBreakable(this))
-            SetupBreakableGlass(this);
+        if (IsTag(this))
+            ResetTagAlpha(this);
         if (m_rwObject)
             SetupAtomicPipeline((RpAtomic*)m_rwObject, 1);
     } else if (type == 2 && (mi->m_nFlags & 0x100)) {
@@ -720,7 +720,7 @@ void CEntity::AttachToRwObject(RwObject* rw, bool updateMatrix) {
 void CEntity::DetachFromRwObject() {
     if (m_rwObject) {
         gModelInfos[m_modelIndex]->RemoveRef();
-        RemoveTxdRef_409b50(m_pStreamingLink);
+        RemoveEntity(m_pStreamingLink);
         m_pStreamingLink = 0;
         CBaseModelInfo* mi = gModelInfos[m_modelIndex];
         if (mi->GetModelType() == 5 && (mi->m_nFlags & 0x100) &&
@@ -752,7 +752,7 @@ void CEntity::DeleteRwObject() {
     }
     m_rwObject = 0;
     gModelInfos[m_modelIndex]->RemoveRef();
-    RemoveTxdRef_409b50(m_pStreamingLink);
+    RemoveEntity(m_pStreamingLink);
     m_pStreamingLink = 0;
     if ((m_typeStatus & 7) == 1)
         gNumBuildingsWithRw--;
@@ -859,8 +859,8 @@ void CEntity::RenderRoadSigns() {
     }
 }
 
-void RenderBreakableGlass_543(RwObject* atomic); // 0x4a32c0
-void SetTxdCurrent(CLinkNode<CEntity*>* link); // 0x409b00 (placeholder: the +0x28 link)
+void RenderTagForPC(RwObject* atomic); // 0x4a32c0
+void RenderEntity(CLinkNode<CEntity*>* link); // 0x409b00 (placeholder: the +0x28 link)
 typedef int (*RwRenderStateFn_543)(int state, void* value);
 // draws the rw object (breakable glass its own way); models with flag 8 (and two ids) with
 // render state 0x1e off; flag 0x2000 while drawing
@@ -868,8 +868,8 @@ typedef int (*RwRenderStateFn_543)(int state, void* value);
 void CEntity::Render() {
     if (!m_rwObject)
         return;
-    if (m_rwObject->type == 1 && IsGlassBreakable(this)) {
-        RenderBreakableGlass_543(m_rwObject);
+    if (m_rwObject->type == 1 && IsTag(this)) {
+        RenderTagForPC(m_rwObject);
         return;
     }
     int id = m_modelIndex;
@@ -886,7 +886,7 @@ void CEntity::Render() {
         ((RpAtomic*)rw)->renderCallBack((RpAtomic*)rw);
     else
         RpClumpRender((RpClump *)rw);
-    SetTxdCurrent(m_pStreamingLink);
+    RenderEntity(m_pStreamingLink);
     RenderRoadSigns();
     if (set)
         gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x1e, old);
@@ -956,8 +956,8 @@ bool CEntity::GetIsBoundingBoxOnScreen() {
         TransformVectors(n, 2, &inv, gCamera.m_vecFrustumWorldNormals);
     } else {
         CSimpleTransform t = {0.0f, 0.0f, 0.0f, 0.0f};
-        t.Func_560130(&m_placement);
-        Func_55fff0(n, 2, &t, gCamera.m_vecFrustumWorldNormals);
+        t.Invert(&m_placement);
+        TransformVectorsSimple(n, 2, &t, gCamera.m_vecFrustumWorldNormals);
     }
     for (int i = 0; i < 2; i++) {
         CVector c = CVector(box[n[i].x < 0.0f].x, box[n[i].y < 0.0f].y,
@@ -1257,11 +1257,11 @@ RpMaterial* Func_5426f0_545(RpMaterial* material, void* data);                  
 void SetupClumpAtomicPipelines_5f2dc0(RpClump* clump, int pipeline);                                       // 0x5f2dc0
 float gNearestTreeDist_9435c0 = 999999.9f; // 0x9435c0
 void DisplayActualLight(CPlaceable* e);                                                                       // 0x4a4050
-void StoreShadowForPole_74c090(CEntity* e, float x, float y, float z, float height, float width, int id); // 0x74c090
+void StoreShadowForPole(CEntity* e, float x, float y, float z, float height, float width, int id); // 0x74c090
 void StoreShadowToBeRendered(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
                              short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist,
                              unsigned char drawOnWater, float scale, void* realTime, unsigned char drawOnBuildings); // 0x746960
-void RegisterCorona_730ca0(uintptr_t id, CVehicle* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
+void RegisterCoronaWithTexture(uintptr_t id, CVehicle* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
                            CVector* pos, float size, float farClip, void* texture, char flare, char reflection,
                            char checkObstacles, char unk, float angle, char longDistance, float nearClip,
                            char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay);                     // 0x730ca0
@@ -1283,7 +1283,7 @@ static __forceinline void Flicker_545(CEntity* e, float c, unsigned char r, unsi
     StoreShadowToBeRendered(2, gShadowTextures[5], &p, 8.0f, 0.0f, 0.0f, -8.0f, 0xff, r, g, b, 20.0f, 0, 1.0f, 0, 0);
     CVector zero = CVector(0.0f, 0.0f, 0.0f);
     AddLight(0, p, zero, lightRange, lr, lg, lb, 0, 1, 0);
-    RegisterCorona_730ca0((uintptr_t)e, 0, cr, cg, cb, 0xff, &p, (float)(c * 6.0), 300.0f, gCoronaTextures[0], 0, 1, 0, 0, 0.0f, 0,
+    RegisterCoronaWithTexture((uintptr_t)e, 0, cr, cg, cb, 0xff, &p, (float)(c * 6.0), 300.0f, gCoronaTextures[0], 0, 1, 0, 0, 0.0f, 0,
                           1.5f, 0, 15.0f, 0, 0);
 }
 // pre-render: the model's first-render setup (2d effect lights, pipeline, alpha fade in), tree
@@ -1405,30 +1405,30 @@ void CEntity::PreRender() {
     }
     // pole shadows (and the 0x4a4050 effect) of some models
     CEntity* e = this;
-    if (id == g_93fd7c) {
+    if (id == MI_TRAFFICLIGHTS) {
         DisplayActualLight(this);
-        StoreShadowForPole_74c090(e, 2.957f, 0.147f, 0.0f, 16.0f, 0.4f, 0);
-    } else if (id == g_93fd80)
+        StoreShadowForPole(e, 2.957f, 0.147f, 0.0f, 16.0f, 0.4f, 0);
+    } else if (id == MI_TRAFFICLIGHTS_VERTICAL)
         DisplayActualLight(this);
     else if (id == MI_TRAFFICLIGHTS_MIAMI) {
         DisplayActualLight(this);
-        StoreShadowForPole_74c090(e, 4.81f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
+        StoreShadowForPole(e, 4.81f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
     } else if (id == MI_TRAFFICLIGHTS_TWOVERTICAL) {
         DisplayActualLight(this);
-        StoreShadowForPole_74c090(e, 7.503f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
+        StoreShadowForPole(e, 7.503f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
     } else if (id == MI_TRAFFICLIGHTS_3 || id == MI_TRAFFICLIGHTS_4 || id == MI_TRAFFICLIGHTS_GAY || id == MI_TRAFFICLIGHTS_5)
         DisplayActualLight(this);
     else if (id == MI_SINGLESTREETLIGHTS1)
-        StoreShadowForPole_74c090(e, 0.744f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
+        StoreShadowForPole(e, 0.744f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
     else if (id == MI_SINGLESTREETLIGHTS2)
-        StoreShadowForPole_74c090(e, 0.043f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
+        StoreShadowForPole(e, 0.043f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
     else if (id == MI_SINGLESTREETLIGHTS3)
-        StoreShadowForPole_74c090(e, 1.143f, 0.145f, 0.0f, 16.0f, 0.4f, 0);
+        StoreShadowForPole(e, 1.143f, 0.145f, 0.0f, 16.0f, 0.4f, 0);
     else if (id == g_93fdac)
-        StoreShadowForPole_74c090(e, 0.0f, -0.048f, 0.0f, 16.0f, 0.4f, 0);
-    else if (id == g_93fd88) {
+        StoreShadowForPole(e, 0.0f, -0.048f, 0.0f, 16.0f, 0.4f, 0);
+    else if (id == MI_TRAFFICLIGHTS_VEGAS) {
         DisplayActualLight(this);
-        StoreShadowForPole_74c090(e, 7.5f, 0.2f, 0.0f, 16.0f, 0.4f, 0);
+        StoreShadowForPole(e, 7.5f, 0.2f, 0.0f, 16.0f, 0.4f, 0);
     }
 }
 

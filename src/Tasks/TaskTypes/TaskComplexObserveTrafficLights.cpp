@@ -6,7 +6,7 @@
 #include "tasks/TaskSimpleClasses.h"
 #include <stdlib.h>
 #include <new>
-char Func_4a38c0();    // 0x4a38c0
+char LightForPeds();    // 0x4a38c0
 
 // 0x653860
 CTaskComplexObserveTrafficLights::CTaskComplexObserveTrafficLights() {}
@@ -36,7 +36,7 @@ CTask* CTaskComplexObserveTrafficLights::CreateFirstSubTask(CPed* ped) { return 
 
 // 0x6539e0
 CTask* CTaskComplexObserveTrafficLights::ControlSubTask(CPed* p0) {
-    if (!Func_4a38c0()) {
+    if (!LightForPeds()) {
         if (m_pSubTask->MakeAbortable(p0, 0, 0)) {
             return 0;
         }

@@ -266,7 +266,7 @@ CTaskAllocator* Func_6165d0(CPedGroup* group, CEntity* target) {
     return 0;
 }
 
-CTask* ComputeResponseTask_4ce1c0(CPed* ped, CEvent* e); // 0x4ce1c0
+CTask* ComputeEventResponseTask(CPed* ped, CEvent* e); // 0x4ce1c0
 // each living member responds to a copy of the event on its own
 // 0x616720
 CTaskAllocator* Func_616720(CEvent* e, CPedGroup* group, CPed*) {
@@ -281,7 +281,7 @@ CTaskAllocator* Func_616720(CEvent* e, CPedGroup* group, CPed*) {
             ((CEventEditableResponse*)c)->field_e = 200;
             ((CEventEditableResponse*)c)->ComputeResponseTaskType(m, 1);
         }
-        CTask* t = ComputeResponseTask_4ce1c0(m, c);
+        CTask* t = ComputeEventResponseTask(m, c);
         if (t) {
             CTaskSimpleNone unused;
             intel->SetTask_612fe0(m, t, intel->pairs_c, -1, false);
@@ -300,8 +300,8 @@ void CPedGroup::PlayerGaveCommand_Gather(CPed* p) {
     CPedGroupMembership* m = &membership;
     CPedGroupIntelligence* in = &intel;
     CPedList list;
-    list.Func_6c8230(m);
-    if (p->GetIntelligence()->Func_61e0c0() && p->m_pVehicle)
+    list.BuildListFromGroup_NotInCar_NoLeader(m);
+    if (p->GetIntelligence()->IsInACarOrEnteringOne() && p->m_pVehicle)
         CFormation::GenerateGatherDestinations_AroundCar(&list, (CEntity*)(intptr_t)p->m_pVehicle);
     else
         CFormation::GenerateGatherDestinations(&list, p);

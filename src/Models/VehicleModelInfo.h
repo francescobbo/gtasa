@@ -66,7 +66,7 @@ public:
     CVector* GetDummyPos(int i);                              // 0x548ae0 &m_pVehicleStruct->m_avDummyPos[i] (returned as an int)
     char Func_6ce0f0(int a0);                            // 0x6ce0f0 bit a0 of m_pVehicleStruct->field_310 (from Entity/Vehicle/AutomobileHydraulics.cpp)
     float GetWheelSize(bool front);                       // 0x6ce0b0 front ? m_fWheelSizeFront : m_fWheelSizeRear (from Entity/Vehicle/AutomobileHydraulics.cpp)
-    void Func_422310();                                  // 0x422310 field_50 = min(field_50 + 1, 120) (Entity/Ped/MentalState.cpp)
+    void IncreaseNumTimesUsed();                                  // 0x422310 field_50 = min(field_50 + 1, 120) (Entity/Ped/MentalState.cpp)
     void Func_5cdbe0(int v);                             // 0x5cdbe0 sets m_nVehicleType (src/Collision/ColAccel.cpp)
     void Func_5cdbf0(short wheelModel, float front, float rear); // 0x5cdbf0 sets m_fWheelSizeFront, field_48, m_fWheelSizeRear
     void Func_5cdc30(short v);                           // 0x5cdc30 sets m_nHandlingId
@@ -76,8 +76,8 @@ public:
     void Func_5cdc70(int v);                             // 0x5cdc70 sets field_54
     void Func_5cdc80(int i, short v);                    // 0x5cdc80 sets field_2d6[i]
     void Func_5cdca0(char v);                            // 0x5cdca0 sets field_4f
-    void Func_4075b0(int index, int value);             // 0x4075b0 indexed dword store from +0x3c (Streaming.cpp)
-    bool IsBitSet_407560(int bit);                       // 0x407560 bit of field_4e (signed byte at +0x4e, Streaming.cpp)
+    void SetTypeAndWheelWord(int index, int value);             // 0x4075b0 indexed dword store from +0x3c (Streaming.cpp)
+    bool IsBitSet(int bit);                       // 0x407560 bit of field_4e (signed byte at +0x4e, Streaming.cpp)
     void Func_5d7420(float v);                           // 0x5d7420 sets field_228 (GameStartup.cpp)
     void* GetDirtMaterial(int i);                            // 0x5f1800 m_apDirtMaterials[i] (save/SaveGame.cpp)
     void Func_5cdc10(int bikeSteer, float frontSize, float rearSize); // 0x5cdc10 sets +0x58 from the int, then the wheel sizes +0x40 / +0x44 (src/Collision/ColAccel.cpp; no caller found)
@@ -154,3 +154,5 @@ void SetupVehicleClumpMaterials(RwObject* clump); // 0x4d2750
 RpAtomic* VehicleAtomicNoOp(RpAtomic* atomic, int); // 0x4d2be0 (second argument: callers push 0, never read)
 int GetMaxPassengersForModel(int id); // 0x4d2ca0
 void SetupEditableMaterials(CVehicle* vehicle); // 0x4d2fe0
+int Func_4d2a20(int a0);         // 0x4d2a20
+int Func_4d2a30(int a0, int a1); // 0x4d2a30

@@ -37,7 +37,7 @@ class CTask;
 extern unsigned short gScanCode;                   // 0xc100c0
 void ClearScanCodes();                             // 0x57c660 (called when the scan code wraps)
 CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
-char* Func_6c7bf0(CTask* a0, char* p1, char* p2);             // 0x6c7bf0 clears both flags
+char* ClearTaskFlags(CTask* a0, char* p1, char* p2);             // 0x6c7bf0 clears both flags
 
 
 // name: Android CCover::Init (count 0, list flushed, 100 points cleared)
@@ -505,13 +505,13 @@ void CPedSlots::Update(CPed* ped) {
     if (!t)
         return;
     bool a = false, b = false;
-    Func_6c7bc0(t, &a, &b);
+    FlagTaskType1019To1021(t, &a, &b);
     if (!b) {
         char c = 0, d = 0;
-        Func_6c7bf0(t, &c, &d);
+        ClearTaskFlags(t, &c, &d);
         if (!d) {
             bool e = false, f = false;
-            Func_6c7bc0(t, &e, &f);
+            FlagTaskType1019To1021(t, &e, &f);
             if (f && slots[0].ped) { // sic: slot 0, not a free slot
                 slots[0].state = 7;
                 slots[0].ped = ped;

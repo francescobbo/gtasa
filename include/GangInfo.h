@@ -13,4 +13,4 @@ typedef char CGangInfo_size_check[sizeof(CGangInfo) == 0x10 || sizeof(void*) != 
 extern CGangInfo gGangs[10]; // 0xc960e8 (CGangs::Gang in gta-reversed)
 // the first model of the gang's group whose streaming byte is 1, in shuffled order (-1 when none);
 // the first model of its group when the override is set
-int Func_5fa5a0(short type); // 0x5fa5a0 (GangInfo.cpp)
+int ChooseGangPedModel(short type); // 0x5fa5a0 (GangInfo.cpp)

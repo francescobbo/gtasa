@@ -121,3 +121,4 @@ public:
 };
 typedef char CWeapon_size_check[sizeof(CWeapon) == 0x1c || sizeof(void*) != 4 ? 1 : -1];
 extern CWeapon gSavedWeapons[13]; // 0x9e2458 a copy of the player's 13 weapon slots (0x444a90 saves them, 0x4456e0 / 0x444ac0 give them back); defined in GangWars.cpp
+int FindWeaponType(const char* name); // 0x7772a0 (Weapon/WeaponEffects.cpp)

@@ -10,3 +10,4 @@ struct ShopLayoutEntry {
     unsigned char name[8];  // +0x10 the entry's name
 };
 typedef char ShopLayoutEntry_size_check[sizeof(ShopLayoutEntry) == 0x18 || sizeof(void*) != 4 ? 1 : -1];
+int ResolveNameToKey(const char* name, int section); // 0x4a09d0 an item name of the price section (hash, weapon type, model id) to its key (Fx/NameToKey.cpp)

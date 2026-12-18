@@ -268,7 +268,7 @@ bool GenerateRoadBlockPedsForCar(CVehicle* param_1, int param_2, int param_3) {
         int k = 0;
         do {
             if (gCurrentZoneInfo->GangStrength[k] != '\0') {
-                local_24 = Func_5fa5a0(k);
+                local_24 = ChooseGangPedModel(k);
                 if (local_24 != -1) {
                     goto LAB_00465da0;
                 }

@@ -39,7 +39,7 @@ void DrawLoadingScreen();                                                       
 void FontSetBackground(unsigned char a, unsigned char b);                                                // 0x736e90
 void FontSetProportional(unsigned char a);                                                       // 0x736e80
 void FontSetScale(float x, float y);                                            // 0x736c00
-void Font_736d70(float a);                                                     // 0x736d70
+void FontSetWrapx(float a);                                                     // 0x736d70
 void FontSetOrientation(unsigned char a);                                                       // 0x736ef0
 void FontSetColor(CRGBA c);                                                     // 0x736ca0
 void FontSetFontStyle(unsigned char a);                                                       // 0x736d30
@@ -83,7 +83,7 @@ void Func_765890(int a, int b, const char* c) {
     f8 = ((float)gScreenW / (float)640.0) * (float)0.45;
     FontSetScale(f8, ((float)gScreenH / (float)448.0) * (float)0.7);
     f8 = (float)gScreenW - ((float)gScreenW / (float)640.0) * (float)170.0;
-    Font_736d70(f8);
+    FontSetWrapx(f8);
     FontSetOrientation(1);
     FontSetColor(*::new (&tmpc) CRGBA(0xff, 0xd9, 0x6a, 0xff));
     FontSetFontStyle(1);

@@ -1,5 +1,5 @@
 // Boundary: CTaskAllocator family (include/TaskAllocator.h, RTTI names), address run 0x6c9550-0x6cb669: group task
-// allocators that give each member of a ped group a kill / attack task. Placeholder names (Func_<addr>, field_<off>).
+// allocators that give each member of a ped group a kill / attack task. Placeholder names (field_<off>).
 #include "TaskAllocator.h"
 #include "RdataConsts.h"
 #include "Pool.h"
@@ -20,18 +20,18 @@
 
 ObjectPool<CTaskAllocatorPoolSlot>* gTaskAllocatorPool; // 0xc018d4
 char gForcePlaceAroundCover; // 0xca70b4 forces the place-around-cover path of 0x6c96c0
-__declspec(noinline) void Func_6ca260(CPedGroup* a, CPedGroup* b, CPed** out); // 0x6ca260 (the original never inlines it)
+__declspec(noinline) void ComputeClosestPeds(CPedGroup* a, CPedGroup* b, CPed** out); // 0x6ca260 (the original never inlines it)
 int RandomRange(int lo, int hi);                                               // 0x407320
 
 static inline CVector* Pos_6c9(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 // a look-about of 1 to 2 s (the original's random number inlined)
-static inline CTask* NewLookAbout_6c9() { return new CTaskSimpleLookAbout(1000 - (int)((float)(rand() & 0xffff) * 0.000030517578125 * -1000.0)); }
+static inline CTask* NewLookAbout() { return new CTaskSimpleLookAbout(1000 - (int)((float)(rand() & 0xffff) * 0.000030517578125 * -1000.0)); }
 
 // 0x6c9550
 CTaskAllocator::~CTaskAllocator() {}
 
 // 0x6c9560
-CTaskAllocator* CTaskAllocator::ProcessGroup(CPedGroupIntelligence* a0) { return 0; }
+CTaskAllocator* CTaskAllocator::ProcessGroup(CPedGroupIntelligence* intelligence) { return 0; }
 
 // 0x6c9590
 CTaskAllocatorKillOnFoot::CTaskAllocatorKillOnFoot(CPed* t, int group) : target(t), m_GroupTargetID(group) {
@@ -49,7 +49,7 @@ CTaskAllocatorKillOnFoot::~CTaskAllocatorKillOnFoot() {
 }
 
 // 0x6c9660
-bool Func_6c9660(int type) {
+bool IsKillOrAttackTaskType(int type) {
     switch (type) {
         case 1020:
         case 1022:
@@ -65,39 +65,42 @@ bool Func_6c9660(int type) {
     return false;
 }
 
+static inline int LookAboutTime() {
+    float fraction = (rand() & 0xffff) * 0.000030517578125;
+    return 1000 - (int)(fraction * -1000.0);
+}
+
+static inline CPedGroup* GroupOf(CPedGroupIntelligence* intel) { return intel->group; }
+
 // every member without a kill task: (out of its vehicle,) kill the target / its group, then look about;
 // with gForcePlaceAroundCover or an unarmed target the armed members are first placed around cover near the target
 // 0x6c96c0
-void CTaskAllocatorKillOnFoot::AllocateTasks(CPedGroupIntelligence* a0) {
-    CPedGroupIntelligence* intel = a0;
-    CPedList members;
+void CTaskAllocatorKillOnFoot::AllocateTasks(CPedGroupIntelligence* intelligence) {
+    CPedGroupIntelligence* intel = intelligence;
     CPedList placed;
-    CFormation::m_Destinations.Func_6c7e40();
-    members.BuildListFromGroup_NoLeader(&intel->group->membership);
-    if (intel->group->membership.GetLeader() && intel->group->membership.GetLeader()->IsPlayer())
+    CPedList members;
+    CPointList coverPoints; // The original constructs this local even though it never reads it.
+    members.BuildListFromGroup_NoLeader(&GroupOf(intel)->membership);
+    if (GroupOf(intel)->membership.GetLeader() && GroupOf(intel)->membership.GetLeader()->IsPlayer())
         members.RemovePedsThatDontListenToPlayer();
-    if (gForcePlaceAroundCover || (target && !target->m_weapons[target->m_currentWeaponSlot].IsTypeMelee())) {
-        placed.Func_6c8480(&members);
-        CVector* p = Pos_6c9(target);
-        CFormation::FindCoverPoints(p->x, p->y, p->z, 30.0f);
-        p = Pos_6c9(target);
-        CFormation::DistributeDestinations_CoverPoints(&placed, p->x, p->y, p->z);
+    if (gForcePlaceAroundCover || (target && !target->GetActiveWeapon().IsTypeMelee())) {
+        placed.ExtractPedsWithGuns(&members);
+        CFormation::FindCoverPoints(*Pos_6c9(target), 30.0f);
+        CFormation::DistributeDestinations_CoverPoints(&placed, *Pos_6c9(target));
         for (int i = 0; i < placed.count; i++) {
             CPed* ped = placed.peds[i];
             CTask* t = intel->GetPairTask(ped, intel->pairs_c);
-            if (t && Func_6c9660(t->GetTaskType()))
+            if (t && IsKillOrAttackTaskType(t->GetTaskType()))
                 continue;
             CTaskComplexSequence seq;
             if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle)
                 seq.AddTask(new CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0));
-            CTask* kill;
-            if (m_GroupTargetID == -1) {
-                seq.AddTask(new CTaskComplexKillPedOnFoot(target, -1, 0, 0, 0, 2));
-                kill = NewLookAbout_6c9();
+            if (m_GroupTargetID != -1) {
+                seq.AddTask(new CTaskComplexKillPedGroupOnFoot(m_GroupTargetID, target));
             } else {
-                kill = new CTaskComplexKillPedGroupOnFoot(m_GroupTargetID, target);
+                seq.AddTask(new CTaskComplexKillPedOnFoot(target, -1, 0, 0, 0, 2));
+                seq.AddTask(new CTaskSimpleLookAbout(LookAboutTime()));
             }
-            seq.AddTask(kill);
             CTaskSimpleNone none;
             intel->SetTask_614150(ped, true, &seq, false, &none, -1);
         }
@@ -105,17 +108,15 @@ void CTaskAllocatorKillOnFoot::AllocateTasks(CPedGroupIntelligence* a0) {
     for (int i = 0; i < members.count; i++) {
         CPed* ped = members.peds[i];
         CTask* t = intel->GetPairTask(ped, intel->pairs_c);
-        if (t && Func_6c9660(t->GetTaskType()))
+        if (t && IsKillOrAttackTaskType(t->GetTaskType()))
             continue;
         CTaskComplexSequence seq;
         if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle)
             seq.AddTask(new CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0));
-        CTask* kill;
-        if (m_GroupTargetID == -1)
-            kill = new CTaskComplexKillPedOnFoot(target, -1, 0, 0, 0, 1);
+        if (m_GroupTargetID != -1)
+            seq.AddTask(new CTaskComplexKillPedGroupOnFoot(m_GroupTargetID, target));
         else
-            kill = new CTaskComplexKillPedGroupOnFoot(m_GroupTargetID, target);
-        seq.AddTask(kill);
+            seq.AddTask(new CTaskComplexKillPedOnFoot(target, -1, 0, 0, 0, 1));
         intel->SetTask_612fe0(ped, &seq, intel->pairs_c, -1, false);
     }
 }
@@ -144,8 +145,7 @@ CTaskAllocatorAttack::~CTaskAllocatorAttack() {
 }
 
 // 0x6c9d70
-bool CTaskAllocator::IsFinished(CPedGroupIntelligence* a0) {
-    CPedGroupIntelligence* intelligence = a0;
+bool CTaskAllocator::IsFinished(CPedGroupIntelligence* intelligence) {
     for (int i = 0; i < 8; ++i)
         if (intelligence->pairs_c[i].task)
             return false;
@@ -153,12 +153,12 @@ bool CTaskAllocator::IsFinished(CPedGroupIntelligence* a0) {
 }
 
 // 0x6c9da0
-void CTaskAllocatorAttack::AllocateTasks(CPedGroupIntelligence* a0) {
+void CTaskAllocatorAttack::AllocateTasks(CPedGroupIntelligence* intelligence) {
     timer.start = gTimeMs;
     timer.length = 3000;
     timer.set = true;
     CTaskAllocatorKillOnFoot kill(target, m_GroupTargetID);
-    kill.CTaskAllocatorKillOnFoot::AllocateTasks((CPedGroupIntelligence*)((intptr_t)a0));
+    kill.CTaskAllocatorKillOnFoot::AllocateTasks((CPedGroupIntelligence*)((intptr_t)intelligence));
 }
 
 // 0x6c9e50
@@ -172,12 +172,12 @@ int CTaskAllocatorPlayerCommandAttack::GetType() { return 6; }
 
 // every member: kill the ped (of the type) 0x6c9090 shares out to it, then stand still
 // 0x6c9ef0
-void CTaskAllocatorPlayerCommandAttack::AllocateTasks(CPedGroupIntelligence* a0) {
-    CPedGroupIntelligence* intel = a0;
+void CTaskAllocatorPlayerCommandAttack::AllocateTasks(CPedGroupIntelligence* intelligence) {
+    CPedGroupIntelligence* intel = intelligence;
     CPedList members;
     if (m_PedTypeToAttack < 0) {
         if (target)
-            CTaskAllocatorAttack::AllocateTasks(a0);
+            CTaskAllocatorAttack::AllocateTasks(intelligence);
         return;
     }
     timer.start = gTimeMs;
@@ -186,7 +186,7 @@ void CTaskAllocatorPlayerCommandAttack::AllocateTasks(CPedGroupIntelligence* a0)
     members.BuildListFromGroup_NoLeader(&intel->group->membership);
     if (intel->group->membership.GetLeader() && intel->group->membership.GetLeader()->IsPlayer())
         members.RemovePedsThatDontListenToPlayer();
-    members.Func_6c83b0(m_PedTypeToAttack);
+    members.RemovePedsAttackingPedType(m_PedTypeToAttack);
     CFormation::m_DestinationPeds.BuildListOfPedsOfPedType(m_PedTypeToAttack);
     CFormation::DistributeDestinations_PedsToAttack(&members);
     for (int i = 0; i < members.count; i++) {
@@ -232,18 +232,18 @@ template <class T> static inline bool TimerIsOutOfTime_6ca(T& t) {
 }
 
 // 0x6ca1f0
-CTaskAllocator* CTaskAllocatorKillThreatsBasic::ProcessGroup(CPedGroupIntelligence* a0) {
+CTaskAllocator* CTaskAllocatorKillThreatsBasic::ProcessGroup(CPedGroupIntelligence* intelligence) {
     if (!TimerIsSet_6ca(timer))
         timer.Set(gTimeMs, 0);
     if (TimerIsOutOfTime_6ca(timer)) {
         timer.Set(gTimeMs, 5000);
-        AllocateTasks(a0);
+        AllocateTasks(intelligence);
     }
     return this;
 }
 
 // 0x6ca260
-void Func_6ca260(CPedGroup* a, CPedGroup* b, CPed** out) {
+void ComputeClosestPeds(CPedGroup* a, CPedGroup* b, CPed** out) {
     for (int i = 0; i < 8; i++)
         out[i] = 0;
     float dist[8][8];
@@ -322,19 +322,19 @@ CTaskAllocatorKillThreatsDriveby::~CTaskAllocatorKillThreatsDriveby() {
 }
 
 // 0x6ca600
-CTaskAllocator* CTaskAllocatorKillThreatsDriveby::ProcessGroup(CPedGroupIntelligence* a0) {
+CTaskAllocator* CTaskAllocatorKillThreatsDriveby::ProcessGroup(CPedGroupIntelligence* intelligence) {
     if (!TimerIsSet_6ca(timer))
         timer.Set(gTimeMs, 0);
     if (TimerIsOutOfTime_6ca(timer)) {
         timer.Set(gTimeMs, 5000);
-        AllocateTasks(a0);
+        AllocateTasks(intelligence);
     }
     return this;
 }
 
 // 0x6ca670
-void CTaskAllocatorKillThreatsDriveby::AllocateTasks(CPedGroupIntelligence* a0) {
-    CPedGroupIntelligence* intel = a0;
+void CTaskAllocatorKillThreatsDriveby::AllocateTasks(CPedGroupIntelligence* intelligence) {
+    CPedGroupIntelligence* intel = intelligence;
     intel->FlushPairTasksOf(intel->pairs_c, 0);
     intel->FlushPairTasksOf(intel->pairs_ac, 0);
     CPedGroup* group = intel->group;
@@ -349,7 +349,7 @@ void CTaskAllocatorKillThreatsDriveby::AllocateTasks(CPedGroupIntelligence* a0) 
             return;
         }
         CPed* nearest[8];
-        Func_6ca260(&gPedGroups[gid], group, nearest);
+        ComputeClosestPeds(&gPedGroups[gid], group, nearest);
         for (int i = 0; i < 8; i++) {
             CPed* p = m->GetMember(i);
             if (!p || p->IsPlayer())
@@ -395,24 +395,24 @@ void CTaskAllocatorKillThreatsDriveby::AllocateTasks(CPedGroupIntelligence* a0) 
 // 0x6caab0 target: ??1CTaskAllocatorAttack@@UAE@XZ
 
 // 0x6cab20
-CTaskAllocator* CTaskAllocatorAttack::ProcessGroup(CPedGroupIntelligence* a0) {
+CTaskAllocator* CTaskAllocatorAttack::ProcessGroup(CPedGroupIntelligence* intelligence) {
     if (!TimerIsSet_6ca(timer) || TimerIsOutOfTime_6ca(timer))
-        CTaskAllocatorAttack::AllocateTasks(a0);
+        CTaskAllocatorAttack::AllocateTasks(intelligence);
     return this;
 }
 
 // 0x6cab70
-CTaskAllocator* CTaskAllocatorPlayerCommandAttack::ProcessGroup(CPedGroupIntelligence* a0) {
-    CTaskAllocatorAttack::ProcessGroup(a0);
-    if (IsFinished(a0))
+CTaskAllocator* CTaskAllocatorPlayerCommandAttack::ProcessGroup(CPedGroupIntelligence* intelligence) {
+    CTaskAllocatorAttack::ProcessGroup(intelligence);
+    if (IsFinished(intelligence))
         return 0;
     return this;
 }
 
 // each member not a player: kill the threat (its group: the nearest member, 0x6ca260), then say so
 // 0x6cabd0
-void CTaskAllocatorKillThreatsBasic::AllocateTasks(CPedGroupIntelligence* a0) {
-    CPedGroupIntelligence* intel = a0;
+void CTaskAllocatorKillThreatsBasic::AllocateTasks(CPedGroupIntelligence* intelligence) {
+    CPedGroupIntelligence* intel = intelligence;
     intel->FlushPairTasksOf(intel->pairs_c, 0);
     intel->FlushPairTasksOf(intel->pairs_ac, 0);
     CPedGroup* group = intel->group;
@@ -427,7 +427,7 @@ void CTaskAllocatorKillThreatsBasic::AllocateTasks(CPedGroupIntelligence* a0) {
             if (ped && !ped->IsPlayer()) {
                 CTaskComplexSequence seq;
                 seq.AddTask(new CTaskComplexKillPedOnFoot(target, -1, 0, 0, 0, 1));
-                seq.AddTask(NewLookAbout_6c9());
+                seq.AddTask(NewLookAbout());
                 CTaskSimpleNone none;
                 intel->SetTask_614150(ped, true, &seq, false, &none, -1);
             }
@@ -440,7 +440,7 @@ void CTaskAllocatorKillThreatsBasic::AllocateTasks(CPedGroupIntelligence* a0) {
             return;
         }
         CPed* victims[8];
-        Func_6ca260(group, &gPedGroups[g], victims);
+        ComputeClosestPeds(group, &gPedGroups[g], victims);
         for (int i = 0; i < 8; i++) {
             CPed* ped = m->GetMember(i);
             if (ped && !ped->IsPlayer()) {
@@ -456,8 +456,8 @@ void CTaskAllocatorKillThreatsBasic::AllocateTasks(CPedGroupIntelligence* a0) {
 
 // the same, but armed members whose weapon 0x76dcb0 fails seek cover until the target is dead
 // 0x6caea0
-void CTaskAllocatorKillThreatsBasicRandomGroup::AllocateTasks(CPedGroupIntelligence* a0) {
-    CPedGroupIntelligence* intel = a0;
+void CTaskAllocatorKillThreatsBasicRandomGroup::AllocateTasks(CPedGroupIntelligence* intelligence) {
+    CPedGroupIntelligence* intel = intelligence;
     intel->FlushPairTasksOf(intel->pairs_c, 0);
     intel->FlushPairTasksOf(intel->pairs_ac, 0);
     CPedGroup* group = intel->group;
@@ -491,7 +491,7 @@ void CTaskAllocatorKillThreatsBasicRandomGroup::AllocateTasks(CPedGroupIntellige
             return;
         }
         CPed* victims[8];
-        Func_6ca260(group, &gPedGroups[g], victims);
+        ComputeClosestPeds(group, &gPedGroups[g], victims);
         for (int i = 0; i < 8; i++) {
             CPed* ped = m->GetMember(i);
             if (ped && !ped->IsPlayer()) {

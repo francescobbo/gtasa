@@ -195,12 +195,12 @@ void CTaskComplexPartner::RemoveStreamedAnims() {
 // 0x6ae760
 CTask* CTaskComplexPartnerDeal::CreateFirstSubTask(CPed* p0) { return CTaskComplexPartner::CreateFirstSubTask(p0); }
 
-bool Func_686ed0(); // 0x686ed0 the gangs anim block is wanted
+bool IsGangAnimBlockWanted(); // 0x686ed0 the gangs anim block is wanted
 
 // 0x6ae770
 void CTaskComplexPartnerDeal::StreamRequiredAnims() {
     if (!m_requiredAnimsStreamedIn) {
-        if (Func_686ed0()) {
+        if (IsGangAnimBlockWanted()) {
             int i = CAnimManager::GetAnimationBlockIndex(m_animBlockName);
             if (gAnimBlocks[i].isLoaded != 1) {
                 RequestModel(i + 25575, 8);
@@ -209,7 +209,7 @@ void CTaskComplexPartnerDeal::StreamRequiredAnims() {
             CAnimManager::AddAnimBlockRef(i);
             m_requiredAnimsStreamedIn = 1;
         }
-    } else if (!Func_686ed0()) {
+    } else if (!IsGangAnimBlockWanted()) {
         CAnimManager::RemoveAnimBlockRef(CAnimManager::GetAnimationBlockIndex(m_animBlockName));
         m_requiredAnimsStreamedIn = 0;
     }
@@ -229,7 +229,7 @@ CTask* CTaskComplexPartnerGreet::CreateFirstSubTask(CPed* p0) { return CTaskComp
 // 0x6ae960
 void CTaskComplexPartnerGreet::StreamRequiredAnims() {
     if (!m_requiredAnimsStreamedIn) {
-        if (Func_686ed0()) {
+        if (IsGangAnimBlockWanted()) {
             int i = CAnimManager::GetAnimationBlockIndex(m_animBlockName);
             if (gAnimBlocks[i].isLoaded != 1) {
                 RequestModel(i + 25575, 8);
@@ -238,7 +238,7 @@ void CTaskComplexPartnerGreet::StreamRequiredAnims() {
             CAnimManager::AddAnimBlockRef(i);
             m_requiredAnimsStreamedIn = 1;
         }
-    } else if (!Func_686ed0()) {
+    } else if (!IsGangAnimBlockWanted()) {
         CAnimManager::RemoveAnimBlockRef(CAnimManager::GetAnimationBlockIndex(m_animBlockName));
         m_requiredAnimsStreamedIn = 0;
     }
@@ -629,7 +629,7 @@ CTaskComplexPartner::~CTaskComplexPartner() {
 }
 
 unsigned char GetNodeHeadingFromVector(float x, float y); // 0x54cd90
-extern const int g_8bae54_6b0;    // 0x8bae54 (100000) defined in TaskComplexWander.cpp: the original loads it here from memory
+extern const int gNoScanTimeOffset;    // 0x8bae54 (100000) defined in TaskComplexWander.cpp: the original loads it here from memory
 // the state machine: 1 go to the meeting point (field_58: computed by 0x6ae300), 2/3 walk there and
 // turn to the partner, 4/5 wait for the partner (5 lines the two up 1 apart, or with !field_5d puts the
 // ped on a wander when the partner is done), 6 the derived class's next sub task (field_5b times)
@@ -657,7 +657,7 @@ CTask* CTaskComplexPartner::CreateNextSubTask(CPed* p) {
                     CVector* f2 = ped->GetForward(&b);
                     unsigned char dir = GetNodeHeadingFromVector(-f1->x, -f2->y);
                     CTaskComplexWanderStandard* w = new CTaskComplexWanderStandard(4, dir, 1);
-                    w->SetMinNextScanTime(gTimeMs + g_8bae54_6b0);
+                    w->SetMinNextScanTime(gTimeMs + gNoScanTimeOffset);
                     (&ped->m_intelligence->m_TaskMgr)->SetTask(w, 4, 0);
                 }
                 m_partnerState = 6;

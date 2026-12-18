@@ -130,7 +130,7 @@ int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0: begin fr
 void DefinedState();                                    // 0x7612a0
 void Func_7782d0();                                    // 0x7782d0
 void Func_54e9a0();                                    // 0x54e9a0
-void Func_599b80();                                    // 0x599b80
+void DrawAfterFade();                                    // 0x599b80
 void FontRender();                                     // 0x737b80
 void Func_541b70();                                    // 0x541b70
 void Func_761290();                                    // 0x761290
@@ -266,7 +266,7 @@ void Func_73a930();            // 0x73a930
 void Func_7342d0();            // 0x7342d0
 void Func_768070();            // 0x768070
 void RenderCoronas();          // 0x72f8b0
-void Func_75bf50();            // 0x75bf50
+void WaterCannonsRender();            // 0x75bf50
 void RenderWaterFog();         // 0x721e00
 void RenderLowFog();           // 0x72ef20
 void RenderVolumetricClouds(); // 0x72e600
@@ -294,8 +294,8 @@ void Func_54e510() {
     Func_7342d0();
     Func_768070();
     RenderCoronas();
-    gFx.Func_4a4c00((RwCamera_fx*)gCamera.m_pRwCamera, false);
-    Func_75bf50();
+    gFx.Render((RwCamera_fx*)gCamera.m_pRwCamera, false);
+    WaterCannonsRender();
     RenderWaterFog();
     RenderLowFog();
     RenderVolumetricClouds();
@@ -316,9 +316,9 @@ void Func_54e510() {
 }
 
 void DisplayReplayText();                    // 0x460870
-void Func_62d150();                          // 0x62d150
+void DeadCode_62d150();                          // 0x62d150
 extern int gScreenH;                         // 0xca3db4
-void Func_59c440();                          // 0x59c440
+void DrawHud();                          // 0x59c440
 void RenderScreenEffects();                  // 0x74d9f0
 void PrintGarageMessages();               // 0x44a660
 void FontRender();                        // 0x737b80
@@ -333,7 +333,7 @@ void Func_54e5d0() {
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
     RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
     DisplayReplayText();
-    Func_62d150();
+    DeadCode_62d150();
     CPickups::RenderPickUpText();
     if (gCamera.m_WideScreenOn && !gMenu.m_bWidescreenOn)
         gCamera.DrawBorders();
@@ -377,7 +377,7 @@ void Func_54e5d0() {
         DrawRect(r, black);
     }
     AudioEngine.DisplayRadioStationName();
-    Func_59c440();
+    DrawHud();
     RenderScreenEffects();
     gOnscreenTimer.ProcessForDisplay();
     Func_6cc9a0(1);
@@ -468,7 +468,7 @@ void FrontendIdle() {
         gMenu.DrawFrontEnd();
     Func_7782d0();
     Func_54e9a0();
-    Func_599b80();
+    DrawAfterFade();
     Func_6cc9a0(0);
     FontRender();
     if (CCredits::bCreditsGoing && !gMenu.InOptionsMenu)
@@ -485,7 +485,7 @@ unsigned gMinFrameTime = 10; // 0x93fd78 minimum frame time
 extern int gNumPointLights;           // 0xcda008
 void ProcessGameStep();                   // 0x54bc50
 void RsMouseSetPos(CVector2D* v);          // 0x6372f0
-void Func_56b890();                      // 0x56b890 (the game-world update)
+void ConstructRenderList();                      // 0x56b890 (the game-world update)
 void Func_569980();                      // 0x569980
 void Func_57c620();                      // 0x57c620
 void RenderMirror();                     // 0x7538c0
@@ -526,7 +526,7 @@ void Idle(void* arg) {
                 v.x = gScreenW * 0.5f;
                 v.y = (float)(0.5 * gScreenH);
                 RsMouseSetPos(&v);
-                Func_56b890();
+                ConstructRenderList();
                 Func_569980();
                 Func_57c620();
                 gRealTimeShadows.Update();
@@ -572,7 +572,7 @@ void Idle(void* arg) {
         gMenu.DrawFrontEnd();
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, 0); // render state 1 = 0
     Func_54e9a0();
-    Func_599b80();
+    DrawAfterFade();
     Func_6cc9a0(0);
     FontRender();
     if (CCredits::bCreditsGoing) {

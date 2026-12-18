@@ -197,7 +197,7 @@ void CTaskComplexPolicePursuit::Func_6b8cf0(CPed* ped) {
         if (wanted->m_WantedLevel != 1) return;
         if ((intptr_t)FindPlayerPed(-1)->m_standingOnEntity != 0) return;
         if (ped->m_pedState == 0x31) return;
-        if (ped->Func_5fb3e0(3)) {
+        if (ped->DoWeHaveWeaponAvailable(3)) {
             if (GetWeaponInfo(CurrentSlot_6b8810((CPed*)FindPlayerPed(-1)), 1)->fireType != 1 &&
                 GetWeaponInfo(CurrentSlot_6b8810((CPed*)FindPlayerPed(-1)), 1)->fireType != 2) {
                 ped->SetCurrentWeapon(3);
@@ -205,7 +205,7 @@ void CTaskComplexPolicePursuit::Func_6b8cf0(CPed* ped) {
             }
         }
     }
-    if (ped->Func_5fb3e0(0x19))
+    if (ped->DoWeHaveWeaponAvailable(0x19))
         ped->SetCurrentWeapon(0x19);
     else
         ped->SetCurrentWeapon(0x16);
@@ -385,8 +385,8 @@ bool CTaskComplexKillCriminal::TrySetTarget(CPed* ped) {
 // with TaskNew and runs the constructor-like call on it. The original's SEH frame is not reproduced.
 // Draft: the 0x2d4 case is only partly written (its subtask branch is not reconstructed).
 // The dispatch is the original's compare chain (ev > 0x2c5, then the cases below it), so the branch order matches.
-unsigned char Func_41d880();                // 0x41d880
-int Func_41d940(CVehicle* v);               // 0x41d940
+unsigned char FindPoliceCarMissionForWantedLevel();                // 0x41d880
+int FindPoliceCarSpeedForWantedLevel(CVehicle* v);               // 0x41d940
 CTask* CTaskComplexCopInCar::CreateSubTask(int ev, CPed* ped) {
     if (ev > 0x2c5) {
         if (ev == 0x44f) return new CTaskComplexPolicePursuit();
@@ -396,11 +396,11 @@ CTask* CTaskComplexCopInCar::CreateSubTask(int ev, CPed* ped) {
             float f;
             if (m_Suspect->IsPlayer()) {
                 if (m_Suspect->m_nPedFlags & 0x100) {
-                    mode = (signed char)Func_41d880();
+                    mode = (signed char)FindPoliceCarMissionForWantedLevel();
                 } else {
                     mode = 0x2b;
                 }
-                f = (float)Func_41d940(this->field_c);
+                f = (float)FindPoliceCarSpeedForWantedLevel(this->field_c);
             } else {
                 // 0x6b9c61: the car's handling value times 60 times 0.9f
                 f = (float)(this->field_c->m_pHandling->m_transmissionData.m_MaxFlatVelocity * 60.0 * (double)0.9f);
@@ -582,7 +582,7 @@ CTask* CTaskComplexArrestPed::ControlSubTask(CPed* p) {
             L716:
                 if (CurWeapon_76dcb0(ped) != 0) {
                     pedc = ped;
-                    pedc->SetCurrentWeapon(pedc->Func_5fb3e0(0x19) ? 0x19 : 0x16);
+                    pedc->SetCurrentWeapon(pedc->DoWeHaveWeaponAvailable(0x19) ? 0x19 : 0x16);
                 }
                 goto L93d;
             }

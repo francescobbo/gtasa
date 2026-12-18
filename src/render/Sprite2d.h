@@ -41,3 +41,4 @@ void DrawRect(const CRect& rc, const CRGBA& c); // 0x757690
 // (2 pixels at 640x448) and percentage text (src/render/Sprite2d.cpp)
 void DrawBarChart(float x, float y, unsigned short width, unsigned char height, float progress, signed char shadow,
                   char showPercent, char border, CRGBA color, CRGBA bg); // 0x758200
+bool CanUseStencilShadows(); // 0x7587a0

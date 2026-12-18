@@ -169,7 +169,7 @@ int FindTxdSlotFromHashKey(unsigned hashKey) {
 
 // big dictionary, part 1 (the slot keeps the half-read dictionary)
 // 0x765f80
-bool StartLoadTxd_765f80(int slot, char* stream) {
+bool StartLoadTxd(int slot, char* stream) {
     CTxdDef* d = gTxdPool->GetAt(slot);
     if (RwStreamFindChunk((RwStream *)stream, 0x16, 0, 0)) {
         d->txd = ReadTxdFirstHalf_765410(stream);
@@ -260,7 +260,7 @@ void SetTxdParent(int slot) {
 
 // Reads the stream's texture dictionary into the slot.
 // 0x766410
-bool LoadTxd_766410(int slot, void* stream) {
+bool LoadTxdFromStream(int slot, void* stream) {
     CTxdDef* d = gTxdPool->GetAt(slot);
     if (RwStreamFindChunk((RwStream *)stream, 0x16, 0, 0)) {
         d->txd = ReadTxdFromStream(stream);
@@ -273,7 +273,7 @@ bool LoadTxd_766410(int slot, void* stream) {
 
 // big dictionary, part 2, then linked to its parent
 // 0x766480
-bool FinishLoadTxd_766480(int slot, char* stream) {
+bool FinishLoadTxd(int slot, char* stream) {
     CTxdDef* d = gTxdPool->GetAt(slot);
     d->txd = ReadTxdSecondHalf_765620(stream, d->txd);
     if (d->txd)
@@ -334,7 +334,7 @@ bool LoadTxd(int slot, const char* path) {
         stream = RwStreamOpen((RwStreamType)2, (RwStreamAccessType)1, buf);
     } while (!stream && tries++ < 10);
     if (stream) {
-        ok = LoadTxd_766410(slot, stream);
+        ok = LoadTxdFromStream(slot, stream);
         RwStreamClose((RwStream *)stream, 0);
     }
     GetLastError();
@@ -349,7 +349,7 @@ float gAccelConstTxdStore = 0.0004f; // 0x94d85c
 float gAccelConstX10TxdStore = gAccelConstTxdStore * 10.0; // 0xd13c64
 
 // 0x766100
-int GetTxdNumRefs_766100(int slot) {
+int GetTxdNumRefs(int slot) {
     return gTxdPool->GetAt(slot)->refCount;
 }
 

@@ -28,3 +28,5 @@ struct CMenuPanel {
     char pad_417;
 };
 typedef char CMenuPanel_size_check[sizeof(CMenuPanel) == 0x418 || sizeof(void*) != 4 ? 1 : -1];
+extern char gNumMenusInUse; // Android CMenuSystem::num_menus_in_use
+void MenuSystemProcess(int menu); // 0x59f6f0 Android CMenuSystem::Process (-99: the menu in use)

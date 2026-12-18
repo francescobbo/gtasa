@@ -1716,7 +1716,7 @@ void CBike::DoSoftGroundResistance(int* flags) {
 
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);                                        // 0x4e07c0
 extern CVector gAxisX;                                                                  // 0x9456dc
-extern CVector g_9456e8;                                                                // 0x9456e8
+extern CVector gAxisY;                                                                // 0x9456e8
 
 static void FallOffBike_6e5(CPed* rider, CVehicle* vehicle, bool driver) {
     CVector dir = CVector(0.0f, 0.0f, 1.0f);
@@ -1962,7 +1962,7 @@ void ProcessRiderAnims(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, tBike
         double range = high - low;
         RtQuatRotate(frame, &gAxisX, (float)(range * random + low), rwCOMBINEPOSTCONCAT);
         random = (float)(rand() / 32767.0);
-        RtQuatRotate(frame, &g_9456e8, (float)(random * range + low), rwCOMBINEPOSTCONCAT);
+        RtQuatRotate(frame, &gAxisY, (float)(random * range + low), rwCOMBINEPOSTCONCAT);
         ped->m_nSecondPedFlags |= 0x4000;
     }
 }

@@ -207,8 +207,8 @@ void CTaskSimpleCarDrive::PlayInCarIdleAnims(CPed* ped, bool a, float distSq) {
         CVehicle* veh = m_pVehicle;
         bool ok = true;
         if (veh->m_nVehicleSubType == 0) {
-            int door = Func_675820(veh, ped);
-            if (((CAutomobile*)m_pVehicle)->m_damageManager.GetDoorStatus_Component(door) || Func_675530(m_pVehicle, door) || !m_pVehicle->CanPedLeanOut(ped))
+            int door = ComputeTargetDoorToExit(veh, ped);
+            if (((CAutomobile*)m_pVehicle)->m_damageManager.GetDoorStatus_Component(door) || CarHasDoorToClose(m_pVehicle, door) || !m_pVehicle->CanPedLeanOut(ped))
                 ok = false;
             veh = m_pVehicle;
             CVehicleStructure* seats = ((CVehicleModelInfo*)gModelInfos[veh->m_modelIndex])->m_pVehicleStruct;

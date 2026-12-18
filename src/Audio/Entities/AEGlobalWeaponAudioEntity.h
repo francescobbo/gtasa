@@ -15,7 +15,7 @@ public:
     void PickAmbientGunFire(int* count, int* type, int* delay);    // 0x4e9ae0
     void ProjectileFire(int type, CEntity* entity, int event);          // 0x4e9b60
     void Service();                                                // 0x4e9d60
-    void AddAudioEvent(int ev, int a, CEntity* b);                      // 0x4ea6f0
+    void AddAudioEvent(int ev, int weaponType, CEntity* physical);                      // 0x4ea6f0
     ~CAEGlobalWeaponAudioEntity() {                                // out-of-line copy 0x512c30 (AudioEngine.cpp), deleting dtor 0x512e00
         if (m_Physical)
             delete m_Physical;

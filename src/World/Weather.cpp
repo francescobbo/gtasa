@@ -3,7 +3,7 @@
 #include "AEWeatherAudioEntity.h"
 // Boundary: one original object, proven by the dynamic initialisers. Their thunks run in the order 0x89ce20
 // (g_d0bbb4), 0x89ce40 (gStencilShadowObjects), 0x89ce70 (g_d0c494), 0x89ce90 (gWaterCannons),
-// 0x89cec0 (g_d0d094), 0x89cee0 (gWeatherAudio_94d6c8): one translation unit defines all of them, so the
+// 0x89cec0 (g_d0d094), 0x89cee0 (gWeatherAudio): one translation unit defines all of them, so the
 // file keeps the stencil shadows, water cannon, weather, wind modifiers and cull zones together. Named by its
 // largest part (weather).
 #include "Common.h"
@@ -70,17 +70,52 @@
 #include "World.h"
 #include "Weather.h"
 #include "events/EventClasses.h"
+// ---- External data and prototypes (declared once, here)
+extern CWaterCannon gWaterCannons[3]; // 0xd0c498 (defined below)
+extern CAEWeatherAudioEntity gWeatherAudio; // 0x94d6c8 (defined below)
+extern float gTimeStep; // 0xc0fd50
+extern unsigned short gClockSeconds; // 0xbfd4c4 (read as a byte below)
+extern unsigned char gClockMinutes; // 0xbfd4c6
+extern unsigned char gClockHours; // 0xbfd4c7
+extern char gCutsceneRunning; // 0xbd6f3d
+extern char gSnapShotActive; // 0xce94eb
+extern float gSunDirs[16][3]; // 0xc0fc58 (TimeCycle: sun direction per time-cycle index)
+extern int gNumTempIndices; // 0xced2a0
+extern int gNumTempVerts; // 0xced22c
+extern int gScreenH; // 0xca3db4
+extern unsigned short gScanCode; // 0xc100c0
+extern int gFogReduction; // 0xc0d060
+void ReleaseStencilShadowRecords(char kind); // 0x75a4c0
+void TransformPoints(CVector* out, int n, CMatrix* m, CVector* in); // 0x55fb20
+void LittleTest(); // 0x551d80
+void Sprite2dInitPerFrame(); // 0x756aa0
+void ClearScanCodes(); // 0x57c660
+CVector* Multiply3x3_MV(CVector* out, CMatrix* m, CVector* v); // 0x5b3260
+float __CIatan2(); // 0x8547ea
+float __CIcos(); // 0x854350 (cos, per Core/Matrix.cpp)
+signed char* FindWeatherTypesList(); // 0x75cb80 the weather cycle of the current region (WeatherCycle.cpp)
+void UpdateWeatherRegion(CVector* coors); // 0x75cc60
+void AddSandStormParticles(); // 0x75ce50
+float DistToLine(const CVector* a, const CVector* b, const CVector* p); // 0x415cd0
+__declspec(noinline) bool WheelEffectsInterior(); // 0x7608d0
+__declspec(noinline) bool PlayerNoRain(); // 0x7608e0
+float RandomFloat(float lo, float hi); // 0x41cc40
+void* operator_new_852ef2(unsigned n); // 0x852ef2 (allocation)
+int RandomRange(int lo, int hi); // 0x407320
+float GetATanOfXY(float x, float y); // 0x54cbd0
+CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
+
 // Ownership inferred from monotone .bss order between surrounding globals.
 // names of gScriptsForceRain, gWhenToPlayLightningSound, gForcedWeatherType, gRain, gSandstorm, gInTunnelness,
 // gLightningStartX/Y, gStreamAfterRainTimer: Android CWeather statics (same Init order; Sandstorm from weather 19)
 char gScriptsForceRain; // 0xd0d000
-float gWetRoads_72f; // 0xd0d020
-float gHeatHazeTcAmount_d0d028; // 0xd0d028
-float gHeatHazeTc_d0d02c; // 0xd0d02c
-float gRainbow_d0d034; // 0xd0d034
+float gHeadLightsSpectrum; // 0xd0d020
+float gHeatHazeFXControl; // 0xd0d028
+float gHeatHaze; // 0xd0d02c
+float gRainbow; // 0xd0d034
 float gWaterWobble; // 0xd0d038
 float gWindClipped; // 0xd0d03c
-float gWeatherC_d0d048; // 0xd0d048
+float gExtraSunnyness; // 0xd0d048
 float gLowFog; // 0xd0d04c
 float gWeatherA; // 0xd0d050
 float gWeatherB; // 0xd0d054
@@ -91,15 +126,15 @@ float gCamWaterDepth; // 0xd0d080 camera depth under water
 float gWaterFogFXControl; // 0xd0d088
 float gEarthquake; // 0xd0d090 (name from use (random shake range); Android has CWeather::Earthquake, order not proven)
 CVector gWindDir; // 0xd0d098
-tWindModifier gWindModifiers_d0d110[16]; // 0xd0d110
+tWindModifier gWindModifiers[16]; // 0xd0d110
 float gSunGlare; // 0xd0d030
 short gNewWeather; // 0xd0d06c
 struct CStencilShadowObject* gStencilShadowUsedList; // 0xd0bba4 name from behaviour: the records in use
-float g_d0cffc; // 0xd0cffc
+float gTrafficLightsBrightness; // 0xd0cffc
 unsigned char gLightningFlash; // 0xd0d001
 int gWhenToPlayLightningSound; // 0xd0d014
-int g_d13770; // 0xd13770
-int gUnderWaterFlags_75d; // 0xd13774
+int gCurrentFlags_Player; // 0xd13770
+int gCurrentFlags_Camera; // 0xd13774
 
 // Unit 0x7587d0-0x760c90 (split from Entity/Vehicle/VehicleRender.cpp; start: low objmap boundary): script sounds, cull /
 // attribute / mirror zones and more; likely several objects.
@@ -114,32 +149,29 @@ int gNumRainStreaks; // 0xd0d004
 int gLightningStartX; // 0xd0d00c
 int gLightningStartY; // 0xd0d008
 int gStreamAfterRainTimer = 800; // 0x94d56c
-extern short gForcedWeatherType;         // 0xd0d068
 
-extern CWaterCannon gWaterCannons[3]; // 0xd0c498
 int gWaterCannonIndexList[9]; // 0xd0c470 name: Android watercannon.cpp WaterCannonIndexList[18] (shorts)
 CStencilShadowObject* gStencilShadowFreeList; // 0xd0bba0 name from behaviour: free records (starts as the whole array)
-void Func_75a4c0(char kind);      // 0x75a4c0
 
 // 0x75a5f0
-void Func_75a5f0() { Func_75a4c0(2); }
+void ReleaseVehicleStencilShadowRecords() { ReleaseStencilShadowRecords(2); }
 
 // 0x75ca60
-int Func_75ca60(short a) {
-    if (a == 4 || a == 15 || a == 12 || a == 7)
+int IsCloudy(short weatherType) {
+    if (weatherType == 4 || weatherType == 15 || weatherType == 12 || weatherType == 7)
         return 1;
     return 0;
 }
 
 // 0x75ca90
-int Func_75ca90(short a) {
-    if (a == 16 || a == 8)
+int IsRainy(short weatherType) {
+    if (weatherType == 16 || weatherType == 8)
         return 1;
     return 0;
 }
 
 // 0x75cab0
-int Func_75cab0(short a) { return a == 9; }
+int IsFoggySF(short weatherType) { return weatherType == 9; }
 
 // name: behaviour: sets up the CStencilShadowObject free list
 // 0x7587d0
@@ -171,8 +203,8 @@ bool InitStencilShadowObjects() {
 // toggles the edge (a, b) in the list: removed when present in either direction (the last one moves
 // into its place), else appended. A register-argument function in the original (list in ecx, count in
 // edx, a in edi); here a same-file static.
-// 0x758860 target: ?ToggleEdge_758860@@YAXPAFPAGFF@Z
-__declspec(noinline) static void ToggleEdge_758860(short* edges, unsigned short* count, short a, short b) {
+// 0x758860 target: ?ToggleEdge@@YAXPAFPAGFF@Z
+__declspec(noinline) static void ToggleEdge(short* edges, unsigned short* count, short a, short b) {
     int n = *count;
     for (int i = 0; i < *count; i++) {
         short e0 = edges[i * 2];
@@ -190,11 +222,10 @@ __declspec(noinline) static void ToggleEdge_758860(short* edges, unsigned short*
     (*count)++;
 }
 
-void TransformPoints(CVector* out, int n, CMatrix* m, CVector* in); // 0x55fb20
 CVector gDir = CVector(1.0f, 1.0f, -2.0f);                                 // 0x94d4c8 (shadow light direction, 0x759800)
-short* gShadowEdges_d0bba8; // 0xd0bba8
-CVector* gShadowLocal_d0bbac; // 0xd0bbac
-CVector* gShadowWorld_d0bbb0; // 0xd0bbb0
+short* gShadowEdges; // 0xd0bba8
+CVector* gShadowLocal; // 0xd0bbac
+CVector* gShadowWorld; // 0xd0bbb0
 // the shadow volume of the record's entity (`vehicle`: bikes use their lean matrix) as triangles
 // into rec->data: lit triangles (and their silhouette edges, by toggling) at the mesh, the others
 // pushed len along the light; then each silhouette edge as a quad
@@ -227,13 +258,13 @@ __forceinline static bool BuildShadowVolume_758(CStencilShadowObject* rec, float
     dir.x = l.x - o.x;
     dir.y = l.y - o.y;
     dir.z = l.z - o.z;
-    short* edges = gShadowEdges_d0bba8;
+    short* edges = gShadowEdges;
     int n = rec->numTris;
     rec->fc = 0;
     int nv = sd->m_nNumShadowVertices;
     unsigned short ne = 0;
-    CVector* lv = gShadowLocal_d0bbac;
-    CVector* wv = gShadowWorld_d0bbb0;
+    CVector* lv = gShadowLocal;
+    CVector* wv = gShadowWorld;
     for (int i = 0; i < nv; i++)
         sd->GetShadowVertex(&lv[i], i);
     TransformPoints(wv, nv, mat, lv);
@@ -249,9 +280,9 @@ __forceinline static bool BuildShadowVolume_758(CStencilShadowObject* rec, float
         float nz = e2y * e1x - e1y * e2x;
         float d = nx * dir.x + ny * dir.y + nz * dir.z;
         if (!(d < 0.0f)) {
-            ToggleEdge_758860(edges, &ne, a, b);
-            ToggleEdge_758860(edges, &ne, b, c);
-            ToggleEdge_758860(edges, &ne, c, a);
+            ToggleEdge(edges, &ne, a, b);
+            ToggleEdge(edges, &ne, b, c);
+            ToggleEdge(edges, &ne, c, a);
             if (rec->fc + 3 >= rec->f8)
                 break;
             CVector* out = rec->data + rec->fc;
@@ -314,7 +345,6 @@ __declspec(noinline) bool BuildVehicleShadow(CStencilShadowObject* rec, CVector*
 // 0x759070 target: ?BuildObjectShadow@@YA_NPAUCStencilShadowObject@@PAUCVector@@@Z
 __declspec(noinline) bool BuildObjectShadow(CStencilShadowObject* rec, CVector*) { return BuildShadowVolume_758(rec, 60.0f, false); }
 
-extern CVector gDir; // 0x94d4c8
 // 0x759800
 bool SetNormalisedDir(CVector* v) {
     CVector t = *v;
@@ -324,8 +354,8 @@ bool SetNormalisedDir(CVector* v) {
 }
 
 // the record with that id in the 0xd0bba4 list, else 0
-// 0x759850 target: ?FindRec_759850@@YAPAUCStencilShadowObject@@PAVCEntity@@@Z
-__declspec(noinline) CStencilShadowObject* FindRec_759850(CEntity* id) {
+// 0x759850 target: ?FindRec@@YAPAUCStencilShadowObject@@PAVCEntity@@@Z
+__declspec(noinline) CStencilShadowObject* FindRec(CEntity* id) {
     for (CStencilShadowObject* r = gStencilShadowUsedList; r; r = r->next)
         if (r->id == id)
             return r;
@@ -333,8 +363,8 @@ __declspec(noinline) CStencilShadowObject* FindRec_759850(CEntity* id) {
 }
 
 // moves rec from the list *from to the front of *to (links next +0x14, prev +0x18)
-// 0x759870 target: ?MoveRec_759870@@YAXPAPAUCStencilShadowObject@@0PAU1@@Z
-__declspec(noinline) void MoveRec_759870(CStencilShadowObject** from, CStencilShadowObject** to, CStencilShadowObject* rec) {
+// 0x759870 target: ?MoveRec@@YAXPAPAUCStencilShadowObject@@0PAU1@@Z
+__declspec(noinline) void MoveRec(CStencilShadowObject** from, CStencilShadowObject** to, CStencilShadowObject* rec) {
     CStencilShadowObject** prevOf = &rec->prev;
     CStencilShadowObject* prev = *prevOf;
     if (prev == 0) {
@@ -356,9 +386,6 @@ __declspec(noinline) void MoveRec_759870(CStencilShadowObject** from, CStencilSh
 }
 
 // the stencil-shadow Im3D batch: vertices (0x24, colour +0x18) at 0xcef2a8, indices at 0xced2a8
-extern int gNumTempIndices;                                             // 0xced2a0
-extern int gNumTempVerts;                                               // 0xced22c
-void LittleTest();                                                     // 0x551d80
 __forceinline static void DrawShadowBatch_759() {
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, (void*)0);
     LittleTest();
@@ -370,7 +397,7 @@ __forceinline static void DrawShadowBatch_759() {
     gNumTempIndices = 0;
 }
 // 0x7598d0
-void FlushShadowBatchIf_7598d0(char force, int nIdx, int nVerts) {
+void FlushShadowBatchIf(char force, int nIdx, int nVerts) {
     if (gNumTempIndices + nIdx >= 0x1000 || nVerts + gNumTempVerts >= 0x800 || force) {
         if (gNumTempIndices && gNumTempVerts) {
             // DrawShadowBatch_759 written out: the original inlines it here
@@ -386,15 +413,15 @@ void FlushShadowBatchIf_7598d0(char force, int nIdx, int nVerts) {
     }
 }
 // draws the batch first if nIdx indices / nVerts vertices would not fit
-// 0x759970 target: ?FlushShadowBatch_759970@@YAXHH@Z
-__declspec(noinline) void FlushShadowBatch_759970(int nIdx, int nVerts) {
+// 0x759970 target: ?FlushStencilShadowBatch@@YAXHH@Z
+__declspec(noinline) void FlushStencilShadowBatch(int nIdx, int nVerts) {
     if ((gNumTempIndices + nIdx >= 0x1000 || nVerts + gNumTempVerts >= 0x800) && gNumTempIndices &&
         gNumTempVerts)
         DrawShadowBatch_759();
 }
 
 static void AddShadowTris_759(CVector* v, int n, unsigned color) {
-    FlushShadowBatch_759970(n, n);
+    FlushStencilShadowBatch(n, n);
     for (int i = 0; i < n; i++)
         gTempIndices[gNumTempIndices + i] = (unsigned short)(gNumTempIndices + i);
     for (int i = 0; i < n; i++) {
@@ -406,7 +433,7 @@ static void AddShadowTris_759(CVector* v, int n, unsigned color) {
 }
 // every shadow volume (triangles in rec->data) in the colour rgba, through the batch
 // 0x759a00
-bool DrawShadowVolumes_759a00(unsigned char* rgba) {
+bool DrawShadowVolumes(unsigned char* rgba) {
     unsigned color = ((rgba[3] << 8 | rgba[0]) << 8 | rgba[1]) << 8 | rgba[2];
     gNumTempIndices = 0;
     gNumTempVerts = 0;
@@ -442,7 +469,7 @@ __declspec(noinline) void CStencilShadowObject::Release() {
         RwFree(r->data);
         r->data = 0;
     }
-    // MoveRec_759870(&gStencilShadowUsedList, &gStencilShadowFreeList, r), written out: the original inlines it here
+    // MoveRec(&gStencilShadowUsedList, &gStencilShadowFreeList, r), written out: the original inlines it here
     if (!r->prev) {
         gStencilShadowUsedList = r->next;
         if (gStencilShadowUsedList)
@@ -477,7 +504,7 @@ void ReleaseAllStencilShadowObjects() {
             RwFree(r->data);
             r->data = 0;
         }
-        // MoveRec_759870(&gRecList_d0bba4, &gStencilShadowFreeList, r), inlined in the original
+        // MoveRec(&gRecList_d0bba4, &gStencilShadowFreeList, r), inlined in the original
         if (!r->prev) {
             gStencilShadowUsedList = r->next;
             if (gStencilShadowUsedList)
@@ -523,13 +550,11 @@ __forceinline static float SphereDist_75(CEntity* e, CVector* p) {
 }
 // the original has this function twice (0x759db0 for world objects, 0x759ea0 for vehicles); the entity
 // comes in eax there, here the same-file static convention
-// 0x759db0 target: ?SphereDistObj_759db0@@YAMPAVCEntity@@PAUCVector@@@Z
-__declspec(noinline) static float SphereDistObj_759db0(CEntity* e, CVector* p) { return SphereDist_75(e, p); }
-// 0x759ea0 target: ?SphereDistVeh_759ea0@@YAMPAVCEntity@@PAUCVector@@@Z
-__declspec(noinline) static float SphereDistVeh_759ea0(CEntity* e, CVector* p) { return SphereDist_75(e, p); }
+// 0x759db0 target: ?SphereDistObj@@YAMPAVCEntity@@PAUCVector@@@Z
+__declspec(noinline) static float SphereDistObj(CEntity* e, CVector* p) { return SphereDist_75(e, p); }
+// 0x759ea0 target: ?SphereDistVeh@@YAMPAVCEntity@@PAUCVector@@@Z
+__declspec(noinline) static float SphereDistVeh(CEntity* e, CVector* p) { return SphereDist_75(e, p); }
 
-extern int gScreenH;                      // 0xca3db4
-void Sprite2dInitPerFrame();              // 0x756aa0
 // stencil shadows on screen: the volumes into the stencil (back faces incrementing, front faces
 // decrementing), then a screen-wide black rect (alpha 50 scaled by 0xc0f6e8) where the stencil is set
 // 0x75a140
@@ -556,13 +581,13 @@ bool RenderStencilShadows() {
     RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLFRONT);
     {
         CRGBA black(0, 0, 0, 0xff);
-        DrawShadowVolumes_759a00(&black.r);
+        DrawShadowVolumes(&black.r);
     }
     RwRenderStateSet(rwRENDERSTATESTENCILZFAIL, 8);
     RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);
     {
         CRGBA black(0, 0, 0, 0xff);
-        DrawShadowVolumes_759a00(&black.r);
+        DrawShadowVolumes(&black.r);
     }
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 0);
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
@@ -603,8 +628,6 @@ bool RenderStencilShadows() {
     return true;
 }
 
-extern unsigned short gScanCode;              // 0xc100c0
-void ClearScanCodes();                        // 0x57c660
 static inline bool EntityGone_75a(CEntity* e) {
     return (e->m_typeStatus & 7) == 4 && (!((e->m_flags >> 7) & 1) || ((((CObject*)e)->m_objectFlags >> 6) & 1) ||
                                   ((((CObject*)e)->m_objectFlags >> 10) & 1));
@@ -623,7 +646,7 @@ __forceinline static void TakeRec_75a(CEntity* e, char kind) {
             r->f8 = n * 9;
             r->data = (CVector*)RwMalloc(n * 9 * sizeof(CVector), 0);
             r->id->RegisterReference(&r->id);
-            MoveRec_759870(&gStencilShadowFreeList, &gStencilShadowUsedList, r);
+            MoveRec(&gStencilShadowFreeList, &gStencilShadowUsedList, r);
         }
     }
 }
@@ -634,7 +657,7 @@ static inline bool HasShadow_75a(CEntity* e) {
 // 0x75a4c0
 // releases the records of one kind (char kind at +6) that hold an entity, and the records without one
 // (their data freed); both kinds go to the free list
-void Func_75a4c0(char kind) {
+void ReleaseStencilShadowRecords(char kind) {
     CStencilShadowObject* r = gStencilShadowUsedList;
     while (r) {
         CStencilShadowObject* next = r->next;
@@ -647,7 +670,7 @@ void Func_75a4c0(char kind) {
                 RwFree(r->data);
                 r->data = 0;
             }
-            // MoveRec_759870(&gRecList_d0bba4, &gStencilShadowFreeList, r), inlined in the original
+            // MoveRec(&gRecList_d0bba4, &gStencilShadowFreeList, r), inlined in the original
             if (!r->prev) {
                 gStencilShadowUsedList = r->next;
                 if (gStencilShadowUsedList)
@@ -692,10 +715,10 @@ bool UpdateShadowRecs(CVector* p, bool purge) {
         if (!e || EntityGone_75a(e))
             r->Release();
         else if (r->kind == 1) {
-            if (SphereDistObj_759db0(e, p) > 2500.0f || (e->m_areaCode != gCurrArea && e->m_areaCode != 0xd))
+            if (SphereDistObj(e, p) > 2500.0f || (e->m_areaCode != gCurrArea && e->m_areaCode != 0xd))
                 r->Release();
         } else if (r->kind == 2) {
-            if (SphereDistVeh_759ea0(e, p) > 2500.0f)
+            if (SphereDistVeh(e, p) > 2500.0f)
                 r->Release();
         }
         r = next;
@@ -706,9 +729,9 @@ bool UpdateShadowRecs(CVector* p, bool purge) {
     int size = pool->size;
     for (int i = 0; i < size; i++) {
         CVehiclePoolSlot* v = pool->GetAt(i);
-        if (!v || !HasShadow_75a(v) || v->m_pCollisionList.first == 0 || FindRec_759850(v))
+        if (!v || !HasShadow_75a(v) || v->m_pCollisionList.first == 0 || FindRec(v))
             continue;
-        if (!(SphereDistVeh_759ea0(v, p) <= 2500.0f))
+        if (!(SphereDistVeh(v, p) <= 2500.0f))
             continue;
         if (!gStencilShadowFreeList)
             return false;
@@ -761,7 +784,7 @@ bool UpdateShadowRecs(CVector* p, bool purge) {
                             break;
                     if (r)
                         continue;
-                    if (!(SphereDistObj_759db0(e, p) <= 2500.0f))
+                    if (!(SphereDistObj(e, p) <= 2500.0f))
                         continue;
                     if (!gStencilShadowFreeList)
                         return false;
@@ -774,37 +797,37 @@ bool UpdateShadowRecs(CVector* p, bool purge) {
     return true;
 }
 
-unsigned char gShadowFrame_d0c2b9; // 0xd0c2b9
-unsigned char gShadowObjTurn_d0c2b8; // 0xd0c2b8
+unsigned char gShadowFrame; // 0xd0c2b9
+unsigned char gShadowObjTurn; // 0xd0c2b8
 // stencil shadows for this frame (fx quality >= 1, 32-bit frame buffer): records refreshed (fully
 // every 8th frame), vehicle volumes every frame, object volumes a quarter per frame
 // 0x75ad60
 bool UpdateStencilShadows(CVector* p) {
     if (gFx.GetFxQuality() < 1 || gRwCamera->frameBuffer->depth < 0x20)
         return false;
-    gShadowFrame_d0c2b9++;
-    UpdateShadowRecs(p, (gShadowFrame_d0c2b9 & 7) != 0);
-    gShadowEdges_d0bba8 = (short*)RwMalloc(0x6000, 0);
-    gShadowLocal_d0bbac = (CVector*)RwMalloc(0x6000, 0);
-    gShadowWorld_d0bbb0 = (CVector*)RwMalloc(0x6000, 0);
+    gShadowFrame++;
+    UpdateShadowRecs(p, (gShadowFrame & 7) != 0);
+    gShadowEdges = (short*)RwMalloc(0x6000, 0);
+    gShadowLocal = (CVector*)RwMalloc(0x6000, 0);
+    gShadowWorld = (CVector*)RwMalloc(0x6000, 0);
     unsigned char k = 0;
     for (CStencilShadowObject* r = gStencilShadowUsedList; r;) {
         CStencilShadowObject* next = r->next;
         if (r->kind == 1) {
-            if ((k & 3) == gShadowObjTurn_d0c2b8)
+            if ((k & 3) == gShadowObjTurn)
                 BuildObjectShadow(r, p);
             k++;
         } else if (r->kind == 2)
             BuildVehicleShadow(r, p);
         r = next;
     }
-    gShadowObjTurn_d0c2b8 = (gShadowObjTurn_d0c2b8 + 1) & 3;
-    RwFree(gShadowEdges_d0bba8);
-    gShadowEdges_d0bba8 = 0;
-    RwFree(gShadowLocal_d0bbac);
-    gShadowLocal_d0bbac = 0;
-    RwFree(gShadowWorld_d0bbb0);
-    gShadowWorld_d0bbb0 = 0;
+    gShadowObjTurn = (gShadowObjTurn + 1) & 3;
+    RwFree(gShadowEdges);
+    gShadowEdges = 0;
+    RwFree(gShadowLocal);
+    gShadowLocal = 0;
+    RwFree(gShadowWorld);
+    gShadowWorld = 0;
     return true;
 }
 
@@ -812,7 +835,7 @@ bool UpdateStencilShadows(CVector* p) {
 // 0x75af80
 // the body of the record's init (what InitScriptSounds does per record, once): zeroes the state,
 // sets the reference +8, the gSoundIdx table, then inits the audio entity at +0x32c with this
-void CWaterCannon::Func_75af80() {
+void CWaterCannon::Init() {
     this->m_nId = 0;
     this->m_nSectionsCount = 0;
     this->m_nCreationTime = gTimeMs;
@@ -861,12 +884,12 @@ void InitScriptSounds() {
 // 0x75b160
 // a record for sound id `id`: the one already holding it, else the first free one (reset, then id set);
 // the entry pair goes in as in Update_NewInput (inlined in the original, hence the repeated stores)
-void Func_75b160(CAutomobile* id, const CVector* a, const CVector* b) {
+void WaterCannonsUpdateOne(CAutomobile* id, const CVector* coors, const CVector* speed) {
     short i = 0;
     do {
         CWaterCannon* r = &gWaterCannons[i];
         if (r->m_nId == id) {
-            r->Update_NewInput(a, b);
+            r->Update_NewInput(coors, speed);
             return;
         }
         i = i + 1;
@@ -875,17 +898,17 @@ void Func_75b160(CAutomobile* id, const CVector* a, const CVector* b) {
     do {
         CWaterCannon* r = &gWaterCannons[i];
         if (r->m_nId == 0) {
-            r->Func_75af80();
+            r->Init();
             r->m_nId = id;
-            r->Update_NewInput(a, b);
+            r->Update_NewInput(coors, speed);
             return;
         }
         i = i + 1;
     } while (i < 3);
 }
 
-// the stream's Im3D quad strip: 12 vertices (3 quads of 4), indices at 0xd0c470 (18 shorts, set by Func_75af80)
-CIm3DVertex gWaterCannonVerts_d0c2c0[12]; // 0xd0c2c0
+// the stream's Im3D quad strip: 12 vertices (3 quads of 4), indices at 0xd0c470 (18 shorts, set by Init)
+CIm3DVertex gWaterCannonVerts[12]; // 0xd0c2c0
 // a random float in [min, max] (the inline rand() / 32767 helper)
 static inline float RandomInRange_75b(float min, float max) {
     float r = rand() / 32767.0;
@@ -952,9 +975,9 @@ void CWaterCannon::Render() {
                 // the stream widens and fades with the distance from the nozzle
                 float scale = k * k * 0.03125 + 3.0;
                 unsigned colour = (int)(64.0 - k * 0.03125 * 64.0) << 24 | 200 << 16 | 200 << 8 | 255; // the colour (200, 200, 255)
-                for (CIm3DVertex* v = gWaterCannonVerts_d0c2c0; v < &gWaterCannonVerts_d0c2c0[12]; v++)
+                for (CIm3DVertex* v = gWaterCannonVerts; v < &gWaterCannonVerts[12]; v++)
                     v->color = colour;
-                CIm3DVertex* v = gWaterCannonVerts_d0c2c0;
+                CIm3DVertex* v = gWaterCannonVerts;
                 CVector* w = widths;
                 do {
                     float wx = w->x * scale;
@@ -974,7 +997,7 @@ void CWaterCannon::Render() {
                     v[3].pos.z = b->z + wz;
                     v += 4;
                     w++;
-                } while (v < &gWaterCannonVerts_d0c2c0[12]);
+                } while (v < &gWaterCannonVerts[12]);
                 CColPoint cp;
                 CEntity* hit;
                 if (ProcessLineOfSight(b, a, &cp, &hit, true, true, false, false, false, false, false, false)) {
@@ -998,7 +1021,7 @@ void CWaterCannon::Render() {
                     m_audio.SetSplashInfo(cp.point, sqrt(vel.x * vel.x + vel.y * vel.y + vel.z * vel.z));
                     splashed = true;
                 }
-                if (RwIm3DTransform(gWaterCannonVerts_d0c2c0, 12, 0, 0x10)) {
+                if (RwIm3DTransform(gWaterCannonVerts, 12, 0, 0x10)) {
                     RwIm3DRenderIndexedPrimitive(3, gWaterCannonIndexList, 18);
                     RwIm3DEnd();
                 }
@@ -1017,7 +1040,7 @@ void CWaterCannon::Render() {
 // 0x75ba00
 // the live points' bounding box, then every ped inside it: each point within sqrt(5) of the ped gives it a
 // CEventHitByWaterCannon, a push (move speed towards the point's velocity) and two splash particles; one hit per ped
-void CWaterCannon::Func_75ba00() {
+void CWaterCannon::PushPeds() {
     bool* alive = aPointsUsed;
     float minX = 10000.0f;
     float maxX = -10000.0f;
@@ -1093,7 +1116,7 @@ void CWaterCannon::Func_75ba00() {
 
 // the three 0xd0c498 records: audio update, then the active ones
 // 0x75bf50
-void Func_75bf50() {
+void WaterCannonsRender() {
     CWaterCannon* r = gWaterCannons;
     int n = 3;
     do {
@@ -1104,11 +1127,7 @@ void Func_75bf50() {
     } while (--n);
 }
 
-extern float gTimeStep;            // 0xc0fd50
 // constants and globals read by the three functions below (0x75bf90, 0x75c770, 0x75ce50), by address
-CVector* Multiply3x3_MV(CVector* out, CMatrix* m, CVector* v); // 0x5b3260
-float __CIatan2();                                           // 0x8547ea
-float __CIcos();                                           // 0x854350 (cos, per Core/Matrix.cpp)
 
 // wrap an angle a by whole turns to within half a turn of ref (the asm's two-sided test)
 static float WrapAngleNear(float a, float ref) {
@@ -1122,7 +1141,7 @@ static float WrapAngleNear(float a, float ref) {
 }
 
 // 0x75bf90 draft: heading and speed (+0x94c, +0x950) of the vehicle, then its placement and velocity
-// handed to Func_75b160. Player vehicle branch and other-entity branch; constants by address.
+// handed to WaterCannonsUpdateOne. Player vehicle branch and other-entity branch; constants by address.
 // Not matched yet: float ops and the order of the RNG calls are a first pass only.
 // 0x75bf90
 void CAutomobile::FireTruckControl(CFire* fire) {
@@ -1247,13 +1266,13 @@ void CAutomobile::FireTruckControl(CFire* fire) {
     r.x = bx + fr * r.x;
     r.y = by + r.y * fr;
     r.z = bz + fr * ((float)(rand() & 0xf) * 0.0010000000474974513 + r.z);
-    Func_75b160(this, &pos, &r);
+    WaterCannonsUpdateOne(this, &pos, &r);
 }
 
-// 0x75c770 draft: one of the three 0xd0c498 records, particle step (same records as Func_75c8c0 above).
+// 0x75c770 draft: one of the three 0xd0c498 records, particle step (same records as WaterCannonsUpdate above).
 // Returns nothing; the record's active flag (+0) is cleared once no particle is alive.
 // 0x75c770
-void CWaterCannon::Func_75c770(int frame) {
+void CWaterCannon::Update_OncePerFrame(int frame) {
     bool* alive = aPointsUsed;
     if ((unsigned)m_nCreationTime + 150 < gTimeMs) {
         short& k = m_nSectionsCount;
@@ -1276,7 +1295,7 @@ void CWaterCannon::Func_75c770(int frame) {
         if (*a)
             gFireManager.Extinguish(*p, 2.0f, 0.5f);
     if (((frame + CTimer::m_FrameCounter) & 3) == 0)
-        Func_75ba00();
+        PushPeds();
     short k;
     for (k = 0; k < 32; k++)
         if (alive[k])
@@ -1288,7 +1307,7 @@ void CWaterCannon::Func_75c770(int frame) {
 // velocity +0x18c, alive +0x30c; one more dies every 150 ms) fall and move, put out fires, and the
 // record goes inactive once none is alive
 // 0x75c8c0
-void Func_75c8c0() {
+void WaterCannonsUpdate() {
     CWaterCannon* r = gWaterCannons;
     int n = 3;
     int frame = 0;
@@ -1319,7 +1338,7 @@ void Func_75c8c0() {
                 if (*a)
                     gFireManager.Extinguish(*p, 2.0f, 0.5f);
             if (((frame + CTimer::m_FrameCounter) & 3) == 0)
-                r->Func_75ba00();
+                r->PushPeds();
             short k;
             for (k = 0; k < 32; k++)
                 if (r->aPointsUsed[k])
@@ -1354,7 +1373,7 @@ void InitWeather() {
 
 // forces weather type t now (forced, old and new)
 // 0x75cb40
-void Func_75cb40(short a0) { gForcedWeatherType = a0; }
+void ForceWeather(short weatherType) { gForcedWeatherType = weatherType; }
 
 // 0x75cb50
 void ForceWeatherNow(short t) {
@@ -1372,70 +1391,47 @@ signed char gWeatherTypesListLA[0x40] = {2, 2, 0, 0, 0, 2, 2, 2, 3, 0, 3, 2, 0, 
 signed char gWeatherTypesListSF[0x40] = {5, 5, 5, 5, 5, 7, 7, 9, 9, 7, 5, 5, 5, 5, 5, 7, 7, 7, 8, 8, 7, 7, 5, 5, 5, 5, 6, 6, 5, 7, 9, 9, 7, 5, 5, 7, 5, 5, 6, 6, 5, 5, 5, 7, 7, 8, 8, 7, 7, 9, 9, 5, 5, 6, 6, 6, 5, 5, 6, 7, 7, 6, 6, 5}; // 0x94d5f0
 signed char gWeatherTypesListVegas[0x40] = {11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 10, 10, 10, 10, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 10, 11, 11, 11, 11, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 10, 10, 12, 12, 10, 12, 10, 10}; // 0x94d630
 signed char gWeatherTypesListDesert[0x40] = {17, 17, 17, 19, 19, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 18, 18, 18, 18, 18, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 19, 19, 19, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 18, 18, 18, 17, 17, 17, 17, 17, 17, 17, 19, 19, 19, 17}; // 0x94d670
-signed char* Func_75cb80(); // 0x75cb80 the weather cycle of the current region (WeatherCycle.cpp)
 
 // 0x75cbf0
 // True if weather type `weather` is in the cycle window [index, index + a] (wrapping over 0x40 entries).
-bool ForecastWeather(int weather, int a) {
+bool ForecastWeather(int weather, int hoursAhead) {
     int step = 0;
-    if (a >= 0) {
-        signed char* cycle = Func_75cb80();
+    if (hoursAhead >= 0) {
+        signed char* cycle = FindWeatherTypesList();
         do {
             if (cycle[(gWeatherCycleIndex + step) % 64] == weather)
                 return true;
             ++step;
-        } while (step <= a);
+        } while (step <= hoursAhead);
     }
     return false;
 }
 
 // ---- Weather state update (0x75d000, 0x75dcf0, 0x75df20). Globals by address; placeholder names.
-extern float gTimeStep;                                                                                // 0xc0fd50
-extern unsigned short gClockSeconds;                                                                   // 0xbfd4c4 (read as a byte below)
-extern unsigned char gClockMinutes;                                                                    // 0xbfd4c6
-extern unsigned char gClockHours;                                                                      // 0xbfd4c7
-extern char gCutsceneRunning;                                                                                  // 0xbd6f3d
-extern char gSnapShotActive;                                                                                  // 0xce94eb
-extern short gForcedWeatherType;                                                                                 // 0xd0d068
-extern int gWeatherCycleIndex;                                                                         // 0xd0d060
-extern float gInterp;                                                                                  // 0xd0d05c
-unsigned char gLightningBurst_d0d002; // 0xd0d002
-unsigned gLightningStartTime_d0d010; // 0xd0d010
+unsigned char gLightningBurst; // 0xd0d002
+unsigned gLightningFlashLastChange; // 0xd0d010
 unsigned gLightningFlashLength; // 0xd0d018 (int view)
-unsigned gLightningStartFrame_d0d01c; // 0xd0d01c
-extern float g_d0cffc, gWetRoads_72f, gHeatHazeTcAmount_d0d028, gHeatHazeTc_d0d02c, gSunGlare, gRainbow_d0d034, gWaterWobble, gWindClipped, gWind; // see below
-extern float gSandstorm, gWeatherC_d0d048, gLowFog, gWeatherA, gWeatherB, gWetRoads, gRain, gUnderWaterness, gInTunnelness;
-extern float gWaterFogFXControl;
-float g_d0d0c8; // 0xd0d0c8
-char g_d0d0f8;  // 0xd0d0f8
-float g_d0d0fc; // 0xd0d0fc
-float g_d0d100; // 0xd0d100
-int g_d0d078; // 0xd0d078
-extern int gStreamAfterRainTimer; // 0x94d56c
-float gWindPerType_94d510[23] = {0.0f, 0.25f, 0.0f, 0.2f, 0.7f, 0.25f, 0.0f, 0.7f, 1.0f, 0.0f, 0.2f, 0.0f, 0.4f, 0.0f, 0.3f, 0.7f, 1.0f, 0.0f, 0.3f, 1.5f}; // 0x94d510
-float gWindTable_94d7b0[16] = {0.5f, -0.3f, 0.8f, 0.0f, -0.4f, -0.8f, 0.3f, -0.1f, -0.9f, -0.5f, 0.7f, 0.7f, 0.3f, 0.7f, 0.0f, -0.5f}; // 0x94d7b0
-float gWindScaleTable_94d770[16] = {1.0f, 0.5f, 1.0f, 0.2f, 0.4f, 1.0f, 1.0f, 1.0f, 1.0f, 0.8f, 0.0f, 1.0f, 1.0f, 0.7f, 1.0f, 1.0f}; // 0x94d770
-int gSandHourFrom_94d204 = 10; // 0x94d204
-int gSandHourTo_94d208 = 19; // 0x94d208
-float gSandIn_94d20c = 0.05f; // 0x94d20c
-float gSandOut_94d210 = 0.5f; // 0x94d210
-unsigned gLastMinute_94d7f0 = 0xffffffff; // 0x94d7f0
-extern float gSunDirs[16][3]; // 0xc0fc58 (TimeCycle: sun direction per time-cycle index)
-unsigned g_d0d0f4; // 0xd0d0f4 (static guards)
-CVector gStaticA_d0d0e8; // 0xd0d0e8
-CVector gStaticB_d0d0dc; // 0xd0d0dc
-extern CAEWeatherAudioEntity gWeatherAudio_94d6c8; // 0x94d6c8
-void SetWeatherRegion_75cc60(CVector* p);             // 0x75cc60
-signed char* Func_75cb80();                           // 0x75cb80 the weather cycle of the current region
-void Func_75ce50();                                   // 0x75ce50
-float DistToLine(const CVector* a, const CVector* b, const CVector* p); // 0x415cd0
-__declspec(noinline) bool WheelEffectsInterior();     // 0x7608d0 (above)
-__declspec(noinline) bool PlayerNoRain();             // 0x7608e0 (above)
+unsigned gLightningStart; // 0xd0d01c
+float gRainAlpha; // 0xd0d0c8
+char gMaximumWaterFogIntensityReached;  // 0xd0d0f8
+float gWaterFogProcessed; // 0xd0d0fc
+float gHeatHazeFade; // 0xd0d100
+int gStreamAfterRainPending; // 0xd0d078
+float gWindyness[23] = {0.0f, 0.25f, 0.0f, 0.2f, 0.7f, 0.25f, 0.0f, 0.7f, 1.0f, 0.0f, 0.2f, 0.0f, 0.4f, 0.0f, 0.3f, 0.7f, 1.0f, 0.0f, 0.3f, 1.5f}; // 0x94d510
+float gWindVariation[16] = {0.5f, -0.3f, 0.8f, 0.0f, -0.4f, -0.8f, 0.3f, -0.1f, -0.9f, -0.5f, 0.7f, 0.7f, 0.3f, 0.7f, 0.0f, -0.5f}; // 0x94d7b0
+float gDyingDown[16] = {1.0f, 0.5f, 1.0f, 0.2f, 0.4f, 1.0f, 1.0f, 1.0f, 1.0f, 0.8f, 0.0f, 1.0f, 1.0f, 0.7f, 1.0f, 1.0f}; // 0x94d770
+int gHeatHazeFXHourOfDayStart = 10; // 0x94d204
+int gHeatHazeFXHourOfDayEnd = 19; // 0x94d208
+float gHeatHazeFXFadeSpeed = 0.05f; // 0x94d20c
+float gHeatHazeFXInsideBuildingFadeSpeed = 0.5f; // 0x94d210
+unsigned gLastMinute = 0xffffffff; // 0x94d7f0
+unsigned gTunnelEndsGuard; // 0xd0d0f4 (static guards)
+CVector gTunnelEnd1; // 0xd0d0e8
+CVector gTunnelEnd2; // 0xd0d0dc
 static inline CVector* CamPos_75d() { return gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos(); }
-extern short gWeatherRegion; // 0xd0d064
 // the weather region of the camera's (or the given) x / y: 3, 4, 2, 1 or 0 (by the boxes below)
 // 0x75cc60
-void SetWeatherRegion_75cc60(CVector* p) {
+void UpdateWeatherRegion(CVector* p) {
     CVector* c = CamPos_75d();
     float x = c->x, y = c->y;
     if (p) {
@@ -1464,7 +1460,7 @@ void SetWeatherRegion_75cc60(CVector* p) {
 // 0x75ce50 draft: one fx particle at a point near the camera's weather-region target, drifting with the wind.
 // The prt object is set up on the stack; which fx system (gFx.prt_splash) gets the particle is a guess (ecx not recovered).
 // 0x75ce50
-void Func_75ce50() {
+void AddSandStormParticles() {
     CFxPrtMult prt(0.67f, 0.65f, 0.55f, 0.25f, 1.0f, 0.0f, 0.2f); // the original constructs it by its ctor (0x4b2990), not SetUp
     float* pf = gCamera.m_matrix == 0 ? (&gCamera.m_placement.x) : &gCamera.m_matrix->pos.x;
     float px = pf[0] + gCamera.m_cameraMatrix.up.x * 10.0;
@@ -1478,12 +1474,11 @@ void Func_75ce50() {
     CVector vel = CVector(gWindDir.x * s, gWindDir.y * s, gWindDir.z * s);
     gFx.prt_splash->AddParticle(&pos, &vel, 0.0f, &prt, -1.0f, 1.2f, 0.6f, false);
 }
-float RandomFloat(float lo, float hi); // 0x41cc40
-float gWindScale_94d76c = 1.0f; // 0x94d76c
+float gRainAlphaScale = 1.0f; // 0x94d76c
 // rain splashes and lightning around the camera when it rains outdoors (state part; the particle
 // part is not written yet)
 // 0x75d000
-void Func_75d000() {
+void AddRain() {
     if (WheelEffectsInterior() || PlayerNoRain() || !(0.0f >= gUnderWaterness) || gCurrArea != 0)
         return;
     if (FindPlayerPed(-1) && FindPlayerPed(-1)->m_areaCode)
@@ -1496,19 +1491,19 @@ void Func_75d000() {
             return;
     }
     if (gRain > 0.0f) {
-        g_d0d078 = 1;
+        gStreamAfterRainPending = 1;
         gStreamAfterRainTimer = 800;
-    } else if (g_d0d078) {
+    } else if (gStreamAfterRainPending) {
         if (gStreamAfterRainTimer > 0)
             gStreamAfterRainTimer--;
         else {
-            g_d0d078 = 0;
+            gStreamAfterRainPending = 0;
             gStreamAfterRainTimer = 800;
         }
     }
     if (1.01f < gWind && !WheelEffectsInterior() && !PlayerNoRain() && !(0.0f < gUnderWaterness))
-        Func_75ce50();
-    if (!(gRain > 0.1f) && g_d0d0c8 == 0.0f)
+        AddSandStormParticles();
+    if (!(gRain > 0.1f) && gRainAlpha == 0.0f)
         return;
     float rain = gRain;
     int n = (int)(rain * 5.0);
@@ -1557,15 +1552,15 @@ void Func_75d000() {
         }
     }
     float target = (float)(rain * 0.2f);
-    if (target > g_d0d0c8)
-        g_d0d0c8 = (float)(g_d0d0c8 + 0.0024999999441206455);
-    if (target < g_d0d0c8)
-        g_d0d0c8 = (float)(g_d0d0c8 - 0.0024999999441206455);
-    if (g_d0d0c8 < 0.0)
-        g_d0d0c8 = 0.0f;
-    float m = g_d0d0c8 * gWindScale_94d76c;
-    g_d0d0c8 = 1.0f < m ? 1.0f : m;
-    CFxPrtMult prt(0.9f, 0.9f, 1.0f, g_d0d0c8, 1.0f, 0.0f, 0.2f); // the ctor (0x4b2990), on the stack
+    if (target > gRainAlpha)
+        gRainAlpha = (float)(gRainAlpha + 0.0024999999441206455);
+    if (target < gRainAlpha)
+        gRainAlpha = (float)(gRainAlpha - 0.0024999999441206455);
+    if (gRainAlpha < 0.0)
+        gRainAlpha = 0.0f;
+    float m = gRainAlpha * gRainAlphaScale;
+    gRainAlpha = 1.0f < m ? 1.0f : m;
+    CFxPrtMult prt(0.9f, 0.9f, 1.0f, gRainAlpha, 1.0f, 0.0f, 0.2f); // the ctor (0x4b2990), on the stack
     CVector c = *PLACEABLE_POS(&gCamera);
     CVector p;
     p.x = (float)(gCamera.m_cameraMatrix.up.x * 10.0 + c.x);
@@ -1581,14 +1576,10 @@ void Func_75d000() {
     gFx.prt_sand2->AddParticle(&p, &vel, 0.0f, &prt, -1.0f, 1.2f, 0.6f, 0);
 }
 
-extern int gFogReduction;                   // 0xc0d060
-extern int gNumRainStreaks;            // 0xd0d004
-int* gStreakX_d0d0d8; // 0xd0d0d8
-int* gStreakY_d0d0d4; // 0xd0d0d4
-int* gStreakZ_d0d0d0; // 0xd0d0d0
-unsigned char* gStreakA_d0d0cc; // 0xd0d0cc
-void* operator_new_852ef2(unsigned n);        // 0x852ef2 (allocation)
-int RandomRange(int lo, int hi);       // 0x407320
+static int* gStreakX; // 0xd0d0d8
+static int* gStreakY; // 0xd0d0d4
+static int* gStreakZ; // 0xd0d0d0
+static unsigned char* gStreakA; // 0xd0d0cc
 static inline float Rnd_75d() { return (float)(rand() / 32767.0); }
 // up to 32 rain streaks (integer positions near the camera, respawned when faded, too far or below 0)
 // drawn as lines blown by the wind, while it rains outdoors below 900
@@ -1601,81 +1592,77 @@ void RenderRainStreaks() {
     int n = gNumRainStreaks;
     if (n < target)
         n++;
-    else if (n > target)
+    if (n > target)
         n--;
     n = n < 0 ? 0 : n;
     gNumRainStreaks = n;
-    if (n == 0 || WheelEffectsInterior() || PlayerNoRain() || 0.0f < gUnderWaterness || gCurrArea != 0)
+    if (n == 0 || WheelEffectsInterior() || PlayerNoRain() || gUnderWaterness > 0.0f || gCurrArea != 0)
         return;
     if (PLACEABLE_POS(&gCamera)->z > 900.0)
         return;
     gNumTempIndices = 0;
     gNumTempVerts = 0;
-    if (!gStreakX_d0d0d8) {
-        gStreakY_d0d0d4 = (int*)operator_new_852ef2(0x80);
-        gStreakX_d0d0d8 = (int*)operator_new_852ef2(0x80);
-        gStreakZ_d0d0d0 = (int*)operator_new_852ef2(0x80);
-        gStreakA_d0d0cc = (unsigned char*)operator_new_852ef2(0x20);
+    if (!gStreakX) {
+        gStreakY = (int*)operator_new_852ef2(0x80);
+        gStreakX = (int*)operator_new_852ef2(0x80);
+        gStreakZ = (int*)operator_new_852ef2(0x80);
+        gStreakA = (unsigned char*)operator_new_852ef2(0x20);
         for (int i = 0; i < 32; i++) {
-            gStreakY_d0d0d4[i] = 0;
-            gStreakX_d0d0d8[i] = 0;
-            gStreakZ_d0d0d0[i] = 0;
-            gStreakA_d0d0cc[i] = (unsigned char)(int)(gNumRainStreaks * 0.6000000238418579);
+            gStreakY[i] = 0;
+            gStreakX[i] = 0;
+            gStreakZ[i] = 0;
+            gStreakA[i] = (unsigned char)(int)(gNumRainStreaks * 0.6000000238418579);
         }
     }
     for (int i = 0; i < 32; i++) {
-        CVector* c = PLACEABLE_POS(&gCamera);
+        CVector* c;
         CVector d;
-        d.x = (float)gStreakX_d0d0d8[i] - c->x;
-        d.y = (float)gStreakY_d0d0d4[i] - c->y;
-        float zf = (float)gStreakZ_d0d0d0[i];
-        d.z = zf - c->z;
-        if (gStreakA_d0d0cc[i] == 0 || !(0.0f < zf) || d.Magnitude() > 8.0f) {
+        d.x = (float)gStreakX[i] - PLACEABLE_POS(&gCamera)->x;
+        d.y = (float)gStreakY[i] - PLACEABLE_POS(&gCamera)->y;
+        d.z = (float)gStreakZ[i] - PLACEABLE_POS(&gCamera)->z;
+        if (gStreakA[i] <= 0 || (float)gStreakZ[i] <= 0.0f || d.Magnitude() > 8.0f) {
             c = PLACEABLE_POS(&gCamera);
-            float r = Rnd_75d();
-            r = (float)(r * 5.0 - 2.5);
-            gStreakX_d0d0d8[i] = (int)(gCamera.m_cameraMatrix.up.x * 6.0 + c->x + r);
+            gStreakX[i] = (int)(gCamera.m_cameraMatrix.up.x * 6.0 + c->x + (float)(Rnd_75d() * 5.0 - 2.5));
             c = PLACEABLE_POS(&gCamera);
-            r = Rnd_75d();
-            double b = gCamera.m_cameraMatrix.up.y * 6.0 + c->y;
-            r = (float)(r * 5.0 - 2.5);
-            gStreakY_d0d0d4[i] = (int)(b + r);
+            gStreakY[i] = (int)(gCamera.m_cameraMatrix.up.y * 6.0 + c->y + (float)(Rnd_75d() * 5.0 - 2.5));
             c = PLACEABLE_POS(&gCamera);
-            r = Rnd_75d();
-            b = gCamera.m_cameraMatrix.up.z * 6.0 + c->z;
-            r = (float)(r * 5.0 - 2.5);
-            gStreakZ_d0d0d0[i] = (int)(b + r);
-            gStreakA_d0d0cc[i] = (unsigned char)(int)(gNumRainStreaks * 0.6000000238418579);
+            gStreakZ[i] = (int)(gCamera.m_cameraMatrix.up.z * 6.0 + c->z + (float)(Rnd_75d() * 5.0 - 2.5));
+            gStreakA[i] = (unsigned char)(int)(gNumRainStreaks * 0.6000000238418579);
         }
-        float f = (i & 1) ? (float)(gWind * 0.1f) : (float)(gRain * 0.1f * gWind);
-        float bx = (float)gStreakX_d0d0d8[i] - gWindDir.x * f;
-        float by = (float)gStreakY_d0d0d4[i] - gWindDir.y * f;
-        float bz = (float)gStreakZ_d0d0d0[i] - f * gWindDir.z;
+        float bx, by, bz;
+        if (i & 1) {
+            bx = (float)gStreakX[i] - 0.1f * gWind * gWindDir.x;
+            by = (float)gStreakY[i] - 0.1f * gWind * gWindDir.y;
+            bz = (float)gStreakZ[i] - 0.1f * gWind * gWindDir.z;
+        } else {
+            bx = (float)gStreakX[i] - 0.1f * gRain * gWind * gWindDir.x;
+            by = (float)gStreakY[i] - 0.1f * gRain * gWind * gWindDir.y;
+            bz = (float)gStreakZ[i] - 0.1f * gRain * gWind * gWindDir.z;
+        }
         float r0 = Rnd_75d();
         gTempIndices[gNumTempIndices] = (unsigned short)gNumTempVerts;
         gTempIndices[gNumTempIndices + 1] = (unsigned short)(gNumTempVerts + 1);
-        float jx = (float)(Rnd_75d() * 0.4000000059604645 - 0.20000000298023224);
-        float jy = (float)(Rnd_75d() * 0.4000000059604645 - 0.20000000298023224);
-        float jz = (float)(Rnd_75d() * 0.20000000298023224 - 0.1f);
-        CIm3DVertex* v = &gTempVerts[gNumTempVerts];
-        v[0].color = gStreakA_d0d0cc[i] << 24 | 0xd2d2e6;
-        v[0].pos.x = (float)gStreakX_d0d0d8[i] + jx;
-        v[0].pos.y = (float)gStreakY_d0d0d4[i] + jy;
-        v[0].pos.z = (float)gStreakZ_d0d0d0[i] + jz;
-        v[1].color = gStreakA_d0d0cc[i] << 23 | 0xd2d2e6;
+        CVector j;
+        j.x = (float)(Rnd_75d() * 0.4000000059604645 - 0.20000000298023224);
+        j.y = (float)(Rnd_75d() * 0.4000000059604645 - 0.20000000298023224);
+        j.z = (float)(Rnd_75d() * 0.20000000298023224 - 0.1f);
+        gTempVerts[gNumTempVerts].color = gStreakA[i] << 24 | 0xd2d2e6;
+        gTempVerts[gNumTempVerts].pos.x = (float)gStreakX[i] + j.x;
+        gTempVerts[gNumTempVerts].pos.y = (float)gStreakY[i] + j.y;
+        gTempVerts[gNumTempVerts].pos.z = (float)gStreakZ[i] + j.z;
+        gTempVerts[gNumTempVerts + 1].color = gStreakA[i] << 23 | 0xd2d2e6;
+        gTempVerts[gNumTempVerts + 1].pos.x = j.x + bx;
+        gTempVerts[gNumTempVerts + 1].pos.y = j.y + by;
+        float t = (float)(r0 * 0.3999999985098839 + 0.1f);
+        gTempVerts[gNumTempVerts + 1].pos.z = t + bz + j.z;
         gNumTempIndices += 2;
         gNumTempVerts += 2;
-        v[1].pos.x = jx + bx;
-        v[1].pos.y = jy + by;
-        float t = (float)(r0 * 0.3999999985098839 + 0.1f);
-        v[1].pos.z = t + bz + jz;
-        float drop = (float)(Rnd_75d() * 0.09000000171363354 + 0.009999999776482582);
-        gStreakZ_d0d0d0[i] = (int)((float)gStreakZ_d0d0d0[i] - drop);
+        gStreakZ[i] -= (float)(Rnd_75d() * 0.09000000171363354 + 0.009999999776482582);
         int a = RandomRange(2, 5);
-        if (gStreakA_d0d0cc[i] > a)
-            gStreakA_d0d0cc[i] -= (unsigned char)a;
+        if (gStreakA[i] <= a)
+            gStreakA[i] = 0;
         else
-            gStreakA_d0d0cc[i] = 0;
+            gStreakA[i] -= (unsigned char)a;
     }
     if (gNumTempIndices) {
         gRwEngineInstance->dOpenDevice.fpRenderStateSet(8, (void*)0);
@@ -1703,9 +1690,9 @@ void RenderRainStreaks() {
 
 // fades +0xd0d084 towards how close the camera looks at one of two points (cull-zone bit 13 only)
 // 0x75dcf0
-void Func_75dcf0() {
+void UpdateInTunnelness() {
     float target = 0.0f;
-    if (gUnderWaterFlags_75d & 0x2000) {
+    if (gCurrentFlags_Camera & 0x2000) {
         target = 1.0f;
         float d = 100.0f;
         CVector pos = *CamPos_75d();
@@ -1721,22 +1708,22 @@ void Func_75dcf0() {
         ahead.x = pos.x + ahead.x;
         ahead.y = pos.y + ahead.y;
         ahead.z = ahead.z + pos.z;
-        if (!(g_d0d0f4 & 1)) {
-            g_d0d0f4 |= 1;
-            gStaticA_d0d0e8.x = 85.0f;
-            gStaticA_d0d0e8.y = -1020.0f;
-            gStaticA_d0d0e8.z = 0.0f;
+        if (!(gTunnelEndsGuard & 1)) {
+            gTunnelEndsGuard |= 1;
+            gTunnelEnd1.x = 85.0f;
+            gTunnelEnd1.y = -1020.0f;
+            gTunnelEnd1.z = 0.0f;
         }
-        if (!(g_d0d0f4 & 2)) {
-            g_d0d0f4 |= 2;
-            gStaticB_d0d0dc.x = 1683.0f;
-            gStaticB_d0d0dc.y = -1956.0f;
-            gStaticB_d0d0dc.z = 0.0f;
+        if (!(gTunnelEndsGuard & 2)) {
+            gTunnelEndsGuard |= 2;
+            gTunnelEnd2.x = 1683.0f;
+            gTunnelEnd2.y = -1956.0f;
+            gTunnelEnd2.z = 0.0f;
         }
-        float d1 = DistToLine(&pos, &ahead, &gStaticA_d0d0e8);
+        float d1 = DistToLine(&pos, &ahead, &gTunnelEnd1);
         if (!(d1 > 100.0))
             d = d1;
-        float d2 = DistToLine(&pos, &ahead, &gStaticB_d0d0dc);
+        float d2 = DistToLine(&pos, &ahead, &gTunnelEnd2);
         if (!(d2 > d))
             d = d2;
         float f = d / 100.0;
@@ -1776,16 +1763,16 @@ static inline float MoveTowards_75d(float cur, float target, float step) {
 // 0x75df20
 void UpdateWeather() {
     if (!(CTimer::m_FrameCounter & 0xf))
-        SetWeatherRegion_75cc60(0);
+        UpdateWeatherRegion(0);
     if (gReplayMode != 1) {
         float interp = (float)((gClockMinutes + (unsigned char)gClockSeconds / 60.0) / 60.0);
         if (gInterp > interp) {
-            SetWeatherRegion_75cc60(0);
+            UpdateWeatherRegion(0);
             gOldWeather = gNewWeather;
             if (gForcedWeatherType < 0) {
                 if (CamPos_75d()->z < 950.0) {
                     gWeatherCycleIndex = (gWeatherCycleIndex + 1) % 64;
-                    gNewWeather = Func_75cb80()[gWeatherCycleIndex];
+                    gNewWeather = FindWeatherTypesList()[gWeatherCycleIndex];
                 }
             } else
                 gNewWeather = gForcedWeatherType;
@@ -1798,35 +1785,35 @@ void UpdateWeather() {
     // lightning
     if (IsType_75d(newT, 16, 8) && IsType_75d(oldT, 16, 8) && !WheelEffectsInterior() && !PlayerNoRain() && !(0.0f < gUnderWaterness) &&
         gCurrArea == 0) {
-        if (gLightningBurst_d0d002) {
+        if (gLightningBurst) {
             if ((rand() & 0xff) < 24) {
-                unsigned n = CTimer::m_FrameCounter - gLightningStartFrame_d0d01c;
-                gLightningBurst_d0d002 = 0;
+                unsigned n = CTimer::m_FrameCounter - gLightningStart;
+                gLightningBurst = 0;
                 unsigned len = 20;
                 if (n <= 20)
                     len = n;
                 gLightningFlashLength = len;
                 gWhenToPlayLightningSound = (20 - len) * 150 + gTimeMs;
                 gLightningFlash = 0;
-            } else if (gTimeMs - gLightningStartTime_d0d010 > 50) {
+            } else if (gTimeMs - gLightningFlashLastChange > 50) {
                 unsigned char old = gLightningFlash;
                 gLightningFlash = rand() & 1;
                 if (old != gLightningFlash)
-                    gLightningStartTime_d0d010 = gTimeMs;
+                    gLightningFlashLastChange = gTimeMs;
             }
         } else if ((rand() & 0xffff) < 200) {
-            gLightningBurst_d0d002 = 1;
-            gLightningStartFrame_d0d01c = CTimer::m_FrameCounter;
+            gLightningBurst = 1;
+            gLightningStart = CTimer::m_FrameCounter;
             gLightningFlash = 1;
-            gLightningStartTime_d0d010 = gTimeMs;
+            gLightningFlashLastChange = gTimeMs;
         } else
             gLightningFlash = 0;
     } else {
         gLightningFlash = 0;
-        gLightningBurst_d0d002 = 0;
+        gLightningBurst = 0;
     }
     if ((unsigned int)gWhenToPlayLightningSound && gTimeMs > (unsigned int)gWhenToPlayLightningSound) {
-        gWeatherAudio_94d6c8.Func_511fc0(0x8d);
+        gWeatherAudio.Func_511fc0(0x8d);
         CPad::GetPad(0)->StartShake(gLightningFlashLength * 40 + 100, (unsigned char)((gLightningFlashLength + 40) * 2), 0);
         gWhenToPlayLightningSound = 0;
     }
@@ -1862,17 +1849,17 @@ void UpdateWeather() {
     gLowFog = oldT == 9 ? 1.0f - interp : 0.0f;
     if (newT == 9)
         gLowFog += interp;
-    gWeatherC_d0d048 = IsGroup0_75d(oldT) ? 1.0f - interp : 0.0f;
+    gExtraSunnyness = IsGroup0_75d(oldT) ? 1.0f - interp : 0.0f;
     if (IsGroup0_75d(newT))
-        gWeatherC_d0d048 += interp;
+        gExtraSunnyness += interp;
     if ((oldT == 4 || oldT == 15 || oldT == 12 || oldT == 7) && IsGroup1_75d(newT) && interp < 0.5f &&
         (unsigned char)(gClockHours - 7) <= 13) {
         float a = interp - 0.25;
         if (a < 0.0f)
             a = -a;
-        gRainbow_d0d034 = 1.0f - a * 4.0;
+        gRainbow = 1.0f - a * 4.0;
     } else
-        gRainbow_d0d034 = 0.0f;
+        gRainbow = 0.0f;
     gSunGlare = IsSunnyish_75d(oldT) ? 1.0f - interp : 0.0f;
     if (IsSunnyish_75d(newT))
         gSunGlare += interp;
@@ -1893,47 +1880,47 @@ void UpdateWeather() {
 
     // sandstorm (types 18 17 11 0) fading in during the configured hours
     if (oldT == 0x12 || oldT == 0x11 || oldT == 0xb || oldT == 0)
-        gHeatHazeTc_d0d02c = 1.0f - interp;
+        gHeatHaze = 1.0f - interp;
     else
-        gHeatHazeTc_d0d02c = 0.0f;
+        gHeatHaze = 0.0f;
     if (newT == 0x12 || newT == 0x11 || newT == 0xb || newT == 0)
-        gHeatHazeTc_d0d02c += interp;
-    if (0.0f < gHeatHazeTc_d0d02c) {
+        gHeatHaze += interp;
+    if (0.0f < gHeatHaze) {
         unsigned minute = gClockMinutes;
         int hour = gClockHours;
-        bool minuteChanged = minute != gLastMinute_94d7f0;
-        gHeatHazeTcAmount_d0d028 = 0.0f;
-        float amount = gSandIn_94d20c;
-        bool fadeIn = hour >= gSandHourFrom_94d204 && hour < gSandHourTo_94d208;
-        bool out = hour >= gSandHourTo_94d208;
+        bool minuteChanged = minute != gLastMinute;
+        gHeatHazeFXControl = 0.0f;
+        float amount = gHeatHazeFXFadeSpeed;
+        bool fadeIn = hour >= gHeatHazeFXHourOfDayStart && hour < gHeatHazeFXHourOfDayEnd;
+        bool out = hour >= gHeatHazeFXHourOfDayEnd;
         if (gCurrArea == 0) {
-            gHeatHazeTcAmount_d0d028 = 0.0f;
+            gHeatHazeFXControl = 0.0f;
             CPlayerPed* ped = FindPlayerPed(-1);
             if (ped->m_areaCode || WheelEffectsInterior() || PlayerNoRain()) {
-                amount = gSandOut_94d210;
+                amount = gHeatHazeFXInsideBuildingFadeSpeed;
                 out = true;
             } else {
                 if (fadeIn) {
                     if (minuteChanged)
-                        g_d0d100 += gSandIn_94d20c;
-                    if (1.0f < g_d0d100)
-                        g_d0d100 = 1.0f;
-                    gHeatHazeTcAmount_d0d028 = g_d0d100;
+                        gHeatHazeFade += gHeatHazeFXFadeSpeed;
+                    if (1.0f < gHeatHazeFade)
+                        gHeatHazeFade = 1.0f;
+                    gHeatHazeFXControl = gHeatHazeFade;
                 }
             }
         } else {
-            amount = gSandOut_94d210;
+            amount = gHeatHazeFXInsideBuildingFadeSpeed;
             out = true;
         }
         if (out) {
             if (minuteChanged)
-                g_d0d100 -= amount;
-            if (g_d0d100 < 0.0f)
-                g_d0d100 = 0.0f;
-            gHeatHazeTcAmount_d0d028 = g_d0d100;
+                gHeatHazeFade -= amount;
+            if (gHeatHazeFade < 0.0f)
+                gHeatHazeFade = 0.0f;
+            gHeatHazeFXControl = gHeatHazeFade;
         }
-        gHeatHazeTcAmount_d0d028 = gHeatHazeTcAmount_d0d028 * gHeatHazeTc_d0d02c;
-        gLastMinute_94d7f0 = minute;
+        gHeatHazeFXControl = gHeatHazeFXControl * gHeatHaze;
+        gLastMinute = minute;
     }
 
     // heat haze from 0xc0f740 (percent), latched above 94 until it falls to 0
@@ -1941,21 +1928,21 @@ void UpdateWeather() {
     float heat = gCurColours.field_a0_32 / 100.0;
     if (gCurColours.field_a0_32 == 0 || gCurColours.field_a0_32 < 0x5f) {
         if (gCurColours.field_a0_32 == 0)
-            g_d0d0fc = 0.0f;
-        if (!g_d0d0f8) {
-            if (g_d0d0fc < heat)
-                g_d0d0fc = heat;
+            gWaterFogProcessed = 0.0f;
+        if (!gMaximumWaterFogIntensityReached) {
+            if (gWaterFogProcessed < heat)
+                gWaterFogProcessed = heat;
             goto heatDone;
         }
     } else
-        g_d0d0f8 = 1;
-    if (heat < g_d0d0fc)
-        g_d0d0fc = heat;
-    if (g_d0d0fc <= 0.0f)
-        g_d0d0f8 = 0;
+        gMaximumWaterFogIntensityReached = 1;
+    if (heat < gWaterFogProcessed)
+        gWaterFogProcessed = heat;
+    if (gWaterFogProcessed <= 0.0f)
+        gMaximumWaterFogIntensityReached = 0;
 heatDone:
     {
-        float h = g_d0d0fc * 1.4f;
+        float h = gWaterFogProcessed * 1.4f;
         if (0.0f <= h) {
             gWaterFogFXControl = h;
             if (1.0f < h)
@@ -1964,7 +1951,7 @@ heatDone:
     }
 
     // wind
-    gWind = (1.0f - interp) * gWindPerType_94d510[oldT] + gWindPerType_94d510[newT] * interp;
+    gWind = (1.0f - interp) * gWindyness[oldT] + gWindyness[newT] * interp;
     gWindClipped = gWind;
     if (1.0f < gWind)
         gWindClipped = 1.0f;
@@ -1979,24 +1966,24 @@ heatDone:
         float f = (float)(0.5 - c * 0.5);
         float g = 1.0f - f;
         float s = (float)(gWindClipped * 0.4f);
-        gWindDir.x = (gWindTable_94d7b0[i] * g + gWindTable_94d7b0[(i + 1) & 0xf] * f) * s + gWindDir.x;
-        gWindDir.y = gWindDir.y + (gWindTable_94d7b0[(i + 3) & 0xf] * g + gWindTable_94d7b0[(i + 4) & 0xf] * f) * s;
-        gWindDir.z = (float)(0.2f * gWindClipped * (gWindTable_94d7b0[(i + 7) & 0xf] * f + gWindTable_94d7b0[(i + 6) & 0xf] * g) + 0.0);
+        gWindDir.x = (gWindVariation[i] * g + gWindVariation[(i + 1) & 0xf] * f) * s + gWindDir.x;
+        gWindDir.y = gWindDir.y + (gWindVariation[(i + 3) & 0xf] * g + gWindVariation[(i + 4) & 0xf] * f) * s;
+        gWindDir.z = (float)(0.2f * gWindClipped * (gWindVariation[(i + 7) & 0xf] * f + gWindVariation[(i + 6) & 0xf] * g) + 0.0);
         float strong = (float)(0.4f * (gWindClipped - 0.5));
         if (0.0f < strong) {
             unsigned j = time >> 8 & 0xf;
             float a = (float)((time & 0xff) * 0.00390625);
             float b = 1.0f - a;
-            gWindDir.x = (gWindTable_94d7b0[j] * b + gWindTable_94d7b0[(j + 1) & 0xf] * a) * strong + gWindDir.x;
-            gWindDir.y = (gWindTable_94d7b0[(j + 3) & 0xf] * b + gWindTable_94d7b0[(j + 4) & 0xf] * a) * strong + gWindDir.y;
-            gWindDir.z = (b * gWindTable_94d7b0[(j + 6) & 0xf] + gWindTable_94d7b0[(j + 7) & 0xf] * a) * strong + gWindDir.z;
+            gWindDir.x = (gWindVariation[j] * b + gWindVariation[(j + 1) & 0xf] * a) * strong + gWindDir.x;
+            gWindDir.y = (gWindVariation[(j + 3) & 0xf] * b + gWindVariation[(j + 4) & 0xf] * a) * strong + gWindDir.y;
+            gWindDir.z = (b * gWindVariation[(j + 6) & 0xf] + gWindVariation[(j + 7) & 0xf] * a) * strong + gWindDir.z;
         }
         unsigned k = time >> 11 & 0xf;
         float y = (float)((time & 0x7ff) * 0.00048828125);
         y = (y * PI);
         float c2 = cosf(y);
         float f2 = (float)(0.5 - c2 * 0.5);
-        float m = (1.0f - f2) * gWindScaleTable_94d770[k] + gWindScaleTable_94d770[(k + 1) & 0xf] * f2;
+        float m = (1.0f - f2) * gDyingDown[k] + gDyingDown[(k + 1) & 0xf] * f2;
         gWindDir.x = m * gWindDir.x;
         gWindDir.y = m * gWindDir.y;
         gWindDir.z = m * gWindDir.z;
@@ -2014,38 +2001,38 @@ heatDone:
     // darkness by the hour (dusk 20:00-21:00, dawn 6:00-7:00)
     unsigned char hr = gClockHours;
     if (hr <= 20 && hr > 19)
-        g_d0cffc = (float)(gClockMinutes / 60.0);
+        gTrafficLightsBrightness = (float)(gClockMinutes / 60.0);
     else if (hr <= 20 && hr > 6)
-        g_d0cffc = 0.0f;
+        gTrafficLightsBrightness = 0.0f;
     else if (hr <= 20 && hr > 5)
-        g_d0cffc = (float)(1.0 - gClockMinutes / 60.0);
+        gTrafficLightsBrightness = (float)(1.0 - gClockMinutes / 60.0);
     else
-        g_d0cffc = 1.0f;
+        gTrafficLightsBrightness = 1.0f;
     {
         float m = gRain;
         if (gRain < gWeatherA)
             m = gWeatherA;
         if (!(m <= 1.0f))
-            gWetRoads_72f = 1.0f;
+            gHeadLightsSpectrum = 1.0f;
         else
-            gWetRoads_72f = gRain < gWeatherA ? gWeatherA : gRain;
+            gHeadLightsSpectrum = gRain < gWeatherA ? gWeatherA : gRain;
     }
-    if (!(gWetRoads < g_d0cffc))
-        g_d0cffc = gWetRoads;
-    if (!(gWeatherA < g_d0cffc))
-        g_d0cffc = gWeatherA;
-    if (!(gRain < g_d0cffc))
-        g_d0cffc = gRain;
+    if (!(gWetRoads < gTrafficLightsBrightness))
+        gTrafficLightsBrightness = gWetRoads;
+    if (!(gWeatherA < gTrafficLightsBrightness))
+        gTrafficLightsBrightness = gWeatherA;
+    if (!(gRain < gTrafficLightsBrightness))
+        gTrafficLightsBrightness = gRain;
 
-    Func_75d000();
+    AddRain();
     bool sheltered = false;
     if ((&FindPlayerPed(-1)->m_intelligence->m_TaskMgr)->GetSimplestActiveTask() &&
         (&FindPlayerPed(-1)->m_intelligence->m_TaskMgr)->GetSimplestActiveTask()->GetTaskType() == 0xfe)
         sheltered = true;
     if (IsSunnyish_75d(gNewWeather) && gCurrArea == 0 && gCutsceneRunning == 0 && !(CTimer::m_FrameCounter & 7) && sheltered)
         FindPlayerPed(-1); // sic: result unused
-    Func_75dcf0();
-    gWeatherAudio_94d6c8.Func_510a00();
+    UpdateInTunnelness();
+    gWeatherAudio.Func_510a00();
 }
 
 int gNumWindModifiers; // 0xd0d108 name: Android CWindModifiers::Number
@@ -2058,7 +2045,7 @@ bool FindWindModifier(CVector pos, float* dx, float* dy) {
     bool found = false;
     float ox = 0.0f;
     for (int i = 0; i < gNumWindModifiers; i++) {
-        tWindModifier* w = &gWindModifiers_d0d110[i];
+        tWindModifier* w = &gWindModifiers[i];
         if (w->type != 1)
             continue;
         float v = (float)(15.0 + pos.z - w->z);
@@ -2092,10 +2079,9 @@ bool FindWindModifier(CVector pos, float* dx, float* dy) {
 // ---- 0x75f180: every grid cell covered by the convex hull of n points (x, y pairs), row by row,
 // passed to cb(x, y); cells queued in 0xd0d250/0xd0d260 that the scan did not reach are passed at
 // the end. Gift-wrapping hull (at most 5 points), then a scan between the left and right edges.
-float GetATanOfXY(float x, float y); // 0x54cbd0
-int gExtraCellsY_d0d250[4]; // 0xd0d250
-int gExtraCellsX_d0d260[4]; // 0xd0d260
-int gNumExtraCells_d0d270; // 0xd0d270
+int gExtraCellsY[4]; // 0xd0d250
+int gExtraCellsX[4]; // 0xd0d260
+int gNumExtraCells; // 0xd0d270
 static inline int Fl_75f(float v) { return (int)floorf(v); }
 // 0x75f180
 void ScanPolygon(float* pts, int n, void (*cb)(int, int)) {
@@ -2204,17 +2190,17 @@ void ScanPolygon(float* pts, int n, void (*cb)(int, int)) {
     for (; y <= yEnd;) {
         for (int x = xMin; x <= xMax; x++) {
             cb(x, y);
-            for (int i = 0; i < gNumExtraCells_d0d270; i++)
-                if (x == gExtraCellsX_d0d260[i] && y == gExtraCellsY_d0d250[i]) {
-                    int last = gNumExtraCells_d0d270 - 1;
+            for (int i = 0; i < gNumExtraCells; i++)
+                if (x == gExtraCellsX[i] && y == gExtraCellsY[i]) {
+                    int last = gNumExtraCells - 1;
                     if (i < last) {
                         // the original copies inline (no memmove call): shift both arrays down over slot i
                         for (int k = i; k < last; k++) {
-                            gExtraCellsY_d0d250[k] = gExtraCellsY_d0d250[k + 1];
-                            gExtraCellsX_d0d260[k] = gExtraCellsX_d0d260[k + 1];
+                            gExtraCellsY[k] = gExtraCellsY[k + 1];
+                            gExtraCellsX[k] = gExtraCellsX[k + 1];
                         }
                     }
-                    gNumExtraCells_d0d270--;
+                    gNumExtraCells--;
                     i = 4; // sic: ends the search
                 }
         }
@@ -2290,41 +2276,40 @@ void ScanPolygon(float* pts, int n, void (*cb)(int, int)) {
         } else
             xMax = dR < 0.0f ? Fl_75f(xR - dR) : Fl_75f(xR);
     }
-    for (int i = 0; i < gNumExtraCells_d0d270; i++)
-        cb(gExtraCellsX_d0d260[i], gExtraCellsY_d0d250[i]);
-    gNumExtraCells_d0d270 = 0;
+    for (int i = 0; i < gNumExtraCells; i++)
+        cb(gExtraCellsX[i], gExtraCellsY[i]);
+    gNumExtraCells = 0;
 }
 
 // 0x75fd80
 // queues every grid cell in [floor(x0), ceil(x1)) x [floor(y0), ceil(y1)) in the extra-cell list
-void Func_75fd80(float x0, float x1, float y0, float y1) {
+void QueueExtraCells(float x0, float x1, float y0, float y1) {
     for (int x = Fl_75f(x0); x < (int)ceilf(x1); x++)
         for (int y = Fl_75f(y0); y < (int)ceilf(y1); y++) {
-            gExtraCellsY_d0d250[gNumExtraCells_d0d270] = y;
-            gExtraCellsX_d0d260[gNumExtraCells_d0d270] = x;
-            gNumExtraCells_d0d270++;
+            gExtraCellsY[gNumExtraCells] = y;
+            gExtraCellsX[gNumExtraCells] = x;
+            gNumExtraCells++;
         }
 }
 
 int gNumCullZones; // 0xd13780
 // 0x75fe80
-void Func_75fe80() {
+void InitCullZones() {
     gNumCullZones = 0;
-    g_d13770 = 0;
-    gUnderWaterFlags_75d = 0;
+    gCurrentFlags_Player = 0;
+    gCurrentFlags_Camera = 0;
 }
 
 // Cull zones: a parallelogram (corner, two edge vectors * 2 as shorts), z range and flags.
 // Plain zones (0x12) at 0xd0dc08 (count 0xd13780), tunnel / mirror-attribute zones (0x12) at 0xd0d938
 // (count 0xd13778), mirror zones (0x18) at 0xd0d278 (count 0xd1377c). Fields by offset.
-CCullZone gCullZones_d0dc08[1300]; // 0xd0dc08 1300 entries: gap to next global 0xd13770 = 23400 = 1300 * 0x12
-extern int gNumCullZones;                     // 0xd13780
-CCullZone gAttribZones_d0d938[40]; // 0xd0d938 40 entries: gap to 0xd0dc08 = 720 = 40 * 0x12
-int gNumAttribZones_d13778; // 0xd13778
-CCullZoneReflection gMirrorZones_d0d278[72]; // 0xd0d278 72 entries: gap to 0xd0d938 = 1728 = 72 * 0x18
-int gNumMirrorZones_d1377c; // 0xd1377c
-// 0x75ff20 target: ?Func_75ff20@CCullZone@@QAEXPAUCVector@@0@Z
-void CCullZone::Func_75ff20(CVector* lo, CVector* hi) {
+CCullZone gAttributeZones[1300]; // 0xd0dc08 1300 entries: gap to next global 0xd13770 = 23400 = 1300 * 0x12
+CCullZone gTunnelAttributeZones[40]; // 0xd0d938 40 entries: gap to 0xd0dc08 = 720 = 40 * 0x12
+int gNumTunnelAttributeZones; // 0xd13778
+CCullZoneReflection gMirrorAttributeZones[72]; // 0xd0d278 72 entries: gap to 0xd0d938 = 1728 = 72 * 0x18
+int gNumMirrorAttributeZones; // 0xd1377c
+// 0x75ff20 target: ?FindBoundingBox@CCullZone@@QAEXPAUCVector@@0@Z
+void CCullZone::FindBoundingBox(CVector* lo, CVector* hi) {
     float* out0 = &lo->x;
     float* out1 = &hi->x;
     short* s = &x;
@@ -2345,10 +2330,10 @@ void CCullZone::Func_75ff20(CVector* lo, CVector* hi) {
     out1[2] = (float)s[7];
 }
 
-// 0x760010 target: ?Func_760010@CCullZone@@QAE_NMMM@Z
+// 0x760010 target: ?IsPointWithin@CCullZone@@QAE_NMMM@Z
 // draft: is (x, y, z) inside the parallelogram of the short-coded zone (b[0..1] origin, b[2..3] and
 // b[4..5] edge vectors, b[6] / b[7] z range); the original returns a bool in al, the upper bytes are junk
-bool CCullZone::Func_760010(float x, float y, float z) {
+bool CCullZone::IsPointWithin(float x, float y, float z) {
     if ((float)zBottom >= z || (float)zTop <= z) return false;
     float u = x - (float)this->x;
     float v = y - (float)this->y;
@@ -2366,10 +2351,10 @@ bool CCullZone::Func_760010(float x, float y, float z) {
 // the attribute bits of every plain cull zone containing p (z strictly inside, x / y within the
 // parallelogram)
 // 0x760130
-int Func_760130(CVector p) {
+int FindAttributesForCoors(CVector p) {
     int bits = 0;
     for (int i = 0; i < gNumCullZones; i++) {
-        CCullZone* z = &gCullZones_d0dc08[i];
+        CCullZone* z = &gAttributeZones[i];
         if (!(z->zBottom < p.z) || !(p.z < z->zTop))
             continue;
         int ax = z->ax, ay = z->ay;
@@ -2403,22 +2388,21 @@ static inline bool InZone_760(Z* z, CVector& p) {
 // 0x760270
 int CullZoneAttribs(CVector p) {
     int bits = 0;
-    for (int i = 0; i < gNumAttribZones_d13778; i++)
-        if (InZone_760(&gAttribZones_d0d938[i], p))
-            bits |= (short)gAttribZones_d0d938[i].flags;
+    for (int i = 0; i < gNumTunnelAttributeZones; i++)
+        if (InZone_760(&gTunnelAttributeZones[i], p))
+            bits |= (short)gTunnelAttributeZones[i].flags;
     return bits;
 }
 
 // the first mirror zone containing p, else 0
 // 0x7603b0
-CCullZoneReflection* Func_7603b0(CVector p) {
-    for (int i = 0; i < gNumMirrorZones_d1377c; i++)
-        if (InZone_760(&gMirrorZones_d0d278[i], p))
-            return &gMirrorZones_d0d278[i];
+CCullZoneReflection* FindMirrorAttributesForCoors(CVector p) {
+    for (int i = 0; i < gNumMirrorAttributeZones; i++)
+        if (InZone_760(&gMirrorAttributeZones[i], p))
+            return &gMirrorAttributeZones[i];
     return 0;
 }
 
-CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 
 // the first plain cull zone with flag 2 containing the player
 // 0x760500
@@ -2426,8 +2410,8 @@ CCullZone* FindZoneWithStairsAttributeForPlayer() {
     CVector p;
     FindPlayerCoors(&p, -1);
     for (int i = 0; i < gNumCullZones; i++)
-        if ((gCullZones_d0dc08[i].flags & 2) && InZone_760(&gCullZones_d0dc08[i], p))
-            return &gCullZones_d0dc08[i];
+        if ((gAttributeZones[i].flags & 2) && InZone_760(&gAttributeZones[i], p))
+            return &gAttributeZones[i];
     return 0;
 }
 
@@ -2442,10 +2426,10 @@ __forceinline static void SetZone_760(CCullZone* z, const CVector* c, float ax, 
     z->by = (short)(by * 2.0);
     z->zTop = (short)zt;
 }
-// 0x760660 target: ?AddAttribZone_760660@@YAXPBUCVector@@MMMMMMG@Z
-__declspec(noinline) void AddAttribZone_760660(const CVector* c, float ax, float ay, float zb, float bx, float by, float zt,
+// 0x760660 target: ?AddTunnelAttributeZone@@YAXPBUCVector@@MMMMMMG@Z
+__declspec(noinline) void AddTunnelAttributeZone(const CVector* c, float ax, float ay, float zb, float bx, float by, float zt,
                                                unsigned short flags) {
-    CCullZone* z = &gAttribZones_d0d938[gNumAttribZones_d13778++];
+    CCullZone* z = &gTunnelAttributeZones[gNumTunnelAttributeZones++];
     SetZone_760(z, c, ax, ay, zb, bx, by, zt);
     z->flags = flags;
 }
@@ -2453,36 +2437,36 @@ __declspec(noinline) void AddAttribZone_760660(const CVector* c, float ax, float
 // 0x760730
 void AddMirrorZone(const CVector* c, float ax, float ay, float zb, float bx, float by, float zt,
                    unsigned char flags, float mirrorV, float nx, float ny, float nz) {
-    CCullZoneReflection* z = &gMirrorZones_d0d278[gNumMirrorZones_d1377c];
+    CCullZoneReflection* z = &gMirrorAttributeZones[gNumMirrorAttributeZones];
     SetZone_760((CCullZone*)z, c, ax, ay, zb, bx, by, zt);
     z->flags = flags;
     z->mirrorV = mirrorV;
     z->nx = (signed char)(nx * 100.0);
     z->ny = (signed char)(ny * 100.0);
-    gNumMirrorZones_d1377c++;
+    gNumMirrorAttributeZones++;
     z->nz = (signed char)(nz * 100.0);
 }
 
 // The cull-zone attribute bits in effect at the player / camera (0xd13770, 0xd13774; cleared by
 // 0x75fe80 through int views), one accessor per bit.
 // 0x760840
-bool CamCloseInForPlayer() { return ((unsigned char)g_d13770 & 0x1) ? true : false; }
+bool CamCloseInForPlayer() { return ((unsigned char)gCurrentFlags_Player & 0x1) ? true : false; }
 // 0x760850
-bool CamStairsForPlayer() { return ((unsigned char)g_d13770 & 0x2) ? true : false; }
+bool CamStairsForPlayer() { return ((unsigned char)gCurrentFlags_Player & 0x2) ? true : false; }
 // 0x760880
-bool Func_760880() { return ((g_d13770 & 0x100) != 0) ? true : false; }
+bool PoliceAbandonCars() { return ((gCurrentFlags_Player & 0x100) != 0) ? true : false; }
 // 0x7608a0
-bool Func_7608a0() { return ((g_d13770 & 0x8000) != 0) ? true : false; }
+bool FewerCars() { return ((gCurrentFlags_Player & 0x8000) != 0) ? true : false; }
 // 0x7608b0
-bool Func_7608b0() { return ((g_d13770 & 0x400) != 0) ? true : false; }
+bool FewerPeds() { return ((gCurrentFlags_Player & 0x400) != 0) ? true : false; }
 // 0x7608d0
-bool WheelEffectsInterior() { return ((unsigned char)gUnderWaterFlags_75d & 0x8) ? true : false; }
+bool WheelEffectsInterior() { return ((unsigned char)gCurrentFlags_Camera & 0x8) ? true : false; }
 // 0x7608e0
-bool PlayerNoRain() { return ((unsigned char)g_d13770 & 0x8) ? true : false; }
+bool PlayerNoRain() { return ((unsigned char)gCurrentFlags_Player & 0x8) ? true : false; }
 // 0x7608f0
-bool DoExtraAirResistanceForPlayer() { return ((g_d13770 & 0x4000) != 0) ? true : false; }
+bool DoExtraAirResistanceForPlayer() { return ((gCurrentFlags_Player & 0x4000) != 0) ? true : false; }
 // 0x760900
-bool Func_760900(float p1, float p2, float p3, float p4, float p5, float p6, float p7, float p8,
+bool DeadCode_760900(float p1, float p2, float p3, float p4, float p5, float p6, float p7, float p8,
                  float p9, float p10) {
     float v = (p1 - p3) * (p6 - p4) - (p2 - p4) * (p5 - p3);
     if (v < 0.0f)
@@ -2496,19 +2480,18 @@ bool Func_760900(float p1, float p2, float p3, float p4, float p5, float p6, flo
     v = (p4 - p10) * (p1 - p9) - (p3 - p9) * (p2 - p10);
     return v >= 0.0f;
 }
-int Func_760130(CVector p);                         // 0x760130 the cull-zone attribute bits at p
 char gMilitaryZonesDisabled; // 0xd13785 name: Android CCullZones::bMilitaryZonesDisabled
 // every 8 frames: camera bits (frame 2) and player bits (frame 6, bit 12 makes the player do 5)
 // 0x7609e0
-void Func_7609e0() {
+void UpdateCullZones() {
     CVector tmp;
     switch (CTimer::m_FrameCounter & 7) {
         case 2:
-            gUnderWaterFlags_75d = Func_760130(*gCamera.GetGameCamPosition());
+            gCurrentFlags_Camera = FindAttributesForCoors(*gCamera.GetGameCamPosition());
             break;
         case 6:
-            g_d13770 = Func_760130(*FindPlayerCoors(&tmp, -1));
-            if (!gMilitaryZonesDisabled && (g_d13770 & 0x1000) && ((CPed*)FindPlayerPed(-1))->IsAlive())
+            gCurrentFlags_Player = FindAttributesForCoors(*FindPlayerCoors(&tmp, -1));
+            if (!gMilitaryZonesDisabled && (gCurrentFlags_Player & 0x1000) && ((CPed*)FindPlayerPed(-1))->IsAlive())
                 ((CPed*)FindPlayerPed(-1))->RaiseWantedLevel(5);
             break;
     }
@@ -2519,11 +2502,11 @@ void Func_7609e0() {
 void AddCullZone(const CVector* c, float ax, float ay, float zb, float bx, float by, float zt,
                  unsigned flags) {
     if ((signed char)flags < 0 || (flags & 0x800)) {
-        AddAttribZone_760660(c, ax, ay, zb, bx, by, zt, (unsigned short)flags);
+        AddTunnelAttributeZone(c, ax, ay, zb, bx, by, zt, (unsigned short)flags);
         flags &= 0xf77f;
     }
     if ((short)flags) {
-        CCullZone* z = &gCullZones_d0dc08[gNumCullZones];
+        CCullZone* z = &gAttributeZones[gNumCullZones];
         SetZone_760(z, c, ax, ay, zb, bx, by, zt);
         gNumCullZones++;
         z->flags = (unsigned short)flags;
@@ -2542,9 +2525,9 @@ float g_d0c494 = g_94d508 * 10.0; // 0xd0c494
 float g_94d6bc = 0.0004f; // 0x94d6bc
 // 0x89cec0 target: ??__Eg_d0d094@@YAXXZ
 float g_d0d094 = g_94d6bc * 10.0; // 0xd0d094
-// 0x89cee0 target: ??__EgWeatherAudio_94d6c8@@YAXXZ
-// 0x89e0d0 target: ??__FgWeatherAudio_94d6c8@@YAXXZ
-CAEWeatherAudioEntity gWeatherAudio_94d6c8; // 0x94d6c8
+// 0x89cee0 target: ??__EgWeatherAudio@@YAXXZ
+// 0x89e0d0 target: ??__FgWeatherAudio@@YAXXZ
+CAEWeatherAudioEntity gWeatherAudio; // 0x94d6c8
 
 // 0x7586c0
 CStencilShadowObject::CStencilShadowObject() {}
@@ -2566,7 +2549,7 @@ bool SetNormalisedDir_7597b0(RwMatrix** a) {
 }
 
 // 0x75a570
-CStencilShadowObject* FindOrTakeRec_75a570(CEntity* id, int kind, bool search) {
+CStencilShadowObject* FindOrTakeRec(CEntity* id, int kind, bool search) {
     if (search)
         for (CStencilShadowObject* r = gStencilShadowUsedList; r; r = r->next)
             if (r->id == id)
@@ -2578,7 +2561,7 @@ CStencilShadowObject* FindOrTakeRec_75a570(CEntity* id, int kind, bool search) {
 }
 
 // 0x75a5c0
-void ReleaseRec_75a5c0(int id) {
+void ReleaseRec(int id) {
     for (CStencilShadowObject* r = gStencilShadowUsedList; r; r = r->next)
         if ((intptr_t)r->id == id) {
             r->Release();
@@ -2600,12 +2583,11 @@ CWaterCannon::~CWaterCannon() {}
 // 0x89e0b0 target: ??__FgWaterCannons@@YAXXZ
 CWaterCannon gWaterCannons[3]; // 0xd0c498 name: Android CWaterCannons::aCannons
 
-CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 // 0x75cdc0
-void Func_75cdc0() {
+void SetWeatherToAppropriateTypeNow() {
     CVector p;
     FindPlayerCoors(&p, -1);
-    SetWeatherRegion_75cc60(&p);
+    UpdateWeatherRegion(&p);
     signed char* c;
     switch (gWeatherRegion) {
         case 1: c = gWeatherTypesListLA; break;
@@ -2637,7 +2619,7 @@ void RegisterOneWindModifier(float x, float y, float z, int w, float r) {
     t[3] = sqrtf(t[3]);
     if (!(t[3] < 200.0))
         return;
-    tWindModifier& e = gWindModifiers_d0d110[n];
+    tWindModifier& e = gWindModifiers[n];
     e.x = x;
     e.y = y;
     e.z = z;
@@ -2647,7 +2629,7 @@ void RegisterOneWindModifier(float x, float y, float z, int w, float r) {
 }
 
 // 0x75f160
-float Func_75f160(float* a, float* b) {
+float DeadCode_75f160(float* a, float* b) {
     return (b[0] - a[0]) / (b[1] - a[1]);
 }
 
@@ -2661,17 +2643,17 @@ CVector* CCullZone::FindCenter(CVector* out) {
 }
 
 // 0x760860
-unsigned char Cam1stPersonForPlayer() { return (((unsigned char)g_d13770 & 0x4) != 0); }
+unsigned char Cam1stPersonForPlayer() { return (((unsigned char)gCurrentFlags_Player & 0x4) != 0); }
 
 // name unverified: cull-zone attribute 0x10; Android has CCullZones::NoPolice and PoliceAbandonCars, 0x10 recalled as NoPolice
 // 0x760870
-unsigned char NoPolice() { return (((unsigned char)g_d13770 & 0x10) != 0); }
+unsigned char NoPolice() { return (((unsigned char)gCurrentFlags_Player & 0x10) != 0); }
 
 
 // Reads a count, then that many geometries (each a chunk 0xf + RpGeometryStreamRead) into a new array.
 // Operands in the original: arr in ebx, stream in edi; returns arr, or 0 on failure.
 // 0x760be0
-IntArrayDraft* Func_760be0(IntArrayDraft* arr, RwStream* stream) {
+IntArrayDraft* StreamReadGeometryArray(IntArrayDraft* arr, RwStream* stream) {
     int size = 0;
     int ver = 0;
     int count = 0;
@@ -2702,4 +2684,4 @@ IntArrayDraft* Func_760be0(IntArrayDraft* arr, RwStream* stream) {
 
 // Constant-return routines retained by retail; original owning type is unestablished.
 // 0x760bd0
-char Func_760bd0() { return 1; }
+char DeadCode_760bd0() { return 1; }

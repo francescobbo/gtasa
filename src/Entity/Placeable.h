@@ -15,7 +15,7 @@ struct CSimpleTransform {                        // 0x10
     void UpdateMatrix(CMatrix* m);               // 0x5600f0 translation, then rotation about z
     void UpdateRwMatrix(RwMatrix* rw);            // 0x560070 the same into a RenderWare matrix
     void SetFromMatrix(CMatrix* m);                // 0x55fc60 this = the matrix's position and heading
-    void Func_560130(const CSimpleTransform* t); // 0x560130 this = the inverse transform of t
+    void Invert(const CSimpleTransform* t); // 0x560130 this = the inverse transform of t
     CVector* GetRight(CVector* out);             // 0x41db10 (cos, sin, 0) of the heading
     CVector* GetForward(CVector* out);           // 0x41db50 (-sin, cos, 0) of the heading
     CVector* GetPos() { return (CVector*)this; } // x, y, z read as a CVector (the placeable's position until it has a matrix)
@@ -25,7 +25,7 @@ struct CSimpleTransform {                        // 0x10
 };
 // point v transformed by a simple transform t (rotation about z by heading, then translation)
 void TransformSimple(CVector* out, const CSimpleTransform* t, const CVector* v); // 0x55fe30
-void Func_55fff0(CVector* out, int n, CSimpleTransform* t, CVector* in); // 0x55fff0 n vectors rotated by t's heading
+void TransformVectorsSimple(CVector* out, int n, CSimpleTransform* t, CVector* in); // 0x55fff0 n vectors rotated by t's heading
 void TransformVectors(CVector* out, int n, CMatrix* m, CVector* in);          // 0x55fac0 n vectors through the matrix (Physical.cpp)
 class CPlaceable;
 // a CMatrix in the list at 0xc01600, with its owner and list links (FindPlayer.cpp 0x55fcb0, 0x55fcc0)
@@ -42,7 +42,7 @@ struct CMatrixLink : CMatrix {
 struct CMatrixLinkList {
     void Init(int n);               // 0x55fcc0 (name from behaviour)
     CMatrixLink* AddToList();       // 0x55f850
-    void Func_55f730(CMatrixLink* link); // 0x55f730 links link at the front of the used list (no unlink)
+    void DeadCode_55f730(CMatrixLink* link); // 0x55f730 links link at the front of the used list (no unlink)
     void MoveToList1(CMatrixLink* link); // 0x55f8a0 moves link to the front of the used list (gta-reversed, by behaviour)
     void MoveToList2(CMatrixLink* link); // 0x55f8d0 moves link to the front of the keep list (gta-reversed, by behaviour)
     void MoveToFreeList(CMatrixLink* link); // 0x55f910 moves link to the front of the free list (gta-reversed, by behaviour)

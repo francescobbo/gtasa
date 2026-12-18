@@ -38,8 +38,8 @@ CPed* GetAttractorPed(char* fx);  // 0x61fac0 (returns the ped using a scripted 
 bool AreAudioFloatsEqual(float a, float b, float tol);                                                                           // 0x4fa550 |a - b| within tol
 bool Func_6399d0(CTask* t);                                                                                                      // 0x6399d0 type 900 or 926
 static inline CVector* GetPosition_4701d0(CPlaceable* p) { return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement; } // as 0x4701d0 (a thiscall), inlined
-bool Func_610fd0(CEntity* ped, CVector* target, CEntity* e, float* len);                                                         // 0x610fd0
-bool Func_60ed80(CVector* a, CVector* b, CEntity* e);                                                                            // 0x60ed80
+bool GetIsLineOfSightClearForPed(CEntity* ped, CVector* target, CEntity* e, float* len);                                                         // 0x610fd0
+bool GetIsLineOfSightClear(CVector* a, CVector* b, CEntity* e);                                                                            // 0x60ed80
 // 0x623150
 bool CPedAcquaintanceScanner::Func_623150(CPed* ped, int type, CPed* other) {
     switch (type) {

@@ -280,7 +280,7 @@ static float Wrap_5fc40e(float v, float pi) {
 // 0x5fc460
 // Is the bearing from this ped to `other` out of the window `limit` around the heading (+0x558)?
 // Draft: the x87 compare flags packed into the original's return value are reduced to a bool.
-bool CPed::Func_5fc460(CEntity* other, float limit) {
+bool CPed::CanSeeEntity(CEntity* other, float limit) {
     CVector* a = PosOf_5fd(other);
     CVector* b = PosOf_5fd(this);
     float pi = (float)6.2831854820251465;
@@ -567,7 +567,7 @@ float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x
 
 // Field offsets follow the original object layout.
 // 0x5fd2b0
-bool CPed::Func_5fd2b0(CEntity* other, bool flag) {
+bool CPed::OurPedCanSeeThisEntity(CEntity* other, bool flag) {
     CEntity* self = (CEntity*)this;
     CVector* sp = PosOf_5fd(self);
     CVector* op = PosOf_5fd(other);
@@ -624,7 +624,7 @@ void CPed::SortEntitiesByDistance(CEntity** arr, int lo, int hi) {
 }
 
 // 0x5fd6a0
-long double CPed::Func_5fd6a0(float param_2) {
+long double CPed::WorkOutHeadingForMovingFirstPerson(float param_2) {
     int iVar1;
     float fVar2;
     short sVar3;

@@ -38,12 +38,12 @@ public:
     void Func_5fabd0(CTask* task, int slot);     // 0x5fabd0 the secondary task of a slot
     CPedIntelligence* Func_5fac20(unsigned char flags); // 0x5fac20 the dtor, then the delete when bit 0 is set
     char* GetEffectInUse();                                                  // 0x61dcb0
-    void SetPedDecisionMakerTypeInGroup(int a0);
-    void SetHearingRange(float a0); // 0x61cf00
-    void SetSeeingRange(float a0); // 0x61cf10
-    void SetEffectInUse(char* a0);                                           // 0x61dcc0
+    void SetPedDecisionMakerTypeInGroup(int type);
+    void SetHearingRange(float range); // 0x61cf00
+    void SetSeeingRange(float range); // 0x61cf10
+    void SetEffectInUse(char* effect);                                           // 0x61dcc0
     void RestorePedDecisionMakerType();
-    void SetPedDecisionMakerType(int a0); // 0x61ce70
+    void SetPedDecisionMakerType(int type); // 0x61ce70
     bool IsInterestingEntity(CEntity* entity); // 0x61e490 (name from gta-reversed)
     CTask* GetTaskSwim();               // 0x61d410 the active simple task if it has type 0x518
     CTask* GetTaskJetPack();            // 0x61d4b0 the same with type 0x517, players only
@@ -54,7 +54,7 @@ public:
     void AddTaskEventResponseNonTemp(CTask* t, int a);  // 0x61d1a0 primary slot 2
     void AddTaskPrimaryMaybeInGroup(CTask* t, bool b); // 0x61d1c0 the task as a script command (a group member's through the group)
     CTask* FindTaskInAnySlot(int type);       // 0x61d280 in primary slots 4, 3, 1, 2
-    CVehicle* Func_61e0c0();            // 0x61e0c0 the vehicle of the enter-car / car-drive task (NULL: none)
+    CVehicle* IsInACarOrEnteringOne();            // 0x61e0c0 the vehicle of the enter-car / car-drive task (NULL: none)
     CTask* GetTaskFighting();               // 0x61d2d0 primary slot 0 if type 0x3f8
     CTask* GetActivePrimaryTask();               // 0x4c1580 the first non-null of primary[0], [1], [2], else primary[2]
     CTask* GetTaskUseGun();               // 0x61d310 primary slot 0 if type 0x3f9
@@ -64,8 +64,8 @@ public:
     void Func_4c15f0(class CEvent* e);  // 0x4c15f0 the event group's Remove
     void Func_4c1610(bool onlyScript);  // 0x4c1610 the event group's RemoveInvalidEvents
     void ClearTaskDuckSecondary();                 // 0x61d740
-    void Func_61e620(class CEntity* e); // 0x61e620
-    bool Func_61e690(class CEntity* e); // 0x61e690
+    void AddInterestingEntity(class CEntity* e); // 0x61e620
+    bool RemoveInterestingEntity(class CEntity* e); // 0x61e690
     bool IsPedGoingForCarDoor();                 // 0x61e750
     void SetTaskDuckSecondary(int a0);           // 0x61d5d0
     bool TestForStealthKill(class CEntity* e, bool b); // 0x61e200
@@ -75,7 +75,7 @@ public:
     CTask* GetTaskDuck(char a);         // 0x61d440
     CTask* GetTaskClimb();               // 0x61d520 the active simple task if type 0xfe
     int GetMoveStateFromGoToTask();                  // 0x61e170
-    void RecordEventForScript(int a, int b);     // 0x61e440
+    void RecordEventForScript(int eventId, int priority);     // 0x61e440
     void ProcessStaticCounter();                 // 0x621bd0 stuck check
     void ProcessAfterProcCol();                 // 0x61dcd0 the active simple task's SetPedPosition
     void LookAtInterestingEntities();                 // 0x61e4c0 looks at interesting entities
@@ -121,9 +121,9 @@ public:
     CVector m_vecLastPedPosDuringDamageEntity;                                                                                      // +0x27c the last position (0x621bd0)
     CEntity* m_apInterestingEntities[3];                                                                    // +0x288 (name from gta-reversed; zeroed by the ctor 0x6236b0)
     void Func_651390(int a0);                                                                               // 0x651390 GetTaskSecondary(a0) on the task manager (+0x4)
-    void Func_41cd50(CTask* task, int a);                                                                    // 0x41cd50 the task manager's SetTask(task, 3, a)
-    void Func_41cd70(CTask* task, int a);                                                                    // 0x41cd70 the task manager's SetTask(task, 4, a)
-    void Func_41cda0(CEvent* event, bool a);                                                                  // 0x41cda0 the event group's Add(event, a)
+    void AddTaskPrimary(CTask* task, int force);  // 0x41cd50 the task manager's SetTask(task, 3, force)
+    void AddTaskDefault(CTask* task, int force);  // 0x41cd70 the task manager's SetTask(task, 4, force)
+    void AddEvent(CEvent* event, bool forcePersistence);  // 0x41cda0 the event group's Add(event, forcePersistence)
     CPedIntelligence(CPed* ped);                                                                            // 0x6236b0
     static void* operator new(size_t size);                                                                 // 0x623a90 takes the next slot of the pool (0xc018d8), the size is ignored
     ~CPedIntelligence();                                                                                    // 0x6238f0

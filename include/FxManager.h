@@ -12,27 +12,27 @@ class CPlaceable;
 // the particle effects front end at 0xb125e0: 17 named particle systems (prt_*), entity effects
 class CFx {
 public:
-    CFx* Func_4a4bc0();                       // 0x4a4bc0 the out-of-line ctor: only m_entityFx has one (Fx/CFx.cpp)
-    void Func_4a4be0(RwCamera_fx* camera, float dt); // 0x4a4be0 gFxManager.Update
-    void Func_4a4c00(RwCamera_fx* camera, bool a1);
-    void Func_4a4fe0(int quality); // 0x4a4fe0 sets field_54
+    CFx* ConstructEntityFxList();                       // 0x4a4bc0 the out-of-line ctor: only m_entityFx has one (Fx/CFx.cpp)
+    void Update(RwCamera_fx* camera, float dt); // 0x4a4be0 gFxManager.Update
+    void Render(RwCamera_fx* camera, bool a1);
+    void SetFxQuality(int quality); // 0x4a4fe0 sets field_54
     int GetFxQuality();            // 0x4a4ff0 (the getter of field_54)
-    int Func_4a0930(int i);        // 0x4a0930 [this+0x5c] + i * 0x20 + 0xb4: dead (no caller, no vtable), the class is a guess
-    void Func_4a4c10();
+    int DeadCode_4a0930(int i);        // 0x4a0930 [this+0x5c] + i * 0x20 + 0xb4: dead (no caller, no vtable), the class is a guess
+    void InitStaticSystems();
     void ExitStaticSystems();
-    bool Func_4a5030();
+    bool Init();
     void Reset();
-    void Func_4a4ef0(RwMatrix* outMatrix, CVector* pos, CVector* dir);                            // 0x4a4ef0
+    void CreateMatFromVec(RwMatrix* outMatrix, CVector* pos, CVector* dir);                            // 0x4a4ef0
     void AddDebris(CVector* pos, unsigned char* rgba, float size, int n);                       // 0x4a5de0
-    void Func_4a6020(CVector* pos, unsigned* color, float size, int n);                           // 0x4a6020
+    void AddGlass(CVector* pos, unsigned* color, float size, int n);                           // 0x4a6020
     void AddWater(CVehicle* vehicle, CVector point, int force, bool submerged, float brightness); // 0x4a6200
     void AddWheelGrass(CVehicle* vehicle, CVector point, int slow, float brightness);               // 0x4a6600
     void AddWheelGravel(CVehicle* vehicle, CVector point, int slow, float brightness);               // 0x4a68a0
     void AddWheelMud(CVehicle* vehicle, CVector point, bool slow, float brightness);              // 0x4a6b30
     void AddWheelSand(CVehicle* vehicle, CVector point, bool slow, float brightness);              // 0x4a6dd0
     void AddWheelDust(CVehicle* vehicle, CVector point, bool slow, float brightness);              // 0x4a71a0
-    void Func_4a7570(CVector* pos);                                                               // 0x4a7570
-    void Func_4a7600(CPlaceable* param_1, CVector* param_2, CVector* param_3, char param_4);              // 0x4a7600
+    void TriggerWaterHydrant(CVector* pos);                                                               // 0x4a7570
+    void TriggerGunshot(CPlaceable* param_1, CVector* param_2, CVector* param_3, char param_4);              // 0x4a7600
     void TriggerWaterSplash(CVector* pos);                                                               // 0x4a7890 (water_splash_big)
     void TriggerBulletSplash(CVector* pos);                                                               // 0x4a7920 (water_splash)
     void TriggerFootSplash(CVector* pos);                                                               // 0x4a79b0 (water_splsh_sml)
@@ -42,10 +42,10 @@ public:
     void AddBlood(CVector* pos, CVector* dir, int n, float light);                   // 0x4a50a0 (defined in Fx/CFx.cpp as another view's method)
     void AddTyreBurst(CVector* pos, CVector* normal);                                     // 0x4a58b0
     void AddBulletImpact(CVector* pos, CVector* normal, int surface, int n, float light); // 0x4a59c0
-    void Func_4a5cc0(CVector* pos, CVector* vel, int arg3);                               // 0x4a5cc0
-    void Func_4a53f0(CVector* pos, CVector* dir, int count, float speed);                 // 0x4a53f0 (prt_blood burst)
-    void Func_4a7a70(CEntity* entity, const char* name, CVector* offset, RwMatrix_fx* rwMatrix);
-    void Func_4a7b10(CEntity* entity);
+    void AddPunchImpact(CVector* pos, CVector* vel, int arg3);                               // 0x4a5cc0
+    void AddWood(CVector* pos, CVector* dir, int count, float speed);                 // 0x4a53f0 (prt_blood burst)
+    void CreateEntityFx(CEntity* entity, const char* name, CVector* offset, RwMatrix_fx* rwMatrix);
+    void DestroyEntityFx(CEntity* entity);
     void ExitEntitySystems(); // 0x4a7b60
     void Exit();
     CFxSystem* prt_blood;            // +0x0

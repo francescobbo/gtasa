@@ -12,4 +12,4 @@ struct CScriptedBrainEntry {
     CTask* task;
 };
 typedef char CScriptedBrainEntry_size_check[sizeof(CScriptedBrainEntry) == 0x10 || sizeof(void*) != 4 ? 1 : -1];
-extern CScriptedBrainEntry gScriptedBrains_ca6108[48]; // 0xca6108
+extern CScriptedBrainEntry gScriptedBrains[48]; // 0xca6108

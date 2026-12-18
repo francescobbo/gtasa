@@ -2729,7 +2729,7 @@ bool __stdcall PointInTriangle_4110a0(const CVector* p, const CVector* tri) {
 
 // distance of p from the line through a and b
 // 0x411380
-float DistToLine_411380(const CVector* a, const CVector* b, const CVector* p) {
+float DistToInfiniteLine(const CVector* a, const CVector* b, const CVector* p) {
     float lx = b->x - a->x, ly = b->y - a->y, lz = b->z - a->z;
     float px = p->x - a->x, py = p->y - a->y, pz = p->z - a->z;
     float d = pz * lz + lx * px + ly * py;

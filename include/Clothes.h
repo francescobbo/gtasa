@@ -37,3 +37,5 @@ typedef char CClothesPrev_size_check[sizeof(CClothesPrev) == 0x78 || sizeof(void
 extern CClothesPrev gClothesModels_c4a2a8; // 0xc4a2a8
 class CPed;
 void RebuildPlayerClothes(CPed*, char); // 0x5bc1d0
+int Func_5bbd20(int a); // 0x5bbd20
+extern CClothes gSavedClothes; // 0xb12040 the player's clothes saved before the shop (CShopping::StoreClothesState)

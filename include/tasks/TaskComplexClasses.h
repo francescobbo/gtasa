@@ -76,9 +76,9 @@ public:
     CTask* ControlSubTask(CPed*);
     void LookBeyondTarget(class CPed* ped);                  // 0x6942d0 the ped looks at a point beyond the target
     void AbortLook(class CPed* ped);                  // 0x6944b0 that look aborted
-    void Func_6997f0(CColSphere* sphere, CEntity** entities); // 0x6997f0 the sphere round up to 16 entities
-    void Func_699cb0(class CPed* ped, CColSphere* sphere);    // 0x699cb0 the sphere round the entity, at the ped's z
-    void Func_699d20(class CPed* ped);                  // 0x699d20
+    void ComputeSphere(CColSphere* sphere, CEntity** entities); // 0x6997f0 the sphere round up to 16 entities
+    void ComputeAvoidSphere(class CPed* ped, CColSphere* sphere);    // 0x699cb0 the sphere round the entity, at the ped's z
+    void ComputeDetourTarget(class CPed* ped);                  // 0x699d20
     CEntity* field_c;                                   // +0xc the entity (referenced)
     int move_state;                                       // +0x10 move state
     CVector start_pos;                                   // +0x14 the ped's position at the start
@@ -108,7 +108,7 @@ public:
     CTask* ControlSubTask(CPed* p);                                         // 0x69cc20
     void EndLookAt(CPed* ped);                                           // 0x693ad0 ends its look-at
     void StartLookAt(CPed* ped);                                           // 0x693fe0 starts a look-at towards the target
-    void Func_693bd0(CColSphere* sphere, CPed** peds);                           // 0x693bd0 the sphere round the peds
+    void ComputeSphere(CColSphere* sphere, CPed** peds);                           // 0x693bd0 the sphere round the peds
     void ComputeRouteRoundSphere(CEntity* e, CColSphere* sphere);                               // 0x693f50 the sphere at the entity's height, then the clip test (gta-reversed, by behaviour)
     bool NearbyPedsInSphere(CPed* ped, CColSphere* sphere, CPed** cands, CPed** group); // 0x69c9c0 (gta-reversed, by behaviour)
     void ComputeAvoidSphere(CPed* ped, CColSphere* sphere);                             // 0x69ca60 the sphere round the peds in the way (gta-reversed, by behaviour)
@@ -147,10 +147,10 @@ public:
     int ValidNodes();                                                                                              // 0x693740 1 when the last and the next node are both set and differ (gta-reversed, by behaviour)
     void ComputeTargetPos(CPed* ped, CVector* out, int* node);                                                           // 0x693780 the point at the node, 1 above (this unused)
     float GetDistSqOfClosestPathNodeToPed(CPed* ped);                                                                                   // 0x693810 the smaller squared distance from the ped to the last and the next node (gta-reversed, by behaviour)
-    __declspec(noinline) bool Func_69c8e0(CPed* ped, int* node);                                                    // 0x69c8e0
+    __declspec(noinline) bool ScanForBlockedNode(CPed* ped, int* node);                                                    // 0x69c8e0
     float GetHeadingToNode(CPed* ped);                                                                                   // 0x6995b0 the heading to the node
-    CTask* Func_69c650(CPed* ped, int type);                                                                        // 0x69c650 a sub task of that type
-    int Func_699510(CVector* p, CEntity* e);                                                                        // 0x699510
+    CTask* CreateSubTask(CPed* ped, int type);                                                                        // 0x69c650 a sub task of that type
+    int ScanForBlockedNodeByEntity(CVector* p, CEntity* e);                                                                        // 0x699510
     void ScanForBlockedNodes(CPed* ped);                                                                                    // 0x69f7d0 (gta-reversed, by behaviour)
 
     // The unions alias one slot under the names the units use (different access widths, same offsets).
@@ -199,7 +199,7 @@ public:
     int ShouldPursuePlayer(CPed* ped);          // 0x694990 (gta-reversed, by behaviour)
     void LookForCarAlarms(CPed* ped);         // 0x6949f0 (gta-reversed, by behaviour)
     void LookForStolenCopCars(CPed* ped);         // 0x694af0 (gta-reversed, by behaviour)
-    bool Func_694b60(CPed* ped);         // 0x694b60
+    bool LookForCriminals(CPed* ped);         // 0x694b60
 
     CTask* m_pGoToPointAndStandStillTask; // +0x28, owned
     CTaskTimer field_2c; // +0x2c scan timer (start, length, set, reset; +0x2c-+0x35); +0x44-+0x4d look like another
@@ -562,7 +562,7 @@ public:
     CTask* CreateFirstSubTask(CPed* ped);          // 0x65a070
     CTask* ControlSubTask(CPed* ped);              // 0x65a370
     CTask* CreateSubTask(int type, CPed* ped);       // 0x651fd0 the sub task of a type
-    static void __stdcall Func_651f80(CVehicle* veh); // 0x651f80 (uses no this; ret 4)
+    void StopVehicle(CVehicle* veh); // 0x651f80
     int m_nWeaponType;                                  // +0xc (gta-reversed, by use)
     CTaskTimer timer; // +0x10
 };
@@ -891,7 +891,7 @@ public:
     bool MakeAbortable(CPed*, int, CEvent*); // 0x6a3f30
     CTask* CreateNextSubTask(CPed*);        // 0x6a87f0
     CTask* CreateFirstSubTask(CPed*);       // 0x6a3fc0
-    void* Func_6a87c0(unsigned char flags); // 0x6a87c0 deleting dtor (vtable slot 0)
+    void* ScalarDeletingDtor(unsigned char flags); // 0x6a87c0 deleting dtor (vtable slot 0)
     void SetDownTime(int a);               // 0x6a3ee0 (gta-reversed, by behaviour)
     int IsFalling();                     // 0x6a3f10 (gta-reversed, by behaviour)
     CTask* Func_6a4050(int type);          // 0x6a4050
@@ -913,16 +913,21 @@ public:
     bool MakeAbortable(CPed*, int, CEvent*); // 0x6a4220
     CTask* CreateFirstSubTask(CPed*);       // 0x6a42b0
     CTaskSimpleFall* Func_6a4340(int taskType);       // 0x6a4340
-    void* Func_6a8880(unsigned char flags); // 0x6a8880 deleting dtor (vtable slot 0)
+    void* ScalarDeletingDtor(unsigned char flags); // 0x6a8880 deleting dtor (vtable slot 0)
     int field_c;                           // +0xc
     int field_10;                          // +0x10
 };
 
 class CTaskComplexFallToDeath : public CTaskComplex { // vtable 0x8bb754
 public:
+    // Android TaskJumpFall.h (0x948de8-0x948df4)
+    static float ms_NearEdgeDist;
+    static float ms_FallVerticalDistance;
+    static const float ms_PedChestHeightOffset;
+    static const float ms_PedShinHeightOffset;
     ~CTaskComplexFallToDeath() {}
     CTaskComplexFallToDeath(unsigned char, int*, unsigned char, unsigned char); // 0x6a47e0
-    void* Func_6a9230(unsigned char flags); // 0x6a9230 deleting dtor (vtable slot 0)
+    void* ScalarDeletingDtor(unsigned char flags); // 0x6a9230 deleting dtor (vtable slot 0)
     int GetTaskType();
     CTask* Clone();
     bool MakeAbortable(CPed*, int, CEvent*);
@@ -990,6 +995,7 @@ typedef char CTaskComplexFleeAnyMeans_size_check[sizeof(CTaskComplexFleeAnyMeans
 
 class CTaskComplexFleeEntity : public CTaskComplex { // vtable 0x8ba844
 public:
+    static float ms_fSafeDistance; // 0x9484c8 (android CTaskComplexFleeEntity::ms_fSafeDistance; defined in Events/EventHandler.cpp)
     CTask* ControlSubTask(CPed* p);     // 0x6837b0
     CTask* CreateFirstSubTask(CPed* p); // 0x6836a0
     CTask* CreateSubTask(int taskType);  // 0x6835f0 sub-task factory
@@ -1116,7 +1122,7 @@ public:
     bool CanGoStraightThere(CPed* ped, CVector* a, CVector* b, float maxDist);                     // 0x698ed0 a walkable step (gta-reversed, by behaviour)
     CTask* AdvanceRouteAndAbortSecondaryTask(CPed* ped);                                                             // 0x69daf0 (CreateNextSubTask of this, then the ped's task manager at +0x47c+4)
     void ComputePathNodes(CPed* ped);                                                            // 0x698f80 computes the route (gta-reversed, by behaviour)
-    void Func_693240();                                                                     // 0x693240
+    void ComputeRoute();                                                                     // 0x693240
     float CalcBlendRatio(CPed* ped, bool toNext);                                              // 0x698d20 the move ratio near a turn point (gta-reversed, by behaviour)
     int CalcGoToTaskType(CPed* ped, int type);                                                   // 0x698b60 the subtask type for the current point (turn slow-down) (gta-reversed, by behaviour)
     CVector GetLastWaypoint(CPed* ped);                                                         // 0x693180 the previous point (the ped at the start) (gta-reversed, by behaviour)
@@ -1224,8 +1230,8 @@ public:
     ~CTaskComplexGangFollower();                                                                                 // 0x6872a0
     CTask* Clone();                                                                                              // 0x687390
     int GetTaskType();
-    CVector GetFollowOffset();                       // 0x687420 the follow offset (world space)
-    void Func_687570(char a0);                   // 0x687570 sets bit2 of +0x3d
+    void CalculateOffsetPosition(CVector& out);                       // 0x687420 the follow offset (world space)
+    void SetFollowLeader(char followLeader);     // 0x687570 sets bit2 of +0x3d (android m_followLeader)
     bool MakeAbortable(CPed* a, int b, CEvent* c); // 0x687320
     CTask* CreateNextSubTask(CPed* p);            // 0x68f230
     CTask* CreateFirstSubTask(CPed* p);           // 0x68f5e0
@@ -1244,10 +1250,8 @@ public:
     unsigned char bit4 : 1;
     unsigned char : 3;
     char pad_3e[2];
-    int timer_start;  // +0x40 timer start
-    int timer_interval;  // +0x44 timer interval
-    char timer_started; // +0x48 timer started
-    char field_49; // +0x49
+    CTaskTimer m_exhaleTimer;                    // +0x40 Android TaskGangs.cpp
+    static int ms_nUseClimbing;                  // 0x9484d8 (android CTaskComplexGangFollower::ms_nUseClimbing; defined in Events/EventHandler.cpp)
 };
 typedef char CTaskComplexGangFollower_size_check[sizeof(CTaskComplexGangFollower) == 0x4c || sizeof(void*) != 4 ? 1 : -1];
 
@@ -2149,7 +2153,7 @@ public:
     CTask* CreateFirstSubTask(CPed* p); // 0x63ac00
     CTask* Clone();                    // 0x63b1c0
     ~CTaskComplexPlayHandSignalAnim(); // 0x63b620
-    CTaskComplexPlayHandSignalAnim(int, float);
+    CTaskComplexPlayHandSignalAnim(int, float); // 0x63a990
     int GetTaskType();
     CTask* CreateNextSubTask(CPed* p);
     CTask* CreateSubTask(int type); // 0x63a9d0 the stand-still (203) or the pause + signal sequence (425)
@@ -2327,8 +2331,8 @@ public:
     CTask* CloneTasks(void* a, int* idx, void* c); // 0x655060 clone of tasks[*idx] or 0
     void SetClosed(char closed);                   // 0x468520
     void ClearTasks();                            // 0x654f90 deletes the tasks, resets the index and repeat fields
-    CTask* Func_41cd90(); // 0x41cd90 returns tasks[0] at +0x10
-    void Func_41cdb0(); // 0x41cdb0 sets bit 1 in m_RepeatMode at +0x30
+    CTask* GetFirstTask(); // 0x41cd90 returns tasks[0] at +0x10
+    void SetRepeatModeBit1(); // 0x41cdb0 sets bit 1 in m_RepeatMode at +0x30
     char HasTaskOfType(int id);                      // 0x41cdd0 1 when one of tasks[] (non-null) has task type id (vtable slot 4)
     CTask* CreateNextSubTask(CPed*);
     int m_CurrTaskIdx;     // +0xc current index (gta-reversed, by use)

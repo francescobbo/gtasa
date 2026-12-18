@@ -491,10 +491,10 @@ CTask* CTaskComplexArrestPed::CreateFirstSubTask(CPed* p) {
         if (slot->IsTypeMelee()) {
             CPed* pt = p;
             int a;
-            if (pt->Func_5fb3e0(0x19)) {
+            if (pt->DoWeHaveWeaponAvailable(0x19)) {
                 a = 0x19;
             } else {
-                if (!pt->Func_5fb3e0(0x16))
+                if (!pt->DoWeHaveWeaponAvailable(0x16))
                     p->GiveWeapon(0x16, 10, 0);
                 a = 0x16;
             }

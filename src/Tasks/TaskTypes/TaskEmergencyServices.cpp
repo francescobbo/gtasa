@@ -150,7 +150,7 @@ float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x
 float LimitAngle(float a);                                                        // 0x54ca40
 bool GetRopePoint(intptr_t id, float t, CVector* outPos, CVector* outSpeed);              // 0x56bf50 a point along a rope
 bool Func_624a40(CVector* pos);                                                   // 0x624a40
-bool Func_60f820(CEntity* e, CVector* p, float r);                                // 0x60f820
+bool IsEntityBlockingTarget(CEntity* e, CVector* p, float r);                                // 0x60f820
 
 // the matrix position, else the placement's (inlined everywhere)
 static CVector* PosOf(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
@@ -772,7 +772,7 @@ CTask* CTaskComplexMedicTreatInjuredPed::ControlSubTask(CPed* p) {
                     break;
                 for (int i = 0; i < 16; i++) {
                     CPed* other = (CPed*)ped->GetIntelligence()->m_vehicleScanner.m_apEntities[i]; // sic: the scanned vehicles (+0xe0), typed CPed* by the callee
-                    if (other && Func_60f820(other, &m_vecAccidentPosition, 0.125f))
+                    if (other && IsEntityBlockingTarget(other, &m_vecAccidentPosition, 0.125f))
                         return CreateDealWithNextAccidentTask(ped, 0);
                 }
                 CalcTargetPosWithOffset(ped, m_pAccident->m_pPed);

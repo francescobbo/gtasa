@@ -31,6 +31,7 @@
 #include "World.h"
 #include "events/EventGlobalGroup.h"
 #include "Camera.h"
+#include "Maths.h"
 
 // This unit inlines the ctor (0x494050 is its out-of-line copy, in another unit): it saw an inline definition.
 inline CTaskSimplePause::CTaskSimplePause(int duration) : m_PauseIntervalMs(duration) {}
@@ -374,13 +375,8 @@ int CTaskSimplePutDownEntity::GetTaskType() { return 309; }
 
 // 0x6bfc30
 CTaskComplexGoPickUpEntity::CTaskComplexGoPickUpEntity(CEntity* entity, int a)
-    : m_EntityToPickUp(entity), m_AnimGroupId(a) {
-    m_HoldPosition.x = -999.0f;
-    m_HoldPosition.y = 0.0f;
-    m_HoldPosition.z = 0.0f;
-    m_PickUpPosition.y = 0.0f;
-    m_PickUpPosition.z = 0.0f;
-    m_PickUpPosition.x = -999.0f;
+    : m_EntityToPickUp(entity), m_HoldPosition(-999.0f, 0.0f, 0.0f),
+      m_PickUpPosition(-999.0f, 0.0f, 0.0f), m_AnimGroupId(a) {
     if (m_EntityToPickUp)
         m_EntityToPickUp->RegisterReference((CEntity**)&m_EntityToPickUp);
     m_SubTaskStartTimeMs = 0;
@@ -401,114 +397,107 @@ CTaskComplexGoPickUpEntity::~CTaskComplexGoPickUpEntity() {
     }
 }
 
-// Position of a placeable: its matrix at +0x30 when the pointer at +0x14 is set, else the object's own +4 vector.
-static inline float* PosOf_6bed10(CEntity* o) {
-    CMatrixLink* m = o->m_matrix;
-    return m ? &m->pos.x : &o->m_placement.x;
-}
-int gLayoutDraft_949384 = 5000; // 0x949384
-int gLayoutDraft_949388 = 8000; // 0x949388
+// Timeouts and task transitions from Android TaskSecondary.cpp.
+unsigned MAX_GOTO_TIME = 5000; // 0x949384
+unsigned MAX_PICKUP_TIME = 8000; // 0x949388
 void RequestModel(int id, int flags);  // 0x408b00
-float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
 
 // 0x6bfd60
-CTask* CTaskComplexGoPickUpEntity::CreateNextSubTask(CPed* p) {
-    CEntity* ped = (CEntity*)p;
-    if (m_EntityToPickUp == nullptr)
+CTask* CTaskComplexGoPickUpEntity::CreateNextSubTask(CPed* ped) {
+    CTask* task = nullptr;
+    if (!m_EntityToPickUp)
         return nullptr;
-    int type = m_pSubTask->GetTaskType();
-    if (type == 0x134) {
-        m_SubTaskStartTimeMs = gTimeMs;
-        CTaskManager& intel = p->GetIntelligence()->m_TaskMgr;
-        if (intel.GetTaskSecondary(4) != nullptr)
-            return nullptr;
-        intel.SetTaskSecondary(new CTaskSimpleHoldEntity(m_EntityToPickUp, &m_HoldPosition, 6, 1, 0x13e, 0x51, false), 4);
-        return nullptr;
+
+    switch (m_pSubTask->GetTaskType()) {
+    case 0x387: {
+        CVector diff = *PLACEABLE_POS(m_EntityToPickUp) - *PLACEABLE_POS(ped);
+        task = new CTaskSimpleAchieveHeading(atan2(-diff.x, diff.y), 1.0f, 0.001f);
+        break;
     }
-    if (type == 0x386) {
-        float f = 0.6f;
+    case 0x386: {
+        float attachTime = 0.6f;
         if (m_AnimGroupId == 0x51) {
-            float* tp = PosOf_6bed10(m_EntityToPickUp);
-            float sum = m_EntityToPickUp->GetColModel()->m_vecMin.z + tp[2];
-            float pz = PosOf_6bed10(ped)[2];
-            if (sum > pz) {
+            float height = PLACEABLE_POS(m_EntityToPickUp)->z + m_EntityToPickUp->GetColModel()->m_vecMin.z;
+            if (PLACEABLE_POS(ped)->z < height) {
+                attachTime = 0.2f;
                 m_AnimGroupId = 0x53;
-                f = 0.2f;
-            } else if (sum + 0.550000011920929 > pz) {
+            } else if (PLACEABLE_POS(ped)->z < height + 0.55f) {
+                attachTime = 8.0f / 30.0f;
                 m_AnimGroupId = 0x52;
-                f = 0.26666668f;
             }
         }
-        // draft: the original builds the hold-entity base, retags it to CTaskSimplePickUpEntity (0x8bbe68)
-        // and copies field_1c into +0x40 even when the allocation failed (no null check).
-        CTaskSimplePickUpEntity* pk = new CTaskSimplePickUpEntity(m_EntityToPickUp, &m_HoldPosition, 6, 1, 0x13d, m_AnimGroupId, f);
-        if (pk)
-            pk->bone_offset = m_PickUpPosition; // field_40/44/48 are the offset
-        return pk;
+        CTaskSimplePickUpEntity* pickup = new CTaskSimplePickUpEntity(
+            m_EntityToPickUp, &m_HoldPosition, 6, 1, 0x13d, m_AnimGroupId, attachTime);
+        // Android SetTargetOffset takes its vector by value. Keep the copy for register allocation.
+        pickup->bone_offset = CVector(m_PickUpPosition); // sic: unconditional even if allocation failed
+        task = pickup;
+        break;
     }
-    if (type == 0x387) {
-        float* tp = PosOf_6bed10(m_EntityToPickUp);
-        float* pp = PosOf_6bed10(ped);
-        float dx = tp[0] - pp[0];
-        float dy = tp[1] - pp[1];
-        float heading = atan2(-dx, dy); // draft: asm pushes 1.0 and gLayoutDraft_8a1fe0
-        return new CTaskSimpleAchieveHeading(heading, 1.0f, 0.001f);
+    case 0x134:
+        m_SubTaskStartTimeMs = gTimeMs;
+        if (!ped->GetIntelligence()->m_TaskMgr.GetTaskSecondary(4))
+            ped->GetIntelligence()->m_TaskMgr.SetTaskSecondary(
+                new CTaskSimpleHoldEntity(m_EntityToPickUp, &m_HoldPosition, 6, 1, 0x13e, 0x51, false), 4);
+        return nullptr;
     }
-    return nullptr;
+    return task;
 }
 
 // 0x6bfff0
-CTask* CTaskComplexGoPickUpEntity::ControlSubTask(CPed* p) {
-    CPed* ped = p;
+CTask* CTaskComplexGoPickUpEntity::ControlSubTask(CPed* ped) {
     if (m_AnimGroupId != 0 && m_IsAnimBlockReferenced == 0) {
         CAnimBlock* block = gAnimAssocGroups[m_AnimGroupId].block;
         if (block == 0)
             block = CAnimManager::GetAnimationBlock(CAnimManager::GetAnimBlockName(m_AnimGroupId));
         int idx = block - gAnimBlocks;
-        if (block->isLoaded == 0) {
-            RequestModel(idx + 25575, 8);
-        } else {
+        if (block->isLoaded) {
             CAnimManager::AddAnimBlockRef(idx);
             m_IsAnimBlockReferenced = 1;
+        } else {
+            RequestModel(idx + 25575, 8);
         }
     }
-    if (m_pSubTask != nullptr) {
-        int type = m_pSubTask->GetTaskType();
-        if (type == 0x134) {
-            CTaskSimpleHoldEntity* sub = (CTaskSimpleHoldEntity*)m_pSubTask;
-            if (sub->m_pAnimBlendAssociation == 0 && sub->m_bEntityDropped == 0 &&
-                (unsigned)(m_SubTaskStartTimeMs + gLayoutDraft_949388) < gTimeMs) {
-                m_pSubTask->MakeAbortable(p, 1, nullptr);
+    if (m_pSubTask) {
+        switch (m_pSubTask->GetTaskType()) {
+        case 0x387:
+            if (gTimeMs > m_SubTaskStartTimeMs + MAX_GOTO_TIME) {
+                m_pSubTask->MakeAbortable(ped, 1, nullptr);
                 return nullptr;
             }
-        } else if (type == 0x387) {
-            if ((unsigned)(m_SubTaskStartTimeMs + gLayoutDraft_949384) < gTimeMs) {
-                m_pSubTask->MakeAbortable(p, 1, nullptr);
-                return nullptr;
-            }
-            CPad* pad;
-            if (ped->m_playerData != 0 && (pad = ped->GetPad()) != 0) {
-                short padX = pad->GetPedWalkLeftRight();
-                short padY = pad->GetPedWalkUpDown();
-                float padXY[2] = {(float)padX, (float)padY};
-                float fVar11 = ((CVector2D*)padXY)->Magnitude();
-                float fVar3 = 0.0078125;
-                float* pedPos = PosOf_6bed10(ped);
+            if (ped->m_playerData) {
                 CTaskComplexGoToPointAndStandStill* goTo = (CTaskComplexGoToPointAndStandStill*)m_pSubTask;
-                float fVar1 = (float)atan2((double)-(goTo->m_vecTargetPoint.x - pedPos[0]), (double)(goTo->m_vecTargetPoint.y - pedPos[1])); // the heading to the go-to target
-                float angle = GetRadianAngleBetweenPoints(0, 0, -(float)padX, (float)padY) - gCamera.Orientation;
-                if (angle <= fVar1 + 3.1415927410125732) {
-                    if (angle < fVar1 - 3.1415927410125732)
-                        angle += 6.2831854820251465;
-                } else {
-                    angle -= 6.2831854820251465;
-                }
-                if (pad->JumpJustDown() != 0 || pad->SprintJustDown() != 0 ||
-                    (0.75f < fVar11 * fVar3 && 0.7853981852531433 < angle - fVar1)) {
-                    m_pSubTask->MakeAbortable(p, 1, nullptr);
-                    return nullptr;
+                CPad* pad = ped->GetPad();
+                if (pad) {
+                    CVector2D stick;
+                    stick.x = pad->GetPedWalkLeftRight();
+                    stick.y = pad->GetPedWalkUpDown();
+                    float magnitude = stick.Magnitude() / 128.0f;
+                    float heading = atan2(-(goTo->m_vecTargetPoint.x - PLACEABLE_POS(ped)->x),
+                                          goTo->m_vecTargetPoint.y - PLACEABLE_POS(ped)->y);
+                    float angle = GetRadianAngleBetweenPoints(0, 0, -stick.x, stick.y) - gCamera.Orientation;
+                    if (angle > heading + PI)
+                        angle -= TWO_PI;
+                    else if (angle < heading - PI)
+                        angle += TWO_PI;
+
+                    // sic: Steam takes the absolute value of the comparison itself.
+                    if (pad->JumpJustDown() || pad->SprintJustDown() ||
+                        (magnitude > 0.75f && fabs((float)(angle - heading > QUARTER_PI)))) {
+                        m_pSubTask->MakeAbortable(ped, 1, nullptr);
+                        return nullptr;
+                    }
                 }
             }
+            break;
+        case 0x134: {
+            CTaskSimpleHoldEntity* sub = (CTaskSimpleHoldEntity*)m_pSubTask;
+            if (!sub->m_pAnimBlendAssociation && !sub->m_bEntityDropped &&
+                gTimeMs > m_SubTaskStartTimeMs + MAX_PICKUP_TIME) {
+                m_pSubTask->MakeAbortable(ped, 1, nullptr);
+                return nullptr;
+            }
+            break;
+        }
         }
     }
     return m_pSubTask;
@@ -911,32 +900,36 @@ extern float gTimeStep;                                    // 0xc0fd50 the time 
 // referenced (requested when not loaded yet); finish callback 0x6bf930 (pick ups on finish)
 // 0x6c15d0
 void CTaskSimpleHoldEntity::StartAnim(CPed* ped) {
-    if (!m_pAnimBlendHierarchy) {
-        int g = m_nAnimGroupId;
-        if (g && !m_pAnimBlock) {
-            CAnimBlock* block = gAnimAssocGroups[g].block;
+    if (m_pAnimBlendHierarchy) {
+        m_animFlags |= 0x414;
+        m_pAnimBlendAssociation = CAnimManager::BlendAnimation(ped->m_rwObject, m_pAnimBlendHierarchy, m_animFlags, 4.0f);
+    } else {
+        if (m_nAnimGroupId && !m_pAnimBlock) {
+            CAnimBlock* block = gAnimAssocGroups[m_nAnimGroupId].block;
             if (!block)
-                block = CAnimManager::GetAnimationBlock(CAnimManager::GetAnimBlockName(g));
+                block = CAnimManager::GetAnimationBlock(CAnimManager::GetAnimBlockName(m_nAnimGroupId));
             int i = block - gAnimBlocks;
-            if (!block->isLoaded) {
+            if (block->isLoaded) {
+                CAnimManager::AddAnimBlockRef(i);
+                m_pAnimBlock = block;
+            } else {
                 RequestModel(i + 25575, 8);
                 return;
             }
-            CAnimManager::AddAnimBlockRef(i);
-            m_pAnimBlock = block;
         }
         m_pAnimBlendAssociation = CAnimManager::BlendAnimation(ped->m_rwObject, m_nAnimGroupId, m_nAnimId, 4.0f);
         m_pAnimBlendAssociation->flags |= 4;
         if (GetTaskType() == 0x133)
             m_pAnimBlendAssociation->flags |= 0x400;
-    } else {
-        m_animFlags |= 0x414;
-        m_pAnimBlendAssociation = CAnimManager::BlendAnimation(ped->m_rwObject, m_pAnimBlendHierarchy, m_animFlags, 4.0f);
     }
     if (GetTaskType() == 0x134)
         m_pAnimBlendAssociation->SetFinishCallback((AnimCallback)Func_6bf930, this);
     else
         m_pAnimBlendAssociation->SetDeleteCallback((AnimCallback)Func_6bf930, this);
+}
+
+static inline const CVector& HoldPedPosition(CPed* ped) {
+    return *PLACEABLE_POS(ped);
 }
 
 // ---- 0x6c16e0
@@ -954,12 +947,10 @@ void CTaskSimpleHoldEntity::DropEntity(CPed* ped, bool a) {
     if ((e->m_typeStatus & 7) == 4) {
         CObject* o = (CObject*)e;
         o->m_ignoredCollisionEntity = ped;
-        unsigned f40 = o->m_physicalFlags;
-        CVector* vel = &o->m_vecMoveSpeed;
-        if ((f40 & 4) && a) {
-            unsigned char st = o->m_objectType;
-            if (!(o->m_objectFlags & 0x2000) && st != 2 && st != 6) {
-                if (st != 3)
+        CVector pos; // Match the shared stack slot. The sound event copies its position.
+        if ((o->m_physicalFlags & 4) && a) {
+            if (!(o->m_objectFlags & 0x2000) && o->m_objectType != 2 && o->m_objectType != 6) {
+                if (o->m_objectType != 3)
                     gNumTempObjects++;
                 e->m_flags &= ~0x81u;
                 o->m_objectType = 3;
@@ -967,48 +958,43 @@ void CTaskSimpleHoldEntity::DropEntity(CPed* ped, bool a) {
             } else
                 place = true;
         } else {
-            o->m_physicalFlags = f40 & ~0x2000000u;
+            o->m_physicalFlags &= ~0x2000000u;
             if (a) {
                 unsigned f1c = e->m_flags;
                 if ((f1c & 4) || (f1c & 0x40000)) {
                     e->SetIsStatic(0);
                     ((CPhysical*)e)->AddToMovingList();
                 }
-                *vel = ped->m_vecMoveSpeed;
+                o->m_vecMoveSpeed = ped->m_vecMoveSpeed;
                 CMatrixLink* m = ped->m_matrix;
-                float r = (float)(rand() / 32767.0);
-                r = (float)(r * 0.03f + 0.03f);
-                *vel += m->up * r;
+                float r = (float)(rand() / 32767.0) * 0.03f + 0.03f;
+                o->m_vecMoveSpeed += r * m->up;
                 m = ped->m_matrix;
-                r = (float)(rand() / 32767.0);
-                r = (float)(r * 0.06f - 0.03f);
-                *vel += m->right * r;
+                r = (float)(rand() / 32767.0) * 0.06f - 0.03f;
+                o->m_vecMoveSpeed += r * m->right;
                 m = ped->m_matrix;
-                *vel += m->at * 0.01f;
+                const float lift = 0.01f;
+                o->m_vecMoveSpeed += lift * m->at;
                 if (e->TestCollision(0))
                     place = true;
             } else {
-                vel->x = 0.0f;
-                vel->y = 0.0f;
-                vel->z = 0.0f;
+                pos.Set(0.0f, 0.0f, 0.0f);
+                o->m_vecMoveSpeed = pos;
             }
         }
         if ((o->m_objectFlags & 0x2000) && ped->m_playerData && a) {
-            CVector zero;
-            zero.x = 0.0f;
-            zero.y = 0.0f;
-            zero.z = 0.0f;
-            CEventSoundQuiet ev(ped, 60.0f, -1, &zero);
+            pos.Set(0.0f, 0.0f, 0.0f);
+            CEventSoundQuiet ev(ped, 60.0f, -1, &pos);
             GetEventGlobalGroup()->Add(&ev, 0);
         }
         if (place) {
-            CVector* vel2 = &o->m_vecMoveSpeed;
-            vel2->x = 0.0f;
-            vel2->y = 0.0f;
-            vel2->z = 0.0f;
+            pos.Set(0.0f, 0.0f, 0.0f);
+            o->m_vecMoveSpeed = pos;
             e->SetIsStatic(1);
             ((CPhysical*)e)->RemoveFromMovingList();
-            CVector pos = *(ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement);
+            // The ped position cannot alias the local. Keep the three loads together.
+            const CVector* __restrict p = &HoldPedPosition(ped);
+            pos = *p;
             CColModel* col = e->GetColModel();
             pos.z = (float)(pos.z - 1.0) - col->m_vecMin.z;
             e->SetPosnV(&pos);
@@ -1027,44 +1013,31 @@ void CTaskSimpleHoldEntity::DropEntity(CPed* ped, bool a) {
     m_pEntityToHold = 0;
 }
 
-// priority 1 / 2: the anim faded out and released, the entity dropped (0x6c16e0); else only the fade
-// Draft callees for 0x6c1a40 / 0x6c1c20 / 0x6c1fe0 (thiscall ones take the object as a first argument).
-
 // 0x6c1a40
-void CTaskSimpleHoldEntity::Func_6c1a40(CPed* ped) {
-    CMatrix* m = ped->m_matrix;
-    float k = (float)0.6499999761581421;
-    CVector* p = m ? &m->pos : (CVector*)&ped->m_placement;
-    CVector pos;
+void CTaskSimpleHoldEntity::ChoosePutDownHeight(CPed* ped) {
+    CVector pos = HoldPedPosition(ped) + 0.65f * ped->m_matrix->up;
+    pos.z += 0.2f;
     CColPoint colPoint;
-    CEntity* hit = 0;
-    pos.x = p->x + m->up.x * k;
-    pos.y = p->y + m->up.y * k;
-    pos.z = p->z + k * m->up.z + (float)0.20000000298023224;
-    float zStop = pos.z - (float)1.5;
-    bool hitGround = ProcessVerticalLine(&pos, zStop, &colPoint, &hit, true, false, false, true, false, false, 0);
-    int state = 0x51;
-    if (hitGround) {
-        CVector* p2 = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-        float hz = colPoint.point.z;
-        if (p2->z - (float)0.20000000298023224 <= hz) {
-            state = 0x53;
-        } else if (p2->z - (float)0.699999988079071 <= hz) {
-            state = 0x52;
-        }
+    CEntity* hit = nullptr;
+    if (ProcessVerticalLine(&pos, pos.z - 1.5f, &colPoint, &hit, true, false, false, true, false, false, nullptr)) {
+        if (colPoint.point.z >= PLACEABLE_POS(ped)->z - 0.2f)
+            m_nAnimGroupId = 0x53;
+        else if (colPoint.point.z >= PLACEABLE_POS(ped)->z - 0.7f)
+            m_nAnimGroupId = 0x52;
+        else
+            m_nAnimGroupId = 0x51;
+    } else {
+        m_nAnimGroupId = 0x51;
     }
-    this->m_nAnimGroupId = state;
-    int r = GetTaskType();
-    if (r == 0x135) {
-        if (state == 0x53) {
-            ((CTaskSimplePutDownEntity*)this)->m_fPutDownHeightZ = 0.43333334f;
-            return;
-        }
-        if (state == 0x52) {
-            ((CTaskSimplePutDownEntity*)this)->m_fPutDownHeightZ = 0.36666667f;
-            return;
-        }
-        ((CTaskSimplePutDownEntity*)this)->m_fPutDownHeightZ = 0.6f;
+
+    if (GetTaskType() == 0x135) {
+        CTaskSimplePutDownEntity* putDown = (CTaskSimplePutDownEntity*)this;
+        if (m_nAnimGroupId == 0x53)
+            putDown->m_fPutDownHeightZ = 13.0f / 30.0f;
+        else if (m_nAnimGroupId == 0x52)
+            putDown->m_fPutDownHeightZ = 11.0f / 30.0f;
+        else
+            putDown->m_fPutDownHeightZ = 0.6f;
     }
 }
 
@@ -1093,34 +1066,34 @@ bool CTaskSimpleHoldEntity::MakeAbortable(CPed* ped, int prio, CEvent* ev) {
 // drop button with anim 0x51..0x53 queues a put-down; pick up: until the anim reaches +0x3c the
 // ped is pulled towards the +0x40 offset and turned to the entity; put down: ends the hold task
 // 0x6c2290
-bool CTaskSimpleHoldEntity::ProcessPed(CPed* p) {
-    CPed* ped = p;
-    CTaskManager* tm = &ped->m_intelligence->m_TaskMgr;
+bool CTaskSimpleHoldEntity::ProcessPed(CPed* ped) {
     if (m_bEntityRequiresProcessing) {
         m_bEntityRequiresProcessing = 0;
         if (GetTaskType() == 0x135 && !m_pEntityToHold && !m_pAnimBlendHierarchy && !m_nAnimGroupId) {
             CTaskSimpleHoldEntity* h;
-            if (tm->GetTaskSecondary(4) && tm->GetTaskSecondary(4)->GetTaskType() == 0x133 && (h = (CTaskSimpleHoldEntity*)tm->GetTaskSecondary(4)) != 0 && h->m_pEntityToHold && h->m_nAnimGroupId) {
+            if (ped->GetIntelligence()->GetTaskManager()->GetTaskSecondary(4) &&
+                ped->GetIntelligence()->GetTaskManager()->GetTaskSecondary(4)->GetTaskType() == 0x133 &&
+                (h = (CTaskSimpleHoldEntity*)ped->GetIntelligence()->GetTaskManager()->GetTaskSecondary(4)) != 0 &&
+                h->m_pEntityToHold && h->m_nAnimGroupId) {
                 m_pEntityToHold = h->m_pEntityToHold;
-                m_pEntityToHold->RegisterReference((CEntity**)&m_pEntityToHold);
-                field_c = h->field_c;
-                field_10 = h->field_10;
-                field_14 = h->field_14;
+                m_pEntityToHold->RegisterReference(&m_pEntityToHold);
+                *(CVector*)&field_c = *(CVector*)&h->field_c;
                 m_nAnimId = 0x13f;
                 m_nAnimGroupId = h->m_nAnimGroupId;
-                Func_6c1a40(ped);
+                ChoosePutDownHeight(ped);
                 h->ReleaseEntity();
             } else
                 m_bEntityDropped = 1;
         }
-        if (!m_pEntityToHold || m_bEntityDropped)
+        if (!m_pEntityToHold || m_bEntityDropped) {
             m_bEntityDropped = 1;
-        else {
+        } else {
             m_pEntityToHold->m_flags &= ~1u;
             CEntity* e = m_pEntityToHold;
-            unsigned char type = e->m_typeStatus & 7;
-            if (type == 4) {
+            if ((e->m_typeStatus & 7) == 4) {
                 unsigned f = e->m_flags;
+                // fresh masked copy: the original tests the type variable against f (test dl,al)
+                unsigned char type = e->m_typeStatus & 7;
                 if ((type & f) || (f & 0x40000)) {
                     e->SetIsStatic(0);
                     ((CPhysical*)m_pEntityToHold)->AddToMovingList();
@@ -1128,8 +1101,10 @@ bool CTaskSimpleHoldEntity::ProcessPed(CPed* p) {
                 ((CPhysical*)m_pEntityToHold)->m_physicalFlags |= 0x2000000;
                 ((CPhysical*)m_pEntityToHold)->m_restFrames = 0;
             }
-            float h = m_pEntityToHold->GetHeading();
-            m_fRotation = h - ped->m_fCurrentRotation;
+            float h = m_pEntityToHold->m_matrix ? atan2(-m_pEntityToHold->m_matrix->up.x, m_pEntityToHold->m_matrix->up.y)
+                                                : m_pEntityToHold->m_placement.heading;
+            float cur = ped->m_fCurrentRotation;
+            m_fRotation = h - cur;
         }
     }
     if (m_bEntityDropped)
@@ -1137,48 +1112,57 @@ bool CTaskSimpleHoldEntity::ProcessPed(CPed* p) {
     if (m_nAnimId != 0xbf || m_pAnimBlendHierarchy) {
         if (!m_pAnimBlendAssociation)
             StartAnim(ped);
-        else if (m_pAnimBlendAssociation->blendDelta < 0.0f && !m_bDisallowDroppingOnAnimEnd)
-            DropEntity(ped, true);
+        else {
+            float blendDelta = m_pAnimBlendAssociation->blendDelta;
+            if (blendDelta < 0.0f && !m_bDisallowDroppingOnAnimEnd)
+                DropEntity(ped, true);
+        }
     }
     if (!m_pEntityToHold)
         return false;
     switch (GetTaskType()) {
         case 0x133: {
-            int a = m_nAnimGroupId;
-            if ((a == 0x51 || a == 0x52 || a == 0x53) && ped->IsPlayer() && ((CPlayerPed*)ped)->GetPad()->ExitVehicleJustDown()) {
+            if ((m_nAnimGroupId == 0x51 || m_nAnimGroupId == 0x52 || m_nAnimGroupId == 0x53) &&
+                ped->IsPlayer() && ped->GetPad()->ExitVehicleJustDown()) {
                 CTask* t = new CTaskSimplePutDownEntity();
                 CEventScriptCommand ev(3, t, false);
-                ped->m_intelligence->GetEventGroup()->Add(&ev, 0);
+                ped->GetIntelligence()->GetEventGroup()->Add(&ev, 0);
             }
             return false;
         }
         case 0x134: {
-            CTaskSimplePickUpEntity* pk = (CTaskSimplePickUpEntity*)this; // case 0x134 = GetTaskType of CTaskSimplePickUpEntity
-            if (m_pAnimBlendAssociation && !(pk->m_fMovePedUntilAnimProgress > m_pAnimBlendAssociation->currentTime))
-                return false;
-            CVector* off = &pk->bone_offset;
-            if (0.0f == off->x && 0.0f == off->y)
-                return false;
-            CVector w;
-            MultiplyMatrixWithVector(&w, m_pEntityToHold->GetMatrix(), off);
-            CMatrixLink* m = ped->m_matrix;
-            CVector* pp = m ? &m->pos : (CVector*)&ped->m_placement;
-            w.x -= pp->x;
-            w.y -= pp->y;
-            w.z -= pp->z;
-            float k = (float)0.1;
-            ped->m_fAnimMovingShiftLocalX += (m->right.y * w.y + m->right.x * w.x + m->right.z * w.z) * k / gTimeStep;
-            ped->m_fAnimMovingShiftLocalY += k * (w.z * m->up.z + m->up.y * w.y + m->up.x * w.x) / gTimeStep;
-            pp = m ? &m->pos : (CVector*)&ped->m_placement;
-            CVector* ep = m_pEntityToHold->m_matrix ? &m_pEntityToHold->m_matrix->pos : (CVector*)&m_pEntityToHold->m_placement;
-            float dx = ep->x - pp->x;
-            float dy = ep->y - pp->y;
-            ped->m_fAimingRotation = atan2(-dx, dy);
+            CTaskSimplePickUpEntity* pk = (CTaskSimplePickUpEntity*)this;
+            if ((!m_pAnimBlendAssociation ||
+                 m_pAnimBlendAssociation->currentTime < pk->m_fMovePedUntilAnimProgress) &&
+                (pk->bone_offset.x != 0.0f || pk->bone_offset.y != 0.0f)) {
+                CVector w;
+                MultiplyMatrixWithVector(&w, m_pEntityToHold->GetMatrix(), &pk->bone_offset);
+                CMatrixLink* m = ped->m_matrix;
+                CVector* pp = m ? &m->pos : (CVector*)&ped->m_placement;
+                w.x -= pp->x;
+                w.y -= pp->y;
+                w.z -= pp->z;
+                float fDotProd;
+                double fScale;
+                fDotProd = ped->m_matrix->right.y * w.y + ped->m_matrix->right.x * w.x + ped->m_matrix->right.z * w.z;
+                fScale = fDotProd * (double)0.1f / gTimeStep; // 0.1f widened to double (0x8a1d10)
+                ped->m_fAnimMovingShiftLocalX += (float)fScale;
+                fDotProd = ped->m_matrix->up.y * w.y + ped->m_matrix->up.x * w.x + ped->m_matrix->up.z * w.z;
+                fScale = fDotProd * (double)0.1f / gTimeStep;
+                ped->m_fAnimMovingShiftLocalY += (float)fScale;
+                CVector* pp2 = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+                CVector* ep = m_pEntityToHold->m_matrix ? &m_pEntityToHold->m_matrix->pos : (CVector*)&m_pEntityToHold->m_placement;
+                CVector d;
+                d.x = ep->x - pp2->x;
+                d.y = ep->y - pp2->y;
+                ped->m_fAimingRotation = atan2(-d.x, d.y);
+            }
             return false;
         }
         case 0x135:
-            if (tm->GetTaskSecondary(4) && tm->GetTaskSecondary(4)->GetTaskType() == 0x133) {
-                tm->GetTaskSecondary(4)->MakeAbortable(ped, 1, 0);
+            if (ped->GetIntelligence()->GetTaskManager()->GetTaskSecondary(4) &&
+                ped->GetIntelligence()->GetTaskManager()->GetTaskSecondary(4)->GetTaskType() == 0x133) {
+                ped->GetIntelligence()->GetTaskManager()->GetTaskSecondary(4)->MakeAbortable(ped, 1, 0);
                 return false;
             }
     }
@@ -1198,74 +1182,88 @@ static __forceinline RwMatrix* BoneMatrix_6c2(CPed* ped, int bone) {
 // 0x6c2720
 bool CTaskSimpleHoldEntity::SetPedPosition(void* p) {
     CPed* ped = (CPed*)p;
-    float f3c = ((CTaskSimplePutDownEntity*)this)->m_fPutDownHeightZ; // +0x3c: read here on the base, a field of the derived class (task type 0x134 is the put down)
+    bool bUpdate = false;
     if (GetTaskType() == 0x134) {
-        if (!m_pAnimBlendAssociation || !(f3c <= m_pAnimBlendAssociation->currentTime))
+        if (!m_pAnimBlendAssociation)
             return false;
-    } else if (GetTaskType() == 0x135 && !m_bEntityRequiresProcessing) {
-        if (!m_pAnimBlendAssociation || f3c < m_pAnimBlendAssociation->currentTime) {
-            if (m_pEntityToHold)
-                DropEntity(ped, false);
+        float currentTime = m_pAnimBlendAssociation->currentTime;
+        float until = ((CTaskSimplePickUpEntity*)this)->m_fMovePedUntilAnimProgress;
+        if (currentTime < until)
             return false;
+        bUpdate = true;
+    } else {
+        CTaskSimplePutDownEntity* pd = (CTaskSimplePutDownEntity*)this;
+        if (GetTaskType() != 0x135 || m_bEntityRequiresProcessing) {
+            bUpdate = true;
+        } else if (m_pAnimBlendAssociation) {
+            float currentTime = m_pAnimBlendAssociation->currentTime;
+            float height = pd->m_fPutDownHeightZ;
+            if (!(currentTime > height)) // negated form gives the original's test ah,5 / jp
+                bUpdate = true;
         }
     }
-    if (!m_pEntityToHold) {
-        MakeAbortable(ped, 1, 0);
+    if (!bUpdate) {
+        if (m_pEntityToHold)
+            DropEntity(ped, false);
         return false;
     }
-    CEntity* e = m_pEntityToHold;
-    e->m_flags ^= (ped->m_flags ^ e->m_flags) & 0x80;
-    if (!(ped->m_nThirdPedFlags & 0x400)) {
-        m_pEntityToHold->SetPosnV(ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement);
-    } else if (m_bBoneFlags & 0x10) {
-        CVector v;
-        v.x = field_c;
-        v.y = field_10;
-        v.z = field_14;
-        RwMatrix* bone = BoneMatrix_6c2(ped, (unsigned char)m_nBoneFrameId);
-        RwV3dTransformPoints(&v, &v, 1, bone);
-        CEntity* h = m_pEntityToHold;
-        if (!h->m_matrix) {
-            h->AllocateMatrix();
-            h->m_placement.UpdateMatrix(h->m_matrix);
+    {
+        if (!m_pEntityToHold) {
+            MakeAbortable(ped, 1, 0);
+            return false;
         }
-        h->m_matrix->UpdateMatrix((CMatrix*)bone);
-        m_pEntityToHold->SetPosnV(&v);
-    } else {
-        CVector off;
-        off.x = field_c;
-        off.y = field_10;
-        off.z = field_14;
-        CVector tmp;
-        CVector v = *Multiply3x3_MV(&tmp, ped->m_matrix, &off);
-        RwMatrix* bone = BoneMatrix_6c2(ped, (unsigned char)m_nBoneFrameId);
-        CVector bp = CVector(bone->pos.x, bone->pos.y, bone->pos.z);
-        v.x = bp.x + v.x;
-        v.y = bp.y + v.y;
-        v.z = bp.z + v.z;
-        char mbuf[sizeof(CMatrix)]; // 0x48 on x86; the 64-bit CMatrix is larger (a stack overrun)
-        CMatrix* m = (CMatrix*)mbuf;
-        new (m) CMatrix(*ped->m_matrix);
-        m->RotateZ(m_fRotation);
-        CEntity* h = m_pEntityToHold;
-        if (!h->m_matrix) {
-            h->AllocateMatrix();
-            h->m_placement.UpdateMatrix(h->m_matrix);
+        m_pEntityToHold->m_flagBits.bit7 = ped->m_flagBits.bit7;
+        if (!(ped->m_nThirdPedFlags & 0x400)) {
+            m_pEntityToHold->SetPosnV(ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement);
+        } else if (m_bBoneFlags & 0x10) {
+            CVector v;
+            *(CVector*)&v = *(CVector*)&field_c;
+            RpHAnimHierarchy* hier = (RpHAnimHierarchy*)GetAnimHierarchyFromSkinClump(ped->m_rwObject);
+            int animIndex = RpHAnimIDGetIndex(hier, ped->m_apBones[(unsigned char)m_nBoneFrameId]->nodeId);
+            RwMatrix* bone = RpHAnimHierarchyGetMatrixArray(hier) + animIndex;
+            RwV3dTransformPoints(&v, &v, 1, bone);
+            CEntity* h = m_pEntityToHold;
+            if (!h->m_matrix) {
+                h->AllocateMatrix();
+                h->m_placement.UpdateMatrix(h->m_matrix);
+            }
+            h->m_matrix->UpdateMatrix((CMatrix*)bone);
+            m_pEntityToHold->SetPosnV(&v);
+        } else {
+            CVector v;
+            *(CVector*)&v = *(CVector*)&field_c;
+            CVector tmp;
+            CMatrixLink* pm = ped->m_matrix; // separate load fixes the original's eax/edx order
+            v = *Multiply3x3_MV(&tmp, pm, &v);
+            RpHAnimHierarchy* hier = (RpHAnimHierarchy*)GetAnimHierarchyFromSkinClump(ped->m_rwObject);
+            int animIndex = RpHAnimIDGetIndex(hier, ped->m_apBones[(unsigned char)m_nBoneFrameId]->nodeId);
+            RwMatrix* bone = RpHAnimHierarchyGetMatrixArray(hier) + animIndex;
+            CMatrixLink* mat = ped->m_matrix;
+            CVector bp = *(CVector*)&bone->pos;
+            v.x = v.x + bp.x;
+            v.y = v.y + bp.y;
+            v.z = v.z + bp.z;
+            CMatrix m(*mat);
+            m.RotateZ(m_fRotation);
+            CEntity* h = m_pEntityToHold;
+            if (!h->m_matrix) {
+                h->AllocateMatrix();
+                h->m_placement.UpdateMatrix(h->m_matrix);
+            }
+            *static_cast<CMatrix*>(h->m_matrix) = m;
+            m_pEntityToHold->SetPosnV(&v);
         }
-        h->m_matrix->CMatrix::operator=(*m);
-        m_pEntityToHold->SetPosnV(&v);
-        m->~CMatrix();
+        CEntity* h = m_pEntityToHold;
+        if (h->m_rwObject) {
+            RwMatrix* frame = &h->m_rwObject->parent->modelling;
+            if (h->m_matrix)
+                h->m_matrix->UpdateRwMatrix(frame);
+            else
+                h->m_placement.UpdateRwMatrix(frame);
+        }
+        m_pEntityToHold->UpdateRwFrame();
+        return true;
     }
-    CEntity* h = m_pEntityToHold;
-    if (h->m_rwObject) {
-        RwMatrix* frame = &h->m_rwObject->parent->modelling;
-        if (h->m_matrix)
-            h->m_matrix->UpdateRwMatrix(frame);
-        else
-            h->m_placement.UpdateRwMatrix(frame);
-    }
-    m_pEntityToHold->UpdateRwFrame();
-    return true;
 }
 
 // 0x6c1290 target: ??_GCTaskSimpleFacial@@UAEPAXI@Z
@@ -1328,104 +1326,84 @@ void CTaskSimpleShakeFist::Func_6c1240(CPed* param_2) {
 
 // 0x6c1bc0 target: ??_GCTaskSimplePutDownEntity@@UAEPAXI@Z
 
+// The inlined GetMatrix and SetHeading paths in CreateFirstSubTask.
+static inline CMatrix& PickUpMatrix(CEntity* entity) {
+    if (!entity->m_matrix) {
+        entity->AllocateMatrix();
+        entity->m_placement.UpdateMatrix(entity->m_matrix);
+    }
+    return *entity->m_matrix;
+}
+
+static inline void SetPickUpHeading(CEntity* entity, float heading) {
+    if (entity->m_matrix)
+        entity->m_matrix->SetRotateZOnly(heading);
+    else
+        entity->m_placement.heading = heading;
+}
+
 // 0x6c1c20
-CTask* CTaskComplexGoPickUpEntity::CreateFirstSubTask(CPed* p) {
-    CPed* ped = p;
-    CEntity* e = this->m_EntityToPickUp;
-    if (e == 0) return 0;
-    this->m_SubTaskStartTimeMs = gTimeMs;
-    CMatrix* ec = e->m_matrix;
-    float* pe = ec ? &ec->pos.x : &e->m_placement.x;
-    float* pp = ped->m_matrix ? &ped->m_matrix->pos.x : &ped->m_placement.x;
-    float d[3] = {pp[0] - pe[0], pp[1] - pe[1], pp[2] - pe[2]};
-    CColModel* q = gModelInfos[e->m_modelIndex]->m_pColModel; // q[0..4] = m_vecMin.x, m_vecMin.y, m_vecMin.z, m_vecMax.x, m_vecMax.y
-    this->m_HoldPosition.x = -0.2f;
-    this->m_HoldPosition.y = -q->m_vecMin.y - (float)0.20000000298023224;
-    this->m_HoldPosition.z = -q->m_vecMin.z;
-    float local18 = d[2];
-    double fv8 = 0.0;
-    bool storeHeading = true;
-    if (q->m_vecMax.x <= q->m_vecMax.y * (float)2.0) {
-        if (q->m_vecMax.x * (float)2.0 < q->m_vecMax.y) {
-            fv8 = atan2((double)-d[0], (double)d[1]) - 1.5707963705062866; // the heading from the entity to the ped, turned a quarter (a long thin model)
-        } else {
-            ec = e->m_matrix;
-            if (ec == 0) {
-                ((CPlaceable*)e)->AllocateMatrix();
-                (&e->m_placement)->UpdateMatrix(e->m_matrix);
-                ec = e->m_matrix;
-            }
-            if ((float)0.8999999761581421 <= ec->at.z) {
-                storeHeading = false;
-            } else {
-                fv8 = ((CPlaceable*)e)->GetHeading();
-            }
-        }
+CTask* CTaskComplexGoPickUpEntity::CreateFirstSubTask(CPed* ped) {
+    if (!m_EntityToPickUp)
+        return nullptr;
+
+    m_SubTaskStartTimeMs = gTimeMs;
+    CVector delta = *PLACEABLE_POS(ped) - *PLACEABLE_POS(m_EntityToPickUp);
+    CBaseModelInfo* model = gModelInfos[m_EntityToPickUp->m_modelIndex];
+    CColModel& col = *model->m_pColModel;
+    const CVector& boundsMax = col.m_vecMax;
+    const CVector& boundsMin = col.m_vecMin;
+    m_HoldPosition.x = -0.2f;
+    m_HoldPosition.y = -boundsMin.y - 0.2f;
+    m_HoldPosition.z = -boundsMin.z;
+
+    // The comparisons use single-precision products in the Steam build.
+    if (boundsMax.x > (float)(2.0f * boundsMax.y))
+        SetPickUpHeading(m_EntityToPickUp, atan2(-delta.x, delta.y));
+    else if (boundsMax.y > (float)(2.0f * boundsMax.x))
+        SetPickUpHeading(m_EntityToPickUp, atan2(-delta.x, delta.y) - HALF_PI);
+    else if (PickUpMatrix(m_EntityToPickUp).at.z < 0.9f)
+        SetPickUpHeading(m_EntityToPickUp, m_EntityToPickUp->GetHeading());
+
+    if ((m_EntityToPickUp->m_typeStatus & 7) == 4) {
+        ((CPhysical*)m_EntityToPickUp)->m_vecMoveSpeed = CVector(0, 0, 0);
+        ((CPhysical*)m_EntityToPickUp)->m_vecTurnSpeed = CVector(0, 0, 0);
+        m_EntityToPickUp->SetIsStatic(true);
+    }
+    CEntity* entity = m_EntityToPickUp;
+    RwObject* object = entity->m_rwObject;
+    if (object) {
+        RwMatrix* frame = &object->parent->modelling;
+        CMatrix* matrix = entity->m_matrix;
+        if (matrix)
+            matrix->UpdateRwMatrix(frame);
+        else
+            entity->m_placement.UpdateRwMatrix(frame);
+    }
+
+    // Keep the named bounds and axes for the x87 operand order in the first dot product.
+    const CVector& right = PickUpMatrix(m_EntityToPickUp).right;
+    float side = DotProduct(delta, right);
+    const CVector& forward = PickUpMatrix(m_EntityToPickUp).up;
+    float front = DotProduct(delta, forward);
+    if (side > fabs(front)) {
+        m_PickUpPosition.x = boundsMax.x + 0.4f;
+        m_PickUpPosition.y = 0.0f;
+    } else if (side < -fabs(front)) {
+        m_PickUpPosition.x = boundsMin.x - 0.4f;
+        m_PickUpPosition.y = 0.0f;
+    } else if (front > 0.0f) {
+        m_PickUpPosition.x = 0.0f;
+        m_PickUpPosition.y = boundsMax.y + 0.4f;
     } else {
-        fv8 = atan2((double)-d[0], (double)d[1]);
+        m_PickUpPosition.x = 0.0f;
+        m_PickUpPosition.y = boundsMin.y - 0.4f;
     }
-    if (storeHeading) {
-        ec = e->m_matrix;
-        if (ec == 0) e->m_placement.heading = (float)fv8;
-        else ec->SetRotateZOnly((float)fv8);
-    }
-    e = this->m_EntityToPickUp;
-    if ((e->m_typeStatus & 7) == 4) {
-        CPhysical* ph = (CPhysical*)e;
-        ph->m_vecMoveSpeed.x = 0;
-        ph->m_vecMoveSpeed.z = 0;
-        ph->m_vecTurnSpeed.y = 0;
-        ph->m_vecMoveSpeed.y = 0;
-        ph->m_vecTurnSpeed.x = 0;
-        ph->m_vecTurnSpeed.z = 0;
-        e->SetIsStatic(1); // vtable slot 4
-    }
-    RwObject* t = this->m_EntityToPickUp->m_rwObject;
-    if (t != 0) {
-        RwMatrix* rw = &t->parent->modelling;
-        e = this->m_EntityToPickUp;
-        if (e->m_matrix == 0) e->m_placement.UpdateRwMatrix(rw);
-        else e->m_matrix->UpdateRwMatrix(rw);
-    }
-    e = this->m_EntityToPickUp;
-    if (e->m_matrix == 0) {
-        ((CPlaceable*)e)->AllocateMatrix();
-        (&e->m_placement)->UpdateMatrix(e->m_matrix);
-    }
-    CMatrix* pf4 = this->m_EntityToPickUp->m_matrix;
-    local18 = pf4->right.z * d[2] + d[0] * pf4->right.x + pf4->right.y * d[1];
-    e = this->m_EntityToPickUp;
-    if (e->m_matrix == 0) {
-        ((CPlaceable*)e)->AllocateMatrix();
-        (&e->m_placement)->UpdateMatrix(e->m_matrix);
-    }
-    float f3 = 0.0f;
-    CMatrix* mm = this->m_EntityToPickUp->m_matrix;
-    float fv1 = mm->up.z * d[2] + mm->up.x * d[0] + mm->up.y * d[1];
-    float fv2 = fv1 < 0.0f ? -fv1 : fv1;
-    float* pf1c = &m_PickUpPosition.x;
-    if (local18 <= fv2) {
-        if (-fv2 <= local18) {
-            *pf1c = 0.0f;
-            if (fv1 <= 0.0f) f3 = q->m_vecMin.y - (float)0.4000000059604645;
-            else f3 = q->m_vecMax.y + (float)0.4000000059604645;
-        } else {
-            *pf1c = q->m_vecMin.x - (float)0.4000000059604645;
-        }
-    } else {
-        *pf1c = q->m_vecMax.x + (float)0.4000000059604645;
-    }
-    this->m_PickUpPosition.y = f3;
-    this->m_PickUpPosition.z = q->m_vecMin.z + (float)1.0;
-    e = this->m_EntityToPickUp;
-    if (e->m_matrix == 0) {
-        ((CPlaceable*)e)->AllocateMatrix();
-        (&e->m_placement)->UpdateMatrix(e->m_matrix);
-    }
-    CVector tmp;
-    CVector* out = MultiplyMatrixWithVector(&tmp, e->m_matrix, (CVector*)pf1c);
-    float dir[3] = {out->x, out->y, out->z};
-    return new CTaskComplexGoToPointAndStandStill(4, (CVector*)dir, 0.2f, 0.0f, 0, 1);
+    m_PickUpPosition.z = boundsMin.z + 1.0f;
+
+    CVector target;
+    delta = *MultiplyMatrixWithVector(&target, &PickUpMatrix(m_EntityToPickUp), &m_PickUpPosition);
+    return new CTaskComplexGoToPointAndStandStill(4, &delta, 0.2f, 0.0f, 0, 1);
 }
 
 // 0x6c1fb0 target: ??_GCTaskSimpleDuck@@UAEPAXI@Z
@@ -1491,29 +1469,20 @@ bool CTaskSimpleDuckWhileShotsWhizzing::ProcessPed(CPed* p) {
 // float at +0x3c (and, for the pick-up, the offset at +0x40 cleared).
 // 0x6bf9a0 target: ??0CTaskSimplePickUpEntity@@QAE@PAVCEntity@@PAUCVector@@DDHHM@Z
 CTaskSimplePickUpEntity::CTaskSimplePickUpEntity(CEntity* e, CVector* offset, char bone, char flags, int animId, int animGroup, float f)
-    : CTaskSimpleHoldEntity(e, offset, bone, flags, animId, animGroup, false) {
-    m_fMovePedUntilAnimProgress = f;
-    bone_offset.x = 0.0f;
-    bone_offset.y = 0.0f;
-    bone_offset.z = 0.0f;
+    : CTaskSimpleHoldEntity(e, offset, bone, flags, animId, animGroup, false),
+      m_fMovePedUntilAnimProgress(f), bone_offset(0.0f, 0.0f, 0.0f) {
 }
 
 // 0x6bfa10 target: ??0CTaskSimplePickUpEntity@@QAE@PAVCEntity@@PAUCVector@@DDPBD2HM@Z
 CTaskSimplePickUpEntity::CTaskSimplePickUpEntity(CEntity* e, CVector* offset, char bone, char flags, const char* anim, const char* block, int animFlags, float f)
-    : CTaskSimpleHoldEntity(e, offset, bone, flags, anim, block, animFlags) {
-    m_fMovePedUntilAnimProgress = f;
-    bone_offset.x = 0.0f;
-    bone_offset.y = 0.0f;
-    bone_offset.z = 0.0f;
+    : CTaskSimpleHoldEntity(e, offset, bone, flags, anim, block, animFlags),
+      m_fMovePedUntilAnimProgress(f), bone_offset(0.0f, 0.0f, 0.0f) {
 }
 
 // 0x6bfa60 target: ??0CTaskSimplePickUpEntity@@QAE@PAVCEntity@@PAUCVector@@DDPAVCAnimBlock@@PAVCAnimBlendHierarchy@@HM@Z
 CTaskSimplePickUpEntity::CTaskSimplePickUpEntity(CEntity* e, CVector* offset, char bone, char flags, CAnimBlock* block, CAnimBlendHierarchy* anim, int animFlags, float f)
-    : CTaskSimpleHoldEntity(e, offset, bone, flags, block, anim, animFlags) {
-    m_fMovePedUntilAnimProgress = f;
-    bone_offset.x = 0.0f;
-    bone_offset.y = 0.0f;
-    bone_offset.z = 0.0f;
+    : CTaskSimpleHoldEntity(e, offset, bone, flags, block, anim, animFlags),
+      m_fMovePedUntilAnimProgress(f), bone_offset(0.0f, 0.0f, 0.0f) {
 }
 
 // 0x6bfab0 target: ??0CTaskSimplePutDownEntity@@QAE@PAVCEntity@@PAUCVector@@DDHHM@Z

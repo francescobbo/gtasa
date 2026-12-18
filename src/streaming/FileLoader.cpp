@@ -418,7 +418,7 @@ void LoadGarage_5cebe0(const char* l) {
 
 // stunt jump line: 15 floats then a flag (16 fields): the start box, the landing box and the camera position
 // of a CStuntJump (StuntJump.h; filled by 0x4a2f50)
-int Func_4a2f50(CBox* a, CBox* b, CVector* c, int d); // 0x4a2f50
+int AddStuntJump(CBox* a, CBox* b, CVector* c, int d); // 0x4a2f50
 // 0x5cec80
 void LoadStuntJump_5cec80(const char* l) {
     float v[15];
@@ -445,7 +445,7 @@ void LoadStuntJump_5cec80(const char* l) {
     c.x = v[12];
     c.y = v[13];
     c.z = v[14];
-    Func_4a2f50(&a, &b, &c, flag);
+    AddStuntJump(&a, &b, &c, flag);
 }
 
 // pickup line: "weapon x y z" (weapon ids to their pickup models; type 2: on a timer)
@@ -836,7 +836,7 @@ void LoadObjectData_5cfa50(const char* file, int) {
 // ids of the models the game refers to by name (special objects, pickups, ...)
 // 0x5cfec0
 void Func_5cfec0() {
-    GetModelId_4cfa50("fire_hydrant", &g_93fe1c);
+    GetModelId_4cfa50("fire_hydrant", &MI_FIRE_HYDRANT);
     GetModelId_4cfa50("phonesign", &g_93fe18);
     GetModelId_4cfa50("noparkingsign1", &g_93fe14);
     GetModelId_4cfa50("bussign1", &gModelId_93fe10);
@@ -850,16 +850,16 @@ void Func_5cfec0() {
     GetModelId_4cfa50("bin1", &gModelId_93fdf0);
     GetModelId_4cfa50("wastebin", &g_93fdec);
     GetModelId_4cfa50("phonebooth1", &g_93fde8);
-    GetModelId_4cfa50("parkingmeter", &gModel_93fdd0);
-    GetModelId_4cfa50("parkingmeterg", &gModel_93fdd4);
+    GetModelId_4cfa50("parkingmeter", &MI_PARKINGMETER);
+    GetModelId_4cfa50("parkingmeterg", &MI_PARKINGMETER2);
     GetModelId_4cfa50("mall_fans", &gModelId_93fdd8);
     GetModelId_4cfa50("htl_fan_rotate_nt", &gModelId_93fddc);
     GetModelId_4cfa50("htl_fan_rotate_dy", &g_93fde0);
     GetModelId_4cfa50("hotroomfan", &g_93fde4);
-    GetModelId_4cfa50("trafficlight1", &g_93fd7c);
-    GetModelId_4cfa50("MTraffic4", &g_93fd80);
+    GetModelId_4cfa50("trafficlight1", &MI_TRAFFICLIGHTS);
+    GetModelId_4cfa50("MTraffic4", &MI_TRAFFICLIGHTS_VERTICAL);
     GetModelId_4cfa50("MTraffic1", &MI_TRAFFICLIGHTS_MIAMI);
-    GetModelId_4cfa50("vgsstriptlights1", &g_93fd88);
+    GetModelId_4cfa50("vgsstriptlights1", &MI_TRAFFICLIGHTS_VEGAS);
     GetModelId_4cfa50("MTraffic2", &MI_TRAFFICLIGHTS_TWOVERTICAL);
     GetModelId_4cfa50("lamppost1", &MI_SINGLESTREETLIGHTS1);
     GetModelId_4cfa50("lamppost2", &MI_SINGLESTREETLIGHTS2);
@@ -994,7 +994,7 @@ void Func_5cfec0() {
     GetModelId_4cfa50("hydralics", &gModel);
     GetModelId_4cfa50("stereo", &gModelStereo);
     GetModelId_4cfa50("BBALL_COL", &gModelA);
-    GetModelId_4cfa50("k_poolballcue", &g_940004);
+    GetModelId_4cfa50("k_poolballcue", &MI_POOL_CUE_BALL);
     GetModelId_4cfa50("punchbagnu", &gModelB);
     GetModelId_4cfa50("imy_bbox", &gModelD);
 }
@@ -1545,7 +1545,7 @@ void Load2dEffect(const char* l) {
 
 extern CDirectory* gExtraObjectsDir;                               // 0x95c4c8 directory entries without a model
 extern CStreamedScripts gStreamedScripts;                  // 0xabf4d0
-extern unsigned gImgPositions_95c874[6];                   // 0x95c874: same declaration as Streaming.cpp
+extern unsigned gImgPositions[6];                   // 0x95c874: same declaration as Streaming.cpp
 extern unsigned gImgSize;                                  // 0x95c850: size of GTA3.IMG (bytes, then sectors)
 extern int gImgLastPos;                                    // 0x95c84c
 extern int gMaxEntrySize;                                  // 0x95c88c largest entry (sectors)
@@ -1600,9 +1600,9 @@ void LoadTimeCycleModifier_5d2b10(const char* l) {
 // model / txd / col / ipl / dat / ifp / rrr / scm id (entries of unknown dffs are kept apart)
 // 0x5d2be0
 void LoadCdDirectory_5d2be0() {
-    gImgPositions_95c874[0] = 0;
+    gImgPositions[0] = 0;
     for (int i = 0; i < 5; i++)
-        gImgPositions_95c874[i + 1] = -1;
+        gImgPositions[i + 1] = -1;
     gImgSize = GetFileSizeSlot0();
     for (int img = 0; img < 8 && gImgs[img].name[0]; img++) {
         if (!gImgs[img].used)
@@ -1767,25 +1767,25 @@ extern CStreamedScripts gStreamedScripts;                 // 0xabf4d0
 extern CIdList gLoadedVehicles;                           // 0x95c80c
 // the four list sentinels at 0x9dd040 are gStreamingInfo[26312..26315]: one name (no alias assumption)
 extern CStreamingInfo* gLoadedList;                               // 0x95c848
-extern CStreamingInfo* g_95c844;                                  // 0x95c844
-extern int g_95c788_5d3;                                          // 0x95c788
-extern int g_95c784_5d3;                                          // 0x95c784
+extern CStreamingInfo* gLoadedListTail;                                  // 0x95c844
+extern int gOldSectorY;                                          // 0x95c788
+extern int gOldSectorX;                                          // 0x95c784
 extern char gIplLoadingDisabled;                                  // 0x95c796
 extern int gChannelError;                                         // 0x95c780
-extern char gLoadingBigModel;                                     // 0x95c4cc
-extern char g_95c4cd_40c6;                                        // 0x95c4cd
+extern bool gLoadingBigModel;                                     // 0x95c4cc
+extern bool gHarvesterModelsRequested;                                        // 0x95c4cd
 extern bool gStreamHarvesterModelsThisFrame;                                             // 0x95c4ce
-extern char g_95c4cf;                                             // 0x95c4cf
+extern bool gEnableRequestListPurge;                                             // 0x95c4cf
 extern int gNumPedModels;                                         // 0x95c79c
 extern int gPedModelSlots[8];                                     // 0x95c7e8
 extern int gGroupCursor[18];                                      // 0x95c7a0
 extern int gCurrentZoneType;                                              // 0x95c808
 extern short gGangPedsLoaded;                                     // 0x95c798
-extern int g_95c790_5d3;                                          // 0x95c790
+extern int gLastCullZone;                                          // 0x95c790
 extern int gNumPriorityRequests;                                  // 0x95c78c
 extern int gDesiredNumVehiclesLoaded;                                              // 0x914078
-extern int g_9dd094_5d3;                                          // 0x9dd094
-extern CLinkList<CEntity*> gRwObjectList;                         // 0x9dd0b8
+extern int gIsInitialised;                                          // 0x9dd094
+extern CLinkList<CEntity*> gRwObjectInstances;                         // 0x9dd0b8
 void LoadCdDirectory_5d2be0();                                    // 0x5d2be0
 CEntity* LoadObjectInstance(const char* line);                    // 0x548620: inst line -> entity
 void LoadZone_5cf110(const char* l);                              // 0x5cf110
@@ -1896,11 +1896,11 @@ void Func_5d3740() {
     gStreamingInfo[26312 + 3].next = -1;
     gStreamingInfoBase = gStreamingInfo;
     gLoadedList = &gStreamingInfo[26312 + 0];
-    g_95c844 = &gStreamingInfo[26312 + 1];
+    gLoadedListTail = &gStreamingInfo[26312 + 1];
     gRequestedListHead = &gStreamingInfo[26312 + 2];
     gRequestedListTail = &gStreamingInfo[26312 + 3];
-    g_95c788_5d3 = 0;
-    g_95c784_5d3 = 0;
+    gOldSectorY = 0;
+    gOldSectorX = 0;
     for (int i = 0; i < 8; i++)
         gStreamingInfo[374 + i].loadState = 1; // 0x95e5e8 + i*0x14: one name for the array (no alias assumption)
     gMaxEntrySize = 0;
@@ -1908,9 +1908,9 @@ void Func_5d3740() {
     gMemoryUsed = 0;
     gChannelError = -1;
     gLoadingBigModel = 0;
-    g_95c4cf = 1;
+    gEnableRequestListPurge = 1;
     gStreamHarvesterModelsThisFrame = 0;
-    g_95c4cd_40c6 = 0;
+    gHarvesterModelsRequested = 0;
     gChannels[0].state = 0;
     gChannels[1].state = 0;
     for (int i = 0; i < 16; i++) {
@@ -1942,7 +1942,7 @@ void Func_5d3740() {
     gExtraObjectsDir = new CDirectory(0x226);
     gCurrentZoneType = -1;
     gGangPedsLoaded = 0;
-    g_95c790_5d3 = -1;
+    gLastCullZone = -1;
     gNumPriorityRequests = 0;
     gStreamedScripts.Init();
     LoadCdDirectory_5d2be0();
@@ -1953,7 +1953,7 @@ void Func_5d3740() {
     gStreamingBuffers[1] = gStreamingBuffers[0] + gMaxEntrySize * 0x800;
     gMemoryAvailable = 0x3200000;
     gDesiredNumVehiclesLoaded = 0x16;
-    CLinkList<CEntity*>& l = gRwObjectList;
+    CLinkList<CEntity*>& l = gRwObjectInstances;
     l.nodes = new CLinkNode<CEntity*>[1000];
     l.usedHead.next = &l.usedTail;
     l.usedTail.prev = &l.usedHead;
@@ -1966,7 +1966,7 @@ void Func_5d3740() {
         n->prev = &l.freeHead;
         l.freeHead.next = n;
     }
-    g_9dd094_5d3 = 1;
+    gIsInitialised = 1;
 }
 
 // vehicle data: colours, mods, extras, MODELS\GENERIC\VEHICLE.TXD and its light textures, a pool
@@ -2125,7 +2125,7 @@ void Func_5cdf10(const RwTexDictionary* param_1, const void* param_2) {
     return;
 }
 
-// the same code as 0x414800, for the list of entities with a RW object (gRwObjectList, 0x9dd0b8)
+// the same code as 0x414800, for the list of entities with a RW object (gRwObjectInstances, 0x9dd0b8)
 // 0x5d2ff0 target: ?Init@?$CLinkList@PAVCEntity@@@@QAEXH@Z
 template void CLinkList<CEntity*>::Init(int);
 

@@ -63,7 +63,7 @@ void SetCurrentTxd(int slot);
 void PopCurrentTxd();
 extern float gTimeStep;
 CVector* FindPlayerCoors(CVector* out, int player);
-CVector* FindPlayerCoors_560f20(int player);
+CVector* FindPlayerCentreOfWorld(int player);
 extern char gSnapShotActive;
 extern int gScreenH;
 extern float gTimeScale;
@@ -116,7 +116,7 @@ void DefinedState();
 void Func_54e2b0();
 void RenderPedWeapons();
 void AddBulletLine(CVector* start, CVector* end, float width, unsigned duration, unsigned char alpha);
-struct CCullZoneReflection* Func_7603b0(CVector p);
+struct CCullZoneReflection* FindMirrorAttributesForCoors(CVector p);
 void CreateMirrorRasters_74f480();
 void Func_752dd0(CMatrix* m);
 int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni);
@@ -265,7 +265,7 @@ void SetupMirrors() {
         goto none;
     {
         CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
-        z = (CMirrorZone*)Func_7603b0(*c); // CMirrorZone: this unit's copy of CCullZoneReflection
+        z = (CMirrorZone*)FindMirrorAttributesForCoors(*c); // CMirrorZone: this unit's copy of CCullZoneReflection
     }
     if (!z)
         goto none;
@@ -362,7 +362,7 @@ void RenderMirror() {
     }
 }
 
-struct CCullZoneReflection* Func_7603b0(CVector p); // 0x7603b0 the mirror zone containing p
+struct CCullZoneReflection* FindMirrorAttributesForCoors(CVector p); // 0x7603b0 the mirror zone containing p
 extern int gMirrorFlags;                                 // 0xce9400
 void CreateMirrorRasters_74f480();                       // 0x74f480
 void Func_752dd0(CMatrix* m);                            // 0x752dd0 the mirror matrix

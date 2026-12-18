@@ -63,7 +63,7 @@ void SetCurrentTxd(int slot);
 void PopCurrentTxd();
 extern float gTimeStep;
 CVector* FindPlayerCoors(CVector* out, int player);
-CVector* FindPlayerCoors_560f20(int player);
+CVector* FindPlayerCentreOfWorld(int player);
 extern char gSnapShotActive;
 extern int gScreenH;
 extern float gTimeScale;
@@ -116,7 +116,7 @@ void DefinedState();
 void Func_54e2b0();
 void RenderPedWeapons();
 void AddBulletLine(CVector* start, CVector* end, float width, unsigned duration, unsigned char alpha);
-struct CCullZoneReflection* Func_7603b0(CVector p);
+struct CCullZoneReflection* FindMirrorAttributesForCoors(CVector p);
 void CreateMirrorRasters_74f480();
 void Func_752dd0(CMatrix* m);
 int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni);
@@ -692,7 +692,7 @@ void C3dMarker::FixGroundZ(float px, float py, float pz, float size) {
     }
 }
 
-CVector* FindPlayerCoors_560f20(int player);                                                   // 0x560f20
+CVector* FindPlayerCentreOfWorld(int player);                                                   // 0x560f20
 bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b); // 0x722bc0
 
 // the stdSize from size by distance (types 0, 3, 5, 6: down to 70% within 25) and the alpha (not
@@ -816,7 +816,7 @@ float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a5
 C3dMarker* PlaceMarker(intptr_t id, unsigned short type, CVector* pos, float size, unsigned char r,
                                   unsigned char g, unsigned char b, unsigned char a, unsigned short pulse,
                                   float pulseFrac, short rotRate, float nx, float ny, float nz, bool zCheck) {
-    CVector player = *FindPlayerCoors_560f20(0);
+    CVector player = *FindPlayerCentreOfWorld(0);
     C3dMarker* const markers = gMarkerArray;
     C3dMarker* m = 0;
     float dist = sqrtf((pos->x - player.x) * (pos->x - player.x) + (pos->y - player.y) * (pos->y - player.y));

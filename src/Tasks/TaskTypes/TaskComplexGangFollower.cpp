@@ -21,17 +21,20 @@
 #include "Timer.h"
 #include "AnimManager.h"
 
+bool AreAudioFloatsEqual(float a, float b, float eps); // 0x4fa550
+bool IsGangAnimBlockWanted();                                    // 0x686ed0
+void RequestModel(int id, int flags);           // 0x408b00
+int RandomRange(int lo, int hi);                  // 0x407320
+CPed* FindGroupChatPartner(CPed* ped, CPedGroup* group);       // 0x687150 a partner in the group
+int ChooseStareGesture(CPed* ped, CEntity* held); // 0x686dd0
+
 // 0x6871a0
-CTaskComplexGangFollower::CTaskComplexGangFollower(CPedGroup* g, CPed* leader, unsigned char i, CVector offset, float r) {
-    timer_start = 0;
-    timer_interval = 0;
-    timer_started = 0;
-    field_49 = 0;
-    field_38 = r;
+CTaskComplexGangFollower::CTaskComplexGangFollower(CPedGroup* group, CPed* leader, unsigned char groupIndex, CVector offset, float radius) {
+    field_38 = radius;
     bit2 = 1;
     bit4 = 1;
-    field_c = g;
-    group_index = i;
+    field_c = group;
+    group_index = groupIndex;
     offset_copy = offset;
     field_20 = offset;
     field_10 = leader;
@@ -81,30 +84,20 @@ CTask* CTaskComplexGangFollower::Clone() {
     return t;
 }
 
-// ---- for 0x68b4e0
-bool AreAudioFloatsEqual(float a, float b, float eps); // 0x4fa550
-bool Func_686ed0();                                    // 0x686ed0
-void RequestModel(int id, int flags);           // 0x408b00
-int RandomRange(int lo, int hi);                  // 0x407320
-CPed* Func_687150(CPed* ped, CPedGroup* g);       // 0x687150 a partner in the group
-int ChooseStareGesture(CPed* ped, CEntity* held); // 0x686dd0
-
 static inline CVector* Pos_687(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
-static void Chat_687(CPed* ped, int r) {
-    static const short ids[] = {0x2d, 0x2d, 0x2d, 0xa6, 0xa6, 0xa6, 0xa6, 0xa6, 0x18, 0xc9};
-    if ((unsigned)r <= 9)
-        ped->Say(ids[r], 0, 1.0f, 0, 0, 0);
-}
+static inline float GetCurrentTime(const CAnimBlendAssociation* anim) { return anim->currentTime; }
+static inline void SetOffset(CEntitySeekPosCalculatorXYOffset* calc, CVector offset) { calc->offset = offset; }
+static inline float GetSpeed(const CAnimBlendAssociation* anim) { return anim->speed; }
+static inline float GetTargetRadius(const CTaskSimpleGoTo* task) { return task->field_18; }
 
 // following the leader: keeps the follow-the-leader subtask's offset / target and anim speed in
 // step, streams the "gangs" anims, and now and then looks at, chats with or shares with others
 // 0x68b4e0
-CTask* CTaskComplexGangFollower::ControlSubTask(CPed* p) {
-    CPed* ped = p;
+CTask* CTaskComplexGangFollower::ControlSubTask(CPed* ped) {
     ped->m_nThirdPedFlags &= ~0x400000u;
     if (!field_10) {
         if (m_pSubTask->MakeAbortable(ped, 1, 0)) {
-            ped->m_nFourthPedFlags &= ~0x10000u;
+            ped->bMoveAnimSpeedHasBeenSetByTask = false;
             return 0;
         }
         return m_pSubTask;
@@ -112,61 +105,46 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* p) {
     if (m_pSubTask->GetTaskType() == 0x2c5)
         return m_pSubTask;
     CAnimBlendAssociation* walk = GetAssociation(ped->m_rwObject, 0);
-    CPed* leader = field_10;
-    int m = leader->m_intelligence->GetMoveStateFromGoToTask();
+    int m = field_10->GetIntelligence()->GetMoveStateFromGoToTask();
     bool running = m == 4 || m == 6 || m == 7;
-    field_20 = GetFollowOffset();
-    CVector* lp = Pos_687(leader);
-    CVector* pp = Pos_687(ped);
+    CalculateOffsetPosition(field_20);
     CVector d;
-    d.x = lp->x - pp->x;
-    d.y = lp->y - pp->y;
+    d = *PLACEABLE_POS(field_10) - *PLACEABLE_POS(ped);
     d.z = 0.0f;
-    float dist2 = d.y * d.y + d.x * d.x + d.z * d.z; // d.z = 0.0f; the original still multiplies it (fldz; fmul; faddp)
+    float dist2 = d.x * d.x + d.y * d.y + d.z * d.z;
     bool sync = false;
-    CTaskManager* tm = ped->GetIntelligence()->GetTaskManager();
     if (m_pSubTask->GetTaskType() == 0x38b) {
-        bool stuck = ped->m_intelligence->m_AnotherStaticCounter > 8;
+        bool stuck = ped->GetIntelligence()->m_AnotherStaticCounter > 8;
         if (bit2) {
-            ((CTaskComplexSeekEntityXYOffset*)m_pSubTask)->calc.offset = field_20; // +0x44 (0x38b task: XYOffset layout)
-            ((CTaskComplexSeekEntityXYOffset*)m_pSubTask)->radius3 = 2.0f;         // +0x20
-            CTask* go = tm->FindActiveTaskByType(0x384);
-            CTask* other = tm->FindActiveTaskByType(0x38a);
+            CTaskComplexSeekEntityXYOffset* seek = (CTaskComplexSeekEntityXYOffset*)m_pSubTask;
+            CEntitySeekPosCalculatorXYOffset* calc = &seek->calc;
+            SetOffset(calc, field_20); // +0x44 (0x38b task: XYOffset layout)
+            seek->radius3 = 2.0f;         // +0x20
+            CTask* go = ped->GetIntelligence()->GetTaskManager()->FindActiveTaskByType(0x384);
+            CTask* other = ped->GetIntelligence()->GetTaskManager()->FindActiveTaskByType(0x38a);
             if (go && !other) {
-                CVector* l = Pos_687((CEntity*)field_10);
-                CVector target;
-                target.x = l->x + field_20.x;
-                target.y = field_20.y + l->y;
-                target.z = field_20.z + l->z;
-                CVector* q = Pos_687(ped);
-                CVector rel;
-                rel.x = target.x - q->x;
-                rel.y = target.y - q->y;
+                CVector target = field_20 + *PLACEABLE_POS(field_10);
+                CVector rel = target - *PLACEABLE_POS(ped);
                 rel.z = 0.0f;
                 if (running) {
-                    CMatrixLink* lm = ((CEntity*)field_10)->m_matrix;
-                    float s = -DotProduct(target, lm->up);
-                    s = DotProduct(*Pos_687(ped), lm->up) + s;
+                    float plane = -DotProduct(target, field_10->GetMatrixRef().up);
+                    float s = DotProduct(*Pos_687(ped), field_10->GetMatrixRef().up) + plane;
                     if (s < 0.0f) {
                         float rm = rel.MagnitudeSqr();
-                        float r = ((CTaskSimpleGoToPoint*)go)->field_18;
-                        if (!((r + 1.0f) * (r + 1.0f) < rm)) {
-                            target.x = lm->up.x * 2.0 + target.x;
-                            target.y = lm->up.y * 2.0 + target.y;
-                            target.z = lm->up.z * 2.0 + target.z;
+                        CTaskSimpleGoTo* point = (CTaskSimpleGoTo*)go;
+                        if (rm <= (GetTargetRadius(point) + 1.0f) * (GetTargetRadius(point) + 1.0f)) {
+                            target += field_10->GetMatrixRef().up * 2.0f;
                             if (walk) {
-                                float sp = (float)(walk->speed - 0.0125f);
-                                if (sp < 0.85f)
-                                    sp = 0.85f;
-                                walk->speed = sp;
+                                float sp = GetSpeed(walk) - 0.0125f;
+                                walk->speed = sp < 0.85f ? 0.85f : sp;
                                 sync = true;
                             }
                         } else if (walk) {
                             float sp = walk->speed;
                             ped->SetMoveAnimSpeed(walk);
-                            float want = walk->speed;
+                            float want = GetSpeed(walk);
                             if (!AreAudioFloatsEqual(sp, want, 0.013f)) {
-                                if (want < sp)
+                                if (sp > want)
                                     sp = (float)(sp - 0.0125f);
                                 else
                                     sp = (float)(sp + 0.0125f);
@@ -176,50 +154,45 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* p) {
                         }
                     }
                 }
-                ((CTaskSimpleGoTo*)go)->SetTargetAndRadius(&target, 0.5f, 0);
+                ((CTaskSimpleGoTo*)go)->SetTargetAndRadius(&target, CTaskSimpleGoTo::ms_fTargetRadius, 0);
             }
-            if (stuck && 64.0f > dist2 && m_pSubTask->MakeAbortable(ped, 1, 0)) {
+            if (stuck && dist2 < 64.0f && m_pSubTask->MakeAbortable(ped, 1, 0)) {
                 field_20 = d;
                 return new CTaskSimpleStandStill(500, 0, 0, 8.0f);
             }
         }
     }
-    ped->m_nFourthPedFlags = (ped->m_nFourthPedFlags & ~0x10000u) | ((unsigned)sync << 16);
+    ped->bMoveAnimSpeedHasBeenSetByTask = sync;
     if (!bit0) {
-        if (Func_686ed0()) {
+        if (IsGangAnimBlockWanted()) {
             int i = CAnimManager::GetAnimationBlockIndex("gangs");
-            if (gAnimBlocks[i].isLoaded != 1) {
+            CAnimBlock* block = &gAnimBlocks[i];
+            if (block->isLoaded != 1) {
                 RequestModel(i + 25575, 8);
             } else {
                 CAnimManager::AddAnimBlockRef(i);
                 bit0 = 1;
             }
         }
-    } else if (!Func_686ed0()) {
+    } else if (!IsGangAnimBlockWanted()) {
         CAnimManager::RemoveAnimBlockRef(CAnimManager::GetAnimationBlockIndex("gangs"));
         bit0 = 0;
     }
     if (!field_c->field_2d0 && !bit3 && field_c->membership.CountMembers() > 3 && RandomRange(0, 2000) == 500)
         bit1 = 1;
-    if (timer_started) {
-        if (field_49) {
-            timer_start = gTimeMs;
-            field_49 = 0;
-        }
-        if ((unsigned)(timer_interval + timer_start) <= gTimeMs && ped->m_rwObject) {
-            RwMatrix* mat = &ped->m_rwObject->parent->modelling;
-            if (mat) {
-                CVector v;
-                v.x = 0.0f;
-                v.y = 0.1f;
-                v.z = 0.0f;
-                CFxSystem* fx = gFxManager.CreateFxSystemByName("exhale", &v, mat, 0);
-                if (fx) {
-                    fx->Func_4b1a50(ped, 5);
-                    fx->PlayAndKill();
-                }
-                timer_started = 0;
+    if (m_exhaleTimer.IsOutOfTime() && ped->m_rwObject) {
+        RwMatrix* mat = &ped->m_rwObject->parent->modelling;
+        if (mat) {
+            CVector v;
+            v.x = 0.0f;
+            v.y = 0.1f;
+            v.z = 0.0f;
+            CFxSystem* fx = gFxManager.CreateFxSystemByName("exhale", &v, mat, 0);
+            if (fx) {
+                fx->Func_4b1a50(ped, 5);
+                fx->PlayAndKill();
             }
+            m_exhaleTimer.set = false;
         }
     }
     if (!((CEntity*)ped)->IsVisibleOnScreen())
@@ -227,7 +200,8 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* p) {
     if (!gIkMgr.Func_635f30(ped) && RandomRange(0, 100) > 0x5f) {
         float t = (float)RandomRange(3000, 5000);
         float fi = (float)RandomRange(0, 8);
-        CPed* who = field_c->membership.members[(int)fi]; // 0x6120c0 inlined: index 7 is the leader
+        CPedGroup* group = field_c;
+        CPed* who = group->membership.GetMember((int)fi);
         if (who == ped)
             who = field_10;
         if (who)
@@ -241,25 +215,23 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* p) {
         CAnimBlendAssociation* a2 = GetAssociation(ped->m_rwObject, 0x12c);
         CAnimBlendAssociation* a3 = GetAssociation(ped->m_rwObject, 0x12d);
         CAnimBlendAssociation* a4 = GetAssociation(ped->m_rwObject, 0x12e);
-        bool anim = a1 || a2 || a3 || a4;
-        if (anim) {
+        if (a1 || a2 || a3 || a4) {
             if (gIkMgr.Func_635f30(ped))
                 gIkMgr.AbortLookAt(ped, 250);
             ped->m_nThirdPedFlags |= 0x400000;
-            if ((a2 && 0.5f > a2->currentTime) || (!(a2 && 0.5f > a2->currentTime) && a4 && 0.5f > a4->currentTime)) {
-                if (!timer_started) {
-                    timer_start = gTimeMs;
-                    timer_interval = 0xa8c;
-                    timer_started = 1;
-                }
+        }
+        if (a2 || a4) {
+            if ((a2 && GetCurrentTime(a2) < 0.5f) || (a4 && GetCurrentTime(a4) < 0.5f)) {
+                if (!m_exhaleTimer.set)
+                    m_exhaleTimer.Set(gTimeMs, 2700);
             }
         }
-        if (tm->FindActiveTaskByType(0x4bb))
+        if (ped->GetIntelligence()->GetTaskManager()->FindActiveTaskByType(0x4bb))
             return m_pSubTask;
         if (RandomRange(0, 500) == 200) {
-            if (anim)
+            if (a1 || a2 || a3 || a4)
                 return m_pSubTask;
-            CPed* partner = Func_687150(ped, field_c);
+            CPed* partner = FindGroupChatPartner(ped, field_c);
             if (!partner || partner->GetHeldEntity() || partner->m_weapons[partner->m_currentWeaponSlot].type)
                 return m_pSubTask;
             int model = held->m_modelIndex;
@@ -279,24 +251,48 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* p) {
             return new CTaskComplexPassObject(partner, 1);
         }
         if (RandomRange(0, 100) == 50) {
-            CTask* hs = tm->FindActiveTaskByType(0x133);
+            CTask* hs = ped->GetIntelligence()->GetTaskManager()->FindActiveTaskByType(0x133);
             if (hs)
                 ((CTaskSimpleHoldEntity*)hs)->PlayAnim(ChooseStareGesture(ped, held), 0x34);
         }
         return m_pSubTask;
     }
-    if (ped->IsPlayingHandSignalAnim() || tm->GetTaskSecondary(4))
+    if (ped->IsPlayingHandSignalAnim() || ped->GetIntelligence()->GetTaskManager()->GetTaskSecondary(4))
         return m_pSubTask;
     int r = RandomRange(0, 500);
     if ((unsigned)(r - 51) <= 4) {
-        CTask* t = new CTaskSimpleRunAnim(0x34, ChooseStareGesture(ped, 0), 4.0f, 0);
-        tm->SetTaskSecondary(t, 4);
+        ped->GetIntelligence()->GetTaskManager()->SetTaskSecondary(new CTaskSimpleRunAnim(0x34, ChooseStareGesture(ped, 0), 4.0f, 0), 4);
         if (ped->m_nMoveState == 1)
-            Chat_687(ped, RandomRange(0, 10));
+            switch (RandomRange(0, 10)) {
+                case 0: case 1: case 2:
+                    ped->Say(0x2d, 0, 1.0f, 0, 0, 0);
+                    break;
+                case 3: case 4: case 5: case 6: case 7:
+                    ped->Say(0xa6, 0, 1.0f, 0, 0, 0);
+                    break;
+                case 8:
+                    ped->Say(0x18, 0, 1.0f, 0, 0, 0);
+                    break;
+                case 9:
+                    ped->Say(0xc9, 0, 1.0f, 0, 0, 0);
+                    break;
+            }
     } else if (r == 100 && ped->m_nMoveState == 1) {
-        CTask* t = new CTaskComplexPlayHandSignalAnim(-1, 4.0f);
-        tm->SetTaskSecondary(t, 4);
-        Chat_687(ped, RandomRange(0, 10));
+        ped->GetIntelligence()->GetTaskManager()->SetTaskSecondary(new CTaskComplexPlayHandSignalAnim(-1, 4.0f), 4);
+        switch (RandomRange(0, 10)) {
+            case 0: case 1: case 2:
+                ped->Say(0x2d, 0, 1.0f, 0, 0, 0);
+                break;
+            case 3: case 4: case 5: case 6: case 7:
+                ped->Say(0xa6, 0, 1.0f, 0, 0, 0);
+                break;
+            case 8:
+                ped->Say(0x18, 0, 1.0f, 0, 0, 0);
+                break;
+            case 9:
+                ped->Say(0xc9, 0, 1.0f, 0, 0, 0);
+                break;
+        }
     }
     return m_pSubTask;
 }

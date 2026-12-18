@@ -260,7 +260,7 @@ reset:
 }
 
 // ---- 0x61fc70
-bool Func_610fd0(CEntity* ped, CVector* target, CEntity* e, float* len); // 0x610fd0
+bool GetIsLineOfSightClearForPed(CEntity* ped, CVector* target, CEntity* e, float* len); // 0x610fd0
 // the attractor effects (type 3 entries of the model's 2d effects) of the list's entities: objects
 // only when visible or flag 0x40000 and not 0x40 at +0x140; +0x37 bit 0 effects only on objects
 // with +0x140 bit 24 (the flag carries over to later entities, sic)

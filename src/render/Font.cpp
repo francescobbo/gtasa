@@ -44,7 +44,7 @@ int FileClose(FILE* f);
 void SetWorkDir(const char* dir);
 char* LoadLine(FILE* f);
 extern unsigned char gClockHours;
-void UpdateCoronaCoors_731010(uintptr_t id, CVector* pos, float farClip, float angle);
+void UpdateCoronaCoors(uintptr_t id, CVector* pos, float farClip, float angle);
 extern float gRain;
 extern float gWeatherA;
 extern float gWeatherB;
@@ -58,7 +58,7 @@ void FlushSpriteBuffer_756b20();
 void FlushSpriteBatch();
 unsigned char FontMapChar(unsigned char c, char mode);
 float FontCharWidth(unsigned char c);
-float Func_737a70(const char* s, bool full, bool scriptText);
+float FontGetStringWidth(const char* s, bool full, bool scriptText);
 void PrintStringPart_737440(float x, float y, const char* start, const char* end, float spacing);
 void RenderFontBuffer();
 extern int gScreenH;
@@ -67,7 +67,7 @@ void RemoveTxdSlot(int slot);
 extern unsigned char gFontNewLine;
 extern unsigned char gFontToken;
 extern char* gFontBufferPtr;
-void Func_753b70();
+void InitSpriteBuffer();
 extern unsigned short gScriptTextIndex;
 unsigned short GxtStrlen(const char* s);
 void ExpandKeyTokens(char* s);
@@ -86,12 +86,12 @@ void ShutdownMovingThings();
 void InitObjGroups();
 void Func_735bc0();
 void GxtStrcpy(const char* src, char* dst);
-char* GxtStrcat_735c70(char* dst, const char* s);
+char* GxtStrcat(char* dst, const char* s);
 char* CopyGxtString(char* dst, const char* src);
 char* CopyGxtStringAtOffset(char* dst, const char* src, int offset);
 unsigned char* CopyUppercaseGxtString(unsigned char* dst, const unsigned char* src);
 void Func_735da0(unsigned char* s);
-int GxtStrlen_735ce0(const char* s);
+int GxtCharStrlen(const char* s);
 void StrUpper(char* s);
 float GlyphWidth_735dd0(unsigned char c);
 bool LoadFontValues();
@@ -103,21 +103,21 @@ unsigned char FontMapChar(unsigned char c, char mode);
 unsigned char ToGameChar(unsigned char c);
 void FreeFontSprites_54b(bool buttonsOnly);
 void FontSetScale(float x, float y);
-void Func_736c20(float x, float y);
+void FontSetScaleForLanguage(float x, float y);
 void Func_736c70(float a, float b);
-void Func_736c90(float a);
+void FontSetSlant(float a);
 void FontSetColor(CRGBA c);
 void FontSetFontStyle(unsigned char a);
-void Font_736d70(float a);
+void FontSetWrapx(float a);
 void FontSetCentreSize(float a);
-void Font_736d90(float a);
-void Func_736da0(float a);
+void FontSetRightJustifyWrap(float a);
+void FontSetAlphaFade(float a);
 void FontSetDropColor(CRGBA c);
-void Func_736e40(unsigned char a);
+void FontSetDropShadowPosition(unsigned char a);
 void FontSetEdge(unsigned char edge);
 void FontSetProportional(unsigned char a);
 void FontSetBackground(unsigned char a, unsigned char b);
-void Func_736eb0(CRGBA c);
+void FontSetBackgroundColor(CRGBA c);
 void FontSetJustify(unsigned char a);
 void FontSetOrientation(unsigned char a);
 unsigned char Func_736f30(unsigned char c);
@@ -126,14 +126,14 @@ float FontCharWidth(unsigned char c);
 void InitFontPerFrame();
 void RenderFontBuffer();
 void PrintStringPart_737440(float x, float y, const char* start, const char* end, float spacing);
-float Func_737a70(const char* s, bool full, bool scriptText);
+float FontGetStringWidth(const char* s, bool full, bool scriptText);
 void FontRender();
 int ProcessString_737b90(char draw, float x0, float y, const char* s);
-short GetNumberLines_738050(float x, float y, const char* s);
+short FontGetNumberLines(float x, float y, const char* s);
 void Func_738080(float x, float y, const char* s);
-void GetTextRect_7380b0(CRect* r, float x, float y, const char* s);
+void FontGetTextRect(CRect* r, float x, float y, const char* s);
 void PrintString(float x, float y, const char* s);
-void PrintStringFromBottom_738290(float x, float y, const char* s);
+void FontPrintStringFromBottom(float x, float y, const char* s);
 void SetSpriteQuad_757d90(const CRect& rc, const unsigned char* c, float u0, float v0, float u1, float v1,
                           float u2, float v2, float u3, float v3); // 0x757d90
 void FlushSpriteBuffer_756b20(); // 0x756b20
@@ -170,7 +170,7 @@ void GxtStrcpy(const char* src, char* dst) {
 }
 
 // 0x735c70
-char* GxtStrcat_735c70(char* dst, const char* s) {
+char* GxtStrcat(char* dst, const char* s) {
     char* d = dst;
     while (*d)
         d++;
@@ -186,7 +186,7 @@ char* CopyGxtString(char* dst, const char* src) {
 }
 
 // 0x735ce0
-int GxtStrlen_735ce0(const char* s) {
+int GxtCharStrlen(const char* s) {
     int n = 0;
     while (*s) {
         s++;
@@ -583,7 +583,7 @@ void FontSetScale(float x, float y) {
 
 // scale, x narrowed (* 0.8) for languages 1..4
 // 0x736c20
-void Func_736c20(float x, float y) {
+void FontSetScaleForLanguage(float x, float y) {
     switch ((signed char)gMenu.m_PrefsLanguage) {
         case 1: x *= 0.8f; break; // four identical cases: the original has a 4-entry jump table
         case 2: x *= 0.8f; break;
@@ -601,7 +601,7 @@ void Func_736c70(float a, float b) {
 }
 
 // 0x736c90
-void Func_736c90(float a) { gFontDetails.slant = a; }
+void FontSetSlant(float a) { gFontDetails.slant = a; }
 
 // 0x736ca0
 void FontSetColor(CRGBA c) {
@@ -633,16 +633,16 @@ void FontSetFontStyle(unsigned char a) {
 }
 
 // 0x736d70
-void Font_736d70(float a) { gFontDetails.wrapX = a; }
+void FontSetWrapx(float a) { gFontDetails.wrapX = a; }
 
 // 0x736d80
 void FontSetCentreSize(float a) { gFontDetails.centreSize = a; }
 
 // 0x736d90
-void Font_736d90(float a) { gFontDetails.rightWrap = a; }
+void FontSetRightJustifyWrap(float a) { gFontDetails.rightWrap = a; }
 
 // 0x736da0
-void Func_736da0(float a) { gFontDetails.alphaScale = a; }
+void FontSetAlphaFade(float a) { gFontDetails.alphaScale = a; }
 
 // drop shadow colour; its alpha follows the font alpha scale (of the font colour's alpha)
 // 0x736db0
@@ -658,7 +658,7 @@ void FontSetDropColor(CRGBA c) {
 }
 
 // 0x736e40
-void Func_736e40(unsigned char a) {
+void FontSetDropShadowPosition(unsigned char a) {
     gFontDetails.edge[0] = 0;
     gFontDetails.edge[1] = 0;
     gFontDetails.shadow = a;
@@ -681,7 +681,7 @@ void FontSetBackground(unsigned char a, unsigned char b) {
 }
 
 // 0x736eb0
-void Func_736eb0(CRGBA c) {
+void FontSetBackgroundColor(CRGBA c) {
     gFontDetails.backgroundColor[0] = c.r;
     gFontDetails.backgroundColor[1] = c.g;
     gFontDetails.backgroundColor[2] = c.b;
@@ -714,7 +714,7 @@ void FontSetOrientation(unsigned char a) {
 extern unsigned char gFontNewLine; // 0xcd1c55
 extern unsigned char gFontToken;   // 0xcd1c54
 extern char* gFontBufferPtr;       // 0xcd1c50: write pointer into the buffer at 0xcd1c58
-void Func_753b70();                // 0x753b70
+void InitSpriteBuffer();                // 0x753b70
 extern unsigned short gScriptTextIndex;  // 0xabc4d8
 // font character remap: 0x91 -> '@', beyond 0x9b -> 0
 // 0x736f30
@@ -783,7 +783,7 @@ void InitFontPerFrame() {
     gFontDetails.edge[1] = 0;
     gFontRenderState.style = -1;
     gFontBufferPtr = gFontBuffer;
-    Func_753b70();
+    InitSpriteBuffer();
 }
 
 unsigned short GxtStrlen(const char* s);               // 0x6cb670
@@ -985,7 +985,7 @@ void PrintStringPart_737440(float x, float y, const char* start, const char* end
 
 // width of a string up to the first space (whole string with `full`); ~x~ tokens are skipped
 // 0x737a70
-float Func_737a70(const char* s, bool full, bool scriptText) {
+float FontGetStringWidth(const char* s, bool full, bool scriptText) {
     float w = 0.0f;
     bool token = false, any = false;
     char buf[400];
@@ -1046,7 +1046,7 @@ int ProcessString_737b90(char draw, float x0, float y, const char* s) {
     unsigned char saved[4] = {gFontDetails.color[0], gFontDetails.color[1], gFontDetails.color[2], gFontDetails.color[3]};
     while (*s) {
         gFontToken = 0;
-        float ww = Func_737a70(s, false, false);
+        float ww = FontGetStringWidth(s, false, false);
         float before = cx;
         if (*s == '~') {
             const char* p = s + 1;
@@ -1174,7 +1174,7 @@ int ProcessString_737b90(char draw, float x0, float y, const char* s) {
 }
 
 // 0x738050
-short GetNumberLines_738050(float x, float y, const char* s) { return (short)ProcessString_737b90(0, x, y, s); }
+short FontGetNumberLines(float x, float y, const char* s) { return (short)ProcessString_737b90(0, x, y, s); }
 
 int ProcessString_737b90(char draw, float x0, float y, const char* s); // 0x737b90
 // draws the string
@@ -1185,7 +1185,7 @@ void Func_738080(float x, float y, const char* s) {
 
 // bounding rect of a string drawn at (x, y)
 // 0x7380b0
-void GetTextRect_7380b0(CRect* r, float x, float y, const char* s) {
+void FontGetTextRect(CRect* r, float x, float y, const char* s) {
     unsigned char n = (unsigned char)ProcessString_737b90(0, x, y, s);
     if (gFontDetails.centre) {
         r->left = x - (gFontDetails.centreSize * 0.5f + 4.0f);
@@ -1212,7 +1212,7 @@ void PrintString(float x, float y, const char* s) {
         gFontRenderState.color[0] = gFontDetails.color[0];
         gFontRenderState.color[1] = gFontDetails.color[1];
         gFontRenderState.color[2] = gFontDetails.color[2];
-        GetTextRect_7380b0(&r, x, y, s);
+        FontGetTextRect(&r, x, y, s);
         if (gFontDetails.field_1c) {
             r.bottom -= 1.0f;
             r.top += 1.0f;
@@ -1229,7 +1229,7 @@ void PrintString(float x, float y, const char* s) {
 // the string printed with its last line at y (y raised by the line count times the line height, and
 // for slanted text 0xcd2044 the slant at x)
 // 0x738290
-void PrintStringFromBottom_738290(float x, float y, const char* s) {
+void FontPrintStringFromBottom(float x, float y, const char* s) {
     short n = (short)ProcessString_737b90(0, x, y, s);
     float yy = (float)(y - n * (gFontDetails.scaleY + gFontDetails.scaleY + 32.0 * gFontDetails.scaleY * 0.5));
     if (gFontDetails.slant != 0.0f)

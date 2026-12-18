@@ -1,4 +1,4 @@
-// Boundary: unproven: the original calls 0x45d980 (CPed::CreateDeadPedPickupCoors) from 0x45d9e0 (CPed::DropWeapons_45d9e0); it is a separate object from Pickups.cpp (found by inlining trial).
+// Boundary: unproven: the original calls 0x45d980 (CPed::CreateDeadPedPickupCoors) from 0x45d9e0 (CPed::CreateDeadPedWeaponPickups); it is a separate object from Pickups.cpp (found by inlining trial).
 #include "Common.h"
 #include "Ped.h"
 #include "Pickups.h"

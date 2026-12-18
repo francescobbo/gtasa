@@ -18,7 +18,7 @@ Left in the TSV: 15 retries (each with its instruction-level difference) and 86 
 
 Signature and type changes of this round (headers): by-value `CVector` for `CPickup::GetPosn`,
 `CTrainNode::GetPosition`, `CAutoPilotNodeAddress::ToVector`, `GetLastWaypoint` / `GetNextWaypoint`,
-`SetTrainPosition(CTrain*, CVector)`; `bool` for `IsGlassBreakable`, `IsPedWithinSearchLight`,
+`SetTrainPosition(CTrain*, CVector)`; `bool` for `IsTag`, `IsPedWithinSearchLight`,
 `MakeRoomForPursuitCop`, `Interior_c::GetBoundingBox`, `tUserList::AddPedType`, `skipRead` of the two
 `Load` methods in Text.h; `int` returns for the five `CList` methods; `CTaskTimer` gained inline
 `IsOutOfTime()`; `Interior_c::field_3ec` and `CTaskSimpleRunTimedAnim::field_24` retyped.

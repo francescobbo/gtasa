@@ -7,11 +7,11 @@ struct CPointRoute {
     CPointRoute& CopyFrom_67c6e0(const CPointRoute& source);
     CPointRoute& CopyFrom_661d10(const CPointRoute& source); // 0x661d10 (another copy)
     void CopyFrom_65d870(const CPointRoute& source);         // 0x65d870 (another copy, returns nothing)
-    CVector* Func_60d0f0(int a0);                            // 0x60d0f0 &points[a0] (count +0, points +4, 12-byte CVector)
+    CVector* Get(int index);                         // 0x60d0f0 &points[index] (count +0, points +4, 12-byte CVector)
     static void* operator new(size_t size);                  // 0x4680e0 from the pool at 0xc018c8
     CPointRoute() { count = 0; }                             // inline in the task constructors
     bool Add_4939e0(const CVector* p);                       // 0x4939e0 appends a point; false when full
-    void Remove_60d120(int i);                               // 0x60d120 removes point i, moving the later ones down
+    void Remove(int index);                           // 0x60d120 removes point index, moving the later ones down
     bool Equals_690d20(const CPointRoute* o);                // 0x690d20 same count and points
     bool Func_690d90(const CPointRoute* o);                  // 0x690d90 not equal (Equals_690d20, negated)
     void Reverse_690db0();                                   // 0x690db0

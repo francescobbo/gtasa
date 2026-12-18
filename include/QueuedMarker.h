@@ -26,3 +26,9 @@ struct CQueuedQuad {
 };
 typedef char CQueuedQuad_size_check[sizeof(CQueuedQuad) == 0x58 || sizeof(void*) != 4 ? 1 : -1];
 extern CQueuedQuad gQueuedQuads_cea020[32]; // 0xcea020 (queue limit n >= 32 in QueueQuad_7511e0; gap to 0xceab20 = 32 * 0x58)
+void QueueMarker_750d70(float x, float y, float z, float rx, float ry, float rz, float ux, float uy, float uz,
+                        float wx, float wy, float wz, unsigned char type, unsigned char b35, unsigned char b36,
+                        unsigned char b37); // 0x750d70 (render/MarkerQueue.cpp)
+void QueueQuad_7511e0(CVector p0, CVector p1, CVector p2, CVector p3, float u0, float v0, float u1, float v1, float u2,
+                      float v2, float u3, float v3, unsigned char type, unsigned char r, unsigned char g,
+                      unsigned char b, float maxDist); // 0x7511e0 (render/MarkerQueue.cpp)

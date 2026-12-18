@@ -67,3 +67,8 @@ public:
     int field_9fc;                      // +0x9fc counted down by the frame time in ProcessControl; below 1 kills m_pSmokeParticle
     unsigned char field_a00;            // +0xa00 a flag byte: 0x6fdf40 toggles it, 0x701bb0 clears it, the ctor clears it
 };
+
+// Plane AI (names after CCarCtrl in the Android sources)
+void FlyAIPlaneInCertainDirection(CVehicle* plane); // 0x424610
+void TestWhetherToFirePlaneGuns(CVehicle* plane, CEntity* target); // 0x42b0f0
+void PossiblyFireHSMissile(CVehicle* plane, CEntity* target); // 0x42b1d0

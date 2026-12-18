@@ -156,13 +156,13 @@ float GetAmbientGreen_Obj() { return gCurColours.m_fAmbientGreen_Obj; }
 float GetAmbientBlue_Obj() { return gCurColours.m_fAmbientBlue_Obj; }
 
 // 0x578e10
-float Func_578e10() { return gCurColours.field_18[0] * g_93f8ac; }
+float GetAmbientRed_BeforeBrightness() { return gCurColours.field_18[0] * g_93f8ac; }
 
 // 0x578e30
-float Func_578e30() { return gCurColours.field_18[1] * g_93f8ac; }
+float GetAmbientGreen_BeforeBrightness() { return gCurColours.field_18[1] * g_93f8ac; }
 
 // 0x578e50
-float Func_578e50() { return gCurColours.field_18[2] * g_93f8ac; }
+float GetAmbientBlue_BeforeBrightness() { return gCurColours.field_18[2] * g_93f8ac; }
 
 extern unsigned char gClockHours; // 0xbfd4c7
 extern unsigned char gClockMinutes; // 0xbfd4c6
@@ -217,7 +217,7 @@ extern unsigned char gTimeCycPostFx2Blue[8][23]; // 0xc0d580
 extern unsigned char gTimeCycPostFx2Alpha[8][23]; // 0xc0d4c8
 extern short gTimeCycFarClip[8][23]; // 0xc0e3e0
 extern short gTimeCycFogStart[8][23]; // 0xc0e270
-void Func_746e20(float x, float y, float a, float* o0, float* o1, float* o2, float* o3, float* o4, float* o5); // 0x746e20
+void CalcPedShadowValues(float x, float y, float a, float* o0, float* o1, float* o2, float* o3, float* o4, float* o5); // 0x746e20
 bool PlayerNoRain();                                                                                           // 0x7608e0
 bool WheelEffectsInterior();                                                                                   // 0x7608d0
 
@@ -471,7 +471,7 @@ void CalcColoursForPoint(CVector pos, CColourSet* out) {
     out->m_fAmbientBlue_Obj = (int)out->m_fAmbientBlue_Obj * 0.003921568859368563;
     {
         int i = gTimeCycleIndex;
-        Func_746e20(gSunDirs[i][0], gSunDirs[i][1], gSunDirs[i][2], &gShadowFrontX[i], &gShadowFrontY[i],
+        CalcPedShadowValues(gSunDirs[i][0], gSunDirs[i][1], gSunDirs[i][2], &gShadowFrontX[i], &gShadowFrontY[i],
                     &gShadowSideX[i], &gShadowSideY[i], &gShadowDisplacementX[i], &gShadowDisplacementY[i]);
     }
     if (!(gCamera.m_cameraMatrix.up.z < -0.9f) && (gScriptsForceRain || (!PlayerNoRain() && !WheelEffectsInterior() && !gCutsceneRunning))) {

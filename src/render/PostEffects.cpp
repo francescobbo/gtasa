@@ -136,27 +136,27 @@ int Func_7450d0(float x0, float y0, float x1, float y1, float z, float rhw, floa
 int Func_7450d0(float x0, float y0, float x1, float y1, float z, float rhw, float o);
 void CalcClumpBoundingSphere_761e80(RwObject* clump, float* sphere, char useLtm);
 extern unsigned char gPlayerIndex;
-void StoreRealTimeShadow_747400(CPhysical* e, float a2, float a3, float a4, float a5, float a6, float a7);
+void StoreRealTimeShadow(CPhysical* e, float a2, float a3, float a4, float a5, float a6, float a7);
 extern unsigned short gScanCode;
-void ReserveShadowBatch_747a70(int nIdx, int nVerts, unsigned short** idx, CIm3DVertex** verts);
-void CommitShadowBatch_746f10();
+void ReserveShadowBatch(int nIdx, int nVerts, unsigned short** idx, CIm3DVertex** verts);
+void CommitShadowBatch();
 void ColModelGetTrianglePlanes(class CColModel* col);
 extern CSurfaceInfos gSurfaceInfos;
 bool TestSphereTriangle(const float* s, const CCompressedVector* verts, const CColTriangle* tri, const CColTrianglePlane* plane);
 void ClearScanCodes();
 extern char gCutsceneRunning;
 extern float gWeatherA;
-void Func_753b70();
+void InitSpriteBuffer();
 void FlushSpriteBatch();
 bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear);
 bool CanUseStencilShadows();
 extern float gSunDirs[16][3];
 extern float gShadowSideX[16];
 extern float gShadowSideY[16];
-extern CPermanentShadow gPermShadows_ce5b30[48];
+extern CPermanentShadow aPermanentShadows[48];
 float BlendLightingNibbles(unsigned char packed, float scale);
 extern CPolyBunch* gShadowPolyFree;
-extern short gShadowIndices_cdb2b8[24];
+extern short ShadowIndexList[24];
 CVector* FindPlayerCoors(CVector* out, int player);
 bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b);
 void AddWaveToResultAtGrid(int x, int y, float* z, float a, float b);
@@ -221,29 +221,29 @@ void SaveRenderStates();
 void SetRenderStates();
 void RestoreRenderStates();
 void ShutdownShadows();
-void GeneratePolysForStaticShadow_74af30(short i);
+void GeneratePolysForStaticShadow(short i);
 void RenderFogEffect();
-void StoreShadowForPole_74c090(CEntity* e, float x, float y, float z, float height, float width, int id);
+void StoreShadowForPole(CEntity* e, float x, float y, float z, float height, float width, int id);
 void UpdateStaticShadows();
-void SetRenderStatesForShadowType_746a20(unsigned char type);
-void Func_746ee0();
-void CommitShadowBatch_746f10();
-void GetShadowColour_746fc0(char type, unsigned char light, unsigned char r, unsigned char g, unsigned char b, unsigned char* ro, unsigned char* go, unsigned char* bo);
-void ReserveShadowBatch_747a70(int nIdx, int nVerts, unsigned short** idx, CIm3DVertex** verts);
+void SetRenderModeForShadowType(unsigned char type);
+void TidyUpShadows();
+void CommitShadowBatch();
+void AffectColourWithLighting(char type, unsigned char light, unsigned char r, unsigned char g, unsigned char b, unsigned char* ro, unsigned char* go, unsigned char* bo);
+void ReserveShadowBatch(int nIdx, int nVerts, unsigned short** idx, CIm3DVertex** verts);
 void RenderStaticShadows();
 void Func_746350(int);
 void InitShadows();
-void Func_746e20(float x, float y, float a, float* o0, float* o1, float* o2, float* o3, float* o4, float* o5);
+void CalcPedShadowValues(float x, float y, float a, float* o0, float* o1, float* o2, float* o3, float* o4, float* o5);
 void StoreCarLightShadows();
 void RenderStoredShadows();
 void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind);
 void StoreShadowForPedObject(CEntity* entity, float offsetX, float offsetY, float frontX, float frontY, float sideX, float sideY);
-void StoreRealTimeShadow_747400(CPhysical* ent, float a2, float a3, float a4, float a5, float a6, float a7);
-void Func_746ac0(float x0, float x1, float y0, float y1);
+void StoreRealTimeShadow(CPhysical* ent, float a2, float a3, float a4, float a5, float a6, float a7);
+void RemoveOilInArea(float x0, float x1, float y0, float y1);
 void UpdatePermanentShadows();
 void InitRtShadowRange_89cda0();
 
-extern CStaticShadow gStaticShadows_ce4f30[48];
+extern CStaticShadow aStaticShadows[48];
 extern CIm2DVertex gCameraRasterQuad[4];
 extern char gHeatHazeFX;
 extern unsigned char g_cdb201_d;
@@ -272,7 +272,7 @@ extern CIm2DVertex gDrawQuad[4];
 extern int g_cda00c_73e;
 extern int gTable_cd9f88[32];
 extern float gTriples_cda610[32][3];
-extern CPointLight gPointLights_cda010[32];
+extern CPointLight gPointLights[32];
 extern int gNumPointLights;
 extern int gSavedRS_cdb1b0[10];
 extern CRealTimeShadowManager gRealTimeShadows;
@@ -282,22 +282,22 @@ extern float gShadowFrontX[16];
 extern float gShadowFrontY[16];
 extern float gShadowSideX[16];
 extern float gShadowSideY[16];
-extern float gFogSizes_94d190[8];
+extern float gFogSizes[8];
 extern CPolyBunch* gShadowPolyFree;
-extern int gReservedIndices_cdb320;
-extern int gReservedVerts_cdb324;
-extern short gShadowIndices_cdb2b8[24];
-extern CVector gShadowQuad_ce6790[4];
-extern CVector gClipPtsA_ce66a0[10];
-extern CVector gClipTexA_ce65b0[10];
-extern CVector gClipPtsB_ce6718[10];
-extern CVector gClipTexB_ce6628[10];
-extern CPolyBunch gShadowPolys_cdbcf0[360];
-extern CRegisteredShadow gShadowsToRender_cdb330[48];
-extern unsigned short gNumShadowsToRender_cdb2ec;
+extern int IndicesToBeStored;
+extern int VerticesToBeStored;
+extern short ShadowIndexList[24];
+extern CVector gShadowQuad[4];
+extern CVector gClipPtsA[10];
+extern CVector gClipTexA[10];
+extern CVector gClipPtsB[10];
+extern CVector gClipTexB[10];
+extern CPolyBunch aPolyBunches[360];
+extern CRegisteredShadow asShadowsStored[48];
+extern unsigned short ShadowsStoredToBeRendered;
 extern float gRtShadowRange2;
-extern float gRtShadowFade_94d39c;
-extern CPermanentShadow gPermShadows_ce5b30[48];
+extern float MAX_DISTANCE_PED_SHADOWS;
+extern CPermanentShadow aPermanentShadows[48];
 extern float g_94d184;
 extern float g_cd8bd4;
 extern float g_94d334;
@@ -379,8 +379,8 @@ char g_cdb1ff; // 0xcdb1ff
 extern int gRainGrainLevel_cdb248; // 0xcdb248
 extern char gGrain_cdb1da; // 0xcdb1da
 int gGrainAlpha_94d1c4 = 64; // 0x94d1c4
-extern float gHeatHazeTc_d0d02c; // 0xd0d02c
-extern float gHeatHazeTcAmount_d0d028; // 0xd0d028
+extern float gHeatHaze; // 0xd0d02c
+extern float gHeatHazeFXControl; // 0xd0d028
 float gUnderWaterLevel = 0.535f; // 0x94d274
 char gUnderWaterFade_94d236 = 1; // 0x94d236
 float gUnderWaterFadeDist_94d270 = 90.0f; // 0x94d270
@@ -793,7 +793,7 @@ void HeatHazeFX(float intensity, bool mask) {
         DrawQuad(0.0f, 0.0f, (float)gScreenW, (float)gScreenH, 0, 0, 0, 0xff, 0);
         if (stencil)
             RwRenderStateSet(rwRENDERSTATESTENCILFUNCTIONREF, 1);
-        gFx.Func_4a4c00((RwCamera_fx*)gCamera.m_pRwCamera, true);
+        gFx.Render((RwCamera_fx*)gCamera.m_pRwCamera, true);
         RestoreRenderStates();
     } else
         gAlphaMaskMode_cdb1e9_740 = 0;
@@ -1788,11 +1788,11 @@ after:
     if (gGrain_cdb1da)
         Grain_742a50(gGrainAlpha_94d1c4, 1);
     if (!gHeatHazeFX) {
-        if (gHeatHazeTc_d0d02c <= 0.0f && !gFxManager.field_b8 && gUnderWaterness < gUnderWaterLevel)
+        if (gHeatHaze <= 0.0f && !gFxManager.field_b8 && gUnderWaterness < gUnderWaterLevel)
             goto ripples;
         if (!(gUnderWaterLevel <= gUnderWaterness)) {
-            if (gHeatHazeTc_d0d02c > 0.0f) {
-                HeatHazeFX(gHeatHazeTcAmount_d0d028, false);
+            if (gHeatHaze > 0.0f) {
+                HeatHazeFX(gHeatHazeFXControl, false);
                 goto ripples;
             }
             if (!gFxManager.field_b8)

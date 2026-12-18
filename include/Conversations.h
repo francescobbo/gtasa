@@ -3,6 +3,7 @@
 // CTempConversationNode; same field order, widths and behaviour). The three tables are the statics of
 // its CConversations: 14 conversations, 12 temporary nodes (the draft being set up), 50 nodes.
 class CPed;
+class CEntity;
 
 // one line of a conversation (0x18): the text key, the nodes the player's yes / no answers lead to (-1 none)
 // and the speech of the line and of the two answers (a negative speech is a mission audio)
@@ -71,3 +72,13 @@ bool IsConversationAtNode(char* nodeName, CPed* ped); // 0x43d630 (upper-cases n
 
 // Defined in Conversations.cpp
 void ClearConversationsForPed(CPed* p); // 0x43cef0
+extern int gSettingUpConversationNumNodes; // CConversations::m_SettingUpConversationNumNodes
+extern CEntity* gSettingUpConversationPed; // CConversations::m_pSettingUpConversationPed
+extern int gAwkwardSayStatus; // 0x9e0cd4 CConversations::m_AwkwardSayStatus
+void AwkwardSay(int whatToSay, CPed* speakingPed); // 0x43cdb0
+void StartSettingUpConversation(CPed* ped); // 0x43cde0
+void SetUpConversationNode(const char* key, const char* yes, const char* no, int speech, int yesSpeech, int noSpeech); // 0x43ce10
+void EnableConversation(CPed* ped, int enabled); // 0x43d030
+int GetConversationStatus(CPed* ped); // 0x43d080
+bool IsConversationGoingOn(); // 0x43d0c0
+void DoneSettingUpConversation(int suppressSubtitles); // 0x43d3e0

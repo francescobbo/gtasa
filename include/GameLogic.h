@@ -16,3 +16,4 @@ float TrainScriptProximity(CVector position, CVector velocity, char bothDirectio
 bool IsPlayerAllowedToGoInThisDirection(CPed* ped, CVector dir, float f); // 0x444bb0
 char IsOtherPlayerPed(const CPed* ped); // 0x444dd0
 extern int gGameLogicState; // 0x9e2358
+bool SkipCanBeActivated(); // 0x444250

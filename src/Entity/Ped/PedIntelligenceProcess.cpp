@@ -46,7 +46,7 @@ class CTask;
 struct CIntelSub2_623;
 CTask* GetScriptedBrainTask(void* ped);                                          // 0x657d00 (Tasks/TaskTypes/TaskComplexUseMobilePhone.cpp)
 int gDeadPedWalkingTimer; // 0xc97e80 name: Android CEventScanner::m_sDeadPedWalkingTimer
-bool Func_60dae0(CPed* ped);                                            // 0x60dae0
+bool IsPedInAir(CPed* ped);                                            // 0x60dae0
 bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
 int gScanIntervalMs = 500; // 0x94571c scan interval (ms)
 int g_945720_623 = 3000; // 0x945720
@@ -54,7 +54,7 @@ int g_945724_623 = 200; // 0x945724
 extern float g_c97e7c;                                              // 0xc97e7c
 bool IsPlayerInSpecialArea();                                           // 0x4449a0
 bool Func_620010(CPed* ped, CPed* other);                               // 0x620010
-bool Func_60da60(CEntity* e, CPed* ped, char facing);                   // 0x60da60
+bool CanPedTargetPed(CEntity* e, CPed* ped, char facing);                   // 0x60da60
 __declspec(noinline) int GetPedTypeBit(int a0);                         // 0x6251d0
 CPedSlots* GetPedSlots();            // 0x639950
 void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
@@ -272,7 +272,7 @@ void CPedAcquaintanceScanner::Func_6240a0(CPed* ped, int type, void* list, int n
             continue;
         CPed* other = hits[k];
         bool facing = !(ped->m_nPedFlags & 0x100) && !(other->m_nPedFlags & 0x100);
-        if (Func_60da60(ped, other, facing))
+        if (CanPedTargetPed(ped, other, facing))
             last = Func_623b80(ped, type, last, other, found, idx);
     }
 }
@@ -347,7 +347,7 @@ void CEventScanner::ScanForEvents(CPed* pped) {
     m_nearbyFireScanner.Func_620380(pped);
     in->m_mentalState.Process(pped);
     unsigned* f46c = &ped->m_nPedFlags;
-    if (!(*f46c & 1) && ((*f46c & 0x200) || Func_60dae0(pped))) {
+    if (!(*f46c & 1) && ((*f46c & 0x200) || IsPedInAir(pped))) {
         CEventInAir ev;
         in->GetEventGroup()->Add(&ev, 0);
     } else if (*f46c & 0x200) {
@@ -421,7 +421,7 @@ void CPedIntelligence::Process() {
 // whether no entity of the kinds asked for lies within radius of pos
 
 // 0x624980
-bool Func_624980(CVector* pos, float radius, int max, CEntity** out, bool vehicles, bool peds, bool objects) {
+bool IsPositionClearForPed(CVector* pos, float radius, int max, CEntity** out, bool vehicles, bool peds, bool objects) {
     if (radius == -1.0)
         radius = 0.75f;
     if (max == -1)

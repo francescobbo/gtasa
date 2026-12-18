@@ -13,6 +13,10 @@ extern unsigned short MI_SINGLESTREETLIGHTS2; // 0x93fda4
 extern unsigned short MI_SINGLESTREETLIGHTS3; // 0x93fda8
 extern unsigned short MI_STREETLAMP1; // 0x93fdb0
 extern unsigned short MI_STREETLAMP2; // 0x93fdb4
+extern unsigned short MI_PARKINGMETER; // 0x93fdd0 "parkingmeter"
+extern unsigned short MI_PARKINGMETER2; // 0x93fdd4 "parkingmeterg"
+extern unsigned short MI_FIRE_HYDRANT; // 0x93fe1c "fire_hydrant"
+extern unsigned short MI_POOL_CUE_BALL; // 0x940004 "k_poolballcue"
 extern unsigned short MI_BOLLARDLIGHT; // 0x93fe84
 extern unsigned short MI_MLAMPPOST; // 0x93fe9c
 extern unsigned short MI_TELPOLE02; // 0x93fea8

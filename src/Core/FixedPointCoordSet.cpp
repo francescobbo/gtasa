@@ -80,9 +80,9 @@ CTrain* FindCaboose(CTrain* param_1);                                           
 float FindGroundZFor2DCoord(float x, float y);                    // 0x5829f0
 void Func_45de70(CVehiclePoolSlot* vehicle, float value);                       // 0x45de70
 void StartPlaybackRecordedCar(CVehicle* veh, int path, int a, int b); // 0x45ef80
-void Func_4a3460(float* rect, unsigned char flag);                // 0x4a3460
-int Func_4a3530(float* rect);                                     // 0x4a3530
-char Func_4317b0_41e(CEntity* v, CVector* pos, int a, int b);        // 0x4317b0
+void SetTagAlphaInArea(float* rect, unsigned char flag);                // 0x4a3460
+int GetPercentageTaggedInArea(float* rect);                                     // 0x4a3530
+char JoinCarWithRoadSystemGotoCoors(CEntity* v, CVector* pos, int a, int b);        // 0x4317b0
 void MoveSearchLightToPointAndStop(int handle, float a, float b, float c, float d);   // 0x498ea0
 void Func_626020(int a0);                                           // 0x626020 (PlayerPed.cpp)
 extern char gLimitPlayerDistance;                                               // 0x9146a2
@@ -169,7 +169,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             }
             ped->RestoreSavedWeaponSlot();
             if (ped->m_nPedFlags & 0x100)
-                ped->SelectWeaponForVehicle(0);
+                ped->RemoveWeaponWhenEnteringVehicle(0);
             return 0;
         }
         case 0x6ac: { // speed of ped (handle), or of its vehicle, times 50 (name from behaviour: 0x408600 is a vector's length)
@@ -748,7 +748,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
                 d = t;
             }
             float rect[4] = {a, d, c, b};
-            gScriptParams[0].iParam = Func_4a3530(rect);
+            gScriptParams[0].iParam = GetPercentageTaggedInArea(rect);
             StoreParameters(1);
             return 0;
         }
@@ -767,9 +767,9 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             }
             float rect[4] = {a, d, c, b};
             if (gScriptParams[4].iParam != 0)
-                Func_4a3460(rect, 0xff);
+                SetTagAlphaInArea(rect, 0xff);
             else
-                Func_4a3460(rect, 0);
+                SetTagAlphaInArea(rect, 0);
             return 0;
         }
         case 0x704: { // vehicle (handle) placed at (x, y, z; z <= -100: the ground there) + its height above the road
@@ -780,7 +780,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
                 z = FindGroundZFor2DCoord(x, y);
             z = veh->GetDistanceFromCentreOfMassToBase() + z;
             CVector pos = CVector(x, y, z);
-            char ok = Func_4317b0_41e((CEntity*)veh, &pos, 0, 0);
+            char ok = JoinCarWithRoadSystemGotoCoors((CEntity*)veh, &pos, 0, 0);
             unsigned char s = (char)veh->m_autoPilot.m_nCarMission;
             if (ok) {
                 if (s != 0x39 && s != 0x3a)

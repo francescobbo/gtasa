@@ -11,6 +11,8 @@
 #include "PedStats.h" // CPedStat (m_pedStats)
 #include "PedIK.h" // CPedIK: the CPed member at +0x50c (m_pedIK)
 class CObject;
+struct RwObject;
+void FixClumpTwistBones(RwObject* clump); // 0x5fb660 (defined in PedMethods.cpp)
 // CPed (split out of Placeable.h). Conventions: see Placeable.h.
 
 class CPed;
@@ -18,43 +20,43 @@ struct CVehicle;
 class CAnimBlendAssociation;
 class CPed : public CPhysical { // vtable 0x8b6fbc
 public:
-    void SetBit0(unsigned char a0);                                                                       // 0x4b3320 sets bit 0 of the flags at +0x46c
-    void SetBit1(unsigned char a0);                                                                       // 0x4b3340 sets bit 1
-    void SetBit22(unsigned char a0);                                                                       // 0x475850 sets bit 22 of the flags at +0x46c
-    void SetBit21(unsigned char a0);                                                                     // 0x486520 sets bit 21 of the flags at +0x46c
+    void SetBit0(unsigned char value);                                                                       // 0x4b3320 sets bit 0 of the flags at +0x46c
+    void SetBit1(unsigned char value);                                                                       // 0x4b3340 sets bit 1
+    void SetBit22(unsigned char value);                                                                       // 0x475850 sets bit 22 of the flags at +0x46c
+    void SetBit21(unsigned char value);                                                                     // 0x486520 sets bit 21 of the flags at +0x46c
     static void* operator new(size_t size);                                                                   // 0x600990 the ped pool, next free slot (size ignored)
     static void* operator new(size_t size, int handle);                                                     // 0x6009a0 the ped pool slot of a handle
-    bool Func_5fa440(CEntity* e);                                                                             // 0x5fa440 e within 30 of the vehicle (+0x58c), or no vehicle
-    float Func_5fabe0();                                                                                     // 0x5fabe0 returns m_vecFrictionMoveSpeed.z
-    void Func_5fabf0(float a0);                                                                               // 0x5fabf0 m_vecTurnSpeed.y = a0 (no caller)
-    float Func_5fac00(float a0);                                                                              // 0x5fac00 m_vecTurnSpeed.y += a0, returns it (no caller)
-    void Func_5fac60(int a0);                                                                                 // 0x5fac60 m_pedStats = record a0 of the table at 0xc98f84 (no caller)
-    void Func_5fae60(float a0, int a1, char a2);                                                              // 0x5fae60
+    bool DeadCode_5fa440(CEntity* e);                                                                             // 0x5fa440 e within 30 of the vehicle (+0x58c), or no vehicle
+    float DeadCode_5fabe0();                                                                                     // 0x5fabe0 returns m_vecFrictionMoveSpeed.z
+    void DeadCode_5fabf0(float value);                                                                               // 0x5fabf0 m_vecTurnSpeed.y = a0 (no caller)
+    float DeadCode_5fac00(float delta);                                                                              // 0x5fac00 m_vecTurnSpeed.y += a0, returns it (no caller)
+    void SetPedStats(int statsIndex);                                                                                 // 0x5fac60 m_pedStats = record a0 of the table at 0xc98f84 (no caller)
+    void SetLookFlagHeading(float lookHeading, int isPersistent, char forceOverride);                                                              // 0x5fae60
     char IsPedShootable();                                                                                       // 0x5fb0a0 m_pedState <= 46 (returns al only) (gta-reversed, by behaviour)
     bool CanSetPedState();                                                                                       // 0x5fb100 (gta-reversed, by behaviour)
-    bool Func_5fb160();                                                                                       // 0x5fb160
-    void SetLookTimer(int a0);                                                                                 // 0x5fb980 (gta-reversed, by behaviour)
+    bool CanStrafeOrMouseControl();                                                                                       // 0x5fb160
+    void SetLookTimer(int time);                                                                                 // 0x5fb980 (gta-reversed, by behaviour)
     void SetGunFlashAlpha(char left);                                                                              // 0x5fb4e0 the muzzle flash atomic's alpha from the time left (gta-reversed, by behaviour)
     void ResetGunFlashAlpha();                                                                                       // 0x5fb5d0 the muzzle flash atomic hidden (gta-reversed, by behaviour)
     float GetBikeRidingSkill();                                                                                      // 0x5fb600 the bike skill 0..1 (gta-reversed, by behaviour)
-    void Func_5faef0(CEntity* e, unsigned int a, char force);                                                 // 0x5faef0 (partial)
+    void SetLookFlagEntity(CEntity* lookEntity, unsigned int isPersistent, char forceOverride);                                                 // 0x5faef0 (partial)
     void SetLookTarget(CEntity* e);                                                                             // 0x5faf80
-    void Func_5fbe10(const char* name);                                                                             // 0x5fbe10
+    void Undress(const char* name);                                                                             // 0x5fbe10
     class CTask* FindHeldEntityTask();                                                                                       // 0x5fbfc0 the held-entity task lookups (0x133, 0x134, 0x135)
     bool CanThrowHeldEntity();                                                                                       // 0x5fc130
-    bool Func_5fb420(int a0, char a1);                                                                      // 0x5fb420 (ret 8)
-    void Func_5fbfa0();                                                                                       // 0x5fbfa0 drops the record at +0x788
-    void Func_43a800(void* a0);                                                                               // 0x43a800 field_4f8 = a0 (no caller; receiver inferred from the offset)
-    void Func_5606d0(unsigned char v);                                                                        // 0x5606d0 sets bit 4 (0x10) of m_playerData->m_nPlayerFlags to v (no caller; receiver: +0x480 is m_playerData)
-    CPlayerPedData* Func_43a810();                                                                        // 0x43a810 returns m_playerData (no caller; receiver inferred from the offset)
+    bool DoGunFlash(int duration, char leftHand);                                                                      // 0x5fb420 (ret 8)
+    void ReleaseCoverPoint();                                                                                       // 0x5fbfa0 drops the record at +0x788
+    void DeadCode_43a800(void* value);                                                                               // 0x43a800 field_4f8 = a0 (no caller; receiver inferred from the offset)
+    void DeadCode_5606d0(unsigned char v);                                                                        // 0x5606d0 sets bit 4 (0x10) of m_playerData->m_nPlayerFlags to v (no caller; receiver: +0x480 is m_playerData)
+    CPlayerPedData* DeadCode_43a810();                                                                        // 0x43a810 returns m_playerData (no caller; receiver inferred from the offset)
     void AttachHeadClump(int model, bool* visible);                                                    // 0x5ff7b0
     void PutOnGoggles();                                                                                       // 0x5ff800
     bool TurnBody();                                                                                       // 0x5ffde0 (gta-reversed, by behaviour)
     bool IsPointerValid();                                                                                       // 0x600030 (gta-reversed, by behaviour)
     void TakeOffGoggles();                                                                                       // 0x6023d0
-    bool Func_5fd2b0(CEntity* other, bool flag);                                                              // 0x5fd2b0 
+    bool OurPedCanSeeThisEntity(CEntity* other, bool forTargeting);                                                              // 0x5fd2b0 
     void SortEntitiesByDistance(CEntity** arr, int lo, int hi);                                                          // 0x5fd430 sorts entities by distance from this (quicksort)
-    void Func_5fb360(unsigned int a, int b);                                                                  // 0x5fb360 (defined in Entity/Ped/PedMethods.cpp as CTypedBulkView_5faa00's method)
+    void SetAmmo(unsigned int weaponType, int ammo);                                                                  // 0x5fb360 (defined in Entity/Ped/PedMethods.cpp as CTypedBulkView_5faa00's method)
     CEntity* AttachPedToEntity(CEntity* entity, CVector offset, int heading, float angle, int weapon);              // 0x6040f0
     CEntity* AttachPedToBike(CEntity* entity, CVector offset, int heading, float angle, float extra, int weapon); // 0x6042b0
     void ApplyPedHeading();                                                                            // 0x601650
@@ -67,13 +69,13 @@ public:
     virtual void SetModelIndex(int id);                                             // 0x600b20
     virtual void DeleteRwObject();                                                  // 0x5fac90
     virtual void ProcessControl();                                                  // 0x605200 (name from behaviour)
-    virtual void Teleport(CVector pos, char a3);                      // 0x5fff30 (name from behaviour)
-    virtual void GetCollisionFlags(CEntity* a0, bool a1, char* a2, char* a3, char* a4, char* a5); // 0x5ff960 (name from behaviour)
-    virtual unsigned char GetCollisionSubSteps(char* a0, char* a1);                     // 0x5ffbd0 (name from behaviour)
+    virtual void Teleport(CVector pos, char clearOrientation);                      // 0x5fff30 (name from behaviour)
+    virtual void GetCollisionFlags(CEntity* other, bool doingShift, char* skipTestEntirely, char* skipCol, char* forceBuildingCol, char* forceSoftCol); // 0x5ff960 (name from behaviour)
+    virtual unsigned char GetCollisionSubSteps(char* doPreCheckAtFullSpeed, char* doPreCheckAtHalfSpeed);                     // 0x5ffbd0 (name from behaviour)
     virtual void PreRender();                                                       // 0x604f20 (name from behaviour)
     virtual void Render();                                                          // 0x603ae0 (name from behaviour)
     virtual bool SetupLighting();                                                   // 0x56a000 (name from behaviour)
-    virtual void RemoveLighting(int a0);                                            // 0x5693f0 (name from behaviour)
+    virtual void RemoveLighting(int reset);                                            // 0x5693f0 (name from behaviour)
     virtual void MarkForRemoval();                                                  // 0x603fc0 (name from behaviour)
     virtual int ProcessEntityCollision(CEntity* other, CColPoint* colPoints);                          // 0x5fe210 (returns a count of col points, see 0x55de60) (name from behaviour)
     // Slots 23-25 follow the Android CPed virtuals after ProcessEntityCollision.
@@ -89,113 +91,114 @@ public:
     CEntity* GetWeaponLockOnTarget() const { return m_pTargetedObject; }
     bool IsPedInControl();                                                                                      // 0x5ff670 (gta-reversed, by behaviour)
     void HandleHitByVehicle(CEntity* by, float impulse, bool blend);                                         // 0x60c060 (hit by a vehicle, from 0x55c9d0) (name from behaviour)
-    void Func_5fbed0();                                                                                      // 0x5fbed0
+    void UpdateStatEnteringVehicle();                                                                                      // 0x5fbed0
     void SetMoveAnimSpeed(CAnimBlendAssociation* out);                                                                        // 0x5facb0 out+0x24 from field_518 (clamped to +-0.3) (name from behaviour)
     void StopNonPartialAnims();                                                                              // 0x5fadb0 (name from behaviour)
     bool CanBeRemoved();                                                                                     // 0x5fb1d0 (name from behaviour)
     void ReloadModel();                                                                                      // 0x5fbe50 (name from behaviour)
-    void SelectWeaponForVehicle(int a0);                                                                     // 0x602760 (name from behaviour)
+    void RemoveWeaponWhenEnteringVehicle(int vehicleType);                                                                     // 0x602760 (name from behaviour)
     void GivePendingWeapon();                                                                                // 0x604e10 gives the pending weapon (+0x710/+0x714) once its models are in (name from behaviour)
     void SetPendingWeapon(int type, int ammo);                                                               // 0x604eb0 sets the pending weapon (name from behaviour)
-    void ReleaseHeldEntity(int a0);                                                                          // 0x5fc090 (name from behaviour)
+    void ReleaseHeldEntity(int remove);                                                                          // 0x5fc090 (name from behaviour)
     int GetDirectionQuadrant(float* dir);                                                                    // 0x5fb010 the quadrant (0 front .. 3) of the 2d direction relative to the heading (name from behaviour)
     void SetPositionInVehicle();                                                                             // 0x600090 the ped's matrix and heading from its vehicle seat (name from behaviour)
     CObject* CreateHeldObject(int model, char replace);                                                      // 0x6005e0 a new object held by the ped (name from behaviour)
     void UpdateMoveSpeed();                                                                                  // 0x5fd7b0 move speed towards the wanted one (+0x550) (name from behaviour)
     void ProcessBuoyancy();                                                                                  // 0x5fdc70 in water (buoyancy, in-water event) (name from behaviour)
-    void GetTransformedBonePosition(CVector* pos, int bone, bool b);                                         // 0x5fbef0 (a bone position, pos in/out) (name from behaviour)
+    void GetTransformedBonePosition(CVector* pos, int bone, bool updateSkin);                                         // 0x5fbef0 (a bone position, pos in/out) (name from behaviour)
     void ProcessFootsteps();                                                                                 // 0x601ba0 (name from behaviour)
     void UpdateHeadingAndLean();                                                                             // 0x600f10 (name from behaviour)
-    void AddFootstepEffects(int foot, int a);                                                                // 0x601700 (a footstep: 1 left / 0 right) (name from behaviour)
+    void AddFootstepEffects(int foot, int moving);                                                                // 0x601700 (a footstep: 1 left / 0 right) (name from behaviour)
     void GetBonePosition(CVector* out, int bone, bool update);                                        // 0x600510
     unsigned char GetWeaponSkill(int type);                                                                  // 0x5ff890 (name from use: the skill argument of 0x7771e0)
-    void SetWeaponSkill(int a0, char a1);                                                                       // 0x5ff940
+    void SetWeaponSkill(int weaponType, char skill);                                                                       // 0x5ff940
     void RemoveWeaponModel(int model);                                                                       // 0x5ff6a0 (name from behaviour)
     void RemoveHeadClump();                                                                                  // 0x5fb240 (name from behaviour)
     void SetPedState(int s);                                                                                 // 0x600740
-    void SetMoveState(int a);                                                                                // 0x5faca0 sets field_534 (name from behaviour)
+    void SetMoveState(int moveState);                                                                                // 0x5faca0 sets field_534 (name from behaviour)
     void SetCharCreatedBy(char by);                                                                          // 0x600a80
     void AddWeaponModel(int model);                                                                          // 0x602290 (name from behaviour)
     int GiveWeapon(int type, int ammo, int unused);                                                          // 0x602450 returns the weapon slot
-    void SetCurrentWeaponSlot(int a0);                                                                        // 0x6025c0 (name from behaviour)
+    void SetCurrentWeaponSlot(int weaponSlot);                                                                        // 0x6025c0 (name from behaviour)
     void SetCurrentWeapon(int type);                                                                         // 0x602660 makes the weapon type's slot current (name from behaviour)
     void RemoveAllWeapons();                                                                                 // 0x602710 all weapons removed (name from behaviour)
     void DoPreRender();                                                                                      // 0x602990 per-frame pre-render (slot 17's body) (name from behaviour)
     void SaveWeaponAndSelectUnarmed();                                                                        // 0x602910 (name from behaviour)
     unsigned char GetCurrentWeaponSkill();                                                                   // 0x602970 the current weapon's skill (name from behaviour)
     float GetAimingRotation();                                                                            // 0x6909d0 returns +0x55c
-    void Func_6909e0(float v);                                                                               // 0x6909e0 sets field_560 (unreferenced)
+    void SetHeadingChangeRate(float rate);                                                                               // 0x6909e0 sets field_560 (unreferenced)
     float GetHeadingChangeRate();                                                                           // 0x6909f0 returns +0x560 (name inferred)
-    void SetLook(float a0);                                                                              // 0x603e00 (gta-reversed, by behaviour)
-    bool Func_5fb3e0(int a);                                                                                 // 0x5fb3e0
+    void SetLook(float lookHeading);                                                                              // 0x603e00 (gta-reversed, by behaviour)
+    bool DoWeHaveWeaponAvailable(int weaponType);                                                                                 // 0x5fb3e0
     bool IsAlive();                                                                                          // 0x5fbea0 (members failing it leave their group) (name from behaviour)
     void ResetTurnSpeed();                                                                                   // 0x5fba40 (after a heading change) (name from behaviour)
     bool IsPlayer();                                                                                         // 0x5fb9a0 m_pedType 0 or 1 (name from behaviour)
-    void SetPedType(int a0);                                                                                // 0x6259e0 m_pedType = a0
-    void Func_6259f0(float a0);                                                                              // 0x6259f0 field_560 = a0
-    void Func_626ca0(bool b);                                                                                // 0x626ca0 (after a ped collision response)
+    int GetPedType() const { return m_pedType; }
+    void SetPedType(int pedType);                                                                                // 0x6259e0 m_pedType = a0
+    void SetHeadingRate(float rate);                                                                              // 0x6259f0 field_560 = a0
+    void AnnoyPlayerPed(bool usingVees);                                                                                // 0x626ca0 (after a ped collision response)
     void DetachFromEntity();                                                                                 // 0x604310 (when +0xfc is set, 0x68eae0) (name from behaviour)
-    void SetLookEntity(CEntity* param_2);                                                                  // 0x603eb0
-    void SetLookHeading(float param_2);                                                                         // 0x604ce0
+    void SetLookEntity(CEntity* lookEntity);                                                                  // 0x603eb0
+    void SetLookHeading(float lookHeading);                                                                         // 0x604ce0
     void GiveWeaponAtStartOfFight();                                                                                      // 0x604fc0
-    short Say(short a0, int a1, float a2, char a3, char a4, char a5);                                        // 0x60bd00 0x4f1760(0x34, ...) on m_speechAudio (name from behaviour)
-    void DisableAllSpeech(int a);                                                                            // 0x60bca0  (from TheScripts.cpp) (name from behaviour)
+    short Say(short phrase, int startTimeDelay, float probability, char overrideSilence, char forceAudible, char frontEnd);                                        // 0x60bd00 0x4f1760(0x34, ...) on m_speechAudio (name from behaviour)
+    void DisableAllSpeech(int curtail);                                                                            // 0x60bca0  (from TheScripts.cpp) (name from behaviour)
     void EnableAllSpeech();                                                                                  // 0x60bcb0  (from TheScripts.cpp) (name from behaviour)
     void AddWeaponAmmo(int type, int ammo);                                                                  // 0x5fb2f0  (from PlacedSlotParams.cpp) (name from behaviour)
-    void SetWantedLevel(int a);                                                                              // 0x626b30  (from PlacedSlotParams.cpp) (name from behaviour)
-    void Func_60bf60(int slot, float f);                                                                     // 0x60bf60 (was declared on CPlayerPed)
-    char IsPedHeadAbovePos(float a);                                                                               // 0x60bfd0  (from Ped.cpp)
+    void SetWantedLevel(int level);                                                                              // 0x626b30  (from PlacedSlotParams.cpp) (name from behaviour)
+    void RemoveWeaponAnims(int weaponType, float blendDelta);                                                                     // 0x60bf60 (was declared on CPlayerPed)
+    char IsPedHeadAbovePos(float testHeight);                                                                               // 0x60bfd0  (from Ped.cpp)
     void StopHandSignalAnim();                                                                               // 0x5fc1b0  (from Tasks/TaskTypes/TaskSocialInteractions.cpp) (name from behaviour)
-    int GetWeaponSlot(int wt);                                                                               // 0x5fb2d0  (from WeaponProjectiles.cpp)
+    int GetWeaponSlot(int weaponType);                                                                               // 0x5fb2d0  (from WeaponProjectiles.cpp)
     bool CanBeDeleted();                                                                                     // 0x5fb220  (from Streaming.cpp)
     int GetWantedLevel();                                                                                    // 0x41cd20  (from AircraftGeneration.cpp)
-    void DisableSpeech(int a);                                                                               // 0x60bc80  (from TheScripts.cpp) (name from behaviour)
+    void DisableSpeech(int curtail);                                                                               // 0x60bc80  (from TheScripts.cpp) (name from behaviour)
     void EnableSpeech();                                                                                     // 0x60bc90  (from TheScripts.cpp) (name from behaviour)
     CPad* GetPad();                                                                                          // 0x6260e0  (from unit_458e20.cpp)
-    bool Func_626110();                                                                                   // 0x626110  (from unit_458e20.cpp)
-    char CanPickUpWeapon(int wt, int b);                                                                     // 0x6262a0  (from unit_458e20.cpp)
-    void Func_627140();                                                                                      // 0x627140  (from PlacedSlotParams.cpp)
-    void Func_629740(bool on);                                                                               // 0x629740  (from PlacedSlotParams.cpp)
-    void Func_6298c0(bool on);                                                                               // 0x6298c0  (from PlacedSlotParams.cpp)
+    bool CanPlayerStartMission();                                                                                   // 0x626110  (from unit_458e20.cpp)
+    char CanPickUpWeapon(int weaponType, int unused);                                                                     // 0x6262a0  (from unit_458e20.cpp)
+    void MakePlayerGroupReappear();                                                                                      // 0x627140  (from PlacedSlotParams.cpp)
+    void ForceGroupToAlwaysFollow(bool on);                                                                               // 0x629740  (from PlacedSlotParams.cpp)
+    void ForceGroupToNeverFollow(bool on);                                                                               // 0x6298c0  (from PlacedSlotParams.cpp)
     char IsSpeaking();                                                                                       // 0x60bc70  (from TheScripts.cpp) (name from behaviour)
     bool CanWeRunAndFireWithWeapon();                                                                                      // 0x604db0  (from Camera.cpp) (gta-reversed, by behaviour)
     void PositionOnAttachedEntity();                                                                         // 0x5fbad0  (from World.cpp) (name from behaviour)
     float GetCrosshairScale();                                                                               // 0x6268d0  (from menu/MenuMgr.cpp) (name from behaviour)
     void SayScript(int scriptId, int overrideSilence, int forceAudible, int frontEnd);                              // 0x60bcd0  (from TheScripts.cpp) (gta-reversed, by behaviour)
-    void RemoveBodyPart(int a0, int a1);                                                                        // 0x60be60 marks bone frame a0 for removal (gta-reversed, by behaviour)
-    char Func_60bec0(struct CVector* p);                                                                     // 0x60bec0 the head bone against p's height
-    void RemoveWeapon(int a);                                                                                // 0x602690  (from TheScripts.cpp) (name from behaviour)
+    void RemoveBodyPart(int index, int direction);                                                                        // 0x60be60 marks bone frame a0 for removal (gta-reversed, by behaviour)
+    char DoesLOSBulletHitPed(CVector* colPos);                                                                     // 0x60bec0 the head bone against p's height
+    void RemoveWeapon(int weaponType);                                                                                // 0x602690  (from TheScripts.cpp) (name from behaviour)
     void RenderAimedAtPedMarker();                                                                           // 0x628900  (from Pad.cpp) (name from behaviour)
-    bool CanPedHoldConversation_60bcc0();                                                                    // 0x60bcc0 its voice has sound 0xa9  (from AEPedSpeechAudioEntity.cpp)
+    bool CanPedHoldConversation();                                                                    // 0x60bcc0 its voice has sound 0xa9  (from AEPedSpeechAudioEntity.cpp)
     void ClearWeaponTarget();                                                                                // 0x626880  (from TaskSimplePlayerOnFoot.cpp) (name from behaviour)
     bool ShouldDropTarget(CEntity* target, CWeapon* w);                                                      // 0x628f80  (from TaskSimplePlayerOnFoot.cpp) (name from behaviour)
     bool AcquireTarget();                                                                                    // 0x62b200  (from TaskSimplePlayerOnFoot.cpp) (name from behaviour)
-    void SwitchTarget(CEntity* target, int b);                                                           // 0x62bc00  (from TaskSimplePlayerOnFoot.cpp) (name from behaviour)
-    void RaiseWantedLevel(int a);                                                                            // 0x626b60  (from Weather.cpp) (name from behaviour)
-    void Func_626c80();                                                                                      // 0x626c80  (from Pad.cpp)
+    void SwitchTarget(CEntity* target, int wantNegative);                                                           // 0x62bc00  (from TaskSimplePlayerOnFoot.cpp) (name from behaviour)
+    void RaiseWantedLevel(int level);                                                                            // 0x626b60  (from Weather.cpp) (name from behaviour)
+    void DoStuffToGoOnFire();                                                                                      // 0x626c80  (from Pad.cpp)
     CEntity* GetHeldEntity();                                                                           // 0x5fc010  (from Tasks/TaskTypes/TaskSocialInteractions.cpp) (name from behaviour)
-    bool PlaceClearOfVehicle(int door, CVehicle* v, bool b);                                                 // 0x5fc570  (from Tasks/TaskTypes/CarTaskDoorStatesAndExit.cpp) (name from behaviour)
+    bool PlaceClearOfVehicle(int door, CVehicle* vehicle, bool useNodes);                                                 // 0x5fc570  (from Tasks/TaskTypes/CarTaskDoorStatesAndExit.cpp) (name from behaviour)
     void MoveToNearbyFreeSpot();                                                                             // 0x5fd040  (from Entity/Ped/PedGroupTaskAllocation.cpp) (name from behaviour)
-    void Func_5fba70();                                                                                      // 0x5fba70  (from Tasks/TaskTypes/DragPedFromCarTasks.cpp)
-    void Func_5fadf0();                                                                                      // 0x5fadf0  (from Tasks/TaskTypes/CarTaskDoorStatesAndExit.cpp)
-    void Func_5fbee0();                                                                                      // 0x5fbee0 (0x672160: called on the ped)
+    void SetRadioStation();                                                                                      // 0x5fba70  (from Tasks/TaskTypes/DragPedFromCarTasks.cpp)
+    void RestartNonPartialAnims();                                                                                      // 0x5fadf0  (from Tasks/TaskTypes/CarTaskDoorStatesAndExit.cpp)
+    void UpdateStatLeavingVehicle();                                                                                      // 0x5fbee0 (0x672160: called on the ped)
     void RestoreSavedWeapon();                                                                               // 0x602890  (from Tasks/TaskTypes/CarTaskDoorStatesAndExit.cpp) (name from behaviour)
     float GetWalkAnimationSpeed();                                                                           // 0x5fc1e0  (from Entity/Ped/PedPopulation.cpp) (name from behaviour)
     bool IsPlayingHandSignalAnim();                                                                          // 0x5fc190  (from Tasks/TaskTypes/TaskSocialInteractions.cpp) (name from behaviour)
-    void Func_45d8f0();                                                                                      // 0x45d8f0
+    void CreateDeadPedMoney();                                                                                      // 0x45d8f0
     void CreateDeadPedPickupCoors(float* outX, float* outY, float* outZ);                                                 // 0x45d980 (gta-reversed, by behaviour)
-    void DropWeapons_45d9e0();                                                                               // 0x45d9e0
+    void CreateDeadPedWeaponPickups();                                                                               // 0x45d9e0
     void KeepAreaAroundPlayerClear();                                                                                      // 0x6290b0 group-member loop (draft)
-    CPed* Func_629540();                                                                                     // 0x629540 the ped to command; 0 when none
-    void Func_62a120(CEntity* other, CEntity** outIdx, float* outBest, float maxDist, float angle, int unused);                 // 0x62a120
-    void Func_62a330(CEntity* other, CEntity** outIdx, float* outBest, float maxDist, float angle, char wantNegative); // 0x62a330
+    CPed* FindPedToAttack();                                                                                     // 0x629540 the ped to command; 0 when none
+    void ScoreLockOnCandidateByHeading(CEntity* other, CEntity** outIdx, float* outBest, float maxDist, float angle, int unused);                 // 0x62a120
+    void ScoreLockOnCandidateByCamera(CEntity* other, CEntity** outIdx, float* outBest, float maxDist, float angle, char wantNegative); // 0x62a330
     void GiveWeaponWhenJoiningGang();                                                                                      // 0x605100 pending +0x710 == 0x37 and the current slot empty: takes out the weapon (0x604eb0, 0x6025c0)
     void SetPedDefaultDecisionMaker();                                                                                      // 0x5fc410 0x61ce70 on the intelligence with -2 (players), -1 (mission ped) or the ped stats' byte +0x32 (gta-reversed, by behaviour)
-    void Func_446750(char a0);                                                                               // 0x446750 field_71a = a0
-    void Func_446760(float a0);                                                                              // 0x446760 field_55c = a0
-    void Func_446770(float a0);                                                                              // 0x446770 field_558 = a0
-    bool Func_5fc460(class CEntity* other, float limit);                                                     // 0x5fc460 the bearing to other is out of the window around the heading (+0x558)
-    long double Func_5fd6a0(float a);                                                                        // 0x5fd6a0 players: the player data's (+0x480) angle +0x50 from the stick, plus a
+    void SetShootingAccuracy(char accuracy);                                                                               // 0x446750 field_71a = a0
+    void SetDesiredHeading(float heading);                                                                              // 0x446760 field_55c = a0
+    void SetCurrentHeading(float heading);                                                                              // 0x446770 field_558 = a0
+    bool CanSeeEntity(class CEntity* other, float viewAngle);                                                     // 0x5fc460 the bearing to other is out of the window around the heading (+0x558)
+    long double WorkOutHeadingForMovingFirstPerson(float currentHeading);                                                                        // 0x5fd6a0 players: the player data's (+0x480) angle +0x50 from the stick, plus a
     bool CanTalkToPlayer(char checkWanted);                                                                  // 0x43d1a0 on foot, not talking, no task 0x4b4 / event 0x13, not ped type 5..7 (name from behaviour)
     void ResetPedStateAndMovement();                                                                                      // 0x6016a0 (from Tasks/TaskTypes/TaskComplexUseMobilePhone.cpp)
     // Fields: offsets proven by Ped.cpp / ctor 0x6044a0. Names corroborated against
@@ -225,7 +228,14 @@ public:
         unsigned m_nThirdPedFlags;                // +0x474 flags (0x2000: has a blip)
         unsigned char m_thirdPedFlagBytes[4];   // +0x474 as bytes: [2] is +0x476 (bit 0: 0x476 & 1 tested by CTaskSimpleUseGun::ProcessPed)
     };
-    unsigned m_nFourthPedFlags;                                                           // +0x478 flags
+    union {
+        unsigned m_nFourthPedFlags; // +0x478
+        struct {
+            unsigned : 16;
+            unsigned bMoveAnimSpeedHasBeenSetByTask : 1; // Android TaskGangs.cpp, 0x68b949
+            unsigned : 15;
+        };
+    };
     class CPedIntelligence* m_intelligence;                                       // +0x47c CPedIntelligence (ctor 0x6236b0)
     class CPedIntelligence* GetIntelligence() { return m_intelligence; } // PedIntelligence.h
     CPlayerPedData* m_playerData;                                                 // +0x480
@@ -317,7 +327,3 @@ public:
 };
 // Base CPed ends at 0x79c; the ped pool stores cop-sized slots (0x7c4).
 typedef char CPed_size_check[sizeof(CPed) == 0x79c || sizeof(void*) != 4 ? 1 : -1];
-
-// Defined in PedMethods.cpp
-struct RwObject;
-void FixClumpTwistBones(RwObject* clump); // 0x5fb660

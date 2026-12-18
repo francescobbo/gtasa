@@ -56,10 +56,10 @@
 #include "DataGlobalsC.h"
 #include "StreamingInfo_407.h"
 #include "TheScripts.h"
+#include "Shopping.h"
 CWaitingForBrain gWaitingEntities[0x96]; // 0xabf020
 int gSuppressedVehicleModels[0x28]; // 0xabc2b0
 int gVehicleModelsBlockedByScript[0x14]; // 0xabc260
-extern int g_b11b60[300]; // 0xb11b60
 
 
 
@@ -93,7 +93,7 @@ void RequestStreamedScript(int index, int flags) { RequestModel(index + 26230, f
 bool Func_46f4d0(int a0) { return gStreamingInfo[a0 + 26230].loadState == 1; }
 
 // 0x46f500
-int Func_46f500(int a0) { return g_b11b60[a0]; }
+int Func_46f500(int a0) { return CShopping::ms_shopContents[a0]; }
 
 // 0x46f530
 void CEntitySeekPosCalculator::Compute(CPed* ped, CEntity* e, CVector* out) {}
@@ -698,17 +698,16 @@ int GetNavZoneIndexByName(const char* name, int type); // 0x586840 zone index by
 int FindIplSlot(const char* name);           // 0x404ba0
 void RequestIplAndIgnore(int slot);          // 0x405950
 int GetPedTypeBit(int a0); // 0x6251d0
-void Func_4a1190();                         // 0x4a1190
-extern char gString[24];           // 0xb12020
+void StoreShopClothesState();                         // 0x4a1190
 void StrUpper(char* s);                     // 0x735d70 (a-z upper-cased in place)
 void RequestCarRecording(int number);       // 0x45e650 car recording requested
 bool HasCarRecordingBeenLoaded(int number); // 0x45e690 car recording loaded
 extern CAudioEngine AudioEngine;                  // 0x93c998
 int GetNavZoneIndexByName(const char* name, int type); // 0x586840 navigation zone index by name
-unsigned int Func_4a0d60(int a, int b);                   // 0x4a0d60
-unsigned char* Func_4a0d20(int key);                      // 0x4a0d20
-void Func_4a1fe0(int id, int unused);                     // 0x4a1fe0 (Fx/CFx.cpp)
-void Func_4a11d0();                                       // 0x4a11d0
+unsigned int GetShopExtraInfo(int a, int b);                   // 0x4a0d60
+unsigned char* GetShopNameTag(int key);                      // 0x4a0d20
+void BuyShopItem(int id, int unused);                     // 0x4a1fe0 (Fx/CFx.cpp)
+void RestoreShopClothesState();                                       // 0x4a11d0
 extern int gChainControl;         // 0xc09ad8
 extern int g_945740;              // 0x945740
 // declarations for commands 0x770-0x7a6 (part 1)
@@ -717,7 +716,7 @@ void IgnoreIplWhenDeleted_4059d0(int slot); // 0x4059d0
 class CTrain* FindCarriage(class CTrain* veh, unsigned char b); // 0x706190
 int GetActualScriptThingIndex(int handle, unsigned char type); // 0x488d00
 int GetScriptedTaskStatus(CPed* ped, int a1);                        // 0x625070
-class CEntity* Func_4a35e0(float* pos);                  // 0x4a35e0
+class CEntity* GetNearestTag(float* pos);                  // 0x4a35e0
 // declarations for commands 0x7a7-0x7cd (part 2)
 char IsEntityWithinAnySearchLight(CPlaceable* ped, int* out);                                                     // 0x499420
 void RemoveOneMissionTrain(class CTrain* p);                                                               // 0x706070
@@ -916,7 +915,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         }
         case 0x783: // 0x4a0d60 (a, b) -> value
             CollectParameters(2);
-            gScriptParams[0].iParam = Func_4a0d60(gScriptParams[0].iParam, gScriptParams[1].iParam);
+            gScriptParams[0].iParam = GetShopExtraInfo(gScriptParams[0].iParam, gScriptParams[1].iParam);
             StoreParameters(1);
             return 0;
         case 0x784: // player (index) data +8: 0x5bbec0 (texture, model, slot)
@@ -987,7 +986,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         }
         case 0x78c: { // string var = 0x4a0d20 (param) (8 chars)
             CollectParameters(1);
-            char* s = (char*)Func_4a0d20(gScriptParams[0].iParam);
+            char* s = (char*)GetShopNameTag(gScriptParams[0].iParam);
             int* v = GetPointerToScriptVariable(2);
             strncpy((char*)v, s, 8);
             return 0;
@@ -1003,17 +1002,17 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         }
         case 0x790: // 0x4a1fe0 (param, 0)
             CollectParameters(1);
-            Func_4a1fe0(gScriptParams[0].iParam, 0);
+            BuyShopItem(gScriptParams[0].iParam, 0);
             return 0;
         case 0x792: // ped (handle) intelligence reset (0x61da30 with true)
             CollectParameters(1);
             gPedPool->GetAtRef(gScriptParams[0].iParam)->m_intelligence->FlushImmediately(true);
             return 0;
         case 0x793: // 0x4a1190
-            Func_4a1190();
+            StoreShopClothesState();
             return 0;
         case 0x794: // 0x4a11d0
-            Func_4a11d0();
+            RestoreShopClothesState();
             return 0;
         case 0x796: // object (handle) 0x5b6260 -> float
             CollectParameters(1);
@@ -1117,7 +1116,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             pos[0] = gScriptParams[0].fParam;
             pos[1] = gScriptParams[1].fParam;
             pos[2] = gScriptParams[2].fParam;
-            CEntity* e = Func_4a35e0(pos);
+            CEntity* e = GetNearestTag(pos);
             if (e) {
                 CVector* m = e->m_matrix ? &e->m_matrix->pos : e->m_placement.GetPos();
                 gScriptParams[0].fParam = m->x;
@@ -1189,7 +1188,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             return 0;
         case 0x7b0: { // text label variable = the upper-cased string at 0xb12020
             char s[8];
-            strncpy(s, gString, 8);
+            strncpy(s, CShopping::ms_shopLoaded, 8);
             StrUpper(s);
             strncpy((char*)GetPointerToScriptVariable(2), s, 8);
             return 0;

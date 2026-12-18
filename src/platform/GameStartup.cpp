@@ -67,8 +67,8 @@
 #include "rw_api.h"
 #include "MenuMgr.h"
 #include "Game.h"
-unsigned short g_93fd80 = 65535; // 0x93fd80
-unsigned short g_93fd88 = 65535; // 0x93fd88
+unsigned short MI_TRAFFICLIGHTS_VERTICAL = 65535; // 0x93fd80
+unsigned short MI_TRAFFICLIGHTS_VEGAS = 65535; // 0x93fd88
 unsigned short MI_TRAFFICLIGHTS_TWOVERTICAL = 65535; // 0x93fd8c
 unsigned short MI_STREETLAMP1 = 65535; // 0x93fdb0
 unsigned short MI_STREETLAMP2 = 65535; // 0x93fdb4
@@ -102,6 +102,8 @@ unsigned short g_93fe6c = 65535; // 0x93fe6c
 unsigned short gModel_93fe7c = 65535; // 0x93fe7c
 unsigned short g_93fe80 = 65535; // 0x93fe80
 unsigned short MI_BOLLARDLIGHT = 65535; // 0x93fe84
+unsigned short MI_PARKINGMETER = 65535; // 0x93fdd0
+unsigned short MI_PARKINGMETER2 = 65535; // 0x93fdd4
 unsigned short g_93fe98 = 65535; // 0x93fe98
 unsigned short MI_MLAMPPOST = 65535; // 0x93fe9c
 unsigned short gModelId_93fea0 = 65535; // 0x93fea0
@@ -140,7 +142,7 @@ unsigned short gModelId_93ffd4 = 65535; // 0x93ffd4
 unsigned short g_93ffe0 = 65535; // 0x93ffe0
 unsigned short gModelStereo = 65535; // 0x93fffc
 unsigned short gModelA = 65535; // 0x940000
-unsigned short g_940004 = 65535; // 0x940004
+unsigned short MI_POOL_CUE_BALL = 65535; // 0x940004
 unsigned short gModelB = 65535; // 0x940008
 unsigned short gModelD = 65535; // 0x94000c
 extern unsigned short g_currFurnitureId; // 0xc384f0
@@ -181,19 +183,19 @@ void PopCurrentTxd();                         // 0x765ce0: pop
 bool LoadFontValues();                    // 0x735e20
 void FontSetScale(float a, float b);      // 0x736c00
 void Func_736c70(float a, float b);       // 0x736c70
-void Func_736c90(float a);                // 0x736c90
+void FontSetSlant(float a);                // 0x736c90
 void FontSetColor(CRGBA c);        // 0x736ca0
 void FontSetOrientation(unsigned char a); // 0x736ef0
 void FontSetJustify(unsigned char a); // 0x736ee0
-void Font_736d70(float a);                // 0x736d70
+void FontSetWrapx(float a);                // 0x736d70
 void FontSetCentreSize(float a);                // 0x736d80
 void FontSetBackground(unsigned char a, unsigned char b); // 0x736e90
-void Func_736eb0(CRGBA c);         // 0x736eb0
+void FontSetBackgroundColor(CRGBA c);         // 0x736eb0
 void FontSetProportional(unsigned char a); // 0x736e80
 void FontSetFontStyle(unsigned char a); // 0x736d30
-void Font_736d90(float a);                // 0x736d90
-void Func_736da0(float a);                // 0x736da0
-void Func_736e40(unsigned char a); // 0x736e40
+void FontSetRightJustifyWrap(float a);                // 0x736d90
+void FontSetAlphaFade(float a);                // 0x736da0
+void FontSetDropShadowPosition(unsigned char a); // 0x736e40
 extern bool gFontsLoaded;                 // 0xcd1c56
 int AddTxdSlot(const char* name);         // 0x7662c0
 bool LoadTxd(int slot, const char* path); // 0x7666f0
@@ -328,11 +330,11 @@ void Func_54f140();                             // 0x54f140
 void InitClothes();                             // 0x5bbf40
 void WaterLevelInitialise();                    // 0x7254a0
 bool InitPlateTextures();                       // 0x732200
-void Func_408200();                             // 0x408200
-void Func_40e580();                             // 0x40e580
+void LoadInitialVehicles();                             // 0x408200
+void LoadInitialPeds();                             // 0x40e580
 void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
 void LoadAnimFiles();                           // 0x4df6c0
-void Func_40a5b0();                             // 0x40a5b0
+void LoadInitialWeapons();                             // 0x40a5b0
 void InitialisePed();                             // 0x5fac50
 void Func_5691f0();                             // 0x5691f0
 void InitRadar();                               // 0x5a5800
@@ -364,7 +366,7 @@ void InitScriptMarkers();                       // 0x6174c0
 void Func_4ba430();                             // 0x4ba430
 void Func_4ba560();                             // 0x4ba560
 void InitReplay();                             // 0x462c70
-void LoadShopPrices();                          // 0x4a2350
+void InitShopping();                          // 0x4a2350
 // game initialise, step 2: particles, paths, players, water, streaming, animations, peds, scripts and
 // the remaining subsystems (captions from the loading screen)
 // name: Android CGame::Init2 (same loading-screen texts and calls)
@@ -387,13 +389,13 @@ bool CGame::Init2(const char*) {
     if (!InitPlateTextures())
         return false;
     LoadingScreen("Loading the Game", "Setup streaming", 0);
-    Func_408200();
-    Func_40e580();
+    LoadInitialVehicles();
+    LoadInitialPeds();
     LoadAllRequestedModels(false);
     LoadingScreen("Loading the Game", "Load animations", 0);
     LoadAnimFiles();
     LoadingScreen("Loading the Game", "Setup streaming", 0);
-    Func_40a5b0();
+    LoadInitialWeapons();
     LoadAllRequestedModels(false);
     LoadingScreen("Loading the Game", "Ped Init", 0);
     InitialisePed();
@@ -440,7 +442,7 @@ bool CGame::Init2(const char*) {
     LoadingScreen(0, 0, 0);
     CCredits::Init();
     InitReplay();
-    LoadShopPrices();
+    InitShopping();
     LoadingScreen(0, 0, 0);
     return true;
 }
@@ -523,19 +525,19 @@ bool LoadFonts(bool force) {
             return false;
         FontSetScale(1.0f, 1.0f);
         Func_736c70((float)gScreenW, 0.0f);
-        Func_736c90(0.0f);
+        FontSetSlant(0.0f);
         FontSetColor(CRGBA(0xff, 0xff, 0xff, 0));
         FontSetOrientation(1);
         FontSetJustify(0);
-        Font_736d70((float)gScreenW);
+        FontSetWrapx((float)gScreenW);
         FontSetCentreSize((float)gScreenW);
         FontSetBackground(0, 0);
-        Func_736eb0(CRGBA(0x80, 0x80, 0x80, 0x80));
+        FontSetBackgroundColor(CRGBA(0x80, 0x80, 0x80, 0x80));
         FontSetProportional(1);
         FontSetFontStyle(0);
-        Font_736d90(0.0f);
-        Func_736da0(255.0f);
-        Func_736e40(0);
+        FontSetRightJustifyWrap(0.0f);
+        FontSetAlphaFade(255.0f);
+        FontSetDropShadowPosition(0);
         PopCurrentTxd();
     }
     if (force || !gFontsLoaded) {
@@ -1371,10 +1373,10 @@ void Func_5d9dd0() {
 unsigned short g_93fe40_5d9 = 65535; // 0x93fe40
 // 0x5d9f00
 void Func_5d9f00() {
-    g_93fd7c = 0xffff;
-    g_93fd80 = 0xffff;
+    MI_TRAFFICLIGHTS = 0xffff;
+    MI_TRAFFICLIGHTS_VERTICAL = 0xffff;
     MI_TRAFFICLIGHTS_MIAMI = 0xffff;
-    g_93fd88 = 0xffff;
+    MI_TRAFFICLIGHTS_VEGAS = 0xffff;
     MI_TRAFFICLIGHTS_TWOVERTICAL = 0xffff;
     MI_SINGLESTREETLIGHTS1 = 0xffff;
     MI_SINGLESTREETLIGHTS2 = 0xffff;
@@ -1388,8 +1390,8 @@ void Func_5d9f00() {
     gModelId_93fdc4 = 0xffff;
     gModelId_93fdc8 = 0xffff;
     g_93fdcc = 0xffff;
-    gModel_93fdd0 = 0xffff;
-    gModel_93fdd4 = 0xffff;
+    MI_PARKINGMETER = 0xffff;
+    MI_PARKINGMETER2 = 0xffff;
     gModelId_93fdd8 = 0xffff;
     gModelId_93fddc = 0xffff;
     g_93fde0 = 0xffff;
@@ -1407,7 +1409,7 @@ void Func_5d9f00() {
     gModelId_93fe10 = 0xffff;
     g_93fe14 = 0xffff;
     g_93fe18 = 0xffff;
-    g_93fe1c = 0xffff;
+    MI_FIRE_HYDRANT = 0xffff;
     g_93fe20 = 0xffff;
     g_93fe24 = 0xffff;
     g_93fe28 = 0xffff;
@@ -1484,7 +1486,7 @@ void Func_5d9f00() {
     gModel = 0xffff;
     gModelStereo = 0xffff;
     gModelA = 0xffff;
-    g_940004 = 0xffff;
+    MI_POOL_CUE_BALL = 0xffff;
     gModelB = 0xffff;
     gModelD = 0xffff;
 }
@@ -2445,15 +2447,15 @@ void ClearPedToPlayerConversations(); // 0x43d0e0
 void Func_5687e0(); // 0x5687e0
 void Func_568ca0(); // 0x568ca0
 int Func_541b50();  // 0x541b50
-void Func_4a3090(); // 0x4a3090
+void InitTags(); // 0x4a3090
 void InitWeather(); // 0x75cad0
 void InitCover(); // 0x638000
-void Func_75fe80(); // 0x75fe80
+void InitCullZones(); // 0x75fe80
 void Func_73be00(); // 0x73be00
 void Func_414940(); // 0x414940
 void Func_72a1c0(); // 0x72a1c0
 void Func_4423b0(); // 0x4423b0
-void Func_4a2d80(); // 0x4a2d80
+void InitStuntJumps(); // 0x4a2d80
 void InitSetPieces(); // 0x49f480
 void Func_586200(); // 0x586200
 void InitUserDisplay(); // 0x57abf0
@@ -2468,7 +2470,7 @@ void Func_5d9f00(); // 0x5d9f00
 void Func_4d0a90(); // 0x4d0a90
 void InitCarGenerators(); // 0x6f45e0
 void Func_44a000(); // 0x44a000
-void Func_408720(); // 0x408720
+void InitImageList(); // 0x408720
 void Func_5da210(); // 0x5da210
 void Func_5dc450();             // 0x5dc450
 void ResetCheats();             // 0x43a850
@@ -2572,15 +2574,15 @@ bool CGame::Init1(const char* dat) {
         return false;
     Func_568ca0();
     Func_541b50();
-    Func_4a3090();
+    InitTags();
     InitWeather();
     InitCover();
-    Func_75fe80();
+    InitCullZones();
     Func_73be00();
     Func_414940();
     Func_72a1c0();
     Func_4423b0();
-    Func_4a2d80();
+    InitStuntJumps();
     InitSetPieces();
     Func_586200();
     InitUserDisplay();
@@ -2598,13 +2600,13 @@ bool CGame::Init1(const char* dat) {
     InitCarGenerators();
     Func_44a000();
     CAudioZones::Init();
-    Func_408720();
+    InitImageList();
     Func_5da210();
     gPaths.Func_450940();
     gPaths.AllocatePathFindInfoMem();
     Func_5dc450();
     ResetCheats();
-    gFx.Func_4a5030();
+    gFx.Init();
     return true;
 }
 

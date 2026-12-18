@@ -90,6 +90,6 @@ Functions marked behaviour-ok in [verified-functions.tsv](verified-functions.tsv
 | 49 | `0x76d130` | Func_76d130 | 1065 | 23.1 | MISSING |
 | 50 | `0x5bf730` | Func_5bf730 | 963 | 67.0 | MISSING |
 | 51 | `0x699d60` | CTaskComplexWanderStandard::LookForChatPartners | 906 | 22.5 | MISSING |
-| 52 | `0x42f900` | Func_42f900 | 890 | 15.1 | COUNT,MISSING |
+| 52 | `0x42f900` | IsThisAnAppropriateNode | 890 | 15.1 | COUNT,MISSING |
 
 P2 and P3 continue in [next-500.tsv](next-500.tsv).

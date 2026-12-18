@@ -248,7 +248,7 @@ CTask* CTaskComplexDragPedFromCar::CreateFirstSubTask(CPed* p) {
         flag_10_2 = 1;
         if (veh) {
             if ((veh->m_pHandling->m_nModelFlags & 0x200) == 0 && veh->m_nVehicleType != 9 && veh->m_nVehicleSubType != 2) {
-                this->field_1c = Func_675820(veh, target);
+                this->field_1c = ComputeTargetDoorToExit(veh, target);
                 return CTaskComplexEnterCar::CreateFirstSubTask(p);
             }
             this->field_1c = 0;

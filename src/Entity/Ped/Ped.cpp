@@ -1640,7 +1640,7 @@ void CPed::RemoveAllWeapons() {
 // entering a vehicle (player data +0x34 |= 0x800): a player may keep a drive-by weapon (slot 4 types
 // 0x1c/0x20, 0x1d unless a0 is 1; else with a0 1 the slot 2 one); the others drop the held clump
 // 0x602760
-void CPed::SelectWeaponForVehicle(int a0) {
+void CPed::RemoveWeaponWhenEnteringVehicle(int a0) {
     if (m_playerData)
         m_playerData->m_nPlayerFlags |= 0x800;
     if (m_nSavedWeapon != 0x37)
@@ -2412,7 +2412,7 @@ CPed::~CPed() {
         m_weapons[i].Shutdown();
     SetCurrentWeaponSlot(GetWeaponInfo(0, 1)->slot);
     if (m_nSecondPedFlags & 0x10000)
-        g_c9d010_604--;
+        gNumMiamiViceCops--;
     PedStatsInit(this, 1);
     m_speechAudio.Terminate();
     m_weaponAudio.Terminate();

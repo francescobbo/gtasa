@@ -1,4 +1,4 @@
-// Boundary: unproven: objmap gives no owner for 0x5fa440-0x5fa8c0; named by the dominant class (CGangInfo: ctor, dtor, gGangs[10]). CPed::Func_5fa440, out-of-line copies of CVector2D / CWeapon / CPedIK inline accessors (names from the Android source, see their headers) and two CParamBlock_5fa438 setters sit in the same run.
+// Boundary: unproven: objmap gives no owner for 0x5fa440-0x5fa8c0; named by the dominant class (CGangInfo: ctor, dtor, gGangs[10]). CPed::DeadCode_5fa440, out-of-line copies of CVector2D / CWeapon / CPedIK inline accessors (names from the Android source, see their headers) and two CParamBlock_5fa438 setters sit in the same run.
 #include <math.h>
 #include "StreamingInfo_407.h"
 #include "GangInfo.h"
@@ -18,22 +18,22 @@
 void Func_5fa580(short a0, char a1) { gGangs[a0].m_nPedModelOverride = a1; }
 
 extern int gPedTypeGroups[30];                     // 0x945d98 3 per entry, the third index offset by 0xc9d014
-extern int g_c9d014;                             // 0xc9d014
+extern int gCurrentWorldZone;                             // 0xc9d014
 extern short gGroupCounts[60];                     // 0xc9c018
 void InitRandomOrder(int n);                     // 0x422900 shuffles 0..n-1
 int GetRandomOrderItem(int i);                   // 0x422930 the i-th shuffled index
 // the first model of the entry's group whose streaming byte is 1, in shuffled order (-1 when none);
 // for a set record directly the first model of its group
 // 0x5fa5a0
-int Func_5fa5a0(short type) {
+int ChooseGangPedModel(short type) {
     int t = type;
     if ((unsigned char)gGangs[t].m_nPedModelOverride != 0xff)
-        return gPedGroupModels[gPedTypeGroups[g_c9d014 + t * 3]][0];
+        return gPedGroupModels[gPedTypeGroups[gCurrentWorldZone + t * 3]][0];
     InitRandomOrder(gGroupCounts[gPedTypeGroups[t * 3]]);
     for (int i = 0; i < gGroupCounts[gPedTypeGroups[t * 3]]; i++) {
         int k = GetRandomOrderItem(i);
-        if (gStreamingInfo[gPedGroupModels[gPedTypeGroups[t * 3 + g_c9d014]][k]].loadState == 1)
-            return gPedGroupModels[gPedTypeGroups[t * 3 + g_c9d014]][k];
+        if (gStreamingInfo[gPedGroupModels[gPedTypeGroups[t * 3 + gCurrentWorldZone]][k]].loadState == 1)
+            return gPedGroupModels[gPedTypeGroups[t * 3 + gCurrentWorldZone]][k];
     }
     return -1;
 }
@@ -136,7 +136,7 @@ CGangInfo gGangs[10]; // 0xc960e8
 CGangInfo::~CGangInfo() {}
 
 // 0x5fa440
-bool CPed::Func_5fa440(CEntity* e) {
+bool CPed::DeadCode_5fa440(CEntity* e) {
     CEntity* v = (CEntity*)m_pVehicle;
     if (v) {
         CVector* a = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;

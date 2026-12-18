@@ -13,3 +13,5 @@ struct CPointLight {
     char pad_2f;
 };
 typedef char CPointLight_size_check[sizeof(CPointLight) == 0x30 || sizeof(void*) != 4 ? 1 : -1];
+extern CPointLight gPointLights[32]; // 0xcda010 (defined in ShadowLights.cpp)
+extern int gNumPointLights; // 0xcda008

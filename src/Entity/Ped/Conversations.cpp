@@ -1,6 +1,7 @@
 // Boundary: unproven: objmap low confidence (0x43cc30-0x43f700); scripted pedestrian conversations and path helpers (address run).
 
 #include "Common.h"
+#include <stddef.h>
 #include "DataGlobals.h"
 #include "Pool.h"
 #include "Text.h"
@@ -14,6 +15,7 @@
 #include <stdlib.h>
 #include "PedIntelligence.h"
 #include "Clothes.h"
+#include "PlayerPedData.h"
 #include "Timer.h"
 #include "PathFind.h"
 #include "PlayerInfo.h"
@@ -34,11 +36,18 @@
 #include "Pad.h"
 #include "VehicleModelInfo.h"
 #include "IkMgr.h"
-#include "Conversations.h"
 #include "Entity.h"
 #include "PedGroup.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Heli.h"
+#include "FindPlayer.h"
+#include "Stats.h"
+#include "Streaming.h"
+#include "TextFunctions.h"
+#include "Font.h"
+#include "CollisionTests.h"
+#include "Weather.h"
+#include "AEPedSpeechAudioEntity.h"
 #include "Conversations.h"
 // definitions of globals that the original unit defined in its preamble
 CConversationForPed gConversations[14]; // 0x9e0ce0
@@ -46,90 +55,13 @@ CTempConversationNode gTempConversationNodes[12]; // 0x9e0e68
 CConversationNode gConversationNodes[50]; // 0x9e1078
 int gAwkwardSayStatus; // 0x9e0cd4 name: Android CConversations::m_AwkwardSayStatus
 
-extern int gSettingUpConversationNumNodes;
-extern CEntity* gSettingUpConversationPed;
-// declarations of the functions and externs of the original unit (one line each, no member functions)
-void BeachPartyCheat();
-void FunhouseCheat();
-void CountrysideInvasionCheat();
-void ReleaseWeather();
-extern float gTimeScale;
-void UpdateVehicleRoadCollision_423650(CVehicle* vehicle);
-void SteerAICarWithPhysicsFollowPath(CVehicle* vehicle, float* steer, float* gas, float* brake, char* handbrake);
-CVector* FindPlayerCoors(CVector* out, int player);
-void Func_434e70_4367(CVehicle* v);
-float Func_429a70_41e(CVehicle* v);
-extern char gUseCarAI[16];
-extern float gTimeStep;
-void Draft_42c2f0(CHeli* veh);
-void SetPlaneHeadingToDestination(CVehicle* param_1);
-void Draft_4312e0(CHeli* veh);
-void Func_42b390(CVehicle* param_1);
-void FlyAIPlaneInCertainDirection(CVehicle* obj);
-void Func_424f10(CVehicle* param_1);
-void Func_42c410(CHeli* p0);
-void Draft_42c440(CHeli* veh);
-void Draft_42c820(CHeli* veh);
-void Func_42ca30(CVehicle* param_1);
-void Draft_42cad0(CHeli* veh);
-void Draft_42cc60(CHeli* veh);
-void Func_424fb0(CPlane* p0);
-void Func_425020(CHeli* p0);
-void Draft_42b4a0(CHeli* veh);
-void Func_431280(CVehicle* param_1);
-void Draft_4362e0(CVehicle* veh, float* steer, float* gas, float* brake, char* handbrake);
-void Draft_42a680(CVehicle* veh_, float tx, float ty, float* steer, float* gas, float* brake);
-void Draft_42a8e0(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake);
-void Draft_42ac00(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake);
-void SteerAICarWithPhysicsFollowPath_Racing(CBmx* veh_, float* steer, float* gas, float* brake, char* handbrake);
-void Draft_434f80(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake);
-void Func_423fc0(CPhysical* p1, unsigned* out0, float* out1, float* out2, char* out3);
-CVector* FindPlayerSpeed(int player);
-CPhysical* FindPlayerEntity(int player);
-CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v);
-void Draft_435f40(CVehicle* veh, float* steer, float* gas, float* brake, char* handbrake);
-extern void (*gCheatFunctions[0x5c])();
-extern char gCheatActive[0x5c];
-extern char gCutsceneRunning;
-extern char gCheated;
-unsigned GetUppercaseKey(const char* s);
-extern CText gText;
-void IncrementStat(unsigned short stat, float v);
-void SetPedSlots(int* models);
-void EverybodyAttacksPlayerCheat();
-void MoreBulkCall_43b160();
-void RebuildPlayerClothes(CPed*, char);
-void RequestModel(int, int);
-void ResortCarLists();
-void SetModelIsDeletable(int);
-int GetPedTypeBit(int a0);
-void SetStatValue(unsigned short stat, float v);
-extern char gOnlyCreateRandomGangMembers;
-extern float gRain;
-extern float gWind;
-extern unsigned short gModel_93fe44;
-extern CAudioEngine AudioEngine;
-void RequestModel(int model, int flags);
-void LoadAllRequestedModels(bool onlyPriority);
-void SetModelIsDeletable(int model);
-void SetModelTxdIsDeletable(int model);
-extern int gAwkwardSayStatus;
-void ReleasePlayerConversation();
-extern unsigned char gClockHours;
-float GetStatValue(unsigned short stat);
-int RandomRange(int lo, int hi);
-bool RequestPlayerConversation(CPed* ped);
-void StrUpper(char* key);
-extern char gStatNameBuf[356];
-void ClearScriptTimers();
-void PrintMessage(char* text, unsigned duration, short flag, char addToBrief);
-void PrintMessageNow(const char* text, int time, short style, char brief);
-float DistToLine2D(float px, float py, float dx, float dy, float qx, float qy);
+// externs and prototypes used by this unit (declared in headers where one exists)
+extern CAudioEngine AudioEngine; // 0x93c998
 
 
 // 0x43cc30
-int Func_43cc30(int a0) {
-    if (a0 != 22 && a0 != 5) {
+int IsPedTypeFemale(int pedType) {
+    if (pedType != 22 && pedType != 5) {
         return 0;
     }
     return 1;
@@ -141,7 +73,6 @@ CEvent* CPedIntelligence::GetEventOfType(int type) {
 }
 
 char gSettingUpConversation; // 0x9e0cc2 (CConversations::m_SettingUpConversation)
-extern int gAwkwardSayStatus;                 // 0x9e0cd4 (CConversations::m_AwkwardSayStatus)
 
 // clears the node and (first) its yes / no subtrees
 // 0x43cca0
@@ -177,19 +108,18 @@ void InitConversations() {
 }
 
 // 0x43cdb0
-void Func_43cdb0(int a0, CPed* a1) {
-    AudioEngine.PreloadMissionAudio(0, a0);
-    AudioEngine.AttachMissionAudioToPed(0, a1);
+void AwkwardSay(int whatToSay, CPed* speakingPed) {
+    AudioEngine.PreloadMissionAudio(0, whatToSay);
+    AudioEngine.AttachMissionAudioToPed(0, speakingPed);
     gAwkwardSayStatus = 1;
 }
 
 int gPedToPlayerConversationState; // 0x9e1528 name: Android CPedToPlayerConversations::m_State
 int gTimeOfLastPlayerConversation; // 0x9e0cc4 name: Android CPedToPlayerConversations::m_TimeOfLastPlayerConversation
 CEntity* gConversationPartner; // 0x9e0cd0 (the conversation partner, a registered reference)
-void ReleasePlayerConversation(); // 0x4ee7d0
 
 // 0x43cde0
-void Func_43cde0_lb8(CPed* ped) {
+void StartSettingUpConversation(CPed* ped) {
     gSettingUpConversationPed = ped;
     ped->RegisterReference(&gSettingUpConversationPed);
     gSettingUpConversationNumNodes = 0;
@@ -197,7 +127,7 @@ void Func_43cde0_lb8(CPed* ped) {
 }
 
 // 0x43ce10
-void Func_43ce10_9a4(const char* key, const char* yes, const char* no,
+void SetUpConversationNode(const char* key, const char* yes, const char* no,
                      int speech, int yesSpeech, int noSpeech) {
     strncpy(gTempConversationNodes[gSettingUpConversationNumNodes].name, key, 6);
     StrUpper(gTempConversationNodes[gSettingUpConversationNumNodes].name);
@@ -219,7 +149,7 @@ void Func_43ce10_9a4(const char* key, const char* yes, const char* no,
     ++gSettingUpConversationNumNodes;
 }
 
-static CConversationForPed* FindConversation_43d(CPed* ped) {
+static CConversationForPed* FindConversationForPed(CPed* ped) {
     for (int index = 0; index < 14; ++index) {
         if (gConversations[index].ped == ped)
             return &gConversations[index];
@@ -263,19 +193,19 @@ CConversationForPed* FindConversationRecord(CPed* handle) {
 }
 
 // 0x43d030
-void Func_43d030_89c(CPed* ped, int enabled) {
-    FindConversation_43d(ped)->enabled = (char)enabled; // sic: requires a registered ped
+void EnableConversation(CPed* ped, int enabled) {
+    FindConversationForPed(ped)->enabled = (char)enabled; // sic: requires a registered ped
 }
 
 // 0x43d080
-int GetConversationStatus_43d080(CPed* ped) {
+int GetConversationStatus(CPed* ped) {
     CConversationForPed* entry = FindConversationRecord((CPed*)((intptr_t)ped));
     return entry->status; // sic: dereferences null if not found
 }
 
 // some record (0x9e0ce0, 14 of 0x1c) is in use
 // 0x43d0c0
-bool AnyRecordInUse_43d0c0() {
+bool IsConversationGoingOn() {
     for (int i = 0; i < 14; i++)
         if (gConversations[i].status)
             return true;
@@ -295,7 +225,7 @@ void ClearPedToPlayerConversations() {
 
 // ends a ped-to-player conversation (state 0, the partner and the player released)
 // 0x43d110
-void EndConversation_43d110() {
+void EndPedToPlayerConversation() {
     CPed* player = ((CPed*)FindPlayerPed(-1));
     gPedToPlayerConversationState = 0;
     ReleasePlayerConversation();
@@ -334,168 +264,19 @@ bool CPed::CanTalkToPlayer(char checkWanted) {
 
 // ped-to-player conversations (state 0x9e1528, partner 0x9e0cd0, topic 0x9e0ccc, the ped's line was a
 // question 0x9e0cc1, timers 0x9e0cc4 / 0x9e0cc8, the player's last vehicle 0x9e1534)
-int g_9e0ccc_43d; // 0x9e0ccc
-int g_9e0cc8_43d; // 0x9e0cc8
-char g_9e0cc1_43d; // 0x9e0cc1
+int gPedToPlayerTopic; // 0x9e0ccc
+int gPedToPlayerStartTime; // 0x9e0cc8
+char gPedToPlayerPositiveOpening; // 0x9e0cc1
 CEntity* gPlayerLastVehicle; // 0x9e1534 (the player's last vehicle, a registered reference)
 int gPedScanIndex; // 0x9e1530 ped pool scan index
-extern float gWind;                                        // 0xd0d040 (rain)
-extern unsigned char gClockHours;                          // 0xbfd4c7
-CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
-float GetStatValue(unsigned short stat);                    // 0x56f540
-int RandomRange(int lo, int hi);                           // 0x407320
-bool RequestPlayerConversation(CPed* ped);                           // 0x4ee730
-static CVector* PosOf_43d(CPed* e) {
-    CPed* c = e;
-    return c->m_matrix ? &c->m_matrix->pos : c->m_placement.GetPos();
-}
-
-// the partner attacks the player: stand still 2 s, then kill him on foot (a script command event)
-static void AttackPlayer_43d(CPed* player) {
-    CTaskComplexSequence* seq = new CTaskComplexSequence();
-    seq->AddTask(new CTaskSimpleStandStill(2000, false, false, 8.0f));
-    seq->AddTask(new CTaskComplexKillPedOnFoot(player, -1, 0, 0, 0, 0));
-    CEventScriptCommand ev(3, seq, false);
-    ((CPed*)gConversationPartner)->m_intelligence->GetEventGroup()->Add(&ev, 0);
-}
-
-// a ped's opening line (1: a question): the topic's test for the ped
-static bool PickLine_43d(CPed* ped, CPed* player, short* line) {
-    int seed = ped->m_randomSeed;
-    switch (g_9e0ccc_43d) {
-        case 0: {
-            CVehicle* veh = (CVehicle*)gPlayerLastVehicle; // the player's last vehicle (gPlayerLastVehicle)
-            if (!veh)
-                return false;
-            CVector d;
-            CVector* vp = ((CPed*)veh)->GetPosition();
-            CVector* pp = PosOf_43d(ped);
-            d.x = vp->x - pp->x;
-            d.y = vp->y - pp->y;
-            d.z = vp->z - pp->z;
-            if (!(d.Magnitude2D() < 20.0f))
-                return false;
-            switch (((CVehicleModelInfo*)gModelInfos[veh->m_modelIndex])->m_nVehicleClass) {
-                case 1:
-                case 4:
-                case 5:
-                case 6:
-                    if (!RequestPlayerConversation(ped))
-                        return false;
-                    g_9e0cc1_43d = 0;
-                    *line = 0x30;
-                    return true;
-                case 2:
-                case 3:
-                case 9:
-                    if (!(veh->m_fHealth > 800.0) || !RequestPlayerConversation(ped))
-                        return false;
-                    g_9e0cc1_43d = 1;
-                    *line = 0x39;
-                    return true;
-            }
-            return false;
-        }
-        case 1: {
-            int v = (int)(GetStatValue(0x42) + (seed & 0x1ff) - 256.0);
-            if (v > 500) {
-                if (!RequestPlayerConversation(ped))
-                    return false;
-                g_9e0cc1_43d = 1;
-                *line = 0x3a;
-                return true;
-            }
-            if (v >= 150 || !RequestPlayerConversation(ped))
-                return false;
-            g_9e0cc1_43d = 0;
-            *line = 0x31;
-            return true;
-        }
-        case 2: {
-            int v = (int)(GetStatValue(0x42) + (seed & 0x1ff) - 256.0);
-            char** d = (*(char***)&((CPed*)FindPlayerPed(-1))->m_playerData);
-            if (!((CClothes*)d[1])->HasVisibleNewHairCut(0))
-                return false;
-            if (v > 500) {
-                if (!RequestPlayerConversation(ped))
-                    return false;
-                g_9e0cc1_43d = 1;
-                *line = 0x3b;
-                return true;
-            }
-            if (v >= 150 && !(GetStatValue(0x1f) < 5.0f))
-                return false;
-            if (!RequestPlayerConversation(ped))
-                return false;
-            g_9e0cc1_43d = 0;
-            *line = 0x32;
-            return true;
-        }
-        case 3: {
-            int a = (int)(GetStatValue(0x17) + (seed & 0xff) - 128.0);
-            int b = (int)(GetStatValue(0x15) + (seed & 0xff) - 128.0);
-            if (a > 400 && b < 250) {
-                if (!RequestPlayerConversation(ped))
-                    return false;
-                g_9e0cc1_43d = 1;
-                *line = 0x3c;
-                return true;
-            }
-            if (a - b >= 200 || b <= 500 || !RequestPlayerConversation(ped))
-                return false;
-            g_9e0cc1_43d = 0;
-            *line = 0x33;
-            return true;
-        }
-        case 4:
-        case 5:
-        case 6: {
-            int v;
-            if (g_9e0ccc_43d == 4)
-                v = (int)(GetStatValue(0x42) + (seed & 0x3ff) - 512.0);
-            else if (g_9e0ccc_43d == 5)
-                v = (int)(GetStatValue(0x19) + (seed & 0x1ff) - 256.0);
-            else {
-                char** d = (*(char***)&((CPed*)FindPlayerPed(-1))->m_playerData);
-                if (!((CClothes*)d[1])->HasVisibleTattoo())
-                    return false;
-                v = RandomRange(0, 1000);
-            }
-            if (v > 700) {
-                if (!RequestPlayerConversation(ped))
-                    return false;
-                g_9e0cc1_43d = 1;
-                *line = (short)(0x3d + g_9e0ccc_43d - 4);
-                return true;
-            }
-            if (v >= 300 || !RequestPlayerConversation(ped))
-                return false;
-            g_9e0cc1_43d = 0;
-            *line = (short)(0x34 + g_9e0ccc_43d - 4);
-            return true;
-        }
-        case 7:
-            if (gWind < 0.1) {
-                if ((unsigned char)(gClockHours - 7) > 12 || !RequestPlayerConversation(ped))
-                    return false;
-                g_9e0cc1_43d = 1;
-                *line = 0x40;
-                return true;
-            }
-            if (!(gWind > 0.5f) || !RequestPlayerConversation(ped))
-                return false;
-            g_9e0cc1_43d = 0;
-            *line = 0x37;
-            return true;
-        case 8:
-        case 9:
-            if (!RequestPlayerConversation(ped))
-                return false;
-            *line = g_9e0ccc_43d == 8 ? 0xfb : 0xfc;
-            g_9e0cc1_43d = 1;
-            return true;
-    }
-    return false;
+static CVector* GetEntityPosOrPlacement(CPed* e) {
+    // MSVC forms this address before testing m_matrix. Use the member offset
+    // so the no-matrix path never accesses a member through a null pointer.
+    uintptr_t address = (uintptr_t)e->m_matrix + offsetof(CMatrix, pos);
+    CVector* p = (CVector*)address;
+    if (!e->m_matrix)
+        p = e->m_placement.GetPos();
+    return p;
 }
 
 // 0x43d240
@@ -536,7 +317,7 @@ bool CConversationForPed::IsPlayerInPositionForConversation(int checkGroup) {
 }
 
 // 0x43d3e0
-void Func_43d3e0(int silent) {
+void DoneSettingUpConversation(int silent) {
     for (int i = 0; i < gSettingUpConversationNumNodes; ++i) {
         CTempConversationNode& line = gTempConversationNodes[i];
         line.yes = line.no = -1;
@@ -548,7 +329,7 @@ void Func_43d3e0(int silent) {
         }
     }
 
-    CConversationForPed* conversation = FindConversation_43d(0);
+    CConversationForPed* conversation = FindConversationForPed(0);
     for (int i = 0; i < gSettingUpConversationNumNodes; ++i) {
         int index = 0;
         for (int j = 0; j < 50; ++j) {
@@ -596,79 +377,227 @@ bool IsConversationAtNode(char* nodeName, CPed* ped) {
 }
 
 // 0x43d6d0
-char Func_43d6d0_89b(CPed* ped, int checkGroup) {
-    return FindConversation_43d(ped)->IsPlayerInPositionForConversation(checkGroup);
+char PedIsInPositionForConversation(CPed* ped, int checkGroup) {
+    return FindConversationForPed(ped)->IsPlayerInPositionForConversation(checkGroup);
 }
 
-extern char gStatNameBuf[356];                                                // 0xbfe9b0
-extern const unsigned short g_8a2a38_43e = 0x59;                       // 0x8a2a38 ("Y", NUL)
-extern const unsigned short g_8a2a3c_43e = 0x4e;                       // 0x8a2a3c ("N", NUL)
-void ClearScriptTimers();                                              // 0x6cb870
-void PrintMessage(char* text, unsigned duration, short flag, char addToBrief); // 0x6ccbd0 (Text.cpp)
-void PrintMessageNow(const char* text, int time, short style, char brief);  // 0x6ccaa0 (Text.cpp)
-extern CText gText; // 0x949960
+extern const unsigned short gYesSuffixWord = 0x59;                       // 0x8a2a38 ("Y", NUL)
+extern const unsigned short gNoSuffixWord = 0x4e;                       // 0x8a2a3c ("N", NUL)
 
 // 0x43d720
 void UpdatePedToPlayerConversations() {
+    // Function scope keeps the three output buffers separate from the reply events.
+    CVector f, forward, p;
     CPed* player = ((CPed*)FindPlayerPed(-1));
     if (FindPlayerVehicle(-1, false)) {
         gPlayerLastVehicle = (CEntity*)FindPlayerVehicle(-1, false);
         gPlayerLastVehicle->RegisterReference(&gPlayerLastVehicle);
     }
-    CPed* conv = (CPed*)gConversationPartner;
     switch (gPedToPlayerConversationState) {
         case 0: {
             if (gTimeMs <= (unsigned)gTimeOfLastPlayerConversation + 30000 || FindPlayerVehicle(-1, false))
                 return;
-            if (((CPed*)FindPlayerPed(-1))->GetWantedLevel() || AnyRecordInUse_43d0c0() || !player->CanTalkToPlayer(1))
+            if (((CPed*)FindPlayerPed(-1))->GetWantedLevel() || IsConversationGoingOn() || !player->CanTalkToPlayer(1))
                 return;
+            ObjectPool<CPed>* pool = gPedPool;
             for (int n = 0; n < 8; n++) {
-                if (++gPedScanIndex >= gPedPool->size)
+                if (++gPedScanIndex >= pool->size)
                     gPedScanIndex = 0;
-                CPed* ped = gPedPool->GetAt(gPedScanIndex);
+                CPed* ped = pool->GetAt(gPedScanIndex);
                 if (!ped || ped->m_createdBy != 1)
                     continue;
                 if (!ped->CanTalkToPlayer(1) || (ped->m_nThirdPedFlags & 0x800000) || !ped->IsOnScreen())
                     continue;
-                CVector f, d;
-                CVector* pp = PosOf_43d(ped);
-                CVector* q = player->GetPosition();
-                d.x = q->x - pp->x;
-                d.y = q->y - pp->y;
-                d.z = q->z - pp->z;
-                if (!(DotProduct(*ped->GetForward(&f), d) > 0.0f))
+                if (!(DotProduct(*ped->GetForward(&f), *player->GetPosition() - *GetEntityPosOrPlacement(ped)) > 0.0f))
                     continue;
-                pp = PosOf_43d(ped);
-                q = player->GetPosition();
-                d.x = pp->x - q->x;
-                d.y = pp->y - q->y;
-                d.z = pp->z - q->z;
-                if (!(DotProduct(*player->GetForward(&f), d) > 0.0f))
+                if (!(DotProduct(*player->GetForward(&forward), *GetEntityPosOrPlacement(ped) - *player->GetPosition()) > 0.0f))
                     continue;
-                pp = PosOf_43d(ped);
-                CVector t;
-                q = FindPlayerCoors(&t, -1);
-                CVector e;
-                e.x = pp->x - q->x;
-                e.y = pp->y - q->y;
-                e.z = pp->z - q->z;
-                if (!(e.Magnitude() < 7.0))
+                if (!((*GetEntityPosOrPlacement(ped) - *FindPlayerCoors(&p, -1)).Magnitude() < 7.0))
                     continue;
-                int type = ped->m_pedType;
+                int type = ped->GetPedType();
                 if (type == 7 || (type >= 9 && type <= 0x10))
-                    g_9e0ccc_43d = RandomRange(8, 10);
+                    gPedToPlayerTopic = RandomRange(8, 10);
                 else
-                    g_9e0ccc_43d = RandomRange(0, 7);
-                if (!ped->m_speechAudio.WillPedChatAboutTopic((unsigned short)g_9e0ccc_43d))
+                    gPedToPlayerTopic = RandomRange(0, 7);
+                if (!ped->m_speechAudio.WillPedChatAboutTopic((unsigned short)gPedToPlayerTopic))
                     continue;
-                short line;
-                if (PickLine_43d(ped, player, &line)) {
-                    ped->Say(line, 0, 1.0f, 1, 0, 0);
+                bool started = false;
+                switch (gPedToPlayerTopic) {
+                    case 0: {
+                        CVehicle* veh = (CVehicle*)gPlayerLastVehicle;
+                        if (!veh || !((*veh->GetPosition() - *GetEntityPosOrPlacement(ped)).Magnitude2D() < 20.0f))
+                            break;
+                        switch (((CVehicleModelInfo*)gModelInfos[veh->m_modelIndex])->m_nVehicleClass) {
+                            case 2:
+                            case 3:
+                            case 9:
+                                if (veh->m_fHealth > 800.0) {
+                                    if (RequestPlayerConversation(ped)) {
+                                        gPedToPlayerPositiveOpening = 1;
+                                        ped->Say(0x39, 0, 1.0f, 1, 0, 0);
+                                        started = true;
+                                    }
+                                }
+                                break;
+                            case 1:
+                            case 4:
+                            case 5:
+                            case 6:
+                                if (RequestPlayerConversation(ped)) {
+                                    gPedToPlayerPositiveOpening = 0;
+                                    ped->Say(0x30, 0, 1.0f, 1, 0, 0);
+                                    started = true;
+                                }
+                                break;
+                        }
+                        break;
+                    }
+                    case 1: {
+                        int clothes = (int)(GetStatValue(0x42) + (ped->m_randomSeed & 0x1ff) - 256.0);
+                        if (clothes > 500) {
+                            if (RequestPlayerConversation(ped)) {
+                                gPedToPlayerPositiveOpening = 1;
+                                ped->Say(0x3a, 0, 1.0f, 1, 0, 0);
+                                started = true;
+                            }
+                        } else if (clothes < 150) {
+                            if (RequestPlayerConversation(ped)) {
+                                gPedToPlayerPositiveOpening = 0;
+                                ped->Say(0x31, 0, 1.0f, 1, 0, 0);
+                                started = true;
+                            }
+                        }
+                        break;
+                    }
+                    case 2: {
+                        int hair = (int)(GetStatValue(0x42) + (ped->m_randomSeed & 0x1ff) - 256.0);
+                        if (!((CPed*)FindPlayerPed(-1))->GetPlayerData()->m_pPedClothesDesc->HasVisibleNewHairCut(0))
+                            break;
+                        if (hair > 500) {
+                            if (RequestPlayerConversation(ped)) {
+                                gPedToPlayerPositiveOpening = 1;
+                                ped->Say(0x3b, 0, 1.0f, 1, 0, 0);
+                                started = true;
+                            }
+                        } else if (hair < 150 || GetStatValue(0x1f) < 5.0f) {
+                            if (RequestPlayerConversation(ped)) {
+                                gPedToPlayerPositiveOpening = 0;
+                                ped->Say(0x32, 0, 1.0f, 1, 0, 0);
+                                started = true;
+                            }
+                        }
+                        break;
+                    }
+                    case 3: {
+                        int muscle = (int)(GetStatValue(0x17) + (ped->m_randomSeed & 0xff) - 128.0);
+                        int weight = (int)(GetStatValue(0x15) + (ped->m_randomSeed & 0xff) - 128.0);
+                        if (muscle > 400 && weight < 250) {
+                            if (RequestPlayerConversation(ped)) {
+                                gPedToPlayerPositiveOpening = 1;
+                                ped->Say(0x3c, 0, 1.0f, 1, 0, 0);
+                                started = true;
+                            }
+                        } else if (muscle - weight < 200 && weight > 500) {
+                            if (RequestPlayerConversation(ped)) {
+                                gPedToPlayerPositiveOpening = 0;
+                                ped->Say(0x33, 0, 1.0f, 1, 0, 0);
+                                started = true;
+                            }
+                        }
+                        break;
+                    }
+                    case 4: {
+                        int shoes = (int)(GetStatValue(0x42) + (ped->m_randomSeed & 0x3ff) - 512.0);
+                        if (shoes > 700) {
+                            if (RequestPlayerConversation(ped)) {
+                                gPedToPlayerPositiveOpening = 1;
+                                ped->Say(0x3d, 0, 1.0f, 1, 0, 0);
+                                started = true;
+                            }
+                        } else if (shoes < 300) {
+                            if (RequestPlayerConversation(ped)) {
+                                gPedToPlayerPositiveOpening = 0;
+                                ped->Say(0x34, 0, 1.0f, 1, 0, 0);
+                                started = true;
+                            }
+                        }
+                        break;
+                    }
+                    case 5: {
+                        int smell = (int)(GetStatValue(0x19) + (ped->m_randomSeed & 0x1ff) - 256.0);
+                        if (smell > 700) {
+                            if (RequestPlayerConversation(ped)) {
+                                gPedToPlayerPositiveOpening = 1;
+                                ped->Say(0x3e, 0, 1.0f, 1, 0, 0);
+                                started = true;
+                            }
+                        } else if (smell < 300) {
+                            if (RequestPlayerConversation(ped)) {
+                                gPedToPlayerPositiveOpening = 0;
+                                ped->Say(0x35, 0, 1.0f, 1, 0, 0);
+                                started = true;
+                            }
+                        }
+                        break;
+                    }
+                    case 6: {
+                        if (!((CPed*)FindPlayerPed(-1))->GetPlayerData()->m_pPedClothesDesc->HasVisibleTattoo())
+                            break;
+                        int tattoo = RandomRange(0, 1000);
+                        if (tattoo > 700) {
+                            if (RequestPlayerConversation(ped)) {
+                                gPedToPlayerPositiveOpening = 1;
+                                ped->Say(0x3f, 0, 1.0f, 1, 0, 0);
+                                started = true;
+                            }
+                        } else if (tattoo < 300) {
+                            if (RequestPlayerConversation(ped)) {
+                                gPedToPlayerPositiveOpening = 0;
+                                ped->Say(0x36, 0, 1.0f, 1, 0, 0);
+                                started = true;
+                            }
+                        }
+                        break;
+                    }
+                    case 7: {
+                        if (gWind < 0.1f) {
+                            if (gClockHours < 7 || gClockHours > 19)
+                                break;
+                            if (RequestPlayerConversation(ped)) {
+                                gPedToPlayerPositiveOpening = 1;
+                                ped->Say(0x40, 0, 1.0f, 1, 0, 0);
+                                started = true;
+                            }
+                        } else if (gWind > 0.5f) {
+                            if (RequestPlayerConversation(ped)) {
+                                gPedToPlayerPositiveOpening = 0;
+                                ped->Say(0x37, 0, 1.0f, 1, 0, 0);
+                                started = true;
+                            }
+                        }
+                        break;
+                    }
+                    case 8:
+                        if (RequestPlayerConversation(ped)) {
+                            ped->Say(0xfb, 0, 1.0f, 1, 0, 0);
+                            gPedToPlayerPositiveOpening = 1;
+                            started = true;
+                        }
+                        break;
+                    case 9:
+                        if (RequestPlayerConversation(ped)) {
+                            ped->Say(0xfc, 0, 1.0f, 1, 0, 0);
+                            gPedToPlayerPositiveOpening = 1;
+                            started = true;
+                        }
+                        break;
+                }
+                if (started) {
                     gPedToPlayerConversationState = 1;
                     gConversationPartner = ped;
                     ped->RegisterReference(&gConversationPartner);
                     gTimeOfLastPlayerConversation = gTimeMs;
-                    g_9e0cc8_43d = gTimeMs;
+                    gPedToPlayerStartTime = gTimeMs;
                     ped->DisableSpeech(0);
                     gIkMgr.LookAt("Ped2Pl_Conversation", ped, player, 100000, 5, 0, 0, 0.25f, 500, 8, 0);
                     gIkMgr.LookAt("Ped2Pl_ConversationP", player, ped, 100000, 5, 0, 0, 0.25f, 500, 8, 0);
@@ -682,87 +611,148 @@ void UpdatePedToPlayerConversations() {
             return;
         }
         case 1: {
-            if (!conv)
-                break;
-            if (gTimeMs > (unsigned)g_9e0cc8_43d + 4000) {
+            if (!gConversationPartner) {
                 gPedToPlayerConversationState = 0;
                 ReleasePlayerConversation();
-                conv->EnableSpeech();
+                if (gIkMgr.Func_635f30(player))
+                    gIkMgr.AbortLookAt(player, 0xfa);
+                return;
+            }
+            if (gTimeMs > (unsigned)gPedToPlayerStartTime + 4000) {
+                gPedToPlayerConversationState = 0;
+                ReleasePlayerConversation();
+                ((CPed*)gConversationPartner)->EnableSpeech();
                 if (gIkMgr.Func_635f30(player))
                     gIkMgr.AbortLookAt(player, 0xfa);
                 if (!gIkMgr.Func_635f30((CPed*)gConversationPartner))
                     return;
                 gIkMgr.AbortLookAt((CPed*)gConversationPartner, 0xfa);
-                if (g_9e0cc1_43d)
+                if (gPedToPlayerPositiveOpening)
                     ((CPed*)gConversationPartner)->Say(0x38, 0, 1.0f, 0, 0, 0);
                 return;
             }
             if (CPad::GetPad(0)->ConversationYesJustDown()) { // the player answers yes
-                if (!g_9e0cc1_43d) {
-                    player->Say(Func_43cc30(((CPed*)gConversationPartner)->m_pedType) ? 0x83 : 0x84, 0, 1.0f, 1, 0, 0);
-                } else {
-                    static const short kYes[8] = {0x81, 0x82, 0x86, 0x89, 0x8a, 0x8b, 0x8c, 0xea};
-                    if (g_9e0ccc_43d == 8 || g_9e0ccc_43d == 9) {
-                        player->Say(g_9e0ccc_43d == 8 ? 0xec : 0x6b, 0, 1.0f, 1, 0, 0);
-                        if (RandomRange(0, 100) < 75)
-                            AttackPlayer_43d(player);
-                        EndConversation_43d110();
-                        return;
+                if (gPedToPlayerPositiveOpening) {
+                    switch (gPedToPlayerTopic) {
+                        case 0:
+                            player->Say(0x81, 0, 1.0f, 1, 0, 0);
+                            break;
+                        case 1:
+                            player->Say(0x82, 0, 1.0f, 1, 0, 0);
+                            break;
+                        case 2:
+                            player->Say(0x86, 0, 1.0f, 1, 0, 0);
+                            break;
+                        case 3:
+                            player->Say(0x89, 0, 1.0f, 1, 0, 0);
+                            break;
+                        case 4:
+                            player->Say(0x8a, 0, 1.0f, 1, 0, 0);
+                            break;
+                        case 5:
+                            player->Say(0x8b, 0, 1.0f, 1, 0, 0);
+                            break;
+                        case 6:
+                            player->Say(0x8c, 0, 1.0f, 1, 0, 0);
+                            break;
+                        case 7:
+                            player->Say(0xea, 0, 1.0f, 1, 0, 0);
+                            break;
+                        case 8:
+                            player->Say(0xec, 0, 1.0f, 1, 0, 0);
+                            if (RandomRange(0, 100) < 75) {
+                                CTaskComplexSequence* seq = new CTaskComplexSequence();
+                                seq->AddTask(new CTaskSimpleStandStill(2000, false, false, 8.0f));
+                                seq->AddTask(new CTaskComplexKillPedOnFoot(player, -1, 0, 0, 0, 0));
+                                CEventScriptCommand ev(3, seq, false);
+                                ((CPed*)gConversationPartner)->GetIntelligence()->GetEventGroup()->Add(&ev, 0);
+                            }
+                            EndPedToPlayerConversation();
+                            return;
+                        case 9:
+                            player->Say(0x6b, 0, 1.0f, 1, 0, 0);
+                            if (RandomRange(0, 100) < 75) {
+                                CTaskComplexSequence* seq = new CTaskComplexSequence();
+                                seq->AddTask(new CTaskSimpleStandStill(2000, false, false, 8.0f));
+                                seq->AddTask(new CTaskComplexKillPedOnFoot(player, -1, 0, 0, 0, 0));
+                                CEventScriptCommand ev(3, seq, false);
+                                ((CPed*)gConversationPartner)->GetIntelligence()->GetEventGroup()->Add(&ev, 0);
+                            }
+                            EndPedToPlayerConversation();
+                            return;
                     }
-                    if ((unsigned)g_9e0ccc_43d < 8)
-                        player->Say(kYes[g_9e0ccc_43d], 0, 1.0f, 1, 0, 0);
+                } else {
+                    if ((unsigned char)IsPedTypeFemale(((CPed*)gConversationPartner)->GetPedType()))
+                        player->Say(0x83, 0, 1.0f, 1, 0, 0);
+                    else
+                        player->Say(0x84, 0, 1.0f, 1, 0, 0);
                 }
                 gPedToPlayerConversationState = 3;
-                g_9e0cc8_43d = gTimeMs;
+                gPedToPlayerStartTime = gTimeMs;
                 return;
             }
             if (!CPad::GetPad(0)->ConversationNoJustDown()) // nor no
                 return;
-            if (g_9e0cc1_43d) {
-                if (g_9e0ccc_43d == 8 || g_9e0ccc_43d == 9) {
-                    player->Say(g_9e0ccc_43d == 8 ? 0xeb : 0x6a, 0, 1.0f, 1, 0, 0);
-                    EndConversation_43d110();
-                    return;
+            if (gPedToPlayerPositiveOpening) {
+                switch (gPedToPlayerTopic) {
+                    case 8:
+                        player->Say(0xeb, 0, 1.0f, 1, 0, 0);
+                        EndPedToPlayerConversation();
+                        return;
+                    case 9:
+                        player->Say(0x6a, 0, 1.0f, 1, 0, 0);
+                        EndPedToPlayerConversation();
+                        return;
                 }
-                player->Say(Func_43cc30(((CPed*)gConversationPartner)->m_pedType) ? 0x83 : 0x84, 0, 1.0f, 1, 0, 0);
+                if ((unsigned char)IsPedTypeFemale(((CPed*)gConversationPartner)->GetPedType()))
+                    player->Say(0x83, 0, 1.0f, 1, 0, 0);
+                else
+                    player->Say(0x84, 0, 1.0f, 1, 0, 0);
                 gPedToPlayerConversationState = 2;
-                g_9e0cc8_43d = gTimeMs;
+                gPedToPlayerStartTime = gTimeMs;
                 return;
             }
-            player->Say(Func_43cc30(((CPed*)gConversationPartner)->m_pedType) ? 0x87 : 0x88, 0, 1.0f, 1, 0, 0);
-            if (((CPed*)gConversationPartner)->m_pedType != 8 && RandomRange(0, 100) < 40)
-                AttackPlayer_43d(player);
+            if ((unsigned char)IsPedTypeFemale(((CPed*)gConversationPartner)->GetPedType()))
+                player->Say(0x87, 0, 1.0f, 1, 0, 0);
+            else
+                player->Say(0x88, 0, 1.0f, 1, 0, 0);
+            if (((CPed*)gConversationPartner)->GetPedType() != 8 && RandomRange(0, 100) < 40) {
+                CTaskComplexSequence* seq = new CTaskComplexSequence();
+                seq->AddTask(new CTaskSimpleStandStill(2000, false, false, 8.0f));
+                seq->AddTask(new CTaskComplexKillPedOnFoot(player, -1, 0, 0, 0, 0));
+                CEventScriptCommand ev(3, seq, false);
+                ((CPed*)gConversationPartner)->GetIntelligence()->GetEventGroup()->Add(&ev, 0);
+            }
             gPedToPlayerConversationState = 3;
-            g_9e0cc8_43d = gTimeMs;
+            gPedToPlayerStartTime = gTimeMs;
             return;
         }
         case 2:
-            if (!conv)
-                break;
-            if (gTimeMs <= (unsigned)g_9e0cc8_43d + 3000 || conv->IsSpeaking())
+            if (!gConversationPartner) {
+                gPedToPlayerConversationState = 0;
+                ReleasePlayerConversation();
+                if (gIkMgr.Func_635f30(player))
+                    gIkMgr.AbortLookAt(player, 0xfa);
                 return;
-            conv->Say(0x85, 0, 1.0f, 1, 0, 0);
+            }
+            if (gTimeMs <= (unsigned)gPedToPlayerStartTime + 3000 || ((CPed*)gConversationPartner)->IsSpeaking())
+                return;
+            ((CPed*)gConversationPartner)->Say(0x85, 0, 1.0f, 1, 0, 0);
             gPedToPlayerConversationState = 3;
-            g_9e0cc8_43d = gTimeMs;
+            gPedToPlayerStartTime = gTimeMs;
             return;
         case 3:
-            if (gTimeMs <= (unsigned)g_9e0cc8_43d + 2500 && conv)
+            if (gTimeMs <= (unsigned)gPedToPlayerStartTime + 2500 && gConversationPartner)
                 return;
-            EndConversation_43d110();
+            EndPedToPlayerConversation();
             return;
         default:
             return;
     }
-    // no partner any more
-    gPedToPlayerConversationState = 0;
-    ReleasePlayerConversation();
-    if (gIkMgr.Func_635f30(player))
-        gIkMgr.AbortLookAt(player, 0xfa);
 }
 
 int gSettingUpConversationNumNodes; // 0x9e0cd8 CConversations::m_SettingUpConversationNumNodes
 CEntity* gSettingUpConversationPed; // 0x9e0cdc CConversations::m_SettingUpConversationPed (a registered reference)
-void StrUpper(char* key);                                   // 0x735d70
 
 // a conversation (ped +8, node +4, timers +0xc / +0x10, status +0x14, active +0x18, silent +0x19): the
 // node's line, then after 400 ms the player's yes / no picks the next node
@@ -787,7 +777,7 @@ void CConversationForPed::Update() {
         if (sp > 0)
             this->ped->Say((short)sp, 0, 1.0f, 0, 0, 0);
         if (gConversationNodes[node].speech < 0)
-            Func_43cdb0(-gConversationNodes[node].speech, this->ped);
+            AwkwardSay(-gConversationNodes[node].speech, this->ped);
         status = 2;
         t = gTimeMs;
     } else if (t + 400 < gTimeMs && (status == 2 || status == 3 || status == 0)) {
@@ -807,7 +797,7 @@ void CConversationForPed::Update() {
             } while (c != 0);
             d = gStatNameBuf;
             while (*d) ++d;
-            *(unsigned short*)d = no ? g_8a2a3c_43e : g_8a2a38_43e; // sic: "N" / "Y" word, NUL included
+            *(unsigned short*)d = no ? gNoSuffixWord : gYesSuffixWord; // sic: "N" / "Y" word, NUL included
             PrintMessage(gText.Get(gStatNameBuf), 4000, 3, 1);
         }
         int sp = no ? gConversationNodes[node].noSpeech : gConversationNodes[node].yesSpeech;
@@ -815,7 +805,7 @@ void CConversationForPed::Update() {
             ((CPed*)FindPlayerPed(-1))->Say((short)sp, 0, 1.0f, 0, 0, 0);
         sp = no ? gConversationNodes[node].noSpeech : gConversationNodes[node].yesSpeech;
         if (sp < 0)
-            Func_43cdb0(-sp, (CPed*)FindPlayerPed(-1));
+            AwkwardSay(-sp, (CPed*)FindPlayerPed(-1));
         char silent = suppressSubtitles;
         node = no ? gConversationNodes[node].no : gConversationNodes[node].yes;
         t = gTimeMs;
@@ -850,17 +840,17 @@ void UpdateRecords() {
 }
 
 // 0x43ece0
-float Func_43ece0(float a0, float a1, float a2, float a3, float a4, float a5, float a6, float a7) {
-    if ((float)(a2 * a7 - a3 * a6) == 0.0f) {
+float RayIntersectionParameter(float px, float py, float dx, float dy, float qx, float qy, float ex, float ey) {
+    if ((float)(dx * ey - dy * ex) == 0.0f) {
         return -1.0f;
     }
-    return (float)(-(float)(a7 * (a0 - a4) - a6 * (a1 - a5)) / (float)(a2 * a7 - a3 * a6));
+    return (float)(-(float)(ey * (px - qx) - ex * (py - qy)) / (float)(dx * ey - dy * ex));
 }
 
 // an eased progress along a period: out = (1 - cos(pi t / T)) / 2; returns the position mixing a linear
 // ramp and a sine (weight w); T below 1e-5 gives out 0.5 and 0
 // 0x43ed50
-float EasedProgress_43ed50(float t, float T, float w, float* out) {
+float EasedProgress(float t, float T, float w, float* out) {
     if (T < 1.0e-5f) {
         *out = 0.5f;
         return 0.0f;
@@ -873,12 +863,11 @@ float EasedProgress_43ed50(float t, float T, float w, float* out) {
     return k + T * t;
 }
 
-float DistToLine2D(float px, float py, float dx, float dy, float qx, float qy); // 0x411460
 
 // a closeness score of q to the ray from p along d (2D): 1/3 behind, by the off-line distance relative
 // to |q - p| above 0.7 alignment, else from the alignment
 // 0x43ee00
-float Func_43ee00(const float* q, const float* p, float ax, float ay, float dx, float dy) {
+float PathAlignmentScore(const float* q, const float* p, float ax, float ay, float dx, float dy) {
     float dot = dx * ax + dy * ay;
     if (dot <= 0.0f)
         return 0.33333331f;
@@ -897,7 +886,7 @@ float Func_43ee00(const float* q, const float* p, float ax, float ay, float dx, 
 // closeness score of 0x43ee00
 // 0x43ef00
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy) {
-    float score = Func_43ee00(p, q, ax, ay, dx, dy);
+    float score = PathAlignmentScore(p, q, ax, ay, dx, dy);
     float den = dy * ax - dx * ay;
     float t1 = den == 0.0f ? -1.0f : -((p[0] - q[0]) * dy - (p[1] - q[1]) * dx) / den;
     den = -dx * ay - -dy * ax;
@@ -933,7 +922,7 @@ void PathPositionAndSpeed(const CVector* a, const CVector* b, const CVector* da,
         t = 0.0f;
     else if (!(t < 1.0f))
         t = 1.0f;
-    float score = Func_43ee00(&a->x, &b->x, da->x, da->y, db->x, db->y);
+    float score = PathAlignmentScore(&a->x, &b->x, da->x, da->y, db->x, db->y);
     float den = db->y * da->x - db->x * da->y;
     float t1 = den == 0.0f ? -1.0f : -((a->x - b->x) * db->y - (a->y - b->y) * db->x) / den;
     den = da->y * -db->x - da->x * -db->y;
@@ -945,7 +934,7 @@ void PathPositionAndSpeed(const CVector* a, const CVector* b, const CVector* da,
         float dist = sqrt((a->y - b->y) * (a->y - b->y) + (a->x - b->x) * (a->x - b->x));
         float len = dist / (1.0f - score);
         float w;
-        float s = EasedProgress_43ed50(len * t, len, score, &w);
+        float s = EasedProgress(len * t, len, score, &w);
         float k = s - dist;
         float g = 1.0f - w;
         pos->x = (b->x + k * db->x) * w + g * (s * da->x + a->x);

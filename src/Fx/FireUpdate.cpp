@@ -99,7 +99,7 @@ char StartFireAt(CVector pos, int gen, int a, char script, float strength);     
 static CVector* EntityPos_54a2(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 
 static __forceinline void SetOnFireFromPlayerNear_54a2(CFire* f) { // the original inlines it at both uses
-    ((CPed*)FindPlayerPed(-1))->Func_626c80();
+    ((CPed*)FindPlayerPed(-1))->DoStuffToGoOnFire();
     gFireManager.StartFire((CPhysical*)FindPlayerPed(-1), f->m_EntityStartedFire, 0.8f, 1, 7000, 100);
 }
 // burns on: follows its entity (and sets it alight), spreads to the player, vehicles and objects

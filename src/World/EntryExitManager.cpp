@@ -104,16 +104,16 @@ extern int gEntryExitState;  // 0x9e22a4
 extern char gEntryExitsDisabled; // 0x9e2212
 
 extern char gBurglaryHousesEnabled;                                  // 0x9e2210
-void Func_56be00(CVector* pos, float heading, int a2); // 0x56be00 (every caller pushes a third int, 0x20)
+void RequestObjectsInDirection(CVector* pos, float heading, int a2); // 0x56be00 (every caller pushes a third int, 0x20)
 
 void SetPedSlots(int* models); // 0x40ce10
 void ReleaseSomePedSlots();    // 0x40cfd0
 
 extern int gNumberOfPedsInUseInterior;                                                  // 0x945cbc
-void Func_630f60(CVector pos, float param_4);                         // 0x630f60 (the vector is copied as three dwords)
-void Func_6343d0(int count, CVector pos);                             // 0x6343d0 (the vector is copied as three dwords: the original takes a CVector by value)
+void CreateWaitingCoppers(CVector pos, float param_4);                         // 0x630f60 (the vector is copied as three dwords)
+void PopulateInterior(int count, CVector pos);                             // 0x6343d0 (the vector is copied as three dwords: the original takes a CVector by value)
 extern CEntity* g_9e2218[32];                                         // 0x9e2218
-int Func_56ae40(CEntity** outEntities, float dist, RwMatrix* matrix); // 0x56ae40
+int GetObjectsInFrustum(CEntity** outEntities, float dist, RwMatrix* matrix); // 0x56ae40
 
 extern int gEntryExitState;                                         // 0x9e22a4
 extern char gCutsceneProcessing;                                        // 0xbd6f3e
@@ -181,13 +181,13 @@ void Func_568dc0();                                                             
 extern float gTwoPlayerMaxDistance;                                     // 0x9146a4 two-player max distance
 extern CPlayerInfo gPlayerInfos[2];                                     // 0xc100d0
 bool SkipCanBeActivated();                                              // 0x444250
-void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e); // 0x48bfe0
+void ClearSpaceForMissionEntity(const CVector* pos, CEntity* e); // 0x48bfe0
 void SuspendCounter();                                                  // 0x57a7e0
 void ResumeCounter();                                                   // 0x57a810
 void LoadSceneCollision(CVector* pos);                                  // 0x40ff50
 void StreamingLoadScene(float* pos);                                      // 0x40fd60
 float FindGroundZFor2DCoord(float x, float y);                          // 0x5829f0
-void SetHelpMessage_595090(const char* s);                              // 0x595090
+void SetHudMessage(const char* s);                              // 0x595090
 void SetStatValue(unsigned short stat, float value);                    // 0x570900
 
 void Func_585ee0(bool off); // 0x585ee0
@@ -215,7 +215,7 @@ void StrengthenPlayerInfluenceInZone(int a);                                    
 void DecrementStat(unsigned short stat, float v);                                                            // 0x570810
 unsigned GetTimeElapsedInMilliseconds();                                                                           // 0x41cbe0 the frame time in ms
 void ChangeBlipDisplay(int handle, int display);                                        // 0x5a0f00
-void Func_5a5520(int blip);                                                                       // 0x5a5520
+void ClearBlipByHandle(int blip);                                                                       // 0x5a5520
 void StreamGangs(CVector*);                                                                       // 0x40b630
 void PrintMessageNow(const char* text, int time, short style, char brief);                        // 0x6ccaa0
 void AddToBrief(const char* text, int n1, int n2, int n3, int n4, int n5, int n6, const char* s); // 0x6cb890
@@ -251,9 +251,9 @@ float Func_57a4c0(CVector pos);                                                /
 RwCamera* RwCameraSetFarClipPlane(RwCamera* camera, float farClip);            // 0x822ab0
 void RemoveRequestedModels();                                                  // 0x40f6e0
 void DeleteRwObjectsAwayFrom(float* pos);                                      // 0x409580
-void Func_407d60();                                                            // 0x407d60
+void UpdateMemoryUsed();                                                            // 0x407d60
 void Func_54c670(int);                                                         // 0x54c670
-void Func_56be00(CVector* pos, float heading, int unused);                     // 0x56be00 (every caller pushes a third int)
+void RequestObjectsInDirection(CVector* pos, float heading, int unused);                     // 0x56be00 (every caller pushes a third int)
 void StreamingEnableTimer();                                                   // 0x57a920
 void IncrementStat(unsigned short stat, float v);                       // 0x572cd0
 void SetTimeOfDay(unsigned char hours, unsigned char minutes, char dayOfWeek); // 0x53b260
@@ -261,9 +261,9 @@ void SetTimeOfDay(unsigned char hours, unsigned char minutes, char dayOfWeek); /
 void __stdcall Func_573df0();                                                                           // 0x573df0 (never reads ecx: a plain stdcall)
 void DeleteRwObjectsNotInArea(int);                                                                     // 0x409870
 void Func_44d000();                                                                                     // 0x44d000
-void Func_4a0db0();                                                                                     // 0x4a0db0
+void RemoveLoadedShopPrices();                                                                                     // 0x4a0db0
 void WorldAdd(class CEntity* e);                                                                        // 0x57c410
-void Func_5951b0();                                                                                     // 0x5951b0
+void ResetWastedText();                                                                                     // 0x5951b0
 void StreamZonePeds(CVector*);                                                                          // 0x40b0e0
 void Func_578940(char);                                                                                 // 0x578940
 void ScriptResetForEffects();                                                                                     // 0x740290
@@ -283,9 +283,9 @@ float RandomFloat(float, float);                                                
 int SetEntityBlip(int type, int entity, int unused, int display, const char* unusedName); // 0x5a0b70
 void ChangeBlipScale(int, int);                                                           // 0x5a0ea0
 void ChangeBlipColour(unsigned handle, int colour);                                       // 0x5a0c80
-int Func_632290(int);                                                                     // 0x632290
-CAutomobile* Draft_42d630(int modelIndex, CVector target);                                // 0x42d630
-char Func_4317b0_41e(CEntity*, CVector*, int, int);                                       // 0x4317b0
+int PickGangCar(int);                                                                     // 0x632290
+CAutomobile* GenerateOneEmergencyServicesCar(int modelIndex, CVector target);                                // 0x42d630
+char JoinCarWithRoadSystemGotoCoors(CEntity*, CVector*, int, int);                                       // 0x4317b0
 void SetUpCarOccupants(CVehicle*, int, int, int, int, int);                               // 0x422980
 int GetPedTypeBit(int a0);                                                                // 0x6251d0
 CVehicle* CreateCar(int model, CVector pos, bool missionCleanup);                         // 0x434170
@@ -361,7 +361,7 @@ void LoadCollisionAroundCamera();                                               
 void StreamingLoadScene(float* pos);                                                  // 0x40fd60
 void Func_74e1a0();                                                                 // 0x74e1a0
 void Func_74e180();                                                                 // 0x74e180
-void Func_75a5f0();                                                                 // 0x75a5f0
+void ReleaseVehicleStencilShadowRecords();                                                                 // 0x75a5f0
 void Func_5b8ae0(CVector centre, float radius);                                     // 0x5b8ae0
 void ClearSkidmarks();                                                              // 0x74c940
 void Func_775fc0_445();                                                             // 0x775fc0
@@ -485,7 +485,7 @@ void CEntryExit::RequestObjectsInFrustum() {
     v[0] = gCurrentEntryExit->m_ExitPos[0];
     v[1] = t1;
     v[2] = t2;
-    Func_56be00((CVector*)v, m_ExitAngle, 0x20);
+    RequestObjectsInDirection((CVector*)v, m_ExitAngle, 0x20);
 }
 
 // 0x441110
@@ -571,7 +571,7 @@ void CEntryExit::Func_4412c0(float* param_2) {
     gInPoliceStation = 0;
     if (gCurrArea == 0) {
         gNumberOfPedsInUseInterior = 0;
-        Func_630f60(*(CVector*)param_2, (float)(gCurrentEntryExit->m_ExitAngle * 3.1415927410125732 / 180.0));
+        CreateWaitingCoppers(*(CVector*)param_2, (float)(gCurrentEntryExit->m_ExitAngle * 3.1415927410125732 / 180.0));
         return;
     }
     iVar2 = _stricmp((const char*)"POLICE1", (const char*)param_1);
@@ -593,7 +593,7 @@ LAB_00441375:
         cVar1 = field_36;
     }
     gNumberOfPedsInUseInterior = cVar1;
-    Func_6343d0(cVar1, *(CVector*)param_2);
+    PopulateInterior(cVar1, *(CVector*)param_2);
 }
 
 // 0x441440
@@ -628,7 +628,7 @@ void Func_441770() {
     CEntity** piVar5;
 
     piVar5 = &gColPluginBuf.entities[64];
-    iVar2 = Func_56ae40(piVar5, 6.0f, (RwMatrix*)0);
+    iVar2 = GetObjectsInFrustum(piVar5, 6.0f, (RwMatrix*)0);
     pvVar3 = FindPlayerPed(-1);
     iVar4 = 0;
     gNumVisibleEntryExitEntities = 0;

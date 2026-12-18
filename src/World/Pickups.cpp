@@ -706,7 +706,7 @@ CVector g_9f5064_45b; // 0x9f5064
 unsigned g_9f0030_45b; // 0x9f0030
 CVector g2PlayerStartLocation; // 0x9e244c name: Android CGameLogic::vec2PlayerStartLocation
 float g2PlayerStartHeading; // 0x9e2300 name: Android CGameLogic::f2PlayerStartHeading
-char Func_594c10();                                                                                         // 0x594c10
+char IsHelpMessageActive();                                                                                         // 0x594c10
 int Func_458cd0(int slot);                                                                                  // 0x458cd0
 char Func_54d7c0();                                                                                         // 0x54d7c0
 CVector* FindPlayerCoors(CVector* out, int player);                                                  // 0x560ce0
@@ -888,7 +888,7 @@ bool CPickup::Update(CPlayerPed* ped, CVehicle* vehicle, int player) {
                 pedTest = true;
         } else if (m == gModelId_93fe60)
             touch = false;
-        else if ((m != g_93fe6c && m != gModel_93fe7c && m != g_93fe80) || pedp->Func_626110())
+        else if ((m != g_93fe6c && m != gModel_93fe7c && m != g_93fe80) || pedp->CanPlayerStartMission())
             pedTest = !vehicle && pedp->IsAlive();
         if (pedTest) {
             CVector* pp = PosOf_45b(ped);
@@ -1064,7 +1064,7 @@ bool CPickup::Update(CPlayerPed* ped, CVehicle* vehicle, int player) {
                 strcpy(s, CPickups::FindStringForTextIndex(m_nFlags >> 4 & 7));
                 ModifyStringLabelForControlSetting(s);
                 InsertNumbers(gText.Get(s), m_nAmmo, 0, 0, 0, 0, 0, gGxtBuf);
-                if (!Func_594c10())
+                if (!IsHelpMessageActive())
                     SetHelpMessage(gGxtBuf, 0, 0, 0);
                 if (!g_9f505c)
                     break;
@@ -1210,7 +1210,7 @@ void StreamingRemoveModel(int id);   // 0x408cd0
 // the playback slot ends: its vehicle (+0x424 = -1, +0x40 bit 2 cleared) released; the recording's
 // user count drops, at 0 its data is freed and its streaming entry (index + 25755) removed
 // 0x45dd00
-void StopPlayback_45dd00(int slot) {
+void StopPlaybackRecordedCarInSlot(int slot) {
     if (gVehicleForPlayback[slot]) {
         gVehicleForPlayback[slot]->m_autoPilot.m_vehicleRecordingId = -1; // +0x424 (byte 0xff)
         gVehicleForPlayback[slot]->m_physicalFlags &= ~4u;
@@ -1368,7 +1368,7 @@ void StopPlaybackOfVehicle(CVehicle* v) {
     return;
 stop:
     if (i < 16) {
-        StopPlayback_45dd00(i);
+        StopPlaybackRecordedCarInSlot(i);
     }
 }
 
@@ -1378,7 +1378,7 @@ stop:
 float g_914864 = 0.0004f; // 0x914864
 // car recording playback: 16 slots (VehicleRecording.h); frames are 0x20 bytes with the time (ms) at +0
 extern unsigned gPPPPrevTimeInMs;                        // 0xc0fd60 (the previous frame's), unsigned: fild + fadd fix-up at 0x45ec84
-void StopPlayback_45dd00(int slot);                          // 0x45dd00
+void StopPlaybackRecordedCarInSlot(int slot);                          // 0x45dd00
 void StopPlaybackOfVehicle(CVehicle* v);                     // 0x45e9c0
 void RestoreFrame_45e0c0(CVehicle* v, CVehicleStateEachFrame* frame, bool stop);   // 0x45e0c0
 void InterpolateFrame_45e1b0(CVehicle* v, CVehicleStateEachFrame* frame, float t); // 0x45e1b0
@@ -1391,7 +1391,7 @@ void UpdateCarRecordings() {
         if (!gPlaybackGoingOn[i])
             continue;
         if (!gVehicleForPlayback[i] || (gVehicleForPlayback[i]->m_physicalFlags & 0x20000000)) {
-            StopPlayback_45dd00(i);
+            StopPlaybackRecordedCarInSlot(i);
             continue;
         }
         if (gUseCarAI[i])
@@ -1530,7 +1530,7 @@ __declspec(noinline) void SmoothCarRecordingTimes_45e720(int index) {
 }
 
 // 0x45ef00
-void LoadCarRecording_45ef00(void* stream, int index, int size) {
+void LoadCarRecording(void* stream, int index, int size) {
     void* buffer = RwMalloc(size, 0);
     gStreamingArray[index].m_pData = buffer;
     gStreamingArray[index].m_nSize = RwStreamRead((RwStream *)stream, buffer, 9999999);
@@ -1632,7 +1632,7 @@ void InterpolateFrame_45e1b0(CVehicle* v, CVehicleStateEachFrame* bytes, float t
 bool Func_54d7d0();                                            // 0x54d7d0
 
 // 0x45d8f0
-void CPed::Func_45d8f0() {
+void CPed::CreateDeadPedMoney() {
     if (!Func_54d7d0())
         return;
     int v = this->m_pedType;
@@ -2329,7 +2329,7 @@ void CPickups::CreatePickupCoorsCloseToCoors(float x, float y, float z, float* o
 }
 
 // 0x45d9e0
-void CPed::DropWeapons_45d9e0() {
+void CPed::CreateDeadPedWeaponPickups() {
     if ((this->m_nPedFlags & 0x100) != 0 || (this->m_nThirdPedFlags & 0x200) != 0)
         return;
     CWeapon* slot = m_weapons;

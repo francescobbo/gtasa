@@ -78,6 +78,7 @@
 #include "StatDisplayEntry.h"
 #include "MenuMgr.h"
 #include "GameLogic.h"
+#include "Shopping.h"
 extern char gCheatActive[0x5c]; // 0x9e0c58
 extern char gHideAllFrontEndMapBlips; // 0xabbe21
 extern char gRadarShowBlipOnAllLevels; // 0xabbe22
@@ -150,16 +151,16 @@ void CPlayerInfoSaveStructure::Extract(CPlayerInfo* p0) {
 
 // 0x5ef8e0
 bool Func_5ef8e0() {
-    Func_5eccb0(&gNumSetPieces, 4);
-    Func_5eccb0(gSetPieces, 6720);
+    Func_5eccb0(&CSetPieces::NumSetPieces, 4);
+    Func_5eccb0(CSetPieces::aSetPieces, 6720);
     return true;
 }
 
 // name: Android CSetPieces::Load (block 17)
 // 0x5ef910
 bool LoadSetPieces() {
-    LoadDataFromWorkBuffer(&gNumSetPieces, 4);
-    LoadDataFromWorkBuffer(gSetPieces, 6720);
+    LoadDataFromWorkBuffer(&CSetPieces::NumSetPieces, 4);
+    LoadDataFromWorkBuffer(CSetPieces::aSetPieces, 6720);
     return true;
 }
 
@@ -749,7 +750,7 @@ extern unsigned char gMissionPackGame;                   // 0xbffbe0
 extern CText gText;                              // 0x949960
 void GxtStrcpy(const char* src, char* dst);      // 0x735c40: ASCII to GXT
 void GxtCopy(char* out, const char* in); // 0x6cd2e0 GXT string copy
-int GxtStrlen_735ce0(const char* s);             // 0x735ce0
+int GxtCharStrlen(const char* s);             // 0x735ce0
 int gCurrLevel; // 0xbffbdc name: Android CGame::currLevel (saved after bMissionPackGame)
 extern int gMsPerGameMinute;                             // 0xbfd4d0
 extern int gClockLastTick;                             // 0xbfd4cc
@@ -802,7 +803,7 @@ void CSimpleVariablesSaveStructure::Construct() {
     GxtStrcpy(dots, gxtDots);
     gxtDots[3] = 0;
     GxtCopy(m_szSaveName, name);
-    int len = GxtStrlen_735ce0(m_szSaveName);
+    int len = GxtCharStrlen(m_szSaveName);
     m_szSaveName[len] = 0;
     const int ellipsisStart = 18;
     if (len > 22)
@@ -1768,43 +1769,40 @@ bool LoadPedTypes() {
 
 // 0x5ef9e0
 bool Func_5ef9e0() {
-    Func_5eccb0(&gPreRenderCount, 4);
-    for (unsigned i = 0; i < gPreRenderCount; i++)
-        Func_5eccb0(&gTagDesc[i].Alpha, 1);
+    Func_5eccb0(&CTagManager::ms_numTags, 4);
+    for (unsigned i = 0; i < CTagManager::ms_numTags; i++)
+        Func_5eccb0(&CTagManager::ms_tagDesc[i].Alpha, 1);
     return true;
 }
 
 // name: Android CTagManager::Load (block 20)
 // 0x5efa20
 bool LoadTags() {
-    Func_5eccb0(&gPreRenderCount, 4); // sic: written, not read
-    for (unsigned i = 0; i < gPreRenderCount; i++)
-        LoadDataFromWorkBuffer(&gTagDesc[i].Alpha, 1);
+    Func_5eccb0(&CTagManager::ms_numTags, 4); // sic: written, not read
+    for (unsigned i = 0; i < CTagManager::ms_numTags; i++)
+        LoadDataFromWorkBuffer(&CTagManager::ms_tagDesc[i].Alpha, 1);
     return true;
 }
 
-extern int gPriceModifiers[20][2];               // 0xb0fe98
-extern int gNumBuyableItems;         // 0xb11b58
-extern char gHasBought[0x230]; // 0xb0eae8
 
 // 0x5efa60
 bool Func_5efa60() {
-    Func_5eccb0(&gNumPriceModifiers, 4);
-    for (unsigned i = 0; i < gNumPriceModifiers; i++)
-        Func_5eccb0(gPriceModifiers[i], 8);
-    Func_5eccb0(&gNumBuyableItems, 4);
-    Func_5eccb0(gHasBought, gNumBuyableItems);
+    Func_5eccb0(&CShopping::ms_numPriceModifiers, 4);
+    for (unsigned i = 0; i < CShopping::ms_numPriceModifiers; i++)
+        Func_5eccb0(CShopping::ms_priceModifiers[i], 8);
+    Func_5eccb0(&CShopping::ms_numBuyableItems, 4);
+    Func_5eccb0(CShopping::ms_bHasBought, CShopping::ms_numBuyableItems);
     return true;
 }
 
 // name: Android CShopping::Load (block 22)
 // 0x5efac0
 bool LoadShopping() {
-    LoadDataFromWorkBuffer(&gNumPriceModifiers, 4);
-    for (unsigned i = 0; i < gNumPriceModifiers; i++)
-        LoadDataFromWorkBuffer(gPriceModifiers[i], 8);
-    LoadDataFromWorkBuffer(&gNumBuyableItems, 4);
-    LoadDataFromWorkBuffer(gHasBought, gNumBuyableItems);
+    LoadDataFromWorkBuffer(&CShopping::ms_numPriceModifiers, 4);
+    for (unsigned i = 0; i < CShopping::ms_numPriceModifiers; i++)
+        LoadDataFromWorkBuffer(CShopping::ms_priceModifiers[i], 8);
+    LoadDataFromWorkBuffer(&CShopping::ms_numBuyableItems, 4);
+    LoadDataFromWorkBuffer(CShopping::ms_bHasBought, CShopping::ms_numBuyableItems);
     return true;
 }
 
@@ -2053,7 +2051,7 @@ extern ObjectPool<CDummy>* gDummyPool;           // 0xc018b8
 int GetPedRef(CPed* ped);                      // 0x565160 the ped's pool handle
 int GetVehicleRef(CVehicle* v);                    // 0x5651c0 the vehicle's pool handle
 int GetObjectRef(CObject* o);                     // 0x565220 the object's pool handle
-void Func_632470(CEntity* obj);                  // 0x632470 the object turned back into its dummy
+void ConvertToDummyObject(CEntity* obj);                  // 0x632470 the object turned back into its dummy
 
 // the mission vehicles without occupants
 // 0x5f0570
@@ -2133,7 +2131,7 @@ bool LoadObjectPool() {
         LoadDataFromWorkBuffer(&model, 4);
         int slot = handle >> 8;
         if (!gObjectPool->flags[slot].free && &gObjectPool->objects[slot])
-            Func_632470(gObjectPool->flags[slot].free ? 0 : (CEntity*)&gObjectPool->objects[slot]);
+            ConvertToDummyObject(gObjectPool->flags[slot].free ? 0 : (CEntity*)&gObjectPool->objects[slot]);
         CObject* o = new (handle) CObject(model, false);
         o->Func_5ee350(); // inlined in the original
         WorldAdd(o);
@@ -2469,12 +2467,12 @@ bool Func_5f1250() {
 
 // 0x5f1290
 bool SaveStuntJumps() {
-    Func_5eccb0(&gUSJCount, 4);
+    Func_5eccb0(&CStuntJumpManager::m_iNumJumps, 4);
     for (int i = 0; i < 0x100; i++) {
         // two tests of the flag byte (its sign here, the free bit in GetAt) that MSVC merges: the byte goes to al
         // (mov al; test al,al; js) and the slot address to eax without a null test
-        if ((signed char)gStuntJumpPool->GetFlagsByte(i) >= 0)
-            Func_5eccb0(gStuntJumpPool->GetAt(i), 0x44);
+        if ((signed char)CStuntJumpManager::mp_poolStuntJumps->GetFlagsByte(i) >= 0)
+            Func_5eccb0(CStuntJumpManager::mp_poolStuntJumps->GetAt(i), 0x44);
     }
     return true;
 }
@@ -2566,8 +2564,8 @@ bool LoadStuntJumps() {
     int count;
     LoadDataFromWorkBuffer(&count, 4);
     for (int i = 0; i < count; i++)
-        LoadDataFromWorkBuffer(gStuntJumpPool->New(), 0x44);
-    gUSJCount = count;
+        LoadDataFromWorkBuffer(CStuntJumpManager::mp_poolStuntJumps->New(), 0x44);
+    CStuntJumpManager::m_iNumJumps = count;
     return true;
 }
 

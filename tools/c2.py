@@ -5,7 +5,8 @@ Usage: c2.py list                           discover Python tools and Rust binar
        c2.py raw TOOL [ARGS...]             native CLI, unchanged arguments, cwd = c2scope
        c2.py <addr> raw [--src FILE] TOOL [ARGS...]   expand @src @func @flags @orig @va @exe @dir @obj @regs @slots @scratch @target
        c2.py <addr> rasim COMMAND [--snap FILE | --fresh] [ARGS...]  register or scratch snapshot, generated if missing
-       c2.py <addr> x87 | x87round | x87vals [--ours] | fpp [--at-orig VA]    floating point diagnostics
+       c2.py <addr> x87 | x87round [--why-unpaired] | x87vals [--ours] | fpp [--at-orig VA]    floating point diagnostics
+       c2.py <addr> imm-why [--value INT] [--json FILE]    explain immediate register allocation
        c2.py <addr> fields [--at VA] [--bundle FILE]    trace field symbols behind x87 operand order
        c2.py <addr> sched | schedwant | force | trace | scratch-trace | inline   inline = MSVC 16.00 symbol events
        c2.py <addr> solve sorts|check|slots [ARGS...]    c2solve, including snapshot and listing for slots
@@ -17,12 +18,15 @@ Usage: c2.py list                           discover Python tools and Rust binar
        c2.py <addr> realize try-scratch [--pick N] [--dry-run] [--top N] [--out DIR]   test source edits with stock cl
        c2.py <addr> realize try-regs [--src FILE] [--dry-run] [--top N] [--out DIR] [--json FILE]   swapped callee-saved registers
        c2.py <addr> realize try-constants [--at VA] [--src FILE] [--dry-run] [--top N] [--out DIR] [--json FILE]   duplicated x87 constant loads
+       c2.py <addr> ehmap [--factory ADDR ...] [--json FILE]    compare EH states with a factory (default: same class's CreateSubTask)
+       c2.py <addr> realize try-scopes [--src FILE] [--dry-run] [--top N] [--out DIR]    narrow local lifetimes
+       c2.py <addr> realize try-accessors --getters HEADER [--src FILE] [--dry-run] [--top N] [--out DIR]    try inline getters
        c2.py <addr> realize try-lifetimes [--src FILE] [--dry-run] [--top N] [--out DIR] [--json FILE]   reuse vectors or split output pointers
        c2.py <addr> realize try-x87 [--at VA] [--combine | --protect | --pools | --joint | --walk | --inline] [--getters HEADER] [--android-dwarf armv7|arm64] [--src FILE] [--bundle FILE] [--dry-run] [--top N] [--out DIR]
                                                  rank source edits for one x87 swap or combine edits across sites
        c2.py <addr> loadcse | constregs | icount | feshape | framefields | lift | il2c | judge
        c2.py <addr> helpersweep | rwsweep | regroles | sulever
-       c2.py <addr> slots [--src FILE] [--search] [ARGS]     stack-slot colouring vs the original (writes snap.json)
+       c2.py <addr> slots [--src FILE] [--explain-target] [--search] [ARGS]     stack-slot colouring vs the original (writes snap.json)
        c2.py <addr> want [--src FILE] [--want W ...]  slotwant: --diag by default, else levers for the wants
        c2.py <addr> what [--snap P] EDIT ...     what-if on the last `slots` snapshot (no compile)
        c2.py <addr> regmap [ARGS]                per-variable registers / x87 st(i) vs the original
@@ -271,7 +275,7 @@ def slot_search(addr, variant, d, args, img, solve):
 
 
 SOURCE_TOOLS = {
-    "fields": "c2fields", "copies": "c2copy",
+    "fields": "c2fields", "copies": "c2copy", "imm-why": "immwhy",
     "x87": "c2x87", "x87round": "x87round", "fpp": "c2fpp", "force": "c2force",
     "sched": "c2sched", "schedwant": "schedwant", "trace": "c2trace", "scratch-trace": "c2scratch",
     "inline": "symkeys", "solve": "c2solve", "il2c": "il2c",
@@ -280,7 +284,7 @@ SOURCE_TOOLS = {
 }
 
 
-SOURCE_TRIES = ("try-x87", "try-regs", "try-constants", "try-lifetimes")
+SOURCE_TRIES = ("try-x87", "try-regs", "try-constants", "try-lifetimes", "try-scopes", "try-accessors")
 
 # Android builds both of our bike units into Bike.o on armv7 and arm64.
 ANDROID_UNITS = {"BikeControl": "Bike"}
@@ -382,12 +386,50 @@ def realize_scratch(addr, variant, d, sub, args):
                  "--src", src, "--asm", str(listing), "--asm-vs", orig_s(addr, d), *args)
 
 
+def task_factories(addr):
+    """Suggest annotated CreateSubTask overloads without compiling the caller."""
+    factories = {}
+    owner = None
+    for va, _, target, prefix in M.annotations():
+        name = target or prefix or ""
+        symbol, _, scope = name.partition("@")
+        scope = scope.partition("@@")[0]
+        if va == addr:
+            owner = scope
+            if not owner or owner.startswith("@"):
+                return []
+        elif symbol == "?CreateSubTask":
+            factories.setdefault(scope, []).append(va)
+    return factories.get(owner, [])
+
+
+def ehmap(addr, d, args):
+    if "--help" in args or "-h" in args:
+        print("GTA option: repeat --factory HEX_ADDRESS to override automatic CreateSubTask lookup.", flush=True)
+        return c2run("ehmap", "--help")
+    factories = []
+    while (value := take(args, "--factory")) is not None:
+        try:
+            factories.append(int(value, 16))
+        except ValueError:
+            sys.exit(f"--factory expects a hexadecimal address, got {value!r}")
+    paths("ehmap", args)
+    inputs = [orig_s(addr, d)]
+    for va in dict.fromkeys(factories or task_factories(addr)):
+        folder = os.path.join(OUT, f"{va:x}")
+        os.makedirs(folder, exist_ok=True)
+        inputs.extend(["--factory", orig_s(va, folder)])
+    return c2run("ehmap", *inputs, *args)
+
+
 def one(addr, mode, rest):
     d = os.path.join(OUT, f"{addr:x}")
     os.makedirs(d, exist_ok=True)
     img = ["--image", EXE, "--va", f"{addr:x}"]
     if mode == "raw":
         return raw_at(addr, d, rest)
+    if mode == "ehmap":
+        return ehmap(addr, d, rest)
     if mode.startswith("c2") and mode[2:] in SOURCE_TOOLS:
         mode = mode[2:]
     if mode == "what":

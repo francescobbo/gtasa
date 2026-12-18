@@ -30,10 +30,10 @@ void ThrowAnimFinishCB(CAnimBlendAssociation* assoc, void* data); // 0x63f4b0
 void Func_63f930(CAnimBlendAssociation* assoc, void* data); // 0x63f930
 void Func_63fb70(CAnimBlendAssociation* assoc, void* data); // 0x63fb70
 void Func_6406c0(CAnimBlendAssociation* assoc, void* data); // 0x6406c0
-void Func_6a3770(CAnimBlendAssociation* assoc, void* data); // 0x6a3770
+void FinishAnimGetUpCB(CAnimBlendAssociation* assoc, void* data); // 0x6a3770
 void FinishFallAnimCB(CAnimBlendAssociation* assoc, void* data); // 0x6a3de0
-void Func_6a5740(CAnimBlendAssociation* assoc, void* data); // 0x6a5740
-void Func_651e20(CAnimBlendAssociation* assoc, void* data); // 0x651e20
+void FinishAnimLaunchCB(CAnimBlendAssociation* assoc, void* data); // 0x6a5740
+void DieAnimFinishCallback(CAnimBlendAssociation* assoc, void* data); // 0x651e20
 void Func_6531f0(CAnimBlendAssociation* assoc, void* data); // 0x6531f0
 void Func_6534c0(CAnimBlendAssociation* assoc, void* data); // 0x6534c0
 void Func_653fe0(CAnimBlendAssociation* assoc, void* data); // 0x653fe0
@@ -57,7 +57,7 @@ void Func_67fbd0(CAnimBlendAssociation* assoc, void* data); // 0x67fbd0
 void Func_6b89c0(CAnimBlendAssociation* assoc, void* data); // 0x6b89c0
 void Func_6bee00(CAnimBlendAssociation* assoc, void* data); // 0x6bee00
 void Func_6a45d0(CAnimBlendAssociation* assoc, void* data); // 0x6a45d0
-void Func_6a4720(CAnimBlendAssociation* assoc, void* data); // 0x6a4720
+void FinishAnimLandCB(CAnimBlendAssociation* assoc, void* data); // 0x6a4720
 void Func_6bf930(CAnimBlendAssociation* assoc, void* data); // 0x6bf930
 void UseGunAnimFinishCB(CAnimBlendAssociation* assoc, void* data); // 0x63efa0
 extern AnimBlendCallback gAnimBlendCallbacks[45];

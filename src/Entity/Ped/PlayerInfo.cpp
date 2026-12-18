@@ -213,7 +213,7 @@ CEntity* CPlayerInfo::Func_5608f0(CPed* ped) {
 extern unsigned char gPlayerIndex; // 0xc100bc
 // the player's position (its vehicle's when in one)
 // 0x5606d0
-void CPed::Func_5606d0(unsigned char param_2) {
+void CPed::DeadCode_5606d0(unsigned char param_2) {
     unsigned int* puVar1;
 
     puVar1 = &this->m_playerData->m_nPlayerFlags;
@@ -563,7 +563,7 @@ void CPlayerInfo::Clear() {
 extern unsigned short gScanCode;                                           // 0xc100c0
 void IncrementScanCode();                                                  // 0x4074a0
 bool GetNearestCarDoor(CPed* ped, CVehicle* veh, CVector* outPos, int* outDoor); // 0x678d90 (unwritten)
-bool Func_60f700(CEntity* ped, CVector* p, CEntity* e);                    // 0x60f700
+bool LiesInsideBoundingBox(CEntity* ped, CVector* p, CEntity* e);                    // 0x60f700
 bool Func_6f52f0();                                                        // 0x6f52f0 (always false; the original passes the vehicle)
 // the vehicles of one sector list the ped could enter: upright (or bikes), at the ped's height
 // (planes 0x241 by their door, boats from above or the ped's +0x584 one), with a reachable door
@@ -633,7 +633,7 @@ void CPlayerInfo::Func_5622f0(CPtrNode** list, CPed* ped, float x0, float y0, fl
         flat.y = pp->y - vp->y;
         flat.z = 0.0f;
         float dist = flat.Magnitude();
-        if (10.0f < dist && Func_60f700(ped, ped->GetPosition(), veh))
+        if (10.0f < dist && LiesInsideBoundingBox(ped, ped->GetPosition(), veh))
             dist = 10.0f;
         else if (10.0f < dist)
             continue;
@@ -664,7 +664,7 @@ CVector gLastPos_c0188c; // 0xc0188c
 void IncrementStat(unsigned short stat, float v); // 0x572cd0
 bool Func_469de0();                                    // 0x469de0
 unsigned char NoPolice();                           // 0x760870
-bool Func_760880();                                    // 0x760880
+bool PoliceAbandonCars();                                    // 0x760880
 CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 void Func_572f40(unsigned short stat, float value);    // 0x572f40
 CVehicle* Func_560e30(int player);                         // 0x560e30
@@ -676,7 +676,7 @@ extern char g_9e2366_562; // 0x9e2366
 static inline CTaskManager* TaskMgr_562(CPed* ped) { return &ped->m_intelligence->m_TaskMgr; }
 static inline CPedIntelligence* Intel_562(CPed* ped) { return ped->m_intelligence; }
 // Per-frame player update.
-void Func_56bb20(RwMatrix* m, int flags); // 0x56bb20
+void Renderer_RequestObjectsInFrustum(RwMatrix* m, int flags); // 0x56bb20
 void StreamingDisableTimer();             // 0x57a8b0
 void StreamingEnableTimer();              // 0x57a920
 void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
@@ -1033,7 +1033,7 @@ enterExitDone:
                 gCamera.Fade(1.0f, 1);
                 gCamera.Process();
                 StreamingDisableTimer();
-                Func_56bb20(0, 0);
+                Renderer_RequestObjectsInFrustum(0, 0);
                 LoadAllRequestedModels(0);
                 StreamingEnableTimer();
             }
@@ -1150,7 +1150,7 @@ enterExitDone:
             case 6: target = 1000.0f; break;
         }
         float delta = (target - m_fCurrentChaseValue) * (float)(gTimeStep / 10000.0);
-        if (delta < 0.0f || (g_9400d9 && g_9400d8 && !NoPolice() && !Func_760880() && gCurrArea == 0))
+        if (delta < 0.0f || (g_9400d9 && g_9400d8 && !NoPolice() && !PoliceAbandonCars() && gCurrArea == 0))
             m_fCurrentChaseValue += delta;
     }
     m_crosshair.Func_561a10(player, pad);

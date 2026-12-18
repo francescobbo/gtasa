@@ -60,8 +60,8 @@ public:
     void Func_5b22d0(float* q);                                     // 0x5b22d0 rotation rows from the quaternion q (x, y, z, w; Core/Matrix.cpp)
     void AddTranslation(const CVector& v);                             // 0x470200 pos += v
     void ScaleAllVectors(float scale);                                  // 0x45f4a0 x, y and z of right, up, at and pos each times scale (the 0x45f3e0 replay blends)
-    CMatrix* Func_55fc00(float s);                                  // 0x55fc00 attached 0, owns 0, uniform scale s (0x5b1320); returns this
-    void Func_55fc30(const CVector* v);                             // 0x55fc30 SetTranslate(v->x, v->y, v->z)
+    CMatrix* DeadCode_55fc00(float s);                                  // 0x55fc00 attached 0, owns 0, uniform scale s (0x5b1320); returns this
+    void DeadCode_55fc30(const CVector* v);                             // 0x55fc30 SetTranslate(v->x, v->y, v->z)
     CVector right;                                                  // +0x0
     unsigned field_c;                                               // +0xc
     CVector up;                                                     // +0x10

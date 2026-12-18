@@ -233,7 +233,7 @@ bool CTaskSimpleFight::ControlFight(CEntity* target, char mode) {
 // Draft callees (one declaration per address; signatures are Ghidra's, not verified).
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);                    // 0x4e07c0
 int g_946710[3] = {300, 400, 500}; // 0x946710
-int Func_60d170(CPed* ped, CVector* target);                                  // 0x60d170
+int ComputePedShotSide(CPed* ped, CVector* target);                                  // 0x60d170
 bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
 
 // 0x63be90
@@ -357,7 +357,7 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
     unsigned int uVar6 = (int)Func_63bfa0(param_2); // the damage: the function returns it in st0
     this->field_14 = 0xff;
     CVector* iVar7 = (arg2->m_matrix == 0) ? (CVector*)&param_2->m_placement : &arg2->m_matrix->pos;
-    unsigned int uVar8 = Func_60d170(param_3, iVar7);
+    unsigned int uVar8 = ComputePedShotSide(param_3, iVar7);
     long long local_18 = (long long)uVar8 << 32;
     unsigned int slot = (unsigned int)param_2->m_weapons[arg2->m_currentWeaponSlot].type;
     char cVar2 = GenerateDamageEvent(param_3, param_2, slot, uVar6, param_6, uVar8);
@@ -479,5 +479,5 @@ void CTaskSimpleFight::Func_63ca30(CPed* ped, CEntity* veh, CVector* pos, CVecto
     }
     if (ped->m_weapons[ped->m_currentWeaponSlot].type == 9) ped->m_weaponAudio.AddAudioEvent(0x9b);
     ped->m_audio.AddAudioEvent(gMeleeCombos[m_nComboSet - 4].animA[combo_move], 0.0f, 1.0f, veh, b, 0, 0);
-    gFx.Func_4a5cc0(pos, normal, 4);
+    gFx.AddPunchImpact(pos, normal, 4);
 }

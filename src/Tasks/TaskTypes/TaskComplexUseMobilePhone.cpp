@@ -27,7 +27,6 @@
 #include "Ped.h"
 #include "Camera.h"
 #include "Matrix.h"
-extern float g_948e1c; // 0x948e1c
 #include "Vehicle.h"
 #include "Timer.h"
 #include "Brains.h"
@@ -36,6 +35,31 @@ extern float g_948e1c; // 0x948e1c
 #include "ScriptedEffectPairs.h"
 #include "DataGlobalsC.h"
 #include "Common.h"
+
+// Declarations of functions and globals defined in other units
+extern float g_948e1c; // 0x948e1c
+void ClearScriptedBrainByTask(CTask*); // 0x657d30
+void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0
+CPedAttractorManager* GetPedAttractorManager(); // 0x608cd0
+void ClearScriptedBrainByPed(CEntity* ped); // 0x657da0
+int RandomRange(int lo, int hi); // 0x407320 random int in [lo, hi)
+bool IsSunbather(int model); // 0x62f140 the model swims (Entity/Ped/PedPopulation.cpp)
+extern int gEntryExitState; // 0x9e22a4
+void IncrementStat(unsigned short stat, float v); // 0x572cd0
+void DieAnimFinishCallback(CAnimBlendAssociation* anim, void* task); // 0x651e20 the death anim's finish callback
+void Func_653fe0(CAnimBlendAssociation* anim, void* task); // 0x653fe0 the turn anim's finish callback
+void Func_6531f0(CAnimBlendAssociation* anim, void* task); // 0x6531f0 the sit anim's finish callback
+void RequestModel(int id, int flags); // 0x408b00
+int IsSunbathingWeather(); // 0x654450 sunbathing weather (10:00-17:59, sunny)
+CScriptedEffectPairs* GetScriptedEffectPairs(C2dEffectAttractor* fx); // 0x72a030 the slot records of a script 2d effect
+int GetEffectIndex(C2dEffectAttractor* fx); // 0x7297f0 a script effect's index (< 0: none)
+extern char gScrFlags_cc5ed0[0x40]; // 0xcc5ed0
+extern int gScrIds[0x40]; // 0xcc5f10
+bool Func_54d7f0(); // 0x54d7f0 (a global flag at 0xbffed8)
+void Func_655800(CPed* ped, float* out); // 0x655800 out: two floats and a flag (+0x8)
+void Func_4c23f0(CPed* ped, CEntity* by, int weapon, int b); // 0x4c23f0 (Events/CEventHandler.cpp)
+extern float g_9484d4; // 0x9484d4
+extern int g_8ba7a8; // 0x8ba7a8
 
 // This unit inlines the ctor (0x654b70 is its out-of-line copy, in another unit): it saw an inline definition.
 inline CTaskComplexWaitForDryWeather::CTaskComplexWaitForDryWeather() {}
@@ -46,13 +70,13 @@ inline CTaskSimpleStandStill::CTaskSimpleStandStill(int time, bool looped, bool 
     : field_8(time), field_18(looped), ends_with_idle_anim(idle), blend_delta(blend) {}
 inline CTaskSimpleStandStill::~CTaskSimpleStandStill() {}
 // This unit inlines the ctor (0x6517c0 is its out-of-line copy, in another unit): it saw an inline definition.
-inline CTaskSimpleSetStayInSamePlace::CTaskSimpleSetStayInSamePlace(char a0) { m_StayInSamePlace = a0; }
+inline CTaskSimpleSetStayInSamePlace::CTaskSimpleSetStayInSamePlace(char stayInSamePlace) { m_StayInSamePlace = stayInSamePlace; }
 
 // This unit inlines the ctor (0x651840 is its out-of-line copy, in another unit): it saw an inline definition.
-inline CTaskSimpleSetKindaStayInSamePlace::CTaskSimpleSetKindaStayInSamePlace(char a0) { m_bKindaStayInSamePlace = a0; }
+inline CTaskSimpleSetKindaStayInSamePlace::CTaskSimpleSetKindaStayInSamePlace(char kindaStayInSamePlace) { m_bKindaStayInSamePlace = kindaStayInSamePlace; }
 
 // This unit inlines the ctor (0x6518c0 is its out-of-line copy, in another unit): it saw an inline definition.
-inline CTaskSimpleDuckToggle::CTaskSimpleDuckToggle(int a0) { field_8 = a0; }
+inline CTaskSimpleDuckToggle::CTaskSimpleDuckToggle(int toggle) { field_8 = toggle; }
 
 // This unit inlines the ctor (0x651c20 is its out-of-line copy, in another unit): it saw an inline definition.
 inline CTaskSimpleDie::CTaskSimpleDie(int group, int id, float blend, float speed) {
@@ -86,9 +110,6 @@ inline CTaskSimpleDrown::CTaskSimpleDrown() : CTaskSimpleDie(0, 0x8c, 4.0f, 0.0f
     m_bShouldExecute = 1;
 }
 
-// This unit inlines the ctor (0x651e40 is its out-of-line copy, in another unit): it saw an inline definition.
-inline CTaskSimpleDieInCar::CTaskSimpleDieInCar(int group, int id) : CTaskSimpleDie(group, id, 4.0f, 0.0f) {}
-
 // This unit inlines the ctor (0x651f00 is its out-of-line copy, in another unit): it saw an inline definition.
 inline CTaskComplexDieInCar::CTaskComplexDieInCar(int weapon) : m_nWeaponType(weapon) {}
 
@@ -96,20 +117,20 @@ inline CTaskComplexDieInCar::CTaskComplexDieInCar(int weapon) : m_nWeaponType(we
 inline CTaskSimpleDrownInCar::CTaskSimpleDrownInCar() {}
 
 // This unit inlines the ctor (0x652310 is its out-of-line copy, in another unit): it saw an inline definition.
-inline CTaskComplexDie::CTaskComplexDie(int a0, int a1, int a2, float a3, float a4, unsigned char a5, unsigned char a6, int a7, unsigned char a8) {
-    m_fBlendDelta = a3;
-    m_fAnimSpeed = a4;
-    m_nWeaponType = a0;
-    m_nAnimGroup = a1;
-    m_nAnimID = a2;
-    m_nFlags = ((a8 & 1) + (a8 & 1) | a6 & 1) + ((a8 & 1) + (a8 & 1) | a6 & 1) | a5 & 1 | m_nFlags & -8;
-    m_nFallToDeathDir = a7;
+inline CTaskComplexDie::CTaskComplexDie(int weaponType, int animGroup, int animId, float blendDelta, float animSpeed, unsigned char flagBit0, unsigned char flagBit1, int fallToDeathDir, unsigned char flagBit2) {
+    m_fBlendDelta = blendDelta;
+    m_fAnimSpeed = animSpeed;
+    m_nWeaponType = weaponType;
+    m_nAnimGroup = animGroup;
+    m_nAnimID = animId;
+    m_nFlags = ((flagBit2 & 1) + (flagBit2 & 1) | flagBit1 & 1) + ((flagBit2 & 1) + (flagBit2 & 1) | flagBit1 & 1) | flagBit0 & 1 | m_nFlags & -8;
+    m_nFallToDeathDir = fallToDeathDir;
 }
 
 // This unit inlines the ctor (0x6528a0 is its out-of-line copy, in another unit): it saw an inline definition.
-inline CTaskSimpleDead::CTaskSimpleDead(int a0, char a1) {
-    m_TimeOfDeathMs = a0;
-    field_c = (a1 & 1) + (a1 & 1) | field_c & 249 | 1;
+inline CTaskSimpleDead::CTaskSimpleDead(int timeOfDeathMs, char flag) {
+    m_TimeOfDeathMs = timeOfDeathMs;
+    field_c = (flag & 1) + (flag & 1) | field_c & 249 | 1;
 }
 
 // This unit inlines the ctor (0x652fb0 is its out-of-line copy, in another unit): it saw an inline definition.
@@ -117,8 +138,8 @@ inline CTaskSimpleTired::CTaskSimpleTired(int time)
     : m_TiredDurationMs(time), m_TiredAnim(0) {}
 
 // This unit inlines the ctor (0x6530d0 is its out-of-line copy, in another unit): it saw an inline definition.
-inline CTaskSimpleSitDown::CTaskSimpleSitDown(char a0) {
-    m_sitOnStep = a0;
+inline CTaskSimpleSitDown::CTaskSimpleSitDown(char sitOnStep) {
+    m_sitOnStep = sitOnStep;
     m_animFinished = 0;
     m_anim = 0;
 }
@@ -128,17 +149,17 @@ inline CTaskSimpleSitIdle::CTaskSimpleSitIdle(int time, bool flag)
     : m_bSitAfterStep(flag), m_durationMs(time), m_anim(0) {}
 
 // This unit inlines the ctor (0x6533a0 is its out-of-line copy, in another unit): it saw an inline definition.
-inline CTaskSimpleStandUp::CTaskSimpleStandUp(char a0) {
-    m_sitAfterStep = a0;
+inline CTaskSimpleStandUp::CTaskSimpleStandUp(char sitAfterStep) {
+    m_sitAfterStep = sitAfterStep;
     m_hasAnimFinished = 0;
     m_anim = 0;
 }
 
 // This unit inlines the ctor (0x653540 is its out-of-line copy, in another unit): it saw an inline definition.
-inline CTaskComplexSitDownThenIdleThenStandUp::CTaskComplexSitDownThenIdleThenStandUp(int a0, char a1, char a2) {
-    m_durationMs = a0;
-    m_sitOnStep = a1;
-    m_doInstantly = a2;
+inline CTaskComplexSitDownThenIdleThenStandUp::CTaskComplexSitDownThenIdleThenStandUp(int durationMs, char sitOnStep, char doInstantly) {
+    m_durationMs = durationMs;
+    m_sitOnStep = sitOnStep;
+    m_doInstantly = doInstantly;
     m_animBlockRefAdded = 0;
 }
 
@@ -146,15 +167,15 @@ inline CTaskComplexSitDownThenIdleThenStandUp::CTaskComplexSitDownThenIdleThenSt
 inline CTaskComplexObserveTrafficLights::CTaskComplexObserveTrafficLights() {}
 
 // This unit inlines the ctor (0x653a20 is its out-of-line copy, in another unit): it saw an inline definition.
-inline CTaskComplexObserveTrafficLightsAndAchieveHeading::CTaskComplexObserveTrafficLightsAndAchieveHeading(int a0, float a1) {
-    m_fTargetHeading = a1;
-    m_nDurationInMs = a0;
+inline CTaskComplexObserveTrafficLightsAndAchieveHeading::CTaskComplexObserveTrafficLightsAndAchieveHeading(int durationMs, float targetHeading) {
+    m_fTargetHeading = targetHeading;
+    m_nDurationInMs = durationMs;
 }
 
 // This unit inlines the ctor (0x653ca0 is its out-of-line copy, in another unit): it saw an inline definition.
-inline CTaskComplexCrossRoadLookAndAchieveHeading::CTaskComplexCrossRoadLookAndAchieveHeading(int a0, float a1) {
-    m_fTargetHeading = a1;
-    m_nDuration = a0;
+inline CTaskComplexCrossRoadLookAndAchieveHeading::CTaskComplexCrossRoadLookAndAchieveHeading(int duration, float targetHeading) {
+    m_fTargetHeading = targetHeading;
+    m_nDuration = duration;
 }
 
 // This unit inlines the ctor (0x653f40 is its out-of-line copy, in another unit): it saw an inline definition.
@@ -164,10 +185,10 @@ inline CTaskSimpleTurn180::CTaskSimpleTurn180() {
 }
 
 // This unit inlines the ctor (0x654000 is its out-of-line copy, in another unit): it saw an inline definition.
-inline CTaskComplexHitResponse::CTaskComplexHitResponse(int a0) { m_HitSide = a0; }
+inline CTaskComplexHitResponse::CTaskComplexHitResponse(int hitSide) { m_HitSide = hitSide; }
 
 // This unit inlines the ctor (0x654060 is its out-of-line copy, in another unit): it saw an inline definition.
-inline CTaskComplexHitByGunResponse::CTaskComplexHitByGunResponse(int a0) { m_HitSide = a0; }
+inline CTaskComplexHitByGunResponse::CTaskComplexHitByGunResponse(int hitSide) { m_HitSide = hitSide; }
 
 // This unit inlines the ctor (0x654510 is its out-of-line copy, in another unit): it saw an inline definition.
 inline CTaskComplexUseEffect::CTaskComplexUseEffect(C2dEffectAttractor* fx, CEntity* e) {
@@ -182,13 +203,13 @@ inline CTaskComplexUseEffect::CTaskComplexUseEffect(C2dEffectAttractor* fx, CEnt
 }
 
 // This unit inlines the ctor (0x654920 is its out-of-line copy, in another unit): it saw an inline definition.
-inline CTaskComplexWaitAtAttractor::CTaskComplexWaitAtAttractor(CPedAttractor* a0, int a1) {
-    m_attractor = (CPedAttractor*)(intptr_t)a0;
-    m_slot = a1;
+inline CTaskComplexWaitAtAttractor::CTaskComplexWaitAtAttractor(CPedAttractor* attractor, int slot) {
+    m_attractor = (CPedAttractor*)(intptr_t)attractor;
+    m_slot = slot;
 }
 
 // This unit inlines the ctor (0x654a20 is its out-of-line copy, in another unit): it saw an inline definition.
-inline CTaskComplexUseAttractor::CTaskComplexUseAttractor(CPedAttractor* a0) { m_attractor = (CPedAttractor*)(intptr_t)a0; }
+inline CTaskComplexUseAttractor::CTaskComplexUseAttractor(CPedAttractor* attractor) { m_attractor = (CPedAttractor*)(intptr_t)attractor; }
 
 // This unit inlines the ctor (0x654c80 is its out-of-line copy, in another unit): it saw an inline definition.
 inline CTaskComplexWaitForBus::CTaskComplexWaitForBus() { m_BusToWaitFor = nullptr; }
@@ -197,10 +218,10 @@ inline CTaskComplexWaitForBus::CTaskComplexWaitForBus() { m_BusToWaitFor = nullp
 inline CTaskSimpleWaitForBus::CTaskSimpleWaitForBus() { m_bus = 0; }
 
 // This unit inlines the ctor (0x655250 is its out-of-line copy, in another unit): it saw an inline definition.
-inline CTaskComplexBeInGroup::CTaskComplexBeInGroup(int a0, char a1) {
+inline CTaskComplexBeInGroup::CTaskComplexBeInGroup(int groupId, char isLeader) {
     // This unit inlines the ctor; retail stores the leader byte before the pointer fields.
-    m_bIsLeader = a1;
-    m_nGroupId = a0;
+    m_bIsLeader = isLeader;
+    m_nGroupId = groupId;
     m_Ped = nullptr;
     m_MainTask = nullptr;
     m_SecondaryTask = nullptr;
@@ -209,8 +230,8 @@ inline CTaskComplexBeInGroup::CTaskComplexBeInGroup(int a0, char a1) {
 }
 
 // This unit inlines the ctor (0x6555d0 is its out-of-line copy, in another unit): it saw an inline definition.
-inline CTaskComplexUsePairedAttractor::CTaskComplexUsePairedAttractor(CPedAttractor* a0) {
-    m_Attractor = a0;
+inline CTaskComplexUsePairedAttractor::CTaskComplexUsePairedAttractor(CPedAttractor* attractor) {
+    m_Attractor = attractor;
     m_Partner = 0;
     we_lead = 0;
     field_18 = 0;
@@ -219,29 +240,27 @@ inline CTaskComplexUsePairedAttractor::CTaskComplexUsePairedAttractor(CPedAttrac
 }
 
 // This unit inlines the ctor (0x655680 is its out-of-line copy, in another unit): it saw an inline definition.
-inline CTaskComplexAttractorPartnerWait::CTaskComplexAttractorPartnerWait(char a0, const CScriptedEffectPair* a1) {
-    m_IsLeader = a0;
-    field_10 = a1;
+inline CTaskComplexAttractorPartnerWait::CTaskComplexAttractorPartnerWait(char isLeader, const CScriptedEffectPair* fxPair) {
+    m_IsLeader = isLeader;
+    field_10 = fxPair;
 }
 
 // This unit inlines the ctor (0x6556f0 is its out-of-line copy, in another unit): it saw an inline definition.
-inline CTaskComplexUseAttractorPartner::CTaskComplexUseAttractorPartner(char a0, const CScriptedEffectPair* a1) {
-    m_IsLeader = a0;
-    m_CurrentFxPair = a1;
+inline CTaskComplexUseAttractorPartner::CTaskComplexUseAttractorPartner(char isLeader, const CScriptedEffectPair* fxPair) {
+    m_IsLeader = isLeader;
+    m_CurrentFxPair = fxPair;
 }
 
 // This unit inlines the ctor (0x655760 is its out-of-line copy, in another unit): it saw an inline definition.
-inline CTaskComplexUseScriptedAttractor::CTaskComplexUseScriptedAttractor(CPedAttractor* a0) { m_attractor = (CPedAttractor*)(intptr_t)a0; }
+inline CTaskComplexUseScriptedAttractor::CTaskComplexUseScriptedAttractor(CPedAttractor* attractor) { m_attractor = (CPedAttractor*)(intptr_t)attractor; }
 
 // This unit inlines the ctor (0x6557c0 is its out-of-line copy, in another unit): it saw an inline definition.
 inline CTaskComplexOnFire::CTaskComplexOnFire() {}
 
-void Func_657d30(CTask*); // 0x657d30
 
 // This unit inlines the ctor (0x494050 is its out-of-line copy, in another unit): it saw an inline definition.
 inline CTaskSimplePause::CTaskSimplePause(int duration) : m_PauseIntervalMs(duration) {}
 
-void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0
 
 // This unit inlines the dtor (0x651d50 is its out-of-line copy, in TaskSimpleDie.cpp): the deleting dtors of the
 // derived classes inline the base dtor chain in the original.
@@ -265,7 +284,7 @@ int CTaskSimpleClearLookAt::GetTaskType() { return 270; }
 bool CTaskSimpleClearLookAt::MakeAbortable(CPed* a, int b, CEvent* c) { return true; }
 
 // 0x656ba0
-CTaskComplexUseClosestFreeScriptedAttractor::CTaskComplexUseClosestFreeScriptedAttractor(int a0) { field_c = 4; }
+CTaskComplexUseClosestFreeScriptedAttractor::CTaskComplexUseClosestFreeScriptedAttractor(int unused) { field_c = 4; }
 
 // 0x656bc0
 int CTaskComplexUseClosestFreeScriptedAttractor::GetTaskType() { return 258; }
@@ -321,7 +340,7 @@ CTask* CTaskComplexUseSequence::ControlSubTask(CPed* p) { return m_pSubTask; }
 int CTaskSimpleWaitUntilAreaCodesMatch::GetTaskType() { return 1307; }
 
 // 0x657ae0
-bool CTaskSimpleWaitUntilAreaCodesMatch::MakeAbortable(CPed* p0, int a1, CEvent* p2) { return a1 == 2; }
+bool CTaskSimpleWaitUntilAreaCodesMatch::MakeAbortable(CPed* ped, int priority, CEvent* event) { return priority == 2; }
 
 // the ped's scripted brain task in the 48 x 0x10 table at 0xca6108 ({ped (referenced), .., task}):
 // replaces (deletes) the old one or takes a free entry; none free: the task is deleted, 0
@@ -331,13 +350,13 @@ CTask* SetScriptedBrainTask(CPed* ped, void* t) {
     CTask* task = (CTask*)t;
     int freeSlot = -1;
     for (int i = 0; i < 48; i++) {
-        CEntity* e = gScriptedBrains_ca6108[i].ped;
+        CEntity* e = gScriptedBrains[i].ped;
         if (!e && freeSlot == -1)
             freeSlot = i;
         if (e == (CEntity*)ped) {
-            if (gScriptedBrains_ca6108[i].task)
-                delete gScriptedBrains_ca6108[i].task;
-            gScriptedBrains_ca6108[i].task = task;
+            if (gScriptedBrains[i].task)
+                delete gScriptedBrains[i].task;
+            gScriptedBrains[i].task = task;
             return task;
         }
     }
@@ -346,7 +365,7 @@ CTask* SetScriptedBrainTask(CPed* ped, void* t) {
             delete task;
         return 0;
     }
-    CScriptedBrainEntry* b = &gScriptedBrains_ca6108[freeSlot];
+    CScriptedBrainEntry* b = &gScriptedBrains[freeSlot];
     b->ped = (CEntity*)ped;
     ((CEntity*)ped)->RegisterReference(&b->ped);
     if (b->task)
@@ -361,7 +380,7 @@ int CTaskComplexUseScriptedBrain::GetTaskType() { return 1800; }
 // 0x657e60
 CTaskComplexUseScriptedBrain::~CTaskComplexUseScriptedBrain() {
     if (m_currTask) {
-        Func_657d30(m_currTask);
+        ClearScriptedBrainByTask(m_currTask);
         m_currTask = 0;
         return;
     }
@@ -402,20 +421,17 @@ CTask* CTaskComplexInWater::Clone() { return new CTaskComplexInWater(); }
 CTask* CTaskSimpleHitFromFront::Clone() { return new CTaskSimpleHitFromFront(); }
 
 // 0x65aad0
-bool CTaskSimpleStandUp::ProcessPed(CPed* p0) {
+bool CTaskSimpleStandUp::ProcessPed(CPed* ped) {
     if (m_hasAnimFinished) {
         return true;
     }
     if (!m_anim) {
-        Func_6534e0(p0);
+        Func_6534e0(ped);
     }
     return false;
 }
 
 // ---- 0x65b640 CTaskComplexUseAttractor::CreateFirstSubTask (the class is in TaskComplexUseAttractor.cpp)
-CPedAttractorManager* GetPedAttractorManager(); // 0x608cd0
-void Func_657da0(CEntity* ped);                            // 0x657da0
-int RandomRange(int lo, int hi);                        // 0x407320 random int in [lo, hi)
 // ---- 0x65ab80 CTaskComplexSitDownThenIdleThenStandUp::CreateNextSubTask (class in TaskSimpleStandUp.cpp)
 // after the stand-still: down (or straight to the idle with +0x11), unless the anims are wanted and
 // not loaded yet (another stand-still); down, idle, up, then done
@@ -487,7 +503,7 @@ CTask* CTaskComplexUseAttractor::CreateFirstSubTask(CPed* ped) {
                 break;
             if ((e->m_typeStatus & 7) != 4 || ((CObject*)e)->m_objectFlagBits.bit24)
                 gBrains.StartAttractorScriptBrainWithThisName(m_attractor->field_84, ped, (ped->m_nThirdPedFlags >> 21) & 1);
-            Func_657da0((CEntity*)ped);
+            ClearScriptedBrainByPed((CEntity*)ped);
             t = new CTaskComplexUseScriptedBrain(m_attractor->field_84);
             break;
         }
@@ -524,7 +540,7 @@ CTaskComplexSequence::~CTaskComplexSequence() {
 }
 
 // 0x65bb50
-CTask* CTaskComplexSequence::CreateNextSubTask(CPed* p0) { return (CTask*)CloneNextTask(p0, &m_CurrTaskIdx, &m_RepeatedCnt); }
+CTask* CTaskComplexSequence::CreateNextSubTask(CPed* ped) { return (CTask*)CloneNextTask(ped, &m_CurrTaskIdx, &m_RepeatedCnt); }
 
 // 0x65bb70
 CTask* CTaskComplexSequence::CreateFirstSubTask(CPed* p) {
@@ -535,16 +551,16 @@ CTask* CTaskComplexSequence::CreateFirstSubTask(CPed* p) {
 }
 
 // 0x65bbc0
-CTask* CTaskComplexBeInGroup::ControlSubTask(CPed* p0) {
-    MonitorSecondaryGroupTask(p0);
-    return (CTask*)MonitorMainGroupTask(p0);
+CTask* CTaskComplexBeInGroup::ControlSubTask(CPed* ped) {
+    MonitorSecondaryGroupTask(ped);
+    return (CTask*)MonitorMainGroupTask(ped);
 }
 
 // 0x65c4f0 target: ??_GCTaskSimpleIKManager@@UAEPAXI@Z
 
 // 0x65c630
-bool CTaskSimpleIKChain::MakeAbortable(CPed* p0, int a1, CEvent* p2) {
-    if (a1 == 2) {
+bool CTaskSimpleIKChain::MakeAbortable(CPed* ped, int priority, CEvent* event) {
+    if (priority == 2) {
         return true;
     }
     if (!m_IsBlendingOut) {
@@ -568,12 +584,12 @@ bool CTaskSimpleIKChain::MakeAbortable(CPed* p0, int a1, CEvent* p2) {
 // 0x65ca30 target: ??_GCTaskComplexInWater@@UAEPAXI@Z
 
 // 0x65cde0
-bool CTaskSimpleSitDown::ProcessPed(CPed* p0) {
+bool CTaskSimpleSitDown::ProcessPed(CPed* ped) {
     if (m_animFinished) {
         return true;
     }
     if (!m_anim) {
-        Func_65a6f0(p0);
+        Func_65a6f0(ped);
     }
     return false;
 }
@@ -598,9 +614,9 @@ CScriptedBrainEntry::CScriptedBrainEntry() {
     ped = 0;
     task = 0;
 }
-// 0x89bfc0 target: ??__EgScriptedBrains_ca6108@@YAXXZ
-// 0x89dd50 target: ??__FgScriptedBrains_ca6108@@YAXXZ
-CScriptedBrainEntry gScriptedBrains_ca6108[48]; // 0xca6108
+// 0x89bfc0 target: ??__EgScriptedBrains@@YAXXZ
+// 0x89dd50 target: ??__FgScriptedBrains@@YAXXZ
+CScriptedBrainEntry gScriptedBrains[48]; // 0xca6108
 
 // 0x650e10
 CScriptedBrainEntry::~CScriptedBrainEntry() {}
@@ -619,7 +635,7 @@ bool CTaskSimpleClearLookAt::ProcessPed(CPed* ped) {
 // the nearest free script attractor (of the 64) the ped may use: by model (flag +0x20) or ped type
 // (-2 entries), with room in the attractor manager
 // 0x656bf0
-char* __stdcall FindClosestScriptAttractor_656bf0(CPed* ped) {
+char* __stdcall FindClosestScriptAttractor(CPed* ped) {
     float best = 3.402823466e+38f;
     char* found = 0;
     for (int i = 0; i < 64; i++) {
@@ -662,7 +678,7 @@ char* __stdcall FindClosestScriptAttractor_656bf0(CPed* ped) {
 
 // puts the phone away: model removed, the saved weapon back
 // 0x656da0
-void __stdcall PutAwayPhone_656da0(CPed* ped) {
+void __stdcall PutAwayPhone(CPed* ped) {
     ped->RemoveWeaponModel(330);
     ped->SetCurrentWeapon(ped->m_nSavedWeapon);
     ped->m_nSavedWeapon = 55;
@@ -680,7 +696,7 @@ bool CTaskComplexUseMobilePhone::MakeAbortable(CPed* p, int b, CEvent* e) {
             ped->m_nFourthPedFlags &= ~2u;
             ped->m_nThirdPedFlags &= ~0x400000u;
             if (ped->m_nSavedWeapon != 55)
-                PutAwayPhone_656da0(ped);
+                PutAwayPhone(ped);
         }
         return r;
     }
@@ -769,7 +785,7 @@ CTask* CTaskComplexUseMobilePhone::ControlSubTask(CPed* p) {
                 ped->AddWeaponModel(330);
         } else if (out) {
             if (out->currentTime >= 1.566 && out->currentTime - out->timeStep < 1.566)
-                PutAwayPhone_656da0(ped);
+                PutAwayPhone(ped);
         } else if (m_Timer.set) {
             if (m_Timer.reset) {
                 m_Timer.start = gTimeMs;
@@ -791,8 +807,6 @@ CTask* CTaskComplexUseMobilePhone::ControlSubTask(CPed* p) {
     return t;
 }
 
-bool Func_62f140(int model);                       // 0x62f140 the model swims (Entity/Ped/PedPopulation.cpp)
-extern int gEntryExitState;                               // 0x9e22a4
 
 // 0x657430
 bool CTaskComplexUseGoggles::MakeAbortable(CPed* a, int b, CEvent* c) { return m_pSubTask->MakeAbortable(a, b, c); }
@@ -860,7 +874,7 @@ CTask* CTaskComplexInWater::CreateNextSubTask(CPed* p) {
 // 0x657700
 CTask* CTaskComplexInWater::CreateFirstSubTask(CPed* p) {
     CPed* ped = p;
-    if (ped->IsPlayer() || Func_62f140(ped->m_modelIndex))
+    if (ped->IsPlayer() || IsSunbather(ped->m_modelIndex))
         return new CTaskSimpleSwim(0, 0);
     if (ped->m_nSecondPedFlags & 0x100000)
         return new CTaskComplexDie(0x35, 0, 0x8c, 4.0f, 0.0f, 0, 0, 0, 0);
@@ -898,7 +912,7 @@ CTask* CTaskComplexUseSequence::CreateNextSubTask(CPed* p) {
 }
 
 // CTaskComplexSequence::CreateFirstSubTask(ped, progress&, repeatProgress&) of the Android source, inlined here.
-static inline CTask* SequenceFirstSubTask_6579d0(CTaskComplexSequence* seq, CPed* ped, int& progress, int& repeat) {
+static inline CTask* SequenceFirstSubTask(CTaskComplexSequence* seq, CPed* ped, int& progress, int& repeat) {
     if (0 == seq->tasks[progress])
         return 0;
     else
@@ -908,7 +922,7 @@ static inline CTask* SequenceFirstSubTask_6579d0(CTaskComplexSequence* seq, CPed
 CTask* CTaskComplexUseSequence::CreateFirstSubTask(CPed* p) {
     if (m_nSequenceIndex == -1)
         return 0;
-    CTask* t = SequenceFirstSubTask_6579d0(&gSequences[m_nSequenceIndex], p, field_10, field_18);
+    CTask* t = SequenceFirstSubTask(&gSequences[m_nSequenceIndex], p, field_10, field_18);
     if (nested_progress != -1 && t && t->GetTaskType() == 0x113) {
         ((CTaskComplexUseSequence*)t)->field_10 = nested_progress;
         ((CTaskComplexUseSequence*)t)->nested_progress = -1;
@@ -987,8 +1001,8 @@ bool CTaskSimpleWaitUntilLeaderAreaCodesMatch::ProcessPed(CPed* p) {
 CTask* GetScriptedBrainTask(void* ped) {
     CTask* task = 0;
     for (int i = 0; i < 48; i++) {
-        if (gScriptedBrains_ca6108[i].ped == (CEntity*)ped) {
-            task = gScriptedBrains_ca6108[i].task;
+        if (gScriptedBrains[i].ped == (CEntity*)ped) {
+            task = gScriptedBrains[i].task;
             break;
         }
     }
@@ -996,15 +1010,15 @@ CTask* GetScriptedBrainTask(void* ped) {
 }
 
 // 0x657d30
-void Func_657d30(CTask* task) {
+void ClearScriptedBrainByTask(CTask* task) {
     for (int i = 0; i < 48; i++) {
-        if (task == gScriptedBrains_ca6108[i].task) {
-            if (gScriptedBrains_ca6108[i].task)
-                delete gScriptedBrains_ca6108[i].task;
-            gScriptedBrains_ca6108[i].task = 0;
-            if (gScriptedBrains_ca6108[i].ped) {
-                gScriptedBrains_ca6108[i].ped->CleanUpOldReference(&gScriptedBrains_ca6108[i].ped);
-                gScriptedBrains_ca6108[i].ped = 0;
+        if (task == gScriptedBrains[i].task) {
+            if (gScriptedBrains[i].task)
+                delete gScriptedBrains[i].task;
+            gScriptedBrains[i].task = 0;
+            if (gScriptedBrains[i].ped) {
+                gScriptedBrains[i].ped->CleanUpOldReference(&gScriptedBrains[i].ped);
+                gScriptedBrains[i].ped = 0;
             }
             return;
         }
@@ -1012,15 +1026,15 @@ void Func_657d30(CTask* task) {
 }
 
 // 0x657da0
-void Func_657da0(CEntity* ped) {
+void ClearScriptedBrainByPed(CEntity* ped) {
     for (int i = 0; i < 48; i++) {
-        if (ped == gScriptedBrains_ca6108[i].ped) {
-            if (gScriptedBrains_ca6108[i].task)
-                delete gScriptedBrains_ca6108[i].task;
-            gScriptedBrains_ca6108[i].task = 0;
-            if (gScriptedBrains_ca6108[i].ped) {
-                gScriptedBrains_ca6108[i].ped->CleanUpOldReference(&gScriptedBrains_ca6108[i].ped);
-                gScriptedBrains_ca6108[i].ped = 0;
+        if (ped == gScriptedBrains[i].ped) {
+            if (gScriptedBrains[i].task)
+                delete gScriptedBrains[i].task;
+            gScriptedBrains[i].task = 0;
+            if (gScriptedBrains[i].ped) {
+                gScriptedBrains[i].ped->CleanUpOldReference(&gScriptedBrains[i].ped);
+                gScriptedBrains[i].ped = 0;
             }
             return;
         }
@@ -1051,7 +1065,7 @@ bool CTaskComplexUseScriptedBrain::MakeAbortable(CPed* a, int b, CEvent* e) {
 // 0x657f20
 CTask* CTaskComplexUseScriptedBrain::CreateNextSubTask(CPed* ped) {
     if (m_currTask) {
-        Func_657d30(m_currTask);
+        ClearScriptedBrainByTask(m_currTask);
         m_currTask = 0;
     }
     if (m_pSubTask->GetTaskType() == 0x709)
@@ -1087,9 +1101,6 @@ CTask* CTaskComplexUseScriptedBrain::ControlSubTask(CPed* ped) {
     return m_pSubTask;
 }
 
-void IncrementStat(unsigned short stat, float v);                                              // 0x572cd0
-void Func_651e20(CAnimBlendAssociation* anim, void* task);                                                      // 0x651e20 the death anim's finish callback
-void Func_653fe0(CAnimBlendAssociation* anim, void* task);                                      // 0x653fe0 the turn anim's finish callback
 
 // 0x658150
 CTask* CTaskSimpleSetStayInSamePlace::Clone() { return new CTaskSimpleSetStayInSamePlace(m_StayInSamePlace); }
@@ -1110,8 +1121,6 @@ CTask* CTaskSimpleDie::Clone() {
 // 0x658430
 CTask* CTaskSimpleDrown::Clone() { return new CTaskSimpleDrown(); }
 
-// 0x6584c0
-CTask* CTaskSimpleDieInCar::Clone() { return new CTaskSimpleDieInCar(m_animGroupId, m_animId); }
 
 // 0x658540
 CTask* CTaskComplexDieInCar::Clone() { return new CTaskComplexDieInCar(m_nWeaponType); }
@@ -1274,7 +1283,7 @@ void CTaskSimpleDie::StartDeathAnim(CPed* p) {
         m_animAssociation = CAnimManager::BlendAnimation(ped->m_rwObject, m_animHierarchy, m_animFlags, m_blendDelta);
     else
         m_animAssociation = CAnimManager::BlendAnimation(ped->m_rwObject, m_animGroupId, m_animId, m_blendDelta);
-    m_animAssociation->SetFinishCallback(Func_651e20, this);
+    m_animAssociation->SetFinishCallback(DieAnimFinishCallback, this);
     m_animAssociation->flags &= ~8;
     if (m_animSpeed > 0.0f)
         m_animAssociation->speed = m_animSpeed;
@@ -1284,8 +1293,30 @@ void CTaskSimpleDie::StartDeathAnim(CPed* p) {
     ped->m_nDeathTimeMS = gTimeMs;
 }
 
-// 0x659fd0 target: ??_GCTaskSimpleDieInCar@@UAEPAXI@Z
 // 0x65a040 target: ??_GCTaskComplexDieInCar@@UAEPAXI@Z
+
+// 0x651fd0
+CTask* CTaskComplexDieInCar::CreateSubTask(int type, CPed* ped) {
+    CTask* task = 0;
+    switch (type) {
+        case 0x2c5:
+            task = new CTaskSimpleCarDrive(ped->m_pVehicle, 0, 0);
+            break;
+        case 0x2c1:
+            task = new CTaskComplexLeaveCarAndDie(ped->m_pVehicle, 0, 0);
+            break;
+        case 0xd6:
+            if (ped->m_pVehicle->IsDriver(ped))
+                task = new CTaskSimpleDieInCar(0, 0xbb);
+            else
+                task = new CTaskSimpleDieInCar(0, 0xbc);
+            break;
+        case 0x516:
+            task = 0;
+            break;
+    }
+    return task;
+}
 
 // the other occupants are told of the death (event 9), then out of the car and die, or sit dead
 // 0x65a070
@@ -1294,12 +1325,11 @@ CTask* CTaskComplexDieInCar::CreateFirstSubTask(CPed* p) {
     ped->SetPedState(0x36);
     CEvent* ev = ped->GetIntelligence()->GetEventHandler()->history.GetCurrentEvent();
     if (ev && ev->GetEventType() == 9) {
-        CVehicle* veh = ped->m_pVehicle;
-        CPed* driver = veh->m_driver;
+        CPed* driver = ped->m_pVehicle->m_driver;
         if (driver && driver != ped) {
             CEvent* e = ev->Clone();
             ((CEventEditableResponse*)e)->m_bAddToEventGroup = 0;
-            driver->m_intelligence->GetEventGroup()->Add(e, false);
+            driver->GetIntelligence()->GetEventGroup()->Add(e, false);
             delete e;
         }
         for (int i = 0; i < ped->m_pVehicle->m_nMaxPassengers; i++) {
@@ -1307,27 +1337,24 @@ CTask* CTaskComplexDieInCar::CreateFirstSubTask(CPed* p) {
             if (pass && pass != ped) {
                 CEvent* e = ev->Clone();
                 ((CEventEditableResponse*)e)->m_bAddToEventGroup = 0;
-                pass->m_intelligence->GetEventGroup()->Add(e, false);
+                pass->GetIntelligence()->GetEventGroup()->Add(e, false);
                 delete e;
             }
         }
     }
-    CVehicle* veh = ped->m_pVehicle;
-    int vtype = veh->m_nVehicleSubType; // the vehicle type
-    if (!(ped->m_nFourthPedFlags & 0x80) && m_nWeaponType != 0x33 && vtype != 4 && vtype != 3) {
-        if (veh->CanPedStepOutCar(0))
-            return new CTaskComplexLeaveCarAndDie(ped->m_pVehicle, 0, 0);
-        if (ped->m_pVehicle->GetVehicleAppearance() != 1 || ped->m_pVehicle->m_driver != ped)
-            return CreateSubTask(0xd6, ped);
-        Func_651f80(ped->m_pVehicle);
+    if ((ped->m_nFourthPedFlags & 0x80) || m_nWeaponType == 0x33 ||
+        ped->m_pVehicle->m_nVehicleSubType == 4 || ped->m_pVehicle->m_nVehicleSubType == 3)
+        return CreateSubTask(0xd6, ped);
+    if (ped->m_pVehicle->CanPedStepOutCar(0))
+        return CreateSubTask(0x2c1, ped);
+    if (ped->m_pVehicle->GetVehicleAppearance() == 1 && ped->m_pVehicle->m_driver == ped) {
+        StopVehicle(ped->m_pVehicle);
         timer.start = gTimeMs;
         timer.length = 2000;
         timer.set = 1;
-        return new CTaskSimpleCarDrive(ped->m_pVehicle, 0, 0);
+        return CreateSubTask(0x2c5, ped);
     }
-    if (veh->IsDriver(ped))
-        return new CTaskSimpleDieInCar(0, 0xbb);
-    return new CTaskSimpleDieInCar(0, 0xbc);
+    return CreateSubTask(0xd6, ped);
 }
 
 // after the 2 s drive: out of the car and die (or the sub task 0xd6)
@@ -1368,7 +1395,7 @@ CTask* CTaskComplexDieInCar::CreateNextSubTask(CPed* p) {
 // 0x65a4f0 target: ??_GCTaskSimpleDrown@@UAEPAXI@Z
 // 0x65a5f0 target: ??_GCTaskSimpleTired@@UAEPAXI@Z
 
-static inline bool TaskTimerOut_65a620(CTaskTimer& t) {
+static inline bool TaskTimerOut(CTaskTimer& t) {
     if (t.set) {
         if (t.reset) {
             t.start = gTimeMs;
@@ -1382,14 +1409,13 @@ static inline bool TaskTimerOut_65a620(CTaskTimer& t) {
 bool CTaskSimpleTired::ProcessPed(CPed* ped) {
     if (!m_TiredAnim)
         StartAnim(ped);
-    if (TaskTimerOut_65a620(m_Timer)) {
+    if (TaskTimerOut(m_Timer)) {
         MakeAbortable(ped, 0, 0);
         return true;
     }
     return false;
 }
 
-void Func_6531f0(CAnimBlendAssociation* anim, void* task); // 0x6531f0 the sit anim's finish callback
 // 0x65a6f0
 void CTaskSimpleSitDown::Func_65a6f0(CPed* p) {
     CPed* ped = p;
@@ -1409,8 +1435,6 @@ void CTaskSimpleTurn180::StartTurnAnim(CPed* p) {
     a->SetFinishCallback(Func_653fe0, this);
 }
 
-void RequestModel(int id, int flags); // 0x408b00
-int IsSunbathingWeather();                    // 0x654450 sunbathing weather (10:00-17:59, sunny)
 
 // 0x65af70
 CTask* CTaskComplexHitResponse::CreateFirstSubTask(CPed* p) {
@@ -1582,7 +1606,7 @@ CTask* CTaskComplexSunbathe::CreateFirstSubTask(CPed* p) {
     if (ped->m_pedType == 5) {
         float r = (float)((rand() & 0xffff) * (1.0 / 32768.0));
         anim_variant = 2 - (int)(r * -3.0);
-    } else if (!Func_62f140(ped->m_modelIndex))
+    } else if (!IsSunbather(ped->m_modelIndex))
         anim_variant = 1;
     else
         anim_variant = rand() < 0x3fff;
@@ -1625,10 +1649,6 @@ make:
     return CreateSubTask(type, p);
 }
 
-CScriptedEffectPairs* GetScriptedEffectPairs(C2dEffectAttractor* fx); // 0x72a030 the slot records of a script 2d effect
-int GetEffectIndex(C2dEffectAttractor* fx);          // 0x7297f0 a script effect's index (< 0: none)
-extern char gScrFlags_cc5ed0[0x40]; // 0xcc5ed0
-extern int gScrIds[0x40];    // 0xcc5f10
 static CTaskManager* TaskMgrOf(CPed* ped) { return &ped->m_intelligence->m_TaskMgr; }
 
 // 0x65bc10
@@ -1831,9 +1851,6 @@ CTask* CTaskComplexUsePairedAttractor::CreateFirstSubTask(CPed* ped) {
     return new CTaskComplexUseScriptedAttractor(m_Attractor);
 }
 
-bool Func_54d7f0();                                          // 0x54d7f0 (a global flag at 0xbffed8)
-void Func_655800(CPed* ped, float* out);                     // 0x655800 out: two floats and a flag (+0x8)
-void Func_4c23f0(CPed* ped, CEntity* by, int weapon, int b); // 0x4c23f0 (Events/CEventHandler.cpp)
 
 // Cases inferred from the two tasks CreateSubTask can produce. Keep the
 // assignments separate to match the four-byte stack slot MSVC leaves behind.
@@ -1851,8 +1868,6 @@ CTask* CTaskComplexOnFire::CreateNextSubTask(CPed* p) {
     return next;
 }
 
-extern float g_9484d4; // 0x9484d4
-extern int g_8ba7a8;   // 0x8ba7a8
 
 // 0x65c340
 CTask* CTaskComplexOnFire::CreateFirstSubTask(CPed* p) {
@@ -1927,7 +1942,7 @@ void CTaskSimpleIKManager::BlendSlotOut(int slot, int time) {
 // uses the closest free script attractor (with an effect task of the wanted kind)
 // 0x65c840
 CTask* CTaskComplexUseClosestFreeScriptedAttractor::CreateFirstSubTask(CPed* ped) {
-    char* fx = FindClosestScriptAttractor_656bf0(ped);
+    char* fx = FindClosestScriptAttractor(ped);
     if (!fx)
         return 0;
     gInterestingEvents.Add(3, ped);

@@ -46,11 +46,11 @@ extern char gStatNameBuf[356];                     // 0xbfe9b0
 extern CText gText;                                          // 0x949960
 void PrintBig(const char* text, unsigned time, unsigned short style); // 0x6ccc90
 void FontSetScale(float w, float h);                         // 0x736c00
-void Font_736d90(float a);                                   // 0x736d90
-void Font_736d70(float a);                                   // 0x736d70
+void FontSetRightJustifyWrap(float a);                                   // 0x736d90
+void FontSetWrapx(float a);                                   // 0x736d70
 void FontSetDropColor(CRGBA c);                            // 0x736db0 drop colour
 void FontSetColor(CRGBA c);                           // 0x736ca0
-float Func_594c20(unsigned char player, float y, char rows); // 0x594c20
+float GetYPosBasedOnHealth(unsigned char player, float y, char rows); // 0x594c20
 // the rampage messages: the brief, the time left (blinking in the last 4 s) and the kills left
 // 0x43f700
 void CDarkel::DrawMessages() {
@@ -76,15 +76,15 @@ void CDarkel::DrawMessages() {
             FontSetBackground(0, 0);
             FontSetScale((float)((float)gScreenW / 640.0 * 0.5), (float)((float)gScreenH / 448.0));
             FontSetOrientation(2);
-            Font_736d90(0.0f);
+            FontSetRightJustifyWrap(0.0f);
             FontSetFontStyle(2);
-            Font_736d70((float)(640.0 * ((float)gScreenW / 640.0)));
+            FontSetWrapx((float)(640.0 * ((float)gScreenW / 640.0)));
             FontSetEdge(2);
             FontSetDropColor(CRGBA(0, 0, 0, 0xff));
             CRGBA c; // no constructor call in the original: the colour is only passed by address
             FontSetColor(*gHudColours.GetRGBA(&c, 4));
-            float y1 = Func_594c20(1, Func_594c20(gPlayerIndex, (float)((float)gScreenH / 448.0 * 148.0), 0xc), 0xc);
-            float y2 = Func_594c20(1, Func_594c20(gPlayerIndex, (float)((float)gScreenH / 448.0 * 20.0 + 148.0 * ((float)gScreenH / 448.0)), 0xc), 0xc);
+            float y1 = GetYPosBasedOnHealth(1, GetYPosBasedOnHealth(gPlayerIndex, (float)((float)gScreenH / 448.0 * 148.0), 0xc), 0xc);
+            float y2 = GetYPosBasedOnHealth(1, GetYPosBasedOnHealth(gPlayerIndex, (float)((float)gScreenH / 448.0 * 20.0 + 148.0 * ((float)gScreenH / 448.0)), 0xc), 0xc);
             if (gPlayerInfos[1].m_ped) {
                 double k = (float)gScreenH / 448.0 * 72.0;
                 y1 = (float)(y1 + k);
@@ -336,7 +336,7 @@ void CDarkel::DealWithWeaponChangeAtEndOfFrenzy() {
     uVar4 = -1000.0f;
     ped->m_weapons[iSlot].state = 0;
     iVar2 = iVar6;
-    FindPlayerPed((-1))->Func_60bf60(iVar6, -1000.0f);
+    FindPlayerPed((-1))->RemoveWeaponAnims(iVar6, -1000.0f);
     wi = GetWeaponInfo(iVar6, '\x01');
     if (0 < gModelInfos[wi->model]->m_nRefCount) {
         wi = GetWeaponInfo(iVar6, '\x01');
@@ -389,7 +389,7 @@ void DisplayStatUpdate(int how, unsigned int stat, float value); // 0x572370
 void ResetGameLogicState(char keep);                             // 0x4441f0
 void Func_4456e0(char a0);                                           // 0x4456e0
 void Func_4467b0(int a0);                                            // 0x4467b0
-void Func_62de70();                                                  // 0x62de70
+void PlayerKilledADealer();                                                  // 0x62de70
 
 // 0x43fa80
 void CDarkel::RegisterKillNotByPlayer(CPed* ped, int weaponType) { // weaponType: its only caller (0x4c249d) pushes it, unused
@@ -454,7 +454,7 @@ void CDarkel::StartFrenzy(int weaponType, int timeLimit, unsigned short killsNee
     if (actualWeapon < 0x2f) {
         CPed* player = FindPlayerPed(-1);
         CDarkel::InterruptedWeaponTypeSelected = (unsigned int)player->m_weapons[player->m_currentWeaponSlot].type;
-        FindPlayerPed(-1)->Func_60bf60((int)CDarkel::InterruptedWeaponTypeSelected, -1000.0f);
+        FindPlayerPed(-1)->RemoveWeaponAnims((int)CDarkel::InterruptedWeaponTypeSelected, -1000.0f);
 
         CWeaponInfo* wInfo = GetWeaponInfo(actualWeapon, 1);
         int slot = wInfo->slot;
@@ -820,7 +820,7 @@ void CDarkel::RegisterKillByPlayer(CPed* ped, int weaponType, char headshot, int
         Func_4467b0(ped->m_pedType);
     }
     if (ped->m_pedType > 0x10) {
-        Func_62de70();
+        PlayerKilledADealer();
     }
 }
 

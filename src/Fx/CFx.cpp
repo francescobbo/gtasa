@@ -58,80 +58,92 @@
 #include "C2dEffect.h"
 #include "rw_api.h"
 #include "ShopLayoutEntry.h"
+#include "Shopping.h"
+#include "QueuedMarker.h"
 #include "World.h"
 #include "Task.h"
 #include "PathFind.h"
 #include "SurfaceInfos.h"
-extern char gCheatActive[0x5c]; // 0x9e0c58
-tTagDesc gTagDesc[150]; // 0xb120d8
-unsigned short g_93fd7c = 65535; // 0x93fd7c
+#include "FindPlayer.h"
+#include "SimpleBikeAI.h"
+#include "FileIO.h"
+#include "Streaming.h"
+#include "Hash.h"
+#include "ModelInfoClasses.h"
+#include "Stats.h"
+#include "HudMessages.h"
+#include "Garage.h"
+#include "Corona.h"
+#include "GameFlags.h"
+#include "Weather.h"
+#include "VisibilityPlugins.h"
+#include "VehicleModelInfo.h"
+#include "Weapon.h"
+#include "TheZones.h"
+#include "AEAudioPlatform.h"
+#include "AutoPilot.h"
+#include "Matrix.h"
+tTagDesc CTagManager::ms_tagDesc[150]; // 0xb120d8
+unsigned short MI_TRAFFICLIGHTS = 65535; // 0x93fd7c
 unsigned short MI_TRAFFICLIGHTS_MIAMI = 65535; // 0x93fd84
 unsigned short MI_TRAFFICLIGHTS_3 = 65535; // 0x93fd90
 unsigned short MI_TRAFFICLIGHTS_4 = 65535; // 0x93fd94
 unsigned short MI_TRAFFICLIGHTS_5 = 65535; // 0x93fd98
 unsigned short MI_TRAFFICLIGHTS_GAY = 65535; // 0x93fd9c
-char gSetPiecesDebug; // 0xb0d058 name: Android CSetPieces::bDebug
-int gNumSetPieces; // 0xb0d05c name: Android CSetPieces::NumSetPieces
-int g_b12014_4a2; // 0xb12014
-unsigned int gNumPriceModifiers; // 0xb12018 name: Android CShopping::ms_numPriceModifiers
-ObjectPool<CStuntJump>* gStuntJumpPool; // 0xb120b8 name: Android CStuntJumpManager::mp_poolStuntJumps
-CStuntJump* gActiveStuntJump; // 0xb120bc name: Android CStuntJumpManager::mp_Active
-char gStuntJumpHitReward; // 0xb120c1 name: Android CStuntJumpManager::m_bHitReward
-int gStuntJumpTimer; // 0xb120c4 name: Android CStuntJumpManager::m_iTimer
-int gStuntJumpState; // 0xb120c8 name: Android CStuntJumpManager::m_jumpState
-int gUSJCount; // 0xb120cc
-unsigned int gNumStuntJumpsCompleted; // 0xb120d0 name: Android CStuntJumpManager::m_iNumCompleted
-unsigned int gPreRenderCount; // 0xb12588
-int gNumTagged; // 0xb1258c name: Android CTagManager::ms_numTagged
-const char* gShopSectionNames[11] = {"None", "CarMods", "CarPaintJobs", "Furniture", "Clothes", "Haircuts", "Tattoos", "Gifts", "Food", "Weapons", "Property"}; // 0x9151f0 None, CarMods, ... Property; name: Android CShopping::ms_sectionNames
-unsigned short Func_766a40(void* atomic); // 0x766a40
-int g_b0eae4; // 0xb0eae4
-char g_b120c0; // 0xb120c0
+bool CSetPieces::bDebug; // 0xb0d058 name: Android CSetPieces::bDebug
+int CSetPieces::NumSetPieces; // 0xb0d05c name: Android CSetPieces::NumSetPieces
+float gPriceMultipliers[7] = {1.0f, 1.0f, 1.0f, 1.2f, 0.0003125f, 0.02f, 27.777779f}; // 0x91521c
+int CShopping::ms_numPrices; // 0xb12014
+int CShopping::ms_numPriceModifiers; // 0xb12018 name: Android CShopping::ms_numPriceModifiers
+ObjectPool<CStuntJump>* CStuntJumpManager::mp_poolStuntJumps; // 0xb120b8 name: Android CStuntJumpManager::mp_poolStuntJumps
+CStuntJump* CStuntJumpManager::mp_Active; // 0xb120bc name: Android CStuntJumpManager::mp_Active
+bool CStuntJumpManager::m_bHitReward; // 0xb120c1 name: Android CStuntJumpManager::m_bHitReward
+int CStuntJumpManager::m_iTimer; // 0xb120c4 name: Android CStuntJumpManager::m_iTimer
+int CStuntJumpManager::m_jumpState; // 0xb120c8 name: Android CStuntJumpManager::m_jumpState
+int CStuntJumpManager::m_iNumJumps; // 0xb120cc
+int CStuntJumpManager::m_iNumCompleted; // 0xb120d0 name: Android CStuntJumpManager::m_iNumCompleted
+unsigned int CTagManager::ms_numTags; // 0xb12588
+unsigned int CTagManager::ms_numTagged; // 0xb1258c name: Android CTagManager::ms_numTagged
+const char* CShopping::ms_sectionNames[11] = {"None", "CarMods", "CarPaintJobs", "Furniture", "Clothes", "Haircuts", "Tattoos", "Gifts", "Food", "Weapons", "Property"}; // 0x9151f0 None, CarMods, ... Property; name: Android CShopping::ms_sectionNames
+int CShopping::ms_pCurrentProperty; // 0xb0eae4
+char CStuntJumpManager::m_bActive; // 0xb120c0
 
-extern float gWind;    // 0xd0d040 wind strength
 
 // 210 elements of 0x20 (0xb0d068, count at 0xb0d05c): a rectangle and three 2d points, x 4, as shorts
 
 // name: Android CSetPieces::Init, 210 = NUM_SETPIECES, ShutDownForRestart order
 // 0x49f480
 void InitSetPieces() {
-    gNumSetPieces = 0;
-    gSetPiecesDebug = 0;
+    CSetPieces::NumSetPieces = 0;
+    CSetPieces::bDebug = 0;
 }
 
 // adds an entry (rectangle of the two corners, then three points); ignored when the 210 are used
 // 0x49f490
-void Func_49f490(unsigned char a0, CSetPiecePoint corner1, CSetPiecePoint corner2,
-                 CSetPiecePoint a, CSetPiecePoint b, CSetPiecePoint c, CSetPiecePoint d) {
-    int i = gNumSetPieces;
+void AddSetPiece(unsigned char type, CSetPiecePoint corner1, CSetPiecePoint corner2,
+                 CSetPiecePoint spawnCoord1, CSetPiecePoint targetCoord1, CSetPiecePoint spawnCoord2, CSetPiecePoint targetCoord2) {
+    int i = CSetPieces::NumSetPieces;
     if (i >= 210)
         return;
-    gSetPieces[i].m_nType = a0;
+    CSetPieces::aSetPieces[i].m_nType = type;
     float minY = corner1.y < corner2.y ? corner1.y : corner2.y;
     float minX = corner1.x < corner2.x ? corner1.x : corner2.x;
-    gSetPieces[i].m_minX = (short)(minX * 4.0);
-    gSetPieces[i].m_minY = (short)(minY * 4.0);
+    CSetPieces::aSetPieces[i].m_minX = (short)(minX * 4.0);
+    CSetPieces::aSetPieces[i].m_minY = (short)(minY * 4.0);
     float maxY = corner1.y > corner2.y ? corner1.y : corner2.y;
     float maxX = corner1.x > corner2.x ? corner1.x : corner2.x;
-    gSetPieces[i].m_maxX = (short)(maxX * 4.0);
-    gSetPieces[i].m_maxY = (short)(maxY * 4.0);
-    gSetPieces[i].m_spawnCoord1[0] = (short)(a.x * 4.0);
-    gSetPieces[i].m_spawnCoord1[1] = (short)(a.y * 4.0);
-    gSetPieces[i].m_targetCoord1[0] = (short)(b.x * 4.0);
-    gSetPieces[i].m_targetCoord1[1] = (short)(b.y * 4.0);
-    gSetPieces[i].m_spawnCoord2[0] = (short)(c.x * 4.0);
-    gSetPieces[i].m_spawnCoord2[1] = (short)(c.y * 4.0);
-    gSetPieces[i].m_targetCoord2[0] = (short)(d.x * 4.0);
-    gSetPieces[i].m_targetCoord2[1] = (short)(d.y * 4.0);
-    gNumSetPieces = i + 1;
+    CSetPieces::aSetPieces[i].m_maxX = (short)(maxX * 4.0);
+    CSetPieces::aSetPieces[i].m_maxY = (short)(maxY * 4.0);
+    CSetPieces::aSetPieces[i].m_spawnCoord1[0] = (short)(spawnCoord1.x * 4.0);
+    CSetPieces::aSetPieces[i].m_spawnCoord1[1] = (short)(spawnCoord1.y * 4.0);
+    CSetPieces::aSetPieces[i].m_targetCoord1[0] = (short)(targetCoord1.x * 4.0);
+    CSetPieces::aSetPieces[i].m_targetCoord1[1] = (short)(targetCoord1.y * 4.0);
+    CSetPieces::aSetPieces[i].m_spawnCoord2[0] = (short)(spawnCoord2.x * 4.0);
+    CSetPieces::aSetPieces[i].m_spawnCoord2[1] = (short)(spawnCoord2.y * 4.0);
+    CSetPieces::aSetPieces[i].m_targetCoord2[0] = (short)(targetCoord2.x * 4.0);
+    CSetPieces::aSetPieces[i].m_targetCoord2[1] = (short)(targetCoord2.y * 4.0);
+    CSetPieces::NumSetPieces = i + 1;
 }
-
-// world / spawn helpers used by the roadblock-style entries below (other slices; signatures from their definitions)
-void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
-                        bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0 entities around a point
-void WorldAdd(class CEntity* e);                                                                        // 0x57c410
-void WorldRemove(class CEntity* e);                                                                     // 0x57c480
-int GetLoadedCopCar(int noFifth);                                                              // 0x407ef0
 
 // a cop on the ground at (x, y) when nothing stands there
 // 0x49f600
@@ -215,13 +227,9 @@ CVehicle* CSetPiece::TryToGenerateCopCar(float x1, float y1, float x2, float y2)
     return veh;
 }
 
-CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
-CVector* FindPlayerSpeed(int player);                  // 0x560d60
-void Func_41cf20_41b(CVehicle* veh, bool b);               // 0x41cf20
-float FindGroundZFor2DCoord(float x, float y);         // 0x5829f0
 
 // a car set to drive to (tx, ty): mission / cruise state at +0x3b9.., driving style +0x3d0, timers
-static void SetupCar_49f(CVehicle* veh, char speed, unsigned short mission, float tx, float ty) {
+static void SetupSetPieceCar(CVehicle* veh, char speed, unsigned short mission, float tx, float ty) {
     CVehicle* v = veh;
     v->m_typeStatus = (v->m_typeStatus & 7) | 0x18;
     v->m_autoPilot.m_nCruiseSpeed = speed;
@@ -232,11 +240,11 @@ static void SetupCar_49f(CVehicle* veh, char speed, unsigned short mission, floa
     v->m_autoPilot.m_vecDestinationCoors.y = ty;
     v->m_autoPilot.m_vecDestinationCoors.z = 0.0f;
     v->m_nTimeTillWeNeedThisCar = gTimeMs + 25000;
-    Func_41cf20_41b(veh, false);
+    AddPoliceCarOccupants(veh, false);
 }
 
 // a car sent off along its heading at 2/3 of its forward vector
-static void LaunchCar_49f(CVehicle* veh, unsigned short mission) {
+static void LaunchSetPieceCar(CVehicle* veh, unsigned short mission) {
     CVehicle* v = veh;
     v->m_typeStatus = (v->m_typeStatus & 7) | 0x18;
     v->m_autoPilot.m_nCruiseSpeed = 0x10;
@@ -249,11 +257,11 @@ static void LaunchCar_49f(CVehicle* veh, unsigned short mission) {
     v->m_vecMoveSpeed.x = m->up.x * 0.6666667f;
     v->m_vecMoveSpeed.y = m->up.y * 0.6666667f;
     v->m_vecMoveSpeed.z = 0.6666667f * m->up.z;
-    Func_41cf20_41b(veh, false);
+    AddPoliceCarOccupants(veh, false);
 }
 
 // a cop walking to (tx, ty) at the ground height of (zx, zy), then being a cop
-static void SetupCop_49f(CCopPed* ped, float zx, float zy, float tx, float ty) {
+static void SetupSetPieceCop(CCopPed* ped, float zx, float zy, float tx, float ty) {
     float z = FindGroundZFor2DCoord(zx, zy);
     CPed* cp = (CPed*)ped;
     cp->m_nSecondPedFlags |= 0x40;
@@ -268,7 +276,7 @@ static void SetupCop_49f(CCopPed* ped, float zx, float zy, float tx, float ty) {
 }
 
 // (point - player) . player speed: < 0 when the player drives towards the point
-static double Towards_49f(short px, short py) {
+static double PlayerApproachingPoint(short px, short py) {
     float x = px * 0.25;
     float y = py * 0.25;
     CVector c, c2;
@@ -314,8 +322,8 @@ void CSetPiece::Update() {
                 return;
             }
             char speed = m_nType == 8 ? 0x18 : 4;
-            SetupCar_49f(v1, speed, 0x1801, m_targetCoord1[0] * 0.25, m_targetCoord1[1] * 0.25);
-            SetupCar_49f(v2, speed, 0x1801, m_targetCoord2[0] * 0.25, m_targetCoord2[1] * 0.25);
+            SetupSetPieceCar(v1, speed, 0x1801, m_targetCoord1[0] * 0.25, m_targetCoord1[1] * 0.25);
+            SetupSetPieceCar(v2, speed, 0x1801, m_targetCoord2[0] * 0.25, m_targetCoord2[1] * 0.25);
             m_nLastGenerationTime = gTimeMs;
             return;
         }
@@ -325,13 +333,13 @@ void CSetPiece::Update() {
                 return;
             if (!FindPlayerVehicle(-1, false))
                 return;
-            if (Towards_49f(m_spawnCoord1[0], m_spawnCoord1[1]) >= 0.0)
+            if (PlayerApproachingPoint(m_spawnCoord1[0], m_spawnCoord1[1]) >= 0.0)
                 return;
             CVector2D c = GetTargetCoord1(), a = GetSpawnCoord1();
             veh = TryToGenerateCopCar(a.x, a.y, c.x, c.y);
             if (!veh)
                 return;
-            LaunchCar_49f(veh, m_nType == 2 ? 0x1a03 : 0x302);
+            LaunchSetPieceCar(veh, m_nType == 2 ? 0x1a03 : 0x302);
             m_nLastGenerationTime = gTimeMs;
             return;
         }
@@ -345,7 +353,7 @@ void CSetPiece::Update() {
             CCopPed* p1 = (CCopPed*)TryToGenerateCopPed(a.x, a.y);
             if (!p1)
                 return;
-            SetupCop_49f(p1, m_targetCoord1[0] * 0.25, m_targetCoord1[1] * 0.25, m_targetCoord1[0] * 0.25, m_targetCoord1[1] * 0.25);
+            SetupSetPieceCop(p1, m_targetCoord1[0] * 0.25, m_targetCoord1[1] * 0.25, m_targetCoord1[0] * 0.25, m_targetCoord1[1] * 0.25);
             if (m_nType == 5) {
                 CVector2D b = GetSpawnCoord2();
                 CCopPed* p2 = (CCopPed*)TryToGenerateCopPed(b.x, b.y);
@@ -354,7 +362,7 @@ void CSetPiece::Update() {
                     delete p1;
                     return;
                 }
-                SetupCop_49f(p2, m_targetCoord2[0] * 0.25, m_targetCoord2[1] * 0.25, m_targetCoord1[0] * 0.25, m_targetCoord1[1] * 0.25); // sic: walks to C
+                SetupSetPieceCop(p2, m_targetCoord2[0] * 0.25, m_targetCoord2[1] * 0.25, m_targetCoord1[0] * 0.25, m_targetCoord1[1] * 0.25); // sic: walks to C
             }
             m_nLastGenerationTime = gTimeMs;
             return;
@@ -366,21 +374,21 @@ void CSetPiece::Update() {
             if (!FindPlayerVehicle(-1, false))
                 return;
             unsigned short mission = m_nType == 6 ? 0x1a03 : 0x302;
-            if (Towards_49f(m_spawnCoord1[0], m_spawnCoord1[1]) < 0.0) {
+            if (PlayerApproachingPoint(m_spawnCoord1[0], m_spawnCoord1[1]) < 0.0) {
                 CVector2D c = GetTargetCoord1(), a = GetSpawnCoord1();
                 veh = TryToGenerateCopCar(a.x, a.y, c.x, c.y);
                 if (veh) {
-                    LaunchCar_49f(veh, mission);
+                    LaunchSetPieceCar(veh, mission);
                     m_nLastGenerationTime = gTimeMs;
                 }
             }
-            if (Towards_49f(m_spawnCoord2[0], m_spawnCoord2[1]) >= 0.0)
+            if (PlayerApproachingPoint(m_spawnCoord2[0], m_spawnCoord2[1]) >= 0.0)
                 return;
             CVector2D d = GetTargetCoord2(), b = GetSpawnCoord2();
             veh = TryToGenerateCopCar(b.x, b.y, d.x, d.y);
             if (!veh)
                 return;
-            LaunchCar_49f(veh, mission);
+            LaunchSetPieceCar(veh, mission);
             m_nLastGenerationTime = gTimeMs;
             return;
         }
@@ -389,22 +397,22 @@ void CSetPiece::Update() {
 
 // updates an eighth of the entries per frame
 // 0x4a0890
-void Func_4a0890() {
+void UpdateSetPieces() {
     int k = CTimer::m_FrameCounter & 7;
-    for (int i = gNumSetPieces * k / 8; i < gNumSetPieces * (k + 1) / 8; i++)
-        gSetPieces[i].Update();
+    for (int i = CSetPieces::NumSetPieces * k / 8; i < CSetPieces::NumSetPieces * (k + 1) / 8; i++)
+        CSetPieces::aSetPieces[i].Update();
 }
 
 // 0x4a0900
-const char* Func_4a0900(int a0) { return gShopSectionNames[a0]; }
+const char* GetPriceSectionName(int section) { return CShopping::ms_sectionNames[section]; }
 
 // 0x4a0930
-int CFx::Func_4a0930(int a0) { return m_numTris + (a0 << 5) + 180; }
+int CFx::DeadCode_4a0930(int index) { return m_numTris + (index << 5) + 180; }
 
 // 0x4a0960
-int Func_4a0960(const char* a0) {
+int GetPriceSectionFromName(const char* sectionName) {
     for (int i = 0; i < 11; i++) {
-        if (!_stricmp(a0, gShopSectionNames[i])) {
+        if (!_stricmp(sectionName, CShopping::ms_sectionNames[i])) {
             return i;
         }
     }
@@ -413,25 +421,24 @@ int Func_4a0960(const char* a0) {
 
 // shopping.dat stat modifier name -> index ("-" none)
 // 0x4a0a70
-int GetShopStatIndex_4a0a70(const char* s) {
-    if (!strcmp("-", s))
+int GetChangingStatIndex(const char* statName) {
+    if (!strcmp("-", statName))
         return -1;
-    if (!strcmp("fat", s))
+    if (!strcmp("fat", statName))
         return 0;
-    if (!strcmp("respect", s))
+    if (!strcmp("respect", statName))
         return 1;
-    if (!strcmp("sexy", s))
+    if (!strcmp("sexy", statName))
         return 2;
-    if (!strcmp("health", s))
+    if (!strcmp("health", statName))
         return 3;
-    if (!strcmp("stamina", s))
+    if (!strcmp("stamina", statName))
         return 4;
-    return strcmp("calories", s) ? -1 : 5;
+    return strcmp("calories", statName) ? -1 : 5;
 }
-char* LoadLine(FILE* f); // 0x547000
 // skips to "section <name>" at the top nesting level; false at a closing "end" or EOF
 // 0x4a0df0
-bool FindShopSection_4a0df0(FILE* f, const char* name) {
+bool FindShopSection(FILE* f, const char* name) {
     int depth = 0;
     for (char* l = LoadLine(f); l; l = LoadLine(f)) {
         if (*l == '#' || !*l)
@@ -449,7 +456,7 @@ bool FindShopSection_4a0df0(FILE* f, const char* name) {
 }
 // the next "section <name>" (its name), or 0 at "end" / EOF
 // 0x4a0e90
-char* NextShopSection_4a0e90(FILE* f) {
+char* GetNextShopSection(FILE* f) {
     for (char* l = LoadLine(f); l; l = LoadLine(f)) {
         if (*l == '#' || !*l)
             continue;
@@ -463,21 +470,19 @@ char* NextShopSection_4a0e90(FILE* f) {
     return 0;
 }
 
-int Func_4d2a20(int a0);         // 0x4d2a20
-int Func_4d2a30(int a0, int a1); // 0x4d2a30
 
 // 0x4a0f90
 // e is the player's vehicle (its only caller passes FindPlayerVehicle)
-bool Func_4a0f90(int model, CVehicle* e) {
-    unsigned short flags = gModelInfos[model]->m_nFlags;
-    CVehicleModelInfo* emi = (CVehicleModelInfo*)gModelInfos[e->m_modelIndex];
+bool IsValidModForVehicle(int modelId, CVehicle* vehicle) {
+    unsigned short flags = gModelInfos[modelId]->m_nFlags;
+    CVehicleModelInfo* emi = (CVehicleModelInfo*)gModelInfos[vehicle->m_modelIndex];
     if ((flags & 0x100) && (flags & 0x7c00) == 0x800) {
-        // the entity's model type (+0x4f) lists the models of this type
+        // the entity's modelId type (+0x4f) lists the models of this type
         int type = (signed char)emi->field_4f;
         if (Func_4d2a20(type) > 0) {
             int i = 0;
             do {
-                if (Func_4d2a30(type, i) == model)
+                if (Func_4d2a30(type, i) == modelId)
                     return true;
                 i++;
             } while (i < Func_4d2a20(type));
@@ -485,17 +490,17 @@ bool Func_4a0f90(int model, CVehicle* e) {
         return false;
     }
     if (!(flags & 0x100) && (flags & 0x7c00) == 0x4400) {
-        if (e->m_vehicleAudio.m_AuSettings.RadioType != 0)
+        if (vehicle->m_vehicleAudio.m_AuSettings.RadioType != 0)
             return false;
-        if (e->m_vehicleAudio.m_AuSettings.BassSetting != 1)
+        if (vehicle->m_vehicleAudio.m_AuSettings.BassSetting != 1)
             return true;
-        if (e->m_vehicleLowerFlagBytes[2] & 0x10)
+        if (vehicle->m_vehicleLowerFlagBytes[2] & 0x10)
             return true;
         return false;
     }
-    // 18 model ids in the entity's model info (+0x2d6)
+    // 18 modelId ids in the entity's modelId info (+0x2d6)
     for (int i = 0; i < 0x12; i++) {
-        if (emi->m_anUpgrades[i] == model)
+        if (emi->m_anUpgrades[i] == modelId)
             return true;
     }
     return false;
@@ -503,7 +508,7 @@ bool Func_4a0f90(int model, CVehicle* e) {
 
 // model index in edi (no stack argument), so the original calls it register-style
 // 0x4a1060
-void Func_4a1060() {
+void BuyCarMod() {
     int model;
     __asm { mov model, edi }
     CVehicle* veh = FindPlayerVehicle(-1, false);
@@ -542,47 +547,42 @@ void Func_4a1060() {
 }
 
 // 0x4a1180
-void Func_4a1180(int a0) { g_b0eae4 = a0; }
+void SetCurrentShopProperty(int property) { CShopping::ms_pCurrentProperty = property; }
 
-char g_b0eac1_4a2; // 0xb0eac1
-int gShopItemIds_b0f5d8[0x230]; // 0xb0f5d8
-char gHasBought[0x230]; // 0xb0eae8 name: Android CShopping::ms_bHasBought
-extern unsigned char gPlayerIndex; // 0xc100bc
-extern CClothes gSavedClothes;          // 0xb12040 (the player's clothes saved before the shop; 0x78 bytes, gta-reversed CPedClothesDesc)
+char CShopping::ms_clothesHaveBeenStored; // 0xb0eac1
+unsigned int CShopping::ms_keys[0x230]; // 0xb0f5d8
+bool CShopping::ms_bHasBought[0x230]; // 0xb0eae8 name: Android CShopping::ms_bHasBought
 // saves a 0x78-byte block of the current player's ped (+0x480, its +0x4) and sets the flag 0xb0eac1
 // 0x4a1190
-void Func_4a1190() {
+void StoreShopClothesState() {
     CPlayerPed* ped = gPlayerInfos[gPlayerIndex].m_ped;
     CPlayerPedData* p = ped->m_playerData;
     gSavedClothes = *p->m_pPedClothesDesc;
-    g_b0eac1_4a2 = 1;
+    CShopping::ms_clothesHaveBeenStored = 1;
 }
 
-short g_b0eac4[15]; // 0xb0eac4 15 model slots (-1 = none)
-signed char g_b0eaa8[25]; // 0xb0eaa8 25 flags (> 0 = set)
-void SetModelIsDeletable(int modelId);                                 // 0x40a060
-void LoadAllRequestedModels(bool onlyPriority);                        // 0x40fc00
-void RequestVehicleUpgrade(int id, int flags);                     // 0x409010
+short CShopping::ms_storedVehicleMods[15]; // 0xb0eac4 15 model slots (-1 = none)
+signed char CShopping::ms_componentDamageState[25]; // 0xb0eaa8 25 flags (> 0 = set)
 
 // 0x4a1350
-void Func_4a1350_96c() {
+void RestoreShopVehicleMods() {
     CVehicle* v = FindPlayerVehicle(-1, false);
     for (int i = 0; i < 15; i++) {
         short* slot = &v->m_anUpgrades[0] + i;
         if (*slot != -1)
             v->RemoveVehicleUpgrade(*slot);
-        *slot = g_b0eac4[i];
-        if (g_b0eac4[i] != -1)
-            RequestVehicleUpgrade(g_b0eac4[i], 10);
+        *slot = CShopping::ms_storedVehicleMods[i];
+        if (CShopping::ms_storedVehicleMods[i] != -1)
+            RequestVehicleUpgrade(CShopping::ms_storedVehicleMods[i], 10);
     }
     LoadAllRequestedModels(false);
     v->SetupUpgradesAfterLoad();
     for (int i = 0; i < 15; i++)
-        if (g_b0eac4[i] != -1)
-            SetModelIsDeletable(g_b0eac4[i]);
+        if (CShopping::ms_storedVehicleMods[i] != -1)
+            SetModelIsDeletable(CShopping::ms_storedVehicleMods[i]);
     if (v->m_nVehicleType == 0) {
         for (int i = 0; i < 25; i++) {
-            signed char c = g_b0eaa8[i];
+            signed char c = CShopping::ms_componentDamageState[i];
             if (c <= 0)
                 continue;
             switch (i - 2) { // the original's jump table; i starts at -2 there
@@ -612,61 +612,47 @@ void Func_4a1350_96c() {
 }
 
 // marks the shop item with that id (the original writes the flag before the array when unknown, sic)
-static inline int FindShopItem_4a1(int id) {
+static inline int GetShopItemIndexInline(int id) {
     for (int i = 0; i < 0x230; i++)
-        if (gShopItemIds_b0f5d8[i] == id)
+        if (CShopping::ms_keys[i] == id)
             return i;
     return -1;
 }
 // 0x4a15a0
-void Func_4a15a0(int id) { gHasBought[FindShopItem_4a1(id)] = true; }
+void SetShopItemBought(int id) { CShopping::ms_bHasBought[GetShopItemIndexInline(id)] = true; }
 
-FILE* FileOpen(const char* name, const char* mode);  // 0x5488a0
-int FileClose(FILE* f);                              // 0x548970
-unsigned HashKeyUpper(const char* s);                // 0x54d090
-int FindWeaponType(const char* name);                // 0x7772a0
-CBaseModelInfo* GetModelInfoByName(const char* name, int* id); // 0x4cf9a0
-int gNumBuyableItems; // 0xb11b58 name: Android CShopping::ms_numBuyableItems
-signed char gShopItemStats_b0ed18[0x230][4]; // 0xb0ed18 stat, value, stat, value
+unsigned int CShopping::ms_numBuyableItems; // 0xb11b58 name: Android CShopping::ms_numBuyableItems
+signed char CShopping::ms_statModifiers[0x230][4]; // 0xb0ed18 stat, value, stat, value
 
 // forward declarations for the 0x4a1b80 / 0x4a1fe0 drafts (defined further down in this file or in other units)
-char gString[24]; // 0xb12020 current shop name (24: the next global is gNumItemsInShop)
-int gNumItemsInShop; // 0xb12038 (name: Android CShopping::ms_numItemsInShop) count of entries written to g_b11b60
-int g_b11b60[300]; // 0xb11b60 result list
-unsigned int gPriceSectionLoaded; // 0xb12010 name: Android CShopping::ms_priceSectionLoaded
-ShopLayoutEntry g_b0ff38_ent[300]; // 0xb0ff38 layout table, 0x18-byte entries (id first, value at +4); 300 entries: gap to next global 0xb11b58 = 7200 bytes
-int gPriceModifiers[20][2]; // 0xb0fe98 (name: Android CShopping::ms_priceModifiers) 8-byte entries (id, value); 20 entries: gap to next global 0xb0ff38 = 160 bytes
-void AddSignedStatDelta(int stat, float value); // 0x573ee0
-void SuspendCounter();                          // 0x57a7e0
-void ResumeCounter();                           // 0x57a810
-int Func_4a09a0(int key);                       // 0x4a09a0
-int ResolveNameToKey(const char* tok, int n);        // 0x4a09d0
-void Func_4a1ef0(int a, int b);                 // 0x4a1ef0
-void Func_4a1f60(int a, char b);                // 0x4a1f60
-void Func_4a1850_lb8(const char* name);         // 0x4a1850
-int Func_5bbd20(int a);                         // 0x5bbd20
+char CShopping::ms_shopLoaded[24]; // 0xb12020 current shop name (24: the next global is CShopping::ms_numItemsInShop)
+int CShopping::ms_numItemsInShop; // 0xb12038 (name: Android CShopping::ms_numItemsInShop) count of entries written to CShopping::ms_shopContents
+unsigned int CShopping::ms_shopContents[300]; // 0xb11b60 result list
+int CShopping::ms_priceSectionLoaded; // 0xb12010 name: Android CShopping::ms_priceSectionLoaded
+ShopLayoutEntry CShopping::ms_prices[300]; // 0xb0ff38 layout table, 0x18-byte entries (id first, value at +4); 300 entries: gap to next global 0xb11b58 = 7200 bytes
+int CShopping::ms_priceModifiers[20][2]; // 0xb0fe98 (name: Android CShopping::ms_priceModifiers) 8-byte entries (id, value); 20 entries: gap to next global 0xb0ff38 = 160 bytes
 
 // 0x4a1b80
 // Loads the shop list for `name` from data\shopping.dat ("shops" section, then the section
 // named `name`): "type" lines set the current item type, "item" lines add an item id.
-// "bought" instead copies the flagged items of the current layout into g_b11b60.
-void Func_4a1b80(char* name) {
-    if (_stricmp(name, gString) == 0)
+// "bought" instead copies the flagged items of the current layout into CShopping::ms_shopContents.
+void LoadShop(char* name) {
+    if (_stricmp(name, CShopping::ms_shopLoaded) == 0)
         return;
-    strcpy(gString, name);
-    gNumItemsInShop = 0;
+    strcpy(CShopping::ms_shopLoaded, name);
+    CShopping::ms_numItemsInShop = 0;
     if (_stricmp("bought", name) == 0) {
-        for (int i = 0; i < g_b12014_4a2; i++) {
-            ShopLayoutEntry* slot = g_b0ff38_ent + i;
-            if (gHasBought[FindShopItem_4a1(slot->id)])
-                g_b11b60[gNumItemsInShop++] = slot->id;
+        for (int i = 0; i < CShopping::ms_numPrices; i++) {
+            ShopLayoutEntry* slot = CShopping::ms_prices + i;
+            if (CShopping::ms_bHasBought[GetShopItemIndexInline(slot->id)])
+                CShopping::ms_shopContents[CShopping::ms_numItemsInShop++] = slot->id;
         }
         return;
     }
     SuspendCounter();
     FILE* f = FileOpen("data\\shopping.dat", "r");
-    if (FindShopSection_4a0df0(f, "shops"))
-        FindShopSection_4a0df0(f, name);
+    if (FindShopSection(f, "shops"))
+        FindShopSection(f, name);
     for (char* l = LoadLine(f); l; l = LoadLine(f)) {
         if (*l == '#' || *l == '\0')
             continue;
@@ -676,54 +662,52 @@ void Func_4a1b80(char* name) {
         if (!strcmp(tok, "type")) {
             char buf[32];
             strcpy(buf, strtok(NULL, " \t"));
-            Func_4a1850_lb8(buf);
+            LoadShopPrices(buf);
         } else if (!strcmp(tok, "item")) {
-            unsigned int id = ResolveNameToKey(strtok(NULL, " \t"), (int)gPriceSectionLoaded);
-            if (gPriceSectionLoaded == 1 && !Func_4a0f90((int)id, FindPlayerVehicle(-1, false)))
+            unsigned int id = ResolveNameToKey(strtok(NULL, " \t"), (int)CShopping::ms_priceSectionLoaded);
+            if (CShopping::ms_priceSectionLoaded == 1 && !IsValidModForVehicle((int)id, FindPlayerVehicle(-1, false)))
                 continue;
-            g_b11b60[gNumItemsInShop++] = id;
+            CShopping::ms_shopContents[CShopping::ms_numItemsInShop++] = id;
         }
     }
     FileClose(f);
     ResumeCounter();
 }
 
-extern float g_91521c_tbl[7]; // 0x91521c (defined below)
-extern int gZonesCurrLevel;          // 0xc3099c
 
 // 0x4a1fe0
 // Applies the purchase of layout entry `id`: charges the player, applies the item's stat
-// modifiers, then does the per-category effect (switch on gPriceSectionLoaded).
-void Func_4a1fe0(int id, int unused) { // the script caller (0x4711e8) pushes a second argument (0)
+// modifiers, then does the per-category effect (switch on CShopping::ms_priceSectionLoaded).
+void BuyShopItem(int id, int unused) { // the script caller (0x4711e8) pushes a second argument (0)
     int slotIdx = 0;
-    if (g_b12014_4a2 > 0) {
-        ShopLayoutEntry* p = g_b0ff38_ent;
-        for (; slotIdx < g_b12014_4a2; slotIdx++, p++)
+    if (CShopping::ms_numPrices > 0) {
+        ShopLayoutEntry* p = CShopping::ms_prices;
+        for (; slotIdx < CShopping::ms_numPrices; slotIdx++, p++)
             if (p->id == id)
                 break;
     }
-    if (slotIdx >= g_b12014_4a2)
+    if (slotIdx >= CShopping::ms_numPrices)
         slotIdx = -1;
-    ShopLayoutEntry* slot = g_b0ff38_ent + slotIdx;
-    int shopIdx = FindShopItem_4a1(slot->id);
+    ShopLayoutEntry* slot = CShopping::ms_prices + slotIdx;
+    int shopIdx = GetShopItemIndexInline(slot->id);
 
     unsigned int player = gPlayerIndex;
     CPlayerPed* ped = gPlayerInfos[player].m_ped;
     int* block = ped->m_playerData->m_pPedClothesDesc->field_0;
-    if (g_b0eac1_4a2)
+    if (CShopping::ms_clothesHaveBeenStored)
         block = gSavedClothes.field_0;
 
-    int price = (int)((double)slot->field_4 * g_91521c_tbl[gZonesCurrLevel]);
+    int price = (int)((double)slot->field_4 * gPriceMultipliers[gZonesCurrLevel]);
     gPlayerInfos[player].m_nMoney -= price;
-    Func_4a1ef0(gShopItemStats_b0ed18[shopIdx][0], gShopItemStats_b0ed18[shopIdx][1]);
-    Func_4a1ef0(gShopItemStats_b0ed18[shopIdx][2], gShopItemStats_b0ed18[shopIdx][3]);
+    IncrementShopStat(CShopping::ms_statModifiers[shopIdx][0], CShopping::ms_statModifiers[shopIdx][1]);
+    IncrementShopStat(CShopping::ms_statModifiers[shopIdx][2], CShopping::ms_statModifiers[shopIdx][3]);
     AddSignedStatDelta(0x3e, (float)price);
-    gHasBought[shopIdx] = 1;
+    CShopping::ms_bHasBought[shopIdx] = 1;
 
-    switch (gPriceSectionLoaded) {
+    switch (CShopping::ms_priceSectionLoaded) {
         case 1:
             AddSignedStatDelta(0x37, (float)price);
-            Func_4a1060();
+            BuyCarMod();
             return;
         case 2:
             AddSignedStatDelta(0x37, (float)price);
@@ -731,7 +715,7 @@ void Func_4a1fe0(int id, int unused) { // the script caller (0x4711e8) pushes a 
         case 4:
             AddSignedStatDelta(0xe, (float)price);
             if (block[slot->field_c + 10] != 0)
-                Func_4a1f60(Func_4a09a0(block[slot->field_c + 10]), 0);
+                UpdateShopStats(GetShopItemIndex(block[slot->field_c + 10]), 0);
             ped->m_playerData->m_pPedClothesDesc->Func_5bbec0(id, slot->field_8, slot->field_c);
             if (Func_5bbd20(slot->field_c) == 0 || Func_5bbd20(slot->field_c) == 3 || Func_5bbd20(slot->field_c) == 1 ||
                 Func_5bbd20(slot->field_c) == 7 || Func_5bbd20(slot->field_c) == 8) {
@@ -742,7 +726,7 @@ void Func_4a1fe0(int id, int unused) { // the script caller (0x4711e8) pushes a 
         case 5:
             AddSignedStatDelta(0x1f, (float)price);
             if (block[slot->field_c + 10] != 0)
-                Func_4a1f60(Func_4a09a0(block[slot->field_c + 10]), 0);
+                UpdateShopStats(GetShopItemIndex(block[slot->field_c + 10]), 0);
             ped->m_playerData->m_pPedClothesDesc->Func_5bbec0(id, slot->field_8, slot->field_c);
             FindPlayerWanted(-1)->ClearWantedLevelAndGoOnParole();
             return;
@@ -772,21 +756,21 @@ void Func_4a1fe0(int id, int unused) { // the script caller (0x4711e8) pushes a 
 // data\shopping.dat "prices" section: per item type (section name) the item key / model / weapon,
 // and two stat modifiers
 // 0x4a2350
-void LoadShopPrices() {
+void InitShopping() {
     int type = 0;
     int id;
-    g_b12014_4a2 = 0;
-    gNumPriceModifiers = 0;
-    gNumBuyableItems = 0;
-    g_b0eac1_4a2 = 0;
+    CShopping::ms_numPrices = 0;
+    CShopping::ms_numPriceModifiers = 0;
+    CShopping::ms_numBuyableItems = 0;
+    CShopping::ms_clothesHaveBeenStored = 0;
     for (int i = 0; i < 0x230; i++)
-        gShopItemIds_b0f5d8[i] = 0;
-    memset(gHasBought, 0, 0x230);
+        CShopping::ms_keys[i] = 0;
+    memset(CShopping::ms_bHasBought, 0, 0x230);
     FILE* f = FileOpen("data\\shopping.dat", "r");
-    FindShopSection_4a0df0(f, "prices");
-    gNumBuyableItems = 0;
-    for (char* sec = NextShopSection_4a0e90(f); sec; sec = NextShopSection_4a0e90(f)) {
-        for (type = 0; _stricmp(sec, gShopSectionNames[type]);)
+    FindShopSection(f, "prices");
+    CShopping::ms_numBuyableItems = 0;
+    for (char* sec = GetNextShopSection(f); sec; sec = GetNextShopSection(f)) {
+        for (type = 0; _stricmp(sec, CShopping::ms_sectionNames[type]);)
             if (++type > 10) {
                 type = -1;
                 break;
@@ -805,9 +789,9 @@ void LoadShopPrices() {
                 id = -1;
                 GetModelInfoByName(t, &id);
             }
-            int n = gNumBuyableItems;
-            gShopItemIds_b0f5d8[n] = id;
-            gHasBought[n] = 0;
+            int n = CShopping::ms_numBuyableItems;
+            CShopping::ms_keys[n] = id;
+            CShopping::ms_bHasBought[n] = 0;
             strtok(0, " \t,");
             if (type > 3) {
                 if (type < 7) {
@@ -820,12 +804,12 @@ void LoadShopPrices() {
             char* v1 = strtok(0, " \t,");
             char* s2 = strtok(0, " \t,");
             char* v2 = strtok(0, " \t,");
-            n = gNumBuyableItems;
-            gShopItemStats_b0ed18[n][0] = (signed char)GetShopStatIndex_4a0a70(s1);
-            gShopItemStats_b0ed18[n][2] = (signed char)GetShopStatIndex_4a0a70(s2);
-            gShopItemStats_b0ed18[gNumBuyableItems][1] = (signed char)atoi(v1);
-            gShopItemStats_b0ed18[gNumBuyableItems][3] = (signed char)atoi(v2);
-            gNumBuyableItems++;
+            n = CShopping::ms_numBuyableItems;
+            CShopping::ms_statModifiers[n][0] = (signed char)GetChangingStatIndex(s1);
+            CShopping::ms_statModifiers[n][2] = (signed char)GetChangingStatIndex(s2);
+            CShopping::ms_statModifiers[CShopping::ms_numBuyableItems][1] = (signed char)atoi(v1);
+            CShopping::ms_statModifiers[CShopping::ms_numBuyableItems][3] = (signed char)atoi(v2);
+            CShopping::ms_numBuyableItems++;
         }
     }
     FileClose(f);
@@ -839,7 +823,7 @@ bool CBox::IsPointInside(CVector* p) {
 }
 
 // 0x4a26f0
-void Func_4a26f0(char a0) { g_b120c0 = a0; }
+void SetStuntJumpsActive(char active) { CStuntJumpManager::m_bActive = active; }
 
 // the pool's members, out of line (ObjectPool<CStuntJump>, 0x44-byte slots)
 // 0x4a2700 target: ?IsFreeAt@?$ObjectPool@UCStuntJump@@@@QAE_NH@Z
@@ -856,27 +840,19 @@ template void ObjectPool<CStuntJump>::SetIdAt(int i, unsigned char id);
 template void ObjectPool<CStuntJump>::Flush();
 template ObjectPool<CStuntJump>* ObjectPool<CStuntJump>::ScalarDeleting(char flags);
 
-extern char g_b120c0;                                                                                               // 0xb120c0
-extern float gTimeScale;                                                                                            // 0xc0fd58
-unsigned GetTimeElapsedInMilliseconds();                                                                                             // 0x41cbe0
-void IncrementStat(unsigned short stat, float v);                                                                   // 0x572cd0
-void SetHelpMessage(const char* text, char quick, bool permanent, bool addToBrief);                                 // 0x594cb0
-void Func_6ccd40(char* text, int time, unsigned short style);                                                       // 0x6ccd40
-void Func_6cc080(const char* text, int time, unsigned short style, int n1, int n2, int n3, int n4, int n5, int n6); // 0x6cc080
-extern CText gText;                                                                                                 // 0x949960
 
 // unique stunt jumps: start when the player's vehicle is fast in a start box, slow motion and a
 // jump camera; reward when it lands in the landing box
 // 0x4a2820
-void Func_4a2820() {
-    if (!gStuntJumpPool || gReplayMode == 1)
+void UpdateStuntJumps() {
+    if (!CStuntJumpManager::mp_poolStuntJumps || gReplayMode == 1)
         return;
     CPlayerPed* ped = FindPlayerPed(-1);
     CPlayerInfo& info = gPlayerInfos[gPlayerIndex];
     CVehicle* veh = ped->m_pVehicle;
-    switch (gStuntJumpState) {
+    switch (CStuntJumpManager::m_jumpState) {
         case 0: {
-            if (!g_b120c0 || info.m_nPlayerState || !(ped->m_nPedFlags & 0x100) || !veh)
+            if (!CStuntJumpManager::m_bActive || info.m_nPlayerState || !(ped->m_nPedFlags & 0x100) || !veh)
                 return;
             CVehicle* v = veh;
             if (v->GetVehicleAppearance() == 4 || veh->m_driver != ped || v->GetVehicleAppearance() == 5 || v->GetVehicleAppearance() == 3 ||
@@ -885,16 +861,16 @@ void Func_4a2820() {
             float speed = ((CPhysical*)veh)->m_vecMoveSpeed.Magnitude() * 50.0;
             if (speed < 20.0f)
                 return;
-            ObjectPool<CStuntJump>* pool = gStuntJumpPool;
+            ObjectPool<CStuntJump>* pool = CStuntJumpManager::mp_poolStuntJumps;
             for (int i = 0; i < 0x100; i++) {
                 if (pool->flags[i].free)
                     continue;
                 CStuntJump* j = pool->GetAt(i);
                 if (j->start.IsPointInside(((CPlaceable*)veh)->GetPosition())) {
-                    gStuntJumpState = 1;
-                    gActiveStuntJump = j;
-                    gStuntJumpTimer = 0;
-                    gStuntJumpHitReward = 0;
+                    CStuntJumpManager::m_jumpState = 1;
+                    CStuntJumpManager::mp_Active = j;
+                    CStuntJumpManager::m_iTimer = 0;
+                    CStuntJumpManager::m_bHitReward = 0;
                     if (!j->found) {
                         j->found = 1;
                         IncrementStat(0x90, 1.0f);
@@ -902,22 +878,22 @@ void Func_4a2820() {
                     gTimeScale = 0.3f;
                     CVector zero;
                     zero.x = zero.y = zero.z = 0.0f;
-                    gCamera.SetCamPositionForFixedMode(&gActiveStuntJump->camera, &zero);
+                    gCamera.SetCamPositionForFixedMode(&CStuntJumpManager::mp_Active->camera, &zero);
                     gCamera.TakeControl((CPhysical*)veh, 0xf, 2, 1);
-                    pool = gStuntJumpPool;
+                    pool = CStuntJumpManager::mp_poolStuntJumps;
                 }
             }
             return;
         }
         case 1: {
-            if (!gActiveStuntJump) {
-                gStuntJumpState = 0;
+            if (!CStuntJumpManager::mp_Active) {
+                CStuntJumpManager::m_jumpState = 0;
                 return;
             }
             bool end = false;
             int before;
-            if ((char)veh->m_numCollidedEntities && gStuntJumpTimer >= 100) {
-                gStuntJumpState = 2;
+            if ((char)veh->m_numCollidedEntities && CStuntJumpManager::m_iTimer >= 100) {
+                CStuntJumpManager::m_jumpState = 2;
                 before = 0;
             } else {
                 if (info.m_nPlayerState)
@@ -926,16 +902,16 @@ void Func_4a2820() {
                     end = true;
                 if (((char)veh->m_typeStatus & 0xf8) == 0x28 || ((char)veh->m_vehicleFlagBytes[3] & 0x40) || (veh->m_physicalFlags & 0x100))
                     end = true;
-                if (gActiveStuntJump->end.IsPointInside(((CPlaceable*)veh)->m_matrix ? &((CPlaceable*)veh)->m_matrix->pos : (CVector*)&((CPlaceable*)veh)->m_placement)) // GetPosition (0x404b30) inlined here
-                    gStuntJumpHitReward = 1;
+                if (CStuntJumpManager::mp_Active->end.IsPointInside(((CPlaceable*)veh)->m_matrix ? &((CPlaceable*)veh)->m_matrix->pos : (CVector*)&((CPlaceable*)veh)->m_placement)) // GetPosition (0x404b30) inlined here
+                    CStuntJumpManager::m_bHitReward = 1;
                 if (end) {
-                    gStuntJumpState = 2;
+                    CStuntJumpManager::m_jumpState = 2;
                     before = 0;
                 } else
-                    before = gStuntJumpTimer;
+                    before = CStuntJumpManager::m_iTimer;
             }
-            gStuntJumpTimer = before + GetTimeElapsedInMilliseconds();
-            if (gStuntJumpTimer > 1000 && before <= 1000 && FindPlayerVehicle(-1, false)) {
+            CStuntJumpManager::m_iTimer = before + GetTimeElapsedInMilliseconds();
+            if (CStuntJumpManager::m_iTimer > 1000 && before <= 1000 && FindPlayerVehicle(-1, false)) {
                 CPed* p = FindPlayerVehicle(-1, false)->PickRandomPassenger();
                 if (p)
                     p->Say(0x25, 0, 1.0f, 0, 0, 0);
@@ -943,29 +919,29 @@ void Func_4a2820() {
             return;
         }
         case 2: {
-            gStuntJumpTimer += GetTimeElapsedInMilliseconds();
-            if (gStuntJumpTimer < 300)
+            CStuntJumpManager::m_iTimer += GetTimeElapsedInMilliseconds();
+            if (CStuntJumpManager::m_iTimer < 300)
                 return;
             gTimeScale = 1.0f;
             gCamera.RestoreWithJumpCut();
-            if (gStuntJumpHitReward && !gActiveStuntJump->done) {
-                gActiveStuntJump->done = 1;
-                gNumStuntJumpsCompleted++;
+            if (CStuntJumpManager::m_bHitReward && !CStuntJumpManager::mp_Active->done) {
+                CStuntJumpManager::mp_Active->done = 1;
+                CStuntJumpManager::m_iNumCompleted++;
                 IncrementStat(0x91, 1.0f);
-                int reward = gNumStuntJumpsCompleted == gUSJCount ? 10000 : gActiveStuntJump->reward;
+                int reward = CStuntJumpManager::m_iNumCompleted == CStuntJumpManager::m_iNumJumps ? 10000 : CStuntJumpManager::mp_Active->reward;
                 info.m_nMoney += reward;
                 AudioEngine.ReportFrontendAudioEvent(0x2b, 0.0f, 1.0f);
                 char* t = gText.Get("USJ");
                 if (t)
                     Func_6ccd40(t, 5000, 4);
-                if (gNumStuntJumpsCompleted == gUSJCount && (t = gText.Get("USJ_ALL")) != 0)
+                if (CStuntJumpManager::m_iNumCompleted == CStuntJumpManager::m_iNumJumps && (t = gText.Get("USJ_ALL")) != 0)
                     SetHelpMessage(t, 0, 0, 0);
                 t = gText.Get("REWARD");
                 if (t)
                     Func_6cc080(t, 6000, 5, reward, -1, -1, -1, -1, -1);
             }
-            gStuntJumpState = 0;
-            gActiveStuntJump = 0;
+            CStuntJumpManager::m_jumpState = 0;
+            CStuntJumpManager::mp_Active = 0;
             return;
         }
     }
@@ -986,7 +962,7 @@ CStuntJumpPool::CStuntJumpPool(unsigned count, int unused) {
     }
 }
 // 0x4a2d80
-void Func_4a2d80() {
+void InitStuntJumps() {
     ObjectPool<CStuntJump>* p = new ObjectPool<CStuntJump>;
     if (p) {
         p->objects = (CStuntJump*)new char[0x100 * 0x44];
@@ -999,8 +975,8 @@ void Func_4a2d80() {
             p->flags[i].free = 1;
         }
     }
-    gStuntJumpPool = p;
-    g_b120c0 = 1;
+    CStuntJumpManager::mp_poolStuntJumps = p;
+    CStuntJumpManager::m_bActive = 1;
 }
 
 // 0x4a2d20 target: ?New@?$ObjectPool@UCStuntJump@@@@QAEPAUCStuntJump@@XZ
@@ -1008,61 +984,61 @@ template CStuntJump* ObjectPool<CStuntJump>::New();
 
 // adds an entry to the 0xb120b8 pool; its index, -1 when there is no pool or it is full
 // 0x4a2f50
-int Func_4a2f50(CBox* a, CBox* b, CVector* c, int d) {
-    if (!gStuntJumpPool)
+int AddStuntJump(CBox* start, CBox* end, CVector* camera, int reward) {
+    if (!CStuntJumpManager::mp_poolStuntJumps)
         return -1;
-    CStuntJump* p = gStuntJumpPool->New();
+    CStuntJump* p = CStuntJumpManager::mp_poolStuntJumps->New();
     if (!p)
         return -1;
-    p->start = *a;
-    p->end = *b;
-    p->camera = *c;
-    p->reward = d;
+    p->start = *start;
+    p->end = *end;
+    p->camera = *camera;
+    p->reward = reward;
     p->done = 0;
     p->found = 0;
-    gUSJCount++;
-    return p - gStuntJumpPool->objects;
+    CStuntJumpManager::m_iNumJumps++;
+    return p - CStuntJumpManager::mp_poolStuntJumps->objects;
 }
 
 // 0x4a2ea0 target: ?ScalarDeleting@?$ObjectPool@UCStuntJump@@@@QAEPAU1@D@Z
 
 // 0x4a3090
-void Func_4a3090() {
-    gPreRenderCount = 0;
-    gNumTagged = 0;
+void InitTags() {
+    CTagManager::ms_numTags = 0;
+    CTagManager::ms_numTagged = 0;
 }
 
 // 0x4a30d0
-void AddPreRenderEntity_4a30d0(CEntity* e) {
-    gTagDesc[gPreRenderCount].Entity = e;
-    gTagDesc[gPreRenderCount].Alpha = 0;
-    gPreRenderCount++;
+void AddTag(CEntity* e) {
+    CTagManager::ms_tagDesc[CTagManager::ms_numTags].Entity = e;
+    CTagManager::ms_tagDesc[CTagManager::ms_numTags].Alpha = 0;
+    CTagManager::ms_numTags++;
 }
 
 // 0x4a3000
 void ShutdownStuntJumps() {
     // `delete pool` with the pool's destructor (Flush): the inlined scalar deleting destructor keeps the
     // original's unused edi save; Flush + operator delete written out does not
-    if (gStuntJumpPool)
-        gStuntJumpPool->ScalarDeleting(1);
-    gStuntJumpPool = 0;
+    if (CStuntJumpManager::mp_poolStuntJumps)
+        CStuntJumpManager::mp_poolStuntJumps->ScalarDeleting(1);
+    CStuntJumpManager::mp_poolStuntJumps = 0;
 }
 
 // name: Android CTagManager::ShutdownForRestart
 // 0x4a30a0
 void ShutdownTagsForRestart() {
-    int i = gPreRenderCount;
+    int i = CTagManager::ms_numTags;
     while (i != 0) {
         i--;
-        gTagDesc[i].Alpha = 0;
+        CTagManager::ms_tagDesc[i].Alpha = 0;
     }
-    gNumTagged = 0;
+    CTagManager::ms_numTagged = 0;
 }
 
 // model info view: slot 1 (0x4cea50 / atomic 0x4cf590) returns the atomic info, slot 9 the type (1 atomic), flags at +0x12
 // atomic model with flag bits 11-14 == 6 and without bit 15 (on the atomic info)
 // 0x4a3130
-bool IsGlassBreakable(CEntity* e) {
+bool IsTag(CEntity* e) {
     CBaseModelInfo* mi = gModelInfos[e->m_modelIndex];
     if (mi->GetRwModelType() == 1)
         return (mi->m_nFlags & 0x7800) == 0x3000 && !(((CBaseModelInfo*)mi->AsAtomicModelInfoPtr())->m_nFlags & 0x8000);
@@ -1070,41 +1046,40 @@ bool IsGlassBreakable(CEntity* e) {
 }
 
 // 0x4a31b0
-void Func_4a31b0(RwObject* a0) { Func_766a40((void*)a0); }
+void GetTagAlphaOfAtomic(RwObject* atomic) { Func_766a40((void*)atomic); }
 
-static inline tTagDesc* FindPreRender_4a31(CEntity* e) {
-    for (int i = gPreRenderCount; i;) {
+static inline tTagDesc* FindTagDescInline(CEntity* e) {
+    for (int i = CTagManager::ms_numTags; i;) {
         i--;
-        if (gTagDesc[i].Entity == e)
-            return &gTagDesc[i];
+        if (CTagManager::ms_tagDesc[i].Entity == e)
+            return &CTagManager::ms_tagDesc[i];
     }
     return 0;
 }
-void SetAtomicFlags(RpAtomic* atomic, short flags); // 0x766a20
 // the entity's atomic gets the flags saved for it in the pre-render list
 // 0x4a31c0
-void SetupBreakableGlass(CEntity* e) {
+void ResetTagAlpha(CEntity* e) {
     RwObject* atomic = e->m_rwObject;
     if (!atomic)
         return;
-    SetAtomicFlags((RpAtomic*)atomic, FindPreRender_4a31(e)->Alpha); // sic: null when the entity isn't listed
+    SetAtomicFlags((RpAtomic*)atomic, FindTagDescInline(e)->Alpha); // sic: null when the entity isn't listed
 }
 
 // 0x4a3220
-int Func_4a3220() { return (int)((float)(unsigned)gNumTagged / (float)gPreRenderCount * 100.0); }
+int GetPercentageTagged() { return (int)((float)(unsigned)CTagManager::ms_numTagged / (float)CTagManager::ms_numTags * 100.0); }
 
-int gTagMaterialColour_b12590; // 0xb12590
+int gTagMaterialColour; // 0xb12590
 // graffiti tag atomic: first material colour from the tag state, geometry flag 0x40 (modulate colour)
 // 0x4a3290
 void SetupTagAtomic(RpAtomic* atomic) {
     RpGeometry* geo = atomic->geometry;
-    geo->matList.materials[1]->pipeline = (void*)(intptr_t)gTagMaterialColour_b12590; // sic: the colour goes into the +8 slot (RW: pipeline)
+    geo->matList.materials[1]->pipeline = (void*)(intptr_t)gTagMaterialColour; // sic: the colour goes into the +8 slot (RW: pipeline)
     geo->flags |= 0x40;
     SetAtomicFlags(atomic, 0);
 }
 
 // 0x4a32c0
-void RenderBreakableGlass_543(RwObject* atomic) {
+void RenderTagForPC(RwObject* atomic) {
     RwObject* rwAtomic = atomic;
     RpGeometry* geometry = ((RpAtomic*)rwAtomic)->geometry;
     RpMaterial* material = geometry->matList.materials[1];
@@ -1117,18 +1092,17 @@ void RenderBreakableGlass_543(RwObject* atomic) {
 }
 
 // 0x4a3680
-float Func_4a3680() { return gCurColours.m_fSpriteSize / 10.0; }
+float GetSpriteSize() { return gCurColours.m_fSpriteSize / 10.0; }
 
 // 0x4a36a0
-float Func_4a36a0() { return gCurColours.m_fSpriteBrightness / 10.0; }
+float GetSpriteBrightness() { return gCurColours.m_fSpriteBrightness / 10.0; }
 
 // 0x4a36c0
-float Func_4a36c0() { return gCurColours.m_fLightsOnGroundBrightness / 10.0; }
+float GetLightsOnGroundBrightness() { return gCurColours.m_fLightsOnGroundBrightness / 10.0; }
 
-bool IsPlayerInSpecialArea();     // 0x4449a0
 
 // 0x4a38c0
-char Func_4a38c0() {
+char LightForPeds() {
     unsigned phase = (gTimeMs >> 1) & 0x3fff;
     if (phase < 12000)
         return 2;
@@ -1136,7 +1110,7 @@ char Func_4a38c0() {
 }
 // light state by time (0 off/green, 1, 2), 0 in the special area; same-unit helper of 0x4a3b60
 // 0x4a3790
-char Func_4a3790() {
+char LightForCars1() {
     if (IsPlayerInSpecialArea())
         return 0;
     if (gCheatActive[30])
@@ -1151,7 +1125,7 @@ char Func_4a3790() {
 
 // the other direction's light state (2 until 6000, 0, 1, 2)
 // 0x4a37d0
-char Func_4a37d0() {
+char LightForCars2() {
     if (IsPlayerInSpecialArea())
         return 0;
     if (gCheatActive[30])
@@ -1168,7 +1142,7 @@ char Func_4a37d0() {
 
 // a blink phase: 1/3 alternating while the player is in the special area, else 0/1/2 by time
 // 0x4a3810
-char Func_4a3810() {
+char LightForCars1_Visual() {
     if (IsPlayerInSpecialArea()) { // byte ops on a char local: needed to match
         char r = (char)(gTimeMs >> 9);
         r &= 2;
@@ -1188,7 +1162,7 @@ char Func_4a3810() {
 }
 
 // 0x4a3860
-char Func_4a3860() {
+char LightForCars2_Visual() {
     if (IsPlayerInSpecialArea()) { // byte ops on a char local: needed to match
         char r = (char)(gTimeMs >> 9);
         r &= 2;
@@ -1211,7 +1185,7 @@ char Func_4a3860() {
 
 // whether the vehicle's link at +0x3a6 has flag 4 and the one at +0x3a4 hasn't (not vehicle kinds 3/5)
 // 0x4a38e0
-char Func_4a38e0(CVehicle* v) {
+char ShouldCarStopForBridge(CVehicle* v) {
     if (v->GetVehicleAppearance() == 3 || v->GetVehicleAppearance() == 5)
         return false;
     unsigned short a = v->m_autoPilot.m_nNextPathNodeInfo;
@@ -1226,7 +1200,7 @@ char Func_4a38e0(CVehicle* v) {
 }
 
 // one of the vehicle's links: 0 not at a light (or no stop), 1 stop, 2 the light is not red (don't stop)
-static inline int StopAtLink_4a3(CVehicle* v, unsigned short addr, CAutoPilotNodeAddress* nodeAt, signed char* dirAt, float limit, char force, bool needCar) {
+static inline int StopForLightAtLink(CVehicle* v, unsigned short addr, CAutoPilotNodeAddress* nodeAt, signed char* dirAt, float limit, char force, bool needCar) {
     if (addr == 0xffff || !gPaths.m_pPathNodes[addr >> 10])
         return needCar ? 2 : 0;
     CCarPathLink* link = &gPaths.m_pNaviNodes[addr >> 10][addr & 0x3ff];
@@ -1240,7 +1214,7 @@ static inline int StopAtLink_4a3(CVehicle* v, unsigned short addr, CAutoPilotNod
         return needCar ? 2 : 0;
     if (!faces && !link->node.IsNotEqual(nodeAt))
         return needCar ? 2 : 0;
-    if (!force && !(kind == 1 && Func_4a3790()) && !((link->flags & 3) == 2 && Func_4a37d0()))
+    if (!force && !(kind == 1 && LightForCars1()) && !((link->flags & 3) == 2 && LightForCars2()))
         return 2;
     CPlaceable* e = (CPlaceable*)v;
     CVector* pos = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
@@ -1255,19 +1229,18 @@ static inline int StopAtLink_4a3(CVehicle* v, unsigned short addr, CAutoPilotNod
 // whether the vehicle must stop for a traffic light on its current, next or old link
 // (behavioural: the original repeats the block three times; vehicle kinds 3/5 never stop)
 // 0x4a3b60
-char Func_4a3b60(CVehicle* v, char force) {
+char ShouldCarStopForLight(CVehicle* v, char force) {
     if (v->GetVehicleAppearance() == 3 || v->GetVehicleAppearance() == 5)
         return false;
-    int r = StopAtLink_4a3(v, v->m_autoPilot.m_nCurrentPathNodeInfo, &v->m_autoPilot.m_currentAddress, &v->m_autoPilot.field_25, 12.0f, force, false);
+    int r = StopForLightAtLink(v, v->m_autoPilot.m_nCurrentPathNodeInfo, &v->m_autoPilot.m_currentAddress, &v->m_autoPilot.field_25, 12.0f, force, false);
     if (!r)
-        r = StopAtLink_4a3(v, v->m_autoPilot.m_nNextPathNodeInfo, &v->m_autoPilot.m_startingRouteNode, &v->m_autoPilot.field_26, 12.0f, force, false);
+        r = StopForLightAtLink(v, v->m_autoPilot.m_nNextPathNodeInfo, &v->m_autoPilot.m_startingRouteNode, &v->m_autoPilot.field_26, 12.0f, force, false);
     if (!r)
-        r = StopAtLink_4a3(v, v->m_autoPilot.m_nPreviousPathNodeInfo, &v->m_autoPilot.m_endingRouteNode, &v->m_autoPilot.field_24, 6.0f, force, true);
+        r = StopForLightAtLink(v, v->m_autoPilot.m_nPreviousPathNodeInfo, &v->m_autoPilot.m_endingRouteNode, &v->m_autoPilot.field_24, 6.0f, force, true);
     return r == 1;
 }
 
-float GetATanOfXY(float x, float y); // 0x54cbd0
-static inline CMatrixLink* GetMatrix_4a3(CPlaceable* e) {
+static inline CMatrixLink* EnsureMatrix(CPlaceable* e) {
     if (!e->m_matrix) {
         e->AllocateMatrix();
         e->m_placement.UpdateMatrix(e->m_matrix);
@@ -1276,45 +1249,30 @@ static inline CMatrixLink* GetMatrix_4a3(CPlaceable* e) {
 }
 // heading of the matrix's up vector, degrees
 // 0x4a3a00
-float Func_4a3a00(CPlaceable* e) { return GetATanOfXY(GetMatrix_4a3(e)->up.x, GetMatrix_4a3(e)->up.y) * (180.0f / PI); } // the original constant (one float ulp below 180/pi)
+float FindOrientationForTrafficLightType(CPlaceable* e) { return GetATanOfXY(EnsureMatrix(e)->up.x, EnsureMatrix(e)->up.y) * (180.0f / PI); } // the original constant (one float ulp below 180/pi)
 
 // 1 when the heading is within (60, 150) or (240, 330), else 2
 // 0x4a3a70
-int Func_4a3a70(CPlaceable* e) {
-    float h = Func_4a3a00(e);
+int FindTrafficLightType(CPlaceable* e) {
+    float h = FindOrientationForTrafficLightType(e);
     if (h > 60.0 && h < 150.0f || h > 240.0 && h < 330.0f)
         return 1;
     return 2;
 }
 
 // 0x4a3ae0
-bool IsTrafficLight(int a0) {
-    if (a0 != g_93fd7c && a0 != g_93fd80 && a0 != MI_TRAFFICLIGHTS_MIAMI && a0 != g_93fd88 && a0 != MI_TRAFFICLIGHTS_TWOVERTICAL && a0 != MI_TRAFFICLIGHTS_3 && a0 != MI_TRAFFICLIGHTS_4 && a0 != MI_TRAFFICLIGHTS_GAY && a0 != MI_TRAFFICLIGHTS_5) {
+bool IsMITrafficLight(int modelIndex) {
+    if (modelIndex != MI_TRAFFICLIGHTS && modelIndex != MI_TRAFFICLIGHTS_VERTICAL && modelIndex != MI_TRAFFICLIGHTS_MIAMI && modelIndex != MI_TRAFFICLIGHTS_VEGAS && modelIndex != MI_TRAFFICLIGHTS_TWOVERTICAL && modelIndex != MI_TRAFFICLIGHTS_3 && modelIndex != MI_TRAFFICLIGHTS_4 && modelIndex != MI_TRAFFICLIGHTS_GAY && modelIndex != MI_TRAFFICLIGHTS_5) {
         return false;
     }
     return true;
 }
 
-extern float g_d0cffc;                                          // 0xd0cffc
-unsigned char gLightR_91526c[4] = {0, 255, 255}; // 0x91526c by light state (green, amber, red)
-unsigned char gLightG_915270[16] = {255, 128, 0, 0, 10, 215, 163, 57, 10, 215, 163, 60, 228, 56, 222, 65}; // 0x915270
-unsigned char gLightB_b12598[4]; // 0xb12598
-CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b3320 m * v plus the position
-void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
-                    CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
-                    char checkObstacles, char unk, float angle, char longDistance, float nearClip,
-                    char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
-void QueueMarker_750d70(float x, float y, float z, float rx, float ry, float rz, float ux, float uy, float uz,
-                        float wx, float wy, float wz, unsigned char type, unsigned char b35, unsigned char b36,
-                        unsigned char b37); // 0x750d70
-bool StoreStaticShadow(uintptr_t id, unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
-                       short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist, float scale,
-                       float drawDist, char temporary, float upDist); // 0x74b1d0
-void QueueQuad_7511e0(CVector p0, CVector p1, CVector p2, CVector p3, float u0, float v0, float u1, float v1, float u2,
-                      float v2, float u3, float v3, unsigned char type, unsigned char r, unsigned char g,
-                      unsigned char b, float maxDist); // 0x7511e0
+unsigned char aTrafficLightColoursR[4] = {0, 255, 255}; // 0x91526c by light state (green, amber, red)
+unsigned char aTrafficLightColoursG[16] = {255, 128, 0, 0, 10, 215, 163, 57, 10, 215, 163, 60, 228, 56, 222, 65}; // 0x915270
+unsigned char aTrafficLightColoursB[4]; // 0xb12598
 
-static inline CVector V_4a4(float x, float y, float z) {
+static inline CVector MakeVec3(float x, float y, float z) {
     CVector v;
     v.x = x;
     v.y = y;
@@ -1329,15 +1287,15 @@ static inline CVector V_4a4(float x, float y, float z) {
 void DisplayActualLight(CPlaceable* e) {
     unsigned char markerBase = 1;
     CEntity* ent = (CEntity*)e; // the traffic light object
-    CMatrix* m = GetMatrix_4a3(e);
+    CMatrix* m = EnsureMatrix(e);
     if (m->at.z < 0.96f || (ent->m_flags & 0x200))
         return;
     int model = ent->m_modelIndex;
     if (model == MI_TRAFFICLIGHTS_3 || model == MI_TRAFFICLIGHTS_4 || model == MI_TRAFFICLIGHTS_5 || model == MI_TRAFFICLIGHTS_GAY || model == MI_TRAFFICLIGHTS_MIAMI)
         markerBase = 13;
-    unsigned state = Func_4a3a70(e) == 1 ? (unsigned char)Func_4a3810() : (unsigned char)Func_4a3860();
+    unsigned state = FindTrafficLightType(e) == 1 ? (unsigned char)LightForCars1_Visual() : (unsigned char)LightForCars2_Visual();
     CBaseModelInfo* mi = gModelInfos[model];
-    m = GetMatrix_4a3(e);
+    m = EnsureMatrix(e);
     float d = m->up.y * gCamera.m_cameraMatrix.up.y + gCamera.m_cameraMatrix.up.x * m->up.x + m->up.z * gCamera.m_cameraMatrix.up.z;
     bool facing = 0.0f < d;
     CVector sum;
@@ -1348,7 +1306,7 @@ void DisplayActualLight(CPlaceable* e) {
         if (fx->type)
             continue;
         CVector lp;
-        MultiplyMatrixWithVector(&lp, GetMatrix_4a3(e), &fx->pos);
+        MultiplyMatrixWithVector(&lp, EnsureMatrix(e), &fx->pos);
         sum.x += lp.x;
         sum.y += lp.y;
         sum.z += lp.z;
@@ -1356,13 +1314,13 @@ void DisplayActualLight(CPlaceable* e) {
         if ((0.0f < fx->pos.y) == facing || c != state)
             continue;
         float k = (float)(gCurColours.m_fSpriteBrightness / 10.0) * 0.7f;
-        RegisterCorona((uintptr_t)e + i, 0, (unsigned char)(int)(gLightR_91526c[c] * k), (unsigned char)(int)(gLightG_915270[c] * k),
-                       (unsigned char)(int)(gLightB_b12598[c] * k), 0xff, &lp, (float)((float)(gCurColours.m_fSpriteSize / 10.0) * 1.75), 50.0f, 0, 0,
+        RegisterCorona((uintptr_t)e + i, 0, (unsigned char)(int)(aTrafficLightColoursR[c] * k), (unsigned char)(int)(aTrafficLightColoursG[c] * k),
+                       (unsigned char)(int)(aTrafficLightColoursB[c] * k), 0xff, &lp, (float)((float)(gCurColours.m_fSpriteSize / 10.0) * 1.75), 50.0f, 0, 0,
                        1, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 0);
         CVector zero;
         zero.x = zero.y = zero.z = 0.0f;
-        CMatrix* m1 = GetMatrix_4a3(e);
-        CMatrix* m2 = GetMatrix_4a3(e);
+        CMatrix* m1 = EnsureMatrix(e);
+        CMatrix* m2 = EnsureMatrix(e);
         QueueMarker_750d70(lp.x, lp.y, lp.z, m2->at.x, m2->at.y, m2->at.z, m1->right.x, m1->right.y, m1->right.z, zero.x,
                            zero.y, zero.z, (unsigned char)(markerBase + state), 0, 0, 0);
     }
@@ -1372,34 +1330,34 @@ void DisplayActualLight(CPlaceable* e) {
         sum.y *= inv;
         sum.z *= inv;
         if (state < 3) {
-            if (g_d0cffc > 0.5f) {
-                int b = gLightB_b12598[state] < 50 ? 50 : gLightB_b12598[state];
-                int g = gLightG_915270[state] < 50 ? 50 : gLightG_915270[state];
-                int r = gLightR_91526c[state] < 50 ? 50 : gLightR_91526c[state];
+            if (gTrafficLightsBrightness > 0.5f) {
+                int b = aTrafficLightColoursB[state] < 50 ? 50 : aTrafficLightColoursB[state];
+                int g = aTrafficLightColoursG[state] < 50 ? 50 : aTrafficLightColoursG[state];
+                int r = aTrafficLightColoursR[state] < 50 ? 50 : aTrafficLightColoursR[state];
                 CVector dir = CVector(0.0f, 0.0f, 0.0f);
                 AddLight(0, sum, dir, 14.0f, (0.0015686275f * r),
                          (0.0015686275f * g), (0.0015686275f * b), 1, 1, 0);
             }
-            if (g_d0cffc > 0.05f) {
+            if (gTrafficLightsBrightness > 0.05f) {
                 float k = (float)(gCurColours.m_fLightsOnGroundBrightness / 10.0);
                 StoreStaticShadow((uintptr_t)e, 2, gShadowTextures[5], &sum, 8.0f, 0.0f, 0.0f, -8.0f, 0x80,
-                                  (unsigned char)(int)(gLightR_91526c[state] * g_d0cffc * k * 0.125),
-                                  (unsigned char)(int)(gLightG_915270[state] * g_d0cffc * k * 0.125),
-                                  (unsigned char)(int)(gLightB_b12598[state] * g_d0cffc * k * 0.125), 12.0f, 1.0f,
+                                  (unsigned char)(int)(aTrafficLightColoursR[state] * gTrafficLightsBrightness * k * 0.125),
+                                  (unsigned char)(int)(aTrafficLightColoursG[state] * gTrafficLightsBrightness * k * 0.125),
+                                  (unsigned char)(int)(aTrafficLightColoursB[state] * gTrafficLightsBrightness * k * 0.125), 12.0f, 1.0f,
                                   40.0f, 0, 0.0f);
             }
         }
     }
     CVector a, b;
     if (model == MI_TRAFFICLIGHTS_4 || model == MI_TRAFFICLIGHTS_GAY) {
-        a = V_4a4(-0.141f, -0.157f, 1.607f);
-        b = V_4a4(0.189f, -0.157f, 1.848f);
+        a = MakeVec3(-0.141f, -0.157f, 1.607f);
+        b = MakeVec3(0.189f, -0.157f, 1.848f);
     } else if (model == MI_TRAFFICLIGHTS_5) {
-        a = V_4a4(-0.044f, -0.261f, 1.561f);
-        b = V_4a4(0.222f, -0.261f, 1.867f);
-    } else if (model == g_93fd7c) {
-        a = V_4a4(2.673f, 1.262f, -0.539f);
-        b = V_4a4(2.673f, 0.713f, -0.127f);
+        a = MakeVec3(-0.044f, -0.261f, 1.561f);
+        b = MakeVec3(0.222f, -0.261f, 1.867f);
+    } else if (model == MI_TRAFFICLIGHTS) {
+        a = MakeVec3(2.673f, 1.262f, -0.539f);
+        b = MakeVec3(2.673f, 0.713f, -0.127f);
     } else
         return;
     unsigned t = (gTimeMs >> 1) & 0x3fff;
@@ -1407,9 +1365,9 @@ void DisplayActualLight(CPlaceable* e) {
     float mx = (float)((b.x + a.x) * 0.5);
     float my = (float)((b.y + a.y) * 0.5);
     CVector p0, p1, p2, p3;
-    CMatrix* mat = GetMatrix_4a3(e);
+    CMatrix* mat = EnsureMatrix(e);
     if (ped == 2) {
-        CVector v1 = V_4a4(mx, my, a.z), v2 = a, v3 = V_4a4(mx, my, b.z), v4 = V_4a4(a.x, a.y, b.z);
+        CVector v1 = MakeVec3(mx, my, a.z), v2 = a, v3 = MakeVec3(mx, my, b.z), v4 = MakeVec3(a.x, a.y, b.z);
         MultiplyMatrixWithVector(&p3, mat, &v1);
         MultiplyMatrixWithVector(&p2, mat, &v2);
         MultiplyMatrixWithVector(&p1, mat, &v3);
@@ -1418,7 +1376,7 @@ void DisplayActualLight(CPlaceable* e) {
     } else {
         if (ped && !(gTimeMs & 0x100))
             return;
-        CVector v1 = V_4a4(b.x, b.y, a.z), v2 = V_4a4(mx, my, a.z), v3 = b, v4 = V_4a4(mx, my, b.z);
+        CVector v1 = MakeVec3(b.x, b.y, a.z), v2 = MakeVec3(mx, my, a.z), v3 = b, v4 = MakeVec3(mx, my, b.z);
         MultiplyMatrixWithVector(&p3, mat, &v1);
         MultiplyMatrixWithVector(&p2, mat, &v2);
         MultiplyMatrixWithVector(&p1, mat, &v3);
@@ -1428,24 +1386,24 @@ void DisplayActualLight(CPlaceable* e) {
 }
 
 // 0x4a4b90
-CListLink* CList::Func_4a4b90(CList* p0) { return p0->tail; }
+CListLink* CList::GetTailOf(CList* list) { return list->tail; }
 
 // 0x4a4ba0
-CList* CList::Func_4a4ba0(CList* p0) {
-    head = p0->head;
-    tail = p0->tail;
-    count = p0->count;
+CList* CList::CopyFrom(CList* other) {
+    head = other->head;
+    tail = other->tail;
+    count = other->count;
     return this;
 }
 
 // 0x4a4be0
-void CFx::Func_4a4be0(RwCamera_fx* a0, float a1) { gFxManager.Update(a0, a1); }
+void CFx::Update(RwCamera_fx* camera, float deltaTime) { gFxManager.Update(camera, deltaTime); }
 
 // 0x4a4c00
-void CFx::Func_4a4c00(RwCamera_fx* camera, bool a1) { gFxManager.Render(camera, a1); }
+void CFx::Render(RwCamera_fx* camera, bool doHeatHaze) { gFxManager.Render(camera, doHeatHaze); }
 
 // 0x4a4c10
-void CFx::Func_4a4c10() {
+void CFx::InitStaticSystems() {
     CVector zero;
     zero.x = 0.0f;
     zero.y = 0.0f;
@@ -1493,42 +1451,42 @@ void CFx::ExitStaticSystems() {
 
 
 // 0x4a4ef0
-void CFx::Func_4a4ef0(RwMatrix* param_1, CVector* param_2, CVector* param_3) {
+void CFx::CreateMatFromVec(RwMatrix* matrix, CVector* pos, CVector* dir) {
     float* pfVar1;
     float fVar2, fVar3, fVar4;
-    param_1->flags |= 0x20003;
-    param_1->at.z = 1.0f;
-    param_1->up.y = 1.0f;
-    param_1->right.x = 1.0f;
-    pfVar1 = &param_1->up.x;
+    matrix->flags |= 0x20003;
+    matrix->at.z = 1.0f;
+    matrix->up.y = 1.0f;
+    matrix->right.x = 1.0f;
+    pfVar1 = &matrix->up.x;
     *pfVar1 = 0.0f;
-    param_1->right.z = 0.0f;
-    param_1->right.y = 0.0f;
-    param_1->at.y = 0.0f;
-    param_1->at.x = 0.0f;
-    param_1->up.z = 0.0f;
-    param_1->pos.z = 0.0f;
-    param_1->pos.y = 0.0f;
-    param_1->pos.x = 0.0f;
-    param_1->pos = *param_2;
-    *pfVar1 = param_3->x;
-    param_1->up.y = param_3->y;
-    param_1->up.z = param_3->z;
-    RwV3dNormalize(&param_1->up, &param_1->up);
-    fVar2 = param_1->up.z * 0.0 - param_1->up.y * -1.0;
-    param_1->right.x = fVar2;
-    fVar3 = *pfVar1 * -1.0 - param_1->up.z * 0.0;
-    param_1->right.y = fVar3;
-    fVar4 = param_1->up.y * 0.0 - *pfVar1 * 0.0;
-    param_1->right.z = fVar4;
-    param_1->at.x = param_1->up.z * fVar3 - param_1->up.y * fVar4;
-    param_1->at.y = fVar4 * *pfVar1 - param_1->up.z * fVar2;
-    param_1->at.z = param_1->up.y * fVar2 - fVar3 * *pfVar1;
-    RwMatrixUpdate(param_1);
+    matrix->right.z = 0.0f;
+    matrix->right.y = 0.0f;
+    matrix->at.y = 0.0f;
+    matrix->at.x = 0.0f;
+    matrix->up.z = 0.0f;
+    matrix->pos.z = 0.0f;
+    matrix->pos.y = 0.0f;
+    matrix->pos.x = 0.0f;
+    matrix->pos = *pos;
+    *pfVar1 = dir->x;
+    matrix->up.y = dir->y;
+    matrix->up.z = dir->z;
+    RwV3dNormalize(&matrix->up, &matrix->up);
+    fVar2 = matrix->up.z * 0.0 - matrix->up.y * -1.0;
+    matrix->right.x = fVar2;
+    fVar3 = *pfVar1 * -1.0 - matrix->up.z * 0.0;
+    matrix->right.y = fVar3;
+    fVar4 = matrix->up.y * 0.0 - *pfVar1 * 0.0;
+    matrix->right.z = fVar4;
+    matrix->at.x = matrix->up.z * fVar3 - matrix->up.y * fVar4;
+    matrix->at.y = fVar4 * *pfVar1 - matrix->up.z * fVar2;
+    matrix->at.z = matrix->up.y * fVar2 - fVar3 * *pfVar1;
+    RwMatrixUpdate(matrix);
 }
 
 // 0x4a4fe0
-void CFx::Func_4a4fe0(int a0) { field_54 = a0; }
+void CFx::SetFxQuality(int quality) { field_54 = quality; }
 
 // 0x4a4ff0
 int CFx::GetFxQuality() { return field_54; }
@@ -1539,11 +1497,11 @@ int CFx::GetFxQuality() { return field_54; }
 // loads models\\effects.fxp, then creates the named particle systems
 
 // 0x4a5030
-bool CFx::Func_4a5030() {
+bool CFx::Init() {
     gFxManager.Init();
     gFxManager.LoadFxProject("models\\effects.fxp");
     gFxManager.SetWindData(&gWindDir, &gWind);
-    Func_4a4c10();
+    InitStaticSystems();
     field_50 = 0;
     return true;
 }
@@ -1552,16 +1510,15 @@ bool CFx::Func_4a5030() {
 // 0x4a5080
 void CFx::Reset() {
     gFxManager.DestroyAllFxSystems();
-    Func_4a4c10();
+    InitStaticSystems();
 }
 
-extern float gTimeStep;             // 0xc0fd50
 
 
 // 0x4a53f0
 // Particle burst at `pos` (prt_blood: name from the system the call goes to), only when the camera is within
 // sqrt(g_8a4000) units. Per particle: four rand() % 10000 terms randomise the multipliers, three more the velocity.
-void CFx::Func_4a53f0(CVector* pos, CVector* dir, int count, float speed) {
+void CFx::AddWood(CVector* pos, CVector* dir, int count, float speed) {
     CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     float dx = cam.x - pos->x;
     float dy = cam.y - pos->y;
@@ -1687,14 +1644,14 @@ void CFx::AddBulletImpact(CVector* pos, CVector* normal, int surface, int n, flo
         return;
     }
     if (kind == CSurfaceEntry::BULLET_WOOD)
-        Func_4a53f0(pos, normal, (int)(n * 0.5), 1.0f);
+        AddWood(pos, normal, (int)(n * 0.5), 1.0f);
 }
 
 
 // 0x4a5cc0
 // Two smoke particles at `pos` with velocity `vel` (the third argument is unused in the original), only when the
 // camera is within sqrt(g_8a4000) units.
-void CFx::Func_4a5cc0(CVector* pos, CVector* vel, int arg3) {
+void CFx::AddPunchImpact(CVector* pos, CVector* vel, int num) {
     CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     CVector rel = cam - *pos;
     float distSq = rel.x * rel.x + rel.y * rel.y + rel.z * rel.z;
@@ -1706,17 +1663,17 @@ void CFx::Func_4a5cc0(CVector* pos, CVector* vel, int arg3) {
 }
 
 // Draft constants for 0x4a5de0..0x4a6200 (addresses as names, values not yet decoded).
-int gParticleRingIndex; // 0xb125d4 (particle ring index, 0..3)
 
 // name: Android Fx_c::AddDebris(CVector&, RwRGBA&, float, int)
 // 0x4a5de0
 // Debris burst in the colour `rgba` at `pos`, only when the camera is within sqrt(g_8a4000) units. The particle ring
-// index gParticleRingIndex selects which of the debris system's four primitives (0x4b1c50) is switched on for this particle.
+// index debrisId (0xb125d4, 0..3; Android Fx_c::AddDebris static debrisId) selects which of the debris system's four primitives (0x4b1c50) is switched on for this particle.
 void CFx::AddDebris(CVector* pos, unsigned char* rgba, float size, int n) {
     CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     CVector rel = cam - *pos;
     if (!(rel.x * rel.x + rel.y * rel.y + rel.z * rel.z <= 625.0f))
         return;
+    static int debrisId; // 0xb125d4 which of the four primitives is on (0..3)
     CFxPrtMult mult;
     mult.m_mult[0] = (float)(rgba[0] / 255.0);
     mult.m_mult[1] = (float)(rgba[1] / 255.0);
@@ -1741,15 +1698,15 @@ void CFx::AddDebris(CVector* pos, unsigned char* rgba, float size, int n) {
         gFx.prt_cardebris->EnablePrim(1, 0);
         gFx.prt_cardebris->EnablePrim(2, 0);
         gFx.prt_cardebris->EnablePrim(3, 0);
-        gFx.prt_cardebris->EnablePrim(gParticleRingIndex, 1);
+        gFx.prt_cardebris->EnablePrim(debrisId, 1);
         gFx.prt_cardebris->AddParticle(pos, &vel, 0.0f, &mult, -1.0f, 1.2f, 0.6f, false);
-        gParticleRingIndex = (gParticleRingIndex + 1) & 3;
+        debrisId = (debrisId + 1) & 3;
     }
 }
 
 // 0x4a6020
 // The same burst for the glass system (prt_glass) without the primitive switching; `color` is read as four bytes.
-void CFx::Func_4a6020(CVector* pos, unsigned* color, float size, int n) {
+void CFx::AddGlass(CVector* pos, unsigned* color, float size, int n) {
     CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     CVector rel = cam - *pos;
     if (!(rel.x * rel.x + rel.y * rel.y + rel.z * rel.z <= 625.0f))
@@ -1857,7 +1814,7 @@ near_camera:
 // only for the player's vehicle (or the player's ped in it) and within 25 units of the camera.
 // The three originals differ only in the first three 0x4b2990 arguments, passed in as p1..p3.
 // Draft: the `slow` argument is unused by all three.
-static __forceinline void VehicleWaterSpray_49f47b(CVehicle* vehicle, CVector point, float brightness,
+static __forceinline void VehicleWaterSpray(CVehicle* vehicle, CVector point, float brightness,
                                      float p1, float p2, float p3) {
     if (vehicle->m_driver != FindPlayerPed(0) && vehicle->m_driver != FindPlayerPed(1))
         return;
@@ -1904,19 +1861,19 @@ static __forceinline void VehicleWaterSpray_49f47b(CVehicle* vehicle, CVector po
 // 0x4a6600
 void CFx::AddWheelGrass(CVehicle* vehicle, CVector point, int slow, float brightness) {
     (void)slow;
-    VehicleWaterSpray_49f47b(vehicle, point, brightness, 0.03f, 0.09f, 0.03f);
+    VehicleWaterSpray(vehicle, point, brightness, 0.03f, 0.09f, 0.03f);
 }
 
 // 0x4a68a0
 void CFx::AddWheelGravel(CVehicle* vehicle, CVector point, int slow, float brightness) {
     (void)slow;
-    VehicleWaterSpray_49f47b(vehicle, point, brightness, 0.25f, 0.25f, 0.25f);
+    VehicleWaterSpray(vehicle, point, brightness, 0.25f, 0.25f, 0.25f);
 }
 
 // 0x4a6b30
 void CFx::AddWheelMud(CVehicle* vehicle, CVector point, bool slow, float brightness) {
     (void)slow;
-    VehicleWaterSpray_49f47b(vehicle, point, brightness, 0.25f, 0.12f, 0.06f);
+    VehicleWaterSpray(vehicle, point, brightness, 0.25f, 0.12f, 0.06f);
 }
 
 
@@ -2085,35 +2042,35 @@ void CFx::AddWheelDust(CVehicle* vehicle, CVector point, bool slow, float bright
 }
 
 // 0x4a7570
-void CFx::Func_4a7570(CVector* param_1) {
+void CFx::TriggerWaterHydrant(CVector* pos) {
     const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
-    CVector d = camera - *param_1;
+    CVector d = camera - *pos;
     float d2 = d.MagnitudeSqr();
     if (!(d2 > 625.0f)) {
-        CFxSystem* sys = gFxManager.CreateFxSystemByName("water_hydrant", param_1, 0, false);
+        CFxSystem* sys = gFxManager.CreateFxSystemByName("water_hydrant", pos, 0, false);
         if (sys) sys->PlayAndKill();
     }
 }
 
 // 0x4a7600
-void CFx::Func_4a7600(CPlaceable* param_1, CVector* param_2, CVector* param_3, char param_4) {
+void CFx::TriggerGunshot(CPlaceable* placeable, CVector* pos, CVector* dir, char doFlash) {
     const CVector& cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
-    CVector rel = cam - *param_2;
+    CVector rel = cam - *pos;
     if (rel.x * rel.x + rel.y * rel.y + rel.z * rel.z > 625.0f) return;
 
-    CPlaceable* entity = param_1;
-    RwMatrix_fx* parent = nullptr; // 0x4b09e0 matrix when param_1 == 0, else the entity's child matrix
+    CPlaceable* entity = placeable;
+    RwMatrix_fx* parent = nullptr; // 0x4b09e0 matrix when entity == 0, else the entity's child matrix
     CVector offset;
     bool ownMatrix = false;
-    if (param_1 == 0) {
+    if (entity == 0) {
         parent = gFxManager.FxRwMatrixCreate();
-        Func_4a4ef0(parent, param_2, param_3);
+        CreateMatFromVec(parent, pos, dir);
         offset.x = offset.y = offset.z = 0.0f;
         ownMatrix = true;
     } else {
         CMatrix* m = (CMatrix*)entity->m_matrix;
         CVector* base = m ? &m->pos : entity->m_placement.GetPos();
-        CVector d = *param_2 - *base;
+        CVector d = *pos - *base;
         if (m == nullptr) {
             // the asm: AllocateMatrix on the entity, then UpdateMatrix on its placement (+4) with the new matrix pointer (+0x14)
             CPlaceable* placeable = entity;
@@ -2130,13 +2087,13 @@ void CFx::Func_4a7600(CPlaceable* param_1, CVector* param_2, CVector* param_3, c
 
     if (parent) {
         CFxSystem* sys;
-        if (param_4 && (sys = gFxManager.CreateFxSystemByName("gunflash", &offset, parent, false)) != nullptr) {
-            if (param_1 == 0) sys->CopyParentMatrix();
+        if (doFlash && (sys = gFxManager.CreateFxSystemByName("gunflash", &offset, parent, false)) != nullptr) {
+            if (entity == 0) sys->CopyParentMatrix();
             sys->PlayAndKill();
         }
         sys = gFxManager.CreateFxSystemByName("gunsmoke", &offset, parent, false);
         if (sys) {
-            if (param_1 == 0) sys->CopyParentMatrix();
+            if (entity == 0) sys->CopyParentMatrix();
             sys->PlayAndKill();
         }
     }
@@ -2144,15 +2101,15 @@ void CFx::Func_4a7600(CPlaceable* param_1, CVector* param_2, CVector* param_3, c
 }
 
 // 0x4a77c0
-void CFx::AddTankFire(CVector* param_1, CVector* param_2) {
+void CFx::AddTankFire(CVector* pos, CVector* dir) {
     const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     float d[3];
-    d[0] = camera.x - param_1->x;
-    d[1] = camera.y - param_1->y;
-    d[2] = camera.z - param_1->z;
+    d[0] = camera.x - pos->x;
+    d[1] = camera.y - pos->y;
+    d[2] = camera.z - pos->z;
     if (d[0] * d[0] + d[1] * d[1] + d[2] * d[2] <= 625.0f) {
         RwMatrix_fx* m = gFxManager.FxRwMatrixCreate();
-        Func_4a4ef0(m, param_1, param_2);
+        CreateMatFromVec(m, pos, dir);
         d[0] = 0.0f;
         d[1] = 0.0f;
         d[2] = 0.0f;
@@ -2167,36 +2124,36 @@ void CFx::AddTankFire(CVector* param_1, CVector* param_2) {
 
 // name: Android Fx_c::TriggerWaterSplash(CVector&) (water_splash_big)
 // 0x4a7890
-void CFx::TriggerWaterSplash(CVector* param_1) {
+void CFx::TriggerWaterSplash(CVector* pos) {
     const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
-    CVector d = camera - *param_1;
+    CVector d = camera - *pos;
     float dist = d.MagnitudeSqr();
     if (!(dist > 625.0f)) {
-        CFxSystem* sys = gFxManager.CreateFxSystemByName("water_splash_big", param_1, 0, false);
+        CFxSystem* sys = gFxManager.CreateFxSystemByName("water_splash_big", pos, 0, false);
         if (sys) sys->PlayAndKill();
     }
 }
 
 // name: Android Fx_c::TriggerBulletSplash(CVector&) (water_splash)
 // 0x4a7920
-void CFx::TriggerBulletSplash(CVector* param_1) {
+void CFx::TriggerBulletSplash(CVector* pos) {
     const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
-    CVector d = camera - *param_1;
+    CVector d = camera - *pos;
     float dist = d.MagnitudeSqr();
     if (!(dist > 625.0f)) {
-        CFxSystem* sys = gFxManager.CreateFxSystemByName("water_splash", param_1, 0, false);
+        CFxSystem* sys = gFxManager.CreateFxSystemByName("water_splash", pos, 0, false);
         if (sys) sys->PlayAndKill();
     }
 }
 
 // name: Android Fx_c::TriggerFootSplash(CVector&) (water_splsh_sml)
 // 0x4a79b0
-void CFx::TriggerFootSplash(CVector* param_1) {
+void CFx::TriggerFootSplash(CVector* pos) {
     const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
-    CVector d = camera - *param_1;
+    CVector d = camera - *pos;
     float dist = d.MagnitudeSqr();
     if (!(dist > 625.0f)) {
-        CFxSystem* sys = gFxManager.CreateFxSystemByName("water_splsh_sml", param_1, 0, false);
+        CFxSystem* sys = gFxManager.CreateFxSystemByName("water_splsh_sml", pos, 0, false);
         if (sys) sys->PlayAndKill();
     }
 }
@@ -2212,7 +2169,7 @@ FxEntitySystem* FxEntitySystem::DeleteSelf(char flags) {
 
 // a particle system for an entity (2d effect), kept in the entity list and played
 // 0x4a7a70
-void CFx::Func_4a7a70(CEntity* entity, const char* name, CVector* offset, RwMatrix_fx* rwMatrix) {
+void CFx::CreateEntityFx(CEntity* entity, const char* name, CVector* offset, RwMatrix_fx* rwMatrix) {
     CFxSystem* sys = gFxManager.CreateFxSystemByName(name, offset, rwMatrix, true);
     if (!sys)
         return;
@@ -2225,7 +2182,7 @@ void CFx::Func_4a7a70(CEntity* entity, const char* name, CVector* offset, RwMatr
 
 // kills and frees every particle system of that entity
 // 0x4a7b10
-void CFx::Func_4a7b10(CEntity* entity) {
+void CFx::DestroyEntityFx(CEntity* entity) {
     FxEntitySystem* next;
     for (FxEntitySystem* n = (FxEntitySystem*)m_entityFx.head; n; n = next) {
         next = (FxEntitySystem*)n->next;
@@ -2246,26 +2203,26 @@ void CFx::Exit() {
 }
 
 // 0x4a7be0
-float Func_4a7be0(float a0) { return sqrt(a0); }
+float SqrtFloat(float x) { return sqrt(x); }
 
-typedef int (*RwRenderState_4a7)(int state, void* value);
+typedef int (*RwRenderStateGetFn)(int state, void* value);
 // starts a batch of im3d triangles in the buffer at 0xcef2a8 with that texture raster
 // 0x4a7cb0
-void FxRenderBegin(void* old, int a1, int a2) {
+void FxRenderBegin(void* old, int ltm, int im3dFlags) {
     void* raster = old; // sic: the original passes the address of the argument for the read-back
-    gFx.m_ltm = a1;
+    gFx.m_ltm = ltm;
     gFx.m_numTris = 0;
     gFx.m_numVerts = 0;
     gFx.m_raster = raster;
-    gFx.m_im3dFlags = a2;
+    gFx.m_im3dFlags = im3dFlags;
     gFx.m_nextVert = gTempVerts;
-    ((RwRenderState_4a7)gRwEngineInstance->dOpenDevice.fpRenderStateGet)(1, &old);
+    ((RwRenderStateGetFn)gRwEngineInstance->dOpenDevice.fpRenderStateGet)(1, &old);
     if (old != raster)
         gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, raster);
 }
 
 // one vertex: position, colour 0xaarrggbb at +0x18 (uv at +0x1c, written by the caller below)
-static void AddVertex_4a7(float x, float y, float z, int r, int g, int b, int a) {
+static void FxRenderAddVertex(float x, float y, float z, int r, int g, int b, int a) {
     CIm3DVertex* v = gFx.m_nextVert;
     v->pos.x = x;
     v->pos.y = y;
@@ -2280,9 +2237,9 @@ static void AddVertex_4a7(float x, float y, float z, int r, int g, int b, int a)
 void FxRenderAddTri(float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2,
                     float u0, float v0, float u1, float v1, float u2, float v2,
                     int r0, int g0, int b0, int a0, int r1, int g1, int b1, int a1, int r2, int g2, int b2, int a2) {
-    AddVertex_4a7(x0, y0, z0, r0, g0, b0, a0);
-    AddVertex_4a7(x1, y1, z1, r1, g1, b1, a1);
-    AddVertex_4a7(x2, y2, z2, r2, g2, b2, a2);
+    FxRenderAddVertex(x0, y0, z0, r0, g0, b0, a0);
+    FxRenderAddVertex(x1, y1, z1, r1, g1, b1, a1);
+    FxRenderAddVertex(x2, y2, z2, r2, g2, b2, a2);
     if (gFx.m_raster) {
         CIm3DVertex* nv = gFx.m_nextVert;
         nv[-3].u = u0;
@@ -2320,7 +2277,7 @@ void FxRenderEnd() {
 
 // in rotated into the frame whose up is dir (right = dir x a fixed skew vector, normalised)
 // 0x4a7f20
-void Func_4a7f20(CVector* out, CVector* in, CVector* dir) {
+void RotateIntoFrame(CVector* out, CVector* in, CVector* dir) {
     CVector r;
     r.x = dir->y * 0.7071f - dir->z * 0.5657f;
     r.y = dir->z * 0.4243f - dir->x * 0.7071f;
@@ -2347,10 +2304,9 @@ void Func_4a7f20(CVector* out, CVector* in, CVector* dir) {
     gFxManager.FxRwMatrixDestroy(m);
 }
 
-extern float gSinTable[256]; // 0xc40ef0: sin(i * 2pi / 256)
 // in rotated by angle (radians) around the unit axis, with the 256-entry sine table (cos = 64 entries on)
 // 0x4a8030
-void Func_4a8030(CVector* out, CVector* in, CVector* axis, float angle) {
+void RotateAboutAxis(CVector* out, CVector* in, CVector* axis, float angle) {
     float t = angle * 256.0 / TWO_PI;
     float c = gSinTable[(int)(64.0 + t) & 0xff];
     float sn = gSinTable[(int)t & 0xff];
@@ -2398,12 +2354,12 @@ float g_b1270c = g_915838 * 10.0; // 0xb1270c
 CFx gFx; // 0xb125e0
 
 // static initializer: 210 elements of 0x20, the inline ctor clears +0x1c and +0
-// 0x899880 target: ??__EgSetPieces@@YAXXZ
-CSetPiece gSetPieces[210]; // 0xb0d068 name: Android CSetPieces::aSetPieces
+// 0x899880 target: ??__E?aSetPieces@CSetPieces@@2PAVCSetPiece@@A@@YAXXZ
+CSetPiece CSetPieces::aSetPieces[210]; // 0xb0d068 name: Android CSetPieces::aSetPieces
 
 
 // 0x4a0a30
-unsigned int Func_4a0a30(int param_1) {
+unsigned int GetStatFromChangingStatIndex(int index) {
     unsigned int local_1c[6];
 
     local_1c[0] = 0x15;
@@ -2412,7 +2368,7 @@ unsigned int Func_4a0a30(int param_1) {
     local_1c[3] = 0x14f;
     local_1c[4] = 0x16;
     local_1c[5] = 0xf5;
-    return local_1c[param_1];
+    return local_1c[index];
 }
 
 // 0x4a2720 target: ?GetIndex@?$ObjectPool@UCStuntJump@@@@QAEHPAUCStuntJump@@@Z
@@ -2421,99 +2377,95 @@ template int ObjectPool<CStuntJump>::GetIndex(CStuntJump* p);
 // name: Android CStuntJumpManager::ShutdownForRestart
 // 0x4a2f00
 void ShutdownStuntJumpsForRestart() {
-    ((CStuntJumpPool*)gStuntJumpPool)->ResetFlags();
-    gActiveStuntJump = 0;
-    gStuntJumpHitReward = 0;
-    gStuntJumpTimer = 0;
-    gStuntJumpState = 0;
-    gUSJCount = 0;
-    gNumStuntJumpsCompleted = 0;
+    ((CStuntJumpPool*)CStuntJumpManager::mp_poolStuntJumps)->ResetFlags();
+    CStuntJumpManager::mp_Active = 0;
+    CStuntJumpManager::m_bHitReward = 0;
+    CStuntJumpManager::m_iTimer = 0;
+    CStuntJumpManager::m_jumpState = 0;
+    CStuntJumpManager::m_iNumJumps = 0;
+    CStuntJumpManager::m_iNumCompleted = 0;
 }
 
 // 0x4a39a0
-unsigned int Func_4a39a0(float param_1) {
-    if ((((float)60.0 < param_1) && (param_1 < 1.5e+02f)) ||
-        (((float)240.0 < param_1) && (param_1 < 3.3e+02f))) {
+unsigned int FindTrafficLightTypeFromOrientation(float orientation) {
+    if ((((float)60.0 < orientation) && (orientation < 1.5e+02f)) ||
+        (((float)240.0 < orientation) && (orientation < 3.3e+02f))) {
         return 1;
     }
     return 2;
 }
 
-CBaseModelInfo* GetModelInfoByName(const char* name, int* id); // 0x4cf9a0
-int FindWeaponType(const char* name);         // 0x7772a0
-unsigned int HashKeyUpper(unsigned char*); // 0x54d090
-void SetModelIsDeletable(int);                    // 0x40a060
 
 // 0x4a0910
-void Func_4a0910(int param_1) {
-    SetModelIsDeletable((param_1 + 25575));
+void SetAnimBlockDeletable(int animBlock) {
+    SetModelIsDeletable((animBlock + 25575));
     return;
 }
 
 // 0x4a0f50
-void Func_4a0f50(int param_1, int param_2) {
-    if (param_1 != -1) {
-        if ((param_1 == 0x42) || (param_1 == 0x50)) {
-            param_2 = param_2 * 10;
+void IncrementShopStat2(int stat, int change) {
+    if (stat != -1) {
+        if ((stat == 0x42) || (stat == 0x50)) {
+            change = change * 10;
         }
-        AddSignedStatDelta(param_1, ((float)param_2));
+        AddSignedStatDelta(stat, ((float)change));
     }
     return;
 }
 
 // 0x4a1ef0
-void Func_4a1ef0(int param_1, int param_2) {
+void IncrementShopStat(int statIndex, int change) {
     int iVar1;
     int local_1c[6];
 
-    if (param_1 != -1) {
+    if (statIndex != -1) {
         local_1c[0] = 0x15;
         local_1c[1] = 0x42;
         local_1c[2] = 0x50;
         local_1c[3] = 0x14f;
         local_1c[4] = 0x16;
         local_1c[5] = 0xf5;
-        iVar1 = local_1c[param_1];
-        param_1 = param_2;
+        iVar1 = local_1c[statIndex];
+        statIndex = change;
         if (iVar1 != -1) {
             if ((iVar1 == 0x42) || (iVar1 == 0x50)) {
-                param_1 = param_2 * 10;
+                statIndex = change * 10;
             }
-            AddSignedStatDelta(iVar1, ((float)param_1));
+            AddSignedStatDelta(iVar1, ((float)statIndex));
         }
     }
     return;
 }
 
 // 0x4a3190
-void Func_4a3190(RwObject* param_1, unsigned char param_2) {
-    SetAtomicFlags((RpAtomic*)param_1, (unsigned short)param_2);
+void SetTagAtomicAlpha(RwObject* atomic, unsigned char alpha) {
+    SetAtomicFlags((RpAtomic*)atomic, (unsigned short)alpha);
     return;
 }
 
 
 // 0x4a0c50
-void Func_4a0c50(int param_1) {
+void RemoveShopPriceModifier(int key) {
     int iVar1;
     int iVar2;
 
     iVar1 = 0;
-    if (0 < (int)gNumPriceModifiers) {
+    if (0 < (int)CShopping::ms_numPriceModifiers) {
         do {
-            if (param_1 == gPriceModifiers[iVar1][0]) break;
+            if (key == CShopping::ms_priceModifiers[iVar1][0]) break;
             iVar1 = iVar1 + 1;
-        } while (iVar1 < (int)gNumPriceModifiers);
+        } while (iVar1 < (int)CShopping::ms_numPriceModifiers);
     }
-    if ((iVar1 != gNumPriceModifiers) && (iVar2 = gNumPriceModifiers + -1, gNumPriceModifiers = iVar2, 0 < iVar2)) {
-        gPriceModifiers[iVar1][0] = gPriceModifiers[iVar2][0];
-        gPriceModifiers[iVar1][1] = gPriceModifiers[iVar2][1];
+    if ((iVar1 != CShopping::ms_numPriceModifiers) && (iVar2 = CShopping::ms_numPriceModifiers + -1, CShopping::ms_numPriceModifiers = iVar2, 0 < iVar2)) {
+        CShopping::ms_priceModifiers[iVar1][0] = CShopping::ms_priceModifiers[iVar2][0];
+        CShopping::ms_priceModifiers[iVar1][1] = CShopping::ms_priceModifiers[iVar2][1];
     }
     return;
 }
 
 // 0x4a3320
-CVector* Func_4a3320(int param_1) { // CTagManager::GetTagPos
-    CEntity* e = gTagDesc[param_1].Entity;
+CVector* GetTagPos(int index) { // CTagManager::GetTagPos
+    CEntity* e = CTagManager::ms_tagDesc[index].Entity;
     if (e->m_matrix != 0)
         return &e->m_matrix->pos;
     return e->m_placement.GetPos();
@@ -2522,14 +2474,14 @@ CVector* Func_4a3320(int param_1) { // CTagManager::GetTagPos
 // rect = {x0, y1, x1, y0} floats; counts the pre-render entities whose position is inside it
 // and returns the percentage of those (value > 0xe4) among them
 // 0x4a3530
-int Func_4a3530(float* rect) {
+int GetPercentageTaggedInArea(float* rect) {
     int inside = 0;
     int bright = 0;
-    int i = gPreRenderCount;
+    int i = CTagManager::ms_numTags;
     if (i != 0) {
         do {
             i--;
-            tTagDesc* ent = &gTagDesc[i];
+            tTagDesc* ent = &CTagManager::ms_tagDesc[i];
             CEntity* e = ent->Entity;
             CMatrixLink* m = e->m_matrix;
             float* p = m ? &m->pos.x : &e->m_placement.x;
@@ -2544,7 +2496,7 @@ int Func_4a3530(float* rect) {
 }
 
 // 0x4a35e0
-CEntity* Func_4a35e0(float* param_1) { // CTagManager::GetNearestTag
+CEntity* GetNearestTag(float* pos) { // CTagManager::GetNearestTag
     CMatrixLink* iVar1;
     float fVar2;
     int iVar4;
@@ -2554,9 +2506,9 @@ CEntity* Func_4a35e0(float* param_1) { // CTagManager::GetNearestTag
 
     iVar4 = -1;
     fVar5 = FLT_MAX;
-    iVar7 = gPreRenderCount;
+    iVar7 = CTagManager::ms_numTags;
     while (iVar7 != 0) {
-        CEntity* tag = gTagDesc[iVar7 - 1].Entity;
+        CEntity* tag = CTagManager::ms_tagDesc[iVar7 - 1].Entity;
         iVar1 = tag->m_matrix;
         iVar7 = iVar7 + -1;
         if (iVar1 == 0) {
@@ -2564,82 +2516,81 @@ CEntity* Func_4a35e0(float* param_1) { // CTagManager::GetNearestTag
         } else {
             pfVar6 = &iVar1->pos.x;
         }
-        fVar2 = (*param_1 - *pfVar6) * (*param_1 - *pfVar6) +
-                (param_1[1] - pfVar6[1]) * (param_1[1] - pfVar6[1]);
+        fVar2 = (*pos - *pfVar6) * (*pos - *pfVar6) +
+                (pos[1] - pfVar6[1]) * (pos[1] - pfVar6[1]);
         if (fVar2 < fVar5) {
             iVar4 = iVar7;
             fVar5 = fVar2;
         }
     }
-    return gTagDesc[iVar4].Entity;
+    return CTagManager::ms_tagDesc[iVar4].Entity;
 }
 
 // 0x4a4bc0
-CFx* CFx::Func_4a4bc0() {
+CFx* CFx::ConstructEntityFxList() {
     // the out-of-line copy of the ctor (the static initializer of gFx inlines it); MSVC explicit constructor call
     // (no null check of placement new)
     m_entityFx.CList::CList();
     return this;
 }
 
-void Func_4a1ef0(int, int);            // 0x4a1ef0
 
 // 0x4a1f60
-void Func_4a1f60(int param_1, char param_2) {
-    if (param_2 != '\0') {
-        Func_4a1ef0(((int)(char)gShopItemStats_b0ed18[param_1][0]), ((int)(char)gShopItemStats_b0ed18[param_1][1]));
-        Func_4a1ef0(((int)(char)gShopItemStats_b0ed18[param_1][2]), ((int)(char)gShopItemStats_b0ed18[param_1][3]));
+void UpdateShopStats(int index, char increment) {
+    if (increment != '\0') {
+        IncrementShopStat(((int)(char)CShopping::ms_statModifiers[index][0]), ((int)(char)CShopping::ms_statModifiers[index][1]));
+        IncrementShopStat(((int)(char)CShopping::ms_statModifiers[index][2]), ((int)(char)CShopping::ms_statModifiers[index][3]));
         return;
     }
-    Func_4a1ef0(((int)(char)gShopItemStats_b0ed18[param_1][0]), (-(int)(char)gShopItemStats_b0ed18[param_1][1]));
-    Func_4a1ef0(((int)(char)gShopItemStats_b0ed18[param_1][2]), (-(int)(char)gShopItemStats_b0ed18[param_1][3]));
+    IncrementShopStat(((int)(char)CShopping::ms_statModifiers[index][0]), (-(int)(char)CShopping::ms_statModifiers[index][1]));
+    IncrementShopStat(((int)(char)CShopping::ms_statModifiers[index][2]), (-(int)(char)CShopping::ms_statModifiers[index][3]));
     return;
 }
 
 // 0x4a3460
-void Func_4a3460(float* param_1, unsigned char param_2) { // CTagManager::SetAlphaInArea (rect: x0, y1, x1, y0)
+void SetTagAlphaInArea(float* area, unsigned char alpha) { // CTagManager::SetAlphaInArea (rect: x0, y1, x1, y0)
     CEntity* tag;
     float* pfVar2;
     int iVar3;
 
-    iVar3 = gPreRenderCount;
+    iVar3 = CTagManager::ms_numTags;
     while (iVar3 != 0) {
-        tag = gTagDesc[iVar3 - 1].Entity;
+        tag = CTagManager::ms_tagDesc[iVar3 - 1].Entity;
         iVar3 = iVar3 + -1;
         if (tag->m_matrix == 0) {
             pfVar2 = &tag->m_placement.x;
         } else {
             pfVar2 = &tag->m_matrix->pos.x;
         }
-        if ((((*param_1 <= *pfVar2) && (*pfVar2 <= param_1[2])) && (param_1[3] <= pfVar2[1])) &&
-            (pfVar2[1] <= param_1[1])) {
+        if ((((*area <= *pfVar2) && (*pfVar2 <= area[2])) && (area[3] <= pfVar2[1])) &&
+            (pfVar2[1] <= area[1])) {
             if (tag->m_rwObject != 0) {
-                SetAtomicFlags((RpAtomic*)tag->m_rwObject, ((unsigned short)param_2));
+                SetAtomicFlags((RpAtomic*)tag->m_rwObject, ((unsigned short)alpha));
             }
-            gTagDesc[iVar3].Alpha = param_2;
+            CTagManager::ms_tagDesc[iVar3].Alpha = alpha;
         }
     }
-    gNumTagged = 0;
-    iVar3 = gPreRenderCount;
+    CTagManager::ms_numTagged = 0;
+    iVar3 = CTagManager::ms_numTags;
     while (iVar3 != 0) {
         iVar3 = iVar3 + -1;
-        if (0xe4 < gTagDesc[iVar3].Alpha) {
-            gNumTagged = gNumTagged + 1;
+        if (0xe4 < CTagManager::ms_tagDesc[iVar3].Alpha) {
+            CTagManager::ms_numTagged = CTagManager::ms_numTagged + 1;
         }
     }
     return;
 }
 
 // 0x4a36e0
-unsigned short Func_4a36e0(float param_1, float param_2, float param_3, float param_4, float param_5, float param_6, float param_7, float param_8) {
+unsigned short DoesLineSegmentIntersect(float a1x, float a1y, float a2x, float a2y, float b1x, float b1y, float b2x, float b2y) {
     float fVar1;
     unsigned short uVar2;
 
-    fVar1 = ((param_6 - param_2) * (param_3 - param_1) - (param_5 - param_1) * (param_4 - param_2)) *
-            ((param_8 - param_2) * (param_3 - param_1) - (param_7 - param_1) * (param_4 - param_2));
+    fVar1 = ((b1y - a1y) * (a2x - a1x) - (b1x - a1x) * (a2y - a1y)) *
+            ((b2y - a1y) * (a2x - a1x) - (b2x - a1x) * (a2y - a1y));
     uVar2 = (unsigned short)(0.0 < fVar1) << 8 | (unsigned short)(fVar1 != fVar1) << 10 | (unsigned short)(fVar1 == 0.0) << 0xe;
     if (0.0 >= fVar1) {
-        fVar1 = ((param_7 - param_5) * (param_4 - param_6) - (param_3 - param_5) * (param_8 - param_6)) * ((param_2 - param_6) * (param_7 - param_5) - (param_1 - param_5) * (param_8 - param_6));
+        fVar1 = ((b2x - b1x) * (a2y - b1y) - (a2x - b1x) * (b2y - b1y)) * ((a1y - b1y) * (b2x - b1x) - (a1x - b1x) * (b2y - b1y));
         uVar2 = (unsigned short)(fVar1 < 0.0) << 8 | (unsigned short)(fVar1 != fVar1) << 10 | (unsigned short)(fVar1 == 0.0) << 0xe;
         if (fVar1 < 0.0 || (fVar1 == 0.0) != 0) {
             return ((unsigned short)(((unsigned short)(unsigned char)((char)(uVar2 >> 8)) << 8) | (unsigned char)1));
@@ -2650,138 +2601,128 @@ unsigned short Func_4a36e0(float param_1, float param_2, float param_3, float pa
 
 
 // 0x4a3260
-void Func_4a3260() {
+void UpdateNumTagged() {
     int iVar1;
 
-    gNumTagged = 0;
-    iVar1 = gPreRenderCount;
+    CTagManager::ms_numTagged = 0;
+    iVar1 = CTagManager::ms_numTags;
     while (iVar1 != 0) {
         iVar1 = iVar1 + -1;
-        if (0xe4 < gTagDesc[iVar1].Alpha) {
-            gNumTagged = gNumTagged + 1;
+        if (0xe4 < CTagManager::ms_tagDesc[iVar1].Alpha) {
+            CTagManager::ms_numTagged = CTagManager::ms_numTagged + 1;
         }
     }
     return;
 }
 
-extern unsigned int gPriceSectionLoaded;  // 0xb12010
-void SetModelIsDeletable(int);          // 0x40a060
 
 // 0x4a0db0
-void Func_4a0db0() {
+void RemoveLoadedShopPrices() {
     int iVar1;
 
-    gString[0] = 0;
-    const char* p = gShopSectionNames[gPriceSectionLoaded]; // local only to match the register
+    CShopping::ms_shopLoaded[0] = 0;
+    const char* p = CShopping::ms_sectionNames[CShopping::ms_priceSectionLoaded]; // local only to match the register
     iVar1 = CAnimManager::GetAnimationBlockIndex(p);
     if (iVar1 != -1) {
         SetModelIsDeletable((iVar1 + 25575));
     }
-    gPriceSectionLoaded = 0;
+    CShopping::ms_priceSectionLoaded = 0;
     return;
 }
 
 
 // 0x4a0ca0
-int Func_4a0ca0(int param_1) {
+int FindShopPrice(int key) {
     int iVar1;
     ShopLayoutEntry* piVar2;
 
     iVar1 = 0;
-    if (0 < g_b12014_4a2) {
-        piVar2 = g_b0ff38_ent;
+    if (0 < CShopping::ms_numPrices) {
+        piVar2 = CShopping::ms_prices;
         do {
-            if (piVar2->id == param_1) {
+            if (piVar2->id == key) {
                 return iVar1;
             }
             iVar1 = iVar1 + 1;
             piVar2 = piVar2 + 1;
-        } while (iVar1 < g_b12014_4a2);
+        } while (iVar1 < CShopping::ms_numPrices);
     }
     return -1;
 }
 
-static inline int FindShopItem_4a0(int key) {
-    for (int i = 0; i < g_b12014_4a2; i++) {
-        if (g_b0ff38_ent[i].id == key)
+static inline int FindShopPriceInline(int key) {
+    for (int i = 0; i < CShopping::ms_numPrices; i++) {
+        if (CShopping::ms_prices[i].id == key)
             return i;
     }
     return -1;
 }
 
 // 0x4a0d60
-unsigned int Func_4a0d60(int param_1, int param_2) {
-    int iVar1 = FindShopItem_4a0(param_1);
+unsigned int GetShopExtraInfo(int key, int index) {
+    int iVar1 = FindShopPriceInline(key);
     unsigned int ret = 0;
-    switch (param_2) {
+    switch (index) {
         case 0:
-            ret = g_b0ff38_ent[iVar1].field_8;
+            ret = CShopping::ms_prices[iVar1].field_8;
             break;
         case 1:
-            ret = g_b0ff38_ent[iVar1].field_c;
+            ret = CShopping::ms_prices[iVar1].field_c;
             break;
     }
     return ret;
 }
 
 // 0x4a11d0
-void Func_4a11d0() {
+void RestoreShopClothesState() {
     memcpy(gPlayerInfos[(unsigned int)gPlayerIndex].m_ped->m_playerData->m_pPedClothesDesc->field_0,
            gSavedClothes.field_0, 0x78);
-    g_b0eac1_4a2 = 0;
+    CShopping::ms_clothesHaveBeenStored = 0;
 }
 
 // 0x4a1dc0
-void Func_4a1dc0(int param_1, unsigned int param_2) {
+void AddShopPriceModifier(int key, unsigned int price) {
     int iVar1;
     int iVar2;
     ShopLayoutEntry* piVar3;
 
-    iVar2 = gNumPriceModifiers;
+    iVar2 = CShopping::ms_numPriceModifiers;
     iVar1 = 0;
-    if (0 < gNumPriceModifiers) {
+    if (0 < CShopping::ms_numPriceModifiers) {
         do {
-            if (param_1 == gPriceModifiers[iVar1][0]) {
-                gPriceModifiers[iVar1][1] = param_2;
+            if (key == CShopping::ms_priceModifiers[iVar1][0]) {
+                CShopping::ms_priceModifiers[iVar1][1] = price;
                 break;
             }
             iVar1 = iVar1 + 1;
-        } while (iVar1 < gNumPriceModifiers);
+        } while (iVar1 < CShopping::ms_numPriceModifiers);
     }
     if (iVar1 == iVar2) {
-        gPriceModifiers[iVar2][0] = param_1;
-        gPriceModifiers[iVar2][1] = param_2;
-        gNumPriceModifiers = iVar2 + 1;
+        CShopping::ms_priceModifiers[iVar2][0] = key;
+        CShopping::ms_priceModifiers[iVar2][1] = price;
+        CShopping::ms_numPriceModifiers = iVar2 + 1;
     }
     iVar2 = 0;
-    if (0 < g_b12014_4a2) {
-        piVar3 = g_b0ff38_ent;
-        while (piVar3->id != param_1) {
+    if (0 < CShopping::ms_numPrices) {
+        piVar3 = CShopping::ms_prices;
+        while (piVar3->id != key) {
             iVar2 = iVar2 + 1;
             piVar3 = piVar3 + 1;
-            if (g_b12014_4a2 <= iVar2) {
+            if (CShopping::ms_numPrices <= iVar2) {
                 return;
             }
         }
         if (iVar2 != -1) {
-            g_b0ff38_ent[iVar2].field_4 = param_2;
+            CShopping::ms_prices[iVar2].field_4 = price;
         }
     }
     return;
 }
 
-bool BloodOn(); // 0x54d750
-void AddPermanentShadow(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
-                               short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist,
-                               unsigned life, float scale); // 0x746680
-unsigned char gBranchAddress_b0eae2; // 0xb0eae2
-void* GetModelInfoByName(void*, int*);      // 0x4cf9a0
-void Func_4a0c50(int);               // 0x4a0c50
-void Func_4a1dc0(int, unsigned int); // 0x4a1dc0
 
 // 0x4a1210
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-void Func_4a1210() {
+void StoreShopVehicleMods() {
     unsigned char uVar1;
     CVehicle* pvVar2;
     unsigned short* puVar3;
@@ -2792,15 +2733,15 @@ void Func_4a1210() {
     int local_8;
 
     pvVar2 = FindPlayerVehicle((-1), false);
-    puVar3 = (unsigned short*)g_b0eac4;
+    puVar3 = (unsigned short*)CShopping::ms_storedVehicleMods;
     puVar5 = (unsigned short*)pvVar2->m_anUpgrades;
     do {
         *puVar3 = *puVar5;
         puVar3 = puVar3 + 1;
         puVar5 = puVar5 + 1;
-    } while (puVar3 < (unsigned short*)(g_b0eac4 + 15)); // the original's bound is 0xb0eae2, the end of the 15 slots
+    } while (puVar3 < (unsigned short*)(CShopping::ms_storedVehicleMods + 15)); // the original's bound is 0xb0eae2, the end of the 15 slots
     if (pvVar2->m_nVehicleType == 0) {
-        puVar7 = (unsigned char*)g_b0eaa8;
+        puVar7 = (unsigned char*)CShopping::ms_componentDamageState;
         iVar6 = -2;
         local_8 = 0x19;
         do {
@@ -2850,67 +2791,67 @@ void Func_4a1210() {
 
 // 0x4a1e40
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-void Func_4a1e40(const char* param_1, char* param_2) {
+void RemoveShopPriceModifierByName(const char* itemName, char* sectionName) {
     int iVar1;
     int iVar2;
     int local_8;
 
     iVar2 = 0;
     do {
-        iVar1 = _stricmp((const char*)param_2, gShopSectionNames[iVar2]);
+        iVar1 = _stricmp((const char*)sectionName, CShopping::ms_sectionNames[iVar2]);
         if (iVar1 == 0) {
             if (((iVar2 == 4) || (iVar2 == 6)) || (iVar2 == 5)) {
-                iVar2 = (int)HashKeyUpper(param_1);
-                Func_4a0c50(iVar2);
+                iVar2 = (int)HashKeyUpper(itemName);
+                RemoveShopPriceModifier(iVar2);
                 return;
             }
             if (iVar2 == 9) {
-                iVar2 = FindWeaponType(param_1);
-                Func_4a0c50(iVar2);
+                iVar2 = FindWeaponType(itemName);
+                RemoveShopPriceModifier(iVar2);
                 return;
             }
-            if (iVar2 == 2) goto LAB_004a1eb8;
+            if (iVar2 == 2) goto modelLookupDone;
             break;
         }
         iVar2 = iVar2 + 1;
     } while (iVar2 < 0xb);
     local_8 = -1;
-    GetModelInfoByName(param_1, (&local_8));
-LAB_004a1eb8:
-    Func_4a0c50(local_8);
+    GetModelInfoByName(itemName, (&local_8));
+modelLookupDone:
+    RemoveShopPriceModifier(local_8);
     return;
 }
 
 // 0x4a25b0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-void Func_4a25b0(const char* param_1, char* param_2, unsigned int param_3) {
+void AddShopPriceModifierByName(const char* itemName, char* sectionName, unsigned int price) {
     int iVar1;
     int iVar2;
     int local_8;
 
     iVar2 = 0;
     do {
-        iVar1 = _stricmp((const char*)param_2, gShopSectionNames[iVar2]);
+        iVar1 = _stricmp((const char*)sectionName, CShopping::ms_sectionNames[iVar2]);
         if (iVar1 == 0) {
             if (((iVar2 == 4) || (iVar2 == 6)) || (iVar2 == 5)) {
-                iVar2 = (int)HashKeyUpper(param_1);
-                Func_4a1dc0(iVar2, param_3);
+                iVar2 = (int)HashKeyUpper(itemName);
+                AddShopPriceModifier(iVar2, price);
                 return;
             }
             if (iVar2 == 9) {
-                iVar2 = FindWeaponType(param_1);
-                Func_4a1dc0(iVar2, param_3);
+                iVar2 = FindWeaponType(itemName);
+                AddShopPriceModifier(iVar2, price);
                 return;
             }
-            if (iVar2 == 2) goto LAB_004a262c;
+            if (iVar2 == 2) goto modelLookupDone2;
             break;
         }
         iVar2 = iVar2 + 1;
     } while (iVar2 < 0xb);
     local_8 = -1;
-    GetModelInfoByName(param_1, (&local_8));
-LAB_004a262c:
-    Func_4a1dc0(local_8, param_3);
+    GetModelInfoByName(itemName, (&local_8));
+modelLookupDone2:
+    AddShopPriceModifier(local_8, price);
     return;
 }
 
@@ -2927,10 +2868,10 @@ CStuntJumpPool::~CStuntJumpPool() { Flush(); }
 
 // 0x4a50a0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CFx::AddBlood(CVector* pos, CVector* dir, int param_4, float param_5) {
-    float* param_2 = &pos->x;
-    float* param_3 = &dir->x;
-    CFx* param_1 = this;
+void CFx::AddBlood(CVector* pos, CVector* dir, int num, float lightMult) {
+    float* posPtr = &pos->x;
+    float* dirPtr = &dir->x;
+    CFx* self = this;
     double fVar1;
     bool bVar2;
     float* pfVar3;
@@ -2940,7 +2881,7 @@ void CFx::AddBlood(CVector* pos, CVector* dir, int param_4, float param_5) {
     CVector local_20;
     CFx* local_8;
 
-    local_8 = param_1;
+    local_8 = self;
     bVar2 = BloodOn();
     if (!bVar2)
         return;
@@ -2950,44 +2891,44 @@ void CFx::AddBlood(CVector* pos, CVector* dir, int param_4, float param_5) {
         } else {
             pfVar3 = &gCamera.m_placement.x;
         }
-        local_20.x = *pfVar3 - *param_2;
-        local_20.y = pfVar3[1] - param_2[1];
-        local_20.z = pfVar3[2] - param_2[2];
+        local_20.x = *pfVar3 - *posPtr;
+        local_20.y = pfVar3[1] - posPtr[1];
+        local_20.z = pfVar3[2] - posPtr[2];
         float distSq = local_20.z * local_20.z + local_20.y * local_20.y + local_20.x * local_20.x;
         if (distSq > 625.0f)
             return;
         {
             CFxPrtMult local_3c(0.5f, 0.0f, 0.0f, 1.0f, 0.8f, 0.0f, 0.8f);
-            if (0 < param_4) {
+            if (0 < num) {
                 do {
                     local_3c.m_mult[4] = (float)((double)(rand() % 10000) * 9.999999747378752e-05 * 0.30000001192092896 +
                                                  0.699999988079071); // the size
-                    local_20.x = (float)(*param_3 * 1.5);
-                    local_20.y = (float)(param_3[1] * 1.5);
-                    local_20.z = (float)(1.5 * param_3[2]);
+                    local_20.x = (float)(*dirPtr * 1.5);
+                    local_20.y = (float)(dirPtr[1] * 1.5);
+                    local_20.z = (float)(1.5 * dirPtr[2]);
                     fVar1 = (rand() % 10000) * 9.999999747378752e-05;
                     local_20.x = ((fVar1 + fVar1) - 1.0) + local_20.x;
                     fVar1 = (rand() % 10000) * 9.999999747378752e-05;
                     local_20.y = ((fVar1 + fVar1) - 1.0) + local_20.y;
                     fVar1 = (rand() % 10000) * 9.999999747378752e-05;
                     local_20.z = ((fVar1 + fVar1) - 1.0) + local_20.z;
-                    gFx.prt_blood->AddParticle((CVector*)param_2, &local_20, 0.0f, &local_3c, (-1.0f), param_5, 0.6f, false);
-                    param_4 = param_4 + -1;
-                    param_1 = local_8;
-                } while (param_4 != 0);
+                    gFx.prt_blood->AddParticle((CVector*)posPtr, &local_20, 0.0f, &local_3c, (-1.0f), lightMult, 0.6f, false);
+                    num = num + -1;
+                    self = local_8;
+                } while (num != 0);
             }
-            local_20.x = (float)(*param_3 * 0.5);
-            local_20.y = (float)(param_3[1] * 0.5);
-            local_20.z = (float)(0.5 * param_3[2]);
-            local_14.x = *param_2 + local_20.x;
-            local_14.y = param_2[1] + local_20.y;
-            local_14.z = param_2[2] + local_20.z;
+            local_20.x = (float)(*dirPtr * 0.5);
+            local_20.y = (float)(dirPtr[1] * 0.5);
+            local_20.z = (float)(0.5 * dirPtr[2]);
+            local_14.x = *posPtr + local_20.x;
+            local_14.y = posPtr[1] + local_20.y;
+            local_14.z = posPtr[2] + local_20.z;
             local_14.x = ((float)(rand() % 10000) * 9.999999747378752e-05 * 0.20000000298023224 -
                           0.1f) +
                          local_14.x;
             iVar4 = rand() % 10000;
-            param_1->field_50 = param_1->field_50 + 1;
-            uVar5 = (unsigned int)param_1->field_50 & 7;
+            self->field_50 = self->field_50 + 1;
+            uVar5 = (unsigned int)self->field_50 & 7;
             local_14.y = ((float)iVar4 * 9.999999747378752e-05 * 0.20000000298023224 -
                           0.1f) +
                          local_14.y;
@@ -3006,150 +2947,142 @@ void CFx::AddBlood(CVector* pos, CVector* dir, int param_4, float param_5) {
     return;
 }
 
-void ShowGarageMessage(const char* key, short a, unsigned short time, short b); // 0x44aa80
 
 // 0x4a3100
-tTagDesc* Func_4a3100(CEntity* param_1) {
+tTagDesc* FindTagDesc(CEntity* entity) {
     int iVar1;
 
-    iVar1 = gPreRenderCount;
+    iVar1 = CTagManager::ms_numTags;
     if (iVar1 != 0) {
         do {
             iVar1 = iVar1 + -1;
-            if (gTagDesc[iVar1].Entity == param_1)
-                return &gTagDesc[iVar1];
+            if (CTagManager::ms_tagDesc[iVar1].Entity == entity)
+                return &CTagManager::ms_tagDesc[iVar1];
         } while (iVar1 != 0);
     }
     return (tTagDesc*)0x0;
 }
 
 // 0x4a3340
-void Func_4a3340(CEntity* param_1, unsigned char param_2) { // CTagManager::SetAlpha
+void SetTagAlpha(CEntity* entity, unsigned char alpha) { // CTagManager::SetAlpha
     bool justTagged = false;
-    if (param_1->m_rwObject != (void*)0x0) {
-        SetAtomicFlags((RpAtomic*)param_1->m_rwObject, (short)((unsigned short)param_2));
+    if (entity->m_rwObject != (void*)0x0) {
+        SetAtomicFlags((RpAtomic*)entity->m_rwObject, (short)((unsigned short)alpha));
     }
-    tTagDesc* tag = FindPreRender_4a31(param_1); // sic: null when the entity isn't listed
-    if ((0xe4 < param_2) && (tag->Alpha < 0xe5)) {
+    tTagDesc* tag = FindTagDescInline(entity); // sic: null when the entity isn't listed
+    if ((0xe4 < alpha) && (tag->Alpha < 0xe5)) {
         justTagged = true;
     }
-    tag->Alpha = param_2;
-    int numTags = gPreRenderCount;
-    gNumTagged = 0;
+    tag->Alpha = alpha;
+    int numTags = CTagManager::ms_numTags;
+    CTagManager::ms_numTagged = 0;
     int i = numTags;
     while (i != 0) {
         i = i + -1;
-        if (0xe4 < gTagDesc[i].Alpha) {
-            gNumTagged = gNumTagged + 1;
+        if (0xe4 < CTagManager::ms_tagDesc[i].Alpha) {
+            CTagManager::ms_numTagged = CTagManager::ms_numTagged + 1;
         }
     }
     if (justTagged && (gCamera.m_WideScreenOn == '\0')) {
-        if (gNumTagged == numTags) {
+        if (CTagManager::ms_numTagged == numTags) {
             ShowGarageMessage("TAG_ALL",(short)(-1), (unsigned short)5000, (short)(-1));
             return;
         }
-        ShowGarageMessage("TAG_ONE",((short)gNumTagged), (unsigned short)5000, ((short)numTags));
+        ShowGarageMessage("TAG_ONE",((short)CTagManager::ms_numTagged), (unsigned short)5000, ((short)numTags));
     }
     return;
 }
 
-float AudioFloatAbs(float); // 0x4e1ac0
 
 // 0x4a7bd0
-float Func_4a7bd0(float arg0) {
-    return fabs(arg0);
+float FabsFloat(float x) {
+    return fabs(x);
 }
 
-float g_91521c_tbl[7] = {1.0f, 1.0f, 1.0f, 1.2f, 0.0003125f, 0.02f, 27.777779f}; // 0x91521c
-extern int gZonesCurrLevel;         // 0xc3099c
 
 // 0x4a09a0
-int Func_4a09a0(int key) {
+int GetShopItemIndex(int key) {
     for (int i = 0; i < 0x230; i++) {
-        if (gShopItemIds_b0f5d8[i] == key) return i;
+        if (CShopping::ms_keys[i] == key) return i;
     }
     return -1;
 }
 
 // 0x4a0cd0
-int Func_4a0cd0(int key) {
+int GetShopPrice(int key) {
     int i = 0;
-    if (0 < g_b12014_4a2) {
-        ShopLayoutEntry* p = g_b0ff38_ent;
+    if (0 < CShopping::ms_numPrices) {
+        ShopLayoutEntry* p = CShopping::ms_prices;
         do {
             if (p->id == key) goto found;
             i++;
             p++;
-        } while (i < g_b12014_4a2);
+        } while (i < CShopping::ms_numPrices);
     }
     i = -1;
 found:
-    return (int)(g_b0ff38_ent[i].field_4 * g_91521c_tbl[gZonesCurrLevel]); // 0x853e30 is _ftol, not sqrt
+    return (int)(CShopping::ms_prices[i].field_4 * gPriceMultipliers[gZonesCurrLevel]); // 0x853e30 is _ftol, not sqrt
 }
 
 // 0x4a0d20
-unsigned char* Func_4a0d20(int key) {
+unsigned char* GetShopNameTag(int key) {
     int i = 0;
-    if (0 < g_b12014_4a2) {
-        ShopLayoutEntry* p = g_b0ff38_ent;
+    if (0 < CShopping::ms_numPrices) {
+        ShopLayoutEntry* p = CShopping::ms_prices;
         do {
             if (p->id == key) goto found;
             i++;
             p++;
-        } while (i < g_b12014_4a2);
+        } while (i < CShopping::ms_numPrices);
     }
     i = -1;
 found:
-    return g_b0ff38_ent[i].name; // the entry's 8-character name
+    return CShopping::ms_prices[i].name; // the entry's 8-character name
 }
 
 // 0x4a0f10
-bool Func_4a0f10(FILE* f, const char* a, const char* b) {
-    if (FindShopSection_4a0df0(f, a)) {
-        if (FindShopSection_4a0df0(f, b))
+bool FindShopSectionInSection(FILE* f, const char* parentSectionName, const char* sectionName) {
+    if (FindShopSection(f, parentSectionName)) {
+        if (FindShopSection(f, sectionName))
             return true;
     }
     return false;
 }
 
 // 0x4a1570
-char Func_4a1570(int id) {
+char HasShopItemBeenBought(int id) {
     int i;
     for (i = 0; i < 0x230; i++)
-        if (gShopItemIds_b0f5d8[i] == id)
+        if (CShopping::ms_keys[i] == id)
             goto found;
     i = -1; // sic: the original reads the flag byte at index -1 when the id is unknown
 found:
-    return gHasBought[i];
+    return CShopping::ms_bHasBought[i];
 }
 
 // name: Android CShopping::ShutdownForRestart (560 bought flags)
 // 0x4a15d0
 void ShutdownShoppingForRestart() {
-    void* d = (void*)gShopSectionNames[gPriceSectionLoaded];
-    gString[0] = 0;
+    void* d = (void*)CShopping::ms_sectionNames[CShopping::ms_priceSectionLoaded];
+    CShopping::ms_shopLoaded[0] = 0;
     int r = CAnimManager::GetAnimationBlockIndex((const char*)d);
     if (r != -1)
         SetModelIsDeletable(r + 25575);
-    gPriceSectionLoaded = 0;
-    gNumPriceModifiers = 0;
-    memset(gHasBought, 0, 0x230);
+    CShopping::ms_priceSectionLoaded = 0;
+    CShopping::ms_numPriceModifiers = 0;
+    memset(CShopping::ms_bHasBought, 0, 0x230);
 }
 
-void SuspendCounter();                                // 0x57a7e0
-void ResumeCounter();                                 // 0x57a810
-void RequestModel(int id, int flags);          // 0x408b00
-extern int gNumItemsInShop;                              // 0xb12038
 
 // 0x4a1630
-void Func_4a1630() {
+void LoadShopStats() {
     FILE* f = FileOpen("data\\shopping.dat", "r");
-    FindShopSection_4a0df0(f, "prices");
-    gNumBuyableItems = 0;
-    for (const char* sec = NextShopSection_4a0e90(f); sec; sec = NextShopSection_4a0e90(f)) {
+    FindShopSection(f, "prices");
+    CShopping::ms_numBuyableItems = 0;
+    for (const char* sec = GetNextShopSection(f); sec; sec = GetNextShopSection(f)) {
         int type = -1;
         for (int i = 0; i < 11; i++) {
-            if (!_stricmp(sec, gShopSectionNames[i])) {
+            if (!_stricmp(sec, CShopping::ms_sectionNames[i])) {
                 type = i;
                 break;
             }
@@ -3169,9 +3102,9 @@ void Func_4a1630() {
                 id = -1;
                 GetModelInfoByName(name, &id);
             }
-            int n = gNumBuyableItems;
-            gShopItemIds_b0f5d8[n] = id;
-            gHasBought[n] = 0;
+            int n = CShopping::ms_numBuyableItems;
+            CShopping::ms_keys[n] = id;
+            CShopping::ms_bHasBought[n] = 0;
             strtok(0, " \t,");
             if (type >= 4 && type <= 6) {
                 strtok(0, " \t,");
@@ -3183,51 +3116,51 @@ void Func_4a1630() {
             char* b = strtok(0, " \t,");
             char* c = strtok(0, " \t,");
             char* d = strtok(0, " \t,");
-            gShopItemStats_b0ed18[n][0] = (signed char)GetShopStatIndex_4a0a70(a);
-            gShopItemStats_b0ed18[n][2] = (signed char)GetShopStatIndex_4a0a70(c);
-            gShopItemStats_b0ed18[n][1] = (signed char)atoi(b);
-            gShopItemStats_b0ed18[n][3] = (signed char)atoi(d);
-            gNumBuyableItems = n + 1;
+            CShopping::ms_statModifiers[n][0] = (signed char)GetChangingStatIndex(a);
+            CShopping::ms_statModifiers[n][2] = (signed char)GetChangingStatIndex(c);
+            CShopping::ms_statModifiers[n][1] = (signed char)atoi(b);
+            CShopping::ms_statModifiers[n][3] = (signed char)atoi(d);
+            CShopping::ms_numBuyableItems = n + 1;
         }
     }
     FileClose(f);
 }
 
 // 0x4a1850
-void Func_4a1850_lb8(const char* name) {
+void LoadShopPrices(const char* name) {
     int type = -1;
     for (int i = 0; i < 11; i++) {
-        if (!_stricmp(name, gShopSectionNames[i])) {
+        if (!_stricmp(name, CShopping::ms_sectionNames[i])) {
             type = i;
             break;
         }
     }
-    if (type == (int)gPriceSectionLoaded)
+    if (type == (int)CShopping::ms_priceSectionLoaded)
         return;
-    if (gPriceSectionLoaded) {
-        int r = CAnimManager::GetAnimationBlockIndex(gShopSectionNames[gPriceSectionLoaded]);
+    if (CShopping::ms_priceSectionLoaded) {
+        int r = CAnimManager::GetAnimationBlockIndex(CShopping::ms_sectionNames[CShopping::ms_priceSectionLoaded]);
         if (r != -1)
             SetModelIsDeletable(r + 25575);
     }
-    gPriceSectionLoaded = type;
-    g_b12014_4a2 = 0;
-    gNumItemsInShop = 0;
+    CShopping::ms_priceSectionLoaded = type;
+    CShopping::ms_numPrices = 0;
+    CShopping::ms_numItemsInShop = 0;
     SuspendCounter();
     FILE* f = FileOpen("data\\shopping.dat", "r");
-    if (FindShopSection_4a0df0(f, "prices"))
-        FindShopSection_4a0df0(f, name);
+    if (FindShopSection(f, "prices"))
+        FindShopSection(f, name);
     for (char* l = LoadLine(f); l; l = LoadLine(f)) {
         if (*l == '#' || !*l)
             continue;
         if (l[0] == 'e' && l[1] == 'n' && l[2] == 'd')
             break;
         char* tok = strtok(l, " \t,");
-        int key = ResolveNameToKey(tok, (int)gPriceSectionLoaded);
-        int cnt = g_b12014_4a2;
-        ShopLayoutEntry* row = &g_b0ff38_ent[cnt];
+        int key = ResolveNameToKey(tok, (int)CShopping::ms_priceSectionLoaded);
+        int cnt = CShopping::ms_numPrices;
+        ShopLayoutEntry* row = &CShopping::ms_prices[cnt];
         row->id = key;
         strncpy((char*)row->name, strtok(0, " \t,"), 8);
-        switch ((int)gPriceSectionLoaded) {
+        switch ((int)CShopping::ms_priceSectionLoaded) {
             case 4:
             case 5: {
                 char* a = strtok(0, " \t,");
@@ -3250,13 +3183,13 @@ void Func_4a1850_lb8(const char* name) {
         for (int i = 0; i < 4; i++)
             strtok(0, " \t,");
         row->field_4 = atoi(strtok(0, " \t,"));
-        for (int i = 0; i < gNumPriceModifiers; i++)
-            if (row->id == gPriceModifiers[i][0])
-                row->field_4 = gPriceModifiers[i][1];
-        g_b12014_4a2++;
+        for (int i = 0; i < CShopping::ms_numPriceModifiers; i++)
+            if (row->id == CShopping::ms_priceModifiers[i][0])
+                row->field_4 = CShopping::ms_priceModifiers[i][1];
+        CShopping::ms_numPrices++;
     }
     FileClose(f);
-    int r = CAnimManager::GetAnimationBlockIndex(gShopSectionNames[gPriceSectionLoaded]);
+    int r = CAnimManager::GetAnimationBlockIndex(CShopping::ms_sectionNames[CShopping::ms_priceSectionLoaded]);
     if (r != -1) {
         RequestModel(r + 25575, 0x1a);
         LoadAllRequestedModels(true);
@@ -3266,10 +3199,10 @@ void Func_4a1850_lb8(const char* name) {
 
 // 0x4a3410
 // the glass's alpha: the entity's RW object (if any) decides, else the pre-render list's byte
-unsigned char Func_4a3410(CEntity* e) {
+unsigned char GetTagAlpha(CEntity* e) {
     if (e->m_rwObject)
         return (unsigned char)Func_766a40(e->m_rwObject);
-    return FindPreRender_4a31(e)->Alpha; // sic: dereferences null when not found
+    return FindTagDescInline(e)->Alpha; // sic: dereferences null when not found
 }
 
 // name: Android Fx_c::ExitEntitySystems
@@ -3291,7 +3224,6 @@ float LookupSine(float x) {
     return gSinTable[(unsigned int)((double)x * 256.0 / 6.2831855f) & 0xff];
 }
 
-extern float gSinTable[256]; // 0xc40ef0: sin(i * 2pi / 256)
 
 // 0x4a7c40
 // Cosine of an angle in radians via the 256-entry sin table (index offset by a quarter turn).

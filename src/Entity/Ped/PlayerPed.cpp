@@ -105,7 +105,7 @@ CPad* CPed::GetPad() {
 }
 
 // 0x626110
-bool CPed::Func_626110() {
+bool CPed::CanPlayerStartMission() {
     if (CGameLogic::GameState || CGameLogic::IsCoopGameGoingOn())
         return false;
     if (!IsPedInControl() && m_pedState != 0x32)
@@ -180,7 +180,7 @@ void CPlayerPed::Func_6264a0() {
     if (f50 > -0.8726646304130554 && f50 < 0.8726646304130554)
         cameraPath = false;
     else
-        cameraPath = ((CCam*)gCamera.m_cams)[gCamera.m_nActiveCam].Using3rdPersonMouseCam() && Func_5fb160();
+        cameraPath = ((CCam*)gCamera.m_cams)[gCamera.m_nActiveCam].Using3rdPersonMouseCam() && CanStrafeOrMouseControl();
     if (cameraPath) {
         if (group == 0x36)
             goto player1;
@@ -365,7 +365,7 @@ CPlayerInfo* CPlayerPed::GetPlayerInfoForThisPlayerPed() {
 }
 
 // 0x626c80
-void CPed::Func_626c80() {
+void CPed::DoStuffToGoOnFire() {
     if (m_pedState == 12) {
         gCamera.ClearPlayerWeaponMode();
         return;
@@ -430,7 +430,7 @@ void CPlayerPed::MakePlayerGroupDisappear() {
 // the player group's members (not mission peds): flags +0x1c 0x80 (and 1 on foot), +0x474 bit 0x4000
 // from the slot's byte
 // 0x627140
-void CPed::Func_627140() {
+void CPed::MakePlayerGroupReappear() {
     for (int i = 0; i < 8; i++) {
         CPed* m = gPedGroups[m_playerData->m_nPlayerGroup].membership.GetMember(i);
         if (m && m->m_createdBy != 2) {
@@ -580,7 +580,7 @@ float g_c98f88 = g_945aec * 10.0; // 0xc98f88
 float GetStatModifier(int); // 0x570260
 
 // 0x626ca0
-void CPed::Func_626ca0(bool a0) {
+void CPed::AnnoyPlayerPed(bool a0) {
     if ((signed char)m_pedStats->m_nTemper < 52) {
         m_pedStats->m_nTemper++;
     } else if (a0) {

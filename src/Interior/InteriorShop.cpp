@@ -74,8 +74,8 @@ static inline void EnsureMatrix_5a74b0(CPlaceable* obj) {
     obj->AllocateMatrix();                                  // 0x560570
     obj->m_placement.UpdateMatrix((CMatrix*)obj->m_matrix); // 0x5600f0
 }
-int Func_62d160();                // 0x62d160
-int Func_62ef20(short type);      // 0x62ef20 (Entity/Ped/PedPopulation.cpp)
+int PickGangToCreateMembersOf();                // 0x62d160
+int ChooseGangOccupation(short type);      // 0x62ef20 (Entity/Ped/PedPopulation.cpp)
 int GetLoadedPedModel(int start); // 0x4082b0
 unsigned int gBranchDraft_9433f8 = 2; // 0x9433f8
 static inline float Bits2F_5a74b0(unsigned int v) {
@@ -109,7 +109,7 @@ static float* Draft_PedBoxPos_5ae680(CPlaceable* ped) {
 static bool Draft_OutsideBox_5ae680(const float* mn, const float* mx, const float* v) {
     return mn[0] > v[0] || mx[0] < v[0] || mn[1] > v[1] || mx[1] < v[1] || mn[2] > v[2] || mx[2] < v[2];
 }
-extern float g_945314; // 0x945314
+extern float gArse1; // 0x945314
 static float BitsF_5a9920(unsigned int b) {
     union {
         unsigned int u;

@@ -62,693 +62,55 @@
 #include "Conversations.h"
 #include "World.h"
 #include "Task.h"
-// definitions of globals that the original unit defined in its preamble
-extern int gLastTimeLawEnforcerCreated; // 0x9e0bf8
+#include "CarCtrl.h"
+#include "SimpleBikeAI.h"
+#include "FindPlayer.h"
+#include "TheScripts.h"
+#include "Streaming.h"
+#include "VisibilityPlugins.h"
+// Globals used by this unit (defined in CarCtrl.cpp, PedPopulation.cpp and others)
+extern CIdList gSpecialCars;  // 0xc9bcf0
+extern float gPopCycleNumGangsCars;  // 0xc98fa8
+extern float gPopCycleNumDealersCars;  // 0xc98fac
+extern float gPopCycleNumCopsCars;  // 0xc98fa4
+extern char gbLARiots_NoPoliceCars;  // 0xbffc15
+extern char gbLARiots;  // 0xbffc14
+extern int gPopCycleCurrentZoneType;  // 0xc98fdc
+
+// Functions of other units
+CVector* FindPlayerCentreOfWorld(int player);  // 0x560f20
+float DistAlongLine2D(float px, float py, float dx, float dy, float x, float y);  // 0x4114d0
+void SlowCarDownForOtherCar(CEntity* other, CEntity* veh, float* speed, float cruise);  // 0x42ef00
+int GangWarFightingGoingOn();  // 0x446950
+bool FewerCars();  // 0x7608a0
+float FindCarMultiplierMotorway();  // 0x62f560
+bool IsPlayerInSpecialArea();  // 0x4449a0
+char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, float dist, float range, CVector* out, CNodeAddress* nodeA, CNodeAddress* nodeB, float* t, bool cars, int noClosest);  // 0x425a60
+void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out, bool buildings, bool vehicles, bool peds, bool objects, bool dummies);  // 0x581ea0
+float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy);  // 0x43ef00
+CZoneInfo* GetZoneInfo(float* pos, CZone** zone);  // 0x585e90
+bool IsBoatModel(int id);  // 0x4cfad0
+int CreatePoliceChase(CVehicle* leader, int carRating, unsigned fromNode);  // 0x42e0f0
+char CreateConvoy(CVehicle* leader, int carRating);  // 0x42e580
+void MaybeSetModelDeletable(int id);  // 0x40ca50
+void PickNextNodeRandomly(CVehicle* v_);  // 0x42fcf0
+void JoinCarWithRoadSystem(CVehicle* v);  // 0x4314d0
+bool IsThisCarBeingTargettedByAnyCrane(CVehicle* v);  // 0x6f5300
+
+// Globals defined by this unit
 struct CZone* gPlayerZone; // 0xc98fd4
 
-
-// defined in src/Entity/Vehicle/CarCtrl.cpp (0x422c80); declared here
-// copied from the original unit: file-local helpers used by the functions of this file
-// prototypes of the file-local helpers below
-// prototypes of the file-local helpers below
-static CCarPathLink* CarLink_431(unsigned short l);
-static void Delete_431(CVehicle* v);
-static CPathNode* NodeOf_431(const CAutoPilotNodeAddress& a);
-static CVector* PosOf_431(CPlaceable* e);
-static float VehHeight_431(CVehicle* v);
-static void SetPosnInline_434(CBoat* v, float x, float y, float z);
-
-static CCarPathLink* CarLink_431(unsigned short l);
-static void Delete_431(CVehicle* v);
-static CPathNode* NodeOf_431(const CAutoPilotNodeAddress& a);
-static CVector* PosOf_431(CPlaceable* e);
-static float VehHeight_431(CVehicle* v);
-static void SetPosnInline_434(CBoat* v, float x, float y, float z);
-
-static CCarPathLink* CarLink_431(unsigned short l) { return gPaths.m_pNaviNodes[l >> 10] + (l & 0x3ff); }
-static void Delete_431(CVehicle* v) { delete v; }
-static CPathNode* NodeOf_431(const CAutoPilotNodeAddress& a) { return gPaths.m_pPathNodes[a.m_wAreaId] + a.m_wNodeId; }
-static CVector* PosOf_431(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
-static float VehHeight_431(CVehicle* v) { return v->GetHeightAboveRoad(); }
+// file-local helpers used by the functions of this file
+static CCarPathLink* GetCarPathLink(unsigned short l) { return gPaths.m_pNaviNodes[l >> 10] + (l & 0x3ff); }
+static void DeleteVehicle(CVehicle* v) { delete v; }
+static CPathNode* PathNodeOf(const CAutoPilotNodeAddress& a) { return gPaths.m_pPathNodes[a.m_wAreaId] + a.m_wNodeId; }
+static CVector* PlaceablePos(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
+static float VehicleHeightAboveRoad(CVehicle* v) { return v->GetHeightAboveRoad(); }
 // The original inlines fabs as a compare and negate of the expression, not a CRT call and not the `fabs`
 // instruction. This compiler folds `x < 0.0f ? -x : x` (and every +/>=/+x rotation of it) into `fabs`, so the
 // negation is spelled `0.0f - x`: that keeps the original's `fldz / fcom / fnstsw / test ah,0x41 / jcc`
 // compare and negates in the branch (`fld st(0) / fsubrp` here, `fchs` in the original).
-#define ABS_431(x) ((x) < 0.0f ? 0.0f - (x) : (x))
-
-bool TestForThisAngle(float heading, const CVector* originX, const CVector* axisX,
-                                        const CVector* originY, const CVector* axisY, const CVector* obstacleOriginX, const CVector* obstacleAxisX,
-                                        const CVector* obstacleOriginY, const CVector* obstacleAxisY, float vx, float vy, float speed,
-                                        bool obstacleWider);
-
-// resolved from the original unit (declarations of names used by this file)
-CVector* FindPlayerCoors_560f20(int player); // 0x560f20
-extern unsigned char gPlayerIndex;          // 0xc100bc
-bool GenerateRoadBlockPedsForCar(CVehicle* param_1, int param_2, int param_3); // 0x465b80
-// every vehicle: distant ones removed; those with flag 0x10 of +0x42a within 54.5 m (2D) of the player get
-// resolved from the original unit (declarations of names used by this file)
-float DistAlongLine2D(float px, float py, float dx, float dy, float x, float y); // 0x4114d0
-void Draft_427bc0(CEntity* obj, CEntity* veh, float* speed, float cruise);          // 0x427bc0
-void Func_427d40(CEntity* obstacle, CVehicle* vehicle, float* left, float* right);
-
-void Func_42ef00_434(CEntity* other, CEntity* veh, float* speed, float cruise); // 0x42ef00
-
-// 0x465b80 (6 or 7 by 0x70c4c0) and lose the flag
-void RemoveDistantCars();
-
-extern float gCarDensityMultiplier;                   // 0x9141a4
-extern int g_9141a8; // 0x9141a8
-CVector* FindPlayerCoors(CVector* out, int player);     // 0x560ce0
-extern char gAllowEmergencyServicesToBeCreated;                                      // 0x9141ac
-extern int gZonesCurrLevel;                                           // 0xc3099c
-extern unsigned g_9e0bf0; // 0x9e0bf0
-extern unsigned g_9e0bf4; // 0x9e0bf4
-int GangWarFightingGoingOn(); // 0x446950
-bool StreamCopModels_40a780(char load);                        // 0x40a780
-bool StreamCopModels2_40ac30(char load);                       // 0x40ac30
-int Func_407fd0();                                             // 0x407fd0
-int Func_408070();                                             // 0x408070
-CAutomobile* Draft_42d630(int modelIndex, CVector target); // 0x42d630
-
-void Func_431910();
-
-bool Func_7608a0(); // 0x7608a0
-float Func_62f560();                                  // 0x62f560
-int GangWarFightingGoingOn(); // 0x446950
-int ChoosePoliceCarModel(int noFifth);                // 0x422b70
-int ChooseCarModelToLoad_4266d0(int* type);                           // 0x4266d0
-bool IsPlayerInSpecialArea();                         // 0x4449a0
-char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, float dist, float range, CVector* out,
-                    CNodeAddress* nodeA, CNodeAddress* nodeB, float* t, bool cars, int noClosest); // 0x425a60
-void RequestModel(int id, int flags);                                                                  // 0x408b00
-extern CIdList gSpecialCars;                                                                           // 0xc9bcf0
-void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
-                            bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
-CZoneInfo* GetZoneInfo(float* pos, CZone** zone); // 0x585e90
-CVehicle* CreateVehicleForModel(int model, int createdBy);                                          // 0x422640
-float RandomFloat(float lo, float hi);                                                             // 0x41cc40
-int Func_41d940(CVehicle* veh);                                                                        // 0x41d940
-unsigned char Func_41d8f0();                                                                   // 0x41d8f0
-unsigned char Func_41d880();                                                                       // 0x41d880
-unsigned char FindPoliceBoatMissionForWantedLevel();                                                                       // 0x41d900
-int RandomRange(int lo, int hi);                                                                   // 0x407320
-float GetFactor(char v);                                                                           // 0x425920
-float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
-bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
-bool IsBoatModel(int id);                                                // 0x4cfad0
-void SetClumpPluginInt(void* rw, int a);                                 // 0x767200
-void WorldAdd(class CEntity* e);                                              // 0x57c410
-int Draft_42e0f0(CVehicle* veh, int a2, unsigned nodeAddress);               // 0x42e0f0
-char Draft_42e580(CVehicle* veh, int type);                               // 0x42e580
-void SetUpCarOccupants(CVehicle* veh, int type, int a, int b, int c, int d); // 0x422980
-void Func_41cf20_41b(CVehicle* veh, bool a);                                     // 0x41cf20
-void MaybeSetModelDeletable(int id);                                     // 0x40ca50
-// the vehicle's virtual at vtable +0xd4 (slot 53 = CVehicle::GetHeightAboveRoad, 0x6f21c0): a height above its base
-static float VehHeight_431(CVehicle* v);
-
-extern int g_9141a8; // 0x9141a8
-CVector* FindPlayerCoors(CVector* out, int player);     // 0x560ce0
-extern char gAllowEmergencyServicesToBeCreated;                                      // 0x9141ac
-extern int gZonesCurrLevel;                                           // 0xc3099c
-extern unsigned g_9e0bf0; // 0x9e0bf0
-extern unsigned g_9e0bf4; // 0x9e0bf4
-int GangWarFightingGoingOn(); // 0x446950
-bool StreamCopModels_40a780(char load);                        // 0x40a780
-bool StreamCopModels2_40ac30(char load);                       // 0x40ac30
-int Func_407fd0();                                             // 0x407fd0
-int Func_408070();                                             // 0x408070
-CAutomobile* Draft_42d630(int modelIndex, CVector target); // 0x42d630
-
-void Func_431910();
-
-float Func_62f560();                                  // 0x62f560
-int GangWarFightingGoingOn(); // 0x446950
-int ChoosePoliceCarModel(int noFifth);                // 0x422b70
-int ChooseCarModelToLoad_4266d0(int* type);                           // 0x4266d0
-bool IsPlayerInSpecialArea();                         // 0x4449a0
-char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, float dist, float range, CVector* out,
-                    CNodeAddress* nodeA, CNodeAddress* nodeB, float* t, bool cars, int noClosest); // 0x425a60
-void RequestModel(int id, int flags);                                                                  // 0x408b00
-extern CIdList gSpecialCars;                                                                           // 0xc9bcf0
-void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
-                            bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
-CZoneInfo* GetZoneInfo(float* pos, CZone** zone); // 0x585e90
-CVehicle* CreateVehicleForModel(int model, int createdBy);                                          // 0x422640
-float RandomFloat(float lo, float hi);                                                             // 0x41cc40
-int Func_41d940(CVehicle* veh);                                                                        // 0x41d940
-unsigned char Func_41d8f0();                                                                   // 0x41d8f0
-unsigned char Func_41d880();                                                                       // 0x41d880
-unsigned char FindPoliceBoatMissionForWantedLevel();                                                                       // 0x41d900
-int RandomRange(int lo, int hi);                                                                   // 0x407320
-float GetFactor(char v);                                                                           // 0x425920
-float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
-bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
-bool IsBoatModel(int id);                                                // 0x4cfad0
-void SetClumpPluginInt(void* rw, int a);                                 // 0x767200
-void WorldAdd(class CEntity* e);                                              // 0x57c410
-int Draft_42e0f0(CVehicle* veh, int a2, unsigned nodeAddress);               // 0x42e0f0
-char Draft_42e580(CVehicle* veh, int type);                               // 0x42e580
-void SetUpCarOccupants(CVehicle* veh, int type, int a, int b, int c, int d); // 0x422980
-void Func_41cf20_41b(CVehicle* veh, bool a);                                     // 0x41cf20
-void MaybeSetModelDeletable(int id);                                     // 0x40ca50
-// the vehicle's virtual at vtable +0xd4 (slot 53 = CVehicle::GetHeightAboveRoad, 0x6f21c0): a height above its base
-static float VehHeight_431(CVehicle* v);
-
-extern float g_c98fa8; // 0xc98fa8
-extern float g_c98fac; // 0xc98fac
-void GenerateOneRandomCar();
-
-extern float g_c98fac; // 0xc98fac
-void GenerateOneRandomCar();
-
-extern float g_c98fa4; // 0xc98fa4
-extern float g_c98fa8; // 0xc98fa8
-extern float g_c98fac; // 0xc98fac
-void GenerateOneRandomCar();
-
-int GangWarFightingGoingOn(); // 0x446950
-bool StreamCopModels_40a780(char load);                        // 0x40a780
-bool StreamCopModels2_40ac30(char load);                       // 0x40ac30
-int Func_407fd0();                                             // 0x407fd0
-int Func_408070();                                             // 0x408070
-CAutomobile* Draft_42d630(int modelIndex, CVector target); // 0x42d630
-
-void Func_431910();
-
-int ChoosePoliceCarModel(int noFifth);                // 0x422b70
-int ChooseCarModelToLoad_4266d0(int* type);                           // 0x4266d0
-bool IsPlayerInSpecialArea();                         // 0x4449a0
-char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, float dist, float range, CVector* out,
-                    CNodeAddress* nodeA, CNodeAddress* nodeB, float* t, bool cars, int noClosest); // 0x425a60
-void RequestModel(int id, int flags);                                                                  // 0x408b00
-extern CIdList gSpecialCars;                                                                           // 0xc9bcf0
-void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
-                            bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
-CZoneInfo* GetZoneInfo(float* pos, CZone** zone); // 0x585e90
-CVehicle* CreateVehicleForModel(int model, int createdBy);                                          // 0x422640
-float RandomFloat(float lo, float hi);                                                             // 0x41cc40
-int Func_41d940(CVehicle* veh);                                                                        // 0x41d940
-unsigned char Func_41d8f0();                                                                   // 0x41d8f0
-unsigned char Func_41d880();                                                                       // 0x41d880
-unsigned char FindPoliceBoatMissionForWantedLevel();                                                                       // 0x41d900
-int RandomRange(int lo, int hi);                                                                   // 0x407320
-float GetFactor(char v);                                                                           // 0x425920
-float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
-bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
-bool IsBoatModel(int id);                                                // 0x4cfad0
-void SetClumpPluginInt(void* rw, int a);                                 // 0x767200
-void WorldAdd(class CEntity* e);                                              // 0x57c410
-int Draft_42e0f0(CVehicle* veh, int a2, unsigned nodeAddress);               // 0x42e0f0
-char Draft_42e580(CVehicle* veh, int type);                               // 0x42e580
-void SetUpCarOccupants(CVehicle* veh, int type, int a, int b, int c, int d); // 0x422980
-void Func_41cf20_41b(CVehicle* veh, bool a);                                     // 0x41cf20
-void MaybeSetModelDeletable(int id);                                     // 0x40ca50
-// the vehicle's virtual at vtable +0xd4 (slot 53 = CVehicle::GetHeightAboveRoad, 0x6f21c0): a height above its base
-static float VehHeight_431(CVehicle* v);
-
-int ChooseCarModelToLoad_4266d0(int* type);                           // 0x4266d0
-bool IsPlayerInSpecialArea();                         // 0x4449a0
-char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, float dist, float range, CVector* out,
-                    CNodeAddress* nodeA, CNodeAddress* nodeB, float* t, bool cars, int noClosest); // 0x425a60
-void RequestModel(int id, int flags);                                                                  // 0x408b00
-extern CIdList gSpecialCars;                                                                           // 0xc9bcf0
-void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
-                            bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
-CZoneInfo* GetZoneInfo(float* pos, CZone** zone); // 0x585e90
-CVehicle* CreateVehicleForModel(int model, int createdBy);                                          // 0x422640
-float RandomFloat(float lo, float hi);                                                             // 0x41cc40
-int Func_41d940(CVehicle* veh);                                                                        // 0x41d940
-unsigned char Func_41d8f0();                                                                   // 0x41d8f0
-unsigned char Func_41d880();                                                                       // 0x41d880
-unsigned char FindPoliceBoatMissionForWantedLevel();                                                                       // 0x41d900
-int RandomRange(int lo, int hi);                                                                   // 0x407320
-float GetFactor(char v);                                                                           // 0x425920
-float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
-bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
-bool IsBoatModel(int id);                                                // 0x4cfad0
-void SetClumpPluginInt(void* rw, int a);                                 // 0x767200
-void WorldAdd(class CEntity* e);                                              // 0x57c410
-int Draft_42e0f0(CVehicle* veh, int a2, unsigned nodeAddress);               // 0x42e0f0
-char Draft_42e580(CVehicle* veh, int type);                               // 0x42e580
-void SetUpCarOccupants(CVehicle* veh, int type, int a, int b, int c, int d); // 0x422980
-void Func_41cf20_41b(CVehicle* veh, bool a);                                     // 0x41cf20
-void MaybeSetModelDeletable(int id);                                     // 0x40ca50
-// the vehicle's virtual at vtable +0xd4 (slot 53 = CVehicle::GetHeightAboveRoad, 0x6f21c0): a height above its base
-static float VehHeight_431(CVehicle* v);
-
-extern char gbLARiots_NoPoliceCars; // 0xbffc15
-extern char gbLARiots; // 0xbffc14
-extern char g_9e0c02; // 0x9e0c02
-CVector* FindPlayerCoors_560f20(int player);     // 0x560f20
-CVector* FindPlayerSpeed(int player);                 // 0x560d60
-bool Func_7608a0(); // 0x7608a0
-float Func_62f560();                                  // 0x62f560
-int GangWarFightingGoingOn(); // 0x446950
-int ChoosePoliceCarModel(int noFifth);                // 0x422b70
-int ChooseCarModelToLoad_4266d0(int* type);                           // 0x4266d0
-bool IsPlayerInSpecialArea();                         // 0x4449a0
-char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, float dist, float range, CVector* out,
-                    CNodeAddress* nodeA, CNodeAddress* nodeB, float* t, bool cars, int noClosest); // 0x425a60
-void RequestModel(int id, int flags);                                                                  // 0x408b00
-extern CIdList gSpecialCars;                                                                           // 0xc9bcf0
-void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
-                            bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
-CZoneInfo* GetZoneInfo(float* pos, CZone** zone); // 0x585e90
-CVehicle* CreateVehicleForModel(int model, int createdBy);                                          // 0x422640
-float RandomFloat(float lo, float hi);                                                             // 0x41cc40
-int Func_41d940(CVehicle* veh);                                                                        // 0x41d940
-unsigned char Func_41d8f0();                                                                   // 0x41d8f0
-unsigned char Func_41d880();                                                                       // 0x41d880
-unsigned char FindPoliceBoatMissionForWantedLevel();                                                                       // 0x41d900
-int RandomRange(int lo, int hi);                                                                   // 0x407320
-float GetFactor(char v);                                                                           // 0x425920
-float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
-bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
-bool IsBoatModel(int id);                                                // 0x4cfad0
-void SetClumpPluginInt(void* rw, int a);                                 // 0x767200
-void WorldAdd(class CEntity* e);                                              // 0x57c410
-int Draft_42e0f0(CVehicle* veh, int a2, unsigned nodeAddress);               // 0x42e0f0
-char Draft_42e580(CVehicle* veh, int type);                               // 0x42e580
-void SetUpCarOccupants(CVehicle* veh, int type, int a, int b, int c, int d); // 0x422980
-void Func_41cf20_41b(CVehicle* veh, bool a);                                     // 0x41cf20
-void MaybeSetModelDeletable(int id);                                     // 0x40ca50
-// the vehicle's virtual at vtable +0xd4 (slot 53 = CVehicle::GetHeightAboveRoad, 0x6f21c0): a height above its base
-static float VehHeight_431(CVehicle* v);
-
-bool IsPlayerInSpecialArea();                     // 0x4449a0
-float RandomFloat(float lo, float hi);            // 0x41cc40
-void GenerateOneRandomCar();               // 0x431fb0
-void TrainGeneration();                           // 0x707c20
-void PlaneGeneration();                           // 0x702200
-void Func_431910();                           // 0x431910
-void RemoveDistantCar(CVehicle* v);                   // 0x426990
-CVector* FindPlayerCoors_560f20(int player); // 0x560f20
-extern unsigned char gPlayerIndex;          // 0xc100bc
-bool GenerateRoadBlockPedsForCar(CVehicle* param_1, int param_2, int param_3); // 0x465b80
-// every vehicle: distant ones removed; those with flag 0x10 of +0x42a within 54.5 m (2D) of the player get
-// 0x465b80 (6 or 7 by 0x70c4c0) and lose the flag
-void RemoveDistantCars();
-
-char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, float dist, float range, CVector* out,
-                    CNodeAddress* nodeA, CNodeAddress* nodeB, float* t, bool cars, int noClosest); // 0x425a60
-void RequestModel(int id, int flags);                                                                  // 0x408b00
-extern CIdList gSpecialCars;                                                                           // 0xc9bcf0
-void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
-                            bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
-CZoneInfo* GetZoneInfo(float* pos, CZone** zone); // 0x585e90
-CVehicle* CreateVehicleForModel(int model, int createdBy);                                          // 0x422640
-float RandomFloat(float lo, float hi);                                                             // 0x41cc40
-int Func_41d940(CVehicle* veh);                                                                        // 0x41d940
-unsigned char Func_41d8f0();                                                                   // 0x41d8f0
-unsigned char Func_41d880();                                                                       // 0x41d880
-unsigned char FindPoliceBoatMissionForWantedLevel();                                                                       // 0x41d900
-int RandomRange(int lo, int hi);                                                                   // 0x407320
-float GetFactor(char v);                                                                           // 0x425920
-float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
-bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
-bool IsBoatModel(int id);                                                // 0x4cfad0
-void SetClumpPluginInt(void* rw, int a);                                 // 0x767200
-void WorldAdd(class CEntity* e);                                              // 0x57c410
-int Draft_42e0f0(CVehicle* veh, int a2, unsigned nodeAddress);               // 0x42e0f0
-char Draft_42e580(CVehicle* veh, int type);                               // 0x42e580
-void SetUpCarOccupants(CVehicle* veh, int type, int a, int b, int c, int d); // 0x422980
-void Func_41cf20_41b(CVehicle* veh, bool a);                                     // 0x41cf20
-void MaybeSetModelDeletable(int id);                                     // 0x40ca50
-// the vehicle's virtual at vtable +0xd4 (slot 53 = CVehicle::GetHeightAboveRoad, 0x6f21c0): a height above its base
-static float VehHeight_431(CVehicle* v);
-
-void RequestModel(int id, int flags);                                                                  // 0x408b00
-extern CIdList gSpecialCars;                                                                           // 0xc9bcf0
-void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
-                            bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
-CZoneInfo* GetZoneInfo(float* pos, CZone** zone); // 0x585e90
-CVehicle* CreateVehicleForModel(int model, int createdBy);                                          // 0x422640
-float RandomFloat(float lo, float hi);                                                             // 0x41cc40
-int Func_41d940(CVehicle* veh);                                                                        // 0x41d940
-unsigned char Func_41d8f0();                                                                   // 0x41d8f0
-unsigned char Func_41d880();                                                                       // 0x41d880
-unsigned char FindPoliceBoatMissionForWantedLevel();                                                                       // 0x41d900
-int RandomRange(int lo, int hi);                                                                   // 0x407320
-float GetFactor(char v);                                                                           // 0x425920
-float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
-bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
-bool IsBoatModel(int id);                                                // 0x4cfad0
-void SetClumpPluginInt(void* rw, int a);                                 // 0x767200
-void WorldAdd(class CEntity* e);                                              // 0x57c410
-int Draft_42e0f0(CVehicle* veh, int a2, unsigned nodeAddress);               // 0x42e0f0
-char Draft_42e580(CVehicle* veh, int type);                               // 0x42e580
-void SetUpCarOccupants(CVehicle* veh, int type, int a, int b, int c, int d); // 0x422980
-void Func_41cf20_41b(CVehicle* veh, bool a);                                     // 0x41cf20
-void MaybeSetModelDeletable(int id);                                     // 0x40ca50
-// the vehicle's virtual at vtable +0xd4 (slot 53 = CVehicle::GetHeightAboveRoad, 0x6f21c0): a height above its base
-static float VehHeight_431(CVehicle* v);
-
-extern CIdList gSpecialCars;                                                                           // 0xc9bcf0
-void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
-                            bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
-CZoneInfo* GetZoneInfo(float* pos, CZone** zone); // 0x585e90
-CVehicle* CreateVehicleForModel(int model, int createdBy);                                          // 0x422640
-float RandomFloat(float lo, float hi);                                                             // 0x41cc40
-int Func_41d940(CVehicle* veh);                                                                        // 0x41d940
-unsigned char Func_41d8f0();                                                                   // 0x41d8f0
-unsigned char Func_41d880();                                                                       // 0x41d880
-unsigned char FindPoliceBoatMissionForWantedLevel();                                                                       // 0x41d900
-int RandomRange(int lo, int hi);                                                                   // 0x407320
-float GetFactor(char v);                                                                           // 0x425920
-float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
-bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
-bool IsBoatModel(int id);                                                // 0x4cfad0
-void SetClumpPluginInt(void* rw, int a);                                 // 0x767200
-void WorldAdd(class CEntity* e);                                              // 0x57c410
-int Draft_42e0f0(CVehicle* veh, int a2, unsigned nodeAddress);               // 0x42e0f0
-char Draft_42e580(CVehicle* veh, int type);                               // 0x42e580
-void SetUpCarOccupants(CVehicle* veh, int type, int a, int b, int c, int d); // 0x422980
-void Func_41cf20_41b(CVehicle* veh, bool a);                                     // 0x41cf20
-void MaybeSetModelDeletable(int id);                                     // 0x40ca50
-// the vehicle's virtual at vtable +0xd4 (slot 53 = CVehicle::GetHeightAboveRoad, 0x6f21c0): a height above its base
-static float VehHeight_431(CVehicle* v);
-
-void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
-                            bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
-static CPathNode* Node_42f(unsigned a);
-
-CZoneInfo* GetZoneInfo(float* pos, CZone** zone); // 0x585e90
-CVehicle* CreateVehicleForModel(int model, int createdBy);                                          // 0x422640
-float RandomFloat(float lo, float hi);                                                             // 0x41cc40
-int Func_41d940(CVehicle* veh);                                                                        // 0x41d940
-unsigned char Func_41d8f0();                                                                   // 0x41d8f0
-unsigned char Func_41d880();                                                                       // 0x41d880
-unsigned char FindPoliceBoatMissionForWantedLevel();                                                                       // 0x41d900
-int RandomRange(int lo, int hi);                                                                   // 0x407320
-float GetFactor(char v);                                                                           // 0x425920
-float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
-bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
-bool IsBoatModel(int id);                                                // 0x4cfad0
-void SetClumpPluginInt(void* rw, int a);                                 // 0x767200
-void WorldAdd(class CEntity* e);                                              // 0x57c410
-int Draft_42e0f0(CVehicle* veh, int a2, unsigned nodeAddress);               // 0x42e0f0
-char Draft_42e580(CVehicle* veh, int type);                               // 0x42e580
-void SetUpCarOccupants(CVehicle* veh, int type, int a, int b, int c, int d); // 0x422980
-void Func_41cf20_41b(CVehicle* veh, bool a);                                     // 0x41cf20
-void MaybeSetModelDeletable(int id);                                     // 0x40ca50
-// the vehicle's virtual at vtable +0xd4 (slot 53 = CVehicle::GetHeightAboveRoad, 0x6f21c0): a height above its base
-static float VehHeight_431(CVehicle* v);
-
-extern int gPopCycleCurrentZoneType; // 0xc98fdc
-void FlyAIHeliInCertainDirection(CHeli* veh, float targetAngle, float dist, char flag); // 0x42b6c0
-
-// Unit 0x427520-0x439140 (start: low objmap boundary, cut by affinity): car generation (behaviour; names ours).
-
-float Func_429a70_41e(CVehicle* v);
-
-CVehicle* CreateVehicleForModel(int model, int createdBy);                                          // 0x422640
-float RandomFloat(float lo, float hi);                                                             // 0x41cc40
-int Func_41d940(CVehicle* veh);                                                                        // 0x41d940
-unsigned char Func_41d8f0();                                                                   // 0x41d8f0
-unsigned char Func_41d880();                                                                       // 0x41d880
-unsigned char FindPoliceBoatMissionForWantedLevel();                                                                       // 0x41d900
-int RandomRange(int lo, int hi);                                                                   // 0x407320
-float GetFactor(char v);                                                                           // 0x425920
-float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
-bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
-bool IsBoatModel(int id);                                                // 0x4cfad0
-void SetClumpPluginInt(void* rw, int a);                                 // 0x767200
-void WorldAdd(class CEntity* e);                                              // 0x57c410
-int Draft_42e0f0(CVehicle* veh, int a2, unsigned nodeAddress);               // 0x42e0f0
-char Draft_42e580(CVehicle* veh, int type);                               // 0x42e580
-void SetUpCarOccupants(CVehicle* veh, int type, int a, int b, int c, int d); // 0x422980
-void Func_41cf20_41b(CVehicle* veh, bool a);                                     // 0x41cf20
-void MaybeSetModelDeletable(int id);                                     // 0x40ca50
-// the vehicle's virtual at vtable +0xd4 (slot 53 = CVehicle::GetHeightAboveRoad, 0x6f21c0): a height above its base
-static float VehHeight_431(CVehicle* v);
-
-float RandomFloat(float lo, float hi);            // 0x41cc40
-void GenerateOneRandomCar();               // 0x431fb0
-void TrainGeneration();                           // 0x707c20
-void PlaneGeneration();                           // 0x702200
-void Func_431910();                           // 0x431910
-void RemoveDistantCar(CVehicle* v);                   // 0x426990
-CVector* FindPlayerCoors_560f20(int player); // 0x560f20
-extern unsigned char gPlayerIndex;          // 0xc100bc
-bool GenerateRoadBlockPedsForCar(CVehicle* param_1, int param_2, int param_3); // 0x465b80
-// every vehicle: distant ones removed; those with flag 0x10 of +0x42a within 54.5 m (2D) of the player get
-// 0x465b80 (6 or 7 by 0x70c4c0) and lose the flag
-void RemoveDistantCars();
-
-int Func_41d940(CVehicle* veh);                                                                        // 0x41d940
-unsigned char Func_41d8f0();                                                                   // 0x41d8f0
-unsigned char Func_41d880();                                                                       // 0x41d880
-unsigned char FindPoliceBoatMissionForWantedLevel();                                                                       // 0x41d900
-int RandomRange(int lo, int hi);                                                                   // 0x407320
-float GetFactor(char v);                                                                           // 0x425920
-float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
-bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
-bool IsBoatModel(int id);                                                // 0x4cfad0
-void SetClumpPluginInt(void* rw, int a);                                 // 0x767200
-void WorldAdd(class CEntity* e);                                              // 0x57c410
-int Draft_42e0f0(CVehicle* veh, int a2, unsigned nodeAddress);               // 0x42e0f0
-char Draft_42e580(CVehicle* veh, int type);                               // 0x42e580
-void SetUpCarOccupants(CVehicle* veh, int type, int a, int b, int c, int d); // 0x422980
-void Func_41cf20_41b(CVehicle* veh, bool a);                                     // 0x41cf20
-void MaybeSetModelDeletable(int id);                                     // 0x40ca50
-// the vehicle's virtual at vtable +0xd4 (slot 53 = CVehicle::GetHeightAboveRoad, 0x6f21c0): a height above its base
-static float VehHeight_431(CVehicle* v);
-
-unsigned char Func_41d8f0();                                                                   // 0x41d8f0
-unsigned char Func_41d880();                                                                       // 0x41d880
-unsigned char FindPoliceBoatMissionForWantedLevel();                                                                       // 0x41d900
-int RandomRange(int lo, int hi);                                                                   // 0x407320
-float GetFactor(char v);                                                                           // 0x425920
-float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
-bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
-bool IsBoatModel(int id);                                                // 0x4cfad0
-void SetClumpPluginInt(void* rw, int a);                                 // 0x767200
-void WorldAdd(class CEntity* e);                                              // 0x57c410
-int Draft_42e0f0(CVehicle* veh, int a2, unsigned nodeAddress);               // 0x42e0f0
-char Draft_42e580(CVehicle* veh, int type);                               // 0x42e580
-void SetUpCarOccupants(CVehicle* veh, int type, int a, int b, int c, int d); // 0x422980
-void Func_41cf20_41b(CVehicle* veh, bool a);                                     // 0x41cf20
-void MaybeSetModelDeletable(int id);                                     // 0x40ca50
-// the vehicle's virtual at vtable +0xd4 (slot 53 = CVehicle::GetHeightAboveRoad, 0x6f21c0): a height above its base
-static float VehHeight_431(CVehicle* v);
-
-unsigned char Func_41d880();                                                                       // 0x41d880
-unsigned char FindPoliceBoatMissionForWantedLevel();                                                                       // 0x41d900
-int RandomRange(int lo, int hi);                                                                   // 0x407320
-float GetFactor(char v);                                                                           // 0x425920
-float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
-bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
-bool IsBoatModel(int id);                                                // 0x4cfad0
-void SetClumpPluginInt(void* rw, int a);                                 // 0x767200
-void WorldAdd(class CEntity* e);                                              // 0x57c410
-int Draft_42e0f0(CVehicle* veh, int a2, unsigned nodeAddress);               // 0x42e0f0
-char Draft_42e580(CVehicle* veh, int type);                               // 0x42e580
-void SetUpCarOccupants(CVehicle* veh, int type, int a, int b, int c, int d); // 0x422980
-void Func_41cf20_41b(CVehicle* veh, bool a);                                     // 0x41cf20
-void MaybeSetModelDeletable(int id);                                     // 0x40ca50
-// the vehicle's virtual at vtable +0xd4 (slot 53 = CVehicle::GetHeightAboveRoad, 0x6f21c0): a height above its base
-static float VehHeight_431(CVehicle* v);
-
-unsigned char FindPoliceBoatMissionForWantedLevel();                                                                       // 0x41d900
-int RandomRange(int lo, int hi);                                                                   // 0x407320
-float GetFactor(char v);                                                                           // 0x425920
-float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
-bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
-bool IsBoatModel(int id);                                                // 0x4cfad0
-void SetClumpPluginInt(void* rw, int a);                                 // 0x767200
-void WorldAdd(class CEntity* e);                                              // 0x57c410
-int Draft_42e0f0(CVehicle* veh, int a2, unsigned nodeAddress);               // 0x42e0f0
-char Draft_42e580(CVehicle* veh, int type);                               // 0x42e580
-void SetUpCarOccupants(CVehicle* veh, int type, int a, int b, int c, int d); // 0x422980
-void Func_41cf20_41b(CVehicle* veh, bool a);                                     // 0x41cf20
-void MaybeSetModelDeletable(int id);                                     // 0x40ca50
-// the vehicle's virtual at vtable +0xd4 (slot 53 = CVehicle::GetHeightAboveRoad, 0x6f21c0): a height above its base
-static float VehHeight_431(CVehicle* v);
-
-int RandomRange(int lo, int hi);                                                                   // 0x407320
-float GetFactor(char v);                                                                           // 0x425920
-float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
-bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
-bool IsBoatModel(int id);                                                // 0x4cfad0
-void SetClumpPluginInt(void* rw, int a);                                 // 0x767200
-void WorldAdd(class CEntity* e);                                              // 0x57c410
-int Draft_42e0f0(CVehicle* veh, int a2, unsigned nodeAddress);               // 0x42e0f0
-char Draft_42e580(CVehicle* veh, int type);                               // 0x42e580
-void SetUpCarOccupants(CVehicle* veh, int type, int a, int b, int c, int d); // 0x422980
-void Func_41cf20_41b(CVehicle* veh, bool a);                                     // 0x41cf20
-void MaybeSetModelDeletable(int id);                                     // 0x40ca50
-// the vehicle's virtual at vtable +0xd4 (slot 53 = CVehicle::GetHeightAboveRoad, 0x6f21c0): a height above its base
-static float VehHeight_431(CVehicle* v);
-
-void PickNextNodeRandomly(CVehicle* v_); // 0x42fcf0
-
-float GetFactor(char v);                                                                           // 0x425920
-float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
-bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
-bool IsBoatModel(int id);                                                // 0x4cfad0
-void SetClumpPluginInt(void* rw, int a);                                 // 0x767200
-void WorldAdd(class CEntity* e);                                              // 0x57c410
-int Draft_42e0f0(CVehicle* veh, int a2, unsigned nodeAddress);               // 0x42e0f0
-char Draft_42e580(CVehicle* veh, int type);                               // 0x42e580
-void SetUpCarOccupants(CVehicle* veh, int type, int a, int b, int c, int d); // 0x422980
-void Func_41cf20_41b(CVehicle* veh, bool a);                                     // 0x41cf20
-void MaybeSetModelDeletable(int id);                                     // 0x40ca50
-// the vehicle's virtual at vtable +0xd4 (slot 53 = CVehicle::GetHeightAboveRoad, 0x6f21c0): a height above its base
-static float VehHeight_431(CVehicle* v);
-
-float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
-static CCarPathLink* CarLink_42f(unsigned short l);
-
-bool IsBoatModel(int id);                                                // 0x4cfad0
-void SetClumpPluginInt(void* rw, int a);                                 // 0x767200
-void WorldAdd(class CEntity* e);                                              // 0x57c410
-int Draft_42e0f0(CVehicle* veh, int a2, unsigned nodeAddress);               // 0x42e0f0
-char Draft_42e580(CVehicle* veh, int type);                               // 0x42e580
-void SetUpCarOccupants(CVehicle* veh, int type, int a, int b, int c, int d); // 0x422980
-void Func_41cf20_41b(CVehicle* veh, bool a);                                     // 0x41cf20
-void MaybeSetModelDeletable(int id);                                     // 0x40ca50
-// the vehicle's virtual at vtable +0xd4 (slot 53 = CVehicle::GetHeightAboveRoad, 0x6f21c0): a height above its base
-static float VehHeight_431(CVehicle* v);
-
-void SetClumpPluginInt(void* rw, int a);                                 // 0x767200
-void WorldAdd(class CEntity* e);                                              // 0x57c410
-int Draft_42e0f0(CVehicle* veh, int a2, unsigned nodeAddress);               // 0x42e0f0
-char Draft_42e580(CVehicle* veh, int type);                               // 0x42e580
-void SetUpCarOccupants(CVehicle* veh, int type, int a, int b, int c, int d); // 0x422980
-void Func_41cf20_41b(CVehicle* veh, bool a);                                     // 0x41cf20
-void MaybeSetModelDeletable(int id);                                     // 0x40ca50
-// the vehicle's virtual at vtable +0xd4 (slot 53 = CVehicle::GetHeightAboveRoad, 0x6f21c0): a height above its base
-static float VehHeight_431(CVehicle* v);
-
-void SetClumpPluginInt(void* rw, int a);                                 // 0x767200
-void WorldAdd(class CEntity* e);                                              // 0x57c410
-int Draft_42e0f0(CVehicle* veh, int a2, unsigned nodeAddress);               // 0x42e0f0
-char Draft_42e580(CVehicle* veh, int type);                               // 0x42e580
-void SetUpCarOccupants(CVehicle* veh, int type, int a, int b, int c, int d); // 0x422980
-void Func_41cf20_41b(CVehicle* veh, bool a);                                     // 0x41cf20
-void MaybeSetModelDeletable(int id);                                     // 0x40ca50
-// the vehicle's virtual at vtable +0xd4 (slot 53 = CVehicle::GetHeightAboveRoad, 0x6f21c0): a height above its base
-static float VehHeight_431(CVehicle* v);
-
-extern float g_9e0bfc; // 0x9e0bfc a countdown in seconds
-extern float gTimeStep;                           // 0xc0fd50
-extern unsigned gPrevTimeInMs; // 0xc0fd6c
-extern unsigned gTimeMs; // 0xc0fd74
-bool DontCreateCivilians(); // 0x446840
-bool IsPlayerInSpecialArea();                     // 0x4449a0
-float RandomFloat(float lo, float hi);            // 0x41cc40
-void GenerateOneRandomCar();               // 0x431fb0
-void TrainGeneration();                           // 0x707c20
-void PlaneGeneration();                           // 0x702200
-void Func_431910();                           // 0x431910
-void RemoveDistantCar(CVehicle* v);                   // 0x426990
-CVector* FindPlayerCoors_560f20(int player); // 0x560f20
-extern unsigned char gPlayerIndex;          // 0xc100bc
-bool GenerateRoadBlockPedsForCar(CVehicle* param_1, int param_2, int param_3); // 0x465b80
-// every vehicle: distant ones removed; those with flag 0x10 of +0x42a within 54.5 m (2D) of the player get
-// 0x465b80 (6 or 7 by 0x70c4c0) and lose the flag
-void RemoveDistantCars();
-
-int Draft_42e0f0(CVehicle* veh, int a2, unsigned nodeAddress);               // 0x42e0f0
-char Draft_42e580(CVehicle* veh, int type);                               // 0x42e580
-void SetUpCarOccupants(CVehicle* veh, int type, int a, int b, int c, int d); // 0x422980
-void Func_41cf20_41b(CVehicle* veh, bool a);                                     // 0x41cf20
-void MaybeSetModelDeletable(int id);                                     // 0x40ca50
-// the vehicle's virtual at vtable +0xd4 (slot 53 = CVehicle::GetHeightAboveRoad, 0x6f21c0): a height above its base
-static float VehHeight_431(CVehicle* v);
-
-extern char gbLARiots; // 0xbffc14
-extern char g_9e0c02; // 0x9e0c02
-CVector* FindPlayerCoors_560f20(int player);     // 0x560f20
-CVector* FindPlayerSpeed(int player);                 // 0x560d60
-bool Func_7608a0(); // 0x7608a0
-float Func_62f560();                                  // 0x62f560
-int GangWarFightingGoingOn(); // 0x446950
-int ChoosePoliceCarModel(int noFifth);                // 0x422b70
-int ChooseCarModelToLoad_4266d0(int* type);                           // 0x4266d0
-bool IsPlayerInSpecialArea();                         // 0x4449a0
-char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, float dist, float range, CVector* out,
-                    CNodeAddress* nodeA, CNodeAddress* nodeB, float* t, bool cars, int noClosest); // 0x425a60
-void RequestModel(int id, int flags);                                                                  // 0x408b00
-extern CIdList gSpecialCars;                                                                           // 0xc9bcf0
-void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
-                            bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
-CZoneInfo* GetZoneInfo(float* pos, CZone** zone); // 0x585e90
-CVehicle* CreateVehicleForModel(int model, int createdBy);                                          // 0x422640
-float RandomFloat(float lo, float hi);                                                             // 0x41cc40
-int Func_41d940(CVehicle* veh);                                                                        // 0x41d940
-unsigned char Func_41d8f0();                                                                   // 0x41d8f0
-unsigned char Func_41d880();                                                                       // 0x41d880
-unsigned char FindPoliceBoatMissionForWantedLevel();                                                                       // 0x41d900
-int RandomRange(int lo, int hi);                                                                   // 0x407320
-float GetFactor(char v);                                                                           // 0x425920
-float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
-bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
-bool IsBoatModel(int id);                                                // 0x4cfad0
-void SetClumpPluginInt(void* rw, int a);                                 // 0x767200
-void WorldAdd(class CEntity* e);                                              // 0x57c410
-int Draft_42e0f0(CVehicle* veh, int a2, unsigned nodeAddress);               // 0x42e0f0
-char Draft_42e580(CVehicle* veh, int type);                               // 0x42e580
-void SetUpCarOccupants(CVehicle* veh, int type, int a, int b, int c, int d); // 0x422980
-void Func_41cf20_41b(CVehicle* veh, bool a);                                     // 0x41cf20
-void MaybeSetModelDeletable(int id);                                     // 0x40ca50
-// the vehicle's virtual at vtable +0xd4 (slot 53 = CVehicle::GetHeightAboveRoad, 0x6f21c0): a height above its base
-static float VehHeight_431(CVehicle* v);
-
-char Draft_42e580(CVehicle* veh, int type);                               // 0x42e580
-void SetUpCarOccupants(CVehicle* veh, int type, int a, int b, int c, int d); // 0x422980
-void Func_41cf20_41b(CVehicle* veh, bool a);                                     // 0x41cf20
-void MaybeSetModelDeletable(int id);                                     // 0x40ca50
-// the vehicle's virtual at vtable +0xd4 (slot 53 = CVehicle::GetHeightAboveRoad, 0x6f21c0): a height above its base
-static float VehHeight_431(CVehicle* v);
-
-void SetUpCarOccupants(CVehicle* veh, int type, int a, int b, int c, int d); // 0x422980
-void Func_41cf20_41b(CVehicle* veh, bool a);                                     // 0x41cf20
-void MaybeSetModelDeletable(int id);                                     // 0x40ca50
-// the vehicle's virtual at vtable +0xd4 (slot 53 = CVehicle::GetHeightAboveRoad, 0x6f21c0): a height above its base
-static float VehHeight_431(CVehicle* v);
-
-extern char g_9e0c02; // 0x9e0c02
-CVector* FindPlayerCoors_560f20(int player);     // 0x560f20
-CVector* FindPlayerSpeed(int player);                 // 0x560d60
-bool Func_7608a0(); // 0x7608a0
-float Func_62f560();                                  // 0x62f560
-int GangWarFightingGoingOn(); // 0x446950
-int ChoosePoliceCarModel(int noFifth);                // 0x422b70
-int ChooseCarModelToLoad_4266d0(int* type);                           // 0x4266d0
-bool IsPlayerInSpecialArea();                         // 0x4449a0
-char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, float dist, float range, CVector* out,
-                    CNodeAddress* nodeA, CNodeAddress* nodeB, float* t, bool cars, int noClosest); // 0x425a60
-void RequestModel(int id, int flags);                                                                  // 0x408b00
-extern CIdList gSpecialCars;                                                                           // 0xc9bcf0
-void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
-                            bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
-CZoneInfo* GetZoneInfo(float* pos, CZone** zone); // 0x585e90
-CVehicle* CreateVehicleForModel(int model, int createdBy);                                          // 0x422640
-float RandomFloat(float lo, float hi);                                                             // 0x41cc40
-int Func_41d940(CVehicle* veh);                                                                        // 0x41d940
-unsigned char Func_41d8f0();                                                                   // 0x41d8f0
-unsigned char Func_41d880();                                                                       // 0x41d880
-unsigned char FindPoliceBoatMissionForWantedLevel();                                                                       // 0x41d900
-int RandomRange(int lo, int hi);                                                                   // 0x407320
-float GetFactor(char v);                                                                           // 0x425920
-float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
-bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
-bool IsBoatModel(int id);                                                // 0x4cfad0
-void SetClumpPluginInt(void* rw, int a);                                 // 0x767200
-void WorldAdd(class CEntity* e);                                              // 0x57c410
-int Draft_42e0f0(CVehicle* veh, int a2, unsigned nodeAddress);               // 0x42e0f0
-char Draft_42e580(CVehicle* veh, int type);                               // 0x42e580
-void SetUpCarOccupants(CVehicle* veh, int type, int a, int b, int c, int d); // 0x422980
-void Func_41cf20_41b(CVehicle* veh, bool a);                                     // 0x41cf20
-void MaybeSetModelDeletable(int id);                                     // 0x40ca50
-// the vehicle's virtual at vtable +0xd4 (slot 53 = CVehicle::GetHeightAboveRoad, 0x6f21c0): a height above its base
-static float VehHeight_431(CVehicle* v);
-
-void Func_41cf20_41b(CVehicle* veh, bool a);                                     // 0x41cf20
-void MaybeSetModelDeletable(int id);                                     // 0x40ca50
-// the vehicle's virtual at vtable +0xd4 (slot 53 = CVehicle::GetHeightAboveRoad, 0x6f21c0): a height above its base
-static float VehHeight_431(CVehicle* v);
+#define ORIGINAL_FABS(x) ((x) < 0.0f ? 0.0f - (x) : (x))
 
 // 0x431fb0
 // name: Android CCarCtrl::GenerateOneRandomCar (same role: picks and creates one traffic car)
@@ -757,16 +119,16 @@ void GenerateOneRandomCar() {
     nodeA.m_wAreaId = 0xffff;
     nodeB.m_wAreaId = 0xffff;
     char lookingDown = 0, startMoving = 0, gangZone = 0;
-    CVector pc = *FindPlayerCoors_560f20(gPlayerIndex);
+    CVector pc = *FindPlayerCentreOfWorld(gPlayerIndex);
     CVector ps = *FindPlayerSpeed(-1);
     float density = gCarDensityMultiplier;
     int total = gCarCounts[6] + gCarCounts[5] + gCarCounts[2] + gCarCounts[1] + gCarCounts[0];
-    if (Func_7608a0())
+    if (FewerCars())
         density = (float)(density * 0.6000000238418579);
     float ftotal = (float)total;
-    if (Func_62f560() * (g_9141a8 * density) <= ftotal)
+    if (FindCarMultiplierMotorway() * (gMaxNumberOfCarsInUse * density) <= ftotal)
         return;
-    if ((g_c98fa8 + g_c98fac + g_c98fa4 + g_c98fa0) * (Func_62f560() * density) <= ftotal)
+    if ((gPopCycleNumGangsCars + gPopCycleNumDealersCars + gPopCycleNumCopsCars + gPopCycleNumOtherCars) * (FindCarMultiplierMotorway() * density) <= ftotal)
         return;
     int model, type;
     CWanted* w = FindPlayerWanted(-1);
@@ -774,7 +136,7 @@ void GenerateOneRandomCar() {
         model = ChoosePoliceCarModel(0);
         type = 0xd;
     } else {
-        model = ChooseCarModelToLoad_4266d0(&type);
+        model = ChooseCarModelToLoad(&type);
         if (model == -1)
             return;
         if ((type == 0xd || type == 0x18) && FindPlayerWanted(-1)->m_WantedLevel >= 1)
@@ -848,8 +210,8 @@ void GenerateOneRandomCar() {
     if (!FindSpawnPoint(pc, dx, dy, angle, flag, (float)(gCamera.GenerationDistMultiplier * 160.0), 38.0f, &pos, (CNodeAddress*)&nodeA, (CNodeAddress*)&nodeB, &t,
                                notCopWanted, 0))
         return;
-    CPathNode* na = NodeOf_431(nodeA);
-    CPathNode* nb = NodeOf_431(nodeB);
+    CPathNode* na = PathNodeOf(nodeA);
+    CPathNode* nb = PathNodeOf(nodeB);
     unsigned char dens = na->f1a_lo;
     if (nb->f1a_lo <= dens)
         dens = nb->f1a_lo;
@@ -867,7 +229,7 @@ void GenerateOneRandomCar() {
                 return;
             }
         } else {
-            model = gSpecialCars.Func_62f910(1);
+            model = gSpecialCars.PickLeastUsedModel(1);
             if (model == -1 || gStreamingInfo[model].loadState != 1)
                 return;
         }
@@ -916,8 +278,8 @@ void GenerateOneRandomCar() {
             v->m_autoPilot.m_nCarMission = 1;
             cruise = (unsigned char)(int)r;
         } else {
-            cruise = Func_41d940(v);
-            v->m_autoPilot.m_nCarMission = v->GetVehicleAppearance() == 2 ? Func_41d8f0() : Func_41d880();
+            cruise = FindPoliceCarSpeedForWantedLevel(v);
+            v->m_autoPilot.m_nCarMission = v->GetVehicleAppearance() == 2 ? FindPoliceBikeMissionForWantedLevel() : FindPoliceCarMissionForWantedLevel();
             v->m_autoPilot.m_nCarDrivingStyle = 2;
         }
         if (model == 0x1ea)
@@ -988,7 +350,7 @@ void GenerateOneRandomCar() {
     }
     v->m_autoPilot.field_26 = (&nodeA)->IsLess(&nodeB) ? (char)0xff : 1;
     if (na->m_nNumLinks == 1) {
-        Delete_431(v);
+        DeleteVehicle(v);
         return;
     }
     unsigned short next;
@@ -999,7 +361,7 @@ void GenerateOneRandomCar() {
     } while (next == v->m_autoPilot.m_nNextPathNodeInfo);
     v->m_autoPilot.m_nCurrentPathNodeInfo = next;
     if (!gPaths.m_pPathNodes[next >> 10]) {
-        Delete_431(v);
+        DeleteVehicle(v);
         return;
     }
     v->m_autoPilot.field_25 = (gPaths.m_pNodeLinks[nodeA.m_wAreaId] + na->field_10 + kk)->IsLess(&nodeA) ? (char)0xff : 1;
@@ -1034,13 +396,13 @@ void GenerateOneRandomCar() {
         CAutoPilotNodeAddress n0 = v->m_autoPilot.m_currentAddress, n1 = v->m_autoPilot.m_startingRouteNode;
         CVector lo, t1;
         lo = ((CAutoPilotNodeAddress*)gPaths.m_pNaviNodes[v->m_autoPilot.m_nNextPathNodeInfo >> 10] + (v->m_autoPilot.m_nNextPathNodeInfo & 0x3ff))->ToVector();
-        CVector p0 = NodeOf_431(n0)->GetPos();
+        CVector p0 = PathNodeOf(n0)->GetPos();
         CVector u;
         u.x = lo.x - p0.x;
         u.y = lo.y - p0.y;
         u.z = lo.z - p0.z;
         float d1 = u.Magnitude2D();
-        CVector p1 = NodeOf_431(n1)->GetPos();
+        CVector p1 = PathNodeOf(n1)->GetPos();
         CVector u2;
         u2.x = lo.x - p1.x;
         u2.y = lo.y - p1.y;
@@ -1049,14 +411,14 @@ void GenerateOneRandomCar() {
         CVector ln;
         if (f > t) {
             ln = ((CAutoPilotNodeAddress*)gPaths.m_pNaviNodes[v->m_autoPilot.m_nCurrentPathNodeInfo >> 10] + (v->m_autoPilot.m_nCurrentPathNodeInfo & 0x3ff))->ToVector();
-            p0 = NodeOf_431(n0)->GetPos();
+            p0 = PathNodeOf(n0)->GetPos();
             CVector e;
             e.x = ln.x - p0.x;
             e.y = ln.y - p0.y;
             e.z = ln.z - p0.z;
             float el = e.Magnitude2D();
             CVector g;
-            p0 = NodeOf_431(n0)->GetPos();
+            p0 = PathNodeOf(n0)->GetPos();
             g.x = pos.x - p0.x;
             g.y = pos.y - p0.y;
             g.z = pos.z - p0.z;
@@ -1064,7 +426,7 @@ void GenerateOneRandomCar() {
         } else {
             PickNextNodeRandomly(v);
             n0 = v->m_autoPilot.m_currentAddress;
-            p0 = NodeOf_431(n0)->GetPos();
+            p0 = PathNodeOf(n0)->GetPos();
             lo = ((CAutoPilotNodeAddress*)gPaths.m_pNaviNodes[v->m_autoPilot.m_nNextPathNodeInfo >> 10] + (v->m_autoPilot.m_nNextPathNodeInfo & 0x3ff))->ToVector();
             CVector uu;
             uu.x = lo.x - p0.x;
@@ -1076,7 +438,7 @@ void GenerateOneRandomCar() {
             e.y = ln.y - p0.y;
             e.z = ln.z - p0.z;
             float el = e.Magnitude2D();
-            p0 = NodeOf_431(n0)->GetPos();
+            p0 = PathNodeOf(n0)->GetPos();
             CVector g;
             g.x = pos.x - p0.x;
             g.y = pos.y - p0.y;
@@ -1102,7 +464,7 @@ void GenerateOneRandomCar() {
         laneNew = (float)(laneNew + 1.4580000638961792);
         laneOld = (float)(1.4580000638961792 + laneOld);
     }
-    v->m_autoPilot.field_41 = NodeOf_431(v->m_autoPilot.m_startingRouteNode)->f19_45;
+    v->m_autoPilot.field_41 = PathNodeOf(v->m_autoPilot.m_startingRouteNode)->f19_45;
     float fac = GetFactor(v->m_autoPilot.field_41);
     v->m_autoPilot.m_SpeedMult = fac;
     v->m_autoPilot.m_speed = fac * cruise;
@@ -1147,7 +509,7 @@ void GenerateOneRandomCar() {
     if (boat) {
         float wz;
         if (!GetWaterLevel(pr.x, pr.y, pr.z, &wz, true, 0)) {
-            Delete_431(v);
+            DeleteVehicle(v);
             return;
         }
         ground = wz;
@@ -1158,19 +520,19 @@ void GenerateOneRandomCar() {
             ground = cp.point.z;
         if (ProcessVerticalLine(&pr, -1000.0f, &cp, &ent, true, false, false, false, true, false, 0)) {
             float z2 = cp.point.z;
-            if (ABS_431(z2 - pr.z) < ABS_431(ground - pr.z))
+            if (ORIGINAL_FABS(z2 - pr.z) < ORIGINAL_FABS(ground - pr.z))
                 ground = z2;
         }
     }
-    if (ground == 1000000000.0 || ABS_431(ground - pr.z) > 7.0) {
-        Delete_431(v);
+    if (ground == 1000000000.0 || ORIGINAL_FABS(ground - pr.z) > 7.0) {
+        DeleteVehicle(v);
         return;
     }
     if (IsBoatModel(v->m_modelIndex)) {
         pr.z = ground;
         v->m_nExtendedRemovalRange = 0xff;
     } else
-        pr.z = VehHeight_431(v) + ground;
+        pr.z = VehicleHeightAboveRoad(v) + ground;
     ((CPlaceable*)v)->SetPosnV(&pr);
     v->m_vecMoveSpeed.x = 0.0f;
     v->m_vecMoveSpeed.y = 0.0f;
@@ -1202,16 +564,16 @@ void GenerateOneRandomCar() {
         if (!(lim < 170.0))
             lim = 170.0f;
         if (gCamera.GenerationDistMultiplier * lim < dist || gCamera.GenerationDistMultiplier * 150.0 > dist) {
-            Delete_431(v);
+            DeleteVehicle(v);
             return;
         }
-        CVector* cp = PosOf_431(&gCamera);
+        CVector* cp = PlaceablePos(&gCamera);
         CVector c;
         c.x = cp->x - vp->x;
         c.y = cp->y - vp->y;
         c.z = cp->z - vp->z;
         if (gCamera.GenerationDistMultiplier * 120.0 > c.Magnitude2D() || lookingDown || v->m_modelIndex == 0x1e4) {
-            Delete_431(v);
+            DeleteVehicle(v);
             return;
         }
     } else {
@@ -1222,14 +584,14 @@ void GenerateOneRandomCar() {
         float lim = (float)v->m_nExtendedRemovalRange;
         float r = lim > 170.0f ? lim : 170.0f;
         if (r / 170.0 * 45.0 < d.Magnitude2D() && !lookingDown) {
-            Delete_431(v);
+            DeleteVehicle(v);
             return;
         }
     }
     float rad = gModelInfos[v->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
     FindObjectsInRange(m ? &m->pos : ((CPlaceable*)v)->m_placement.GetPos(), rad, true, &cnt, 2, 0, false, true, true, false, false);
     if (cnt || !(rvy * rpy + rvx * rpx < 0.0)) {
-        Delete_431(v);
+        DeleteVehicle(v);
         return;
     }
     ((CVehicleModelInfo*)gModelInfos[v->m_modelIndex])->ChooseVehicleColour((char*)&v->m_nPrimaryColor, (char*)&v->m_nSecondaryColor, (char*)&v->m_nTertiaryColor, (char*)&v->m_nQuaternaryColor, 1);
@@ -1258,14 +620,14 @@ void GenerateOneRandomCar() {
         st = (st & 7) | 0x18;
         v->m_autoPilot.m_nCarDrivingStyle = 6;
     }
-    if (!boat && type != 0xd && !((CPed*)FindPlayerPed(-1))->GetWantedLevel() && (gCheatActive[31] || !(0.0f < g_9e0bfc)) && !gangZone && Draft_42e0f0(v, type, nodeA.Raw())) {
+    if (!boat && type != 0xd && !((CPed*)FindPlayerPed(-1))->GetWantedLevel() && (gCheatActive[31] || !(0.0f < gTimeNextMadDriverChaseCreated)) && !gangZone && CreatePoliceChase(v, type, nodeA.Raw())) {
         if (IsPlayerInSpecialArea())
-            g_9e0bfc = RandomFloat(240.0f, 480.0f);
+            gTimeNextMadDriverChaseCreated = RandomFloat(240.0f, 480.0f);
         else
-            g_9e0bfc = RandomFloat(600.0f, 1200.0f);
+            gTimeNextMadDriverChaseCreated = RandomFloat(600.0f, 1200.0f);
     } else if (startMoving) {
         short mm = v->m_modelIndex;
-        if ((mm == 0x1cf || mm == 0x1cd || mm == 0x209 || mm == 0x20a || mm == 0x245 || mm == 0x24a) && !gbLARiots && RandomRange(0, 7) == 0 && Draft_42e580(v, type))
+        if ((mm == 0x1cf || mm == 0x1cd || mm == 0x209 || mm == 0x20a || mm == 0x245 || mm == 0x24a) && !gbLARiots && RandomRange(0, 7) == 0 && CreateConvoy(v, type))
             SetUpCarOccupants(v, type, 1, 1, 0, 0x63);
         else {
             SetUpCarOccupants(v, type, 1, 1, 0, 0x63);
@@ -1288,25 +650,21 @@ void GenerateOneRandomCar() {
             v->m_vehicleLowerFlagBytes[2] |= 8;
         }
     } else if (type != 0xd && type != 0x18) {
-        g_9e0c02 = 1;
+        gCarIsBeingCreated = 1;
         SetUpCarOccupants(v, type, 0, 0, 0, 0x63);
-        g_9e0c02 = 0;
+        gCarIsBeingCreated = 0;
     } else
-        Func_41cf20_41b(v, 0);
+        AddPoliceCarOccupants(v, 0);
     if (type == 0xd || type == 0x18)
         v->ChangeLawEnforcerState(1);
     MaybeSetModelDeletable(v->m_modelIndex);
-    ((CVehicleModelInfo*)gModelInfos[v->m_modelIndex])->Func_422310();
+    ((CVehicleModelInfo*)gModelInfos[v->m_modelIndex])->IncreaseNumTimesUsed();
 }
 
-float FindGroundZFor2DCoord(float x, float y); // 0x5829f0
-void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e); // 0x48bfe0
-void JoinCarWithRoadSystem(CVehicle* v);                               // 0x4314d0
-void WorldAdd(CEntity* e);                                   // 0x57c410
 // a script vehicle of model at pos (z <= -100: on the ground), added to the world; mission cleanup
 // registers it when missionCleanup
 // CPlaceable::SetPosn (0x421d10) inlined: the matrix's position when there is one (+0x14), else the placement's (+4)
-static void SetPosnInline_434(CBoat* v, float x, float y, float z) {
+static void SetBoatPosnInline(CBoat* v, float x, float y, float z) {
     if (v->m_matrix) {
         v->m_matrix->pos.x = x;
         v->m_matrix->pos.y = y;
@@ -1326,8 +684,8 @@ CVehicle* CreateCar(int model, CVector pos, bool missionCleanup) {
         if (pos.z <= -100.0)
             pos.z = FindGroundZFor2DCoord(pos.x, pos.y);
         pos.z += ((CEntity*)v)->GetDistanceFromCentreOfMassToBase();
-        SetPosnInline_434(v, pos.x, pos.y, pos.z);
-        ClearSpaceForMissionEntity_48bfe0(&pos, (CEntity*)v);
+        SetBoatPosnInline(v, pos.x, pos.y, pos.z);
+        ClearSpaceForMissionEntity(&pos, (CEntity*)v);
         v->m_typeStatus = v->m_typeStatus & 7 | 0x20;
         v->m_vehicleFlagBytes[0] = v->m_vehicleFlagBytes[0] & 0xef | 8;
         JoinCarWithRoadSystem(v);
@@ -1348,7 +706,7 @@ CVehicle* CreateCar(int model, CVector pos, bool missionCleanup) {
     if (pos.z <= -100.0)
         pos.z = FindGroundZFor2DCoord(pos.x, pos.y);
     pos.z += ((CEntity*)v)->GetDistanceFromCentreOfMassToBase();
-    SetPosnInline_434(v, pos.x, pos.y, pos.z);
+    SetBoatPosnInline(v, pos.x, pos.y, pos.z);
     if (!missionCleanup) {
         int t = v->m_nVehicleType;
         if (t != 0) {
@@ -1359,7 +717,7 @@ CVehicle* CreateCar(int model, CVector pos, bool missionCleanup) {
     }
     if (v->m_nVehicleType == 6)
         ((CTrain*)v)->field_5b9 |= 1;
-    ClearSpaceForMissionEntity_48bfe0(&pos, (CEntity*)v);
+    ClearSpaceForMissionEntity(&pos, (CEntity*)v);
     v->m_vehicleFlagBytes[0] |= 8;
     v->m_typeStatus = v->m_typeStatus & 7 | 0x20;
     JoinCarWithRoadSystem(v);
@@ -1383,9 +741,6 @@ CVehicle* CreateCar(int model, CVector pos, bool missionCleanup) {
         v->m_autoPilot.m_nMovementFlags |= 1;
     return v;
 }
-
-bool Func_6f5300(CVehicle* v);     // 0x6f5300
-void WorldRemove(class CEntity* e);      // 0x57c480
 
 // every 8 frames, when fewer than 8 vehicle slots are free, the deletable random car nearest the camera
 // (not one of the two kept ones) is removed
@@ -1416,7 +771,7 @@ void RemoveCarsIfThePoolGetsFull() {
             if (++k >= 2)
                 break;
         }
-        if (k < 2 || (v->m_vehicleFlagBytes[0] & 8) || !v->CanBeDeleted() || Func_6f5300(v))
+        if (k < 2 || (v->m_vehicleFlagBytes[0] & 8) || !v->CanBeDeleted() || IsThisCarBeingTargettedByAnyCrane(v))
             continue;
         CVector* q = v->m_matrix ? &v->m_matrix->pos : v->m_placement.GetPos();
         CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
@@ -1436,14 +791,10 @@ void RemoveCarsIfThePoolGetsFull() {
     }
 }
 
-CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
-bool PickNextNodeToChaseCar(CVehicle* v, float tx, float ty, float tz, CEntity* target); // 0x4288a0 (route to a target; the entity argument is unused)
-CVehicle* SlowVehicleAtPathNode(CVehicle* p0); // 0x425790
-
 // other vehicles (using collision, flag 1 of +0x1c) in the box, within 10 m in height and 3 m of the
 // vehicle's forward slope, slow the vehicle down (0x42ef00)
 // 0x434630
-void Func_434630(CPtrNode** list, CEntity* v, float x1, float y1, float x2, float y2, float* speed, float cruise) {
+void SlowCarDownForCarsSectorList(CPtrNode** list, CEntity* v, float x1, float y1, float x2, float y2, float* speed, float cruise) {
     // the node pointer lives in the list parameter's slot (the original reuses it as the loop variable)
     for (list = (CPtrNode**)*list; list;) {
         CPtrNode* n = (CPtrNode*)list;
@@ -1474,6 +825,6 @@ void Func_434630(CPtrNode** list, CEntity* v, float x1, float y1, float x2, floa
             e = -e;
         if (!(e < 3.0))
             continue;
-        Func_42ef00_434(o, v, speed, cruise);
+        SlowCarDownForOtherCar(o, v, speed, cruise);
     }
 }

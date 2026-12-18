@@ -189,7 +189,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             dir.Normalise();
             q.x = q.y = q.z = 0.0f; // the original reuses q as the (zero) light direction
             AddLight(0, pos, q, 5.0f, 1.0f, 0.8f, 0.0f, 0, 0, 0);
-            gFx.Func_4a7600(0, &pos, &dir, 1);
+            gFx.TriggerGunshot(0, &pos, &dir, 1);
             return 0;
         }
         case 0x58c: // get float stat 0x56f8c0 -> float
@@ -831,4 +831,4 @@ int Func_6243d0(const char* name, unsigned char type, bool group);              
 int Func_729fb0(float radius);                             // 0x729fb0 a free script effect slot (-1 when none)
 extern int gScrIds[0x40];                      // 0xcc5f10
 void Func_607180(C2dEffectAttractor* fx, CEntity* e, CPed* ped, float f);   // 0x607180
-void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e); // 0x48bfe0
+void ClearSpaceForMissionEntity(const CVector* pos, CEntity* e); // 0x48bfe0

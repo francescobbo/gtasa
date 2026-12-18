@@ -42,6 +42,7 @@
 #include "WaitingForBrain.h"                 // gWaitingEntities (0xabf020): entity, short brain index
 #include "StreamingInfo_407.h"
 #include "Task.h"
+#include "Shopping.h"
 extern char gHideAllFrontEndMapBlips; // 0xabbe21
 extern char gRadarShowBlipOnAllLevels; // 0xabbe22
 extern char gRadarZoomValue; // 0xabbe23
@@ -57,7 +58,7 @@ extern int gScreenH; // 0xca3db4
 // script brains (0xb08648, 0x14 per brain: model / streamed script index +0, type +2, ...)
 extern CPlayerInfo gPlayerInfos[2];               // 0xc100d0
 extern unsigned char gPlayerIndex;            // 0xc100bc
-CVector* FindPlayerCoors_560f20(int player);  // 0x560f20
+CVector* FindPlayerCentreOfWorld(int player);  // 0x560f20
 void RequestModel(int id, int flags);  // 0x408b00
 
 // starts the brain script of an entity once its streamed script is in (else requests it); flag
@@ -69,13 +70,11 @@ int GetActualBlipArrayIndex(int handle);                                 // 0x59
 int GetActualScriptThingIndex(int handle, unsigned char type);     // 0x488d00
 CDecisionMakers* GetDecisionMakers();                        // 0x46d320
 CPS2Keyboard g_c019a8_lb8; // 0xc019a8 (script commands 0x735 / 0x736; 0x567bf0 / 0x567c00 always false)
-void Func_43cde0_lb8(CPed* ped);                   // 0x43cde0
-void Func_43d3e0(int a);                           // 0x43d3e0
-void Func_4a1850_lb8(const char* name); // 0x4a1850
-void Func_4a1b80(char* name);           // 0x4a1b80
-extern int gNumItemsInShop;                // 0xb12038
-extern int g_b11b60[300];                  // 0xb11b60
-int Func_4a0cd0(int key);               // 0x4a0cd0
+void StartSettingUpConversation(CPed* ped);                   // 0x43cde0
+void DoneSettingUpConversation(int a);                           // 0x43d3e0
+void LoadShopPrices(const char* name); // 0x4a1850
+void LoadShop(char* name);           // 0x4a1b80
+int GetShopPrice(int key);               // 0x4a0cd0
 void Func_45f2b0(CVehiclePoolSlot* vehicle);               // 0x45f2b0
 float FindGroundZFor2DCoord(float x, float y); // 0x5829f0
 CEntity* Func_582770(int model, CVector* pos, float radius, bool flat, bool buildings, bool vehicles, bool peds,
@@ -272,10 +271,10 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
         }
         case 0x717: // 0x43cde0 (ped handle)
             CollectParameters(1);
-            Func_43cde0_lb8(gPedPool->GetAtRef(gScriptParams[0].iParam));
+            StartSettingUpConversation(gPedPool->GetAtRef(gScriptParams[0].iParam));
             return 0;
         case 0x719: // 0x43d3e0 (0)
-            Func_43d3e0(0);
+            DoneSettingUpConversation(0);
             return 0;
         case 0x71a: { // condition: 0x43d630 (label, ped handle)
             CollectParameters(1);
@@ -303,7 +302,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
                 float* p = e->m_matrix ? &e->m_matrix->pos.x : &e->m_placement.x;
                 CVector zero = CVector(0.0f, 0.0f, 0.0f);
                 CVector pos = CVector(p[0], p[1], p[2]);
-                Func_739910((CObject*)e, 99999.9f, zero, pos, 0);
+                WindowRespondsToCollision((CObject*)e, 99999.9f, zero, pos, 0);
                 e->m_objectFlags |= 0x400;
                 return 0;
             }
@@ -741,23 +740,23 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             char s[0x10];
             ReadTextLabel(s, 0x10);
             if (command == 0x75d)
-                Func_4a1850_lb8(s);
+                LoadShopPrices(s);
             else
-                Func_4a1b80(s);
+                LoadShop(s);
             return 0;
         }
         case 0x75f: // -> 0xb12038
-            gScriptParams[0].iParam = gNumItemsInShop;
+            gScriptParams[0].iParam = CShopping::ms_numItemsInShop;
             StoreParameters(1);
             return 0;
         case 0x760: // 0xb11b60[param]
             CollectParameters(1);
-            gScriptParams[0].iParam = g_b11b60[gScriptParams[0].iParam];
+            gScriptParams[0].iParam = CShopping::ms_shopContents[gScriptParams[0].iParam];
             StoreParameters(1);
             return 0;
         case 0x761: // 0x4a0cd0 (param) -> value
             CollectParameters(1);
-            gScriptParams[0].iParam = Func_4a0cd0(gScriptParams[0].iParam);
+            gScriptParams[0].iParam = GetShopPrice(gScriptParams[0].iParam);
             StoreParameters(1);
             return 0;
         case 0x762: { // task die (ped)

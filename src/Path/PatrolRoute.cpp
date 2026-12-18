@@ -94,7 +94,7 @@ void CNodeRoute::SetSize(int size) {
 float CPed::GetAimingRotation() { return m_fAimingRotation; }
 
 // 0x6909e0
-void CPed::Func_6909e0(float v) { m_fHeadingChangeRate = v; }
+void CPed::SetHeadingChangeRate(float v) { m_fHeadingChangeRate = v; }
 
 // 0x6909f0
 float CPed::GetHeadingChangeRate() { return m_fHeadingChangeRate; }

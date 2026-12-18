@@ -21,16 +21,16 @@ CTask* CTaskComplexLeaveCarAndDie::Clone() { return new CTaskComplexLeaveCarAndD
 int CTaskComplexLeaveCarAndDie::GetTaskType() { return 705; }
 
 // 0x6514d0
-int Func_6514d0(short a0) {
-    if (a0 != 1 && a0 != 3 && a0 != 14 && a0 != 5 && a0 != 10 && a0 != 18) {
+int IsSunny(short weatherType) {
+    if (weatherType != 1 && weatherType != 3 && weatherType != 14 && weatherType != 5 && weatherType != 10 && weatherType != 18) {
         return 0;
     }
     return 1;
 }
 
 // 0x651510
-int Func_651510(short a0) {
-    if (a0 && a0 != 2 && a0 != 13 && a0 != 6 && a0 != 11 && a0 != 17) {
+int IsExtraSunny(short weatherType) {
+    if (weatherType && weatherType != 2 && weatherType != 13 && weatherType != 6 && weatherType != 11 && weatherType != 17) {
         return 0;
     }
     return 1;
@@ -90,7 +90,7 @@ bool CTaskSimpleStandStill::ProcessPed(CPed* p) {
 }
 
 // 0x6517c0
-CTaskSimpleSetStayInSamePlace::CTaskSimpleSetStayInSamePlace(char a0) { m_StayInSamePlace = a0; }
+CTaskSimpleSetStayInSamePlace::CTaskSimpleSetStayInSamePlace(char stay) { m_StayInSamePlace = stay; }
 
 // 0x6517e0
 int CTaskSimpleSetStayInSamePlace::GetTaskType() { return 204; }
@@ -102,7 +102,7 @@ bool CTaskSimpleSetStayInSamePlace::MakeAbortable(CPed* a, int b, CEvent* c) { r
 CTaskSimpleSetStayInSamePlace::~CTaskSimpleSetStayInSamePlace() {}
 
 // 0x651840
-CTaskSimpleSetKindaStayInSamePlace::CTaskSimpleSetKindaStayInSamePlace(char a0) { m_bKindaStayInSamePlace = a0; }
+CTaskSimpleSetKindaStayInSamePlace::CTaskSimpleSetKindaStayInSamePlace(char stay) { m_bKindaStayInSamePlace = stay; }
 
 // 0x651860
 int CTaskSimpleSetKindaStayInSamePlace::GetTaskType() { return 276; }
@@ -114,7 +114,7 @@ bool CTaskSimpleSetKindaStayInSamePlace::MakeAbortable(CPed* a, int b, CEvent* c
 CTaskSimpleSetKindaStayInSamePlace::~CTaskSimpleSetKindaStayInSamePlace() {}
 
 // 0x6518c0
-CTaskSimpleDuckToggle::CTaskSimpleDuckToggle(int a0) { field_8 = a0; }
+CTaskSimpleDuckToggle::CTaskSimpleDuckToggle(int value) { field_8 = value; }
 
 // 0x6518e0
 int CTaskSimpleDuckToggle::GetTaskType() { return 1306; }
@@ -164,7 +164,7 @@ CTaskSimpleDie::CTaskSimpleDie(const char* anim, const char* block, int flags, f
 }
 
 // 0x651e20
-void Func_651e20(CAnimBlendAssociation* anim, void* data) {
+void DieAnimFinishCallback(CAnimBlendAssociation* anim, void* data) {
     CTaskSimpleDie* p1 = (CTaskSimpleDie*)data;
     p1->m_nFlags |= 1;
     p1->m_animAssociation = 0;
@@ -311,7 +311,7 @@ bool CTaskComplexDieInCar::MakeAbortable(CPed* a, int b, CEvent* c) {
 }
 
 // 0x651f80
-void __stdcall CTaskComplexDieInCar::Func_651f80(CVehicle* veh) {
+void CTaskComplexDieInCar::StopVehicle(CVehicle* veh) {
     CVehicle* p = veh;
     if ((p->m_typeStatus & 0xf8) == 0x10) SlowVehicleAtPathNode(veh);
     p->m_autoPilot.m_nCruiseSpeed = 0;
@@ -320,24 +320,6 @@ void __stdcall CTaskComplexDieInCar::Func_651f80(CVehicle* veh) {
     p->m_autoPilot.m_nTempActionTime = gTimeMs + 2000;
 }
 
-
-// 0x651fd0
-CTask* CTaskComplexDieInCar::CreateSubTask(int type, CPed* ped) {
-    if (type > 0x2c5) return nullptr;
-    if (type == 0x2c5) {
-        return new CTaskSimpleCarDrive(ped->m_pVehicle, 0, 0);
-    }
-    CVehicle* veh = ped->m_pVehicle;
-    if (type == 0xd6) {
-        bool isMoving = veh->IsDriver(ped);
-        return new CTaskSimpleDieInCar(0, isMoving ? 0xbb : 0xbc);
-    }
-    if (type == 0x2c1) {
-        // the ctor is the inline one in TaskComplexClasses.h (veh, 0, 0)
-        return new CTaskComplexLeaveCarAndDie(veh, 0, 0);
-    }
-    return nullptr;
-}
 
 // 0x6521a0
 CTaskSimpleDrown::~CTaskSimpleDrown() {}
@@ -353,3 +335,8 @@ CTaskSimpleDrown::~CTaskSimpleDrown() {}
 
 // deleting dtor: annotated here because this unit emits the class's vtable
 // 0x659ec0 target: ??_GCTaskSimpleDie@@UAEPAXI@Z
+
+// 0x6584c0
+CTask* CTaskSimpleDieInCar::Clone() { return new CTaskSimpleDieInCar(m_animGroupId, m_animId); }
+
+// 0x659fd0 target: ??_GCTaskSimpleDieInCar@@UAEPAXI@Z

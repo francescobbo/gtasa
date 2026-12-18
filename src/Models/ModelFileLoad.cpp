@@ -165,7 +165,7 @@ RpAtomic* SetAtomicModelCB_5471e0(RpAtomic* atomic, void* clump) {
 // an atomic model from the stream: its clump's atomics become the model's (vehicle-textured models,
 // flag 0x8000, read with the common vehicle textures)
 // 0x547280
-bool LoadAtomicFromStream_547280(void* s, int id) {
+bool LoadAtomicFromStream(void* s, int id) {
     CAtomicModelInfo* mi = gModelInfos[id]->AsAtomicModelInfoPtr();
     bool vehTex = false;
     if (mi && (mi->m_nFlags & 0x8000)) {
@@ -202,7 +202,7 @@ RpAtomic* CloneAtomicToClump_547320(RpAtomic* atomic, void* clump) {
 // a clump model from the stream (vehicles read with the common vehicle textures); models with flag
 // 0x200 merge every clump in the stream into one
 // 0x547360
-bool LoadClumpFromStream_547360(void* s, int id) {
+bool LoadClumpFromStream(void* s, int id) {
     CClumpModelInfo* mi = (CClumpModelInfo*)gModelInfos[id];
     char type = mi->GetModelType();
     if (!(mi->m_nFlags & 0x200)) {

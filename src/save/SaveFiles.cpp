@@ -44,7 +44,7 @@ char gSaveFilePrefix[260]; // 0xca3c98 "<user files dir>\\GTASAsf" (save files G
 char gSaveSlotDates[8][0x46]; // 0xca2ed0
 
 // 0x636ae0
-char* SaveSlotDate_636ae0(int slot) { return gSaveSlotDates[slot]; }
+char* SaveSlotDate(int slot) { return gSaveSlotDates[slot]; }
 
 // 0x636af0
 CGameTimeStamp::CGameTimeStamp() {
@@ -211,9 +211,9 @@ void LoadSceneCollision(CVector* pos);                   // 0x40ff50
 void StreamingLoadScene(float* pos);              // 0x40fd60
 void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
 void ProcessScripts();                          // 0x46ef30
-void Func_4a3260();                             // 0x4a3260
+void UpdateNumTagged();                             // 0x4a3260
 void RebuildPlayerClothes(CPed* ped, char keepFatMuscle);// 0x5bc1d0
-void Func_62e5a0();                             // 0x62e5a0
+void UpdatePopCycle();                             // 0x62e5a0
 void ReleasePedSlots();                             // 0x40c220
 void ClearSpecificZonesToTriggerGangWar();                             // 0x446f00
 void ShutdownRopes();                             // 0x56d0b0
@@ -234,9 +234,9 @@ void DoGameSpecificStuffAfterSucessLoad() {
     gStillToFadeOut = 1;
     gCamera.Fade(0.0f, 0);
     ProcessScripts();
-    Func_4a3260();
+    UpdateNumTagged();
     RebuildPlayerClothes(gPlayerInfos[0].m_ped, 0);
-    Func_62e5a0();
+    UpdatePopCycle();
     ReleasePedSlots();
     ClearSpecificZonesToTriggerGangWar();
     gGangWarsTrainingMission = 0;

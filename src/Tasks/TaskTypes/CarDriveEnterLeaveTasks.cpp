@@ -20,7 +20,7 @@
 #include "CarEnterExit.h"
 int RandomRange(int lo, int hi); // 0x407320
 void Func_4680f0(CPointRoute* route); // 0x4680f0 (CPointRoute pool delete)
-int Func_675820(CVehicle*, CPed*); // 0x675820
+int ComputeTargetDoorToExit(CVehicle*, CPed*); // 0x675820
 class CPed;
 
 // This unit inlines the ctor (0x6641c0 is its out-of-line copy, in another unit): it saw an inline definition.
@@ -210,7 +210,7 @@ void __stdcall Func_65f2b0(CPed* p0) { p0->SetPedState(0); }
 // 0x65f2d0
 void CTaskComplexLeaveCar::ComputeTargetDoor(CPed* a0) {
     if (!m_nTargetDoor) {
-        m_nTargetDoor = Func_675820((CVehicle*)(intptr_t)m_pTargetVehicle, a0);
+        m_nTargetDoor = ComputeTargetDoorToExit((CVehicle*)(intptr_t)m_pTargetVehicle, a0);
         return;
     }
 }
@@ -368,7 +368,7 @@ bool CTaskSimpleCarDrive::MakeAbortable(CPed* p, int prio, CEvent* ev) {
     if (prio == 2) {
         CPed* ped = p;
         if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle) {
-            int lineUp = Func_675820(ped->m_pVehicle, ped);
+            int lineUp = ComputeTargetDoorToExit(ped->m_pVehicle, ped);
             CTaskSimpleCarSetPedOut t(m_pVehicle, lineUp, 0);
             if (ped->m_pVehicle->m_nVehicleType == 9 && ev)
                 t.field_12 = 1;
@@ -489,7 +489,7 @@ CTaskComplexCarDriveWander::CTaskComplexCarDriveWander(CVehicle* veh, int style,
 // 0x660390
 int CTaskComplexCarDriveWander::GetTaskType() { return 711; }
 
-extern char g_9e0c02;                  // 0x9e0c02
+extern char gCarIsBeingCreated;                  // 0x9e0c02
 void JoinCarWithRoadSystem(CVehicle* veh); // 0x4314d0
 // the driving bytes saved, then (unless 0x9e0c02) the vehicle set to wander: status 3, the speed,
 // the driving style; its +0x428 bit 0x10 set unless +0x42d bit 2
@@ -501,7 +501,7 @@ void CTaskComplexCarDriveWander::SetUpCar() {
     field_1e = (char)v->m_autoPilot.m_nCarMission;
     field_1f = (char)v->m_autoPilot.m_nCruiseSpeed;
     m_bIsCarSetUp = 1;
-    if (!g_9e0c02) {
+    if (!gCarIsBeingCreated) {
         JoinCarWithRoadSystem(v);
         v = m_Veh;
         v->m_typeStatus = ((char)v->m_typeStatus & 7) | 0x18;
@@ -1015,7 +1015,7 @@ CTask* CTaskComplexShuffleSeats::CreateSubTask(int type, CPed* ped) {
             veh->RemovePassenger(ped);
             return new CTaskSimpleCarSetPedInAsDriver(m_Veh, (CLineUp*)field_24);
         case 0x330: {
-            int door = Func_675820(ped->m_pVehicle, ped);
+            int door = ComputeTargetDoorToExit(ped->m_pVehicle, ped);
             return new CTaskSimpleCarSetPedOut(ped->m_pVehicle, door, true);
         }
         case 0x516:
@@ -1038,7 +1038,7 @@ CTask* CTaskComplexShuffleSeats::CreateNextSubTask(CPed* p) {
                 return CreateSubTask(0x330, ped);
             case 0x32b:
             case 0x32c: {
-                int door = Func_675820(ped->m_pVehicle, ped);
+                int door = ComputeTargetDoorToExit(ped->m_pVehicle, ped);
                 return new CTaskSimpleCarSetPedOut(ped->m_pVehicle, door, true);
             }
             case 0xc8:

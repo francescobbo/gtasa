@@ -30,7 +30,7 @@ tMessage gBigMessages[7][4]; // 0xca74c0 name: Android CMessages::BIGMessages
 
 void ClearPrints(bool keep);                                                                      // 0x6cb810
 __declspec(noinline) void ClearPrintsAndBriefs(bool keep);                                                 // 0x6cc7a0
-void Func_594b00(bool keep);                                                                      // 0x594b00
+void GetRidOfAllHudMessages(bool keep);                                                                      // 0x594b00
 FILE* FileOpen(const char* name, const char* mode);                                               // 0x5488a0
 int FileRead(FILE* f, void* buf, int size);                                                       // 0x5488f0
 int FileClose(FILE* f);                                                                           // 0x548970
@@ -472,10 +472,10 @@ void ClearPrintsAndBriefs(bool keep) {
         gPreviousBriefs[i].m_pText = 0;
         gPreviousBriefs[i].m_pString = 0;
     }
-    Func_594b00(keep);
+    GetRidOfAllHudMessages(keep);
 }
 
-void SetHelpMessage_595090(const char* s);    // 0x595090
+void SetHudMessage(const char* s);    // 0x595090
 extern char gDrawSubtitlesBeforeFade;                         // 0xabb8eb
 // clears every message slot
 // 0x6cc7e0
@@ -552,7 +552,7 @@ void Func_6cc9a0(char all) {
                       gOnscreenTimers[0].num[3], gOnscreenTimers[0].num[4], gOnscreenTimers[0].num[5], s);
         InsertString(s, gOnscreenTimers[0].StringToInsert);
         ExpandKeyTokens(s);
-        SetHelpMessage_595090(s);
+        SetHudMessage(s);
     }
 }
 

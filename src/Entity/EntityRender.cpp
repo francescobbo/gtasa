@@ -124,8 +124,8 @@ void SpecialHeliPreRender();                            // 0x6f9070
 void StoreCarLightShadows();                   // 0x747730
 void RequestModel(int id, int flags);   // 0x408b00
 static inline void PreRender_5697(CEntity* e) { e->PreRender(); }
-char** gLodPairs_c0778c; // 0xc0778c (pointer into (entity, distance) pairs; they start at the scratch buffer's 6th pointer, 0xd19c40)
-char** gLodPairs_c07788; // 0xc07788
+char** gLodRenderList; // 0xc0778c (pointer into (entity, distance) pairs; they start at the scratch buffer's 6th pointer, 0xd19c40)
+char** gLodDontRenderList; // 0xc07788
 int GetClumpPluginInt(void* rwObject); // 0x767220 (the object's alpha, 0xff opaque)
 float gLodListZShift = -100.0f; // 0x940158 (-100: z shift for the lod list pass)
 extern CVector gStreamPos;
@@ -133,7 +133,7 @@ class CTimeInfo;
 extern unsigned short gScanCode;             // 0xc100c0
 extern float gStreamRange;
 extern CVector gStreamPos;                   // 0xc09aac
-extern int gStreamFlags_c07784;
+extern int gStreamingFlags;
 void Func_569780(CEntity* e, float d);              // 0x569780
 extern int gMirrorsOn;                              // 0xce9500
 extern unsigned char gbFirstPersonRunThisFrame; // 0xbfc060
@@ -143,9 +143,9 @@ extern int gNumLodList;                      // 0xc07798
 extern char gIplLoadingDisabled; // 0x95c796
 extern char gLoadingPriority; // 0xc07783
 extern int gNumRequests;                            // 0x95c89c
-extern char g_c09aa0;
-extern char g_c07780;
-extern char g_c07781;
+extern char gInTheSky;
+extern char gRenderTunnels;
+extern char gRenderOutsideTunnels;
 extern float gStreamRange;                          // 0xc077a4
 extern float gEvictBigScale;
 extern float gCamHeading;
@@ -160,15 +160,15 @@ static inline float CamDist_56a(CVector* p) {
     return (&d)->Magnitude();
 }
 static inline void PushLodPair_56a(CEntity* e, float d) {
-    *(CEntity**)gLodPairs_c0778c = e;
-    *(float*)(gLodPairs_c0778c + 1) = d;
-    gLodPairs_c0778c += 2;
+    *(CEntity**)gLodRenderList = e;
+    *(float*)(gLodRenderList + 1) = d;
+    gLodRenderList += 2;
 }
 static inline bool ZoneHidden_56a(CEntity* e) {
     unsigned f = e->m_flags;
     if ((int)f < 0)
         return false;
-    return (!g_c07780 && (f & 0x40000000)) || (!g_c07781 && !(f & 0x40000000));
+    return (!gRenderTunnels && (f & 0x40000000)) || (!gRenderOutsideTunnels && !(f & 0x40000000));
 }
 static inline CVector* CamPos_56b1() {
     CPlaceable* c = &gCamera;
@@ -176,24 +176,24 @@ static inline CVector* CamPos_56b1() {
 }
 void Func_768be0();                                                           // 0x768be0
 void ClearScanCodes();                                                        // 0x57c660
-void Func_56a9b0(int x, int y);                                               // 0x56a9b0
-void Func_56acc0(int x, int y);                                               // 0x56acc0
-extern char g_c07782;
-extern CVector gPrevCamPos_c09ac4;
-extern CVector gPrevCamFwd_c09ab8;
+void ScanSectorList(int x, int y);                                               // 0x56a9b0
+void ScanBigBuildingList(int x, int y);                                               // 0x56acc0
+extern char gCameraBarelyMoved;
+extern CVector gPrevCameraPos;
+extern CVector gPrevCameraFwd;
 int CullZoneAttribs(CVector pos);                                   // 0x760270 (zone flags of the point)
 void SetupMirrors();                                                // 0x753560
 void UpdateOccluders();                                             // 0x73e4f0
-void ResetRwObjectListCursor();                                     // 0x409af0
-void Func_56b1d0();                                                 // 0x56b1d0
+void StartRenderEntities();                                     // 0x409af0
+void ScanWorld();                                                 // 0x56b1d0
 void Func_5697e0();                                                 // 0x5697e0
-extern char g_c07780; // 0xc07780
-extern char g_c07781; // 0xc07781
-extern char g_c09aa0; // 0xc09aa0
+extern char gRenderTunnels; // 0xc07780
+extern char gRenderOutsideTunnels; // 0xc07781
+extern char gInTheSky; // 0xc09aa0
 extern float gEvictBigScale; // 0x940134
-extern float gF_940138;
-extern float gF_94013c;
-extern float gF_940140;
+extern float gLowLodDistScaleMinHeight;
+extern float gLowLodDistScaleMaxHeight;
+extern float gLowLodDistScaleMax;
 extern int gNumLodList; // 0xc07798
 extern int gNumListA; // 0xc0779c
 extern int gNumListB; // 0xc077a0
@@ -242,7 +242,7 @@ extern int gRadioStats [14];
 char* LoadLine(FILE* f); // 0x547000
 extern float g_94083c;
 extern float g_940838;
-char Func_594c10();                                                                           // 0x594c10
+char IsHelpMessageActive();                                                                           // 0x594c10
 extern CText gText;                                                                           // 0x949960
 extern char gShowUpdateStats;
 extern char gCutsceneProcessing;                                                                         // 0xbd6f3e
@@ -303,11 +303,11 @@ extern float g_940830;
 extern float g_940834;
 void CheckStatMessages_56fed0(); // 0x56fed0
 void IncrementStat(unsigned short stat, float v); // 0x572cd0
-void Func_594e20(char plus, short a, float b, float time);           // 0x594e20
+void SetHelpMessageStatUpdate(char plus, short a, float b, float time);           // 0x594e20
 extern int gStatTypesInt [0xdf];
 extern float g_9e263c;                   // 0x9e263c
 extern unsigned char gPlayerIndex;            // 0xc100bc
-int Func_4a3220();                            // 0x4a3220
+int GetPercentageTagged();                            // 0x4a3220
 unsigned char UpdateIfChangeExceeds40(float* p, float v); // 0x56fd00
 extern int gStatTypesInt[0xdf];                         // 0xc0c228
 extern int gStatsB[32];                             // 0xc0c0b8 (to 0xc0c138)
@@ -579,7 +579,7 @@ bool GermanGame();                                                         // 0x
 void UpperGxtStr(char* dst);                                               // 0x736ab0
 void GxtStrcpy(const char* src, char* dst);                               // 0x735c40
 extern CAudioEngine AudioEngine;                                                // 0x93c998
-CEntity** gEntityOut_c09aa4; // 0xc09aa4
+CEntity** gpEntityList; // 0xc09aa4
 extern float gTimeStep;               // 0xc0fd50
 extern unsigned short gLineIndices[70]; // 0x940160
 extern char gStatNameBuf [356];
@@ -858,16 +858,16 @@ __declspec(noinline) void SetCurrentSector_569590(int x, int y) {
 
 // 0x569780
 void Func_569780(CEntity* entity, float distance) {
-    *(CEntity**)gLodPairs_c0778c = entity;
-    *(float*)(gLodPairs_c0778c + 1) = distance;
-    gLodPairs_c0778c += 2;
+    *(CEntity**)gLodRenderList = entity;
+    *(float*)(gLodRenderList + 1) = distance;
+    gLodRenderList += 2;
 }
 
 // 0x5697b0
 void Func_5697b0(CEntity* entity, float distance) {
-    *(CEntity**)gLodPairs_c07788 = entity;
-    *(float*)(gLodPairs_c07788 + 1) = distance;
-    gLodPairs_c07788 += 2;
+    *(CEntity**)gLodDontRenderList = entity;
+    *(float*)(gLodDontRenderList + 1) = distance;
+    gLodDontRenderList += 2;
 }
 
 // settles the lod parents collected this frame: children visible this frame count up the parent's
@@ -876,7 +876,7 @@ void Func_5697b0(CEntity* entity, float distance) {
 // 0x5697e0
 void Func_5697e0() {
     char** p;
-    for (p = &gColPluginBuf.pairs[6]; p != gLodPairs_c0778c; p += 2) {
+    for (p = &gColPluginBuf.pairs[6]; p != gLodRenderList; p += 2) {
         CEntity* e = (CEntity*)p[0];
         if (e && !(e->m_flags & 0x80)) {
             e->m_numLodChildrenRendered = 0;
@@ -887,9 +887,9 @@ void Func_5697e0() {
     do {
         again = false;
         p = &gColPluginBuf.pairs[6];
-        if (p == gLodPairs_c0778c)
+        if (p == gLodRenderList)
             break;
-        for (; p != gLodPairs_c0778c; p += 2) {
+        for (; p != gLodRenderList; p += 2) {
             CEntity* e = (CEntity*)p[0];
             if (!e)
                 continue;
@@ -913,7 +913,7 @@ void Func_5697e0() {
             }
         }
     } while (again);
-    for (p = &gColPluginBuf.pairs[6]; p != gLodPairs_c0778c; p += 2) {
+    for (p = &gColPluginBuf.pairs[6]; p != gLodRenderList; p += 2) {
         CEntity* e = (CEntity*)p[0];
         if (e && (char)e->m_numLodChildrenRendered > 0) {
             e->m_flags &= ~0x2000000u;
@@ -921,7 +921,7 @@ void Func_5697e0() {
             p[0] = 0;
         }
     }
-    for (p = &gColPluginBuf.pairs[6]; p != gLodPairs_c0778c; p += 2) {
+    for (p = &gColPluginBuf.pairs[6]; p != gLodRenderList; p += 2) {
         CEntity* e = (CEntity*)p[0];
         if (!e)
             continue;
@@ -1068,7 +1068,7 @@ void Func_569470(float* param_1, float* param_2, float param_3) {
 void Func_569620(int x, int y) {
     int i = 5;
     SetCurrentSector_569590(x, y);
-    CEntity** out = gEntityOut_c09aa4;
+    CEntity** out = gpEntityList;
     void** lp = gColPluginBuf.ptrs;
     for (; i; lp++) {
         i--;
@@ -1087,7 +1087,7 @@ void Func_569620(int x, int y) {
             }
         }
     }
-    gEntityOut_c09aa4 = out;
+    gpEntityList = out;
 }
 
 // 0x5696b0
@@ -1107,9 +1107,9 @@ void Func_5696b0(int x, int y) {
                 if (e->m_ScanCode != gScanCode) {
                     e->m_ScanCode = gScanCode;
                     if ((e->m_areaCode == gCurrArea || e->m_areaCode == 0xd) && e->IsVisibleOnScreen()) {
-                        CEntity** o = gEntityOut_c09aa4;
+                        CEntity** o = gpEntityList;
                         *o = e;
-                        gEntityOut_c09aa4 = o + 1;
+                        gpEntityList = o + 1;
                     }
                 }
             }

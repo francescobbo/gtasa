@@ -80,37 +80,37 @@ extern float gTimeScale;
 void UpdateVehicleRoadCollision_423650(CVehicle* vehicle);
 void SteerAICarWithPhysicsFollowPath(CVehicle* vehicle, float* steer, float* gas, float* brake, char* handbrake);
 CVector* FindPlayerCoors(CVector* out, int player);
-void Func_434e70_4367(CVehicle* v);
-float Func_429a70_41e(CVehicle* v);
+void JoinCarWithRoadAccordingToMission(CVehicle* v);
+float FindMaxSteerAngle(CVehicle* v);
 extern char gUseCarAI[16];
 extern float gTimeStep;
-void Draft_42c2f0(CHeli* veh);
+void SteerAIHeliTowardsTargetCoors(CHeli* veh);
 void SetPlaneHeadingToDestination(CVehicle* param_1);
-void Draft_4312e0(CHeli* veh);
-void Func_42b390(CVehicle* param_1);
+void GetAIHeliToAttackPlayer(CHeli* veh);
+void GetAIPlaneToAttackPlayer(CVehicle* param_1);
 void FlyAIPlaneInCertainDirection(CVehicle* obj);
 void Func_424f10(CVehicle* param_1);
-void Func_42c410(CHeli* p0);
-void Draft_42c440(CHeli* veh);
-void Draft_42c820(CHeli* veh);
-void Func_42ca30(CVehicle* param_1);
-void Draft_42cad0(CHeli* veh);
-void Draft_42cc60(CHeli* veh);
+void GetAIHeliToFlyInDirection(CHeli* p0);
+void SteerAIHeliToFollowEntity(CHeli* veh);
+void SteerAIHeliAsPoliceHeli(CHeli* veh);
+void SteerAIHeliFlyingAwayFromPlayer(CVehicle* param_1);
+void SteerAIHeliToLand(CHeli* veh);
+void SteerAIHeliToKeepEntityInView(CHeli* veh);
 void Func_424fb0(CPlane* p0);
 void Func_425020(CHeli* p0);
-void Draft_42b4a0(CHeli* veh);
-void Func_431280(CVehicle* param_1);
-void Draft_4362e0(CVehicle* veh, float* steer, float* gas, float* brake, char* handbrake);
-void Draft_42a680(CVehicle* veh_, float tx, float ty, float* steer, float* gas, float* brake);
-void Draft_42a8e0(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake);
-void Draft_42ac00(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake);
+void GetAIPlaneToDoDogFight(CHeli* veh);
+void GetAIPlaneToDoDogFightAgainstPlayer(CVehicle* param_1);
+void SteerAICarParkPerpendicular(CVehicle* veh, float* steer, float* gas, float* brake, char* handbrake);
+void SteerAIBoatWithPhysicsHeadingForTarget(CVehicle* veh_, float tx, float ty, float* steer, float* gas, float* brake);
+void SteerAIBoatWithPhysicsAttackingPlayer(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake);
+void SteerAIBoatWithPhysicsCirclingPlayer(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake);
 void SteerAICarWithPhysicsFollowPath_Racing(CBmx* veh_, float* steer, float* gas, float* brake, char* handbrake);
-void Draft_434f80(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake);
+void SteerAICarWithPhysicsFollowPreRecordedPath(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake);
 void Func_423fc0(CPhysical* p1, unsigned* out0, float* out1, float* out2, char* out3);
 CVector* FindPlayerSpeed(int player);
 CPhysical* FindPlayerEntity(int player);
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v);
-void Draft_435f40(CVehicle* veh, float* steer, float* gas, float* brake, char* handbrake);
+void SteerAICarParkParallel(CVehicle* veh, float* steer, float* gas, float* brake, char* handbrake);
 extern void (*gCheatFunctions[0x5c])();
 extern char gCheatActive[0x5c];
 extern char gCutsceneRunning;
@@ -175,11 +175,11 @@ extern char gCheatActive[0x5c]; // 0x9e0c58
 
 // no caller; the receiver is inferred from the offset and from the neighbour 0x43a810, which reads +0x480: both are CPed members
 // 0x43a800
-void CPed::Func_43a800(void* a0) { m_pGunflashObject = a0; }
+void CPed::DeadCode_43a800(void* a0) { m_pGunflashObject = a0; }
 
 // a getter Ghidra missed (no caller; the receiver is inferred from the offset)
 // 0x43a810
-CPlayerPedData* CPed::Func_43a810() { return m_playerData; }
+CPlayerPedData* CPed::DeadCode_43a810() { return m_playerData; }
 
 // name: Android CCheat::ResetCheats
 // 0x43a850
@@ -1174,7 +1174,7 @@ CVehicle* SpawnVehicleCheat_43c620(int model) {
         veh->m_typeStatus = (veh->m_typeStatus & 7) | 0x20;
         veh->m_nDoorLock = 1;
         WorldAdd(veh);
-        ClearSpaceForMissionEntity_48bfe0(&pos, veh);
+        ClearSpaceForMissionEntity(&pos, veh);
 
         int subClass = veh->m_nVehicleType;
         if (subClass == 9) {

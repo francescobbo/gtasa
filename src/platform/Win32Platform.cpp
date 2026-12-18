@@ -707,8 +707,8 @@ char** ParseCommandLine(char* cmd, int* argc) {
 }
 
 void Func_54d6a0();           // 0x54d6a0 (Pad.cpp)
-void Func_54d6c0();           // 0x54d6c0
-void Func_54d6e0();           // 0x54d6e0
+void SetNormalGame();           // 0x54d6c0
+void SetFrenchGame();           // 0x54d6e0
 void Func_54d700();           // 0x54d700
 extern CText gText;           // 0x949960
 
@@ -723,11 +723,11 @@ void DetectLanguage() {
     GetSystemDefaultLCID();
     int sub = (WORD)GetUserDefaultLCID() >> 10;
     GetKeyboardLayout(0);
-    Func_54d6c0();
+    SetNormalGame();
     if (sys == 7 || user == 7 || kb == 7)
         Func_54d700();
     if (sys == 0xc || user == 0xc || kb == 0xc)
-        Func_54d6e0();
+        SetFrenchGame();
     int lang;
     if (user == 7 || user == 0xc || user == 0xa || user == 0x10)
         lang = user;

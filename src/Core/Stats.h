@@ -13,3 +13,4 @@ void UpdateStatsWhenSwimming(bool underwater, bool sprinting); // 0x573620 (Andr
 void IncrementStat(unsigned short stat, float v); // 0x572cd0
 extern char gStatNameBuf[356]; // 0xbfe9b0
 void SetStatValue(unsigned short stat, float v); // 0x570900
+void AddSignedStatDelta(int stat, float value); // 0x573ee0

@@ -127,7 +127,7 @@ void LoadCollisionAroundCamera();                                               
 void StreamingLoadScene(float* pos);                                                                                              // 0x40fd60
 void Func_74e1a0();                                                                                                         // 0x74e1a0
 void Func_74e180();                                                                                                         // 0x74e180
-void Func_75a5f0();                                                                                                         // 0x75a5f0
+void ReleaseVehicleStencilShadowRecords();                                                                                                         // 0x75a5f0
 void Func_5b8ae0(CVector centre, float radius); // 0x5b8ae0
 void ClearSkidmarks();                               // 0x74c940
 void Func_775fc0_445();                                    // 0x775fc0
@@ -2304,7 +2304,7 @@ void Func_464970(int a, float b, float c, float d, int e) {
     if (gReplayMode != 0)
         return;
     Func_74e180();
-    Func_75a5f0();
+    ReleaseVehicleStencilShadowRecords();
     g_9f74f4_45f = b;
     g_9f74f0_45f = c;
     gReplayMode = 1;

@@ -62,7 +62,7 @@ void SetCurrentTxd(int slot);
 void PopCurrentTxd();
 extern float gTimeStep;
 CVector* FindPlayerCoors(CVector* out, int player);
-CVector* FindPlayerCoors_560f20(int player);
+CVector* FindPlayerCentreOfWorld(int player);
 extern char gSnapShotActive;
 extern int gScreenH;
 extern float gTimeScale;
@@ -115,7 +115,7 @@ void DefinedState();
 void Func_54e2b0();
 void RenderPedWeapons();
 void AddBulletLine(CVector* start, CVector* end, float width, unsigned duration, unsigned char alpha);
-struct CCullZoneReflection* Func_7603b0(CVector p);
+struct CCullZoneReflection* FindMirrorAttributesForCoors(CVector p);
 void CreateMirrorRasters_74f480();
 void Func_752dd0(CMatrix* m);
 int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni);
@@ -332,7 +332,7 @@ void Func_74eda0(int id, float heading) {
     }
 }
 
-CVector* FindPlayerCoors_560f20(int player); // 0x560f20
+CVector* FindPlayerCentreOfWorld(int player); // 0x560f20
 // 0x74ee20
 void UpdateMovingMarkers_74ee20() {
     CVector pp;
@@ -412,7 +412,7 @@ void FontSetFontStyle(unsigned char a);                           // 0x736d30
 // 0x74f0c0
 CCheckpoint* Func_74f0c0(int id, short type, CVector* pos, CVector* to, float radius, unsigned char r,
                                unsigned char g, unsigned char b, unsigned char a, short pulse, float size, short rot) {
-    CVector pp = *FindPlayerCoors_560f20(0);
+    CVector pp = *FindPlayerCentreOfWorld(0);
     float dx = pos->x - pp.x, dy = pos->y - pp.y, dz = pos->z - pp.z;
     float dist = sqrt(dz * dz + dx * dx + dy * dy);
     CCheckpoint* m = 0;

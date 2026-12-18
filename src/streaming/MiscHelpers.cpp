@@ -17,7 +17,7 @@
 #include "StreamChannel.h"
 #include "Camera.h"
 extern short gPedGroupCounts[36];        // 0xc9bfd0 36 entries (see GameStartup.cpp)
-extern int g_945cc0[54];                   // 0x945cc0
+extern int gTranslationArray[54];                   // 0x945cc0
 extern short gGroupCounts[60];             // 0xc9c018
 
 // 0x406de0
@@ -58,10 +58,10 @@ unsigned HashKeyUpper(const char* s); // 0x54d090
 void CBaseModelInfo::SetModelName(const char* name) { m_nKey = HashKeyUpper(name); } // name: gta-reversed CBaseModelInfo::SetModelName (same behaviour)
 
 // 0x407020
-int Func_407020(int a0, int a1, int a2) { return gPedGroupModels[g_945cc0[a2 + a0 * 2 + a0]][a1]; }
+int Func_407020(int a0, int a1, int a2) { return gPedGroupModels[gTranslationArray[a2 + a0 * 2 + a0]][a1]; }
 
 // 0x407050
-bool IsGroupModelUnset_407050(int a0, int a1, int a2) { return gPedGroupModels[g_945cc0[a2 + a0 * 2 + a0]][a1] == 2000; }
+bool IsGroupModelUnset_407050(int a0, int a1, int a2) { return gPedGroupModels[gTranslationArray[a2 + a0 * 2 + a0]][a1] == 2000; }
 
 // 0x407080
 int Func_407080(int a0, int a1) { return gCarGroupModels[a0][a1]; }
@@ -70,13 +70,13 @@ int Func_407080(int a0, int a1) { return gCarGroupModels[a0][a1]; }
 bool IsPedGroupModelUnset_4070a0(int a0, int a1) { return gCarGroupModels[a0][a1] == 2000; }
 
 // 0x4070c0
-int Func_4070c0(int a0, int a1) { return gGroupCounts[g_945cc0[a1 + a0 * 2 + a0]]; }
+int Func_4070c0(int a0, int a1) { return gGroupCounts[gTranslationArray[a1 + a0 * 2 + a0]]; }
 
 // 0x4070e0
 int Func_4070e0(int a0) { return gPedGroupCounts[a0]; }
 
 // 0x4070f0
-bool IsModelInGroup_4070f0(int group, unsigned model) {
+bool IsModelInGroup(int group, unsigned model) {
     for (int i = 0; i < gPedGroupCounts[group]; i++)
         if (gCarGroupModels[group][i] == model)
             return true;

@@ -10,7 +10,7 @@ extern signed char gWeatherTypesListDesert[0x40]; // 0x94d670
 
 // the weather cycle of the current region (0xd0d064)
 // 0x75cb80
-signed char* Func_75cb80() {
+signed char* FindWeatherTypesList() {
     switch (gWeatherRegion) {
         case 0: return gWeatherTypesListDefault;
         case 1: return gWeatherTypesListLA;

@@ -33,3 +33,5 @@ void SetUpgradeAtomicFlags(RpAtomic* atomic, unsigned flags); // 0x766920
 void AddUpgradeAtomicFlags(RpAtomic* atomic, unsigned short flags); // 0x766940
 RpAtomic* RenderVehicleHiDetail(RpAtomic* atomic); // 0x7679e0
 RpAtomic* RenderVehicleHiDetailAlpha(RpAtomic* atomic); // 0x7685e0
+void SetAtomicFlags(RpAtomic* atomic, short flags); // 0x766a20
+unsigned short Func_766a40(void* atomic); // 0x766a40 the atomic's visibility flags (word +2 of plugin 0x94d87c)

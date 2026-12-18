@@ -297,15 +297,15 @@ sound constants are in `AEVehicleAudioEntity.cpp` (`gBoatEngine*`,
 | `0x62c1a0` | `CPlayerPed::ProcessControl` | water height and `m_nWaterCoverPerc` (0..100) |
 | `0x4c40c0` | `CEventHandler::ComputeInWaterResponse` | creates `CTaskComplexInWater` |
 | `0x61f030` | `CPedStuckChecker::TestPedStuck` | reacts to `CEventInWater` acceleration > 1 |
-| `0x60dae0` | `Func_60dae0` | swim-aware obstacle routing |
-| `0x60edf0` | `Func_60edf0` | line probe that rejects water |
+| `0x60dae0` | `IsPedInAir` | swim-aware obstacle routing |
+| `0x60edf0` | `IsWanderPathClear` | line probe that rejects water |
 | `0x61d410` | `CPedIntelligence::GetTaskSwim` | accessor used everywhere |
 
 Breath / HUD:
 
 | Address | Symbol | Role |
 |---|---|---|
-| `0x5952f0` | `Func_5952f0` | breath bar widget (`m_fBreath`) |
+| `0x5952f0` | `DrawBreathBar` | breath bar widget (`m_fBreath`) |
 | `0x595890` | `DrawVitalStats` | draws breath when swimming / with weapon rules |
 | `0x59b2f0` | `DrawPlayerInfo` | health / armour / breath bars |
 
@@ -323,11 +323,11 @@ each; the audio entity is embedded at +0x32c. Fire trucks use it.
 |---|---|---|
 | `0x75af00` | `CWaterCannon::CWaterCannon` | ctor (inlines the audio entity ctor) |
 | `0x75af20` | `CWaterCannon::~CWaterCannon` | dtor |
-| `0x75af80` | `CWaterCannon::Func_75af80` | reset, init audio, section index table |
+| `0x75af80` | `CWaterCannon::Init` | reset, init audio, section index table |
 | `0x75b030` | `CWaterCannon::Update_NewInput` | add points from the nozzle |
 | `0x75b290` | `CWaterCannon::Render` | stream rendering, collision with world → splash + audio |
-| `0x75ba00` | `CWaterCannon::Func_75ba00` | hits peds: `CEventHitByWaterCannon`, push, splash particles |
-| `0x75c770` | `CWaterCannon::Func_75c770` | one record's particle step (no caller) |
+| `0x75ba00` | `CWaterCannon::PushPeds` | hits peds: `CEventHitByWaterCannon`, push, splash particles |
+| `0x75c770` | `CWaterCannon::Update_OncePerFrame` | one record's particle step (no caller) |
 | `0x6809f0` | `CTaskComplexUseWaterCannon::CTaskComplexUseWaterCannon` | task ctor |
 | `0x680a10` | `CTaskComplexUseWaterCannon::GetTaskType` | 109 |
 | `0x680a30` | `CTaskComplexUseWaterCannon::CreateNextSubTask` | task chain |
@@ -402,11 +402,11 @@ Both event classes are part of the `0x4b3370-0x4b9905` `Events/CEvent.cpp` unit.
 | `0x746960` | `StoreShadowToBeRendered` | `StaticShadows.cpp` | `drawOnWater` flag |
 | `0x74a120` | `RenderStoredShadows` | `StaticShadows.cpp` | shadow raised off the water surface |
 | `0x4a6200` | `CFx::AddWater` | `CFx.cpp` | vehicle water splash FX (also used by the wet-road spray path) |
-| `0x4a7570` | `CFx::Func_4a7570` | `CFx.cpp` | `water_hydrant` |
+| `0x4a7570` | `CFx::TriggerWaterHydrant` | `CFx.cpp` | `water_hydrant` |
 | `0x4a7890` | `CFx::TriggerWaterSplash` | `CFx.cpp` | `water_splash_big` |
 | `0x4a7920` | `CFx::TriggerBulletSplash` | `CFx.cpp` | `water_splash` |
 | `0x4a79b0` | `CFx::TriggerFootSplash` | `CFx.cpp` | `water_splsh_sml` |
-| `0x4a4c10` | `CFx::Func_4a4c10` | `CFx.cpp` | creates `prt_boatsplash`, `prt_splash`, `prt_watersplash` |
+| `0x4a4c10` | `CFx::InitStaticSystems` | `CFx.cpp` | creates `prt_boatsplash`, `prt_splash`, `prt_watersplash` |
 | `0x4a4df0` | `CFx::ExitStaticSystems` | `CFx.cpp` | destroys them |
 
 Surface predicates (`Collision/SurfaceInfos.cpp`, unit `0x573f40-0x577c00`,
@@ -463,7 +463,7 @@ Rendering / colour:
 
 `World/Weather.cpp` water-render state (not rain): `gWaterWobble` (`0xd0d038`,
 set from wind), `gWaterFogFXControl`, `gUnderWaterness` (`0xd0d07c`),
-`gCamWaterDepth` (`0xd0d080`), `gUnderWaterFlags_75d`.
+`gCamWaterDepth` (`0xd0d080`), `gCurrentFlags_Camera`.
 
 ---
 

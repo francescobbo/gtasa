@@ -74,4 +74,6 @@ public:
 
 // Other units call this speech-context helper.
 void SetCJMood(short mood, int time, short a, short b, short c); // 0x4eed60
+bool RequestPlayerConversation(CPed* ped); // 0x4ee730
+void ReleasePlayerConversation(); // 0x4ee7d0
 typedef char CAEPedSpeechAudioEntity_size_check[sizeof(CAEPedSpeechAudioEntity) == 0x100 || sizeof(void*) != 4 ? 1 : -1];

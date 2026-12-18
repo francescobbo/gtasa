@@ -33,6 +33,18 @@ struct CLensFlareDef {
     short tex;
     short pad;
 }; // 0x14, tex 0 ends
+
+// The corona manager's state (names: Android CCoronas).
+class CCoronas {
+public:
+    enum { MAX_NUM_CORONAS = 64 };
+    static float SunScreenX;                  // 0xccdfc0
+    static float SunScreenY;                  // 0xccdfc4
+    static bool SunBlockedByClouds;           // 0xccdfc8
+    static int bChangeBrightnessImmediately;  // 0xccdfcc
+    static int NumCoronas;                    // 0xccdfd0
+    static CRegisteredCorona aCoronas[MAX_NUM_CORONAS]; // 0xccdfd8
+};
 void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g, unsigned char b,
                     unsigned char alpha, CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
                     char checkObstacles, char unk, float angle, char longDistance, float nearClip,

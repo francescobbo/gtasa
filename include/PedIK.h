@@ -38,3 +38,5 @@ typedef char CPedIK_size_check[sizeof(CPedIK) == 0x20 || sizeof(void*) != 4 ? 1 
 
 // Defined in PedIK.cpp
 extern CVector gAxisX; // 0x9456dc (1, 0, 0)
+extern CVector gAxisY; // 0x9456e8 (0, 1, 0)
+extern CVector gAxisZ; // 0x9456f4 (0, 0, 1)

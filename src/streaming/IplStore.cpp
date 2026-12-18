@@ -178,7 +178,7 @@ void WorldAdd(class CEntity* e);                            // 0x57c410
 void RemoveCarGeneratorsForIpl(unsigned char ipl); // 0x6f4570
 // deletes the IPL slot's buildings, objects (their dummies go back into the world) and dummies
 // 0x404c00
-void RemoveIpl_404c00(int slot) {
+void RemoveIpl(int slot) {
     ObjectPool<CBuilding>* bp = gBuildingPool;
     ObjectPool<CCutsceneObject>* op = gObjectPool;
     ObjectPool<CDummy>* dp = gDummyPool;
@@ -598,7 +598,7 @@ static void LinkLod_405(CEntity* e, char** lods) {
 void RemoveIplSlot_405c20(int slot) {
     CIplDef* d = gIplPool->flags[slot].free ? 0 : &gIplPool->objects[slot];
     if (d->loaded)
-        RemoveIpl_404c00(slot);
+        RemoveIpl(slot);
     gIplQuadTree->DeleteItem(gIplPool->flags[slot].free ? 0 : &gIplPool->objects[slot]);
     gIplPool->Delete(gIplPool->flags[slot].free ? 0 : &gIplPool->objects[slot]);
 }
@@ -699,7 +699,7 @@ void ShutdownIplStore() {
 // a streamed IPL: entities created, linked to their lods and added; parked car generators added.
 // The first time (no bounds yet) the bounds are computed, grown, cached and put in the quad tree.
 // 0x406140
-bool LoadIpl_406140(int slot, char* data, int size) {
+bool LoadIpl(int slot, char* data, int size) {
     CIplDef* d = gIplPool->flags[slot].free ? 0 : &gIplPool->objects[slot];
     if (!(d->left <= d->right && d->top <= d->bottom)) {
         bool ok = LoadIplAndBounds_405cc0(slot, data, size);

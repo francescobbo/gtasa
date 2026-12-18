@@ -6,7 +6,7 @@ class CIdList {
 public:
     int CountMembers();            // 0x62f660  (from Streaming.cpp)
     int ChooseModel(char a, char b); // 0x62f680  (from CarCtrl.cpp; the asm reads both as bytes)
-    int Func_62f910(int a);        // 0x62f910  (from Entity/Vehicle/CarRoadLinks.cpp)
+    int PickLeastUsedModel(int a);        // 0x62f910  (from Entity/Vehicle/CarRoadLinks.cpp)
     void Clear();                  // 0x62f590  (from FileLoader.cpp)
     void Add(short id);            // 0x62f5d0 first free (negative) slot
     void Remove(int id);           // 0x62f600

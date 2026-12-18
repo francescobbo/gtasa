@@ -47,7 +47,7 @@ extern const int g_8ba7a8; // 0x8ba7a8 (.rdata int) defined in Tasks/TaskTypes/T
 
 bool Func_6399d0(CTask* task); // 0x6399d0
 
-int FindAttachedEntitySide_67e(CPed* ped, CPhysical* entity); // 0x60fa40
+int ComputeEntityHitSideOfPed(CPed* ped, CPhysical* entity); // 0x60fa40
 
 extern unsigned char gPlayerIndex;                // 0xc100bc: current player index
 void Func_6139a0();                                // 0x6139a0
@@ -59,7 +59,7 @@ bool Func_6399d0(CTask* task); // 0x6399d0
 
 CTask* GetWanderTaskByPedType(CPed* ped); // 0x69ece0
 
-int Func_60dca0(CPhysical* e, CVector* dir); // 0x60dca0
+int ComputePedHitSideFromVelocity(CPhysical* e, CVector* dir); // 0x60dca0
 extern float gTimeStep;                      // 0xc0fd50
 
 extern const int g_8ba790;   // 0x8ba790
@@ -153,7 +153,7 @@ void CEventHandler::ComputePlayerCollisionWithPedResponse(CEvent* ev, CTask* act
             else
                 push = !(mv <= 1.5f);
             if (push) {
-                int x = FindAttachedEntitySide_67e(other, (CPhysical*)ped);
+                int x = ComputeEntityHitSideOfPed(other, (CPhysical*)ped);
                 task24 = new CTaskComplexFallAndGetUp((int)(intptr_t)x, 0);
                 goto react;
             }
@@ -161,13 +161,13 @@ void CEventHandler::ComputePlayerCollisionWithPedResponse(CEvent* ev, CTask* act
         m_SayTask = new CTaskSimpleSay(0x1c, -1);
         Look_4c1(ped, other, 2000);
         if (mine == 7) {
-            int x = FindAttachedEntitySide_67e(other, (CPhysical*)ped);
+            int x = ComputeEntityHitSideOfPed(other, (CPhysical*)ped);
             task24 = new CTaskComplexHitResponse((int)(intptr_t)x);
         }
         goto react;
     }
     if ((mine == 1 || mine == 0) && (theirs == 4 || theirs == 6 || theirs == 7) && otherAway) {
-        int x = FindAttachedEntitySide_67e(other, (CPhysical*)ped);
+        int x = ComputeEntityHitSideOfPed(other, (CPhysical*)ped);
         if (theirs != 4) {
             task24 = new CTaskComplexHitResponse((int)(intptr_t)x);
         }
@@ -184,7 +184,7 @@ L207c:
     }
     goto done;
 react:
-    me->Func_626ca0(false);
+    me->AnnoyPlayerPed(false);
 done:
     m_EventResponseTask = task24;
 }
@@ -311,7 +311,7 @@ void CEventHandler::ComputeReviveResponse(CEvent* ev, CTask* active, CTask* simp
     p->m_nThirdPedFlags &= ~0x100;
     p->m_pedState = 1;
     p->m_physicalFlags &= ~0x20000000;
-    p->Func_5fadf0();
+    p->RestartNonPartialAnims();
     CTask* t = new CTaskComplexGetUpAndStandStill;
     m_EventResponseTask = t;
     m_SayTask = new CTaskSimpleSay(0xb3, -1);
@@ -768,7 +768,7 @@ void CEventHandler::ComputeWaterCannonResponse(CEvent* ev, CTask* active, CTask*
     CVector* dir = &((CEventHitByWaterCannon*)ev)->m_moveSpeed; // event type 64
     CPed* me = ped;
     me->Say(0x158, 0, 1.0f, 0, 0, 0);
-    int side = Func_60dca0(me, dir);
+    int side = ComputePedHitSideFromVelocity(me, dir);
     m_EventResponseTask = new CTaskComplexFallAndGetUp(side, 0);
     CVector f = CVector(0.0f, 0.0f, gTimeStep + gTimeStep);
     ped->ApplyMoveForce(f);

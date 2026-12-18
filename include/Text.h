@@ -74,3 +74,5 @@ public:
 };
 
 extern CText gText; // 0x949960
+void Func_6ccd40(char* text, int time, unsigned short style); // 0x6ccd40
+void Func_6cc080(const char* text, int time, unsigned short style, int n1, int n2, int n3, int n4, int n5, int n6); // 0x6cc080

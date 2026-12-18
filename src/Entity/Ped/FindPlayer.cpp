@@ -208,7 +208,7 @@ static inline CVector* PositionOf(CPlaceable* e) {
 }
 // position of the record's +0xb0 entity, else the current player's vehicle, else player's ped
 // 0x560f20
-CVector* FindPlayerCoors_560f20(int player) {
+CVector* FindPlayerCentreOfWorld(int player) {
     unsigned char cur = gPlayerIndex;
     if (player < 0)
         player = cur;
@@ -226,7 +226,7 @@ CVector* FindPlayerCoors_560f20(int player) {
 
 // 0x5610d0
 float* Func_5610d0(float* out, int player) {
-    *(CVector*)out = *FindPlayerCoors_560f20(player);
+    *(CVector*)out = *FindPlayerCentreOfWorld(player);
     TransformEntryExitPosition((CVector*)out);
     return out;
 }

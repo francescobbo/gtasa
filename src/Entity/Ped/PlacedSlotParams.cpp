@@ -113,7 +113,7 @@ void SetupPlayerPed(int idx);                                  // 0x62aca0
 void DeactivatePlayerPed(int idx);                             // 0x6260a0
 void ReactivatePlayerPed(int idx);                             // 0x6260c0
 float FindGroundZFor2DCoord(float x, float y);                 // 0x5829f0
-void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e); // 0x48bfe0
+void ClearSpaceForMissionEntity(const CVector* pos, CEntity* e); // 0x48bfe0
 void CamShakeNoPos(CCamera* camera, float strength);              // 0x517000 (cdecl)
 CTask* SetScriptedBrainTask(CPed* ped, void* task); // 0x657c60
 typedef char CSequence_46ad_size_check[sizeof(CTaskComplexSequence) == 0x40 || sizeof(void*) != 4 ? 1 : -1];
@@ -142,7 +142,7 @@ void HighlightImportantArea(intptr_t id, float x1, float y1, float x2, float y2,
 void WorldAdd(class CEntity* e);                                         // 0x57c410
 float FindGroundZFor2DCoord(float x, float y);                  // 0x5829f0
 // commands 100-199; written lazily: a command not written yet stops at its original case label
-char Func_4317b0_41e(CEntity* v, CVector* destination, int, int water); // 0x4317b0
+char JoinCarWithRoadSystemGotoCoors(CEntity* v, CVector* destination, int, int water); // 0x4317b0
 void JoinCarWithRoadSystem(CVehicle* v);                           // 0x4314d0
 class CBoat;
 

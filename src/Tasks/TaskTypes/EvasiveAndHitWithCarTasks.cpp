@@ -30,7 +30,7 @@
 #include "Wanted.h"
 #include "World.h"
 #include "events/EventGlobalGroup.h"
-int Func_60f510(CPed* a0, CPhysical* p1); // 0x60f510
+int ComputePedHitSide(CPed* a0, CPhysical* p1); // 0x60f510
 void DefaultAnimCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 class CPed;
 void Func_4680f0(CPointRoute*); // 0x4680f0
@@ -352,12 +352,12 @@ bool CTaskComplexHitPedWithCar::Func_67a130(CPed* p) {
     return ped->m_vecLastCollisionImpactVelocity.z < -0.800000011920929 && 3.0f < m_ImpulseMag;
 }
 
-int FindAttachedEntitySide_67e(CPed* ped, CPhysical* entity); // 0x60fa40
+int ComputeEntityHitSideOfPed(CPed* ped, CPhysical* entity); // 0x60fa40
 
 // 0x67a1a0
 CVector* Func_67a1a0(CVector* out, CPed* ped, CEntity* vehicle) {
     CEntity* entity = vehicle;
-    switch (FindAttachedEntitySide_67e(ped, (CPhysical*)entity)) { // 0x60fa40
+    switch (ComputeEntityHitSideOfPed(ped, (CPhysical*)entity)) { // 0x60fa40
         case 0:
             *out = entity->m_matrix->up;
             return out;
@@ -447,7 +447,7 @@ CTaskSimpleHurtPedWithCar::~CTaskSimpleHurtPedWithCar() {
 bool CTaskSimpleHurtPedWithCar::ProcessPed(CPed* p) {
     CPed* ped = p;
     CPhysical* vehicle = (CPhysical*)m_Car;
-    int direction = Func_60f510(ped, m_Car);
+    int direction = ComputePedHitSide(ped, m_Car);
     CDamageCalc calculator(vehicle, 30.0f, 49, 3, false);
     CEventDamage damage((CPhysical*)m_Car, gTimeMs, 49, 3, (unsigned char)direction, false,
                         (bool)((ped->m_nPedFlags >> 8) & 1));
@@ -496,9 +496,9 @@ CTaskComplexWalkRoundCar::CTaskComplexWalkRoundCar(char moveState, CVector* targ
 int CTaskComplexWalkRoundCar::GetTaskType() { return 508; }
 
 bool Func_675960(CPed* ped, CVehicle* vehicle, unsigned startTime, CTask* sub);                   // 0x675960
-bool Func_60f530(float z, CVehicle* obstacle, CVector* corners);                                             // 0x60f530
-int FindAttachedEntitySide_67e(CPed* ped, CPhysical* entity);                                     // 0x60fa40
-void GetObjectOutlinePlanes(float z, CEntity* entity, CVector* normals, float* distances);        // 0x60f550
+bool ComputeEntityBoundingBoxCorners(float z, CVehicle* obstacle, CVector* corners);                                             // 0x60f530
+int ComputeEntityHitSideOfPed(CPed* ped, CPhysical* entity);                                     // 0x60fa40
+void ComputeEntityBoundingBoxPlanes(float z, CEntity* entity, CVector* normals, float* distances);        // 0x60f550
 unsigned char BuildObjectDetour(CPed* ped, CEntity* obstacle, void* to, void* route, int direction); // 0x611710
 
 // 0x67a8c0
@@ -571,10 +571,10 @@ CTask* CTaskComplexWalkRoundCar::ControlSubTask(CPed* p) {
 float CTaskComplexWalkRoundCar::BuildRoute(CPed* ped) {
     CVector corners[4], normals[4];
     float offsets[4];
-    Func_60f530((ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement)->z, m_Veh, corners);
-    GetObjectOutlinePlanes((ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement)->z,
+    ComputeEntityBoundingBoxCorners((ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement)->z, m_Veh, corners);
+    ComputeEntityBoundingBoxPlanes((ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement)->z,
                            (CEntity*)m_Veh, normals, offsets);
-    int side = FindAttachedEntitySide_67e(ped, (CPhysical*)m_Veh);
+    int side = ComputeEntityHitSideOfPed(ped, (CPhysical*)m_Veh);
     float distance;
     if (side == -1) {
         distance = 0.0f;
@@ -782,7 +782,7 @@ CTaskComplexWalkRoundObject::~CTaskComplexWalkRoundObject() {
     }
 }
 
-float g_945314 = 0.35f; // 0x945314
+float gArse1 = 0.35f; // 0x945314
 extern const int g_8b764c; // 0x8b764c
 
 bool NearestObjectOutlinePoint(const CVector* point, CEntity* entity, CVector* out); // 0x60f5b0
@@ -857,15 +857,15 @@ void* CTaskComplexWalkRoundObject::FollowRoute(CPed*) {
 
 // 0x67b8b0
 float CTaskComplexWalkRoundObject::BuildRoute(CPed* ped) {
-    float margin = g_945314;
-    g_945314 = 0.7f;
+    float margin = gArse1;
+    gArse1 = 0.7f;
     BuildObjectDetour(ped, m_object, &m_vecTargetPoint, m_pointRoute, 0);
-    g_945314 = margin;
+    gArse1 = margin;
 
     CVector normals[4];
     float distances[4];
     const CVector* position = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-    GetObjectOutlinePlanes(position->z, m_object, normals, distances);
+    ComputeEntityBoundingBoxPlanes(position->z, m_object, normals, distances);
     CVector* point = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     int side = FindObjectOutlineSide(point, m_object);
     position = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
@@ -1106,7 +1106,7 @@ CTask* CTaskComplexHitPedWithCar::CreateSubTask(int type) {
 // 0x67cfd0
 CTask* CTaskComplexHitPedWithCar::CreateFirstSubTask(CPed* p) {
     CPed* ped = p;
-    field_14 = Func_60f510(ped, m_Veh);
+    field_14 = ComputePedHitSide(ped, m_Veh);
     float lim = ped->IsPlayer() ? 20.0f : 12.0f;
     if (m_ImpulseMag > lim)
         return new CTaskSimpleKillPedWithCar(m_Veh, m_ImpulseMag);
@@ -1217,7 +1217,7 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(CPed* p) {
     float rear = bounds->m_vecMin.y;
     float roof = bounds->m_vecMax.z;
 
-    int damageDirection = Func_60f510(ped, m_Car);
+    int damageDirection = ComputePedHitSide(ped, m_Car);
     int weapon = 0x31;
     int impact;
     float lateralDistance = (float)fabs((double)side); // one rounding (the float fabs overload rounds twice)
@@ -1346,16 +1346,16 @@ static void AppendUprightWaypoint_67d(CPointRoute* route, const CVector& point) 
 
 // 0x67d9f0
 float CTaskComplexWalkRoundCar::BuildUprightRoute(CPed* ped) {
-    int pedSide = FindAttachedEntitySide_67e(ped, (CPhysical*)m_Veh);
+    int pedSide = ComputeEntityHitSideOfPed(ped, (CPhysical*)m_Veh);
     CVector& target = m_TargetPt;
     int targetSide = FindObjectOutlineSide(&target, (CEntity*)m_Veh);
-    float margin = g_945314;
-    g_945314 = 0.7f;
+    float margin = gArse1;
+    gArse1 = 0.7f;
     if (pedSide == targetSide) {
         CVector entry, exit;
         NearestObjectOutlinePointToPed(ped, (CEntity*)m_Veh, &entry);
         NearestObjectOutlinePoint(&target, (CEntity*)m_Veh, &exit);
-        g_945314 = margin;
+        gArse1 = margin;
         AppendUprightWaypoint_67d(m_Route, entry);
         AppendUprightWaypoint_67d(m_Route, exit);
         return 0.0f;
@@ -1365,7 +1365,7 @@ float CTaskComplexWalkRoundCar::BuildUprightRoute(CPed* ped) {
     NearestObjectOutlinePointToPed(ped, (CEntity*)m_Veh, &entry);
     NearestObjectOutlinePoint(&target, (CEntity*)m_Veh, &exit);
     const CVector originalPosition = *(ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement);
-    g_945314 = margin;
+    gArse1 = margin;
     if (ped->m_matrix) {
         ped->m_matrix->pos.x = entry.x;
         ped->m_matrix->pos.y = entry.y;
@@ -1399,10 +1399,10 @@ float CTaskComplexWalkRoundCar::BuildUprightRoute(CPed* ped) {
     for (int i = 0; i < previousCount; ++i)
         AppendUprightWaypoint_67d(m_Route, previousPoints[i]);
 
-    margin = g_945314;
-    g_945314 = 0.7f;
+    margin = gArse1;
+    gArse1 = 0.7f;
     NearestObjectOutlinePoint(&target, (CEntity*)m_Veh, &entry);
-    g_945314 = margin;
+    gArse1 = margin;
     AppendUprightWaypoint_67d(m_Route, entry);
     return 0.0f;
 }
@@ -1836,7 +1836,7 @@ float CTaskComplexWalkRoundCar::Func_67ed30(CPed* ped) {
     return BuildRoute(ped);
 }
 
-void GetAttachedEntitySideDirections_67e(CPhysical* entity, CVector* directions); // 0x60d2d0
+void ComputeEntityDirs(CPhysical* entity, CVector* directions); // 0x60d2d0
 
 // 0x67e710
 CTask* CTaskComplexMoveBackAndJump::CreateNextSubTask(CPed*) {
@@ -1863,8 +1863,8 @@ CTask* CTaskComplexDiveFromAttachedEntityAndGetUp::CreateFirstSubTask(CPed* p) {
     CVector normals[4], directions[4];
     float distances[4];
     if (ped->m_attachedTo) {
-        int side = FindAttachedEntitySide_67e(ped, (CPhysical*)ped->m_attachedTo);
-        GetAttachedEntitySideDirections_67e((CPhysical*)ped->m_attachedTo, directions);
+        int side = ComputeEntityHitSideOfPed(ped, (CPhysical*)ped->m_attachedTo);
+        ComputeEntityDirs((CPhysical*)ped->m_attachedTo, directions);
         m_DiveDir = directions[side];
         CPhysical* attached = (CPhysical*)ped->m_attachedTo;
         if ((attached->m_typeStatus & 7) == 2 && (side == 2 || side == 0)) {
@@ -1872,7 +1872,7 @@ CTask* CTaskComplexDiveFromAttachedEntityAndGetUp::CreateFirstSubTask(CPed* p) {
             float outwardSpeed = speed[0] * m_DiveDir.x + speed[1] * m_DiveDir.y + speed[2] * m_DiveDir.z;
             if (outwardSpeed > 0.0f) {
                 const CVector* position = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-                GetObjectOutlinePlanes(position->z, attached, normals, distances);
+                ComputeEntityBoundingBoxPlanes(position->z, attached, normals, distances);
                 CMatrix* matrix = ped->m_matrix;
                 position = matrix ? &matrix->pos : (CVector*)&ped->m_placement;
                 float leftDistance = DotProduct(*position, normals[1]);

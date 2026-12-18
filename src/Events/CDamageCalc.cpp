@@ -73,7 +73,7 @@ int Func_4b36b0();
 void FlushInformFriendsEvents();
 void FlushInformGroupEvents();
 
-int Func_61e110(CPed* a, CPed* b); // 0x61e110 either respects / likes the other
+int AreFriends(CPed* a, CPed* b); // 0x61e110 either respects / likes the other
 
 bool Func_54d7e0();                // 0x54d7e0 (the flag at 0xbffed8)
 
@@ -109,7 +109,7 @@ void CDamageCalc::AccountForPedDamageStats(CPed* ped, CDamageResponse* resp) {
         if (ped && ped->IsPlayer()) {
             if (!field_0)
                 return;
-            if (field_0->m_type == 3 && (char)Func_61e110(ped, (CPed*)field_0))
+            if (field_0->m_type == 3 && (char)AreFriends(ped, (CPed*)field_0))
                 goto scale;
         }
         if (!field_0)
@@ -310,7 +310,7 @@ void CDamageCalc::ComputeDamageResponse(CEntity* target, CDamageResponse* respon
         }
     }
     if (ped == (CPed*)FindPlayerPed(-1))
-        ((CPed*)FindPlayerPed(-1))->Func_626ca0(false);
+        ((CPed*)FindPlayerPed(-1))->AnnoyPlayerPed(false);
     if (ped->IsPlayer() && field_0 && field_0->m_type == 3) {
         auto flags = ped->m_nPedFlags; // a copy reproduces the original's operand order (shape only)
         CEventDamage ev(field_0, 0, field_c, field_8, 0, false, (flags >> 8) & 1);

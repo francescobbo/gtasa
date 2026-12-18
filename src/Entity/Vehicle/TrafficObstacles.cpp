@@ -154,7 +154,7 @@ bool TestForThisAngle(float heading, const CVector* originX, const CVector* axis
                                         bool obstacleWider);
 
 // 0x427520
-float TrafficCornerEntry_427520(CEntity* moving, CEntity* target, float dx, float dy,
+float TestCollisionBetween2MovingRects(CEntity* moving, CEntity* target, float dx, float dy,
                                 const CVector* targetForward, const CVector* movingForward) {
     const CVector& a = *Pos_42f(moving);
     const CVector& b = *Pos_42f(target);
@@ -182,7 +182,7 @@ float TrafficCornerEntry_427520(CEntity* moving, CEntity* target, float dx, floa
 }
 
 // 0x4278e0
-float TrafficFrontEdgeCrossing_4278e0(CEntity* moving, CEntity* target, float dx, float dy,
+float TestCollisionBetween2MovingRects_OnlyFrontBumper(CEntity* moving, CEntity* target, float dx, float dy,
                                       const CVector* targetForward, const CVector* movingForward) {
     const CVector& a = *Pos_42f(moving);
     const CVector& b = *Pos_42f(target);
@@ -248,7 +248,7 @@ static CVector TrafficForward2D(const CMatrix* matrix) {
 }
 
 // 0x427bc0
-void Draft_427bc0(CEntity* obj, CEntity* veh, float* speed, float cruise) {
+void SlowCarDownForObject(CEntity* obj, CEntity* veh, float* speed, float cruise) {
     CMatrix* m = veh->m_matrix;
     float* vp = m ? &m->pos.x : &veh->m_placement.x;
     float* op = EntityPos_427520(obj);
@@ -273,7 +273,7 @@ void Draft_427bc0(CEntity* obj, CEntity* veh, float* speed, float cruise) {
 }
 
 // 0x427d40
-void Func_427d40(CEntity* obstacle, CVehicle* vehicle, float* left, float* right) {
+void WeaveForOtherCar(CEntity* obstacle, CVehicle* vehicle, float* left, float* right) {
     if ((char)vehicle->m_autoPilot.m_nCarMission == 3 && obstacle == FindPlayerVehicle(-1, false))
         return;
     char mission = (char)vehicle->m_autoPilot.m_nCarMission;
@@ -335,7 +335,7 @@ static void WidenObstacleAngles_428(float heading, float halfArc, float* left, f
 }
 
 // 0x428310
-void Func_428310(CEntity* obstacle, CVehicle* vehicle, float* left, float* right) {
+void WeaveForPed(CEntity* obstacle, CVehicle* vehicle, float* left, float* right) {
     if (((char)vehicle->m_autoPilot.m_nCarMission == 3 && obstacle == FindPlayerPed(-1)) || ((char)vehicle->m_autoPilot.m_nCarMission == 0x37 && obstacle == vehicle->m_autoPilot.m_TargetEntity))
         return;
     const CVector* origin = Pos_42f(vehicle);
@@ -362,11 +362,11 @@ static CMatrix* ObstacleMatrix_428(CPlaceable* obstacle) {
 }
 
 // 0x428560
-void Func_428560(CEntity* obstacle, CVehicle* vehicle, float* left, float* right) {
+void WeaveForObject(CEntity* obstacle, CVehicle* vehicle, float* left, float* right) {
     int model = obstacle->m_modelIndex;
     float rightOffset;
     float forwardOffset;
-    if (model == g_93fd7c) {
+    if (model == MI_TRAFFICLIGHTS) {
         rightOffset = 2.957f;
         forwardOffset = 0.147f;
     } else if (model == MI_SINGLESTREETLIGHTS1) {

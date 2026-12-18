@@ -643,7 +643,7 @@ void FontSetBackground(unsigned char a, unsigned char b); // 0x736e90
 void FontSetScale(float x, float y);                // 0x736c00
 void FontSetProportional(unsigned char a);                  // 0x736e80
 void FontSetOrientation(unsigned char a);                  // 0x736ef0
-void Font_736d90(float a);                          // 0x736d90
+void FontSetRightJustifyWrap(float a);                          // 0x736d90
 void FontSetEdge(unsigned char a);                  // 0x736e60
 void FontSetDropColor(CRGBA c);                   // 0x736db0
 void FontSetColor(CRGBA c);                  // 0x736ca0
@@ -676,7 +676,7 @@ void CAERadioTrackManager::DisplayRadioStationName() {
     FontSetScale((float)(gScreenW / 640.0 * (double)0.4f), (float)(gScreenH / 448.0 * (double)0.6f));
     FontSetProportional(1);
     FontSetOrientation(0);
-    Font_736d90(0.0f);
+    FontSetRightJustifyWrap(0.0f);
     FontSetEdge(1);
     FontSetDropColor(CRGBA(0, 0, 0, 0xff));
     {

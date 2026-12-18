@@ -115,9 +115,27 @@ class C2Tests(unittest.TestCase):
                                          "--at", "1238", "--bundle", str(Path("trace.json").absolute()),
                                          "--json=" + str(Path("field.json").absolute()), "--", *c2.FLAGS)
 
-    def test_followped_source_tools(self):
+    def test_ehmap_originals(self):
+        annotations = [(0x1200, "a.cpp", None, "?CreateSubTask@Car@@"),
+                       (0x1234, "b.cpp", "?Start@Car@@QAEXXZ", None),
+                       (0x1250, "b.cpp", None, "?CreateSubTask@Bike@@")]
+        with patch.object(c2.M, "annotations", return_value=annotations), \
+                patch.object(c2, "orig_s", side_effect=lambda addr, d: f"{addr:x}.s"), \
+                patch.object(c2, "c2run") as call, patch.object(c2, "resolve") as compile_src:
+            c2.one(0x1234, "ehmap", ["--json", "states.json"])
+            call.assert_called_with("ehmap", "1234.s", "--factory", "1200.s",
+                                    "--json", str(Path("states.json").absolute()))
+            c2.one(0x1234, "ehmap", ["--factory", "0x1250", "--factory=1200"])
+            call.assert_called_with("ehmap", "1234.s", "--factory", "1250.s", "--factory", "1200.s")
+            c2.one(0x1200, "ehmap", [])
+            call.assert_called_with("ehmap", "1200.s")
+            with self.assertRaisesRegex(SystemExit, "hexadecimal"):
+                c2.one(0x1234, "ehmap", ["--factory", "wrong"])
+            compile_src.assert_not_called()
+
+    def test_source_tools(self):
         src = str(Path("near.cpp").absolute())
-        for sub in ("try-regs", "try-constants", "try-lifetimes"):
+        for sub in ("try-regs", "try-constants", "try-lifetimes", "try-scopes", "try-accessors"):
             with self.subTest(sub=sub), patch.object(c2, "resolve", return_value=(src, "?F")) as resolve, \
                     patch.object(c2, "orig_s", return_value="orig.s"), patch.object(c2, "c2run") as call:
                 c2.one(0x530790, "realize", [sub, "--help"])
@@ -131,6 +149,20 @@ class C2Tests(unittest.TestCase):
                 call.assert_called_with("realize", sub, src, "--func", "?F", "--asm-vs", "orig.s",
                                         "--dry-run", "--top", "2", "--out", str(Path("my dir").absolute()),
                                         "--json=" + str(Path("result.json").absolute()), "--", *c2.FLAGS)
+
+    def test_allocation_and_rounding_diagnostics(self):
+        src = str(self.root / "MenuPages.cpp")
+        img = ["--image", c2.EXE, "--va", "1234"]
+        with patch.object(c2, "resolve", return_value=(src, "?F")) as resolve, patch.object(c2, "c2run") as call:
+            c2.one(0x1234, "imm-why", ["--src", src, "--value", "0x2b", "--json", "why.json"])
+            resolve.assert_called_once_with(0x1234, src)
+            call.assert_called_with("immwhy", src, "--func", "?F", "--value", "0x2b", "--json",
+                                    str(Path("why.json").absolute()), "--", *c2.FLAGS)
+            c2.one(0x1234, "slots", ["--explain-target"])
+            call.assert_called_with("c2trace.py", "slots", src, "--func", "?F", *img, "--export",
+                                    str(self.out / "snap.json"), "--explain-target", "--", *c2.FLAGS)
+            c2.one(0x1234, "x87round", ["--why-unpaired"])
+            call.assert_called_with("x87round", src, "--func", "?F", *img, "--why-unpaired", "--", *c2.FLAGS)
 
     def test_try_x87(self):
         src = str(self.root / "Camera.cpp")

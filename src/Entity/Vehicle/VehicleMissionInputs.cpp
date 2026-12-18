@@ -79,37 +79,37 @@ extern float gTimeScale;
 void UpdateVehicleRoadCollision_423650(CVehicle* vehicle); // 0x423650
 void SteerAICarWithPhysicsFollowPath(CVehicle* vehicle, float* steer, float* gas, float* brake, char* handbrake); // 0x436da0
 CVector* FindPlayerCoors(CVector* out, int player);
-void Func_434e70_4367(CVehicle* v);
-float Func_429a70_41e(CVehicle* v);
+void JoinCarWithRoadAccordingToMission(CVehicle* v);
+float FindMaxSteerAngle(CVehicle* v);
 extern char gUseCarAI[16];
 extern float gTimeStep;
-void Draft_42c2f0(CHeli* veh); // 0x42c2f0
+void SteerAIHeliTowardsTargetCoors(CHeli* veh); // 0x42c2f0
 void SetPlaneHeadingToDestination(CVehicle* param_1); // 0x424ea0
-void Draft_4312e0(CHeli* veh); // 0x4312e0
-void Func_42b390(CVehicle* param_1); // 0x42b390
+void GetAIHeliToAttackPlayer(CHeli* veh); // 0x4312e0
+void GetAIPlaneToAttackPlayer(CVehicle* param_1); // 0x42b390
 void FlyAIPlaneInCertainDirection(CVehicle* obj);
 void Func_424f10(CVehicle* param_1); // 0x424f10
-void Func_42c410(CHeli* p0); // 0x42c410
-void Draft_42c440(CHeli* veh);
-void Draft_42c820(CHeli* veh); // 0x42c820
-void Func_42ca30(CVehicle* param_1); // 0x42ca30
-void Draft_42cad0(CHeli* veh); // 0x42cad0
-void Draft_42cc60(CHeli* veh); // 0x42cc60
+void GetAIHeliToFlyInDirection(CHeli* p0); // 0x42c410
+void SteerAIHeliToFollowEntity(CHeli* veh);
+void SteerAIHeliAsPoliceHeli(CHeli* veh); // 0x42c820
+void SteerAIHeliFlyingAwayFromPlayer(CVehicle* param_1); // 0x42ca30
+void SteerAIHeliToLand(CHeli* veh); // 0x42cad0
+void SteerAIHeliToKeepEntityInView(CHeli* veh); // 0x42cc60
 void Func_424fb0(CPlane* p0); // 0x424fb0
 void Func_425020(CHeli* p0); // 0x425020
-void Draft_42b4a0(CHeli* veh);
-void Func_431280(CVehicle* param_1); // 0x431280
-void Draft_4362e0(CVehicle* veh, float* steer, float* gas, float* brake, char* handbrake); // 0x4362e0
-void Draft_42a680(CVehicle* veh_, float tx, float ty, float* steer, float* gas, float* brake);
-void Draft_42a8e0(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake);
-void Draft_42ac00(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake);
+void GetAIPlaneToDoDogFight(CHeli* veh);
+void GetAIPlaneToDoDogFightAgainstPlayer(CVehicle* param_1); // 0x431280
+void SteerAICarParkPerpendicular(CVehicle* veh, float* steer, float* gas, float* brake, char* handbrake); // 0x4362e0
+void SteerAIBoatWithPhysicsHeadingForTarget(CVehicle* veh_, float tx, float ty, float* steer, float* gas, float* brake);
+void SteerAIBoatWithPhysicsAttackingPlayer(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake);
+void SteerAIBoatWithPhysicsCirclingPlayer(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake);
 void SteerAICarWithPhysicsFollowPath_Racing(CBmx* veh_, float* steer, float* gas, float* brake, char* handbrake); // 0x437e00
-void Draft_434f80(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake); // 0x434f80
+void SteerAICarWithPhysicsFollowPreRecordedPath(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake); // 0x434f80
 void Func_423fc0(CPhysical* p1, unsigned* out0, float* out1, float* out2, char* out3); // 0x423fc0
 CVector* FindPlayerSpeed(int player);
 CPhysical* FindPlayerEntity(int player);
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v);
-void Draft_435f40(CVehicle* veh, float* steer, float* gas, float* brake, char* handbrake); // 0x435f40
+void SteerAICarParkParallel(CVehicle* veh, float* steer, float* gas, float* brake, char* handbrake); // 0x435f40
 extern void (*gCheatFunctions[0x5c])();
 extern char gCheatActive[0x5c];
 extern char gCutsceneRunning;
@@ -143,8 +143,8 @@ int RandomRange(int lo, int hi);
 bool RequestPlayerConversation(CPed* ped);
 void StrUpper(char* key);
 extern char gStatNameBuf[356];
-extern const unsigned short g_8a2a38_43e;
-extern const unsigned short g_8a2a3c_43e;
+extern const unsigned short gYesSuffixWord;
+extern const unsigned short gNoSuffixWord;
 void ClearScriptTimers();
 void PrintMessage(char* text, unsigned duration, short flag, char addToBrief);
 void PrintMessageNow(const char* text, int time, short style, char brief);
@@ -153,27 +153,27 @@ float DistToLine2D(float px, float py, float dx, float dy, float qx, float qy);
 
 // Complete the steering dispatch as the respective mission modes are reconstructed.
 // resolved from the original unit (declarations of names used by this file)
-void Draft_4358d0(CVehicle* veh, CEntity* target, float tx, float ty, float vx, float vy,
+void SteerAICarWithPhysicsTryingToBlockTarget(CVehicle* veh, CEntity* target, float tx, float ty, float vx, float vy,
                   float* steer, float* gas, float* brake, char* handbrake);               // 0x4358d0
-void Draft_42a420(CVehicle* veh_, float tx, float ty, float vx, float vy,
+void SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle* veh_, float tx, float ty, float vx, float vy,
                   float* steer, float* gas, float* brake, char* handbrake);               // 0x42a420
-void Draft_42a680(CVehicle* veh_, float tx, float ty, float* steer, float* gas, float* brake); // 0x42a680
-void Draft_42a8e0(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake);    // 0x42a8e0
-void Draft_42ac00(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake);    // 0x42ac00
-void Draft_4359f0(CVehicle* veh, CPhysical* target, float offX, float offY,
+void SteerAIBoatWithPhysicsHeadingForTarget(CVehicle* veh_, float tx, float ty, float* steer, float* gas, float* brake); // 0x42a680
+void SteerAIBoatWithPhysicsAttackingPlayer(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake);    // 0x42a8e0
+void SteerAIBoatWithPhysicsCirclingPlayer(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake);    // 0x42ac00
+void SteerAICarTowardsPointInEscort(CVehicle* veh, CPhysical* target, float offX, float offY,
                   float* steer, float* gas, float* brake, char* handbrake);               // 0x4359f0
 class CBmx;
 
-void Draft_42a420(CVehicle* veh_, float tx, float ty, float vx, float vy,
+void SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle* veh_, float tx, float ty, float vx, float vy,
                   float* steer, float* gas, float* brake, char* handbrake);               // 0x42a420
-void Draft_42a680(CVehicle* veh_, float tx, float ty, float* steer, float* gas, float* brake); // 0x42a680
-void Draft_42a8e0(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake);    // 0x42a8e0
-void Draft_42ac00(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake);    // 0x42ac00
-void Draft_4359f0(CVehicle* veh, CPhysical* target, float offX, float offY,
+void SteerAIBoatWithPhysicsHeadingForTarget(CVehicle* veh_, float tx, float ty, float* steer, float* gas, float* brake); // 0x42a680
+void SteerAIBoatWithPhysicsAttackingPlayer(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake);    // 0x42a8e0
+void SteerAIBoatWithPhysicsCirclingPlayer(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake);    // 0x42ac00
+void SteerAICarTowardsPointInEscort(CVehicle* veh, CPhysical* target, float offX, float offY,
                   float* steer, float* gas, float* brake, char* handbrake);               // 0x4359f0
 class CBmx;
 
-void Draft_4359f0(CVehicle* veh, CPhysical* target, float offX, float offY,
+void SteerAICarTowardsPointInEscort(CVehicle* veh, CPhysical* target, float offX, float offY,
                   float* steer, float* gas, float* brake, char* handbrake);               // 0x4359f0
 class CBmx;
 
@@ -234,30 +234,30 @@ void SteerAICarWithPhysics_OnlyMission(CVehicle* vehicle, float* steer, float* g
         case 0x1b:
         case 0x1c:
             return;
-        case 0x14: Draft_42c2f0((CHeli*)bytes); return;
+        case 0x14: SteerAIHeliTowardsTargetCoors((CHeli*)bytes); return;
         case 0x16: SetPlaneHeadingToDestination(bytes); return;
         case 0x17:
-        case 0x38: Draft_4312e0((CHeli*)bytes); return;
+        case 0x38: GetAIHeliToAttackPlayer((CHeli*)bytes); return;
         case 0x23:
-        case 0x3b: Func_42b390(bytes); return;
+        case 0x3b: GetAIPlaneToAttackPlayer(bytes); return;
         case 0x24: FlyAIPlaneInCertainDirection(bytes); return;
         case 0x25: Func_424f10(bytes); return;
-        case 0x26: Func_42c410((CHeli*)bytes); return;
+        case 0x26: GetAIHeliToFlyInDirection((CHeli*)bytes); return;
         case 0x27:
-        case 0x29: Draft_42c440((CHeli*)bytes); return;
-        case 0x28: Draft_42c820((CHeli*)bytes); return;
-        case 0x2a: Func_42ca30(bytes); return;
+        case 0x29: SteerAIHeliToFollowEntity((CHeli*)bytes); return;
+        case 0x28: SteerAIHeliAsPoliceHeli((CHeli*)bytes); return;
+        case 0x2a: SteerAIHeliFlyingAwayFromPlayer(bytes); return;
         case 0x2d:
-        case 0x31: Draft_4362e0(bytes, steer, gas, brake, handbrake); return;
+        case 0x31: SteerAICarParkPerpendicular(bytes, steer, gas, brake, handbrake); return;
         case 0x2e:
-        case 0x32: Draft_435f40(bytes, steer, gas, brake, handbrake); return;
+        case 0x32: SteerAICarParkParallel(bytes, steer, gas, brake, handbrake); return;
         case 0x2f:
-        case 0x30: Draft_42cad0((CHeli*)bytes); return;
-        case 0x33: Draft_42cc60((CHeli*)bytes); return;
+        case 0x30: SteerAIHeliToLand((CHeli*)bytes); return;
+        case 0x33: SteerAIHeliToKeepEntityInView((CHeli*)bytes); return;
         case 0x39: Func_424fb0((CPlane*)bytes); return;
         case 0x3a: Func_425020((CHeli*)bytes); return;
-        case 0x3e: Draft_42b4a0((CHeli*)bytes); return;
-        case 0x3f: Func_431280(bytes); return;
+        case 0x3e: GetAIPlaneToDoDogFight((CHeli*)bytes); return;
+        case 0x3f: GetAIPlaneToDoDogFightAgainstPlayer(bytes); return;
         case 3: { // follow the player's vehicle: drive beside it, slow down / speed up with it
             CVector tgt;
             FindPlayerCoors(&tgt, -1);
@@ -324,7 +324,7 @@ void SteerAICarWithPhysics_OnlyMission(CVehicle* vehicle, float* steer, float* g
             float vy = FindPlayerSpeed(-1)->y;
             CVector c2;
             float ty = FindPlayerCoors(&c2, -1)->y;
-            Draft_4358d0(bytes, FindPlayerEntity(-1), pos1->x, ty, speed1->x, vy,
+            SteerAICarWithPhysicsTryingToBlockTarget(bytes, FindPlayerEntity(-1), pos1->x, ty, speed1->x, vy,
                          steer, gas, brake, handbrake);
             return;
         }
@@ -335,11 +335,11 @@ void SteerAICarWithPhysics_OnlyMission(CVehicle* vehicle, float* steer, float* g
             float vy = FindPlayerSpeed(-1)->y;
             CVector c2;
             float ty = FindPlayerCoors(&c2, -1)->y;
-            Draft_42a420(bytes, pos1->x, ty, speed1->x, vy, steer, gas, brake, handbrake);
+            SteerAICarWithPhysicsTryingToBlockTarget_Stop(bytes, pos1->x, ty, speed1->x, vy, steer, gas, brake, handbrake);
             return;
         }
         case 0xe:
-            Draft_42a680(bytes, bytes->m_autoPilot.m_vecDestinationCoors.x, bytes->m_autoPilot.m_vecDestinationCoors.y,
+            SteerAIBoatWithPhysicsHeadingForTarget(bytes, bytes->m_autoPilot.m_vecDestinationCoors.x, bytes->m_autoPilot.m_vecDestinationCoors.y,
                          steer, gas, brake);
             *handbrake = 0;
             return;
@@ -347,7 +347,7 @@ void SteerAICarWithPhysics_OnlyMission(CVehicle* vehicle, float* steer, float* g
             CEntity* target = bytes->m_autoPilot.m_TargetEntity;
             float* pos = PosOf_439140(target);
             CPhysical* phys = (CPhysical*)target;
-            Draft_4358d0(bytes, target, pos[0], pos[1], phys->m_vecMoveSpeed.x, phys->m_vecMoveSpeed.y,
+            SteerAICarWithPhysicsTryingToBlockTarget(bytes, target, pos[0], pos[1], phys->m_vecMoveSpeed.x, phys->m_vecMoveSpeed.y,
                          steer, gas, brake, handbrake);
             return;
         }
@@ -355,41 +355,41 @@ void SteerAICarWithPhysics_OnlyMission(CVehicle* vehicle, float* steer, float* g
             CEntity* target = bytes->m_autoPilot.m_TargetEntity;
             float* pos = PosOf_439140(target);
             CPhysical* phys = (CPhysical*)target;
-            Draft_42a420(bytes, pos[0], pos[1], phys->m_vecMoveSpeed.x, phys->m_vecMoveSpeed.y, steer, gas, brake, handbrake);
+            SteerAICarWithPhysicsTryingToBlockTarget_Stop(bytes, pos[0], pos[1], phys->m_vecMoveSpeed.x, phys->m_vecMoveSpeed.y, steer, gas, brake, handbrake);
             return;
         }
-        case 0x15: Draft_42a8e0(bytes, steer, gas, brake, handbrake); return;
+        case 0x15: SteerAIBoatWithPhysicsAttackingPlayer(bytes, steer, gas, brake, handbrake); return;
         case 0x1a: Func_423fc0(bytes, (unsigned*)steer, gas, brake, handbrake); return;
         case 0x1d: { // beside the target entity (-x side)
             CEntity* target = bytes->m_autoPilot.m_TargetEntity;
-            Draft_4359f0(bytes, (CPhysical*)target,
+            SteerAICarTowardsPointInEscort(bytes, (CPhysical*)target,
                          -(float)(ColOf_439140(target)->m_vecMax.x + ColOf_439140(bytes)->m_vecMax.x + 2.0), 0.0f,
                          steer, gas, brake, handbrake);
             return;
         }
         case 0x1e: { // (+x side)
             CEntity* target = bytes->m_autoPilot.m_TargetEntity;
-            Draft_4359f0(bytes, (CPhysical*)target,
+            SteerAICarTowardsPointInEscort(bytes, (CPhysical*)target,
                          (float)(ColOf_439140(target)->m_vecMax.x + ColOf_439140(bytes)->m_vecMax.x + 2.0), 0.0f,
                          steer, gas, brake, handbrake);
             return;
         }
         case 0x1f: { // behind the target (-y)
             CEntity* target = bytes->m_autoPilot.m_TargetEntity;
-            Draft_4359f0(bytes, (CPhysical*)target, 0.0f,
+            SteerAICarTowardsPointInEscort(bytes, (CPhysical*)target, 0.0f,
                          -(float)(ColOf_439140(target)->m_vecMax.y + ColOf_439140(bytes)->m_vecMax.y + 7.0),
                          steer, gas, brake, handbrake);
             return;
         }
         case 0x20: { // in front of the target (+y)
             CEntity* target = bytes->m_autoPilot.m_TargetEntity;
-            Draft_4359f0(bytes, (CPhysical*)target, 0.0f,
+            SteerAICarTowardsPointInEscort(bytes, (CPhysical*)target, 0.0f,
                          (float)(ColOf_439140(target)->m_vecMax.y + ColOf_439140(bytes)->m_vecMax.y + 7.0),
                          steer, gas, brake, handbrake);
             return;
         }
         case 0x21: SteerAICarWithPhysicsFollowPath_Racing((CBmx*)bytes, steer, gas, brake, handbrake); return;
-        case 0x22: Draft_434f80(bytes, steer, gas, brake, handbrake); return;
+        case 0x22: SteerAICarWithPhysicsFollowPreRecordedPath(bytes, steer, gas, brake, handbrake); return;
         case 0x2c: { // meet the player: stop within 10, else aim for the end of the player's car nearer to us
             float* vp = PosOf_439140(bytes);
             CVector c0;
@@ -482,7 +482,7 @@ void SteerAICarWithPhysics_OnlyMission(CVehicle* vehicle, float* steer, float* g
             SteerTowardDestination(bytes, 0, tp.x + dir.x, tp.y + dir.y, steer, gas, brake, handbrake);
             return;
         }
-        case 0x40: Draft_42ac00(bytes, steer, gas, brake, handbrake); return;
+        case 0x40: SteerAIBoatWithPhysicsCirclingPlayer(bytes, steer, gas, brake, handbrake); return;
         default:
             return;
     }
@@ -537,7 +537,7 @@ void DriveBikeAI(CVehicle* vehicle) {
         if (gPaths.ArePathsLoaded((float)(PosOf_439140(vehicle)[0] - 270.0), (float)(PosOf_439140(vehicle)[0] + 270.0),
                                   (float)(PosOf_439140(vehicle)[1] - 270.0), (float)(PosOf_439140(vehicle)[1] + 270.0))) {
             flags &= ~1;
-            Func_434e70_4367(v);
+            JoinCarWithRoadAccordingToMission(v);
         }
     } else {
         if ((flags & 2) && mission != 0xb && mission != 0) {
@@ -589,7 +589,7 @@ void DriveBikeAI(CVehicle* vehicle) {
             }
             case 0xd:
                 gas = -0.75f;
-                steer = Func_429a70_41e(v);
+                steer = FindMaxSteerAngle(v);
                 if (gTimeMs > actionEnd) {
                     action = 0;
                     v->m_autoPilot.m_nTimeToStartMission = gTimeMs;
@@ -597,7 +597,7 @@ void DriveBikeAI(CVehicle* vehicle) {
                 break;
             case 0xe:
                 gas = -0.75f;
-                steer = -Func_429a70_41e(v); // the original calls 0x429a70 in each case (2 sites)
+                steer = -FindMaxSteerAngle(v); // the original calls 0x429a70 in each case (2 sites)
                 if (gTimeMs > actionEnd) {
                     action = 0;
                     v->m_autoPilot.m_nTimeToStartMission = gTimeMs;

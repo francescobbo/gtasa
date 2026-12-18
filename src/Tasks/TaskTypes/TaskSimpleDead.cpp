@@ -48,7 +48,7 @@ bool CTaskSimpleDead::ProcessPed(CPed* p) {
     bool fallen = false;
     if (field_c & 1) {
         if (ped->m_nPedFlags & 0x100) {
-            int door = Func_675820(ped->m_pVehicle, ped);
+            int door = ComputeTargetDoorToExit(ped->m_pVehicle, ped);
             if (door == 10 || door == 11)
                 CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0xbb, 4.0f);
             else
@@ -68,9 +68,9 @@ bool CTaskSimpleDead::ProcessPed(CPed* p) {
         ped->RemoveWeaponModel(GetWeaponInfo(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->model);
         ped->m_currentWeaponSlot = 0;
         if (!ped->IsPlayer()) {
-            ped->Func_60bf60(0, -1000.0f);
-            ped->DropWeapons_45d9e0();
-            ped->Func_45d8f0();
+            ped->RemoveWeaponAnims(0, -1000.0f);
+            ped->CreateDeadPedWeaponPickups();
+            ped->CreateDeadPedMoney();
         }
         CEventDeadPed ev(ped, (field_c >> 1) & 1, m_TimeOfDeathMs);
         GetEventGlobalGroup()->Add(&ev, false);

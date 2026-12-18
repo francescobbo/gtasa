@@ -133,7 +133,7 @@ fail:
 
 // Draft: the original takes the stream as its one stack argument and returns a bool in al.
 // Callees and globals for the drafts 0x760ee0, 0x761120 and 0x761fd0 (defined elsewhere).
-IntArrayDraft* Func_760be0(IntArrayDraft* arr, RwStream* stream); // 0x760be0 (written in Weather.cpp; the original takes arr in ebx, stream in edi)
+IntArrayDraft* StreamReadGeometryArray(IntArrayDraft* arr, RwStream* stream); // 0x760be0 (written in Weather.cpp; the original takes arr in ebx, stream in edi)
 BoneTableEntry gRec_d137b0[64]; // 0xd137b0 per bone: parent index, position relative to the parent (built once by Func_761fd0); 64: the gap to gBuilt_d13bb0
 char gBuilt_d13bb0; // 0xd13bb0 set once by Func_761fd0
 
@@ -161,7 +161,7 @@ void* Func_760ee0(RwStream* stream) {
         RpClumpDestroy(clump);
         return nullptr;
     }
-    if (Func_760be0(&geoms, stream) == 0) {
+    if (StreamReadGeometryArray(&geoms, stream) == 0) {
         _rwFrameListDeinitialize(&lock);
         RpClumpDestroy(clump);
         return nullptr;
@@ -245,7 +245,7 @@ fail:
 }
 
 // 0x761230
-void Func_761230() {
+void RpClumpGtaCancelStream() {
     Func_760e90(&gIntArr_d137a4);
     _rwFrameListDeinitialize(&gStreamingFrameList);
     gStreamingFrameList.numFrames = 0;

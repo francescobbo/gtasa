@@ -11,7 +11,7 @@
 extern CStencilShadowObject* gStencilShadowFreeList; // 0xd0bba0
 extern struct CStencilShadowObject* gStencilShadowUsedList; // 0xd0bba4
 // moves rec from the list *from to the front of *to (Weather.cpp)
-void MoveRec_759870(CStencilShadowObject** from, CStencilShadowObject** to, CStencilShadowObject* rec); // 0x759870
+void MoveRec(CStencilShadowObject** from, CStencilShadowObject** to, CStencilShadowObject* rec); // 0x759870
 
 // stencil shadows on screen: claims a free record for entity id (kind 1 vehicle, 2 object) and gives it a triangle buffer; the
 // shadow data of the entity supplies the triangle count. Returns this, or 0 when it cannot.
@@ -32,6 +32,6 @@ CStencilShadowObject* CStencilShadowObject::Init_759f90(CEntity* id, unsigned ch
     fc = 0;
     data = (CVector*)RwMalloc(f8 * sizeof(CVector), 0);
     this->id->RegisterReference((CEntity**)this);
-    MoveRec_759870(&gStencilShadowFreeList, &gStencilShadowUsedList, this);
+    MoveRec(&gStencilShadowFreeList, &gStencilShadowUsedList, this);
     return this;
 }

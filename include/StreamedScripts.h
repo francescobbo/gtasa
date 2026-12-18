@@ -48,3 +48,4 @@ public:
     char pad_a46[2];
 };
 typedef char CStreamedScripts_size_check[sizeof(CStreamedScripts) == 0xa48 || sizeof(void*) != 4 ? 1 : -1];
+extern CStreamedScripts gStreamedScripts; // 0xabf4d0 (defined in TheScripts.cpp)

@@ -128,7 +128,7 @@ void RenderSkidmarks();        // 0x74c9f0
 void Func_56cdc0();            // 0x56cdc0
 void Func_73a930();            // 0x73a930
 void Func_7342d0();            // 0x7342d0
-void Func_75bf50();            // 0x75bf50
+void WaterCannonsRender();            // 0x75bf50
 void Pre_SearchLightCone();            // 0x6f8f40
 void Func_6fc590();            // 0x6fc590
 void Func_499910();            // 0x499910
@@ -147,7 +147,7 @@ extern char gCutsceneRunning;            // 0xbd6f3d
 extern int gScreenH;             // 0xca3db4
 extern char gRenderingMirror;            // 0xce9504
 RwImage* RsGrabScreen(RwCamera* camera);     // 0x637980
-float Func_755250();                       // 0x755250
+float CalcHorizonCoors();                       // 0x755250
 void RenderPlaneTrails();           // 0x734590
 void Func_734b80();                 // 0x734b80 (the plane trails pass: calls RenderPlaneTrails)
 
@@ -185,13 +185,13 @@ bool Func_419d00(); // 0x419d00
 bool Func_72a160(); // 0x72a160
 int Func_763ca0();  // 0x763ca0
 
-void Func_736da0(float a);                             // 0x736da0
+void FontSetAlphaFade(float a);                             // 0x736da0
 void Func_766fe0(RwCamera* cam);                           // 0x766fe0
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
 // 0x54da10
 bool BeginClearedFrame(char r, char g, char b, char r2, char g2, char b2, short a) {
     CDraw::CalculateAspectRatio();
-    Func_736da0(255.0f);
+    FontSetAlphaFade(255.0f);
     unsigned char clear[4] = {(unsigned char)r, (unsigned char)g, (unsigned char)b, (unsigned char)a};
     unsigned char fill[4] = {(unsigned char)r2, (unsigned char)g2, (unsigned char)b2, (unsigned char)a};
     float aspect = CDraw::GetAspectRatio();
@@ -313,7 +313,7 @@ RwCamera* Draft_54dcd0(RwCamera* param_1, int param_2, int param_3) {
     Func_766fe0(gRwCamera);
     RwCameraClear(gRwCamera, (RwRGBA *)gClearColours, 6);
     RsCameraBeginUpdate(gRwCamera);
-    gDraft_bfff24 = Func_755250();
+    gDraft_bfff24 = CalcHorizonCoors();
     float rect[4] = {0.0f, 0.0f, 0.0f, 0.0f};
     gClearColours[3] = 0xff;
     gClearColours[7] = 0xff;
@@ -400,7 +400,7 @@ RwCamera* Draft_54dcd0(RwCamera* param_1, int param_2, int param_3) {
     RwCameraSetFarClipPlane(gRwCamera, farClip);
     RenderBirds();
     Func_73a930();
-    Func_75bf50();
+    WaterCannonsRender();
     Func_7531a0();
     Func_56cdc0();
     Func_45e5a0();
@@ -414,7 +414,7 @@ RwCamera* Draft_54dcd0(RwCamera* param_1, int param_2, int param_3) {
     RenderWeaponEffects();
     RenderFogEffect();
     Func_7342d0();
-    gFx.Func_4a4c00((RwCamera_fx*)gCamera.m_pRwCamera, 0);
+    gFx.Render((RwCamera_fx*)gCamera.m_pRwCamera, 0);
     RwCameraEndUpdate(gRwCamera);
     RpWorldRemoveCamera(gWorld, gRwCamera);
     gRwCamera = (RwCamera*)(intptr_t)prevCam;

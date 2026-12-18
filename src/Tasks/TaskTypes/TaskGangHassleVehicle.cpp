@@ -118,7 +118,7 @@ CTask* CTaskGangHassleVehicle::CreateFirstSubTask(CPed* p) {
 // 0x68c340 target: ??_GCTaskGangHassleVehicle@@UAEPAXI@Z
 
 // callees of ControlSubTask (0x68c370)
-bool Func_686ed0();                                  // 0x686ed0 the gangs anim block is wanted
+bool IsGangAnimBlockWanted();                                  // 0x686ed0 the gangs anim block is wanted
 void RequestModel(int id, int flags);         // 0x408b00
 int ChooseStareGesture(CPed* ped, CEntity* held);    // 0x686dd0
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
@@ -138,7 +138,7 @@ CTask* CTaskGangHassleVehicle::ControlSubTask(CPed* p) {
         return m_pSubTask;
     }
     if (!m_bRemoveAnim) {
-        if (Func_686ed0()) {
+        if (IsGangAnimBlockWanted()) {
             int i = CAnimManager::GetAnimationBlockIndex("gangs");
             if (gAnimBlocks[i].isLoaded == 1) {
                 CAnimManager::AddAnimBlockRef(i);
@@ -146,7 +146,7 @@ CTask* CTaskGangHassleVehicle::ControlSubTask(CPed* p) {
             } else
                 RequestModel(i + 25575, 8);
         }
-    } else if (!Func_686ed0()) {
+    } else if (!IsGangAnimBlockWanted()) {
         CAnimManager::RemoveAnimBlockRef(CAnimManager::GetAnimationBlockIndex("gangs"));
         m_bRemoveAnim = 0;
     }

@@ -2900,7 +2900,7 @@ int CAnimManager::GetNumRefsToAnimBlock(int block) {
 }
 
 // 0x4de0d0
-void RemoveAnimBlock_4de0d0(int index) {
+void RemoveAnimBlock(int index) {
     CAnimBlock& block = gAnimBlocks[index];
     for (int i = 0; i < gNumAnimAssocDefinitions; ++i)
         if (gAnimAssocGroups[i].block == &block)
@@ -2930,15 +2930,15 @@ void ClearArea(CVector* centre, float radius, bool a3); // 0x583470 (World.cpp)
 void RemoveUnusedCollision();                                    // 0x41bbb0
 extern char gProcessCutsceneOnly;                                  // 0xc100b5
 void RemoveAllPedModels();                                    // 0x40be70
-bool RemoveLoadedVehicle_40d220();                             // 0x40d220
+bool RemoveLoadedVehicle();                             // 0x40d220
 void RemoveRadarSections();                                    // 0x5a1eb0
 void SetModelIsDeletable(int id);                       // 0x40a060
 void SetModelTxdIsDeletable(int modelId);                         // 0x40a0c0
 int gNumPlayerWeapons; // 0xbd6248 name: Android CutsceneMgr.cpp static gNumPlayerWeapons
 int gPlayerWeapons[13]; // 0xbd6280 name: Android CutsceneMgr.cpp static gPlayerWeapons
 int gPlayerAmmo[13]; // 0xbd624c name: Android CutsceneMgr.cpp static gPlayerAmmo
-void Func_40e580();                                    // 0x40e580
-void Func_40a5b0();                                    // 0x40a5b0
+void LoadInitialPeds();                                    // 0x40e580
+void LoadInitialWeapons();                                    // 0x40a5b0
 
 // 0x4da040
 bool CAnimBlendNode::NextKeyFrameNoCalc() {
@@ -3035,7 +3035,7 @@ void Func_4dfc70() {
     RemoveUnusedCollision();
     gProcessCutsceneOnly = 1;
     RemoveAllPedModels();
-    while (RemoveLoadedVehicle_40d220()) {}
+    while (RemoveLoadedVehicle()) {}
     RemoveRadarSections();
     SetModelIsDeletable(7);
     SetModelTxdIsDeletable(7);
@@ -3046,7 +3046,7 @@ void Func_4dfc70() {
     SetModelIsDeletable(0x159);
     SetModelTxdIsDeletable(0x159);
     CPlayerPed* ped = FindPlayerPed(-1);
-    ped->Func_60bf60(0, -1000.0f);
+    ped->RemoveWeaponAnims(0, -1000.0f);
     int n = 0;
     gNumPlayerWeapons = n;
     int* slot = &ped->m_weapons[0].type;
@@ -3066,8 +3066,8 @@ void Func_4dfc70() {
 // 0x4dfda0
 void Func_4dfda0() {
     gEverythingRemoved = 0;
-    Func_40e580();
-    Func_40a5b0();
+    LoadInitialPeds();
+    LoadInitialWeapons();
     CPlayerPed* ped = FindPlayerPed(-1);
     for (int i = 0; i < gNumPlayerWeapons; i++) {
         CWeaponInfo* winfo = GetWeaponInfo(gPlayerWeapons[i], 1);

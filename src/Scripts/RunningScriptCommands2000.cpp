@@ -74,8 +74,8 @@ extern CStreamedScripts gStreamedScripts;    // 0xabf4d0
 extern int gZonesCurrLevel;                         // 0xc3099c
 int GetNavZoneIndexByName(const char* name, int type); // 0x586840 zone index by name
 unsigned HashKeyUpper(const char* s);        // 0x54d090
-void Func_4a15a0(int id);                    // 0x4a15a0
-void Func_4a0db0();                          // 0x4a0db0
+void SetShopItemBought(int id);                    // 0x4a15a0
+void RemoveLoadedShopPrices();                          // 0x4a0db0
 void Func_53b1c0(int param_1);               // 0x53b1c0
 void Func_45e6d0(int param_1);               // 0x45e6d0 (unit_458e20.cpp)
 extern unsigned char gClockMonth;            // 0xbfd4c9
@@ -90,7 +90,7 @@ static CCutsceneObject* ObjAtHandle_836(int h) {
 }
 void Func_578940(char a0); // 0x578940
 struct CZone* FindSmallestZone(float* pos, char skipFlagged);                                                   // 0x585d70
-bool Draft_431b00(int modelIndex, CVector pos);                                                                // 0x431b00
+bool ScriptGenerateOneEmergencyServicesCar(int modelIndex, CVector pos);                                                                // 0x431b00
 void StartPlaybackRecordedCar(CVehicle* veh, int path, int a, int b);                                             // 0x45ef80
 int FindNearestEntryExit(const float* pos, float r, int area);                                             // 0x441ff0
 CEntryExit* Func_4419a0(int a0);                                                                                      // 0x4419a0
@@ -112,24 +112,24 @@ int GetActualScriptThingIndex(int handle, unsigned char type);    // 0x488d00
 int GetScriptThingHandle_488ad0(int index, unsigned char type);    // 0x488ad0
 CDecisionMakers* GetDecisionMakers();                       // 0x46d320
 void SetEntryExitFlag4000ByName(const char* name, char on); // 0x4425a0
-int Func_4a2f50(CBox* a, CBox* b, CVector* c, int d); // 0x4a2f50
+int AddStuntJump(CBox* a, CBox* b, CVector* c, int d); // 0x4a2f50
 extern unsigned short gScriptTextIndex;               // 0xabc4d8 (current script text line)
 extern int gChainControl;                                                    // 0xc09ad8
 extern char gDisplayHud;                                                        // 0xabbe20
 CVector* Multiply3x3_MV(CVector* out, void* m, CVector* v);                  // 0x5b3260 rotation only
 float FindGroundZFor2DCoord(float x, float y);                               // 0x5829f0
 void MarkPlaybackArea(CVector pos, float radius, CPhysical* vehicle, bool onlyVehicles); // 0x706960 (Train.cpp)
-void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e);     // 0x48bfe0
+void ClearSpaceForMissionEntity(const CVector* pos, CEntity* e);     // 0x48bfe0
 extern float gTimeStep;                                                      // 0xc0fd50
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50
 bool HasModelCdSize(int model);                              // 0x407a10 (Streaming.cpp)
-void Func_746ac0(float x0, float x1, float y0, float y1); // 0x746ac0 (cdecl, sorted box)
+void RemoveOilInArea(float x0, float x1, float y0, float y1); // 0x746ac0 (cdecl, sorted box)
 unsigned int Func_625390(int a, int b);                      // 0x625390
 int GetPedTypeBit(int pedType);                             // 0x6251d0 the ped type's bit
 void SetCheckpointPosition(int id, CVector* p);                        // 0x74ed20
-void Func_41d800(CVehicle* a, CVehicle* b, float f);         // 0x41d800
+void TellCarToFollowOtherCar(CVehicle* a, CVehicle* b, float f);         // 0x41d800
 extern CText gText;         // 0x949960
-extern float g_9408b8[6]; // 0x9408b8 a box: maximum x, y, z, then minimum x, y, z (owner: World.cpp, by the .data order)
+extern float gSnookerTableBounds[6]; // 0x9408b8 a box: maximum x, y, z, then minimum x, y, z (owner: World.cpp, by the .data order)
 bool IsBoatModel(int id);  // 0x4cfad0 (Models/ModelInfoClasses.cpp)
 bool IsVehicleClass4_4cfbd0(int id);  // 0x4cfbd0 (bike model)
 bool IsVehicleClass3_4cfb90(int id);  // 0x4cfb90 (heli model)
@@ -277,7 +277,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
                 b = d;
                 d = t;
             }
-            Func_746ac0(a, c, b, d);
+            RemoveOilInArea(a, c, b, d);
             return 0;
         }
         case 0x7e0: // radar entry (handle) flag 8
@@ -485,7 +485,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             float f = PF_s0(2);
             CVehicle* b = (CVehicle*)gVehiclePool->GetAtRef(gScriptParams[1].iParam);
             CVehicle* a = (CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
-            Func_41d800(a, b, f);
+            TellCarToFollowOtherCar(a, b, f);
             return 0;
         }
         case 0x7f9: // 0xc09ad8 = 4
@@ -689,7 +689,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
                 bf[i + 3] = p[i + 6] + p[i + 9];
                 cf[i] = p[i + 12];
             }
-            Func_4a2f50(&a, &b, &c, gScriptParams[15].iParam);
+            AddStuntJump(&a, &b, &c, gScriptParams[15].iParam);
             return 0;
         }
         case 0x815: { // object (handle) moved towards (x, y, z; ground when z <= -100) at a speed reaching it this
@@ -714,7 +714,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             }
             MarkPlaybackArea(p, 25.0f, (CPhysical*)o, 0);
             o->Teleport(p, 0); // the virtual at slot 14 (0x38), CObject::Teleport (0x5b88f0)
-            ClearSpaceForMissionEntity_48bfe0(&p, (CEntity*)o);
+            ClearSpaceForMissionEntity(&p, (CEntity*)o);
             return 0;
         }
         case 0x816: // ped (handle) flag 0x400000 of +0x46c = param 1
@@ -882,12 +882,12 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             return 0;
         case 0x830: // six floats stored at 0x9408b8: params 3..5, then params 0..2
             CollectParameters(6);
-            g_9408b8[0] = PF_s0(3);
-            g_9408b8[1] = PF_s0(4);
-            g_9408b8[2] = PF_s0(5);
-            g_9408b8[3] = PF_s0(0);
-            g_9408b8[4] = PF_s0(1);
-            g_9408b8[5] = PF_s0(2);
+            gSnookerTableBounds[0] = PF_s0(3);
+            gSnookerTableBounds[1] = PF_s0(4);
+            gSnookerTableBounds[2] = PF_s0(5);
+            gSnookerTableBounds[3] = PF_s0(0);
+            gSnookerTableBounds[4] = PF_s0(1);
+            gSnookerTableBounds[5] = PF_s0(2);
             return 0;
         case 0x831: // condition: always false
             UpdateCompareFlag(0);

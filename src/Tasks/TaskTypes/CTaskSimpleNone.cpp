@@ -42,7 +42,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag);         // 0x4
 
 
 int GetLoadedCopCar(int a0);                                                  // 0x407ef0
-int ChooseGangCarModel_6322b0();                                                          // 0x6322b0
+int PickRiotRoadBlockCar();                                                          // 0x6322b0
 bool IsAreaClearForRoadBlock(CVector a, CVector b);                                // 0x465a30
 void JoinCarWithRoadSystem(CVehicle* v);                                                    // 0x4314d0
 void SetClumpPluginInt(void* rwObj, int a1);                                                    // 0x767200

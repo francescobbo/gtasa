@@ -94,7 +94,7 @@ bool CTaskSimpleGetUp::MakeAbortable(CPed* ped, int b, CEvent* c) {
 
 // the get-up anim's finish callback: faded out and dropped, both flags set
 // 0x6a3770
-void Func_6a3770(CAnimBlendAssociation* assoc, void* data) {
+void FinishAnimGetUpCB(CAnimBlendAssociation* assoc, void* data) {
     CTaskSimpleGetUp* t = (CTaskSimpleGetUp*)data;
     t->anim_finished = 1;
     t->field_c->blendDelta = -1000.0f;
@@ -143,7 +143,7 @@ CTask* CTaskComplexGetUpAndStandStill::CreateFirstSubTask(CPed* p) { return new 
 CTask* CTaskComplexGetUpAndStandStill::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 // 0x6a5740
-void Func_6a5740(CAnimBlendAssociation* a0, void* d) {
+void FinishAnimLaunchCB(CAnimBlendAssociation* a0, void* d) {
     CTaskSimpleJump* p1 = (CTaskSimpleJump*)d;
     p1->m_pAnim = 0;
     p1->m_bIsFinished = 1;

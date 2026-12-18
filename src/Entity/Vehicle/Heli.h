@@ -83,3 +83,16 @@ extern CHeli* gHelis[2];                // 0xcb903c the police / news helicopter
 // with no type check. That works because both classes extend CAutomobile with fields of the same sizes up to it; this
 // check keeps it true on every build.
 typedef char CHeli_min_altitude_check[offsetof(CHeli, m_fMinAltitude) == offsetof(CPlane, m_minAltitude) ? 1 : -1];
+
+// Helicopter AI steering (names after CCarCtrl in the Android sources); HeliAI.cpp and CarCtrl.cpp
+void FlyAIHeliInCertainDirection(CHeli* heli, float orientation, float distance, char slowDownAtTarget); // 0x42b6c0
+void FlyAIHeliToTarget_FixedOrientation(CHeli* heli, float orientation, CVector target, int slowDownAtTarget); // 0x425080
+void SteerAIHeliTowardsTargetCoors(CHeli* heli); // 0x42c2f0
+void GetAIHeliToFlyInDirection(CHeli* heli); // 0x42c410
+void SteerAIHeliToFollowEntity(CHeli* heli); // 0x42c440
+void SteerAIHeliAsPoliceHeli(CHeli* heli); // 0x42c820
+void SteerAIHeliFlyingAwayFromPlayer(CVehicle* heli); // 0x42ca30
+void SteerAIHeliToLand(CHeli* heli); // 0x42cad0
+void SteerAIHeliToKeepEntityInView(CHeli* heli); // 0x42cc60
+void FireHeliRocketsAtTarget(CHeli* heli, CEntity* target); // 0x42d070
+void GetAIPlaneToDoDogFight(CHeli* plane); // 0x42b4a0 (typed CHeli here: the reconstruction reads heli fields)

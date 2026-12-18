@@ -551,7 +551,7 @@ LAB_0063e819:
     }
     ((CWeapon*)piVar3)->Fire((CPed*)((intptr_t)param_2), &local_10, &local_1c, pTarget,(CVector*)pfVar2, (CVector*)0);
     if (param_2->m_weapons[ped->m_currentWeaponSlot].state == 1) {
-        ((CPed*)((intptr_t)param_2))->Func_5fb420((int)((unsigned int)gBranchDraft_946804), ((char)param_3));
+        ((CPed*)((intptr_t)param_2))->DoGunFlash((int)((unsigned int)gBranchDraft_946804), ((char)param_3));
     }
     return;
 }

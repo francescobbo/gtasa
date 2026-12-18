@@ -44,7 +44,7 @@ int FileClose(FILE* f);
 void SetWorkDir(const char* dir);
 char* LoadLine(FILE* f);
 extern unsigned char gClockHours;
-void UpdateCoronaCoors_731010(uintptr_t id, CVector* pos, float farClip, float angle);
+void UpdateCoronaCoors(uintptr_t id, CVector* pos, float farClip, float angle);
 extern float gRain;
 extern float gWeatherA;
 extern float gWeatherB;
@@ -58,7 +58,7 @@ void FlushSpriteBuffer_756b20();
 void FlushSpriteBatch();
 unsigned char FontMapChar(unsigned char c, char mode);
 float FontCharWidth(unsigned char c);
-float Func_737a70(const char* s, bool full, bool scriptText);
+float FontGetStringWidth(const char* s, bool full, bool scriptText);
 void PrintStringPart_737440(float x, float y, const char* start, const char* end, float spacing);
 void RenderFontBuffer();
 extern int gScreenH;
@@ -67,7 +67,7 @@ void RemoveTxdSlot(int slot);
 extern unsigned char gFontNewLine;
 extern unsigned char gFontToken;
 extern char* gFontBufferPtr;
-void Func_753b70();
+void InitSpriteBuffer();
 extern unsigned short gScriptTextIndex;
 unsigned short GxtStrlen(const char* s);
 void ExpandKeyTokens(char* s);
@@ -86,11 +86,11 @@ void ShutdownMovingThings();
 void InitObjGroups();
 void Func_735bc0();
 void GxtStrcpy(const char* src, char* dst);
-char* GxtStrcat_735c70(char* dst, const char* s);
+char* GxtStrcat(char* dst, const char* s);
 char* CopyGxtStringAtOffset(char* dst, const char* src, int offset);
 unsigned char* CopyUppercaseGxtString(unsigned char* dst, const unsigned char* src);
 void Func_735da0(unsigned char* s);
-int GxtStrlen_735ce0(const char* s);
+int GxtCharStrlen(const char* s);
 void StrUpper(char* s);
 float GlyphWidth_735dd0(unsigned char c);
 bool LoadFontValues();
@@ -102,21 +102,21 @@ unsigned char FontMapChar(unsigned char c, char mode);
 unsigned char ToGameChar(unsigned char c);
 void FreeFontSprites_54b(bool buttonsOnly);
 void FontSetScale(float x, float y);
-void Func_736c20(float x, float y);
+void FontSetScaleForLanguage(float x, float y);
 void Func_736c70(float a, float b);
-void Func_736c90(float a);
+void FontSetSlant(float a);
 void FontSetColor(CRGBA c);
 void FontSetFontStyle(unsigned char a);
-void Font_736d70(float a);
+void FontSetWrapx(float a);
 void FontSetCentreSize(float a);
-void Font_736d90(float a);
-void Func_736da0(float a);
+void FontSetRightJustifyWrap(float a);
+void FontSetAlphaFade(float a);
 void FontSetDropColor(CRGBA c);
-void Func_736e40(unsigned char a);
+void FontSetDropShadowPosition(unsigned char a);
 void FontSetEdge(unsigned char edge);
 void FontSetProportional(unsigned char a);
 void FontSetBackground(unsigned char a, unsigned char b);
-void Func_736eb0(CRGBA c);
+void FontSetBackgroundColor(CRGBA c);
 void FontSetJustify(unsigned char a);
 void FontSetOrientation(unsigned char a);
 unsigned char Func_736f30(unsigned char c);
@@ -125,14 +125,14 @@ float FontCharWidth(unsigned char c);
 void InitFontPerFrame();
 void RenderFontBuffer();
 void PrintStringPart_737440(float x, float y, const char* start, const char* end, float spacing);
-float Func_737a70(const char* s, bool full, bool scriptText);
+float FontGetStringWidth(const char* s, bool full, bool scriptText);
 void FontRender();
 int ProcessString_737b90(char draw, float x0, float y, const char* s);
-short GetNumberLines_738050(float x, float y, const char* s);
+short FontGetNumberLines(float x, float y, const char* s);
 void Func_738080(float x, float y, const char* s);
-void GetTextRect_7380b0(CRect* r, float x, float y, const char* s);
+void FontGetTextRect(CRect* r, float x, float y, const char* s);
 void PrintString(float x, float y, const char* s);
-void PrintStringFromBottom_738290(float x, float y, const char* s);
+void FontPrintStringFromBottom(float x, float y, const char* s);
 
 extern unsigned short gCharRemap_94cf70[0x80];
 extern bool gFontsLoaded;
@@ -225,7 +225,7 @@ void CPlaneTrail::Add(CVector p) {
 }
 
 extern unsigned char gClockHours;                                                     // 0xbfd4c7
-void UpdateCoronaCoors_731010(uintptr_t id, CVector* pos, float farClip, float angle); // 0x731010
+void UpdateCoronaCoors(uintptr_t id, CVector* pos, float farClip, float angle); // 0x731010
 void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
                     CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
                     char checkObstacles, char unk, float angle, char longDistance, float nearClip,
@@ -284,7 +284,7 @@ void Func_7346d0() {
             if (t & 0x200)
                 RegisterCorona(0x65, 0, 0xff, 0, 0, 0xff, &p, 5.0f, 2000.0f, 1, 0, 0, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 0);
             else
-                UpdateCoronaCoors_731010(0x65, &p, 2000.0f, 0.0f);
+                UpdateCoronaCoors(0x65, &p, 2000.0f, 0.0f);
             h = gClockHours;
             t = gTimeMs;
         }
@@ -297,7 +297,7 @@ void Func_7346d0() {
             if ((t + 350) & 0x200)
                 RegisterCorona(0x66, 0, 0xff, 0xff, 0x80, 0xff, &p, 5.0f, 2000.0f, 1, 0, 0, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 0);
             else
-                UpdateCoronaCoors_731010(0x66, &p, 2000.0f, 0.0f);
+                UpdateCoronaCoors(0x66, &p, 2000.0f, 0.0f);
             t = gTimeMs;
             h = gClockHours;
         }
@@ -310,7 +310,7 @@ void Func_7346d0() {
             if ((t + 200) & 0x200)
                 RegisterCorona(0x67, 0, 0xff, 0xff, 0xff, 0xff, &p, 5.0f, 2000.0f, 1, 0, 0, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 0);
             else
-                UpdateCoronaCoors_731010(0x67, &p, 2000.0f, 0.0f);
+                UpdateCoronaCoors(0x67, &p, 2000.0f, 0.0f);
         }
     }
 }

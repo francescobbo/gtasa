@@ -94,6 +94,9 @@ public:
     CPed* field_c; // +0xc (a reference)
 };
 
+// is the 2d effect one of the entity's model's effects of type 3? (Android CEventAttractor::IsEffectActive, a static member there)
+bool EventAttractorIsEffectActive(CEntity* entity, C2dEffect* effect); // 0x4b6cd0
+
 class CEventAttractor : public CEventEditableResponse { // vtable 0x8a4c94
 public:
     CEventAttractor(C2dEffect* effect, CEntity* entity, bool b); // 0x4b6bc0
@@ -149,7 +152,7 @@ public:
 class CEventChatPartner : public CEvent { // vtable 0x8a4b2c
 public:
     CEventChatPartner(bool leader, CEntity* partner); // 0x4b6540
-    ~CEventChatPartner();
+    ~CEventChatPartner();                             // 0x4b65d0
     CEvent* Clone();          // 0x4bfed0
     bool AffectsPed(void* p); // 0x4b6630
     int GetEventType();

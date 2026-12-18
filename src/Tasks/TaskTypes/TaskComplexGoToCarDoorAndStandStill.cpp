@@ -15,14 +15,14 @@
 #include "CarEnterExit.h"
 
 int FindObjectOutlineSide(const CVector* point, CEntity* entity);
-void GetObjectOutlinePlanes(float z, CEntity* e, CVector* normals, float* dists);
+void ComputeEntityBoundingBoxPlanes(float z, CEntity* e, CVector* normals, float* dists);
 unsigned char ComputeRouteRoundEntityBoundingBox(CEntity* ped, const CVector* from, CEntity* obstacle, const CVector* to, CPointRoute* route, int direction);
-void GetObjectOutlinePlanes(float z, CEntity* entity, CVector* normals, float* distances);
+void ComputeEntityBoundingBoxPlanes(float z, CEntity* entity, CVector* normals, float* distances);
 extern char gCheatActive[0x5c]; // 0x9e0c58
 // the ped intelligence's task manager (+0x4) as used here (placeholder; unit_6ac4b8.cpp)
 void ReportCrime(int type, CEntity* victim, CPed* by); // 0x541920
 int ComputePassengerIndexFromCarDoor(CVehicle* v, int a1);           // 0x675900 seat index or -1
-int Func_675820(CVehicle* v, CPed* p);          // 0x675820
+int ComputeTargetDoorToExit(CVehicle* v, CPed* p);          // 0x675820
 void Func_675e30(CPed* p);                      // 0x675e30
 bool Func_624a40(CVector* pos);                 // 0x624a40
 void Func_66b690(CAnimBlendAssociation* assoc, void* task); // 0x66b690 (anim callback)
@@ -100,7 +100,7 @@ void CTaskComplexGoToCarDoorAndStandStill::ComputeRouteToDoor(CPed* ped) {
     int s2 = FindObjectOutlineSide(&m_TargetPt, veh);
     CVector normals[4];
     float dists[4];
-    GetObjectOutlinePlanes(((CPlaceable*)ped)->GetPosition()->z, veh, normals, dists);
+    ComputeEntityBoundingBoxPlanes(((CPlaceable*)ped)->GetPosition()->z, veh, normals, dists);
     CVector* pp = ((CPlaceable*)ped)->GetPosition();
     CVector* n = &normals[s1];
     float d = -(pp->y * n->y + pp->x * n->x + pp->z * n->z + dists[s1]);
@@ -246,7 +246,7 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::ControlSubTask(CPed* p) {
 
 
 int FindObjectOutlineSide(const CVector* point, CEntity* entity);                                     // 0x60f970 side of the entity's box
-void GetObjectOutlinePlanes(float z, CEntity* e, CVector* normals, float* dists);                     // 0x60f550 box side planes
+void ComputeEntityBoundingBoxPlanes(float z, CEntity* e, CVector* normals, float* dists);                     // 0x60f550 box side planes
 unsigned char ComputeRouteRoundEntityBoundingBox(CEntity* ped, const CVector* from, CEntity* obstacle, const CVector* to,
                           CPointRoute* route, int direction); // 0x60fd00 route round the obstacle
 

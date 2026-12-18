@@ -75,8 +75,8 @@ static inline void EnsureMatrix_5a74b0(CPlaceable* obj) {
     obj->AllocateMatrix();                                  // 0x560570
     obj->m_placement.UpdateMatrix((CMatrix*)obj->m_matrix); // 0x5600f0
 }
-int Func_62d160();                // 0x62d160
-int Func_62ef20(short type);      // 0x62ef20 (Entity/Ped/PedPopulation.cpp)
+int PickGangToCreateMembersOf();                // 0x62d160
+int ChooseGangOccupation(short type);      // 0x62ef20 (Entity/Ped/PedPopulation.cpp)
 int GetLoadedPedModel(int start); // 0x4082b0
 extern unsigned int gBranchDraft_9433f8;
 static inline float Bits2F_5a74b0(unsigned int v) {
@@ -109,7 +109,7 @@ static float* Draft_PedBoxPos_5ae680(CPlaceable* ped) {
 static bool Draft_OutsideBox_5ae680(const float* mn, const float* mx, const float* v) {
     return mn[0] > v[0] || mx[0] < v[0] || mn[1] > v[1] || mx[1] < v[1] || mn[2] > v[2] || mx[2] < v[2];
 }
-extern float g_945314; // 0x945314
+extern float gArse1; // 0x945314
 static float BitsF_5a9920(unsigned int b) {
     union {
         unsigned int u;
@@ -1194,7 +1194,7 @@ bool Interior_c::GetBoundingBox(FurnitureItem* r, CVector* corners) {
     for (int i = 0; i < 900; i++) grid[i] = 0;
     grid[(unsigned int)(unsigned short)r->field_e + (unsigned int)(unsigned short)r->field_c * 0x1e] = 1;
     this->FindBoundingBox((unsigned short)r->field_c, (unsigned short)r->field_e, &local_18, &local_8, &local_10, &local_c, grid);
-    float fVar6 = g_945314;
+    float fVar6 = gArse1;
     float fVar5 = (float)0.5;
     tEffectInterior* cfg = this->m_box; // the bytes of the tEffectInterior (see C2dEffectInterior.h for the names)
     float* out = &corners->x;

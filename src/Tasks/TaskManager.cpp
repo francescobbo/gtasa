@@ -29,7 +29,7 @@ void Func_6a45d0(CAnimBlendAssociation* anim, void* data); // 0x6a45d0 delete ca
 extern float gTimeStep;                                    // 0xc0fd50
 float g_948de4 = -0.05f; // 0x948de4 (-0.05)
 int g_948de0 = 10; // 0x948de0 (10)
-CEntity* Func_6abe20(CPed* ped, CVector* pos, float* f, unsigned char* b, int a5, bool a6, bool a7,
+CEntity* CTaskSimpleClimb_ScanToGrab(CPed* ped, CVector* pos, float* f, unsigned char* b, int a5, bool a6, bool a7,
                          CVector* a8); // 0x6abe20
 float CTaskSimpleClimb::ms_fAtEdgeOffsetVert; // 0xca66b0
 float CTaskSimpleClimb::ms_fAtEdgeOffsetHorz = -0.4f; // 0x948e0c (-0.4)
@@ -39,7 +39,7 @@ float CTaskSimpleClimb::ms_fAtEdgeOffsetHorz = -0.4f; // 0x948e0c (-0.4)
 // (raised by 0xca66b0) that finds something sets *grabHeading to -9999.9 and returns 0
 // 0x6ac4c0
 CEntity* CTaskSimpleClimb::TestForClimb(CPed* ped, CVector* targetPos, float* grabHeading, unsigned char* surfaceType, int launch) {
-    CEntity* e = Func_6abe20(ped, targetPos, grabHeading, surfaceType, launch, 0, 0, 0);
+    CEntity* e = CTaskSimpleClimb_ScanToGrab(ped, targetPos, grabHeading, surfaceType, launch, 0, 0, 0);
     if (!e)
         return 0;
     CVector p = *targetPos;
@@ -60,7 +60,7 @@ CEntity* CTaskSimpleClimb::TestForClimb(CPed* ped, CVector* targetPos, float* gr
     CVector out;
     float f2;
     unsigned char b2;
-    if (Func_6abe20(ped, &out, &f2, &b2, 0, 1, 0, &p)) {
+    if (CTaskSimpleClimb_ScanToGrab(ped, &out, &f2, &b2, 0, 1, 0, &p)) {
         *grabHeading = -9999.9f;
         return 0;
     }
@@ -77,7 +77,7 @@ bool CTaskSimpleClimb::TestForVault(CPed* ped, CVector* pos, float heading) {
         CVector out;
         float f2;
         unsigned char b2;
-        if (!Func_6abe20(ped, &out, &f2, &b2, 0, 0, 1, &p))
+        if (!CTaskSimpleClimb_ScanToGrab(ped, &out, &f2, &b2, 0, 0, 1, &p))
             return true;
     }
     return false;
@@ -91,7 +91,7 @@ bool __stdcall Func_6ac6c0(CPed* ped, CVector* pos, float heading) {
     CVector out;
     float f2;
     unsigned char b2;
-    if (Func_6abe20(ped, &out, &f2, &b2, 0, 1, 0, &p))
+    if (CTaskSimpleClimb_ScanToGrab(ped, &out, &f2, &b2, 0, 1, 0, &p))
         return false;
     return true;
 }

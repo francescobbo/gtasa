@@ -377,7 +377,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             CVector pos(x, y, z);
             CVector dir(gScriptParams[4].fParam, gScriptParams[5].fParam, gScriptParams[6].fParam);
             RwMatrix mat;
-            gFx.Func_4a4ef0(&mat, &pos, &dir);
+            gFx.CreateMatFromVec(&mat, &pos, &dir);
             attachedFx = 0;
             if (!attachedTo->m_rwObject) {
                 attachedTo->CreateRwObject();

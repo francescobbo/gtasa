@@ -595,7 +595,7 @@ void CPedGroupDefaultTaskAllocatorRandom::AllocateDefaultTasks(CPedGroup* a0, CP
             off.z = 0.0f;
             CTask* task = new CTaskComplexGangFollower(g, g->membership.leader, i, off, 10.0f);
             pair->SetTask(task);
-            ((CTaskComplexGangFollower*)pair->task)->Func_687570(g->m_bMembersEnterLeadersVehicle ? true : false);
+            ((CTaskComplexGangFollower*)pair->task)->SetFollowLeader(g->m_bMembersEnterLeadersVehicle ? true : false);
         }
     }
     CPedTaskPair* lead = &g->intel.pairs_1ec[7];
@@ -849,7 +849,7 @@ void CPedGroup::Teleport_613630(CVector* pos) {
         for (int n = 7; n; n--, m++) {
             CPed* p = *m;
             if (p && (p->m_nPedFlags & 0x100) && p->m_createdBy != 2 && p->IsAlive()) {
-                CTaskSimpleCarSetPedOut t(p->m_pVehicle, Func_675820(p->m_pVehicle, p), false);
+                CTaskSimpleCarSetPedOut t(p->m_pVehicle, ComputeTargetDoorToExit(p->m_pVehicle, p), false);
                 t.field_11 = 1;
                 t.ProcessPed(p);
             }

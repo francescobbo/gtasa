@@ -17,12 +17,12 @@
 #include "DataGlobalsC.h"
 // the IK manager at 0xca21e0 (class in Ragdoll/IkMgr.cpp)
 float DotProduct(const CVector& a, const CVector& b); // 0x410150
-extern float g_ca649c;                                // 0xca649c
+extern float g_PedIkDiffDot;                                // 0xca649c
 
-float Func_41dd60(CEntity* veh, CVector* target, int style, int a3); // 0x41dd60 (steering, one per mode)
-float Func_41df00(CEntity* veh, CVector* target, int style, int a3); // 0x41df00
-float Func_41e040(CEntity* veh, CVector* target, int style, int a3); // 0x41e040
-float Func_41e180(CEntity* veh, CVector* target, int style, int a3); // 0x41e180
+float GetCarToGoToCoors(CEntity* veh, CVector* target, int style, int a3); // 0x41dd60 (steering, one per mode)
+float GetCarToGoToCoorsStraightLine(CEntity* veh, CVector* target, int style, int a3); // 0x41df00
+float GetCarToGoToCoorsAccurate(CEntity* veh, CVector* target, int style, int a3); // 0x41e040
+float GetCarToGoToCoorsRacing(CEntity* veh, CVector* target, int style, int a3); // 0x41e180
 
 // 0x691060 target: ??0CTaskSimpleGoTo@@QAE@HPAUCVector@@M@Z
 
@@ -72,7 +72,7 @@ void CTaskSimpleGoTo::LookBeyondTarget(CPed* ped) {
         return;
     d.Normalise();
     CMatrixLink* m = ped->m_matrix;
-    if (!(g_ca649c > DotProduct(d, m->up)))
+    if (!(g_PedIkDiffDot > DotProduct(d, m->up)))
         return;
     q = m ? &m->pos : (CVector*)&ped->m_placement;
     CVector at;

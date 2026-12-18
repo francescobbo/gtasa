@@ -10,9 +10,9 @@ extern unsigned char gPlayerPedVisible; // 0x93ea10
 extern signed char gbCineyCamMessageDisplayed; // 0x93ea11 (a signed count: the camera's help message counter, compared with 0 as signed)
 extern unsigned int gDWLastModeForCineyCam; // 0x93eb14
 extern unsigned int BOAT_UNDERWATER_CAM_BLUR; // 0x93ec84
-extern unsigned short g_93fd7c; // 0x93fd7c
-extern unsigned short g_93fd80; // 0x93fd80
-extern unsigned short g_93fd88; // 0x93fd88
+extern unsigned short MI_TRAFFICLIGHTS; // 0x93fd7c
+extern unsigned short MI_TRAFFICLIGHTS_VERTICAL; // 0x93fd80
+extern unsigned short MI_TRAFFICLIGHTS_VEGAS; // 0x93fd88
 extern unsigned short g_93fdac; // 0x93fdac
 extern unsigned short g_93fdb8; // 0x93fdb8
 extern unsigned short gModelId_93fdbc; // 0x93fdbc
@@ -20,8 +20,6 @@ extern unsigned short gModelId_93fdc0; // 0x93fdc0
 extern unsigned short gModelId_93fdc4; // 0x93fdc4
 extern unsigned short gModelId_93fdc8; // 0x93fdc8
 extern unsigned short g_93fdcc; // 0x93fdcc
-extern unsigned short gModel_93fdd0; // 0x93fdd0
-extern unsigned short gModel_93fdd4; // 0x93fdd4
 extern unsigned short gModelId_93fdd8; // 0x93fdd8
 extern unsigned short gModelId_93fddc; // 0x93fddc
 extern unsigned short g_93fde0; // 0x93fde0
@@ -39,7 +37,6 @@ extern unsigned short g_93fe0c; // 0x93fe0c
 extern unsigned short gModelId_93fe10; // 0x93fe10
 extern unsigned short g_93fe14; // 0x93fe14
 extern unsigned short g_93fe18; // 0x93fe18
-extern unsigned short g_93fe1c; // 0x93fe1c
 extern unsigned short g_93fe20; // 0x93fe20
 extern unsigned short g_93fe24; // 0x93fe24
 extern unsigned short g_93fe28; // 0x93fe28
@@ -146,7 +143,6 @@ extern unsigned short gModelNitroTwin; // 0x93fff4
 extern unsigned short gModel; // 0x93fff8
 extern unsigned short gModelStereo; // 0x93fffc
 extern unsigned short gModelA; // 0x940000
-extern unsigned short g_940004; // 0x940004
 extern unsigned short gModelB; // 0x940008
 extern unsigned short gModelD; // 0x94000c
 extern int gMaximumWantedLevel; // 0x940880
@@ -187,15 +183,6 @@ extern unsigned short g_abb8f4; // 0xabb8f4
 extern short gNumberOfScriptCheckpoints; // 0xabb9f8
 extern short gMessageWidth; // 0xabc4d0
 extern short gMessageCentre; // 0xabc4d4
-extern int g_b12014_4a2; // 0xb12014
-extern unsigned int gNumPriceModifiers; // 0xb12018
-extern unsigned int gPreRenderCount; // 0xb12588
-extern int gNumTagged; // 0xb1258c
-extern char gStuntJumpHitReward; // 0xb120c1
-extern int gStuntJumpTimer; // 0xb120c4
-extern int gStuntJumpState; // 0xb120c8
-extern int gUSJCount; // 0xb120cc
-extern unsigned int gNumStuntJumpsCompleted; // 0xb120d0
 extern int gbCineyCamProcessedOnFrame; // 0xbfc07c
 // .data / .bss of the vehicle code (Vehicle.cpp)
 extern unsigned short TOWTRUCK_HOIST_DOWN_LIMIT; // 0x94a3f4

@@ -54,7 +54,7 @@
 
 extern int gCarCounts[7];
 extern unsigned char gPlayerIndex;
-CVector* FindPlayerCoors_560f20(int player);
+CVector* FindPlayerCentreOfWorld(int player);
 CVector* FindPlayerSpeed(int player);
 CVehicle* Func_560e30(int player);
 bool Func_73e3d0(CVector p, float r);
@@ -86,7 +86,7 @@ void Process_6f5240();
 void InitCranes();
 void Func_6f52e0();
 bool Func_6f52f0();
-bool Func_6f5300(CVehicle*);
+bool IsThisCarBeingTargettedByAnyCrane(CVehicle*);
 bool Func_6f89f0(short a0);
 void __stdcall Func_6f8540(tHandlingData* o);
 bool __stdcall Func_6f5330(int a0, unsigned int* a1, char* a2);
@@ -178,7 +178,7 @@ void CCarGenerator::Func_6f40a0() { count = 0; }
 // count +0x1a, ipl +0x1c, in use +0x1d. Fields by offset.
 
 extern unsigned char gPlayerIndex;             // 0xc100bc
-CVector* FindPlayerCoors_560f20(int player);   // 0x560f20
+CVector* FindPlayerCentreOfWorld(int player);   // 0x560f20
 CVector* FindPlayerSpeed(int player);          // 0x560d60
 CVehicle* Func_560e30(int player);                 // 0x560e30
 bool Func_73e3d0(CVector p, float r);      // 0x73e3d0
@@ -210,7 +210,7 @@ void CCarGenerator::Func_6f40c0(float a0, float a1, float a2, float a3, short a4
 // model's spot), area matches (z >= 950 = interior), and the player not heading towards it when near
 // 0x6f41c0
 bool CCarGenerator::CheckIfWithinRangeOfAnyPlayers() {
-    CVector* pp = FindPlayerCoors_560f20(gPlayerIndex);
+    CVector* pp = FindPlayerCentreOfWorld(gPlayerIndex);
     float gx = nX * 0.125;
     float dx = pp->x - gx;
     float gy = nY * 0.125;
@@ -630,7 +630,7 @@ void Func_6f52e0() {}
 bool Func_6f52f0() { return false; }
 
 // 0x6f5300
-bool Func_6f5300(CVehicle*) { return false; } // the callers push the vehicle (cdecl); the original ignores it
+bool IsThisCarBeingTargettedByAnyCrane(CVehicle*) { return false; } // the callers push the vehicle (cdecl); the original ignores it
 
 // Constant-return routines retained by retail; original owning type is unestablished.
 // 0x6f52d0

@@ -159,7 +159,7 @@ bool InitialiseOnceBeforeRW() {
 }
 
 void FreeLoadingSprites_54b(int unused);                // 0x59c820
-void FreeHudSprites_54b();                              // 0x5948b0
+void ShutdownHud();                              // 0x5948b0
 void FreeFontSprites_54b(bool buttonsOnly);             // 0x7360e0
 void Func_73e840();                                     // 0x73e840
 void Func_761270();                                     // 0x761270
@@ -176,7 +176,7 @@ void Func_54b8e0() {
     RwMatrixDestroy(gTmpMatrixA);
     RwMatrixDestroy(gTmpMatrixB);
     FreeLoadingSprites_54b(0);
-    FreeHudSprites_54b();
+    ShutdownHud();
     FreeFontSprites_54b(false);
     for (int i = 0; i < 2; ++i)
         gPlayerInfos[i].DestroyTexture();
@@ -272,15 +272,15 @@ void UpdateSkidmarks();                             // 0x74c970
 void UpdatePieces();                             // 0x738ba0
 void Func_57b460();                             // 0x57b460
 void UpdateFireGridCell();                             // 0x549960
-void Func_4a0890();                             // 0x4a0890
-void Func_6345c0(char generate);                // 0x6345c0
+void UpdateSetPieces();                             // 0x4a0890
+void UpdatePopulation(char generate);                // 0x6345c0
 void Func_76d670();                             // 0x76d670
 extern char gCutsceneRunning;                           // 0xbd6f3d
 void Process_6f5240();                          // 0x6f5240
 void Func_6f52e0();                             // 0x6f52e0
 void Func_72b400();                             // 0x72b400
 void Func_735bc0();                             // 0x735bc0
-void Func_75c8c0();                             // 0x75c8c0
+void WaterCannonsUpdate();                             // 0x75c8c0
 void Func_57adb0();                             // 0x57adb0
 void UpdateReplay();                             // 0x464da0
 void Func_581770();                             // 0x581770
@@ -288,21 +288,21 @@ bool CTimer::bSkipProcessThisFrame; // 0xc0fd7d name: Android CTimer::bSkipProce
 void Update_4256d0();                           // 0x4256d0
 void UpdateGarages_450010();                      // 0x450010
 void UpdateEntryExits();                             // 0x443960
-void Func_4a2820();                             // 0x4a2820
+void UpdateStuntJumps();                             // 0x4a2820
 void UpdateBirds();                             // 0x72a630
 void Func_753180();                             // 0x753180
 void ProcessRecords_56f490();                      // 0x56f490
 void UpdateRainEffects();                             // 0x743ac0
 void Func_57a530();                             // 0x57a530
-void Func_62e5a0();                             // 0x62e5a0
+void UpdatePopCycle();                             // 0x62e5a0
 char Func_460aa0();                          // 0x460aa0
-void Func_7609e0();                          // 0x7609e0
+void UpdateCullZones();                          // 0x7609e0
 void UpdateGameLogic();                          // 0x445920
 void UpdateGangWars();                          // 0x449510
 void UpdateRecords();                          // 0x43ec60
 void UpdatePedToPlayerConversations();                          // 0x43d720
 void Func_41cad0();                          // 0x41cad0
-void Func_731140();                          // 0x731140
+void DoSunAndMoon();                          // 0x731140
 void UpdateCoronas();                          // 0x72f7f0
 void UpdatePermanentShadows();                          // 0x74c2a0
 bool UpdatePlantMgr(CVector* pos);              // 0x5f8f00
@@ -355,14 +355,14 @@ void ProcessGameStep() {
         UpdatePieces();
         Func_57b460();
         UpdateFireGridCell();
-        Func_4a0890();
+        UpdateSetPieces();
         gFireManager.Update();
         if (dt < 4) {
             unsigned t1 = Ms_54b();
-            Func_6345c0(1);
+            UpdatePopulation(1);
             dt = Ms_54b() - t1;
         } else
-            Func_6345c0(0);
+            UpdatePopulation(0);
         Func_76d670();
         if (!gCutsceneRunning)
             Process_6f5240();
@@ -370,7 +370,7 @@ void ProcessGameStep() {
             Func_6f52e0();
         Func_72b400();
         Func_735bc0();
-        Func_75c8c0();
+        WaterCannonsUpdate();
         Func_57adb0();
         UpdateReplay();
         Func_581770();
@@ -380,21 +380,21 @@ void ProcessGameStep() {
             Update_4256d0();
             UpdateGarages_450010();
             UpdateEntryExits();
-            Func_4a2820();
+            UpdateStuntJumps();
             UpdateBirds();
             Func_753180();
             ProcessRecords_56f490();
         }
         UpdateRainEffects();
         Func_57a530();
-        Func_62e5a0();
+        UpdatePopCycle();
         if (gInterestingEvents.m_scanFlags & 1)
             gInterestingEvents.ScanForNearbyEntities();
         if (Func_460aa0())
             gCamera.Process();
         else
             gCamera.ProcessFade();
-        Func_7609e0();
+        UpdateCullZones();
         if (gReplayMode != 1) {
             UpdateGameLogic();
             UpdateGangWars();
@@ -402,7 +402,7 @@ void ProcessGameStep() {
         UpdateRecords();
         UpdatePedToPlayerConversations();
         Func_41cad0();
-        Func_731140();
+        DoSunAndMoon();
         UpdateCoronas();
         UpdatePermanentShadows();
         UpdatePlantMgr(CameraPos_54b());
@@ -420,7 +420,7 @@ void ProcessGameStep() {
             RemoveDistantCars();
             RemoveCarsIfThePoolGetsFull();
         }
-        gFx.Func_4a4be0((RwCamera_fx*)gCamera.m_pRwCamera, (float)(gTimeStep / 50.0));
+        gFx.Update((RwCamera_fx*)gCamera.m_pRwCamera, (float)(gTimeStep / 50.0));
         gBreakMan.Update(gTimeStep);
         g_interiorMan.Update();
         gProcObjMan.Func_5ba320();

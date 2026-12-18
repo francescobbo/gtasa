@@ -1032,7 +1032,7 @@ void LittleTest() { g_c00a98_551++; }
 
 
 // 0x551ef0
-int* Func_551ef0(int* key) {
+int* GetJustPressedKey(int* key) {
     *key = 0x420;
     for (int i = 0; i < 255; ++i) {
         if (gNewKeyState.standardKeys[i] && !gOldKeyState.standardKeys[i])

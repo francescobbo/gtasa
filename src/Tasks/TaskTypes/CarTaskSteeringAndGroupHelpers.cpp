@@ -10,10 +10,10 @@
 #include "Timer.h"
 #include "DataGlobalsC.h"
 
-float Func_41dd60(CEntity* veh, CVector* target, int style, int a3); // 0x41dd60 (steering, one per mode)
-float Func_41df00(CEntity* veh, CVector* target, int style, int a3); // 0x41df00
-float Func_41e040(CEntity* veh, CVector* target, int style, int a3); // 0x41e040
-float Func_41e180(CEntity* veh, CVector* target, int style, int a3); // 0x41e180
+float GetCarToGoToCoors(CEntity* veh, CVector* target, int style, int a3); // 0x41dd60 (steering, one per mode)
+float GetCarToGoToCoorsStraightLine(CEntity* veh, CVector* target, int style, int a3); // 0x41df00
+float GetCarToGoToCoorsAccurate(CEntity* veh, CVector* target, int style, int a3); // 0x41e040
+float GetCarToGoToCoorsRacing(CEntity* veh, CVector* target, int style, int a3); // 0x41e180
 
 // 0x66a250
 bool CTaskSimpleCarSetTempAction::ProcessPed(CPed* p) {
@@ -67,10 +67,10 @@ CTask* CTaskComplexDriveToPoint::Drive(CPed* ped) {
         return 0;
     }
     switch (this->field_30) {
-        case 0: Func_41dd60(veh, target, m_CarDrivingStyle, 0); break;
-        case 1: Func_41df00(veh, target, m_CarDrivingStyle, 0); break;
-        case 2: Func_41e040(veh, target, m_CarDrivingStyle, 0); break;
-        case 3: Func_41e180(veh, target, m_CarDrivingStyle, 0); break;
+        case 0: GetCarToGoToCoors(veh, target, m_CarDrivingStyle, 0); break;
+        case 1: GetCarToGoToCoorsStraightLine(veh, target, m_CarDrivingStyle, 0); break;
+        case 2: GetCarToGoToCoorsAccurate(veh, target, m_CarDrivingStyle, 0); break;
+        case 3: GetCarToGoToCoorsRacing(veh, target, m_CarDrivingStyle, 0); break;
     }
     return ret;
 }

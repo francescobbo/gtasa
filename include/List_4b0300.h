@@ -21,8 +21,8 @@ struct CList {
     int InsertAfterItem(CListLink* node, CListLink* existing);   // 0x4b0420 (name from gta-reversed); returns the old count
     int InsertBeforeItem(CListLink* node, CListLink* existing);  // 0x4b0480 (name from gta-reversed); returns the old count
     CListLink* Func_4b0510(CList* p0);         // 0x4b0510 returns p0->head (ecx unused)
-    CListLink* Func_4a4b90(CList* p0);         // 0x4a4b90 returns p0->tail (ecx unused; Fx/CFx.cpp)
-    CList* Func_4a4ba0(CList* p0);             // 0x4a4ba0 copies head, tail and count of p0 into this (Fx/CFx.cpp)
+    CListLink* GetTailOf(CList* p0);         // 0x4a4b90 returns p0->tail (ecx unused; Fx/CFx.cpp)
+    CList* CopyFrom(CList* p0);             // 0x4a4ba0 copies head, tail and count of p0 into this (Fx/CFx.cpp)
     CListLink* head;                        // +0x0
     CListLink* tail;                        // +0x4
     int count;                                     // +0x8

@@ -61,7 +61,7 @@ extern unsigned char gPlayerIndex; // 0xc100bc
 void Func_5a2c80();                           // 0x5a2c80
 float* Func_5610d0(float* out, int player);   // 0x5610d0: player position
 void WorldToRadar(float* radar, float* world); // 0x5a06c0: world -> radar
-float Func_5a0420(float* v);                  // 0x5a0420
+float LimitRadarPoint(float* v);                  // 0x5a0420
 extern char gHideAllFrontEndMapBlips; // 0xabbe21
 extern char gRadarShowBlipOnAllLevels; // 0xabbe22
 extern char gRadarZoomValue; // 0xabbe23
@@ -433,7 +433,7 @@ void Func_5a2e50() {
     float w[2] = {pos[0], pos[1]};
     float r[2];
     WorldToRadar(r, w);
-    Func_5a0420(r);
+    LimitRadarPoint(r);
     gMenu.m_vMousePosX = pos[0];
     gMenu.m_bDrawingMap = 0;
     gMenu.m_vMousePosY = pos[1];
@@ -540,7 +540,7 @@ float gRadarRange; // 0xc36494
 // or with player flag 0x560780: 180, or 180 - 0xabbe23) and centre (the player, or in two-player mode a player or their midpoint),
 // then (outside, not in an interior, frame mode not 1) 0x5a3cd0
 // 0x5a3fb0
-void Func_5a3fb0() {
+void DrawRadarMap() {
     Func_5a0810();
     float r;
     if (!FindPlayerVehicle(-1, false) || gPlayerInfos[gPlayerIndex].IsPlayerInRemoteMode()) {
@@ -611,7 +611,7 @@ void ClearBlip(unsigned type, int entity) {
 
 // a blip removed: reset to defaults, its flags to 1 (no longer in use)
 // 0x5a5520
-void Func_5a5520(int handle) {
+void ClearBlipByHandle(int handle) {
     int i = GetActualBlipArrayIndex(handle);
     if (i == -1 || i < 0 || i >= 175)
         return;
@@ -683,7 +683,7 @@ static void RadarRenderState(int state, uintptr_t value) {
 }
 
 // 0x5a0420
-float Func_5a0420(float* v) {
+float LimitRadarPoint(float* v) {
     // The original has a sqrt call on each side of the map test (no clamp on the map page).
     if (gMenu.m_bDrawingMap)
         return sqrtf(v[0] * v[0] + v[1] * v[1]);
@@ -990,7 +990,7 @@ static __forceinline unsigned char TerritoryPulse(unsigned time, unsigned char a
 }
 
 // 0x5a3a80
-void DrawRadarTerritories_5a3a80(int arg) {
+void DrawRadarTerritories(int arg) {
     if (!(gRadarTerritoryBoundsInit_5a3 & 1)) {
         gRadarTerritoryBoundsInit_5a3 |= 1;
         gRadarTerritoryBounds_5a3[0] = 1000000.0f;
@@ -1053,7 +1053,7 @@ void Func_5a3cd0() {
     DrawRadarTile_5a3570(x - 1, y + 1);
     DrawRadarTile_5a3570(x, y + 1);
     DrawRadarTile_5a3570(x + 1, y + 1);
-    DrawRadarTerritories_5a3a80(0);
+    DrawRadarTerritories(0);
     if (FindPlayerVehicle(-1, false) && FindPlayerVehicle(-1, false)->m_nVehicleSubType == 4 &&
         FindPlayerVehicle(-1, false)->m_modelIndex != 0x21b) {
         // a green band across the radar at the aircraft's pitch (the radar rotation is zeroed meanwhile)
@@ -1206,12 +1206,12 @@ void Func_5a32f0(int sprite, float x, float y, unsigned char alpha) {
     gRadarLegendSprites_5a3[gRadarLegendCount_5a3++] = legendId;
 }
 
-bool Func_585a70(float x, float y); // 0x585a70
+bool GetCurrentZoneLockedOrUnlocked(float x, float y); // 0x585a70
 
 // 0x5a0cc0
 bool RadarBlipZoneVisible_5a0cc0(int index) {
     if (gMenu.m_bDrawingMap && (gRadarTraces[index].m_flags & 4) && gZonesRevealed < 80 &&
-        !Func_585a70(gRadarTraces[index].m_vPosition.x, gRadarTraces[index].m_vPosition.y))
+        !GetCurrentZoneLockedOrUnlocked(gRadarTraces[index].m_vPosition.x, gRadarTraces[index].m_vPosition.y))
         return false;
     return true;
 }
@@ -1527,7 +1527,7 @@ void Func_5a4220(int index, char pass) {
         entry->Func_441440(&position);
     RadarPoint radar, screen;
     WorldToRadar(&radar.x, &position.x);
-    float length = Func_5a0420(&radar.x);
+    float length = LimitRadarPoint(&radar.x);
     unsigned char alpha = RadarBlipAlpha_5a0580(length);
     if (gRadarZoomValue)
         length = 255.0f;
@@ -1683,7 +1683,7 @@ void DrawEntityBlip(int index, char pass) {
             WorldToRadar(&radar.x, &moved.x);
             float length = sqrtf(radar.x * radar.x + radar.y * radar.y);
             if (length < 0.8999999761581421 && (gTime2 - gRunwayApproachLast_5a4) <= 3) {
-                Func_5a0420(&radar.x);
+                LimitRadarPoint(&radar.x);
                 break;
             }
             dist += 100;
@@ -1699,7 +1699,7 @@ void DrawEntityBlip(int index, char pass) {
                 gRunwayApproachHidden_5a4 = 1;
             }
             gRunwayApproachLast_5a4 = gTime2;
-            Func_5a0420(&radar.x);
+            LimitRadarPoint(&radar.x);
             break;
         }
         default:
@@ -1721,7 +1721,7 @@ void DrawEntityBlip(int index, char pass) {
         return;
     RadarPoint world = {position.x, position.y};
     WorldToRadar(&radar.x, &world.x);
-    float length = Func_5a0420(&radar.x);
+    float length = LimitRadarPoint(&radar.x);
     RadarToScreen(&screen.x, &radar.x);
     if ((blip->m_flags & 4) && length > 1.0f && !gMenu.m_bDrawingMap)
         return;
@@ -1796,7 +1796,7 @@ void DrawEntityBlip(int index, char pass) {
         position = blip->m_vPosition;
         RadarPoint at ={position.x, position.y};
         WorldToRadar(&radar.x, &at.x);
-        Func_5a0420(&radar.x);
+        LimitRadarPoint(&radar.x);
         RadarToScreen(&screen.x, &radar.x);
         unsigned char rr = gAirstripLocation;
         if (gMenu.m_bDrawingMap) {
@@ -1842,7 +1842,7 @@ void Func_5a55a0() {
     if (!FindPlayerVehicle(-1, false) || FindPlayerVehicle(-1, false)->m_nVehicleSubType != 4 ||
         FindPlayerVehicle(-1, false)->m_modelIndex == 0x21b) {
         if (gAirstripBlip) {
-            Func_5a5520(gAirstripBlip);
+            ClearBlipByHandle(gAirstripBlip);
             gAirstripBlip = 0;
         }
         return;
@@ -1869,7 +1869,7 @@ void Func_5a55a0() {
             }
         }
         if (gAirstripLocation != runway && gAirstripBlip) {
-            Func_5a5520(gAirstripBlip);
+            ClearBlipByHandle(gAirstripBlip);
             gAirstripLocation = runway;
             gAirstripBlip = 0;
         }
@@ -1909,7 +1909,7 @@ void DrawBlips() {
         n[0] = (float)(gRadarCentreX + 0.0);
         n[1] = d + gRadarCentreY;
         WorldToRadar(v, n);
-        Func_5a0420(v);
+        LimitRadarPoint(v);
         RadarToScreen(scr, v);
         Func_5a32f0(4, scr[0], scr[1], 0xff);
     } else if (gMenu.field_78) {
@@ -1918,7 +1918,7 @@ void DrawBlips() {
             !gMenu.m_DisplayTheMouse) {
             float c[2] = {gMenu.m_vMousePosX, gMenu.m_vMousePosY};
             WorldToRadar(v, c);
-            Func_5a0420(v);
+            LimitRadarPoint(v);
             RadarToScreen(scr, v);
             Func_5a04b0(&scr[0], &scr[1]);
             CRect r;
@@ -2073,7 +2073,7 @@ void DrawBlips() {
         // WorldToScreen, written out where the original has it inline
         float v[2];
         WorldToRadar(v, p);
-        Func_5a0420(v);
+        LimitRadarPoint(v);
         RadarToScreen(scr, v);
         Func_5a1bf0(scr[0], scr[1]);
         if (gMenu.m_bDrawingMap)
@@ -2088,7 +2088,7 @@ void DrawBlips() {
         Func_5610d0(p, 0); // player 0 for both (as the original)
         float v[2];
         WorldToRadar(v, p);
-        Func_5a0420(v);
+        LimitRadarPoint(v);
         RadarToScreen(scr, v);
         float h = Func_561100(i);
         CRGBA c = gPlayerInfos[i].m_ped->IsHidden()

@@ -7,4 +7,4 @@ struct tWindModifier {
     float strength; // +0x10
 };
 typedef char tWindModifier_size_check[sizeof(tWindModifier) == 0x14 || sizeof(void*) != 4 ? 1 : -1];
-extern tWindModifier gWindModifiers_d0d110[16]; // 0xd0d110
+extern tWindModifier gWindModifiers[16]; // 0xd0d110

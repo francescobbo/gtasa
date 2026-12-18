@@ -239,7 +239,7 @@ int RsEventHandler(int msg, void* arg) {
 
 // 0x637fd0
 CPointListOwner* CPointListOwner::Func_637fd0() {
-    ((CPointList*)this)->Func_6c7e40();
+    ((CPointList*)this)->Empty();
     return this;
 }
 

@@ -164,7 +164,7 @@ CTask* CTaskComplexKillPedOnFootArmed::CreateFirstSubTask(CPed* p) {
     if (!(ped->m_nPedFlags & 0x200000) && (rand() & 1) && m_competence > 0) {
         bool inRange = (dist > 30.0 /* 0x8a1d48 */) || (dist > 6.0f /* 0x8a2460 */ && tNoFire);
         if (inRange) {
-            ped->Func_5fbfa0();
+            ped->ReleaseCoverPoint();
             CCoverPoint* cover = Func_638c60(ped, tf, 0);
             ped->m_pCoverPoint = cover;
             if (cover != 0) {
@@ -179,10 +179,10 @@ CTask* CTaskComplexKillPedOnFootArmed::CreateFirstSubTask(CPed* p) {
                             return goTo;
                         }
                     } else {
-                        ped->Func_5fbfa0();
+                        ped->ReleaseCoverPoint();
                     }
                 } else {
-                    ped->Func_5fbfa0();
+                    ped->ReleaseCoverPoint();
                 }
             }
         }
@@ -427,16 +427,16 @@ near_de84:
             if (result != 0) {
                 goto roll_e59b;
             }
-            ped->Func_5fbfa0(); // 0x64e16b
+            ped->ReleaseCoverPoint(); // 0x64e16b
             goto tail_e187;
         }
     }
     goto tail_e187;
 drop_e179:
-    ped->Func_5fbfa0(); // 0x64e17b
+    ped->ReleaseCoverPoint(); // 0x64e17b
 tail_e187:
     if (m_competence > 0 && 6.0f /* 0x8a2460 */ < dist && tNoFire && (rand() & 1)) {
-        ped->Func_5fbfa0();
+        ped->ReleaseCoverPoint();
         float* t = (m_target->m_matrix == 0) ? &m_target->m_placement.x : &m_target->m_matrix->pos.x;
         CCoverPoint* cp = Func_638c60(ped, t, m_competence == 2);
         ped->m_pCoverPoint = cp;
@@ -465,7 +465,7 @@ tail_e187:
                     }
                 }
             }
-            ped->Func_5fbfa0(); // 0x64e389
+            ped->ReleaseCoverPoint(); // 0x64e389
         }
     }
 after_e335:

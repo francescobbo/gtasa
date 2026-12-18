@@ -14,3 +14,4 @@ public:
     int field_78;                   // +0x78 number of pairs
 };
 typedef char CUpgradeLinks_size_check[sizeof(CUpgradeLinks) == 0x7c || sizeof(void*) != 4 ? 1 : -1];
+extern CUpgradeLinks gUpgradeLinks; // 0xbc5e00 (defined in Vehicle.cpp)

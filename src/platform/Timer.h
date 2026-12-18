@@ -11,6 +11,7 @@ public:
     static float GetTimeStep() { return gTimeStep; }
 };
 
+unsigned GetTimeElapsedInMilliseconds(); // 0x41cbe0 the frame time (ms)
 extern unsigned gTimeMs; // 0xc0fd74 game time in ms
 extern unsigned gPrevTimeInMs; // 0xc0fd6c game time of the previous frame
 extern unsigned gTime2; // 0xc0fd78
@@ -27,6 +28,9 @@ extern unsigned char gUserPause;      // 0xc0fd3a
 extern unsigned g_counterSuspendDepth;  // 0xc0fd3c
 
 extern float gTimeStepNonClipped; // 0xc0fd4c frame time / 20 ms
+void SetTimeStep(float step); // 0x552fc0 sets the time step (at least 1e-5); defined in EntityFlags.cpp
 
 // Defined in Timer.cpp
 extern char gSlowMotionActive; // 0xc0fd7c
+void SuspendCounter(); // 0x57a7e0
+void ResumeCounter(); // 0x57a810

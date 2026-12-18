@@ -55,7 +55,7 @@ float clamp_6f64d0(float v, float c) { return v < -c ? -c : (v > c ? c : v); } /
 
 extern int gCarCounts[7];
 extern unsigned char gPlayerIndex;
-CVector* FindPlayerCoors_560f20(int player);
+CVector* FindPlayerCentreOfWorld(int player);
 CVector* FindPlayerSpeed(int player);
 CVehicle* Func_560e30(int player);
 bool Func_73e3d0(CVector p, float r);
@@ -87,7 +87,7 @@ void Process_6f5240();
 void InitCranes();
 void Func_6f52e0();
 bool Func_6f52f0();
-bool Func_6f5300(CVehicle*);
+bool IsThisCarBeingTargettedByAnyCrane(CVehicle*);
 bool Func_6f89f0(short a0);
 void __stdcall Func_6f8540(tHandlingData* o);
 bool __stdcall Func_6f5330(int a0, unsigned int* a1, char* a2);

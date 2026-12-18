@@ -449,8 +449,8 @@ extern CStreamedScripts gStreamedScripts;                           // 0xabf4d0
 extern int gZonesCurrLevel;                                                // 0xc3099c
 int GetNavZoneIndexByName(const char* name, int type);              // 0x586840 zone index by name
 unsigned HashKeyUpper(const char* s);                               // 0x54d090
-void Func_4a15a0(int id);                                           // 0x4a15a0
-void Func_4a0db0();                                                 // 0x4a0db0
+void SetShopItemBought(int id);                                           // 0x4a15a0
+void RemoveLoadedShopPrices();                                                 // 0x4a0db0
 void Func_53b1c0(int param_1);                                      // 0x53b1c0
 void Func_45e6d0(int param_1);                                      // 0x45e6d0 (unit_458e20.cpp)
 extern unsigned char gClockMonth;                                   // 0xbfd4c9
@@ -459,7 +459,7 @@ int GetActualScriptThingIndex(int handle, unsigned char type);      // 0x488d00
 void* GetAnimAssociation_4e0780(RwObject* clump, const char* name); // 0x4e0780 the clump's anim association of that name
 bool Func_4e0670(RwObject* clump);                                  // 0x4e0670
 struct CZone* FindSmallestZone(float* pos, char skipFlagged);                                                  // 0x585d70
-bool Draft_431b00(int modelIndex, CVector pos);                                                                // 0x431b00
+bool ScriptGenerateOneEmergencyServicesCar(int modelIndex, CVector pos);                                                                // 0x431b00
 void StartPlaybackRecordedCar(CVehicle* veh, int path, int a, int b);                                          // 0x45ef80
 int FindNearestEntryExit(const float* pos, float r, int area);                                                 // 0x441ff0
 CEntryExit* Func_4419a0(int a0);                                                                               // 0x4419a0
@@ -730,7 +730,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             CollectParameters(4);
             point = CVector(gScriptParams[1].fParam, gScriptParams[2].fParam, gScriptParams[3].fParam);
             result = false;
-            if (Draft_431b00(gScriptParams[0].iParam, point))
+            if (ScriptGenerateOneEmergencyServicesCar(gScriptParams[0].iParam, point))
                 result = true;
             UpdateCompareFlag(result);
             return 0;
@@ -940,11 +940,11 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             ReadTextLabel(model, 0x10);
             CollectParameters(1);
             player->m_PlayerData.m_pPedClothesDesc->Func_5bbef0(tex, model, gScriptParams[0].iParam);
-            Func_4a15a0(HashKeyUpper(tex));
+            SetShopItemBought(HashKeyUpper(tex));
             return 0;
         }
         case 0x87c: // 0x4a0db0
-            Func_4a0db0();
+            RemoveLoadedShopPrices();
             return 0;
         case 0x87d: { // ped group (handle): intel.field_29c (group +0x2cc, the original's row +0x2c4) = ped group index of param 1 (-1: none)
             CollectParameters(2);

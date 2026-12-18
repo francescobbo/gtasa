@@ -4,7 +4,7 @@
 
 // a txd's parent slot (a free slot reads through NULL, sic)
 // 0x4086d0
-int GetTxdParent_4086d0(int slot) {
+int GetTxdParent(int slot) {
     CTxdDef* d = gTxdPool->flags[slot].free ? 0 : &gTxdPool->objects[slot];
     return d->parent;
 }

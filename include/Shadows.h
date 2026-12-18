@@ -88,3 +88,9 @@ extern float gRtShadowRange2; // 0xcdb32c
 void StoreVehicleLightShadow(CVehicle* vehicle, uintptr_t idOffset, void* texture, CVector* pos,
                                     float frontX, float frontY, float sideX, float sideY, unsigned char r, unsigned char g,
                                     unsigned char b, float rearRange); // 0x74bdc0
+class CPtrNode;
+// the next entity of a sector list that a shadow can fall on (defined in RealTimeShadow.cpp, which gives skip1e = true)
+CEntity* NextShadowEntity(CPtrNode*& n, float minX, float minY, float maxX, float maxY, CVector* pos, float zDist, bool upright, bool skip1e);
+bool StoreStaticShadow(uintptr_t id, unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
+                       short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist, float scale,
+                       float drawDist, char temporary, float upDist); // 0x74b1d0

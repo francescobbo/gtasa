@@ -36,6 +36,8 @@
 #include "AEAudioPlatform.h"
 #include "World.h"
 #include "GameLogic.h"
+#include "TagManager.h"
+#include "StuntJump.h"
 extern char gCheatActive[0x5c]; // 0x9e0c58
 extern unsigned short MI_OBJECTFORMAGNOCRANE1;
 extern unsigned short MI_OBJECTFORMAGNOCRANE2;
@@ -101,8 +103,8 @@ void SpecialHeliPreRender();                            // 0x6f9070
 void StoreCarLightShadows();                   // 0x747730
 void RequestModel(int id, int flags);   // 0x408b00
 static inline void PreRender_5697(CEntity* e) { e->PreRender(); }
-extern char** gLodPairs_c0778c; // 0xc0778c (pointer into (entity, distance) pairs; they start at the scratch buffer's 6th pointer, 0xd19c40)
-extern char** gLodPairs_c07788;
+extern char** gLodRenderList; // 0xc0778c (pointer into (entity, distance) pairs; they start at the scratch buffer's 6th pointer, 0xd19c40)
+extern char** gLodDontRenderList;
 int GetClumpPluginInt(void* rwObject); // 0x767220 (the object's alpha, 0xff opaque)
 extern float gLodListZShift; // 0x940158 (-100: z shift for the lod list pass)
 extern CVector gStreamPos;
@@ -110,7 +112,7 @@ class CTimeInfo;
 extern unsigned short gScanCode;             // 0xc100c0
 extern float gStreamRange;
 extern CVector gStreamPos;                   // 0xc09aac
-extern int gStreamFlags_c07784;
+extern int gStreamingFlags;
 void Func_569780(CEntity* e, float d);              // 0x569780
 extern int gMirrorsOn;                              // 0xce9500
 extern unsigned char gbFirstPersonRunThisFrame; // 0xbfc060
@@ -120,9 +122,9 @@ extern int gNumLodList;                      // 0xc07798
 extern char gIplLoadingDisabled; // 0x95c796
 extern char gLoadingPriority; // 0xc07783
 extern int gNumRequests;                            // 0x95c89c
-extern char g_c09aa0;
-extern char g_c07780;
-extern char g_c07781;
+extern char gInTheSky;
+extern char gRenderTunnels;
+extern char gRenderOutsideTunnels;
 extern float gStreamRange;                          // 0xc077a4
 extern float gEvictBigScale;
 extern float gCamHeading;
@@ -137,15 +139,15 @@ static inline float CamDist_56a(CVector* p) {
     return (&d)->Magnitude();
 }
 static inline void PushLodPair_56a(CEntity* e, float d) {
-    *(CEntity**)gLodPairs_c0778c = e;
-    *(float*)(gLodPairs_c0778c + 1) = d;
-    gLodPairs_c0778c += 2;
+    *(CEntity**)gLodRenderList = e;
+    *(float*)(gLodRenderList + 1) = d;
+    gLodRenderList += 2;
 }
 static inline bool ZoneHidden_56a(CEntity* e) {
     unsigned f = e->m_flags;
     if ((int)f < 0)
         return false;
-    return (!g_c07780 && (f & 0x40000000)) || (!g_c07781 && !(f & 0x40000000));
+    return (!gRenderTunnels && (f & 0x40000000)) || (!gRenderOutsideTunnels && !(f & 0x40000000));
 }
 static inline CVector* CamPos_56b1() {
     CPlaceable* c = &gCamera;
@@ -153,24 +155,24 @@ static inline CVector* CamPos_56b1() {
 }
 void Func_768be0();                                                           // 0x768be0
 void ClearScanCodes();                                                        // 0x57c660
-void Func_56a9b0(int x, int y);                                               // 0x56a9b0
-void Func_56acc0(int x, int y);                                               // 0x56acc0
-extern char g_c07782;
-extern CVector gPrevCamPos_c09ac4;
-extern CVector gPrevCamFwd_c09ab8;
+void ScanSectorList(int x, int y);                                               // 0x56a9b0
+void ScanBigBuildingList(int x, int y);                                               // 0x56acc0
+extern char gCameraBarelyMoved;
+extern CVector gPrevCameraPos;
+extern CVector gPrevCameraFwd;
 int CullZoneAttribs(CVector pos);                                   // 0x760270 (zone flags of the point)
 void SetupMirrors();                                                // 0x753560
 void UpdateOccluders();                                             // 0x73e4f0
-void ResetRwObjectListCursor();                                     // 0x409af0
-void Func_56b1d0();                                                 // 0x56b1d0
+void StartRenderEntities();                                     // 0x409af0
+void ScanWorld();                                                 // 0x56b1d0
 void Func_5697e0();                                                 // 0x5697e0
-extern char g_c07780; // 0xc07780
-extern char g_c07781; // 0xc07781
-extern char g_c09aa0; // 0xc09aa0
+extern char gRenderTunnels; // 0xc07780
+extern char gRenderOutsideTunnels; // 0xc07781
+extern char gInTheSky; // 0xc09aa0
 extern float gEvictBigScale; // 0x940134
-extern float gF_940138;
-extern float gF_94013c;
-extern float gF_940140;
+extern float gLowLodDistScaleMinHeight;
+extern float gLowLodDistScaleMaxHeight;
+extern float gLowLodDistScaleMax;
 extern int gNumLodList; // 0xc07798
 extern int gNumListA; // 0xc0779c
 extern int gNumListB; // 0xc077a0
@@ -219,7 +221,7 @@ int gRadioStats[14]; // 0xc0c080
 char* LoadLine(FILE* f); // 0x547000
 float g_94083c = -99.0f; // 0x94083c
 float g_940838 = -99.0f; // 0x940838
-char Func_594c10();                                                                           // 0x594c10
+char IsHelpMessageActive();                                                                           // 0x594c10
 extern CText gText;                                                                           // 0x949960
 char gShowUpdateStats = 1; // 0x940296 name: Android CStats::bShowUpdateStats (script 0x8f8 SHOW_UPDATE_STATS)
 extern char gCutsceneProcessing;                                                                         // 0xbd6f3e
@@ -280,11 +282,11 @@ float g_940830 = -0.4f; // 0x940830
 float g_940834 = 200.0f; // 0x940834
 void CheckStatMessages_56fed0(); // 0x56fed0
 void IncrementStat(unsigned short stat, float v); // 0x572cd0
-void Func_594e20(char plus, short a, float b, float time);           // 0x594e20
+void SetHelpMessageStatUpdate(char plus, short a, float b, float time);           // 0x594e20
 int gStatTypesInt[0xdf]; // 0xc0c228 name: Android CStats::StatTypesInt
 extern float g_9e263c;                   // 0x9e263c
 extern unsigned char gPlayerIndex;            // 0xc100bc
-int Func_4a3220();                            // 0x4a3220
+int GetPercentageTagged();                            // 0x4a3220
 unsigned char UpdateIfChangeExceeds40(float* p, float v); // 0x56fd00
 extern int gStatTypesInt[0xdf];                         // 0xc0c228
 extern int gStatsB[32];                             // 0xc0c0b8 (to 0xc0c138)
@@ -557,7 +559,7 @@ char* CopyGxtString(char* dst, const char* src);                               /
 void UpperGxtStr(char* dst);                                               // 0x736ab0
 void GxtStrcpy(const char* src, char* dst);                               // 0x735c40
 extern CAudioEngine AudioEngine;                                                // 0x93c998
-extern CEntity** gEntityOut_c09aa4;
+extern CEntity** gpEntityList;
 extern float gTimeStep;               // 0xc0fd50
 extern unsigned short gLineIndices[70]; // 0x940160
 char gStatNameBuf[356]; // 0xbfe9b0
@@ -838,10 +840,10 @@ void ProcessRecords_56f490() {
 }
 
 // 0x56f4c0
-unsigned Func_56f4c0() { return gPreRenderCount; }
+unsigned Func_56f4c0() { return CTagManager::ms_numTags; }
 
 // 0x56f4d0
-int Func_56f4d0() { return gUSJCount; }
+int Func_56f4d0() { return CStuntJumpManager::m_iNumJumps; }
 
 // 0x56f530
 char Func_56f530(short a0) { return (unsigned)a0 < 82; }
@@ -918,7 +920,7 @@ bool Func_56fd40(short a0) {
 
 // 0x56fed0
 void CheckStatMessages_56fed0() {
-    if (CPad::GetPad(0)->JustOutOfFrontEnd || !gShowUpdateStats || gCamera.m_WideScreenOn || gCutsceneProcessing || Func_594c10() || gNumMenusInUse)
+    if (CPad::GetPad(0)->JustOutOfFrontEnd || !gShowUpdateStats || gCamera.m_WideScreenOn || gCutsceneProcessing || IsHelpMessageActive() || gNumMenusInUse)
         return;
     for (unsigned i = 0; i < gNumStatMessages_c0c6f8 && i < 0x80; i++) {
         CStatDisplayEntry& m = gStatMessages[i];
@@ -1192,7 +1194,7 @@ void Func_5722b0(unsigned char stat) {
 
 // 0x572370
 void DisplayStatUpdate(int how, unsigned stat, float value) {
-    if (CPad::GetPad(0)->JustOutOfFrontEnd || !gShowUpdateStats || gCamera.m_WideScreenOn || Func_594c10() || gStatMessageShown || gNumMenusInUse) {
+    if (CPad::GetPad(0)->JustOutOfFrontEnd || !gShowUpdateStats || gCamera.m_WideScreenOn || IsHelpMessageActive() || gStatMessageShown || gNumMenusInUse) {
         gStatMessageShown = 0;
         return;
     }
@@ -1205,13 +1207,13 @@ void DisplayStatUpdate(int how, unsigned stat, float value) {
         case 0xff:
         case 0x100:
         case 0x101:
-            Func_594e20(how,stat, value, 100.0f);
+            SetHelpMessageStatUpdate(how,stat, value, 100.0f);
             return;
         case 0xd2:
-            Func_594e20(how,stat, value, 10.0f);
+            SetHelpMessageStatUpdate(how,stat, value, 10.0f);
             return;
         case 0x40:
-            Func_594e20(how,stat, value, 1000.0f);
+            SetHelpMessageStatUpdate(how,stat, value, 1000.0f);
             return;
         case 0x15:
         case 0x16:
@@ -1240,7 +1242,7 @@ void DisplayStatUpdate(int how, unsigned stat, float value) {
         case 0xe9:
             if (value <= 1.0f)
                 return;
-            Func_594e20(how,stat, value, 1000.0f);
+            SetHelpMessageStatUpdate(how,stat, value, 1000.0f);
             return;
         case 0x150:
             if (FindPlayerPed(-1)) {
@@ -1252,7 +1254,7 @@ void DisplayStatUpdate(int how, unsigned stat, float value) {
                     m = FindPlayerPed(-1)->m_playerData->m_nScriptLimitToGangSize;
                 else
                     m = v;
-                Func_594e20(how,0x150, value, (float)m);
+                SetHelpMessageStatUpdate(how,0x150, value, (float)m);
             }
             return;
     }
@@ -1289,7 +1291,7 @@ void Func_572640(int reset) {
     v = (float)(0.029999999329447746 * gStatTypesFloat[23] + v);
     float s66 = gStatTypesFloat[66];
     v = (float)(s66 * 0.029999999329447746 + v);
-    v = (float)((float)(Func_4a3220() * 10) * 0.05000000074505806 + v);
+    v = (float)((float)(GetPercentageTagged() * 10) * 0.05000000074505806 + v);
     if (v < 0.0f)
         v = 0.0f;
     if (gCheatActive[79])
@@ -2170,7 +2172,7 @@ int FormatStatLine(int targetIndex, unsigned char category) {
             case 0x91:
                 if (row == targetIndex) {
                     int a = (int)(sid == 0x90 ? (float)gStatTypesInt[0x18] : (float)gStatTypesInt[0x19]);
-                    int b = gUSJCount;
+                    int b = CStuntJumpManager::m_iNumJumps;
                     Func_56f920(gStatNameBuf, &a, 0, &b, 0);
                     return 0;
                 }
@@ -2283,7 +2285,7 @@ int FormatStatLine(int targetIndex, unsigned char category) {
             }
             case 0x142:
                 if (row == targetIndex) {
-                    int a = gNumTagged, b = gPreRenderCount;
+                    int a = CTagManager::ms_numTagged, b = CTagManager::ms_numTags;
                     Func_56f920(gStatNameBuf, &a, 0, &b, 0);
                     return 0;
                 }

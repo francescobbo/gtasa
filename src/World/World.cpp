@@ -57,13 +57,13 @@
 #include "events/EventGlobalGroup.h"
 CEntity* CWorld::pIgnoreEntity; // 0xc100b0
 
-unsigned short g_93fe1c = 65535; // 0x93fe1c
+unsigned short MI_FIRE_HYDRANT = 65535; // 0x93fe1c
 
 // Unit 0x57c2e0-0x585a10 (split from FindPlayer.cpp; start: low objmap boundary): world add / remove and more.
-char g_c100b4; // 0xc100b4
+char gSecondShift; // 0xc100b4
 char gProcessCutsceneOnly; // 0xc100b5 name: Android CWorld::bProcessCutsceneOnly
 char bForceProcessControl; // 0xc100b6 name: gta-reversed CWorld::bForceProcessControl (set around the second pass over postponed moving entities)
-extern char g_c100ba;             // 0xc100ba
+extern char gNoMoreCollisionTorque;             // 0xc100ba
 extern char gDoingCarCollisions;             // 0xc100bb
 void Func_405f90();               // 0x405f90
 extern CText gText;               // 0x949960
@@ -97,13 +97,13 @@ void Func_57c3b0() {
 void Func_57c3d0() {
     g_c100ac = 0.0f;
     gDoingCarCollisions = 0;
-    g_c100ba = 0;
+    gNoMoreCollisionTorque = 0;
     g_c100b9 = 0;
     g_c100b8 = 0;
     g_c100b7 = 0;
     bForceProcessControl = 0;
     gProcessCutsceneOnly = 0;
-    g_c100b4 = 0;
+    gSecondShift = 0;
     CWorld::pIgnoreEntity = 0;
     Func_405f90();
 }
@@ -141,7 +141,7 @@ void WorldRemove(CEntity* e) {
 }
 
 extern unsigned short gScanCode; // 0xc100c0 defined in WeaponProjectiles.cpp: a definition here changes the code of 0x57c580
-int gLineTests; // 0xc100a8 (sum of 0x9dd148 per hit)
+int CWorld::ms_iProcessLineNumCrossings; // 0xc100a8 (sum of 0x9dd148 per hit)
 extern int gNumLineSphereTests;     // 0x9dd148 (placeholder meaning)
 inline unsigned short& ScanCode_57c(CEntity* e) { return e->m_ScanCode; } // CEntity +0x2c as a short
 // the list heads of sector i: buildings, dummies (the sector scans take a double list as a single one: both start with the head)
@@ -165,7 +165,7 @@ bool Func_57c4b0(CPtrNode** list, CColLine* line, CColPoint* colPoint, float* di
             CMatrix* m = e->m_matrix;
             if (ProcessLineOfSightColModel(&line->start.x, m, e->GetColModel(), colPoint, &best, a5, false, stored)) {
                 *hit = e;
-                gLineTests += gNumLineSphereTests;
+                CWorld::ms_iProcessLineNumCrossings += gNumLineSphereTests;
             }
         }
     }
@@ -941,7 +941,7 @@ bool Func_5801d0(CPtrNode** list, CColLine* line, CColPoint* colPoint, float* di
             EnsureMatrix_580(e);
             if (ProcessLineOfSightColModel2(&line->start.x, e->m_matrix, col, colPoint, &best, a5, a7)) {
                 *hit = e;
-                gLineTests += gNumLineSphereTests;
+                CWorld::ms_iProcessLineNumCrossings += gNumLineSphereTests;
             }
             if (grow > 0.0f)
                 GrowCol_580(col, -grow);
@@ -950,7 +950,7 @@ bool Func_5801d0(CPtrNode** list, CColLine* line, CColPoint* colPoint, float* di
             EnsureMatrix_580(e);
             CColPoint cp;
             if (ProcessLineOfSightColModel2(&line->start.x, e->m_matrix, &tmpModel, &cp, &d2, false, a7)) {
-                gLineTests += gNumLineSphereTests;
+                CWorld::ms_iProcessLineNumCrossings += gNumLineSphereTests;
                 if (!(best <= d2)) {
                     best = d2;
                     colPoint->Assign(&cp);
@@ -991,7 +991,7 @@ done:
 bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity** hit, bool buildings, bool vehicles,
                          bool peds, bool objects, bool dummies, bool a9, CStoredCollPoly* a10) { // a10: passed on to 0x4162c0's stored-triangle pointer
     NextScanCode_57d();
-    gLineTests = 0;
+    CWorld::ms_iProcessLineNumCrossings = 0;
     int x = SectorX_57d(pos->x), y = SectorX_57d(pos->y);
     CVector end;
     end.x = pos->x;
@@ -1017,10 +1017,10 @@ void Func_6cc840();                 // 0x6cc840
 void ProcessScriptedTaskRecords();                 // 0x624f50
 void ProcessPedGroups();            // 0x6184a0
 extern char gCutsceneRunning;                   // 0xbd6f3d
-extern char g_c100b4;                   // 0xc100b4
+extern char gSecondShift;                   // 0xc100b4
 extern char gProcessCutsceneOnly;                   // 0xc100b5
 extern char bForceProcessControl;       // 0xc100b6
-extern char g_c100ba;                   // 0xc100ba
+extern char gNoMoreCollisionTorque;                   // 0xc100ba
 extern float gTimeStep;                 // 0xc0fd50
 float gSpeedDampingBase = 0.707f; // 0x94089c (base of the per-step speed damping)
 // one entity of the moving list in the control pass: flagged for removal (0x800) it goes (peds other
@@ -1089,11 +1089,11 @@ void TriggerExplosionSectorList(CPtrNode** list, CVector* pos, float radius, flo
                         if (!IsGlassModel(e)) {
                             e->SetIsStatic(0);
                             ((CPhysical*)e)->AddToMovingList();
-                            if (model == (int)g_93fe1c && ((*(unsigned char*)&((CObject*)e)->m_objectFlags) & 0x40) == 0) {
+                            if (model == (int)MI_FIRE_HYDRANT && ((*(unsigned char*)&((CObject*)e)->m_objectFlags) & 0x40) == 0) {
                                 if (e->m_matrix)
-                                    gFx.Func_4a7570(&e->m_matrix->pos);
+                                    gFx.TriggerWaterHydrant(&e->m_matrix->pos);
                                 else
-                                    gFx.Func_4a7570((CVector*)&e->m_placement);
+                                    gFx.TriggerWaterHydrant((CVector*)&e->m_placement);
                                 ((CObject*)e)->m_objectFlags |= 0x40;
                             } else if ((e->m_typeStatus & 7) == 4 && (char)((CObject*)e)->m_objectData->causesExplosion == 0) {
                                 ((CObject*)e)->m_objectFlags |= 0x40;
@@ -1381,7 +1381,7 @@ void Func_581770() {
     }
     g_bffc28.StartTimer(1);
     if (gReplayMode != 1) {
-        g_c100ba = 0;
+        gNoMoreCollisionTorque = 0;
         for (n = gListMovingEntityPtrs.first; n;) {
             CEntity* e = (CEntity*)n->item;
             n = n->next;
@@ -1390,7 +1390,7 @@ void Func_581770() {
                 UpdateRW_57d(e);
             }
         }
-        g_c100ba = 1;
+        gNoMoreCollisionTorque = 1;
         for (int k = 4; k; k--)
             for (n = gListMovingEntityPtrs.first; n;) {
                 CEntity* e = (CEntity*)n->item;
@@ -1411,7 +1411,7 @@ void Func_581770() {
                     e->m_flags |= 0x10;
             }
         }
-        g_c100b4 = 0;
+        gSecondShift = 0;
         for (n = gListMovingEntityPtrs.first; n;) {
             CEntity* e = (CEntity*)n->item;
             n = n->next;
@@ -1422,7 +1422,7 @@ void Func_581770() {
                     e->m_flags |= 0x10;
             }
         }
-        g_c100b4 = 1;
+        gSecondShift = 1;
         for (n = gListMovingEntityPtrs.first; n;) {
             CEntity* e = (CEntity*)n->item;
             n = n->next;
@@ -1635,7 +1635,7 @@ extern CFireMgr gFireManager;                              // 0xbff250
 void Func_57fba0(CVector pos, float radius); // 0x57fba0
 void Func_7697b0(float x, float y, float z, float r);      // 0x7697b0
 void RemoveAllProjectiles();                                        // 0x76cc60
-void Func_746ee0();                                        // 0x746ee0
+void TidyUpShadows();                                        // 0x746ee0
 static inline CVector* EntPos_583(CPhysical* e) {
     return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
 }
@@ -1712,7 +1712,7 @@ void ClearArea(CVector* centre, float radius, bool a3) {
     Func_7697b0(centre->x, centre->y, centre->z, radius);
     if (a3) {
         RemoveAllProjectiles();
-        Func_746ee0();
+        TidyUpShadows();
     }
     CPickups::RemoveUnnecessaryPickups(centre, radius);
 }
@@ -1954,7 +1954,7 @@ bool Func_584640(CPtrNode** sector, CPtrNode** repeat, CColLine* line, CColPoint
 bool ProcessLineOfSight(CVector* s, CVector* e, CColPoint* colPoint, CEntity** hit, bool b, bool v, bool p, bool o, bool d,
                         bool a11, bool a12, bool a13) {
     NextScanCode_57d();
-    gLineTests = 0;
+    CWorld::ms_iProcessLineNumCrossings = 0;
     *hit = 0;
     // the walk is written out (as in IsLineOfSightClear): 17 sector visits, the col line in one slot;
     // the single-sector path returns 0x584640's result (0x584c0c), the other visits only update dist
@@ -2123,7 +2123,7 @@ float g_c0fee8 = g_940894 * 10.0; // 0xc0fee8
 float g_9408b0 = 0.0004f; // 0x9408b0
 // 0x89ae40 target: ??__Eg_c100c8@@YAXXZ
 float g_c100c8 = g_9408b0 * 10.0; // 0xc100c8
-float g_9408b8[6] = {2497.7925f, -1670.3999f, 13.19f, 2495.8525f, -1671.4099f, 12.9f}; // 0x9408b8 a box: maximum x, y, z, then minimum x, y, z (script command 0x830 sets it; CPhysical 0x558b70 keeps entities inside)
+float gSnookerTableBounds[6] = {2497.7925f, -1670.3999f, 13.19f, 2495.8525f, -1671.4099f, 12.9f}; // 0x9408b8 a box: maximum x, y, z, then minimum x, y, z (script command 0x830 sets it; CPhysical 0x558b70 keeps entities inside)
 
 // 0x57d240
 CSector::CSector() {} // the members' constructors, inlined
@@ -2651,9 +2651,9 @@ void Func_57ecd0(float x, float y, float z, float radius, CEntity* creator) {
 }
 
 void FindObjectsByPositionInRange(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
-bool IsGlassBreakable(CEntity* e);                                                                                                                 // 0x4a3130
-unsigned char Func_4a3410(CEntity* e);                                                                                                                      // 0x4a3410 the glass's alpha
-void Func_4a3340(CEntity* e, unsigned char a);                                                                                                      // 0x4a3340 sets it
+bool IsTag(CEntity* e);                                                                                                                 // 0x4a3130
+unsigned char GetTagAlpha(CEntity* e);                                                                                                                      // 0x4a3410 the glass's alpha
+void SetTagAlpha(CEntity* e, unsigned char a);                                                                                                      // 0x4a3340 sets it
 short gAlphaStep = 8; // 0x9408a0 alpha step
 // glass objects within radius of pos: out = the last one's matrix up vector, alpha raised by the
 // step when fade; 2 when one reached 0xff, 1 when there was glass, else 0
@@ -2669,7 +2669,7 @@ int Func_57ee60(CVector* pos, CVector* out, float radius, bool fade) {
         unsigned short n = (unsigned short)count;
         for (CEntity** o = objs; n; o++, n--) {
             CEntity* e = *o;
-            if (!IsGlassBreakable(e))
+            if (!IsTag(e))
                 continue;
             glass = true;
             if (!e->m_matrix) {
@@ -2677,7 +2677,7 @@ int Func_57ee60(CVector* pos, CVector* out, float radius, bool fade) {
                 e->m_placement.UpdateMatrix(e->m_matrix);
             }
             *out = e->m_matrix->up;
-            unsigned short a = (unsigned char)Func_4a3410(e);
+            unsigned short a = (unsigned char)GetTagAlpha(e);
             if (fade) {
                 int s = (short)a + gAlphaStep;
                 alpha = 0xff;
@@ -2686,7 +2686,7 @@ int Func_57ee60(CVector* pos, CVector* out, float radius, bool fade) {
             }
             if (a < 0xff && alpha == 0xff)
                 full = true;
-            Func_4a3340(e, (unsigned char)alpha);
+            SetTagAlpha(e, (unsigned char)alpha);
         }
         if (full)
             return 2;
@@ -3117,13 +3117,13 @@ void Func_582bd0(CEntity* e) {
     float hh;
     CVector p;
     int m = e->m_modelIndex;
-    if (m == gModel_93fdd0 || m == g_93fde8 || m == g_93fdec || m == gModelId_93fdf0 || m == g_93fdf4 || m == g_93fdf8 || m == g_93fdfc || m == g_93fe00 || m == g_93fe04 || m == g_93fe08 || m == g_93fe0c || m == gModelId_93fe10 || m == g_93fe14 || m == g_93fe18 || m == g_93fe1c || m == MI_BOLLARDLIGHT || m == gModelId_93fe94 || m == gModel_93fdd4 || m == MI_TELPOLE02 || m == gModelId_93feb0 || m == gModelId_93fea0)
+    if (m == MI_PARKINGMETER || m == g_93fde8 || m == g_93fdec || m == gModelId_93fdf0 || m == g_93fdf4 || m == g_93fdf8 || m == g_93fdfc || m == g_93fe00 || m == g_93fe04 || m == g_93fe08 || m == g_93fe0c || m == gModelId_93fe10 || m == g_93fe14 || m == g_93fe18 || m == MI_FIRE_HYDRANT || m == MI_BOLLARDLIGHT || m == gModelId_93fe94 || m == MI_PARKINGMETER2 || m == MI_TELPOLE02 || m == gModelId_93feb0 || m == gModelId_93fea0)
         goto ground;
     {
         CAtomicModelInfo* mi = (CAtomicModelInfo*)gModelInfos[m];
         if (mi->Func_4224b0())
             goto ground;
-        if (m != MI_SINGLESTREETLIGHTS1 && m != MI_SINGLESTREETLIGHTS2 && m != MI_SINGLESTREETLIGHTS3 && m != MI_TRAFFICLIGHTS_MIAMI && m != g_93fd88 && m != MI_TRAFFICLIGHTS_TWOVERTICAL && m != MI_TRAFFICLIGHTS_3 && m != MI_TRAFFICLIGHTS_4 && m != MI_TRAFFICLIGHTS_5 && m != MI_MLAMPPOST && m != MI_STREETLAMP1 && m != MI_STREETLAMP2)
+        if (m != MI_SINGLESTREETLIGHTS1 && m != MI_SINGLESTREETLIGHTS2 && m != MI_SINGLESTREETLIGHTS3 && m != MI_TRAFFICLIGHTS_MIAMI && m != MI_TRAFFICLIGHTS_VEGAS && m != MI_TRAFFICLIGHTS_TWOVERTICAL && m != MI_TRAFFICLIGHTS_3 && m != MI_TRAFFICLIGHTS_4 && m != MI_TRAFFICLIGHTS_5 && m != MI_MLAMPPOST && m != MI_STREETLAMP1 && m != MI_STREETLAMP2)
             goto done;
         hh = ColOf_582(e)->m_vecMax.z - ColOf_582(e)->m_vecMin.z;
         if (2.0 > hh)

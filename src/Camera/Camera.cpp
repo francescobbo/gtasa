@@ -400,15 +400,9 @@ static void SetTransitionTarget(CCam* active, CEntity* target) {
 
 static __forceinline void SetShakePreset(int i, float c14, int n, float kick) {
     CHandShaker* this_ = &gHandShaker[i];
-    this_->lim.x = 0.02f;
-    this_->lim.y = 0.02f;
-    this_->lim.z = c14;
-    this_->motion.x = 0.0002f;
-    this_->motion.y = 0.0002f;
-    this_->motion.z = 0.0001f;
-    this_->slow.x = 1.3f;
-    this_->slow.y = 1.3f;
-    this_->slow.z = 1.4f;
+    this_->lim = CVector(0.02f, 0.02f, c14);
+    this_->motion = CVector(0.0002f, 0.0002f, 0.0001f);
+    this_->slow = CVector(1.3f, 1.3f, 1.4f);
     this_->scaleReactionMin = 0.3f;
     this_->scaleReactionMax = 1.0f;
     this_->twitchFreq = n;
@@ -2248,14 +2242,15 @@ void CHandShaker::Reset() {
 void CHandShaker::Process(float t) {
     float* angles = &this->angX;
     float* limits = &this->lim.x;
-    float* speeds = &this->velX;
     float s[3];
+    // Matching note: the redundant parentheses below are no-ops for the math but add
+    // value-numbering temporaries, which steers MSVC 16.00's x87 operand order.
     for (int i = 0; i < 3; i++)
-        s[i] = fabs(angles[i] / limits[i]) * (this->scaleReactionMax - this->scaleReactionMin) + this->scaleReactionMin;
+        s[i] = (((fabs(angles[i] / limits[i]) * (this->scaleReactionMax - this->scaleReactionMin)))) + this->scaleReactionMin;
     // moving away from 0: damped (unrolled, one block per axis, as the original)
-    if ((this->angX > 0.0f && this->velX > 0.0f) || (this->angX < 0.0f && this->velX < 0.0f))
+    if ((angles[0] > 0.0f && this->velX > 0.0f) || (angles[0] < 0.0f && this->velX < 0.0f))
         s[0] *= this->slow.x;
-    if ((this->angY > 0.0f && this->velY > 0.0f) || (this->angY < 0.0f && this->velY < 0.0f))
+    if ((angles[1] > 0.0f && this->velY > 0.0f) || (angles[1] < 0.0f && this->velY < 0.0f))
         s[1] *= this->slow.y;
     if ((this->angZ > 0.0f && this->velZ > 0.0f) || (this->angZ < 0.0f && this->velZ < 0.0f))
         s[2] *= this->slow.z;
@@ -2264,40 +2259,60 @@ void CHandShaker::Process(float t) {
     float ry = this->motion.y, fy = (float)(rand() / 32767.0);
     float rx = this->motion.x, fx = (float)(rand() / 32767.0);
     float d[3];
-    d[0] = ((rx - 0.0f) * fx + 0.0f) * s[0];
-    d[1] = ((ry - 0.0f) * fy + 0.0f) * s[1];
-    d[2] = ((rz - 0.0f) * fz + 0.0f) * s[2];
+    // Matching note: nested parentheses (x87 operand-order temporaries, as above).
+    float q0 = ((((rx - 0.0f) * fx))) + 0.0f;
+    float q1 = (ry - 0.0f) * fy + 0.0f;
+    float q2 = (rz - 0.0f) * fz + 0.0f;
+    d[0] = q0 * s[0];
+    d[1] = q1 * s[1];
+    d[2] = q2 * s[2];
     if (this->angX > 0.0f)
-        d[0] *= -1.0f;
+        d[0] *= -1.0;
     if (this->angY > 0.0f)
-        d[1] *= -1.0f;
+        d[1] *= -1.0;
     if (this->angZ > 0.0f)
-        d[2] *= -1.0f;
-    this->velX += d[0];
-    this->velY += d[1];
-    this->velZ += d[2];
+        d[2] *= -1.0;
+    // Matching only: the named pointer gives this add an older frame key (x87 order).
+    float* px = &this->velX;
+    px[0] = px[0] + d[0];
+    this->velY = this->velY + d[1];
+    this->velZ = this->velZ + d[2];
     unsigned ms = (unsigned)(int)(gTimeStepNonClipped / 50.0 * 1000.0);
     float frames = ((float)ms / 33.333332f);
-    int n = (int)(this->twitchFreq * frames) - 1;
+    int maxTwitch = (int)(this->twitchFreq * frames);
     float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
-    if ((int)(r * n) + 1 == 2) {
+    if ((int)(r * (maxTwitch - 1)) + 1 == 2) {
         // a kick in [-+0x90, +0x90] on each axis
         float lz = -this->twitchVel, hz = this->twitchVel, gz = (float)(rand() / 32767.0);
         float ly = -this->twitchVel, hy = this->twitchVel, gy = (float)(rand() / 32767.0);
         float lx = -this->twitchVel, hx = this->twitchVel, gx = (float)(rand() / 32767.0);
-        this->velX += (hx - lx) * gx + lx;
-        this->velY += (hy - ly) * gy + ly;
-        this->velZ += (hz - lz) * gz + lz;
+        d[0] = (hx - lx) * gx + lx;
+        d[1] = (hy - ly) * gy + ly;
+        d[2] = (hz - lz) * gz + lz;
+        this->velX = d[0] + this->velX;
+        this->velY = this->velY + d[1];
+        this->velZ = this->velZ + d[2];
     }
-    for (int i = 0; i < 3; i++) {
-        float a = angles[i] + speeds[i] * frames;
-        angles[i] = a;
-        float lim = limits[i];
-        if (lim < a)
-            angles[i] = lim;
-        else if (-lim > a)
-            angles[i] = -lim;
-    }
+    CVector& vel = *(CVector*)&this->velX;
+    CVector delta = vel * frames;
+    float a = this->angX + delta.x;
+    this->angX = a;
+    a = this->angY + delta.y;
+    this->angY = a;
+    a = this->angZ + delta.z;
+    this->angZ = a;
+    if (this->angX > this->lim.x)
+        this->angX = this->lim.x;
+    else if (this->angX < -this->lim.x)
+        this->angX = -this->lim.x;
+    if (this->angY > this->lim.y)
+        this->angY = this->lim.y;
+    else if (this->angY < -this->lim.y)
+        this->angY = -this->lim.y;
+    if (this->angZ > this->lim.z)
+        this->angZ = this->lim.z;
+    else if (this->angZ < -this->lim.z)
+        this->angZ = -this->lim.z;
     this->resultMat.SetRotateXYZ(this->angX * t, this->angY * t, this->angZ * t);
 }
 
@@ -6256,6 +6271,7 @@ void CCamera::ProcessFOVLerpScript() {
 // matrix and its up by its roll (entries 1..5 get their parameters on the first call)
 // 0x523520
 void CCamera::ProcessShakeAtTime(float t) {
+    CCam* cam = &m_cams[m_nActiveCam];
     static char gInitShakeCams; // 0xbfd3c0 the table below set up
 
     if (!gInitShakeCams) {
@@ -6269,24 +6285,20 @@ void CCamera::ProcessShakeAtTime(float t) {
     CHandShaker* e = &gHandShaker[this->m_nShakeType];
     e->Process(this->m_fShakeIntensity); // sic: t is not used
     float roll = e->angZ * this->m_fShakeIntensity;
-    CVector* front = &m_cams[this->m_nActiveCam].m_vecFront;
-    CVector* up = &m_cams[this->m_nActiveCam].m_vecUp;
-    CVector tmp, side;
-    *front = (tmp = Multiply3x3_VM(*front, e->resultMat));
-    front->Normalise();
-    up->x = sin(roll);
-    up->y = 0.0f;
-    up->z = cos(roll);
-    side = (tmp = CrossProduct(*front, *up));
+    CVector temp = Multiply3x3_VM(cam->m_vecFront, e->resultMat);
+    cam->m_vecFront = temp;
+    cam->m_vecFront.Normalise();
+    cam->m_vecUp = CVector(sin(roll), 0.0f, cos(roll));
+    CVector side = CrossProduct(cam->m_vecFront, cam->m_vecUp);
     side.Normalise();
-    *up = (tmp = CrossProduct(side, *front));
-    if (front->x == 0.0f && front->y == 0.0f) {
-        front->x = 0.0001f;
-        front->y = 0.0001f;
+    cam->m_vecUp = CrossProduct(side, cam->m_vecFront);
+    if (cam->m_vecFront.x == 0.0f && cam->m_vecFront.y == 0.0f) {
+        cam->m_vecFront.x = 0.0001f;
+        cam->m_vecFront.y = 0.0001f;
     }
-    side = (tmp = CrossProduct(*front, *up));
+    side = CrossProduct(cam->m_vecFront, cam->m_vecUp);
     side.Normalise();
-    *up = (tmp = CrossProduct(side, *front));
+    cam->m_vecUp = CrossProduct(side, cam->m_vecFront);
 }
 
 // 0x5239e0

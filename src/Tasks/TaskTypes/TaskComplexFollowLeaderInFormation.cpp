@@ -28,7 +28,7 @@
 float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2);         // 0x54cae0 angle between points
 float LimitAngle(float a);                                                                // 0x54ca40
 bool NearestObjectOutlinePointToPed(CEntity* subject, CEntity* entity, CVector* closest); // 0x60f9f0
-void Func_611320(CPed* ped, CVector* target, CVector* out);                               // 0x611320 target moved clear of nearby entities
+void ComputeClearTarget(CPed* ped, CVector* target, CVector* out);                               // 0x611320 target moved clear of nearby entities
 
 // the entity's position plus the offset, moved clear of the entities near the ped
 // 0x6c2d40
@@ -41,7 +41,7 @@ void CEntitySeekPosCalculatorXYOffset::Compute(CPed* ped, CEntity* e, CVector* o
     t.x = p->x + offset.x;
     t.y = off->y + p->y;
     t.z = off->z + p->z;
-    Func_611320(ped, &t, out);
+    ComputeClearTarget(ped, &t, out);
 }
 
 // the entity's position plus radius at angle from its heading, moved clear of the entities near the ped
@@ -67,12 +67,12 @@ void CEntitySeekPosCalculatorRadiusAngleOffset::Compute(CPed* ped, CEntity* e, C
     t.x = p->x + dir.x;
     t.y = p->y + dir.y;
     t.z = p->z + dir.z;
-    Func_611320(ped, &t, out);
+    ComputeClearTarget(ped, &t, out);
 }
 
 // 0x6c2ec0
 void CEntitySeekPosCalculator::Func_6c2ec0(CPed* ped, CEntity* e, CVector* out) {
-    Func_611320(ped, e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement, out);
+    ComputeClearTarget(ped, e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement, out);
 }
 
 // free function, callee-clean (ret 0xc), no caller in the exe
@@ -82,7 +82,7 @@ bool __stdcall Func_6c2ef0(CEntity* subject, CEntity* entity, CVector* closest) 
 }
 
 // 0x6c2f10
-void CEntitySeekPosCalculatorFixedPos::Compute(CPed* ped, CEntity* e, CVector* out) { Func_611320(ped, &pos, out); }
+void CEntitySeekPosCalculatorFixedPos::Compute(CPed* ped, CEntity* e, CVector* out) { ComputeClearTarget(ped, &pos, out); }
 
 // 0x89c2f0 target: ??__EgGangFollowerOffsets@@YAXXZ
 // 0x89de10 target: ??__FgGangFollowerOffsets@@YAXXZ
@@ -517,7 +517,7 @@ CTask* CTaskComplexFollowPedFootsteps::ControlSubTask(CPed* p) {
                             d1.Normalise();
                             float dot = d2.x * d1.x + d1.y * d2.y + d2.z * d1.z;
                             if (dot >= 0.949999988079071)
-                                route->Remove_60d120(m_PointRoute->count - 1);
+                                route->Remove(m_PointRoute->count - 1);
                         }
                         m_PointRoute->Add_4939e0(&tp);
                     } else {
@@ -665,7 +665,7 @@ CTask* CTaskComplexFollowPedFootsteps::CreateSubTask(int type, CPed* p) {
     if (type < 901) {
         if (type == 900) {
             CVector pt = route->points[0];
-            route->Remove_60d120(0);
+            route->Remove(0);
             return new CTaskSimpleGoToPoint(m_MoveState, &pt, 0.01f, false, false);
         }
         if (type == 203)

@@ -36,8 +36,8 @@ extern int gScreenH;                                                     // 0xca
 void FontSetScale(float x, float y);                                     // (Font.cpp)
 void FontSetColor(CRGBA c);                                       // (Font.cpp)
 void FontSetFontStyle(unsigned char a);                                       // (Font.cpp)
-void Font_736d70(float a);                                               // (Font.cpp)
-void Font_736d90(float a);                                               // (Font.cpp)
+void FontSetWrapx(float a);                                               // (Font.cpp)
+void FontSetRightJustifyWrap(float a);                                               // (Font.cpp)
 void FontSetEdge(unsigned char edge);                                    // (Font.cpp)
 void FontSetOrientation(unsigned char a);                                       // (Font.cpp)
 void PrintString(float x, float y, const char* s);                       // (Font.cpp)
@@ -553,8 +553,8 @@ void DrawBarChart(float x, float y, unsigned short width, unsigned char height, 
         char s[16], g[16];
         sprintf(s, "%d%%", (int)progress);
         GxtStrcpy(s, g);
-        Font_736d70(x);
-        Font_736d90(end);
+        FontSetWrapx(x);
+        FontSetRightJustifyWrap(end);
         FontSetColor(CRGBA(0, 0, 0, color.a));
         FontSetEdge(0);
         FontSetFontStyle(1);

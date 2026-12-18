@@ -1,5 +1,19 @@
 # Next matching targets
 
+## Vehicle and player queue
+
+These are follow-up targets, separate from the frozen scope below. Scores
+come from the [large function inventory](large-nonmatching.tsv).
+
+| Address | Function | Baseline |
+|---|---|---:|
+| 0x6d8e40 | CAutomobile::PreRender | 15.4% |
+| 0x71be90 | CVehicle::DoVehicleLights | 16.9% |
+| 0x436da0 | SteerAICarWithPhysicsFollowPath | 15.6% |
+| 0x439140 | SteerAICarWithPhysics_OnlyMission | 20.2% |
+| 0x44dfa0 | CGarage::Update | 23.6% |
+| 0x5626e0 | CPlayerInfo::Process (player update) | 19.9% |
+
 ## Fixed completion scope
 
 [matching-scope.tsv](matching-scope.tsv) lists the **3,415 unique function

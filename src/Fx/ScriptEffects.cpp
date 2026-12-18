@@ -82,7 +82,7 @@ extern void* gCloudMaskedTex;
 bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear);
 void Func_74e580();
 extern CRGBAGlobal gFogCol;
-void Func_753b70();
+void InitSpriteBuffer();
 void FlushSpriteBatch();
 bool Func_54c250();
 extern unsigned short gClockSeconds;
@@ -151,14 +151,14 @@ __forceinline void FogBallsStep_72eda0();
 void UpdateFogBalls_72eda0();
 void RenderLowFog();
 void RenderVolumetricClouds();
-float Func_72f390();
+float GetSunSizeDiv10();
 void InitCoronas();
 void ShutdownCoronas();
-float Func_72f4d0();
+float GetDayNightBalance();
 void RenderCoronas();
 void UpdateCoronas();
-float FadeByCameraDist_730510(float x, float y, float unused, float r);
-void Func_731140();
+float FadeVectorLocation(float x, float y, float unused, float r);
+void DoSunAndMoon();
 void RenderCoronaReflections();
 void RenderSunReflection();
 void Func_7321d0();
@@ -205,8 +205,8 @@ extern float gWeatherA;
 extern float gCloudScroll_ccd9a8[3];
 extern char gCloudData_ccb778[0x15e];
 extern float gWeatherB;
-extern float gWeatherC_d0d048;
-extern float gRainbow_d0d034;
+extern float gExtraSunnyness;
+extern float gRainbow;
 extern float gMoonZOffset_94c41c;
 extern float gStarX_94c12c[9];
 extern float gStarZ_94c1e4[9];
@@ -250,13 +250,13 @@ extern RwTexture* gRoadSignFont;
 extern void* gRoadSignFontPixels;
 extern RwTexture* gPlateCharset;
 extern void* gPlateCharsetPixels;
-extern char gCoronaTexNames_94c510[10][0x1a];
-extern char gCoronaTexMasks_94c618[10][0x1a];
+extern char gCoronaSpriteNames[10][0x1a];
+extern char gCoronaSpriteMaskNames[10][0x1a];
 extern int gNumCoronas;
 extern CRegisteredCorona gCoronas_ccdfd8[64];
-extern CLensFlareDef gHeadlightFlares_94c720[27];
-extern CLensFlareDef gSunFlares_94c940[27];
-extern float gWetRoads_72f;
+extern CLensFlareDef gSunFlareDef[27];
+extern CLensFlareDef gHeadLightsFlareDef[27];
+extern float gHeadLightsSpectrum;
 extern int gCamChangedFrames_ccdfcc;
 extern unsigned gCamState_cceed8;
 extern float gSunDirs[16][3];
@@ -281,7 +281,7 @@ int gNumBirds; // 0xcc9edc name: Android CBirds::NumberOfBirds
 void* gCloudTex; // 0xcca0a8 name: Android gpCloudTex[0] (CClouds::Shutdown)
 void* gCloudHighTex; // 0xccb5e8
 void* gCoronaTextures[10]; // 0xccdf98
-extern unsigned char g_ccdfc8; // 0xccdfc8
+extern unsigned char gSunBlockedByClouds; // 0xccdfc8
 RwGlobals* gRwEngineInstance; // 0xd23664
 int g2dfxTxd_94beac = -1; // 0x94beac (-1 until looked up)
 char gScrFlags_cc5ed0[0x40]; // 0xcc5ed0

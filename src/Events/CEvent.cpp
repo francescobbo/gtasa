@@ -155,9 +155,9 @@ bool PoliceDontCareAboutCrimesAgainstPedType(int pedType); // 0x625400
 
 static inline CVector* EntityPos(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 
-int FindAttachedEntitySide_67e(CPed* ped, CPhysical* entity);                     // 0x60fa40
+int ComputeEntityHitSideOfPed(CPed* ped, CPhysical* entity);                     // 0x60fa40
 
-void GetObjectOutlinePlanes(float z, CEntity* e, CVector* normals, float* dists); // 0x60f550 box side planes
+void ComputeEntityBoundingBoxPlanes(float z, CEntity* e, CVector* normals, float* dists); // 0x60f550 box side planes
 
 void ReportCrime(int type, CEntity* victim, CPed* by); // 0x541920
 
@@ -1556,7 +1556,7 @@ CEventAttractor::~CEventAttractor() {
 
 // is the 2d effect one of the model's (model id at entity +0x22) effects of type 3?
 // 0x4b6cd0
-bool Func_4b6cd0(CEntity* entity, C2dEffect* effect) {
+bool EventAttractorIsEffectActive(CEntity* entity, C2dEffect* effect) {
     bool found = false;
     CBaseModelInfo* mi = gModelInfos[entity->m_modelIndex];
     for (int i = 0; i < mi->m_n2dfxCount; i++) {
@@ -1575,14 +1575,14 @@ bool CEventAttractor::AffectsPed(void* ped) {
         return false;
     if (GetEventType() == 27 && !m_entity)
         return false;
-    if (GetEventType() == 27 && !Func_4b6cd0(m_entity, m_2dEffect))
+    if (GetEventType() == 27 && !EventAttractorIsEffectActive(m_entity, m_2dEffect))
         return false;
     if (INTEL(ped)->FindTaskInAnySlot(0x4bf))
         return false;
     if (((CPed*)ped)->m_pedType == 6 && GetEventType() == 27) {
         if (FindPlayerWanted(-1)->m_WantedLevel)
             return false;
-        if (m_2dEffect->u.t3.b34 != 5 || !Func_62eac0(((CPed*)ped)->m_modelIndex, m_2dEffect->u.t3.name))
+        if (m_2dEffect->u.t3.b34 != 5 || !PedMICanBeCreatedAtThisAttractor(((CPed*)ped)->m_modelIndex, m_2dEffect->u.t3.name))
             return false;
     }
     CPedIntelligence* in = INTEL(ped); // a local: `lea ecx,[ecx+0x4]` for the task manager, not `add`
@@ -2103,7 +2103,7 @@ bool CEventInAir::AffectsPed(void* ped) {
         return false;
     if (((CPed*)ped)->m_attachedTo)
         return false;
-    if (!Func_60dae0((CPed*)ped))
+    if (!IsPedInAir((CPed*)ped))
         return false;
     return ALIVE(ped) ? true : false;
 }
@@ -2792,13 +2792,13 @@ bool CEventVehicleCollision::AffectsPed(void* p) {
     CTask* simple = ped->GetIntelligence()->GetTaskManager()->GetSimplestActiveTask();
     if (simple && Func_6399d0(simple)) {
         CVector* target = &((CTaskSimpleGoToPoint*)simple)->m_vecTargetPoint;
-        if (FindAttachedEntitySide_67e(ped, m_vehicle) == FindObjectOutlineSide(target, m_vehicle)) {
+        if (ComputeEntityHitSideOfPed(ped, m_vehicle) == FindObjectOutlineSide(target, m_vehicle)) {
             CVehicle* veh = m_vehicle;
             if (!veh->m_pTowingVehicle && !veh->m_pVehicleBeingTowed)
                 return false;
             CVector normals[4];
             float dists[4];
-            GetObjectOutlinePlanes(EntityPos(ped)->z, veh, normals, dists);
+            ComputeEntityBoundingBoxPlanes(EntityPos(ped)->z, veh, normals, dists);
             int targetInside = 0;
             int pedInside = 0;
             for (int i = 0; i < 4; i++) {

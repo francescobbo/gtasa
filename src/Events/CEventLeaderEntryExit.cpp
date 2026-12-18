@@ -29,16 +29,16 @@ extern int gEntryExitState;  // 0x9e22a4
 extern char gEntryExitsDisabled; // 0x9e2212
 
 extern char gBurglaryHousesEnabled; // 0x9e2210
-void Func_56be00(CVector* pos, float heading, int a2); // 0x56be00 (every caller pushes a third int, 0x20)
+void RequestObjectsInDirection(CVector* pos, float heading, int a2); // 0x56be00 (every caller pushes a third int, 0x20)
 
 void SetPedSlots(int* models);  // 0x40ce10
 void ReleaseSomePedSlots();            // 0x40cfd0
 
 extern int gNumberOfPedsInUseInterior;                 // 0x945cbc
-void Func_630f60(CVector pos, float param_4);           // 0x630f60 (the vector is copied as three dwords)
-void Func_6343d0(int count, CVector pos);               // 0x6343d0 (the vector is copied as three dwords: the original takes a CVector by value)
+void CreateWaitingCoppers(CVector pos, float param_4);           // 0x630f60 (the vector is copied as three dwords)
+void PopulateInterior(int count, CVector pos);               // 0x6343d0 (the vector is copied as three dwords: the original takes a CVector by value)
 extern CEntity* g_9e2218[32];    // 0x9e2218
-int Func_56ae40(CEntity** outEntities, float dist, RwMatrix* matrix); // 0x56ae40
+int GetObjectsInFrustum(CEntity** outEntities, float dist, RwMatrix* matrix); // 0x56ae40
 
 // 0x440b90
 CEventLeaderEntryExit::CEventLeaderEntryExit(CPed* ped) : CEventAreaCodes(ped) {}

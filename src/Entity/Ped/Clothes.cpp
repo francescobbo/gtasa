@@ -535,14 +535,14 @@ RpAtomic* Func_5bcae0(RpAtomic* a0, void* data) {
     return a0;
 }
 
-void FlushChannels_40f660();                                                             // 0x40f660
+void FlushChannels();                                                             // 0x40f660
 extern int gMaxEntrySize;                                                                     // 0x95c88c
 
 // reloads a clump from the streaming buffer: the old clump's atomics are visited first, then it is destroyed
 // 0x5bcb00
 RpClump* Func_5bcb00(RpClump* clump) {
     RwFrame* p = clump->object.parent;
-    FlushChannels_40f660();
+    FlushChannels();
     CVector vec(0.0f, 0.0f, 0.0f);
     RwFrameScale(p, &vec, rwCOMBINEREPLACE);
     RwCameraBeginUpdate(gRwCamera);

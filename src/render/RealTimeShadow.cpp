@@ -135,27 +135,27 @@ int Func_7450d0(float x0, float y0, float x1, float y1, float z, float rhw, floa
 int Func_7450d0(float x0, float y0, float x1, float y1, float z, float rhw, float o);
 void CalcClumpBoundingSphere_761e80(RwObject* clump, float* sphere, char useLtm);
 extern unsigned char gPlayerIndex;
-void StoreRealTimeShadow_747400(CPhysical* e, float a2, float a3, float a4, float a5, float a6, float a7);
+void StoreRealTimeShadow(CPhysical* e, float a2, float a3, float a4, float a5, float a6, float a7);
 extern unsigned short gScanCode;
-void ReserveShadowBatch_747a70(int nIdx, int nVerts, unsigned short** idx, CIm3DVertex** verts);
-void CommitShadowBatch_746f10();
+void ReserveShadowBatch(int nIdx, int nVerts, unsigned short** idx, CIm3DVertex** verts);
+void CommitShadowBatch();
 void ColModelGetTrianglePlanes(class CColModel* col);
 extern CSurfaceInfos gSurfaceInfos;
 bool TestSphereTriangle(const float* s, const CCompressedVector* verts, const CColTriangle* tri, const CColTrianglePlane* plane);
 void ClearScanCodes();
 extern char gCutsceneRunning;
 extern float gWeatherA;
-void Func_753b70();
+void InitSpriteBuffer();
 void FlushSpriteBatch();
 bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear);
 bool CanUseStencilShadows();
 extern float gSunDirs[16][3];
 extern float gShadowSideX[16];
 extern float gShadowSideY[16];
-extern CPermanentShadow gPermShadows_ce5b30[48];
+extern CPermanentShadow aPermanentShadows[48];
 float BlendLightingNibbles(unsigned char packed, float scale);
 extern CPolyBunch* gShadowPolyFree;
-extern short gShadowIndices_cdb2b8[24];
+extern short ShadowIndexList[24];
 CVector* FindPlayerCoors(CVector* out, int player);
 bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b);
 void AddWaveToResultAtGrid(int x, int y, float* z, float a, float b);
@@ -215,29 +215,29 @@ void SaveRenderStates();
 void SetRenderStates();
 void RestoreRenderStates();
 void ShutdownShadows();
-void GeneratePolysForStaticShadow_74af30(short i);
+void GeneratePolysForStaticShadow(short i);
 void RenderFogEffect();
-void StoreShadowForPole_74c090(CEntity* e, float x, float y, float z, float height, float width, int id);
+void StoreShadowForPole(CEntity* e, float x, float y, float z, float height, float width, int id);
 void UpdateStaticShadows();
-void SetRenderStatesForShadowType_746a20(unsigned char type);
-void Func_746ee0();
-void CommitShadowBatch_746f10();
-void GetShadowColour_746fc0(char type, unsigned char light, unsigned char r, unsigned char g, unsigned char b, unsigned char* ro, unsigned char* go, unsigned char* bo);
-void ReserveShadowBatch_747a70(int nIdx, int nVerts, unsigned short** idx, CIm3DVertex** verts);
+void SetRenderModeForShadowType(unsigned char type);
+void TidyUpShadows();
+void CommitShadowBatch();
+void AffectColourWithLighting(char type, unsigned char light, unsigned char r, unsigned char g, unsigned char b, unsigned char* ro, unsigned char* go, unsigned char* bo);
+void ReserveShadowBatch(int nIdx, int nVerts, unsigned short** idx, CIm3DVertex** verts);
 void RenderStaticShadows();
 void Func_746350(int);
 void InitShadows();
-void Func_746e20(float x, float y, float a, float* o0, float* o1, float* o2, float* o3, float* o4, float* o5);
+void CalcPedShadowValues(float x, float y, float a, float* o0, float* o1, float* o2, float* o3, float* o4, float* o5);
 void StoreCarLightShadows();
 void RenderStoredShadows();
 void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind);
 void StoreShadowForPedObject(CEntity* entity, float offsetX, float offsetY, float frontX, float frontY, float sideX, float sideY);
-void StoreRealTimeShadow_747400(CPhysical* ent, float a2, float a3, float a4, float a5, float a6, float a7);
-void Func_746ac0(float x0, float x1, float y0, float y1);
+void StoreRealTimeShadow(CPhysical* ent, float a2, float a3, float a4, float a5, float a6, float a7);
+void RemoveOilInArea(float x0, float x1, float y0, float y1);
 void UpdatePermanentShadows();
 void InitRtShadowRange_89cda0();
 
-extern CStaticShadow gStaticShadows_ce4f30[48];
+extern CStaticShadow aStaticShadows[48];
 extern CIm2DVertex gCameraRasterQuad[4];
 extern char gHeatHazeFX;
 extern unsigned char g_cdb201_d;
@@ -270,7 +270,7 @@ extern float gHeatHazeAmount_cdb1f8_pfx;
 extern char gPfxFade;
 extern int g_94d224;
 extern unsigned gScanlineCol_94d22c;
-extern CPointLight gPointLights_cda010[32];
+extern CPointLight gPointLights[32];
 extern int gNumPointLights;
 extern int gQualityMode;
 extern int gQualityModeMade;
@@ -326,8 +326,8 @@ extern char g_cdb1ff;
 extern int gRainGrainLevel_cdb248;
 extern char gGrain_cdb1da;
 extern int gGrainAlpha_94d1c4;
-extern float gHeatHazeTc_d0d02c;
-extern float gHeatHazeTcAmount_d0d028;
+extern float gHeatHaze;
+extern float gHeatHazeFXControl;
 extern float gUnderWaterLevel;
 extern char gUnderWaterFade_94d236;
 extern float gUnderWaterFadeDist_94d270;
@@ -344,22 +344,22 @@ extern char gPhotoPending_cdb241;
 extern char gPhotoSave_cdb240;
 extern int gShadowGradientFrom_94d360;
 extern int gShadowGradientTo_94d364;
-extern float gFogSizes_94d190[8];
+extern float gFogSizes[8];
 extern CPolyBunch* gShadowPolyFree;
-extern int gReservedIndices_cdb320;
-extern int gReservedVerts_cdb324;
-extern short gShadowIndices_cdb2b8[24];
-extern CVector gShadowQuad_ce6790[4];
-extern CVector gClipPtsA_ce66a0[10];
-extern CVector gClipTexA_ce65b0[10];
-extern CVector gClipPtsB_ce6718[10];
-extern CVector gClipTexB_ce6628[10];
-extern CPolyBunch gShadowPolys_cdbcf0[360];
-extern CRegisteredShadow gShadowsToRender_cdb330[48];
-extern unsigned short gNumShadowsToRender_cdb2ec;
+extern int IndicesToBeStored;
+extern int VerticesToBeStored;
+extern short ShadowIndexList[24];
+extern CVector gShadowQuad[4];
+extern CVector gClipPtsA[10];
+extern CVector gClipTexA[10];
+extern CVector gClipPtsB[10];
+extern CVector gClipTexB[10];
+extern CPolyBunch aPolyBunches[360];
+extern CRegisteredShadow asShadowsStored[48];
+extern unsigned short ShadowsStoredToBeRendered;
 extern float gRtShadowRange2;
-extern float gRtShadowFade_94d39c;
-extern CPermanentShadow gPermShadows_ce5b30[48];
+extern float MAX_DISTANCE_PED_SHADOWS;
+extern CPermanentShadow aPermanentShadows[48];
 extern float g_94d184;
 
 // Ownership inferred from monotone .bss order between surrounding globals.
@@ -375,7 +375,7 @@ CRealTimeShadowManager gRealTimeShadows; // 0xcdb260 (its cameras: 0xcdb2a4 and 
 float gShadowDisplacementX[16]; // 0xc0d0a8 name: Android CTimeCycle::m_fShadowDisplacementX
 float gShadowDisplacementY[16]; // 0xc0d068 name: Android CTimeCycle::m_fShadowDisplacementY (arrays in reverse Android order; argument order of StoreShadowForPedObject)
 float gShadowFrontX[16]; // 0xc0d1a8 name: Android CTimeCycle::m_fShadowFrontX (next to gShadowFrontY; first front argument of StoreShadowForPedObject)
-float gShadowFrontY[16]; // 0xc0d168 name: Android CTimeCycle::m_fShadowFrontY (StoreRealTimeShadow argument order)
+float gShadowFrontY[16]; // 0xc0d168 name: Android CTimeCycle::m_fShadowFrontY (the real-time shadow store function argument order)
 float gShadowSideX[16]; // 0xc0d128 name: Android CTimeCycle::m_fShadowSideX
 float gShadowSideY[16]; // 0xc0d0e8 name: Android CTimeCycle::m_fShadowSideY
 void* gShadowTextures[12]; // 0xcdb2f0 car, ped, heli, bike, rcbaron, exp, headlight(1), blood, hand, wincrack, lamp
@@ -618,7 +618,7 @@ CShadowCamera* CRealTimeShadow::GetCam() { return &cam; }
 RwTexture* CRealTimeShadow::GetTexture() { return blur ? blurCam.texture : cam.texture; }
 
 // 0x7450b0
-RwRaster* CRealTimeShadow::Func_7450b0(unsigned char* a) {
+RwRaster* CRealTimeShadow::DrawOutlineBorder(unsigned char* a) {
     if (blur)
         return blurCam.DrawBorder(a);
     return cam.DrawBorder(a);
@@ -1095,7 +1095,7 @@ CRealTimeShadow* CRealTimeShadowManager::GetRealTimeShadow(CPhysical* e) {
     return sh;
 }
 
-void StoreRealTimeShadow_747400(CPhysical* e, float a2, float a3, float a4, float a5, float a6, float a7); // 0x747400
+void StoreRealTimeShadow(CPhysical* e, float a2, float a3, float a4, float a5, float a6, float a7); // 0x747400
 // the 16 shadows deleted, the cameras released
 // 0x746170
 void CRealTimeShadowManager::Shutdown() {
@@ -1144,23 +1144,23 @@ void CRealTimeShadowManager::Update() {
         }
         shadows[i]->Update();
         int t = gTimeCycleIndex;
-        StoreRealTimeShadow_747400(shadows[i]->owner, gShadowDisplacementX[t], gShadowDisplacementY[t], gShadowFrontX[t], gShadowFrontY[t],
+        StoreRealTimeShadow(shadows[i]->owner, gShadowDisplacementX[t], gShadowDisplacementY[t], gShadowFrontX[t], gShadowFrontY[t],
                                    gShadowSideX[t], gShadowSideY[t]);
     }
     for (int i = 0; i < 16; i++)
         shadows[i]->field_4 = 0;
 }
 
-// static shadows (48 of 0x40 at 0xce4f30, gStaticShadows_ce4f30's records)
+// static shadows (48 of 0x40 at 0xce4f30, aStaticShadows's records)
 extern unsigned short gScanCode;                     // 0xc100c0
 void CastShadowEntityXY(CEntity* e, float minX, float minY, float maxX, float maxY, CVector* pos, float fx, float fy,
                                float sx, float sy, int intensity, int r, int g, int b, float zDist, float scale,
                                CPolyBunch** polys, char* light, int type);
-void CastRtShadowOnEntity_749840(CEntity* e, CVector* pos, float fx, float fy, float sx, float sy, int r, int g, int b,
+void CastRtShadowOnEntity(CEntity* e, CVector* pos, float fx, float fy, float sx, float sy, int r, int g, int b,
                                  int a, float zDist, float scale, CPolyBunch** polys, CRealTimeShadow* shadow, char* unk);
 // the next not yet scanned entity of the list that is in the current area, collides, (+0x1e bit 0 off) and
 // whose bounds overlap the rectangle and the z range [pos.z - zDist, pos.z]; else 0
-CEntity* NextShadowEntity_749(CPtrNode*& n, float minX, float minY, float maxX, float maxY, CVector* pos,
+CEntity* NextShadowEntity(CPtrNode*& n, float minX, float minY, float maxX, float maxY, CVector* pos,
                                   float zDist, bool upright, bool skip1e = true) {
     while (n) {
         CEntity* e = (CEntity*)n->item;
@@ -1209,7 +1209,7 @@ void CRealTimeShadowManager::DoShadowThisFrame(CPhysical* e) {
 // 0x746350
 void Func_746350(int) {} // empty; its callers push one argument and pop it (0x443481, 0x489d20)
 
-extern short gShadowIndices_cdb2b8[24];    // 0xcdb2b8
+extern short ShadowIndexList[24];    // 0xcdb2b8
 extern CPolyBunch* gShadowPolyFree;        // 0xcdb2e8
 
 // static shadow polygons on the upright entities of a sector list
@@ -1239,7 +1239,7 @@ extern int g_94d224;                    // 0x94d224
 
 // 0x89cda0
 void InitRtShadowRange_89cda0() {
-    gRtShadowRange2 = gRtShadowFade_94d39c * gRtShadowFade_94d39c;
+    gRtShadowRange2 = MAX_DISTANCE_PED_SHADOWS * MAX_DISTANCE_PED_SHADOWS;
 }
 
 // 0x89e040 target: ??__FgRealTimeShadows@@YAXXZ

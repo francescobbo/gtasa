@@ -163,10 +163,10 @@ bool IsSlowMotionActive() {
 }
 
 // 0x57a900
-void Func_57a900() { gUserPause = 1; }
+void StartUserPause() { gUserPause = 1; }
 
 // 0x57a910
-void Func_57a910() { gUserPause = 0; }
+void EndUserPause() { gUserPause = 0; }
 
 // per-frame timer update: frame rate, time history, then the clock (scaled unless paused)
 // 0x57a920
@@ -209,14 +209,14 @@ const char* CPlaceName::GetForMap(float x, float y) {
     return zone->Func_585a00();
 }
 
-void Func_594c80(const char*, int); // 0x594c80
+void SetZoneName(const char*, int); // 0x594c80
 
 // 0x57ab70
 void CPlaceName::Func_57ab70() {
     const char* name; // sic: read uninitialised when there is no zone
     if (m_pZone)
         name = m_pZone->Func_585a00();
-    Func_594c80(name, 0);
+    SetZoneName(name, 0);
 }
 
 DWORD RsTimer(); // 0x637260: time in ms

@@ -88,7 +88,7 @@ extern CSprite2d gScriptSprites[0x80]; // 0xb0c4c0
 extern CRunningScript gScriptsArray[0x60]; // 0xb02da0: 0x60 running scripts of 0xe0
 
 float FindGroundZFor2DCoord(float x, float y);                          // 0x5829f0
-void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e); // 0x48bfe0
+void ClearSpaceForMissionEntity(const CVector* pos, CEntity* e); // 0x48bfe0
 
 extern char gFadeInAfterMission; // 0xabb8f7
 
@@ -186,7 +186,7 @@ void HighlightImportantArea(intptr_t id, float x1, float y1, float x2, float y2,
 void WorldAdd(class CEntity* e);                                                           // 0x57c410
 float FindGroundZFor2DCoord(float x, float y);                                             // 0x5829f0
 // commands 100-199; written lazily: a command not written yet stops at its original case label
-char Func_4317b0_41e(CEntity* v, CVector* destination, int, int water); // 0x4317b0
+char JoinCarWithRoadSystemGotoCoors(CEntity* v, CVector* destination, int, int water); // 0x4317b0
 void JoinCarWithRoadSystem(CVehicle* v);                                // 0x4314d0
 class CBoat;
 
@@ -505,9 +505,9 @@ void CMissionCleanup::Process() {
     gPedGroups[grp].intel.Func_612d90(-1);
     gPedGroups[grp].membership.m_separationRange = 120.0f; // 0xc967ac = gPedGroups[grp] + 0x2c (membership +0x24)
     gPlayerInfos[0].m_ped->m_playerData->m_nPlayerFlags &= ~0x100u;
-    ((CPed*)gPlayerInfos[0].m_ped)->Func_629740(0);
-    ((CPed*)gPlayerInfos[0].m_ped)->Func_6298c0(0);
-    ((CPed*)gPlayerInfos[0].m_ped)->Func_627140();
+    ((CPed*)gPlayerInfos[0].m_ped)->ForceGroupToAlwaysFollow(0);
+    ((CPed*)gPlayerInfos[0].m_ped)->ForceGroupToNeverFollow(0);
+    ((CPed*)gPlayerInfos[0].m_ped)->MakePlayerGroupReappear();
     gPlayerInfos[0].m_ped->m_playerData->m_nScriptLimitToGangSize = 0x63;
     gPlayerInfos[0].m_ped->m_fireDmgMult = 1.0f;
     // the original stores these as one word (0x46d6b5)

@@ -11,8 +11,8 @@ struct CCullZone {
     short zBottom, zTop; // +0xc
     unsigned short flags; // +0x10
     CVector* FindCenter(CVector* out);                    // 0x75fea0 the zone's centre (written to out, returned)
-    void Func_75ff20(CVector* lo, CVector* hi);            // 0x75ff20 the zone's bounding box (min, max)
-    bool Func_760010(float x, float y, float z);           // 0x760010 is (x, y, z) inside the zone
+    void FindBoundingBox(CVector* lo, CVector* hi);            // 0x75ff20 the zone's bounding box (min, max)
+    bool IsPointWithin(float x, float y, float z);           // 0x760010 is (x, y, z) inside the zone
 };
 typedef char CCullZone_size_check[sizeof(CCullZone) == 0x12 || sizeof(void*) != 4 ? 1 : -1];
 // a mirror zone: a cull zone with the mirror plane's v and normal

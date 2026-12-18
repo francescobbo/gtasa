@@ -13,7 +13,7 @@
 #include "Placeable.h"
 #include <math.h>
 #include "Timer.h"
-float gSpeeds_91e754[3] = {1.08f, 1.0f, 0.92f}; // 0x91e754
+float gfRocketFrequencyVariations[3] = {1.08f, 1.0f, 0.92f}; // 0x91e754
 float g_91e76c = 0.0004f; // 0x91e76c
 // 0x91e778..0x91e787 are four scalars, not an array: +4 is a float (3.3f) between the times
 // names (this block, gFogHorn*/gWaterfall* below, gAmbience*): Android CAEGlobalWeaponAudioEntity::ServiceAmbientGunFire's
@@ -78,17 +78,12 @@ __forceinline static CVector* CamPos_4e9() {
     return c->m_matrix ? &c->m_matrix->pos : (CVector*)&c->m_placement;
 }
 static inline CVector* PlPos_4e9(CPlaceable* p) { return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement; }
-__forceinline static CVector* PosZ_4e9(CPlaceable* p) {
-    CVector* r = &p->m_matrix->pos;
-    if (!p->m_matrix)
-        r = (CVector*)&p->m_placement;
-    return r;
+static inline float Min_4e9(float a, float b) {
+    if (a < b)
+        return a;
+    return b;
 }
-__forceinline static float Dist2_4e9(CVector* a, CVector* b) {
-    CVector d = CVector(a->x - b->x, a->y - b->y, a->z - b->z);
-    return d.MagnitudeSqr();
-}
-// the per-frame ambience state machine at 0xbf098c (0 idle, 1 gunfire burst, 2-4 the gate sound, 5 the plane)
+
 // distant gunfire of weapon type 0x13 / 0x14 at the entity: the next of three speeds (+0xa4), bank 0x8f
 // slot 5 sfx 0x44, with the crackle (bank 0x8a slot 0x13, sfx 0x1a) when loaded
 // 0x4e9b60
@@ -107,7 +102,7 @@ void CAEGlobalWeaponAudioEntity::ProjectileFire(int type, CEntity* entity, int e
             }
             CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
             CAESound* sound = &m_Sound;
-            sound->Initialise(5, 0x44, this, *p, (float)(vol - 8.0), 3.0f, gSpeeds_91e754[i], 1.0f, false,
+            sound->Initialise(5, 0x44, this, *p, (float)(vol - 8.0), 3.0f, gfRocketFrequencyVariations[i], 1.0f, false,
                               0x80, 0.02f, 0);
             sound->RegisterWithPhysicalEntity((CEntity*)e);
             AESoundManager.RequestNewSound(sound);
@@ -116,7 +111,7 @@ void CAEGlobalWeaponAudioEntity::ProjectileFire(int type, CEntity* entity, int e
                 return;
             }
             p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
-            sound->Initialise(0x13, 0x1a, this, *p, vol, 3.0f, (float)(gSpeeds_91e754[i] * 1.25),
+            sound->Initialise(0x13, 0x1a, this, *p, vol, 3.0f, (float)(gfRocketFrequencyVariations[i] * 1.25),
                               1.0f, false, 0x80, 0.02f, 0);
             sound->RegisterWithPhysicalEntity((CEntity*)e);
             AESoundManager.RequestNewSound(sound);
@@ -124,12 +119,15 @@ void CAEGlobalWeaponAudioEntity::ProjectileFire(int type, CEntity* entity, int e
     }
 }
 
+// Ambience states at 0xbf098c are idle (0), gunfire (1), the two foghorns and their delay (2-4), and waterfall (5).
 // 0x4e9d60
 void CAEGlobalWeaponAudioEntity::Service() {
     if (!(gAmbienceStaticInitFlags & 1)) {
         gAmbienceStaticInitFlags |= 1;
         gAmbienceLastTime = gTimeMs;
     }
+    CVector playerPos;
+    float magnitude;
     CAESound s;
     if (!(gAmbienceStaticInitFlags & 2)) {
         gFogHornPosition.x = -2683.0f;
@@ -164,6 +162,8 @@ void CAEGlobalWeaponAudioEntity::Service() {
     // sic: the first call (0x513970 inside 0x513b50) comes before the entity exists, with this == 0, so
     // this is only read where the original reads it
 #define PLANE (this->m_Physical)
+    float fogDistanceSqr;
+    float waterfallDistanceSqr;
     switch (gAmbienceState) {
         case 0:
             if (gWeatherRegion == 1) {
@@ -172,16 +172,15 @@ void CAEGlobalWeaponAudioEntity::Service() {
                 ((CPlaceable*)PLANE)->SetPosnV(CamPos_4e9());
                 float a = RandomFloat(0.0f, TWO_PI);
                 float r = RandomFloat(40.0f, 80.0f);
-                CPlaceable* plane = (CPlaceable*)PLANE;
-                PlPos_4e9(plane)->x += cosf(a) * r;
-                PlPos_4e9(plane)->y += sinf(a) * r;
-                float z = PosZ_4e9(plane)->z;
-                PosZ_4e9(plane)->z = (z < 20.0f) ? z : 20.0f;
+                PlPos_4e9(PLANE)->x += cosf(a) * r;
+                PlPos_4e9(PLANE)->y += r * sinf(a);
+                PlPos_4e9(PLANE)->z = Min_4e9(PlPos_4e9(PLANE)->z, 20.0f);
                 gAmbienceState = 1;
                 PickAmbientGunFire(&gAmbientGunShots, &gAmbientGunWeapon, &gAmbientGunDelay);
             } else if (gWeatherRegion != 3) {
-                if (gWeatherRegion != 4 && 0.5f <= gLowFog && !(CTimer::m_FrameCounter & 0x3ff)) {
-                    if (Dist2_4e9(CamPos_4e9(), &gFogHornPosition) < gFogHornRadiusSqr && AEAudioHardware.IsSoundBankLoaded(0x3b, 0) && !gGateSound) {
+                if (gWeatherRegion != 4 && gLowFog >= 0.5f && !(CTimer::m_FrameCounter & 0x3ff)) {
+                    fogDistanceSqr = (*CamPos_4e9() - gFogHornPosition).MagnitudeSqr();
+                    if (fogDistanceSqr < gFogHornRadiusSqr && AEAudioHardware.IsSoundBankLoaded(0x3b, 0) && !gGateSound) {
                         s.Initialise(0x11, 0xd, this, gFogHornPosition, gFogHornVolume, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
                         (&s)->m_Speed = gFogHornFreq;
                         s.SetRollOffFactor(gFogHornRollOff);
@@ -192,7 +191,8 @@ void CAEGlobalWeaponAudioEntity::Service() {
                     }
                 }
             } else {
-                if (Dist2_4e9(CamPos_4e9(), &gWaterfallPosition2) < gWaterfallRadiusSqr && AEAudioHardware.IsSoundBankLoaded(0x27, 2) && !gPlaneSounds[0] && !gPlaneSounds[1] && !gPlaneSounds[2]) {
+                waterfallDistanceSqr = (*CamPos_4e9() - gWaterfallPosition2).MagnitudeSqr();
+                if (waterfallDistanceSqr < gWaterfallRadiusSqr && AEAudioHardware.IsSoundBankLoaded(0x27, 2) && !gPlaneSounds[0] && !gPlaneSounds[1] && !gPlaneSounds[2]) {
                     s.Initialise(2, 3, this, gWaterfallPosition1, gWaterfallVolume, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
                     (&s)->m_Speed = gWaterfallFreq;
                     s.SetRollOffFactor(gWaterfallRollOff);
@@ -213,43 +213,48 @@ void CAEGlobalWeaponAudioEntity::Service() {
             }
             break;
         case 1: {
-            if (gTimeMs < gAmbientGunDelay + gAmbienceLastTime)
+            if (gAmbientGunDelay + gAmbienceLastTime > gTimeMs)
                 break;
             CVector pc;
-            CVector* p = FindPlayerCoors(&pc, -1);
-            CVector* q = PlPos_4e9(PLANE);
-            CVector d = CVector(p->x - q->x, p->y - q->y, p->z - q->z);
-            if (24.0f < (&d)->Magnitude()) {
+            playerPos = *FindPlayerCoors(&pc, -1);
+            playerPos -= *PlPos_4e9(PLANE);
+            magnitude = playerPos.Magnitude();
+            if (magnitude <= 24.0f) {
+                gAmbienceState = 0;
+            } else {
                 PLANE->m_typeStatus = PLANE->m_typeStatus & 0xfe | 6;
                 AudioEngine.ReportWeaponEvent(0x91, gAmbientGunWeapon, (CEntity*)PLANE);
-                if (--gAmbientGunShots) {
-                    if (gAmbientGunWeapon == 0x16)
-                        gAmbientGunDelay = RandomTrackIndex(500, 0x4b0);
-                    else if (gAmbientGunWeapon == 0x1e)
-                        gAmbientGunDelay = RandomTrackIndex(0x5a, 0x1c2);
-                    gAmbienceLastTime = gTimeMs;
-                    break;
-                }
-                if (RandomRange(0, 100) < 0x28) {
-                    PickAmbientGunFire(&gAmbientGunShots, &gAmbientGunWeapon, &gAmbientGunDelay);
-                    gAmbienceLastTime = gTimeMs;
-                    break;
+                if (--gAmbientGunShots == 0) {
+                    if (RandomRange(0, 100) < 0x28)
+                        PickAmbientGunFire(&gAmbientGunShots, &gAmbientGunWeapon, &gAmbientGunDelay);
+                    else
+                        gAmbienceState = 0;
+                } else {
+                    switch (gAmbientGunWeapon) {
+                        case 0x1e:
+                            gAmbientGunDelay = RandomTrackIndex(0x5a, 0x1c2);
+                            break;
+                        case 0x16:
+                            gAmbientGunDelay = RandomTrackIndex(500, 0x4b0);
+                            break;
+                    }
                 }
             }
-            gAmbienceState = 0;
             gAmbienceLastTime = gTimeMs;
             break;
         }
         case 2:
-            if (gFogHornLength + gAmbienceLastTime < gTimeMs) {
+            if (gTimeMs > gFogHornLength + gAmbienceLastTime) {
                 if (gGateSound)
                     gGateSound->StopSound();
                 gAmbienceState = 3;
                 break;
             }
-            goto fade;
+            if (gTimeMs > gFogHornFullVolumeLength + gAmbienceLastTime && gGateSound)
+                gGateSound->m_Volume -= gFogHornVolumeDec;
+            break;
         case 3:
-            if (gSecondFogHornDelay + gAmbienceLastTime < gTimeMs && AEAudioHardware.IsSoundBankLoaded(0x3b, 0) && !gGateSound) {
+            if (gTimeMs > gSecondFogHornDelay + gAmbienceLastTime && AEAudioHardware.IsSoundBankLoaded(0x3b, 0) && !gGateSound) {
                 s.Initialise(0x11, 0xd, this, gFogHornPosition2, gFogHornVolume, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
                 (&s)->m_Speed = gFogHornFreq2;
                 s.SetRollOffFactor(gFogHornRollOff);
@@ -260,18 +265,18 @@ void CAEGlobalWeaponAudioEntity::Service() {
             }
             break;
         case 4:
-            if (gFogHornLength + gAmbienceLastTime < gTimeMs) {
+            if (gTimeMs > gFogHornLength + gAmbienceLastTime) {
                 if (gGateSound)
                     gGateSound->StopSound();
                 gAmbienceState = 0;
                 break;
             }
-        fade:
-            if (gFogHornFullVolumeLength + gAmbienceLastTime < gTimeMs && gGateSound)
+            if (gTimeMs > gFogHornFullVolumeLength + gAmbienceLastTime && gGateSound)
                 gGateSound->m_Volume -= gFogHornVolumeDec;
             break;
         case 5:
-            if (gWeatherRegion == 3 && !(gWaterfallRadiusSqr < Dist2_4e9(CamPos_4e9(), &gWaterfallPosition2)))
+            waterfallDistanceSqr = (*CamPos_4e9() - gWaterfallPosition2).MagnitudeSqr();
+            if (gWeatherRegion == 3 && !(waterfallDistanceSqr > gWaterfallRadiusSqr))
                 break;
             for (int i = 0; i < 3; i++)
                 if (gPlaneSounds[i])
@@ -284,20 +289,20 @@ void CAEGlobalWeaponAudioEntity::Service() {
 
 // the weapon events 0x91..0x95 to their handlers (0x91 / 0x95, 0x92 / 0x93, 0x94)
 // 0x4ea6f0
-void CAEGlobalWeaponAudioEntity::AddAudioEvent(int event, int a1, CEntity* a2) {
-    if (!a2)
+void CAEGlobalWeaponAudioEntity::AddAudioEvent(int event, int weaponType, CEntity* physical) {
+    if (!physical)
         return;
     switch (event) {
         case 0x91:
         case 0x95:
-            WeaponFire(a1, a2, event);
+            WeaponFire(weaponType, physical, event);
             return;
         case 0x92:
         case 0x93:
-            WeaponReload(a1, a2, event);
+            WeaponReload(weaponType, physical, event);
             return;
         case 0x94:
-            ProjectileFire(a1, (CEntity*)((intptr_t)a2), event);
+            ProjectileFire(weaponType, (CEntity*)((intptr_t)physical), event);
     }
 }
 

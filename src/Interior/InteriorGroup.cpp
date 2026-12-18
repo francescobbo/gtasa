@@ -75,8 +75,8 @@ static inline void EnsureMatrix_5a74b0(CPlaceable* obj) {
     obj->AllocateMatrix();                                  // 0x560570
     obj->m_placement.UpdateMatrix((CMatrix*)obj->m_matrix); // 0x5600f0
 }
-int Func_62d160();                 // 0x62d160
-int Func_62ef20(short type);       // 0x62ef20 (Entity/Ped/PedPopulation.cpp)
+int PickGangToCreateMembersOf();                 // 0x62d160
+int ChooseGangOccupation(short type);       // 0x62ef20 (Entity/Ped/PedPopulation.cpp)
 int GetLoadedPedModel(int start);  // 0x4082b0
 extern unsigned int gBranchDraft_9433f8;
 static inline float Bits2F_5a74b0(unsigned int v) {
@@ -109,7 +109,7 @@ static float* Draft_PedBoxPos_5ae680(CPlaceable* ped) {
 static bool Draft_OutsideBox_5ae680(const float* mn, const float* mx, const float* v) {
     return mn[0] > v[0] || mx[0] < v[0] || mn[1] > v[1] || mx[1] < v[1] || mn[2] > v[2] || mx[2] < v[2];
 }
-extern float g_945314; // 0x945314
+extern float gArse1; // 0x945314
 static float BitsF_5a9920(unsigned int b) {
     union {
         unsigned int u;
@@ -555,8 +555,8 @@ void InteriorGroup_c::SetupHousePeds() {
     local_11 = 0;
     local_1c = (iVar3 < 0x33) + 1;
     fVar4 = local_20;
-    if (gCurrentZoneInfo != 0 && (fVar4 = Func_62d160(), local_20 = fVar4, fVar4 != 0.0f) &&
-        (iVar3 = Func_62ef20((int)fVar4 - 7), iVar3 >= 0)) {
+    if (gCurrentZoneInfo != 0 && (fVar4 = PickGangToCreateMembersOf(), local_20 = fVar4, fVar4 != 0.0f) &&
+        (iVar3 = ChooseGangOccupation((int)fVar4 - 7), iVar3 >= 0)) {
         local_11 = 1;
         local_18 = (float)(rand() & 0xffff) * (float)0.000030517578125;
         iVar3 = (int)(local_18 * 100.0);
@@ -579,7 +579,7 @@ void InteriorGroup_c::SetupHousePeds() {
                 }
                 iVar3 = GetLoadedPedModel(pedStart);
             } else {
-                iVar3 = Func_62ef20((int)fVar4 - 7);
+                iVar3 = ChooseGangOccupation((int)fVar4 - 7);
             }
             iVar7 = (int)this->m_numPeds;
             CPed* ped = AddPed(((CPedModelInfo*)gModelInfos[iVar3])->m_nPedType, iVar3,

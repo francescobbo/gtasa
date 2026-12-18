@@ -63,8 +63,8 @@
 #include "LinkList.h"
 #include "rw_api.h"
 #include "MenuMgr.h"
-extern unsigned short g_93fd80; // 0x93fd80
-extern unsigned short g_93fd88; // 0x93fd88
+extern unsigned short MI_TRAFFICLIGHTS_VERTICAL; // 0x93fd80
+extern unsigned short MI_TRAFFICLIGHTS_VEGAS; // 0x93fd88
 extern unsigned short MI_TRAFFICLIGHTS_TWOVERTICAL; // 0x93fd8c
 extern unsigned short MI_STREETLAMP1; // 0x93fdb0
 extern unsigned short MI_STREETLAMP2; // 0x93fdb4
@@ -136,7 +136,7 @@ extern unsigned short gModelId_93ffd4; // 0x93ffd4
 extern unsigned short g_93ffe0; // 0x93ffe0
 extern unsigned short gModelStereo; // 0x93fffc
 extern unsigned short gModelA; // 0x940000
-extern unsigned short g_940004; // 0x940004
+extern unsigned short MI_POOL_CUE_BALL; // 0x940004
 extern unsigned short gModelB; // 0x940008
 extern unsigned short gModelD; // 0x94000c
 unsigned short g_currFurnitureId; // 0xc384f0
@@ -179,19 +179,19 @@ void PopCurrentTxd();                         // 0x765ce0: pop
 bool LoadFontValues();                    // 0x735e20
 void FontSetScale(float a, float b);      // 0x736c00
 void Func_736c70(float a, float b);       // 0x736c70
-void Func_736c90(float a);                // 0x736c90
+void FontSetSlant(float a);                // 0x736c90
 void FontSetColor(CRGBA c);        // 0x736ca0
 void FontSetOrientation(unsigned char a); // 0x736ef0
 void FontSetJustify(unsigned char a); // 0x736ee0
-void Font_736d70(float a);                // 0x736d70
+void FontSetWrapx(float a);                // 0x736d70
 void FontSetCentreSize(float a);                // 0x736d80
 void FontSetBackground(unsigned char a, unsigned char b); // 0x736e90
-void Func_736eb0(CRGBA c);         // 0x736eb0
+void FontSetBackgroundColor(CRGBA c);         // 0x736eb0
 void FontSetProportional(unsigned char a); // 0x736e80
 void FontSetFontStyle(unsigned char a); // 0x736d30
-void Font_736d90(float a);                // 0x736d90
-void Func_736da0(float a);                // 0x736da0
-void Func_736e40(unsigned char a); // 0x736e40
+void FontSetRightJustifyWrap(float a);                // 0x736d90
+void FontSetAlphaFade(float a);                // 0x736da0
+void FontSetDropShadowPosition(unsigned char a); // 0x736e40
 extern bool gFontsLoaded;                 // 0xcd1c56
 int AddTxdSlot(const char* name);         // 0x7662c0
 bool LoadTxd(int slot, const char* path); // 0x7666f0

@@ -49,7 +49,7 @@ extern const int g_8ba7a8; // 0x8ba7a8 (.rdata int) defined in Tasks/TaskTypes/T
 
 bool Func_6399d0(CTask* task); // 0x6399d0
 
-int FindAttachedEntitySide_67e(CPed* ped, CPhysical* entity); // 0x60fa40
+int ComputeEntityHitSideOfPed(CPed* ped, CPhysical* entity); // 0x60fa40
 
 extern unsigned char gPlayerIndex;                // 0xc100bc: current player index
 void Func_6139a0();                                // 0x6139a0
@@ -61,7 +61,7 @@ bool Func_6399d0(CTask* task); // 0x6399d0
 
 CTask* GetWanderTaskByPedType(CPed* ped); // 0x69ece0
 
-int Func_60dca0(CPhysical* e, CVector* dir); // 0x60dca0
+int ComputePedHitSideFromVelocity(CPhysical* e, CVector* dir); // 0x60dca0
 extern float gTimeStep;                      // 0xc0fd50
 
 extern const int g_8ba790;   // 0x8ba790

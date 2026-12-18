@@ -50,4 +50,4 @@ float CCompressedFloatPair::Func_4222c0() { return field_4 / 16383.5; }
 float CCompressedFloatPair::Func_4222e0() { return field_6 / 16383.5; }
 
 // 0x422310
-void CVehicleModelInfo::Func_422310() { field_50 = field_50 + 1 >= 120 ? 120 : field_50 + 1; } // called on gModelInfos[vehicle model] (Entity/Vehicle/CarRoadLinks.cpp:1683)
+void CVehicleModelInfo::IncreaseNumTimesUsed() { field_50 = field_50 + 1 >= 120 ? 120 : field_50 + 1; } // called on gModelInfos[vehicle model] (Entity/Vehicle/CarRoadLinks.cpp:1683)

@@ -45,7 +45,7 @@ extern float gCollisionUnitThirdHeaderScaleBase;         // 0x91e684
 extern int gCutsceneTrackPrevPlayTime;                                     // 0x91e6c0
 extern float gExplosionSpeeds_91e734[3];                 // 0x91e734
 extern float gFireSpeeds_91e740[5];                      // 0x91e740
-extern float gSpeeds_91e754[3];                          // 0x91e754
+extern float gfRocketFrequencyVariations[3];                          // 0x91e754
 extern float g_91e76c;                                   // 0x91e76c
 extern unsigned gSecondFogHornDelay;                            // 0x91e778
 extern float gFogHornVolumeDec;                                  // 0x91e77c

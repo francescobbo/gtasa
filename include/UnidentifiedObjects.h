@@ -15,7 +15,7 @@
 // 0x421fe0 (CTaskTimerData::Set), 0x422030 (CEventEditableResponse::SetResponseTaskType).
 class CBulkView_41b0e0 {
 public:
-    unsigned int Func_41cd40(int param_2);
+    unsigned int GetAt(int index);
     unsigned int field_0[]; // +0x0 indexed dwords, unknown extent
 };
 

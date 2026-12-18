@@ -62,34 +62,24 @@
 #include "Conversations.h"
 #include "World.h"
 #include "Task.h"
-void FlyAIPlaneInCertainDirection(CVehicle* v); // 0x424610
-void Draft_42b0f0(CVehicle* veh, CEntity* target); // 0x42b0f0
-void Func_425080(CHeli* vehicle, float a2, CVector target, int a5); // 0x425080
-void Draft_42b1d0(CVehicle* veh, CEntity* target); // 0x42b1d0
-
-// defined in src/Entity/Vehicle/CarCtrl.cpp (0x422c80); declared here
+#include "CollisionTests.h"
 // prototypes of the file-local helpers below
-static float* EntityPos_427520(CPlaceable* e);
-static CVector* EntityVec_427520(CPlaceable* e);
-static float WrapAngle_427520(float a);
-
-bool TestForThisAngle(float heading, const CVector* originX, const CVector* axisX,
-                                        const CVector* originY, const CVector* axisY, const CVector* obstacleOriginX, const CVector* obstacleAxisX,
-                                        const CVector* obstacleOriginY, const CVector* obstacleAxisY, float vx, float vy, float speed,
-                                        bool obstacleWider);
+static float* EntityPosPtr(CPlaceable* e);
+static CVector* EntityPosVec(CPlaceable* e);
+static float WrapAngleToPi(float a);
 
 // 0x42b4a0
-void Draft_42b4a0(CHeli* veh) {
+void GetAIPlaneToDoDogFight(CHeli* veh) {
     CPhysical* target = (CPhysical*)veh->m_autoPilot.m_TargetEntity;
     double lead = 50.0;
     float ax = target->m_vecMoveSpeed.x * lead;
     float ay = target->m_vecMoveSpeed.y * lead;
     float az = target->m_vecMoveSpeed.z * lead;
-    float* tp = EntityPos_427520(target);
+    float* tp = EntityPosPtr(target);
     float tx = tp[0] + ax;
     float ty = tp[1] + ay;
     float tz = tp[2] + az;
-    float* vp = EntityPos_427520(veh);
+    float* vp = EntityPosPtr(veh);
     if (veh->m_autoPilot.m_bPlaneDogfightSomething == 1) {
         veh->field_9b4 = GetATanOfXY(veh->m_autoPilot.m_vecDestinationCoors.x - vp[0], veh->m_autoPilot.m_vecDestinationCoors.y - vp[1]);
         veh->m_fMaxAltitude = veh->m_autoPilot.m_vecDestinationCoors.z;
@@ -108,14 +98,14 @@ void Draft_42b4a0(CHeli* veh) {
         }
     }
     FlyAIPlaneInCertainDirection((CVehicle*)veh);
-    Draft_42b0f0(veh, target);
-    Draft_42b1d0(veh, target);
+    TestWhetherToFirePlaneGuns(veh, target);
+    PossiblyFireHSMissile(veh, target);
 }
 
 // 0x42b6c0
 // name: Android CCarCtrl::FlyAIHeliInCertainDirection(heli, orientation, distance, slowDownAtTarget)
-void FlyAIHeliInCertainDirection(CHeli* veh_, float targetAngle, float dist, char flag) {
-    CHeli* veh = veh_;
+void FlyAIHeliInCertainDirection(CHeli* heli, float targetAngle, float dist, char slowDownAtTarget) {
+    CHeli* veh = heli;
     bool slowNear = false;
     if (veh->m_autoPilot.m_nCarMission == 0x29 && dist < (float)veh->m_autoPilot.m_ucHeliTargetDist2) {
         float spd = sqrt(veh->m_vecMoveSpeed.x * veh->m_vecMoveSpeed.x +
@@ -129,7 +119,7 @@ void FlyAIHeliInCertainDirection(CHeli* veh_, float targetAngle, float dist, cha
     if ((gTimeMs + id) % 500 < (gPrevTimeInMs + id) % 500) {
         veh->field_9ac = veh->m_fMaxAltitude;
         float lead = (float)50.0;
-        CVector* vp = EntityVec_427520(veh);
+        CVector* vp = EntityPosVec(veh);
         CVector p0 = CVector(
             vp->x + veh->m_vecMoveSpeed.x * lead,
             vp->y + veh->m_vecMoveSpeed.y * lead,
@@ -165,7 +155,7 @@ void FlyAIHeliInCertainDirection(CHeli* veh_, float targetAngle, float dist, cha
             right.Normalise();
             float sideDist = (float)10.0;
             float leftClear = 1000.0f, rightClear = 1000.0f;
-            vp = EntityVec_427520(veh);
+            vp = EntityPosVec(veh);
             CVector sp = CVector(vp->x + right.x * sideDist, vp->y + right.y * sideDist, vp->z + right.z * sideDist);
             CVector ep = CVector(sp.x + sx * lookAhead, sp.y + sy * lookAhead, sp.z);
             if (ProcessLineOfSight(vp, &sp, &hitPos, &hitEnt, 1, 0, 0, 0, 0, 0, 0, 1)) {
@@ -195,7 +185,7 @@ void FlyAIHeliInCertainDirection(CHeli* veh_, float targetAngle, float dist, cha
     }
     CMatrix* m = veh->m_matrix;
     float curAngle = GetATanOfXY(m->up.x, m->up.y);
-    float* vp = EntityPos_427520(veh);
+    float* vp = EntityPosPtr(veh);
     float zDiff = veh->field_9ac - (veh->m_vecMoveSpeed.z * (float)100.0 + vp[2]);
     float zScale = (float)(zDiff > 0.0f ? 10.0 : 5.0);
     float thrust = zDiff / zScale + (float)0.0;
@@ -204,11 +194,11 @@ void FlyAIHeliInCertainDirection(CHeli* veh_, float targetAngle, float dist, cha
     if (thrust > 1.0f) thrust = 1.0f;
     if (thrust < (float)-0.30000001192092896) thrust = -0.3f;
     veh->m_fAccelerationBreakStatus = thrust;
-    float yaw = WrapAngle_427520(targetAngle - curAngle) * (float)-2.0;
+    float yaw = WrapAngleToPi(targetAngle - curAngle) * (float)-2.0;
     if (yaw > 1.0f) yaw = 1.0f;
     if (yaw < (float)-1.0) yaw = -1.0f;
     veh->field_98c = yaw;
-    if (dist > (float)60.0 || !flag) {
+    if (dist > (float)60.0 || !slowDownAtTarget) {
         veh->field_990 = -0.8f;
     } else {
         float px = vp[0] + veh->m_vecMoveSpeed.x * (float)50.0 - veh->m_autoPilot.m_vecDestinationCoors.x;
@@ -219,7 +209,7 @@ void FlyAIHeliInCertainDirection(CHeli* veh_, float targetAngle, float dist, cha
         }
     }
     if (veh->field_990 < 0.0f) {
-        float ad = fabs(WrapAngle_427520(curAngle - targetAngle));
+        float ad = fabs(WrapAngleToPi(curAngle - targetAngle));
         float k = 1.0f - ad / (float)0.4712389409542084;
         if (k < 0.0f) k = 0.0f;
         veh->field_990 *= k;
@@ -259,14 +249,14 @@ void FlyAIHeliInCertainDirection(CHeli* veh_, float targetAngle, float dist, cha
 }
 
 // 0x42c2f0
-void Draft_42c2f0(CHeli* veh) {
+void SteerAIHeliTowardsTargetCoors(CHeli* veh) {
     float f = veh->m_fForcedOrientation;
     if (f >= 0.0f) {
         CVector pos = veh->m_autoPilot.m_vecDestinationCoors;
-        Func_425080(veh, f, pos, 1);
+        FlyAIHeliToTarget_FixedOrientation(veh, f, pos, 1);
         return;
     }
-    float* vp = EntityPos_427520(veh);
+    float* vp = EntityPosPtr(veh);
     float dx = veh->m_autoPilot.m_vecDestinationCoors.x - vp[0];
     float dy = veh->m_autoPilot.m_vecDestinationCoors.y - vp[1];
     FlyAIHeliInCertainDirection(veh,GetATanOfXY(dx, dy), sqrt(dx * dx + dy * dy), 1);
@@ -276,12 +266,12 @@ void Draft_42c2f0(CHeli* veh) {
 // +0x3a4 the link onwards from the old node (the one passing nearest the vehicle, unless it is a dead
 // end), +0x3b5 / +0x3b6 the directions; srand with +0x45e first when set
 // 0x42c410
-void Func_42c410(CHeli* p0) { FlyAIHeliInCertainDirection(p0,p0->field_9b4, 1000.0f, 0); }
+void GetAIHeliToFlyInDirection(CHeli* heli) { FlyAIHeliInCertainDirection(heli, heli->field_9b4, 1000.0f, 0); }
 
 // 0x42c440
-void Draft_42c440(CHeli* veh) {
+void SteerAIHeliToFollowEntity(CHeli* veh) {
     CEntity* target = veh->m_autoPilot.m_TargetEntity;
-    float* tp = EntityPos_427520(target);
+    float* tp = EntityPosPtr(target);
     veh->m_autoPilot.m_vecDestinationCoors = *(CVector*)tp;
     if (veh->m_autoPilot.field_4a != 0) {
         if (!target->m_matrix) {
@@ -294,13 +284,13 @@ void Draft_42c440(CHeli* veh) {
         veh->m_autoPilot.m_vecDestinationCoors.y += off * tm->up.y;
         veh->m_autoPilot.m_vecDestinationCoors.z += off * (float)0.0;
     }
-    float* vp = EntityPos_427520(veh);
+    float* vp = EntityPosPtr(veh);
     float dx = veh->m_autoPilot.m_vecDestinationCoors.x - vp[0];
     float dy = veh->m_autoPilot.m_vecDestinationCoors.y - vp[1];
     float angle = GetATanOfXY(dx, dy);
     float dist = sqrt(dx * dx + dy * dy);
     target = veh->m_autoPilot.m_TargetEntity;
-    tp = EntityPos_427520(target);
+    tp = EntityPosPtr(target);
     float z = tp[2] > 6.0f ? tp[2] : 6.0f;
     veh->m_fMaxAltitude = z;
     if (dist > (float)50.0) {
@@ -309,13 +299,13 @@ void Draft_42c440(CHeli* veh) {
     }
     if (veh->m_fForcedOrientation > 0.0f) {
         CVector tpos = CVector(tp[0], tp[1], tp[2]);
-        Func_425080(veh, veh->m_fForcedOrientation, tpos, 1);
+        FlyAIHeliToTarget_FixedOrientation(veh, veh->m_fForcedOrientation, tpos, 1);
     } else {
         FlyAIHeliInCertainDirection(veh,angle, dist, 1);
     }
     if (veh->m_autoPilot.m_nCarCtrlFlags & 0x20) {
         target = veh->m_autoPilot.m_TargetEntity;
-        tp = EntityPos_427520(target);
+        tp = EntityPosPtr(target);
         float d2 = (tp[0] - vp[0]) * (tp[0] - vp[0]) + (tp[1] - vp[1]) * (tp[1] - vp[1]);
         if (sqrt(d2) < (float)25.0) {
             unsigned char type = (char)target->m_typeStatus & 7;
@@ -345,14 +335,14 @@ void Draft_42c440(CHeli* veh) {
 }
 
 // 0x42c820
-void Draft_42c820(CHeli* veh) {
-    float angle = GetATanOfXY(EntityPos_427520(veh->m_autoPilot.m_TargetEntity)[0] - EntityPos_427520(veh)[0],
-                             EntityPos_427520(veh->m_autoPilot.m_TargetEntity)[1] - EntityPos_427520(veh)[1]);
-    float dist = sqrt((EntityPos_427520(veh->m_autoPilot.m_TargetEntity)[1] - EntityPos_427520(veh)[1]) *
-                                 (EntityPos_427520(veh->m_autoPilot.m_TargetEntity)[1] - EntityPos_427520(veh)[1]) +
-                             (EntityPos_427520(veh->m_autoPilot.m_TargetEntity)[0] - EntityPos_427520(veh)[0]) *
-                                 (EntityPos_427520(veh->m_autoPilot.m_TargetEntity)[0] - EntityPos_427520(veh)[0]));
-    float* tp = EntityPos_427520(veh->m_autoPilot.m_TargetEntity);
+void SteerAIHeliAsPoliceHeli(CHeli* veh) {
+    float angle = GetATanOfXY(EntityPosPtr(veh->m_autoPilot.m_TargetEntity)[0] - EntityPosPtr(veh)[0],
+                             EntityPosPtr(veh->m_autoPilot.m_TargetEntity)[1] - EntityPosPtr(veh)[1]);
+    float dist = sqrt((EntityPosPtr(veh->m_autoPilot.m_TargetEntity)[1] - EntityPosPtr(veh)[1]) *
+                                 (EntityPosPtr(veh->m_autoPilot.m_TargetEntity)[1] - EntityPosPtr(veh)[1]) +
+                             (EntityPosPtr(veh->m_autoPilot.m_TargetEntity)[0] - EntityPosPtr(veh)[0]) *
+                                 (EntityPosPtr(veh->m_autoPilot.m_TargetEntity)[0] - EntityPosPtr(veh)[0]));
+    float* tp = EntityPosPtr(veh->m_autoPilot.m_TargetEntity);
     float z = tp[2] > 6.0f ? tp[2] : 6.0f;
     veh->m_fMaxAltitude = z;
     if (dist > (float)50.0) {
@@ -368,7 +358,7 @@ void Draft_42c820(CHeli* veh) {
 }
 
 // 0x42ca30
-void Func_42ca30(CVehicle* param_1) {
+void SteerAIHeliFlyingAwayFromPlayer(CVehicle* heli) {
     CMatrixLink* iVar1;
     CVehicle* iVar2;
     CVector* pfVar3;
@@ -378,8 +368,8 @@ void Func_42ca30(CVehicle* param_1) {
     CVector local_c;
     CVector local_18;
 
-    iVar2 = param_1;
-    iVar1 = param_1->m_matrix;
+    iVar2 = heli;
+    iVar1 = heli->m_matrix;
     pfVar5 = &iVar1->pos.x;
     if (iVar1 == 0) {
         pfVar5 = &iVar2->m_placement.x;
@@ -392,76 +382,28 @@ void Func_42ca30(CVehicle* param_1) {
     return;
 }
 
-// --- Rough first drafts for 30 unstarted functions in Entity/Vehicle/CarRoadLinks.cpp ---
-
-extern float gTimeStep;                 // 0xc0fd50
-extern unsigned char gPlayerIndex;    // 0xc100bc
-extern short gWeatherRegion;              // 0xd0d064
-extern unsigned int gForbiddenNode; // 0x914840
-
-// .rdata float/double constants
-
-// External helper functions
-float DistToLine_411380(const CVector* a, const CVector* b, const CVector* p); // 0x411380
-void Func_41cf00_436(CVehicle* v);                                         // 0x41cf00
-void Func_41cf20_41b(CVehicle* v, bool flag);                                 // 0x41cf20
-void Func_41d350_41b(CAutomobile* v);                                         // 0x41d350
-void Func_41d4b0_41b(CAutomobile* v);                                         // 0x41d4b0
-void Func_41d610_41e(CVehicle* v);                                         // 0x41d610
-// (CVector2D::Magnitude is a member, called as ((CVector2D*)v)->Magnitude())                       // 0x4219e0 CVector2D::Magnitude
-void SetUpCarOccupants(CVehicle* veh, int pedType, int minPass, int a, int b, int maxPass);                                                                                    // 0x422980
-int ChoosePoliceCarModel(int a1);                                                                                                                                                                     // 0x422b70
-bool CheckRouteNodesLoaded(CVehicle* vehicle); // 0x4239c0
-float Ext_423a40(CBmx* v, unsigned short link);                                                                                                                                             // 0x423a40
-void Func_423b60(float x1, float y1, float dx1, float dy1, float x2, float y2, float dx2, float dy2, float* ox, float* oy);                                                                  // 0x423b60
-void Ext_423bf0(CBmx* v, unsigned short link, char dir, float* angle, float x, float y);                                                                                                    // 0x423bf0
-void FlyAIPlaneInCertainDirection(CVehicle* v);                                                                                                                                                                   // 0x424610
-char Func_4317b0_41e(CEntity* v, CVector* destination, int a3, int a4);                                                                                                                                    // 0x4317b0
-float AvoidSteeringObstacles(CPlaceable* v, CEntity* a2, float targetAngle, float curAngle, float weight);                                                                                                         // 0x4347f0
-void SteerTowardDestination(CVehicle* v, CEntity* a2, float x, float y, float* steer, float* gas, float* brake, char* handbrake);                                                                                // 0x435500
-void StopPlayback_45dd00(int slot);                                                                                                                                                                   // 0x45dd00
-char Func_4a38e0(CVehicle* v);                                                                                                                                                                   // 0x4a38e0
-float GetATanOfXY(float x, float y);                                                                                                                                                         // 0x54cbd0
-CVector* FindPlayerCoors(CVector* out, int player);                                                                                                                                                  // 0x560ce0
-CPhysical* FindPlayerEntity(int player);                                                                                                                                                              // 0x560df0
-CVector* FindPlayerCoors_560f20(int player);                                                                                                                                                              // 0x560f20
-void WorldAdd(void* ent);                                                                                                                                                                 // 0x57c410
-CVector* MultiplyMatrixWithVector(CVector* p0, CMatrix* p1, CVector* p2); // 0x5b3320
-
-static float* EntityPos_427520(CPlaceable* e) {
+static float* EntityPosPtr(CPlaceable* e) {
     return e->m_matrix ? &e->m_matrix->pos.x : &e->m_placement.x;
 }
 
-static CVector* EntityVec_427520(CPlaceable* e) {
+static CVector* EntityPosVec(CPlaceable* e) {
     return e->m_matrix ? &e->m_matrix->pos : e->m_placement.GetPos();
 }
 
-static float WrapAngle_427520(float a) {
+static float WrapAngleToPi(float a) {
     while (a > (float)3.1415927410125732) a -= (float)6.2831854820251465;
     while (a < (float)-3.1415927410125732) a += (float)6.2831854820251465;
     return a;
 }
 
-// Forward declarations for mutual calls among the 30 drafted functions
-void Draft_42b0f0(CVehicle* veh, CEntity* target);                             // 0x42b0f0
-void Draft_42b1d0(CVehicle* veh, CEntity* target);                             // 0x42b1d0
-void FlyAIHeliInCertainDirection(CHeli* veh, float targetAngle, float dist, char flag); // 0x42b6c0
-void Draft_42c440(CHeli* veh);                                           // 0x42c440
-void Draft_42d070(CHeli* veh, CEntity* target);                             // 0x42d070
-CAutomobile* Draft_42d630(int modelIndex, CVector target);                        // 0x42d630
-unsigned short DealWithBend_Racing(CBmx* veh, unsigned short link1, unsigned short link2, unsigned short link3,
-                            unsigned short link4, char dir1, char dir2, char dir3, char dir4,
-                            float speed, float* outAngle, float* outSpeedFactor, float* outTurnAngle,
-                            float* outDist, float* outCorner); // 0x429af0
-
 // 0x42cad0
-void Draft_42cad0(CHeli* veh) {
-    float angle = GetATanOfXY(veh->m_autoPilot.m_vecDestinationCoors.x - EntityPos_427520(veh)[0],
-                             veh->m_autoPilot.m_vecDestinationCoors.y - EntityPos_427520(veh)[1]);
-    float dist = sqrt((veh->m_autoPilot.m_vecDestinationCoors.y - EntityPos_427520(veh)[1]) *
-                                 (veh->m_autoPilot.m_vecDestinationCoors.y - EntityPos_427520(veh)[1]) +
-                             (veh->m_autoPilot.m_vecDestinationCoors.x - EntityPos_427520(veh)[0]) *
-                                 (veh->m_autoPilot.m_vecDestinationCoors.x - EntityPos_427520(veh)[0]));
+void SteerAIHeliToLand(CHeli* veh) {
+    float angle = GetATanOfXY(veh->m_autoPilot.m_vecDestinationCoors.x - EntityPosPtr(veh)[0],
+                             veh->m_autoPilot.m_vecDestinationCoors.y - EntityPosPtr(veh)[1]);
+    float dist = sqrt((veh->m_autoPilot.m_vecDestinationCoors.y - EntityPosPtr(veh)[1]) *
+                                 (veh->m_autoPilot.m_vecDestinationCoors.y - EntityPosPtr(veh)[1]) +
+                             (veh->m_autoPilot.m_vecDestinationCoors.x - EntityPosPtr(veh)[0]) *
+                                 (veh->m_autoPilot.m_vecDestinationCoors.x - EntityPosPtr(veh)[0]));
     FlyAIHeliInCertainDirection(veh,angle, dist, 1);
     float spd = sqrt(veh->m_vecMoveSpeed.x * veh->m_vecMoveSpeed.x +
                             veh->m_vecMoveSpeed.y * veh->m_vecMoveSpeed.y);
@@ -479,21 +421,21 @@ void Draft_42cad0(CHeli* veh) {
 }
 
 // 0x42cc60
-void Draft_42cc60(CHeli* veh) {
+void SteerAIHeliToKeepEntityInView(CHeli* veh) {
     CEntity* target = veh->m_autoPilot.m_TargetEntity;
-    float* tp = EntityPos_427520(target);
-    float* vp = EntityPos_427520(veh);
+    float* tp = EntityPosPtr(target);
+    float* vp = EntityPosPtr(veh);
     float dx = tp[0] - vp[0], dy = tp[1] - vp[1];
     float angle = GetATanOfXY(dx, dy);
     float dist = sqrt(dx * dx + dy * dy);
     float radius = (float)veh->m_autoPilot.m_ucHeliTargetDist;
     if (dist > radius + radius) {
-        Draft_42c440(veh);
+        SteerAIHeliToFollowEntity(veh);
         return;
     }
     CMatrix* m = veh->m_matrix;
     float curAngle = GetATanOfXY(m->up.x, m->up.y);
-    float yaw = WrapAngle_427520((angle + (float)HALF_PI) - curAngle) * (float)-1.0;
+    float yaw = WrapAngleToPi((angle + (float)HALF_PI) - curAngle) * (float)-1.0;
     if (yaw > 1.0f) yaw = 1.0f;
     if (yaw < (float)-1.0) yaw = -1.0f;
     veh->field_98c = yaw;
@@ -524,18 +466,18 @@ void Draft_42cc60(CHeli* veh) {
 }
 
 // 0x42d070
-void Draft_42d070(CHeli* veh, CEntity* target) {
+void FireHeliRocketsAtTarget(CHeli* veh, CEntity* target) {
     unsigned char b = (unsigned char)(char)veh->m_nVehicleWeaponInUse;
     if ((b != 4 && b != 0) || gPrevTimeInMs / 250 == gTimeMs / 250)
         return;
-    float* tp = EntityPos_427520(target);
-    float* vp = EntityPos_427520(veh);
+    float* tp = EntityPosPtr(target);
+    float* vp = EntityPosPtr(veh);
     float dx = vp[0] - tp[0], dy = vp[1] - tp[1], dz = vp[2] - tp[2];
     if (sqrt(dx * dx + dy * dy + dz * dz) >= 8e+01f)
         return;
     CMatrix* m = veh->m_matrix;
     float p2[3] = {vp[0] + m->up.x, vp[1] + m->up.y, vp[2] + m->up.z};
-    if (DistToLine_411380((const CVector*)vp, (const CVector*)p2, (const CVector*)tp) < (float)7.0) {
+    if (DistToInfiniteLine((const CVector*)vp, (const CVector*)p2, (const CVector*)tp) < (float)7.0) {
         float side = (float)1.5;
         float ox = m->right.x * side, oy = m->right.y * side, oz = m->right.z * side;
         if ((gTimeMs / 250) & 1) {

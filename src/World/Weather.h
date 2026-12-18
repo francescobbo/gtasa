@@ -11,6 +11,8 @@ extern float gCamWaterDepth; // 0xd0d080 camera depth under water
 struct CVector;
 int CullZoneAttribs(CVector p); // 0x760270
 unsigned char NoPolice(); // 0x760870
+bool FewerPeds(); // 0x7608b0
+int IsSunbathingWeather(); // 0x654450 (TaskComplexSunbathe.cpp)
 bool WheelEffectsInterior(); // 0x7608d0
 bool PlayerNoRain(); // 0x7608e0
 extern float gWetRoads; // 0xd0d058
@@ -20,3 +22,5 @@ extern float gWaterWobble; // 0xd0d038 (Android CWeather::Wavyness; Weather.cpp)
 extern float gWaterFogFXControl; // 0xd0d088 (Android CWeather::WaterFogFXControl; Weather.cpp)
 extern float gRain; // 0xd0d074
 extern float gWeatherA; // 0xd0d050
+extern float gWind; // 0xd0d040 wind strength (Entity.cpp)
+extern float gTrafficLightsBrightness; // 0xd0cffc (Weather.cpp)

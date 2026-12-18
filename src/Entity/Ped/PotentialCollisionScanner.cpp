@@ -35,8 +35,8 @@ CPedSlots* GetPedSlots(); // 0x639950
 CPed* GetAttractorPed(char* fx);  // 0x61fac0 (returns the ped using a scripted attractor)
 bool AreAudioFloatsEqual(float a, float b, float tol);                                                                           // 0x4fa550 |a - b| within tol
 bool Func_6399d0(CTask* t);                                                                                                      // 0x6399d0 type 900 or 926
-bool Func_610fd0(CEntity* ped, CVector* target, CEntity* e, float* len);                                                         // 0x610fd0
-bool Func_60ed80(CVector* a, CVector* b, CEntity* e);                                                                            // 0x60ed80
+bool GetIsLineOfSightClearForPed(CEntity* ped, CVector* target, CEntity* e, float* len);                                                         // 0x610fd0
+bool GetIsLineOfSightClear(CVector* a, CVector* b, CEntity* e);                                                                            // 0x60ed80
 // 0x622570
 CObjectScanner::CObjectScanner() {}
 
@@ -264,13 +264,13 @@ void CObjectPotentialCollisionScanner::ScanForObjectPotentialCollisionEvents(CPe
             float oHi = c->z + r;
             if (zLo <= oHi && oLo <= zHi) {
                 float len = 0.0f;
-                if (!Func_610fd0(ped, &((CTaskSimpleGoTo*)t)->m_vecTargetPoint, obj, &len) && 0.5f < len) {
+                if (!GetIsLineOfSightClearForPed(ped, &((CTaskSimpleGoTo*)t)->m_vecTargetPoint, obj, &len) && 0.5f < len) {
                     pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
                     CVector from;
                     from.x = pp->x - 0.0f;
                     from.y = pp->y - 0.0f;
                     from.z = (float)(pp->z - 0.75);
-                    if (!Func_60ed80(&from, &((CTaskSimpleGoTo*)t)->m_vecTargetPoint, obj)) {
+                    if (!GetIsLineOfSightClear(&from, &((CTaskSimpleGoTo*)t)->m_vecTargetPoint, obj)) {
                         CEventPotentialWalkIntoObject ev((CObject*)obj, move);
                         ped->m_intelligence->GetEventGroup()->Add(&ev, 0);
                     }

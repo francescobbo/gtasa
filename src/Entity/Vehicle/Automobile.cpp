@@ -224,6 +224,8 @@ typedef int (*RSGet_6d0)(int, void*);
 // RpAtomicRender of the frame's first atomic (the macro evaluates its argument twice)
 #define RENDER_FIRST_6d0(frame) (((RpAtomic*)GetFirstObject(frame))->renderCallBack((RpAtomic*)GetFirstObject(frame)))
 
+static inline float Max_6d0(float a, float b) { return a > b ? a : b; }
+
 // 0x6d0760
 void CAutomobile::Render() {
     this->m_nTimeTillWeNeedThisCar = gTimeMs + 3000;
@@ -255,45 +257,24 @@ void CAutomobile::Render() {
         r[10] = this->m_doors[5].m_angle;
         r[11] = this->m_doors[5].m_prevAngle;
         for (int i = 4; i < 12; i++) {
-            float t = r[i] - (this->m_aSuspensionLineLength[0] - this->m_aSuspensionSpringLength[0]) / this->m_aSuspensionLineLength[0];
-            if (t < 0.0)
-                t = 0.0f;
-            float u = 1.0f - t;
+            float t = Max_6d0(0.0f, r[i] - (this->m_aSuspensionLineLength[0] - this->m_aSuspensionSpringLength[0]) / this->m_aSuspensionLineLength[0]);
             const CColLine& line = col->m_pLines[i];
-            CVector a, b, p;
-            a.x = line.start.x * u;
-            a.y = line.start.y * u;
-            a.z = line.start.z * u;
-            b.x = line.end.x * t;
-            b.y = line.end.y * t;
-            b.z = line.end.z * t;
-            p.x = b.x + a.x;
-            p.y = b.y + a.y;
-            p.z = b.z + a.z;
-            RwFrame* frame;
+            CVector p = t * line.end + (1.0f - t) * line.start;
             if (i < 8) {
-                CVector fp = CVector(this->m_aCarNodes[7]->modelling.pos.x, this->m_aCarNodes[7]->modelling.pos.y, this->m_aCarNodes[7]->modelling.pos.z); // the frame matrix's position
-                p.x = p.x - fp.x;
-                p.y = p.y - fp.y;
-                p.z = p.z - fp.z;
+                p -= CVector(this->m_aCarNodes[7]->modelling.pos);
                 RwMatrixTranslate(&this->m_aCarNodes[7]->modelling, &p, (RwOpCombineType)2);
                 RwFrameUpdateObjects(this->m_aCarNodes[7]);
                 RENDER_FIRST_6d0(this->m_aCarNodes[7]);
-                frame = this->m_aCarNodes[7];
+                p *= -1.0f;
+                RwMatrixTranslate(&this->m_aCarNodes[7]->modelling, &p, (RwOpCombineType)2);
             } else {
-                CVector fp = CVector(this->m_aCarNodes[4]->modelling.pos.x, this->m_aCarNodes[4]->modelling.pos.y, this->m_aCarNodes[4]->modelling.pos.z); // as above
-                p.x = p.x - fp.x;
-                p.y = p.y - fp.y;
-                p.z = p.z - fp.z;
+                p -= CVector(this->m_aCarNodes[4]->modelling.pos);
                 RwMatrixTranslate(&this->m_aCarNodes[4]->modelling, &p, (RwOpCombineType)2);
                 RwFrameUpdateObjects(this->m_aCarNodes[4]);
                 RENDER_FIRST_6d0(this->m_aCarNodes[4]);
-                frame = this->m_aCarNodes[4];
+                p *= -1.0f;
+                RwMatrixTranslate(&this->m_aCarNodes[4]->modelling, &p, (RwOpCombineType)2);
             }
-            p.x = p.x * -1.0;
-            p.y = p.y * -1.0;
-            p.z = p.z * -1.0;
-            RwMatrixTranslate(&frame->modelling, &p, (RwOpCombineType)2);
         }
     }
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x1e, (void*)(intptr_t)saved);

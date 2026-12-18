@@ -29,7 +29,7 @@ void FxRenderEnd();                             // 0x4a7ec0
 void FxRenderAddTri(float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3,
                     float u1, float v1, float u2, float v2, float u3, float v3,
                     int r1, int g1, int b1, int a1, int r2, int g2, int b2, int a2, int r3, int g3, int b3, int a3); // 0x4a7d10
-void Func_4a8030(CVector* out, CVector* in, CVector* axis, float angle);                                             // 0x4a8030 in rotated about the unit axis (radians)
+void RotateAboutAxis(CVector* out, CVector* in, CVector* axis, float angle);                                             // 0x4a8030 in rotated about the unit axis (radians)
 static inline CVector V3_4a9(float x, float y, float z) {
     CVector v;
     v.x = x;
@@ -122,7 +122,7 @@ void FxEmitterBP_c::RenderHeatHaze(RwCamera_fx* cam, int a1, float brightness) {
             right = V3_4a9(m->right.x, m->right.y, m->right.z);
             up = V3_4a9(m->up.x, m->up.y, m->up.z);
         } else {
-            Func_4a8030(&right, (CVector*)m, &at, p->m_rotation * 0.017453279f);
+            RotateAboutAxis(&right, (CVector*)m, &at, p->m_rotation * 0.017453279f);
             up = V3_4a9(right.z * at.y - right.y * at.z, right.x * at.z - at.x * right.z, at.x * right.y - right.x * at.y);
         }
         gFxManager.FxRwMatrixDestroy(m);
@@ -252,7 +252,7 @@ bool FxEmitter_c::Init(FxPrimBP_c* bp, CFxSystem* sys) {
 void FxEmitter_c::Reset() { m_emitted = 0.0f; }
 
 extern float gSinTable[256];                                                 // 0xc40ef0: sin(i * 2pi / 256)
-void Func_4a7f20(CVector* out, CVector* in, CVector* dir);                          // 0x4a7f20 in into the frame around dir
+void RotateIntoFrame(CVector* out, CVector* in, CVector* dir);                          // 0x4a7f20 in into the frame around dir
 static inline float Rand01_4a8() { return (rand() % 10000) * 0.0001f + 0.0f; }
 static inline float RandPm1_4a8() { return (rand() % 10000) * 0.0002f - 1.0f; }
 // 0x4a8e60
@@ -320,7 +320,7 @@ CFxParticle* FxEmitter_c::CreateParticle(CFxEmitterValues* ev, RwMatrix_fx* mat,
         CVector waxis;
         RwV3dTransformVectors(&waxis, &axis, 1, mat);
         CVector v;
-        Func_4a7f20(&v, &d, &waxis);
+        RotateIntoFrame(&v, &d, &waxis);
         float speed = RandPm1_4a8() * ev->m_speedBias + ev->m_speed;
         p->m_vel.x = speed * v.x;
         p->m_vel.y = v.y * speed;

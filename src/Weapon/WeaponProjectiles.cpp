@@ -2229,7 +2229,7 @@ void __stdcall SetUpPelletCol(int n, CEntity* owner, CEntity* hit, float* from, 
     }
 }
 
-void Func_746ca0(CVector* a, CVector* b); // 0x746ca0
+void GunShotSetsOilOnFire(CVector* a, CVector* b); // 0x746ca0
 void Func_57c3b0();                       // 0x57c3b0
 // 0x76fb50
 // the bullet's shot: the weapon's type decides the gunshot flag, the event and the light go to the owner (or the
@@ -2247,7 +2247,7 @@ void CWeapon::Func_76fb50(CVector start, CVector end, CVehicle* ped, CPed* owner
     g_c100b7 = 1;
     CWorld::pIgnoreEntity = ped;
     Func_72b260(start, end);
-    Func_746ca0(&start, &end);
+    GunShotSetsOilOnFire(&start, &end);
     CColPoint hit;
     ProcessLineOfSight(&start, &end, &hit, &hitEnt, 1, 1, 1, 1, 1, 0, 0, 1);
     Func_57c3b0();
@@ -2279,7 +2279,7 @@ void DoDoomAiming(CPed* owner, float* from, float* to) {
     short bestIdx = 0;
     for (short i = 0; i < n; i++) {
         CEntity* e = list[i];
-        if (owner == e || !owner->Func_5fc460(e, 0.3926991f))
+        if (owner == e || !owner->CanSeeEntity(e, 0.3926991f))
             continue;
         unsigned char type = (unsigned char)(e->m_typeStatus >> 3);
         if (type == 5 || type == 6 || type == 7)
@@ -2683,7 +2683,7 @@ void CVehicle::DoDriveByShootings() {
             return;
         weapon->Func_772d40(vehicle, left, right);
         weapon->field_10 = gTimeMs + 70;
-        ped->Func_5fb420(0xfa, 0);
+        ped->DoGunFlash(0xfa, 0);
         return;
     }
     if (weapon->total) {
@@ -2956,11 +2956,11 @@ bool CWeapon::HasWeaponAmmoToBeUsed() {
 }
 
 // 0x76de00 (a wrapper around ProcessLineOfSight; the owner is unknown)
-void Func_746ca0(CVector* a, CVector* b); // 0x746ca0
+void GunShotSetsOilOnFire(CVector* a, CVector* b); // 0x746ca0
 // 0x76de00
 void Func_76de00(CVector* a, CVector* b, CColPoint* c, CEntity** d, int e, int f, int g, int h, int i, int j, int k, int l, int m) {
     Func_72b260(*a, *b);
-    Func_746ca0(a, b);
+    GunShotSetsOilOnFire(a, b);
     ProcessLineOfSight(a, b, c, d, g != 0, h != 0, i != 0, j != 0, k != 0, 0, m != 0, 1);
 }
 
@@ -3183,7 +3183,7 @@ void CWeapon::Func_771a90(CVector pos, CVector dir) { // thiscall, ret 0x18
         return;
     }
     RwMatrix* m = RwMatrixCreate();
-    gFx.Func_4a4ef0(m, &pos, &dir);
+    gFx.CreateMatFromVec(m, &pos, &dir);
     if (m_pFxSystem == 0) {
         CVector off = CVector(0.0f, 0.0f, 0.0f);
         CFxSystem* h = gFxManager.CreateFxSystemByName(name, &off, m, false); // 0x4b1200
@@ -3771,7 +3771,7 @@ bool CWeapon::FireInstantHit(CEntity* owner, CVector* from, CVector* to, CEntity
             CWorld::pIgnoreEntity = e;
         g_c100b7 = 1;
         Func_72b260(start, end);
-        Func_746ca0(&start, &end);
+        GunShotSetsOilOnFire(&start, &end);
         ProcessLineOfSight(&start, &end, &cp, &hit, 1, 1, 1, 1, 1, 0, 0, 1);
     } else {
         if (!ped)
@@ -3827,7 +3827,7 @@ bool CWeapon::FireInstantHit(CEntity* owner, CVector* from, CVector* to, CEntity
             g_c100b8 = 1;
             g_c100b7 = 1;
             Func_72b260(t34, end);
-            Func_746ca0(&t34, &end);
+            GunShotSetsOilOnFire(&t34, &end);
             ProcessLineOfSight(&t34, &end, &cp, &hit, 1, 1, 1, 1, 1, 0, 0, 1);
             if (hit) {
                 float dx = cp.point.x - t34.x;
@@ -3975,7 +3975,7 @@ bool CWeapon::FireInstantHit(CEntity* owner, CVector* from, CVector* to, CEntity
             end.y = start.y + end.y;
             end.z = start.z + end.z;
             Func_72b260(start, end);
-            Func_746ca0(&start, &end);
+            GunShotSetsOilOnFire(&start, &end);
             ProcessLineOfSight(&start, &end, &cp, &hit, 1, 1, 1, 1, 1, 0, 0, 1);
         } else {
             float r = Range_e30(info);
@@ -4015,7 +4015,7 @@ bool CWeapon::FireInstantHit(CEntity* owner, CVector* from, CVector* to, CEntity
         common:
             g_c100b7 = 1;
             Func_72b260(start, end);
-            Func_746ca0(&start, &end);
+            GunShotSetsOilOnFire(&start, &end);
             ProcessLineOfSight(&start, &end, &cp, &hit, 1, 1, 1, 1, 1, 0, 0, 1);
         }
     }
@@ -4069,7 +4069,7 @@ events:
         char fl = 1;
         if ((owner->m_typeStatus & 7) == 3 && ((CPed*)owner)->m_pGunflashObject)
             fl = 0;
-        gFx.Func_4a7600(owner, &muzzle, &dir, fl);
+        gFx.TriggerGunshot(owner, &muzzle, &dir, fl);
         t44.x = muzzle.x - dir.x * p8;
         t44.y = muzzle.y - dir.y * p8;
         t44.z = muzzle.z - dir.z * p8;
@@ -4174,7 +4174,7 @@ afterFlash:
                     hit = 0;
                     start.z = cp.point.z;
                     Func_72b260(start, end);
-                    Func_746ca0(&start, &end);
+                    GunShotSetsOilOnFire(&start, &end);
                     ProcessLineOfSight(&start, &end, &cp, &hit, 1, 1, 1, 1, 1, 0, 0, 1);
                 }
             } else {
@@ -4416,7 +4416,7 @@ char CWeapon::FireM16_1stPerson(CEntity* owner) { // thiscall (ecx = the weapon)
 
     CEntity* hitEnt = 0;
     Func_72b260(*(CVector*)from, *(CVector*)to);
-    Func_746ca0((CVector*)from, (CVector*)to);
+    GunShotSetsOilOnFire((CVector*)from, (CVector*)to);
     bool got = ProcessLineOfSight((CVector*)from, (CVector*)to, &hitp, &hitEnt, true, true, true, true, true, false, false, true);
     if (got)
         CheckForShootingVehicleOccupant_768(&hitEnt, &hitp, this->type, (CVector*)from, (CVector*)to);

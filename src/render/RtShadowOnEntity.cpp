@@ -66,8 +66,8 @@
 #include "World.h"
 #include "MenuMgr.h"
 
-void ReserveShadowBatch_747a70(int nIdx, int nVerts, unsigned short** idx, CIm3DVertex** verts);
-void CommitShadowBatch_746f10();
+void ReserveShadowBatch(int nIdx, int nVerts, unsigned short** idx, CIm3DVertex** verts);
+void CommitShadowBatch();
 void ColModelGetTrianglePlanes(class CColModel* col);                               // 0x417100
 extern CSurfaceInfos gSurfaceInfos;                                              // 0xc0c750
 bool TestSphereTriangle(const float* s, const CCompressedVector* verts, const CColTriangle* tri, const CColTrianglePlane* plane); // 0x414c50
@@ -96,7 +96,7 @@ static CVector* AddRtShadowTriangle_749500(CRtShadowInfo* info, const CVector* n
         return tri;
     unsigned short* idx;
     CIm3DVertex* vtx;
-    ReserveShadowBatch_747a70(3, 3, &idx, &vtx);
+    ReserveShadowBatch(3, 3, &idx, &vtx);
     for (int i = 0; i < 3; i++) {
         CIm3DVertex* v = vtx + i;
         v->pos.x = w[i].x;
@@ -117,14 +117,14 @@ static CVector* AddRtShadowTriangle_749500(CRtShadowInfo* info, const CVector* n
     }
     *(int*)idx = 0x10000;
     idx[2] = 2;
-    CommitShadowBatch_746f10();
+    CommitShadowBatch();
     return tri;
 }
 
 // the real-time shadow (camera at shadow->GetCam(), centre near +0x3c) on the collision triangles of
 // e within 2 of the shadow's centre, offset by the shadow direction (fx fy)
 // 0x749840
-void CastRtShadowOnEntity_749840(CEntity* e, CVector* pos, float fx, float fy, float sx, float sy, int alpha, int g, int b,
+void CastRtShadowOnEntity(CEntity* e, CVector* pos, float fx, float fy, float sx, float sy, int alpha, int g, int b,
                                  int a, float zDist, float scale, CPolyBunch** polys, CRealTimeShadow* shadow, char* unk) {
     if (!shadow)
         return;

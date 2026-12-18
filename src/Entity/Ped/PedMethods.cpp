@@ -89,13 +89,13 @@ char __fastcall Func_5fab90(Obj_5fab90* self, int) { return self->field_18; }
 unsigned __fastcall Func_5faba0(Obj_5fab90* self, int) { return self->field_c; }
 
 // 0x5fabe0
-float CPed::Func_5fabe0() { return m_vecFrictionMoveSpeed.z; }
+float CPed::DeadCode_5fabe0() { return m_vecFrictionMoveSpeed.z; }
 
 // 0x5fabf0
-void CPed::Func_5fabf0(float a0) { m_vecTurnSpeed.y = a0; }
+void CPed::DeadCode_5fabf0(float a0) { m_vecTurnSpeed.y = a0; }
 
 // 0x5fac00
-float CPed::Func_5fac00(float a0) {
+float CPed::DeadCode_5fac00(float a0) {
     return m_vecTurnSpeed.y += a0;
 }
 
@@ -107,7 +107,7 @@ void InitialisePed() {
 }
 
 // 0x5fac60
-void CPed::Func_5fac60(int a0) { m_pedStats = gPedStats + a0; }
+void CPed::SetPedStats(int a0) { m_pedStats = gPedStats + a0; }
 
 // 0x5fac90
 void CPed::DeleteRwObject() { CPhysical::DeleteRwObject(); }
@@ -144,7 +144,7 @@ void CPed::StopNonPartialAnims() {
 }
 
 // 0x5fadf0
-void CPed::Func_5fadf0() {
+void CPed::RestartNonPartialAnims() {
     CPed* ped = this;
     for (CAnimBlendAssociation* anim = (CAnimBlendAssociation*)GetAnimHierarchy(ped->m_rwObject); anim; anim = GetNextAnim(anim)) {
         unsigned short& flags = anim->flags;
@@ -155,7 +155,7 @@ void CPed::Func_5fadf0() {
 }
 
 // 0x5fae60
-void CPed::Func_5fae60(float a0, int a1, char a2) {
+void CPed::SetLookFlagHeading(float a0, int a1, char a2) {
     if (m_nLookTime >= gTimeMs && !a2) {
         return;
     }
@@ -197,7 +197,7 @@ bool CPed::CanSetPedState() {
 }
 
 // 0x5fb160
-bool CPed::Func_5fb160() {
+bool CPed::CanStrafeOrMouseControl() {
     if (m_pedState != 1 && m_pedState != 9 && m_pedState != 8 && m_pedState && m_pedState != 22 && m_pedState != 16 && m_pedState != 17 && m_pedState != 41 && m_pedState != 36) {
         return false;
     }
@@ -423,13 +423,13 @@ CEntity* CPed::GetHeldEntity() {
 bool CPed::IsAlive() { return m_pedState != 54 && m_pedState != 55; }
 
 // 0x5fbed0
-void CPed::Func_5fbed0() {}
+void CPed::UpdateStatEnteringVehicle() {}
 
 // 0x5fbee0
-void CPed::Func_5fbee0() {}
+void CPed::UpdateStatLeavingVehicle() {}
 
 // 0x5fbfa0
-void CPed::Func_5fbfa0() {
+void CPed::ReleaseCoverPoint() {
     if (m_pCoverPoint) {
         m_pCoverPoint->ReleaseCoverPointForPed(this);
         m_pCoverPoint = 0;
@@ -577,7 +577,7 @@ void CPed::AddWeaponAmmo(int param_2, int param_3) {
 }
 
 // 0x5fb360
-void CPed::Func_5fb360(unsigned int param_2, int param_3) {
+void CPed::SetAmmo(unsigned int param_2, int param_3) {
     CPed* param_1 = this;
     CWeaponInfo* info;
     int iVar3;
@@ -605,7 +605,7 @@ void CPed::Func_5fb360(unsigned int param_2, int param_3) {
 
 
 // 0x5fba70
-void CPed::Func_5fba70() {
+void CPed::SetRadioStation() {
     CPedModelInfo* iVar1;
     int iVar2;
 
@@ -652,7 +652,7 @@ void CPedIntelligence::Func_5fabd0(CTask* param_2, int param_3) {
 
 // 0x5faef0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CPed::Func_5faef0(CEntity* param_2, unsigned int param_3, char param_4) {
+void CPed::SetLookFlagEntity(CEntity* param_2, unsigned int param_3, char param_4) {
     CEntity** piVar1;
 
     if ((this->m_nLookTime < gTimeMs) || (param_4 != '\0')) {
@@ -689,7 +689,7 @@ void CPed::SetLookTarget(CEntity* param_2) {
 
 // 0x5fb3e0
 // Returns whether slot GetWeaponInfo(param_2, 1)->slot names param_2 in the table at +0x5a0 (stride 28).
-bool CPed::Func_5fb3e0(int param_2) {
+bool CPed::DoWeHaveWeaponAvailable(int param_2) {
     int idx = GetWeaponInfo(param_2, 1)->slot;
     if (idx != -1) {
         if (m_weapons[idx].type == param_2)
@@ -698,12 +698,12 @@ bool CPed::Func_5fb3e0(int param_2) {
     return false;
 }
 
-// 0x5fb420 target: ?Func_5fb420@CPed@@QAE_NHD@Z
+// 0x5fb420 target: ?DoGunFlash@CPed@@QAE_NHD@Z
 // this: the ped. Two 16-bit values at +0x504/+0x506 or +0x508/+0x50a (flag picks the pair) from the word at 0x944198
 // and that word over a0; then the matrix at +0x4f8 +0x10 turns about the x axis by a random angle in -360..360.
 extern unsigned short gFlashDuration;                                              // 0x944198
 extern CVector gAxisX;                                                       // 0x9456dc (1, 0, 0)
-bool CPed::Func_5fb420(int a0, char a1) {
+bool CPed::DoGunFlash(int a0, char a1) {
     CPed* ped = this;
     if (ped->m_pWeaponObject == 0 || ped->m_pGunflashObject == 0)
         return false;
@@ -807,7 +807,7 @@ void CPed::PositionOnAttachedEntity() {
 
 // 0x5fbe10
 // Partial reconstruction: the 0x40a1a0 call and the virtual 0x20 slot are kept as calls.
-void CPed::Func_5fbe10(const char* param_2) {
+void CPed::Undress(const char* param_2) {
     int iVar1 = (int)m_modelIndex;
     DeleteRwObject();
     if ((m_pedType == 0) || (m_pedType == 1)) {

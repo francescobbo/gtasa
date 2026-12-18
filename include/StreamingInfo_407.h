@@ -8,11 +8,11 @@ struct CStreamingInfo {
     __declspec(noinline) void AddToList(CStreamingInfo* head); // 0x407660
     bool GetCdPosnAndSize(int* pos, int* size);                    // 0x407780
     void SetCdPosnAndSize(int pos, int size);                      // 0x4077c0
-    void Func_407220(char a0);  // 0x407220 sets loadState
-    void Func_407240(char a0);  // 0x407240 clears the bits a0 in flags
-    void Func_407250(char a0);  // 0x407250 sets the bits a0 in flags
-    void Func_407280(short a0); // 0x407280 sets nextOnCd
-    void Func_407290(char a0);  // 0x407290 sets img
+    void SetStatus(char status);  // 0x407220 sets loadState
+    void ClearFlag(char flag);  // 0x407240 clears the bits flag in flags
+    void SetFlag(char flag);  // 0x407250 sets the bits flag in flags
+    void SetNextModelOnCd(short nextModel); // 0x407280 sets nextOnCd
+    void SetCdImage(char image);  // 0x407290 sets img
     short next, prev, nextOnCd;
     unsigned char flags, img;
     int cdOffset, cdSize;

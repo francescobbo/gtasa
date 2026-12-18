@@ -1109,7 +1109,7 @@ addr	size	score	function	source	android
 0x661020	236	52.8%	CTaskComplexShuffleSeats::Func_661020	src/Tasks/TaskTypes/CarDriveEnterLeaveTasks.cpp	
 0x6895e0	236	22.7%	CTaskComplexSignalAtPed::ControlSubTask	src/Tasks/TaskTypes/TaskSocialInteractions.cpp	Task/TaskGangs.cpp:2213
 0x6c0dc0	236	94.9%	CTaskSimplePickUpEntity::Clone	src/Tasks/TaskTypes/TaskSimpleHoldEntity.cpp	
-0x7564f0	236	20.3%	RenderBufferedSprite2D	src/render/SpriteDraw.cpp	
+0x7564f0	236	20.3%	RenderBufferedOneXLUSprite2D	src/render/SpriteDraw.cpp	
 0x4d2440	238	37.7%	CVehicleModelInfo::ChooseSecondComponent	src/Models/VehicleModelInfo.cpp	ModelInfo/VehicleModelInfo.cpp:1416
 0x570810	238	44.9%	DecrementStat	src/Core/Stats.cpp	
 0x65fb50	238	27.0%	CTaskSimpleCarDrive::CTaskSimpleCarDrive	src/Tasks/TaskTypes/CarDriveEnterLeaveTasks.cpp	

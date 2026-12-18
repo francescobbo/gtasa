@@ -81,7 +81,7 @@ int gColEntityAreaCode; // 0x9e0550 name: Android ColStore.cpp static entityArea
 
 // copies the three floats of a position into gCollisionPosn
 // 0x41b0f0
-void Func_41b0f0(CVector* param_1) {
+void AddCollisionNeededAtPosn(CVector* param_1) {
     // Keep retail's dword copy order: read z before setting the flag, then store z after it.
     memcpy(&gCollisionPosn.x, &param_1->x, sizeof(float));
     memcpy(&gCollisionPosn.y, &param_1->y, sizeof(float));
@@ -209,7 +209,7 @@ void LoadCollisionSlot(int slot, const char* file) {
 }
 
 // 0x41b460
-bool LoadCol_41b460(int slot, char* buf, int size) {
+bool LoadCol(int slot, char* buf, int size) {
     CColDef* d = gColPool->flags[slot].free ? 0 : &gColPool->objects[slot];
     bool ok = d->minId > d->maxId ? LoadColFirstTime_5cf6a0(buf, size, (unsigned char)slot)
                                   : LoadColFromBuffer_5483f0(buf, size, (unsigned char)slot);
@@ -222,7 +222,7 @@ bool LoadCol_41b460(int slot, char* buf, int size) {
 
 // unloads a col slot: the col data of the owned col models that came from it
 // 0x41b4c0
-void RemoveCol_41b4c0(int slot) {
+void RemoveCol(int slot) {
     CColDef* d = gColPool->flags[slot].free ? 0 : &gColPool->objects[slot];
     d->loaded = 0;
     for (int i = d->minId; i <= d->maxId; i++) {
@@ -532,7 +532,7 @@ void ColAccelLoad_5cd300();                  // 0x5cd300
 void FreeColSlot_41c0c0(int slot) {
     CColDef* d = gColPool->flags[slot].free ? 0 : &gColPool->objects[slot];
     if (d->loaded)
-        RemoveCol_41b4c0(slot);
+        RemoveCol(slot);
     d = gColPool->flags[slot].free ? 0 : &gColPool->objects[slot];
     gColQuadTree->DeleteItem(d);
     gColPool->Delete(gColPool->flags[slot].free ? 0 : &gColPool->objects[slot]);

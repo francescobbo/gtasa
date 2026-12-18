@@ -37,8 +37,8 @@ extern const int g_8ba790 = 1000000; // 0x8ba790
 extern const int g_8ba794 = 1000;    // 0x8ba794
 extern const int g_8ba7a4 = 1000000; // 0x8ba7a4
 extern const int g_8ba7a8 = 1000;    // 0x8ba7a8
-extern const int g_8ba7b4_4ca = 4000; // 0x8ba7b4
-extern const int g_8ba7b8_4ca = 4000; // 0x8ba7b8
+extern const int g_8ba7b4 = 4000; // 0x8ba7b4
+extern const int g_8ba7b8 = 4000; // 0x8ba7b8
 
 // Position of an entity: matrix translation at +0x30 when +0x14 is set, else the inline vector at +4.
 static float* PosOf_685cb0_682(CEntity* e) {
@@ -265,7 +265,7 @@ CTask* CTaskComplexSmartFleePoint::ControlSubTask(CPed* p) {
         unsigned char dir = GetNodeHeadingFromVector(dx, dy);
         if (m_fleeDir != dir) {
             m_fleeDir = dir;
-            ((CWanderView*)wander)->Func_693540(dir);
+            ((CWanderView*)wander)->SetDir(dir);
         }
         r = m_pSubTask;
     } else {

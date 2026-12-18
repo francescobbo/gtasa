@@ -16,3 +16,6 @@ CAnimBlendAssociation* GetAssoc(RwObject* clump, int a, CAnimBlendHierarchy* hie
 void GetPedNodeFrames(RwObject* clump, CAnimBlendFrameData** out); // 0x4e0c50
 void InitClumpAnimData(RwObject* clump); // 0x4e0da0
 extern int gPluginAnim; // 0xbd6f4c
+extern int gNumAnimAssocDefinitions; // 0xbc6120 (Android CAnimManager::ms_numAnimAssocDefinitions)
+void RemoveAnimBlock(int block); // 0x4de0d0
+void CreateAnimAssocGroups(); // 0x4dde40

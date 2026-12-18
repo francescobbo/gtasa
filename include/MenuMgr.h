@@ -165,7 +165,7 @@ public:
     int m_PrefsSubSystem; // +0xd8 name: Android CMenuManager::m_PrefsSubSystem (by position; saved, zeroed)
     int m_mouseXUnclamped; // +0xdc int, mouse X before the clamp; copied to +0xb8 (menu/MenuMgr.cpp)
     int m_mouseYUnclamped; // +0xe0 int, mouse Y before the clamp; copied to +0xbc (menu/MenuMgr.cpp)
-    unsigned char m_PrefsSavePhotosToGallery; // +0xe4 (an on/off byte: read unsigned by OnOff_58d120 and the toggle); name: Android CMenuManager::m_PrefsSavePhotosToGallery (CPostEffects photo save)
+    unsigned char m_PrefsSavePhotosToGallery; // +0xe4 (an on/off byte: read unsigned by OnOffLabel and the toggle); name: Android CMenuManager::m_PrefsSavePhotosToGallery (CPostEffects photo save)
     unsigned char m_MainMenu; // +0xe5 (flag: 1 in the ctor 0x588010; picks the key-name set and the start page); name: Android CMenuManager::m_MainMenu
     unsigned char m_nPlayerNumber; // +0xe6 gta-reversed name (by use: the index of every CPad::GetPad call here)
     char bFrontEnd_ReloadObrTxtGxt; // +0xe7 name: Android CMenuManager::bFrontEnd_ReloadObrTxtGxt (InitialiseChangedLanguageSettings, ChangeLanguage)

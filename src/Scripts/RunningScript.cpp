@@ -83,7 +83,7 @@ extern CSprite2d gScriptSprites[0x80]; // 0xb0c4c0
 extern CRunningScript gScriptsArray[0x60]; // 0xb02da0: 0x60 running scripts of 0xe0
 
 float FindGroundZFor2DCoord(float x, float y);                          // 0x5829f0
-void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e); // 0x48bfe0
+void ClearSpaceForMissionEntity(const CVector* pos, CEntity* e); // 0x48bfe0
 
 extern char gFadeInAfterMission; // 0xabb8f7
 
@@ -182,7 +182,7 @@ void HighlightImportantArea(intptr_t id, float x1, float y1, float x2, float y2,
 void WorldAdd(class CEntity* e);                                                           // 0x57c410
 float FindGroundZFor2DCoord(float x, float y);                                             // 0x5829f0
 // commands 100-199
-char Func_4317b0_41e(CEntity* v, CVector* destination, int, int water); // 0x4317b0
+char JoinCarWithRoadSystemGotoCoors(CEntity* v, CVector* destination, int, int water); // 0x4317b0
 void JoinCarWithRoadSystem(CVehicle* v);                                // 0x4314d0
 class CBoat;
 
@@ -716,13 +716,13 @@ void CRunningScript::SetCharCoordinates(CPed* ped, float x, float y, float z, bo
             dest.Set(x, y, z);
             veh->Teleport(dest, 0);
             dest.Set(x, y, z);
-            ClearSpaceForMissionEntity_48bfe0(&dest, veh);
+            ClearSpaceForMissionEntity(&dest, veh);
             return;
         }
         if (b)
             z += ((CEntity*)ped)->GetDistanceFromCentreOfMassToBase();
         dest.Set(x, y, z);
-        ClearSpaceForMissionEntity_48bfe0(&dest, ped);
+        ClearSpaceForMissionEntity(&dest, ped);
         CPedGroup* g = FindPedGroupOf(ped);
         if (g && (char)g->membership.IsLeader(ped) && a) {
             dest.Set(x, y, z);
@@ -1257,7 +1257,7 @@ char CRunningScript::ProcessCommands0To99(int command) {
             z += gPlayerInfos[idx].m_ped->GetDistanceFromCentreOfMassToBase();
             gPlayerInfos[idx].m_ped->SetPosn(x, y, z);
             CVector pos(x, y, z);
-            ClearSpaceForMissionEntity_48bfe0(&pos, gPlayerInfos[idx].m_ped);
+            ClearSpaceForMissionEntity(&pos, gPlayerInfos[idx].m_ped);
             ReactivatePlayerPed(idx);
             gScriptParams[0].iParam = idx;
             StoreParameters(1);
@@ -1628,7 +1628,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
             pos = CVector(x, y, (float)(z + 1.0));
             ped->SetPosnV(&pos);
             ((CEntity*)ped)->SetOrientation(0.0f, 0.0f, 0.0f);
-            ClearSpaceForMissionEntity_48bfe0(&pos, ped);
+            ClearSpaceForMissionEntity(&pos, ped);
             if (missionCleanup)
                 ped->m_flags |= 0x40000;
             WorldAdd((CEntity*)ped);
@@ -1855,7 +1855,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
             z = FindGroundZFor2DCoord(x, y);
         z += v->GetDistanceFromCentreOfMassToBase();
         CVector dest(x, y, z);
-        char r = Func_4317b0_41e((CEntity*)v, &dest, 0, 0);
+        char r = JoinCarWithRoadSystemGotoCoors((CEntity*)v, &dest, 0, 0);
         if (r) {
             if (v->m_autoPilot.m_nCarMission != 0x39 && v->m_autoPilot.m_nCarMission != 0x3a)
                 v->m_autoPilot.m_nCarMission = 9;
@@ -2028,7 +2028,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
             if (mi->AsLodAtomicModelInfoPtr())
                 e->MarkAsLodEntity();
             float pos[3] = {x, y, z};
-            ClearSpaceForMissionEntity_48bfe0((const CVector*)pos, obj);
+            ClearSpaceForMissionEntity((const CVector*)pos, obj);
             WorldAdd(obj);
             int i = gObjectPool->GetIndex((CCutsceneObject*)obj);
             gScriptParams[0].iParam = (i << 8) + gObjectPool->GetFlagsByte(i);

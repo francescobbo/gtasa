@@ -594,7 +594,7 @@ CTask* CTaskComplexKillPedOnFoot::ControlSubTask(CPed* p) {
                     break;
                 }
                 if (inVeh && veh && veh->m_nVehicleType != 5 && !(ped->m_nPedFlags & 0x200000) && veh->CanPedOpenLocks(ped)) {
-                    bool open = Func_676ba0(t->m_pVehicle, Func_675820(t->m_pVehicle, t), 0);
+                    bool open = Func_676ba0(t->m_pVehicle, ComputeTargetDoorToExit(t->m_pVehicle, t), 0);
                     field_c ^= ((open << 2) ^ field_c) & 4;
                     next = (field_c & 4) ? 0x2bf : 0x3eb;
                 }
@@ -616,7 +616,7 @@ CTask* CTaskComplexKillPedOnFoot::ControlSubTask(CPed* p) {
                     t = m_PedToKill;
                     veh = t->m_pVehicle;
                     if (veh->IsPassenger(t) || veh->IsDriver(t)) {
-                        bool open = Func_676ba0(t->m_pVehicle, Func_675820(t->m_pVehicle, t), 0);
+                        bool open = Func_676ba0(t->m_pVehicle, ComputeTargetDoorToExit(t->m_pVehicle, t), 0);
                         field_c ^= ((open << 2) ^ field_c) & 4;
                         if (!(field_c & 4))
                             next = 0x3eb;
@@ -661,7 +661,7 @@ CTask* CTaskComplexKillPedOnFoot::ControlSubTask(CPed* p) {
                     break;
                 t = m_PedToKill;
                 {
-                    bool open = Func_676ba0(t->m_pVehicle, Func_675820(t->m_pVehicle, t), 0);
+                    bool open = Func_676ba0(t->m_pVehicle, ComputeTargetDoorToExit(t->m_pVehicle, t), 0);
                     field_c ^= ((open << 2) ^ field_c) & 4;
                 }
                 next = (field_c & 4) ? 0x2bf : 0x3eb;
@@ -698,7 +698,7 @@ CTask* CTaskComplexKillPedOnFoot::ControlSubTask(CPed* p) {
                     break;
                 t = m_PedToKill;
                 {
-                    bool open = Func_676ba0(t->m_pVehicle, Func_675820(t->m_pVehicle, t), 0);
+                    bool open = Func_676ba0(t->m_pVehicle, ComputeTargetDoorToExit(t->m_pVehicle, t), 0);
                     field_c ^= ((open << 2) ^ field_c) & 4;
                 }
                 if (field_c & 4)
@@ -1248,7 +1248,7 @@ void CTaskSimpleGangDriveBy::FireGun(CPed* ped) {
         }
         weapon->Fire(ped, &muzzle, &muzzle, target, &tgtOff, &aimPoint);
     }
-    ped->Func_5fb420(g_946bb0, 0);
+    ped->DoGunFlash(g_946bb0, 0);
 }
 
 
@@ -1743,7 +1743,7 @@ CTask* Emit_CTaskComplexKillPedGroupOnFoot(int g, CPed* p) { return new CTaskCom
 unsigned char NoPolice();                    // 0x760870
 void GiveWeapon(int a, int b, int c);          // 0x602450
 void SetCurrentWeapon(int a);                        // 0x602660
-void* Func_675820(void* veh, CPed* ped, int a); // 0x675820
+void* ComputeTargetDoorToExit(void* veh, CPed* ped, int a); // 0x675820
 
 // 0x64c4b0
 CTask* CTaskComplexKillPedOnFoot::CreateNextSubTask(CPed* p) {
@@ -1878,7 +1878,7 @@ CTask* CTaskComplexKillPedOnFoot::CreateFirstSubTask(CPed* p) {
                 } else if (veh->m_nVehicleType == 5) {
                     destroy = true;
                 } else {
-                    unsigned char r = Func_676ba0(veh, Func_675820(veh, m_PedToKill), 0);
+                    unsigned char r = Func_676ba0(veh, ComputeTargetDoorToExit(veh, m_PedToKill), 0);
                     // sic: the original keeps only bit 2 of the result (r * 4 xor field_c, masked, xor field_c)
                     field_c = (field_c & ~4) | ((r & 1) << 2);
                     if (!(field_c & 4)) {

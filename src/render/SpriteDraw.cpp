@@ -22,53 +22,48 @@
 #include "Sprite2d.h"
 #include "rw_api.h"
 #include "SpriteDraw.h"
+#include "Screen.h"
 // Ownership inferred from monotone .bss order between surrounding globals.
 int gNumTempVerts; // 0xced22c
 int gNumTempIndices; // 0xced2a0
 unsigned short gTempIndices[0x1000]; // 0xced2a8
 
 // Boundary: unproven: objmap low confidence (sprite object 0x753ae0-0x756aa0); the screen sprite, quad and batch
-// functions. The CSprite2d methods of the same run are in Sprite2dTexture.cpp.
-int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni); // 0x761d10
-
-
-float g_ced228; // 0xced228
-float g_ced224; // 0xced224
-int gBatchCount_d0baa8; // 0xd0baa8
-int gBatchFlag_d0baac; // 0xd0baac
+// functions (Android CSprite). The CSprite2d methods of the same run are in Sprite2dTexture.cpp.
+float gSprite2DNearScreenZ; // 0xced228 (Android CSprite::m_f2DNearScreenZ)
+float gSprite2DFarScreenZ; // 0xced224 (Android CSprite::m_f2DFarScreenZ)
+int gSpriteBufferIndex; // 0xd0baa8 (Android nSpriteBufferIndex)
+int gFlushSpriteBufferSwitchZTest; // 0xd0baac (Android CSprite::m_bFlushSpriteBufferSwitchZTest)
 CIm2DVertex gQuadVerts[1536]; // 0xd012a8 1536 entries: gap to next global 0xd0baa8 = 43008 = 1536 * 0x1c
-int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni); // 0x761d10
+CIm2DVertex gSingleSpriteVerts[4]; // 0xced230
+float gScreenRhw; // 0xced220 (screen rhw)
 
 // the original never inlines the flush (15 calls in the exe, all out of line)
-__declspec(noinline) void FlushSpriteBatch(); // 0x753ae0
-
+// (declared in SpriteDraw.h: noinline)
 
 // 0x753ae0
 void FlushSpriteBatch() {
-    if (gBatchCount_d0baa8 <= 0)
+    if (gSpriteBufferIndex <= 0)
         return;
-    if (gBatchFlag_d0baac) {
+    if (gFlushSpriteBufferSwitchZTest) {
         gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)0);
-        Im2DRenderIndexed(3, gQuadVerts, gBatchCount_d0baa8 * 4, gTempIndices, gBatchCount_d0baa8 * 6);
+        Im2DRenderIndexed(3, gQuadVerts, gSpriteBufferIndex * 4, gTempIndices, gSpriteBufferIndex * 6);
         gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)1);
-        gBatchCount_d0baa8 = 0;
+        gSpriteBufferIndex = 0;
         return;
     }
-    Im2DRenderIndexed(3, gQuadVerts, gBatchCount_d0baa8 * 4, gTempIndices, gBatchCount_d0baa8 * 6);
-    gBatchCount_d0baa8 = 0;
+    Im2DRenderIndexed(3, gQuadVerts, gSpriteBufferIndex * 4, gTempIndices, gSpriteBufferIndex * 6);
+    gSpriteBufferIndex = 0;
 }
 
 // near / far screen z from the RenderWare engine (+0x18, +0x1c)
-// 0x753b70 target: ?Func_753b70@@YAXXZ
-__declspec(noinline) void Func_753b70() { // the original jumps here from 0x737110
-    g_ced228 = gRwEngineInstance->dOpenDevice.zBufferNear;
-    g_ced224 = gRwEngineInstance->dOpenDevice.zBufferFar;
+// 0x753b70 target: ?InitSpriteBuffer@@YAXXZ
+__declspec(noinline) void InitSpriteBuffer() { // the original jumps here from 0x737110
+    gSprite2DNearScreenZ = gRwEngineInstance->dOpenDevice.zBufferNear;
+    gSprite2DFarScreenZ = gRwEngineInstance->dOpenDevice.zBufferFar;
 }
 
-CIm2DVertex gSpriteVerts_ced230[4]; // 0xced230
-extern int gScreenH;                                   // 0xca3db4
-int Im2DRenderPrimitive(int type, void* verts, int n); // 0x761d00
-static void ClipSpriteCoord_753(float& c, float& t, float half, float lim) {
+static void ClipSpriteCoord(float& c, float& t, float half, float lim) {
     if (c < 0.0f) {
         t = c / half * -0.5f;
         c = 0.0f;
@@ -83,7 +78,7 @@ static void ClipSpriteCoord_753(float& c, float& t, float half, float lim) {
 // 0x753be0
 void DrawSprite(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
                 unsigned char b, short intensity, float recipz, unsigned char a, char flipU, char flipV) {
-    CIm2DVertex* v = gSpriteVerts_ced230;
+    CIm2DVertex* v = gSingleSpriteVerts;
     float x0 = x - w, x1 = x - w, x2 = x + w, x3 = x + w;
     float y0 = y - h, y1 = y + h, y2 = y + h, y3 = y - h;
     float u0, u1, u2, u3, v0, v1, v2, v3;
@@ -111,14 +106,14 @@ void DrawSprite(float x, float y, float z, float w, float h, unsigned char r, un
     }
     float sw = (float)gScreenW;
     float sh = (float)gScreenH;
-    ClipSpriteCoord_753(x0, u0, w, sw);
-    ClipSpriteCoord_753(y0, v0, h, sh);
-    ClipSpriteCoord_753(x1, u1, w, sw);
-    ClipSpriteCoord_753(y1, v1, h, sh);
-    ClipSpriteCoord_753(x2, u2, w, sw);
-    ClipSpriteCoord_753(y2, v2, h, sh);
-    ClipSpriteCoord_753(x3, u3, w, sw);
-    ClipSpriteCoord_753(y3, v3, h, sh);
+    ClipSpriteCoord(x0, u0, w, sw);
+    ClipSpriteCoord(y0, v0, h, sh);
+    ClipSpriteCoord(x1, u1, w, sw);
+    ClipSpriteCoord(y1, v1, h, sh);
+    ClipSpriteCoord(x2, u2, w, sw);
+    ClipSpriteCoord(y2, v2, h, sh);
+    ClipSpriteCoord(x3, u3, w, sw);
+    ClipSpriteCoord(y3, v3, h, sh);
     float nearZ = gRwEngineInstance->dOpenDevice.zBufferNear;
     float sz = CDraw::GetFarClipZ() * (gRwEngineInstance->dOpenDevice.zBufferFar - nearZ) * (z - CDraw::GetNearClipZ()) /
                    ((CDraw::GetFarClipZ() - CDraw::GetNearClipZ()) * z) +
@@ -146,10 +141,10 @@ void DrawSprite(float x, float y, float z, float w, float h, unsigned char r, un
         v[i].rhw = recipz;
         v[i].color = col;
     }
-    Im2DRenderPrimitive(5, gSpriteVerts_ced230, 4);
+    Im2DRenderPrimitive(5, gSingleSpriteVerts, 4);
 }
 
-static inline float SpriteZ_754(float z) {
+static inline float SpriteDepthZ(float z) {
     float nearZ = gRwEngineInstance->dOpenDevice.zBufferNear;
     return CDraw::GetFarClipZ() * (gRwEngineInstance->dOpenDevice.zBufferFar - nearZ) * (z - CDraw::GetNearClipZ()) / ((CDraw::GetFarClipZ() - CDraw::GetNearClipZ()) * z) + nearZ;
 }
@@ -171,14 +166,14 @@ void DrawTriangle(float x0, float y0, float x1, float y1, float x2, float y2, fl
         cb = b * f >> 8;
         intensity = (short)((unsigned)(intensity * f) >> 8);
     }
-    CIm2DVertex* v = gSpriteVerts_ced230;
+    CIm2DVertex* v = gSingleSpriteVerts;
     v[0].x = x0;
     v[1].x = x1;
     v[2].x = x2;
     v[0].y = y0;
     v[1].y = y1;
     v[2].y = y2;
-    v[0].z = SpriteZ_754(z);
+    v[0].z = SpriteDepthZ(z);
     v[0].rhw = recipz;
     v[1].rhw = recipz;
     v[2].rhw = recipz;
@@ -188,7 +183,7 @@ void DrawTriangle(float x0, float y0, float x1, float y1, float x2, float y2, fl
     v[1].color = v[0].color;
     v[2].z = v[0].z;
     v[2].color = v[0].color;
-    Im2DRenderPrimitive(3, gSpriteVerts_ced230, 3);
+    Im2DRenderPrimitive(3, gSingleSpriteVerts, 3);
 }
 
 // a rotated screen sprite (half sizes w, h) at camera depth z, colour scaled by intensity / 256; closer
@@ -203,41 +198,45 @@ void DrawSpriteRotated(float x, float y, float z, float w, float h, unsigned cha
         r = (unsigned char)(r * f >> 8);
         g = (unsigned char)(g * f >> 8);
         b = (unsigned char)(b * f >> 8);
-        intensity = (short)((unsigned)(intensity * f) >> 8);
+        intensity = (short)((intensity * f) >> 8);
     }
     float s = sinf(angle);
     float c = cosf(angle);
-    float x0 = x + w * (-c - s), x1 = w * (s - c) + x, x2 = (c + s) * w + x, x3 = w * (c - s) + x;
-    float y0 = y + h * (s - c), y1 = (c + s) * h + y, y2 = y + h * (c - s), y3 = h * (-c - s) + y;
-    if (x0 < 0.0f && x1 < 0.0f && x2 < 0.0f && x3 < 0.0f)
+    float xx[4], yy[4];
+    xx[0] = (-c - s) * w + x;
+    xx[1] = (s - c) * w + x;
+    xx[2] = (s + c) * w + x;
+    xx[3] = (c - s) * w + x;
+    yy[0] = (s - c) * h + y;
+    yy[1] = (s + c) * h + y;
+    yy[2] = (c - s) * h + y;
+    yy[3] = (-c - s) * h + y;
+    if (xx[0] < 0.0f && xx[1] < 0.0f && xx[2] < 0.0f && xx[3] < 0.0f)
         return;
-    if (y0 < 0.0f && y1 < 0.0f && y2 < 0.0f && y3 < 0.0f)
+    if (yy[0] < 0.0f && yy[1] < 0.0f && yy[2] < 0.0f && yy[3] < 0.0f)
         return;
     float sw = (float)gScreenW;
-    if (sw < x0 && sw < x1 && sw < x2 && sw < x3)
+    if (xx[0] > sw && xx[1] > sw && xx[2] > sw && xx[3] > sw)
         return;
     float sh = (float)gScreenH;
-    if (sh < y0 && sh < y1 && sh < y2 && sh < y3)
+    if (yy[0] > sh && yy[1] > sh && yy[2] > sh && yy[3] > sh)
         return;
-    float nearZ = gRwEngineInstance->dOpenDevice.zBufferNear;
-    float sz = CDraw::GetFarClipZ() * (gRwEngineInstance->dOpenDevice.zBufferFar - nearZ) * (z - CDraw::GetNearClipZ()) /
+    CIm2DVertex* v = gSingleSpriteVerts;
+    v[0].x = xx[0];
+    v[1].x = xx[1];
+    v[2].x = xx[2];
+    v[3].x = xx[3];
+    v[0].y = yy[0];
+    v[1].y = yy[1];
+    v[2].y = yy[2];
+    v[3].y = yy[3];
+    float sz = (gRwEngineInstance->dOpenDevice.zBufferFar - gRwEngineInstance->dOpenDevice.zBufferNear) *
+                   (z - CDraw::GetNearClipZ()) * CDraw::GetFarClipZ() /
                    ((CDraw::GetFarClipZ() - CDraw::GetNearClipZ()) * z) +
-               nearZ;
-    unsigned col = (((unsigned)a << 8 | (r * intensity >> 8 & 0xff)) << 8 | (g * intensity >> 8 & 0xff)) << 8 |
-                   (b * intensity >> 8 & 0xff);
-    CIm2DVertex* v = gSpriteVerts_ced230;
-    v[0].x = x0;
-    v[0].y = y0;
-    v[1].x = x1;
-    v[1].y = y1;
-    v[2].x = x2;
-    v[2].y = y2;
-    v[3].x = x3;
-    v[3].y = y3;
+               gRwEngineInstance->dOpenDevice.zBufferNear;
     for (int i = 0; i < 4; i++) {
         v[i].z = sz;
         v[i].rhw = recipz;
-        v[i].color = col;
     }
     v[0].u = 0.0f;
     v[0].v = 0.0f;
@@ -247,16 +246,22 @@ void DrawSpriteRotated(float x, float y, float z, float w, float h, unsigned cha
     v[2].v = 1.0f;
     v[3].u = 1.0f;
     v[3].v = 0.0f;
-    Im2DRenderPrimitive(5, gSpriteVerts_ced230, 4);
+    // Keep red wide until the pack so MSVC keeps the three channel products in separate registers.
+    int cr = r * intensity >> 8;
+    unsigned char cg = (unsigned char)(g * intensity >> 8);
+    unsigned char cb = (unsigned char)(b * intensity >> 8);
+    for (int i = 0; i < 4; i++)
+        v[i].color = (((unsigned)a << 8 | (unsigned char)cr) << 8 | cg) << 8 | cb;
+    Im2DRenderPrimitive(5, gSingleSpriteVerts, 4);
 }
 
 // appends one quad to the sprite batch at 0xd012a8 (flushed by 0x753ae0 at 384), depth from the cached
 // near / far screen z (0x753b70)
-static __forceinline void AddSpriteToBatch_755(const float* x, const float* y, const float* u, const float* t, float z, float recipz,
+static __forceinline void AddSpriteToBuffer(const float* x, const float* y, const float* u, const float* t, float z, float recipz,
                                  unsigned col) {
-    int n = gBatchCount_d0baa8;
+    int n = gSpriteBufferIndex;
     CIm2DVertex* v = &gQuadVerts[n * 4];
-    float sz = g_ced228 + CDraw::GetFarClipZ() * (g_ced224 - g_ced228) * (z - CDraw::GetNearClipZ()) /
+    float sz = gSprite2DNearScreenZ + CDraw::GetFarClipZ() * (gSprite2DFarScreenZ - gSprite2DNearScreenZ) * (z - CDraw::GetNearClipZ()) /
                               ((CDraw::GetFarClipZ() - CDraw::GetNearClipZ()) * z);
     for (int i = 0; i < 4; i++) {
         v[i].x = x[i];
@@ -275,17 +280,17 @@ static __forceinline void AddSpriteToBatch_755(const float* x, const float* y, c
     ix[3] = b + 3;
     ix[4] = b;
     ix[5] = b + 2;
-    gBatchCount_d0baa8 = n + 1;
-    if (gBatchCount_d0baa8 > 0x17f)
+    gSpriteBufferIndex = n + 1;
+    if (gSpriteBufferIndex > 0x17f)
         FlushSpriteBatch();
 }
-static unsigned SpriteColour_755(unsigned char r, unsigned char g, unsigned char b, short intensity, unsigned char a) {
+static unsigned ScaledSpriteColour(unsigned char r, unsigned char g, unsigned char b, short intensity, unsigned char a) {
     return (((unsigned)a << 8 | (r * intensity >> 8 & 0xff)) << 8 | (g * intensity >> 8 & 0xff)) << 8 |
            (b * intensity >> 8 & 0xff);
 }
 // a rotated screen sprite (half sizes w, h), no dimming; skipped when wholly off screen
 // 0x7545e0
-void DrawSpriteRotated_7545e0(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
+void RenderOneXLUSprite_Rotate_Dimension(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
                               unsigned char b, short intensity, float recipz, float angle, unsigned char a) {
     float s = sinf(angle);
     float c = cosf(angle);
@@ -302,8 +307,8 @@ void DrawSpriteRotated_7545e0(float x, float y, float z, float w, float h, unsig
     float sh = (float)gScreenH;
     if (sh < y0 && sh < y1 && sh < y2 && sh < y3)
         return;
-    CIm2DVertex* v = gSpriteVerts_ced230;
-    float sz = SpriteZ_754(z);
+    CIm2DVertex* v = gSingleSpriteVerts;
+    float sz = SpriteDepthZ(z);
     unsigned col = (((unsigned)a << 8 | (r * intensity >> 8 & 0xff)) << 8 | (g * intensity >> 8 & 0xff)) << 8 |
                    (b * intensity >> 8 & 0xff);
     v[0].x = x0;
@@ -327,11 +332,11 @@ void DrawSpriteRotated_7545e0(float x, float y, float z, float w, float h, unsig
         v[i].rhw = recipz;
         v[i].color = col;
     }
-    Im2DRenderPrimitive(5, gSpriteVerts_ced230, 4);
+    Im2DRenderPrimitive(5, gSingleSpriteVerts, 4);
 }
 
 // a colour between c1 and c2 by the vertex's position along (dx, dy): t = (dir . corner) / 2 + 1/2
-static inline unsigned GradColour_754(float t, unsigned char r1, unsigned char g1, unsigned char b1, unsigned char r2,
+static inline unsigned GradientColour(float t, unsigned char r1, unsigned char g1, unsigned char b1, unsigned char r2,
                                       unsigned char g2, unsigned char b2, unsigned char a) {
     if (t <= 0.0f)
         t = 0.0f;
@@ -362,16 +367,16 @@ void RenderOneXLUSprite_Rotate_2Colours(float x, float y, float z, float w, floa
     float sh = (float)gScreenH;
     if (sh < y0 && sh < y1 && sh < y2 && sh < y3)
         return;
-    CIm2DVertex* v = gSpriteVerts_ced230;
-    float sz = SpriteZ_754(z);
+    CIm2DVertex* v = gSingleSpriteVerts;
+    float sz = SpriteDepthZ(z);
     for (int i = 0; i < 4; i++) {
         v[i].z = sz;
         v[i].rhw = recipz;
     }
-    v[0].color = GradColour_754((dy * k1 + dx * k0) * 0.5 + 0.5, r1, g1, b1, r2, g2, b2, a);
-    v[1].color = GradColour_754((dy * k2 + dx * k1) * 0.5 + 0.5, r1, g1, b1, r2, g2, b2, a);
-    v[2].color = GradColour_754((dx * k2 + dy * k3) * 0.5 + 0.5, r1, g1, b1, r2, g2, b2, a);
-    v[3].color = GradColour_754((dy * k0 + dx * k3) * 0.5 + 0.5, r1, g1, b1, r2, g2, b2, a);
+    v[0].color = GradientColour((dy * k1 + dx * k0) * 0.5 + 0.5, r1, g1, b1, r2, g2, b2, a);
+    v[1].color = GradientColour((dy * k2 + dx * k1) * 0.5 + 0.5, r1, g1, b1, r2, g2, b2, a);
+    v[2].color = GradientColour((dx * k2 + dy * k3) * 0.5 + 0.5, r1, g1, b1, r2, g2, b2, a);
+    v[3].color = GradientColour((dy * k0 + dx * k3) * 0.5 + 0.5, r1, g1, b1, r2, g2, b2, a);
     v[0].u = 0.0f;
     v[0].v = 0.0f;
     v[1].u = 0.0f;
@@ -388,85 +393,83 @@ void RenderOneXLUSprite_Rotate_2Colours(float x, float y, float z, float w, floa
     v[2].y = y2;
     v[3].x = x3;
     v[3].y = y3;
-    Im2DRenderPrimitive(5, gSpriteVerts_ced230, 4);
+    Im2DRenderPrimitive(5, gSingleSpriteVerts, 4);
 }
 
-float gScreenRhw; // 0xced220 (screen rhw)
-static inline unsigned Rgba_754(const unsigned char* c) { return (((unsigned)c[3] << 8 | c[0]) << 8 | c[1]) << 8 | c[2]; }
+static inline unsigned PackRgba(const unsigned char* c) { return (((unsigned)c[3] << 8 | c[0]) << 8 | c[1]) << 8 | c[2]; }
 // a screen quad on rect (left, bottom, right, top) with a colour per corner (rgba bytes)
 // 0x754ff0
-void SetVertices_754ff0(CIm2DVertex* v, float* r, unsigned char* c1, unsigned char* c2, unsigned char* c3,
+void Set4Vertices2DRect(CIm2DVertex* v, float* r, unsigned char* c1, unsigned char* c2, unsigned char* c3,
                         unsigned char* c4) {
-    float z = g_ced228, rhw = gScreenRhw;
+    float z = gSprite2DNearScreenZ, rhw = gScreenRhw;
     v[0].x = r[0];
     v[0].y = r[3];
     v[0].z = z;
     v[0].rhw = rhw;
     v[0].u = 0.0f;
     v[0].v = 0.0f;
-    v[0].color = Rgba_754(c3);
+    v[0].color = PackRgba(c3);
     v[1].x = r[2];
     v[1].y = r[3];
     v[1].z = z;
     v[1].rhw = rhw;
     v[1].u = 1.0f;
     v[1].v = 0.0f;
-    v[1].color = Rgba_754(c4);
+    v[1].color = PackRgba(c4);
     v[2].x = r[2];
     v[2].y = r[1];
     v[2].z = z;
     v[2].rhw = rhw;
     v[2].u = 1.0f;
     v[2].v = 1.0f;
-    v[2].color = Rgba_754(c2);
+    v[2].color = PackRgba(c2);
     v[3].x = r[0];
     v[3].y = r[1];
     v[3].z = z;
     v[3].rhw = rhw;
     v[3].u = 0.0f;
     v[3].v = 1.0f;
-    v[3].color = Rgba_754(c1);
+    v[3].color = PackRgba(c1);
 }
 
-void FlushSpriteBatch();
 // writes four explicit screen vertices (corners given as x/y pairs, colours as rgba bytes), z and rhw from the globals
 // 0x755120
-void Func_755120(CIm2DVertex* v, float x3, float y3, float x2, float y2, float x0, float y0, float x1, float y1,
+void Set4Vertices2DQuad(CIm2DVertex* v, float x3, float y3, float x2, float y2, float x0, float y0, float x1, float y1,
                  unsigned char* c3, unsigned char* c2, unsigned char* c0, unsigned char* c1) {
-    float z = g_ced228, rhw = gScreenRhw;
+    float z = gSprite2DNearScreenZ, rhw = gScreenRhw;
     v[0].x = x0;
     v[0].y = y0;
     v[0].z = z;
     v[0].rhw = rhw;
-    v[0].color = Rgba_754(c0);
+    v[0].color = PackRgba(c0);
     v[0].u = 0.0f;
     v[0].v = 0.0f;
     v[1].x = x1;
     v[1].y = y1;
     v[1].z = z;
     v[1].rhw = rhw;
-    v[1].color = Rgba_754(c1);
+    v[1].color = PackRgba(c1);
     v[1].u = 0.0f;
     v[1].v = 1.0f;
     v[2].x = x2;
     v[2].y = y2;
     v[2].z = z;
     v[2].rhw = rhw;
-    v[2].color = Rgba_754(c2);
+    v[2].color = PackRgba(c2);
     v[2].u = 1.0f;
     v[2].v = 1.0f;
     v[3].x = x3;
     v[3].y = y3;
     v[3].z = z;
     v[3].rhw = rhw;
-    v[3].color = Rgba_754(c3);
+    v[3].color = PackRgba(c3);
     v[3].u = 1.0f;
     v[3].v = 0.0f;
 }
 
 // the screen y of the point 3000 units in front of the camera (0x8a32b0 = 3000.0), divided by its depth
 // 0x755250
-float Func_755250() {
+float CalcHorizonCoors() {
     CVector v;
     v.x = (gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos())->x;
     v.y = (gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos())->y;
@@ -481,9 +484,9 @@ float Func_755250() {
 
 // the batched form of 0x753be0 without mirroring
 // 0x755310
-void Sprite_755310(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
+void RenderBufferedOneXLUSprite(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
                    unsigned char b, short intensity, float recipz, unsigned char a) {
-    gBatchFlag_d0baac = 0;
+    gFlushSpriteBufferSwitchZTest = 0;
     float px[4] = {x - w, x - w, x + w, x + w};
     float py[4] = {y - h, y + h, y + h, y - h};
     float u[4] = {0.0f, 0.0f, 1.0f, 1.0f};
@@ -491,17 +494,17 @@ void Sprite_755310(float x, float y, float z, float w, float h, unsigned char r,
     float sw = (float)gScreenW;
     float sh = (float)gScreenH;
     for (int i = 0; i < 4; i++) {
-        ClipSpriteCoord_753(px[i], u[i], w, sw);
-        ClipSpriteCoord_753(py[i], t[i], h, sh);
+        ClipSpriteCoord(px[i], u[i], w, sw);
+        ClipSpriteCoord(py[i], t[i], h, sh);
     }
-    AddSpriteToBatch_755(px, py, u, t, z, recipz, SpriteColour_755(r, g, b, intensity, a));
+    AddSpriteToBuffer(px, py, u, t, z, recipz, ScaledSpriteColour(r, g, b, intensity, a));
 }
 // the batched, rotated sprite of 0x755b00 with the corners built from w and h unswapped, clipped per corner
 // and depth scaled between the clip planes
 // 0x7557e0
 void RenderOneXLUSprite_Rotate_Aspect(float x, float y, float z, float w, float h, unsigned char r, unsigned char g, unsigned char b,
                  short intensity, float recipz, float angle, unsigned char a) {
-    gBatchFlag_d0baac = 0;
+    gFlushSpriteBufferSwitchZTest = 0;
     float s = sinf(angle);
     float c = cosf(angle);
     float x0 = x + w * (-c - s), y0 = y + h * (s - c);
@@ -516,14 +519,14 @@ void RenderOneXLUSprite_Rotate_Aspect(float x, float y, float z, float w, float 
     float sh = (float)gScreenH;
     if (!((x0 <= sw || x1 <= sw || x2 <= sw || x3 <= sw) && (y0 <= sh || y1 <= sh || y2 <= sh || y3 <= sh)))
         return;
-    int n = gBatchCount_d0baa8;
-    float depth = g_ced228 + CDraw::GetFarClipZ() * (g_ced224 - g_ced228) * (z - CDraw::GetNearClipZ()) / ((CDraw::GetFarClipZ() - CDraw::GetNearClipZ()) * z);
+    int n = gSpriteBufferIndex;
+    float depth = gSprite2DNearScreenZ + CDraw::GetFarClipZ() * (gSprite2DFarScreenZ - gSprite2DNearScreenZ) * (z - CDraw::GetNearClipZ()) / ((CDraw::GetFarClipZ() - CDraw::GetNearClipZ()) * z);
     unsigned char col[4];
     col[0] = (unsigned char)(r * intensity >> 8);
     col[1] = (unsigned char)(g * intensity >> 8);
     col[2] = (unsigned char)(b * intensity >> 8);
     col[3] = a;
-    unsigned colour = Rgba_754(col);
+    unsigned colour = PackRgba(col);
     CIm2DVertex* v = &gQuadVerts[n * 4];
     v[0].x = x0;
     v[0].y = y0;
@@ -561,17 +564,17 @@ void RenderOneXLUSprite_Rotate_Aspect(float x, float y, float z, float w, float 
     idx[3] = b4 + 3;
     idx[4] = b4;
     idx[5] = b4 + 2;
-    gBatchCount_d0baa8 = n + 1;
+    gSpriteBufferIndex = n + 1;
     if (n + 1 > 0x17f)
         FlushSpriteBatch();
 }
 
 // the batched form of 0x754260 (no dimming up close)
 // 0x755b00
-void Sprite_755b00(float x, float y, float z, float w, float h, unsigned char r,
+void RenderBufferedOneXLUSprite_Rotate_Dimension(float x, float y, float z, float w, float h, unsigned char r,
                    unsigned char g, unsigned char b, short intensity, float recipz,
                    float angle, unsigned char a) {
-    gBatchFlag_d0baac = 0;
+    gFlushSpriteBufferSwitchZTest = 0;
     float s = sinf(angle);
     float c = cosf(angle);
     float wc = w * c, hs = s * h, hc = h * c, ws = s * w;
@@ -589,7 +592,7 @@ void Sprite_755b00(float x, float y, float z, float w, float h, unsigned char r,
         return;
     float u[4] = {0.0f, 0.0f, 1.0f, 1.0f};
     float t[4] = {0.0f, 1.0f, 1.0f, 0.0f};
-    AddSpriteToBatch_755(px, py, u, t, z, recipz, SpriteColour_755(r, g, b, intensity, a));
+    AddSpriteToBuffer(px, py, u, t, z, recipz, ScaledSpriteColour(r, g, b, intensity, a));
 }
 
 // the batched form of RenderOneXLUSprite_Rotate_2Colours: the same corners and colour gradient, buffered for Flush
@@ -599,7 +602,7 @@ void Sprite_755b00(float x, float y, float z, float w, float h, unsigned char r,
 void RenderBufferedOneXLUSprite_Rotate_2Colours(float x, float y, float z, float w, float h, unsigned char r1, unsigned char g1, unsigned char b1,
                  unsigned char r2, unsigned char g2, unsigned char b2, float dx, float dy, float recipz,
                  float angle, unsigned char a) {
-    gBatchFlag_d0baac = 0;
+    gFlushSpriteBufferSwitchZTest = 0;
     float s = sinf(angle);
     float c = cosf(angle);
     float k0 = -c - s, k1 = s - c, k2 = c + s, k3 = c - s;
@@ -613,8 +616,8 @@ void RenderBufferedOneXLUSprite_Rotate_2Colours(float x, float y, float z, float
     float sh = (float)gScreenH;
     if (!((x0 <= sw || x1 <= sw || x2 <= sw || x3 <= sw) && (y0 <= sh || y1 <= sh || y2 <= sh || y3 <= sh)))
         return;
-    int n = gBatchCount_d0baa8;
-    float depth = g_ced228 + CDraw::GetFarClipZ() * (z - CDraw::GetNearClipZ()) * (g_ced224 - g_ced228) / ((CDraw::GetFarClipZ() - CDraw::GetNearClipZ()) * z);
+    int n = gSpriteBufferIndex;
+    float depth = gSprite2DNearScreenZ + CDraw::GetFarClipZ() * (z - CDraw::GetNearClipZ()) * (gSprite2DFarScreenZ - gSprite2DNearScreenZ) / ((CDraw::GetFarClipZ() - CDraw::GetNearClipZ()) * z);
     CIm2DVertex* v = &gQuadVerts[n * 4];
     v[0].x = x0;
     v[0].y = y0;
@@ -640,10 +643,10 @@ void RenderBufferedOneXLUSprite_Rotate_2Colours(float x, float y, float z, float
     v[3].rhw = recipz;
     v[3].u = 1.0f;
     v[3].v = 0.0f;
-    v[0].color = GradColour_754((dy * k1 + dx * k0) * 0.5f + 0.5f, r1, g1, b1, r2, g2, b2, a);
-    v[1].color = GradColour_754((dx * k1 + dy * k2) * 0.5f + 0.5f, r1, g1, b1, r2, g2, b2, a);
-    v[2].color = GradColour_754((dx * k2 + dy * k3) * 0.5f + 0.5f, r1, g1, b1, r2, g2, b2, a);
-    v[3].color = GradColour_754((dy * k0 + dx * k3) * 0.5f + 0.5f, r1, g1, b1, r2, g2, b2, a);
+    v[0].color = GradientColour((dy * k1 + dx * k0) * 0.5f + 0.5f, r1, g1, b1, r2, g2, b2, a);
+    v[1].color = GradientColour((dx * k1 + dy * k2) * 0.5f + 0.5f, r1, g1, b1, r2, g2, b2, a);
+    v[2].color = GradientColour((dx * k2 + dy * k3) * 0.5f + 0.5f, r1, g1, b1, r2, g2, b2, a);
+    v[3].color = GradientColour((dy * k0 + dx * k3) * 0.5f + 0.5f, r1, g1, b1, r2, g2, b2, a);
     short b4 = (short)(n * 4);
     unsigned short* idx = &gTempIndices[n * 6];
     idx[0] = b4;
@@ -652,7 +655,7 @@ void RenderBufferedOneXLUSprite_Rotate_2Colours(float x, float y, float z, float
     idx[3] = b4 + 3;
     idx[4] = b4;
     idx[5] = b4 + 2;
-    gBatchCount_d0baa8 = n + 1;
+    gSpriteBufferIndex = n + 1;
     if (n + 1 > 0x17f)
         FlushSpriteBatch();
 }
@@ -660,11 +663,11 @@ void RenderBufferedOneXLUSprite_Rotate_2Colours(float x, float y, float z, float
 // buffers a screen sprite centred on (x y), half size (w h), colour rgba scaled by intensity / 256 and
 // alpha a; the batch is rendered when 0x180 sprites are buffered
 // 0x7564f0
-void RenderBufferedSprite2D(float x, float y, float w, float h, unsigned char* rgba, short intensity,
+void RenderBufferedOneXLUSprite2D(float x, float y, float w, float h, unsigned char* rgba, short intensity,
                             unsigned char a) {
-    int n = gBatchCount_d0baa8;
+    int n = gSpriteBufferIndex;
     int k = intensity;
-    gBatchFlag_d0baac = 1;
+    gFlushSpriteBufferSwitchZTest = 1;
     float r[4];
     r[0] = x - w;
     r[3] = y - h;
@@ -675,12 +678,12 @@ void RenderBufferedSprite2D(float x, float y, float w, float h, unsigned char* r
     c[1] = (unsigned char)(rgba[1] * k >> 8);
     c[2] = (unsigned char)(rgba[2] * k >> 8);
     c[3] = a;
-    SetVertices_754ff0(&gQuadVerts[n * 4], r, c, c, c, c);
+    Set4Vertices2DRect(&gQuadVerts[n * 4], r, c, c, c, c);
     short b = (short)n * 4;
     unsigned short* i = &gTempIndices[n * 6];
     i[1] = b + 1;
     i[3] = b + 3;
-    gBatchCount_d0baa8 = n + 1;
+    gSpriteBufferIndex = n + 1;
     i[0] = b;
     i[2] = b + 2;
     i[4] = b;
@@ -689,9 +692,9 @@ void RenderBufferedSprite2D(float x, float y, float w, float h, unsigned char* r
         FlushSpriteBatch();
 }
 
-// the unbatched form of RenderBufferedSprite2D: the same arguments, drawn at once as a 4-vertex fan
+// the unbatched form of RenderBufferedOneXLUSprite2D: the same arguments, drawn at once as a 4-vertex fan
 // 0x7565e0
-void Func_7565e0(float x, float y, float w, float h, unsigned char* rgba, short intensity, unsigned char a) {
+void RenderOneXLUSprite2D(float x, float y, float w, float h, unsigned char* rgba, short intensity, unsigned char a) {
     float r[4];
     r[0] = x - w;
     r[3] = y - h;
@@ -702,15 +705,15 @@ void Func_7565e0(float x, float y, float w, float h, unsigned char* rgba, short 
     c[1] = (unsigned char)(rgba[1] * intensity >> 8);
     c[2] = (unsigned char)(rgba[2] * intensity >> 8);
     c[3] = a;
-    SetVertices_754ff0(gSpriteVerts_ced230, r, c, c, c, c);
+    Set4Vertices2DRect(gSingleSpriteVerts, r, c, c, c, c);
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)0);
-    Im2DRenderPrimitive(5, gSpriteVerts_ced230, 4);
+    Im2DRenderPrimitive(5, gSingleSpriteVerts, 4);
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)1);
 }
 
 // the corners and colour of a sprite rotated by angle about (x y): the batch form and the drawn-at-once form
 // below share this; the original inlines it into each (draft: not yet matched)
-static void FillRotatedSprite_7566(CIm2DVertex* v, float x, float y, float w, float h, unsigned char* rgba,
+static void FillRotatedSprite(CIm2DVertex* v, float x, float y, float w, float h, unsigned char* rgba,
                                    short intensity, float angle, unsigned char a) {
     float s = sinf(angle);
     float c = cosf(angle);
@@ -722,15 +725,15 @@ static void FillRotatedSprite_7566(CIm2DVertex* v, float x, float y, float w, fl
     col[1] = (unsigned char)(rgba[1] * intensity >> 8);
     col[2] = (unsigned char)(rgba[2] * intensity >> 8);
     col[3] = a;
-    Func_755120(v, x3, y3, x2, y2, x0, y0, x1, y1, col, col, col, col);
+    Set4Vertices2DQuad(v, x3, y3, x2, y2, x0, y0, x1, y1, col, col, col, col);
 }
 
 // a rotated sprite buffered into the batch, flushed when 0x180 sprites are buffered
 // 0x7566a0
-void Func_7566a0(float x, float y, float w, float h, unsigned char* rgba, short intensity, float angle, unsigned char a) {
-    gBatchFlag_d0baac = 1;
-    int n = gBatchCount_d0baa8;
-    FillRotatedSprite_7566(&gQuadVerts[n * 4], x, y, w, h, rgba, intensity, angle, a);
+void RenderBufferedOneXLUSprite2D_Rotate_Dimension(float x, float y, float w, float h, unsigned char* rgba, short intensity, float angle, unsigned char a) {
+    gFlushSpriteBufferSwitchZTest = 1;
+    int n = gSpriteBufferIndex;
+    FillRotatedSprite(&gQuadVerts[n * 4], x, y, w, h, rgba, intensity, angle, a);
     unsigned short b = (unsigned short)(n * 4);
     unsigned short* i = &gTempIndices[n * 6];
     i[0] = b;
@@ -739,16 +742,16 @@ void Func_7566a0(float x, float y, float w, float h, unsigned char* rgba, short 
     i[3] = b + 3;
     i[4] = b;
     i[5] = b + 2;
-    gBatchCount_d0baa8 = n + 1;
+    gSpriteBufferIndex = n + 1;
     if (n + 1 > 0x17f)
         FlushSpriteBatch();
 }
 
-// the unbatched form of Func_7566a0: drawn at once as a 4-vertex fan
+// the unbatched form of RenderBufferedOneXLUSprite2D_Rotate_Dimension: drawn at once as a 4-vertex fan
 // 0x756820
-void Func_756820(float x, float y, float w, float h, unsigned char* rgba, short intensity, float angle, unsigned char a) {
-    FillRotatedSprite_7566(gSpriteVerts_ced230, x, y, w, h, rgba, intensity, angle, a);
+void RenderOneXLUSprite2D_Rotate_Dimension(float x, float y, float w, float h, unsigned char* rgba, short intensity, float angle, unsigned char a) {
+    FillRotatedSprite(gSingleSpriteVerts, x, y, w, h, rgba, intensity, angle, a);
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)0);
-    Im2DRenderPrimitive(5, gSpriteVerts_ced230, 4);
+    Im2DRenderPrimitive(5, gSingleSpriteVerts, 4);
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)1);
 }

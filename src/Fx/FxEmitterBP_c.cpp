@@ -19,7 +19,7 @@ void FxRenderEnd();                             // 0x4a7ec0
 void FxRenderAddTri(float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3,
                     float u1, float v1, float u2, float v2, float u3, float v3,
                     int r1, int g1, int b1, int a1, int r2, int g2, int b2, int a2, int r3, int g3, int b3, int a3); // 0x4a7d10
-void Func_4a8030(CVector* out, CVector* in, CVector* axis, float angle);                                             // 0x4a8030 in rotated about the unit axis (radians)
+void RotateAboutAxis(CVector* out, CVector* in, CVector* axis, float angle);                                             // 0x4a8030 in rotated about the unit axis (radians)
 static inline CVector V3_4a9(float x, float y, float z) {
     CVector v;
     v.x = x;
@@ -225,7 +225,7 @@ void FxEmitterBP_c::Render(RwCamera_fx* cam, int a1, float brightness, bool heat
             up.y = m->up.y;
             up.z = m->up.z;
         } else {
-            Func_4a8030(&right, (CVector*)m, &at, p->m_rotation * 0.017453279f);
+            RotateAboutAxis(&right, (CVector*)m, &at, p->m_rotation * 0.017453279f);
             up.x = right.z * at.y - right.y * at.z;
             up.y = right.x * at.z - at.x * right.z;
             up.z = at.x * right.y - right.x * at.y;

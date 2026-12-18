@@ -116,7 +116,7 @@ int Func_6243d0(const char* name, unsigned char type, bool group);              
 int Func_729fb0(float radius);                             // 0x729fb0 a free script effect slot (-1 when none)
 extern int gScrIds[0x40];                      // 0xcc5f10
 void Func_607180(C2dEffectAttractor* fx, CEntity* e, CPed* ped, float f);   // 0x607180
-void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e); // 0x48bfe0
+void ClearSpaceForMissionEntity(const CVector* pos, CEntity* e); // 0x48bfe0
 
 // Copy the individual channels as in CRGBA::CopyChannels. A word copy
 // changes the loads and stores in command 1549.
@@ -609,7 +609,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             char* fxRec = ((char(*)[0x40])&gScriptAttractors)[fx];
             Func_607180((C2dEffectAttractor*)fxRec, 0, ped, 0.01f);
             position = *(ped->m_matrix ? &ped->m_matrix->pos : ped->m_placement.GetPos());
-            ClearSpaceForMissionEntity_48bfe0(&position, ped);
+            ClearSpaceForMissionEntity(&position, ped);
             if (missionCleanup)
                 ped->m_flags |= 0x40000;
             WorldAdd(ped);

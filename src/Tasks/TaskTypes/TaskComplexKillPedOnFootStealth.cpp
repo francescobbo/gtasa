@@ -42,14 +42,14 @@ static CVector* Func_64cf70_pos(CPlaceable* o) {
 }
 
 extern float g_c97e7c;                                                                         // 0xc97e7c (threshold)
-bool Func_60da60(CEntity* e, CPed* ped, char facing);                                          // 0x60da60
+bool CanPedTargetPed(CEntity* e, CPed* ped, char facing);                                          // 0x60da60
 
 // 0x64cf70
 CTask* CTaskComplexKillPedOnFootStealth::ControlSubTask(CPed* p) {
     CPed* ped = m_PedToKill;
     if (!ped) return CTaskComplexKillPedOnFoot::ControlSubTask(p);
 
-    char inRange = Func_60da60(p, ped, 1);
+    char inRange = CanPedTargetPed(p, ped, 1);
     bool reset = false;
     if (this->field_44 == -1) {
         if (inRange)

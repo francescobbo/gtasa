@@ -46,8 +46,8 @@ void InitUserDisplay() {
 
 void TransformEntryExitPosition(CVector* pos); // 0x441c00
 CZone* FindSmallestZone(float* pos, char skipFlagged); // 0x585d70
-void Func_594c80(const char* a, int b);              // 0x594c80
-void Func_595080(const char* a0);                     // 0x595080
+void SetZoneName(const char* a, int b);              // 0x594c80
+void SetVehicleName(const char* a0);                     // 0x595080
 extern CText gText; // 0x949960
 // the zone the player is in (+0) and a countdown (+4) while it shows; pushes its name to the HUD
 // 0x57ac30
@@ -84,7 +84,7 @@ void CPlaceName::Process() {
     }
     if (m_pZone)
         name = m_pZone->Func_585a00();
-    Func_594c80(name, 0);
+    SetZoneName(name, 0);
 }
 
 // the player's vehicle (+0) when in one; its model's name to the HUD
@@ -99,9 +99,9 @@ void CCurrentVehicle::Process() {
     if (m_pVehicle) {
         CBaseModelInfo* mi = gModelInfos[m_pVehicle->m_modelIndex];
         const char* name = ((CVehicleModelInfo*)mi)->m_szGameName;
-        Func_595080(gText.Get(name));
+        SetVehicleName(gText.Get(name));
     } else
-        Func_595080(0);
+        SetVehicleName(0);
 }
 
 // 0x57adb0

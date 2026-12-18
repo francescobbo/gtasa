@@ -67,7 +67,7 @@ int ChooseStareGesture(CPed* ped, CEntity* held) {
 
 // false while the player drives faster than the limit, or while 0x4078a0 says so
 // 0x686ed0
-bool Func_686ed0() {
+bool IsGangAnimBlockWanted() {
     CPed* ped = gPlayerInfos[gPlayerIndex].m_ped;
     CVehicle* veh = ped->m_pVehicle;
     if ((ped->m_nPedFlags & 0x100) && veh) {
@@ -105,7 +105,7 @@ void StareAtPedSpeech_688(CPed* ped, CPed* target) {
 
 // the nearest member of the group within 4 (0x616970), unless the ped is a player
 // 0x687150
-CPed* Func_687150(CPed* ped, CPedGroup* g) {
+CPed* FindGroupChatPartner(CPed* ped, CPedGroup* g) {
     float d;
     CPed* p = g->GetClosestGroupPed(ped, &d);
     if (p && d < 4.0f && !ped->IsPlayer())

@@ -75,8 +75,8 @@ public:
     CTaskTimer timer;                                          // +0x8
 };
 typedef char CTaskAllocatorKillThreatsBasic_size_check[sizeof(CTaskAllocatorKillThreatsBasic) == 0x14 || sizeof(void*) != 4 ? 1 : -1];
-bool Func_6c9660(int taskType);                           // 0x6c9660 a kill / attack task type
-void Func_6ca260(CPedGroup* a, CPedGroup* b, CPed** out); // 0x6ca260 each member of a: the nearest free member of b
+bool IsKillOrAttackTaskType(int taskType);                           // 0x6c9660 a kill / attack task type
+void ComputeClosestPeds(CPedGroup* a, CPedGroup* b, CPed** out); // 0x6ca260 each member of a: the nearest free member of b
 
 class CTaskAllocatorKillThreatsBasicRandomGroup : public CTaskAllocatorKillThreatsBasic { // vtable 0x8b74c4
 public:

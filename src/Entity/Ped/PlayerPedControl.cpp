@@ -527,8 +527,8 @@ void CPlayerPed::RenderAimedAtPedMarker() {
 // move state (+0x534: 4 -> 1, 6 -> 1.8, 7 -> 2.5, other 0); then 0x627780
 // Draft (0x628f80): is the aimed-at target out of reach or no longer valid. Approximate; not matched yet.
 float Func_76de70(CEntity* a, CEntity* b);  // 0x76de70
-unsigned char Func_4a3410(CEntity* e);                     // 0x4a3410 the glass's alpha
-bool IsGlassBreakable(CEntity* e);                        // 0x4a3130
+unsigned char GetTagAlpha(CEntity* e);                     // 0x4a3410 the glass's alpha
+bool IsTag(CEntity* e);                        // 0x4a3130
 
 // 0x628f80
 bool CPed::ShouldDropTarget(CEntity* target, CWeapon* w) {
@@ -543,8 +543,8 @@ bool CPed::ShouldDropTarget(CEntity* target, CWeapon* w) {
     float range = GetWeaponInfo(other, skill)->m_fTargetRange;
     float dist = sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
     if (dist > range * scale) return true;
-    if (other == 0x29 && (target->m_typeStatus & 7) == 1 && IsGlassBreakable(target) &&
-        Func_4a3410(target) == 0xff)
+    if (other == 0x29 && (target->m_typeStatus & 7) == 1 && IsTag(target) &&
+        GetTagAlpha(target) == 0xff)
         return true;
     CVector at = *q;
     return !((CPlayerPed*)this)->CanIKReachThisTarget(at, w, 0);
@@ -652,7 +652,7 @@ extern float gTimeScale;                                      // 0xc0fd58
 // (allocator 5) with a gather command when the attack command test (0x4b3c90) allows it
 // behavioural (the original has an EH frame)
 // 0x629740
-void CPed::Func_629740(bool on) {
+void CPed::ForceGroupToAlwaysFollow(bool on) {
     if (!on) {
         this->m_playerData->m_nPlayerFlags &= ~0x200u;
         return;
@@ -675,7 +675,7 @@ void CPed::Func_629740(bool on) {
 
 // player data +0x34 flag 0x400 set / cleared; set (without 0x200) makes the player's group inactive
 // 0x6298c0
-void CPed::Func_6298c0(bool on) {
+void CPed::ForceGroupToNeverFollow(bool on) {
     CPlayerPed* p = (CPlayerPed*)this;
     if (on) {
         p->m_playerData->m_nPlayerFlags |= 0x400;
@@ -687,7 +687,7 @@ void CPed::Func_6298c0(bool on) {
         p->m_playerData->m_nPlayerFlags &= ~0x400u;
 }
 
-bool IsGlassBreakable(CEntity* e); // 0x4a3130
+bool IsTag(CEntity* e); // 0x4a3130
 // 0x629d70
 void CPlayerPed::Func_629d70() {
     if (gPedGroups[m_playerData->m_nPlayerGroup].membership.CountFollowers() < 1)
@@ -703,13 +703,13 @@ void CPlayerPed::Func_629d70() {
         target = (CPed*)t;
     } else {
         if (t != 0) {
-            if (IsGlassBreakable((CEntity*)t))
+            if (IsTag((CEntity*)t))
                 return;
             if ((t->m_typeStatus & 7) == 4 &&
                 t->CanBeTargetted())
                 return;
         }
-        target = Func_629540();
+        target = FindPedToAttack();
     }
     if (target != 0)
         gPedGroups[m_playerData->m_nPlayerGroup].PlayerGaveCommand_Attack(this, target);
@@ -1038,7 +1038,7 @@ change:
                 return;
         }
     }
-    Func_60bf60(m_currentWeaponSlot, -1000.0f);
+    RemoveWeaponAnims(m_currentWeaponSlot, -1000.0f);
     signed char s = (char)m_playerData->m_nChosenWeapon;
     if (s != -1)
         (this)->MakeChangesForNewWeapon(m_weapons[s].type);
@@ -1273,7 +1273,7 @@ void CPlayerPed::ProcessControl() {
                         want = a;
                     }
                 }
-                self->Func_5fae60(want, 1, 0);
+                self->SetLookFlagHeading(want, 1, 0);
                 // the original widens the unsigned to float first (fadd DWORD 2^32) and converts back with an
                 // inline fistp QWORD (unsigned result), not _ftol2: (unsigned int) of the double product
                 self->SetLookTimer((unsigned int)((float)GetTimeElapsedInMilliseconds() * 5.0));
@@ -1383,7 +1383,7 @@ void CPlayerPed::Func_62a0f0(int param_2) {
 CVector* FindPlayerCoors(CVector*, int);                       // 0x560ce0
 float DistToLine(const CVector* a, const CVector* b, const CVector* p); // 0x415cd0
 // 0x629540
-CPed* CPed::Func_629540() {
+CPed* CPed::FindPedToAttack() {
     CPlayerPedData* pd = this->m_playerData;
     CVector origin;
     FindPlayerCoors(&origin, -1);
@@ -1502,7 +1502,7 @@ float GetATanOfXY(float x, float y);    // 0x54cbd0 (atan2-like)
 bool Func_6283b0(CEntity* param_1, CEntity* param_2); // 0x6283b0
 
 // 0x62a120
-void CPed::Func_62a120(CEntity* other, CEntity** outIdx, float* outBest, float maxDist, float angle, int unused) { // ret 0x18: the caller pushes a sixth argument (0), never read
+void CPed::ScoreLockOnCandidateByHeading(CEntity* other, CEntity** outIdx, float* outBest, float maxDist, float angle, int unused) { // ret 0x18: the caller pushes a sixth argument (0), never read
     (void)unused;
     CPed* self = this;
     float dx0 = 0.0f, dy0 = 0.0f;
@@ -1581,7 +1581,7 @@ bool Func_6283b0(CEntity* param_1, CEntity* param_2) {
 
 
 // 0x62a330
-void CPed::Func_62a330(CEntity* other, CEntity** outIdx, float* outBest, float maxDist, float angle, char wantNegative) {
+void CPed::ScoreLockOnCandidateByCamera(CEntity* other, CEntity** outIdx, float* outBest, float maxDist, float angle, char wantNegative) {
     CPed* self = this;
     float* ps = this->m_matrix == 0 ? &self->m_placement.x : &this->m_matrix->pos.x;
     float* po = other->m_matrix == 0 ? &other->m_placement.x : &other->m_matrix->pos.x;
@@ -1678,7 +1678,7 @@ bool CPed::AcquireTarget() {
         CEntity* bestC = 0;
         FindObjectsByPositionInRange(&probe, 8.0f, false, &count, 15, list, true, false, false, false, false);
         for (int i = 0; i < count; i++) {
-            if (IsGlassBreakable(list[i]) && (unsigned char)Func_4a3410(list[i]) < 0xff) {
+            if (IsTag(list[i]) && (unsigned char)GetTagAlpha(list[i]) < 0xff) {
                 CEntity* e = list[i];
                 CVector* ep = PLACEABLE_POS(e);
                 CVector* me = this->GetPosition();
@@ -1773,7 +1773,7 @@ bool CPed::AcquireTarget() {
                 dv.z = cp->z - tp->z;
                 float lim = Func_76de70(o, this) * wp->m_fTargetRange;
                 if (lim > dv.Magnitude())
-                    this->Func_62a120(o, &chosen, &best, lim, heading, 0);
+                    this->ScoreLockOnCandidateByHeading(o, &chosen, &best, lim, heading, 0);
             } while (i != 0);
         }
     }
@@ -1797,7 +1797,7 @@ bool CPed::AcquireTarget() {
                     continue;
                 CVector* op = PLACEABLE_POS(o);
                 if (((CPlayerPed*)this)->CanIKReachThisTarget(*op, &self->m_weapons[self->m_currentWeaponSlot], 1))
-                    this->Func_62a120(o, &chosen, &best, wp->m_fTargetRange, heading, 1);
+                    this->ScoreLockOnCandidateByHeading(o, &chosen, &best, wp->m_fTargetRange, heading, 1);
             } while (i != 0);
         }
     }
@@ -1818,7 +1818,7 @@ bool CPed::AcquireTarget() {
                     continue;
                 CVector* op = PLACEABLE_POS(o);
                 if (((CPlayerPed*)this)->CanIKReachThisTarget(*op, &self->m_weapons[self->m_currentWeaponSlot], 1))
-                    this->Func_62a120(o, &chosen, &best, wp->m_fTargetRange, heading, 1);
+                    this->ScoreLockOnCandidateByHeading(o, &chosen, &best, wp->m_fTargetRange, heading, 1);
             } while (i != 0);
         }
     }
@@ -1891,7 +1891,7 @@ void CPed::SwitchTarget(CEntity* target, int wantNegative) {
         if (!((CPlayerPed*)self)->CanIKReachThisTarget(point, currentWeapon, 1))
             continue;
         float range = weaponInfo->m_fTargetRange * Func_76de70(other, self);
-        self->Func_62a330(other, &chosen, &bestScore, range, heading, (char)wantNegative);
+        self->ScoreLockOnCandidateByCamera(other, &chosen, &bestScore, range, heading, (char)wantNegative);
     }
 
     // The object pool contains the full object subclasses in 0x19c-byte slots.
@@ -1907,7 +1907,7 @@ void CPed::SwitchTarget(CEntity* target, int wantNegative) {
         if (!((CPlayerPed*)self)->CanIKReachThisTarget(point, currentWeapon, 1))
             continue;
         float range = weaponInfo->m_fTargetRange * Func_76de70(object, self);
-        self->Func_62a330(object, &chosen, &bestScore, range, heading, (char)wantNegative);
+        self->ScoreLockOnCandidateByCamera(object, &chosen, &bestScore, range, heading, (char)wantNegative);
     }
 
     // Vehicles are candidates only in cooperative play.
@@ -1924,7 +1924,7 @@ void CPed::SwitchTarget(CEntity* target, int wantNegative) {
             if (!((CPlayerPed*)self)->CanIKReachThisTarget(point, currentWeapon, 1))
                 continue;
             float range = weaponInfo->m_fTargetRange * Func_76de70(vehicle, self);
-            self->Func_62a330(vehicle, &chosen, &bestScore, range, heading, (char)wantNegative);
+            self->ScoreLockOnCandidateByCamera(vehicle, &chosen, &bestScore, range, heading, (char)wantNegative);
         }
     }
 
@@ -1961,5 +1961,5 @@ void CPed::SwitchTarget(CEntity* target, int wantNegative) {
 
 // The random range 0x62e760 / 0x631af0 (Entity/Ped/PedPopulation.cpp) loads from memory: named constants defined outside that
 // unit. Owner inferred from the .rdata position (after this unit's data, before Entity/Ped/PedPopulation.cpp's), not proven.
-extern const int g_8b7348_62d = 1; // 0x8b7348
-extern const int g_8b734c_62d = 5; // 0x8b734c
+extern const int gPedGroupPlacerMinGangSize = 1; // 0x8b7348
+extern const int gPedGroupPlacerMaxGangSize = 5; // 0x8b734c

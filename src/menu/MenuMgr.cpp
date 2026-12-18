@@ -373,7 +373,7 @@ unsigned char gMissionPackGame; // 0xbffbe0 name: Android CGame::bMissionPackGam
 extern CText gText;                 // 0x949960
 // 0xc33931 is gMouseSettings.invert[1] (MouseState.h): one name for the byte (the menu's toggle used a second variable that the mouse look never read)
 float CRenderer::ms_lodDistScale = 1.2f; // 0x940130 name: Android CRenderer::ms_lodDistScale
-float Func_737a70(const char* s, bool a, bool b); // 0x737a70: string width
+float FontGetStringWidth(const char* s, bool a, bool b); // 0x737a70: string width
 extern CText gText;      // 0x949960
 #define gTime2 gTime2
 extern CAudioEngine AudioEngine;           // 0x93c998
@@ -533,7 +533,7 @@ tSpriteNameMask gFrontendSprites2[8] = {
     {"back8", ""},
     {"map", ""},
 };
-__forceinline static void LoadSprites_586ad0(const char* slotName, const char* file, tSpriteNameMask* names, int n, CSprite2d* sprites) {
+__forceinline static void LoadFrontendSprites(const char* slotName, const char* file, tSpriteNameMask* names, int n, CSprite2d* sprites) {
     PushCurrentTxd();
     int slot = FindTxdSlot(slotName);
     if (slot == -1)
@@ -551,9 +551,9 @@ __forceinline static void LoadSprites_586ad0(const char* slotName, const char* f
 extern int gRadioStats[14];                                  // 0xc0c080
 extern char gCheated;                                  // 0x9e0cb4
 int RandomTrackIndex(int lo, int hi);                  // 0x4e4240: random int
-void Func_5a5520(int p);                               // 0x5a5520
+void ClearBlipByHandle(int p);                               // 0x5a5520
 void Func_572640(int a);                               // 0x572640
-__declspec(noinline) void Func_594c80(const char* a, int b);   // 0x594c80
+__declspec(noinline) void SetZoneName(const char* a, int b);   // 0x594c80
 extern CAudioEngine AudioEngine;                 // 0x93c998
 void RemoveTxd(int slot);                              // 0x7664d0
 char gMenuBackgroundSet; // 0xc35454 background set in use (0 = frontend2)
@@ -561,10 +561,10 @@ tSpriteNameMask gFrontendSprites3[2] = { // 0x940988 (FRONTEN3.TXD)
     {"back8_top", ""},
     {"back8_right", ""},
 };
-void Func_54d6c0(); // 0x54d6c0
-void Func_54d6e0(); // 0x54d6e0
+void SetNormalGame(); // 0x54d6c0
+void SetFrenchGame(); // 0x54d6e0
 float gMouseSensitivityMin_9409a8 = 0.0003125f; // 0x9409a8
-static __forceinline bool PadJust_5874d0(CPad* p, short CControllerState::*b) { return p->NewState.*b && !(p->OldState.*b); }
+static __forceinline bool PadJustPressed(CPad* p, short CControllerState::*b) { return p->NewState.*b && !(p->OldState.*b); }
 extern CAudioEngine AudioEngine; // 0x93c998
 void RequestRadarSection(int x, int y);     // 0x5a1e20: request radar tile
 void RemoveRadarSection(int x, int y);     // 0x5a1e70: remove radar tile
@@ -577,18 +577,18 @@ unsigned char gLastPageEntryCount; // 0xc35455 its entry count
 void FontSetBackground(unsigned char a, unsigned char b); // 0x736e90
 void FontSetProportional(unsigned char a);                  // 0x736e80
 void FontSetOrientation(unsigned char a);                  // 0x736ef0: alignment
-void Font_736d70(float a);                          // 0x736d70: wrap x
-void Font_736d90(float a);                          // 0x736d90
+void FontSetWrapx(float a);                          // 0x736d70: wrap x
+void FontSetRightJustifyWrap(float a);                          // 0x736d90
 void FontSetCentreSize(float a);                          // 0x736d80
 void FontSetFontStyle(unsigned char a);                  // 0x736d30: font style
 void FontSetScale(float x, float y);                // 0x736c00: scale
-void Func_736c20(float x, float y);                 // 0x736c20: scale (language adjusted)
+void FontSetScaleForLanguage(float x, float y);                 // 0x736c20: scale (language adjusted)
 void FontSetEdge(unsigned char a);                  // 0x736e60: edge
 void FontSetColor(CRGBA c);                  // 0x736ca0: colour
 void FontSetDropColor(CRGBA c);                   // 0x736db0: drop colour
 void PrintString(float x, float y, const char* s);  // 0x738180
-void Func_736e40(unsigned char a);                                                            // 0x736e40
-short GetNumberLines_738050(float x, float y, const char* s);                                 // 0x738050
+void FontSetDropShadowPosition(unsigned char a);                                                            // 0x736e40
+short FontGetNumberLines(float x, float y, const char* s);                                 // 0x738050
 void GxtStrcpy(const char* src, char* dst);                                            // 0x735c40
 void InsertNumbers(const char* s, int n0, int n1, int n2, int n3, int n4, int n5, char* out); // 0x6cb9c0
 extern CAudioEngine AudioEngine;    // 0x93c998
@@ -597,8 +597,8 @@ void ClearKeyboardStates();                                                     
 bool IsVideoModeExclusive();                                                           // 0x779d00: exclusive video mode
 void ReleaseMouseDevice();                                                           // 0x77ade0: release the mouse device
 HRESULT CreateMouseDevice(bool exclusive);                                    // 0x77ab60
-void Func_59d750(unsigned char i);                                            // 0x59d750
-void Func_57a910();                                                           // 0x57a910
+void SwitchOffMenu(unsigned char i);                                            // 0x59d750
+void EndUserPause();                                                           // 0x57a910
 void StreamingEnableTimer();                                                  // 0x57a920: timer update
 bool BeginClearedFrame(char r, char g, char b, char r2, char g2, char b2, short a); // 0x54da10: begin a cleared frame
 void Func_54dbc0();                                                           // 0x54dbc0: end the frame
@@ -609,19 +609,19 @@ extern char gCheated;                                                         //
 void Func_779cc0(int mode);             // 0x779cc0
 void Func_5a2e50();                    // 0x5a2e50
 void StopPadsShaking();                    // 0x552b40
-void Func_57a900(); // 0x57a900: pause the timer
+void StartUserPause(); // 0x57a900: pause the timer
 void Func_5a2c80();                                  // 0x5a2c80
 const CVector* FindMapPlayerPosition(int player);    // 0x560fe0
 void WorldToRadar(float* radar, float* world);        // 0x5a06c0
-float Func_5a0420(float* radar);                     // 0x5a0420
+float LimitRadarPoint(float* radar);                     // 0x5a0420
 void RadarToScreen(float* screen, float* radar);       // 0x5a0620
 void DrawRadarMapTile(int x, int y, CRect rect);     // 0x5a3950
-void DrawRadarTerritories_5a3a80(int map);           // 0x5a3a80
+void DrawRadarTerritories(int map);           // 0x5a3a80
 void DrawBlips();                                  // 0x5a59f0
-bool Func_585a70(float x, float y);                  // 0x585a70
+bool GetCurrentZoneLockedOrUnlocked(float x, float y);                  // 0x585a70
 void DrawRadarLegendEntry(int x, int y, int sprite); // 0x59f980
-void Func_59f6f0(int sprite);                        // 0x59f6f0
-void Func_736e40(unsigned char enable);              // 0x736e40
+void MenuSystemProcess(int sprite);                        // 0x59f6f0
+void FontSetDropShadowPosition(unsigned char enable);              // 0x736e40
 extern CPlaceName gPauseMapZone;                     // 0xc0fed8
 char gMapTilesVisible; // 0xc3545c
 unsigned gMapTilesStart; // 0xc35460
@@ -643,12 +643,12 @@ char g_c35478; // 0xc35478
 char g_c35479; // 0xc35479
 char g_c3547a; // 0xc3547a
 extern char gStatNameBuf[356];                             // 0xbfe9b0
-short GetNumberLines_738050(float x, float y, const char* s); // 0x738050
-int GxtStrlen_735ce0(const char* s);                          // 0x735ce0
-char* GxtStrcat_735c70(char* dst, const char* s);             // 0x735c70
+short FontGetNumberLines(float x, float y, const char* s); // 0x738050
+int GxtCharStrlen(const char* s);                          // 0x735ce0
+char* GxtStrcat(char* dst, const char* s);             // 0x735c70
 char* GxtToAnsi(const char* s, unsigned char skip);           // 0x6cd190
 char* SaveSlotName(int slot);                                 // 0x5ec940
-char* SaveSlotDate_636ae0(int slot);                          // 0x636ae0
+char* SaveSlotDate(int slot);                          // 0x636ae0
 char** GetVideoModeNames();                                   // 0x779b40
 int Func_779ac0();                                  // 0x779ac0 (thunk: jumps to RwEngineGetNumVideoModes)
 void* MemCalloc(size_t n, size_t size, unsigned int hint);   // 0x7786b0 (MemoryMgr.cpp: RwUInt32 hint)
@@ -659,8 +659,8 @@ extern char gStatNameBuf[356];               // 0xbfe9b0
 #define SH gScreenH
 #define SCX(v, k) (SW != 640 ? (float)(SW * (k)) : (v))
 #define SCY(v, k) (SH != 448 ? (float)(SH * (k)) : (v))
-static const char* OnOff_58d120(char v) { return v ? "FEM_ON" : "FEM_OFF"; }
-void Func_736da0(float a);             // 0x736da0
+static const char* OnOffLabel(char v) { return v ? "FEM_ON" : "FEM_OFF"; }
+void FontSetAlphaFade(float a);             // 0x736da0
 void Sprite2dInitPerFrame();           // 0x756aa0
 void InitFontPerFrame();                    // 0x737110
 void SetDefaultRenderStates();                    // 0x7615a0
@@ -685,35 +685,35 @@ int g_c354ac; // 0xc354ac
 unsigned g_c354a8; // 0xc354a8
 unsigned g_c354a4; // 0xc354a4
 unsigned gMapLastInput; // 0xc35474
-bool Func_586a90();                                                                 // 0x586a90
+bool GetRightMouseButtonJustDown();                                                                 // 0x586a90
 int SetCoordBlip(unsigned char type, CVector pos, int color, int display, const char* name); // 0x5a09f0
 void SetBlipSprite(int handle, int sprite);                                          // 0x5a0f50
-char Func_59d7c0_8d8(int id);                                                          // 0x59d7c0
-char Func_59d7f0_8d7(int id);                                                          // 0x59d7f0
-void Func_59f150_90e(unsigned char menu, unsigned char value);                         // 0x59f150
-char Func_59f3d0(unsigned char type, const char* title, float x, float y, float w, unsigned char cols, char interactive,
+char CheckForAccept(int id);                                                          // 0x59d7c0
+char CheckForSelected(int id);                                                          // 0x59d7f0
+void SetActiveMenuItem(unsigned char menu, unsigned char value);                         // 0x59f150
+char CreateMenuPanel(unsigned char type, const char* title, float x, float y, float w, unsigned char cols, char interactive,
                  char background, char align);                                         // 0x59f3d0
-void Func_59ee90(unsigned char menu, unsigned char col, const char* head, const char* r0, const char* r1,
+void InsertMenu(unsigned char menu, unsigned char col, const char* head, const char* r0, const char* r1,
                  const char* r2, const char* r3, const char* r4, const char* r5, const char* r6, const char* r7,
                  const char* r8, const char* r9, const char* r10, const char* r11); // 0x59ee90
 static __forceinline void ProjectMapCursor(float x, float y, float (&screen)[2]) { // only used by MapPageInput, inlined in the original
     float world[2] = {x, y};
     float radar[2];
     WorldToRadar(radar, world);
-    Func_5a0420(radar);
+    LimitRadarPoint(radar);
     RadarToScreen(screen, radar);
 }
-__forceinline static bool IsSliderAction_593ec0(unsigned char a) {
+__forceinline static bool IsSliderAction(unsigned char a) {
     return a == 0x15 || a == 0x1b || a == 0x1c || a == 0x1d || a == 0x3d || a == 0x3e;
 }
-int* Func_551ef0(int* key); // 0x551ef0: keyboard key pressed now
+int* GetJustPressedKey(int* key); // 0x551ef0: keyboard key pressed now
 void ApplyVideoMode();                     // 0x743af0: apply the video mode
 int FileGetSize(FILE* f); // 0x548980
 int RsEventHandler(int event, void* param); // 0x637a10
 unsigned gBindingPromptTime_c35490; // 0xc35490
 bool gBindingPromptVisible_c3548d; // 0xc3548d
 unsigned gHelpTextFadeTime_c35494; // 0xc35494
-void PrintStringFromBottom_738290(float x, float y, const char* s); // 0x738290
+void FontPrintStringFromBottom(float x, float y, const char* s); // 0x738290
 extern const int gFootBindingLabels_8b0318[28] = {0,  2,  3,  12, 13, 11, 10, 4,  5,  6,  7,  14, 15, 16,
                                                   22, 23, 24, 26, 27, 28, 29, 34, 36, 37, 38, 39, 42, 1};
 extern const int gVehicleBindingLabels_8b0388[25] = {0,  1,  4,  5,  6,  7,  8,  9,  16, 10, 17, 18, 19,
@@ -745,22 +745,22 @@ void GxtStrncpy(char* dst, const char* src, unsigned short n);                  
 void ExpandKeyTokens(char* s);                                                                    // 0x6cbc50
 bool GxtStrncmp(const char* a, const char* b, unsigned short n);                                  // 0x6cb700
 void AddToBrief(const char* text, int n1, int n2, int n3, int n4, int n5, int n6, const char* s); // 0x6cb890
-extern char g_c35a68_595[0x380]; // 0xc35a68 (parallel to 0xc35de8: 7 slots of 0x80)
+extern char gBigMessagePrev[0x380]; // 0xc35a68 (parallel to 0xc35de8: 7 slots of 0x80)
 extern float gOddJob2OffTimer;            // 0xc354c8
 extern short gOddJob2On;            // 0xc36304
 extern short gFlashItem;                  // 0xc36300 (the HUD item flashing: 3 armour, 4 health)
 float GetStatModifier(int which); // 0x570260
-#define WSLOT_595(p) (&(p)->m_weapons[(p)->m_currentWeaponSlot])
+#define CURRENT_WEAPON_SLOT(p) (&(p)->m_weapons[(p)->m_currentWeaponSlot])
 struct CWeaponInfo;
 extern char gStatNameBuf[356];                               // 0xbfe9b0
 extern char gTakePhoto;                   // 0xd16229
 extern char gCutsceneProcessing;                   // 0xbd6f3e
 extern char gDrawSubtitlesBeforeFade;                   // 0xabb8eb
-void Func_596e00();                     // 0x596e00
-void Func_5985a0(int a);                // 0x5985a0
-void Func_598790();                     // 0x598790
-void Func_5998d0();                     // 0x5998d0
-void Func_5992a0(int a);                // 0x5992a0
+void DrawAreaName();                     // 0x596e00
+void DrawScriptText(int a);                // 0x5985a0
+void DrawSubtitles();                     // 0x598790
+void DrawMissionTitle();                     // 0x5998d0
+void DrawOddJobMessage(int a);                // 0x5992a0
 extern const char* gDisplayedName;
 extern int gZoneState;                    // 0xc35a58: state 0 off, 1 hold, 2 fade in, 3 fade out, 4 fade to next
 extern int gNameFade; // 0xc35a5c fade (0..1000)
@@ -770,21 +770,21 @@ extern int gEntryExitState;                    // 0x9e22a4
 extern int gVehNameState;               // 0xc35578
 extern int gScreenH;                    // 0xca3db4
 unsigned GetTimeElapsedInMilliseconds();        // 0x41cbe0: frame time (ms)
-void Func_736c90(float a);              // 0x736c90
-void Func_5a3fb0();                 // 0x5a3fb0: radar map
+void FontSetSlant(float a);              // 0x736c90
+void DrawRadarMap();                 // 0x5a3fb0: radar map
 void DrawBlips();                 // 0x5a59f0: radar blips
-static CVector* EntPos_5966(CPlaceable* e) {
+static CVector* PlaceablePosPtr(CPlaceable* e) {
     return e->m_matrix ? &e->m_matrix->pos : e->m_placement.GetPos();
 }
-#define VEH_5966 (FindPlayerVehicle(-1, false))
+#define PLAYER_VEHICLE (FindPlayerVehicle(-1, false))
 extern int gVehNameState;               // 0xc35578: 0 off, 1 hold, 2 fade in, 3 fade out, 4 fade to next
 extern int gVehNameFade;                // 0xc3557c (0..1000)
 extern int gVehNameTime;                // 0xc35580: time shown (ms)
 extern float gTimeStep;                // 0xc0fd50
-float Func_594c20(unsigned char player, float y, char a); // 0x594c20
+float GetYPosBasedOnHealth(unsigned char player, float y, char a); // 0x594c20
 void FontSetJustify(unsigned char a);                                                            // 0x736ee0
-void Func_736eb0(CRGBA c);                                                             // 0x736eb0: background colour
-void Func_736e40(unsigned char a);                                                            // 0x736e40: drop shadow
+void FontSetBackgroundColor(CRGBA c);                                                             // 0x736eb0: background colour
+void FontSetDropShadowPosition(unsigned char a);                                                            // 0x736e40: drop shadow
 void DrawScriptSprites(char beforeFade);                                                      // 0x469980 (script rectangles / sprites of this pass)
 extern int gHelpState;                     // 0xc3559c: 0 off, 1 shown, 2 fade in, 3 fade out, 4 fade to the next
 extern int gHelpTime;                      // 0xc355a4 (ms shown)
@@ -796,21 +796,21 @@ extern float gHelpYOff;                    // 0x9409ec
 extern float gTimeStep;                    // 0xc0fd50
 extern char gCutsceneRunning;                      // 0xbd6f3d
 extern char gStatNameBuf[356];                    // 0xbfe9b0
-void Func_736da0(float a);                 // 0x736da0
+void FontSetAlphaFade(float a);                 // 0x736da0
 float GetStatValue(unsigned short stat);   // 0x56f540
 extern char gCutsceneRunning;           // 0xbd6f3d
 extern char gSubtitleDrawnInCutscene; // 0xc36324 (the subtitle was drawn in a cutscene)
 extern char gUseMessageFormatting;           // 0xabbe37 (script-set subtitle position)
-extern char g_c36302; // 0xc36302 (a wider HUD element shown)
-extern float g_c354f0_598; // 0xc354f0 (slide position)
-extern float g_c354d4_598; // 0xc354d4 (alpha)
-extern float g_c354dc_599; // 0xc354dc (text alpha)
+extern char gDrawingVitalStats; // 0xc36302 (a wider HUD element shown)
+extern float gBigMessageX0; // 0xc354f0 (slide position)
+extern float gBigMessageAlpha0; // 0xc354d4 (alpha)
+extern float gBigMessageAlpha2; // 0xc354dc (text alpha)
 extern float gTimeStep;    // 0xc0fd50
 extern char gDrawOddJobTitleBeforeFade;                  // 0xabb8f6 (which pass draws the style 3 text)
-static __forceinline void BigMsgFont_599(float sx, float sy, float wrap, unsigned char style, unsigned char colour) {
+static __forceinline void SetBigMessageFont(float sx, float sy, float wrap, unsigned char style, unsigned char colour) {
     FontSetBackground(0, 0);
     FontSetJustify(0);
-    Func_736c20((float)(SW / 640.0 * sx), (float)(SH / 448.0 * sy));
+    FontSetScaleForLanguage((float)(SW / 640.0 * sx), (float)(SH / 448.0 * sy));
     FontSetOrientation(0);
     FontSetProportional(1);
     FontSetCentreSize((float)(SW / 640.0 * wrap));
@@ -820,20 +820,20 @@ static __forceinline void BigMsgFont_599(float sx, float sy, float wrap, unsigne
     FontSetDropColor(c);
     FontSetColor(*gHudColours.GetRGBA(&c, colour));
 }
-extern float g_c354f4_599; // 0xc354f4 (slide position)
-extern float g_c354d8_599; // 0xc354d8 (alpha)
+extern float gBigMessageX1; // 0xc354f4 (slide position)
+extern float gBigMessageAlpha1; // 0xc354d8 (alpha)
 unsigned AppendKey(unsigned key, const char* s);       // 0x54d0d0
 void* FindTextureByKey(void* dict, unsigned key); // 0x761cc0
-extern char gStarsShown_c36338;
+extern char gStarsShown;
 struct CTask;
 extern int gDrawCrossHair; // 0xabbe14 (crosshair forced: 2 the textured one)
-#define Set_59a(rc, l, t, r, b) (rc.left = (l), rc.top = (t), rc.right = (r), rc.bottom = (b))
-#define CAMMODE_59A (gCamera.m_cams[gCamera.m_nActiveCam].m_nMode)
-static inline int Weapon_59a(CPlayerPed* p) {
+#define SetRectEdges(rc, l, t, r, b) (rc.left = (l), rc.top = (t), rc.right = (r), rc.bottom = (b))
+#define ACTIVE_CAM_MODE (gCamera.m_cams[gCamera.m_nActiveCam].m_nMode)
+static inline int PlayerWeaponType(CPlayerPed* p) {
     CPed* ped = (CPed*)p;
     return ped->m_weapons[ped->m_currentWeaponSlot].type;
 }
-#define WEAPON_59A(p) Weapon_59a(p)
+#define PLAYER_WEAPON_TYPE(p) PlayerWeaponType(p)
 extern unsigned char gClockMinutes; // 0xbfd4c6
 extern unsigned char gClockHours;   // 0xbfd4c7
 extern int gWeaponState;                                           // 0xc35534 weapon
@@ -848,18 +848,18 @@ extern int gEnergyLostState;                                           // 0xc355
 extern int gEnergyLostFadeTimer;                                           // 0xc35568
 extern int gEnergyLostTimer;                                           // 0xc3556c
 extern int gLastTimeEnergyLost;                                           // 0xc35570 (the value shown)
-void Func_595410(int player, int x, int y);              // 0x595410
-void Func_5951d0(int player, int x, int y);              // 0x5951d0
-void Func_5952f0(int player, int x, int y);              // 0x5952f0
-void Func_599ee0(CPed* ped, int x, int y, float alpha); // 0x599ee0
-void Func_595580(CPed* ped, int x, int y, float alpha); // 0x595580
-#define FADERESET_59B(state, fade, time) \
+void DrawHealthBar(int player, int x, int y);              // 0x595410
+void DrawArmourBar(int player, int x, int y);              // 0x5951d0
+void DrawBreathBar(int player, int x, int y);              // 0x5952f0
+void DrawWeaponIcon(CPed* ped, int x, int y, float alpha); // 0x599ee0
+void DrawWeaponAmmo(CPed* ped, int x, int y, float alpha); // 0x595580
+#define HUD_FADE_RESET(state, fade, time) \
     switch (state) {                     \
         case 0: fade = 0;                \
         case 1:                          \
         case 3: time = 5; state = 2;     \
     }
-#define FADESTEP_59B(state, fade, time, ALPHA1, ALPHA)     \
+#define HUD_FADE_STEP(state, fade, time, ALPHA1, ALPHA)     \
     if (state != 0 && state != 5) {                        \
         switch (state) {                                   \
             case 1:                                        \
@@ -889,26 +889,26 @@ void Func_595580(CPed* ped, int x, int y, float alpha); // 0x595580
         }                                                  \
         time += (int)(__int64)(gTimeStep / 50.0 * 1000.0); \
     }
-#define FADECLAMP_59B(alpha) \
+#define HUD_FADE_CLAMP(alpha) \
     if (0.0f > alpha)        \
         alpha = 0.0f;        \
     if (alpha > 255.0)       \
         alpha = 255.0f;
-extern char g_c36302;         // 0xc36302
-extern char g_c36339_59c;
+extern char gDrawingVitalStats;         // 0xc36302
+extern char gDisplayedHelperTextForTripSkip;
 extern char gNumMenusInUse;
 void DrawCrossHairs();           // 0x59a7f0
 void DrawPlayerInfo();           // 0x59b2f0
 void DrawWanted();           // 0x59a0f0
-void Func_597240();           // 0x597240
-void Func_597560();           // 0x597560
+void DrawVehicleName();           // 0x597240
+void DrawMissionTimers();           // 0x597560
 void DrawVitalStats();           // 0x595890
 void DrawRadar();           // 0x5966f0
-void Func_596520();           // 0x596520
+void DrawFecTskBox();           // 0x596520
 void DrawBlipMarkers();       // 0x5a2f10
-void Func_59f6f0(int a);      // 0x59f6f0
+void MenuSystemProcess(int a);      // 0x59f6f0
 void DrawHelpText();           // 0x597b40
-void Func_598c10();           // 0x598c10
+void DrawSuccessFailedMessage();           // 0x598c10
 bool SkipCanBeActivated();           // 0x444250
 extern "C" void __movsb(unsigned char*, const unsigned char*, size_t);
 extern char gLoadingTitle_c363d8 [0x50];
@@ -931,9 +931,9 @@ extern float gLoadingLastTime;   // 0xc3644c: seconds
 DWORD GetTimeMsPrecise();        // 0x779260
 extern CMenuPanel* gScriptMenuPanels [2];
 extern char gMenuInUse [2];
-void Func_59ea50_59f(unsigned char menu, char a, char b, char c, char d, char e, char f, char g, char h, char i,
+void ActivateItems(unsigned char menu, char a, char b, char c, char d, char e, char f, char g, char h, char i,
                      char j, char k, char l); // 0x59ea50 (rows enabled)
-void Func_59f170_59f(unsigned char menu);     // 0x59f170
+void FillGridWithCarColours(unsigned char menu);     // 0x59f170
 extern char gActiveScriptMenu;
 float g_9409b4 = 0.0004f; // 0x9409b4
 float g_9409e0 = 0.0004f; // 0x9409e0
@@ -952,7 +952,7 @@ extern bool gField_c36431_59c;
 void Func_59d820(unsigned char menu);              // 0x59d820
 void DisplayStandardMenu(unsigned char menu, char active); // 0x59de10
 void Func_59e7c0(unsigned char menu, char active); // 0x59e7c0
-static inline void FixSelection_59e(unsigned char menu) {
+static inline void FixMenuSelection(unsigned char menu) {
     CMenuPanel* m;
     for (;;) {
         m = gScriptMenuPanels[menu];
@@ -975,7 +975,7 @@ static inline void FixSelection_59e(unsigned char menu) {
     if (m->m_nSelectedRow >= (unsigned char)m->m_nNumRows)
         m->m_nSelectedRow = 0;
 }
-static __forceinline void FixSelectionInl_59e(unsigned char menu) {
+static __forceinline void FixMenuSelectionInline(unsigned char menu) {
     CMenuPanel* m;
     for (;;) {
         m = gScriptMenuPanels[menu];
@@ -996,7 +996,7 @@ static __forceinline void FixSelectionInl_59e(unsigned char menu) {
     if (m->m_nSelectedRow >= (unsigned char)m->m_nNumRows)
         m->m_nSelectedRow = 0;
 }
-static inline void CountRows_59e(CMenuPanel* m) {
+static inline void CountMenuRows(CMenuPanel* m) {
     char n = 0;
     m->m_nNumRows = 0;
     for (int r = 0; r < 12; r++) {
@@ -1008,20 +1008,20 @@ static inline void CountRows_59e(CMenuPanel* m) {
     }
 }
 extern unsigned gCarColours[128]; // 0xbc5bc0 (RGB); 128 entries: the gap to the next global (gDeadCode_bc5dc1) is 128 * 4 + 1
-static inline bool RowSelectable_59d(CMenuPanel* m, int r) { return m->m_abRowSelectable[r] && m->m_aaacRowTitles[0][r][0]; }
-static inline CRGBA HudColourFaded_59e(int i, unsigned char fade) {
+static inline bool IsMenuRowSelectable(CMenuPanel* m, int r) { return m->m_abRowSelectable[r] && m->m_aaacRowTitles[0][r][0]; }
+static inline CRGBA FadedHudColour(int i, unsigned char fade) {
     unsigned* colours = gHudColours.m_colours;
     unsigned char* c = (unsigned char*)&colours[i];
     return CRGBA(c[0] - fade, c[1] - fade, c[2] - fade, 0xff);
 }
-static inline float ColumnX_59e(CMenuPanel* m, int col, unsigned short xoff, char align) {
+static inline float MenuColumnX(CMenuPanel* m, int col, unsigned short xoff, char align) {
     if (align == 0)
         return m->m_afColumnWidth[col] * 0.5 + xoff + gScreenW / 640.0 * 10.0 + m->m_vPosnX;
     if (align == 2)
         return xoff + gScreenW / 640.0 * 10.0 + m->m_vPosnX + m->m_afColumnWidth[col];
     return xoff + gScreenW / 640.0 * 10.0 + m->m_vPosnX;
 }
-void GetTextRect_7380b0(CRect* r, float x, float y, const char* s); // 0x7380b0 the text's screen rect
+void FontGetTextRect(CRect* r, float x, float y, const char* s); // 0x7380b0 the text's screen rect
 extern char gStatsC[8];                     // 0xc0bc28 the last mission's text key ("" at the start)
 extern short gCurrStatId;                      // 0xc0c6f4 (the value is a percentage when set)
 int GetCriminalRatingRank();                          // 0x56f710 the criminal rating's rank
@@ -1037,22 +1037,22 @@ unsigned gStatsScrollTime_c35458; // 0xc35458
 float GetStatValue(unsigned short stat);  // 0x56f540 a stat's value
 int GetSkillStatIndex(int weaponType);                                                                                                           // 0x777250 the weapon type's skill stat
 extern unsigned char gClockDayOfWeek;                                                                                                          // 0xbfd4c3 day of the week
-static inline CPedIntelligence* PlayerIntel_595() { return gPlayerInfos[gPlayerIndex].m_ped->m_intelligence; } // the current player ped's intelligence
-static inline void StatBar_595(float x, short y, short barX, short barOff, float value) {
+static inline CPedIntelligence* PlayerIntelligence() { return gPlayerInfos[gPlayerIndex].m_ped->m_intelligence; } // the current player ped's intelligence
+static inline void DrawStatBar(float x, short y, short barX, short barOff, float value) {
     DrawBarChart((float)barX, (float)(barOff + y), (unsigned short)(int)(gScreenW / 640.0 * 70.0),
                      (unsigned char)(int)(gScreenH / 448.0 * 10.0), value, 0, 0, 1, CRGBA(200, 200, 200, 0xff),
                      CRGBA(0, 0, 0, 0));
 }
 extern float gStatReactions_c0c138[0x3c]; // 0xc0c138 (Stats.cpp): 12.. and 46.. are the weapon skill entries, stat - 0x45
 
-void Func_594c80(const char* v, int force);
-void Func_59d750(unsigned char menu);
-char Func_59d7c0_8d8(int id);
-char Func_59d7f0_8d7(int id);
-void Func_59ee90(unsigned char menu, unsigned char col, const char* head, const char* r0, const char* r1, const char* r2, const char* r3, const char* r4, const char* r5, const char* r6, const char* r7, const char* r8, const char* r9, const char* r10, const char* r11);
-void Func_59f150_90e(unsigned char menu, unsigned char value);
-char Func_59f3d0(unsigned char type, const char* title, float x, float y, float w, unsigned char cols, char interactive, char background, char align);
-void Func_59f6f0(int a);
+void SetZoneName(const char* v, int force);
+void SwitchOffMenu(unsigned char menu);
+char CheckForAccept(int id);
+char CheckForSelected(int id);
+void InsertMenu(unsigned char menu, unsigned char col, const char* head, const char* r0, const char* r1, const char* r2, const char* r3, const char* r4, const char* r5, const char* r6, const char* r7, const char* r8, const char* r9, const char* r10, const char* r11);
+void SetActiveMenuItem(unsigned char menu, unsigned char value);
+char CreateMenuPanel(unsigned char type, const char* title, float x, float y, float w, unsigned char cols, char interactive, char background, char align);
+void MenuSystemProcess(int a);
 
 // 0x586ab0 target: ?SetLodDistanceScale@CRenderer@@SAXM@Z
 
@@ -1064,16 +1064,16 @@ void CMenuMgr::LoadFrontendTextures() {
     MakeSpaceFor(0x21000);
     ImGonnaUseStreamingMemory();
     Func_54c2f0(0, true);
-    LoadSprites_586ad0("frontend1", "MODELS\\FRONTEN1.TXD", gFrontendSprites1_9408e0, 13, sprites);
+    LoadFrontendSprites("frontend1", "MODELS\\FRONTEN1.TXD", gFrontendSprites1_9408e0, 13, sprites);
     IHaveUsedStreamingMemory();
     MakeSpaceFor(0x3000);
     ImGonnaUseStreamingMemory();
     Func_54c2f0(0, true);
-    LoadSprites_586ad0("frontend_pc", "MODELS/FRONTEN_pc.TXD", gFrontendSpritesPc_940998, 2, &sprites[23]);
+    LoadFrontendSprites("frontend_pc", "MODELS/FRONTEN_pc.TXD", gFrontendSpritesPc_940998, 2, &sprites[23]);
     IHaveUsedStreamingMemory();
     MakeSpaceFor(0x4c000);
     ImGonnaUseStreamingMemory();
-    LoadSprites_586ad0("frontend2", "MODELS\\FRONTEN2.TXD", gFrontendSprites2, 8, &sprites[13]);
+    LoadFrontendSprites("frontend2", "MODELS\\FRONTEN2.TXD", gFrontendSprites2, 8, &sprites[13]);
     IHaveUsedStreamingMemory();
     this->m_bTexturesLoaded = 1;
     StreamingEnableTimer();
@@ -1094,7 +1094,7 @@ void CMenuMgr::LoadBackground(char second) {
         RemoveTxd(slot);
         MakeSpaceFor(0x4c000);
         ImGonnaUseStreamingMemory();
-        LoadSprites_586ad0("frontend2", "MODELS/FRONTEN2.TXD", gFrontendSprites2, 8, &sprites[13]);
+        LoadFrontendSprites("frontend2", "MODELS/FRONTEN2.TXD", gFrontendSprites2, 8, &sprites[13]);
         IHaveUsedStreamingMemory();
         return;
     }
@@ -1104,7 +1104,7 @@ void CMenuMgr::LoadBackground(char second) {
     RemoveTxd(slot);
     MakeSpaceFor(0x6800);
     ImGonnaUseStreamingMemory();
-    LoadSprites_586ad0("frontend3", "MODELS/FRONTEN3.TXD", gFrontendSprites3, 2, &sprites[21]);
+    LoadFrontendSprites("frontend3", "MODELS/FRONTEN3.TXD", gFrontendSprites3, 2, &sprites[21]);
     IHaveUsedStreamingMemory();
 }
 
@@ -1120,12 +1120,12 @@ void CMenuMgr::Func_586f50() {
     this->m_bDontDrawFrontEnd = 1;
     this->m_bStartGameLoading = 1;
     if (this->m_nTargetBlipIndex) {
-        Func_5a5520(this->m_nTargetBlipIndex);
+        ClearBlipByHandle(this->m_nTargetBlipIndex);
         this->m_nTargetBlipIndex = 0;
     }
     Func_572640(1);
     gCheated = 0;
-    Func_594c80(0, 1);
+    SetZoneName(0, 1);
     gCamera.SetFadeColour(0, 0, 0);
     gCamera.Fade(0.0f, 0);
     gCamera.ProcessFade();
@@ -1150,18 +1150,18 @@ void CMenuMgr::Func_586e80(int resetBindings) {
         if (this->m_SystemLanguage != 1 && this->m_SystemLanguage != 2) {
             switch (m_PrefsLanguage) {
                 case 1:
-                    Func_54d6e0();
+                    SetFrenchGame();
                     break;
                 case 0:
                 case 2:
                 case 3:
                 case 4:
-                    Func_54d6c0();
+                    SetNormalGame();
                     break;
             }
         }
         if (this->m_SystemLanguage == 1)
-            Func_54d6e0();
+            SetFrenchGame();
         if ((char)resetBindings)
             gControls.ReinitControls();
     }
@@ -1315,13 +1315,13 @@ void CMenuMgr::SwitchPage(int pageArg) {
 // 0x5874d0
 bool CMenuMgr::Func_5874d0() {
     CPad::GetPad(this->m_nPlayerNumber);
-    return (bool)((gNewKeyState.extended[7] && !gOldKeyState.extended[7]) ||CPad::GetPad(this->m_nPlayerNumber)->StickUpJustPushed() || PadJust_5874d0(CPad::GetPad(this->m_nPlayerNumber), &CControllerState::DPadUp));
+    return (bool)((gNewKeyState.extended[7] && !gOldKeyState.extended[7]) ||CPad::GetPad(this->m_nPlayerNumber)->StickUpJustPushed() || PadJustPressed(CPad::GetPad(this->m_nPlayerNumber), &CControllerState::DPadUp));
 }
 
 // 0x587540
 bool CMenuMgr::Func_587540() {
     CPad::GetPad(this->m_nPlayerNumber);
-    return (bool)((gNewKeyState.extended[8] && !gOldKeyState.extended[8]) ||CPad::GetPad(this->m_nPlayerNumber)->StickDownJustPushed() || PadJust_5874d0(CPad::GetPad(this->m_nPlayerNumber), &CControllerState::DPadDown));
+    return (bool)((gNewKeyState.extended[8] && !gOldKeyState.extended[8]) ||CPad::GetPad(this->m_nPlayerNumber)->StickDownJustPushed() || PadJustPressed(CPad::GetPad(this->m_nPlayerNumber), &CControllerState::DPadDown));
 }
 
 // 0x5875b0
@@ -1397,7 +1397,7 @@ void CMenuMgr::Func_587770(char page) {
             break;
         case 4:
         case 0x1b:
-            gFx.Func_4a4fe0(2);
+            gFx.SetFxQuality(2);
             field_3c = 0x100;
             gGammaControl.SetBrightness(0.5f, true);
             field_40 = 1.2f;
@@ -1519,13 +1519,13 @@ void CMenuMgr::DrawWindow_587b40(const CRect* r, const char* title, unsigned cha
     if (fill)
         DrawRect(*r, bg);
     if (title && *title) {
-        Font_736d70(r->right);
+        FontSetWrapx(r->right);
         FontSetColor(CRGBA(0xe1 - fade, 0xe1 - fade, 0xe1 - fade, 0xff));
         FontSetDropColor(CRGBA(0, 0, 0, 0xff));
         FontSetEdge(2);
         FontSetOrientation(1);
         FontSetFontStyle(0);
-        Func_736c20(gScreenW / 640.0, gScreenH / 448.0 * 1.4f);
+        FontSetScaleForLanguage(gScreenW / 640.0, gScreenH / 448.0 * 1.4f);
         float y = r->top < r->bottom ? r->top : r->bottom;
         PrintString(gScreenW / 640.0 * 10.0 + r->left, y - gScreenH / 448.0 * 16.0,
                     gText.Get(title));
@@ -1546,14 +1546,14 @@ void CMenuMgr::ShowMessageBox(const char* key, int value) {
     FontSetOrientation(0);
     CRGBA colour(0, 0, 0, 0);
     FontSetColor(*gHudColours.GetRGBA(&colour, 4));
-    Func_736e40(0);
+    FontSetDropShadowPosition(0);
     FontSetScale(sx * 0.56f, sy);
     const CRect panel = {sx * 95.0f, height - sy * 165.0f, width - sx * 95.0f, sy * 125.0f};
     DrawRect(panel, CRGBA(0, 0, 0, 255));
 
     const float x = width * 0.5f;
     const char* text = gText.Get(key);
-    const short lines = GetNumberLines_738050(x, sy * 135.0f, text);
+    const short lines = FontGetNumberLines(x, sy * 135.0f, text);
     const int y = (int)(lines > 1 ? sy * 200.0f - lines * (sy * 9.0f) : sy * 190.0f);
     if (value != -99) {
         InsertNumbers(text, value, 0, 0, 0, 0, 0, gGxtBuf);
@@ -1609,7 +1609,7 @@ void CMenuMgr::Func_588190() {
     this->m_nSysMenu = 0x9d;
     SetWorkDir("");
     gPcSave.PopulateSlotInfo(); // 0x636f30 is a method of the object at 0xca3da0
-    Func_57a900();
+    StartUserPause();
 }
 
 // unloads the front-end textures (reverse of 0x586ad0)
@@ -1649,7 +1649,7 @@ void CMenuMgr::PrintMap() {
     const bool fullMap = this->field_78 != 0;
     if (!fullMap) {
         if ((signed char)this->m_nSysMenu >= 0) {
-            Func_59d750(this->m_nSysMenu);
+            SwitchOffMenu(this->m_nSysMenu);
             this->m_nSysMenu = 0x9d;
         }
         this->m_vMapOriginX = 320.0f;
@@ -1659,7 +1659,7 @@ void CMenuMgr::PrintMap() {
         float world[2] = {position->x, position->y};
         float radar[2], screen[2];
         WorldToRadar(radar, world);
-        Func_5a0420(radar);
+        LimitRadarPoint(radar);
         RadarToScreen(screen, radar);
         if (screen[0] > 140.0f)
             this->m_fMapZoom -= screen[0] - 140.0f;
@@ -1724,7 +1724,7 @@ void CMenuMgr::PrintMap() {
     }
 
     if (!fullMap || gMapTilesVisible) {
-        DrawRadarTerritories_5a3a80(1);
+        DrawRadarTerritories(1);
         if (gZonesRevealed < 80) {
             const float cellW = ScaleX((float)(zoom / 5.0));
             const float cellH = ScaleY((float)(zoom / 5.0));
@@ -1758,10 +1758,10 @@ void CMenuMgr::PrintMap() {
             DrawRect(mask[i], black);
 
         if (gMapTilesVisible) {
-            if (gZonesRevealed >= 80 || (Func_585a70(this->m_vMousePosX, this->m_vMousePosY) &&
+            if (gZonesRevealed >= 80 || (GetCurrentZoneLockedOrUnlocked(this->m_vMousePosX, this->m_vMousePosY) &&
                                           (CPad::GetPad(this->m_nPlayerNumber), !gMouseCur.lmb))) {
                 FontSetFontStyle(3);
-                Font_736d70(640.0f);
+                FontSetWrapx(640.0f);
                 FontSetDropColor(black);
                 FontSetScale(ScaleX(0.8f), ScaleY(0.8f));
                 FontSetColor(CRGBA(225, 225, 225, 255));
@@ -1778,9 +1778,9 @@ void CMenuMgr::PrintMap() {
                 const CRect legend = {ScaleX(95.0f), (float)legendBottom,
                                       ScaleX(555.0f), ScaleY(100.0f)};
                 DrawWindow_587b40(&legend, "FE_MLG", 0, CRGBA(0, 0, 0, 190), 3, true);
-                Font_736d70(width - 40.0f);
-                Font_736d90(84.0f);
-                Func_736e40(1);
+                FontSetWrapx(width - 40.0f);
+                FontSetRightJustifyWrap(84.0f);
+                FontSetDropShadowPosition(1);
                 FontSetDropColor(black);
                 FontSetOrientation(1);
                 FontSetFontStyle(2);
@@ -1799,12 +1799,12 @@ void CMenuMgr::PrintMap() {
                 }
             }
             if ((signed char)this->m_nSysMenu >= 0)
-                Func_59f6f0(this->m_nSysMenu);
+                MenuSystemProcess(this->m_nSysMenu);
         }
     }
     this->m_bDrawingMap = 0;
-    Font_736d70(width - 10.0f);
-    Font_736d90(10.0f);
+    FontSetWrapx(width - 10.0f);
+    FontSetRightJustifyWrap(10.0f);
     if (fullMap)
         Func_5920a0((signed char)this->m_nSysMenu >= 0 ? "FEH_MPB" : "FEH_MPH");
     this->field_78 = 1;
@@ -1909,7 +1909,7 @@ do_toggle:
         AudioEngine.StopRadio(0, 0);
         AudioEngine.ReportFrontendAudioEvent(0x23, 0.0f, 1.0f);
         if ((signed char)this->m_nSysMenu >= 0) {
-            Func_59d750(this->m_nSysMenu);
+            SwitchOffMenu(this->m_nSysMenu);
             this->m_nSysMenu = 0x9d;
         }
         CPad::GetPad(this->m_nPlayerNumber)->Clear(false, true);
@@ -1930,7 +1930,7 @@ do_toggle:
         this->field_1b05 = 0;
         this->field_5f = 0;
         UnloadTextures();
-        Func_57a910();
+        EndUserPause();
         StreamingEnableTimer();
         CPad::GetPad(this->m_nPlayerNumber)->JustOutOfFrontEnd = 1;
         CPad::GetPad(this->m_nPlayerNumber)->LastTimeTouched = 0;
@@ -2168,7 +2168,7 @@ void CMenuMgr::AdditionalOptionInput(char* up, char* down) {
     if (page == 2) {
         // Func_5874d0 / Func_587540 written out: the original inlines them here
         CPad::GetPad(this->m_nPlayerNumber);
-        if ((gNewKeyState.extended[7] && !gOldKeyState.extended[7]) ||CPad::GetPad(this->m_nPlayerNumber)->StickUpJustPushed() || PadJust_5874d0(CPad::GetPad(this->m_nPlayerNumber), &CControllerState::DPadUp)) {
+        if ((gNewKeyState.extended[7] && !gOldKeyState.extended[7]) ||CPad::GetPad(this->m_nPlayerNumber)->StickUpJustPushed() || PadJustPressed(CPad::GetPad(this->m_nPlayerNumber), &CControllerState::DPadUp)) {
             unsigned char i = this->m_firstBriefShown;
             if (i < 0x13 && gPreviousBriefs[i + 1].m_pText) {
                 this->m_firstBriefShown = i + 1;
@@ -2176,7 +2176,7 @@ void CMenuMgr::AdditionalOptionInput(char* up, char* down) {
             }
         }
         CPad::GetPad(this->m_nPlayerNumber);
-        if (!((gNewKeyState.extended[8] && !gOldKeyState.extended[8]) ||CPad::GetPad(this->m_nPlayerNumber)->StickDownJustPushed() || PadJust_5874d0(CPad::GetPad(this->m_nPlayerNumber), &CControllerState::DPadDown)) || this->m_firstBriefShown < 4)
+        if (!((gNewKeyState.extended[8] && !gOldKeyState.extended[8]) ||CPad::GetPad(this->m_nPlayerNumber)->StickDownJustPushed() || PadJustPressed(CPad::GetPad(this->m_nPlayerNumber), &CControllerState::DPadDown)) || this->m_firstBriefShown < 4)
             return;
         this->m_firstBriefShown--;
         *down = 1;
@@ -2278,8 +2278,8 @@ void CMenuMgr::DrawStandardMenus(bool drawTitle) {
     FontSetBackground(0, 0);
     FontSetProportional(1);
     FontSetOrientation(1);
-    Font_736d70((float)(SW - 10));
-    Font_736d90(10.0f);
+    FontSetWrapx((float)(SW - 10));
+    FontSetRightJustifyWrap(10.0f);
     FontSetCentreSize((float)SW);
     bool title = true;
     switch (this->m_nCurrentScreen) {
@@ -2313,11 +2313,11 @@ void CMenuMgr::DrawStandardMenus(bool drawTitle) {
     signed char page = this->m_nCurrentScreen;
     MenuPageEntry* P = gMenuPages[page].rows;
     if (P->action == 1) {
-        Font_736d70((float)(SW - 40));
+        FontSetWrapx((float)(SW - 40));
         FontSetFontStyle(1);
         float sy = SCY(1.2f, 0.0026785715017467737);
         float sx = SCX(0.49f, 0.0007656249799765646);
-        Func_736c20(sx, sy);
+        FontSetScaleForLanguage(sx, sy);
         FontSetOrientation(1);
         FontSetEdge(2);
         FontSetDropColor(CRGBA(0, 0, 0, 0xff));
@@ -2344,8 +2344,8 @@ void CMenuMgr::DrawStandardMenus(bool drawTitle) {
         float y = SCY(97.0f, 0.2165178507566452);
         float x = SCX(60.0f, 0.09375);
         PrintString(x, y, t);
-        Font_736d70((float)(SW - 10));
-        Font_736d90(10.0f);
+        FontSetWrapx((float)(SW - 10));
+        FontSetRightJustifyWrap(10.0f);
     }
     if (page == 0x26) {
         if (this->field_1b05)
@@ -2420,11 +2420,11 @@ void CMenuMgr::DrawStandardMenus(bool drawTitle) {
                 sprintf(gStatNameBuf, "%s", GxtToAnsi(SaveSlotName(n), 0));
                 GxtStrcpy(gStatNameBuf, gGxtBuf);
                 text = gGxtBuf;
-                if (GxtStrlen_735ce0(gGxtBuf) > 0xfd) {
+                if (GxtCharStrlen(gGxtBuf) > 0xfd) {
                     GxtStrcpy("...", gGxtBuf2);
-                    GxtStrcat_735c70(gGxtBuf, gGxtBuf2);
+                    GxtStrcat(gGxtBuf, gGxtBuf2);
                 }
-                value = SaveSlotDate_636ae0(n);
+                value = SaveSlotDate(n);
                 named = *text != 0;
             } else if (gSaveSlotState[i - 1] == 2 && (text = gText.Get("FESZ_CS")) != 0)
                 named = *text != 0;
@@ -2438,19 +2438,19 @@ void CMenuMgr::DrawStandardMenus(bool drawTitle) {
         }
         char buf[96];
         switch (E->action) {
-            case 0x18: value = gText.Get(OnOff_58d120(this->m_bPrefsFrameLimiter)); break;
-            case 0x19: value = gText.Get(OnOff_58d120(this->m_bShowSubtitles)); break;
-            case 0x1a: value = gText.Get(OnOff_58d120(this->m_bWidescreenOn)); break;
-            case 0x1e: value = gText.Get(OnOff_58d120(this->m_bRadioEq)); break;
-            case 0x1f: value = gText.Get(OnOff_58d120(this->m_bRadioAutoSelect)); break;
+            case 0x18: value = gText.Get(OnOffLabel(this->m_bPrefsFrameLimiter)); break;
+            case 0x19: value = gText.Get(OnOffLabel(this->m_bShowSubtitles)); break;
+            case 0x1a: value = gText.Get(OnOffLabel(this->m_bWidescreenOn)); break;
+            case 0x1e: value = gText.Get(OnOffLabel(this->m_bRadioEq)); break;
+            case 0x1f: value = gText.Get(OnOffLabel(this->m_bRadioAutoSelect)); break;
             case 0x20: value = AudioEngine.RadioStationName(this->m_nRadioStation); break;
-            case 0x21: value = gText.Get(OnOff_58d120(this->m_bMapLegend)); break;
+            case 0x21: value = gText.Get(OnOffLabel(this->m_bMapLegend)); break;
             case 0x22:
                 if (this->field_24 == 0) value = gText.Get("FED_RDM");
                 else if (this->field_24 == 1) value = gText.Get("FED_RDB");
                 else if (this->field_24 == 2) value = gText.Get("FEM_OFF");
                 break;
-            case 0x23: value = gText.Get(OnOff_58d120(this->m_bHudOn)); break;
+            case 0x23: value = gText.Get(OnOffLabel(this->m_bHudOn)); break;
             case 0x24: {
                 static const char* const langs[5] = {"FEL_ENG", "FEL_FRE", "FEL_GER", "FEL_ITA", "FEL_SPA"};
                 if ((unsigned char)this->m_PrefsLanguage < 5)
@@ -2465,7 +2465,7 @@ void CMenuMgr::DrawStandardMenus(bool drawTitle) {
                 break;
             }
             case 0x2b:
-                value = gText.Get(OnOff_58d120(this->m_PrefsMipMap));
+                value = gText.Get(OnOffLabel(this->m_PrefsMipMap));
                 if (!this->m_MainMenu)
                     FontSetColor(CRGBA(0xe, 0x1e, 0x2f, 0xff));
                 break;
@@ -2482,13 +2482,13 @@ void CMenuMgr::DrawStandardMenus(bool drawTitle) {
                 }
                 break;
             }
-            case 0x2e: value = gText.Get(OnOff_58d120(!gMouseSettings.invert[1])); break;
-            case 0x2f: value = gText.Get(OnOff_58d120(this->m_onOffOptions[0])); break;
-            case 0x30: value = gText.Get(OnOff_58d120(this->m_onOffOptions[1])); break;
-            case 0x31: value = gText.Get(OnOff_58d120(this->m_onOffOptions[2])); break;
-            case 0x32: value = gText.Get(OnOff_58d120(this->m_onOffOptions[3])); break;
-            case 0x33: value = gText.Get(OnOff_58d120(this->m_onOffOptions[4])); break;
-            case 0x34: value = gText.Get(OnOff_58d120(this->m_onOffOptions[5])); break;
+            case 0x2e: value = gText.Get(OnOffLabel(!gMouseSettings.invert[1])); break;
+            case 0x2f: value = gText.Get(OnOffLabel(this->m_onOffOptions[0])); break;
+            case 0x30: value = gText.Get(OnOffLabel(this->m_onOffOptions[1])); break;
+            case 0x31: value = gText.Get(OnOffLabel(this->m_onOffOptions[2])); break;
+            case 0x32: value = gText.Get(OnOffLabel(this->m_onOffOptions[3])); break;
+            case 0x33: value = gText.Get(OnOffLabel(this->m_onOffOptions[4])); break;
+            case 0x34: value = gText.Get(OnOffLabel(this->m_onOffOptions[5])); break;
             case 0x38: {
                 char** modes = GetVideoModeNames();
                 int mode = this->m_PrefsResolutionDisp;
@@ -2512,12 +2512,12 @@ void CMenuMgr::DrawStandardMenus(bool drawTitle) {
                 else if (this->m_ControlMethod == 1) value = gText.Get("FET_CCN");
                 break;
             case 0x3b:
-                value = gText.Get(OnOff_58d120(CVehicle::m_bEnableMouseSteering));
+                value = gText.Get(OnOffLabel(CVehicle::m_bEnableMouseSteering));
                 if (this->m_ControlMethod == 1)
                     FontSetColor(CRGBA(0xe, 0x1e, 0x2f, 0xff));
                 break;
             case 0x3c:
-                value = gText.Get(OnOff_58d120(CVehicle::m_bEnableMouseFlying));
+                value = gText.Get(OnOffLabel(CVehicle::m_bEnableMouseFlying));
                 if (this->m_ControlMethod == 1)
                     FontSetColor(CRGBA(0xe, 0x1e, 0x2f, 0xff));
                 break;
@@ -2526,8 +2526,8 @@ void CMenuMgr::DrawStandardMenus(bool drawTitle) {
                 else if (this->m_PrefsPlayMode == 1) value = gText.Get("FEA_PR2");
                 else if (this->m_PrefsPlayMode == 2) value = gText.Get("FEA_PR3");
                 break;
-            case 0x40: value = gText.Get(OnOff_58d120(this->m_PrefsAutoMediaScan)); break;
-            case 0x41: value = gText.Get(OnOff_58d120(this->m_PrefsSavePhotosToGallery)); break;
+            case 0x40: value = gText.Get(OnOffLabel(this->m_PrefsAutoMediaScan)); break;
+            case 0x41: value = gText.Get(OnOffLabel(this->m_PrefsSavePhotosToGallery)); break;
         }
         if (text) {
             float x, y;
@@ -2570,7 +2570,7 @@ void CMenuMgr::DrawStandardMenus(bool drawTitle) {
                     highlightX = (unsigned short)(int)(ScaleX(40.0f) + (double)SW / 640.0 * ex);
                 else
                     highlightX = (unsigned short)(int)(((double)ex * ((double)SW / 640.0) - ScaleX(40.0f)) -
-                                                       Func_737a70(text, true, false) * 0.5);
+                                                       FontGetStringWidth(text, true, false) * 0.5);
             }
             if (this->field_78 && page != 0xd && page != 0xe && page != 0x12) {
                 CRect hl;
@@ -2662,7 +2662,7 @@ void CMenuMgr::DrawStandardMenus(bool drawTitle) {
             }
         }
         if (text) {
-            short lines = GetNumberLines_738050(60.0f, textY, text);
+            short lines = FontGetNumberLines(60.0f, textY, text);
             textY += (float)(unsigned)(lines * 0x1d);
         }
         if (E->action == 0x20)
@@ -2938,7 +2938,7 @@ done:
 void CMenuMgr::DrawFrontEnd() {
     if (this->m_bDontDrawFrontEnd)
         return;
-    Func_736da0(255.0f);
+    FontSetAlphaFade(255.0f);
     Sprite2dInitPerFrame();
     InitFontPerFrame();
     SetDefaultRenderStates();
@@ -3124,7 +3124,7 @@ void CMenuMgr::LoadSettings() {
                 if (m1 == 0x54 && m2 == 0x1d && m3 == 0x5f) {
                     gUseMouse3rdPerson = m_ControlMethod == 0;
                     CRenderer::SetLodDistanceScale(field_40);
-                    gFx.Func_4a4fe0(v10);
+                    gFx.SetFxQuality(v10);
                     gGammaControl.SetBrightness(field_3c * 0.001953125, true);
                     m_PrefsAntiAliasing = m_PrefsAntiAliasingDisp;
                     field_1ada = 1;
@@ -3177,7 +3177,7 @@ void CMenuMgr::Func_590b50() {
 __forceinline void CMenuMgr::MapPageInput_58b040() {
     CPad* pad = CPad::GetPad(this->m_nPlayerNumber);
     gMenu.m_bDrawingMap = 1;
-    if (((pad->NewState.ButtonCircle && !pad->OldState.ButtonCircle) || (Func_586a90() && !gMouseCur.lmb) ||
+    if (((pad->NewState.ButtonCircle && !pad->OldState.ButtonCircle) || (GetRightMouseButtonJustDown() && !gMouseCur.lmb) ||
          (gNewKeyState.standardKeys[84] && !gOldKeyState.standardKeys[84]) || (gNewKeyState.standardKeys[116] && !gOldKeyState.standardKeys[116])) &&
         !gHideAllFrontEndMapBlips && !gPlayerIsOffTheMap) {
         if (!this->m_nTargetBlipIndex) {
@@ -3187,7 +3187,7 @@ __forceinline void CMenuMgr::MapPageInput_58b040() {
             SetBlipSprite(this->m_nTargetBlipIndex, 0x29);
         } else {
             AudioEngine.ReportFrontendAudioEvent(2, 0.0f, 1.0f);
-            Func_5a5520(this->m_nTargetBlipIndex);
+            ClearBlipByHandle(this->m_nTargetBlipIndex);
             this->m_nTargetBlipIndex = 0;
         }
     }
@@ -3343,18 +3343,18 @@ __forceinline void CMenuMgr::MapPageInput_58b040() {
     if ((CPad::GetPad(pn), gNewKeyState.standardKeys[32]) && (CPad::GetPad(pn), gOldKeyState.standardKeys[32]) &&
         this->m_nSysMenu == 0x9d) {
         AudioEngine.ReportFrontendAudioEvent(1, 0.0f, 1.0f);
-        this->m_nSysMenu = Func_59f3d0(0, "FEP_OPT", ScaleX(77.0f), ScaleY(230.0f), ScaleX(100.0f), 2, 1, 1, 1);
-        Func_59ee90(this->m_nSysMenu, 0, 0, "FED_BL1", "FED_BL2", "FED_BL3", "FED_BL4", "FED_BL5", 0, 0, 0, 0, 0, 0, 0);
+        this->m_nSysMenu = CreateMenuPanel(0, "FEP_OPT", ScaleX(77.0f), ScaleY(230.0f), ScaleX(100.0f), 2, 1, 1, 1);
+        InsertMenu(this->m_nSysMenu, 0, 0, "FED_BL1", "FED_BL2", "FED_BL3", "FED_BL4", "FED_BL5", 0, 0, 0, 0, 0, 0, 0);
         char on[5][10];
         if (this->m_ShowLocationsBlips) strcpy(on[0], "FEM_ON"); else strcpy(on[0], "FEM_OFF");
         if (this->m_ShowContactsBlips) strcpy(on[1], "FEM_ON"); else strcpy(on[1], "FEM_OFF");
         if (this->m_ShowMissionBlips) strcpy(on[2], "FEM_ON"); else strcpy(on[2], "FEM_OFF");
         if (this->m_ShowOtherBlips) strcpy(on[3], "FEM_ON"); else strcpy(on[3], "FEM_OFF");
         if (this->m_ShowGangAreaBlips) strcpy(on[4], "FEM_ON"); else strcpy(on[4], "FEM_OFF");
-        Func_59ee90(this->m_nSysMenu, 1, 0, on[0], on[1], on[2], on[3], on[4], 0, 0, 0, 0, 0, 0, 0);
+        InsertMenu(this->m_nSysMenu, 1, 0, on[0], on[1], on[2], on[3], on[4], 0, 0, 0, 0, 0, 0, 0);
     }
     if ((signed char)this->m_nSysMenu >= 0) {
-        const signed char row = Func_59d7c0_8d8(this->m_nSysMenu);
+        const signed char row = CheckForAccept(this->m_nSysMenu);
         if (row >= 0 && row < 5) {
             char* filters[] = {&m_ShowLocationsBlips, &m_ShowContactsBlips, &m_ShowMissionBlips, &m_ShowOtherBlips, &m_ShowGangAreaBlips};
             *filters[row] = !*filters[row];
@@ -3364,15 +3364,15 @@ __forceinline void CMenuMgr::MapPageInput_58b040() {
             if (this->m_ShowMissionBlips) strcpy(on[2], "FEM_ON"); else strcpy(on[2], "FEM_OFF");
             if (this->m_ShowOtherBlips) strcpy(on[3], "FEM_ON"); else strcpy(on[3], "FEM_OFF");
             if (this->m_ShowGangAreaBlips) strcpy(on[4], "FEM_ON"); else strcpy(on[4], "FEM_OFF");
-            Func_59ee90(this->m_nSysMenu, 1, 0, on[0], on[1], on[2], on[3], on[4], 0, 0, 0, 0, 0, 0, 0);
-            if (Func_59d7f0_8d7(this->m_nSysMenu) == 4)
-                Func_59f150_90e(this->m_nSysMenu, 0);
+            InsertMenu(this->m_nSysMenu, 1, 0, on[0], on[1], on[2], on[3], on[4], 0, 0, 0, 0, 0, 0, 0);
+            if (CheckForSelected(this->m_nSysMenu) == 4)
+                SetActiveMenuItem(this->m_nSysMenu, 0);
             else
-                Func_59f150_90e(this->m_nSysMenu, Func_59d7f0_8d7(this->m_nSysMenu) + 1);
+                SetActiveMenuItem(this->m_nSysMenu, CheckForSelected(this->m_nSysMenu) + 1);
         }
         if (!(CPad::GetPad(pn), gNewKeyState.standardKeys[32]) && !(CPad::GetPad(pn), gOldKeyState.standardKeys[32])) {
             AudioEngine.ReportFrontendAudioEvent(2, 0.0f, 1.0f);
-            Func_59d750(this->m_nSysMenu);
+            SwitchOffMenu(this->m_nSysMenu);
             this->m_nSysMenu = 0x9d;
         }
     }
@@ -3431,7 +3431,7 @@ bool CMenuMgr::ProcessPCMenuOptions(char lr, char enter) {
         case 0x2a: {
             int q = gFx.GetFxQuality();
             if (q >= 0 && q <= 3)
-                gFx.Func_4a4fe0(q == 3 ? 0 : q + 1);
+                gFx.SetFxQuality(q == 3 ? 0 : q + 1);
             SaveSettings();
             return true;
         }
@@ -3801,7 +3801,7 @@ void CMenuMgr::Func_5920a0(const char* key) {
     FontSetColor(CRGBA(0xff, 0xff, 0xff, (unsigned char)alpha));
     const char* text = gText.Get(key);
     float y = (float)gScreenH - ScaleY(bottomMargin);
-    PrintStringFromBottom_738290(ScaleX(610.0f), y, text);
+    FontPrintStringFromBottom(ScaleX(610.0f), y, text);
 }
 
 // 0x592560
@@ -3810,7 +3810,7 @@ bool CMenuMgr::RedefineControl() {
         if (this->field_1b04)
             this->field_1b04 = 0;
         else {
-            this->m_pKeyPressedCode = Func_551ef0(this->m_pKeyPressedCode);
+            this->m_pKeyPressedCode = GetJustPressedKey(this->m_pKeyPressedCode);
             this->field_1adc = 0;
             this->field_1ae0 = 0;
             CPad::GetPad(0);
@@ -3894,7 +3894,7 @@ void CMenuMgr::DrawControllerBound(unsigned short top, bool measureOnly) {
         FontSetOrientation(1);
         FontSetScale(ScaleX(0.3f), ScaleY(0.6f));
         FontSetFontStyle(1);
-        Font_736d70(gScreenW + ScaleX(100.0f));
+        FontSetWrapx(gScreenW + ScaleX(100.0f));
 
         if (action < 0) {
             if (selected)
@@ -4073,7 +4073,7 @@ void CMenuMgr::DrawControllerSetupScreen() {
         FontSetColor(CRGBA(0x4a, 0x5a, 0x6b, 255));
         FontSetScale(ScaleX(0.4f), ScaleY(0.6f));
         FontSetFontStyle(2);
-        Font_736d70(width + ScaleX(100.0f));
+        FontSetWrapx(width + ScaleX(100.0f));
         PrintString(ScaleX(40.0f), y, gText.Get(labels[order[row]]));
     }
 
@@ -4081,7 +4081,7 @@ void CMenuMgr::DrawControllerSetupScreen() {
     const char* back = gText.Get("FEDS_TB");
     if (!this->field_1b05) {
         FontSetScale(ScaleX(0.7f), ScaleY(1.0f));
-        float right = ScaleX(Func_737a70(back, true, false)) + ScaleX(35.0f);
+        float right = ScaleX(FontGetStringWidth(back, true, false)) + ScaleX(35.0f);
         int x = this->m_nMousePosX, y = this->m_nMousePosY;
         if (ScaleX(15.0f) < x && x < right && height - ScaleY(33.0f) < y && y < height - ScaleY(10.0f))
             this->field_1afc = 3;
@@ -4112,7 +4112,7 @@ void CMenuMgr::ProcessUserInput() {
         unsigned char a = gMenuPages[this->m_nCurrentScreen].rows[i].action;
         if (!a || a == 1)
             continue;
-        Func_737a70(gText.Get(gMenuPages[this->m_nCurrentScreen].rows[i].key), true, false);
+        FontGetStringWidth(gText.Get(gMenuPages[this->m_nCurrentScreen].rows[i].key), true, false);
         short y = gMenuPages[this->m_nCurrentScreen].rows[i].y;
         if (ScaleY((float)y) < (double)this->m_nMousePosY && (double)this->m_nMousePosY < ScaleY((float)(y + 26))) {
             if (!(g_c354b0 & 1)) {
@@ -4250,7 +4250,7 @@ void CMenuMgr::ProcessUserInput() {
             if (gNewKeyState.extended[10] || (CPad::GetPad(0), CPad::GetPad(0)->GetPedWalkLeftRight() > 0) ||
                 CPad::GetPad(0)->NewState.DPadRight) {
                 if (200 < gTime2 - g_c354a8) {
-                    if (IsSliderAction_593ec0(gMenuPages[this->m_nCurrentScreen].rows[this->m_nCurrentScreenItem].action))
+                    if (IsSliderAction(gMenuPages[this->m_nCurrentScreen].rows[this->m_nCurrentScreenItem].action))
                         lr = 1;
                     g_c354a8 = gTime2;
                 }
@@ -4259,7 +4259,7 @@ void CMenuMgr::ProcessUserInput() {
     } else
         left = true;
     if (left && 200 < gTime2 - g_c354a4) {
-        if (IsSliderAction_593ec0(gMenuPages[this->m_nCurrentScreen].rows[this->m_nCurrentScreenItem].action))
+        if (IsSliderAction(gMenuPages[this->m_nCurrentScreen].rows[this->m_nCurrentScreenItem].action))
             lr = -1;
         g_c354a4 = gTime2;
     }
@@ -4477,7 +4477,7 @@ bool CMenuMgr::CheckMissionPackValidMenu() {
     } else if ((intptr_t)txt > 0) {
         FileClose(txt);
     }
-    Func_57a900();
+    StartUserPause();
     for (;;) {
         ProcessWindowMessages();
         UpdatePads();
@@ -4491,7 +4491,7 @@ bool CMenuMgr::CheckMissionPackValidMenu() {
         if (pad->NewState.ButtonCross && !pad->OldState.ButtonCross)
             break;
     }
-    Func_57a910();
+    EndUserPause();
     gMissionPackGame = 0;
     Func_586f50();
     this->m_bActivateMenuNextFrame = 0;
@@ -4508,16 +4508,16 @@ void CMenuMgr::Func_58cbc0(float x, float y, float w, const char* title, const c
     r.bottom = -1000000.0f;
     r.right = -1000000.0f;
     double xr = x + w;
-    Font_736d70((float)(xr - gScreenW / 640.0 * 10.0));
+    FontSetWrapx((float)(xr - gScreenW / 640.0 * 10.0));
     double xl = x - w;
-    Font_736d90((float)(gScreenW / 640.0 * 10.0 + xl));
+    FontSetRightJustifyWrap((float)(gScreenW / 640.0 * 10.0 + xl));
     FontSetCentreSize((float)(w - (gScreenW / 640.0 * 10.0 + gScreenW / 640.0 * 10.0)));
     FontSetFontStyle(1);
     FontSetOrientation(align);
     float sy = gScreenH == 448 ? 1.0f : (float)(gScreenH * 0.0022321429f);
     float sx = gScreenW == 640 ? 0.7f : (float)(gScreenW * 0.00109375f);
     FontSetScale(sx, sy);
-    GetTextRect_7380b0(&r, x, y, gText.Get(text));
+    FontGetTextRect(&r, x, y, gText.Get(text));
     r.left = r.left - 4.0;
     float h = gScreenH == 448 ? 22.0f : (float)(gScreenH * 0.049107142f);
     r.top = h + r.top;
@@ -4527,13 +4527,13 @@ void CMenuMgr::Func_58cbc0(float x, float y, float w, const char* title, const c
     FontSetEdge(2);
     FontSetOrientation(1);
     FontSetFontStyle(0);
-    Func_736c20(gScreenW / 640.0 * 1.1f, gScreenH / 448.0 * 1.4f);
-    Font_736d70(r.right);
+    FontSetScaleForLanguage(gScreenW / 640.0 * 1.1f, gScreenH / 448.0 * 1.4f);
+    FontSetWrapx(r.right);
     if (title && *title)
         PrintString(gScreenW / 640.0 * 20.0 + r.left, r.bottom - gScreenH / 448.0 * 16.0, gText.Get(title));
     if (text && *text) {
-        Font_736d70((float)(xr - gScreenW / 640.0 * 10.0));
-        Font_736d90((float)(gScreenW / 640.0 * 10.0 + xl));
+        FontSetWrapx((float)(xr - gScreenW / 640.0 * 10.0));
+        FontSetRightJustifyWrap((float)(gScreenW / 640.0 * 10.0 + xl));
         FontSetCentreSize((float)(w - (gScreenW / 640.0 * 10.0 + gScreenW / 640.0 * 10.0)));
         FontSetFontStyle(1);
         FontSetOrientation(align);
@@ -4542,7 +4542,7 @@ void CMenuMgr::Func_58cbc0(float x, float y, float w, const char* title, const c
         FontSetScale(sx, sy);
         CRGBA c(0, 0, 0, 0);
         FontSetColor(*gHudColours.GetRGBA(&c, 3));
-        Func_736e40(2);
+        FontSetDropShadowPosition(2);
         FontSetDropColor(CRGBA(0, 0, 0, 0xff));
         PrintString(x, gScreenH / 448.0 * 15.0 + y, gText.Get(text));
     }
@@ -4653,9 +4653,9 @@ void CMenuMgr::Func_589ee0() {
     FontSetFontStyle(1);
     float sy = gScreenH == 448 ? 0.7f : (float)(gScreenH * 0.0015625f);
     float sx = gScreenW == 640 ? 0.48999998f : (float)(gScreenW * 0.000765625f);
-    Func_736c20(sx, sy);
-    Font_736d70(gScreenW == 640 ? 560.0f : (float)(gScreenW * 0.875));
-    Func_736e40(1);
+    FontSetScaleForLanguage(sx, sy);
+    FontSetWrapx(gScreenW == 640 ? 560.0f : (float)(gScreenW * 0.875));
+    FontSetDropShadowPosition(1);
     FontSetJustify(0);
     float y = 100.0f;
     for (int i = this->m_firstBriefShown; i >= (int)this->m_firstBriefShown - 3; i--) {

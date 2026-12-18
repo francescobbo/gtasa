@@ -73,6 +73,19 @@ Finishing a task, reporting progress, reaching MATCH or committing does not trig
    **Before searching variants**, classify the remaining differences with
    `python3 -I tools/score.py <addr> --classify --nonexact` and use the
    [c2scope diagnostic table](docs/c2.md#choosing-a-diagnostic).
+   For an integer constant taking a register across calls, run
+   `python3 -I tools/c2.py <addr> imm-why --value INT`. For unexplained stack
+   offsets or unpaired x87 rounding points, try [`slots --explain-target`
+   or `x87round --why-unpaired`](docs/c2.md#explaining-immediates-stack-slots-and-rounding).
+   For an unexpected exception state or a possibly inlined task factory, run
+   `python3 -I tools/c2.py <addr> ehmap`. For an address-taken output that
+   conflicts with earlier locals, try `realize try-scopes --top 2 --out DIR`.
+   For a direct field read that changes register allocation, try
+   `realize try-accessors --getters HEADER --out DIR`.
+   See the [task and vehicle replays](docs/c2.md#task-factories-scopes-and-accessors).
+   For consecutive x87 pops with wrong stack indices, [replay the edge](docs/c2.md#replaying-x87-edge-pops)
+   from its first pop. For reversed loads in a binary expression with a shared base, [compare the
+   operand-order passes](docs/c2.md#comparing-operand-order-across-passes) before trying wider reads.
    For a swap of callee-saved registers across calls, start with
    `python3 -I tools/c2.py <addr> realize try-regs --top 1 --out build/candidates/<addr>`.
    For a repeated x87 constant load on both arms of a branch, try

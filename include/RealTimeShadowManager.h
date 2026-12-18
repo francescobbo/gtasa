@@ -37,7 +37,7 @@ struct CRealTimeShadow {
     void Destroy(); // 0x745040
     __declspec(noinline) CShadowCamera* GetCam();
     __declspec(noinline) RwTexture* GetTexture();
-    __declspec(noinline) RwRaster* Func_7450b0(unsigned char* rgba);
+    __declspec(noinline) RwRaster* DrawOutlineBorder(unsigned char* rgba);
     bool Create(bool blur, int blurPasses, bool extraBlur);
     CRealTimeShadow() {
         owner = 0;

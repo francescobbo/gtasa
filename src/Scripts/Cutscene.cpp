@@ -619,9 +619,9 @@ void EnableAllPedSpeech();                     // 0x4eed50
 extern char gProcessCutsceneOnly;                          // 0xc100b5
 void Func_54c670(int a0);                      // 0x54c670
 char gCutsceneLoaded; // 0xc51075 (cutscene loaded from the script)
-void Func_40e580();                            // 0x40e580
-void Func_40a5b0();                            // 0x40a5b0
-void Func_408200();                            // 0x408200
+void LoadInitialPeds();                            // 0x40e580
+void LoadInitialWeapons();                            // 0x40a5b0
+void LoadInitialVehicles();                            // 0x408200
 int gNumSavedWeapons_c4ed6c; // 0xc4ed6c
 int gSavedWeaponTypes_c4eda4[13]; // 0xc4eda4
 int gSavedWeaponAmmo_c4ed70[13]; // 0xc4ed70
@@ -629,7 +629,7 @@ void SetModelIsDeletable(int id);       // 0x40a060
 void ClearModelFlag4(int id);                          // 0x40a130
 CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 void StreamZonePeds(CVector* pos);                     // 0x40b0e0
-void SetLoadSceneArg(int a);                           // 0x407cb0
+void ForceLayerToRead(int a);                           // 0x407cb0
 // ends the cutscene: time cycle back, hidden entities back, effects and objects gone, animations
 // and camera released, player control back, saved weapons back, models released
 // 0x5cac20
@@ -696,9 +696,9 @@ void Func_5cac20() {
         Func_54c670(gCamera.GetScreenFadeStatus() == 2);
     CPad::GetPad(0)->Clear(false, false);
     if (gCutsceneLoaded) {
-        Func_40e580();
-        Func_40a5b0();
-        Func_408200();
+        LoadInitialPeds();
+        LoadInitialWeapons();
+        LoadInitialVehicles();
         gCutsceneLoaded = 0;
         CPlayerPed* ped = FindPlayerPed(-1);
         for (int i = 0; i < gNumSavedWeapons_c4ed6c; i++) {
@@ -723,7 +723,7 @@ void Func_5cac20() {
     CVector p;
     StreamZonePeds(FindPlayerCoors(&p, -1));
     ResumeCounter();
-    SetLoadSceneArg(1);
+    ForceLayerToRead(1);
     CPad::GetPad(0)->JustOutOfFrontEnd = 1;
     CPad::GetPad(1)->JustOutOfFrontEnd = 1;
 }
@@ -1125,7 +1125,7 @@ void Func_5cc1d0() {
         CVector pos = r->pos, dir = r->dir;
         float m[16];
         void* parent = 0;
-        gFx.Func_4a4ef0((RwMatrix*)m, &pos, &dir);
+        gFx.CreateMatFromVec((RwMatrix*)m, &pos, &dir);
         if (r->object > 0 && r->object < gNumCutObjects_c51054 + 1) {
             RwObject* clump = ((CCutsceneObject*)gCutsceneObjects[r->object - 1])->m_rwObject;
             RpAtomic* atomic = (RpAtomic*)GetFirstAtomic(((void*)clump));
@@ -1156,7 +1156,7 @@ extern char gCutsceneLoaded;        // 0xc51075
 extern char gCutsceneProcessing;        // 0xbd6f3e
 extern CDirectory* gCutDir; // 0xbd62b4
 void RemoveAllPedModels();   // 0x40be70
-void Func_407d60();          // 0x407d60
+void UpdateMemoryUsed();          // 0x407d60
 void Func_54c670(int a0);    // 0x54c670
 // starts loading the cutscene name (ANIM\CUTS.IMG directory, then 0x5cb4b0)
 // 0x5cc3e0
@@ -1168,7 +1168,7 @@ void Func_5cc3e0(const char* name) {
         RemoveAllPedModels();
     gCutDir->count = 0;
     gCutDir->ReadDirFile("ANIM\\CUTS.IMG");
-    Func_407d60();
+    UpdateMemoryUsed();
     Func_54c670(1);
     strcpy(gCutsceneName_c50f7c, name);
     LoadCutsceneData_preload();

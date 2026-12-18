@@ -63,7 +63,7 @@ public:
     bool ApplySpringForce(float strength, CVector* dir, CVector* point, float frac, float bias, float* force); // 0x554ba0
     bool ApplySpringCollision(float strength, CVector* normal, CVector* point, float frac, float bias, CVector* dir, float* force); // 0x554c70 spring force (name from behaviour)
     bool ApplySpringDamping(float damping, float speedLimit, CVector* normal, CVector* point, CVector* springDir);                  // 0x554da0 spring damping (name from behaviour)
-    bool Func_554ff0(float damping, float unused, CVector* normal, CVector* point, CVector* dir);                                   // 0x554ff0 another spring damping
+    bool ApplySpringDampingOld(float damping, float unused, CVector* normal, CVector* point, CVector* dir);                                   // 0x554ff0 another spring damping
     void ApplyTurnForceAtPoint(CVector f, CVector point);                                                                                     // 0x685fd0 0x553a40 with copies of both (Entity/PhysicalApplyTurnForce.cpp)
     void ApplyTurnSpeed();                                                                                                          // 0x553dd0 (name from behaviour)
     void SetTurnSpeed(float x, float y, float z);                                                                                   // 0x45f520 writes +0x50 (m_vecTurnSpeed) (name from behaviour)
@@ -150,6 +150,6 @@ public:
 };
 // 0x138: the CPed ctor (0x6044a0) has its first member object (ped audio entity) at +0x138
 // tuning of 0x557f10 (attached entities turned towards the heading of what they are attached to)
-extern float g_9400b0_558; // 0x9400b0 turn rate
-extern float g_9400b4_558; // 0x9400b4 heading difference limit
+extern float gHeightTurnScale; // 0x9400b0 turn rate
+extern float gHeightDiffLimit; // 0x9400b4 heading difference limit
 typedef char CPhysical_size_check[sizeof(CPhysical) == 0x138 || sizeof(void*) != 4 ? 1 : -1];

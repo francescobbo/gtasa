@@ -69,11 +69,11 @@ unsigned CdStreamGetStatus(int ch) {
 
 extern unsigned g_95c490; // 0x95c490: sector after the last read
 // 0x4064d0
-unsigned CdStreamGetLastPosn_4064d0() { return g_95c490; }
+unsigned CdStreamGetLastPosn() { return g_95c490; }
 
 // waits for the channel's read; returns its status (0 ok, 0xfe error)
 // 0x4064e0
-unsigned CdStreamSync_4064e0(int ch) {
+unsigned CdStreamSync(int ch) {
     CStreamChannel* c = &gCdStreamReadInfo[ch];
     if (gCdStreamThreaded) {
         if (c->count) {
@@ -171,7 +171,7 @@ void SyncAllChannels() {
         if (gCdStreamThreaded) {
             if (c->count) {
                 c->waiting = 1;
-                while (WaitForSingleObject(c->hSync, 10) == WAIT_TIMEOUT) { // see CdStreamSync_4064e0
+                while (WaitForSingleObject(c->hSync, 10) == WAIT_TIMEOUT) { // see CdStreamSync
                     if (!c->count) {
                         WaitForSingleObject(c->hSync, 0);
                         break;

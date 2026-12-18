@@ -36,7 +36,7 @@ extern int gScreenH; // 0xca3db4
 // script brains (0xb08648, 0x14 per brain: model / streamed script index +0, type +2, ...)
 extern CPlayerInfo gPlayerInfos[2];               // 0xc100d0
 extern unsigned char gPlayerIndex;            // 0xc100bc
-CVector* FindPlayerCoors_560f20(int player);  // 0x560f20
+CVector* FindPlayerCentreOfWorld(int player);  // 0x560f20
 void RequestModel(int id, int flags);  // 0x408b00
 
 // starts the brain script of an entity once its streamed script is in (else requests it); flag
@@ -110,7 +110,7 @@ void CBrains::StartOrRequestNewStreamedScriptBrainWithThisName(const char* name,
 void ProcessWaitingForScriptBrain() {
     if (!gPlayerInfos[gPlayerIndex].m_ped)
         return;
-    CVector player = *FindPlayerCoors_560f20(gPlayerIndex);
+    CVector player = *FindPlayerCentreOfWorld(gPlayerIndex);
     CWaitingForBrain* w = gWaitingEntities;
     int n = 0x96;
     do {

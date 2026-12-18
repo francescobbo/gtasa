@@ -33,7 +33,7 @@ static inline CVector* Pos_6c7(CEntity* e) { return e->m_matrix ? &e->m_matrix->
 
 // flags a task of type 1019..1021 in *a; *b is only cleared
 // 0x6c7bc0
-void Func_6c7bc0(CTask* t, bool* a, bool* b) {
+void FlagTaskType1019To1021(CTask* t, bool* a, bool* b) {
     *a = false;
     *b = false;
     switch (t->GetTaskType()) {
@@ -43,18 +43,18 @@ void Func_6c7bc0(CTask* t, bool* a, bool* b) {
     }
 }
 
-// clears the two flags (char* out-params; a0 is not used)
+// clears the two flags (char* out-params; task is not used)
 // 0x6c7bf0
-char* Func_6c7bf0(CTask* a0, char* p1, char* p2) {
-    *p1 = 0;
-    *p2 = 0;
-    return p1;
+char* ClearTaskFlags(CTask* task, char* flagA, char* flagB) {
+    *flagA = 0;
+    *flagB = 0;
+    return flagA;
 }
 
 // a move state from t's type: 4 for types 1019..1021, else 1 (0 for no task; sic: the three
 // tests are the same, and t is used even when null)
 // 0x6c7c70
-char Func_6c7c70(CTask* t) {
+char GetTaskMoveState(CTask* t) {
     char r = 0;
     if (t)
         r = 1;
@@ -141,7 +141,7 @@ void CPedList::FillUpHoles() {
 }
 
 // 0x6c7e20
-void CPedList::Func_6c7e20(CPed* p) {
+void CPedList::AddMember(CPed* p) {
     if (count < 30) {
         peds[count] = p;
         count++;
@@ -149,14 +149,14 @@ void CPedList::Func_6c7e20(CPed* p) {
 }
 
 // 0x6c7e40
-void CPointList::Func_6c7e40() {
+void CPointList::Empty() {
     count = 0;
     for (int i = 0; i < 24; i++)
         taken[i] = 0;
 }
 
 // 0x6c7e70
-void CPointList::Func_6c7e70(CVector p) {
+void CPointList::AddPoint(CVector p) {
     if (count < 24) {
         points[count] = p;
         count++;
@@ -166,14 +166,14 @@ void CPointList::Func_6c7e70(CVector p) {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_949728 = 0.0004f; // 0x949728
-// 0x89c330 target: ??__Eg_ca6e28@@YAXXZ
-float g_ca6e28 = g_949728 * 10.0; // 0xca6e28
+float FormationHeaderConst1 = 0.0004f; // 0x949728
+// 0x89c330 target: ??__EFormationHeaderConst1Scaled@@YAXXZ
+float FormationHeaderConst1Scaled = FormationHeaderConst1 * 10.0; // 0xca6e28
 int CFormation::m_aFinalPedLinkToDestinations[8]; // 0xca6e30 (bss)
 int CFormation::m_aPedLinkToDestinations[8];      // 0xca6e50 (bss)
-float g_94973c = 0.0004f; // 0x94973c
-// 0x89c350 target: ??__Eg_ca6e70@@YAXXZ
-float g_ca6e70 = g_94973c * 10.0; // 0xca6e70
+float FormationHeaderConst2 = 0.0004f; // 0x94973c
+// 0x89c350 target: ??__EFormationHeaderConst2Scaled@@YAXXZ
+float FormationHeaderConst2Scaled = FormationHeaderConst2 * 10.0; // 0xca6e70
 // 0x89c370 target: ??__E?m_Destinations@CFormation@@2VCPointList@@A@@YAXXZ
 // 0x89de20 target: ??__F?m_Destinations@CFormation@@2VCPointList@@A@@YAXXZ
 CPointList CFormation::m_Destinations; // 0xca6e78
@@ -262,11 +262,11 @@ void CFormation::FindCoverPointsBehindBox(CPointList* out, float x, float y, flo
 }
 
 // 0x6c8230
-void CPedList::Func_6c8230(CPedGroupMembership* m) {
+void CPedList::BuildListFromGroup_NotInCar_NoLeader(CPedGroupMembership* m) {
     count = 0;
     for (int i = 0; i < 7; i++) {
         CPed* p = m->GetMember(i);
-        if (p && !p->m_intelligence->Func_61e0c0()) {
+        if (p && !p->m_intelligence->IsInACarOrEnteringOne()) {
             p = m->GetMember(i);
             if (count < 30) {
                 peds[count] = p;
@@ -304,7 +304,7 @@ void CPedList::RemovePedsThatDontListenToPlayer() {
 }
 
 // 0x6c83b0
-void CPedList::Func_6c83b0(int pedType) {
+void CPedList::RemovePedsAttackingPedType(int pedType) {
     int n = count;
     for (int i = 0; i < n; i++) {
         CTask* t = peds[i]->m_intelligence->FindTaskInAnySlot(1000);
@@ -317,7 +317,7 @@ void CPedList::Func_6c83b0(int pedType) {
 }
 
 // 0x6c8480
-void CPedList::Func_6c8480(CPedList* from) {
+void CPedList::ExtractPedsWithGuns(CPedList* from) {
     for (int i = 0; i < from->count; i++) {
         CPed* p = from->peds[i];
         if (!p->m_weapons[p->m_currentWeaponSlot].IsTypeMelee()) {
@@ -333,7 +333,7 @@ void CPedList::Func_6c8480(CPedList* from) {
 }
 
 // 0x6c84f0
-void __stdcall Func_6c84f0(CPointList* to, CPointList* from) {
+void __stdcall MergeListsRemovingDoubles(CPointList* to, CPointList* from) {
     for (int k = 0; k < from->count; k++) {
         int n = to->count;
         if (n > 23)
@@ -428,7 +428,7 @@ void CFormation::GenerateGatherDestinations_AroundCar(CPedList* list, CEntity* v
 
 // the nearest point not taken; its distance is added to *total
 // 0x6c8a10
-int Func_6c8a10(float x, float y, float z, float* total) {
+int FindNearestAvailableDestination(float x, float y, float z, float* total) {
     int n = CFormation::m_Destinations.count;
     float best = 10000000.0f;
     int found = -1;
@@ -511,7 +511,7 @@ void CFormation::DistributeDestinations(CPedList* peds) {
             for (int i = 0; i < 24; i++)
                 CFormation::m_Destinations.taken[i] = 0;
             for (int i = 0; i < n; i++) {
-                int k = Func_6c8a10(pos[i].x, pos[i].y, pos[i].z, &total);
+                int k = FindNearestAvailableDestination(pos[i].x, pos[i].y, pos[i].z, &total);
                 CFormation::m_aPedLinkToDestinations[i] = k;
                 CFormation::m_Destinations.taken[k] = 1;
             }
@@ -527,7 +527,7 @@ void CFormation::DistributeDestinations(CPedList* peds) {
 
 // each point to the free ped it suits best (by how much the ped lies on the way from (x, y) to it)
 // 0x6c8eb0
-void CFormation::DistributeDestinations_CoverPoints(CPedList* peds, float x, float y, float z) {
+void CFormation::DistributeDestinations_CoverPoints(CPedList* peds, CVector origin) {
     CFormation::m_Peds = *peds;
     if (!CFormation::m_Peds.count)
         return;
@@ -536,8 +536,8 @@ void CFormation::DistributeDestinations_CoverPoints(CPedList* peds, float x, flo
     int n = CFormation::m_Peds.count;
     for (int k = 0; k < CFormation::m_Destinations.count; k++) {
         CVector* pt = &CFormation::m_Destinations.points[k];
-        float ax = pt->x - x;
-        float ay = pt->y - y;
+        float ax = pt->x - origin.x;
+        float ay = pt->y - origin.y;
         float dk = sqrtf(ax * ax + ay * ay);
         int found = -1;
         float best = 0.4f;
@@ -545,8 +545,8 @@ void CFormation::DistributeDestinations_CoverPoints(CPedList* peds, float x, flo
             for (int i = 0; i < CFormation::m_Peds.count; i++) {
                 if (CFormation::m_aFinalPedLinkToDestinations[i] < 0) {
                     CVector* pp = Pos_6c7((CEntity*)CFormation::m_Peds.peds[i]);
-                    float bx = pp->x - x;
-                    float by = pp->y - y;
+                    float bx = pp->x - origin.x;
+                    float by = pp->y - origin.y;
                     float d0 = sqrtf(bx * bx + by * by);
                     if (dk <= d0 + 1.0) {
                         float cx = pp->x - pt->x;
@@ -611,7 +611,7 @@ void CFormation::DistributeDestinations_PedsToAttack(CPedList* peds) {
 // points beside the still vehicles (shorter than 1.5) and beside the objects that 0x5b8cf0 accepts
 // within maxDist of (x, y, z)
 // 0x6c9260
-void CFormation::FindCoverPoints(float x, float y, float z, float maxDist) {
+void CFormation::FindCoverPoints(CVector origin, float maxDist) {
     ClearPoints_6c7();
     for (int i = gVehiclePool->size; i;) {
         i--;
@@ -622,7 +622,7 @@ void CFormation::FindCoverPoints(float x, float y, float z, float maxDist) {
             if (speed < 0.005f && col->m_vecMax.z < 1.5f) {
                 CPointList pts;
                 col = gModelInfos[v->m_modelIndex]->m_pColModel;
-                FindCoverPointsBehindBox(&pts, x, y, z, v->m_matrix, &col->m_boundSphere.m_center, &col->m_vecMin, &col->m_vecMax, maxDist);
+                FindCoverPointsBehindBox(&pts, origin.x, origin.y, origin.z, v->m_matrix, &col->m_boundSphere.m_center, &col->m_vecMin, &col->m_vecMax, maxDist);
                 for (int k = 0; k < pts.count; k++)
                     Add_6c7(pts.points[k]);
             }
@@ -633,10 +633,10 @@ void CFormation::FindCoverPoints(float x, float y, float z, float maxDist) {
         CObject* o = gObjectPool->GetAt(i);
         if (o && 0.949999988079071 < o->m_matrix->up.z && o->CanBeUsedToTakeCoverBehind()) {
             CVector p = *Pos_6c7(o);
-            float dx = p.x - x;
-            float dy = p.y - y;
+            float dx = p.x - origin.x;
+            float dy = p.y - origin.y;
             if (sqrtf(dx * dx + dy * dy) < maxDist) {
-                CVector d = V3(dx, dy, p.z - z);
+                CVector d = V3(dx, dy, p.z - origin.z);
                 d.Normalise();
                 Add_6c7(V3(d.x + p.x, d.y + p.y, d.z + p.z));
             }

@@ -18,7 +18,7 @@ extern char gCheatActive[0x5c]; // 0x9e0c58
 // the ped intelligence's task manager (+0x4) as used here (placeholder; unit_6ac4b8.cpp)
 void ReportCrime(int type, CEntity* victim, CPed* by);      // 0x541920
 int ComputePassengerIndexFromCarDoor(CVehicle* v, int a1);                       // 0x675900 seat index or -1
-int Func_675820(CVehicle* v, CPed* p);                      // 0x675820
+int ComputeTargetDoorToExit(CVehicle* v, CPed* p);                      // 0x675820
 void Func_675e30(CPed* p);                                  // 0x675e30
 bool Func_624a40(CVector* pos);                             // 0x624a40
 void Func_66b690(CAnimBlendAssociation* assoc, void* task); // 0x66b690 (anim callback)

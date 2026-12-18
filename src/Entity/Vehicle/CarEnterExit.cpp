@@ -288,7 +288,7 @@ bool Func_6754f0(CVehicle* veh, int door) { return !veh->IsDoorMissingU32(door) 
 
 // the door is usable: neither 0x94 nor 0x8c (vehicle slots 37 / 35) says otherwise
 // 0x675530
-bool Func_675530(CVehicle* veh, int door) {
+bool CarHasDoorToClose(CVehicle* veh, int door) {
     return !veh->IsDoorMissingU32(door) && !veh->IsDoorClosedU32(door);
 }
 
@@ -400,7 +400,7 @@ extern float gAnimOffsets_ca6430[4][3];         // 0xca6430
 // the door a ped of the vehicle uses: driver 10; handling +0xde 0xf / 0x10 always 8; front passenger
 // 8 (11 on bikes or handling flag bit 9); rear passengers 11 / 9; else -1
 // 0x675820
-int Func_675820(CVehicle* veh, CPed* ped) {
+int ComputeTargetDoorToExit(CVehicle* veh, CPed* ped) {
     CVehicle* v = veh;
     if (veh->m_driver == ped)
         return 10;
@@ -557,7 +557,7 @@ void Func_675c90(CVehicle* veh, CPed* ped, CPed* entering) {
     for (int i = 0; i < (unsigned char)(char)v->m_nMaxPassengers; i++) {
         CPed* p = (&v->m_passengers[0])[i];
         if (p && p != ped && !(p->m_nSecondPedFlags & 0x800000)) {
-            CEventPedEnteredMyVehicle ev((CEntity*)entering, (CEntity*)veh, Func_675820(veh, p));
+            CEventPedEnteredMyVehicle ev((CEntity*)entering, (CEntity*)veh, ComputeTargetDoorToExit(veh, p));
             p->m_intelligence->GetEventGroup()->Add(&ev, 0);
         }
     }
@@ -849,7 +849,7 @@ void Func_6767e0(CPed* ped, CVehicle* veh, int type, bool b) {
         assoc->blendDelta = -1000.0f;
         assoc = NextAssocWithFlag(assoc, 0x10);
     }
-    ped->Func_5fadf0();
+    ped->RestartNonPartialAnims();
     if (GetAssociation(ped->m_rwObject, 3) == 0) {
         CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, 1000.0f);
     }

@@ -38,9 +38,9 @@
 char gPedGroupActive[8]; // 0xc96768
 WeaponEffectRecord gWeaponEffects_d162e8[21]; // 0xd162e8
 float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2); // 0x54cae0
-float Func_62f090();                                                                                          // 0x62f090
-bool Func_624980(CVector* pos, float radius, int max, CEntity** out, bool vehicles, bool peds, bool objects); // 0x624980
-int Func_62ef20(short type);                                                                                  // 0x62ef20 a model for the ped type
+float PedCreationDistMultiplier();                                                                                          // 0x62f090
+bool IsPositionClearForPed(CVector* pos, float radius, int max, CEntity** out, bool vehicles, bool peds, bool objects); // 0x624980
+int ChooseGangOccupation(short type);                                                                                  // 0x62ef20 a model for the ped type
 CPed* AddPed(int pedType, int model, CVector* pos, bool b);                                                   // 0x6301e0 creates a ped
 void RemovePedFromWorld(CEntity* e);                                                                            // 0x62e8f0 removes a ped
 float GetRadianAngleBetweenPoints(float x1, float y1, float x2, float y2);                             // 0x54cae0 angle between points
@@ -867,7 +867,7 @@ done:
 // a gang group of n peds of type pedType on a circle round pos (out of the player's view or far
 // enough), wandering as a gang; false (and the peds removed) when none could be placed
 // 0x619130
-char CPlacer_6196d0::Func_619130(int pedType, int n, CVector* pos, int type) {
+char CPedGroupPlacer::Func_619130(int pedType, int n, CVector* pos, int type) {
     if (n < 2)
         return false;
     int g = AddPedGroup();
@@ -877,7 +877,7 @@ char CPlacer_6196d0::Func_619130(int pedType, int n, CVector* pos, int type) {
     float c = cosf(step);
     float r = sqrtf((float)(0.5 / (1.0f - c)));
     if (!gCamera.IsSphereVisible(pos, r)) {
-        if (!Func_624980(pos, r, -1, 0, 1, 1, 1))
+        if (!IsPositionClearForPed(pos, r, -1, 0, 1, 1, 1))
             return false;
     } else {
         CPlayerPed* player = FindPlayerPed(-1);
@@ -886,9 +886,9 @@ char CPlacer_6196d0::Func_619130(int pedType, int n, CVector* pos, int type) {
         float dy = pos->y - pp->y;
         float d = sqrtf(dx * dx + dy * dy);
         double dist = d;
-        if (Func_62f090() * 42.5 > dist)
+        if (PedCreationDistMultiplier() * 42.5 > dist)
             return false;
-        if (!Func_624980(pos, r, -1, 0, 1, 1, 1))
+        if (!IsPositionClearForPed(pos, r, -1, 0, 1, 1, 1))
             return false;
     }
     CPed* peds[9];
@@ -917,11 +917,11 @@ char CPlacer_6196d0::Func_619130(int pedType, int n, CVector* pos, int type) {
         at.z = z;
         if (i == 0)
             first = at;
-        int model = Func_62ef20((short)(pedType - 7));
+        int model = ChooseGangOccupation((short)(pedType - 7));
         if (!gModelInfos[model]->m_pRwObject)
             continue;
         CEntity* near_[9] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
-        Func_624980(&at, gModelInfos[model]->m_pColModel->m_boundSphere.m_radius, 9, near_, 1, 1, 1);
+        IsPositionClearForPed(&at, gModelInfos[model]->m_pColModel->m_boundSphere.m_radius, 9, near_, 1, 1, 1);
         bool blocked = false;
         for (int k = 0; k < 9; k++) {
             if (!near_[k])
@@ -980,7 +980,7 @@ char CPlacer_6196d0::Func_619130(int pedType, int n, CVector* pos, int type) {
 }
 
 // 0x6196d0
-char CPlacer_6196d0::Func_6196d0(int a0, int a1, CVector* a2, int type) {
+char CPedGroupPlacer::PlaceGroup(int a0, int a1, CVector* a2, int type) {
     char result; // sic: no default, other types return garbage
     switch (type) {
         case 0:
@@ -1024,7 +1024,7 @@ void* GetAnimHierarchyFromSkinClump(void* clump);                               
 float LimitAngle(float a);                                                              // 0x54ca40
 extern int gPluginAnim;                                                                 // 0xbd6f4c clump anim data (frames +0x10, 0x18 each)
 char g_c97e20; // 0xc97e20
-extern CVector g_9456f4;                                                                // 0x9456f4 (0, 0, 1)
+extern CVector gAxisZ;                                                                // 0x9456f4 (0, 0, 1)
 // the ped's anim frame (0x18-byte records, rw frame at +0x10) of a bone id
 #define BONE_FRAME_61A(data, hier, id) ((data)->frames[RpHAnimIDGetIndex((RpHAnimHierarchy*)hier, id)].hanimFrame)
 // +0xc / +0x14 / +0x18 clamped (outside +-0.01 only; +0xc scaled by +0x10, which eases to 1 or
@@ -1171,12 +1171,12 @@ char CPedIK::Func_619b30(float yaw, float pitch, bool b, float s) {
     return ok;
 }
 
-CVector g_9456f4 = CVector(0.0f, 0.0f, 1.0f); // 0x9456f4 (0, 0, 1)
+CVector gAxisZ = CVector(0.0f, 0.0f, 1.0f); // 0x9456f4 (0, 0, 1)
 // 0x619d50
 void CPedIK::RotateTorso(CAnimBlendFrameData* frame, float* ang, bool replace) {
     RtQuat* m = frame->hanimFrame;
     RtQuatRotate(m, &gAxisX, (float)(ang[0] * 180.0 / (double)PI), replace ? rwCOMBINEPRECONCAT : rwCOMBINEREPLACE);
-    RtQuatRotate(m, &g_9456f4, (float)(ang[1] * 180.0 / (double)PI), rwCOMBINEPRECONCAT);
+    RtQuatRotate(m, &gAxisZ, (float)(ang[1] * 180.0 / (double)PI), rwCOMBINEPRECONCAT);
     m_ped->m_nSecondPedFlags |= 0x4000;
 }
 
@@ -1289,10 +1289,10 @@ void CPedIK::PitchForSlope() {
             RtQuat* frame = BONE_FRAME_61A(data, hier, 2);
             CTask* task = m_ped->m_intelligence->m_TaskMgr.GetActiveTask();
             if (task && m_ped->m_intelligence->m_TaskMgr.GetActiveTask()->GetTaskType() == 0x403) {
-                RtQuatRotate(frame, &g_9456f4, (float)(m_fSlopePitch * 180.0 / (double)PI), rwCOMBINEPRECONCAT);
+                RtQuatRotate(frame, &gAxisZ, (float)(m_fSlopePitch * 180.0 / (double)PI), rwCOMBINEPRECONCAT);
                 m_ped->m_nSecondPedFlags |= 0x4000;
             } else {
-                RtQuatRotate(frame, &g_9456f4, (float)(-m_fSlopePitch * 180.0 / (double)PI * 0.75), rwCOMBINEPRECONCAT);
+                RtQuatRotate(frame, &gAxisZ, (float)(-m_fSlopePitch * 180.0 / (double)PI * 0.75), rwCOMBINEPRECONCAT);
                 m_ped->m_nSecondPedFlags |= 0x4000;
                 for (int side = 0; side < 2; side++) {
                     int b = side ? 0x29 : 0x33;
@@ -1301,15 +1301,15 @@ void CPedIK::PitchForSlope() {
                     float v = a;
                     if (g_c97e20)
                         v = fabs(a);
-                    RtQuatRotate(BONE_FRAME_61A(data, hier, b), &g_9456f4, (float)(v * 30.0 * m_fSlopePitch), rwCOMBINEPOSTCONCAT);
+                    RtQuatRotate(BONE_FRAME_61A(data, hier, b), &gAxisZ, (float)(v * 30.0 * m_fSlopePitch), rwCOMBINEPOSTCONCAT);
                     float t = -m_fSlopePitch * a;
                     if (t < 0.0)
                         t = 0.0f;
-                    RtQuatRotate(BONE_FRAME_61A(data, hier, b + 1), &g_9456f4, (float)(t * -30.0), rwCOMBINEPOSTCONCAT);
+                    RtQuatRotate(BONE_FRAME_61A(data, hier, b + 1), &gAxisZ, (float)(t * -30.0), rwCOMBINEPOSTCONCAT);
                     t = a;
                     if (t < 0.0)
                         t = 0.0f;
-                    RtQuatRotate(BONE_FRAME_61A(data, hier, b + 2), &g_9456f4, (float)(t * -30.0 * m_fSlopePitch), rwCOMBINEPOSTCONCAT);
+                    RtQuatRotate(BONE_FRAME_61A(data, hier, b + 2), &gAxisZ, (float)(t * -30.0 * m_fSlopePitch), rwCOMBINEPOSTCONCAT);
                 }
                 RwObject* clump = m_ped->m_rwObject;
                 CMatrix m(clump ? &clump->parent->modelling : 0, false);
@@ -1507,7 +1507,7 @@ static CVector* EntityPos_617(CPed* e) {
 }
 
 // 0x6186a0
-char CPlacer_6196d0::Func_6186a0(int a0, int a1, CVector* a2, int type) {
+char CPedGroupPlacer::Func_6186a0(int a0, int a1, CVector* a2, int type) {
     CVector* p = a2;
     int g = AddPedGroup();
     if (g < 0)
@@ -1515,10 +1515,10 @@ char CPlacer_6196d0::Func_6186a0(int a0, int a1, CVector* a2, int type) {
     if (gCamera.IsSphereVisibleM(p, 3.0f, &gCamera.m_matInverse) || (gCamera.m_bMirrorActive && gCamera.IsSphereVisibleM(p, 3.0f, &gCamera.m_matMirrorInverse))) {
         CVector* pp = EntityPos_617((CPed*)FindPlayerPed(-1));
         float dx = p->x - pp->x, dy = p->y - pp->y;
-        if (sqrt(dx * dx + dy * dy) < Func_62f090() * 42.5)
+        if (sqrt(dx * dx + dy * dy) < PedCreationDistMultiplier() * 42.5)
             return 0;
     }
-    if (!Func_624980(p, 3.0f, -1, 0, 1, 1, 1))
+    if (!IsPositionClearForPed(p, 3.0f, -1, 0, 1, 1, 1))
         return 0;
     bool found = false;
     float gz = GroundZ(p->x, p->y, p->z + 1.0, &found, 0);
@@ -1528,7 +1528,7 @@ char CPlacer_6196d0::Func_6186a0(int a0, int a1, CVector* a2, int type) {
     if (z < p->z)
         z = p->z;
     short kind = (short)(a0 - 7);
-    int model = Func_62ef20(kind);
+    int model = ChooseGangOccupation(kind);
     if (gModelInfos[model]->m_pRwObject == 0)
         return 0;
     float at[3] = {p->x, p->y, z};
@@ -1539,7 +1539,7 @@ char CPlacer_6196d0::Func_6186a0(int a0, int a1, CVector* a2, int type) {
     int n = 1;
     peds[0] = first;
     for (int k = 1; k < a1 && n < 8; k++) { // shortcut: group capped at 8 peds (the original's local array size)
-        model = Func_62ef20(kind);
+        model = ChooseGangOccupation(kind);
         if (gModelInfos[model]->m_pRwObject == 0)
             continue;
         float q[3] = {p->x, p->y, z};
@@ -1596,7 +1596,7 @@ char CPlacer_6196d0::Func_6186a0(int a0, int a1, CVector* a2, int type) {
 }
 
 // 0x618be0
-char CPlacer_6196d0::Func_618be0(int a0, int a1, CVector* a2, int type) {
+char CPedGroupPlacer::Func_618be0(int a0, int a1, CVector* a2, int type) {
     CVector* p = a2;
     if (a1 < 2)
         return 0;
@@ -1610,10 +1610,10 @@ char CPlacer_6196d0::Func_618be0(int a0, int a1, CVector* a2, int type) {
     if (gCamera.IsSphereVisible(p, len)) {
         CVector* pp = EntityPos_617((CPed*)FindPlayerPed(-1));
         float dx = p->x - pp->x, dy = p->y - pp->y;
-        if (sqrt(dx * dx + dy * dy) < Func_62f090() * 42.5)
+        if (sqrt(dx * dx + dy * dy) < PedCreationDistMultiplier() * 42.5)
             return 0;
     }
-    if (!Func_624980(p, len, -1, 0, 1, 1, 1))
+    if (!IsPositionClearForPed(p, len, -1, 0, 1, 1, 1))
         return 0;
     int placed = 0;
     CPed* peds[8];
@@ -1645,12 +1645,12 @@ char CPlacer_6196d0::Func_618be0(int a0, int a1, CVector* a2, int type) {
             first[1] = cand[1];
             first[2] = cand[2];
         }
-        int model = Func_62ef20((short)(a0 - 7));
+        int model = ChooseGangOccupation((short)(a0 - 7));
         if (gModelInfos[model]->m_pRwObject == 0)
             continue;
         // objects already within the model's bounding sphere of the spot (9 slots); a slot that is not one of our peds blocks it
         CEntity* hits[9] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
-        Func_624980((CVector*)cand, gModelInfos[model]->m_pColModel->m_boundSphere.m_radius, 9, hits, 1, 1, 1);
+        IsPositionClearForPed((CVector*)cand, gModelInfos[model]->m_pColModel->m_boundSphere.m_radius, 9, hits, 1, 1, 1);
         bool blocked = false;
         for (int k = 0; k < 9 && !blocked; k++) {
             if (!hits[k])

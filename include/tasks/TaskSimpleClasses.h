@@ -12,6 +12,7 @@
 #include "InteriorInfo.h"
 class CPed;
 class CVehicle;
+class CColModel;
 struct CFxSystem;
 
 class CTaskInteriorLieInBed : public CTaskSimple { // vtable 0x8bb53c
@@ -853,6 +854,11 @@ public:
     static float ms_fStandUpOffsetVert;
     static float ms_fVaultOffsetHorz;
     static float ms_fVaultOffsetVert;
+    static float ms_fMinForStretchGrab; // 0x948e1c
+    static CColModel ms_ClimbColModel;    // 0xca6c40
+    static CColModel ms_StandupColModel;  // 0xca6c70
+    static CColModel ms_VaultColModel;    // 0xca6ca0
+    static CColModel ms_FindEdgeColModel; // 0xca6cd0
 
     // Android CTaskSimpleClimb::TestForClimb: ScanToGrab (0x6abe20) for the ped, then the point is moved to the edge
     // (heading and surface type out); defined in TaskManager.cpp.
@@ -1271,6 +1277,7 @@ public:
 
 class CTaskSimpleGoTo : public CTaskSimple { // vtable 0x8bae9c
 public:
+    static const float ms_fTargetRadius; // 0x8badf0 Android TaskGoTo.cpp, 0.5f
     CTaskSimpleGoTo(int moveState, CVector* target, float radius) : move_state(moveState), m_vecTargetPoint(*target), field_18(radius) {
         m_GoToFlags &= 0xc0;
     } // inline (out-of-line copy 0x691060)
@@ -1309,6 +1316,8 @@ public:
     CVector last_pos; // +0x24 the ped's position at the last step (0x6972c0)
 };
 typedef char CTaskSimpleGoToPoint_size_check[sizeof(CTaskSimpleGoToPoint) == 0x30 || sizeof(void*) != 4 ? 1 : -1]; // new 0x30 (0x6156ba)
+
+float GetMoveSpeed(int moveState); // 0x687620 the move ratio of a move state (4 walk 1.0, 6 run 2.0, 7 sprint 3.0)
 
 class CTaskSimpleGoToPointFine : public CTaskSimpleGoTo { // vtable 0x8baacc
 public:
@@ -1478,7 +1487,7 @@ public:
     bool SetPedPosition(void* p);                // 0x6c2720
     void StartAnim(CPed* ped);                 // 0x6c15d0 starts the anim
     void DropEntity(CPed* ped, bool a);         // 0x6c16e0 attaches / drops the entity (gta-reversed, by behaviour)
-    void Func_6c1a40(CPed* ped);                 // 0x6c1a40 (a put-down spot in front of the ped)
+    void ChoosePutDownHeight(CPed* ped);         // 0x6c1a40 (Android TaskSecondary.cpp)
     void ReleaseEntity();                          // 0x6bf8d0 lets the held entity go (drops the reference) (gta-reversed, by behaviour)
     bool CanThrowEntity();                          // 0x6bf8f0 holds an entity with bone 6 and flags 16 (gta-reversed, by behaviour)
     void PlayAnim(int a0, int a1);            // 0x6bf910 sets the anim id (+0x20) and group (+0x24) (gta-reversed, by behaviour)
@@ -1632,6 +1641,18 @@ public:
 
 class CTaskSimpleJetPack : public CTaskSimple { // vtable 0x8bb830
 public:
+    // Android TaskJumpFall.h (tuning values, 0x948e20-0x948e4c)
+    static float THRUST_NOMINAL;
+    static float THRUST_FULL;
+    static float THRUST_STRAFE;
+    static float THRUST_STOP;
+    static float THRUST_MAX_ANGLE;
+    static float THRUST_MOVE_DAMPING;
+    static float JETPACK_TURN_RATE;
+    static float LEG_SWING_MAX_ANGLE;
+    static float LEG_SWING_DELTA_V_MULT;
+    static float LEG_SWING_GRAVITY_MULT;
+    static float LEG_SWING_DAMP_FRAC;
     CTaskSimpleJetPack(int*, float, int, CEntity*); // 0x6a6d70
     ~CTaskSimpleJetPack();                     // 0x6aa3f0
     void DropJetPack(CPed* ped);               // 0x6a6f00
@@ -2365,3 +2386,13 @@ public:
     char pad_d[3];
     CVector m_Pos; // +0x10 (gta-reversed, by use)
 };
+
+// Anim callbacks and helpers of the get-up / fall / jump / land / climb tasks (src/Tasks/TaskTypes/TaskInAirAndJump.cpp, TaskGetUp.cpp, TaskFall.cpp, TaskSimpleLandAnim.cpp)
+void FinishAnimGetUpCB(CAnimBlendAssociation* pAnim, void* pData);  // 0x6a3770 android CTaskSimpleGetUp::FinishAnimGetUpCB
+void FinishFallAnimCB(CAnimBlendAssociation* pAnim, void* pData);   // 0x6a3de0 android CTaskSimpleFall::FinishAnimFallCB
+void FinishAnimLandCB(CAnimBlendAssociation* pAnim, void* pData);   // 0x6a4720 android CTaskSimpleLand::FinishAnimLandCB
+void FinishAnimLaunchCB(CAnimBlendAssociation* pAnim, void* pData); // 0x6a5740 android CTaskSimpleJump::FinishAnimLaunchCB
+void DeleteAnimClimbCB(CAnimBlendAssociation* pAnim, void* pData);  // 0x6a5a90 android CTaskSimpleClimb::DeleteAnimClimbCB
+unsigned char CTaskComplexFallToDeath_CalcFall(CPed* ped, int* iFallDir, unsigned char* bOverRailing); // 0x6a4e50 android CTaskComplexFallToDeath::CalcFall
+CEntity* CTaskSimpleClimb_ScanToGrab(CPed* ped, CVector* pos, float* f, unsigned char* b, int bLaunch, bool bTestStandup, bool bTestDropOtherSide,
+                                     CVector* pAbsPos); // 0x6abe20 android CTaskSimpleClimb::ScanToGrab

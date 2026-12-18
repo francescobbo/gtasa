@@ -53,8 +53,8 @@ extern unsigned short gGroupIds_c96758[8]; // 0xc96758
 extern unsigned short g_c97e3c[20]; // 0xc97e3c (20 entries: CDecisionMakers ctor loops i < 20 over g_c97e3c, g_c97e64, gDecisionMakerTypes)
 extern unsigned char g_c97e64[20]; // 0xc97e64
 extern CPedStat* gPedStats; // 0xc98f84
-extern float g_c98fa0; // 0xc98fa0
-extern float g_c98fb0; // 0xc98fb0
+extern float gPopCycleNumOtherCars; // 0xc98fa0
+extern float gPopCycleNumOtherPeds; // 0xc98fb0
 extern struct CZone* gPlayerZone; // 0xc98fd4 the zone GetZoneInfo found the player in (Entity/Ped/PedPopulation.cpp)
 extern int gPopCycleCurrentTimeOfWeek; // 0xc98fe0
 extern unsigned char gPedGroupChances[8640]; // 0xc98fe8 12 * 2 * 20 * 18 bytes: gap to gPedCountTable (0xc9b1a8) = 0x21c0; GameStartup.cpp:1222 indexes [slot][day][zone][18]
@@ -95,12 +95,12 @@ extern char gScriptAttractors[64][0x40]; // 0xcc69d8
 extern int gNumBirds; // 0xcc9edc
 extern void* gCloudTex; // 0xcca0a8
 extern void* gCloudHighTex; // 0xccb5e8
-extern unsigned char g_ccdfc8; // 0xccdfc8
+extern unsigned char gSunBlockedByClouds; // 0xccdfc8
 extern char gFontBuffer[0x200]; // 0xcd1c58 (up to the next global 0xcd1e58; flushed at +0x1cc)
 extern struct RwRaster* gCameraRaster; // 0xcdb1e0 (the camera raster, RwRasterCreate in 0x743a50)
 extern char gHeatHazeFX; // 0xcdb1e8
 extern unsigned char g_cdb201_d; // 0xcdb201
-extern CStaticShadow gStaticShadows_ce4f30[48]; // 0xce4f30
+extern CStaticShadow aStaticShadows[48]; // 0xce4f30
 extern char gVideoCam; // 0xce94e9
 extern unsigned int gSnapShotFrames; // 0xce94f0
 extern bool gMirrorsInit; // 0xce9505
@@ -111,8 +111,8 @@ extern int gWhenToPlayLightningSound; // 0xd0d014
 extern short gNewWeather; // 0xd0d06c
 extern short gOldWeather; // 0xd0d070
 extern CVector gWindDir; // 0xd0d098 the wind direction (gta-reversed CWeather::WindDir; the effects manager takes it with the strength 0xd0d040)
-extern int g_d13770; // 0xd13770
-extern int gUnderWaterFlags_75d; // 0xd13774
+extern int gCurrentFlags_Player; // 0xd13770
+extern int gCurrentFlags_Camera; // 0xd13774
 extern float gDirCol_d13c0c[3]; // 0xd13c0c
 extern float gAmbientCol2[3]; // 0xd13c1c
 extern float gAmbientCol[4]; // 0xd13c2c

@@ -68,7 +68,7 @@ void CTaskSimpleFight::Func_63cd20(CPed* ped, CEntity* obj, CVector* pos, CVecto
     if (ped->m_weapons[idx].type == 9) ped->m_weaponAudio.AddAudioEvent(0x9b);
     int sound = gMeleeCombos[m_nComboSet - 4].animA[combo_move];
     ped->m_audio.AddAudioEvent(sound, 0.0f, 1.0f, obj, b, 0, 0);
-    gFx.Func_4a5cc0(pos, &n, 4);
+    gFx.AddPunchImpact(pos, &n, 4);
     (void)a;
 }
 

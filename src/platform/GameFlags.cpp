@@ -164,14 +164,14 @@ void Func_54d6a0() {
 }
 
 // 0x54d6c0
-void Func_54d6c0() {
+void SetNormalGame() {
     gNastyGame = 1;
     gFrenchGame = 0;
     gGermanGame = 0;
 }
 
 // 0x54d6e0
-void Func_54d6e0() {
+void SetFrenchGame() {
     gFrenchGame = 1;
     gGermanGame = 0;
     gNastyGame = 1;

@@ -23,7 +23,7 @@ public:
     static void GenerateGatherDestinations(CPedList* list, CPed* ped);                                        // 0x6c85e0
     static void GenerateGatherDestinations_AroundCar(CPedList* list, CEntity* veh);                           // 0x6c8750
     static void DistributeDestinations(CPedList* peds);                                                       // 0x6c8ad0
-    static void DistributeDestinations_CoverPoints(CPedList* peds, float x, float y, float z);                // 0x6c8eb0
+    static void DistributeDestinations_CoverPoints(CPedList* peds, CVector origin);                // 0x6c8eb0
     static void DistributeDestinations_PedsToAttack(CPedList* peds);                                          // 0x6c9090
-    static void FindCoverPoints(float x, float y, float z, float maxDist);                                    // 0x6c9260
+    static void FindCoverPoints(CVector origin, float maxDist);                                    // 0x6c9260
 };

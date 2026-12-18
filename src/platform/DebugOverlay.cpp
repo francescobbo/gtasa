@@ -20,8 +20,8 @@ void GxtStrcpy(const char* src, char* dst);        // (Font.cpp)
 void FontSetScale(float x, float y);               // (Font.cpp)
 void FontSetColor(CRGBA c);                 // (Font.cpp)
 void FontSetFontStyle(unsigned char a);                 // (Font.cpp)
-void Font_736d70(float a);                         // (Font.cpp)
-void Font_736d90(float a);                         // (Font.cpp)
+void FontSetWrapx(float a);                         // (Font.cpp)
+void FontSetRightJustifyWrap(float a);                         // (Font.cpp)
 void FontSetDropColor(CRGBA c);                  // (Font.cpp)
 void FontSetEdge(unsigned char edge);              // (Font.cpp)
 void FontSetProportional(unsigned char a);                 // (Font.cpp)
@@ -51,8 +51,8 @@ void Func_7782d0() {
     FontSetEdge(2);
     FontSetDropColor(CRGBA(0, 0, 0, 0xff));
     FontSetProportional(1);
-    Font_736d70(640.0f);
-    Font_736d90(0.0f);
+    FontSetWrapx(640.0f);
+    FontSetRightJustifyWrap(0.0f);
     FontSetOrientation(1);
     unsigned y = 0x8c;
     for (int i = 0; y < 0x14c; i++, y += 12) {

@@ -553,9 +553,9 @@ bool Func_4f00a0(CPed *a, CPed *b) {
     // Integer views retain the native virtual-call and halfword-comparison order.
     if ((int)b->m_speechAudio.GetAllocatedVoice() == (int)a->m_speechAudio.GetAllocatedVoice())
         return false;
-    if (!a->CanPedHoldConversation_60bcc0())
+    if (!a->CanPedHoldConversation())
         return false;
-    if (!b->CanPedHoldConversation_60bcc0())
+    if (!b->CanPedHoldConversation())
         return false;
     if (a->IsSpeaking())
         return false;

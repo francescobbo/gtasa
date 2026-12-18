@@ -63,7 +63,7 @@ void ResetZonePopulation() {
 
 // whether the 600-unit map square of (x, y) has been visited (0xc30938, 10x10, rows from the top)
 // 0x585a70
-bool Func_585a70(float x, float y) {
+bool GetCurrentZoneLockedOrUnlocked(float x, float y) {
     return gZonesVisited[(unsigned char)((x + 3000.0) / 600.0) * 10 - (unsigned char)((3000.0 + y) / 600.0) + 9] != 0;
 }
 
@@ -264,7 +264,7 @@ void Func_5863a0() {
     CVector pos;
     FindPlayerCoors(&pos, -1);
     gZonesCurrLevel = GetLevelFromPosition(&pos.x);
-    if (gPlayerIsOffTheMap || gCurrArea || Func_585a70(pos.x, pos.y))
+    if (gPlayerIsOffTheMap || gCurrArea || GetCurrentZoneLockedOrUnlocked(pos.x, pos.y))
         return;
     float x = pos.x < 2999.0f ? pos.x : 2999.0f;
     float y = pos.y < 2999.0f ? pos.y : 2999.0f;
@@ -362,7 +362,7 @@ bool CPad::GetEscapeJustDown() {
 }
 
 // 0x586a90
-bool Func_586a90() {
+bool GetRightMouseButtonJustDown() {
     if (gMouseCur.rmb && !gMouseOld.rmb) {
         return true;
     }

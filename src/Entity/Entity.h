@@ -154,7 +154,7 @@ public:
     unsigned short m_randomSeed; // +0x20 rand() in the ctor (read unsigned everywhere it is used)
     short m_modelIndex;       // +0x22 index into the model infos at 0xb12818
     CReference* m_references; // +0x24
-    CLinkNode<CEntity*>* m_pStreamingLink; // +0x28 node of gRwObjectList (0x9dd0b8): from 0x409a30 in CreateRwObject, released through 0x409b50 (name from gta-reversed)
+    CLinkNode<CEntity*>* m_pStreamingLink; // +0x28 node of gRwObjectInstances (0x9dd0b8): from 0x409a30 in CreateRwObject, released through 0x409b50 (name from gta-reversed)
     // m_ScanCode, m_IplIndex: names from gta-reversed's CEntity, paired by offset (both layouts are 0x38 bytes).
     unsigned short m_ScanCode; // +0x2c (Physical.cpp: compared with / set to a scan code)
     union {

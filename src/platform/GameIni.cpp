@@ -133,7 +133,7 @@ struct RwRect;
 extern char gStatNameBuf[356];    // 0xbfe9b0
 float g_93f8b4_54c = 1.0f; // 0x93f8b4
 float g_93f8b8_54c = 1.0f; // 0x93f8b8
-extern int g_9141a8;       // 0x9141a8
+extern int gMaxNumberOfCarsInUse;       // 0x9141a8
 extern int gMaxNumberOfPedsInUse;       // 0x945cb8
 // 0x54cf20
 void Func_54cf20() {
@@ -151,5 +151,5 @@ void Func_54cf20() {
         FileClose(f);
     }
     gMaxNumberOfPedsInUse = 0x19;
-    g_9141a8 = 0xc;
+    gMaxNumberOfCarsInUse = 0xc;
 }

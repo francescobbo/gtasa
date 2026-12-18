@@ -201,7 +201,7 @@ bool CTaskComplexEnterCar::MakeAbortable(CPed* ped, int priority, CEvent* event)
             CTaskSimpleCarSetPedOut out(m_Car, m_TargetDoor, false);
             out.ProcessPed(ped);
         }
-        if (m_TargetDoor && Func_675530(m_Car, m_TargetDoor)) {
+        if (m_TargetDoor && CarHasDoorToClose(m_Car, m_TargetDoor)) {
             CTaskSimpleCarCloseDoorFromOutside close(m_Car, m_TargetDoor, 0);
             close.MakeAbortable(ped, 2, event);
         }
