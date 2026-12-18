@@ -1203,17 +1203,14 @@ void CTrain::AddNearbyPedAsRandomPassenger() {
     if (!best)
         return;
 
-    float* pos = bestVec;
-    float door = 0.0f;
-    GetNearestCarDoor(best, (CVehicle*)train, (CVector*)pos, (int*)&door);
-    float m[16];
-    InvertMatrix(best->m_matrix, (CMatrix*)m);
-    float rel[3];
-    MultiplyMatrixWithVector((CVector*)rel, (CMatrix*)m, (CVector*)pos);
-    float* bp = &best->m_matrix->right.x;
-    float np[3];
-    for (int k = 0; k < 3; k++)
-        np[k] = mode == 0 ? rel[k] - bp[k] : bp[k] + rel[k];
+    CVector pos(bestVec[0], bestVec[1], bestVec[2]);
+    int door = 0;
+    GetNearestCarDoor(best, train, &pos, &door);
+    // EBX holds the train from 0x708842 through both boarding constructors.
+    CMatrix inverse;
+    InvertMatrix(train->m_matrix, &inverse);
+    CVector rel = inverse * pos;
+    CVector np = mode == 0 ? rel - train->m_matrix->right : train->m_matrix->right + rel;
 
     // seek task (0x58) carrying the target position at +0x44
     // placement form kept: the original's `new` expressions here (EH states 1-5, with a temporary
@@ -1221,11 +1218,9 @@ void CTrain::AddNearbyPedAsRandomPassenger() {
     void* seekMem = CTask::operator new(0x58);
     CTaskComplexSeekEntityXYOffset* seek = 0;
     if (seekMem) {
-        ::new (seekMem) CTaskComplexSeekEntityXYOffset((CEntity*)best, 50000, 1000, 1.0f, 2.0f, 2.0f, true, true);
+        ::new (seekMem) CTaskComplexSeekEntityXYOffset(train, 50000, 1000, 1.0f, 2.0f, 2.0f, true, true);
         seek = (CTaskComplexSeekEntityXYOffset*)seekMem;
-        seek->calc.offset.x = np[0];
-        seek->calc.offset.y = np[1];
-        seek->calc.offset.z = np[2];
+        seek->calc.offset = np;
         seek->moveState = 7;
     }
     CTaskComplexSequence* seq = 0;
@@ -1239,9 +1234,9 @@ void CTrain::AddNearbyPedAsRandomPassenger() {
     void* alt = 0;
     if (altMem) {
         if (mode == 0)
-            ::new (altMem) CTaskComplexEnterCarAsDriver((CVehicle*)best);
+            ::new (altMem) CTaskComplexEnterCarAsDriver(train);
         else
-            ::new (altMem) CTaskComplexEnterCarAsPassenger((CVehicle*)best, 0, false);
+            ::new (altMem) CTaskComplexEnterCarAsPassenger(train, 0, false);
         alt = altMem;
     }
     seq->AddTask((CTask*)alt);

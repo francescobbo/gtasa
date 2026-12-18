@@ -4017,19 +4017,19 @@ void __fastcall FollowNodeRouteShooting_ControlSubTask(CFollowNodeRouteTarget* s
             }
         } else if (t->GetTaskType() == 0x3f9) {
             if (b->timerSet == 0) {
-                ((CTaskSimpleUseGun*)self)->Func_63db60(ped, b->m_pTarget, 3);
+                ((CTaskSimpleUseGun*)t)->Func_63db60(ped, b->m_pTarget, 3);
             } else {
                 if (b->timerReset != 0) {
                     b->timerStart = gTimeMs;
                     b->timerReset = 0;
                 }
                 if (gTimeMs < (unsigned)(b->timerLength + b->timerStart)) {
-                    ((CTaskSimpleUseGun*)self)->Func_63db60(ped, b->m_pTarget, 3);
+                    ((CTaskSimpleUseGun*)t)->Func_63db60(ped, b->m_pTarget, 3);
                 } else if (((CTaskSimpleUseGun*)t)->m_nLastCommand == 3) {
                     b->timerStart = gTimeMs;
                     b->timerLength = CFollowNodeRouteTarget::ms_iShootRecoverTime;
                     b->timerSet = 1;
-                    ((CTaskSimpleUseGun*)self)->Func_63db60(ped, b->m_pTarget, 6);
+                    ((CTaskSimpleUseGun*)t)->Func_63db60(ped, b->m_pTarget, 6);
                 }
             }
         }

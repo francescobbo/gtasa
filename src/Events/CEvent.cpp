@@ -2821,7 +2821,7 @@ bool CEventVehicleCollision::AffectsPed(void* p) {
                 return false;
             if ((veh->m_pVehicleBeingTowed && veh->m_pVehicleBeingTowed == car) || (veh->m_pTowingVehicle && veh->m_pTowingVehicle == car))
                 walk->SetCar(veh, (signed char)(walk->field_d << 2) >> 4);
-        } else if (t->GetTaskType() == 0x1f9 && ((CTaskComplexEnterCar*)t)->m_Car == m_vehicle) {
+        } else if (t->GetTaskType() == 0x1f9 && ((CTaskComplexHitPedWithCar*)t)->m_Veh == m_vehicle) {
             return false;
         }
     }

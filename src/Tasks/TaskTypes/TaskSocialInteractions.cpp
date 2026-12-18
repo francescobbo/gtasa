@@ -1725,11 +1725,11 @@ bool CTaskLeanOnVehicle::MakeAbortable(CPed* p_param_2, int param_3, CEvent* unu
 }
 
 
-// 0x68f7d0
 // (not inlined into ControlSubTask: the original calls it; probably a unit boundary)
 #pragma auto_inline(off)
 // Draft: event 0x38b builds the seek task from the matrix and bone positions, 0x398 a look-at, 0x2d5/0xcb/700/0x2c0 the
 // other task ctors. The unchecked write into the seek task after a failed allocation is the original's (sic).
+// 0x68f7d0
 CTask* CTaskComplexProstituteSolicit::CreateSubTask(int param_2, CPed* param_3) {
     CTaskComplexSeekEntityXYOffset* iVar1 = 0;
     if (param_2 > 0x2d5) {
@@ -1770,7 +1770,7 @@ CTask* CTaskComplexProstituteSolicit::CreateSubTask(int param_2, CPed* param_3) 
         return new CTaskComplexEnterCarAsPassenger(this->client->m_pVehicle, 8, false);
     }
     if (param_2 != 0x2c0) return 0;
-    return new CTaskComplexLeaveCar((CVehicle*)this->client, 0, 0, 1, 0);
+    return new CTaskComplexLeaveCar(this->client->m_pVehicle, 0, 0, 1, 0);
 }
 #pragma auto_inline(on)
 
@@ -1851,7 +1851,7 @@ CTask* CTaskComplexProstituteSolicit::CreateNextSubTask(CPed* p_param_2) {
             }
             return (CTask*)(intptr_t)0;
         }
-        return new CTaskComplexLeaveCar((CVehicle*)this->client, 0, 0, 1, 0);
+        return new CTaskComplexLeaveCar(this->client->m_pVehicle, 0, 0, 1, 0);
     }
     if (id == 0x38b) {
         gIkMgr.LookAt("TaskProzzy", param_2, this->client, 5000, -1, 0, 0,

@@ -108,7 +108,7 @@
 004b9dc0 004b9f25      7  class CEventPlayerCommandToGroup  CEventPlayerCommandToGroup
 004b9f25 004ba010      3  wip   Events/CEventPlayerCommandToGroupAttack.cpp  CEventPlayerCommandToGroupAttack / CEventEscalator overrides (own file: merging lost the match)
 004ba010 004ba135      6  wip   Events/unit_4ba010.cpp  CEventDanger; bulk: 3 written, compiles
-004ba135 004c12b0    148  wip   Events/CEvent.cpp  (same unit as 004b3370; 70 annotated)
+004ba135 004c12b0    148  wip   Events/CEvent.cpp  (same unit as 004b3370; 70 annotated)  0x4baab0 reads the vehicle from HitPedWithCar (task 505).
 004c12b0 004c1d40     43  wip   Tasks/TaskCarDriveAndAttractors.cpp  unproven boundary, named by content (class runs: CEventLeaderExitedCarAsDriver, CTask*); 0x651740 kept here;
 004c1d40 004c5f0e     52  wip   Events/CEventHandler.cpp  ComputeInWaterResponse 0x4c40c0 MATCH; unproven boundary, class CEventHandler (0x4c1d40-0x4c5a30); was Events/CEventHandler.cpp: bulk: 62 written, compiles; CEventLeaderExitedCarAsDriver,object collision response (0x4c2350),event history type check (0x4c1bc0),potential object collision response (0x4c4da0),CTaskComplexCarDriveMissionFleeScene,CTaskComplexCarDriveMissionKillPed,CTaskComplexUseClosestFreeScriptedAttractorRun,CTaskComplexUseClosestFreeScriptedAttractorSprint,CTaskSimpleOnEscalator
 004c5f0e 004ce300     29  wip   Events/EventHandler.cpp  ped event handler and potential vehicle collision response (0x4ca0b0); bulk: 14 written, compiles; ComputeGotKnockedOverByCarResponse 0x4ccf60 MATCH
@@ -366,7 +366,7 @@
 0063cd1e 0063d6f0      5  ?     TaskSimpleFight
 0063d6f0 0063d997      4  wip   Tasks/TaskTypes/TaskSimpleFightingControl.cpp  (1 annotated) CTaskSimpleFightingControl
 0063d997 0063eff0     15  ?     unit_63d997
-0063eff0 00645660      6  wip   Tasks/TaskTypes/TaskSimpleGunControl.cpp  (1 annotated; fragment Tasks/TaskTypes/TaskSimpleGunControl.cpp merged in) CTaskSimpleGunControl
+0063eff0 00645660      6  wip   Tasks/TaskTypes/TaskSimpleGunControl.cpp  (1 annotated; fragment Tasks/TaskTypes/TaskSimpleGunControl.cpp merged in) CTaskSimpleGunControl  0x63f120 writes the secondary UseGun command and fired flag.
 0063f260 0064c2b0      8  wip   Tasks/TaskTypes/TaskSimpleThrowProjectile.cpp  (1 annotated; fragment Tasks/TaskTypes/TaskSimpleThrowProjectile.cpp merged in) CTaskSimpleThrowProjectile
 0063f4d0 0063f82d      5  wip   Tasks/TaskTypes/TaskSimpleThrowControl.cpp  (1 annotated) CTaskSimpleThrowControl
 0063f82d 0063f830      0  ?     unit_63f82d
@@ -521,7 +521,7 @@
 00687f22 006882d0      3  wip   Tasks/TaskTypes/TaskComplexTrackEntityOffset.cpp  CTaskComplexTrackEntity SetOffsetPos/smoothing (named by content)
 006882d0 0068861a      5  wip   Tasks/TaskTypes/TaskGangHassleVehicle.cpp  (all 5 written; also slot 9 0x68dea0 and ??_G 0x68c340 from Tasks/TaskTypes/TaskSocialInteractions.cpp's range, emitted with the vtable here; slot 10 0x68c370 too, 22.5%) CTaskGangHassleVehicle
 0068861a 00688710      1  wip   Tasks/TaskTypes/TaskGangHassleVehicleHeading.cpp  CTaskGangHassleVehicle::GetTargetHeading (named by content)
-00688710 00690941    113  wip   Tasks/TaskTypes/TaskSocialInteractions.cpp  (11 annotated; named by content, boundary unproven) ::::VCEntitySeekPosCalculatorXYOffset::?$CTaskComplexSeekEntity,CTaskComplexGangJoinRespond,CTaskComplexPassObject,CTaskComplexProstituteSolicit,CTaskComplexSignalAtPed,CTaskComplexStareAtPed,CTaskGangHasslePed,CTaskGoToVehicleAndLean,CTaskLeanOnVehicle,CTaskSimpleDoHandSignal,CTaskSimpleGoToPointFine
+00688710 00690941    113  wip   Tasks/TaskTypes/TaskSocialInteractions.cpp  (11 annotated; named by content, boundary unproven) ::::VCEntitySeekPosCalculatorXYOffset::?$CTaskComplexSeekEntity,CTaskComplexGangJoinRespond,CTaskComplexPassObject,CTaskComplexProstituteSolicit,CTaskComplexSignalAtPed,CTaskComplexStareAtPed,CTaskGangHasslePed,CTaskGoToVehicleAndLean,CTaskLeanOnVehicle,CTaskSimpleDoHandSignal,CTaskSimpleGoToPointFine  0x68f7d0 and 0x68fc60 pass the client vehicle to LeaveCar.
 00690941 00690ff0     22  wip   Path/PatrolRoute.cpp  CPatrolRoute/CPointRoute/CNodeRoute methods; CPed heading-change-rate getter 0x6909f0 reconstructed (named by content, boundary unproven)
 00690ff0 00691013      1  class CEntitySeekPosCalculatorFixedPos  CEntitySeekPosCalculatorFixedPos
 00691013 00691060      1  wip   Tasks/EntitySeekPosCalculatorDtor.cpp  out-of-line CEntitySeekPosCalculator dtor copy (named by content)
@@ -531,7 +531,7 @@
 00692737 00693530     14  wip   Tasks/TaskTypes/TaskGoToPoint.cpp  (fragment 0x692737 merged in: 0x692740, 0x692d60, 0x692d80)
 00693530 00693738      5  wip   Tasks/TaskTypes/TaskComplexWander.cpp  (same file as the 0x6939c0 row: one original object; 0x69d210 inlines ~CTaskComplexWander)
 00693738 006939c0      4  wip   Tasks/TaskTypes/TaskComplexWanderPathNodes.cpp  CTaskComplexWander path-node helpers (named by content)
-006939c0 0069fea9    214  wip   Tasks/TaskTypes/TaskComplexWander.cpp  (also rows 0x693530; 134/230 MATCH across the file, including LookForChatPartners 0x699d60) ::::VCEntitySeekPosCalculatorFixedPos::?$CTaskComplexSeekEntity,CTaskComplexAvoidEntity,CTaskComplexAvoidOtherPedWhileWandering,CTaskComplexFollowNodeRoute,CTaskComplexFollowPatrolRoute,CTaskComplexFollowPointRoute,CTaskComplexGoToAttractor,CTaskComplexGoToPointAndStandStill,CTaskComplexGoToPointAndStandStillAndAchieveHeading,CTaskComplexGoToPointAndStandStillTimed,CTaskComplexGoToPointAnyMeans,CTaskComplexGotoDoorAndOpen,CTaskComplexInvestigateDisturbance,CTaskComplexTurnToFaceEntityOrCoord,CTaskComplexWanderGang,CTaskComplexWanderProstitute,CTaskSimpleGoToPoint,CTaskSimpleSlideToCoord
+006939c0 0069fea9    214  wip   Tasks/TaskTypes/TaskComplexWander.cpp  (also rows 0x693530; 134/230 MATCH across the file, including LookForChatPartners 0x699d60) ::::VCEntitySeekPosCalculatorFixedPos::?$CTaskComplexSeekEntity,CTaskComplexAvoidEntity,CTaskComplexAvoidOtherPedWhileWandering,CTaskComplexFollowNodeRoute,CTaskComplexFollowPatrolRoute,CTaskComplexFollowPointRoute,CTaskComplexGoToAttractor,CTaskComplexGoToPointAndStandStill,CTaskComplexGoToPointAndStandStillAndAchieveHeading,CTaskComplexGoToPointAndStandStillTimed,CTaskComplexGoToPointAnyMeans,CTaskComplexGotoDoorAndOpen,CTaskComplexInvestigateDisturbance,CTaskComplexTurnToFaceEntityOrCoord,CTaskComplexWanderGang,CTaskComplexWanderProstitute,CTaskSimpleGoToPoint,CTaskSimpleSlideToCoord  0x69db60 sends firing commands to the secondary UseGun task (EBX).
 0069fea9 006a01d0      2  wip   Tasks/TaskTypes/TaskComplexWanderSubTask.cpp  ControlSubTask of CTaskComplexWander and CTaskComplexWanderCop (named by content)
 006a01d0 006a02f6      8  class CEventInteriorUseInfo  CEventInteriorUseInfo
 006a02f6 006a0300      0  ?     unit_6a02f6
@@ -589,7 +589,7 @@
 00703d96 00703db0      0  ?     unit_703d96
 00703db0 0070556b     14  class CTrailer  CTrailer
 0070556b 007056e0      9  wip   Entity/Vehicle/TrainNode.cpp  CTrainNode accessors (GetPosition not matching)
-007056e0 0070a220     48  wip   Entity/Vehicle/Train.cpp  CTrain (mission train creation, on-rails control, and destruction); ProcessControl 0x708a20 matches (6144 bytes through ret at 0x70a21f)
+007056e0 0070a220     48  wip   Entity/Vehicle/Train.cpp  CTrain (mission train creation, on-rails control, and destruction); ProcessControl 0x708a20 matches (6144 bytes through ret at 0x70a21f)  0x708510 uses the train for the door transform, seek target and boarding tasks.
 0070a220 0070a810      4  wip   Entity/Vehicle/Transmission.cpp  CTransmission (ctor at 0x70a220 follows CTrain::ProcessControl; InitGears, CalcGear, CalcDriveAcceleration not matching)
 0070a810 0070ad60     16  wip   Entity/Vehicle/VehicleRender.cpp  CVehicle render/lighting/remap + 4 fragments of other classes (boundary unproven)
 0070ad60 0071fe90    188  wip   Entity/Vehicle/Vehicle.cpp  (94 annotated) vehicle physics and component tilt (0x715cf0); start: low objmap boundary; trace: 66 hit, not ours; 12 additional vehicle methods match; vehicle flags, appearance and contact helpers match; free-seat lookup 0x70dd10 matches; sphere overlap 0x7125c0 implemented

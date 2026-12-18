@@ -59,9 +59,9 @@ bool CTaskSimpleGunControl::MakeAbortable(CPed* a, int b, CEvent* c) {
     CPedIntelligence* intel = ped->GetIntelligence();
     if (intel->GetTaskUseGun()) {
         unsigned char bl = (b == 1) ? 2 : 10;
-        CTask* t = (&intel->m_TaskMgr)->GetTaskSecondary(0);
-        ((CTaskSimpleGunControl*)t)->command_changed = bl;
-        ((CTaskSimpleGunControl*)t)->field_b = 0;
+        CTaskSimpleUseGun* t = (CTaskSimpleUseGun*)intel->m_TaskMgr.GetTaskSecondary(0);
+        t->field_38 = bl;
+        t->m_HasFiredGun = 0;
     }
     if (ped->m_nPedFlags & 0x4000000) {
         if (intel->GetTaskDuck(1))
