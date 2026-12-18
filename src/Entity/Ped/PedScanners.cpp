@@ -196,9 +196,9 @@ bool CPedAcquaintanceScanner::Func_61ff50(CPed* ped) {
     if (r) {
         CEvent* ev = ped->GetIntelligence()->GetEventHandler()->history.GetCurrentEvent();
         if (ev && ev->GetEventType() == 0x24) {
-            if (!ped->m_intelligence->m_nDmNumPedsToScan || !((CEventEditableResponse*)ev)->ComputeResponseTaskOfType(ped, 0x6a4))
+            if (!ped->GetIntelligence()->m_nDmNumPedsToScan || !((CEventEditableResponse*)ev)->ComputeResponseTaskOfType(ped, 0x6a4))
                 return false;
-            if (!ped->m_intelligence->FindRespectedFriendInInformRange())
+            if (!ped->GetIntelligence()->FindRespectedFriendInInformRange())
                 return false;
         }
     }
@@ -312,39 +312,22 @@ void CNearbyFireScanner::Func_620380(CPed* ped) {
 
 
 // 0x620010
-bool Func_620010(CPed* param_1, CPed* param_2) {
-    int type = param_1->m_pedType;
-    if (type == 6 || type == 0x12 || type == 0x13)
+// Android CPedAcquaintanceScanner::CanJoinLARiot, with an extra player group check on Steam.
+bool Func_620010(CPed* ped, CPed* other) {
+    int type = ped->GetPedType();
+    if (type == 6 || type == 0x12 || type == 0x13 || ped->IsPlayer() || ped->m_createdBy == 2 ||
+        PedsInSameGroup(ped, (CPed*)FindPlayerPed(-1)))
         return false;
-    if (param_1->IsPlayer())
-        return false;
-    if (param_1->m_createdBy == 2)
-        return false;
-    if (PedsInSameGroup(param_1, (CPed*)FindPlayerPed(-1)))
-        return false;
-    if (param_2->IsPlayer()) {
-        bool bVar1 = param_1->m_intelligence->Respects(param_2);
-        return !bVar1;
-    }
-    CPedGroup* pvVar2 = FindPedGroupOf(param_2);
-    if (pvVar2 != 0) {
-        CPedGroupMembership* mem = &pvVar2->membership;
-        if (mem->GetLeader()) {
-            CPed* iVar4 = mem->GetLeader();
-            if (iVar4->IsPlayer()) {
-                CPedIntelligence* pvVar5 = param_1->m_intelligence;
-                CPed* iVar5 = mem->GetLeader();
-                bool bVar1 = pvVar5->Respects(iVar5);
-                return !bVar1;
-            }
-        }
-    }
-    int type2 = param_2->m_pedType;
-    bool a = (unsigned)(type - 7) < 10;
-    bool b = (unsigned)(type2 - 7) < 10;
-    if (a && b && type == type2)
-        return false;
-    return true;
+    if (other->IsPlayer())
+        return !ped->GetIntelligence()->Respects(other);
+    CPedGroup* group = FindPedGroupOf(other);
+    if (group && group->membership.GetLeader() && group->membership.GetLeader()->IsPlayer())
+        return !ped->GetIntelligence()->Respects(group->membership.GetLeader());
+    int type2 = other->GetPedType();
+    bool gang = type >= 7 && type <= 16;
+    bool otherGang = type2 >= 7 && type2 <= 16;
+    bool both = gang && otherGang;
+    return !both || type != type2;
 }
 
 // ---- Drafted functions (15)

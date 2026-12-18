@@ -205,7 +205,7 @@ void HighlightImportantArea(intptr_t id, float x1, float y1, float x2, float y2,
 void WorldAdd(class CEntity* e);                                                           // 0x57c410
 float FindGroundZFor2DCoord(float x, float y);                                             // 0x5829f0
 // commands 100-199; written lazily: a command not written yet stops at its original case label
-char JoinCarWithRoadSystemGotoCoors(CEntity* v, CVector* destination, int, int water); // 0x4317b0
+char JoinCarWithRoadSystemGotoCoors(CEntity* v, CVector* destination, int, bool water); // 0x4317b0
 void JoinCarWithRoadSystem(CVehicle* v);                                // 0x4314d0
 class CBoat;
 

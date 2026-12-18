@@ -82,7 +82,7 @@ void Func_45de70(CVehiclePoolSlot* vehicle, float value);                       
 void StartPlaybackRecordedCar(CVehicle* veh, int path, int a, int b); // 0x45ef80
 void SetTagAlphaInArea(float* rect, unsigned char flag);                // 0x4a3460
 int GetPercentageTaggedInArea(float* rect);                                     // 0x4a3530
-char JoinCarWithRoadSystemGotoCoors(CEntity* v, CVector* pos, int a, int b);        // 0x4317b0
+char JoinCarWithRoadSystemGotoCoors(CEntity* v, CVector* pos, int a, bool b);        // 0x4317b0
 void MoveSearchLightToPointAndStop(int handle, float a, float b, float c, float d);   // 0x498ea0
 void Func_626020(int a0);                                           // 0x626020 (PlayerPed.cpp)
 extern char gLimitPlayerDistance;                                               // 0x9146a2

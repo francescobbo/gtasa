@@ -55,7 +55,7 @@
 unsigned char NoPolice();  // 0x760870
 bool PoliceAbandonCars();  // 0x760880
 void JoinCarWithRoadSystem(CVehicle* v);  // 0x4314d0
-char JoinCarWithRoadSystemGotoCoors(CEntity* v, CVector* pos, int a, int b);  // 0x4317b0
+char JoinCarWithRoadSystemGotoCoors(CEntity* v, CVector* pos, int a, bool b);  // 0x4317b0
 float FindMaxSteerAngle(CVehicle* v);  // 0x429a70 the vehicle's steer limit
 float GetFactor(char v);  // 0x425920
 CVehicle* SlowVehicleAtPathNode(CVehicle* vehicle);  // 0x425790

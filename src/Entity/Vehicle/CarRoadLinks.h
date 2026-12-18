@@ -16,7 +16,7 @@ void WeaveThroughObjectsSectorList(CPtrNode** list, CVehicle* vehicle,
                                    float x1, float y1, float x2, float y2, float* left, float* right); // 0x42f780
 void PickNextNodeRandomly(CVehicle* vehicle); // 0x42fcf0 CCarCtrl::PickNextNodeRandomly
 void JoinCarWithRoadSystem(CVehicle* vehicle); // 0x4314d0
-char JoinCarWithRoadSystemGotoCoors(CEntity* vehicle, CVector* destination, int useClosestLane, int isBoat); // 0x4317b0
+char JoinCarWithRoadSystemGotoCoors(CEntity* vehicle, CVector* destination, int useClosestLane, bool isBoat); // 0x4317b0
 void DragCarToPoint(CVehicle* v, CVector* pos); // 0x430be0
 void GenerateEmergencyServicesCar(); // 0x431910
 

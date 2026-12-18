@@ -260,71 +260,73 @@ void CUpsideDownCarCheck::UpdateTimers() {
 // 0x46a790
 void CStuckCarCheck::Process() {
     unsigned now = gTimeMs;
-    for (unsigned short k = 0; k < 0x10; k++) {
+    CVector diff;
+    CVector pos;
+    float heading;
+    for (unsigned k = 0; k < 0x10; k++) {
         tStuckCar* e = &m_aStuckCars[k];
         int h = e->m_CarHandle;
         if (h < 0)
             continue;
-        CVehicle* v = GetVehicle_46a(h);
+        CVehicle* v = (CVehicle*)gVehiclePool->GetAtRef(h);
         if (v) {
-            CVector* last = &e->m_LastPos;
-            if (!v->m_driver) {
-                *last = *EntityPos_46a(v);
+            if (v->m_driver) {
+                if (now > e->m_CheckTime + e->m_LastChecked) {
+                    CVector* p = EntityPos_46a(v);
+                    diff = *p - e->m_LastPos;
+                    float d = diff.Magnitude();
+                    if (d < e->m_StuckRadius)
+                        e->m_CarStuck = 1;
+                    else
+                        e->m_CarStuck = 0;
+                    e->m_LastPos = *p;
+                    e->m_LastChecked = now;
+                }
+                if (!e->m_WarpCar)
+                    continue;
+                bool warp = false;
+                if (e->m_WarpIfStuck && e->m_CarStuck)
+                    warp = true;
+                if (e->m_WarpIfFlipped && gScrB.IsCarUpsideDown(v))
+                    warp = true;
+                if (!(e->m_WarpIfInWater && (v->m_physicalFlags & 0x100)) && !warp)
+                    continue;
+                float r = gModelInfos[v->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
+                CVector c;
+                if (gCamera.IsSphereVisible(((CEntity*)v)->GetBoundCentre(&c), r))
+                    continue;
+                signed char tries = e->m_NumberOfNodesToCheck;
+                if (tries < 0) {
+                    unsigned char found;
+                    CVector t;
+                    pos = *gPaths.Func_4542d0(&t, v->m_autoPilot.m_currentAddress.Raw(),
+                                             v->m_autoPilot.m_startingRouteNode.Raw(), &heading, &found);
+                    if (found)
+                        AttemptToWarpVehicle(v, &pos, heading);
+                    continue;
+                }
+                bool done = false;
+                unsigned char n = 0;
+                while (n < e->m_NumberOfNodesToCheck && !done) {
+                    unsigned result;
+                    CVector t;
+                    bool ok;
+                    unsigned node = *gPaths.Func_4533f0(&result, *v->GetPosition(), 0, 999999.875f, 0, 1, n, 0, 0, 0);
+                    pos = *gPaths.NodeCoors_454110(&t, node, &ok);
+                    if (ok) {
+                        heading = gPaths.NodeHeading(node);
+                        if (AttemptToWarpVehicle(v, &pos, heading))
+                            done = true;
+                    }
+                    if (!done)
+                        ++n;
+                }
+            } else {
+                e->m_LastPos = *EntityPos_46a(v);
                 e->m_LastChecked = now;
-                continue;
-            }
-            if (now > e->m_CheckTime + e->m_LastChecked) {
-                CVector* p = EntityPos_46a(v);
-                float dx = p->x - last->x, dy = p->y - last->y, dz = p->z - last->z;
-                float d = sqrt(dz * dz + dx * dx + dy * dy);
-                e->m_CarStuck = e->m_StuckRadius <= d ? 0 : 1;
-                *last = *p;
-                e->m_LastChecked = now;
-            }
-            if (!e->m_WarpCar)
-                continue;
-            bool warp = e->m_WarpIfStuck && e->m_CarStuck;
-            if (e->m_WarpIfFlipped && gScrB.IsCarUpsideDown(v))
-                warp = true;
-            if (!(e->m_WarpIfInWater && (v->m_physicalFlags & 0x100)) && !warp)
-                continue;
-            float r = gModelInfos[v->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
-            CVector c;
-            if (gCamera.IsSphereVisible(((CEntity*)v)->GetBoundCentre(&c), r))
-                continue;
-            signed char tries = e->m_NumberOfNodesToCheck;
-            CVector pos;
-            if (tries < 0) {
-                float heading;
-                bool found;
-                CVector t;
-                pos = *gPaths.Func_4542d0(&t, v->m_autoPilot.m_currentAddress.m_wAreaId | (v->m_autoPilot.m_currentAddress.m_wNodeId << 16), v->m_autoPilot.m_startingRouteNode.m_wAreaId | (v->m_autoPilot.m_startingRouteNode.m_wNodeId << 16), &heading, (unsigned char*)&found);
-                if (found)
-                    AttemptToWarpVehicle(v, &pos, heading);
-                continue;
-            }
-            bool done = false;
-            for (unsigned char n = 0; n < tries && !done; n++) {
-                int node;
-                CVector t;
-                bool ok;
-                node = *gPaths.Func_4533f0((unsigned int*)&node, *v->GetPosition(), 0, 999999.875f, 0, 1, n, 0, 0, 0);
-                pos = *gPaths.NodeCoors_454110(&t, node, &ok);
-                if (ok && AttemptToWarpVehicle(v, &pos, gPaths.NodeHeading(node)))
-                    done = true;
             }
         } else {
-            e->m_LastPos.x = e->m_LastPos.y = e->m_LastPos.z = -5000.0f;
-            e->m_CarHandle = -1;
-            e->m_LastChecked = -1;
-            e->m_StuckRadius = 0.0f;
-            e->m_CheckTime = 0;
-            e->m_CarStuck = 0;
-            e->m_WarpCar = 0;
-            e->m_WarpIfStuck = 0;
-            e->m_WarpIfFlipped = 0;
-            e->m_WarpIfInWater = 0;
-            e->m_NumberOfNodesToCheck = 0;
+            ResetArrayElement((unsigned short)k);
         }
     }
 }

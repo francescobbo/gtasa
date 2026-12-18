@@ -58,9 +58,6 @@ static CVector* PosOfPlaceable(CPlaceable* e);
 static float WrapAnglePi(float a);
 static float WrapSteeringAngle(float angle);
 static const float* ModelColBounds(CEntity* entity);
-static CVector RouteLinkDirection(CCarPathLink* link, signed char direction);
-static float RouteLaneOffset(CCarPathLink* link, signed char lane);
-static CVector RouteLanePosition(CCarPathLink* link, const CVector& direction, float offset);
 
 // Forced inline: the original has no call to any of these file-local helpers (the bodies are expanded
 // at every site). MSVC 16 does not inline them on its own at this size.
@@ -204,11 +201,13 @@ bool PickNextNodeAccordingStrategy(CVehicle* v_) {
     return false;
 }
 
+// The vehicle type getter is inlined in each arm of the mission switch.
+static inline int GetVehicleType(CVehicle* v) { return v->m_nVehicleSubType; }
+
 // 0x434e70
 // name: Android CCarCtrl::JoinCarWithRoadAccordingToMission
 void JoinCarWithRoadAccordingToMission(CVehicle* v) {
     CVector position;
-    CVector* destination;
     switch ((signed char)v->m_autoPilot.m_nCarMission) {
         case 0:
         case 1:
@@ -234,16 +233,16 @@ void JoinCarWithRoadAccordingToMission(CVehicle* v) {
         case 0x2b:
         case 0x2c:
         case 0x40:
-            destination = FindPlayerCoors(&position, -1);
-            break;
+            JoinCarWithRoadSystemGotoCoors(v, FindPlayerCoors(&position, -1), 1, GetVehicleType(v) == 5);
+            return;
         case 8:
         case 9:
         case 0xc:
         case 0xd:
         case 0xe:
         case 0x21:
-            destination = &v->m_autoPilot.m_vecDestinationCoors;
-            break;
+            JoinCarWithRoadSystemGotoCoors(v, &v->m_autoPilot.m_vecDestinationCoors, 1, GetVehicleType(v) == 5);
+            return;
         case 0xf:
         case 0x10:
         case 0x11:
@@ -269,13 +268,12 @@ void JoinCarWithRoadAccordingToMission(CVehicle* v) {
             if (!target)
                 return;
             // CPlaceable::GetPosition (0x404b30) inlined by the original: no call
-            destination = target->m_matrix ? &target->m_matrix->pos : (CVector*)&target->m_placement;
-            break;
+            JoinCarWithRoadSystemGotoCoors(v, PosOfPlaceable(target), 1, GetVehicleType(v) == 5);
+            return;
         }
         default:
             return;
     }
-    JoinCarWithRoadSystemGotoCoors((CEntity*)v, destination, 1, v->m_nVehicleSubType == 5);
 }
 
 // 0x434f80
@@ -381,14 +379,13 @@ void SteerTowardDestination(CVehicle* vehicle, CEntity* ignore, float x, float y
     float forwardY = matrix->up.y;
     float forwardSq = forwardX * forwardX + forwardY * forwardY;
     float forwardMagnitude = sqrt(forwardSq);
-    if (forwardMagnitude == 0.0f) {
-        forwardX = 1.0f;
-    } else {
+    if (forwardMagnitude != 0.0f) {
         forwardX /= forwardMagnitude;
         forwardY /= forwardMagnitude;
+    } else {
+        forwardX = 1.0f;
     }
-    const CVector* position = PosOfPlaceable(vehicle);
-    float wantedHeading = GetATanOfXY(x - position->x, y - position->y);
+    float wantedHeading = GetATanOfXY(x - PosOfPlaceable(vehicle)->x, y - PosOfPlaceable(vehicle)->y);
     float heading = GetATanOfXY(forwardX, forwardY);
     char mode = (char)vehicle->m_autoPilot.m_nCarDrivingStyle;
     if (mode == 2 || mode == 5 || mode == 6)
@@ -403,7 +400,7 @@ void SteerTowardDestination(CVehicle* vehicle, CEntity* ignore, float x, float y
         while (steering > halfTurn) steering = (float)(steering - fullTurn);
     }
     CVector& velocity = vehicle->m_vecMoveSpeed;
-    if (0.3f < sqrt(velocity.MagnitudeSqr()) && 0.7f < fabsf(steering))
+    if (velocity.Magnitude() > 0.3f && (steering < 0.0f ? -steering : steering) > 0.7f)
         *handbrake = 1;
     float limit = FindMaxSteerAngle(vehicle);
     if (steering < -limit)
@@ -411,21 +408,23 @@ void SteerTowardDestination(CVehicle* vehicle, CEntity* ignore, float x, float y
     if (limit < steering)
         steering = limit;
 
-    position = PosOfPlaceable(vehicle);
-    wantedHeading = GetATanOfXY(x - position->x, y - position->y);
-    float headingSpeed = FindSpeedMultiplier(wantedHeading - heading, 0.4f, 1.2f, 0.4f);
-    float speed = (float)(sqrtf(velocity.MagnitudeSqr()) * 60.0);
-    float speedError = (unsigned char)(char)vehicle->m_autoPilot.m_nCruiseSpeed * headingSpeed - speed;
+    float headingSpeed = FindSpeedMultiplier(GetATanOfXY(x - PosOfPlaceable(vehicle)->x, y - PosOfPlaceable(vehicle)->y) - heading,
+        0.4f, 1.2f, 0.4f);
+    float requested = headingSpeed * vehicle->m_autoPilot.m_nCruiseSpeed;
+    CVector speedVector = vehicle->m_vecMoveSpeed;
+    float speed = (float)(speedVector.Magnitude() * 60.0);
+    float speedError = requested - speed;
     *brake = 0.0f;
-    if (speedError <= 0.0f) {
-        *gas = 0.0f;
-        float force = (float)(-speedError / 20.0);
-        *brake = force < 0.5f ? force : 0.5f;
-    } else {
-        float force = (float)(speedError / 10.0);
-        *gas = 25.0 <= speed || 1.0f < force ? 1.0f : force;
-        if (vehicle->m_nVehicleSubType == 10 && 3.0f < speedError && ((CBmx*)vehicle)->m_fControlPedaling <= 0.0f)
+    if (speedError > 0.0f) {
+        if (speed < 25.0f)
+            *gas = speedError / 10.0 > 1.0 ? 1.0 : speedError / 10.0;
+        else
+            *gas = 1.0f;
+        if (vehicle->m_nVehicleSubType == 10 && speedError > 3.0f && ((CBmx*)vehicle)->m_fControlPedaling <= 0.0f)
             ((CBmx*)vehicle)->m_fControlPedaling = 10.0f;
+    } else {
+        *gas = 0.0f;
+        *brake = -speedError / 20.0 > 0.5 ? 0.5 : -speedError / 20.0;
     }
     *steer = steering;
 }
@@ -824,23 +823,8 @@ void SlowCarOnRailsDownForTrafficAndLights(CVehicle* v_) {
     }
 }
 
-__forceinline static CVector RouteLinkDirection(CCarPathLink* link, signed char direction) {
-    CVector result = CVector(
-        (float)(link->dirX * 0.009999999776482582 * direction),
-        (float)(link->dirY * 0.009999999776482582 * direction), 0.0f);
-    return result;
-}
-
-__forceinline static float RouteLaneOffset(CCarPathLink* link, signed char lane) {
-    return (float)((lane + link->OneWayLaneOffset()) * 5.400000095367432);
-}
-
-__forceinline static CVector RouteLanePosition(CCarPathLink* link, const CVector& direction, float offset) {
-    CVector result = CVector(
-        (float)(link->x * 0.125 + direction.y * offset),
-        (float)(link->y * 0.125 - direction.x * offset), 0.0f);
-    return result;
-}
+static inline float LinkX(const CCarPathLink* link) { return (float)(link->x * 0.125); }
+static inline float LinkY(const CCarPathLink* link) { return (float)(link->y * 0.125); }
 
 // 0x436da0
 // name: Android CCarCtrl::SteerAICarWithPhysicsFollowPath (node check first, lane offsets)
@@ -853,11 +837,11 @@ void SteerAICarWithPhysicsFollowPath(CVehicle* vehicle, float* steer, float* gas
     float forwardX = matrix->up.x;
     float forwardY = matrix->up.y;
     float forwardMagnitude = sqrtf(forwardX * forwardX + forwardY * forwardY);
-    if (forwardMagnitude == 0.0f) {
-        forwardX = 1.0f;
-    } else {
+    if (forwardMagnitude != 0.0f) {
         forwardX /= forwardMagnitude;
         forwardY /= forwardMagnitude;
+    } else {
+        forwardX = 1.0f;
     }
 
     if (!gPaths.m_pPathNodes[vehicle->m_autoPilot.m_nCurrentPathNodeInfo >> 10] ||
@@ -867,25 +851,31 @@ void SteerAICarWithPhysicsFollowPath(CVehicle* vehicle, float* steer, float* gas
         *handbrake = 0;
         return;
     }
-    CVector currentDirection = RouteLinkDirection(CarPathLinkByAddress(vehicle->m_autoPilot.m_nCurrentPathNodeInfo), v->m_autoPilot.field_25);
-    CVector nextDirection = RouteLinkDirection(CarPathLinkByAddress(vehicle->m_autoPilot.m_nNextPathNodeInfo), v->m_autoPilot.field_26);
-    float laneOffset = RouteLaneOffset(CarPathLinkByAddress(vehicle->m_autoPilot.m_nCurrentPathNodeInfo), v->m_autoPilot.m_nCurrentLane);
-    float nextOffset = RouteLaneOffset(CarPathLinkByAddress(vehicle->m_autoPilot.m_nNextPathNodeInfo), v->m_autoPilot.m_nNextLane);
+    float currentDirectionX = (float)(CarPathLinkByAddress(vehicle->m_autoPilot.m_nCurrentPathNodeInfo)->dirX * (double)0.01f * v->m_autoPilot.field_25);
+    float currentDirectionY = (float)(CarPathLinkByAddress(vehicle->m_autoPilot.m_nCurrentPathNodeInfo)->dirY * (double)0.01f * v->m_autoPilot.field_25);
+    float nextDirectionX = (float)(CarPathLinkByAddress(vehicle->m_autoPilot.m_nNextPathNodeInfo)->dirX * (double)0.01f * v->m_autoPilot.field_26);
+    float nextDirectionY = (float)(CarPathLinkByAddress(vehicle->m_autoPilot.m_nNextPathNodeInfo)->dirY * (double)0.01f * v->m_autoPilot.field_26);
+    float laneOffset = (float)((v->m_autoPilot.m_nCurrentLane + CarPathLinkByAddress(vehicle->m_autoPilot.m_nCurrentPathNodeInfo)->OneWayLaneOffset()) * (double)5.4f);
+    float nextOffset = (float)((v->m_autoPilot.m_nNextLane + CarPathLinkByAddress(vehicle->m_autoPilot.m_nNextPathNodeInfo)->OneWayLaneOffset()) * (double)5.4f);
     if (vehicle->m_nVehicleSubType == 10) {
         laneOffset = (float)(laneOffset + 1.4580000638961792);
         nextOffset = (float)(nextOffset + 1.4580000638961792);
     }
 
-    CVector target = RouteLanePosition(CarPathLinkByAddress(vehicle->m_autoPilot.m_nCurrentPathNodeInfo), currentDirection, laneOffset);
-    CVector nextTarget = RouteLanePosition(CarPathLinkByAddress(vehicle->m_autoPilot.m_nNextPathNodeInfo), nextDirection, nextOffset);
-    float x = PosOfPlaceable(v)->x - target.x;
-    float y = PosOfPlaceable(v)->y - target.y;
+    float targetX = LinkX(CarPathLinkByAddress(vehicle->m_autoPilot.m_nCurrentPathNodeInfo)) + laneOffset * currentDirectionY;
+    float targetY = LinkY(CarPathLinkByAddress(vehicle->m_autoPilot.m_nCurrentPathNodeInfo)) - laneOffset * currentDirectionX;
+    float nextTargetX = LinkX(CarPathLinkByAddress(vehicle->m_autoPilot.m_nNextPathNodeInfo)) + nextOffset * nextDirectionY;
+    float nextTargetY = LinkY(CarPathLinkByAddress(vehicle->m_autoPilot.m_nNextPathNodeInfo)) - nextOffset * nextDirectionX;
+    float x = PosOfPlaceable(v)->x - targetX;
+    float y = PosOfPlaceable(v)->y - targetY;
     float distance = sqrtf(x * x + y * y);
-    float nextX = nextTarget.x - target.x;
-    float nextY = nextTarget.y - target.y;
+    float nextX = nextTargetX - targetX;
+    float nextY = nextTargetY - targetY;
     float linkDistance = sqrtf(nextX * nextX + nextY * nextY);
     float dot = nextX * x + nextY * y;
-    if (!(5.0f <= distance && (dot <= 0.0f || 8.0f <= distance) && dot / (linkDistance * distance) <= 0.699999988079071 && vehicle->m_autoPilot.m_nCurrentPathNodeInfo != vehicle->m_autoPilot.m_nNextPathNodeInfo)) {
+    if (distance < 5.0f || (dot > 0.0f && distance < 8.0f) ||
+        dot / (distance * linkDistance) > (double)0.7f ||
+        vehicle->m_autoPilot.m_nCurrentPathNodeInfo == vehicle->m_autoPilot.m_nNextPathNodeInfo) {
         if (PickNextNodeAccordingStrategy(v)) {
             // The mission is stored as a literal in every case, not as an increment: the original's case
             // bodies differ (3 / 5 / 0x2c / 9 / 0xd / 0x10 / 0x12), so the compiler keeps one
@@ -952,26 +942,35 @@ void SteerAICarWithPhysicsFollowPath(CVehicle* vehicle, float* steer, float* gas
             *handbrake = 0;
             return;
         }
-        laneOffset = RouteLaneOffset(CarPathLinkByAddress(vehicle->m_autoPilot.m_nCurrentPathNodeInfo), v->m_autoPilot.m_nCurrentLane);
-        target = RouteLanePosition(CarPathLinkByAddress(vehicle->m_autoPilot.m_nCurrentPathNodeInfo), currentDirection, laneOffset);
-        x = target.x - PosOfPlaceable(v)->x;
-        y = target.y - PosOfPlaceable(v)->y;
+        laneOffset = (float)((v->m_autoPilot.m_nCurrentLane + CarPathLinkByAddress(vehicle->m_autoPilot.m_nCurrentPathNodeInfo)->OneWayLaneOffset()) * (double)5.4f);
+        x = LinkX(CarPathLinkByAddress(vehicle->m_autoPilot.m_nCurrentPathNodeInfo)) + laneOffset * currentDirectionY - PosOfPlaceable(v)->x;
+        y = LinkY(CarPathLinkByAddress(vehicle->m_autoPilot.m_nCurrentPathNodeInfo)) - laneOffset * currentDirectionX - PosOfPlaceable(v)->y;
         distance = sqrtf(x * x + y * y);
-        currentDirection = RouteLinkDirection(CarPathLinkByAddress(vehicle->m_autoPilot.m_nCurrentPathNodeInfo), v->m_autoPilot.field_25);
-        nextDirection = RouteLinkDirection(CarPathLinkByAddress(vehicle->m_autoPilot.m_nNextPathNodeInfo), v->m_autoPilot.field_26);
+        currentDirectionX = (float)(CarPathLinkByAddress(vehicle->m_autoPilot.m_nCurrentPathNodeInfo)->dirX * (double)0.01f * v->m_autoPilot.field_25);
+        currentDirectionY = (float)(CarPathLinkByAddress(vehicle->m_autoPilot.m_nCurrentPathNodeInfo)->dirY * (double)0.01f * v->m_autoPilot.field_25);
+        nextDirectionX = (float)(CarPathLinkByAddress(vehicle->m_autoPilot.m_nNextPathNodeInfo)->dirX * (double)0.01f * v->m_autoPilot.field_26);
+        nextDirectionY = (float)(CarPathLinkByAddress(vehicle->m_autoPilot.m_nNextPathNodeInfo)->dirY * (double)0.01f * v->m_autoPilot.field_26);
     }
 
-    target = RouteLanePosition(CarPathLinkByAddress(vehicle->m_autoPilot.m_nCurrentPathNodeInfo), currentDirection, laneOffset);
-    if (distance <= 40.0f) {
-        target.x = (float)(target.x - distance * currentDirection.x * 0.3499999940395355);
-        target.y = (float)(target.y - distance * currentDirection.y * 0.3499999940395355);
+    CVector aim;
+    aim = CVector(LinkX(CarPathLinkByAddress(vehicle->m_autoPilot.m_nCurrentPathNodeInfo)) + laneOffset * currentDirectionY,
+                  LinkY(CarPathLinkByAddress(vehicle->m_autoPilot.m_nCurrentPathNodeInfo)) - laneOffset * currentDirectionX, 0.0f);
+    aim.x = (float)(aim.x - currentDirectionX * distance * (double)0.35f);
+    aim.y = (float)(aim.y - currentDirectionY * distance * (double)0.35f);
+    if (distance > 40.0f) {
+        aim = CVector(LinkX(CarPathLinkByAddress(vehicle->m_autoPilot.m_nCurrentPathNodeInfo)) + laneOffset * currentDirectionY,
+                      LinkY(CarPathLinkByAddress(vehicle->m_autoPilot.m_nCurrentPathNodeInfo)) - laneOffset * currentDirectionX, 0.0f);
     }
-    float wantedHeading = GetATanOfXY(target.x - PosOfPlaceable(v)->x, target.y - PosOfPlaceable(v)->y);
+    float wantedHeading = GetATanOfXY(aim.x - PosOfPlaceable(v)->x, aim.y - PosOfPlaceable(v)->y);
     float heading = GetATanOfXY(forwardX, forwardY);
     char mode = v->m_autoPilot.m_nCarDrivingStyle;
     if (mode == 2 || mode == 5 || mode == 6)
         wantedHeading = AvoidSteeringObstacles((CPlaceable*)v, 0, wantedHeading, heading, 1.0f);
-    float steering = WrapSteeringAngle(wantedHeading - heading);
+    float steering = wantedHeading - heading;
+    while (steering < -PI)
+        steering = (float)(steering + TWO_PI);
+    while (steering > PI)
+        steering = (float)(steering - TWO_PI);
     float steeringLimit = FindMaxSteerAngle(v);
     if (steering < -steeringLimit)
         steering = -steeringLimit;
@@ -979,51 +978,63 @@ void SteerAICarWithPhysicsFollowPath(CVehicle* vehicle, float* steer, float* gas
         steering = steeringLimit;
     matrix = vehicle->m_matrix;
     float speed = (float)(DotProduct(v->m_vecMoveSpeed, matrix->up) * 60.0);
-    float cruise = v->m_autoPilot.m_nCruiseSpeed;
-    float trafficSpeed = 1.0f;
-    mode = v->m_autoPilot.m_nCarDrivingStyle;
-    if (mode == 0 || mode == 1 || mode == 4 || mode == 6)
-        trafficSpeed = FindMaximumSpeedForThisCarInTraffic(v) / cruise;
-    if (((mode == 0 || mode == 1 || mode == 5 || mode == 6) && ShouldCarStopForLight(v, 0))) {
-        CarHasReasonToStop(v);
-        trafficSpeed = 0.0f;
+    float trafficSpeed;
+    switch ((signed char)v->m_autoPilot.m_nCarDrivingStyle) {
+        case 0:
+        case 1:
+        case 4:
+        case 6:
+            trafficSpeed = FindMaximumSpeedForThisCarInTraffic(v) / v->m_autoPilot.m_nCruiseSpeed;
+            break;
+        default:
+            trafficSpeed = 1.0f;
+            break;
+    }
+    switch ((signed char)v->m_autoPilot.m_nCarDrivingStyle) {
+        case 0:
+        case 1:
+        case 5:
+        case 6:
+            if (ShouldCarStopForLight(v, 0)) {
+                CarHasReasonToStop(v);
+                trafficSpeed = 0.0f;
+            }
+            break;
     }
     if (ShouldCarStopForBridge(v)) {
         CarHasReasonToStop(v);
         trafficSpeed = 0.0f;
     }
 
-    laneOffset = RouteLaneOffset(CarPathLinkByAddress(vehicle->m_autoPilot.m_nCurrentPathNodeInfo), v->m_autoPilot.m_nCurrentLane);
-    target = RouteLanePosition(CarPathLinkByAddress(vehicle->m_autoPilot.m_nCurrentPathNodeInfo), currentDirection, laneOffset);
-    wantedHeading = GetATanOfXY(target.x - PosOfPlaceable(v)->x, target.y - PosOfPlaceable(v)->y);
-    float headingSpeed = FindSpeedMultiplier(wantedHeading - heading, 0.4f, 1.2f, 0.4f);
-    float currentDirectionHeading = GetATanOfXY(currentDirection.x, currentDirection.y);
-    float nextDirectionHeading = GetATanOfXY(nextDirection.x, nextDirection.y);
-    float turnSpeed = FindSpeedMultiplier(currentDirectionHeading - nextDirectionHeading, 0.1f, 1.2f, 0.4f);
+    laneOffset = (float)((v->m_autoPilot.m_nCurrentLane + CarPathLinkByAddress(vehicle->m_autoPilot.m_nCurrentPathNodeInfo)->OneWayLaneOffset()) * (double)5.4f);
+    float headingSpeed = FindSpeedMultiplier(
+        GetATanOfXY(LinkX(CarPathLinkByAddress(vehicle->m_autoPilot.m_nCurrentPathNodeInfo)) + laneOffset * currentDirectionY - PosOfPlaceable(v)->x,
+                    LinkY(CarPathLinkByAddress(vehicle->m_autoPilot.m_nCurrentPathNodeInfo)) - laneOffset * currentDirectionX - PosOfPlaceable(v)->y) - heading,
+        0.4f, 1.2f, 0.4f);
+    float turnSpeed = FindSpeedMultiplier(GetATanOfXY(currentDirectionX, currentDirectionY) - GetATanOfXY(nextDirectionX, nextDirectionY), 0.1f, 1.2f, 0.4f);
     if (40.0f < distance || v->m_autoPilot.m_nCruiseSpeed < 12)
         turnSpeed = 1.0f;
     else
         turnSpeed = (float)(1.0 - (1.0 - turnSpeed) * (1.0 - distance / 40.0));
-    if (turnSpeed < headingSpeed)
-        headingSpeed = turnSpeed;
-    if (trafficSpeed <= headingSpeed)
-        headingSpeed = trafficSpeed;
+    headingSpeed = (headingSpeed > turnSpeed ? turnSpeed : headingSpeed) > trafficSpeed
+                      ? trafficSpeed : (headingSpeed > turnSpeed ? turnSpeed : headingSpeed);
 
     float wantedSpeed = v->m_autoPilot.m_nCruiseSpeed * headingSpeed;
     float speedError = wantedSpeed - speed;
     *brake = 0.0f;
     if (wantedSpeed < 0.05000000074505806 && speedError < 0.029999999329447746) {
-        *gas = 0.0f;
         *brake = 1.0f;
-    } else if (speedError <= 0.0f) {
         *gas = 0.0f;
-        float force = (float)(-speedError / 12.0);
-        *brake = force < 0.5f ? force : 0.5f;
-    } else {
-        float force = (float)(speedError * (2.0f <= speed ? 0.125 : 0.25));
-        *gas = force < 1.0f ? force : 1.0f;
-        if (vehicle->m_nVehicleSubType == 10 && 3.0f < speedError && ((CBmx*)v)->m_fControlPedaling <= 0.0f)
+    } else if (speedError > 0.0f) {
+        if (speed < 2.0f)
+            *gas = speedError * 0.25 > 1.0 ? 1.0 : speedError * 0.25;
+        else
+            *gas = speedError * 0.125 > 1.0 ? 1.0 : speedError * 0.125;
+        if (vehicle->m_nVehicleSubType == 10 && speedError > 3.0f && ((CBmx*)v)->m_fControlPedaling <= 0.0f)
             ((CBmx*)v)->m_fControlPedaling = 10.0f;
+    } else {
+        *gas = 0.0f;
+        *brake = -speedError / 12.0 > 0.5 ? 0.5 : -speedError / 12.0;
     }
     *steer = steering;
     *handbrake = 0;
@@ -1031,10 +1042,14 @@ void SteerAICarWithPhysicsFollowPath(CVehicle* vehicle, float* steer, float* gas
         const CVector* position = PosOfPlaceable(v);
         const CVector* destination = &v->m_autoPilot.m_vecDestinationCoors;
         CVector difference = CVector(position->x - destination->x, position->y - destination->y, position->z - destination->z);
-        float remaining = difference.Magnitude();
-        if (remaining < 8.0f && fabsf(DotProduct(*position, matrix->up)) / remaining < 0.20000000298023224) {
-            v->m_autoPilot.m_nTempAction = 3;
-            vehicle->m_autoPilot.m_nTempActionTime = gTimeMs + 2000;
+        float remaining = difference.MagnitudeCall();
+        if (remaining < 8.0f) {
+            // sic: the original projects the world position, even though the distance uses the destination.
+            float forward = DotProduct(*PosOfPlaceable(v), matrix->up);
+            if ((forward < 0.0f ? -forward : forward) / remaining < (double)0.2f) {
+                v->m_autoPilot.m_nTempAction = 3;
+                vehicle->m_autoPilot.m_nTempActionTime = gTimeMs + 2000;
+            }
         }
     }
 }

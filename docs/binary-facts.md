@@ -1,5 +1,18 @@
 # What we know about gta-sa.exe (and how we know it)
 
+## Acquaintance scanning
+
+The Steam equivalent of Android's `CanJoinLARiot` at 0x620010 also rejects
+a ped in the player's group. Its call to `PedsInSameGroup` precedes the
+test for the other ped being a player. Both call targets for this extra
+check (`FindPlayerPed` and `PedsInSameGroup`) were verified by relocation.
+
+At 0x624219 the scanner skips the decision check for ped type 6. Otherwise
+it writes 0x24, 0x25, 0x27 and 0x28 to the four slots at EBP-0x48 through
+EBP-0x3c. The call to HasResponse passes the array at EBP-0x48 and a count
+of five. The fifth slot at EBP-0x38 is uninitialized, as in Android's
+FindClosestAcquaintance. The Steam code matches with a five-element array.
+
 ## Camera mode selection
 
 - Android's unit map groups the camera helpers, CCam, CIdleCam and CCamera in

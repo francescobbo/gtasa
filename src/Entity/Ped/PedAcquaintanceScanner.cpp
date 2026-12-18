@@ -42,47 +42,56 @@ bool GetIsLineOfSightClearForPed(CEntity* ped, CVector* target, CEntity* e, floa
 bool GetIsLineOfSightClear(CVector* a, CVector* b, CEntity* e);                                                                            // 0x60ed80
 // 0x623150
 bool CPedAcquaintanceScanner::Func_623150(CPed* ped, int type, CPed* other) {
+    bool added = false;
     switch (type) {
         case 0: {
             CEventAcquaintancePedRespect ev(other);
-            return ped->m_intelligence->GetEventGroup()->Add(&ev, 0) != 0;
+            added = ped->m_intelligence->GetEventGroup()->Add(&ev, 0) != 0;
+            break;
         }
         case 1: {
             CEventAcquaintancePedLike ev(other);
-            return ped->m_intelligence->GetEventGroup()->Add(&ev, 0) != 0;
+            added = ped->m_intelligence->GetEventGroup()->Add(&ev, 0) != 0;
+            break;
         }
         case 2: {
             if (other->m_pedType != 6)
-                return false;
+                break;
             CEventSeenCop ev(other);
-            return ped->m_intelligence->GetEventGroup()->Add(&ev, 0) != 0;
+            added = ped->m_intelligence->GetEventGroup()->Add(&ev, 0) != 0;
+            break;
         }
         case 3: {
             CEventAcquaintancePedDislike ev(other);
-            return ped->m_intelligence->GetEventGroup()->Add(&ev, 0) != 0;
+            added = ped->m_intelligence->GetEventGroup()->Add(&ev, 0) != 0;
+            break;
         }
         case 4: {
             float f = ped->m_intelligence->CanSeeEntityWithLights(other, 0);
-            if (!(f > 0.0f)) {
-                if (!(f < 0.0f))
-                    return false;
-                CEventAcquaintancePedHateBadlyLit lit(other, gTimeMs, other->m_matrix ? &other->m_matrix->pos : (CVector*)&other->m_placement);
-                return ped->m_intelligence->GetEventGroup()->Add(&lit, 0) != 0;
+            if (f > 0.0f) {
+                if (gCheatActive[15] || (IsPlayerInSpecialArea() && Func_620010(ped, other))) {
+                    CEventAcquaintancePedHate ev(other);
+                    CPedGroup* g = FindPedGroupOf(ped);
+                    if (g) {
+                        ev.field_e = 0x5de;
+                        added = g->intel.AddEvent(&ev);
+                    } else {
+                        ev.field_e = 1000;
+                        added = ped->m_intelligence->GetEventGroup()->Add(&ev, 0) != 0;
+                    }
+                } else {
+                    CEventAcquaintancePedHate ev(other);
+                    added = ped->m_intelligence->GetEventGroup()->Add(&ev, 0) != 0;
+                }
+            } else if (f < 0.0f) {
+                CVector pos(0.0f, 0.0f, 0.0f);
+                CEventAcquaintancePedHateBadlyLit ev(other, -1, &pos);
+                added = ped->m_intelligence->GetEventGroup()->Add(&ev, 0) != 0;
             }
-            CEventAcquaintancePedHate ev(other);
-            if (!gCheatActive[15] && (!IsPlayerInSpecialArea() || !Func_620010(ped, other)))
-                return ped->m_intelligence->GetEventGroup()->Add(&ev, 0) != 0;
-            CPedGroup* g = FindPedGroupOf(ped);
-            if (!g) {
-                ev.field_e = 1000;
-                return ped->m_intelligence->GetEventGroup()->Add(&ev, 0) != 0;
-            }
-            ev.field_e = 0x5de;
-            return g->intel.AddEvent(&ev) != 0;
+            break;
         }
-        default:
-            return false;
     }
+    return added;
 }
 
 // ---- decision makers: add (see 0x5dcab0)

@@ -214,7 +214,7 @@ void ChangeBlipScale(int, int);                                                 
 void ChangeBlipColour(unsigned handle, int colour);                                                                      // 0x5a0c80
 int PickGangCar(int);                                                                                                // 0x632290
 CAutomobile* GenerateOneEmergencyServicesCar(int modelIndex, CVector target);                                                                                             // 0x42d630
-char JoinCarWithRoadSystemGotoCoors(CEntity*, CVector*, int, int);                                                                       // 0x4317b0
+char JoinCarWithRoadSystemGotoCoors(CEntity*, CVector*, int, bool);                                                                       // 0x4317b0
 void SetUpCarOccupants(CVehicle*, int, int, int, int, int);                                                                      // 0x422980
 int GetPedTypeBit(int a0);                                                                                              // 0x6251d0
 CVehicle* CreateCar(int model, CVector pos, bool missionCleanup);                                                      // 0x434170

@@ -4,6 +4,17 @@ Source shapes that change the generated code. When a function almost matches, wa
 before touching flags (flags are settled project-wide). Addresses are examples where the
 pattern was proven.
 
+## Argument types and evaluation order in car steering
+
+At `0x434e70`, the fourth argument of `JoinCarWithRoadSystemGotoCoors`
+is a `bool`. Passing the vehicle type comparison directly gives the
+`setcc` and zero extension in the caller. Keep the calls in their
+individual mission branches and pass `FindPlayerCoors` directly in the
+player branch so MSVC schedules the flag calculation around that call.
+
+At `0x435500`, copying the speed vector and nesting `GetATanOfXY` in
+`FindSpeedMultiplier` recovered the original stack layout and x87 order.
+
 ## Shared zero tests and x87 loads in soft contact
 
 At `0x5547c0`, returning immediately after storing zero moved the entire
@@ -2069,6 +2080,16 @@ the listed end means the function is longer: 0x4a3130 (87 -> 92), 0x68cf60 (93 -
 - Single-entry loop: `do { if (hit) { ..; return; } i++; t++; } while (i < 1);` (0x4505c0).
 
 **Loops and counters**
+
+- At 0x620600 the Android source's unused array of six candidate indices
+  explains eight bytes of stack space after alignment. Storing the input
+  index alongside each accepted candidate keeps the ascending loop counter
+  even though MSVC removes the stores. Padding the task array instead
+  produces a countdown and changes the register allocation.
+- At 0x6240a0 reuse one index across the collection and targeting loops.
+  Separate declarations let the second index reuse the list parameter's slot.
+  Naming the ped type before calling GetPedTypeBit also restores the scratch
+  register order for the remaining calls.
 - An `unsigned short` / `short` / `unsigned char` counter stops unrolling and gives pointer + countdown
   (0x479fe0, 0x5d7ce0, 0x468a80, 0x45f4a0, 0x46f930). `unsigned int` against `int` swaps two init instructions (0x617520).
 - `mov eax,0xffff; add word [g],ax` = `--g` on an `unsigned short` (0x4990c0).

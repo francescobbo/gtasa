@@ -105,7 +105,7 @@ void FindIntersection2Lines(float x1, float y1, float dx1, float dy1, float x2, 
 void ClipTargetOrientationToLink(CBmx* v, unsigned short link, char dir, float* angle, float x, float y);                                                                                                    // 0x423bf0
 void FlyAIPlaneInCertainDirection(CVehicle* v);                                                                                                                                                                   // 0x424610
 void FlyAIHeliToTarget_FixedOrientation(CHeli* vehicle, float orientation, CVector target, int slowDownAtTarget); // 0x425080
-char JoinCarWithRoadSystemGotoCoors(CEntity* v, CVector* destination, int a3, int a4);                                                                                                                                    // 0x4317b0
+char JoinCarWithRoadSystemGotoCoors(CEntity* v, CVector* destination, int a3, bool a4);                                                                                                                                    // 0x4317b0
 float AvoidSteeringObstacles(CPlaceable* v, CEntity* target, float targetAngle, float curAngle, float weight);                                                                                                         // 0x4347f0
 void SteerTowardDestination(CVehicle* v, CEntity* target, float x, float y, float* steer, float* gas, float* brake, char* handbrake);                                                                                // 0x435500
 void StopPlaybackRecordedCarInSlot(int slot);                                                                                                                                                                   // 0x45dd00
@@ -257,6 +257,9 @@ bool PickNextNodeToChaseCar(CVehicle* veh_, float tx, float ty, float tz, CEntit
     return 0;
 }
 
+static inline float RoadX(const CCarPathLink* link) { return (float)(link->x * 0.125); }
+static inline float RoadY(const CCarPathLink* link) { return (float)(link->y * 0.125); }
+
 // 0x429140
 // name: Android CCarCtrl::PickNextNodeToFollowPath
 bool PickNextNodeToFollowPath(CVehicle* vehicle_) {
@@ -267,27 +270,27 @@ bool PickNextNodeToFollowPath(CVehicle* vehicle_) {
     CAutoPilotNodeAddress& previousNode = vehicle->m_autoPilot.m_endingRouteNode; // +0x398
     CAutoPilotNodeAddress& currentNode = vehicle->m_autoPilot.m_currentAddress;   // +0x390
     CAutoPilotNodeAddress& nextNode = vehicle->m_autoPilot.m_startingRouteNode;   // +0x394
-    unsigned previousNextNode = nextNode.Raw();
-    CAutoPilotNodeAddress* route = vehicle->m_autoPilot.m_aPathFindNodesInfo; // +0x3f8
+    CAutoPilotNodeAddress previousNextNode = nextNode;
     short& count = vehicle->m_autoPilot.m_nPathFindNodesCount;
     CAutoPilot* pilot = &vehicle->m_autoPilot;
-    if (count <= 0) {
+    if (count < 1) {
+        CAutoPilotNodeAddress* route = vehicle->m_autoPilot.m_aPathFindNodesInfo;
         CEntity* entity = (CEntity*)vehicle;
-        gPaths.DoPathSearch(0, *PLACEABLE_POS(entity), nextNode.Raw(), vehicle->m_autoPilot.m_vecDestinationCoors,
-                                     route, &count, 8, 0, 999999.875f, 0, 999999.875f, (vehicle->m_autoPilot.m_nCarCtrlFlags >> 6) & 1,
+        gPaths.DoPathSearch(0, *PLACEABLE_POS(entity), previousNextNode.Raw(), vehicle->m_autoPilot.m_vecDestinationCoors,
+                                     vehicle->m_autoPilot.m_aPathFindNodesInfo, &count, 8, 0, 999999.875f, 0, 999999.875f, (vehicle->m_autoPilot.m_nCarCtrlFlags >> 6) & 1,
                                      gForbiddenNode, entity->m_modelIndex == 0x21b, 0);
-        if (count <= 1)
+        if (count < 2)
             return true;
-        if (route->Raw() == nextNode.Raw())
+        if (nextNode.m_wAreaId == route->m_wAreaId && nextNode.m_wNodeId == route->m_wNodeId)
             pilot->AdvanceRoute();
-        if (route->Raw() == nextNode.Raw())
+        if (nextNode.m_wAreaId == route->m_wAreaId && nextNode.m_wNodeId == route->m_wNodeId)
             pilot->AdvanceRoute();
-        if (count <= 0)
+        if (count < 1)
             return true;
     }
     previousNode = currentNode;
     currentNode = nextNode;
-    nextNode.SetRaw(route->Raw());
+    nextNode = vehicle->m_autoPilot.m_aPathFindNodesInfo[0];
     pilot->AdvanceRoute();
     int& segmentTime = vehicle->m_autoPilot.field_10;
     vehicle->m_autoPilot.field_c += segmentTime;
@@ -299,56 +302,59 @@ bool PickNextNodeToFollowPath(CVehicle* vehicle_) {
     vehicle->m_autoPilot.field_24 = vehicle->m_autoPilot.field_25;
     vehicle->m_autoPilot.field_25 = vehicle->m_autoPilot.field_26;
 
-    unsigned area = currentNode.m_wAreaId;
-    short linkIndex = Node_42f(currentNode.Raw())->field_10;
-    for (short i = 0;; ++i) {
-        if (gPaths.m_pNodeLinks[area][linkIndex + i].Raw() == nextNode.Raw()) {
-            nextLink = gPaths.m_pNaviLinks[area][linkIndex + i];
+    short i = 0;
+    for (;;) {
+        const CAutoPilotNodeAddress& adj = gPaths.m_pNodeLinks[currentNode.m_wAreaId][Node_42f(currentNode.Raw())->field_10 + i];
+        if (adj.m_wAreaId == nextNode.m_wAreaId && adj.m_wNodeId == nextNode.m_wNodeId)
             break;
-        }
+        ++i;
     }
-    CCarPathLink* current = CarLink_42f(currentLink);
-    CCarPathLink* next = CarLink_42f(nextLink);
-    unsigned char laneCount = (unsigned char)(char)next->field_b;
-    if ((unsigned short)previousNextNode < nextNode.m_wAreaId ||
-        ((unsigned short)previousNextNode == nextNode.m_wAreaId && (previousNextNode >> 16) < nextNode.m_wNodeId)) {
+    nextLink = gPaths.m_pNaviLinks[currentNode.m_wAreaId][Node_42f(currentNode.Raw())->field_10 + i];
+    short lanes;
+    if (previousNextNode.m_wAreaId < nextNode.m_wAreaId ||
+        (previousNextNode.m_wAreaId == nextNode.m_wAreaId && previousNextNode.m_wNodeId < nextNode.m_wNodeId)) {
         vehicle->m_autoPilot.field_26 = -1;
-        laneCount >>= 3;
-    } else
+        lanes = (CarLink_42f(nextLink)->field_b >> 3) & 7;
+    } else {
         vehicle->m_autoPilot.field_26 = 1;
-    const float directionScale = 0.01f;
-    const float nodeScale = 0.125f;
-    float currentDx = (char)current->dirX * directionScale * vehicle->m_autoPilot.field_25;
-    float currentDy = (char)current->dirY * directionScale * vehicle->m_autoPilot.field_25;
-    float nextDx = (char)next->dirX * directionScale * vehicle->m_autoPilot.field_26;
-    float nextDy = vehicle->m_autoPilot.field_26 * (char)next->dirY * directionScale;
-    float currentX = current->x * nodeScale;
-    float currentY = current->y * nodeScale;
-    float nextX = next->x * nodeScale;
-    float nextY = next->y * nodeScale;
-    float dx = nextX - currentX;
-    float dy = nextY - currentY;
-    if (dx * dx + dy * dy > 256.0 && (rand() & 0x600) == 0) {
-        if (rand() < 0x3fff)
-            ++vehicle->m_autoPilot.m_nNextLane;
-        else
-            --vehicle->m_autoPilot.m_nNextLane;
+        lanes = CarLink_42f(nextLink)->field_b & 7;
     }
-    int maxLane = (laneCount & 7) - 1;
-    if (vehicle->m_autoPilot.m_nNextLane > maxLane)
-        vehicle->m_autoPilot.m_nNextLane = (char)maxLane;
-    if (vehicle->m_autoPilot.m_nNextLane < 1 || (vehicle->m_autoPilot.m_nCarCtrlFlags & 8))
+    float currentDx = CarLink_42f(currentLink)->dirX * (double)0.01f * vehicle->m_autoPilot.field_25;
+    float currentDy = CarLink_42f(currentLink)->dirY * (double)0.01f * vehicle->m_autoPilot.field_25;
+    float nextDx = CarLink_42f(nextLink)->dirX * (double)0.01f * vehicle->m_autoPilot.field_26;
+    float nextDy = CarLink_42f(nextLink)->dirY * (double)0.01f * vehicle->m_autoPilot.field_26;
+    if (lanes >= 0) {
+        // The original repeats each link lookup for both factors of the squared distance.
+        if ((RoadX(CarLink_42f(nextLink)) - RoadX(CarLink_42f(currentLink))) *
+                (RoadX(CarLink_42f(nextLink)) - RoadX(CarLink_42f(currentLink))) +
+            (RoadY(CarLink_42f(nextLink)) - RoadY(CarLink_42f(currentLink))) *
+                (RoadY(CarLink_42f(nextLink)) - RoadY(CarLink_42f(currentLink))) > 256.0 &&
+            (rand() & 0x600) == 0) {
+            if (rand() < 0x3fff)
+                ++vehicle->m_autoPilot.m_nNextLane;
+            else
+                --vehicle->m_autoPilot.m_nNextLane;
+        }
+        vehicle->m_autoPilot.m_nNextLane = vehicle->m_autoPilot.m_nNextLane < lanes - 1 ? vehicle->m_autoPilot.m_nNextLane : lanes - 1;
+        vehicle->m_autoPilot.m_nNextLane = vehicle->m_autoPilot.m_nNextLane > 0 ? vehicle->m_autoPilot.m_nNextLane : 0;
+    }
+    if (vehicle->m_autoPilot.m_nCarCtrlFlags & 8)
         vehicle->m_autoPilot.m_nNextLane = 0;
-    if (!(vehicle->m_autoPilot.m_nCarCtrlFlags & 8) && (vehicle->m_autoPilot.m_nCarCtrlFlags & 0x10))
-        vehicle->m_autoPilot.m_nNextLane = maxLane < 0 ? 0 : (char)maxLane;
+    else if (vehicle->m_autoPilot.m_nCarCtrlFlags & 0x10)
+        vehicle->m_autoPilot.m_nNextLane = lanes - 1 < 0 ? 0 : lanes - 1;
 
-    float offsetA = (float)(((char)vehicle->m_autoPilot.m_nCurrentLane + current->OneWayLaneOffset()) * (double)5.4f);
-    float offsetB = (float)((vehicle->m_autoPilot.m_nNextLane + next->OneWayLaneOffset()) * (double)5.4f);
-    const float pointA[3] = {offsetA * currentDy + currentX, currentY - offsetA * currentDx, 0.0f};
-    const float pointB[3] = {offsetB * nextDy + nextX, nextY - offsetB * nextDx, 0.0f};
-    float length = PathLengthEstimate(pointA, pointB, currentDx, currentDy, nextDx, nextDy);
+    float offsetA = (vehicle->m_autoPilot.m_nCurrentLane + CarLink_42f(currentLink)->OneWayLaneOffset()) * (double)5.4f;
+    float offsetB = (vehicle->m_autoPilot.m_nNextLane + CarLink_42f(nextLink)->OneWayLaneOffset()) * (double)5.4f;
+    const float pointA[3] = {RoadX(CarLink_42f(currentLink)) + offsetA * currentDy, RoadY(CarLink_42f(currentLink)) - offsetA * currentDx, 0.0f};
+    const float pointB[3] = {RoadX(CarLink_42f(nextLink)) + offsetB * nextDy, RoadY(CarLink_42f(nextLink)) - offsetB * nextDx, 0.0f};
+    // Steam reads the directions again after both lane-offset calls.
+    float length = PathLengthEstimate(pointA, pointB,
+        CarLink_42f(currentLink)->dirX * (double)0.01f * vehicle->m_autoPilot.field_25,
+        CarLink_42f(currentLink)->dirY * (double)0.01f * vehicle->m_autoPilot.field_25,
+        CarLink_42f(nextLink)->dirX * (double)0.01f * vehicle->m_autoPilot.field_26,
+        CarLink_42f(nextLink)->dirY * (double)0.01f * vehicle->m_autoPilot.field_26);
     segmentTime = (int)(1000.0 / vehicle->m_autoPilot.m_speed * length);
-    if (segmentTime < 11)
+    if (segmentTime <= 10)
         segmentTime = 10;
     if (gPaths.m_pPathNodes[nextNode.m_wAreaId] && Node_42f(nextNode.Raw())->f1a_hi == 2) {
         SlowVehicleAtPathNode(vehicle);

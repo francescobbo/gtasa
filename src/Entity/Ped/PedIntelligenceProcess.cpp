@@ -133,41 +133,46 @@ static CDecisionMakers* GetDecisionMakers_623cd0() {
     return gDecisionMakers;
 }
 
-// the first relation type (4..0, before prev) under which the ped reacts to other; raises it
-// through 0x623150 and restarts the timer at +0x0
-
 // 0x623b40
 void Func_623b40(CPedIntelligence* p) { gPedIntelPool->Delete(p); }
 
 
+// Inlined CTaskTimerData::Set here. Passing the start time keeps the load ahead of all three stores.
+static inline void SetScanTimer(CTaskTimerData& timer, unsigned now, int interval) {
+    timer.start = now;
+    timer.length = interval;
+    timer.set = true;
+}
+
+// the first relation type (4..0, before prev) under which the ped reacts to other; raises it
+// through 0x623150 and restarts the timer at +0x0
 // 0x623b80
 int CPedAcquaintanceScanner::Func_623b80(CPed* ped, int type, int prev, CPed* other, CPed** found, int* idx) {
     float f = ped->GetIntelligence()->CanSeeEntityWithLights(other, 0);
-    for (int i = 4; i >= 0; i--) {
-        if (i == prev)
-            return -1;
-        if (type == -1) {
-            if (i == 2 && other->m_pedType == 6)
-                goto check;
-        } else if (type != i) {
+    for (int i = 4; i >= 0 && i != prev; i--) {
+        if (type != -1 && type != i)
             continue;
+        bool related = false;
+        if (type == -1 && i == 2 && other->m_pedType == 6) {
+            related = true;
+        } else {
+            unsigned bits = ped->m_acquaintance.GetAcquaintances(i);
+            int otherType = other->m_pedType;
+            related = (GetPedTypeBit(otherType) & bits) != 0;
+            if (!related && IsPlayerInSpecialArea() && Func_620010(ped, other))
+                related = true;
         }
-        if (!(ped->m_acquaintance.GetAcquaintances(i) & GetPedTypeBit(other->m_pedType))) {
-            if (!IsPlayerInSpecialArea() || !Func_620010(ped, other))
-                continue;
-        }
-    check:
-        if (f > 0.0f || (i == 4 && f != 0.0f)) {
+        if (related && (f > 0.0f || (i == 4 && f != 0.0f))) {
             *found = other;
             *idx = i;
             if (type != -1)
                 return type;
             if (*found) {
                 bool r = Func_623150(ped, i, *found);
-                int interval = *idx == 4 && f < 0.0f ? g_945724_623 : g_945720_623;
-                m_timer.set = 1;
-                m_timer.length = interval;
-                m_timer.start = gTimeMs;
+                if (*idx == 4 && f < 0.0f)
+                    SetScanTimer(m_timer, gTimeMs, g_945724_623);
+                else
+                    SetScanTimer(m_timer, gTimeMs, g_945720_623);
                 if (r)
                     return *idx;
             }
@@ -221,7 +226,8 @@ void CPedAcquaintanceScanner::Func_6240a0(CPed* ped, int type, void* list, int n
     CPed* hits[16];
     int count = 0;
     *found = 0;
-    for (int k = 0; k < n;) {
+    int k;
+    for (k = 0; k < n;) {
         CPed* other = ((CPed**)list)[k];
         k++;
         if (!other || !other->IsAlive())
@@ -238,22 +244,23 @@ void CPedAcquaintanceScanner::Func_6240a0(CPed* ped, int type, void* list, int n
         d.Normalise();
         CMatrix* m = ped->m_matrix;
         float dot = m->up.y * d.y + m->up.x * d.x + m->up.z * d.z;
-        if (!(g_c97e7c < dot) && !(ped->m_nPedFlags & 0x100) && !(other->m_nPedFlags & 0x100))
+        if (!(dot > g_c97e7c) && !(ped->m_nPedFlags & 0x100) && !(other->m_nPedFlags & 0x100))
             continue;
         bool ok = false;
         if (type == -1 && other->m_pedType == 6)
             ok = true;
-        for (int i = 4; !ok; i--) {
-            if (i < 0) {
-                if (!IsPlayerInSpecialArea() || !Func_620010(ped, other))
-                    goto next;
-                break;
+        for (int i = 4; !ok && i >= 0; i--) {
+            if (type == -1 || type == i) {
+                unsigned bits = ped->m_acquaintance.GetAcquaintances(i);
+                int otherType = other->m_pedType;
+                if (bits & GetPedTypeBit(otherType))
+                    ok = true;
             }
-            if ((type == -1 || type == i) && (ped->m_acquaintance.GetAcquaintances(i) & GetPedTypeBit(other->m_pedType)))
-                ok = true;
         }
+        if (!ok && (!IsPlayerInSpecialArea() || !Func_620010(ped, other)))
+            continue;
         if (other->m_pedType != 6) {
-            int kinds[4];
+            int kinds[5]; // sic: HasResponse reads all five, but only four are set.
             kinds[0] = 0x24;
             kinds[1] = 0x25;
             kinds[2] = 0x27;
@@ -264,15 +271,13 @@ void CPedAcquaintanceScanner::Func_6240a0(CPed* ped, int type, void* list, int n
             }
         }
         hits[count++] = other;
-    next:;
     }
     int last = -1;
-    for (int k = 0; k < count; k++) {
+    for (k = 0; k < count; k++) {
         if (last == 4)
             continue;
         CPed* other = hits[k];
-        bool facing = !(ped->m_nPedFlags & 0x100) && !(other->m_nPedFlags & 0x100);
-        if (CanPedTargetPed(ped, other, facing))
+        if (CanPedTargetPed(ped, other, !(ped->m_nPedFlags & 0x100) && !(other->m_nPedFlags & 0x100)))
             last = Func_623b80(ped, type, last, other, found, idx);
     }
 }

@@ -4761,7 +4761,7 @@ static inline CVector* EntityPos_c7(CEntity* e) {                               
 }
 static inline int ModelParam_c7(int m) { return m < 0 ? gUsedObjects[-m].nModelIndex : m; }
 // declarations of commands 0x2c0..0x31e (worker 700_0)
-char JoinCarWithRoadSystemGotoCoors(CEntity* v, CVector* destination, int a, int water);                    // 0x4317b0
+char JoinCarWithRoadSystemGotoCoors(CEntity* v, CVector* destination, int a, bool water);                    // 0x4317b0
 bool Func_586790(CVector* pos, CZoneName name, int type);                                      // 0x586790
 float FindRoofZFor3DCoord(float x, float y, float z, bool* found);              // 0x582ad0
 unsigned int Func_5cb440();                                                               // 0x5cb440

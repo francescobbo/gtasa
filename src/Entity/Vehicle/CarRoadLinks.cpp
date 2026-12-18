@@ -1340,33 +1340,31 @@ void JoinCarWithRoadSystem(CVehicle* v) {
 // 100 at once when the start countdown (0x9e0c00) runs out; then 0x707c20, 0x702200 and every 4096 ms
 
 // 0x4317b0
-char JoinCarWithRoadSystemGotoCoors(CEntity* vehicle_, CVector* destination, int, int isBoat) {
+char JoinCarWithRoadSystemGotoCoors(CEntity* vehicle_, CVector* destination, int, bool isBoat) {
     CVehicle* v = (CVehicle*)vehicle_;
     CEntity* vehicle = (CEntity*)v;
     v->m_autoPilot.m_vecDestinationCoors = *destination;
+    gPaths.DoPathSearch(0, *PLACEABLE_POS(v), gForbiddenNode, *destination,
+                        v->m_autoPilot.m_aPathFindNodesInfo, &v->m_autoPilot.m_nPathFindNodesCount,
+                        8, 0, 999999.875f, 0, 999999.875f, (v->m_autoPilot.m_nCarCtrlFlags >> 6) & 1,
+                        gForbiddenNode, vehicle->m_modelIndex == 0x21b, (char)isBoat);
     short* count = &v->m_autoPilot.m_nPathFindNodesCount;
-    CAutoPilotNodeAddress* route = v->m_autoPilot.m_aPathFindNodesInfo;
-    gPaths.DoPathSearch(0, *(v->m_matrix ? &v->m_matrix->pos : v->m_placement.GetPos()),
-                                 gForbiddenNode, *destination,
-                                 route, count, 8, 0, 999999.875f, 0, 999999.875f,
-                                 (v->m_autoPilot.m_nCarCtrlFlags >> 6) & 1, gForbiddenNode,
-                                 vehicle->m_modelIndex == 0x21b, (char)isBoat);
-    gPaths.TrimRouteStart(*vehicle->GetPosition(), route, count);
-    if (*count <= 1) {
-        JoinCarWithRoadSystem(v);
-        *count = 0;
-        return 1;
+    gPaths.TrimRouteStart(*PLACEABLE_POS(v), v->m_autoPilot.m_aPathFindNodesInfo, count);
+    if (*count >= 2) {
+        CAutoPilot* pilot = &v->m_autoPilot;
+        v->m_autoPilot.m_endingRouteNode.m_wAreaId = 0xffff;
+        v->m_autoPilot.m_currentAddress = v->m_autoPilot.m_aPathFindNodesInfo[0];
+        pilot->AdvanceRoute();
+        v->m_autoPilot.m_startingRouteNode = v->m_autoPilot.m_aPathFindNodesInfo[0];
+        pilot->AdvanceRoute();
+        FindLinksToGoWithTheseNodes(v);
+        v->m_autoPilot.m_nCurrentLane = 0;   // +0x3b7 and +0x3b8: the two lane bytes of the old 2-byte store
+        v->m_autoPilot.m_nNextLane = 0;
+        return 0;
     }
-    CAutoPilot* pilot = &v->m_autoPilot;
-    v->m_autoPilot.m_endingRouteNode.m_wAreaId = 0xffff;
-    v->m_autoPilot.m_currentAddress.SetRaw(route[0].Raw());
-    pilot->AdvanceRoute();
-    v->m_autoPilot.m_startingRouteNode.SetRaw(route[0].Raw());
-    pilot->AdvanceRoute();
-    FindLinksToGoWithTheseNodes(v);
-    v->m_autoPilot.m_nCurrentLane = 0;   // +0x3b7 and +0x3b8: the two lane bytes of the old 2-byte store
-    v->m_autoPilot.m_nNextLane = 0;
-    return 0;
+    JoinCarWithRoadSystem(v);
+    *count = 0;
+    return 1;
 }
 
 // --- 0x431fb0 and what it calls (declarations by address; conventions from the call sites)
