@@ -21,6 +21,33 @@ Each was hit at least once while bringing up our exe (2026-11-24/25).
 | **Races with game threads** (CdStream, audio) | ~1 run in 4 hangs | timed waits / `volatile` as in the original |
 | **Stale-pointer writes** (a stack object registered somewhere and written after return) | corruption with no direct call | `GTA_WATCH` write watch, `GTA_POLL` |
 
+## Checking downcasts
+
+Run `python3 -I tools/downcastcheck.py src/Tasks src/Events src/Entity/Ped --report build/downcasts.tsv`
+or pass individual source files. The tool uses the compile database from
+`tools/clangdb.py`. It reads constant task and event IDs across the database
+and parses only the selected units with libclang. Parse failures give a
+nonzero exit status. Findings require review and leave the source untouched.
+
+- `wrong-task-cast` and `wrong-event-cast` use local type checks with unique
+  literal IDs. Simple getters that check and return the same secondary slot
+  also provide evidence. Verify which object the original passes.
+- For a manual audit, add `--audit` to include `sibling-cast` candidates.
+  These casts are omitted by default because generic pool slots and shared
+  entity views are common. The declared classes share a base and neither derives
+  from the other. Check for an earlier cast from a generic entity and for
+  original bugs marked `sic`.
+- `layout-divergence` identifies direct field accesses whose matching offsets
+  on x86 separate on x64. The x64 MSVC layout is a proxy. Verify the actual
+  port layout before diagnosing a crash. At 0x63f120, writing a gun-control
+  command through a use-gun task hits +0x38 on x86. On arm64 the incorrect
+  cast writes +0x48 (weapon info) instead of +0x54 (command).
+
+The analysis handles local pointer initializers and simple branches. It can
+miss mutations through calls, switch cases, inline header bodies, and casts
+where either class definition is unavailable. A clean report does not prove
+that a downcast is valid.
+
 ## Debugging a crash in our exe (what worked)
 
 1. `./next` log: `CRASH` with registers, or `MISSING`, or `HANG`; `GTA_DUMP=<addrs>` dumps dwords on any stop.
