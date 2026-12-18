@@ -1,5 +1,13 @@
 # What we know about gta-sa.exe (and how we know it)
 
+## Follow-path steering
+
+The destination check at 0x437c6f reloads the vehicle matrix after the
+traffic calls. It measures the difference between position and destination,
+then passes the world position itself and the matrix forward vector to
+the dot product at 0x410150. The matrix used for speed at 0x437869
+need not be kept live across the traffic calls.
+
 ## Upside-down vehicle checks
 
 The method at 0x468750 ignores its receiver. Its callers establish the

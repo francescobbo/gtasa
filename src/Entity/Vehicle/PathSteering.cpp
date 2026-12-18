@@ -976,8 +976,7 @@ void SteerAICarWithPhysicsFollowPath(CVehicle* vehicle, float* steer, float* gas
         steering = -steeringLimit;
     if (steeringLimit < steering)
         steering = steeringLimit;
-    matrix = vehicle->m_matrix;
-    float speed = (float)(DotProduct(v->m_vecMoveSpeed, matrix->up) * 60.0);
+    float speed = (float)(DotProduct(v->m_vecMoveSpeed, vehicle->m_matrix->up) * 60.0);
     float trafficSpeed;
     switch ((signed char)v->m_autoPilot.m_nCarDrivingStyle) {
         case 0:
@@ -1007,17 +1006,19 @@ void SteerAICarWithPhysicsFollowPath(CVehicle* vehicle, float* steer, float* gas
     }
 
     laneOffset = (float)((v->m_autoPilot.m_nCurrentLane + CarPathLinkByAddress(vehicle->m_autoPilot.m_nCurrentPathNodeInfo)->OneWayLaneOffset()) * (double)5.4f);
-    float headingSpeed = FindSpeedMultiplier(
-        GetATanOfXY(LinkX(CarPathLinkByAddress(vehicle->m_autoPilot.m_nCurrentPathNodeInfo)) + laneOffset * currentDirectionY - PosOfPlaceable(v)->x,
-                    LinkY(CarPathLinkByAddress(vehicle->m_autoPilot.m_nCurrentPathNodeInfo)) - laneOffset * currentDirectionX - PosOfPlaceable(v)->y) - heading,
-        0.4f, 1.2f, 0.4f);
-    float turnSpeed = FindSpeedMultiplier(GetATanOfXY(currentDirectionX, currentDirectionY) - GetATanOfXY(nextDirectionX, nextDirectionY), 0.1f, 1.2f, 0.4f);
-    if (40.0f < distance || v->m_autoPilot.m_nCruiseSpeed < 12)
+    float nodeHeading = GetATanOfXY(
+        LinkX(CarPathLinkByAddress(vehicle->m_autoPilot.m_nCurrentPathNodeInfo)) + laneOffset * currentDirectionY - PosOfPlaceable(v)->x,
+        LinkY(CarPathLinkByAddress(vehicle->m_autoPilot.m_nCurrentPathNodeInfo)) - laneOffset * currentDirectionX - PosOfPlaceable(v)->y);
+    float headingSpeed = FindSpeedMultiplier(nodeHeading - heading, 0.4f, 1.2f, 0.4f);
+    float oldHeading = GetATanOfXY(currentDirectionX, currentDirectionY);
+    float newHeading = GetATanOfXY(nextDirectionX, nextDirectionY);
+    float turnSpeed = FindSpeedMultiplier(oldHeading - newHeading, 0.1f, 1.2f, 0.4f);
+    if (distance > 40.0f || v->m_autoPilot.m_nCruiseSpeed < 12)
         turnSpeed = 1.0f;
     else
         turnSpeed = (float)(1.0 - (1.0 - turnSpeed) * (1.0 - distance / 40.0));
-    headingSpeed = (headingSpeed > turnSpeed ? turnSpeed : headingSpeed) > trafficSpeed
-                      ? trafficSpeed : (headingSpeed > turnSpeed ? turnSpeed : headingSpeed);
+    headingSpeed = (headingSpeed < turnSpeed ? headingSpeed : turnSpeed) < trafficSpeed
+                       ? (headingSpeed < turnSpeed ? headingSpeed : turnSpeed) : trafficSpeed;
 
     float wantedSpeed = v->m_autoPilot.m_nCruiseSpeed * headingSpeed;
     float speedError = wantedSpeed - speed;
@@ -1045,7 +1046,7 @@ void SteerAICarWithPhysicsFollowPath(CVehicle* vehicle, float* steer, float* gas
         float remaining = difference.MagnitudeCall();
         if (remaining < 8.0f) {
             // sic: the original projects the world position, even though the distance uses the destination.
-            float forward = DotProduct(*PosOfPlaceable(v), matrix->up);
+            float forward = DotProduct(*PosOfPlaceable(v), vehicle->m_matrix->up);
             if ((forward < 0.0f ? -forward : forward) / remaining < (double)0.2f) {
                 v->m_autoPilot.m_nTempAction = 3;
                 vehicle->m_autoPilot.m_nTempActionTime = gTimeMs + 2000;
