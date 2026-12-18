@@ -1890,8 +1890,8 @@ void Func_44d3c0() {
             g->m_nDoorState = '\0';
             g->StoreAndRemoveCarsForThisHideOut(gStoredCars[StoredCarsIndex_44b9c0((unsigned char)cVar1)], 4);
             g->RemoveCarsBlockingDoorNotInside();
+            g->m_fDoorPosition = 0.0f;
         }
-        g->m_fDoorPosition = 0.0f;
         g++;
     } while (g < gGarages + 50);
 }

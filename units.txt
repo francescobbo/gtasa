@@ -34,7 +34,7 @@
 00440e00 00443e60     46  wip   World/EntryExitManager.cpp  CEntryExit pool and helpers, ShutdownEntryExits/UpdateEntryExits (fragment of old EntryExitManager.cpp), small CPad/CWeapon/CPhysical fragments; theme name, Boundary unproven; 0x441810, 0x441cc0, 0x4428b0 and both shutdown functions (0x4437b0 and 0x443870) match
 00443e60 00446750     27  wip   World/GameLogic.cpp  game-logic state, skip, restriction checks, UpdateGameLogic; theme name, Boundary unproven (address range only); 18 of 27 match
 00446750 00449e50     37  wip   World/GangWars.cpp  gang war and zone control (address range only, theme name, Boundary unproven); 24 of 37 match
-00449e50 00450200     80  wip   World/Garages.cpp  CGarage and CStoredCar members, garage door helpers (address range, theme name, Boundary unproven). InitGarages matches (46/83 annotations). 0x44cc60 takes CVector by value (CamControl), 84.0%
+00449e50 00450200     80  wip   World/Garages.cpp  CGarage and CStoredCar members, garage door helpers (address range, theme name, Boundary unproven). InitGarages matches (46/83 annotations). 0x44cc60 takes CVector by value (CamControl), 84.0%. 0x44d3c0 resets door travel only for the hideouts it closes (branch to 0x44d443).
 00450200 004507d0     14  wip   World/OnscreenTimer.cpp  COnscreenTimer and COnscreenCounterEntry (boundary unproven), Init matches with an indexed counter loop
 004507d0 00456e70     89  wip   Path/PathFind.cpp  CPathFind members, CPathNode/CVector2D one-liners by address (theme, Boundary unproven); ComputeRoute 0x4564e0 matches; 0x450b90 AllocatePathFindInfoMem is an empty member (gPaths in ecx at 0x5d14bd and in Init1)
 00456e70 00458120      5  wip   Path/PathGridSearch.cpp  the five grid path search functions 0x456e70-0x457a40 (old PathGridSearch.cpp, kept as its own TU: inlining there matches 0x457a40 at its baseline 15.0%); 0x457a40 15.0%, not MATCH
@@ -471,7 +471,7 @@
 00665280 0066668a      6  class CTaskComplexLeaveCar  CTaskComplexLeaveCar; CreateSubTask 0x665650, CreateFirstSubTask 0x666370 and ControlSubTask 0x666580 MATCH in DragPedFromCarTasks.cpp
 0066668a 00667c00     25  wip   Tasks/TaskTypes/LeaveCarAndDriveTasks.cpp  includes CTaskSimpleCarDrive::StartAnimDoorCloseRolling (0x666e40)
 00667c00 0066a24c     39  wip   Tasks/TaskTypes/DrivePointRouteAndSeatTasks.cpp,Tasks/TaskTypes/DrivePointRouteAndSeatTasks.cpp  (2 annotated) CTaskComplexDrivePointRoute. CTaskComplexCarDrive::CreateFirstSubTask 0x669f60 at 99.4%, two exception state bytes differ.
-0066a24c 0066a6a0     11  ?     Tasks/TaskTypes/CarTaskSteeringAndGroupHelpers.cpp  vector-return helper 0x66a500 now MATCH with real CVector constructors
+0066a24c 0066a6a0     11  ?     Tasks/TaskTypes/CarTaskSteeringAndGroupHelpers.cpp  vector-return helper 0x66a500 now MATCH with real CVector constructors. Drive 0x66a300 modes 1/2 corrected from the jump table at 0x66a498.
 0066a6a0 0066a7b8      3  wip   Tasks/TaskTypes/TaskComplexGoToCarDoorAndStandStill.cpp  (1 annotated) CTaskComplexGoToCarDoorAndStandStill
 0066a7b8 0066aab0      2  ?     unit_66a7b8
 0066aab0 0066ac2a      5  wip   Tasks/TaskTypes/TaskSimpleCarAlign.cpp  (1 annotated) CTaskSimpleCarAlign

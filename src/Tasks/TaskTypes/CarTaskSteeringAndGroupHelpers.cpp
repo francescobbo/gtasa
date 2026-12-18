@@ -68,8 +68,9 @@ CTask* CTaskComplexDriveToPoint::Drive(CPed* ped) {
     }
     switch (this->field_30) {
         case 0: GetCarToGoToCoors(veh, target, m_CarDrivingStyle, 0); break;
-        case 1: GetCarToGoToCoorsStraightLine(veh, target, m_CarDrivingStyle, 0); break;
-        case 2: GetCarToGoToCoorsAccurate(veh, target, m_CarDrivingStyle, 0); break;
+        // The jump table at 0x66a498 orders these two cases opposite to their code addresses.
+        case 1: GetCarToGoToCoorsAccurate(veh, target, m_CarDrivingStyle, 0); break;
+        case 2: GetCarToGoToCoorsStraightLine(veh, target, m_CarDrivingStyle, 0); break;
         case 3: GetCarToGoToCoorsRacing(veh, target, m_CarDrivingStyle, 0); break;
     }
     return ret;

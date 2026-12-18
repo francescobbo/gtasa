@@ -954,3 +954,13 @@ comparison against compiled objects.
 - Command 2137 passes 10.0f from 0x8a1f80 to the walk-alongside task.
   In commands 2161 and 2162 the unsigned word at 0xabb8f4 counts
   remaining parameter words, two per switch entry.
+
+## Garage cleanup and scripted driving
+
+- At 0x44d3c0, both an excluded garage type and a zero door state jump to
+  0x44d443, past the store to door position at 0x44d440. Clearing that field
+  for all garages saves open respray shops with a closed door transform.
+- The jump table at 0x66a498 dispatches drive modes 0 through 3 to
+  0x66a414, 0x66a456, 0x66a435 and 0x66a477 respectively. Mode 1 calls
+  0x41e040 (road routing), mode 2 calls 0x41df00 (straight line).
+  CESAR1 uses mode 1 in both 0x05d1 commands after recording 172.
