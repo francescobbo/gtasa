@@ -1109,7 +1109,7 @@ typedef char CTaskComplexFollowLeaderInFormation_size_check[sizeof(CTaskComplexF
 
 class CTaskComplexFollowNodeRoute : public CTaskComplex { // vtable 0x8bb28c
 public:
-    CTaskComplexFollowNodeRoute(int moveState, CVector* target, float r1, float r2, float r3, char a, int time, char b); // 0x698990
+    CTaskComplexFollowNodeRoute(int moveState, CVector* target, float r1, float r2, float r3, unsigned char a, int time, unsigned char b); // 0x698990
     ~CTaskComplexFollowNodeRoute();
     int GetTaskType();
     CTask* Clone();                                                                         // 0x69bb60
@@ -1729,7 +1729,7 @@ public:
     CTask* Clone();                              // 0x6433d0
     ~CTaskComplexKillPedOnFoot();
     int GetTaskType();
-    CTaskComplexKillPedOnFoot(CPed* target, int a, int b, int c, int d, char e); // 0x640c70
+    CTaskComplexKillPedOnFoot(CPed* target, int a, int b, int c, int d, int e); // 0x640c70
     CTask* CreateSubTask(int type, CPed* ped);                                            // 0x646740 builds the sub task of a type
     unsigned char field_c;                                                              // +0xc flags (bit 2 set, bits 3-6 cleared by the ctor)
     char pad_d[0x3];
@@ -2929,8 +2929,8 @@ typedef char CTaskComplexWalkRoundBuildingAttempt_size_check[sizeof(CTaskComplex
 
 class CTaskComplexWalkRoundCar : public CTaskComplex { // vtable 0x8ba414
 public:
-    CTaskComplexWalkRoundCar(char moveState, CVector* target, CVehicle* car,
-                             bool adjustTarget, unsigned char side); // 0x67a7e0
+    CTaskComplexWalkRoundCar(int moveState, CVector* target, CVehicle* car,
+                             bool adjustTarget, int side);           // 0x67a7e0
     void SetCar(CVehicle* car, int side);                            // 0x67a8c0; reads only the low byte
     CTask* FollowRoute(CPed* ped);                                   // 0x67a900
     float BuildRoute(CPed* ped);                                     // 0x67ab70

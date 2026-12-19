@@ -265,7 +265,7 @@ void COnscreenTimerEntry::Process() {
                 *(unsigned int*)(gScriptSpace + m_nVarId) = 0;
                 m_nVarId = 0;
                 this->m_szDescriptionTextKey[0] = 0;
-                this->m_szDisplayedText[0] = 0;
+                this->m_bEnabled = 0; // the original clears the enabled byte (+0x38), not the displayed text (0x450306)
                 return;
             }
             if (((unsigned int)(iVar2 / 1000) < m_nClockBeepCountdownSecs) && (gCamera.m_WideScreenOn == '\0')) {

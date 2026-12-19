@@ -33,7 +33,7 @@ public:
     union {
         char field_0[6];
         struct {
-            unsigned short m_nNumSpheres, m_nNumBoxes, m_nNumTriangles;
+            short m_nNumSpheres, m_nNumBoxes, m_nNumTriangles; // signed: the original loads them with movsx
         }; // +0x0/+0x2/+0x4
     };
     signed char m_nNoOfLines;   // +0x6 record count (0x552e30); name: Android CCollisionData::m_nNoOfLines (union with m_nNoOfDisks)

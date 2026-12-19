@@ -445,7 +445,7 @@ int CreatePoliceChase(CVehicle* leader, int carRating, unsigned nodeAddress) { /
             veh->m_vecMoveSpeed.y = fwd[1] * k;
             veh->m_vecMoveSpeed.z = fwd[2] * k;
             SetUpCarOccupants(veh, carRating, 2, 1, 1, 99);
-            *((CPlaceable*)police)->m_matrix = *((CPlaceable*)veh)->m_matrix; // 0x42e412: ecx = police's matrix (the draft passed police itself)
+            static_cast<CMatrix&>(*((CPlaceable*)police)->m_matrix) = *((CPlaceable*)veh)->m_matrix; /* base copy only: the CMatrixLink links stay */ // 0x42e412: ecx = police's matrix (the draft passed police itself)
             ((CPlaceable*)police)->SetPosnV(&pos);
             police->m_vecMoveSpeed.x = veh->m_vecMoveSpeed.x;
             police->m_vecMoveSpeed.y = veh->m_vecMoveSpeed.y;
@@ -527,7 +527,7 @@ char CreateConvoy(CVehicle* leader, int carRating) {
                     veh->m_vecMoveSpeed.y = fwd[1] * k;
                     veh->m_vecMoveSpeed.z = fwd[2] * k;
                 }
-                *((CPlaceable*)car)->m_matrix = *((CPlaceable*)veh)->m_matrix; // the draft passed car itself as the destination (this) of 0x5b1e10
+                static_cast<CMatrix&>(*((CPlaceable*)car)->m_matrix) = *((CPlaceable*)veh)->m_matrix; // CMatrix::operator= (0x5b1e10) only: assigning the CMatrixLink would copy owner/prev/next (+0x48..+0x50) and corrupt the matrix list // the draft passed car itself as the destination (this) of 0x5b1e10
                 float* cp2 = PositionAsFloats((CPlaceable*)car);
                 cp2[0] = pos.x;
                 cp2[1] = pos.y;

@@ -541,7 +541,7 @@ void CTrain::FindPositionOnTrackFromCoors() {
                 float sp = sqrt(ms[1] * ms[1] + ms[0] * ms[0] + ms[2] * ms[2]);
                 this->m_fTrainSpeed = sp;
                 bool fwd = dx * ms[0] + ms[1] * dy + ms[2] * 0.0f > 0.0f;
-                if ((field_5b8 >> 6 & 1) == fwd)
+                if (((unsigned char)field_5b8 >> 6 & 1) == fwd)
                     this->m_fTrainSpeed = -sp;
                 return;
             }
@@ -1130,7 +1130,7 @@ void CTrain::AddNearbyPedAsRandomPassenger() {
         if ((id == 0x2bd || (id = ped->GetTaskType(), id == 0x2bc)) && ((CTaskComplexEnterCar*)ped)->m_Car == train)
             return;
     }
-    int mode = (this->field_5b8 >> 6) & 1;
+    int mode = ((unsigned char)this->field_5b8 >> 6) & 1;
     unsigned char b5cb = this->m_nPassengerCounts;
     if ((b5cb & 0xf) == (b5cb >> 4))
         return;

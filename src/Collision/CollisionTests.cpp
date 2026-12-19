@@ -676,7 +676,7 @@ bool TestLineTriangle_412580(const float* l, const CCompressedVector* verts, con
     int u, v; // projection: the two axes kept
     float p0, p1;
     bool swap;
-    switch (((const char*)pl)[8]) {
+    switch (((const unsigned char*)pl)[8]) { // unsigned: the original loads the plane's axis byte with movzx
         case 0:
             u = 1;
             v = 2;
@@ -760,7 +760,7 @@ bool ProcessLineTriangle_412b10(const float* l, const CCompressedVector* verts, 
     int u, v; // projection: the two axes kept
     float p0, p1;
     bool swap;
-    switch (((const char*)pl)[8]) {
+    switch (((const unsigned char*)pl)[8]) { // unsigned: the original loads the plane's axis byte with movzx
         case 0:
             u = 1;
             v = 2;
@@ -2786,7 +2786,7 @@ bool ProcessVerticalLineTriangle_413180(const float* l, const CCompressedVector*
     float t = (((d - l[0] * nx) - l[1] * ny) - l[2] * nz) / ((l[6] - l[2]) * nz);
     float pz = (l[6] - l[2]) * t + l[2];
     float p0, p1, a0, a1, b0, b1, c0, c1;
-    switch (((const char*)pl)[8]) {
+    switch (((const unsigned char*)pl)[8]) { // unsigned: the original loads the plane's axis byte with movzx
         case 0:
             p0 = py;
             p1 = pz;

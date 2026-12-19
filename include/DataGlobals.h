@@ -181,8 +181,8 @@ extern unsigned short gNumPoliceRestarts; // 0xabac10
 extern unsigned short g_abb8e8; // 0xabb8e8
 extern unsigned short g_abb8f4; // 0xabb8f4
 extern short gNumberOfScriptCheckpoints; // 0xabb9f8
-extern short gMessageWidth; // 0xabc4d0
-extern short gMessageCentre; // 0xabc4d4
+extern unsigned short gMessageWidth; // 0xabc4d0
+extern unsigned short gMessageCentre; // 0xabc4d4
 extern int gbCineyCamProcessedOnFrame; // 0xbfc07c
 // .data / .bss of the vehicle code (Vehicle.cpp)
 extern unsigned short TOWTRUCK_HOIST_DOWN_LIMIT; // 0x94a3f4

@@ -72,7 +72,7 @@ bool CTaskSimpleDead::ProcessPed(CPed* p) {
             ped->CreateDeadPedWeaponPickups();
             ped->CreateDeadPedMoney();
         }
-        CEventDeadPed ev(ped, (field_c >> 1) & 1, m_TimeOfDeathMs);
+        CEventDeadPed ev(ped, ((unsigned char)field_c >> 1) & 1, m_TimeOfDeathMs);
         GetEventGlobalGroup()->Add(&ev, false);
         CAccidentManager::GetInstance()->ReportAccident(ped);
     }

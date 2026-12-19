@@ -590,7 +590,7 @@ void RegisterStreak(intptr_t id, unsigned char r, unsigned char g, unsigned char
 // the player's melee weapon trail (weapon types 5, 2 and 8): two points of the weapon object's frame
 // 0x74f7e0
 void Func_74f7e0(int weaponType) {
-    static CMatrix m; // (its guarded init clears +0x40 / +0x44; zero in .bss anyway)
+    static CMatrix m; // 0xced1a0 (guard bit at 0xced1f8; its guarded init clears +0x50 / +0x54, zero in .bss anyway)
     if (!FindPlayerPed(-1) || !FindPlayerPed(-1)->m_pWeaponObject)
         return;
     RwObject* obj = (RwObject*)FindPlayerPed(-1)->m_pWeaponObject;

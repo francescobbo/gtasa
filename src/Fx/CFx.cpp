@@ -956,7 +956,7 @@ CStuntJumpPool::CStuntJumpPool(unsigned count, int unused) {
     ownsArrays = true;
     size = count;
     firstFree = -1;
-    for (unsigned i = 0; i < count; i++) {
+    for (int i = 0; i < (int)count; i++) { // signed: the original tests the count with `jle` (0x4a2c92)
         flags[i].id = 0; // sic: the flag byte is or-ed, then and-ed, with 0x80: it ends as 0x80 (free, counter 0)
         flags[i].free = 1;
     }

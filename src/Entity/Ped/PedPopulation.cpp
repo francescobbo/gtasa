@@ -2021,8 +2021,8 @@ bool AddToPopulation(float near1, float near2, float far1, float far2) {
     if (!gPaths.GeneratePedCreationCoors(player.x, player.y, r1, r2, r3, r4, &pos, &nodeA, &nodeB, &dir, cops, 0))
         return underBudget;
     {
-        unsigned char db = gPaths.m_pPathNodes[(unsigned short)nodeB][nodeB >> 16].f1a_lo;
-        unsigned char da = gPaths.m_pPathNodes[(unsigned short)nodeA][nodeA >> 16].f1a_lo;
+        unsigned char db = gPaths.m_pPathNodes[(unsigned short)nodeB][(unsigned)nodeB >> 16].f1a_lo;
+        unsigned char da = gPaths.m_pPathNodes[(unsigned short)nodeA][(unsigned)nodeA >> 16].f1a_lo;
         unsigned char d = da < db ? da : db;
         if ((rand() & 0xf) > d)
             return underBudget;
@@ -2731,12 +2731,12 @@ bool CanJeerAtStripper(int modelId) {
 // 0x62f910
 int CIdList::PickLeastUsedModel(int limit) {
     CIdList* list = this;
-    short sVar1;
+    int sVar1;
     int iVar2;
     int iVar3;
     int iVar4;
     int iVar5;
-    short sVar6;
+    int sVar6;
     int local_c;
 
     iVar4 = 0;

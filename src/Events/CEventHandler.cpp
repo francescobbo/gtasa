@@ -344,7 +344,7 @@ void CEventHandler::ComputeSexyPedResponse(CEvent* ev, CTask* active, CTask* sim
     CPed* other = ((CEventSexyPed*)ev)->m_SexyPed;
     if (!other)
         return;
-    short r = ((CEventSexyPed*)ev)->field_e;
+    int r = ((CEventSexyPed*)ev)->field_e;
     if (r == 200) {
         m_EventResponseTask = 0;
     } else if (r == 0x4bc) {
@@ -409,7 +409,7 @@ void CEventHandler::ComputePedThreatBadlyLitResponse(CEvent* ev, CTask* active, 
     CPed* by = ((CEventAcquaintancePedHateBadlyLit*)ev)->m_AcquaintancePed;
     if (!by)
         return;
-    short r = ((CEventAcquaintancePedHateBadlyLit*)ev)->field_e;
+    int r = ((CEventAcquaintancePedHateBadlyLit*)ev)->field_e;
     if (r == 200) {
         m_EventResponseTask = 0;
     } else if (r == 0x3a7) {
@@ -424,7 +424,7 @@ void CEventHandler::ComputePedThreatBadlyLitResponse(CEvent* ev, CTask* active, 
 void CEventHandler::ComputePedSoundQuietResponse(CEvent* ev, CTask* active, CTask* simplest) {
     if (!ev->GetSourceEntity())
         return;
-    short r = ((CEventSoundQuiet*)ev)->field_e;
+    int r = ((CEventSoundQuiet*)ev)->field_e;
     if (r == 200) {
         m_EventResponseTask = 0;
     } else if (r == 0x3a7) {
@@ -678,7 +678,7 @@ void CEventHandler::ComputeVehicleDiedResponse(CEvent* ev, CTask* active, CTask*
 
 // 0x4c3a80
 void CEventHandler::ComputeLowHealthResponse(CEvent* ev, CTask* active, CTask* simplest) {
-    short r = ((CEventHealthLow*)ev)->field_e;
+    int r = ((CEventHealthLow*)ev)->field_e;
     if (r == 200) {
         m_EventResponseTask = 0;
     } else if (r == 0x201) {
@@ -691,7 +691,7 @@ void CEventHandler::ComputeLowHealthResponse(CEvent* ev, CTask* active, CTask* s
 // the same for another event
 // 0x4c3b40
 void CEventHandler::ComputeReallyLowHealthResponse(CEvent* ev, CTask* active, CTask* simplest) {
-    short r = ((CEventHealthReallyLow*)ev)->field_e;
+    int r = ((CEventHealthReallyLow*)ev)->field_e;
     if (r == 200) {
         m_EventResponseTask = 0;
     } else if (r == 0x201) {
@@ -1042,7 +1042,7 @@ void CEventHandler::ComputePotentialWalkIntoFireResponse(CEvent* ev, CTask* acti
 // gun aimed at the ped (the source GetSourceEntity): duck (0x137) unless already ducking
 // 0x4c5050
 void CEventHandler::ComputeShotFiredWhizzedByResponse(CEvent* ev, CTask* active, CTask* simplest) {
-    short r = ((CEventGunShotWhizzedBy*)ev)->field_e;
+    int r = ((CEventGunShotWhizzedBy*)ev)->field_e;
     if (!ev->GetSourceEntity())
         return;
     if (r != 200) {
@@ -1077,7 +1077,7 @@ void CEventHandler::ComputeAreaCodesResponse(CEvent* ev, CTask* active, CTask* s
 
 // 0x4c51c0
 void CEventHandler::ComputeFireNearbyResponse(CEvent* ev, CTask* active, CTask* simplest) {
-    short r = ((CEventFireNearby*)ev)->field_e;
+    int r = ((CEventFireNearby*)ev)->field_e;
     if (r == 200) {
         m_EventResponseTask = 0;
     } else if (r == 0x25c) {
@@ -1095,7 +1095,7 @@ void CEventHandler::ComputeFireNearbyResponse(CEvent* ev, CTask* active, CTask* 
 // 0x4c5260
 void CEventHandler::ComputeSeenCopResponse(CEvent* ev, CTask* active, CTask* simplest) {
     CPed* other = ((CEventSeenCop*)ev)->m_AcquaintancePed;
-    short r = ((CEventSeenCop*)ev)->field_e;
+    int r = ((CEventSeenCop*)ev)->field_e;
     if (!other)
         return;
     if (r == 200) {
@@ -1147,7 +1147,7 @@ void CEventHandler::ComputeDangerResponse(CEvent* ev, CTask* active, CTask* simp
         return;
     CPed* me = ped;
     CTask* t;
-    short r = ((CEventDanger*)ev)->field_e;
+    int r = ((CEventDanger*)ev)->field_e;
     if (r == 0x2d6) {
         if (me->m_nPedFlags & 0x100) {
             if (!me->m_pVehicle->IsDriver(me)) {

@@ -534,7 +534,7 @@ void FlyAIPlaneInCertainDirection(CVehicle* obj) {
     float fVar1, fVar2, fVar3, fVar4, fVar5, fVar7, fVar9, fVar10, fVar15, local8, local10, local_c, p1;
     bool bVar8;
     int iVar14;
-    unsigned uVar13;
+    int uVar13; // signed: the original halves it with cdq/sub/sar (0x424779)
     unsigned short f20 = v->m_randomSeed;
     if ((f20 + gTimeMs) % 1000 < (gPrevTimeInMs + f20) % 1000) {
         fVar15 = GetATanOfXY(v->m_matrix->up.x, v->m_matrix->up.y);
@@ -564,8 +564,8 @@ void FlyAIPlaneInCertainDirection(CVehicle* obj) {
         do {
             uVar13 = 1;
             do {
-                if ((uVar13 & 1) == 0) fVar1 = (float)(int)(uVar13 / 2) * -0.2617993950843811;
-                else fVar1 = (float)(int)(uVar13 / 2) * 0.2617993950843811;
+                if ((uVar13 & 1) == 0) fVar1 = (float)(uVar13 / 2) * -0.2617993950843811;
+                else fVar1 = (float)(uVar13 / 2) * 0.2617993950843811;
                 bool inside = true; // the probe lies between the two bounds
                 if (0.0f <= fVar1 || fVar1 <= p1) inside = (fVar1 > 0.0f && p1 > fVar1);
                 bool take = (iVar14 == 0) ? inside : (iVar14 == 1 && !inside);

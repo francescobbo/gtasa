@@ -374,7 +374,8 @@ unsigned short AddGarage_44a0c0(float x1, float y1, float z1, float x2, float y2
 // ped path node line: "a b c x y z r f f f f rad flag" (the 4 ints after r are flags/ids)
 // 0x5ce880
 void LoadPedPathNode_5ce880(const char* l, int id, int i) {
-    int a0, a1, a2, a3, a4, a5, a6, flag = 0;
+    int a0, a1, a2, a3, a4, a5, flag = 0;
+    unsigned a6; // unsigned: the original shifts it with shr (0x5ce8fb, 0x5ceabb)
     float x, y, z, r, rad = 1.0f;
     sscanf(l, "%d %d %d %f %f %f %f %d %d %d %d %f %d",
            &a0, &a1, &a2, &x, &y, &z, &r, &a3, &a4, &a5, &a6, &rad, &flag);
@@ -391,7 +392,8 @@ void LoadPedPathNode_5ce880(const char* l, int id, int i) {
 // car path node line: same layout; the water flag comes from the caller
 // 0x5cea20
 void LoadCarPathNode_5cea20(const char* l, int id, int i, bool water) {
-    int a0, a1, a2, a3, a4, a5, a6, flag = 0;
+    int a0, a1, a2, a3, a4, a5, flag = 0;
+    unsigned a6; // unsigned: the original shifts it with shr (0x5ce8fb, 0x5ceabb)
     float x, y, z, r, rad = 1.0f;
     sscanf(l, "%d %d %d %f %f %f %f %d %d %d %d %f %d",
            &a0, &a1, &a2, &x, &y, &z, &r, &a3, &a4, &a5, &a6, &rad, &flag);

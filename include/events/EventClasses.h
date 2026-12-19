@@ -51,9 +51,9 @@ public:
 
 class CEventAcquaintancePedHateBadlyLit : public CEventAcquaintancePed { // vtable 0x8b7814
 public:
-    CEventAcquaintancePedHateBadlyLit(CPed* ped, int time, CVector* pos); // 0x61b440
+    CEventAcquaintancePedHateBadlyLit(CPed* ped, int time, CVector* pos); // 0x61b440, inline definition in AcquaintancePedHateBadlyLitInline.h
     CEvent* CloneEditable();                                                     // 0x61b4d0
-    ~CEventAcquaintancePedHateBadlyLit();                                        // 0x61b4b0
+    ~CEventAcquaintancePedHateBadlyLit() {}                                      // inlined; out-of-line copy 0x61b4b0
     int GetEventType();
     int GetEventPriority();
     bool CanBeInterruptedBySameEvent();
@@ -536,7 +536,7 @@ public:
     int GetLifeTime();
     bool IsCriminalEvent();
     float GetLocalSoundLevel();
-    CEventKnockOffBike(CEntity* bike, CVector* a, CVector* b, float f24, float f28, unsigned char c36,
+    CEventKnockOffBike(CEntity* bike, CVector* a, CVector* b, float f24, float f28, int c36,
                        unsigned char c34, int i2c, CEntity* ped, bool bit0, bool bit1); // 0x4b7600
     CVector field_c;                                                                        // +0xc
     CVector field_18;                                                                       // +0x18
@@ -550,7 +550,7 @@ public:
     unsigned char field_34;                                                                 // +0x34
     unsigned char field_35_b0 : 1, field_35_b1 : 1;                                         // +0x35
     signed char field_36;                                                                   // +0x36
-    unsigned char field_37;                                                                 // +0x37
+    signed char field_37;                                                                   // +0x37 (movsx in 0x4b7850)
     CEntity* field_38;                                                                  // +0x38
 };
 

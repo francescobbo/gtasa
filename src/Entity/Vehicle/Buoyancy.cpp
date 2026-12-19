@@ -214,7 +214,7 @@ void CBuoyancy::PreCalcSetup(CPhysical* entity, float param_3_f) {
         }
         goto LAB_006f7239;
     }
-    switch ((unsigned short)param_2->m_modelIndex) {
+    switch (param_2->m_modelIndex) {
         case 0x1be:
             fVar2 = 0.9f;
             m_vecBoundingMax.y = m_vecBoundingMax.y * fVar2;
@@ -355,7 +355,7 @@ bool CBuoyancy::ProcessBuoyancyBoat(CVehicle* vehicle, float buoyancy, CVector* 
             float inv = 1.0f / (MellowNormal + 1.0f);
             float w[3] = {inv * v0, v1 * inv, inv * v2};
             (void)c4;
-            switch ((unsigned short)p2->m_modelIndex) {
+            switch (p2->m_modelIndex) {
                 case 0x1be:
                 case 0x1c4:
                 case 0x1ed:

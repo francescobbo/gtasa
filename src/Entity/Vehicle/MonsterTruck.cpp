@@ -10,7 +10,7 @@
 
 float fWheelExtensionRate = 0.1f; // 0x94b3a8 name: Android fWheelExtensionRate (MonsterTruck .data order)
 float gMonsterWheelPushForce = -0.05f; // 0x94b3e0 (name from use)
-float gMonsterWheelPushForceUnused = 0.05f; // 0x94b3e4 (no reader found; the positive twin of gMonsterWheelPushForce)
+float gMonsterWheelDamageScale = 0.05f; // 0x94b3e4 (name from use: the factor of the damage a wheel contact below 0.5 compression does to the other vehicle, 0x6fd3de)
 
 // 0x6fc670
 bool CMonsterTruck::SetUpWheelColModel(CColModel* colModel) { return false; }
@@ -670,7 +670,7 @@ void CMonsterTruck::ProcessSuspension() {
         CVehicle* vehicle = (CVehicle*)entity;
         CColPoint* col = &this->m_wheelColPoint[i];
         if (compression < 0.5f) {
-            vehicle->VehicleDamage((1.0f - compression) * this->m_mass,
+            vehicle->VehicleDamage((1.0f - compression) * gMonsterWheelDamageScale * this->m_mass,
                                    col->field_24[0], this, &col->point, &col->normal, 49);
         }
 

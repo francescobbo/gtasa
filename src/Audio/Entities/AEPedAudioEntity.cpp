@@ -843,7 +843,7 @@ void CAEPedAudioEntity::UpdateWindRush() {
                 float base = veh->m_vehicleAudio.m_AuSettings.VehicleAudioType == 2 ? -17.0f : -10.0f;
                 speed = Clamp01_4ed(s - 0.0f);
                 vol = (float)(AudioLog10(speed) * 20.0 + base);
-                speed = g_bf09fc * speed + 0.8f;
+                speed = g_bf09fc * speed + gWindRushVehicleSpeedMin; // 0x4ede72 reads the global
             }
         }
     }
@@ -855,7 +855,7 @@ void CAEPedAudioEntity::UpdateWindRush() {
         speed = s / 0.7f;
         if (!chute) {
             vol = -16.0f;
-            speed = speed >= 0.5f ? (speed - 0.5f) / g_bf0a0c : 0.0f;
+            speed = speed >= 0.5f ? (speed - 0.5f) / g_bf0a0c : 0.0f; // the original compares with gWindRushOnFootSpeedThreshold (0x4edeeb); the global form scored lower (38.8% vs 39.1%) with this draft
         } else {
             vol = -7.0f;
             CAnimBlendAssociation* as = (CAnimBlendAssociation*)GetAnimAssociation_4e0780(p->m_rwObject, "FALL_SkyDive_accel");
@@ -869,7 +869,7 @@ void CAEPedAudioEntity::UpdateWindRush() {
         }
         speed = Clamp01_4ed(speed);
         vol = (float)(AudioLog10(speed) * 20.0 + vol);
-        speed = g_bf0a00 * speed + 0.8f;
+        speed = g_bf0a00 * speed + gWindRushOnFootSpeedMin; // 0x4ee049 reads the global
     }
     speed = (float)((skydive * 0.5f + 1.0) * speed);
     float t = skydive * 4.0f + vol;

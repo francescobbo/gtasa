@@ -2175,7 +2175,7 @@ void UpdateClumpAnim(RwObject* clump, float ts, bool onScreen) {
     }
     nodes[n] = 0;
     data->frames->flags |= 0x80;
-    bool resetKeys = (data->frames->flags >> 5) & 1;
+    bool resetKeys = ((char)data->frames->flags >> 5) & 1; // char: the original loads the flags with movsx (0x4dd769)
     if (data->frames->flags & 0x40) {
         if (IsSkinned_4dd(clump))
             data->ForAllFrames(FrameUpdateCompressedCB_4dd0a0, list);
@@ -2993,9 +2993,11 @@ bool CAnimBlendNode::UpdateTime() {
 
 // 0x4db9f0
 void CAnimBlendAssociation::UpdateTimeStep(float timeStep, float oneOverTotalTime) {
-    if (flags & 1) {
+    // the original reads the low flag byte only (test byte [this+0x2e])
+    unsigned char* lowFlags = (unsigned char*)&flags;
+    if (*lowFlags & 1) {
         float timeScale;
-        if (!(flags & 0x20))
+        if (!((*lowFlags >> 5) & 1))
             timeScale = speed;
         else
             timeScale = hier->totalTime * oneOverTotalTime;

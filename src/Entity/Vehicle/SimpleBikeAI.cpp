@@ -1,4 +1,5 @@
 // Boundary: unproven: objmap low confidence; simple bike AI (UpdateSimpleBikeAI, 556 lines) with its vehicle/placeable helpers.
+#define CEVENT_ADD_EVENT_OUT_OF_LINE // 0x41cda0 is this unit's out-of-line copy
 
 #include "Common.h"
 #include <stdlib.h>
@@ -101,9 +102,8 @@ void CPedIntelligence::AddTaskDefault(CTask* task, int force) {
 
 // Field offsets follow the original object layout.
 // 0x41cda0
-void CPedIntelligence::AddEvent(CEvent* event, bool forcePersistence) {
-    GetEventGroup()->Add(event, forcePersistence);
-    return;
+CEvent* CPedIntelligence::AddEvent(CEvent* event, bool forcePersistence) {
+    return GetEventGroup()->Add(event, forcePersistence);
 }
 
 // 0x41cd90

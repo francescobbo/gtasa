@@ -1764,7 +1764,7 @@ int Func_5f68d0(CPPTriPlant* p, int count, RpAtomic** atomics, int a3) {
         float lf = (float)p->intensity;
         if (!(lf < 255.0))
             lf = 255.0f;
-        unsigned light = (unsigned short)(int)lf;
+        int light = (unsigned short)(int)lf; // int: the original shifts the products with sar (0x5f6ae4)
         unsigned char c[4];
         c[0] = (unsigned char)((p->colour[0] * light) >> 8);
         c[2] = (unsigned char)((p->colour[2] * light) >> 8);

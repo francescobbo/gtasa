@@ -757,7 +757,7 @@ void CAutomobile::ProcessCarWheelPair(int w1, int w2, float steer, CVector* spee
             float s = (float)(Min(1.0f, q) * f);
             CVector force = (this->m_steerAngle * s) * m_matrix->right;
             ApplyTurnForce(points[w1], force); // sic: argument order as the original
-        } else if (!(this->m_nHandlingFlags & 0x80000) && gHandlingMgr.m_aVehicleHandling[hid].m_transmissionData.m_nDriveType != 'F') {
+        } else if (!(this->m_nHandlingFlags & 0x80000) && gHandlingMgr.HasRearWheelDrive(hid)) { // 0x6cde70: drive type != 'F'
             traction = traction * this->m_fTireTemperature;
         }
     }
@@ -827,7 +827,7 @@ void CAutomobile::ProcessCarWheelPair(int w1, int w2, float steer, CVector* spee
     }
     if (!front && !(this->m_nHandlingFlags & 0x80000)) {
         if (this->m_doingBurnout && driven && (this->m_WheelStates[1] == 1 || this->m_WheelStates[3] == 1)) {
-            this->m_fTireTemperature = gTimeStep * 0.0010000000474974513 + this->m_fTireTemperature;
+            this->m_fTireTemperature = GetTimeStepOutOfLine() * 0.0010000000474974513 + this->m_fTireTemperature;
             if (3.0 < this->m_fTireTemperature)
                 this->m_fTireTemperature = 3.0f;
         } else if (1.0 < this->m_fTireTemperature) {
@@ -849,7 +849,7 @@ void CAutomobile::ProcessCarWheelPair(int w1, int w2, float steer, CVector* spee
             } else if (*spin < 1.0) {
                 *spin = *spin - 0.1f;
             }
-            this->m_wheelRotation[w] = gTimeStep * *spin + this->m_wheelRotation[w];
+            this->m_wheelRotation[w] = GetTimeStepOutOfLine() * *spin + this->m_wheelRotation[w];
         }
     }
 }
@@ -2291,6 +2291,8 @@ float gMiscTiltSmoothing = 0.95f; // 0x94a514 (name from use: per-step blend of 
 float gMiscTiltLimit = 0.5235988f; // 0x94a518 (name from use: 30 degrees, cap of the tilt)
 int gSuspensionMiscNodes4[4] = {20, 22, 21, 23}; // 0x94a504 frame nodes (0x238 / 0x1b2) (name from use: frame nodes moved with the 4 suspension lines (models 0x238 / 0x1b2))
 int gSuspensionMiscNodes3[3] = {21, 0, 22}; // 0x94a51c frame nodes (0x1a8) (name from use: frame nodes moved with the suspension lines (model 0x1a8))
+float g_94a528 = 0.2f; // 0x94a528 (max suspension depth; read from a writable global in the original, never written)
+float g_94a52c = 0.1f; // 0x94a52c (the original reads this threshold from a writable global; never written)
 
 // 0x6d8e40
 void CAutomobile::PreRender() {
@@ -2942,7 +2944,7 @@ int CAutomobile::ProcessEntityCollision(CEntity* other, CColPoint* cps) {
             float adj = (1.0f - k) * this->m_fWheelsSuspensionCompressionPrev[i] + k;
             if (!(adj <= oldRatios[i]))
                 adj = oldRatios[i];
-            if (!(0.1f < (adj - this->m_fWheelsSuspensionCompression[i]) * this->m_aSuspensionLineLength[i]))
+            if (!(g_94a52c < (adj - this->m_fWheelsSuspensionCompression[i]) * this->m_aSuspensionLineLength[i]))
                 continue;
             if (m_damageManager.GetWheelStatus(i))
                 continue;
@@ -2952,8 +2954,8 @@ int CAutomobile::ProcessEntityCollision(CEntity* other, CColPoint* cps) {
                 continue;
             out->Assign(&this->m_wheelColPoint[i]);
             float d = (adj - this->m_fWheelsSuspensionCompression[i]) * this->m_aSuspensionLineLength[i] - gWheelSinkOffset;
-            if (0.2f < d)
-                d = 0.2f;
+            if (g_94a528 < d)
+                d = g_94a528;
             CMatrix* mt = m_matrix;
             float fs = fabsf(mt->up.y * m_vecMoveSpeed.y + m_vecMoveSpeed.x * mt->up.x + mt->up.z * m_vecMoveSpeed.z);
             if (0.3f < fs)
@@ -6168,7 +6170,7 @@ void CAutomobile::BlowUpCarCutSceneNoExtras(int a0, int a1, int a2, int a3) {
     char param_4 = (char)a2;
     if ((this->m_vehicleFlagBytes[2] & 0x20) == 0) return;
     if (this->m_nVehicleSubType == 4 && (this->m_typeStatus & 0xf8) != 0) {
-        switch (this->m_autoPilot.m_nCarMission) {
+        switch ((signed char)this->m_autoPilot.m_nCarMission) /* the original loads it signed (movsx) */ {
             case 0x16:
             case 0x23:
             case 0x24:

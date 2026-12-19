@@ -7,6 +7,9 @@
 // Car transmission (handling +0x2c): 6 gears of 12 bytes {velocity, f4, f8}, gear count at
 // +0x4a, max velocity at +0x58, value at +0x60. Gear speeds spread over the range.
 
+// the original reads 0.5f from a writable global (read here, never written)
+float g_94b9d0 = 0.5f; // 0x94b9d0
+
 // 0x70a220
 CTransmission::CTransmission() {}
 // 0x70a230
@@ -16,7 +19,7 @@ void CTransmission::InitGears() {
     memset(this, 0, 0x48);
     unsigned char n = m_nNumberOfGears;
     float inv = 1.0f / (int)n;
-    float t1 = 0.5f * inv * this->m_MaxVelocity;
+    float t1 = g_94b9d0 * inv * this->m_MaxVelocity;
     float t2 = this->m_MaxVelocity - t1;
     for (unsigned char i = 1; i <= n; i++) {
         float* g = &m_aGears[i].MaxVelocity;

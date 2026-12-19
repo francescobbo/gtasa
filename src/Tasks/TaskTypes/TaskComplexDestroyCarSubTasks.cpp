@@ -566,13 +566,13 @@ CTask* CTaskComplexKillPedOnFootArmed::ControlSubTask(CPed* p) {
         d.y = tf[1] - pf[1];
         d.z = tf[2] - pf[2];
         if (d.MagnitudeSqr() <= 400.0) {                                      // 0x8a4060 = 400.0; unordered skips
-            if (RandomRange(0, 100) < m_duckChancePerc) {
+            if ((unsigned)RandomRange(0, 100) < (unsigned)m_duckChancePerc) {
                 p->m_intelligence->SetTaskDuckSecondary((unsigned short)m_lengthOfDuck);
             }
         }
         field_28 = gTimeMs;
     } else if ((m_duckingConditions & 1) != 0 && m_bShotFiredByPlayer != 0) {
-        if (RandomRange(0, 100) < m_duckChancePerc) {
+        if ((unsigned)RandomRange(0, 100) < (unsigned)m_duckChancePerc) {
             if (p->m_intelligence->GetTaskDuck(1) != 0) {
                 ((CTaskSimpleDuck*)p->m_intelligence->GetTaskDuck(1))->RestartTimer((unsigned short)m_lengthOfDuck);
             } else {

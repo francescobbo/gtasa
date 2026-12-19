@@ -292,8 +292,8 @@ unsigned char g_9435be = 1; // 0x9435be
 // Android CTheScripts statics; gAllowScriptedFixedCameraCollision: Android, same name. Proof: the setting script
 // commands (SET_MESSAGE_FORMATTING 0x912, ENABLE_CRANE_CONTROLS 0x898, DRAW_*_BEFORE_FADE 0xa2c/0xa2d,
 // ALLOW_FIXED_CAMERA_COLLISION 0x9ec) and CTheScripts::Init's stores
-short gMessageWidth;             // 0xabc4d0
-short gMessageCentre;             // 0xabc4d4
+unsigned short gMessageWidth;    // 0xabc4d0 unsigned: 0x5989a1 loads it with movzx
+unsigned short gMessageCentre;   // 0xabc4d4 unsigned: 0x5989de loads it with movzx
 extern char g_c41b12_p2;           // 0xc41b12
 char gAllowScriptedFixedCameraCollision;              // 0xbfc061
 int gForcedCarModel;        // 0xabbe10

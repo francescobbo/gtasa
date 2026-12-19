@@ -1799,8 +1799,14 @@ CTask* CTaskComplexKillPedOnFoot::CreateNextSubTask(CPed* p) {
         if (ped->m_pedType == 6 && ((CCopPed*)ped)->m_bDontPursuit) {
             CWanted* wanted = FindPlayerWanted(-1);
             if (wanted->m_ChanceOnRoadBlock > 0) {
-                return new CTaskComplexKillPedOnFootArmed(
+                CTaskComplexKillPedOnFootArmed* armed = new CTaskComplexKillPedOnFootArmed(
                     m_PedToKill, m_PedFlags, m_ActionDelay, m_ActionChance, m_Competence);
+                armed->m_aimImmediate = (field_c >> 4) & 1; // sic: no null check, as in 0x64c58a
+                field_c &= ~0x10;
+                timer_start = gTimeMs; // 0x64c591: the timer is armed for 2000 ms
+                timer_duration = 2000;
+                timer_started = 1;
+                return armed;
             }
             CTaskSimpleStandStill still(0, 0, 0, 8.0f);
             still.ProcessPed(ped);

@@ -986,10 +986,10 @@ CTask* CTaskComplexGangLeader::ControlSubTask(CPed* p) {
             timer_28.set = 1;
         }
     }
-    short model = held->m_modelIndex;
-    if (model == (short)gModelId_93ffb0)
+    int model = held->m_modelIndex;
+    if (model == gModelId_93ffb0)
         ped->Say(0x17, 0, 0.2f, 0, 0, 0);
-    else if (model == (short)gModelId)
+    else if (model == gModelId)
         ped->Say(200, 0, 0.2f, 0, 0, 0);
     if ((&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x4bb))
         return m_pSubTask;
@@ -1006,9 +1006,9 @@ CTask* CTaskComplexGangLeader::ControlSubTask(CPed* p) {
     CPed* partner = FindGroupChatPartner(ped, m_Gang);
     if (!partner || partner->GetHeldEntity() || partner->m_weapons[partner->m_currentWeaponSlot].type)
         return m_pSubTask;
-    if (model == (short)gModelId_93ffb0)
+    if (model == gModelId_93ffb0)
         partner->Say(0x18, 0, 1.0f, 0, 0, 0);
-    else if (model == (short)gModelId)
+    else if (model == gModelId)
         partner->Say(0xc9, 0, 1.0f, 0, 0, 0);
     CEventPassObject ev(ped, false);
     partner->m_intelligence->GetEventGroup()->Add(&ev, 0);

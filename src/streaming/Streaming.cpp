@@ -1290,7 +1290,7 @@ void RequestSpecialModel(int id, const char* name, int flags) {
     unsigned oldKey = mi->m_nKey;
     mi->m_nKey = HashKeyUpper(name);
     CBaseModelInfo* other = 0;
-    for (int i = 0; i < 20000; i++) {
+    for (int i = 0; i < 1000; i++) { // only the first 1000 slots (0xb12818..0xb137b8, unrolled by 5 at 0x40a325)
         CBaseModelInfo* m = gModelInfos[i];
         if (m && m->m_nKey == oldKey)
             other = m;

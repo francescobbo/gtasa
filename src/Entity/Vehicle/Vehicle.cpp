@@ -5599,7 +5599,7 @@ void CVehicle::InflictDamage(CEntity* damager, int weaponType, float damage, CVe
         damage = damage * 0.4000000059604645;
     }
     if (m_fHealth > 0.0f) {
-        m_vehicleAudio.m_Sound.field_2_lo = (char)weaponType;
+        m_nLastWeaponDamageType = (char)weaponType; // +0x508 (0x71207f); this wrote the audio entity's byte at +0x142 before
         if (damager) {
             m_pLastDamageEntity = damager;
             damager->RegisterReference(&m_pLastDamageEntity);

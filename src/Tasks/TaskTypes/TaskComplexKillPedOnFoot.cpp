@@ -482,7 +482,7 @@ CTask* CTaskComplexReactToAttack::CreateSubTask(int type) {
 }
 
 // 0x640c70
-CTaskComplexKillPedOnFoot::CTaskComplexKillPedOnFoot(CPed* target, int a, int b, int c, int d, char e) {
+CTaskComplexKillPedOnFoot::CTaskComplexKillPedOnFoot(CPed* target, int a, int b, int c, int d, int e) {
     field_c = (field_c & 0x8f) | 4;
     m_PedToKill = target;
     m_PedFlags = b;
@@ -1870,7 +1870,7 @@ CTask* CTaskComplexReactToAttack::Clone() {
 
 // 0x6433d0
 CTask* CTaskComplexKillPedOnFoot::Clone() {
-    CTaskComplexKillPedOnFoot* t = new CTaskComplexKillPedOnFoot(m_PedToKill, m_Time, m_PedFlags, m_ActionDelay, m_ActionChance, *(signed char*)&m_Competence);
+    CTaskComplexKillPedOnFoot* t = new CTaskComplexKillPedOnFoot(m_PedToKill, m_Time, m_PedFlags, m_ActionDelay, m_ActionChance, m_Competence);
     struct KillFlagsBits {
         unsigned char pad : 4;
         unsigned char b4 : 1;

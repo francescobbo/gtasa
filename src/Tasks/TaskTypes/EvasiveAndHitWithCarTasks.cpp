@@ -481,8 +481,8 @@ bool CTaskSimpleHurtPedWithCar::ProcessPed(CPed* p) {
 }
 
 // 0x67a7e0
-CTaskComplexWalkRoundCar::CTaskComplexWalkRoundCar(char moveState, CVector* target, CVehicle* car,
-                                                   bool adjustTarget, unsigned char side)
+CTaskComplexWalkRoundCar::CTaskComplexWalkRoundCar(int moveState, CVector* target, CVehicle* car,
+                                                   bool adjustTarget, int side)
     : m_MoveState(moveState), m_TargetPt(*target), m_Veh(car), field_24(0), field_28(0),
       field_2c(0), field_2d(0), m_EnterCarStartTime(-1) {
     field_d = (field_d & 0xfc) | (int)adjustTarget;

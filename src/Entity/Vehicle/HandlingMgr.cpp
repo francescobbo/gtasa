@@ -166,11 +166,12 @@ void __stdcall Func_6f8540(tHandlingData* o) {
 void CHandlingMgr::ConvertDataToGameUnits(tHandlingData* p) {
     tHandlingData* car = p;
     int gears = car->m_nPercentSubmerged & 0xff; // sic: the name of the local is Ghidra's; +0x20 is the percent submerged
-    float a = car->m_transmissionData.m_EngineAcceleration * 0.0004f;
+    // the two scale factors are writable globals in the original (0x94b354, 0x94b358: read, never written)
+    float a = car->m_transmissionData.m_EngineAcceleration * gTractionBase_Door;
     car->m_transmissionData.m_EngineAcceleration = a;
-    float b = car->m_transmissionData.m_MaxVelocity * 0.00555556f;
+    float b = car->m_transmissionData.m_MaxVelocity * g_94b358_6f3;
     car->m_transmissionData.m_MaxVelocity = b;
-    car->m_fBrakeDeceleration *= 0.0004f;
+    car->m_fBrakeDeceleration *= gTractionBase_Door;
     car->m_fMassRecpr = 1.0f / car->m_fMass;
     car->m_fBuoyancyConstant = (float)(car->m_fMass * 0.008f * 100.0 / gears);
     car->m_fCollisionDamageMultiplier = (float)(car->m_fCollisionDamageMultiplier * 2000.0 / car->m_fMass);

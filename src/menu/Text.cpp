@@ -229,7 +229,7 @@ void InsertNumbers(const char* s, int n0, int n1, int n2, int n3, int n4, int n5
         *out = 0;
         return;
     }
-    char k = 0;
+    unsigned char k = 0; // unsigned: the original extends it with movzx before the switch (0x6cba7e)
     char num[12], gxt[12];
     sprintf(num, "%d", n0);
     size_t n = strlen(num);

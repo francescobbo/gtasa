@@ -72,7 +72,7 @@ CTask* CTaskComplexKillPedOnFootStealth::ControlSubTask(CPed* p) {
     }
 
     if (this->field_44 != -1) {
-        if (gTimeMs - this->field_44 > 5000) {
+        if ((int)(gTimeMs - this->field_44) > 5000) {
             p->Say(0xce, 0, 1.0f, 0, 0, 0);
             if (-9999.9f < this->target_pos.z && m_pSubTask && m_pSubTask->GetTaskType() != 0x3a7 &&
                 m_pSubTask->MakeAbortable(p, 1, 0))

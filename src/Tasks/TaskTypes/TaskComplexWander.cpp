@@ -959,7 +959,7 @@ CTask* CTaskComplexInvestigateDisturbance::CreateFirstSubTask(CPed* p) {
     else
         gIkMgr.LookAt("TaskInvDisturb", p, 0, 5000, -1, &m_pos, 0, 0.25f, 500, 3, 0);
     if (m_entity == 0)
-        return new CTaskComplexTurnToFaceEntityOrCoord((CEntity*)at, 3.0f, 0.2f);
+        return new CTaskComplexTurnToFaceEntityOrCoord(at, 3.0f, 0.2f);
     return new CTaskComplexTurnToFaceEntityOrCoord(m_entity, 3.0f, 0.2f);
 }
 
@@ -1247,7 +1247,7 @@ CTaskComplexFollowPointRoute::CTaskComplexFollowPointRoute(int moveState, const 
 }
 
 // 0x698990
-CTaskComplexFollowNodeRoute::CTaskComplexFollowNodeRoute(int moveState, CVector* target, float r1, float r2, float r3, char a, int time, char b) {
+CTaskComplexFollowNodeRoute::CTaskComplexFollowNodeRoute(int moveState, CVector* target, float r1, float r2, float r3, unsigned char a, int time, unsigned char b) {
     this->m_TargetPt = *target;
     this->m_TargetTolerance = r1;
     this->m_SlowDownDist = r2;

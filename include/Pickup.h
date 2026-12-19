@@ -60,7 +60,7 @@ public:
     int m_nAmmo;              // +0x8
     int m_nRegenerationTime;             // +0xc
     CompressedLargeVector m_vecPos; // +0x10 position (1/8 units)
-    short m_nMoneyPerDay;           // +0x16
+    unsigned short m_nMoneyPerDay;  // +0x16 unsigned: the original loads it with movzx (0x45baa0)
     short m_nModelIndex;   // +0x18
     unsigned short m_nReferenceIndex;    // +0x1a reference (a handle is ref << 16 | index)
     unsigned char m_nPickupType;    // +0x1c

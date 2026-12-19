@@ -584,10 +584,10 @@ void tReplayVehicleBlock::ExtractVehicleUpdateData(CAutomobile* v, float a1) {
             v->m_fWheelsSuspensionCompression[k] = (float)(int)wheelsSuspensionCompression[k] / 50.0f;
             v->m_wheelRotation[k] = (float)(int)this->wheelRotation[k] / 40.764328f;
         }
-        v->m_doors[2].m_prevAngle = (float)(int)(signed char)angleDoorLF / 20.222929f;
-        v->m_doors[3].m_prevAngle = (float)(int)(signed char)angleDoorRF / 20.222929f;
-        v->m_doors[2].m_angVel = v->m_doors[2].m_prevAngle;
-        v->m_doors[3].m_angVel = v->m_doors[3].m_prevAngle;
+        v->m_doors[2].m_angle = (float)(int)(signed char)angleDoorLF / 20.222929f; // the angle (+0xc), copied to the previous angle (0x4603b0..0x4603da); this wrote +0x10 / +0x14
+        v->m_doors[3].m_angle = (float)(int)(signed char)angleDoorRF / 20.222929f;
+        v->m_doors[2].m_prevAngle = v->m_doors[2].m_angle;
+        v->m_doors[3].m_prevAngle = v->m_doors[3].m_angle;
         if (angleDoorLF != 0)
             v->m_damageManager.m_aDoorsStatus[2] = 1;
         if (angleDoorRF != 0)
@@ -1997,7 +1997,7 @@ unsigned int PlayBackThisFrame(tReplayCursor* param_1, float param_2, unsigned i
                         RequestModel(model, 0);
                     } else {
                         CVehicle* v = 0;
-                        switch ((char)rec->vehicleSubType) {
+                        switch (rec->vehicleSubType) { // unsigned byte: the original loads it with movzx (0x463ce0)
                             case 0: {
                                 v = (CVehicle*)new (slot << 8) CAutomobile(model, 2, true);
                                 break;

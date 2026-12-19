@@ -718,12 +718,10 @@ void CTaskSimpleSwim::ProcessSwimmingResistance(CPed* ped) {
 
 // name: Android CTaskSimpleSwim::ApplyRollAndPitch(CPed*)
 // 0x6b7940
-// Draft, not matched. Places the swim camera/ped frame for the climb: the task's climb point and
-// heading (+0x24, +0x28, +0x2c, +0x30) go to the ped's frame (+0x48c), then the view starts (0x5b1xxx matrix work).
-// The CMatrix temporaries and their destructor calls are not tied to objects here.
+// The frame passed to RotateTorso is at ped +0x48c (m_apBones starts at +0x488).
 void CTaskSimpleSwim::ApplyRollAndPitch(CPed* ped) {
     float ang[2] = {this->m_fAimingRotation, this->m_fUpperTorsoRotationX};
-    ped->m_pedIK.RotateTorso(ped->m_apBones[4], ang, false);
+    ped->m_pedIK.RotateTorso(ped->m_apBones[1], ang, false);
     RwObject* root = ped->m_rwObject;
     RwMatrix* frame = root ? &root->parent->modelling : 0;
     CMatrix A(frame, false); // the constructor at 5b2770

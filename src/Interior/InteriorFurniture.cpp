@@ -50,7 +50,7 @@ CEntity* Interior_c::Func_5a82c0(Furniture_c* param_1, int param_2, int param_3,
         m0.SetTranslate(fx, fy, 0.0f);
         CMatrix m1; // [ebp-0x1d0]
         m1.SetUnity();
-        int b = cfg->m_nMaxAng;
+        int b = (unsigned char)cfg->m_nMaxAng; // unsigned: the original loads it with movzx (0x5a83f2)
         int r = rand() & 0xffff;
         float t = (float)(r * 3.0517578125e-05);                     // [ebp-0x10]
         float v = (float)(2 * b) * t;                                 // 2b * t, truncated below (_ftol)

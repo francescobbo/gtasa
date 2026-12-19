@@ -63,6 +63,7 @@ CTask* CTaskComplexGoToBoatSteeringWheel::CreateFirstSubTask(CPed* p0) {
     return CreateSubTask_674(this, 0x387);
 }
 
+extern float g_947f40; // 0x947f40
 bool Func_675960(CPed* ped, CVehicle* vehicle, unsigned startTime, CTask* sub); // 0x675960
 // 0x674b00
 CTask* CTaskComplexGoToBoatSteeringWheel::ControlSubTask(CPed* p0) {
@@ -534,7 +535,7 @@ bool Func_675960(CPed* ped, CVehicle* vehicle, unsigned startTime, CTask* sub) {
     if (instant) {
         if (pad->MeleeAttackJustDown(false))
             return true;
-    } else if (!(500.0f < (float)(gTimeMs - startTime)))
+    } else if (!(g_947f40 < (float)(gTimeMs - startTime)))
         return false;
     float x = (float)pad->GetPedWalkLeftRight();
     float y = (float)pad->GetPedWalkUpDown();
@@ -886,6 +887,7 @@ void Func_6767e0(CPed* ped, CVehicle* veh, int type, bool b) {
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
 float g_9479c0 = 0.0004f; // 0x9479c0
+float g_947f40 = 500.0f; // 0x947f40 (read from a writable global in the original, never written)
 // puts the ped straight into the vehicle (as driver, or into the door's seat), with its drive task
 // 0x676970
 bool PutPedIntoVehicle(CPed* ped, CVehicle* veh, int door, bool driver) {

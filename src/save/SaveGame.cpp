@@ -2099,13 +2099,13 @@ bool Func_5f0570() {
 // 0x5f06a0
 bool Func_5f06a0() {
     int count = 0;
-    int size = gObjectPool->size;
-    for (int i = 0; i < size; i++) {
+    unsigned size = gObjectPool->size; // unsigned: the original tests the loops with `jbe`/`ja` (0x5f06bb)
+    for (unsigned i = 0; i < size; i++) {
         if (!gObjectPool->flags[i].free && &gObjectPool->objects[i] && gObjectPool->objects[i].m_objectType == 2)
             count++;
     }
     Func_5eccb0(&count, 4);
-    for (int i = 0; i < size; i++) {
+    for (unsigned i = 0; i < size; i++) {
         if (gObjectPool->flags[i].free)
             continue;
         CObject* o = &gObjectPool->objects[i];

@@ -19,7 +19,7 @@ public:
     CEntryExit* m_entryExit; // +0x20 saved as its pool index + 1 (gta-reversed m_pEntryExit)
     char m_nBlipSprite;      // +0x24 (plain char: the code sign-extends the three bytes)
     char m_flags;            // +0x25 bit 1 cleared while saving unless the type is 4 or 5
-    char m_type;             // +0x26 bits 2..5 the type
+    unsigned char m_type;    // +0x26 bits 2..5 the type (unsigned: 0x5a5c8a loads it with movzx and shifts right)
     char pad_27;
 };
 typedef char tRadarTrace_size_check[sizeof(tRadarTrace) == 0x28 || sizeof(void*) != 4 ? 1 : -1];

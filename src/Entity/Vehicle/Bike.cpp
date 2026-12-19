@@ -301,7 +301,9 @@ CBike::CBike(int model, unsigned char createdBy) : CVehicle(createdBy) {
     if (modelInfo->m_nVehicleType == 9) {
         int group = modelInfo->GetAnimFileIndex();
         int anim = gAnimBlocks[group].groupId;
-        this->m_rideAnimGroup = anim >= 2 && anim <= 6 ? anim : 2;
+        this->m_rideAnimGroup = anim;
+        if (anim < 2 || anim > 6)
+            this->m_rideAnimGroup = 2;
     }
     this->m_fireTimer = 0.0f;
     this->m_nVehicleSubType = this->m_nVehicleType = 9;

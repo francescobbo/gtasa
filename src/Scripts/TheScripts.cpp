@@ -10123,7 +10123,7 @@ void ScriptDebugCircle2D(float x, float y, float rx, float ry, unsigned int colo
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(9, (void*)(intptr_t)2);
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, (void*)(intptr_t)0);
 
-    int highlight = (int)((gTimeMs >> 6) & 0xf);
+    short highlight = (short)((gTimeMs >> 6) & 0xf); // short: the original sign-extends it with movsx (0x48b1e1)
     int c = (int)color;
     int r = (c >> 24) & 0xff;
     int g = (c >> 16) & 0xff;

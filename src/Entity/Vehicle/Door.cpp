@@ -232,7 +232,7 @@ bool CDoor::ProcessImpact(CAutomobile* automobile, CVector* previousMove, CVecto
     CVector delta = movement - (turning + *previousMove);
     CMatrix matrix(*automobile->m_matrix);
 
-    unsigned directionFlag = m_dirn & 0xf;
+    unsigned directionFlag = (unsigned char)m_dirn & 0xf; // the original reads only the low byte (0x6f60a2)
     float impulse = delta.x;
     CVector direction;
     if (directionFlag <= 5) {

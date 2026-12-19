@@ -133,7 +133,7 @@ CTask* CTaskComplexDie::CreateFirstSubTask(CPed* p) {
     }
     int direction[3]; // The constructor copies the three components as words.
     memcpy(direction, &v, sizeof(direction));
-    return new CTaskComplexFallToDeath((unsigned char)m_nFallToDeathDir, direction, (unsigned char)((m_nFlags >> 2) & 1), 0);
+    return new CTaskComplexFallToDeath((unsigned char)m_nFallToDeathDir, direction, (unsigned char)(((unsigned)m_nFlags >> 2) & 1), 0);
 }
 
 // deleting dtor: annotated here because this unit emits the class's vtable

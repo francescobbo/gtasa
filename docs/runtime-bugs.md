@@ -21,6 +21,30 @@ Each was hit at least once while bringing up our exe (2026-11-24/25).
 | **Races with game threads** (CdStream, audio) | ~1 run in 4 hangs | timed waits / `volatile` as in the original |
 | **Stale-pointer writes** (a stack object registered somewhere and written after return) | corruption with no direct call | `GTA_WATCH` write watch, `GTA_POLL` |
 
+## Checking constructor initialization
+
+Run `python3 -I tools/ctorcheck.py src/Tasks/TaskTypes/TaskGoToPoint.cpp`
+or pass directories. Use `--all` for all annotated constructors. The tool uses
+the Steam executable, `build/functions.tsv`, MSVC and GNU objdump. It caches
+objects under `build/ctorcheck/obj`. For an inline definition that only emits
+in a caller, include that caller's unit with its constructor annotations or
+use `--all`. Only exact decorated names can resolve across units.
+
+`PARTIAL` fails the check when a Steam store and a reconstructed store at
+the same offset cover some of the same bits but our constructor leaves
+other bits untouched. Read the missing mask relative to the reported offset.
+For example, at 0x63d9d8 Steam writes 0x100 to a dword at +8. A word store
+of 0x100 misses mask 0xffff0000, leaving the flags at +0xa and +0xb stale.
+Check the original instruction, the class layout and any inline copies.
+Use named fields for the missing initializers.
+
+`--audit` adds unmatched stores without failing on them. A loop with a
+different induction variable or an out-of-line base constructor can account
+for an entire group. The check tracks direct stores through aliases of
+`this`, simple flag masks and forward branches. It combines writes across
+paths, skips back edges and does not follow calls. It can miss conditional
+initialization, indexed writes, or a store of the wrong value.
+
 ## Checking downcasts
 
 Run `python3 -I tools/downcastcheck.py src/Tasks src/Events src/Entity/Ped --report build/downcasts.tsv`
@@ -47,6 +71,37 @@ The analysis handles local pointer initializers and simple branches. It can
 miss mutations through calls, switch cases, inline header bodies, and casts
 where either class definition is unavailable. A clean report does not prove
 that a downcast is valid.
+
+## Checking the memory footprint of non-matching functions
+
+A non-matching function can differ in order, registers and stack slots and still be right. It cannot touch
+other memory. Two tools compare the footprint with the original, order-free. Both skip MATCH functions,
+run in seconds on cached objects, and exit 1 on any row not in their baseline
+(`tools/accesscheck-baseline.txt`, `tools/globalcheck-baseline.txt`: `0xADDR KIND  # reason`; a real
+difference is fixed in the source, never baselined).
+
+`python3 -I tools/accesscheck.py [--file SRC] [--addr 0x..]` follows `this` and pointer arguments:
+
+- `WRITE` / `NOWRITE`: ours stores to a byte of an object that the original never stores to, or the reverse
+  (a wrong field, an assignment in a test, a lost initializer, a store through the wrong object).
+- `FIELD`: ours reads a byte the original never names.
+- `SIGNFIELD` / `SIGN`: a field is loaded with `movsx` by one side and `movzx` by the other (the field type has
+  the wrong signedness: a -1 index or count then reads other memory). A `movzx` followed only by a 16-bit use
+  (`cmp ax, cx`) or by `movsx r, ax` is not a difference.
+- `STRIDE`: the `imul` constants differ (records walked at the wrong size).
+- `FAR`: ours uses a displacement far beyond all of the original's (typed-pointer arithmetic such as
+  `(CBike*)p + 0x384`, which scales by `sizeof`).
+
+`python3 -I tools/globalcheck.py` does the same for the writable globals (`.data`, `.bss`), by declared object:
+
+- `OWRITE`: the original writes a global that ours never names (a lost state update).
+- `WWRITE`: ours writes a global that the original only reads, or never names (a wrong target).
+- `GREAD` / `GLOST`: ours reads a global that the original never names / the reverse.
+
+Rows marked `[calls: ...]` have a callee that one side inlines (`build/calldiff.tsv`): the accesses moved,
+review them last. Known false positives: a member function that the original calls on a global singleton
+reads that global where ours uses `this`; a bitfield store of another width; a register that lost its tag
+after a call. Each row names the original's instruction address. Unit tests: `tools/tests/test_accesscheck.py`.
 
 ## Debugging a crash in our exe (what worked)
 

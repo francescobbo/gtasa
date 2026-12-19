@@ -148,7 +148,7 @@ float gZaxis[3] = {0.0f, 0.0f, 1.0f}; // 0x9465e8 name: Android skeleton.cpp sta
 // 0x6374d0
 // Draft: string calls go through DAT_00d23664 slots, assumed to be strcpy/strlen/strcat/sprintf (unverified).
 int Func_6374d0(const char* param_1) {
-    char sep = Func_779500();
+    unsigned char sep = Func_779500(); // unsigned: the original passes it with movzx (0x637592)
     char name[1024];
     char name2[1024];
     char local_93f584[16];

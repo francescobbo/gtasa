@@ -2370,7 +2370,7 @@ void CTaskSimpleCarCloseDoorFromOutside::StartAnim_6709e0(CPed* ped) {
         CPad* padp = sel == 0 ? CPad::GetPad(0) : sel == 1 ? CPad::GetPad(1)
                                                      : (CPad*)p; // sic: draft, the asm reuses the parameter slot here
         unsigned char flagB = 0;
-        if (veh->m_nVehicleType == 0 && ((CAutomobile*)veh)->m_damageManager.GetEngineStatus() >= 0xe1)
+        if (veh->m_nVehicleType == 0 && (unsigned)((CAutomobile*)veh)->m_damageManager.GetEngineStatus() >= 0xe1)
             flagB = 1;
         bool stick = padp->NewState.LeftStickX != 0 || padp->NewState.LeftStickY != 0 || padp->NewState.DPadUp != 0 || padp->NewState.DPadDown != 0 || padp->NewState.DPadLeft != 0;
         bool c1 = padp->DisablePlayerControls == 0 && veh->m_nDoorLock != 6 &&

@@ -100,7 +100,7 @@ float gWindTable_93f6f8[16] = {1.0f, 0.5f, 0.2f, 0.7f, 0.4f, 1.0f, 0.5f, 0.3f, 0
 // the plants' wind bending: an interpolated table walk in strong wind, a slow sine otherwise
 // 0x5f70c0
 float Func_5f70c0() {
-    static unsigned s_offset = rand();
+    static unsigned s_offset = rand(); // 0xc960b8 (guard bit 0 at 0xc960bc)
     if (gWind >= 0.5f) {
         unsigned u = s_offset + gTimeMs * 8 & 0xffff;
         unsigned k = (u >> 12 & 0xf) + 1;

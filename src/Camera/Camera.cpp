@@ -220,6 +220,7 @@ static float gDuckBugFixMed = 0.3f; // 0x93f214
 float gLastRadiusUsedInCollisionPreventionOfCamera; // 0xbfc0a0 sphere radius from the last collision test
 float BOAT_UNDERWATER_CAM_COLORMAG_LIMIT = 10.0f; // 0x93ee2c its maximum length
 float gRadiusScalarForLengthToVehicle = 0.2939f; // 0x93f20c
+float g_93ec68 = 0.8f; // 0x93ec68 read by Process_Cam_TwoPlayer (0x5341a8) as the base of a pow(); a tunable of the table that follows PEDCAM_SET
 float PEDCAM_SET[30] = {0.6f, 2.0f, 0.15f, 2.0f, 4.0f, 0.8f, 0.1f, 0.5f, 0.8f, 0.1f, 0.1f, 0.02f, 1.0f, 0.7853982f, 1.4835298f, 0.6f, 2.0f, 0.15f, 2.0f, 3.0f, 0.9f, 0.1f, 1.0f, 0.8f, 0.1f, 0.3f, 0.05f, 1.0f, 0.7853982f, 0.7853982f}; // 0x93ebd0 two rows of 15 (outdoors, interiors): tbl = base + inside * 15 (0x2626 region)
 float gLastCamDist; // 0xbfc088 the distance of the last call
 unsigned char gForceCamBehindPlayer; // 0xbfc073
@@ -2934,7 +2935,7 @@ void CCam::Process_1rstPersonPedOnPC(CVector* param_2_v, float param_3, float, f
     }
     cVar3 = (int)((CPed*)this->m_pCamTargetEntity)->IsPlayer();
     if ((cVar3 != '\0') && (pTarget = (CPed*)this->m_pCamTargetEntity, pTarget->m_attachedTo != 0)) {
-        switch (pTarget->m_attachType) {
+        switch ((unsigned short)pTarget->m_attachType) { /* the original loads it unsigned (movzx, 0x51ba8d) */
             case 0:
                 fVar10 = (double)pTarget->m_attachedTo->GetHeading();
                 fVar10 = fVar10 + 1.5707963705062866;
@@ -4242,7 +4243,7 @@ LAB_0051e7a1:
 // 0x51e840
 void CCam::Process_Rocket(CVector*, float, float, float, char in_stack_00000014) { // ret 0x14: only the fifth arg is read
     static float rocketNearClip = 0.15f; // 0x93f3e4
-    static unsigned int FailedTestTwelveFramesAgo; // 0xbfd378 TODO: byte store at 0x51e8ac
+    static unsigned char FailedTestTwelveFramesAgo; // 0xbfd378 a byte: written only by the byte store at 0x51e8ac
 
     CCam* param_1 = this;
     unsigned char bVar1;
@@ -7958,7 +7959,7 @@ void CCam::Process_Cam_TwoPlayer_InCarAndShooting() {
             }
         }
         if (70.0f < param_1->m_fFOV) {
-            fVar15 = pow(0.98f, gTimeStep);
+            fVar15 = pow(CAR_FOV_FADE_MULT, gTimeStep); // a tunable global (0x93ebcc), read at 0x526de3
             local_1c = (float)fVar15;
             param_1->m_fFOV =
                 (float)70.0 + local_1c * (param_1->m_fFOV - (float)70.0);
@@ -12900,7 +12901,7 @@ LAB_0053412f:
         local_18 = 1.0;
     }
     local_10 = (local_8 - param_1->m_fHorizontalAngle) / local_18;
-    fVar11 = pow(0.8f, local_18);
+    fVar11 = pow(g_93ec68, local_18); // the original reads the float at 0x93ec68 (0x5341a8), not a literal
     local_18 = (float)fVar11;
     local_14 = gTwoPlayerDiffBetaCap;
     if ((uVar10 == 0) && (gLastTime2PlayerCameraCollided + 1000 <= gTimeMs)) {

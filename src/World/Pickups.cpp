@@ -202,7 +202,7 @@ bool CPickup::PickUpShouldBeInvisible() {
     }
     if (gCamera.m_WideScreenOn && m_nPickupType != 0x10 && m_nModelIndex != 0x16e)
         return true;
-    if (CGameLogic::IsCoopGameGoingOn() && !Func_76dd30(CPickups::WeaponForModel(m_nModelIndex)))
+    if (CGameLogic::IsCoopGameGoingOn() && !Func_76dd30(CPickups::WeaponForModel((unsigned short)m_nModelIndex)))
         return true;
     return false;
 }
@@ -2022,7 +2022,7 @@ char CPickups::PlayerCanPickUpThisWeaponTypeAtThisMoment(int wt) {
 bool CPickups::TryToMerge_WeaponType(float x, float y, float z, int weaponType, char pickupType, int ammo, int unk) {
     (void)unk;
     int model = GetWeaponInfo(weaponType, 1)->model;
-    for (int i = 0; i < 364; i++) {
+    for (int i = 0; i < 620; i++) {
         CPickup* p = &gPickups[i];
         if (p->m_nPickupType == (unsigned char)pickupType && (unsigned short)p->m_nModelIndex == model) {
             CVector pos, d;

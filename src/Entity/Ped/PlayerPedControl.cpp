@@ -1593,7 +1593,7 @@ void CPed::ScoreLockOnCandidateByCamera(CEntity* other, CEntity** outIdx, float*
     float dist = sqrtf(dx0 * dx0 + dy0 * dy0 + dz0 * dz0);
     if (dist > maxDist)
         return;
-    if (this->ShouldDropTarget(other, &this->m_weapons[(unsigned char)this->m_currentWeaponSlot]))
+    if (this->ShouldDropTarget(other, &this->m_weapons[this->m_currentWeaponSlot]))
         return;
     float d = GetATanOfXY(po[0] - pc[0], po[1] - pc[1]) - angle;
     while (d > 3.1415927410125732)

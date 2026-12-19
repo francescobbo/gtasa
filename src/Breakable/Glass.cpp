@@ -585,10 +585,10 @@ void CarWindscreenShatters(CPhysical* veh, int) {
     CColModel* col = veh->GetColModel();
     CColData* data = col->m_pColData;
     CColTriangle* first = 0;
-    if (!data || data->m_nNumTriangles < 2)
+    if (!data || (short)data->m_nNumTriangles < 2)
         return;
     int firstIdx = -1;
-    for (int i = 0; i < data->m_nNumTriangles; i++) {
+    for (int i = 0; i < (short)data->m_nNumTriangles; i++) {
         if (!gSurfaceInfos.IsGlass(data->m_pTriangles[i].m_nMaterial))
             continue;
         if (!first) {
@@ -741,7 +741,7 @@ void Func_73aa80(float x, float y, float z, float r) {
             continue;
         CColModel* col = gModelInfos[o->m_modelIndex]->m_pColModel;
         CColData* data = col->m_pColData;
-        if (!data || data->m_nNumTriangles < 2)
+        if (!data || (short)data->m_nNumTriangles < 2)
             continue;
         CMatrixLink* m = o->m_matrix;
         bool hit = false;
@@ -751,7 +751,7 @@ void Func_73aa80(float x, float y, float z, float r) {
         sphere.m_center.y =o->m_matrix->up.z * dz + o->m_matrix->up.x * dx + o->m_matrix->up.y * dy;
         sphere.m_center.z =dz * o->m_matrix->at.z + o->m_matrix->at.y * dy + o->m_matrix->at.x * dx;
         ColModelGetTrianglePlanes(gModelInfos[o->m_modelIndex]->m_pColModel);
-        for (int t = 0; t < data->m_nNumTriangles; t++)
+        for (int t = 0; t < (short)data->m_nNumTriangles; t++)
             if (TestSphereTriangle(&sphere.m_center.x, (const CCompressedVector*)data->m_pVertices, &data->m_pTriangles[t],
                                    (const CColTrianglePlane*)data->m_pTrianglePlanes + t))
                 hit = true;

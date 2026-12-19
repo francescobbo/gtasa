@@ -1956,7 +1956,7 @@ void ProcessRiderAnims(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, tBike
 
     if (forward > 0.3f) {
         float low = (float)(forward * -6.0);
-        RtQuat* frame = ped->m_apBones[8]->hanimFrame;
+        RtQuat* frame = ped->m_apBones[2]->hanimFrame;
         float random = (float)(rand() / 32767.0);
         float high = (float)(forward * 6.0);
         double range = high - low;

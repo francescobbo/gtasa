@@ -34,7 +34,7 @@ struct Furniture_c {
     // m_nModelId (+0x8) and m_nId (+0xa); the original constructor calls 0x4b02c0 on the record)
     CFxListItem m_pair;
     int field_8;
-    short ModelId() const { return (short)field_8; }
+    unsigned short ModelId() const { return (unsigned short)field_8; } // unsigned: the original loads it with movzx (0x5a8726)
     short Id() const { return (short)((unsigned int)field_8 >> 16); }
     char m_nWidthX;                   // +0xc
     char m_nWidthY;                   // +0xd

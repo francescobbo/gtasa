@@ -674,7 +674,7 @@ public:
     char field_11;              // +0x11
     char field_12;              // +0x12
     char field_13;              // +0x13
-    char field_14;              // +0x14
+    unsigned char field_14;              // +0x14
     char field_15;              // +0x15
 };
 
@@ -881,7 +881,7 @@ public:
     char m_HasToChangePosition;  // +0xa (ctor 0) (gta-reversed, by use)
     unsigned char m_HasToForceClimb; // +0xb (gta-reversed, by use)
     unsigned char field_c; // +0xc (ProcessPed in unit_6ac4b8.cpp sets it to 1)
-    unsigned char m_HeightForAnim; // +0xd (gta-reversed, by use)
+    signed char m_HeightForAnim; // +0xd (gta-reversed, by use; loaded with movsx at 0x6a99f7)
     signed char m_HeightForPos; // +0xe (climb state: ProcessPed copies +0xd here, then tests it as signed (>= 1, 3, 5); no gta-reversed name fits)
     unsigned char m_SurfaceType; // +0xf (gta-reversed, by use)
     signed char m_nFallAfterVault; // +0x10 Android TaskJumpFall.h, -1 until the first ground check
@@ -1213,7 +1213,7 @@ public:
     void SetupStaticAnimForNPC(CPed* ped);                  // 0x6481d0 the side to shoot at (+0x24 anim, +0xb shoot, +0xf 7: give up) (gta-reversed, by behaviour)
     char m_bIsFinished;                                 // +0x8 (gta-reversed, by use)
     char m_bAnimsReferenced;                                 // +0x9 holds an anim block ref (+0x28) (gta-reversed, by use)
-    char m_bSeatRHS;                                 // +0xa (gta-reversed, by use)
+    unsigned char m_bSeatRHS;                                 // +0xa (gta-reversed, by use)
     char m_bInRangeToShoot;                                 // +0xb (+0xb..+0xe cleared as one dword by the ctor) (gta-reversed, by use)
     char m_bInWeaponRange;                                 // +0xc (gta-reversed, by use)
     char m_bReachedAbortRange;                                 // +0xd (gta-reversed, by use)
@@ -1563,7 +1563,7 @@ public:
 class CTaskSimpleIKLookAt : public CTaskSimpleIKChain { // vtable 0x8b9304
 public:
     CTaskSimpleIKLookAt(const char* name, CEntity* ent, int time, int bone, CVector offset, bool b, float f, int blend,
-                        char c); // 0x656210
+                        int c); // 0x656210
     ~CTaskSimpleIKLookAt();      // 0x6562f0
     int GetTaskType();
     CTask* Clone();                // 0x656360

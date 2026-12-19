@@ -54,7 +54,7 @@ RwStream* ReadColPlugin(RwStream* s, RwInt32 len, void*, RwInt32, RwInt32) {
     CColModel* col = new CColModel;
     char* body = buf->body; // after the chunk's file header (tag, size, name, model id)
     int size = buf->size - 0x18;
-    switch (buf->tag) {
+    switch ((unsigned)buf->tag) { // unsigned: the original tests the tag with `ja` (0x419bd7)
         case 0x4c4c4f43: LoadCollisionModel(body, col, 0); break;           // "COLL"
         case 0x324c4f43: LoadCollisionModelVer2(body, size, col, 0); break; // "COL2"
         case 0x334c4f43: LoadCollisionModelVer3(body, size, col, 0); break; // "COL3"

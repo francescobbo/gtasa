@@ -1573,7 +1573,7 @@ bool CTaskSimpleJump::StartLaunchAnim(CPed* ped) { // name from gta-reversed
     m_pAnim = GetAssociation(p->m_rwObject, 0x75);
     if (m_pAnim != 0) return false;
     bool ok = true;
-    if (!gSurfaceInfos.IsSteepSlope(((char)p->m_nContactSurface))) {
+    if (!gSurfaceInfos.IsSteepSlope(p->m_nContactSurface)) {
         if (p->IsPlayer()) {
             CMatrixLink* v = p->m_matrix;
             ok = IsPlayerAllowedToGoInThisDirection(p, v->up, 5.0f) != 0;

@@ -285,6 +285,7 @@ bool CQuadBike::ProcessAI(int* flags) {
     return false; // al is 0 here (the original returns ret with its low byte cleared)
 }
 
+float g_94b4ac = -0.4f; // 0x94b4ac (read from a writable global in the original, never written)
 // 0x703b50
 // The three frame blocks (m_aCarNodes[15], [14], [17]) share one shape: Attach the frame's modelling
 // matrix (temporary at ebp-0x74), turn it by an angle (SetRotateY or SetRotateZ clears the translation),
@@ -322,7 +323,7 @@ void CQuadBike::PreRender() {
     }
     if (this->m_aCarNodes[17] != 0) {
         mat.Attach(&this->m_aCarNodes[17]->modelling, false);
-        float heading = this->m_RideAnimData.animLeanLeft * -0.4f; // 0x94b4ac = -0.4f
+        float heading = this->m_RideAnimData.animLeanLeft * g_94b4ac;
         CVector saved = mat.pos;
         mat.SetRotateZ(heading);
         mat.pos.x += saved.x;

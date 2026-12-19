@@ -162,7 +162,7 @@ void CBoat::Render()
         gD_00ca8938 = 0x20000;
         gD_00ca893c = 0x10001;
         gD_00ca8940 = 0x30002;
-        switch ((unsigned short)param_1->m_modelIndex) {
+        switch (param_1->m_modelIndex) {
             case 0x1ae:
                 gD_00ca88a8 = -1.45f;
                 gD_00ca88cc = 1.45f;

@@ -204,7 +204,15 @@ def _scan(path, out, lo, hi):
                             out[(tuple(c for c, _ in stack), n_)].add(a)
                 m = None
             else:
-                m = re.search(r"([~\w:]+)\s*\(", text) or re.search(r"([\w:]+)\s*(?:\[[^\]]*\]\s*)*(?:=[^;]*)?;", text)
+                # `T g[6] = {T(...)}`, `T g = T(...)`: a variable, not a call. Needs a type before the name: `g = F(x); // 0x...` is a statement
+                var = re.match(r"\s*(?:(?:extern|static|const|volatile|unsigned|signed|struct|class)\s+)*[\w:<>]+[\s*&]+([\w:]+)\s*(?:\[[^\]]*\]\s*)*=[^=]", text)
+                opened = re.search(r"([\w:]+)\s*(?:\[[^\]]*\]\s*)*=\s*\{\s*$", text)  # `T g[N] = { // 0x...`: the initializer follows
+                if opened:
+                    m = opened
+                elif var and "(" in text and text.index("(") > var.start():
+                    m = var
+                else:
+                    m = re.search(r"([~\w:]+)\s*\(", text) or re.search(r"([\w:]+)\s*(?:\[[^\]]*\]\s*)*(?:=[^;]*)?;", text)
             if m and not re.match(r"\s*(?:class|struct|union|enum)\b", text):
                 parts = m.group(1).split("::")
                 scopes = tuple(c for c, _ in stack) + tuple(parts[:-1])

@@ -234,6 +234,7 @@ void FlyAIHeliInCertainDirection(CHeli* heli, float targetAngle, float dist, cha
             float boost = (float)veh->m_autoPilot.m_ucHeliSpeedMult * (float)0.0010000000474974513 * gTimeStep;
             veh->m_vecMoveSpeed.x += boost * m->up.x;
             veh->m_vecMoveSpeed.y += boost * m->up.y;
+            veh->m_vecMoveSpeed.z += boost * m->up.z; // the original adds all three (0x42c20a..0x42c219)
         }
     }
     if ((char)veh->field_9b8 != 0) {

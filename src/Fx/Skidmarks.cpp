@@ -334,7 +334,7 @@ void RenderSkidmarks() {
             short a = 0x80;
             if (i == 0 || (i == k->count && st == 2))
                 a = 0;
-            unsigned col = (((unsigned)(short)((unsigned)(a * alpha) >> 8) << 8 | r) << 8 | g) << 8 | b;
+            unsigned col = (((unsigned)(short)((a * alpha) >> 8) << 8 | r) << 8 | g) << 8 | b;
             float z = (float)(k->pos[i].z + 0.1f);
             float t = (float)(i * 5.01f);
             v[0].pos.x = k->sideX[i] + k->pos[i].x;

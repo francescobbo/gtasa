@@ -985,7 +985,7 @@ void PlaceMarkerSet(intptr_t id, unsigned short type, CVector* pos, float size, 
 // 0x7522c0
 void CCheckpoint::Render() {
     CCheckpoint* m = this;
-    switch (m->m_Type) {
+    switch ((unsigned short)m->m_Type) { // the original loads the type with movzx here (0x7522ca)
         case 0:
         case 1:
         case 2: {

@@ -1757,9 +1757,9 @@ float CEventKnockOffBike::GetLocalSoundLevel() { return 60.0f; }
 // 0x4b75f0
 int CEventKnockOffBike::GetEventPriority() { return 70; }
 
-// 0x4b7600 target: ??0CEventKnockOffBike@@QAE@PAVCEntity@@PAUCVector@@1MMEEH0_N2@Z
+// 0x4b7600 target: ??0CEventKnockOffBike@@QAE@PAVCEntity@@PAUCVector@@1MMHEH0_N2@Z
 CEventKnockOffBike::CEventKnockOffBike(CEntity* bike, CVector* a, CVector* b, float f24, float f28,
-                                       unsigned char c36, unsigned char c34, int i2c, CEntity* ped, bool bit0,
+                                       int c36, unsigned char c34, int i2c, CEntity* ped, bool bit0,
                                        bool bit1) {
     field_c = *a;
     field_18 = *b;

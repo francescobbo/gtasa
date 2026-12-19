@@ -1604,7 +1604,7 @@ void CEventHandler::ComputeDraggedOutCarResponse(CEvent* ev, CTask* active, CTas
         m_EventResponseTask = NewSmartFleeEntity((CEntity*)other);
         return;
     }
-    short response = e->field_e;
+    int response = e->field_e;
     CTask* leave = 0;
     if (veh->m_driver == ped || veh->m_passengers[0] == ped) {
         CTask* t = new CTaskComplexLeaveCar(veh, 0, 0, 0, 1);

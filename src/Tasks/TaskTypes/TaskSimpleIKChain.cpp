@@ -129,7 +129,7 @@ bool CTaskSimpleIKChain::ProcessPed(CPed* ped) {
 // CTaskSimpleIKLookAt ctor (CTaskSimpleIKChain's 0x655e00 inlined; the first argument is unused)
 // 0x656210
 CTaskSimpleIKLookAt::CTaskSimpleIKLookAt(const char* name, CEntity* ent, int time, int bone, CVector offset, bool b,
-                                         float f, int blend, char c) {
+                                         float f, int blend, int c) {
     m_Duration = time;
     m_BlendDuration = blend;
     m_Speed = f;
