@@ -2836,7 +2836,9 @@ int CAutomobile::ProcessEntityCollision(CEntity* other, CColPoint* cps) {
     CColData* data = col->m_pColData;
     signed char numLines = data->m_nNoOfLines;
     int wheelHits = 0;
-    float ratios[4], oldRatios[4];
+    // one ratio per suspension line: 4 wheels, plus 8 more for the Rhino (0x1b0), whose col model has 12 lines
+    // (the original's frame: ratios at ebp-0x48 runs on into the 8 at ebp-0x38, oldRatios at ebp-0x88 likewise)
+    float ratios[12], oldRatios[12];
     for (int i = 0; i < 4; i++) {
         ratios[i] = this->m_fWheelsSuspensionCompression[i];
         oldRatios[i] = this->m_fWheelsSuspensionCompression[i];
@@ -2844,7 +2846,8 @@ int CAutomobile::ProcessEntityCollision(CEntity* other, CColPoint* cps) {
     // the float fields the original reads by offset (0x618, 0x61c, 0x624, 0x628, 0x630, 0x634, 0x63c, 0x640)
     float* doorF[8] = {&m_doors[4].m_openAngle, &m_doors[4].m_closedAngle, &m_doors[4].m_angle, &m_doors[4].m_prevAngle,
                        &m_doors[5].m_openAngle, &m_doors[5].m_closedAngle, &m_doors[5].m_angle, &m_doors[5].m_prevAngle};
-    float doors[8], oldDoors[8];
+    float* doors = &ratios[4];
+    float* oldDoors = &oldRatios[4];
     short m = m_modelIndex;
     if (m == 0x1b0) {
         for (int k = 0; k < 8; k++)
