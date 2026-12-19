@@ -338,7 +338,7 @@
 006217d0 00621900      3  wip   Entity/Ped/EventScanner.cpp  (was Entity/Ped/PedIntelligenceCore.cpp; CEventScanner ctor and ScanForEventsNow; owns g_945744_621; unproven, address run)
 00621a80 00622480      7  wip   Entity/Ped/PedIntelligenceCounters.cpp  (was Entity/Ped/PedIntelligenceCore.cpp; CPedIntelligence static counter and ObjectPool instances; unproven, address run)
 00622500 00622e30      8  wip   Entity/Ped/PotentialCollisionScanner.cpp  (was Entity/Ped/PotentialCollisionScanner.cpp; scanner dtors (CEntityScanner, CVehicleScanner, CPedScanner), CObjectScanner ctor, CAttractorScanner::Func_622610, potential-collision scanners; kept as one run: 0x622e30 drops below 20.7% if split; unproven, address run)
-00623150 00623150      1  wip   Entity/Ped/PedAcquaintanceScanner.cpp  (was Entity/Ped/PotentialCollisionScanner.cpp; CPedAcquaintanceScanner::Func_623150 32.1%, original shares case tails and inlines 0x61b440/0x61b4b0; unproven, address run)
+00623150 00623150      1  wip   Entity/Ped/PedAcquaintanceScanner.cpp  (was Entity/Ped/PotentialCollisionScanner.cpp; CPedAcquaintanceScanner::Func_623150 MATCH, shares case tails and inlines 0x61b440/0x61b4b0 via AddEvent returning CEvent*; unproven, address run)
 006233e0 00623650      4  wip   Entity/Ped/DecisionMakerTables.cpp  (was Entity/Ped/PotentialCollisionScanner.cpp; CDecisionMakers helpers; unproven, address run)
 006236b0 006238f0      2  wip   Entity/Ped/PedIntelligenceLifetime.cpp  (was Entity/Ped/PotentialCollisionScanner.cpp; CPedIntelligence ctor and dtor; unproven, address run)
 00623990 00624b60    18  wip   Entity/Ped/PedIntelligenceProcess.cpp  (was Entity/Ped/PedScriptedTaskRecordData.cpp; CPedIntelligence::ProcessFirst/Process, CPedAcquaintanceScanner 0x623b80 and 0x6240a0 MATCH, LoadDecisionFile; unproven, address run)
@@ -365,9 +365,9 @@
 0063bb20 0063ca30     17  wip   Tasks/TaskTypes/TaskSimpleFightCombo.cpp  (was Tasks/TaskTypes/TaskSimpleFightCombo.cpp; CEventVehicleDamageWeapon and the front of CTaskSimpleFight; rest of CTaskSimpleFight in src/Tasks/TaskTypes/TaskSimpleFight.cpp; unproven)
 0063cd1e 0063d6f0      5  ?     TaskSimpleFight
 0063d6f0 0063d997      4  wip   Tasks/TaskTypes/TaskSimpleFightingControl.cpp  (1 annotated) CTaskSimpleFightingControl
-0063d997 0063eff0     15  ?     unit_63d997
+0063d997 0063eff0     15  wip   Tasks/TaskTypes/TaskSimpleUseGun.cpp  CTaskSimpleUseGun, 0x63d9d8 initializes four flags at +8
 0063eff0 00645660      6  wip   Tasks/TaskTypes/TaskSimpleGunControl.cpp  (1 annotated; fragment Tasks/TaskTypes/TaskSimpleGunControl.cpp merged in) CTaskSimpleGunControl  0x63f120 writes the secondary UseGun command and fired flag.
-0063f260 0064c2b0      8  wip   Tasks/TaskTypes/TaskSimpleThrowProjectile.cpp  (1 annotated; fragment Tasks/TaskTypes/TaskSimpleThrowProjectile.cpp merged in) CTaskSimpleThrowProjectile
+0063f260 0064c2b0      8  wip   Tasks/TaskTypes/TaskSimpleThrowProjectile.cpp  CTaskSimpleThrowProjectile, 5/8 MATCH. ProcessPed loads bone 6 at 0x64c408.
 0063f4d0 0063f82d      5  wip   Tasks/TaskTypes/TaskSimpleThrowControl.cpp  (1 annotated) CTaskSimpleThrowControl
 0063f82d 0063f830      0  ?     unit_63f82d
 0063f830 0063fa54      7  wip   Tasks/TaskTypes/TaskSimpleBeKickedOnGround.cpp  (1 annotated) CTaskSimpleBeKickedOnGround
@@ -378,7 +378,7 @@
 00640540 006452b8    119  wip   Tasks/TaskTypes/TaskComplexKillPedOnFoot.cpp  (17 annotated) CTaskComplexDestroyCar,CTaskComplexDestroyCarArmed,CTaskComplexDestroyCarMelee,CTaskComplexKillAllThreats,CTaskComplexKillPedFromBoat,CTaskComplexKillPedGroupOnFoot,CTaskComplexKillPedOnFoot,CTaskComplexKillPedOnFootArmed,CTaskComplexKillPedOnFootMelee,CTaskComplexReactToAttack,CTaskComplexRoadRage,CTaskComplexSeekCoverUntilTargetDead,CTaskSimpleBeHit,CTaskSimpleGangDriveBy,CTaskSimpleStealthKill,CTaskSimpleUseGun
 006452b8 0064cec0     56  wip   Tasks/TaskTypes/TaskComplexKillPedSubTasks.cpp  drive-by readiness 0x648750 MATCH; 0x648900 bone slot corrected from retail
 0064cec0 0064d340      3  class CTaskComplexKillPedOnFootStealth  CTaskComplexKillPedOnFootStealth
-0064d340 00650e50     23  ?     Tasks/TaskTypes/TaskComplexDestroyCarSubTasks.cpp
+0064d340 00650e50     23  wip   Tasks/TaskTypes/TaskComplexDestroyCarSubTasks.cpp  0x64e600 compares duck chance unsigned at 0x64e6ff and 0x64e734.
 00650e50 00650ec5      2  class CTaskSimpleHitFromBack  CTaskSimpleHitFromBack
 00650ec5 00650f10      0  ?     unit_650ec5
 00650f10 00650f85      2  class CTaskSimpleHitFromLeft  CTaskSimpleHitFromLeft
@@ -454,7 +454,7 @@
 0065d753 0065d940      7  ?     Tasks/MoveTargetData.cpp
 0065d940 0065da26      7  class CEventLeaderQuitEnteringCarAsDriver  CEventLeaderQuitEnteringCarAsDriver
 0065da26 0065da60      1  ?     Core/CIntField14Setter.cpp
-0065da60 0065e40c      7  class CTaskComplexEnterCar  CTaskComplexEnterCar
+0065da60 0065e40c      7  wip   Tasks/TaskTypes/TaskComplexEnterCar.cpp  CTaskComplexEnterCar ctor MATCH including camera mode at +0x29
 0065e40c 0065e5f0      5  wip   Tasks/TaskTypes/TaskComplexEnterCarHelpers.cpp  CTaskComplexEnterCar helpers (door in use, +0x3d0, drive target); bring-up
 0065e5f0 00661d07    125  wip   Tasks/TaskTypes/CarDriveEnterLeaveTasks.cpp  (28 annotated) CTaskComplexCarDrive,CTaskComplexCarDriveMission,CTaskComplexCarDriveWander,CTaskComplexDriveToPoint,CTaskComplexEnterAnyCarAsDriver,CTaskComplexEnterBoatAsDriver,CTaskComplexEnterCarAsDriverTimed,CTaskComplexEnterCarAsPassengerTimed,CTaskComplexEnterCarAsPassengerWait,CTaskComplexLeaveBoat,CTaskComplexLeaveCarAndFlee,CTaskComplexLeaveCarAndWander,CTaskComplexLeaveCarAsPassengerWait,CTaskComplexScreamInCarThenLeave,CTaskComplexShuffleSeats,CTaskComplexStealCar,CTaskSimpleCarDrive,CTaskSimpleCarSetTempAction
 00661d07 00664120      5  wip   Tasks/TaskTypes/EnterCarSubtaskFactory.cpp  CTaskComplexEnterCar CreateSubTask 0x661df0, CreateNextSubTask 0x662780 (0x663770 pending); bring-up (behavioural)
@@ -527,7 +527,7 @@
 00691013 00691060      1  wip   Tasks/EntitySeekPosCalculatorDtor.cpp  out-of-line CEntitySeekPosCalculator dtor copy (named by content)
 00691060 0069140b      8  class CTaskSimpleGoTo  CTaskSimpleGoTo
 0069140b 006914d0      1  ?     unit_69140b
-006914d0 00692737     26  wip   Tasks/TaskTypes/TaskGoToPoint.cpp  (4 annotated; named by content, boundary unproven) CTaskComplexGoToPointAiming,CTaskComplexGoToPointShooting,CTaskSimpleAchieveHeading; GoToPointAiming dtor header-defined; derived deleting dtor 697be0 now MATCH
+006914d0 00692737     26  wip   Tasks/TaskTypes/TaskGoToPoint.cpp  (4 annotated; named by content, boundary unproven) CTaskComplexGoToPointAiming,CTaskComplexGoToPointShooting,CTaskSimpleAchieveHeading; GoToPointAiming dtor header-defined; derived deleting dtor 697be0 now MATCH. 0x691820 clears bits 3 and 4 at +0x24.
 00692737 00693530     14  wip   Tasks/TaskTypes/TaskGoToPoint.cpp  (fragment 0x692737 merged in: 0x692740, 0x692d60, 0x692d80)
 00693530 00693738      5  wip   Tasks/TaskTypes/TaskComplexWander.cpp  (same file as the 0x6939c0 row: one original object; 0x69d210 inlines ~CTaskComplexWander)
 00693738 006939c0      4  wip   Tasks/TaskTypes/TaskComplexWanderPathNodes.cpp  CTaskComplexWander path-node helpers (named by content)
@@ -553,7 +553,7 @@
 006b2336 006b23a0      1  ?     WeaponInfo
 006b23a0 006b260a      3  wip   Tasks/TaskTypes/TaskSimplePlayerOnFoot.cpp  (1 annotated) CTaskSimplePlayerOnFoot
 006b260a 006b5690      7  wip   Tasks/TaskTypes/TaskSimplePlayerOnFoot.cpp  7 annotated; boundary unproven; fight controller 0x6b4150 behavior repaired, still unmatched; 0x6b2610 MATCH (heavy weapon check after the button chain; CPed::m_nWeaponAccuracy unsigned)
-006b5690 006b876a     17  wip   Tasks/TaskTypes/TaskSimpleSwim.cpp  CTaskSimpleSwim: 15/19 MATCH including ProcessControlInput 0x6b57f0, ProcessSwimAnims 0x6b6900, ProcessSwimmingResistance 0x6b7190 and ProcessPed 0x6b8390
+006b5690 006b876a     17  wip   Tasks/TaskTypes/TaskSimpleSwim.cpp  CTaskSimpleSwim: 15/19 MATCH including ProcessControlInput 0x6b57f0, ProcessSwimAnims 0x6b6900, ProcessSwimmingResistance 0x6b7190 and ProcessPed 0x6b8390. ApplyRollAndPitch loads bone 1 at 0x6b7969.
 006b876a 006bd391     48  wip   Tasks/TaskTypes/PoliceTasks.cpp  (unproven, theme: police and criminal tasks; 0x6b8790/0x6b87c0 CPed accessors merged in from Tasks/TaskTypes/PoliceTasks.cpp; 6 annotated; 0x6badf0, 0x6bb6b0 drafts: compile, unmatched ~16%) CTaskComplexArrestPed,CTaskComplexCopInCar,CTaskComplexKillCriminal,CTaskComplexPolicePursuit,CTaskSimpleArrestPed
 006b8f40 006b8f70      1  wip   Tasks/TaskTypes/PursuitCopRemoval.cpp  remove a cop from the player's pursuit (0x6b8f40); called from 0x6b8f70 in PoliceTasks.cpp; split out by the inlining trial (unproven boundary)
 006bd391 006bed10     11  wip   Tasks/TaskTypes/TaskComplexCopInCar.cpp  (unproven: cop-in-car and pursuit functions, CTaskDataSetters; CTaskComplexPolicePursuit slots 9-10 (??_G 0x6be920 is in PoliceTasks.cpp))
@@ -569,7 +569,7 @@
 006cdfd0 006ce0a7      5  class CEventVehicleDamageCollision  CEventVehicleDamageCollision
 006ce0a7 006cfae0      6  ?     Entity/Vehicle/AutomobileHydraulics.cpp  (unproven: objmap floats; model-info getters, model nodes, hydraulics, moving collision; 0x6ce1a0 HydraulicControl MATCH (Android shape), 0x6cef60 open)
 006cfae0 006e3e57    108  wip   Entity/Vehicle/Automobile.cpp  CAutomobile; eight additional automobile methods match; door dispatch and tilt queries match; bonnet detachment 0x6d8450 matches; SpawnFlyingComponent 0x6d6670 matches (1784 bytes); static vehicle vector initializer 0x89c5a0 matches; ProcessSuspension 0x6de250 matches (Android shape); ProcessControl 0x6dfe40 matches (8203 bytes); ProcessControlInputs 0x6dbd20 matches (2109 bytes); ProcessControlCollisionCheck, ResetSuspension, ProcessCarOnFireAndExplode and ProcessAI match; Render 0x6d0760 matches (996 bytes)
-006e3e57 006eb39e     48  wip   Entity/Vehicle/BikeControl.cpp  (49 annotated, 36 match; 0x6e3e90 CHandlingMgr accessor and 0x6e3ec0 RwObject callback merged in from Entity/Vehicle/BikeControl.cpp) CBike, including contact cleanup (0x6e4ec0) and ProcessControl (0x6e7b10, MATCH, 14484 bytes, 351 relocations verified, see docs/large-functions.md)
+006e3e57 006eb39e     48  wip   Entity/Vehicle/BikeControl.cpp  (49 annotated, 36 match; 0x6e3e90 CHandlingMgr accessor and 0x6e3ec0 RwObject callback merged in from Entity/Vehicle/BikeControl.cpp) CBike, including contact cleanup (0x6e4ec0) and ProcessControl (0x6e7b10, MATCH, 14484 bytes, 351 relocations verified, see docs/large-functions.md). ProcessRiderAnims loads bone 2 at 0x6e66ba.
 006eb39e 006ee540     12  wip   Entity/Vehicle/Bike.cpp  CBike constructor and placement on the road; ProcessControlInputs 0x6ecef0 matches (1796 bytes)
 006ee540 006f0f6c     14  class CBmx  CBmx [src/Entity/Vehicle/Bmx.cpp]
 006f0f6c 006f0fc0      1  wip   RenderWare/RwObjectCallback.cpp  0x6f0fa0 RwObject callback (unproven, named by content)
@@ -604,7 +604,7 @@
 00734290 00734cb0     15  wip   Fx/PlaneTrail.cpp  CPlaneTrail, RenderPlaneTrails, escalators. ShutdownEscalators (0x734c30 MATCH) inlines SwitchOff (0x734b00), 0x735310 calls both. gEscalators and g_ccef48 initialisers here
 00734cb0 00735c40      8  wip   Entity/Object/ObjGroups.cpp  object groups, CEscalator::Update/AddThisOne (boundary unproven: objmap medium)
 00735c40 00738350     46  wip   render/Font.cpp  GXT strings, font glyphs, text printing, font sprites (GxtStrcpy inlined into UpperGxtStr: one object run; 46/59 match)
-00738350 0073b280     25  wip   Breakable/Glass.cpp  (2 annotated) lights; start: medium objmap boundary; trace: 5 hit, not ours
+00738350 0073b280     25  wip   Breakable/Glass.cpp  (29 annotated, 15 match) lights; start: medium objmap boundary. 0x739f50 and 0x73aa80 read signed 16-bit triangle counts.
 0073b280 0073be00     30  wip   unit_73b280.cpp  (2 annotated) start: high objmap boundary; trace: 4 hit, not ours
 0073be00 0073e810     12  wip   render/Occluder.cpp  (10 annotated) occluders (kept whole: one object run); start: low objmap boundary (behaviour agrees); trace: 8 hit, not ours
 0073e810 0073eab0      4  wip   Entity/Ped/PlayerSkin.cpp  (2 annotated) player skin txd; start: high objmap boundary; trace: 0 hit, not ours

@@ -1,4 +1,4 @@
-"""Exercise the sentinel-width rule with the same 32-bit type model as the compile db."""
+"""Exercise cast lint rules with the same 32-bit type model as the compile db."""
 from pathlib import Path
 import sys
 import tempfile
@@ -51,6 +51,46 @@ intptr_t test(long n, size_t count, Handle h) {
         self.assertFalse([r for r in results if r[0] == "ERROR"], results)
         expected = [n for n, line in enumerate(source.splitlines(), 1) if "// warn" in line]
         self.assertEqual([r[2] for r in results if r[0] == "sentinel-width"], expected, results)
+
+
+class ConstructorOverloadTests(unittest.TestCase):
+    def test_record_pointer_overloads(self):
+        source = """\
+struct Position {};
+struct Entity {};
+struct Ped : Position, Entity {};
+struct Unknown;
+typedef Position Point;
+struct Face {
+    Face(Entity*, float);
+    Face(Position*, float);
+    Face(Ped*, float);
+    Face(Unknown*, float);
+};
+struct Different { Different(Entity*, float); Different(Position*, int); };
+struct Hidden { Hidden(Entity*); private: Hidden(Position*); };
+struct Deleted { Deleted(Entity*); Deleted(Position*) = delete; };
+struct Second { Second(int, Entity*); Second(int, Position*); };
+void test(Point* pos, Ped* ped, Unknown* unknown, void* raw) {
+    new Face((Entity*)pos, 1.0f); // warn
+    Second s(1, reinterpret_cast<Entity*>(pos)); // warn
+    Face a(pos, 1.0f);
+    Face b((Entity*)0, 1.0f);
+    Face c((Entity*)ped, 1.0f);
+    Face d((Entity*)unknown, 1.0f);
+    Face e((Entity*)raw, 1.0f);
+    Different f((Entity*)pos, 1.0f);
+    Hidden g((Entity*)pos);
+    Deleted h((Entity*)pos);
+}
+"""
+        with tempfile.TemporaryDirectory() as tmp, patch.object(castlint, "ROOT", tmp):
+            path = Path(tmp, "test.cpp")
+            path.write_text(source)
+            results = castlint.scan({"arguments": ["clang++", "--target=i686-pc-windows-msvc", str(path)]})
+        self.assertFalse([r for r in results if r[0] == "ERROR"], results)
+        expected = [n for n, line in enumerate(source.splitlines(), 1) if "// warn" in line]
+        self.assertEqual([r[2] for r in results if r[0] == "ctor-overload"], expected, results)
 
 
 if __name__ == "__main__":

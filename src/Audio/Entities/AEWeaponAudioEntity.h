@@ -10,6 +10,7 @@ public:
 
     CAEWeaponAudioEntity() { // inlined into the derived ctors (CAEGlobalWeaponAudioEntity's, see AEGlobalWeaponAudioEntity.h)
         field_7c = 0;
+        field_7d = 0;
         m_LastWeaponPlaneFrequencyIndex = 0;
         for (int i = 0; i < 6; i++) field_84[i] = 0;
         m_FlameThrowerIdleGasLoopSound = 0;

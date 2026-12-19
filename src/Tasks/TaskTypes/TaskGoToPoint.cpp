@@ -117,6 +117,8 @@ CTaskComplexGoToPointAndStandStill::CTaskComplexGoToPointAndStandStill(int moveS
     m_moveState = moveState;
     m_bMustOverShootTarget = a & 1;
     m_bStopExactly = b & 1;
+    m_bTrackingEntity = 0;
+    field_24_10 = 0;
     if (target->x != np->x || target->y != np->y || target->z != np->z || m_fRadius != r || m_fMoveStateRadius != r2) {
         *target = *np;
         m_fRadius = r;

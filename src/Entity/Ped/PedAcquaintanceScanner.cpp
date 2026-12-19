@@ -1,3 +1,4 @@
+#define CEVENT_BADLYLIT_CTOR_FORCEINLINE // 0x623150 inlines the BadlyLit event ctor, as in the original
 // Boundary: unproven: objmap low confidence (0x624f50 run is one object; 0x622500-0x623985 is a unit-row range); address run, named by dominant class
 #include <math.h>
 #include "DataGlobals.h"
@@ -12,6 +13,7 @@
 #include "Task.h"
 #include "PedIntelligence.h"
 #include "events/EventClasses.h"
+#include "events/AcquaintancePedHateBadlyLitInline.h"
 #include "EventEditableResponse.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "BaseModelInfo.h"
@@ -46,24 +48,24 @@ bool CPedAcquaintanceScanner::Func_623150(CPed* ped, int type, CPed* other) {
     switch (type) {
         case 0: {
             CEventAcquaintancePedRespect ev(other);
-            added = ped->m_intelligence->GetEventGroup()->Add(&ev, 0) != 0;
+            added = ped->m_intelligence->AddEvent(&ev, 0) != 0;
             break;
         }
         case 1: {
             CEventAcquaintancePedLike ev(other);
-            added = ped->m_intelligence->GetEventGroup()->Add(&ev, 0) != 0;
+            added = ped->m_intelligence->AddEvent(&ev, 0) != 0;
             break;
         }
         case 2: {
             if (other->m_pedType != 6)
                 break;
             CEventSeenCop ev(other);
-            added = ped->m_intelligence->GetEventGroup()->Add(&ev, 0) != 0;
+            added = ped->m_intelligence->AddEvent(&ev, 0) != 0;
             break;
         }
         case 3: {
             CEventAcquaintancePedDislike ev(other);
-            added = ped->m_intelligence->GetEventGroup()->Add(&ev, 0) != 0;
+            added = ped->m_intelligence->AddEvent(&ev, 0) != 0;
             break;
         }
         case 4: {
@@ -81,15 +83,18 @@ bool CPedAcquaintanceScanner::Func_623150(CPed* ped, int type, CPed* other) {
                     }
                 } else {
                     CEventAcquaintancePedHate ev(other);
-                    added = ped->m_intelligence->GetEventGroup()->Add(&ev, 0) != 0;
+                    added = ped->m_intelligence->AddEvent(&ev, 0) != 0;
                 }
             } else if (f < 0.0f) {
                 CVector pos(0.0f, 0.0f, 0.0f);
                 CEventAcquaintancePedHateBadlyLit ev(other, -1, &pos);
-                added = ped->m_intelligence->GetEventGroup()->Add(&ev, 0) != 0;
+                added = ped->m_intelligence->AddEvent(&ev, 0) != 0;
             }
             break;
         }
+        default:
+            added = false;
+            break;
     }
     return added;
 }

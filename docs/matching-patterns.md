@@ -2450,3 +2450,25 @@ All seven were ported from `../gtasa-android-matching` first, then tuned. What t
   render-state calls. For the last two stack slots, binding the scale
   reference before computing Y changes the x87 reload order without moving
   the call. See the [immediate and slot replay](c2.md#explaining-immediates-stack-slots-and-rounding).
+
+## Switch with local events: default branch, inline AddEvent, unit-local forceinline (2026-12-18)
+
+- **A missing `default:` let MSVC shrink-wrap the callee-saved pushes.** At
+  0x623150 the original has `push ebx; push esi; xor ebx; push edi` in the
+  entry block and one shared epilogue. Adding `default: added = false; break;`
+  (the same value as the initializer) stopped the lazy saves, restored the
+  single epilogue and let the shared case tails merge. The `default:` assignment
+  is compiled away, but it changes the CFG seen by save placement and tail merge.
+- **`CPedIntelligence::AddEvent` returns `CEvent*` and is inline in the header.**
+  The original mangling has `QAEPAVCEvent`, and 0x623150 inlines the wrapper to
+  `GetEventGroup()->Add`. Keep 0x41cda0's out-of-line body in SimpleBikeAI.cpp
+  behind a `CEVENT_ADD_EVENT_OUT_OF_LINE` declaration guard.
+- **Mix of `AddEvent` and direct `GetEventGroup()->Add` gives the two case tails.**
+  Cases 0-3 and the normal hate / BadlyLit paths use AddEvent; the group-less
+  riot hate path uses `GetEventGroup()->Add` directly.
+- **Inline a constructor the 16.00 cost model rejects only in the caller that
+  needs it.** CEventAcquaintancePedHateBadlyLit's ctor is inline in the original
+  (0x61b440 is its out-of-line copy called by CloneEditable 0x61b4d0). The
+  16.00 inliner rejects it at 0x623150; a macro in
+  AcquaintancePedHateBadlyLitInline.h keeps the natural out-of-line copy and
+  forces the inline only in PedAcquaintanceScanner.cpp.

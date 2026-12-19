@@ -24,6 +24,8 @@ CTaskSimpleUseGun::CTaskSimpleUseGun(CEntity* target, CVector v, char a, short b
     field_f = a;
     this->m_IsFinished = 0;
     this->m_IsInControl = 1;
+    m_HasMoveControl = 0;
+    m_HasFiredGun = 0;
     this->field_c = 0;
     this->field_d = 0;
     field_e = 0;

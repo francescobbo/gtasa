@@ -11,6 +11,7 @@
 #include "events/EscalatorOutOfLine.h"
 #include "Timer.h"
 #include "Ped.h"
+#include "events/AcquaintancePedHateBadlyLitInline.h"
 
 // 0x61b1f0 target: ??1CEventAcquaintancePedRespect@@UAE@XZ
 
@@ -42,8 +43,7 @@ CEvent* CEventAcquaintancePedDislike::CloneEditable() { return new CEventAcquain
 
 // 0x61b410 target: ??_GCEventAcquaintancePedDislike@@UAEPAXI@Z
 
-// 0x61b4b0
-CEventAcquaintancePedHateBadlyLit::~CEventAcquaintancePedHateBadlyLit() {}
+// 0x61b4b0 target: ??1CEventAcquaintancePedHateBadlyLit@@UAE@XZ
 
 // 0x61b4c0
 int CEventAcquaintancePedHateBadlyLit::GetEventType() { return 63; }
@@ -182,15 +182,7 @@ int CEventLowAngerAtPlayer::GetEventPriority() { return 33; }
 
 // 0x61b370 target: ??0CEventAcquaintancePedDislike@@QAE@PAVCPed@@@Z
 
-// 0x61b440
-CEventAcquaintancePedHateBadlyLit::CEventAcquaintancePedHateBadlyLit(CPed* ped, int time, CVector* pos) : CEventAcquaintancePed(ped) {
-    m_startTimeInMs = time;
-    m_point = *pos;
-    if (time == -1) {
-        m_startTimeInMs = gTimeMs;
-        m_point = ped->m_matrix ? ped->m_matrix->pos : *ped->m_placement.GetPos();
-    }
-}
+// 0x61b440 target: ??0CEventAcquaintancePedHateBadlyLit@@QAE@PAVCPed@@HPAUCVector@@@Z
 
 // 0x61b550 target: ??_GCEventAcquaintancePedHateBadlyLit@@UAEPAXI@Z
 

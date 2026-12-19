@@ -51,6 +51,7 @@ inline CTaskComplexEnterCar::CTaskComplexEnterCar(CVehicle* veh, bool a, bool b,
     field_20 = 0;
     m_MoveState = 6;
     field_28 = 0;
+    camera_steer_mode = 0;
     line_up = 0;
     m_bAborting = 0;
     field_40 = (CPed*)(intptr_t)0;

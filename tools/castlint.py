@@ -29,6 +29,9 @@ Rules for expressions written in src/ or include/:
                     far outside the object. `./match` sees it only in a function that matched before.
   same-type-cast    a cast of a pointer to the type it already has: `((CPed*)ped)->SetupLighting()` with `ped` a
                     `CPed*`. Left over when a variable gets its class type. `--fix-same-type` removes them.
+  ctor-overload     a cast between unrelated record pointers selects a constructor when another public
+                    constructor accepts the original pointer with identical remaining parameters.
+                    Check which constructor the original used, including its inlined field stores.
 
   sentinel-width    0xffffffff used directly with a pointer, long or pointer-sized integer in a cast,
                     initialization, assignment, argument, return or comparison. On macOS arm64 it only
@@ -98,7 +101,8 @@ BASELINE = os.path.join(ROOT, "tools/castlint-baseline.txt")
 RULES = ["object-as-bytes", "pointer-as-int", "int-as-pointer", "bytes-as-typed", "scaled-offset", "same-type-cast",
          "original-pun", "pointer-bytes", "pointer-in-file", "file-record", "intptr-narrowed", "literal-sizeof",
          "sentinel-width", "helper-no-arg", "variadic-cast", "float-to-unsigned",
-         "fptr-cast", "byte-array-pun", "pad-index", "scalar-as-array", "pointer-offset-math", "pointer-hex-offset"]
+         "fptr-cast", "byte-array-pun", "pad-index", "scalar-as-array", "pointer-offset-math", "pointer-hex-offset",
+         "ctor-overload"]
 BYTES = {ci.TypeKind.CHAR_S, ci.TypeKind.CHAR_U, ci.TypeKind.UCHAR, ci.TypeKind.SCHAR}
 # pad-index: an array named as filler, read or written at a literal index: the byte is a field the header does not name
 PAD_NAME = re.compile(r"^(pad|unk|slotEnd|gap|rest|filler|_pad)\w*$", re.I)
@@ -583,6 +587,50 @@ def is_null(e):
     return False
 
 
+def record_family(record):
+    """Include secondary bases too. An incomplete hierarchy cannot prove two types unrelated."""
+    seen = set()
+    todo = [record]
+    while todo:
+        decl = todo.pop().get_definition()
+        if not decl:
+            return set()
+        if decl.get_usr() in seen:
+            continue
+        seen.add(decl.get_usr())
+        todo.extend(b.type.get_canonical().get_declaration() for b in decl.get_children()
+                    if b.kind == K.CXX_BASE_SPECIFIER)
+    return seen
+
+
+def ctor_overload(ctor, params, i, arg):
+    cast = strip(arg)
+    if cast.kind not in (K.CSTYLE_CAST_EXPR, K.CXX_REINTERPRET_CAST_EXPR):
+        return
+    dst = cast.type.get_canonical()
+    if dst.kind != T.POINTER or dst.get_pointee().kind != T.RECORD or dst != params[i].type.get_canonical():
+        return
+    operands = [c for c in cast.get_children() if c.kind.is_expression()]
+    if len(operands) != 1 or is_null(operands[0]):
+        return
+    src = strip(operands[0]).type.get_canonical()
+    if src.kind != T.POINTER or src.get_pointee().kind != T.RECORD or src == dst:
+        return
+    wanted = [p.type.get_canonical() for p in params]
+    wanted[i] = src
+    for other in ctor.semantic_parent.get_children():
+        if other.kind != K.CONSTRUCTOR or other.access_specifier != ci.AccessSpecifier.PUBLIC:
+            continue
+        if other.is_deleted_method() or other.type.is_function_variadic():
+            continue
+        if [p.type.get_canonical() for p in other.get_arguments()] != wanted:
+            continue
+        left = record_family(src.get_pointee().get_declaration())
+        right = record_family(dst.get_pointee().get_declaration())
+        if left and right and left.isdisjoint(right):
+            return cast, f"{ctor.spelling} argument {i + 1}: {src.spelling} -> {dst.spelling}"
+
+
 def scan(entry):
     out = set()
     try:
@@ -849,9 +897,14 @@ def scan(entry):
                 if ch and ret is not None:
                     conversion(ret, ch[0], "return")
             elif x.kind == K.CALL_EXPR and x.referenced is not None:
-                params = [p for p in x.referenced.get_arguments()] if x.referenced.kind in FUNCS + (K.CONSTRUCTOR,) else []
-                for a, p in zip(x.get_arguments(), params):
+                callee = x.referenced
+                params = list(callee.get_arguments()) if callee.kind in FUNCS + (K.CONSTRUCTOR,) else []
+                for i, (a, p) in enumerate(zip(x.get_arguments(), params)):
                     conversion(p.type, a, f"argument {p.spelling or '?'}:")
+                    if callee.kind == K.CONSTRUCTOR:
+                        finding = ctor_overload(callee, params, i, a)
+                        if finding:
+                            flag("ctor-overload", *finding)
             if x.kind in (K.CSTYLE_CAST_EXPR, K.CXX_REINTERPRET_CAST_EXPR):
                 to_f = function_type(x.type)
                 ch = [k for k in x.get_children() if k.kind not in (K.TYPE_REF, K.PARM_DECL)]

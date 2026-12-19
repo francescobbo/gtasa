@@ -123,7 +123,11 @@ public:
     void Func_651390(int a0);                                                                               // 0x651390 GetTaskSecondary(a0) on the task manager (+0x4)
     void AddTaskPrimary(CTask* task, int force);  // 0x41cd50 the task manager's SetTask(task, 3, force)
     void AddTaskDefault(CTask* task, int force);  // 0x41cd70 the task manager's SetTask(task, 4, force)
-    void AddEvent(CEvent* event, bool forcePersistence);  // 0x41cda0 the event group's Add(event, forcePersistence)
+#ifdef CEVENT_ADD_EVENT_OUT_OF_LINE
+    CEvent* AddEvent(CEvent* event, bool forcePersistence);  // 0x41cda0 the event group's Add(event, forcePersistence)
+#else
+    CEvent* AddEvent(CEvent* event, bool forcePersistence) { return GetEventGroup()->Add(event, forcePersistence); }  // 0x41cda0 inline in the original callers
+#endif
     CPedIntelligence(CPed* ped);                                                                            // 0x6236b0
     static void* operator new(size_t size);                                                                 // 0x623a90 takes the next slot of the pool (0xc018d8), the size is ignored
     ~CPedIntelligence();                                                                                    // 0x6238f0
